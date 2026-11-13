@@ -303,6 +303,7 @@ function sfx(type, arg) {
     if (type === 'bass') { const prog = [82.4, 82.4, 98, 110, 82.4, 82.4, 123.5, 110]; const f = prog[arg % 8]; tone(a, 'triangle', f, f, 0.32, 0.07); tone(a, 'sawtooth', f * 2, f * 2, 0.12, 0.012, 0, 900); return; }
     if (type === 'saw') { tone(a, 'sawtooth', 95, 110, 0.12, 0.03, 0, 1800); noiseBurst(a, 0.1, 0.03, 'bandpass', 1400); return; }
     if (type === 'saber') { tone(a, 'sawtooth', 110, 160, 0.22, 0.05, 0, 900); tone(a, 'sine', 220, 330, 0.18, 0.04); noiseBurst(a, 0.12, 0.03, 'bandpass', 1500); return; }
+    if (type === 'dig') { noiseBurst(a, 0.25, 0.09, 'lowpass', 450); tone(a, 'sine', 90, 50, 0.2, 0.05); return; }
     if (type === 'flame') { noiseBurst(a, 0.12, 0.05, 'lowpass', 900); return; }
     if (type === 'howl') { tone(a, 'sine', 300, 620, 0.5, 0.06); tone(a, 'sine', 620, 420, 0.9, 0.06, 0.5); tone(a, 'triangle', 310, 640, 0.5, 0.025, 0.02); return; }
     if (type === 'slot') { for (let i = 0; i < 9; i++) tone(a, 'square', 600 + (i % 3) * 120, 600 + (i % 3) * 120, 0.04, 0.025, i * 0.1, 2400); return; }
@@ -333,6 +334,7 @@ function sfx(type, arg) {
         case 'guerrero': T('sine', 150, 900, 2.5, 0.05); T('triangle', 300, 1800, 2.5, 0.02); break;                                        // energía que crece
         case 'prodigio': T('sawtooth', 80, 300, 0.9, 0.04, 0, 900); break;                                                                  // tensión antes del golpe
         case 'boxeador': [0, 0.16, 0.32, 0.48, 0.64].forEach((w, i) => { T('sawtooth', 210 - i * 18, 160 - i * 18, 0.12, 0.05, w, 1100); N(0.05, 0.03, 'bandpass', 900, w); }); break; // risa grave
+        case 'topo': N(1.6, 0.18, 'lowpass', 300); T('sine', 60, 35, 1.5, 0.12); break;   // retumbar de la tierra
         case 'demonio': N(1.4, 0.14, 'lowpass', 700); T('sawtooth', 70, 140, 1.2, 0.07, 0, 600); T('sine', 900, 300, 0.8, 0.03, 0.2); break;   // rugido de fuego
         case 'tirano': T('sawtooth', 60, 50, 1.6, 0.08, 0, 500); N(1.5, 0.08, 'bandpass', 400); T('sine', 120, 70, 1.4, 0.06, 0.6); break;   // zumbido oscuro
         case 'lobo': T('sine', 280, 640, 0.6, 0.07); T('sine', 640, 380, 1.1, 0.07, 0.6); T('triangle', 285, 650, 0.6, 0.03, 0.03); break;           // aullido
@@ -595,6 +597,11 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 230, bulletSize: 6, knock: 3,
     ability: { name: 'Círculo infernal', cd: 14, desc: 'Abre un círculo rojo en el suelo donde apuntas y de él salen 5 diablillos que luchan a tu lado 12 s. Además te enfrías de golpe.' },
     ult: { name: 'Infierno', desc: '8 s: el fuego se vuelve azul, llega más lejos, hace un 50 % más de daño, nunca se sobrecalienta y un aro de fuego te rodea.' } },
+  { id: 'topo', name: 'Topo', weapon: 'Garras excavadoras', kind: 'melee', style: 'dirt', color: '#d6a36b', body: '#3f2a1d', sound: 'claw',
+    desc: 'Bajo tierra se mueve sin que le vean ni le toquen, pero no ataca. En la superficie no se puede mover, pero sus zarpazos golpean a todo lo que tiene alrededor.',
+    bars: [0.85, 0.8, 0.85, 0.45], hp: 135, speed: 235, r: 17, dmg: 20, fireRate: 2.4, reach: 112, arc: 6.28, knock: 16,
+    ability: { name: 'Excavar', cd: 0.8, desc: 'Entra o sale de la tierra. Al salir lanza un estallido de tierra que golpea y aturde a todos los que tiene alrededor.' },
+    ult: { name: 'Terremoto', desc: 'Sale de golpe y hace temblar la tierra 4 s: ondas que dañan y aturden a todos los enemigos de alrededor.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -827,7 +834,17 @@ Object.assign(LEGENDARY, {
 Object.assign(LEGENDARY, {
   demonio: { id: 'leg', name: 'Señor del averno', desc: 'Tu fuego es azul para siempre (+40 % de daño) y al sobrecalentarte explotas dañando todo alrededor.', apply: () => { P.blueFire = true; } },
 });
+Object.assign(LEGENDARY, {
+  topo: { id: 'leg', name: 'Rey del subsuelo', desc: 'Bajo tierra haces temblar el suelo: dañas a los enemigos que pisas por encima, y al salir los aturdes 2 s.', apply: () => { P.underAura = true; } },
+});
 Object.assign(PERKS, {
+  topo: [
+    { id: 'garras', name: 'Garras de acero', max: 3, desc: '+25 % de daño de los zarpazos.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'excavador', name: 'Excavador', max: 2, desc: '+25 % de velocidad bajo tierra.', apply: () => { P.digSpeed = (P.digSpeed || 1.15) + 0.25; } },
+    { id: 'estallido', name: 'Estallido de tierra', max: 2, desc: 'El golpe al salir de la tierra hace un 60 % más de daño y llega más lejos.', apply: () => { P.emergeMult = (P.emergeMult || 1) + 0.6; } },
+    { id: 'madriguera', name: 'Madriguera', max: 2, desc: 'Bajo tierra recuperas 3 de vida por segundo.', apply: () => { P.digHeal = (P.digHeal || 0) + 3; } },
+    { id: 'frenesi', name: 'Frenesí', max: 3, desc: '+15 % de velocidad de ataque en la superficie.', apply: () => { P.rateMult += 0.15; } },
+  ],
   demonio: [
     { id: 'pulmones', name: 'Pulmones de azufre', max: 3, desc: 'Aguantas un 30 % más echando fuego antes de sobrecalentarte.', apply: () => { P.heatCap = (P.heatCap || 1) + 0.3; } },
     { id: 'frio', name: 'Sangre fría', max: 3, desc: 'Te enfrías un 35 % más rápido.', apply: () => { P.coolMult = (P.coolMult || 1) + 0.35; } },
@@ -1037,7 +1054,7 @@ function withPlayer(Q, fn) {
 const alivePlayers = () => players.filter(q => !q.dead);
 function nearestPlayer(x, y) {
   let best = null, bd = Infinity;
-  for (const q of players) { if (q.dead) continue; const dd = d2(q.x, q.y, x, y); if (dd < bd) { bd = dd; best = q; } }
+  for (const q of players) { if (q.dead) continue; const dd = d2(q.x, q.y, x, y) * (q.burrow ? 9 : 1); if (dd < bd) { bd = dd; best = q; } }
   return best;
 }
 // el objetivo del autoapuntado: el enemigo más cercano que se vea
@@ -1057,7 +1074,7 @@ function reloadTime() { return P.c.reload / P.reloadMult; }
 function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult; }
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
-function invulnerable() { return P.dead || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.jackpot > 0 || P.mechDrop || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return P.dead || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || P.jackpot > 0 || P.mechDrop || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -1134,6 +1151,7 @@ function newGame(idx) {
 function initPlayerExtras(Q) {
   if (Q.c.id === 'pilota') { Q.mechOn = true; Q.mechMax = Q.mechHp = 220; Q.r = 22; }
   if (Q.c.id === 'mancha') Q.paint = 100;
+  if (Q.c.id === 'topo') Q.burrow = true;   // empieza bajo tierra
 }
 
 // =============================================================== pantallas
@@ -1145,7 +1163,7 @@ let menuSel = 0, konami = [];
 const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, chef: 300, tinta: 400, sombra: 400, espina: 450, caballerito: 450,
   centella: 600, cazador: 600, jardinero: 600, elastico: 600, cadena: 600, explorador: 600, motosierra: 650, escarcha: 650, acechador: 700,
   prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
-  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900 };
+  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -1769,8 +1787,10 @@ function meleeSwing() {
   if (P.fireCd > 0 || P.breath || (c.id === 'paladin' && P.barrier > 0)) return false;
   P.fireCd = 1 / (c.fireRate * P.rateMult * (P.fury > 0 ? 1.3 : 1) * (P.rushBuff > 0 ? 2 : 1) * (P.gatling > 0 ? 4 : 1)
     * (ultBuff('frenzy2') || P.sawFrenzy ? 2 : 1) * (c.id === 'mercenario' ? 0.75 : 1) * (P.moon > 0 ? 1.5 : 1));
+  if (c.id === 'topo' && P.burrow) { P.fireCd = 0; return false; }
   if (c.id === 'tirano' && bullets.some(b => b.o === P && b.style === 'saberthrow')) { P.fireCd = 0.05; return false; }   // la espada está volando
   if (c.id === 'lobo') return wolfAttack();
+  if (c.id === 'topo') return moleAttack();
   if (c.id === 'boxeador' && P.curse > 0) {    // forma maldita: lanza cortes hacia delante
     P.swing = -P.swing;
     bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle + P.swing * 0.06, 820, c.dmg * 1.4 * P.wDmg, {
@@ -1859,6 +1879,7 @@ function useAbility() {
   if (P && P.c.id === 'forjadora' && state === 'playing') { if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
   if (P && P.c.id === 'mancha' && state === 'playing') { P.diveHold = true; return; }   // mantener para bucear en la pintura
   if (P && P.c.id === 'tahur' && P.slotSpin) return;
+  if (P && P.c.id === 'topo' && state === 'playing' && !(P.abCd > 0)) { P.abCd = abilityCd(); if (P.burrow) moleEmerge(false); else moleDig(); return; }
   if (state !== 'playing' || !P || P.abCd > 0 || P.dash || P.breath || P.solo || P.rush || P.windup) return;
   const id = P.c.id;
   if (id === 'centella') { if (P.instantCharge) { P.spinCharge = { t: 6 }; releaseAbility(); return; } if (!P.spinCharge) P.spinCharge = { t: 0 }; return; }   // se carga mientras mantienes
@@ -2084,7 +2105,10 @@ function useUlt() {
   const id = P.c.id, m = mouseWorld();
   banner('¡' + P.c.ult.name.toUpperCase() + '!', '');
   sfx('ult', id);
-  if (id === 'demonio') {
+  if (id === 'topo') {
+    if (P.burrow) moleEmerge(true);
+    P.quake = { t: 4, acc: 0 };
+  } else if (id === 'demonio') {
     P.ultBuff = { id: 'hell', t: 8 }; P.heat = 0; P.overheat = false;
     zones.push({ type: 'rad', fire: true, x: P.x, y: P.y, r: 120, t: 0, life: 8, tick: 0, dps: 45 * P.wDmg, follow: true });
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#60a5fa' });
@@ -2609,6 +2633,7 @@ function charSpeedMult() {
   if (P.jackpot > 0) m *= 1.5;
   if (P.luckSpeed > 0) m *= 1.2;
   if (P.moon > 0) m *= 1.3;
+  if (P.c.id === 'topo') m *= P.burrow ? (P.digSpeed || 1.15) : 0;   // el topo solo se mueve bajo tierra
   return m;
 }
 // velocidad de ataque extra (premios de la tragaperras)
@@ -2798,6 +2823,26 @@ function updateCharExtras(dt) {
       game.shake = Math.max(game.shake, 20); sfx('punch');
     }
   }
+  if (id === 'topo') {
+    if (P.burrow) {
+      if (P.moving && Math.random() < 0.6) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-10, 10), vx: rand(-40, 40), vy: rand(-40, 10), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#78350f' : '#a16207', size: rand(3, 6) });
+      if (P.digHeal && P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.digHeal * dt);
+      if (P.underAura) { P.auraT2 = (P.auraT2 || 0) - dt; if (P.auraT2 <= 0) { P.auraT2 = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (70 + e.r) ** 2) damageEnemy(e, 40 * 0.3 * P.wDmg); } }
+    }
+    const qk = P.quake;
+    if (qk) {
+      qk.t -= dt; qk.acc -= dt;
+      if (qk.acc <= 0) {
+        qk.acc = 0.5;
+        const R = 300 * (P.emergeMult ? 1 + (P.emergeMult - 1) * 0.3 : 1);
+        for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 40 * P.wDmg); stun(e, 0.6); }
+        rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#a16207' });
+        for (let k = 0; k < 10; k++) { const a = Math.random() * TAU, r = rand(40, R); particles.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: 0, vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#78350f' : '#57534e', size: rand(6, 11) }); }
+        game.shake = Math.max(game.shake, 10); sfx('dig');
+      }
+      if (qk.t <= 0) P.quake = null;
+    }
+  }
   if (id === 'demonio') {   // se enfría cuando deja de echar fuego
     const idle = game.t - (P.flameT || -9) > 0.18;
     if (P.overheat) { P.heat -= 40 * (P.coolMult || 1) * dt; if (Math.random() < 0.4) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: rand(-15, 15), vy: -60, t: 0, life: 0.6, color: 'rgba(203,213,225,.6)', size: 8 }); if (P.heat <= 0) { P.heat = 0; P.overheat = false; sfx('ready'); } }
@@ -2873,6 +2918,36 @@ function shootFlame() {
   stats.shots++; P.recoil = 0.4;
   sfx('flame');
   return true;
+}
+// Topo: bajo tierra se mueve; en la superficie ataca a todo su alrededor
+function moleAttack() {
+  const c = P.c, range = c.reach * P.reachMult;
+  coneHit(range, TAU, c.dmg * P.wDmg, c.knock, true, undefined, P.poison ? { poison: true } : null);
+  P.swing = -P.swing;
+  slashes.push({ x: P.x, y: P.y, ang: P.angle + P.swing, arc: TAU, range, t: 0, life: 0.28, style: 'dirt', flip: P.swing, follow: true });
+  for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, sp = rand(80, 220); particles.push({ x: P.x + Math.cos(a) * 20, y: P.y + Math.sin(a) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.4, color: k % 2 ? '#78350f' : '#a16207', size: 5 }); }
+  stats.shots++; P.recoil = 1;
+  sfx('claw');
+  return true;
+}
+function moleHole(big) {
+  if (decals.length > 220) decals.shift();
+  decals.push({ x: P.x, y: P.y, r: big ? 34 : 24, color: '#1c1208', t: 0, rot: Math.random() * TAU });
+  for (let k = 0; k < (big ? 26 : 14); k++) { const a = Math.random() * TAU, sp = rand(100, big ? 360 : 220); particles.push({ x: P.x, y: P.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.35, 0.7), color: ['#78350f', '#a16207', '#57534e'][k % 3], size: rand(4, 9) }); }
+}
+function moleDig() {
+  P.burrow = true; P.fireCd = 0.2;
+  moleHole(false); sfx('dig');
+}
+function moleEmerge(quiet) {
+  P.burrow = false; P.fireCd = 0.35;
+  const em = P.emergeMult || 1, R = 140 * (1 + (em - 1) * 0.4);
+  const hits = coneHit(R, TAU, 45 * P.wDmg * em, 45, true);
+  for (const e of hits) stun(e, P.underAura ? 2 : 0.7);
+  rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#d6a36b' });
+  moleHole(true);
+  game.shake = Math.max(game.shake, 9);
+  if (!quiet) { sfx('punch'); sfx('dig'); }
 }
 // Lobo: zarpazo amplio y mordisco que cura, uno tras otro
 function wolfAttack() {
@@ -3758,7 +3833,7 @@ function update(dt) {
     if (!blocked && inBubble(b.x, b.y, -b.r)) blocked = true;
     if (blocked) { b.dead = true; burst(b.x, b.y, '#a16207', 4, 100, 2); continue; }
     for (const Q of players) {
-      if (Q.dead || Q.submerged || b.dead || d2(b.x, b.y, Q.x, Q.y) >= (Q.r + b.r) ** 2) continue;
+      if (Q.dead || Q.submerged || Q.burrow || b.dead || d2(b.x, b.y, Q.x, Q.y) >= (Q.r + b.r) ** 2) continue;
       b.dead = true;
       withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) hurt(b.dmg); });
       burst(b.x, b.y, b.color, 5, 120, 2);
@@ -4001,7 +4076,7 @@ function enemyStep(e, dt) {
   else if (ultBuff('hunt') && e.type !== 'jefe') {   // modo cacería: las presas huyen
     e.x -= dx / d * e.speed * 0.9 * dt; e.y -= dy / d * e.speed * 0.9 * dt;
   }
-  else if (P.stealth > 0 && e.type !== 'jefe') {   // no te ven: deambulan
+  else if ((P.stealth > 0 || P.burrow) && e.type !== 'jefe') {   // no te ven: deambulan
     e.x += Math.cos(e.wob * 0.2) * 30 * dt; e.y += Math.sin(e.wob * 0.17) * 30 * dt;
   }
   else if (e.type === 'jefe') updateBoss(e, dt);
@@ -4761,7 +4836,7 @@ function drawEnemy(e, cx, cy) {
     if (e.stun > 0) drawStars(x, y - e.r - 8);
     return;
   }
-  const T = nearestPlayer(e.x, e.y) || P, ang = T.stealth > 0 ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
+  const T = nearestPlayer(e.x, e.y) || P, ang = T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
   if (e.type === 'fantasma') ctx.globalAlpha = e.ghostly ? 0.22 : 0.9;
   if (e.elite) {    // aura dorada de élite
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -5306,6 +5381,11 @@ const HEROES = {
     weapon(g) { for (const s of [-1, 1]) hhand(7, s * g.r * 0.7, '#991b1b', '#450a0a', 3); },
     top(g) { const r = g.r; for (const s of [-1, 1]) hpoly([[0, s * r * 0.5], [-r * 0.7, s * (r + 5)], [-r * 0.2, s * r * 0.8]], '#f5f5f4', '#78716c', 1); },
     face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.45, s * r * 0.33, 1.8, '#fde047'); } },
+  topo: { head: '#3f2a1d', suit: '#2f1f15', line: '#1c120b',
+    back(g) { ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-g.r, 0); ctx.lineTo(-g.r - 8, Math.sin(g.t * 5) * 2); ctx.stroke(); ctx.lineCap = 'butt'; },
+    weapon(g) { const b = g.rc * 4; for (const s of [-1, 1]) { ctx.save(); ctx.translate(7 + b * 0.5, s * (g.r * 0.85 + b)); ctx.rotate(s * 0.5); hell(0, 0, 7, 5.5, 0, '#f9a8d4', '#9d174d', 1.2); for (let k = -1; k <= 1; k++) hpoly([[5, k * 3 - 1], [11, k * 3.6], [5, k * 3 + 1]], '#f1f5f9'); ctx.restore(); } },
+    top(g) { const r = g.r; for (let k = 0; k < 6; k++) { const aa = Math.PI * 0.6 + k * 0.32; hcirc(Math.cos(aa) * r * 0.75, Math.sin(aa) * r * 0.75, 3, '#2a1c13'); } hcirc(-r * 0.35, 0, r * 0.5, '#facc15', '#a16207', 1.5); hrect(-r * 0.35 - 1, -r * 0.5, 2, r, '#a16207'); hrect(r * 0.1, -3, 5, 6, '#374151', null, 0, 1.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.1 + 5, 0, 2.6, '#fef9c3'); ctx.globalAlpha *= 0.22; hpoly([[r * 0.4, -3], [r * 2.4, -12], [r * 2.4, 12], [r * 0.4, 3]], '#fef3c7'); ctx.restore(); },
+    face(g) { const r = g.r; hell(r * 0.95, 0, 4.5, 4, 0, '#f472b6', '#9d174d', 1); for (const s of [-1, 1]) hcirc(r * 0.6, s * r * 0.36, 1.4, '#0b0d10'); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(r * 0.85, s * 3); ctx.lineTo(r * 1.2, s * (6 + k * 3)); ctx.stroke(); } } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -5706,6 +5786,16 @@ function drawPlayer(cx, cy) {
     ctx.fillText(`Q para caer · ${P.flight.t.toFixed(1)} s`, mx, my - 30);
     return;
   }
+  if (P.burrow) {   // Topo bajo tierra: un montículo de tierra que se mueve
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, 24, 12, 0, 0, TAU); ctx.fill();
+    for (let i = 0; i < 9; i++) { const aa = i * TAU / 9 + 0.3, rr = 12 + Math.sin(game.t * (P.moving ? 14 : 3) + i * 1.9) * 2.5; ctx.fillStyle = i % 2 ? '#78350f' : '#92400e'; circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.8, 8); ctx.fill(); }
+    ctx.fillStyle = '#a16207'; circle(x - 3, y - 3, 9); ctx.fill(); ctx.fillStyle = 'rgba(253,230,138,.25)'; circle(x - 6, y - 6, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(28,18,8,.7)'; ctx.lineWidth = 1.5;
+    for (let k = 0; k < 4; k++) { const aa = k * 1.6 + 0.4; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa) * 8, y + Math.sin(aa) * 6); ctx.lineTo(x + Math.cos(aa + 0.3) * 20, y + Math.sin(aa + 0.3) * 15); ctx.stroke(); }
+    ctx.restore();
+    return;
+  }
   if (P.submerged) {   // Mancha buceando: solo se ve una mancha que se mueve y sus ojos
     ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = c.color;
     ctx.beginPath(); for (let i = 0; i < 10; i++) { const aa = i * TAU / 10, rr = 17 + Math.sin(game.t * 9 + i * 1.7) * 3; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.75); } ctx.closePath(); ctx.fill();
@@ -5842,6 +5932,12 @@ function drawSlash(s, cx, cy) {
     }
     ctx.globalAlpha = 1 - f * 0.5;
     for (const [w, col] of [[9, 'rgba(239,68,68,.6)'], [3, '#fee2e2']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x + Math.cos(cur) * 18, y + Math.sin(cur) * 18); ctx.lineTo(x + Math.cos(cur) * s.range, y + Math.sin(cur) * s.range); ctx.stroke(); }
+  } else if (s.style === 'dirt') {   // zarpazo del topo: anillo de tierra y arañazos alrededor
+    ctx.globalAlpha = 1 - f;
+    ctx.strokeStyle = 'rgba(161,98,7,.55)'; ctx.lineWidth = 10 * (1 - f) + 2; circle(x, y, s.range * (0.45 + f * 0.55)); ctx.stroke();
+    ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k++) { const a = s.ang + k * TAU / 6 + f * 2 * s.flip, r0 = s.range * 0.35, r1 = s.range * (0.65 + f * 0.3); ctx.beginPath(); ctx.arc(x, y, (r0 + r1) / 2, a, a + 0.5); ctx.stroke(); }
+    ctx.fillStyle = '#78350f'; for (let k = 0; k < 10; k++) { const a = k * 0.63 + s.ang, r = s.range * (0.5 + f * 0.5); circle(x + Math.cos(a) * r, y + Math.sin(a) * r, 3.5 * (1 - f) + 1); ctx.fill(); }
   } else if (s.style === 'bite') {   // mordisco: dos filas de colmillos que se cierran
     const close = Math.min(1, f * 3), gap = 14 * (1 - close) + 2, d = s.range * 0.75;
     ctx.save(); ctx.translate(x, y); ctx.rotate(s.ang); ctx.globalAlpha = 1 - f * 0.7;
@@ -6542,7 +6638,7 @@ function drawHud() {
     ctx.textAlign = 'left';
     by += 34;
   }
-  const effects = [[P.moon, 'Luna llena', '#c4b5fd'], [P.choke ? P.choke.t : 0, 'Agarre oscuro', '#ef4444'], [P.jackpot, '¡JACKPOT! Inmortal', '#facc15'], [P.luckDmg, 'Suerte: +30 % daño', '#f87171'], [P.luckSpeed, 'Suerte: velocidad', '#fde047'], [P.luckSmall, 'Suerte: +10 % daño', '#bef264'],
+  const effects = [[P.quake ? P.quake.t : 0, 'Terremoto', '#d6a36b'], [P.moon, 'Luna llena', '#c4b5fd'], [P.choke ? P.choke.t : 0, 'Agarre oscuro', '#ef4444'], [P.jackpot, '¡JACKPOT! Inmortal', '#facc15'], [P.luckDmg, 'Suerte: +30 % daño', '#f87171'], [P.luckSpeed, 'Suerte: velocidad', '#fde047'], [P.luckSmall, 'Suerte: +10 % daño', '#bef264'],
                    [P.paintStorm ? P.paintStorm.t : 0, 'Tormenta de pintura', '#22d3ee'], [P.timeStop, 'Tiempo detenido', '#4ade80'], [P.spinSaw ? P.spinSaw.t : 0, 'Peonza', '#f97316'], [P.fireBreath ? P.fireBreath.t : 0, 'Aliento de fuego', '#f97316'], [P.curse, 'Forma maldita', '#ef4444'], [ultBuff('hunt') ? P.ultBuff.t : 0, 'Cacería x' + P.huntCombo, '#f97316'], [P.saw ? P.saw.t : 0, 'Sierra', '#4ade80'], [P.orbiters ? P.orbiters.t : 0, 'Ejército de brotes', '#4ade80'], [P.stealth, 'Sigilo', '#c084fc'], [P.transform, 'Transformación', '#facc15'], [P.fury, 'Furia', '#facc15'], [P.shield, 'Escudo', '#60a5fa'], [P.redMode, 'Modo rojo', '#f87171'], [P.boost, 'Turbo', '#facc15'],
                    [P.tripleT, 'Triple dardo', P.c.color], [P.ghost ? P.ghost.t : 0, 'Fantasma', '#e5e7eb'], [P.inkBeam ? P.inkBeam.t : 0, 'Chorro de tinta', '#3b82f6'],
                    [P.rush ? P.rush.t : 0, 'Embestida', '#facc15'],
@@ -6727,6 +6823,7 @@ function drawAbilityBox() {
   else if (c.id === 'mercenario') st = `Ahora: ${P.mode} · clic derecho para cambiar`;
   else if (c.id === 'forjadora') st = `Objeto: ${FORGE[P.forgeSel].name} · mantén para cambiar`;
   else if (c.id === 'centella' && left <= 0) st = 'Mantén clic derecho y suelta';
+  else if (c.id === 'topo') st = P.burrow ? 'Bajo tierra · pulsa para salir' : 'En la superficie · pulsa para excavar';
   else if (c.id === 'mancha') st = P.submerged ? '¡Buceando! Nadie te toca' : 'Mantén encima de tu pintura';
   else if (c.id === 'tahur' && P.slotSpin) st = '¡Girando los rodillos!';
   else if (c.id === 'pilota' && left <= 0) st = P.mechOn ? 'Vuela hacia delante arrollando' : 'Voltereta rápida';
