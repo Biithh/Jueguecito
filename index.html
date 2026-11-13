@@ -1112,7 +1112,7 @@ function newGame(idx) {
   if (!isUnlocked(CHARS[idx].id)) { if (state === 'menu') showDetail(idx); return; }
   lastCharIdx = idx;
   if (net.role === 'guest' && net.conn) { guestJoin(idx); return; }
-  curBiome = OPT.map === 'aleatorio' ? BIOME_KEYS[Math.floor(Math.random() * 5)] : OPT.map;
+  curBiome = OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map;
   const c = CHARS[idx];
   P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
   P.autoAim = autoAimOn;
@@ -1162,7 +1162,8 @@ function runCoins() {
   const df = DIFF[OPT.diff] || DIFF.normal;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins);
 }
-const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'volcan', 'aleatorio'];
+const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'volcan', 'ciudad', 'pantano', 'cristal', 'aleatorio'];
+const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
 function buildMapButtons() {
   const wrap = $('mapButtons'); wrap.innerHTML = '';
   for (const k of BIOME_KEYS) {
@@ -3215,6 +3216,72 @@ function gainXp(v) {
   }
 }
 
+// ---------- portales: aparecen de vez en cuando y llevan a todos los jugadores a otro mapa
+function updatePortal(dt) {
+  if (game.phase === 'boss') { game.portal = null; return; }
+  if (game.portalT === undefined) game.portalT = rand(40, 60);
+  const po = game.portal;
+  if (!po) {
+    game.portalT -= dt;
+    if (game.portalT <= 0) { game.portalT = rand(70, 100); spawnPortal(); }
+    return;
+  }
+  po.t += dt;
+  if (po.t > po.life) { game.portal = null; return; }
+  if (Math.random() < dt * 20) particles.push({ x: po.x + rand(-40, 40), y: po.y + rand(-40, 40), vx: 0, vy: 0, t: 0, life: 0.5, color: BIOMES[po.to].patches ? `rgb(${BIOMES[po.to].patches[0]})` : '#c084fc', size: 4 });
+  for (const Q of alivePlayers()) if (d2(Q.x, Q.y, po.x, po.y) < 48 * 48) { travelTo(po.to); return; }
+}
+function spawnPortal() {
+  const live = alivePlayers(); if (!live.length) return;
+  const Q = live[Math.floor(Math.random() * live.length)], a = Math.random() * TAU, d = rand(450, 750);
+  const opts = MAP_KEYS.filter(k => k !== curBiome), to = opts[Math.floor(Math.random() * opts.length)];
+  game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
+  banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
+  sfx('magic');
+}
+function travelTo(to) {
+  game.portal = null;
+  curBiome = to; genProps(); motes = [];
+  for (const e of enemies) e.dead = true;
+  enemies = []; ebullets = []; hazards = []; gems = []; items = []; walls = new OA(); markers = new OA();
+  zones = zones.filter(z => z.follow);   // las zonas que te siguen (auras) viajan contigo
+  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); });
+  for (const al of allies) { al.x = WORLD.w / 2 + rand(-60, 60); al.y = WORLD.h / 2 + rand(-60, 60); }
+  for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
+  updateCam();
+  for (const Q of players) if (Q.view) { Q.view.x = Q.x - Q.view.w / 2; Q.view.y = Q.y - Q.view.h / 2; }
+  game.flash = 0.5; game.shake = 10;
+  rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 0, max: 260, t: 0, life: 0.7, color: '#e9d5ff' });
+  banner(`¡${BIOMES[to].name}!`, 'Habéis viajado por el portal');
+  sfx('magic'); sfx('ult');
+  if (net.role === 'host' && players.length > 1) netSend({ k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]), travel: 1 });
+}
+function drawPortal(cx, cy) {
+  const po = game.portal; if (!po) return;
+  const x = po.x - cx, y = po.y - cy, B = BIOMES[po.to], c1 = `rgb(${B.patches[0]})`, fade = Math.min(1, po.t * 2, (po.life - po.t) * 0.8);
+  if (x < -120 || y < -120 || x > VW + 120 || y > VH + 120) return;
+  ctx.save(); ctx.globalAlpha = fade;
+  const g = ctx.createRadialGradient(x, y, 4, x, y, 60); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c1); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; circle(x, y, 60); ctx.fill();
+  ctx.lineWidth = 4;
+  for (let k = 0; k < 3; k++) { const a0 = game.t * (3 + k) + k * 2; ctx.strokeStyle = k % 2 ? '#e9d5ff' : c1; ctx.beginPath(); ctx.arc(x, y, 30 + k * 9, a0, a0 + 3.6); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
+  const tx = `Portal → ${B.name} (${Math.ceil(po.life - po.t)} s)`; ctx.strokeText(tx, x, y - 70); ctx.fillStyle = '#f5f3ff'; ctx.fillText(tx, x, y - 70);
+  ctx.restore();
+}
+// flecha en el borde de la pantalla que señala el portal
+function drawPortalArrow() {
+  const po = game.portal; if (!po || !P) return;
+  const x = po.x - cam.x, y = po.y - cam.y;
+  if (x > 0 && y > 0 && x < VW && y < VH) return;
+  const a = Math.atan2(y - VH / 2, x - VW / 2), ex = clamp(VW / 2 + Math.cos(a) * VW, 40, VW - 40), ey = clamp(VH / 2 + Math.sin(a) * VH, 110, VH - 110);
+  ctx.save(); ctx.translate(ex, ey); ctx.rotate(a);
+  ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 6); ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#f5f3ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Portal', ex, ey + 26);
+}
 // un jugador cae: en el modo online reaparece a los 10 s junto a su compañero; si caen todos, se acaba la partida
 function playerDown(Q) {
   withPlayer(Q, () => {
@@ -3633,6 +3700,7 @@ function update(dt) {
     if (game.phaseT <= 0) nextWave();
   }
   if (game.banner > 0) game.banner -= dt;
+  updatePortal(dt);
   if (game.flash > 0) game.flash -= dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
   if (game.beatFlash > 0) game.beatFlash -= dt;
@@ -4061,6 +4129,12 @@ const BIOMES = {
                 dark: 0.62, mote: 'wisp', props: { grave: 55, deadtree: 26, bush: 10, rock: 10 }, rock: ['#3f3f46', '#44403c', '#52525b'] },
   volcan:     { name: 'Volcán', base: '#1d1311', patches: ['70,24,14', '44,26,22'], grass: ['rgba(120,50,20,.35)', 'rgba(90,40,20,.35)'], pebble: ['#2f231e', '#3d2b23'], cracks: 'rgba(249,115,22,.55)',
                 dark: 0.5, mote: 'ember', props: { lava: 24, rock: 30, deadtree: 12 }, rock: ['#292524', '#3f2e2a', '#1c1917'] },
+  ciudad:     { name: 'Ciudad', base: '#2a2d33', patches: ['48,52,60', '36,38,44'], grass: ['rgba(80,90,70,.25)', 'rgba(70,74,80,.3)'], pebble: ['#3a3d44', '#44474f'], cracks: 'rgba(0,0,0,.45)',
+                dark: 0.45, mote: 'rain', city: true, noBoulders: true, props: { building: 16, car: 26, lamp: 30, bin: 22, hydrant: 14, crate: 18 }, rock: ['#52525b', '#4b5563', '#57534e'] },
+  pantano:    { name: 'Pantano', base: '#1a2418', patches: ['34,52,30', '22,40,34'], grass: ['rgba(90,120,60,.5)', 'rgba(60,90,50,.5)'], pebble: ['#2f3a2a', '#283326'], cracks: 'rgba(0,0,0,.35)',
+                dark: 0.55, mote: 'firefly', props: { puddle: 30, reeds: 40, lily: 18, mushroom: 24, deadtree: 20, log: 12 }, rock: ['#3f4a36', '#4b5563', '#3f3f46'] },
+  cristal:    { name: 'Cueva de cristal', base: '#1a1428', patches: ['50,30,80', '30,24,60'], grass: ['rgba(120,90,180,.3)', 'rgba(90,70,150,.3)'], pebble: ['#2e2648', '#3b2f5c'], cracks: 'rgba(192,132,252,.35)',
+                dark: 0.6, mote: 'wisp', props: { crystal: 34, shard: 40, rock: 18 }, rock: ['#3b2f5c', '#2e2648', '#4c3d75'] },
 };
 let curBiome = OPT.map && OPT.map !== 'aleatorio' ? OPT.map : 'bosque';
 const groundPatterns = {};
@@ -4098,6 +4172,13 @@ function makeGround() {
     for (let k = 0; k < 6; k++) { a += (rnd() - 0.5) * 1.2; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); }
     g.stroke();
   }
+  if (B.city) {   // calles: aceras, asfalto y líneas de la carretera
+    g.fillStyle = '#4b5059'; g.fillRect(0, 0, S, 70); g.fillRect(0, 0, 70, S);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; for (let k = 0; k < S; k += 22) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 70); g.moveTo(0, k); g.lineTo(70, k); g.stroke(); }
+    g.fillStyle = '#6b7280'; g.fillRect(0, 70, S, 4); g.fillRect(70, 0, 4, S);
+    g.fillStyle = 'rgba(250,204,21,.75)'; for (let k = 90; k < S; k += 60) { g.fillRect(k, 290, 30, 4); g.fillRect(290, k, 4, 30); }
+    g.fillStyle = 'rgba(241,245,249,.7)'; for (let k = 0; k < 6; k++) { g.fillRect(80 + k * 12, 100, 7, 40); }
+  }
   groundPatterns[curBiome] = mainCtx.createPattern(c, 'repeat');
 }
 let vignette = null;
@@ -4124,7 +4205,8 @@ function genProps() {
   const add = (kind, n, vmax) => {
     for (let i = 0; i < n; i++) {
       const x = rand(40, WORLD.w - 40), y = rand(40, WORLD.h - 40);
-      if ((kind === 'tree' || kind === 'pine' || kind === 'deadtree' || kind === 'cactus') && Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < 240) continue;
+      if ((kind === 'tree' || kind === 'pine' || kind === 'deadtree' || kind === 'cactus' || kind === 'building' || kind === 'car' || kind === 'crystal' || kind === 'lamp') && Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < (kind === 'building' ? 380 : 260)) continue;
+      if (kind === 'building' && props.some(o => o.kind === 'building' && Math.hypot(o.x - x, o.y - y) < 420)) { i--; if (Math.random() < 0.02) break; continue; }
       props.push({ kind, x, y, v: Math.floor(Math.random() * vmax), s: rand(0.85, 1.25) });
     }
   };
@@ -4132,7 +4214,7 @@ function genProps() {
   for (const k in PB) add(k, PB[k], 4);
   // rocas grandes: obstáculos sólidos contra los que te chocas
   let tries = 0, made = 0;
-  while (made < 24 && tries++ < 400) {
+  while (made < ((BIOMES[curBiome] || {}).noBoulders ? 0 : 24) && tries++ < 400) {
     const x = rand(120, WORLD.w - 120), y = rand(120, WORLD.h - 120), s = rand(0.8, 1.35);
     if (Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < 320) continue;
     if (props.some(o => o.kind === 'boulder' && Math.hypot(o.x - x, o.y - y) < 260)) continue;
@@ -4140,13 +4222,14 @@ function genProps() {
     made++;
   }
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
+    else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car') o.solid = 22 * o.s; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
   solids = props.filter(o => o.solid);
 }
 const PROP_SPR = {};
 function propSprite(kind, v) {
   const key = curBiome + kind + v;
   if (PROP_SPR[key]) return PROP_SPR[key];
-  const S = kind === 'canopy' || kind === 'tree' || kind === 'pine' || kind === 'pinecanopy' || kind === 'deadtree' ? 160 : kind === 'boulder' ? 128 : kind === 'pillar' || kind === 'lava' ? 96 : 64;
+  const S = kind === 'canopy' || kind === 'tree' || kind === 'pine' || kind === 'pinecanopy' || kind === 'deadtree' || kind === 'building' ? 160 : kind === 'boulder' ? 128 : kind === 'pillar' || kind === 'lava' || kind === 'car' || kind === 'crystal' || kind === 'puddle' || kind === 'log' ? 96 : 64;
   const c = document.createElement('canvas'); c.width = c.height = S * 2;
   const g = c.getContext('2d'); g.scale(2, 2); const o = S / 2;
   let seed = v * 977 + kind.length * 131 + 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -4234,6 +4317,62 @@ function propSprite(kind, v) {
     g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(o - 20, o - 10); g.lineTo(o - 6, o + 2); g.lineTo(o - 12, o + 18); g.moveTo(o + 10, o - 24); g.lineTo(o + 16, o - 6); g.lineTo(o + 30, o); g.stroke();
     g.fillStyle = 'rgba(101,163,13,.5)'; g.beginPath(); g.ellipse(o - 16, o - 28, 14, 6, -0.3, 0, TAU); g.fill(); g.beginPath(); g.ellipse(o + 22, o - 18, 8, 4, 0.4, 0, TAU); g.fill();
+  } else if (kind === 'building') {   // tejado de un edificio visto desde arriba
+    shadow(78, 70, 16, 18, 0.6);
+    const roof = ['#57534e', '#475569', '#7c2d12', '#3f3f46'][v % 4];
+    g.fillStyle = roof; g.fillRect(o - 64, o - 64, 128, 128);
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 4; g.strokeRect(o - 64, o - 64, 128, 128);
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 6; g.strokeRect(o - 58, o - 58, 116, 116);
+    for (let i = 0; i < 2 + v % 2; i++) { const ax = o - 40 + rnd() * 60, ay = o - 40 + rnd() * 60; g.fillStyle = '#9ca3af'; g.fillRect(ax, ay, 22, 16); g.fillStyle = '#4b5563'; g.beginPath(); g.arc(ax + 11, ay + 8, 5, 0, TAU); g.fill(); }
+    g.fillStyle = '#1f2937'; g.fillRect(o + 30, o + 28, 14, 14); g.fillStyle = 'rgba(250,204,21,.6)'; g.fillRect(o + 33, o + 31, 8, 8);
+    if (v % 2) { g.fillStyle = 'rgba(34,197,94,.35)'; g.beginPath(); g.arc(o - 30, o + 30, 12, 0, TAU); g.fill(); }
+  } else if (kind === 'car') {   // coche aparcado
+    shadow(36, 18, 6, 8);
+    const col = ['#dc2626', '#2563eb', '#f8fafc', '#facc15', '#16a34a'][v % 5];
+    g.save(); g.translate(o, o); g.rotate(v % 2 ? 0 : Math.PI / 2);
+    g.fillStyle = '#111'; for (const [wx, wy] of [[-20, -15], [14, -15], [-20, 11], [14, 11]]) g.fillRect(wx, wy, 8, 4);
+    g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(-28, -14, 56, 28, 8); else g.rect(-28, -14, 56, 28); g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = 'rgba(147,197,253,.75)'; g.fillRect(6, -11, 10, 22); g.fillRect(-20, -10, 7, 20);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-12, -11, 17, 22);
+    g.fillStyle = '#fde68a'; g.fillRect(25, -11, 3, 5); g.fillRect(25, 6, 3, 5); g.fillStyle = '#ef4444'; g.fillRect(-28, -11, 2, 5); g.fillRect(-28, 6, 2, 5);
+    g.restore();
+  } else if (kind === 'lamp') {   // farola con su luz
+    const gr = g.createRadialGradient(o, o, 2, o, o, 30); gr.addColorStop(0, 'rgba(253,230,138,.5)'); gr.addColorStop(1, 'rgba(253,230,138,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(o, o, 30, 0, TAU); g.fill();
+    g.fillStyle = '#374151'; g.beginPath(); g.arc(o, o, 5, 0, TAU); g.fill(); g.fillStyle = '#fef3c7'; g.beginPath(); g.arc(o, o, 3, 0, TAU); g.fill();
+  } else if (kind === 'bin') {
+    shadow(12, 8, 3, 4); g.fillStyle = bodyGrad(g, o, o, 9, '#166534'); g.beginPath(); g.arc(o, o, 8, 0, TAU); g.fill(); g.strokeStyle = '#052e16'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#14532d'; g.fillRect(o - 3, o - 1, 6, 2);
+  } else if (kind === 'hydrant') {
+    shadow(10, 6, 3, 4); g.fillStyle = bodyGrad(g, o, o, 7, '#dc2626'); g.beginPath(); g.arc(o, o, 6, 0, TAU); g.fill(); g.fillStyle = '#991b1b'; g.fillRect(o - 9, o - 2, 18, 4); g.fillStyle = '#fca5a5'; g.beginPath(); g.arc(o - 1.5, o - 1.5, 1.5, 0, TAU); g.fill();
+  } else if (kind === 'crate') {
+    shadow(16, 10, 4, 6); g.fillStyle = '#a16207'; g.fillRect(o - 11, o - 11, 22, 22); g.strokeStyle = '#713f12'; g.lineWidth = 2; g.strokeRect(o - 11, o - 11, 22, 22); g.beginPath(); g.moveTo(o - 11, o - 11); g.lineTo(o + 11, o + 11); g.moveTo(o + 11, o - 11); g.lineTo(o - 11, o + 11); g.stroke();
+  } else if (kind === 'puddle') {   // charca del pantano
+    g.fillStyle = 'rgba(10,30,24,.85)'; g.beginPath(); for (let i = 0; i < 14; i++) { const a = i * TAU / 14, r = 30 + rnd() * 12; g.lineTo(o + Math.cos(a) * r, o + Math.sin(a) * r * 0.7); } g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(132,204,22,.25)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = 'rgba(167,243,208,.12)'; g.beginPath(); g.ellipse(o - 10, o - 6, 14, 4, -0.2, 0, TAU); g.fill();
+    if (v % 2) { g.fillStyle = '#4d7c0f'; g.beginPath(); g.arc(o + 12, o + 4, 6, 0.4, TAU - 0.2); g.lineTo(o + 12, o + 4); g.fill(); }
+  } else if (kind === 'reeds') {
+    g.strokeStyle = '#4d7c0f'; g.lineWidth = 2; g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) { const x = o - 12 + rnd() * 24, y = o + 8; const a = -Math.PI / 2 + (rnd() - 0.5) * 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 20, y + Math.sin(a) * 20); g.stroke(); if (i % 3 === 0) { g.fillStyle = '#78350f'; g.beginPath(); g.ellipse(x + Math.cos(a) * 18, y + Math.sin(a) * 18, 2, 5, a + Math.PI / 2, 0, TAU); g.fill(); } }
+  } else if (kind === 'lily') {
+    g.fillStyle = 'rgba(10,30,24,.7)'; g.beginPath(); g.ellipse(o, o, 20, 14, 0, 0, TAU); g.fill();
+    g.fillStyle = '#16a34a'; g.beginPath(); g.arc(o - 4, o, 8, 0.3, TAU - 0.1); g.lineTo(o - 4, o); g.fill(); g.fillStyle = '#f9a8d4'; g.beginPath(); g.arc(o + 7, o - 3, 3.5, 0, TAU); g.fill();
+  } else if (kind === 'mushroom') {
+    shadow(14, 8, 3, 5);
+    for (let i = 0; i < 3; i++) { const x = o - 8 + i * 8 + rnd() * 3, y = o - 4 + rnd() * 8, r = 4 + rnd() * 4; g.fillStyle = v % 2 ? '#dc2626' : '#a855f7'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = '#fef3c7'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.25, 0, TAU); g.arc(x + r * 0.35, y + r * 0.1, r * 0.2, 0, TAU); g.fill(); }
+  } else if (kind === 'log') {
+    shadow(40, 14, 4, 6);
+    g.save(); g.translate(o, o); g.rotate(rnd() * TAU); g.fillStyle = '#57340f'; g.fillRect(-36, -8, 72, 16); g.fillStyle = '#a16207'; g.beginPath(); g.ellipse(36, 0, 4, 8, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(101,163,13,.5)'; g.fillRect(-20, -8, 18, 5); g.restore();
+  } else if (kind === 'crystal' || kind === 'shard') {   // cristales que brillan
+    const big = kind === 'crystal', cols = [['#c084fc', '#f5d0fe'], ['#22d3ee', '#cffafe'], ['#f472b6', '#fce7f3']][v % 3];
+    const gr = g.createRadialGradient(o, o, 2, o, o, big ? 46 : 22); gr.addColorStop(0, cols[0] + '88'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(o, o, big ? 46 : 22, 0, TAU); g.fill();
+    for (let i = 0; i < (big ? 6 : 3); i++) {
+      const a = rnd() * TAU, d = rnd() * (big ? 12 : 5), L = (big ? 22 : 9) + rnd() * (big ? 14 : 6), w = big ? 7 : 3, x = o + Math.cos(a) * d, y = o + Math.sin(a) * d;
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = cols[0]; g.beginPath(); g.moveTo(0, -w); g.lineTo(L, 0); g.lineTo(0, w); g.lineTo(-w * 0.6, 0); g.closePath(); g.fill();
+      g.fillStyle = cols[1]; g.beginPath(); g.moveTo(0, -w * 0.4); g.lineTo(L * 0.8, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+      g.restore();
+    }
   } else if (kind === 'tree') {   // en el suelo: sombra grande y tronco
     shadow(62, 40, 18, 22, 0.5);
     g.fillStyle = '#3f2a14'; g.beginPath(); g.arc(o, o, 10, 0, TAU); g.fill();
@@ -4313,7 +4452,12 @@ function updateMotes(dt) {
 }
 function drawMotes(cx, cy) {
   const kind = (BIOMES[curBiome] || BIOMES.bosque).mote;
-  const col = { firefly: '#d9f99d', sand: '#fde68a', snow: '#ffffff', wisp: '#86efac', ember: '#fb923c' }[kind];
+  const col = { firefly: '#d9f99d', sand: '#fde68a', snow: '#ffffff', wisp: curBiome === 'cristal' ? '#e9d5ff' : '#86efac', ember: '#fb923c', rain: '#93c5fd' }[kind];
+  if (kind === 'rain') {   // lluvia en la ciudad
+    ctx.save(); ctx.strokeStyle = 'rgba(147,197,253,.35)'; ctx.lineWidth = 1.2;
+    for (const m of motes) { const x = ((m.x - cx - game.t * 60) % (VW + 40) + VW + 40) % (VW + 40) - 20, y = ((m.y - cy + game.t * 520) % (VH + 40) + VH + 40) % (VH + 40) - 20; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); ctx.stroke(); }
+    ctx.restore(); return;
+  }
   ctx.save(); ctx.globalCompositeOperation = kind === 'snow' || kind === 'sand' ? 'source-over' : 'lighter';
   for (const m of motes) {
     let x = m.x - cx, y = m.y - cy;
@@ -5961,6 +6105,7 @@ function render() {
   drawProps(cx, cy);
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
+  drawPortal(cx, cy);
   for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate') drawZone(z, cx, cy);
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -6070,7 +6215,7 @@ function render() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
     ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
     ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`${al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
+    if (!al.imp) ctx.fillText(`${al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   drawHazards(cx, cy, true);
@@ -6436,6 +6581,7 @@ function drawHud() {
   ctx.fillText('enemigos eliminados', VW - 26, 61);
   panel(VW - 170, 72, 156, 24); ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillText(`+${runCoins()} monedas`, VW - 26, 89);
 
+  drawPortalArrow();
   drawWeaponBox();
   drawUpgradeRow();
   drawAbilityBox();
@@ -6803,6 +6949,7 @@ function netSnapshot() {
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
+    po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, d: playerDelta(q, full) })),
     en: syncOut(enemies, 'en', o => near(o, 100), e => Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id }),
       e => e.type === 'jefe' ? Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id })
@@ -6860,7 +7007,7 @@ function guestJoin(idx) {
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
-  if (m.k === 'props') { if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); }
+  if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); }
   else if (m.k === 'start') {
     if (state !== 'netguest' || !me) return;
     players = m.pl.map(q => {
@@ -6892,6 +7039,7 @@ function netApply(sn) {
   if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
   game.boss = sn.bo ? { name: sn.bo[0], hp: sn.bo[1], maxHp: sn.bo[2], dead: false } : null;
+  game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4] } : null;
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
   for (const q of sn.pl) {
     const Q = players.find(p => p.idx === q.i); if (!Q) continue;
@@ -6957,6 +7105,7 @@ function guestUpdate(dt) {
   for (const h of hazards) { h.t += dt; if (h.kind === 'quake') h.r = h.max * Math.min(1, h.t / h.life); }
   for (const mn of minions) mn.bob += dt * 12;
   if (game.banner > 0) game.banner -= dt;
+  if (game.portal) game.portal.t += dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
   if (game.flash > 0) game.flash -= dt;
   if (game.beatFlash > 0) game.beatFlash -= dt;
@@ -7030,6 +7179,7 @@ window.__asedio = {
   spawnItem: k => spawnItemNear(k, P.x + 60, P.y), kill: e => killEnemy(e), giveXp: v => gainXp(v), startBoss: () => { game.wave = Math.max(game.wave, BOSS_EVERY - 1); nextWave(); },
   spawn: (type, dx, dy) => spawnEnemy(type, { x: P.x + dx, y: P.y + dy }), useAbility: () => useAbility(), useUlt: () => useUlt(),
   chars: CHARS.map(c => c.id),
+  portal: () => { spawnPortal(); return game.portal; }, get biome() { return curBiome; },
   gallery: (cv2, ang, sc) => { const g = cv2.getContext('2d'); g.fillStyle = '#3f4a3a'; g.fillRect(0, 0, cv2.width, cv2.height); withCtx(g, () => CHARS.forEach((c, i) => { const x = 70 + (i % 9) * 120, y = 70 + Math.floor(i / 9) * 130; drawAvatar(c, x, y, ang, { t: 1.3, scale: sc }); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText(c.name, x, y + 58); })); },
   tick: sec => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) frame(lastT + 1000 / 60, true); return state; },
 };
