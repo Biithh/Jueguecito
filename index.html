@@ -281,6 +281,7 @@ const SOUNDS = {
   paint:  ['sine',     240, 120, 0.09, 0.04],
   coin:   ['square',   988, 1319, 0.12, 0.03],
   bite:   ['sawtooth', 260,  70, 0.08, 0.045],
+  flame:  ['sawtooth', 90,  60, 0.1, 0.012],
 };
 function sfx(type, arg) {
   if (net.role === 'host' && game) netRecordSfx(type, arg);
@@ -302,6 +303,7 @@ function sfx(type, arg) {
     if (type === 'bass') { const prog = [82.4, 82.4, 98, 110, 82.4, 82.4, 123.5, 110]; const f = prog[arg % 8]; tone(a, 'triangle', f, f, 0.32, 0.07); tone(a, 'sawtooth', f * 2, f * 2, 0.12, 0.012, 0, 900); return; }
     if (type === 'saw') { tone(a, 'sawtooth', 95, 110, 0.12, 0.03, 0, 1800); noiseBurst(a, 0.1, 0.03, 'bandpass', 1400); return; }
     if (type === 'saber') { tone(a, 'sawtooth', 110, 160, 0.22, 0.05, 0, 900); tone(a, 'sine', 220, 330, 0.18, 0.04); noiseBurst(a, 0.12, 0.03, 'bandpass', 1500); return; }
+    if (type === 'flame') { noiseBurst(a, 0.12, 0.05, 'lowpass', 900); return; }
     if (type === 'howl') { tone(a, 'sine', 300, 620, 0.5, 0.06); tone(a, 'sine', 620, 420, 0.9, 0.06, 0.5); tone(a, 'triangle', 310, 640, 0.5, 0.025, 0.02); return; }
     if (type === 'slot') { for (let i = 0; i < 9; i++) tone(a, 'square', 600 + (i % 3) * 120, 600 + (i % 3) * 120, 0.04, 0.025, i * 0.1, 2400); return; }
     if (type === 'jackpot') { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(a, 'square', f, f, 0.16, 0.035, i * 0.09, 3200)); for (let i = 0; i < 12; i++) tone(a, 'triangle', 1800 + Math.random() * 900, 2400, 0.05, 0.02, 0.6 + i * 0.05); return; }
@@ -331,6 +333,7 @@ function sfx(type, arg) {
         case 'guerrero': T('sine', 150, 900, 2.5, 0.05); T('triangle', 300, 1800, 2.5, 0.02); break;                                        // energía que crece
         case 'prodigio': T('sawtooth', 80, 300, 0.9, 0.04, 0, 900); break;                                                                  // tensión antes del golpe
         case 'boxeador': [0, 0.16, 0.32, 0.48, 0.64].forEach((w, i) => { T('sawtooth', 210 - i * 18, 160 - i * 18, 0.12, 0.05, w, 1100); N(0.05, 0.03, 'bandpass', 900, w); }); break; // risa grave
+        case 'demonio': N(1.4, 0.14, 'lowpass', 700); T('sawtooth', 70, 140, 1.2, 0.07, 0, 600); T('sine', 900, 300, 0.8, 0.03, 0.2); break;   // rugido de fuego
         case 'tirano': T('sawtooth', 60, 50, 1.6, 0.08, 0, 500); N(1.5, 0.08, 'bandpass', 400); T('sine', 120, 70, 1.4, 0.06, 0.6); break;   // zumbido oscuro
         case 'lobo': T('sine', 280, 640, 0.6, 0.07); T('sine', 640, 380, 1.1, 0.07, 0.6); T('triangle', 285, 650, 0.6, 0.03, 0.03); break;           // aullido
         case 'tahur': [392, 494, 587, 784].forEach((f, i) => T('square', f, f, 0.18, 0.03, i * 0.08, 3000)); N(0.5, 0.05, 'highpass', 4000, 0.3); break;    // musiquilla de casino
@@ -402,7 +405,7 @@ const CHARS = [
     ult: { name: 'Meteorito', desc: 'Un meteorito enorme cae donde apuntas y quema todo lo que pilla.' } },
   { id: 'kaiju', name: 'Kaiju', weapon: 'Garras', kind: 'melee', style: 'claw', color: '#7dd3fc', body: '#475569', sound: 'claw',
     desc: 'Pequeño pero durísimo. Da zarpazos a corta distancia: no hace falta pegarse, pero cuidado con acercarse demasiado.',
-    bars: [1, 0.62, 0.85, 0.25], hp: 190, speed: 165, r: 20, dmg: 24, fireRate: 2.2, reach: 108, arc: 2.0, knock: 14,
+    bars: [1, 0.62, 0.85, 0.25], hp: 190, speed: 165, r: 26, dmg: 24, fireRate: 2.2, reach: 108, arc: 2.0, knock: 14,
     ability: { name: 'Rayo atómico', cd: 30, desc: 'Sus placas se iluminan, absorbe energía por la boca y suelta un rayo enorme 3 s que puedes mover un poco.' },
     ult: { name: 'Explosión atómica', desc: 'Explota todo lo que hay en pantalla. Los que sobreviven quedan irradiados, dejas un área radiactiva y te vuelves rojo 12 s (+30 % de daño).' } },
   { id: 'rockera', name: 'Rockera', weapon: 'Guitarra', kind: 'strum', color: '#f472b6', sound: 'strum',
@@ -578,7 +581,7 @@ const CHARS = [
     ult: { name: 'Tormenta de pintura', desc: 'Durante 6 s llueven bombas de pintura a tu alrededor que dañan y pintan el suelo. Mientras dura, la pintura no se gasta.' } },
   { id: 'tirano', name: 'Tirano', weapon: 'Espada de plasma', kind: 'melee', style: 'saber', color: '#ef4444', body: '#1f2937', sound: 'saber',
     desc: 'Señor oscuro con armadura y una espada de plasma roja. Sus tajos devuelven los disparos enemigos.',
-    bars: [0.9, 0.75, 0.9, 0.4], hp: 140, speed: 215, r: 16, dmg: 24, fireRate: 2.3, reach: 104, arc: 2.1, knock: 14,
+    bars: [0.9, 0.62, 0.9, 0.4], hp: 140, speed: 188, r: 16, dmg: 24, fireRate: 2.3, reach: 104, arc: 2.1, knock: 14,
     ability: { name: 'Espada giratoria', cd: 5, desc: 'Lanza la espada girando hacia delante: corta todo lo que pilla a la ida y a la vuelta. Mientras vuela no puedes dar tajos.' },
     ult: { name: 'Agarre oscuro', desc: 'Levanta a los enemigos de la zona donde apuntas con la mente, los ahoga 2 s y los estampa contra el suelo con un golpe enorme.' } },
   { id: 'lobo', name: 'Lobo', weapon: 'Garras y colmillos', kind: 'melee', style: 'claw', color: '#a78bfa', body: '#4b5563', sound: 'claw',
@@ -586,6 +589,12 @@ const CHARS = [
     bars: [0.85, 0.92, 0.85, 0.3], hp: 130, speed: 245, r: 16, dmg: 19, fireRate: 3, reach: 92, arc: 2.0, knock: 10,
     ability: { name: 'Aullido', cd: 18, desc: 'Los enemigos cercanos quedan hechizados 6 s: luchan a tu lado contra los demás y luego explotan.' },
     ult: { name: 'Luna llena', desc: '12 s transformado en un lobo enorme: más rápido, atacas un 50 % más rápido, haces un 30 % más de daño y los mordiscos curan el doble.' } },
+  { id: 'demonio', name: 'Demonio', weapon: 'Lanzallamas infernal', kind: 'gun', color: '#f97316', body: '#991b1b', bullet: '#f97316', sound: 'flame',
+    desc: 'Mantén el clic para echar fuego por las manos: quema todo lo que tiene delante. Si disparas demasiado seguido se sobrecalienta y tiene que enfriarse.',
+    bars: [0.8, 0.82, 0.95, 0.5], hp: 125, speed: 225, r: 16, dmg: 9, fireRate: 11, mag: 0, bulletSpeed: 600, spread: 0,
+    pellets: 1, pierce: 0, range: 230, bulletSize: 6, knock: 3,
+    ability: { name: 'Círculo infernal', cd: 14, desc: 'Abre un círculo rojo en el suelo donde apuntas y de él salen 5 diablillos que luchan a tu lado 12 s. Además te enfrías de golpe.' },
+    ult: { name: 'Infierno', desc: '8 s: el fuego se vuelve azul, llega más lejos, hace un 50 % más de daño, nunca se sobrecalienta y un aro de fuego te rodea.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -815,7 +824,18 @@ Object.assign(LEGENDARY, {
   tirano: { id: 'leg', name: 'Lado oscuro', desc: 'Lanzas 2 espadas a la vez y cada tajo suelta una onda de plasma roja que atraviesa enemigos.', apply: () => { P.saberCount = 2; P.swordBeam = true; } },
   lobo:   { id: 'leg', name: 'Rey de la manada', desc: 'El aullido hechiza al doble de enemigos, dura 4 s más y sus explosiones son el doble de fuertes.', apply: () => { P.packKing = true; } },
 });
+Object.assign(LEGENDARY, {
+  demonio: { id: 'leg', name: 'Señor del averno', desc: 'Tu fuego es azul para siempre (+40 % de daño) y al sobrecalentarte explotas dañando todo alrededor.', apply: () => { P.blueFire = true; } },
+});
 Object.assign(PERKS, {
+  demonio: [
+    { id: 'pulmones', name: 'Pulmones de azufre', max: 3, desc: 'Aguantas un 30 % más echando fuego antes de sobrecalentarte.', apply: () => { P.heatCap = (P.heatCap || 1) + 0.3; } },
+    { id: 'frio', name: 'Sangre fría', max: 3, desc: 'Te enfrías un 35 % más rápido.', apply: () => { P.coolMult = (P.coolMult || 1) + 0.35; } },
+    { id: 'brasas', name: 'Brasas', max: 2, desc: 'Las quemaduras hacen el doble de daño.', apply: () => { P.burnMult += 1; } },
+    { id: 'chorro', name: 'Chorro largo', max: 2, desc: '+20 % de alcance del fuego.', apply: () => { P.rangeMult += 0.2; } },
+    { id: 'legion', name: 'Legión', max: 2, desc: 'Del círculo infernal salen 2 diablillos más.', apply: () => { P.impExtra = (P.impExtra || 0) + 2; } },
+    { id: 'pacto', name: 'Pacto', max: 3, desc: '−20 % de tiempo de espera del círculo infernal y los diablillos pegan un 25 % más.', apply: () => { P.abCdMult *= 0.8; P.impMult = (P.impMult || 1) + 0.25; } },
+  ],
   tirano: [
     { id: 'filo', name: 'Filo inestable', max: 3, desc: '+20 % de daño de la espada.', apply: () => { P.wDmg += 0.2; } },
     { id: 'giro', name: 'Giro veloz', max: 3, desc: '−25 % de tiempo de espera de la espada giratoria.', apply: () => { P.abCdMult *= 0.75; } },
@@ -1125,7 +1145,7 @@ let menuSel = 0, konami = [];
 const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, chef: 300, tinta: 400, sombra: 400, espina: 450, caballerito: 450,
   centella: 600, cazador: 600, jardinero: 600, elastico: 600, cadena: 600, explorador: 600, motosierra: 650, escarcha: 650, acechador: 700,
   prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
-  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900 };
+  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -1444,7 +1464,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyQ' && !e.repeat) useUlt();
     if (e.code === 'KeyP' && !e.repeat) toggleAutoAim();
     if (e.code === 'KeyL' && !e.repeat && P.autoAim) autoFire(true);
-    if (e.code === 'Escape') pauseGame();
+    if (e.code === 'Escape') { if ($('forge').classList.contains('show')) closeForge(); else pauseGame(); }
   } else if (state === 'forge') {
     if (e.code === 'Escape') closeForge();
   } else if (state === 'paused') {
@@ -1599,6 +1619,7 @@ function shootGun() {
   const c = P.c, dragon = ultBuff('dragon') || P.permDragon;
   if (c.id === 'tinta') return shootInk();
   if (c.id === 'pilota') return shootMech();
+  if (c.id === 'demonio') return shootFlame();
   if (P.fireCd > 0) return false;
   if (c.id === 'mancha' && !P.paintStorm) {   // gasta pintura del tanque
     if (P.paint < 2.2) { if (!P.emptyT || game.t > P.emptyT) { P.emptyT = game.t + 1; addText(P.x, P.y - 34, '¡Sin pintura! Bucea para recargar', '#67e8f9', 13, true, 0.9); } return false; }
@@ -1988,6 +2009,13 @@ function useAbility() {
     sfx('wall');
   } else if (id === 'tahur') {
     startSlot(1, false);
+  } else if (id === 'demonio') {   // círculo infernal: salen diablillos que luchan contigo
+    let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k = Math.min(d, 320) / d;
+    const x = clamp(P.x + dx * k, 40, WORLD.w - 40), y = clamp(P.y + dy * k, 40, WORLD.h - 40);
+    zones.push({ type: 'hellgate', x, y, r: 75, t: 0, life: 4.4, tick: 0, spawnT: 0.6, left: 5 + (P.impExtra || 0) });
+    P.heat = 0; P.overheat = false;
+    rings.push({ x, y, r: 0, max: 110, t: 0, life: 0.5, color: '#ef4444' });
+    sfx('flame'); sfx('charge', 0.6);
   } else if (id === 'tirano') {   // lanza la espada girando: va y vuelve
     const n = P.saberCount || 1;
     for (let k = 0; k < n; k++) bulletOut(P.x, P.y, P.angle + (n > 1 ? (k - 0.5) * 0.35 : 0), 760, P.c.dmg * 1.5 * P.wDmg, { life: 4, hitsLeft: 999, r: 18, color: '#ef4444', knock: 12, boomer: true, range: 430 * P.reachMult, dist: 0, style: 'saberthrow' });
@@ -2055,7 +2083,11 @@ function useUlt() {
   const id = P.c.id, m = mouseWorld();
   banner('¡' + P.c.ult.name.toUpperCase() + '!', '');
   sfx('ult', id);
-  if (id === 'tirano') {
+  if (id === 'demonio') {
+    P.ultBuff = { id: 'hell', t: 8 }; P.heat = 0; P.overheat = false;
+    zones.push({ type: 'rad', fire: true, x: P.x, y: P.y, r: 120, t: 0, life: 8, tick: 0, dps: 45 * P.wDmg, follow: true });
+    rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#60a5fa' });
+  } else if (id === 'tirano') {
     const R = 240 * (P.chokeR || 1), cx = clamp(m.x, 0, WORLD.w), cy = clamp(m.y, 0, WORLD.h);
     P.choke = { t: 2.2, total: 2.2, x: cx, y: cy, r: R, tick: 0 };
   } else if (id === 'lobo') {
@@ -2765,6 +2797,12 @@ function updateCharExtras(dt) {
       game.shake = Math.max(game.shake, 20); sfx('punch');
     }
   }
+  if (id === 'demonio') {   // se enfría cuando deja de echar fuego
+    const idle = game.t - (P.flameT || -9) > 0.18;
+    if (P.overheat) { P.heat -= 40 * (P.coolMult || 1) * dt; if (Math.random() < 0.4) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: rand(-15, 15), vy: -60, t: 0, life: 0.6, color: 'rgba(203,213,225,.6)', size: 8 }); if (P.heat <= 0) { P.heat = 0; P.overheat = false; sfx('ready'); } }
+    else if (idle && P.heat > 0) P.heat = Math.max(0, P.heat - 35 * (P.coolMult || 1) * dt);
+    if (P.dash) { P.trailT -= dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', x: P.x, y: P.y, r: 28, t: 0, life: 2, tick: 0, dps: 45 * P.wDmg }); } }
+  }
   if (id === 'pilota') {
     if (P.mechOn && P.mechRegen && P.mechHp < P.mechMax) P.mechHp = Math.min(P.mechMax, P.mechHp + P.mechRegen * dt);
     if (P.mechDrop) { P.mechDrop.t -= dt; if (P.mechDrop.t <= 0) mechLand(); }
@@ -2797,6 +2835,43 @@ function updateCharExtras(dt) {
       if (st.t <= 0) P.paintStorm = null;
     }
   }
+}
+// diablillos del círculo infernal (luchan solos, como aliados)
+const IMP = { id: 'diablillo', name: 'Diablillo', kind: 'melee', style: 'claw', color: '#f97316', body: '#b91c1c', r: 10, hp: 45, speed: 255, dmg: 12, fireRate: 2.4, reach: 46, arc: 1.9, knock: 6 };
+function spawnImp(x, y) {
+  allies.push({ c: IMP, x, y, r: IMP.r, hp: 45 + P.level * 4, maxHp: 45 + P.level * 4, t: 12, angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, imp: true });
+  burst(x, y, '#ef4444', 12, 180, 3);
+  for (let k = 0; k < 6; k++) particles.push({ x: x + rand(-8, 8), y, vx: rand(-20, 20), vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#f97316' : '#111', size: 6 });
+  sfx('flame');
+}
+const charById = id => id === 'diablillo' ? IMP : CHARS.find(c => c.id === id) || CHARS[0];
+// Demonio: lanzallamas que se sobrecalienta
+function shootFlame() {
+  const c = P.c, hell = ultBuff('hell'), blue = hell || P.blueFire;
+  if (P.overheat) { if (!P.emptyT || game.t > P.emptyT) { P.emptyT = game.t + 0.8; addText(P.x, P.y - 34, '¡Sobrecalentado!', '#f87171', 14, true, 0.7); } return false; }
+  if (P.fireCd > 0) return false;
+  P.fireCd = 1 / (c.fireRate * P.rateMult * (P.fury > 0 ? 1.3 : 1) * rateBonus());
+  P.flameT = game.t;
+  if (!hell) {
+    P.heat = (P.heat || 0) + P.fireCd * 100 / (3.2 * (P.heatCap || 1));
+    if (P.heat >= 100) {
+      P.heat = 100; P.overheat = true;
+      addText(P.x, P.y - 40, '¡Sobrecalentado!', '#f87171', 17, true, 1);
+      if (P.blueFire) explosionAt(P.x, P.y, 90 * P.wDmg, 160, '#60a5fa');
+      sfx('zap');
+    }
+  }
+  const range = c.range * P.rangeMult * (hell ? 1.6 : 1), arc = 0.75;
+  coneHit(range, arc, c.dmg * P.wDmg * (hell ? 1.5 : 1) * (P.blueFire ? 1.4 : 1), c.knock, false, undefined, { burn: 10 * P.burnMult, dotT: 3, dotCol: blue ? '#60a5fa' : '#f97316' });
+  const hx = P.x + Math.cos(P.angle) * (P.r + 4), hy = P.y + Math.sin(P.angle) * (P.r + 4);
+  for (let k = 0; k < 6; k++) {
+    const aa = P.angle + rand(-arc / 2, arc / 2), sp = rand(0.55, 1) * range * 2.3;
+    particles.push({ x: hx, y: hy, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: 0.42, size: rand(7, 12),
+      color: blue ? (Math.random() < 0.5 ? '#60a5fa' : '#e0f2fe') : (Math.random() < 0.45 ? '#f97316' : Math.random() < 0.6 ? '#fde047' : '#ef4444') });
+  }
+  stats.shots++; P.recoil = 0.4;
+  sfx('flame');
+  return true;
 }
 // Lobo: zarpazo amplio y mordisco que cura, uno tras otro
 function wolfAttack() {
@@ -2883,7 +2958,7 @@ function forgeCreate(i) {
 function openForge() {
   P.forgeHold = null; mouse.down = false;
   if (P !== me) { netSend({ k: 'forge', sel: P.forgeSel }); return; }   // el menú se abre en la pantalla del invitado
-  state = 'forge';
+  if (players.length < 2) state = 'forge';   // en solitario se pausa; en online la partida sigue
   buildForgeCards(P.forgeSel, i => { P.forgeSel = i; closeForge(); addText(P.x, P.y - 40, 'Objeto: ' + FORGE[i].name, '#4ade80', 16, true); });
 }
 function buildForgeCards(sel, onPick) {
@@ -2899,7 +2974,7 @@ function buildForgeCards(sel, onPick) {
   });
   showOverlay('forge');
 }
-function closeForge() { if (state !== 'forge') return; state = 'playing'; showOverlay(null); }
+function closeForge() { if (state === 'forge') state = 'playing'; if ($('forge').classList.contains('show')) showOverlay(null); }
 
 // Titán: cae donde está el ratón con una gran explosión
 function titanLand() {
@@ -2975,7 +3050,7 @@ function updateAllies(dt) {
   }
 }
 function allyAttack(al, tgt, dist) {
-  const c = al.c, a = al.angle, dmg = (c.dmg || 10) * P.dmgMult * (al.clone ? 0.35 * P.cloneMult : 2.5);   // los aliados de la ulti pegan fuerte
+  const c = al.c, a = al.angle, dmg = (c.dmg || 10) * P.dmgMult * (al.clone ? 0.35 * P.cloneMult : al.imp ? 1.3 * P.wDmg * (P.impMult || 1) : 2.5);   // los aliados de la ulti pegan fuerte
   al.recoil = 1;
   if (c.kind === 'gun' || c.kind === 'orb' || c.kind === 'boomer') {
     if (dist > 620) return;
@@ -3805,6 +3880,10 @@ function updateOwnedZones(dt, Q) {
   for (const z of zones) {
     if (z.o !== Q) continue;
     z.t += dt;
+    if (z.type === 'hellgate' && z.left > 0) {
+      z.spawnT -= dt;
+      if (z.spawnT <= 0) { z.spawnT = 0.6; z.left--; spawnImp(z.x + rand(-20, 20), z.y + rand(-20, 20)); }
+    }
     if (z.type === 'scorch' && Math.random() < dt * 14 * Math.max(0, 1 - z.t / z.life)) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * z.r * 0.9; particles.push({ x: z.x + Math.cos(a) * r, y: z.y + Math.sin(a) * r * 0.75, vx: rand(-10, 10), vy: rand(-70, -30), t: 0, life: rand(0.5, 1), color: Math.random() < 0.6 ? '#f97316' : '#fde047', size: rand(2, 4) }); }
     if (z.follow) { z.x = P.x; z.y = P.y; }
     if (z.vx) { z.x += z.vx * dt; z.y += z.vy * dt; }
@@ -3820,7 +3899,7 @@ function updateOwnedZones(dt, Q) {
       z.tick = 0.25;
       for (const e of enemies) {
         if (e.dead || d2(e.x, e.y, z.x, z.y) > (z.r + e.r) ** 2) continue;
-        if (z.type === 'bubble' || z.type === 'scorch') continue;
+        if (z.type === 'bubble' || z.type === 'scorch' || z.type === 'hellgate') continue;
         if (z.type === 'paint') { e.slow = Math.max(e.slow, 0.5); if (P.paintDps) damageEnemy(e, P.paintDps * 0.25); continue; }
         if (z.type === 'ice') { e.slow = Math.max(e.slow, 0.6); continue; }
         if (z.type === 'portal') continue;
@@ -4360,6 +4439,15 @@ function drawZone(z, cx, cy) {
     }
     ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.8 * fade;
     circle(x - z.r * 0.25, y - z.r * 0.3, z.r * 0.12); ctx.fill();
+  } else if (z.type === 'hellgate') {   // círculo infernal: anillos rojos con una estrella que gira
+    const op = Math.min(1, z.t * 3, (z.life - z.t) * 2);
+    ctx.globalAlpha = 0.35 * op; ctx.fillStyle = '#450a0a'; circle(x, y, z.r); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = op;
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; circle(x, y, z.r); ctx.stroke(); ctx.lineWidth = 1.5; circle(x, y, z.r * 0.82); ctx.stroke();
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 5; i++) { const a = z.t * 1.2 + i * TAU * 2 / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(a) * z.r * 0.8, y + Math.sin(a) * z.r * 0.8); }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(239,68,68,.25)'; circle(x, y, z.r * (0.3 + 0.1 * Math.sin(z.t * 8))); ctx.fill();
   } else if (z.type === 'paint') {   // mancha de pintura irregular en el suelo
     const fa = Math.min(1, (z.life - z.t) * 1.2, z.t * 8);
     ctx.globalAlpha = 0.62 * fa; ctx.fillStyle = z.color || '#22d3ee';
@@ -5061,6 +5149,19 @@ const HEROES = {
     top(g) { const r = g.r; spikyHair(r, '#4b5563', 6, 0.25, 1.2, '#1f2937'); for (const s of [-1, 1]) hpoly([[-r * 0.1, s * r * 0.45], [-r * 0.55, s * (r + 7)], [r * 0.25, s * r * 0.85]], '#4b5563', '#1f2937', 1.2); for (const s of [-1, 1]) hpoly([[-r * 0.05, s * r * 0.55], [-r * 0.4, s * (r + 3)], [r * 0.15, s * r * 0.82]], '#f9a8d4');
       hell(r * 0.75, 0, r * 0.5, r * 0.38, 0, '#9ca3af', '#1f2937', 1.2); hcirc(r * 1.18, 0, 2.6, '#0b0d10'); },
     face(g) { const r = g.r, glow = g.o.moon; if (glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) hcirc(r * 0.32, s * r * 0.38, 4.5, 'rgba(250,204,21,.5)'); ctx.restore(); } for (const s of [-1, 1]) { hell(r * 0.32, s * r * 0.38, 2, 2.6, 0, '#facc15'); hell(r * 0.35, s * r * 0.38, 0.9, 2, 0, '#0b0d10'); } } },
+  demonio: { head: '#b91c1c', suit: '#7f1d1d', line: '#450a0a',
+    back(g) { const r = g.r, fl = Math.sin(g.t * 5) * 0.2;
+      for (const s of [-1, 1]) { ctx.save(); ctx.rotate(s * (2.3 + fl)); hpoly([[r * 0.5, 0], [r * 1.9, -r * 0.35], [r * 2.2, r * 0.25], [r * 1.7, r * 0.15], [r * 1.5, r * 0.55], [r * 1.2, r * 0.35], [r * 0.9, r * 0.7]], '#450a0a', '#991b1b', 1.2); ctx.restore(); }
+      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 3; ctx.lineCap = 'round'; const w = Math.sin(g.t * 4) * 6; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(-r - 12, w, -r - 20, -w * 0.5); ctx.stroke(); ctx.lineCap = 'butt';
+      hpoly([[-r - 20, -w * 0.5 - 4], [-r - 27, -w * 0.5], [-r - 20, -w * 0.5 + 4], [-r - 17, -w * 0.5]], '#450a0a'); },
+    weapon(g) { const blue = g.o.blueFire; for (const s of [-1, 1]) { hhand(11, s * g.r * 0.55, '#991b1b', '#450a0a', 4.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(14, s * g.r * 0.55, 3 + Math.sin(g.t * 14 + s) * 1.2, blue ? 'rgba(96,165,250,.8)' : 'rgba(249,115,22,.8)'); ctx.restore(); } },
+    top(g) { const r = g.r; hair(r, '#1c1917', 1.15); for (const s of [-1, 1]) hpoly([[r * 0.1, s * r * 0.45], [-r * 0.5, s * (r + 9)], [-r * 0.9, s * (r + 6)], [-r * 0.25, s * r * 0.75]], '#e7e5e4', '#78716c', 1.2); },
+    face(g) { const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) hcirc(r * 0.45, s * r * 0.32, 3.4, g.o.blueFire ? 'rgba(96,165,250,.7)' : 'rgba(250,204,21,.6)'); ctx.restore(); for (const s of [-1, 1]) hell(r * 0.45, s * r * 0.32, 1.6, 2.4, 0, '#fef08a'); for (let k = -1; k <= 1; k += 2) hpoly([[r * 0.78, k * 3], [r * 0.95, k * 2], [r * 0.78, k * 1]], '#f5f5f4'); } },
+  diablillo: { head: '#dc2626', suit: '#991b1b', line: '#450a0a',
+    back(g) { ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.beginPath(); const w = Math.sin(g.t * 8) * 4; ctx.moveTo(-g.r, 0); ctx.quadraticCurveTo(-g.r - 8, w, -g.r - 13, -w); ctx.stroke(); hpoly([[-g.r - 13, -w - 3], [-g.r - 18, -w], [-g.r - 13, -w + 3]], '#450a0a'); },
+    weapon(g) { for (const s of [-1, 1]) hhand(7, s * g.r * 0.7, '#991b1b', '#450a0a', 3); },
+    top(g) { const r = g.r; for (const s of [-1, 1]) hpoly([[0, s * r * 0.5], [-r * 0.7, s * (r + 5)], [-r * 0.2, s * r * 0.8]], '#f5f5f4', '#78716c', 1); },
+    face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.45, s * r * 0.33, 1.8, '#fde047'); } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -5515,7 +5616,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -5858,9 +5959,9 @@ function render() {
   const cx = cam.x + sx, cy = cam.y + sy;
   drawGround(cx, cy);
   drawProps(cx, cy);
-  for (const z of zones) if (z.type === 'scorch' || z.type === 'paint') drawZone(z, cx, cy);
+  for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
-  for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint') drawZone(z, cx, cy);
+  for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate') drawZone(z, cx, cy);
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) continue;
@@ -5964,7 +6065,7 @@ function render() {
   // aliados de la Grieta
   for (const al of allies) {
     const x = al.x - cx, y = al.y - cy;
-    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; circle(x, y, al.r + 8); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; circle(x, y, al.r + 8); ctx.stroke(); ctx.globalAlpha = 1;
     drawAvatar(al.c, x, y, al.angle, { t: game.t, recoil: al.recoil, swing: al.swing });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
     ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
@@ -6131,6 +6232,18 @@ function drawPlayerUnder(cx, cy) {
 }
 // el personaje y lo que lleva encima
 function drawPlayerOver(cx, cy) {
+  if (P.c.id === 'demonio' && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // cono de llamas del lanzallamas
+    const blue = P.blueFire || ultBuff('hell'), range = P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1);
+    const x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [k, col] of [[1, blue ? 'rgba(37,99,235,.35)' : 'rgba(220,38,38,.35)'], [0.75, blue ? 'rgba(96,165,250,.45)' : 'rgba(249,115,22,.5)'], [0.45, blue ? 'rgba(224,242,254,.6)' : 'rgba(253,224,71,.6)']]) {
+      const L = range * k * (0.92 + 0.08 * Math.sin(game.t * 40 + k * 7)), hw = 0.36 * k;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y);
+      for (let i = 0; i <= 8; i++) { const a = P.angle - hw + (2 * hw) * i / 8, rr = L * (0.85 + 0.15 * Math.sin(game.t * 30 + i * 2.1)); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
   if (P.emote) drawEmoteBubble(P.x - cx, P.y - cy - P.r - 46, P.emote);
   if (P.inkBeam) {
     const b = P.inkBeam, fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
@@ -6265,6 +6378,14 @@ function drawHud() {
   ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif';
   ctx.fillText(`${c.name} · ${c.weapon}`, hx + 64, hy + 44);
   let by = hy + 70;
+  if (c.id === 'demonio') {   // barra de calor
+    panel(hx - 6, by - 4, 252, 30);
+    const hv = (P.heat || 0) / 100;
+    bar(hx, by, 240, 20, hv, P.overheat ? (Math.floor(game.t * 6) % 2 ? '#ef4444' : '#7f1d1d') : hv > 0.7 ? '#f97316' : '#facc15');
+    ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.fillText(ultBuff('hell') ? '¡Infierno! Sin límite' : P.overheat ? '¡Sobrecalentado! Enfriándose…' : `Calor ${Math.round((P.heat || 0))} %`, hx + 120, by + 15);
+    ctx.textAlign = 'left'; by += 34;
+  }
   if (c.id === 'pilota' || c.id === 'mancha') {   // blindaje del mecha / tanque de pintura
     const pil = c.id === 'pilota';
     panel(hx - 6, by - 4, 252, 30);
@@ -6394,8 +6515,9 @@ function drawWeaponBox() {
     });
     ctx.globalAlpha = 1;
   } else if (c.kind === 'gun') {
-    if (c.id !== 'pilota' && c.id !== 'mancha') ctx.fillText(`${c.weapon} · munición infinita`, VW - 238, ay - 58);
+    if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') ctx.fillText(`${c.weapon} · munición infinita`, VW - 238, ay - 58);
     const n = c.pellets + P.extraProj;
+    if (c.id === 'demonio') { ctx.fillText('Lanzallamas · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
     if (c.id === 'pilota') { ctx.fillText(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
     if (c.id === 'mancha') { ctx.fillText('Lanzapintura · gasta pintura', VW - 238, ay - 58); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
     line2(`${n} ${({ chef: 'cuchillo', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola', prodigio: 'onda', tahur: 'carta' })[c.id] || 'dardo'}${n > 1 ? 's' : ''} por disparo`, `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`);
@@ -6797,7 +6919,7 @@ function netApply(sn) {
   gems = sn.ge.map(g => ({ x: g[0], y: g[1], v: g[2] }));
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
   walls = sn.wa.map(w => Object.assign(w, { o: ownerOf(w) }));
-  allies = sn.al.map(al => Object.assign(al, { c: CHARS.find(c => c.id === al.cid) || CHARS[0], o: ownerOf(al) }));
+  allies = sn.al.map(al => Object.assign(al, { c: charById(al.cid), o: ownerOf(al) }));
   minions = sn.mn.map(m => ({ x: m[0], y: m[1], color: m[2], bob: m[3] }));
   hazards = sn.hz;
   for (const q of sn.pa) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] });
