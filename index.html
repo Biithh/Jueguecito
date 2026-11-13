@@ -598,9 +598,9 @@ const CHARS = [
     ability: { name: 'Círculo infernal', cd: 14, desc: 'Abre un círculo rojo en el suelo donde apuntas y de él salen 5 diablillos que luchan a tu lado 12 s. Además te enfrías de golpe.' },
     ult: { name: 'Infierno', desc: '8 s: el fuego se vuelve azul, llega más lejos, hace un 50 % más de daño, nunca se sobrecalienta y un aro de fuego te rodea.' } },
   { id: 'topo', name: 'Topo', weapon: 'Garras excavadoras', kind: 'melee', style: 'dirt', color: '#d6a36b', body: '#3f2a1d', sound: 'claw',
-    desc: 'Bajo tierra se mueve sin que le vean ni le toquen, pero no ataca. En la superficie no se puede mover, pero sus zarpazos golpean a todo lo que tiene alrededor.',
-    bars: [0.85, 0.8, 0.85, 0.45], hp: 135, speed: 235, r: 17, dmg: 20, fireRate: 2.4, reach: 112, arc: 6.28, knock: 16,
-    ability: { name: 'Excavar', cd: 0.8, desc: 'Entra o sale de la tierra. Al salir lanza un estallido de tierra que golpea y aturde a todos los que tiene alrededor.' },
+    desc: 'Bajo tierra se mueve sin que le vean ni le toquen, pero no ataca. En la superficie no se puede mover, pero da zarpazos rapidísimos con sus garras.',
+    bars: [0.85, 0.8, 0.85, 0.35], hp: 135, speed: 235, r: 17, dmg: 20, fireRate: 3, reach: 96, arc: 1.9, knock: 12,
+    ability: { name: 'Excavar', cd: 0.8, desc: 'Entra o sale de la tierra.' },
     ult: { name: 'Terremoto', desc: 'Sale de golpe y hace temblar la tierra 4 s: ondas que dañan y aturden a todos los enemigos de alrededor.' } },
 ];
 
@@ -835,13 +835,13 @@ Object.assign(LEGENDARY, {
   demonio: { id: 'leg', name: 'Señor del averno', desc: 'Tu fuego es azul para siempre (+40 % de daño) y al sobrecalentarte explotas dañando todo alrededor.', apply: () => { P.blueFire = true; } },
 });
 Object.assign(LEGENDARY, {
-  topo: { id: 'leg', name: 'Rey del subsuelo', desc: 'Bajo tierra haces temblar el suelo: dañas a los enemigos que pisas por encima, y al salir los aturdes 2 s.', apply: () => { P.underAura = true; } },
+  topo: { id: 'leg', name: 'Rey del subsuelo', desc: 'Bajo tierra haces temblar el suelo: dañas a los enemigos que pisas por encima.', apply: () => { P.underAura = true; } },
 });
 Object.assign(PERKS, {
   topo: [
     { id: 'garras', name: 'Garras de acero', max: 3, desc: '+25 % de daño de los zarpazos.', apply: () => { P.wDmg += 0.25; } },
     { id: 'excavador', name: 'Excavador', max: 2, desc: '+25 % de velocidad bajo tierra.', apply: () => { P.digSpeed = (P.digSpeed || 1.15) + 0.25; } },
-    { id: 'estallido', name: 'Estallido de tierra', max: 2, desc: 'El golpe al salir de la tierra hace un 60 % más de daño y llega más lejos.', apply: () => { P.emergeMult = (P.emergeMult || 1) + 0.6; } },
+    { id: 'zarpas', name: 'Zarpas largas', max: 2, desc: '+20 % de alcance y amplitud de los zarpazos.', apply: () => { P.reachMult += 0.2; } },
     { id: 'madriguera', name: 'Madriguera', max: 2, desc: 'Bajo tierra recuperas 3 de vida por segundo.', apply: () => { P.digHeal = (P.digHeal || 0) + 3; } },
     { id: 'frenesi', name: 'Frenesí', max: 3, desc: '+15 % de velocidad de ataque en la superficie.', apply: () => { P.rateMult += 0.15; } },
   ],
@@ -2834,7 +2834,7 @@ function updateCharExtras(dt) {
       qk.t -= dt; qk.acc -= dt;
       if (qk.acc <= 0) {
         qk.acc = 0.5;
-        const R = 300 * (P.emergeMult ? 1 + (P.emergeMult - 1) * 0.3 : 1);
+        const R = 300;
         for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 40 * P.wDmg); stun(e, 0.6); }
         rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#a16207' });
         for (let k = 0; k < 10; k++) { const a = Math.random() * TAU, r = rand(40, R); particles.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: 0, vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#78350f' : '#57534e', size: rand(6, 11) }); }
@@ -2921,11 +2921,11 @@ function shootFlame() {
 }
 // Topo: bajo tierra se mueve; en la superficie ataca a todo su alrededor
 function moleAttack() {
-  const c = P.c, range = c.reach * P.reachMult;
-  coneHit(range, TAU, c.dmg * P.wDmg, c.knock, true, undefined, P.poison ? { poison: true } : null);
+  const c = P.c, range = c.reach * P.reachMult, arc = Math.min(3.2, c.arc * (1 + (P.reachMult - 1) * 0.6));
+  coneHit(range, arc, c.dmg * P.wDmg, c.knock, false, undefined, P.poison ? { poison: true } : null);
   P.swing = -P.swing;
-  slashes.push({ x: P.x, y: P.y, ang: P.angle + P.swing, arc: TAU, range, t: 0, life: 0.28, style: 'dirt', flip: P.swing, follow: true });
-  for (let k = 0; k < 8; k++) { const a = Math.random() * TAU, sp = rand(80, 220); particles.push({ x: P.x + Math.cos(a) * 20, y: P.y + Math.sin(a) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.4, color: k % 2 ? '#78350f' : '#a16207', size: 5 }); }
+  slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.18, style: 'claw', flip: P.swing, follow: true });
+  for (let k = 0; k < 4; k++) { const a = P.angle + rand(-arc / 2, arc / 2), sp = rand(80, 200); particles.push({ x: P.x + Math.cos(a) * 24, y: P.y + Math.sin(a) * 24, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.35, color: k % 2 ? '#78350f' : '#a16207', size: 4 }); }
   stats.shots++; P.recoil = 1;
   sfx('claw');
   return true;
@@ -2939,15 +2939,10 @@ function moleDig() {
   P.burrow = true; P.fireCd = 0.2;
   moleHole(false); sfx('dig');
 }
-function moleEmerge(quiet) {
-  P.burrow = false; P.fireCd = 0.35;
-  const em = P.emergeMult || 1, R = 140 * (1 + (em - 1) * 0.4);
-  const hits = coneHit(R, TAU, 45 * P.wDmg * em, 45, true);
-  for (const e of hits) stun(e, P.underAura ? 2 : 0.7);
-  rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#d6a36b' });
-  moleHole(true);
-  game.shake = Math.max(game.shake, 9);
-  if (!quiet) { sfx('punch'); sfx('dig'); }
+function moleEmerge(quiet) {   // sale de la tierra (sin explosión)
+  P.burrow = false; P.fireCd = 0.2;
+  moleHole(false);
+  if (!quiet) sfx('dig');
 }
 // Lobo: zarpazo amplio y mordisco que cura, uno tras otro
 function wolfAttack() {
