@@ -7730,7 +7730,12 @@ function netHostTick(dt) {
   net.sendT = 0.05;
   const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts), sf: net.sfxQ };
   net.sfxQ = [];
-  for (const g of net.peers) if (g.conn.open && players.some(q => q.idx === g.idx)) netSendTo(g, netSnapshot(g, F));
+  for (const g of net.peers) {
+    if (!g.conn.open || !players.some(q => q.idx === g.idx)) continue;
+    const dc = g.conn.dataChannel;
+    if (dc && dc.bufferedAmount > 150000) continue;   // su conexión va atascada: mejor saltarse esta foto que acumular retraso
+    netSendTo(g, netSnapshot(g, F));
+  }
 }
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
@@ -7809,10 +7814,11 @@ function sampleAt(o, T) {
   return [T, l[1] + (l[1] - pv[1]) / dtS * ex, l[2] + (l[2] - pv[2]) / dtS * ex];   // sin foto nueva: sigue un poquito en la misma dirección
 }
 function netApply(sn) {
-  // reloj del anfitrión
+  // reloj del anfitrión: la última foto marca la hora (su reloj se para al elegir mejora y va más lento si está muy cargado)
   const est = sn.t - nowS();
-  if (net.clk === undefined || est > net.clk) net.clk = est; else net.clk += (est - net.clk) * 0.02;
-  net.lastSnapT = sn.t;
+  if (net.clk === undefined || est > net.clk) net.clk = est;   // la foto que llega más rápido marca la hora
+  else if (net.clk - est > 0.2) net.clk = est;                 // el anfitrión se ha parado o va lento: se corrige ya
+  else net.clk += (est - net.clk) * 0.2;
   game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
   if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
@@ -7907,6 +7913,7 @@ function guestPredict(dt) {
 function guestUpdate(dt) {
   if (game.waiting) { updateCam(dt); return; }
   game.t += dt;
+  // hora del anfitrión ahora mismo (como mucho 0,1 s después de la última foto) y hora a la que se dibuja a los demás
   const hostNow = nowS() + (net.clk || 0), T = hostNow - INTERP;
   guestPredict(dt);
   for (const Q of players) { if (Q === me) continue; const sm = sampleAt(Q, T); if (sm) { Q.x = sm[1]; Q.y = sm[2]; } }
