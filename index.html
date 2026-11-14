@@ -780,6 +780,12 @@ const CHARS = [
     bars: [0.95, 0.7, 0.92, 0.6], hp: 160, speed: 220, r: 18, dmg: 24, fireRate: 1.9, reach: 92, arc: 1.4, knock: 30,
     ability: { name: 'Palmada', cd: 2.5, desc: 'Da una palmada y cambia tu sitio con el enemigo más cercano a donde apuntas: aturdes a los que hay alrededor al aparecer y tu siguiente puñetazo es un destello oscuro seguro.' },
     ult: { name: 'Mejor amigo', desc: '6 s dando palmadas sin parar: saltas de enemigo en enemigo y a cada uno le das un destello oscuro.' } },
+  { id: 'cazaespectros', name: 'Cazaespectros', weapon: 'Lanzaprotones', kind: 'gun', color: '#f59e0b', body: '#d6c7a1', bullet: '#fbbf24', bstyle: 'tracer', sound: 'zap',
+    desc: 'Investigador de lo paranormal con mono beige y una mochila de protones a la espalda. Mantén el clic para lanzar un rayo de protones continuo que hace el doble de daño a los fantasmas.',
+    bars: [0.75, 0.75, 0.85, 0.75], hp: 115, speed: 225, r: 15, dmg: 9, fireRate: 10, mag: 0, bulletSpeed: 800, spread: 0,
+    pellets: 1, pierce: 0, range: 470, bulletSize: 4, knock: 2,
+    ability: { name: 'Trampa', cd: 10, desc: 'Lanza una trampa donde apuntas: se abre, atrae a los enemigos de alrededor y se traga a los fantasmas y a los que están muy heridos (te curas por cada uno).' },
+    ult: { name: 'Cruzar los rayos', desc: '4 s con el rayo al máximo: el triple de ancho y mucho más fuerte. Al terminar, todo explota donde apuntaba.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -1050,7 +1056,15 @@ Object.assign(LEGENDARY, {
 Object.assign(LEGENDARY, {
   hermano: { id: 'leg', name: 'Ritmo perfecto', desc: 'La palmada se recarga el doble de rápido y al aparecer suelta un destello oscuro a tu alrededor.', apply: () => { P.abCdMult *= 0.5; P.clapFlash = true; } },
 });
+Object.assign(LEGENDARY, {
+  cazaespectros: { id: 'leg', name: 'Mochila sin seguro', desc: 'El rayo es el doble de ancho, llega más lejos y paraliza un momento a lo que toca.', apply: () => { P.protonWide = 2; P.rangeMult += 0.25; } },
+});
 Object.assign(PERKS, {
+  cazaespectros: [
+    { id: 'flujo', name: 'Flujo de protones', max: 3, desc: '+25 % de daño del rayo.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'trampa', name: 'Trampa grande', max: 2, desc: 'La trampa atrae desde más lejos y dura 1 s más.', apply: () => { P.trapBig = (P.trapBig || 1) + 0.35; } },
+    { id: 'alcance', name: 'Varita larga', max: 2, desc: 'El rayo llega un 20 % más lejos.', apply: () => { P.rangeMult += 0.2; } },
+  ],
   hermano: [
     { id: 'puño', name: 'Puños de acero', max: 3, desc: '+25 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.25; } },
     { id: 'palmada', name: 'Palmada rápida', max: 2, desc: 'La palmada se recarga un 25 % antes y llega más lejos.', apply: () => { P.abCdMult *= 0.75; P.clapRange = (P.clapRange || 1) + 0.3; } },
@@ -1529,7 +1543,7 @@ const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, ch
   prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
   armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000, infinito: 1100,
   respiro: 900, capitan: 950, verdugo: 1000, huesos: 900, karateka: 900, minero: 950,
-  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050 };
+  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050, cazaespectros: 950 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -2296,6 +2310,7 @@ function shootGun() {
   if (c.id === 'visor' && P.visorBeam) return visorBeam();
   if (c.id === 'cazadora' && P.ball > 0) return false;
   if (c.id === 'gloton') return glotonShot();
+  if (c.id === 'cazaespectros') return protonBeam();
   if (c.id === 'verdugo' && P.berserk > 0) return berserkPunch();
   if (P.fireCd > 0) return false;
   if (c.id === 'mancha' && !P.paintStorm) {   // gasta pintura del tanque
@@ -2746,6 +2761,10 @@ function useAbility() {
     axeAbility();
   } else if (id === 'hermano') {
     clapSwap(m.x, m.y);
+  } else if (id === 'cazaespectros') {
+    let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 320) / d;
+    zones.push({ type: 'gtrap', x: P.x + dx * k2, y: P.y + dy * k2, r: 140 * (P.trapBig || 1), t: 0, life: 3.2 + (P.trapBig > 1 ? 1 : 0), tick: 0 });
+    sfx('throw');
   } else if (id === 'respiro') {
     P.rush = { t: 0.45, total: 0.45, hitT: new Map(), dmg: 45, color: '#38bdf8', speed: 980, water: true };
     sfx('dash'); sfx('whistle');
@@ -2897,6 +2916,8 @@ function useUlt() {
     sfx('jackpot');
   } else if (id === 'remolino') {
     P.tornado = 6; P.masks = Math.min(3, (P.masks || 0) + 1); sfx('spin');
+  } else if (id === 'cazaespectros') {
+    P.crossT = 4; sfx('beam', 4); game.shake = 8;
   } else if (id === 'hermano') {
     P.bestFriend = { t: 6, acc: 0 }; addText(P.x, P.y - 50, '¡¡HERMANO!!', '#f59e0b', 24, true, 1.2);
   } else if (id === 'espartano') {
@@ -3821,6 +3842,8 @@ function updateCharExtras(dt) {
   if (P.chomp > 0) P.chomp -= dt;
   if (P.aku > 0) { P.aku -= dt; if (Math.random() < 0.6) particles.push({ x: P.x + rand(-16, 16), y: P.y + rand(-16, 16), vx: 0, vy: -40, t: 0, life: 0.4, color: Math.random() < 0.5 ? '#fde047' : '#22c55e', size: 4 }); }
   if (P.rage > 0) P.rage -= dt;
+  if (P.pbeamT > 0) P.pbeamT -= dt;
+  if (P.crossT > 0) { P.crossT -= dt; if (P.crossT <= 0) { const len = protonLen(), x = P.x + Math.cos(P.angle) * len, y = P.y + Math.sin(P.angle) * len; explosionAt(x, y, 280 * P.wDmg, 220, '#f97316'); game.shake = 18; game.flash = 0.25; } }
   if (P.spinT > 0) {   // giro de Remolino
     P.spinT -= dt; P.spinAcc += dt;
     if (P.spinAcc >= 0.2 && P.spinHits > 1) { P.spinAcc = 0; P.spinHits--; spinHit(); }
@@ -4161,6 +4184,40 @@ function gainMask() {
   P.masks = (P.masks || 0) + 1;
   if (P.masks >= 3 && !(P.aku > 0)) { P.aku = 6 * (P.maskFast || 1); P.masks = 1; banner('¡MÁSCARA DE TRES PLUMAS!', '¡Invencible!'); sfx('jackpot'); }
   else { addText(P.x, P.y - 50, '¡Máscara!', '#fde047', 16, true, 0.9); sfx('coin'); }
+}
+// ---- Cazaespectros: rayo de protones continuo (los fantasmas reciben el doble)
+function protonLen() { const ang = P.angle; return rayClip(P.x + Math.cos(ang) * 16, P.y + Math.sin(ang) * 16, ang, 470 * P.rangeMult * (P.crossT > 0 ? 1.3 : 1)); }
+function protonBeam() {
+  if (!(P.pbeamT > 0)) sfx('beam', 0.4);
+  P.pbeamT = 0.12;
+  if (P.fireCd > 0) return true;
+  P.fireCd = 0.1;
+  const cross = P.crossT > 0, ang = P.angle, ox = P.x + Math.cos(ang) * 16, oy = P.y + Math.sin(ang) * 16, len = protonLen(), W = 20 * (P.protonWide || 1) * (cross ? 3 : 1);
+  const cs = Math.cos(ang), sn = Math.sin(ang), dmg = 7.5 * P.c.dmg * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1) * 0.1 * (cross ? 2.5 : 1);
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const dx = e.x - ox, dy = e.y - oy, along = dx * cs + dy * sn;
+    if (along < -e.r || along > len + e.r || Math.abs(dx * sn - dy * cs) > W / 2 + e.r) continue;
+    damageEnemy(e, dmg * (e.type === 'fantasma' ? 2 : 1));
+    if (P.protonWide) stun(e, 0.15);
+    if (e.type !== 'jefe') { e.x += cs * 3; e.y += sn * 3; }
+  }
+  P.pTip = [ox + cs * len, oy + sn * len];
+  if (Math.random() < 0.5) particles.push({ x: ox + cs * len, y: oy + sn * len, vx: rand(-80, 80), vy: rand(-80, 80), t: 0, life: 0.25, color: Math.random() < 0.5 ? '#fde68a' : '#60a5fa', size: 3 });
+  if (Math.random() < 0.25) sfx('zap');
+  return true;
+}
+// rayo de protones: corriente naranja que se retuerce con rayos azules alrededor
+function drawProton(x, y, ang, len, w, t) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  const wave = (k, amp, ph) => { ctx.beginPath(); for (let d = 0; d <= len; d += 8) { const a = Math.min(1, d / 40); ctx.lineTo(d, Math.sin(d * k + t * 30 + ph) * amp * a); } ctx.stroke(); };
+  ctx.strokeStyle = 'rgba(249,115,22,.35)'; ctx.lineWidth = w * 1.6; wave(0.03, w * 0.25, 0);
+  ctx.strokeStyle = 'rgba(251,146,60,.85)'; ctx.lineWidth = w * 0.7; wave(0.045, w * 0.35, 1);
+  ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = Math.max(2, w * 0.25); wave(0.06, w * 0.3, 2);
+  ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 2;
+  for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let d = 0; d <= len; d += 14) ctx.lineTo(d, (Math.random() - 0.5) * w * 1.4); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(254,243,199,.8)'; ctx.beginPath(); ctx.arc(len, 0, w * 0.7 + Math.random() * 4, 0, TAU); ctx.fill();
+  ctx.restore();
 }
 // ---- Hermano: palmadas que cambian el sitio
 function clapSwap(tx, ty) {
@@ -5624,6 +5681,21 @@ function updateOwnedZones(dt, Q) {
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.1; beamDamage(z.x, z.y, z.ang, 1000, 64, 170 * 0.1 * P.wDmg, true); }
       if (!z.fired) { z.fired = true; game.shake = Math.max(game.shake, 8); sfx('beam', z.life - z.charge); }
+    }
+    if (z.type === 'gtrap' && z.t > 0.6) {   // trampa abierta: atrae y se traga a los fantasmas y a los muy heridos
+      if (!z.opened) { z.opened = true; sfx('magic'); }
+      for (const e of enemies) {
+        if (e.dead || e.type === 'jefe' || e.dummy) continue;
+        const dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy) || 1;
+        if (d > z.r + e.r) continue;
+        e.x += dx / d * 260 * dt; e.y += dy / d * 260 * dt; stun(e, 0.2);
+        if (d < 30 && (e.type === 'fantasma' || e.hp < e.maxHp * 0.35)) {
+          killEnemy(e); P.hp = Math.min(P.maxHp, P.hp + 5);
+          for (let k = 0; k < 10; k++) particles.push({ x: e.x, y: e.y, vx: dx / d * 200 + rand(-60, 60), vy: dy / d * 200 + rand(-60, 60), t: 0, life: 0.4, color: Math.random() < 0.5 ? '#a5f3fc' : '#f0abfc', size: 4 });
+          addText(z.x, z.y - 30, '¡Atrapado!', '#a5f3fc', 14, true, 0.7);
+        }
+      }
+      z.gt = (z.gt || 0) - dt; if (z.gt <= 0) { z.gt = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r * 0.6) ** 2) damageEnemy(e, 20 * 0.25 * P.wDmg); }
     }
     if (z.type === 'tnt' && !z.boomed && z.t >= z.life - 0.03) { z.boomed = true; explosionAt(z.x, z.y, 110 * P.wDmg * (z.pow || 1), 120 * (0.7 + 0.3 * (z.pow || 1)), '#f97316'); game.shake = Math.max(game.shake, 10); sfx('boom'); }
     if (z.type === 'block' && z.hp <= 0 && z.t < z.life) {
@@ -7628,6 +7700,22 @@ function drawZone(z, cx, cy) {
     const a2 = Math.min(1, z.t, (z.life - z.t)) * 0.45;
     ctx.fillStyle = `rgba(226,232,240,${a2})`; ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 80; k++) { const px2 = ((k * 137 + game.t * 600) % (VW + 50)) - 25, py2 = ((k * 251 + game.t * 220 + k * k) % (VH + 50)) - 25; ctx.fillRect(px2, py2, 3, 3); }
+  } else if (z.type === 'gtrap') {   // trampa de fantasmas: caja con dos tapas y luz que sube
+    const open = Math.min(1, Math.max(0, (z.t - 0.4) / 0.3)), fade2 = Math.min(1, (z.life - z.t) * 3);
+    if (open > 0) {
+      ctx.globalAlpha = fade2 * 0.35; ctx.strokeStyle = '#a5f3fc'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); circle(x, y, z.r); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade2;
+      const g = ctx.createLinearGradient(0, y, 0, y - 120); g.addColorStop(0, 'rgba(165,243,252,.75)'); g.addColorStop(1, 'rgba(165,243,252,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.lineTo(x - 50, y - 120); ctx.lineTo(x + 50, y - 120); ctx.lineTo(x + 16, y); ctx.closePath(); ctx.fill();
+      for (let k = 0; k < 3; k++) { const a = z.t * 6 + k * 2.1, rr = z.r * (0.3 + ((z.t * 0.8 + k * 0.33) % 1) * 0.7); ctx.strokeStyle = 'rgba(240,171,252,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rr, a, a + 1.5); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.globalAlpha = fade2;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 8, 22, 7, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#4b5563'; ctx.fillRect(x - 18, y - 6, 36, 14); ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 18, y - 6, 36, 14);
+    ctx.fillStyle = '#facc15'; for (let k = -15; k < 16; k += 6) ctx.fillRect(x + k, y + 4, 3, 3);
+    for (const sd of [-1, 1]) { ctx.save(); ctx.translate(x + sd * 18, y - 6); ctx.rotate(-sd * open * 1.2); ctx.fillStyle = '#6b7280'; ctx.fillRect(sd > 0 ? -18 : 0, -3, 18, 4); ctx.restore(); }
+    ctx.fillStyle = z.t % 0.4 < 0.2 ? '#ef4444' : '#7f1d1d'; circle(x + 14, y + 1, 2); ctx.fill();
   } else if (z.type === 'dot') {
     ctx.fillStyle = '#fde68a'; circle(x, y, 5); ctx.fill(); ctx.globalAlpha = 0.3; circle(x, y, 9); ctx.fill();
   } else if (z.type === 'cherry') {
@@ -8579,6 +8667,13 @@ const HEROES = {
     weapon(g) { const p = g.o.swinging ? 6 : 0; for (const s2 of [-1, 1]) { hcirc(2, s2 * g.r * 0.95, 7, SKIN.medio, '#7c4a2d', 1.2); hhand(11 + (s2 > 0 ? p : 0), s2 * g.r * 0.72, SKIN.medio, '#7c4a2d', 6); } },
     top(g) { const r = g.r; hair(r, '#1c1917', 1.1); hell(-r * 0.95, 0, r * 0.32, r * 0.22, 0, '#1c1917', '#0b0d10', 1); hrect(-r * 1.25, -2, r * 0.35, 4, '#1c1917'); },
     face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 1.8, 0.6, 0.3); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 0.6); ctx.lineTo(r * 0.8, -r * 0.05); ctx.stroke(); for (const s2 of [-1, 1]) { ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r * 0.48, s2 * r * 0.12); ctx.lineTo(r * 0.52, s2 * r * 0.5); ctx.stroke(); } } },
+  cazaespectros: { head: SKIN.claro, suit: '#d6c7a1', line: '#78716c', fist: SKIN.claro,   // mono beige y mochila de protones
+    back(g) { const r = g.r; hrect(-r * 1.65, -r * 0.8, r * 1.05, r * 1.6, '#374151', '#111827', 1.5, 3); hrect(-r * 1.55, -r * 0.65, r * 0.4, r * 1.3, '#4b5563');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 4; k++) hcirc(-r * 1.15, -r * 0.45 + k * r * 0.3, 2, Math.sin(g.t * 8 + k) > 0 ? 'rgba(239,68,68,.95)' : 'rgba(250,204,21,.8)'); ctx.restore();
+      hcirc(-r * 1.35, r * 0.55, 4.5, '#1f2937', '#9ca3af', 1); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-r * 0.7, r * 0.7); ctx.quadraticCurveTo(0, r * 1.4, 10, g.r * 0.55); ctx.stroke(); },
+    weapon(g) { const b = g.rc * 3; hrect(4 - b, g.r * 0.4, 22, 6, '#6b7280', '#111827', 1, 2); hrect(22 - b, g.r * 0.4 + 0.5, 5, 5, '#f97316'); hrect(8 - b, g.r * 0.4 - 3, 6, 3, '#111827'); hhand(8 - b, g.r * 0.55, SKIN.claro); hhand(16 - b, g.r * 0.55, SKIN.claro); },
+    top(g) { const r = g.r; hair(r, '#5b3a1e', 1.05); },
+    face(g) { heyes(g.r, g.o, '#1c1917', 1.9, 0.6, 0.3); } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -9935,6 +10030,7 @@ function drawPlayerUnder(cx, cy) {
     else if (P.recoil > 0.2) { ctx.fillStyle = '#e9d5ff'; circle(20 + P.recoil * 30, (P.swing || 1) * 8, 8); ctx.fill(); ctx.strokeStyle = '#7e22ce'; ctx.stroke(); }
     ctx.restore();
   }
+  if (P.pbeamT > 0 && !P.dead) { const ang = P.angle; drawProton(P.x - cx + Math.cos(ang) * 16, P.y - cy + Math.sin(ang) * 16, ang, protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
   if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
