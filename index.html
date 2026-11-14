@@ -832,6 +832,7 @@ Object.assign(PERKS, {
   motosierra: [
     { id: 'dientes', name: 'Dientes afilados', max: 3, desc: '+30 % de daño.', apply: () => { P.wDmg += 0.3; } },
     { id: 'sangre', name: 'Sed de sangre', max: 2, desc: 'Te curas más con cada golpe.', apply: () => { P.sawHeal += 0.5; } },
+    { id: 'larga', name: 'Motosierra larga', max: 5, desc: 'Alargas la motosierra: +20 % de alcance (también la peonza).', apply: () => { P.reachMult += 0.2; P.sawLen = (P.sawLen || 0) + 1; } },
   ],
   cadena: [
     { id: 'fuego', name: 'Fuego interno', max: 2, desc: 'Tus golpes queman más.', apply: () => { P.burnMult += 0.6; } },
@@ -893,7 +894,7 @@ Object.assign(LEGENDARY, {
   psiquico:    { id: 'leg', name: 'Sin límites', desc: 'La emoción sube el triple de rápido y el estallido es el doble de grande.', apply: () => { P.emoFast = 3; P.emoBig = 2; } },
   embaucador:  { id: 'leg', name: 'Gran maestro', desc: 'Lanzas el doble de sal y la confusión dura el doble.', apply: () => { P.extraPellets += 6; P.confuseLong = 2; } },
   cibernetico: { id: 'leg', name: 'Ciberpsicosis', desc: 'El implante dura el doble y se recarga el doble de rápido.', apply: () => { P.sandeLong = 2; P.abCdMult *= 0.5; } },
-  visor:       { id: 'leg', name: 'Visor roto', desc: 'Cada disparo es un rayo continuo corto que lo atraviesa todo.', apply: () => { P.pierce += 99; P.wDmg += 0.3; } },
+  visor:       { id: 'leg', name: 'Visor roto', desc: 'Mientras mantienes el clic, del visor sale un rayo rojo continuo que lo atraviesa todo.', apply: () => { P.visorBeam = true; P.wDmg += 0.3; } },
   triplet:     { id: 'leg', name: 'Tun eterno', desc: 'Todos tus golpes son ¡TUN!.', apply: () => { P.allTun = true; } },
   cientifico:  { id: 'leg', name: 'El más listo del universo', desc: 'Tus portales son el doble de grandes y duran el doble.', apply: () => { P.portalBig = 2; } },
   voltio:      { id: 'leg', name: 'Supercañón', desc: 'Los cañonazos cargados se cargan el doble de rápido y explotan.', apply: () => { P.busterFast = 2; P.busterBoom = true; } },
@@ -1750,6 +1751,7 @@ function shootGun() {
   if (c.id === 'pilota') return shootMech();
   if (c.id === 'demonio') return shootFlame();
   if (c.id === 'voltio') return busterTap();
+  if (c.id === 'visor' && P.visorBeam) return visorBeam();
   if (P.fireCd > 0) return false;
   if (c.id === 'mancha' && !P.paintStorm) {   // gasta pintura del tanque
     if (P.paint < 2.2) { if (!P.emptyT || game.t > P.emptyT) { P.emptyT = game.t + 1; addText(P.x, P.y - 34, '¡Sin pintura! Bucea para recargar', '#67e8f9', 13, true, 0.9); } return false; }
@@ -3009,6 +3011,7 @@ function updateCharExtras(dt) {
     if (P.ghostT <= 0) { P.ghostT = 0.05; ghosts.push({ x: P.x, y: P.y, a: P.angle, t: 0, life: 0.45, hue: (game.t * 400) % 360 }); }
   }
   if (P.giant > 0) P.giant -= dt;
+  if (P.vbeamT > 0) P.vbeamT -= dt;
   if (id === 'psiquico') {
     if (P.overflow > 0) {
       P.overflow -= dt; P.psyT = (P.psyT || 0) - dt;
@@ -3182,6 +3185,16 @@ function psyBurst(dur) {
   game.shake = 22; game.flash = Math.max(game.flash, 0.3);
   banner('¡100 %!', 'La emoción se desborda');
   sfx('nuke');
+}
+// Visor con la legendaria: rayo continuo mientras se mantiene el clic
+function visorBeam() {
+  if (!(P.vbeamT > 0)) sfx('beam', 0.5);
+  P.vbeamT = 0.12;
+  if (P.fireCd > 0) return true;
+  P.fireCd = 0.1;
+  beamDamage(P.x + Math.cos(P.angle) * 14, P.y + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 7.5 * P.c.dmg * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1) * 0.1, false);
+  if (Math.random() < 0.3) sfx('zap');
+  return true;
 }
 // Visor: rayo que rebota de enemigo en enemigo
 function opticBounce() {
@@ -5788,8 +5801,8 @@ const HEROES = {
     top(g) { const r = g.r; hair(r, '#111827', 1.0); hcirc(-1, 0, r + 3, '#fde68a', '#a16207', 1.5); hcirc(-1, 0, r * 0.75, '#facc15'); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-1, 0, r * 0.78, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 0.8; for (let k = 0; k < 10; k++) { const aa = k * TAU / 10; ctx.beginPath(); ctx.moveTo(-1 + Math.cos(aa) * r * 0.85, Math.sin(aa) * r * 0.85); ctx.lineTo(-1 + Math.cos(aa) * (r + 2), Math.sin(aa) * (r + 2)); ctx.stroke(); } },
     face: false },
   motosierra: { head: '#f97316', suit: '#3f6212', line: '#7c2d12',
-    weapon(g) { const o = g.o; hrect(8, -7, 10, 14, '#f97316', '#7c2d12', 1.5); hrect(16, -5, 30, 10, '#9ca3af', null, 0, 5); const off = o.sawOn > 0 ? (g.t * 90) % 6 : 0; ctx.fillStyle = '#e5e7eb'; for (let k = 16 + off; k < 45; k += 6) { ctx.fillRect(k, -7, 3, 2.5); ctx.fillRect(k, 4.5, 3, 2.5); }
-      if (o.sawOn > 0) { ctx.globalAlpha *= 0.5; for (let k = 0; k < 3; k++) hcirc(46 + Math.random() * 6, (Math.random() - 0.5) * 10, 1.5, '#fde68a'); ctx.globalAlpha /= 0.5; } hhand(7, -g.r * 0.6, SKIN.medio); hhand(7, g.r * 0.6, SKIN.medio); },
+    weapon(g) { const o = g.o, L = 30 + (o.sawLen || 0) * 9; hrect(8, -7, 10, 14, '#f97316', '#7c2d12', 1.5); hrect(16, -5, L, 10, '#9ca3af', null, 0, 5); const off = o.sawOn > 0 ? (g.t * 90) % 6 : 0; ctx.fillStyle = '#e5e7eb'; for (let k = 16 + off; k < 15 + L; k += 6) { ctx.fillRect(k, -7, 3, 2.5); ctx.fillRect(k, 4.5, 3, 2.5); }
+      if (o.sawOn > 0) { ctx.globalAlpha *= 0.5; for (let k = 0; k < 3; k++) hcirc(16 + L + Math.random() * 6, (Math.random() - 0.5) * 10, 1.5, '#fde68a'); ctx.globalAlpha /= 0.5; } hhand(7, -g.r * 0.6, SKIN.medio); hhand(7, g.r * 0.6, SKIN.medio); },
     top(g) { const r = g.r; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hpoly([[Math.cos(aa) * r * 0.5, Math.sin(aa) * r * 0.5], [Math.cos(aa + 0.25) * (r + 4), Math.sin(aa + 0.25) * (r + 4)], [Math.cos(aa + 0.5) * r * 0.5, Math.sin(aa + 0.5) * r * 0.5]], '#9ca3af', '#4b5563', 0.8); } hcirc(0, 0, r * 0.55, '#f97316', '#7c2d12', 1.5); },
     face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.35, s * 3.5, 1.8, '#fde047'); } },
   cadena: { head: '#1c1917', suit: '#450a0a', line: '#ef4444',
@@ -6352,7 +6365,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.giant > 0 ? 1.6 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.giant > 0 ? 1.6 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -6958,6 +6971,7 @@ function render() {
 function drawOrder() { return players.filter(q => q !== me && !q.dead).concat(me && !me.dead ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
+  if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
     ctx.strokeStyle = 'rgba(248,250,252,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(ax, ay); ctx.stroke();
@@ -7017,7 +7031,7 @@ function drawPlayerUnder(cx, cy) {
     const x = P.x - cx, y = P.y - cy;
     for (const sg of [0, Math.PI]) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(P.spinSaw.rot + sg);
-      ctx.fillStyle = '#9ca3af'; ctx.fillRect(P.r, -5, 60, 10); ctx.fillStyle = '#e5e7eb'; for (let k = P.r; k < P.r + 58; k += 6) { ctx.fillRect(k, -7, 3, 2.5); ctx.fillRect(k, 4.5, 3, 2.5); }
+      const SL = 60 * P.reachMult; ctx.fillStyle = '#9ca3af'; ctx.fillRect(P.r, -5, SL, 10); ctx.fillStyle = '#e5e7eb'; for (let k = P.r; k < P.r + SL - 2; k += 6) { ctx.fillRect(k, -7, 3, 2.5); ctx.fillRect(k, 4.5, 3, 2.5); }
       ctx.restore();
     }
     ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = '#fdba74'; ctx.lineWidth = 20; circle(x, y, P.r + 40); ctx.stroke(); ctx.restore();
