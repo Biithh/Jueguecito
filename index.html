@@ -148,6 +148,7 @@
     <label>Temblor de pantalla <select id="optShake"><option value="1">Sí</option><option value="0">No</option></select></label>
     <label>Números de daño <select id="optNums"><option value="all">Todos</option><option value="crit">Solo críticos</option><option value="none">Ninguno</option></select></label>
     <label>Dificultad <select id="optDiff"><option value="facil">Fácil (×0,7 monedas)</option><option value="normal">Normal</option><option value="dificil">Difícil (×1,5 monedas)</option></select></label>
+    <label>Efectos (partículas) <select id="optFx"><option value="alto">Todos</option><option value="bajo">Reducidos (va más fluido)</option></select></label>
     <label>Oscuridad del mapa <select id="optDark"><option value="1">Normal</option><option value="0.5">Suave</option><option value="0">Sin oscuridad</option></select></label>
   </div>
   <button class="btn primary" id="btnOptBack">Volver</button>
@@ -382,7 +383,7 @@ function sfx(type, arg) {
 }
 
 // =============================================================== opciones guardadas
-const OPT = Object.assign({ vol: 70, shake: 1, nums: 'all', diff: 'normal', dark: 1, map: 'bosque' }, (() => { try { return JSON.parse(store('asedio_opciones') || '{}'); } catch (e) { return {}; } })());
+const OPT = Object.assign({ vol: 70, shake: 1, nums: 'all', diff: 'normal', dark: 1, map: 'bosque', fx: 'alto' }, (() => { try { return JSON.parse(store('asedio_opciones') || '{}'); } catch (e) { return {}; } })());
 function saveOpt() { store('asedio_opciones', JSON.stringify(OPT)); }
 const DIFF = { facil: { hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { hp: 1, dmg: 1, coins: 1 }, dificil: { hp: 1.35, dmg: 1.3, coins: 1.5 } };
 
@@ -1562,10 +1563,10 @@ function showGameOver(quit) {
   showOverlay('over');
 }
 $('btnOptions').addEventListener('click', () => {
-  $('optVol').value = OPT.vol; $('optShake').value = String(OPT.shake); $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark);
+  $('optVol').value = OPT.vol; $('optShake').value = String(OPT.shake); $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
   state = 'options'; showOverlay('options');
 });
-for (const [id, key, num] of [['optVol', 'vol', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true]]) {
+for (const [id, key, num] of [['optVol', 'vol', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
 $('btnOptBack').addEventListener('click', () => { state = 'menu'; showOverlay('menu'); });
@@ -1674,8 +1675,10 @@ function addText(x, y, txt, color, size, bold, life) {
   texts.push({ x, y, txt: String(txt), color, size: size || 13, bold: !!bold, t: 0, life: life || 0.8 });
 }
 function burst(x, y, color, n, speed, size) {
+  const few = OPT.fx === 'bajo';
+  if (few) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
-    if (particles.length > 900) particles.shift();
+    if (particles.length > (few ? 350 : 900)) particles.shift();
     const a = Math.random() * TAU, s = rand(speed * 0.3, speed);
     particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: rand(0.3, 0.6), color, size: size || 3 });
   }
@@ -2796,6 +2799,11 @@ function shoulderShot(e, dmg) {
 }
 
 // =============================================================== personajes nuevos: Tahúr, Pilota y Mancha
+// velocidad a la que anda el jugador ahora mismo
+function moveSpeed() {
+  const locked = P.windup || P.kiCharge || P.flight || P.mechDrop || (P.breath && P.c.id === 'guerrero');   // quieto mientras carga
+  return (locked ? 0 : 1) * P.speed * (ultBuff('hunt') ? 1.4 : 1) * (P.transform > 0 ? 1.2 : 1) * (P.breath ? 0.35 : 1) * (P.boost > 0 ? 1.8 : 1) * (P.spinCharge ? 0.5 : 1) * (P.barrier > 0 ? 0.6 : 1) * charSpeedMult();
+}
 // velocidad extra según el estado del personaje
 function charSpeedMult() {
   let m = 1;
@@ -3811,7 +3819,7 @@ function startBoss() {
   sfx('boom');
 }
 function enemyShot(x, y, ang, speed, dmg, r, color) {
-  ebullets.push({ x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
+  ebullets.push({ _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
 }
 // daña a todos los jugadores que cumplan la condición
 function hurtPlayers(test, dmg) {
@@ -4207,8 +4215,7 @@ function updatePlayer(dt, prevT) {
   } else if (P.c.id === 'aracnido' && !P.dash && !P.rush && spiderMove(dt, mx, my)) {
     // el Arácnido se mueve con inercia
   } else if (!P.dash && !P.rush) {
-    const locked = P.windup || P.kiCharge || P.flight || P.mechDrop || (P.breath && P.c.id === 'guerrero');   // quieto mientras carga
-    const sp = (locked ? 0 : 1) * P.speed * (ultBuff('hunt') ? 1.4 : 1) * (P.transform > 0 ? 1.2 : 1) * (P.breath ? 0.35 : 1) * (P.boost > 0 ? 1.8 : 1) * (P.spinCharge ? 0.5 : 1) * (P.barrier > 0 ? 0.6 : 1) * charSpeedMult();
+    const sp = moveSpeed();
     P.x = clamp(P.x + mx * sp * dt, P.r, WORLD.w - P.r);
     P.y = clamp(P.y + my * sp * dt, P.r, WORLD.h - P.r);
   }
@@ -4471,6 +4478,7 @@ function keepInArena(o, a) {
 }
 function updateEffects(dt) {
   updateMotes(dt);
+  if (OPT.fx === 'bajo' && particles.length > 400) particles.splice(0, particles.length - 400);
   for (const p of particles) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
   particles = particles.filter(p => p.t < p.life);
   for (const t of texts) { t.t += dt; t.y -= 40 * dt; }
@@ -7250,6 +7258,10 @@ function drawHud() {
     if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(`Reaparece en ${Math.max(1, Math.ceil(mate.respawnT))} s`, VW - 162, 138); }
     else bar(VW - 164, 125, 144, 14, mate.hp / mate.maxHp, '#22c55e');
   }
+  if (mate && netOn()) {   // ping
+    const pg = Math.round(net.ping || 0), col = pg < 80 ? '#4ade80' : pg < 160 ? '#facc15' : '#f87171';
+    ctx.textAlign = 'right'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = col; ctx.fillText(pg ? `Ping ${pg} ms` : 'Ping …', VW - 18, 162);
+  }
   if (P.autoAim) {
     ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif';
     const tx = 'AUTOAPUNTADO · mantén L para disparar · P para quitarlo';
@@ -7441,7 +7453,27 @@ let enemyIdSeq = 0, entSeq = 0;
 const PERSONAL_SFX = new Set(['ready', 'hurt', 'level', 'reload', 'gem', 'pickup']);   // sonidos que solo oye su dueño
 function netOn() { return !!(net.conn && net.conn.open); }
 function netStatus(t) { const el = $('netStatus'); if (el) el.textContent = t; }
-function netSend(m) { try { if (net.conn && net.conn.open) net.conn.send(m); } catch (e) { /* conexión cerrada */ } }
+// la conexión no admite mensajes de más de ~16 KB: los grandes se mandan en trozos y se juntan al llegar
+let chunkSeq = 0; const chunkBuf = {};
+function netSend(m) {
+  try {
+    if (!net.conn || !net.conn.open) return;
+    const str = JSON.stringify(m);
+    if (str.length < 7000) { net.conn.send(m); net.sentBytes = (net.sentBytes || 0) + str.length; return; }
+    const id = ++chunkSeq, CH = 6000, n = Math.ceil(str.length / CH);
+    for (let i = 0; i < n; i++) net.conn.send({ k: 'ck', id, i, n, d: str.slice(i * CH, (i + 1) * CH) });
+    net.sentBytes = (net.sentBytes || 0) + str.length;
+  } catch (e) { /* conexión cerrada */ }
+}
+function netRecv(m, handler) {
+  if (m && m.k === 'ck') {
+    const b = chunkBuf[m.id] || (chunkBuf[m.id] = { got: 0, parts: [] });
+    if (b.parts[m.i] === undefined) { b.parts[m.i] = m.d; b.got++; }
+    if (b.got === m.n) { delete chunkBuf[m.id]; try { handler(JSON.parse(b.parts.join(''))); } catch (e) { console.error(e); } }
+    return;
+  }
+  handler(m);
+}
 function loadPeer(cb) {
   if (window.Peer) return cb();
   netStatus('Cargando la conexión…');
@@ -7463,7 +7495,7 @@ function netHost() {
     net.peer.on('connection', conn => {
       net.conn = conn;
       conn.on('open', () => netStatus(`¡Tu amigo se ha conectado (código ${net.code})! Elige personaje y empezad.`));
-      conn.on('data', netHostData);
+      conn.on('data', m => netRecv(m, netHostData));
       conn.on('close', () => { netStatus('Tu amigo se ha desconectado.'); removeGuest(); net.conn = null; net.guestChar = null; });
     });
     net.peer.on('error', err => netStatus('Error de conexión: ' + (err.type || err) + '. Prueba a crear otra partida.'));
@@ -7481,7 +7513,7 @@ function netJoin() {
       const conn = net.peer.connect('asedio-juego-' + code.toLowerCase(), { serialization: 'json', reliable: true });
       net.conn = conn;
       conn.on('open', () => netStatus('¡Conectado! Elige tu personaje y pulsa Jugar.'));
-      conn.on('data', netGuestData);
+      conn.on('data', m => netRecv(m, netGuestData));
       conn.on('close', () => { netStatus('Se ha cerrado la conexión con el anfitrión.'); if (state === 'netguest') goMenu(); net.conn = null; });
     });
     net.peer.on('error', err => netStatus('No se pudo conectar: ' + (err.type === 'peer-unavailable' ? 'ese código no existe o tu amigo aún no ha creado la partida.' : (err.type || err))));
@@ -7514,11 +7546,14 @@ function netHostData(m) {
     net.guestChar = m.c; if (m.vw) net.gview = { w: m.vw, h: m.vh };
     if (P && game && state !== 'menu' && state !== 'gameover' && state !== 'dead') netSpawnRemote();
   } else if (m.k === 'leave') { removeGuest(); net.guestChar = null; }
+  else if (m.k === 'pi') netSend({ k: 'po', t: m.t });
   else if (!G) return;
   else if (m.k === 'in') {
     const ks = G.inp.keys; ks.clear();
     if (m.kk & 1) ks.add('KeyW'); if (m.kk & 2) ks.add('KeyA'); if (m.kk & 4) ks.add('KeyS'); if (m.kk & 8) ks.add('KeyD');
     G.inp.mouse.down = !!m.d; G.inp.aimX = m.ax; G.inp.aimY = m.ay;
+    if (m.sq) { G.inp.seq = m.sq; G.inp.ackX = G.x; G.inp.ackY = G.y; }
+    if (m.pg) net.ping = m.pg;
     if (m.vw) { G.view.w = m.vw; G.view.h = m.vh; }
   } else if (m.k === 'ev') {
     if (m.ax !== undefined) { G.inp.aimX = m.ax; G.inp.aimY = m.ay; }
@@ -7582,6 +7617,7 @@ function newOnly(list, near, fn) {   // efectos que solo se mandan una vez (part
 const ENEMY_SKIP = new Set(['t', 'carry']);
 function playerDelta(Q, full) {
   const pk = pack(Q), last = net.last[Q.idx] || (net.last[Q.idx] = {}), d = {};
+  delete pk.x; delete pk.y;   // la posición va aparte en cada foto
   pk.upgJson = JSON.stringify(Q.upgrades);
   for (const k in pk) {
     const v = pk[k], sv = v !== null && typeof v === 'object' ? JSON.stringify(v) : v;
@@ -7589,32 +7625,47 @@ function playerDelta(Q, full) {
   }
   return d;
 }
+const EN_FULL = ['type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed'];
+const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
+const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
+function enemyDyn(e) {
+  const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
+    | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0);
+  const q = [e._id, r1(e.x), r1(e.y), Math.max(0, Math.round(e.hp / e.maxHp * 1000)), f];
+  if (f & 256) q.push(e.dot.color); if (f & 128) q.push(+e.fuse.toFixed(2)); if (f & 512) q.push(e.frost);
+  return q;
+}
 function netSnapshot() {
   const G = players.find(q => q.idx === 1), full = net.snapN++ % 60 === 0;
-  if (full) net.sent = {};
   const vx = G ? G.x : me.x, vy = G ? G.y : me.y, hw = net.gview.w / 2 + 160, hh = net.gview.h / 2 + 160;
   const near = (o, m) => Math.abs(o.x - vx) < hw + (m || 0) && Math.abs(o.y - vy) < hh + (m || 0);
   const oi = o => o.o ? o.o.idx : 0;
   // partículas nuevas (con un límite para no saturar la conexión)
-  let pa = newOnly(particles, o => near(o), q => [r1(q.x), r1(q.y), r1(q.vx), r1(q.vy), +q.life.toFixed(2), q.color, +q.size.toFixed(1)]);
-  if (pa.length > 160) pa = pa.filter((_, i) => i % Math.ceil(pa.length / 160) === 0);
+  let pa = newOnly(particles, o => near(o), q => [r1(q.x), r1(q.y), r1(q.vx), r1(q.vy), +q.life.toFixed(2), q.color, Math.round(q.size)]);
+  if (pa.length > 70) pa = pa.filter((_, i) => i % Math.ceil(pa.length / 70) === 0);
+  let tx = newOnly(texts, o => near(o), q => [r1(q.x), r1(q.y), q.txt, q.color, q.size, q.bold ? 1 : 0, +q.life.toFixed(2)]);
+  if (tx.length > 30) tx = tx.slice(-30);
   const sf = net.sfxQ; net.sfxQ = [];
+  // los enemigos más cercanos al invitado (como mucho 220)
+  let ens = enemies.filter(e => !e.dead && near(e, 100));
+  if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
+  const moving = z => z.follow || z.vx || z.type === 'tornado';
   return {
-    k: 's', t: +game.t.toFixed(2), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
+    k: 's', t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2)] : null,
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to] : null,
-    pl: players.map(q => ({ i: q.idx, ch: q.c.id, d: playerDelta(q, full) })),
-    en: syncOut(enemies, 'en', o => near(o, 100), e => Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id }),
-      e => e.type === 'jefe' ? Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id })
-        : [e._id, r1(e.x), r1(e.y), r1(e.hp), r1(e.maxHp), e.flash > 0 ? 1 : 0, e.stun > 0 ? 1 : 0, e.slow > 0 ? 1 : 0, +(e.frozen || 0).toFixed(1), e.frost || 0,
-           e.dot ? e.dot.color : 0, e.ghostly ? 1 : 0, e.fuse === undefined ? -1 : +e.fuse.toFixed(2), e.shootT < 0.35 ? 1 : 0, e.r, e.charm > 0 ? 1 : 0]),
-    bu: syncOut(bullets, 'bu', o => near(o, 60), b => Object.assign(pack(b), { _id: b._id, oi: oi(b) }), b => [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0]),
-    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2)]),
-    eb: ebullets.filter(b => near(b)).slice(0, 200).map(b => [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0]),
-    ge: gems.filter(g => near(g)).slice(0, 200).map(g => [r1(g.x), r1(g.y), g.v]),
+    pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full) })),
+    en: syncOut(ens, 'en', () => true, e => Object.assign(e.type === 'jefe' ? pack(e, false, ENEMY_SKIP) : pick(e, EN_FULL), { _id: e._id }),
+      e => e.type === 'jefe' ? Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id }) : enemyDyn(e)),
+    // las balas que van en línea recta no hace falta repetirlas: el invitado las mueve solo
+    bu: syncOut(bullets, 'bu', o => near(o, 60), b => Object.assign(pick(b, BU_FULL), { _id: b._id, oi: oi(b) }),
+      b => b.homing || b.boomer || b.bounce ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0] : b._id),
+    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2)] : z._id),
+    eb: syncOut(ebullets, 'eb', o => near(o), b => [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0], b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id),
+    ge: gems.filter(g => near(g)).slice(0, 150).map(g => [r1(g.x), r1(g.y), g.v]),
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
     wa: walls.map(w => Object.assign(pack(w), { oi: oi(w) })),
     al: allies.map(al => Object.assign(pack(al), { cid: al.c.id, oi: oi(al) })),
@@ -7623,7 +7674,7 @@ function netSnapshot() {
     pa,
     ri: newOnly(rings, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
     bl: newOnly(bolts, o => near(o.pts[o.pts.length - 1]), q => ({ pts: q.pts.map(p => [r1(p.x), r1(p.y)]), life: q.life, dark: q.dark ? 1 : 0, needle: q.needle ? 1 : 0, red: q.red ? 1 : 0 })),
-    tx: newOnly(texts, o => near(o), q => [r1(q.x), r1(q.y), q.txt, q.color, q.size, q.bold ? 1 : 0, +q.life.toFixed(2)]),
+    tx,
     sl: newOnly(slashes, o => near(o, 200), q => Object.assign(pack(q), { oi: oi(q) })),
     de: newOnly(decals, o => near(o), q => [r1(q.x), r1(q.y), r1(q.r), q.color, +q.rot.toFixed(2)]),
     mk: newOnly(markers, o => near(o, (o.r || 0) + 400), q => Object.assign(pack(q), { oi: oi(q), tid: q.target ? q.target._id || 0 : 0 })),
@@ -7663,6 +7714,7 @@ function guestJoin(idx) {
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
+  if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
   if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); mapWalls = (m.w || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] })); mapRooms = m.rm || null; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] }));
   else if (m.k === 'start') {
@@ -7685,13 +7737,31 @@ function syncIn(oldList, arr, make, upd) {
   const map = new Map(); for (const o of oldList) map.set(o._id, o);
   const out = [];
   for (const q of arr) {
-    if (Array.isArray(q)) { const o = map.get(q[0]); if (o) { upd(o, q); out.push(o); } }
+    if (typeof q === 'number') { const o = map.get(q); if (o) out.push(o); }   // sigue igual
+    else if (Array.isArray(q)) { const o = map.get(q[0]); if (o) { upd(o, q); out.push(o); } }
     else { const old = map.get(q._id); out.push(make(q, old)); }
   }
   return out;
 }
 const ownerOf = q => players.find(p => p.idx === q.oi) || players[0];
+const INTERP = 0.1;   // a los demás se les dibuja 100 ms en el pasado, entre dos fotos, para que se muevan suaves
+const nowS = () => performance.now() / 1000;
+function addSample(o, t, x, y) { const s2 = o._smp || (o._smp = []); s2.push([t, x, y]); if (s2.length > 6) s2.shift(); }
+function sampleAt(o, T) {
+  const s2 = o._smp; if (!s2 || !s2.length) return null;
+  if (T <= s2[0][0]) return s2[0];
+  for (let i = s2.length - 1; i > 0; i--) {
+    const a2 = s2[i - 1], b2 = s2[i];
+    if (T >= a2[0] && T <= b2[0]) { const f = (T - a2[0]) / Math.max(0.0001, b2[0] - a2[0]); return [T, a2[1] + (b2[1] - a2[1]) * f, a2[2] + (b2[2] - a2[2]) * f]; }
+  }
+  const l = s2[s2.length - 1], pv = s2.length > 1 ? s2[s2.length - 2] : l, dtS = Math.max(0.0001, l[0] - pv[0]), ex = Math.min(0.12, T - l[0]);
+  return [T, l[1] + (l[1] - pv[1]) / dtS * ex, l[2] + (l[2] - pv[2]) / dtS * ex];   // sin foto nueva: sigue un poquito en la misma dirección
+}
 function netApply(sn) {
+  // reloj del anfitrión
+  const est = sn.t - nowS();
+  if (net.clk === undefined || est > net.clk) net.clk = est; else net.clk += (est - net.clk) * 0.02;
+  net.lastSnapT = sn.t;
   game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
   if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
@@ -7699,38 +7769,41 @@ function netApply(sn) {
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4] } : null;
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
   for (const q of sn.pl) {
-    const Q = players.find(p => p.idx === q.i); if (!Q) continue;
+    const Q = players.find(p2 => p2.idx === q.i); if (!Q) continue;
     const d = q.d;
-    if ('x' in d) { Q._tx = d.x; delete d.x; }
-    if ('y' in d) { Q._ty = d.y; delete d.y; }
-    if (Q._tx !== undefined && Q._ty === undefined) Q._ty = Q.y;
-    if (Q._ty !== undefined && Q._tx === undefined) Q._tx = Q.x;
     if (Q === me) { delete d.angle; delete d.aimX; delete d.aimY; delete d.autoAim; }
     if ('upgJson' in d) { try { Q.upgrades = JSON.parse(d.upgJson); } catch (err) {} delete d.upgJson; }
     Object.assign(Q, d);
-    if (Q._snap === undefined && Q._tx !== undefined) { Q.x = Q._tx; Q.y = Q._ty; Q._snap = 1; }
+    if (Q === me) guestReconcile(q.p[0], q.p[1], q.ak, q.ap);
+    else { addSample(Q, sn.t, q.p[0], q.p[1]); if (Q._snap === undefined) { Q.x = q.p[0]; Q.y = q.p[1]; Q._snap = 1; } }
   }
   enemies = syncIn(enemies, sn.en, (q, old) => {
-    const e = Object.assign(old || { wob: Math.random() * 6 }, q); e.t = ETYPES[e.type]; e._tx = q.x; e._ty = q.y;
-    if (old) { e.x = old.x; e.y = old.y; }
+    const e = old || { wob: Math.random() * 6, flash: 0 };
+    if (q.type === 'jefe' || !old) Object.assign(e, q);
+    e.t = ETYPES[e.type]; addSample(e, sn.t, q.x, q.y);
+    if (!old) { e.x = q.x; e.y = q.y; }
     return e;
   }, (e, q) => {
-    e._tx = q[1]; e._ty = q[2]; e.hp = q[3]; e.maxHp = q[4]; e.flash = q[5] ? 0.05 : 0; e.stun = q[6]; e.slow = q[7]; e.frozen = q[8]; e.frost = q[9];
-    e.dot = q[10] ? { color: q[10] } : null; e.ghostly = !!q[11]; if (q[12] >= 0) e.fuse = q[12]; else delete e.fuse; e.shootT = q[13] ? 0.1 : 1; e.r = q[14]; e.charm = q[15] ? 1 : 0;
+    addSample(e, sn.t, q[1], q[2]);
+    const f = q[4]; let i = 5;
+    e.hp = e.maxHp * q[3] / 1000; e.flash = f & 1 ? 0.05 : 0; e.stun = f & 2 ? 1 : 0; e.slow = f & 4 ? 1 : 0; e.frozen = f & 8 ? 1 : 0; e.ghostly = !!(f & 16); e.shootT = f & 32 ? 0.1 : 1; e.charm = f & 64 ? 1 : 0;
+    e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0;
   });
-  bullets = syncIn(bullets, sn.bu, q => Object.assign(q, { o: ownerOf(q), hit: [] }), (b, q) => { b.x = q[1]; b.y = q[2]; b.vx = q[3]; b.vy = q[4]; b.ret = !!q[5]; });
+  const setB = (b, q) => { b.x0 = q[1]; b.y0 = q[2]; b.vx = q[3]; b.vy = q[4]; b.t0 = sn.t; if (q.length > 5) b.ret = !!q[5]; };
+  bullets = syncIn(bullets, sn.bu, q => Object.assign(q, { o: ownerOf(q), hit: [], x0: q.x, y0: q.y, t0: sn.t }), setB);
   zones = syncIn(zones, sn.zo, q => Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; });
-  ebullets = sn.eb.map(b => ({ x: b[0], y: b[1], vx: b[2], vy: b[3], color: b[4], r: b[5], arrow: !!b[6] }));
+  ebullets = syncIn(ebullets, sn.eb, q => ({ _id: q[0], x: q[1], y: q[2], x0: q[1], y0: q[2], t0: sn.t, vx: q[3], vy: q[4], color: q[5], r: q[6], arrow: !!q[7] }), setB);
   gems = sn.ge.map(g => ({ x: g[0], y: g[1], v: g[2] }));
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
   walls = sn.wa.map(w => Object.assign(w, { o: ownerOf(w) }));
   allies = sn.al.map(al => Object.assign(al, { c: charById(al.cid), o: ownerOf(al) }));
   minions = sn.mn.map(m => ({ x: m[0], y: m[1], color: m[2], bob: m[3] }));
   hazards = sn.hz;
-  for (const q of sn.pa) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] });
+  const fewFx = OPT.fx === 'bajo';
+  sn.pa.forEach((q, i) => { if (!fewFx || i % 2 === 0) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] }); });
   if (particles.length > 1200) particles.splice(0, particles.length - 1200);
   for (const q of sn.ri) rings.push({ x: q[0], y: q[1], r: 0, max: q[2], color: q[3], life: q[4], t: q[5] });
-  for (const q of sn.bl) bolts.push({ pts: q.pts.map(p => ({ x: p[0], y: p[1] })), t: 0, life: q.life, dark: !!q.dark, needle: !!q.needle, red: !!q.red });
+  for (const q of sn.bl) bolts.push({ pts: q.pts.map(p2 => ({ x: p2[0], y: p2[1] })), t: 0, life: q.life, dark: !!q.dark, needle: !!q.needle, red: !!q.red });
   for (const q of sn.tx) addText(q[0], q[1], q[2], q[3], q[4], !!q[5], q[6]);
   for (const q of sn.sl) slashes.push(Object.assign(q, { o: ownerOf(q) }));
   for (const q of sn.de) { if (decals.length > 220) decals.shift(); decals.push({ x: q[0], y: q[1], r: q[2], color: q[3], t: 0, rot: q[4] }); }
@@ -7738,22 +7811,61 @@ function netApply(sn) {
   for (const q of sn.gh) ghosts.push(Object.assign(q, { o: ownerOf(q) }));
   for (const q of sn.sf) if (!(PERSONAL_SFX.has(q[0]) && q[2] !== me.idx)) sfx(q[0], q[1] === null ? undefined : q[1]);
 }
+// ---------- predicción: tu personaje se mueve en tu pantalla al instante; el anfitrión manda dónde está de verdad
+// y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
+function canPredict() {
+  return !me.dead && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
+    && !me.mechDrop && !$('levelup').classList.contains('show');
+}
+function guestReconcile(sx, sy, ak, ap) {
+  net.srvX = sx; net.srvY = sy;
+  if (ap) { sx = ap[0]; sy = ap[1]; }   // dónde estaba cuando le llegó esa tecla al anfitrión
+  if (me._snap === undefined) { me.x = sx; me.y = sy; me._snap = 1; net.hist = []; return; }
+  if (!canPredict()) { net.hist = []; net.corr = null; return; }
+  const h = (net.hist || []).find(q => q.n === ak);
+  net.hist = (net.hist || []).filter(q => q.n > ak);
+  if (!h) return;
+  const ex = sx - h.x, ey = sy - h.y;
+  if (Math.hypot(ex, ey) > 160) { me.x += ex; me.y += ey; for (const q of net.hist) { q.x += ex; q.y += ey; } net.corr = null; return; }
+  net.corr = { x: ex, y: ey };
+}
+function guestPredict(dt) {
+  if (!canPredict()) {   // en movimientos especiales (embestidas, vuelos...) manda el anfitrión
+    if (net.srvX !== undefined) { const k = Math.min(1, dt * 18); if (Math.hypot(net.srvX - me.x, net.srvY - me.y) > 300) { me.x = net.srvX; me.y = net.srvY; } else { me.x += (net.srvX - me.x) * k; me.y += (net.srvY - me.y) * k; } }
+    return;
+  }
+  let mx = 0, my = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) my -= 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) my += 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
+  const len = Math.hypot(mx, my); if (len) { mx /= len; my /= len; }
+  me.moving = len > 0;
+  const sp = moveSpeed();
+  me.x = clamp(me.x + mx * sp * dt, me.r, WORLD.w - me.r); me.y = clamp(me.y + my * sp * dt, me.r, WORLD.h - me.r);
+  if (game.arena) keepInArena(me, game.arena);
+  pushOutSolids(me);
+  if (net.corr) {   // corrección suave
+    const k = Math.min(1, dt * 6), cx2 = net.corr.x * k, cy2 = net.corr.y * k;
+    me.x += cx2; me.y += cy2; net.corr.x -= cx2; net.corr.y -= cy2;
+    for (const q of net.hist || []) { q.x += cx2; q.y += cy2; }
+    if (Math.abs(net.corr.x) + Math.abs(net.corr.y) < 0.5) net.corr = null;
+  }
+}
 // el invitado mueve las cosas entre un paquete y el siguiente para que todo se vea suave
 function guestUpdate(dt) {
   if (game.waiting) { updateCam(dt); return; }
   game.t += dt;
-  const k = Math.min(1, dt * 15);
-  for (const Q of players) {
-    if (Q._tx === undefined) continue;
-    if (Math.hypot(Q._tx - Q.x, Q._ty - Q.y) > 300) { Q.x = Q._tx; Q.y = Q._ty; } else { Q.x += (Q._tx - Q.x) * k; Q.y += (Q._ty - Q.y) * k; }
+  const hostNow = nowS() + (net.clk || 0), T = hostNow - INTERP;
+  guestPredict(dt);
+  for (const Q of players) { if (Q === me) continue; const sm = sampleAt(Q, T); if (sm) { Q.x = sm[1]; Q.y = sm[2]; } }
+  for (const e of enemies) { const sm = sampleAt(e, T); if (sm) { e.x = sm[1]; e.y = sm[2]; } e.wob += dt * 8; e.flash -= dt; }
+  for (const b of bullets) {   // las balas propias se ven sin retraso; las demás, al mismo tiempo que los enemigos
+    const tb = (b.o === me ? hostNow : T) - b.t0;
+    b.x = b.x0 + b.vx * tb; b.y = b.y0 + b.vy * tb;
+    b.rot = (b.rot || 0) + dt * (b.style === 'boomerang' ? 20 : b.style === 'knife' ? 14 : b.style === 'card' ? 16 : b.style === 'spike' ? 9 : b.style === 'saberthrow' ? 22 : 0);
   }
-  for (const e of enemies) {
-    if (e._tx === undefined) continue;
-    if (Math.hypot(e._tx - e.x, e._ty - e.y) > 200) { e.x = e._tx; e.y = e._ty; } else { e.x += (e._tx - e.x) * k; e.y += (e._ty - e.y) * k; }
-    e.wob += dt * 8; e.flash -= dt;
-  }
-  for (const b of bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.rot = (b.rot || 0) + dt * (b.style === 'boomerang' ? 20 : b.style === 'knife' ? 14 : b.style === 'card' ? 16 : b.style === 'spike' ? 9 : b.style === 'saberthrow' ? 22 : 0); }
-  for (const b of ebullets) { b.x += b.vx * dt; b.y += b.vy * dt; }
+  for (const b of ebullets) { const tb = T - b.t0; b.x = b.x0 + b.vx * tb; b.y = b.y0 + b.vy * tb; }
   for (const z of zones) z.t += dt;
   for (const m of markers) m.t += dt;
   markers = markers.filter(m => m.t < m.life);
@@ -7802,8 +7914,13 @@ setInterval(() => {
   if (net.role !== 'guest' || state !== 'netguest' || !netOn() || !me || game.waiting) return;
   const h = c => keys.has(c);
   const kk = (h('KeyW') || h('ArrowUp') ? 1 : 0) | (h('KeyA') || h('ArrowLeft') ? 2 : 0) | (h('KeyS') || h('ArrowDown') ? 4 : 0) | (h('KeyD') || h('ArrowRight') ? 8 : 0);
-  netSend({ k: 'in', kk, ax: Math.round(me.aimX), ay: Math.round(me.aimY), d: mouse.down ? 1 : 0, vw: VW, vh: VH });
+  net.seq = (net.seq || 0) + 1;
+  (net.hist || (net.hist = [])).push({ n: net.seq, x: me.x, y: me.y });
+  if (net.hist.length > 60) net.hist.shift();
+  netSend({ k: 'in', sq: net.seq, kk, ax: Math.round(me.aimX), ay: Math.round(me.aimY), d: mouse.down ? 1 : 0, vw: VW, vh: VH, pg: Math.round(net.ping || 0) });
 }, 40);
+// ping: el invitado pregunta cada segundo cuánto tarda la respuesta
+setInterval(() => { if (net.role === 'guest' && netOn()) netSend({ k: 'pi', t: performance.now() }); }, 1000);
 
 // =============================================================== bucle principal
 let lastT = performance.now();
