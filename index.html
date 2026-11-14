@@ -4677,7 +4677,20 @@ function enemyStep(e, dt) {
         for (const mn of minions) { const q = d2(mn.x, mn.y, e.x, e.y); if (q < bd) { bd = q; best = mn; } }
         if (best && Math.sqrt(bd) < d) { tx = best.x - e.x; ty = best.y - e.y; td = Math.hypot(tx, ty) || 1; }
       }
-      e.x += tx / td * sp * dt; e.y += ty / td * sp * dt;
+      let ux = tx / td, uy = ty / td;
+      if (mapWalls.length && e.type !== 'murcielago' && e.type !== 'fantasma') {
+        const probe = (vx, vy) => !wallHit(e.x + vx * (e.r + 26), e.y + vy * (e.r + 26), e.r * 0.8);
+        if (!probe(ux, uy)) {
+          e.detT = (e.detT || 0) - dt;
+          if (!e.detS || e.detT <= 0) { e.detS = Math.random() < 0.5 ? 1 : -1; e.detT = 1.2; }
+          for (const k of [0.6, 1.1, 1.6, 2.2]) {
+            let found = false;
+            for (const sg of [e.detS, -e.detS]) { const a = Math.atan2(uy, ux) + k * sg, vx = Math.cos(a), vy = Math.sin(a); if (probe(vx, vy)) { ux = vx; uy = vy; e.detS = sg; found = true; break; } }
+            if (found) break;
+          }
+        }
+      }
+      e.x += ux * sp * dt; e.y += uy * sp * dt;
       if (e.type === 'murcielago') { const z = Math.sin(e.wob * 0.9) * sp * 0.9 * dt; e.x += -ty / td * z; e.y += tx / td * z; }
     }
   }
@@ -4782,13 +4795,15 @@ const BIOMES = {
 };
 // épocas de las salas de la Agencia del tiempo
 const ERAS = {
-  oficina:     { name: 'Oficina', floor: '#7c4a1e', tile: '#9a5b25', props: { crate: 3, bin: 3 } },
-  prehistoria: { name: 'Prehistoria', floor: '#2f4a1f', tile: '#3d5c27', props: { bush: 5, rock: 4, bones: 2, tree: 2 } },
-  medieval:    { name: 'Edad Media', floor: '#4b4f57', tile: '#5b6069', props: { pillar: 2, crate: 3, rock: 2 } },
-  futuro:      { name: 'Futuro', floor: '#0f172a', tile: '#0e7490', props: { crystal: 3, lamp: 4 } },
-  oeste:       { name: 'Lejano Oeste', floor: '#8a5a2b', tile: '#a16b34', props: { cactus: 4, crate: 2, bones: 2 } },
-  egipto:      { name: 'Antiguo Egipto', floor: '#b08a46', tile: '#c9a35a', props: { pillar: 3, bones: 2, rock: 2 } },
-  hielo:       { name: 'Era glacial', floor: '#94a3b8', tile: '#cbd5e1', props: { pine: 3, rock: 3 } },
+  oficina:     { name: 'Oficina central', floor: '#7c4a1e', tile: '#9a5b25', props: { desk: 4, crate: 2, bin: 3, lamp: 2 } },
+  prehistoria: { name: 'Prehistoria', floor: '#2f4a1f', tile: '#3d5c27', props: { bush: 6, rock: 4, bones: 3, tree: 3, fern: 6 } },
+  vikinga:     { name: 'Era vikinga', floor: '#5b3a1e', tile: '#6f4826', props: { vshield: 5, runestone: 3, barrelfire: 2, crate: 2 } },
+  medieval:    { name: 'Edad Media', floor: '#4b4f57', tile: '#5b6069', props: { pillar: 3, banner: 3, crate: 3, barrelfire: 1 } },
+  futuro:      { name: 'Futuro', floor: '#0f172a', tile: '#0e7490', props: { holo: 4, crystal: 2, lamp: 4 } },
+  oeste:       { name: 'Lejano Oeste', floor: '#8a5a2b', tile: '#a16b34', props: { cactus: 5, crate: 3, bones: 2 } },
+  egipto:      { name: 'Antiguo Egipto', floor: '#b08a46', tile: '#c9a35a', props: { pillar: 4, bones: 2, runestone: 2 } },
+  hielo:       { name: 'Era glacial', floor: '#94a3b8', tile: '#cbd5e1', props: { pine: 4, rock: 3, crystal: 2 } },
+  destruccion: { name: 'Fin del mundo', floor: '#3f3f46', tile: '#52525b', props: { wreck: 3, rubble: 6, barrelfire: 3 } },
 };
 let curBiome = OPT.map && OPT.map !== 'aleatorio' ? OPT.map : 'bosque';
 const groundPatterns = {};
@@ -4875,8 +4890,8 @@ function genMaze() {
   const C = 320, T = 26, cx = WORLD.w / 2, cy = WORLD.h / 2;
   for (let gx = 0; gx <= WORLD.w; gx += C) for (let gy = 0; gy <= WORLD.h; gy += C) {
     for (const horiz of [true, false]) {
-      if (Math.random() > 0.5) continue;
-      const len = C + T, gap = Math.random() < 0.35 ? 110 : 0;
+      if (Math.random() > 0.38) continue;
+      const len = C + T, gap = Math.random() < 0.5 ? 140 : 0;
       const segs = gap ? [[0, (len - gap) / 2], [(len + gap) / 2, len]] : [[0, len]];
       for (const [a, b] of segs) {
         const w = horiz ? { x: gx + a - T / 2, y: gy - T / 2, w: b - a, h: T } : { x: gx - T / 2, y: gy + a - T / 2, w: T, h: b - a };
@@ -4892,7 +4907,7 @@ function genMaze() {
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
   mapWalls = []; mapRooms = [];
-  const R = 800, off = 400, T = 30, D = 230, keys = Object.keys(ERAS);
+  const R = 800, off = 400, T = 30, D = 380, keys = Object.keys(ERAS);
   for (let gx = -1; gx < 4; gx++) for (let gy = -1; gy < 4; gy++) {
     const x = off + gx * R, y = off + gy * R;
     const center = x <= WORLD.w / 2 && x + R > WORLD.w / 2 && y <= WORLD.h / 2 && y + R > WORLD.h / 2;
@@ -4902,6 +4917,7 @@ function genRooms() {
     const p = off + k * R;
     for (let j = -1; j < 4; j++) {
       const a = off + j * R;
+      if (Math.random() < 0.45) continue;   // muchas paredes no están: las salas quedan abiertas
       for (const [s0, s1] of [[a, a + (R - D) / 2], [a + (R + D) / 2, a + R]]) {
         const v = { x: p - T / 2, y: Math.max(0, s0), w: T, h: Math.min(WORLD.h, s1) - Math.max(0, s0) };
         const h = { x: Math.max(0, s0), y: p - T / 2, w: Math.min(WORLD.w, s1) - Math.max(0, s0), h: T };
@@ -4952,14 +4968,14 @@ function genProps() {
   }
   props = props.filter(o => !wallHit(o.x, o.y, 30));
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
-    else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car') o.solid = 22 * o.s; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
+    else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car' || o.kind === 'wreck') o.solid = 22 * o.s; else if (o.kind === 'desk') o.solid = 18; else if (o.kind === 'runestone') o.solid = 13; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
   solids = props.filter(o => o.solid);
 }
 const PROP_SPR = {};
 function propSprite(kind, v) {
   const key = curBiome + kind + v;
   if (PROP_SPR[key]) return PROP_SPR[key];
-  const S = kind === 'canopy' || kind === 'tree' || kind === 'pine' || kind === 'pinecanopy' || kind === 'deadtree' || kind === 'building' ? 160 : kind === 'boulder' ? 128 : kind === 'pillar' || kind === 'lava' || kind === 'car' || kind === 'crystal' || kind === 'puddle' || kind === 'log' ? 96 : 64;
+  const S = kind === 'canopy' || kind === 'tree' || kind === 'pine' || kind === 'pinecanopy' || kind === 'deadtree' || kind === 'building' ? 160 : kind === 'boulder' ? 128 : kind === 'pillar' || kind === 'lava' || kind === 'car' || kind === 'crystal' || kind === 'puddle' || kind === 'log' || kind === 'wreck' ? 96 : 64;
   const c = document.createElement('canvas'); c.width = c.height = S * 2;
   const g = c.getContext('2d'); g.scale(2, 2); const o = S / 2;
   let seed = v * 977 + kind.length * 131 + 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -5103,6 +5119,35 @@ function propSprite(kind, v) {
       g.fillStyle = cols[1]; g.beginPath(); g.moveTo(0, -w * 0.4); g.lineTo(L * 0.8, 0); g.lineTo(0, 0); g.closePath(); g.fill();
       g.restore();
     }
+  } else if (kind === 'desk') {   // mesa de oficina con papeles
+    shadow(26, 14, 5, 7); g.fillStyle = '#92400e'; g.fillRect(o - 24, o - 14, 48, 28); g.strokeStyle = '#451a03'; g.lineWidth = 2; g.strokeRect(o - 24, o - 14, 48, 28);
+    g.fillStyle = '#f5f5f4'; g.fillRect(o - 16, o - 8, 12, 9); g.fillRect(o - 2, o - 10, 10, 8); g.fillStyle = '#1f2937'; g.fillRect(o + 8, o - 2, 12, 9); g.fillStyle = '#22d3ee'; g.fillRect(o + 9, o - 1, 10, 6);
+  } else if (kind === 'fern') {
+    g.strokeStyle = '#3f6212'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + rnd() * 0.4; g.beginPath(); g.moveTo(o, o); g.quadraticCurveTo(o + Math.cos(a) * 12, o + Math.sin(a) * 12 - 4, o + Math.cos(a) * 22, o + Math.sin(a) * 22); g.stroke(); g.fillStyle = '#4d7c0f'; for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(o + Math.cos(a) * k * 6, o + Math.sin(a) * k * 6, 2.5, 0, TAU); g.fill(); } }
+  } else if (kind === 'vshield') {   // escudo redondo vikingo clavado
+    shadow(16, 9, 3, 5); const cols = [['#b91c1c', '#facc15'], ['#1d4ed8', '#f8fafc'], ['#15803d', '#fde68a']][v % 3];
+    g.fillStyle = cols[0]; g.beginPath(); g.arc(o, o, 15, 0, TAU); g.fill(); g.strokeStyle = '#57534e'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = cols[1]; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(o, o); g.arc(o, o, 13, i * Math.PI / 2, i * Math.PI / 2 + Math.PI / 4); g.fill(); }
+    g.fillStyle = '#a8a29e'; g.beginPath(); g.arc(o, o, 4, 0, TAU); g.fill();
+  } else if (kind === 'runestone') {   // piedra con runas
+    shadow(18, 10, 4, 6); g.fillStyle = bodyGrad(g, o, o, 16, '#78716c'); g.beginPath(); g.ellipse(o, o, 13, 17, 0, 0, TAU); g.fill(); g.strokeStyle = '#44403c'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = '#22d3ee'; g.lineWidth = 1.5; for (let i = 0; i < 4; i++) { const y = o - 10 + i * 6; g.beginPath(); g.moveTo(o - 4, y); g.lineTo(o + 2, y + 3); g.lineTo(o - 2, y + 5); g.stroke(); }
+  } else if (kind === 'barrelfire') {   // barril con fuego
+    shadow(14, 8, 3, 5); g.fillStyle = '#57534e'; g.beginPath(); g.arc(o, o, 11, 0, TAU); g.fill(); g.strokeStyle = '#292524'; g.lineWidth = 2; g.stroke();
+    const gr = g.createRadialGradient(o, o, 1, o, o, 22); gr.addColorStop(0, '#fef08a'); gr.addColorStop(0.4, 'rgba(249,115,22,.9)'); gr.addColorStop(1, 'rgba(239,68,68,0)'); g.fillStyle = gr; g.beginPath(); g.arc(o, o, 22, 0, TAU); g.fill();
+  } else if (kind === 'banner') {   // estandarte medieval
+    shadow(10, 6, 3, 5); g.fillStyle = '#3f2a14'; g.fillRect(o - 2, o - 20, 4, 40); const col = ['#b91c1c', '#1d4ed8', '#a16207'][v % 3];
+    g.fillStyle = col; g.beginPath(); g.moveTo(o + 2, o - 18); g.lineTo(o + 20, o - 18); g.lineTo(o + 20, o + 2); g.lineTo(o + 11, o - 4); g.lineTo(o + 2, o + 2); g.closePath(); g.fill(); g.fillStyle = '#fde68a'; g.beginPath(); g.arc(o + 11, o - 11, 3, 0, TAU); g.fill();
+  } else if (kind === 'holo') {   // pilar con holograma
+    const gr = g.createRadialGradient(o, o, 2, o, o, 30); gr.addColorStop(0, 'rgba(34,211,238,.6)'); gr.addColorStop(1, 'rgba(34,211,238,0)'); g.fillStyle = gr; g.beginPath(); g.arc(o, o, 30, 0, TAU); g.fill();
+    g.fillStyle = '#1e293b'; g.beginPath(); g.arc(o, o, 9, 0, TAU); g.fill(); g.strokeStyle = '#22d3ee'; g.lineWidth = 2; g.stroke(); g.strokeStyle = 'rgba(103,232,249,.8)'; g.lineWidth = 1; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(o, o, 14 + i * 5, i, i + 2); g.stroke(); }
+  } else if (kind === 'wreck') {   // coche quemado
+    shadow(36, 18, 6, 8); g.save(); g.translate(o, o); g.rotate(rnd() * TAU);
+    g.fillStyle = '#292524'; g.beginPath(); if (g.roundRect) g.roundRect(-28, -14, 56, 28, 6); else g.rect(-28, -14, 56, 28); g.fill(); g.fillStyle = '#7c2d12'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(-20 + rnd() * 40, -10 + rnd() * 20, 3 + rnd() * 4, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgba(15,23,42,.8)'; g.fillRect(4, -10, 10, 20); g.restore();
+  } else if (kind === 'rubble') {   // escombros
+    for (let i = 0; i < 7; i++) { const x = o - 18 + rnd() * 36, y = o - 14 + rnd() * 28, w = 5 + rnd() * 9; g.fillStyle = ['#52525b', '#71717a', '#3f3f46'][i % 3]; g.save(); g.translate(x, y); g.rotate(rnd() * 3); g.fillRect(-w / 2, -w / 3, w, w * 0.7); g.restore(); }
+    g.strokeStyle = '#78350f'; g.lineWidth = 2; g.beginPath(); g.moveTo(o - 16, o + 8); g.lineTo(o + 12, o - 6); g.stroke();
   } else if (kind === 'tree') {   // en el suelo: sombra grande y tronco
     shadow(62, 40, 18, 22, 0.5);
     g.fillStyle = '#3f2a14'; g.beginPath(); g.arc(o, o, 10, 0, TAU); g.fill();
@@ -7199,10 +7244,7 @@ function render() {
   }
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
-  if (curBiome === 'laberinto') {   // fluorescentes que parpadean
-    const fl = Math.sin(game.t * 37) * Math.sin(game.t * 2.3);
-    ctx.fillStyle = fl > 0.9 ? 'rgba(0,0,0,.3)' : 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH);
-  }
+  if (curBiome === 'laberinto') { ctx.fillStyle = 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH); }   // luz amarillenta de fluorescentes
   drawMotes(cx, cy);
   drawArena(cx, cy);
   // noche cerrada: todo oscuro menos alrededor del jugador
