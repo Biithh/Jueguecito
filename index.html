@@ -1602,7 +1602,8 @@ function goMenu() { newGame(lastCharIdx || 0, true); }   // ya no hay menú: se 
 const LOBBY = {
   start: { x: 800, y: 230, name: '¡A la batalla!', col: '#f97316' },
   chars: { x: 330, y: 560, name: 'Vestuario', col: '#facc15', e: 'elegir personaje' },
-  train: { x: 1270, y: 560, name: 'Zona de pruebas', col: '#4ade80' },
+  train: { x: 1280, y: 545, name: 'Zona de pruebas', col: '#4ade80' },
+  ult: { x: 1505, y: 720, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
   maps: { x: 330, y: 1130, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
   net: { x: 1150, y: 1150, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
   chamber: { x: 1340, y: 1130 },   // cápsula del teletransportador (se entra por la puerta)
@@ -1610,9 +1611,9 @@ const LOBBY = {
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
-  for (let k = 0; k < 3; k++) { const x = 1150 + k * 120, y = 590; const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
+  for (const [x, y] of [[1140, 470], [1280, 420], [1420, 470]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts']) { const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult']) { if (k === 'ult' && d2(o.x, o.y, LOBBY.ult.x, LOBBY.ult.y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
   if (id === 'menu') { buildMenu(); showDetail(lastCharIdx || 0); }
@@ -1656,6 +1657,13 @@ function lobbyPick(i) {
   addText(x, y - 44, c.name, c.color, 20, true, 1.2); sfx('level');
   if (net.role === 'host') sendPlayerList();
 }
+function giveLobbyUlt(Q) {   // el pedestal de la arena llena la ulti
+  if (!Q || Q.dead || d2(Q.x, Q.y, LOBBY.ult.x, LOBBY.ult.y) > 90 * 90) return;
+  Q.ult = 1; Q.ultReadyShown = true;
+  rings.push({ x: LOBBY.ult.x, y: LOBBY.ult.y, r: 0, max: 90, t: 0, life: 0.5, color: '#c084fc' });
+  asP(Q, () => { addText(Q.x, Q.y - 44, '¡Ulti cargada! Pulsa Q', '#e9d5ff', 17, true, 1.2); burst(Q.x, Q.y, '#c084fc', 16, 200, 4); });
+  sfx('jackpot');
+}
 function lobbyInteract() {
   if (lobbyAnim) return;
   const st = stationNear(me);
@@ -1664,6 +1672,7 @@ function lobbyInteract() {
   else if (st === 'maps') { if (state === 'netguest') addText(me.x, me.y - 40, 'El mapa lo elige el anfitrión', '#94a3b8', 14, true, 1); else openPanel('mapsPanel'); }
   else if (st === 'net') openPanel('netPanel');
   else if (st === 'opts') openOptions();
+  else if (st === 'ult') { if (state === 'netguest') guestEv('lobult'); else giveLobbyUlt(me); }
   sfx('pickup');
 }
 // teletransportador: al poner el código te metes en la máquina, se cierra y apareces en la base de tu amigo
@@ -1686,7 +1695,6 @@ function leaveFriend() {
   banner('¡De vuelta en tu base!', '');
 }
 function lobbyUpdate(dt) {
-  for (const Q of players) if (!Q.dead) Q.ult = Math.min(1, Q.ult + dt / 5);   // en la base la ulti se carga sola para probarla
   const A = lobbyAnim, M = LOBBY.chamber;
   if (A) {
     A.t += dt; keys.clear(); mouse.down = false;
@@ -1719,13 +1727,22 @@ function drawLobbyFloor(cx, cy) {
   ctx.save(); ctx.translate(-cx, -cy);
   // alfombra central y caminos hacia cada zona
   ctx.strokeStyle = 'rgba(148,163,184,.14)'; ctx.lineWidth = 70; ctx.lineCap = 'round';
-  for (const k of ['start', 'chars', 'train', 'maps', 'net', 'opts', 'chamber']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y + (k === 'chamber' ? 110 : 0)); ctx.stroke(); }
+  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'chamber']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y + (k === 'chamber' ? 110 : 0)); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(990, 695); ctx.stroke();   // camino a la entrada de la arena
   ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.font = 'bold 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASEDIO', 800, 800);
   for (const k of ['chars', 'train', 'maps', 'net', 'opts']) { const s2 = LOBBY[k]; ctx.fillStyle = s2.col + '22'; ctx.beginPath(); ctx.arc(s2.x, s2.y, k === 'train' ? 0 : k === 'net' ? 95 : 120, 0, TAU); ctx.fill(); ctx.strokeStyle = s2.col + '55'; ctx.lineWidth = 3; ctx.stroke(); }
-  // zona de pruebas: suelo de arena con dianas pintadas
-  ctx.fillStyle = 'rgba(161,98,7,.35)'; ctx.fillRect(1035, 390, 470, 330); ctx.strokeStyle = 'rgba(74,222,128,.5)'; ctx.lineWidth = 3; ctx.strokeRect(1035, 390, 470, 330);
+  // arena de pruebas: todo el suelo de arena rastrillada
+  { const ax = 1018, ay = 338, aw = 544, ah = 432;
+    const sg = ctx.createLinearGradient(0, ay, 0, ay + ah); sg.addColorStop(0, '#e0b45e'); sg.addColorStop(1, '#c99a45'); ctx.fillStyle = sg; ctx.fillRect(ax, ay, aw, ah);
+    ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
+    let sd = 99; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 700; i++) { ctx.fillStyle = rn() < 0.5 ? 'rgba(120,80,30,.22)' : 'rgba(255,240,200,.25)'; ctx.fillRect(ax + rn() * aw, ay + rn() * ah, 2, 2); }
+    ctx.strokeStyle = 'rgba(140,95,40,.25)'; ctx.lineWidth = 2; for (let k = 0; k < 14; k++) { ctx.beginPath(); ctx.arc(1280, 420, 80 + k * 32, 0.15, Math.PI - 0.15); ctx.stroke(); }   // marcas del rastrillo
+    for (let i = 0; i < 9; i++) { const x = ax + rn() * aw, y = ay + 120 + rn() * (ah - 140); ctx.fillStyle = 'rgba(110,70,25,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 5, 3, rn() * 3, 0, TAU); ctx.fill(); }   // huellas
+    ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); ctx.fillRect(ax, ay, 10, ah); }
   ctx.restore();
 }
 function stationLabel(x, y, text, col, sub) {
@@ -1751,8 +1768,19 @@ function drawLobby(cx, cy) {
     ctx.save(); ctx.globalAlpha = 0.85; drawAvatar(me.c, x, y - 4, t * 1.5, { t, scale: 1.6, noShadow: true }); ctx.restore();
     for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.3, c = CHARS[(k * 11 + 3) % CHARS.length]; ctx.save(); ctx.globalAlpha = 0.5; drawAvatar(c, x + Math.cos(a) * 85, y + Math.sin(a) * 85, a + Math.PI, { t, scale: 0.8, noShadow: true }); ctx.restore(); }
     stationLabel(x, y - 105, S.name, S.col, 'Cambia de personaje'); }
-  // zona de pruebas
-  { const S = LOBBY.train; stationLabel(S.x - cx, 375 - cy, S.name, S.col, 'Prueba tus ataques con los muñecos'); }
+  // arena de pruebas: entradas rojas, estandarte y el pedestal que da la ulti
+  { const S = LOBBY.train;
+    for (const yy of [620, 770]) { const x = 1000 - cx, y = yy - cy; ctx.fillStyle = '#7f1d1d'; ctx.fillRect(x - 6, y - 14, 30, 28); ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 3, y - 11, 24, 22); ctx.fillStyle = '#facc15'; circle(x + 9, y, 4); ctx.fill(); }   // postes rojos de la entrada
+    { const x = 1000 - cx, y = 695 - cy, sw = Math.sin(t * 2) * 3; ctx.fillStyle = 'rgba(220,38,38,.35)'; ctx.fillRect(x - 4, y - 75, 12, 150); stationLabel(x - 40, y + 4, 'Entrada', '#fca5a5', ''); }
+    { const x = 1571 - cx, y = 545 - cy, sw = Math.sin(t * 2) * 4; ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.moveTo(x - 9, y - 70); ctx.lineTo(x + 9, y - 70); ctx.lineTo(x + 9 + sw, y + 60); ctx.lineTo(x + sw, y + 46); ctx.lineTo(x - 9 + sw, y + 60); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#facc15'; circle(x + sw * 0.5, y - 20, 6); ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2; ctx.strokeRect(x - 9, y - 70, 18, 8); }   // estandarte rojo
+    { const U = LOBBY.ult, x = U.x - cx, y = U.y - cy, full = me && me.ult >= 1;   // pedestal de la ulti
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 16, 30, 10, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#f5f5f4'; ctx.beginPath(); ctx.ellipse(x, y + 8, 28, 13, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#e7e5e4'; ctx.fillRect(x - 16, y - 8, 32, 16); ctx.beginPath(); ctx.ellipse(x, y - 8, 16, 7, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      const bob = Math.sin(t * 3) * 4; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(x, y - 30 + bob, 2, x, y - 30 + bob, 32); gg.addColorStop(0, 'rgba(233,213,255,.9)'); gg.addColorStop(1, 'rgba(168,85,247,0)'); ctx.fillStyle = gg; circle(x, y - 30 + bob, 32); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#a855f7'; circle(x, y - 30 + bob, 12); ctx.fill(); ctx.fillStyle = '#e9d5ff'; circle(x - 4, y - 34 + bob, 4); ctx.fill();
+      stationLabel(x, y - 58, 'Da ulti', '#d8b4fe', full ? 'Ya la tienes: pulsa Q' : ''); }
+    stationLabel(S.x - cx, 300 - cy, S.name, S.col, 'Prueba tus ataques con los muñecos'); }
   // mesa de mapas: globo holográfico
   { const S = LOBBY.maps, x = S.x - cx, y = S.y - cy;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(56,189,248,.7)'; ctx.lineWidth = 1.5;
@@ -1822,13 +1850,20 @@ function drawDummy(e, x, y) {
   e._lastHp = e.hp;
   if (e._dl) { while (e._dl.length && now - e._dl[0][0] > 3) e._dl.shift(); }
   const dps = e._dl && e._dl.length ? e._dl.reduce((a, q) => a + q[1], 0) / 3 : 0;
-  const sh = e.flash > 0 ? Math.sin(now * 80) * 3 : 0;
-  ctx.fillStyle = '#57340f'; ctx.fillRect(x - 3 + sh, y - 2, 6, 26);
-  ctx.fillStyle = '#78350f'; ctx.fillRect(x - 22 + sh, y - 6, 44, 6);
-  circle(x + sh, y - 8, 20); ctx.fillStyle = e.flash > 0 ? '#fff7ed' : '#eab308'; ctx.fill(); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.stroke();
-  for (const [r, c] of [[14, '#f8fafc'], [9, '#dc2626'], [4, '#f8fafc']]) { ctx.fillStyle = c; circle(x + sh, y - 8, r); ctx.fill(); }
-  const w = 50, f = Math.max(0, e.hp / e.maxHp); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, y - 40, w, 6); ctx.fillStyle = '#4ade80'; ctx.fillRect(x - w / 2, y - 40, w * f, 6);
-  if (dps > 0) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `${Math.round(dps)} de daño/s`; ctx.strokeText(tx, x, y - 48); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, x, y - 48); }
+  const sh = e.flash > 0 ? Math.sin(now * 80) * 3 : 0, tilt = e.flash > 0 ? Math.sin(now * 60) * 0.08 : 0;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 24, 20, 6, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#5b3a1e'; ctx.fillRect(x - 3, y - 4, 6, 30);   // poste
+  ctx.save(); ctx.translate(x + sh, y - 10); ctx.rotate(tilt);
+  ctx.fillStyle = '#78350f'; ctx.fillRect(-24, -12, 48, 5);   // brazos
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-15, -20, 30, 36, 6); else ctx.rect(-15, -20, 30, 36);   // saco
+  ctx.fillStyle = e.flash > 0 ? '#ffffff' : '#ece4d4'; ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,113,108,.5)'; ctx.lineWidth = 1; for (let k = -14; k < 16; k += 7) { ctx.beginPath(); ctx.moveTo(-15, k); ctx.lineTo(15, k + 1); ctx.stroke(); }
+  ctx.fillStyle = '#ece4d4'; ctx.beginPath(); ctx.arc(0, -27, 9, 0, TAU); ctx.fill(); ctx.stroke();   // cabeza
+  ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-8, -18); ctx.lineTo(8, -18); ctx.stroke();   // cuerda
+  for (const [r, c] of [[9, '#dc2626'], [6, '#f8fafc'], [3, '#dc2626']]) { ctx.fillStyle = c; circle(0, -1, r); ctx.fill(); }   // diana roja
+  ctx.restore();
+  const w = 50, f = Math.max(0, e.hp / e.maxHp); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, y - 54, w, 6); ctx.fillStyle = '#4ade80'; ctx.fillRect(x - w / 2, y - 54, w * f, 6);
+  if (dps > 0) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `${Math.round(dps)} de daño/s`; ctx.strokeText(tx, x, y - 62); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, x, y - 62); }
 }
 function drawLobbyHud() {
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
@@ -6410,12 +6445,10 @@ LAYOUTS.base = K => {   // decorado de la base
   K.safe = 0;
   for (const [x, y] of [[90, 90], [1510, 90], [90, 1510], [1510, 1510], [90, 800], [1510, 800]]) K.put('plant', x, y, { s: 1.3 });
   for (let x = 160; x < 1460; x += 180) { if (Math.abs(x - 800) < 200) continue; K.put('lamp', x, 70, {}); K.put('lamp', x, 1530, {}); }
-  for (const [x, y] of [[130, 300], [160, 330], [130, 360], [1470, 300], [1440, 330]]) K.put('shipcrate', x, y, { s: 0.9 });
+  for (const [x, y] of [[130, 300], [160, 330], [130, 360], [1480, 900], [1450, 930]]) K.put('shipcrate', x, y, { s: 0.9 });
   K.put('cabinet', 520, 430, {}); K.put('cabinet', 546, 430, {}); K.put('cooler', 140, 1300, {});
   K.put('banner', 640, 160, { v: 0 }); K.put('banner', 960, 160, { v: 1 });
   K.put('mtable', 330, 1130, { s: 0.9 });
-  for (let y = 420; y <= 700; y += 70) { K.put('fence', 1035, y, { rot: Math.PI / 2 }); K.put('fence', 1505, y, { rot: Math.PI / 2 }); }
-  for (let x = 1080; x <= 1460; x += 88) K.put('fence', x, 390, {});
 };
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
@@ -6461,6 +6494,9 @@ function genProps() {
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
+  if (curBiome === 'base') {   // muros de la arena de pruebas (con la entrada abajo a la izquierda)
+    const T = 18; mapWalls.push({ x: 1000, y: 320, w: 580, h: T, arena: true }, { x: 1000, y: 770, w: 580, h: T, arena: true }, { x: 1562, y: 320, w: T, h: 468, arena: true }, { x: 1000, y: 320, w: T, h: 300, arena: true });
+  }
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
   const laid = LAYOUTS[BB.tva ? 'era_' + curEra : curBiome];
   if (laid) { const K = layoutKit(); laid(K); if (BB.tva && ERA_EXTRA[curEra]) ERA_EXTRA[curEra](K); }
@@ -7110,6 +7146,14 @@ function drawMapWalls(cx, cy) {
     const x = w.x - cx, y = w.y - cy;
     if (x > VW || y > VH || x + w.w < 0 || y + w.h < 0) continue;
     if (w.door) continue;
+    if (w.arena) {   // muro de piedra clara de la arena
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 5, y + 7, w.w, w.h);
+      ctx.fillStyle = '#d6d3d1'; ctx.fillRect(x, y, w.w, w.h);
+      ctx.fillStyle = '#a8a29e'; if (w.w > w.h) for (let k = (Math.floor(w.x / 36) % 2) * 18; k < w.w; k += 36) ctx.fillRect(x + k, y, 2, w.h); else for (let k = 0; k < w.h; k += 36) ctx.fillRect(x, y + k, w.w, 2);
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x, y, w.w, 3);
+      ctx.strokeStyle = '#78716c'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
+      continue;
+    }
     if (w.ice) {   // el Muro de hielo
       const g2 = ctx.createLinearGradient(0, y, 0, y + w.h); g2.addColorStop(0, '#e0f2fe'); g2.addColorStop(0.85, '#bae6fd'); g2.addColorStop(1, '#7dd3fc');
       ctx.fillStyle = g2; ctx.fillRect(x, y, w.w, w.h);
@@ -10697,6 +10741,7 @@ function netHostData(m, g) {
       else if (m.e === 'abUp') releaseAbility();
       else if (m.e === 'ult') useUlt();
       else if (m.e === 'door') toggleDoorNear();
+      else if (m.e === 'lobult') { if (game.lobby) giveLobbyUlt(P); }
       else if (m.e === 'rl') startReload();
       else if (m.e === 'emo') { P.emote = { i: clamp(m.i | 0, 0, EMOTES.length - 1), t: 2.6 }; sfx('pickup'); }
     });
