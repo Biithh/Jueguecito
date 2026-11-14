@@ -125,6 +125,7 @@
   <h2 style="color:#38bdf8">Mesa de mapas</h2>
   <div class="subtitle">Elige dónde vais a jugar (Esc para cerrar)</div>
   <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
+  <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
   <button class="btn primary" id="btnMapsClose">Cerrar</button>
 </div>
 
@@ -626,7 +627,7 @@ const CHARS = [
     bars: [0.85, 0.8, 0.85, 0.35], hp: 135, speed: 235, r: 17, dmg: 20, fireRate: 3, reach: 96, arc: 1.9, knock: 12,
     ability: { name: 'Excavar', cd: 0.8, desc: 'Entra o sale de la tierra.' },
     ult: { name: 'Terremoto', desc: 'Sale de golpe y hace temblar la tierra 4 s: ondas que dañan y aturden a todos los enemigos de alrededor.' } },
-  { id: 'paragon', name: 'Paragón', weapon: 'Superfuerza', kind: 'melee', style: 'punch', color: '#60a5fa', body: '#f8fafc', sound: 'claw',
+  { id: 'paragon', name: 'Paragón', weapon: 'Superfuerza', kind: 'melee', style: 'punch', color: '#3b82f6', body: '#1d4ed8', sound: 'claw',
     desc: 'Superhéroe que vuela con una capa azul. Puñetazos brutales y rayos de calor por los ojos.',
     bars: [0.92, 0.9, 0.92, 0.4], hp: 150, speed: 250, r: 16, dmg: 26, fireRate: 2.6, reach: 90, arc: 1.3, knock: 36,
     ability: { name: 'Visión térmica', cd: 9, desc: 'Lanza dos rayos de calor rojos por los ojos durante 2 s. Mueve el ratón para apuntarlos.' },
@@ -649,7 +650,7 @@ const CHARS = [
     pellets: 6, pierce: 0, range: 290, bulletSize: 3, knock: 8,
     ability: { name: 'Labia', cd: 12, desc: 'Suelta un discurso tan convincente que los enemigos cercanos se quedan 4 s deambulando confundidos.' },
     ult: { name: 'Técnica especial', desc: 'Tres olas gigantes de sal que atraviesan todo lo que hay delante.' } },
-  { id: 'cibernetico', name: 'Cibernético', weapon: 'Subfusil', kind: 'gun', color: '#4ade80', body: '#111827', bullet: '#bbf7d0', bstyle: 'tracer', sound: 'rifle',
+  { id: 'cibernetico', name: 'Cibernético', weapon: 'Subfusil', kind: 'gun', color: '#facc15', body: '#111827', bullet: '#bbf7d0', bstyle: 'tracer', sound: 'rifle',
     desc: 'Mercenario con un implante en la columna que acelera su cuerpo hasta que el mundo parece ir a cámara lenta.',
     bars: [0.67, 0.92, 0.8, 0.75], hp: 100, speed: 245, r: 15, dmg: 6, fireRate: 10, mag: 32, reload: 1.4, bulletSpeed: 1000, spread: 0.07,
     pellets: 1, pierce: 0, range: 600, bulletSize: 3, knock: 2,
@@ -1524,7 +1525,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult; }
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return P.dead || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return P.dead || (game && game.inspect) || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -1575,12 +1576,12 @@ function makePlayer(c, x, y) {
     level: 1, xp: 0, xpNext: xpFor(1), angle: 0, recoil: 0, hurtFlash: 0, swing: 1, moving: false,
   };
 }
-function newGame(idx, lobby) {
+function newGame(idx, lobby, inspect) {
   if (!isUnlocked(CHARS[idx].id)) { if (lobby) idx = 0; else { openPanel('menu'); showDetail(idx); return; } }
   lastCharIdx = idx; store('asedio_pj', String(idx));
   lobbyPanel = null; lobbyAnim = null;
   if (net.role === 'guest' && net.conn && net.conn.open) { guestJoin(idx); return; }
-  curBiome = lobby ? 'base' : OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map;
+  curBiome = lobby ? 'base' : inspect || (OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
   curEra = 'oficina'; setWorldSize();
   const c = CHARS[idx];
   P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
@@ -1592,7 +1593,8 @@ function newGame(idx, lobby) {
   stats = { kills: 0, damage: 0, crits: 0, bolts: 0, items: 0, shots: 0, maxHit: 0, reloads: 0, bosses: 0, abilities: 0, ults: 0, perfects: 0 };
   game = { t: 0, wave: 1, phase: 'fight', phaseT: FIGHT_LEN, spawnT: 1.2, itemT: 10, banner: 2.5, bannerText: 'Oleada 1', bannerSub: '',
            shake: 0, flash: 0, deathT: 0, arena: null, bossCount: 0, boss: null,
-           stamp: performance.now(), beatFlash: 0, lobby: !!lobby };
+           stamp: performance.now(), beatFlash: 0, lobby: !!lobby, inspect: !!inspect };
+  if (inspect) { game.phase = 'rest'; game.phaseT = 1e9; banner(BIOMES[curBiome].name, 'Modo inspección · Tab: siguiente mapa · Esc: volver a la base'); }
   if (lobby) { game.banner = 0; game.phase = 'rest'; game.phaseT = 1e9; spawnDummies(); }
   keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false;
   mapExtras();
@@ -1651,7 +1653,7 @@ function buildMapButtons() {
     const b = document.createElement('button');
     b.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name;
     if (OPT.map === k) b.classList.add('sel');
-    b.addEventListener('click', () => { OPT.map = k; saveOpt(); buildMapButtons(); if (k !== 'aleatorio') curBiome = k; });
+    b.addEventListener('click', () => { OPT.map = k; saveOpt(); buildMapButtons(); if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección
     wrap.appendChild(b);
   }
 }
@@ -1736,6 +1738,7 @@ function refreshNetPanel() {
 }
 $('btnMenuClose').addEventListener('click', closePanel);
 $('btnMapsClose').addEventListener('click', closePanel);
+$('btnInspect').addEventListener('click', () => { closePanel(); const k = OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map; newGame(lastCharIdx, false, k); });
 $('btnNetClose').addEventListener('click', closePanel);
 $('btnLeave').addEventListener('click', leaveFriend);
 // cambiar de personaje dentro de la base
@@ -1957,6 +1960,14 @@ function drawDummy(e, x, y) {
   ctx.restore();
   const w = 50, f = Math.max(0, e.hp / e.maxHp); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, y - 54, w, 6); ctx.fillStyle = '#4ade80'; ctx.fillRect(x - w / 2, y - 54, w * f, 6);
   if (dps > 0) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `${Math.round(dps)} de daño/s`; ctx.strokeText(tx, x, y - 62); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, x, y - 62); }
+}
+function drawInspectHud() {
+  panel(VW / 2 - 260, 18, 520, 50);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Inspeccionando: ${BIOMES[curBiome].name}` + (curBiome === 'agencia' ? ` · ${ERAS[curEra].name}` : ''), VW / 2, 42);
+  ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8';
+  ctx.fillText(`Sin enemigos y a toda velocidad · Tab: siguiente mapa (Mayús+Tab: anterior) · Esc: volver a la base · (${Math.round(P.x)}, ${Math.round(P.y)})`, VW / 2, 60);
+  ctx.textAlign = 'left';
 }
 function drawLobbyHud() {
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
@@ -2209,7 +2220,7 @@ $('btnMenu').addEventListener('click', goMenu);
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); }
   const num = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5, Digit7: 6, Digit8: 7, Digit9: 8, Digit0: 9,
                 Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3, Numpad5: 4, Numpad6: 5, Numpad7: 6, Numpad8: 7, Numpad9: 8, Numpad0: 9 }[e.code];
@@ -2223,7 +2234,8 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyQ' && !e.repeat) useUlt();
     if (e.code === 'KeyP' && !e.repeat) toggleAutoAim();
     if (e.code === 'KeyL' && !e.repeat && P.autoAim) autoFire(true);
-    if (e.code === 'Escape') { if ($('forge').classList.contains('show')) closeForge(); else pauseGame(); }
+    if (e.code === 'Escape') { if (game.inspect) { goMenu(); return; } if ($('forge').classList.contains('show')) closeForge(); else pauseGame(); }
+    if (e.code === 'Tab' && game.inspect) { const i = MAP_KEYS.indexOf(curBiome), n = MAP_KEYS.length; travelTo(MAP_KEYS[(i + (e.shiftKey ? n - 1 : 1)) % n]); }
   } else if (state === 'forge') {
     if (e.code === 'Escape') closeForge();
   } else if (state === 'paused') {
@@ -3672,6 +3684,7 @@ function charSpeedMult() {
   if (P.berserk > 0) m *= 1.35;
   if (P.tornado > 0) m *= 1.4;
   if (P.war > 0) m *= 1.15;
+  if (game && game.inspect) m *= 3;
   if (P.brawl > 0) m *= 1.3;
   if (curBiome === 'nieve' && zones.some(z => z.type === 'blizzard')) m *= 0.85;
   if (P.swordBuff > 0) m *= 1.05;
@@ -5564,6 +5577,7 @@ function update(dt) {
   const prevT = game.t - dt;
 
   if (game.lobby) lobbyUpdate(dt);
+  else if (game.inspect) { /* inspeccionando: sin oleadas */ }
   else if (game.phase === 'fight') {
     game.eventT = (game.eventT === undefined ? 70 : game.eventT) - dt;
     if (game.eventT <= 0) { game.eventT = rand(80, 110); startEvent(); }
@@ -9065,6 +9079,27 @@ Object.assign(HEROES, {
     face(g) { const r = g.r; hrect(r * 0.32, -r * 0.88, 6, r * 1.76, '#0b0d10', null, 0, 2); if (g.o.ultLeft || g.o.domain) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) hcirc(r * 0.55, s * r * 0.32, 3, 'rgba(96,165,250,.7)'); ctx.restore(); } } },
 });
 // color de los puños de cada personaje (los puñetazos y brazos estirados se dibujan de su color)
+// ---------- rediseños: Paragón, Paladín y Cibernético
+Object.assign(HEROES, {
+  paragon: { head: SKIN.claro, suit: '#1d4ed8', line: '#1e3a8a', fist: SKIN.claro,   // traje azul, capa roja, pelo negro con rizo y emblema en el pecho
+    back(g) { const r = g.r, sw = Math.sin(g.t * 4); hpoly([[-2, -r * 1.12], [-r * 2.3, -r * 1.3 + sw * 4], [-r * 2.7, 0], [-r * 2.3, r * 1.3 - sw * 4], [-2, r * 1.12]], '#dc2626', '#7f1d1d', 1.5); hpoly([[-r * 1.2, -r * 0.5], [-r * 2.2, -r * 0.7 + sw * 3], [-r * 2.2, -r * 0.4 + sw * 3]], 'rgba(127,29,29,.5)'); },
+    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; for (const s2 of [-1, 1]) { hrect(0, s2 * g.r * 0.68 - 3.5, 10 + (s2 === sw ? b * 2 : 0), 7, '#1d4ed8', '#1e3a8a', 1); hhand(10 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.68, SKIN.claro, '#c08457', 5); } ctx.save(); ctx.translate(6, 0); hpoly([[-5, -6], [5, -6], [8, -2], [0, 7], [-8, -2]], '#facc15', '#991b1b', 1.2); hpoly([[-3, -4], [3, -4], [5, -2], [0, 4], [-5, -2]], '#dc2626'); ctx.restore(); },
+    top(g) { const r = g.r; hair(r, '#0f172a', 1.0); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.05, 3.2, 2.4, 6.0); ctx.stroke(); },
+    face(g) { heyes(g.r, g.o, '#1d4ed8', 2.3, 0.62, 0.28); } },
+  paladin: { head: '#9ca3af', suit: '#6b7280', line: '#a16207', fist: '#6b7280',   // armadura enorme plateada y dorada, casco con cresta de león y martillo cohete
+    back(g) { const r = g.r; hrect(-r * 1.15, -r * 0.75, r * 0.7, r * 1.5, '#4b5563', '#1f2937', 1.5, 4); for (const s2 of [-1, 1]) hcirc(-r * 0.95, s2 * r * 0.45, 4, '#1f2937', '#fbbf24', 1.2); },
+    weapon(g) { const sw2 = g.o.swinging; ctx.save(); ctx.rotate(sw2 ? (g.swing || 1) * -0.9 : 0.75); hrect(6, -2.5, 40, 5, '#57534e', '#1c1917', 1); hrect(36, -12, 20, 24, '#9ca3af', '#374151', 1.8, 3); hrect(38, -12, 5, 24, '#fbbf24'); hrect(50, -9, 7, 18, '#4b5563'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(58, 0, 3, 'rgba(56,189,248,.8)'); ctx.restore(); ctx.restore();
+      for (const s2 of [-1, 1]) hhand(10, s2 * g.r * 0.6, '#6b7280', '#1f2937', 5.5); },
+    top(g) { const r = g.r; for (const s2 of [-1, 1]) { hell(-2, s2 * r * 1.05, r * 0.62, r * 0.48, 0, '#9ca3af', '#374151', 2); hell(-2, s2 * r * 1.05, r * 0.42, r * 0.3, 0, '#d1d5db'); hcirc(-2, s2 * r * 1.05, 2.5, '#fbbf24'); }   // hombreras enormes
+      hpoly([[r * 0.95, -3], [-r * 0.6, -r * 0.35], [-r * 1.0, 0], [-r * 0.6, r * 0.35], [r * 0.95, 3]], '#fbbf24', '#a16207', 1);   // cresta dorada
+      for (let k = 0; k < 4; k++) hpoly([[-r * 0.2 - k * 5, -4], [-r * 0.5 - k * 5, -7], [-r * 0.4 - k * 5, 0], [-r * 0.5 - k * 5, 7], [-r * 0.2 - k * 5, 4]], '#e5e7eb', '#9ca3af', 0.6); },
+    face(g) { const r = g.r; hpoly([[r * 0.35, -r * 0.6], [r * 0.95, -r * 0.25], [r * 0.95, r * 0.25], [r * 0.35, r * 0.6]], '#6b7280', '#374151', 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hrect(r * 0.55, -r * 0.45, 2.5, r * 0.9, 'rgba(56,189,248,.85)'); ctx.restore(); hrect(r * 0.75, -1, r * 0.2, 2, '#fbbf24'); } },
+  cibernetico: { head: SKIN.medio, suit: '#facc15', line: '#111827', fist: SKIN.medio,   // chaqueta amarilla con cuello negro, pelo rapado con cresta y columna implantada que brilla
+    back(g) { const r = g.r, on = g.o.sande; for (let k = 0; k < 5; k++) { const x = -r * 0.95 - k * 4; hrect(x - 2, -3.5, 4, 7, '#6b7280', '#1f2937', 0.8, 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(x, 0, 2, on ? `hsl(${(g.t * 400 + k * 60) % 360},90%,60%)` : '#4ade80'); ctx.restore(); } },
+    weapon(g) { const b = g.rc * 3; hrect(8 - b, 2, 22, 6, '#374151', '#111', 1, 1); hrect(14 - b, 8, 4, 6, '#1f2937'); hrect(4, 3, 6, 4, '#111827'); hhand(10 - b, 6, SKIN.medio); hhand(22 - b, 4, SKIN.medio); for (const s2 of [-1, 1]) hrect(-4, s2 * g.r * 0.95 - 1.5, 9, 3, '#0d9488'); },
+    top(g) { const r = g.r; hair(r, '#52525b', 1.25); hell(-r * 0.2, 0, r * 0.75, r * 0.32, 0, '#0b0d10'); hpoly([[r * 0.3, -r * 0.3], [r * 0.75, -r * 0.05], [r * 0.3, r * 0.15]], '#0b0d10'); hrect(-r * 0.9, -r * 1.02, r * 1.0, 3, '#111827'); hrect(-r * 0.9, r * 1.02 - 3, r * 1.0, 3, '#111827'); },
+    face(g) { const r = g.r; heyes(r, g.o, '#14532d', 2, 0.58, 0.3); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.45); ctx.lineTo(r * 0.72, s2 * r * 0.5); ctx.stroke(); } } },
+});
 function fistColor(c) { const H = HEROES[c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
 function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
@@ -9559,7 +9594,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -10641,7 +10676,7 @@ function drawHud() {
     }
   }
   ctx.textAlign = 'center';
-  if (game.lobby) drawLobbyHud(); else {
+  if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else {
   panel(VW / 2 - 130, 18, 260, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   ctx.fillText(fmtTime(game.t), VW / 2, 44);
