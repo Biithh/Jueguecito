@@ -17,7 +17,7 @@
   .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:rgba(8,10,14,.80);padding:20px 16px;overflow:auto;gap:16px;text-align:center}
   .overlay.show{display:flex}
-  #menu{justify-content:flex-start}
+  #menu,#mapsPanel{justify-content:flex-start}
   #menu > *{flex:none}
   #menu > :first-child{margin-top:auto}
   #menu > :last-child{margin-bottom:auto}
@@ -55,6 +55,9 @@
   .maps{display:flex;gap:6px;flex-wrap:wrap}
   .maps button{font:inherit;font-size:14px;font-weight:700;padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
   .maps button.sel{color:#fff;border-color:#fff}
+  .maps .mapbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;width:136px}
+  .maps .mapbtn canvas{width:120px;height:120px;border-radius:6px}
+  .maps .mapbtn.sel{background:#1e3a5f}
   .tile.locked canvas{filter:grayscale(1) brightness(.45)}
   .tile.locked .tw{color:#facc15;font-weight:800}
   .opts{display:grid;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:16px 22px;text-align:left;min-width:min(420px,100%)}
@@ -1647,11 +1650,37 @@ function runCoins() {
 const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'aleatorio'];
 if (OPT.map && !BIOME_KEYS.includes(OPT.map)) OPT.map = 'bosque';
 const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
+// miniatura de un mapa: se genera aparte (sin tocar el mapa actual) y se guarda
+const MAP_THUMBS = {};
+function mapThumb(k) {
+  if (MAP_THUMBS[k]) return MAP_THUMBS[k];
+  const S = 150, c = document.createElement('canvas'); c.width = S * 2; c.height = S * 2; const g = c.getContext('2d'); g.scale(2, 2);
+  if (k === 'aleatorio') { g.fillStyle = '#1f2937'; g.fillRect(0, 0, S, S); g.fillStyle = '#e5e7eb'; g.font = 'bold 80px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', S / 2, S / 2 + 4); return (MAP_THUMBS[k] = c); }
+  const save = { props, mapWalls, mapRooms, mapDoors, baseWalls, solids, curBiome, w: WORLD.w, h: WORLD.h, curEra };
+  try {
+    curBiome = k; genProps();
+    const B = BIOMES[k], sc = S / WORLD.w;
+    g.fillStyle = B.base; g.fillRect(0, 0, S, S);
+    let sd = 3; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 18; i++) { const x = rn() * S, y = rn() * S, r = 10 + rn() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r), col = i % 2 ? B.patches[0] : B.patches[1]; gr.addColorStop(0, `rgba(${col},.6)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    if (mapRooms) for (const rm of mapRooms) { g.fillStyle = ERAS[rm.era].floor; g.fillRect(rm.x * sc, rm.y * sc, rm.w * sc, rm.h * sc); }
+    g.fillStyle = k === 'laberinto' ? '#cdb862' : k === 'nave' ? '#6b7280' : k === 'nieve' ? '#e0f2fe' : '#6b4a2a';
+    for (const w of mapWalls) g.fillRect(w.x * sc, w.y * sc, Math.max(1, w.w * sc), Math.max(1, w.h * sc));
+    for (const p of props) { const sp = propSprite(p.kind, p.v), d = Math.max(2, sp.S * p.s * sc * 1.6); g.drawImage(sp.cv, p.x * sc - d / 2, p.y * sc - d / 2, d, d); }
+    for (const p of props) if (p.kind === 'tree' || p.kind === 'pine' || p.kind === 'cubetree') { const sp = propSprite(p.kind === 'pine' ? 'pinecanopy' : p.kind === 'cubetree' ? 'cubecanopy' : 'canopy', p.v), d = sp.S * p.s * sc * 1.6; g.globalAlpha = 0.9; g.drawImage(sp.cv, p.x * sc - d / 2, p.y * sc - d / 2, d, d); g.globalAlpha = 1; }
+    g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(1, 1, S - 2, S - 2);
+  } catch (e) { console.error(e); }
+  props = save.props; mapWalls = save.mapWalls; mapRooms = save.mapRooms; mapDoors = save.mapDoors; baseWalls = save.baseWalls; solids = save.solids; curBiome = save.curBiome; WORLD.w = save.w; WORLD.h = save.h; curEra = save.curEra;
+  buildSolidGrid();
+  return (MAP_THUMBS[k] = c);
+}
 function buildMapButtons() {
   const wrap = $('mapButtons'); wrap.innerHTML = '';
   for (const k of BIOME_KEYS) {
     const b = document.createElement('button');
-    b.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name;
+    b.className = 'mapbtn';
+    const th = mapThumb(k), cv2 = document.createElement('canvas'); cv2.width = th.width; cv2.height = th.height; cv2.getContext('2d').drawImage(th, 0, 0);
+    b.appendChild(cv2); const lb = document.createElement('span'); lb.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name; b.appendChild(lb);
     if (OPT.map === k) b.classList.add('sel');
     b.addEventListener('click', () => { OPT.map = k; saveOpt(); buildMapButtons(); if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección
     wrap.appendChild(b);
@@ -3990,7 +4019,7 @@ function updateCharExtras(dt) {
   if (P.chomp > 0) P.chomp -= dt;
   if (P.aku > 0) { P.aku -= dt; if (Math.random() < 0.6) particles.push({ x: P.x + rand(-16, 16), y: P.y + rand(-16, 16), vx: 0, vy: -40, t: 0, life: 0.4, color: Math.random() < 0.5 ? '#fde047' : '#22c55e', size: 4 }); }
   if (P.rage > 0) P.rage -= dt;
-  if (P.pbeamT > 0) P.pbeamT -= dt;
+  if (P.pbeamT > 0) { P.pbeamT -= dt; if (P.c.id === 'cazaespectros' && P.pLockE && !P.pLockE.dead) P.pAng = Math.atan2(P.pLockE.y - P.y, P.pLockE.x - P.x); }
   if (P.war > 0) updateWar(dt);
   if (P.tunnel) { P.tunnel.t -= dt; if (P.tunnel.t <= 0) { const T = P.tunnel; P.tunnel = null; P.x = T.tx; P.y = T.ty; pushOutSolids(P); moleHole(true); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 100 * 100) { stun(e, 1.1); damageEnemy(e, 20 * P.wDmg); } addText(P.x, P.y - 40, '¿Qué pasa aquí?', '#e5e7eb', 14, true, 0.8); sfx('dig'); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
   if (P.grass > 0) { P.grass -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -40, t: 0, life: 0.4, color: '#4ade80', size: 3 }); }
@@ -4343,9 +4372,10 @@ function gainMask() {
 // ---- Coloso: máquina de guerra
 function warLaser() {
   if (P.fireCd > 0) return false;
-  P.fireCd = 1 / (9 * P.rateMult);
-  for (const s2 of [-1, 1]) { const ox = P.x + Math.cos(P.angle) * 18 + Math.cos(P.angle + Math.PI / 2) * s2 * 6, oy = P.y + Math.sin(P.angle) * 18 + Math.sin(P.angle + Math.PI / 2) * s2 * 6; bulletOut(ox, oy, P.angle + rand(-0.03, 0.03), 1400, 22 * P.wDmg, { life: 0.5, hitsLeft: 3, r: 4, color: '#ef4444', knock: 4, style: 'laser' }); }
-  P.recoil = 0.6; stats.shots++; if (Math.random() < 0.5) sfx('zap');
+  P.fireCd = 1 / (5 * P.rateMult);
+  for (const s2 of [-1, 1]) { const ox = P.x + Math.cos(P.angle) * 22 + Math.cos(P.angle + Math.PI / 2) * s2 * 9, oy = P.y + Math.sin(P.angle) * 22 + Math.sin(P.angle + Math.PI / 2) * s2 * 9; bulletOut(ox, oy, P.angle + rand(-0.02, 0.02), 1700, 60 * P.wDmg, { life: 0.55, hitsLeft: 6, r: 8, color: '#ef4444', knock: 14, style: 'laser', boom: { r: 45, k: 0.4 } }); }
+  for (let k = 0; k < 4; k++) particles.push({ x: P.x + Math.cos(P.angle) * 30, y: P.y + Math.sin(P.angle) * 30, vx: Math.cos(P.angle + rand(-0.6, 0.6)) * 260, vy: Math.sin(P.angle + rand(-0.6, 0.6)) * 260, t: 0, life: 0.18, color: '#fecaca', size: 4 });
+  P.recoil = 1; stats.shots++; game.shake = Math.max(game.shake, 3); sfx('zap');
   return true;
 }
 function updateWar(dt) {
@@ -4392,13 +4422,27 @@ function drawBrawl(x, y) {
   ctx.restore();
 }
 // ---- Cazaespectros: rayo de protones continuo (los fantasmas reciben el doble)
-function protonLen() { const ang = P.angle; return rayClip(P.x + Math.cos(ang) * 16, P.y + Math.sin(ang) * 16, ang, 470 * P.rangeMult * (P.crossT > 0 ? 1.3 : 1)); }
+function protonMax() { return 470 * P.rangeMult * (P.crossT > 0 ? 1.3 : 1); }
+// el rayo se engancha al enemigo al que más o menos apuntas y lo sigue
+function protonAim() {
+  const max = protonMax(); let best = null, bs = 1e9;
+  if (P.pLockE && !P.pLockE.dead && d2(P.pLockE.x, P.pLockE.y, P.x, P.y) < (max + 40) ** 2 && Math.abs(angDiff(Math.atan2(P.pLockE.y - P.y, P.pLockE.x - P.x), P.angle)) < 0.75) best = P.pLockE;   // sigue al mismo mientras no te desvíes mucho
+  else for (const e of enemies) {
+    if (e.dead || e.charm > 0) continue;
+    const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); if (d > max + e.r) continue;
+    const da = Math.abs(angDiff(Math.atan2(dy, dx), P.angle)); if (da > 0.42) continue;
+    const sc = da * 300 + d * 0.3; if (sc < bs && !losBlocked(P.x, P.y, e.x, e.y)) { bs = sc; best = e; }
+  }
+  P.pLockE = best;
+  return best ? Math.atan2(best.y - P.y, best.x - P.x) : P.angle;
+}
+function protonLen() { const ang = P.pAng !== undefined && P.pbeamT > 0 ? P.pAng : P.angle; return rayClip(P.x + Math.cos(ang) * 16, P.y + Math.sin(ang) * 16, ang, protonMax()); }
 function protonBeam() {
   if (!(P.pbeamT > 0)) sfx('beam', 0.4);
   P.pbeamT = 0.12;
   if (P.fireCd > 0) return true;
   P.fireCd = 0.1;
-  const cross = P.crossT > 0, ang = P.angle, ox = P.x + Math.cos(ang) * 16, oy = P.y + Math.sin(ang) * 16, len = protonLen(), W = 20 * (P.protonWide || 1) * (cross ? 3 : 1);
+  const cross = P.crossT > 0, ang = P.pAng = protonAim(), ox = P.x + Math.cos(ang) * 16, oy = P.y + Math.sin(ang) * 16, len = protonLen(), W = 20 * (P.protonWide || 1) * (cross ? 3 : 1);
   const cs = Math.cos(ang), sn = Math.sin(ang), dmg = 7.5 * P.c.dmg * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1) * 0.1 * (cross ? 2.5 : 1);
   for (const e of enemies) {
     if (e.dead) continue;
@@ -5894,10 +5938,10 @@ function updateOwnedZones(dt, Q) {
       if (!z.cap) {
         z.x += z.vx * dt; z.y += z.vy * dt;
         for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { z.cap = e; z.vx = z.vy = 0; z.capT = 0; z.life = z.t + 0.9; break; }
-        if (!z.boomed && (z.t >= z.life - 0.03 || (mapWalls.length && wallHit(z.x, z.y, 4)))) { z.boomed = true; z.life = z.t; explosionAt(z.x, z.y, 180 * P.wDmg, 150, '#a855f7'); }
+        if (!z.boomed && (z.t >= z.life - 0.03 || (mapWalls.length && wallHit(z.x, z.y, 4)))) { z.boomed = true; z.life = z.t; explosionAt(z.x, z.y, 180 * P.wDmg, 150, '#4ade80'); }
       } else {
         const e = z.cap; if (!e.dead) { e.x += (z.x - e.x) * Math.min(1, dt * 10); e.y += (z.y - e.y) * Math.min(1, dt * 10); stun(e, 0.3); }
-        if (!z.boomed && z.t >= z.life - 0.03) { z.boomed = true; explosionAt(z.x, z.y, 260 * P.wDmg, 170, '#a855f7'); game.shake = Math.max(game.shake, 12); }
+        if (!z.boomed && z.t >= z.life - 0.03) { z.boomed = true; explosionAt(z.x, z.y, 260 * P.wDmg, 170, '#4ade80'); game.shake = Math.max(game.shake, 12); }
       }
     }
     if (z.type === 'anvil' && !z.hitDone && z.t >= 0.55) {   // yunque que cae
@@ -7925,8 +7969,9 @@ function drawZone(z, cx, cy) {
     ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 80; k++) { const px2 = ((k * 137 + game.t * 600) % (VW + 50)) - 25, py2 = ((k * 251 + game.t * 220 + k * k) % (VH + 50)) - 25; ctx.fillRect(px2, py2, 3, 3); }
   } else if (z.type === 'pball') {
     ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, '#fae8ff'); g.addColorStop(0.4, 'rgba(192,132,252,.9)'); g.addColorStop(1, 'rgba(126,34,206,0)'); ctx.fillStyle = g; circle(x, y, 30); ctx.fill();
-    if (z.cap) { ctx.strokeStyle = 'rgba(216,180,254,.8)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, 26 + k * 6, z.t * 8 + k, z.t * 8 + k + 3); ctx.stroke(); } }
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 32); g.addColorStop(0, '#f0fdf4'); g.addColorStop(0.35, 'rgba(74,222,128,.95)'); g.addColorStop(1, 'rgba(22,163,74,0)'); ctx.fillStyle = g; circle(x, y, 32); ctx.fill();
+    ctx.strokeStyle = 'rgba(187,247,208,.7)'; ctx.lineWidth = 1.5; for (let k = 0; k < 4; k++) { const aa = z.t * 12 + k * 1.57; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(aa) * 26, y + Math.sin(aa) * 26); ctx.stroke(); }
+    if (z.cap) { ctx.strokeStyle = 'rgba(134,239,172,.85)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, 26 + k * 6, z.t * 8 + k, z.t * 8 + k + 3); ctx.stroke(); } }
     ctx.globalCompositeOperation = 'source-over';
   } else if (z.type === 'anvil') {   // yunque que cae del cielo
     const f = Math.max(0, Math.min(1, z.t / 0.55)), fall = (1 - f) * 260, fade2 = Math.min(1, (z.life - z.t) * 3);
@@ -9824,7 +9869,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'laser': {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 26, y - Math.sin(a) * 26); ctx.lineTo(x, y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * (b.r > 6 ? 60 : 26), y - Math.sin(a) * (b.r > 6 ? 60 : 26)); ctx.lineTo(x, y); ctx.stroke();
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
     }
     case 'carrot': {
@@ -10362,7 +10407,7 @@ function drawPlayerUnder(cx, cy) {
     else if (P.recoil > 0.2) { ctx.fillStyle = '#e9d5ff'; circle(20 + P.recoil * 30, (P.swing || 1) * 8, 8); ctx.fill(); ctx.strokeStyle = '#7e22ce'; ctx.stroke(); }
     ctx.restore();
   }
-  if (P.pbeamT > 0 && !P.dead) { const ang = P.angle; drawProton(P.x - cx + Math.cos(ang) * 16, P.y - cy + Math.sin(ang) * 16, ang, protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
+  if (P.pbeamT > 0 && !P.dead) { const ang = P.pAng !== undefined ? P.pAng : P.angle; drawProton(P.x - cx + Math.cos(ang) * 16, P.y - cy + Math.sin(ang) * 16, ang, protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
   if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
@@ -11123,7 +11168,7 @@ $('btnHost').addEventListener('click', netHost);
 $('btnJoin').addEventListener('click', startJoinAnim);
 
 // ---------- empaquetar objetos para mandarlos (solo números, textos y objetos sencillos)
-const NET_SKIP = new Set(['hx', 'charmO', 'o', 'c', 'perks', 'perkLv', 'hist', 'inp', 'view', 'hit', 'hitT', 'target', 'to', 'choices', 'upgrades', 'hitP', '_s', 'stormLast']);
+const NET_SKIP = new Set(['hx', 'charmO', 'o', 'c', 'perks', 'perkLv', 'hist', 'inp', 'view', 'hit', 'hitT', 'target', 'to', 'choices', 'upgrades', 'hitP', '_s', 'stormLast', 'pLockE']);
 function pack(obj, nested, skip) {
   const out = {};
   for (const k in obj) {
