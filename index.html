@@ -499,7 +499,7 @@ const CHARS = [
     desc: 'Puñetazos directos. Cuando un golpe acierta, tiene un 12 % de prob. de ser un Destello oscuro: daño x2,5 con rayos negros.',
     bars: [0.8, 0.9, 0.9, 0.3], hp: 120, speed: 240, r: 15, dmg: 18, fireRate: 3.2, reach: 80, arc: 1.4, knock: 14,
     ability: { name: 'Destello oscuro', cd: 6, desc: 'Un puñetazo enorme: si acierta, es un Destello oscuro garantizado.' },
-    ult: { name: 'Forma maldita', desc: '30 s transformado: lanzas cortes hacia delante y la habilidad prepara una flecha de fuego que estalla en un área grande.' } },
+    ult: { name: 'Forma maldita', desc: '30 s transformado: lanzas cortes hacia delante y la habilidad prepara una flecha de fuego que estalla en un área grande. Pulsa Q otra vez para la expansión de dominio: un santuario que corta sin parar a todo lo que hay dentro.' } },
   { id: 'explorador', name: 'Explorador', weapon: 'Espada y arco', kind: 'melee', style: 'blade', color: '#2dd4bf', body: '#115e59', sound: 'sword',
     desc: 'Aventurero con espada: cada tajo se ve como un barrido de espada de verdad.',
     bars: [0.75, 0.88, 0.85, 0.35], hp: 115, speed: 230, r: 15, dmg: 22, fireRate: 2.2, reach: 95, arc: 2.2, knock: 14,
@@ -690,6 +690,12 @@ const CHARS = [
     bars: [0.8, 0.85, 0.9, 0.5], hp: 120, speed: 230, r: 15, dmg: 8, fireRate: 6, reach: 115, arc: 1.0, knock: 8,
     ability: { name: 'Ráfaga', cd: 8, desc: 'El espíritu suelta una lluvia de puñetazos durante 2,5 s delante de ti.' },
     ult: { name: 'Tiempo parado', desc: 'Detiene el tiempo 4 s: los enemigos y sus disparos se quedan totalmente quietos y tú te mueves y atacas libremente.' } },
+  { id: 'infinito', name: 'Infinito', weapon: 'Técnicas de espacio', kind: 'gun', color: '#93c5fd', body: '#111827', bullet: '#ef4444', bstyle: 'redorb', sound: 'magic',
+    desc: 'Hechicero que domina el espacio. Una barrera infinita le rodea: los enemigos y sus disparos no llegan a tocarle, pero frenarlos gasta su energía y, si se agota, la barrera cae unos segundos. Dispara esferas rojas que repelen.',
+    bars: [0.75, 0.88, 0.88, 0.8], hp: 100, speed: 235, r: 15, dmg: 13, fireRate: 2.2, mag: 0, bulletSpeed: 700, spread: 0.02,
+    pellets: 1, pierce: 1, range: 520, bulletSize: 9, knock: 45,
+    ability: { name: 'Azul', cd: 7, desc: 'Crea un punto azul donde apuntas que atrae a todos los enemigos cercanos hacia él, los daña y al final implosiona.' },
+    ult: { name: 'Vacío sin límites', desc: 'Expansión de dominio: los enemigos de dentro se quedan paralizados y reciben golpes seguros. Los de fuera no pueden entrar, aunque pueden intentar romper el dominio.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -924,6 +930,7 @@ Object.assign(LEGENDARY, {
   demonio: { id: 'leg', name: 'Señor del averno', desc: 'Tu fuego es azul para siempre (+40 % de daño) y al sobrecalentarte explotas dañando todo alrededor.', apply: () => { P.blueFire = true; } },
 });
 Object.assign(LEGENDARY, {
+  infinito:  { id: 'leg', name: 'Seis ojos', desc: 'La barrera gasta la mitad de energía y se recarga el doble de rápido, y el dominio aguanta el doble.', apply: () => { P.sixEyes = true; } },
   anima:     { id: 'leg', name: 'Espíritu supremo', desc: 'El tiempo parado dura el doble y la ráfaga te cura con cada golpe.', apply: () => { P.stopLong = 2; P.rushHeal = true; } },
   giro:      { id: 'leg', name: 'Rotación dorada', desc: 'Los yoyós golpean el doble de fuerte y la órbita dura para siempre.', apply: () => { P.wDmg += 0.6; P.orbitYo = { t: 1e9, ang: 0, tick: 0 }; } },
   saltarin:  { id: 'leg', name: 'Seta gigante', desc: 'Te vuelves grande: +50 de vida, +40 % de daño y el salto aplasta en un área enorme.', apply: () => { P.maxHp += 50; heal(50); P.wDmg += 0.4; P.bigJump = true; } },
@@ -942,6 +949,11 @@ Object.assign(LEGENDARY, {
   topo: { id: 'leg', name: 'Rey del subsuelo', desc: 'Bajo tierra haces temblar el suelo: dañas a los enemigos que pisas por encima.', apply: () => { P.underAura = true; } },
 });
 Object.assign(PERKS, {
+  infinito: [
+    { id: 'rojo', name: 'Rojo potente', max: 3, desc: '+25 % de daño de las esferas rojas.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'barrera', name: 'Barrera estable', max: 2, desc: '+50 de energía máxima de la barrera.', apply: () => { P.infMax = (P.infMax || 100) + 50; } },
+    { id: 'azul', name: 'Azul intenso', max: 2, desc: 'El azul se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+  ],
   anima: [
     { id: 'fuerza', name: 'Espíritu fuerte', max: 3, desc: '+25 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.25; } },
     { id: 'alcance', name: 'Espíritu lejano', max: 2, desc: '+20 % de alcance del espíritu.', apply: () => { P.reachMult += 0.2; } },
@@ -1253,7 +1265,8 @@ function reloadTime() { return P.c.reload / P.reloadMult; }
 function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult; }
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
-function invulnerable() { return P.dead || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || inBubble(P.x, P.y, P.r); }
+const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
+function invulnerable() { return P.dead || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -1331,6 +1344,7 @@ function initPlayerExtras(Q) {
   if (Q.c.id === 'pilota') { Q.mechOn = true; Q.mechMax = Q.mechHp = 220; Q.r = 22; }
   if (Q.c.id === 'mancha') Q.paint = 100;
   if (Q.c.id === 'topo') Q.burrow = true;   // empieza bajo tierra
+  if (Q.c.id === 'infinito') Q.inf = 100;
 }
 
 // =============================================================== pantallas
@@ -1342,7 +1356,7 @@ let menuSel = 0, konami = [];
 const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, chef: 300, tinta: 400, sombra: 400, espina: 450, caballerito: 450,
   centella: 600, cazador: 600, jardinero: 600, elastico: 600, cadena: 600, explorador: 600, motosierra: 650, escarcha: 650, acechador: 700,
   prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
-  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000 };
+  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000, infinito: 1100 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -2232,6 +2246,10 @@ function useAbility() {
     startSlot(1, false);
   } else if (id === 'giro') {
     P.orbitYo = { t: 5, ang: 0, tick: 0 }; sfx('boomer');
+  } else if (id === 'infinito') {
+    let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 380) / d;
+    zones.push({ type: 'blue', x: P.x + dx * k2, y: P.y + dy * k2, r: 60, t: 0, life: 2.5, tick: 0 });
+    sfx('charge', 0.8);
   } else if (id === 'anima') {
     P.barrage = { t: 2.5 + (P.rushExtra || 0), acc: 0 };
     addText(P.x, P.y - 46, '¡¡RÁFAGA!!', '#e9d5ff', 20, true, 0.8);
@@ -2350,6 +2368,7 @@ function releaseAbility() {
 function useUlt() {
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya
+  if (P.c.id === 'boxeador' && P.curse > 0 && !P.domainUsed) { P.domainUsed = true; openDomain('shrine', 8); return; }   // forma maldita: segunda Q = dominio
   if (P.ult < 1) { addText(P.x, P.y - 40, `Ulti al ${Math.floor(P.ult * 100)} %`, '#94a3b8', 13, true, 0.7); return; }
   if (P.c.id === 'pilota' && P.mechDrop) return;
   P.ult = 0; P.ultReadyShown = false;
@@ -2357,7 +2376,10 @@ function useUlt() {
   const id = P.c.id, m = mouseWorld();
   banner('¡' + P.c.ult.name.toUpperCase() + '!', '');
   sfx('ult', id);
-  if (id === 'anima') {
+  if (id === 'infinito') {
+    openDomain('void', 8);
+    if (P.sixEyes) { const z = zones[zones.length - 1]; z.hp *= 2; z.maxHp *= 2; }
+  } else if (id === 'anima') {
     P.tstop = 4 * (P.stopLong || 1);
     rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH), t: 0, life: 0.8, color: '#e9d5ff' });
     game.flash = Math.max(game.flash, 0.15);
@@ -2507,7 +2529,7 @@ function useUlt() {
   } else if (id === 'prodigio') {
     P.windup = { t: 0.9, total: 0.9, kind: 'prodigio' };
   } else if (id === 'boxeador') {
-    P.curse = 30;
+    P.curse = 30; P.domainUsed = false;
     burst(P.x, P.y, '#111', 30, 260, 5);
     rings.push({ x: P.x, y: P.y, r: 0, max: 150, t: 0, life: 0.5, color: '#ef4444' });
   } else if (id === 'explorador') {
@@ -3210,6 +3232,13 @@ function updateCharExtras(dt) {
     else if (P.vcharge > 0) { if (P.vcharge > 0.35) busterBig(P.vcharge); P.vcharge = 0; }
     if (P.megaT > 0) { P.megaT -= dt; P.megaAcc -= dt; if (P.megaAcc <= 0) { P.megaAcc = 0.3; busterBig(1); } if (P.megaT <= 0) P.megaT = 0; }
   }
+  if (id === 'infinito') {
+    const max = P.infMax || 100;
+    if (P.infHit > 0) P.infHit -= dt;
+    if (P.infDown > 0) { P.infDown -= dt; if (P.infDown <= 0) { P.inf = max * 0.5; addText(P.x, P.y - 40, 'Barrera lista', '#93c5fd', 14, true, 0.8); } }
+    else if (P.inf <= 0) { P.infDown = 4; P.inf = 0; addText(P.x, P.y - 40, '¡Barrera rota!', '#fca5a5', 17, true, 1); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.4, color: '#93c5fd' }); sfx('boom'); }
+    else P.inf = Math.min(max, P.inf + (P.infHit > 0 ? 6 : 14) * (P.sixEyes ? 2 : 1) * dt);
+  }
   if (id === 'topo') {
     if (P.burrow) {
       if (P.moving && Math.random() < 0.6) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-10, 10), vx: rand(-40, 40), vy: rand(-40, 10), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#78350f' : '#a16207', size: rand(3, 6) });
@@ -3458,6 +3487,17 @@ function busterBig(f) {
   P.recoil = 1; stats.shots++;
   sfx('zap'); if (f >= 1) game.shake = Math.max(game.shake, 5);
 }
+// expansión de dominio: círculo grande en el que los de dentro reciben golpes seguros; los de fuera no pueden entrar pero pueden romperlo
+function openDomain(kind, life) {
+  const hp = 3000 + P.level * 150, sid = ++entSeq, R = 340;
+  const z = { type: 'domain', kind, shell: true, x: P.x, y: P.y, r: R, t: 0, life, tick: 0, hp, maxHp: hp, sid, seed: Math.random() * 6 };
+  zones.push(z);
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R - e.r) ** 2) e.inShell = sid;
+  banner('¡EXPANSIÓN DE DOMINIO!', kind === 'shrine' ? 'Santuario maldito' : 'Vacío sin límites');
+  rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.7, color: kind === 'shrine' ? '#ef4444' : '#93c5fd' });
+  game.flash = Math.max(game.flash, 0.2); game.shake = Math.max(game.shake, 12);
+  sfx('ult', kind === 'shrine' ? 'boxeador' : 'sombra');
+}
 // Topo: bajo tierra se mueve; en la superficie ataca a todo su alrededor
 function moleAttack() {
   const c = P.c, range = c.reach * P.reachMult, arc = Math.min(3.2, c.arc * (1 + (P.reachMult - 1) * 0.6));
@@ -3554,7 +3594,7 @@ function forgeCreate(i) {
     const len = 160 * P.wallLen, cx = P.x + Math.cos(a) * 75, cy = P.y + Math.sin(a) * 75, px = -Math.sin(a), py = Math.cos(a);
     walls.push({ x1: cx - px * len / 2, y1: cy - py * len / 2, x2: cx + px * len / 2, y2: cy + py * len / 2, t: 0, life: (7 + P.wallLife) * P.forgeLong, energy: true });
   }
-  else if (i === 5) zones.push({ type: 'bubble', x: P.x, y: P.y, r: 125, t: 0, life: 6 * P.forgeLong, tick: 0 });
+  else if (i === 5) { const hp = 300 + P.level * 20; zones.push({ type: 'bubble', shell: true, x: P.x, y: P.y, r: 125, t: 0, life: 6 * P.forgeLong, tick: 0, hp, maxHp: hp, seed: Math.random() * 6 }); }
   else if (i === 6) { heal(25 + P.maxHp * 0.1); rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.4, color: '#4ade80' }); }
   else if (i === 7) { P.boost = 5 * P.forgeLong; P.carAng = P.angle; }
   else if (i === 8) { coneHit(230 * P.reachMult, 1.8, 120 * P.wDmg, 40, false); slashes.push({ x: P.x, y: P.y, ang: a, arc: 1.8, range: 230, t: 0, life: 0.35, style: 'blade', flip: 1, follow: true, green: true }); }
@@ -4051,7 +4091,7 @@ function startBoss() {
   sfx('boom');
 }
 function enemyShot(x, y, ang, speed, dmg, r, color) {
-  ebullets.push({ _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
+  ebullets.push({ fromIn: zones.some(z => z.shell && d2(z.x, z.y, x, y) < z.r * z.r), _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
 }
 // daña a todos los jugadores que cumplan la condición
 function hurtPlayers(test, dmg) {
@@ -4373,12 +4413,12 @@ function update(dt) {
     for (const so of solids) if (d2(b.x, b.y, so.x, so.y) < so.solid * so.solid) { blocked = true; break; }
     if (!blocked && mapWalls.length && wallHit(b.x, b.y, b.r * 0.5)) blocked = true;
     if (!blocked) for (const Q of players) if (!Q.dead && Q.barrier > 0) { const bd = Math.hypot(b.x - Q.x, b.y - Q.y); if (bd < 85 && bd > 25 && Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)) < 0.95) { blocked = true; Q.barrierHp -= b.dmg; } }
-    if (!blocked && inBubble(b.x, b.y, -b.r)) blocked = true;
+    if (!blocked) for (const z of zones) if (z.shell && z.hp > 0 && !b.fromIn && d2(b.x, b.y, z.x, z.y) < (z.r + b.r) ** 2) { blocked = true; z.hp -= b.dmg; break; }
     if (blocked) { b.dead = true; burst(b.x, b.y, '#a16207', 4, 100, 2); continue; }
     for (const Q of players) {
       if (Q.dead || Q.submerged || Q.burrow || b.dead || d2(b.x, b.y, Q.x, Q.y) >= (Q.r + b.r) ** 2) continue;
       b.dead = true;
-      withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) hurt(b.dmg); });
+      withPlayer(Q, () => { if (infActive()) { P.inf -= b.dmg * (P.sixEyes ? 0.2 : 0.4); P.infHit = 0.3; } else if (P.hurtCd <= 0 && !invulnerable()) hurt(b.dmg); });
       burst(b.x, b.y, b.color, 5, 120, 2);
     }
   }
@@ -4571,6 +4611,31 @@ function updateOwnedZones(dt, Q) {
   for (const z of zones) {
     if (z.o !== Q) continue;
     z.t += dt;
+    if (z.shell && z.hp <= 0 && z.t < z.life) {   // se rompe
+      z.life = z.t + 0.01;
+      rings.push({ x: z.x, y: z.y, r: 0, max: z.r * 1.2, t: 0, life: 0.5, color: z.type === 'domain' ? (z.kind === 'shrine' ? '#ef4444' : '#93c5fd') : '#86efac' });
+      for (let k = 0; k < 30; k++) { const a = Math.random() * TAU; particles.push({ x: z.x + Math.cos(a) * z.r, y: z.y + Math.sin(a) * z.r, vx: Math.cos(a) * rand(60, 200), vy: Math.sin(a) * rand(60, 200), t: 0, life: 0.7, color: z.type === 'domain' ? '#e0e7ff' : '#bbf7d0', size: 5 }); }
+      addText(z.x, z.y - z.r * 0.5, z.type === 'domain' ? '¡Dominio roto!' : '¡Burbuja rota!', '#fca5a5', 18, true, 1.2);
+      for (const e of enemies) if (e.inShell === z.sid) e.inShell = 0;
+      sfx('boom');
+    }
+    if (z.type === 'domain' && z.hp > 0) {   // dentro del dominio, golpe seguro
+      z.dTick = (z.dTick || 0) - dt;
+      if (z.dTick <= 0) {
+        z.dTick = 0.25;
+        for (const e of enemies) {
+          if (e.dead || d2(e.x, e.y, z.x, z.y) > (z.r - 4) ** 2) continue;
+          if (z.kind === 'void') { stun(e, 0.4); damageEnemy(e, 45 * 0.25 * P.wDmg); }
+          else damageEnemy(e, 80 * 0.25 * P.wDmg);
+        }
+      }
+      if (z.kind === 'shrine' && Math.random() < dt * 30) { const a = Math.random() * TAU, rr = Math.sqrt(Math.random()) * z.r * 0.9; slashes.push({ x: z.x + Math.cos(a) * rr, y: z.y + Math.sin(a) * rr, ang: Math.random() * TAU, arc: 1.2, range: rand(40, 90), t: 0, life: 0.25, style: 'cursed', flip: Math.random() < 0.5 ? 1 : -1 }); }
+    }
+    if (z.type === 'blue') {   // azul: atrae a todos hacia el centro y al final implosiona
+      for (const e of enemies) { if (e.dead || e.type === 'jefe') continue; const dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < 280 && d > 8) { e.x += dx / d * 300 * dt; e.y += dy / d * 300 * dt; } }
+      z.bt = (z.bt || 0) - dt; if (z.bt <= 0) { z.bt = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < 90 * 90) damageEnemy(e, 35 * 0.25 * P.wDmg); }
+      if (!z.boomed && z.t >= z.life - 0.05) { z.boomed = true; explosionAt(z.x, z.y, 90 * P.wDmg, 130, '#60a5fa'); }
+    }
     if (z.type === 'rift') {   // portal verde: los enemigos que lo tocan salen lejísimos (el grande se los traga)
       for (const e of enemies) {
         if (e.dead) continue;
@@ -4605,7 +4670,7 @@ function updateOwnedZones(dt, Q) {
       z.tick = 0.25;
       for (const e of enemies) {
         if (e.dead || d2(e.x, e.y, z.x, z.y) > (z.r + e.r) ** 2) continue;
-        if (z.type === 'bubble' || z.type === 'scorch' || z.type === 'hellgate' || z.type === 'rift') continue;
+        if (z.type === 'bubble' || z.type === 'scorch' || z.type === 'hellgate' || z.type === 'rift' || z.type === 'domain' || z.type === 'blue') continue;
         if (z.type === 'paint') { e.slow = Math.max(e.slow, 0.5); if (P.paintDps) damageEnemy(e, P.paintDps * 0.25); continue; }
         if (z.type === 'ice') { e.slow = Math.max(e.slow, 0.6); continue; }
         if (z.type === 'portal') continue;
@@ -4705,9 +4770,15 @@ function enemyStep(e, dt) {
     const bx = e.x - P.x, by = e.y - P.y, bd = Math.hypot(bx, by) || 1, min = 72 + e.r;
     if (bd < min && Math.abs(angDiff(Math.atan2(by, bx), P.angle)) < 1.0) { e.x = P.x + bx / bd * min; e.y = P.y + by / bd * min; P.barrierHp -= e.dmg * dt * 1.5; }
   }
-  for (const z of zones) if (z.type === 'bubble' && e.type !== 'jefe') {   // no pueden entrar en la burbuja
-    const bx = e.x - z.x, by = e.y - z.y, bd = Math.hypot(bx, by) || 1, min = z.r + e.r;
-    if (bd < min) { e.x = z.x + bx / bd * min; e.y = z.y + by / bd * min; }
+  for (const z of zones) if (z.shell && z.hp > 0) {   // burbujas y dominios: no se puede entrar, pero se pueden romper desde fuera
+    const bx = e.x - z.x, by = e.y - z.y, bd = Math.hypot(bx, by) || 1;
+    if (z.sid && e.inShell === z.sid) { const max = Math.max(0, z.r - e.r); if (bd > max) { e.x = z.x + bx / bd * max; e.y = z.y + by / bd * max; } }   // atrapado dentro del dominio
+    else { const min = z.r + e.r; if (bd < min) { e.x = z.x + bx / bd * min; e.y = z.y + by / bd * min; z.hp -= (e.type === 'jefe' ? 4 : 1) * Math.max(4, e.dmg) * dt * 1.3; } }
+  }
+  if (infActive() && d < e.r + P.r + 34) {   // la barrera infinita: no pueden acercarse más
+    const min = e.r + P.r + 34; e.x = P.x - dx / d * min; e.y = P.y - dy / d * min;
+    P.inf -= (e.type === 'jefe' ? 12 : e.elite ? 4 : 2) * dt * (P.sixEyes ? 0.5 : 1); P.infHit = 0.3;
+    return;
   }
   if (d < e.r + P.r && !P.dead && !(e.air > 0.3)) {
     if (P.boost > 0 && e.type !== 'jefe') {          // Centella con turbo arrolla
@@ -5353,6 +5424,20 @@ function drawZone(z, cx, cy) {
     ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;
     for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa) * z.r * 0.2, y + Math.sin(aa) * z.r * 0.2); ctx.lineTo(x + Math.cos(aa) * z.r * 0.9, y + Math.sin(aa) * z.r * 0.9); ctx.stroke(); }
     circle(x, y, z.r); ctx.stroke();
+  } else if (z.type === 'domain') {
+    const shrine = z.kind === 'shrine', op = Math.min(1, z.t * 3, (z.life - z.t) * 2);
+    ctx.globalAlpha = 0.55 * op; ctx.fillStyle = shrine ? '#2a0a0a' : '#0b1026'; circle(x, y, z.r); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    if (shrine) { ctx.globalAlpha = 0.5 * op; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5; for (let i = 0; i < 14; i++) { const a = z.seed + i * 1.7 + z.t * 0.3, r0 = z.r * (0.2 + (i % 5) * 0.15); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a + 0.4) * (r0 + 40), y + Math.sin(a + 0.4) * (r0 + 40)); ctx.stroke(); } }
+    else { for (let i = 0; i < 40; i++) { const a = z.seed + i * 2.4, r0 = z.r * ((i * 0.618) % 1); ctx.globalAlpha = op * (0.4 + 0.4 * Math.sin(game.t * 3 + i)); ctx.fillStyle = i % 3 ? '#e0e7ff' : '#93c5fd'; circle(x + Math.cos(a + z.t * 0.1) * r0, y + Math.sin(a + z.t * 0.1) * r0, 1.5 + (i % 3)); ctx.fill(); } }
+    ctx.globalAlpha = op; ctx.strokeStyle = shrine ? '#f87171' : '#93c5fd'; ctx.lineWidth = 5; circle(x, y, z.r); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -game.t * 40; circle(x, y, z.r - 10); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalCompositeOperation = 'source-over';
+    drawCracks(x, y, z, shrine ? '#fecaca' : '#e0e7ff');
+  } else if (z.type === 'blue') {
+    const op = Math.min(1, z.t * 4, (z.life - z.t) * 3); ctx.globalAlpha = op; ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 70); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#60a5fa'); g.addColorStop(1, 'rgba(30,64,175,0)'); ctx.fillStyle = g; circle(x, y, 70); ctx.fill();
+    ctx.strokeStyle = 'rgba(147,197,253,.6)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const rr = 280 * (1 - ((z.t * 0.8 + k * 0.25) % 1)); circle(x, y, rr); ctx.stroke(); }
   } else if (z.type === 'bubble') {
     const pulse = 1 + Math.sin(z.t * 4) * 0.015;
     const g = ctx.createRadialGradient(x - z.r * 0.3, y - z.r * 0.35, z.r * 0.1, x, y, z.r * pulse);
@@ -5360,6 +5445,7 @@ function drawZone(z, cx, cy) {
     ctx.globalAlpha = fade; ctx.fillStyle = g; circle(x, y, z.r * pulse); ctx.fill();
     ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - z.r * 0.4, y - z.r * 0.5, z.r * 0.22, z.r * 0.09, -0.6, 0, TAU); ctx.fill();
+    if (z.maxHp) drawCracks(x, y, z, '#f0fdf4');
   } else if (z.type === 'puddle') {
     ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = '#7e22ce'; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * 0.7, 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = 0.6 * fade; ctx.fillStyle = '#d8b4fe'; circle(x + Math.sin(z.t * 3) * 12, y, 4); ctx.fill(); circle(x - 15, y + Math.cos(z.t * 2) * 6, 3); ctx.fill();
@@ -5434,6 +5520,19 @@ function drawZone(z, cx, cy) {
   ctx.restore();
 }
 
+// grietas que aparecen según pierde vida (burbujas y dominios)
+function drawCracks(x, y, z, col) {
+  const dmg = z.maxHp ? 1 - Math.max(0, z.hp) / z.maxHp : 0, n = Math.floor(dmg * 12);
+  if (!n) return;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = 0.9;
+  for (let i = 0; i < n; i++) {
+    let a = (z.seed || 0) + i * 2.399, px = x + Math.cos(a) * z.r, py = y + Math.sin(a) * z.r;
+    ctx.beginPath(); ctx.moveTo(px, py);
+    for (let k = 0; k < 4; k++) { a += Math.sin(i * 7 + k * 3) * 0.5; const len = z.r * 0.09 * (1 + dmg); px -= Math.cos(a) * len; py -= Math.sin(a) * len; ctx.lineTo(px, py); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawWall(w, cx, cy) {
   const fade = Math.min(1, (w.life - w.t) * 2);
   ctx.save(); ctx.globalAlpha = fade;
@@ -6192,6 +6291,10 @@ const HEROES = {
     weapon(g) { for (const s2 of [-1, 1]) hhand(7, s2 * g.r * 0.8, SKIN.claro); hrect(2, g.r * 0.4, 6, 3, '#facc15'); },
     top(g) { const r = g.r; spikyHair(r, '#111827', 7, 0.35, 0.9, null, 1.5); hcirc(-r * 0.15, 0, r * 0.75, '#111827'); hrect(r * 0.3, -r * 0.85, 4, r * 1.7, '#111827', null, 0, 2); hrect(r * 0.33, -r * 0.3, 3, 4, '#facc15'); },
     face(g) { const r = g.r; for (const s2 of [-1, 1]) { hell(r * 0.68, s2 * r * 0.3, 1.6, 2.6, 0, '#0b0d10'); } ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 1.5; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.55, s2 * r * 0.12); ctx.lineTo(r * 0.6, s2 * r * 0.5); ctx.stroke(); } } },
+  infinito: { head: SKIN.claro, suit: '#111827', line: '#1e3a8a',
+    weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.72, SKIN.claro); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(14, -g.r * 0.72, 3 + Math.sin(g.t * 8), 'rgba(239,68,68,.6)'); hcirc(14, g.r * 0.72, 3 + Math.cos(g.t * 8), 'rgba(96,165,250,.6)'); ctx.restore(); },
+    top(g) { const r = g.r; spikyHair(r, '#f8fafc', 8, 0.32, 0.85, '#cbd5e1', 1.5); hrect(-r * 0.9, -r * 0.95, r * 0.6, 3, '#111827'); },
+    face(g) { const r = g.r; for (const s2 of [-1, 1]) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.55, s2 * r * 0.32, 3.2, 'rgba(96,165,250,.6)'); ctx.restore(); hcirc(r * 0.55, s2 * r * 0.32, 1.8, '#bfdbfe'); } } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -7052,6 +7155,12 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#fb923c'; circle(x, y + wob * 0.3, b.r); ctx.fill(); ctx.fillStyle = '#fef08a'; circle(x, y + wob * 0.3, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
     }
+    case 'redorb': {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(239,68,68,.35)'; circle(x, y, b.r * 2); ctx.fill(); ctx.fillStyle = '#ef4444'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fee2e2'; circle(x, y, b.r * 0.45); ctx.fill();
+      ctx.strokeStyle = 'rgba(252,165,165,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.5, game.t * 10, game.t * 10 + 3); ctx.stroke();
+      ctx.restore(); break;
+    }
     case 'boomerang': drawBoomerangShape(x, y, b.r, b.rot); break;
     case 'spear': drawSpearShape(x, y, b.ret ? a + Math.PI : a, 1); break;
     case 'fire':
@@ -7288,6 +7397,13 @@ function render() {
 function drawOrder() { return players.filter(q => q !== me && !q.dead).concat(me && !me.dead ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
+  if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) {   // barrera infinita
+    const x = P.x - cx, y = P.y - cy, R = P.r + 34, f = P.inf / (P.infMax || 100);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (P.infHit > 0 ? 0.55 : 0.18) * (0.5 + f * 0.5); ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, R - k * 5, game.t * (1 + k) + k, game.t * (1 + k) + k + 4.5); ctx.stroke(); }
+    ctx.restore();
+  }
   if (P.c.id === 'anima' && !P.dead) {   // espíritu guardián: detrás normalmente, delante cuando pega
     const att = P.barrage || P.recoil > 0.2, a = P.angle, d = att ? 34 : -18;
     const x = P.x - cx + Math.cos(a) * d + Math.cos(a + Math.PI / 2) * (att ? 0 : 10), y = P.y - cy + Math.sin(a) * d + Math.sin(a + Math.PI / 2) * (att ? 0 : 10) - 6 + Math.sin(game.t * 3) * 3;
@@ -7544,6 +7660,13 @@ function drawHud() {
     bar(hx, by, 240, 20, P.overflow > 0 ? 1 : (P.emo || 0) / 100, P.overflow > 0 ? (Math.floor(game.t * 8) % 2 ? '#f0abfc' : '#a855f7') : '#c084fc');
     ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
     ctx.fillText(P.overflow > 0 ? `¡¿¿???%!! ${P.overflow.toFixed(1)} s` : `Emoción ${Math.floor(P.emo || 0)} %`, hx + 120, by + 15);
+    ctx.textAlign = 'left'; by += 34;
+  }
+  if (c.id === 'infinito') {   // energía de la barrera
+    panel(hx - 6, by - 4, 252, 30);
+    bar(hx, by, 240, 20, P.infDown > 0 ? 1 - P.infDown / 4 : P.inf / (P.infMax || 100), P.infDown > 0 ? '#64748b' : '#93c5fd');
+    ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
     ctx.textAlign = 'left'; by += 34;
   }
   if (c.id === 'demonio') {   // barra de calor
@@ -8052,7 +8175,7 @@ function netSnapshot(g, F) {
     // las balas que van en línea recta no hace falta repetirlas: el invitado las mueve solo
     bu: syncOut(bullets, 'bu', o => near(o, 60), b => Object.assign(pick(b, BU_FULL), { _id: b._id, oi: oi(b) }),
       b => b.homing || b.boomer || b.bounce ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0] : b._id, g),
-    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2)] : z._id, g),
+    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) || z.shell ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2), r1(z.hp || 0)] : z._id, g),
     eb: syncOut(ebullets, 'eb', o => near(o), b => [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0], b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id, g),
     ge: gems.filter(g => near(g)).slice(0, 150).map(g => [r1(g.x), r1(g.y), g.v]),
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
@@ -8200,7 +8323,7 @@ function netApply(sn) {
   });
   const setB = (b, q) => { b.x0 = q[1]; b.y0 = q[2]; b.vx = q[3]; b.vy = q[4]; b.t0 = sn.t; if (q.length > 5) b.ret = !!q[5]; };
   bullets = syncIn(bullets, sn.bu, q => Object.assign(q, { o: ownerOf(q), hit: [], x0: q.x, y0: q.y, t0: sn.t }), setB);
-  zones = syncIn(zones, sn.zo, q => Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; });
+  zones = syncIn(zones, sn.zo, q => Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; });
   ebullets = syncIn(ebullets, sn.eb, q => ({ _id: q[0], x: q[1], y: q[2], x0: q[1], y0: q[2], t0: sn.t, vx: q[3], vy: q[4], color: q[5], r: q[6], arrow: !!q[7] }), setB);
   gems = sn.ge.map(g => ({ x: g[0], y: g[1], v: g[2] }));
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
