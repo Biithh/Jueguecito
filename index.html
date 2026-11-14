@@ -1180,7 +1180,7 @@ function runCoins() {
   const df = DIFF[OPT.diff] || DIFF.normal;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins);
 }
-const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'volcan', 'ciudad', 'pantano', 'cristal', 'aleatorio'];
+const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'volcan', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'aleatorio'];
 const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
 function buildMapButtons() {
   const wrap = $('mapButtons'); wrap.innerHTML = '';
@@ -3307,6 +3307,7 @@ function spawnPortal() {
   const Q = live[Math.floor(Math.random() * live.length)], a = Math.random() * TAU, d = rand(450, 750);
   const opts = MAP_KEYS.filter(k => k !== curBiome), to = opts[Math.floor(Math.random() * opts.length)];
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
+  for (let k = 0; k < 20 && mapWalls.length && wallHit(game.portal.x, game.portal.y, 60); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
   sfx('magic');
 }
@@ -3325,7 +3326,7 @@ function travelTo(to) {
   rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 0, max: 260, t: 0, life: 0.7, color: '#e9d5ff' });
   banner(`¡${BIOMES[to].name}!`, 'Habéis viajado por el portal');
   sfx('magic'); sfx('ult');
-  if (net.role === 'host' && players.length > 1) netSend({ k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]), travel: 1 });
+  if (net.role === 'host' && players.length > 1) netSend({ k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]), w: mapWalls.map(w => [w.x, w.y, w.w, w.h]), rm: mapRooms, travel: 1 });
 }
 function drawPortal(cx, cy) {
   const po = game.portal; if (!po) return;
@@ -3495,6 +3496,7 @@ function startBoss() {
     }
   }
   game.arena = { x: cx, y: cy, r: 1100, target: R };
+  if (mapWalls.length) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(w => [w.x, w.y, w.w, w.h]) }); }
   const bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
@@ -3825,6 +3827,7 @@ function update(dt) {
     let blocked = false;
     for (const w of walls) if (segDist(b.x, b.y, w).d < b.r + 8) { blocked = true; break; }
     for (const so of solids) if (d2(b.x, b.y, so.x, so.y) < so.solid * so.solid) { blocked = true; break; }
+    if (!blocked && mapWalls.length && wallHit(b.x, b.y, b.r * 0.5)) blocked = true;
     if (!blocked) for (const Q of players) if (!Q.dead && Q.barrier > 0) { const bd = Math.hypot(b.x - Q.x, b.y - Q.y); if (bd < 85 && bd > 25 && Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)) < 0.95) { blocked = true; Q.barrierHp -= b.dmg; } }
     if (!blocked && inBubble(b.x, b.y, -b.r)) blocked = true;
     if (blocked) { b.dead = true; burst(b.x, b.y, '#a16207', 4, 100, 2); continue; }
@@ -3993,6 +3996,10 @@ function updateOwnedBullets(dt, Q) {
       if (b.y < cam.y + b.r && b.vy < 0 || b.y > cam.y + VH - b.r && b.vy > 0) { b.vy = -b.vy; b.hit = []; }
     }
     if (b.paint && P.paintTrail) { b.trailT = (b.trailT || 0) - dt; if (b.trailT <= 0) { b.trailT = 0.06; paintSplat(b.x, b.y, rand(16, 22)); } }
+    if (mapWalls.length && wallHit(b.x, b.y, b.r * 0.4)) {
+      if (b.boomer) { if (!b.ret) { b.ret = true; b.hit = []; } }
+      else if (!b.bounce) { b.dead = true; burst(b.x, b.y, b.color, 3, 100, 2); if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
+    }
     if (b.life <= 0) { b.dead = true; if (b.endBoom) explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, '#c4b5fd'); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
     if (b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h) {
       if (b.boomer && !b.ret) { b.ret = true; b.hit = []; b.x = clamp(b.x, 0, WORLD.w); b.y = clamp(b.y, 0, WORLD.h); }
@@ -4206,6 +4213,20 @@ const BIOMES = {
                 dark: 0.55, mote: 'firefly', props: { puddle: 30, reeds: 40, lily: 18, mushroom: 24, deadtree: 20, log: 12 }, rock: ['#3f4a36', '#4b5563', '#3f3f46'] },
   cristal:    { name: 'Cueva de cristal', base: '#1a1428', patches: ['50,30,80', '30,24,60'], grass: ['rgba(120,90,180,.3)', 'rgba(90,70,150,.3)'], pebble: ['#2e2648', '#3b2f5c'], cracks: 'rgba(192,132,252,.35)',
                 dark: 0.6, mote: 'wisp', props: { crystal: 34, shard: 40, rock: 18 }, rock: ['#3b2f5c', '#2e2648', '#4c3d75'] },
+  laberinto:  { name: 'Laberinto amarillo', base: '#a8964c', patches: ['190,172,92', '150,134,64'], grass: ['rgba(120,104,40,.25)', 'rgba(150,130,60,.25)'], pebble: ['#9c8a44', '#8c7b3a'], cracks: 'rgba(90,76,30,.25)',
+                dark: 0.38, mote: 'sand', maze: true, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
+  agencia:    { name: 'Agencia del tiempo', base: '#3a2a1c', patches: ['90,60,30', '60,40,24'], grass: ['rgba(120,80,40,.2)', 'rgba(90,60,30,.2)'], pebble: ['#4a3420', '#3a2a18'], cracks: 'rgba(0,0,0,.3)',
+                dark: 0.3, mote: 'sand', rooms: true, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+};
+// épocas de las salas de la Agencia del tiempo
+const ERAS = {
+  oficina:     { name: 'Oficina', floor: '#7c4a1e', tile: '#9a5b25', props: { crate: 3, bin: 3 } },
+  prehistoria: { name: 'Prehistoria', floor: '#2f4a1f', tile: '#3d5c27', props: { bush: 5, rock: 4, bones: 2, tree: 2 } },
+  medieval:    { name: 'Edad Media', floor: '#4b4f57', tile: '#5b6069', props: { pillar: 2, crate: 3, rock: 2 } },
+  futuro:      { name: 'Futuro', floor: '#0f172a', tile: '#0e7490', props: { crystal: 3, lamp: 4 } },
+  oeste:       { name: 'Lejano Oeste', floor: '#8a5a2b', tile: '#a16b34', props: { cactus: 4, crate: 2, bones: 2 } },
+  egipto:      { name: 'Antiguo Egipto', floor: '#b08a46', tile: '#c9a35a', props: { pillar: 3, bones: 2, rock: 2 } },
+  hielo:       { name: 'Era glacial', floor: '#94a3b8', tile: '#cbd5e1', props: { pine: 3, rock: 3 } },
 };
 let curBiome = OPT.map && OPT.map !== 'aleatorio' ? OPT.map : 'bosque';
 const groundPatterns = {};
@@ -4243,6 +4264,10 @@ function makeGround() {
     for (let k = 0; k < 6; k++) { a += (rnd() - 0.5) * 1.2; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); }
     g.stroke();
   }
+  if (B.carpet) {   // moqueta vieja y húmeda con manchas
+    g.fillStyle = 'rgba(0,0,0,.05)'; for (let k = 0; k < S; k += 4) g.fillRect(0, k, S, 1);
+    for (let i = 0; i < 12; i++) { const x = rnd() * S, y = rnd() * S, r = 10 + rnd() * 30; g.fillStyle = 'rgba(90,76,30,.18)'; g.beginPath(); g.ellipse(x, y, r, r * 0.7, rnd(), 0, TAU); g.fill(); }
+  }
   if (B.city) {   // calles: aceras, asfalto y líneas de la carretera
     g.fillStyle = '#4b5059'; g.fillRect(0, 0, S, 70); g.fillRect(0, 0, 70, S);
     g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; for (let k = 0; k < S; k += 22) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 70); g.moveTo(0, k); g.lineTo(70, k); g.stroke(); }
@@ -4263,16 +4288,87 @@ function makeVignette() {
 window.addEventListener('resize', makeVignette);
 
 // ---------- decorado del mapa (rocas, arbustos, flores, tocones, tumbas, columnas y árboles)
-let props = [], solids = [];
+let props = [], solids = [], mapWalls = [], mapRooms = null;
+// paredes fijas del mapa (rectángulos): laberinto y salas
+function pushOutWalls(o) {
+  for (const w of mapWalls) {
+    if (o.x < w.x - o.r || o.x > w.x + w.w + o.r || o.y < w.y - o.r || o.y > w.y + w.h + o.r) continue;
+    const nx = clamp(o.x, w.x, w.x + w.w), ny = clamp(o.y, w.y, w.y + w.h), dx = o.x - nx, dy = o.y - ny, dd = dx * dx + dy * dy;
+    if (dd >= o.r * o.r) continue;
+    if (dd > 0.0001) { const d = Math.sqrt(dd); o.x = nx + dx / d * o.r; o.y = ny + dy / d * o.r; }
+    else {
+      const l = o.x - w.x, r = w.x + w.w - o.x, t = o.y - w.y, b = w.y + w.h - o.y, m = Math.min(l, r, t, b);
+      if (m === l) o.x = w.x - o.r; else if (m === r) o.x = w.x + w.w + o.r; else if (m === t) o.y = w.y - o.r; else o.y = w.y + w.h + o.r;
+    }
+  }
+}
+function wallHit(x, y, r) {
+  for (const w of mapWalls) if (x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return true;
+  return false;
+}
+function rectNearCircle(w, x, y, R) { const nx = clamp(x, w.x, w.x + w.w), ny = clamp(y, w.y, w.y + w.h); return d2(nx, ny, x, y) < R * R; }
+// laberinto: rejilla con paredes al azar (el centro queda libre)
+function genMaze() {
+  mapWalls = [];
+  const C = 320, T = 26, cx = WORLD.w / 2, cy = WORLD.h / 2;
+  for (let gx = 0; gx <= WORLD.w; gx += C) for (let gy = 0; gy <= WORLD.h; gy += C) {
+    for (const horiz of [true, false]) {
+      if (Math.random() > 0.5) continue;
+      const len = C + T, gap = Math.random() < 0.35 ? 110 : 0;
+      const segs = gap ? [[0, (len - gap) / 2], [(len + gap) / 2, len]] : [[0, len]];
+      for (const [a, b] of segs) {
+        const w = horiz ? { x: gx + a - T / 2, y: gy - T / 2, w: b - a, h: T } : { x: gx - T / 2, y: gy + a - T / 2, w: T, h: b - a };
+        if (w.x < 0 || w.y < 0 || w.x + w.w > WORLD.w || w.y + w.h > WORLD.h) continue;
+        if (rectNearCircle(w, cx, cy, 300)) continue;
+        mapWalls.push(w);
+      }
+    }
+  }
+  // columnas sueltas
+  for (let i = 0; i < 30; i++) { const x = Math.floor(Math.random() * 10) * C + C / 2, y = Math.floor(Math.random() * 10) * C + C / 2, w = { x: x - 22, y: y - 22, w: 44, h: 44 }; if (!rectNearCircle(w, cx, cy, 300)) mapWalls.push(w); }
+}
+// salas de distintas épocas separadas por paredes con puertas
+function genRooms() {
+  mapWalls = []; mapRooms = [];
+  const R = 800, off = 400, T = 30, D = 230, keys = Object.keys(ERAS);
+  for (let gx = -1; gx < 4; gx++) for (let gy = -1; gy < 4; gy++) {
+    const x = off + gx * R, y = off + gy * R;
+    const center = x <= WORLD.w / 2 && x + R > WORLD.w / 2 && y <= WORLD.h / 2 && y + R > WORLD.h / 2;
+    mapRooms.push({ x, y, w: R, h: R, era: center ? 'oficina' : keys[1 + Math.floor(Math.random() * (keys.length - 1))] });
+  }
+  for (let k = 0; k < 4; k++) {
+    const p = off + k * R;
+    for (let j = -1; j < 4; j++) {
+      const a = off + j * R;
+      for (const [s0, s1] of [[a, a + (R - D) / 2], [a + (R + D) / 2, a + R]]) {
+        const v = { x: p - T / 2, y: Math.max(0, s0), w: T, h: Math.min(WORLD.h, s1) - Math.max(0, s0) };
+        const h = { x: Math.max(0, s0), y: p - T / 2, w: Math.min(WORLD.w, s1) - Math.max(0, s0), h: T };
+        if (v.h > 0) mapWalls.push(v); if (h.w > 0) mapWalls.push(h);
+      }
+    }
+  }
+}
+function roomAt(x, y) { if (!mapRooms) return null; for (const r of mapRooms) if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return r; return null; }
 // empuja algo fuera de los obstáculos sólidos (rocas grandes y troncos)
 function pushOutSolids(o) {
+  if (mapWalls.length) pushOutWalls(o);
   for (const s of solids) {
     const dx = o.x - s.x, dy = o.y - s.y, min = s.solid + o.r, dd = dx * dx + dy * dy;
     if (dd < min * min) { const d = Math.sqrt(dd) || 1; o.x = s.x + dx / d * min; o.y = s.y + dy / d * min; }
   }
 }
 function genProps() {
-  props = [];
+  props = []; mapWalls = []; mapRooms = null;
+  const BB = BIOMES[curBiome] || BIOMES.bosque;
+  if (BB.maze) genMaze();
+  if (BB.rooms) {
+    genRooms();
+    for (const rm of mapRooms) { const E = ERAS[rm.era]; for (const k in E.props) for (let i = 0; i < E.props[k]; i++) {
+      const x = rm.x + rand(70, rm.w - 70), y = rm.y + rand(70, rm.h - 70);
+      if (x < 40 || y < 40 || x > WORLD.w - 40 || y > WORLD.h - 40 || Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < 200) continue;
+      props.push({ kind: k, x, y, v: Math.floor(Math.random() * 4), s: rand(0.85, 1.2) });
+    } }
+  }
   const add = (kind, n, vmax) => {
     for (let i = 0; i < n; i++) {
       const x = rand(40, WORLD.w - 40), y = rand(40, WORLD.h - 40);
@@ -4292,6 +4388,7 @@ function genProps() {
     props.push({ kind: 'boulder', x, y, v: Math.floor(Math.random() * 3), s, solid: 44 * s });
     made++;
   }
+  props = props.filter(o => !wallHit(o.x, o.y, 30));
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
     else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car') o.solid = 22 * o.s; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
   solids = props.filter(o => o.solid);
@@ -4459,6 +4556,29 @@ function propSprite(kind, v) {
   PROP_SPR[key] = { cv: c, S };
   return PROP_SPR[key];
 }
+function drawMapWalls(cx, cy) {
+  if (!mapWalls.length) return;
+  const maze = curBiome === 'laberinto';
+  for (const w of mapWalls) {
+    const x = w.x - cx, y = w.y - cy;
+    if (x > VW || y > VH || x + w.w < 0 || y + w.h < 0) continue;
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 8, y + 10, w.w, w.h);
+    ctx.fillStyle = maze ? '#cdb862' : '#6b4a2a'; ctx.fillRect(x, y, w.w, w.h);
+    ctx.fillStyle = maze ? 'rgba(150,130,60,.5)' : 'rgba(251,146,60,.35)';
+    if (maze) { if (w.w > w.h) for (let k = 6; k < w.w; k += 14) ctx.fillRect(x + k, y + 3, 3, w.h - 6); else for (let k = 6; k < w.h; k += 14) ctx.fillRect(x + 3, y + k, w.w - 6, 3); }
+    else { ctx.fillRect(x, y, w.w, 4); ctx.fillRect(x, y, 4, w.h); }
+    ctx.strokeStyle = maze ? '#8c7b3a' : '#3b2814'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
+  }
+  if (mapRooms) {   // nombre de la época en cada sala
+    ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    for (const rm of mapRooms) {
+      const x = rm.x + rm.w / 2 - cx, y = rm.y + 60 - cy;
+      if (x < -200 || y < -50 || x > VW + 200 || y > VH + 50) continue;
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x - 90, y - 18, 180, 26);
+      ctx.fillStyle = '#fdba74'; ctx.fillText(ERAS[rm.era].name, x, y + 1);
+    }
+  }
+}
 function drawProps(cx, cy) {
   for (const p of props) {
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
@@ -4552,6 +4672,19 @@ function drawGround(cx, cy) {
   ctx.fillStyle = groundPattern;
   const x0 = Math.max(0, cx), y0 = Math.max(0, cy);
   ctx.fillRect(x0, y0, Math.min(WORLD.w, cx + VW) - x0, Math.min(WORLD.h, cy + VH) - y0);
+  if (mapRooms) for (const rm of mapRooms) {   // suelo de cada sala según su época
+    if (rm.x > cx + VW || rm.y > cy + VH || rm.x + rm.w < cx || rm.y + rm.h < cy) continue;
+    const E = ERAS[rm.era], x1 = Math.max(0, rm.x), y1 = Math.max(0, rm.y), x2 = Math.min(WORLD.w, rm.x + rm.w), y2 = Math.min(WORLD.h, rm.y + rm.h);
+    ctx.fillStyle = E.floor; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+    ctx.fillStyle = E.tile; ctx.globalAlpha = rm.era === 'futuro' ? 0.6 : 0.35;
+    const ts = rm.era === 'futuro' ? 80 : rm.era === 'medieval' || rm.era === 'egipto' ? 60 : 40;
+    for (let tx = Math.max(x1, Math.floor(cx / ts) * ts); tx < Math.min(x2, cx + VW); tx += ts) for (let ty = Math.max(y1, Math.floor(cy / ts) * ts); ty < Math.min(y2, cy + VH); ty += ts) {
+      if (rm.era === 'futuro') { ctx.fillRect(tx, ty, ts, 1.5); ctx.fillRect(tx, ty, 1.5, ts); }
+      else if (rm.era === 'oeste' || rm.era === 'oficina') { if (((tx / ts) + (ty / ts)) % 2 === 0) ctx.fillRect(tx, ty, ts, ts / 2); }
+      else if ((Math.floor(tx / ts) + Math.floor(ty / ts)) % 2 === 0) ctx.fillRect(tx + 1, ty + 1, ts - 2, ts - 2);
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
   // manchas de los enemigos caídos
   for (const d of decals) {
@@ -6195,6 +6328,7 @@ function render() {
   const cx = cam.x + sx, cy = cam.y + sy;
   drawGround(cx, cy);
   drawProps(cx, cy);
+  drawMapWalls(cx, cy);
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
@@ -6365,6 +6499,10 @@ function render() {
   }
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
+  if (curBiome === 'laberinto') {   // fluorescentes que parpadean
+    const fl = Math.sin(game.t * 37) * Math.sin(game.t * 2.3);
+    ctx.fillStyle = fl > 0.9 ? 'rgba(0,0,0,.3)' : 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH);
+  }
   drawMotes(cx, cy);
   drawArena(cx, cy);
   // noche cerrada: todo oscuro menos alrededor del jugador
@@ -6986,7 +7124,7 @@ function netSpawnRemote() {
   G.hurtCd = 2;
   players = [me, G];
   net.last = {}; net.sent = {}; net.snapN = 0;
-  netSend({ k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]) });
+  netSend({ k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]), w: mapWalls.map(w => [w.x, w.y, w.w, w.h]), rm: mapRooms });
   netSend({ k: 'start', pl: players.map(q => ({ i: q.idx, ch: q.c.id })) });
   addText(G.x, G.y - 40, '¡Jugador 2 se une!', c.color, 18, true, 1.6);
 }
@@ -7100,7 +7238,8 @@ function guestJoin(idx) {
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
-  if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); }
+  if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); mapWalls = (m.w || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] })); mapRooms = m.rm || null; }
+  else if (m.k === 'walls') mapWalls = m.w.map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] }));
   else if (m.k === 'start') {
     if (state !== 'netguest' || !me) return;
     players = m.pl.map(q => {
