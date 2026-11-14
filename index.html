@@ -113,11 +113,11 @@
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="online">
-    <b>Jugar online con un amigo (beta)</b>
+    <b>Jugar online con amigos (hasta 4)</b>
     <button class="btn" id="btnHost">Crear partida</button>
     <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off">
     <button class="btn" id="btnJoin">Unirse</button>
-    <div id="netStatus">Crea una partida y pásale el código a tu amigo, o escribe el suyo y pulsa Unirse.</div>
+    <div id="netStatus">Crea una partida y pasa el código a tus amigos (hasta 3), o escribe el de un amigo y pulsa Unirse.</div>
   </div>
   <div class="detail" id="detail"></div>
   <div class="help">
@@ -1253,7 +1253,7 @@ function newGame(idx) {
   updateCam();
   showOverlay(null);
   state = 'playing';
-  if (net.role === 'host') netSpawnRemote();
+  if (net.role === 'host') for (const g of net.peers) spawnGuest(g);
 }
 // valores que dependen del personaje al empezar
 function initPlayerExtras(Q) {
@@ -1410,7 +1410,7 @@ function openLevelUp() {
 function offerChoices(Q) {
   const data = withPlayer(Q, rollChoices);
   if (Q === me) { showCards(data, i => chooseUpgrade(i)); sfx('level'); }
-  else netSend({ k: 'lu', d: data });
+  else netSendTo(grOf(Q), { k: 'lu', d: data });
 }
 function chooseUpgrade(i) {
   if (state !== 'levelup' || performance.now() < cardsReadyAt || !me.choices) return;
@@ -1432,7 +1432,7 @@ function applyChoice(Q, i) {
   });
   if (Q.pendingUps > 0) offerChoices(Q);
   else if (Q === me) { if (players.some(q => q.pendingUps > 0)) showWaiting('Tu compañero está eligiendo su mejora. La partida sigue cuando termine.'); }
-  else if (players.some(q => q.pendingUps > 0)) netSend({ k: 'luw' });
+  else if (players.some(q => q.pendingUps > 0)) netSendTo(grOf(Q), { k: 'luw' });
   if (!players.some(q => q.pendingUps > 0)) {
     showOverlay(null); state = 'playing';
     if (net.role === 'host') netSend({ k: 'lud' });
@@ -1543,7 +1543,7 @@ function showGameOver(quit) {
   if (!game.rewarded) { game.rewarded = true; earned = runCoins(); setCoins(getCoins() + earned); game.earned = earned; } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
-  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills }); net.guestChar = null; players = players.filter(q => q === me); }
+  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) store('asedio_mejor', String(game.t));
@@ -1652,8 +1652,8 @@ cv.addEventListener('mousedown', e => {
 });
 window.addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-window.addEventListener('blur', () => { closeEmoteWheel(false); keys.clear(); mouse.down = false; if (!net.conn) pauseGame(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && !net.conn) pauseGame(); });
+window.addEventListener('blur', () => { closeEmoteWheel(false); keys.clear(); mouse.down = false; if (!netOn()) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !netOn()) pauseGame(); });
 
 // =============================================================== utilidades de juego
 function updateCam(dt) {
@@ -3349,7 +3349,7 @@ function forgeCreate(i) {
 }
 function openForge() {
   P.forgeHold = null; mouse.down = false;
-  if (P !== me) { netSend({ k: 'forge', sel: P.forgeSel }); return; }   // el menú se abre en la pantalla del invitado
+  if (P !== me) { netSendTo(grOf(P), { k: 'forge', sel: P.forgeSel }); return; }   // el menú se abre en la pantalla del invitado
   if (players.length < 2) state = 'forge';   // en solitario se pausa; en online la partida sigue
   buildForgeCards(P.forgeSel, i => { P.forgeSel = i; closeForge(); addText(P.x, P.y - 40, 'Objeto: ' + FORGE[i].name, '#4ade80', 16, true); });
 }
@@ -3690,7 +3690,7 @@ function playerDown(Q) {
   });
   if (players.length > 1 && players.some(q => q !== Q && !q.dead)) {
     Q.dead = true; Q.respawnT = 10;
-    addText(Q.x, Q.y - 30, (Q === me ? 'Has caído' : (Q.idx ? 'Jugador 2' : 'El anfitrión') + ' ha caído'), '#fca5a5', 17, true, 1.8);
+    addText(Q.x, Q.y - 30, (Q === me ? 'Has caído' : (Q.idx ? playerName(Q) : 'El anfitrión') + ' ha caído'), '#fca5a5', 17, true, 1.8);
     return;
   }
   Q.dead = true;
@@ -3764,7 +3764,7 @@ function spawnTick(dt) {
   if (game.spawnT > 0) return;
   const w = game.wave;
   game.spawnT = Math.max(0.55, 1.4 - w * 0.08);
-  const count = 1 + Math.floor(w * 0.75);
+  const count = Math.round((1 + Math.floor(w * 0.75)) * (1 + 0.35 * (players.length - 1)));   // más enemigos si sois más
   const side = Math.floor(Math.random() * 4);
   const base = spawnPos(side);
   for (let i = 0; i < count && enemies.length < MAX_ENEMIES; i++) {
@@ -3823,7 +3823,7 @@ function startBoss() {
   const bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
-  boss.hp = boss.maxHp = boss.maxHp * bk.hp * (players.length > 1 ? 1.6 : 1);
+  boss.hp = boss.maxHp = boss.maxHp * bk.hp * (1 + 0.6 * (players.length - 1));
   boss.ringT = 2.5; boss.aimT = 1.6; boss.sumT = 6; boss.ringOff = 0;
   boss.st = 'walk'; boss.stT = 1.5; boss.spin = 0; boss.shotT = 0; boss.mortT = 3; boss.lzT = 3; boss.globT = 2; boss.jumpT = 3; boss.tpT = 7; boss.hitP = [];
   game.boss = boss;
@@ -6593,12 +6593,13 @@ function drawBullet(b, cx, cy) {
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
       ctx.fillStyle = '#fff'; circle(x, y, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
-    case 'air':
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-      ctx.strokeStyle = 'rgba(240,253,250,.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(-b.r, 0, b.r * 1.6, -0.9, 0.9); ctx.stroke();
-      ctx.strokeStyle = 'rgba(45,212,191,.6)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(-b.r * 1.8, 0, b.r * 1.4, -0.8, 0.8); ctx.stroke();
+    case 'air':   // onda de aire: media luna brillante con estela
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round';
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(45,212,191,.28)'; ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r * 2, -1.1, 1.1); ctx.arc(-b.r * 1.8, 0, b.r * 1.7, 1.0, -1.0, true); ctx.closePath(); ctx.fill();
+      for (let k = 1; k <= 3; k++) { ctx.strokeStyle = `rgba(94,234,212,${0.45 - k * 0.12})`; ctx.lineWidth = 6 - k; ctx.beginPath(); ctx.arc(-b.r - k * 9, 0, b.r * (1.6 - k * 0.12), -0.85, 0.85); ctx.stroke(); }
+      ctx.strokeStyle = '#f0fdfa'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(-b.r, 0, b.r * 1.6, -0.95, 0.95); ctx.stroke();
+      ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r * 1.75, -0.9, 0.9); ctx.stroke();
       ctx.restore(); break;
     case 'cut':
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -7170,7 +7171,7 @@ function drawMateTag(cx, cy) {
   ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 22, y - r - 18, 44, 6);
   ctx.fillStyle = '#22c55e'; ctx.fillRect(x - 21, y - r - 17, 42 * Math.max(0, P.hp / P.maxHp), 4);
   ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(P.idx ? 'Jugador 2' : 'Anfitrión', x, y - r - 22);
+  ctx.fillText(playerName(P), x, y - r - 22);
 }
 function bar(x, y, w, h, f, color, bg) {
   ctx.fillStyle = bg || 'rgba(0,0,0,.65)'; ctx.fillRect(x, y, w, h);
@@ -7262,19 +7263,21 @@ function drawHud() {
   drawUpgradeRow();
   drawAbilityBox();
   drawUltBar();
-  // tu compañero en el modo online
-  const mate = players.find(q => q !== P);
-  if (mate) {
+  // tus compañeros en el modo online
+  const mates = players.filter(q => q !== P);
+  mates.forEach((mate, i) => {
+    const y0 = 100 + i * 52;
     ctx.textAlign = 'left';
-    panel(VW - 170, 100, 156, 46);
+    panel(VW - 170, y0, 156, 46);
     ctx.fillStyle = mate.c.color; ctx.font = 'bold 13px Segoe UI, sans-serif';
-    ctx.fillText(`${mate.idx ? 'Jugador 2' : 'Anfitrión'} · ${mate.c.name}`, VW - 162, 117);
-    if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(`Reaparece en ${Math.max(1, Math.ceil(mate.respawnT))} s`, VW - 162, 138); }
-    else bar(VW - 164, 125, 144, 14, mate.hp / mate.maxHp, '#22c55e');
-  }
-  if (mate && netOn()) {   // ping
-    const pg = Math.round(net.ping || 0), col = pg < 80 ? '#4ade80' : pg < 160 ? '#facc15' : '#f87171';
-    ctx.textAlign = 'right'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = col; ctx.fillText(pg ? `Ping ${pg} ms` : 'Ping …', VW - 18, 162);
+    ctx.fillText(`${playerName(mate)} · ${mate.c.name}`, VW - 162, y0 + 17);
+    if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(`Reaparece en ${Math.max(1, Math.ceil(mate.respawnT))} s`, VW - 162, y0 + 38); }
+    else bar(VW - 164, y0 + 25, 144, 14, mate.hp / mate.maxHp, '#22c55e');
+  });
+  if (mates.length && netOn()) {   // ping (el tuyo si te has unido; el de cada amigo si eres el anfitrión)
+    const list = net.role === 'host' ? net.peers.map(g => [`J${g.idx + 1}`, g.ping]) : [['', net.ping]];
+    ctx.textAlign = 'right'; ctx.font = 'bold 12px Segoe UI, sans-serif';
+    list.forEach(([who, pg0], i) => { const pg = Math.round(pg0 || 0); ctx.fillStyle = pg < 80 ? '#4ade80' : pg < 160 ? '#facc15' : '#f87171'; ctx.fillText(`${who ? who + ' · ' : ''}${pg ? 'Ping ' + pg + ' ms' : 'Ping …'}`, VW - 18, 112 + mates.length * 52 + i * 15); });
   }
   if (P.autoAim) {
     ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif';
@@ -7461,33 +7464,43 @@ function renderMenuBg(dt) {
 // El anfitrión simula la partida entera, con los dos jugadores completos (habilidades, ulti, mejoras...).
 // El invitado manda sus teclas y su ratón, y recibe 20 veces por segundo todo lo que pasa: jugadores, enemigos,
 // balas, zonas, partículas, golpes y sonidos, para verlo y oírlo igual que el anfitrión.
-const net = { role: null, peer: null, conn: null, code: '', guestChar: null, gview: { w: 1280, h: 720 }, sendT: 0, snapN: 0, sent: {}, last: {}, sfxQ: [], sfxT: {} };
+// en el anfitrión, net.peers guarda a cada invitado (hasta 3): su conexión, su número de jugador y lo que ya se le ha mandado
+const net = { role: null, peer: null, conn: null, peers: [], code: '', sendT: 0, sfxQ: [], sfxT: {}, myIdx: 1 };
+const MAX_GUESTS = 3;
+const playerName = Q => Q.idx ? `Jugador ${Q.idx + 1}` : 'Anfitrión';
+const grOf = Q => net.peers.find(g => g.idx === Q.idx);
 const TYPES = Object.keys(ETYPES);
 let enemyIdSeq = 0, entSeq = 0;
 const PERSONAL_SFX = new Set(['ready', 'hurt', 'level', 'reload', 'gem', 'pickup']);   // sonidos que solo oye su dueño
-function netOn() { return !!(net.conn && net.conn.open); }
+function netOn() { return net.role === 'host' ? net.peers.some(g => g.conn.open) : !!(net.conn && net.conn.open); }
 function netStatus(t) { const el = $('netStatus'); if (el) el.textContent = t; }
 // la conexión no admite mensajes de más de ~16 KB: los grandes se mandan en trozos y se juntan al llegar
-let chunkSeq = 0; const chunkBuf = {};
-function netSend(m) {
+let chunkSeq = 0;
+function sendRaw(conn, m) {
   try {
-    if (!net.conn || !net.conn.open) return;
+    if (!conn || !conn.open) return;
     const str = JSON.stringify(m);
-    if (str.length < 7000) { net.conn.send(m); net.sentBytes = (net.sentBytes || 0) + str.length; return; }
+    if (str.length < 7000) { conn.send(m); return; }
     const id = ++chunkSeq, CH = 6000, n = Math.ceil(str.length / CH);
-    for (let i = 0; i < n; i++) net.conn.send({ k: 'ck', id, i, n, d: str.slice(i * CH, (i + 1) * CH) });
-    net.sentBytes = (net.sentBytes || 0) + str.length;
+    for (let i = 0; i < n; i++) conn.send({ k: 'ck', id, i, n, d: str.slice(i * CH, (i + 1) * CH) });
   } catch (e) { /* conexión cerrada */ }
 }
-function netRecv(m, handler) {
+// invitado: al anfitrión; anfitrión: a todos los invitados
+function netSend(m) {
+  if (net.role === 'host') { for (const g of net.peers) sendRaw(g.conn, m); }
+  else sendRaw(net.conn, m);
+}
+function netSendTo(g, m) { if (g) sendRaw(g.conn, m); }
+function netRecv(m, handler, buf) {
   if (m && m.k === 'ck') {
-    const b = chunkBuf[m.id] || (chunkBuf[m.id] = { got: 0, parts: [] });
+    const b = buf[m.id] || (buf[m.id] = { got: 0, parts: [] });
     if (b.parts[m.i] === undefined) { b.parts[m.i] = m.d; b.got++; }
-    if (b.got === m.n) { delete chunkBuf[m.id]; try { handler(JSON.parse(b.parts.join(''))); } catch (e) { console.error(e); } }
+    if (b.got === m.n) { delete buf[m.id]; try { handler(JSON.parse(b.parts.join(''))); } catch (e) { console.error(e); } }
     return;
   }
   handler(m);
 }
+const guestChunks = {};
 function loadPeer(cb) {
   if (window.Peer) return cb();
   netStatus('Cargando la conexión…');
@@ -7502,18 +7515,29 @@ function netHost() {
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     net.code = Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
     try { if (net.peer) net.peer.destroy(); } catch (e) {}
-    net.role = 'host';
+    net.role = 'host'; net.peers = [];
     net.peer = new Peer('asedio-juego-' + net.code.toLowerCase());
     netStatus('Creando partida…');
-    net.peer.on('open', () => netStatus(`Tu código es ${net.code}. Pásaselo a tu amigo. Cuando se una, elige personaje y empieza.`));
+    net.peer.on('open', () => hostStatus());
     net.peer.on('connection', conn => {
-      net.conn = conn;
-      conn.on('open', () => netStatus(`¡Tu amigo se ha conectado (código ${net.code})! Elige personaje y empezad.`));
-      conn.on('data', m => netRecv(m, netHostData));
-      conn.on('close', () => { netStatus('Tu amigo se ha desconectado.'); removeGuest(); net.conn = null; net.guestChar = null; });
+      const used = net.peers.map(g => g.idx);
+      const idx = [1, 2, 3].find(i => !used.includes(i));
+      if (!idx) {   // ya hay 4 jugadores
+        conn.on('open', () => { sendRaw(conn, { k: 'full' }); setTimeout(() => { try { conn.close(); } catch (e) {} }, 500); });
+        return;
+      }
+      const g = { conn, idx, char: null, gview: { w: 1280, h: 720 }, sent: {}, last: {}, snapN: 0, ping: 0, chunks: {} };
+      net.peers.push(g);
+      conn.on('open', () => { sendRaw(conn, { k: 'hello', idx }); hostStatus(); });
+      conn.on('data', m => netRecv(m, mm => netHostData(mm, g), g.chunks));
+      conn.on('close', () => { net.peers = net.peers.filter(q => q !== g); removeGuest(g.idx); hostStatus(`El jugador ${idx + 1} se ha desconectado.`); });
     });
     net.peer.on('error', err => netStatus('Error de conexión: ' + (err.type || err) + '. Prueba a crear otra partida.'));
   });
+}
+function hostStatus(extra) {
+  const n = net.peers.length;
+  netStatus(`${extra ? extra + ' ' : ''}Tu código es ${net.code}. Jugadores conectados: ${n + 1} de 4.` + (n ? ' Elegid personaje y empezad.' : ' Pásale el código a tus amigos (hasta 3).'));
 }
 function netJoin() {
   const code = ($('joinCode').value || '').trim().toUpperCase();
@@ -7527,7 +7551,7 @@ function netJoin() {
       const conn = net.peer.connect('asedio-juego-' + code.toLowerCase(), { serialization: 'json', reliable: true });
       net.conn = conn;
       conn.on('open', () => netStatus('¡Conectado! Elige tu personaje y pulsa Jugar.'));
-      conn.on('data', m => netRecv(m, netGuestData));
+      conn.on('data', m => netRecv(m, netGuestData, guestChunks));
       conn.on('close', () => { netStatus('Se ha cerrado la conexión con el anfitrión.'); if (state === 'netguest') goMenu(); net.conn = null; });
     });
     net.peer.on('error', err => netStatus('No se pudo conectar: ' + (err.type === 'peer-unavailable' ? 'ese código no existe o tu amigo aún no ha creado la partida.' : (err.type || err))));
@@ -7554,21 +7578,21 @@ function pack(obj, nested, skip) {
 const r1 = v => Math.round(v);
 
 // ---------- anfitrión
-function netHostData(m) {
-  const G = players.find(q => q.idx === 1);
+function netHostData(m, g) {
+  const G = players.find(q => q.idx === g.idx);
   if (m.k === 'join') {
-    net.guestChar = m.c; if (m.vw) net.gview = { w: m.vw, h: m.vh };
-    if (P && game && state !== 'menu' && state !== 'gameover' && state !== 'dead') netSpawnRemote();
-  } else if (m.k === 'leave') { removeGuest(); net.guestChar = null; }
-  else if (m.k === 'pi') netSend({ k: 'po', t: m.t });
+    g.char = m.c; if (m.vw) g.gview = { w: m.vw, h: m.vh };
+    if (P && game && me && state !== 'menu' && state !== 'gameover' && state !== 'dead') spawnGuest(g);
+  } else if (m.k === 'leave') { removeGuest(g.idx); g.char = null; }
+  else if (m.k === 'pi') netSendTo(g, { k: 'po', t: m.t });
   else if (!G) return;
   else if (m.k === 'in') {
     const ks = G.inp.keys; ks.clear();
     if (m.kk & 1) ks.add('KeyW'); if (m.kk & 2) ks.add('KeyA'); if (m.kk & 4) ks.add('KeyS'); if (m.kk & 8) ks.add('KeyD');
     G.inp.mouse.down = !!m.d; G.inp.aimX = m.ax; G.inp.aimY = m.ay;
     if (m.sq) { G.inp.seq = m.sq; G.inp.ackX = G.x; G.inp.ackY = G.y; }
-    if (m.pg) net.ping = m.pg;
-    if (m.vw) { G.view.w = m.vw; G.view.h = m.vh; }
+    if (m.pg) g.ping = m.pg;
+    if (m.vw) { G.view.w = m.vw; G.view.h = m.vh; g.gview = { w: m.vw, h: m.vh }; }
   } else if (m.k === 'ev') {
     if (m.ax !== undefined) { G.inp.aimX = m.ax; G.inp.aimY = m.ay; }
     withPlayer(G, () => {
@@ -7583,54 +7607,56 @@ function netHostData(m) {
   } else if (m.k === 'pick') { if (state === 'levelup') applyChoice(G, m.i); }
   else if (m.k === 'fsel') { G.forgeSel = clamp(m.i | 0, 0, FORGE.length - 1); asP(G, () => addText(P.x, P.y - 40, 'Objeto: ' + FORGE[G.forgeSel].name, '#4ade80', 16, true)); }
 }
-// crea (o cambia) al jugador 2 dentro de la partida del anfitrión
-function netSpawnRemote() {
-  if (!net.conn || net.guestChar == null || !me) return;
-  removeGuest();
-  const c = CHARS[net.guestChar];
-  const G = makePlayer(c, clamp(me.x + 70, 30, WORLD.w - 30), me.y);
-  G.idx = 1;
+// crea (o cambia) a un invitado dentro de la partida del anfitrión
+function spawnGuest(g) {
+  if (!g.conn.open || g.char == null || !me) return;
+  removeGuest(g.idx, true);
+  const c = CHARS[g.char], a = g.idx * TAU / 4;
+  const G = makePlayer(c, clamp(me.x + Math.cos(a) * 70, 30, WORLD.w - 30), clamp(me.y + Math.sin(a) * 70, 30, WORLD.h - 30));
+  G.idx = g.idx;
   initPlayerExtras(G);
   G.inp = { keys: new Set(), tapped: new Set(), mouse: { x: 0, y: 0, rx: 0, ry: 0, down: false, tap: 0, strumTap: false, tapTime: 0 }, aimX: G.x + 100, aimY: G.y };
-  G.view = { x: G.x - net.gview.w / 2, y: G.y - net.gview.h / 2, w: net.gview.w, h: net.gview.h };
+  G.view = { x: G.x - g.gview.w / 2, y: G.y - g.gview.h / 2, w: g.gview.w, h: g.gview.h };
   // si entra a mitad de partida, se pone al nivel del anfitrión y elige sus mejoras
   G.level = me.level; G.xpNext = xpFor(G.level); G.pendingUps = me.level - 1;
   G.hurtCd = 2;
-  players = [me, G];
-  net.last = {}; net.sent = {}; net.snapN = 0;
-  netSend({ k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]), w: mapWalls.map(w => [w.x, w.y, w.w, w.h]), rm: mapRooms });
-  netSend({ k: 'start', pl: players.map(q => ({ i: q.idx, ch: q.c.id })) });
-  addText(G.x, G.y - 40, '¡Jugador 2 se une!', c.color, 18, true, 1.6);
+  players = players.concat([G]).sort((x, y) => x.idx - y.idx);
+  g.last = {}; g.sent = {}; g.snapN = 0;
+  netSendTo(g, { k: 'props', b: curBiome, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]), w: mapWalls.map(w => [w.x, w.y, w.w, w.h]), rm: mapRooms });
+  sendPlayerList();
+  addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
-function removeGuest() {
-  const G = players.find(q => q.idx === 1);
+function sendPlayerList() {   // todos los invitados saben quién está en la partida
+  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, pl: players.map(q => ({ i: q.idx, ch: q.c.id })) });
+}
+function removeGuest(idx, quiet) {
+  const G = players.find(q => q.idx === idx && q !== me);
   if (!G) return;
   players = players.filter(q => q !== G);
   const keep = x => x.o !== G;
   bullets = bullets.filter(keep); zones = zones.filter(keep); slashes = slashes.filter(keep); allies = allies.filter(keep);
   minions = minions.filter(keep); markers = markers.filter(keep); ghosts = ghosts.filter(keep); timers = timers.filter(keep);
   if (state === 'levelup' && !players.some(q => q.pendingUps > 0)) { showOverlay(null); state = 'playing'; }
+  if (!quiet) sendPlayerList();
 }
 // un "trozo" de una lista: los que el invitado ya tiene solo mandan lo que cambia
-function syncOut(list, key, near, full, dyn) {
-  const prev = net.sent[key] || new Set(), cur = new Set(), out = [];
+function syncOut(list, key, near, full, dyn, g) {
+  const prev = g.sent[key] || new Set(), cur = new Set(), out = [];
   for (const o of list) {
     if (o.dead || !near(o)) continue;
     if (o._id === undefined) o._id = ++entSeq;
     cur.add(o._id);
     out.push(prev.has(o._id) && dyn ? dyn(o) : full(o));
   }
-  net.sent[key] = cur;
+  g.sent[key] = cur;
   return out;
 }
-function newOnly(list, near, fn) {   // efectos que solo se mandan una vez (partículas, golpes, textos...)
-  const out = [];
-  for (const o of list) { if (o._s) continue; o._s = 1; if (near(o)) out.push(fn(o)); }
-  return out;
-}
+// efectos que solo se mandan una vez (partículas, golpes, textos...): se recogen una vez por envío para todos los invitados
+function freshOf(list) { const out = []; for (const o of list) { if (o._s) continue; o._s = 1; out.push(o); } return out; }
+function newOnly(list, near, fn) { const out = []; for (const o of list) if (near(o)) out.push(fn(o)); return out; }
 const ENEMY_SKIP = new Set(['t', 'carry']);
-function playerDelta(Q, full) {
-  const pk = pack(Q), last = net.last[Q.idx] || (net.last[Q.idx] = {}), d = {};
+function playerDelta(Q, full, g) {
+  const pk = pack(Q), last = g.last[Q.idx] || (g.last[Q.idx] = {}), d = {};
   delete pk.x; delete pk.y;   // la posición va aparte en cada foto
   pk.upgJson = JSON.stringify(Q.upgrades);
   for (const k in pk) {
@@ -7649,17 +7675,17 @@ function enemyDyn(e) {
   if (f & 256) q.push(e.dot.color); if (f & 128) q.push(+e.fuse.toFixed(2)); if (f & 512) q.push(e.frost);
   return q;
 }
-function netSnapshot() {
-  const G = players.find(q => q.idx === 1), full = net.snapN++ % 60 === 0;
-  const vx = G ? G.x : me.x, vy = G ? G.y : me.y, hw = net.gview.w / 2 + 160, hh = net.gview.h / 2 + 160;
+function netSnapshot(g, F) {
+  const G = players.find(q => q.idx === g.idx), full = g.snapN++ % 60 === 0;
+  const vx = G ? G.x : me.x, vy = G ? G.y : me.y, hw = g.gview.w / 2 + 160, hh = g.gview.h / 2 + 160;
   const near = (o, m) => Math.abs(o.x - vx) < hw + (m || 0) && Math.abs(o.y - vy) < hh + (m || 0);
   const oi = o => o.o ? o.o.idx : 0;
   // partículas nuevas (con un límite para no saturar la conexión)
-  let pa = newOnly(particles, o => near(o), q => [r1(q.x), r1(q.y), r1(q.vx), r1(q.vy), +q.life.toFixed(2), q.color, Math.round(q.size)]);
+  let pa = newOnly(F.pa, o => near(o), q => [r1(q.x), r1(q.y), r1(q.vx), r1(q.vy), +q.life.toFixed(2), q.color, Math.round(q.size)]);
   if (pa.length > 70) pa = pa.filter((_, i) => i % Math.ceil(pa.length / 70) === 0);
-  let tx = newOnly(texts, o => near(o), q => [r1(q.x), r1(q.y), q.txt, q.color, q.size, q.bold ? 1 : 0, +q.life.toFixed(2)]);
+  let tx = newOnly(F.tx, o => near(o), q => [r1(q.x), r1(q.y), q.txt, q.color, q.size, q.bold ? 1 : 0, +q.life.toFixed(2)]);
   if (tx.length > 30) tx = tx.slice(-30);
-  const sf = net.sfxQ; net.sfxQ = [];
+  const sf = F.sf;
   // los enemigos más cercanos al invitado (como mucho 220)
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
@@ -7671,14 +7697,15 @@ function netSnapshot() {
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to] : null,
-    pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full) })),
+    pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
+    pg: net.peers.map(q => [q.idx, q.ping]),
     en: syncOut(ens, 'en', () => true, e => Object.assign(e.type === 'jefe' ? pack(e, false, ENEMY_SKIP) : pick(e, EN_FULL), { _id: e._id }),
-      e => e.type === 'jefe' ? Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id }) : enemyDyn(e)),
+      e => e.type === 'jefe' ? Object.assign(pack(e, false, ENEMY_SKIP), { _id: e._id }) : enemyDyn(e), g),
     // las balas que van en línea recta no hace falta repetirlas: el invitado las mueve solo
     bu: syncOut(bullets, 'bu', o => near(o, 60), b => Object.assign(pick(b, BU_FULL), { _id: b._id, oi: oi(b) }),
-      b => b.homing || b.boomer || b.bounce ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0] : b._id),
-    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2)] : z._id),
-    eb: syncOut(ebullets, 'eb', o => near(o), b => [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0], b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id),
+      b => b.homing || b.boomer || b.bounce ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0] : b._id, g),
+    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2)] : z._id, g),
+    eb: syncOut(ebullets, 'eb', o => near(o), b => [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0], b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id, g),
     ge: gems.filter(g => near(g)).slice(0, 150).map(g => [r1(g.x), r1(g.y), g.v]),
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
     wa: walls.map(w => Object.assign(pack(w), { oi: oi(w) })),
@@ -7686,20 +7713,24 @@ function netSnapshot() {
     mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1)]),
     hz: hazards.filter(h => near(h, 400)).map(h => pack(h)),
     pa,
-    ri: newOnly(rings, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
-    bl: newOnly(bolts, o => near(o.pts[o.pts.length - 1]), q => ({ pts: q.pts.map(p => [r1(p.x), r1(p.y)]), life: q.life, dark: q.dark ? 1 : 0, needle: q.needle ? 1 : 0, red: q.red ? 1 : 0 })),
+    ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
+    bl: newOnly(F.bl, o => near(o.pts[o.pts.length - 1]), q => ({ pts: q.pts.map(p => [r1(p.x), r1(p.y)]), life: q.life, dark: q.dark ? 1 : 0, needle: q.needle ? 1 : 0, red: q.red ? 1 : 0 })),
     tx,
-    sl: newOnly(slashes, o => near(o, 200), q => Object.assign(pack(q), { oi: oi(q) })),
-    de: newOnly(decals, o => near(o), q => [r1(q.x), r1(q.y), r1(q.r), q.color, +q.rot.toFixed(2)]),
-    mk: newOnly(markers, o => near(o, (o.r || 0) + 400), q => Object.assign(pack(q), { oi: oi(q), tid: q.target ? q.target._id || 0 : 0 })),
-    gh: newOnly(ghosts, o => near(o, 300), q => Object.assign(pack(q), { oi: oi(q) })),
+    sl: newOnly(F.sl, o => near(o, 200), q => Object.assign(pack(q), { oi: oi(q) })),
+    de: newOnly(F.de, o => near(o), q => [r1(q.x), r1(q.y), r1(q.r), q.color, +q.rot.toFixed(2)]),
+    mk: newOnly(F.mk, o => near(o, (o.r || 0) + 400), q => Object.assign(pack(q), { oi: oi(q), tid: q.target ? q.target._id || 0 : 0 })),
+    gh: newOnly(F.gh, o => near(o, 300), q => Object.assign(pack(q), { oi: oi(q) })),
     sf,
   };
 }
 function netHostTick(dt) {
-  if (!netOn() || net.role !== 'host' || !game || !players.some(q => q.idx === 1)) return;
+  if (net.role !== 'host' || !game || !netOn() || players.length < 2) return;
   net.sendT -= dt;
-  if (net.sendT <= 0) { net.sendT = 0.05; netSend(netSnapshot()); }
+  if (net.sendT > 0) return;
+  net.sendT = 0.05;
+  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts), sf: net.sfxQ };
+  net.sfxQ = [];
+  for (const g of net.peers) if (g.conn.open && players.some(q => q.idx === g.idx)) netSendTo(g, netSnapshot(g, F));
 }
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
@@ -7714,7 +7745,7 @@ function netRecordSfx(type, arg) {
 function guestJoin(idx) {
   const c = CHARS[idx];
   P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
-  me.idx = 1; me.autoAim = autoAimOn; initPlayerExtras(me);
+  me.idx = net.myIdx || 1; me.autoAim = autoAimOn; initPlayerExtras(me);
   players = [me];
   enemies = []; bullets = new OA(); ebullets = []; gems = []; items = []; particles = []; texts = []; bolts = []; rings = []; hazards = [];
   slashes = new OA(); timers = new OA(); zones = new OA(); walls = new OA(); markers = new OA(); allies = new OA(); decals = []; minions = new OA(); motes = []; ghosts = new OA();
@@ -7728,13 +7759,19 @@ function guestJoin(idx) {
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
+  if (m.k === 'hello') { net.myIdx = m.idx; return; }
+  if (m.k === 'full') { netStatus('Esa partida ya está llena (4 jugadores).'); return; }
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
   if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); mapWalls = (m.w || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] })); mapRooms = m.rm || null; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] }));
   else if (m.k === 'start') {
     if (state !== 'netguest' || !me) return;
+    if (m.you !== undefined) { net.myIdx = m.you; me.idx = m.you; }
+    const old = players;
     players = m.pl.map(q => {
-      if (q.i === 1) return me;
+      if (q.i === me.idx) return me;
+      const prev = old.find(o => o.idx === q.i && o.c.id === q.ch);
+      if (prev) return prev;
       const o = makePlayer(CHARS.find(c => c.id === q.ch) || CHARS[0], WORLD.w / 2, WORLD.h / 2); o.idx = q.i; initPlayerExtras(o); return o;
     });
     game.waiting = false;
