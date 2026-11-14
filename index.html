@@ -1912,6 +1912,12 @@ function addText(x, y, txt, color, size, bold, life) {
   texts.push({ x, y, txt: String(txt), color, size: size || 13, bold: !!bold, t: 0, life: life || 0.8 });
 }
 function burst(x, y, color, n, speed, size) {
+  const rec = net.role === 'host' && game && players.length > 1;
+  if (rec) { if (!net.bursts) net.bursts = []; if (net.bursts.length < 120) net.bursts.push([Math.round(x), Math.round(y), color, n, Math.round(speed), size || 3]); }
+  burstLocal(x, y, color, n, speed, size);
+  if (rec) for (let i = Math.max(0, particles.length - n); i < particles.length; i++) particles[i]._s = 1;   // no se mandan una a una
+}
+function burstLocal(x, y, color, n, speed, size) {
   const few = OPT.fx === 'bajo' || autoFew;
   if (few) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
@@ -10171,6 +10177,102 @@ function netRecv(m, handler, buf) {
   handler(m);
 }
 const guestChunks = {};
+// ---------- formato binario compacto: números pequeños en 1-3 bytes y cada texto (nombres, colores...) se manda una sola vez por mensaje
+const BIN = (() => {
+  const te = new TextEncoder(), td = new TextDecoder();
+  function encode(v) {
+    let buf = new Uint8Array(8192), dv = new DataView(buf.buffer), p = 0; const strs = new Map();
+    const need = n => { if (p + n > buf.length) { const nb = new Uint8Array(Math.max(buf.length * 2, p + n + 1024)); nb.set(buf); buf = nb; dv = new DataView(buf.buffer); } };
+    const u8 = x => { need(1); buf[p++] = x; };
+    const vint = x => { need(5); while (x >= 128) { buf[p++] = (x & 127) | 128; x >>>= 7; } buf[p++] = x; };
+    const str = x => { const i = strs.get(x); if (i !== undefined) { u8(0x11); vint(i); return; } strs.set(x, strs.size); const b = te.encode(x); u8(0x10); vint(b.length); need(b.length); buf.set(b, p); p += b.length; };
+    const val = x => {
+      if (x === null || x === undefined) { u8(0); return; }
+      const t = typeof x;
+      if (t === 'boolean') { u8(x ? 2 : 1); return; }
+      if (t === 'number') {
+        if (!Number.isFinite(x)) { u8(0); return; }
+        if (Number.isInteger(x)) {
+          if (x >= 0 && x < 128) { u8(0x80 | x); return; }
+          if (x >= -32768 && x <= 32767) { u8(4); need(2); dv.setInt16(p, x); p += 2; return; }
+          if (x >= -2147483648 && x <= 2147483647) { u8(5); need(4); dv.setInt32(p, x); p += 4; return; }
+          u8(7); need(8); dv.setFloat64(p, x); p += 8; return;
+        }
+        const h = Math.round(x * 100);
+        if (Math.abs(h - x * 100) < 1e-6) {
+          if (h >= -32768 && h <= 32767) { u8(8); need(2); dv.setInt16(p, h); p += 2; return; }
+          if (h >= -2147483648 && h <= 2147483647) { u8(9); need(4); dv.setInt32(p, h); p += 4; return; }
+        }
+        u8(6); need(4); dv.setFloat32(p, x); p += 4; return;
+      }
+      if (t === 'string') { str(x); return; }
+      if (x instanceof Uint8Array) { u8(0x14); vint(x.length); need(x.length); buf.set(x, p); p += x.length; return; }
+      if (Array.isArray(x)) { u8(0x12); vint(x.length); for (const y of x) val(y); return; }
+      if (t === 'object') { const ks = []; for (const k in x) { const y = x[k]; if (y !== undefined && typeof y !== 'function') ks.push(k); } u8(0x13); vint(ks.length); for (const k of ks) { str(k); val(x[k]); } return; }
+      u8(0);
+    };
+    val(v);
+    return buf.slice(0, p).buffer;
+  }
+  function decode(ab) {
+    const b = ab instanceof ArrayBuffer ? new Uint8Array(ab) : new Uint8Array(ab.buffer, ab.byteOffset, ab.byteLength), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), strs = [];
+    let p = 0;
+    const vint = () => { let x = 0, sh = 0, c; do { c = b[p++]; x |= (c & 127) << sh; sh += 7; } while (c & 128); return x >>> 0; };
+    const val = () => {
+      const t = b[p++];
+      if (t & 0x80) return t & 0x7f;
+      switch (t) {
+        case 0: return null; case 1: return false; case 2: return true;
+        case 4: { const x = dv.getInt16(p); p += 2; return x; }
+        case 5: { const x = dv.getInt32(p); p += 4; return x; }
+        case 6: { const x = dv.getFloat32(p); p += 4; return x; }
+        case 7: { const x = dv.getFloat64(p); p += 8; return x; }
+        case 8: { const x = dv.getInt16(p); p += 2; return x / 100; }
+        case 9: { const x = dv.getInt32(p); p += 4; return x / 100; }
+        case 0x10: { const n = vint(), x = td.decode(b.subarray(p, p + n)); p += n; strs.push(x); return x; }
+        case 0x11: return strs[vint()];
+        case 0x12: { const n = vint(), a = new Array(n); for (let i = 0; i < n; i++) a[i] = val(); return a; }
+        case 0x13: { const n = vint(), o = {}; for (let i = 0; i < n; i++) { const k = val(); o[k] = val(); } return o; }
+        case 0x14: { const n = vint(), a = b.slice(p, p + n); p += n; return a; }
+      }
+      throw new Error('binario roto');
+    };
+    return val();
+  }
+  return { encode, decode };
+})();
+// canal rápido: no ordenado (un paquete que se retrasa no frena a los siguientes) y en binario. Lo usan las fotos, los controles y el ping
+const FAST_MAX = 60000;
+function sendFast(conn, m) {
+  try { if (!conn || !conn.open) return false; const ab = BIN.encode(m); if (ab.byteLength > FAST_MAX) return false; conn.send(ab); return true; } catch (e) { return false; }
+}
+function fastData(d) { try { const m = BIN.decode(d); if (m && m.k === 's' && m.zz) expandSnap(m); return m; } catch (e) { console.error(e); return null; } }
+// bloque de bytes: enemigos (id, posición relativa, vida y estado) y listas de cosas que siguen igual (solo su id)
+function byteWriter() { let a = new Uint8Array(1024), p = 0; const need = n => { if (p + n > a.length) { const nb = new Uint8Array(a.length * 2 + n); nb.set(a); a = nb; } };
+  return { vint(x) { need(5); while (x >= 128) { a[p++] = (x & 127) | 128; x >>>= 7; } a[p++] = x; }, i16(x) { need(2); x = clamp(Math.round(x), -32768, 32767) & 0xffff; a[p++] = x >> 8; a[p++] = x & 255; }, u8(x) { need(1); a[p++] = x; }, done() { return a.slice(0, p); } }; }
+function byteReader(a) { let p = 0; return { vint() { let x = 0, sh = 0, c; do { c = a[p++]; x |= (c & 127) << sh; sh += 7; } while (c & 128); return x >>> 0; }, i16() { const x = (a[p] << 8) | a[p + 1]; p += 2; return x & 0x8000 ? x - 65536 : x; }, u8() { return a[p++]; }, end() { return p >= a.length; } }; }
+function packIds(list) {   // separa los números (cosas que siguen igual) y los manda como diferencias de id
+  const ids = [], rest = []; for (const q of list) (typeof q === 'number' ? ids : rest).push(q);
+  ids.sort((x, y) => x - y); const w = byteWriter(); let prev = 0; for (const id of ids) { w.vint(id - prev); prev = id; }
+  return [rest, w.done()];
+}
+function unpackIds(rest, bytes) { const r = byteReader(bytes), out = rest.slice(); let prev = 0; while (!r.end()) { prev += r.vint(); out.push(prev); } return out; }
+function compactSnap(sn, ox, oy) {
+  const c = Object.assign({}, sn, { zz: 1, eo: [ox, oy] });
+  const simple = [], restE = [];
+  for (const q of sn.en) { if (Array.isArray(q) && q.length === 5) simple.push(q); else restE.push(q); }
+  simple.sort((x, y) => x[0] - y[0]);
+  const w = byteWriter(); let prev = 0;
+  for (const q of simple) { w.vint(q[0] - prev); prev = q[0]; w.i16(q[1] - ox); w.i16(q[2] - oy); w.u8(Math.min(250, Math.round(q[3] / 4))); w.vint(q[4]); }
+  c.en = restE; c.ep = w.done();
+  for (const k of ['bu', 'zo', 'eb']) { const [rest, ids] = packIds(sn[k]); c[k] = rest; c[k + 'i'] = ids; }
+  return c;
+}
+function expandSnap(m) {
+  const [ox, oy] = m.eo, r = byteReader(m.ep); let prev = 0;
+  while (!r.end()) { prev += r.vint(); const x = r.i16() + ox, y = r.i16() + oy, hp = r.u8() * 4, f = r.vint(); m.en.push([prev, x, y, hp, f]); }
+  for (const k of ['bu', 'zo', 'eb']) m[k] = unpackIds(m[k], m[k + 'i']);
+}
 function loadPeer(cb) {
   if (window.Peer) return cb();
   netStatus('Cargando la conexión…');
@@ -10190,17 +10292,28 @@ function netHost() {
     netStatus('Creando partida…');
     net.peer.on('open', () => hostStatus());
     net.peer.on('connection', conn => {
+      if (conn.metadata && conn.metadata.fast) {   // segundo canal (rápido) de un invitado que ya está conectado
+        const attach = () => {
+          const g = net.peers.find(q => q.conn.peer === conn.peer);
+          if (!g) { setTimeout(attach, 200); return; }
+          g.fast = conn;
+          conn.on('data', d => { const m = fastData(d); if (m) netHostData(m, g); });
+          conn.on('close', () => { if (g.fast === conn) g.fast = null; });
+        };
+        attach();
+        return;
+      }
       const used = net.peers.map(g => g.idx);
       const idx = [1, 2, 3].find(i => !used.includes(i));
       if (!idx) {   // ya hay 4 jugadores
         conn.on('open', () => { sendRaw(conn, { k: 'full' }); setTimeout(() => { try { conn.close(); } catch (e) {} }, 500); });
         return;
       }
-      const g = { conn, idx, char: null, gview: { w: 1280, h: 720 }, sent: {}, last: {}, snapN: 0, ping: 0, chunks: {} };
+      const g = { conn, idx, char: null, gview: { w: 1280, h: 720 }, sent: {}, first: {}, last: {}, ch: {}, snapN: 0, ping: 0, chunks: {} };
       net.peers.push(g);
       conn.on('open', () => { sendRaw(conn, { k: 'hello', idx }); hostStatus(); });
       conn.on('data', m => netRecv(m, mm => netHostData(mm, g), g.chunks));
-      conn.on('close', () => { net.peers = net.peers.filter(q => q !== g); removeGuest(g.idx); hostStatus(`El jugador ${idx + 1} se ha desconectado.`); });
+      conn.on('close', () => { net.peers = net.peers.filter(q => q !== g); removeGuest(g.idx); try { if (g.fast) g.fast.close(); } catch (e) {} hostStatus(`El jugador ${idx + 1} se ha desconectado.`); });
     });
     net.peer.on('error', err => netStatus('Error de conexión: ' + (err.type || err) + '. Prueba a crear otra partida.'));
   });
@@ -10220,9 +10333,17 @@ function netJoin() {
     net.peer.on('open', () => {
       const conn = net.peer.connect('asedio-juego-' + code.toLowerCase(), { serialization: 'json', reliable: true });
       net.conn = conn;
-      conn.on('open', () => netStatus('¡Conectado! Elige tu personaje y pulsa Jugar.'));
+      conn.on('open', () => {
+        netStatus('¡Conectado! Elige tu personaje y pulsa Jugar.');
+        try {   // segundo canal, rápido y no ordenado
+          const fast = net.peer.connect('asedio-juego-' + code.toLowerCase(), { serialization: 'raw', reliable: false, metadata: { fast: 1 } });
+          fast.on('open', () => { net.fast = fast; });
+          fast.on('data', d => { const m = fastData(d); if (m) netGuestData(m); });
+          fast.on('close', () => { if (net.fast === fast) net.fast = null; });
+        } catch (e) { /* sin canal rápido: todo va por el normal */ }
+      });
       conn.on('data', m => netRecv(m, netGuestData, guestChunks));
-      conn.on('close', () => { netStatus('Se ha cerrado la conexión con el anfitrión.'); if (state === 'netguest') goMenu(); net.conn = null; });
+      conn.on('close', () => { netStatus('Se ha cerrado la conexión con el anfitrión.'); if (state === 'netguest') goMenu(); net.conn = null; try { if (net.fast) net.fast.close(); } catch (e) {} net.fast = null; });
     });
     net.peer.on('error', err => netStatus('No se pudo conectar: ' + (err.type === 'peer-unavailable' ? 'ese código no existe o tu amigo aún no ha creado la partida.' : (err.type || err))));
   });
@@ -10254,9 +10375,11 @@ function netHostData(m, g) {
     g.char = m.c; if (m.vw) g.gview = { w: m.vw, h: m.vh };
     if (P && game && me && state !== 'menu' && state !== 'gameover' && state !== 'dead') spawnGuest(g);
   } else if (m.k === 'leave') { removeGuest(g.idx); g.char = null; }
-  else if (m.k === 'pi') netSendTo(g, { k: 'po', t: m.t });
+  else if (m.k === 'pi') { if (!(g.fast && sendFast(g.fast, { k: 'po', t: m.t }))) netSendTo(g, { k: 'po', t: m.t }); }
+  else if (m.k === 'rs') { g.first = {}; g.sent = {}; g.last = {}; g.ch = {}; }   // al invitado le falta algo: la próxima foto va completa
   else if (!G) return;
   else if (m.k === 'in') {
+    if (m.sq && G.inp.seq && m.sq < G.inp.seq) return;   // llega tarde (el canal rápido no va en orden): ya hay uno más nuevo
     const ks = G.inp.keys; ks.clear();
     if (m.kk & 1) ks.add('KeyW'); if (m.kk & 2) ks.add('KeyA'); if (m.kk & 4) ks.add('KeyS'); if (m.kk & 8) ks.add('KeyD');
     G.inp.mouse.down = !!m.d; G.inp.aimX = m.ax; G.inp.aimY = m.ay;
@@ -10293,7 +10416,7 @@ function spawnGuest(g) {
   G.level = me.level; G.xpNext = xpFor(G.level); G.pendingUps = me.level - 1;
   G.hurtCd = 2;
   players = players.concat([G]).sort((x, y) => x.idx - y.idx);
-  g.last = {}; g.sent = {}; g.snapN = 0;
+  g.last = {}; g.sent = {}; g.first = {}; g.ch = {}; g.snapN = 0;
   netSendTo(g, propsMsg(false));
   sendPlayerList();
   addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
@@ -10312,15 +10435,18 @@ function removeGuest(idx, quiet) {
   if (!quiet) sendPlayerList();
 }
 // un "trozo" de una lista: los que el invitado ya tiene solo mandan lo que cambia
+// (cada cosa nueva se manda completa en las 4 primeras fotos: si se pierde o se retrasa una, llega en la siguiente)
+const REDUN = 4;
 function syncOut(list, key, near, full, dyn, g) {
-  const prev = g.sent[key] || new Set(), cur = new Set(), out = [];
+  const first = g.first[key] || (g.first[key] = new Map()), cur = new Set(), out = [];
   for (const o of list) {
     if (o.dead || !near(o)) continue;
     if (o._id === undefined) o._id = ++entSeq;
     cur.add(o._id);
-    out.push(prev.has(o._id) && dyn ? dyn(o) : full(o));
+    let f0 = first.get(o._id); if (f0 === undefined) { f0 = g.snapN; first.set(o._id, f0); }
+    out.push(g.snapN - f0 >= REDUN && dyn ? dyn(o) : full(o));
   }
-  g.sent[key] = cur;
+  for (const id of first.keys()) if (!cur.has(id)) first.delete(id);
   return out;
 }
 // efectos que solo se mandan una vez (partículas, golpes, textos...): se recogen una vez por envío para todos los invitados
@@ -10328,12 +10454,13 @@ function freshOf(list) { const out = []; for (const o of list) { if (o._s) conti
 function newOnly(list, near, fn) { const out = []; for (const o of list) if (near(o)) out.push(fn(o)); return out; }
 const ENEMY_SKIP = new Set(['t', 'carry']);
 function playerDelta(Q, full, g) {
-  const pk = pack(Q), last = g.last[Q.idx] || (g.last[Q.idx] = {}), d = {};
+  const pk = pack(Q), last = g.last[Q.idx] || (g.last[Q.idx] = {}), ch = g.ch[Q.idx] || (g.ch[Q.idx] = {}), d = {};
   delete pk.x; delete pk.y;   // la posición va aparte en cada foto
   pk.upgJson = JSON.stringify(Q.upgrades);
   for (const k in pk) {
     const v = pk[k], sv = v !== null && typeof v === 'object' ? JSON.stringify(v) : v;
-    if (full || last[k] !== sv) { d[k] = v; last[k] = sv; }
+    if (last[k] !== sv) { last[k] = sv; ch[k] = g.snapN; }
+    if (full || g.snapN - (ch[k] === undefined ? -99 : ch[k]) < REDUN) d[k] = v;   // lo que ha cambiado se repite unas fotos
   }
   return d;
 }
@@ -10348,13 +10475,15 @@ function enemyDyn(e) {
   return q;
 }
 function netSnapshot(g, F) {
-  const G = players.find(q => q.idx === g.idx), full = g.snapN++ % 60 === 0;
+  const G = players.find(q => q.idx === g.idx), full = ++g.snapN % 60 === 1;
   const vx = G ? G.x : me.x, vy = G ? G.y : me.y, hw = g.gview.w / 2 + 160, hh = g.gview.h / 2 + 160;
   const near = (o, m) => Math.abs(o.x - vx) < hw + (m || 0) && Math.abs(o.y - vy) < hh + (m || 0);
   const oi = o => o.o ? o.o.idx : 0;
   // partículas nuevas (con un límite para no saturar la conexión)
   let pa = newOnly(F.pa, o => near(o), q => [r1(q.x), r1(q.y), r1(q.vx), r1(q.vy), +q.life.toFixed(2), q.color, Math.round(q.size)]);
-  if (pa.length > 70) pa = pa.filter((_, i) => i % Math.ceil(pa.length / 70) === 0);
+  if (pa.length > 50) pa = pa.filter((_, i) => i % Math.ceil(pa.length / 50) === 0);
+  let bs = newOnly(F.bs, o => near({ x: o[0], y: o[1] }), q => q);   // explosiones de partículas: el invitado las crea él mismo
+  if (bs.length > 40) bs = bs.slice(-40);
   let tx = newOnly(F.tx, o => near(o), q => [r1(q.x), r1(q.y), q.txt, q.color, q.size, q.bold ? 1 : 0, +q.life.toFixed(2)]);
   if (tx.length > 30) tx = tx.slice(-30);
   const sf = g.sfx || []; g.sfx = [];
@@ -10363,7 +10492,7 @@ function netSnapshot(g, F) {
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
   const moving = z => z.follow || z.vx || z.type === 'tornado';
   return {
-    k: 's', t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
+    k: 's', n: g.snapN, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2)] : null,
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
@@ -10377,14 +10506,14 @@ function netSnapshot(g, F) {
     bu: syncOut(bullets, 'bu', o => near(o, 60), b => Object.assign(pick(b, BU_FULL), { _id: b._id, oi: oi(b) }),
       b => b.homing || b.boomer || b.bounce ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0] : b._id, g),
     zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) || z.shell || z.block ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2), r1(z.hp || 0)] : z._id, g),
-    eb: syncOut(ebullets, 'eb', o => near(o), b => [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0], b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id, g),
+    eb: syncOut(ebullets, 'eb', o => near(o), b => ({ _id: b._id, q: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0] }), b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id, g),
     ge: gems.filter(g => near(g)).slice(0, 150).map(g => [r1(g.x), r1(g.y), g.v]),
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
     wa: walls.map(w => Object.assign(pack(w), { oi: oi(w) })),
     al: allies.map(al => Object.assign(pack(al), { cid: al.c.id, oi: oi(al) })),
     mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1)]),
     hz: hazards.filter(h => near(h, 400)).map(h => pack(h)),
-    pa,
+    pa, bs,
     ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
     bl: newOnly(F.bl, o => near(o.pts[o.pts.length - 1]), q => ({ pts: q.pts.map(p => [r1(p.x), r1(p.y)]), life: q.life, dark: q.dark ? 1 : 0, needle: q.needle ? 1 : 0, red: q.red ? 1 : 0 })),
     tx,
@@ -10400,12 +10529,14 @@ function netHostTick(dt) {
   net.sendT -= dt;
   if (net.sendT > 0) return;
   net.sendT = net.peers.length >= 3 ? 0.05 : 1 / 30;
-  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts) };
+  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts), bs: net.bursts || [] };
+  net.bursts = [];
   for (const g of net.peers) {
     if (!g.conn.open || !players.some(q => q.idx === g.idx)) continue;
-    const dc = g.conn.dataChannel;
+    const ch = g.fast && g.fast.open ? g.fast : g.conn, dc = ch.dataChannel;
     if (dc && dc.bufferedAmount > 150000) continue;   // su conexión va atascada: mejor saltarse esta foto que acumular retraso
-    netSendTo(g, netSnapshot(g, F));
+    const sn = netSnapshot(g, F);
+    if (!(g.fast && sendFast(g.fast, compactSnap(sn, sn.vc[0], sn.vc[1])))) netSendTo(g, sn);   // si es enorme o no hay canal rápido, por el normal
   }
 }
 // guarda los sonidos para el invitado
@@ -10453,9 +10584,13 @@ function netGuestData(m) {
       if (prev) return prev;
       const o = makePlayer(CHARS.find(c => c.id === q.ch) || CHARS[0], WORLD.w / 2, WORLD.h / 2); o.idx = q.i; initPlayerExtras(o); return o;
     });
-    game.waiting = false;
+    game.waiting = false; net.lastN = undefined; net.known = {};
   }
-  else if (m.k === 's') { if (state === 'netguest' && !game.waiting) netApply(m); }
+  else if (m.k === 's') {
+    if (state !== 'netguest' || game.waiting) return;
+    if (m.n !== undefined) { if (net.lastN !== undefined && m.n <= net.lastN && net.lastN - m.n < 500) return; net.lastN = m.n; }   // foto vieja que llega tarde: fuera
+    netApply(m);
+  }
   else if (m.k === 'lu') { if (state === 'netguest') { sfx('level'); mouse.down = false; showCards(m.d, i => { netSend({ k: 'pick', i }); showWaiting('Esperando…'); }); } }
   else if (m.k === 'luw') { if (state === 'netguest') showWaiting('Tu compañero está eligiendo su mejora. La partida sigue cuando termine.'); }
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
@@ -10463,14 +10598,23 @@ function netGuestData(m) {
   else if (m.k === 'over') { if (state === 'netguest') { const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); goMenu(); netStatus(`La partida ha terminado (oleada ${m.w}, ${fmtTime(m.t)}). Has ganado ${got} monedas. Sigues conectado: elige personaje para la siguiente.`); } }
 }
 // recibe una lista: los nuevos llegan completos y los que ya estaban solo con lo que cambia
-function syncIn(oldList, arr, make, upd) {
+// el invitado recuerda unos segundos todo lo que ha visto, por si una foto llega desordenada
+function syncIn(oldList, arr, make, upd, key) {
   const map = new Map(); for (const o of oldList) map.set(o._id, o);
+  const kn = key ? ((net.known || (net.known = {}))[key] || (net.known[key] = new Map())) : null, now = nowS();
+  const find = id => { let o = map.get(id); if (!o && kn) { const c = kn.get(id); if (c) o = c.o; } return o; };
   const out = [];
+  let miss = 0;
   for (const q of arr) {
-    if (typeof q === 'number') { const o = map.get(q); if (o) out.push(o); }   // sigue igual
-    else if (Array.isArray(q)) { const o = map.get(q[0]); if (o) { upd(o, q); out.push(o); } }
-    else { const old = map.get(q._id); out.push(make(q, old)); }
+    if (typeof q === 'number') { const o = find(q); if (o) out.push(o); else miss++; }   // sigue igual
+    else if (Array.isArray(q)) { const o = find(q[0]); if (o) { upd(o, q); out.push(o); } else miss++; }
+    else { const old = find(q._id); out.push(make(q, old)); }
   }
+  if (kn) {
+    for (const o of out) kn.set(o._id, { o, t: now });
+    if (Math.random() < 0.05) for (const [id, c] of kn) if (now - c.t > 3) kn.delete(id);
+  }
+  if (miss) { net.miss = (net.miss || 0) + miss; if (net.miss > 20 && !(net.rsT > now)) { net.rsT = now + 2; net.miss = 0; netSend({ k: 'rs' }); } }
   return out;
 }
 const ownerOf = q => players.find(p => p.idx === q.oi) || players[0];
@@ -10523,11 +10667,11 @@ function netApply(sn) {
     const f = q[4]; let i = 5;
     e.hp = e.maxHp * q[3] / 1000; e.flash = f & 1 ? 0.05 : 0; e.stun = f & 2 ? 1 : 0; e.slow = f & 4 ? 1 : 0; e.frozen = f & 8 ? 1 : 0; e.ghostly = !!(f & 16); e.shootT = f & 32 ? 0.1 : 1; e.charm = f & 64 ? 1 : 0;
     e.scared = f & 1024 ? 1 : 0; e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0;
-  });
+  }, 'en');
   const setB = (b, q) => { b.x0 = q[1]; b.y0 = q[2]; b.vx = q[3]; b.vy = q[4]; b.t0 = sn.t; if (q.length > 5) b.ret = !!q[5]; };
-  bullets = syncIn(bullets, sn.bu, q => Object.assign(q, { o: ownerOf(q), hit: [], x0: q.x, y0: q.y, t0: sn.t }), setB);
-  zones = syncIn(zones, sn.zo, q => Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; });
-  ebullets = syncIn(ebullets, sn.eb, q => ({ _id: q[0], x: q[1], y: q[2], x0: q[1], y0: q[2], t0: sn.t, vx: q[3], vy: q[4], color: q[5], r: q[6], arrow: !!q[7] }), setB);
+  bullets = syncIn(bullets, sn.bu, (q, old) => old && old.x0 !== undefined ? old : Object.assign(q, { o: ownerOf(q), hit: [], x0: q.x, y0: q.y, t0: sn.t }), setB, 'bu');
+  zones = syncIn(zones, sn.zo, (q, old) => old ? Object.assign(old, q, { o: ownerOf(q) }) : Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; }, 'zo');
+  ebullets = syncIn(ebullets, sn.eb, (q, old) => old || ({ _id: q._id, x: q.q[0], y: q.q[1], x0: q.q[0], y0: q.q[1], t0: sn.t, vx: q.q[2], vy: q.q[3], color: q.q[4], r: q.q[5], arrow: !!q.q[6] }), setB, 'eb');
   gems = sn.ge.map(g => ({ x: g[0], y: g[1], v: g[2] }));
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
   walls = sn.wa.map(w => Object.assign(w, { o: ownerOf(w) }));
@@ -10537,6 +10681,7 @@ function netApply(sn) {
   const fewFx = OPT.fx === 'bajo' || autoFew;
   sn.pa.forEach((q, i) => { if (!fewFx || i % 2 === 0) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] }); });
   if (particles.length > 1200) particles.splice(0, particles.length - 1200);
+  if (sn.bs) for (const q of sn.bs) burstLocal(q[0], q[1], q[2], q[3], q[4], q[5]);
   for (const q of sn.ri) rings.push({ x: q[0], y: q[1], r: 0, max: q[2], color: q[3], life: q[4], t: q[5] });
   for (const q of sn.bl) bolts.push({ pts: q.pts.map(p2 => ({ x: p2[0], y: p2[1] })), t: 0, life: q.life, dark: !!q.dark, needle: !!q.needle, red: !!q.red });
   for (const q of sn.tx) addText(q[0], q[1], q[2], q[3], q[4], !!q[5], q[6]);
@@ -10655,10 +10800,11 @@ setInterval(() => {
   net.seq = (net.seq || 0) + 1;
   (net.hist || (net.hist = [])).push({ n: net.seq, x: me.x, y: me.y });
   if (net.hist.length > 60) net.hist.shift();
-  netSend({ k: 'in', sq: net.seq, kk, ax: Math.round(me.aimX), ay: Math.round(me.aimY), d: mouse.down ? 1 : 0, vw: VW, vh: VH, pg: Math.round(net.ping || 0), lc: Math.round(INTERP * 1000) });
+  const im = { k: 'in', sq: net.seq, kk, ax: Math.round(me.aimX), ay: Math.round(me.aimY), d: mouse.down ? 1 : 0, vw: VW, vh: VH, pg: Math.round(net.ping || 0), lc: Math.round(INTERP * 1000) };
+  if (!(net.fast && sendFast(net.fast, im))) netSend(im);
 }, 40);
 // ping: el invitado pregunta cada segundo cuánto tarda la respuesta
-setInterval(() => { if (net.role === 'guest' && netOn()) netSend({ k: 'pi', t: performance.now() }); }, 1000);
+setInterval(() => { if (net.role === 'guest' && netOn()) { const m = { k: 'pi', t: performance.now() }; if (!(net.fast && sendFast(net.fast, m))) netSend(m); } }, 1000);
 
 // =============================================================== bucle principal
 let lastT = performance.now(), frameAvg = 1 / 60, autoFew = false;
@@ -10692,6 +10838,7 @@ window.__asedio = {
   release: () => releaseAbility(), withPlayer: (q, f) => withPlayer(q, f),
   spawnItem: k => spawnItemNear(k, P.x + 60, P.y), kill: e => killEnemy(e), giveXp: v => gainXp(v), startBoss: () => { game.wave = Math.max(game.wave, BOSS_EVERY - 1); nextWave(); },
   spawn: (type, dx, dy) => spawnEnemy(type, { x: P.x + dx, y: P.y + dy }), useAbility: () => useAbility(), useUlt: () => useUlt(),
+  bin: BIN, compact: (sn) => compactSnap(sn, sn.vc[0], sn.vc[1]), snapOf: g => netSnapshot(g, { pa: [], tx: [], ri: [], bl: [], sl: [], de: [], mk: [], gh: [], bs: [] }),
   chars: CHARS.map(c => c.id), avatar: (cv2, id, x, y, a, o) => { withCtx(cv2.getContext('2d'), () => drawAvatar(CHARS.find(c => c.id === id), x, y, a, Object.assign({ t: 1.3 }, o || {}))); },
   portal: () => { spawnPortal(); return game.portal; }, get biome() { return curBiome; }, travel: to => travelTo(to), setEra: e => { curEra = e; }, get props() { return props; }, get doors() { return mapDoors; }, toggleDoor: () => toggleDoorNear(), get era() { return curEra; }, get world() { return WORLD; }, get walls2() { return mapWalls; },
   gallery: (cv2, ang, sc) => { const g = cv2.getContext('2d'); g.fillStyle = '#3f4a3a'; g.fillRect(0, 0, cv2.width, cv2.height); withCtx(g, () => CHARS.forEach((c, i) => { const x = 70 + (i % 9) * 120, y = 70 + Math.floor(i / 9) * 130; drawAvatar(c, x, y, ang, { t: 1.3, scale: sc }); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText(c.name, x, y + 58); })); },
