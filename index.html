@@ -702,9 +702,9 @@ const CHARS = [
     ability: { name: 'Danza del agua', cd: 6, desc: 'Fluyes como el agua hacia donde apuntas cortando a todos los que atraviesas. No te dañan mientras.' },
     ult: { name: 'Dragón de agua', desc: '3 s convertido en un dragón de agua: arrasas a toda velocidad siguiendo el ratón y al final estallas en una gran ola.' } },
   { id: 'capitan', name: 'Capitán', weapon: 'Hojas dobles y ganchos', kind: 'melee', style: 'blade', color: '#cbd5e1', body: '#78350f', sound: 'sword',
-    desc: 'Soldado de élite con dos hojas y un equipo de ganchos con gas. Se engancha a donde apunta, sale disparado y al llegar gira cortando todo a su alrededor.',
+    desc: 'Soldado de élite con dos hojas y un equipo de ganchos con gas. Se balancea por el mapa enganchado a sus cables y, si ataca mientras vuela, se lanza girando y cortando todo a su alrededor.',
     bars: [0.7, 0.95, 0.9, 0.65], hp: 105, speed: 245, r: 14, dmg: 12, fireRate: 3.4, reach: 92, arc: 2.0, knock: 6,
-    ability: { name: 'Gancho', cd: 2.5, desc: 'Lanza el gancho donde apuntas y sales disparado hacia allí; al llegar das un giro cortante. No te dañan mientras vuelas.' },
+    ability: { name: 'Ganchos', cd: 0.3, desc: 'Mantén clic derecho para engancharte y balancearte con el gas (cuanto más tiempo, más rápido). Si atacas mientras te balanceas, sales disparado hacia donde apuntas y das un giro cortante.' },
     ult: { name: 'Huracán de acero', desc: '5 s saltando con los ganchos de enemigo en enemigo y cortándolos en espiral.' } },
   { id: 'verdugo', name: 'Verdugo', weapon: 'Superescopeta', kind: 'gun', color: '#16a34a', body: '#3f6212', bullet: '#fde68a', bstyle: 'tracer', sound: 'shotgun',
     desc: 'Guerrero acorazado y furioso con una escopeta de dos cañones brutal. Los enemigos muy heridos brillan: si te acercas a ellos, los ejecutas al instante y te curas.',
@@ -745,7 +745,7 @@ const CHARS = [
     ability: { name: 'Ñam ñam', cd: 5, desc: 'Te lanzas hacia donde apuntas mordiendo todo lo que pillas.' },
     ult: { name: 'Superpastilla', desc: '8 s: los enemigos se vuelven azules, huyen de ti asustados y, si los tocas, te los comes de un bocado.' } },
   { id: 'remolino', name: 'Remolino', weapon: 'Giro', kind: 'melee', style: 'blade', color: '#f97316', body: '#ea580c', sound: 'spin',
-    desc: 'Marsupial naranja con vaqueros que ataca girando como un tornado. Cada enemigo le da una fruta; cada 30 frutas consigue una máscara que le protege de un golpe. Con 3 máscaras se vuelve invencible un rato.',
+    desc: 'Marsupial naranja con vaqueros. Su ataque es girar como un tornado: todo lo que toca sale volando. Cada enemigo le da una fruta; cada 30 frutas consigue una máscara que le protege de un golpe. Con 3 máscaras se vuelve invencible un rato.',
     bars: [0.8, 0.9, 0.8, 0.55], hp: 110, speed: 245, r: 15, dmg: 14, fireRate: 2.2, reach: 78, arc: 6.28, knock: 22,
     ability: { name: 'Caja de TNT', cd: 6, desc: 'Lanza una caja de TNT donde apuntas: tras 3 s explota y destroza todo alrededor.' },
     ult: { name: 'Supertornado', desc: '6 s girando sin parar: más rápido, no te dañan y destrozas a todos los que tocas. Además ganas una máscara.' } },
@@ -754,6 +754,11 @@ const CHARS = [
     bars: [0.9, 0.7, 0.9, 0.65], hp: 150, speed: 215, r: 17, dmg: 22, fireRate: 1.8, reach: 102, arc: 1.7, knock: 18,
     ability: { name: 'Lanzar / llamar el hacha', cd: 0.4, desc: 'Lanza el hacha: congela a quien golpea y se queda clavada. Pulsa otra vez para que vuelva a tu mano cortando a todos por el camino.' },
     ult: { name: 'Furia espartana', desc: '8 s de furia con espadas encadenadas de fuego: golpes enormes a tu alrededor que queman y te curan.' } },
+  { id: 'hermano', name: 'Hermano', weapon: 'Puños y palmadas', kind: 'melee', style: 'punch', color: '#f59e0b', body: '#1f2937', sound: 'punch',
+    desc: 'Luchador enorme con coleta y una cicatriz. Puñetazos brutales que a veces sueltan un destello oscuro. Al dar una palmada, intercambia su sitio con un enemigo.',
+    bars: [0.95, 0.7, 0.92, 0.6], hp: 160, speed: 220, r: 18, dmg: 24, fireRate: 1.9, reach: 92, arc: 1.4, knock: 30,
+    ability: { name: 'Palmada', cd: 2.5, desc: 'Da una palmada y cambia tu sitio con el enemigo más cercano a donde apuntas: aturdes a los que hay alrededor al aparecer y tu siguiente puñetazo es un destello oscuro seguro.' },
+    ult: { name: 'Mejor amigo', desc: '6 s dando palmadas sin parar: saltas de enemigo en enemigo y a cada uno le das un destello oscuro.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -1008,7 +1013,7 @@ Object.assign(LEGENDARY, {
 });
 Object.assign(LEGENDARY, {
   respiro:  { id: 'leg', name: 'Danza del dios del fuego', desc: 'Tu respiración pasa a ser de fuego: +30 % de daño, todos los tajos lanzan una ola de fuego y queman.', apply: () => { P.sunBreath = true; P.wDmg += 0.3; } },
-  capitan:  { id: 'leg', name: 'El soldado más fuerte', desc: 'El giro al llegar hace el doble de daño y el gancho se recarga el doble de rápido.', apply: () => { P.strongest = true; P.abCdMult *= 0.5; } },
+  capitan:  { id: 'leg', name: 'El soldado más fuerte', desc: 'El giro cortante hace el doble de daño y mientras te balanceas no te dañan.', apply: () => { P.strongest = true; P.spiderSense = true; } },
   verdugo:  { id: 'leg', name: 'Rasgar y desgarrar', desc: 'Puedes ejecutar a los enemigos con menos del 40 % de vida y cada ejecución te cura el doble.', apply: () => { P.ripTear = true; } },
   huesos:   { id: 'leg', name: 'Ojo que brilla', desc: 'Esquivas el 70 % de los golpes y cada vez que esquivas lanzas huesos a tu alrededor.', apply: () => { P.badTime = true; } },
   karateka: { id: 'leg', name: 'Instinto oscuro', desc: 'La bola de energía es de fuego oscuro: más grande, atraviesa a todos y quema. Las técnicas se recargan antes.', apply: () => { P.darkChi = true; P.abCdMult *= 0.6; } },
@@ -1021,7 +1026,15 @@ Object.assign(LEGENDARY, {
   remolino:  { id: 'leg', name: 'Máscara legendaria', desc: 'Consigues máscaras el doble de rápido y la invencibilidad dura el doble.', apply: () => { P.maskFast = 2; } },
   espartano: { id: 'leg', name: 'Fantasma de Esparta', desc: 'El hacha congela en área al clavarse y la furia dura el doble.', apply: () => { P.ghostSparta = true; } },
 });
+Object.assign(LEGENDARY, {
+  hermano: { id: 'leg', name: 'Ritmo perfecto', desc: 'La palmada se recarga el doble de rápido y al aparecer suelta un destello oscuro a tu alrededor.', apply: () => { P.abCdMult *= 0.5; P.clapFlash = true; } },
+});
 Object.assign(PERKS, {
+  hermano: [
+    { id: 'puño', name: 'Puños de acero', max: 3, desc: '+25 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'palmada', name: 'Palmada rápida', max: 2, desc: 'La palmada se recarga un 25 % antes y llega más lejos.', apply: () => { P.abCdMult *= 0.75; P.clapRange = (P.clapRange || 1) + 0.3; } },
+    { id: 'destello', name: 'Chispa negra', max: 3, desc: '+8 % de probabilidad de destello oscuro.', apply: () => { P.flashChance = (P.flashChance || 0.12) + 0.08; } },
+  ],
   taladro: [
     { id: 'broca', name: 'Broca dura', max: 3, desc: '+25 % de daño del taladro.', apply: () => { P.wDmg += 0.25; } },
     { id: 'espiral', name: 'Espíritu luchador', max: 2, desc: 'El poder espiral crece un 50 % más rápido.', apply: () => { P.spiralRate = (P.spiralRate || 1) + 0.5; } },
@@ -1054,7 +1067,7 @@ Object.assign(PERKS, {
   ],
   capitan: [
     { id: 'hojas', name: 'Hojas nuevas', max: 3, desc: '+25 % de daño de las hojas.', apply: () => { P.wDmg += 0.25; } },
-    { id: 'gas', name: 'Más gas', max: 2, desc: 'El gancho se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'gas', name: 'Más gas', max: 2, desc: 'Coges velocidad un 25 % más rápido al balancearte.', apply: () => { P.swingPow = (P.swingPow || 1) + 0.25; } },
     { id: 'giro', name: 'Giro amplio', max: 2, desc: 'El giro al llegar alcanza un 25 % más lejos.', apply: () => { P.spinBig = (P.spinBig || 1) + 0.25; } },
   ],
   verdugo: [
@@ -1493,7 +1506,7 @@ const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, ch
   prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
   armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000, infinito: 1100,
   respiro: 900, capitan: 950, verdugo: 1000, huesos: 900, karateka: 900, minero: 950,
-  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050 };
+  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -2152,6 +2165,9 @@ function meleeSwing() {
   if (c.id === 'taladro') return drillAttack();
   if (c.id === 'espartano') return spartanAttack();
   if (c.id === 'come') return chompAttack();
+  if (c.id === 'hermano') return brotherPunch();
+  if (c.id === 'remolino') return spinAttack();
+  if (c.id === 'capitan' && (P.web || Math.hypot(P.svx || 0, P.svy || 0) > 300)) return swingDash();
   if (c.id === 'boxeador' && P.curse > 0) {    // forma maldita: lanza cortes hacia delante
     P.swing = -P.swing;
     bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle + P.swing * 0.06, 820, c.dmg * 1.4 * P.wDmg, {
@@ -2240,7 +2256,7 @@ function useAbility() {
   if (P && P.c.id === 'mercenario' && state === 'playing') { P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }
   if (P && P.c.id === 'forjadora' && state === 'playing') { if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
   if (P && P.c.id === 'mancha' && state === 'playing') { P.diveHold = true; return; }   // mantener para bucear en la pintura
-  if (P && P.c.id === 'aracnido' && state === 'playing') { webAttach(); return; }   // mantener para balancearse
+  if (P && (P.c.id === 'aracnido' || P.c.id === 'capitan') && state === 'playing' && !P.zip) { webAttach(); return; }   // mantener para balancearse
   if (P && P.c.id === 'gloton' && state === 'playing') { P.inhale = true; return; }   // mantener para aspirar
   if (P && P.c.id === 'minero' && state === 'playing') { P.building = true; P.buildT = 0; return; }   // mantener para construir
   if (P && P.c.id === 'tahur' && P.slotSpin) return;
@@ -2421,6 +2437,8 @@ function useAbility() {
     sfx('throw');
   } else if (id === 'espartano') {
     axeAbility();
+  } else if (id === 'hermano') {
+    clapSwap(m.x, m.y);
   } else if (id === 'respiro') {
     P.rush = { t: 0.45, total: 0.45, hitT: new Map(), dmg: 45, color: '#38bdf8', speed: 980, water: true };
     sfx('dash'); sfx('whistle');
@@ -2572,6 +2590,8 @@ function useUlt() {
     sfx('jackpot');
   } else if (id === 'remolino') {
     P.tornado = 6; P.masks = Math.min(3, (P.masks || 0) + 1); sfx('spin');
+  } else if (id === 'hermano') {
+    P.bestFriend = { t: 6, acc: 0 }; addText(P.x, P.y - 50, '¡¡HERMANO!!', '#f59e0b', 24, true, 1.2);
   } else if (id === 'espartano') {
     P.rage = 8 * (P.ghostSparta ? 2 : 1); if (P.axeState !== 'hand') { P.axeState = 'hand'; P.axeHit = null; }
     rings.push({ x: P.x, y: P.y, r: 0, max: 200, t: 0, life: 0.5, color: '#f97316' }); game.shake = 12; sfx('punch');
@@ -3491,6 +3511,20 @@ function updateCharExtras(dt) {
   if (P.chomp > 0) P.chomp -= dt;
   if (P.aku > 0) { P.aku -= dt; if (Math.random() < 0.6) particles.push({ x: P.x + rand(-16, 16), y: P.y + rand(-16, 16), vx: 0, vy: -40, t: 0, life: 0.4, color: Math.random() < 0.5 ? '#fde047' : '#22c55e', size: 4 }); }
   if (P.rage > 0) P.rage -= dt;
+  if (P.spinT > 0) {   // giro de Remolino
+    P.spinT -= dt; P.spinAcc += dt;
+    if (P.spinAcc >= 0.2 && P.spinHits > 1) { P.spinAcc = 0; P.spinHits--; spinHit(); }
+    if (Math.random() < 0.8) { const a = Math.random() * TAU, r = rand(20, 70); particles.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: -Math.sin(a) * 260, vy: Math.cos(a) * 260, t: 0, life: 0.2, color: Math.random() < 0.5 ? '#fdba74' : '#fef3c7', size: 3 }); }
+  }
+  if (P.bestFriend) {   // mejor amigo: palmadas encadenadas
+    const bf = P.bestFriend; bf.t -= dt; bf.acc -= dt;
+    if (bf.acc <= 0) {
+      bf.acc = 0.4;
+      const pool = enemies.filter(e => !e.dead && e.charm > 0 === false && d2(e.x, e.y, P.x, P.y) < 560 * 560);
+      if (pool.length) { const e = pool[Math.floor(Math.random() * pool.length)]; swapWith(e); const hits = enemies.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 110 * 110); if (hits.length) blackFlash(hits, 110 * P.wDmg); addText(P.x, P.y - 30, '¡PLAS!', '#fde68a', 16, true, 0.4); }
+    }
+    if (bf.t <= 0) P.bestFriend = null;
+  }
   if (P.giga) {   // taladro gigante
     const g2 = P.giga; g2.t -= dt; g2.tick -= dt;
     const L = 380 + Math.min(P.spiralInf ? 600 : 300, (P.spiral || 0) * 0.6), W = 110 + Math.min(120, (P.spiral || 0) * 0.15);
@@ -3817,6 +3851,57 @@ function gainMask() {
   P.masks = (P.masks || 0) + 1;
   if (P.masks >= 3 && !(P.aku > 0)) { P.aku = 6 * (P.maskFast || 1); P.masks = 1; banner('¡MÁSCARA DE TRES PLUMAS!', '¡Invencible!'); sfx('jackpot'); }
   else { addText(P.x, P.y - 50, '¡Máscara!', '#fde047', 16, true, 0.9); sfx('coin'); }
+}
+// ---- Hermano: palmadas que cambian el sitio
+function clapSwap(tx, ty) {
+  const R = 520 * (P.clapRange || 1);
+  let best = null, bd = 1e12;
+  for (const e of enemies) { if (e.dead || e.charm > 0 || d2(e.x, e.y, P.x, P.y) > R * R) continue; const q = d2(e.x, e.y, tx, ty); if (q < bd) { bd = q; best = e; } }
+  addText(P.x, P.y - 40, '¡PLAS!', '#fde68a', 18, true, 0.5); sfx('punch');
+  rings.push({ x: P.x, y: P.y, r: 0, max: 50, t: 0, life: 0.25, color: '#fde68a' });
+  if (!best) { P.abCd = 0.4; return; }
+  swapWith(best);
+}
+function swapWith(e) {
+  const ox = P.x, oy = P.y;
+  P.x = clamp(e.x, P.r, WORLD.w - P.r); P.y = clamp(e.y, P.r, WORLD.h - P.r);
+  if (e.type !== 'jefe') { e.x = ox; e.y = oy; stun(e, 1); }
+  pushOutSolids(P);
+  ghosts.push({ x: ox, y: oy, a: P.angle, t: 0, life: 0.3 });
+  for (const q of [{ x: ox, y: oy }, { x: P.x, y: P.y }]) { rings.push({ x: q.x, y: q.y, r: 0, max: 70, t: 0, life: 0.3, color: '#f59e0b' }); for (let k = 0; k < 8; k++) { const a = k * TAU / 8; particles.push({ x: q.x, y: q.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, t: 0, life: 0.3, color: '#fde68a', size: 3 }); } }
+  for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, P.x, P.y) < 110 * 110) stun(o, 0.6);
+  P.sureFlash = true; P.hurtCd = Math.max(P.hurtCd, 0.35);
+  if (P.clapFlash) { const hits = enemies.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 120 * 120); if (hits.length) blackFlash(hits, 60 * P.wDmg); }
+}
+function brotherPunch() {
+  const c = P.c, range = c.reach * P.reachMult;
+  P.swing = -P.swing;
+  const hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
+  slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.1, range, t: 0, life: 0.16, style: 'punch', flip: P.swing, follow: true });
+  if (hits.length && (P.sureFlash || Math.random() < (P.flashChance || 0.12))) { P.sureFlash = false; blackFlash(hits, c.dmg * 2.5 * P.wDmg); }
+  stats.shots++; sfx('punch');
+  return true;
+}
+// ---- Remolino: su ataque es girar
+function spinAttack() {
+  P.spinT = 0.42; P.spinHits = 2; P.spinAcc = 0;
+  spinHit();
+  sfx('spin');
+  return true;
+}
+function spinHit() {
+  const R = (P.c.reach + 6) * P.reachMult;
+  coneHit(R, TAU, P.c.dmg * P.wDmg, P.c.knock, true);
+  for (const b of ebullets) if (!b.dead && d2(b.x, b.y, P.x, P.y) < (R + 10) ** 2) { b.dead = true; burst(b.x, b.y, '#fdba74', 4, 120, 2); }   // el giro desvía disparos
+  stats.shots++;
+}
+// ---- Capitán: atacar mientras se balancea = lanzarse girando
+function swingDash() {
+  const m = mouseWorld(); let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(Math.max(d, 160), 340) / d;
+  P.web = null; P.svx = 0; P.svy = 0;
+  zipTo(P.x + dx * k2, P.y + dy * k2);
+  P.fireCd = 0.45;
+  return true;
 }
 // ---- Taladro: perfora delante; crece con el poder espiral
 function drillLen() { return 70 + Math.min(P.spiralInf ? 260 : 150, (P.spiral || 0) * 0.35); }
@@ -5062,7 +5147,7 @@ function updatePlayer(dt, prevT) {
   if (P.c.id === 'forjadora' && P.boost > 0 && !P.dash) {   // el coche avanza solo; giras con el ratón
     P.carAng += clamp(angDiff(P.angle, P.carAng), -3.5 * dt, 3.5 * dt);
     P.x = clamp(P.x + Math.cos(P.carAng) * 470 * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + Math.sin(P.carAng) * 470 * dt, P.r, WORLD.h - P.r);
-  } else if (P.c.id === 'aracnido' && !P.dash && !P.rush && spiderMove(dt, mx, my)) {
+  } else if ((P.c.id === 'aracnido' || P.c.id === 'capitan') && !P.dash && !P.rush && !P.zip && spiderMove(dt, mx, my)) {
     // el Arácnido se mueve con inercia
   } else if (!P.dash && !P.rush && !P.zip) {
     const sp = moveSpeed();
@@ -5469,14 +5554,14 @@ function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU
 
 // textura del suelo dibujada una sola vez (hierba seca, piedrecitas y grietas) y repetida
 const BIOMES = {
-  bosque:     { name: 'Bosque perdido', base: '#142019', patches: ['24,44,30', '30,38,26'], grass: ['rgba(84,120,72,.5)', 'rgba(58,90,60,.5)'], pebble: ['#273a2c', '#2c3a30'], cracks: 'rgba(0,0,0,.35)',
-                dark: 0.45, mote: 'firefly', props: { flowers: 26, bush: 30, rock: 12, tree: 44, ruin: 14, bigmush: 18 }, rock: ['#57534e', '#4b5563', '#5b5146'] },
-  desierto:   { name: 'Planeta de arena', base: '#7a5a30', patches: ['150,112,62', '110,80,40'], grass: ['rgba(160,120,60,.35)', 'rgba(120,90,46,.35)'], pebble: ['#9a7646', '#7f5f36'], cracks: 'rgba(80,50,20,.25)',
-                dark: 0.15, mote: 'sand', dunes: true, props: { rock: 18, bones: 10, spice: 22, harvester: 4, wormbones: 3 }, rock: ['#92400e', '#78350f', '#a16207'] },
-  nieve:      { name: 'El Muro', icewall: true, base: '#a9b6c6', patches: ['226,234,242', '150,166,186'], grass: ['rgba(100,116,139,.35)', 'rgba(148,163,184,.4)'], pebble: ['#7d8ea5', '#5f6f86'], cracks: 'rgba(80,100,130,.3)',
-                dark: 0.25, mote: 'snow', props: { pine: 40, rock: 16, tent: 10, tower: 5, barrelfire: 12 }, rock: ['#94a3b8', '#64748b', '#cbd5e1'] },
-  cementerio: { name: 'Pueblo de Halloween', base: '#17121f', patches: ['40,24,52', '24,34,30'], grass: ['rgba(70,60,90,.5)', 'rgba(44,60,48,.5)'], pebble: ['#2a2438', '#30343c'], cracks: 'rgba(0,0,0,.4)',
-                dark: 0.6, mote: 'wisp', props: { grave: 30, deadtree: 22, pumpkin: 40, crookhouse: 9, scarecrow: 8 }, rock: ['#3f3f46', '#44403c', '#52525b'] },
+  bosque:     { name: 'Bosque perdido', grade: 'rgba(60,140,90,.35)', base: '#142019', patches: ['24,44,30', '30,38,26'], grass: ['rgba(84,120,72,.5)', 'rgba(58,90,60,.5)'], pebble: ['#273a2c', '#2c3a30'], cracks: 'rgba(0,0,0,.35)',
+                dark: 0.45, mote: 'firefly', props: { flowers: 42, bush: 48, rock: 19, tree: 70, ruin: 22, bigmush: 29 }, rock: ['#57534e', '#4b5563', '#5b5146'] },
+  desierto:   { name: 'Planeta de arena', grade: 'rgba(255,170,70,.35)', base: '#7a5a30', patches: ['150,112,62', '110,80,40'], grass: ['rgba(160,120,60,.35)', 'rgba(120,90,46,.35)'], pebble: ['#9a7646', '#7f5f36'], cracks: 'rgba(80,50,20,.25)',
+                dark: 0.15, mote: 'sand', dunes: true, props: { rock: 29, bones: 16, spice: 35, harvester: 6, wormbones: 5 }, rock: ['#92400e', '#78350f', '#a16207'] },
+  nieve:      { name: 'El Muro', grade: 'rgba(150,200,255,.35)', icewall: true, base: '#a9b6c6', patches: ['226,234,242', '150,166,186'], grass: ['rgba(100,116,139,.35)', 'rgba(148,163,184,.4)'], pebble: ['#7d8ea5', '#5f6f86'], cracks: 'rgba(80,100,130,.3)',
+                dark: 0.25, mote: 'snow', props: { pine: 64, rock: 26, tent: 16, tower: 8, barrelfire: 19 }, rock: ['#94a3b8', '#64748b', '#cbd5e1'] },
+  cementerio: { name: 'Pueblo de Halloween', grade: 'rgba(140,70,200,.4)', base: '#17121f', patches: ['40,24,52', '24,34,30'], grass: ['rgba(70,60,90,.5)', 'rgba(44,60,48,.5)'], pebble: ['#2a2438', '#30343c'], cracks: 'rgba(0,0,0,.4)',
+                dark: 0.6, mote: 'wisp', props: { grave: 48, deadtree: 35, pumpkin: 64, crookhouse: 14, scarecrow: 13 }, rock: ['#3f3f46', '#44403c', '#52525b'] },
   volcan:     { name: 'Volcán', base: '#1d1311', patches: ['70,24,14', '44,26,22'], grass: ['rgba(120,50,20,.35)', 'rgba(90,40,20,.35)'], pebble: ['#2f231e', '#3d2b23'], cracks: 'rgba(249,115,22,.55)',
                 dark: 0.5, mote: 'ember', props: { lava: 24, rock: 30, deadtree: 12 }, rock: ['#292524', '#3f2e2a', '#1c1917'] },
   ciudad:     { name: 'Ciudad', base: '#2a2d33', patches: ['48,52,60', '36,38,44'], grass: ['rgba(80,90,70,.25)', 'rgba(70,74,80,.3)'], pebble: ['#3a3d44', '#44474f'], cracks: 'rgba(0,0,0,.45)',
@@ -5489,14 +5574,14 @@ const BIOMES = {
                 dark: 0.38, mote: 'sand', maze: true, size: 4400, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
   agencia:    { name: 'Agencia del tiempo', base: '#3a2a1c', patches: ['90,60,30', '60,40,24'], grass: ['rgba(120,80,40,.2)', 'rgba(90,60,30,.2)'], pebble: ['#4a3420', '#3a2a18'], cracks: 'rgba(0,0,0,.3)',
                 dark: 0.3, mote: 'sand', tva: true, size: 1600, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
-  nave:       { name: 'Nave de carga', base: '#22272e', patches: ['44,50,58', '30,34,40'], grass: ['rgba(100,110,120,.12)', 'rgba(80,90,100,.12)'], pebble: ['#2f353d', '#3a414b'], cracks: 'rgba(0,0,0,.4)',
-                dark: 0.62, mote: 'dust', metal: true, ship: true, size: 4400, noBoulders: true, props: { shipcrate: 40, console: 26, egg: 22, cryo: 10, pipes: 30, vent: 30 }, rock: ['#4b5563', '#374151', '#6b7280'] },
-  reino:      { name: 'Reino Champiñón', base: '#3f8f3a', patches: ['90,170,70', '60,130,50'], grass: ['rgba(34,90,30,.5)', 'rgba(120,190,90,.5)'], pebble: ['#4d7c3a', '#5b8f45'], cracks: 'rgba(0,0,0,.1)',
-                dark: 0.08, mote: 'none', noBoulders: true, props: { pipe: 14, qblock: 22, brick: 26, hill: 10, mushhouse: 6, flowers: 20 }, rock: ['#a16207', '#92400e', '#b45309'] },
-  estrella:   { name: 'Estación de combate', base: '#1d2127', patches: ['40,44,52', '28,30,36'], grass: ['rgba(90,100,110,.1)', 'rgba(70,80,90,.1)'], pebble: ['#2a2f37', '#333a44'], cracks: 'rgba(0,0,0,.4)',
-                dark: 0.42, mote: 'none', metal: true, trench: true, noBoulders: true, props: { console: 18, turret: 14, fighter: 8, vent: 34, shipcrate: 16 }, rock: ['#4b5563', '#374151', '#6b7280'] },
-  cubos:      { name: 'Mundo de cubos', base: '#4e7f34', patches: ['92,140,60', '70,112,46'], grass: ['rgba(40,90,30,.4)', 'rgba(100,160,70,.4)'], pebble: ['#5f6b5a', '#6b7280'], cracks: 'rgba(0,0,0,.15)',
-                dark: 0.2, mote: 'none', cubes: true, noBoulders: true, props: { cubetree: 40, cubestone: 18, water: 7, lavapool: 3, cubeflower: 30 }, rock: ['#6b7280', '#57534e', '#78716c'] },
+  nave:       { name: 'Nave de carga', grade: 'rgba(60,160,170,.35)', base: '#22272e', patches: ['44,50,58', '30,34,40'], grass: ['rgba(100,110,120,.12)', 'rgba(80,90,100,.12)'], pebble: ['#2f353d', '#3a414b'], cracks: 'rgba(0,0,0,.4)',
+                dark: 0.62, mote: 'dust', metal: true, ship: true, size: 4400, noBoulders: true, props: { shipcrate: 64, console: 42, egg: 35, cryo: 16, pipes: 48, vent: 48 }, rock: ['#4b5563', '#374151', '#6b7280'] },
+  reino:      { name: 'Reino Champiñón', grade: 'rgba(255,240,150,.3)', base: '#3f8f3a', patches: ['90,170,70', '60,130,50'], grass: ['rgba(34,90,30,.5)', 'rgba(120,190,90,.5)'], pebble: ['#4d7c3a', '#5b8f45'], cracks: 'rgba(0,0,0,.1)',
+                dark: 0.08, mote: 'none', noBoulders: true, props: { pipe: 22, qblock: 35, brick: 42, hill: 16, mushhouse: 10, flowers: 32 }, rock: ['#a16207', '#92400e', '#b45309'] },
+  estrella:   { name: 'Estación de combate', grade: 'rgba(80,120,200,.35)', base: '#1d2127', patches: ['40,44,52', '28,30,36'], grass: ['rgba(90,100,110,.1)', 'rgba(70,80,90,.1)'], pebble: ['#2a2f37', '#333a44'], cracks: 'rgba(0,0,0,.4)',
+                dark: 0.3, mote: 'none', metal: true, trench: true, noBoulders: true, props: { console: 29, turret: 22, fighter: 13, vent: 54, shipcrate: 26 }, rock: ['#4b5563', '#374151', '#6b7280'] },
+  cubos:      { name: 'Mundo de cubos', grade: 'rgba(255,240,180,.25)', base: '#4e7f34', patches: ['92,140,60', '70,112,46'], grass: ['rgba(40,90,30,.4)', 'rgba(100,160,70,.4)'], pebble: ['#5f6b5a', '#6b7280'], cracks: 'rgba(0,0,0,.15)',
+                dark: 0.2, mote: 'none', cubes: true, noBoulders: true, props: { cubetree: 64, cubestone: 29, water: 11, lavapool: 5, cubeflower: 48 }, rock: ['#6b7280', '#57534e', '#78716c'] },
 };
 let curEra = 'oficina';
 function setWorldSize() { const sz = (BIOMES[curBiome] || {}).size || 3200; WORLD.w = WORLD.h = sz; }
@@ -6325,6 +6410,7 @@ function drawProps(cx, cy) {
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
     if (x < -S || y < -S || x > VW + S || y > VH + S) continue;
     ctx.drawImage(sp.cv, x - S / 2, y - S / 2, S, S);
+    if (PROP_ANIM[p.kind]) propAnim(p, x, y, S);
   }
 }
 function drawCanopies(cx, cy) {
@@ -6370,9 +6456,203 @@ function drawLighting(cx, cy) {
     for (let d = 0; d < bm.len; d += 110) L(P.x + Math.cos(bm.ang) * d, P.y + Math.sin(bm.ang) * d, 240, 0.9);
   }
   if (game.boss && !game.boss.dead) L(game.boss.x, game.boss.y, 260, 0.6);
+  for (const Q of players) if (Q !== P && !Q.dead) L(Q.x, Q.y, 320, 0.8);
+  const glows = [];
+  for (const p of props) {   // decorados que dan luz (fuego, calabazas, consolas...)
+    const lp = PROP_LIGHT[p.kind]; if (!lp || (p.kind === 'bigmush' && p.v % 2 === 0)) continue;
+    const sx = p.x - cx, sy = p.y - cy; if (sx < -lp[0] || sy < -lp[0] || sx > VW + lp[0] || sy > VH + lp[0]) continue;
+    const fl = 1 - lp[2] * (0.5 + 0.5 * Math.sin(game.t * 9 + p.x * 0.13) * Math.sin(game.t * 5.3 + p.y * 0.07));
+    L(p.x, p.y, lp[0] * 2 * fl, 0.9); glows.push([sx, sy, lp[0] * fl, lp[1]]);
+  }
   lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over';
   ctx.drawImage(lightCv, 0, 0, VW, VH);
+  if (glows.length) {   // halo de color de esas luces
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [x, y, r, col] of glows) { const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},.32)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+    ctx.restore();
+  }
+  const grade = (BIOMES[curBiome] || {}).grade;   // tono de color del mapa
+  if (grade && OPT.fx !== 'bajo' && !autoFew) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = grade; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
 }
+// =============================================================== ambiente vivo de los mapas
+// todo se calcula a partir de la posición y del tiempo, así se ve igual en todos los equipos sin enviar nada
+function cellRnd(i, j, k) { let h = ((i * 73856093) ^ (j * 19349663) ^ (k * 83492791)) >>> 0; return () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }; }
+const BIOME_SEED = k => { let h = 7; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
+function forCells(cx, cy, C, pad, fn) {
+  const i0 = Math.floor((cx - pad) / C), i1 = Math.floor((cx + VW + pad) / C), j0 = Math.floor((cy - pad) / C), j1 = Math.floor((cy + VH + pad) / C), bs = BIOME_SEED(curBiome + (curBiome === 'agencia' ? curEra : ''));
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { if (i < 0 || j < 0 || i * C > WORLD.w || j * C > WORLD.h) continue; fn(i * C, j * C, cellRnd(i, j, bs)); }
+}
+// manchas grandes en el suelo para que no se note la repetición
+function groundBlobs(cx, cy) {
+  const B = BIOMES[curBiome] || BIOMES.bosque; if (!B.patches || curBiome === 'agencia' || OPT.fx === 'bajo') return;
+  forCells(cx, cy, 700, 500, (x, y, r) => {
+    for (let k = 0; k < 2; k++) {
+      const px = x + r() * 700, py = y + r() * 700, rr = 220 + r() * 300, col = r() < 0.5 ? B.patches[0] : B.patches[1], al = 0.18 + r() * 0.2;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g; ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+    }
+    if (curBiome === 'bosque' && r() < 0.5) {   // senderos de tierra
+      ctx.strokeStyle = 'rgba(92,64,38,.28)'; ctx.lineWidth = 34; ctx.lineCap = 'round';
+      let px = x + r() * 700, py = y + r() * 700, a = r() * TAU; ctx.beginPath(); ctx.moveTo(px, py);
+      for (let s2 = 0; s2 < 8; s2++) { a += (r() - 0.5) * 0.8; px += Math.cos(a) * 90; py += Math.sin(a) * 90; ctx.lineTo(px, py); } ctx.stroke();
+    }
+    if (curBiome === 'reino' && r() < 0.6) {   // caminos de baldosas
+      ctx.fillStyle = 'rgba(234,179,8,.35)'; let px = x + r() * 600, py = y + r() * 600; const hz = r() < 0.5;
+      for (let s2 = 0; s2 < 10; s2++) { ctx.fillRect(px, py, 36, 36); ctx.strokeStyle = 'rgba(120,80,10,.4)'; ctx.lineWidth = 2; ctx.strokeRect(px, py, 36, 36); if (hz) px += 40; else py += 40; }
+    }
+    if (curBiome === 'cementerio' && r() < 0.5) {   // caminos de piedra
+      ctx.fillStyle = 'rgba(80,70,100,.45)'; let px = x + r() * 600, py = y + r() * 600, a = r() * TAU;
+      for (let s2 = 0; s2 < 12; s2++) { ctx.beginPath(); ctx.ellipse(px, py, 16, 11, a, 0, TAU); ctx.fill(); a += (r() - 0.5) * 0.5; px += Math.cos(a) * 34; py += Math.sin(a) * 34; }
+    }
+    if (curBiome === 'estrella' && r() < 0.7) {   // líneas de luz del suelo
+      const px = x + r() * 700, py = y + r() * 700, hz = r() < 0.5, L = 200 + r() * 300, pulse = 0.25 + 0.2 * Math.sin(game.t * 3 + px);
+      ctx.fillStyle = `rgba(96,165,250,${pulse})`; if (hz) ctx.fillRect(px, py, L, 4); else ctx.fillRect(px, py, 4, L);
+    }
+    if (curBiome === 'nave' && r() < 0.6) {   // franjas de peligro y charcos
+      const px = x + r() * 700, py = y + r() * 700;
+      ctx.save(); ctx.translate(px, py); ctx.fillStyle = 'rgba(250,204,21,.22)'; for (let k = 0; k < 8; k++) ctx.fillRect(k * 22, 0, 11, 14); ctx.restore();
+      if (r() < 0.5) { ctx.fillStyle = 'rgba(132,204,22,.12)'; ctx.beginPath(); ctx.ellipse(px + 200, py + 120, 50, 26, r(), 0, TAU); ctx.fill(); }
+    }
+  });
+}
+// cosas pegadas al suelo: niebla, sombras de nubes
+function drawAmbientGround(cx, cy) {
+  const t = game.t;
+  ctx.save(); ctx.translate(-cx, -cy);
+  if (curBiome === 'reino' || curBiome === 'cubos' || curBiome === 'bosque') {   // sombras de nubes que pasan
+    forCells(cx - t * 30, cy - t * 12, 900, 400, (x, y, r) => {
+      if (r() < 0.35) return;
+      const px = x + r() * 900 + t * 30, py = y + r() * 900 + t * 12, w = 160 + r() * 160;
+      ctx.fillStyle = curBiome === 'bosque' ? 'rgba(0,0,0,.08)' : 'rgba(0,0,0,.1)';
+      if (curBiome === 'cubos') { ctx.fillRect(px - w, py - w * 0.4, w * 2, w * 0.8); ctx.fillRect(px - w * 0.6, py - w * 0.7, w * 1.2, w * 0.4); }
+      else { for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(px + (k - 1.5) * w * 0.45, py + Math.sin(k * 2) * 20, w * 0.45, w * 0.3, 0, 0, TAU); ctx.fill(); } }
+    });
+  }
+  if (curBiome === 'cementerio' || curBiome === 'pantano') {   // niebla baja que se mueve
+    forCells(cx - t * 20, cy, 600, 300, (x, y, r) => {
+      for (let k = 0; k < 2; k++) {
+        const px = x + r() * 600 + t * 20, py = y + r() * 600 + Math.sin(t * 0.4 + x) * 20, rr = 140 + r() * 120;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, curBiome === 'pantano' ? 'rgba(170,200,160,.16)' : 'rgba(180,160,220,.18)'); g.addColorStop(1, 'rgba(180,160,220,0)');
+        ctx.fillStyle = g; ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+      }
+    });
+  }
+  if (curBiome === 'nave' && mapWalls.length) {   // lucecitas en los mamparos
+    for (const w of mapWalls) {
+      if (w.door || w.x > cx + VW || w.y > cy + VH || w.x + w.w < cx || w.y + w.h < cy) continue;
+      const hz = w.w > w.h, L = hz ? w.w : w.h;
+      for (let d = 30; d < L; d += 120) { const on = Math.sin(t * 3 + d * 0.1 + w.x) > 0.3; ctx.fillStyle = on ? ((d / 120 | 0) % 3 ? '#4ade80' : '#ef4444') : '#1f2937'; const lx = hz ? w.x + d : w.x + w.w / 2, ly = hz ? w.y + w.h / 2 : w.y + d; ctx.beginPath(); ctx.arc(lx, ly, 3, 0, TAU); ctx.fill(); }
+    }
+  }
+  ctx.restore();
+}
+// cosas que vuelan: mariposas, murciélagos, hojas, monedas, remolinos de arena...
+function drawAmbientAir(cx, cy) {
+  const t = game.t, B = curBiome;
+  if (OPT.fx === 'bajo') return;
+  ctx.save(); ctx.translate(-cx, -cy);
+  forCells(cx, cy, 500, 120, (x, y, r) => {
+    if (B === 'bosque') {
+      for (let k = 0; k < 2; k++) {   // mariposas
+        const ax = x + r() * 500, ay = y + r() * 500, ph = r() * 9, col = ['#f9a8d4', '#fde047', '#93c5fd', '#fdba74'][Math.floor(r() * 4)];
+        const px = ax + Math.sin(t * 0.7 + ph) * 60, py = ay + Math.sin(t * 1.1 + ph * 2) * 40, fl = Math.abs(Math.sin(t * 16 + ph)) * 5 + 1;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(px - 3, py, fl, 4, 0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(px + 3, py, fl, 4, -0.4, 0, TAU); ctx.fill();
+      }
+      for (let k = 0; k < 3; k++) {   // hojas cayendo
+        const ax = x + r() * 500, ph = r() * 20, py = y + ((t * 30 + ph * 40) % 500), px = ax + Math.sin(t + ph) * 30;
+        ctx.save(); ctx.translate(px, py); ctx.rotate(t * 2 + ph); ctx.fillStyle = r() < 0.5 ? '#65a30d' : '#ca8a04'; ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, TAU); ctx.fill(); ctx.restore();
+      }
+      if (r() < 0.35) {   // rayos de luz entre los árboles
+        const px = x + r() * 500, py = y + r() * 500, al = 0.06 + 0.04 * Math.sin(t * 0.8 + px);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(px, py); ctx.rotate(-0.6);
+        const g = ctx.createLinearGradient(0, -160, 0, 160); g.addColorStop(0, 'rgba(254,249,195,0)'); g.addColorStop(0.5, `rgba(254,249,195,${al})`); g.addColorStop(1, 'rgba(254,249,195,0)');
+        ctx.fillStyle = g; ctx.fillRect(-30, -160, 60, 320); ctx.restore();
+      }
+    } else if (B === 'cementerio') {
+      if (r() < 0.7) {   // murciélagos
+        const ax = x + r() * 500, ay = y + r() * 500, ph = r() * 9, R = 50 + r() * 70;
+        const px = ax + Math.cos(t * 1.4 + ph) * R, py = ay + Math.sin(t * 2.1 + ph) * R * 0.6, fl = Math.sin(t * 18 + ph);
+        ctx.fillStyle = '#0b0712'; ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px - 8, py - 6 - fl * 5, px - 15, py - fl * 3); ctx.quadraticCurveTo(px - 8, py + 1, px, py + 3); ctx.quadraticCurveTo(px + 8, py + 1, px + 15, py - fl * 3); ctx.quadraticCurveTo(px + 8, py - 6 - fl * 5, px, py); ctx.fill();
+        ctx.fillStyle = '#f97316'; ctx.fillRect(px - 2, py - 1, 1.5, 1.5); ctx.fillRect(px + 1, py - 1, 1.5, 1.5);
+      }
+      if (r() < 0.4) {   // fantasmitas
+        const px = x + r() * 500 + Math.sin(t * 0.5 + x) * 40, py = y + r() * 500 + Math.sin(t * 0.9 + y) * 20, al = 0.25 + 0.2 * Math.sin(t * 2 + x);
+        ctx.fillStyle = `rgba(226,232,240,${al})`; ctx.beginPath(); ctx.arc(px, py, 9, Math.PI, 0); ctx.lineTo(px + 9, py + 10); for (let k = 0; k < 3; k++) ctx.lineTo(px + 6 - k * 6, py + 7 + (k % 2) * 3); ctx.lineTo(px - 9, py + 10); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = `rgba(17,24,39,${al * 2})`; ctx.fillRect(px - 4, py - 2, 2, 3); ctx.fillRect(px + 2, py - 2, 2, 3);
+      }
+    } else if (B === 'desierto') {
+      if (r() < 0.3) {   // remolino de arena
+        const px = x + r() * 500 + Math.sin(t * 0.3 + x) * 80, py = y + r() * 500 + Math.cos(t * 0.25 + y) * 60;
+        for (let k = 0; k < 16; k++) { const a = t * 6 + k * 0.7, rr = 4 + k * 2.2; ctx.fillStyle = `rgba(214,179,122,${0.5 - k * 0.025})`; ctx.fillRect(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.6 - k * 2, 3, 3); }
+      }
+      if (r() < 0.25) {   // sombra de un pájaro que planea
+        const ax = x + r() * 500, ay = y + r() * 500, a = t * 0.6 + r() * 6, px = ax + Math.cos(a) * 120, py = ay + Math.sin(a) * 80;
+        ctx.save(); ctx.translate(px, py); ctx.rotate(a + Math.PI / 2); ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.quadraticCurveTo(0, -8, 22, 0); ctx.quadraticCurveTo(0, -2, -22, 0); ctx.fill(); ctx.restore();
+      }
+    } else if (B === 'nieve') {
+      if (r() < 0.5) { const px = x + r() * 500, py = y + r() * 500, tw = Math.max(0, Math.sin(t * 3 + px * 0.1)); if (tw > 0.8) { ctx.fillStyle = `rgba(255,255,255,${(tw - 0.8) * 4})`; ctx.fillRect(px - 1, py - 4, 2, 8); ctx.fillRect(px - 4, py - 1, 8, 2); } }
+    } else if (B === 'reino') {
+      if (r() < 0.6) {   // monedas que giran flotando
+        const px = x + r() * 500, py = y + r() * 500 + Math.sin(t * 2 + x) * 5, w = Math.abs(Math.cos(t * 4 + px)) * 7 + 1;
+        ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(px, py + 16, 6, 2.5, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(px, py, w, 9, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      }
+      if (r() < 0.5) { const ax = x + r() * 500, ay = y + r() * 500, ph = r() * 9, px = ax + Math.sin(t * 0.7 + ph) * 60, py = ay + Math.sin(t * 1.1 + ph * 2) * 40, fl = Math.abs(Math.sin(t * 16 + ph)) * 5 + 1; ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(px - 3, py, fl, 4, 0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(px + 3, py, fl, 4, -0.4, 0, TAU); ctx.fill(); }
+    } else if (B === 'cubos') {
+      if (r() < 0.5) {   // abejas cuadradas
+        const ax = x + r() * 500, ay = y + r() * 500, ph = r() * 9, px = ax + Math.sin(t * 1.3 + ph) * 50, py = ay + Math.cos(t * 1.7 + ph) * 30;
+        ctx.fillStyle = '#facc15'; ctx.fillRect(px - 5, py - 4, 10, 8); ctx.fillStyle = '#1c1917'; ctx.fillRect(px - 1, py - 4, 2, 8); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(px - 3, py - 8 - Math.abs(Math.sin(t * 30)) * 2, 6, 3);
+      }
+    } else if (B === 'estrella' || B === 'nave') {
+      if (r() < 0.25) {   // drones de vigilancia con luz que barre
+        const ax = x + r() * 500, ay = y + r() * 500, a = t * 0.5 + r() * 6, px = ax + Math.cos(a) * 90, py = ay + Math.sin(a) * 90;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = B === 'nave' ? 'rgba(250,204,21,.08)' : 'rgba(239,68,68,.08)'; ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, 130, a + 1.2, a + 2); ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(px, py, 8, 0, TAU); ctx.fill(); ctx.fillStyle = Math.sin(t * 8) > 0 ? '#ef4444' : '#7f1d1d'; ctx.beginPath(); ctx.arc(px, py, 3, 0, TAU); ctx.fill();
+      }
+    } else if (B === 'agencia') {
+      if (r() < 0.6) {   // partículas de tiempo y relojes que flotan
+        const px = x + r() * 500 + Math.sin(t * 0.6 + x) * 20, py = y + r() * 500 - ((t * 15 + r() * 300) % 60);
+        ctx.strokeStyle = 'rgba(251,146,60,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, 8, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(t * 2 + x) * 6, py + Math.sin(t * 2 + x) * 6); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(t * 0.2) * 4, py + Math.sin(t * 0.2) * 4); ctx.stroke();
+      }
+    } else if (B === 'cristal') {
+      if (r() < 0.6) { const px = x + r() * 500, py = y + r() * 500, tw = Math.max(0, Math.sin(t * 2.5 + px)); if (tw > 0.7) { ctx.fillStyle = `rgba(233,213,255,${(tw - 0.7) * 3})`; ctx.fillRect(px - 1, py - 5, 2, 10); ctx.fillRect(px - 5, py - 1, 10, 2); } }
+    }
+  });
+  if (B === 'nieve' && cy < 900) {   // aurora sobre el Muro
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath(); ctx.moveTo(cx - 50, 380);
+      for (let px = cx - 50; px <= cx + VW + 50; px += 40) ctx.lineTo(px, 330 + k * 30 + Math.sin(px * 0.004 + t * 0.6 + k) * 40);
+      ctx.lineTo(cx + VW + 50, 60); ctx.lineTo(cx - 50, 60); ctx.closePath();
+      ctx.fillStyle = ['rgba(74,222,128,.07)', 'rgba(56,189,248,.06)', 'rgba(192,132,252,.06)'][k]; ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// animaciones de algunos decorados
+const PROP_ANIM = { barrelfire: 1, pumpkin: 1, vent: 1, console: 1, water: 1, lavapool: 1, lava: 1, egg: 1, spice: 1, swordped: 1, qblock: 1, holo: 1, turret: 1, crystal: 1, bigmush: 1, flagpole: 1 };
+function propAnim(p, x, y, S) {
+  const t = game.t + p.x * 0.01, k = p.kind;
+  if (k === 'barrelfire') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const fy = ((t * 60 + i * 9) % 26); ctx.fillStyle = `rgba(${255},${140 + i * 25},40,${0.7 - fy / 40})`; ctx.beginPath(); ctx.arc(x + Math.sin(t * 7 + i) * 4, y - 6 - fy, 6 - fy / 6, 0, TAU); ctx.fill(); } ctx.restore(); }
+  else if (k === 'pumpkin' && p.v % 2 === 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(253,224,71,${0.25 + 0.2 * Math.sin(t * 11) * Math.sin(t * 4)})`; ctx.beginPath(); ctx.arc(x, y, 9 * p.s, 0, TAU); ctx.fill(); ctx.restore(); }
+  else if (k === 'vent') { for (let i = 0; i < 3; i++) { const f = ((t * 0.7 + i / 3) % 1); ctx.fillStyle = `rgba(203,213,225,${0.25 * (1 - f)})`; ctx.beginPath(); ctx.arc(x + Math.sin(t + i) * 6, y - f * 50, 8 + f * 18, 0, TAU); ctx.fill(); } }
+  else if (k === 'console') { for (let i = 0; i < 6; i++) { const on = Math.sin(t * (3 + i) + i * 2) > 0; if (!on) continue; ctx.fillStyle = ['#ef4444', '#facc15', '#22c55e'][i % 3]; ctx.beginPath(); ctx.arc(x + (8 + (i % 2) * 6) * p.s, y + (-6 + Math.floor(i / 2) * 6) * p.s, 2.2, 0, TAU); ctx.fill(); } }
+  else if (k === 'water' || k === 'lavapool' || k === 'lava') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const px = x + Math.sin(t * 0.8 + i * 2) * S * 0.2, py = y + Math.cos(t * 0.6 + i * 3) * S * 0.15; ctx.fillStyle = k === 'water' ? 'rgba(191,219,254,.25)' : 'rgba(254,240,138,.35)'; if (k === 'water') ctx.fillRect(px - 6, py - 2, 12, 3); else { ctx.beginPath(); ctx.arc(px, py, 2 + Math.abs(Math.sin(t * 3 + i)) * 4, 0, TAU); ctx.fill(); } } ctx.restore(); }
+  else if (k === 'egg') { const pu = 0.5 + 0.5 * Math.sin(t * 2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(132,204,22,${0.12 * pu})`; ctx.beginPath(); ctx.arc(x, y, 18 * (1 + pu * 0.1), 0, TAU); ctx.fill(); ctx.restore(); }
+  else if (k === 'spice' || k === 'crystal') { const tw = Math.max(0, Math.sin(t * 4)); if (tw > 0.6) { ctx.fillStyle = k === 'spice' ? `rgba(255,237,213,${(tw - 0.6) * 2})` : `rgba(243,232,255,${(tw - 0.6) * 2})`; ctx.fillRect(x - 1, y - 7, 2, 14); ctx.fillRect(x - 7, y - 1, 14, 2); } }
+  else if (k === 'swordped') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const f = ((t * 0.5 + i / 3) % 1); ctx.fillStyle = `rgba(191,219,254,${0.6 * (1 - f)})`; ctx.beginPath(); ctx.arc(x + Math.sin(i * 2.4) * 24, y - f * 60, 2, 0, TAU); ctx.fill(); } const g = ctx.createLinearGradient(0, y - 220, 0, y); g.addColorStop(0, 'rgba(254,249,195,0)'); g.addColorStop(1, 'rgba(254,249,195,.14)'); ctx.fillStyle = g; ctx.fillRect(x - 40, y - 220, 80, 220); ctx.restore(); }
+  else if (k === 'qblock' && p.v !== 9) { const sh = (t * 0.8) % 2; if (sh < 0.3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - 18 * p.s + sh * 100 * p.s, y - 18 * p.s, 6, 36 * p.s); ctx.restore(); } }
+  else if (k === 'holo') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(103,232,249,${0.3 + 0.2 * Math.sin(t * 5)})`; ctx.lineWidth = 1; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 8 + i * 6 + Math.sin(t * 3) * 2, t + i, t + i + 2); ctx.stroke(); } ctx.restore(); }
+  else if (k === 'turret') { ctx.fillStyle = Math.sin(t * 6) > 0 ? '#ef4444' : '#450a0a'; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); }
+  else if (k === 'bigmush' && p.v % 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(147,197,253,${0.15 + 0.1 * Math.sin(t * 2)})`; ctx.beginPath(); ctx.arc(x, y, 18 * p.s, 0, TAU); ctx.fill(); ctx.restore(); }
+  else if (k === 'flagpole') { ctx.save(); ctx.translate(x, y); const w = Math.sin(t * 4) * 6; ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(5, -2); ctx.quadraticCurveTo(40, -24 + w, 72, -26 + w); ctx.lineTo(72, 22 + w); ctx.quadraticCurveTo(40, 20 + w, 5, 2); ctx.fill(); ctx.restore(); }
+}
+// luz de algunos decorados: [radio, color, parpadeo]
+const PROP_LIGHT = { pumpkin: [90, '255,140,40', 0.5], barrelfire: [170, '255,120,30', 0.35], lamp: [190, '255,230,150', 0], console: [80, '80,220,140', 0.15], bigmush: [110, '110,170,255', 0.1],
+  lava: [160, '255,110,30', 0.25], lavapool: [140, '255,110,30', 0.25], crystal: [130, '200,150,255', 0.1], swordped: [210, '150,190,255', 0.1], egg: [60, '130,220,60', 0.4], holo: [110, '80,200,255', 0.2],
+  crookhouse: [110, '250,210,80', 0.1], cryo: [90, '120,190,255', 0], turret: [50, '255,60,60', 0.6], tower: [90, '255,140,40', 0.3], spice: [50, '255,150,60', 0.2], mushroom: [70, '190,242,100', 0.2] };
 // ---------- luciérnagas y motas de ambiente
 let motes = [];
 function updateMotes(dt) {
@@ -6414,6 +6694,7 @@ function drawGround(cx, cy) {
   ctx.fillStyle = groundPattern;
   const x0 = Math.max(0, cx), y0 = Math.max(0, cy);
   ctx.fillRect(x0, y0, Math.min(WORLD.w, cx + VW) - x0, Math.min(WORLD.h, cy + VH) - y0);
+  groundBlobs(cx, cy);
   if (mapRooms) for (const rm of mapRooms) {   // suelo de cada sala según su época
     if (rm.x > cx + VW || rm.y > cy + VH || rm.x + rm.w < cx || rm.y + rm.h < cy) continue;
     const E = ERAS[rm.era], x1 = Math.max(0, rm.x), y1 = Math.max(0, rm.y), x2 = Math.min(WORLD.w, rm.x + rm.w), y2 = Math.min(WORLD.h, rm.y + rm.h);
@@ -7489,6 +7770,10 @@ const HEROES = {
       hhand(10, g.r * 0.6, '#e5e7eb', '#57534e', 5); hhand(8, -g.r * 0.8, '#e5e7eb', '#57534e', 5); },
     top(g) { const r = g.r; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); hrect(-r, -r * 0.25, r * 2, r * 0.4, '#b91c1c'); ctx.restore(); },
     face(g) { const r = g.r; hell(r * 0.68, 0, r * 0.3, r * 0.55, 0, '#3f3f46'); for (const s2 of [-1, 1]) hell(r * 0.45, s2 * r * 0.32, 1.6, 2.6, 0, '#0b0d10'); } },
+  hermano: { head: SKIN.medio, suit: '#1f2937', line: '#0b0d10',
+    weapon(g) { const p = g.o.swinging ? 6 : 0; for (const s2 of [-1, 1]) { hcirc(2, s2 * g.r * 0.95, 7, SKIN.medio, '#7c4a2d', 1.2); hhand(11 + (s2 > 0 ? p : 0), s2 * g.r * 0.72, SKIN.medio, '#7c4a2d', 6); } },
+    top(g) { const r = g.r; hair(r, '#1c1917', 1.1); hell(-r * 0.95, 0, r * 0.32, r * 0.22, 0, '#1c1917', '#0b0d10', 1); hrect(-r * 1.25, -2, r * 0.35, 4, '#1c1917'); },
+    face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 1.8, 0.6, 0.3); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 0.6); ctx.lineTo(r * 0.8, -r * 0.05); ctx.stroke(); for (const s2 of [-1, 1]) { ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r * 0.48, s2 * r * 0.12); ctx.lineTo(r * 0.52, s2 * r * 0.5); ctx.stroke(); } } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -7535,14 +7820,25 @@ function drawMinero(c, x, y, a, o) {
   hrect(r * 0.65, -r * 0.2, 3, r * 0.4, '#7c4a2d');
   ctx.restore();
 }
+function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
+  if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
 function drawHero(c, x, y, a, o) {
   const H = HEROES[c.id], r = c.r, hurt = o.hurtFlash > 0;
   const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
+  if (o.moving) y -= Math.abs(Math.sin(g.t * 13)) * 1.6;   // pequeño rebote al andar
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
   ctx.globalAlpha = a0 * fade;
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   if (H.back) H.back(g);
-  for (const s of [-1, 1]) hell(-3, s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : H.suit, H.line, 2);   // hombros
+  if (o.moving) {   // pies que se mueven al andar
+    const st = Math.sin(g.t * 13);
+    for (const s of [-1, 1]) hell(st * s * r * 0.45, s * r * 0.42, r * 0.34, r * 0.24, 0, shade(H.suit, -0.35), 'rgba(0,0,0,.5)', 1.2);
+  }
+  for (const s of [-1, 1]) hell(-3 + (o.moving ? Math.sin(g.t * 13) * s * 1.5 : 0), s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : H.suit, H.line, 2);   // hombros
   if (c.kind === 'strum') { ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (H.weapon) H.weapon(g);
   ctx.restore();
@@ -7558,6 +7854,10 @@ function drawHero(c, x, y, a, o) {
 }
 function drawAvatar(c, x, y, a, o) {
   o = o || {};
+  if (!o.noShadow && c.id !== 'pilota' && c.id !== 'kaiju') {   // sombra en el suelo
+    const r = c.r * (o.scale || 1), lift = o.moving ? Math.abs(Math.sin((o.t || 0) * 12)) * 2 : 0;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + r * 0.62 + 2, r * (1.05 - lift * 0.03), r * 0.5, 0, 0, TAU); ctx.fill();
+  }
   const t = o.t || 0, recoil = o.recoil || 0;
   if (o.scale && o.scale !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(o.scale, o.scale); x = 0; y = 0; }
   const body = c.body || c.color, outline = c.outline || (c.body ? c.color : '#ffffff');
@@ -8010,7 +8310,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.giant > 0 ? 1.6 : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.giant > 0 ? 1.6 : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -8448,6 +8748,7 @@ function render() {
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
   drawGround(cx, cy);
+  drawAmbientGround(cx, cy);
   drawProps(cx, cy);
   drawMapWalls(cx, cy);
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
@@ -8621,6 +8922,7 @@ function render() {
   }
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
+  drawAmbientAir(cx, cy);
   if (curBiome === 'laberinto') { ctx.fillStyle = 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH); }
   if (curBiome === 'nave' && game.t % 14 < 4) { ctx.fillStyle = `rgba(220,38,38,${0.08 + 0.07 * Math.sin(game.t * 7)})`; ctx.fillRect(0, 0, VW, VH); }   // luz amarillenta de fluorescentes
   drawMotes(cx, cy);
@@ -8697,6 +8999,12 @@ function drawPlayerUnder(cx, cy) {
     feathers.forEach((fc, i) => hell((i - (feathers.length - 1) / 2) * 5, -14, 2.5, 6, (i - 1) * 0.3, fc));
     ctx.restore();
   }
+  if (P.spinT > 0 && !P.dead) {   // remolino del giro
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,186,116,.55)'; ctx.lineWidth = 3;
+    const R = (P.c.reach + 6) * P.reachMult;
+    for (let k = 0; k < 3; k++) { const a0 = game.t * 22 + k * 2.1; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, R * (0.45 + k * 0.25), a0, a0 + 2.2); ctx.stroke(); }
+    ctx.restore();
+  }
   if (P.tornado > 0 && !P.dead) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,186,116,.6)'; ctx.lineWidth = 3;
     for (let k = 0; k < 4; k++) { const a0 = game.t * 18 + k * 1.57; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, 30 + k * 12, a0, a0 + 2); ctx.stroke(); }
@@ -8733,8 +9041,11 @@ function drawPlayerUnder(cx, cy) {
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
     ctx.strokeStyle = 'rgba(248,250,252,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(ax, ay); ctx.stroke();
+    if (P.c.id === 'capitan') { ctx.fillStyle = '#94a3b8'; circle(ax, ay, 5); ctx.fill(); if (Math.random() < 0.6) particles.push({ x: P.x - Math.cos(P.angle) * 14, y: P.y - Math.sin(P.angle) * 14, vx: rand(-40, 40), vy: rand(-40, 40), t: 0, life: 0.4, color: 'rgba(226,232,240,.6)', size: 7 }); }
+    else {
     ctx.strokeStyle = 'rgba(248,250,252,.6)'; ctx.lineWidth = 1; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + Math.cos(aa) * 12, ay + Math.sin(aa) * 12); ctx.stroke(); }
     circle(ax, ay, 7); ctx.stroke();
+    }
   }
   if (P.overflow > 0) {   // aura del Psíquico desbordado
     const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -9213,6 +9524,7 @@ function drawAbilityBox() {
   else if (c.id === 'centella' && left <= 0) st = 'Mantén clic derecho y suelta';
   else if (c.id === 'gloton') st = P.inhale ? '¡Aspirando!' : 'Mantén para aspirar';
   else if (c.id === 'aracnido') st = P.web ? '¡Balanceándote! Suelta para salir disparado' : 'Mantén para lanzar la telaraña';
+  else if (c.id === 'capitan') st = P.web ? '¡Balanceándote! Ataca para lanzarte girando' : 'Mantén para engancharte';
   else if (c.id === 'topo') st = P.burrow ? 'Bajo tierra · pulsa para salir' : 'En la superficie · pulsa para excavar';
   else if (c.id === 'mancha') st = P.submerged ? '¡Buceando! Nadie te toca' : 'Mantén encima de tu pintura';
   else if (c.id === 'tahur' && P.slotSpin) st = '¡Girando los rodillos!';
