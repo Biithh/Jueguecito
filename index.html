@@ -786,6 +786,43 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 470, bulletSize: 4, knock: 2,
     ability: { name: 'Trampa', cd: 10, desc: 'Lanza una trampa donde apuntas: se abre, atrae a los enemigos de alrededor y se traga a los fantasmas y a los que están muy heridos (te curas por cada uno).' },
     ult: { name: 'Cruzar los rayos', desc: '4 s con el rayo al máximo: el triple de ancho y mucho más fuerte. Al terminar, todo explota donde apuntaba.' } },
+  { id: 'coloso', name: 'Coloso', weapon: 'Puños de hierro', kind: 'melee', style: 'punch', color: '#94a3b8', body: '#475569', sound: 'punch',
+    desc: 'Robot gigante de hierro venido del espacio. Lento, pero enorme y durísimo. Con la ulti se convierte en una máquina de guerra imparable: el personaje más bestia del juego.',
+    bars: [1, 0.55, 0.95, 0.7], hp: 240, speed: 190, r: 24, dmg: 32, fireRate: 1.3, reach: 108, arc: 1.4, knock: 40,
+    ability: { name: 'Pisotón', cd: 7, desc: 'Un pisotón que hace temblar el suelo: daña y aturde a todos a tu alrededor. En la máquina de guerra lanza una bola de plasma que atrapa a un enemigo y explota.' },
+    ult: { name: 'Máquina de guerra', desc: '12 s transformado: disparas láseres con el clic, la espalda dispara láseres sola sin parar, lanzas misiles cada poco, das descargas eléctricas a todos los que se acercan y recibes mucho menos daño.' } },
+  { id: 'conejo', name: 'Conejo', weapon: 'Zanahorias', kind: 'gun', color: '#cbd5e1', body: '#9ca3af', bullet: '#f97316', bstyle: 'carrot', sound: 'throw',
+    desc: 'Conejo gris listillo que siempre se sale con la suya. Lanza zanahorias, se mete bajo tierra para salir donde quiere y hace caer yunques del cielo.',
+    bars: [0.65, 0.92, 0.75, 0.8], hp: 100, speed: 250, r: 14, dmg: 12, fireRate: 3, mag: 0, bulletSpeed: 700, spread: 0.04,
+    pellets: 1, pierce: 0, range: 560, bulletSize: 6, knock: 6,
+    ability: { name: 'Túnel', cd: 5, desc: 'Te metes bajo tierra y sales donde apuntas (no te dañan mientras). Los enemigos de alrededor de la salida se quedan aturdidos del susto.' },
+    ult: { name: 'Lluvia de yunques', desc: 'Caen 12 yunques del cielo encima de los enemigos más cercanos: aplastan y aturden.' } },
+  { id: 'aventurero', name: 'Aventurero', weapon: 'Espada dorada', kind: 'melee', style: 'blade', color: '#38bdf8', body: '#2563eb', sound: 'sword',
+    desc: 'Chaval valiente con gorro blanco de oso y mochila verde. Espadazos rápidos, salta a la aventura y su espada de hierba crece enorme.',
+    bars: [0.8, 0.85, 0.8, 0.65], hp: 120, speed: 240, r: 15, dmg: 16, fireRate: 2.6, reach: 100, arc: 2.0, knock: 12,
+    ability: { name: 'Salto heroico', cd: 5, desc: 'Saltas hacia donde apuntas (no te dañan en el aire) y al caer das un espadazo a tu alrededor que aturde.' },
+    ult: { name: 'Espada de hierba', desc: '8 s con una espada de hierba que crece: el doble de alcance, más daño y cada espadazo lanza una onda verde.' } },
+  { id: 'perrito', name: 'Perro mágico', weapon: 'Puños elásticos', kind: 'melee', style: 'stretch', color: '#f59e0b', body: '#f59e0b', sound: 'punch',
+    desc: 'Perro amarillo que se estira y cambia de tamaño como quiere. Puñetazos que se estiran, atrapa a los enemigos de lejos y se hace gigante.',
+    bars: [0.85, 0.8, 0.8, 0.85], hp: 135, speed: 225, r: 16, dmg: 18, fireRate: 2, reach: 170, arc: 0.5, knock: 20,
+    ability: { name: 'Brazo largo', cd: 6, desc: 'Estiras un brazo larguísimo, agarras al primer enemigo y lo traes hasta ti de un tirón.' },
+    ult: { name: 'Perro gigante', desc: '10 s enorme: tus puñetazos llegan el doble de lejos y hacen muchísimo más daño, y aplastas a los que pisas.' } },
+  { id: 'gema', name: 'Gema', weapon: 'Escudo rosa', kind: 'gun', color: '#f472b6', body: '#dc2626', bullet: '#f9a8d4', bstyle: 'pshield', sound: 'throw',
+    desc: 'Chico alegre con una gema rosa en la tripa. Lanza su escudo rosa, que vuelve a su mano, y crea burbujas que nada puede atravesar.',
+    bars: [0.8, 0.8, 0.7, 0.8], hp: 125, speed: 230, r: 15, dmg: 16, fireRate: 1.8, mag: 0, bulletSpeed: 620, spread: 0,
+    pellets: 1, pierce: 3, range: 420, bulletSize: 12, knock: 14,
+    ability: { name: 'Burbuja', cd: 9, desc: 'Te envuelves en una burbuja rosa 3 s: no te dañan y apartas a los enemigos que te tocan.' },
+    ult: { name: 'Burbuja gigante', desc: 'Una burbuja rosa enorme a tu alrededor durante 9 s: los enemigos no pueden entrar (aunque pueden romperla) y los que estáis dentro os curáis.' } },
+  { id: 'arrendajo', name: 'Arrendajo', weapon: 'Puños', kind: 'melee', style: 'punch', color: '#60a5fa', body: '#3b82f6', sound: 'punch',
+    desc: 'Arrendajo azul y alto que trabaja (más o menos) en un parque. Puñetazos largos, sale disparado en el carrito de golf y su grito deja sordos a todos.',
+    bars: [0.8, 0.8, 0.75, 0.75], hp: 125, speed: 235, r: 16, dmg: 17, fireRate: 2.2, reach: 95, arc: 1.2, knock: 20,
+    ability: { name: 'Carrito de golf', cd: 7, desc: 'Te subes al carrito de golf y sales disparado siguiendo el ratón, arrollando a todos (no te dañan).' },
+    ult: { name: '¡Ooooh!', desc: 'Un grito enorme en tres oleadas hacia donde miras: daña muchísimo, aturde y aparta a los enemigos.' } },
+  { id: 'mapache', name: 'Mapache', weapon: 'Puñetazos', kind: 'melee', style: 'punch', color: '#d97706', body: '#78350f', sound: 'punch',
+    desc: 'Mapache pequeño, rapidísimo y con muy malas pulgas. Puñetazos a toda velocidad y un puñetazo de la muerte que lo destroza todo.',
+    bars: [0.55, 0.97, 0.75, 0.5], hp: 90, speed: 265, r: 13, dmg: 9, fireRate: 5.5, reach: 68, arc: 1.3, knock: 8,
+    ability: { name: 'Puñetazo de la muerte', cd: 8, desc: 'Cargas medio segundo y sueltas un puñetazo brutal hacia delante que destroza todo lo que pilla.' },
+    ult: { name: 'Nube de pelea', desc: '6 s convertido en una nube de pelea de dibujos animados: golpeas a todo lo que tocas, vas más rápido y no te dañan.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -1059,7 +1096,51 @@ Object.assign(LEGENDARY, {
 Object.assign(LEGENDARY, {
   cazaespectros: { id: 'leg', name: 'Mochila sin seguro', desc: 'El rayo es el doble de ancho, llega más lejos y paraliza un momento a lo que toca.', apply: () => { P.protonWide = 2; P.rangeMult += 0.25; } },
 });
+Object.assign(LEGENDARY, {
+  coloso:     { id: 'leg', name: 'Superhombre', desc: 'La máquina de guerra dura el doble y la ulti se carga un 50 % más rápido.', apply: () => { P.warLong = 2; P.ultMult *= 1.5; } },
+  conejo:     { id: 'leg', name: 'Qué listo soy', desc: 'Las zanahorias explotan y caen el doble de yunques.', apply: () => { P.carrotBoom = true; P.anvilMore = 2; } },
+  aventurero: { id: 'leg', name: 'Espada de demonio', desc: 'Tu espada pasa a ser roja: +40 % de daño y cada espadazo lanza una onda que quema.', apply: () => { P.wDmg += 0.4; P.demonSword = true; } },
+  perrito:    { id: 'leg', name: 'Perro de todos los tamaños', desc: 'Siempre eres un poco más grande: +60 de vida y tus puños llegan un 30 % más lejos.', apply: () => { P.maxHp += 60; heal(60); P.reachMult += 0.3; } },
+  gema:       { id: 'leg', name: 'Lágrimas que curan', desc: 'Te curas 3 de vida por segundo y tu escudo cura a tus compañeros al tocarlos.', apply: () => { P.regen += 3; P.healShield = true; } },
+  arrendajo:  { id: 'leg', name: 'Choca esos cinco', desc: 'El carrito dura el doble y el grito hace el doble de daño.', apply: () => { P.cartLong = 2; P.shoutPow = 2; } },
+  mapache:    { id: 'leg', name: 'Campeón del puñetazo', desc: 'El puñetazo de la muerte se carga al instante y la nube de pelea dura el doble.', apply: () => { P.fastDeath = true; P.brawlLong = 2; } },
+});
 Object.assign(PERKS, {
+  coloso: [
+    { id: 'hierro', name: 'Hierro forjado', max: 3, desc: '+25 % de daño.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'blindaje', name: 'Blindaje', max: 2, desc: 'Recibes 4 de daño menos por golpe.', apply: () => { P.armor += 4; } },
+    { id: 'pisoton', name: 'Pisotón', max: 2, desc: 'El pisotón llega un 30 % más lejos.', apply: () => { P.stompBig = (P.stompBig || 1) + 0.3; } },
+  ],
+  conejo: [
+    { id: 'zanahoria', name: 'Zanahoria dura', max: 3, desc: '+25 % de daño de las zanahorias.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'tunel', name: 'Excavador', max: 2, desc: 'El túnel se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'doble', name: 'Dos zanahorias', max: 2, desc: 'Lanzas una zanahoria más.', apply: () => { P.extraProj += 1; } },
+  ],
+  aventurero: [
+    { id: 'filo', name: 'Filo dorado', max: 3, desc: '+25 % de daño de la espada.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'salto', name: 'Piernas fuertes', max: 2, desc: 'El salto se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'alcance', name: 'Espada larga', max: 2, desc: '+20 % de alcance.', apply: () => { P.reachMult += 0.2; } },
+  ],
+  perrito: [
+    { id: 'puño', name: 'Puño gordo', max: 3, desc: '+25 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'estirar', name: 'Más elástico', max: 2, desc: '+20 % de alcance.', apply: () => { P.reachMult += 0.2; } },
+    { id: 'tiron', name: 'Buen tirón', max: 2, desc: 'El brazo largo se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+  ],
+  gema: [
+    { id: 'escudo', name: 'Escudo fuerte', max: 3, desc: '+25 % de daño del escudo.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'burbuja', name: 'Burbuja larga', max: 2, desc: 'Tu burbuja dura 1,5 s más.', apply: () => { P.bubLong = (P.bubLong || 0) + 1.5; } },
+    { id: 'rosa', name: 'Poder rosa', max: 2, desc: 'La burbuja gigante aguanta el doble.', apply: () => { P.bigBub = (P.bigBub || 1) + 1; } },
+  ],
+  arrendajo: [
+    { id: 'puño', name: 'Brazos largos', max: 3, desc: '+25 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'carrito', name: 'Carrito trucado', max: 2, desc: 'El carrito se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'grito', name: 'Pulmones', max: 2, desc: 'El grito llega un 25 % más lejos.', apply: () => { P.shoutBig = (P.shoutBig || 1) + 0.25; } },
+  ],
+  mapache: [
+    { id: 'puño', name: 'Puños rápidos', max: 3, desc: '+15 % de velocidad de golpe.', apply: () => { P.rateMult += 0.15; } },
+    { id: 'muerte', name: 'Muerte segura', max: 2, desc: 'El puñetazo de la muerte hace un 40 % más de daño.', apply: () => { P.deathPow = (P.deathPow || 1) + 0.4; } },
+    { id: 'pequeño', name: 'Escurridizo', max: 2, desc: '+8 % de velocidad.', apply: () => { P.speed *= 1.08; } },
+  ],
   cazaespectros: [
     { id: 'flujo', name: 'Flujo de protones', max: 3, desc: '+25 % de daño del rayo.', apply: () => { P.wDmg += 0.25; } },
     { id: 'trampa', name: 'Trampa grande', max: 2, desc: 'La trampa atrae desde más lejos y dura 1 s más.', apply: () => { P.trapBig = (P.trapBig || 1) + 0.35; } },
@@ -1443,7 +1524,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult; }
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return P.dead || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return P.dead || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -1543,7 +1624,8 @@ const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, ch
   prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
   armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000, infinito: 1100,
   respiro: 900, capitan: 950, verdugo: 1000, huesos: 900, karateka: 900, minero: 950,
-  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050, cazaespectros: 950 };
+  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050, cazaespectros: 950,
+  coloso: 1600, conejo: 850, aventurero: 900, perrito: 950, gema: 950, arrendajo: 850, mapache: 850 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -2311,6 +2393,7 @@ function shootGun() {
   if (c.id === 'cazadora' && P.ball > 0) return false;
   if (c.id === 'gloton') return glotonShot();
   if (c.id === 'cazaespectros') return protonBeam();
+  if (c.id === 'gema') return shieldThrow();
   if (c.id === 'verdugo' && P.berserk > 0) return berserkPunch();
   if (P.fireCd > 0) return false;
   if (c.id === 'mancha' && !P.paintStorm) {   // gasta pintura del tanque
@@ -2347,8 +2430,8 @@ function shootGun() {
     if (sprout) { sproutBullet(gx, gy, a, sp, c.dmg * P.wDmg, { life: c.range / c.bulletSpeed }); continue; }
     const ace = c.id === 'tahur' && Math.random() < 0.08 + (P.aceChance || 0);
     bulletOut(gx, gy, a, sp, c.dmg * P.wDmg * (boosted ? 1.6 : 1) * (ace ? 3 : 1), {
-      paint: c.id === 'mancha', ace, saltStun: c.id === 'embaucador', suit: c.id === 'tahur' ? Math.floor(Math.random() * 4) : 0,
-      boom: ace ? { r: 65, k: 0.7 } : c.id === 'guerrero' || P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: c.id === 'escarcha' && P.iceStun,
+      paint: c.id === 'mancha', ace, carrotBoom: c.id === 'conejo' && P.carrotBoom, saltStun: c.id === 'embaucador', suit: c.id === 'tahur' ? Math.floor(Math.random() * 4) : 0,
+      boom: ace ? { r: 65, k: 0.7 } : c.id === 'conejo' && P.carrotBoom ? { r: 60, k: 0.6 } : c.id === 'guerrero' || P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: c.id === 'escarcha' && P.iceStun,
       life: c.range * P.rangeMult / c.bulletSpeed, hitsLeft: 1 + (c.pierce || 0) + P.pierce, r: c.bulletSize * (P.transform > 0 ? 1.5 : 1),
       color: ace ? '#facc15' : dragon ? '#f97316' : boosted ? '#f87171' : sprout ? ['#ef4444', '#facc15', '#3b82f6'][i % 3] : P.transform > 0 ? '#fde047' : c.bullet,
       knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle,
@@ -2488,6 +2571,7 @@ function meleeSwing() {
   if (c.id === 'espartano') return spartanAttack();
   if (c.id === 'come') return chompAttack();
   if (c.id === 'hermano') return brotherPunch();
+  if (c.id === 'coloso' && P.war > 0) return warLaser();
   if (c.id === 'remolino') return spinAttack();
   if (c.id === 'capitan' && (P.web || Math.hypot(P.svx || 0, P.svy || 0) > 300)) return swingDash();
   if (c.id === 'boxeador' && P.curse > 0) {    // forma maldita: lanza cortes hacia delante
@@ -2497,10 +2581,10 @@ function meleeSwing() {
     stats.shots++; sfx('sword');
     return true;
   }
-  const cursed = false;
-  const range = c.reach * P.reachMult * (cursed ? 1.7 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
+  const cursed = false, big = (c.id === 'perrito' && P.giant > 0 ? 2 : 1) * (c.id === 'aventurero' && P.grass > 0 ? 2 : 1);
+  const range = c.reach * P.reachMult * big * (cursed ? 1.7 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
   const merc = c.id === 'mercenario';
-  const hits = coneHit(range, arc, c.dmg * P.wDmg * (cursed ? 1.2 : 1) * (merc ? 2.6 : 1), c.knock, false, undefined,
+  const hits = coneHit(range, arc, c.dmg * P.wDmg * (cursed ? 1.2 : 1) * (merc ? 2.6 : 1) * (big > 1 ? (c.id === 'perrito' ? 2.5 : 1.6) : 1), c.knock, false, undefined,
     P.poison ? { poison: true } : c.id === 'cadena' ? { burn: 10 * P.burnMult, dotT: 3 } : null);
   if (c.id === 'motosierra' && hits.length) {   // cada golpe cura un poco
     P.sawAcc += hits.length * P.sawHeal * (ultBuff('frenzy2') || P.sawFrenzy ? 2 : 1) * 0.5;
@@ -2525,6 +2609,7 @@ function meleeSwing() {
   if (c.id === 'motosierra') { P.sawOn = 0.2; sfx('saw'); }
   else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: c.style === 'stretch' ? 0.26 : c.style === 'sword' || cursed ? 0.14 : 0.18, style: cursed ? 'cursed' : c.style, flip: P.swing, follow: true });
   if (c.id === 'respiro') waterSlash(range, arc);
+  if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
   sfx(c.sound);
   return true;
@@ -2761,6 +2846,27 @@ function useAbility() {
     axeAbility();
   } else if (id === 'hermano') {
     clapSwap(m.x, m.y);
+  } else if (id === 'coloso') {
+    if (P.war > 0) { const a = P.angle; zones.push({ type: 'pball', x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 16, t: 0, life: 2.5, tick: 0 }); P.abCd = 1.2; sfx('charge', 0.4); }
+    else { const R = 170 * (P.stompBig || 1); coneHit(R, TAU, 60 * P.wDmg, 50, true).forEach(e => stun(e, 1)); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#94a3b8' }); burst(P.x, P.y, '#a8a29e', 20, 260, 5); game.shake = Math.max(game.shake, 12); sfx('boom'); }
+  } else if (id === 'conejo') {
+    let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 420) / d;
+    P.tunnel = { t: 0.5, tx: clamp(P.x + dx * k2, P.r, WORLD.w - P.r), ty: clamp(P.y + dy * k2, P.r, WORLD.h - P.r) };
+    moleHole(false); sfx('dig');
+  } else if (id === 'aventurero') {
+    let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 300) / d;
+    P.jump = { t: 0.5, total: 0.5, sx: P.x, sy: P.y, tx: clamp(P.x + dx * k2, P.r, WORLD.w - P.r), ty: clamp(P.y + dy * k2, P.r, WORLD.h - P.r) };
+    addText(P.x, P.y - 44, '¡A la aventura!', '#38bdf8', 15, true, 0.7); sfx('whistle');
+  } else if (id === 'perrito') {
+    bulletOut(P.x, P.y, P.angle, 950, 30 * P.wDmg, { life: 0.5, hitsLeft: 1, r: 10, color: '#f59e0b', knock: 0, style: 'arm', pull: true, ox: P.x, oy: P.y });
+    sfx('throw');
+  } else if (id === 'gema') {
+    P.pbub = 3 + (P.bubLong || 0); sfx('magic');
+  } else if (id === 'arrendajo') {
+    const T = 1.3 * (P.cartLong || 1); P.rush = { t: T, total: T, hitT: new Map(), dmg: 50, color: '#f8fafc', speed: 760, cart: true }; sfx('dash');
+  } else if (id === 'mapache') {
+    P.windup = { t: P.fastDeath ? 0.05 : 0.5, total: 0.5, kind: 'punch', range: 210, arc: 0.9, dmg: 230 * (P.deathPow || 1) };
+    addText(P.x, P.y - 44, '¡Puñetazo de la muerte!', '#fbbf24', 15, true, 0.8);
   } else if (id === 'cazaespectros') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 320) / d;
     zones.push({ type: 'gtrap', x: P.x + dx * k2, y: P.y + dy * k2, r: 140 * (P.trapBig || 1), t: 0, life: 3.2 + (P.trapBig > 1 ? 1 : 0), tick: 0 });
@@ -2916,6 +3022,32 @@ function useUlt() {
     sfx('jackpot');
   } else if (id === 'remolino') {
     P.tornado = 6; P.masks = Math.min(3, (P.masks || 0) + 1); sfx('spin');
+  } else if (id === 'coloso') {
+    P.war = 12 * (P.warLong || 1); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
+    rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#ef4444' }); game.shake = 20; game.flash = 0.3; sfx('nuke');
+    banner('¡MÁQUINA DE GUERRA!', 'Láseres, misiles y descargas');
+  } else if (id === 'conejo') {
+    const n = 12 * (P.anvilMore || 1), list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 750 * 750).sort((a, b2) => d2(a.x, a.y, P.x, P.y) - d2(b2.x, b2.y, P.x, P.y)).slice(0, n);
+    list.forEach((e, i) => zones.push({ type: 'anvil', x: e.x, y: e.y, r: 40, t: -i * 0.08, life: 1.3, tick: 0 }));
+    if (!list.length) zones.push({ type: 'anvil', x: P.x + Math.cos(P.angle) * 150, y: P.y + Math.sin(P.angle) * 150, r: 40, t: 0, life: 1.3, tick: 0 });
+    sfx('whistle');
+  } else if (id === 'aventurero') {
+    P.grass = 8; sfx('magic');
+  } else if (id === 'perrito') {
+    P.giant = 10; sfx('punch'); rings.push({ x: P.x, y: P.y, r: 0, max: 180, t: 0, life: 0.5, color: '#f59e0b' });
+  } else if (id === 'gema') {
+    const hp = (2500 + P.level * 100) * (P.bigBub || 1);
+    zones.push({ type: 'bubble', shell: true, x: P.x, y: P.y, r: 230, t: 0, life: 9, tick: 0, hp, maxHp: hp, seed: Math.random() * 6, pink: true, sid: ++entSeq });
+    sfx('magic');
+  } else if (id === 'arrendajo') {
+    for (let i = 0; i < 3; i++) later(i * 0.35, () => {
+      const R = 380 * (P.shoutBig || 1);
+      coneHit(R, 1.4, 90 * P.wDmg * (P.shoutPow || 1), 140, false).forEach(e => stun(e, 1.2));
+      slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.4, range: R, t: 0, life: 0.45, style: 'shock', color: '#93c5fd' });
+      addText(P.x, P.y - 50, '¡OOOOOH!', '#bfdbfe', 22, true, 0.6); game.shake = Math.max(game.shake, 10); sfx('boom');
+    });
+  } else if (id === 'mapache') {
+    P.brawl = 6 * (P.brawlLong || 1); sfx('punch');
   } else if (id === 'cazaespectros') {
     P.crossT = 4; sfx('beam', 4); game.shake = 8;
   } else if (id === 'hermano') {
@@ -3539,6 +3671,8 @@ function charSpeedMult() {
   if (P.giant > 0) m *= 0.9;
   if (P.berserk > 0) m *= 1.35;
   if (P.tornado > 0) m *= 1.4;
+  if (P.war > 0) m *= 1.15;
+  if (P.brawl > 0) m *= 1.3;
   if (curBiome === 'nieve' && zones.some(z => z.type === 'blizzard')) m *= 0.85;
   if (P.swordBuff > 0) m *= 1.05;
   if (P.aku > 0) m *= 1.25;
@@ -3764,6 +3898,7 @@ function updateCharExtras(dt) {
       P.jump = null; const R = P.bigJump ? 200 : 115;
       for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 60 * P.wDmg); stun(e, 0.8); }
       rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.35, color: '#fde047' });
+      if (P.c.id === 'aventurero') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: TAU * 0.98, range: R, t: 0, life: 0.3, style: 'blade', flip: 1, follow: true });
       burst(P.x, P.y, '#d6d3d1', 14, 220, 4); game.shake = Math.max(game.shake, 8); P.hurtCd = Math.max(P.hurtCd, 0.3); sfx('punch');
     }
   }
@@ -3843,6 +3978,13 @@ function updateCharExtras(dt) {
   if (P.aku > 0) { P.aku -= dt; if (Math.random() < 0.6) particles.push({ x: P.x + rand(-16, 16), y: P.y + rand(-16, 16), vx: 0, vy: -40, t: 0, life: 0.4, color: Math.random() < 0.5 ? '#fde047' : '#22c55e', size: 4 }); }
   if (P.rage > 0) P.rage -= dt;
   if (P.pbeamT > 0) P.pbeamT -= dt;
+  if (P.war > 0) updateWar(dt);
+  if (P.tunnel) { P.tunnel.t -= dt; if (P.tunnel.t <= 0) { const T = P.tunnel; P.tunnel = null; P.x = T.tx; P.y = T.ty; pushOutSolids(P); moleHole(true); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 100 * 100) { stun(e, 1.1); damageEnemy(e, 20 * P.wDmg); } addText(P.x, P.y - 40, '¿Qué pasa aquí?', '#e5e7eb', 14, true, 0.8); sfx('dig'); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
+  if (P.grass > 0) { P.grass -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -40, t: 0, life: 0.4, color: '#4ade80', size: 3 }); }
+  if (P.c.id === 'perrito' && P.giant > 0) { P.stompT = (P.stompT || 0) - dt; if (P.stompT <= 0) { P.stompT = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r * 1.8 + e.r) ** 2) damageEnemy(e, 14 * P.wDmg); } }
+  if (P.pbub > 0) { P.pbub -= dt; for (const e of enemies) { if (e.dead || e.type === 'jefe') continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1, min = P.r + 34 + e.r; if (d < min) { e.x = P.x + dx / d * min; e.y = P.y + dy / d * min; } } }
+  if (P.brawl > 0) { P.brawl -= dt; P.brawlT = (P.brawlT || 0) - dt; if (P.brawlT <= 0) { P.brawlT = 0.12; coneHit(62, TAU, 16 * P.wDmg, 26, true); if (Math.random() < 0.4) sfx('punch'); } }
+  if (P.c.id === 'gema') for (const z of zones) if (z.o === P && z.pink && z.hp > 0 && z.t < z.life) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < z.r * z.r) Q.hp = Math.min(Q.maxHp, Q.hp + 12 * dt);
   if (P.crossT > 0) { P.crossT -= dt; if (P.crossT <= 0) { const len = protonLen(), x = P.x + Math.cos(P.angle) * len, y = P.y + Math.sin(P.angle) * len; explosionAt(x, y, 280 * P.wDmg, 220, '#f97316'); game.shake = 18; game.flash = 0.25; } }
   if (P.spinT > 0) {   // giro de Remolino
     P.spinT -= dt; P.spinAcc += dt;
@@ -4184,6 +4326,57 @@ function gainMask() {
   P.masks = (P.masks || 0) + 1;
   if (P.masks >= 3 && !(P.aku > 0)) { P.aku = 6 * (P.maskFast || 1); P.masks = 1; banner('¡MÁSCARA DE TRES PLUMAS!', '¡Invencible!'); sfx('jackpot'); }
   else { addText(P.x, P.y - 50, '¡Máscara!', '#fde047', 16, true, 0.9); sfx('coin'); }
+}
+// ---- Coloso: máquina de guerra
+function warLaser() {
+  if (P.fireCd > 0) return false;
+  P.fireCd = 1 / (9 * P.rateMult);
+  for (const s2 of [-1, 1]) { const ox = P.x + Math.cos(P.angle) * 18 + Math.cos(P.angle + Math.PI / 2) * s2 * 6, oy = P.y + Math.sin(P.angle) * 18 + Math.sin(P.angle + Math.PI / 2) * s2 * 6; bulletOut(ox, oy, P.angle + rand(-0.03, 0.03), 1400, 22 * P.wDmg, { life: 0.5, hitsLeft: 3, r: 4, color: '#ef4444', knock: 4, style: 'laser' }); }
+  P.recoil = 0.6; stats.shots++; if (Math.random() < 0.5) sfx('zap');
+  return true;
+}
+function updateWar(dt) {
+  P.war -= dt; P.warT -= dt; P.warM -= dt; P.warZ -= dt;
+  if (P.warT <= 0) {   // láseres de la espalda: disparan solos al enemigo más cercano
+    P.warT = 0.16; const e = nearestEnemy(P.x, P.y, 650);
+    if (e) for (const s2 of [-1, 1]) { const bx = P.x - Math.cos(P.angle) * 10 + Math.cos(P.angle + Math.PI / 2) * s2 * 22, by = P.y - Math.sin(P.angle) * 10 + Math.sin(P.angle + Math.PI / 2) * s2 * 22; bulletOut(bx, by, Math.atan2(e.y - by, e.x - bx) + rand(-0.05, 0.05), 1300, 16 * P.wDmg, { life: 0.6, hitsLeft: 2, r: 3.5, color: '#f87171', knock: 3, style: 'laser' }); }
+  }
+  if (P.warM <= 0) {   // misiles cada poco
+    P.warM = 1.1;
+    for (let k = 0; k < 3; k++) later(k * 0.08, () => bulletOut(P.x, P.y, P.angle + Math.PI + (k - 1) * 0.6, 520, 45 * P.wDmg, { life: 2.5, r: 6, color: '#f97316', knock: 8, style: 'missile', homing: 6, boom: { r: 80, k: 1 } }));
+    sfx('throw');
+  }
+  if (P.warZ <= 0) {   // torre tesla: descargas a todos los que están cerca
+    P.warZ = 0.35; const R = 240; let n = 0;
+    for (const e of enemies) {
+      if (e.dead || e.dummy && false || d2(e.x, e.y, P.x, P.y) > R * R || n >= 10) continue;
+      n++; damageEnemy(e, 26 * P.wDmg); stun(e, 0.15);
+      const pts = []; for (let i = 0; i <= 6; i++) { const f = i / 6; pts.push({ x: P.x + (e.x - P.x) * f + (i && i < 6 ? rand(-14, 14) : 0), y: P.y + (e.y - P.y) * f + (i && i < 6 ? rand(-14, 14) : 0) }); }
+      bolts.push({ pts, t: 0, life: 0.18 });
+    }
+    if (n) sfx('zap');
+  }
+  if (Math.random() < 0.4) particles.push({ x: P.x + rand(-20, 20), y: P.y + rand(-20, 20), vx: 0, vy: -60, t: 0, life: 0.4, color: Math.random() < 0.5 ? '#ef4444' : '#fde68a', size: 4 });
+  if (P.war <= 0) { P.war = 0; addText(P.x, P.y - 50, 'Fin de la máquina de guerra', '#94a3b8', 14, true, 1); }
+}
+// ---- Gema: escudo que va y vuelve
+function shieldThrow() {
+  if (P.fireCd > 0) return false;
+  P.fireCd = 1 / (P.c.fireRate * P.rateMult * rateBonus());
+  const n = 1 + P.extraProj;
+  for (let i = 0; i < n; i++) bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle + (n > 1 ? (i - (n - 1) / 2) * 0.2 : 0), 620, P.c.dmg * P.wDmg, { boomer: true, range: 420 * P.rangeMult, dist: 0, hitsLeft: 999, life: 4, r: 12, color: '#f9a8d4', knock: 14, style: 'pshield', rot: 0 });
+  stats.shots++; P.recoil = 1; sfx('throw');
+  return true;
+}
+// nube de pelea de dibujos animados
+function drawBrawl(x, y) {
+  const t = game.t;
+  ctx.save();
+  for (let k = 0; k < 9; k++) { const a = k * TAU / 9 + t * 3, r = 18 + Math.sin(t * 9 + k) * 4; ctx.fillStyle = k % 2 ? '#e5e7eb' : '#cbd5e1'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 16 + Math.sin(t * 12 + k * 2) * 3, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fill();
+  for (let k = 0; k < 3; k++) { const a = t * 7 + k * 2.1; ctx.fillStyle = k % 2 ? '#78350f' : '#a16207'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 34, y + Math.sin(a) * 28, 6, 0, TAU); ctx.fill(); }   // puños y pies que asoman
+  ctx.fillStyle = '#facc15'; for (let k = 0; k < 3; k++) { const a = -t * 5 + k * 2.1, sx = x + Math.cos(a) * 26, sy = y - 20 + Math.sin(a) * 8; ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? 2.5 : 6, aa = i * Math.PI / 5; ctx.lineTo(sx + Math.cos(aa) * rr, sy + Math.sin(aa) * rr); } ctx.fill(); }
+  ctx.restore();
 }
 // ---- Cazaespectros: rayo de protones continuo (los fantasmas reciben el doble)
 function protonLen() { const ang = P.angle; return rayClip(P.x + Math.cos(ang) * 16, P.y + Math.sin(ang) * 16, ang, 470 * P.rangeMult * (P.crossT > 0 ? 1.3 : 1)); }
@@ -4820,6 +5013,7 @@ function kamikazeBoom(e) {
 }
 function hurt(dmg) {
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
+  if (P.war > 0) dmg *= 0.35;   // la máquina de guerra apenas nota los golpes
   if (P.c.id === 'remolino' && P.masks > 0) { P.masks--; P.hurtCd = 1; addText(P.x, P.y - 34, '¡La máscara te protege!', '#fde047', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fde047' }); sfx('wall'); return; }
   if (P.acidBlood > 0) {   // sangre corrosiva: salpica ácido a los cercanos
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 120 * 120) { damageEnemy(e, 25 * P.acidBlood * P.wDmg); applyDot(e, 10 * P.acidBlood, 3, '#a3e635'); }
@@ -5681,6 +5875,21 @@ function updateOwnedZones(dt, Q) {
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.1; beamDamage(z.x, z.y, z.ang, 1000, 64, 170 * 0.1 * P.wDmg, true); }
       if (!z.fired) { z.fired = true; game.shake = Math.max(game.shake, 8); sfx('beam', z.life - z.charge); }
+    }
+    if (z.type === 'pball') {   // bola de plasma: atrapa al primer enemigo y explota
+      if (!z.cap) {
+        z.x += z.vx * dt; z.y += z.vy * dt;
+        for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { z.cap = e; z.vx = z.vy = 0; z.capT = 0; z.life = z.t + 0.9; break; }
+        if (!z.boomed && (z.t >= z.life - 0.03 || (mapWalls.length && wallHit(z.x, z.y, 4)))) { z.boomed = true; z.life = z.t; explosionAt(z.x, z.y, 180 * P.wDmg, 150, '#a855f7'); }
+      } else {
+        const e = z.cap; if (!e.dead) { e.x += (z.x - e.x) * Math.min(1, dt * 10); e.y += (z.y - e.y) * Math.min(1, dt * 10); stun(e, 0.3); }
+        if (!z.boomed && z.t >= z.life - 0.03) { z.boomed = true; explosionAt(z.x, z.y, 260 * P.wDmg, 170, '#a855f7'); game.shake = Math.max(game.shake, 12); }
+      }
+    }
+    if (z.type === 'anvil' && !z.hitDone && z.t >= 0.55) {   // yunque que cae
+      z.hitDone = true;
+      for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { damageEnemy(e, 130 * P.wDmg); stun(e, 1.5); }
+      burst(z.x, z.y, '#a8a29e', 12, 200, 4); game.shake = Math.max(game.shake, 8); sfx('punch');
     }
     if (z.type === 'gtrap' && z.t > 0.6) {   // trampa abierta: atrae y se traga a los fantasmas y a los muy heridos
       if (!z.opened) { z.opened = true; sfx('magic'); }
@@ -7700,6 +7909,22 @@ function drawZone(z, cx, cy) {
     const a2 = Math.min(1, z.t, (z.life - z.t)) * 0.45;
     ctx.fillStyle = `rgba(226,232,240,${a2})`; ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 80; k++) { const px2 = ((k * 137 + game.t * 600) % (VW + 50)) - 25, py2 = ((k * 251 + game.t * 220 + k * k) % (VH + 50)) - 25; ctx.fillRect(px2, py2, 3, 3); }
+  } else if (z.type === 'pball') {
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, '#fae8ff'); g.addColorStop(0.4, 'rgba(192,132,252,.9)'); g.addColorStop(1, 'rgba(126,34,206,0)'); ctx.fillStyle = g; circle(x, y, 30); ctx.fill();
+    if (z.cap) { ctx.strokeStyle = 'rgba(216,180,254,.8)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, 26 + k * 6, z.t * 8 + k, z.t * 8 + k + 3); ctx.stroke(); } }
+    ctx.globalCompositeOperation = 'source-over';
+  } else if (z.type === 'anvil') {   // yunque que cae del cielo
+    const f = Math.max(0, Math.min(1, z.t / 0.55)), fall = (1 - f) * 260, fade2 = Math.min(1, (z.life - z.t) * 3);
+    ctx.globalAlpha = fade2;
+    ctx.fillStyle = `rgba(0,0,0,${0.15 + 0.35 * f})`; ctx.beginPath(); ctx.ellipse(x, y + 6, 18 + 10 * f, 7 + 3 * f, 0, 0, TAU); ctx.fill();
+    if (z.t > 0) { const yy = y - fall - 6, sq = z.t > 0.55 && z.t < 0.7 ? 1.25 : 1;
+      ctx.save(); ctx.translate(x, yy); ctx.scale(sq, 1 / sq);
+      ctx.fillStyle = '#374151'; ctx.beginPath(); ctx.moveTo(-26, -12); ctx.lineTo(18, -12); ctx.quadraticCurveTo(30, -12, 30, -4); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.lineTo(16, 12); ctx.lineTo(-16, 12); ctx.lineTo(-10, 4); ctx.lineTo(-10, -4); ctx.lineTo(-26, -4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-24, -12, 40, 3); ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#e5e7eb'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('100 kg', -2, 10); ctx.restore();
+      if (z.t > 0.55 && z.t < 0.9) { ctx.fillStyle = '#facc15'; for (let k = 0; k < 4; k++) { const a = z.t * 10 + k * 1.57; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 22, y - 30 + Math.sin(a) * 6, 3, 0, TAU); ctx.fill(); } }
+    }
   } else if (z.type === 'gtrap') {   // trampa de fantasmas: caja con dos tapas y luz que sube
     const open = Math.min(1, Math.max(0, (z.t - 0.4) / 0.3)), fade2 = Math.min(1, (z.life - z.t) * 3);
     if (open > 0) {
@@ -7755,9 +7980,9 @@ function drawZone(z, cx, cy) {
   } else if (z.type === 'bubble') {
     const pulse = 1 + Math.sin(z.t * 4) * 0.015;
     const g = ctx.createRadialGradient(x - z.r * 0.3, y - z.r * 0.35, z.r * 0.1, x, y, z.r * pulse);
-    g.addColorStop(0, 'rgba(220,252,231,.22)'); g.addColorStop(0.7, 'rgba(74,222,128,.10)'); g.addColorStop(1, 'rgba(74,222,128,.35)');
+    if (z.pink) { g.addColorStop(0, 'rgba(253,242,248,.25)'); g.addColorStop(0.7, 'rgba(244,114,182,.12)'); g.addColorStop(1, 'rgba(236,72,153,.4)'); } else { g.addColorStop(0, 'rgba(220,252,231,.22)'); g.addColorStop(0.7, 'rgba(74,222,128,.10)'); g.addColorStop(1, 'rgba(74,222,128,.35)'); }
     ctx.globalAlpha = fade; ctx.fillStyle = g; circle(x, y, z.r * pulse); ctx.fill();
-    ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = z.pink ? '#f9a8d4' : '#86efac'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - z.r * 0.4, y - z.r * 0.5, z.r * 0.22, z.r * 0.09, -0.6, 0, TAU); ctx.fill();
     if (z.maxHp) drawCracks(x, y, z, '#f0fdf4');
   } else if (z.type === 'puddle') {
@@ -8674,6 +8899,37 @@ const HEROES = {
     weapon(g) { const b = g.rc * 3; hrect(4 - b, g.r * 0.4, 22, 6, '#6b7280', '#111827', 1, 2); hrect(22 - b, g.r * 0.4 + 0.5, 5, 5, '#f97316'); hrect(8 - b, g.r * 0.4 - 3, 6, 3, '#111827'); hhand(8 - b, g.r * 0.55, SKIN.claro); hhand(16 - b, g.r * 0.55, SKIN.claro); },
     top(g) { const r = g.r; hair(r, '#5b3a1e', 1.05); },
     face(g) { heyes(g.r, g.o, '#1c1917', 1.9, 0.6, 0.3); } },
+  coloso: { head: '#6b7280', suit: '#4b5563', line: '#1f2937', fist: '#4b5563',   // gigante de hierro
+    back(g) { const r = g.r; if (g.o.war) { for (const s2 of [-1, 1]) { hrect(-r * 0.9, s2 * r * 0.95 - 5, r * 0.8, 10, '#374151', '#111827', 1.2, 2); hcirc(-r * 0.15, s2 * r * 0.95, 4, '#ef4444'); } hrect(-r * 1.3, -6, r * 0.6, 12, '#1f2937', '#ef4444', 1.2, 2); } },
+    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; for (const s2 of [-1, 1]) { hrect(0, s2 * g.r * 0.8 - 4, 14, 8, '#4b5563', '#1f2937', 1.2); hcirc(16 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.8, 7, g.o.war ? '#7f1d1d' : '#4b5563', '#1f2937', 1.5); } if (g.o.war) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s2 of [-1, 1]) hcirc(22, s2 * g.r * 0.8, 3 + g.rc * 3, 'rgba(239,68,68,.8)'); ctx.restore(); } },
+    top(g) { const r = g.r; hell(-r * 0.1, 0, r * 0.85, r * 0.75, 0, '#9ca3af'); hrect(-r * 0.9, -1.5, r * 1.3, 3, '#4b5563'); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; hcirc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, 1.4, '#374151'); } if (g.o.war) hpoly([[-r * 0.3, -r * 0.2], [-r * 1.1, 0], [-r * 0.3, r * 0.2]], '#991b1b'); },
+    face(g) { const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s2 of [-1, 1]) { hcirc(r * 0.55, s2 * r * 0.32, 5.5, g.o.war ? 'rgba(239,68,68,.5)' : 'rgba(253,224,71,.4)'); hcirc(r * 0.55, s2 * r * 0.32, 3, g.o.war ? '#fecaca' : '#fef9c3'); } ctx.restore(); hrect(r * 0.85, -r * 0.3, 2, r * 0.6, '#1f2937'); } },
+  conejo: { head: '#d1d5db', suit: '#9ca3af', line: '#4b5563', fist: '#f8fafc',   // conejo gris con orejas largas
+    weapon(g) { const b = g.rc * 4; hhand(9 - b, g.r * 0.7, '#f8fafc', '#94a3b8', 4.5); hhand(8, -g.r * 0.8, '#f8fafc', '#94a3b8', 4.5); ctx.save(); ctx.translate(14 - b, g.r * 0.7); hpoly([[8, 0], [-4, -3], [-4, 3]], '#f97316'); hell(-6, 0, 3, 1.4, 0, '#22c55e'); ctx.restore(); },
+    top(g) { const r = g.r, sw = Math.sin(g.t * 3) * 0.1; for (const s2 of [-1, 1]) { ctx.save(); ctx.rotate(Math.PI + s2 * (0.35 + sw)); hell(r * 1.2, 0, r * 0.95, r * 0.33, 0, '#d1d5db', '#6b7280', 1.2); hell(r * 1.25, 0, r * 0.7, r * 0.16, 0, '#fbcfe8'); ctx.restore(); } },
+    face(g) { const r = g.r; hell(r * 0.6, 0, r * 0.38, r * 0.62, 0, '#f8fafc'); for (const s2 of [-1, 1]) { hell(r * 0.38, s2 * r * 0.3, 2.4, 3.5, 0, '#111'); hcirc(r * 0.4, s2 * r * 0.3 - 1.4, 0.9, '#fff'); } hcirc(r * 0.93, 0, 2, '#f472b6'); hrect(r * 0.82, -2, 3, 4, '#f8fafc', '#94a3b8', 0.6); ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 0.8; for (const s2 of [-1, 1]) for (const k of [-0.3, 0.3]) { ctx.beginPath(); ctx.moveTo(r * 0.85, s2 * 3); ctx.lineTo(r * 1.15, s2 * (8 + k * 8)); ctx.stroke(); } } },
+  aventurero: { head: '#f8fafc', suit: '#38bdf8', line: '#94a3b8', fist: SKIN.claro,   // gorro blanco de oso, camiseta celeste y mochila verde
+    back(g) { const r = g.r; hrect(-r * 1.55, -r * 0.7, r * 0.75, r * 1.4, '#16a34a', '#14532d', 1.5, 4); hrect(-r * 1.45, -r * 0.4, r * 0.3, r * 0.8, '#15803d'); },
+    weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.6); const L = g.o.grass ? 52 : 30, col = g.o.grass ? '#4ade80' : g.o.demonSword ? '#dc2626' : '#facc15'; hrect(8, -2, L, 4, col, 'rgba(0,0,0,.4)', 1); hrect(6, -5, 3, 10, '#78350f'); ctx.restore(); } hhand(10, g.r * 0.55, SKIN.claro); hhand(8, -g.r * 0.8, SKIN.claro); },
+    top(g) { const r = g.r; for (const s2 of [-1, 1]) hcirc(-r * 0.15, s2 * r * 0.78, 4.5, '#f8fafc', '#cbd5e1', 1.2); },
+    face(g) { const r = g.r; hell(r * 0.55, 0, r * 0.38, r * 0.58, 0, SKIN.claro); for (const s2 of [-1, 1]) hcirc(r * 0.62, s2 * r * 0.25, 1.7, '#111'); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(r * 0.72, 0, 2.5, -1, 1); ctx.stroke(); } },
+  perrito: { head: '#f59e0b', suit: '#f59e0b', line: '#b45309', fist: '#f59e0b',   // perro amarillo con orejas caídas
+    weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.75, '#f59e0b', '#b45309', 4.5); },
+    top(g) { const r = g.r; for (const s2 of [-1, 1]) hell(-r * 0.15, s2 * r * 0.9, r * 0.45, r * 0.28, s2 * 0.4, '#d97706', '#92400e', 1); },
+    face(g) { const r = g.r; hell(r * 0.68, 0, r * 0.32, r * 0.5, 0, '#fcd34d'); for (const s2 of [-1, 1]) { hcirc(r * 0.35, s2 * r * 0.35, 4, '#fff', '#111', 1); hcirc(r * 0.4, s2 * r * 0.35, 1.8, '#111'); } hell(r * 0.92, 0, 2.6, 3.4, 0, '#111'); } },
+  gema: { head: SKIN.claro, suit: '#dc2626', line: '#7f1d1d', fist: SKIN.claro,   // pelo negro rizado y camiseta roja con estrella
+    weapon(g) { hhand(9, -g.r * 0.75, SKIN.claro); ctx.save(); ctx.translate(12, g.r * 0.65); hcirc(0, 0, 7, '#f9a8d4', '#db2777', 1.5); hcirc(0, 0, 2.5, '#ec4899'); ctx.restore(); hhand(8, g.r * 0.65, SKIN.claro); },
+    top(g) { const r = g.r; for (let k = 0; k < 9; k++) { const a = Math.PI * 0.45 + k * 0.26; hcirc(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, 4.2, '#111827'); } hcirc(-r * 0.25, 0, r * 0.6, '#111827'); },
+    face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 2, 0.6, 0.3); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(r * 0.7, 0, 3, -1, 1); ctx.stroke(); } },
+  arrendajo: { head: '#60a5fa', suit: '#3b82f6', line: '#1e3a8a', fist: '#60a5fa',   // arrendajo azul con cresta y cara blanca
+    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; for (const s2 of [-1, 1]) hhand(10 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.75, '#60a5fa', '#1e3a8a', 4.5); },
+    top(g) { const r = g.r; for (let k = 0; k < 3; k++) hpoly([[-r * 0.3, (k - 1) * 3], [-r * 1.35, (k - 1) * 6], [-r * 0.5, (k - 1) * 3 + 2]], '#2563eb', '#1e3a8a', 0.8); },
+    face(g) { const r = g.r; hell(r * 0.5, 0, r * 0.42, r * 0.62, 0, '#f8fafc'); for (const s2 of [-1, 1]) { hcirc(r * 0.45, s2 * r * 0.3, 3.4, '#fff', '#1e3a8a', 0.8); hcirc(r * 0.5, s2 * r * 0.3, 1.5, '#111'); } hpoly([[r * 0.8, -3], [r * 1.25, 0], [r * 0.8, 3]], '#374151'); } },
+  mapache: { head: '#a8a29e', suit: '#92400e', line: '#44403c', fist: '#78716c',   // mapache con antifaz y cola de rayas
+    back(g) { const r = g.r; for (let k = 0; k < 5; k++) hcirc(-r * 1.0 - k * 4.5, Math.sin(g.t * 6 + k) * 2, 5 - k * 0.3, k % 2 ? '#292524' : '#a8a29e', '#44403c', 0.6); },
+    weapon(g) { const b = g.rc * 5, sw = g.swing || 1; for (const s2 of [-1, 1]) hhand(9 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.75, '#78716c', '#292524', 4); },
+    top(g) { const r = g.r; for (const s2 of [-1, 1]) hpoly([[-r * 0.1, s2 * r * 0.5], [-r * 0.5, s2 * r * 1.05], [r * 0.2, s2 * r * 0.85]], '#78716c', '#292524', 1); },
+    face(g) { const r = g.r; hell(r * 0.45, 0, r * 0.2, r * 0.75, 0, '#292524'); for (const s2 of [-1, 1]) { hcirc(r * 0.48, s2 * r * 0.32, 2.6, '#fff'); hcirc(r * 0.52, s2 * r * 0.32, 1.2, '#111'); } hell(r * 0.85, 0, r * 0.18, r * 0.3, 0, '#e7e5e4'); hcirc(r * 0.98, 0, 1.8, '#111'); } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -9213,7 +9469,9 @@ function drawBeam(ox, oy, ang, len, w, intensity, palette) {
 
 function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
+  if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
+  if (P.brawl > 0) { drawBrawl(x, y); return; }
   if (P.flight) {    // Titán en el aire: se ve subir y una mira en el suelo donde caerá
     const up = Math.min(1, (5 - P.flight.t) / 0.5);
     ctx.globalAlpha = 1 - up; drawAvatar(c, x, y - up * 300, a, { t: game.t }); ctx.globalAlpha = 1;
@@ -9301,7 +9559,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.giant > 0 ? 1.6 : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -9529,6 +9787,29 @@ function drawBullet(b, cx, cy) {
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
       ctx.fillStyle = '#fff'; circle(x, y, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
+    case 'laser': {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 26, y - Math.sin(a) * 26); ctx.lineTo(x, y); ctx.stroke();
+      ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
+    }
+    case 'carrot': {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.sin(game.t * 20 + b.x) * 0.3);
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-8, -4.5); ctx.lineTo(-8, 4.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1; for (const k of [-3, 1, 5]) { ctx.beginPath(); ctx.moveTo(k, -3 + k * 0.1); ctx.lineTo(k - 2, 0); ctx.stroke(); }
+      ctx.fillStyle = '#22c55e'; for (const s2 of [-1, 0, 1]) { ctx.beginPath(); ctx.ellipse(-11, s2 * 3, 4, 1.6, s2 * 0.5, 0, TAU); ctx.fill(); }
+      ctx.restore(); break;
+    }
+    case 'pshield': {   // escudo rosa con una rosa en medio
+      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 12);
+      ctx.fillStyle = 'rgba(244,114,182,.3)'; circle(0, 0, b.r * 1.4); ctx.fill();
+      ctx.fillStyle = '#f9a8d4'; circle(0, 0, b.r); ctx.fill(); ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#ec4899'; for (let k = 0; k < 5; k++) { const aa = k * TAU / 5; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * b.r * 0.35, Math.sin(aa) * b.r * 0.35, b.r * 0.32, b.r * 0.2, aa, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#fdf2f8'; circle(0, 0, b.r * 0.18); ctx.fill(); ctx.restore(); break;
+    }
+    case 'arm': {   // brazo que se estira
+      const own = P; if (own) { ctx.lineCap = 'round'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6; ctx.stroke(); }
+      ctx.fillStyle = '#f59e0b'; circle(x, y, 9); ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.stroke(); break;
+    }
     case 'chaos': {   // lanza del caos
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(250,204,21,.35)'; ctx.beginPath(); ctx.moveTo(b.r * 2.4, 0); ctx.lineTo(-b.r * 3, -b.r * 1.1); ctx.lineTo(-b.r * 2, 0); ctx.lineTo(-b.r * 3, b.r * 1.1); ctx.closePath(); ctx.fill();
@@ -10002,6 +10283,22 @@ function drawPlayerUnder(cx, cy) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,186,116,.6)'; ctx.lineWidth = 3;
     for (let k = 0; k < 4; k++) { const a0 = game.t * 18 + k * 1.57; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, 30 + k * 12, a0, a0 + 2); ctx.stroke(); }
     ctx.restore();
+  }
+  if (P.rush && P.rush.cart && !P.dead) {   // carrito de golf
+    ctx.save(); ctx.translate(P.x - cx, P.y - cy); ctx.rotate(P.angle);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-26, -15, 56, 34);
+    ctx.fillStyle = '#111827'; for (const [wx, wy] of [[-18, -18], [14, -18], [-18, 14], [14, 14]]) ctx.fillRect(wx, wy, 10, 5);
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-26, -16, 52, 32); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.strokeRect(-26, -16, 52, 32);
+    ctx.fillStyle = '#16a34a'; ctx.fillRect(-24, -14, 18, 28); ctx.fillStyle = 'rgba(147,197,253,.6)'; ctx.fillRect(18, -12, 6, 24);
+    ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-30, -10, 6, 20); ctx.restore();
+  }
+  if (P.war > 0 && !P.dead) {   // aura roja de la máquina de guerra y radio de las descargas
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(239,68,68,${0.25 + 0.15 * Math.sin(game.t * 10)})`; ctx.lineWidth = 2; ctx.setLineDash([10, 12]); circle(P.x - cx, P.y - cy, 240); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  }
+  if (P.pbub > 0 && !P.dead) {   // burbuja rosa
+    ctx.save(); const x = P.x - cx, y = P.y - cy, R = P.r + 32;
+    const g = ctx.createRadialGradient(x - R * 0.3, y - R * 0.35, R * 0.1, x, y, R); g.addColorStop(0, 'rgba(253,242,248,.35)'); g.addColorStop(0.7, 'rgba(244,114,182,.15)'); g.addColorStop(1, 'rgba(236,72,153,.5)');
+    ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.strokeStyle = 'rgba(249,168,212,.9)'; ctx.lineWidth = 2; circle(x, y, R); ctx.stroke(); ctx.restore();
   }
   if (P.zip && !P.dead) {   // cable del gancho
     ctx.save(); ctx.strokeStyle = 'rgba(203,213,225,.85)'; ctx.lineWidth = 1.5;
