@@ -1503,6 +1503,7 @@ window.addEventListener('keydown', e => {
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   } else if (state === 'gameover') {
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) newGame(lastCharIdx);
+    if (e.code === 'Escape' && !e.repeat) goMenu();
   }
 });
 window.addEventListener('keyup', e => {
@@ -7248,12 +7249,12 @@ function frame(now, manual) {
   try {
     if (state === 'playing') update(dt);
     else if (state === 'netguest') guestUpdate(dt);
-    if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
     else if (state === 'dead') {
       updateEffects(dt);
       game.deathT -= dt;
       if (game.deathT <= 0) showGameOver();
     }
+    if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
     if (P) render(); else renderMenuBg(dt);
   } catch (err) {
     console.error(err);
