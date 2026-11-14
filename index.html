@@ -4510,7 +4510,7 @@ function spawnTvaDoor() {
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
   let x = 0, y = 0;
-  for (let k = 0; k < 30; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); if (live.every(Q => Math.hypot(Q.x - x, Q.y - y) > 380)) break; }
+  for (let k = 0; k < 60; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); if (live.every(Q => Math.hypot(Q.x - x, Q.y - y) > 380) && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2)) break; }
   game.portal = { x, y, t: 0, life: 1e4, to: out ? opts[Math.floor(Math.random() * opts.length)] : 'agencia', era: eras[Math.floor(Math.random() * eras.length)], tva: 1 };
   sfx('magic');
 }
@@ -4519,7 +4519,8 @@ function spawnPortal() {
   const Q = live[Math.floor(Math.random() * live.length)], a = Math.random() * TAU, d = rand(450, 750);
   const opts = MAP_KEYS.filter(k => k !== curBiome), to = opts[Math.floor(Math.random() * opts.length)];
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
-  for (let k = 0; k < 20 && mapWalls.length && wallHit(game.portal.x, game.portal.y, 60); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
+  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2);
+  for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
   sfx('magic');
 }
@@ -4543,7 +4544,7 @@ function travelTo(to) {
   if (net.role === 'host' && players.length > 1) netSend(propsMsg(true));
 }
 function propsMsg(travel) {
-  const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0]),
+  const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
     w: (mapDoors.length ? baseWalls : mapWalls).map(w => [w.x, w.y, w.w, w.h, w.ice ? 1 : 0]), rm: mapRooms, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
   if (travel) m.travel = 1;
   return m;
@@ -5813,6 +5814,275 @@ function mapUpdate(dt) {
     }
   });
 }
+// =============================================================== disposición de los mapas con sentido
+// cada mapa se monta con "escenas": oficinas en filas, campamentos alrededor de hogueras, cementerios vallados...
+function layoutKit() {
+  const W = WORLD.w, H = WORLD.h, cxw = W / 2, cyw = H / 2;
+  const K = {
+    W, H, rand, pick: a => a[Math.floor(Math.random() * a.length)], safe: 250,
+    ok(x, y, m) { m = m === undefined ? 40 : m; return x > m && y > m && x < W - m && y < H - m && !(mapWalls.length && wallHit(x, y, 26)); },
+    free(x, y, r) { for (const o of props) { const rr = r + (PROP_SOLID[o.kind] || 0) * (o.s || 1); if ((x - o.x) ** 2 + (y - o.y) ** 2 < rr * rr) return false; } return true; },
+    put(kind, x, y, op) {
+      op = op || {};
+      if (!K.ok(x, y, op.m)) return null;
+      if (!op.center && Math.hypot(x - cxw, y - cyw) < (op.safe === undefined ? K.safe : op.safe)) return null;
+      if (op.sep && !K.free(x, y, op.sep)) return null;
+      const p = { kind, x, y, v: op.v === undefined ? Math.floor(Math.random() * 4) : op.v, s: op.s === undefined ? rand(0.9, 1.1) : op.s, rot: op.rot || 0 };
+      props.push(p); return p;
+    },
+    ring(kind, x, y, R, n, op) { const a0 = Math.random() * TAU; for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n; K.put(kind, x + Math.cos(a) * R, y + Math.sin(a) * R, Object.assign({}, op, op && op.face ? { rot: a + Math.PI / 2 + (op.face === 'in' ? Math.PI : 0) } : {})); } },
+    row(kind, x1, y1, x2, y2, n, op) { for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) : 0.5; K.put(kind, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, op); } },
+    blob(kind, x, y, R, n, op) { let made = 0; for (let t = 0; t < n * 6 && made < n; t++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * R; if (K.put(kind, x + Math.cos(a) * r, y + Math.sin(a) * r, Object.assign({ sep: 26 }, op))) made++; } },
+    sites(minD, m, avoid) {   // puntos repartidos sin amontonarse
+      const out = []; m = m || 200;
+      for (let t = 0; t < 3000; t++) {
+        const x = rand(m, W - m), y = rand(m, H - m);
+        if (Math.hypot(x - cxw, y - cyw) < (avoid || 420)) continue;
+        if (out.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < minD * minD)) continue;
+        out.push({ x, y });
+      }
+      return out;
+    },
+    clearAround(x, y, r) { for (let i = props.length - 1; i >= 0; i--) if (Math.hypot(props[i].x - x, props[i].y - y) < r) props.splice(i, 1); },
+  };
+  return K;
+}
+// plaza central y bordes de cada época (para que el centro no quede vacío)
+const ERA_EXTRA = {
+  oficina(K) { K.ring('plant', 800, 800, 240, 6, { safe: 0, s: 1.1 }); for (const y of [560, 1040]) { K.put('cooler', 560, y, { safe: 0 }); K.put('cabinet', 1040, y, { safe: 0 }); K.put('cabinet', 1064, y, { safe: 0 }); } },
+  prehistoria(K) { K.ring('fern', 800, 800, 280, 8, { safe: 0 }); K.put('bones', 1000, 620, { safe: 0 }); K.put('rock', 600, 980, { safe: 0 }); K.put('tree', 1050, 1050, { safe: 0 }); K.put('tree', 560, 560, { safe: 0 }); },
+  vikinga(K) { K.ring('vshield', 800, 800, 260, 8, { safe: 0, face: 'out' }); K.put('barrelfire', 560, 800, { safe: 0 }); K.put('barrelfire', 1040, 800, { safe: 0 }); for (const [x, y] of [[150, 800], [1450, 800], [150, 1500], [1450, 1500]]) K.blob('pine', x, y, 120, 3, { safe: 0, sep: 60 }); },
+  medieval(K) { K.ring('banner', 800, 800, 270, 6, { safe: 0 }); K.put('hay', 560, 560, { safe: 0 }); K.put('hay', 590, 540, { safe: 0 }); K.put('crate', 1040, 1040, { safe: 0 }); K.put('crate', 1066, 1040, { safe: 0 }); K.put('crate', 1052, 1014, { safe: 0 }); },
+  futuro(K) { K.ring('lamp', 800, 800, 240, 8, { safe: 0 }); K.ring('console', 800, 800, 330, 4, { safe: 0, face: 'in' }); },
+  oeste(K) { K.put('well', 800, 520, { safe: 0 }); K.row('fence', 560, 1080, 1040, 1080, 6, { safe: 0 }); K.put('cart', 600, 960, { safe: 0, v: 1 }); K.put('hay', 680, 1000, { safe: 0 }); K.put('barrel', 1000, 600, { safe: 0 }); K.put('barrel', 1024, 612, { safe: 0 }); for (const [x, y] of [[700, 120], [1500, 1500], [100, 1500]]) K.blob('cactus', x, y, 90, 2, { safe: 0, sep: 40 }); },
+  egipto(K) { K.ring('pillar', 800, 800, 300, 6, { safe: 0 }); K.put('obelisk', 800, 1480, { safe: 0 }); K.blob('rock', 300, 300, 120, 3, { safe: 0 }); K.blob('rock', 1300, 1400, 120, 3, { safe: 0 }); },
+  hielo(K) { K.ring('crystal', 800, 800, 300, 5, { safe: 0, s: 0.7 }); K.blob('rock', 400, 1250, 120, 3, { safe: 0 }); K.blob('pine', 1300, 1350, 150, 4, { safe: 0, sep: 60 }); },
+  destruccion(K) { K.ring('rubble', 800, 800, 260, 7, { safe: 0 }); K.put('wreck', 560, 1000, { safe: 0, rot: 0.6 }); K.put('barrelfire', 1050, 560, { safe: 0 }); K.put('crater', 1000, 1050, { safe: 0 }); },
+};
+const LAYOUTS = {
+  // ---------- Bosque perdido: arboledas con claros, setas en corro, estanques y un templo en ruinas con la espada
+  bosque(K) {
+    const sx = K.W * 0.72, sy = K.H * 0.3;
+    K.put('swordped', sx, sy, { s: 1.3 });
+    K.ring('ruin', sx, sy, 190, 8, { v: 1 });
+    K.ring('flowers', sx, sy, 110, 6, { s: 0.8 });
+    for (const st of K.sites(470)) {
+      if (Math.hypot(st.x - sx, st.y - sy) < 420) continue;
+      const r = Math.random();
+      if (r < 0.62) {   // arboleda
+        K.blob('tree', st.x, st.y, 200, 5 + Math.floor(Math.random() * 5), { sep: 70 });
+        K.blob('bush', st.x, st.y, 260, 4, { sep: 30, s: rand(0.8, 1.1) });
+        K.blob('fern', st.x, st.y, 230, 3, { sep: 20 });
+        if (Math.random() < 0.35) K.ring('mushroom', st.x + rand(-150, 150), st.y + rand(-150, 150), 46, 7, { s: 0.8, v: 1, sep: 0 });   // corro de setas
+        if (Math.random() < 0.4) K.put('bigmush', st.x + rand(-120, 120), st.y + rand(-120, 120), { v: 1, sep: 20 });
+      } else if (r < 0.75) {   // estanque con juncos
+        K.put('puddle', st.x, st.y, { s: 1.6, sep: 40 });
+        K.ring('reeds', st.x, st.y, 66, 6, { s: 0.9 });
+        K.put('lily', st.x + 10, st.y - 4, { s: 0.8 });
+        K.put('log', st.x + 110, st.y + 50, {});
+      } else if (r < 0.88) {   // pradera de flores
+        K.blob('flowers', st.x, st.y, 150, 7, { sep: 30 });
+        K.blob('bigmush', st.x, st.y, 140, 2, { v: 1, sep: 30 });
+      } else {   // ruinas viejas
+        K.row('ruin', st.x - 120, st.y, st.x + 120, st.y, 4, { v: 2 });
+        K.blob('rock', st.x, st.y, 120, 3, { sep: 20 });
+        K.put('boulder', st.x + rand(-60, 60), st.y + 120, { s: rand(0.8, 1.1), sep: 40 });
+      }
+    }
+  },
+  // ---------- Planeta de arena: mesetas de roca, cosechadoras en los campos de especia y esqueletos de gusano
+  desierto(K) {
+    for (const st of K.sites(560)) {
+      const r = Math.random();
+      if (r < 0.45) {   // meseta rocosa
+        K.blob('boulder', st.x, st.y, 130, 2 + Math.floor(Math.random() * 2), { sep: 70, s: rand(0.9, 1.3) });
+        K.blob('rock', st.x, st.y, 200, 5, { sep: 20 });
+      } else if (r < 0.75) {   // campo de especia con su cosechadora
+        K.put('harvester', st.x, st.y, { sep: 60 });
+        K.ring('spice', st.x, st.y, 150, 7, {}); K.ring('spice', st.x, st.y, 230, 9, { s: 1.2 });
+      } else {   // esqueleto de gusano
+        K.put('wormbones', st.x, st.y, { sep: 60 });
+        K.blob('bones', st.x, st.y, 200, 4, { sep: 20 }); K.blob('rock', st.x, st.y, 220, 2, { sep: 20 });
+      }
+    }
+  },
+  // ---------- El Muro: atalayas a lo largo del muro, campamentos alrededor de hogueras y bosques de pinos al sur
+  nieve(K) {
+    for (let x = 300; x < K.W - 200; x += 560) {
+      K.put('tower', x, 540, { safe: 0 });
+      const fx = x + 280, fy = 640;
+      if (fx > K.W - 150) continue;
+      K.put('firepit', fx, fy, { safe: 0 });
+      K.ring('tent', fx, fy, 120, 3 + Math.floor(Math.random() * 2), { face: 'in', safe: 0, sep: 40 });
+      K.put('barrel', fx + 70, fy - 70, { safe: 0 });
+    }
+    for (const st of K.sites(520, 200)) {
+      if (st.y < 900) continue;
+      if (Math.random() < 0.75) { K.blob('pine', st.x, st.y, 230, 6 + Math.floor(Math.random() * 6), { sep: 60 }); K.blob('rock', st.x, st.y, 260, 2, { sep: 20 }); }
+      else { K.put('boulder', st.x, st.y, { s: rand(0.9, 1.2), sep: 50 }); K.blob('rock', st.x, st.y, 140, 3, { sep: 20 }); }
+    }
+  },
+  // ---------- Pueblo de Halloween: calle con casas torcidas, cementerio vallado, huerto de calabazas y la colina en espiral
+  cementerio(K) {
+    const W = K.W, H = K.H, sy = H * 0.62;
+    for (let x = 140; x < W - 100; x += 56) K.put('cobble', x, sy + rand(-6, 6), { safe: 0, s: 1.1 });   // calle
+    for (let x = 360; x < W - 250; x += 420) for (const side of [-1, 1]) {   // casas a ambos lados, mirando a la calle
+      const hx = x + (side > 0 ? 200 : 0), hy = sy + side * 230;
+      if (!K.put('crookhouse', hx, hy, { v: Math.floor(Math.random() * 3), sep: 60 })) continue;
+      K.put('pumpkin', hx - 40, sy + side * 110, { v: 0, s: 0.9 }); K.put('pumpkin', hx + 40, sy + side * 110, { v: 0, s: 0.8 });
+      for (let k = -2; k <= 2; k++) K.put('cobble', hx + k * 4, sy + side * (60 + Math.abs(k) * 2 + 30), { safe: 0, s: 0.7 });
+    }
+    // cementerio vallado con tumbas en filas
+    const gx = W * 0.72, gy = H * 0.24, gw = 640, gh = 460;
+    for (let x = gx - gw / 2 + 44; x < gx + gw / 2; x += 88) { K.put('fence', x, gy - gh / 2, { safe: 0 }); if (Math.abs(x - gx) > 70) K.put('fence', x, gy + gh / 2, { safe: 0 }); }   // con puerta abajo
+    for (let y = gy - gh / 2 + 44; y < gy + gh / 2; y += 88) { K.put('fence', gx - gw / 2, y, { rot: Math.PI / 2, safe: 0 }); K.put('fence', gx + gw / 2, y, { rot: Math.PI / 2, safe: 0 }); }
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) K.put('grave', gx - gw / 2 + 90 + c * 92, gy - gh / 2 + 80 + r * 95, { safe: 0, v: (r + c) % 4 });
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.put('deadtree', gx + dx * (gw / 2 + 70), gy + dy * (gh / 2 + 40), { safe: 0 });
+    // huerto de calabazas con espantapájaros
+    const px = W * 0.3, py = H * 0.85;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) K.put('pumpkin', px - 280 + c * 80 + (r % 2) * 40, py - 120 + r * 75, { v: (r * 3 + c) % 4 === 0 ? 0 : 1, s: rand(0.8, 1.05) });
+    K.put('scarecrow', px - 60, py - 30, { safe: 0 }); K.put('scarecrow', px + 180, py + 40, { safe: 0 });
+    // colina en espiral rodeada de árboles secos
+    const hx = W * 0.22, hy = H * 0.22; K.put('spiralhill', hx, hy, { safe: 0, s: 1 });
+    K.ring('deadtree', hx, hy + 20, 260, 7, { sep: 40 });
+    for (const st of K.sites(600)) { if (Math.abs(st.y - sy) < 360 || Math.hypot(st.x - gx, st.y - gy) < 520 || Math.hypot(st.x - px, st.y - py) < 420 || Math.hypot(st.x - hx, st.y - hy) < 420) continue; K.blob('deadtree', st.x, st.y, 160, 3, { sep: 60 }); K.blob('grave', st.x, st.y, 120, 2, { sep: 20 }); }
+  },
+  // ---------- Nave de carga: cada sala tiene su uso (carga, criogenia, control, nido alienígena, máquinas)
+  nave(K) {
+    const C = 560, off = 270;
+    for (let i = -1; off + i * C < K.W; i++) for (let j = -1; off + j * C < K.H; j++) {
+      const x0 = off + i * C, y0 = off + j * C, cx = x0 + C / 2, cy = y0 + C / 2;
+      if (Math.hypot(cx - K.W / 2, cy - K.H / 2) < 300) continue;
+      const kind = K.pick(['carga', 'carga', 'cryo', 'control', 'nido', 'maquinas']);
+      if (kind === 'carga') {   // pilas de cajas en las esquinas
+        for (const [dx, dy] of [[-1, -1], [1, 1]]) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) K.put('shipcrate', cx + dx * (150 + a * 46), cy + dy * (150 + b * 46), { safe: 0, v: a + b, s: 1 });
+        K.put('stripe', cx, cy, { safe: 0 });
+      } else if (kind === 'cryo') {   // fila de cápsulas y su consola
+        for (let k = 0; k < 4; k++) K.put('cryo', cx - 150 + k * 100, cy - 120, { safe: 0, v: 0, rot: Math.PI / 2, s: 1 });
+        K.put('console', cx, cy + 150, { safe: 0 }); K.put('console', cx - 60, cy + 150, { safe: 0 });
+      } else if (kind === 'control') {   // consolas en semicírculo
+        for (let k = 0; k < 5; k++) { const a = Math.PI + k * Math.PI / 4; K.put('console', cx + Math.cos(a) * 150, cy + Math.sin(a) * 150, { safe: 0, rot: a + Math.PI / 2 }); }
+        K.put('mtable', cx, cy, { safe: 0, s: 0.8 });
+      } else if (kind === 'nido') {   // nido de huevos con baba
+        K.put('goo', cx, cy, { safe: 0, s: 2.2 }); K.put('goo', cx + 90, cy + 60, { safe: 0, s: 1.3 });
+        K.blob('egg', cx, cy, 140, 7, { safe: 0, sep: 28 });
+      } else {   // sala de máquinas: tuberías por las paredes
+        K.put('pipes', cx, y0 + 50, { safe: 0 }); K.put('pipes', cx, y0 + C - 50, { safe: 0 });
+        K.put('pipes', x0 + 50, cy, { safe: 0, rot: Math.PI / 2 }); K.put('vent', cx - 80, cy, { safe: 0 }); K.put('vent', cx + 80, cy, { safe: 0 });
+      }
+      if (Math.random() < 0.5) K.put('vent', x0 + 60, y0 + 60, { safe: 0 });
+    }
+  },
+  // ---------- Reino Champiñón: filas de bloques, tuberías por parejas, aldea de casas champiñón y castillo con bandera
+  reino(K) {
+    const cxs = K.W * 0.78, cys = K.H * 0.76;
+    K.put('castle', cxs, cys, { safe: 0, s: 1 }); K.put('flagpole', cxs - 300, cys + 40, { safe: 0, s: 1.2 });
+    for (let x = cxs - 520; x < cxs - 120; x += 40) K.put('brick', x, cys + 170, { safe: 0, s: 1.1 });
+    const vx = K.W * 0.22, vy = K.H * 0.72;   // aldea
+    K.ring('mushhouse', vx, vy, 230, 5, { sep: 60 }); K.ring('flowers', vx, vy, 110, 6, {}); K.put('qblock', vx, vy, { safe: 0 });
+    let pipes = 0;
+    for (const st of K.sites(340)) {
+      if (Math.hypot(st.x - cxs, st.y - cys) < 450 || Math.hypot(st.x - vx, st.y - vy) < 420) continue;
+      const r = Math.random();
+      if (r < 0.4) {   // fila clásica de ladrillos y bloques ?
+        const n = 5; for (let k = 0; k < n; k++) K.put(k % 2 ? 'qblock' : 'brick', st.x + (k - 2) * 40, st.y, { safe: 0, s: 1.1, v: 0 });
+        if (Math.random() < 0.5) K.put('qblock', st.x, st.y - 120, { safe: 0, s: 1.1, v: 0 });
+      } else if (r < 0.62 && pipes < 14) { if (K.put('pipe', st.x, st.y, { sep: 40, s: 1 })) pipes++; K.put('bush', st.x + 60, st.y + 30, {}); }
+      else if (r < 0.85) { K.put('hill', st.x, st.y, { sep: 40 }); K.blob('bush', st.x, st.y + 60, 120, 2, {}); }
+      else K.blob('flowers', st.x, st.y, 120, 4, { sep: 30 });
+    }
+  },
+  // ---------- Estación de combate: hangares con cazas en fila, salas de control y torretas junto a la zanja
+  estrella(K) {
+    for (let y = 222; y < K.H; y += 512) for (let x = 200; x < K.W; x += 420) K.put('turret', x, y, { safe: 0, v: 1 });   // borde de la zanja
+    for (let i = 0; i < K.W / 256; i++) for (let j = 0; j < K.H / 256; j++) if (Math.random() < 0.18) K.put('vent', 128 + i * 256, 128 + j * 256, { s: 1 });
+    for (const st of K.sites(700)) {
+      const by = Math.floor(st.y / 512) * 512 + 400;   // entre zanjas
+      if (Math.random() < 0.5) {   // hangar
+        for (let k = 0; k < 3; k++) { K.put('fighter', st.x - 150 + k * 150, by, { sep: 20, s: 0.9 }); K.put('stripe', st.x - 150 + k * 150, by - 70, { safe: 0, s: 0.6 }); }
+        K.put('shipcrate', st.x + 260, by - 30, {}); K.put('shipcrate', st.x + 260, by + 16, {}); K.put('shipcrate', st.x + 306, by - 30, {});
+      } else {   // sala de control
+        for (let k = 0; k < 5; k++) { const a = -Math.PI * 0.9 + k * Math.PI * 0.45; K.put('console', st.x + Math.cos(a) * 110, by + Math.sin(a) * 60, { rot: a + Math.PI / 2 }); }
+        K.put('holo', st.x, by + 10, { safe: 0 });
+      }
+    }
+  },
+  // ---------- Mundo de cubos: todo en la rejilla de bloques: bosques, lagos con orilla de piedra y prados
+  cubos(K) {
+    const snap = v => Math.floor(v / 40) * 40 + 20;
+    for (const st of K.sites(480)) {
+      const x = snap(st.x), y = snap(st.y), r = Math.random();
+      if (r < 0.5) { for (let k = 0; k < 6 + Math.floor(Math.random() * 5); k++) K.put('cubetree', snap(x + rand(-200, 200)), snap(y + rand(-200, 200)), { sep: 60, s: 1 }); K.blob('cubeflower', x, y, 200, 3, { sep: 20, s: 1 }); }
+      else if (r < 0.7) { K.put('water', x, y, { s: 1, sep: 30 }); K.ring('cubestone', x, y, 130, 3, { s: 0.8, sep: 40 }); }
+      else if (r < 0.8) { K.put('lavapool', x, y, { s: 1, sep: 30 }); K.ring('cubestone', x, y, 100, 4, { s: 0.9, sep: 30 }); }
+      else if (r < 0.9) K.blob('cubestone', x, y, 140, 3, { sep: 50, s: rand(0.9, 1.2) });
+      else K.blob('cubeflower', x, y, 160, 6, { sep: 25, s: 1 });
+    }
+  },
+  pantano(K) {
+    for (const st of K.sites(420)) {
+      if (Math.random() < 0.55) { K.put('puddle', st.x, st.y, { s: rand(1.2, 1.7), sep: 40 }); K.ring('reeds', st.x, st.y, 70, 5, {}); K.put('lily', st.x - 8, st.y + 4, { s: 0.8 }); if (Math.random() < 0.5) K.put('log', st.x + 100, st.y - 40, {}); }
+      else { K.blob('deadtree', st.x, st.y, 170, 3, { sep: 60 }); K.put('log', st.x + 60, st.y + 60, {}); K.blob('mushroom', st.x + 60, st.y + 60, 50, 2, { sep: 10 }); K.blob('reeds', st.x, st.y, 200, 2, {}); }
+    }
+  },
+  cristal(K) {
+    for (const st of K.sites(400)) { if (Math.random() < 0.7) { K.put('crystal', st.x, st.y, { sep: 40 }); K.ring('shard', st.x, st.y, 70, 4 + Math.floor(Math.random() * 3), { v: Math.floor(Math.random() * 3) }); } else { K.put('boulder', st.x, st.y, { s: rand(0.8, 1.2), sep: 50 }); K.blob('rock', st.x, st.y, 120, 3, {}); K.blob('shard', st.x, st.y, 150, 2, {}); } }
+  },
+  // ---------- épocas de la Agencia (mapa pequeño de 1600)
+  era_oficina(K) {   // filas de puestos enfrentados, archivadores en las paredes, fuente de agua, plantas y sala de reuniones
+    K.safe = 170;
+    for (const by of [260, 1340]) for (let x = 200; x <= 1400; x += 240) { K.put('desk', x, by, { safe: 0, rot: by < 800 ? Math.PI : 0, v: Math.floor(x / 240) % 4 }); K.put('desk', x, by + (by < 800 ? 66 : -66), { safe: 0, rot: by < 800 ? 0 : Math.PI, v: (Math.floor(x / 240) + 1) % 4 }); }
+    for (let x = 120; x <= 1480; x += 60) { if (Math.abs(x - 800) < 100) continue; K.put('cabinet', x, 70, { safe: 0, s: 1 }); }
+    K.put('mtable', 330, 800, { safe: 0 }); K.put('mtable', 1270, 800, { safe: 0 });
+    for (const [x, y] of [[90, 640], [90, 960], [1510, 640], [1510, 960]]) K.put('plant', x, y, { safe: 0, s: 1.2 });
+    K.put('cooler', 1510, 800, { safe: 0 }); K.put('cooler', 90, 800, { safe: 0 });
+    for (let x = 420; x <= 1180; x += 190) K.put('plant', x, 1530, { safe: 0 });
+  },
+  era_prehistoria(K) {
+    K.put('firepit', 560, 1050, { safe: 0 }); K.ring('hut', 560, 1050, 200, 3, { safe: 0, sep: 50 }); K.blob('bones', 560, 1050, 120, 3, { safe: 0, sep: 20 });
+    for (const [x, y] of [[250, 250], [1350, 300], [1300, 1300], [250, 1450]]) { K.blob('tree', x, y, 180, 5, { safe: 0, sep: 70 }); K.blob('fern', x, y, 220, 5, { safe: 0, sep: 25 }); }
+    K.blob('rock', 1150, 700, 150, 5, { sep: 20 }); K.put('boulder', 1150, 700, { safe: 0 });
+  },
+  era_vikinga(K) {
+    K.put('longhouse', 800, 260, { safe: 0 }); K.row('vshield', 640, 360, 960, 360, 6, { safe: 0, s: 0.9 });
+    K.put('firepit', 800, 1150, { safe: 0 }); K.ring('runestone', 800, 1150, 170, 6, { safe: 0 });
+    for (const [x, y] of [[300, 520], [1300, 520]]) { K.put('barrel', x, y, { safe: 0 }); K.put('barrel', x + 26, y + 10, { safe: 0 }); K.put('barrel', x + 6, y + 30, { safe: 0 }); }
+    K.put('cart', 300, 1250, { safe: 0, v: 1 }); K.put('hay', 380, 1300, { safe: 0 }); K.put('hay', 400, 1260, { safe: 0 });
+    K.put('cart', 1300, 1250, { safe: 0 }); K.put('crate', 1360, 1300, { safe: 0 }); K.put('crate', 1380, 1270, { safe: 0 });
+  },
+  era_medieval(K) {   // patio del castillo: pozo, camino con estandartes, carretas y columnas en las esquinas
+    K.put('well', 800, 1180, { safe: 0 });
+    for (let y = 200; y <= 1400; y += 200) { if (Math.abs(y - 800) < 150) continue; K.put('banner', 680, y, { safe: 0, v: 0 }); K.put('banner', 920, y, { safe: 0, v: 1 }); }
+    for (const [x, y] of [[160, 160], [1440, 160], [160, 1440], [1440, 1440]]) K.put('pillar', x, y, { safe: 0 });
+    K.put('cart', 330, 600, { safe: 0, v: 1 }); K.put('hay', 330, 690, { safe: 0 }); K.put('crate', 250, 610, { safe: 0 }); K.put('crate', 250, 580, { safe: 0 });
+    K.put('cart', 1270, 1000, { safe: 0, rot: Math.PI }); K.put('barrel', 1340, 1060, { safe: 0 }); K.put('barrel', 1310, 1080, { safe: 0 });
+    K.put('barrelfire', 330, 1150, { safe: 0 }); K.put('barrelfire', 1270, 450, { safe: 0 });
+  },
+  era_futuro(K) {   // rejilla de pilares holográficos, farolas en las calles y consolas alrededor del núcleo
+    for (let x = 200; x <= 1400; x += 400) for (let y = 200; y <= 1400; y += 400) { if (Math.hypot(x - 800, y - 800) < 200) continue; K.put('holo', x, y, { safe: 0 }); K.ring('console', x, y, 90, 3, { safe: 0, face: 'in' }); }
+    for (let k = 100; k <= 1500; k += 200) { K.put('lamp', k, 400 + 200, { safe: 0 }); K.put('lamp', k, 1000, { safe: 0 }); }
+  },
+  era_oeste(K) {   // calle principal con edificios a los lados
+    for (let y = 230; y <= 1400; y += 330) { if (Math.abs(y - 800) < 120) continue; K.put('saloon', 260, y, { safe: 0, rot: Math.PI / 2, v: Math.floor(y / 330) }); K.put('saloon', 1340, y, { safe: 0, rot: -Math.PI / 2, v: Math.floor(y / 330) + 1 }); }
+    for (let y = 230; y <= 1400; y += 330) { K.put('barrel', 430, y - 50, { safe: 0 }); K.put('crate', 1170, y + 40, { safe: 0 }); }
+    K.put('cart', 800, 1350, { safe: 0, v: 1, rot: Math.PI / 2 }); K.put('bones', 700, 300, { safe: 0 }); K.put('cactus', 900, 260, { safe: 0 }); K.put('cactus', 640, 1460, { safe: 0 });
+  },
+  era_egipto(K) {   // avenida de columnas que lleva a dos obeliscos
+    for (let y = 300; y <= 1400; y += 160) { if (Math.abs(y - 800) < 150) continue; K.put('pillar', 600, y, { safe: 0 }); K.put('pillar', 1000, y, { safe: 0 }); }
+    K.put('obelisk', 680, 160, { safe: 0 }); K.put('obelisk', 920, 160, { safe: 0 });
+    K.row('runestone', 220, 400, 220, 1200, 4, { safe: 0 }); K.row('runestone', 1380, 400, 1380, 1200, 4, { safe: 0 });
+    K.blob('bones', 300, 1450, 100, 3, { safe: 0 });
+  },
+  era_hielo(K) {
+    K.put('firepit', 800, 1150, { safe: 0 }); K.ring('igloo', 800, 1150, 230, 3, { safe: 0, sep: 60 });
+    for (const [x, y] of [[250, 250], [1350, 250], [250, 700]]) K.blob('pine', x, y, 200, 6, { safe: 0, sep: 60 });
+    K.blob('crystal', 1300, 750, 140, 3, { safe: 0, sep: 50 }); K.blob('rock', 1300, 750, 200, 3, { safe: 0 });
+  },
+  era_destruccion(K) {   // carretera con coches quemados en sus carriles, cráteres con escombros y bidones ardiendo
+    for (let x = 150; x <= 1450; x += 260) { if (Math.abs(x - 800) < 160) continue; K.put('wreck', x, 720 + (x % 520 ? -40 : 40), { safe: 0, rot: 0 }); K.put('barrelfire', x + 60, 640, { safe: 0 }); }
+    for (const [x, y] of [[350, 300], [1200, 350], [400, 1250], [1250, 1200]]) { K.put('crater', x, y, { safe: 0, s: rand(1, 1.4) }); K.ring('rubble', x, y, 90, 4, { safe: 0 }); }
+  },
+};
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
   mapWalls = []; mapRooms = [];
@@ -5857,15 +6127,9 @@ function genProps() {
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
-  if (BB.tva) {   // agencia: un solo espacio pequeño de la época actual
-    mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];
-    const E = ERAS[curEra];
-    for (const k in E.props) for (let i = 0; i < E.props[k] * 5; i++) {
-      const x = rand(60, WORLD.w - 60), y = rand(60, WORLD.h - 60);
-      if (Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < 180) continue;
-      props.push({ kind: k, x, y, v: Math.floor(Math.random() * 4), s: rand(0.85, 1.2) });
-    }
-  }
+  if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
+  const laid = LAYOUTS[BB.tva ? 'era_' + curEra : curBiome];
+  if (laid) { const K = layoutKit(); laid(K); if (BB.tva && ERA_EXTRA[curEra]) ERA_EXTRA[curEra](K); }
   if (BB.rooms) {
     genRooms();
     for (const rm of mapRooms) { const E = ERAS[rm.era]; for (const k in E.props) for (let i = 0; i < E.props[k]; i++) {
@@ -5884,18 +6148,10 @@ function genProps() {
   };
   const PB = (BIOMES[curBiome] || BIOMES.bosque).props;
   const scale = (WORLD.w * WORLD.h) / (3200 * 3200);
-  for (const k in PB) add(k, Math.round(PB[k] * scale), 4);
-  const clear = (x, y, r) => { props = props.filter(o => Math.hypot(o.x - x, o.y - y) > r); };
-  if (curBiome === 'bosque') {   // claro con la espada legendaria en su pedestal
-    const x = WORLD.w * 0.72, y = WORLD.h * 0.3; clear(x, y, 260);
-    props.push({ kind: 'swordped', x, y, v: 0, s: 1.3 });
-    for (let k = 0; k < 6; k++) { const a = k * TAU / 6; props.push({ kind: 'ruin', x: x + Math.cos(a) * 190, y: y + Math.sin(a) * 190, v: k % 4, s: 0.9 }); }
-  }
-  if (curBiome === 'cementerio') { const x = WORLD.w * 0.25, y = WORLD.h * 0.25; clear(x, y, 330); props.push({ kind: 'spiralhill', x, y, v: 0, s: 1 }); }
-  if (curBiome === 'reino') { const x = WORLD.w * 0.8, y = WORLD.h * 0.75; clear(x, y, 160); props.push({ kind: 'flagpole', x, y, v: 0, s: 1.2 }); }
+  if (!laid) for (const k in PB) add(k, Math.round(PB[k] * scale), 4);
   // rocas grandes: obstáculos sólidos contra los que te chocas
   let tries = 0, made = 0;
-  while (made < ((BIOMES[curBiome] || {}).noBoulders ? 0 : 24) && tries++ < 400) {
+  while (made < ((BIOMES[curBiome] || {}).noBoulders || laid ? 0 : 24) && tries++ < 400) {
     const x = rand(120, WORLD.w - 120), y = rand(120, WORLD.h - 120), s = rand(0.8, 1.35);
     if (Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < 320) continue;
     if (props.some(o => o.kind === 'boulder' && Math.hypot(o.x - x, o.y - y) < 260)) continue;
@@ -5906,12 +6162,13 @@ function genProps() {
   if (curBiome === 'reino') { const pipes = props.filter(o => o.kind === 'pipe'); pipes.forEach((o, i) => { o.pair = pipes[(i % 2 ? i - 1 : i + 1) % pipes.length]; }); }
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
     else if (PROP_SOLID[o.kind]) o.solid = PROP_SOLID[o.kind] * o.s;
-    else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car' || o.kind === 'wreck') o.solid = 22 * o.s; else if (o.kind === 'desk') o.solid = 18; else if (o.kind === 'runestone') o.solid = 13; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
+    else if (o.kind === 'boulder') o.solid = 44 * o.s;
+    else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car' || o.kind === 'wreck') o.solid = 22 * o.s;  else if (o.kind === 'runestone') o.solid = 13; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
   solids = props.filter(o => o.solid);
 }
-const PROP_SOLID = { swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
+const PROP_SOLID = { desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
   console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32 };
-const BIG_S = { swordped: 128, ruin: 96, bigmush: 64, harvester: 128, wormbones: 192, spice: 64, tent: 96, tower: 128, pumpkin: 64, crookhouse: 160, spiralhill: 400, scarecrow: 64,
+const BIG_S = { desk: 96, cabinet: 64, cooler: 64, plant: 64, mtable: 128, firepit: 96, fence: 96, obelisk: 96, well: 96, cart: 96, hay: 64, longhouse: 224, saloon: 224, barrel: 64, crater: 128, igloo: 128, hut: 96, goo: 96, stripe: 160, castle: 288, cobble: 64, swordped: 128, ruin: 96, bigmush: 64, harvester: 128, wormbones: 192, spice: 64, tent: 96, tower: 128, pumpkin: 64, crookhouse: 160, spiralhill: 400, scarecrow: 64,
   pipe: 96, qblock: 64, brick: 64, hill: 192, mushhouse: 128, flagpole: 160, console: 64, egg: 64, cryo: 96, shipcrate: 64, pipes: 96, fighter: 128, turret: 96, vent: 64,
   cubetree: 160, cubecanopy: 160, cubestone: 96, water: 160, lavapool: 96, cubeflower: 64 };
 // decorados de los mapas nuevos (devuelve true si sabe dibujar ese tipo)
@@ -5921,6 +6178,74 @@ function drawProp2(kind, v, g, o, rnd, shadow) {
   const E = (x, y, rx, ry, rot, c, l, lw) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, TAU); if (c) { g.fillStyle = c; g.fill(); } if (l) { g.strokeStyle = l; g.lineWidth = lw || 1.5; g.stroke(); } };
   const PL = (pts, c, l, lw) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(o + p[0], o + p[1]) : g.moveTo(o + p[0], o + p[1])); g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (l) { g.strokeStyle = l; g.lineWidth = lw || 1.5; g.stroke(); } };
   switch (kind) {
+    case 'desk': {   // puesto de trabajo: mesa, pantalla, teclado, taza, papeles y silla (la silla mira hacia +y)
+      shadow(34, 22, 5, 8);
+      C(o, o + 26, 11, '#1f2937', '#0b0d10', 1.5); R(o - 9, o + 30, 18, 6, '#111827');   // silla
+      R(o - 30, o - 18, 60, 32, '#a16207'); g.strokeStyle = '#713f12'; g.lineWidth = 2; g.strokeRect(o - 30, o - 18, 60, 32);
+      R(o - 30, o - 18, 60, 4, 'rgba(255,255,255,.12)');
+      R(o - 12, o - 16, 24, 5, '#111827'); R(o - 10, o - 15, 20, 3, ['#22d3ee', '#a3e635', '#f472b6', '#fde047'][v % 4]); R(o - 3, o - 11, 6, 3, '#374151');   // pantalla
+      R(o - 11, o - 4, 22, 6, '#374151'); R(o + 14, o - 2, 5, 7, '#e5e7eb');   // teclado y ratón
+      if (v % 2) { C(o - 21, o - 8, 3.5, '#f8fafc', '#94a3b8', 1); C(o - 21, o - 8, 2, '#7c2d12'); } else { R(o + 16, o - 14, 10, 13, '#f8fafc'); R(o + 18, o - 12, 10, 13, '#e5e7eb'); }
+      return true;
+    }
+    case 'cabinet': { shadow(18, 12, 4, 6); R(o - 12, o - 15, 24, 30, '#6b7280'); g.strokeStyle = '#374151'; g.lineWidth = 2; g.strokeRect(o - 12, o - 15, 24, 30); for (let k = 0; k < 3; k++) { R(o - 10, o - 13 + k * 10, 20, 8, '#9ca3af'); R(o - 3, o - 10 + k * 10, 6, 2, '#374151'); } return true; }
+    case 'cooler': { shadow(12, 8, 3, 5); R(o - 9, o - 9, 18, 18, '#e5e7eb'); g.strokeStyle = '#9ca3af'; g.lineWidth = 1.5; g.strokeRect(o - 9, o - 9, 18, 18); C(o, o, 7, 'rgba(96,165,250,.85)', '#1d4ed8', 1.2); C(o - 2, o - 2, 2, 'rgba(255,255,255,.7)'); return true; }
+    case 'plant': { shadow(14, 9, 3, 5); C(o, o, 9, '#9a3412', '#431407', 1.5); for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + rnd() * 0.3; E(o + Math.cos(a) * 9, o + Math.sin(a) * 9, 9, 4, a, k % 2 ? '#15803d' : '#22c55e'); } C(o, o, 4, '#166534'); return true; }
+    case 'mtable': {   // mesa de reuniones redonda con sillas
+      shadow(48, 32, 6, 10);
+      for (let k = 0; k < 6; k++) { const a = k * TAU / 6; C(o + Math.cos(a) * 44, o + Math.sin(a) * 44, 9, '#1f2937', '#0b0d10', 1.2); }
+      C(o, o, 32, '#78350f', '#451a03', 2.5); C(o, o, 28, '#92400e'); for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.4; R(o + Math.cos(a) * 18 - 5, o + Math.sin(a) * 18 - 4, 10, 8, '#f8fafc'); } C(o, o, 5, '#1f2937');
+      return true;
+    }
+    case 'firepit': {   // hoguera con piedras y troncos
+      shadow(24, 14, 3, 5, 0.3);
+      for (let k = 0; k < 10; k++) { const a = k * TAU / 10; C(o + Math.cos(a) * 18, o + Math.sin(a) * 18, 5.5, ['#78716c', '#57534e', '#a8a29e'][k % 3], '#292524', 1); }
+      for (let k = 0; k < 3; k++) { g.save(); g.translate(o, o); g.rotate(k * 1.05); R(-12, -3, 24, 6, '#57340f'); g.restore(); }
+      const gr = g.createRadialGradient(o, o, 1, o, o, 13); gr.addColorStop(0, '#fef08a'); gr.addColorStop(0.5, 'rgba(249,115,22,.95)'); gr.addColorStop(1, 'rgba(239,68,68,0)'); C(o, o, 13, gr);
+      return true;
+    }
+    case 'fence': {   // valla de hierro (horizontal; se gira con rot)
+      g.strokeStyle = '#7c7397'; g.lineWidth = 3; g.beginPath(); g.moveTo(o - 44, o - 3); g.lineTo(o + 44, o - 3); g.moveTo(o - 44, o + 3); g.lineTo(o + 44, o + 3); g.stroke();
+      for (let x = -42; x <= 42; x += 10) { C(o + x, o, 2.6, '#a59cc4', '#3f3a56', 1); } C(o - 44, o, 5, '#6b6585', '#0b0712', 1); C(o + 44, o, 5, '#6b6585', '#0b0712', 1);
+      return true;
+    }
+    case 'obelisk': { shadow(30, 16, 10, 12); R(o - 16, o - 16, 32, 32, '#d6b37a'); g.strokeStyle = '#92400e'; g.lineWidth = 2; g.strokeRect(o - 16, o - 16, 32, 32); PL([[-16, -16], [16, -16], [0, 0]], '#e8c98f'); PL([[16, -16], [16, 16], [0, 0]], '#c9a35a'); PL([[-16, 16], [16, 16], [0, 0]], '#b08a46'); PL([[-16, -16], [-16, 16], [0, 0]], '#d6b37a'); C(o, o, 3, '#facc15'); return true; }
+    case 'well': { shadow(30, 18, 5, 8); C(o, o, 24, '#78716c', '#44403c', 2.5); for (let k = 0; k < 12; k++) { const a = k * TAU / 12; g.strokeStyle = 'rgba(41,37,36,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(o + Math.cos(a) * 15, o + Math.sin(a) * 15); g.lineTo(o + Math.cos(a) * 24, o + Math.sin(a) * 24); g.stroke(); } C(o, o, 15, '#0c1a2a'); C(o - 3, o - 3, 4, 'rgba(96,165,250,.35)'); R(o - 28, o - 2, 56, 4, '#57340f'); return true; }
+    case 'cart': { shadow(36, 20, 5, 8); R(o - 30, o - 16, 52, 32, '#92400e'); g.strokeStyle = '#451a03'; g.lineWidth = 2; g.strokeRect(o - 30, o - 16, 52, 32); for (let k = -24; k < 22; k += 9) R(o + k, o - 16, 2, 32, 'rgba(0,0,0,.25)'); R(o - 26, o - 22, 12, 6, '#1c1917'); R(o - 26, o + 16, 12, 6, '#1c1917'); R(o + 22, o - 2, 18, 4, '#57340f'); if (v % 2) { E(o - 6, o, 18, 12, 0, '#eab308'); } return true; }
+    case 'hay': { shadow(18, 12, 4, 6); R(o - 14, o - 11, 28, 22, '#eab308'); g.strokeStyle = '#a16207'; g.lineWidth = 1; for (let k = -10; k < 12; k += 4) { g.beginPath(); g.moveTo(o - 14, o + k); g.lineTo(o + 14, o + k + 1); g.stroke(); } R(o - 4, o - 11, 2, 22, '#78350f'); R(o + 4, o - 11, 2, 22, '#78350f'); return true; }
+    case 'barrel': { shadow(13, 8, 3, 5); C(o, o, 11, '#92400e', '#451a03', 2); C(o, o, 7, null, '#57534e', 2); C(o, o, 3, '#78350f'); return true; }
+    case 'longhouse': {   // casa larga vikinga (tejado de paja)
+      shadow(104, 60, 14, 18, 0.5);
+      g.beginPath(); g.moveTo(o - 100, o - 46); g.quadraticCurveTo(o, o - 60, o + 100, o - 46); g.lineTo(o + 100, o + 46); g.quadraticCurveTo(o, o + 60, o - 100, o + 46); g.closePath(); g.fillStyle = '#a16207'; g.fill(); g.strokeStyle = '#57340f'; g.lineWidth = 4; g.stroke();
+      R(o - 100, o - 3, 200, 6, '#78350f'); g.strokeStyle = 'rgba(87,52,15,.45)'; g.lineWidth = 2; for (let x = -92; x < 100; x += 12) { g.beginPath(); g.moveTo(o + x, o - 44); g.lineTo(o + x + 4, o - 6); g.moveTo(o + x, o + 44); g.lineTo(o + x + 4, o + 6); g.stroke(); }
+      for (const sx of [-1, 1]) { g.save(); g.translate(o + sx * 104, o); g.scale(sx, 1); PL([[0, -4], [16, -16], [12, 0], [16, 16], [0, 4]].map(p => [p[0] - o + o, p[1]]), '#78350f'); g.restore(); }
+      C(o + 30, o - 30, 6, 'rgba(120,113,108,.6)');
+      return true;
+    }
+    case 'saloon': {   // edificio del oeste con porche y cartel
+      shadow(104, 70, 14, 18, 0.5);
+      R(o - 96, o - 70, 192, 120, '#7c4a1e'); g.strokeStyle = '#3f2a14'; g.lineWidth = 4; g.strokeRect(o - 96, o - 70, 192, 120);
+      for (let y = -64; y < 50; y += 12) R(o - 96, o + y, 192, 2, 'rgba(0,0,0,.25)');
+      R(o - 96, o + 50, 192, 30, '#a16207'); for (let x = -90; x < 96; x += 14) R(o + x, o + 50, 2, 30, 'rgba(0,0,0,.3)');
+      R(o - 60, o + 76, 4, 10, '#3f2a14'); R(o + 56, o + 76, 4, 10, '#3f2a14');
+      R(o - 50, o - 20, 100, 26, '#451a03'); g.fillStyle = '#fde68a'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText(['SALOON', 'HOTEL', 'BANCO', 'SHERIFF'][v % 4], o, o - 1);
+      return true;
+    }
+    case 'crater': { const gr = g.createRadialGradient(o, o, 4, o, o, 56); gr.addColorStop(0, 'rgba(10,8,6,.85)'); gr.addColorStop(0.6, 'rgba(40,30,25,.6)'); gr.addColorStop(1, 'rgba(40,30,25,0)'); C(o, o, 56, gr); g.strokeStyle = 'rgba(120,53,15,.5)'; g.lineWidth = 2; for (let k = 0; k < 7; k++) { const a = rnd() * TAU; g.beginPath(); g.moveTo(o + Math.cos(a) * 20, o + Math.sin(a) * 20); g.lineTo(o + Math.cos(a) * 52, o + Math.sin(a) * 52); g.stroke(); } return true; }
+    case 'igloo': { shadow(52, 34, 8, 10); C(o, o, 44, '#f1f5f9', '#94a3b8', 2.5); g.strokeStyle = 'rgba(148,163,184,.7)'; g.lineWidth = 1.5; for (const r of [16, 30]) C(o, o, r, null, 'rgba(148,163,184,.7)', 1.5); for (let k = 0; k < 10; k++) { const a = k * TAU / 10; g.beginPath(); g.moveTo(o + Math.cos(a) * 16, o + Math.sin(a) * 16); g.lineTo(o + Math.cos(a) * 44, o + Math.sin(a) * 44); g.stroke(); } R(o - 10, o + 38, 20, 18, '#e2e8f0'); R(o - 6, o + 44, 12, 12, '#1e293b'); return true; }
+    case 'hut': { shadow(34, 22, 6, 8); C(o, o, 30, '#78350f', '#3f2a14', 2.5); for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.strokeStyle = '#3f2a14'; g.lineWidth = 2; g.beginPath(); g.moveTo(o, o); g.lineTo(o + Math.cos(a) * 30, o + Math.sin(a) * 30); g.stroke(); } C(o, o, 12, '#a16207'); C(o, o, 5, '#1c1917'); return true; }
+    case 'goo': { g.fillStyle = 'rgba(101,163,13,.4)'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12, r = 26 + rnd() * 16; g.lineTo(o + Math.cos(a) * r, o + Math.sin(a) * r * 0.7); } g.closePath(); g.fill(); C(o - 8, o - 4, 5, 'rgba(190,242,100,.3)'); return true; }
+    case 'stripe': { R(o - 76, o - 4, 152, 8, 'rgba(250,204,21,.55)'); for (let x = -76; x < 76; x += 24) R(o + x, o - 4, 10, 8, 'rgba(17,24,39,.5)'); return true; }
+    case 'cobble': { for (let k = 0; k < 6; k++) { const x = o - 22 + (k % 3) * 22 + rnd() * 4, y = o - 10 + Math.floor(k / 3) * 20 + rnd() * 4; E(x, y, 10, 8, rnd(), ['#4b4560', '#3f3a52', '#57506e'][k % 3], 'rgba(0,0,0,.35)', 1); } return true; }
+    case 'castle': {   // castillo de piedra con torres
+      shadow(140, 90, 16, 20, 0.5);
+      R(o - 110, o - 90, 220, 180, '#9ca3af'); g.strokeStyle = '#4b5563'; g.lineWidth = 4; g.strokeRect(o - 110, o - 90, 220, 180);
+      for (let x = -110; x < 110; x += 20) { R(o + x, o - 96, 12, 8, '#9ca3af'); R(o + x, o + 88, 12, 8, '#9ca3af'); }
+      for (let y = -86; y < 90; y += 14) R(o - 110, o + y, 220, 1.5, 'rgba(75,85,99,.4)');
+      for (const [x, y] of [[-110, -90], [110, -90], [-110, 90], [110, 90]]) { C(o + x, o + y, 28, '#d1d5db', '#4b5563', 3); C(o + x, o + y, 14, '#b91c1c'); }
+      R(o - 40, o - 40, 80, 80, '#d1d5db'); g.strokeRect(o - 40, o - 40, 80, 80); C(o, o, 22, '#b91c1c', '#7f1d1d', 2); R(o - 20, o + 82, 40, 14, '#3f2a14');
+      return true;
+    }
     case 'swordped': {   // espada clavada en un pedestal de piedra
       const gl = g.createRadialGradient(o, o, 4, o, o, 62); gl.addColorStop(0, 'rgba(191,219,254,.55)'); gl.addColorStop(1, 'rgba(191,219,254,0)'); g.fillStyle = gl; g.fillRect(0, 0, o * 2, o * 2);
       shadow(34, 20, 6, 8);
@@ -6409,7 +6734,8 @@ function drawProps(cx, cy) {
   for (const p of props) {
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
     if (x < -S || y < -S || x > VW + S || y > VH + S) continue;
-    ctx.drawImage(sp.cv, x - S / 2, y - S / 2, S, S);
+    if (p.rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.drawImage(sp.cv, -S / 2, -S / 2, S, S); ctx.restore(); }
+    else ctx.drawImage(sp.cv, x - S / 2, y - S / 2, S, S);
     if (PROP_ANIM[p.kind]) propAnim(p, x, y, S);
   }
 }
@@ -6632,10 +6958,10 @@ function drawAmbientAir(cx, cy) {
   ctx.restore();
 }
 // animaciones de algunos decorados
-const PROP_ANIM = { barrelfire: 1, pumpkin: 1, vent: 1, console: 1, water: 1, lavapool: 1, lava: 1, egg: 1, spice: 1, swordped: 1, qblock: 1, holo: 1, turret: 1, crystal: 1, bigmush: 1, flagpole: 1 };
+const PROP_ANIM = { firepit: 1, barrelfire: 1, pumpkin: 1, vent: 1, console: 1, water: 1, lavapool: 1, lava: 1, egg: 1, spice: 1, swordped: 1, qblock: 1, holo: 1, turret: 1, crystal: 1, bigmush: 1, flagpole: 1 };
 function propAnim(p, x, y, S) {
   const t = game.t + p.x * 0.01, k = p.kind;
-  if (k === 'barrelfire') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const fy = ((t * 60 + i * 9) % 26); ctx.fillStyle = `rgba(${255},${140 + i * 25},40,${0.7 - fy / 40})`; ctx.beginPath(); ctx.arc(x + Math.sin(t * 7 + i) * 4, y - 6 - fy, 6 - fy / 6, 0, TAU); ctx.fill(); } ctx.restore(); }
+  if (k === 'barrelfire' || k === 'firepit') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const fy = ((t * 60 + i * 9) % 26); ctx.fillStyle = `rgba(${255},${140 + i * 25},40,${0.7 - fy / 40})`; ctx.beginPath(); ctx.arc(x + Math.sin(t * 7 + i) * 4, y - 6 - fy, 6 - fy / 6, 0, TAU); ctx.fill(); } ctx.restore(); }
   else if (k === 'pumpkin' && p.v % 2 === 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(253,224,71,${0.25 + 0.2 * Math.sin(t * 11) * Math.sin(t * 4)})`; ctx.beginPath(); ctx.arc(x, y, 9 * p.s, 0, TAU); ctx.fill(); ctx.restore(); }
   else if (k === 'vent') { for (let i = 0; i < 3; i++) { const f = ((t * 0.7 + i / 3) % 1); ctx.fillStyle = `rgba(203,213,225,${0.25 * (1 - f)})`; ctx.beginPath(); ctx.arc(x + Math.sin(t + i) * 6, y - f * 50, 8 + f * 18, 0, TAU); ctx.fill(); } }
   else if (k === 'console') { for (let i = 0; i < 6; i++) { const on = Math.sin(t * (3 + i) + i * 2) > 0; if (!on) continue; ctx.fillStyle = ['#ef4444', '#facc15', '#22c55e'][i % 3]; ctx.beginPath(); ctx.arc(x + (8 + (i % 2) * 6) * p.s, y + (-6 + Math.floor(i / 2) * 6) * p.s, 2.2, 0, TAU); ctx.fill(); } }
@@ -6650,7 +6976,7 @@ function propAnim(p, x, y, S) {
   else if (k === 'flagpole') { ctx.save(); ctx.translate(x, y); const w = Math.sin(t * 4) * 6; ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(5, -2); ctx.quadraticCurveTo(40, -24 + w, 72, -26 + w); ctx.lineTo(72, 22 + w); ctx.quadraticCurveTo(40, 20 + w, 5, 2); ctx.fill(); ctx.restore(); }
 }
 // luz de algunos decorados: [radio, color, parpadeo]
-const PROP_LIGHT = { pumpkin: [90, '255,140,40', 0.5], barrelfire: [170, '255,120,30', 0.35], lamp: [190, '255,230,150', 0], console: [80, '80,220,140', 0.15], bigmush: [110, '110,170,255', 0.1],
+const PROP_LIGHT = { firepit: [190, '255,120,30', 0.35], pumpkin: [90, '255,140,40', 0.5], barrelfire: [170, '255,120,30', 0.35], lamp: [190, '255,230,150', 0], console: [80, '80,220,140', 0.15], bigmush: [110, '110,170,255', 0.1],
   lava: [160, '255,110,30', 0.25], lavapool: [140, '255,110,30', 0.25], crystal: [130, '200,150,255', 0.1], swordped: [210, '150,190,255', 0.1], egg: [60, '130,220,60', 0.4], holo: [110, '80,200,255', 0.2],
   crookhouse: [110, '250,210,80', 0.1], cryo: [90, '120,190,255', 0], turret: [50, '255,60,60', 0.6], tower: [90, '255,140,40', 0.3], spice: [50, '255,150,60', 0.2], mushroom: [70, '190,242,100', 0.2] };
 // ---------- luciérnagas y motas de ambiente
@@ -9883,7 +10209,7 @@ function netGuestData(m) {
   if (m.k === 'hello') { net.myIdx = m.idx; return; }
   if (m.k === 'full') { netStatus('Esa partida ya está llena (4 jugadores).'); return; }
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
-  if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0 })); solids = props.filter(o => o.solid); mapWalls = (m.w || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] })); baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) WORLD.w = WORLD.h = m.ws; }
+  if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0 })); solids = props.filter(o => o.solid); mapWalls = (m.w || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] })); baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) WORLD.w = WORLD.h = m.ws; }
   if (m.k === 'doors') { m.d.forEach((v, i) => { if (mapDoors[i]) mapDoors[i].open = !!v; }); rebuildWalls(); }
   if (m.k === 'qb') { if (props[m.i]) props[m.i].v = m.v; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3] }));
@@ -10137,7 +10463,7 @@ window.__asedio = {
   spawnItem: k => spawnItemNear(k, P.x + 60, P.y), kill: e => killEnemy(e), giveXp: v => gainXp(v), startBoss: () => { game.wave = Math.max(game.wave, BOSS_EVERY - 1); nextWave(); },
   spawn: (type, dx, dy) => spawnEnemy(type, { x: P.x + dx, y: P.y + dy }), useAbility: () => useAbility(), useUlt: () => useUlt(),
   chars: CHARS.map(c => c.id),
-  portal: () => { spawnPortal(); return game.portal; }, get biome() { return curBiome; }, travel: to => travelTo(to), get props() { return props; }, get doors() { return mapDoors; }, toggleDoor: () => toggleDoorNear(), get era() { return curEra; }, get world() { return WORLD; }, get walls2() { return mapWalls; },
+  portal: () => { spawnPortal(); return game.portal; }, get biome() { return curBiome; }, travel: to => travelTo(to), setEra: e => { curEra = e; }, get props() { return props; }, get doors() { return mapDoors; }, toggleDoor: () => toggleDoorNear(), get era() { return curEra; }, get world() { return WORLD; }, get walls2() { return mapWalls; },
   gallery: (cv2, ang, sc) => { const g = cv2.getContext('2d'); g.fillStyle = '#3f4a3a'; g.fillRect(0, 0, cv2.width, cv2.height); withCtx(g, () => CHARS.forEach((c, i) => { const x = 70 + (i % 9) * 120, y = 70 + Math.floor(i / 9) * 130; drawAvatar(c, x, y, ang, { t: 1.3, scale: sc }); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText(c.name, x, y + 58); })); },
   tick: sec => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) frame(lastT + 1000 / 60, true); return state; },
 };
