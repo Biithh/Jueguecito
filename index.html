@@ -1728,13 +1728,13 @@ function drawLobbyFloor(cx, cy) {
   // alfombra central y caminos hacia cada zona
   ctx.strokeStyle = 'rgba(148,163,184,.14)'; ctx.lineWidth = 70; ctx.lineCap = 'round';
   for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'chamber']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y + (k === 'chamber' ? 110 : 0)); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(990, 695); ctx.stroke();   // camino a la entrada de la arena
+  ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(1280, 800); ctx.stroke();   // camino a la entrada de la arena (abajo)
   ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.font = 'bold 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASEDIO', 800, 800);
   for (const k of ['chars', 'train', 'maps', 'net', 'opts']) { const s2 = LOBBY[k]; ctx.fillStyle = s2.col + '22'; ctx.beginPath(); ctx.arc(s2.x, s2.y, k === 'train' ? 0 : k === 'net' ? 95 : 120, 0, TAU); ctx.fill(); ctx.strokeStyle = s2.col + '55'; ctx.lineWidth = 3; ctx.stroke(); }
   // arena de pruebas: todo el suelo de arena rastrillada
-  { const ax = 1018, ay = 338, aw = 544, ah = 432;
+  { const ax = 1018, ay = 338, aw = 544, ah = 452;
     const sg = ctx.createLinearGradient(0, ay, 0, ay + ah); sg.addColorStop(0, '#e0b45e'); sg.addColorStop(1, '#c99a45'); ctx.fillStyle = sg; ctx.fillRect(ax, ay, aw, ah);
     ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
     let sd = 99; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -1770,9 +1770,6 @@ function drawLobby(cx, cy) {
     stationLabel(x, y - 105, S.name, S.col, 'Cambia de personaje'); }
   // arena de pruebas: entradas rojas, estandarte y el pedestal que da la ulti
   { const S = LOBBY.train;
-    for (const yy of [620, 770]) { const x = 1000 - cx, y = yy - cy; ctx.fillStyle = '#7f1d1d'; ctx.fillRect(x - 6, y - 14, 30, 28); ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 3, y - 11, 24, 22); ctx.fillStyle = '#facc15'; circle(x + 9, y, 4); ctx.fill(); }   // postes rojos de la entrada
-    { const x = 1000 - cx, y = 695 - cy, sw = Math.sin(t * 2) * 3; ctx.fillStyle = 'rgba(220,38,38,.35)'; ctx.fillRect(x - 4, y - 75, 12, 150); stationLabel(x - 40, y + 4, 'Entrada', '#fca5a5', ''); }
-    { const x = 1571 - cx, y = 545 - cy, sw = Math.sin(t * 2) * 4; ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.moveTo(x - 9, y - 70); ctx.lineTo(x + 9, y - 70); ctx.lineTo(x + 9 + sw, y + 60); ctx.lineTo(x + sw, y + 46); ctx.lineTo(x - 9 + sw, y + 60); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#facc15'; circle(x + sw * 0.5, y - 20, 6); ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2; ctx.strokeRect(x - 9, y - 70, 18, 8); }   // estandarte rojo
     { const U = LOBBY.ult, x = U.x - cx, y = U.y - cy, full = me && me.ult >= 1;   // pedestal de la ulti
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 16, 30, 10, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#f5f5f4'; ctx.beginPath(); ctx.ellipse(x, y + 8, 28, 13, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 2; ctx.stroke();
@@ -6449,6 +6446,7 @@ LAYOUTS.base = K => {   // decorado de la base
   K.put('cabinet', 520, 430, {}); K.put('cabinet', 546, 430, {}); K.put('cooler', 140, 1300, {});
   K.put('banner', 640, 160, { v: 0 }); K.put('banner', 960, 160, { v: 1 });
   K.put('mtable', 330, 1130, { s: 0.9 });
+  for (const [x, y] of [[1052, 748], [1082, 748], [1112, 748], [1052, 718], [1082, 718], [1052, 688], [1527, 500], [1527, 530], [1527, 560], [1497, 515], [1497, 545]]) props.push({ kind: 'crate', x, y, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
 };
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
@@ -6494,8 +6492,8 @@ function genProps() {
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
-  if (curBiome === 'base') {   // muros de la arena de pruebas (con la entrada abajo a la izquierda)
-    const T = 18; mapWalls.push({ x: 1000, y: 320, w: 580, h: T, arena: true }, { x: 1000, y: 770, w: 580, h: T, arena: true }, { x: 1562, y: 320, w: T, h: 468, arena: true }, { x: 1000, y: 320, w: T, h: 300, arena: true });
+  if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
+    const T = 18; mapWalls.push({ x: 1000, y: 320, w: 580, h: T, arena: true }, { x: 1562, y: 320, w: T, h: 470, arena: true }, { x: 1000, y: 320, w: T, h: 470, arena: true });   // abierta por abajo
   }
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
   const laid = LAYOUTS[BB.tva ? 'era_' + curEra : curBiome];
@@ -6528,7 +6526,7 @@ function genProps() {
     props.push({ kind: 'boulder', x, y, v: Math.floor(Math.random() * 3), s, solid: 44 * s });
     made++;
   }
-  props = props.filter(o => !wallHit(o.x, o.y, 30));
+  props = props.filter(o => o.kind === 'crate' && curBiome === 'base' || !wallHit(o.x, o.y, 30));
   if (curBiome === 'reino') { const pipes = props.filter(o => o.kind === 'pipe'); pipes.forEach((o, i) => { o.pair = pipes[(i % 2 ? i - 1 : i + 1) % pipes.length]; }); }
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
     else if (PROP_SOLID[o.kind]) o.solid = PROP_SOLID[o.kind] * o.s;
@@ -6537,7 +6535,7 @@ function genProps() {
   solids = props.filter(o => o.solid);
   buildSolidGrid();
 }
-const PROP_SOLID = { desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
+const PROP_SOLID = { crate: 12, desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
   console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32 };
 const BIG_S = { desk: 96, cabinet: 64, cooler: 64, plant: 64, mtable: 128, firepit: 96, fence: 96, obelisk: 96, well: 96, cart: 96, hay: 64, longhouse: 224, saloon: 224, barrel: 64, crater: 128, igloo: 128, hut: 96, goo: 96, stripe: 160, castle: 288, cobble: 64, swordped: 128, ruin: 96, bigmush: 64, harvester: 128, wormbones: 192, spice: 64, tent: 96, tower: 128, pumpkin: 64, crookhouse: 160, spiralhill: 400, scarecrow: 64,
   pipe: 96, qblock: 64, brick: 64, hill: 192, mushhouse: 128, flagpole: 160, console: 64, egg: 64, cryo: 96, shipcrate: 64, pipes: 96, fighter: 128, turret: 96, vent: 64,
