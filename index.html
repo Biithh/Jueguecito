@@ -228,6 +228,8 @@ function audio() {
   } catch (e) { return null; }
 }
 function T0() {}
+function unlockAudio() { const a = audio(); if (a && a.state !== 'running') { try { a.resume(); } catch (e) {} } }
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, unlockAudio, { capture: true });
 function tone(a, type, f0, f1, dur, vol, when, filterHz) {
   const t = a.currentTime + (when || 0);
   const o = a.createOscillator(), g = a.createGain();
@@ -7696,7 +7698,7 @@ function netSnapshot(g, F) {
   if (pa.length > 70) pa = pa.filter((_, i) => i % Math.ceil(pa.length / 70) === 0);
   let tx = newOnly(F.tx, o => near(o), q => [r1(q.x), r1(q.y), q.txt, q.color, q.size, q.bold ? 1 : 0, +q.life.toFixed(2)]);
   if (tx.length > 30) tx = tx.slice(-30);
-  const sf = F.sf;
+  const sf = g.sfx || []; g.sfx = [];
   // los enemigos más cercanos al invitado (como mucho 220)
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
@@ -7739,8 +7741,7 @@ function netHostTick(dt) {
   net.sendT -= dt;
   if (net.sendT > 0) return;
   net.sendT = net.peers.length >= 3 ? 0.05 : 1 / 30;
-  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts), sf: net.sfxQ };
-  net.sfxQ = [];
+  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts) };
   for (const g of net.peers) {
     if (!g.conn.open || !players.some(q => q.idx === g.idx)) continue;
     const dc = g.conn.dataChannel;
@@ -7754,7 +7755,8 @@ function netRecordSfx(type, arg) {
   const now = performance.now();
   if (net.sfxT[type] && now - net.sfxT[type] < 45) return;
   net.sfxT[type] = now;
-  if (net.sfxQ.length < 40) net.sfxQ.push([type, arg === undefined ? null : arg, P ? P.idx : 0]);
+  const ev = [type, arg === undefined ? null : arg, P ? P.idx : 0];
+  for (const g of net.peers) { const q = g.sfx || (g.sfx = []); if (q.length < 60) q.push(ev); }
 }
 
 // ---------- invitado
