@@ -9957,7 +9957,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'blade' || s.style === 'saw') {
     const prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog);
     const a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease;
-    const id = P ? P.c.id : '';
+    const own = s.o || P, id = own ? own.c.id : '';
     // estela del barrido
     ctx.globalAlpha = (1 - f) * 0.55; ctx.lineCap = 'round';
     ctx.strokeStyle = s.green ? '#86efac' : s.style === 'saw' ? '#fdba74' : '#e0f2fe'; ctx.lineWidth = s.style === 'saw' ? 10 : 14;
@@ -9969,6 +9969,31 @@ function drawSlash(s, cx, cy) {
     if (id === 'paladin') {
       ctx.fillStyle = '#78350f'; ctx.fillRect(10, -3, L - 24, 6);
       ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2; ctx.fillRect(L - 26, -16, 26, 32); ctx.strokeRect(L - 26, -16, 26, 32);
+    } else if (id === 'minero') {   // pico pixelado del material que tenga (madera → piedra → hierro → diamante → netherita)
+      const tr = TIERS[own.tier || 0] || TIERS[0], px = 5, hl = L * 0.82;
+      ctx.fillStyle = '#5b3a1a'; for (let k = 8; k < hl; k += px) ctx.fillRect(k, -2.5, px, 5);           // mango de madera a cuadros
+      ctx.fillStyle = '#7c4a2d'; for (let k = 8; k < hl; k += px * 2) ctx.fillRect(k, -2.5, px, 2.5);
+      const dk = shade(tr.col, -0.4), lt = shade(tr.col, 0.35);
+      for (let j = -5; j <= 5; j++) {   // cabeza en media luna, perpendicular al mango, hecha de píxeles
+        const xo = -Math.round(j * j * 0.24) * px, bx = hl + xo - px / 2, by = j * px - px / 2;
+        ctx.fillStyle = '#1f1f1f'; ctx.fillRect(bx - 1, by - 1, px + 2, px + 2);
+        ctx.fillStyle = Math.abs(j) === 5 ? dk : j < 0 ? lt : tr.col; ctx.fillRect(bx, by, px, px);
+        if (Math.abs(j) < 4) { ctx.fillStyle = dk; ctx.fillRect(bx - px, by, px, px); }
+      }
+      if ((own.tier || 0) >= 3) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = (own.tier || 0) === 3 ? 'rgba(103,232,249,.25)' : 'rgba(168,85,247,.22)'; circle(hl - 6, 2, 16); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    } else if (id === 'triplet') {   // bate de madera
+      const g2 = ctx.createLinearGradient(0, -6, 0, 6); g2.addColorStop(0, '#e7c08a'); g2.addColorStop(1, '#a16207'); ctx.fillStyle = g2; ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(8, -2.5); ctx.lineTo(L * 0.45, -3); ctx.quadraticCurveTo(L - 4, -8, L, -4); ctx.lineTo(L, 4); ctx.quadraticCurveTo(L - 4, 8, L * 0.45, 3); ctx.lineTo(8, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1f2937'; ctx.fillRect(8, -3, 14, 6);
+    } else if (id === 'espartano') {   // hacha con el filo de hielo
+      ctx.fillStyle = '#4a2f1d'; ctx.fillRect(8, -2.5, L - 12, 5); ctx.fillStyle = '#9ca3af'; ctx.fillRect(L * 0.55, -3, 5, 6);
+      ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(L - 18, -3); ctx.quadraticCurveTo(L - 22, -20, L - 4, -24); ctx.quadraticCurveTo(L + 8, -10, L + 2, 2); ctx.lineTo(L - 6, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(L - 4, -23); ctx.quadraticCurveTo(L + 7, -10, L + 2, 1); ctx.stroke();
+    } else if (id === 'segador') {   // guadaña: palo largo y hoja curva
+      ctx.fillStyle = '#292524'; ctx.fillRect(4, -2.5, L, 5);
+      ctx.fillStyle = '#d1d5db'; ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(L, -2); ctx.quadraticCurveTo(L - 6, -34, L - 40, -40); ctx.quadraticCurveTo(L - 14, -24, L - 6, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else {
       ctx.fillStyle = s.green ? '#86efac' : '#e5e7eb'; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(18, -3.5); ctx.lineTo(L - 8, -2.5); ctx.lineTo(L, 0); ctx.lineTo(L - 8, 2.5); ctx.lineTo(18, 3.5); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -10632,11 +10657,15 @@ function drawPlayerUnder(cx, cy) {
   if (P.giga && !P.dead) {   // taladro gigante
     const L = 380 + Math.min(P.spiralInf ? 600 : 300, (P.spiral || 0) * 0.6), W = 110 + Math.min(120, (P.spiral || 0) * 0.15);
     ctx.save(); ctx.translate(P.x - cx, P.y - cy); ctx.rotate(P.angle);
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(74,222,128,.25)'; ctx.beginPath(); ctx.moveTo(10, -W * 0.75); ctx.lineTo(L + 30, 0); ctx.lineTo(10, W * 0.75); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `hsla(${(game.t * 260) % 360},95%,60%,.28)`; ctx.beginPath(); ctx.moveTo(10, -W * 0.75); ctx.lineTo(L + 30, 0); ctx.lineTo(10, W * 0.75); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     ctx.beginPath(); ctx.moveTo(10, -W / 2); ctx.lineTo(L, 0); ctx.lineTo(10, W / 2); ctx.closePath();
-    const gg = ctx.createLinearGradient(0, -W / 2, 0, W / 2); gg.addColorStop(0, '#fca5a5'); gg.addColorStop(0.5, '#dc2626'); gg.addColorStop(1, '#7f1d1d'); ctx.fillStyle = gg; ctx.fill();
-    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 8; const off = (game.t * 400) % 60; for (let k = -W; k < L + W; k += 60) { ctx.beginPath(); ctx.moveTo(k + off, -W); ctx.lineTo(k + off + W * 0.8, W); ctx.stroke(); } ctx.restore();
-    ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(10, -W / 2); ctx.lineTo(L, 0); ctx.lineTo(10, W / 2); ctx.stroke();
+    ctx.save(); ctx.clip();   // espiral multicolor: franjas de arcoíris que giran hacia la punta
+    const off = (game.t * 400) % 60, hue0 = game.t * 260;
+    for (let k = -W - 60; k < L + W; k += 30) { const i = Math.round((k + 600) / 30); ctx.fillStyle = `hsl(${(hue0 + i * 40) % 360},95%,58%)`; ctx.beginPath(); ctx.moveTo(k + off, -W); ctx.lineTo(k + off + 30, -W); ctx.lineTo(k + off + 30 + W * 0.8, W); ctx.lineTo(k + off + W * 0.8, W); ctx.closePath(); ctx.fill(); }
+    const sh = ctx.createLinearGradient(0, -W / 2, 0, W / 2); sh.addColorStop(0, 'rgba(255,255,255,.45)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(0, -W, L + 10, W * 2);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4; for (let k = -W; k < L + W; k += 60) { ctx.beginPath(); ctx.moveTo(k + off, -W); ctx.lineTo(k + off + W * 0.8, W); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = `hsl(${(hue0 + 180) % 360},90%,30%)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(10, -W / 2); ctx.lineTo(L, 0); ctx.lineTo(10, W / 2); ctx.stroke();
     ctx.restore();
   }
   if (P.c.id === 'espartano' && !P.dead && (P.axeState === 'stuck' || P.axeState === 'back')) {
