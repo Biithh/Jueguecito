@@ -827,6 +827,39 @@ const CHARS = [
     bars: [0.55, 0.97, 0.75, 0.5], hp: 90, speed: 265, r: 13, dmg: 9, fireRate: 5.5, reach: 68, arc: 1.3, knock: 8,
     ability: { name: 'Puñetazo de la muerte', cd: 8, desc: 'Cargas medio segundo y sueltas un puñetazo brutal hacia delante que destroza todo lo que pilla.' },
     ult: { name: 'Nube de pelea', desc: '6 s convertido en una nube de pelea de dibujos animados: golpeas a todo lo que tocas, vas más rápido y no te dañan.' } },
+  { id: 'omni', name: 'Omnichico', weapon: 'Reloj alienígena', kind: 'melee', style: 'punch', color: '#22c55e', body: '#15803d', sound: 'punch',
+    desc: 'Chico con un reloj alienígena que le transforma en 9 alienígenas distintos, cada uno con su forma de luchar. La transformación dura 20 s y luego el reloj se recarga.',
+    bars: [0.75, 0.85, 0.85, 0.75], hp: 115, speed: 230, r: 15, dmg: 8, fireRate: 3, reach: 62, arc: 1.2, knock: 8,
+    ability: { name: 'Transformarse', cd: 1.2, desc: 'Te transformas en el siguiente alienígena: Llamarada (fuego), Diamante (cristales), Turbo (velocidad), Cuatrobrazos (fuerza), Espectro (intangible), Enredadera (látigo), Fiera (mordiscos), Circuito (láseres) y Minúsculo (diminuto y escurridizo).' },
+    ult: { name: 'Forma definitiva', desc: '10 s en la forma definitiva del alienígena actual (o uno al azar): más grande, el doble de daño y la transformación no se acaba.' } },
+  { id: 'garras', name: 'Garras', weapon: 'Garras de metal', kind: 'melee', style: 'claw', color: '#facc15', body: '#1d4ed8', sound: 'claw',
+    desc: 'Mutante bajito y cabezota con garras de metal irrompible. Se cura solo sin parar y cuanto más pelea, más salvaje se vuelve.',
+    bars: [0.9, 0.85, 0.8, 0.5], hp: 150, speed: 235, r: 16, dmg: 15, fireRate: 3.4, reach: 82, arc: 1.6, knock: 10,
+    ability: { name: 'Embestida', cd: 5, desc: 'Te lanzas hacia donde apuntas con las garras por delante, rajando a todos los que pillas (no te dañan).' },
+    ult: { name: 'Frenesí', desc: '8 s de frenesí: atacas el doble de rápido, cada zarpazo te cura y te regeneras el triple.' } },
+  { id: 'rayo', name: 'Rayo', weapon: 'Ruedas y grava', kind: 'gun', color: '#ef4444', body: '#b91c1c', bullet: '#a8a29e', bstyle: 'tire', sound: 'throw',
+    desc: 'Coche de carreras rojo con un rayo pintado y muchas ganas de ganar. Arrolla a los enemigos que toca, lanza grava con las ruedas y sale disparado con el turbo dejando fuego.',
+    bars: [0.75, 1, 0.7, 0.7], hp: 120, speed: 275, r: 17, dmg: 9, fireRate: 4, mag: 0, bulletSpeed: 720, spread: 0.18,
+    pellets: 2, pierce: 0, range: 380, bulletSize: 5, knock: 8,
+    ability: { name: 'Turbo', cd: 6, desc: 'Turbo a tope siguiendo el ratón: arrollas a todos y dejas un rastro de fuego (no te dañan).' },
+    ult: { name: 'Velocidad de campeón', desc: '7 s a toda velocidad: no te dañan, lo que tocas explota y vas dejando fuego por todas partes.' } },
+  { id: 'esponja', name: 'Esponja', weapon: 'Pompas de jabón', kind: 'gun', color: '#fde047', body: '#a16207', bullet: '#bae6fd', bstyle: 'bubble', sound: 'dart',
+    desc: 'Esponja amarilla, cuadrada y muy alegre que vive bajo el mar. Lanza pompas de jabón que explotan, sabe kárate y hace pompas gigantes que atrapan a los enemigos.',
+    bars: [0.75, 0.82, 0.72, 0.75], hp: 115, speed: 235, r: 15, dmg: 11, fireRate: 3, mag: 0, bulletSpeed: 480, spread: 0.12,
+    pellets: 1, pierce: 0, range: 460, bulletSize: 9, knock: 4,
+    ability: { name: '¡Kárate!', cd: 4, desc: 'Una patada voladora de kárate hacia donde apuntas que aturde a quien golpea (no te dañan).' },
+    ult: { name: 'Pompas gigantes', desc: 'Sopla 10 pompas gigantes que persiguen a los enemigos, los atrapan unos segundos y explotan.' } },
+  { id: 'verde', name: 'Bestia verde', weapon: 'Puños', kind: 'melee', style: 'punch', color: '#22c55e', body: '#166534', sound: 'punch',
+    desc: 'Gigante verde enorme que se enfada cada vez más: cuanto más daño recibe y más golpea, más fuerte pega. Salta distancias enormes.',
+    bars: [1, 0.6, 1, 0.65], hp: 230, speed: 215, r: 21, dmg: 32, fireRate: 1.5, reach: 105, arc: 1.5, knock: 55,
+    ability: { name: 'Gran salto', cd: 6, desc: 'Salta muy lejos hacia donde apuntas y al caer revienta el suelo: daña y aturde a todos alrededor.' },
+    ult: { name: 'Aplauso de trueno', desc: 'Una palmada tan fuerte que lanza una onda gigante hacia delante: destroza, aturde y manda a volar a todos. Además se enfada al máximo.' } },
+  { id: 'furia', name: 'Furia nocturna', weapon: 'Plasma', kind: 'gun', color: '#a78bfa', body: '#111827', bullet: '#c4b5fd', bstyle: 'nplasma', sound: 'magic',
+    desc: 'Dragón negro como la noche, rapidísimo y con ojos verdes. Escupe bolas de plasma que explotan y puede alzar el vuelo para caer en picado.',
+    bars: [0.75, 0.9, 0.95, 0.75], hp: 125, speed: 240, r: 17, dmg: 38, fireRate: 1.3, mag: 0, bulletSpeed: 760, spread: 0.02,
+    pellets: 1, pierce: 0, range: 620, bulletSize: 9, knock: 16,
+    ability: { name: 'Vuelo', cd: 8, desc: '3 s volando: vas más rápido y no te dañan. Al aterrizar caes en picado y explotas.' },
+    ult: { name: 'Picado nocturno', desc: 'Sube al cielo y bombardea en línea recta hacia donde apuntas con 9 bolas de plasma enormes.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -1109,7 +1142,45 @@ Object.assign(LEGENDARY, {
   arrendajo:  { id: 'leg', name: 'Choca esos cinco', desc: 'El carrito dura el doble y el grito hace el doble de daño.', apply: () => { P.cartLong = 2; P.shoutPow = 2; } },
   mapache:    { id: 'leg', name: 'Campeón del puñetazo', desc: 'El puñetazo de la muerte se carga al instante y la nube de pelea dura el doble.', apply: () => { P.fastDeath = true; P.brawlLong = 2; } },
 });
+Object.assign(LEGENDARY, {
+  omni:    { id: 'leg', name: 'Reloj definitivo', desc: 'Las transformaciones duran el doble y el reloj se recarga al instante.', apply: () => { P.omniLong = 2; P.omniFast = true; } },
+  garras:  { id: 'leg', name: 'Factor curativo', desc: 'Te curas 12 por segundo y vuelves a levantarte una vez si caes.', apply: () => { P.regen += 6; P.secondLife = true; } },
+  rayo:    { id: 'leg', name: 'Campeón de la copa', desc: 'Vas siempre dejando fuego y arrollar hace el doble de daño.', apply: () => { P.alwaysFire = true; P.ramPow = 2; } },
+  esponja: { id: 'leg', name: 'Estoy listo', desc: 'Lanzas tres pompas a la vez y todas atrapan un momento a quien tocan.', apply: () => { P.extraProj += 2; P.bubbleTrap = true; } },
+  verde:   { id: 'leg', name: 'El más fuerte', desc: 'Empiezas siempre medio enfadado y tu enfado da el doble de fuerza.', apply: () => { P.iraBase = 50; P.iraPow = 2; } },
+  furia:   { id: 'leg', name: 'Alfa', desc: 'Escupes 3 bolas de plasma a la vez y el vuelo dura el doble.', apply: () => { P.extraProj += 2; P.flyLongF = 2; } },
+});
 Object.assign(PERKS, {
+  omni: [
+    { id: 'adn', name: 'ADN alienígena', max: 3, desc: '+25 % de daño de todos los alienígenas.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'tiempo', name: 'Batería extra', max: 2, desc: 'Las transformaciones duran 6 s más.', apply: () => { P.omniExtra = (P.omniExtra || 0) + 6; } },
+    { id: 'recarga', name: 'Recarga rápida', max: 2, desc: 'El reloj se recarga el doble de rápido.', apply: () => { P.omniRe = (P.omniRe || 1) * 2; } },
+  ],
+  garras: [
+    { id: 'adamantio', name: 'Garras afiladas', max: 3, desc: '+25 % de daño de las garras.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'cura', name: 'Cura rápida', max: 2, desc: 'Te curas 3 por segundo más.', apply: () => { P.regen += 3; } },
+    { id: 'salto', name: 'Embestida rápida', max: 2, desc: 'La embestida se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+  ],
+  rayo: [
+    { id: 'motor', name: 'Motor trucado', max: 2, desc: '+10 % de velocidad.', apply: () => { P.speed *= 1.1; } },
+    { id: 'choque', name: 'Parachoques', max: 3, desc: 'Arrollar hace un 40 % más de daño.', apply: () => { P.ramPow = (P.ramPow || 1) + 0.4; } },
+    { id: 'turbo', name: 'Nitro', max: 2, desc: 'El turbo se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+  ],
+  esponja: [
+    { id: 'jabon', name: 'Jabón fuerte', max: 3, desc: '+25 % de daño de las pompas.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'karate', name: 'Cinturón negro', max: 2, desc: 'El kárate se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'pompa', name: 'Pompas grandes', max: 2, desc: 'Las pompas son más grandes y explotan más fuerte.', apply: () => { P.bubBig = (P.bubBig || 1) + 0.35; } },
+  ],
+  verde: [
+    { id: 'puño', name: 'Puños gigantes', max: 3, desc: '+25 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'ira', name: 'Mal genio', max: 2, desc: 'Te enfadas un 50 % más rápido.', apply: () => { P.iraFast = (P.iraFast || 1) + 0.5; } },
+    { id: 'piel', name: 'Piel dura', max: 2, desc: 'Recibes 4 de daño menos por golpe.', apply: () => { P.armor += 4; } },
+  ],
+  furia: [
+    { id: 'plasma', name: 'Plasma caliente', max: 3, desc: '+25 % de daño del plasma.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'alas', name: 'Alas fuertes', max: 2, desc: 'El vuelo se recarga un 25 % antes.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'disparo', name: 'Disparo rápido', max: 2, desc: '+20 % de cadencia.', apply: () => { P.rateMult += 0.2; } },
+  ],
   coloso: [
     { id: 'hierro', name: 'Hierro forjado', max: 3, desc: '+25 % de daño.', apply: () => { P.wDmg += 0.25; } },
     { id: 'blindaje', name: 'Blindaje', max: 2, desc: 'Recibes 4 de daño menos por golpe.', apply: () => { P.armor += 4; } },
@@ -1528,7 +1599,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult; }
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return P.dead || (game && game.inspect) || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return P.dead || (game && game.inspect) || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.champ > 0 || P.flyF > 0 || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -1616,6 +1687,8 @@ function initPlayerExtras(Q) {
   if (Q.c.id === 'espartano') Q.axeState = 'hand';
   if (Q.c.id === 'remolino') { Q.fruit = 0; Q.masks = 1; }
   if (Q.c.id === 'taladro') Q.spiral = 0;
+  if (Q.c.id === 'omni') { Q.alien = -1; Q.alienN = 0; }
+  if (Q.c.id === 'verde') Q.ira = 0;
 }
 
 // =============================================================== pantallas
@@ -1630,7 +1703,8 @@ const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, ch
   armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000, infinito: 1100,
   respiro: 900, capitan: 950, verdugo: 1000, huesos: 900, karateka: 900, minero: 950,
   taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050, cazaespectros: 950,
-  coloso: 1600, conejo: 850, aventurero: 900, perrito: 950, gema: 950, arrendajo: 850, mapache: 850 };
+  coloso: 1600, conejo: 850, aventurero: 900, perrito: 950, gema: 950, arrendajo: 850, mapache: 850,
+  omni: 1200, garras: 1000, rayo: 950, esponja: 850, verde: 1200, furia: 1100 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -2472,10 +2546,10 @@ function shootGun() {
     const ace = c.id === 'tahur' && Math.random() < 0.08 + (P.aceChance || 0);
     bulletOut(gx, gy, a, sp, c.dmg * P.wDmg * (boosted ? 1.6 : 1) * (ace ? 3 : 1), {
       paint: c.id === 'mancha', ace, carrotBoom: c.id === 'conejo' && P.carrotBoom, saltStun: c.id === 'embaucador', suit: c.id === 'tahur' ? Math.floor(Math.random() * 4) : 0,
-      boom: ace ? { r: 65, k: 0.7 } : c.id === 'conejo' && P.carrotBoom ? { r: 60, k: 0.6 } : c.id === 'guerrero' || P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: c.id === 'escarcha' && P.iceStun,
+      boom: ace ? { r: 65, k: 0.7 } : c.id === 'furia' ? { r: 70, k: 0.8 } : c.id === 'esponja' ? { r: 34 * (P.bubBig || 1), k: 0.5 } : c.id === 'conejo' && P.carrotBoom ? { r: 60, k: 0.6 } : c.id === 'guerrero' || P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: (c.id === 'escarcha' && P.iceStun) || (c.id === 'esponja' && P.bubbleTrap),
       life: c.range * P.rangeMult / c.bulletSpeed, hitsLeft: 1 + (c.pierce || 0) + P.pierce, r: c.bulletSize * (P.transform > 0 ? 1.5 : 1),
       color: ace ? '#facc15' : dragon ? '#f97316' : boosted ? '#f87171' : sprout ? ['#ef4444', '#facc15', '#3b82f6'][i % 3] : P.transform > 0 ? '#fde047' : c.bullet,
-      knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle,
+      knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle, bounce: c.id === 'rayo',
       burn: dragon ? 18 : c.id === 'huesos' ? 4 * (P.karma || 1) * P.wDmg : P.burnKnives ? 10 : sprout ? 7 * P.wDmg : 0, dotT: sprout ? 5 : 3, dotCol: sprout ? '#4ade80' : c.id === 'huesos' ? '#d946ef' : null, slow: P.inkSlow || c.id === 'escarcha' || c.id === 'aracnido' ? (c.id === 'aracnido' ? 1.5 : 1.2) : 0, frost: c.id === 'escarcha' });
   }
   stats.shots++;
@@ -2613,6 +2687,8 @@ function meleeSwing() {
   if (c.id === 'come') return chompAttack();
   if (c.id === 'hermano') return brotherPunch();
   if (c.id === 'coloso' && P.war > 0) return warLaser();
+  if (c.id === 'omni') return omniAttack();
+  if (c.id === 'garras') return clawSwipe();
   if (c.id === 'remolino') return spinAttack();
   if (c.id === 'capitan' && (P.web || Math.hypot(P.svx || 0, P.svy || 0) > 300)) return swingDash();
   if (c.id === 'boxeador' && P.curse > 0) {    // forma maldita: lanza cortes hacia delante
@@ -2650,6 +2726,7 @@ function meleeSwing() {
   if (c.id === 'motosierra') { P.sawOn = 0.2; sfx('saw'); }
   else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: c.style === 'stretch' ? 0.26 : c.style === 'sword' || cursed ? 0.14 : 0.18, style: cursed ? 'cursed' : c.style, flip: P.swing, follow: true });
   if (c.id === 'respiro') waterSlash(range, arc);
+  if (c.id === 'verde' && hits.length) P.ira = Math.min(100, (P.ira || 0) + 4 * (P.iraFast || 1));
   if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
   sfx(c.sound);
@@ -2887,6 +2964,19 @@ function useAbility() {
     axeAbility();
   } else if (id === 'hermano') {
     clapSwap(m.x, m.y);
+  } else if (id === 'omni') {
+    omniTransform();
+  } else if (id === 'garras') {
+    P.rush = { t: 0.4, total: 0.4, hitT: new Map(), dmg: 55, color: '#e5e7eb', speed: 1000 }; sfx('claw'); sfx('dash');
+  } else if (id === 'rayo') {
+    P.rush = { t: 1, total: 1, hitT: new Map(), dmg: 60, color: '#ef4444', speed: 950, fire: true }; sfx('dash');
+  } else if (id === 'esponja') {
+    P.rush = { t: 0.35, total: 0.35, hitT: new Map(), dmg: 55, color: '#fde047', speed: 900, karate: true }; addText(P.x, P.y - 44, '¡Hi-yah!', '#fde047', 18, true, 0.7); sfx('punch');
+  } else if (id === 'verde') {
+    let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 430) / d;
+    P.jump = { t: 0.7, total: 0.7, sx: P.x, sy: P.y, tx: clamp(P.x + dx * k2, P.r, WORLD.w - P.r), ty: clamp(P.y + dy * k2, P.r, WORLD.h - P.r) }; sfx('whistle');
+  } else if (id === 'furia') {
+    P.flyF = 3 * (P.flyLongF || 1); sfx('dash'); sfx('whistle');
   } else if (id === 'coloso') {
     if (P.war > 0) { const a = P.angle; zones.push({ type: 'pball', x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 16, t: 0, life: 2.5, tick: 0 }); P.abCd = 1.2; sfx('charge', 0.4); }
     else { const R = 170 * (P.stompBig || 1); coneHit(R, TAU, 60 * P.wDmg, 50, true).forEach(e => stun(e, 1)); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#94a3b8' }); burst(P.x, P.y, '#a8a29e', 20, 260, 5); game.shake = Math.max(game.shake, 12); sfx('boom'); }
@@ -3063,6 +3153,25 @@ function useUlt() {
     sfx('jackpot');
   } else if (id === 'remolino') {
     P.tornado = 6; P.masks = Math.min(3, (P.masks || 0) + 1); sfx('spin');
+  } else if (id === 'omni') {
+    if (P.alien < 0) { P.alien = Math.floor(Math.random() * ALIENS.length); }
+    P.ultimate = 10; P.alienT = Math.max(P.alienT || 0, 10); banner(`¡${ALIENS[P.alien].name} definitivo!`, ''); rings.push({ x: P.x, y: P.y, r: 0, max: 200, t: 0, life: 0.6, color: '#22c55e' }); sfx('jackpot');
+  } else if (id === 'garras') {
+    P.berserkW = 8; P.rushBuff = 8; sfx('claw'); rings.push({ x: P.x, y: P.y, r: 0, max: 150, t: 0, life: 0.5, color: '#ef4444' });
+  } else if (id === 'rayo') {
+    P.champ = 7; sfx('dash'); sfx('jackpot');
+  } else if (id === 'esponja') {
+    for (let i = 0; i < 10; i++) later(i * 0.1, () => bulletOut(P.x, P.y, P.angle + rand(-0.8, 0.8), 330, 40 * P.wDmg, { life: 3.5, hitsLeft: 1, r: 22, color: '#bae6fd', knock: 4, style: 'bubble', homing: 3, gbub: true, boom: { r: 90, k: 0.8 } }));
+    sfx('magic');
+  } else if (id === 'verde') {
+    P.ira = 100; const R = 430;
+    coneHit(R, 1.6, 200 * P.wDmg, 260, false).forEach(e => stun(e, 2));
+    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.6, range: R, t: 0, life: 0.5, style: 'shock', color: '#86efac' });
+    addText(P.x, P.y - 50, '¡¡CLAP!!', '#bbf7d0', 26, true, 0.8); game.shake = 25; game.flash = 0.2; sfx('boom'); sfx('punch');
+  } else if (id === 'furia') {
+    const a = P.angle;
+    for (let i = 0; i < 9; i++) { const x = P.x + Math.cos(a) * (80 + i * 70), y = P.y + Math.sin(a) * (80 + i * 70); markers.push({ x, y, t: 0, life: 0.5 + i * 0.12, r: 70, color: '#a78bfa', coin: false }); later(0.5 + i * 0.12, () => { explosionAt(x, y, 160 * P.wDmg, 110, '#a78bfa'); }); }
+    P.flyF = Math.max(P.flyF || 0, 1.6); sfx('whistle');
   } else if (id === 'coloso') {
     P.war = 12 * (P.warLong || 1); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#ef4444' }); game.shake = 20; game.flash = 0.3; sfx('nuke');
@@ -3607,6 +3716,8 @@ function updateAbilities(dt) {
     if (d > 8) { P.x = clamp(P.x + dx / d * rsp * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy / d * rsp * dt, P.r, WORLD.h - P.r); }
     particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });
     if (r.water) for (let k = 0; k < (r.dragon ? 4 : 2); k++) { const a = game.t * 14 + k * 1.6; particles.push({ x: P.x + Math.cos(a) * (r.dragon ? 26 : 12), y: P.y + Math.sin(a) * (r.dragon ? 26 : 12), vx: rand(-30, 30), vy: rand(-30, 30), t: 0, life: r.dragon ? 0.7 : 0.4, color: k % 2 ? '#e0f2fe' : '#0ea5e9', size: r.dragon ? 9 : 5 }); }
+    if (r.fire) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', x: P.x, y: P.y, r: 24, t: 0, life: 1.8, tick: 0, dps: 35 * P.wDmg }); } }
+    if (r.karate) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 16) ** 2) stun(e, 0.8);
     if (r.drill && Math.random() < 0.7) particles.push({ x: P.x + Math.cos(P.angle) * 40, y: P.y + Math.sin(P.angle) * 40, vx: rand(-120, 120), vy: rand(-120, 120), t: 0, life: 0.25, color: '#fde047', size: 3 });
     if (r.kick && Math.random() < dt * 14) slashes.push({ x: P.x, y: P.y, ang: game.t * 20, arc: 2.5, range: 70, t: 0, life: 0.15, style: 'blade', flip: 1, follow: true });
     if (r.sonic && Math.random() < dt * 8) rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.3, color: '#dbeafe' });
@@ -3713,6 +3824,9 @@ function charSpeedMult() {
   if (P.berserk > 0) m *= 1.35;
   if (P.tornado > 0) m *= 1.4;
   if (P.war > 0) m *= 1.15;
+  if (P.c.id === 'omni' && P.alien >= 0) m *= ALIENS[P.alien].sp;
+  if (P.champ > 0) m *= 2;
+  if (P.flyF > 0) m *= 1.8;
   if (game && game.inspect) m *= 3;
   if (P.brawl > 0) m *= 1.3;
   if (curBiome === 'nieve' && zones.some(z => z.type === 'blizzard')) m *= 0.85;
@@ -3724,7 +3838,7 @@ function charSpeedMult() {
 }
 // velocidad de ataque extra (premios de la tragaperras)
 function rateBonus() { return (P.jackpot > 0 ? 2 : 1) * (P.luckSpeed > 0 ? 1.25 : 1); }
-function dmgBonus() { return (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
+function dmgBonus() { return (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
 
 // ---------- Tahúr: tragaperras
 const SLOT_KEYS = ['siete', 'bar', 'diamante', 'campana', 'cereza', 'limon'];
@@ -3937,8 +4051,9 @@ function updateCharExtras(dt) {
     const j = P.jump; j.t -= dt;
     const f = 1 - j.t / j.total; P.x = j.sx + (j.tx - j.sx) * f; P.y = j.sy + (j.ty - j.sy) * f;
     if (j.t <= 0) {
-      P.jump = null; const R = P.bigJump ? 200 : 115;
-      for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 60 * P.wDmg); stun(e, 0.8); }
+      P.jump = null; const hulk = P.c.id === 'verde', R = P.bigJump ? 200 : hulk ? 215 : 115;
+      for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, (hulk ? 110 : 60) * P.wDmg); stun(e, hulk ? 1.3 : 0.8); }
+      if (hulk) { game.shake = Math.max(game.shake, 18); for (let k = 0; k < 18; k++) { const aa = Math.random() * TAU, rr = rand(30, R); particles.push({ x: P.x + Math.cos(aa) * rr, y: P.y + Math.sin(aa) * rr, vx: 0, vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#78350f' : '#57534e', size: rand(5, 10) }); } }
       rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.35, color: '#fde047' });
       if (P.c.id === 'aventurero') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: TAU * 0.98, range: R, t: 0, life: 0.3, style: 'blade', flip: 1, follow: true });
       burst(P.x, P.y, '#d6d3d1', 14, 220, 4); game.shake = Math.max(game.shake, 8); P.hurtCd = Math.max(P.hurtCd, 0.3); sfx('punch');
@@ -4021,6 +4136,21 @@ function updateCharExtras(dt) {
   if (P.rage > 0) P.rage -= dt;
   if (P.pbeamT > 0) { P.pbeamT -= dt; if (P.c.id === 'cazaespectros' && P.pLockE && !P.pLockE.dead) P.pAng = Math.atan2(P.pLockE.y - P.y, P.pLockE.x - P.x); }
   if (P.war > 0) updateWar(dt);
+  if (P.c.id === 'omni') {
+    if (P.alien >= 0 && !(P.ultimate > 0)) { P.alienT -= dt; if (P.alienT <= 0) { P.alien = -1; P.omniCd = P.omniFast ? 0.5 : 6 / (P.omniRe || 1); addText(P.x, P.y - 44, 'El reloj se apaga…', '#86efac', 14, true, 1); burst(P.x, P.y, '#4ade80', 12, 160, 3); sfx('reload'); } }
+    if (P.omniCd > 0) P.omniCd -= dt;
+    if (P.ultimate > 0) P.ultimate -= dt;
+    if (P.alien >= 0 && ALIENS[P.alien].id === 'llama' && Math.random() < 0.3) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: 0, vy: -50, t: 0, life: 0.4, color: '#f97316', size: 3 });
+  }
+  if (P.c.id === 'garras') { P.hp = Math.min(P.maxHp, P.hp + (P.berserkW > 0 ? 18 : 6) * dt); if (P.berserkW > 0) { P.berserkW -= dt; if (Math.random() < 0.4) particles.push({ x: P.x + rand(-12, 12), y: P.y + rand(-12, 12), vx: 0, vy: -50, t: 0, life: 0.35, color: '#ef4444', size: 3 }); } }
+  if (P.c.id === 'rayo') {   // arrolla a los que toca y deja fuego
+    const fast = P.champ > 0 || (P.rush && P.rush.fire) || P.alwaysFire;
+    if (P.champ > 0) P.champ -= dt;
+    if (fast) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0 && zones.length < 160) { P.trailT = 0.06; zones.push({ type: 'trail', x: P.x, y: P.y, r: 22, t: 0, life: 1.6, tick: 0, dps: 30 * P.wDmg }); } }
+    if (P.moving || P.rush) { P.ramT = (P.ramT || 0) - dt; if (P.ramT <= 0) { P.ramT = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 6) ** 2) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; onHit(e, (P.champ > 0 ? 60 : 18) * P.wDmg * (P.ramPow || 1), dx / d, dy / d, 50); if (P.champ > 0) explosionAt(e.x, e.y, 30 * P.wDmg, 60, '#f97316', true); } } }
+  }
+  if (P.c.id === 'verde') { P.ira = Math.max(P.iraBase || 0, (P.ira || 0) - 3 * dt); }
+  if (P.flyF > 0) { P.flyF -= dt; if (Math.random() < 0.5) particles.push({ x: P.x + rand(-20, 20), y: P.y + rand(-20, 20), vx: 0, vy: 0, t: 0, life: 0.3, color: 'rgba(167,139,250,.6)', size: 6 }); if (P.flyF <= 0) { P.flyF = 0; explosionAt(P.x, P.y, 120 * P.wDmg, 150, '#a78bfa'); game.shake = Math.max(game.shake, 12); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
   if (P.tunnel) { P.tunnel.t -= dt; if (P.tunnel.t <= 0) { const T = P.tunnel; P.tunnel = null; P.x = T.tx; P.y = T.ty; pushOutSolids(P); moleHole(true); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 100 * 100) { stun(e, 1.1); damageEnemy(e, 20 * P.wDmg); } addText(P.x, P.y - 40, '¿Qué pasa aquí?', '#e5e7eb', 14, true, 0.8); sfx('dig'); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
   if (P.grass > 0) { P.grass -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -40, t: 0, life: 0.4, color: '#4ade80', size: 3 }); }
   if (P.c.id === 'perrito' && P.giant > 0) { P.stompT = (P.stompT || 0) - dt; if (P.stompT <= 0) { P.stompT = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r * 1.8 + e.r) ** 2) damageEnemy(e, 14 * P.wDmg); } }
@@ -4368,6 +4498,111 @@ function gainMask() {
   P.masks = (P.masks || 0) + 1;
   if (P.masks >= 3 && !(P.aku > 0)) { P.aku = 6 * (P.maskFast || 1); P.masks = 1; banner('¡MÁSCARA DE TRES PLUMAS!', '¡Invencible!'); sfx('jackpot'); }
   else { addText(P.x, P.y - 50, '¡Máscara!', '#fde047', 16, true, 0.9); sfx('coin'); }
+}
+// ---- Omnichico: reloj con 9 alienígenas
+const ALIENS = [
+  { id: 'llama', name: 'Llamarada', col: '#f97316', sp: 1, def: 1 },
+  { id: 'diamante', name: 'Diamante', col: '#22c55e', sp: 0.95, def: 0.7 },
+  { id: 'turbo', name: 'Turbo', col: '#1e3a8a', sp: 1.9, def: 1 },
+  { id: 'cuatro', name: 'Cuatrobrazos', col: '#dc2626', sp: 0.9, def: 0.6, sc: 1.35 },
+  { id: 'espectro', name: 'Espectro', col: '#e5e7eb', sp: 1.05, def: 0.5 },
+  { id: 'enredadera', name: 'Enredadera', col: '#65a30d', sp: 1, def: 0.9 },
+  { id: 'fiera', name: 'Fiera', col: '#ea580c', sp: 1.3, def: 0.9 },
+  { id: 'circuito', name: 'Circuito', col: '#16a34a', sp: 1, def: 1 },
+  { id: 'minusculo', name: 'Minúsculo', col: '#9ca3af', sp: 1.4, def: 1, dodge: 0.4, sc: 0.6 },
+];
+function omniTransform() {
+  if (P.omniCd > 0) { addText(P.x, P.y - 40, `El reloj se está recargando (${Math.ceil(P.omniCd)} s)`, '#86efac', 13, true, 0.8); P.abCd = 0.3; return; }
+  P.alien = (P.alienN || 0) % ALIENS.length; P.alienN = P.alien + 1;
+  P.alienT = Math.max(P.alienT || 0, 20 * (P.omniLong || 1) + (P.omniExtra || 0));
+  const A = ALIENS[P.alien];
+  rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.4, color: '#4ade80' }); burst(P.x, P.y, '#4ade80', 16, 220, 4);
+  game.flash = Math.max(game.flash, 0.12); addText(P.x, P.y - 46, `¡${A.name}!`, A.col === '#1e3a8a' ? '#60a5fa' : A.col, 18, true, 0.9); sfx('magic');
+}
+function omniAttack() {
+  const A = P.alien >= 0 ? ALIENS[P.alien].id : 'humano', dm = P.wDmg, ult = P.ultimate > 0, big = ult ? 1.3 : 1;
+  const sl = (range, arc, style) => { P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.18, style, flip: P.swing, follow: true }); };
+  stats.shots++; P.recoil = 1;
+  switch (A) {
+    case 'llama': P.fireCd = 1 / (3.2 * P.rateMult); bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 620, 22 * dm, { life: 0.9, hitsLeft: 1, r: 8 * big, color: '#f97316', knock: 6, style: 'fireball', burn: 10, boom: ult ? { r: 70, k: 0.6 } : null }); sfx('throw'); break;
+    case 'diamante': P.fireCd = 1 / (1.6 * P.rateMult); for (let k = -2; k <= 2; k++) bulletOut(P.x, P.y, P.angle + k * 0.12, 820, 15 * dm, { life: 0.6, hitsLeft: 3, r: 5 * big, color: '#4ade80', knock: 6, style: 'gem' }); sfx('dart'); break;
+    case 'turbo': P.fireCd = 1 / (7 * P.rateMult); coneHit(80 * big, 1.6, 13 * dm, 8, false); sl(80 * big, 1.6, 'blade'); sfx('claw'); break;
+    case 'cuatro': P.fireCd = 1 / (1.3 * P.rateMult); coneHit(118 * big, 1.6, 58 * dm, 70, false); sl(118 * big, 1.4, 'punch'); game.shake = Math.max(game.shake, 5); sfx('punch'); break;
+    case 'espectro': P.fireCd = 1 / (3 * P.rateMult); coneHit(92 * big, 1.8, 20 * dm, 10, false).forEach(e => { e.slow = Math.max(e.slow, 0.8); }); sl(92 * big, 1.8, 'claw'); sfx('claw'); break;
+    case 'enredadera': P.fireCd = 1 / (2 * P.rateMult); coneHit(185 * big, 0.45, 26 * dm, 14, false).forEach(e => { e.slow = Math.max(e.slow, 1.2); }); sl(185 * big, 0.45, 'blade'); sfx('whistle'); break;
+    case 'fiera': { P.fireCd = 1 / (3.2 * P.rateMult); const h = coneHit(80 * big, 1.4, 22 * dm, 10, false); P.hp = Math.min(P.maxHp, P.hp + h.length); sl(80 * big, 1.4, 'claw'); sfx('bite'); break; }
+    case 'circuito': P.fireCd = 1 / (10 * P.rateMult); bulletOut(P.x + Math.cos(P.angle) * 18, P.y + Math.sin(P.angle) * 18, P.angle + rand(-0.03, 0.03), 1500, 9 * dm, { life: 0.5, hitsLeft: 2, r: 3.5 * big, color: '#4ade80', knock: 2, style: 'laser' }); if (Math.random() < 0.3) sfx('zap'); break;
+    case 'minusculo': P.fireCd = 1 / (6 * P.rateMult); coneHit(46 * big, 1.4, 8 * dm, 6, false); sl(46 * big, 1.4, 'punch'); sfx('claw'); break;
+    default: P.fireCd = 1 / (3 * P.rateMult); coneHit(62, 1.2, 8 * dm, 8, false); sl(62, 1.2, 'punch'); sfx('punch');
+  }
+  return true;
+}
+// Omnichico: cada alienígena con su aspecto
+function drawOmni(c, x, y, a, o) {
+  const al = o.alien >= 0 ? ALIENS[o.alien] : null, r = c.r * (al && al.sc ? al.sc : 1) * (o.ultimate ? 1.25 : 1), t = o.t || 0;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  if (o.ultimate) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, r + 10, 'rgba(74,222,128,.25)'); ctx.restore(); }
+  if (!al) {   // el chico: pelo castaño, camiseta verde y el reloj
+    for (const s2 of [-1, 1]) hell(-3, s2 * r * 0.9, r * 0.48, r * 0.4, 0, '#16a34a', '#14532d', 2);
+    hrect(-r * 0.2, -r * 1.1, r * 0.25, r * 2.2, '#111827');
+    hhand(9, r * 0.6, SKIN.claro); hhand(8, -r * 0.75, SKIN.claro); hcirc(5, r * 0.65, 3.5, '#111827', '#4ade80', 1.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(5, r * 0.65, 2, '#4ade80'); ctx.restore();
+    hcirc(0, 0, r, SKIN.claro, '#c08457', 2); hair(r, '#6b3a1e', 0.95); heyes(r, o, '#14532d', 2, 0.6, 0.3);
+  } else {
+    const col = al.col, dark = shade(col, -0.4);
+    const arms = al.id === 'cuatro' ? [-1, -0.45, 0.45, 1] : [-1, 1];
+    for (const s2 of arms) hcirc(r * 0.45 + (Math.abs(s2) < 1 ? 4 : 0), s2 * r * 0.85, r * 0.3, col, dark, 1.5);
+    if (al.id === 'turbo') hpoly([[-r * 0.6, -4], [-r * 2, 0], [-r * 0.6, 4]], '#111827');
+    if (al.id === 'enredadera') for (let k = 0; k < 6; k++) { const aa = k * TAU / 6 + t; hell(Math.cos(aa) * r * 1.05, Math.sin(aa) * r * 1.05, r * 0.45, r * 0.22, aa, '#84cc16', '#365314', 1); }
+    if (al.id === 'espectro') ctx.globalAlpha *= 0.8;
+    hcirc(0, 0, r, col, dark, 2);
+    if (al.id === 'llama') { spikyHair(r, '#facc15', 7, 0.45, 0.9, '#f97316', 2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, r * 1.2, 'rgba(249,115,22,.25)'); ctx.restore(); for (const s2 of [-1, 1]) hcirc(r * 0.55, s2 * r * 0.3, 2, '#fde68a'); }
+    else if (al.id === 'diamante') { for (let k = 0; k < 5; k++) { const aa = Math.PI + (k - 2) * 0.45; hpoly([[Math.cos(aa - 0.2) * r * 0.6, Math.sin(aa - 0.2) * r * 0.6], [Math.cos(aa) * r * 1.6, Math.sin(aa) * r * 1.6], [Math.cos(aa + 0.2) * r * 0.6, Math.sin(aa + 0.2) * r * 0.6]], '#4ade80', '#14532d', 1); } for (const s2 of [-1, 1]) hcirc(r * 0.55, s2 * r * 0.3, 2.2, '#052e16'); }
+    else if (al.id === 'turbo') { hrect(r * 0.3, -r * 0.7, r * 0.5, r * 1.4, '#0b0d10', null, 0, 3); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hrect(r * 0.4, -r * 0.55, r * 0.25, r * 1.1, 'rgba(96,165,250,.8)'); ctx.restore(); hpoly([[-r * 0.2, -r * 0.4], [-r * 1.3, 0], [-r * 0.2, r * 0.4]], '#0b0d10'); }
+    else if (al.id === 'cuatro') { for (const s2 of [-1, -0.35, 0.35, 1]) hcirc(r * 0.55, s2 * r * 0.4, 1.8, '#facc15'); hrect(-r * 0.2, -r * 0.4, r * 0.3, r * 0.8, '#111827'); }
+    else if (al.id === 'espectro') { for (let k = -1; k <= 1; k++) hrect(-r * 0.7, k * r * 0.45 - 1.5, r * 1.1, 3, '#111827'); hcirc(r * 0.5, 0, r * 0.32, '#111827'); hcirc(r * 0.55, 0, r * 0.16, '#a78bfa'); }
+    else if (al.id === 'enredadera') { hcirc(r * 0.45, 0, r * 0.3, '#fef9c3', '#365314', 1); hcirc(r * 0.5, 0, r * 0.13, '#111'); }
+    else if (al.id === 'fiera') { for (let k = 0; k < 8; k++) { const aa = Math.PI + (k - 3.5) * 0.3; hpoly([[Math.cos(aa - 0.12) * r * 0.8, Math.sin(aa - 0.12) * r * 0.8], [Math.cos(aa) * r * 1.35, Math.sin(aa) * r * 1.35], [Math.cos(aa + 0.12) * r * 0.8, Math.sin(aa + 0.12) * r * 0.8]], '#c2410c'); } for (let k = -2; k <= 2; k++) hpoly([[r * 0.75, k * 2.5 - 1], [r * 1.0, k * 2.5], [r * 0.75, k * 2.5 + 1]], '#f8fafc'); }
+    else if (al.id === 'circuito') { hcirc(0, 0, r * 0.98, '#111827', '#16a34a', 2); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.2; for (let k = 0; k < 4; k++) { const aa = k * 1.57 + 0.4; ctx.beginPath(); ctx.moveTo(Math.cos(aa) * r * 0.3, Math.sin(aa) * r * 0.3); ctx.lineTo(Math.cos(aa) * r * 0.9, Math.sin(aa) * r * 0.9); ctx.stroke(); } ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.5, 0, r * 0.3, 'rgba(74,222,128,.9)'); ctx.restore(); }
+    else if (al.id === 'minusculo') { for (const s2 of [-1, 1]) { hcirc(r * 0.4, s2 * r * 0.38, r * 0.32, '#4ade80', '#14532d', 1); hcirc(r * 0.5, s2 * r * 0.38, r * 0.12, '#111'); } }
+    hcirc(-r * 0.2, 0, 3.5, '#111827', '#4ade80', 1.2);   // el símbolo del reloj en el pecho
+  }
+  ctx.restore();
+}
+// ---- Garras: zarpazos con 3 garras
+function clawSwipe() {
+  const c = P.c, range = c.reach * P.reachMult, ber = P.berserkW > 0;
+  const hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
+  if (ber) P.hp = Math.min(P.maxHp, P.hp + hits.length * 2);
+  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.15, style: 'claw', flip: P.swing, follow: true });
+  stats.shots++; sfx('claw');
+  return true;
+}
+// ---- Rayo: coche de carreras
+function drawCar(c, x, y, a, o) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  if (o.champ) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hell(-6, 0, 34, 20, 0, 'rgba(250,204,21,.3)'); ctx.restore(); }
+  for (const [wx, wy] of [[-14, -15], [12, -15], [-14, 11], [12, 11]]) hrect(wx, wy, 10, 5, '#111827', '#374151', 1, 2);
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-24, -13, 48, 26, 9); else ctx.rect(-24, -13, 48, 26); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : '#dc2626'; ctx.fill(); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.stroke();
+  hrect(-28, -12, 6, 24, '#991b1b', '#450a0a', 1, 2);   // alerón
+  hpoly([[-18, -13], [-4, -13], [-9, -7], [6, -7], [-2, -13], [12, -13], [0, -3], [-12, -3]], '#facc15');   // el rayo pintado
+  hpoly([[-18, 13], [-4, 13], [-9, 7], [6, 7], [-2, 13], [12, 13], [0, 3], [-12, 3]], '#facc15');
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(4, -9, 14, 18, 5); else ctx.rect(4, -9, 14, 18); ctx.fillStyle = '#e0f2fe'; ctx.fill(); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5; ctx.stroke();   // parabrisas con ojos
+  for (const s3 of [-1, 1]) { hell(12, s3 * 4, 3, 3.5, 0, '#fff'); hcirc(13.5, s3 * 4, 1.8, '#2563eb'); hcirc(14, s3 * 4, 0.9, '#111'); }
+  hrect(20, -6, 4, 12, '#fef9c3');   // faros
+  ctx.restore();
+}
+// ---- Esponja: cuadrada, con agujeros, ojos grandes y dientes
+function drawSponge(c, x, y, a, o) {
+  const r = c.r;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  for (const s2 of [-1, 1]) { hrect(-6, s2 * (r + 2) - 3, 10, 6, '#fde047', '#a16207', 1); hhand(8, s2 * (r + 2), '#fde047', '#a16207', 4); }
+  hrect(-r, -r, r * 2, r * 2, o.hurtFlash > 0 ? '#fca5a5' : '#fde047', '#a16207', 2, 3);
+  hrect(-r, -r, r * 0.55, r * 2, '#92400e'); hrect(-r * 0.5, -r, r * 0.1, r * 2, '#111827');   // pantalones y cinturón (detrás)
+  for (const [px, py, pr] of [[0.1, -0.6, 2.5], [0.3, 0.55, 2], [-0.2, 0.2, 1.8], [0.55, -0.15, 1.6]]) hell(r * px, r * py, pr, pr * 1.3, 0, '#ca8a04');
+  for (const s2 of [-1, 1]) { hcirc(r * 0.45, s2 * r * 0.4, r * 0.32, '#fff', '#111', 1); hcirc(r * 0.55, s2 * r * 0.4, r * 0.15, '#38bdf8'); hcirc(r * 0.58, s2 * r * 0.4, r * 0.07, '#111'); }
+  hrect(r * 0.88, -4, 4, 3.5, '#fff', '#a16207', 0.6); hrect(r * 0.88, 0.5, 4, 3.5, '#fff', '#a16207', 0.6);
+  hpoly([[r * 0.7, -1.5], [r * 1.25, -0.5], [r * 1.25, 0.5], [r * 0.7, 1.5]], '#facc15', '#a16207', 0.8);   // nariz larga
+  ctx.restore();
 }
 // ---- Coloso: máquina de guerra
 function warLaser() {
@@ -4972,6 +5207,7 @@ function onHit(e, base, dx, dy, knock, extra) {
     if (extra.slow) e.slow = Math.max(e.slow, extra.slow);
     if (extra.sprout) applySprout(e, extra.sprout, extra.x, extra.y);
     if (extra.iceStun) stun(e, 0.5);
+    if (extra.gbub) { stun(e, 2.5); e.frozen = 0; }
     if (extra.saltStun && Math.random() < 0.18) stun(e, 0.6);
     if (extra.frost && !(e.frozen > 0)) {   // tras varios impactos se congela del todo
       e.frost = (e.frost || 0) + (P.frostFast ? 2 : 1);
@@ -5071,6 +5307,9 @@ function kamikazeBoom(e) {
 function hurt(dmg) {
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
   if (P.war > 0) dmg *= 0.35;   // la máquina de guerra apenas nota los golpes
+  if (P.c.id === 'omni' && P.alien >= 0) { const A = ALIENS[P.alien]; if (A.dodge && Math.random() < A.dodge) { addText(P.x, P.y - 30, '¡Fallo!', '#e5e7eb', 13, true, 0.5); P.hurtCd = 0.4; return; } dmg *= A.def; }
+  if (P.c.id === 'verde') P.ira = Math.min(100, (P.ira || 0) + dmg * 1.5 * (P.iraFast || 1));
+  if (P.c.id === 'garras' && P.secondLife && P.hp - dmg <= 0) { P.secondLife = false; P.hp = P.maxHp * 0.5; P.hurtCd = 2; banner('¡Factor curativo!', 'Te levantas otra vez'); return; }
   if (P.c.id === 'remolino' && P.masks > 0) { P.masks--; P.hurtCd = 1; addText(P.x, P.y - 34, '¡La máscara te protege!', '#fde047', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fde047' }); sfx('wall'); return; }
   if (P.acidBlood > 0) {   // sangre corrosiva: salpica ácido a los cercanos
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 120 * 120) { damageEnemy(e, 25 * P.acidBlood * P.wDmg); applyDot(e, 10 * P.acidBlood, 3, '#a3e635'); }
@@ -5886,7 +6125,7 @@ function updateOwnedBullets(dt, Q) {
         b.hit.push(e);
         let dmg = b.dmg;
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;
-        onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun) ? b : null);
+        onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null);
         burst(b.x, b.y, b.style === 'ink' ? '#111' : b.color, 2, 120, 2);
         b.hitsLeft--;
         if (b.hitsLeft <= 0) { b.dead = true; if (b.paint) paintSplat(e.x, e.y, rand(22, 30)); break; }
@@ -8989,6 +9228,22 @@ const HEROES = {
     weapon(g) { const b = g.rc * 5, sw = g.swing || 1; for (const s2 of [-1, 1]) hhand(9 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.75, '#78716c', '#292524', 4); },
     top(g) { const r = g.r; for (const s2 of [-1, 1]) hpoly([[-r * 0.1, s2 * r * 0.5], [-r * 0.5, s2 * r * 1.05], [r * 0.2, s2 * r * 0.85]], '#78716c', '#292524', 1); },
     face(g) { const r = g.r; hell(r * 0.45, 0, r * 0.2, r * 0.75, 0, '#292524'); for (const s2 of [-1, 1]) { hcirc(r * 0.48, s2 * r * 0.32, 2.6, '#fff'); hcirc(r * 0.52, s2 * r * 0.32, 1.2, '#111'); } hell(r * 0.85, 0, r * 0.18, r * 0.3, 0, '#e7e5e4'); hcirc(r * 0.98, 0, 1.8, '#111'); } },
+  garras: { head: '#facc15', suit: '#1d4ed8', line: '#111827', fist: '#1d4ed8',   // traje amarillo y azul, máscara con aletas y garras de metal
+    weapon(g) { const b = g.rc * 4; for (const s2 of [-1, 1]) { hhand(9 - b, s2 * g.r * 0.72, '#1d4ed8', '#111827', 4.5); ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.6; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(12 - b, s2 * g.r * 0.72 + k * 2.4); ctx.lineTo(26 - b, s2 * g.r * 0.72 + k * 3.2); ctx.stroke(); } } },
+    top(g) { const r = g.r; for (const s2 of [-1, 1]) hpoly([[r * 0.1, s2 * r * 0.35], [-r * 0.9, s2 * r * 1.25], [-r * 0.3, s2 * r * 0.35]], '#111827', '#111827', 1); hcirc(-r * 0.25, 0, r * 0.55, '#111827'); },
+    face(g) { const r = g.r; hpoly([[r * 0.2, -r * 0.7], [r * 0.8, -r * 0.55], [r * 0.8, r * 0.55], [r * 0.2, r * 0.7]], '#111827'); for (const s2 of [-1, 1]) hpoly([[r * 0.38, s2 * r * 0.18], [r * 0.7, s2 * r * 0.28], [r * 0.4, s2 * r * 0.5]], '#f8fafc'); if (g.o.berserkW) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, r + 6, 'rgba(239,68,68,.25)'); ctx.restore(); } } },
+  verde: { head: '#22c55e', suit: '#16a34a', line: '#14532d', fist: '#22c55e',   // gigante verde, pelo negro y cara de enfado
+    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; for (const s2 of [-1, 1]) hhand(11 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.75, '#22c55e', '#14532d', 7); },
+    top(g) { const r = g.r; hair(r, '#0f172a', 1.35); for (let k = 0; k < 5; k++) { const aa = Math.PI + (k - 2) * 0.45; hpoly([[Math.cos(aa - 0.2) * r * 0.75, Math.sin(aa - 0.2) * r * 0.75], [Math.cos(aa) * r * 1.2, Math.sin(aa) * r * 1.2], [Math.cos(aa + 0.2) * r * 0.75, Math.sin(aa + 0.2) * r * 0.75]], '#0f172a'); } },
+    face(g) { const r = g.r, mad = (g.o.ira || 0) > 50; for (const s2 of [-1, 1]) { hcirc(r * 0.58, s2 * r * 0.3, 2.3, mad ? '#fef08a' : '#14532d'); ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r * 0.4, s2 * r * 0.12); ctx.lineTo(r * 0.5, s2 * r * 0.5); ctx.stroke(); } hrect(r * 0.82, -r * 0.3, 3, r * 0.6, '#f8fafc', '#14532d', 0.8); } },
+  furia: { head: '#111827', suit: '#1f2937', line: '#0b0d10', fist: '#1f2937',   // dragón negro con alas, ojos verdes y aleta roja en la cola
+    back(g) { const r = g.r, fl = Math.sin(g.t * (g.o.fly ? 14 : 4)) * (g.o.fly ? 0.35 : 0.12);
+      for (const s2 of [-1, 1]) { ctx.save(); ctx.rotate(s2 * (1.5 + fl)); hpoly([[0, 0], [r * 2.6, -r * 0.7], [r * 2.9, 0], [r * 2.3, r * 0.5], [r * 1.5, r * 0.4], [r * 0.8, r * 0.45]], '#111827', '#374151', 1.5); ctx.strokeStyle = '#374151'; ctx.lineWidth = 1; for (const k of [0.4, 0.7, 1]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 2.6 * k, r * 0.45 * k - r * 0.4); ctx.stroke(); } ctx.restore(); }
+      const tw = Math.sin(g.t * 3) * 4; ctx.strokeStyle = '#111827'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.quadraticCurveTo(-r * 1.8, tw, -r * 2.6, tw * 0.5); ctx.stroke();
+      hpoly([[-r * 2.5, tw * 0.5], [-r * 3.0, tw * 0.5 - 7], [-r * 2.8, tw * 0.5]], '#111827'); hpoly([[-r * 2.5, tw * 0.5], [-r * 3.0, tw * 0.5 + 7], [-r * 2.8, tw * 0.5]], '#dc2626'); },
+    weapon(g) { for (const s2 of [-1, 1]) hcirc(r0(g) * 0.6, s2 * g.r * 0.7, 4, '#1f2937', '#0b0d10', 1); },
+    top(g) { const r = g.r; for (const s2 of [-1, 1]) hpoly([[-r * 0.2, s2 * r * 0.45], [-r * 0.9, s2 * r * 0.75], [-r * 0.6, s2 * r * 0.3]], '#1f2937', '#374151', 1); for (const s2 of [-1, 1]) hell(-r * 0.6, s2 * r * 0.2, 3, 1.5, 0, '#374151'); },
+    face(g) { const r = g.r; hell(r * 0.7, 0, r * 0.35, r * 0.5, 0, '#1f2937'); for (const s2 of [-1, 1]) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hell(r * 0.42, s2 * r * 0.38, 3.6, 2.8, 0, 'rgba(74,222,128,.9)'); ctx.restore(); hell(r * 0.44, s2 * r * 0.38, 0.8, 2.2, 0, '#052e16'); } } },
   paladin: { head: '#a8a29e', suit: '#78716c', line: '#facc15',
     back(g) { const r = g.r, sw = Math.sin(g.t * 3); hpoly([[-2, -r * 1.05], [-r * 1.8, -r * 1.05 + sw * 2], [-r * 2.0, 0], [-r * 1.8, r * 1.05 - sw * 2], [-2, r * 1.05]], '#f8fafc', '#facc15', 1.5); hpoly([[-r * 1.2, -4], [-r * 1.2, 4], [-r * 1.5, 0]], '#facc15'); },
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.7); hrect(8, -2.5, 26, 5, '#78350f'); hrect(28, -10, 14, 20, '#a8a29e', '#57534e', 1.5, 2); hrect(31, -10, 3, 20, '#facc15'); ctx.restore(); } hhand(10, g.r * 0.6, '#a8a29e', '#57534e', 5); hhand(8, -g.r * 0.8, '#a8a29e', '#57534e', 5); },
@@ -9146,6 +9401,7 @@ Object.assign(HEROES, {
     face(g) { const r = g.r; heyes(r, g.o, '#14532d', 2, 0.58, 0.3); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.45); ctx.lineTo(r * 0.72, s2 * r * 0.5); ctx.stroke(); } } },
 });
 function fistColor(c) { const H = HEROES[c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
+const r0 = g => g.r;
 function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -9189,6 +9445,9 @@ function drawAvatar(c, x, y, a, o) {
   const body = c.body || c.color, outline = c.outline || (c.body ? c.color : '#ffffff');
   const back = recoil * 4;
   if (c.id === 'pilota') { drawPilota(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
+  if (c.id === 'omni') { drawOmni(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
+  if (c.id === 'rayo') { drawCar(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
+  if (c.id === 'esponja') { drawSponge(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'come') { drawCome(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'minero') { drawMinero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (HEROES[c.id]) { drawHero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
@@ -9639,7 +9898,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -9867,6 +10126,20 @@ function drawBullet(b, cx, cy) {
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
       ctx.fillStyle = '#fff'; circle(x, y, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
+    case 'tire': { ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 10 + b.x); ctx.fillStyle = '#78716c'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc((k - 1) * 3, (k % 2) * 3 - 1, b.r * 0.6, 0, TAU); ctx.fill(); } ctx.restore(); break; }
+    case 'bubble': {
+      const R = b.r * (b.gbub ? 1 : 1);
+      ctx.save(); const g = ctx.createRadialGradient(x - R * 0.3, y - R * 0.3, R * 0.1, x, y, R); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.7, 'rgba(186,230,253,.18)'); g.addColorStop(1, 'rgba(244,114,182,.45)');
+      ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.strokeStyle = 'rgba(224,242,254,.9)'; ctx.lineWidth = 1.5; circle(x, y, R); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x - R * 0.35, y - R * 0.4, R * 0.22, R * 0.12, -0.6, 0, TAU); ctx.fill(); ctx.restore(); break;
+    }
+    case 'nplasma': {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let k = 1; k <= 4; k++) { ctx.fillStyle = `rgba(139,92,246,${0.3 - k * 0.06})`; circle(x - Math.cos(a) * k * 7, y - Math.sin(a) * k * 7, b.r * (1 - k * 0.12)); ctx.fill(); }
+      const g = ctx.createRadialGradient(x, y, 1, x, y, b.r * 1.6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#c4b5fd'); g.addColorStop(0.7, 'rgba(96,165,250,.7)'); g.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = g; circle(x, y, b.r * 1.6); ctx.fill();
+      ctx.restore(); break;
+    }
+    case 'gem': { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(b.r * 2.2, 0); ctx.lineTo(0, -b.r); ctx.lineTo(-b.r * 1.4, 0); ctx.lineTo(0, b.r); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); break; }
     case 'laser': {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * (b.r > 6 ? 60 : 26), y - Math.sin(a) * (b.r > 6 ? 60 : 26)); ctx.lineTo(x, y); ctx.stroke();
@@ -10668,12 +10941,14 @@ function drawHud() {
     ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
     ctx.textAlign = 'left'; by += 34;
   }
-  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come') {
+  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde') {
     panel(hx - 6, by - 4, 252, 30);
     let f = 0, col = '#4ade80', tx = '';
     if (c.id === 'taladro') { const sp = P.spiral || 0, cap = P.spiralInf ? 1e9 : 525; f = Math.min(1, sp / 525); tx = `Poder espiral ${Math.floor(sp)} · +${Math.round(Math.min(P.spiralInf ? 99 : 1.5, sp / 200) * 100)} % de daño`; if (sp >= cap) tx += ' (máx.)'; }
     if (c.id === 'remolino') { f = P.aku > 0 ? P.aku / 6 : (P.fruit || 0) / (P.fruitNeed || 30); col = P.aku > 0 ? '#fde047' : '#f97316'; tx = P.aku > 0 ? `¡Invencible! ${P.aku.toFixed(1)} s` : `Frutas ${P.fruit || 0}/${P.fruitNeed || 30} · Máscaras ${P.masks || 0}/3`; }
     if (c.id === 'espartano') { f = P.rage > 0 ? 1 : P.axeState === 'hand' ? 1 : 0.3; col = P.rage > 0 ? '#f97316' : '#7dd3fc'; tx = P.rage > 0 ? `¡Furia! ${P.rage.toFixed(1)} s` : P.axeState === 'hand' ? 'Hacha en la mano' : P.axeState === 'back' ? 'El hacha vuelve…' : 'Hacha lanzada · clic derecho para llamarla'; }
+    if (c.id === 'omni') { const al = P.alien >= 0 ? ALIENS[P.alien] : null; f = al ? (P.ultimate > 0 ? 1 : P.alienT / (20 * (P.omniLong || 1) + (P.omniExtra || 0))) : P.omniCd > 0 ? 1 - P.omniCd / 6 : 1; col = al ? '#22c55e' : '#64748b'; tx = al ? `${al.name}${P.ultimate > 0 ? ' definitivo' : ` · ${Math.ceil(P.alienT)} s`}` : P.omniCd > 0 ? `Reloj recargándose (${Math.ceil(P.omniCd)} s)` : 'Clic derecho: transformarse'; }
+    if (c.id === 'verde') { f = (P.ira || 0) / 100; col = f > 0.7 ? '#dc2626' : '#22c55e'; tx = `Enfado ${Math.round(P.ira || 0)} % · +${Math.round((P.ira || 0) * (P.iraPow || 1))} % de daño`; }
     if (c.id === 'come') { f = P.pill > 0 ? P.pill / (8 * (P.pillLong || 1)) : ((P.dotsEaten || 0) % 25) / 25; col = P.pill > 0 ? '#3b82f6' : '#facc15'; tx = P.pill > 0 ? `¡Superpastilla! ${P.pill.toFixed(1)} s` : `Puntos comidos: ${P.dotsEaten || 0}`; }
     bar(hx, by, 240, 20, f, col);
     ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(tx, hx + 120, by + 15);
