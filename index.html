@@ -2729,7 +2729,7 @@ window.addEventListener('keydown', e => {
     keys.add(e.code); tappedKeys.add(e.code);
     if (e.code === 'KeyR') startReload();
     if (e.code === 'Space' && !e.repeat) useAbility();
-    if (e.code === 'KeyQ' && !e.repeat) useUlt();
+    if (e.code === 'KeyQ' && !e.repeat) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
     if (e.code === 'KeyC' && !e.repeat) useSecond();
     if (e.code === 'KeyP' && !e.repeat) toggleAutoAim();
     if (e.code === 'KeyL' && !e.repeat && P.autoAim) autoFire(true);
@@ -2757,10 +2757,17 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape' && !e.repeat) goMenu();
   }
 });
+function hasAltUlt(Q) { return !!(Q && Q.evoUlt && EVO[Q.c.id] && EVO[Q.c.id].ult && EVO[Q.c.id].ult[3]); }
+function ultSwitch() {   // mantener Q: cambia entre la ulti original y la segunda
+  if (!hasAltUlt(P)) return;
+  P.ultAlt = P.ultAlt === 1 ? 0 : 1; const nm = P.ultAlt === 1 ? EVO[P.c.id].ult[0] : P.c.ult.name;
+  addText(P.x, P.y - 52, 'Ulti: ' + nm, '#e9d5ff', 17, true, 1.1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#c084fc' }); sfx('reload');
+}
 window.addEventListener('keyup', e => {
   keys.delete(e.code);
+  if (e.code === 'KeyQ' && state === 'playing' && P && P.qHeld) { const held = performance.now() - P.qHeld; P.qHeld = 0; if (held > 350) ultSwitch(); else useUlt(); }
   if (e.code === 'KeyF') { closeEmoteWheel(true); return; }
-  if (state === 'netguest') { guestKeyUp(e); return; }
+  if (state === 'netguest') { guestKeyUpQ(e); guestKeyUp(e); return; }
   if (e.code === 'Space') releaseAbility();
   if (e.code === 'KeyL' && P && P.autoAim) autoFire(false);
 });
@@ -3568,10 +3575,11 @@ function useUlt() {
   P.ult = 0; P.ultReadyShown = false;
   stats.ults++; P.ults++;
   const id = P.c.id, m = mouseWorld();
-  const evU = P.evoUlt && EVO[id] && EVO[id].ult;
-  banner('¡' + (evU && evU[3] ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
+  const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
+  banner('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
   sfx('ult', id);
-  if (evU) { evU[2](); if (evU[3]) return; }   // algunas evoluciones cambian la ulti entera
+  if (useAlt) { evU[2](); return; }   // segunda ulti elegida
+  if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
   if (id === 'taladro') {
     P.giga = { t: 2.5, tick: 0 }; game.shake = 12; sfx('saw'); sfx('beam', 2.5);
   } else if (id === 'caos') {
@@ -5247,7 +5255,7 @@ const EVO = {
     ult: ['Pelea de jefes', 'El gran final hace caer 6 explosiones de tinta.', () => H.rain(6, 110, 100, '#93c5fd')] },
   centella: { sec: ['Spin dash', 4, 'Rueda a toda velocidad donde apuntas arrollando a todos.', () => H.dash(380, 50, '#60a5fa')],
     ab: ['Anillos', 'La embestida cargada te cura un 10 %.', () => H.heal(0.1)],
-    ult: ['Súper forma dorada', 'Cambia la ulti: en vez del tornado, te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); banner('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, true] },
+    ult: ['Súper forma dorada', 'Te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); banner('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, 'alt'] },
   caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => H.nova(160, 80, '#e2e8f0', 0.6)],
     ab: ['Alma sombría', 'El alma vengativa sale con un tajo de sombra que atraviesa todo.', () => H.volley(1, 90, '#1e293b', 'swordbeam', 0, 800, { hitsLeft: 99, r: 14 })],
     ult: ['Arte del aguijón', 'La danza de espadas suelta 12 tajos en todas direcciones.', () => H.ring(12, 45, '#f8fafc', 'swordbeam')] },
@@ -5256,7 +5264,7 @@ const EVO = {
     ult: ['Aguja gigante', 'La lluvia de agujas termina con una aguja enorme que lo atraviesa todo.', () => H.volley(1, 300, '#34d399', 'spike', 0, 900, { hitsLeft: 99, r: 14 })] },
   titan: { sec: ['Serie de puñetazos normales', 6, '8 puñetazos de aire hacia delante.', () => H.volley(8, 30, '#fde68a', 'fist', 0.6, 900)],
     ab: ['Onda del picado', 'Al caer del picado sueltas una onda que aturde.', () => H.nova(200, 60, '#fef3c7', 1)],
-    ult: ['Puñetazo serio', 'El puñetazo devastador revienta además el sitio donde apuntas.', () => H.boom(H.aim(500), 260, 400, '#fde68a')] },
+    ult: ['Puñetazo serio', 'Un único puñetazo en serio hacia donde apuntas: una onda que lo arrasa todo en línea y revienta el final.', () => { for (let k = 1; k <= 6; k++) { const d = k * 110, x = P.x + Math.cos(P.angle) * d, y = P.y + Math.sin(P.angle) * d; later(k * 0.05, () => explosionAt(x, y, 260 * P.wDmg, 120 + k * 15, '#fde68a', k < 6)); } game.shake = 25; game.flash = 0.4; H.say('PUÑETAZO SERIO', '#fde68a'); }, 'alt'] },
   cazador: { sec: ['Disco inteligente', 6, 'Lanzas un disco que persigue y corta a varios enemigos.', () => H.volley(1, 90, '#cbd5e1', 'cut', 0, 700, { hitsLeft: 6, homing: 4, life: 2, r: 10 })],
     ab: ['Camuflaje óptico', 'La red te vuelve invisible 3 s: todos tus golpes son críticos.', () => { P.stealth = Math.max(P.stealth || 0, 3); H.say('Camuflaje', '#94a3b8'); }],
     ult: ['Bomba de muñeca', 'El modo cacería empieza con una explosión enorme a tu alrededor.', () => H.nova(350, 250, '#ef4444', 1)] },
@@ -5265,7 +5273,7 @@ const EVO = {
     ult: ['La reina', 'Llegan 3 acechadores que luchan contigo 10 s.', () => H.clones(3, 10)] },
   guerrero: { sec: ['Teletransportación', 6, 'Dos dedos en la frente: apareces donde apuntas.', () => H.dash(350, 40, '#facc15')],
     ab: ['Kaioken', 'La onda de energía te da 5 s de Kaioken: más daño y velocidad.', () => { H.buff('Dmg', 5, '¡Kaioken!'); H.buff('Spd', 5); }],
-    ult: ['Súper guerrero', 'La esfera colosal te deja dorado 10 s: más daño y más rápido atacando.', () => { H.buff('Dmg', 10, '¡Súper guerrero!'); H.buff('Rate', 10); }] },
+    ult: ['Súper guerrero', 'Te transformas en súper guerrero dorado 12 s: más daño, más rápido atacando y una onda de energía al transformarte.', () => { H.buff('Dmg', 12, '¡Súper guerrero!'); H.buff('Rate', 12); H.buff('Spd', 12); H.nova(260, 120, '#facc15', 1); }, 'alt'] },
   prodigio: { sec: ['Smash de aire', 6, '3 ondas de aire enormes que atraviesan.', () => H.volley(3, 70, '#a3e635', 'air', 0.4, 800, { hitsLeft: 5, r: 14 })],
     ab: ['Full Cowl', 'El golpe al 100 % te envuelve en rayos verdes: 5 s más rápido.', () => H.buff('Spd', 5, 'Full Cowl')],
     ult: ['Plus Ultra', 'El golpe definitivo suelta además una onda gigante a tu alrededor.', () => H.nova(320, 200, '#86efac', 1.2)] },
@@ -5286,7 +5294,7 @@ const EVO = {
     ult: ['Traje final', 'Con el rayo de energía, 3 s invencible y caen 5 misiles del cielo.', () => { H.shield(3); H.rain(5, 130, 110, '#f97316'); }] },
   elastico: { sec: ['Gatling de goma', 6, '12 puñetazos de goma muy rápidos.', () => H.volley(12, 25, '#fcd9b6', 'fist', 1.0, 900)],
     ab: ['Segunda marcha', 'La ráfaga elástica te pone en segunda marcha 5 s: más rápido en todo.', () => { H.buff('Spd', 5, 'Gear 2'); H.buff('Rate', 5); }],
-    ult: ['Quinta marcha', 'El puño gigante te deja blanco y libre 10 s: +50 % de daño y una onda que aturde.', () => { H.buff('Dmg', 10, '¡Gear 5!'); H.nova(250, 80, '#f8fafc', 1); }] },
+    ult: ['Quinta marcha', 'Te vuelves blanco y libre 10 s: +50 % de daño, más rápido y una onda que aturde a todos alrededor.', () => { H.buff('Dmg', 10, '¡Gear 5!'); H.buff('Spd', 10); H.nova(260, 100, '#f8fafc', 1.2); }, 'alt'] },
   cadena: { sec: ['¡Ven aquí!', 6, 'Atraes a todos los enemigos cercanos hacia ti y los aturdes.', () => { H.pull(P, 350, 1); H.say('¡VEN AQUÍ!', '#fbbf24'); }],
     ab: ['Teletransporte infernal', 'La lanza te teletransporta entre llamas donde apuntas.', () => H.dash(300, 40, '#f97316')],
     ult: ['Fatality', 'El aliento de fuego hace caer 5 explosiones de fuego.', () => H.rain(5, 150, 100, '#f97316')] },
@@ -5337,7 +5345,7 @@ const EVO = {
     ult: ['Mundo detenido', 'Al parar el tiempo curas un 20 % y pegas un 50 % más 6 s.', () => { H.heal(0.2); H.buff('Dmg', 6); }] },
   infinito: { sec: ['Rojo inverso', 7, 'Una bola roja que repele y aplasta todo lo que toca.', () => H.volley(1, 200, '#ef4444', 'redorb', 0, 800, { r: 18, hitsLeft: 99, knock: 120 })],
     ab: ['Azul doble', 'El azul atrae también a los enemigos de donde apuntas.', () => H.pull(H.aim(400), 200, 0.8)],
-    ult: ['Púrpura hueco', 'El vacío sin límites dispara además una bola púrpura enorme que borra todo.', () => H.volley(1, 600, '#a855f7', 'hadou', 0, 600, { r: 40, hitsLeft: 9999, life: 2 })] },
+    ult: ['Púrpura hueco', 'Juntas el azul y el rojo y disparas una bola púrpura enorme que borra todo lo que encuentra a su paso.', () => { H.volley(1, 600, '#a855f7', 'hadou', 0, 560, { r: 46, hitsLeft: 9999, life: 2.2 }); game.flash = 0.3; game.shake = 14; H.say('Púrpura hueco', '#c084fc'); }, 'alt'] },
   respiro: { sec: ['Danza del dios del fuego', 7, '10 tajos de fuego en todas direcciones.', () => H.ring(10, 50, '#f97316', 'fire')],
     ab: ['Gota de lluvia', 'La danza del agua te lleva de un salto donde apuntas cortando.', () => H.dash(250, 60, '#38bdf8')],
     ult: ['Hinokami Kagura', 'El dragón de agua te envuelve en fuego 8 s: más daño y quemas a los cercanos.', () => { H.buff('Dmg', 8, 'Hinokami Kagura'); H.zone(P, 150, 60, 8, '#f97316', 0, true); }] },
@@ -5379,7 +5387,7 @@ const EVO = {
     ult: ['¡Hora de aventuras!', 'La espada de hierba suelta una onda dorada que aturde.', () => H.nova(220, 120, '#fde047', 1)] },
   gema: { sec: ['Curación mágica', 10, 'Curas un 35 % de la vida.', () => H.heal(0.35)],
     ab: ['Burbuja empujadora', 'La burbuja empuja y aturde a los de alrededor.', () => H.nova(160, 30, '#f472b6', 0.8, 200)],
-    ult: ['Fusión', 'Con la burbuja gigante te fusionas: +50 % de daño y velocidad 8 s.', () => { H.buff('Dmg', 8, '¡Fusión!'); H.buff('Spd', 8); }] },
+    ult: ['Fusión', 'Te fusionas 10 s: +50 % de daño, más velocidad y te curas un 30 %.', () => { H.buff('Dmg', 10, '¡Fusión!'); H.buff('Spd', 10); H.heal(0.3); }, 'alt'] },
   garras: { sec: ['Lanzamiento rápido', 7, 'Te lanzan como una bala hacia donde apuntas.', () => H.dash(400, 90, '#cbd5e1')],
     ab: ['Factor curativo', 'La embestida te cura un 20 %.', () => H.heal(0.2)],
     ult: ['Berserker', 'El frenesí te da además velocidad y cadencia 8 s.', () => { H.buff('Spd', 8); H.buff('Rate', 8); }] },
@@ -5415,7 +5423,7 @@ for (const c of CHARS) {
   const ev = EVO[c.id]; if (!ev) continue;
   if (ev.ab) PERKS[c.id].push({ id: 'evo_ab', tier: 4, max: 1, kind: 'Habilidad', name: ev.ab[0], desc: `Mejora «${c.ability.name}»: ${ev.ab[1]}`, apply: () => { P.evoAb = true; } });
   if (ev.sec) PERKS[c.id].push({ id: 'evo_sec', tier: 4, max: 1, kind: 'Nueva habilidad', name: ev.sec[0], desc: `Nueva habilidad con la tecla <b>C</b> (cada ${ev.sec[1]} s): ${ev.sec[2]}`, apply: () => { P.evoSec = true; P.secCd = 0; } });
-  if (ev.ult) PERKS[c.id].push({ id: 'evo_ult', tier: 4, max: 1, kind: ev.ult[3] ? 'Nueva ulti' : 'Ulti', name: ev.ult[0], desc: ev.ult[3] ? ev.ult[1] : `Mejora la ulti «${c.ult.name}»: ${ev.ult[1]}`, apply: () => { P.evoUlt = true; } });
+  if (ev.ult) PERKS[c.id].push({ id: 'evo_ult', tier: 4, max: 1, kind: ev.ult[3] ? 'Segunda ulti' : 'Ulti', name: ev.ult[0], desc: ev.ult[3] ? `Segunda ulti: ${ev.ult[1]} <b>Mantén Q</b> para cambiar entre «${c.ult.name}» y esta.` : `Mejora la ulti «${c.ult.name}»: ${ev.ult[1]}`, apply: () => { P.evoUlt = true; if (ev.ult[3]) P.ultAlt = 1; } });
 }
 
 // diablillos del círculo infernal (luchan solos, como aliados)
@@ -13324,7 +13332,7 @@ function drawUltBar() {
   if (ready) { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(game.t * 8); ctx.fillStyle = '#fff'; ctx.fillRect(x + 6, y + 6, w - 12, h - 12); ctx.globalAlpha = 1; }
   ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif';
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)';
-  const un = c.id === 'pilota' && !P.mechOn ? 'Llamar al mecha' : c.ult.name;
+  const un = c.id === 'pilota' && !P.mechOn ? 'Llamar al mecha' : hasAltUlt(P) ? (P.ultAlt === 1 ? EVO[c.id].ult[0] : c.ult.name) + ' ⇄' : c.ult.name;
   const txt = ready ? `¡Pulsa Q! · ${un}` : `Q · ${un} · ${Math.floor(P.ult * 100)} %`;
   ctx.strokeText(txt, x + w / 2, y + 20); ctx.fillStyle = '#fff'; ctx.fillText(txt, x + w / 2, y + 20);
   if (P.evoSec && EVO[c.id] && EVO[c.id].sec) {   // segunda habilidad (tecla C)
@@ -13624,6 +13632,7 @@ function netHostData(m, g) {
       else if (m.e === 'ab') useAbility();
       else if (m.e === 'abUp') releaseAbility();
       else if (m.e === 'ult') useUlt();
+      else if (m.e === 'ultsw') ultSwitch();
       else if (m.e === 'sec') useSecond();
       else if (m.e === 'door') toggleDoorNear();
       else if (m.e === 'lobult') { if (game.lobby) giveLobbyUlt(P); }
@@ -14001,6 +14010,7 @@ function guestUpdate(dt) {
   me.angle = Math.atan2(ay - me.y, ax - me.x);
 }
 function guestEv(e, extra) { if (me) netSend(Object.assign({ k: 'ev', e, ax: Math.round(me.aimX), ay: Math.round(me.aimY) }, extra || {})); }
+function guestKeyUpQ(e) { if (e.code === 'KeyQ' && me && me.qHeld) { const held = performance.now() - me.qHeld; me.qHeld = 0; guestEv(held > 350 ? 'ultsw' : 'ult'); } }
 function guestKey(e) {
   keys.add(e.code);
   const num = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
@@ -14008,7 +14018,7 @@ function guestKey(e) {
   if ($('forge').classList.contains('show')) { if (e.code === 'Escape') showOverlay(null); return; }
   if (e.repeat) return;
   if (e.code === 'Space') guestEv('ab');
-  else if (e.code === 'KeyQ') guestEv('ult');
+  else if (e.code === 'KeyQ') { if (hasAltUlt(me)) me.qHeld = performance.now(); else guestEv('ult'); }
   else if (e.code === 'KeyC') guestEv('sec');
   else if (e.code === 'KeyR') guestEv('rl');
   else if (e.code === 'KeyE') { if (game.lobby) lobbyInteract(); else guestEv('door'); }
