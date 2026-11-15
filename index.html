@@ -1646,7 +1646,7 @@ Object.assign(PERKS, {
   minero: [
     { id: 'filo', name: 'Filo', max: 3, desc: '+25 % de daño del pico.', apply: () => { P.wDmg += 0.25; } },
     { id: 'mochila', name: 'Mochila grande', max: 2, desc: 'Llevas 32 bloques más y te dan 16 ahora.', apply: () => { P.blockMax = (P.blockMax || 64) + 32; P.blocks = (P.blocks || 0) + 16; } },
-    { id: 'obsidiana', name: 'Bloques duros', max: 2, desc: 'Tus bloques aguantan un 60 % más.', apply: () => { P.blockHp = (P.blockHp || 1) + 0.6; } },
+    { id: 'obsidiana', name: 'Bloques duros', max: 2, desc: 'Tus bloques aguantan un 35 % más.', apply: () => { P.blockHp = (P.blockHp || 1) + 0.35; } },
   ],
   infinito: [
     { id: 'rojo', name: 'Rojo potente', max: 3, desc: '+25 % de daño de las esferas rojas.', apply: () => { P.wDmg += 0.25; } },
@@ -6862,8 +6862,8 @@ function karateMove() {
   }
 }
 // ---- Minero: bloques, pico y TNT
-const TIERS = [{ n: 'madera', k: 0, m: 0, col: '#a16207' }, { n: 'piedra', k: 35, m: 0.35, col: '#9ca3af' }, { n: 'hierro', k: 110, m: 0.75, col: '#e5e7eb' }, { n: 'diamante', k: 250, m: 1.2, col: '#67e8f9' }, { n: 'netherita', k: 480, m: 1.8, col: '#57534e' }];
-function blockHpNow() { return (50 + (P.tier || 0) * 60 + P.level * 6) * (P.blockHp || 1); }
+const TIERS = [{ n: 'madera', k: 0, m: 0, col: '#a16207' }, { n: 'piedra', k: 80, m: 0.3, col: '#9ca3af' }, { n: 'hierro', k: 280, m: 0.6, col: '#e5e7eb' }, { n: 'diamante', k: 650, m: 0.95, col: '#67e8f9' }, { n: 'netherita', k: 1300, m: 1.4, col: '#57534e' }];
+function blockHpNow() { return (30 + (P.tier || 0) * 18 + P.level * 1.5) * (P.blockHp || 1); }   // bloques flojos: los enemigos los rompen
 function placeBlock(x, y, mat, hp, free) {
   const gx = Math.floor(x / 40) * 40 + 20, gy = Math.floor(y / 40) * 40 + 20;
   if (gx < 20 || gy < 20 || gx > WORLD.w - 20 || gy > WORLD.h - 20) return false;
@@ -7305,7 +7305,7 @@ function hurt(dmg) {
 function gainXp(v) {
   if (game && rule('oro')) v *= 2;
   for (const Q of players) {
-    Q.xp += v * Q.xpMult;
+    Q.xp += v * Q.xpMult * (Q.c.id === 'minero' ? 0.7 : 1);
     while (Q.xp >= Q.xpNext) { Q.xp -= Q.xpNext; Q.level++; Q.xpNext = xpFor(Q.level); Q.pendingUps++; }
   }
 }
@@ -8427,7 +8427,7 @@ function enemyStep(e, dt) {
     const ox = e.x - b.x, oy = e.y - b.y, lim = 20 + e.r;
     if (Math.abs(ox) >= lim || Math.abs(oy) >= lim) continue;
     if (lim - Math.abs(ox) < lim - Math.abs(oy)) e.x = b.x + Math.sign(ox || 1) * lim; else e.y = b.y + Math.sign(oy || 1) * lim;
-    b.hp -= (e.type === 'jefe' ? 5 : 1) * Math.max(4, e.dmg) * dt * 1.3;
+    b.hp -= (e.type === 'jefe' ? 6 : e.elite ? 2 : 1) * Math.max(6, e.dmg) * dt * 2.2 * (1 + (game.wave || 1) * 0.04);
     if (b.o && b.o.enchanted) { e.thornT = (e.thornT || 0) - dt; if (e.thornT <= 0) { e.thornT = 0.4; withPlayer(b.o, () => damageEnemy(e, 8 * P.wDmg)); } }
   }
   for (const z of zones) if (z.shell && z.hp > 0) {   // burbujas y dominios: no se puede entrar, pero se pueden romper desde fuera
