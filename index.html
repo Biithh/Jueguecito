@@ -2725,7 +2725,7 @@ function burst(x, y, color, n, speed, size) {
   const rec = net.role === 'host' && game && players.length > 1;
   if (rec) { if (!net.bursts) net.bursts = []; if (net.bursts.length < 120) net.bursts.push([Math.round(x), Math.round(y), color, n, Math.round(speed), size || 3]); }
   burstLocal(x, y, color, n, speed, size);
-  if (rec) for (let i = Math.max(0, particles.length - n); i < particles.length; i++) particles[i]._s = 1;   // no se mandan una a una
+  if (rec) for (let i = Math.max(0, particles.length - Math.ceil(n || 0)); i < particles.length; i++) if (particles[i]) particles[i]._s = 1;   // no se mandan una a una
 }
 function burstLocal(x, y, color, n, speed, size) {
   const few = OPT.fx === 'bajo' || autoFew;
