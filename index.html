@@ -8242,13 +8242,15 @@ const LAYOUTS = {
   hogwarts(K) {
     const cx2 = K.W / 2, cy2 = K.H / 2;
     for (const dx of [-280, -100, 100, 280]) for (let k = -1.5; k <= 1.5; k++) K.put('ltable', cx2 + dx, cy2 + k * 110, { rot: Math.PI / 2, s: 1, safe: 0, v: 0 });
-    for (let k = 0; k < 4; k++) K.put('hbanner', cx2 - 300 + k * 200, cy2 - 360, { v: k, s: 1.3, safe: 0 });
-    for (const st of K.sites(330, 160, 520)) { const r = Math.random(); if (r < 0.45) K.row('bookshelf', st.x - 70, st.y, st.x + 70, st.y, 3, { v: 0 }); else if (r < 0.6) K.put('pillar', st.x, st.y); else if (r < 0.75) K.put('hbanner', st.x, st.y, { v: Math.floor(Math.random() * 4), s: 1.2 }); }
-    for (const w of mapWalls) {   // cuadros colgados en las paredes
-      if (!w.stone || Math.max(w.w, w.h) < 150 || Math.random() < 0.5) continue;
-      const horiz = w.w > w.h, side = Math.random() < 0.5 ? -1 : 1, x = horiz ? w.x + w.w / 2 : w.x + w.w / 2 + side * (w.w / 2 + 16), y = horiz ? w.y + w.h / 2 + side * (w.h / 2 + 16) : w.y + w.h / 2;
-      if (x < 40 || y < 40 || x > K.W - 40 || y > K.H - 40 || wallHit(x, y, 6)) continue;
-      props.push({ kind: 'painting', x, y, v: Math.floor(Math.random() * 4), s: 1, rot: horiz ? (side > 0 ? 0 : Math.PI) : (side > 0 ? -Math.PI / 2 : Math.PI / 2) });
+    K.ring('pillar', cx2, cy2, 400, 8, { safe: 0 });
+    for (const st of K.sites(330, 160, 520)) { const r = Math.random(); if (r < 0.45) K.row('bookshelf', st.x - 70, st.y, st.x + 70, st.y, 3, { v: 0 }); else if (r < 0.6) K.put('pillar', st.x, st.y); }
+    for (const w of mapWalls) {   // cuadros y estandartes colgados en la cara de delante de los muros horizontales
+      if (!w.stone || w.w < 150 || w.w < w.h) continue;
+      for (let x = w.x + 50; x < w.x + w.w - 40; x += 90) {
+        if (Math.random() < 0.55) continue;
+        const y = w.y + w.h + 13; if (y > K.H - 20) continue;
+        props.push({ kind: Math.random() < 0.6 ? 'painting' : 'hbanner', x, y, v: Math.floor(Math.random() * 4), s: 1, onWall: true });
+      }
     }
   },
   // ---------- Bosque perdido: arboledas con claros, setas en corro, estanques y un templo en ruinas con la espada
@@ -8563,7 +8565,7 @@ function genProps() {
     props.push({ kind: 'boulder', x, y, v: Math.floor(Math.random() * 3), s, solid: 44 * s });
     made++;
   }
-  props = props.filter(o => o.kind === 'crate' && curBiome === 'base' || o.kind === 'painting' || !wallHit(o.x, o.y, 30));
+  props = props.filter(o => o.kind === 'crate' && curBiome === 'base' || o.onWall || !wallHit(o.x, o.y, 30));
   if (curBiome === 'reino') { const pipes = props.filter(o => o.kind === 'pipe'); pipes.forEach((o, i) => { o.pair = pipes[(i % 2 ? i - 1 : i + 1) % pipes.length]; }); }
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
     else if (PROP_SOLID[o.kind]) o.solid = PROP_SOLID[o.kind] * o.s;
@@ -8918,10 +8920,13 @@ function drawProp2(kind, v, g, o, rnd, shadow) {
       for (let k = 0; k < 40; k++) C(o - 30 + rnd() * 60, o - 20 + rnd() * 40, 3 + rnd() * 4, k % 3 ? '#18181b' : '#27272a');
       return true;
     }
-    case 'bookshelf': {   // estantería llena de libros
-      shadow(30, 16, 5, 8); R(o - 30, o - 14, 60, 28, '#5b3a1a'); g.strokeStyle = '#2a1a0c'; g.lineWidth = 2; g.strokeRect(o - 30, o - 14, 60, 28);
+    case 'bookshelf': {   // estantería vista desde arriba y un poco de frente: tabla de arriba y, delante, los lomos de los libros
+      shadow(32, 12, 4, 14);
+      R(o - 31, o - 16, 62, 10, '#7c4a2d'); g.strokeStyle = '#3f2a14'; g.lineWidth = 1.5; g.strokeRect(o - 31, o - 16, 62, 10); R(o - 31, o - 16, 62, 2, 'rgba(255,255,255,.15)');   // tabla de arriba
+      R(o - 31, o - 6, 62, 24, '#3f2a14');   // frente
       const bc = ['#7f1d1d', '#1e3a8a', '#14532d', '#a16207', '#581c87', '#0f766e'];
-      for (let row = 0; row < 2; row++) for (let x = o - 27; x < o + 26;) { const w = 3 + rnd() * 3; R(x, o - 11 + row * 13, w, 11, bc[Math.floor(rnd() * bc.length)]); x += w + 0.6; }
+      for (const yy of [o - 4, o + 7]) { for (let x = o - 29; x < o + 28;) { const w = 3 + rnd() * 3, h = 8 + rnd() * 2.5; R(x, yy + 10 - h, w, h, bc[Math.floor(rnd() * bc.length)]); R(x, yy + 10 - h + 2, w, 1, 'rgba(250,204,21,.6)'); x += w + 0.5; } R(o - 31, yy + 10, 62, 1.5, '#5b3a1a'); }
+      g.strokeRect(o - 31, o - 6, 62, 24);
       return true;
     }
     case 'ltable': {   // tramo de mesa larga del comedor con platos y velas
@@ -9261,6 +9266,10 @@ function drawMapWalls(cx, cy) {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; if (horiz) ctx.fillRect(x, y + w.h / 2 - 1, w.w, 2); else ctx.fillRect(x + w.w / 2 - 1, y, 2, w.h);
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x, y, w.w, 3);
       ctx.strokeStyle = '#2f2b27'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
+      // cara de delante del muro (se ve un poco de frente): ahí cuelgan los cuadros y estandartes
+      const FH = 26; ctx.fillStyle = '#4a4540'; ctx.fillRect(x, y + w.h, w.w, FH);
+      ctx.fillStyle = '#3d3934'; for (let r2 = 0; r2 < 2; r2++) { ctx.fillRect(x, y + w.h + r2 * 13 + 12, w.w, 1.5); for (let k = (r2 * 20) - ((w.x % 40) + 40) % 40; k < w.w; k += 40) if (k >= 0) ctx.fillRect(x + k, y + w.h + r2 * 13, 1.5, 13); }
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x, y + w.h + FH - 4, w.w, 4);
       continue;
     }
     if (ship) {   // mamparos de la nave
@@ -9277,6 +9286,21 @@ function drawMapWalls(cx, cy) {
     if (maze) { if (w.w > w.h) for (let k = 6; k < w.w; k += 14) ctx.fillRect(x + k, y + 3, 3, w.h - 6); else for (let k = 6; k < w.h; k += 14) ctx.fillRect(x + 3, y + k, w.w - 6, 3); }
     else { ctx.fillRect(x, y, w.w, 4); ctx.fillRect(x, y, 4, w.h); }
     ctx.strokeStyle = maze ? '#8c7b3a' : '#3b2814'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
+  }
+  if (curBiome === 'hogwarts') for (const o of props) {   // cuadros y estandartes colgados en la cara de los muros
+    if (!o.onWall) continue; const x = o.x - cx, y = o.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
+    if (o.kind === 'painting') {
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x - 15, y - 9, 32, 22);
+      ctx.fillStyle = '#ca8a04'; ctx.fillRect(x - 17, y - 11, 34, 22); ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 17, y - 11, 34, 22);
+      ctx.fillStyle = ['#1e3a5f', '#3f2a14', '#14532d', '#4c1d95'][o.v % 4]; ctx.fillRect(x - 13, y - 7, 26, 14);
+      ctx.fillStyle = '#e7c3a0'; circle(x, y - 1, 4); ctx.fill(); ctx.fillStyle = ['#7f1d1d', '#1e3a8a', '#365314', '#a16207'][o.v % 4]; ctx.fillRect(x - 6, y + 3, 12, 4);
+      const tg = me && !me.dead ? Math.atan2(me.y - o.y, me.x - o.x) : 0; ctx.fillStyle = '#111'; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s2 * 1.6 + Math.cos(tg) * 0.6, y - 2 + Math.sin(tg) * 0.6, 0.9, 0, TAU); ctx.fill(); }   // los ojos te siguen
+      if (o.cd !== undefined && o.cd < 0.6) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(192,132,252,${0.6 - o.cd})`; ctx.fillRect(x - 17, y - 11, 34, 22); ctx.restore(); }   // brilla antes de disparar
+    } else if (o.kind === 'hbanner') {
+      const col = ['#991b1b', '#166534', '#1e40af', '#a16207'][o.v % 4], em = ['#fbbf24', '#d1d5db', '#cd7f32', '#111827'][o.v % 4];
+      ctx.fillStyle = '#78350f'; ctx.fillRect(x - 12, y - 13, 24, 3); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - 10, y - 10); ctx.lineTo(x + 10, y - 10); ctx.lineTo(x + 10, y + 14); ctx.lineTo(x, y + 9); ctx.lineTo(x - 10, y + 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = em; circle(x, y, 4); ctx.fill();
+    }
   }
   for (const d of mapDoors) {   // puertas de la nave
     const x = d.x - cx, y = d.y - cy;
@@ -9317,6 +9341,7 @@ function drawMapWalls(cx, cy) {
 }
 function drawProps(cx, cy) {
   for (const p of props) {
+    if (p.onWall) continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
     if (x < -S || y < -S || x > VW + S || y > VH + S) continue;
     if (p.rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.drawImage(sp.cv, -S / 2, -S / 2, S, S); ctx.restore(); }
