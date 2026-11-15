@@ -2107,7 +2107,7 @@ function mapThumb(k) {
     g.fillStyle = B.base; g.fillRect(0, 0, S, S);
     let sd = 3; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 18; i++) { const x = rn() * S, y = rn() * S, r = 10 + rn() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r), col = i % 2 ? B.patches[0] : B.patches[1]; gr.addColorStop(0, `rgba(${col},.6)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
-    if (k === 'tren') { g.fillStyle = '#3f6b2e'; g.fillRect(0, 0, S, S); g.fillStyle = '#6b6259'; g.fillRect((TRAIN.x0 - 120) * sc, 0, (TRAIN.x1 - TRAIN.x0 + 240) * sc, S); for (const w of TRAIN_W) { g.fillStyle = w.k === 'carga' ? '#57534e' : '#e2e8f0'; g.fillRect(TRAIN.x0 * sc, w.y0 * sc, (TRAIN.x1 - TRAIN.x0) * sc, (w.y1 - w.y0) * sc); g.fillStyle = '#dc2626'; g.fillRect(TRAIN.x0 * sc, w.y0 * sc, 2, (w.y1 - w.y0) * sc); g.fillRect(TRAIN.x1 * sc - 2, w.y0 * sc, 2, (w.y1 - w.y0) * sc); } }
+    if (k === 'tren') { g.fillStyle = '#4d7c34'; g.fillRect(0, 0, S, S); g.fillStyle = '#6b6259'; g.fillRect((TRAIN.x0 - 110) * sc, 0, (TRAIN.x1 - TRAIN.x0 + 220) * sc, S); for (const w of TRAIN_W) { g.fillStyle = '#334155'; g.fillRect(TRAIN.x0 * sc, w.y0 * sc, (TRAIN.x1 - TRAIN.x0) * sc, (w.y1 - w.y0) * sc); } g.fillStyle = '#3b82f6'; g.beginPath(); g.moveTo(TRAIN.x0 * sc, (TRAIN.y0 + 120) * sc); g.quadraticCurveTo(1600 * sc, (TRAIN.y0 - 260) * sc, TRAIN.x1 * sc, (TRAIN.y0 + 120) * sc); g.fill(); }
     if (k === 'barco') { g.fillStyle = '#082030'; g.fillRect(0, 0, S, S); g.fillStyle = '#7c5530'; g.beginPath(); g.ellipse(SHIP.x * sc, SHIP.y * sc, SHIP.a * sc, SHIP.b * sc, 0, 0, TAU); g.fill(); g.strokeStyle = '#3f2a14'; g.lineWidth = 3; g.stroke(); }
     if (mapRooms) for (const rm of mapRooms) { g.fillStyle = ERAS[rm.era].floor; g.fillRect(rm.x * sc, rm.y * sc, rm.w * sc, rm.h * sc); }
     g.fillStyle = k === 'laberinto' ? '#cdb862' : k === 'nave' ? '#6b7280' : k === 'nieve' ? '#e0f2fe' : k === 'hogwarts' ? '#78716c' : '#6b4a2a';
@@ -7963,10 +7963,19 @@ function genCastle() {
   mapWalls = mapWalls.filter(w => !rectNearCircle(w, WORLD.w / 2, WORLD.h / 2, 460));   // el gran comedor en el centro
   baseWalls = mapWalls.slice(); mapWalls = baseWalls.concat(mapDoors.filter(d => !d.open));
 }
+// tren bala por dentro: paredes del vagón (con ventanas) y tabiques con puerta entre vagones
+function genTrain() {
+  mapWalls = []; mapDoors = [];
+  const x0 = TRAIN.x0, x1 = TRAIN.x1, T = 16, top = TRAIN.y0 + 120, cx2 = (x0 + x1) / 2;
+  mapWalls.push({ x: x0 - T, y: top, w: T, h: TRAIN_Y1 - top, train: 'side' }, { x: x1, y: top, w: T, h: TRAIN_Y1 - top, train: 'side' });
+  mapWalls.push({ x: x0 - T, y: top - T, w: x1 - x0 + T * 2, h: T, train: 'end' }, { x: x0 - T, y: TRAIN_Y1, w: x1 - x0 + T * 2, h: T, train: 'end' });
+  for (let i = 0; i < TRAIN_W.length - 1; i++) { const y = TRAIN_W[i].y1; mapWalls.push({ x: x0, y, w: cx2 - 95 - x0, h: TRAIN.gap, train: 'gap' }, { x: cx2 + 95, y, w: x1 - cx2 - 95, h: TRAIN.gap, train: 'gap' }); }
+  baseWalls = mapWalls.slice();
+}
 // ---- tren y barco: solo se puede estar encima; fuera, te caes y te hace daño
 // tren moderno en vertical (avanza hacia arriba): vagones de arriba (locomotora) a abajo (cola)
-const TRAIN = { x0: 1280, x1: 1920, y0: 180, gap: 44 };
-const WAGONS = ['loco', 'pasaje', 'pasaje', 'restaurante', 'mirador', 'carga', 'pasaje', 'carga', 'cola'];
+const TRAIN = { x0: 1250, x1: 1950, y0: 180, gap: 44 };
+const WAGONS = ['loco', 'pasaje', 'pasaje', 'cafeteria', 'pasaje', 'equipaje', 'pasaje', 'pasaje', 'cola'];
 const WAGON_L = 300;   // se calcula en trainWagons()
 function trainWagons() { const L = 300, out = []; let y = TRAIN.y0; for (const k of WAGONS) { const len = k === 'loco' ? 380 : 270; out.push({ k, y0: y, y1: y + len }); y += len + TRAIN.gap; } return out; }
 const TRAIN_W = trainWagons(), TRAIN_Y1 = TRAIN_W[TRAIN_W.length - 1].y1;
@@ -8047,49 +8056,30 @@ function mapEvents(dt) {
 function drawMapFloor(cx, cy) {
   if (curBiome === 'tren') {
     ctx.save(); ctx.translate(-cx, -cy);
-    const SPD = 1600, off = (game.t * SPD) % 3200;
-    // campo que pasa hacia abajo a toda velocidad
-    ctx.fillStyle = '#3f6b2e'; ctx.fillRect(cx, cy, VW, VH);
-    for (let k = 0; k < 60; k++) { const gx = ((k * 977) % 3200), gy = ((k * 613 + off) % 3200), x = gx, y = gy; if (x < cx - 60 || x > cx + VW + 60) continue; for (const yy of [y - 3200, y, y + 3200]) { if (yy < cy - 60 || yy > cy + VH + 60) continue; ctx.fillStyle = k % 3 ? 'rgba(30,60,20,.5)' : 'rgba(120,160,70,.35)'; ctx.fillRect(x, yy, 10 + (k % 4) * 8, 70 + (k % 3) * 40); } }
-    // balasto y vías a los lados del tren y bajo él
-    ctx.fillStyle = '#6b6259'; ctx.fillRect(TRAIN.x0 - 120, cy, TRAIN.x1 - TRAIN.x0 + 240, VH);
+    const SPD = 1800, off = (game.t * SPD) % 3200;
+    // paisaje que pasa hacia abajo a toda velocidad (se ve por las ventanas)
+    ctx.fillStyle = '#4d7c34'; ctx.fillRect(cx, cy, VW, VH);
+    for (let k = 0; k < 70; k++) { const x = (k * 977) % 3200, y = (k * 613 + off) % 3200; if (x < cx - 80 || x > cx + VW + 80) continue; for (const yy of [y - 3200, y, y + 3200]) { if (yy < cy - 120 || yy > cy + VH + 120) continue; if (k % 5 === 0) { ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(x, yy, 30 + (k % 3) * 10, 0, TAU); ctx.fill(); ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(x - 6, yy - 6, 20, 0, TAU); ctx.fill(); } else { ctx.fillStyle = k % 3 ? 'rgba(30,60,20,.45)' : 'rgba(150,180,80,.35)'; ctx.fillRect(x, yy, 12 + (k % 4) * 8, 80 + (k % 3) * 50); } } }
     const so = (game.t * SPD) % 50;
-    ctx.fillStyle = '#4a3a2a'; for (let y = Math.floor(cy / 50) * 50 - 50 + so; y < cy + VH; y += 50) { ctx.fillRect(TRAIN.x0 - 100, y, TRAIN.x1 - TRAIN.x0 + 200, 12); }
-    ctx.fillStyle = '#cbd5e1'; for (const x of [TRAIN.x0 - 40, TRAIN.x0 - 10, TRAIN.x1 + 6, TRAIN.x1 + 36]) ctx.fillRect(x, cy, 4, VH);
-    // vía de al lado
-    ctx.fillStyle = '#6b6259'; ctx.fillRect(TRAIN.x1 + 260, cy, 200, VH); ctx.fillStyle = '#4a3a2a'; for (let y = Math.floor(cy / 50) * 50 - 50 + so; y < cy + VH; y += 50) ctx.fillRect(TRAIN.x1 + 270, y, 180, 12); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(TRAIN.x1 + 300, cy, 4, VH); ctx.fillRect(TRAIN.x1 + 410, cy, 4, VH);
-    const cx2 = (TRAIN.x0 + TRAIN.x1) / 2, Wd = TRAIN.x1 - TRAIN.x0;
+    for (const [xa, xb] of [[TRAIN.x0 - 110, TRAIN.x1 + 110], [TRAIN.x1 + 250, TRAIN.x1 + 460]]) { ctx.fillStyle = '#6b6259'; ctx.fillRect(xa, cy, xb - xa, VH); ctx.fillStyle = '#4a3a2a'; for (let y = Math.floor(cy / 50) * 50 - 50 + so; y < cy + VH; y += 50) ctx.fillRect(xa + 10, y, xb - xa - 20, 12); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(xa + 40, cy, 4, VH); ctx.fillRect(xb - 44, cy, 4, VH); }
+    const x0 = TRAIN.x0, x1 = TRAIN.x1, Wd = x1 - x0, cx2 = (x0 + x1) / 2, top = TRAIN.y0 + 120;
+    // morro del tren bala (azul) por delante de la cabina
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.moveTo(x0 + 10, top + 8); ctx.quadraticCurveTo(x0 + 30, top - 260, cx2 + 10, top - 330); ctx.quadraticCurveTo(x1 - 10, top - 260, x1 + 10, top + 8); ctx.closePath(); ctx.fill();
+    const ng = ctx.createLinearGradient(x0, 0, x1, 0); ng.addColorStop(0, '#1e40af'); ng.addColorStop(0.5, '#3b82f6'); ng.addColorStop(1, '#1e40af');
+    ctx.fillStyle = ng; ctx.beginPath(); ctx.moveTo(x0 - 16, top); ctx.quadraticCurveTo(x0, top - 260, cx2, top - 340); ctx.quadraticCurveTo(x1, top - 260, x1 + 16, top); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x0 + 20, top - 10); ctx.quadraticCurveTo(cx2, top - 260, x1 - 20, top - 10); ctx.stroke();   // franja blanca
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(cx2, top - 170, 150, 60, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(147,197,253,.35)'; ctx.fillRect(cx2 - 90, top - 200, 60, 8);   // parabrisas
+    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(cx2 - 120, top - 230, 10, 0, TAU); ctx.arc(cx2 + 120, top - 230, 10, 0, TAU); ctx.fill();
+    // suelo de cada vagón por dentro
     for (const w of TRAIN_W) {
-      if (w.y0 > cy + VH + 40 || w.y1 < cy - 40) continue;
-      const x = TRAIN.x0, y = w.y0, h = w.y1 - w.y0;
-      ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(x + 12, y + 16, Wd, h);
-      if (w.k === 'loco') {   // morro aerodinámico
-        ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + 170); ctx.quadraticCurveTo(x + 10, y, cx2, y - 10); ctx.quadraticCurveTo(x + Wd - 10, y, x + Wd, y + 170); ctx.lineTo(x + Wd, y + h); ctx.closePath();
-        const gr = ctx.createLinearGradient(x, 0, x + Wd, 0); gr.addColorStop(0, '#cbd5e1'); gr.addColorStop(0.5, '#f8fafc'); gr.addColorStop(1, '#cbd5e1'); ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4; ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(x + 120, y + 150); ctx.quadraticCurveTo(cx2, y + 50, x + Wd - 120, y + 150); ctx.lineTo(x + Wd - 150, y + 190); ctx.lineTo(x + 150, y + 190); ctx.closePath(); ctx.fill();   // parabrisas
-        ctx.fillStyle = 'rgba(147,197,253,.35)'; ctx.fillRect(x + 200, y + 120, 80, 8);
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(x, y + 200, 22, h - 200); ctx.fillRect(x + Wd - 22, y + 200, 22, h - 200);
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(x + 160, y + 80, 9, 0, TAU); ctx.arc(x + Wd - 160, y + 80, 9, 0, TAU); ctx.fill();   // faros
-        continue;
-      }
-      const cols = { pasaje: ['#e2e8f0', '#dc2626'], restaurante: ['#e2e8f0', '#1d4ed8'], mirador: ['#e2e8f0', '#dc2626'], carga: ['#57534e', '#a16207'], cola: ['#e2e8f0', '#dc2626'] }[w.k];
-      ctx.fillStyle = cols[0]; ctx.fillRect(x, y, Wd, h);
-      ctx.fillStyle = 'rgba(0,0,0,.07)'; for (let k = x + 40; k < x + Wd; k += 40) ctx.fillRect(k, y, 2, h);   // nervios del techo
-      ctx.fillStyle = cols[1]; ctx.fillRect(x, y, 22, h); ctx.fillRect(x + Wd - 22, y, 22, h);   // franja de color en los bordes
-      if (w.k === 'mirador') {   // techo de cristal: se ven los asientos dentro
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 60, y + 30, Wd - 120, h - 60);
-        for (let sy = y + 50; sy < y + h - 50; sy += 46) for (const sx of [x + 90, x + 170, x + Wd - 250, x + Wd - 170]) { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(sx, sy, 60, 30); ctx.fillStyle = '#3b82f6'; ctx.fillRect(sx, sy, 60, 8); }
-        ctx.fillStyle = 'rgba(186,230,253,.25)'; ctx.fillRect(x + 60, y + 30, Wd - 120, h - 60); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; for (let k = x + 60; k <= x + Wd - 60; k += (Wd - 120) / 4) { ctx.beginPath(); ctx.moveTo(k, y + 30); ctx.lineTo(k, y + h - 30); ctx.stroke(); }
-      }
-      if (w.k === 'carga') { ctx.fillStyle = '#44403c'; ctx.fillRect(x + 30, y + 20, Wd - 60, h - 40); }   // plataforma de carga
-      if (w.k === 'cola') { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(x + 160, y + h - 30, 8, 0, TAU); ctx.arc(x + Wd - 160, y + h - 30, 8, 0, TAU); ctx.fill(); }
-      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4; ctx.strokeRect(x, y, Wd, h);
+      const y = Math.max(w.y0, top), h = w.y1 - y; if (y > cy + VH || w.y1 < cy) continue;
+      const floorCol = w.k === 'cafeteria' ? '#57534e' : w.k === 'equipaje' ? '#44403c' : w.k === 'loco' ? '#1e293b' : '#334155';
+      ctx.fillStyle = floorCol; ctx.fillRect(x0, y, Wd, h);
+      if (w.k === 'cafeteria') { ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let ty = y; ty < y + h; ty += 40) for (let tx = x0 + ((ty / 40) % 2) * 40; tx < x1; tx += 80) ctx.fillRect(tx, ty, 40, 40); }   // baldosas
+      else if (w.k !== 'loco' && w.k !== 'equipaje') { ctx.fillStyle = '#1e3a8a'; ctx.fillRect(cx2 - 140, y, 280, h); ctx.fillStyle = 'rgba(147,197,253,.15)'; for (let ty = y + 10; ty < y + h; ty += 30) ctx.fillRect(cx2 - 4, ty, 8, 14); }   // moqueta del pasillo
+      ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(x0, y, Wd, 3);
     }
-    for (let i = 0; i < TRAIN_W.length - 1; i++) {   // fuelles entre vagones
-      const y = TRAIN_W[i].y1; if (y > cy + VH || y + TRAIN.gap < cy) continue;
-      ctx.fillStyle = '#1f2937'; ctx.fillRect(cx2 - 170, y, 340, TRAIN.gap); ctx.fillStyle = '#374151'; for (let k = 0; k < TRAIN.gap; k += 7) ctx.fillRect(cx2 - 170, y + k, 340, 3);
-      ctx.fillStyle = '#2b2620'; ctx.fillRect(TRAIN.x0, y, cx2 - 170 - TRAIN.x0, TRAIN.gap); ctx.fillRect(cx2 + 170, y, TRAIN.x1 - cx2 - 170, TRAIN.gap);
-    }
+    for (let i = 0; i < TRAIN_W.length - 1; i++) { const y = TRAIN_W[i].y1; if (y > cy + VH || y + TRAIN.gap < cy) continue; ctx.fillStyle = '#111827'; ctx.fillRect(cx2 - 95, y, 190, TRAIN.gap); ctx.fillStyle = '#374151'; for (let k = 0; k < TRAIN.gap; k += 7) ctx.fillRect(cx2 - 95, y + k, 190, 3); }   // pasarela entre vagones
     ctx.restore();
   }
   if (curBiome === 'barco') {
@@ -8172,8 +8162,8 @@ function drawMapSky(cx, cy) {
     ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;
     for (let k = 0; k < 18; k++) { const y = ((k * 263 + game.t * 1900) % (VH + 300)) - 150, x = (k * 151) % VW; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 90); ctx.stroke(); }   // viento
     const po = (game.t * 1600) % 700;   // postes de la catenaria que pasan a los lados con el cable por encima
-    for (let wy = Math.floor(cy / 700) * 700 - 700 + po; wy < cy + VH + 700; wy += 700) { const y = wy - cy; for (const px of [TRAIN.x0 - 150, TRAIN.x1 + 150]) { const x = px - cx; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 6, y + 8, 14, 14); ctx.fillStyle = '#9ca3af'; ctx.fillRect(x - 7, y - 7, 14, 14); } ctx.strokeStyle = 'rgba(30,41,59,.85)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(TRAIN.x0 - 150 - cx, y); ctx.lineTo(TRAIN.x1 + 150 - cx, y); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(30,41,59,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo((TRAIN.x0 + TRAIN.x1) / 2 - cx, 0); ctx.lineTo((TRAIN.x0 + TRAIN.x1) / 2 - cx, VH); ctx.stroke();   // hilo de contacto
+    for (let wy = Math.floor(cy / 700) * 700 - 700 + po; wy < cy + VH + 700; wy += 700) { const y = wy - cy; for (const px of [TRAIN.x0 - 150, TRAIN.x1 + 150]) { const x = px - cx; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 6, y + 8, 14, 14); ctx.fillStyle = '#9ca3af'; ctx.fillRect(x - 7, y - 7, 14, 14); } }
+
     if (game.tunnel > 0) {
       const a = Math.min(1, game.tunnel, (6 - game.tunnel) * 2) * 0.92;
       drawDarkness(a, players.filter(Q => !Q.dead).map(Q => [Q.x - cx, Q.y - cy]), 210);
@@ -8382,17 +8372,16 @@ const ERA_EXTRA = {
 };
 const LAYOUTS = {
   // ---------- Tren en marcha: cajas, barriles y carbón encima de los vagones
-  tren(K) {
-    const cx2 = (TRAIN.x0 + TRAIN.x1) / 2;
+  tren(K) {   // asientos azules en filas con pasillo, cafetería, equipaje y la cabina
+    const x0 = TRAIN.x0, x1 = TRAIN.x1, cx2 = (x0 + x1) / 2;
     for (const w of TRAIN_W) {
-      const my = (w.y0 + w.y1) / 2;
-      if (w.k === 'loco') { K.put('pantograph', cx2, w.y0 + 250, { safe: 0, s: 1 }); K.put('acunit', cx2, w.y0 + 340, { safe: 0 }); }
-      else if (w.k === 'pasaje') { for (const dy of [-90, 90]) K.put('acunit', cx2 + (dy > 0 ? 150 : -150), my + dy, { safe: 0 }); K.put('hatch', cx2 - 170, my + 30, { safe: 0 }); }
-      else if (w.k === 'restaurante') { K.put('acunit', cx2, w.y0 + 60, { safe: 0 }); K.put('chimney', cx2 + 200, my, { safe: 0 }); }
-      else if (w.k === 'carga') { K.put('container', cx2 - 150, my, { safe: 0, v: Math.floor(Math.random() * 4) }); K.put('container', cx2 + 160, my - 20, { safe: 0, v: Math.floor(Math.random() * 4) }); }
-      else if (w.k === 'cola') K.put('acunit', cx2, my - 60, { safe: 0 });
+      if (w.k === 'loco') { K.put('cabdesk', cx2, w.y0 + 180, { safe: 0 }); for (const sx of [-1, 1]) K.put('tseat', cx2 + sx * 120, w.y0 + 260, { safe: 0, rot: Math.PI }); continue; }
+      if (w.k === 'cafeteria') { for (let y = w.y0 + 50; y < w.y1 - 40; y += 64) K.put('counter', x0 + 50, y, { safe: 0 }); for (const [dx, dy] of [[150, 80], [150, 190], [-0, 130]]) K.put('ctable', x1 - 120 - dx * 0.6, w.y0 + dy, { safe: 0 }); continue; }
+      if (w.k === 'equipaje') { for (let y = w.y0 + 50; y < w.y1 - 40; y += 70) { K.put('luggage', x0 + 60, y, { safe: 0, v: Math.floor(Math.random() * 4) }); K.put('luggage', x1 - 60, y + 20, { safe: 0, v: Math.floor(Math.random() * 4) }); } continue; }
+      for (let y = w.y0 + 45; y < w.y1 - 30; y += 62) for (const x of [x0 + 45, x0 + 105, x1 - 105, x1 - 45]) K.put('tseat', x, y, { safe: 0 });   // pasaje y cola
     }
   },
+
 
   // ---------- Barco en la tormenta: mástiles, cañones en las bordas, timón en la popa
   barco(K) {
@@ -8698,6 +8687,7 @@ function genProps() {
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
   if (BB.castle) genCastle();
+  if (BB.train) genTrain();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
     const T = 18; mapWalls.push({ x: 1000, y: 320, w: 580, h: T, arena: true }, { x: 1562, y: 320, w: T, h: 470, arena: true }, { x: 1000, y: 320, w: T, h: 470, arena: true });   // abierta por abajo
@@ -8743,10 +8733,10 @@ function genProps() {
   buildSolidGrid();
 }
 const PROP_SOLID = { crate: 12, desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
-  console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32, mast: 24, cannon: 16, helm: 16, coal: 22, bookshelf: 20, ltable: 22, acunit: 26, container: 40, chimney: 14 };
+  console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32, mast: 24, cannon: 16, helm: 16, coal: 22, bookshelf: 20, ltable: 22, acunit: 26, container: 40, chimney: 14, tseat: 18, counter: 22, ctable: 22, luggage: 18, cabdesk: 30 };
 const BIG_S = { desk: 96, cabinet: 64, cooler: 64, plant: 64, mtable: 128, firepit: 96, fence: 96, obelisk: 96, well: 96, cart: 96, hay: 64, longhouse: 224, saloon: 224, barrel: 64, crater: 128, igloo: 128, hut: 96, goo: 96, stripe: 160, castle: 288, cobble: 64, swordped: 128, ruin: 96, bigmush: 64, harvester: 128, wormbones: 192, spice: 64, tent: 96, tower: 128, pumpkin: 64, crookhouse: 160, spiralhill: 400, scarecrow: 64,
   pipe: 96, qblock: 64, brick: 64, hill: 192, mushhouse: 128, flagpole: 160, console: 64, egg: 64, cryo: 96, shipcrate: 64, pipes: 96, fighter: 128, turret: 96, vent: 64,
-  cubetree: 160, cubecanopy: 160, cubestone: 96, water: 160, lavapool: 96, cubeflower: 64, mast: 128, cannon: 96, helm: 64, coal: 96, bookshelf: 96, ltable: 128, painting: 64, hbanner: 64, ropecoil: 64, acunit: 96, container: 160, chimney: 64, hatch: 64, pantograph: 160 };
+  cubetree: 160, cubecanopy: 160, cubestone: 96, water: 160, lavapool: 96, cubeflower: 64, mast: 128, cannon: 96, helm: 64, coal: 96, bookshelf: 96, ltable: 128, painting: 64, hbanner: 64, ropecoil: 64, acunit: 96, container: 160, chimney: 64, hatch: 64, pantograph: 160, tseat: 64, counter: 64, ctable: 96, luggage: 64, cabdesk: 160 };
 // decorados de los mapas nuevos (devuelve true si sabe dibujar ese tipo)
 function drawProp2(kind, v, g, o, rnd, shadow) {
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -9062,6 +9052,21 @@ function drawProp2(kind, v, g, o, rnd, shadow) {
       R(o - 16, o - 16, 32, 32, '#78716c'); g.strokeStyle = '#44403c'; g.lineWidth = 2; g.strokeRect(o - 16, o - 16, 32, 32);
       C(o, o, 6, '#d1d5db', '#6b7280', 2);
       PL([[4, -2], [60, -24], [60, 20]], '#16a34a', '#14532d', 2); C(o + 40, o - 2, 8, '#f8fafc');
+      return true;
+    }
+    case 'tseat': {   // asiento del tren visto desde arriba: asiento azul con respaldo y reposacabezas blanco
+      shadow(22, 22, 3, 5); R(o - 20, o - 18, 40, 36, '#1d4ed8'); g.strokeStyle = '#1e3a8a'; g.lineWidth = 2; g.strokeRect(o - 20, o - 18, 40, 36);
+      R(o - 20, o - 18, 40, 10, '#1e40af'); R(o - 10, o - 18, 20, 6, '#e2e8f0'); R(o - 22, o - 12, 4, 26, '#334155'); R(o + 18, o - 12, 4, 26, '#334155');   // respaldo, reposacabezas y brazos
+      R(o - 16, o - 4, 32, 2, 'rgba(255,255,255,.15)');
+      return true;
+    }
+    case 'counter': { shadow(24, 32, 4, 6); R(o - 18, o - 30, 36, 60, '#78350f'); R(o - 18, o - 30, 36, 6, '#a16207'); g.strokeStyle = '#3f2a14'; g.lineWidth = 2; g.strokeRect(o - 18, o - 30, 36, 60); C(o, o - 12, 5, '#e5e7eb', '#9ca3af', 1); C(o + 2, o + 12, 4, '#fde68a', '#a16207', 1); return true; }   // barra de la cafetería
+    case 'ctable': { shadow(30, 30, 4, 6); for (const sx of [-1, 1]) C(o + sx * 30, o, 10, '#1d4ed8', '#1e3a8a', 1.5); C(o, o, 20, '#e7e5e4', '#78716c', 2); C(o - 5, o - 4, 5, '#fef3c7', '#a16207', 1); C(o + 7, o + 5, 3, '#7c2d12'); return true; }   // mesa con dos taburetes
+    case 'luggage': { const col = ['#7c2d12', '#1e3a8a', '#365314', '#581c87'][v % 4]; shadow(22, 20, 4, 6); R(o - 20, o - 16, 40, 32, col); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(o - 20, o - 16, 40, 32); R(o - 6, o - 20, 12, 5, '#111827'); R(o - 20, o - 2, 40, 3, 'rgba(255,255,255,.2)'); R(o + 8, o - 14, 8, 6, '#facc15'); return true; }   // maleta
+    case 'cabdesk': {   // cuadro de mandos del maquinista
+      shadow(62, 26, 4, 8); g.fillStyle = '#334155'; g.beginPath(); g.moveTo(o - 66, o + 20); g.lineTo(o - 56, o - 20); g.lineTo(o + 56, o - 20); g.lineTo(o + 66, o + 20); g.closePath(); g.fill(); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.stroke();
+      R(o - 40, o - 14, 30, 18, '#0f172a'); R(o + 10, o - 14, 30, 18, '#0f172a'); g.fillStyle = 'rgba(56,189,248,.8)'; R(o - 37, o - 11, 24, 3, '#38bdf8'); R(o + 13, o - 6, 18, 3, '#4ade80');
+      for (let k = 0; k < 6; k++) C(o - 25 + k * 10, o + 12, 2.5, ['#ef4444', '#facc15', '#22c55e'][k % 3]); R(o - 3, o - 2, 6, 16, '#94a3b8');
       return true;
     }
     case 'acunit': {   // aparato de aire acondicionado del techo
@@ -9443,6 +9448,15 @@ function drawMapWalls(cx, cy) {
       for (let row = 0; row * 60 < w.h; row++) { const yy = y + row * 60; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w.w, yy); ctx.stroke(); for (let bx = (row % 2) * 70 - ((cx % 140) + 140) % 140; bx < VW + 140; bx += 140) { ctx.beginPath(); ctx.moveTo(bx, yy); ctx.lineTo(bx, yy + 60); ctx.stroke(); } }
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x, y + w.h - 10, w.w, 4);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x, y + w.h, w.w, 16);
+      continue;
+    }
+    if (w.train) {   // carrocería del tren bala: azul con franja blanca; los costados tienen ventanas por las que se ve pasar el paisaje
+      ctx.fillStyle = '#1d4ed8'; ctx.fillRect(x, y, w.w, w.h);
+      if (w.train === 'side') {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + w.w / 2 - 2, y, 4, w.h);
+        for (let wy = y + 30; wy < y + w.h - 30; wy += 70) { ctx.fillStyle = 'rgba(186,230,253,.55)'; ctx.fillRect(x - 3, wy, w.w + 6, 46); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x - 3, wy + 4, w.w + 6, 3); }
+      } else if (w.train === 'gap') { ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x, y + 4, w.w, w.h - 8); ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y + w.h / 2 - 2, w.w, 4); }
+      ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
       continue;
     }
     if (w.stone) {   // muros de piedra del castillo
