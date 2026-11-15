@@ -596,7 +596,7 @@ const CHARS = [
   { id: 'tronador', name: 'Tronador', weapon: 'Martillo', kind: 'boomer', color: '#93c5fd', body: '#1e3a8a', bstyle: 'hammer', sound: 'boomer',
     desc: 'Guerrero del trueno. Lanza su martillo, que golpea a la ida y vuelve a su mano.',
     bars: [0.9, 0.8, 0.9, 0.6], hp: 140, speed: 215, r: 17, dmg: 28, fireRate: 0.9, projSpeed: 700, range: 380, bulletSize: 13, knock: 18,
-    ability: { name: 'Rayos', cd: 9, desc: 'Caen 6 rayos alrededor de donde apuntas.' },
+    ability: { name: 'Rayo del trueno', cd: 8, desc: 'Durante 2,5 s sueltas un rayo continuo hacia donde apuntas que atraviesa y electrocuta a todos los que toca (vas más lento mientras).' },
     ult: { name: 'Tormenta divina', desc: 'Durante 6 s caen rayos sin parar sobre los enemigos de la pantalla.' } },
   { id: 'armadura', name: 'Armadura', weapon: 'Guanteletes de energía', kind: 'gun', color: '#22d3ee', body: '#334155', bullet: '#67e8f9', bstyle: 'plasma', sound: 'zap',
     desc: 'Piloto en una armadura de combate. Dispara ráfagas de energía desde las manos.',
@@ -3304,7 +3304,7 @@ function useAbility() {
     }
     sfx('smoke');
   } else if (id === 'tronador') {
-    for (let k = 0; k < 6; k++) later(k * 0.09, () => lightningAt(m.x + rand(-110, 110), m.y + rand(-110, 110), 45 * P.wDmg));
+    P.thorBeam = 2.5; P.thorT = 0; sfx('zap');
   } else if (id === 'armadura') {
     for (let k = 0; k < 6 + P.missileExtra; k++) bulletOut(P.x, P.y, P.angle + (k - 2.5) * 0.3, 520, 30 * P.wDmg, { life: 2.5, r: 6, color: '#ef4444', knock: 8, style: 'missile', homing: 5, boom: { r: 60, k: 0.8 } });
     sfx('throw');
@@ -4157,7 +4157,8 @@ function updateAbilities(dt) {
         const range = w.range || 620, arc = w.arc || 1.0;
         coneHit(range, arc, (w.dmg || 700) * P.wDmg, 160, false);
         slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.5, style: 'shock', color: P.c.color });
-        slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range: 90, t: 0, life: 0.25, style: 'punch', flip: 1, follow: true });
+        if (P.c.id === 'elastico') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range, t: 0, life: 0.7, style: 'stretch', flip: 1, follow: true, big: 4.5 });   // puño gigante de goma
+        else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range: 90, t: 0, life: 0.25, style: 'punch', flip: 1, follow: true });
         game.shake = 24; game.flash = 0.15; sfx('punch'); sfx('boom');
       }
     }
@@ -4287,6 +4288,7 @@ function charSpeedMult() {
   if (P.c.id === 'pilota' && !P.mechOn) m *= 1.32;
   if (P.pose > 0) m *= 0.05;
   if (P.domCast > 0) m = 0;   // abriendo un dominio: quieto
+  if (P.thorBeam > 0) m *= 0.55;
   if (P.bSpd > 0) m *= 1.4;
   if (P.wet > 0) m *= 0.6;   // en el agua o el barro vas más lento
   if (rule('turbo')) m *= 1.35;
@@ -4635,6 +4637,15 @@ function updateCharExtras(dt) {
   }
   if (P.c.id === 'verde') { P.ira = Math.max(P.iraBase || 0, (P.ira || 0) - 3 * dt); }
   if (P.c.id === 'tusk') tuskTick(dt);
+  if (P.thorBeam > 0) {   // rayo continuo del trueno: una línea recta hacia donde apuntas que lo atraviesa todo
+    P.thorBeam -= dt; P.thorT -= dt;
+    if (P.thorT <= 0) {
+      P.thorT = 0.07; const L = rayClip(P.x, P.y, P.angle, 560), ux = Math.cos(P.angle), uy = Math.sin(P.angle), sx = P.x + ux * 20, sy = P.y + uy * 20, ex = P.x + ux * L, ey = P.y + uy * L;
+      for (const e of enemies) { if (e.dead) continue; const t = clamp(((e.x - sx) * ux + (e.y - sy) * uy), 0, L), px = sx + ux * t, py = sy + uy * t; if (d2(e.x, e.y, px, py) < (30 + e.r) ** 2) { damageEnemy(e, 9 * P.wDmg); if (Math.random() < 0.08) stun(e, 0.3); } }
+      for (let k = 0; k < 2; k++) bolts.push({ pts: jagged(sx, sy, ex, ey, 12), t: 0, life: 0.08 });
+      if (Math.random() < 0.4) sfx('zap');
+    }
+  }
   if (P.c.id === 'blaster') blasterTick(dt);
   if (P.c.id === 'impostor') impostorTick(dt);
   if (P.c.id === 'isaac') isaacTick(dt);
@@ -11825,6 +11836,22 @@ function drawGem(g, cx, cy) {
   ctx.fillStyle = 'rgba(255,255,255,.6)';
   ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.35, y - s * 0.2); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
 }
+// puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
+function drawFist(x, y, ang, sz, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(2, 3, sz * 1.05, sz * 0.95, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = col; ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1.5, sz * 0.13);
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-sz * 0.9, -sz * 0.8, sz * 1.5, sz * 1.6, sz * 0.4); else ctx.rect(-sz * 0.9, -sz * 0.8, sz * 1.5, sz * 1.6); ctx.fill(); ctx.stroke();
+  for (let k = 0; k < 4; k++) { const ky = -sz * 0.6 + k * sz * 0.4; ctx.beginPath(); ctx.ellipse(sz * 0.6, ky, sz * 0.32, sz * 0.21, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(-sz * 0.05, sz * 0.8, sz * 0.5, sz * 0.24, 0.3, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = lt; ctx.globalAlpha *= 0.6; ctx.beginPath(); ctx.ellipse(-sz * 0.3, -sz * 0.35, sz * 0.35, sz * 0.18, -0.4, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function impactStar(x, y, R, a) {
+  ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let k = 0; k < 16; k++) { const aa = k * TAU / 16, rr = k % 2 ? R * 0.45 : R; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
 // cada arma corta a su manera: efecto del golpe según el personaje (o el alienígena)
 const SLASH_FX = { garras: 'tri', cazador: 'wrist', mercenario: 'katana2', caballerito: 'nail', kaiju: 'kaiju', acechador: 'xeno', lobo: 'wolf', giro: 'yoyo', respiro: 'water', capitan: 'levi' };
 function slashFx(s) {
@@ -11997,9 +12024,18 @@ function drawSlash(s, cx, cy) {
     // la espada (o martillo) girando
     ctx.save(); ctx.translate(x, y); ctx.rotate(cur);
     const L = s.range * 0.95;
-    if (id === 'paladin') {
-      ctx.fillStyle = '#78350f'; ctx.fillRect(10, -3, L - 24, 6);
-      ctx.fillStyle = '#a8a29e'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2; ctx.fillRect(L - 26, -16, 26, 32); ctx.strokeRect(L - 26, -16, 26, 32);
+    if (id === 'paladin') {   // el martillo-cohete del cruzado: mango largo, cabeza enorme con bordes dorados y propulsor
+      ctx.fillStyle = '#334155'; ctx.fillRect(8, -3.5, L - 26, 7); ctx.fillStyle = '#ca8a04'; for (let k = 20; k < L - 30; k += 18) ctx.fillRect(k, -3.5, 4, 7);
+      const hx = L - 30, hw = 34, hh = 46; ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.fillRect(hx, -hh / 2, hw, hh); ctx.strokeRect(hx, -hh / 2, hw, hh);
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(hx + 4, -hh / 2 + 4, hw - 8, hh - 8); ctx.fillStyle = '#ca8a04'; ctx.fillRect(hx, -hh / 2, hw, 5); ctx.fillRect(hx, hh / 2 - 5, hw, 5); ctx.fillRect(hx + hw / 2 - 3, -hh / 2, 6, hh);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(hx - 8, -9, 8, 18); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(56,189,248,.8)'; ctx.beginPath(); ctx.moveTo(hx - 8, -7); ctx.lineTo(hx - 24 - Math.random() * 8, 0); ctx.lineTo(hx - 8, 7); ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (id === 'aventurero' || id === 'explorador') {   // espada dorada de Finn / espada maestra
+      const gold = id === 'aventurero', grass = gold && own.grass > 0;
+      ctx.fillStyle = grass ? '#4ade80' : gold ? '#facc15' : '#e2e8f0'; ctx.strokeStyle = grass ? '#166534' : gold ? '#a16207' : '#475569'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(18, -4); ctx.lineTo(L - 10, -3); ctx.lineTo(L, 0); ctx.lineTo(L - 10, 3); ctx.lineTo(18, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(20, -1.2, L - 34, 1.4);
+      ctx.fillStyle = gold ? '#a16207' : '#4338ca'; ctx.beginPath(); ctx.moveTo(12, -10); ctx.lineTo(18, -4); ctx.lineTo(18, 4); ctx.lineTo(12, 10); ctx.lineTo(15, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = gold ? '#7c2d12' : '#1e3a8a'; ctx.fillRect(3, -2.5, 10, 5); if (!gold) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(15, 0, 2, 0, TAU); ctx.fill(); }
     } else if (id === 'minero') {   // pico pixelado del material que tenga (madera → piedra → hierro → diamante → netherita)
       const tr = TIERS[own.tier || 0] || TIERS[0], px = 5, hl = L * 0.82;
       ctx.fillStyle = '#5b3a1a'; for (let k = 8; k < hl; k += px) ctx.fillRect(k, -2.5, px, 5);           // mango de madera a cuadros
@@ -12079,23 +12115,25 @@ function drawSlash(s, cx, cy) {
     ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(fx, fy); ctx.stroke();
     ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();   // pantalón del kimono
     ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(fx, fy, 9, 6, ang, 0, TAU); ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5; ctx.stroke();   // pie
-  } else if (s.style === 'stretch') {   // el brazo se estira y vuelve
-    const ext = f < 0.45 ? f / 0.45 : 1 - (f - 0.45) / 0.55, r = s.range * ext;
-    const sx2 = x + Math.cos(s.ang) * 10, sy2 = y + Math.sin(s.ang) * 10, px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r);
-    const col = P ? fistColor(P.c) : '#fcd9b6', th = P && P.giant > 0 ? 2.2 : 1;   // gigante: brazos y puños más gordos
-    ctx.lineCap = 'round'; ctx.strokeStyle = shadeColor(col, -0.3); ctx.lineWidth = 9 * th; ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(px, py); ctx.stroke();
-    ctx.strokeStyle = shadeColor(col, 0.25); ctx.lineWidth = 5 * th; ctx.stroke();
-    ctx.fillStyle = col; circle(px, py, 10 * th); ctx.fill(); ctx.strokeStyle = shadeColor(col, -0.45); ctx.lineWidth = 2; ctx.stroke();
-    if (f < 0.5) { ctx.globalAlpha = 1 - f * 2; ctx.strokeStyle = '#fff'; circle(px, py, 15 + f * 20); ctx.stroke(); }
-  } else if (s.style === 'punch') {
-    const prog = Math.min(1, f * 2.2), r = s.range * (0.35 + 0.65 * prog);
-    const px = x + Math.cos(s.ang) * r, py = y + Math.sin(s.ang) * r;
-    ctx.globalAlpha = 1 - f;
-    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
-    for (const k of [-1, 0, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * 7, oy = Math.sin(s.ang + Math.PI / 2) * k * 7; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * 30 + ox, py - Math.sin(s.ang) * 30 + oy); ctx.lineTo(px - Math.cos(s.ang) * 12 + ox, py - Math.sin(s.ang) * 12 + oy); ctx.stroke(); }
-    const fc = P ? fistColor(P.c) : '#fcd9b6'; ctx.fillStyle = fc; circle(px, py, 9); ctx.fill();
-    ctx.strokeStyle = shadeColor(fc, -0.45); ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = '#fff';
-    if (prog >= 1) { circle(px, py, 14 + f * 10); ctx.stroke(); }
+  } else if (s.style === 'stretch') {   // brazo de goma que se estira con un puño gigante al final
+    const own = s.o || P, ext = f < 0.4 ? f / 0.4 : 1 - (f - 0.4) / 0.6, r = s.range * ext;
+    const th = (own && own.giant > 0 ? 2.2 : 1) * (s.big ? Math.sqrt(s.big) : 1), sz = (own ? own.r : 15) * 0.95 * (own && own.giant > 0 ? 2.2 : 1) * (own && own.c && own.c.id === 'elastico' ? 1.15 : 1) * (s.big || 1);
+    const side = (s.flip || 1) * (own ? own.r * 0.7 : 10), sx2 = x + Math.cos(s.ang + Math.PI / 2) * side, sy2 = y + Math.sin(s.ang + Math.PI / 2) * side;
+    const px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r), col = own ? fistColor(own.c) : '#fcd9b6';
+    const wob = Math.sin(f * 30) * 6 * (1 - ext), mx = (sx2 + px) / 2 + Math.cos(s.ang + Math.PI / 2) * wob, my = (sy2 + py) / 2 + Math.sin(s.ang + Math.PI / 2) * wob;
+    ctx.lineCap = 'round'; ctx.strokeStyle = shadeColor(col, -0.35); ctx.lineWidth = 11 * th; ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.quadraticCurveTo(mx, my, px, py); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 8 * th; ctx.stroke(); ctx.strokeStyle = shadeColor(col, 0.3); ctx.lineWidth = 2.5 * th; ctx.stroke();
+    if (ext > 0.6) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; for (const k of [-1, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.9, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.9; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * sz * 4 + ox, py - Math.sin(s.ang) * sz * 4 + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.5 + ox, py - Math.sin(s.ang) * sz * 1.5 + oy); ctx.stroke(); } }
+    drawFist(px, py, s.ang, sz, col);
+    if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3);
+  } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
+    const own = s.o || P, prog = Math.min(1, f * 2.4), r = s.range * (0.3 + 0.7 * prog), sz = own ? Math.max(7, own.r * 0.62) * (own.giant > 0 ? 1.6 : 1) : 9;
+    const px = x + Math.cos(s.ang) * r, py = y + Math.sin(s.ang) * r, fc = own ? fistColor(own.c) : '#fcd9b6';
+    ctx.globalAlpha = Math.min(1, (1 - f) * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+    for (const k of [-1, 0, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.7, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.7; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * (sz * 3.5) + ox, py - Math.sin(s.ang) * (sz * 3.5) + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.4 + ox, py - Math.sin(s.ang) * sz * 1.4 + oy); ctx.stroke(); }
+    drawFist(px, py, s.ang, sz, fc);
+    if (prog >= 1 && f < 0.7) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * (1.2 + f * 2), 1 - f / 0.7);
   } else if (s.style === 'cursed') {
     ctx.globalAlpha = 1 - f; ctx.lineCap = 'round';
     for (let k = 0; k < 2; k++) {
@@ -12960,7 +12998,10 @@ function drawPlayerOver(cx, cy) {
       ctx.fillStyle = '#fde047'; circle(x + Math.cos(P.angle) * (14 + f * 26), y + Math.sin(P.angle) * (14 + f * 26), 3 + f * 5); ctx.fill();
     }
     ctx.restore();
-    if (w.kind === 'prodigio') {   // echa el puño hacia atrás antes del golpe
+    if (w.kind === 'prodigio' && P.c.id === 'elastico') {   // infla el puño gigante echándolo hacia atrás
+      const pull = 14 + f * 30, sh = rand(-2, 2) * f, fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
+      drawFist(fx, fy, P.angle, P.r * (0.9 + f * 3.4), fistColor(P.c));
+    } else if (w.kind === 'prodigio') {   // echa el puño hacia atrás antes del golpe
       const pull = 10 + f * 16, sh = rand(-1.5, 1.5) * f;
       const fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
       ctx.fillStyle = P.c.body || P.c.color; circle(fx, fy, 9 + f * 3); ctx.fill();
