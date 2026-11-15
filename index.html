@@ -942,9 +942,9 @@ const CHARS = [
     ability: { name: 'Bomba', cd: 5, desc: 'Sueltas una bomba que explota a los 1,2 s haciendo mucho daño alrededor.' },
     ult: { name: '¡Mamá!', desc: 'Un pie gigante cae del cielo 4 veces sobre los grupos de enemigos y los aplasta.' } },
   { id: 'thanos', name: 'Thanos', weapon: 'Guantelete', kind: 'melee', style: 'punch', color: '#a855f7', body: '#1e3a8a', sound: 'punch',
-    desc: 'El titán loco. Las 6 gemas están escondidas por el mapa (busca el rayo de luz): cada una que encuentras le da un poder nuevo. Con las 6 juntas, la ulti es el chasquido.',
+    desc: 'El titán loco. Las 6 gemas están escondidas en mapas distintos: viaja por los portales para encontrarlas (busca el rayo de luz). Cada gema le da una habilidad distinta; con la C eliges cuál usar. Con las 6, la ulti es el chasquido.',
     bars: [0.95, 0.6, 0.95, 0.7], hp: 200, speed: 210, r: 20, dmg: 30, fireRate: 1.6, reach: 84, arc: 1.3, knock: 40,
-    ability: { name: 'Rayo del guantelete', cd: 6, desc: 'Un rayo de energía de las gemas que atraviesa todo. Más fuerte cuantas más gemas tengas. Con la gema del espacio, además te teletransportas donde apuntas.' },
+    ability: { name: 'Poder de la gema', cd: 6, desc: 'Depende de la gema que tengas activa (cámbiala con C): Poder = onda explosiva, Espacio = teletransporte, Realidad = convierte en burbujas, Mente = controla enemigos, Tiempo = detiene el tiempo, Alma = roba almas. Sin gemas, un rayo del guantelete.' },
     ult: { name: 'Chasquido', desc: 'Con las 6 gemas: chasquea los dedos y la mitad de los enemigos del mapa desaparecen (los jefes pierden un cuarto de vida). Sin ellas: una onda del guantelete según las gemas que tengas.' } },
 ];
 
@@ -1242,7 +1242,7 @@ Object.assign(LEGENDARY, {
   proyector: { id: 'leg', name: '24 fotogramas por segundo', desc: 'Los enemigos se congelan al segundo golpe y empiezas ya acelerado.', apply: () => { P.frameHits = 2; P.accelBase = 2; } },
   impostor: { id: 'leg', name: 'Impostor perfecto', desc: 'Las rejillas se recargan el doble de rápido y la invisibilidad dura el doble.', apply: () => { P.abCdMult *= 0.5; P.ventLong = 2; } },
   isaac:   { id: 'leg', name: 'Santo', desc: 'Las lágrimas atraviesan a todos y cada sala (oleada) empiezas con un escudo de 1 golpe.', apply: () => { P.pierce += 99; P.holyMantle = true; P.mantle = 1; } },
-  thanos:  { id: 'leg', name: 'Inevitable', desc: 'Empiezas con la gema del poder y el chasquido elimina también a los élites.', apply: () => { if (!P.stones) P.stones = []; if (!P.stones.includes('poder')) P.stones.push('poder'); P.snapElite = true; } },
+  thanos:  { id: 'leg', name: 'Inevitable', desc: 'Consigues al instante la gema del Poder y el chasquido elimina también a los élites.', apply: () => { if (!P.stones) P.stones = []; if (!P.stones.includes('poder')) P.stones.push('poder'); for (const st of worldStones) if (st.k === 'poder') st.taken = true; P.snapElite = true; } },
   furia:   { id: 'leg', name: 'Alfa', desc: 'Escupes 3 bolas de plasma a la vez y el vuelo dura el doble.', apply: () => { P.extraProj += 2; P.flyLongF = 2; } },
 });
 Object.assign(PERKS, {
@@ -4254,7 +4254,7 @@ function charSpeedMult() {
 }
 // velocidad de ataque extra (premios de la tragaperras)
 function rateBonus() { return (P.bRate > 0 ? 1.5 : 1) * (P.jackpot > 0 ? 2 : 1) * (P.luckSpeed > 0 ? 1.25 : 1); }
-function dmgBonus() { return (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.4 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
+function dmgBonus() { return (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.25 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
 
 // ---------- Tahúr: tragaperras
 const SLOT_KEYS = ['siete', 'bar', 'diamante', 'campana', 'cereza', 'limon'];
@@ -4977,22 +4977,32 @@ function momFoot() {
 }
 // ---- Thanos: las 6 gemas repartidas por el mapa
 const STONES = {
-  poder: { name: 'Poder', col: '#a855f7', desc: '+40 % de daño y tus puñetazos sueltan una onda' },
-  espacio: { name: 'Espacio', col: '#3b82f6', desc: 'El rayo del guantelete te teletransporta' },
-  realidad: { name: 'Realidad', col: '#ef4444', desc: 'A veces conviertes a los enemigos en burbujas' },
-  mente: { name: 'Mente', col: '#facc15', desc: 'A veces controlas a los enemigos que golpeas' },
-  tiempo: { name: 'Tiempo', col: '#22c55e', desc: 'Regeneras vida y el rayo se recarga antes' },
-  alma: { name: 'Alma', col: '#f97316', desc: 'Cada enemigo eliminado te cura' },
+  poder: { name: 'Poder', col: '#a855f7', ab: 'Onda de poder', cd: 6, desc: 'Habilidad: una explosión morada enorme donde apuntas. Además pegas un 25 % más.' },
+  espacio: { name: 'Espacio', col: '#3b82f6', ab: 'Teletransporte', cd: 3, desc: 'Habilidad: te teletransportas donde apuntas y golpeas al llegar.' },
+  realidad: { name: 'Realidad', col: '#ef4444', ab: 'Burbujas', cd: 8, desc: 'Habilidad: los enemigos de la zona donde apuntas se convierten en burbujas.' },
+  mente: { name: 'Mente', col: '#facc15', ab: 'Control mental', cd: 10, desc: 'Habilidad: los enemigos más cercanos luchan para ti durante 6 s.' },
+  tiempo: { name: 'Tiempo', col: '#22c55e', ab: 'Detener el tiempo', cd: 14, desc: 'Habilidad: todos los enemigos cercanos se quedan congelados 3 s y te curas.' },
+  alma: { name: 'Alma', col: '#f97316', ab: 'Robar almas', cd: 7, desc: 'Habilidad: dañas a todos los que tienes alrededor y te curas por cada uno.' },
 };
+function activeStone() { const st = P.stones || []; if (!st.length) return null; P.stoneIdx = ((P.stoneIdx || 0) % st.length + st.length) % st.length; return st[P.stoneIdx]; }
+function thanosCycle() {
+  const st = P.stones || []; if (st.length < 2) { addText(P.x, P.y - 44, st.length ? 'Solo tienes una gema' : 'Aún no tienes gemas', '#94a3b8', 13, true, 0.8); return; }
+  P.stoneIdx = ((P.stoneIdx || 0) + 1) % st.length; const S2 = STONES[st[P.stoneIdx]];
+  addText(P.x, P.y - 48, `Gema del ${S2.name}: ${S2.ab}`, S2.col, 16, true, 1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: S2.col }); sfx('pickup');
+}
+function stoneMapsFor() {   // cada gema en un mapa distinto (algunos mapas sin ninguna)
+  if (!game.stoneMap) { const pool = MAP_KEYS.filter(k => k !== 'agencia').sort(() => Math.random() - 0.5); game.stoneMap = {}; Object.keys(STONES).forEach((k, i) => { game.stoneMap[k] = pool[i % pool.length]; }); }
+  return game.stoneMap;
+}
 let worldStones = [];
 function spawnStones() {
   worldStones = [];
   if (!game || game.lobby || game.inspect) return;
   const th = players.filter(q => q.c.id === 'thanos'); if (!th.length) return;
   const owned = new Set(); for (const q of th) for (const k of q.stones || []) owned.add(k);
-  const near = th.some(q => q.stoneNear), cx2 = WORLD.w / 2, cy2 = WORLD.h / 2;
+  const near = th.some(q => q.stoneNear), cx2 = WORLD.w / 2, cy2 = WORLD.h / 2, sm = stoneMapsFor();
   for (const k in STONES) {
-    if (owned.has(k)) continue;
+    if (owned.has(k) || sm[k] !== curBiome) continue;
     for (let t = 0; t < 400; t++) {
       const a = Math.random() * TAU, d = near ? rand(350, 800) : rand(550, Math.min(1500, WORLD.w * 0.45)), x = cx2 + Math.cos(a) * d, y = cy2 + Math.sin(a) * d;
       if (x < 80 || y < 80 || x > WORLD.w - 80 || y > WORLD.h - 80 || wallHit(x, y, 40) || !onPlatform(x, y, 40) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 30) ** 2)) continue;
@@ -5000,6 +5010,7 @@ function spawnStones() {
       worldStones.push({ k, x, y }); break;
     }
   }
+  if (worldStones.length) later(1.5, () => banner(`¡Una gema en este mapa!`, `La gema del ${STONES[worldStones[0].k].name} está aquí: busca el rayo de luz`));
 }
 function thanosHas(k) { return !!(P.stones && P.stones.includes(k)); }
 function thanosPunch() {
@@ -5007,20 +5018,29 @@ function thanosPunch() {
   const hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
   P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.18, style: 'punch', flip: P.swing, follow: true });
   if (thanosHas('poder')) { const fx = P.x + Math.cos(P.angle) * range * 0.8, fy = P.y + Math.sin(P.angle) * range * 0.8; for (const e of enemies) if (!e.dead && d2(e.x, e.y, fx, fy) < (90 + e.r) ** 2) damageEnemy(e, 14 * P.wDmg); rings.push({ x: fx, y: fy, r: 0, max: 90, t: 0, life: 0.3, color: '#a855f7' }); }
-  for (const e of hits) {
-    if (e.dead || e.type === 'jefe') continue;
-    if (thanosHas('realidad') && !e.elite && Math.random() < 0.12) { for (let k = 0; k < 10; k++) particles.push({ x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: rand(-40, 40), vy: -rand(40, 120), t: 0, life: 0.8, color: k % 2 ? '#fecaca' : '#f9a8d4', size: rand(3, 7) }); killEnemy(e); addText(e.x, e.y - 20, '¡Burbujas!', '#f9a8d4', 12, true, 0.6); continue; }
-    if (thanosHas('mente') && Math.random() < 0.1) { e.charm = 4; e.charmO = P; e.charmTick = 0; burst(e.x, e.y, '#facc15', 6, 120, 3); }
-  }
   stats.shots++; P.recoil = 1; sfx('punch');
   return true;
 }
-function thanosBeam() {
-  const n = (P.stones || []).length;
-  if (thanosHas('espacio')) { burst(P.x, P.y, '#3b82f6', 14, 220, 4); H.dash(420, 0, '#3b82f6'); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.35, color: '#3b82f6' }); }
-  const cols = n ? P.stones.map(k => STONES[k].col) : ['#a855f7'];
-  cols.forEach((col, i) => { const off = (i - (cols.length - 1) / 2) * 0.03; bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle + off, 1700, (40 + 15 * n) * P.wDmg, { life: 0.55, hitsLeft: 999, r: 7 + n, color: col, knock: 14, style: 'laser' }); });
-  game.shake = Math.max(game.shake, 4); sfx('beam', 0.4);
+function thanosBeam() {   // la habilidad depende de la gema activa
+  const k = activeStone(), n = (P.stones || []).length, m = H.aim(450);
+  const setCd = cd => { P.abCd = cd * P.cdMult * P.abCdMult; };
+  if (!k) {   // sin gemas: rayo morado del guantelete
+    bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 1700, 45 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 8, color: '#a855f7', knock: 14, style: 'laser' });
+    sfx('beam', 0.4); return;
+  }
+  const col = STONES[k].col;
+  if (k === 'poder') { H.boom(m, 170, 140 + 20 * n, col); bulletOut(P.x, P.y, P.angle, 1700, 50 * P.wDmg, { life: 0.3, hitsLeft: 999, r: 12, color: col, style: 'laser' }); game.shake = Math.max(game.shake, 10); }
+  else if (k === 'espacio') { burst(P.x, P.y, col, 14, 220, 4); H.dash(450, 0, col); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (110 + e.r) ** 2) { damageEnemy(e, 70 * P.wDmg); stun(e, 0.6); } rings.push({ x: P.x, y: P.y, r: 0, max: 110, t: 0, life: 0.35, color: col }); }
+  else if (k === 'realidad') {
+    for (const e of enemies) { if (e.dead || d2(e.x, e.y, m.x, m.y) > (170 + e.r) ** 2) continue;
+      if (e.type !== 'jefe' && !e.elite) { for (let j = 0; j < 10; j++) particles.push({ x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: rand(-40, 40), vy: -rand(40, 120), t: 0, life: 0.9, color: j % 2 ? '#fecaca' : '#f9a8d4', size: rand(3, 7) }); killEnemy(e); }
+      else damageEnemy(e, 150 * P.wDmg); }
+    rings.push({ x: m.x, y: m.y, r: 0, max: 170, t: 0, life: 0.5, color: col }); addText(m.x, m.y - 30, '¡Burbujas!', '#f9a8d4', 16, true, 0.8);
+  }
+  else if (k === 'mente') { const l = enemies.filter(e => !e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 450 * 450).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, 8); for (const e of l) { e.charm = 6; e.charmO = P; e.charmTick = 0; burst(e.x, e.y, col, 6, 120, 3); } H.stun(1, 0, col); addText(P.x, P.y - 50, `Controlas a ${l.length}`, col, 15, true, 0.9); }
+  else if (k === 'tiempo') { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 650 * 650) stun(e, 3); H.heal(0.15); rings.push({ x: P.x, y: P.y, r: 0, max: 650, t: 0, life: 0.8, color: col }); game.flash = 0.2; }
+  else if (k === 'alma') { let got = 0; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (230 + e.r) ** 2) { damageEnemy(e, 60 * P.wDmg); got++; for (let j = 0; j < 3; j++) particles.push({ x: e.x, y: e.y, vx: (P.x - e.x) * 2, vy: (P.y - e.y) * 2, t: 0, life: 0.5, color: col, size: 4 }); } P.hp = Math.min(P.maxHp, P.hp + got * 4); rings.push({ x: P.x, y: P.y, r: 230, max: 0, t: 0, life: 0.4, color: col }); if (got) addText(P.x, P.y - 40, '+' + got * 4, '#4ade80', 14, true, 0.7); }
+  setCd(STONES[k].cd); sfx('magic');
 }
 function thanosSnap() {
   const n = (P.stones || []).length;
@@ -5044,10 +5064,14 @@ function thanosTick(dt) {
     for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 140 - k * 30, t: 0, life: 0.6, color: S2.col }); game.flash = 0.2; sfx('jackpot');
     if (P.stones.length === 6) addText(P.x, P.y - 70, '¡Las 6 gemas! La ulti es el chasquido', '#fde68a', 18, true, 2);
   }
-  if (thanosHas('tiempo')) { P.hp = Math.min(P.maxHp, P.hp + 3 * dt); if (P.abCd > 0) P.abCd -= dt * 0.6; }
-  if (thanosHas('alma')) { const k = stats.kills; if (P.soulK !== undefined && k > P.soulK) P.hp = Math.min(P.maxHp, P.hp + (k - P.soulK) * 2); P.soulK = k; }
 }
 function drawStones(cx, cy) {   // gemas en el mapa con su rayo de luz, y flechas en el borde de la pantalla
+  if (me && me.c.id === 'thanos' && game.stoneMap && !game.lobby) {   // dónde está cada gema que falta
+    const miss = Object.keys(STONES).filter(k => !(me.stones || []).includes(k));
+    ctx.save(); ctx.textAlign = 'right'; ctx.font = 'bold 12px Segoe UI, sans-serif';
+    miss.forEach((k, i) => { const here = game.stoneMap[k] === curBiome; ctx.fillStyle = STONES[k].col; ctx.fillText(`◆ ${STONES[k].name}: ${here ? '¡en este mapa!' : BIOMES[game.stoneMap[k]].name}`, VW - 16, 150 + i * 16); });
+    ctx.restore();
+  }
   for (const st of worldStones) {
     if (st.taken) continue;
     const col = STONES[st.k].col, x = st.x - cx, y = st.y - cy, bob = Math.sin(game.t * 3 + st.x) * 4;
@@ -5288,6 +5312,7 @@ const EVO = {
 const EVO_KEEP = {"centella": ["sec", "ult"], "minero": ["sec", "ult"], "guerrero": ["sec", "ab", "ult"], "shinobi": ["sec", "ult"], "elastico": ["sec", "ab", "ult"], "infinito": ["sec", "ult"], "cadena": ["sec", "ult"], "huesos": ["sec", "ab"], "mercenario": ["ab", "ult"], "hechicero": ["ult"], "saltarin": ["sec", "ult"], "cientifico": ["ab", "ult"], "rayo": ["ab"], "tronador": ["ult"], "cibernetico": ["ult"], "verdugo": ["sec"], "gema": ["ult"], "respiro": ["ult"], "gyro": ["sec"], "caballerito": ["sec"], "tinta": ["sec"], "velocista": ["sec"], "paladin": ["sec"], "armadura": ["sec"], "paragon": ["sec"], "aracnido": ["ult"], "explorador": ["sec", "ab"], "cazador": ["sec", "ab", "ult"], "acechador": ["ult"], "boxeador": ["sec"], "prodigio": ["ab"], "hermano": ["sec"], "anima": ["ab"], "karateka": ["sec"], "garras": ["sec"], "caos": ["ult"], "come": ["sec"], "remolino": ["sec"], "espartano": ["sec"], "conejo": ["sec", "ult"], "aventurero": ["ab"], "esponja": ["ab", "ult"], "verde": ["sec"], "kaiju": ["ult"], "sombra": ["sec"], "titan": ["sec", "ult"], "pilota": ["sec"], "tirano": ["sec", "ult"], "voltio": ["sec"], "gloton": ["sec"], "cazadora": ["sec"], "espina": ["sec"], "cazaespectros": ["ult"]};
 for (const id in EVO) for (const k of ['sec', 'ab', 'ult']) if (!EVO_KEEP[id] || !EVO_KEEP[id].includes(k)) delete EVO[id][k];   // solo donde aportan algo
 function useSecond() {
+  if (state === 'playing' && P && P.c.id === 'thanos') { thanosCycle(); return; }
   if (state !== 'playing' || !P || !P.evoSec) return;
   const ev = EVO[P.c.id]; if (!ev || !ev.sec) return;
   if (P.secCd > 0) { addText(P.x, P.y - 40, `${ev.sec[0]}: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
@@ -6460,7 +6485,12 @@ function spawnTvaDoor() {
 function spawnPortal() {
   const live = alivePlayers(); if (!live.length) return;
   const Q = live[Math.floor(Math.random() * live.length)], a = Math.random() * TAU, d = rand(450, 750);
-  const opts = MAP_KEYS.filter(k => k !== curBiome), to = opts[Math.floor(Math.random() * opts.length)];
+  const opts = MAP_KEYS.filter(k => k !== curBiome); let to = opts[Math.floor(Math.random() * opts.length)];
+  if (game.stoneMap && players.some(q => q.c.id === 'thanos')) {   // con Thanos, los portales suelen llevar a mapas con gemas que faltan
+    const own = new Set(); for (const q of players) for (const k of q.stones || []) own.add(k);
+    const want = [...new Set(Object.keys(game.stoneMap).filter(k => !own.has(k)).map(k => game.stoneMap[k]))].filter(m => m !== curBiome);
+    if (want.length && Math.random() < 0.65) to = want[Math.floor(Math.random() * want.length)];
+  }
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
   const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2);
   for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
@@ -12735,7 +12765,7 @@ function drawHud() {
     if (c.id === 'remolino') { f = P.aku > 0 ? P.aku / 6 : (P.fruit || 0) / (P.fruitNeed || 30); col = P.aku > 0 ? '#fde047' : '#f97316'; tx = P.aku > 0 ? `¡Invencible! ${P.aku.toFixed(1)} s` : `Frutas ${P.fruit || 0}/${P.fruitNeed || 30} · Máscaras ${P.masks || 0}/3`; }
     if (c.id === 'espartano') { f = P.rage > 0 ? 1 : P.axeState === 'hand' ? 1 : 0.3; col = P.rage > 0 ? '#f97316' : '#7dd3fc'; tx = P.rage > 0 ? `¡Furia! ${P.rage.toFixed(1)} s` : P.axeState === 'hand' ? 'Hacha en la mano' : P.axeState === 'back' ? 'El hacha vuelve…' : 'Hacha lanzada · clic derecho para llamarla'; }
     if (c.id === 'omni') { const al = P.alien >= 0 ? ALIENS[P.alien] : null; f = al ? (P.ultimate > 0 ? 1 : P.alienT / (20 * (P.omniLong || 1) + (P.omniExtra || 0))) : P.omniCd > 0 ? 1 - P.omniCd / 6 : 1; col = al ? '#22c55e' : '#64748b'; tx = P.alienX ? 'ALIEN X' : al ? `${al.name}${P.ultimate > 0 ? ' definitivo' : ` · ${Math.ceil(P.alienT)} s`}` : P.omniCd > 0 ? `Reloj recargándose (${Math.ceil(P.omniCd)} s)` : 'Clic derecho: transformarse'; }
-    if (c.id === 'thanos') { const n = (P.stones || []).length; f = n / 6; col = n >= 6 ? '#fde68a' : '#a855f7'; tx = n >= 6 ? '¡Las 6 gemas! Ulti: chasquido' : `Gemas ${n}/6 · busca los rayos de luz`; }
+    if (c.id === 'thanos') { const n = (P.stones || []).length, ak = activeStone(); f = n / 6; col = ak ? STONES[ak].col : '#a855f7'; tx = n >= 6 ? `¡6 gemas! Q: chasquido · Activa: ${STONES[ak].name} (C)` : n ? `Gemas ${n}/6 · Activa: ${STONES[ak].name}` + (n > 1 ? ' (C para cambiar)' : '') : 'Gemas 0/6 · viaja por los portales'; }
     if (c.id === 'isaac') { f = P.brimC || 0; col = '#dc2626'; tx = f >= 0.6 ? '¡Suelta para disparar el rayo!' : 'Mantén el clic para cargar el Azufre'; }
     if (c.id === 'impostor') { f = P.sabotage > 0 ? P.sabotage / (8 + (P.sabLong || 0)) : P.stealth > 0 ? 1 : 0; col = P.sabotage > 0 ? '#ef4444' : '#94a3b8'; tx = P.sabotage > 0 ? `Sabotaje ${P.sabotage.toFixed(1)} s` : P.stealth > 0 ? 'Invisible · el próximo golpe hace el triple' : 'Visible'; }
     if (c.id === 'blaster') { f = P.overdrive > 0 ? P.overdrive / 8 : Math.max(0, (P.comboT || 0) / (P.comboTime || 1.2)); col = P.overdrive > 0 ? '#f0abfc' : '#38bdf8'; tx = (P.overdrive > 0 ? `OVERDRIVE ${P.overdrive.toFixed(1)} s · ` : '') + `Combo ${P.combo || 0} · +${Math.round((comboMult() - 1) * 100)} % de daño`; }
@@ -12961,7 +12991,7 @@ function drawAbilityBox() {
   ctx.strokeText(label, cxx, cyy + 5); ctx.fillText(label, cxx, cyy + 5);
   ctx.textAlign = 'left';
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
-  ctx.fillText(c.ability.name, x + 76, y + 30);
+  ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
   let st = 'Clic derecho o Espacio';
   if (P.breath) st = P.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntarlo';
@@ -13745,7 +13775,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   const anyOverlay = document.querySelector('.overlay.show');
   ui.classList.toggle('on', MOBILE && playing && !anyOverlay && !lobbyPanel);
   if (!MOBILE || !playing || !me) return;
-  $('tbSec').classList.toggle('off', !(me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec));
+  $('tbSec').classList.toggle('off', !((me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
   if (P === Q) tg = autoTarget();
