@@ -4429,8 +4429,7 @@ function monsterSwipe() {   // forma verdadera: zarpazos gigantes
   return true;
 }
 // ---- Caballaura: golpes con los cascos, aura que da daño, pose épica
-function hoofHit() {
-  if (P.fireCd > 0) return false;
+function hoofHit() {   // meleeSwing ya ha comprobado y puesto la espera; aquí solo se ajusta
   const c = P.c, inf = P.auraInf > 0;
   P.fireCd = 1 / (c.fireRate * P.rateMult * (inf ? 1.3 : 1));
   const range = c.reach * P.reachMult, hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
