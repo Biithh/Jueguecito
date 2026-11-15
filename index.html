@@ -271,6 +271,17 @@ function store(key, val) {
   try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; }
   return null;
 }
+// reinicio del progreso: al cambiar la versión de guardado se borran monedas, personajes, logros y récords (los ajustes se quedan)
+const SAVE_VER = '2';
+(function resetProgress() {
+  try {
+    if (localStorage.getItem('asedio_ver') === SAVE_VER) return;
+    const keep = new Set(['asedio_opciones', 'asedio_mute', 'asedio_auto', 'asedio_modo']);
+    const del = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('asedio_') && !keep.has(k)) del.push(k); }
+    for (const k of del) localStorage.removeItem(k);
+    localStorage.setItem('asedio_ver', SAVE_VER);
+  } catch (e) {}
+})();
 function withCtx(c2, fn) { const old = ctx; ctx = c2; try { fn(); } finally { ctx = old; } }
 
 // =============================================================== sonido (sintetizado, sin archivos)
@@ -1866,14 +1877,17 @@ function showOverlay(id) { for (const o of overlays) $(o).classList.toggle('show
 
 let menuSel = 0, konami = [];
 // ---------- monedas y personajes bloqueados
-const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, chef: 300, tinta: 400, sombra: 400, espina: 450, caballerito: 450,
-  centella: 600, cazador: 600, jardinero: 600, elastico: 600, cadena: 600, explorador: 600, motosierra: 650, escarcha: 650, acechador: 700,
-  prodigio: 700, shinobi: 700, velocista: 700, hechicero: 700, mercenario: 750, boxeador: 800, forjadora: 800, paladin: 800,
-  armadura: 900, tronador: 900, titan: 1000, guerrero: 1100, kaiju: 1500, tahur: 750, mancha: 800, pilota: 950, lobo: 850, tirano: 900, demonio: 900, topo: 800, paragon: 1000, aracnido: 950, psiquico: 900, embaucador: 700, cibernetico: 900, visor: 850, triplet: 750, cientifico: 900, voltio: 850, giro: 850, saltarin: 850, gloton: 950, cazadora: 950, segador: 1000, anima: 1000, infinito: 1100,
-  respiro: 900, capitan: 950, verdugo: 1000, huesos: 900, karateka: 900, minero: 950,
-  taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050, cazaespectros: 950,
-  coloso: 1600, conejo: 850, aventurero: 900, perrito: 950, gema: 950, arrendajo: 850, mapache: 850,
-  omni: 1200, garras: 1000, rayo: 950, esponja: 850, verde: 1200, furia: 1100, sonrisa: 1100, aura: 1000, tusk: 1200, gyro: 1050, blaster: 1300, proyector: 1200, impostor: 900, isaac: 950, thanos: 1500 };
+const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
+  recluta: 0, escopetera: 0, mago: 0, rockera: 1800, mono: 1800, chef: 1800, tinta: 2400, sombra: 2400, espina: 2700,
+  caballerito: 2700, centella: 3600, cazador: 3600, jardinero: 3600, elastico: 3600, cadena: 3600, explorador: 3600, motosierra: 3900, escarcha: 3900,
+  acechador: 4200, prodigio: 4200, shinobi: 4200, velocista: 4200, hechicero: 4200, mercenario: 4500, boxeador: 4800, forjadora: 4800, paladin: 4800,
+  armadura: 5400, tronador: 5400, titan: 6000, guerrero: 6600, kaiju: 27000, tahur: 4500, mancha: 4800, pilota: 5700, lobo: 5100,
+  tirano: 5400, demonio: 5400, topo: 4800, paragon: 6000, aracnido: 5700, psiquico: 5400, embaucador: 4200, cibernetico: 5400, visor: 5100,
+  triplet: 4500, cientifico: 5400, voltio: 5100, giro: 5100, saltarin: 5100, gloton: 5700, cazadora: 5700, segador: 6000, anima: 6000,
+  infinito: 6600, respiro: 5400, capitan: 5700, verdugo: 6000, huesos: 5400, karateka: 5400, minero: 5700, taladro: 6000, caos: 5700,
+  come: 5100, remolino: 5100, espartano: 6300, hermano: 6300, cazaespectros: 5700, coloso: 25000, conejo: 5100, aventurero: 5400, perrito: 5700,
+  gema: 5700, arrendajo: 5100, mapache: 5100, omni: 7200, garras: 6000, rayo: 5700, esponja: 5100, verde: 7200, furia: 6600,
+  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
