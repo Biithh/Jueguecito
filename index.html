@@ -71,6 +71,13 @@
   .modes button.sel{color:#fff;border-color:#facc15;background:#3b2f0b}
   .modeDesc{max-width:760px;text-align:center;color:#e8ecf1;font-size:14px;margin-bottom:10px;min-height:38px}
   .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-width:980px;width:92vw;max-height:62vh;overflow:auto;padding:4px}
+  .synlist{display:flex;flex-direction:column;gap:8px;max-width:980px;width:94vw;max-height:66vh;overflow:auto;padding:4px}
+  .synrow{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:12px;background:var(--panel2);padding:8px 12px}
+  .synicons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:260px}
+  .synchar{display:flex;flex-direction:column;align-items:center;background:none;border:2px solid transparent;border-radius:10px;cursor:pointer;padding:2px 4px;font:inherit;font-size:12px;font-weight:800}
+  .synchar:hover{border-color:#fde68a}.synchar.locked{opacity:.45}.synchar canvas{width:48px;height:48px}
+  .synplus{font-size:22px;font-weight:900;color:#fde68a}
+  .syninfo{flex:1;text-align:left}.syninfo b{display:block;color:#fde68a;font-size:15px}.syninfo span{color:#e8ecf1;font-size:13px}
   .ach{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);text-align:left;opacity:.6}
   .ach.ok{opacity:1;border-color:#facc15;background:#2a2410}
   .ach b{display:block;font-size:14px;color:#fff}.ach.ok b{color:#fde68a}
@@ -159,6 +166,13 @@
   <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
   <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
   <button class="btn primary" id="btnMapsClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="synPanel">
+  <h2 style="color:#fde68a">Sinergias</h2>
+  <div class="subtitle">Personajes que juntos (cerca uno del otro) ganan algo especial · haz clic en uno para jugar con él</div>
+  <div class="synlist" id="synList"></div>
+  <button class="btn primary" id="btnSynClose">Cerrar</button>
 </div>
 
 <div class="overlay" id="perkPanel">
@@ -1772,7 +1786,7 @@ function autoTarget() {
 function xpFor(level) { return Math.floor(4 + level * 3 + level * level * 0.35); }
 function magSize() { return Math.max(1, Math.round(P.c.mag * P.magMult)) + P.magBonus; }
 function reloadTime() { return P.c.reload / P.reloadMult; }
-function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult; }
+function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult * (P.synCd || 1); }
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
@@ -1879,7 +1893,7 @@ function initPlayerExtras(Q) {
 }
 
 // =============================================================== pantallas
-const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel', 'achPanel', 'perkPanel'];
+const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel', 'achPanel', 'perkPanel', 'synPanel'];
 function showOverlay(id) { for (const o of overlays) $(o).classList.toggle('show', o === id); }
 
 let menuSel = 0, konami = [];
@@ -1907,6 +1921,114 @@ function buyChar(i) {
   sfx('level'); buildMenu(); showDetail(i);
 }
 
+
+// =============================================================== sinergias
+// entre personajes del mismo equipo (cerca uno del otro) y de un personaje en un mapa concreto
+const AVENGERS = ['tronador', 'armadura', 'verde', 'aracnido', 'hechicero', 'garras'], SORCERERS = ['infinito', 'boxeador', 'proyector', 'hermano'];
+const SYNERGIES = [
+  { id: 'aventura', chars: ['aventurero', 'perrito'], name: '¡Hora de aventuras!', desc: 'Juntos pegan un 20 % más. Cuando el perro se hace gigante, el aventurero recibe un escudo de 3 s.' },
+  { id: 'oooh', chars: ['arrendajo', 'mapache'], name: '¡Ooooooh!', desc: 'Van un 15 % más rápido, y cada 25 enemigos que matan juntos sueltan un grito que aturde alrededor.' },
+  { id: 'boda', chars: ['sonrisa', 'aura'], name: 'Recién casados', desc: 'El aura de Caballaura hace crecer la sonrisa de Lord Sonrisa el doble de rápido y sus súbditos pegan más. Si uno lanza la ulti cerca del otro, explosión de corazones que cura un 30 % a los dos.' },
+  { id: 'rotacion', chars: ['tusk', 'gyro'], name: 'Rotación dorada', desc: 'Las uñas de Tusk ganan rotación dorada (+30 % de daño) y los actos suben un 25 % antes. Las bolas de Gyro aturden más.' },
+  { id: 'maestro', chars: ['infinito', 'boxeador'], name: 'Maestro y alumno', desc: 'El Destello oscuro sale el doble de veces y el dominio de Infinito dura 3 s más.' },
+  { id: 'amigos', chars: ['hermano', 'boxeador'], name: 'Mejores amigos', desc: 'La palmada de Hermano también intercambia su sitio con el de Boxeador, y los dos pegan un 10 % más.' },
+  { id: 'hechiceros', group: SORCERERS, min: 2, name: 'Hechiceros', desc: 'Cada hechicero del equipo hace que los dominios duren 1 s más y aguanten más golpes.' },
+  { id: 'vengadores', group: AVENGERS, min: 2, name: 'Vengadores reunidos', desc: 'Cada Vengador del equipo da un 8 % más de daño a todos los Vengadores.' },
+  { id: 'inevitable', chars: ['thanos'], with: AVENGERS, name: 'Inevitable', desc: 'Los Vengadores pegan un 20 % más cerca de Thanos, y los portales llevan más a menudo a las gemas que le faltan.' },
+  { id: 'inmortales', chars: ['mercenario', 'garras'], name: 'Inmortales', desc: 'Los dos regeneran 2 de vida por segundo.' },
+  { id: 'rivales', chars: ['centella', 'caos'], name: 'Rivales', desc: 'Van un 20 % más rápido y la ulti se carga un 25 % antes.' },
+  { id: 'liga', chars: ['sombra', 'paragon'], name: 'La Liga', desc: 'Los batarangs aturden y Paragón pega un 15 % más.' },
+  { id: 'superman', chars: ['coloso', 'paragon'], name: 'Soy Superman', desc: 'La máquina de guerra del Coloso dura 4 s más.' },
+  { id: 'fuegohielo', chars: ['cadena', 'escarcha'], name: 'Fuego y hielo', desc: 'Un enemigo congelado y quemado a la vez explota.' },
+];
+const MAP_SYN = [
+  { char: 'elastico', map: 'barco', name: 'Rey de los piratas', desc: 'No resbala cuando el barco se inclina y pega un 20 % más.' },
+  { char: 'furia', map: 'barco', name: 'Isla de Berk', desc: 'El vuelo dura el doble.' },
+  { char: 'respiro', map: 'tren', name: 'Tren infinito', desc: 'Pega un 25 % más y regenera vida.' },
+  { char: 'minero', map: 'cubos', name: 'En casa', desc: 'Doble de bloques al picar, el agua no le frena y la lava le hace la mitad.' },
+  { char: 'saltarin', map: 'reino', name: 'Su reino', desc: 'Los bloques ? le dan siempre algo bueno y las tuberías no tienen espera.' },
+  { char: 'explorador', map: 'bosque', name: 'El elegido', desc: 'La espada del templo le dura el doble.' },
+  { char: 'tirano', map: 'estrella', name: 'Lord de la estación', desc: 'Torretas a mitad de precio y el superláser no le daña.' },
+  { char: 'aracnido', map: 'ciudad', name: 'Vecino amigable', desc: 'Va un 25 % más rápido entre los edificios.' },
+  { char: 'kaiju', map: 'ciudad', name: 'Monstruo en la ciudad', desc: 'Pega un 30 % más.' },
+  { char: 'cazaespectros', map: 'cementerio', name: '¿A quién vas a llamar?', desc: 'Pega un 30 % más a los fantasmas del pueblo.' },
+  { char: 'acechador', map: 'nave', name: 'Polizón', desc: 'El sigilo dura 5 s más.' },
+  { char: 'mago', map: 'hogwarts', name: 'Alumno aventajado', desc: 'Habilidades un 25 % antes y los cuadros no le disparan.' },
+  { char: 'hechicero', map: 'hogwarts', name: 'Alumno aventajado', desc: 'Habilidades un 25 % antes y los cuadros no le disparan.' },
+  { char: 'espartano', map: 'nieve', name: 'Fimbulwinter', desc: 'Pega un 20 % más en el frío.' },
+  { char: 'tusk', map: 'desierto', name: 'Carrera por el desierto', desc: 'Va un 20 % más rápido.' },
+  { char: 'gyro', map: 'desierto', name: 'Carrera por el desierto', desc: 'Va un 20 % más rápido.' },
+  { char: 'rayo', map: 'desierto', name: 'Ruta 66', desc: 'Va un 20 % más rápido.' },
+];
+const SYN_R2 = 420 * 420;   // distancia para que funcionen las de pareja
+function synPartners(Q, ids) { return players.filter(o => o !== Q && !o.dead && ids.includes(o.c.id) && d2(o.x, o.y, Q.x, Q.y) < SYN_R2); }
+function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias tiene activas cada jugador
+  game.synT = (game.synT || 0) - dt;
+  if (game.synT <= 0) {
+    game.synT = 0.5;
+    for (const Q of players) {
+      const prev = Q.syn || new Set(), now = new Set(); let dmg = 1, spd = 1, cd = 1;
+      if (!Q.dead) {
+        for (const S of SYNERGIES) {
+          if (S.group) { const n = players.filter(o => !o.dead && S.group.includes(o.c.id)).length; if (S.group.includes(Q.c.id) && n >= S.min) { now.add(S.id); if (S.id === 'vengadores') dmg *= 1 + 0.08 * n; Q.synHech = S.id === 'hechiceros' ? n : Q.synHech; } continue; }
+          if (S.with) { if (Q.c.id === 'thanos' && players.some(o => !o.dead && S.with.includes(o.c.id))) now.add(S.id); else if (S.with.includes(Q.c.id) && synPartners(Q, ['thanos']).length) { now.add(S.id); dmg *= 1.2; } continue; }
+          if (!S.chars.includes(Q.c.id)) continue;
+          if (!synPartners(Q, S.chars.filter(k => k !== Q.c.id)).length) continue;
+          now.add(S.id);
+          if (S.id === 'aventura') dmg *= 1.2; if (S.id === 'oooh') spd *= 1.15; if (S.id === 'amigos') dmg *= 1.1; if (S.id === 'rivales') spd *= 1.2;
+          if (S.id === 'rotacion' && Q.c.id === 'tusk') dmg *= 1.3; if (S.id === 'liga' && Q.c.id === 'paragon') dmg *= 1.15;
+        }
+        if (!now.has('hechiceros')) Q.synHech = 0;
+        for (const M of MAP_SYN) if (M.char === Q.c.id && M.map === curBiome && !game.lobby) {
+          now.add('map:' + M.map);
+          if (['elastico', 'kaiju', 'cazaespectros', 'espartano', 'respiro'].includes(Q.c.id)) dmg *= Q.c.id === 'kaiju' || Q.c.id === 'cazaespectros' ? 1.3 : Q.c.id === 'respiro' ? 1.25 : 1.2;
+          if (['aracnido'].includes(Q.c.id)) spd *= 1.25; if (['tusk', 'gyro', 'rayo'].includes(Q.c.id)) spd *= 1.2; if (['mago', 'hechicero'].includes(Q.c.id)) cd *= 0.75;
+        }
+      }
+      for (const id of now) if (!prev.has(id) && !game.lobby) {   // aviso al formarse
+        const S = SYNERGIES.find(q => q.id === id) || MAP_SYN.find(q => 'map:' + q.map === id && q.char === Q.c.id);
+        if (S) asP(Q, () => { addText(Q.x, Q.y - 62, '⚡ Sinergia: ' + S.name, '#fde68a', 15, true, 1.6); rings.push({ x: Q.x, y: Q.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fde68a' }); });
+      }
+      Q.syn = now; Q.synDmg = dmg; Q.synSpd = spd; Q.synCd = cd;
+    }
+  }
+  for (const Q of players) {   // efectos que van por tiempo
+    if (Q.dead || !Q.syn) continue;
+    if (Q.syn.has('inmortales')) Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
+    if (Q.syn.has('map:tren') && Q.c.id === 'respiro') Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
+    if (Q.syn.has('rivales')) Q.ult = Math.min(1, Q.ult + 0.004 * dt);
+    if (Q.syn.has('aventura') && Q.c.id === 'perrito') { if (Q.giant > 0 && !Q.synGiant) for (const o of synPartners(Q, ['aventurero'])) o.shield = Math.max(o.shield || 0, 3); Q.synGiant = Q.giant > 0; }
+    if (Q.syn.has('oooh') && Q.c.id === 'arrendajo') { const k = stats.kills; if (Q.synK === undefined) Q.synK = k; if (k - Q.synK >= 25) { Q.synK = k; for (const o of [Q].concat(synPartners(Q, ['mapache']))) asP(o, () => { H.stun(220, 1.2, '#60a5fa'); addText(o.x, o.y - 50, '¡OOOOOOH!', '#93c5fd', 20, true, 1); }); sfx('whistle'); } }
+  }
+  if (players.some(Q => Q.syn && Q.syn.has('fuegohielo'))) {   // congelado + quemado = explosión
+    game.fhT = (game.fhT || 0) - dt;
+    if (game.fhT <= 0) { game.fhT = 0.3; const Q = players.find(q => q.syn && q.syn.has('fuegohielo')); for (const e of enemies) if (!e.dead && e.dot && ((e.frozen || 0) > 0 || (e.slow || 0) > 0.5) && !e.fhBoom) { e.fhBoom = true; asP(Q, () => explosionAt(e.x, e.y, 60 * Q.wDmg, 90, '#93c5fd')); } }
+  }
+}
+function synHas(Q, id) { return !!(Q && Q.syn && Q.syn.has(id)); }
+function bodaHearts() {   // Recién casados: al lanzar la ulti cerca de la pareja, corazones que curan a los dos
+  if (!synHas(P, 'boda')) return;
+  for (const o of [P].concat(synPartners(P, ['sonrisa', 'aura']))) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.3); for (let k = 0; k < 14; k++) { const a = Math.random() * TAU; particles.push({ x: o.x, y: o.y, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140 - 60, t: 0, life: 0.9, color: k % 2 ? '#f472b6' : '#fda4af', size: 6 }); } addText(o.x, o.y - 50, '♥ +30 %', '#f9a8d4', 16, true, 1); }
+}
+function buildSynPanel() {
+  const wrap = $('synList'); wrap.innerHTML = '';
+  for (const S of SYNERGIES) {
+    const ids = S.group || (S.with ? S.chars.concat(['tronador']) : S.chars);
+    const row = document.createElement('div'); row.className = 'synrow';
+    const icons = document.createElement('div'); icons.className = 'synicons';
+    ids.forEach((id, k) => {
+      const i = CHARS.findIndex(c => c.id === id); if (i < 0) return;
+      if (k) { const plus = document.createElement('span'); plus.className = 'synplus'; plus.textContent = S.with && k === 1 ? '+ Vengadores' : '+'; icons.appendChild(plus); if (S.with && k === 1) return; }
+      const b = document.createElement('button'); b.className = 'synchar' + (isUnlocked(id) ? '' : ' locked'); b.title = isUnlocked(id) ? 'Jugar con ' + CHARS[i].name : 'Bloqueado';
+      b.innerHTML = `<canvas width="96" height="96"></canvas><span style="color:${CHARS[i].color}">${CHARS[i].name}</span>`;
+      b.addEventListener('click', () => { if (!isUnlocked(id)) { addText(me.x, me.y - 40, `${CHARS[i].name} está bloqueado (vestuario)`, '#fca5a5', 14, true, 1.2); return; } if (state === 'netguest') { closePanel(); lastCharIdx = i; guestJoin(i); return; } lobbyPick(i); });
+      icons.appendChild(b);
+      const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); withCtx(pc, () => drawAvatar(CHARS[i], 24, 25, 0.5, { t: 1.3, scale: 0.9 }));
+    });
+    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>⚡ ${S.name}</b><span>${S.desc}</span>`;
+    row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
+  }
+}
 // =============================================================== modos de juego
 const MODES = {
   normal: { name: 'Normal', col: '#94a3b8', desc: 'Oleadas con descansos y un jefe cada 5 oleadas.' },
@@ -1947,7 +2069,7 @@ function buildModeButtons() {
     b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx('pickup'); });
     wrap.appendChild(b);
   }
-  $('modeDesc').innerHTML = curMode === 'diario' ? dailyText() : MODES[curMode].desc;
+  const ms = MAP_SYN.filter(q => q.map === OPT.map); $('modeDesc').innerHTML = (curMode === 'diario' ? dailyText() : MODES[curMode].desc) + (ms.length && curMode !== 'diario' ? `<br><span style="color:#fde68a">⚡ Sinergias en este mapa: ${ms.map(q => `<b>${CHARS.find(c => c.id === q.char).name}</b> (${q.name}: ${q.desc.toLowerCase()})`).join(' · ')}</span>` : '');
   $('mapButtons').style.opacity = curMode === 'diario' ? 0.35 : 1; $('mapButtons').style.pointerEvents = curMode === 'diario' ? 'none' : '';
 }
 function startMode(daily) {
@@ -2195,12 +2317,13 @@ const LOBBY = {
   opts: { x: 800, y: 1420, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
   ach: { x: 1330, y: 1420, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
   perks: { x: 1110, y: 690, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
+  syn: { x: 150, y: 330, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
   for (const [x, y] of [[1140, 470], [1280, 420], [1420, 470]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
   if (id === 'menu') { buildMenu(); showDetail(lastCharIdx || 0); }
@@ -2208,6 +2331,7 @@ function openPanel(id) {
   if (id === 'netPanel') refreshNetPanel();
   if (id === 'achPanel') buildAchPanel();
   if (id === 'perkPanel') buildPerkPanel();
+  if (id === 'synPanel') buildSynPanel();
   showOverlay(id);
 }
 function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
@@ -2233,6 +2357,7 @@ $('btnInspect').addEventListener('click', () => { closePanel(); const k = OPT.ma
 $('btnNetClose').addEventListener('click', closePanel);
 $('btnAchClose').addEventListener('click', closePanel);
 $('btnPerkClose').addEventListener('click', closePanel);
+$('btnSynClose').addEventListener('click', closePanel);
 $('btnPerkReset').addEventListener('click', () => { if (state === 'netguest') return; lobbyPick(lastCharIdx); openPanel('perkPanel'); addText(me.x, me.y - 50, 'Sin mejoras', '#94a3b8', 15, true, 1); });
 $('btnLeave').addEventListener('click', leaveFriend);
 // cambiar de personaje dentro de la base
@@ -2266,6 +2391,7 @@ function lobbyInteract() {
   else if (st === 'net') openPanel('netPanel');
   else if (st === 'opts') openOptions();
   else if (st === 'ach') openPanel('achPanel');
+  else if (st === 'syn') openPanel('synPanel');
   else if (st === 'perks') { if (state === 'netguest') addText(me.x, me.y - 40, 'Solo en tu propia base', '#94a3b8', 14, true, 1); else openPanel('perkPanel'); }
   else if (st === 'ult') { if (state === 'netguest') guestEv('lobult'); else giveLobbyUlt(me); }
   sfx('pickup');
@@ -2435,6 +2561,12 @@ function drawLobby(cx, cy) {
     const slots = 12, got = Math.round(slots * n / ACH.length);
     for (let k = 0; k < slots; k++) { const tx = x - 55 + (k % 6) * 22, ty = y - 18 + Math.floor(k / 6) * 28; if (k < got) { ctx.fillStyle = k % 3 === 0 ? '#facc15' : k % 3 === 1 ? '#e5e7eb' : '#d97706'; ctx.beginPath(); ctx.moveTo(tx - 6, ty - 8); ctx.lineTo(tx + 6, ty - 8); ctx.lineTo(tx + 3, ty); ctx.lineTo(tx - 3, ty); ctx.closePath(); ctx.fill(); ctx.fillRect(tx - 1.5, ty, 3, 5); ctx.fillRect(tx - 5, ty + 5, 10, 3); } else { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(tx - 5, ty + 5, 10, 3); } }
     stationLabel(x, y - 56, S.name, S.col, `${n}/${ACH.length} logros`); }
+  { const S = LOBBY.syn, x = S.x - cx, y = S.y - cy;   // tablón de sinergias: un corcho con fotos unidas por hilos
+    ctx.fillStyle = 'rgba(253,230,138,.08)'; circle(x, y, 110); ctx.fill();
+    ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 54, y - 34, 108, 68); ctx.fillStyle = '#b45309'; ctx.fillRect(x - 48, y - 28, 96, 56);
+    const pins = [[-30, -12], [0, 10], [28, -14], [-12, 16], [32, 14]]; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5; ctx.beginPath(); pins.forEach(([px, py], i) => i ? ctx.lineTo(x + px, y + py) : ctx.moveTo(x + px, y + py)); ctx.stroke();
+    pins.forEach(([px, py], i) => { ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + px - 8, y + py - 9, 16, 18); ctx.fillStyle = CHARS[(i * 17) % CHARS.length].color; ctx.fillRect(x + px - 6, y + py - 7, 12, 10); ctx.fillStyle = '#ef4444'; circle(x + px, y + py - 9, 2.5); ctx.fill(); });
+    stationLabel(x, y - 50, S.name, S.col, 'Qué personajes combinan'); }
   { const S = LOBBY.perks, x = S.x - cx, y = S.y - cy;   // banco de mejoras: una mesa con cartas brillantes
     ctx.fillStyle = 'rgba(74,222,128,.1)'; circle(x, y, 70); ctx.fill();
     ctx.fillStyle = '#374151'; ctx.fillRect(x - 40, y - 22, 80, 44); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.strokeRect(x - 40, y - 22, 80, 44);
@@ -3075,7 +3207,7 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
     const dx = z.x - P.x, dy = z.y - P.y, d = Math.hypot(dx, dy);
     if (d - 20 > range || (!full && Math.abs(angDiff(Math.atan2(dy, dx), ang)) > arc / 2 + 0.3)) continue;
     z.hp -= base * (P.c.id === 'minero' ? 3 : 1);
-    if (P.c.id === 'minero' && z.hp <= 0 && !z.mined) { z.mined = true; P.blocks = Math.min(P.blockMax || 64, (P.blocks || 0) + 1); }
+    if (P.c.id === 'minero' && z.hp <= 0 && !z.mined) { z.mined = true; P.blocks = Math.min(P.blockMax || 64, (P.blocks || 0) + (synHas(P, 'map:cubos') ? 2 : 1)); }
   }
   for (const e of enemies) {
     if (e.dead || e.charm > 0) continue;
@@ -3135,7 +3267,7 @@ function meleeSwing() {
   if (P.swordBeam) bulletOut(P.x, P.y, P.angle, 720, c.dmg * 0.8 * P.wDmg, { life: 0.6, hitsLeft: 999, r: 12, color: c.color, knock: 6,
     style: c.id === 'espadachin' ? 'starwave' : c.id === 'paladin' || c.id === 'tirano' ? 'fire' : 'swordbeam' });
   // el Destello oscuro solo sale si el golpe ha acertado a alguien
-  if (c.id === 'boxeador' && !cursed && hits.length && Math.random() < P.flashChance) blackFlash(hits, c.dmg * P.wDmg * 1.5);
+  if (c.id === 'boxeador' && !cursed && hits.length && Math.random() < P.flashChance * (synHas(P, 'maestro') ? 2 : 1)) blackFlash(hits, c.dmg * P.wDmg * 1.5);
   if (c.id === 'caballerito' || c.id === 'tirano') {    // el tajo devuelve los disparos enemigos
     for (const b of ebullets) {
       if (b.dead) continue;
@@ -3291,7 +3423,7 @@ function useAbility() {
     zones.push({ type: 'net', x: P.x + dx * k, y: P.y + dy * k, r: 120, t: 0, life: 4, tick: 0 });
     sfx('throw');
   } else if (id === 'acechador') {
-    P.stealth = 5 + P.stealthExtra;
+    P.stealth = 5 + P.stealthExtra + (synHas(P, 'map:nave') ? 5 : 0);
     burst(P.x, P.y, '#c084fc', 16, 160, 3);
   } else if (id === 'guerrero') {
     P.abCd = 0; stats.abilities--;
@@ -3390,6 +3522,7 @@ function useAbility() {
     axeAbility();
   } else if (id === 'hermano') {
     clapSwap(m.x, m.y);
+    if (synHas(P, 'amigos')) { const o = synPartners(P, ['boxeador'])[0]; if (o) { const tx = P.x, ty = P.y; P.x = o.x; P.y = o.y; o.x = tx; o.y = ty; addText(P.x, P.y - 50, '¡Boogie woogie!', '#fde68a', 16, true, 0.9); } }
   } else if (id === 'omni') {
     omniTransform();
   } else if (id === 'garras') {
@@ -3422,7 +3555,7 @@ function useAbility() {
   } else if (id === 'aura') {
     auraPose();
   } else if (id === 'furia') {
-    P.flyF = 3 * (P.flyLongF || 1); sfx('dash'); sfx('whistle');
+    P.flyF = 3 * (P.flyLongF || 1) * (synHas(P, 'map:barco') ? 2 : 1); sfx('dash'); sfx('whistle');
   } else if (id === 'coloso') {
     if (P.war > 0) { const a = P.angle; zones.push({ type: 'pball', x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 16, t: 0, life: 2.5, tick: 0 }); P.abCd = 1.2; sfx('charge', 0.4); }
     else { const R = 170 * (P.stompBig || 1); coneHit(R, TAU, 60 * P.wDmg, 50, true).forEach(e => stun(e, 1)); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#94a3b8' }); burst(P.x, P.y, '#a8a29e', 20, 260, 5); game.shake = Math.max(game.shake, 12); sfx('boom'); }
@@ -3591,6 +3724,7 @@ function useUlt() {
   sfx('ult', id);
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
+  bodaHearts();
   if (id === 'taladro') {
     P.giga = { t: 2.5, tick: 0 }; game.shake = 12; sfx('saw'); sfx('beam', 2.5);
   } else if (id === 'caos') {
@@ -3649,7 +3783,7 @@ function useUlt() {
     for (let i = 0; i < 9; i++) { const x = P.x + Math.cos(a) * (80 + i * 70), y = P.y + Math.sin(a) * (80 + i * 70); markers.push({ x, y, t: 0, life: 0.5 + i * 0.12, r: 70, color: '#a78bfa', coin: false }); later(0.5 + i * 0.12, () => { explosionAt(x, y, 160 * P.wDmg, 110, '#a78bfa'); }); }
     P.flyF = Math.max(P.flyF || 0, 1.6); sfx('whistle');
   } else if (id === 'coloso') {
-    P.war = 12 * (P.warLong || 1); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
+    P.war = 12 * (P.warLong || 1) + (synHas(P, 'superman') ? 4 : 0); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#ef4444' }); game.shake = 20; game.flash = 0.3; sfx('nuke');
     banner('¡MÁQUINA DE GUERRA!', 'Láseres, misiles y descargas');
   } else if (id === 'conejo') {
@@ -4302,6 +4436,7 @@ function charSpeedMult() {
   if (P.domCast > 0) m = 0;   // abriendo un dominio: quieto
   if (P.thorBeam > 0) m *= 0.55;
   if (P.bSpd > 0) m *= 1.4;
+  m *= P.synSpd || 1;
   if (P.wet > 0) m *= 0.6;   // en el agua o el barro vas más lento
   if (rule('turbo')) m *= 1.35;
   if (P.c.id === 'proyector') m *= (P.projPlan || P.projRun ? 0 : 1) * (1 + (P.accel || 0) * 0.1);
@@ -4335,7 +4470,7 @@ function charSpeedMult() {
 }
 // velocidad de ataque extra (premios de la tragaperras)
 function rateBonus() { return (P.bRate > 0 ? 1.5 : 1) * (P.jackpot > 0 ? 2 : 1) * (P.luckSpeed > 0 ? 1.25 : 1); }
-function dmgBonus() { return (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.25 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
+function dmgBonus() { return (P.synDmg || 1) * (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.25 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
 
 // ---------- Tahúr: tragaperras
 const SLOT_KEYS = ['siete', 'bar', 'diamante', 'campana', 'cereza', 'limon'];
@@ -4664,7 +4799,7 @@ function updateCharExtras(dt) {
   if (P.c.id === 'thanos') thanosTick(dt);
   if (P.c.id === 'proyector') projTick(dt);
   if (P.c.id === 'sonrisa') {   // si nadie le toca, la sonrisa crece
-    P.grin = Math.min(1, (P.grin || 0) + dt / 7 * (P.grinFast || 1));
+    P.grin = Math.min(1, (P.grin || 0) + dt / 7 * (P.grinFast || 1) * (synHas(P, 'boda') ? 2 : 1));
     if (P.trueForm > 0) { P.trueForm -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-20, 20), y: P.y + rand(-20, 20), vx: 0, vy: -40, t: 0, life: 0.5, color: '#7f1d1d', size: 4 }); if (P.trueForm <= 0) { P.trueForm = 0; addText(P.x, P.y - 50, 'Vuelve a sonreír', '#fde047', 14, true, 1); } }
   }
   if (P.c.id === 'aura') {
@@ -4837,7 +4972,7 @@ function updateCharExtras(dt) {
 const SUBDITO = { id: 'subdito', name: 'Súbdito', kind: 'melee', style: 'punch', color: '#facc15', body: '#475569', r: 12, hp: 55, speed: 245, dmg: 14, fireRate: 1.8, reach: 52, arc: 1.4, knock: 10 };
 function spawnSubdito(x, y) {
   const hp = 55 + P.level * 5;
-  allies.push({ c: SUBDITO, x, y, r: SUBDITO.r, hp, maxHp: hp, t: 12 * (P.subLong || 1), angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, imp: true, dmgMult: P.subMult || 1 });
+  allies.push({ c: SUBDITO, x, y, r: SUBDITO.r, hp, maxHp: hp, t: 12 * (P.subLong || 1), angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, imp: true, dmgMult: (P.subMult || 1) * (synHas(P, 'boda') ? 1.4 : 1) });
   burst(x, y, '#facc15', 12, 160, 3); rings.push({ x, y, r: 0, max: 40, t: 0, life: 0.35, color: '#fde047' });
 }
 function monsterSwipe() {   // forma verdadera: zarpazos gigantes
@@ -4874,7 +5009,7 @@ function auraPose() {
 }
 // ---- Tusk: 4 actos que evolucionan durante la partida
 const ACTS = [0, 80, 250, 500];   // enemigos eliminados para llegar a cada acto
-function tuskAct() { const k = (P.tuskKills || 0) * (P.actFast || 1); return k >= ACTS[3] ? 4 : k >= ACTS[2] ? 3 : k >= ACTS[1] ? 2 : 1; }
+function tuskAct() { const k = (P.tuskKills || 0) * (P.actFast || 1) * (synHas(P, 'rotacion') ? 1.25 : 1); return k >= ACTS[3] ? 4 : k >= ACTS[2] ? 3 : k >= ACTS[1] ? 2 : 1; }
 function tuskKill() {
   P.tuskKills = (P.tuskKills || 0) + 1; const a = tuskAct();
   if (a > (P.act || 1)) {
@@ -6167,7 +6302,8 @@ const DOMAIN_GROW = 1.1;   // segundos que tarda en inflarse (el que lo lanza se
 const DOMAIN_COL = { shrine: ['#1a0505', '#ef4444'], void: ['#05061a', '#93c5fd'], frames: ['#0b0a24', '#7dd3fc'] };
 function openDomain(kind, life) {
   const hp = 3000 + P.level * 150, sid = ++entSeq, R = 340;
-  const z = { type: 'domain', kind, shell: true, x: P.x, y: P.y, r: 1, R, t: 0, life: life + DOMAIN_GROW, tick: 0, hp, maxHp: hp, sid, seed: Math.random() * 6, sealed: false };
+  const extra = (P.c.id === 'infinito' && synHas(P, 'maestro') ? 3 : 0) + (P.synHech || 0), hpm = 1 + 0.4 * (P.synHech || 0);
+  const z = { type: 'domain', kind, shell: true, x: P.x, y: P.y, r: 1, R, t: 0, life: life + extra + DOMAIN_GROW, tick: 0, hp: hp * hpm, maxHp: hp * hpm, sid, seed: Math.random() * 6, sealed: false };
   zones.push(z); P.domCast = DOMAIN_GROW;
   banner('¡EXPANSIÓN DE DOMINIO!', kind === 'shrine' ? 'Santuario malévolo' : kind === 'frames' ? 'Palacio de los fotogramas' : 'Vacío sin límites');
   game.flash = Math.max(game.flash, 0.2); game.shake = Math.max(game.shake, 12);
@@ -6607,7 +6743,7 @@ function spawnPortal() {
   if (game.stoneMap && players.some(q => q.c.id === 'thanos')) {   // con Thanos, los portales suelen llevar a mapas con gemas que faltan
     const own = new Set(); for (const q of players) for (const k of q.stones || []) own.add(k);
     const want = [...new Set(Object.keys(game.stoneMap).filter(k => !own.has(k)).map(k => game.stoneMap[k]))].filter(m => m !== curBiome);
-    if (want.length && Math.random() < 0.65) to = want[Math.floor(Math.random() * want.length)];
+    if (want.length && Math.random() < (players.some(q => synHas(q, 'inevitable')) ? 0.85 : 0.65)) to = want[Math.floor(Math.random() * want.length)];
   }
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
   const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2);
@@ -7101,6 +7237,7 @@ function update(dt) {
   const prevT = game.t - dt;
 
   if (!game.lobby && !game.inspect) modeTick(dt);
+  synergyUpdate(dt);
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
   else if (game.phase === 'fight') {
@@ -7382,7 +7519,8 @@ function updateOwnedBullets(dt, Q) {
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;
         onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null);
         burst(b.x, b.y, b.style === 'ink' ? '#111' : b.color, 2, 120, 2);
-        if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1)); e.slow = Math.max(e.slow || 0, 1); }
+        if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
+        if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);
         if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }
         b.hitsLeft--;
         if (b.hitsLeft <= 0 && b.ric > 0) {   // rebota hacia otro enemigo
@@ -8051,8 +8189,9 @@ function liquidsUpdate(dt) {   // el agua y el barro frenan; la lava quema
   game.lavaT = (game.lavaT || 0) - dt; const tick = game.lavaT <= 0; if (tick) game.lavaT = 0.5;
   for (const Q of players) {
     if (Q.dead || Q.flight || Q.jump) { Q.wet = 0; continue; }
-    const q = inL(Q.x, Q.y); Q.wet = q && !q.lava ? 0.25 : Math.max(0, (Q.wet || 0) - dt);
-    if (q && q.lava) { if (Math.random() < 0.4) particles.push({ x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), vx: 0, vy: -60, t: 0, life: 0.4, color: '#f97316', size: 4 }); if (tick) withPlayer(Q, () => { if (!invulnerable()) { hurt(8 + game.wave); addText(P.x, P.y - 40, '¡Lava!', '#f97316', 14, true, 0.6); } }); }
+    const home = synHas(Q, 'map:cubos');
+    const q = inL(Q.x, Q.y); Q.wet = q && !q.lava && !home ? 0.25 : Math.max(0, (Q.wet || 0) - dt);
+    if (q && q.lava) { if (Math.random() < 0.4) particles.push({ x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), vx: 0, vy: -60, t: 0, life: 0.4, color: '#f97316', size: 4 }); if (tick) withPlayer(Q, () => { if (!invulnerable()) { hurt((8 + game.wave) * (home ? 0.5 : 1)); addText(P.x, P.y - 40, '¡Lava!', '#f97316', 14, true, 0.6); } }); }
   }
   for (const e of enemies) { if (e.dead) continue; const q = inL(e.x, e.y); if (!q) continue; if (q.lava) { if (tick) asP(me, () => damageEnemy(e, 15 + game.wave * 2, true)); } else e.slow = Math.max(e.slow || 0, 0.3); }
 }
@@ -8069,7 +8208,7 @@ function mapEvents(dt) {
     game.tiltT = (game.tiltT === undefined ? 12 : game.tiltT) - dt;
     if (game.tiltT <= 0) { if (game.tiltTo) { game.tiltTo = 0; game.tiltT = rand(9, 14); } else { game.tiltTo = Math.random() < 0.5 ? -1 : 1; game.tiltT = 6; banner('¡El barco se inclina!', 'Todo resbala hacia ' + (game.tiltTo > 0 ? 'estribor' : 'babor')); sfx('wall'); } }
     game.tilt = (game.tilt || 0) + ((game.tiltTo || 0) - (game.tilt || 0)) * Math.min(1, dt * 1.2);
-    if (Math.abs(game.tilt) > 0.05 && !game.arena) { const v = game.tilt * 95 * dt; for (const Q of players) if (!Q.dead && !Q.flight) Q.x += v; for (const e of enemies) if (!e.dead && e.type !== 'jefe') e.x += v * 1.3; for (const g of gems) g.x += v * 1.5; for (const it of items) it.x += v; }
+    if (Math.abs(game.tilt) > 0.05 && !game.arena) { const v = game.tilt * 95 * dt; for (const Q of players) if (!Q.dead && !Q.flight && !synHas(Q, 'map:barco')) Q.x += v; for (const e of enemies) if (!e.dead && e.type !== 'jefe') e.x += v * 1.3; for (const g of gems) g.x += v * 1.5; for (const it of items) it.x += v; }
     if (Math.random() < dt * 0.12) { game.flash = Math.max(game.flash, 0.35); later(0.15, () => sfx('boom')); }   // relámpagos
   }
   if (curBiome === 'hogwarts') {
@@ -8083,7 +8222,7 @@ function mapEvents(dt) {
     if (!game.paintings || game.paintBiome !== props) { game.paintings = props.filter(o => o.kind === 'painting'); game.paintBiome = props; }
     for (const o of game.paintings) {
       o.cd = (o.cd === undefined ? rand(1, 4) : o.cd) - dt; if (o.cd > 0) continue; o.cd = rand(3.5, 5.5);
-      let tg = null, bd = 430 * 430; for (const Q of players) { if (Q.dead) continue; const q = d2(Q.x, Q.y, o.x, o.y); if (q < bd && !losBlocked(o.x, o.y, Q.x, Q.y)) { bd = q; tg = Q; } }
+      let tg = null, bd = 430 * 430; for (const Q of players) { if (Q.dead || synHas(Q, 'map:hogwarts')) continue; const q = d2(Q.x, Q.y, o.x, o.y); if (q < bd && !losBlocked(o.x, o.y, Q.x, Q.y)) { bd = q; tg = Q; } }
       if (tg) enemyShot(o.x, o.y, Math.atan2(tg.y - o.y, tg.x - o.x), 260, 6 + game.wave * 1.2, 7, '#c084fc');
     }
   }
@@ -8188,6 +8327,7 @@ function drawDomainVision(cx, cy) {   // dentro de un dominio no se ve lo de fue
 }
 function drawMapSky(cx, cy) {
   drawDomainVision(cx, cy);
+  if (game && !game.lobby) for (const Q of players) if (!Q.dead && Q.syn && Q.syn.size) { ctx.save(); ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 5); ctx.fillStyle = '#fde68a'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('⚡', Q.x - cx + Q.r + 6, Q.y - cy - Q.r - 6); ctx.fillText('⚡', Q.x - cx + Q.r + 6, Q.y - cy - Q.r - 6); ctx.restore(); }   // sinergia activa
   drawStones(cx, cy);
   drawTurrets(cx, cy);
   if (me && me.sabotage > 0) {   // apagón del sabotaje: solo ves cerca, con la luz roja de emergencia
@@ -8265,14 +8405,15 @@ function mapExtras() {
 function rebuildWalls() { if (!mapDoors.length) return; mapWalls = baseWalls.concat(mapDoors.filter(d => !d.open)); }
 function sendDoors() { if (net.role === 'host' && players.length > 1) netSend({ k: 'doors', d: mapDoors.map(d => d.open ? 1 : 0) }); }
 const TURRET_COST = 5000;
+function turretCost() { return synHas(P, 'map:estrella') ? TURRET_COST / 2 : TURRET_COST; }
 function coinsAvail() { return getCoins() + runCoins() - (stats.spent || 0); }
 function tryTurret() {   // Estación de combate: activar una torreta con monedas
   if (curBiome !== 'estrella' || !P || P.dead) return false;
   const t = props.find(o => o.kind === 'turret' && !o.active && d2(o.x, o.y, P.x, P.y) < 110 * 110); if (!t) return false;
   if (P !== me) { addText(P.x, P.y - 40, 'Solo el anfitrión puede pagar torretas', '#94a3b8', 13, true, 0.9); return true; }
-  if (coinsAvail() < TURRET_COST) { addText(P.x, P.y - 40, `Te faltan ${TURRET_COST - coinsAvail()} monedas`, '#fca5a5', 14, true, 1); sfx('hurt'); return true; }
-  stats.spent = (stats.spent || 0) + TURRET_COST; t.active = true; t.aim = 0; t.cd = 0; t.owner = P;
-  banner('¡Torreta activada!', `−${TURRET_COST} monedas · dispara sola mientras estés en este mapa`); rings.push({ x: t.x, y: t.y, r: 0, max: 90, t: 0, life: 0.5, color: '#22c55e' }); sfx('jackpot');
+  if (coinsAvail() < turretCost()) { addText(P.x, P.y - 40, `Te faltan ${turretCost() - coinsAvail()} monedas`, '#fca5a5', 14, true, 1); sfx('hurt'); return true; }
+  const cost = turretCost(); stats.spent = (stats.spent || 0) + cost; t.active = true; t.aim = 0; t.cd = 0; t.owner = P;
+  banner('¡Torreta activada!', `−${cost} monedas · dispara sola mientras estés en este mapa`); rings.push({ x: t.x, y: t.y, r: 0, max: 90, t: 0, life: 0.5, color: '#22c55e' }); sfx('jackpot');
   return true;
 }
 function turretsUpdate(dt) {
@@ -8296,7 +8437,7 @@ function drawTurrets(cx, cy) {
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(74,222,128,.18)'; circle(0, 0, 40); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
       ctx.rotate(t.aim || 0); ctx.fillStyle = '#374151'; ctx.fillRect(8, -9, 34, 6); ctx.fillRect(8, 3, 34, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(-12, -13, 24, 26); ctx.fillStyle = '#22c55e'; ctx.fillRect(-4, -4, 8, 8); ctx.restore();
     } else if (me && d2(t.x, t.y, me.x, me.y) < 140 * 140) {
-      ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `E: activar torreta (${TURRET_COST} monedas · tienes ${coinsAvail()})`; ctx.strokeText(tx, x, y - 46); ctx.fillStyle = coinsAvail() >= TURRET_COST ? '#86efac' : '#fca5a5'; ctx.fillText(tx, x, y - 46); ctx.restore();
+      ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `E: activar torreta (${turretCost()} monedas · tienes ${coinsAvail()})`; ctx.strokeText(tx, x, y - 46); ctx.fillStyle = coinsAvail() >= turretCost() ? '#86efac' : '#fca5a5'; ctx.fillText(tx, x, y - 46); ctx.restore();
     }
   }
 }
@@ -8315,19 +8456,20 @@ function toggleDoorNear() {
 function mapInteract() {
   if (curBiome === 'bosque' && !(P.swordCd > game.t)) {
     const sw = props.find(o => o.kind === 'swordped');
-    if (sw && d2(sw.x, sw.y, P.x, P.y) < 70 * 70) { P.swordCd = game.t + 60; P.swordBuff = 20; banner('¡La espada te elige!', '+40 % de daño durante 20 s'); rings.push({ x: sw.x, y: sw.y, r: 0, max: 200, t: 0, life: 0.8, color: '#93c5fd' }); sfx('jackpot'); }
+    if (sw && d2(sw.x, sw.y, P.x, P.y) < 70 * 70) { P.swordCd = game.t + 60; P.swordBuff = synHas(P, 'map:bosque') ? 40 : 20; banner('¡La espada te elige!', '+40 % de daño durante 20 s'); rings.push({ x: sw.x, y: sw.y, r: 0, max: 200, t: 0, life: 0.8, color: '#93c5fd' }); sfx('jackpot'); }
   }
   if (curBiome === 'reino') for (const o of solids) {
     if (o.kind !== 'pipe' && o.kind !== 'qblock') continue;
     if (d2(o.x, o.y, P.x, P.y) > (o.solid + P.r + 5) ** 2) continue;
     if (o.kind === 'pipe' && o.pair && o.pair !== o && !(P.pipeCd > game.t)) {
       const q = o.pair, a = Math.atan2(WORLD.h / 2 - q.y, WORLD.w / 2 - q.x);
-      P.x = q.x + Math.cos(a) * (q.solid + P.r + 14); P.y = q.y + Math.sin(a) * (q.solid + P.r + 14); P.pipeCd = game.t + 1.5;
+      P.x = q.x + Math.cos(a) * (q.solid + P.r + 14); P.y = q.y + Math.sin(a) * (q.solid + P.r + 14); P.pipeCd = game.t + (synHas(P, 'map:reino') ? 0.2 : 1.5);
       rings.push({ x: q.x, y: q.y, r: 0, max: 60, t: 0, life: 0.4, color: '#4ade80' }); sfx('dash'); updateCam();
       for (const Q of players) if (Q.view && Q === P) { Q.view.x = Q.x - Q.view.w / 2; Q.view.y = Q.y - Q.view.h / 2; }
     } else if (o.kind === 'qblock' && o.v !== 9) {
       o.v = 9; o.reset = game.t + 25;
-      if (Math.random() < 0.55) spawnItemNear(Math.random() < 0.5 ? 'comida' : null, o.x, o.y + 45);
+      if (synHas(P, 'map:reino')) spawnItemNear(Math.random() < 0.5 ? 'escudo' : 'botiquin', o.x, o.y + 45);
+      else if (Math.random() < 0.55) spawnItemNear(Math.random() < 0.5 ? 'comida' : null, o.x, o.y + 45);
       else { const n = 3 + Math.floor(Math.random() * 3); for (let k = 0; k < n; k++) gems.push({ x: o.x + rand(-30, 30), y: o.y + 40 + rand(-10, 20), v: 3, pull: false }); }
       addText(o.x, o.y - 30, '¡Ding!', '#fde047', 15, true, 0.7); sfx('coin');
       if (net.role === 'host' && players.length > 1) netSend({ k: 'qb', i: props.indexOf(o), v: 9 });
