@@ -384,6 +384,7 @@ const SOUNDS = {
   bite:   ['sawtooth', 260,  70, 0.08, 0.045],
   flame:  ['sawtooth', 90,  60, 0.1, 0.012],
 };
+let curAttacker = null, curEnemyStep = null;   // quién está atacando ahora mismo (para devolver el daño)
 function sndHash(id) { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 100003; return (h % 1000) / 1000; }
 // voces de los rayos (frecuencias, forma de onda, filtro, vibrato...)
 const BEAM_VOICE = {
@@ -461,6 +462,8 @@ function sfx(type, arg) {
         case 'tahur': [392, 494, 587, 784].forEach((f, i) => T('square', f, f, 0.18, 0.03, i * 0.08, 3000)); N(0.5, 0.05, 'highpass', 4000, 0.3); break;    // musiquilla de casino
         case 'pilota': T('sawtooth', 90, 300, 0.9, 0.06, 0, 900); T('square', 880, 880, 0.08, 0.03, 0.2); T('square', 880, 880, 0.08, 0.03, 0.45); break; // alarma y motores
         case 'mancha': for (let i = 0; i < 8; i++) N(0.12, 0.06, 'lowpass', 500 + i * 80, i * 0.08); T('sine', 300, 700, 0.5, 0.04); break;              // chapoteos
+        case 'subaru': for (let i = 0; i < 6; i++) T('sine', 880, 880, 0.12, 0.05, i * 0.18); T('sine', 110, 55, 1.4, 0.08, 1.1); break;   // tic tac y campana
+        case 'enten': N(0.2, 0.08, 'highpass', 4000); T('sawtooth', 600, 120, 0.6, 0.04, 0.1, 2500); T('sine', 1320, 1320, 0.8, 0.03, 0.25); break;   // filo
         case 'glacial': N(2.0, 0.12, 'highpass', 2500); T('sine', 1200, 300, 1.6, 0.04); for (let i = 0; i < 6; i++) T('triangle', 2000 + i * 300, 2600, 0.08, 0.02, 0.2 + i * 0.15); break;   // viento helado
         case 'angel': [523, 659, 784, 1047].forEach((f, i) => { T('sine', f, f, 1.4, 0.035, i * 0.12); T('triangle', f * 2, f * 2, 1.0, 0.01, i * 0.12 + 0.02); }); break;   // coro celestial
         case 'medico': T('sawtooth', 110, 440, 1.2, 0.04, 0, 1200); T('sine', 880, 880, 1.5, 0.03, 0.4); N(0.4, 0.05, 'highpass', 3000, 0.4); break;   // zumbido de supercarga
@@ -1081,6 +1084,16 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 240, bulletSize: 6, knock: 1,
     ability: { name: 'Clon de hielo', cd: 7, desc: 'Dejas una estatua de hielo de ti mismo y saltas hacia atrás. Los enemigos que la tocan se quedan congelados 2,5 s y, al acabar, explota en esquirlas.' },
     ult: { name: 'Ventisca', desc: '8 s: una tormenta de nieve te rodea, enfría muy rápido a todos los de dentro y saca pinchos de hielo del suelo. Al terminar, los enemigos congelados se rompen en pedazos con mucho daño.' } },
+  { id: 'subaru', name: 'Subaru', weapon: 'Puños y valor', kind: 'melee', style: 'punch', color: '#f97316', body: '#111827', sound: 'punch',
+    desc: 'Un chico normal con chándal que no es nada fuerte… pero no puede morir del todo. Si usa su habilidad justo antes de recibir un golpe mortal, vuelve atrás con toda la vida y más fuerte que antes. Cada vez que regresa de la muerte gana más vida y más daño.',
+    bars: [0.45, 0.8, 0.6, 0.7], hp: 90, speed: 240, r: 15, dmg: 14, fireRate: 2.6, reach: 58, arc: 1.2, knock: 10,
+    ability: { name: 'Regreso por muerte', cd: 4, desc: 'Durante 1 s estás preparado: si en ese momento te llega un golpe mortal, en vez de morir regresas con toda la vida, +15 % de vida máxima y +15 % de daño para siempre. Hay que hacerlo justo a tiempo.' },
+    ult: { name: 'Shamak', desc: 'Una niebla negra te rodea 7 s: los enemigos de dentro no ven nada, se quedan quietos y desorientados y reciben daño poco a poco.' } },
+  { id: 'enten', name: 'Enten', weapon: 'Katana encantada', kind: 'melee', style: 'blade', color: '#f59e0b', body: '#111827', sound: 'sword',
+    desc: 'Espadachín silencioso con la katana encantada de su padre. Cada tajo de cerca suelta además otro tajo de energía que viaja lejos, así que ataca cuerpo a cuerpo y a distancia a la vez.',
+    bars: [0.7, 0.85, 0.85, 0.7], hp: 125, speed: 240, r: 15, dmg: 16, fireRate: 2.4, reach: 90, arc: 1.8, knock: 10,
+    ability: { name: 'Enten: Pez dorado', cd: 9, desc: '5 s: los peces de la katana te envuelven: vas mucho más rápido y recibes la mitad de daño.' },
+    ult: { name: 'Enten: Espejo carmesí', desc: '8 s: recibes solo el 15 % del daño y el 100 % del daño que te hacen se lo devuelves al que te ha atacado.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -1212,6 +1225,8 @@ const PERKS = {
 
 // ---------- mejoras menores (para el principio) y legendarias (cambian la partida, desde el nivel 8)
 const LEGENDARY = {
+  subaru:      { id: 'leg', name: 'Bendición de la bruja', desc: 'Ganas una pasiva: cada 75 s, el siguiente golpe mortal te hace regresar de la muerte automáticamente, sin tener que usar la habilidad.', apply: () => { P.autoRbd = true; P.rbdCd = 0; } },
+  enten:       { id: 'leg', name: 'Enten despertado', desc: 'Los tajos de energía son el doble de grandes, atraviesan todo y el Pez dorado se activa solo durante 3 s cada vez que matas a 10 enemigos.', apply: () => { P.entenWake = true; } },
   angel:       { id: 'leg', name: 'Valquiria eterna', desc: 'Tu rayo se une SIEMPRE a todos los compañeros cercanos a la vez y cura un 50 % más. Si estás sola, también te da +50 % de daño.', apply: () => { P.angelAll = true; P.beamPow = (P.beamPow || 1) + 0.5; } },
   medico:      { id: 'leg', name: 'Kritzkrieg', desc: 'La Supercarga se carga el doble de rápido y, además de la invencibilidad, da críticos garantizados (+100 % de daño) a ti y a tu compañero.', apply: () => { P.uberFast = (P.uberFast || 1) + 1; P.kritzUber = true; P.kritz = true; } },
   ingeniero:   { id: 'leg', name: 'Centinela de combate', desc: 'Puedes tener 2 torretas a la vez, empiezan ya en nivel 3 y disparan un 50 % más rápido.', apply: () => { P.twoSentries = true; P.fastBuild = 3; P.sentryPow = (P.sentryPow || 1) + 0.5; } },
@@ -1490,6 +1505,18 @@ Object.assign(PERKS, {
     { id: 'roca', name: 'Roca maciza', max: 3, desc: '+60 de vida máxima.', apply: () => { P.maxHp += 60; P.hp += 60; } },
     { id: 'pisa', name: 'Pisotón gigante', max: 2, desc: 'El pisotón es un 35 % más grande.', apply: () => { P.stompR = (P.stompR || 1) + 0.35; } },
     { id: 'golemitas', name: 'Más golemitas', max: 1, desc: 'Salen 3 golemitas en vez de 2.', apply: () => { P.moreGolems = 1; } },
+  ],
+  subaru: [
+    { id: 'determ', name: 'Determinación', max: 2, desc: 'Cada regreso por muerte te da +10 % más de vida y de daño.', apply: () => { P.rbdGain = (P.rbdGain || 0.15) + 0.1; } },
+    { id: 'ventana', name: 'Instinto', max: 2, desc: 'La ventana para regresar dura 0,4 s más.', apply: () => { P.parryLong = (P.parryLong || 0) + 0.4; } },
+    { id: 'niebla', name: 'Shamak denso', max: 2, desc: 'La niebla es un 30 % más grande y dura 2 s más.', apply: () => { P.shamakPow = (P.shamakPow || 1) + 0.3; } },
+    { id: 'olor', name: 'Olor de la bruja', max: 1, desc: 'Después de regresar, los enemigos cercanos huyen asustados 4 s.', apply: () => { P.witchScent = true; } },
+  ],
+  enten: [
+    { id: 'tajos', name: 'Tajos dobles', max: 2, desc: 'Cada tajo suelta 1 tajo de energía más, en abanico.', apply: () => { P.entenExtra = (P.entenExtra || 0) + 1; } },
+    { id: 'lejos', name: 'Corte lejano', max: 2, desc: 'Los tajos de energía llegan un 40 % más lejos.', apply: () => { P.entenRange = (P.entenRange || 1) + 0.4; } },
+    { id: 'pez', name: 'Banco de peces', max: 2, desc: 'El Pez dorado dura 2 s más.', apply: () => { P.entenLong = (P.entenLong || 0) + 2; } },
+    { id: 'espejo', name: 'Espejo afilado', max: 1, desc: 'El daño devuelto en la ulti es el doble.', apply: () => { P.mirrorPow = 2; } },
   ],
   glacial: [
     { id: 'frio', name: 'Frío intenso', max: 3, desc: 'Los enemigos se enfrían un 30 % más rápido.', apply: () => { P.chillMult = (P.chillMult || 1) + 0.3; } },
@@ -2072,7 +2099,7 @@ const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
   infinito: 6600, respiro: 5400, capitan: 5700, verdugo: 6000, huesos: 5400, karateka: 5400, minero: 5700, taladro: 6000, caos: 5700,
   come: 5100, remolino: 5100, espartano: 6300, hermano: 6300, cazaespectros: 5700, coloso: 25000, conejo: 5100, aventurero: 5400, perrito: 5700,
   gema: 5700, arrendajo: 5100, mapache: 5100, omni: 7200, garras: 6000, rayo: 5700, esponja: 5100, verde: 7200, furia: 6600,
-  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000 };
+  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -3248,6 +3275,11 @@ function drawHealBeams(cx, cy) {
       for (let k = 0; k < 3; k++) { const ph = (game.t * 0.9 + k / 3) % 1; ctx.strokeStyle = `rgba(${col},${0.4 * (1 - ph)})`; ctx.lineWidth = 3; circle(x, y, R * ph); ctx.stroke(); }
       for (const T of players) if (!T.dead && T !== Q && d2(T.x, T.y, Q.x, Q.y) < R * R) { ctx.fillStyle = `rgba(${col},.8)`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', T.x - cx + Math.sin(game.t * 4) * 8, T.y - cy - T.r - 10 - ((game.t * 30) % 14)); }
       ctx.restore(); }
+    if (Q.c.id === 'enten' && (Q.entenBoost > 0 || Q.mirror > 0)) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (Q.mirror > 0) { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(game.t * 8); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6 + game.t * 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa) * (Q.r + 8), y + Math.sin(aa) * (Q.r + 8)); ctx.lineTo(x + Math.cos(aa + 0.5) * (Q.r + 16), y + Math.sin(aa + 0.5) * (Q.r + 16)); ctx.stroke(); } }
+      if (Q.entenBoost > 0) for (let k = 0; k < 3; k++) { const aa = game.t * 3 + k * TAU / 3, fx2 = x + Math.cos(aa) * (Q.r + 14), fy2 = y + Math.sin(aa) * (Q.r + 14); ctx.globalAlpha = 0.9; ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(fx2, fy2, 6, 3.5, aa + Math.PI / 2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(fx2 - Math.cos(aa + Math.PI / 2) * 5, fy2 - Math.sin(aa + Math.PI / 2) * 5); ctx.lineTo(fx2 - Math.cos(aa + Math.PI / 2) * 10 + Math.cos(aa) * 3, fy2 - Math.sin(aa + Math.PI / 2) * 10 + Math.sin(aa) * 3); ctx.lineTo(fx2 - Math.cos(aa + Math.PI / 2) * 10 - Math.cos(aa) * 3, fy2 - Math.sin(aa + Math.PI / 2) * 10 - Math.sin(aa) * 3); ctx.fill(); }
+      ctx.restore(); }
+    if (Q.c.id === 'subaru' && Q.parryT > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalAlpha = 0.6; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); circle(x, y, Q.r + 10 + Math.sin(game.t * 20) * 2); ctx.stroke(); ctx.restore(); }
     if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 6); ctx.fillStyle = '#fbbf24'; circle(x, y, Q.r + 14); ctx.fill(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; circle(x, y, 400); ctx.stroke(); ctx.restore(); }
   }
   for (const Q of players) {
@@ -3596,6 +3628,7 @@ function meleeSwing() {
   if (c.id === 'motosierra') { P.sawOn = 0.2; sfx('saw'); }
   else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: c.style === 'stretch' ? 0.26 : c.style === 'sword' || cursed ? 0.14 : 0.18, style: cursed ? 'cursed' : c.style, flip: P.swing, follow: true });
   if (c.id === 'respiro') waterSlash(range, arc);
+  if (c.id === 'enten') { const n = 1 + (P.entenExtra || 0), big = P.entenWake ? 2 : 1; for (let k = 0; k < n; k++) bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle + (k - (n - 1) / 2) * 0.2, 720, c.dmg * 0.8 * P.wDmg, { life: 0.55 * (P.entenRange || 1), hitsLeft: P.entenWake ? 999 : 3, r: 24 * big, color: P.mirror > 0 ? '#ef4444' : '#fbbf24', knock: 8, style: 'swordbeam' }); }
   if (c.id === 'verde' && hits.length) P.ira = Math.min(100, (P.ira || 0) + 4 * (P.iraFast || 1));
   if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
@@ -3664,7 +3697,11 @@ function useAbility() {
   stats.abilities++;
   if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
-  if (id === 'glacial') {   // clon de hielo y salto atrás
+  if (id === 'subaru') {   // ventana para regresar de la muerte
+    P.parryT = 1 + (P.parryLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 50, t: 0, life: 0.4, color: '#a855f7' }); sfx('ready');
+  } else if (id === 'enten') {
+    P.entenBoost = 5 + (P.entenLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fbbf24' }); sfx('magic');
+  } else if (id === 'glacial') {   // clon de hielo y salto atrás
     zones.push({ type: 'iceclone', x: P.x, y: P.y, r: 22, t: 0, life: 5, ang: P.angle, got: [] });
     const a = P.angle + Math.PI; let tx = P.x + Math.cos(a) * 200, ty = P.y + Math.sin(a) * 200; for (let k = 0; k < 20 && obstacleAt(tx, ty); k++) { tx -= Math.cos(a) * 10; ty -= Math.sin(a) * 10; }
     for (let k = 0; k < 10; k++) { const f = k / 10; particles.push({ x: P.x + (tx - P.x) * f, y: P.y + (ty - P.y) * f, vx: 0, vy: 0, t: 0, life: 0.4, color: '#bae6fd', size: 5 }); }
@@ -4074,6 +4111,8 @@ function useUlt() {
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
   bodaHearts();
+  if (id === 'subaru') { const k = P.shamakPow || 1; zones.push({ type: 'shamak', x: P.x, y: P.y, r: 320 * k, t: 0, life: 7 + (k - 1) * 6.7, tick: 0 }); sfx('smoke'); return; }
+  if (id === 'enten') { P.mirror = 8; rings.push({ x: P.x, y: P.y, r: 0, max: 120, t: 0, life: 0.5, color: '#ef4444' }); return; }
   if (id === 'glacial') { P.blizzard = 8; P.overheat = false; P.heat = 0; game.flash = 0.2; rings.push({ x: P.x, y: P.y, r: 0, max: 360, t: 0, life: 0.6, color: '#bae6fd' }); return; }
   if (id === 'ingeniero') {
     for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + P.angle; zones.push({ type: 'eng', kind: 'sentry', mini: true, lvl: 2, x: clamp(P.x + Math.cos(a) * 90, 30, WORLD.w - 30), y: clamp(P.y + Math.sin(a) * 90, 30, WORLD.h - 30), r: 18, t: 0, life: 15, cd: 0, ang: a, rk: 0 }); }
@@ -4829,6 +4868,7 @@ function charSpeedMult() {
   let m = 1;
   if (P.hball > 0) m *= 1.85;
   if (P.lastStand && P.hp < P.maxHp * 0.3) m *= 1.35;
+  if (P.entenBoost > 0) m *= 1.45;
   if (P.c.id === 'ritmo') m *= P.skate || 1;
   if (P.c.id === 'pilota' && !P.mechOn) m *= 1.32;
   if (P.pose > 0) m *= 0.05;
@@ -5196,6 +5236,10 @@ function updateCharExtras(dt) {
   if (P.c.id === 'impostor') impostorTick(dt);
   if (P.c.id === 'angel' || P.c.id === 'medico') healBeamTick(dt);
   if (P.c.id === 'glacial') glacialTick(dt);
+  if (P.c.id === 'subaru') { if (P.parryT > 0) P.parryT -= dt; if (P.rbdCd > 0) P.rbdCd -= dt;
+    for (const z of zones) if (z.o === P && z.type === 'shamak') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.5; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < z.r * z.r) { stun(e, 0.6); damageEnemy(e, 10 * P.wDmg, true); } } } }
+  if (P.c.id === 'enten') { if (P.entenBoost > 0) P.entenBoost -= dt; if (P.mirror > 0) P.mirror -= dt;
+    if (P.entenWake) { const k = stats.kills; if (P.wakeK === undefined) P.wakeK = k; if (k - P.wakeK >= 10) { P.wakeK = k; P.entenBoost = Math.max(P.entenBoost || 0, 3); } } }
   if (P.teamRegen) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 300 * 300) Q.hp = Math.min(Q.maxHp, Q.hp + 2 * P.teamRegen * dt);
   if (P.c.id === 'ingeniero' || P.c.id === 'ritmo' || P.c.id === 'escudera' || P.c.id === 'bola' || P.c.id === 'estrella') supportTick(dt);
   if (P.c.id === 'chef') {   // apoyo: cada 9 s lanza un plato al compañero más herido (o a sí mismo)
@@ -6143,6 +6187,15 @@ function glacialTick(dt) {
   }
 }
 // Bajo Cero: chorro de hielo que enfría poco a poco hasta congelar
+function returnByDeath() {   // Subaru: vuelve atrás en vez de morir
+  const auto = !(P.parryT > 0), g2 = P.rbdGain || 0.15;
+  P.parryT = 0; if (auto) P.rbdCd = 75;
+  P.rbd = (P.rbd || 0) + 1; P.maxHp = Math.round(P.maxHp * (1 + g2)); P.hp = P.maxHp; P.wDmg += g2; P.shield = Math.max(P.shield || 0, 2); P.hurtCd = 1.5;
+  banner('¡REGRESO POR MUERTE!', `Vuelves más fuerte (${P.rbd}ª vez)`); game.flash = 0.5; game.rbdFx = 1.2; game.shake = Math.max(game.shake, 10);
+  zones.push({ type: 'rbdfx', x: P.x, y: P.y, r: 200, t: 0, life: 1.2, follow: true });
+  if (P.witchScent) for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 500 * 500) e.scared = 4;
+  sfx('ult', 'subaru');
+}
 function chillEnemy(e, amt) {
   if (e.dead || e.frozen > 0) return;
   e.chill = Math.min(100, (e.chill || 0) + amt * (P.chillMult || 1) * (e.type === 'jefe' ? 0.35 : 1)); e.chillT = 1.2;
@@ -7221,7 +7274,7 @@ function hurt(dmg) {
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 120 * 120) { damageEnemy(e, 25 * P.acidBlood * P.wDmg); applyDot(e, 10 * P.acidBlood, 3, '#a3e635'); }
     burst(P.x, P.y, '#a3e635', 10, 180, 3);
   }
-  const d = Math.max(1, Math.round(dmg - P.armor));
+  let d = Math.max(1, Math.round(dmg - P.armor));
   if (P.c.id === 'pilota' && P.mechOn) {   // el blindaje del mecha recibe el golpe
     P.mechHp -= d; P.hurtCd = 0.45; P.hurtFlash = 0.1;
     game.shake = Math.max(game.shake, 4);
@@ -7230,6 +7283,13 @@ function hurt(dmg) {
     if (P.mechHp <= 0) mechBreak();
     return;
   }
+  if (P.mirror > 0) {   // espejo carmesí: devuelve el daño entero y recibe solo el 15 %
+    let src = curAttacker && !curAttacker.dead ? curAttacker : nearestEnemy(P.x, P.y, 400);
+    if (src) { const back = d * (P.mirrorPow || 1); damageEnemy(src, back, true); zones.push({ type: 'mirrorfx', x: P.x, y: P.y, r: 30, t: 0, life: 0.3, tx: src.x, ty: src.y }); }
+    d = Math.max(1, Math.round(d * 0.15));
+  }
+  if (P.entenBoost > 0) d = Math.max(1, Math.round(d * 0.5));
+  if (P.c.id === 'subaru' && P.hp - d * (rule('cristal') ? 2 : 1) <= 0 && (P.parryT > 0 || (P.autoRbd && !(P.rbdCd > 0)))) { returnByDeath(); return; }
   P.hurtWave = true;
   P.hp -= d * (rule('cristal') ? 2 : 1);
   if (P.thorns) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 30) ** 2) damageEnemy(e, P.thorns * P.wDmg);   // espinas
@@ -7532,7 +7592,7 @@ function startBoss() {
   sfx('boom');
 }
 function enemyShot(x, y, ang, speed, dmg, r, color) {
-  ebullets.push({ fromIn: zones.some(z => z.shell && d2(z.x, z.y, x, y) < z.r * z.r), _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
+  ebullets.push({ src: curEnemyStep, fromIn: zones.some(z => z.shell && d2(z.x, z.y, x, y) < z.r * z.r), _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
 }
 // daña a todos los jugadores que cumplan la condición
 function hurtPlayers(test, dmg) {
@@ -7872,7 +7932,7 @@ function update(dt) {
       if (Q.dead || Q.submerged || Q.burrow || b.dead || d2(b.x, b.y, Q.x, Q.y) >= (Q.r + b.r) ** 2) continue;
       b.dead = true;
       if (capBlock(Q, b)) continue;
-      withPlayer(Q, () => { if (infActive()) { P.inf -= b.dmg * (P.sixEyes ? 0.2 : 0.4); P.infHit = 0.3; } else if (P.hurtCd <= 0 && !invulnerable()) hurt(b.dmg); });
+      withPlayer(Q, () => { if (infActive()) { P.inf -= b.dmg * (P.sixEyes ? 0.2 : 0.4); P.infHit = 0.3; } else if (P.hurtCd <= 0 && !invulnerable()) { curAttacker = b.src || null; hurt(b.dmg); curAttacker = null; } });
       burst(b.x, b.y, b.color, 5, 120, 2);
     }
   }
@@ -8254,6 +8314,7 @@ function updateOwnedZones(dt, Q) {
 }
 // un enemigo: P es el jugador al que persigue
 function enemyStep(e, dt) {
+  curEnemyStep = e;
   e.flash -= dt; e.wob += dt * 8;
   if (e.dummy) {   // muñeco de pruebas: no se mueve ni ataca y se recupera solo
     e.stun = 0; e.charm = 0; e.carry = null; e.scared = 0; e.dot = null;
@@ -8383,7 +8444,7 @@ function enemyStep(e, dt) {
     if (P.boost > 0 && e.type !== 'jefe') {          // Centella con turbo arrolla
       e.touchT -= dt;
       if (e.touchT <= 0) { e.touchT = 0.4; onHit(e, 30 * P.wDmg, -dx / d, -dy / d, 40); }
-    } else if (P.hurtCd <= 0 && !invulnerable() && !(P.stealth > 0 && P.untouchable)) hurt(e.dmg);
+    } else if (P.hurtCd <= 0 && !invulnerable() && !(P.stealth > 0 && P.untouchable)) { curAttacker = e; hurt(e.dmg); curAttacker = null; }
     if (P.aura > 0) { e.auraT -= dt; if (e.auraT <= 0) { e.auraT = 0.25; damageEnemy(e, P.aura * 0.25); } }
   }
 }
@@ -10993,6 +11054,15 @@ function drawZone(z, cx, cy) {
     }
   } else if (z.type === 'mine') {   // mina de la bola demoledora
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
+  } else if (z.type === 'shamak') {   // niebla negra de Subaru
+    for (let k = 0; k < 14; k++) { const aa = k * TAU / 14 + z.t * 0.3, rr = z.r * (0.35 + 0.3 * Math.sin(k * 1.9 + z.t)); ctx.globalAlpha = 0.32 * fade; ctx.fillStyle = k % 2 ? '#0b0614' : '#2e1065'; circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr, z.r * 0.42); ctx.fill(); }
+    ctx.globalAlpha = 0.5 * fade; ctx.strokeStyle = '#6d28d9'; ctx.lineWidth = 2; ctx.setLineDash([6, 10]); ctx.lineDashOffset = z.t * 30; circle(x, y, z.r); ctx.stroke(); ctx.setLineDash([]);
+  } else if (z.type === 'rbdfx') {   // regreso por muerte: reloj y manos de sombra que se cierran
+    const al = 1 - f; ctx.globalAlpha = al; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 4; circle(x, y, 60 + f * 120); ctx.stroke();
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(-z.t * 12) * 50, y + Math.sin(-z.t * 12) * 50); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(-z.t * 3) * 34, y + Math.sin(-z.t * 3) * 34); ctx.stroke();
+    ctx.fillStyle = `rgba(17,0,34,${0.5 * al})`; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8, rr = 160 * (1 - f) + 30; ctx.beginPath(); ctx.ellipse(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr, 26, 10, aa, 0, TAU); ctx.fill(); }
+  } else if (z.type === 'mirrorfx') {   // tajo rojo que devuelve el daño
+    ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(z.tx - cx, z.ty - cy); ctx.stroke(); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke(); circle(z.tx - cx, z.ty - cy, 14 + f * 20); ctx.stroke();
   } else if (z.type === 'iceclone') {   // estatua de hielo de Bajo Cero
     ctx.globalAlpha = Math.min(1, (z.life - z.t) * 3); ctx.translate(x, y); ctx.rotate(z.ang || 0);
     hcirc(0, 0, 21, 'rgba(186,230,253,.75)', '#e0f2fe', 2.5); hcirc(0, 0, 14, 'rgba(56,189,248,.55)'); hrect(4, -10, 6, 20, 'rgba(255,255,255,.6)', null, 0, 2); for (const s2 of [-1, 1]) hcirc(10, s2 * 14, 5, 'rgba(224,242,254,.85)', '#7dd3fc', 1);
@@ -12325,6 +12395,15 @@ Object.assign(HEROES, {
     weapon(g) { for (const s2 of [-1, 1]) { hhand(11, s2 * g.r * 0.55, '#bae6fd', '#0369a1', 4.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(14, s2 * g.r * 0.55, 3 + Math.sin(g.t * 10 + s2) * 1.2, 'rgba(125,211,252,.8)'); ctx.restore(); } },
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.88, '#1d4ed8', '#0f172a', 1.5); hpoly([[-r * 0.2, -r * 0.85], [-r * 1.0, 0], [-r * 0.2, r * 0.85]], '#1e3a8a'); hrect(r * 0.15, -r * 0.7, r * 0.55, r * 1.4, '#cbd5e1', '#475569', 1, 3); hrect(r * 0.2, -r * 0.6, r * 0.4, r * 1.2, '#0f172a', null, 0, 2); },
     face(g) { const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s2 of [-1, 1]) { hell(r * 0.5, s2 * r * 0.3, 2.8, 1.6, 0, 'rgba(56,189,248,.7)'); hell(r * 0.5, s2 * r * 0.3, 1.4, 0.8, 0, '#f0f9ff'); } ctx.restore(); } },
+  subaru: { head: SKIN.claro, suit: '#111827', line: '#f97316', fist: SKIN.claro,   // chándal negro con rayas naranjas y pelo negro corto
+    weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.7, SKIN.claro, '#78350f'); },
+    top(g) { const r = g.r; spikyHair(r, '#111827', 6, 0.18, 1.0, '#000', 1); ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.5; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-r * 0.2, s2 * r * 0.95); ctx.lineTo(r * 0.4, s2 * r * 0.85); ctx.stroke(); } },
+    face(g) { const r = g.r; heyes(r, g.o, '#111', 1.6, 0.55, 0.3); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.2; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.4, s2 * r * 0.45); ctx.lineTo(r * 0.62, s2 * r * 0.22); ctx.stroke(); } } },
+  enten: { head: SKIN.claro, suit: '#111827', line: '#f59e0b', fist: SKIN.claro,   // chaqueta negra, pelo negro y katana con guarda dorada
+    back(g) { const r = g.r; hpoly([[-r * 0.6, -r * 0.8], [-r * 1.5, -r * 0.6], [-r * 1.6, r * 0.6], [-r * 0.6, r * 0.8]], '#0f172a', '#1e293b', 1); },
+    weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.5); hrect(8, -1.5, 36, 3, '#e5e7eb', '#475569', 0.8); hrect(5, -4, 4, 8, '#f59e0b', '#78350f', 0.8); hrect(-2, -1.8, 8, 3.6, '#111'); ctx.restore(); } hhand(9, g.r * 0.55, SKIN.claro); hhand(6, -g.r * 0.8, SKIN.claro); },
+    top(g) { const r = g.r; hair(r, '#0b0d10', 1.05); hpoly([[r * 0.3, -r * 0.6], [r * 0.55, -r * 0.2], [r * 0.25, -r * 0.1]], '#0b0d10'); },
+    face(g) { heyes(g.r, g.o, '#0b0d10', 1.6, 0.6, 0.28); } },
   thanos: { head: '#7e5aa6', suit: '#1e40af', line: '#3b2a5a', fist: '#7e5aa6',   // titán morado con armadura azul y oro y el guantelete
     back(g) { const r = g.r; for (const s2 of [-1, 1]) hell(-r * 0.1, s2 * r * 0.95, r * 0.5, r * 0.32, 0, '#ca8a04', '#713f12', 1.5); },
     weapon(g) { const r = g.r, b = g.rc * 7, sw = g.swing || 1, st = g.o.stones || [];
@@ -14315,7 +14394,7 @@ function drawHud() {
     ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
     ctx.textAlign = 'left'; by += 34;
   }
-  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella') {
+  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella' || c.id === 'subaru' || c.id === 'enten') {
     panel(hx - 6, by - 4, 252, 30);
     let f = 0, col = '#4ade80', tx = '';
     if (c.id === 'taladro') { const sp = P.spiral || 0, cap = P.spiralInf ? 1e9 : 525; f = Math.min(1, sp / 525); tx = `Poder espiral ${Math.floor(sp)} · +${Math.round(Math.min(P.spiralInf ? 99 : 1.5, sp / 200) * 100)} % de daño`; if (sp >= cap) tx += ' (máx.)'; }
@@ -14324,6 +14403,8 @@ function drawHud() {
     if (c.id === 'omni') { const al = P.alien >= 0 ? ALIENS[P.alien] : null; f = al ? (P.ultimate > 0 ? 1 : P.alienT / (20 * (P.omniLong || 1) + (P.omniExtra || 0))) : P.omniCd > 0 ? 1 - P.omniCd / 6 : 1; col = al ? '#22c55e' : '#64748b'; tx = P.alienX ? 'ALIEN X' : al ? `${al.name}${P.ultimate > 0 ? ' definitivo' : ` · ${Math.ceil(P.alienT)} s`}` : P.omniCd > 0 ? `Reloj recargándose (${Math.ceil(P.omniCd)} s)` : 'Clic derecho: transformarse'; }
     if (c.id === 'thanos') { const n = (P.stones || []).length, ak = activeStone(); f = n / 6; col = ak ? STONES[ak].col : '#a855f7'; tx = n >= 6 ? `¡6 gemas! Q: chasquido · Activa: ${STONES[ak].name} (C)` : n ? `Gemas ${n}/6 · Activa: ${STONES[ak].name}` + (n > 1 ? ' (C para cambiar)' : '') : 'Gemas 0/6 · viaja por los portales'; }
     if (c.id === 'isaac') { f = P.brimC || 0; col = '#dc2626'; tx = f >= 0.6 ? '¡Suelta para disparar el rayo!' : 'Mantén el clic para cargar el Azufre'; }
+    if (c.id === 'subaru') { f = P.parryT > 0 ? P.parryT / (1 + (P.parryLong || 0)) : P.autoRbd ? 1 - Math.max(0, P.rbdCd || 0) / 75 : 0; col = P.parryT > 0 ? '#a855f7' : '#f97316'; tx = P.parryT > 0 ? '¡Preparado para regresar!' : `Regresos: ${P.rbd || 0}` + (P.autoRbd ? (P.rbdCd > 0 ? ` · bruja en ${Math.ceil(P.rbdCd)} s` : ' · bruja lista') : ''); }
+    if (c.id === 'enten') { f = P.mirror > 0 ? P.mirror / 8 : P.entenBoost > 0 ? P.entenBoost / (5 + (P.entenLong || 0)) : 0; col = P.mirror > 0 ? '#ef4444' : '#fbbf24'; tx = P.mirror > 0 ? `Espejo carmesí ${P.mirror.toFixed(1)} s` : P.entenBoost > 0 ? `Pez dorado ${P.entenBoost.toFixed(1)} s` : 'Cada tajo lanza otro a distancia'; }
     if (c.id === 'ingeniero') { const k = P.engNext || 0, n = zones.filter(z => z.o === P && z.type === 'eng' && !z.mini).length; f = n / 3; col = '#f59e0b'; tx = `Siguiente: ${['Torreta', 'Dispensador', 'Teletransportador'][k]} · ${n}/3 construidos`; }
     if (c.id === 'ritmo') { f = P.amp > 0 ? P.amp / 6 : 1; col = P.song === 1 ? '#facc15' : '#4ade80'; tx = (P.song === 1 ? '♪ Canción: velocidad' : '♪ Canción: curación') + (P.amp > 0 ? ` · ¡AMPLIFICADA! ${P.amp.toFixed(1)} s` : ' · Espacio para cambiar'); }
     if (c.id === 'bola') { f = P.hball > 0 ? P.hball / (6 + (P.rollLong || 0)) : 0; col = '#94a3b8'; tx = P.hball > 0 ? `Rodando ${P.hball.toFixed(1)} s` : 'Modo robot'; }
