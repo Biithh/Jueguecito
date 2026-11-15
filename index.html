@@ -7872,7 +7872,7 @@ const WAGONS = ['loco', 'pasaje', 'pasaje', 'restaurante', 'mirador', 'carga', '
 const WAGON_L = 300;   // se calcula en trainWagons()
 function trainWagons() { const L = 300, out = []; let y = TRAIN.y0; for (const k of WAGONS) { const len = k === 'loco' ? 380 : 270; out.push({ k, y0: y, y1: y + len }); y += len + TRAIN.gap; } return out; }
 const TRAIN_W = trainWagons(), TRAIN_Y1 = TRAIN_W[TRAIN_W.length - 1].y1;
-const SHIP = { x: 1600, y: 1600, a: 1350, b: 560 };
+const SHIP = { x: 1600, y: 1600, a: 600, b: 1360 };   // a: medio ancho, b: medio largo (la proa mira hacia arriba)
 function onPlatform(x, y, m) {
   m = m || 0;
   if (curBiome === 'tren') return x > TRAIN.x0 + m && x < TRAIN.x1 - m && y > TRAIN.y0 + 140 + m && y < TRAIN_Y1 - m;
@@ -7922,24 +7922,11 @@ function mapEvents(dt) {
     if (game.tunT <= 0) { game.tunT = rand(35, 50); game.tunnel = 6; banner('¡Túnel!', 'Todo a oscuras durante unos segundos'); sfx('whistle'); }
   }
   if (curBiome === 'barco') {
-    // el barco se inclina hacia un lado y todo resbala
+    // el barco se inclina hacia babor o estribor y todo resbala hacia ese lado
     game.tiltT = (game.tiltT === undefined ? 12 : game.tiltT) - dt;
-    if (game.tiltT <= 0) { if (game.tiltTo) { game.tiltTo = 0; game.tiltT = rand(9, 14); } else { game.tiltTo = Math.random() < 0.5 ? -1 : 1; game.tiltT = 5; banner('¡El barco se inclina!', 'Todo resbala hacia ' + (game.tiltTo > 0 ? 'estribor' : 'babor')); } }
-    game.tilt = (game.tilt || 0) + ((game.tiltTo || 0) - (game.tilt || 0)) * Math.min(1, dt * 1.5);
-    if (Math.abs(game.tilt) > 0.05 && !game.arena) { const v = game.tilt * 85 * dt; for (const Q of players) if (!Q.dead && !Q.flight) Q.y += v; for (const e of enemies) if (!e.dead && e.type !== 'jefe') e.y += v * 1.2; for (const g of gems) g.y += v; }
-    // olas que barren la cubierta
-    game.waveT = (game.waveT === undefined ? 20 : game.waveT) - dt;
-    if (game.waveT <= 0 && !game.arena) { game.waveT = rand(18, 26); const dir = Math.random() < 0.5 ? 1 : -1; game.swell = { x: dir > 0 ? SHIP.x - SHIP.a - 200 : SHIP.x + SHIP.a + 200, dir, warn: 1.5 }; banner('¡Ola!', 'Agárrate: la ola barre la cubierta'); }
-    const W2 = game.swell;
-    if (W2) {
-      if (W2.warn > 0) W2.warn -= dt;
-      else {
-        W2.x += W2.dir * 760 * dt;
-        for (const e of enemies) if (!e.dead && Math.abs(e.x - W2.x) < 90) { e.x += W2.dir * 520 * dt; if (!e.swH) { e.swH = 1; asP(me, () => damageEnemy(e, 25 + game.wave * 3)); } }
-        for (const Q of players) if (!Q.dead && Math.abs(Q.x - W2.x) < 90 && !Q.flight) { Q.x += W2.dir * 380 * dt; if (!Q.swH) { Q.swH = 1; withPlayer(Q, () => { if (!invulnerable()) hurt(5); }); } }
-        if (W2.x < SHIP.x - SHIP.a - 300 || W2.x > SHIP.x + SHIP.a + 300) { game.swell = null; for (const e of enemies) e.swH = 0; for (const Q of players) Q.swH = 0; }
-      }
-    }
+    if (game.tiltT <= 0) { if (game.tiltTo) { game.tiltTo = 0; game.tiltT = rand(9, 14); } else { game.tiltTo = Math.random() < 0.5 ? -1 : 1; game.tiltT = 6; banner('¡El barco se inclina!', 'Todo resbala hacia ' + (game.tiltTo > 0 ? 'estribor' : 'babor')); sfx('wall'); } }
+    game.tilt = (game.tilt || 0) + ((game.tiltTo || 0) - (game.tilt || 0)) * Math.min(1, dt * 1.2);
+    if (Math.abs(game.tilt) > 0.05 && !game.arena) { const v = game.tilt * 95 * dt; for (const Q of players) if (!Q.dead && !Q.flight) Q.x += v; for (const e of enemies) if (!e.dead && e.type !== 'jefe') e.x += v * 1.3; for (const g of gems) g.x += v * 1.5; for (const it of items) it.x += v; }
     if (Math.random() < dt * 0.12) { game.flash = Math.max(game.flash, 0.35); later(0.15, () => sfx('boom')); }   // relámpagos
   }
   if (curBiome === 'hogwarts') {
@@ -8012,25 +7999,35 @@ function drawMapFloor(cx, cy) {
     ctx.fillStyle = '#082030'; ctx.fillRect(cx, cy, VW, VH);
     ctx.strokeStyle = 'rgba(125,180,220,.18)'; ctx.lineWidth = 3;
     for (let y = Math.floor(cy / 60) * 60; y < cy + VH; y += 60) { ctx.beginPath(); for (let x = cx; x < cx + VW + 40; x += 40) ctx.lineTo(x, y + Math.sin(x * 0.02 + game.t * 2 + y) * 10); ctx.stroke(); }
-    const S2 = SHIP, tilt = game.tilt || 0;
-    // casco: elipse con la proa en punta
+    const S2 = SHIP, tilt = game.tilt || 0, A2 = S2.a, B2 = S2.b;
     ctx.save(); ctx.translate(S2.x, S2.y);
-    const hull = () => { ctx.beginPath(); ctx.moveTo(S2.a + 160, 0); ctx.quadraticCurveTo(S2.a * 0.7, -S2.b * 1.05, 0, -S2.b); ctx.quadraticCurveTo(-S2.a * 1.02, -S2.b * 0.95, -S2.a, 0); ctx.quadraticCurveTo(-S2.a * 1.02, S2.b * 0.95, 0, S2.b); ctx.quadraticCurveTo(S2.a * 0.7, S2.b * 1.05, S2.a + 160, 0); ctx.closePath(); };
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.save(); ctx.translate(14, 22 + tilt * 30); hull(); ctx.fill(); ctx.restore();
-    hull(); ctx.fillStyle = '#3f2a14'; ctx.fill(); ctx.lineWidth = 28; ctx.strokeStyle = '#5b3a1a'; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = '#2a1a0c'; ctx.stroke();
+    const hull = () => { ctx.beginPath(); ctx.moveTo(0, -B2 - 200); ctx.quadraticCurveTo(A2 * 1.05, -B2 * 0.7, A2, 0); ctx.quadraticCurveTo(A2 * 0.98, B2 * 0.85, A2 * 0.6, B2); ctx.lineTo(-A2 * 0.6, B2); ctx.quadraticCurveTo(-A2 * 0.98, B2 * 0.85, -A2, 0); ctx.quadraticCurveTo(-A2 * 1.05, -B2 * 0.7, 0, -B2 - 200); ctx.closePath(); };
+    // espuma alrededor del casco y estela
+    ctx.save(); ctx.translate(tilt * 25, 30); hull(); ctx.strokeStyle = 'rgba(226,232,240,.25)'; ctx.lineWidth = 40; ctx.stroke(); ctx.restore();
+    // costado del casco que asoma por el lado que sube (efecto 3D al inclinarse)
+    if (Math.abs(tilt) > 0.02) { ctx.save(); ctx.translate(-tilt * 70, 6); hull(); ctx.fillStyle = '#2a1a0c'; ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.save(); ctx.translate(16 + tilt * 40, 24); hull(); ctx.fill(); ctx.restore();
+    hull(); ctx.fillStyle = '#3f2a14'; ctx.fill(); ctx.lineWidth = 30; ctx.strokeStyle = '#5b3a1a'; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = '#2a1a0c'; ctx.stroke();
     ctx.save(); hull(); ctx.clip();
-    ctx.fillStyle = '#7c5530'; ctx.fillRect(-S2.a - 200, -S2.b - 20, S2.a * 2 + 400, S2.b * 2 + 40);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let y = -S2.b; y < S2.b; y += 34) ctx.fillRect(-S2.a - 200, y, S2.a * 2 + 400, 2);   // tablones
-    for (let y = -S2.b, r2 = 0; y < S2.b; y += 34, r2++) for (let x = -S2.a - 200 + (r2 % 3) * 90; x < S2.a + 200; x += 270) ctx.fillRect(x, y, 2, 34);
-    ctx.fillStyle = 'rgba(147,197,253,.12)'; for (let k = 0; k < 30; k++) { const px = ((k * 211) % (S2.a * 2)) - S2.a, py = ((k * 137) % (S2.b * 2)) - S2.b; ctx.beginPath(); ctx.ellipse(px, py, 26, 8, 0, 0, TAU); ctx.fill(); }   // charcos de lluvia
-    if (Math.abs(tilt) > 0.05) { const gy = tilt > 0 ? S2.b : -S2.b, gr = ctx.createLinearGradient(0, gy, 0, gy - Math.sign(tilt) * 240); gr.addColorStop(0, `rgba(56,120,180,${Math.abs(tilt) * 0.5})`); gr.addColorStop(1, 'rgba(56,120,180,0)'); ctx.fillStyle = gr; ctx.fillRect(-S2.a - 200, -S2.b - 20, S2.a * 2 + 400, S2.b * 2 + 40); }   // agua que se acumula en el lado bajo
+    ctx.fillStyle = '#86603a'; ctx.fillRect(-A2 - 40, -B2 - 220, A2 * 2 + 80, B2 * 2 + 240);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let x = -A2; x < A2; x += 34) ctx.fillRect(x, -B2 - 220, 2, B2 * 2 + 240);   // tablones a lo largo
+    for (let x = -A2, c2 = 0; x < A2; x += 34, c2++) for (let y = -B2 - 220 + (c2 % 3) * 110; y < B2; y += 330) ctx.fillRect(x, y, 34, 2);
+    ctx.fillStyle = 'rgba(147,197,253,.12)'; for (let k = 0; k < 30; k++) { const px = ((k * 137) % (A2 * 2)) - A2, py = ((k * 211) % (B2 * 2)) - B2; ctx.beginPath(); ctx.ellipse(px, py, 8, 26, 0, 0, TAU); ctx.fill(); }   // charcos
+    // luz y sombra según la inclinación; el agua se acumula en el lado bajo
+    if (Math.abs(tilt) > 0.02) {
+      const gx = tilt > 0 ? A2 : -A2, gr = ctx.createLinearGradient(gx, 0, -gx, 0); gr.addColorStop(0, `rgba(30,90,150,${Math.abs(tilt) * 0.55})`); gr.addColorStop(0.35, `rgba(0,0,0,${Math.abs(tilt) * 0.15})`); gr.addColorStop(1, `rgba(255,240,200,${Math.abs(tilt) * 0.12})`);
+      ctx.fillStyle = gr; ctx.fillRect(-A2 - 40, -B2 - 220, A2 * 2 + 80, B2 * 2 + 240);
+      ctx.strokeStyle = `rgba(224,242,254,${Math.abs(tilt) * 0.6})`; ctx.lineWidth = 3; for (let y = -B2; y < B2; y += 50) { ctx.beginPath(); ctx.moveTo(gx - Math.sign(tilt) * (20 + Math.sin(game.t * 4 + y) * 10), y); ctx.lineTo(gx - Math.sign(tilt) * 60, y + 20); ctx.stroke(); }
+    }
+    // camarote del capitán en la popa
+    ctx.fillStyle = '#5b3a1a'; ctx.fillRect(-A2 * 0.55, B2 - 260, A2 * 1.1, 260); ctx.fillStyle = '#3f2a14'; for (let x = -A2 * 0.55; x < A2 * 0.55; x += 28) ctx.fillRect(x, B2 - 260, 3, 260);
+    ctx.fillStyle = 'rgba(250,204,21,.65)'; for (const wx of [-200, -80, 40, 160]) ctx.fillRect(wx, B2 - 30, 40, 18);   // ventanas iluminadas
+    ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 6; ctx.strokeRect(-A2 * 0.55, B2 - 260, A2 * 1.1, 260);
     ctx.restore();
     ctx.strokeStyle = '#a16207'; ctx.lineWidth = 5; ctx.setLineDash([2, 22]); hull(); ctx.stroke(); ctx.setLineDash([]);   // barandilla
-    ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(S2.a + 150, 0); ctx.lineTo(S2.a + 420, -10); ctx.stroke();   // bauprés
+    ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, -B2 - 190); ctx.lineTo(0, -B2 - 460); ctx.stroke();   // bauprés
+    ctx.fillStyle = '#ca8a04'; ctx.beginPath(); ctx.ellipse(0, -B2 - 200, 18, 34, 0, 0, TAU); ctx.fill();   // mascarón de proa
     ctx.restore();
-    const W2 = game.swell;   // la ola
-    if (W2) { if (W2.warn > 0) { ctx.fillStyle = `rgba(147,197,253,${0.25 + 0.2 * Math.sin(game.t * 20)})`; ctx.fillRect(W2.dir > 0 ? S2.x - S2.a - 120 : S2.x + S2.a + 40, S2.y - S2.b, 80, S2.b * 2); }
-      else { const g2 = ctx.createLinearGradient(W2.x - 110 * W2.dir, 0, W2.x + 40 * W2.dir, 0); g2.addColorStop(0, 'rgba(30,90,150,0)'); g2.addColorStop(0.7, 'rgba(96,165,250,.75)'); g2.addColorStop(1, 'rgba(240,249,255,.95)'); ctx.fillStyle = g2; ctx.fillRect(Math.min(W2.x - 110 * W2.dir, W2.x + 40 * W2.dir), S2.y - S2.b - 60, 150, S2.b * 2 + 120); } }
     ctx.restore();
   }
 }
@@ -8064,7 +8061,27 @@ function drawMapSky(cx, cy) {
     }
     ctx.restore();
   }
-  if (curBiome === 'barco') {
+  if (curBiome === 'barco') {   // velas, cofa y bandera: cuanto más altas, más se desplazan hacia el lado al que se inclina el barco
+    const tilt = game.tilt || 0;
+    for (const o of props) {
+      if (o.kind !== 'mast') continue;
+      const main = Math.abs(o.y - SHIP.y - 320) < 5, x0 = o.x - cx, y0 = o.y - cy; if (y0 < -400 || y0 > VH + 400) continue;
+      const lean = tilt * 45, x = x0 + lean;
+      ctx.save(); ctx.strokeStyle = 'rgba(214,211,209,.45)'; ctx.lineWidth = 1.5; for (const sx of [-1, 1]) for (const dy of [-120, 120]) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x0 + sx * (SHIP.a * 0.9), y0 + dy); ctx.stroke(); }   // cabos a las bordas
+      ctx.globalAlpha = 0.62; const W2 = main ? 380 : 320, bulge = 46 + Math.sin(game.t * 2 + o.y) * 6;
+      ctx.fillStyle = '#e7e5e4'; ctx.beginPath(); ctx.moveTo(x - W2, y0 - 10); ctx.quadraticCurveTo(x, y0 - 10 - bulge, x + W2, y0 - 10); ctx.lineTo(x + W2, y0 + 12); ctx.quadraticCurveTo(x, y0 + 12 - bulge * 0.8, x - W2, y0 + 12); ctx.closePath(); ctx.fill();   // vela hinchada por el viento
+      ctx.strokeStyle = 'rgba(120,113,108,.8)'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - W2 - 10, y0 + 8, W2 * 2 + 20, 8);   // verga
+      if (main) {   // cofa y bandera pirata en lo más alto
+        const xt = x0 + tilt * 70; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(xt + 6, y0 + 6, 26, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#7c4a2d'; ctx.beginPath(); ctx.arc(xt, y0, 26, 0, TAU); ctx.fill(); ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#5b3a1a'; ctx.beginPath(); ctx.arc(xt, y0, 9, 0, TAU); ctx.fill();
+        const wv = game.t * 6; ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.moveTo(xt, y0 - 4); for (let k = 0; k <= 8; k++) ctx.lineTo(xt + 10 + k * 9, y0 - 4 + Math.sin(wv + k * 0.8) * 5 + 8 * (tilt > 0 ? 0 : 0)); for (let k = 8; k >= 0; k--) ctx.lineTo(xt + 10 + k * 9, y0 + 40 + Math.sin(wv + k * 0.8) * 5); ctx.closePath(); ctx.fill();
+        const fx = xt + 46, fy = y0 + 18 + Math.sin(wv + 4) * 5; ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(fx, fy - 3, 7, 0, TAU); ctx.fill(); ctx.fillRect(fx - 4, fy + 2, 8, 5); ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(fx - 2.5, fy - 3, 1.8, 0, TAU); ctx.arc(fx + 2.5, fy - 3, 1.8, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(fx - 11, fy + 4); ctx.lineTo(fx + 11, fy + 12); ctx.moveTo(fx + 11, fy + 4); ctx.lineTo(fx - 11, fy + 12); ctx.stroke();   // calavera y huesos
+      }
+      ctx.restore();
+    }
+    for (const [lx, ly] of [[-SHIP.a * 0.8, -400], [SHIP.a * 0.8, -400], [-SHIP.a * 0.8, 500], [SHIP.a * 0.8, 500]]) { const x = SHIP.x + lx - cx + tilt * 15, y = SHIP.y + ly - cy; const gl = ctx.createRadialGradient(x, y, 0, x, y, 60); gl.addColorStop(0, 'rgba(253,186,116,.45)'); gl.addColorStop(1, 'rgba(253,186,116,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 60, 0, TAU); ctx.fill(); ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); }   // faroles
     ctx.save(); ctx.strokeStyle = 'rgba(191,219,254,.35)'; ctx.lineWidth = 1.2;
     for (let k = 0; k < 90; k++) { const x = ((k * 97 + game.t * 300) % (VW + 100)) - 50, y = ((k * 53 + game.t * 900) % (VH + 60)) - 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 22); ctx.stroke(); }
     ctx.restore();
@@ -8260,15 +8277,15 @@ const LAYOUTS = {
   // ---------- Barco en la tormenta: mástiles, cañones en las bordas, timón en la popa
   barco(K) {
     const S2 = SHIP;
-    for (const dx of [-800, 320, 980]) { K.put('mast', S2.x + dx, S2.y, { s: 1.1, safe: 0 }); K.put('ropecoil', S2.x + dx - 60, S2.y + 90, { safe: 0 }); }
-    K.put('helm', S2.x - 1150, S2.y, { safe: 0 });
-    for (let dx = -1000; dx <= 1050; dx += 230) {
-      const h = S2.b * Math.sqrt(Math.max(0, 1 - (dx / S2.a) ** 2)) - 60;
-      if (h < 120) continue;
-      K.put('cannon', S2.x + dx, S2.y - h, { rot: -Math.PI / 2, safe: 0 }); K.put('cannon', S2.x + dx, S2.y + h, { rot: Math.PI / 2, safe: 0 });
+    for (const dy of [-760, 320, 880]) { K.put('mast', S2.x, S2.y + dy, { s: 1.1, safe: 0 }); K.put('ropecoil', S2.x + 70, S2.y + dy + 70, { safe: 0 }); }
+    K.put('helm', S2.x, S2.y + 1080, { safe: 0 });
+    for (let dy = -980; dy <= 900; dy += 220) {
+      const h = S2.a * Math.sqrt(Math.max(0, 1 - (dy / S2.b) ** 2)) - 60; if (h < 140) continue;
+      K.put('cannon', S2.x - h, S2.y + dy, { rot: Math.PI, safe: 0 }); K.put('cannon', S2.x + h, S2.y + dy, { rot: 0, safe: 0 });
     }
-    for (const [dx, dy] of [[-500, -250], [-450, 260], [650, -230], [700, 250], [-1000, -150], [-950, 170]]) { K.blob('barrel', S2.x + dx, S2.y + dy, 70, 3); K.blob('crate', S2.x + dx + 60, S2.y + dy, 60, 2); }
+    for (const [dx, dy] of [[-260, -420], [250, -380], [-280, 620], [270, 600], [-200, -980], [190, 1000]]) { K.blob('barrel', S2.x + dx, S2.y + dy, 60, 3); K.blob('crate', S2.x + dx, S2.y + dy + 70, 50, 2); }
   },
+
   // ---------- Colegio de magia: gran comedor en el centro, bibliotecas, estandartes y cuadros en las paredes
   hogwarts(K) {
     const cx2 = K.W / 2, cy2 = K.H / 2;
