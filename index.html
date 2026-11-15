@@ -870,6 +870,17 @@ const CHARS = [
     bars: [0.8, 0.8, 0.85, 0.75], hp: 140, speed: 240, r: 16, dmg: 22, fireRate: 2.6, reach: 74, arc: 1.3, knock: 22,
     ability: { name: 'Pose épica', cd: 7, desc: 'Haces una pose legendaria durante 0,8 s: nada te hace daño, ganas mucha aura y sueltas una onda que empuja y aturde a todos los de alrededor.' },
     ult: { name: 'Aura infinita', desc: '10 s con el aura al máximo: llamas moradas que queman a los que se acercan, vas más rápido y cada golpe lanza una onda de aura hacia delante.' } },
+  { id: 'tusk', name: 'Tusk', weapon: 'Uñas giratorias', kind: 'gun', color: '#f472b6', body: '#1e293b', bullet: '#fbcfe8', bstyle: 'tnail', sound: 'dart',
+    desc: 'Jinete rubio con gorro que no puede andar y lucha a caballo. Su espíritu, Tusk, hace girar sus uñas y las dispara como balas. Evoluciona en 4 actos durante la partida según los enemigos que eliminas.',
+    bars: [0.65, 0.95, 0.8, 0.9], hp: 105, speed: 255, r: 15, dmg: 15, fireRate: 4.5, mag: 10, reload: 1.3, bulletSpeed: 900, spread: 0.03,
+    pellets: 1, pierce: 0, range: 650, bulletSize: 5, knock: 5,
+    ability: { name: 'Ráfaga de uñas / Agujero', cd: 6, desc: 'Acto 1 y 2: disparas las 10 uñas a la vez en abanico. Acto 3 y 4: además te disparas a ti mismo a través del agujero y apareces donde apuntas sin recibir daño.' },
+    ult: { name: 'Rotación dorada / infinita', desc: 'Actos 1-3: una uña dorada enorme que lo atraviesa todo. Acto 4: aparece Tusk ACT 4 durante 8 s con la rotación infinita: una uña que persigue enemigo tras enemigo sin parar mientras Tusk golpea a todos los que se acercan.' } },
+  { id: 'gyro', name: 'Gyro', weapon: 'Bolas de acero', kind: 'boomer', color: '#4ade80', body: '#0f766e', bstyle: 'sball', sound: 'boomer',
+    desc: 'Médico jinete con sombrero verde, melena rubia y dientes de oro. Lanza bolas de acero que giran: golpean a la ida y a la vuelta y retuercen a los enemigos, dejándolos aturdidos un momento.',
+    bars: [0.75, 0.9, 0.85, 0.7], hp: 125, speed: 250, r: 16, dmg: 22, fireRate: 1.5, projSpeed: 640, range: 400, bulletSize: 9, knock: 10,
+    ability: { name: 'Ondas de rotación', cd: 8, desc: 'Lanzas una bola al suelo donde apuntas: suelta 3 ondas de vibración que dañan y aturden. La rotación también te cura un poco.' },
+    ult: { name: 'Ball Breaker', desc: 'Una bola enorme con la rotación perfecta del rectángulo áureo avanza lentamente: lo destroza todo a su paso y deja a los enemigos envejecidos y muy lentos.' } },
 ];
 
 // =============================================================== mejoras propias de cada personaje
@@ -1160,6 +1171,8 @@ Object.assign(LEGENDARY, {
   verde:   { id: 'leg', name: 'El más fuerte', desc: 'Empiezas siempre medio enfadado y tu enfado da el doble de fuerza.', apply: () => { P.iraBase = 50; P.iraPow = 2; } },
   sonrisa: { id: 'leg', name: 'Señor de la humanidad', desc: 'Llamas 2 súbditos más, duran el doble y tu sonrisa crece el doble de rápido.', apply: () => { P.subExtra = 2; P.subLong = 2; P.grinFast = 2; } },
   aura:    { id: 'leg', name: 'Aura eterna', desc: 'Empiezas con 50 de aura, nunca la pierdes y el aura da el doble de daño.', apply: () => { P.auraBase = 50; P.aura = Math.max(P.aura || 0, 50); P.auraPow = 2; } },
+  tusk:    { id: 'leg', name: 'Rotación infinita', desc: 'Empiezas directamente en el acto 2 y los agujeros duran el doble.', apply: () => { P.tuskKills = Math.max(P.tuskKills || 0, 40); P.holeLong = 2; } },
+  gyro:    { id: 'leg', name: 'Escaneo', desc: 'Lanzas 2 bolas a la vez y aturden el doble de tiempo.', apply: () => { P.boomerCount += 1; P.spinStun = 2; } },
   furia:   { id: 'leg', name: 'Alfa', desc: 'Escupes 3 bolas de plasma a la vez y el vuelo dura el doble.', apply: () => { P.extraProj += 2; P.flyLongF = 2; } },
 });
 Object.assign(PERKS, {
@@ -1197,6 +1210,16 @@ Object.assign(PERKS, {
     { id: 'casco', name: 'Cascos de hierro', max: 3, desc: '+25 % de daño de los golpes.', apply: () => { P.wDmg += 0.25; } },
     { id: 'farm', name: 'Farmeo intensivo', max: 2, desc: 'Ganas aura un 50 % más rápido.', apply: () => { P.auraFast = (P.auraFast || 1) + 0.5; } },
     { id: 'pose', name: 'Pose ensayada', max: 2, desc: 'La pose épica se recarga un 25 % antes y su onda llega más lejos.', apply: () => { P.abCdMult *= 0.75; P.poseBig = (P.poseBig || 1) + 0.3; } },
+  ],
+  tusk: [
+    { id: 'uña', name: 'Uñas afiladas', max: 3, desc: '+25 % de daño de las uñas.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'giro', name: 'Más rotación', max: 2, desc: 'Evolucionas al siguiente acto un 30 % antes.', apply: () => { P.actFast = (P.actFast || 1) * 1.3; } },
+    { id: 'aguj', name: 'Agujeros hambrientos', max: 2, desc: 'Los agujeros son un 50 % más rápidos y hacen más daño.', apply: () => { P.holeMult = (P.holeMult || 1) + 0.5; } },
+  ],
+  gyro: [
+    { id: 'bola', name: 'Acero pulido', max: 3, desc: '+25 % de daño de las bolas.', apply: () => { P.wDmg += 0.25; } },
+    { id: 'doble', name: 'Dos bolas', max: 1, desc: 'Lanzas 1 bola más cada vez.', apply: () => { P.boomerCount += 1; } },
+    { id: 'med', name: 'Medicina de la rotación', max: 2, desc: 'Las ondas de rotación curan el doble.', apply: () => { P.spinHeal = (P.spinHeal || 1) + 1; } },
   ],
   furia: [
     { id: 'plasma', name: 'Plasma caliente', max: 3, desc: '+25 % de daño del plasma.', apply: () => { P.wDmg += 0.25; } },
@@ -1713,6 +1736,7 @@ function initPlayerExtras(Q) {
   if (Q.c.id === 'verde') Q.ira = 0;
   if (Q.c.id === 'sonrisa') Q.grin = 0;
   if (Q.c.id === 'aura') Q.aura = Q.auraBase || 0;
+  if (Q.c.id === 'tusk') { Q.tuskKills = Q.tuskKills || 0; Q.act = 1; }
 }
 
 // =============================================================== pantallas
@@ -1728,7 +1752,7 @@ const PRICES = { recluta: 0, escopetera: 0, mago: 0, rockera: 300, mono: 300, ch
   respiro: 900, capitan: 950, verdugo: 1000, huesos: 900, karateka: 900, minero: 950,
   taladro: 1000, caos: 950, come: 850, remolino: 850, espartano: 1050, hermano: 1050, cazaespectros: 950,
   coloso: 1600, conejo: 850, aventurero: 900, perrito: 950, gema: 950, arrendajo: 850, mapache: 850,
-  omni: 1200, garras: 1000, rayo: 950, esponja: 850, verde: 1200, furia: 1100, sonrisa: 1100, aura: 1000 };
+  omni: 1200, garras: 1000, rayo: 950, esponja: 850, verde: 1200, furia: 1100, sonrisa: 1100, aura: 1000, tusk: 1200, gyro: 1050 };
 function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -2534,6 +2558,7 @@ function shootGun() {
   if (c.id === 'cazaespectros') return protonBeam();
   if (c.id === 'gema') return shieldThrow();
   if (c.id === 'sonrisa' && P.trueForm > 0) return monsterSwipe();
+  if (c.id === 'tusk') return tuskShot();
   if (c.id === 'verdugo' && P.berserk > 0) return berserkPunch();
   if (P.fireCd > 0) return false;
   if (c.id === 'mancha' && !P.paintStorm) {   // gasta pintura del tanque
@@ -2615,7 +2640,7 @@ function throwBoomer() {
     const a = P.angle + (n > 1 ? (i - (n - 1) / 2) * 0.32 : 0);
     bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, c.projSpeed, c.dmg * P.wDmg, {
       life: 4, hitsLeft: 999, r: c.bulletSize, color: c.color, knock: c.knock, boomer: true, range: c.range, dist: 0,
-      style: c.bstyle, poison: P.poison });
+      style: c.bstyle, poison: P.poison, spinHit: c.id === 'gyro' ? 1 : 0 });
   }
   stats.shots++;
   P.recoil = 1;
@@ -3002,6 +3027,10 @@ function useAbility() {
   } else if (id === 'verde') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 430) / d;
     P.jump = { t: 0.7, total: 0.7, sx: P.x, sy: P.y, tx: clamp(P.x + dx * k2, P.r, WORLD.w - P.r), ty: clamp(P.y + dy * k2, P.r, WORLD.h - P.r) }; sfx('whistle');
+  } else if (id === 'tusk') {
+    tuskAbility();
+  } else if (id === 'gyro') {
+    gyroAbility();
   } else if (id === 'sonrisa') {
     const n = 3 + (P.subExtra || 0);
     for (let k = 0; k < n; k++) { const a = P.angle + (k - (n - 1) / 2) * 0.7, x = P.x + Math.cos(a) * 60, y = P.y + Math.sin(a) * 60; later(k * 0.12, () => spawnSubdito(x, y)); }
@@ -3206,6 +3235,10 @@ function useUlt() {
     coneHit(R, 1.6, 200 * P.wDmg, 260, false).forEach(e => stun(e, 2));
     slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.6, range: R, t: 0, life: 0.5, style: 'shock', color: '#86efac' });
     addText(P.x, P.y - 50, '¡¡CLAP!!', '#bbf7d0', 26, true, 0.8); game.shake = 25; game.flash = 0.2; sfx('boom'); sfx('punch');
+  } else if (id === 'tusk') {
+    tuskUlt();
+  } else if (id === 'gyro') {
+    gyroUlt();
   } else if (id === 'sonrisa') {   // forma verdadera: un monstruo de más de tres metros
     P.trueForm = 9; P.grin = 1; banner('Forma verdadera', 'Ya no sonríe por fuera'); game.shake = 16; game.flash = 0.25;
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 320 * 320) stun(e, 1.6);
@@ -4208,6 +4241,7 @@ function updateCharExtras(dt) {
     if (P.moving || P.rush) { P.ramT = (P.ramT || 0) - dt; if (P.ramT <= 0) { P.ramT = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 8) ** 2) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; onHit(e, (P.champ > 0 ? 60 : P.drive > 0 ? P.c.dmg : 14) * P.wDmg * (P.ramPow || 1), dx / d, dy / d, P.drive > 0 ? 70 : 40); if (P.champ > 0) explosionAt(e.x, e.y, 30 * P.wDmg, 60, '#f97316', true); } } }
   }
   if (P.c.id === 'verde') { P.ira = Math.max(P.iraBase || 0, (P.ira || 0) - 3 * dt); }
+  if (P.c.id === 'tusk') tuskTick(dt);
   if (P.c.id === 'sonrisa') {   // si nadie le toca, la sonrisa crece
     P.grin = Math.min(1, (P.grin || 0) + dt / 7 * (P.grinFast || 1));
     if (P.trueForm > 0) { P.trueForm -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-20, 20), y: P.y + rand(-20, 20), vx: 0, vy: -40, t: 0, life: 0.5, color: '#7f1d1d', size: 4 }); if (P.trueForm <= 0) { P.trueForm = 0; addText(P.x, P.y - 50, 'Vuelve a sonreír', '#fde047', 14, true, 1); } }
@@ -4417,6 +4451,79 @@ function auraPose() {
   for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: R - k * 40, t: 0, life: 0.5 + k * 0.1, color: k === 1 ? '#f8fafc' : '#c084fc' });
   for (let k = 0; k < 24; k++) { const a = k * TAU / 24; particles.push({ x: P.x, y: P.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, t: 0, life: 0.45, color: k % 2 ? '#e9d5ff' : '#a855f7', size: 4 }); }
   addText(P.x, P.y - 56, '✦ AURA ✦', '#f5d0fe', 22, true, 1); game.shake = Math.max(game.shake, 6); sfx('jackpot');
+}
+// ---- Tusk: 4 actos que evolucionan durante la partida
+const ACTS = [0, 40, 120, 260];
+function tuskAct() { const k = (P.tuskKills || 0) * (P.actFast || 1); return k >= ACTS[3] ? 4 : k >= ACTS[2] ? 3 : k >= ACTS[1] ? 2 : 1; }
+function tuskKill() {
+  P.tuskKills = (P.tuskKills || 0) + 1; const a = tuskAct();
+  if (a > (P.act || 1)) {
+    P.act = a; banner(`¡Tusk ACT ${a}!`, ['', '', 'Las uñas dejan agujeros que persiguen', 'Puedes dispararte a través del agujero', 'Rotación infinita desbloqueada'][a]);
+    for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 160 - k * 40, t: 0, life: 0.6, color: k % 2 ? '#fbcfe8' : '#f472b6' }); game.flash = 0.2; sfx('jackpot');
+  }
+}
+function tuskNail(a, opt) {
+  const act = P.act || 1, m = [1, 1, 1.25, 1.5, 2][act];
+  bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, P.c.bulletSpeed * (act >= 4 ? 1.15 : 1), P.c.dmg * m * P.wDmg, Object.assign({ life: 0.75, hitsLeft: act >= 3 ? 2 : 1, r: 5 + act * 0.6, color: act >= 4 ? '#fde047' : '#fbcfe8', knock: 5, style: 'tnail', tusk: act, homing: act >= 4 ? 4 : 0 }, opt || {}));
+}
+function tuskShot() {
+  if (P.fireCd > 0) return false;
+  if (P.reloading) return false;
+  if (P.ammo <= 0) { startReload(); return false; }
+  P.ammo--; P.fireCd = 1 / (P.c.fireRate * P.rateMult * rateBonus());
+  tuskNail(P.angle + rand(-0.03, 0.03));
+  stats.shots++; P.recoil = 1; sfx('dart');
+  return true;
+}
+function spawnHole(x, y, act) {   // el agujero de la uña: se mueve por el suelo persiguiendo a un enemigo
+  if (zones.filter(z => z.type === 'thole' && z.o === P).length > 14) return;
+  zones.push({ type: 'thole', x, y, r: 16 + act * 2, t: 0, life: 3 * (P.holeLong || 1), tick: 0, act, sp: 230 * (P.holeMult || 1), dmgH: (10 + act * 4) * P.wDmg * (P.holeMult || 1) });
+}
+function tuskAbility() {
+  const act = P.act || 1;
+  if (act >= 3) {   // se dispara a sí mismo a través del agujero
+    const m = mouseWorld(), dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy) || 1, L = Math.min(380, d);
+    let tx = P.x + dx / d * L, ty = P.y + dy / d * L; for (let k = 0; k < 20 && obstacleAt(tx, ty); k++) { tx -= dx / d * 18; ty -= dy / d * 18; }
+    spawnHole(P.x, P.y, act); burst(P.x, P.y, '#f472b6', 14, 200, 3);
+    P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.8);
+    for (let k = 0; k < 3; k++) spawnHole(P.x + rand(-20, 20), P.y + rand(-20, 20), act);
+    rings.push({ x: P.x, y: P.y, r: 0, max: 90, t: 0, life: 0.4, color: '#f472b6' }); sfx('dash');
+  }
+  const n = 10; for (let k = 0; k < n; k++) tuskNail(P.angle + (k - (n - 1) / 2) * 0.09);
+  P.ammo = magSize(); P.reloading = false; P.recoil = 1; sfx('throw');
+}
+function tuskUlt() {
+  const act = P.act || 1;
+  if (act < 4) {
+    bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 700, 160 * P.wDmg * (1 + act * 0.25), { life: 1.6, hitsLeft: 999, r: 18, color: '#fde047', knock: 40, style: 'tnail', gold: 1, tusk: act >= 2 ? act : 0, endBoom: { r: 140, dmg: 120 } });
+    banner('¡Rotación dorada!', ''); game.shake = 10; sfx('beam', 0.6);
+  } else {
+    P.inf4 = 8; P.oraT = 0; banner('¡TUSK ACT 4!', 'Rotación infinita'); game.flash = 0.35; game.shake = 16;
+    bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 620, 400 * P.wDmg, { life: 8, hitsLeft: 9999, r: 14, color: '#fde047', knock: 30, style: 'tnail', gold: 1, infinite: 1, homing: 9, tusk: 4 });
+    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 400 - k * 80, t: 0, life: 0.7, color: k % 2 ? '#fde047' : '#f472b6' }); sfx('nuke'); sfx('jackpot');
+  }
+}
+function tuskTick(dt) {
+  if (P.inf4 > 0) {   // Tusk ACT 4: ráfaga de puñetazos ORA alrededor
+    P.inf4 -= dt; P.oraT -= dt;
+    if (P.oraT <= 0) { P.oraT = 0.12; const hits = coneHit(120, 2.2, 22 * P.wDmg, 18, false); if (hits.length && Math.random() < 0.5) addText(P.x + Math.cos(P.angle) * 70 + rand(-20, 20), P.y + Math.sin(P.angle) * 70 + rand(-20, 20), 'ORA', '#fde047', 15, true, 0.4); if (hits.length) sfx('punch'); }
+    if (P.inf4 <= 0) P.inf4 = 0;
+  }
+}
+// ---- Gyro: bolas de acero que giran
+function gyroAbility() {
+  const m = mouseWorld(), dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy) || 1, L = Math.min(420, d), x = P.x + dx / d * L, y = P.y + dy / d * L;
+  P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.08 * (P.spinHeal || 1)); addText(P.x, P.y - 40, '+ rotación', '#86efac', 13, true, 0.7);
+  for (let k = 0; k < 3; k++) later(0.15 + k * 0.35, () => {
+    const R = 110 + k * 45;
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { damageEnemy(e, 38 * P.wDmg); stun(e, 0.6 * (P.spinStun || 1)); }
+    for (let j = 0; j < 2; j++) rings.push({ x, y, r: 0, max: R - j * 18, t: 0, life: 0.45, color: j ? '#bbf7d0' : '#4ade80' }); game.shake = Math.max(game.shake, 4); sfx('boom');
+  });
+  markers.push({ x, y, t: 0, life: 0.15, r: 30, color: '#4ade80', coin: false }); sfx('throw');
+}
+function gyroUlt() {
+  bulletOut(P.x + Math.cos(P.angle) * 30, P.y + Math.sin(P.angle) * 30, P.angle, 240, 140 * P.wDmg, { life: 4, hitsLeft: 9999, r: 42, color: '#facc15', knock: 50, style: 'bbreak', slow: 3, spinHit: 1, endBoom: { r: 220, dmg: 260 } });
+  banner('¡Ball Breaker!', 'Rotación del rectángulo áureo'); game.shake = 12; sfx('nuke');
 }
 // diablillos del círculo infernal (luchan solos, como aliados)
 const IMP = { id: 'diablillo', name: 'Diablillo', kind: 'melee', style: 'claw', color: '#f97316', body: '#b91c1c', r: 10, hp: 45, speed: 255, dmg: 12, fireRate: 2.4, reach: 46, arc: 1.9, knock: 6 };
@@ -5442,6 +5549,7 @@ function killEnemy(e) {
   P.ult = Math.min(1, P.ult + (boss ? 0.5 : 1 / (ULT_KILLS * (1 + 0.35 * P.ults))) * P.ultMult * (P.c.id === 'pilota' && !P.mechOn ? 2.2 * (P.mechCallFast || 1) : 1));
   if (P.c.id === 'psiquico' && !boss) addEmo(0.8);
   if (P.c.id === 'minero') minerKill(boss, e.elite);
+  if (P.c.id === 'tusk') tuskKill();
   if (P.c.id === 'taladro') { const before = Math.floor((P.spiral || 0) / 50); P.spiral = (P.spiral || 0) + (boss ? 20 : 1) * (P.spiralRate || 1) * (P.spiralInf ? 2 : 1); if (Math.floor(P.spiral / 50) > before && (P.spiral < 525 || P.spiralInf)) addText(P.x, P.y - 50, '¡Poder espiral!', '#4ade80', 16, true, 0.9); }
   if (P.c.id === 'remolino') { P.fruit = (P.fruit || 0) + (boss ? 10 : 1) * (P.maskFast || 1); const need = P.fruitNeed || 30; while (P.fruit >= need) { P.fruit -= need; gainMask(); } }
   if (P.berserk > 0) P.hp = Math.min(P.maxHp, P.hp + 4);
@@ -6315,6 +6423,8 @@ function updateOwnedBullets(dt, Q) {
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;
         onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null);
         burst(b.x, b.y, b.style === 'ink' ? '#111' : b.color, 2, 120, 2);
+        if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1)); e.slow = Math.max(e.slow || 0, 1); }
+        if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }
         b.hitsLeft--;
         if (b.hitsLeft <= 0) { b.dead = true; if (b.paint) paintSplat(e.x, e.y, rand(22, 30)); break; }
         if (b.homing) b.target = null;
@@ -6360,6 +6470,12 @@ function updateOwnedZones(dt, Q) {
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.1; beamDamage(z.x, z.y, z.ang, 1000, 64, 170 * 0.1 * P.wDmg, true); }
       if (!z.fired) { z.fired = true; game.shake = Math.max(game.shake, 8); sfx('beam', z.life - z.charge); }
+    }
+    if (z.type === 'thole') {   // agujero de Tusk: se arrastra por el suelo hasta un enemigo y lo perfora
+      if (!z.tgt || z.tgt.dead) z.tgt = nearestEnemy(z.x, z.y, 500);
+      if (z.tgt) { const dx = z.tgt.x - z.x, dy = z.tgt.y - z.y, d = Math.hypot(dx, dy) || 1; z.x += dx / d * Math.min(d, z.sp * dt); z.y += dy / d * Math.min(d, z.sp * dt); }
+      z.tick -= dt;
+      if (z.tick <= 0) { z.tick = 0.2; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { damageEnemy(e, z.dmgH); e.slow = Math.max(e.slow || 0, 0.4); } }
     }
     if (z.type === 'pball') {   // bola de plasma: atrapa al primer enemigo y explota
       if (!z.cap) {
@@ -8394,6 +8510,11 @@ function drawZone(z, cx, cy) {
     const a2 = Math.min(1, z.t, (z.life - z.t)) * 0.45;
     ctx.fillStyle = `rgba(226,232,240,${a2})`; ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 80; k++) { const px2 = ((k * 137 + game.t * 600) % (VW + 50)) - 25, py2 = ((k * 251 + game.t * 220 + k * k) % (VH + 50)) - 25; ctx.fillRect(px2, py2, 3, 3); }
+  } else if (z.type === 'thole') {   // agujero negro con borde de estrellas rosas que gira
+    ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(z.t * 9);
+    const g = ctx.createRadialGradient(0, 0, 1, 0, 0, z.r); g.addColorStop(0, '#000'); g.addColorStop(0.7, '#1e1b4b'); g.addColorStop(1, 'rgba(244,114,182,.0)'); ctx.fillStyle = g; circle(0, 0, z.r * 1.15); ctx.fill();
+    ctx.strokeStyle = z.act >= 4 ? '#fde047' : '#f472b6'; ctx.lineWidth = 2; ctx.beginPath(); for (let a = 0; a < 9; a += 0.25) { const rr = a / 9 * z.r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.stroke();
+    ctx.fillStyle = '#fbcfe8'; for (let k = 0; k < 5; k++) { const a = k * TAU / 5; ctx.save(); ctx.translate(Math.cos(a) * z.r, Math.sin(a) * z.r); ctx.beginPath(); for (let j = 0; j < 10; j++) { const aa = j * Math.PI / 5, rr = j % 2 ? 1.5 : 3.6; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
   } else if (z.type === 'pball') {
     ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(x, y, 2, x, y, 32); g.addColorStop(0, '#f0fdf4'); g.addColorStop(0.35, 'rgba(74,222,128,.95)'); g.addColorStop(1, 'rgba(22,163,74,0)'); ctx.fillStyle = g; circle(x, y, 32); ctx.fill();
@@ -9569,6 +9690,18 @@ Object.assign(HEROES, {
 // color de los puños de cada personaje (los puñetazos y brazos estirados se dibujan de su color)
 // ---------- rediseños: Paragón, Paladín y Cibernético
 Object.assign(HEROES, {
+  tusk: { head: '#fde68a', suit: '#1e293b', line: '#92400e', fist: '#fcd9b6',   // jinete rubio con gorro negro de estrellas, a caballo, con su espíritu Tusk al lado
+    back(g) { drawHorse(g, '#c69c6d', '#5b3a1a', '#3f2a14'); drawTusk(g); },
+    weapon(g) { const b = g.rc * 3; hhand(12 - b, g.r * 0.55, '#fcd9b6', '#c08457', 4); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(17 - b, g.r * 0.55, 3 + g.rc * 3, 'rgba(244,114,182,.6)'); ctx.restore(); hhand(8, -g.r * 0.7, '#fcd9b6', '#c08457', 4); },
+    top(g) { const r = g.r; hair(r, '#fcd34d', 1.1); hcirc(-r * 0.25, 0, r * 0.68, '#111827', '#000', 1.2); hell(r * 0.35, 0, r * 0.2, r * 0.6, 0, '#1f2937', '#000', 1);   // gorro con visera
+      for (const [sx, sy] of [[-r * 0.4, -r * 0.25], [-r * 0.15, r * 0.25], [-r * 0.55, r * 0.2]]) { ctx.save(); ctx.translate(sx, sy); ctx.fillStyle = '#fde047'; ctx.beginPath(); for (let k = 0; k < 10; k++) { const aa = k * Math.PI / 5, rr = k % 2 ? 1.3 : 3; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); } },
+    face(g) { heyes(g.r, g.o, '#1d4ed8', 2, 0.72, 0.32); } },
+  gyro: { head: '#fcd9b6', suit: '#0f766e', line: '#134e4a', fist: '#fcd9b6',   // sombrero verde, melena rubia, dientes de oro y bolas de acero, a caballo
+    back(g) { drawHorse(g, '#3f2a1d', '#1c1917', '#0c0a09'); const r = g.r; for (const s2 of [-1, 1]) hpoly([[-r * 0.2, s2 * r * 0.5], [-r * 1.5, s2 * r * 0.8], [-r * 1.6, s2 * r * 0.3], [-r * 0.6, s2 * r * 0.15]], '#fcd34d', '#a16207', 1); },   // melena
+    weapon(g) { const b = g.rc * 5, thrown = g.o.thrown; hhand(10 - b, g.r * 0.7, '#fcd9b6', '#c08457', 4); if (!thrown) { hcirc(15 - b, g.r * 0.7, 5, '#22c55e', '#14532d', 1.2); ctx.strokeStyle = '#064e3b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(15 - b, g.r * 0.7, 3, g.t * 20, g.t * 20 + 2); ctx.stroke(); } hhand(8, -g.r * 0.7, '#fcd9b6', '#c08457', 4); },
+    top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 1.05, '#16a34a', '#14532d', 1.5); hcirc(-r * 0.15, 0, r * 0.62, '#22c55e', '#14532d', 1.2); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; circle(-r * 0.15, 0, r * 0.62); ctx.stroke();   // sombrero verde
+      ctx.fillStyle = '#facc15'; ctx.font = `bold ${Math.round(r * 0.4)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(-r * 0.15, 0); ctx.rotate(Math.PI / 2); ctx.fillText('GO', 0, 0); ctx.restore(); },
+    face(g) { const r = g.r; for (const s2 of [-1, 1]) hcirc(r * 0.72, s2 * r * 0.3, 1.8, '#0f766e'); hrect(r * 0.86, -r * 0.25, 3, r * 0.5, '#facc15', '#a16207', 0.8); } },
   sonrisa: { head: '#facc15', suit: '#6d28d9', line: '#a16207', fist: '#facc15',   // bola amarilla sonriente con chistera, capa morada y bastón
     back(g) { const r = g.r, tf = g.o.trueForm, sw = Math.sin(g.t * 4) * 0.08;
       hpoly([[r * 0.2, -r * 1.0], [-r * 1.4, -r * 1.25 + sw * 8], [-r * 1.75, 0], [-r * 1.4, r * 1.25 + sw * 8], [r * 0.2, r * 1.0]], tf ? '#1c1917' : '#6d28d9', tf ? '#000' : '#3b0764', 1.5);
@@ -9633,6 +9766,30 @@ function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
   return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+function drawHorse(g, col, mane, hoof) {   // caballo visto desde arriba, debajo del jinete
+  const r = g.r, mv = g.o.moving ? Math.sin(g.t * 14) : 0;
+  for (const [lx, s2, ph] of [[r * 1.15, 1, 0], [r * 1.15, -1, 1], [-r * 1.25, 1, 1], [-r * 1.25, -1, 0]]) { const st = mv * (ph ? -1 : 1) * 6; ctx.strokeStyle = shade(col, -0.35); ctx.lineWidth = r * 0.28; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, s2 * r * 0.55); ctx.lineTo(lx + st, s2 * r * 1.05); ctx.stroke(); hcirc(lx + st, s2 * r * 1.1, r * 0.17, hoof); }   // patas abiertas a los lados
+  ctx.strokeStyle = mane; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 1.8, 0); ctx.quadraticCurveTo(-r * 2.5, mv * 6, -r * 3.0, mv * 3); ctx.stroke();   // cola
+  hell(-r * 0.15, 0, r * 1.95, r * 0.82, 0, col, shade(col, -0.45), 1.5);   // cuerpo
+  ctx.save(); ctx.translate(r * 1.75, 0); hell(r * 0.55, 0, r * 0.85, r * 0.38, 0, col, shade(col, -0.45), 1.5); hell(r * 1.2, 0, r * 0.35, r * 0.3, 0, shade(col, -0.25)); for (const s2 of [-1, 1]) hell(r * 1.42, s2 * r * 0.12, 1.6, 1.2, 0, '#111');   // cuello y cabeza
+  for (const s2 of [-1, 1]) hpoly([[r * 0.25, s2 * r * 0.2], [-r * 0.05, s2 * r * 0.45], [r * 0.4, s2 * r * 0.3]], shade(col, -0.3), shade(col, -0.5), 1); ctx.restore();   // orejas
+  ctx.strokeStyle = mane; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(r * 2.2, 0); ctx.lineTo(r * 1.0, 0); ctx.stroke();   // crin
+  hell(-r * 0.35, 0, r * 0.8, r * 0.75, 0, '#7c2d12', '#451a03', 1);   // silla
+}
+function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada acto
+  const act = g.o.act || 1, r = g.r, t = g.t, inf = g.o.inf4;
+  if (!g.o.act && g.c.id !== 'tusk') return;
+  const sc = [0, 0.45, 0.6, 0.8, 1.15][inf ? 4 : act], ox = -r * 0.4, oy = -r * (1.7 + sc * 0.6) + Math.sin(t * 3) * 2;
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.globalAlpha *= 0.92;
+  if (act >= 4 || inf) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, r * 1.6, 'rgba(253,224,71,.25)'); ctx.restore(); }
+  if (act >= 3) for (const s2 of [-1, 1]) { hell(r * 0.2, s2 * r * 0.95, r * 0.5, r * 0.32, 0, '#f9a8d4', '#9d174d', 1.5); hcirc(r * 0.75, s2 * r * 0.9, r * 0.28, '#fbcfe8', '#9d174d', 1.2); }   // brazos
+  if (act === 2) { ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-r * 0.6, 0); ctx.quadraticCurveTo(-r * 1.4, Math.sin(t * 5) * 6, -r * 1.8, 0); ctx.stroke(); }
+  hcirc(0, 0, r, act >= 4 || inf ? '#f0abfc' : '#f9a8d4', '#9d174d', 2);
+  ctx.fillStyle = act >= 4 || inf ? '#fde047' : '#fdf2f8'; for (const [sx, sy] of [[-r * 0.3, -r * 0.4], [-r * 0.45, r * 0.35], [r * 0.05, r * 0.55]]) { ctx.save(); ctx.translate(sx, sy); ctx.beginPath(); for (let k = 0; k < 10; k++) { const aa = k * Math.PI / 5, rr = k % 2 ? r * 0.09 : r * 0.22; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }   // estrellas
+  for (const s2 of [-1, 1]) { hcirc(r * 0.45, s2 * r * 0.35, r * (act === 1 ? 0.28 : 0.2), '#fff', '#831843', 1); hcirc(r * 0.52, s2 * r * 0.35, r * 0.1, '#111'); }
+  if (act >= 3) hrect(r * 0.7, -r * 0.35, r * 0.15, r * 0.7, '#831843');
+  ctx.restore();
 }
 function drawHero(c, x, y, a, o) {
   const H = HEROES[c.id], r = c.r, hurt = o.hurtFlash > 0;
@@ -10124,7 +10281,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
-  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a, { t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   ctx.globalAlpha = 1;
   if (P.shield > 0 || P.dash) {
@@ -10580,6 +10737,22 @@ function drawBullet(b, cx, cy) {
       const L = b.r * 2.4; ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
       ctx.fillRect(-L, -b.r * 0.35, L * 2, b.r * 0.7);
       for (const sx of [-L, L]) for (const sy of [-1, 1]) { ctx.beginPath(); ctx.arc(sx, sy * b.r * 0.45, b.r * 0.55, 0, TAU); ctx.fill(); ctx.stroke(); }
+      ctx.restore(); break;
+    }
+    case 'tnail': {   // uña que gira como una bala (dorada en la rotación)
+      const R = b.r * (b.gold ? 1.3 : 1.6), sp = game.t * 60;
+      if (b.gold || b.tusk >= 4) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(253,224,71,.35)'; circle(x, y, R * 2); ctx.fill(); ctx.strokeStyle = 'rgba(253,224,71,.5)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, R * (1.3 + k * 0.35), sp + k * 2, sp + k * 2 + 2.2); ctx.stroke(); } ctx.restore(); }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; ctx.fillRect(-R * 3, -R * 0.3, R * 2.4, R * 0.6); ctx.globalAlpha = 1;
+      ctx.scale(1, Math.cos(sp)); hell(0, 0, R, R * 0.75, 0, b.gold ? '#fde047' : '#fce7f3', b.gold ? '#a16207' : '#be185d', 1.2); hell(R * 0.25, 0, R * 0.45, R * 0.4, 0, b.gold ? '#fef9c3' : '#fbcfe8'); ctx.restore();
+      break;
+    }
+    case 'sball': case 'bbreak': {   // bola de acero de Gyro (y la gigante de la ulti) con ondas de rotación
+      const big = b.style === 'bbreak', R = b.r, sp = game.t * (big ? 6 : 22);
+      ctx.save(); ctx.translate(x, y);
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = big ? 'rgba(250,204,21,.45)' : 'rgba(74,222,128,.4)'; ctx.lineWidth = 2; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(0, 0, R * (1 + k * 0.28 + (game.t * 2 % 0.28)), 0, TAU); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over';
+      ctx.rotate(sp); const g = ctx.createRadialGradient(-R * 0.3, -R * 0.3, 1, 0, 0, R); g.addColorStop(0, big ? '#fef9c3' : '#d1fae5'); g.addColorStop(0.6, big ? '#eab308' : '#22c55e'); g.addColorStop(1, big ? '#854d0e' : '#14532d'); ctx.fillStyle = g; circle(0, 0, R); ctx.fill();
+      ctx.strokeStyle = big ? '#713f12' : '#064e3b'; ctx.lineWidth = Math.max(1, R * 0.08); for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(0, 0, R * 0.62, k * Math.PI / 2, k * Math.PI / 2 + 1); ctx.stroke(); } circle(0, 0, R * 0.25); ctx.stroke();
+      if (big) { ctx.rotate(-sp); ctx.globalAlpha = 0.6; hcirc(R * 0.1, -R * 0.15, R * 0.42, '#f5f5f4', '#57534e', 2); for (const s2 of [-1, 1]) hcirc(R * 0.25, s2 * R * 0.15 - R * 0.15, R * 0.09, '#111'); ctx.fillStyle = '#111'; ctx.fillRect(R * 0.05, R * 0.05, R * 0.3, R * 0.06); ctx.globalAlpha = 1; }   // el esqueleto del Ball Breaker
       ctx.restore(); break;
     }
     case 'smile': {   // sonrisa: bolita amarilla con cara
@@ -11360,13 +11533,14 @@ function drawHud() {
     ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
     ctx.textAlign = 'left'; by += 34;
   }
-  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura') {
+  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk') {
     panel(hx - 6, by - 4, 252, 30);
     let f = 0, col = '#4ade80', tx = '';
     if (c.id === 'taladro') { const sp = P.spiral || 0, cap = P.spiralInf ? 1e9 : 525; f = Math.min(1, sp / 525); tx = `Poder espiral ${Math.floor(sp)} · +${Math.round(Math.min(P.spiralInf ? 99 : 1.5, sp / 200) * 100)} % de daño`; if (sp >= cap) tx += ' (máx.)'; }
     if (c.id === 'remolino') { f = P.aku > 0 ? P.aku / 6 : (P.fruit || 0) / (P.fruitNeed || 30); col = P.aku > 0 ? '#fde047' : '#f97316'; tx = P.aku > 0 ? `¡Invencible! ${P.aku.toFixed(1)} s` : `Frutas ${P.fruit || 0}/${P.fruitNeed || 30} · Máscaras ${P.masks || 0}/3`; }
     if (c.id === 'espartano') { f = P.rage > 0 ? 1 : P.axeState === 'hand' ? 1 : 0.3; col = P.rage > 0 ? '#f97316' : '#7dd3fc'; tx = P.rage > 0 ? `¡Furia! ${P.rage.toFixed(1)} s` : P.axeState === 'hand' ? 'Hacha en la mano' : P.axeState === 'back' ? 'El hacha vuelve…' : 'Hacha lanzada · clic derecho para llamarla'; }
     if (c.id === 'omni') { const al = P.alien >= 0 ? ALIENS[P.alien] : null; f = al ? (P.ultimate > 0 ? 1 : P.alienT / (20 * (P.omniLong || 1) + (P.omniExtra || 0))) : P.omniCd > 0 ? 1 - P.omniCd / 6 : 1; col = al ? '#22c55e' : '#64748b'; tx = P.alienX ? 'ALIEN X' : al ? `${al.name}${P.ultimate > 0 ? ' definitivo' : ` · ${Math.ceil(P.alienT)} s`}` : P.omniCd > 0 ? `Reloj recargándose (${Math.ceil(P.omniCd)} s)` : 'Clic derecho: transformarse'; }
+    if (c.id === 'tusk') { const a = P.act || 1, k = (P.tuskKills || 0) * (P.actFast || 1); f = a >= 4 ? 1 : (k - ACTS[a - 1]) / (ACTS[a] - ACTS[a - 1]); col = a >= 4 ? '#fde047' : '#f472b6'; tx = P.inf4 > 0 ? `¡ACT 4! Rotación infinita ${P.inf4.toFixed(1)} s` : `Tusk ACT ${a}` + (a < 4 ? ` · ${Math.floor(k)}/${ACTS[a]} para el ACT ${a + 1}` : ' · máximo'); }
     if (c.id === 'sonrisa') { f = P.trueForm > 0 ? P.trueForm / 9 : P.grin || 0; col = P.trueForm > 0 || f >= 1 ? '#dc2626' : '#facc15'; tx = P.trueForm > 0 ? `Forma verdadera ${P.trueForm.toFixed(1)} s` : `Sonrisa ${Math.round(f * 100)} % · +${Math.round(f * 60)} % de daño`; }
     if (c.id === 'aura') { f = (P.aura || 0) / 100; col = P.auraInf > 0 ? '#f5d0fe' : '#a855f7'; tx = P.auraInf > 0 ? `¡AURA INFINITA! ${P.auraInf.toFixed(1)} s` : `Aura ${Math.round(P.aura || 0)} · +${Math.round((P.aura || 0) / 2 * (P.auraPow || 1))} % de daño` + (P.aura >= 80 ? ' · ondas' : ''); }
     if (c.id === 'verde') { f = (P.ira || 0) / 100; col = f > 0.7 ? '#dc2626' : '#22c55e'; tx = `Enfado ${Math.round(P.ira || 0)} % · +${Math.round((P.ira || 0) * (P.iraPow || 1))} % de daño`; }
