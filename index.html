@@ -66,6 +66,15 @@
   .maps{display:flex;gap:6px;flex-wrap:wrap}
   .maps button{font:inherit;font-size:14px;font-weight:700;padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
   .maps button.sel{color:#fff;border-color:#fff}
+  .modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:860px;margin-bottom:6px}
+  .modes button{font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+  .modes button.sel{color:#fff;border-color:#facc15;background:#3b2f0b}
+  .modeDesc{max-width:760px;text-align:center;color:#e8ecf1;font-size:14px;margin-bottom:10px;min-height:38px}
+  .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-width:980px;width:92vw;max-height:62vh;overflow:auto;padding:4px}
+  .ach{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);text-align:left;opacity:.6}
+  .ach.ok{opacity:1;border-color:#facc15;background:#2a2410}
+  .ach b{display:block;font-size:14px;color:#fff}.ach.ok b{color:#fde68a}
+  .ach span{display:block;font-size:12px;color:var(--muted);margin-top:2px}.ach i{font-style:normal;font-size:12px;color:#facc15}
   .maps .mapbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;width:136px}
   .maps .mapbtn canvas{width:120px;height:120px;border-radius:6px}
   .maps .mapbtn.sel{background:#1e3a5f}
@@ -144,10 +153,19 @@
 
 <div class="overlay" id="mapsPanel">
   <h2 style="color:#38bdf8">Mesa de mapas</h2>
-  <div class="subtitle">Elige dónde vais a jugar (Esc para cerrar)</div>
+  <div class="subtitle">Elige el modo de juego y dónde vais a jugar (Esc para cerrar)</div>
+  <div class="modes" id="modeButtons"></div>
+  <div class="modeDesc" id="modeDesc"></div>
   <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
   <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
   <button class="btn primary" id="btnMapsClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="achPanel">
+  <h2 style="color:#facc15">Vitrina de logros</h2>
+  <div class="subtitle" id="achSub"></div>
+  <div class="achs" id="achList"></div>
+  <button class="btn primary" id="btnAchClose">Cerrar</button>
 </div>
 
 <div class="overlay" id="netPanel">
@@ -1754,11 +1772,13 @@ function makePlayer(c, x, y) {
   };
 }
 function newGame(idx, lobby, inspect) {
-  if (!isUnlocked(CHARS[idx].id)) { if (lobby) idx = 0; else { openPanel('menu'); showDetail(idx); return; } }
-  lastCharIdx = idx; store('asedio_pj', String(idx));
+  const daily = !lobby && !inspect && curMode === 'diario' && net.role !== 'guest' ? dailySpec() : null;
+  if (daily) idx = daily.idx;   // el desafío diario te presta su personaje
+  if (!daily && !isUnlocked(CHARS[idx].id)) { if (lobby) idx = 0; else { openPanel('menu'); showDetail(idx); return; } }
+  if (!daily) { lastCharIdx = idx; store('asedio_pj', String(idx)); }
   lobbyPanel = null; lobbyAnim = null;
   if (net.role === 'guest' && net.conn && net.conn.open) { guestJoin(idx); return; }
-  curBiome = lobby ? 'base' : inspect || (OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
+  curBiome = lobby ? 'base' : inspect || (daily ? daily.map : OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
   curEra = 'oficina'; setWorldSize();
   const c = CHARS[idx];
   P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
@@ -1773,6 +1793,8 @@ function newGame(idx, lobby, inspect) {
            stamp: performance.now(), beatFlash: 0, lobby: !!lobby, inspect: !!inspect };
   if (inspect) { game.phase = 'rest'; game.phaseT = 1e9; banner(BIOMES[curBiome].name, 'Modo inspección · Tab: siguiente mapa · Esc: volver a la base'); }
   if (lobby) { game.banner = 0; game.phase = 'rest'; game.phaseT = 1e9; spawnDummies(); }
+  if (!lobby && !inspect) startMode(daily);
+  if (inspect) achFlag('inspector');
   keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false;
   mapExtras();
   updateCam();
@@ -1800,7 +1822,7 @@ function initPlayerExtras(Q) {
 }
 
 // =============================================================== pantallas
-const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel'];
+const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel', 'achPanel'];
 function showOverlay(id) { for (const o of overlays) $(o).classList.toggle('show', o === id); }
 
 let menuSel = 0, konami = [];
@@ -1824,10 +1846,165 @@ function buyChar(i) {
   const u = getUnlocked(); u.push(c.id); store('asedio_desbloqueados', JSON.stringify(u));
   sfx('level'); buildMenu(); showDetail(i);
 }
+
+// =============================================================== modos de juego
+const MODES = {
+  normal: { name: 'Normal', col: '#94a3b8', desc: 'Oleadas con descansos y un jefe cada 5 oleadas.' },
+  jefes: { name: 'Jefe tras jefe', col: '#ef4444', desc: 'Solo jefes, uno detrás de otro y cada vez más fuertes. Más monedas por partida.' },
+  horda: { name: 'Horda infinita', col: '#f97316', desc: 'Sin descansos: las oleadas se encadenan, salen más enemigos y los jefes llegan igual. ¿Cuánto aguantas?' },
+  caos: { name: 'Caos', col: '#c084fc', desc: 'Cada 30 s cambia una regla al azar: enemigos gigantes, todo explota, el doble de daño para todos…' },
+  diario: { name: 'Desafío diario', col: '#facc15', desc: '' },
+};
+let curMode = MODES[store('asedio_modo')] ? store('asedio_modo') : 'normal';
+const CHAOS = {
+  gigantes: { name: 'Gigantes', desc: 'Los enemigos salen enormes y con el doble de vida' },
+  mini: { name: 'Miniaturas', desc: 'Enemigos diminutos, rápidos y frágiles' },
+  rapidos: { name: 'A toda prisa', desc: 'Los enemigos van un 50 % más rápido' },
+  explosivos: { name: 'Todo explota', desc: 'Cada enemigo que muere explota y daña a los de alrededor' },
+  cristal: { name: 'Cañón de cristal', desc: 'Todo el mundo hace el doble de daño, tú también lo recibes' },
+  lluvia: { name: 'Tormenta', desc: 'Caen rayos sin parar alrededor tuyo que dañan a los enemigos' },
+  turbo: { name: 'Turbo', desc: 'Todo el mundo va más rápido' },
+  oro: { name: 'Fiebre del oro', desc: 'La experiencia vale el doble' },
+  vampiro: { name: 'Vampiros', desc: 'Cada enemigo eliminado te cura 1' },
+};
+const CHAOS_KEYS = Object.keys(CHAOS);
+function rule(k) { return !!(game && game.mode && (game.chaos === k || (game.daily && game.daily.includes(k)))); }
+function todayKey() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function dailySpec() {   // lo mismo para todo el mundo el mismo día
+  const seed = todayKey(); let h = seed;
+  const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+  rnd(); rnd();
+  const idx = Math.floor(rnd() * CHARS.length), map = MAP_KEYS[Math.floor(rnd() * MAP_KEYS.length)];
+  const r1 = CHAOS_KEYS[Math.floor(rnd() * CHAOS_KEYS.length)]; let r2 = r1; while (r2 === r1) r2 = CHAOS_KEYS[Math.floor(rnd() * CHAOS_KEYS.length)];
+  return { seed, idx, map, rules: [r1, r2] };
+}
+function dailyText() { const d = dailySpec(); return `Hoy juegas con <b>${CHARS[d.idx].name}</b> en <b>${BIOMES[d.map].name}</b> con dos reglas: <b>${CHAOS[d.rules[0]].name}</b> (${CHAOS[d.rules[0]].desc.toLowerCase()}) y <b>${CHAOS[d.rules[1]].name}</b> (${CHAOS[d.rules[1]].desc.toLowerCase()}). La primera partida del día da el doble de monedas. Mejor de hoy: ${fmtTime(parseFloat(store('asedio_diario_' + d.seed) || '0'))}.`; }
+function buildModeButtons() {
+  const wrap = $('modeButtons'); if (!wrap) return; wrap.innerHTML = '';
+  for (const k in MODES) {
+    const b = document.createElement('button'); b.textContent = MODES[k].name; b.style.color = curMode === k ? MODES[k].col : '';
+    if (curMode === k) b.classList.add('sel');
+    b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx('pickup'); });
+    wrap.appendChild(b);
+  }
+  $('modeDesc').innerHTML = curMode === 'diario' ? dailyText() : MODES[curMode].desc;
+  $('mapButtons').style.opacity = curMode === 'diario' ? 0.35 : 1; $('mapButtons').style.pointerEvents = curMode === 'diario' ? 'none' : '';
+}
+function startMode(daily) {
+  game.mode = curMode === 'diario' && !daily ? 'normal' : curMode;
+  if (game.mode === 'jefes') { game.phase = 'rest'; game.phaseT = 4; banner('Jefe tras jefe', 'El primer jefe llega en 4 s'); }
+  else if (game.mode === 'horda') banner('Horda infinita', 'Sin descansos. Aguanta todo lo que puedas');
+  else if (game.mode === 'caos') { game.chaosT = 25; banner('Modo caos', 'Cada 30 s cambia una regla'); }
+  else if (game.mode === 'diario') {
+    game.daily = daily.rules; game.dailySeed = daily.seed; game.dailyFirst = store('asedio_diario_hecho') !== String(daily.seed);
+    store('asedio_diario_hecho', String(daily.seed));
+    banner('Desafío diario', daily.rules.map(k => CHAOS[k].name).join(' + '));
+  }
+}
+function modeTick(dt) {
+  if (game.mode === 'caos') {
+    game.chaosT -= dt;
+    if (game.chaosT <= 0) {
+      game.chaosT = 30; let k = game.chaos; while (k === game.chaos) k = CHAOS_KEYS[Math.floor(Math.random() * CHAOS_KEYS.length)];
+      game.chaos = k; banner('¡Caos! ' + CHAOS[k].name, CHAOS[k].desc); game.flash = 0.25; sfx('jackpot');
+    }
+  }
+  if (rule('lluvia')) { game.rainT = (game.rainT || 0) - dt; if (game.rainT <= 0) { game.rainT = 1.2; const a = Math.random() * TAU, d = rand(80, 420); lightningAt(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 30 + game.wave * 4); } }
+  game.achT = (game.achT || 0) - dt; if (game.achT <= 0) { game.achT = 1; achCheck(); }
+}
+
+// =============================================================== logros
+const ACH = [
+  { id: 'sangre', name: 'Primera sangre', desc: 'Elimina a tu primer enemigo', c: 20, t: x => x.k >= 1 },
+  { id: 'cien', name: 'Centenar', desc: 'Elimina a 100 enemigos en una partida', c: 50, t: x => x.k >= 100 },
+  { id: 'quinientos', name: 'Exterminador', desc: 'Elimina a 500 enemigos en una partida', c: 120, t: x => x.k >= 500 },
+  { id: 'mil', name: 'Mil bajas', desc: 'Elimina a 1000 enemigos en una partida', c: 250, t: x => x.k >= 1000 },
+  { id: 'tot5k', name: 'Veterano', desc: 'Elimina a 5000 enemigos en total', c: 150, t: x => x.tk >= 5000 },
+  { id: 'tot25k', name: 'Leyenda viva', desc: 'Elimina a 25 000 enemigos en total', c: 500, t: x => x.tk >= 25000 },
+  { id: 'jefe1', name: 'Matagigantes', desc: 'Derrota a tu primer jefe', c: 80, t: x => x.b >= 1 },
+  { id: 'jefe3', name: 'Triple corona', desc: 'Derrota a 3 jefes en una partida', c: 200, t: x => x.b >= 3 },
+  { id: 'jefe25', name: 'Cazador de jefes', desc: 'Derrota a 25 jefes en total', c: 300, t: x => x.tb >= 25 },
+  { id: 'ola10', name: 'Resistente', desc: 'Llega a la oleada 10', c: 100, t: x => x.w >= 10 },
+  { id: 'ola20', name: 'Incansable', desc: 'Llega a la oleada 20', c: 250, t: x => x.w >= 20 },
+  { id: 'ola30', name: 'Inmortal', desc: 'Llega a la oleada 30', c: 500, t: x => x.w >= 30 },
+  { id: 'min10', name: 'Diez minutos', desc: 'Aguanta 10 minutos en una partida', c: 150, t: x => x.t >= 600 },
+  { id: 'min20', name: 'Media hora casi', desc: 'Aguanta 20 minutos en una partida', c: 300, t: x => x.t >= 1200 },
+  { id: 'nivel20', name: 'Bien entrenado', desc: 'Llega al nivel 20 en una partida', c: 150, t: x => x.lv >= 20 },
+  { id: 'nivel40', name: 'Al máximo', desc: 'Llega al nivel 40 en una partida', c: 300, t: x => x.lv >= 40 },
+  { id: 'golpe1k', name: 'Pegada', desc: 'Haz un golpe de más de 1000 de daño', c: 100, t: x => x.hit >= 1000 },
+  { id: 'golpe10k', name: 'Golpe apocalíptico', desc: 'Haz un golpe de más de 10 000 de daño', c: 300, t: x => x.hit >= 10000 },
+  { id: 'crit500', name: 'Ojo de halcón', desc: '500 críticos en una partida', c: 100, t: x => x.cr >= 500 },
+  { id: 'ultis10', name: 'Ulti tras ulti', desc: 'Lanza 10 ultis en una partida', c: 120, t: x => x.u >= 10 },
+  { id: 'partidas10', name: 'Enganchado', desc: 'Juega 10 partidas', c: 60, t: x => x.tg >= 10 },
+  { id: 'partidas100', name: 'No puedo parar', desc: 'Juega 100 partidas', c: 400, t: x => x.tg >= 100 },
+  { id: 'pjs10', name: 'Versátil', desc: 'Juega con 10 personajes distintos', c: 100, t: x => x.nch >= 10 },
+  { id: 'pjs30', name: 'Todoterreno', desc: 'Juega con 30 personajes distintos', c: 300, t: x => x.nch >= 30 },
+  { id: 'rico', name: 'Ahorrador', desc: 'Junta 10 000 monedas', c: 200, t: x => x.coins >= 10000 },
+  { id: 'leg', name: 'Legendario', desc: 'Consigue una mejora legendaria', c: 80, t: x => x.leg },
+  { id: 'evo', name: 'Evolución', desc: 'Consigue una evolución de personaje', c: 60, t: x => x.evo },
+  { id: 'intocable', name: 'Intocable', desc: 'Termina una oleada (de la 3 en adelante) sin recibir daño', c: 150, flag: true },
+  { id: 'revive', name: 'De vuelta', desc: 'Usa la segunda oportunidad', c: 60, t: x => x.rev },
+  { id: 'online', name: 'Mejor en compañía', desc: 'Juega una partida con amigos', c: 100, t: x => x.pl > 1 },
+  { id: 'combo100', name: 'Combo imparable', desc: 'Llega a 100 de combo con Speed Blaster', c: 200, t: x => x.combo >= 100 },
+  { id: 'act4', name: 'Rotación infinita', desc: 'Llega al ACT 4 con Tusk', c: 200, t: x => x.act >= 4 },
+  { id: 'alienx', name: 'Todopoderoso', desc: 'Conviértete en Alien X', c: 100, t: x => x.alx },
+  { id: 'dorado', name: 'Las 7 esmeraldas', desc: 'Usa la Súper forma dorada con Centella', c: 100, t: x => x.sup },
+  { id: 'netherita', name: 'Pico definitivo', desc: 'Consigue el pico de netherita con el Minero', c: 200, t: x => x.c === 'minero' && x.tier >= 4 },
+  { id: 'aura100', name: 'Aura máxima', desc: 'Llega a 100 de aura con Caballaura', c: 80, t: x => x.c === 'aura' && x.aura >= 100 },
+  { id: 'modojefes', name: 'Desfile de jefes', desc: 'Derrota a 5 jefes en Jefe tras jefe', c: 300, t: x => x.mode === 'jefes' && x.b >= 5 },
+  { id: 'modohorda', name: 'Sin respiro', desc: 'Llega a la oleada 15 en Horda infinita', c: 300, t: x => x.mode === 'horda' && x.w >= 15 },
+  { id: 'modocaos', name: 'Amo del caos', desc: 'Aguanta 10 minutos en modo Caos', c: 250, t: x => x.mode === 'caos' && x.t >= 600 },
+  { id: 'diario', name: 'Cada día', desc: 'Aguanta 5 minutos en un desafío diario', c: 150, t: x => x.mode === 'diario' && x.t >= 300 },
+  { id: 'inspector', name: 'Turista', desc: 'Inspecciona un mapa desde la Mesa de mapas', c: 20, flag: true },
+];
+function achGot() { try { return JSON.parse(store('asedio_logros') || '{}'); } catch (e) { return {}; } }
+function achCount() { return Object.keys(achGot()).filter(k => ACH.some(a => a.id === k)).length; }
+function achTotals() { try { return Object.assign({ kills: 0, bosses: 0, games: 0, chars: [] }, JSON.parse(store('asedio_tot') || '{}')); } catch (e) { return { kills: 0, bosses: 0, games: 0, chars: [] }; } }
+let achToasts = [];
+function achUnlock(a) {
+  const got = achGot(); if (got[a.id]) return;
+  got[a.id] = Date.now(); store('asedio_logros', JSON.stringify(got));
+  setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); sfx('jackpot');
+}
+function achFlag(id) { const a = ACH.find(q => q.id === id); if (a && !(achGot()[id])) achUnlock(a); }
+function achCtx() {
+  const T = achTotals(), Q = me || P, pk = Q && Q.perkLv ? Q.perkLv : {};
+  return { k: stats.kills, b: stats.bosses, w: game.wave, t: game.t, lv: Q.level, hit: stats.maxHit, cr: stats.crits, u: Q.ults || 0, mode: game.mode || 'normal', c: Q.c.id, pl: players.length,
+    tk: T.kills + stats.kills, tb: T.bosses + stats.bosses, tg: T.games, nch: new Set(T.chars.concat([Q.c.id])).size, coins: getCoins(),
+    leg: !!pk.leg, evo: !!(pk.evo_ab || pk.evo_sec || pk.evo_ult), rev: !!Q.reviveUsed, combo: Q.combo || 0, act: Q.act || 0, alx: !!Q.alienX, sup: Q.superForm > 0, tier: Q.tier || 0, aura: Q.aura || 0 };
+}
+function achCheck() {
+  if (!game || game.lobby || game.inspect || !me || state !== 'playing') return;
+  const x = achCtx(), got = achGot();
+  for (const a of ACH) if (!got[a.id] && a.t && a.t(x)) achUnlock(a);
+}
+function achRunEnd() {   // al acabar la partida se suman los totales
+  if (!game || game.lobby || game.inspect) return;
+  achCheck();
+  const T = achTotals(); T.kills += stats.kills; T.bosses += stats.bosses; T.games++; if (me && !T.chars.includes(me.c.id)) T.chars.push(me.c.id);
+  store('asedio_tot', JSON.stringify(T));
+  if (game.mode === 'diario' && game.dailySeed) { const k = 'asedio_diario_' + game.dailySeed; if (game.t > parseFloat(store(k) || '0')) store(k, String(game.t)); }
+  achCheck();
+}
+function buildAchPanel() {
+  const got = achGot(), n = achCount();
+  $('achSub').textContent = `${n} de ${ACH.length} logros · cada uno da monedas`;
+  $('achList').innerHTML = ACH.map(a => `<div class="ach${got[a.id] ? ' ok' : ''}"><b>${got[a.id] ? '🏆 ' : ''}${a.name}</b><span>${a.desc}</span><i>${got[a.id] ? 'Conseguido · ' : ''}+${a.c} monedas</i></div>`).join('');
+}
+function drawAchToasts(dt) {
+  if (!achToasts.length) return;
+  const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
+  const w = 300, x = VW / 2 - w / 2, y = 96, al = Math.min(1, T.t * 2, (4 - T.t) * 4);
+  ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(30,24,6,.92)'; ctx.fillRect(x, y, w, 52); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, 52);
+  ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`🏆 ¡Logro conseguido! +${T.a.c} monedas`, VW / 2, y + 18);
+  ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(T.a.name, VW / 2, y + 40); ctx.restore();
+}
+
 function runCoins() {
   if (!game || !stats) return 0;
   const df = DIFF[OPT.diff] || DIFF.normal;
-  return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins);
+  const mm = { jefes: 1.3, horda: 1.25, caos: 1.25, diario: game.dailyFirst ? 2 : 1 }[game.mode] || 1;
+  return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins * mm);
 }
 const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'aleatorio'];
 if (OPT.map && !BIOME_KEYS.includes(OPT.map)) OPT.map = 'bosque';
@@ -1857,6 +2034,7 @@ function mapThumb(k) {
   return (MAP_THUMBS[k] = c);
 }
 function buildMapButtons() {
+  buildModeButtons();
   const wrap = $('mapButtons'); wrap.innerHTML = '';
   for (const k of BIOME_KEYS) {
     const b = document.createElement('button');
@@ -1917,17 +2095,19 @@ const LOBBY = {
   net: { x: 1150, y: 1150, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
   chamber: { x: 1340, y: 1130 },   // cápsula del teletransportador (se entra por la puerta)
   opts: { x: 800, y: 1420, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
+  ach: { x: 1330, y: 1420, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
   for (const [x, y] of [[1140, 470], [1280, 420], [1420, 470]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult']) { if (k === 'ult' && d2(o.x, o.y, LOBBY.ult.x, LOBBY.ult.y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach']) { if (k === 'ult' && d2(o.x, o.y, LOBBY.ult.x, LOBBY.ult.y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
   if (id === 'menu') { buildMenu(); showDetail(lastCharIdx || 0); }
   if (id === 'mapsPanel') buildMapButtons();
   if (id === 'netPanel') refreshNetPanel();
+  if (id === 'achPanel') buildAchPanel();
   showOverlay(id);
 }
 function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
@@ -1951,6 +2131,7 @@ $('btnMenuClose').addEventListener('click', closePanel);
 $('btnMapsClose').addEventListener('click', closePanel);
 $('btnInspect').addEventListener('click', () => { closePanel(); const k = OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map; newGame(lastCharIdx, false, k); });
 $('btnNetClose').addEventListener('click', closePanel);
+$('btnAchClose').addEventListener('click', closePanel);
 $('btnLeave').addEventListener('click', leaveFriend);
 // cambiar de personaje dentro de la base
 function lobbyPick(i) {
@@ -1982,6 +2163,7 @@ function lobbyInteract() {
   else if (st === 'maps') { if (state === 'netguest') addText(me.x, me.y - 40, 'El mapa lo elige el anfitrión', '#94a3b8', 14, true, 1); else openPanel('mapsPanel'); }
   else if (st === 'net') openPanel('netPanel');
   else if (st === 'opts') openOptions();
+  else if (st === 'ach') openPanel('achPanel');
   else if (st === 'ult') { if (state === 'netguest') guestEv('lobult'); else giveLobbyUlt(me); }
   sfx('pickup');
 }
@@ -2037,7 +2219,7 @@ function drawLobbyFloor(cx, cy) {
   ctx.save(); ctx.translate(-cx, -cy);
   // alfombra central y caminos hacia cada zona
   ctx.strokeStyle = 'rgba(148,163,184,.14)'; ctx.lineWidth = 70; ctx.lineCap = 'round';
-  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'chamber']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y + (k === 'chamber' ? 110 : 0)); ctx.stroke(); }
+  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'chamber', 'ach']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y + (k === 'chamber' ? 110 : 0)); ctx.stroke(); }
   ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(1280, 800); ctx.stroke();   // camino a la entrada de la arena (abajo)
   ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
@@ -2069,7 +2251,7 @@ function drawLobby(cx, cy) {
     ctx.lineWidth = 5; for (let k = 0; k < 3; k++) { const a0 = t * (2 + k) + k * 2; ctx.strokeStyle = k % 2 ? '#fde68a' : '#f97316'; ctx.beginPath(); ctx.arc(x, y, 45 + k * 10, a0, a0 + 4); ctx.stroke(); }
     ctx.restore();
     ctx.fillStyle = '#44403c'; ctx.fillRect(x - 80, y - 75, 16, 120); ctx.fillRect(x + 64, y - 75, 16, 120); ctx.fillRect(x - 80, y - 85, 160, 18);
-    stationLabel(x, y - 100, S.name, S.col, mapName ? `Mapa: ${mapName}` + (state === 'netguest' ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
+    stationLabel(x, y - 100, S.name, S.col, mapName ? (state !== 'netguest' && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (state !== 'netguest' && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (state === 'netguest' ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
   }
   // vestuario: holograma del personaje
   { const S = LOBBY.chars, x = S.x - cx, y = S.y - cy;
@@ -2143,6 +2325,13 @@ function drawLobby(cx, cy) {
   { const S = LOBBY.opts, x = S.x - cx, y = S.y - cy; ctx.fillStyle = '#374151'; ctx.fillRect(x - 24, y - 16, 48, 32); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2; ctx.strokeRect(x - 24, y - 16, 48, 32);
     ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; for (let k = 0; k < 8; k++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(11, 0); ctx.stroke(); } circle(0, 0, 6); ctx.stroke(); ctx.restore();
     stationLabel(x, y - 32, S.name, S.col, ''); }
+  { const S = LOBBY.ach, x = S.x - cx, y = S.y - cy, n = achCount();   // vitrina: mueble de madera con trofeos que se van llenando
+    ctx.fillStyle = 'rgba(250,204,21,.08)'; circle(x, y, 120); ctx.fill();
+    ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 70, y - 40, 140, 72); ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 3; ctx.strokeRect(x - 70, y - 40, 140, 72);
+    ctx.fillStyle = 'rgba(186,230,253,.18)'; ctx.fillRect(x - 64, y - 34, 128, 60); ctx.fillStyle = '#3f2a14'; ctx.fillRect(x - 64, y - 6, 128, 3);
+    const slots = 12, got = Math.round(slots * n / ACH.length);
+    for (let k = 0; k < slots; k++) { const tx = x - 55 + (k % 6) * 22, ty = y - 18 + Math.floor(k / 6) * 28; if (k < got) { ctx.fillStyle = k % 3 === 0 ? '#facc15' : k % 3 === 1 ? '#e5e7eb' : '#d97706'; ctx.beginPath(); ctx.moveTo(tx - 6, ty - 8); ctx.lineTo(tx + 6, ty - 8); ctx.lineTo(tx + 3, ty); ctx.lineTo(tx - 3, ty); ctx.closePath(); ctx.fill(); ctx.fillRect(tx - 1.5, ty, 3, 5); ctx.fillRect(tx - 5, ty + 5, 10, 3); } else { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(tx - 5, ty + 5, 10, 3); } }
+    stationLabel(x, y - 56, S.name, S.col, `${n}/${ACH.length} logros`); }
   // aviso "E" junto a la zona más cercana
   if (me && !lobbyAnim && !lobbyPanel) {
     const st = stationNear(me);
@@ -2393,7 +2582,7 @@ function showGameOver(quit) {
   state = 'gameover';
   $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído';
   let earned = 0;
-  if (!game.rewarded) { game.rewarded = true; earned = runCoins(); setCoins(getCoins() + earned); game.earned = earned; } else earned = game.earned || 0;
+  if (!game.rewarded) { game.rewarded = true; earned = runCoins(); setCoins(getCoins() + earned); game.earned = earned; achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
   if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
@@ -2402,7 +2591,7 @@ function showGameOver(quit) {
   if (record) store('asedio_mejor', String(game.t));
   $('recordText').textContent = record ? '¡Nuevo récord!' : `Récord: ${fmtTime(best)}`;
   const rows = [
-    ['Personaje', P.c.name], ['Tiempo', fmtTime(game.t)],
+    ['Personaje', P.c.name], ['Modo', (MODES[game.mode] || MODES.normal).name], ['Tiempo', fmtTime(game.t)],
     ['Oleada', game.wave], ['Nivel', P.level],
     ['Enemigos eliminados', stats.kills], ['Jefes derrotados', stats.bosses],
     ['Daño total', Math.round(stats.damage).toLocaleString('es-ES')], ['Golpe más fuerte', Math.round(stats.maxHit)],
@@ -3977,6 +4166,7 @@ function charSpeedMult() {
   if (P.c.id === 'pilota' && !P.mechOn) m *= 1.32;
   if (P.pose > 0) m *= 0.05;
   if (P.bSpd > 0) m *= 1.4;
+  if (rule('turbo')) m *= 1.35;
   if (P.c.id === 'proyector') m *= 1 + (P.accel || 0) * 0.1;
   if (P.adren && P.hp < P.maxHp * 0.4) m *= 1 + P.adren * 0.5;
   if (P.auraInf > 0) m *= 1.35;
@@ -5925,6 +6115,7 @@ function damageEnemy(e, base, fixed) {
   if (crit) stats.crits++;
   if (d > stats.maxHit) stats.maxHit = d;
   if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) addText(e.x + rand(-8, 8), e.y - e.r - 4, Math.round(d) + (crit ? '!' : ''), crit ? '#facc15' : '#ffffff', crit ? 19 : 13, crit);
+  if (game.mode && rule('cristal') && !fixed) { e.hp -= d; }   // cristal: todo hace el doble
   if (e.hp > 0 && P.execute && e.type !== 'jefe' && !e.dummy && !e.elite && e.hp < e.maxHp * P.execute) { e.hp = 0; addText(e.x, e.y - e.r - 14, '¡Ejecutado!', '#f87171', 12, true, 0.6); }
   if (e.hp <= 0) killEnemy(e);
 }
@@ -5933,6 +6124,7 @@ function killEnemy(e) {
   if (e.dummy) { e.hp = 1; e.hitT = game.t; return; }   // los muñecos no mueren
   e.dead = true;
   stats.kills++;
+  if (game.mode) { if (rule('explosivos') && e.type !== 'jefe') explosionAt(e.x, e.y, 30 + game.wave * 4, 85, '#f97316', true); if (rule('vampiro')) for (const Q of players) if (!Q.dead) Q.hp = Math.min(Q.maxHp, Q.hp + 1); }
   const boss = e.type === 'jefe';
   // la ulti se carga eliminando enemigos
   // cada ulti cuesta más que la anterior: 45, 61, 76, 92... enemigos
@@ -5962,7 +6154,7 @@ function killEnemy(e) {
     game.arena = null;
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
-    startRest(10, '¡Jefe derrotado!');
+    if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');
     sfx('boom');
   } else {
     gems.push({ x: e.x, y: e.y, v: e.t.xp, pull: false });
@@ -6009,7 +6201,8 @@ function hurt(dmg) {
     if (P.mechHp <= 0) mechBreak();
     return;
   }
-  P.hp -= d;
+  P.hurtWave = true;
+  P.hp -= d * (rule('cristal') ? 2 : 1);
   if (P.thorns) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 30) ** 2) damageEnemy(e, P.thorns * P.wDmg);   // espinas
   if (P.hp <= 0 && P.revive) { P.revive = false; P.reviveUsed = true; P.hp = Math.round(P.maxHp * 0.5); P.shield = Math.max(P.shield || 0, 2); banner('¡Segunda oportunidad!', 'Te levantas otra vez'); rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.6, color: '#fde68a' }); }
   addEmo(d * 1.2);
@@ -6021,6 +6214,7 @@ function hurt(dmg) {
 }
 // la experiencia es de todos: cada jugador sube de nivel y elige su mejora
 function gainXp(v) {
+  if (game && rule('oro')) v *= 2;
   for (const Q of players) {
     Q.xp += v * Q.xpMult;
     while (Q.xp >= Q.xpNext) { Q.xp -= Q.xpNext; Q.level++; Q.xpNext = xpFor(Q.level); Q.pendingUps++; }
@@ -6210,6 +6404,12 @@ function spawnEnemy(type, pos) {
     e.elite = true; e.hp = e.maxHp = hp * 3; e.r = Math.round(t.r * 1.3); e.dmg = Math.round(e.dmg * 1.4); e.speed *= 0.95;
   }
   e.id = ++enemyIdSeq;
+  if (game && game.mode && type !== 'jefe' && !e.dummy) {   // reglas del caos y del desafío diario
+    if (rule('gigantes')) { e.r = Math.round(e.r * 1.5); e.hp = e.maxHp = e.maxHp * 2; }
+    if (rule('mini')) { e.r = Math.max(7, Math.round(e.r * 0.65)); e.hp = e.maxHp = e.maxHp * 0.6; e.speed *= 1.35; }
+    if (rule('rapidos')) e.speed *= 1.5;
+    if (rule('turbo')) e.speed *= 1.2;
+  }
   enemies.push(e);
   return e;
 }
@@ -6227,7 +6427,7 @@ function spawnTick(dt) {
   if (game.spawnT > 0) return;
   const w = game.wave;
   game.spawnT = Math.max(0.55, 1.4 - w * 0.08);
-  const count = Math.round((1 + Math.floor(w * 0.75)) * (1 + 0.35 * (players.length - 1)));   // más enemigos si sois más
+  const count = Math.round((1 + Math.floor(w * 0.75)) * (1 + 0.35 * (players.length - 1)) * (game.mode === 'horda' ? 1.4 : 1));   // más enemigos si sois más
   const side = Math.floor(Math.random() * 4);
   const base = spawnPos(side);
   for (let i = 0; i < count && enemies.length < MAX_ENEMIES; i++) {
@@ -6261,6 +6461,9 @@ function startRest(len, text) {
   spawnItemNear();
 }
 function nextWave() {
+  if (game.mode === 'jefes') { game.wave++; P.hurtWave = false; startBoss(); return; }   // solo jefes
+  if (game.phase === 'fight' && !P.hurtWave && game.wave >= 3) achFlag('intocable');
+  for (const Q of players) Q.hurtWave = false;
   game.wave++;
   if (game.wave % BOSS_EVERY === 0) startBoss();
   else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, `Enemigos: vida x${sc.hp.toFixed(1)} · daño x${sc.dmg.toFixed(1)}`); }
@@ -6546,6 +6749,7 @@ function update(dt) {
   game.stamp = performance.now();
   const prevT = game.t - dt;
 
+  if (!game.lobby && !game.inspect) modeTick(dt);
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
   else if (game.phase === 'fight') {
@@ -6555,7 +6759,7 @@ function update(dt) {
     spawnTick(dt);
     game.itemT -= dt;
     if (game.itemT <= 0) { game.itemT = rand(15, 22); spawnItemNear(); }
-    if (game.phaseT <= 0) startRest(REST_LEN);
+    if (game.phaseT <= 0) { if (game.mode === 'horda') nextWave(); else startRest(REST_LEN); }   // en la horda no hay descansos
   } else if (game.phase === 'rest') {
     game.phaseT -= dt;
     if (game.phaseT <= 0) nextWave();
@@ -12103,6 +12307,9 @@ function drawHud() {
     ctx.globalAlpha = 1;
   }
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
+  drawAchToasts(1 / 60);
+  if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }
+  else if (game.mode && game.mode !== 'normal' && !game.lobby) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, 84); }
 }
 function drawWeaponBox() {
   const c = P.c, ax = VW - 20, ay = VH - 22;
