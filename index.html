@@ -2027,16 +2027,27 @@ function achUnlock(a) {
   setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); sfx('jackpot');
 }
 function achFlag(id) { const a = ACH.find(q => q.id === id); if (a && !(achGot()[id])) achUnlock(a); }
-function achCtx() {
-  const T = achTotals(), Q = me || P, pk = Q && Q.perkLv ? Q.perkLv : {};
+function achCtx(Q, remote) {
+  const T = remote ? { kills: -1e9, bosses: -1e9, games: -1e9, chars: [] } : achTotals(); Q = Q || me || P; const pk = Q && Q.perkLv ? Q.perkLv : {};
   return { k: stats.kills, b: stats.bosses, w: game.wave, t: game.t, lv: Q.level, hit: stats.maxHit, cr: stats.crits, u: Q.ults || 0, mode: game.mode || 'normal', c: Q.c.id, pl: players.length,
-    tk: T.kills + stats.kills, tb: T.bosses + stats.bosses, tg: T.games, nch: new Set(T.chars.concat([Q.c.id])).size, coins: getCoins(),
+    tk: T.kills + stats.kills, tb: T.bosses + stats.bosses, tg: T.games, nch: remote ? 0 : new Set(T.chars.concat([Q.c.id])).size, coins: remote ? 0 : getCoins(),
     leg: !!pk.leg, evo: !!(pk.evo_ab || pk.evo_sec || pk.evo_ult), rev: !!Q.reviveUsed, combo: Q.combo || 0, act: Q.act || 0, alx: !!Q.alienX, sup: Q.superForm > 0, tier: Q.tier || 0, aura: Q.aura || 0 };
 }
 function achCheck() {
   if (!game || game.lobby || game.inspect || !me || state !== 'playing') return;
   const x = achCtx(), got = achGot();
   for (const a of ACH) if (!got[a.id] && a.t && a.t(x)) achUnlock(a);
+  if (net.role === 'host') for (const Q of players) {   // los invitados también consiguen los logros de la partida
+    if (Q === me || !Q.inp) continue; const g = grOf(Q); if (!g) continue;
+    Q.achSent = Q.achSent || new Set(); const xq = achCtx(Q, true);
+    for (const a of ACH) if (a.t && !Q.achSent.has(a.id) && a.t(xq)) { Q.achSent.add(a.id); netSendTo(g, { k: 'ach', id: a.id }); }
+  }
+}
+function achFlagFor(Q, id) { if (Q === me) achFlag(id); else if (net.role === 'host') { const g = grOf(Q); if (g) netSendTo(g, { k: 'ach', id }); } }
+function achGuestEnd(m) {   // invitado: al acabar la partida suma sus totales y mira los logros de totales
+  const T = achTotals(); T.kills += m.kl || 0; T.bosses += m.b || 0; T.games++; if (me && !T.chars.includes(me.c.id)) T.chars.push(me.c.id); store('asedio_tot', JSON.stringify(T));
+  const x = { k: 0, b: 0, w: 0, t: 0, lv: 0, hit: 0, cr: 0, u: 0, mode: '', c: '', pl: 0, tk: T.kills, tb: T.bosses, tg: T.games, nch: T.chars.length, coins: getCoins(), leg: false, evo: false, rev: false, combo: 0, act: 0, alx: false, sup: false, tier: 0, aura: 0 };
+  const got = achGot(); for (const a of ACH) if (!got[a.id] && a.t && a.t(x)) achUnlock(a);
 }
 function achRunEnd() {   // al acabar la partida se suman los totales
   if (!game || game.lobby || game.inspect) return;
@@ -2682,7 +2693,7 @@ function showGameOver(quit) {
   if (!game.rewarded) { game.rewarded = true; earned = runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
-  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
+  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) store('asedio_mejor', String(game.t));
@@ -6801,7 +6812,7 @@ function startRest(len, text) {
 }
 function nextWave() {
   if (game.mode === 'jefes') { game.wave++; P.hurtWave = false; startBoss(); return; }   // solo jefes
-  if (game.phase === 'fight' && !P.hurtWave && game.wave >= 3) achFlag('intocable');
+  if (game.phase === 'fight' && game.wave >= 3) for (const Q of players) if (!Q.hurtWave && !Q.dead) achFlagFor(Q, 'intocable');
   for (const Q of players) { Q.hurtWave = false; if (Q.holyMantle) Q.mantle = 1; }
   game.wave++;
   if (game.wave % BOSS_EVERY === 0) startBoss();
@@ -13890,7 +13901,8 @@ function netGuestData(m) {
   else if (m.k === 'luw') { if (state === 'netguest') showWaiting('Tu compañero está eligiendo su mejora. La partida sigue cuando termine.'); }
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
   else if (m.k === 'forge') { if (state === 'netguest') { mouse.down = false; buildForgeCards(m.sel, i => { netSend({ k: 'fsel', i }); showOverlay(null); }); } }
-  else if (m.k === 'over') { if (state === 'netguest') { const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); showOverlay(null); guestJoin(lastCharIdx); net.waitMsg = `La partida ha terminado (oleada ${m.w}, ${fmtTime(m.t)}). Has ganado ${got} monedas. Esperando a que el anfitrión vuelva a la base…`; } }
+  else if (m.k === 'ach') { const a = ACH.find(q => q.id === m.id); if (a) achUnlock(a); }
+  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); showOverlay(null); guestJoin(lastCharIdx); net.waitMsg = `La partida ha terminado (oleada ${m.w}, ${fmtTime(m.t)}). Has ganado ${got} monedas. Esperando a que el anfitrión vuelva a la base…`; } }
 }
 // recibe una lista: los nuevos llegan completos y los que ya estaban solo con lo que cambia
 // el invitado recuerda unos segundos todo lo que ha visto, por si una foto llega desordenada
