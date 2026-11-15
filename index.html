@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Asedio</title>
 <style>
   :root{
@@ -13,7 +13,18 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
     font-family:"Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none}
-  canvas#c{display:block;width:100vw;height:100vh;cursor:none}
+  canvas#c{display:block;width:100vw;height:100vh;cursor:none;touch-action:none}
+  #touchUI{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}
+  #touchUI.on{display:block}
+  #touchUI .tb{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(15,23,42,.55);color:#fff;
+    font:700 13px "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #touchUI .tb.down{background:rgba(56,189,248,.55);transform:scale(.94)}
+  #touchUI .tb.off{display:none}
+  #tbAb{width:84px;height:84px;right:calc(26px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));font-size:14px}
+  #tbUlt{width:66px;height:66px;right:calc(124px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+  #tbSec{width:58px;height:58px;right:calc(120px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
+  #tbUse{width:54px;height:54px;right:calc(40px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
+  #tbPause{width:42px;height:42px;left:calc(12px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));border-radius:10px}
   .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:rgba(8,10,14,.80);padding:20px 16px;overflow:auto;gap:16px;text-align:center}
   .overlay.show{display:flex}
@@ -105,6 +116,13 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="touchUI">
+  <div class="tb" id="tbAb" data-k="Space">Habi-<br>lidad</div>
+  <div class="tb" id="tbUlt" data-k="KeyQ">ULTI</div>
+  <div class="tb off" id="tbSec" data-k="KeyC">C</div>
+  <div class="tb" id="tbUse" data-k="KeyE">Usar</div>
+  <div class="tb" id="tbPause" data-k="Escape">❚❚</div>
+</div>
 
 <div class="overlay" id="menu">
   <div class="title">VESTUARIO</div>
@@ -207,11 +225,14 @@
 const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d');
 let ctx = mainCtx;
-let VW = 0, VH = 0, DPR = 1;
+let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
+// móvil: pantalla táctil sin ratón → joystick, apuntado y disparo automáticos, y la cámara un poco más alejada
+let MOBILE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  VW = window.innerWidth; VH = window.innerHeight;
-  cv.width = Math.floor(VW * DPR); cv.height = Math.floor(VH * DPR);
+  ZOOM = MOBILE ? Math.max(0.5, Math.min(1, Math.min(window.innerWidth, window.innerHeight) / 620)) : 1;
+  VW = window.innerWidth / ZOOM; VH = window.innerHeight / ZOOM;
+  cv.width = Math.floor(window.innerWidth * DPR); cv.height = Math.floor(window.innerHeight * DPR);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -2471,10 +2492,10 @@ function autoFire(on) {
     if (P && P.c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t + Math.min(0.05, (performance.now() - game.stamp) / 1000); }
   } else mouse.down = false;
 }
-cv.addEventListener('mousemove', e => { mouse.rx = e.clientX; mouse.ry = e.clientY; if (!(P && P.autoAim)) { mouse.x = e.clientX; mouse.y = e.clientY; } });
+cv.addEventListener('mousemove', e => { mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM; if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; } });
 cv.addEventListener('mousedown', e => {
-  mouse.rx = e.clientX; mouse.ry = e.clientY;
-  if (!(P && P.autoAim)) { mouse.x = e.clientX; mouse.y = e.clientY; }
+  mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM;
+  if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; }
   if (emoteWheel) return;
   if (state === 'netguest') { guestMouse(e, true); return; }
   if (state !== 'playing') return;
@@ -6669,6 +6690,7 @@ function updatePlayer(dt, prevT) {
   if (k('KeyD') || k('ArrowRight')) mx += 1;
   const tappedE = tappedKeys.has('KeyE');
   tappedKeys.clear();
+  if (P === me && joy.on) { const jv = joyVec(); if (jv) { mx = jv.x; my = jv.y; } }   // joystick analógico
   if (P.c.id === 'rayo' && P.drive > 0) { P.drive -= dt; const mw = mouseWorld(), dx = mw.x - P.x, dy = mw.y - P.y, dd = Math.hypot(dx, dy); if (dd > 30) { mx = dx / dd; my = dy / dd; } }   // conduce hacia el ratón
   const len = Math.hypot(mx, my);
   if (len > 0) { mx /= len; my /= len; }
@@ -11363,7 +11385,7 @@ function drawBullet(b, cx, cy) {
 }
 
 function render() {
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
   drawGround(cx, cy);
@@ -12037,7 +12059,8 @@ function drawHud() {
 
   }
   drawPortalArrow();
-  drawWeaponBox();
+  if (MOBILE) { ctx.save(); ctx.translate(-70, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+  else drawWeaponBox();
   drawUpgradeRow();
   drawAbilityBox();
   drawUltBar();
@@ -12057,7 +12080,7 @@ function drawHud() {
     ctx.textAlign = 'right'; ctx.font = 'bold 12px Segoe UI, sans-serif';
     list.forEach(([who, pg0], i) => { const pg = Math.round(pg0 || 0); ctx.fillStyle = pg < 80 ? '#4ade80' : pg < 160 ? '#facc15' : '#f87171'; ctx.fillText(`${who ? who + ' · ' : ''}${pg ? 'Ping ' + pg + ' ms' : 'Ping …'}`, VW - 18, 112 + mates.length * 52 + i * 15); });
   }
-  if (P.autoAim) {
+  if (P.autoAim && !MOBILE) {
     ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif';
     const tx = 'AUTOAPUNTADO · mantén L para disparar · P para quitarlo';
     panel(VW / 2 - 200, VH - 70 - (Object.keys(P.upgrades).length ? 34 : 0), 400, 24);
@@ -12092,7 +12115,7 @@ function drawWeaponBox() {
   if (c.kind === 'gun' && c.mag > 0) {
     if (ultBuff('dragon') || P.permDragon) { ctx.fillText('¡Aliento de dragón!', VW - 238, ay - 58); line2('Munición infinita', 'Perdigones de fuego', '#f97316'); return; }
     if (P.minigun) { ctx.fillText('Minigun', VW - 238, ay - 58); line2('Munición infinita', 'Mantén el clic', '#a3e635'); return; }
-    ctx.fillText('Munición · R recarga', VW - 238, ay - 58);
+    ctx.fillText(MOBILE ? 'Munición' : 'Munición · R recarga', VW - 238, ay - 58);
     const ms = magSize();
     ctx.textAlign = 'right';
     ctx.font = 'bold 34px Segoe UI, sans-serif';
@@ -12242,7 +12265,7 @@ function drawCrosshair() {
 let menuT = 0;
 function renderMenuBg(dt) {
   menuT += dt;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   drawGround(WORLD.w / 2 - VW / 2 + Math.sin(menuT * 0.1) * 300, WORLD.h / 2 - VH / 2 + Math.cos(menuT * 0.08) * 200);
 }
 
@@ -12922,12 +12945,65 @@ setInterval(() => { if (net.role === 'guest' && netOn()) { const m = { k: 'pi', 
 
 // =============================================================== bucle principal
 let lastT = performance.now(), frameAvg = 1 / 60, autoFew = false;
+// ---------- controles táctiles
+const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
+function joyKeys() {   // el joystick pulsa W/A/S/D (así funciona igual en el anfitrión y en el invitado)
+  for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) keys.delete(k);
+  if (!joy.on) return;
+  const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy); if (d < 12) return;
+  const a = Math.atan2(dy, dx), s8 = Math.round(a / (Math.PI / 4));
+  const dirs = { 0: ['KeyD'], 1: ['KeyD', 'KeyS'], 2: ['KeyS'], 3: ['KeyA', 'KeyS'], 4: ['KeyA'], '-4': ['KeyA'], '-3': ['KeyA', 'KeyW'], '-2': ['KeyW'], '-1': ['KeyD', 'KeyW'] };
+  for (const k of dirs[s8] || []) keys.add(k);
+}
+function joyVec() { if (!joy.on) return null; const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy); return d < 12 ? null : { x: dx / d, y: dy / d }; }
+function enableMobile() {
+  if (!MOBILE) { MOBILE = true; resize(); }
+  if (!autoAimOn) { autoAimOn = true; if (me) me.autoAim = true; }
+}
+cv.addEventListener('touchstart', e => {
+  enableMobile(); e.preventDefault();
+  for (const t of e.changedTouches) if (joy.id === null && t.clientX < window.innerWidth * 0.55) { joy.id = t.identifier; joy.on = true; joy.ox = joy.x = t.clientX / ZOOM; joy.oy = joy.y = t.clientY / ZOOM; }
+  joyKeys();
+}, { passive: false });
+cv.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.x = t.clientX / ZOOM; joy.y = t.clientY / ZOOM; const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), M = 70; if (d > M) { joy.ox = joy.x - dx / d * M; joy.oy = joy.y - dy / d * M; } }
+  joyKeys();
+}, { passive: false });
+const joyEnd = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.id = null; joy.on = false; } joyKeys(); };
+cv.addEventListener('touchend', joyEnd); cv.addEventListener('touchcancel', joyEnd);
+for (const el of document.querySelectorAll('#touchUI .tb')) {   // los botones mandan la tecla correspondiente
+  const code = el.dataset.k;
+  el.addEventListener('touchstart', e => { e.preventDefault(); enableMobile(); el.classList.add('down'); window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code })); }, { passive: false });
+  const up = e => { e.preventDefault(); el.classList.remove('down'); window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code })); };
+  el.addEventListener('touchend', up, { passive: false }); el.addEventListener('touchcancel', up, { passive: false });
+}
+function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
+  const ui = $('touchUI'), playing = state === 'playing' || state === 'netguest';
+  const anyOverlay = document.querySelector('.overlay.show');
+  ui.classList.toggle('on', MOBILE && playing && !anyOverlay && !lobbyPanel);
+  if (!MOBILE || !playing || !me) return;
+  $('tbSec').classList.toggle('off', !(me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec));
+  if (!me.autoAim) me.autoAim = true;
+  const Q = me; let tg = null;
+  if (P === Q) tg = autoTarget();
+  const c = Q.c, reach = c.kind === 'melee' || c.kind === 'spin' ? (c.reach || 70) * (Q.reachMult || 1) + 80 : c.kind === 'strum' ? 260 : Math.min(c.range || 620, 650);
+  const inRange = tg && Math.hypot(tg.x - Q.x, tg.y - Q.y) < reach + (tg.r || 0);
+  if (inRange) { mouse.down = true; mouse.tap = 0.25; if (c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t; } } else mouse.down = false;
+}
+function drawJoystick() {
+  if (!MOBILE || !joy.on) return;
+  ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; circle(joy.ox, joy.oy, 70); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; circle(joy.ox, joy.oy, 70); ctx.fill();
+  ctx.globalAlpha = 0.8; ctx.fillStyle = '#e2e8f0'; circle(joy.x, joy.y, 28); ctx.fill(); ctx.restore();
+}
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)
   if (!manual && (state === 'playing' || state === 'netguest')) { frameAvg = frameAvg * 0.97 + dt * 0.03; if (frameAvg > 0.026) autoFew = true; else if (frameAvg < 0.019) autoFew = false; }
   try {
+    if (!manual) mobileTick();
     if (state === 'playing') update(dt);
     else if (state === 'netguest') guestUpdate(dt);
     else if (state === 'dead') {
@@ -12936,7 +13012,7 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) render(); else renderMenuBg(dt);
+    if (P) { render(); drawJoystick(); } else renderMenuBg(dt);
   } catch (err) {
     console.error(err);
   }
