@@ -79,6 +79,7 @@
   .synchar:hover{border-color:#fde68a}.synchar.locked{opacity:.45}.synchar canvas{width:48px;height:48px}
   .synplus{font-size:22px;font-weight:900;color:#fde68a}
   .syninfo{flex:1;text-align:left}.syninfo b{display:block;color:#fde68a;font-size:15px}.syninfo span{color:#e8ecf1;font-size:13px}
+  .perkhead{grid-column:1/-1;margin:8px 0 2px;font-size:15px;text-align:left}
   .ach{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);text-align:left;opacity:.6}
   .ach.ok{opacity:1;border-color:#facc15;background:#2a2410}
   .ach b{display:block;font-size:14px;color:#fff}.ach.ok b{color:#fde68a}
@@ -1211,6 +1212,16 @@ const PERKS = {
 
 // ---------- mejoras menores (para el principio) y legendarias (cambian la partida, desde el nivel 8)
 const LEGENDARY = {
+  angel:       { id: 'leg', name: 'Valquiria eterna', desc: 'Tu rayo se une SIEMPRE a todos los compañeros cercanos a la vez y cura un 50 % más. Si estás sola, también te da +50 % de daño.', apply: () => { P.angelAll = true; P.beamPow = (P.beamPow || 1) + 0.5; } },
+  medico:      { id: 'leg', name: 'Kritzkrieg', desc: 'La Supercarga se carga el doble de rápido y, además de la invencibilidad, da críticos garantizados (+100 % de daño) a ti y a tu compañero.', apply: () => { P.uberFast = (P.uberFast || 1) + 1; P.kritzUber = true; P.kritz = true; } },
+  ingeniero:   { id: 'leg', name: 'Centinela de combate', desc: 'Puedes tener 2 torretas a la vez, empiezan ya en nivel 3 y disparan un 50 % más rápido.', apply: () => { P.twoSentries = true; P.fastBuild = 3; P.sentryPow = (P.sentryPow || 1) + 0.5; } },
+  ritmo:       { id: 'leg', name: 'Remix', desc: 'Suenan las dos canciones a la vez: curas Y aceleras a todo el equipo, y la canción llega un 30 % más lejos.', apply: () => { P.remix = true; P.songR = (P.songR || 1) + 0.3; } },
+  escudera:    { id: 'leg', name: 'Escudo barrera', desc: 'Llevas el escudo siempre delante: bloquea y devuelve los disparos que te llegan de frente, y el golpe de escudo cura a los de alrededor.', apply: () => { P.brigShield = true; P.bashHealAll = true; } },
+  bola:        { id: 'leg', name: 'Bola imparable', desc: 'Rodar dura el doble, mientras ruedas sigues disparando y vas soltando una mina cada segundo.', apply: () => { P.rollLong = (P.rollLong || 0) + 6; P.rollShoot = true; P.rollMines = true; } },
+  estrella:    { id: 'leg', name: 'Escudo de vibranio', desc: 'El escudo bloquea disparos desde cualquier lado, hace el doble de daño lanzado y rebota persiguiendo a los enemigos.', apply: () => { P.allBlock = true; P.shieldPow = (P.shieldPow || 1) + 1; P.shieldSeek = true; } },
+  golem:       { id: 'leg', name: 'Corazón de montaña', desc: 'Recibes un 40 % menos de daño y cada golpe tuyo que acierta suelta un pequeño pisotón alrededor del enemigo.', apply: () => { P.golemLeg = true; } },
+  mechakaiju:  { id: 'leg', name: 'Modo Kiryu', desc: 'Todos tus misiles explotan, la ulti se carga un 60 % más rápido y el rayo de plasma dura 2 s más.', apply: () => { P.explode = 1; P.ultMult *= 1.6; P.beamExtra += 2; } },
+  glacial:     { id: 'leg', name: 'Cero absoluto', desc: 'Enfrías el doble de rápido, tus manos ya no se entumecen nunca y los enemigos congelados que mueren estallan en esquirlas.', apply: () => { P.chillMult = (P.chillMult || 1) + 1; P.heatCap = 999; P.shardBurst = Math.max(P.shardBurst || 0, 2); } },
   recluta:     { id: 'leg', name: 'Minigun', desc: 'Cambias el fusil por una minigun: munición infinita y dispara casi el triple de rápido.', apply: () => { P.minigun = true; P.wDmg -= 0.2; P.reloading = false; P.ammo = magSize(); } },
   escopetera:  { id: 'leg', name: 'Aliento eterno', desc: 'Tu escopeta queda en modo dragón para siempre: perdigones de fuego, sin recargar y el doble de rápida.', apply: () => { P.permDragon = true; } },
   mago:        { id: 'leg', name: 'Archimago', desc: 'Lanzas 2 orbes más y cada golpe de orbe explota en área.', apply: () => { P.orbCount += 2; P.orbBoom = true; } },
@@ -2340,10 +2351,11 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
   $('perkList').innerHTML = items.map((it, i) => {
     if (it.kind === 'perk') {
       const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? '★ Legendaria' : p.tier === 4 ? '◆ Evolución' : 'De ' + Q.c.name;
-      return `<div class="ach${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1}"><b>${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div>`;
+      const bc = p.tier === 3 ? '#facc15' : p.tier === 4 ? '#c084fc' : Q.c.color, head = i === 0 ? `<h3 class="perkhead" style="color:${Q.c.color}">Mejoras únicas de ${Q.c.name}</h3>` : '';
+      return head + `<div class="ach${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};border:2px solid ${bc};box-shadow:0 0 10px ${bc}55${p.tier === 3 ? ';background:linear-gradient(135deg,rgba(250,204,21,.12),rgba(0,0,0,0))' : ''}"><b style="color:${bc}">${p.tier === 3 ? '★ ' : ''}${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div>`;
     }
-    const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0;
-    return `<div class="ach${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}"><b>${u.name}</b><span>${u.desc(u.base)}</span><i>General · puesta ${n} veces${okk ? '' : ' (al máximo o no sirve)'}</i></div>`;
+    const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
+    return head + `<div class="ach${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}"><b>${u.name}</b><span>${u.desc(u.base)}</span><i>General · puesta ${n} veces${okk ? '' : ' (al máximo o no sirve)'}</i></div>`;
   }).join('');
   for (const el of $('perkList').querySelectorAll('.ach')) el.addEventListener('click', () => {
     const it = items[+el.dataset.i];
@@ -2445,6 +2457,25 @@ const ROLE_OF = {};
 for (const id of ['paladin', 'coloso', 'verde', 'kaiju', 'pilota', 'garras', 'thanos', 'paragon', 'espartano', 'motosierra', 'bola', 'estrella', 'golem', 'mechakaiju']) ROLE_OF[id] = 'tanque';
 for (const id of ['chef', 'gema', 'jardinero', 'forjadora', 'hechicero', 'cazaespectros', 'rockera', 'embaucador', 'angel', 'medico', 'ingeniero', 'ritmo', 'escudera']) ROLE_OF[id] = 'apoyo';
 const roleOf = id => ROLE_OF[id] || 'dano';
+// mejoras únicas extra: todos los personajes tienen al menos 6 propias (además de la legendaria)
+for (const c of CHARS) {
+  const list = PERKS[c.id], legI = list.findIndex(q => q.tier === 3), own = list.filter(q => q.tier !== 3 && q.tier !== 4);
+  const wl = c.weapon[0].toLowerCase() + c.weapon.slice(1), add = [];
+  if (c.kind === 'gun' && !NO_MULTI.has(c.id) && c.pellets) add.push({ id: 'x_doble', name: `${c.weapon} doble`, max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
+  else if (c.kind === 'melee') add.push({ id: 'x_doble', name: `Barrido de ${wl}`, max: 2, desc: `Los golpes de ${wl} llegan un 15 % más lejos y son un 10 % más rápidos.`, apply: () => { P.reachMult += 0.15; P.rateMult += 0.1; } });
+  else add.push({ id: 'x_doble', name: `${c.weapon} sobrecargado`, max: 2, desc: `Tu ataque básico (${wl}) hace un 15 % más de daño y es un 10 % más rápido.`, apply: () => { P.wDmg += 0.15; P.rateMult += 0.1; } });
+  add.push({ id: 'x_subidon', name: `Subidón de ${c.ult.name.replace(/[¡!]/g, '')}`, max: 1, desc: `Después de usar la ulti (${c.ult.name}) tienes 6 s de +50 % de daño y más velocidad.`, apply: () => { P.ultRush = true; } });
+  add.push({ id: 'x_revital', name: `${c.ability.name}: segundo aire`, max: 2, desc: `Cada vez que usas ${c.ability.name} te curas un 6 % de la vida y quedas protegido medio segundo.`, apply: () => { P.abRevive = (P.abRevive || 0) + 1; } });
+  const rl = roleOf(c.id);
+  if (rl === 'tanque') add.push({ id: 'x_role', name: 'Mole', max: 2, desc: '+40 de vida máxima y recibes 1 punto menos de daño por golpe.', apply: () => { P.maxHp += 40; heal(40); P.armor += 1; } });
+  else if (rl === 'apoyo') add.push({ id: 'x_role', name: 'Espíritu de equipo', max: 2, desc: 'Tú y los compañeros que estén a tu lado recuperáis 2 de vida por segundo.', apply: () => { P.teamRegen = (P.teamRegen || 0) + 1; } });
+  else add.push({ id: 'x_role', name: 'Instinto asesino', max: 2, desc: '+6 % de probabilidad de crítico y +20 % de daño crítico.', apply: () => { P.critChance = Math.min(1, P.critChance + 0.06); P.critDmg += 0.2; } });
+  add.push({ id: 'x_ultima', name: 'Última resistencia', max: 1, desc: 'Con menos del 30 % de vida vas un 35 % más rápido y atacas un 35 % más rápido.', apply: () => { P.lastStand = true; } });
+  const need = Math.max(0, 6 - own.length), pick = add.filter(q => !list.some(o => o.id === q.id)).slice(0, need);
+  pick.forEach(q => q.tier = 2);
+  list.splice(legI < 0 ? list.length : legI, 0, ...pick);
+  if (!list.some(q => q.tier === 3) && LEGENDARY[c.id]) list.push(Object.assign({ tier: 3, max: 1 }, LEGENDARY[c.id]));
+}
 function buildMenu() {
   const wrap = $('tiles');
   wrap.innerHTML = '';
@@ -3132,9 +3163,9 @@ function healAround(x, y, R, n, col, frac) {
 }
 // ---------- Ingeniero: edificios
 function engBuild(k, m) {
-  for (const z of zones) if (z.o === P && z.type === 'eng' && !z.mini && z.kind === ['sentry', 'disp', 'tele'][k]) z.life = z.t;   // quita el viejo
+  const old = zones.filter(z => z.o === P && z.type === 'eng' && !z.mini && z.kind === ['sentry', 'disp', 'tele'][k]).sort((a, b) => a.t - b.t); if (old.length >= (k === 0 && P.twoSentries ? 2 : 1)) old[old.length - 1].life = old[old.length - 1].t;   // quita el más viejo
   const a = P.angle + (k === 1 ? 1.5 : 0), bx = clamp(P.x + Math.cos(a) * 60, 30, WORLD.w - 30), by = clamp(P.y + Math.sin(a) * 60, 30, WORLD.h - 30);
-  if (k === 0) zones.push({ type: 'eng', kind: 'sentry', lvl: P.fastBuild ? 2 : 1, x: bx, y: by, r: 18, t: 0, life: 45, cd: 0, ang: a, rk: 0 });
+  if (k === 0) zones.push({ type: 'eng', kind: 'sentry', lvl: P.fastBuild === 3 ? 3 : P.fastBuild ? 2 : 1, x: bx, y: by, r: 18, t: 0, life: 45, cd: 0, ang: a, rk: 0 });
   else if (k === 1) zones.push({ type: 'eng', kind: 'disp', x: bx, y: by, r: 150 * (P.dispPow > 1 ? 1.2 : 1), t: 0, life: 45, tick: 0 });
   else { let tx = m.x, ty = m.y; const dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy) || 1; if (d > 650) { tx = P.x + dx / d * 650; ty = P.y + dy / d * 650; } for (let q = 0; q < 30 && obstacleAt(tx, ty); q++) { tx -= dx / d * 20; ty -= dy / d * 20; }
     zones.push({ type: 'eng', kind: 'tele', x: P.x, y: P.y, x2: clamp(tx, 30, WORLD.w - 30), y2: clamp(ty, 30, WORLD.h - 30), r: 26, t: 0, life: 45 }); }
@@ -3160,11 +3191,12 @@ function supportTick(dt) {   // edificios del ingeniero, canción de Lúcio, Bri
     if (P.amp > 0) P.amp -= dt;
     const R = 280 * (P.songR || 1) * (P.amp > 0 ? 1.3 : 1), k = P.amp > 0 ? 2 : 1;
     for (const Q of players) { if (Q.dead || d2(Q.x, Q.y, P.x, P.y) > R * R) continue;
-      if (P.song === 1) Q.bSpd = Math.max(Q.bSpd || 0, 0.25); else Q.hp = Math.min(Q.maxHp, Q.hp + (6 + P.level * 0.4) * (P.songHeal || 1) * k * dt); }
+      if (P.song === 1 || P.remix) Q.bSpd = Math.max(Q.bSpd || 0, 0.25); if (P.song !== 1 || P.remix) Q.hp = Math.min(Q.maxHp, Q.hp + (6 + P.level * 0.4) * (P.songHeal || 1) * k * dt); }
   }
   if (id === 'escudera' && P.rally > 0) { P.rally -= dt; P.rallyT = (P.rallyT || 0) - dt; if (P.rallyT <= 0) { P.rallyT = 0.5; healAround(P.x, P.y, 400, 5 + P.maxHp * 0.01, null); } }
   if (id === 'bola' && P.hball > 0) {
-    P.hball -= dt; P.fireCd = Math.max(P.fireCd, 0.1);
+    P.hball -= dt; if (!P.rollShoot) P.fireCd = Math.max(P.fireCd, 0.1);
+    if (P.rollMines) { P.mineT = (P.mineT || 0) - dt; if (P.mineT <= 0) { P.mineT = 1; zones.push({ type: 'mine', x: P.x, y: P.y, tx: P.x, ty: P.y, r: 16, t: 0, life: 20, armed: false }); } }
     for (const e of enemies) { if (e.dead || (e.rollCd || 0) > game.t || d2(e.x, e.y, P.x, P.y) > (P.r + e.r + 8) ** 2) continue; e.rollCd = game.t + 0.45; damageEnemy(e, (30 + P.level * 2) * (P.rollPow || 1) * P.wDmg); stun(e, 0.4);
       if (e.type !== 'jefe') { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; for (let q = 0; q < 6; q++) { const nx = e.x + dx / d * 20, ny = e.y + dy / d * 20; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } } }
     if (Math.random() < 0.5) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: 0, vy: 0, t: 0, life: 0.4, color: '#64748b', size: 5 });
@@ -3178,8 +3210,8 @@ function supportTick(dt) {   // edificios del ingeniero, canción de Lúcio, Bri
 }
 // el escudo del capitán bloquea los disparos que le llegan de frente y los devuelve
 function capBlock(Q, b) {
-  if (Q.c.id !== 'estrella' || bullets.some(x => x.boomer && x.o === Q)) return false;
-  const off = Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)); if (off > (Q.wideBlock ? 1.4 : 0.95)) return false;
+  if (!(Q.c.id === 'estrella' || Q.brigShield) || (Q.c.id === 'estrella' && bullets.some(x => x.boomer && x.o === Q))) return false;
+  const off = Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)); if (!Q.allBlock && off > (Q.wideBlock ? 1.4 : 0.95)) return false;
   asP(Q, () => { bulletOut(b.x, b.y, Math.atan2(-b.vy, -b.vx), 650, b.dmg * 1.5 * P.wDmg, { life: 1, r: 5, color: '#93c5fd', knock: 6, style: 'tracer' }); burst(b.x, b.y, '#93c5fd', 5, 120, 2); });
   return true;
 }
@@ -3194,17 +3226,18 @@ function healBeamTick(dt) {
   if (game.lobby && !game.arena) { P.beamIdx = -1; return; }
   const T = beamTarget(P), self = T === P, ang = P.c.id === 'angel', boost = P.valk > 0 ? 2 : P.uber > 0 ? 3 : 1;
   P.beamIdx = self ? -1 : T.idx;
-  const targets = ang && P.valk > 0 ? players.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 650 * 650) : [T];
+  const targets = ang && (P.valk > 0 || P.angelAll) ? players.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 650 * 650) : [T];
   P.beamTs = targets.map(o => o === P ? -1 : o.idx);
   let healed = 0; P.beamDmgMode = false;
   for (const Q of targets) {
     const full = Q.hp >= Q.maxHp - 0.5, rate = (ang ? 28 : 38) * (P.beamPow || 1) * boost * (Q === P ? 0.5 : 1) * (1 + P.level * 0.04);
+    if (P.angelAll && Q === P && targets.length === 1) Q.bDmg = Math.max(Q.bDmg || 0, 0.25);
     if (full && (ang || P.kritz)) { Q.bDmg = Math.max(Q.bDmg || 0, 0.25); if (Q === T) P.beamDmgMode = true; continue; }
     const b = Q.hp; Q.hp = Math.min(Q.maxHp, Q.hp + rate * dt); healed += Q.hp - b;
     Q.healAcc = (Q.healAcc || 0) + (Q.hp - b); if (Q.healAcc >= 12) { addText(Q.x, Q.y - 30, '+' + Math.round(Q.healAcc), '#4ade80', 13); Q.healAcc = 0; }
   }
   if (P.c.id === 'angel' && P.valk > 0) { P.valk -= dt; if (P.valk <= 0) P.valk = 0; }
-  if (P.c.id === 'medico') { if (P.uber > 0) { P.uber -= dt; if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
+  if (P.c.id === 'medico') { if (P.uber > 0) { P.uber -= dt; if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
   if (healed > 0 && !self) P.ult = Math.min(1, P.ult + healed / (P.c.id === 'medico' ? 700 / (P.uberFast || 1) : 1100) * P.ultMult);
 }
 function drawHealBeams(cx, cy) {
@@ -3629,6 +3662,7 @@ function useAbility() {
   if (id === 'centella') { if (P.instantCharge) { P.spinCharge = { t: 6 }; releaseAbility(); return; } if (!P.spinCharge) P.spinCharge = { t: 0 }; return; }   // se carga mientras mantienes
   P.abCd = abilityCd();
   stats.abilities++;
+  if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
   if (id === 'glacial') {   // clon de hielo y salto atrás
     zones.push({ type: 'iceclone', x: P.x, y: P.y, r: 22, t: 0, life: 5, ang: P.angle, got: [] });
@@ -3640,11 +3674,11 @@ function useAbility() {
   } else if (id === 'ritmo') {
     P.song = P.song === 1 ? 0 : 1; addText(P.x, P.y - 44, P.song ? '♪ Velocidad' : '♪ Curación', P.song ? '#facc15' : '#4ade80', 16, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.35, color: P.song ? '#facc15' : '#4ade80' }); sfx('pickup');
   } else if (id === 'escudera') {   // golpe de escudo
-    H.dash(250, 45, '#f97316'); H.stun(90, P.bashStun || 1.2, '#f97316'); H.shield(1); if (P.bashHeal) heal(P.maxHp * 0.15); game.shake = Math.max(game.shake, 6);
+    H.dash(250, 45, '#f97316'); H.stun(90, P.bashStun || 1.2, '#f97316'); H.shield(1); if (P.bashHeal) heal(P.maxHp * 0.15); if (P.bashHealAll) { healAround(P.x, P.y, 300, 15 + P.maxHp * 0.08, '#fbbf24'); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); } game.shake = Math.max(game.shake, 6);
   } else if (id === 'bola') {
     P.hball = 6 + (P.rollLong || 0); H.shield(1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#94a3b8' }); sfx('dash');
   } else if (id === 'estrella') {
-    bulletOut(P.x, P.y, P.angle, 780, 45 * (P.shieldPow || 1) * P.wDmg, { life: 3, hitsLeft: 999, r: 15, color: '#3b82f6', knock: 25, style: 'cshield', boomer: true, dist: 0, range: 420 * (P.shieldPow > 1 ? 1.2 : 1), bounces: 4 }); sfx('dash');
+    bulletOut(P.x, P.y, P.angle, 780, 45 * (P.shieldPow || 1) * P.wDmg, { life: 3, hitsLeft: 999, r: 15, color: '#3b82f6', knock: 25, style: 'cshield', homing: P.shieldSeek ? 6 : 0, boomer: true, dist: 0, range: 420 * (P.shieldPow > 1 ? 1.2 : 1), bounces: 4 }); sfx('dash');
     if (P.capUlt > 0) P.abCd = 0.4;
   } else if (id === 'golem') {
     const R = 170 * (P.stompR || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 60 * P.wDmg); stun(e, 1); }
@@ -4031,6 +4065,7 @@ function useUlt() {
   if (P.ult < 1) { addText(P.x, P.y - 40, `Ulti al ${Math.floor(P.ult * 100)} %`, '#94a3b8', 13, true, 0.7); return; }
   if (P.c.id === 'pilota' && P.mechDrop) return;
   P.ult = 0; P.ultReadyShown = false;
+  if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
   stats.ults++; P.ults++;
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
@@ -4793,6 +4828,7 @@ function moveSpeed() {
 function charSpeedMult() {
   let m = 1;
   if (P.hball > 0) m *= 1.85;
+  if (P.lastStand && P.hp < P.maxHp * 0.3) m *= 1.35;
   if (P.c.id === 'ritmo') m *= P.skate || 1;
   if (P.c.id === 'pilota' && !P.mechOn) m *= 1.32;
   if (P.pose > 0) m *= 0.05;
@@ -4832,7 +4868,7 @@ function charSpeedMult() {
   return m;
 }
 // velocidad de ataque extra (premios de la tragaperras)
-function rateBonus() { return (P.bRate > 0 ? 1.5 : 1) * (P.jackpot > 0 ? 2 : 1) * (P.luckSpeed > 0 ? 1.25 : 1); }
+function rateBonus() { return (P.lastStand && P.hp < P.maxHp * 0.3 ? 1.35 : 1) * (P.bRate > 0 ? 1.5 : 1) * (P.jackpot > 0 ? 2 : 1) * (P.luckSpeed > 0 ? 1.25 : 1); }
 function dmgBonus() { return (P.synDmg || 1) * (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.25 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
 
 // ---------- Tahúr: tragaperras
@@ -5160,6 +5196,7 @@ function updateCharExtras(dt) {
   if (P.c.id === 'impostor') impostorTick(dt);
   if (P.c.id === 'angel' || P.c.id === 'medico') healBeamTick(dt);
   if (P.c.id === 'glacial') glacialTick(dt);
+  if (P.teamRegen) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 300 * 300) Q.hp = Math.min(Q.maxHp, Q.hp + 2 * P.teamRegen * dt);
   if (P.c.id === 'ingeniero' || P.c.id === 'ritmo' || P.c.id === 'escudera' || P.c.id === 'bola' || P.c.id === 'estrella') supportTick(dt);
   if (P.c.id === 'chef') {   // apoyo: cada 9 s lanza un plato al compañero más herido (o a sí mismo)
     P.plateT = (P.plateT === undefined ? 9 : P.plateT) - dt;
@@ -7089,6 +7126,7 @@ function onHit(e, base, dx, dy, knock, extra) {
   if (!e.dead && Math.random() < P.freeze) { e.slow = 2; addText(e.x, e.y + e.r + 10, 'congelado', '#7dd3fc', 11); }
   if (Math.random() < P.lifesteal) heal(2);
   if (P.c.id === 'medico' && Math.random() < 0.5) heal(1.5 * (P.syrHeal || 1));
+  if (P.golemLeg && !((P.gstompCd || 0) > game.t)) { P.gstompCd = game.t + 0.5; for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 80 * 80) damageEnemy(o, 20 * P.wDmg); rings.push({ x: e.x, y: e.y, r: 0, max: 80, t: 0, life: 0.3, color: '#a8a29e' }); }
   if (P.c.id === 'escudera' && !((P.inspCd || 0) > game.t)) { P.inspCd = game.t + 0.35; healAround(P.x, P.y, 300, (4 + P.level * 0.5) * (P.inspPow || 1) * (P.rally > 0 ? 3 : 1), null); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); }
   sfx('hit');
 }
@@ -7173,6 +7211,7 @@ function hurt(dmg) {
   if (P.mantle > 0) { P.mantle--; P.hurtCd = 1; addText(P.x, P.y - 34, 'Manto sagrado', '#fef9c3', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fef9c3' }); return; }
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
   if (P.war > 0) dmg *= 0.35;   // la máquina de guerra apenas nota los golpes
+  if (P.golemLeg) dmg *= 0.6;
   if (P.c.id === 'omni' && P.alien >= 0) { const A = ALIENS[P.alien]; if (A.dodge && Math.random() < A.dodge) { addText(P.x, P.y - 30, '¡Fallo!', '#e5e7eb', 13, true, 0.5); P.hurtCd = 0.4; return; } dmg *= A.def; }
   if (P.c.id === 'verde') P.ira = Math.min(100, (P.ira || 0) + dmg * 1.5 * (P.iraFast || 1));
   if (P.c.id === 'sonrisa') { if (P.trueForm > 0) dmg *= 0.5; else P.grin = Math.max(0, (P.grin || 0) - 0.5); }
@@ -15359,7 +15398,7 @@ window.__asedio = {
   get state() { return state; }, get P() { return P; }, get game() { return game; }, get stats() { return stats; },
   get enemies() { return enemies; }, get items() { return items; }, get gems() { return gems; }, get ebullets() { return ebullets; },
   get bullets() { return bullets; }, get slashes() { return slashes; }, get bolts() { return bolts; }, get worldStones() { return worldStones; }, propSprite: (k, v) => propSprite(k, v), setBiome: b => { curBiome = b; }, get zones() { return zones; }, get walls() { return walls; }, get allies() { return allies; },
-  get players() { return players; }, get me() { return me; }, get hazards() { return hazards; }, get markers() { return markers; }, newGame: (i, map) => { if (map) { const o = OPT.map; OPT.map = map; newGame(i); OPT.map = o; } else newGame(i); }, net, setState: v => { state = v; },
+  get players() { return players; }, dbg: () => ({ CHARS, PERKS, LEGENDARY, EVO, UPGRADES }), get me() { return me; }, get hazards() { return hazards; }, get markers() { return markers; }, newGame: (i, map) => { if (map) { const o = OPT.map; OPT.map = map; newGame(i); OPT.map = o; } else newGame(i); }, net, setState: v => { state = v; },
   release: () => releaseAbility(), withPlayer: (q, f) => withPlayer(q, f),
   spawnItem: k => spawnItemNear(k, P.x + 60, P.y), kill: e => killEnemy(e), giveXp: v => gainXp(v), startBoss: () => { game.wave = Math.max(game.wave, BOSS_EVERY - 1); nextWave(); },
   spawn: (type, dx, dy) => spawnEnemy(type, { x: P.x + dx, y: P.y + dy }), useAbility: () => useAbility(), useUlt: () => useUlt(),
