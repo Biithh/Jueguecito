@@ -424,7 +424,7 @@ function useSecond() {
   if (state !== 'playing' || !P || !P.evoSec) return;
   const ev = EVO[P.c.id]; if (!ev || !ev.sec) return;
   if (P.secCd > 0) { addText(P.x, P.y - 40, `${ev.sec[0]}: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
-  P.secCd = ev.sec[1] * P.cdMult; ev.sec[3](); addText(P.x, P.y - 48, ev.sec[0], P.c.color, 15, true, 0.8);
+  P.secCd = ev.sec[1] * P.cdMult; startAnim(secAnimKind(ev.sec[0])); ev.sec[3](); addText(P.x, P.y - 48, ev.sec[0], P.c.color, 15, true, 0.8);
 }
 function evoAbilityHook() {
   if (!P || !P.evoAb || P.evoAbCd > 0 || P.abCd > 0 || state !== 'playing') return;
@@ -551,6 +551,7 @@ const SPIN_EL = { kai: ['#ef4444', '#fbbf24'], cole: ['#78716c', '#d6d3d1'], jay
 function spinjitzu(id) { P.spin = 6 + (P.spinLong || 0); zones.push({ type: 'spinjitzu', el: id, x: P.x, y: P.y, r: 110, t: 0, life: P.spin, tick: 0, follow: true }); H.say('¡SPINJITZU!', SPIN_EL[id][1]); sfx('dash'); }
 function newCharsTick(dt) {
   const id = P.c.id;
+  animTick(dt);
   if (P.iceStorm > 0) { P.iceStorm -= dt; P.isT = (P.isT || 0) - dt; if (P.isT <= 0) { P.isT = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 330 * 330) chillEnemy(e, 14); const e = nearestEnemy(P.x, P.y, 500); if (e && Math.random() < 0.6) { bolts.push({ pts: [{ x: e.x + 30, y: e.y - 180 }, { x: e.x, y: e.y }], t: 0, life: 0.15, needle: true }); damageEnemy(e, 30 * P.wDmg); chillEnemy(e, 30); } } }
   if (P.orga > 0) { P.orga -= dt; P.orgT = (P.orgT || 0) - dt; if (P.orgT <= 0) { P.orgT = 0.55; const R = 190 * (P.orgaR || 1), a = Math.random() * TAU; P.tent = { a, t: 0.3 }; for (const e of enemies) { if (e.dead || d2(e.x, e.y, P.x, P.y) > (R + e.r) ** 2) continue; damageEnemy(e, 40 * P.wDmg); if (e.type !== 'jefe') { e.x += (P.x - e.x) * 0.15; e.y += (P.y - e.y) * 0.15; } } rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.3, color: '#34d399' }); } if (P.tent) { P.tent.t -= dt; } }
   if (P.cycle > 0) { P.cycle -= dt; P.cycT -= dt; P.flameT = 0;

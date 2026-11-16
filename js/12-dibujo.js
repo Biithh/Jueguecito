@@ -466,7 +466,7 @@ function oooEvents(dt) {
 }
 // ---------- Sanctum (Los 100): campos de colores en círculo, el palacio y el eclipse del sol rojo
 const SANC = { x: 1600, y: 1600, dome: 360 };
-function genSanctum() { mapWalls = [{ x: 1500, y: 1470, w: 200, h: 160, lm: 'palace' }]; mapDoors = []; baseWalls = mapWalls.slice(); }
+function genSanctum() { mapWalls = [{ x: 1430, y: 1240, w: 340, h: 220, lm: 'palace' }]; mapDoors = []; baseWalls = mapWalls.slice(); }
 function sanctumEvents(dt) {
   if (game.scProps !== props) { game.scProps = props; game.eclT = 40; game.eclipse = 0; game.ecl = 0; }
   if (game.phase !== 'boss') game.eclT -= dt;
@@ -531,25 +531,6 @@ function claroEvents(dt) {
   const closed = game.isNight; game.gateF = clamp((game.gateF || 0) + (closed ? 1 : -1) * dt * 0.7, 0, 1);
   const want = game.gateF > 0.9; if (want !== !!game.gatesOn) { game.gatesOn = want; mapWalls = want ? baseWalls.concat(game.gates) : baseWalls.slice();
     if (want) for (const o of players.concat(enemies)) for (const g of game.gates) if (o.x > g.x - 10 && o.x < g.x + g.w + 10 && o.y > g.y - 10 && o.y < g.y + g.h + 10) { const c = WORLD.w / 2; const dx = c - o.x, dy = c - o.y, d = Math.hypot(dx, dy) || 1; o.x += dx / d * 90; o.y += dy / d * 90; } }
-}
-function drawLandmark(w, x, y) {
-  const cx2 = x + w.w / 2, cy2 = y + w.h / 2; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx2 + 10, y + w.h * 0.82, w.w * 0.52, w.h * 0.22, 0, 0, TAU); ctx.fill();
-  if (w.lm === 'castle') {   // castillo de caramelo: torres rosas con tejados a rayas
-    hrect(x, y, w.w, w.h, '#fbcfe8', '#be185d', 3, 18); hrect(x + 40, y + 40, w.w - 80, w.h - 80, '#fdf2f8', '#f472b6', 2, 14);
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const tx = x + 30 + dx * (w.w - 60), ty = y + 30 + dy * (w.h - 60); hcirc(tx, ty, 34, '#f9a8d4', '#be185d', 3); for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#fff' : '#ec4899'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.arc(tx, ty, 26, k * TAU / 8, (k + 1) * TAU / 8); ctx.fill(); } hcirc(tx, ty, 6, '#facc15'); }
-    hcirc(cx2, cy2, 60, '#f472b6', '#be185d', 3); for (let k = 0; k < 10; k++) { ctx.fillStyle = k % 2 ? '#fdf2f8' : '#fb7185'; ctx.beginPath(); ctx.moveTo(cx2, cy2); ctx.arc(cx2, cy2, 50, k * TAU / 10, (k + 1) * TAU / 10); ctx.fill(); } hcirc(cx2, cy2, 10, '#facc15', '#a16207', 2);
-  } else if (w.lm === 'ice') {   // castillo de hielo: montaña azul facetada
-    hpoly([[x, y + w.h], [x + w.w * 0.2, y + w.h * 0.3], [cx2, y], [x + w.w * 0.8, y + w.h * 0.3], [x + w.w, y + w.h]], '#60a5fa', '#1e3a8a', 3); hpoly([[cx2, y], [x + w.w * 0.2, y + w.h * 0.3], [cx2, cy2 + 30]], '#bfdbfe'); hpoly([[cx2, y], [x + w.w * 0.8, y + w.h * 0.3], [cx2, cy2 + 30]], '#3b82f6'); hpoly([[cx2 - 60, y + 40], [cx2, y - 6], [cx2 + 60, y + 40], [cx2, y + 70]], '#f8fafc'); hrect(cx2 - 22, y + w.h - 70, 44, 70, '#1e3a8a', null, 0, 20);
-  } else if (w.lm === 'fort') {   // casa del árbol: copas verdes enormes y la casita
-    for (const [dx, dy, r] of [[-70, 30, 90], [70, 40, 86], [0, -50, 100], [0, 40, 80]]) { const g2 = ctx.createRadialGradient(cx2 + dx - r * 0.3, cy2 + dy - r * 0.3, 4, cx2 + dx, cy2 + dy, r); g2.addColorStop(0, '#86d67a'); g2.addColorStop(1, '#2f7d32'); ctx.fillStyle = g2; circle(cx2 + dx, cy2 + dy, r); ctx.fill(); ctx.strokeStyle = '#1b4d1e'; ctx.lineWidth = 3; ctx.stroke(); }
-    hrect(cx2 - 40, cy2 - 30, 80, 60, '#a16207', '#451a03', 3, 6); hpoly([[cx2 - 50, cy2 - 30], [cx2, cy2 - 66], [cx2 + 50, cy2 - 30]], '#78350f', '#451a03', 2); hrect(cx2 - 9, cy2, 18, 30, '#451a03'); hcirc(cx2 + 22, cy2 - 8, 8, '#fde68a', '#451a03', 2);
-  } else if (w.lm === 'house') {   // casa de Marceline dentro de la cueva
-    hrect(x, y, w.w, w.h, '#c4b5fd', '#4c1d95', 3, 6); hpoly([[x - 14, y + w.h * 0.5], [cx2, y - 30], [x + w.w + 14, y + w.h * 0.5]], '#6d28d9', '#2e1065', 3); hrect(x + 30, y + w.h * 0.55, 50, 50, '#fef3c7', '#4c1d95', 2); hrect(x + w.w - 80, y + w.h * 0.55, 50, 50, '#fef3c7', '#4c1d95', 2); hrect(cx2 - 20, y + w.h - 70, 40, 70, '#4c1d95');
-  } else if (w.lm === 'fire') {   // volcán del Reino de Fuego
-    hpoly([[x, y + w.h], [x + w.w * 0.3, y + 20], [x + w.w * 0.7, y + 20], [x + w.w, y + w.h]], '#7f1d1d', '#450a0a', 3); const g2 = ctx.createRadialGradient(cx2, y + 50, 4, cx2, y + 50, 70); g2.addColorStop(0, '#fef08a'); g2.addColorStop(0.5, '#f97316'); g2.addColorStop(1, '#b91c1c'); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(cx2, y + 50, 62 + Math.sin(game.t * 4) * 4, 34, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#f97316'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx2 - 20, y + 70); ctx.quadraticCurveTo(cx2 - 50, cy2 + 20, cx2 - 40, y + w.h); ctx.stroke();
-  } else if (w.lm === 'palace') {   // palacio de Sanctum
-    hrect(x, y, w.w, w.h, '#f1f5f9', '#64748b', 3, 10); hrect(x + 20, y + 20, w.w - 40, w.h - 40, '#e2e8f0', '#94a3b8', 2, 8); for (let k = 0; k < 5; k++) hrect(x + 14 + k * (w.w - 40) / 4, y + w.h - 26, 12, 26, '#cbd5e1', '#64748b', 1); hcirc(cx2, cy2, 34, '#fb7185', '#9f1239', 3); hcirc(cx2, cy2, 14, '#fde68a');
-  }
 }
 function newMapsEvents(dt) {
   if (curBiome === 'ooo') oooEvents(dt); else if (curBiome === 'sanctum') sanctumEvents(dt); else if (curBiome === 'claro') claroEvents(dt);

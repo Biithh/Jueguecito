@@ -1170,8 +1170,8 @@ function drawMapWalls(cx, cy) {
   if (!mapWalls.length) return;
   const maze = curBiome === 'laberinto', ship = curBiome === 'nave';
   for (const w of mapWalls) {
-    const x = w.x - cx, y = w.y - cy;
-    if (x > VW || y > VH || x + w.w < 0 || y + w.h < 0) continue;
+    const x = w.x - cx, y = w.y - cy, mg = w.lm ? 320 : 0;   // los monumentos se dibujan más altos que su base
+    if (x > VW + mg || y > VH + mg || x + w.w < -mg || y + w.h < 0) continue;
     if (w.door) continue;
     if (w.arena) {   // muro de piedra clara de la arena
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 5, y + 7, w.w, w.h);

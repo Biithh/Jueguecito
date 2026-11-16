@@ -908,23 +908,8 @@ function drawFusion(Q, x, y, a) {
   const kind = Q.fusKind, r = 22, t = game.t, I = FUS_INFO[kind];
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + t * 2, fl = 1.7 + 0.35 * Math.sin(t * 12 + k * 2); ctx.fillStyle = I.col + '44'; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa - 0.35) * r, y + Math.sin(aa - 0.35) * r); ctx.lineTo(x + Math.cos(aa) * r * fl, y + Math.sin(aa) * r * fl); ctx.lineTo(x + Math.cos(aa + 0.35) * r, y + Math.sin(aa + 0.35) * r); ctx.fill(); } ctx.restore();
   ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x + 4, y + r * 0.7, r * 1.3, r * 0.6, 0, 0, TAU); ctx.fill();
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  if (kind === 'gogeta' || kind === 'vegito') {
-    const g = kind === 'gogeta'; for (const s2 of [-1, 1]) { hcirc(2, s2 * r * 0.95, r * 0.42, g ? '#f97316' : '#1d4ed8', '#111', 1.5); hhand(r * 0.6, s2 * r * 0.8, g ? SKIN.claro : '#f8fafc', '#111', 5); }
-    hcirc(0, 0, r, g ? '#1f2937' : '#1d4ed8', '#0b0d10', 2); hrect(-r * 0.2, -r * 0.9, r * 0.4, r * 1.8, g ? '#facc15' : '#f97316');
-    const hc = g ? '#60a5fa' : '#fde047'; for (let k = 0; k < 7; k++) { const aa = Math.PI + (k - 3) * 0.33; hpoly([[Math.cos(aa - 0.22) * r * 0.5, Math.sin(aa - 0.22) * r * 0.5], [Math.cos(aa) * (r + 12), Math.sin(aa) * (r + 12)], [Math.cos(aa + 0.22) * r * 0.5, Math.sin(aa + 0.22) * r * 0.5]], hc, '#0b0d10', 1); }
-    hcirc(-r * 0.2, 0, r * 0.62, hc); hcirc(r * 0.45, 0, r * 0.42, SKIN.claro); for (const s2 of [-1, 1]) { hcirc(r * 0.62, s2 * r * 0.2, 1.8, '#111'); if (!g) hcirc(r * 0.2, s2 * r * 0.62, 2.6, '#facc15', '#a16207', 1); }
-  } else if (kind === 'jakefinn') {   // Jake convertido en armadura gigante con Finn asomando
-    const fz = Q.fusFrenzy > 0, sh = fz ? Math.sin(t * 40) * 2 : 0; ctx.translate(sh, 0);
-    for (const s2 of [-1, 1]) { hcirc(r * 0.5, s2 * r * 1.15, r * 0.6 * (fz ? 1.3 : 1), '#facc15', '#a16207', 2); hcirc(-r * 0.2, s2 * r * 1.0, r * 0.45, '#eab308', '#a16207', 1.5); }
-    hcirc(0, 0, r * 1.1, '#facc15', '#a16207', 2.5); hcirc(r * 0.2, 0, r * 0.55, '#f8fafc', '#94a3b8', 1.5); for (const s2 of [-1, 1]) hcirc(-r * 0.05, s2 * r * 0.5, 4, '#f8fafc', '#94a3b8', 1); hcirc(r * 0.35, 0, r * 0.3, SKIN.claro); for (const s2 of [-1, 1]) hcirc(r * 0.45, s2 * r * 0.12, 1.3, '#111');
-    for (const s2 of [-1, 1]) { hcirc(r * 0.85, s2 * r * 0.45, 4, '#fff', '#111', 1); hcirc(r * 0.9, s2 * r * 0.45, 1.6, '#111'); }
-  } else {   // ClaudeGPT: mitad chispa naranja, mitad nudo verde
-    hcirc(0, 0, r, '#0f172a', '#111', 2); ctx.save(); ctx.beginPath(); ctx.rect(-r, -r, r * 2, r); ctx.clip(); hcirc(0, 0, r, '#f5f0e8'); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; for (let k = 0; k < 8; k++) { const aa = k * Math.PI / 4 + t * 0.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * r * 0.75, Math.sin(aa) * r * 0.75); ctx.stroke(); } ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.rect(-r, 0, r * 2, r); ctx.clip(); ctx.strokeStyle = '#10a37f'; ctx.lineWidth = 2.4; for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3 - t * 0.5; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * r * 0.25, Math.sin(aa) * r * 0.25, r * 0.45, r * 0.2, aa + 0.6, 0, TAU); ctx.stroke(); } ctx.restore();
-    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke(); for (const s2 of [-1, 1]) hhand(r * 0.85, s2 * r * 0.75, s2 < 0 ? '#d97757' : '#10a37f', '#111', 5);
-  }
-  ctx.restore(); volume(x, y, r, false);
+  const fz = Q.fusFrenzy > 0, sh = kind === 'jakefinn' && fz ? Math.sin(t * 40) * 2 : 0;
+  drawAvatar(FUS_C[kind], x + sh, y, a, { pl: Q, big: true, t, moving: Q.moving, recoil: Q.recoil, swing: Q.swing, hurtFlash: Q.hurtFlash, scale: kind === 'jakefinn' ? (fz ? 1.3 : 1.12) : 1.12 });
   ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const lab = `${I.name} · ${Math.ceil(Q.fusT)} s`; ctx.strokeText(lab, x, y - r - 30); ctx.fillStyle = I.col; ctx.fillText(lab, x, y - r - 30);
   if (!Q.fusUsed) { ctx.font = 'bold 11px Segoe UI, sans-serif'; const h2 = 'C los dos a la vez: ' + I.joint; ctx.strokeText(h2, x, y - r - 15); ctx.fillStyle = '#fde68a'; ctx.fillText(h2, x, y - r - 15); }
   ctx.textAlign = 'left';

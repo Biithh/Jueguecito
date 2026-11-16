@@ -7,11 +7,16 @@ function useUlt() {
   if (P.ult < 1) { addText(P.x, P.y - 40, `Ulti al ${Math.floor(P.ult * 100)} %`, '#94a3b8', 13, true, 0.7); return; }
   if (P.c.id === 'pilota' && P.mechDrop) return;
   P.ult = 0; P.ultReadyShown = false;
+  if (!P.ultGo) {   // el gesto de la ulti; en las de golpe, el efecto sale cuando el golpe llega
+    const an = ANIMS[P.c.id], alt0 = P.evoUlt && EVO[P.c.id] && EVO[P.c.id].ult && EVO[P.c.id].ult[3] && P.ultAlt === 1, w = an && !alt0 ? an[2] : 0;
+    if (an && an[1] && !alt0) startAnim(an[1], w); else if (alt0) startAnim('power');
+    if (w) { P.animLock = w; const Q = P; banner('¡' + P.c.ult.name.toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
+  }
   if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
   stats.ults++; P.ults++;
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
-  banner('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
+  if (!P.ultGo) banner('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
   sfx('ult', id);
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
