@@ -128,6 +128,11 @@ const PERKS = {
 
 // ---------- mejoras menores (para el principio) y legendarias (cambian la partida, desde el nivel 8)
 const LEGENDARY = {
+  reyhielo:    { id: 'leg', name: 'Simon', desc: 'Recuerdas quién eras: enfrías el doble de rápido, la prisión de hielo dura el doble y te curas un 2 % cada vez que congelas a alguien.', apply: () => { P.chillMult = (P.chillMult || 1) + 1; P.prisonLong = 2; P.freezeHeal = true; } },
+  gunter:      { id: 'leg', name: 'Señor del mal', desc: 'ORGALORG dura 8 s más y, al transformarte, todos los enemigos de la pantalla quedan aturdidos 3 s.', apply: () => { P.orgaLong = 8; P.orgaStun = true; } },
+  lich:        { id: 'leg', name: 'El fin de toda vida', desc: 'Cada enemigo que muere cerca de ti te cura 3 de vida y «Caed» quita la mitad de la vida.', apply: () => { P.lichFeed = true; P.fallHalf = true; } },
+  tron:        { id: 'leg', name: 'Usuario', desc: 'La pared de luz de la moto dura el triple y tu disco rebota entre 4 enemigos.', apply: () => { P.trailLong = 3; P.discBounce = true; } },
+  dio:         { id: 'leg', name: 'El Mundo: réquiem', desc: 'El tiempo parado dura 3 s más y, mientras está parado, haces el triple de daño.', apply: () => { P.zaLong = 3; P.zaPow = true; } },
   claude:      { id: 'leg', name: 'Constitución', desc: 'Las herramientas se recargan el doble de rápido y cada herramienta que usas también cura al equipo un 10 %.', apply: () => { P.abCdMult *= 0.5; P.toolHeal = true; } },
   chatgpt:     { id: 'leg', name: 'Modelo de razonamiento', desc: 'Piensa antes de responder: las ráfagas hacen +40 % de daño y atraviesan a 2 enemigos, y las alucinaciones son 4.', apply: () => { P.wDmg += 0.4; P.pierce += 2; P.moreHallu = true; } },
   duo:         { id: 'leg', name: 'Racha de 365 días', desc: 'La racha ya no se pierde cuando te golpean (solo baja a la mitad) y da hasta +100 % de daño.', apply: () => { P.streakKeep = true; } },
@@ -493,6 +498,31 @@ Object.assign(PERKS, {
     { id: 'frio', name: 'Frío nindroide', max: 2, desc: 'Enfrías un 40 % más rápido.', apply: () => { P.chillMult = (P.chillMult || 1) + 0.4; } },
     { id: 'shuriken', name: 'Más shurikens', max: 2, desc: 'Lanzas 1 shuriken más cada vez.', apply: () => { P.extraProj += 1; } },
     { id: 'giro', name: 'Spinjitzu largo', max: 2, desc: 'El Spinjitzu dura 2 s más.', apply: () => { P.spinLong = (P.spinLong || 0) + 2; } },
+  ],
+  reyhielo: [
+    { id: 'barba', name: 'Barba voladora', max: 2, desc: '+12 % de velocidad de movimiento.', apply: () => { P.speed *= 1.12; } },
+    { id: 'corona', name: 'Poder de la corona', max: 2, desc: 'Enfrías un 40 % más rápido.', apply: () => { P.chillMult = (P.chillMult || 1) + 0.4; } },
+    { id: 'nieve', name: 'Tormenta larga', max: 2, desc: 'La tormenta dura 3 s más.', apply: () => { P.stormLong = (P.stormLong || 0) + 3; } },
+  ],
+  gunter: [
+    { id: 'botella', name: 'Romper botellas', max: 2, desc: 'Tus golpes tienen un 20 % de aturdir medio segundo (botellazo).', apply: () => { P.bottle = (P.bottle || 0) + 0.2; } },
+    { id: 'wenk', name: '¡Wenk!', max: 2, desc: 'Deslizarse llega más lejos y se recarga antes.', apply: () => { P.slidePow = (P.slidePow || 1) + 0.35; P.abCdMult *= 0.85; } },
+    { id: 'tentaculos', name: 'Más tentáculos', max: 2, desc: 'Los tentáculos de ORGALORG llegan un 30 % más lejos.', apply: () => { P.orgaR = (P.orgaR || 1) + 0.3; } },
+  ],
+  lich: [
+    { id: 'verde', name: 'Llama eterna', max: 2, desc: 'El fuego verde quema el doble.', apply: () => { P.burnMult += 1; } },
+    { id: 'pozo', name: 'Pozo profundo', max: 2, desc: 'El pozo de poder es un 30 % más grande y dura 3 s más.', apply: () => { P.wellPow = (P.wellPow || 1) + 0.3; } },
+    { id: 'cuernos', name: 'Muerte en vida', max: 2, desc: '+50 de vida máxima.', apply: () => { P.maxHp += 50; heal(50); } },
+  ],
+  tron: [
+    { id: 'disco', name: 'Disco afilado', max: 2, desc: 'El disco llega un 25 % más lejos y es más grande.', apply: () => { P.rangeMult += 0.25; P.projScale = (P.projScale || 1) + 0.15; } },
+    { id: 'red', name: 'La Red', max: 2, desc: 'La moto de luz dura 3 s más.', apply: () => { P.cycleLong = (P.cycleLong || 0) + 3; } },
+    { id: 'luz', name: 'Circuitos', max: 2, desc: '+10 % de velocidad y de velocidad de ataque.', apply: () => { P.speed *= 1.1; P.rateMult += 0.1; } },
+  ],
+  dio: [
+    { id: 'muda', name: 'MUDA MUDA', max: 2, desc: '+20 % de velocidad de ataque.', apply: () => { P.rateMult += 0.2; } },
+    { id: 'sangre', name: 'Vampiro', max: 2, desc: 'Te curas el doble con cada golpe.', apply: () => { P.dioSteal = (P.dioSteal || 1) + 1; } },
+    { id: 'cuchillos', name: 'Más cuchillos', max: 2, desc: 'Lanzas 4 cuchillos más.', apply: () => { P.knivesMore = (P.knivesMore || 0) + 4; } },
   ],
   subaru: [
     { id: 'determ', name: 'Determinación', max: 2, desc: 'Cada regreso por muerte te da +10 % más de vida y de daño.', apply: () => { P.rbdGain = (P.rbdGain || 0.15) + 0.1; } },

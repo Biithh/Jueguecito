@@ -1804,6 +1804,9 @@ function drawZone(z, cx, cy) {
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
   } else if (z.type === 'shell') {   // bomba del mortero en el aire
     const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 120; hcirc(px, py, 7 + Math.sin(f * Math.PI) * 5, '#1c1917', '#f97316', 2); hcirc(px - 2, py - 2, 2, '#fdba74');
+  } else if (z.type === 'ltrail') {   // pared de luz de la moto
+    const al = Math.min(1, (z.life - z.t) * 1.5); ctx.translate(x, y); ctx.rotate(z.ang || 0); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = `rgba(34,211,238,${0.25 * al})`; ctx.fillRect(-22, -9, 44, 18); ctx.fillStyle = `rgba(165,243,252,${0.9 * al})`; ctx.fillRect(-22, -3, 44, 6); ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.fillRect(-22, -1, 44, 2);
   } else if (z.type === 'spinjitzu') {   // tornado elemental del Spinjitzu
     const [c1, c2] = SPIN_EL[z.el] || ['#fff', '#fff']; ctx.globalAlpha = fade;
     for (let k = 0; k < 4; k++) { const rr = z.r * (1 - k * 0.2), a0 = z.t * (14 - k * 2) + k; ctx.strokeStyle = k % 2 ? c2 : c1; ctx.lineWidth = 7 - k; ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + 4.2); ctx.stroke(); }

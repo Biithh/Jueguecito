@@ -276,7 +276,7 @@ function meleeSwing() {
   if (P.slashSoul) bulletOut(P.x, P.y, P.angle, 650, 20 * P.wDmg, { life: 0.6, hitsLeft: 999, r: 9, color: '#e0e7ff', knock: 6, style: 'soul' });
   P.swing = -P.swing;
   if (c.id === 'motosierra') { P.sawOn = 0.2; sfx('saw'); }
-  else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: c.style === 'stretch' ? 0.26 : c.style === 'sword' || cursed ? 0.14 : 0.18, style: cursed ? 'cursed' : c.style, flip: P.swing, follow: true });
+  else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: c.style === 'stretch' ? 0.26 : c.style === 'sword' || cursed ? 0.14 : 0.18, style: cursed ? 'cursed' : P.titan > 0 ? 'punch' : c.style, flip: P.swing, follow: true });
   if (c.id === 'respiro') waterSlash(range, arc);
   if (c.id === 'kai' && P.kaiWave) bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 640, c.dmg * P.wDmg, { life: 0.6, hitsLeft: 999, r: 20, color: '#f97316', knock: 10, style: 'water', burn: 12 });
   if (c.id === 'enten') { const n = 1 + (P.entenExtra || 0), big = P.entenWake ? 2 : 1; for (let k = 0; k < n; k++) bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle + (k - (n - 1) / 2) * 0.2, 720, c.dmg * 0.8 * P.wDmg, { life: 0.55 * (P.entenRange || 1), hitsLeft: P.entenWake ? 999 : 3, r: 24 * big, color: P.mirror > 0 ? '#ef4444' : '#fbbf24', knock: 8, style: 'swordbeam' }); }
@@ -348,7 +348,13 @@ function useAbility() {
   stats.abilities++;
   if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
-  if (id === 'claude') { const k = P.toolI || 0; P.toolI = (k + 1) % 4; claudeTool(k); }
+  if (id === 'reyhielo') { const t = H.aim(380), R = 150; for (const e of enemies) if (!e.dead && d2(e.x, e.y, t.x, t.y) < (R + e.r) ** 2) { const T = (e.type === 'jefe' ? 1.2 : 3) * (P.prisonLong || 1); e.frozen = T; stun(e, T); damageEnemy(e, 25 * P.wDmg); if (P.freezeHeal) heal(P.maxHp * 0.02); } rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.4, color: '#bae6fd' }); for (let k = 0; k < 6; k++) zones.push({ type: 'icespike', x: t.x + rand(-R, R) * 0.7, y: t.y + rand(-R, R) * 0.7, r: 40, t: 0, life: 1 }); sfx('frost'); }
+  else if (id === 'gunter') H.charge(280 * (P.slidePow || 1), 45, '#e5e7eb', { sp: 760, stun: 0.6 });
+  else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false }); sfx('magic'); }
+  else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
+  else if (id === 'dio') { H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3 }); }
+  else if (id === 'capitan' && P.titan > 0) { H.nova(320, 70, '#fde047', 1.5); game.shake = Math.max(game.shake, 16); H.say('¡¡RAAAAH!!', '#fde047'); }   // rugido del titán
+  else if (id === 'claude') { const k = P.toolI || 0; P.toolI = (k + 1) % 4; claudeTool(k); }
   else if (id === 'chatgpt') { H.clones(P.moreHallu ? 4 : 2, 6 + (P.halluLong || 0)); for (const a of allies) if (a.clone && a.c === P.c) a.hallu = true; addText(P.x, P.y - 50, 'Alucinando…', '#6ee7b7', 15, true, 0.9); }
   else if (id === 'duo') { const R = 300 * (P.yellPow || 1); for (const e of coneHit(R, 1.3, 20 * P.wDmg, 30, false)) { stun(e, 2 + ((P.yellPow || 1) - 1) * 2); } slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: R, t: 0, life: 0.35, style: 'shock', color: '#58cc02' }); for (let k = 0; k < 3; k++) addText(P.x + Math.cos(P.angle) * (80 + k * 70), P.y + Math.sin(P.angle) * (80 + k * 70) - 20, ['¡Lección!', '¡Racha!', '¡Hoy!'][k], '#58cc02', 16, true, 1); sfx('whistle'); }
   else if (id === 'vegeta') { const big = P.ssjBlue ? 1.6 : 1; bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 520, 90 * P.wDmg, { life: 1.4, r: 20 * big, color: P.ssjBlue ? '#38bdf8' : '#93c5fd', knock: 20, style: 'hadou', boom: { r: 150 * big, k: 1.5 } }); sfx('zap'); }

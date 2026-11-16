@@ -245,6 +245,12 @@ function sfx(type, arg) {
         case 'peacemaker': T('sawtooth', 300, 900, 0.3, 0.05); T('sine', 1200, 1600, 0.4, 0.04, 0.3); break;   // chillido de águila
         case 'kai': case 'cole': case 'jay': case 'zane': N(1.0, 0.1, 'bandpass', 900); T('sine', 200, 1200, 0.9, 0.05); break;   // Spinjitzu
         case 'embaucador': T('sine', 300, 1500, 1.4, 0.05); T('triangle', 600, 3000, 1.4, 0.02); N(0.8, 0.06, 'highpass', 4000, 0.5); break;   // poder al 100 %
+        case 'reyhielo': N(1.6, 0.1, 'highpass', 3000); T('sine', 1400, 500, 1.2, 0.04); break;
+        case 'gunter': T('square', 900, 700, 0.12, 0.05); T('sawtooth', 60, 30, 1.8, 0.12, 0.2, 500); N(1.5, 0.12, 'lowpass', 300, 0.2); break;   // wenk… y algo enorme
+        case 'lich': T('sawtooth', 55, 40, 2.0, 0.1, 0, 400); T('sine', 220, 110, 1.8, 0.04, 0.2); break;
+        case 'tron': T('sawtooth', 110, 880, 0.7, 0.05, 0, 2500); T('square', 220, 1760, 0.7, 0.02, 0.05, 3000); break;
+        case 'dio': T('sine', 1200, 100, 0.9, 0.06); for (let i = 0; i < 5; i++) T('square', 1000, 1000, 0.03, 0.03, 1 + i * 0.25, 3000); break;   // el tiempo se para: tic… tic…
+        case 'capitan': N(1.2, 0.2, 'lowpass', 500); T('sawtooth', 80, 200, 1.0, 0.1, 0, 800); break;
         case 'subaru': for (let i = 0; i < 6; i++) T('sine', 880, 880, 0.12, 0.05, i * 0.18); T('sine', 110, 55, 1.4, 0.08, 1.1); break;   // tic tac y campana
         case 'enten': N(0.2, 0.08, 'highpass', 4000); T('sawtooth', 600, 120, 0.6, 0.04, 0.1, 2500); T('sine', 1320, 1320, 0.8, 0.03, 0.25); break;   // filo
         case 'glacial': N(2.0, 0.12, 'highpass', 2500); T('sine', 1200, 300, 1.6, 0.04); for (let i = 0; i < 6; i++) T('triangle', 2000 + i * 300, 2600, 0.08, 0.02, 0.2 + i * 0.15); break;   // viento helado

@@ -34,6 +34,10 @@ function onHit(e, base, dx, dy, knock, extra) {
   if (Math.random() < P.lifesteal) heal(2);
   if (P.c.id === 'medico' && Math.random() < 0.5) heal(1.5 * (P.syrHeal || 1));
   if (P.c.id === 'zane') chillEnemy(e, 12);
+  if (P.c.id === 'reyhielo') chillEnemy(e, 14);
+  if (P.c.id === 'dio') heal(0.6 * (P.dioSteal || 1));
+  if (P.c.id === 'lich') applyDot(e, 8 * P.burnMult, 3, '#4ade80');
+  if (P.bottle && Math.random() < P.bottle) stun(e, 0.5);
   if (P.c.id === 'kai') { applyDot(e, 8 * P.burnMult, 3, '#f97316'); }
   if (P.c.id === 'broly') P.rage = Math.min(P.rageMax || 100, (P.rage || 0) + 2 * (P.rageFast || 1));
   if (P.coleLeg && !((P.coleCd || 0) > game.t)) { P.coleCd = game.t + 0.5; for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 90 * 90) damageEnemy(o, 20 * P.wDmg); burst(e.x, e.y, '#78716c', 6, 160, 4); }
@@ -77,6 +81,7 @@ function killEnemy(e) {
   const boss = e.type === 'jefe';
   // la ulti se carga eliminando enemigos
   // cada ulti cuesta más que la anterior: 45, 61, 76, 92... enemigos
+  for (const Q of players) if (Q.lichFeed && !Q.dead && d2(Q.x, Q.y, e.x, e.y) < 350 * 350) Q.hp = Math.min(Q.maxHp, Q.hp + 3);
   if (P.c.id === 'duo') { P.streak = (P.streak || 0) + 1; if (P.streak % 25 === 0) { addText(P.x, P.y - 50, `🔥 ¡Racha de ${P.streak}!`, '#f97316', 17, true, 1.1); P.streakFreeze = P.streakFreezeMax || 0; } }
   P.ult = Math.min(1, P.ult + (boss ? 0.5 : 1 / (ULT_KILLS * (1 + 0.35 * P.ults))) * P.ultMult * (P.c.id === 'embaucador' ? 0.7 : 1) * (P.c.id === 'pilota' && !P.mechOn ? 2.2 * (P.mechCallFast || 1) : 1));
   if (P.c.id === 'psiquico' && !boss) addEmo(0.8);
@@ -160,7 +165,7 @@ function hurt(dmg) {
     d = Math.max(1, Math.round(d * 0.15));
   }
   if (P.entenBoost > 0) d = Math.max(1, Math.round(d * 0.5));
-  if (P.megaMech > 0 || P.lssj > 0 || (P.spin > 0 && P.c.id === 'cole')) d = Math.max(1, Math.round(d * 0.5));
+  if (P.megaMech > 0 || P.lssj > 0 || P.orga > 0 || P.titan > 0 || P.cycle > 0 || (P.spin > 0 && P.c.id === 'cole')) d = Math.max(1, Math.round(d * 0.5));
   if (P.coleLeg) d = Math.max(1, Math.round(d * 0.65));
   if (P.c.id === 'broly') P.rage = Math.min(P.rageMax || 100, (P.rage || 0) + 8 * (P.rageFast || 1));
   if (P.c.id === 'duo' && P.streak) { if (P.streakFreeze > 0) { P.streakFreeze--; addText(P.x, P.y - 40, 'Protector de racha', '#58cc02', 13, true, 0.8); } else { const lost = P.streak; P.streak = P.streakKeep ? Math.floor(P.streak / 2) : 0; if (lost >= 5) addText(P.x, P.y - 44, '¡Racha perdida! 💔', '#ef4444', 15, true, 1); } }
