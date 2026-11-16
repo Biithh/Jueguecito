@@ -331,7 +331,7 @@ LAYOUTS.base = K => {   // decorado de la base
   K.put('cabinet', 520, 430, {}); K.put('cabinet', 546, 430, {}); K.put('cooler', 140, 1300, {});
   K.put('banner', 640, 160, { v: 0 }); K.put('banner', 960, 160, { v: 1 });
   K.put('mtable', 330, 1130, { s: 0.9 });
-  for (const [x, y] of [[1052, 748], [1082, 748], [1112, 748], [1052, 718], [1082, 718], [1052, 688], [1527, 500], [1527, 530], [1527, 560], [1497, 515], [1497, 545]]) props.push({ kind: 'crate', x, y, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
+  for (const [x, y] of [[1032, 334], [1062, 334], [1032, 364], [1538, 334], [1508, 334], [1538, 364]]) props.push({ kind: 'crate', x, y, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
 };
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
@@ -384,7 +384,7 @@ function genProps() {
   if (BB.jurassic) genJurassic();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
-    const T = 18; mapWalls.push({ x: 1000, y: 320, w: 580, h: T, arena: true }, { x: 1562, y: 320, w: T, h: 470, arena: true }, { x: 1000, y: 320, w: T, h: 470, arena: true });   // abierta por abajo
+    const T = 18, A = ARENA; mapWalls.push({ x: A.x, y: A.y, w: A.w, h: T, arena: true }, { x: A.x + A.w - T, y: A.y, w: T, h: A.h, arena: true }, { x: A.x, y: A.y, w: T, h: A.h, arena: true });   // abierta por abajo
   }
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
   const laid = LAYOUTS[BB.tva ? 'era_' + curEra : curBiome];

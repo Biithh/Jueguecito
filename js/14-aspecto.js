@@ -829,8 +829,18 @@ function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
+  if (big) {   // respira en reposo y se estira un poco al andar
+    const t = o.t || 0; o.scale *= o.moving ? 1 + 0.035 * Math.sin(t * 14) : 1 + 0.018 * Math.sin(t * 2.6);
+    const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
+    ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
+    if (o.moving && o.pl && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
+  }
   drawAvatarRaw(c, x, y, a, o);
-  if (big && !(o.pl && (o.pl.megaMech > 0))) volume(x, y, c.r * o.scale * 0.98, false);
+  if (big && !(o.pl && (o.pl.megaMech > 0))) {
+    const R = c.r * o.scale * 0.98; volume(x, y, R, false);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0.25, 1.75); ctx.stroke();   // luz de contorno de su color
+    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R * 0.92, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke(); ctx.restore();
+  }
 }
 function drawAvatarRaw(c, x, y, a, o) {
   o = o || {};
@@ -2200,6 +2210,13 @@ function render() {
   // aliados de la Grieta
   for (const al of allies) {
     const x = al.x - cx, y = al.y - cy;
+    if (al.dummyAlly) {   // muñeco aliado: poste azul con una cruz, y su vida encima
+      if (al.home) { al.x = al.home[0]; al.y = al.home[1]; }
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 14, 22, 9, 0, 0, TAU); ctx.fill();
+      hrect(x - 4, y - 4, 8, 22, '#7c5a2e', '#3f2a14', 1.5, 2); hcirc(x, y - 6, 18, '#3b82f6', '#1e3a8a', 2.5); hcirc(x, y - 6, 12, '#dbeafe'); hrect(x - 2.5, y - 14, 5, 16, '#ef4444'); hrect(x - 8, y - 8.5, 16, 5, '#ef4444'); volume(x, y - 6, 18, false);
+      const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
+      ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Aliado', x, y - 42); continue;
+    }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; circle(x, y, al.r + 8); ctx.stroke(); ctx.globalAlpha = 1;
     drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
