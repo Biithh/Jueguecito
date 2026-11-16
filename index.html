@@ -390,6 +390,7 @@ function sndHash(id) { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 3
 const BEAM_VOICE = {
   kaiju: { fr: [45, 68, 90], wave: 'sawtooth', cut: 900, lfo: 7, lfoAmt: 6, vol: 0.11 },                          // rugido atómico grave
   mechakaiju: { fr: [110, 220, 333], wave: 'square', cut: 2600, flt: 'bandpass', q: 3, lfo: 18, lfoAmt: 10, noise: 0.4 },   // metálico y chirriante
+  miku: { fr: [660, 990], wave: 'triangle', cut: 4000, lfo: 6, lfoAmt: 40, noise: 0.1, vol: 0.06 },
   visor: { fr: [440, 660], wave: 'sine', cut: 3000, lfo: 30, lfoAmt: 25, noise: 0.3, rise: 1.4 },                   // zumbido óptico agudo
   guerrero: { fr: [150, 225], wave: 'triangle', cut: 2200, rise: 3, noise: 0.6 },                                   // onda de energía que sube
   tronador: { fr: [80, 120], wave: 'sawtooth', cut: 3500, flt: 'highpass', crackle: true, noise: 1 },               // electricidad
@@ -1153,8 +1154,8 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 500, bulletSize: 6, knock: 4,
     ability: { name: 'Impulso', cd: 1.1, desc: 'Un impulso rapidísimo hacia donde apuntas que daña a lo que atraviesa. El pelo se vuelve azul hasta que lo recuperas.' },
     ult: { name: 'Badeline', desc: 'Aparece su reflejo oscuro, Badeline, que lucha a su lado 15 s.' } },
-  { id: 'miku', name: 'Hatsune Miku', weapon: 'Notas musicales', kind: 'gun', color: '#2dd4bf', body: '#475569', bullet: '#5eead4', bstyle: 'note', sound: 'dart',
-    desc: 'La cantante virtual de coletas turquesa. Mientras canta (dispara notas), cura poco a poco a los compañeros cercanos.',
+  { id: 'miku', name: 'Hatsune Miku', weapon: 'Rayo musical', kind: 'gun', color: '#2dd4bf', body: '#475569', bullet: '#5eead4', bstyle: 'note', sound: 'dart',
+    desc: 'La cantante virtual de coletas turquesa. Mantén el clic para lanzar un rayo musical continuo que daña a los enemigos y cura a los compañeros que toca. Mientras canta, también cura poco a poco a los de alrededor.',
     bars: [0.55, 0.85, 0.75, 0.9], hp: 105, speed: 245, r: 15, dmg: 11, fireRate: 4, mag: 0, bulletSpeed: 600, spread: 0.06,
     pellets: 1, pierce: 0, range: 520, bulletSize: 6, knock: 4,
     ability: { name: 'Puerro giratorio', cd: 6, desc: 'Gira su puerro: golpea y aturde un momento a todos los de alrededor.' },
@@ -1641,6 +1642,7 @@ Object.assign(PERKS, {
     { id: 'furia', name: 'Sangre caliente', max: 2, desc: 'La furia sube el doble de rápido.', apply: () => { P.rageFast = (P.rageFast || 1) + 1; } },
     { id: 'eraser', name: 'Cañón borrador', max: 2, desc: 'Las bolas verdes de la ulti son más grandes y salen más a menudo.', apply: () => { P.eraserPow = (P.eraserPow || 1) + 0.5; } },
     { id: 'embiste', name: 'Embestida brutal', max: 2, desc: 'La embestida llega más lejos y aturde 1 s más.', apply: () => { P.chargePow = (P.chargePow || 1) + 0.4; } },
+    { id: 'boca', name: 'Grito saiyan', max: 1, desc: 'Al terminar la embestida abres la boca y lanzas un rayo verde enorme.', apply: () => { P.brolyBeam = true; } },
   ],
   balatro: [
     { id: 'fichas', name: 'Fichas extra', max: 3, desc: '+30 fichas en cada jugada.', apply: () => { P.extraChips = (P.extraChips || 0) + 30; } },
@@ -2000,9 +2002,13 @@ const RARITIES = [
 const kind = () => P.c.kind;
 const hasMag = () => P.c.kind === 'gun' && P.c.mag > 0;
 // personajes que disparan rayos o tienen su propio disparo: no tiene sentido darles más proyectiles
-const NO_MULTI = new Set(['cazaespectros', 'visor', 'pilota', 'demonio', 'glacial', 'voltio', 'gloton', 'gema', 'tusk']);
+const NO_MULTI = new Set(['miku', 'cazaespectros', 'visor', 'pilota', 'demonio', 'glacial', 'voltio', 'gloton', 'gema', 'tusk']);
 const shooter = () => (P.c.kind === 'gun' || P.c.kind === 'orb' || P.c.kind === 'boomer') && !NO_MULTI.has(P.c.id);
 const UPGRADES = [
+  { name: 'Subidón', base: 1, int: true, ok: () => !P.ultRush, desc: () => 'Después de usar la ulti tienes 6 s de +50 % de daño y más velocidad', show: () => ['No', 'Sí'], apply: () => { P.ultRush = true; } },
+  { name: 'Segundo aire', base: 1, int: true, ok: () => (P.abRevive || 0) < 2, desc: () => 'Al usar tu habilidad te curas un 6 % y quedas protegido medio segundo', show: () => [(P.abRevive || 0) * 6 + ' %', ((P.abRevive || 0) + 1) * 6 + ' %'], apply: () => { P.abRevive = (P.abRevive || 0) + 1; } },
+  { name: 'Última resistencia', base: 1, int: true, ok: () => !P.lastStand, desc: () => 'Con menos del 30 % de vida vas y atacas un 35 % más rápido', show: () => ['No', 'Sí'], apply: () => { P.lastStand = true; } },
+  { name: 'Espíritu de equipo', base: 1, int: true, ok: () => (P.teamRegen || 0) < 2, desc: () => 'Tú y los compañeros que estén a tu lado recuperáis 2 de vida por segundo', show: () => [(P.teamRegen || 0) * 2 + '/s', ((P.teamRegen || 0) + 1) * 2 + '/s'], apply: () => { P.teamRegen = (P.teamRegen || 0) + 1; } },
   { name: 'Ojo certero', base: 0.04, desc: v => `+${pct(v)} de probabilidad de crítico`,
     show: v => [pct(P.critChance), pct(Math.min(1, P.critChance + v))], ok: () => P.critChance < 1, apply: v => P.critChance = Math.min(1, P.critChance + v) },
   { name: 'Golpe brutal', base: 0.10, desc: v => `+${pct(v)} de daño crítico`, show: v => [pct(P.critDmg), pct(P.critDmg + v)], apply: v => P.critDmg += v },
@@ -2661,25 +2667,6 @@ const ROLE_OF = {};
 for (const id of ['paladin', 'coloso', 'verde', 'kaiju', 'pilota', 'garras', 'thanos', 'paragon', 'espartano', 'motosierra', 'bola', 'estrella', 'golem', 'mechakaiju', 'broly', 'cole']) ROLE_OF[id] = 'tanque';
 for (const id of ['chef', 'gema', 'jardinero', 'forjadora', 'hechicero', 'cazaespectros', 'rockera', 'embaucador', 'angel', 'medico', 'ingeniero', 'ritmo', 'escudera', 'claude', 'miku', 'mecamaru']) ROLE_OF[id] = 'apoyo';
 const roleOf = id => ROLE_OF[id] || 'dano';
-// mejoras únicas extra: todos los personajes tienen al menos 6 propias (además de la legendaria)
-for (const c of CHARS) {
-  const list = PERKS[c.id], legI = list.findIndex(q => q.tier === 3), own = list.filter(q => q.tier !== 3 && q.tier !== 4);
-  const wl = c.weapon[0].toLowerCase() + c.weapon.slice(1), add = [];
-  if (c.kind === 'gun' && !NO_MULTI.has(c.id) && c.pellets) add.push({ id: 'x_doble', name: `${c.weapon} doble`, max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
-  else if (c.kind === 'melee') add.push({ id: 'x_doble', name: `Barrido de ${wl}`, max: 2, desc: `Los golpes de ${wl} llegan un 15 % más lejos y son un 10 % más rápidos.`, apply: () => { P.reachMult += 0.15; P.rateMult += 0.1; } });
-  else add.push({ id: 'x_doble', name: `${c.weapon} sobrecargado`, max: 2, desc: `Tu ataque básico (${wl}) hace un 15 % más de daño y es un 10 % más rápido.`, apply: () => { P.wDmg += 0.15; P.rateMult += 0.1; } });
-  add.push({ id: 'x_subidon', name: `Subidón de ${c.ult.name.replace(/[¡!]/g, '')}`, max: 1, desc: `Después de usar la ulti (${c.ult.name}) tienes 6 s de +50 % de daño y más velocidad.`, apply: () => { P.ultRush = true; } });
-  add.push({ id: 'x_revital', name: `${c.ability.name}: segundo aire`, max: 2, desc: `Cada vez que usas ${c.ability.name} te curas un 6 % de la vida y quedas protegido medio segundo.`, apply: () => { P.abRevive = (P.abRevive || 0) + 1; } });
-  const rl = roleOf(c.id);
-  if (rl === 'tanque') add.push({ id: 'x_role', name: 'Mole', max: 2, desc: '+40 de vida máxima y recibes 1 punto menos de daño por golpe.', apply: () => { P.maxHp += 40; heal(40); P.armor += 1; } });
-  else if (rl === 'apoyo') add.push({ id: 'x_role', name: 'Espíritu de equipo', max: 2, desc: 'Tú y los compañeros que estén a tu lado recuperáis 2 de vida por segundo.', apply: () => { P.teamRegen = (P.teamRegen || 0) + 1; } });
-  else add.push({ id: 'x_role', name: 'Instinto asesino', max: 2, desc: '+6 % de probabilidad de crítico y +20 % de daño crítico.', apply: () => { P.critChance = Math.min(1, P.critChance + 0.06); P.critDmg += 0.2; } });
-  add.push({ id: 'x_ultima', name: 'Última resistencia', max: 1, desc: 'Con menos del 30 % de vida vas un 35 % más rápido y atacas un 35 % más rápido.', apply: () => { P.lastStand = true; } });
-  const need = Math.max(0, 6 - own.length), pick = add.filter(q => !list.some(o => o.id === q.id)).slice(0, need);
-  pick.forEach(q => q.tier = 2);
-  list.splice(legI < 0 ? list.length : legI, 0, ...pick);
-  if (!list.some(q => q.tier === 3) && LEGENDARY[c.id]) list.push(Object.assign({ tier: 3, max: 1 }, LEGENDARY[c.id]));
-}
 function buildMenu() {
   const wrap = $('tiles');
   wrap.innerHTML = '';
@@ -3582,6 +3569,7 @@ function shootGun() {
   if (c.id === 'cazadora' && P.ball > 0) return false;
   if (c.id === 'gloton') return glotonShot();
   if (c.id === 'cazaespectros') return protonBeam();
+  if (c.id === 'miku') return mikuBeam();
   if (c.id === 'gema') return shieldThrow();
   if (c.id === 'sonrisa' && P.trueForm > 0) return monsterSwipe();
   if (c.id === 'isaac') return isaacShot();
@@ -3888,7 +3876,7 @@ function useAbility() {
   else if (id === 'mecamaru') { const t = H.aim(450); markers.push({ x: t.x, y: t.y, t: 0, life: 0.8, r: 110, color: '#94a3b8', coin: false }); later(0.8, () => { explosionAt(t.x, t.y, 80 * P.wDmg, 120, '#94a3b8'); game.shake = Math.max(game.shake, 8);
       const mine = zones.filter(z => z.o === P && z.type === 'eng' && z.robot).sort((a, b) => b.t - a.t); if (mine.length >= (P.robotMax || 2)) mine[0].life = mine[0].t;
       zones.push({ type: 'eng', kind: 'sentry', robot: true, lvl: 2, x: t.x, y: t.y, r: 18, t: 0, life: 12 * (P.robotLong || 1), cd: 0, ang: P.angle, rk: 0, mini: true }); }); }
-  else if (id === 'broly') { H.dash(320 * (P.chargePow || 1), 70, '#4ade80'); H.nova(140, 40, '#4ade80', 1 + ((P.chargePow || 1) - 1) * 2.5); }
+  else if (id === 'broly') { H.charge(340 * (P.chargePow || 1), 70, '#4ade80', { onEnd: () => { H.nova(140, 40, '#4ade80', 1 + ((P.chargePow || 1) - 1) * 2.5); if (P.brolyBeam) brolyBeam(); } }); }
   else if (id === 'balatro') playHand(false);
   else if (id === 'madeline') { const sx = P.x, sy = P.y; H.dash(220 * (P.dashPow || 1), 30 * (P.dashPow || 1), '#f9a8d4'); if (P.dashBoom) explosionAt(P.x, P.y, 40 * P.wDmg, 90, '#f9a8d4', true); for (let k = 0; k < 8; k++) particles.push({ x: sx + (P.x - sx) * k / 8, y: sy + (P.y - sy) * k / 8, vx: 0, vy: 0, t: 0, life: 0.4, color: '#ef4444', size: 6 });
       if (P.dash2 && !P.dashSpare) { P.dashSpare = true; P.abCd = 0.15; } else P.dashSpare = false; }
@@ -3912,7 +3900,7 @@ function useAbility() {
   } else if (id === 'ritmo') {
     P.song = P.song === 1 ? 0 : 1; addText(P.x, P.y - 44, P.song ? '♪ Velocidad' : '♪ Curación', P.song ? '#facc15' : '#4ade80', 16, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.35, color: P.song ? '#facc15' : '#4ade80' }); sfx('pickup');
   } else if (id === 'escudera') {   // golpe de escudo
-    H.dash(250, 45, '#f97316'); H.stun(90, P.bashStun || 1.2, '#f97316'); H.shield(1); if (P.bashHeal) heal(P.maxHp * 0.15); if (P.bashHealAll) { healAround(P.x, P.y, 300, 15 + P.maxHp * 0.08, '#fbbf24'); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); } game.shake = Math.max(game.shake, 6);
+    H.shield(1); H.charge(260, 45, '#f97316', { stun: P.bashStun || 1.2, onEnd: () => { H.stun(90, P.bashStun || 1.2, '#f97316'); if (P.bashHeal) heal(P.maxHp * 0.15); if (P.bashHealAll) { healAround(P.x, P.y, 300, 15 + P.maxHp * 0.08, '#fbbf24'); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); } } }); game.shake = Math.max(game.shake, 6);
   } else if (id === 'bola') {
     P.hball = 6 + (P.rollLong || 0); H.shield(1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#94a3b8' }); sfx('dash');
   } else if (id === 'estrella') {
@@ -3943,7 +3931,7 @@ function useAbility() {
     sfx('wall');
   } else if (id === 'escopetera') {
     const d = moveDir();
-    P.dash = { t: 0.24, vx: d.x * 1000, vy: d.y * 1000, hit: [], dmg: 25, knock: 60 };
+    P.dash = { t: 0.42, vx: d.x * 650, vy: d.y * 650, hit: [], dmg: 25 * P.wDmg, knock: 60, charge: true, col: '#fb923c', stun: 0.6, carry: [] }; P.hurtCd = Math.max(P.hurtCd || 0, 0.5);
     sfx('dash');
   } else if (id === 'mago') {
     const n = 8 + P.stormExtra;
@@ -4312,6 +4300,7 @@ function useUlt() {
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
   bodaHearts();
+  if (P.ultExtra && ULT_EXTRA[id]) ULT_EXTRA[id][2]();
   if (id === 'claude') { P.think = 10 + (P.thinkLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 300, t: 0, life: 0.6, color: '#d97757' }); return; }
   if (id === 'chatgpt') { P.voice = 8; P.voiceT = 0; return; }
   if (id === 'duo') { P.angryDuo = 8; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 600 * 600) e.scared = 4; H.say('¡¿NO HAS HECHO TU LECCIÓN?!', '#ef4444'); return; }
@@ -4784,10 +4773,19 @@ function updateAbilities(dt) {
   if (P.dash) {
     const d = P.dash;
     d.t -= dt;
+    if (d.charge && obstacleAt(P.x + d.vx * dt * 3, P.y + d.vy * dt * 3)) { d.t = 0; game.shake = Math.max(game.shake, 10); burst(P.x, P.y, '#a8a29e', 12, 200, 4); sfx('wall'); }   // se estampa contra la pared
     P.x = clamp(P.x + d.vx * dt, P.r, WORLD.w - P.r);
     P.y = clamp(P.y + d.vy * dt, P.r, WORLD.h - P.r);
-    particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.25, color: P.c.color, size: 10 });
-    if (d.dmg > 0) {
+    if (d.charge) {   // embestida: polvo, temblor y arrastra a los que ha pillado delante
+      const sp = Math.hypot(d.vx, d.vy), ux = d.vx / sp, uy = d.vy / sp; d.dustT = (d.dustT || 0) - dt;
+      if (d.dustT <= 0) { d.dustT = 0.03; for (const s2 of [-1, 1]) particles.push({ x: P.x - ux * P.r + uy * s2 * P.r * 0.8, y: P.y - uy * P.r - ux * s2 * P.r * 0.8, vx: -ux * 60 + rand(-30, 30), vy: -uy * 60 + rand(-30, 30), t: 0, life: 0.5, color: 'rgba(168,162,158,.7)', size: rand(6, 10) }); particles.push({ x: P.x + ux * P.r, y: P.y + uy * P.r, vx: ux * 40, vy: uy * 40, t: 0, life: 0.2, color: d.col, size: 7 }); }
+      game.shake = Math.max(game.shake, 2.5);
+      for (const e of d.carry) if (!e.dead) { const off = e.carryOff || 0; e.x = P.x + ux * (P.r + e.r + 6) - uy * off; e.y = P.y + uy * (P.r + e.r + 6) + ux * off; }
+    } else particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.25, color: P.c.color, size: 10 });
+    if (d.charge && d.dmg > 0) {
+      const sp = Math.hypot(d.vx, d.vy), ux = d.vx / sp, uy = d.vy / sp;
+      for (const e of enemies) { if (e.dead || d.hit.includes(e) || d2(e.x, e.y, P.x, P.y) > (P.r + e.r + 14) ** 2) continue; d.hit.push(e); damageEnemy(e, d.dmg); stun(e, d.stun); if (e.type !== 'jefe') { e.carryOff = clamp((e.x - P.x) * -uy + (e.y - P.y) * ux, -P.r, P.r); d.carry.push(e); } burst(e.x, e.y, d.col, 6, 160, 3); sfx('punch'); }
+    } else if (d.dmg > 0) {
       const sp = Math.hypot(d.vx, d.vy);
       for (const e of enemies) {
         if (e.dead || d.hit.includes(e)) continue;
@@ -4797,6 +4795,7 @@ function updateAbilities(dt) {
     if (d.t <= 0) {
       P.dash = null;
       P.hurtCd = Math.max(P.hurtCd, 0.25);
+      if (d.charge) { for (const e of d.carry) if (!e.dead) { e.x += d.vx * 0.12; e.y += d.vy * 0.12; } if (d.onEnd) d.onEnd(); }
       if (P.c.id === 'escopetera') {
         if (P.dashExplode) explosionAt(P.x, P.y, 50, 150, '#fb923c');
         if (P.tacticalReload) { P.reloading = false; P.ammo = magSize(); sfx('reload'); }
@@ -5422,6 +5421,7 @@ function updateCharExtras(dt) {
   if (P.chomp > 0) P.chomp -= dt;
   if (P.aku > 0) { P.aku -= dt; if (Math.random() < 0.6) particles.push({ x: P.x + rand(-16, 16), y: P.y + rand(-16, 16), vx: 0, vy: -40, t: 0, life: 0.4, color: Math.random() < 0.5 ? '#fde047' : '#22c55e', size: 4 }); }
   if (P.rage > 0) P.rage -= dt;
+  if (P.mbeamT > 0) P.mbeamT -= dt;
   if (P.pbeamT > 0) { P.pbeamT -= dt; if (P.c.id === 'cazaespectros' && P.pLockE && !P.pLockE.dead) { P.pAng = Math.atan2(P.pLockE.y - P.y, P.pLockE.x - P.x); P.pEx = P.pLockE.x; P.pEy = P.pLockE.y; } }
   if (P.war > 0) { updateWar(dt); if (P.c.id === 'coloso') warCharge(dt); } else if (P.wch) P.wch = 0;
   if (P.c.id === 'omni') {
@@ -6058,6 +6058,11 @@ const H = {
     for (const e of enemies) { if (e.dead || e.type === 'jefe' || d2(e.x, e.y, p.x, p.y) > R * R) continue; e.x += (p.x - e.x) * 0.75; e.y += (p.y - e.y) * 0.75; if (st) stun(e, st); }
     rings.push({ x: p.x, y: p.y, r: R, max: 0, t: 0, life: 0.4, color: '#e2e8f0' }); sfx('whistle');
   },
+  charge(dist, dmg, col, opt) {   // embestida de verdad: corre hacia delante sin parar, imparable, arrastrando a los que pilla
+    opt = opt || {}; const sp = opt.sp || 640, a = P.angle;
+    P.dash = { t: dist / sp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, hit: [], dmg: dmg * P.wDmg, knock: 12, charge: true, col: col || P.c.color, stun: opt.stun === undefined ? 0.8 : opt.stun, carry: [], onEnd: opt.onEnd };
+    P.hurtCd = Math.max(P.hurtCd || 0, dist / sp + 0.15); game.shake = Math.max(game.shake, 4); sfx('dash');
+  },
   dash(dist, dmg, col) {
     const t = H.aim(dist), sx = P.x, sy = P.y; let tx = t.x, ty = t.y; const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
     for (let k = 0; k < 30 && obstacleAt(tx, ty); k++) { tx -= dx / d * 14; ty -= dy / d * 14; }
@@ -6138,7 +6143,7 @@ const EVO = {
   velocista: { sec: ['Bomba de pulso', 8, 'Pegas una bomba al enemigo más cercano y explota.', () => H.boom(H.near(300), 130, 160, '#38bdf8')],
     ab: ['Parpadeo doble', 'Al parpadear, parpadeas otra vez hacia donde apuntas.', () => H.dash(220, 30, '#38bdf8')],
     ult: ['¡Ya está aquí la caballería!', 'Al rebobinar, curas un 40 % y disparas más rápido 6 s.', () => { H.heal(0.4); H.buff('Rate', 6); }] },
-  paladin: { sec: ['Carga', 8, 'Cargas hacia delante arrollando a todos.', () => H.dash(420, 90, '#f59e0b')],
+  paladin: { sec: ['Carga', 8, 'Cargas hacia delante con el martillo por delante: arrastras a todos los que pillas y los estampas.', () => H.charge(480, 90, '#f59e0b', { sp: 560, stun: 1.2, onEnd: () => H.nova(120, 50, '#f59e0b', 0.8) })],
     ab: ['Barrera reforzada', 'Al levantar la barrera curas un 15 %.', () => H.heal(0.15)],
     ult: ['Martillazo final', 'El golpe sísmico va con una onda gigante que aturde 2 s.', () => H.nova(320, 150, '#fde68a', 2)] },
   pilota: { sec: ['Matriz de defensa', 7, '2 s sin recibir daño.', () => H.shield(2)],
@@ -6219,7 +6224,7 @@ const EVO = {
   gema: { sec: ['Curación mágica', 10, 'Curas un 35 % de la vida.', () => H.heal(0.35)],
     ab: ['Burbuja empujadora', 'La burbuja empuja y aturde a los de alrededor.', () => H.nova(160, 30, '#f472b6', 0.8, 200)],
     ult: ['Fusión', 'Te fusionas 10 s: +50 % de daño, más velocidad y te curas un 30 %.', () => { H.buff('Dmg', 10, '¡Fusión!'); H.buff('Spd', 10); H.heal(0.3); }, 'alt'] },
-  garras: { sec: ['Lanzamiento rápido', 7, 'Te lanzan como una bala hacia donde apuntas.', () => H.dash(400, 90, '#cbd5e1')],
+  garras: { sec: ['Lanzamiento rápido', 7, 'Te lanzan como una bala hacia donde apuntas arrastrando a quien pillas.', () => H.charge(420, 90, '#cbd5e1', { sp: 800 })],
     ab: ['Factor curativo', 'La embestida te cura un 20 %.', () => H.heal(0.2)],
     ult: ['Berserker', 'El frenesí te da además velocidad y cadencia 8 s.', () => { H.buff('Spd', 8); H.buff('Rate', 8); }] },
   rayo: { sec: ['Derrape', 5, 'Un derrape que golpea a todos alrededor.', () => H.nova(140, 60, '#ef4444', 0.4)],
@@ -6236,7 +6241,109 @@ const EVO = {
     ult: ['Rotación áurea', 'El Ball Breaker te da +50 % de daño 6 s.', () => H.buff('Dmg', 6)] },
 };
 const EVO_KEEP = {"centella": ["sec", "ult"], "minero": ["sec", "ult"], "guerrero": ["sec", "ab", "ult"], "shinobi": ["sec", "ult"], "elastico": ["sec", "ab", "ult"], "infinito": ["sec", "ult"], "cadena": ["sec", "ult"], "huesos": ["sec", "ab"], "mercenario": ["ab", "ult"], "hechicero": ["ult"], "saltarin": ["sec", "ult"], "cientifico": ["ab", "ult"], "rayo": ["ab"], "tronador": ["ult"], "cibernetico": ["ult"], "verdugo": ["sec"], "gema": ["ult"], "respiro": ["ult"], "gyro": ["sec"], "caballerito": ["sec"], "tinta": ["sec"], "velocista": ["sec"], "paladin": ["sec"], "armadura": ["sec"], "aracnido": ["ult"], "explorador": ["sec", "ab"], "cazador": ["sec", "ab", "ult"], "acechador": ["ult"], "boxeador": ["sec"], "prodigio": ["ab"], "hermano": ["sec"], "anima": ["ab"], "karateka": ["sec"], "garras": ["sec"], "caos": ["ult"], "come": ["sec"], "remolino": ["sec"], "espartano": ["sec"], "conejo": ["sec", "ult"], "aventurero": ["ab"], "esponja": ["ab", "ult"], "verde": ["sec"], "kaiju": ["ult"], "sombra": ["sec"], "titan": ["sec", "ult"], "pilota": ["sec"], "tirano": ["sec", "ult"], "voltio": ["sec"], "gloton": ["sec"], "cazadora": ["sec"], "cazaespectros": ["ult"]};
-for (const id in EVO) for (const k of ['sec', 'ab', 'ult']) if (!EVO_KEEP[id] || !EVO_KEEP[id].includes(k)) delete EVO[id][k];   // solo donde aportan algo
+// mejoras únicas de verdad (habilidad C nueva y mejora de la habilidad) para los personajes que no tenían
+const scareNear = R => { for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) e.scared = 3; rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.5, color: '#e5e7eb' }); };
+const quickBeam = (pal, mult, wide, t, twin) => { P.breath = { phase: 'charge', t: 0.35, total: 0.35, fireT: t, ang: P.angle, tick: 0, len: 0, mult, wide, pal, maxLen: 1200, twin, eye: twin ? P.r * 0.55 : undefined }; sfx('charge', 0.35); };
+function brolyBeam() { P.breath = { phase: 'charge', t: 0.45, total: 0.45, fireT: 1.5, ang: P.angle, tick: 0, len: 0, mult: 1.6, wide: 1.8, pal: 'green', maxLen: 1300 }; sfx('charge', 0.45); }
+Object.assign(EVO, {
+  recluta: { sec: ['Granada', 6, 'Lanzas una granada que explota donde apuntas.', () => H.boom(H.aim(380), 120, 90, '#f97316')], ab: ['Barricada con pinchos', 'Delante de la barricada salen pinchos que dañan.', () => H.zone(H.aim(90), 80, 30, 7, '#a16207')] },
+  escopetera: { sec: ['Cartucho de dragón', 7, 'Un disparo de 7 bolas de fuego en abanico que queman.', () => H.volley(7, 25, '#fb923c', 'fireball', 0.9, 700, { burn: 10 })], ab: ['Salida en llamas', 'La embestida deja fuego donde empiezas.', () => H.zone(P, 90, 40, 3, '#fb923c')] },
+  mago: { sec: ['Bola de fuego', 5, 'Una bola de fuego que explota.', () => H.volley(1, 80, '#f97316', 'fireball', 0, 600, { boom: { r: 110, k: 1 }, r: 14 })], ab: ['Tormenta doble', 'La tormenta arcana suelta 4 rayos más.', () => H.bolts(4, 40)] },
+  rockera: { sec: ['Amplificador', 9, 'Dejas un altavoz en el suelo que aturde y daña a los de alrededor 5 s.', () => H.zone(P, 160, 30, 5, '#f472b6', 0.5)], ab: ['Solo eléctrico', 'El solo suelta rayos a 3 enemigos.', () => H.bolts(3, 35)] },
+  mono: { sec: ['Piel de plátano', 5, 'Tiras una piel de plátano: los que la pisan resbalan y se quedan quietos.', () => H.zone(H.aim(300), 60, 0, 6, '#fde047', 2)], ab: ['Dardos dobles', 'El triple dardo suelta 3 dardos más hacia delante.', () => H.volley(3, 15, '#84cc16', 'tracer', 0.4, 800)] },
+  chef: { sec: ['Tarta voladora', 6, 'Lanzas una tarta de nata que explota y deja a los enemigos pringados y lentos.', () => { const t = H.aim(350); H.boom(t, 100, 50, '#fef3c7'); H.zone(t, 100, 0, 4, '#fef3c7', 0.8); }], ab: ['Sartén al rojo', 'El sartenazo quema alrededor.', () => H.nova(110, 20, '#f97316', 0)] },
+  forjadora: { sec: ['Jaula de energía', 8, 'Una jaula verde atrapa 2 s a todos los cercanos.', () => H.stun(200, 2, '#4ade80')], ab: ['Puños extra', 'Al crear un objeto también lanzas 2 puños de energía.', () => H.volley(2, 40, '#4ade80', 'fist', 0.4, 650, { hitsLeft: 3, r: 12 })] },
+  jardinero: { sec: ['Seta venenosa', 7, 'Plantas una seta que suelta una nube venenosa y frena.', () => H.zone(H.aim(300), 110, 30, 6, '#a855f7', 0.4)], ab: ['Brote gigante', 'El silbato también lanza un brote enorme que atraviesa.', () => H.volley(1, 70, '#4ade80', 'plasma', 0, 600, { r: 16, hitsLeft: 5 })] },
+  motosierra: { sec: ['Sierra lanzada', 5, 'Lanzas una sierra que va y vuelve cortando todo.', () => H.volley(1, 60, '#cbd5e1', 'sawblade', 0, 600, { hitsLeft: 99, r: 16, boomer: true, dist: 0, range: 350, life: 3 })], ab: ['Peonza ígnea', 'Al girar dejas un aro de fuego que te sigue.', () => H.zone(P, 120, 40, 3, '#f97316', 0, true)] },
+  escarcha: { sec: ['Muro de hielo', 7, 'Un bloque de hielo donde apuntas que deja quietos a los que pilla.', () => H.zone(H.aim(200), 140, 10, 5, '#bae6fd', 2)], ab: ['Esquirlas', 'La zona helada suelta 10 esquirlas alrededor.', () => H.ring(10, 20, '#bae6fd', 'ice')] },
+  tahur: { sec: ['As en la manga', 6, 'Lanzas 5 ases en abanico que atraviesan.', () => H.volley(5, 30, '#facc15', 'card', 0.8, 800, { hitsLeft: 3 })], ab: ['Racha de suerte', 'Tirar de la tragaperras te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4, '¡Suerte!')] },
+  mancha: { sec: ['Globo de pintura', 5, 'Un globo de pintura que explota donde apuntas.', () => H.boom(H.aim(380), 110, 60, '#22d3ee')], ab: ['Salida salpicando', 'Al salir de la pintura salpicas y empujas a los de alrededor.', () => H.nova(120, 30, '#22d3ee', 0.3)] },
+  lobo: { sec: ['Mordisco', 5, 'Saltas hacia delante y muerdes a lo que pillas.', () => H.dash(220, 60, '#9ca3af')], ab: ['Aullido aterrador', 'El aullido hace huir de miedo a los enemigos cercanos.', () => scareNear(300)] },
+  demonio: { sec: ['Bola de azufre', 6, 'Una bola de fuego infernal que explota y quema.', () => H.volley(1, 70, '#f97316', 'fireball', 0, 550, { boom: { r: 120, k: 1 }, r: 14, burn: 12 })], ab: ['Pacto de sangre', 'Abrir el círculo te cura un 10 %.', () => H.heal(0.1)] },
+  topo: { sec: ['Trampa de túnel', 7, 'Abres un agujero donde apuntas: los que caen se quedan atrapados.', () => H.zone(H.aim(300), 100, 35, 5, '#78350f', 2)], ab: ['Montaña de tierra', 'Al excavar o salir, la tierra empuja y aturde alrededor.', () => H.nova(140, 40, '#a16207', 0.6)] },
+  psiquico: { sec: ['Barrera psíquica', 9, 'Una barrera mental te hace invulnerable 2,5 s.', () => { H.shield(2.5); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.4, color: '#c084fc' }); }], ab: ['Telequinesis lejana', 'También atraes a los enemigos de donde apuntas.', () => H.pull(H.aim(350), 220, 0.6)] },
+  embaucador: { sec: ['Patada especial', 6, 'Una patada voladora "especial" hacia donde apuntas.', () => H.dash(200, 70, '#f9a8d4')], ab: ['Masaje relajante', 'Tras soltar el discurso te curas un 12 %.', () => H.heal(0.12)] },
+  visor: { sec: ['Rayo doble', 6, 'Dos rayos ópticos rapidísimos que lo atraviesan todo.', () => H.volley(2, 50, '#ef4444', 'laser', 0.12, 1600, { hitsLeft: 99, life: 0.5, r: 8 })], ab: ['Rebote múltiple', 'El rebote suelta 6 rayos más en todas direcciones.', () => H.ring(6, 30, '#fca5a5', 'laser')] },
+  triplet: { sec: ['Home run', 6, 'Un batazo que lanza un golpe enorme que atraviesa y empuja muy lejos.', () => H.volley(1, 90, '#a16207', 'fist', 0, 700, { r: 18, hitsLeft: 99, knock: 60 })], ab: ['Ritmo', 'El tambor te da 4 s de ataque más rápido.', () => H.buff('Rate', 4, '¡Ritmo!')] },
+  giro: { sec: ['Yoyó bomba', 6, 'Lanzas un yoyó que explota al chocar.', () => H.volley(1, 50, '#94a3b8', 'sawblade', 0, 600, { boom: { r: 100, k: 1 }, r: 12 })], ab: ['Órbita doble', 'La órbita suelta 8 cuchillas en todas direcciones.', () => H.ring(8, 25, '#cbd5e1', 'sawblade')] },
+  segador: { sec: ['Guadaña lanzada', 7, 'Lanzas un tajo morado enorme que lo atraviesa todo.', () => H.volley(1, 80, '#a855f7', 'swordbeam', 0, 650, { r: 30, hitsLeft: 99, life: 0.8 })], ab: ['Robar almas', 'La siega te cura un 8 %.', () => H.heal(0.08)] },
+  capitan: { sec: ['Lanza de trueno', 7, 'Disparas una lanza explosiva que revienta en área.', () => H.volley(1, 120, '#f97316', 'missile', 0, 700, { boom: { r: 120, k: 1.5 }, r: 8 })], ab: ['Corte giratorio', 'Al engancharte giras cortando a todos alrededor.', () => H.nova(140, 45, '#cbd5e1', 0)] },
+  taladro: { sec: ['Taladro lanzado', 6, 'Lanzas un taladro que perfora a todos en línea.', () => H.volley(1, 70, '#22c55e', 'missile', 0, 800, { hitsLeft: 99, r: 10, life: 1 })], ab: ['Espiral', 'La perforación suelta 8 espirales de energía.', () => H.ring(8, 25, '#22c55e', 'plasma')] },
+  coloso: { sec: ['Rayo de los ojos', 8, 'Dispara un rayo verde por los ojos durante 1,5 s.', () => quickBeam('green', 0.9, 0.7, 1.5, true)], ab: ['Pisotón doble', 'El pisotón retumba otra vez medio segundo después.', () => later(0.5, () => H.nova(200, 50, '#94a3b8', 0.6))] },
+  perrito: { sec: ['Brazo martillo', 6, 'Tu brazo se convierte en un martillo que aplasta donde apuntas.', () => H.boom(H.aim(250), 120, 80, '#facc15')], ab: ['Cuerpo elástico', 'Estirarte te protege 1 s.', () => H.shield(1)] },
+  arrendajo: { sec: ['Pelotazo', 5, 'Lanzas una pelota que rebota y atraviesa.', () => H.volley(1, 60, '#f8fafc', 'plasma', 0, 750, { r: 10, hitsLeft: 4, bounce: true, life: 1.5 })], ab: ['Carrito turbo', 'El carrito te deja 4 s más rápido.', () => H.buff('Spd', 4)] },
+  mapache: { sec: ['Combo de puñetazos', 6, '6 puñetazos de aire hacia delante.', () => H.volley(6, 20, '#a16207', 'fist', 0.5, 800)], ab: ['Rabia de mapache', 'El puñetazo de la muerte te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
+  omni: { sec: ['Lluvia de diamantes', 7, 'Disparas 10 cristales en todas direcciones.', () => H.ring(10, 30, '#22c55e', 'gem')], ab: ['Transformación explosiva', 'Al transformarte sueltas una onda verde.', () => H.nova(160, 40, '#22c55e', 0.5)] },
+  furia: { sec: ['Plasma en abanico', 6, '5 bolas de plasma en abanico que explotan.', () => H.volley(5, 30, '#a78bfa', 'plasma', 0.7, 750, { boom: { r: 60, k: 1 } })], ab: ['Rugido', 'Al despegar ruges y aturdes a los cercanos.', () => H.stun(180, 1, '#a78bfa')] },
+  sonrisa: { sec: ['Sonrisa de oro', 8, 'Una sonrisa radiante: 5 s de +50 % de daño.', () => H.buff('Dmg', 5, '😁')], ab: ['Reverencia', 'Tus súbditos hacen una reverencia que empuja a los enemigos.', () => H.nova(150, 35, '#facc15', 0.4)] },
+  aura: { sec: ['Ráfaga de aura', 6, 'Lanzas 3 ondas de aura que atraviesan.', () => H.volley(3, 40, '#a855f7', 'plasma', 0.4, 700, { hitsLeft: 3, r: 10 })], ab: ['Pose ganadora', 'Posar te cura un 10 %.', () => H.heal(0.1)] },
+  tusk: { sec: ['Uña perforante', 5, 'Una uña giratoria que lo atraviesa todo.', () => H.volley(1, 90, '#f472b6', 'tnail', 0, 900, { hitsLeft: 99, r: 8 })], ab: ['Agujero espiral', 'Deja un agujero giratorio donde apuntas que atrapa.', () => H.zone(H.aim(250), 90, 45, 3, '#f472b6', 1)] },
+  blaster: { sec: ['Bala de combo', 6, 'Un disparo cargado que atraviesa a 5 enemigos.', () => H.volley(1, 90, '#38bdf8', 'plasma', 0, 900, { r: 14, hitsLeft: 5 })], ab: ['Blitz eléctrico', 'El blitz suelta rayos a 3 enemigos.', () => H.bolts(3, 30)] },
+  proyector: { sec: ['Fotograma lanzado', 7, 'Lanzas un fotograma de cristal: los que pilla se quedan congelados.', () => H.zone(H.aim(300), 100, 20, 3, '#7dd3fc', 2)], ab: ['24 fotogramas', 'La proyección te deja 3 s más rápido.', () => H.buff('Spd', 3)] },
+  impostor: { sec: ['Apagar las luces', 10, 'Saboteas las luces: los enemigos cercanos se quedan desorientados 1,5 s.', () => H.stun(260, 1.5, '#ef4444')], ab: ['Rejilla trampa', 'La rejilla por la que entras deja una trampa que daña.', () => H.zone(P, 90, 40, 4, '#ef4444', 0.6)] },
+  isaac: { sec: ['Lágrima gigante', 5, 'Una lágrima enorme que lo atraviesa todo.', () => H.volley(1, 100, '#93c5fd', 'tear', 0, 450, { r: 22, hitsLeft: 99 })], ab: ['Bomba doble', 'Sueltas otra bomba donde apuntas.', () => later(0.4, () => H.boom(H.aim(150), 120, 70, '#f97316'))] },
+  thanos: { ab: ['Puño del titán', 'Al usar una gema sueltas además una onda del guantelete.', () => H.nova(150, 60, '#a855f7', 0.6)] },
+  angel: { sec: ['Resplandor', 8, 'Una luz que cura un 25 % a todo el equipo cercano.', () => healAround(P.x, P.y, 300, 0, '#fde047', 0.25)], ab: ['Alas de luz', 'Volar hasta un compañero te protege 1,5 s.', () => H.shield(1.5)] },
+  medico: { sec: ['Jeringa explosiva', 6, 'Una jeringa gorda que explota.', () => H.volley(1, 60, '#bae6fd', 'syringe', 0, 700, { boom: { r: 100, k: 1 }, r: 8 })], ab: ['Sierra vampírica', 'El sierrazo te cura un 10 %.', () => H.heal(0.1)] },
+  ingeniero: { sec: ['Llave inglesa', 6, 'Reparas tus edificios: duran 15 s más.', () => { for (const z of zones) if (z.o === P && z.type === 'eng') z.life += 15; addText(P.x, P.y - 44, '¡Reparado!', '#fde68a', 15, true, 0.8); }], ab: ['Escopeta de rescate', 'Al construir disparas una ráfaga de perdigones.', () => H.volley(8, 12, '#fde68a', 'tracer', 0.8, 800)] },
+  ritmo: { sec: ['Pared de sonido', 7, 'Una onda de sonido que empuja muy lejos a todos.', () => H.nova(220, 30, '#a3e635', 0.4, 140)], ab: ['Subir el volumen', 'Cambiar de canción la amplifica 3 s.', () => { P.amp = Math.max(P.amp || 0, 3); }] },
+  escudera: { sec: ['Latigazo', 6, 'El mangual sale disparado hacia delante y empuja lejos.', () => H.volley(1, 50, '#f97316', 'fist', 0, 900, { life: 0.4, knock: 60, r: 12 })], ab: ['Kit de reparación', 'La embestida cura 20 a los compañeros cercanos.', () => healAround(P.x, P.y, 250, 20, '#fbbf24')] },
+  bola: { sec: ['Garfio magnético', 6, 'Lanzas el garfio y atraes a los enemigos de donde apuntas.', () => H.pull(H.aim(350), 160, 0.8)], ab: ['Escudo adaptativo', 'Empezar a rodar te protege 2 s.', () => H.shield(2)] },
+  estrella: { sec: ['Grito de guerra', 9, 'Tú y los compañeros cercanos hacéis +50 % de daño 5 s.', () => { for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 400 * 400) Q.bDmg = Math.max(Q.bDmg || 0, 5); H.say('¡Juntos!', '#93c5fd'); }], ab: ['Escudo cargado', 'Lanzar el escudo aturde a los que tienes cerca.', () => H.stun(120, 0.8, '#3b82f6')] },
+  golem: { sec: ['Lanzar peñasco', 7, 'Arrancas un peñasco y lo lanzas: se rompe en pedazos.', () => H.volley(1, 110, '#78716c', 'rock', 0, 550, { r: 22, hitsLeft: 3, boom: { r: 100, k: 1 }, shatter: 8 })], ab: ['Suelo agrietado', 'El pisotón deja el suelo roto: frena a los enemigos.', () => H.zone(P, 200, 20, 4, '#78716c', 0.6)] },
+  mechakaiju: { sec: ['Garra taladro', 6, 'Embistes con la garra taladro por delante.', () => H.charge(300, 80, '#cbd5e1')], ab: ['Hexágonos de choque', 'Al activar el escudo sueltas una onda que aturde.', () => H.nova(130, 40, '#38bdf8', 0.5)] },
+  glacial: { sec: ['Lanza de hielo', 5, 'Una lanza de hielo que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'spear', 0, 900, { hitsLeft: 99, life: 0.6, r: 8 })], ab: ['Suelo helado', 'El clon deja el suelo helado alrededor.', () => H.zone(P, 160, 10, 4, '#bae6fd', 0.8)] },
+  subaru: { sec: ['Mano invisible', 9, 'Las manos invisibles de la bruja aturden 1,5 s a todos los cercanos.', () => H.stun(250, 1.5, '#7c3aed')], ab: ['Ánimo', 'Prepararte para regresar te cura un 10 %.', () => H.heal(0.1)] },
+  enten: { sec: ['Enten: Ola', 6, '5 tajos de energía en abanico.', () => H.volley(5, 35, '#fbbf24', 'swordbeam', 0.8, 750, { r: 22, hitsLeft: 4 })], ab: ['Peces cortantes', 'El Pez dorado suelta 6 tajos alrededor.', () => H.ring(6, 25, '#f59e0b', 'swordbeam')] },
+  claude: { sec: ['Modo plan', 8, 'Piensas un plan: 5 s de +50 % de daño y ataque más rápido.', () => { H.buff('Dmg', 5, 'Plan listo'); H.buff('Rate', 5); }], ab: ['Revisión de código', 'Cada herramienta lanza también 3 rayos.', () => H.bolts(3, 30)] },
+  chatgpt: { sec: ['Generar imagen', 7, 'Generas una imagen gigante que explota donde apuntas.', () => H.boom(H.aim(380), 150, 90, '#10a37f')], ab: ['Respuesta larga', 'La alucinación va con una ráfaga de 10 disparos.', () => H.volley(10, 10, '#6ee7b7', 'plasma', 1.2, 800)] },
+  duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },
+  vegeta: { sec: ['Galick Ho', 7, 'Un rayo morado rápido.', () => quickBeam('purple', 1.2, 1.4, 1.2)], ab: ['Orgullo herido', 'El Big Bang te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
+  mecamaru: { sec: ['Rayo de los ojos', 6, 'Disparas un rayo rojo por los ojos.', () => quickBeam('red', 0.8, 0.6, 1.2, true)], ab: ['Blindaje', 'Llamar a un robot te protege 1,5 s.', () => H.shield(1.5)] },
+  broly: { sec: ['Rayo de la boca', 7, 'Abres la boca y disparas un rayo verde enorme.', () => brolyBeam()], ab: ['Furia de la embestida', 'La embestida te llena 25 de furia.', () => { P.rage = Math.min(P.rageMax || 100, (P.rage || 0) + 25); }] },
+  balatro: { sec: ['Robar cartas', 4, 'Robas 2 cartas para tu mano.', () => { drawCard(); drawCard(); }], ab: ['Comodín', 'Jugar una mano te da 3 s de +50 % de daño.', () => H.buff('Dmg', 3)] },
+  madeline: { sec: ['Pluma', 8, 'Coges una pluma: 4 s mucho más rápida.', () => H.buff('Spd', 4, 'Pluma')], ab: ['Rebote', 'El impulso empuja a los de alrededor al salir.', () => H.nova(90, 25, '#f9a8d4', 0.3)] },
+  miku: { sec: ['Nota aguda', 7, 'Una nota tan aguda que suelta 12 notas en todas direcciones.', () => H.ring(12, 25, '#2dd4bf', 'note')], ab: ['Coro', 'El puerro cura 15 a los compañeros cercanos.', () => healAround(P.x, P.y, 250, 15, '#2dd4bf')] },
+  peacemaker: { sec: ['Láser del casco', 7, 'El casco dispara un láser rojo.', () => quickBeam('red', 1, 0.8, 1.2)], ab: ['Granada', 'El estruendo va con una granada donde apuntas.', () => H.boom(H.aim(250), 100, 60, '#f97316')] },
+  kai: { sec: ['Bola de fuego', 5, 'Una bola de fuego que explota y quema.', () => H.volley(1, 70, '#f97316', 'fireball', 0, 650, { boom: { r: 90, k: 1 }, burn: 12, r: 12 })], ab: ['Llamarada', 'La estela va con un aro de fuego que te sigue 3 s.', () => H.zone(P, 120, 40, 3, '#f97316', 0, true)] },
+  cole: { sec: ['Roca lanzada', 6, 'Lanzas una roca enorme que se rompe en trozos.', () => H.volley(1, 90, '#78716c', 'rock', 0, 550, { r: 20, hitsLeft: 3, shatter: 6 })], ab: ['Muro de tierra', 'El terremoto te protege 1,2 s.', () => H.shield(1.2)] },
+  jay: { sec: ['Rayo en cadena', 5, 'Rayos a 8 enemigos.', () => H.bolts(8, 30)], ab: ['Chispazo', 'Los nunchakus aturden a los de alrededor.', () => H.stun(150, 0.8, '#3b82f6')] },
+  zane: { sec: ['Shuriken gigante', 6, 'Un shuriken de hielo enorme que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'ice', 0, 600, { r: 20, hitsLeft: 99 })], ab: ['Niebla helada', 'La lluvia de shurikens deja niebla helada que frena.', () => H.zone(P, 150, 10, 4, '#e0f2fe', 0.8)] },
+});
+delete EVO.paragon.sec;   // Paragón ya tiene el aliento helado en la C
+// mejoras de la ulti propias (se suman a la ulti normal)
+const ULT_EXTRA = {
+  jardinero: ['Floración', 'La ulti también cura al equipo cercano un 30 %.', () => healAround(P.x, P.y, 500, 0, '#4ade80', 0.3)],
+  explorador: ['Flechas explosivas', 'Con la lluvia de flechas caen además 6 explosiones.', () => H.rain(6, 70, 90, '#f97316')],
+  tronador: ['Ira del trueno', 'La tormenta empieza con una onda que aturde a todos los cercanos.', () => H.nova(300, 60, '#60a5fa', 1.2)],
+  elastico: ['Segunda marcha', 'Antes del puñetazo te aceleras: 6 s más rápido y pegando más.', () => { H.buff('Spd', 6); H.buff('Dmg', 6); }],
+  motosierra: ['Sangre y aceite', 'El frenesí te protege 2 s al empezar.', () => H.shield(2)],
+  cadena: ['Suelo en llamas', 'El aliento deja el suelo ardiendo donde apuntas.', () => H.zone(H.aim(250), 160, 50, 5, '#f97316')],
+  escarcha: ['Invierno eterno', 'La era glacial deja un campo helado que te sigue 6 s.', () => H.zone(P, 300, 20, 6, '#bae6fd', 0.8, true)],
+  mercenario: ['Factor curativo extremo', 'La regeneración también te protege 3 s.', () => H.shield(3)],
+  paladin: ['Réplica', 'El golpe sísmico deja el suelo roto que sigue dañando delante.', () => H.zone(H.aim(150), 220, 40, 4, '#f59e0b', 0.5)],
+  paragon: ['Barrera del sonido', 'Al despegar rompes la barrera del sonido: onda que aturde.', () => H.nova(220, 80, '#3b82f6', 1)],
+  psiquico: ['???%', 'Al llegar al 100 % sueltas una onda psíquica que aturde a todos.', () => H.nova(350, 80, '#c084fc', 1.5)],
+  embaucador: ['Discurso final', 'Al empezar aturdes 2 s a todos los cercanos.', () => H.stun(350, 2, '#f9a8d4')],
+  visor: ['Visor abierto', 'Antes del rayo sueltas 8 rayos en estrella.', () => H.ring(8, 40, '#ef4444', 'laser')],
+  triplet: ['¡TUN TUN TUN!', 'Al despertar das un golpe de tambor que aturde a todos.', () => H.nova(260, 50, '#fbbf24', 1.2)],
+  giro: ['Escudo de acero', 'La rotación infinita te protege 2 s al empezar.', () => H.shield(2)],
+  segador: ['Cosecha de vida', 'Cada cosecha te cura un 25 %.', () => H.heal(0.25)],
+  capitan: ['Lluvia de acero', 'El huracán empieza con 10 tajos en todas direcciones.', () => H.ring(10, 40, '#cbd5e1', 'swordbeam')],
+  taladro: ['Espiral galáctica', 'El taladro definitivo suelta además 12 espirales.', () => H.ring(12, 35, '#22c55e', 'plasma')],
+  coloso: ['Llegada del gigante', 'La máquina de guerra empieza con una onda que lanza lejos a todos.', () => H.nova(300, 80, '#94a3b8', 1, 160)],
+  perrito: ['Aplastamiento', 'Al crecer aplastas a los que tienes alrededor.', () => H.nova(200, 90, '#facc15', 1)],
+  arrendajo: ['Eco del grito', 'El grito se repite 2 s después.', () => later(2, () => H.nova(260, 60, '#38bdf8', 1))],
+  omni: ['Poder cósmico', 'Alien X llega con una lluvia de 8 estrellas.', () => H.rain(8, 80, 100, '#e0e7ff')],
+  furia: ['Escolta', 'El picado va acompañado de 6 bolas de plasma en abanico.', () => H.volley(6, 40, '#a78bfa', 'plasma', 1.2, 700, { boom: { r: 70, k: 1 } })],
+  sonrisa: ['Sonrisa aterradora', 'Al transformarte haces huir de miedo a todos los cercanos.', () => scareNear(450)],
+  aura: ['Aura explosiva', 'Al encender el aura sueltas una explosión morada.', () => H.nova(220, 70, '#a855f7', 0.6)],
+  tusk: ['Rotación perfecta', 'La rotación va con 6 uñas doradas más alrededor.', () => H.ring(6, 40, '#facc15', 'tnail')],
+  thanos: ['Puño cósmico', 'El chasquido empieza con una onda del guantelete.', () => H.nova(260, 80, '#a855f7', 1)],
+};
+const EVO_TIER = {};   // las que estaban como evolución siguen siéndolo; el resto pasan a ser mejoras únicas
+for (const id in EVO) for (const k of ['sec', 'ab', 'ult']) if (EVO[id][k]) EVO_TIER[id + k] = EVO_KEEP[id] && EVO_KEEP[id].includes(k) ? 4 : 2;
+
 // =============================================================== Espina: herramientas (C). Mantén C para elegir en la rueda
 const SILK_TOOLS = [
   { n: 'Hilo de seda', ic: '〰', cd: 6, d: 'Lanzas hilos a los enemigos cercanos, tiras de ellos hacia ti y quedan atados (aturdidos).' },
@@ -6350,9 +6457,23 @@ function evoAbilityHook() {
 // evoluciones: habilidad mejorada, ulti mejorada y una segunda habilidad (tecla C)
 for (const c of CHARS) {
   const ev = EVO[c.id]; if (!ev) continue;
-  if (ev.ab) PERKS[c.id].push({ id: 'evo_ab', tier: 4, max: 1, kind: 'Habilidad', name: ev.ab[0], desc: `Mejora «${c.ability.name}»: ${ev.ab[1]}`, apply: () => { P.evoAb = true; } });
-  if (ev.sec) PERKS[c.id].push({ id: 'evo_sec', tier: 4, max: 1, kind: 'Nueva habilidad', name: ev.sec[0], desc: `Nueva habilidad con la tecla <b>C</b> (cada ${ev.sec[1]} s): ${ev.sec[2]}`, apply: () => { P.evoSec = true; P.secCd = 0; } });
-  if (ev.ult) PERKS[c.id].push({ id: 'evo_ult', tier: 4, max: 1, kind: ev.ult[3] ? 'Segunda ulti' : 'Ulti', name: ev.ult[0], desc: ev.ult[3] ? `Segunda ulti: ${ev.ult[1]} <b>Mantén Q</b> para cambiar entre «${c.ult.name}» y esta.` : `Mejora la ulti «${c.ult.name}»: ${ev.ult[1]}`, apply: () => { P.evoUlt = true; if (ev.ult[3]) P.ultAlt = 1; } });
+  if (ev.ab) PERKS[c.id].push({ id: 'evo_ab', tier: EVO_TIER[c.id + 'ab'], max: 1, kind: 'Habilidad', name: ev.ab[0], desc: `Mejora «${c.ability.name}»: ${ev.ab[1]}`, apply: () => { P.evoAb = true; } });
+  if (ev.sec) PERKS[c.id].push({ id: 'evo_sec', tier: EVO_TIER[c.id + 'sec'], max: 1, kind: 'Nueva habilidad', name: ev.sec[0], desc: `Nueva habilidad con la tecla <b>C</b> (cada ${ev.sec[1]} s): ${ev.sec[2]}`, apply: () => { P.evoSec = true; P.secCd = 0; } });
+  if (ev.ult) PERKS[c.id].push({ id: 'evo_ult', tier: EVO_TIER[c.id + 'ult'], max: 1, kind: ev.ult[3] ? 'Segunda ulti' : 'Ulti', name: ev.ult[0], desc: ev.ult[3] ? `Segunda ulti: ${ev.ult[1]} <b>Mantén Q</b> para cambiar entre «${c.ult.name}» y esta.` : `Mejora la ulti «${c.ult.name}»: ${ev.ult[1]}`, apply: () => { P.evoUlt = true; if (ev.ult[3]) P.ultAlt = 1; } });
+}
+
+// si aún le faltan mejoras propias, una más según su arma; y se ordenan: únicas, evoluciones y la legendaria al final
+for (const c of CHARS) {
+  const list = PERKS[c.id], own = list.filter(q => q.tier !== 3 && q.tier !== 4).length, wl = c.weapon[0].toLowerCase() + c.weapon.slice(1);
+  if (own < 6 && ULT_EXTRA[c.id]) { const u = ULT_EXTRA[c.id]; list.push({ id: 'x_ult', tier: 2, name: u[0], max: 1, desc: `Mejora la ulti «${c.ult.name}»: ${u[1]}`, apply: () => { P.ultExtra = true; } }); }
+  if (c.id === 'escarcha') list.push({ id: 'x_toque', tier: 2, name: 'Toque helado', max: 2, desc: 'Tus fragmentos tienen un 15 % más de probabilidad de congelar del todo.', apply: () => { P.freeze = Math.min(1, P.freeze + 0.15); } });
+  if (c.id === 'thanos') list.push({ id: 'x_titan', tier: 2, name: 'Armadura del titán', max: 2, desc: '+60 de vida máxima y 1 de armadura.', apply: () => { P.maxHp += 60; heal(60); P.armor += 1; } });
+  if (list.filter(q => q.tier !== 3 && q.tier !== 4).length < 6 && !list.some(q => q.id === 'x_doble')) {
+    if (c.kind === 'gun' && !NO_MULTI.has(c.id) && c.pellets) list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} doble`, max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
+    else if (c.kind === 'melee') list.push({ id: 'x_doble', tier: 2, name: `Barrido de ${wl}`, max: 2, desc: `Los golpes de ${wl} llegan un 15 % más lejos y son un 10 % más rápidos.`, apply: () => { P.reachMult += 0.15; P.rateMult += 0.1; } });
+    else list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} sobrecargado`, max: 2, desc: `Tu ataque básico (${wl}) hace un 15 % más de daño y es un 10 % más rápido.`, apply: () => { P.wDmg += 0.15; P.rateMult += 0.1; } });
+  }
+  list.sort((x, y) => (x.tier === 3 ? 9 : x.tier === 4 ? 5 : 1) - (y.tier === 3 ? 9 : y.tier === 4 ? 5 : 1));
 }
 
 // diablillos del círculo infernal (luchan solos, como aliados)
@@ -6904,6 +7025,28 @@ function protonAim() {
   return best ? Math.atan2(best.y - P.y, best.x - P.x) : P.angle;
 }
 function protonLen() { const ang = P.pAng !== undefined && P.pbeamT > 0 ? P.pAng : P.angle; return rayClip(P.x + Math.cos(ang) * 16, P.y + Math.sin(ang) * 16, ang, protonMax()); }
+function mikuLen() { return rayClip(P.x + Math.cos(P.angle) * 16, P.y + Math.sin(P.angle) * 16, P.angle, 470 * P.rangeMult); }
+function mikuBeam() {   // rayo musical continuo: daña a los enemigos y cura a los compañeros que toca
+  if (!(P.mbeamT > 0)) sfx('beam', 0.4);
+  P.mbeamT = 0.12; P.lastShotT = game.t;
+  if (P.fireCd > 0) return true;
+  P.fireCd = 0.1;
+  const ang = P.angle, ox = P.x + Math.cos(ang) * 16, oy = P.y + Math.sin(ang) * 16, len = mikuLen(), W = 22, cs = Math.cos(ang), sn = Math.sin(ang), dmg = P.c.dmg * 0.9 * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1);
+  for (const e of enemies) { if (e.dead) continue; const dx = e.x - ox, dy = e.y - oy, along = dx * cs + dy * sn; if (along < -e.r || along > len + e.r || Math.abs(dx * sn - dy * cs) > W / 2 + e.r) continue; damageEnemy(e, dmg); }
+  for (const Q of players) { if (Q === P || Q.dead) continue; const dx = Q.x - ox, dy = Q.y - oy, along = dx * cs + dy * sn; if (along < 0 || along > len || Math.abs(dx * sn - dy * cs) > W / 2 + Q.r) continue; Q.hp = Math.min(Q.maxHp, Q.hp + 2.5 * (P.singPow || 1)); }
+  return true;
+}
+function drawMikuBeam(x, y, ang, len, t) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  const wave = (k, amp, ph) => { ctx.beginPath(); for (let d = 0; d <= len; d += 6) { const a = Math.min(1, d / 30); ctx.lineTo(d, Math.sin(d * k - t * 18 + ph) * amp * a); } ctx.stroke(); };
+  ctx.strokeStyle = 'rgba(56,189,248,.28)'; ctx.lineWidth = 26; wave(0.02, 4, 0);
+  ctx.strokeStyle = 'rgba(45,212,191,.85)'; ctx.lineWidth = 5; wave(0.05, 9, 0);
+  ctx.strokeStyle = 'rgba(244,114,182,.75)'; ctx.lineWidth = 3; wave(0.05, 9, Math.PI);
+  ctx.strokeStyle = 'rgba(224,242,254,.95)'; ctx.lineWidth = 2; wave(0.03, 2, 1);
+  ctx.globalCompositeOperation = 'source-over'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let k = 0; k < 6; k++) { const f = ((t * 1.4 + k / 6) % 1), d = f * len; ctx.fillStyle = k % 2 ? '#5eead4' : '#f9a8d4'; ctx.globalAlpha = Math.min(1, (1 - f) * 3); ctx.fillText(k % 3 ? '♪' : '♫', d, Math.sin(d * 0.05 - t * 18) * 9 - 12); }
+  ctx.textBaseline = 'alphabetic'; ctx.restore();
+}
 function protonBeam() {
   if (!(P.pbeamT > 0)) sfx('beam', 0.4);
   P.pbeamT = 0.12;
@@ -14612,6 +14755,7 @@ function drawPlayerUnder(cx, cy) {
   if (P.pbeamT > 0 && !P.dead && P.pLocked && P.pEx !== undefined) {   // enganchado: el rayo sale hacia donde apuntas y se curva hasta el enemigo
     const a0 = P.angle, ox = P.x + Math.cos(a0) * 16, oy = P.y + Math.sin(a0) * 16, d = Math.hypot(P.pEx - ox, P.pEy - oy);
     drawProtonCurve(ox - cx, oy - cy, ox + Math.cos(a0) * d * 0.55 - cx, oy + Math.sin(a0) * d * 0.55 - cy, P.pEx - cx, P.pEy - cy, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t);
+  } else if (P.mbeamT > 0 && !P.dead && P.c.id === 'miku') { drawMikuBeam(P.x - cx + Math.cos(P.angle) * 16, P.y - cy + Math.sin(P.angle) * 16, P.angle, mikuLen(), game.t);
   } else if (P.pbeamT > 0 && !P.dead) { const ang = P.angle; drawProton(P.x - cx + Math.cos(ang) * 16, P.y - cy + Math.sin(ang) * 16, ang, protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
   if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
