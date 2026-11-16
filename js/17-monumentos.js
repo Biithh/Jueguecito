@@ -238,3 +238,13 @@ function drawBiomeDecor(cx, cy) {
   }
   ctx.restore();
 }
+// =============================================================== armas que faltaban en la mano (Kai: espada de fuego; Jay: nunchakus del rayo)
+Object.assign(HEROES.kai, { weapon(g) { const r = g.r; ctx.save(); ctx.translate(10, r * 0.62); ctx.rotate(0.35);
+  hrect(-4, -2, 10, 4, '#78350f', '#111', 1, 1); hrect(5, -5, 3, 10, '#facc15', '#a16207', 0.8, 1);   // empuñadura y guarda
+  ctx.beginPath(); ctx.moveTo(8, -2.6); ctx.lineTo(34, -1.6); ctx.lineTo(39, 0); ctx.lineTo(34, 1.6); ctx.lineTo(8, 2.6); ctx.closePath(); ctx.fillStyle = '#fde68a'; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(249,115,22,${0.45 + 0.2 * Math.sin(g.t * 12)})`; for (let k = 0; k < 4; k++) circle(14 + k * 7, Math.sin(g.t * 15 + k) * 2, 3.5 - k * 0.4), ctx.fill(); ctx.restore();
+  hhand(0, 0, '#dc2626', '#111'); ctx.restore(); hhand(8, -r * 0.8, '#dc2626', '#111'); } });
+Object.assign(HEROES.jay, { weapon(g) { const r = g.r; for (const s of [-1, 1]) { ctx.save(); ctx.translate(10, s * r * 0.65); ctx.rotate(s * 0.4);
+  hrect(-2, -2.2, 12, 4.4, '#1e3a8a', '#111', 1, 2); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(10, 0); ctx.quadraticCurveTo(14, s * 4, 17, s * 2); ctx.stroke();   // un palo y la cadena
+  ctx.save(); ctx.translate(17, s * 2); ctx.rotate(s * (0.8 + Math.sin(g.t * 8) * 0.3)); hrect(0, -2.2, 12, 4.4, '#1e3a8a', '#111', 1, 2); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(253,224,71,${0.5 + 0.5 * Math.sin(g.t * 30 + s)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(5, -2); ctx.lineTo(8, 1); ctx.lineTo(11, -1); ctx.stroke(); ctx.restore();
+  hhand(0, 0, '#2563eb', '#111'); ctx.restore(); } } });

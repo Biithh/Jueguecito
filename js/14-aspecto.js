@@ -838,7 +838,10 @@ function drawHero(c, x, y, a, o) {
   }
   for (const s of [-1, 1]) hell(-3 + (o.moving ? Math.sin(g.t * 13) * s * 1.5 : 0), s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : gold ? '#facc15' : H.suit, H.line, 2);   // hombros
   if (c.kind === 'strum') { ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
-  else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) H.weapon(g);   // durante el martillazo el arma está en la mano levantada
+  else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
+    const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
+    if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
+  }
   ctx.restore();
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
   hcirc(x, y, r, hurt ? '#fca5a5' : gold ? '#facc15' : H.head);
@@ -1313,6 +1316,11 @@ function drawPlayer(cx, cy) {
     ctx.fillStyle = '#fef08a'; ctx.fillRect(26, -14, 4, 7); ctx.fillRect(26, 7, 4, 7);
     ctx.restore();
   }
+  if (!game.lobby || P === me) {   // luz suave y aro de su color a los pies: el personaje destaca del suelo
+    const R = P.r * 3.2, gl = ctx.createRadialGradient(x, y + 4, 0, x, y + 4, R); gl.addColorStop(0, 'rgba(255,250,235,.16)'); gl.addColorStop(1, 'rgba(255,250,235,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y + 4, R, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = P === me ? c.color : 'rgba(255,255,255,.6)'; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y + P.r * 0.55, P.r * 1.45, P.r * 0.62, 0, 0, TAU); ctx.stroke(); ctx.restore();
+  }
   ctx.fillStyle = 'rgba(0,0,0,.4)';
   ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
   if (P.fury > 0) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 12); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 10); ctx.fill(); ctx.globalAlpha = 1; }
@@ -1366,7 +1374,7 @@ function drawPlayer(cx, cy) {
   if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
   const AB = animBody(P); drawAnimFx(P, x, y, 'under');
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
-  drawAvatar(c, x, y, (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.3 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x, y, (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.3 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   if (AB) ctx.restore();
   ctx.globalAlpha = 1;
@@ -1591,6 +1599,7 @@ function drawSlash(s, cx, cy) {
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
+  { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
   if (s.style === 'blade' || s.style === 'saw') {
     const prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog);

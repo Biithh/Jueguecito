@@ -2256,6 +2256,7 @@ function drawEnemy(e, cx, cy) {
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;
   const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;
   volume(x, y, e.r * 0.98, false);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = e.flash > 0 ? '#ffffff' : '#fb7185'; ctx.globalAlpha = e.flash > 0 ? 0.9 : 0.35; ctx.lineWidth = e.flash > 0 ? 3 : 1.6; ctx.beginPath(); ctx.arc(x, y, e.r * 0.98, 0.25, 1.75); ctx.stroke(); ctx.restore();   // luz de contorno rojiza (enemigo); blanca al recibir un golpe
   const r = e.r, ty = e.type;
   if (e.haste > 0) { ctx.strokeStyle = 'rgba(244,114,182,.7)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - r - 4 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.lineTo(x - r - 12 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.stroke(); } }
   if (e.skeleton) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
@@ -2272,6 +2273,7 @@ function drawEnemyRaw(e, cx, cy) {
   const r = e.r;
   ctx.drawImage(SHADOW, x - r * 1.05 + r * 0.3, y + r * 0.35, r * 2.2, r * 1.0);
   if (e.dummy) { drawDummy(e, x, y); return; }
+  if (e.type !== 'fantasma' && e.type !== 'jefe') { ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.arc(x, y, r + 2.4, 0, TAU); ctx.fill(); }   // halo oscuro: separa al enemigo del suelo
   if (e.type === 'jefe') {
     drawBoss(e, x, y, e.flash > 0 ? '#ffffff' : e.t.color);
     if (e.stun > 0) drawStars(x, y - e.r - 8);

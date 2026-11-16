@@ -355,3 +355,26 @@ function drawThermal(cx, cy) {
   for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + j * TAU / 3; ctx.beginPath(); ctx.moveTo(mx + Math.cos(a) * 18, my + Math.sin(a) * 18); ctx.lineTo(mx + Math.cos(a + 0.4) * 28, my + Math.sin(a + 0.4) * 28); ctx.lineTo(mx + Math.cos(a - 0.4) * 28, my + Math.sin(a - 0.4) * 28); ctx.closePath(); ctx.stroke(); }
   ctx.restore();
 }
+
+// =============================================================== el arma que llevas en la mano es la que golpea
+// personajes con arma cuerpo a cuerpo y el color de la estela de su arma
+const HELD_W = { caballerito: '#e5e7eb', cazador: '#e5e7eb', explorador: '#bfdbfe', motosierra: '#fb923c', paladin: '#fbbf24', tirano: '#ef4444', triplet: '#fde68a', segador: '#c4b5fd',
+  respiro: '#38bdf8', capitan: '#e5e7eb', taladro: '#fde047', espartano: '#7dd3fc', aventurero: '#fde047', garras: '#e5e7eb', impostor: '#e5e7eb', escudera: '#fbbf24', enten: '#fb7185',
+  kai: '#f97316', jay: '#60a5fa', mercenario: '#e5e7eb', remolino: '#fb923c' };
+const HELD_STY = new Set(['blade', 'sword', 'claw', 'saber', 'saw', 'spear']);
+function swingCur(s) { const f = s.t / s.life, prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2; return s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease; }
+function heldSlash(Q) { if (!Q || !HELD_W[Q.c.id] || (Q.c.id === 'mercenario' && Q.mode !== 'katanas')) return null; for (const s of slashes) if (s.follow && s.o === Q && HELD_STY.has(s.style)) return s; return null; }
+// cuánto gira el arma de la mano en este momento del barrido
+function heldSwingRot(Q) { const s = heldSlash(Q); if (!s) return null; const f = s.t / s.life; return { rot: swingCur(s) - s.ang, sc: 1.18 + 0.12 * Math.sin(Math.min(1, f * 2.2) * Math.PI) }; }
+// la estela que deja el arma (sin dibujar otra arma distinta)
+function drawHeldTrail(s, x, y, f) {
+  const own = s.o || P, col = HELD_W[own.c.id] || '#fff', cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1;
+  const R1 = s.range * 0.9, R0 = Math.max(own.r * 1.3, s.range * 0.35), fade = Math.min(1, (1 - f) * 1.8);
+  if (to - from < 0.02) return;
+  ctx.save(); ctx.globalAlpha = fade;
+  const g = ctx.createRadialGradient(x, y, R0, x, y, R1); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, col + '55'); g.addColorStop(1, col + 'cc');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R1, from, to); ctx.arc(x, y, R0, to, from, true); ctx.closePath(); ctx.fill();   // barrido del arma
+  ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, R1, Math.max(from, to - 0.9), to); ctx.stroke();   // filo brillante
+  if (f < 0.5) { const tx = x + Math.cos(cur) * R1, ty = y + Math.sin(cur) * R1; glowDot(tx, ty, 10, col, 1 - f * 2); }
+  ctx.restore();
+}
