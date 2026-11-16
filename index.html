@@ -7198,6 +7198,8 @@ function openDomain(kind, life) {
   const hp = 3000 + P.level * 150, sid = ++entSeq, R = 340;
   const extra = (P.c.id === 'infinito' && synHas(P, 'maestro') ? 3 : 0) + (P.synHech || 0), hpm = 1 + 0.4 * (P.synHech || 0);
   const z = { type: 'domain', kind, shell: true, x: P.x, y: P.y, r: 1, R, t: 0, life: life + extra + DOMAIN_GROW, tick: 0, hp: hp * hpm, maxHp: hp * hpm, sid, seed: Math.random() * 6, sealed: false };
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < R * R) e.inShell = sid;   // los que pilla al lanzarlo se quedan dentro
+  z.ins = new Set(players.filter(Q => !Q.dead && d2(Q.x, Q.y, z.x, z.y) < R * R));
   zones.push(z); P.domCast = DOMAIN_GROW;
   banner('¡EXPANSIÓN DE DOMINIO!', kind === 'shrine' ? 'Santuario malévolo' : kind === 'frames' ? 'Palacio de los fotogramas' : 'Vacío sin límites');
   game.flash = Math.max(game.flash, 0.2); game.shake = Math.max(game.shake, 12);
@@ -8465,7 +8467,7 @@ function updateOwnedZones(dt, Q) {
     }
     if (z.type === 'domain') {   // se infla como una pelota y, cuando está cerrado, atrapa a los de dentro
       if (z.t < DOMAIN_GROW) { const f = z.t / DOMAIN_GROW, e2 = 1 + 1.15 * Math.pow(f - 1, 3) + 0.15 * Math.pow(f - 1, 2); z.r = Math.max(1, z.R * e2); }
-      else { z.r = z.R; if (!z.sealed) { z.sealed = true; z.ins = new Set(players.filter(Q => !Q.dead && d2(Q.x, Q.y, z.x, z.y) < z.R * z.R)); for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.R - e.r) ** 2) e.inShell = z.sid; game.shake = Math.max(game.shake, 10); sfx('boom'); } }
+      else { z.r = z.R; if (!z.sealed) { z.sealed = true; if (!z.ins) z.ins = new Set(players.filter(Q => !Q.dead && d2(Q.x, Q.y, z.x, z.y) < z.R * z.R)); for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.R - e.r) ** 2) e.inShell = z.sid; game.shake = Math.max(game.shake, 10); sfx('boom'); } }
       if (z.sealed && z.hp > 0) {   // cerrado: nadie entra ni sale hasta que acabe
         for (const Q of players) { if (Q.dead) continue; const dx = Q.x - z.x, dy = Q.y - z.y, d = Math.hypot(dx, dy) || 1, inn = z.ins.has(Q);
           if (inn && d > z.r - Q.r) { Q.x = z.x + dx / d * (z.r - Q.r); Q.y = z.y + dy / d * (z.r - Q.r); } else if (!inn && d < z.r + Q.r) { Q.x = z.x + dx / d * (z.r + Q.r); Q.y = z.y + dy / d * (z.r + Q.r); } }
@@ -8740,7 +8742,7 @@ function enemyStep(e, dt) {
   }
   for (const z of zones) if (z.shell && z.hp > 0) {   // burbujas y dominios: no se puede entrar, pero se pueden romper desde fuera
     const bx = e.x - z.x, by = e.y - z.y, bd = Math.hypot(bx, by) || 1;
-    if (z.sid && e.inShell === z.sid) { const max = Math.max(0, z.r - e.r); if (bd > max) { e.x = z.x + bx / bd * max; e.y = z.y + by / bd * max; } }   // atrapado dentro del dominio
+    if (z.sid && e.inShell === z.sid) { const max = Math.max(0, (z.type === 'domain' && !z.sealed ? z.R : z.r) - e.r); if (bd > max) { e.x = z.x + bx / bd * max; e.y = z.y + by / bd * max; } }   // atrapado dentro del dominio
     else { const min = z.r + e.r; if (bd < min) { e.x = z.x + bx / bd * min; e.y = z.y + by / bd * min; z.hp -= (e.type === 'jefe' ? 4 : 1) * Math.max(4, e.dmg) * dt * 1.3; } }
   }
   if (infActive() && d < e.r + P.r + 34) {   // la barrera infinita: no pueden acercarse más
