@@ -71,7 +71,7 @@ function lobbyPick(i) {
   P = me = makePlayer(c, x, y); me.idx = 0; me.autoAim = autoAimOn; initPlayerExtras(me);
   players = players.map(q => q === old ? me : q);
   const keep = q => q.o !== old;
-  bullets = bullets.filter(keep); zones = zones.filter(keep); slashes = slashes.filter(keep); allies = allies.filter(keep); minions = minions.filter(keep); timers = timers.filter(keep);
+  bullets = bullets.filter(keep); zones = zones.filter(keep); slashes = slashes.filter(keep); allies = allies.filter(a => a.dummyAlly || keep(a)); minions = minions.filter(keep); timers = timers.filter(keep);
   rings.push({ x, y, r: 0, max: 80, t: 0, life: 0.5, color: c.color }); burst(x, y, c.color, 18, 200, 4);
   addText(x, y - 44, c.name, c.color, 20, true, 1.2); sfx('level');
   if (net.role === 'host') sendPlayerList();
@@ -424,13 +424,13 @@ function rollChoices() {
 }
 function showCards(data, onPick) {
   $('luTitle').textContent = data.title;
-  $('luSub').textContent = 'Elige una mejora (clic o teclas 1, 2, 3)';
+  { const n = me ? me.pendingUps || 0 : 0; $('luSub').textContent = 'Elige una mejora (clic o teclas 1, 2, 3)' + (n > 1 ? ` · te quedan ${n}` : '') + (players.length < 2 ? ' · Esc: guardarlas para luego' : ''); }
   const wrap = $('upCards');
   wrap.innerHTML = '';
   data.cards.forEach((cd, i) => {
     const el = document.createElement('button');
     el.className = 'card up' + (cd.gold ? ' legendary' : '');
-    el.style.borderColor = cd.border;
+    el.style.borderColor = cd.border; el.style.setProperty('--rc', cd.border); el.style.animationDelay = (i * 0.07) + 's';
     el.innerHTML = `<div class="key">${i + 1}</div><canvas class="upicon"></canvas><div class="rarity" style="color:${cd.labelCol}">${cd.label}</div>
       <div class="up-name"${cd.nameCol ? ` style="color:${cd.nameCol}"` : ''}>${cd.name}</div><div class="up-desc">${cd.desc}</div>
       <div class="up-change">${cd.change}</div>`;
@@ -451,6 +451,7 @@ function showWaiting(text) {
   showOverlay('levelup');
 }
 function openLevelUp() {
+  game.wantLevel = false;
   state = 'levelup';
   mouse.down = false;
   for (const Q of players) if (Q.pendingUps > 0 && !Q.choices) offerChoices(Q);
@@ -656,6 +657,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyR') startReload();
     if (e.code === 'Space' && !e.repeat) useAbility();
     if (e.code === 'KeyQ' && !e.repeat) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
+    if (e.code === 'KeyV' && !e.repeat && me && me.pendingUps > 0 && !game.lobby) game.wantLevel = true;   // gastar las mejoras guardadas
     if (e.code === 'KeyT' && !e.repeat && tuto && game.lobby) { tutoEnd(); addText(me.x, me.y - 50, 'Tutorial saltado (puedes repetirlo en Ajustes)', '#94a3b8', 14, true, 1.6); }
     if (e.code === 'KeyC' && !e.repeat) { if (P && P.c.id === 'espina' && state === 'playing') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else useSecond(); }
     if (e.code === 'KeyP' && !e.repeat) toggleAutoAim();
@@ -667,6 +669,7 @@ window.addEventListener('keydown', e => {
   } else if (state === 'paused') {
     if (e.code === 'Escape') resumeGame();
   } else if (state === 'levelup') {
+    if (e.code === 'Escape' && players.length < 2 && net.role !== 'host') { me.choices = null; showOverlay(null); state = 'playing'; return; }   // guardar las mejoras para luego
     if (num !== undefined && num < 3 && !e.repeat && levelUpPick && performance.now() >= cardsReadyAt) levelUpPick(num);
   } else if (state === 'menu') {
     if (document.activeElement && document.activeElement.id === 'joinCode') return;

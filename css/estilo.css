@@ -141,3 +141,17 @@
   #levelup .card{background:linear-gradient(180deg,rgba(29,36,48,.86),rgba(20,26,34,.86));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
   #levelup .card:hover{background:linear-gradient(180deg,rgba(36,45,60,.96),rgba(24,31,42,.96))}
   #levelup h2{background:rgba(8,12,18,.78);padding:4px 26px;border-radius:14px;border:1px solid rgba(255,255,255,.12)}
+  /* --- tarjetas de mejora: banda de color de la rareza, icono con brillo y entrada animada --- */
+  @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+  #tbLvl{width:54px;height:54px;left:calc(12px + env(safe-area-inset-left));top:calc(116px + env(safe-area-inset-top));border-color:#facc15;color:#fde68a;font-size:22px}
+  #levelup .card.up{--rc:#94a3b8;width:262px;padding:0 0 16px;overflow:hidden;border-width:2px;border-radius:18px;animation:cardIn .28s cubic-bezier(.2,.9,.3,1.2) both;
+    background:linear-gradient(180deg,rgba(24,30,40,.93),rgba(13,17,23,.93));box-shadow:0 0 0 1px rgba(255,255,255,.05) inset,0 0 26px -8px var(--rc),0 12px 26px rgba(0,0,0,.45)}
+  #levelup .card.up::before{content:"";display:block;height:62px;margin-bottom:-34px;background:linear-gradient(180deg,var(--rc),transparent);opacity:.42}
+  #levelup .card.up > *{margin-left:18px;margin-right:18px}
+  #levelup .card.up canvas.upicon{width:56px;height:56px;margin-bottom:10px;border-radius:16px;background:rgba(8,11,16,.85);box-shadow:0 0 0 2px var(--rc),0 0 18px -2px var(--rc);padding:4px;position:relative}
+  #levelup .card.up .key{top:10px;right:-6px;background:rgba(8,11,16,.8);border-color:var(--rc);color:#fff;border-radius:8px;padding:2px 9px}
+  #levelup .card.up .rarity{letter-spacing:3px;font-size:11px}
+  #levelup .card.up .up-name{font-size:21px}
+  #levelup .card.up .up-change{background:rgba(8,11,16,.6);border-radius:10px;padding:7px 10px;border:1px solid rgba(255,255,255,.07)}
+  #levelup .card.up:hover{transform:translateY(-8px) scale(1.03);border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 0 38px -4px var(--rc),0 18px 30px rgba(0,0,0,.5)}
+  #levelup .card.up.legendary{background:linear-gradient(160deg,rgba(60,46,8,.95),rgba(16,20,27,.95) 65%)}
