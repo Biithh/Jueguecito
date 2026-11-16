@@ -2712,7 +2712,7 @@ function drawAtmosphere() {   // viñeta suave y rayos de luz por encima del esc
     const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.42, VW / 2, VH / 2, Math.max(VW, VH) * 0.78); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(2,6,10,.55)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
   }
   const B = BIOMES[curBiome];
-  if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && OPT.fx !== 'bajo' && curBiome !== 'barco' && !((game.night || 0) > 0.1 && curBiome === 'camping')) {
+  if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && OPT.fx !== 'bajo' && curBiome !== 'barco' && !((game.night || 0) > 0.1 && (curBiome === 'camping' || curBiome === 'claro'))) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [fx, w, ph] of [[0.78, 0.11, 0], [0.55, 0.06, 2], [0.95, 0.05, 4]]) { const x0 = VW * fx, al = 0.07 + 0.03 * Math.sin(game.t * 0.5 + ph), q = ctx.createLinearGradient(x0, 0, x0 - VW * 0.4, VH); q.addColorStop(0, `rgba(255,240,200,${al})`); q.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + VW * w, -10); ctx.lineTo(x0 + VW * w - VW * 0.48, VH + 10); ctx.lineTo(x0 - VW * 0.56, VH + 10); ctx.closePath(); ctx.fill(); }
     ctx.restore();

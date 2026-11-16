@@ -518,7 +518,7 @@ function runCoins() {
   const mm = { jefes: 1.3, horda: 1.25, caos: 1.25, diario: game.dailyFirst ? 2 : 1 }[game.mode] || 1;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins * mm);
 }
-const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'jurasico', 'camping', 'aleatorio'];
+const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'jurasico', 'camping', 'ooo', 'sanctum', 'claro', 'aleatorio'];
 if (OPT.map && !BIOME_KEYS.includes(OPT.map)) OPT.map = 'bosque';
 const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
 // miniatura de un mapa: se genera aparte (sin tocar el mapa actual) y se guarda
@@ -536,6 +536,9 @@ function mapThumb(k) {
     for (let i = 0; i < 18; i++) { const x = rn() * S, y = rn() * S, r = 10 + rn() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r), col = i % 2 ? B.patches[0] : B.patches[1]; gr.addColorStop(0, `rgba(${col},.6)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
     if (k === 'coliseo') { g.fillStyle = '#5b4a3a'; g.fillRect(0, 0, S, S); g.fillStyle = '#c9a66b'; g.beginPath(); g.arc(COLI.x * sc, COLI.y * sc, COLI.R * sc, 0, TAU); g.fill(); g.strokeStyle = '#d6d3d1'; g.lineWidth = 3; g.stroke(); }
     if (k === 'shibuya') { g.fillStyle = '#2a2c31'; g.fillRect(0, 0, S, S); g.fillStyle = '#3f3f46'; g.fillRect(0, SHIB_TRACK.y0 * sc, S, (SHIB_TRACK.y1 - SHIB_TRACK.y0) * sc); g.fillStyle = 'rgba(248,250,252,.7)'; g.fillRect(1250 * sc, 1250 * sc, 700 * sc, 700 * sc); }
+    if (k === 'ooo') { const cs = ['#bae6fd', '#f9a8d4', '#5fae52', '#241b36', '#b91c1c']; OOO_Z.forEach((q, i) => { g.fillStyle = cs[i]; g.fillRect(0, q[1] * sc, S, (q[2] - q[1]) * sc); }); }
+    if (k === 'sanctum') { g.fillStyle = '#3f7a4a'; g.fillRect(0, 0, S, S); const pl = ['#ec4899', '#38bdf8', '#f8fafc', '#4ade80']; for (let q = 0; q < 12; q++) { g.fillStyle = pl[q % 4]; g.beginPath(); g.moveTo(S / 2, S / 2); g.arc(S / 2, S / 2, S * 0.46, q * TAU / 12, (q + 0.9) * TAU / 12); g.fill(); } g.fillStyle = '#d6d3d1'; g.beginPath(); g.arc(S / 2, S / 2, S * 0.12, 0, TAU); g.fill(); }
+    if (k === 'claro') { g.fillStyle = '#565c58'; g.fillRect(0, 0, S, S); g.fillStyle = '#4f9a48'; g.fillRect(S / 2 - GLADE * sc, S / 2 - GLADE * sc, GLADE * 2 * sc, GLADE * 2 * sc); }
     if (k === 'camping') { g.fillStyle = '#16233a'; g.fillRect(0, 0, S, S); g.fillStyle = 'rgba(255,236,170,.5)'; g.beginPath(); g.moveTo(S / 2, S / 2); g.arc(S / 2, S / 2, S * 0.45, -0.5, 0.5); g.fill(); g.fillStyle = '#f97316'; g.beginPath(); g.arc(S * 0.3, S * 0.7, 5, 0, TAU); g.fill(); }
     if (k === 'jurasico') { g.fillStyle = '#2f5a2a'; g.fillRect(0, 0, S, S); g.strokeStyle = '#facc15'; g.lineWidth = 2; for (const pen of [JP.rex, JP.rap]) g.strokeRect(pen.x * sc, pen.y * sc, pen.w * sc, pen.h * sc); g.fillStyle = '#a16207'; g.fillRect(1330 * sc, 1120 * sc, 540 * sc, 260 * sc); }
     if (k === 'namek') { g.fillStyle = '#1d6b5c'; g.fillRect(0, 0, S, S); for (const q of NAMEK_ISL) { g.fillStyle = '#5fbf6a'; g.beginPath(); g.arc(q.x * sc, q.y * sc, q.r * sc, 0, TAU); g.fill(); } }

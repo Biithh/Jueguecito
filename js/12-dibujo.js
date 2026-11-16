@@ -39,6 +39,12 @@ const BIOMES = {
                 dark: 0.55, mote: 'rain', boat: true, noBoulders: true, props: {}, rock: ['#57534e', '#44403c', '#78716c'] },
   hogwarts:   { name: 'Colegio de magia', grade: 'rgba(255,190,110,.3)', base: '#3a3631', patches: ['70,64,58', '52,48,44'], grass: ['rgba(90,84,76,.2)', 'rgba(60,56,50,.2)'], pebble: ['#45403a', '#4f4943'], cracks: 'rgba(0,0,0,.35)',
                 dark: 0.5, mote: 'dust', castle: true, size: 4000, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+  ooo:        { name: 'La Tierra de Ooo', grade: 'rgba(255,200,230,.18)', base: '#6fbf5a', patches: ['120,200,100', '90,170,80'], grass: ['rgba(60,140,60,.25)', 'rgba(90,170,80,.25)'], pebble: ['#7fc96a', '#5fae52'], cracks: 'rgba(0,0,0,.08)',
+                dark: 0.05, mote: 'none', ooo: true, noBoulders: true, props: {}, rock: ['#a8a29e', '#78716c', '#d6d3d1'] },
+  sanctum:    { name: 'Sanctum (Los 100)', grade: 'rgba(255,140,180,.2)', base: '#3f7a4a', patches: ['70,140,80', '50,110,66'], grass: ['rgba(120,190,110,.3)', 'rgba(80,150,90,.3)'], pebble: ['#4f8a58', '#427a4c'], cracks: 'rgba(0,0,0,.12)',
+                dark: 0.1, mote: 'firefly', sanctum: true, noBoulders: true, props: {}, rock: ['#a8a29e', '#78716c', '#d6d3d1'] },
+  claro:      { name: 'El Laberinto (El Claro)', size: 4800, grade: 'rgba(160,170,150,.2)', base: '#565c58', patches: ['96,102,98', '74,80,76'], grass: ['rgba(90,120,80,.2)', 'rgba(70,100,70,.2)'], pebble: ['#666c68', '#4c524e'], cracks: 'rgba(0,0,0,.3)',
+                dark: 0.25, mote: 'none', claro: true, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
   camping:    { name: 'Campamento Cristal', grade: 'rgba(90,150,110,.3)', base: '#2c4a2e', patches: ['52,92,54', '36,70,44'], grass: ['rgba(110,160,90,.35)', 'rgba(70,120,70,.35)'], pebble: ['#45603c', '#3a5434'], cracks: 'rgba(0,0,0,.2)',
                 dark: 0.15, mote: 'firefly', camping: true, noBoulders: true, props: {}, rock: ['#6b7280', '#57534e', '#78716c'] },
   jurasico:   { name: 'Parque jurásico', grade: 'rgba(80,160,90,.3)', base: '#2f5a2a', patches: ['56,100,46', '40,78,36'], grass: ['rgba(110,170,80,.35)', 'rgba(80,140,60,.35)'], pebble: ['#4a6b3a', '#3d5c30'], cracks: 'rgba(0,0,0,.2)',
@@ -380,7 +386,7 @@ function campingEvents(dt) {
 }
 let nightCv = null;
 function drawNight(cx, cy) {
-  const n = game.night || 0; if (curBiome !== 'camping' || n <= 0.01) return;
+  const n = (game.night || 0) * (curBiome === 'claro' ? 0.8 : 1); if ((curBiome !== 'camping' && curBiome !== 'claro') || n <= 0.01) return;
   if (!nightCv) nightCv = document.createElement('canvas');
   const w = Math.ceil(VW), h = Math.ceil(VH); if (nightCv.width !== w || nightCv.height !== h) { nightCv.width = w; nightCv.height = h; }
   const g = nightCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(3,5,14,${0.96 * n})`; g.fillRect(0, 0, w, h);
@@ -406,7 +412,88 @@ function drawShipTilt() {
   for (let i = 0; i < 9; i++) { const y = (i + 0.5) * VH / 9, w = (50 + 40 * Math.sin(game.t * 2.2 + i * 1.7)) * k; ctx.fillStyle = `rgba(240,249,255,${0.5 * k})`; ctx.beginPath(); ctx.ellipse(ex, y, w, VH / 14, 0, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
+
+// ---------- La Tierra de Ooo: cinco reinos apilados de arriba abajo
+const OOO_Z = [['hielo', 0, 640], ['dulce', 640, 1340], ['prado', 1340, 2040], ['tumba', 2040, 2540], ['fuego', 2540, 3200]];
+function oooZone(y) { for (const [k, a, b] of OOO_Z) if (y >= a && y < b) return k; return 'fuego'; }
+function genOoo() {
+  mapWalls = [{ x: 1380, y: 150, w: 440, h: 300, lm: 'ice' }, { x: 1400, y: 820, w: 400, h: 320, lm: 'castle' }, { x: 620, y: 1560, w: 300, h: 280, lm: 'fort' }, { x: 2200, y: 2180, w: 280, h: 220, lm: 'house' }, { x: 1450, y: 2780, w: 300, h: 240, lm: 'fire' }];
+  mapDoors = []; baseWalls = mapWalls.slice();
+}
+function oooEvents(dt) {
+  for (const Q of players) { if (Q.dead || Q.flight || Q.jump) continue; const z = oooZone(Q.y);
+    if (z === 'hielo') Q.wet = Math.max(Q.wet || 0, 0.15);   // la nieve frena un poco
+    if (z === 'dulce' && Q.hp < Q.maxHp) Q.hp = Math.min(Q.maxHp, Q.hp + 1.2 * dt); }   // el Dulce Reino cura poco a poco
+  for (const e of enemies) if (!e.dead && oooZone(e.y) === 'hielo') e.slow = Math.max(e.slow || 0, 0.2);
+  if (game.phase === 'boss') return;
+  game.geyT = (game.geyT === undefined ? 4 : game.geyT) - dt;   // géiseres de fuego en el Reino de Fuego
+  if (game.geyT <= 0) { game.geyT = 1.6; for (const Q of alivePlayers()) if (oooZone(Q.y) === 'fuego') { const x = Q.x + rand(-160, 160), y = Q.y + rand(-160, 160), dmg = 14 + game.wave * 2; markers.push({ x, y, t: 0, life: 1, r: 70, color: '#f97316', coin: false });
+      later(1, () => { hurtPlayers(q => d2(q.x, q.y, x, y) < (70 + q.r) ** 2, dmg); for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < 80 * 80) asP(me, () => damageEnemy(e, 60, true)); zones.push({ type: 'geyser', x, y, r: 70, t: 0, life: 0.8 }); sfx('flame'); }); } }
+  game.lspT = (game.lspT === undefined ? 30 : game.lspT) - dt;   // un portal del Espacio Bultos suelta regalos
+  if (game.lspT <= 0) { game.lspT = rand(35, 45); const Q = alivePlayers()[0]; if (Q) { const x = clamp(Q.x + rand(-250, 250), 60, WORLD.w - 60), y = clamp(Q.y + rand(-250, 250), 60, WORLD.h - 60); zones.push({ type: 'lumpy', x, y, r: 60, t: 0, life: 3 }); later(1.2, () => { spawnItemNear('comida', x - 20, y); spawnItemNear(Math.random() < 0.5 ? 'botiquin' : 'escudo', x + 20, y); }); banner('¡Portal del Espacio Bultos!', 'Han caído regalos… oh, por mis bultos'); } }
+}
+// ---------- Sanctum (Los 100): campos de colores en círculo, el palacio y el eclipse del sol rojo
+const SANC = { x: 1600, y: 1600, dome: 360 };
+function genSanctum() { mapWalls = [{ x: 1500, y: 1470, w: 200, h: 160, lm: 'palace' }]; mapDoors = []; baseWalls = mapWalls.slice(); }
+function sanctumEvents(dt) {
+  if (game.scProps !== props) { game.scProps = props; game.eclT = 40; game.eclipse = 0; game.ecl = 0; }
+  if (game.phase !== 'boss') game.eclT -= dt;
+  if (game.eclT <= 0) { if (game.eclipse) { game.eclipse = 0; game.eclT = rand(40, 50); banner('El eclipse ha terminado', 'Ya puedes salir del escudo'); } else { game.eclipse = 1; game.eclT = 13; banner('¡ECLIPSE DEL SOL ROJO!', 'La toxina vuelve locos a todos: métete bajo el escudo del palacio'); sfx('howl'); } }
+  game.ecl = clamp((game.ecl || 0) + (game.eclipse ? 1 : -1) * dt * 0.8, 0, 1);
+  if (game.eclipse) {
+    for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, SANC.x, SANC.y) > SANC.dome * SANC.dome) { Q.toxT = (Q.toxT || 0) - dt; if (Q.toxT <= 0) { Q.toxT = 0.5; withPlayer(Q, () => { if (!invulnerable()) { P.hp = Math.max(1, P.hp - (2 + game.wave * 0.3)); addText(P.x, P.y - 30, 'toxina', '#f87171', 11, true, 0.5); } }); } }
+    game.frT = (game.frT || 0) - dt; if (game.frT <= 0) { game.frT = 0.5; const list = enemies.filter(e => !e.dead && e.type !== 'jefe');   // los enemigos enloquecen: van más rápido y se pegan entre ellos
+      for (const e of list) { e.haste = 0.7; for (const o of list) if (o !== e && d2(o.x, o.y, e.x, e.y) < (e.r + o.r + 10) ** 2) { asP(me, () => damageEnemy(o, 6 + game.wave, true)); break; } } }
+  }
+}
+// ---------- El Laberinto: el Claro en el centro, muros enormes alrededor, puertas que se cierran de noche y laceradores
+const GLADE = 620; let CLARO_GATES = null;
+function genClaro() {
+  const W = WORLD.w, c = W / 2, C = 300, T = 40; mapWalls = []; mapDoors = [];
+  for (let gx = 0; gx <= W; gx += C) for (let gy = 0; gy <= W; gy += C) for (const horiz of [true, false]) {
+    if (Math.random() > 0.5) continue; const len = C + T, gap = Math.random() < 0.35 ? 150 : 0, segs = gap ? [[0, (len - gap) / 2], [(len + gap) / 2, len]] : [[0, len]];
+    for (const [a, b] of segs) { const w = horiz ? { x: gx + a - T / 2, y: gy - T / 2, w: b - a, h: T, stone: true } : { x: gx - T / 2, y: gy + a - T / 2, w: T, h: b - a, stone: true };
+      if (w.x < 0 || w.y < 0 || w.x + w.w > W || w.y + w.h > W) continue; if (w.x + w.w > c - GLADE - 110 && w.x < c + GLADE + 110 && w.y + w.h > c - GLADE - 110 && w.y < c + GLADE + 110) continue; mapWalls.push(w); } }
+  const G = GLADE, D = 130, t2 = 60;   // el muro del Claro, con una puerta en cada lado
+  for (const s of [-1, 1]) { mapWalls.push({ x: c - G, y: c + s * G - t2 / 2, w: G - D, h: t2, stone: true, big: true }, { x: c + D, y: c + s * G - t2 / 2, w: G - D, h: t2, stone: true, big: true });
+    mapWalls.push({ x: c + s * G - t2 / 2, y: c - G, w: t2, h: G - D, stone: true, big: true }, { x: c + s * G - t2 / 2, y: c + D, w: t2, h: G - D, stone: true, big: true }); }
+  baseWalls = mapWalls.slice();
+  CLARO_GATES = [[c - D, c - G - t2 / 2, D * 2, t2], [c - D, c + G - t2 / 2, D * 2, t2], [c - G - t2 / 2, c - D, t2, D * 2], [c + G - t2 / 2, c - D, t2, D * 2]].map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], stone: true, gate: true }));
+}
+function claroEvents(dt) {
+  if (game.clProps !== props) { game.clProps = props; game.dayT = 45; game.isNight = false; game.night = 0; game.gateF = 0; }
+  if (!CLARO_GATES) return; game.gates = CLARO_GATES; game.dayT -= dt;
+  if (game.dayT <= 0) {
+    if (!game.isNight) { game.isNight = true; game.dayT = 28; banner('Las puertas se cierran…', 'Es de noche: los laceradores salen al laberinto'); sfx('wall'); game.shake = 12;
+      if (game.phase !== 'boss') for (let k = 0; k < 2 + Math.floor((game.wave || 1) / 4); k++) { const Q = alivePlayers()[0]; if (!Q) break; const a = Math.random() * TAU; const e = spawnEnemy('arana', { x: clamp(Q.x + Math.cos(a) * 560, 60, WORLD.w - 60), y: clamp(Q.y + Math.sin(a) * 560, 60, WORLD.h - 60) }); e.griever = true; e.elite = true; e.r = 24; e.hp = e.maxHp = e.maxHp * 8; e.dmg = Math.round(e.dmg * 2); e.speed *= 1.1; } }
+    else { game.isNight = false; game.dayT = rand(40, 50); banner('Las puertas se abren', 'Amanece en el Claro'); sfx('wall'); game.shake = 8; }
+  }
+  game.night = clamp((game.night || 0) + (game.isNight ? 1 : -1) * dt * 0.35, 0, 1);
+  const closed = game.isNight; game.gateF = clamp((game.gateF || 0) + (closed ? 1 : -1) * dt * 0.7, 0, 1);
+  const want = game.gateF > 0.9; if (want !== !!game.gatesOn) { game.gatesOn = want; mapWalls = want ? baseWalls.concat(game.gates) : baseWalls.slice();
+    if (want) for (const o of players.concat(enemies)) for (const g of game.gates) if (o.x > g.x - 10 && o.x < g.x + g.w + 10 && o.y > g.y - 10 && o.y < g.y + g.h + 10) { const c = WORLD.w / 2; const dx = c - o.x, dy = c - o.y, d = Math.hypot(dx, dy) || 1; o.x += dx / d * 90; o.y += dy / d * 90; } }
+}
+function drawLandmark(w, x, y) {
+  const cx2 = x + w.w / 2, cy2 = y + w.h / 2; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x + 10, y + 14, w.w, w.h);
+  if (w.lm === 'castle') {   // castillo de caramelo: torres rosas con tejados a rayas
+    hrect(x, y, w.w, w.h, '#fbcfe8', '#be185d', 3, 18); hrect(x + 40, y + 40, w.w - 80, w.h - 80, '#fdf2f8', '#f472b6', 2, 14);
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const tx = x + 30 + dx * (w.w - 60), ty = y + 30 + dy * (w.h - 60); hcirc(tx, ty, 34, '#f9a8d4', '#be185d', 3); for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#fff' : '#ec4899'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.arc(tx, ty, 26, k * TAU / 8, (k + 1) * TAU / 8); ctx.fill(); } hcirc(tx, ty, 6, '#facc15'); }
+    hcirc(cx2, cy2, 60, '#f472b6', '#be185d', 3); for (let k = 0; k < 10; k++) { ctx.fillStyle = k % 2 ? '#fdf2f8' : '#fb7185'; ctx.beginPath(); ctx.moveTo(cx2, cy2); ctx.arc(cx2, cy2, 50, k * TAU / 10, (k + 1) * TAU / 10); ctx.fill(); } hcirc(cx2, cy2, 10, '#facc15', '#a16207', 2);
+  } else if (w.lm === 'ice') {   // castillo de hielo: montaña azul facetada
+    hpoly([[x, y + w.h], [x + w.w * 0.2, y + w.h * 0.3], [cx2, y], [x + w.w * 0.8, y + w.h * 0.3], [x + w.w, y + w.h]], '#60a5fa', '#1e3a8a', 3); hpoly([[cx2, y], [x + w.w * 0.2, y + w.h * 0.3], [cx2, cy2 + 30]], '#bfdbfe'); hpoly([[cx2, y], [x + w.w * 0.8, y + w.h * 0.3], [cx2, cy2 + 30]], '#3b82f6'); hpoly([[cx2 - 60, y + 40], [cx2, y - 6], [cx2 + 60, y + 40], [cx2, y + 70]], '#f8fafc'); hrect(cx2 - 22, y + w.h - 70, 44, 70, '#1e3a8a', null, 0, 20);
+  } else if (w.lm === 'fort') {   // casa del árbol: copas verdes enormes y la casita
+    for (const [dx, dy, r] of [[-70, 30, 90], [70, 40, 86], [0, -50, 100], [0, 40, 80]]) { const g2 = ctx.createRadialGradient(cx2 + dx - r * 0.3, cy2 + dy - r * 0.3, 4, cx2 + dx, cy2 + dy, r); g2.addColorStop(0, '#86d67a'); g2.addColorStop(1, '#2f7d32'); ctx.fillStyle = g2; circle(cx2 + dx, cy2 + dy, r); ctx.fill(); ctx.strokeStyle = '#1b4d1e'; ctx.lineWidth = 3; ctx.stroke(); }
+    hrect(cx2 - 40, cy2 - 30, 80, 60, '#a16207', '#451a03', 3, 6); hpoly([[cx2 - 50, cy2 - 30], [cx2, cy2 - 66], [cx2 + 50, cy2 - 30]], '#78350f', '#451a03', 2); hrect(cx2 - 9, cy2, 18, 30, '#451a03'); hcirc(cx2 + 22, cy2 - 8, 8, '#fde68a', '#451a03', 2);
+  } else if (w.lm === 'house') {   // casa de Marceline dentro de la cueva
+    hrect(x, y, w.w, w.h, '#c4b5fd', '#4c1d95', 3, 6); hpoly([[x - 14, y + w.h * 0.5], [cx2, y - 30], [x + w.w + 14, y + w.h * 0.5]], '#6d28d9', '#2e1065', 3); hrect(x + 30, y + w.h * 0.55, 50, 50, '#fef3c7', '#4c1d95', 2); hrect(x + w.w - 80, y + w.h * 0.55, 50, 50, '#fef3c7', '#4c1d95', 2); hrect(cx2 - 20, y + w.h - 70, 40, 70, '#4c1d95');
+  } else if (w.lm === 'fire') {   // volcán del Reino de Fuego
+    hpoly([[x, y + w.h], [x + w.w * 0.3, y + 20], [x + w.w * 0.7, y + 20], [x + w.w, y + w.h]], '#7f1d1d', '#450a0a', 3); const g2 = ctx.createRadialGradient(cx2, y + 50, 4, cx2, y + 50, 70); g2.addColorStop(0, '#fef08a'); g2.addColorStop(0.5, '#f97316'); g2.addColorStop(1, '#b91c1c'); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(cx2, y + 50, 62 + Math.sin(game.t * 4) * 4, 34, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#f97316'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx2 - 20, y + 70); ctx.quadraticCurveTo(cx2 - 50, cy2 + 20, cx2 - 40, y + w.h); ctx.stroke();
+  } else if (w.lm === 'palace') {   // palacio de Sanctum
+    hrect(x, y, w.w, w.h, '#f1f5f9', '#64748b', 3, 10); hrect(x + 20, y + 20, w.w - 40, w.h - 40, '#e2e8f0', '#94a3b8', 2, 8); for (let k = 0; k < 5; k++) hrect(x + 14 + k * (w.w - 40) / 4, y + w.h - 26, 12, 26, '#cbd5e1', '#64748b', 1); hcirc(cx2, cy2, 34, '#fb7185', '#9f1239', 3); hcirc(cx2, cy2, 14, '#fde68a');
+  }
+}
 function newMapsEvents(dt) {
+  if (curBiome === 'ooo') oooEvents(dt); else if (curBiome === 'sanctum') sanctumEvents(dt); else if (curBiome === 'claro') claroEvents(dt);
   if (curBiome === 'camping') campingEvents(dt);
   if (curBiome === 'jurasico') jurassicEvents(dt);
   if (curBiome === 'coliseo') {
@@ -506,6 +593,28 @@ function drawNewMapFloor(cx, cy) {
     ctx.fillStyle = '#e7e5e4'; ctx.fillRect(cx, cy, VW, VH); ctx.fillStyle = 'rgba(0,0,0,.05)'; for (let x = Math.floor(cx / 80) * 80; x < cx + VW; x += 80) for (let y = Math.floor(cy / 80) * 80; y < cy + VH; y += 80) if (((x + y) / 80) % 2 === 0) ctx.fillRect(x, y, 80, 80);   // baldosas
     for (let i = 0; i < 8; i++) { const x = 360 + i * 330 + 35; ctx.fillStyle = '#1d4ed8'; ctx.fillRect(x - 40, 1430, 80, 44); ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), x, 1462); }   // carteles de pasillo
   }
+  if (curBiome === 'ooo') {   // franjas de cada reino, fundidas entre sí
+    const COL = { hielo: ['#e0f2fe', '#bae6fd'], dulce: ['#fbcfe8', '#f9a8d4'], prado: ['#86d67a', '#5fae52'], tumba: ['#3b2f52', '#241b36'], fuego: ['#7c2d12', '#b91c1c'] };
+    for (const [k, a, b] of OOO_Z) { if (b < cy || a > cy + VH) continue; const g2 = ctx.createLinearGradient(0, a, 0, b); g2.addColorStop(0, COL[k][0]); g2.addColorStop(1, COL[k][1]); ctx.fillStyle = g2; ctx.fillRect(cx, a, VW, b - a); }
+    for (let i = 1; i < OOO_Z.length; i++) { const y = OOO_Z[i][1], A = COL[OOO_Z[i - 1][0]][1], g2 = ctx.createLinearGradient(0, y - 10, 0, y + 90); g2.addColorStop(0, A); g2.addColorStop(1, A + '00'); ctx.fillStyle = g2; ctx.fillRect(cx, y - 10, VW, 100); ctx.fillStyle = A; for (let x2 = Math.floor(cx / 120) * 120; x2 < cx + VW + 120; x2 += 120) { ctx.beginPath(); ctx.arc(x2, y, 70, 0, Math.PI); ctx.fill(); } }
+    // camino amarillo que cruza todos los reinos, río de lava y nubes de algodón rosa
+    ctx.strokeStyle = 'rgba(253,224,71,.55)'; ctx.lineWidth = 60; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(1600, 460); ctx.bezierCurveTo(1300, 700, 1900, 1200, 1600, 1500); ctx.bezierCurveTo(1300, 1800, 1000, 1900, 1100, 2300); ctx.bezierCurveTo(1200, 2600, 1500, 2600, 1600, 2800); ctx.stroke();
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 50; ctx.beginPath(); for (let x2 = cx - 60; x2 < cx + VW + 60; x2 += 60) ctx.lineTo(x2, 3040 + Math.sin(x2 * 0.006 + game.t * 0.6) * 40); ctx.stroke(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 16; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 26; i++) { const x2 = (i * 547) % 3200, y2 = 680 + (i * 211) % 600; if (x2 < cx - 80 || x2 > cx + VW + 80 || y2 < cy - 60 || y2 > cy + VH + 60) continue; for (const [dx, r] of [[-24, 22], [0, 30], [26, 22]]) { ctx.beginPath(); ctx.arc(x2 + dx, y2, r, 0, TAU); ctx.fill(); } }
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 60; i++) { const x2 = (i * 389) % 3200, y2 = (i * 173) % 620; if (x2 < cx || x2 > cx + VW || y2 < cy || y2 > cy + VH) continue; ctx.beginPath(); ctx.arc(x2, y2, 3 + (i % 3), 0, TAU); ctx.fill(); }
+  }
+  if (curBiome === 'sanctum') {   // campos de colores en pétalos alrededor del palacio, como desde el aire
+    const S = SANC, pal = ['#ec4899', '#38bdf8', '#f8fafc', '#fb7185', '#4ade80', '#f472b6', '#22d3ee', '#be185d'];
+    for (let ring = 3; ring >= 0; ring--) { const r0 = 380 + ring * 300, r1 = r0 + 280, n = 8 + ring * 4; for (let k = 0; k < n; k++) { const a0 = k * TAU / n + ring * 0.2, a1 = a0 + TAU / n * 0.9; ctx.fillStyle = pal[(k * 3 + ring * 5) % pal.length]; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(S.x, S.y, r1, a0, a1); ctx.arc(S.x, S.y, r0, a1, a0, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 6; ctx.stroke(); } }
+    ctx.fillStyle = '#d6d3d1'; circle(S.x, S.y, 370); ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = 'rgba(120,113,108,.35)'; ctx.lineWidth = 2; for (let r = 80; r < 370; r += 60) { circle(S.x, S.y, r); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(214,211,209,.9)'; ctx.lineWidth = 44; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; ctx.beginPath(); ctx.moveTo(S.x + Math.cos(a) * 360, S.y + Math.sin(a) * 360); ctx.lineTo(S.x + Math.cos(a) * 1600, S.y + Math.sin(a) * 1600); ctx.stroke(); }
+    const sh = ctx.createRadialGradient(S.x, S.y, S.dome * 0.5, S.x, S.y, S.dome); sh.addColorStop(0, 'rgba(125,211,252,0)'); sh.addColorStop(1, `rgba(125,211,252,${0.1 + (game.ecl || 0) * 0.3})`); ctx.fillStyle = sh; circle(S.x, S.y, S.dome); ctx.fill(); ctx.strokeStyle = `rgba(186,230,253,${0.4 + (game.ecl || 0) * 0.5})`; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = game.t * 20; ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (curBiome === 'claro') {   // el Claro: hierba en el centro; fuera, losas de piedra
+    const c = WORLD.w / 2, G = GLADE; const gg = ctx.createRadialGradient(c, c, 100, c, c, G * 1.3); gg.addColorStop(0, '#6fae5a'); gg.addColorStop(1, '#3f7a3c'); ctx.fillStyle = gg; ctx.fillRect(c - G, c - G, G * 2, G * 2);
+    ctx.fillStyle = 'rgba(160,120,60,.5)'; ctx.fillRect(c - 60, c - G, 120, G * 2); ctx.fillRect(c - G, c - 60, G * 2, 120);
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2; for (let x2 = Math.floor(cx / 150) * 150; x2 < cx + VW; x2 += 150) { if (x2 > c - G && x2 < c + G) continue; ctx.beginPath(); ctx.moveTo(x2, cy); ctx.lineTo(x2, cy + VH); ctx.stroke(); }
+  }
   if (curBiome === 'jurasico') {
     ctx.strokeStyle = '#8b6b43'; ctx.lineWidth = 90; ctx.lineCap = 'round'; ctx.lineJoin = 'round';   // caminos de tierra
     ctx.beginPath(); ctx.moveTo(1600, 1400); ctx.lineTo(1600, 2000); ctx.lineTo(2500, 2400); ctx.lineTo(2500, 1100); ctx.lineTo(JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h + 60); ctx.moveTo(1600, 2000); ctx.lineTo(800, 2200); ctx.lineTo(JP.rap.x + JP.rap.w / 2, JP.rap.y - 60); ctx.moveTo(1600, 1400); ctx.lineTo(700, 900); ctx.stroke();
@@ -524,6 +633,7 @@ function drawNewMapFloor(cx, cy) {
   ctx.restore();
 }
 function drawNewMapSky(cx, cy) {
+  if (curBiome === 'sanctum' && game.ecl > 0.01) { const e = game.ecl; ctx.save(); ctx.fillStyle = `rgba(190,18,60,${0.3 * e})`; ctx.fillRect(0, 0, VW, VH); const sx = VW - 150, sy = 120; ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(sx, sy, 20, sx, sy, 130); g2.addColorStop(0, `rgba(254,202,202,${e})`); g2.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g2; circle(sx, sy, 130); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(15,5,10,${e})`; circle(sx + (1 - e) * 60, sy, 44); ctx.fill(); ctx.restore(); }
   drawShipTilt(); drawNight(cx, cy);
   drawTrex(cx, cy);
   if (curBiome === 'shibuya') { const J = game.jr; if (J && J.warn <= 0) {   // el tren pasando por la vía elevada

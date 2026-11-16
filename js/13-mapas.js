@@ -48,6 +48,16 @@ const ERA_EXTRA = {
   destruccion(K) { K.ring('rubble', 800, 800, 260, 7, { safe: 0 }); K.put('wreck', 560, 1000, { safe: 0, rot: 0.6 }); K.put('barrelfire', 1050, 560, { safe: 0 }); K.put('crater', 1000, 1050, { safe: 0 }); },
 };
 const LAYOUTS = {
+  ooo(K) {   // de arriba abajo: Reino Helado, Dulce Reino, praderas, cementerio y Reino de Fuego
+    for (const st of K.sites(230, 120, 300)) { const z = oooZone(st.y), r = Math.random();
+      if (z === 'hielo') { if (r < 0.5) K.put('crystal', st.x, st.y); else if (r < 0.8) K.put('pine', st.x, st.y); }
+      else if (z === 'dulce') { if (r < 0.75) K.put('candytree', st.x, st.y); }
+      else if (z === 'prado') { if (r < 0.4) K.blob('tree', st.x, st.y, 120, 2, { sep: 70 }); else if (r < 0.7) K.blob('flowers', st.x, st.y, 90, 4, { sep: 20 }); else if (r < 0.8) K.put('bush', st.x, st.y); }
+      else if (z === 'tumba') { if (r < 0.6) K.blob('grave', st.x, st.y, 100, 3, { sep: 46 }); else if (r < 0.8) K.put('deadtree', st.x, st.y); }
+      else { if (r < 0.4) K.put('lavapool', st.x, st.y, { s: rand(1, 1.6) }); else if (r < 0.7) K.put('rock', st.x, st.y); } }
+  },
+  sanctum(K) { for (const st of K.sites(300, 140, 560)) { const r = Math.random(); if (r < 0.4) K.blob('tree', st.x, st.y, 130, 3, { sep: 70 }); else if (r < 0.6) K.put('hut', st.x, st.y); else if (r < 0.85) K.blob('flowers', st.x, st.y, 90, 5, { sep: 20 }); } },
+  claro(K) { const c = K.W / 2; K.put('firepit', c, c + 120, { safe: 0 }); K.ring('hut', c, c, 360, 5, { safe: 0 }); K.ring('tent', c, c, 250, 4, { safe: 0 }); K.blob('tree', c - 380, c - 380, 120, 4, { safe: 0, sep: 70 }); K.put('crate', c + 300, c - 200, { safe: 0 }); K.put('crate', c + 330, c - 200, { safe: 0 }); },
   camping(K) {   // cabañas, tiendas y hogueras alrededor del lago
     K.ring('firepit', K.W / 2, K.H / 2, 300, 3, { safe: 0 }); K.ring('tent', K.W / 2, K.H / 2, 420, 6, { safe: 0 });
     for (const st of K.sites(340, 150, 560)) { const r = Math.random(); if (r < 0.5) K.blob('tree', st.x, st.y, 170, 3 + Math.floor(Math.random() * 3), { sep: 70 }); else if (r < 0.62) { K.put('firepit', st.x, st.y); K.ring('tent', st.x, st.y, 110, 3); } else if (r < 0.72) K.put('hut', st.x, st.y); else if (r < 0.9) K.blob('bush', st.x, st.y, 120, 4, { sep: 30 }); else K.put('rock', st.x, st.y); }
@@ -382,6 +392,9 @@ function genProps() {
   if (BB.market) genMarket();
   if (BB.namek) genNamek();
   if (BB.jurassic) genJurassic();
+  if (BB.ooo) genOoo();
+  if (BB.sanctum) genSanctum();
+  if (BB.claro) genClaro();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
     const T = 18, A = ARENA; mapWalls.push({ x: A.x, y: A.y, w: A.w, h: T, arena: true }, { x: A.x + A.w - T, y: A.y, w: T, h: A.h, arena: true }, { x: A.x, y: A.y, w: T, h: A.h, arena: true });   // abierta por abajo
@@ -427,10 +440,10 @@ function genProps() {
   buildSolidGrid();
 }
 const PROP_SOLID = { crate: 12, desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
-  console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32, mast: 24, cannon: 16, helm: 16, coal: 22, bookshelf: 20, ltable: 22, acunit: 26, container: 40, chimney: 14, tseat: 18, counter: 22, ctable: 22, luggage: 18, cabdesk: 30, ajisa: 14, nhouse: 46, column: 22, scar: 28, slamp: 6 };
+  console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32, mast: 24, cannon: 16, helm: 16, coal: 22, bookshelf: 20, ltable: 22, acunit: 26, container: 40, chimney: 14, tseat: 18, counter: 22, ctable: 22, luggage: 18, cabdesk: 30, candytree: 12, ajisa: 14, nhouse: 46, column: 22, scar: 28, slamp: 6 };
 const BIG_S = { desk: 96, cabinet: 64, cooler: 64, plant: 64, mtable: 128, firepit: 96, fence: 96, obelisk: 96, well: 96, cart: 96, hay: 64, longhouse: 224, saloon: 224, barrel: 64, crater: 128, igloo: 128, hut: 96, goo: 96, stripe: 160, castle: 288, cobble: 64, swordped: 128, ruin: 96, bigmush: 64, harvester: 128, wormbones: 192, spice: 64, tent: 96, tower: 128, pumpkin: 64, crookhouse: 160, spiralhill: 400, scarecrow: 64,
   pipe: 96, qblock: 64, brick: 64, hill: 192, mushhouse: 128, flagpole: 160, console: 64, egg: 64, cryo: 96, shipcrate: 64, pipes: 96, fighter: 128, turret: 96, vent: 64,
-  cubetree: 160, cubecanopy: 160, cubestone: 96, water: 160, lavapool: 96, cubeflower: 64, mast: 128, cannon: 96, helm: 64, coal: 96, bookshelf: 96, ltable: 128, painting: 64, hbanner: 64, ropecoil: 64, acunit: 96, container: 160, chimney: 64, hatch: 64, pantograph: 160, tseat: 64, counter: 64, ctable: 96, luggage: 64, cabdesk: 160, ajisa: 128, nhouse: 128, metro: 128, scar: 128 };
+  cubetree: 160, cubecanopy: 160, cubestone: 96, water: 160, lavapool: 96, cubeflower: 64, mast: 128, cannon: 96, helm: 64, coal: 96, bookshelf: 96, ltable: 128, painting: 64, hbanner: 64, ropecoil: 64, acunit: 96, container: 160, chimney: 64, hatch: 64, pantograph: 160, tseat: 64, counter: 64, ctable: 96, luggage: 64, cabdesk: 160, candytree: 128, ajisa: 128, nhouse: 128, metro: 128, scar: 128 };
 // decorados de los mapas nuevos (devuelve true si sabe dibujar ese tipo)
 function drawProp2(kind, v, g, o, rnd, shadow) {
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -761,6 +774,11 @@ function drawProp2(kind, v, g, o, rnd, shadow) {
       shadow(30, 18, 6, 8); const col = ['#ef4444', '#f8fafc', '#1d4ed8', '#facc15'][v % 4];
       g.beginPath(); if (g.roundRect) g.roundRect(o - 46, o - 22, 92, 44, 12); else g.rect(o - 46, o - 22, 92, 44); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.stroke();
       R(o - 18, o - 17, 40, 34, 'rgba(15,23,42,.85)'); R(o - 12, o - 15, 28, 30, col); R(o + 36, o - 18, 6, 9, '#fef9c3'); R(o + 36, o + 9, 6, 9, '#fef9c3'); R(o - 45, o - 18, 4, 9, '#b91c1c'); R(o - 45, o + 9, 4, 9, '#b91c1c');
+      return true;
+    }
+    case 'candytree': {   // árbol de algodón de azúcar rosa con tronco a rayas
+      shadow(34, 30, 10, 14); R(o - 4, o - 4, 8, 26, '#f8fafc'); for (let k = 0; k < 4; k++) R(o - 4, o - 2 + k * 6, 8, 3, '#ef4444');
+      for (const [dx, dy, r] of [[-16, 6, 22], [16, 8, 20], [0, -14, 26]]) C(o + dx, o + dy - 10, r, ['#f9a8d4', '#fbcfe8', '#a5f3fc', '#fde68a'][v % 4], '#be185d', 2); C(o - 8, o - 28, 8, 'rgba(255,255,255,.5)');
       return true;
     }
     case 'ajisa': {   // árbol de Namek: tronco fino y copa redonda azulada
@@ -1171,6 +1189,14 @@ function drawMapWalls(cx, cy) {
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x, y + w.h - 10, w.w, 4);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x, y + w.h, w.w, 16);
       continue;
+    }
+    if (w.lm) { drawLandmark(w, x, y); continue; }
+    if (w.stone) {   // muro de piedra enorme del laberinto, con hiedra; las puertas suben y bajan
+      const gf = w.gate ? game.gateF || 0 : 1; if (w.gate && gf <= 0.02) continue; ctx.save(); if (w.gate) { ctx.globalAlpha = Math.min(1, gf * 1.5); }
+      ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(x + 12, y + 16, w.w, w.h); const sg = ctx.createLinearGradient(x, y, x + w.w, y + w.h); sg.addColorStop(0, w.gate ? '#57534e' : '#8a8f8b'); sg.addColorStop(1, w.gate ? '#292524' : '#555a57'); ctx.fillStyle = sg; ctx.fillRect(x, y, w.w, w.h);
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5; const horiz = w.w > w.h; for (let k = 60; k < (horiz ? w.w : w.h); k += 60) { ctx.beginPath(); if (horiz) { ctx.moveTo(x + k, y); ctx.lineTo(x + k, y + w.h); } else { ctx.moveTo(x, y + k); ctx.lineTo(x + w.w, y + k); } ctx.stroke(); }
+      if (!w.gate) { ctx.fillStyle = 'rgba(60,120,60,.55)'; for (let k = 20; k < (horiz ? w.w : w.h); k += 90) { const ix = horiz ? x + k : x + (k % 2 ? 4 : w.w - 14), iy = horiz ? y + ((k / 90 | 0) % 2 ? 2 : w.h - 12) : y + k; ctx.beginPath(); ctx.ellipse(ix, iy, 16, 9, 0.4, 0, TAU); ctx.fill(); } }
+      ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w.w, w.h); ctx.restore(); continue;
     }
     if (w.fence) {   // valla eléctrica: postes y cables (con chispas si hay corriente)
       const on = game.power !== 0, horiz = w.w > w.h, L = horiz ? w.w : w.h;
@@ -1804,6 +1830,10 @@ function drawZone(z, cx, cy) {
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
   } else if (z.type === 'shell') {   // bomba del mortero en el aire
     const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 120; hcirc(px, py, 7 + Math.sin(f * Math.PI) * 5, '#1c1917', '#f97316', 2); hcirc(px - 2, py - 2, 2, '#fdba74');
+  } else if (z.type === 'geyser') {   // columna de fuego
+    ctx.globalCompositeOperation = 'lighter'; const al = 1 - f; for (const [k, col] of [[1, 'rgba(220,38,38,'], [0.7, 'rgba(249,115,22,'], [0.4, 'rgba(253,224,71,']]) { ctx.fillStyle = col + (0.5 * al) + ')'; circle(x, y - f * 20, z.r * k * (0.6 + f * 0.5)); ctx.fill(); }
+  } else if (z.type === 'lumpy') {   // portal morado del Espacio Bultos
+    const al = Math.min(1, f * 4, (1 - f) * 3); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(z.t * 3); for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? '#e9d5ff' : '#a855f7'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 50 - k * 11, k, k + 4.4); ctx.stroke(); } hcirc(0, 0, 12, '#3b0764');
   } else if (z.type === 'ltrail') {   // pared de luz de la moto
     const al = Math.min(1, (z.life - z.t) * 1.5); ctx.translate(x, y); ctx.rotate(z.ang || 0); ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = `rgba(34,211,238,${0.25 * al})`; ctx.fillRect(-22, -9, 44, 18); ctx.fillStyle = `rgba(165,243,252,${0.9 * al})`; ctx.fillRect(-22, -3, 44, 6); ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.fillRect(-22, -1, 44, 2);
@@ -2279,6 +2309,7 @@ function drawEnemyRaw(e, cx, cy) {
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   ctx.restore();
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; circle(x, y, r + 3); ctx.stroke(); }
+  if (e.griever) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
   if (e.raptor) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
   if (e.lion) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
   if (e.frameT > 0) {   // congelado dentro de un fotograma
