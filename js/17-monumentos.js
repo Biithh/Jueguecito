@@ -28,32 +28,6 @@ function lmDrips(x0, x1, y, col, seed) {   // glaseado que gotea por el borde de
   for (let x = x0; x <= x1; x += 12) { const d = 5 + R() * 14; ctx.lineTo(x, y + 2); ctx.quadraticCurveTo(x + 3, y + d, x + 6, y + d); ctx.quadraticCurveTo(x + 9, y + d, x + 10, y + 2); }
   ctx.lineTo(x1, y - 4); ctx.closePath(); ctx.fill();
 }
-// --- Dulce Reino: castillo de caramelo con torres de cucurucho, glaseado y gominolas
-function lmCandyCastle(w, x, y, t) {
-  const cx = x + w.w / 2, B = y + w.h, pink = '#f9a8d4', pinkD = '#be185d', cream = '#fdf2f8';
-  lmShadowEll(cx + 16, B - 10, w.w * 0.62, 56, 0.28);
-  const tower = (tx, by, R, H, roofH, body) => { lmCyl(tx, by, R, H, body || pink, pinkD); lmDrips(tx - R, tx + R, by - H + 4, '#fff', tx | 0); for (let k = 0; k < 2; k++) lmArchWin(tx - 7, by - H * (0.35 + k * 0.32), 14, 22, '#fde68a', pinkD);
-    lmCone(tx, by - H + 2, R + 8, roofH, '#ec4899', '#fff', pinkD, 5); hcirc(tx, by - H + 2 - roofH, 7, '#facc15', '#a16207', 1.5); lmFlag(tx, by - H - roofH - 4, '#22d3ee', t); };
-  // torres de atrás y muro del fondo
-  tower(x + 50, y + 70, 30, 120, 90); tower(x + w.w - 50, y + 70, 30, 120, 90);
-  hrect(x + 60, y + 0, w.w - 120, 70, shadeColor(pink, -0.08), pinkD, 2.5, 0);
-  // torreón central
-  const kx = cx - 95, kw = 190, kTop = y - 40, kB = B - 80;
-  const gk = ctx.createLinearGradient(kx, 0, kx + kw, 0); gk.addColorStop(0, '#fbcfe8'); gk.addColorStop(1, '#f472b6'); hrect(kx, kTop, kw, kB - kTop, gk, pinkD, 3, 0);
-  lmDrips(kx, kx + kw, kTop + 4, '#fff', 11); for (let k = 0; k < 3; k++) lmArchWin(kx + 26 + k * 56, kTop + 50, 24, 40, '#fde68a', pinkD);
-  for (let k = 0; k < 6; k++) { const gx = kx + 14 + k * (kw - 28) / 5; hell(gx, kTop - 2, 12, 10, 0, ['#f43f5e', '#22d3ee', '#a855f7', '#4ade80', '#facc15', '#fb923c'][k], 'rgba(0,0,0,.35)', 1.5); hcirc(gx - 4, kTop - 6, 3, 'rgba(255,255,255,.6)'); }   // gominolas en las almenas
-  lmCyl(cx, kTop + 10, 46, 110, '#fbcfe8', pinkD); lmDrips(cx - 46, cx + 46, kTop - 96, '#fff', 3); lmArchWin(cx - 10, kTop - 70, 20, 34, '#fde68a', pinkD);
-  lmCone(cx, kTop - 98, 56, 140, '#f472b6', '#fff', pinkD, 6); hcirc(cx, kTop - 240, 10, '#facc15', '#a16207', 2); lmFlag(cx, kTop - 248, '#facc15', t);
-  // muralla delantera con puerta de galleta y torres delanteras
-  const fy = B - 90; const gw = ctx.createLinearGradient(0, fy, 0, B); gw.addColorStop(0, '#fbcfe8'); gw.addColorStop(1, '#f472b6');
-  hrect(x + 30, fy, w.w - 60, 90, gw, pinkD, 3, 0); hrect(x + 30, fy - 14, w.w - 60, 16, cream, pinkD, 2, 0); lmDrips(x + 30, x + w.w - 30, fy + 2, '#fff', 5);
-  for (let k = 0; k < 9; k++) { const mx = x + 44 + k * (w.w - 88) / 8; hell(mx, fy - 16, 9, 8, 0, k % 2 ? '#f43f5e' : '#22d3ee', 'rgba(0,0,0,.3)', 1.2); }
-  ctx.strokeStyle = 'rgba(190,24,93,.25)'; ctx.lineWidth = 1.5; for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x + 30, fy + k * 30); ctx.lineTo(x + w.w - 30, fy + k * 30); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(cx - 34, B); ctx.lineTo(cx - 34, fy + 30); ctx.arc(cx, fy + 30, 34, Math.PI, 0); ctx.lineTo(cx + 34, B); ctx.closePath(); ctx.fillStyle = '#b45309'; ctx.fill(); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.stroke();   // puerta de galleta
-  ctx.fillStyle = '#78350f'; for (let k = 0; k < 6; k++) circle(cx - 18 + (k % 3) * 18, fy + 30 + Math.floor(k / 3) * 26, 3); ctx.fill();
-  tower(x + 34, B - 4, 36, 130, 100); tower(x + w.w - 34, B - 4, 36, 130, 100);
-  for (const s of [-1, 1]) { const px = cx + s * 64; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, B + 6); ctx.lineTo(px, B - 50); ctx.stroke(); ctx.strokeStyle = '#ef4444'; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.setLineDash([]); hcirc(px, B - 56, 13, '#f472b6', '#be185d', 2); }   // piruletas en la entrada
-}
 // --- Casa del árbol: árbol enorme con raíces, copa frondosa y la casa de tablones encajada en el tronco
 function lmTreeFort(w, x, y, t) {   // la casa del árbol de Finn y Jake: copas colgantes, cápsulas con ventanas, puentes, barca y cabaña
   const cx = x + w.w / 2, B = y + w.h - 6, R = lmRnd(42);
@@ -119,61 +93,120 @@ function lmTreeFort(w, x, y, t) {   // la casa del árbol de Finn y Jake: copas 
   for (let k = 0; k < 9; k++) hell(hx + 6 + k * 22, B + 2, 10, 5, 0, '#a8a29e', '#57534e', 1);   // piedras de la base
   for (const [px, py, s] of [[cx - 130, B - 8, 1], [cx - 150, B - 20, 0.8], [cx + 105, B - 30, 0.9]]) for (let k = 0; k < 4; k++) { ctx.fillStyle = '#2f7d32'; ctx.beginPath(); ctx.ellipse(px + (k - 1.5) * 7 * s, py - 10 * s, 4 * s, 14 * s, (k - 1.5) * 0.25, 0, TAU); ctx.fill(); }   // matorrales
 }
-// --- Reino Helado: montaña de hielo con el castillo tallado (torres de hielo, puerta con carámbanos)
+// --- Dulce Reino: castillo de tartas en una explanada redonda, anillo rojo con piruletas, arcoíris y camino naranja
+function lmCandyCastle(w, x, y, t) {
+  const cx = x + w.w / 2, B = y + w.h, pk = '#f472b6', pkD = '#9d174d', cream = '#f6e7c1', creamD = '#b98b4a';
+  // explanada, camino y anillo
+  ctx.fillStyle = '#e9e27a'; ctx.beginPath(); ctx.ellipse(cx, B - 40, 340, 200, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#a3a24a'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - 10, B + 150); ctx.bezierCurveTo(cx + 60, B + 220, cx - 80, B + 280, cx - 20, B + 360); ctx.stroke(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 12; ctx.stroke();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { ctx.strokeStyle = ['rgba(239,68,68,.35)', 'rgba(249,115,22,.35)', 'rgba(250,204,21,.35)', 'rgba(74,222,128,.35)', 'rgba(59,130,246,.35)', 'rgba(168,85,247,.35)'][k]; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx + 40, B - 240, 300 - k * 9, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); } ctx.restore();   // arcoíris
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 16; ctx.beginPath(); ctx.ellipse(cx, B - 40, 300, 172, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 4; ctx.setLineDash([14, 14]); ctx.stroke(); ctx.setLineDash([]);
+  const pop = (a) => { const px = cx + Math.cos(a) * 300, py = B - 40 + Math.sin(a) * 172; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 44); ctx.stroke(); hcirc(px, py - 50, 11, '#f9a8d4', pkD, 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py - 50, 6, 0, 4.5); ctx.stroke(); };
+  for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + 0.26; if (Math.sin(a) < 0) pop(a); }   // piruletas de atrás
+  // el castillo: pisos de tarta con glaseado rosa
+  const tier = (ty, tw, th, n) => { const tx = cx - tw / 2, g = ctx.createLinearGradient(tx, 0, tx + tw, 0); g.addColorStop(0, '#fff6dc'); g.addColorStop(0.6, cream); g.addColorStop(1, '#d9b77a'); hrect(tx, ty, tw, th, g, creamD, 2.5, 4);
+    lmDrips(tx, tx + tw, ty + 4, pk, ty | 0); for (let k = 0; k < n; k++) lmArchWin(tx + 16 + k * (tw - 32) / Math.max(1, n - 1) - 7, ty + th * 0.45, 14, th * 0.4, '#7c2d12', creamD);
+    for (let k = 0; k < Math.floor(tw / 26); k++) hcirc(tx + 13 + k * 26, ty - 4, 6, ['#22d3ee', '#facc15', '#a3e635', '#fb7185'][k % 4], 'rgba(0,0,0,.3)', 1); };
+  const turret = (tx, by, R, H, roof) => { lmCyl(tx, by, R, H, cream, creamD); lmDrips(tx - R, tx + R, by - H + 4, pk, tx | 0); lmCone(tx, by - H + 2, R + 6, roof, '#f59e0b', '#fde047', '#92400e', 3); hcirc(tx, by - H - roof, 4, '#ef4444'); lmFlag(tx, by - H - roof - 2, '#ef4444', t); };
+  turret(cx - 150, B - 150, 18, 70, 46); turret(cx + 150, B - 150, 18, 70, 46);
+  tier(B - 250, 150, 70, 3); tier(B - 185, 250, 72, 4);
+  // torre central con la nube de algodón de azúcar
+  lmCyl(cx, B - 240, 36, 150, cream, creamD); lmDrips(cx - 36, cx + 36, B - 386, pk, 3); lmArchWin(cx - 8, B - 360, 16, 26, '#7c2d12', creamD); lmArchWin(cx - 8, B - 310, 16, 26, '#7c2d12', creamD);
+  hpoly([[cx - 40, B - 390], [cx - 30, B - 420], [cx - 12, B - 406], [cx, B - 432], [cx + 12, B - 406], [cx + 30, B - 420], [cx + 40, B - 390]], '#dc2626', '#7f1d1d', 2);   // corona roja
+  for (const [ox, oy, r] of [[-44, -452, 30], [0, -470, 38], [44, -452, 30], [-24, -440, 26], [26, -440, 26], [0, -500, 26]]) { const g = ctx.createRadialGradient(cx + ox - r * 0.3, B + oy - r * 0.3, 2, cx + ox, B + oy, r); g.addColorStop(0, '#fff1f7'); g.addColorStop(1, '#f9a8d4'); hcirc(cx + ox, B + oy, r, g, '#be185d', 2); }
+  for (const s of [-1, 1]) { ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + s * 60, B - 250); ctx.lineTo(cx + s * 90, B - 330); ctx.stroke(); lmFlag(cx + s * 90, B - 300, '#ef4444', t + s); }
+  tier(B - 118, 360, 82, 6);
+  for (const [tx, R, H] of [[-120, 20, 54], [120, 20, 54], [-60, 16, 40], [60, 16, 40]]) turret(cx + tx, B - 118 - 72 + 30, R, H, 40);
+  // puerta y escaleras
+  ctx.beginPath(); ctx.moveTo(cx - 26, B - 36); ctx.lineTo(cx - 26, B - 70); ctx.arc(cx, B - 70, 26, Math.PI, 0); ctx.lineTo(cx + 26, B - 36); ctx.closePath(); ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = pkD; ctx.lineWidth = 2.5; ctx.stroke();
+  for (let k = 0; k < 3; k++) hrect(cx - 40 + k * 4, B - 36 + k * 7, 80 - k * 8, 7, k % 2 ? '#fde68a' : '#fef3c7', creamD, 1, 1);
+  for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + 0.26; if (Math.sin(a) >= 0) pop(a); }   // piruletas de delante
+}
+// --- Reino Helado: la montaña del Rey Hielo (con cara), en lo alto, rodeada de picos y nubes. No se puede llegar.
 function lmIceCastle(w, x, y, t) {
   const cx = x + w.w / 2, B = y + w.h;
-  lmShadowEll(cx + 20, B - 8, w.w * 0.6, 50, 0.3);
-  const peak = [cx + 10, y - 150], L = [x - 10, B], Rr = [x + w.w + 10, B];
-  const facets = [[L, [x + 60, y + 60], [cx - 70, y - 40], [cx - 20, B - 40]], [[cx - 70, y - 40], peak, [cx - 20, B - 40]], [peak, [cx + 90, y - 10], [cx + 60, B - 30], [cx - 20, B - 40]], [[cx + 90, y - 10], [x + w.w - 40, y + 70], Rr, [cx + 60, B - 30]], [L, [cx - 20, B - 40], [cx + 60, B - 30], Rr]];
-  const cols = ['#93c5fd', '#bfdbfe', '#3b82f6', '#2563eb', '#60a5fa'];
-  facets.forEach((f, i) => hpoly(f, cols[i], '#1e3a8a', 2.5));
-  hpoly([[cx - 70, y - 40], peak, [cx + 90, y - 10], [cx + 40, y - 40], [cx + 10, y - 70], [cx - 30, y - 30]], '#f8fafc', '#94a3b8', 1.5);   // nieve en la cumbre
-  hpoly([[x + 60, y + 60], [x + 90, y + 40], [x + 110, y + 70], [x + 80, y + 80]], '#f1f5f9');
-  // torres de hielo
-  for (const [tx, tb, R, H] of [[x + 92, y + 120, 24, 120], [x + w.w - 92, y + 130, 24, 110], [cx + 10, y + 40, 30, 150]]) {
-    lmCyl(tx, tb, R, H, '#bae6fd', '#0c4a6e'); lmArchWin(tx - 7, tb - H * 0.6, 14, 24, '#1e3a8a', '#0c4a6e'); lmCone(tx, tb - H + 2, R + 6, 70, '#e0f2fe', '#7dd3fc', '#0c4a6e', 3);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(t * 3 + tx)})`; ctx.beginPath(); const sx = tx - R * 0.5, sy = tb - H * 0.8; ctx.moveTo(sx, sy - 7); ctx.lineTo(sx + 2, sy - 2); ctx.lineTo(sx + 7, sy); ctx.lineTo(sx + 2, sy + 2); ctx.lineTo(sx, sy + 7); ctx.lineTo(sx - 2, sy + 2); ctx.lineTo(sx - 7, sy); ctx.lineTo(sx - 2, sy - 2); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  // puerta en arco con carámbanos
-  const dx = cx - 40, dy = B - 120; ctx.beginPath(); ctx.moveTo(dx, B - 20); ctx.lineTo(dx, dy + 40); ctx.arc(cx, dy + 40, 40, Math.PI, 0); ctx.lineTo(dx + 80, B - 20); ctx.closePath(); ctx.fillStyle = '#0f1e46'; ctx.fill(); ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 6; ctx.stroke();
-  ctx.fillStyle = '#e0f2fe'; for (let k = 0; k < 8; k++) { const ix = dx + 4 + k * 10; ctx.beginPath(); ctx.moveTo(ix - 4, dy + 30 - Math.sin((k + 0.5) / 8 * Math.PI) * 30); ctx.lineTo(ix + 4, dy + 30 - Math.sin((k + 0.5) / 8 * Math.PI) * 30); ctx.lineTo(ix, dy + 46 + (k % 3) * 8 - Math.sin((k + 0.5) / 8 * Math.PI) * 30); ctx.closePath(); ctx.fill(); }
-  hpoly([[cx - 22, dy - 26], [cx - 14, dy - 46], [cx - 6, dy - 32], [cx, dy - 52], [cx + 6, dy - 32], [cx + 14, dy - 46], [cx + 22, dy - 26]], '#facc15', '#a16207', 2); hcirc(cx, dy - 34, 4, '#ef4444');   // corona sobre la puerta
-  for (let k = 0; k < 4; k++) hpoly([[cx - 60 + k * 40, B - 6], [cx - 50 + k * 40, B - 26 - (k % 2) * 10], [cx - 42 + k * 40, B - 6]], '#e0f2fe', '#7dd3fc', 1.2);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { ctx.strokeStyle = `rgba(56,189,248,${0.12 + k * 0.03})`; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, B - 230, 260 + k * 16 + Math.sin(t + k) * 3, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke(); } ctx.restore();   // remolino azul detrás
+  const peak = (px, by, wd, ht, face, sd) => { const ax = px + wd * 0.04, ay = by - ht, R = lmRnd(sd);
+    hpoly([[px - wd / 2, by], [ax, ay], [px + wd / 2, by]], '#60a5fa', '#1e3a8a', 2.5);
+    hpoly([[px - wd / 2, by], [ax, ay], [px - wd * 0.05, by]], '#93c5fd'); hpoly([[ax, ay], [px + wd * 0.15, by], [px + wd / 2, by]], '#3b82f6');
+    ctx.strokeStyle = 'rgba(219,234,254,.7)'; ctx.lineWidth = 1.4; for (let k = 0; k < 4; k++) { const f = 0.3 + R() * 0.6; ctx.beginPath(); ctx.moveTo(px - wd / 2 * f + R() * 10, by - ht * (1 - f) * 0.9); ctx.lineTo(px + (R() - 0.5) * wd * 0.6, by - ht * R() * 0.5); ctx.stroke(); }
+    const sh = ht * 0.2; ctx.beginPath(); ctx.moveTo(ax - wd * 0.11, ay + sh); ctx.lineTo(ax, ay); ctx.lineTo(ax + wd * 0.11, ay + sh); for (let k = 0; k < 4; k++) ctx.quadraticCurveTo(ax + wd * 0.11 - (k + 0.5) * wd * 0.055, ay + sh + 8, ax + wd * 0.11 - (k + 1) * wd * 0.055, ay + sh); ctx.closePath(); ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.stroke();
+    if (face) { const fy = ay + ht * face; ctx.fillStyle = '#0b1220'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(ax + s * ht * 0.025, fy, ht * 0.01, ht * 0.018, 0, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.moveTo(ax - ht * 0.03, fy + ht * 0.04); ctx.lineTo(ax + ht * 0.03, fy + ht * 0.04); ctx.lineTo(ax, fy + ht * 0.1); ctx.closePath(); ctx.fill(); } };
+  const cloud = (px, py, s) => { for (const [ox, oy, r] of [[0, 0, 22], [24, -6, 18], [-24, -4, 16], [44, 2, 14], [-42, 4, 12]]) hcirc(px + ox * s, py + oy * s, r * s, '#f8fafc', '#93c5fd', 1.5); };
+  for (const [ox, oy, wd, ht] of [[-420, -40, 110, 150], [-310, -90, 90, 130], [320, -70, 100, 150], [430, -30, 110, 120], [-230, -170, 70, 100], [240, -180, 70, 110]]) peak(cx + ox, B + oy, wd, ht, 0.35, ox | 0);   // picos de atrás
+  peak(cx, B - 10, 330, 310, 0.26, 7);   // la gran montaña con cara
+  cloud(cx - 150, B - 150, 1.3); cloud(cx + 160, B - 110, 1.2);
+  for (const [ox, oy, wd, ht] of [[-360, 20, 120, 160], [-250, 55, 80, 110], [260, 50, 90, 120], [370, 30, 120, 150]]) peak(cx + ox, B + oy, wd, ht, 0.35, ox + 99 | 0);   // picos de delante
+  for (let k = 0; k < 14; k++) cloud(cx - 470 + k * 72, B + 60 + Math.sin(k * 1.7) * 12, 1.2 + (k % 3) * 0.2);   // mar de nubes: está en lo alto
 }
-// --- Casa de Marceline: casita de madera en la boca de una cueva
+// --- Reino de Fuego: montaña oscura llena de chimeneas, anillo, camino gris, lago de lava y faroles
+function lmVolcano(w, x, y, t) {
+  const cx = x + w.w / 2, B = y + w.h;
+  const lg = ctx.createRadialGradient(cx, B - 60, 60, cx, B - 60, 360); lg.addColorStop(0, '#ff6a2a'); lg.addColorStop(1, '#e8411a'); ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(cx, B - 60, 360, 190, 0, 0, TAU); ctx.fill();   // lago de lava
+  ctx.strokeStyle = 'rgba(254,215,170,.6)'; ctx.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k * 0.8 + t * 0.1; ctx.beginPath(); ctx.ellipse(cx, B - 60, 300 - (k % 3) * 18, 160 - (k % 3) * 10, 0, a, a + 0.5); ctx.stroke(); }
+  ctx.fillStyle = '#2a0f0c'; ctx.beginPath(); ctx.ellipse(cx - 10, B - 30, 260, 120, -0.05, 0, TAU); ctx.fill(); ctx.strokeStyle = '#120605'; ctx.lineWidth = 3; ctx.stroke();   // isla de roca
+  for (const [px, py, r] of [[-170, -10, 16], [120, 40, 12], [-60, 60, 10], [190, -40, 9]]) { ctx.save(); ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10; hell(cx + px, B + py, r, r * 0.5, 0, '#fb923c', '#7c2d12', 1.5); ctx.restore(); }
+  const stump = (sx, by, r, h) => { hrect(sx - r, by - h, r * 2, h, '#3a1512', '#140605', 2, 0); hell(sx, by, r, r * 0.35, 0, '#3a1512'); hell(sx, by - h, r, r * 0.35, 0, '#5a1c14', '#140605', 2); hell(sx, by - h, r * 0.7, r * 0.22, 0, '#ff6a2a'); ctx.fillStyle = 'rgba(34,197,94,.25)'; ctx.fillRect(sx - r * 0.6, by - h * 0.8, 2, h * 0.6); };
+  for (const [ox, oy, r, h] of [[-220, 10, 12, 40], [-190, 40, 9, 28], [200, 30, 11, 34], [230, -10, 8, 26], [-120, 75, 8, 22], [140, 70, 9, 26]]) stump(cx + ox, B + oy, r, h);
+  // camino gris que sale del anillo
+  ctx.strokeStyle = '#4b4b52'; ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + 20, B - 70); ctx.bezierCurveTo(cx + 60, B, cx - 10, B + 60, cx + 90, B + 220); ctx.stroke(); ctx.strokeStyle = '#6b6b73'; ctx.lineWidth = 18; ctx.stroke();
+  // la montaña con chimeneas y ventanas de fuego
+  ctx.strokeStyle = '#6b6b73'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(cx, B - 80, 175, 56, 0, 0, TAU); ctx.stroke();
+  const mg = ctx.createLinearGradient(cx - 160, 0, cx + 160, 0); mg.addColorStop(0, '#5a1f1a'); mg.addColorStop(1, '#2a0d0b'); ctx.fillStyle = mg; ctx.beginPath(); ctx.moveTo(cx - 165, B - 80); ctx.quadraticCurveTo(cx - 110, B - 260, cx - 20, B - 350); ctx.lineTo(cx + 20, B - 350); ctx.quadraticCurveTo(cx + 110, B - 260, cx + 165, B - 80); ctx.ellipse(cx, B - 80, 165, 52, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#140605'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.save(); ctx.shadowColor = '#ff4d1a'; ctx.shadowBlur = 12; ctx.fillStyle = '#ff5a1f'; for (const [ox, oy, s] of [[-60, -150, 14], [40, -190, 12], [-20, -240, 10], [80, -120, 16], [-100, -110, 12], [10, -110, 22], [60, -280, 8]]) { ctx.beginPath(); ctx.moveTo(cx + ox - s * 0.6, B + oy + s); ctx.lineTo(cx + ox, B + oy - s); ctx.lineTo(cx + ox + s * 0.6, B + oy + s); ctx.closePath(); ctx.fill(); } ctx.restore();
+  const R = lmRnd(31); for (let k = 0; k < 16; k++) { const f = R(), hh = 80 + f * 230, sp = 150 * (1 - (hh - 80) / 300) + 20, sx = cx + (R() - 0.5) * 2 * sp; stump(sx, B - hh, 7 + R() * 7, 18 + R() * 22); }
+  // faroles de fuego sobre patas en la lava
+  for (const [ox, oy, s] of [[-300, -150, 1], [290, -190, 1.3]]) { const fx = cx + ox, fy = B + oy; ctx.strokeStyle = '#ff7a3a'; ctx.lineWidth = 3 * s; for (const d of [-8, 0, 8]) { ctx.beginPath(); ctx.moveTo(fx + d * s, fy); ctx.lineTo(fx + d * s * 0.5, fy - 70 * s); ctx.stroke(); }
+    ctx.save(); ctx.shadowColor = '#ff6a2a'; ctx.shadowBlur = 20; hell(fx, fy - 90 * s, 26 * s, 24 * s, 0, '#ff7a3a', '#7f1d1d', 2.5); ctx.restore(); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; for (const d of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.ellipse(fx, fy - 90 * s, 26 * s * Math.abs(Math.cos(d * 2)), 24 * s, 0, 0, TAU); ctx.stroke(); }
+    for (const d of [-10, 0, 10]) hpoly([[fx + d * s - 4, fy - 112 * s], [fx + d * s, fy - 124 * s], [fx + d * s + 4, fy - 112 * s]], '#7f1d1d'); }
+  for (let k = 0; k < 6; k++) { const ph = (t * 0.12 + k / 6) % 1; ctx.fillStyle = `rgba(20,8,8,${0.75 * (1 - ph)})`; for (const [ox, oy, r] of [[0, 0, 30], [26, 8, 24], [-24, 10, 22]]) { circle(cx - 180 + k * 70 + ox + ph * 30, B - 360 - ph * 120 + oy, (r + ph * 20)); ctx.fill(); } }   // humo negro
+}
+// --- La casa de Marceline: casita lila de varios pisos, canasta, porche sobre el agua, valla y escaleras rojas
 function lmMarceline(w, x, y, t) {
   const cx = x + w.w / 2, B = y + w.h;
-  lmShadowEll(cx + 14, B - 6, w.w * 0.6, 40, 0.3);
-  ctx.fillStyle = '#292524'; ctx.beginPath(); ctx.moveTo(x - 40, B); ctx.quadraticCurveTo(x - 50, y - 120, cx, y - 140); ctx.quadraticCurveTo(x + w.w + 50, y - 120, x + w.w + 40, B); ctx.closePath(); ctx.fill();   // boca de la cueva
-  const R = lmRnd(9); for (let k = 0; k < 16; k++) { const a = Math.PI + k / 15 * Math.PI, rx = cx + Math.cos(a) * (w.w / 2 + 40), ry = B - 20 + Math.sin(a) * (w.h / 2 + 150); hell(rx, ry, 30 + R() * 20, 24 + R() * 12, R(), ['#57534e', '#78716c', '#44403c'][k % 3], '#1c1917', 2); }
-  for (let k = 0; k < 6; k++) hpoly([[cx - 120 + k * 48, y - 110 + Math.abs(k - 2.5) * 16], [cx - 112 + k * 48, y - 70 + Math.abs(k - 2.5) * 16], [cx - 104 + k * 48, y - 110 + Math.abs(k - 2.5) * 16]], '#57534e');   // estalactitas
-  const hx = x + 20, hy = y + 10, hw = w.w - 40, hh = w.h - 40;
-  const gw = ctx.createLinearGradient(hx, 0, hx + hw, 0); gw.addColorStop(0, '#a78bfa'); gw.addColorStop(1, '#6d28d9'); hrect(hx, hy, hw, hh, gw, '#2e1065', 3, 0);
-  ctx.strokeStyle = 'rgba(46,16,101,.4)'; ctx.lineWidth = 1.5; for (let k = 1; k < hh / 14; k++) { ctx.beginPath(); ctx.moveTo(hx, hy + k * 14); ctx.lineTo(hx + hw, hy + k * 14); ctx.stroke(); }
-  hpoly([[hx - 22, hy + 10], [cx, hy - 80], [hx + hw + 22, hy + 10]], '#4c1d95', '#1e0b47', 3); ctx.strokeStyle = 'rgba(0,0,0,.3)'; for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.moveTo(hx - 22 + k * 15, hy + 10 - k * 15); ctx.lineTo(hx + hw + 22 - k * 15, hy + 10 - k * 15); ctx.stroke(); }
-  hrect(hx + hw - 50, hy - 70, 22, 50, '#78716c', '#292524', 2, 0); for (let k = 0; k < 3; k++) { const ph = (t * 0.4 + k / 3) % 1; ctx.fillStyle = `rgba(214,211,209,${0.5 * (1 - ph)})`; circle(hx + hw - 39 + Math.sin(t + k) * 6, hy - 80 - ph * 60, 8 + ph * 12); ctx.fill(); }
-  const glow = 0.8 + 0.2 * Math.sin(t * 2.3); for (const wx of [hx + 22, hx + hw - 66]) { hrect(wx, hy + 30, 44, 40, `rgba(254,243,199,${glow})`, '#2e1065', 3, 3); ctx.strokeStyle = '#2e1065'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(wx + 22, hy + 30); ctx.lineTo(wx + 22, hy + 70); ctx.moveTo(wx, hy + 50); ctx.lineTo(wx + 44, hy + 50); ctx.stroke(); hrect(wx - 6, hy + 72, 56, 8, '#ef4444', '#7f1d1d', 1.5, 2); }
-  hrect(cx - 20, B - 86, 40, 56, '#3b0764', '#1e0b47', 3, 4); hcirc(cx + 11, B - 58, 3, '#facc15');
-  hrect(cx - 50, B - 32, 100, 10, '#78350f', '#451a03', 2, 2); hrect(cx - 40, B - 22, 80, 10, '#92400e', '#451a03', 2, 2);   // escalones
-  ctx.save(); ctx.translate(hx + hw + 10, B - 50); ctx.rotate(-0.4); hrect(-5, -60, 10, 60, '#7f1d1d', '#450a0a', 2, 2); hpoly([[-16, -70], [0, -96], [16, -70], [8, -56], [-8, -56]], '#dc2626', '#450a0a', 2); ctx.restore();   // el hacha-bajo apoyado
+  // porche de tablones sobre el agua (a la izquierda) con pilotes
+  ctx.fillStyle = '#9b93ae'; ctx.beginPath(); ctx.moveTo(x - 170, B - 40); ctx.lineTo(x + 10, B - 60); ctx.lineTo(x + 30, B + 10); ctx.lineTo(x - 150, B + 30); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#3b2a4a'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(59,42,74,.4)'; ctx.lineWidth = 1.5; for (let k = 1; k < 8; k++) { const f = k / 8; ctx.beginPath(); ctx.moveTo(x - 170 + f * 20, B - 40 + f * 70); ctx.lineTo(x + 10 + f * 20, B - 60 + f * 70); ctx.stroke(); }
+  for (const px of [x - 145, x - 60, x + 20]) hrect(px - 2, B + 10, 4, 22, '#3b2a4a');
+  // la casa
+  const wallG = ctx.createLinearGradient(x, 0, x + w.w, 0); wallG.addColorStop(0, '#cfc3e0'); wallG.addColorStop(1, '#a596bf');
+  hrect(x, B - 120, w.w, 120, wallG, '#3b2a4a', 2.5, 0); ctx.strokeStyle = 'rgba(59,42,74,.35)'; ctx.lineWidth = 1.2; for (let k = 1; k < 10; k++) { ctx.beginPath(); ctx.moveTo(x, B - 120 + k * 12); ctx.lineTo(x + w.w, B - 120 + k * 12); ctx.stroke(); }
+  const roof = (rx, ry, rw, rh) => { hpoly([[rx - 12, ry + rh], [rx + rw * 0.5, ry], [rx + rw + 12, ry + rh]], '#3b2a4a', '#1a1022', 2.5); ctx.save(); ctx.beginPath(); ctx.moveTo(rx - 12, ry + rh); ctx.lineTo(rx + rw * 0.5, ry); ctx.lineTo(rx + rw + 12, ry + rh); ctx.closePath(); ctx.clip(); ctx.fillStyle = 'rgba(120,100,150,.35)'; for (let j = 0; j < rh / 7; j++) for (let k = 0; k < rw / 8 + 3; k++) { ctx.beginPath(); ctx.arc(rx - 12 + k * 8 + (j % 2) * 4, ry + j * 7, 3.5, 0, Math.PI); ctx.fill(); } ctx.restore(); };
+  roof(x, B - 172, w.w, 52);
+  hrect(cx - 60, B - 230, 120, 60, wallG, '#3b2a4a', 2.5, 0); roof(cx - 60, B - 262, 120, 32);   // segundo piso
+  hrect(cx - 18, B - 290, 36, 30, wallG, '#3b2a4a', 2, 0); roof(cx - 18, B - 308, 36, 18);   // torrecita
+  hrect(cx - 30, B - 222, 60, 44, '#f8fafc', '#3b2a4a', 2, 1); hrect(cx - 10, B - 210, 20, 16, null, '#dc2626', 2, 0);   // tablero de la canasta
+  ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, B - 175, 11, 4, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 4, B - 174); ctx.lineTo(cx + k * 2.5, B - 162); ctx.stroke(); }
+  const glow = 0.8 + 0.2 * Math.sin(t * 2.2);
+  for (const [wx, ww] of [[x + 20, 30], [cx - 26, 52], [x + w.w - 56, 30]]) { hrect(wx, B - 96, ww, 40, `rgba(76,61,120,${glow})`, '#3b2a4a', 2.5, 2); hpoly([[wx - 4, B - 100], [wx + ww + 4, B - 100], [wx + ww, B - 108], [wx, B - 108]], '#7c3aed', '#3b2a4a', 1.2); }
+  hrect(x + w.w - 40, B - 62, 26, 50, '#f5d0e6', '#3b2a4a', 2, 2); hcirc(x + w.w - 20, B - 36, 2, '#facc15');   // puerta
+  for (let k = 0; k < 3; k++) hrect(x + w.w - 46 + k * 2, B - 12 + k * 7, 36, 7, '#b91c1c', '#450a0a', 1, 1);   // escaleras rojas
+  hrect(x + 6, B - 40, 18, 22, '#3b2a4a', null, 0, 1);   // gatera
+  // césped, valla blanca y setas a la derecha
+  ctx.fillStyle = '#4c9a3a'; ctx.beginPath(); ctx.moveTo(x + w.w, B - 10); ctx.lineTo(x + w.w + 100, B - 30); ctx.lineTo(x + w.w + 120, B + 50); ctx.lineTo(x + w.w - 10, B + 40); ctx.closePath(); ctx.fill();
+  for (let k = 0; k < 8; k++) { const fx = x + w.w + 14 + k * 13, fy = B + 36 - k * 2; hrect(fx - 2, fy - 18, 4, 18, '#f8fafc', '#64748b', 1, 1); }
+  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + w.w + 12, B + 24); ctx.lineTo(x + w.w + 112, B + 10); ctx.stroke();
+  for (const [mx, my] of [[x + w.w + 40, B + 44], [x + w.w + 80, B + 40], [x + w.w + 100, B + 20]]) { hrect(mx - 1.5, my - 6, 3, 7, '#fef3c7'); hell(mx, my - 7, 6, 4, 0, '#facc15', '#a16207', 1); }
 }
-// --- Reino de Fuego: volcán con cráter de lava, coladas, humo y brasas
-function lmVolcano(w, x, y, t) {
-  const cx = x + w.w / 2, B = y + w.h, top = y - 90, cw = 70;
-  lmShadowEll(cx + 20, B - 10, w.w * 0.65, 50, 0.35);
-  const g = ctx.createLinearGradient(x, 0, x + w.w, 0); g.addColorStop(0, '#9a3412'); g.addColorStop(0.4, '#7c2d12'); g.addColorStop(1, '#3b0a05');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 20, B); ctx.quadraticCurveTo(x + 40, B - 60, cx - cw, top + 10); ctx.lineTo(cx + cw, top + 10); ctx.quadraticCurveTo(x + w.w - 40, B - 60, x + w.w + 20, B); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#2a0a05'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 3; for (let k = 0; k < 9; k++) { const f = (k + 0.5) / 9; ctx.beginPath(); ctx.moveTo(cx - cw + f * cw * 2, top + 16); ctx.quadraticCurveTo(cx - cw * 1.6 + f * cw * 3.2, B - 80, x - 10 + f * (w.w + 20), B - 4); ctx.stroke(); }   // surcos de la ladera
-  ctx.strokeStyle = 'rgba(253,186,116,.12)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(cx - cw + k * 12, top + 20); ctx.quadraticCurveTo(x + 40 + k * 20, B - 80, x + k * 30, B - 6); ctx.stroke(); }
-  // cráter
-  hell(cx, top + 10, cw + 6, 22, 0, '#2a0a05'); const lg = ctx.createRadialGradient(cx, top + 10, 4, cx, top + 10, cw); lg.addColorStop(0, '#fef9c3'); lg.addColorStop(0.35, '#fde047'); lg.addColorStop(0.7, '#f97316'); lg.addColorStop(1, '#b91c1c'); hell(cx, top + 12, cw - 4, 16, 0, lg);
-  for (let k = 0; k < 4; k++) { const bx = cx - 40 + k * 26, ph = (t * 1.3 + k * 0.37) % 1; hcirc(bx, top + 12 - ph * 8, 5 * (1 - ph) + 1, `rgba(254,240,138,${1 - ph})`); }
-  // coladas de lava que bajan brillando
-  for (const [sx, ex, w0] of [[-30, -150, 14], [20, 70, 11], [45, 150, 9]]) { ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 14; const gl = ctx.createLinearGradient(0, top, 0, B); gl.addColorStop(0, '#fde047'); gl.addColorStop(0.5, '#f97316'); gl.addColorStop(1, '#b91c1c');
-    ctx.strokeStyle = gl; ctx.lineWidth = w0; ctx.beginPath(); ctx.moveTo(cx + sx, top + 20); ctx.bezierCurveTo(cx + sx * 1.6, top + 80, cx + ex * 0.6, B - 90, cx + ex, B - 4); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(254,249,195,.7)'; ctx.lineWidth = w0 * 0.3; ctx.setLineDash([10, 14]); ctx.lineDashOffset = -t * 30; ctx.stroke(); ctx.restore(); }
-  // humo y brasas
-  for (let k = 0; k < 6; k++) { const ph = (t * 0.25 + k / 6) % 1; ctx.fillStyle = `rgba(68,64,60,${0.55 * (1 - ph)})`; circle(cx + Math.sin(t * 0.7 + k * 2) * 20 + ph * 40, top - 10 - ph * 170, 20 + ph * 36); ctx.fill(); }
-  for (let k = 0; k < 10; k++) { const ph = (t * 0.6 + k * 0.1) % 1; ctx.fillStyle = `rgba(251,146,60,${1 - ph})`; circle(cx - 50 + ((k * 37) % 100) + Math.sin(t * 3 + k) * 8, top - ph * 150, 2.5); ctx.fill(); }
-  for (const [rx, ry, rr] of [[x + 20, B - 14, 16], [x + w.w - 30, B - 10, 20], [x + 70, B - 4, 11]]) { hell(rx, ry, rr, rr * 0.7, 0, '#44403c', '#1c1917', 2); hell(rx - rr * 0.3, ry - rr * 0.3, rr * 0.4, rr * 0.25, 0, '#78716c'); }
+// --- la cueva de Marceline: paredes de roca con estalactitas, suelo húmedo y un lago verde
+const OOO_CAVE = { x: 2150, y: 2050, w: 900, h: 490, door: [2220, 2360] };
+function drawCaveFloor(cx, cy) {
+  const C = OOO_CAVE; if (C.x - cx > VW || C.y - cy > VH || C.x + C.w - cx < 0 || C.y + C.h - cy < 0) return;
+  const x = C.x, y = C.y;   // aquí el lienzo ya está desplazado a coordenadas del mundo
+  const g = ctx.createLinearGradient(0, y, 0, y + C.h); g.addColorStop(0, '#1f2b22'); g.addColorStop(1, '#2c3a2a'); ctx.fillStyle = g; ctx.fillRect(x, y, C.w, C.h);
+  const R = lmRnd(77); ctx.fillStyle = 'rgba(70,90,60,.35)'; for (let k = 0; k < 40; k++) { ctx.beginPath(); ctx.ellipse(x + 80 + R() * (C.w - 160), y + 80 + R() * (C.h - 160), 10 + R() * 30, 5 + R() * 10, 0, 0, TAU); ctx.fill(); }
+  const px = x + 250, py = y + 270; ctx.fillStyle = '#123b31'; ctx.beginPath(); ctx.ellipse(px, py, 170, 130, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#0b2620'; ctx.lineWidth = 4; ctx.stroke();   // lago verde oscuro
+  ctx.strokeStyle = 'rgba(167,243,208,.18)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(px - 20, py - 10, 60 + k * 26, 30 + k * 18, 0, 3.6 + Math.sin(game.t + k) * 0.2, 4.6); ctx.stroke(); }
+  for (const [lx, ly, r] of [[-90, 70, 22], [-50, 90, 18], [-120, 30, 16], [20, 100, 20]]) { ctx.fillStyle = '#2f6b3a'; ctx.beginPath(); ctx.ellipse(px + lx, py + ly, r, r * 0.55, 0, 0.3, TAU - 0.1); ctx.lineTo(px + lx, py + ly); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1a3d22'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  for (const [sx, sy, s] of [[120, 120, 1], [70, 380, 0.8], [520, 420, 1.1], [820, 140, 0.9], [760, 400, 1]]) { hpoly([[x + sx - 12 * s, y + sy + 8], [x + sx, y + sy - 34 * s], [x + sx + 12 * s, y + sy + 8]], '#5f6b4e', '#2a3322', 2); hpoly([[x + sx - 4 * s, y + sy - 14 * s], [x + sx, y + sy - 34 * s], [x + sx + 2, y + sy - 10 * s]], '#8a9672'); }   // estalagmitas
+}
+function drawCaveWall(w, x, y) {   // roca musgosa con forma irregular y estalactitas hacia dentro
+  const R = lmRnd((w.x * 7 + w.y * 13) | 0), hz = w.w > w.h, L = hz ? w.w : w.h, T = hz ? w.h : w.w;
+  ctx.fillStyle = '#2f3a2a'; ctx.fillRect(x, y, w.w, w.h);
+  for (let k = 0; k < L / 26; k++) { const along = k * 26 + R() * 10, across = R() * T, r = 24 + R() * 22, bx = hz ? x + along : x + across, by = hz ? y + across : y + along;
+    const g = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.4, 2, bx, by, r); g.addColorStop(0, '#7d8a63'); g.addColorStop(0.6, '#56623f'); g.addColorStop(1, '#2f3a24'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.8, R() * 3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#1c2416'; ctx.lineWidth = 2; ctx.stroke(); }
+  if (w.inner) for (let k = 0; k < L / 34; k++) { const along = k * 34 + R() * 14, len = 16 + R() * 26, s = w.inner; const bx = hz ? x + along : (s > 0 ? x + w.w : x), by = hz ? (s > 0 ? y + w.h : y) : y + along;
+    if (hz) hpoly([[bx - 6, by], [bx, by + s * len], [bx + 6, by]], '#6b775a', '#2a3322', 1.2); else hpoly([[bx, by - 6], [bx + s * len, by], [bx, by + 6]], '#6b775a', '#2a3322', 1.2); }
 }
 // --- Sanctum: palacio de piedra clara con pórtico de columnas, cúpula dorada y estandartes
 function lmPalace(w, x, y, t) {
@@ -194,7 +227,7 @@ function drawLandmark(w, x, y) {
   if (w.lm === 'castle') lmCandyCastle(w, x, y, t);
   else if (w.lm === 'ice') lmIceCastle(w, x, y, t);
   else if (w.lm === 'fort') lmTreeFort(w, x, y, t);
-  else if (w.lm === 'house') lmMarceline(w, x, y, t);
+  else if (w.lm === 'house' || w.lm === 'marceline') lmMarceline(w, x, y, t);
   else if (w.lm === 'fire') lmVolcano(w, x, y, t);
   else if (w.lm === 'palace') lmPalace(w, x, y, t);
 }

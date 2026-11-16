@@ -417,16 +417,21 @@ function drawShipTilt() {
 const OOO_Z = [['hielo', 0, 640], ['dulce', 640, 1340], ['prado', 1340, 2040], ['tumba', 2040, 2540], ['fuego', 2540, 3200]];
 function oooZone(y) { for (const [k, a, b] of OOO_Z) if (y >= a && y < b) return k; return 'fuego'; }
 function genOoo() {
-  mapWalls = [{ x: 1380, y: 150, w: 440, h: 300, lm: 'ice' }, { x: 1400, y: 820, w: 400, h: 320, lm: 'castle' }, { x: 620, y: 1560, w: 300, h: 280, lm: 'fort' }, { x: 2200, y: 2180, w: 280, h: 220, lm: 'house' }, { x: 1450, y: 2780, w: 300, h: 240, lm: 'fire' }];
+  mapWalls = [{ x: 1350, y: 390, w: 500, h: 260, lm: 'ice' }, { x: 1380, y: 990, w: 440, h: 300, lm: 'castle' }, { x: 620, y: 1560, w: 300, h: 280, lm: 'fort' }, { x: 1450, y: 2780, w: 300, h: 240, lm: 'fire' }, { x: 2600, y: 2260, w: 210, h: 170, lm: 'marceline' }];
+  // no se puede pasar por encima de lo que se ve: la montaña del Rey Hielo (en lo alto, inalcanzable), el castillo, el árbol y la montaña de fuego
+  mapWalls.push({ x: 1030, y: 0, w: 1140, h: 715, inv: true }, { x: 1440, y: 790, w: 320, h: 470, inv: true }, { x: 1370, y: 1200, w: 460, h: 80, inv: true }, { x: 560, y: 1190, w: 430, h: 640, inv: true }, { x: 1430, y: 2660, w: 340, h: 300, inv: true }, { x: 2600, y: 2130, w: 210, h: 140, inv: true });
+  const C = OOO_CAVE, T = 70;   // la cueva de Marceline: se entra por la izquierda
+  mapWalls.push({ x: C.x, y: C.y, w: C.w, h: T, cave: true, inner: 1 }, { x: C.x, y: C.y + C.h - T, w: C.w, h: T, cave: true, inner: -1 }, { x: C.x + C.w - T, y: C.y, w: T, h: C.h, cave: true, inner: -1 },
+    { x: C.x, y: C.y, w: T, h: C.door[0] - C.y, cave: true, inner: 1 }, { x: C.x, y: C.door[1], w: T, h: C.y + C.h - C.door[1], cave: true, inner: 1 });
   mapDoors = []; baseWalls = mapWalls.slice();
 }
 const ooH = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 function drawOooDecor(cx, cy, layer) {   // capa 0: debajo de las franjas (nada); capa 1: detalles de cada reino encima del suelo
   if (layer === 0) return;
+  ctx.save(); drawOooDecorCells(cx, cy); ctx.restore(); drawCaveFloor(cx, cy);
+}
+function drawOooDecorCells(cx, cy) {
   const C = 150, i0 = Math.floor(cx / C) - 1, j0 = Math.floor(cy / C) - 1, i1 = Math.ceil((cx + VW) / C) + 1, j1 = Math.ceil((cy + VH) / C) + 1, t = game.t;
-  // montañas de hielo al fondo del Reino Helado
-  if (cy < 520) for (let k = 0; k < 12; k++) { const mx = k * 300 + 60, mh = 260 + ooH(k, 1, 9) * 220, mw = 240 + ooH(k, 2, 9) * 120; if (mx + mw < cx || mx - mw > cx + VW) continue;
-    hpoly([[mx - mw, 330], [mx, 330 - mh], [mx + mw, 330]], '#60a5fa', '#1e3a8a', 2.5); hpoly([[mx, 330 - mh], [mx - mw * 0.25, 330], [mx - mw, 330]], '#93c5fd'); hpoly([[mx, 330 - mh], [mx + mw * 0.15, 330], [mx + mw, 330]], '#2563eb'); hpoly([[mx - mw * 0.32, 330 - mh * 0.68], [mx, 330 - mh], [mx + mw * 0.3, 330 - mh * 0.7], [mx, 330 - mh * 0.55]], '#f8fafc'); }
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
     const x = i * C + ooH(i, j, 1) * C, y = j * C + ooH(i, j, 2) * C, z = oooZone(y), r = ooH(i, j, 3), r2 = ooH(i, j, 4);
     if (z === 'hielo') { if (y < 360) continue;
