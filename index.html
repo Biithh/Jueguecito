@@ -249,6 +249,7 @@
   <div class="btns" style="margin-top:6px">
     <button class="btn" id="btnExport">⬇ Exportar mi partida</button>
     <button class="btn" id="btnImport">⬆ Importar partida</button>
+    <button class="btn" id="btnTuto">🎓 Repetir tutorial</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
   </div>
   <div class="help" id="saveMsg" style="min-height:20px">Guarda tus monedas, personajes y logros en un archivo para llevarlos a otro navegador u ordenador.</div>
@@ -2279,6 +2280,7 @@ function newGame(idx, lobby, inspect) {
            stamp: performance.now(), beatFlash: 0, lobby: !!lobby, inspect: !!inspect };
   if (inspect) { game.phase = 'rest'; game.phaseT = 1e9; banner(BIOMES[curBiome].name, 'Modo inspección · Tab: siguiente mapa · Esc: volver a la base'); }
   if (lobby) { game.banner = 0; game.phase = 'rest'; game.phaseT = 1e9; spawnDummies(); }
+  else if (tuto) tutoEnd();   // al entrar en batalla el tutorial se da por hecho
   if (!lobby && !inspect) startMode(daily);
   if (inspect) achFlag('inspector');
   keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false;
@@ -2901,10 +2903,60 @@ function drawLobbyFloor(cx, cy) {
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); ctx.fillRect(ax, ay, 10, ah); }
   ctx.restore();
 }
-function stationLabel(x, y, text, col, sub) {
-  ctx.font = 'bold 18px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.75)';
-  ctx.strokeText(text, x, y); ctx.fillStyle = col; ctx.fillText(text, x, y);
-  if (sub) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.strokeText(sub, x, y + 18); ctx.fillStyle = '#e5e7eb'; ctx.fillText(sub, x, y + 18); }
+const ST_ICON = { 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡' };
+function stationLabel(x, y, text, col, sub) {   // placa oscura con icono, nombre y para qué sirve
+  const ic = ST_ICON[text] || ''; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = 'bold 17px Segoe UI, sans-serif'; const w1 = ctx.measureText((ic ? ic + '  ' : '') + text).width; ctx.font = 'bold 12px Segoe UI, sans-serif'; const w2 = sub ? ctx.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 26, h = sub ? 46 : 30, bx = x - w / 2, by = y - 21;
+  ctx.fillStyle = 'rgba(10,14,20,.86)'; rrect(bx, by, w, h, 10); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(10,14,20,.86)'; ctx.beginPath(); ctx.moveTo(x - 8, by + h - 1); ctx.lineTo(x, by + h + 9); ctx.lineTo(x + 8, by + h - 1); ctx.fill();
+  ctx.font = 'bold 17px "Segoe UI Emoji", Segoe UI, sans-serif'; ctx.fillStyle = col; ctx.fillText((ic ? ic + '  ' : '') + text, x, y);
+  if (sub) { ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText(sub, x, y + 17); }
+}
+// ---------- guía de la base: chapas en el borde de la pantalla que señalan cada sitio, aviso de «pulsa E» y tutorial
+const GUIDE = [['start', '⚔ Batalla'], ['chars', '👤 Personajes'], ['maps', '🗺 Mapas'], ['train', '🎯 Pruebas'], ['net', '🖥 Amigos']];
+function edgeChip(wx, wy, label, col, big) {
+  const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 165 : 90; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
+  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), px = cx2 + Math.cos(a) * k, py = Math.max(top, cy2 + Math.sin(a) * k);
+  ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20, h = big ? 30 : 24; ctx.textAlign = 'center';
+  ctx.fillStyle = big ? col : 'rgba(10,14,20,.82)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = big ? '#0b0e12' : col; ctx.fillText(label, px, py + (big ? 5 : 4));
+  const ax = px + Math.cos(a) * (w / 2 + 12), ay = py + Math.sin(a) * (h / 2 + 12); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ax + Math.cos(a) * 9, ay + Math.sin(a) * 9); ctx.lineTo(ax + Math.cos(a + 2.4) * 8, ay + Math.sin(a + 2.4) * 8); ctx.lineTo(ax + Math.cos(a - 2.4) * 8, ay + Math.sin(a - 2.4) * 8); ctx.fill();
+  return true;
+}
+const TUTO = [
+  { t: 'Muévete con W A S D (o las flechas)', ok: T => Math.hypot(me.x - T.x0, me.y - T.y0) > 160 },
+  { t: 'Ve a PERSONAJES y pulsa E para elegir con quién juegas', st: 'chars', ok: () => lobbyPanel === 'menu' },
+  { t: 'Ve a la ZONA DE PRUEBAS y ataca a los muñecos con el clic izquierdo', st: 'train', ok: T => stats.shots > T.shots0 },
+  { t: 'Usa tu habilidad con ESPACIO o clic derecho', st: 'train', ok: T => stats.abilities > T.ab0 },
+  { t: 'Sube al PEDESTAL morado para cargar la ulti y úsala con Q', st: 'ult', ok: T => stats.ults > T.ult0 },
+  { t: 'Elige mapa en la MESA DE MAPAS si quieres… ¡y entra en el portal A LA BATALLA!', st: 'start', ok: () => false },
+];
+let tuto = null;
+function tutoStart() { store('asedio_tuto', ''); tuto = { i: 0, x0: me ? me.x : 0, y0: me ? me.y : 0, shots0: stats ? stats.shots : 0, ab0: stats ? stats.abilities : 0, ult0: stats ? stats.ults : 0, flash: 0 }; }
+function tutoEnd() { tuto = null; store('asedio_tuto', '1'); }
+function drawLobbyGuide() {
+  if (lobbyPanel || lobbyAnim || !me) return;
+  if (tuto === null && store('asedio_tuto') !== '1' && state !== 'netguest') tutoStart();
+  const st = stationNear(me);
+  if (st && LOBBY[st].e) {   // aviso grande de lo que hace la E
+    const txt = LOBBY[st].e[0].toUpperCase() + LOBBY[st].e.slice(1); ctx.font = 'bold 17px Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 76, x = VW / 2 - w / 2, y = VH - 150;
+    ctx.fillStyle = 'rgba(10,14,20,.9)'; rrect(x, y, w, 40, 20); ctx.fill(); ctx.strokeStyle = LOBBY[st].col; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; rrect(x + 8, y + 7, 30, 26, 7); ctx.fill(); ctx.fillStyle = '#0b0e12'; ctx.textAlign = 'center'; ctx.fillText('E', x + 23, y + 26); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 50, y + 26);
+  }
+  const target = tuto && TUTO[tuto.i] ? TUTO[tuto.i].st : null;
+  for (const [k, label] of GUIDE) if (k !== target) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false);
+  if (tuto) {
+    const S = TUTO[tuto.i];
+    if (S.ok(tuto)) { tuto.i++; tuto.flash = 1; tuto.x0 = me.x; tuto.y0 = me.y; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; sfx('ready'); if (tuto.i >= TUTO.length) { tutoEnd(); return; } }
+    const C = TUTO[tuto.i], w = Math.min(VW - 40, 620), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
+    ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`TUTORIAL · paso ${tuto.i + 1} de ${TUTO.length}`, x + 16, y + 22);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('T: saltar tutorial', x + w - 16, y + 22);
+    ctx.textAlign = 'center'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(C.t, VW / 2, y + 47);
+    if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, '➤ AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(185, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
+  }
+  ctx.textAlign = 'left';
 }
 function drawLobby(cx, cy) {
   const t = game.t;
@@ -3050,7 +3102,8 @@ function drawLobbyHud() {
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(state === 'netguest' ? 'Base de tu amigo' : 'Tu base', VW / 2, 42);
   ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8';
-  ctx.fillText(`Camina hasta una zona y pulsa E · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60);
+  ctx.fillText(`Acércate a un sitio y pulsa E · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60);
+  drawLobbyGuide();
   ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`${getCoins()} monedas`, VW - 20, 40);
   const best = parseFloat(store('asedio_mejor') || '0'); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }
   ctx.textAlign = 'left';
@@ -3288,6 +3341,7 @@ $('btnOptions').addEventListener('click', openOptions);
 for (const [id, key, num] of [['optVol', 'vol', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
+$('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
 $('btnExport').addEventListener('click', () => {
   const data = { juego: 'asedio', fecha: new Date().toISOString(), datos: {} };
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('asedio_')) data.datos[k] = localStorage.getItem(k); } } catch (e) { }
@@ -3323,6 +3377,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyR') startReload();
     if (e.code === 'Space' && !e.repeat) useAbility();
     if (e.code === 'KeyQ' && !e.repeat) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
+    if (e.code === 'KeyT' && !e.repeat && tuto && game.lobby) { tutoEnd(); addText(me.x, me.y - 50, 'Tutorial saltado (puedes repetirlo en Ajustes)', '#94a3b8', 14, true, 1.6); }
     if (e.code === 'KeyC' && !e.repeat) { if (P && P.c.id === 'espina' && state === 'playing') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else useSecond(); }
     if (e.code === 'KeyP' && !e.repeat) toggleAutoAim();
     if (e.code === 'KeyL' && !e.repeat && P.autoAim) autoFire(true);
