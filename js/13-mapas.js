@@ -1830,6 +1830,12 @@ function drawZone(z, cx, cy) {
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
   } else if (z.type === 'shell') {   // bomba del mortero en el aire
     const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 120; hcirc(px, py, 7 + Math.sin(f * Math.PI) * 5, '#1c1917', '#f97316', 2); hcirc(px - 2, py - 2, 2, '#fdba74');
+  } else if (z.type === 'egg') {   // huevo de Gunter que tiembla y se abre
+    const sh = Math.sin(z.t * 40) * 2 * f; hell(x + sh, y, 9, 12, 0, '#fef9c3', '#a16207', 1.5); if (f > 0.6) { ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x - 3, y - 4); ctx.lineTo(x + 2, y + 2); ctx.lineTo(x + 8, y - 3); ctx.stroke(); }
+  } else if (z.type === 'tthrow') {   // enemigo lanzado por el titán, en el aire
+    const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 110; hcirc(px, py, z.r * (1 + Math.sin(f * Math.PI) * 0.4), '#7f1d1d', '#111', 2); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - (z.tx - z.sx) * 0.12, py - (z.ty - z.sy) * 0.12); ctx.stroke();
+  } else if (z.type === 'zawave') {   // la esfera que para el tiempo: se expande invirtiendo los colores
+    const R = Math.max(VW, VH) * 1.2 * f; ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - f)})`; circle(x, y, R); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(250,204,21,${1 - f})`; ctx.lineWidth = 6; circle(x, y, R); ctx.stroke();
   } else if (z.type === 'stardust') {   // esfera arcoíris de Gogeta volando
     const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy; ctx.globalCompositeOperation = 'lighter'; ['#f87171', '#fde047', '#4ade80', '#60a5fa', '#c084fc'].forEach((c2, k) => { ctx.fillStyle = c2; ctx.globalAlpha = 0.5; circle(px + Math.cos(z.t * 20 + k) * 8, py + Math.sin(z.t * 20 + k) * 8, 26 - k * 3); ctx.fill(); }); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; circle(px, py, 10); ctx.fill();
   } else if (z.type === 'geyser') {   // columna de fuego

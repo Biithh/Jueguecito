@@ -9,6 +9,7 @@ function update(dt) {
   synergyUpdate(dt);
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
+  else if (players.some(q => q.tstop > 0 && !q.dead)) { /* tiempo parado: no sale nada ni corre el reloj */ }
   else if (game.phase === 'fight') {
     game.eventT = (game.eventT === undefined ? 70 : game.eventT) - dt;
     if (game.eventT <= 0) { game.eventT = rand(80, 110); startEvent(); }
@@ -263,6 +264,11 @@ function updateOwnedBullets(dt, Q) {
       }
     }
     b.rot += dt * (b.style === 'boomerang' ? 20 : b.style === 'knife' ? 14 : b.style === 'spike' ? 9 : b.style === 'card' ? 16 : b.style === 'saberthrow' ? 22 : 0);
+    if (b.za) {   // cuchillos lanzados con el tiempo parado: avanzan un poco y se quedan quietos en el aire hasta que el tiempo vuelve
+      b.zt = (b.zt || 0) + dt;
+      if (b.zt > 0.14 && players.some(q => q.tstop > 0 && !q.dead)) continue;
+      if (!b.zaGo) { b.zaGo = true; b.life = Math.max(b.life, 0.9); }
+    }
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     if (b.bounce && !mapWalls.length && !solids.length) {   // sin paredes: rebota en los bordes de la pantalla
       if (b.x < cam.x + b.r && b.vx < 0 || b.x > cam.x + VW - b.r && b.vx > 0) { b.vx = -b.vx; b.hit = []; }

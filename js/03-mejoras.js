@@ -505,9 +505,9 @@ Object.assign(PERKS, {
     { id: 'nieve', name: 'Tormenta larga', max: 2, desc: 'La tormenta dura 3 s más.', apply: () => { P.stormLong = (P.stormLong || 0) + 3; } },
   ],
   gunter: [
-    { id: 'botella', name: 'Romper botellas', max: 2, desc: 'Tus golpes tienen un 20 % de aturdir medio segundo (botellazo).', apply: () => { P.bottle = (P.bottle || 0) + 0.2; } },
-    { id: 'wenk', name: '¡Wenk!', max: 2, desc: 'Deslizarse llega más lejos y se recarga antes.', apply: () => { P.slidePow = (P.slidePow || 1) + 0.35; P.abCdMult *= 0.85; } },
-    { id: 'tentaculos', name: 'Más tentáculos', max: 2, desc: 'Los tentáculos de ORGALORG llegan un 30 % más lejos.', apply: () => { P.orgaR = (P.orgaR || 1) + 0.3; } },
+    { id: 'botella', name: 'Romper botellas', max: 2, desc: 'Tus botellas tienen un 20 % de aturdir medio segundo.', apply: () => { P.bottle = (P.bottle || 0) + 0.2; } },
+    { id: 'wenk', name: 'Nidada', max: 2, desc: 'Del huevo salen 2 gatitos más fuertes y se recarga antes.', apply: () => { P.kittens = (P.kittens || 1) + 1; P.abCdMult *= 0.85; } },
+    { id: 'tentaculos', name: 'Brazos cósmicos', max: 2, desc: 'Los brazos de ORGALORG llegan un 30 % más lejos.', apply: () => { P.orgaR = (P.orgaR || 1) + 0.3; } },
   ],
   lich: [
     { id: 'verde', name: 'Llama eterna', max: 2, desc: 'El fuego verde quema el doble.', apply: () => { P.burnMult += 1; } },

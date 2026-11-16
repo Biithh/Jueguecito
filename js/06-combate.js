@@ -49,6 +49,7 @@ function shootGun() {
   if (c.id === 'gloton') return glotonShot();
   if (c.id === 'cazaespectros') return protonBeam();
   if (c.id === 'miku') return mikuBeam();
+  if (c.id === 'gunter' && P.orga > 0) { if (P.fireCd > 0) return false; P.fireCd = 1 / (2.4 * P.rateMult); for (const k of [-1, 0, 1]) bulletOut(P.x, P.y - 40, P.angle + k * 0.18, 620, 34 * P.wDmg, { life: 1.3, r: 9, color: k ? '#facc15' : '#c084fc', knock: 10, style: 'ki', homing: 3, hitsLeft: 2 }); P.recoil = 1; stats.shots++; sfx('zap'); return true; }
   if (c.id === 'gema') return shieldThrow();
   if (c.id === 'sonrisa' && P.trueForm > 0) return monsterSwipe();
   if (c.id === 'isaac') return isaacShot();
@@ -216,6 +217,48 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
   return hitList;
 }
 
+function drawOrgalorg(x, y, t, Q) {   // ORGALORG de pie: cuerpo dorado en forma de piña con escamas, cabeza blanca con tres ojos, cuernos y brazos larguísimos
+  const S = 1.25, by = y + 30;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, by + 32, 58, 16, 0, 0, TAU); ctx.fill();
+  const tent = Q.tent && Q.tent.t > 0 ? 1 - Q.tent.t / 0.3 : 0, reach = 1 + Math.sin(tent * Math.PI) * 0.6;
+  const arm = (s2, ph) => {   // brazo largo y fino con codo y mano de tres dedos
+    const sw = Math.sin(t * 2.2 + ph) * 8, sx = x + s2 * 18 * S, sy = y - 34 * S, ex = sx + s2 * 52 * S * reach, ey = sy + 10 * S + sw, hx = ex + s2 * 10 * S, hy = ey + 62 * S * (0.9 + 0.1 * reach);
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.strokeStyle = '#eab308'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5; for (const d of [-0.4, 0, 0.4]) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.sin(d) * 8, hy + Math.cos(d) * 10); ctx.stroke(); } };
+  arm(-1, 0); arm(1, 1.7);
+  // cuerpo en forma de piña con escamas
+  const bw = 46 * S, bh = 78 * S, top = y - 18 * S; const g = ctx.createLinearGradient(x - bw, 0, x + bw, 0); g.addColorStop(0, '#a16207'); g.addColorStop(0.45, '#eab308'); g.addColorStop(1, '#854d0e');
+  ctx.fillStyle = g; ctx.strokeStyle = '#3b2405'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 9 * S, top); ctx.bezierCurveTo(x - bw * 0.8, top + bh * 0.35, x - bw * 1.05, top + bh * 0.85, x - bw * 0.7, top + bh); ctx.lineTo(x + bw * 0.7, top + bh); ctx.bezierCurveTo(x + bw * 1.05, top + bh * 0.85, x + bw * 0.8, top + bh * 0.35, x + 9 * S, top); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(120,70,8,.55)'; ctx.strokeStyle = 'rgba(59,36,5,.6)'; ctx.lineWidth = 1.2;
+  for (let row = 0; row < 7; row++) { const yy = top + 10 + row * bh / 7, n = 3 + row; for (let k = 0; k < n; k++) { const xx = x - (n - 1) * 7.5 * S / 1.2 + k * 15 * S / 1.2 + (row % 2 ? 5 : 0); ctx.beginPath(); ctx.moveTo(xx - 6 * S, yy + 12); ctx.quadraticCurveTo(xx, yy - 6, xx + 6 * S, yy + 12); ctx.stroke(); } } ctx.restore();
+  // cuello y cabeza: blanco con tres ojos negros, cuernos curvos hacia arriba
+  for (const s2 of [-1, 1]) { ctx.strokeStyle = '#78350f'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x + s2 * 8, y - 36 * S); ctx.quadraticCurveTo(x + s2 * 38 * S, y - 60 * S, x + s2 * 30 * S, y - 98 * S + Math.sin(t * 3 + s2) * 3); ctx.stroke(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + s2 * 32 * S, y - 78 * S); ctx.lineTo(x + s2 * 44 * S, y - 88 * S); ctx.stroke(); }
+  ctx.fillStyle = '#ca8a04'; ctx.beginPath(); ctx.moveTo(x - 14 * S, y - 22 * S); ctx.lineTo(x, y - 44 * S); ctx.lineTo(x + 14 * S, y - 22 * S); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fefce8'; ctx.strokeStyle = '#3b2405'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - 54 * S, 23 * S, 17 * S, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  hpoly([[x - 3, y - 70 * S], [x, y - 80 * S], [x + 3, y - 70 * S]], '#fefce8', '#3b2405', 1.5);
+  for (const [dx, dy, rx, ry] of [[-10, -55, 6.5, 8], [10, -55, 6.5, 8], [0, -45, 5, 6.5]]) { ctx.fillStyle = '#0b0b0b'; ctx.beginPath(); ctx.ellipse(x + dx * S, y + dy * S, rx * S, ry * S, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; circle(x + dx * S - 2, y + dy * S - 3, 1.6); ctx.fill(); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, y - 30, 10, x, y - 30, 140); gl.addColorStop(0, 'rgba(250,204,21,.18)'); gl.addColorStop(1, 'rgba(250,204,21,0)'); ctx.fillStyle = gl; circle(x, y - 30, 140); ctx.fill(); ctx.restore();
+  ctx.restore();
+}
+function titanPunch() {   // puñetazo de titán: lento, enorme y hace temblar el suelo
+  P.fireCd = 1 / (0.85 * P.rateMult); const R = 200 * P.reachMult;
+  const hits = coneHit(R, 1.5, 130 * P.wDmg, 90, false); for (const e of hits) stun(e, 0.5);
+  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.5, range: R, t: 0, life: 0.3, style: 'punch', big: true, flip: P.swing, follow: true });
+  const ix = P.x + Math.cos(P.angle) * R * 0.75, iy = P.y + Math.sin(P.angle) * R * 0.75; rings.push({ x: ix, y: iy, r: 0, max: 110, t: 0, life: 0.35, color: '#fde68a' }); burst(ix, iy, '#a8a29e', 14, 240, 5);
+  zones.push({ type: 'cracks', x: ix, y: iy, r: 110, t: 0, life: 2.5, ang: P.angle, seed: Math.random() * 100 }); game.shake = Math.max(game.shake, 9); P.recoil = 1; stats.shots++; sfx('punch');
+  return true;
+}
+function titanGrab() {   // agarra al enemigo más cercano delante y lo lanza contra los demás
+  let best = null, bd = 1e9; for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < 230 && d < bd) { bd = d; best = e; } }
+  if (!best) { H.nova(220, 60, '#fde047', 1); return; }
+  const t = H.aim(520), sx = best.x, sy = best.y, boss = best.type === 'jefe';
+  if (!boss) { best.x = t.x; best.y = t.y; stun(best, 1.5); }
+  zones.push({ type: 'tthrow', x: sx, y: sy, sx, sy, tx: t.x, ty: t.y, r: best.r, t: 0, life: 0.45 });
+  later(0.45, () => { explosionAt(t.x, t.y, 160 * P.wDmg, 160, '#a8a29e'); zones.push({ type: 'cracks', x: t.x, y: t.y, r: 160, t: 0, life: 4, ang: 0, seed: 7 }); if (!best.dead) damageEnemy(best, (boss ? 120 : 220) * P.wDmg); game.shake = Math.max(game.shake, 16); });
+  addText(P.x, P.y - 60, '¡Agarrar y lanzar!', '#fde047', 16, true, 0.9); sfx('dash');
+}
 function meleeSwing() {
   const c = P.c;
   if (P.fireCd > 0 || P.breath || (c.id === 'paladin' && P.barrier > 0)) return false;
@@ -250,6 +293,7 @@ function meleeSwing() {
     stats.shots++; sfx('sword');
     return true;
   }
+  if (c.id === 'capitan' && P.titan > 0) return titanPunch();
   const cursed = false, big = (c.id === 'perrito' && P.giant > 0 ? 2 : 1) * (c.id === 'aventurero' && P.grass > 0 ? 2 : 1);
   const range = c.reach * P.reachMult * big * (cursed ? 1.7 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
   const merc = c.id === 'mercenario';
@@ -349,11 +393,14 @@ function useAbility() {
   if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
   if (id === 'reyhielo') { const t = H.aim(380), R = 150; for (const e of enemies) if (!e.dead && d2(e.x, e.y, t.x, t.y) < (R + e.r) ** 2) { const T = (e.type === 'jefe' ? 1.2 : 3) * (P.prisonLong || 1); e.frozen = T; stun(e, T); damageEnemy(e, 25 * P.wDmg); if (P.freezeHeal) heal(P.maxHp * 0.02); } rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.4, color: '#bae6fd' }); for (let k = 0; k < 6; k++) zones.push({ type: 'icespike', x: t.x + rand(-R, R) * 0.7, y: t.y + rand(-R, R) * 0.7, r: 40, t: 0, life: 1 }); sfx('frost'); }
-  else if (id === 'gunter') H.charge(280 * (P.slidePow || 1), 45, '#e5e7eb', { sp: 760, stun: 0.6 });
+  else if (id === 'gunter') {
+    if (P.orga > 0) { for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 500 * 500) { e.x += (P.x - e.x) * 0.75; e.y += (P.y - e.y) * 0.75; } later(0.25, () => H.nova(240, 120, '#facc15', 1.2)); rings.push({ x: P.x, y: P.y, r: 500, max: 0, t: 0, life: 0.3, color: '#facc15' }); H.say('Gravedad cósmica', '#fde047'); }
+    else { const x = P.x + Math.cos(P.angle) * 30, y = P.y + Math.sin(P.angle) * 30; zones.push({ type: 'egg', x, y, r: 12, t: 0, life: 0.7 }); later(0.7, () => { for (let k = 0; k < (P.kittens || 1); k++) spawnKitten(x + k * 18, y); burst(x, y, '#fef3c7', 10, 140, 3); sfx('pickup'); }); }
+  }
   else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false }); sfx('magic'); }
   else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
-  else if (id === 'dio') { H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3 }); }
-  else if (id === 'capitan' && P.titan > 0) { H.nova(320, 70, '#fde047', 1.5); game.shake = Math.max(game.shake, 16); H.say('¡¡RAAAAH!!', '#fde047'); }   // rugido del titán
+  else if (id === 'dio') { H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
+  else if (id === 'capitan' && P.titan > 0) titanGrab();   // en forma de titán: agarra a un enemigo y lo lanza
   else if (id === 'claude') { const k = P.toolI || 0; P.toolI = (k + 1) % 4; claudeTool(k); }
   else if (id === 'chatgpt') { H.clones(P.moreHallu ? 4 : 2, 6 + (P.halluLong || 0)); for (const a of allies) if (a.clone && a.c === P.c) a.hallu = true; addText(P.x, P.y - 50, 'Alucinando…', '#6ee7b7', 15, true, 0.9); }
   else if (id === 'duo') { const R = 300 * (P.yellPow || 1); for (const e of coneHit(R, 1.3, 20 * P.wDmg, 30, false)) { stun(e, 2 + ((P.yellPow || 1) - 1) * 2); } slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: R, t: 0, life: 0.35, style: 'shock', color: '#58cc02' }); for (let k = 0; k < 3; k++) addText(P.x + Math.cos(P.angle) * (80 + k * 70), P.y + Math.sin(P.angle) * (80 + k * 70) - 20, ['¡Lección!', '¡Racha!', '¡Hoy!'][k], '#58cc02', 16, true, 1); sfx('whistle'); }

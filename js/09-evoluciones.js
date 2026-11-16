@@ -280,7 +280,7 @@ Object.assign(EVO, {
   cole: { sec: ['Roca lanzada', 6, 'Lanzas una roca enorme que se rompe en trozos.', () => H.volley(1, 90, '#78716c', 'rock', 0, 550, { r: 20, hitsLeft: 3, shatter: 6 })], ab: ['Muro de tierra', 'El terremoto te protege 1,2 s.', () => H.shield(1.2)] },
   jay: { sec: ['Rayo en cadena', 5, 'Rayos a 8 enemigos.', () => H.bolts(8, 30)], ab: ['Chispazo', 'Los nunchakus aturden a los de alrededor.', () => H.stun(150, 0.8, '#3b82f6')] },
   reyhielo: { sec: ['Muñeco de nieve', 8, 'Un muñeco de nieve cobra vida y lucha a tu lado 8 s.', () => H.clones(1, 8)], ab: ['Suelo helado', 'La prisión deja el suelo helado, que frena.', () => H.zone(H.aim(350), 170, 10, 5, '#bae6fd', 0.8)] },
-  gunter: { sec: ['Botellazo', 5, 'Lanza una botella que estalla en cristales.', () => H.volley(1, 50, '#a7f3d0', 'plasma', 0, 700, { boom: { r: 90, k: 1 }, r: 8 })], ab: ['Wenk wenk', 'Al deslizarse aturde a los que tiene cerca al llegar.', () => H.stun(120, 1, '#e5e7eb')] },
+  gunter: { sec: ['Deslizarse', 5, 'Se tira de barriga y resbala hacia delante arrollando a todos.', () => H.charge(300 * (P.slidePow || 1), 45, '#e5e7eb', { sp: 760, stun: 0.6 })], ab: ['Wenk wenk', 'Al deslizarse aturde a los que tiene cerca al llegar.', () => H.stun(120, 1, '#e5e7eb')] },
   lich: { sec: ['Mirada del Lich', 7, 'Un rayo verde de sus ojos.', () => quickBeam('green', 1.1, 0.8, 1.4, true)], ab: ['Esqueletos', 'El pozo levanta 2 esqueletos que luchan por ti.', () => H.clones(2, 8)] },
   tron: { sec: ['Disco triple', 6, 'Tres discos de luz en abanico que atraviesan.', () => H.volley(3, 40, '#22d3ee', 'tdisc', 0.5, 850, { hitsLeft: 5, r: 11 })], ab: ['Estela corta', 'El salto de luz deja una pared de luz 3 s.', () => H.zone(P, 60, 60, 3, '#22d3ee')] },
   dio: { sec: ['¡WRYYY!', 7, 'Un grito que aturde y empuja a todos alrededor.', () => H.nova(200, 40, '#facc15', 1, 120)], ab: ['Cuchillos en círculo', 'También lanzas 8 cuchillos en todas direcciones.', () => H.ring(8, 20, '#e5e7eb', 'knife')] },
@@ -454,6 +454,8 @@ for (const c of CHARS) {
 }
 
 // diablillos del círculo infernal (luchan solos, como aliados)
+const KITTEN = { id: 'gatito', name: 'Gatito', kind: 'melee', style: 'claw', color: '#fdba74', body: '#f97316', r: 10, hp: 50, speed: 280, dmg: 14, fireRate: 2.6, reach: 44, arc: 1.7, knock: 6 };
+function spawnKitten(x, y) { allies.push({ c: KITTEN, x, y, r: KITTEN.r, hp: 50 + P.level * 5, maxHp: 50 + P.level * 5, t: 12, angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, o: P }); }
 const IMP = { id: 'diablillo', name: 'Diablillo', kind: 'melee', style: 'claw', color: '#f97316', body: '#b91c1c', r: 10, hp: 45, speed: 255, dmg: 12, fireRate: 2.4, reach: 46, arc: 1.9, knock: 6 };
 function spawnImp(x, y) {
   allies.push({ c: IMP, x, y, r: IMP.r, hp: 45 + P.level * 4, maxHp: 45 + P.level * 4, t: 12, angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, imp: true });

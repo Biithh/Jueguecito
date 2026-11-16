@@ -699,7 +699,7 @@ function liquidsUpdate(dt) {   // el agua y el barro frenan; la lava quema
 }
 function mapEvents(dt) {
   liquidsUpdate(dt);
-  newMapsEvents(dt);
+  if (!players.some(q => q.tstop > 0 && !q.dead)) newMapsEvents(dt);   // con el tiempo parado tampoco pasan cosas en el mapa
   turretsUpdate(dt);
   if (curBiome === 'tren') {   // túneles: todo a oscuras un rato
     if (game.tunnel > 0) game.tunnel -= dt;

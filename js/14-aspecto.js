@@ -668,11 +668,15 @@ Object.assign(HEROES, {
     back(g) { const r = g.r, w = Math.sin(g.t * 6) * 3; hpoly([[-r * 0.6, -3], [-r * 1.6, -5 + w], [-r * 1.6, 1 + w], [-r * 0.6, 3]], '#7dd3fc', '#111', 0.8); },
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.88, '#f1f5f9', '#111', 1.5); hrect(r * 0.25, -r * 0.6, r * 0.42, r * 1.2, '#f5d0b0', null, 0, 3); hrect(-r * 0.6, -r * 0.92, r * 0.5, r * 1.84, '#7dd3fc', null, 0, 2); },
     face(g) { heyes(g.r, g.o, '#111', 1.8, 0.5, 0.28); } },
-  reyhielo: { head: '#93c5fd', suit: '#1d4ed8', line: '#1e3a8a', fist: '#93c5fd',   // piel azul, corona dorada con joyas rojas, nariz larga y barba blanca enorme
-    back(g) { const r = g.r, w = Math.sin(g.t * 4) * 3; hpoly([[-r * 0.2, -r * 1.0], [-r * 1.9, -r * 0.5 + w], [-r * 2.3, w], [-r * 1.9, r * 0.5 + w], [-r * 0.2, r * 1.0]], '#f8fafc', '#cbd5e1', 1.2); },
-    weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.75, '#93c5fd', '#1e3a8a'); },
-    top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.8, '#93c5fd', '#1e3a8a', 1.5); hcirc(-r * 0.25, 0, r * 0.55, '#facc15', '#a16207', 1.5); for (let k = 0; k < 3; k++) { const aa = Math.PI + (k - 1) * 0.9; hpoly([[Math.cos(aa - 0.3) * r * 0.5 - r * 0.25, Math.sin(aa - 0.3) * r * 0.5], [Math.cos(aa) * r * 0.95 - r * 0.25, Math.sin(aa) * r * 0.95], [Math.cos(aa + 0.3) * r * 0.5 - r * 0.25, Math.sin(aa + 0.3) * r * 0.5]], '#facc15', '#a16207', 1); hcirc(Math.cos(aa) * r * 0.45 - r * 0.25, Math.sin(aa) * r * 0.45, 2.2, '#ef4444'); } },
-    face(g) { const r = g.r; hpoly([[r * 0.6, -3], [r * 1.5, 0], [r * 0.6, 3]], '#93c5fd', '#1e3a8a', 1); for (const s2 of [-1, 1]) { hcirc(r * 0.5, s2 * r * 0.35, 3, '#fff'); hcirc(r * 0.55, s2 * r * 0.35, 1.3, '#111'); } } },
+  reyhielo: { head: '#93c5fd', suit: '#1d4ed8', line: '#1e3a8a', fist: '#93c5fd',   // piel azul, corona dorada, nariz larga y una barba blanca enorme hacia delante
+    back(g) { const r = g.r; hell(-r * 0.4, 0, r * 0.9, r * 0.95, 0, '#1e40af', '#172554', 1.5); },   // la túnica azul
+    weapon(g) { for (const s2 of [-1, 1]) hhand(7, s2 * g.r * 0.95, '#93c5fd', '#1e3a8a'); },
+    top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.8, '#93c5fd', '#1e3a8a', 1.5); hcirc(-r * 0.3, 0, r * 0.55, '#facc15', '#a16207', 1.5); for (let k = 0; k < 3; k++) { const aa = Math.PI + (k - 1) * 0.9; hpoly([[Math.cos(aa - 0.3) * r * 0.5 - r * 0.3, Math.sin(aa - 0.3) * r * 0.5], [Math.cos(aa) * r * 0.95 - r * 0.3, Math.sin(aa) * r * 0.95], [Math.cos(aa + 0.3) * r * 0.5 - r * 0.3, Math.sin(aa + 0.3) * r * 0.5]], '#facc15', '#a16207', 1); hcirc(Math.cos(aa) * r * 0.45 - r * 0.3, Math.sin(aa) * r * 0.45, 2.2, '#ef4444'); } },
+    face(g) { const r = g.r, w = Math.sin(g.t * 5) * 2;
+      hpoly([[r * 0.25, -r * 0.62], [r * 1.15, -r * 0.7], [r * 1.85, -r * 0.3 + w * 0.4], [r * 2.25, w], [r * 1.85, r * 0.3 + w * 0.4], [r * 1.15, r * 0.7], [r * 0.25, r * 0.62], [r * 0.5, 0]], '#f8fafc', '#94a3b8', 1.5);   // barba hacia delante
+      ctx.strokeStyle = 'rgba(148,163,184,.7)'; ctx.lineWidth = 1.2; for (const s2 of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.7, s2 * r * 0.35); ctx.quadraticCurveTo(r * 1.4, s2 * r * 0.4 + w, r * 2.0, s2 * r * 0.12 + w); ctx.stroke(); }
+      for (const s2 of [-1, 1]) { hcirc(r * 0.42, s2 * r * 0.33, 3, '#fff'); hcirc(r * 0.46, s2 * r * 0.33, 1.3, '#111'); }
+      hpoly([[r * 0.45, -3.5], [r * 1.35, 0], [r * 0.45, 3.5]], '#93c5fd', '#1e3a8a', 1); } },
   gunter: { head: '#111827', suit: '#111827', line: '#000', fist: '#111827',   // pingüino; ORGALORG: masa verde con tentáculos y muchos ojos
     back(g) { const r = g.r, og = g.o.pl && g.o.pl.orga > 0; if (!og) return; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + Math.sin(g.t * 3 + k) * 0.3, L = r * (1.9 + 0.4 * Math.sin(g.t * 5 + k * 2)); ctx.strokeStyle = '#065f46'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(aa + 0.5) * L * 0.6, Math.sin(aa + 0.5) * L * 0.6, Math.cos(aa) * L, Math.sin(aa) * L); ctx.stroke(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.stroke(); } },
     weapon(g) { if (g.o.pl && g.o.pl.orga > 0) return; for (const s2 of [-1, 1]) hell(2, s2 * g.r * 0.95, g.r * 0.5, g.r * 0.22, s2 * 0.5, '#111827', '#000', 1); },
@@ -693,6 +697,10 @@ Object.assign(HEROES, {
     weapon(g) { for (const s2 of [-1, 1]) hhand(10, s2 * g.r * 0.7, '#facc15', '#713f12', 4.5); },
     top(g) { const r = g.r; spikyHair(r, '#fde047', 6, 0.22, 1.0, '#ca8a04', 1); hrect(r * 0.05, -r * 0.85, r * 0.22, r * 1.7, '#16a34a', '#14532d', 1, 2); hcirc(r * 0.16, 0, 2.8, '#ef4444'); },
     face(g) { heyes(g.r, g.o, '#b91c1c', 1.9, 0.6, 0.28); } },
+  gatito: { head: '#fdba74', suit: '#f97316', line: '#9a3412', fist: '#fdba74',   // el gatito que sale del huevo de Gunter
+    back(g) { const r = g.r, w = Math.sin(g.t * 6) * 4; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(-r * 1.8, w, -r * 2.1, -w); ctx.stroke(); },
+    top(g) { const r = g.r; hcirc(0, 0, r * 0.95, '#fdba74', '#9a3412', 1.5); for (const s2 of [-1, 1]) hpoly([[r * 0.1, s2 * r * 0.4], [-r * 0.3, s2 * r * 1.25], [-r * 0.5, s2 * r * 0.35]], '#fb923c', '#9a3412', 1); },
+    face(g) { const r = g.r; for (const s2 of [-1, 1]) hcirc(r * 0.45, s2 * r * 0.35, 1.8, '#111'); hcirc(r * 0.75, 0, 1.4, '#f472b6'); } },
   thanos: { head: '#7e5aa6', suit: '#1e40af', line: '#3b2a5a', fist: '#7e5aa6',   // titán morado con armadura azul y oro y el guantelete
     back(g) { const r = g.r; for (const s2 of [-1, 1]) hell(-r * 0.1, s2 * r * 0.95, r * 0.5, r * 0.32, 0, '#ca8a04', '#713f12', 1.5); },
     weapon(g) { const r = g.r, b = g.rc * 7, sw = g.swing || 1, st = g.o.stones || [];
@@ -1252,7 +1260,8 @@ function drawPlayer(cx, cy) {
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
   if (P.brawl > 0) { drawBrawl(x, y); return; }
-  if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }   // fusionados: un solo cuerpo
+  if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
+  if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }   // fusionados: un solo cuerpo
   if (P.cycle > 0) {   // Tron en la moto de luz
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(2, 8, 34, 12, 0, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(34,211,238,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 44, 18, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
@@ -2095,6 +2104,17 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-b.r, -1.5, b.r * 2, 3); ctx.fillStyle = '#1e3a8a'; circle(0, 0, 3); ctx.fill();
       ctx.restore(); break;
     }
+    case 'bottle': {   // botella de cristal verde girando
+      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 14 + b.x * 0.01); hrect(-8, -4, 12, 8, 'rgba(74,222,128,.85)', '#14532d', 1.2, 3); hrect(4, -2, 6, 4, 'rgba(74,222,128,.85)', '#14532d', 1); hrect(9, -2.5, 2.5, 5, '#a16207'); hrect(-6, -3, 6, 2, 'rgba(255,255,255,.6)'); ctx.restore(); break;
+    }
+    case 'gfire': {   // bola de fuego verde del Lich: llamas que ondean, cola de chispas y núcleo blanco
+      const wob = Math.sin(game.t * 28 + b.x * 0.05) * 3, R = b.r * 1.3;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let k = 1; k <= 4; k++) { ctx.fillStyle = `rgba(22,163,74,${0.35 - k * 0.06})`; circle(x - Math.cos(a) * k * 7 + Math.sin(game.t * 20 + k) * 2, y - Math.sin(a) * k * 7 + wob * 0.4, R * (1 - k * 0.15)); ctx.fill(); }
+      ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = 'rgba(74,222,128,.75)'; ctx.beginPath(); ctx.moveTo(R, 0); for (let k = 0; k <= 8; k++) { const aa = Math.PI / 2 + k * Math.PI / 8, rr = R * (k % 2 ? 1.0 : 1.5 + 0.3 * Math.sin(game.t * 30 + k)); ctx.lineTo(Math.cos(aa) * rr - (k % 2 ? 0 : R * 0.4), Math.sin(aa) * rr); } ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#86efac'; circle(0, 0, R * 0.75); ctx.fill(); ctx.fillStyle = '#f0fdf4'; circle(R * 0.15, 0, R * 0.38); ctx.fill();
+      ctx.restore(); if (Math.random() < 0.4) particles.push({ x: b.x, y: b.y, vx: rand(-30, 30), vy: rand(-50, -10), t: 0, life: 0.35, color: '#4ade80', size: 3 }); break;
+    }
     case 'fireball': {
       const wob = Math.sin(game.t * 30 + b.x * 0.05) * 3;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2328,7 +2348,7 @@ function render() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   if (players.some(q => q.sande > 0 && !q.dead)) { ctx.globalAlpha = 0.1; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
-  if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.timeStop > 0) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (ultBuff('concert')) {   // luces de escenario
     const col = FRETS[Math.floor(game.t / beatLen()) % 5];
@@ -2780,7 +2800,7 @@ function drawHud() {
     if (c.id === 'gunter') { f = P.orga > 0 ? P.orga / (12 + (P.orgaLong || 0)) : 0; col = '#34d399'; tx = P.orga > 0 ? `ORGALORG ${P.orga.toFixed(1)} s` : 'Wenk'; }
     if (c.id === 'tron') { f = P.cycle > 0 ? P.cycle / (9 + (P.cycleLong || 0)) : 0; col = '#22d3ee'; tx = P.cycle > 0 ? `Moto de luz ${P.cycle.toFixed(1)} s` : 'Fin de línea'; }
     if (c.id === 'dio') { f = P.za > 0 ? P.za / (5 + (P.zaLong || 0)) : 0; col = '#facc15'; tx = P.za > 0 ? `Tiempo parado ${P.za.toFixed(1)} s` : 'Cada golpe te cura'; }
-    if (c.id === 'capitan') { f = P.titan > 0 ? P.titan / 15 : 0; col = '#fde047'; tx = P.titan > 0 ? `¡Titán! ${P.titan.toFixed(1)} s · Espacio: rugido` : 'Ganchos y hojas'; }
+    if (c.id === 'capitan') { f = P.titan > 0 ? P.titan / 15 : 0; col = '#fde047'; tx = P.titan > 0 ? `¡Titán! ${P.titan.toFixed(1)} s · Espacio: agarrar y lanzar` : 'Ganchos y hojas'; }
     if (c.id === 'claude') { f = P.think > 0 ? P.think / (10 + (P.thinkLong || 0)) : 1; col = '#d97757'; tx = P.think > 0 ? `Pensando a fondo ${P.think.toFixed(1)} s` : 'Siguiente herramienta: ' + ['Búsqueda web', 'Ejecutar código', 'Editar', 'Crear artefacto'][P.toolI || 0]; }
     if (c.id === 'chatgpt') { f = P.voice > 0 ? P.voice / 8 : 0; col = '#10a37f'; tx = P.voice > 0 ? `Modo voz ${P.voice.toFixed(1)} s` : 'Escribiendo…'; }
     if (c.id === 'duo') { f = Math.min(1, (P.streak || 0) / 60); col = P.angryDuo > 0 ? '#ef4444' : '#f97316'; tx = (P.angryDuo > 0 ? `¡FURIOSO! ${P.angryDuo.toFixed(1)} s · ` : '') + `🔥 Racha ${P.streak || 0} · +${Math.round(Math.min(P.streakKeep ? 100 : 60, (P.streak || 0) * (P.streakPow || 1)))} % de daño`; }
