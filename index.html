@@ -2592,7 +2592,7 @@ function runCoins() {
   const mm = { jefes: 1.3, horda: 1.25, caos: 1.25, diario: game.dailyFirst ? 2 : 1 }[game.mode] || 1;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins * mm);
 }
-const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'aleatorio'];
+const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'jurasico', 'aleatorio'];
 if (OPT.map && !BIOME_KEYS.includes(OPT.map)) OPT.map = 'bosque';
 const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
 // miniatura de un mapa: se genera aparte (sin tocar el mapa actual) y se guarda
@@ -2610,6 +2610,7 @@ function mapThumb(k) {
     for (let i = 0; i < 18; i++) { const x = rn() * S, y = rn() * S, r = 10 + rn() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r), col = i % 2 ? B.patches[0] : B.patches[1]; gr.addColorStop(0, `rgba(${col},.6)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
     if (k === 'coliseo') { g.fillStyle = '#5b4a3a'; g.fillRect(0, 0, S, S); g.fillStyle = '#c9a66b'; g.beginPath(); g.arc(COLI.x * sc, COLI.y * sc, COLI.R * sc, 0, TAU); g.fill(); g.strokeStyle = '#d6d3d1'; g.lineWidth = 3; g.stroke(); }
     if (k === 'shibuya') { g.fillStyle = '#2a2c31'; g.fillRect(0, 0, S, S); g.fillStyle = '#3f3f46'; g.fillRect(0, SHIB_TRACK.y0 * sc, S, (SHIB_TRACK.y1 - SHIB_TRACK.y0) * sc); g.fillStyle = 'rgba(248,250,252,.7)'; g.fillRect(1250 * sc, 1250 * sc, 700 * sc, 700 * sc); }
+    if (k === 'jurasico') { g.fillStyle = '#2f5a2a'; g.fillRect(0, 0, S, S); g.strokeStyle = '#facc15'; g.lineWidth = 2; for (const pen of [JP.rex, JP.rap]) g.strokeRect(pen.x * sc, pen.y * sc, pen.w * sc, pen.h * sc); g.fillStyle = '#a16207'; g.fillRect(1330 * sc, 1120 * sc, 540 * sc, 260 * sc); }
     if (k === 'namek') { g.fillStyle = '#1d6b5c'; g.fillRect(0, 0, S, S); for (const q of NAMEK_ISL) { g.fillStyle = '#5fbf6a'; g.beginPath(); g.arc(q.x * sc, q.y * sc, q.r * sc, 0, TAU); g.fill(); } }
     if (k === 'tren') { g.fillStyle = '#4d7c34'; g.fillRect(0, 0, S, S); g.fillStyle = '#6b6259'; g.fillRect((TRAIN.x0 - 110) * sc, 0, (TRAIN.x1 - TRAIN.x0 + 220) * sc, S); for (const w of TRAIN_W) { g.fillStyle = '#334155'; g.fillRect(TRAIN.x0 * sc, w.y0 * sc, (TRAIN.x1 - TRAIN.x0) * sc, (w.y1 - w.y0) * sc); } g.fillStyle = '#3b82f6'; g.beginPath(); g.moveTo(TRAIN.x0 * sc, (TRAIN.y0 + 120) * sc); g.quadraticCurveTo(1600 * sc, (TRAIN.y0 - 260) * sc, TRAIN.x1 * sc, (TRAIN.y0 + 120) * sc); g.fill(); }
     if (k === 'barco') { g.fillStyle = '#082030'; g.fillRect(0, 0, S, S); g.fillStyle = '#7c5530'; g.beginPath(); g.ellipse(SHIP.x * sc, SHIP.y * sc, SHIP.a * sc, SHIP.b * sc, 0, 0, TAU); g.fill(); g.strokeStyle = '#3f2a14'; g.lineWidth = 3; g.stroke(); }
@@ -7686,7 +7687,7 @@ function travelTo(to) {
 }
 function propsMsg(travel) {
   const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
-    w: (mapDoors.length ? baseWalls : mapWalls).map(w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; }), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
+    w: (mapDoors.length ? baseWalls : mapWalls).map(w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; }), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
   if (travel) m.travel = 1;
   return m;
 }
@@ -8844,6 +8845,8 @@ const BIOMES = {
                 dark: 0.55, mote: 'rain', boat: true, noBoulders: true, props: {}, rock: ['#57534e', '#44403c', '#78716c'] },
   hogwarts:   { name: 'Colegio de magia', grade: 'rgba(255,190,110,.3)', base: '#3a3631', patches: ['70,64,58', '52,48,44'], grass: ['rgba(90,84,76,.2)', 'rgba(60,56,50,.2)'], pebble: ['#45403a', '#4f4943'], cracks: 'rgba(0,0,0,.35)',
                 dark: 0.5, mote: 'dust', castle: true, size: 4000, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+  jurasico:   { name: 'Parque jurásico', grade: 'rgba(80,160,90,.3)', base: '#2f5a2a', patches: ['56,100,46', '40,78,36'], grass: ['rgba(110,170,80,.35)', 'rgba(80,140,60,.35)'], pebble: ['#4a6b3a', '#3d5c30'], cracks: 'rgba(0,0,0,.2)',
+                dark: 0.2, mote: 'firefly', jurassic: true, noBoulders: true, props: {}, rock: ['#6b7280', '#57534e', '#78716c'] },
   coliseo:    { name: 'Coliseo romano', grade: 'rgba(255,200,120,.3)', base: '#8a6b45', patches: ['170,135,90', '140,110,70'], grass: ['rgba(120,90,50,.25)', 'rgba(150,120,70,.25)'], pebble: ['#9c7b52', '#7a5c38'], cracks: 'rgba(60,40,20,.25)',
                 dark: 0.15, mote: 'sand', colosseum: true, noBoulders: true, props: {}, rock: ['#a8a29e', '#78716c', '#d6d3d1'] },
   shibuya:    { name: 'Shibuya', grade: 'rgba(120,80,220,.35)', base: '#24262c', patches: ['44,46,54', '34,36,42'], grass: ['rgba(80,80,90,.15)', 'rgba(60,60,70,.15)'], pebble: ['#30333a', '#3a3d44'], cracks: 'rgba(0,0,0,.4)',
@@ -9100,7 +9103,76 @@ function genNamek() {
   for (let t = 0; t < 600 && NAMEK_ISL.length < 17; t++) { const r = rand(170, 300), x = rand(r + 80, 3200 - r - 80), y = rand(r + 80, 3200 - r - 80); if (NAMEK_ISL.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r + 90)) continue; NAMEK_ISL.push({ x, y, r, seed: Math.random() * 10 }); }
 }
 function onIsland(x, y, m) { for (const q of NAMEK_ISL) if ((x - q.x) ** 2 + (y - q.y) ** 2 < (q.r - (m || 0)) ** 2) return true; return false; }
+
+// ---------- Parque jurásico: vallas eléctricas, apagones, raptores y un T-Rex que solo ve lo que se mueve
+const JP = { rex: { x: 2050, y: 250, w: 950, h: 750, gate: 'bottom' }, rap: { x: 220, y: 2280, w: 640, h: 620, gate: 'top' } };
+function genJurassic() {
+  mapWalls = []; mapDoors = [];
+  const T = 16;
+  for (const pen of [JP.rex, JP.rap]) {
+    const gx = pen.x + pen.w / 2, gap = pen === JP.rex ? 200 : 140;
+    mapWalls.push({ x: pen.x, y: pen.y, w: pen.w, h: T, fence: true }, { x: pen.x, y: pen.y, w: T, h: pen.h, fence: true }, { x: pen.x + pen.w - T, y: pen.y, w: T, h: pen.h, fence: true });
+    const yb = pen.gate === 'bottom' ? pen.y + pen.h - T : pen.y;
+    if (pen.gate === 'top') mapWalls.splice(mapWalls.length - 3, 1);   // la de arriba lleva la puerta
+    mapWalls.push({ x: pen.x, y: yb, w: gx - gap / 2 - pen.x, h: T, fence: true }, { x: gx + gap / 2, y: yb, w: pen.x + pen.w - gx - gap / 2, h: T, fence: true });
+    if (pen.gate === 'top') mapWalls.push({ x: pen.x, y: pen.y + pen.h - T, w: pen.w, h: T, fence: true });
+  }
+  mapWalls.push({ x: 1330, y: 1120, w: 540, h: 260, visitor: true });   // centro de visitantes
+  baseWalls = mapWalls.slice();
+}
+function fenceNear(x, y, r) { for (const w of mapWalls) if (w.fence && x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return w; return null; }
+function jurassicEvents(dt) {
+  if (game.jpProps !== props) { game.jpProps = props; game.power = undefined; game.trex = null; }
+  if (game.phase === 'boss') return;
+  if (game.power === undefined) { game.power = 1; game.outT = 30; }
+  game.outT -= dt;
+  if (game.power && game.outT <= 0) {   // ¡apagón!: las vallas se apagan y escapan los dinosaurios
+    game.power = 0; game.outT = 15; banner('¡Fallo eléctrico!', 'Las vallas se han apagado… algo se ha escapado'); sfx('zap'); game.flash = 0.2;
+    later(2.5, () => { if (curBiome !== 'jurasico') return; game.trex = { x: JP.rex.x + JP.rex.w / 2, y: JP.rex.y + JP.rex.h - 60, ang: Math.PI / 2, t: 14, step: 0, tgt: null, roar: 1.5 }; banner('¡T-REX!', 'Solo ve lo que se mueve: ¡quédate quieto!'); game.shake = 18; sfx('ult', 'broly'); });
+    if ((game.wave || 1) >= 3) later(4, () => { if (curBiome !== 'jurasico') return; const gx = JP.rap.x + JP.rap.w / 2, gy = JP.rap.y - 30, n = 2 + Math.floor((game.wave || 1) / 4);
+      for (let k = 0; k < n; k++) { const e = spawnEnemy('corredor', { x: gx + rand(-50, 50), y: gy - k * 20 }); e.raptor = true; e.elite = true; e.r = 15; e.hp = e.maxHp = e.maxHp * 3.5; e.speed *= 1.35; e.dmg = Math.round(e.dmg * 1.5); }
+      banner('¡Raptores sueltos!', 'Cazan en grupo'); });
+  } else if (!game.power && game.outT <= 0) { game.power = 1; game.outT = rand(35, 45); banner('Energía restablecida', 'Las vallas vuelven a dar descargas'); sfx('ready'); }
+  if (game.power) {   // las vallas electrificadas dan descargas a los enemigos que se pegan a ellas
+    game.zapT = (game.zapT || 0) - dt; if (game.zapT <= 0) { game.zapT = 0.35; for (const e of enemies) if (!e.dead && fenceNear(e.x, e.y, e.r + 6)) { asP(me, () => damageEnemy(e, 14 + game.wave * 2, true)); stun(e, 0.3); for (let k = 0; k < 3; k++) particles.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), vx: rand(-80, 80), vy: rand(-80, 80), t: 0, life: 0.25, color: '#fde047', size: 3 }); } }
+  }
+  const R = game.trex;
+  if (R) {   // el T-Rex: persigue lo más cercano que se mueva; si te quedas quieto no te ve
+    R.t -= dt; if (R.roar > 0) R.roar -= dt;
+    const leaving = R.t <= 0, cand = [];
+    if (!leaving) { for (const Q of players) if (!Q.dead && Q.moving) cand.push(Q); for (const e of enemies) if (!e.dead && !(e.stun > 0) && !(e.frozen > 0)) cand.push(e); }
+    let best = null, bd = 1e12; for (const o of cand) { const d = d2(o.x, o.y, R.x, R.y); if (d < bd && d < 900 * 900) { bd = d; best = o; } }
+    R.tgt = best; const tx = leaving ? JP.rex.x + JP.rex.w / 2 : best ? best.x : R.x + Math.cos(R.ang) * 100, ty = leaving ? JP.rex.y + JP.rex.h / 2 : best ? best.y : R.y + Math.sin(R.ang) * 100;
+    const want = Math.atan2(ty - R.y, tx - R.x); R.ang += clamp(angDiff(want, R.ang), -2.2 * dt, 2.2 * dt);
+    const sp = R.roar > 0 ? 0 : best || leaving ? 250 : 90; R.x = clamp(R.x + Math.cos(R.ang) * sp * dt, 40, WORLD.w - 40); R.y = clamp(R.y + Math.sin(R.ang) * sp * dt, 40, WORLD.h - 40);
+    R.step += dt * sp / 40; if (sp > 0 && Math.floor(R.step) !== R.lastStep) { R.lastStep = Math.floor(R.step); game.shake = Math.max(game.shake, 3); }
+    const hx = R.x + Math.cos(R.ang) * 70, hy = R.y + Math.sin(R.ang) * 70; R.bite = Math.max(0, (R.bite || 0) - dt);
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, hx, hy) < (e.r + 40) ** 2) { R.bite = 0.3; if (e.type === 'jefe') { if (!(e.rexCd > game.t)) { e.rexCd = game.t + 1; asP(me, () => damageEnemy(e, 250, true)); } } else asP(me, () => killEnemy(e)); }
+    for (const Q of players) if (!Q.dead && Q.moving && !(Q.rexCd > game.t) && d2(Q.x, Q.y, hx, hy) < (Q.r + 38) ** 2) { Q.rexCd = game.t + 1.2; R.bite = 0.3; withPlayer(Q, () => { if (!invulnerable()) { hurt(35 + game.wave * 2); P.x = clamp(P.x + Math.cos(R.ang) * 120, 20, WORLD.w - 20); P.y = clamp(P.y + Math.sin(R.ang) * 120, 20, WORLD.h - 20); } }); }
+    if (leaving && d2(R.x, R.y, JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h / 2) < 120 * 120) game.trex = null;
+  }
+}
+function drawTrex(cx, cy) {
+  const R = game.trex; if (!R || curBiome !== 'jurasico') return;
+  const x = R.x - cx, y = R.y - cy; if (x < -200 || y < -200 || x > VW + 200 || y > VH + 200) { }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(R.ang); const wob = Math.sin(R.step * Math.PI) * 0.15, jaw = R.bite > 0 || R.roar > 0 ? 0.5 : 0.12;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(8, 10, 95, 40, 0, 0, TAU); ctx.fill();
+  for (const s2 of [-1, 1]) { const st = Math.sin(R.step * Math.PI + (s2 > 0 ? 0 : Math.PI)) * 14; hell(-6 + st, s2 * 28, 20, 10, 0, '#4d5b3a', '#2a3320', 2); hpoly([[10 + st, s2 * 30], [20 + st, s2 * 26], [20 + st, s2 * 34]], '#d6d3d1'); }   // patas
+  ctx.save(); ctx.rotate(wob); hpoly([[-30, -18], [-125, -4], [-135, 0], [-125, 4], [-30, 18]], '#5b6b45', '#2a3320', 2); ctx.restore();   // cola
+  hell(0, 0, 50, 30, 0, '#5b6b45', '#2a3320', 2.5); for (let k = 0; k < 5; k++) hell(-30 + k * 14, 0, 4, 22, 0, 'rgba(42,51,32,.35)');   // cuerpo con rayas
+  for (const s2 of [-1, 1]) hpoly([[34, s2 * 16], [44, s2 * 24], [40, s2 * 14]], '#4d5b3a', '#2a3320', 1);   // bracitos
+  ctx.save(); ctx.translate(48, 0); hell(18, 0, 30, 20, 0, '#5b6b45', '#2a3320', 2.5);   // cabeza
+  hpoly([[30, -16 - jaw * 14], [62, -8 - jaw * 18], [62, -2], [30, -2]], '#5b6b45', '#2a3320', 2); hpoly([[30, 16 + jaw * 14], [60, 8 + jaw * 18], [60, 2], [30, 2]], '#4d5b3a', '#2a3320', 2);   // mandíbulas
+  ctx.fillStyle = '#f8fafc'; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(36 + k * 5, -3 - jaw * 4); ctx.lineTo(38 + k * 5, 2 - jaw * 4); ctx.lineTo(40 + k * 5, -3 - jaw * 4); ctx.fill(); ctx.beginPath(); ctx.moveTo(36 + k * 5, 3 + jaw * 4); ctx.lineTo(38 + k * 5, -2 + jaw * 4); ctx.lineTo(40 + k * 5, 3 + jaw * 4); ctx.fill(); }
+  for (const s2 of [-1, 1]) { hcirc(22, s2 * 13, 4, '#fde047', '#111', 1); hcirc(23, s2 * 13, 1.6, '#111'); }
+  ctx.restore();
+  if (R.roar > 0) { ctx.strokeStyle = `rgba(255,255,255,${R.roar / 1.5 * 0.6})`; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(110, 0, 30 + k * 30 + (1.5 - R.roar) * 60, -0.7, 0.7); ctx.stroke(); } }
+  ctx.restore();
+  // a quién está mirando: un ojo rojo encima
+  if (R.tgt && players.includes(R.tgt)) { const T = R.tgt, tx = T.x - cx, ty = T.y - cy - T.r - 30; ctx.save(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(tx, ty, 12, 7, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(tx, ty, 2.5, 6, 0, 0, TAU); ctx.fill(); ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fca5a5'; ctx.fillText('¡Te ve! Quédate quieto', tx, ty - 12); ctx.restore(); }
+}
 function newMapsEvents(dt) {
+  if (curBiome === 'jurasico') jurassicEvents(dt);
   if (curBiome === 'coliseo') {
     // el muro de la arena: nadie sale; los enemigos entran por las puertas
     for (const o of players.concat(enemies)) { if (o.dead || o.flight) continue; const dx = o.x - COLI.x, dy = o.y - COLI.y, d = Math.hypot(dx, dy) || 1, R = COLI.R - (o.r || 12); if (d > R) { o.x = COLI.x + dx / d * R; o.y = COLI.y + dy / d * R; } }
@@ -9198,6 +9270,13 @@ function drawNewMapFloor(cx, cy) {
     ctx.fillStyle = '#e7e5e4'; ctx.fillRect(cx, cy, VW, VH); ctx.fillStyle = 'rgba(0,0,0,.05)'; for (let x = Math.floor(cx / 80) * 80; x < cx + VW; x += 80) for (let y = Math.floor(cy / 80) * 80; y < cy + VH; y += 80) if (((x + y) / 80) % 2 === 0) ctx.fillRect(x, y, 80, 80);   // baldosas
     for (let i = 0; i < 8; i++) { const x = 360 + i * 330 + 35; ctx.fillStyle = '#1d4ed8'; ctx.fillRect(x - 40, 1430, 80, 44); ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), x, 1462); }   // carteles de pasillo
   }
+  if (curBiome === 'jurasico') {
+    ctx.strokeStyle = '#8b6b43'; ctx.lineWidth = 90; ctx.lineCap = 'round'; ctx.lineJoin = 'round';   // caminos de tierra
+    ctx.beginPath(); ctx.moveTo(1600, 1400); ctx.lineTo(1600, 2000); ctx.lineTo(2500, 2400); ctx.lineTo(2500, 1100); ctx.lineTo(JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h + 60); ctx.moveTo(1600, 2000); ctx.lineTo(800, 2200); ctx.lineTo(JP.rap.x + JP.rap.w / 2, JP.rap.y - 60); ctx.moveTo(1600, 1400); ctx.lineTo(700, 900); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 8; ctx.setLineDash([20, 26]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
+    for (const pen of [JP.rex, JP.rap]) { ctx.fillStyle = 'rgba(20,40,16,.35)'; ctx.fillRect(pen.x, pen.y, pen.w, pen.h); }
+    ctx.fillStyle = 'rgba(253,224,71,.9)'; ctx.font = 'bold 26px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PELIGRO · T-REX', JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h + 110); ctx.fillText('RAPTORES', JP.rap.x + JP.rap.w / 2, JP.rap.y - 100);
+  }
   if (curBiome === 'namek') {
     ctx.fillStyle = '#1d6b5c'; ctx.fillRect(cx, cy, VW, VH);
     ctx.strokeStyle = 'rgba(167,243,208,.18)'; ctx.lineWidth = 3; for (let y = Math.floor(cy / 70) * 70; y < cy + VH; y += 70) { ctx.beginPath(); for (let x = cx; x < cx + VW + 40; x += 40) ctx.lineTo(x, y + Math.sin(x * 0.015 + game.t * 1.5 + y) * 8); ctx.stroke(); }
@@ -9209,6 +9288,7 @@ function drawNewMapFloor(cx, cy) {
   ctx.restore();
 }
 function drawNewMapSky(cx, cy) {
+  drawTrex(cx, cy);
   if (curBiome === 'shibuya') { const J = game.jr; if (J && J.warn <= 0) {   // el tren pasando por la vía elevada
     const xa = J.dir > 0 ? J.x - 1400 : J.x; ctx.save(); ctx.translate(-cx, -cy);
     for (let k = 0; k < 7; k++) { const x = xa + k * 200; ctx.fillStyle = '#d1d5db'; ctx.fillRect(x, SHIB_TRACK.y0 + 8, 190, SHIB_TRACK.y1 - SHIB_TRACK.y0 - 16); ctx.fillStyle = '#16a34a'; ctx.fillRect(x, SHIB_TRACK.y0 + 8, 190, 14); ctx.fillRect(x, SHIB_TRACK.y1 - 22, 190, 14); ctx.fillStyle = '#9ca3af'; for (let j = x + 20; j < x + 180; j += 40) ctx.fillRect(j, SHIB_TRACK.y0 + 40, 20, 60); }
@@ -9632,6 +9712,10 @@ const ERA_EXTRA = {
   destruccion(K) { K.ring('rubble', 800, 800, 260, 7, { safe: 0 }); K.put('wreck', 560, 1000, { safe: 0, rot: 0.6 }); K.put('barrelfire', 1050, 560, { safe: 0 }); K.put('crater', 1000, 1050, { safe: 0 }); },
 };
 const LAYOUTS = {
+  jurasico(K) {
+    for (const st of K.sites(330, 140, 520)) { const inPen = [JP.rex, JP.rap].some(p => st.x > p.x && st.x < p.x + p.w && st.y > p.y && st.y < p.y + p.h), r = Math.random();
+      if (r < 0.45) K.blob('tree', st.x, st.y, 160, 3 + Math.floor(Math.random() * 3), { sep: 70 }); else if (r < 0.75) K.blob('fern', st.x, st.y, 140, 4, { sep: 25 }); else if (r < 0.85 && !inPen) K.put('scar', st.x, st.y, { rot: Math.random() * TAU, v: 3 }); else if (inPen) K.put('bones', st.x, st.y); }
+  },
   coliseo(K) { for (let k = 0; k < 16; k++) { const a = k * TAU / 16; K.put('column', COLI.x + Math.cos(a) * 1120, COLI.y + Math.sin(a) * 1120, { safe: 0 }); } K.ring('barrel', COLI.x, COLI.y, 360, 6, { safe: 0 }); },
   shibuya(K) { for (const st of K.sites(260, 140, 600)) { const r = Math.random(); if (r < 0.35) K.put('slamp', st.x, st.y); else if (r < 0.6) K.put('scar', st.x, st.y, { rot: Math.random() < 0.5 ? 0 : Math.PI / 2 }); else if (r < 0.75) K.put('plant', st.x, st.y); }
     K.put('metro', 500, 1600, { safe: 0 }); K.put('metro', 2700, 1600, { safe: 0 }); },
@@ -9957,6 +10041,7 @@ function genProps() {
   if (BB.shibuya) genShibuya();
   if (BB.market) genMarket();
   if (BB.namek) genNamek();
+  if (BB.jurassic) genJurassic();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
     const T = 18; mapWalls.push({ x: 1000, y: 320, w: 580, h: T, arena: true }, { x: 1562, y: 320, w: T, h: 470, arena: true }, { x: 1000, y: 320, w: T, h: 470, arena: true });   // abierta por abajo
@@ -10746,6 +10831,18 @@ function drawMapWalls(cx, cy) {
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x, y + w.h - 10, w.w, 4);
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x, y + w.h, w.w, 16);
       continue;
+    }
+    if (w.fence) {   // valla eléctrica: postes y cables (con chispas si hay corriente)
+      const on = game.power !== 0, horiz = w.w > w.h, L = horiz ? w.w : w.h;
+      ctx.strokeStyle = on ? 'rgba(253,224,71,.25)' : 'rgba(0,0,0,0)'; ctx.lineWidth = 14; if (on) { ctx.beginPath(); if (horiz) { ctx.moveTo(x, y + w.h / 2); ctx.lineTo(x + w.w, y + w.h / 2); } else { ctx.moveTo(x + w.w / 2, y); ctx.lineTo(x + w.w / 2, y + w.h); } ctx.stroke(); }
+      ctx.strokeStyle = on ? '#e5e7eb' : '#6b7280'; ctx.lineWidth = 1.5; for (const o of [3, 8, 13]) { ctx.beginPath(); if (horiz) { ctx.moveTo(x, y + o); ctx.lineTo(x + w.w, y + o); } else { ctx.moveTo(x + o, y); ctx.lineTo(x + o, y + w.h); } ctx.stroke(); }
+      for (let k = 0; k <= L; k += 80) { const px = horiz ? x + k : x + w.w / 2, py = horiz ? y + w.h / 2 : y + k; hrect(px - 7, py - 7, 14, 14, '#4b5563', '#111827', 1.5, 2); if (on && Math.random() < 0.05) { ctx.fillStyle = '#fde047'; circle(px + rand(-6, 6), py + rand(-6, 6), 2.5); ctx.fill(); } }
+      continue;
+    }
+    if (w.visitor) {   // centro de visitantes: tejado de paja con el letrero
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 12, y + 16, w.w, w.h); ctx.fillStyle = '#a16207'; ctx.fillRect(x, y, w.w, w.h); ctx.fillStyle = '#ca8a04'; for (let k = 0; k < w.w; k += 30) ctx.fillRect(x + k, y, 14, w.h);
+      ctx.fillStyle = '#78350f'; ctx.fillRect(x, y + w.h / 2 - 6, w.w, 12); hrect(x + w.w / 2 - 130, y + w.h + 6, 260, 40, '#111827', '#facc15', 3, 6);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 18px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PARQUE JURÁSICO', x + w.w / 2, y + w.h + 32); continue;
     }
     if (w.bld) {   // edificio de Shibuya visto desde arriba: azotea con neones de colores
       ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x + 10, y + 14, w.w, w.h);
@@ -11822,6 +11919,7 @@ function drawEnemy(e, cx, cy) {
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   ctx.restore();
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; circle(x, y, r + 3); ctx.stroke(); }
+  if (e.raptor) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
   if (e.lion) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
   if (e.frameT > 0) {   // congelado dentro de un fotograma
     ctx.save(); const w = r * 2.6, h = r * 3, g2 = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2); g2.addColorStop(0, 'rgba(224,242,254,.55)'); g2.addColorStop(0.5, 'rgba(125,211,252,.22)'); g2.addColorStop(1, 'rgba(186,230,253,.5)');
@@ -15496,6 +15594,8 @@ function netSnapshot(g, F) {
     k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2)] : null,
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
+    mev: { pw: game.power, tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
+      jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
@@ -15646,6 +15746,11 @@ function netApply(sn) {
   game.lobby = !!sn.lb; net.hostMap = sn.lm; game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
   if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
+  if (sn.mev) { const M = sn.mev; game.power = M.pw; game.cheer = M.ch;
+    game.trex = M.tr ? { x: M.tr[0], y: M.tr[1], ang: M.tr[2], step: M.tr[3], bite: M.tr[4], roar: M.tr[5], tgt: M.tr[6] >= 0 ? players.find(q => q.idx === M.tr[6]) : null } : null;
+    game.jr = M.jr ? { x: M.jr[0], dir: M.jr[1], warn: M.jr[2] } : null;
+    if (M.ct) { if (!game.ctraps || game.ctraps.length !== M.ct.length) { game.ctraps = []; for (let k = 0; k < M.ct.length; k++) { const a = k * TAU / 10 + 0.3, rr = k % 2 ? 520 : 900; game.ctraps.push({ x: COLI.x + Math.cos(a) * rr, y: COLI.y + Math.sin(a) * rr, st: 0 }); } } M.ct.forEach((v, i) => game.ctraps[i].st = v); } else game.ctraps = null;
+    game.carts = M.ca ? M.ca.map(c => ({ x: c[0], y: c[1], a: c[2] })) : null; }
   game.boss = sn.bo ? { name: sn.bo[0], hp: sn.bo[1], maxHp: sn.bo[2], dead: false } : null;
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4], tva: sn.po[5], era: sn.po[6] } : null;
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
