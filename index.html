@@ -2648,7 +2648,7 @@ function runCoins() {
   const mm = { jefes: 1.3, horda: 1.25, caos: 1.25, diario: game.dailyFirst ? 2 : 1 }[game.mode] || 1;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins * mm);
 }
-const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'jurasico', 'aleatorio'];
+const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'jurasico', 'camping', 'aleatorio'];
 if (OPT.map && !BIOME_KEYS.includes(OPT.map)) OPT.map = 'bosque';
 const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
 // miniatura de un mapa: se genera aparte (sin tocar el mapa actual) y se guarda
@@ -2666,6 +2666,7 @@ function mapThumb(k) {
     for (let i = 0; i < 18; i++) { const x = rn() * S, y = rn() * S, r = 10 + rn() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r), col = i % 2 ? B.patches[0] : B.patches[1]; gr.addColorStop(0, `rgba(${col},.6)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
     if (k === 'coliseo') { g.fillStyle = '#5b4a3a'; g.fillRect(0, 0, S, S); g.fillStyle = '#c9a66b'; g.beginPath(); g.arc(COLI.x * sc, COLI.y * sc, COLI.R * sc, 0, TAU); g.fill(); g.strokeStyle = '#d6d3d1'; g.lineWidth = 3; g.stroke(); }
     if (k === 'shibuya') { g.fillStyle = '#2a2c31'; g.fillRect(0, 0, S, S); g.fillStyle = '#3f3f46'; g.fillRect(0, SHIB_TRACK.y0 * sc, S, (SHIB_TRACK.y1 - SHIB_TRACK.y0) * sc); g.fillStyle = 'rgba(248,250,252,.7)'; g.fillRect(1250 * sc, 1250 * sc, 700 * sc, 700 * sc); }
+    if (k === 'camping') { g.fillStyle = '#16233a'; g.fillRect(0, 0, S, S); g.fillStyle = 'rgba(255,236,170,.5)'; g.beginPath(); g.moveTo(S / 2, S / 2); g.arc(S / 2, S / 2, S * 0.45, -0.5, 0.5); g.fill(); g.fillStyle = '#f97316'; g.beginPath(); g.arc(S * 0.3, S * 0.7, 5, 0, TAU); g.fill(); }
     if (k === 'jurasico') { g.fillStyle = '#2f5a2a'; g.fillRect(0, 0, S, S); g.strokeStyle = '#facc15'; g.lineWidth = 2; for (const pen of [JP.rex, JP.rap]) g.strokeRect(pen.x * sc, pen.y * sc, pen.w * sc, pen.h * sc); g.fillStyle = '#a16207'; g.fillRect(1330 * sc, 1120 * sc, 540 * sc, 260 * sc); }
     if (k === 'namek') { g.fillStyle = '#1d6b5c'; g.fillRect(0, 0, S, S); for (const q of NAMEK_ISL) { g.fillStyle = '#5fbf6a'; g.beginPath(); g.arc(q.x * sc, q.y * sc, q.r * sc, 0, TAU); g.fill(); } }
     if (k === 'tren') { g.fillStyle = '#4d7c34'; g.fillRect(0, 0, S, S); g.fillStyle = '#6b6259'; g.fillRect((TRAIN.x0 - 110) * sc, 0, (TRAIN.x1 - TRAIN.x0 + 220) * sc, S); for (const w of TRAIN_W) { g.fillStyle = '#334155'; g.fillRect(TRAIN.x0 * sc, w.y0 * sc, (TRAIN.x1 - TRAIN.x0) * sc, (w.y1 - w.y0) * sc); } g.fillStyle = '#3b82f6'; g.beginPath(); g.moveTo(TRAIN.x0 * sc, (TRAIN.y0 + 120) * sc); g.quadraticCurveTo(1600 * sc, (TRAIN.y0 - 260) * sc, TRAIN.x1 * sc, (TRAIN.y0 + 120) * sc); g.fill(); }
@@ -3465,7 +3466,8 @@ function updateCam(dt) {
   const ty = VH >= WORLD.h ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, 0, WORLD.h - VH);
   if (!dt) { cam.x = tx; cam.y = ty; return; }
   const k = 1 - Math.exp(-dt * 12);      // la cámara sigue al jugador con suavidad
-  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  const lean = curBiome === 'barco' && game ? (game.tilt || 0) * 130 : 0;   // con el barco inclinado, la cámara cae hacia ese lado
+  cam.x += (tx + lean - cam.x) * k; cam.y += (ty - cam.y) * k;
 }
 function mouseWorld() { return { x: mouse.x + cam.x, y: mouse.y + cam.y }; }
 function onScreen(e, pad) { pad = pad || 40; return e.x > cam.x - pad && e.x < cam.x + VW + pad && e.y > cam.y - pad && e.y < cam.y + VH + pad; }
@@ -9140,6 +9142,8 @@ const BIOMES = {
                 dark: 0.55, mote: 'rain', boat: true, noBoulders: true, props: {}, rock: ['#57534e', '#44403c', '#78716c'] },
   hogwarts:   { name: 'Colegio de magia', grade: 'rgba(255,190,110,.3)', base: '#3a3631', patches: ['70,64,58', '52,48,44'], grass: ['rgba(90,84,76,.2)', 'rgba(60,56,50,.2)'], pebble: ['#45403a', '#4f4943'], cracks: 'rgba(0,0,0,.35)',
                 dark: 0.5, mote: 'dust', castle: true, size: 4000, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+  camping:    { name: 'Campamento Cristal', grade: 'rgba(90,150,110,.3)', base: '#2c4a2e', patches: ['52,92,54', '36,70,44'], grass: ['rgba(110,160,90,.35)', 'rgba(70,120,70,.35)'], pebble: ['#45603c', '#3a5434'], cracks: 'rgba(0,0,0,.2)',
+                dark: 0.15, mote: 'firefly', camping: true, noBoulders: true, props: {}, rock: ['#6b7280', '#57534e', '#78716c'] },
   jurasico:   { name: 'Parque jurásico', grade: 'rgba(80,160,90,.3)', base: '#2f5a2a', patches: ['56,100,46', '40,78,36'], grass: ['rgba(110,170,80,.35)', 'rgba(80,140,60,.35)'], pebble: ['#4a6b3a', '#3d5c30'], cracks: 'rgba(0,0,0,.2)',
                 dark: 0.2, mote: 'firefly', jurassic: true, noBoulders: true, props: {}, rock: ['#6b7280', '#57534e', '#78716c'] },
   coliseo:    { name: 'Coliseo romano', grade: 'rgba(255,200,120,.3)', base: '#8a6b45', patches: ['170,135,90', '140,110,70'], grass: ['rgba(120,90,50,.25)', 'rgba(150,120,70,.25)'], pebble: ['#9c7b52', '#7a5c38'], cracks: 'rgba(60,40,20,.25)',
@@ -9466,7 +9470,47 @@ function drawTrex(cx, cy) {
   // a quién está mirando: un ojo rojo encima
   if (R.tgt && players.includes(R.tgt)) { const T = R.tgt, tx = T.x - cx, ty = T.y - cy - T.r - 30; ctx.save(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(tx, ty, 12, 7, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(tx, ty, 2.5, 6, 0, 0, TAU); ctx.fill(); ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fca5a5'; ctx.fillText('¡Te ve! Quédate quieto', tx, ty - 12); ctx.restore(); }
 }
+// ---------- Campamento Cristal: se hace de noche cada poco y solo ves lo que alumbra tu linterna (y las hogueras)
+function campingEvents(dt) {
+  if (game.cpProps !== props) { game.cpProps = props; game.dayT = 35; game.isNight = false; game.night = 0; }
+  game.dayT -= dt;
+  if (game.dayT <= 0) {
+    if (!game.isNight) { game.isNight = true; game.dayT = 26; banner('Cae la noche…', 'Solo ves lo que alumbra tu linterna'); sfx('howl');
+      if (game.phase !== 'boss') for (let k = 0; k < 3 + Math.floor((game.wave || 1) / 3); k++) { const Q = alivePlayers()[0]; if (!Q) break; const a = Math.random() * TAU; spawnEnemy('fantasma', { x: clamp(Q.x + Math.cos(a) * 520, 30, WORLD.w - 30), y: clamp(Q.y + Math.sin(a) * 520, 30, WORLD.h - 30) }); } }
+    else { game.isNight = false; game.dayT = rand(35, 45); banner('Amanece', 'Vuelve la luz'); }
+  }
+  game.night = clamp((game.night || 0) + (game.isNight ? 1 : -1) * dt * 0.35, 0, 1);
+}
+let nightCv = null;
+function drawNight(cx, cy) {
+  const n = game.night || 0; if (curBiome !== 'camping' || n <= 0.01) return;
+  if (!nightCv) nightCv = document.createElement('canvas');
+  const w = Math.ceil(VW), h = Math.ceil(VH); if (nightCv.width !== w || nightCv.height !== h) { nightCv.width = w; nightCv.height = h; }
+  const g = nightCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(3,5,14,${0.96 * n})`; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-out';
+  for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, L = 540, a = Q.angle, hw = 0.5;
+    const cg = g.createRadialGradient(x, y, 20, x, y, L); cg.addColorStop(0, 'rgba(0,0,0,1)'); cg.addColorStop(0.7, 'rgba(0,0,0,.85)'); cg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = cg; g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - hw, a + hw); g.closePath(); g.fill();   // haz de la linterna
+    const sg = g.createRadialGradient(x, y, 10, x, y, 85); sg.addColorStop(0, 'rgba(0,0,0,.9)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(x, y, 85, 0, TAU); g.fill(); }
+  for (const o of props) { if (o.kind !== 'firepit') continue; const x = o.x - cx, y = o.y - cy; if (x < -200 || y < -200 || x > VW + 200 || y > VH + 200) continue; const R = 150 + Math.sin(game.t * 9 + o.x) * 8, fg = g.createRadialGradient(x, y, 10, x, y, R); fg.addColorStop(0, 'rgba(0,0,0,.95)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }
+  ctx.drawImage(nightCv, 0, 0, VW, VH);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';   // luz cálida de la linterna
+  for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, lg = ctx.createRadialGradient(x, y, 10, x, y, 480); lg.addColorStop(0, `rgba(255,236,170,${0.16 * n})`); lg.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 480, Q.angle - 0.5, Q.angle + 0.5); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙 Noche · apunta con el ratón para alumbrar', VW / 2, 92); ctx.textAlign = 'left';
+}
+// el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
+function drawShipTilt() {
+  const t = game.tilt || 0; if (curBiome !== 'barco' || Math.abs(t) < 0.04) return; const k = Math.min(1, Math.abs(t)), dir = Math.sign(t);
+  ctx.save();
+  const g = ctx.createLinearGradient(dir > 0 ? VW : 0, 0, dir > 0 ? 0 : VW, 0); g.addColorStop(0, `rgba(8,40,70,${0.6 * k})`); g.addColorStop(0.35, `rgba(8,40,70,${0.18 * k})`); g.addColorStop(0.7, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.08 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  ctx.strokeStyle = `rgba(224,242,254,${0.55 * k})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round';   // regueros de agua corriendo por la cubierta
+  for (let i = 0; i < 26; i++) { const ph = (game.t * (0.5 + (i % 5) * 0.12) + i * 0.137) % 1, y = (i * 97.3) % VH, x = dir > 0 ? ph * VW : (1 - ph) * VW, L = 40 + (i % 4) * 22; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * L, y + 4); ctx.stroke(); }
+  ctx.globalAlpha = 1; const ex = dir > 0 ? VW : 0;   // espuma entrando por la borda baja
+  for (let i = 0; i < 9; i++) { const y = (i + 0.5) * VH / 9, w = (50 + 40 * Math.sin(game.t * 2.2 + i * 1.7)) * k; ctx.fillStyle = `rgba(240,249,255,${0.5 * k})`; ctx.beginPath(); ctx.ellipse(ex, y, w, VH / 14, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
 function newMapsEvents(dt) {
+  if (curBiome === 'camping') campingEvents(dt);
   if (curBiome === 'jurasico') jurassicEvents(dt);
   if (curBiome === 'coliseo') {
     // el muro de la arena: nadie sale; los enemigos entran por las puertas
@@ -9583,6 +9627,7 @@ function drawNewMapFloor(cx, cy) {
   ctx.restore();
 }
 function drawNewMapSky(cx, cy) {
+  drawShipTilt(); drawNight(cx, cy);
   drawTrex(cx, cy);
   if (curBiome === 'shibuya') { const J = game.jr; if (J && J.warn <= 0) {   // el tren pasando por la vía elevada
     const xa = J.dir > 0 ? J.x - 1400 : J.x; ctx.save(); ctx.translate(-cx, -cy);
@@ -10007,6 +10052,10 @@ const ERA_EXTRA = {
   destruccion(K) { K.ring('rubble', 800, 800, 260, 7, { safe: 0 }); K.put('wreck', 560, 1000, { safe: 0, rot: 0.6 }); K.put('barrelfire', 1050, 560, { safe: 0 }); K.put('crater', 1000, 1050, { safe: 0 }); },
 };
 const LAYOUTS = {
+  camping(K) {   // cabañas, tiendas y hogueras alrededor del lago
+    K.ring('firepit', K.W / 2, K.H / 2, 300, 3, { safe: 0 }); K.ring('tent', K.W / 2, K.H / 2, 420, 6, { safe: 0 });
+    for (const st of K.sites(340, 150, 560)) { const r = Math.random(); if (r < 0.5) K.blob('tree', st.x, st.y, 170, 3 + Math.floor(Math.random() * 3), { sep: 70 }); else if (r < 0.62) { K.put('firepit', st.x, st.y); K.ring('tent', st.x, st.y, 110, 3); } else if (r < 0.72) K.put('hut', st.x, st.y); else if (r < 0.9) K.blob('bush', st.x, st.y, 120, 4, { sep: 30 }); else K.put('rock', st.x, st.y); }
+  },
   jurasico(K) {
     for (const st of K.sites(330, 140, 520)) { const inPen = [JP.rex, JP.rap].some(p => st.x > p.x && st.x < p.x + p.w && st.y > p.y && st.y < p.y + p.h), r = Math.random();
       if (r < 0.45) K.blob('tree', st.x, st.y, 160, 3 + Math.floor(Math.random() * 3), { sep: 70 }); else if (r < 0.75) K.blob('fern', st.x, st.y, 140, 4, { sep: 25 }); else if (r < 0.85 && !inPen) K.put('scar', st.x, st.y, { rot: Math.random() * TAU, v: 3 }); else if (inPen) K.put('bones', st.x, st.y); }
@@ -15199,7 +15248,7 @@ function drawAtmosphere() {   // viñeta suave y rayos de luz por encima del esc
     const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.42, VW / 2, VH / 2, Math.max(VW, VH) * 0.78); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(2,6,10,.55)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
   }
   const B = BIOMES[curBiome];
-  if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && OPT.fx !== 'bajo') {
+  if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && OPT.fx !== 'bajo' && curBiome !== 'barco' && !((game.night || 0) > 0.1 && curBiome === 'camping')) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [fx, w, ph] of [[0.78, 0.11, 0], [0.55, 0.06, 2], [0.95, 0.05, 4]]) { const x0 = VW * fx, al = 0.07 + 0.03 * Math.sin(game.t * 0.5 + ph), q = ctx.createLinearGradient(x0, 0, x0 - VW * 0.4, VH); q.addColorStop(0, `rgba(255,240,200,${al})`); q.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + VW * w, -10); ctx.lineTo(x0 + VW * w - VW * 0.48, VH + 10); ctx.lineTo(x0 - VW * 0.56, VH + 10); ctx.closePath(); ctx.fill(); }
     ctx.restore();
@@ -15955,7 +16004,7 @@ function netSnapshot(g, F) {
     k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2)] : null,
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
-    mev: { pw: game.power, tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
+    mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
@@ -16107,7 +16156,7 @@ function netApply(sn) {
   game.lobby = !!sn.lb; net.hostMap = sn.lm; game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
   if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
-  if (sn.mev) { const M = sn.mev; game.power = M.pw; game.cheer = M.ch;
+  if (sn.mev) { const M = sn.mev; game.power = M.pw; game.cheer = M.ch; game.night = M.ng || 0;
     game.trex = M.tr ? { x: M.tr[0], y: M.tr[1], ang: M.tr[2], step: M.tr[3], bite: M.tr[4], roar: M.tr[5], tgt: M.tr[6] >= 0 ? players.find(q => q.idx === M.tr[6]) : null } : null;
     game.jr = M.jr ? { x: M.jr[0], dir: M.jr[1], warn: M.jr[2] } : null;
     if (M.ct) { if (!game.ctraps || game.ctraps.length !== M.ct.length) { game.ctraps = []; for (let k = 0; k < M.ct.length; k++) { const a = k * TAU / 10 + 0.3, rr = k % 2 ? 520 : 900; game.ctraps.push({ x: COLI.x + Math.cos(a) * rr, y: COLI.y + Math.sin(a) * rr, st: 0 }); } } M.ct.forEach((v, i) => game.ctraps[i].st = v); } else game.ctraps = null;
