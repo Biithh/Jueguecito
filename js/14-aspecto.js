@@ -323,7 +323,7 @@ const HEROES = {
   espartano: { head: '#e5e7eb', suit: '#7f1d1d', line: '#57534e',
     back(g) { const r = g.r; hell(-r * 0.7, 0, r * 0.5, r * 1.05, 0, '#78350f', '#451a03', 1.2); },
     weapon(g) { const axe = g.o.axe === 'hand' || g.o.axe === undefined;
-      if (g.o.rage) { for (const s2 of [-1, 1]) { ctx.save(); ctx.translate(10, s2 * g.r * 0.7); ctx.rotate(s2 * 0.4); hrect(0, -2, 22, 4, '#f97316', '#7c2d12', 1); ctx.restore(); hhand(10, s2 * g.r * 0.7, '#e5e7eb', '#57534e', 5); } return; }
+      if (g.o.rage) { for (const s2 of [-1, 1]) { ctx.save(); ctx.translate(12, s2 * g.r * 0.75); ctx.rotate(s2 * 0.5); if (s2 < 0) ctx.scale(1, -1); drawChaosBlade(26, 4); ctx.restore(); drawChain(-4, s2 * g.r * 0.9, 10, s2 * g.r * 0.72, 0.3, g.t); hhand(10, s2 * g.r * 0.7, '#e5e7eb', '#57534e', 5); } return; }
       if (axe && !g.o.swinging) { ctx.save(); ctx.translate(18, g.r * 0.55); ctx.rotate(-0.3); drawAxeShape(0, 0, 0, true); ctx.restore(); }
       hhand(10, g.r * 0.6, '#e5e7eb', '#57534e', 5); hhand(8, -g.r * 0.8, '#e5e7eb', '#57534e', 5); },
     top(g) { const r = g.r; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); hrect(-r, -r * 0.25, r * 2, r * 0.4, '#b91c1c'); ctx.restore(); },
@@ -1261,7 +1261,8 @@ function drawPlayer(cx, cy) {
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
   if (P.brawl > 0) { drawBrawl(x, y); return; }
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
-  if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }   // fusionados: un solo cuerpo
+  if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }
+  if (P.rush && P.rush.ball) { drawSpinBall(x, y, game.t); return; }   // Sonic hecho bola   // fusionados: un solo cuerpo
   if (P.cycle > 0) {   // Tron en la moto de luz
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(2, 8, 34, 12, 0, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(34,211,238,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 44, 18, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
@@ -1370,6 +1371,7 @@ function drawPlayer(cx, cy) {
   if (AB) ctx.restore();
   ctx.globalAlpha = 1;
   drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
+  drawBeamHands(P, x, y);
   if (P.shield > 0 || P.dash) {
     ctx.strokeStyle = P.dash ? (P.c.id === 'escopetera' ? '#fdba74' : P.c.color) : '#60a5fa'; ctx.lineWidth = 3;
     ctx.globalAlpha = P.shield > 0 && P.shield < 1.5 && Math.floor(P.shield * 8) % 2 ? 0.3 : 0.9;
@@ -1588,6 +1590,7 @@ function drawWeapFx(fx, s, x, y, f) {
 function drawSlash(s, cx, cy) {
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
+  if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
   if (s.style === 'blade' || s.style === 'saw') {
     const prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog);
@@ -2355,6 +2358,7 @@ function render() {
   if (players.some(q => q.sande > 0 && !q.dead)) { ctx.globalAlpha = 0.1; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.timeStop > 0) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  if (P.thermal > 0) drawThermal(cx, cy);
   if (ultBuff('concert')) {   // luces de escenario
     const col = FRETS[Math.floor(game.t / beatLen()) % 5];
     ctx.globalAlpha = 0.07 + game.beatFlash * 0.5; ctx.fillStyle = col; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
@@ -2764,8 +2768,9 @@ function drawHud() {
   const hx = 16, hy = 24;
   panel(hx - 6, hy - 6, 252, 66);
   bar(hx, hy, 240, 22, P.hp / P.maxHp, P.hp / P.maxHp < 0.3 ? '#ef4444' : '#22c55e');
+  if (P.extraHp > 0) { ctx.fillStyle = 'rgba(163,230,53,.85)'; ctx.fillRect(hx + 2, hy + 2, 236 * Math.min(1, P.extraHp / P.maxHp), 6); }   // salud adicional (barra amarillo-verde encima)
   ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-  ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}`, hx + 120, hy + 16);
+  ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), hx + 120, hy + 16);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
   ctx.fillText(`Nivel ${P.level}`, hx, hy + 44);
   ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif';

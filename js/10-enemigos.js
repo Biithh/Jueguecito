@@ -173,6 +173,7 @@ function hurt(dmg) {
   if (P.c.id === 'duo' && P.streak) { if (P.streakFreeze > 0) { P.streakFreeze--; addText(P.x, P.y - 40, 'Protector de racha', '#58cc02', 13, true, 0.8); } else { const lost = P.streak; P.streak = P.streakKeep ? Math.floor(P.streak / 2) : 0; if (lost >= 5) addText(P.x, P.y - 44, '¡Racha perdida! 💔', '#ef4444', 15, true, 1); } }
   if (P.c.id === 'subaru' && P.hp - d * (rule('cristal') ? 2 : 1) <= 0 && (P.parryT > 0 || (P.autoRbd && !(P.rbdCd > 0)))) { returnByDeath(); return; }
   P.hurtWave = true;
+  if (P.extraHp > 0) { const ab = Math.min(P.extraHp, d); P.extraHp -= ab; d -= ab; if (d <= 0) { P.hurtCd = Math.max(P.hurtCd || 0, 0.3); return; } }   // la salud adicional se gasta antes
   P.hp -= d * (rule('cristal') ? 2 : 1);
   if (P.thorns) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 30) ** 2) damageEnemy(e, P.thorns * P.wDmg);   // espinas
   if (P.hp <= 0 && P.revive) { P.revive = false; P.reviveUsed = true; P.hp = Math.round(P.maxHp * 0.5); P.shield = Math.max(P.shield || 0, 2); banner('¡Segunda oportunidad!', 'Te levantas otra vez'); rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.6, color: '#fde68a' }); }

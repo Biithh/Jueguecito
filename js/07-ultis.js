@@ -49,7 +49,7 @@ function useUlt() {
     return;
   }
   if (id === 'ritmo') {
-    P.amp = 6; for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 450 * 450) { Q.shield = Math.max(Q.shield || 0, 4); asP(Q, () => addText(Q.x, Q.y - 40, 'Barrera', '#a3e635', 14, true, 0.8)); }
+    P.amp = 6; for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 450 * 450) { Q.extraHp = Math.max(Q.extraHp || 0, Math.round(Q.maxHp * 0.75 + 60)); Q.extraMax = Q.extraHp; asP(Q, () => addText(Q.x, Q.y - 40, `+${Q.extraHp} de salud adicional`, '#a3e635', 14, true, 1)); }
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 300 * 300) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; stun(e, 1); if (e.type !== 'jefe') for (let k = 0; k < 6; k++) { const nx = e.x + dx / d * 30, ny = e.y + dy / d * 30; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } }
     for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 450 - k * 80, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#facc15' : '#a3e635' }); game.shake = 14; game.flash = 0.2;
     return;
@@ -235,7 +235,7 @@ function useUlt() {
     P.emo = 100; psyBurst(10);
   } else if (id === 'embaucador') {   // Reigen al 100 %: le prestan todo el poder psíquico
     P.r100 = 12; H.shield(2); game.flash = 0.35; game.shake = 14; H.say('¡REIGEN AL 100 %!', '#f9a8d4');
-    for (let k = -2; k <= 2; k++) later((k + 2) * 0.15, () => bulletOut(P.x, P.y, P.angle + k * 0.25, 560, 160 * P.wDmg, { life: 1.5, hitsLeft: 999, r: 54, color: '#f9a8d4', knock: 40, style: 'saltwave', slow: 2, saltStun: true }));
+    { const R = 420; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 220 * P.wDmg); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.8, color: '#f0abfc' }, { x: P.x, y: P.y, r: 0, max: R * 0.7, t: 0, life: 0.6, color: '#a855f7' }); P.overflow = 12; P.r100T = 0; P.r100Tk = 0.6; }
   } else if (id === 'cibernetico') {
     P.sande = 9 * (P.sandeLong || 1); P.fury = Math.max(P.fury, 9);
   } else if (id === 'visor') {
@@ -351,7 +351,7 @@ function useUlt() {
       minions.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, kind: sp.id, color: sp.color, hp: 25, t: 15, cd: rand(0, 0.5), bob: Math.random() * 6 });
     }
   } else if (id === 'cazador') {
-    P.ultBuff = { id: 'hunt', t: 12 }; P.huntCombo = 0;
+    P.ultBuff = { id: 'hunt', t: 12 }; P.huntCombo = 0; P.stealth = Math.max(P.stealth || 0, 12); P.thermal = 12; sfx('magic');
   } else if (id === 'acechador') {
     for (const e of enemies) if (!e.dead && onScreen(e, 40)) applyDot(e, 30, 6, '#a3e635');
     zones.push({ type: 'rad', acid: true, x: P.x, y: P.y, r: 180, t: 0, life: 8, tick: 0, dps: 30, follow: true });
@@ -663,7 +663,7 @@ function updateAbilities(dt) {
     const w = P.windup; w.t -= dt;
     const fx = P.x + Math.cos(P.angle) * 24, fy = P.y + Math.sin(P.angle) * 24;
     if (w.kind === 'arrow') { const a = Math.random() * TAU; particles.push({ x: fx + Math.cos(a) * 30, y: fy + Math.sin(a) * 30, vx: -Math.cos(a) * 120, vy: -Math.sin(a) * 120, t: 0, life: 0.25, color: Math.random() < 0.5 ? '#f97316' : '#111', size: 4 }); }
-    else if (w.kind === 'prodigio') game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4);
+    else if (w.kind === 'prodigio') { game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4); if (P.c.id === 'prodigio' && Math.random() < 0.9) { const a = Math.random() * TAU, r = rand(14, 34); bolts.push({ pts: [{ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r }, { x: P.x + Math.cos(a + 0.5) * (r + 18) + rand(-8, 8), y: P.y + Math.sin(a + 0.5) * (r + 18) + rand(-8, 8) }, { x: P.x + Math.cos(a + 0.9) * (r + 30), y: P.y + Math.sin(a + 0.9) * (r + 30) }], t: 0, life: 0.12, color: Math.random() < 0.7 ? '#4ade80' : '#facc15' }); } }
     else if (Math.random() < 0.8) { const a = Math.random() * TAU, r = rand(150, 300); particles.push({ x: P.x + Math.cos(a) * r, y: P.y - 90 + Math.sin(a) * r, vx: -Math.cos(a) * r * 1.5, vy: -Math.sin(a) * r * 1.5, t: 0, life: 0.6, color: '#7dd3fc', size: 4 }); }
     if (w.t <= 0) {
       P.windup = null;
@@ -679,6 +679,7 @@ function updateAbilities(dt) {
         const range = w.range || 620, arc = w.arc || 1.0;
         coneHit(range, arc, (w.dmg || 700) * P.wDmg, 160, false);
         slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.5, style: 'shock', color: P.c.color });
+        if (P.c.id === 'prodigio') { zones.push({ type: 'dekuSmash', x: P.x, y: P.y, r: range, range, arc, ang: P.angle, t: 0, life: 0.7 }); rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.5, color: '#4ade80' }, { x: P.x, y: P.y, r: 0, max: 180, t: 0, life: 0.4, color: '#facc15' }); for (let k = 0; k < 40; k++) { const aa = P.angle + rand(-arc / 2, arc / 2), sp = rand(300, 900); particles.push({ x: P.x, y: P.y, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: 0.6, color: ['#4ade80', '#facc15', '#ffffff', '#ef4444'][k % 4], size: 5 }); } game.shake = 34; game.flash = 0.35; }
         if (P.c.id === 'elastico') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range, t: 0, life: 0.7, style: 'stretch', flip: 1, follow: true, big: 4.5 });   // puño gigante de goma
         else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range: 90, t: 0, life: 0.25, style: 'punch', flip: 1, follow: true });
         game.shake = 24; game.flash = 0.15; sfx('punch'); sfx('boom');

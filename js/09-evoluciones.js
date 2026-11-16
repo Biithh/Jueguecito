@@ -60,7 +60,7 @@ const EVO = {
   tinta: { sec: ['Parry', 6, '1 s invencible y 4 s con +50 % de daño (como un parry rosa).', () => { H.shield(1); H.buff('Dmg', 4, '¡Parry!'); }],
     ab: ['Superarte', 'Al cambiar de disparo lanzas 3 superdisparos que atraviesan.', () => H.volley(3, 60, '#60a5fa', 'plasma', 0.3, 700, { hitsLeft: 5, r: 10 })],
     ult: ['Pelea de jefes', 'El gran final hace caer 6 explosiones de tinta.', () => H.rain(6, 110, 100, '#93c5fd')] },
-  centella: { sec: ['Spin dash', 4, 'Rueda a toda velocidad donde apuntas arrollando a todos.', () => H.dash(380, 50, '#60a5fa')],
+  centella: { sec: ['Spin dash', 4, 'Se hace bola y rueda a toda velocidad hacia donde apuntas arrollando a todos.', () => { P.rush = { t: 0.55, total: 0.55, hitT: new Map(), dmg: 50, color: '#60a5fa', speed: 980, ball: true }; sfx('dash'); }],
     ab: ['Anillos', 'La embestida cargada te cura un 10 %.', () => H.heal(0.1)],
     ult: ['Súper forma dorada', 'Te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); banner('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, 'alt'] },
   caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => H.nova(160, 80, '#e2e8f0', 0.6)],
@@ -177,7 +177,7 @@ const EVO = {
   remolino: { sec: ['Caja de nitro', 7, 'Lanzas una caja verde que explota.', () => H.boom(H.aim(250), 110, 150, '#22c55e')],
     ab: ['Frutas extra', 'La caja de TNT te cura un 10 %.', () => H.heal(0.1)],
     ult: ['Máscara protectora', 'El supertornado te hace invencible 3 s más.', () => H.shield(3)] },
-  espartano: { sec: ['Espadas del caos', 6, 'Las espadas encadenadas giran a tu alrededor quemando.', () => { H.nova(160, 70, '#f97316', 0.4); H.zone(P, 160, 30, 2, '#f97316', 0, true); }],
+  espartano: { sec: ['Espadas del caos', 6, 'Las espadas encadenadas giran a tu alrededor quemando.', () => { H.nova(160, 70, '#f97316', 0.4); H.zone(P, 160, 30, 2, '#f97316', 0, true); zones.push({ type: 'chaosSpin', x: P.x, y: P.y, r: 160, t: 0, life: 2, follow: true }); }],
     ab: ['Escudo guardián', 'Al lanzar o llamar el hacha, 1,2 s sin recibir daño.', () => H.shield(1.2)],
     ult: ['Ira de Esparta', 'La furia espartana te cura un 30 % y pegas un 50 % más.', () => { H.heal(0.3); H.buff('Dmg', 8); }] },
   hermano: { sec: ['Intercambio', 6, 'Una palmada y apareces donde apuntas.', () => H.dash(300, 0, '#a16207')],
@@ -576,7 +576,10 @@ function newCharsTick(dt) {
     if (P.lssj > 0) { P.lssj -= dt; P.eraT = (P.eraT || 0) - dt; if (P.eraT <= 0) { P.eraT = 1.1 / (P.eraserPow || 1); const e = nearestEnemy(P.x, P.y, 600); if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x); bulletOut(P.x, P.y, a, 560, 70 * P.wDmg, { life: 1.4, r: 14 * (P.eraserPow || 1), color: '#4ade80', knock: 20, style: 'hadou', boom: { r: 110 * (P.eraserPow || 1), k: 1.3 } }); } } }
   }
   if (id === 'balatro' && P.jokerT > 0) P.jokerT -= dt;
-  if (id === 'embaucador' && P.r100 > 0) { P.r100 -= dt; P.r100T = (P.r100T || 0) - dt; if (P.r100T <= 0) { P.r100T = 0.45; bulletOut(P.x, P.y, P.angle + rand(-0.15, 0.15), 600, 60 * P.wDmg, { life: 1.1, hitsLeft: 999, r: 30, color: '#f9a8d4', knock: 20, style: 'saltwave', saltStun: true }); }
+  if (id === 'embaucador' && P.r100 > 0) { P.r100 -= dt; P.overflow = P.r100; P.r100T = (P.r100T || 0) - dt; P.r100Tk = (P.r100Tk || 0) - dt;   // como Mob: aura que destroza y telequinesis
+    if (P.r100T <= 0) { P.r100T = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (200 + e.r) ** 2) damageEnemy(e, 22 * P.wDmg); }
+    if (P.r100Tk <= 0) { P.r100Tk = 1.4; const R = 280; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.carry = { t: 0.55, vx: Math.cos(P.angle) * 750, vy: Math.sin(P.angle) * 750 }; damageEnemy(e, 40 * P.wDmg); burst(e.x, e.y, '#c084fc', 5, 120, 3); } rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#c084fc' }); }
+    if (Math.random() < 0.7) { const a = Math.random() * TAU; particles.push({ x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, t: 0, life: 0.5, color: Math.random() < 0.5 ? '#c084fc' : '#f0abfc', size: 5 }); }
     if (P.r100 <= 0) { P.r100 = 0; explosionAt(P.x, P.y, 200 * P.wDmg, 260, '#f9a8d4'); } }
   if (id === 'miku') {
     if (game.t - (P.lastShotT || -9) < 0.3) { P.singT = (P.singT || 0) - dt; if (P.singT <= 0) { P.singT = 0.5; healAround(P.x, P.y, 260, 2 * (P.singPow || 1), null); } }
@@ -1158,7 +1161,7 @@ function spartanAttack() {
   if (rage) {   // espadas encadenadas
     const R = 175 * P.reachMult, hits = coneHit(R, 3.2, 34 * P.wDmg, 26, false, undefined, { burn: 12, dotT: 3 });
     P.hp = Math.min(P.maxHp, P.hp + hits.length);
-    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 3.2, range: R, t: 0, life: 0.22, style: 'cursed', flip: P.swing, follow: true });
+    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 3.2, range: R, t: 0, life: 0.32, style: 'chaosblades', flip: P.swing, follow: true });
     for (let k = 0; k < 6; k++) { const a = P.angle + rand(-1.6, 1.6), r = rand(60, R); particles.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: 0, vy: -60, t: 0, life: 0.4, color: k % 2 ? '#f97316' : '#fde047', size: 4 }); }
     P.fireCd = 1 / (2.6 * P.rateMult); sfx('sword'); stats.shots++; return true;
   }

@@ -62,7 +62,7 @@ function update(dt) {
   for (const z of zones) if (z.type === 'portal' && z.to) {
     for (const u of alivePlayers()) if ((u.portalCd || 0) <= 0 && d2(u.x, u.y, z.x, z.y) < z.r * z.r) { u.x = z.to.x; u.y = z.to.y; u.portalCd = 1; rings.push({ x: z.to.x, y: z.to.y, r: 0, max: 50, t: 0, life: 0.3, color: '#e879f9' }); }
   }
-  const warp = players.some(q => q.tstop > 0 && !q.dead) ? 0 : players.some(q => (q.sande > 0 || q.chaosSlow > 0) && !q.dead) ? 0.2 : 1;   // tiempo parado / implante a cámara lenta
+  const warp = players.some(q => q.tstop > 0 && !q.dead) ? 0 : players.some(q => q.timeStop > 0 && !q.dead) ? 0.08 : players.some(q => (q.sande > 0 || q.chaosSlow > 0) && !q.dead) ? 0.2 : 1;   // Strange: casi parado   // tiempo parado / implante a cámara lenta
   updateHazards(dt * warp);
 
   // enemigos: cada uno va a por el jugador vivo más cercano
@@ -535,9 +535,6 @@ function enemyStep(e, dt) {
   if (e.stun > 0) e.stun -= dt;
   else if (e.carry) {     // un brote volador se lo lleva lejos
     e.x += e.carry.vx * dt; e.y += e.carry.vy * dt; e.carry.t -= dt; if (e.carry.t <= 0) e.carry = null;
-  }
-  else if (ultBuff('hunt') && e.type !== 'jefe') {   // modo cacería: las presas huyen
-    e.x -= dx / d * e.speed * 0.9 * dt; e.y -= dy / d * e.speed * 0.9 * dt;
   }
   else if ((P.stealth > 0 || P.burrow || e.confuse > 0) && e.type !== 'jefe') {   // no te ven (o están confundidos): deambulan
     if (e.confuse > 0) e.confuse -= dt;

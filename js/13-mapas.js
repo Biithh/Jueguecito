@@ -1661,6 +1661,8 @@ function drawArena(cx, cy) {
 function drawZone(z, cx, cy) {
   const x = z.x - cx, y = z.y - cy, f = z.t / z.life, fade = Math.min(1, (z.life - z.t) * 2);
   if (x < -z.r - 40 || y < -z.r - 40 || x > VW + z.r + 40 || y > VH + z.r + 40) return;
+  if (z.type === 'dekuSmash') { drawDekuSmash(z, x, y); return; }
+  if (z.type === 'chaosSpin') { drawChaosSpin(z, x, y); return; }
   ctx.save();
   if (z.type === 'smoke') {
     for (let i = 0; i < 9; i++) {
