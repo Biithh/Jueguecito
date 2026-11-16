@@ -2025,6 +2025,11 @@ const ETYPES = {
   chaman:    { name: 'Chamán',    r: 15, hp: 35,  speed: 60,  dmg: 8,  xp: 4, color: '#15803d', dark: '#052e16', ranged: { far: 420, near: 300, cd: 3, heal: true } },
   arquero:   { name: 'Arquero',   r: 13, hp: 18,  speed: 80,  dmg: 6,  xp: 2, color: '#a16207', dark: '#422006', ranged: { far: 460, near: 330, cd: 1.9, speed: 400, dmg: 8, arrow: true } },
   arana:     { name: 'Araña',     r: 12, hp: 14,  speed: 115, dmg: 8,  xp: 1, color: '#44403c', dark: '#0c0a09' },
+  blindado:  { name: 'Blindado',  r: 17, hp: 45,  speed: 70,  dmg: 12, xp: 3, color: '#64748b', dark: '#1e293b' },   // levanta un escudo a ratos: mientras lo tiene no recibe daño
+  saltador:  { name: 'Saltador',  r: 14, hp: 26,  speed: 60,  dmg: 14, xp: 3, color: '#16a34a', dark: '#14532d' },   // salta sobre ti: sal del círculo
+  nigromante:{ name: 'Nigromante', r: 15, hp: 40, speed: 45,  dmg: 8,  xp: 5, color: '#6d28d9', dark: '#1e1b4b' },   // invoca esqueletos mientras viva
+  mortero:   { name: 'Mortero',   r: 16, hp: 34,  speed: 40,  dmg: 8,  xp: 4, color: '#92400e', dark: '#292524' },   // lanza bombas donde estás
+  tambor:    { name: 'Tambor',    r: 16, hp: 50,  speed: 62,  dmg: 9,  xp: 4, color: '#db2777', dark: '#500724' },   // acelera a los enemigos de alrededor
   jefe:      { name: 'Jefe',      r: 54, hp: 950, speed: 0,   dmg: 25, xp: 0, color: '#7c3aed', dark: '#2e1065' },
 };
 // jefes: cada uno pelea de una forma distinta
@@ -7755,6 +7760,7 @@ function onHit(e, base, dx, dy, knock, extra) {
 }
 function damageEnemy(e, base, fixed) {
   if (e.dead) return;
+  if (e.guard > 0 && !fixed) { if (!((e.blkT || 0) > game.t)) { e.blkT = game.t + 0.4; addText(e.x, e.y - e.r - 12, 'Bloqueado', '#94a3b8', 11, true, 0.5); } return; }
   if (!fixed && OPT.fx !== 'bajo' && particles.length < 500 && !((e.sparkT || 0) > game.t)) { e.sparkT = game.t + 0.08; for (let k = 0; k < 3; k++) { const a = Math.random() * TAU, sp = rand(120, 300); particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.22, color: k ? '#fef08a' : '#ffffff', size: 3 }); } }
   const night = !!ultBuff('night');
   const crit = !fixed && (night || P.stealth > 0 || Math.random() < P.critChance);
@@ -8091,6 +8097,7 @@ function pickType(w) {
     ['babosa', w >= 3 ? 1.8 : 0], ['arana', w >= 3 ? 2 : 0], ['tanque', w >= 3 ? Math.min(0.5 + w * 0.1, 1.6) : 0],
     ['kamikaze', w >= 4 ? 1.5 : 0], ['arquero', w >= 4 ? 1.4 : 0], ['fantasma', w >= 6 ? 1.5 : 0],
     ['chaman', w >= 6 ? 0.6 : 0], ['golem', w >= 7 ? 0.7 : 0],
+    ['saltador', w >= 3 ? 1.1 : 0], ['blindado', w >= 4 ? 1.1 : 0], ['mortero', w >= 5 ? 0.8 : 0], ['tambor', w >= 5 ? 0.6 : 0], ['nigromante', w >= 7 ? 0.5 : 0],
   ].map(([k, wt]) => ({ k, w: wt }));
   return pickWeighted(list).k;
 }
@@ -8895,6 +8902,22 @@ function updateOwnedZones(dt, Q) {
 function enemyStep(e, dt) {
   curEnemyStep = e;
   e.flash -= dt; e.wob += dt * 8;
+  if (e.haste > 0) e.haste -= dt;
+  if (!e.dummy && !(e.stun > 0) && !(e.frozen > 0) && !(e.scared > 0)) {   // comportamientos de los enemigos especiales
+    const ty = e.type, T = nearestPlayer(e.x, e.y);
+    if (ty === 'blindado') { e.gT = (e.gT === undefined ? rand(1, 3) : e.gT) - dt; if (e.gT <= 0) { if (e.guard > 0) { e.guard = 0; e.gT = 3; } else { e.guard = 1; e.gT = 2.2; } } }
+    else if (ty === 'tambor') { e.dT = (e.dT || 0) - dt; if (e.dT <= 0) { e.dT = 0.5; e.beat = 0.3; for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 230 * 230) o.haste = 0.7; } if (e.beat > 0) e.beat -= dt; }
+    else if (ty === 'nigromante' && T) { e.sT = (e.sT === undefined ? 3 : e.sT) - dt; if (e.sT <= 0 && enemies.length < 260) { e.sT = 6; e.cast = 0.5; for (let k = 0; k < 2; k++) { const a = Math.random() * TAU, m = spawnEnemy('zombi', { x: e.x + Math.cos(a) * 40, y: e.y + Math.sin(a) * 40 }); m.skeleton = true; m.hp = m.maxHp = m.maxHp * 0.6; m.xpMul = 0; } burst(e.x, e.y, '#a78bfa', 10, 160, 3); } if (e.cast > 0) e.cast -= dt; }
+    else if (ty === 'mortero' && T) { e.sT = (e.sT === undefined ? 2.5 : e.sT) - dt; if (e.sT <= 0 && d2(T.x, T.y, e.x, e.y) < 620 * 620) { e.sT = 3.6; const x = T.x, y = T.y, dmg = Math.round(e.dmg * 1.6); markers.push({ x, y, t: 0, life: 1.1, r: 85, color: '#f97316', coin: false }); zones.push({ type: 'shell', x: e.x, y: e.y, sx: e.x, sy: e.y, tx: x, ty: y, r: 8, t: 0, life: 1.1 });
+        later(1.1, () => { hurtPlayers(Q => d2(Q.x, Q.y, x, y) < (85 + Q.r) ** 2, dmg); rings.push({ x, y, r: 0, max: 85, t: 0, life: 0.35, color: '#f97316' }); burst(x, y, '#f97316', 14, 220, 4); game.shake = Math.max(game.shake, 5); sfx('boom'); }); } }
+    else if (ty === 'saltador' && T) {
+      if (e.jump) { const j = e.jump; j.t += dt; const f = Math.min(1, j.t / 0.7); e.x = j.sx + (j.tx - j.sx) * f; e.y = j.sy + (j.ty - j.sy) * f; e.air = 1; e.hop = Math.sin(f * Math.PI);
+        if (f >= 1) { e.jump = null; e.air = 0; e.hop = 0; hurtPlayers(Q => d2(Q.x, Q.y, e.x, e.y) < (70 + Q.r) ** 2, e.dmg); rings.push({ x: e.x, y: e.y, r: 0, max: 70, t: 0, life: 0.3, color: '#4ade80' }); burst(e.x, e.y, '#86efac', 8, 160, 3); }
+        return; }
+      e.jT = (e.jT === undefined ? rand(1.5, 3) : e.jT) - dt; const d = Math.hypot(T.x - e.x, T.y - e.y);
+      if (e.jT <= 0 && d < 420 && d > 90) { e.jT = 3.2; e.jump = { t: 0, sx: e.x, sy: e.y, tx: T.x, ty: T.y }; markers.push({ x: T.x, y: T.y, t: 0, life: 0.7, r: 70, color: '#4ade80', coin: false }); }
+    }
+  }
   if (e.dummy) {   // muñeco de pruebas: no se mueve ni ataca y se recupera solo
     e.stun = 0; e.charm = 0; e.carry = null; e.scared = 0; e.dot = null;
     e.x += (e.home[0] - e.x) * Math.min(1, dt * 6); e.y += (e.home[1] - e.y) * Math.min(1, dt * 6);
@@ -8944,7 +8967,7 @@ function enemyStep(e, dt) {
       if (e.fuse === undefined && d < e.r + P.r + 34) e.fuse = 0.45;
       if (e.fuse !== undefined) { e.fuse -= dt; spm = 0; if (e.fuse <= 0) { kamikazeBoom(e); return; } }
     }
-    const sp = e.speed * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1);
+    const sp = e.speed * (e.haste > 0 ? 1.45 : 1) * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1);
     e.slow -= dt;
     if (e.chill > 0) { e.chillT = (e.chillT || 0) - dt; if (e.chillT <= 0) e.chill = Math.max(0, e.chill - 20 * dt); }
     const rg = e.t.ranged;
@@ -11734,6 +11757,8 @@ function drawZone(z, cx, cy) {
     }
   } else if (z.type === 'mine') {   // mina de la bola demoledora
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
+  } else if (z.type === 'shell') {   // bomba del mortero en el aire
+    const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 120; hcirc(px, py, 7 + Math.sin(f * Math.PI) * 5, '#1c1917', '#f97316', 2); hcirc(px - 2, py - 2, 2, '#fdba74');
   } else if (z.type === 'spinjitzu') {   // tornado elemental del Spinjitzu
     const [c1, c2] = SPIN_EL[z.el] || ['#fff', '#fff']; ctx.globalAlpha = fade;
     for (let k = 0; k < 4; k++) { const rr = z.r * (1 - k * 0.2), a0 = z.t * (14 - k * 2) + k; ctx.strokeStyle = k % 2 ? c2 : c1; ctx.lineWidth = 7 - k; ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + 4.2); ctx.stroke(); }
@@ -12143,6 +12168,15 @@ function drawEnemy(e, cx, cy) {
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;
   const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;
   volume(x, y, e.r * 0.98, false);
+  const r = e.r, ty = e.type;
+  if (e.haste > 0) { ctx.strokeStyle = 'rgba(244,114,182,.7)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - r - 4 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.lineTo(x - r - 12 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.stroke(); } }
+  if (e.skeleton) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
+  if (ty === 'blindado') { hrect(x - r * 0.7, y - r * 0.2, r * 1.4, r * 0.4, '#0f172a', null, 0, 2); ctx.fillStyle = '#f87171'; ctx.fillRect(x - r * 0.5, y - r * 0.08, r, r * 0.16);
+    if (e.guard > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(148,163,184,.25)'; circle(x, y, r + 9); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.setLineDash([10, 5]); ctx.lineDashOffset = game.t * 30; circle(x, y, r + 9); ctx.stroke(); ctx.setLineDash([]); } }
+  else if (ty === 'saltador') { for (const s2 of [-1, 1]) { hell(x - r * 0.5, y + s2 * r * 0.9, r * 0.55, r * 0.25, s2 * 0.5, '#15803d', '#052e16', 1.5); hcirc(x + r * 0.45, y + s2 * r * 0.4, r * 0.28, '#fef9c3', '#052e16', 1); hcirc(x + r * 0.5, y + s2 * r * 0.4, r * 0.12, '#111'); } }
+  else if (ty === 'nigromante') { hpoly([[x - r, y + r * 0.7], [x, y - r * 1.35], [x + r, y + r * 0.7]], 'rgba(46,16,101,.9)', '#a78bfa', 1.5); for (const s2 of [-1, 1]) hcirc(x + s2 * r * 0.3, y, 2.5, '#a3e635'); if (e.cast > 0) { ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; circle(x, y, r + 6 + (0.5 - e.cast) * 40); ctx.stroke(); } }
+  else if (ty === 'mortero') { hcirc(x, y, r * 0.6, '#1c1917', '#57534e', 2.5); hcirc(x, y, r * 0.3, e.sT < 0.5 ? '#f97316' : '#000'); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; hrect(x + Math.cos(a) * r - 3, y + Math.sin(a) * r - 3, 6, 6, '#57534e'); } }
+  else if (ty === 'tambor') { hcirc(x, y, r * 0.75, '#fce7f3', '#831843', 2.5); const b = e.beat > 0 ? e.beat / 0.3 : 0; hcirc(x, y, r * 0.3 + b * 4, '#db2777'); if (b > 0) { ctx.strokeStyle = `rgba(244,114,182,${b})`; ctx.lineWidth = 3; circle(x, y, r + (1 - b) * 200); ctx.stroke(); } }
 }
 function drawEnemyRaw(e, cx, cy) {
   const x = e.x - cx, y = e.y - cy;
