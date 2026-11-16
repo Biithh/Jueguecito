@@ -235,6 +235,12 @@
     <label>Efectos (partículas) <select id="optFx"><option value="alto">Todos</option><option value="bajo">Reducidos (va más fluido)</option></select></label>
     <label>Oscuridad del mapa <select id="optDark"><option value="1">Normal</option><option value="0.5">Suave</option><option value="0">Sin oscuridad</option></select></label>
   </div>
+  <div class="btns" style="margin-top:6px">
+    <button class="btn" id="btnExport">⬇ Exportar mi partida</button>
+    <button class="btn" id="btnImport">⬆ Importar partida</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="help" id="saveMsg" style="min-height:20px">Guarda tus monedas, personajes y logros en un archivo para llevarlos a otro navegador u ordenador.</div>
   <button class="btn primary" id="btnOptBack">Volver</button>
 </div>
 
@@ -2721,7 +2727,7 @@ function goMenu() { newGame(lastCharIdx || 0, true); }   // ya no hay menú: se 
 // =============================================================== la base (lobby): zonas para elegir personaje, probarlo, elegir mapa, invitar y jugar
 const LOBBY = {
   start: { x: 800, y: 230, name: '¡A la batalla!', col: '#f97316' },
-  chars: { x: 330, y: 560, name: 'Vestuario', col: '#facc15', e: 'elegir personaje' },
+  chars: { x: 330, y: 560, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
   train: { x: 1280, y: 545, name: 'Zona de pruebas', col: '#4ade80' },
   ult: { x: 1505, y: 720, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
   maps: { x: 330, y: 1130, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
@@ -2735,6 +2741,11 @@ const LOBBY = {
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
   for (const [x, y] of [[1140, 470], [1280, 420], [1420, 470]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
+  // dos muñecos que disparan en línea recta (para probar escudos, bloqueos y curas)…
+  for (const [x, y, a] of [[1100, 640, 0], [1460, 700, Math.PI]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.shooter = a; e.shootCd = 1; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 18; e.speed = 0; e.elite = false; }
+  // …y dos aliados de pruebas con poca vida, para probar a curar
+  allies = allies.filter(a => !a.dummyAlly);
+  for (const [x, y] of [[1200, 760], [1360, 780]]) allies.push({ c: CHARS[0], x, y, r: 16, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null });
 }
 function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
@@ -3266,6 +3277,21 @@ $('btnOptions').addEventListener('click', openOptions);
 for (const [id, key, num] of [['optVol', 'vol', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
+$('btnExport').addEventListener('click', () => {
+  const data = { juego: 'asedio', fecha: new Date().toISOString(), datos: {} };
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('asedio_')) data.datos[k] = localStorage.getItem(k); } } catch (e) { }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = 'asedio-partida.json'; document.body.appendChild(a); a.click(); a.remove();
+  $('saveMsg').textContent = 'Partida exportada: guarda bien el archivo «asedio-partida.json».';
+});
+$('btnImport').addEventListener('click', () => $('fileImport').click());
+$('fileImport').addEventListener('change', ev => {
+  const f = ev.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d || d.juego !== 'asedio' || !d.datos) throw 0; if (!confirm('Esto sustituye tu partida actual (monedas, personajes y logros) por la del archivo. ¿Seguir?')) return;
+      for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('asedio_')) localStorage.removeItem(k); }
+      for (const k in d.datos) if (k.startsWith('asedio_')) localStorage.setItem(k, String(d.datos[k])); location.reload();
+    } catch (e) { $('saveMsg').textContent = 'Ese archivo no es una partida de Asedio válida.'; } };
+  rd.readAsText(f); ev.target.value = '';
+});
 $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') closePanel(); else { state = 'paused'; showOverlay('pause'); } });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnQuit').addEventListener('click', () => { if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
@@ -3441,6 +3467,7 @@ function beamTarget(Q) {   // el compañero del rayo (o uno mismo si no hay)
 }
 function healBeamTick(dt) {
   if (game.lobby && !game.arena) { P.beamIdx = -1; return; }
+  P.beamAlly = null; if (beamTarget(P) === P) { const da = allies.filter(a => a.dummyAlly && d2(a.x, a.y, P.x, P.y) < 460 * 460).sort((a, b) => a.hp - b.hp)[0]; if (da) { da.hp = Math.min(da.maxHp, da.hp + 34 * dt); P.beamAlly = [da.x, da.y]; P.beamIdx = -1; P.beamTs = []; return; } }
   const T = beamTarget(P), self = T === P, ang = P.c.id === 'angel', boost = P.valk > 0 ? 2 : P.uber > 0 ? 3 : 1;
   P.beamIdx = self ? -1 : T.idx;
   const targets = ang && (P.valk > 0 || P.angelAll) ? players.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 650 * 650) : [T];
@@ -3477,6 +3504,7 @@ function drawHealBeams(cx, cy) {
     if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 6); ctx.fillStyle = '#fbbf24'; circle(x, y, Q.r + 14); ctx.fill(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; circle(x, y, 400); ctx.stroke(); ctx.restore(); }
   }
   for (const Q of players) {
+    if (!Q.dead && Q.beamAlly) { const sx = Q.x - cx, sy = Q.y - cy, tx = Q.beamAlly[0] - cx, ty = Q.beamAlly[1] - cy, col = Q.c.id === 'angel' ? '#fde047' : '#ef4444'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[12, 0.18], [6, 0.4], [2.5, 0.95]]) { ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + tx) / 2 + Math.sin(game.t * 5) * 14, (sy + ty) / 2, tx, ty); ctx.stroke(); } ctx.restore(); }
     if (Q.dead || (Q.c.id !== 'angel' && Q.c.id !== 'medico') || !Q.beamTs) continue;
     const ang = Q.c.id === 'angel', sx = Q.x - cx + Math.cos(Q.angle) * 18, sy = Q.y - cy + Math.sin(Q.angle) * 18;
     for (const ti of Q.beamTs) {
@@ -5480,6 +5508,7 @@ function updateCharExtras(dt) {
   if (P.c.id === 'impostor') impostorTick(dt);
   if (P.c.id === 'angel' || P.c.id === 'medico') healBeamTick(dt);
   if (P.c.id === 'glacial') glacialTick(dt);
+  if (game.lobby && game.t - (P.lobbyHurtT || -9) > 4 && P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.15 * dt);
   newCharsTick(dt);
   if (P.iceBreath > 0) { P.iceBreath -= dt; P.flameT = game.t; P.ibT = (P.ibT || 0) - dt; if (P.ibT <= 0) { P.ibT = 0.1; for (const e of coneHit(260, 0.8, 4 * P.wDmg, 2, false)) chillEnemy(e, 16); } }
   if (P.c.id === 'subaru') { if (P.parryT > 0) P.parryT -= dt; if (P.rbdCd > 0) P.rbdCd -= dt;
@@ -7737,6 +7766,7 @@ function kamikazeBoom(e) {
   killEnemy(e);
 }
 function hurt(dmg) {
+  if (game.lobby) { dmg = Math.min(dmg, Math.max(0, P.hp - 1)); P.lobbyHurtT = game.t; if (dmg <= 0) return; }
   if (P.mantle > 0) { P.mantle--; P.hurtCd = 1; addText(P.x, P.y - 34, 'Manto sagrado', '#fef9c3', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fef9c3' }); return; }
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
   if (P.war > 0) dmg *= 0.35;   // la máquina de guerra apenas nota los golpes
@@ -8368,6 +8398,7 @@ function update(dt) {
   blockList = zones.filter(z => z.type === 'block' && z.hp > 0);
   mapUpdate(dt);
   allies = allies.filter(a => !a.dead);
+  for (const a of allies) if (a.dummyAlly) { a.hp = Math.max(a.maxHp * 0.4, a.hp - 4 * dt); }
   minions = minions.filter(mn => !mn.dead);
   for (const w of walls) w.t += dt;
   walls = walls.filter(w => w.t < w.life);
@@ -8801,6 +8832,7 @@ function enemyStep(e, dt) {
     e.stun = 0; e.charm = 0; e.carry = null; e.scared = 0; e.dot = null;
     e.x += (e.home[0] - e.x) * Math.min(1, dt * 6); e.y += (e.home[1] - e.y) * Math.min(1, dt * 6);
     if (game.t - (e.hitT || -9) > 2.5) e.hp = e.maxHp;
+    if (e.shooter !== undefined) { e.shootCd -= dt; if (e.shootCd <= 0) { e.shootCd = 1.1; enemyShot(e.x + Math.cos(e.shooter) * 24, e.y + Math.sin(e.shooter) * 24, e.shooter, 300, 8, 7, '#f87171'); } }
     return;
   }
   if (e.dot) {
@@ -14593,7 +14625,7 @@ function render() {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
     ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
     ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    if (!al.imp) ctx.fillText(`${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
+    if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   drawHazards(cx, cy, true);
