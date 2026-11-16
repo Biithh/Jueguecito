@@ -390,7 +390,10 @@ function useAbility() {
   if (id === 'centella') { if (P.instantCharge) { P.spinCharge = { t: 6 }; releaseAbility(); return; } if (!P.spinCharge) P.spinCharge = { t: 0 }; return; }   // se carga mientras mantienes
   P.abCd = abilityCd();
   stats.abilities++;
-  if (ANIMS[id] && ANIMS[id][0]) startAnim(ANIMS[id][0]);
+  withAnim(0, abilityBody);   // el gesto y, en el momento del golpe, el efecto
+}
+function abilityBody() {
+  const id = P.c.id;
   if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
   if (id === 'reyhielo') { const t = H.aim(380), R = 150; for (const e of enemies) if (!e.dead && d2(e.x, e.y, t.x, t.y) < (R + e.r) ** 2) { const T = (e.type === 'jefe' ? 1.2 : 3) * (P.prisonLong || 1); e.frozen = T; stun(e, T); damageEnemy(e, 25 * P.wDmg); if (P.freezeHeal) heal(P.maxHp * 0.02); } rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.4, color: '#bae6fd' }); for (let k = 0; k < 6; k++) zones.push({ type: 'icespike', x: t.x + rand(-R, R) * 0.7, y: t.y + rand(-R, R) * 0.7, r: 40, t: 0, life: 1 }); sfx('frost'); }
