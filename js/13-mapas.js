@@ -436,6 +436,7 @@ function genProps() {
     else if (PROP_SOLID[o.kind]) o.solid = PROP_SOLID[o.kind] * o.s;
     else if (o.kind === 'boulder') o.solid = 44 * o.s;
     else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car' || o.kind === 'wreck') o.solid = 22 * o.s;  else if (o.kind === 'runestone') o.solid = 13; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
+  { const lms = mapWalls.filter(w => w.lm); if (lms.length) props = props.filter(o => !lms.some(w => o.x > w.x - 250 && o.x < w.x + w.w + 250 && o.y > w.y - 460 && o.y < w.y + w.h + 100)); }   // nada de adornos encima de los monumentos
   solids = props.filter(o => o.solid);
   buildSolidGrid();
 }
@@ -1170,8 +1171,8 @@ function drawMapWalls(cx, cy) {
   if (!mapWalls.length) return;
   const maze = curBiome === 'laberinto', ship = curBiome === 'nave';
   for (const w of mapWalls) {
-    const x = w.x - cx, y = w.y - cy, mg = w.lm ? 320 : 0;   // los monumentos se dibujan más altos que su base
-    if (x > VW + mg || y > VH + mg || x + w.w < -mg || y + w.h < 0) continue;
+    const x = w.x - cx, y = w.y - cy, mg = w.lm ? 440 : 0;   // los monumentos se dibujan más altos que su base
+    if (x > VW + mg || y > VH + mg || x + w.w < -mg || y + w.h < -(w.lm ? 120 : 0)) continue;
     if (w.door) continue;
     if (w.arena) {   // muro de piedra clara de la arena
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 5, y + 7, w.w, w.h);
