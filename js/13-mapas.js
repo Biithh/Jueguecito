@@ -48,13 +48,13 @@ const ERA_EXTRA = {
   destruccion(K) { K.ring('rubble', 800, 800, 260, 7, { safe: 0 }); K.put('wreck', 560, 1000, { safe: 0, rot: 0.6 }); K.put('barrelfire', 1050, 560, { safe: 0 }); K.put('crater', 1000, 1050, { safe: 0 }); },
 };
 const LAYOUTS = {
-  ooo(K) {   // de arriba abajo: Reino Helado, Dulce Reino, praderas, cementerio y Reino de Fuego
+  ooo(K) {   // de arriba abajo: Reino Helado, Dulce Reino, praderas, cementerio y Reino de Fuego (la lava se pinta en el suelo)
     for (const st of K.sites(230, 120, 300)) { const z = oooZone(st.y), r = Math.random();
       if (z === 'hielo') { if (r < 0.5) K.put('crystal', st.x, st.y); else if (r < 0.8) K.put('pine', st.x, st.y); }
       else if (z === 'dulce') { if (r < 0.75) K.put('candytree', st.x, st.y); }
       else if (z === 'prado') { if (r < 0.4) K.blob('tree', st.x, st.y, 120, 2, { sep: 70 }); else if (r < 0.7) K.blob('flowers', st.x, st.y, 90, 4, { sep: 20 }); else if (r < 0.8) K.put('bush', st.x, st.y); }
       else if (z === 'tumba') { if (r < 0.6) K.blob('grave', st.x, st.y, 100, 3, { sep: 46 }); else if (r < 0.8) K.put('deadtree', st.x, st.y); }
-      else { if (r < 0.4) K.put('lavapool', st.x, st.y, { s: rand(1, 1.6) }); else if (r < 0.7) K.put('rock', st.x, st.y); } }
+      else { if (r < 0.45) K.put('rock', st.x, st.y); } }
   },
   sanctum(K) { for (const st of K.sites(300, 140, 560)) { const r = Math.random(); if (r < 0.4) K.blob('tree', st.x, st.y, 130, 3, { sep: 70 }); else if (r < 0.6) K.put('hut', st.x, st.y); else if (r < 0.85) K.blob('flowers', st.x, st.y, 90, 5, { sep: 20 }); } },
   claro(K) { const c = K.W / 2; K.put('firepit', c, c + 120, { safe: 0 }); K.ring('hut', c, c, 360, 5, { safe: 0 }); K.ring('tent', c, c, 250, 4, { safe: 0 }); K.blob('tree', c - 380, c - 380, 120, 4, { safe: 0, sep: 70 }); K.put('crate', c + 300, c - 200, { safe: 0 }); K.put('crate', c + 330, c - 200, { safe: 0 }); },
