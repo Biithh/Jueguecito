@@ -657,6 +657,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyR') startReload();
     if (e.code === 'Space' && !e.repeat) useAbility();
     if (e.code === 'KeyQ' && !e.repeat) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
+    if (e.code === 'KeyG' && !e.repeat && P) tryFuse();
     if (e.code === 'KeyV' && !e.repeat && me && me.pendingUps > 0 && !game.lobby) game.wantLevel = true;   // gastar las mejoras guardadas
     if (e.code === 'KeyT' && !e.repeat && tuto && game.lobby) { tutoEnd(); addText(me.x, me.y - 50, 'Tutorial saltado (puedes repetirlo en Ajustes)', '#94a3b8', 14, true, 1.6); }
     if (e.code === 'KeyC' && !e.repeat) { if (P && P.c.id === 'espina' && state === 'playing') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else useSecond(); }
@@ -833,7 +834,109 @@ function healBeamTick(dt) {
   if (P.c.id === 'medico') { if (P.uber > 0) { P.uber -= dt; if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
   if (healed > 0 && !self) P.ult = Math.min(1, P.ult + healed / (P.c.id === 'medico' ? 700 / (P.uberFast || 1) : 1100) * P.ultMult);
 }
+
+// =============================================================== fusiones (dos jugadores se unen en un solo cuerpo)
+// Los dos pulsan G estando juntos. Fusionados, los dos mueven y atacan desde el mismo cuerpo; si los dos pulsan C a la vez, ataque conjunto (una vez por fusión).
+const FUSIONS = [
+  { a: 'guerrero', b: 'vegeta', kind: 'gogeta', name: 'Gogeta', joint: 'Rompedor de polvo estelar', col: '#a78bfa' },
+  { a: 'perrito', b: 'aventurero', kind: 'jakefinn', name: 'Jake con Finn dentro', joint: 'Locura total', col: '#facc15' },
+  { a: 'claude', b: 'chatgpt', kind: 'claudegpt', name: 'ClaudeGPT', joint: 'Respuesta definitiva', col: '#d97757' },
+];
+const FUS_INFO = { gogeta: FUSIONS[0], vegito: { kind: 'vegito', name: 'Vegito', joint: 'Final Kamehameha', col: '#38bdf8' }, jakefinn: FUSIONS[1], claudegpt: FUSIONS[2] };
+const FUS_TIME = 30, FUS_CD = 40;
+function fusionFor(A, B) { for (const F of FUSIONS) if ((A.c.id === F.a && B.c.id === F.b) || (A.c.id === F.b && B.c.id === F.a)) return F; return null; }
+function fusionPartner(Q) { for (const o of players) if (o !== Q && !o.dead && !o.fusKind && fusionFor(Q, o) && d2(o.x, o.y, Q.x, Q.y) < 190 * 190) return o; return null; }
+function tryFuse() {
+  if (P.dead || P.fusKind || game.lobby) return;
+  if (P.fusCd > 0) { addText(P.x, P.y - 44, `Fusión en ${Math.ceil(P.fusCd)} s`, '#94a3b8', 13, true, 0.7); return; }
+  const Q = fusionPartner(P); if (!Q) { addText(P.x, P.y - 44, 'Acércate a tu compañero de fusión', '#94a3b8', 13, true, 0.8); return; }
+  P.fuseAsk = game.t; addText(P.x, P.y - 48, '¡Fu… sión!', '#fde68a', 16, true, 0.9);
+  if (Q.fuseAsk && game.t - Q.fuseAsk < 1.6 && !(Q.fusCd > 0)) startFusion(P, Q);
+}
+function startFusion(A, B) {
+  const F = fusionFor(A, B); let kind = F.kind;
+  if (kind === 'gogeta' && (A.hp < A.maxHp * 0.5 || B.hp < B.maxHp * 0.5)) kind = 'vegito';   // heridos: no hay tiempo de danza, pendientes Potara
+  const lead = A.idx < B.idx ? A : B, fol = lead === A ? B : A;
+  for (const Q of [lead, fol]) { Q.fusKind = kind; Q.fusT = FUS_TIME; Q.fusUsed = false; Q.fusC = -9; Q.fuseAsk = 0; Q.fusLead = Q === lead; Q.fusWith = (Q === lead ? fol : lead).idx; Q.hp = Math.min(Q.maxHp, Q.hp + Q.maxHp * 0.3); }
+  fol.x = lead.x; fol.y = lead.y; lead.fx = lead.x; lead.fy = lead.y;
+  banner('¡FUSIÓN! ' + FUS_INFO[kind].name, 'Pulsad C los dos a la vez: ' + FUS_INFO[kind].joint); game.flash = 0.5; game.shake = 16;
+  for (let k = 0; k < 3; k++) rings.push({ x: lead.x, y: lead.y, r: 0, max: 220 - k * 50, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#fff' : FUS_INFO[kind].col });
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, lead.x, lead.y) < 220 * 220) stun(e, 1.2);
+  sfx('jackpot');
+}
+function endFusion(lead) {
+  const fol = players.find(q => q.idx === lead.fusWith);
+  for (const Q of [lead, fol]) if (Q) { Q.fusKind = null; Q.fusT = 0; Q.fusCd = FUS_CD; Q.fusFrenzy = 0; }
+  if (fol) { fol.x = clamp(lead.x + 34, 20, WORLD.w - 20); fol.y = lead.y; }
+  burst(lead.x, lead.y, '#fde68a', 22, 240, 5); addText(lead.x, lead.y - 50, 'La fusión se ha acabado', '#e5e7eb', 14, true, 1.2);
+}
+function fusionTick(dt) {
+  for (const Q of players) { if (Q.fusCd > 0) Q.fusCd -= dt; }
+  for (const A of players) {
+    if (!A.fusKind || !A.fusLead) continue;
+    const B = players.find(q => q.idx === A.fusWith);
+    if (!B || A.dead || B.dead || !B.fusKind) { endFusion(A); continue; }
+    const nx = A.x + (B.x - A.fx), ny = A.y + (B.y - A.fy);   // el compañero también mueve el cuerpo
+    if (!obstacleAt(nx, ny)) { A.x = clamp(nx, A.r, WORLD.w - A.r); A.y = clamp(ny, A.r, WORLD.h - A.r); }
+    B.x = A.x; B.y = A.y; A.fx = A.x; A.fy = A.y;
+    A.fusT -= dt; B.fusT = A.fusT;
+    if (A.fusFrenzy > 0) { A.fusFrenzy -= dt; B.fusFrenzy = A.fusFrenzy; A.frzT = (A.frzT || 0) - dt; if (A.frzT <= 0) { A.frzT = 0.22; asP(A, () => { const a = Math.random() * TAU, R = 190; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 60 * P.wDmg); slashes.push({ x: P.x, y: P.y, ang: a, arc: 1.4, range: R, t: 0, life: 0.2, style: 'punch', big: true, follow: true }); game.shake = Math.max(game.shake, 4); }); } }
+    if (A.fusT <= 0) endFusion(A);
+  }
+}
+function fusionC() {   // los dos pulsan C casi a la vez
+  if (P.fusUsed) { addText(P.x, P.y - 44, 'Ya habéis usado el ataque conjunto', '#94a3b8', 13, true, 0.8); return; }
+  P.fusC = game.t; const Q = players.find(q => q.idx === P.fusWith); if (!Q) return;
+  if (game.t - Q.fusC < 0.6) { const lead = P.fusLead ? P : Q; P.fusUsed = Q.fusUsed = true; asP(lead, () => jointAttack(P.fusKind)); }
+  else addText(P.x, P.y - 48, '¡Los dos a la vez!', '#fde68a', 14, true, 0.6);
+}
+function jointAttack(kind) {
+  banner('¡' + FUS_INFO[kind].joint.toUpperCase() + '!', FUS_INFO[kind].name); game.flash = 0.5; game.shake = 24; sfx('ult', 'guerrero');
+  if (kind === 'gogeta') {   // esfera arcoíris que lo borra todo
+    const t = H.aim(520); zones.push({ type: 'stardust', x: P.x, y: P.y, sx: P.x, sy: P.y, tx: t.x, ty: t.y, r: 30, t: 0, life: 0.7 });
+    later(0.7, () => { explosionAt(t.x, t.y, 1100 * P.wDmg, 420, '#a78bfa'); for (let k = 0; k < 6; k++) rings.push({ x: t.x, y: t.y, r: 0, max: 420 - k * 50, t: 0, life: 0.6 + k * 0.08, color: ['#f87171', '#fb923c', '#fde047', '#4ade80', '#60a5fa', '#c084fc'][k] }); game.shake = 30; game.flash = 0.6; });
+  } else if (kind === 'vegito') {
+    P.breath = { phase: 'charge', t: 0.7, total: 0.7, fireT: 3.2, ang: P.angle, tick: 0, len: 0, mult: 4.5, wide: 4.8, pal: 'blue', maxLen: 2400 };
+  } else if (kind === 'jakefinn') {
+    P.fusFrenzy = 8; H.say('¡¡AAAAAH!!', '#facc15');
+  } else {   // ClaudeGPT
+    const list = enemies.filter(e => !e.dead && onScreen(e, 0)); list.forEach((e, i) => later(Math.min(1.8, i * 0.04), () => { if (!e.dead) { lightningAt(e.x, e.y, 260 * P.wDmg); bulletOut(P.x, P.y, Math.atan2(e.y - P.y, e.x - P.x), 900, 120 * P.wDmg, { life: 1, r: 8, color: i % 2 ? '#10a37f' : '#d97757', style: 'spark', homing: 8, hitsLeft: 3 }); } }));
+    for (const Q of players) if (!Q.dead) { Q.hp = Q.maxHp; Q.shield = Math.max(Q.shield || 0, 3); } H.nova(360, 200, '#d97757', 1.5);
+  }
+}
+function drawFusion(Q, x, y, a) {
+  const kind = Q.fusKind, r = 22, t = game.t, I = FUS_INFO[kind];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + t * 2, fl = 1.7 + 0.35 * Math.sin(t * 12 + k * 2); ctx.fillStyle = I.col + '44'; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa - 0.35) * r, y + Math.sin(aa - 0.35) * r); ctx.lineTo(x + Math.cos(aa) * r * fl, y + Math.sin(aa) * r * fl); ctx.lineTo(x + Math.cos(aa + 0.35) * r, y + Math.sin(aa + 0.35) * r); ctx.fill(); } ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x + 4, y + r * 0.7, r * 1.3, r * 0.6, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  if (kind === 'gogeta' || kind === 'vegito') {
+    const g = kind === 'gogeta'; for (const s2 of [-1, 1]) { hcirc(2, s2 * r * 0.95, r * 0.42, g ? '#f97316' : '#1d4ed8', '#111', 1.5); hhand(r * 0.6, s2 * r * 0.8, g ? SKIN.claro : '#f8fafc', '#111', 5); }
+    hcirc(0, 0, r, g ? '#1f2937' : '#1d4ed8', '#0b0d10', 2); hrect(-r * 0.2, -r * 0.9, r * 0.4, r * 1.8, g ? '#facc15' : '#f97316');
+    const hc = g ? '#60a5fa' : '#fde047'; for (let k = 0; k < 7; k++) { const aa = Math.PI + (k - 3) * 0.33; hpoly([[Math.cos(aa - 0.22) * r * 0.5, Math.sin(aa - 0.22) * r * 0.5], [Math.cos(aa) * (r + 12), Math.sin(aa) * (r + 12)], [Math.cos(aa + 0.22) * r * 0.5, Math.sin(aa + 0.22) * r * 0.5]], hc, '#0b0d10', 1); }
+    hcirc(-r * 0.2, 0, r * 0.62, hc); hcirc(r * 0.45, 0, r * 0.42, SKIN.claro); for (const s2 of [-1, 1]) { hcirc(r * 0.62, s2 * r * 0.2, 1.8, '#111'); if (!g) hcirc(r * 0.2, s2 * r * 0.62, 2.6, '#facc15', '#a16207', 1); }
+  } else if (kind === 'jakefinn') {   // Jake convertido en armadura gigante con Finn asomando
+    const fz = Q.fusFrenzy > 0, sh = fz ? Math.sin(t * 40) * 2 : 0; ctx.translate(sh, 0);
+    for (const s2 of [-1, 1]) { hcirc(r * 0.5, s2 * r * 1.15, r * 0.6 * (fz ? 1.3 : 1), '#facc15', '#a16207', 2); hcirc(-r * 0.2, s2 * r * 1.0, r * 0.45, '#eab308', '#a16207', 1.5); }
+    hcirc(0, 0, r * 1.1, '#facc15', '#a16207', 2.5); hcirc(r * 0.2, 0, r * 0.55, '#f8fafc', '#94a3b8', 1.5); for (const s2 of [-1, 1]) hcirc(-r * 0.05, s2 * r * 0.5, 4, '#f8fafc', '#94a3b8', 1); hcirc(r * 0.35, 0, r * 0.3, SKIN.claro); for (const s2 of [-1, 1]) hcirc(r * 0.45, s2 * r * 0.12, 1.3, '#111');
+    for (const s2 of [-1, 1]) { hcirc(r * 0.85, s2 * r * 0.45, 4, '#fff', '#111', 1); hcirc(r * 0.9, s2 * r * 0.45, 1.6, '#111'); }
+  } else {   // ClaudeGPT: mitad chispa naranja, mitad nudo verde
+    hcirc(0, 0, r, '#0f172a', '#111', 2); ctx.save(); ctx.beginPath(); ctx.rect(-r, -r, r * 2, r); ctx.clip(); hcirc(0, 0, r, '#f5f0e8'); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; for (let k = 0; k < 8; k++) { const aa = k * Math.PI / 4 + t * 0.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * r * 0.75, Math.sin(aa) * r * 0.75); ctx.stroke(); } ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(-r, 0, r * 2, r); ctx.clip(); ctx.strokeStyle = '#10a37f'; ctx.lineWidth = 2.4; for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3 - t * 0.5; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * r * 0.25, Math.sin(aa) * r * 0.25, r * 0.45, r * 0.2, aa + 0.6, 0, TAU); ctx.stroke(); } ctx.restore();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke(); for (const s2 of [-1, 1]) hhand(r * 0.85, s2 * r * 0.75, s2 < 0 ? '#d97757' : '#10a37f', '#111', 5);
+  }
+  ctx.restore(); volume(x, y, r, false);
+  ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const lab = `${I.name} · ${Math.ceil(Q.fusT)} s`; ctx.strokeText(lab, x, y - r - 30); ctx.fillStyle = I.col; ctx.fillText(lab, x, y - r - 30);
+  if (!Q.fusUsed) { ctx.font = 'bold 11px Segoe UI, sans-serif'; const h2 = 'C los dos a la vez: ' + I.joint; ctx.strokeText(h2, x, y - r - 15); ctx.fillStyle = '#fde68a'; ctx.fillText(h2, x, y - r - 15); }
+  ctx.textAlign = 'left';
+}
+function drawFusionHints(cx, cy) {   // aviso de que podéis fusionaros
+  if (!me || me.dead || me.fusKind || game.lobby || me.fusCd > 0) return; const Q = fusionPartner(me); if (!Q) return; const F = fusionFor(me, Q);
+  const x = (me.x + Q.x) / 2 - cx, y = Math.min(me.y, Q.y) - cy - 62, txt = `G los dos: fusión → ${F.name}`; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 22;
+  ctx.fillStyle = 'rgba(10,14,20,.88)'; rrect(x - w / 2, y - 16, w, 24, 12); ctx.fill(); ctx.strokeStyle = F.col; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.fillText(txt, x, y + 1); ctx.textAlign = 'left';
+  ctx.strokeStyle = F.col; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -game.t * 30; ctx.beginPath(); ctx.moveTo(me.x - cx, me.y - cy); ctx.lineTo(Q.x - cx, Q.y - cy); ctx.stroke(); ctx.setLineDash([]);
+}
 function drawHealBeams(cx, cy) {
+  drawFusionHints(cx, cy);
   for (const Q of players) {   // auras: canción de Lúcio y reagrupaos de Brigitte
     if (Q.dead) continue;
     if (Q.c.id === 'ritmo') { const R = 280 * (Q.songR || 1) * (Q.amp > 0 ? 1.3 : 1), col = Q.song === 1 ? '250,204,21' : '74,222,128', x = Q.x - cx, y = Q.y - cy;

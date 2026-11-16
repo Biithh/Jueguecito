@@ -1830,6 +1830,8 @@ function drawZone(z, cx, cy) {
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
   } else if (z.type === 'shell') {   // bomba del mortero en el aire
     const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 120; hcirc(px, py, 7 + Math.sin(f * Math.PI) * 5, '#1c1917', '#f97316', 2); hcirc(px - 2, py - 2, 2, '#fdba74');
+  } else if (z.type === 'stardust') {   // esfera arcoíris de Gogeta volando
+    const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy; ctx.globalCompositeOperation = 'lighter'; ['#f87171', '#fde047', '#4ade80', '#60a5fa', '#c084fc'].forEach((c2, k) => { ctx.fillStyle = c2; ctx.globalAlpha = 0.5; circle(px + Math.cos(z.t * 20 + k) * 8, py + Math.sin(z.t * 20 + k) * 8, 26 - k * 3); ctx.fill(); }); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; circle(px, py, 10); ctx.fill();
   } else if (z.type === 'geyser') {   // columna de fuego
     ctx.globalCompositeOperation = 'lighter'; const al = 1 - f; for (const [k, col] of [[1, 'rgba(220,38,38,'], [0.7, 'rgba(249,115,22,'], [0.4, 'rgba(253,224,71,']]) { ctx.fillStyle = col + (0.5 * al) + ')'; circle(x, y - f * 20, z.r * k * (0.6 + f * 0.5)); ctx.fill(); }
   } else if (z.type === 'lumpy') {   // portal morado del Espacio Bultos

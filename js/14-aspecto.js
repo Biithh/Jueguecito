@@ -1252,6 +1252,7 @@ function drawPlayer(cx, cy) {
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
   if (P.brawl > 0) { drawBrawl(x, y); return; }
+  if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }   // fusionados: un solo cuerpo
   if (P.cycle > 0) {   // Tron en la moto de luz
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(2, 8, 34, 12, 0, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(34,211,238,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 44, 18, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';

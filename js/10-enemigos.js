@@ -165,6 +165,7 @@ function hurt(dmg) {
     d = Math.max(1, Math.round(d * 0.15));
   }
   if (P.entenBoost > 0) d = Math.max(1, Math.round(d * 0.5));
+  if (P.fusKind) d = Math.max(1, Math.round(d * 0.6));
   if (P.megaMech > 0 || P.lssj > 0 || P.orga > 0 || P.titan > 0 || P.cycle > 0 || (P.spin > 0 && P.c.id === 'cole')) d = Math.max(1, Math.round(d * 0.5));
   if (P.coleLeg) d = Math.max(1, Math.round(d * 0.65));
   if (P.c.id === 'broly') P.rage = Math.min(P.rageMax || 100, (P.rage || 0) + 8 * (P.rageFast || 1));

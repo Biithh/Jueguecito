@@ -265,6 +265,7 @@ function netHostData(m, g) {
       else if (m.e === 'door') toggleDoorNear();
       else if (m.e === 'lobult') { if (game.lobby) giveLobbyUlt(P); }
       else if (m.e === 'rl') startReload();
+      else if (m.e === 'fuse') tryFuse();
       else if (m.e === 'lvl') { if (P.pendingUps > 0) game.wantLevel = true; }
       else if (m.e === 'emo') { P.emote = { i: clamp(m.i | 0, 0, EMOTES.length - 1), t: 2.6 }; sfx('pickup'); }
     });
@@ -659,6 +660,7 @@ function guestKey(e) {
   else if (e.code === 'KeyC') { if (me && me.c.id === 'espina') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else guestEv('sec'); }
   else if (e.code === 'KeyR') guestEv('rl');
   else if (e.code === 'KeyV') guestEv('lvl');
+  else if (e.code === 'KeyG') guestEv('fuse');
   else if (e.code === 'KeyE') { if (game.lobby) lobbyInteract(); else guestEv('door'); }
   else if (e.code === 'KeyP') toggleAutoAim();
   else if (e.code === 'KeyL' && me && me.autoAim) { mouse.down = true; guestEv('tap', { tt: game.t }); }
@@ -727,7 +729,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   ui.classList.toggle('on', MOBILE && playing && !anyOverlay && !lobbyPanel);
   if (!MOBILE || !playing || !me) return;
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
-  $('tbSec').classList.toggle('off', !(me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
+  $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
   if (P === Q) tg = autoTarget();

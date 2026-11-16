@@ -13,6 +13,7 @@ function charSpeedMult() {
   if (P.entenBoost > 0) m *= 1.45;
   if (P.angryDuo > 0) m *= 1.4;
   if (P.cycle > 0) m *= 2.1;
+  if (P.fusKind) m *= P.fusFrenzy > 0 ? 1.9 : 1.15;
   if (P.titan > 0) m *= 1.15;
   if (P.spin > 0) m *= 1.3;
   if (P.c.id === 'broly') m *= 1 + (P.rage || 0) / 400;
@@ -57,7 +58,7 @@ function charSpeedMult() {
 }
 // velocidad de ataque extra (premios de la tragaperras)
 function rateBonus() { return (P.lastStand && P.hp < P.maxHp * 0.3 ? 1.35 : 1) * (P.bRate > 0 ? 1.5 : 1) * (P.jackpot > 0 ? 2 : 1) * (P.luckSpeed > 0 ? 1.25 : 1); }
-function dmgBonus() { return (P.titan > 0 ? 2.2 : 1) * (P.orga > 0 ? 2 : 1) * (P.za > 0 && P.zaPow ? 3 : 1) * (P.c.id === 'duo' ? 1 + Math.min(P.streakKeep ? 1 : 0.6, (P.streak || 0) * 0.01 * (P.streakPow || 1)) : 1) * (P.c.id === 'vegeta' && P.hp < P.maxHp * 0.4 ? 1.35 + (P.pride || 0) : 1) * (P.c.id === 'broly' ? 1 + (P.rage || 0) / 200 : 1) * (P.lssj > 0 ? 1.6 : 1) * (P.megaMech > 0 ? 1.4 : 1) * (P.r100 > 0 ? 2 : 1) * (P.synDmg || 1) * (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.25 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
+function dmgBonus() { return (P.fusKind ? 1.6 : 1) * (P.fusFrenzy > 0 ? 2.5 : 1) * (P.titan > 0 ? 2.2 : 1) * (P.orga > 0 ? 2 : 1) * (P.za > 0 && P.zaPow ? 3 : 1) * (P.c.id === 'duo' ? 1 + Math.min(P.streakKeep ? 1 : 0.6, (P.streak || 0) * 0.01 * (P.streakPow || 1)) : 1) * (P.c.id === 'vegeta' && P.hp < P.maxHp * 0.4 ? 1.35 + (P.pride || 0) : 1) * (P.c.id === 'broly' ? 1 + (P.rage || 0) / 200 : 1) * (P.lssj > 0 ? 1.6 : 1) * (P.megaMech > 0 ? 1.4 : 1) * (P.r100 > 0 ? 2 : 1) * (P.synDmg || 1) * (P.c.id === 'thanos' && P.stones && P.stones.includes('poder') ? 1.25 : 1) * (P.bDmg > 0 ? 1.5 : 1) * (P.adren && P.hp < P.maxHp * 0.4 ? 1 + P.adren : 1) * (P.c.id === 'sonrisa' ? 1 + (P.grin || 0) * 0.6 : 1) * (P.c.id === 'aura' ? 1 + (P.aura || 0) / 200 * (P.auraPow || 1) : 1) * (P.c.id === 'omni' && P.ultimate > 0 ? 2 : 1) * (P.c.id === 'verde' ? 1 + (P.ira || 0) / 100 * (P.iraPow || 1) : 1) * (P.swordBuff > 0 ? 1.4 : 1) * (P.chaosOn > 0 ? 1.5 : 1) * (P.cherryT > 0 ? 1.3 : 1) * (P.c.id === 'taladro' ? 1 + Math.min(P.spiralInf ? 99 : 1.5, (P.spiral || 0) / 200) : 1) * (P.luckDmg > 0 ? 1.3 : 1) * (P.luckSmall > 0 ? 1.1 : 1) * (P.souls ? 1 + (P.soulLord ? P.souls / 250 : Math.min(2, P.souls / 500)) : 1); }
 
 // ---------- Tahúr: tragaperras
 const SLOT_KEYS = ['siete', 'bar', 'diamante', 'campana', 'cereza', 'limon'];
