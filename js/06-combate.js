@@ -390,6 +390,7 @@ function useAbility() {
   if (id === 'centella') { if (P.instantCharge) { P.spinCharge = { t: 6 }; releaseAbility(); return; } if (!P.spinCharge) P.spinCharge = { t: 0 }; return; }   // se carga mientras mantienes
   P.abCd = abilityCd();
   stats.abilities++;
+  voiceFor('a');
   withAnim(0, abilityBody);   // el gesto y, en el momento del golpe, el efecto
 }
 function abilityBody() {
@@ -802,6 +803,7 @@ function releaseAbility() {
   if (P && P.kiCharge && state === 'playing') {      // Guerrero: suelta la onda cargada
     const t = Math.min(3, P.kiCharge.t);
     P.kiCharge = null; if (P === me) kiChargeSound(false);
+    voiceFor('k');   // ¡kamehameha!
     if (t < 0.2) return;
     P.breath = { phase: 'fire', t: 1.6 + P.beamExtra, total: 1.6 + P.beamExtra, ang: P.angle, fixed: true, mult: 0.5 + t * 0.7, tick: 0, len: 0 };
     P.abCd = abilityCd(); stats.abilities++;

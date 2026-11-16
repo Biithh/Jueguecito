@@ -177,7 +177,9 @@ function kiChargeSound(on) {
 function sfx(type, arg) {
   if (net.role === 'host' && game) netRecordSfx(type, arg);
   if (P && me && P !== me && PERSONAL_SFX.has(type)) return;   // los avisos personales del otro jugador no suenan aquí
+  if (type === 'voice') { sayLine(arg); return; }   // frase mítica con voz sintetizada
   const a = audio(); if (!a) return;
+  if (SFX_EXTRA[type]) { try { SFX_EXTRA[type](a); } catch (e) { } return; }
   try {
     const now = a.currentTime;
     if (SFX.last[type] && now - SFX.last[type] < 0.045) return;
