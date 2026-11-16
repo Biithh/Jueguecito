@@ -155,3 +155,14 @@
   #levelup .card.up .up-change{background:rgba(8,11,16,.6);border-radius:10px;padding:7px 10px;border:1px solid rgba(255,255,255,.07)}
   #levelup .card.up:hover{transform:translateY(-8px) scale(1.03);border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 0 38px -4px var(--rc),0 18px 30px rgba(0,0,0,.5)}
   #levelup .card.up.legendary{background:linear-gradient(160deg,rgba(60,46,8,.95),rgba(16,20,27,.95) 65%)}
+
+/* pestañas de la vitrina (logros / bestiario) */
+.tabs { display: flex; gap: 8px; margin: 2px 0 6px; }
+.tab { background: rgba(255,255,255,.08); color: #e5e7eb; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 16px; font: 700 14px 'Segoe UI', sans-serif; cursor: pointer; }
+.tab.on { background: #facc15; color: #1c1917; border-color: #facc15; }
+.ach.best { padding-left: 84px; position: relative; min-height: 76px; }
+.ach.best img, .ach.best .bq { position: absolute; left: 8px; top: 8px; width: 64px; height: 64px; border-radius: 12px; background: rgba(0,0,0,.35); }
+.ach.best .bq { display: flex; align-items: center; justify-content: center; font: 900 30px 'Segoe UI', sans-serif; color: #475569; }
+.ach.best .weak { color: #86efac; font-weight: 700; }
+.achs.bestgrid { grid-auto-rows: min-content; align-items: start; }
+.ach.best { height: auto; overflow: visible; }

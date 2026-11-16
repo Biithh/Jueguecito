@@ -1194,7 +1194,7 @@ function drawMapWalls(cx, cy) {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x, y + w.h, w.w, 16);
       continue;
     }
-    if (w.lm) { drawLandmark(w, x, y); continue; }
+    if (w.lm) { const fa = landmarkAlpha(w); ctx.save(); ctx.globalAlpha *= fa; drawLandmark(w, x, y); ctx.restore(); continue; }   // medio transparente si estás detrás
     if (w.stone) {   // muro de piedra enorme del laberinto, con hiedra; las puertas suben y bajan
       const gf = w.gate ? game.gateF || 0 : 1; if (w.gate && gf <= 0.02) continue; ctx.save(); if (w.gate) { ctx.globalAlpha = Math.min(1, gf * 1.5); }
       ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(x + 12, y + 16, w.w, w.h); const sg = ctx.createLinearGradient(x, y, x + w.w, y + w.h); sg.addColorStop(0, w.gate ? '#57534e' : '#8a8f8b'); sg.addColorStop(1, w.gate ? '#292524' : '#555a57'); ctx.fillStyle = sg; ctx.fillRect(x, y, w.w, w.h);
@@ -2390,6 +2390,8 @@ function drawStars(x, y) {
   for (let i = 0; i < 3; i++) { const a = game.t * 5 + i * TAU / 3; circle(x + Math.cos(a) * 10, y + Math.sin(a) * 3, 2.5); ctx.fill(); }
 }
 function drawBoss(e, x, y, fill) {
+  drawBossPhaseFx(e, x, y);
+  if (NEW_BOSS_DRAW[e.kind]) { NEW_BOSS_DRAW[e.kind](e, x, y); return; }
   if (e.kind && e.kind !== 'guardian') { drawBossKind(e, x, y); return; }
   const t = game.t, phase2 = e.hp < e.maxHp * 0.5;
   ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 4);

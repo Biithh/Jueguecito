@@ -49,6 +49,7 @@ function onHit(e, base, dx, dy, knock, extra) {
 }
 function damageEnemy(e, base, fixed) {
   if (e.dead) return;
+  if (e.inv > 0) return;   // jefe cambiando de fase: escudo
   if (e.guard > 0 && !fixed) { if (!((e.blkT || 0) > game.t)) { e.blkT = game.t + 0.4; addText(e.x, e.y - e.r - 12, 'Bloqueado', '#94a3b8', 11, true, 0.5); } return; }
   if (!fixed && OPT.fx !== 'bajo' && particles.length < 500 && !((e.sparkT || 0) > game.t)) { e.sparkT = game.t + 0.08; for (let k = 0; k < 3; k++) { const a = Math.random() * TAU, sp = rand(120, 300); particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.22, color: k ? '#fef08a' : '#ffffff', size: 3 }); } }
   const night = !!ultBuff('night');
@@ -70,6 +71,7 @@ function killEnemy(e) {
   if (e.dummy) { e.hp = 1; e.hitT = game.t; return; }   // los muñecos no mueren
   e.dead = true;
   stats.kills++;
+  bestiaryAdd(e);
   if (!game.lobby) {   // pequeño premio visual y sonoro: estallido del color del enemigo y racha con tono que sube
     const col = (e.t && e.t.color) || '#fff', n = OPT.fx === 'bajo' ? 4 : 9;
     if (particles.length < 600) for (let k = 0; k < n; k++) { const a = Math.random() * TAU, sp = rand(90, 260); particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.3, 0.55), color: k % 3 ? col : '#ffffff', size: rand(3, 6) }); }
@@ -262,7 +264,7 @@ function travelTo(to) {
 }
 function propsMsg(travel) {
   const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
-    w: (mapDoors.length ? baseWalls : mapWalls).map(w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor', 'lm', 'stone', 'inv', 'cave', 'inner', 'big']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; }), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
+    w: (mapDoors.length ? baseWalls : mapWalls).map(w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor', 'lm', 'stone', 'inv', 'cave', 'inner', 'big', 'nocol']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; }), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
   if (travel) m.travel = 1;
   return m;
 }
@@ -484,8 +486,9 @@ function hurtPlayers(test, dmg) {
   for (const Q of alivePlayers()) if (test(Q)) withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) hurt(dmg); });
 }
 function updateBoss(e, dt) {
-  if (e.kind && e.kind !== 'guardian') { BOSS_AI[e.kind](e, dt, e.hp < e.maxHp * 0.5); return; }
-  const phase2 = e.hp < e.maxHp * 0.5;
+  const ph = bossPhaseTick(e, dt); dt *= ph === 3 ? 1.3 : 1;   // fase final: todo más rápido
+  if (e.kind && e.kind !== 'guardian') { BOSS_AI[e.kind](e, dt, ph >= 2); return; }
+  const phase2 = ph >= 2;
   e.ringT -= dt; e.aimT -= dt; e.sumT -= dt;
   const toP = Math.atan2(P.y - e.y, P.x - e.x);
   e.look = toP;

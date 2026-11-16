@@ -30,7 +30,7 @@ function openPanel(id) {
   if (id === 'menu') { buildMenu(); showDetail(lastCharIdx || 0); }
   if (id === 'mapsPanel') buildMapButtons();
   if (id === 'netPanel') refreshNetPanel();
-  if (id === 'achPanel') buildAchPanel();
+  if (id === 'achPanel') achTab('ach');
   if (id === 'perkPanel') buildPerkPanel();
   if (id === 'synPanel') buildSynPanel();
   showOverlay(id);
@@ -57,6 +57,7 @@ $('btnMapsClose').addEventListener('click', closePanel);
 $('btnInspect').addEventListener('click', () => { closePanel(); const k = OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map; newGame(lastCharIdx, false, k); });
 $('btnNetClose').addEventListener('click', closePanel);
 $('btnAchClose').addEventListener('click', closePanel);
+$('tabAch').addEventListener('click', () => achTab('ach')); $('tabBest').addEventListener('click', () => achTab('best'));
 $('btnPerkClose').addEventListener('click', closePanel);
 $('btnSynClose').addEventListener('click', closePanel);
 $('btnPerkReset').addEventListener('click', () => { if (state === 'netguest') return; lobbyPick(lastCharIdx); openPanel('perkPanel'); addText(me.x, me.y - 50, 'Sin mejoras', '#94a3b8', 15, true, 1); });

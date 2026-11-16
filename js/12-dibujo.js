@@ -157,6 +157,7 @@ let props = [], solids = [], mapWalls = [], mapRooms = null, mapDoors = [], base
 // paredes fijas del mapa (rectángulos): laberinto y salas
 function pushOutWalls(o) {
   for (const w of mapWalls) {
+    if (w.nocol) continue;
     if (o.x < w.x - o.r || o.x > w.x + w.w + o.r || o.y < w.y - o.r || o.y > w.y + w.h + o.r) continue;
     const nx = clamp(o.x, w.x, w.x + w.w), ny = clamp(o.y, w.y, w.y + w.h), dx = o.x - nx, dy = o.y - ny, dd = dx * dx + dy * dy;
     if (dd >= o.r * o.r) continue;
@@ -199,7 +200,7 @@ function rayClip(x, y, ang, len) {
   return len;
 }
 function wallHit(x, y, r) {
-  for (const w of mapWalls) if (x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return true;
+  for (const w of mapWalls) if (!w.nocol && x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return true;
   return false;
 }
 function rectNearCircle(w, x, y, R) { const nx = clamp(x, w.x, w.x + w.w), ny = clamp(y, w.y, w.y + w.h); return d2(nx, ny, x, y) < R * R; }
@@ -417,9 +418,9 @@ function drawShipTilt() {
 const OOO_Z = [['hielo', 0, 640], ['dulce', 640, 1340], ['prado', 1340, 2040], ['tumba', 2040, 2540], ['fuego', 2540, 3200]];
 function oooZone(y) { for (const [k, a, b] of OOO_Z) if (y >= a && y < b) return k; return 'fuego'; }
 function genOoo() {
-  mapWalls = [{ x: 1350, y: 390, w: 500, h: 260, lm: 'ice' }, { x: 1380, y: 990, w: 440, h: 300, lm: 'castle' }, { x: 620, y: 1560, w: 300, h: 280, lm: 'fort' }, { x: 1450, y: 2780, w: 300, h: 240, lm: 'fire' }, { x: 2600, y: 2260, w: 210, h: 170, lm: 'marceline' }];
+  mapWalls = [{ x: 1350, y: 390, w: 500, h: 260, lm: 'ice', nocol: true }, { x: 1380, y: 990, w: 440, h: 300, lm: 'castle', nocol: true }, { x: 620, y: 1560, w: 300, h: 280, lm: 'fort', nocol: true }, { x: 1450, y: 2780, w: 300, h: 240, lm: 'fire', nocol: true }, { x: 2600, y: 2260, w: 210, h: 170, lm: 'marceline', nocol: true }];
   // no se puede pasar por encima de lo que se ve: la montaña del Rey Hielo (en lo alto, inalcanzable), el castillo, el árbol y la montaña de fuego
-  mapWalls.push({ x: 1030, y: 0, w: 1140, h: 715, inv: true }, { x: 1440, y: 790, w: 320, h: 470, inv: true }, { x: 1370, y: 1200, w: 460, h: 80, inv: true }, { x: 560, y: 1190, w: 430, h: 640, inv: true }, { x: 1430, y: 2660, w: 340, h: 300, inv: true }, { x: 2600, y: 2130, w: 210, h: 140, inv: true });
+  mapWalls.push({ x: 1030, y: 0, w: 1140, h: 715, inv: true }, { x: 1415, y: 1150, w: 370, h: 110, inv: true }, { x: 660, y: 1714, w: 235, h: 120, inv: true }, { x: 1440, y: 2900, w: 320, h: 90, inv: true }, { x: 2600, y: 2310, w: 210, h: 120, inv: true });   // solo la base choca
   const C = OOO_CAVE, T = 70;   // la cueva de Marceline: se entra por la izquierda
   mapWalls.push({ x: C.x, y: C.y, w: C.w, h: T, cave: true, inner: 1 }, { x: C.x, y: C.y + C.h - T, w: C.w, h: T, cave: true, inner: -1 }, { x: C.x + C.w - T, y: C.y, w: T, h: C.h, cave: true, inner: -1 },
     { x: C.x, y: C.y, w: T, h: C.door[0] - C.y, cave: true, inner: 1 }, { x: C.x, y: C.door[1], w: T, h: C.y + C.h - C.door[1], cave: true, inner: 1 });

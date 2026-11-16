@@ -2914,9 +2914,11 @@ function drawHud() {
   if (game.boss && !game.boss.dead) {
     const w = Math.min(520, VW - 40), x = VW / 2 - w / 2, y = 76;
     panel(x - 4, y - 4, w + 8, 40);
-    bar(x, y + 14, w, 14, game.boss.hp / game.boss.maxHp, game.boss.hp < game.boss.maxHp * 0.5 ? '#f43f5e' : '#a855f7');
+    const bph = bossPhaseOf(game.boss);
+    bar(x, y + 14, w, 14, game.boss.hp / game.boss.maxHp, bph === 3 ? '#ef4444' : bph === 2 ? '#f59e0b' : '#a855f7');
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; for (const m of [0.33, 0.66]) ctx.fillRect(x + w * m - 1, y + 14, 2, 14);   // marcas de las fases
     ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 13px Segoe UI, sans-serif';
-    ctx.fillText(game.boss.name, VW / 2, y + 10);
+    ctx.fillText(`${game.boss.name} · Fase ${bph}/3`, VW / 2, y + 10);
   }
   ctx.textAlign = 'right';
   panel(VW - 170, 18, 156, 50);
