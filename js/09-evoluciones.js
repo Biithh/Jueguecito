@@ -559,7 +559,7 @@ function spinjitzu(id) { P.spin = 6 + (P.spinLong || 0); zones.push({ type: 'spi
 function newCharsTick(dt) {
   const id = P.c.id;
   animTick(dt);
-  if (P.iceStorm > 0) P.iceStorm -= dt;   // las nubes de la tormenta hacen el trabajo (zonas «icecloud»)
+  iceRageTick(dt);   // Rey Hielo: enfado, subida y bajada durante la ulti
   if (P.orga > 0) { P.orga -= dt; P.orgT = (P.orgT || 0) - dt; if (P.orgT <= 0) { P.orgT = 0.55; const R = 190 * (P.orgaR || 1), a = Math.random() * TAU; P.tent = { a, t: 0.3 }; for (const e of enemies) { if (e.dead || d2(e.x, e.y, P.x, P.y) > (R + e.r) ** 2) continue; damageEnemy(e, 40 * P.wDmg); if (e.type !== 'jefe') { e.x += (P.x - e.x) * 0.15; e.y += (P.y - e.y) * 0.15; } } rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.3, color: '#34d399' }); } if (P.tent) { P.tent.t -= dt; } }
   if (P.cycle > 0) { P.cycle -= dt; P.cycT -= dt; P.flameT = 0;
     if (P.cycT <= 0) { P.cycT = 0.03; const a = P.cycAng === undefined ? P.angle : P.cycAng, tx = P.x - Math.cos(a) * 26, ty = P.y - Math.sin(a) * 26, lp = P.cycLast && d2(P.cycLast.x, P.cycLast.y, tx, ty) < 60 * 60 ? P.cycLast : { x: tx, y: ty }; zones.push({ type: 'ltrail', x: tx, y: ty, px: lp.x, py: lp.y, r: 20, t: 0, life: 3 * (P.trailLong || 1), ang: a }); P.cycLast = { x: tx, y: ty }; }

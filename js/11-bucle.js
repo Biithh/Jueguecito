@@ -381,19 +381,7 @@ function updateOwnedZones(dt, Q) {
       z.tick -= dt; const fr = z.tick <= 0; if (fr) z.tick = 1; z.dT = (z.dT || 0) - dt; const hitNow = z.dT <= 0; if (hitNow) z.dT = 0.25;
       for (const e of enemies) { if (e.dead || d2(e.x, e.y, z.x, z.y) > (z.r + e.r) ** 2) continue; e.slow = Math.max(e.slow || 0, 0.4); if (hitNow) damageEnemy(e, 45 * 0.25 * P.wDmg * (e.stun > 0 ? 0.4 : 1)); if (fr && e.type !== 'jefe') { e.frameT = 0.5; stun(e, 0.5); } }
     }
-    if (z.type === 'icecloud') {   // nube del Rey Hielo: persigue a un enemigo y le lanza rayos que congelan
-      const O = z.o || P; if (z.flash > 0) z.flash -= dt;
-      if (!z.target || z.target.dead || d2(z.target.x, z.target.y, O.x, O.y) > 620 * 620) { z.target = null; let bd = 560 * 560; for (const e of enemies) { if (e.dead || e.frozen > 0 || zones.some(q => q !== z && q.type === 'icecloud' && q.target === e)) continue; const dd = d2(e.x, e.y, O.x, O.y); if (dd < bd) { bd = dd; z.target = e; } } }
-      const gx = z.target ? z.target.x : O.x + Math.cos(z.t * 1.3 + z.k * TAU / 4) * 110, gy = z.target ? z.target.y : O.y + Math.sin(z.t * 1.3 + z.k * TAU / 4) * 110, dx = gx - z.x, dy = gy - z.y, dd = Math.hypot(dx, dy) || 1;
-      z.x += dx / dd * Math.min(dd, 300 * dt); z.y += dy / dd * Math.min(dd, 300 * dt);
-      z.tick -= dt;
-      if (z.tick <= 0 && z.target && dd < 70) { z.tick = 0.9; const e = z.target, T = e.type === 'jefe' ? 1 : 2.5;
-        const pts = [{ x: z.x, y: z.y - 70 }]; for (let k = 1; k < 4; k++) pts.push({ x: z.x + (e.x - z.x) * k / 4 + rand(-12, 12), y: z.y - 70 + (e.y - z.y + 70) * k / 4 }); pts.push({ x: e.x, y: e.y });
-        bolts.push({ pts, t: 0, life: 0.22 }); z.flash = 0.25;
-        asP(O, () => { damageEnemy(e, 40 * O.wDmg); if (!e.dead) { e.frozen = T; stun(e, T); addText(e.x, e.y - e.r - 14, '¡Congelado!', '#a5f3fc', 13, true); } for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 70 * 70) chillEnemy(o, 40); });
-        burst(e.x, e.y, '#bae6fd', 12, 200, 4); rings.push({ x: e.x, y: e.y, r: 0, max: 60, t: 0, life: 0.3, color: '#e0f2fe' }); sfx('frost');
-      }
-    }
+    if (z.type === 'ragestorm') rageStormUpdate(z, dt);   // ulti del Rey Hielo
     if (z.type === 'evoz') {   // zona de una evolución: daña (y frena o inmoviliza) a los que están dentro
       if (z.follow) { z.x = P.x; z.y = P.y; }
       z.tick -= dt;
@@ -543,7 +531,8 @@ function enemyStep(e, dt) {
     return;
   }
   const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
-  if (e.frozen > 0) e.frozen -= dt;
+  if (e.frozen > 0) { e.frozen -= dt; if (e.frozen <= 0) iceShatter(e); }   // el cubo de hielo se rompe
+  if (e.fcold > 0) fcoldTick(e, dt);
   if (e.frameT > 0) e.frameT -= dt;
   if (e.type === 'fantasma') e.ghostly = ((game.t + e.seed) % 3.2) < 1;   // a ratos se vuelve intangible
   if (e.stun > 0) e.stun -= dt;
@@ -562,7 +551,7 @@ function enemyStep(e, dt) {
       if (e.fuse === undefined && d < e.r + P.r + 34) e.fuse = 0.45;
       if (e.fuse !== undefined) { e.fuse -= dt; spm = 0; if (e.fuse <= 0) { kamikazeBoom(e); return; } }
     }
-    const sp = e.speed * (e.haste > 0 ? 1.45 : 1) * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1);
+    const sp = e.speed * (e.haste > 0 ? 1.45 : 1) * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1) * fcoldSpeed(e);
     e.slow -= dt;
     if (e.chill > 0) { e.chillT = (e.chillT || 0) - dt; if (e.chillT <= 0) e.chill = Math.max(0, e.chill - 20 * dt); }
     const rg = e.t.ranged;

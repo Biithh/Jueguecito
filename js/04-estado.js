@@ -593,6 +593,7 @@ function showDetail(i) {
   const rl = ROLES.find(q => q[0] === roleOf(c.id));
   $('detail').innerHTML = `<h3 style="color:${c.color}">${c.name} <small>${c.weapon} · <span style="color:${rl[2]}">${rl[1]}</span></small></h3>
     <div><div class="dd">${c.desc}</div>
+      ${c.passive ? `<div class="ab"><b style="color:${c.color}">Pasiva · ${c.passive.name}</b>${c.passive.desc}</div>` : ''}
       <div class="ab"><b style="color:${c.color}">Clic derecho · ${c.ability.name}</b>${c.ability.desc}</div>
       <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
     <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}

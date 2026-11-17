@@ -34,7 +34,7 @@ function onHit(e, base, dx, dy, knock, extra) {
   if (Math.random() < P.lifesteal) heal(2);
   if (P.c.id === 'medico' && Math.random() < 0.5) heal(1.5 * (P.syrHeal || 1));
   if (P.c.id === 'zane') chillEnemy(e, 12);
-  if (P.c.id === 'reyhielo') chillEnemy(e, 14);
+  if (P.c.id === 'reyhielo') addFrost(e, 1);   // pasiva «Frío acumulado»
   if (P.c.id === 'dio') heal(0.6 * (P.dioSteal || 1));
   if (P.c.id === 'lich') applyDot(e, 8 * P.burnMult, 3, '#4ade80');
   if (P.bottle && Math.random() < P.bottle) stun(e, 0.5);

@@ -128,7 +128,7 @@ const PERKS = {
 
 // ---------- mejoras menores (para el principio) y legendarias (cambian la partida, desde el nivel 8)
 const LEGENDARY = {
-  reyhielo:    { id: 'leg', name: 'Simon', desc: 'Recuerdas quién eras: enfrías el doble de rápido, la prisión de hielo dura el doble y te curas un 2 % cada vez que congelas a alguien.', apply: () => { P.chillMult = (P.chillMult || 1) + 1; P.prisonLong = 2; P.freezeHeal = true; } },
+  reyhielo:    { id: 'leg', name: 'Simon', desc: 'Recuerdas quién eras: las cargas de frío se acumulan el doble de rápido, la prisión de hielo dura el doble y te curas un 2 % cada vez que congelas a alguien.', apply: () => { P.chillMult = (P.chillMult || 1) + 1; P.prisonLong = 2; P.freezeHeal = true; } },
   gunter:      { id: 'leg', name: 'Señor del mal', desc: 'ORGALORG dura 8 s más y, al transformarte, todos los enemigos de la pantalla quedan aturdidos 3 s.', apply: () => { P.orgaLong = 8; P.orgaStun = true; } },
   lich:        { id: 'leg', name: 'El fin de toda vida', desc: 'Cada enemigo que muere cerca de ti te cura 3 de vida y «Caed» quita la mitad de la vida.', apply: () => { P.lichFeed = true; P.fallHalf = true; } },
   tron:        { id: 'leg', name: 'Usuario', desc: 'La pared de luz de la moto dura el triple y tu disco rebota entre 4 enemigos.', apply: () => { P.trailLong = 3; P.discBounce = true; } },
@@ -501,8 +501,8 @@ Object.assign(PERKS, {
   ],
   reyhielo: [
     { id: 'barba', name: 'Barba voladora', max: 2, desc: '+12 % de velocidad de movimiento.', apply: () => { P.speed *= 1.12; } },
-    { id: 'corona', name: 'Poder de la corona', max: 2, desc: 'Enfrías un 40 % más rápido.', apply: () => { P.chillMult = (P.chillMult || 1) + 0.4; } },
-    { id: 'nieve', name: 'Tormenta larga', max: 2, desc: 'La tormenta dura 3 s más.', apply: () => { P.stormLong = (P.stormLong || 0) + 3; } },
+    { id: 'corona', name: 'Poder de la corona', max: 2, desc: 'Las cargas de frío se acumulan un 40 % más rápido.', apply: () => { P.chillMult = (P.chillMult || 1) + 0.4; } },
+    { id: 'nieve', name: 'Más rabia', max: 2, desc: 'La tormenta lanza 4 rayos de hielo más.', apply: () => { P.stormLong = (P.stormLong || 0) + 3; } },
   ],
   gunter: [
     { id: 'botella', name: 'Romper botellas', max: 2, desc: 'Tus botellas tienen un 20 % de aturdir medio segundo.', apply: () => { P.bottle = (P.bottle || 0) + 0.2; } },
