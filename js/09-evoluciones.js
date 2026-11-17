@@ -1296,6 +1296,7 @@ function karateMove() {
     addText(P.x, P.y - 46, '¡Patada huracán!', '#e2e8f0', 17, true, 0.7);
     sfx('spin');
   } else {   // bola de energía
+    voiceFor('a');
     const dark = P.darkChi;
     bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 560, 55 * P.wDmg * big, { life: 1.3, hitsLeft: dark ? 999 : 2, r: (dark ? 20 : 14) * big, color: dark ? '#a855f7' : '#60a5fa', knock: 30, style: 'hadou', burn: dark ? 12 : 0, dotCol: dark ? '#a855f7' : null });
     P.recoil = 1; sfx('zap');

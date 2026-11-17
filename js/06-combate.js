@@ -390,7 +390,7 @@ function useAbility() {
   if (id === 'centella') { if (P.instantCharge) { P.spinCharge = { t: 6 }; releaseAbility(); return; } if (!P.spinCharge) P.spinCharge = { t: 0 }; return; }   // se carga mientras mantienes
   P.abCd = abilityCd();
   stats.abilities++;
-  voiceFor('a');
+  if (id !== 'karateka') voiceFor('a');   // el karateka solo dice «¡Hadouken!» cuando lanza la bola
   withAnim(0, abilityBody);   // el gesto y, en el momento del golpe, el efecto
 }
 function abilityBody() {
