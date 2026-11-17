@@ -2205,7 +2205,16 @@ function drawEnemyRaw(e, cx, cy) {
   if (x < -100 || y < -100 || x > VW + 100 || y > VH + 100) return;
   const r = e.r;
   ctx.drawImage(SHADOW, x - r * 1.05 + r * 0.3, y + r * 0.35, r * 2.2, r * 1.0);
-  if (e.dummy) { drawDummy(e, x, y); return; }
+  if (e.dummy) {   // muñeco: su dibujo y encima los mismos efectos que un enemigo (fuego, lentitud, frío, cubo, aturdido)
+    if (e.dot) { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.restore(); }
+    drawDummy(e, x, y);
+    if (e.dot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = e.dot.color; for (let k = 0; k < 5; k++) { const a = game.t * 3 + k * 1.3, fy = ((game.t * 40 + k * 13) % 26); ctx.globalAlpha = 0.7 * (1 - fy / 26); circle(x + Math.cos(a) * r * 0.6, y - fy - 4, 4 - fy / 9); ctx.fill(); } ctx.restore(); }   // llamitas que suben
+    if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; circle(x, y, r + 3); ctx.stroke(); }
+    if (e.fcold > 0 || e._fcN) drawFcold(e, x, y, r);
+    if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);
+    if (e.stun > 0 && !(e.frozen > 0)) drawStars(x, y - r - 8);
+    return;
+  }
   if (e.type !== 'fantasma' && e.type !== 'jefe') { ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.arc(x, y, r + 2.4, 0, TAU); ctx.fill(); }   // halo oscuro: separa al enemigo del suelo
   if (e.type === 'jefe') {
     drawBoss(e, x, y, e.flash > 0 ? '#ffffff' : e.t.color);

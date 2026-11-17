@@ -82,7 +82,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult * (P.synCd 
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.champ > 0 || P.flyF > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.champ > 0 || P.flyF > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -202,8 +202,8 @@ const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
   come: 5100, remolino: 5100, espartano: 6300, hermano: 6300, cazaespectros: 5700, coloso: 25000, conejo: 5100, aventurero: 5400, perrito: 5700,
   gema: 5700, arrendajo: 5100, mapache: 5100, omni: 7200, garras: 6000, rayo: 5700, esponja: 5100, verde: 7200, furia: 6600,
   sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200, claude: 6000, chatgpt: 6000, duo: 5400, vegeta: 7500, mecamaru: 7200, broly: 9000, balatro: 6300, madeline: 5700, miku: 6000, peacemaker: 6000, kai: 5100, cole: 5100, jay: 5100, zane: 5100, reyhielo: 6000, gunter: 5700, lich: 8400, tron: 6600, dio: 8400 };
-function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; }
-function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
+function getCoins() { if (store('asedio_dev') === '1') return 999999; return parseInt(store('asedio_monedas') || '0', 10) || 0; }   // modo developer: dinero infinito
+function setCoins(v) { if (store('asedio_dev') === '1') return; store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }   // en modo developer no se gasta nada
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
 function isUnlocked(id) { return !PRICES[id] || store('asedio_todos') === '1' || getUnlocked().includes(id); }
 
@@ -345,8 +345,9 @@ const MODES = {
   horda: { name: 'Horda infinita', col: '#f97316', desc: 'Sin descansos: las oleadas se encadenan, salen más enemigos y los jefes llegan igual. ¿Cuánto aguantas?' },
   caos: { name: 'Caos', col: '#c084fc', desc: 'Cada 30 s cambia una regla al azar: enemigos gigantes, todo explota, el doble de daño para todos…' },
   diario: { name: 'Desafío diario', col: '#facc15', desc: '' },
+  lab: { name: '🛠️ Laboratorio', col: '#38bdf8', dev: true, desc: 'Modo developer: entras al mapa sin oleadas y desde un panel pones los enemigos y jefes que quieras. Inmortal, sin esperas… para probarlo todo. No da monedas.' },
 };
-let curMode = MODES[store('asedio_modo')] ? store('asedio_modo') : 'normal';
+let curMode = MODES[store('asedio_modo')] && (!MODES[store('asedio_modo')].dev || store('asedio_dev') === '1') ? store('asedio_modo') : 'normal';
 const CHAOS = {
   gigantes: { name: 'Gigantes', desc: 'Los enemigos salen enormes y con el doble de vida' },
   mini: { name: 'Miniaturas', desc: 'Enemigos diminutos, rápidos y frágiles' },
@@ -373,6 +374,7 @@ function dailyText() { const d = dailySpec(); return `Hoy juegas con <b>${CHARS[
 function buildModeButtons() {
   const wrap = $('modeButtons'); if (!wrap) return; wrap.innerHTML = '';
   for (const k in MODES) {
+    if (MODES[k].dev && !isDev()) continue;   // el laboratorio solo con el modo developer
     const b = document.createElement('button'); b.textContent = MODES[k].name; b.style.color = curMode === k ? MODES[k].col : '';
     if (curMode === k) b.classList.add('sel');
     b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx('pickup'); });
@@ -384,6 +386,7 @@ function buildModeButtons() {
 function startMode(daily) {
   game.mode = curMode === 'diario' && !daily ? 'normal' : curMode;
   if (game.mode === 'jefes') { game.phase = 'rest'; game.phaseT = 4; banner('Jefe tras jefe', 'El primer jefe llega en 4 s'); }
+  else if (game.mode === 'lab') labStart();
   else if (game.mode === 'horda') banner('Horda infinita', 'Sin descansos. Aguanta todo lo que puedas');
   else if (game.mode === 'caos') { game.chaosT = 25; banner('Modo caos', 'Cada 30 s cambia una regla'); }
   else if (game.mode === 'diario') {
@@ -453,6 +456,7 @@ function achCount() { return Object.keys(achGot()).filter(k => ACH.some(a => a.i
 function achTotals() { try { return Object.assign({ kills: 0, bosses: 0, games: 0, chars: [] }, JSON.parse(store('asedio_tot') || '{}')); } catch (e) { return { kills: 0, bosses: 0, games: 0, chars: [] }; } }
 let achToasts = [];
 function achUnlock(a) {
+  if (game && game.mode === 'lab' && !game.lobby) return;   // en el laboratorio no se ganan logros
   const got = achGot(); if (got[a.id]) return;
   got[a.id] = Date.now(); store('asedio_logros', JSON.stringify(got));
   setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); sfx('jackpot');

@@ -180,3 +180,15 @@
 .gtile canvas { width: 48px; height: 48px; } .gtile b { font-size: 13px; } .gtile i { font-style: normal; font-size: 11px; font-weight: 700; } .gtile span { font-size: 12px; color: #c084fc; font-weight: 800; }
 .gtile.no { opacity: .5; cursor: default; }
 .tile .rar { font-weight: 800; }
+
+/* panel del modo Laboratorio */
+#labPanel{position:fixed;right:10px;top:70px;z-index:60;width:300px;max-height:calc(100vh - 160px);overflow:auto;background:rgba(2,6,23,.88);border:2px solid #38bdf8;border-radius:12px;padding:8px 10px;color:#e2e8f0;font:13px Segoe UI,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#labPanel .lh{display:flex;justify-content:space-between;align-items:center;color:#7dd3fc;font-size:15px}
+#labPanel.min{width:auto}#labPanel.min .lbody{display:none}
+#labPanel .lsec{margin-top:8px}#labPanel .lt{color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+#labPanel .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#labPanel .lb{background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:7px;padding:5px 6px;font-size:12px;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#labPanel .lb:hover{border-color:#38bdf8;background:#0c4a6e}#labPanel .lb.on{border-color:#38bdf8;color:#7dd3fc}#labPanel .lb.warn{color:#fca5a5}
+#labPanel .lsec>.lb{margin-left:4px;text-align:center}#labPanel .lmin{padding:2px 8px}
+#labPanel .lnote{margin-top:8px;color:#64748b;font-size:11px}
+@media (max-width:700px){#labPanel{width:220px;top:auto;bottom:150px;max-height:45vh}}

@@ -47,7 +47,7 @@ function askDevPassword() {
   box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.75);backdrop-filter:blur(4px)';
   box.innerHTML = `<div style="background:#0f172a;border:2px solid #38bdf8;border-radius:14px;padding:20px 22px;width:min(340px,90vw);text-align:center;color:#e2e8f0;font-family:Segoe UI,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)">
     <div style="font-size:20px;font-weight:800;color:#7dd3fc;margin-bottom:4px">🛠️ Modo developer</div>
-    <div style="font-size:13px;color:#94a3b8;margin-bottom:12px">Escribe la contraseña para desbloquear todos los personajes</div>
+    <div style="font-size:13px;color:#94a3b8;margin-bottom:12px">Escribe la contraseña para activar el modo developer</div>
     <input id="devPass" type="password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;font-size:16px;text-align:center">
     <div id="devMsg" style="height:18px;margin:8px 0;font-size:13px;color:#fca5a5"></div>
     <div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="devNo">Cancelar</button><button class="btn primary" id="devOk">Entrar</button></div></div>`;
@@ -59,7 +59,7 @@ function askDevPassword() {
   box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
   setTimeout(() => inp.focus(), 30);
 }
-function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = '🛠️ Modo developer: todos los personajes desbloqueados.'; if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
+function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = '🛠️ Modo developer: todos los personajes, dinero infinito y el modo Laboratorio en el selector de mapas.'; buildModeButtons(); $('coinsText').textContent = `${getCoins()} monedas`; if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
 { let taps = [];
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
@@ -627,7 +627,7 @@ function showGameOver(quit) {
   state = 'gameover';
   $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído';
   let earned = 0;
-  if (!game.rewarded) { game.rewarded = true; earned = runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; achRunEnd(); } else earned = game.earned || 0;
+  if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
   if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }

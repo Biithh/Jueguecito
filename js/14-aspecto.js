@@ -2915,6 +2915,7 @@ function drawHud() {
   let sub;
   if (game.phase === 'fight') { ctx.fillStyle = '#8e98a6'; sub = `Oleada ${game.wave} · descanso en ${Math.ceil(game.phaseT)} s`; }
   else if (game.phase === 'rest') { ctx.fillStyle = '#4ade80'; sub = `Descanso · oleada ${game.wave + 1} en ${Math.ceil(game.phaseT)} s`; }
+  else if (game.phase === 'lab') { ctx.fillStyle = '#38bdf8'; sub = `🛠️ Laboratorio · ${enemies.filter(e => !e.dead).length} enemigos`; }
   else { ctx.fillStyle = '#c084fc'; sub = `Oleada ${game.wave} · ¡derrota al jefe!`; }
   ctx.fillText(sub, VW / 2, 61);
   if (game.boss && !game.boss.dead) {

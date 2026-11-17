@@ -5,10 +5,12 @@ function update(dt) {
   game.stamp = performance.now();
   const prevT = game.t - dt;
 
+  labTick();
   if (!game.lobby && !game.inspect) modeTick(dt);
   synergyUpdate(dt);
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
+  else if (game.mode === 'lab') { /* laboratorio: los enemigos los pones tú */ }
   else if (players.some(q => q.tstop > 0 && !q.dead)) { /* tiempo parado: no sale nada ni corre el reloj */ }
   else if (game.phase === 'fight') {
     game.eventT = (game.eventT === undefined ? 70 : game.eventT) - dt;
@@ -504,11 +506,23 @@ function enemyStep(e, dt) {
       if (e.jT <= 0 && d < 420 && d > 90) { e.jT = 3.2; e.jump = { t: 0, sx: e.x, sy: e.y, tx: T.x, ty: T.y }; markers.push({ x: T.x, y: T.y, t: 0, life: 0.7, r: 70, color: '#4ade80', coin: false }); }
     }
   }
-  if (e.dummy) {   // muñeco de pruebas: no se mueve ni ataca y se recupera solo
-    e.stun = 0; e.charm = 0; e.carry = null; e.scared = 0; e.dot = null;
-    e.x += (e.home[0] - e.x) * Math.min(1, dt * 6); e.y += (e.home[1] - e.y) * Math.min(1, dt * 6);
+  if (e.dummy) {   // muñeco de pruebas: no ataca, pero le afecta todo (empujones, hielo, fuego, aturdir...) y luego vuelve a su sitio
+    e.charm = 0; e.carry = null; e.scared = 0;
+    if (e.frozen > 0) { e.frozen -= dt; if (e.frozen <= 0) iceShatter(e); }
+    if (e.fcold > 0) fcoldTick(e, dt);
+    if (e.stun > 0) e.stun -= dt;
+    if (e.slow > 0) e.slow -= dt;
+    if (e.dot) { e.dot.t -= dt; e.dot.tick -= dt; if (e.dot.tick <= 0) { e.dot.tick = 0.5; const dw = e.dot.o && players.includes(e.dot.o) ? e.dot.o : P; asP(dw, () => damageEnemy(e, e.dot.dps * 0.5 * P.dmgMult, true)); } if (e.dot && e.dot.t <= 0) e.dot = null; }
+    const hd = Math.hypot(e.x - e.home[0], e.y - e.home[1]);
+    if (hd > (e.homeD || 0) + 0.5) e.pushT = game.t;   // le acaban de empujar o arrastrar
+    if (!(e.frozen > 0) && !(e.stun > 0) && game.t - (e.pushT || -9) > 0.7 && hd > 0.5) {   // vuelve andando a su sitio
+      const k = Math.min(1, dt * 3.2); e.x += (e.home[0] - e.x) * k; e.y += (e.home[1] - e.y) * k;
+    }
+    e.homeD = Math.hypot(e.x - e.home[0], e.y - e.home[1]);
+    if (game.arena) keepInArena(e, game.arena);
+    pushOutSolids(e);
     if (game.t - (e.hitT || -9) > 2.5) e.hp = e.maxHp;
-    if (e.shooter !== undefined) { e.shootCd -= dt; if (e.shootCd <= 0) { e.shootCd = 1.1; enemyShot(e.x + Math.cos(e.shooter) * 24, e.y + Math.sin(e.shooter) * 24, e.shooter, 300, 8, 7, '#f87171'); ebullets[ebullets.length - 1].life = (ARENA.w - 70) / 300; } }
+    if (e.shooter !== undefined && !(e.frozen > 0) && !(e.stun > 0)) { e.shootCd -= dt; if (e.shootCd <= 0) { e.shootCd = 1.1; enemyShot(e.x + Math.cos(e.shooter) * 24, e.y + Math.sin(e.shooter) * 24, e.shooter, 300, 8, 7, '#f87171'); ebullets[ebullets.length - 1].life = (ARENA.w - 70) / 300; } }
     return;
   }
   if (e.dot) {
