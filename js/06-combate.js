@@ -538,7 +538,7 @@ function abilityBody() {
     burst(P.x, P.y, '#c084fc', 16, 160, 3);
   } else if (id === 'guerrero') {
     P.abCd = 0; stats.abilities--;
-    if (!P.kiCharge) { P.kiCharge = { t: 0 }; if (P === me) kiChargeSound(true); }
+    if (!P.kiCharge) { P.kiCharge = { t: 0 }; if (P === me) kiChargeSound(true); voiceFor('k'); }   // «kaaame… haaame…»
   } else if (id === 'prodigio') {
     coneHit(240 * P.rangeMult, 1.3, 110 * P.wDmg, 70, false);
     slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: 240 * P.rangeMult, t: 0, life: 0.3, style: 'strum', perfect: true });
@@ -803,7 +803,6 @@ function releaseAbility() {
   if (P && P.kiCharge && state === 'playing') {      // Guerrero: suelta la onda cargada
     const t = Math.min(3, P.kiCharge.t);
     P.kiCharge = null; if (P === me) kiChargeSound(false);
-    voiceFor('k');   // ¡kamehameha!
     if (t < 0.2) return;
     P.breath = { phase: 'fire', t: 1.6 + P.beamExtra, total: 1.6 + P.beamExtra, ang: P.angle, fixed: true, mult: 0.5 + t * 0.7, tick: 0, len: 0 };
     P.abCd = abilityCd(); stats.abilities++;
