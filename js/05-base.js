@@ -37,18 +37,39 @@ function openPanel(id) {
   if (id === 'gachaPanel') { gachaTab('pull'); buildGachaPanel(); }
   showOverlay(id);
 }
-// truco para desbloquear todos los personajes: el código de siempre con el teclado o, en el móvil, tocar 7 veces seguidas el título VESTUARIO
-function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = '¡Código secreto! Todos los personajes desbloqueados.'; if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
+// truco para desbloquear todos los personajes: el código de siempre con el teclado o, en el móvil, tocar 7 veces seguidas el título VESTUARIO; luego pide la contraseña
+// modo developer: el código (o los 7 toques) ya no desbloquea solo; pide la contraseña
+const DEV_HASH = '823d21fc';   // huella de la contraseña (no se guarda en claro)
+function devHash(t) { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
+function askDevPassword() {
+  konami = []; if ($('devBox')) return;
+  const box = document.createElement('div'); box.id = 'devBox';
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.75);backdrop-filter:blur(4px)';
+  box.innerHTML = `<div style="background:#0f172a;border:2px solid #38bdf8;border-radius:14px;padding:20px 22px;width:min(340px,90vw);text-align:center;color:#e2e8f0;font-family:Segoe UI,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)">
+    <div style="font-size:20px;font-weight:800;color:#7dd3fc;margin-bottom:4px">🛠️ Modo developer</div>
+    <div style="font-size:13px;color:#94a3b8;margin-bottom:12px">Escribe la contraseña para desbloquear todos los personajes</div>
+    <input id="devPass" type="password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;font-size:16px;text-align:center">
+    <div id="devMsg" style="height:18px;margin:8px 0;font-size:13px;color:#fca5a5"></div>
+    <div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="devNo">Cancelar</button><button class="btn primary" id="devOk">Entrar</button></div></div>`;
+  document.body.appendChild(box);
+  const inp = $('devPass'), close = () => box.remove();
+  const ok = () => { if (devHash(inp.value) === DEV_HASH) { close(); store('asedio_dev', '1'); unlockAllChars(); } else { $('devMsg').textContent = 'Contraseña incorrecta'; inp.value = ''; inp.focus(); } };
+  $('devOk').addEventListener('click', ok); $('devNo').addEventListener('click', close);
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape') close(); });
+  box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
+  setTimeout(() => inp.focus(), 30);
+}
+function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = '🛠️ Modo developer: todos los personajes desbloqueados.'; if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
 { let taps = [];
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
-    if (taps.length >= 7) { taps = []; unlockAllChars(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
+    if (taps.length >= 7) { taps = []; askDevPassword(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
 function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
 function lobbyPanelKey(e, num) {
   if (e.code === 'Escape') { closePanel(); return; }
   if (lobbyPanel === 'menu') {
     konami.push(e.code); if (konami.length > 11) konami.shift();
-    if (konami.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA,Enter') { unlockAllChars(); return; }
+    if (konami.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA,Enter') { askDevPassword(); return; }
     if (num !== undefined && !e.repeat && num < CHARS.length) showDetail(num);
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   }
@@ -692,7 +713,7 @@ window.addEventListener('keydown', e => {
     if (document.activeElement && document.activeElement.id === 'joinCode') return;
     konami.push(e.code); if (konami.length > 11) konami.shift();
     if (konami.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA,Enter') {
-      unlockAllChars();
+      askDevPassword();
       return;
     }
     // con los números se elige personaje; para jugar (o comprarlo) hay que pulsar el botón o Enter
