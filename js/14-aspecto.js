@@ -2181,6 +2181,7 @@ function render() {
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
   for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
+  drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) continue;
@@ -2302,7 +2303,8 @@ function render() {
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   drawHazards(cx, cy, true);
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
-  for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y granizo por encima de todo
+  drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
+  for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) drawFirePillar(x, y, f, m.r);

@@ -67,6 +67,7 @@ function damageEnemy(e, base, fixed) {
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {
+  if (e.frozen > 0 || e._fz) { cubeShatter(e.x, e.y, e.r); e._fz = null; }   // si muere congelado, el cubo revienta
   if (e.dead) return;
   if (e.dummy) { e.hp = 1; e.hitT = game.t; return; }   // los muñecos no mueren
   e.dead = true;

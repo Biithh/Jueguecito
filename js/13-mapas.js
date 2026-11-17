@@ -2271,8 +2271,8 @@ function drawEnemyRaw(e, cx, cy) {
     const k = e.chill / 100; ctx.save(); ctx.globalAlpha = 0.15 + 0.5 * k; ctx.fillStyle = '#7dd3fc'; circle(x, y, r + 1); ctx.fill(); ctx.globalAlpha = 0.6 * k; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; circle(x, y, r + 2); ctx.stroke(); ctx.restore();
   }
   if (e.frost > 0 && !(e.frozen > 0)) { ctx.fillStyle = '#a5f3fc'; for (let k = 0; k < e.frost; k++) { circle(x - 8 + k * 4, y + r + 6, 1.8); ctx.fill(); } }
-  if (e.fcold > 0) drawFcold(e, x, y, r);   // cargas de «Frío acumulado»
-  if (e.frozen > 0) drawIceCube(x, y, r, e);   // cubo de hielo
+  if (e.fcold > 0 || e._fcN) drawFcold(e, x, y, r);   // cargas de «Frío acumulado»
+  if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);   // cubo de hielo: se forma, se agrieta y estalla
   // ojos
   const style = EYES[e.type] || 'normal';
   if (e.flash <= 0 && style !== 'none') {
