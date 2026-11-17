@@ -1,5 +1,6 @@
 Pon aquí tus propios audios (mp3) y el juego los usará en lugar de la voz sintetizada.
 Si un archivo no está, se usa la voz del navegador.
+Después de copiar un audio, añade su nombre (sin .mp3) a sonidos/lista.js, por ejemplo: const VOICE_FILES = ['cadena_a'];
 
 Nombre del archivo -> cuándo suena (frase de ejemplo)
 

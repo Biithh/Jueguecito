@@ -48,8 +48,9 @@ function pickVoice(lang) {
 // si pones tu propio audio en sonidos/<personaje>_<hueco>.mp3 (por ejemplo sonidos/cadena_a.mp3), suena ese en vez de la voz sintetizada
 const VOICE_FILE = {};   // key -> 'ok' | 'no'
 function playVoiceFile(key, fallback) {
-  if (VOICE_FILE[key] === 'no' || location.protocol === 'about:') { fallback(); return; }
-  const [id, slot] = key.split(':'), au = new Audio(`sonidos/${id}_${slot}.mp3`); au.volume = Math.min(1, OPT.vol / 70);
+  const [id, slot] = key.split(':');
+  if (VOICE_FILE[key] === 'no' || typeof VOICE_FILES === 'undefined' || !VOICE_FILES.includes(id + '_' + slot)) { fallback(); return; }   // solo los que estén en sonidos/lista.js
+  const au = new Audio(`sonidos/${id}_${slot}.mp3`); au.volume = Math.min(1, OPT.vol / 70);
   let done = false; const fail = () => { if (done) return; done = true; VOICE_FILE[key] = 'no'; fallback(); };
   au.addEventListener('error', fail, { once: true });
   const pr = au.play(); if (pr && pr.then) pr.then(() => { done = true; VOICE_FILE[key] = 'ok'; }).catch(fail);
