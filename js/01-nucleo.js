@@ -33,7 +33,7 @@ function store(key, val) {
   return null;
 }
 // reinicio del progreso: al cambiar la versión de guardado se borran monedas, personajes, logros y récords (los ajustes se quedan)
-const SAVE_VER = '2';
+const SAVE_VER = '3';
 (function resetProgress() {
   try {
     if (localStorage.getItem('asedio_ver') === SAVE_VER) return;

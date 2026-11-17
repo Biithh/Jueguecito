@@ -2,7 +2,7 @@
 // =============================================================== frases míticas (voz sintetizada del navegador) y efectos de sonido propios
 // [texto, idioma, tono, velocidad] para la habilidad (a), la ulti (u), la 2ª habilidad (s) y el kamehameha al soltarlo (k); fx: efecto sintetizado extra
 const VOICES = {
-  cadena: { a: ['Get over here!', 'en', 0.45, 0.95], s: ['Come here!', 'en', 0.45, 1], fx: { a: 'chain', s: 'chain' } },
+  cadena: { a: ['Get over here!', 'en', 0.45, 0.95], fx: { a: 'chain' } },
   dio: { a: ['無駄無駄無駄無駄!', 'ja', 1.1, 1.5], u: ['ザ・ワールド！時よ止まれ！', 'ja', 0.9, 1.05], s: ['ウリィィィィ！', 'ja', 1.3, 1] },
   verde: { u: ['Hulk smash!', 'en', 0.2, 0.85], fx: { u: 'bigclap' } },
   thanos: { u: ['I am inevitable.', 'en', 0.45, 0.8] },
@@ -50,7 +50,7 @@ const VOICE_FILE = {};   // key -> 'ok' | 'no'
 function playVoiceFile(key, fallback) {
   const [id, slot] = key.split(':');
   if (VOICE_FILE[key] === 'no' || typeof VOICE_FILES === 'undefined' || !VOICE_FILES.includes(id + '_' + slot)) { fallback(); return; }   // solo los que estén en sonidos/lista.js
-  const au = new Audio(`sonidos/${id}_${slot}.mp3`); au.volume = Math.min(1, OPT.vol / 70);
+  const au = new Audio(`sonidos/${id}_${slot}.mp3`); au.volume = Math.min(1, OPT.vol / 70) * 0.45;   // los audios vienen muy altos
   let done = false; const fail = () => { if (done) return; done = true; VOICE_FILE[key] = 'no'; fallback(); };
   au.addEventListener('error', fail, { once: true });
   const pr = au.play(); if (pr && pr.then) pr.then(() => { done = true; VOICE_FILE[key] = 'ok'; }).catch(fail);

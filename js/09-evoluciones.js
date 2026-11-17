@@ -41,6 +41,13 @@ const H = {
     for (let k = 0; k < 10; k++) { const f = k / 10; particles.push({ x: sx + (tx - sx) * f, y: sy + (ty - sy) * f, vx: 0, vy: 0, t: 0, life: 0.35, color: col, size: 7 }); }
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.4); sfx('dash');
   },
+  tele(dist, col) {   // desaparece y reaparece donde apuntas (sin cruzar paredes ni obstáculos)
+    const t = H.aim(dist), sx = P.x, sy = P.y; let tx = t.x, ty = t.y; const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
+    for (let k = 0; k < 40 && (obstacleAt(tx, ty) || losBlocked(sx, sy, tx, ty)); k++) { tx -= dx / d * 12; ty -= dy / d * 12; }
+    burst(sx, sy, col, 22, 240, 5); rings.push({ x: sx, y: sy, r: P.r * 2.4, max: 0, t: 0, life: 0.3, color: col });
+    P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); pushOutWalls(P);
+    burst(P.x, P.y, col, 22, 240, 5); P.hurtCd = Math.max(P.hurtCd || 0, 0.3); sfx('dash');
+  },
   heal(f) { const v = Math.round(P.maxHp * f); P.hp = Math.min(P.maxHp, P.hp + v); addText(P.x, P.y - 40, '+' + v, '#4ade80', 15, true, 0.8); },
   buff(k, t, txt) { P['b' + k] = Math.max(P['b' + k] || 0, t); if (txt) addText(P.x, P.y - 52, txt, '#fde68a', 15, true, 0.9); },
   shield(t) { P.shield = Math.max(P.shield || 0, t); },
@@ -102,8 +109,8 @@ const EVO = {
   elastico: { sec: ['Gatling de goma', 6, '12 puñetazos de goma muy rápidos.', () => H.volley(12, 25, '#fcd9b6', 'fist', 1.0, 900)],
     ab: ['Segunda marcha', 'La ráfaga elástica te pone en segunda marcha 5 s: más rápido en todo.', () => { H.buff('Spd', 5, 'Gear 2'); H.buff('Rate', 5); }],
     ult: ['Quinta marcha', 'Te vuelves blanco y libre 10 s: +50 % de daño, más rápido y una onda que aturde a todos alrededor.', () => { H.buff('Dmg', 10, '¡Gear 5!'); H.buff('Spd', 10); H.nova(260, 100, '#f8fafc', 1.2); }, 'alt'] },
-  cadena: { sec: ['¡Ven aquí!', 6, 'Atraes a todos los enemigos cercanos hacia ti y los aturdes.', () => { H.pull(P, 350, 1); H.say('¡VEN AQUÍ!', '#fbbf24'); }],
-    ab: ['Teletransporte infernal', 'La lanza te teletransporta entre llamas donde apuntas.', () => H.dash(300, 40, '#f97316')],
+  cadena: { sec: ['Teletransporte infernal', 4, 'Desapareces entre llamas y reapareces donde apuntas; al llegar quemas y aturdes a los que tengas cerca.', () => { H.tele(420, '#f97316'); H.nova(110, 35, '#f97316', 0.5); }],
+    ab: ['Lanza ardiente', 'Al lanzar la cadena estalla fuego a tu alrededor que aturde.', () => H.nova(130, 40, '#f97316', 0.6)],
     ult: ['Fatality', 'El aliento de fuego hace caer 5 explosiones de fuego.', () => H.rain(5, 150, 100, '#f97316')] },
   hechicero: { sec: ['Látigo eldritch', 5, 'Un látigo de energía naranja que atraviesa.', () => H.volley(1, 90, '#fb923c', 'rune', 0, 1300, { hitsLeft: 4, r: 10 })],
     ab: ['Escudos de Seraphim', 'El portal te protege 1,5 s.', () => H.shield(1.5)],

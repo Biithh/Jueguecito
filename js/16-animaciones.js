@@ -9,7 +9,7 @@ const ANIMS = {
   espina: ['throw', null, null], chef: ['slam', 'plant', 'throw'], forjadora: [null, 'force', 'force'], titan: [null, null, 'punch'], jardinero: ['notes', 'notes', 'throw'],
   cazador: [null, 'roar', 'throw'], acechador: ['vanish', 'roar', 'lunge'], guerrero: [null, null, 'vanish'], prodigio: ['punch', null, 'punch'], boxeador: ['punch', 'power', 'punch'],
   explorador: ['spin', null, 'throw'], shinobi: ['cast', 'charge', 'charge'], tronador: [null, 'call', 'call'], armadura: [null, null, null], elastico: [null, null, null],
-  motosierra: [null, 'roar', 'throw'], cadena: ['throw', null, 'throw'], escarcha: ['cast', 'power', 'cast'], hechicero: ['cast', 'cast', 'cast'], mercenario: [null, null, 'throw'],
+  motosierra: [null, 'roar', 'throw'], cadena: ['throw', null, null], escarcha: ['cast', 'power', 'cast'], hechicero: ['cast', 'cast', 'cast'], mercenario: [null, null, 'throw'],
   velocista: [null, null, 'throw'], paladin: [null, 'slam', null], tahur: [null, null, 'throw'], pilota: [null, null, null], mancha: [null, null, 'throw'],
   tirano: ['throw', 'force', 'force'], lobo: ['roar', 'power', 'lunge'], demonio: ['summon', 'power', 'throw'], topo: [null, null, 'plant'], paragon: [null, null, null],
   aracnido: [null, 'force', 'force'], psiquico: ['cast', 'power', 'cast'], embaucador: ['roar', 'power', 'lunge'], cibernetico: ['buff', 'power', 'force'], visor: [null, null, null],

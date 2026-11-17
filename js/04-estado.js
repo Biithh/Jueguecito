@@ -210,7 +210,7 @@ function isUnlocked(id) { return !PRICES[id] || store('asedio_todos') === '1' ||
 
 // =============================================================== sinergias
 // entre personajes del mismo equipo (cerca uno del otro) y de un personaje en un mapa concreto
-const AVENGERS = ['tronador', 'armadura', 'verde', 'aracnido', 'hechicero', 'garras'], SORCERERS = ['infinito', 'boxeador', 'proyector', 'hermano'];
+const AVENGERS = ['tronador', 'armadura', 'verde', 'aracnido', 'hechicero', 'garras', 'estrella'], SORCERERS = ['infinito', 'boxeador', 'proyector', 'hermano', 'mecamaru'];
 const SYNERGIES = [
   { id: 'aventura', chars: ['aventurero', 'perrito'], name: '¡Hora de aventuras!', desc: 'Juntos pegan un 20 % más. Cuando el perro se hace gigante, el aventurero recibe un escudo de 3 s.' },
   { id: 'oooh', chars: ['arrendajo', 'mapache'], name: '¡Ooooooh!', desc: 'Van un 15 % más rápido, y cada 25 enemigos que matan juntos sueltan un grito que aturde alrededor.' },
@@ -226,6 +226,17 @@ const SYNERGIES = [
   { id: 'liga', chars: ['sombra', 'paragon'], name: 'La Liga', desc: 'Los batarangs aturden y Paragón pega un 15 % más.' },
   { id: 'superman', chars: ['coloso', 'paragon'], name: 'Soy Superman', desc: 'La máquina de guerra del Coloso dura 4 s más.' },
   { id: 'fuegohielo', chars: ['cadena', 'escarcha'], name: 'Fuego y hielo', desc: 'Un enemigo congelado y quemado a la vez explota.' },
+  // las de los personajes nuevos (efectos genéricos: dmg, spd, cd, regen y, en grupos, por cada miembro)
+  { id: 'saiyan', group: ['guerrero', 'vegeta', 'broly'], min: 2, dmgPer: 0.1, ultPer: 0.002, name: 'Orgullo saiyan', desc: 'Cada saiyan del equipo da un 10 % más de daño a todos los saiyans y la ulti se carga antes.' },
+  { id: 'ninjago', group: ['kai', 'cole', 'jay', 'zane'], min: 2, cdPer: 0.08, name: '¡Ninjago!', desc: 'Cada ninja del equipo hace que las habilidades de todos los ninjas vuelvan un 8 % antes.' },
+  { id: 'overwatch', group: ['angel', 'ritmo', 'escudera', 'paladin', 'bola', 'segador'], min: 2, regenPer: 0.8, name: 'Los héroes nunca mueren', desc: 'Cada héroe de Overwatch del equipo hace que todos ellos regeneren 0,8 de vida por segundo.' },
+  { id: 'mk', chars: ['cadena', 'glacial'], dmg: 1.2, name: 'Mortal Kombat', desc: 'Fuego contra hielo: los dos pegan un 20 % más cuando luchan cerca.' },
+  { id: 'medicos', chars: ['angel', 'medico'], regen: 2, name: 'Médicos de guardia', desc: 'Los dos regeneran 2 de vida por segundo.' },
+  { id: 'ia', chars: ['claude', 'chatgpt'], cd: 0.85, name: 'Inteligencias artificiales', desc: 'Calculan juntos: habilidades un 15 % antes.' },
+  { id: 'musica', chars: ['miku', 'ritmo'], spd: 1.15, name: 'Dúo musical', desc: 'Van un 15 % más rápido al ritmo de la música.' },
+  { id: 'gunter', chars: ['reyhielo', 'gunter'], dmg: 1.25, name: 'Mi querido Gunter', desc: 'El Rey Hielo y su pingüino favorito pegan un 25 % más.' },
+  { id: 'ooo2', chars: ['aventurero', 'reyhielo'], spd: 1.15, name: '¡Devuélveme a la princesa!', desc: 'El aventurero va un 15 % más rápido persiguiendo al Rey Hielo… y el Rey Hielo huyendo.' },
+  { id: 'titanes', chars: ['golem', 'mechakaiju'], dmg: 1.15, name: 'Titanes', desc: 'Los dos gigantes pegan un 15 % más.' },
 ];
 const MAP_SYN = [
   { char: 'elastico', map: 'barco', name: 'Rey de los piratas', desc: 'No resbala cuando el barco se inclina y pega un 20 % más.' },
@@ -245,6 +256,17 @@ const MAP_SYN = [
   { char: 'tusk', map: 'desierto', name: 'Carrera por el desierto', desc: 'Va un 20 % más rápido.' },
   { char: 'gyro', map: 'desierto', name: 'Carrera por el desierto', desc: 'Va un 20 % más rápido.' },
   { char: 'rayo', map: 'desierto', name: 'Ruta 66', desc: 'Va un 20 % más rápido.' },
+  { char: 'guerrero', map: 'namek', dmg: 1.2, name: 'Planeta Namek', desc: 'Pega un 20 % más.' },
+  { char: 'vegeta', map: 'namek', dmg: 1.2, name: 'Planeta Namek', desc: 'Pega un 20 % más.' },
+  { char: 'broly', map: 'namek', dmg: 1.2, name: 'Planeta Namek', desc: 'Pega un 20 % más.' },
+  { char: 'glacial', map: 'nieve', dmg: 1.2, name: 'Lin Kuei', desc: 'Pega un 20 % más en el frío.' },
+  { char: 'glacial', map: 'hielo', dmg: 1.2, name: 'Lin Kuei', desc: 'Pega un 20 % más en el frío.' },
+  { char: 'reyhielo', map: 'ooo', dmg: 1.2, name: 'Rey de Ooo', desc: 'Pega un 20 % más en su tierra.' },
+  { char: 'aventurero', map: 'ooo', spd: 1.2, name: 'En casa', desc: 'Va un 20 % más rápido.' },
+  { char: 'infinito', map: 'shibuya', dmg: 1.2, name: 'Incidente de Shibuya', desc: 'Pega un 20 % más.' },
+  { char: 'boxeador', map: 'shibuya', dmg: 1.2, name: 'Incidente de Shibuya', desc: 'Pega un 20 % más.' },
+  { char: 'espartano', map: 'coliseo', dmg: 1.2, name: 'Arena de los dioses', desc: 'Pega un 20 % más.' },
+  { char: 'kai', map: 'futuro', cd: 0.8, name: 'Nueva Ninjago', desc: 'Habilidades un 20 % antes.' },
 ];
 const SYN_R2 = 420 * 420;   // distancia para que funcionen las de pareja
 function synPartners(Q, ids) { return players.filter(o => o !== Q && !o.dead && ids.includes(o.c.id) && d2(o.x, o.y, Q.x, Q.y) < SYN_R2); }
@@ -256,17 +278,17 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
       const prev = Q.syn || new Set(), now = new Set(); let dmg = 1, spd = 1, cd = 1;
       if (!Q.dead) {
         for (const S of SYNERGIES) {
-          if (S.group) { const n = players.filter(o => !o.dead && S.group.includes(o.c.id)).length; if (S.group.includes(Q.c.id) && n >= S.min) { now.add(S.id); if (S.id === 'vengadores') dmg *= 1 + 0.08 * n; Q.synHech = S.id === 'hechiceros' ? n : Q.synHech; } continue; }
+          if (S.group) { const n = players.filter(o => !o.dead && S.group.includes(o.c.id)).length; if (S.group.includes(Q.c.id) && n >= S.min) { now.add(S.id); if (S.id === 'vengadores') dmg *= 1 + 0.08 * n; if (S.dmgPer) dmg *= 1 + S.dmgPer * n; if (S.cdPer) cd *= Math.max(0.5, 1 - S.cdPer * n); Q.synN = Q.synN || {}; Q.synN[S.id] = n; Q.synHech = S.id === 'hechiceros' ? n : Q.synHech; } continue; }
           if (S.with) { if (Q.c.id === 'thanos' && players.some(o => !o.dead && S.with.includes(o.c.id))) now.add(S.id); else if (S.with.includes(Q.c.id) && synPartners(Q, ['thanos']).length) { now.add(S.id); dmg *= 1.2; } continue; }
           if (!S.chars.includes(Q.c.id)) continue;
           if (!synPartners(Q, S.chars.filter(k => k !== Q.c.id)).length) continue;
-          now.add(S.id);
+          now.add(S.id); if (S.dmg) dmg *= S.dmg; if (S.spd) spd *= S.spd; if (S.cd) cd *= S.cd;
           if (S.id === 'aventura') dmg *= 1.2; if (S.id === 'oooh') spd *= 1.15; if (S.id === 'amigos') dmg *= 1.1; if (S.id === 'rivales') spd *= 1.2;
           if (S.id === 'rotacion' && Q.c.id === 'tusk') dmg *= 1.3; if (S.id === 'liga' && Q.c.id === 'paragon') dmg *= 1.15;
         }
         if (!now.has('hechiceros')) Q.synHech = 0;
         for (const M of MAP_SYN) if (M.char === Q.c.id && M.map === curBiome && !game.lobby) {
-          now.add('map:' + M.map);
+          now.add('map:' + M.map); if (M.dmg) dmg *= M.dmg; if (M.spd) spd *= M.spd; if (M.cd) cd *= M.cd;
           if (['elastico', 'kaiju', 'cazaespectros', 'espartano', 'respiro'].includes(Q.c.id)) dmg *= Q.c.id === 'kaiju' || Q.c.id === 'cazaespectros' ? 1.3 : Q.c.id === 'respiro' ? 1.25 : 1.2;
           if (['aracnido'].includes(Q.c.id)) spd *= 1.25; if (['tusk', 'gyro', 'rayo'].includes(Q.c.id)) spd *= 1.2; if (['mago', 'hechicero'].includes(Q.c.id)) cd *= 0.75;
         }
@@ -281,6 +303,7 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
   for (const Q of players) {   // efectos que van por tiempo
     if (Q.dead || !Q.syn) continue;
     if (Q.syn.has('inmortales')) Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
+    for (const S of SYNERGIES) if (Q.syn.has(S.id)) { const n = (Q.synN && Q.synN[S.id]) || 1; if (S.regen) Q.hp = Math.min(Q.maxHp, Q.hp + S.regen * dt); if (S.regenPer) Q.hp = Math.min(Q.maxHp, Q.hp + S.regenPer * n * dt); if (S.ultPer) Q.ult = Math.min(1, Q.ult + S.ultPer * n * dt); }
     if (Q.syn.has('map:tren') && Q.c.id === 'respiro') Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
     if (Q.syn.has('rivales')) Q.ult = Math.min(1, Q.ult + 0.004 * dt);
     if (Q.syn.has('aventura') && Q.c.id === 'perrito') { if (Q.giant > 0 && !Q.synGiant) for (const o of synPartners(Q, ['aventurero'])) o.shield = Math.max(o.shield || 0, 3); Q.synGiant = Q.giant > 0; }

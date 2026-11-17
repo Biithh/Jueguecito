@@ -101,14 +101,14 @@ function charPortrait(id) {   // retrato pequeño ya dibujado (no se vuelve a pi
 // ---------- física de las bolas: dentro de la cúpula y, al salir, por el suelo
 const GM = { x: 170, y: 190, s: 1.5 };   // la máquina en el escenario
 let gDome = null;
-function domeBalls() { if (gDome) return gDome; const R = lmRnd(11); gDome = []; for (let k = 0; k < 15; k++) gDome.push({ x: GM.x + (R() - 0.5) * 100, y: GM.y - 60 - R() * 50, vx: 0, vy: 0, r: 14, col: ['#ef4444', '#3b82f6', '#a855f7', '#facc15', '#22c55e', '#f472b6'][k % 6] }); return gDome; }
+function domeBalls() { if (gDome) return gDome; const R = lmRnd(11); gDome = []; for (let k = 0; k < 15; k++) gDome.push({ x: GM.x + (R() - 0.5) * 100, y: GM.y - 60 - R() * 50, vx: 0, vy: 0, r: 14, hard: k % 3 === 0, col: ['#ef4444', '#3b82f6', '#a855f7', '#facc15', '#22c55e', '#f472b6'][k % 6] }); return gDome; }
 function stepBalls(list, dt, inCircle, floorY, walls) {
   const g = 900;
   for (const b of list) { b.vy += g * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.rot !== undefined) b.rot += b.vx * dt / b.r;
     if (inCircle) { const dx = b.x - inCircle.x, dy = b.y - inCircle.y, d = Math.hypot(dx, dy), lim = inCircle.r - b.r; if (d > lim) { const nx = dx / d, ny = dy / d; b.x = inCircle.x + nx * lim; b.y = inCircle.y + ny * lim; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= 1.7 * vn * nx; b.vy -= 1.7 * vn * ny; } } }
     if (floorY !== undefined && b.y > floorY - b.r) { b.y = floorY - b.r; if (b.vy > 0) b.vy *= -0.45; b.vx *= 0.985; if (Math.abs(b.vy) < 30) b.vy = 0; }
     if (walls) { if (b.x < walls[0] + b.r) { b.x = walls[0] + b.r; b.vx = Math.abs(b.vx) * 0.6; } if (b.x > walls[1] - b.r) { b.x = walls[1] - b.r; b.vx = -Math.abs(b.vx) * 0.6; } } }
-  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = a.r + b.r;
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; if (inCircle && !(a.hard && b.hard)) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = a.r + b.r;
     if (d < m) { const nx = dx / d, ny = dy / d, o = (m - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { const imp = -1.6 * rv / 2; a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny; } } }
 }
 function gachaSlots(n, W, H) { const cols = n === 1 ? 1 : 5, cw = n === 1 ? 200 : Math.min(132, (W - 40) / 5 - 8), ch = n === 1 ? 250 : 150, rows = Math.ceil(n / cols), x0 = W / 2 - (cols * (cw + 8) - 8) / 2, y0 = H / 2 - (rows * (ch + 8) - 8) / 2;
@@ -144,7 +144,7 @@ function drawGachaStage(dt) {
     const dome = { x: GM.x, y: GM.y - 40 * GM.s, r: 50 * GM.s }, balls = domeBalls();
     const phase = A ? A.phase : 'idle'; if (A) A.t += dt;
     // bolas de la cúpula: botan siempre un poco y se agitan como locas al tirar
-    if (phase === 'shake' || phase === 'drop') { for (const b of balls) if (Math.random() < 0.25) { b.vx += (Math.random() - 0.5) * 900; b.vy -= Math.random() * 700; } }
+    if (phase === 'shake' || phase === 'drop') { for (const b of balls) { b.vx += (Math.random() - 0.5) * 9000 * dt; b.vy += ((Math.random() - 0.5) * 9000 - 1400) * dt; const v = Math.hypot(b.vx, b.vy); if (v < 380) { const a = Math.random() * TAU; b.vx += Math.cos(a) * 300; b.vy += Math.sin(a) * 300; } if (v > 900) { b.vx *= 900 / v; b.vy *= 900 / v; } } }   // se mueven todas muy rápido
     else if (Math.random() < 0.02) { const b = balls[Math.floor(Math.random() * balls.length)]; b.vy -= 300; }
     for (let k = 0; k < 2; k++) stepBalls(balls, dt / 2, dome);
     const machAlpha = phase === 'pick' || phase === 'done' ? 0 : phase === 'arrange' ? Math.max(0, 1 - A.t / 0.4) : 1;

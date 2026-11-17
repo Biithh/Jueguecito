@@ -5,7 +5,6 @@ Después de copiar un audio, añade su nombre (sin .mp3) a sonidos/lista.js, por
 Nombre del archivo -> cuándo suena (frase de ejemplo)
 
 sonidos/cadena_a.mp3  ->  cadena, habilidad (clic derecho)  ("Get over here!")
-sonidos/cadena_s.mp3  ->  cadena, 2ª habilidad (C)  ("Come here!")
 sonidos/dio_a.mp3  ->  dio, habilidad (clic derecho)  ("無駄無駄無駄無駄!")
 sonidos/dio_u.mp3  ->  dio, ulti (Q)  ("ザ・ワールド！時よ止まれ！")
 sonidos/dio_s.mp3  ->  dio, 2ª habilidad (C)  ("ウリィィィィ！")
