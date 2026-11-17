@@ -506,7 +506,7 @@ function enemyStep(e, dt) {
     e.stun = 0; e.charm = 0; e.carry = null; e.scared = 0; e.dot = null;
     e.x += (e.home[0] - e.x) * Math.min(1, dt * 6); e.y += (e.home[1] - e.y) * Math.min(1, dt * 6);
     if (game.t - (e.hitT || -9) > 2.5) e.hp = e.maxHp;
-    if (e.shooter !== undefined) { e.shootCd -= dt; if (e.shootCd <= 0) { e.shootCd = 1.1; enemyShot(e.x + Math.cos(e.shooter) * 24, e.y + Math.sin(e.shooter) * 24, e.shooter, 300, 8, 7, '#f87171'); } }
+    if (e.shooter !== undefined) { e.shootCd -= dt; if (e.shootCd <= 0) { e.shootCd = 1.1; enemyShot(e.x + Math.cos(e.shooter) * 24, e.y + Math.sin(e.shooter) * 24, e.shooter, 300, 8, 7, '#f87171'); ebullets[ebullets.length - 1].life = (ARENA.w - 70) / 300; } }
     return;
   }
   if (e.dot) {

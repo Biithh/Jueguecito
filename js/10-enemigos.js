@@ -263,7 +263,7 @@ function travelTo(to) {
   if (net.role === 'host' && players.length > 1) netSend(propsMsg(true));
 }
 function propsMsg(travel) {
-  const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
+  const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, wh: WORLD.h, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
     w: (mapDoors.length ? baseWalls : mapWalls).map(w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor', 'lm', 'stone', 'inv', 'cave', 'inner', 'big', 'nocol']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; }), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
   if (travel) m.travel = 1;
   return m;

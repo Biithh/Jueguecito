@@ -31,7 +31,7 @@ const BIOMES = {
                 dark: 0.08, mote: 'none', noBoulders: true, props: { pipe: 22, qblock: 35, brick: 42, hill: 16, mushhouse: 10, flowers: 32 }, rock: ['#a16207', '#92400e', '#b45309'] },
   estrella:   { name: 'Estación de combate', grade: 'rgba(80,120,200,.35)', base: '#1d2127', patches: ['40,44,52', '28,30,36'], grass: ['rgba(90,100,110,.1)', 'rgba(70,80,90,.1)'], pebble: ['#2a2f37', '#333a44'], cracks: 'rgba(0,0,0,.4)',
                 dark: 0.3, mote: 'none', metal: true, trench: true, noBoulders: true, props: { console: 29, turret: 22, fighter: 13, vent: 54, shipcrate: 26 }, rock: ['#4b5563', '#374151', '#6b7280'] },
-  base:       { name: 'Tu base', base: '#2b2f37', patches: ['60,66,78', '44,48,58'], grass: ['rgba(120,130,150,.1)', 'rgba(90,100,120,.1)'], pebble: ['#353b46', '#3d4452'], cracks: 'rgba(0,0,0,.25)',
+  base:       { sizeW: 2300, name: 'Tu base', base: '#2b2f37', patches: ['60,66,78', '44,48,58'], grass: ['rgba(120,130,150,.1)', 'rgba(90,100,120,.1)'], pebble: ['#353b46', '#3d4452'], cracks: 'rgba(0,0,0,.25)',
                 dark: 0.12, mote: 'dust', metal: true, size: 1600, noBoulders: true, props: {}, rock: ['#4b5563', '#374151', '#6b7280'] },
   tren:       { name: 'Tren en marcha', grade: 'rgba(255,200,140,.25)', base: '#3b342c', patches: ['70,62,52', '50,44,36'], grass: ['rgba(90,80,60,.25)', 'rgba(70,60,50,.25)'], pebble: ['#4a4238', '#57504a'], cracks: 'rgba(0,0,0,.3)',
                 dark: 0.25, mote: 'none', train: true, noBoulders: true, props: {}, rock: ['#57534e', '#44403c', '#78716c'] },
@@ -61,7 +61,7 @@ const BIOMES = {
                 dark: 0.2, mote: 'none', cubes: true, noBoulders: true, props: { cubetree: 64, cubestone: 29, water: 11, lavapool: 5, cubeflower: 48 }, rock: ['#6b7280', '#57534e', '#78716c'] },
 };
 let curEra = 'oficina';
-function setWorldSize() { const sz = (BIOMES[curBiome] || {}).size || 3200; WORLD.w = WORLD.h = sz; }
+function setWorldSize() { const B = BIOMES[curBiome] || {}, sz = B.size || 3200; WORLD.h = sz; WORLD.w = B.sizeW || sz; }   // la base es más ancha que alta
 // épocas de las salas de la Agencia del tiempo
 const ERAS = {
   oficina:     { name: 'Oficina central', floor: '#7c4a1e', tile: '#9a5b25', props: { desk: 4, crate: 2, bin: 3, lamp: 2 } },

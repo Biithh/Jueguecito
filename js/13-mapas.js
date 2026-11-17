@@ -335,13 +335,13 @@ const LAYOUTS = {
 };
 LAYOUTS.base = K => {   // decorado de la base
   K.safe = 0;
-  for (const [x, y] of [[90, 90], [1510, 90], [90, 1510], [1510, 1510], [90, 800], [1510, 800]]) K.put('plant', x, y, { s: 1.3 });
-  for (let x = 160; x < 1460; x += 180) { if (Math.abs(x - 800) < 200) continue; K.put('lamp', x, 70, {}); K.put('lamp', x, 1530, {}); }
-  for (const [x, y] of [[130, 300], [160, 330], [130, 360], [1480, 900], [1450, 930]]) K.put('shipcrate', x, y, { s: 0.9 });
+  for (const [x, y] of [[90, 90], [1510, 90], [90, 1510], [1510, 1510], [90, 800], [2210, 90], [2210, 1510]]) K.put('plant', x, y, { s: 1.3 });
+  for (let x = 160; x < 2160; x += 180) { if (Math.abs(x - 800) < 200) continue; K.put('lamp', x, 70, {}); K.put('lamp', x, 1530, {}); }
+  for (const [x, y] of [[130, 300], [160, 330], [130, 360], [1600, 1450], [1630, 1480]]) K.put('shipcrate', x, y, { s: 0.9 });
   K.put('cabinet', 520, 430, {}); K.put('cabinet', 546, 430, {}); K.put('cooler', 140, 1300, {});
   K.put('banner', 640, 160, { v: 0 }); K.put('banner', 960, 160, { v: 1 });
   K.put('mtable', 330, 1130, { s: 0.9 });
-  for (const [x, y] of [[1032, 334], [1062, 334], [1032, 364], [1538, 334], [1508, 334], [1538, 364]]) props.push({ kind: 'crate', x, y, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
+  for (const [x, y] of [[1032, 334], [1062, 334], [1032, 364], [1538, 334], [1508, 334], [1538, 364]]) props.push({ kind: 'crate', x: x + AR_DX, y: y + AR_DY, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
 };
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
@@ -397,7 +397,7 @@ function genProps() {
   if (BB.claro) genClaro();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
-    const T = 18, A = ARENA; mapWalls.push({ x: A.x, y: A.y, w: A.w, h: T, arena: true }, { x: A.x + A.w - T, y: A.y, w: T, h: A.h, arena: true }, { x: A.x, y: A.y, w: T, h: A.h, arena: true });   // abierta por abajo
+    const T = 18, A = ARENA; mapWalls.push({ x: A.x, y: A.y, w: A.w, h: T, arena: true }, { x: A.x + A.w - T, y: A.y, w: T, h: A.h, arena: true }, { x: A.x, y: A.y + A.h - T, w: A.w, h: T, arena: true });   // abierta por la izquierda
   }
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
   const laid = LAYOUTS[BB.tva ? 'era_' + curEra : curBiome];

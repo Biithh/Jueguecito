@@ -1,28 +1,28 @@
 'use strict';
 // =============================================================== la base (lobby): zonas para elegir personaje, probarlo, elegir mapa, invitar y jugar
-const ARENA = { x: 990, y: 290, w: 590, h: 590 };   // zona de pruebas (abierta por abajo)
+const ARENA = { x: 1690, y: 505, w: 590, h: 590 }, AR_DX = ARENA.x - 990, AR_DY = ARENA.y - 290;   // zona de pruebas: a la derecha de la base, abierta por la izquierda (mira al centro)
 const LOBBY = {
   start: { x: 800, y: 230, name: '¡A la batalla!', col: '#f97316' },
   chars: { x: 330, y: 480, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
-  train: { x: 1285, y: 560, name: 'Zona de pruebas', col: '#4ade80' },
-  ult: { x: 1490, y: 815, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
+  train: { x: 1985, y: 775, name: 'Zona de pruebas', col: '#4ade80' },
+  ult: { x: 2190, y: 1030, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
   maps: { x: 330, y: 1150, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
-  net: { x: 1180, y: 1130, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
-  chamber: { x: 1385, y: 1110 },   // cápsula del teletransportador (se entra por la puerta)
+  net: { x: 1200, y: 420, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
+  chamber: { x: 1410, y: 400 },   // cápsula del teletransportador (se entra por la puerta)
   opts: { x: 800, y: 1420, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
   ach: { x: 500, y: 1420, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
-  perks: { x: 1120, y: 790, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
+  perks: { x: 1810, y: 1015, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
   syn: { x: 180, y: 820, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
-  gacha: { x: 1100, y: 1430, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
+  gacha: { x: 1240, y: 1250, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
-  for (const [x, y] of [[1090, 400], [1220, 380], [1350, 380], [1480, 400]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
+  for (const [x0, y0] of [[1090, 400], [1220, 380], [1350, 380], [1480, 400]]) { const x = x0 + AR_DX, y = y0 + AR_DY, e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 20; e.speed = 0; e.elite = false; }
   // dos muñecos que disparan en línea recta (para probar escudos, bloqueos y curas)…
-  for (const [x, y, a] of [[1040, 540, 0], [1525, 630, Math.PI]]) { const e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.shooter = a; e.shootCd = 1; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 18; e.speed = 0; e.elite = false; }
+  for (const [x0, y0, a] of [[1040, 540, 0], [1525, 630, Math.PI]]) { const x = x0 + AR_DX, y = y0 + AR_DY, e = spawnEnemy('tanque', { x, y }); e.dummy = true; e.shooter = a; e.shootCd = 1; e.home = [x, y]; e.hp = e.maxHp = 5000; e.r = 18; e.speed = 0; e.elite = false; }
   // …y dos aliados de pruebas con poca vida, para probar a curar
   allies = allies.filter(a => !a.dummyAlly);
-  for (const [x, y] of [[1230, 740], [1370, 740]]) allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null });
+  for (const [x0, y0] of [[1230, 740], [1370, 740]]) { const x = x0 + AR_DX, y = y0 + AR_DY; allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null }); }
 }
 function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
@@ -65,7 +65,7 @@ $('btnMapsClose').addEventListener('click', closePanel);
 $('btnInspect').addEventListener('click', () => { closePanel(); const k = OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map; newGame(lastCharIdx, false, k); });
 $('btnNetClose').addEventListener('click', closePanel);
 $('btnAchClose').addEventListener('click', closePanel);
-$('btnGachaClose').addEventListener('click', closePanel); for (const n of [1, 5, 10]) $('gacha' + n).addEventListener('click', () => doGacha(n)); $('gachaCv').addEventListener('click', () => skipGacha());
+$('btnGachaClose').addEventListener('click', closePanel); for (const n of [1, 5, 10]) $('gacha' + n).addEventListener('click', () => doGacha(n)); $('gachaCv').addEventListener('click', ev => gachaClick(ev)); $('gachaReveal').addEventListener('click', () => revealAll());
 $('gTabPull').addEventListener('click', () => gachaTab('pull')); $('gTabShop').addEventListener('click', () => gachaTab('shop'));
 $('tabAch').addEventListener('click', () => achTab('ach')); $('tabBest').addEventListener('click', () => achTab('best'));
 $('btnPerkClose').addEventListener('click', closePanel);
@@ -162,14 +162,13 @@ function drawLobbyFloor(cx, cy) {
   // alfombra central y caminos hacia cada zona
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const roads = () => { for (const k of ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y); ctx.stroke(); }   // un camino recto a cada zona, sin cruces
-    ctx.beginPath(); ctx.moveTo(800, 800); ctx.quadraticCurveTo(1150, 940, 1285, 885); ctx.stroke(); };   // y uno a la entrada de la zona de pruebas
+    ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(ARENA.x + 40, 800); ctx.stroke(); };   // y uno recto a la entrada de la zona de pruebas
   ctx.strokeStyle = '#11151c'; ctx.lineWidth = 92; roads(); ctx.strokeStyle = '#56607a'; ctx.lineWidth = 78; roads(); ctx.strokeStyle = '#6b7690'; ctx.lineWidth = 62; roads();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3; ctx.setLineDash([18, 22]); roads(); ctx.setLineDash([]);
   // camino a la batalla: flechas naranjas que se mueven hacia el portal
   { const S = LOBBY.start; ctx.strokeStyle = 'rgba(249,115,22,.5)'; ctx.lineWidth = 62; ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(S.x, S.y); ctx.stroke();
     ctx.fillStyle = 'rgba(255,237,213,.9)'; for (let k = 0; k < 6; k++) { const f = ((game.t * 0.35 + k / 6) % 1), y = 700 - f * (700 - S.y - 90); ctx.globalAlpha = Math.sin(f * Math.PI); ctx.beginPath(); ctx.moveTo(800, y - 14); ctx.lineTo(820, y + 10); ctx.lineTo(800, y + 2); ctx.lineTo(780, y + 10); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; }
   ctx.strokeStyle = 'rgba(148,163,184,.0)'; ctx.lineWidth = 70;
-  ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(1285, 950); ctx.lineTo(1285, 880); ctx.stroke();   // camino a la entrada de la arena (abajo)
   ctx.fillStyle = '#11151c'; ctx.beginPath(); ctx.ellipse(800, 807, 178, 127, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
@@ -180,7 +179,8 @@ function drawLobbyFloor(cx, cy) {
     const pg = ctx.createRadialGradient(s2.x, s2.y, R * 0.2, s2.x, s2.y, R); pg.addColorStop(0, s2.col + '66'); pg.addColorStop(1, s2.col + '2e'); ctx.fillStyle = '#2a3140'; ctx.beginPath(); ctx.arc(s2.x, s2.y, R, 0, TAU); ctx.fill(); ctx.fillStyle = pg; ctx.fill();
     ctx.strokeStyle = s2.col; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = s2.col + '88'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(s2.x, s2.y, R - 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
   // arena de pruebas: todo el suelo de arena rastrillada
-  { const ax = ARENA.x + 18, ay = ARENA.y + 18, aw = ARENA.w - 36, ah = ARENA.h - 18;
+  ctx.save(); ctx.translate(AR_DX, AR_DY);
+  { const ax = 990, ay = 290 + 18, aw = 590 - 18, ah = 590 - 36;
     const sg = ctx.createLinearGradient(0, ay, 0, ay + ah); sg.addColorStop(0, '#e0b45e'); sg.addColorStop(1, '#c99a45'); ctx.fillStyle = sg; ctx.fillRect(ax, ay, aw, ah);
     ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
     let sd = 99; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -192,7 +192,8 @@ function drawLobbyFloor(cx, cy) {
     ctx.fillStyle = 'rgba(90,60,20,.55)'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('MUÑECOS QUIETOS', 1285, 335); ctx.fillText('LÍNEAS DE TIRO (te disparan)', 1285, 598); ctx.fillText('ALIADOS PARA CURAR', 1300, 808);   // marcas del rastrillo
     for (let i = 0; i < 9; i++) { const x = ax + rn() * aw, y = ay + 120 + rn() * (ah - 140); ctx.fillStyle = 'rgba(110,70,25,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 5, 3, rn() * 3, 0, TAU); ctx.fill(); }   // huellas
     ctx.restore();
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); ctx.fillRect(ax, ay, 10, ah); }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); }
+  ctx.restore();
   ctx.restore();
 }
 const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡' };
