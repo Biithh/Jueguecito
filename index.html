@@ -59,6 +59,20 @@
   <div style="display:flex;gap:10px"><button class="btn" id="btnPerkReset">Quitar todas las mejoras</button><button class="btn primary" id="btnPerkClose">Cerrar</button></div>
 </div>
 
+<div class="overlay" id="gachaPanel">
+  <h2 style="color:#f472b6">Gachapón</h2>
+  <div class="tabs"><button class="tab on" id="gTabPull">🎰 Tirar</button><button class="tab" id="gTabShop">💎 Canjear fragmentos</button></div>
+  <div class="subtitle" id="gachaInfo"></div>
+  <div id="gachaPullBox">
+    <canvas id="gachaCv" width="760" height="380"></canvas>
+    <div class="gbtns"><button class="btn primary gbtn" id="gacha1"></button><button class="btn primary gbtn" id="gacha5"></button><button class="btn primary gbtn" id="gacha10"></button></div>
+    <div class="grates" id="gachaRates"></div>
+  </div>
+  <div class="gshop" id="gachaShop" style="display:none"></div>
+  <div class="gmsg" id="gachaMsg"></div>
+  <button class="btn" id="btnGachaClose">Cerrar</button>
+</div>
+
 <div class="overlay" id="achPanel">
   <h2 style="color:#facc15">Vitrina de logros</h2>
   <div class="tabs"><button class="tab on" id="tabAch">🏆 Logros</button><button class="tab" id="tabBest">📖 Bestiario</button></div>
@@ -161,6 +175,7 @@
 <script src="js/18-jefes.js"></script>
 <script src="sonidos/lista.js"></script>
 <script src="js/19-voces.js"></script>
+<script src="js/20-gacha.js"></script>
 <script src="js/15-online.js"></script>
 </body>
 </html>

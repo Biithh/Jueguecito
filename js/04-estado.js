@@ -186,7 +186,7 @@ function initPlayerExtras(Q) {
 }
 
 // =============================================================== pantallas
-const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel', 'achPanel', 'perkPanel', 'synPanel'];
+const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel', 'achPanel', 'perkPanel', 'synPanel', 'gachaPanel'];
 function showOverlay(id) { for (const o of overlays) $(o).classList.toggle('show', o === id); }
 
 let menuSel = 0, konami = [];
@@ -206,13 +206,6 @@ function getCoins() { return parseInt(store('asedio_monedas') || '0', 10) || 0; 
 function setCoins(v) { store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
 function isUnlocked(id) { return !PRICES[id] || store('asedio_todos') === '1' || getUnlocked().includes(id); }
-function buyChar(i) {
-  const c = CHARS[i], price = PRICES[c.id] || 0;
-  if (isUnlocked(c.id) || getCoins() < price) return;
-  setCoins(getCoins() - price);
-  const u = getUnlocked(); u.push(c.id); store('asedio_desbloqueados', JSON.stringify(u));
-  sfx('level'); buildMenu(); showDetail(i);
-}
 
 
 // =============================================================== sinergias
@@ -581,9 +574,8 @@ function showDetail(i) {
       <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
     <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}
       ${isUnlocked(c.id) ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name} (Enter)</button>`
-        : getCoins() >= PRICES[c.id] ? `<button class="btn primary play" id="btnPlay" style="background:#a16207;border-color:#facc15">Desbloquear por ${PRICES[c.id]} monedas</button>`
-        : `<button class="btn play" id="btnPlay" disabled style="opacity:.6;cursor:default">Bloqueado: cuesta ${PRICES[c.id]} monedas (te faltan ${PRICES[c.id] - getCoins()})</button>`}</div>`;
-  $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); else buyChar(i); });
+        : `<button class="btn play" id="btnPlay" disabled style="opacity:.7;cursor:default;border-color:${RARITY[charRarity(c.id)].col}">🎰 Consíguelo en el gachapón · <span style="color:${RARITY[charRarity(c.id)].col}">${RARITY[charRarity(c.id)].name}</span> (o ${RARITY[charRarity(c.id)].cost} 💎)</button>`}</div>`;
+  $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
 }
 // categorías del vestuario
 const ROLES = [['tanque', '🛡 Tanques y defensa', '#60a5fa'], ['dano', '⚔ Ataque y daño', '#f87171'], ['apoyo', '✚ Apoyo y sanadores', '#4ade80']];
@@ -600,7 +592,7 @@ function buildMenu() {
     const el = document.createElement('button'); el.dataset.i = i;
     const locked = !isUnlocked(c.id);
     el.className = 'tile' + (locked ? ' locked' : '');
-    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="128" height="128"></canvas><span class="tn" style="color:${c.color}">${c.name}</span><span class="tw">${locked ? PRICES[c.id] + ' monedas' : c.weapon}</span>`;
+    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="128" height="128"></canvas><span class="tn" style="color:${c.color}">${c.name}</span><span class="tw${locked ? ' rar' : ''}"${locked ? ` style="color:${RARITY[charRarity(c.id)].col}"` : ''}>${locked ? '🎰 ' + RARITY[charRarity(c.id)].name : c.weapon}</span>`;
     // al hacer clic solo se elige: para jugar o comprar hay que bajar al botón de la ficha
     el.addEventListener('click', () => { showDetail(i); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     wrap.appendChild(el);

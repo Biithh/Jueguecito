@@ -3,16 +3,17 @@
 const ARENA = { x: 990, y: 290, w: 590, h: 590 };   // zona de pruebas (abierta por abajo)
 const LOBBY = {
   start: { x: 800, y: 230, name: '¡A la batalla!', col: '#f97316' },
-  chars: { x: 330, y: 560, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
+  chars: { x: 330, y: 480, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
   train: { x: 1285, y: 560, name: 'Zona de pruebas', col: '#4ade80' },
   ult: { x: 1490, y: 815, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
-  maps: { x: 330, y: 1130, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
-  net: { x: 1150, y: 1150, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
-  chamber: { x: 1340, y: 1130 },   // cápsula del teletransportador (se entra por la puerta)
+  maps: { x: 330, y: 1150, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
+  net: { x: 1180, y: 1130, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
+  chamber: { x: 1385, y: 1110 },   // cápsula del teletransportador (se entra por la puerta)
   opts: { x: 800, y: 1420, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
-  ach: { x: 1330, y: 1420, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
-  perks: { x: 1070, y: 815, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
-  syn: { x: 150, y: 330, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
+  ach: { x: 500, y: 1420, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
+  perks: { x: 1120, y: 790, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
+  syn: { x: 180, y: 820, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
+  gacha: { x: 1100, y: 1430, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
@@ -23,7 +24,7 @@ function spawnDummies() {
   allies = allies.filter(a => !a.dummyAlly);
   for (const [x, y] of [[1230, 740], [1370, 740]]) allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null });
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
@@ -33,6 +34,7 @@ function openPanel(id) {
   if (id === 'achPanel') achTab('ach');
   if (id === 'perkPanel') buildPerkPanel();
   if (id === 'synPanel') buildSynPanel();
+  if (id === 'gachaPanel') { gachaTab('pull'); buildGachaPanel(); }
   showOverlay(id);
 }
 // truco para desbloquear todos los personajes: el código de siempre con el teclado o, en el móvil, tocar 7 veces seguidas el título VESTUARIO
@@ -63,6 +65,8 @@ $('btnMapsClose').addEventListener('click', closePanel);
 $('btnInspect').addEventListener('click', () => { closePanel(); const k = OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map; newGame(lastCharIdx, false, k); });
 $('btnNetClose').addEventListener('click', closePanel);
 $('btnAchClose').addEventListener('click', closePanel);
+$('btnGachaClose').addEventListener('click', closePanel); for (const n of [1, 5, 10]) $('gacha' + n).addEventListener('click', () => doGacha(n)); $('gachaCv').addEventListener('click', () => skipGacha());
+$('gTabPull').addEventListener('click', () => gachaTab('pull')); $('gTabShop').addEventListener('click', () => gachaTab('shop'));
 $('tabAch').addEventListener('click', () => achTab('ach')); $('tabBest').addEventListener('click', () => achTab('best'));
 $('btnPerkClose').addEventListener('click', closePanel);
 $('btnSynClose').addEventListener('click', closePanel);
@@ -99,6 +103,7 @@ function lobbyInteract() {
   else if (st === 'net') openPanel('netPanel');
   else if (st === 'opts') openOptions();
   else if (st === 'ach') openPanel('achPanel');
+  else if (st === 'gacha') openPanel('gachaPanel');
   else if (st === 'syn') openPanel('synPanel');
   else if (st === 'perks') { if (state === 'netguest') addText(me.x, me.y - 40, 'Solo en tu propia base', '#94a3b8', 14, true, 1); else openPanel('perkPanel'); }
   else if (st === 'ult') { if (state === 'netguest') guestEv('lobult'); else giveLobbyUlt(me); }
@@ -156,7 +161,8 @@ function drawLobbyFloor(cx, cy) {
   ctx.save(); ctx.translate(-cx, -cy);
   // alfombra central y caminos hacia cada zona
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const roads = () => { for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'chamber', 'ach', 'syn']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y + (k === 'chamber' ? 110 : 0)); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(1285, 950); ctx.lineTo(1285, 880); ctx.stroke(); };
+  const roads = () => { for (const k of ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y); ctx.stroke(); }   // un camino recto a cada zona, sin cruces
+    ctx.beginPath(); ctx.moveTo(800, 800); ctx.quadraticCurveTo(1150, 940, 1285, 885); ctx.stroke(); };   // y uno a la entrada de la zona de pruebas
   ctx.strokeStyle = '#11151c'; ctx.lineWidth = 92; roads(); ctx.strokeStyle = '#56607a'; ctx.lineWidth = 78; roads(); ctx.strokeStyle = '#6b7690'; ctx.lineWidth = 62; roads();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3; ctx.setLineDash([18, 22]); roads(); ctx.setLineDash([]);
   // camino a la batalla: flechas naranjas que se mueven hacia el portal
@@ -168,8 +174,8 @@ function drawLobbyFloor(cx, cy) {
   ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.font = 'bold 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASEDIO', 800, 800);
-  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ach', 'syn']) {   // cada sitio, sobre una plataforma de su color
-    const s2 = LOBBY[k], R = k === 'net' ? 100 : k === 'start' ? 135 : k === 'syn' || k === 'ach' ? 95 : 125;
+  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ach', 'syn', 'gacha']) {   // cada sitio, sobre una plataforma de su color
+    const s2 = LOBBY[k], R = k === 'net' ? 100 : k === 'start' ? 135 : k === 'syn' || k === 'ach' ? 95 : k === 'gacha' ? 115 : 125;
     ctx.fillStyle = '#11151c'; ctx.beginPath(); ctx.arc(s2.x, s2.y + 6, R + 8, 0, TAU); ctx.fill();
     const pg = ctx.createRadialGradient(s2.x, s2.y, R * 0.2, s2.x, s2.y, R); pg.addColorStop(0, s2.col + '66'); pg.addColorStop(1, s2.col + '2e'); ctx.fillStyle = '#2a3140'; ctx.beginPath(); ctx.arc(s2.x, s2.y, R, 0, TAU); ctx.fill(); ctx.fillStyle = pg; ctx.fill();
     ctx.strokeStyle = s2.col; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = s2.col + '88'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(s2.x, s2.y, R - 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
@@ -189,7 +195,7 @@ function drawLobbyFloor(cx, cy) {
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); ctx.fillRect(ax, ay, 10, ah); }
   ctx.restore();
 }
-const ST_ICON = { 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡' };
+const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡' };
 function stationLabel(x, y, text, col, sub) {   // placa oscura con icono, nombre y para qué sirve
   const ic = ST_ICON[text] || ''; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.font = 'bold 17px Segoe UI, sans-serif'; const w1 = ctx.measureText((ic ? ic + '  ' : '') + text).width; ctx.font = 'bold 12px Segoe UI, sans-serif'; const w2 = sub ? ctx.measureText(sub).width : 0;
@@ -334,6 +340,8 @@ function drawLobby(cx, cy) {
     const slots = 12, got = Math.round(slots * n / ACH.length);
     for (let k = 0; k < slots; k++) { const tx = x - 55 + (k % 6) * 22, ty = y - 18 + Math.floor(k / 6) * 28; if (k < got) { ctx.fillStyle = k % 3 === 0 ? '#facc15' : k % 3 === 1 ? '#e5e7eb' : '#d97706'; ctx.beginPath(); ctx.moveTo(tx - 6, ty - 8); ctx.lineTo(tx + 6, ty - 8); ctx.lineTo(tx + 3, ty); ctx.lineTo(tx - 3, ty); ctx.closePath(); ctx.fill(); ctx.fillRect(tx - 1.5, ty, 3, 5); ctx.fillRect(tx - 5, ty + 5, 10, 3); } else { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(tx - 5, ty + 5, 10, 3); } }
     stationLabel(x, y - 56, S.name, S.col, `${n}/${ACH.length} logros`); }
+  { const S = LOBBY.gacha, x = S.x - cx, y = S.y - cy;   // la máquina del gachapón
+    drawGachaMachine(x, y - 30, 0.85, Math.sin(t * 1.5) * 0.3, 0, t); stationLabel(x, y - 145, S.name, S.col, `Consigue personajes · 💎 ${getFrags()}`); }
   { const S = LOBBY.syn, x = S.x - cx, y = S.y - cy;   // tablón de sinergias: un corcho con fotos unidas por hilos
     ctx.fillStyle = 'rgba(253,230,138,.08)'; circle(x, y, 110); ctx.fill();
     ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 54, y - 34, 108, 68); ctx.fillStyle = '#b45309'; ctx.fillRect(x - 48, y - 28, 96, 56);
