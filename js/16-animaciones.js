@@ -41,7 +41,7 @@ function startAnim(spec) {
   P.anim = { k, s: game.t, d: K[0], h: K[1] / K[0] };
   return vis ? 0 : K[1];
 }
-function animSpec(id, slot) { const a = ANIMS[id]; return a ? a[slot] : null; }
+function animSpec(id, slot) { if (id === 'boxeador' && slot === 0 && P && P.curse > 0) return null; const a = ANIMS[id]; return a ? a[slot] : null; }
 // usa el gesto y lanza el efecto en el momento del golpe
 function withAnim(slot, fn) {
   const w = startAnim(animSpec(P.c.id, slot));

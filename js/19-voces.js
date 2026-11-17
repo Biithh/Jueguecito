@@ -6,12 +6,12 @@ const VOICES = {
   dio: { a: ['無駄無駄無駄無駄!', 'ja', 1.1, 1.5], u: ['ザ・ワールド！時よ止まれ！', 'ja', 0.9, 1.05], s: ['ウリィィィィ！', 'ja', 1.3, 1] },
   verde: { u: ['Hulk smash!', 'en', 0.2, 0.85], fx: { u: 'bigclap' } },
   thanos: { u: ['I am inevitable.', 'en', 0.45, 0.8] },
-  guerrero: { k: ['かめはめ波ー！', 'ja', 1.1, 1], u: ['元気玉！', 'ja', 1.1, 1] },
+  guerrero: { k: ['かめはめ', 'ja', 1.1, 1], kf: ['波ー！', 'ja', 1.1, 1], u: ['元気玉！', 'ja', 1.1, 1] },
   vegeta: { a: ['Big Bang Attack!', 'en', 0.9, 1.05], u: ['ファイナルフラッシュ！', 'ja', 0.9, 1], s: ['ギャリック砲！', 'ja', 0.9, 1.05] },
   karateka: { a: ['波動拳！', 'ja', 0.9, 1.1], u: ['真空波動拳！', 'ja', 0.85, 1], s: ['昇龍拳！', 'ja', 0.9, 1.1] },
   shinobi: { a: ['影分身の術！', 'ja', 1.2, 1.1], u: ['螺旋手裏剣！', 'ja', 1.2, 1.05], s: ['螺旋丸！', 'ja', 1.2, 1.1] },
   infinito: { a: ['術式順転、蒼', 'ja', 0.9, 0.9], u: ['領域展開。無量空処', 'ja', 0.85, 0.85], s: ['術式反転、赫', 'ja', 0.9, 0.9] },
-  boxeador: { a: ['黒閃！', 'ja', 1, 1.1], u: ['領域展開。伏魔御厨子', 'ja', 0.5, 0.85] },
+  boxeador: { a: ['黒閃！', 'ja', 1, 1.1] },
   respiro: { a: ['水の呼吸！', 'ja', 1.1, 1.05], u: ['水の呼吸、拾ノ型、生生流転！', 'ja', 1.1, 1.05] },
   capitan: { u: ['戦え！', 'ja', 0.7, 0.9] },
   broly: { u: ['カカロット！', 'ja', 0.3, 0.8] },
@@ -59,7 +59,7 @@ function sayLine(key) {   // key = "personaje:hueco"
   if (OPT.voices === false || OPT.voices === 0 || !(OPT.vol > 0)) return;
   const [id, slot] = key.split(':'), V = VOICES[id], L = V && V[slot]; if (!L) return;
   const now = performance.now(); if (voiceLast[key] && now - voiceLast[key] < 2500) return; voiceLast[key] = now;
-  playVoiceFile(key, () => speakTTS(L));
+  playVoiceFile(key, () => {});   // si no hay audio, no se dice nada (la voz del navegador sonaba mal)
 }
 function speakTTS(L) {
   if (typeof speechSynthesis === 'undefined') return;

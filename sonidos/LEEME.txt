@@ -1,5 +1,5 @@
 Pon aquí tus propios audios (mp3) y el juego los usará en lugar de la voz sintetizada.
-Si un archivo no está, se usa la voz del navegador.
+Si un personaje no tiene audio aquí, no dice nada.
 Después de copiar un audio, añade su nombre (sin .mp3) a sonidos/lista.js, por ejemplo: const VOICE_FILES = ['cadena_a'];
 
 Nombre del archivo -> cuándo suena (frase de ejemplo)
@@ -12,7 +12,8 @@ sonidos/dio_s.mp3  ->  dio, 2ª habilidad (C)  ("ウリィィィィ！")
 sonidos/verde_u.mp3  ->  verde, ulti (Q)  ("Hulk smash!")
 sonidos/thanos_u.mp3  ->  thanos, ulti (Q)  ("I am inevitable.")
 sonidos/guerrero_u.mp3  ->  guerrero, ulti (Q)  ("元気玉！")
-sonidos/guerrero_k.mp3  ->  guerrero, al soltar el kamehameha  ("かめはめ波ー！")
+sonidos/guerrero_k.mp3  ->  guerrero (Goku), al empezar a cargar el kamehameha  ("Kame... hame...")
+sonidos/guerrero_kf.mp3  ->  guerrero (Goku), al soltar el kamehameha  ("HA!")
 sonidos/vegeta_a.mp3  ->  vegeta, habilidad (clic derecho)  ("Big Bang Attack!")
 sonidos/vegeta_u.mp3  ->  vegeta, ulti (Q)  ("ファイナルフラッシュ！")
 sonidos/vegeta_s.mp3  ->  vegeta, 2ª habilidad (C)  ("ギャリック砲！")
