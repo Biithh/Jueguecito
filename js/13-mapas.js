@@ -1848,9 +1848,22 @@ function drawZone(z, cx, cy) {
     ctx.globalCompositeOperation = 'lighter'; const al = 1 - f; for (const [k, col] of [[1, 'rgba(220,38,38,'], [0.7, 'rgba(249,115,22,'], [0.4, 'rgba(253,224,71,']]) { ctx.fillStyle = col + (0.5 * al) + ')'; circle(x, y - f * 20, z.r * k * (0.6 + f * 0.5)); ctx.fill(); }
   } else if (z.type === 'lumpy') {   // portal morado del Espacio Bultos
     const al = Math.min(1, f * 4, (1 - f) * 3); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(z.t * 3); for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? '#e9d5ff' : '#a855f7'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 50 - k * 11, k, k + 4.4); ctx.stroke(); } hcirc(0, 0, 12, '#3b0764');
-  } else if (z.type === 'ltrail') {   // pared de luz de la moto
-    const al = Math.min(1, (z.life - z.t) * 1.5); ctx.translate(x, y); ctx.rotate(z.ang || 0); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = `rgba(34,211,238,${0.25 * al})`; ctx.fillRect(-22, -9, 44, 18); ctx.fillStyle = `rgba(165,243,252,${0.9 * al})`; ctx.fillRect(-22, -3, 44, 6); ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.fillRect(-22, -1, 44, 2);
+  } else if (z.type === 'ltrail') {   // pared de luz de la moto: un tramo recto que une con el anterior
+    const al = Math.min(1, (z.life - z.t) * 1.5), x0 = (z.px === undefined ? z.x : z.px) - cx, y0 = (z.py === undefined ? z.y : z.py) - cy;
+    ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y);
+    ctx.strokeStyle = `rgba(8,47,73,${0.55 * al})`; ctx.lineWidth = 12; ctx.stroke();   // base de la pared
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(34,211,238,${0.22 * al})`; ctx.lineWidth = 16; ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(103,232,249,${0.95 * al})`; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = `rgba(240,253,255,${al})`; ctx.lineWidth = 2; ctx.stroke();
+  } else if (z.type === 'icecloud') {   // nube de tormenta del Rey Hielo (flota por encima; su sombra va en el suelo)
+    const al = Math.min(1, z.t * 3, (z.life - z.t) * 2), cyl = y - 70 + Math.sin(z.t * 2 + z.k) * 4;
+    ctx.globalAlpha = 0.3 * al; ctx.fillStyle = '#0c1a2e'; ctx.beginPath(); ctx.ellipse(x, y + 6, 58, 20, 0, 0, TAU); ctx.fill();   // sombra
+    ctx.globalAlpha = al;
+    for (let k = 0; k < 7; k++) { const fx = x + ((k * 37 + z.k * 11) % 70) - 35, fy = cyl + 18 + ((z.t * 60 + k * 19) % 60); ctx.fillStyle = 'rgba(224,242,254,.85)'; circle(fx, fy, 2); ctx.fill(); }   // copos cayendo
+    const P5 = [[-36, 8, 22], [-14, -6, 29], [14, -8, 27], [36, 6, 21], [0, 10, 26], [-24, 14, 18], [24, 14, 18]];
+    ctx.fillStyle = '#0f172a'; for (const [dx, dy, r] of P5) { circle(x + dx, cyl + dy, r + 3); ctx.fill(); }   // contorno
+    for (const [dx, dy, r] of P5) { const g = ctx.createRadialGradient(x + dx - r * 0.3, cyl + dy - r * 0.4, 2, x + dx, cyl + dy, r); g.addColorStop(0, '#94a3b8'); g.addColorStop(0.6, '#475569'); g.addColorStop(1, '#334155'); ctx.fillStyle = g; circle(x + dx, cyl + dy, r); ctx.fill(); }
+    ctx.fillStyle = 'rgba(186,230,253,.35)'; ctx.beginPath(); ctx.ellipse(x, cyl + 22, 44, 7, 0, 0, TAU); ctx.fill();   // panza helada
+    if (z.flash > 0) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, cyl, 4, x, cyl, 60); g.addColorStop(0, `rgba(255,255,255,${z.flash * 3})`); g.addColorStop(1, 'rgba(147,197,253,0)'); ctx.fillStyle = g; circle(x, cyl, 60); ctx.fill(); }
   } else if (z.type === 'spinjitzu') {   // tornado elemental del Spinjitzu
     const [c1, c2] = SPIN_EL[z.el] || ['#fff', '#fff']; ctx.globalAlpha = fade;
     for (let k = 0; k < 4; k++) { const rr = z.r * (1 - k * 0.2), a0 = z.t * (14 - k * 2) + k; ctx.strokeStyle = k % 2 ? c2 : c1; ctx.lineWidth = 7 - k; ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + 4.2); ctx.stroke(); }
@@ -1943,6 +1956,23 @@ function drawZone(z, cx, cy) {
     ctx.globalAlpha = 0.85 * fade; ctx.strokeStyle = '#111'; ctx.lineWidth = 26; circle(x, y, z.r); ctx.stroke();
     ctx.fillStyle = '#fde68a'; const n = 40; for (let k = 0; k < n; k++) { const a = k * TAU / n + z.t * 0.4; for (const rr of [z.r - 8, z.r + 8]) { ctx.save(); ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); ctx.rotate(a); ctx.fillRect(-2.5, -3, 5, 6); ctx.restore(); } }
     ctx.globalAlpha = 0.25 * fade; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1; for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + z.t * 0.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * z.r, y + Math.sin(a) * z.r); ctx.stroke(); }
+  } else if (z.type === 'evoz' && z.fx === 'greenfire') {   // suelo ardiendo en llamas verdes (Lich)
+    const al = Math.min(1, z.t * 4) * fade, R = z.r, t = z.t;
+    ctx.globalAlpha = al; const g = ctx.createRadialGradient(x, y, R * 0.1, x, y, R); g.addColorStop(0, 'rgba(5,46,22,.75)'); g.addColorStop(0.75, 'rgba(20,83,45,.45)'); g.addColorStop(1, 'rgba(20,83,45,0)'); ctx.fillStyle = g; circle(x, y, R); ctx.fill();   // suelo chamuscado
+    ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, y, 0, x, y, R); gl.addColorStop(0, 'rgba(74,222,128,.28)'); gl.addColorStop(1, 'rgba(34,197,94,0)'); ctx.fillStyle = gl; circle(x, y, R); ctx.fill();
+    const n = Math.round(R / 5), fl0 = [];
+    for (let k = 0; k < n; k++) { const a = k * 2.39996, rr = R * Math.sqrt((k + 0.5) / n) * 0.9; fl0.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.9, k]); }
+    fl0.sort((a, b) => a[1] - b[1]);   // de atrás hacia delante
+    for (const [px, py, k] of fl0) {   // lenguas de fuego que se retuercen
+      const fl = Math.sin(t * 9 + k * 1.7) * 0.5 + 0.5, h = (26 + 20 * fl) * (0.75 + 0.5 * ((k * 0.37) % 1)), w = 9 + 4 * fl, sway = Math.sin(t * 6 + k * 2.3) * 6;
+      for (const [sc, col] of [[1, 'rgba(21,128,61,.6)'], [0.75, 'rgba(34,197,94,.75)'], [0.5, 'rgba(134,239,172,.85)'], [0.25, 'rgba(240,253,244,.9)']]) {
+        const ww = w * sc, hh = h * sc, tipX = px + sway * sc;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(px - ww, py);
+        ctx.bezierCurveTo(px - ww * 1.1, py - hh * 0.45, tipX - ww * 0.5, py - hh * 0.7, tipX, py - hh);
+        ctx.bezierCurveTo(tipX + ww * 0.3, py - hh * 0.65, px + ww * 1.2, py - hh * 0.4, px + ww, py);
+        ctx.arc(px, py, ww, 0, Math.PI); ctx.fill(); }
+    }
+    for (let k = 0; k < 14; k++) { const a = k * 1.9, rr = R * ((k * 0.43) % 1), u = (t * 0.9 + k * 0.137) % 1; ctx.fillStyle = `rgba(187,247,208,${0.9 * (1 - u)})`; circle(x + Math.cos(a) * rr + Math.sin(t * 3 + k) * 4, y + Math.sin(a) * rr * 0.9 - u * 50, 1.8); ctx.fill(); }   // chispas que suben
   } else if (z.type === 'evoz') {
     ctx.globalAlpha = 0.22 * fade; ctx.fillStyle = z.col; circle(x, y, z.r); ctx.fill();
     ctx.globalAlpha = 0.6 * fade; ctx.strokeStyle = z.col; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.lineDashOffset = -z.t * 30; circle(x, y, z.r); ctx.stroke(); ctx.setLineDash([]);

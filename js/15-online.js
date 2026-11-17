@@ -360,7 +360,7 @@ function netSnapshot(g, F) {
   // los enemigos más cercanos al invitado (como mucho 220)
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
-  const moving = z => z.follow || z.vx || z.type === 'tornado';
+  const moving = z => z.follow || z.vx || z.type === 'tornado' || z.type === 'icecloud';
   return {
     k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2)] : null,

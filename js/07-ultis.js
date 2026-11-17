@@ -22,7 +22,7 @@ function useUlt() {
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
   bodaHearts();
   if (P.ultExtra && ULT_EXTRA[id]) ULT_EXTRA[id][2]();
-  if (id === 'reyhielo') { const L = 9 + (P.stormLong || 0); P.iceStorm = L; H.buff('Spd', L); zones.push({ type: 'evoz', x: P.x, y: P.y, r: 330, t: 0, life: L, tick: 0, dps: 20 * P.wDmg, col: '#bae6fd', slow: 0.6, follow: true }); return; }
+  if (id === 'reyhielo') { const L = 9 + (P.stormLong || 0); P.iceStorm = L; H.buff('Spd', L); for (let k = 0; k < 4; k++) { const a = k * TAU / 4; zones.push({ type: 'icecloud', x: P.x + Math.cos(a) * 60, y: P.y + Math.sin(a) * 60, r: 70, t: 0, life: L, tick: 0.3 + k * 0.25, k, flash: 0 }); } game.flash = 0.2; return; }   // invoca nubes que persiguen enemigos y les lanzan rayos que congelan
   if (id === 'gunter') { P.orga = 12 + (P.orgaLong || 0); game.shake = 18; game.flash = 0.35; explosionAt(P.x, P.y, 120 * P.wDmg, 220, '#34d399'); if (P.orgaStun) for (const e of enemies) if (!e.dead && onScreen(e, 0)) stun(e, 3); H.say('ORGALORG', '#34d399'); return; }
   if (id === 'lich') { let n = 0; for (const e of enemies) { if (e.dead || !onScreen(e, 0)) continue; damageEnemy(e, e.maxHp * (e.type === 'jefe' ? 0.08 : P.fallHalf ? 0.5 : 0.34), true); stun(e, 2); n++; bolts.push({ pts: [{ x: P.x, y: P.y }, { x: e.x, y: e.y }], t: 0, life: 0.25, needle: false, dark: true }); }
     heal(Math.min(P.maxHp * 0.5, n * 3)); game.flash = 0.3; game.shake = 14; rings.push({ x: P.x, y: P.y, r: 0, max: 700, t: 0, life: 0.8, color: '#22c55e' }); H.say('C A E D', '#4ade80'); return; }

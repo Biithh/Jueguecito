@@ -2298,7 +2298,7 @@ function render() {
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   drawHazards(cx, cy, true);
-  for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
+  for (const z of zones) if (z.type === 'ink' || z.type === 'tornado' || z.type === 'icecloud') drawZone(z, cx, cy);
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) drawFirePillar(x, y, f, m.r);
