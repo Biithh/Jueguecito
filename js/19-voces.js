@@ -45,10 +45,23 @@ function pickVoice(lang) {
   try { if (!voiceList || !voiceList.length) voiceList = speechSynthesis.getVoices(); } catch (e) { return null; }
   const want = VOICE_LANG[lang] || lang; return voiceList.find(v => v.lang === want) || voiceList.find(v => v.lang && v.lang.startsWith(lang)) || null;
 }
+// si pones tu propio audio en sonidos/<personaje>_<hueco>.mp3 (por ejemplo sonidos/cadena_a.mp3), suena ese en vez de la voz sintetizada
+const VOICE_FILE = {};   // key -> 'ok' | 'no'
+function playVoiceFile(key, fallback) {
+  if (VOICE_FILE[key] === 'no' || location.protocol === 'about:') { fallback(); return; }
+  const [id, slot] = key.split(':'), au = new Audio(`sonidos/${id}_${slot}.mp3`); au.volume = Math.min(1, OPT.vol / 70);
+  let done = false; const fail = () => { if (done) return; done = true; VOICE_FILE[key] = 'no'; fallback(); };
+  au.addEventListener('error', fail, { once: true });
+  const pr = au.play(); if (pr && pr.then) pr.then(() => { done = true; VOICE_FILE[key] = 'ok'; }).catch(fail);
+}
 function sayLine(key) {   // key = "personaje:hueco"
   if (OPT.voices === false || OPT.voices === 0 || !(OPT.vol > 0)) return;
-  const [id, slot] = key.split(':'), V = VOICES[id], L = V && V[slot]; if (!L || typeof speechSynthesis === 'undefined') return;
+  const [id, slot] = key.split(':'), V = VOICES[id], L = V && V[slot]; if (!L) return;
   const now = performance.now(); if (voiceLast[key] && now - voiceLast[key] < 2500) return; voiceLast[key] = now;
+  playVoiceFile(key, () => speakTTS(L));
+}
+function speakTTS(L) {
+  if (typeof speechSynthesis === 'undefined') return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(L[0]); u.lang = VOICE_LANG[L[1]] || L[1]; const v = pickVoice(L[1]); if (v) u.voice = v; u.pitch = L[2]; u.rate = L[3]; u.volume = Math.min(1, OPT.vol / 70); speechSynthesis.speak(u); } catch (e) { /* sin voz en este navegador */ }
 }
 // dice la frase (y su efecto) del personaje que está actuando; pasa por sfx para que también suene en los invitados
