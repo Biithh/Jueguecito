@@ -35,12 +35,18 @@ function openPanel(id) {
   if (id === 'synPanel') buildSynPanel();
   showOverlay(id);
 }
+// truco para desbloquear todos los personajes: el código de siempre con el teclado o, en el móvil, tocar 7 veces seguidas el título VESTUARIO
+function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = '¡Código secreto! Todos los personajes desbloqueados.'; if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
+{ let taps = [];
+  $('menuTitle').style.touchAction = 'manipulation';
+  $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
+    if (taps.length >= 7) { taps = []; unlockAllChars(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
 function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
 function lobbyPanelKey(e, num) {
   if (e.code === 'Escape') { closePanel(); return; }
   if (lobbyPanel === 'menu') {
     konami.push(e.code); if (konami.length > 11) konami.shift();
-    if (konami.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA,Enter') { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = '¡Código secreto! Todos los personajes desbloqueados.'; return; }
+    if (konami.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA,Enter') { unlockAllChars(); return; }
     if (num !== undefined && !e.repeat && num < CHARS.length) showDetail(num);
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   }
@@ -677,8 +683,7 @@ window.addEventListener('keydown', e => {
     if (document.activeElement && document.activeElement.id === 'joinCode') return;
     konami.push(e.code); if (konami.length > 11) konami.shift();
     if (konami.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA,Enter') {
-      store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level');
-      $('bestText').textContent = '¡Código secreto! Todos los personajes desbloqueados.';
+      unlockAllChars();
       return;
     }
     // con los números se elige personaje; para jugar (o comprarlo) hay que pulsar el botón o Enter
