@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 2. [x] Visor (`visor`) — Cíclope (X-Men)
 3. [x] Cazaespectros (`cazaespectros`) — Cazafantasmas
 4. [x] Embaucador (`embaucador`) — Reigen (Mob Psycho 100)
-5. [ ] Forjadora (`forjadora`) — Linterna Verde
+5. [x] Forjadora (`forjadora`) — Linterna Verde
 
 ## Hecho antes (lista anterior, completada)
 Mismo método que la Rockera, Kaiju o el Lich: un módulo `js/NN-<id>.js` por personaje, 3 rondas con hojas de
@@ -358,6 +358,22 @@ GIFs: `progreso/embaucador/` (sal, labia, patada, cien).
 
 Puntos débiles: el círculo violeta antiguo de la ulti sigue debajo y carga la escena; la sal sigue siendo pequeña;
 falta Mob o el espíritu Dimple.
+
+### Forjadora (`forjadora`, Linterna Verde) — 18-11-2026
+Código: `js/43-forjadora.js`. Ganchos: `14-aspecto.js` (bala `fist` de la Forjadora → puño de luz; capas),
+`11-bucle.js` (`glFistHit`), `09-evoluciones.js` (`glConstructFx` al crear cualquier objeto; jaula con `P.glCage`),
+`07-ultis.js` (`glHammerCast` y `glHammerImpact`).
+GIFs: `progreso/forjadora/` (punos, objeto, jaula, martillo).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puños de luz (puño translúcido con contorno, estela, cuadraditos de luz al golpear) | 5 | 7,5 |
+| Crear objeto (destello del anillo, rayo, plano que se dibuja y se llena, símbolo del farol) | 4 | 8 |
+| Jaula de energía (C) (aro que se cierra, barrotes vistos desde arriba, símbolo) | 3 | 8 |
+| Martillo gigante (rayo del anillo, impacto con el símbolo estampado, grietas, cuadraditos) | 6 | 8,5 |
+
+Puntos débiles: los objetos ya existentes (sierra, torreta, muro…) mantienen su dibujo antiguo; el puño es pequeño;
+falta el juramento de los Linterna Verde.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

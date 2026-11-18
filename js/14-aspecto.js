@@ -1827,6 +1827,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'fist':
       if (P && P.c.id === 'mapache') { drawRigbyFist(b, x, y); break; }
+      if (P && P.c.id === 'forjadora') { drawGlFist(b, x, y); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#4ade80'; circle(0, 0, b.r * 1.7); ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
@@ -2210,6 +2211,7 @@ function render() {
   drawVisorGround(cx, cy);   // Visor: el visor se abre
   drawGbGround(cx, cy);   // Cazaespectros: trampa, cruzar los rayos
   drawRgGround(cx, cy);   // Embaucador: confundidos, Reigen al 100 %
+  drawGlGround(cx, cy);   // Forjadora: jaula, símbolo estampado
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2350,6 +2352,7 @@ function render() {
   drawVisorAir(cx, cy);   // Visor: destello del visor, rebotes con ángulos
   drawGbAir(cx, cy);   // Cazaespectros: punta del rayo, ectoplasma, mochila
   drawRgAir(cx, cy);   // Embaucador: sal, bocadillos, tarjetas, contador
+  drawGlAir(cx, cy);   // Forjadora: construcciones de luz
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
