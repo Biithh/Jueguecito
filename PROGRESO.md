@@ -12,6 +12,18 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Modo de trabajo nuevo (18-11-2026)**: sin subagentes, una cosa cada vez elegida por el usuario, él revisa los GIFs
   (ver CLAUDE.md).
 
+## Siguiente (pedido por el usuario el 18-11-2026, en este orden)
+Mismo método que la Rockera, Kaiju o el Lich: un módulo `js/NN-<id>.js` por personaje, 3 rondas con hojas de
+contacto, un commit por personaje y los GIFs en `progreso/<id>/`. Plantillas de guion: `progreso/<id>/rondas/detalle.js`
+de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar hojas.
+1. [ ] Arrendajo (`arrendajo`) — Mordecai (Historias Corrientes)
+2. [ ] Mapache (`mapache`) — Rigby (Historias Corrientes)
+3. [ ] Sombra (`sombra`) — Batman
+4. [ ] Tinta (`tinta`) — Cuphead
+5. [ ] Centella (`centella`) — Sonic
+6. [ ] Caballerito (`caballerito`) — Hollow Knight
+7. [ ] Espina (`espina`) — Hornet (Hollow Knight: Silksong)
+
 ## Hecho
 ### Rockera (`rockera`) — 18-11-2026
 Código: `js/24-rockera.js` (módulo nuevo, solo visual; motor de partículas propio `RFX` con altura y sombra) + ganchos

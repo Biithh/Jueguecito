@@ -246,10 +246,10 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Rockera | `rockera` |  | Apoyo | Común | Solo de guitarra | Concierto final | — |  |
 | Mono | `mono` |  | Daño | Común | Triple dardo | Bolas de pinchos | — |  |
 | Sombra | `sombra` | Batman | Daño | Común | Bomba de humo | Noche cerrada | — |  |
-| Tinta | `tinta` |  | Daño | Común | Cambiar disparo | Gran final | — |  |
+| Tinta | `tinta` | Cuphead | Daño | Común | Cambiar disparo | Gran final | — |  |
 | Centella | `centella` | Sonic | Daño | Común | Embestida cargada | Tornado | — |  |
 | Caballerito | `caballerito` | Hollow Knight | Daño | Común | Alma vengativa | Danza de espadas | — |  |
-| Espina | `espina` |  | Daño | Común | Trampa de pinchos | Lluvia de agujas | — |  |
+| Espina | `espina` | Hornet (Hollow Knight: Silksong) | Daño | Común | Trampa de pinchos | Lluvia de agujas | — |  |
 | Chef | `chef` |  | Apoyo | Común | Sartenazo | Gran banquete | — |  |
 | Forjadora | `forjadora` |  | Apoyo | Raro | Crear objeto | Martillo gigante | — |  |
 | Titán | `titan` |  | Daño | Épico | Picado | Puñetazo devastador | — |  |
@@ -312,8 +312,8 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Aventurero | `aventurero` | Finn | Daño | Raro | Salto heroico | Espada de hierba | — |  |
 | Perro mágico | `perrito` | Jake | Daño | Raro | Brazo largo | Perro gigante | — |  |
 | Gema | `gema` |  | Apoyo | Raro | Burbuja | Burbuja gigante | — |  |
-| Arrendajo | `arrendajo` | Mordecai | Daño | Raro | Carrito de golf | ¡Ooooh! | — |  |
-| Mapache | `mapache` | Rigby | Daño | Raro | Puñetazo de la muerte | Nube de pelea | — |  |
+| Arrendajo | `arrendajo` | Mordecai (Historias Corrientes) | Daño | Raro | Carrito de golf | ¡Ooooh! | — |  |
+| Mapache | `mapache` | Rigby (Historias Corrientes) | Daño | Raro | Puñetazo de la muerte | Nube de pelea | — |  |
 | Omnichico | `omni` | Ben 10 | Daño | Legendario | Transformarse | Alien X | — | Cambia de alien; ulti Alien X |
 | Garras | `garras` | Lobezno | Tanque | Épico | Embestida | Frenesí | — |  |
 | Rayo | `rayo` | Rayo McQueen | Daño | Raro | Turbo | Velocidad de campeón | — |  |
