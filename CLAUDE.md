@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -116,6 +116,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/24-rockera.js` | Efectos de la Rockera (rasgueo, notas del solo, amplificador, «Concierto final») con su motor de partículas `RFX` |
 | `js/25-kaiju.js` | Efectos de Kaiju (zarpazo, rayo atómico, coletazo, explosión atómica, aura radiactiva) y sus marcas de suelo `KFX` |
 | `js/26-mechakaiju.js` | Efectos de Mecha-Kaiju (misiles, escudo de hexágonos, garra taladro, rayo de plasma con retículas) |
+| `js/27-aventurero.js` | Efectos del Aventurero / Finn (espadazo dorado, salto heroico, mochila, espada de hierba) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

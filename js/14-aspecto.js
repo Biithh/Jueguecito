@@ -1604,6 +1604,7 @@ function drawSlash(s, cx, cy) {
   ctx.save();
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
   if (s.style === 'blade' || s.style === 'saw') {
@@ -2184,6 +2185,7 @@ function render() {
   drawRockGround(cx, cy);   // Rockera: escenario, pentagrama, ondas
   drawKaijuGround(cx, cy);   // Kaiju: surcos, suelo fundido, cráter, coletazo
   drawMechaGround(cx, cy);   // Mecha-Kaiju: retículas y carga del rayo
+  drawAventGround(cx, cy);   // Aventurero: salto, mochila, espada de hierba
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2309,6 +2311,7 @@ function render() {
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti
   drawKaijuAir(cx, cy);   // Kaiju: polvo, bola de fuego y hongo
   drawMechaAir(cx, cy);   // Mecha-Kaiju: humo de misiles, placas del escudo, taladro
+  drawAventAir(cx, cy);   // Aventurero: hojas, estrellitas y objetos de la mochila
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

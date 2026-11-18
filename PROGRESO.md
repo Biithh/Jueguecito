@@ -81,6 +81,22 @@ el escudo se ve poco cuando hay muchos mobs pegados; el taladro solo se ve duran
 taladro en la ficha); los impactos de misil se lanzan en el anfitrión (los invitados del online ven solo las
 partículas que ya se sincronizaban).
 
+### Aventurero (`aventurero`, Finn) — 18-11-2026
+Código: `js/27-aventurero.js`. Ganchos: `14-aspecto.js` (`avSlashFx` en los tajos `blade` del Aventurero y capas),
+`09-evoluciones.js` (`P.avBag`). El salto y la espada de hierba se detectan por `P.jump` y `P.grass`.
+GIFs: `progreso/aventurero/` (espada, salto, mochila, hierba).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Espadazo dorado | 5 | 7 | 8 | 8 | pendiente |
+| Salto heroico (despegue, vuelo, aterrizaje) | 5 | 7 | 8,5 | 8,5 | pendiente |
+| Mochila (C): tortitas, poción, curación | 2 | 4 | 7,5 | 8 | pendiente |
+| Espada de hierba (lianas, hojas, hierba que brota) | 3 | 7 | 7,5 | 8 | pendiente |
+
+Puntos débiles: con la espada de hierba, la media luna del tajo sigue saliendo amarillenta (se mezcla con el dibujo
+original de la espada dorada); los objetos de la mochila son pequeños; la hierba del suelo se ve poco en asfalto
+oscuro; falta una frase o gesto de Finn («¡Algebraico!») que le dé más gracia.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

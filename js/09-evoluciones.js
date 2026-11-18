@@ -196,7 +196,7 @@ const EVO = {
   conejo: { sec: ['¿Qué hay de nuevo, viejo?', 8, 'Despistas a todos los cercanos: se quedan quietos 1,5 s.', () => H.stun(200, 1.5, '#e5e7eb')],
     ab: ['Dinamita', 'Al salir del túnel dejas un cartucho de dinamita.', () => H.boom(H.aim(250), 120, 140, '#ef4444')],
     ult: ['Piano', 'Con los yunques también caen 4 pianos.', () => H.rain(4, 200, 90, '#111827')] },
-  aventurero: { sec: ['Mochila', 8, 'Sacas algo útil de la mochila: curas un 15 % y 1 s invencible.', () => { H.heal(0.15); H.shield(1); }],
+  aventurero: { sec: ['Mochila', 8, 'Sacas algo útil de la mochila: curas un 15 % y 1 s invencible.', () => { H.heal(0.15); H.shield(1); P.avBag = game.t; }],
     ab: ['Espada de sangre de demonio', 'El salto heroico lanza un tajo rojo que atraviesa.', () => H.volley(1, 90, '#ef4444', 'swordbeam', 0, 800, { hitsLeft: 5, r: 12 })],
     ult: ['¡Hora de aventuras!', 'La espada de hierba suelta una onda dorada que aturde.', () => H.nova(220, 120, '#fde047', 1)] },
   gema: { sec: ['Curación mágica', 10, 'Curas un 35 % de la vida.', () => H.heal(0.35)],
