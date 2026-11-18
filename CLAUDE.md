@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -123,6 +123,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/31-arrendajo.js` | Efectos del Arrendajo / Mordecai (puñetazo con plumas, carrito de golf, pelotazo, «¡Ooooh!») |
 | `js/32-mapache.js` | Efectos del Mapache / Rigby (golpes, puñetazo de la muerte, combo de puños, nube de pelea con palabras de cómic) |
 | `js/33-sombra.js` | Efectos de Sombra / Batman (batarang, bomba de humo con murciélagos, batgancho, «Noche cerrada» con batseñal) |
+| `js/34-tinta.js` | Efectos de Tinta / Cuphead (gotas de tinta, carta al cambiar de arma, parry rosa, «Super Arts» con película antigua) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

@@ -19,7 +19,7 @@ de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar ho
 1. [x] Arrendajo (`arrendajo`) — Mordecai (Historias Corrientes)
 2. [x] Mapache (`mapache`) — Rigby (Historias Corrientes)
 3. [x] Sombra (`sombra`) — Batman
-4. [ ] Tinta (`tinta`) — Cuphead
+4. [x] Tinta (`tinta`) — Cuphead
 5. [ ] Centella (`centella`) — Sonic
 6. [ ] Caballerito (`caballerito`) — Hollow Knight
 7. [ ] Espina (`espina`) — Hornet (Hollow Knight: Silksong)
@@ -207,6 +207,24 @@ GIFs: `progreso/sombra/` (batarang, humo, gancho, noche).
 
 Puntos débiles: el batgancho sigue dejando la estela de puntos de `H.dash`; la batseñal se proyecta en el suelo (no
 hay nubes en vista cenital); los «?» del humo se repiten en todos los mobs; el batarang no hace curva propia.
+
+### Tinta (`tinta`, Cuphead) — 18-11-2026
+Código: `js/34-tinta.js`. Ganchos: `14-aspecto.js` (bala `ink` → gota con brillo y estela; película antigua junto a
+`drawConcertSky`; capas), `11-bucle.js` (`tnHit`), `09-evoluciones.js` (`P.tnParry`), `07-ultis.js`
+(`P.tnSuper = { t, k }` con la variante elegida).
+GIFs: `progreso/tinta/` (disparo, cambio, parry, ulti0 = chorro, ulti1 = fantasma, ulti2 = invencible).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Disparos e impacto (gotas, salpicaduras, manchas) | 4 | 6,5 | 7 | 7,5 | pendiente |
+| Cambiar disparo (carta que gira) | 3 | 6,5 | 7,5 | 7,5 | pendiente |
+| Parry (C, rosa) | 3 | 7,5 | 7,5 | 7,5 | pendiente |
+| Super Art: chorro (película antigua, burbujas, salpicaduras) | 6 | 6,5 | 8 | 8 | pendiente |
+| Super Art: fantasma (aureola, estela) | 4 | 6,5 | 7,5 | 7,5 | pendiente |
+| Super Art: invencible (aura dorada que parpadea) | 2 | 7 | 7 | 7,5 | pendiente |
+
+Puntos débiles: el chorro sigue usando el rayo azul y blanco compartido (no parece tinta); el fantasma es pequeño;
+el sepia apaga el color de los mobs mientras dura; falta el estilo «manguera de goma» en la propia ficha.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

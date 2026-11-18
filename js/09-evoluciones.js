@@ -64,7 +64,7 @@ const EVO = {
   sombra: { sec: ['Batgancho', 5, 'Te lanzas con el gancho donde apuntas golpeando a quien atraviesas.', () => { const sx = P.x, sy = P.y; H.dash(320, 35, '#a5b4fc'); P.sbHook = { t: game.t, sx, sy, ex: P.x, ey: P.y }; }],
     ab: ['Gas noqueante', 'La bomba de humo deja además aturdidos a los cercanos 1,5 s.', () => H.stun(200, 1.5, '#a5b4fc')],
     ult: ['Batarangs explosivos', 'La noche empieza con 10 batarangs en todas direcciones.', () => H.ring(10, 50, '#a5b4fc', 'cut', 700, { hitsLeft: 4 })] },
-  tinta: { sec: ['Parry', 6, '1 s invencible y 4 s con +50 % de daño (como un parry rosa).', () => { H.shield(1); H.buff('Dmg', 4, '¡Parry!'); }],
+  tinta: { sec: ['Parry', 6, '1 s invencible y 4 s con +50 % de daño (como un parry rosa).', () => { H.shield(1); H.buff('Dmg', 4, '¡Parry!'); P.tnParry = game.t; }],
     ab: ['Superarte', 'Al cambiar de disparo lanzas 3 superdisparos que atraviesan.', () => H.volley(3, 60, '#60a5fa', 'plasma', 0.3, 700, { hitsLeft: 5, r: 10 })],
     ult: ['Pelea de jefes', 'El gran final hace caer 6 explosiones de tinta.', () => H.rain(6, 110, 100, '#93c5fd')] },
   centella: { sec: ['Spin dash', 4, 'Se hace bola y rueda a toda velocidad hacia donde apuntas arrollando a todos.', () => { P.rush = { t: 0.55, total: 0.55, hitT: new Map(), dmg: 50, color: '#60a5fa', speed: 980, ball: true }; sfx('dash'); }],

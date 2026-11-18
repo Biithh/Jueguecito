@@ -313,7 +313,7 @@ function useUlt() {
     P.ultBuff = { id: 'night', t: 6 };
     for (const e of enemies) if (!e.dead && onScreen(e, 80)) stun(e, 2.5);
   } else if (id === 'tinta') {
-    const pick = Math.floor(Math.random() * 3);
+    const pick = Math.floor(Math.random() * 3); P.tnSuper = { t: game.t, k: pick };
     if (pick === 0) { P.inkBeam = { t: 3, total: 3, ang: P.angle, tick: 0, len: 0 }; banner('¡CHORRO DE TINTA!', ''); sfx('beam', 3); }
     else if (pick === 1) { P.ghost = { t: 10, ang: 0, x: P.x, y: P.y, tick: 0 }; banner('¡FANTASMA DE TINTA!', ''); }
     else { P.shield = Math.max(P.shield, 10); banner('¡INVENCIBLE 10 s!', ''); }

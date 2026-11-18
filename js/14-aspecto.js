@@ -1814,6 +1814,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-13, -3.5); ctx.lineTo(-11, 0); ctx.lineTo(-13, 3.5); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
     case 'ink':
+      if (P && P.c.id === 'tinta') { drawInkShot(b, x, y, a); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.boomer ? b.rot * 3 : a);
       ctx.fillStyle = b.color && b.color !== '#111111' ? b.color : '#0a0a0a'; ctx.strokeStyle = '#f5f5f4'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(b.r * 1.3, 0); ctx.quadraticCurveTo(0, -b.r * 1.1, -b.r * 1.5, 0); ctx.quadraticCurveTo(0, b.r * 1.1, b.r * 1.3, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -2200,6 +2201,7 @@ function render() {
   drawArrGround(cx, cy);   // Arrendajo: carrito de golf y marcas
   drawMapacheGround(cx, cy);   // Mapache: carga y puño de la muerte, nube de pelea
   drawSombraGround(cx, cy);   // Sombra: batseñal y batgancho
+  drawTintaGround(cx, cy);   // Tinta: manchas, parry y Super Arts
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2332,6 +2334,7 @@ function render() {
   drawArrAir(cx, cy);   // Arrendajo: plumas, Os del grito, mareo
   drawMapacheAir(cx, cy);   // Mapache: palabras de cómic
   drawSombraAir(cx, cy);   // Sombra: murciélagos, capa y ojos en la noche
+  drawTintaAir(cx, cy);   // Tinta: gotas y carta del arma
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2404,7 +2407,8 @@ function render() {
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.timeStop > 0) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.thermal > 0) drawThermal(cx, cy);
-  drawConcertSky(cx, cy);   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
+  drawConcertSky(cx, cy);
+  drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
   ctx.textAlign = 'center';
   for (const t of texts) {
     ctx.globalAlpha = Math.max(0, 1 - t.t / t.life);
