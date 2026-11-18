@@ -1612,6 +1612,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
   if (s.style === 'shock' && s.color === '#58cc02' && (s.o || P) && (s.o || P).c.id === 'duo') { dyYellFx(s, x, y, f); ctx.restore(); return; }   // grito de Duo (51-duo.js)
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
@@ -2004,6 +2005,7 @@ function drawBullet(b, cx, cy) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3; ctx.fillStyle = '#93c5fd'; circle(x, y, b.r * 1.6); ctx.fill(); ctx.restore();
       break;
     case 'arrowp': case 'chain':
+      if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.strokeStyle = b.style === 'chain' ? '#9ca3af' : '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.fillStyle = b.style === 'chain' ? '#ef4444' : '#e5e7eb'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(3, -4.5); ctx.lineTo(3, 4.5); ctx.closePath(); ctx.fill();
@@ -2227,6 +2229,7 @@ function render() {
   drawBrolyGround(cx, cy);   // Broly: aura de furia, súper saiyan legendario, embestida
   drawDuoGround(cx, cy);   // Duo: sombra roja de Duo furioso
   drawCkGround(cx, cy);   // Científico: charcos de baba
+  drawMineroGround(cx, cy);   // Minero: cráteres de la TNT
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2377,6 +2380,7 @@ function render() {
   drawBrolyAir(cx, cy);   // Broly: estela de ki y rocas que se levantan
   drawDuoAir(cx, cy);   // Duo: notificaciones, ✓, campanas, plumas, llama de la racha
   drawCkAir(cx, cy);   // Científico: gotas, mobs absorbidos, portales de salida, escombros
+  drawMineroAir(cx, cy);   // Minero: cubos, críticos, barrido, experiencia, humo, logro
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

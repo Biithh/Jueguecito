@@ -1732,7 +1732,7 @@ function drawZone(z, cx, cy) {
     ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 2; ctx.strokeRect(-h + 1, -h + 1, h * 2 - 2, h * 2 - 2);
     ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-h, -h, h * 2, 3); ctx.fillRect(-h, -h, 3, h * 2);
     const dmg = 1 - Math.max(0, z.hp) / z.maxHp;
-    if (dmg > 0.1) { ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 2; const n = Math.ceil(dmg * 5); for (let i = 0; i < n; i++) { const a0 = (z.seed || 0) + i * 2.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a0) * 9, Math.sin(a0) * 9); ctx.lineTo(Math.cos(a0 + 0.5) * 16, Math.sin(a0 + 0.5) * 16); ctx.stroke(); } }
+    mnCracks(z);   // grietas por fases (53-minero.js)
   } else if (z.type === 'wormbite') {   // círculo rojo de aviso; luego la boca del gusano sale de la arena, muerde y se esconde
     const tt = z.t - z.delay; if (tt < 0) { ctx.restore(); return; }
     if (!z.bit) {
@@ -1928,6 +1928,7 @@ function drawZone(z, cx, cy) {
   } else if (z.type === 'cherry') {
     ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 6, y + 2); ctx.quadraticCurveTo(x, y - 16, x + 4, y - 14); ctx.moveTo(x + 6, y + 4); ctx.quadraticCurveTo(x + 5, y - 8, x + 4, y - 14); ctx.stroke();
     for (const [ox, oy] of [[-6, 4], [6, 6]]) { ctx.fillStyle = '#dc2626'; circle(x + ox, y + oy, 6); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; circle(x + ox - 2, y + oy - 2, 1.6); ctx.fill(); }
+  } else if (z.type === 'tnt' && !z.count) { drawMcTnt(z, x, y);   // TNT de la fortaleza del Minero (53-minero.js)
   } else if (z.type === 'tnt') {
     const h = 16, fl = Math.floor(z.t * (z.t > z.life - 0.6 ? 14 : 5)) % 2;
     ctx.translate(x, y);

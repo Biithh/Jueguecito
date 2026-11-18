@@ -1315,7 +1315,7 @@ function placeBlock(x, y, mat, hp, free) {
   const mine = zones.filter(z => z.type === 'block' && z.o === P);
   if (mine.length >= 140) mine[0].life = mine[0].t;
   zones.push({ type: 'block', x: gx, y: gy, r: 20, t: 0, life: 1e9, hp, maxHp: hp, mat, seed: Math.random() * 6, block: true });
-  if (Math.random() < 0.6) burst(gx, gy, ['#8b5a2b', '#9ca3af', '#e5e7eb', '#67e8f9', '#4c1d95'][mat] || '#9ca3af', 4, 80, 3);
+  mnPlace(gx, gy, mat);
   return true;
 }
 function pickSwing() {
@@ -1332,7 +1332,7 @@ function minerKill(boss, elite) {
   const nt = TIERS.reduce((a, t2, i) => P.mined >= t2.k ? i : a, 0);
   if (nt > (P.tier || 0)) {
     P.wDmg += TIERS[nt].m - TIERS[P.tier || 0].m; P.tier = nt;
-    addText(P.x, P.y - 54, '¡Pico de ' + TIERS[nt].n + '!', TIERS[nt].col, 19, true, 1.4); sfx('jackpot');
+    mnTierFx(P, nt); sfx('jackpot');
   }
 }
 // expansión de dominio: círculo grande en el que los de dentro reciben golpes seguros; los de fuera no pueden entrar pero pueden romperlo

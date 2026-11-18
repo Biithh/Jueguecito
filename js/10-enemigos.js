@@ -89,7 +89,7 @@ function killEnemy(e) {
   if (P.c.id === 'duo') { P.streak = (P.streak || 0) + 1; if (P.streak % 25 === 0) { addText(P.x, P.y - 50, `🔥 ¡Racha de ${P.streak}!`, '#f97316', 17, true, 1.1); P.streakFreeze = P.streakFreezeMax || 0; } }
   P.ult = Math.min(1, P.ult + (boss ? 0.5 : 1 / (ULT_KILLS * (1 + 0.35 * P.ults))) * P.ultMult * (P.c.id === 'embaucador' ? 0.7 : 1) * (P.c.id === 'pilota' && !P.mechOn ? 2.2 * (P.mechCallFast || 1) : 1));
   if (P.c.id === 'psiquico' && !boss) addEmo(0.8);
-  if (P.c.id === 'minero') minerKill(boss, e.elite);
+  if (P.c.id === 'minero') { mnXp(e, P); minerKill(boss, e.elite); }
   if (P.c.id === 'tusk') tuskKill();
   if (P.c.id === 'taladro') { const before = Math.floor((P.spiral || 0) / 50); P.spiral = (P.spiral || 0) + (boss ? 20 : 1) * (P.spiralRate || 1) * (P.spiralInf ? 2 : 1); if (Math.floor(P.spiral / 50) > before && (P.spiral < 525 || P.spiralInf)) addText(P.x, P.y - 50, '¡Poder espiral!', '#4ade80', 16, true, 0.9); }
   if (P.c.id === 'remolino') { P.fruit = (P.fruit || 0) + (boss ? 10 : 1) * (P.maskFast || 1); const need = P.fruitNeed || 30; while (P.fruit >= need) { P.fruit -= need; gainMask(); } }

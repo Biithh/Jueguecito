@@ -204,6 +204,7 @@ function useUlt() {
     const hp = blockHpNow() * 2.5;
     const gx = Math.floor(P.x / 40), gy = Math.floor(P.y / 40);
     for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (Math.max(Math.abs(i), Math.abs(j)) === 4) placeBlock((gx + i) * 40 + 20, (gy + j) * 40 + 20, 3, hp, true);
+    mnFortFx(P);
     for (let i = 0; i < 8; i++) { const a = P.angle + (i - 3.5) * 0.35, d = 220 + (i % 2) * 70; zones.push({ type: 'tnt', x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, r: 18, t: 0, life: 1.6 + i * 0.08, tick: 0 }); }
     sfx('wall');
   } else if (id === 'infinito') {

@@ -443,10 +443,9 @@ function updateOwnedZones(dt, Q) {
       }
       z.gt = (z.gt || 0) - dt; if (z.gt <= 0) { z.gt = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r * 0.6) ** 2) damageEnemy(e, 20 * 0.25 * P.wDmg); }
     }
-    if (z.type === 'tnt' && !z.boomed && z.t >= z.life - 0.03) { z.boomed = true; explosionAt(z.x, z.y, 110 * P.wDmg * (z.pow || 1), 120 * (0.7 + 0.3 * (z.pow || 1)), '#f97316'); game.shake = Math.max(game.shake, 10); sfx('boom'); }
+    if (z.type === 'tnt' && !z.boomed && z.t >= z.life - 0.03) { z.boomed = true; explosionAt(z.x, z.y, 110 * P.wDmg * (z.pow || 1), 120 * (0.7 + 0.3 * (z.pow || 1)), '#f97316'); if (!z.count) mnBoom(z); game.shake = Math.max(game.shake, 10); sfx('boom'); }
     if (z.type === 'block' && z.hp <= 0 && z.t < z.life) {
-      z.life = z.t;
-      for (let k = 0; k < 10; k++) { const a = Math.random() * TAU, sp = rand(60, 200); particles.push({ x: z.x + rand(-14, 14), y: z.y + rand(-14, 14), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5, color: ['#8b5a2b', '#9ca3af', '#e5e7eb', '#67e8f9', '#4c1d95'][z.mat] || '#9ca3af', size: rand(4, 7) }); }
+      z.life = z.t; mnBlockBreak(z);
       sfx('dig');
     }
     if (z.type === 'blue') {   // azul: atrae a todos hacia el centro y al final implosiona

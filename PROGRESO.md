@@ -16,7 +16,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 1. [x] Duo (`duo`) — Duolingo
 2. [x] Proyector (`proyector`) — Naoya (repaso de lo flojo)
 3. [x] Científico (`cientifico`) — Rick (Rick y Morty)
-4. [ ] Minero (`minero`) — Steve (Minecraft)
+4. [x] Minero (`minero`) — Steve (Minecraft)
 5. [ ] Claude (`claude`)
 6. [ ] ChatGPT (`chatgpt`)
 7. [ ] Kai (`kai`) — Ninjago
@@ -551,6 +551,25 @@ GIFs: `progreso/cientifico/` (ataque, habilidad, segunda, ulti).
 Puntos débiles: los cohetes siguen con el dibujo genérico de misil (solo cambia la explosión); al cerrarse la
 dimensión los mobs se quedan amontonados sin efecto de «escupirlos»; el mob absorbido es una elipse de su color, no
 su silueta; los escombros son rectángulos simples.
+
+### Minero (`minero`, Steve) — 18-11-2026
+Código: `js/53-minero.js`. Ganchos: `14-aspecto.js` (barrido del pico `mnSwingFx`, rastro de crítico de la flecha,
+capas), `13-mapas.js` (grietas por fases `mnCracks`, TNT de la ulti `drawMcTnt`; la TNT de Remolino, con contador,
+no cambia), `09-evoluciones.js` (`mnPlace` al poner bloque, `mnTierFx` al mejorar el pico), `10-enemigos.js`
+(`mnXp`), `11-bucle.js` (`mnBlockBreak`, `mnBoom`), `07-ultis.js` (`mnFortFx`). Daños y mecánicas sin tocar.
+GIFs: `progreso/minero/` (ataque, habilidad, romper, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Pico (básico): barrido de píxeles blancos, chispas de crítico, trozos cúbicos del mob; con pico de diamante o netherita, brillo de encantamiento | 5 | 8 |
+| Construir: el bloque aparece con un marco blanco, polvo y cubitos | 5 | 7,5 |
+| Bloques dañados y rotos: grietas de píxeles en 5 fases; al romperse, lluvia de cubos del material | 4 | 8 |
+| Experiencia y pico nuevo: orbes verde-amarillos que vuelan hacia él; aviso «¡Logro conseguido! Pico de …» | 3 | 8 |
+| Arco (C): rastro de crítico | 4 | 6,5 |
+| Fortaleza y TNT (ulti): onda al levantar el muro; TNT que salta, echa humo y parpadea en blanco; explosión de humo cúbico, trozos y cráter | 5 | 8 |
+
+Puntos débiles: la flecha sigue con el dibujo genérico; el barrido no sigue al pico, es un arco fijo; la fortaleza
+aparece entera de golpe (solo el marco va en cadena); las partículas cúbicas se ven poco sobre suelo gris.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
