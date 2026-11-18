@@ -130,7 +130,7 @@ const EVO = {
   tirano: { sec: ['Empuje de la Fuerza', 6, 'Empujas lejísimos a todos los que tienes alrededor.', () => H.nova(220, 40, '#ef4444', 0.8, 260)],
     ab: ['Estrangulamiento', 'La espada giratoria deja a todos los cercanos ahogándose 1,5 s.', () => H.stun(250, 1.5, '#ef4444')],
     ult: ['Relámpagos de la Fuerza', 'El agarre oscuro suelta 8 relámpagos.', () => H.bolts(8, 80)] },
-  paragon: { sec: ['Soplido helado', 7, 'Soplas y congelas a todos en la zona donde apuntas.', () => H.zone(H.aim(250), 160, 20, 4, '#bae6fd', 2)],
+  paragon: { sec: ['Soplido helado', 7, 'Soplas y congelas a todos en la zona donde apuntas.', () => { H.zone(H.aim(250), 160, 20, 4, '#bae6fd', 2); zones[zones.length - 1].fx = 'pgfrost'; }],
     ab: ['Visión triple', 'La visión térmica dispara 3 rayos.', () => H.volley(3, 60, '#ef4444', 'laser', 0.3, 1600, { hitsLeft: 6 })],
     ult: ['Puño de acero', 'El vuelo supersónico acaba con un puñetazo que revienta la zona donde apuntas.', () => H.boom(H.aim(450), 250, 350, '#60a5fa')] },
   aracnido: { sec: ['Bomba de telaraña', 6, 'Una telaraña donde apuntas que deja pegados a los enemigos.', () => H.zone(H.aim(300), 130, 10, 5, '#f8fafc', 3)],

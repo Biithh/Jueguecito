@@ -18,7 +18,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 3. [x] Prodigio (`prodigio`) — Deku
 4. [x] Lúcio (`ritmo`)
 5. [x] Brigitte (`escudera`)
-6. [ ] Paragón (`paragon`) — Superman
+6. [x] Paragón (`paragon`) — Superman
 7. [ ] Broly (`broly`)
 
 ## Hecho antes (lista anterior, completada)
@@ -461,6 +461,22 @@ GIFs: `progreso/escudera/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: el ataque es rápido y la bola casi no se aprecia; el estandarte es pequeño; falta el paquete de
 reparación.
+
+### Paragón (`paragon`, Superman) — 18-11-2026
+Código: `js/49-paragon.js`. Ganchos: `14-aspecto.js` (`pgPunchFx` en el tajo `punch`, `pgHeatFx` en los dos rayos de
+los ojos, capas), `07-ultis.js` (sin estela de bolas al volar), `13-mapas.js` y `09-evoluciones.js` (zona `pgfrost`
+del soplido helado; en la grabación la C que salió fue «Aliento helado», que conserva su cono azul).
+GIFs: `progreso/paragon/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puñetazos (estampido de aire, polvo empujado) | 5 | 7 |
+| Visión térmica (ojos rojos, dos surcos fundidos, chispas y humo en la punta) | 5 | 7,5 |
+| Soplido / aliento helado (C) | 6 | 6,5 (sin cambios visibles) |
+| Vuelo supersónico (sombra lejos en el suelo, capa roja al viento, estampidos, polvo al despegar y grietas al aterrizar) | 5 | 7,5 |
+
+Puntos débiles: la C apenas ha cambiado; los aros blancos antiguos del vuelo siguen siendo planos; la ficha no se
+eleva de verdad durante el vuelo.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
