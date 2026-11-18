@@ -316,6 +316,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'gfire' && P.c.id === 'lich') lcFireHit(b, e);
         if (b.style === 'bottle' && P.c.id === 'gunter') guBottleHit(b, e);
         if (b.style === 'arm' && P.c.id === 'perrito') jkGrab(b, e);
+        if (b.style === 'lesson' && P.c.id === 'duo') dyHit(b, e);
         if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);
         if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }

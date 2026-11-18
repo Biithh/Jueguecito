@@ -12,7 +12,21 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Modo de trabajo nuevo (18-11-2026)**: sin subagentes, una cosa cada vez elegida por el usuario, él revisa los GIFs
   (ver CLAUDE.md).
 
-## Siguiente (pedido el 18-11-2026, en este orden; el usuario permite cambiar el básico o algún ataque si queda mejor)
+## Siguiente (pedido el 18-11-2026, 2.ª lista, en este orden; el usuario permite cambiar habilidades y básico si se le ocurre algo mejor)
+1. [x] Duo (`duo`) — Duolingo
+2. [ ] Proyector (`proyector`) — Naoya (ya tiene módulo `39-proyector.js`; repasar lo flojo)
+3. [ ] Científico (`cientifico`) — Rick (Rick y Morty)
+4. [ ] Minero (`minero`) — Steve (Minecraft)
+5. [ ] Claude (`claude`)
+6. [ ] ChatGPT (`chatgpt`)
+7. [ ] Kai (`kai`) — Ninjago
+8. [ ] Zane (`zane`) — Ninjago
+9. [ ] Jay (`jay`) — Ninjago
+10. [ ] Cole (`cole`) — Ninjago
+11. [ ] Hatsune Miku (`miku`)
+12. [ ] Espartano (`espartano`) — Kratos
+
+## Hecho antes (1.ª lista del 18-11-2026, completada)
 1. [x] Coloso (`coloso`) — Gigante de Hierro
 2. [x] Boxeador (`boxeador`) — Itadori
 3. [x] Prodigio (`prodigio`) — Deku
@@ -492,6 +506,25 @@ GIFs: `progreso/broly/` (ataque, habilidad, segunda, ulti).
 | Súper saiyan legendario (explosión de ki, grietas enormes, aura gigante con llamas y rayos, rocas que se levantan) | 5 | 8,5 |
 
 Puntos débiles: la ficha no cambia de pelo ni de tamaño; la explosión inicial reutiliza los aros antiguos.
+
+### Duo (`duo`, Duolingo) — 18-11-2026
+Código: `js/51-duo.js`. Ganchos: `14-aspecto.js` (bala `lesson` → `drawDuoCard`, el grito `shock` verde → `dyYellFx`,
+capas), `11-bucle.js` (`dyHit`), `13-mapas.js` (mobs aterrados por Duo → `drawDuoFear` en vez del azul de la
+superpastilla), `06-combate.js` (quitados los tres textos sueltos del grito). Daños y tiempos sin tocar.
+GIFs: `progreso/duo/` (ataque, habilidad, segunda, racha, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Tarjetas (básico): naipe blanco con canto verde que gira y enseña palabras (Hola, Bonjour, Ciao…) o el búho; al acertar, «✓» verde que salta, papelitos y aro | 4 | 7,5 |
+| «¡Es hora de tu lección!»: 4 ondas de altavoz, notificaciones del móvil con globo rojo, «!» y campana que suena sobre cada mob aturdido | 3 | 8 |
+| Notificación push (C): notificaciones con el búho y el «1» que late, estela roja, el móvil vibra al lanzarlas; al llegar, globo «+1» y campana | 3 | 7 |
+| Racha (pasiva): llama naranja con el número que crece; a las 25/50… llama gigante con brasas y aro dorado; protector = cubo azul; al perderla, humo y corazón partido | 2 | 8 |
+| Duo furioso (ulti): estallido rojo con plumas y notificaciones rojas, sombra gigante del búho con ojos rojos detrás de él, vena de enfado, picotazos; los mobs se ponen pálidos, tiemblan, sudan y muestran «!» | 3 | 8 |
+| Rendimiento | — | +7 ms en el estallido de la ulti con 22 mobs (el Rey Hielo sube +30) |
+
+Puntos débiles: la ficha de Duo no crece en la ulti; las palabras de la tarjeta son pequeñas a escala real; la C dura
+poco en pantalla si el mob está cerca; los picotazos solo se ven en el anfitrión (el daño de contacto no se
+sincroniza); las plumas siguen pasando por encima de la ficha de vez en cuando.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

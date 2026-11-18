@@ -1612,6 +1612,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
+  if (s.style === 'shock' && s.color === '#58cc02' && (s.o || P) && (s.o || P).c.id === 'duo') { dyYellFx(s, x, y, f); ctx.restore(); return; }   // grito de Duo (51-duo.js)
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'escudera') { brFlailFx(s, x, y, f); ctx.restore(); return; }
@@ -2103,9 +2104,7 @@ function drawBullet(b, cx, cy) {
       for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3, L = b.r * (k % 2 ? 1.2 : 1.6); ctx.beginPath(); ctx.moveTo(Math.cos(aa) * 1.5, Math.sin(aa) * 1.5); ctx.lineTo(Math.cos(aa) * L, Math.sin(aa) * L); ctx.stroke(); }
       ctx.restore(); break;
     }
-    case 'lesson': {   // tarjeta de vocabulario de Duo
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 8); hrect(-7, -5, 14, 10, '#58cc02', '#3c8d00', 1.2, 2); ctx.fillStyle = '#fff'; ctx.font = 'bold 8px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Aa', 0, 0.5); ctx.textBaseline = 'alphabetic'; ctx.restore(); break;
-    }
+    case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
     }
@@ -2226,6 +2225,7 @@ function render() {
   drawBrGround(cx, cy);   // Brigitte: escudo, aura de reagrupar
   drawPgGround(cx, cy);   // Paragón: vuelo supersónico
   drawBrolyGround(cx, cy);   // Broly: aura de furia, súper saiyan legendario, embestida
+  drawDuoGround(cx, cy);   // Duo: sombra roja de Duo furioso
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2374,6 +2374,7 @@ function render() {
   drawBrAir(cx, cy);   // Brigitte: curas, chispas, estandarte
   drawPgAir(cx, cy);   // Paragón: estampidos, vaho, capa
   drawBrolyAir(cx, cy);   // Broly: estela de ki y rocas que se levantan
+  drawDuoAir(cx, cy);   // Duo: notificaciones, ✓, campanas, plumas, llama de la racha
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

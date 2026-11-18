@@ -2280,7 +2280,8 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.frameT > 0) pjFramed(e, x, y, r);   // congelado dentro de un fotograma (39-proyector.js)
   else if (e.frames) pjPips(e, x, y, r);
 
-  if (e.scared > 0) {   // asustado: se vuelve azul y tiembla
+  if (e.scared > 0 && dyAnyAngry()) drawDuoFear(e, x, y, r);   // aterrado por Duo furioso (51-duo.js)
+  else if (e.scared > 0) {   // asustado: se vuelve azul y tiembla
     ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = Math.floor(game.t * 6) % 2 && e.scared < 2 ? '#f8fafc' : '#1d4ed8'; circle(x, y, r + 1); ctx.fill();
     ctx.fillStyle = '#fde68a'; for (const s2 of [-1, 1]) { ctx.fillRect(x + s2 * r * 0.35 - 2, y - r * 0.25, 4, 4); }
     ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 0; k <= 6; k++) ctx.lineTo(x - r * 0.6 + k * r * 0.2, y + r * 0.35 + (k % 2 ? -3 : 0)); ctx.stroke(); ctx.restore();
