@@ -302,6 +302,7 @@ function updateOwnedBullets(dt, Q) {
         onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null);
         burst(b.x, b.y, b.style === 'ink' ? '#111' : b.color, 2, 120, 2);
         if (b.mk) mkMissileHit(b, e);
+        if (b.style === 'air' && P.c.id === 'prodigio') dkAirHit(b, e);
         if (b.style === 'cut' && P.c.id === 'boxeador') bxCutHit(b, e);
         if (b.style === 'fist' && P.c.id === 'forjadora') glFistHit(b, e);
         if (b.style === 'salt' && P.c.id === 'embaucador') rgSaltHit(b, e);

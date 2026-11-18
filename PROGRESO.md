@@ -15,7 +15,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Siguiente (pedido el 18-11-2026, en este orden; el usuario permite cambiar el básico o algún ataque si queda mejor)
 1. [x] Coloso (`coloso`) — Gigante de Hierro
 2. [x] Boxeador (`boxeador`) — Itadori
-3. [ ] Prodigio (`prodigio`) — Deku
+3. [x] Prodigio (`prodigio`) — Deku
 4. [ ] Lúcio (`ritmo`)
 5. [ ] Brigitte (`escudera`)
 6. [ ] Paragón (`paragon`) — Superman
@@ -414,6 +414,22 @@ GIFs: `progreso/boxeador/` (ataque, habilidad = Destello oscuro, segunda = Puño
 
 Puntos débiles: las marcas de Sukuna son muy pequeñas a escala de ficha; los cortes de la forma maldita mantienen el
 dibujo antiguo.
+
+### Prodigio (`prodigio`, Deku) — 18-11-2026
+Código: `js/46-prodigio.js`. Ganchos: `06-combate.js` (el Golpe al 100 % usaba el estilo `strum` de la Rockera y le
+salían sus notas: ahora usa el estilo propio `deku`), `14-aspecto.js` (`drawDekuSlash`, capas), `09-evoluciones.js`
+(`dkFlickFx`), `11-bucle.js` (`dkAirHit`). El golpe definitivo conserva su dibujo (`drawDekuSmash`) y se le añaden la
+carga y el impacto.
+GIFs: `progreso/prodigio/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Golpes de aire (presión, polvo empujado) y Full Cowl (rayos verdes alrededor) | 5 | 7,5 |
+| Golpe al 100 % — «¡DETROIT SMASH!» (cono de presión, rayas de viento, escombros, brazo resentido) | 4 | 8 |
+| Smash de aire (C) — «¡DELAWARE SMASH!» | 5 | 7 |
+| Golpe definitivo (carga «ONE FOR ALL… 100 %» con rayos; «¡UNITED STATES OF SMASH!», polvo, escombros, grietas) | 7 | 8,5 |
+
+Puntos débiles: las grietas rojas del brazo son pequeñas; las ondas de aire del ataque normal siguen con su dibujo.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

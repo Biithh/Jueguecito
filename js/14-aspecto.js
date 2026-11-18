@@ -1605,6 +1605,7 @@ function drawSlash(s, cx, cy) {
   ctx.save();
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
+  if (s.style === 'deku') { drawDekuSlash(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'arrendajo') arPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'mapache') mpPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'coloso') coPunchFx(s);
@@ -2216,6 +2217,7 @@ function render() {
   drawGlGround(cx, cy);   // Forjadora: jaula, símbolo estampado
   drawColosoGround(cx, cy);   // Coloso: máquina de guerra
   drawBoxGround(cx, cy);   // Boxeador: forma maldita
+  drawDekuGround(cx, cy);   // Prodigio: Full Cowl, carga del golpe definitivo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2359,6 +2361,7 @@ function render() {
   drawGlAir(cx, cy);   // Forjadora: construcciones de luz
   drawColosoAir(cx, cy);   // Coloso: placas y ojos rojos
   drawBoxAir(cx, cy);   // Boxeador: Destello oscuro, energía maldita, marcas
+  drawDekuAir(cx, cy);   // Prodigio: nombres de los Smash, brazo roto
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

@@ -568,7 +568,7 @@ function abilityBody() {
     if (!P.kiCharge) { P.kiCharge = { t: 0 }; if (P === me) kiChargeSound(true); voiceFor('k'); }   // «kaaame… haaame…»
   } else if (id === 'prodigio') {
     coneHit(240 * P.rangeMult, 1.3, 110 * P.wDmg, 70, false);
-    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: 240 * P.rangeMult, t: 0, life: 0.3, style: 'strum', perfect: true });
+    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: 240 * P.rangeMult, t: 0, life: 0.35, style: 'deku' });
     if (!P.noSelfDmg) P.hp = Math.max(1, P.hp - 8);
     game.shake = Math.max(game.shake, 10);
     sfx('boom');

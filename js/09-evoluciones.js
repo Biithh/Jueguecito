@@ -88,7 +88,7 @@ const EVO = {
   guerrero: { sec: ['Teletransportación', 6, 'Dos dedos en la frente: apareces donde apuntas.', () => H.dash(350, 40, '#facc15')],
     ab: ['Kaioken', 'La onda de energía te da 5 s de Kaioken: más daño y velocidad.', () => { H.buff('Dmg', 5, '¡Kaioken!'); H.buff('Spd', 5); }],
     ult: ['Súper guerrero', 'Te transformas en súper guerrero dorado 12 s: más daño, más rápido atacando y una onda de energía al transformarte.', () => { H.buff('Dmg', 12, '¡Súper guerrero!'); H.buff('Rate', 12); H.buff('Spd', 12); H.nova(260, 120, '#facc15', 1); }, 'alt'] },
-  prodigio: { sec: ['Smash de aire', 6, '3 ondas de aire enormes que atraviesan.', () => H.volley(3, 70, '#a3e635', 'air', 0.4, 800, { hitsLeft: 5, r: 14 })],
+  prodigio: { sec: ['Smash de aire', 6, '3 ondas de aire enormes que atraviesan.', () => { dkFlickFx(P); H.volley(3, 70, '#a3e635', 'air', 0.4, 800, { hitsLeft: 5, r: 14 }); }],
     ab: ['Full Cowl', 'El golpe al 100 % te envuelve en rayos verdes: 5 s más rápido.', () => H.buff('Spd', 5, 'Full Cowl')],
     ult: ['Plus Ultra', 'El golpe definitivo suelta además una onda gigante a tu alrededor.', () => H.nova(320, 200, '#86efac', 1.2)] },
   boxeador: { sec: ['Puño divergente', 5, 'Un golpe con retraso que explota en el enemigo más cercano.', () => { const t = H.near(200); bxDivergentFx(t); H.boom(t, 90, 110, '#3b82f6'); }],
