@@ -1473,6 +1473,7 @@ function drawWeapFx(fx, s, x, y, f) {
     void sw; return true;
   }
   if (fx === 'nail') {   // aguijón: media luna blanca rápida
+    chNailFx(s);
     const r1 = R * 0.95, r0 = R * 0.55, mid = s.ang, half = s.arc / 2 * Math.min(1, f * 4);
     ctx.globalAlpha = Math.max(0, 1 - f * 1.3); ctx.fillStyle = '#f8fafc';
     ctx.beginPath(); ctx.arc(x, y, r1, mid - half, mid + half); ctx.quadraticCurveTo(x + Math.cos(mid) * r0 * 1.15, y + Math.sin(mid) * r0 * 1.15, x + Math.cos(mid - half) * r1, y + Math.sin(mid - half) * r1); ctx.fill();
@@ -2203,6 +2204,7 @@ function render() {
   drawSombraGround(cx, cy);   // Sombra: batseñal y batgancho
   drawTintaGround(cx, cy);   // Tinta: manchas, parry y Super Arts
   drawCentellaGround(cx, cy);   // Centella: velocidad, carga
+  drawCabGround(cx, cy);   // Caballerito: estela del alma, abismo, danza
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2337,6 +2339,7 @@ function render() {
   drawSombraAir(cx, cy);   // Sombra: murciélagos, capa y ojos en la noche
   drawTintaAir(cx, cy);   // Tinta: gotas y carta del arma
   drawCentellaAir(cx, cy);   // Centella: siluetas, anillos dorados, explosión sónica
+  drawCabAir(cx, cy);   // Caballerito: tinta, almas, zarcillos de vacío
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

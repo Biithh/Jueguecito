@@ -70,7 +70,7 @@ const EVO = {
   centella: { sec: ['Spin dash', 4, 'Se hace bola y rueda a toda velocidad hacia donde apuntas arrollando a todos.', () => { P.rush = { t: 0.55, total: 0.55, hitT: new Map(), dmg: 50, color: '#60a5fa', speed: 980, ball: true }; sfx('dash'); }],
     ab: ['Anillos', 'La embestida cargada te cura un 10 %.', () => H.heal(0.1)],
     ult: ['Súper forma dorada', 'Te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); banner('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, 'alt'] },
-  caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => H.nova(160, 80, '#e2e8f0', 0.6)],
+  caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => { H.nova(160, 80, '#e2e8f0', 0.6); P.chDive = game.t; }],
     ab: ['Alma sombría', 'El alma vengativa sale con un tajo de sombra que atraviesa todo.', () => H.volley(1, 90, '#1e293b', 'swordbeam', 0, 800, { hitsLeft: 99, r: 14 })],
     ult: ['Arte del aguijón', 'La danza de espadas suelta 12 tajos en todas direcciones.', () => H.ring(12, 45, '#f8fafc', 'swordbeam')] },
   espina: { sec: ['Hilo de seda', 6, 'Tiras de un hilo que atrae a los enemigos cercanos y los ata.', () => H.pull(P, 260, 0.8)],

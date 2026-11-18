@@ -21,7 +21,7 @@ de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar ho
 3. [x] Sombra (`sombra`) — Batman
 4. [x] Tinta (`tinta`) — Cuphead
 5. [x] Centella (`centella`) — Sonic
-6. [ ] Caballerito (`caballerito`) — Hollow Knight
+6. [x] Caballerito (`caballerito`) — Hollow Knight
 7. [ ] Espina (`espina`) — Hornet (Hollow Knight: Silksong)
 
 ## Hecho
@@ -241,6 +241,21 @@ GIFs: `progreso/centella/` (ataque, carga, spindash, tornado).
 
 Puntos débiles: el ataque normal aún deja la estela de puntos de `dash`; la ficha no se convierte en bola al cargar
 (solo hay efectos alrededor); los anillos solo los ve el anfitrión en el online.
+
+### Caballerito (`caballerito`, Hollow Knight) — 18-11-2026
+Código: `js/36-caballerito.js`. Ganchos: `14-aspecto.js` (`chNailFx` en el tajo `nail`; capas), `09-evoluciones.js`
+(`P.chDive`). El alma vengativa se detecta en `bullets` (estilo `soul`) y la danza por `ultBuff 'blades'`.
+GIFs: `progreso/caballerito/` (ataque, alma, abismo, danza).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Aguijón (destello, tinta negra, almas que vuelven) | 5 | 6 | 7 | 7 | pendiente |
+| Alma vengativa (zarcillos de vacío, estallido) | 5 | 7 | 7 | 7,5 | pendiente |
+| Abismo descendente (C): columna, ondas blanca y negra, zarcillos, grietas | 2 | — | 8,5 | 8,5 | pendiente |
+| Danza de espadas (remolino de vacío, chispas) | 5 | 7,5 | 7,5 | 7,5 | pendiente |
+
+Puntos débiles: el tajo del aguijón sigue siendo el de antes con efectos pequeños; el alma vengativa usa el dibujo
+de bola de siempre (no tiene forma de espíritu); la danza no muestra varias espadas a la vez.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
