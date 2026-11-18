@@ -302,6 +302,7 @@ function updateOwnedBullets(dt, Q) {
         onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null);
         burst(b.x, b.y, b.style === 'ink' ? '#111' : b.color, 2, 120, 2);
         if (b.mk) mkMissileHit(b, e);
+        if (b.style === 'arm' && P.c.id === 'perrito') jkGrab(b, e);
         if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);
         if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }

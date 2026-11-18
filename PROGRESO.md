@@ -97,6 +97,22 @@ Puntos débiles: con la espada de hierba, la media luna del tajo sigue saliendo 
 original de la espada dorada); los objetos de la mochila son pequeños; la hierba del suelo se ve poco en asfalto
 oscuro; falta una frase o gesto de Finn («¡Algebraico!») que le dé más gracia.
 
+### Perro mágico (`perrito`, Jake) — 18-11-2026
+Código: `js/28-perrito.js`. Ganchos: `14-aspecto.js` (`jkPunchFx` en el tajo `stretch`, `drawJakeArm` en la bala `arm`,
+capas), `11-bucle.js` (`jkGrab` al atrapar), `09-evoluciones.js` (`P.jkHam` con el punto del martillo).
+GIFs: `progreso/perrito/` (puño, brazo, martillo, gigante).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Puñetazo elástico | 6 | 7,5 | 7,5 | 8 | pendiente |
+| Brazo largo (estirar, agarrar, tirón) | 3 | 7 | 7 | 7,5 | pendiente |
+| Brazo martillo (C) | 5 | — | 8 | 8,5 | pendiente |
+| Perro gigante (transformación, pisotones) | 4 | 5 | 8 | 8 | pendiente |
+
+Puntos débiles: el brazo largo va tan rápido que la mano casi no se llega a ver; el tirón es una línea discontinua
+sencilla; el gigante no cambia de dibujo (solo de tamaño) y no tiene gracia propia de Jake (cara, chiste); falta
+algún guiño a «tortitas con beicon».
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

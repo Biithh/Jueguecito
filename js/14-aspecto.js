@@ -1721,6 +1721,7 @@ function drawSlash(s, cx, cy) {
     if (ext > 0.6) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; for (const k of [-1, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.9, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.9; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * sz * 4 + ox, py - Math.sin(s.ang) * sz * 4 + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.5 + ox, py - Math.sin(s.ang) * sz * 1.5 + oy); ctx.stroke(); } }
     drawFist(px, py, s.ang, sz, col);
     if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3);
+    if (own && own.c && own.c.id === 'perrito') jkPunchFx(s, px, py, f, sz);
   } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
     const own = s.o || P, prog = Math.min(1, f * 2.4), r = s.range * (0.3 + 0.7 * prog), sz = own ? Math.max(7, own.r * 0.62) * (own.giant > 0 ? 1.6 : 1) : 9;
     const px = x + Math.cos(s.ang) * r, py = y + Math.sin(s.ang) * r, fc = own ? fistColor(own.c) : '#fcd9b6';
@@ -1873,6 +1874,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#fdf2f8'; circle(0, 0, b.r * 0.18); ctx.fill(); ctx.restore(); break;
     }
     case 'arm': {   // brazo que se estira
+      if (P && P.c.id === 'perrito') { drawJakeArm(b, x, y); break; }
       const own = P, th = own && own.giant > 0 ? 2.2 : 1; if (own) { ctx.lineCap = 'round'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 9 * th; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6 * th; ctx.stroke(); }
       ctx.fillStyle = '#f59e0b'; circle(x, y, 9 * th); ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.stroke(); break;
     }
@@ -2186,6 +2188,7 @@ function render() {
   drawKaijuGround(cx, cy);   // Kaiju: surcos, suelo fundido, cráter, coletazo
   drawMechaGround(cx, cy);   // Mecha-Kaiju: retículas y carga del rayo
   drawAventGround(cx, cy);   // Aventurero: salto, mochila, espada de hierba
+  drawJakeGround(cx, cy);   // Perro mágico: martillo, pisotones del gigante
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2312,6 +2315,7 @@ function render() {
   drawKaijuAir(cx, cy);   // Kaiju: polvo, bola de fuego y hongo
   drawMechaAir(cx, cy);   // Mecha-Kaiju: humo de misiles, placas del escudo, taladro
   drawAventAir(cx, cy);   // Aventurero: hojas, estrellitas y objetos de la mochila
+  drawJakeAir(cx, cy);   // Perro mágico: estrellas de cómic, nubes, tirones
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
