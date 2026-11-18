@@ -462,7 +462,7 @@ function abilityBody() {
   } else if (id === 'ingeniero') {   // construir el siguiente edificio
     const k = P.engNext || 0; P.engNext = (k + 1) % 3; engBuild(k, m);
   } else if (id === 'ritmo') {
-    P.song = P.song === 1 ? 0 : 1; addText(P.x, P.y - 44, P.song ? '♪ Velocidad' : '♪ Curación', P.song ? '#facc15' : '#4ade80', 16, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.35, color: P.song ? '#facc15' : '#4ade80' }); sfx('pickup');
+    P.song = P.song === 1 ? 0 : 1; luSwitchFx(P); addText(P.x, P.y - 44, P.song ? '♪ Velocidad' : '♪ Curación', P.song ? '#facc15' : '#4ade80', 16, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.35, color: P.song ? '#facc15' : '#4ade80' }); sfx('pickup');
   } else if (id === 'escudera') {   // golpe de escudo
     H.shield(1); H.charge(260, 45, '#f97316', { stun: P.bashStun || 1.2, onEnd: () => { H.stun(90, P.bashStun || 1.2, '#f97316'); if (P.bashHeal) heal(P.maxHp * 0.15); if (P.bashHealAll) { healAround(P.x, P.y, 300, 15 + P.maxHp * 0.08, '#fbbf24'); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); } } }); game.shake = Math.max(game.shake, 6);
   } else if (id === 'bola') {

@@ -1772,7 +1772,7 @@ function drawBullet(b, cx, cy) {
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
   switch (b.style) {
-    case 'note': drawNoteFx(b, x, y); break;
+    case 'note': if (P && P.c.id === 'ritmo') drawLucioShot(b, x, y); else drawNoteFx(b, x, y); break;
     case 'orb':
       ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r * 1.8); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
@@ -2218,6 +2218,7 @@ function render() {
   drawColosoGround(cx, cy);   // Coloso: máquina de guerra
   drawBoxGround(cx, cy);   // Boxeador: forma maldita
   drawDekuGround(cx, cy);   // Prodigio: Full Cowl, carga del golpe definitivo
+  drawLucioGround(cx, cy);   // Lúcio: ecualizador de la canción
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2362,6 +2363,7 @@ function render() {
   drawColosoAir(cx, cy);   // Coloso: placas y ojos rojos
   drawBoxAir(cx, cy);   // Boxeador: Destello oscuro, energía maldita, marcas
   drawDekuAir(cx, cy);   // Prodigio: nombres de los Smash, brazo roto
+  drawLucioAir(cx, cy);   // Lúcio: notas, disco, escudo de la barrera
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

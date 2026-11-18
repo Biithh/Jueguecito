@@ -16,7 +16,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 1. [x] Coloso (`coloso`) — Gigante de Hierro
 2. [x] Boxeador (`boxeador`) — Itadori
 3. [x] Prodigio (`prodigio`) — Deku
-4. [ ] Lúcio (`ritmo`)
+4. [x] Lúcio (`ritmo`)
 5. [ ] Brigitte (`escudera`)
 6. [ ] Paragón (`paragon`) — Superman
 7. [ ] Broly (`broly`)
@@ -430,6 +430,22 @@ GIFs: `progreso/prodigio/` (ataque, habilidad, segunda, ulti).
 | Golpe definitivo (carga «ONE FOR ALL… 100 %» con rayos; «¡UNITED STATES OF SMASH!», polvo, escombros, grietas) | 7 | 8,5 |
 
 Puntos débiles: las grietas rojas del brazo son pequeñas; las ondas de aire del ataque normal siguen con su dibujo.
+
+### Lúcio (`ritmo`) — 18-11-2026
+Código: `js/47-ritmo.js`. Ganchos: `14-aspecto.js` (bala `note` de Lúcio → bolita sónica propia en vez de las notas de
+la Rockera; capas), `11-bucle.js` (`luHit`), `06-combate.js` (`luSwitchFx`), `09-evoluciones.js` (`luWallFx`),
+`07-ultis.js` (`luBarrierFx`).
+GIFs: `progreso/ritmo/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ondas sónicas (bolitas con anillos que vibran) | 4 | 7 |
+| Canción y cambio de canción (ecualizador que baila, notas ♪, disco que gira) | 5 | 7,5 |
+| Pared de sonido (C) (ondas onduladas, polvo empujado, líneas de empujón) | 5 | 7,5 |
+| Barrera de sonido (salto y golpe al suelo, grietas, escudo brillante con reflejo sobre cada jugador) | 6 | 8 |
+
+Puntos débiles: la barrera aún no tiene el salto visible de Lúcio (solo un brillo); los aros antiguos de la ulti
+siguen dominando la escena.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

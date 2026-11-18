@@ -50,7 +50,7 @@ function useUlt() {
     return;
   }
   if (id === 'ritmo') {
-    P.amp = 6; for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 450 * 450) { Q.extraHp = Math.max(Q.extraHp || 0, Math.round(Q.maxHp * 0.75 + 60)); Q.extraMax = Q.extraHp; asP(Q, () => addText(Q.x, Q.y - 40, `+${Q.extraHp} de salud adicional`, '#a3e635', 14, true, 1)); }
+    luBarrierFx(P); P.amp = 6; for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 450 * 450) { Q.extraHp = Math.max(Q.extraHp || 0, Math.round(Q.maxHp * 0.75 + 60)); Q.extraMax = Q.extraHp; asP(Q, () => addText(Q.x, Q.y - 40, `+${Q.extraHp} de salud adicional`, '#a3e635', 14, true, 1)); }
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 300 * 300) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; stun(e, 1); if (e.type !== 'jefe') for (let k = 0; k < 6; k++) { const nx = e.x + dx / d * 30, ny = e.y + dy / d * 30; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } }
     for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 450 - k * 80, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#facc15' : '#a3e635' }); game.shake = 14; game.flash = 0.2;
     return;
