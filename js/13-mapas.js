@@ -2008,12 +2008,8 @@ function drawZone(z, cx, cy) {
     }
     ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.8 * fade;
     circle(x - z.r * 0.25, y - z.r * 0.3, z.r * 0.12); ctx.fill();
-  } else if (z.type === 'rift') {   // portal verde
-    const op = Math.min(1, z.t * 4, (z.life - z.t) * 2);
-    ctx.globalAlpha = op; ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(x, y, 2, x, y, z.r * 1.2); g.addColorStop(0, '#f7fee7'); g.addColorStop(0.4, '#84cc16'); g.addColorStop(1, 'rgba(22,101,52,0)');
-    ctx.fillStyle = g; circle(x, y, z.r * 1.2); ctx.fill();
-    ctx.lineWidth = 3; for (let k = 0; k < 4; k++) { const a0 = z.t * (4 + k) + k; ctx.strokeStyle = k % 2 ? '#bef264' : '#4d7c0f'; ctx.beginPath(); ctx.arc(x, y, z.r * (0.4 + k * 0.17), a0, a0 + 3.4); ctx.stroke(); }
+  } else if (z.type === 'rift') {   // portal verde de Rick (52-cientifico.js)
+    drawRickPortal(z, x, y);
   } else if (z.type === 'hellgate') {   // círculo infernal: anillos rojos con una estrella que gira
     const op = Math.min(1, z.t * 3, (z.life - z.t) * 2);
     ctx.globalAlpha = 0.35 * op; ctx.fillStyle = '#450a0a'; circle(x, y, z.r); ctx.fill();

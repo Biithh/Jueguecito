@@ -15,7 +15,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Siguiente (pedido el 18-11-2026, 2.ª lista, en este orden; el usuario permite cambiar habilidades y básico si se le ocurre algo mejor)
 1. [x] Duo (`duo`) — Duolingo
 2. [x] Proyector (`proyector`) — Naoya (repaso de lo flojo)
-3. [ ] Científico (`cientifico`) — Rick (Rick y Morty)
+3. [x] Científico (`cientifico`) — Rick (Rick y Morty)
 4. [ ] Minero (`minero`) — Steve (Minecraft)
 5. [ ] Claude (`claude`)
 6. [ ] ChatGPT (`chatgpt`)
@@ -533,6 +533,24 @@ GIFs: `progreso/duo/` (ataque, habilidad, segunda, racha, ulti).
 Puntos débiles: la ficha de Duo no crece en la ulti; las palabras de la tarjeta son pequeñas a escala real; la C dura
 poco en pantalla si el mob está cerca; los picotazos solo se ven en el anfitrión (el daño de contacto no se
 sincroniza); las plumas siguen pasando por encima de la ficha de vez en cuando.
+
+### Científico (`cientifico`, Rick) — 18-11-2026
+Código: `js/52-cientifico.js`. Ganchos: `13-mapas.js` (zona `rift` → `drawRickPortal`), `14-aspecto.js` (bala `goo`
+del Científico → `drawCkGoo`, capas), `11-bucle.js` (`ckGooHit`, `ckRocketHit`, y `ckWarp` cuando el portal manda
+lejos a un mob). Daños, tiempos y mecánicas sin tocar.
+GIFs: `progreso/cientifico/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Babas (básico): plasma lima que tiembla, gotea y deja estela; al chocar, salpicadura, gotas y charco que se seca | 4 | 7,5 |
+| Portal (habilidad): el de la serie, borde líquido que ondula, interior en espiral hacia un centro blanco, gotas por el borde; se abre con rebote y se cierra encogiéndose; el mob entra girando y sale por un portal pequeño lejos | 4 | 8,5 |
+| Cohetes de bolsillo (C): explosión de baba verde con charco grande | 4 | 6,5 |
+| Dimensión verde (ulti): suelo que se oscurece, 7 brazos de remolino exterior, ondas que se encogen, escombros que caen en espiral, chispazos y «¡Wubba lubba dub dub!» | 4 | 8,5 |
+| Rendimiento | — | sin subida medible con 40 mobs (dentro del ruido) |
+
+Puntos débiles: los cohetes siguen con el dibujo genérico de misil (solo cambia la explosión); al cerrarse la
+dimensión los mobs se quedan amontonados sin efecto de «escupirlos»; el mob absorbido es una elipse de su color, no
+su silueta; los escombros son rectángulos simples.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

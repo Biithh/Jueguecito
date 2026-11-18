@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -141,6 +141,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/49-paragon.js` | Efectos de Paragón / Superman (estampidos, visión térmica, soplido helado, vuelo supersónico con capa) |
 | `js/50-broly.js` | Efectos de Broly (aura de furia, embestida de ki, rayo de la boca, súper saiyan legendario) |
 | `js/51-duo.js` | Efectos de Duo / Duolingo (tarjetas con palabras y «✓», grito con notificaciones y campanas, llama de la racha, Duo furioso con su sombra gigante) |
+| `js/52-cientifico.js` | Efectos del Científico / Rick (portal de la serie con borde líquido y espiral, babas que salpican, mobs absorbidos y portal de salida, Dimensión verde) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

@@ -2089,7 +2089,7 @@ function drawBullet(b, cx, cy) {
       for (const [w, col] of [[8, 'rgba(239,68,68,.45)'], [3, '#fee2e2']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 46, y - Math.sin(a) * 46); ctx.lineTo(x, y); ctx.stroke(); }
       ctx.restore(); break;
     }
-    case 'goo': {
+    case 'goo': { if (P && P.c.id === 'cientifico') { drawCkGoo(b, x, y, a); break; }
       ctx.fillStyle = '#65a30d'; circle(x - Math.cos(a) * 5, y - Math.sin(a) * 5, b.r * 0.7); ctx.fill();
       ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; circle(x - 2, y - 2, b.r * 0.3); ctx.fill(); break;
     }
@@ -2226,6 +2226,7 @@ function render() {
   drawPgGround(cx, cy);   // Paragón: vuelo supersónico
   drawBrolyGround(cx, cy);   // Broly: aura de furia, súper saiyan legendario, embestida
   drawDuoGround(cx, cy);   // Duo: sombra roja de Duo furioso
+  drawCkGround(cx, cy);   // Científico: charcos de baba
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2375,6 +2376,7 @@ function render() {
   drawPgAir(cx, cy);   // Paragón: estampidos, vaho, capa
   drawBrolyAir(cx, cy);   // Broly: estela de ki y rocas que se levantan
   drawDuoAir(cx, cy);   // Duo: notificaciones, ✓, campanas, plumas, llama de la racha
+  drawCkAir(cx, cy);   // Científico: gotas, mobs absorbidos, portales de salida, escombros
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

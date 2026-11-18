@@ -317,6 +317,8 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'bottle' && P.c.id === 'gunter') guBottleHit(b, e);
         if (b.style === 'arm' && P.c.id === 'perrito') jkGrab(b, e);
         if (b.style === 'lesson' && P.c.id === 'duo') dyHit(b, e);
+        if (b.style === 'goo' && P.c.id === 'cientifico') ckGooHit(b, e);
+        if (b.style === 'missile' && P.c.id === 'cientifico') ckRocketHit(b, e);
         if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);
         if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }
@@ -460,9 +462,9 @@ function updateOwnedZones(dt, Q) {
         if (d < z.r + e.r) {
           if (z.big) { z.tickE = (z.tickE || 0); if (Math.random() < dt * 4) damageEnemy(e, 80 * 0.25 * P.wDmg * 2); }
           else if (e.type !== 'jefe') {
-            const a = Math.random() * TAU, live = alivePlayers(), Q = live.length ? live[0] : P;
+            const a = Math.random() * TAU, live = alivePlayers(), Q = live.length ? live[0] : P, ox = e.x, oy = e.y;
             e.x = clamp(Q.x + Math.cos(a) * 1300, 40, WORLD.w - 40); e.y = clamp(Q.y + Math.sin(a) * 1300, 40, WORLD.h - 40);
-            damageEnemy(e, 25 * P.wDmg); burst(z.x, z.y, '#84cc16', 6, 140, 3);
+            damageEnemy(e, 25 * P.wDmg); ckWarp(z, ox, oy, e);
           }
         }
       }
