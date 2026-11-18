@@ -1669,6 +1669,7 @@ function drawZone(z, cx, cy) {
   if (z.type === 'chaosSpin') { drawChaosSpin(z, x, y); return; }
   if (z.type === 'egg') { drawGuEgg(z, cx, cy); return; }
   ctx.save();
+  if (z.type === 'smoke' && (!z.o || z.o.c.id === 'sombra') && P && players.some(q => q.c.id === 'sombra')) { drawBatSmoke(z, cx, cy); return; }
   if (z.type === 'smoke') {
     for (let i = 0; i < 9; i++) {
       const a = i * TAU / 9 + z.t * 0.4, rr = z.r * (0.45 + 0.25 * Math.sin(i * 2.1 + z.t));

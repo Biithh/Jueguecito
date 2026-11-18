@@ -61,7 +61,7 @@ const EVO = {
   kaiju: { sec: ['Coletazo', 5, 'Un coletazo giratorio que golpea y aturde a todos alrededor.', () => { H.nova(150, 70, '#22d3ee', 0.5); P.kjTail = game.t; }],
     ab: ['Aliento radiactivo', 'El rayo atómico deja el suelo radiactivo donde apuntas.', () => H.zone(H.aim(300), 120, 50, 4, '#22d3ee')],
     ult: ['Rey de los monstruos', 'La explosión atómica te cura un 30 % y te deja 8 s con +50 % de daño.', () => { H.heal(0.3); H.buff('Dmg', 8, '¡Rey de los monstruos!'); }] },
-  sombra: { sec: ['Batgancho', 5, 'Te lanzas con el gancho donde apuntas golpeando a quien atraviesas.', () => H.dash(320, 35, '#a5b4fc')],
+  sombra: { sec: ['Batgancho', 5, 'Te lanzas con el gancho donde apuntas golpeando a quien atraviesas.', () => { const sx = P.x, sy = P.y; H.dash(320, 35, '#a5b4fc'); P.sbHook = { t: game.t, sx, sy, ex: P.x, ey: P.y }; }],
     ab: ['Gas noqueante', 'La bomba de humo deja además aturdidos a los cercanos 1,5 s.', () => H.stun(200, 1.5, '#a5b4fc')],
     ult: ['Batarangs explosivos', 'La noche empieza con 10 batarangs en todas direcciones.', () => H.ring(10, 50, '#a5b4fc', 'cut', 700, { hitsLeft: 4 })] },
   tinta: { sec: ['Parry', 6, '1 s invencible y 4 s con +50 % de daño (como un parry rosa).', () => { H.shield(1); H.buff('Dmg', 4, '¡Parry!'); }],

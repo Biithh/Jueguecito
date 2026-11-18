@@ -18,7 +18,7 @@ contacto, un commit por personaje y los GIFs en `progreso/<id>/`. Plantillas de 
 de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar hojas.
 1. [x] Arrendajo (`arrendajo`) — Mordecai (Historias Corrientes)
 2. [x] Mapache (`mapache`) — Rigby (Historias Corrientes)
-3. [ ] Sombra (`sombra`) — Batman
+3. [x] Sombra (`sombra`) — Batman
 4. [ ] Tinta (`tinta`) — Cuphead
 5. [ ] Centella (`centella`) — Sonic
 6. [ ] Caballerito (`caballerito`) — Hollow Knight
@@ -191,6 +191,22 @@ GIFs: `progreso/mapache/` (golpes, muerte, combo, nube).
 
 Puntos débiles: el ataque normal es rapidísimo y sus efectos son pequeños; el polvo de la nube apenas se ve en
 suelos oscuros; el puño gigante dura muy poco; falta Mordecai en el «¡Ooooh!» de la sinergia.
+
+### Sombra (`sombra`, Batman) — 18-11-2026
+Código: `js/33-sombra.js`. Ganchos: `14-aspecto.js` (bala `boomerang` → batarang; la oscuridad de «Noche cerrada»
+entra y sale con suavidad y es más intensa; capas), `13-mapas.js` (zona `smoke` → humo con volumen), `11-bucle.js`
+(`sbHit`), `09-evoluciones.js` (`P.sbHook` con origen y destino del batgancho).
+GIFs: `progreso/sombra/` (batarang, humo, gancho, noche).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Batarang | 4 | 6,5 | 7,5 | 7,5 | pendiente |
+| Bomba de humo (estallido, murciélagos, humo, «?») | 4 | 6,5 | 8 | 8 | pendiente |
+| Batgancho (C) | 3 | 7 | 7 | 7 | pendiente |
+| Noche cerrada (oscuridad, batseñal, enjambre, ojos) | 3 | 7 | 8 | 8,5 | pendiente |
+
+Puntos débiles: el batgancho sigue dejando la estela de puntos de `H.dash`; la batseñal se proyecta en el suelo (no
+hay nubes en vista cenital); los «?» del humo se repiten en todos los mobs; el batarang no hace curva propia.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

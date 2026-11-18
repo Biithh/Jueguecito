@@ -2156,7 +2156,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = 'rgba(252,165,165,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.5, game.t * 10, game.t * 10 + 3); ctx.stroke();
       ctx.restore(); break;
     }
-    case 'boomerang': drawBoomerangShape(x, y, b.r, b.rot); break;
+    case 'boomerang': if (P && P.c.id === 'sombra') { drawBatarang(b, x, y); break; } drawBoomerangShape(x, y, b.r, b.rot); break;
     case 'spear': {   // la aguja blanca con su hilo fino hasta Espina (se ve que la lanza y la recoge)
       const own = b.o || P; if (own && own.c && own.c.id === 'espina') { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.quadraticCurveTo((own.x - (b.x - x) + x) / 2 + Math.sin(game.t * 9) * 6, (own.y - (b.y - y) + y) / 2, x, y); ctx.stroke(); ctx.restore(); }
       drawSpearShape(x, y, b.ret ? a + Math.PI : a, 1); break;
@@ -2199,6 +2199,7 @@ function render() {
   drawLichGround(cx, cy);   // Lich: pozo que se abre y suelta almas
   drawArrGround(cx, cy);   // Arrendajo: carrito de golf y marcas
   drawMapacheGround(cx, cy);   // Mapache: carga y puño de la muerte, nube de pelea
+  drawSombraGround(cx, cy);   // Sombra: batseñal y batgancho
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2330,6 +2331,7 @@ function render() {
   drawLichAir(cx, cy);   // Lich: llamas, almas y «Caed»
   drawArrAir(cx, cy);   // Arrendajo: plumas, Os del grito, mareo
   drawMapacheAir(cx, cy);   // Mapache: palabras de cómic
+  drawSombraAir(cx, cy);   // Sombra: murciélagos, capa y ojos en la noche
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2393,8 +2395,9 @@ function render() {
   drawArena(cx, cy);
   // noche cerrada: todo oscuro menos alrededor del jugador
   if (ultBuff('night')) {
-    const g = ctx.createRadialGradient(P.x - cx, P.y - cy, 60, P.x - cx, P.y - cy, Math.max(VW, VH) * 0.6);
-    g.addColorStop(0, 'rgba(5,7,20,0)'); g.addColorStop(1, 'rgba(5,7,20,.82)');
+    const nk = Math.min(1, P.ultBuff.t / 0.6, (6 - P.ultBuff.t) / 0.5);   // entra y sale con suavidad
+    const g = ctx.createRadialGradient(P.x - cx, P.y - cy, 50, P.x - cx, P.y - cy, Math.max(VW, VH) * 0.42);
+    g.addColorStop(0, `rgba(5,7,20,${0.25 * nk})`); g.addColorStop(1, `rgba(5,7,20,${0.85 * nk})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   if (players.some(q => q.sande > 0 && !q.dead)) { ctx.globalAlpha = 0.1; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
