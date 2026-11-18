@@ -20,7 +20,7 @@ de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar ho
 2. [x] Mapache (`mapache`) — Rigby (Historias Corrientes)
 3. [x] Sombra (`sombra`) — Batman
 4. [x] Tinta (`tinta`) — Cuphead
-5. [ ] Centella (`centella`) — Sonic
+5. [x] Centella (`centella`) — Sonic
 6. [ ] Caballerito (`caballerito`) — Hollow Knight
 7. [ ] Espina (`espina`) — Hornet (Hollow Knight: Silksong)
 
@@ -225,6 +225,22 @@ GIFs: `progreso/tinta/` (disparo, cambio, parry, ulti0 = chorro, ulti1 = fantasm
 
 Puntos débiles: el chorro sigue usando el rayo azul y blanco compartido (no parece tinta); el fantasma es pequeño;
 el sepia apaga el color de los mobs mientras dura; falta el estilo «manguera de goma» en la propia ficha.
+
+### Centella (`centella`, Sonic) — 18-11-2026
+Código: `js/35-centella.js`. Ganchos: `13-mapas.js` (zona `tornado` con `fx: 'sonic'`), `07-ultis.js` (`fx` en el
+tornado; sin estela de bolas en las embestidas de Centella), capas en `14-aspecto.js`. La velocidad se detecta por
+`P.dash`/`P.rush` y la carga por `P.spinCharge`.
+GIFs: `progreso/centella/` (ataque, carga, spindash, tornado).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Ataque teledirigido (siluetas, golpe, anillos dorados) | 5 | 7 | 7,5 | 7,5 | pendiente |
+| Embestida cargada (revoluciones, chispas, explosión sónica) | 5 | 6,5 | 7 | 7,5 | pendiente |
+| Spin dash (C) | 4 | 6,5 | 7,5 | 7,5 | pendiente |
+| Tornado (ciclón azul en espiral) | 5 | 8 | 8 | 8 | pendiente |
+
+Puntos débiles: el ataque normal aún deja la estela de puntos de `dash`; la ficha no se convierte en bola al cargar
+(solo hay efectos alrededor); los anillos solo los ve el anfitrión en el online.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

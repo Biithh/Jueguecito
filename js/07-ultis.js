@@ -318,7 +318,7 @@ function useUlt() {
     else if (pick === 1) { P.ghost = { t: 10, ang: 0, x: P.x, y: P.y, tick: 0 }; banner('¡FANTASMA DE TINTA!', ''); }
     else { P.shield = Math.max(P.shield, 10); banner('¡INVENCIBLE 10 s!', ''); }
   } else if (id === 'centella') {
-    zones.push({ type: 'tornado', x: P.x, y: P.y, r: 175, t: 0, life: 6, tick: 0, dps: 60, follow: true });
+    zones.push({ type: 'tornado', x: P.x, y: P.y, r: 175, t: 0, life: 6, tick: 0, dps: 60, follow: true, fx: 'sonic' });
   } else if (id === 'caballerito') {
     P.ultBuff = { id: 'blades', t: 5, acc: 0, rot: 0 };
   } else if (id === 'espina') {
@@ -710,7 +710,7 @@ function updateAbilities(dt) {
     const dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy);
     const rsp = r.speed || 700;
     if (d > 8) { P.x = clamp(P.x + dx / d * rsp * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy / d * rsp * dt, P.r, WORLD.h - P.r); }
-    if (!r.cart) particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });   // el carrito deja marcas de ruedas (31-arrendajo.js)
+    if (!r.cart && P.c.id !== 'centella') particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });   // el carrito deja marcas de ruedas (31-arrendajo.js)
     if (r.water) for (let k = 0; k < (r.dragon ? 4 : 2); k++) { const a = game.t * 14 + k * 1.6; particles.push({ x: P.x + Math.cos(a) * (r.dragon ? 26 : 12), y: P.y + Math.sin(a) * (r.dragon ? 26 : 12), vx: rand(-30, 30), vy: rand(-30, 30), t: 0, life: r.dragon ? 0.7 : 0.4, color: k % 2 ? '#e0f2fe' : '#0ea5e9', size: r.dragon ? 9 : 5 }); }
     if (r.fire) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', x: P.x, y: P.y, r: 24, t: 0, life: 1.8, tick: 0, dps: 35 * P.wDmg }); } }
     if (r.karate) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 16) ** 2) stun(e, 0.8);

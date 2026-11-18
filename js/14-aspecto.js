@@ -2202,6 +2202,7 @@ function render() {
   drawMapacheGround(cx, cy);   // Mapache: carga y puño de la muerte, nube de pelea
   drawSombraGround(cx, cy);   // Sombra: batseñal y batgancho
   drawTintaGround(cx, cy);   // Tinta: manchas, parry y Super Arts
+  drawCentellaGround(cx, cy);   // Centella: velocidad, carga
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2335,6 +2336,7 @@ function render() {
   drawMapacheAir(cx, cy);   // Mapache: palabras de cómic
   drawSombraAir(cx, cy);   // Sombra: murciélagos, capa y ojos en la noche
   drawTintaAir(cx, cy);   // Tinta: gotas y carta del arma
+  drawCentellaAir(cx, cy);   // Centella: siluetas, anillos dorados, explosión sónica
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
