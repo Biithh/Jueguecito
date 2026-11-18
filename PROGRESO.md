@@ -62,6 +62,25 @@ no tiene anticipación propia (las placas no se cargan antes del pulso); el hong
 humo oscuro que como hongo; los golpes del zarpazo quedan algo tapados por el parpadeo blanco del mob (sistema
 compartido); el rayo solo dibuja la espiral para el jugador local (como ya pasaba con el rayo).
 
+### Mecha-Kaiju (`mechakaiju`) — 18-11-2026
+Código: `js/26-mechakaiju.js` (usa `RFX` y las marcas `KFX` de Kaiju). Ganchos: `14-aspecto.js` (misil con `b.mk`,
+`mkBeamFx` tras el rayo, capas), `13-mapas.js` (escudo `bubble` con `hex`), `06-combate.js` y `07-ultis.js` (marcan
+`mk: 1` en sus misiles), `11-bucle.js` (`mkMissileHit` al impactar), `09-evoluciones.js` (`P.mkDrill`).
+GIFs: `progreso/mechakaiju/` (misiles, taladro, escudo, ulti-inicio, ulti).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Misiles (ataque) e impactos | 4 | 7 | 8 | 8,5 | pendiente |
+| Escudo de hexágonos (montaje, golpes, grietas, rotura) | 6 | 7,5 | 8,5 | 8,5 | pendiente |
+| Garra taladro (C) | 3 | 8 | 8 | 8,5 | pendiente |
+| Rayo de plasma (retículas, salva de misiles, anillos, impactos) | 6 | 8 | 8,5 | 9 | pendiente |
+| Rendimiento | — | — | — | 9 (pico +6 ms con 16 mobs) | — |
+
+Puntos débiles que quedan: los misiles siguen siendo pequeños a la escala de la pantalla; el destello de golpe en
+el escudo se ve poco cuando hay muchos mobs pegados; el taladro solo se ve durante la embestida (no hay brazo
+taladro en la ficha); los impactos de misil se lanzan en el anfitrión (los invitados del online ven solo las
+partículas que ya se sincronizaban).
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

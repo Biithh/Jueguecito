@@ -73,7 +73,7 @@ function useUlt() {
   }
   if (id === 'mechakaiju') {
     P.breath = { phase: 'charge', t: 0.8, total: 0.8, ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, pal: 'red', wide: 1.2, eye: P.r + 4, taper: 140 };
-    for (let k = 0; k < 10; k++) later(k * 0.08, () => bulletOut(P.x, P.y, P.angle + rand(-1.2, 1.2), 520, 35 * P.wDmg, { life: 2.5, r: 7, color: '#ef4444', knock: 10, style: 'missile', homing: 5, boom: { r: 75, k: 1 } }));
+    for (let k = 0; k < 10; k++) later(k * 0.08, () => bulletOut(P.x, P.y, P.angle + rand(-1.2, 1.2), 520, 35 * P.wDmg, { life: 2.5, r: 7, color: '#ef4444', knock: 10, style: 'missile', homing: 5, boom: { r: 75, k: 1 }, mk: 1 }));
     return;
   }
   if (id === 'angel') {

@@ -1964,6 +1964,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-2, -3.5); ctx.lineTo(10, 0); ctx.lineTo(-2, 3.5); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
     case 'missile':
+      if (b.mk) { drawMkMissile(b, x, y, a); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = b.color || '#4ade80'; circle(-10, 0, 8); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2182,6 +2183,7 @@ function render() {
   for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
   drawRockGround(cx, cy);   // Rockera: escenario, pentagrama, ondas
   drawKaijuGround(cx, cy);   // Kaiju: surcos, suelo fundido, cráter, coletazo
+  drawMechaGround(cx, cy);   // Mecha-Kaiju: retículas y carga del rayo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2306,6 +2308,7 @@ function render() {
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti
   drawKaijuAir(cx, cy);   // Kaiju: polvo, bola de fuego y hongo
+  drawMechaAir(cx, cy);   // Mecha-Kaiju: humo de misiles, placas del escudo, taladro
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2552,6 +2555,7 @@ function drawPlayerUnder(cx, cy) {
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
     if (P.c.id === 'kaiju' && !b.twin) kjBeamFx(P, b, cx, cy, w, fade, pal);
+    if (P.c.id === 'mechakaiju' && !b.twin) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora

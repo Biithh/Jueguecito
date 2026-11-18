@@ -97,7 +97,7 @@ function shootGun() {
       boom: ace ? { r: 65, k: 0.7 } : c.id === 'furia' ? { r: 70, k: 0.8 } : c.id === 'esponja' ? { r: 34 * (P.bubBig || 1), k: 0.5 } : c.id === 'conejo' && P.carrotBoom ? { r: 60, k: 0.6 } : c.id === 'guerrero' || P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: (c.id === 'escarcha' && P.iceStun) || (c.id === 'esponja' && P.bubbleTrap),
       life: c.range * P.rangeMult / c.bulletSpeed, hitsLeft: 1 + (c.pierce || 0) + P.pierce, r: c.bulletSize * (P.transform > 0 ? 1.5 : 1),
       color: ace ? '#facc15' : dragon ? '#f97316' : boosted ? '#f87171' : sprout ? ['#ef4444', '#facc15', '#3b82f6'][i % 3] : P.transform > 0 ? '#fde047' : c.bullet,
-      knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle, bounce: c.id === 'rayo',
+      knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle, bounce: c.id === 'rayo', mk: c.id === 'mechakaiju' ? 1 : 0,
       burn: dragon ? 18 : c.id === 'huesos' ? 4 * (P.karma || 1) * P.wDmg : P.burnKnives ? 10 : sprout ? 7 * P.wDmg : 0, dotT: sprout ? 5 : 3, dotCol: sprout ? '#4ade80' : c.id === 'huesos' ? '#d946ef' : null, slow: P.inkSlow || c.id === 'escarcha' || c.id === 'aracnido' ? (c.id === 'aracnido' ? 1.5 : 1.2) : 0, frost: c.id === 'escarcha' });
   }
   stats.shots++;

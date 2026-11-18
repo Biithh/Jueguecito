@@ -1952,6 +1952,7 @@ function drawZone(z, cx, cy) {
     const g = ctx.createRadialGradient(x, y, 2, x, y, 70); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#60a5fa'); g.addColorStop(1, 'rgba(30,64,175,0)'); ctx.fillStyle = g; circle(x, y, 70); ctx.fill();
     ctx.strokeStyle = 'rgba(147,197,253,.6)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const rr = 280 * (1 - ((z.t * 0.8 + k * 0.25) % 1)); circle(x, y, rr); ctx.stroke(); }
   } else if (z.type === 'bubble' && z.hex) {   // escudo de hexágonos del Mecha-Kaiju
+    drawHexShield(z, cx, cy); return;
     ctx.globalAlpha = fade; ctx.fillStyle = 'rgba(56,189,248,.12)'; circle(x, y, z.r); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.clip();
     const hs = 16; ctx.strokeStyle = `rgba(125,211,252,${0.35 + 0.2 * Math.sin(z.t * 5)})`; ctx.lineWidth = 1.5;
     for (let row = -8; row <= 8; row++) for (let col = -8; col <= 8; col++) { const hx = x + col * hs * 1.5, hy = y + row * hs * 1.73 + (col % 2 ? hs * 0.87 : 0); ctx.beginPath(); for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3; ctx.lineTo(hx + Math.cos(aa) * hs, hy + Math.sin(aa) * hs); } ctx.closePath(); ctx.stroke(); }
