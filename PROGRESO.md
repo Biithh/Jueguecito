@@ -17,7 +17,7 @@ Mismo método que la Rockera, Kaiju o el Lich: un módulo `js/NN-<id>.js` por pe
 contacto, un commit por personaje y los GIFs en `progreso/<id>/`. Plantillas de guion: `progreso/<id>/rondas/detalle.js`
 de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar hojas.
 1. [x] Arrendajo (`arrendajo`) — Mordecai (Historias Corrientes)
-2. [ ] Mapache (`mapache`) — Rigby (Historias Corrientes)
+2. [x] Mapache (`mapache`) — Rigby (Historias Corrientes)
 3. [ ] Sombra (`sombra`) — Batman
 4. [ ] Tinta (`tinta`) — Cuphead
 5. [ ] Centella (`centella`) — Sonic
@@ -176,6 +176,21 @@ GIFs: `progreso/arrendajo/` (golpe, pelota, grito, carrito).
 
 Puntos débiles: falta Rigby/compañero en el grito; las Os y el texto «¡OOOOOH!» original se repiten; la pelota es
 pequeña; el puñetazo es un golpe genérico con plumas.
+
+### Mapache (`mapache`, Rigby) — 18-11-2026
+Código: `js/32-mapache.js`. Ganchos: `14-aspecto.js` (`mpPunchFx` en el tajo `punch`, bala `fist` → puño,
+nube de pelea ×1,4, capas), `11-bucle.js` (`mpFistHit`), `25-kaiju.js` (los surcos `scar` admiten color).
+GIFs: `progreso/mapache/` (golpes, muerte, combo, nube).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Golpes | 5 | 5,5 | 7 | 7 | pendiente |
+| Puñetazo de la muerte (carga en molinillo, puño gigante, ondas) | 4 | 8 | 8 | 8,5 | pendiente |
+| Combo de puñetazos (C) | 3 | 7 | 7 | 7,5 | pendiente |
+| Nube de pelea (polvo, estrellas, palabras de cómic) | 5 | 7 | 7 | 8 | pendiente |
+
+Puntos débiles: el ataque normal es rapidísimo y sus efectos son pequeños; el polvo de la nube apenas se ve en
+suelos oscuros; el puño gigante dura muy poco; falta Mordecai en el «¡Ooooh!» de la sinergia.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

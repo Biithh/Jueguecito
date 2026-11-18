@@ -27,7 +27,7 @@ function drawKfx(cx, cy, layer) {
         const r = o.R * (0.55 + k * 0.17), a0 = o.ang - o.arc * 0.42, a1 = o.ang + o.arc * 0.42;
         g.globalAlpha = 0.75 * (1 - f); g.strokeStyle = '#0c0a09'; g.lineWidth = 7 - k * 1.5; g.beginPath(); g.arc(x + 1.5, y + 2, r, a0, a1); g.stroke();
         g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#a8a29e'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
-        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * Math.max(0, 1 - f * 1.8); g.strokeStyle = `rgb(${KJ_BLUE})`; g.lineWidth = 2.4; g.stroke(); g.globalCompositeOperation = 'source-over';
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * Math.max(0, 1 - f * 1.8); g.strokeStyle = `rgb(${o.rgb || KJ_BLUE})`; g.lineWidth = 2.4; g.stroke(); g.globalCompositeOperation = 'source-over';
       }
     } else if (layer === 0 && o.k === 'melt') {   // suelo fundido por el rayo: brilla, se enfría y queda quemado
       const x1 = o.x1 - cx, y1 = o.y1 - cy, x2 = o.x2 - cx, y2 = o.y2 - cy; g.lineCap = 'round';

@@ -1262,7 +1262,7 @@ function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
-  if (P.brawl > 0) { drawBrawl(x, y); return; }
+  if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
   if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }
   if (P.rush && P.rush.ball) { drawSpinBall(x, y, game.t); return; }   // Sonic hecho bola   // fusionados: un solo cuerpo
@@ -1605,6 +1605,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'arrendajo') arPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'mapache') mpPunchFx(s);
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
@@ -1823,6 +1824,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-3, -3); ctx.lineTo(10, -0.5); ctx.lineTo(-3, 2.5); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
     case 'fist':
+      if (P && P.c.id === 'mapache') { drawRigbyFist(b, x, y); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#4ade80'; circle(0, 0, b.r * 1.7); ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
@@ -2196,6 +2198,7 @@ function render() {
   drawGunterGround(cx, cy);   // Gunter: charcos, estela, cosmos de ORGALORG
   drawLichGround(cx, cy);   // Lich: pozo que se abre y suelta almas
   drawArrGround(cx, cy);   // Arrendajo: carrito de golf y marcas
+  drawMapacheGround(cx, cy);   // Mapache: carga y puño de la muerte, nube de pelea
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2326,6 +2329,7 @@ function render() {
   drawGunterAir(cx, cy);   // Gunter: cristales, gotas, cáscara, estrellas
   drawLichAir(cx, cy);   // Lich: llamas, almas y «Caed»
   drawArrAir(cx, cy);   // Arrendajo: plumas, Os del grito, mareo
+  drawMapacheAir(cx, cy);   // Mapache: palabras de cómic
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
