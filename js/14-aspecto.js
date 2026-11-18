@@ -2068,7 +2068,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.4, game.t * 8, game.t * 8 + 4); ctx.stroke();
       ctx.restore(); break;
     }
-    case 'salt': ctx.fillStyle = '#f8fafc'; ctx.fillRect(x - 2, y - 2, 4, 4); break;
+    case 'salt': drawSalt(b, x, y); break;
     case 'saltwave': {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = 0.85;
       ctx.fillStyle = 'rgba(248,250,252,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, b.r * 0.5, b.r * 1.2, 0, 0, TAU); ctx.fill();
@@ -2209,6 +2209,7 @@ function render() {
   drawProyGround(cx, cy);   // Proyector: tira de película, dominio
   drawVisorGround(cx, cy);   // Visor: el visor se abre
   drawGbGround(cx, cy);   // Cazaespectros: trampa, cruzar los rayos
+  drawRgGround(cx, cy);   // Embaucador: confundidos, Reigen al 100 %
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2348,6 +2349,7 @@ function render() {
   drawProyAir(cx, cy);   // Proyector: fotos, imágenes residuales, cristales
   drawVisorAir(cx, cy);   // Visor: destello del visor, rebotes con ángulos
   drawGbAir(cx, cy);   // Cazaespectros: punta del rayo, ectoplasma, mochila
+  drawRgAir(cx, cy);   // Embaucador: sal, bocadillos, tarjetas, contador
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

@@ -16,7 +16,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 1. [x] Proyector (`proyector`) — Naoya (Jujutsu Kaisen)
 2. [x] Visor (`visor`) — Cíclope (X-Men)
 3. [x] Cazaespectros (`cazaespectros`) — Cazafantasmas
-4. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100)
+4. [x] Embaucador (`embaucador`) — Reigen (Mob Psycho 100)
 5. [ ] Forjadora (`forjadora`) — Linterna Verde
 
 ## Hecho antes (lista anterior, completada)
@@ -343,6 +343,21 @@ GIFs: `progreso/cazaespectros/` (protones, trampa, trampa2, cruzar).
 
 Puntos débiles: el rayo cruzado es una masa muy blanca que tapa a los mobs de la punta; la mochila es diminuta;
 no hay segundo rayo que se cruce de verdad.
+
+### Embaucador (`embaucador`, Reigen) — 18-11-2026
+Código: `js/42-embaucador.js`. Ganchos: `14-aspecto.js` (bala `salt` → `drawSalt`; capas), `11-bucle.js`
+(`rgSaltHit`), `06-combate.js` (`rgTalkFx` en la labia), `09-evoluciones.js` (patada especial con `P.rgKick`).
+GIFs: `progreso/embaucador/` (sal, labia, patada, cien).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Sal (granos que brillan, crujido, nube, «¡Purificado!») | 3 | 7 |
+| Labia (onda rosa, bocadillos de charla, tarjetas de visita, espirales de confusión) | 4 | 8 |
+| Patada especial (C) | 3 | 7,5 |
+| Reigen al 100 % (aura de llama violeta, escombros que flotan, contador «100 %», grietas) | 5 | 8 |
+
+Puntos débiles: el círculo violeta antiguo de la ulti sigue debajo y carga la escena; la sal sigue siendo pequeña;
+falta Mob o el espíritu Dimple.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

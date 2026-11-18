@@ -757,6 +757,7 @@ function abilityBody() {
   } else if (id === 'embaucador') {
     const R = 300, dur = 4 * (P.confuseLong || 1);
     let n = 0; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.confuse = dur; n++; }
+    rgTalkFx(P);
     rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.5, color: '#f472b6' });
     addText(P.x, P.y - 44, ['«¡Confiad en mí!»', '«Esto es un caso clarísimo»', '«Tengo un plan»', '«Soy un profesional»'][Math.floor(Math.random() * 4)], '#f9a8d4', 15, true, 1.4);
     sfx('whistle');
