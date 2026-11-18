@@ -1607,6 +1607,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'arrendajo') arPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'mapache') mpPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'coloso') coPunchFx(s);
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
@@ -2212,6 +2213,7 @@ function render() {
   drawGbGround(cx, cy);   // Cazaespectros: trampa, cruzar los rayos
   drawRgGround(cx, cy);   // Embaucador: confundidos, Reigen al 100 %
   drawGlGround(cx, cy);   // Forjadora: jaula, símbolo estampado
+  drawColosoGround(cx, cy);   // Coloso: máquina de guerra
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2353,6 +2355,7 @@ function render() {
   drawGbAir(cx, cy);   // Cazaespectros: punta del rayo, ectoplasma, mochila
   drawRgAir(cx, cy);   // Embaucador: sal, bocadillos, tarjetas, contador
   drawGlAir(cx, cy);   // Forjadora: construcciones de luz
+  drawColosoAir(cx, cy);   // Coloso: placas y ojos rojos
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2596,6 +2599,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'kaiju' && !b.twin) kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.c.id === 'mechakaiju' && !b.twin) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }

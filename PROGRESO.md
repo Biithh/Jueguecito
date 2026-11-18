@@ -12,7 +12,16 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Modo de trabajo nuevo (18-11-2026)**: sin subagentes, una cosa cada vez elegida por el usuario, él revisa los GIFs
   (ver CLAUDE.md).
 
-## Siguiente (pedido el 18-11-2026, en este orden)
+## Siguiente (pedido el 18-11-2026, en este orden; el usuario permite cambiar el básico o algún ataque si queda mejor)
+1. [x] Coloso (`coloso`) — Gigante de Hierro
+2. [ ] Boxeador (`boxeador`) — Itadori
+3. [ ] Prodigio (`prodigio`) — Deku
+4. [ ] Lúcio (`ritmo`)
+5. [ ] Brigitte (`escudera`)
+6. [ ] Paragón (`paragon`) — Superman
+7. [ ] Broly (`broly`)
+
+## Hecho antes (lista anterior, completada)
 1. [x] Proyector (`proyector`) — Naoya (Jujutsu Kaisen)
 2. [x] Visor (`visor`) — Cíclope (X-Men)
 3. [x] Cazaespectros (`cazaespectros`) — Cazafantasmas
@@ -374,6 +383,21 @@ GIFs: `progreso/forjadora/` (punos, objeto, jaula, martillo).
 
 Puntos débiles: los objetos ya existentes (sierra, torreta, muro…) mantienen su dibujo antiguo; el puño es pequeño;
 falta el juramento de los Linterna Verde.
+
+### Coloso (`coloso`, Gigante de Hierro) — 18-11-2026
+Código: `js/44-coloso.js`. Ganchos: `14-aspecto.js` (`coPunchFx` en el tajo `punch`, `coEyesFx` en el rayo doble,
+capas), `06-combate.js` (`coStompFx` en el pisotón).
+GIFs: `progreso/coloso/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puñetazos de hierro (chispas, onda, polvo, grietas) | 5 | 7,5 |
+| Pisotón (onda, cráter, grietas, polvo, piedras, temblor) | 5 | 8 |
+| Rayo de los ojos (C) (ojos y punta brillantes, suelo fundido, humo) | 6 | 7,5 |
+| Máquina de guerra (placas que saltan, grietas rojas, anillos de puntería, retículas, ojos rojos) | 7 | 8 |
+
+Puntos débiles: los rayos azules de las descargas de la ulti (ya existían) dominan la escena; la ficha no cambia de
+forma al transformarse.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

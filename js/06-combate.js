@@ -696,7 +696,7 @@ function abilityBody() {
     P.flyF = 3 * (P.flyLongF || 1) * (synHas(P, 'map:barco') ? 2 : 1); sfx('dash'); sfx('whistle');
   } else if (id === 'coloso') {
     if (P.war > 0) { const a = P.angle; zones.push({ type: 'pball', x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 16, t: 0, life: 2.5, tick: 0 }); P.abCd = 1.2; sfx('charge', 0.4); }
-    else { const R = 170 * (P.stompBig || 1); coneHit(R, TAU, 60 * P.wDmg, 50, true).forEach(e => stun(e, 1)); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#94a3b8' }); burst(P.x, P.y, '#a8a29e', 20, 260, 5); game.shake = Math.max(game.shake, 12); sfx('boom'); }
+    else { const R = 170 * (P.stompBig || 1); coneHit(R, TAU, 60 * P.wDmg, 50, true).forEach(e => stun(e, 1)); coStompFx(P); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#94a3b8' }); burst(P.x, P.y, '#a8a29e', 20, 260, 5); game.shake = Math.max(game.shake, 12); sfx('boom'); }
   } else if (id === 'conejo') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 420) / d;
     P.tunnel = { t: 0.5, tx: clamp(P.x + dx * k2, P.r, WORLD.w - P.r), ty: clamp(P.y + dy * k2, P.r, WORLD.h - P.r) };

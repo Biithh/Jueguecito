@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -133,6 +133,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/41-cazaespectros.js` | Efectos del Cazaespectros (punta del rayo de protones, ectoplasma, mochila, trampas, «Cruzar los rayos») |
 | `js/42-embaucador.js` | Efectos del Embaucador / Reigen (sal, labia con bocadillos y tarjetas, patada especial, «Reigen al 100 %») |
 | `js/43-forjadora.js` | Efectos de la Forjadora / Linterna Verde (puños de luz, plano de las construcciones, jaula, martillo con el símbolo) |
+| `js/44-coloso.js` | Efectos de Coloso / Gigante de Hierro (puños de hierro, pisotón, rayo de los ojos, máquina de guerra) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -270,8 +271,8 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Cazador | `cazador` |  | Daño | Común | Red | Modo cacería | — |  |
 | Acechador | `acechador` | Depredador | Daño | Común | Sigilo | Sangre ácida | — |  |
 | Guerrero Ki | `guerrero` | Goku | Daño | Épico | Onda de energía | Esfera colosal | guerrero:k guerrero:kf | Voces «kame… hame…» al cargar y «HA» al disparar |
-| Prodigio | `prodigio` | Deku | Daño | Común | Golpe al 100 % | Golpe definitivo | — |  |
-| Boxeador | `boxeador` | Itadori | Daño | Raro | Destello oscuro | Forma maldita | boxeador:a | Voz «Kokusen» en el Destello oscuro |
+| Prodigio | `prodigio` | Deku (My Hero Academia) | Daño | Común | Golpe al 100 % | Golpe definitivo | — |  |
+| Boxeador | `boxeador` | Itadori (Jujutsu Kaisen) | Daño | Raro | Destello oscuro | Forma maldita | boxeador:a | Voz «Kokusen» en el Destello oscuro |
 | Explorador | `explorador` | Link | Daño | Común | Giro de espada | Lluvia de flechas | — |  |
 | Shinobi | `shinobi` | Naruto | Daño | Común | Clones | Esfera de viento | — |  |
 | Tronador | `tronador` | Thor | Daño | Raro | Rayo del trueno | Tormenta divina | — |  |
@@ -345,8 +346,8 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Ángel | `angel` | Mercy | Apoyo | Épico | Ángel de la guarda | Valquiria | angel:u |  |
 | Médico | `medico` | Médico (TF2) | Apoyo | Épico | Sierra de huesos | Supercarga | — |  |
 | Ingeniero | `ingeniero` | Ingeniero (TF2) | Apoyo | Épico | Construir | Mini-centinelas | — |  |
-| Lúcio | `ritmo` | Lúcio | Apoyo | Épico | Cambiar canción | ¡Barrera de sonido! | ritmo:u |  |
-| Brigitte | `escudera` | Brigitte | Apoyo | Épico | Golpe de escudo | ¡Reagrupaos! | — |  |
+| Lúcio | `ritmo` | Lúcio (Overwatch) | Apoyo | Épico | Cambiar canción | ¡Barrera de sonido! | ritmo:u |  |
+| Brigitte | `escudera` | Brigitte (Overwatch) | Apoyo | Épico | Golpe de escudo | ¡Reagrupaos! | — |  |
 | Bola Demoledora | `bola` | Hammond | Tanque | Legendario | Rodar | Campo de minas | — |  |
 | Capitán Estrella | `estrella` | Capitán América | Tanque | Legendario | Lanzar escudo | ¡Vengadores, unidos! | estrella:u | Voz «Avengers… assemble!» (Marvel Rivals) |
 | Gólem | `golem` |  | Tanque | Épico | Pisotón | Muerte del gólem | — |  |
@@ -359,7 +360,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Duo | `duo` | Duolingo | Daño | Raro | ¡Es hora de tu lección! | Duo furioso | — |  |
 | Vegeta | `vegeta` | Vegeta | Daño | Legendario | Big Bang Attack | Final Flash | vegeta:a vegeta:u | Voces Big Bang Attack y Final Flash |
 | Mechamaru | `mecamaru` | Mechamaru | Apoyo | Legendario | Llamar robot | Modo absoluto | — |  |
-| Broly | `broly` | Broly | Tanque | Legendario | Embestida | Súper saiyan legendario | — |  |
+| Broly | `broly` | Broly (Dragon Ball Super: Broly) | Tanque | Legendario | Embestida | Súper saiyan legendario | — |  |
 | Balatro Balatrez | `balatro` | Balatro | Daño | Épico | Jugar mano | Escalera real | — |  |
 | Madeline | `madeline` | Madeline (Celeste) | Daño | Raro | Impulso | Badeline | — |  |
 | Hatsune Miku | `miku` | Hatsune Miku | Apoyo | Épico | Puerro giratorio | Concierto holográfico | — |  |
