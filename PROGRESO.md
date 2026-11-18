@@ -22,7 +22,7 @@ de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar ho
 4. [x] Tinta (`tinta`) — Cuphead
 5. [x] Centella (`centella`) — Sonic
 6. [x] Caballerito (`caballerito`) — Hollow Knight
-7. [ ] Espina (`espina`) — Hornet (Hollow Knight: Silksong)
+7. [x] Espina (`espina`) — Hornet (Hollow Knight: Silksong)
 
 ## Hecho
 ### Rockera (`rockera`) — 18-11-2026
@@ -256,6 +256,21 @@ GIFs: `progreso/caballerito/` (ataque, alma, abismo, danza).
 
 Puntos débiles: el tajo del aguijón sigue siendo el de antes con efectos pequeños; el alma vengativa usa el dibujo
 de bola de siempre (no tiene forma de espíritu); la danza no muestra varias espadas a la vez.
+
+### Espina (`espina`, Hornet) — 18-11-2026
+Código: `js/37-espina.js`. Ganchos: `13-mapas.js` (zona `spikes` → telaraña), `11-bucle.js` (`esHit`),
+`09-evoluciones.js` (`P.esPull`), `07-ultis.js` (`P.esRain` y `esNeedleDrop` en cada aguja), capas en `14-aspecto.js`.
+GIFs: `progreso/espina/` (ataque, trampa, hilo, agujas).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Aguja (impacto de seda) | 6 | 6,5 | 6,5 | 7 | pendiente |
+| Trampa de seda (agujas que caen, telaraña, enredados, rotura) | 5 | 6 | 8,5 | 8,5 | pendiente |
+| Hilo de seda (C): hilos y capullos | 3 | 6 | 6,5 | 6,5 | pendiente |
+| Lluvia de agujas (agujas que caen y se clavan, remolino de seda) | 5 | 7 | 7,5 | 7,5 | pendiente |
+
+Puntos débiles: los capullos del hilo de seda no se distinguen cuando los mobs quedan amontonados sobre ella; la
+aguja normal apenas cambió; la lluvia se pierde entre los números de daño.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

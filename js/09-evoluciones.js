@@ -73,7 +73,7 @@ const EVO = {
   caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => { H.nova(160, 80, '#e2e8f0', 0.6); P.chDive = game.t; }],
     ab: ['Alma sombría', 'El alma vengativa sale con un tajo de sombra que atraviesa todo.', () => H.volley(1, 90, '#1e293b', 'swordbeam', 0, 800, { hitsLeft: 99, r: 14 })],
     ult: ['Arte del aguijón', 'La danza de espadas suelta 12 tajos en todas direcciones.', () => H.ring(12, 45, '#f8fafc', 'swordbeam')] },
-  espina: { sec: ['Hilo de seda', 6, 'Tiras de un hilo que atrae a los enemigos cercanos y los ata.', () => H.pull(P, 260, 0.8)],
+  espina: { sec: ['Hilo de seda', 6, 'Tiras de un hilo que atrae a los enemigos cercanos y los ata.', () => { H.pull(P, 260, 0.8); P.esPull = { t: game.t }; }],
     ab: ['Campo de pinchos', 'La trampa deja un campo de pinchos a tu alrededor.', () => H.zone(P, 130, 40, 4, '#34d399', 0.5)],
     ult: ['Aguja gigante', 'La lluvia de agujas termina con una aguja enorme que lo atraviesa todo.', () => H.volley(1, 300, '#34d399', 'spike', 0, 900, { hitsLeft: 99, r: 14 })] },
   titan: { sec: ['Serie de puñetazos normales', 6, '8 puñetazos de aire hacia delante.', () => H.volley(8, 30, '#fde68a', 'fist', 0.6, 900)],

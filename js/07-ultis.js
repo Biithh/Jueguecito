@@ -322,12 +322,13 @@ function useUlt() {
   } else if (id === 'caballerito') {
     P.ultBuff = { id: 'blades', t: 5, acc: 0, rot: 0 };
   } else if (id === 'espina') {
+    P.esRain = game.t;
     for (let i = 0; i < 40; i++) {
       later(i * 0.07, () => {
         const list = enemies.filter(e => !e.dead && onScreen(e, -10));
         const e = list.length ? list[Math.floor(Math.random() * list.length)] : null;
         const x = e ? e.x : P.x + rand(-VW / 2.5, VW / 2.5), y = e ? e.y : P.y + rand(-VH / 2.5, VH / 2.5);
-        bolts.push({ pts: [{ x: x + 40, y: y - 160 }, { x, y }], t: 0, life: 0.15, needle: true });
+        bolts.push({ pts: [{ x: x + 40, y: y - 160 }, { x, y }], t: 0, life: 0.15, needle: true }); esNeedleDrop(x, y);
         explosionAt(x, y, 40, 55, '#f8fafc', true);
         if (P.poison) for (const o of enemies) if (!o.dead && d2(o.x, o.y, x, y) < 70 * 70) applyDot(o, 12, 4, '#a3e635');
       });

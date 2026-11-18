@@ -2205,6 +2205,7 @@ function render() {
   drawTintaGround(cx, cy);   // Tinta: manchas, parry y Super Arts
   drawCentellaGround(cx, cy);   // Centella: velocidad, carga
   drawCabGround(cx, cy);   // Caballerito: estela del alma, abismo, danza
+  drawEspinaGround(cx, cy);   // Espina: agujas clavadas, hilos, remolino de seda
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2340,6 +2341,7 @@ function render() {
   drawTintaAir(cx, cy);   // Tinta: gotas y carta del arma
   drawCentellaAir(cx, cy);   // Centella: siluetas, anillos dorados, explosión sónica
   drawCabAir(cx, cy);   // Caballerito: tinta, almas, zarcillos de vacío
+  drawEspinaAir(cx, cy);   // Espina: agujas que caen y fibras
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
