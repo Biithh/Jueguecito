@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 2. [x] Proyector (`proyector`) — Naoya (repaso de lo flojo)
 3. [x] Científico (`cientifico`) — Rick (Rick y Morty)
 4. [x] Minero (`minero`) — Steve (Minecraft)
-5. [ ] Claude (`claude`)
+5. [x] Claude (`claude`)
 6. [ ] ChatGPT (`chatgpt`)
 7. [ ] Kai (`kai`) — Ninjago
 8. [ ] Zane (`zane`) — Ninjago
@@ -570,6 +570,27 @@ GIFs: `progreso/minero/` (ataque, habilidad, romper, segunda, ulti).
 
 Puntos débiles: la flecha sigue con el dibujo genérico; el barrido no sigue al pico, es un arco fijo; la fortaleza
 aparece entera de golpe (solo el marco va en cadena); las partículas cúbicas se ven poco sobre suelo gris.
+
+### Claude (`claude`) — 18-11-2026
+Código: `js/54-claude.js`. Ganchos: `14-aspecto.js` (bala `spark` → `drawClSpark`, capas), `11-bucle.js` (`clHit`),
+`09-evoluciones.js` (`clToolFx` en vez del texto «🔧 …», `clPlanFx` en la C; quitado el texto «Plan listo» que se
+solapaba). Daños, tiempos y mecánicas sin tocar.
+GIFs: `progreso/claude/` (ataque, busqueda, codigo, editar, artefacto, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Chispas (básico): asterisco del logo con brillo y estela de puntitos; al chocar, el asterisco florece sobre el mob | 5 | 7,5 |
+| Búsqueda web: tarjeta crema con icono, onda y barrido de radar | 4 | 7,5 |
+| Ejecutar código: tarjeta de terminal y símbolos de código ({ }, </>, =>…) que vuelan a cada objetivo | 3 | 7 |
+| Editar: ventana de diff («- daño» tachado, «+ curado» que entra), onda de cura y «+» verdes sobre los aliados | 3 | 8 |
+| Crear artefacto: ventana que se monta pieza a pieza sobre la torreta | 3 | 7 |
+| Modo plan (C): lista «Plan» con tareas que se van marcando | 2 | 7,5 |
+| Pensamiento extendido (ulti): mandala del asterisco que gira en el suelo, onda de cura cada medio segundo, encabezado «Pensando…» como en la app, pensamientos que suben y asteriscos sobre los aliados potenciados | 3 | 8 |
+| Rendimiento | — | +3 ms con la ulti y 10 mobs |
+
+Puntos débiles: los rayos de «Ejecutar código» siguen siendo los genéricos azules (no pegan con la paleta); la torreta
+del artefacto es la del Ingeniero; las tarjetas tienen texto pequeño a escala de móvil; la ulti no tiene un momento de
+«estallido» final fuerte.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

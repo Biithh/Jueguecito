@@ -273,7 +273,7 @@ Object.assign(EVO, {
   glacial: { sec: ['Lanza de hielo', 5, 'Una lanza de hielo que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'spear', 0, 900, { hitsLeft: 99, life: 0.6, r: 8 })], ab: ['Suelo helado', 'El clon deja el suelo helado alrededor.', () => H.zone(P, 160, 10, 4, '#bae6fd', 0.8)] },
   subaru: { sec: ['Mano invisible', 9, 'Las manos invisibles de la bruja aturden 1,5 s a todos los cercanos.', () => H.stun(250, 1.5, '#7c3aed')], ab: ['Ánimo', 'Prepararte para regresar te cura un 10 %.', () => H.heal(0.1)] },
   enten: { sec: ['Enten: Ola', 6, '5 tajos de energía en abanico.', () => H.volley(5, 35, '#fbbf24', 'swordbeam', 0.8, 750, { r: 22, hitsLeft: 4 })], ab: ['Peces cortantes', 'El Pez dorado suelta 6 tajos alrededor.', () => H.ring(6, 25, '#f59e0b', 'swordbeam')] },
-  claude: { sec: ['Modo plan', 8, 'Piensas un plan: 5 s de +50 % de daño y ataque más rápido.', () => { H.buff('Dmg', 5, 'Plan listo'); H.buff('Rate', 5); }], ab: ['Revisión de código', 'Cada herramienta lanza también 3 rayos.', () => H.bolts(3, 30)] },
+  claude: { sec: ['Modo plan', 8, 'Piensas un plan: 5 s de +50 % de daño y ataque más rápido.', () => { H.buff('Dmg', 5); H.buff('Rate', 5); clPlanFx(P); }], ab: ['Revisión de código', 'Cada herramienta lanza también 3 rayos.', () => H.bolts(3, 30)] },
   chatgpt: { sec: ['Generar imagen', 7, 'Generas una imagen gigante que explota donde apuntas.', () => H.boom(H.aim(380), 150, 90, '#10a37f')], ab: ['Respuesta larga', 'La alucinación va con una ráfaga de 10 disparos.', () => H.volley(10, 10, '#6ee7b7', 'plasma', 1.2, 800)] },
   duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },
   vegeta: { sec: ['Galick Ho', 7, 'Un rayo morado rápido.', () => quickBeam('purple', 1.2, 1.4, 1.2)], ab: ['Orgullo herido', 'El Big Bang te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
@@ -524,7 +524,7 @@ function claudeTool(k) {
   else if (k === 2) { healAround(P.x, P.y, 320, 0, '#d97757', 0.2); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 320 * 320) Q.shield = Math.max(Q.shield || 0, 1); }
   else { const a = P.angle, x = clamp(P.x + Math.cos(a) * 60, 30, WORLD.w - 30), y = clamp(P.y + Math.sin(a) * 60, 30, WORLD.h - 30); zones.push({ type: 'eng', kind: 'sentry', artifact: true, mini: true, lvl: 2, x, y, r: 18, t: 0, life: 12 + (P.artLong || 0), cd: 0, ang: a, rk: 0 }); }
   if (P.toolHeal && k !== 2) healAround(P.x, P.y, 320, 0, null, 0.1);
-  addText(P.x, P.y - 50, '🔧 ' + n, '#fdba74', 15, true, 0.9); sfx('magic');
+  clToolFx(P, k); void n; sfx('magic');   // tarjeta y efecto de cada herramienta (54-claude.js)
 }
 // ---------- Balatro: la mano de cartas
 const HAND_NAMES = { high: ['Carta alta', 1], pair: ['Pareja', 2], two: ['Doble pareja', 3], three: ['Trío', 4], straight: ['Escalera', 5], flush: ['Color', 6], full: ['Full', 8], four: ['Póker', 12], sflush: ['Escalera de color', 20], royal: ['Escalera real', 40] };

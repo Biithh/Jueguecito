@@ -318,6 +318,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'arm' && P.c.id === 'perrito') jkGrab(b, e);
         if (b.style === 'lesson' && P.c.id === 'duo') dyHit(b, e);
         if (b.style === 'goo' && P.c.id === 'cientifico') ckGooHit(b, e);
+        if (b.style === 'spark' && P.c.id === 'claude') clHit(b, e);
         if (b.style === 'missile' && P.c.id === 'cientifico') ckRocketHit(b, e);
         if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);

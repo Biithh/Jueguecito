@@ -1,0 +1,121 @@
+'use strict';
+// =============================================================== Claude: chispas de pensamiento, herramientas y «Pensamiento extendido»
+// Estética de la marca: terracota (#d97757) y crema (#f5f0e8), el asterisco de rayos irregulares del logo y paneles
+// de interfaz limpios y redondeados. Cada herramienta tiene su tarjeta y su efecto (búsqueda = radar, código =
+// terminal y símbolos que vuelan, editar = diff rojo/verde, artefacto = ventana que se monta). La ulti pinta un
+// mandala del asterisco en el suelo con pensamientos que suben. Solo visual (motor RFX).
+
+const CL_O = '217,119,87', CL_C = '245,240,232', CL_D = '154,52,18';
+const CL_RAYS = [1, 0.62, 0.86, 0.55, 0.95, 0.68, 0.8, 0.58, 1, 0.66, 0.9, 0.6];   // largos de los rayos del asterisco
+function clStar(g, x, y, R, rot, col, w) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = col; g.lineCap = 'round'; g.lineWidth = w || Math.max(1.5, R * 0.2);
+  g.beginPath(); for (let k = 0; k < 12; k++) { const a = k * TAU / 12, L = R * CL_RAYS[k]; g.moveTo(Math.cos(a) * R * 0.12, Math.sin(a) * R * 0.12); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); } g.stroke(); g.restore();
+}
+function clCard(g, x, y, w, title, icon, al, sc) {   // tarjeta crema de la interfaz con icono terracota
+  const h = 22; g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al * 0.35; g.fillStyle = '#000'; dyRR(g, -w / 2 + 2, -h / 2 + 3, w, h, 7); g.fill();
+  g.globalAlpha = al; g.fillStyle = '#f5f0e8'; dyRR(g, -w / 2, -h / 2, w, h, 7); g.fill(); g.strokeStyle = 'rgba(154,52,18,.35)'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#d97757'; dyRR(g, -w / 2 + 4, -h / 2 + 4, 14, 14, 4); g.fill(); g.fillStyle = '#fff'; g.font = '800 9px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(icon, -w / 2 + 11, 0.5);
+  g.fillStyle = '#3d2b1f'; g.font = '700 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillText(title, -w / 2 + 23, 0.5); g.textBaseline = 'alphabetic'; g.restore(); g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- chispas (básico)
+function drawClSpark(b, x, y) {
+  const g = ctx, r = b.r || 6, rot = game.t * 5 + (b._cl || (b._cl = Math.random() * 6));
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(CL_O), x - r * 3, y - r * 3, r * 6, r * 6); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  clStar(g, x, y, r * 1.7, rot, '#d97757', 2.4); g.fillStyle = '#f5f0e8'; g.beginPath(); g.arc(x, y, r * 0.35, 0, TAU); g.fill();
+  if (Math.random() < 0.4) rfx({ k: 'cldot', x: b.x, y: b.y, life: 0.35, s: rand(1.2, 2.2) });
+}
+function clHit(b, e) {   // el asterisco florece sobre el mob y suelta chispitas
+  rkGlow(e.x, e.y, 34, 0.14, CL_O); rfx({ k: 'clbloom', x: e.x, y: e.y, life: 0.32, R: e.r + 10, rot: Math.random() * TAU }); rkSparks(e.x, e.y, 3, 200, CL_O, Math.atan2(b.vy, b.vx), 0.9);
+}
+
+// ---------------------------------------------------------------- herramientas (habilidad)
+const CL_TOOLS = [['Búsqueda web', '⌕'], ['Ejecutar código', '>_'], ['Editar', '✎'], ['Crear artefacto', '◧']];
+function clToolFx(Q, k) {
+  rfx({ k: 'clcard', x: Q.x, y: Q.y, o: Q, life: 1.3, n: k });
+  rkGlow(Q.x, Q.y, 80, 0.25, CL_O); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.45, R: 46, rot: 0 });
+  if (k === 0) { const o = rfx({ k: 'clradar', x: Q.x, y: Q.y, life: 0.8, R: 360 }); void o; }
+  else if (k === 1) {   // símbolos de código que vuelan a los 6 objetivos de los rayos
+    const l = enemies.filter(e => !e.dead).sort((a, b) => d2(a.x, a.y, Q.x, Q.y) - d2(b.x, b.y, Q.x, Q.y)).slice(0, 6);
+    l.forEach((e, i) => { const o = rfx({ k: 'clcode', x: Q.x, y: Q.y, tx: e.x, ty: e.y, life: 0.35, s: ['{ }', '</>', '( )', ';', '=>', '[ ]'][i] }); o.t = -i * 0.03; });
+  }
+  else if (k === 2) { rfx({ k: 'cldiff', x: Q.x, y: Q.y, o: Q, life: 1.2 }); rkRing(Q.x, Q.y, 10, 320, 0.6, 5, CL_O, 0); for (const P2 of players) if (!P2.dead && d2(P2.x, P2.y, Q.x, Q.y) < 320 * 320) rfx({ k: 'clplus', x: P2.x, y: P2.y, o: P2, life: 0.9 }); }
+  else { const a = Q.angle || 0; rfx({ k: 'clwin', x: Q.x + Math.cos(a) * 60, y: Q.y + Math.sin(a) * 60, life: 0.7 }); }
+}
+function clPlanFx(Q) { rfx({ k: 'clplan', x: Q.x, y: Q.y, o: Q, life: 2.2 }); rkGlow(Q.x, Q.y, 70, 0.25, CL_O); }
+
+// ---------------------------------------------------------------- Pensamiento extendido (ulti)
+const CL_THOUGHTS = ['Hmm…', 'Pensando…', 'Paso 1', 'Considerando', 'Quizá…', 'Paso 2', 'Comprobando', '¡Ya está!'];
+function clThinkFx(Q, cx, cy) {
+  const st = Q._cl || (Q._cl = {}), on = Q.think > 0, g = ctx, t = game.t;
+  if (on && !st.on) { st.on = t; st.n = 0; rkGlow(Q.x, Q.y, 220, 0.5, CL_O); rkRing(Q.x, Q.y, 10, 340, 0.7, 10, CL_O, 6); rkRing(Q.x, Q.y, 10, 220, 0.5, 4, CL_C, 0); game.shake = Math.max(game.shake, 6); }
+  if (!on) { if (st.on) { st.on = 0; rkGlow(Q.x, Q.y, 120, 0.3, CL_C); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.5, R: 90, rot: 0 }); } return; }
+  const k = Math.min(1, (t - st.on) / 0.5) * Math.min(1, Q.think / 0.6), x = Q.x - cx, y = Q.y - cy, R = 350;
+  // mandala en el suelo: asterisco gigante que gira despacio, círculos finos y marcas
+  g.globalAlpha = 0.16 * k; g.fillStyle = `rgb(${CL_O})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; clStar(g, x, y, R * 0.8, t * 0.15, `rgb(${CL_O})`, 6);
+  g.globalAlpha = 0.22 * k; clStar(g, x, y, R * 0.45, -t * 0.3, `rgb(${CL_C})`, 3);
+  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.5 * k; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.setLineDash([4, 10]); g.lineDashOffset = -t * 30; g.beginPath(); g.arc(x, y, R * 0.92, 0, TAU); g.stroke(); g.setLineDash([]);
+  const pulse = (t * 2) % 1; g.globalAlpha = 0.45 * k * (1 - pulse); g.strokeStyle = `rgb(${CL_C})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * pulse, 0, TAU); g.stroke();   // la cura de cada medio segundo
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  if (t - (st.last || 0) > 0.7) { st.last = t; const a = Math.random() * TAU, d = rand(60, R * 0.8); rfx({ k: 'clthought', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 1.8, s: CL_THOUGHTS[st.n++ % CL_THOUGHTS.length] }); }
+  if (Math.random() < 0.3) { const a = Math.random() * TAU, d = rand(30, R); rfx({ k: 'cldot', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 0.8, s: rand(1.5, 2.5), up: true }); }
+}
+function clThinkAir(Q, cx, cy) {   // encabezado «Pensando» con puntos que se mueven, como en la app
+  if (!(Q.think > 0)) return; const g = ctx, x = Q.x - cx, y = Q.y - cy - Q.r - 30, t = game.t, w = 92;
+  clCard(g, x, y, w, 'Pensando' + '.'.repeat(1 + Math.floor(t * 3) % 3), '✳', 0.95, 1);
+  clStar(g, x - w / 2 + 11, y, 5.5, t * 3, '#fff', 1.6);
+  for (const P2 of players) if (!P2.dead && d2(P2.x, P2.y, Q.x, Q.y) < 350 * 350) clStar(g, P2.x - cx + P2.r * 0.9, P2.y - cy - P2.r * 0.9, 5, t * 2, `rgb(${CL_O})`, 2);   // aliados potenciados
+}
+
+// ---------------------------------------------------------------- capas
+function drawClaudeGround(cx, cy) { for (const Q of players) if (!Q.dead && Q.c.id === 'claude') clThinkFx(Q, cx, cy); }
+function drawClaudeAir(cx, cy) {
+  const g = ctx;
+  for (const o of RFX) {
+    if (o.t < 0 || o.k.charCodeAt(0) !== 99 || o.k.charCodeAt(1) !== 108) continue;   // solo las 'cl…'
+    const f = o.t / o.life;
+    if (o.k === 'cldot') { const x = o.x - cx, y = o.y - cy - (o.up ? o.t * 30 : 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(CL_O), x - o.s * 3, y - o.s * 3, o.s * 6, o.s * 6); g.globalCompositeOperation = 'source-over'; }
+    else if (o.k === 'clbloom') { const R = o.R * rkOut(f); g.globalAlpha = 1 - f; clStar(g, o.x - cx, o.y - cy, R, o.rot + f * 0.6, `rgb(${CL_O})`, 3 * (1 - f) + 1); }
+    else if (o.k === 'clcard') {   // tarjeta de la herramienta sobre Claude
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 62 - f * 8, sc = rkBack(Math.min(1, f * 6)), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1, tl = CL_TOOLS[o.n] || CL_TOOLS[0];
+      g.font = '700 10px Segoe UI, sans-serif'; clCard(g, x, y, g.measureText(tl[0]).width + 34, tl[0], tl[1], al, sc);
+    }
+    else if (o.k === 'clradar') {   // búsqueda: barrido de radar y onda de búsqueda
+      const x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f), a = f * TAU * 1.2; g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = `rgb(${CL_O})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.fillStyle = `rgb(${CL_O})`; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, a - 0.6, a); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over';
+    }
+    else if (o.k === 'clcode') {   // símbolo de código que vuela al objetivo y estalla
+      const p = rkOut(f), x = o.x + (o.tx - o.x) * p - cx, y = o.y + (o.ty - o.y) * p - cy - Math.sin(p * Math.PI) * 30;
+      g.globalAlpha = 1; g.font = '800 12px Consolas, monospace'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#1c1917'; g.strokeText(o.s, x, y); g.fillStyle = '#fdba74'; g.fillText(o.s, x, y);
+      if (f > 0.92 && !o.done) { o.done = true; rfx({ k: 'clbloom', x: o.tx, y: o.ty, life: 0.3, R: 26, rot: 0 }); }
+    }
+    else if (o.k === 'cldiff') {   // editar: ventana de diff con una línea roja que se tacha y una verde que entra
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx + 56, y = (Q ? Q.y : o.y) - cy - 20, sc = rkBack(Math.min(1, f * 6)), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
+      g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al; g.fillStyle = '#1c1917'; dyRR(g, -36, -18, 72, 36, 6); g.fill();
+      g.fillStyle = 'rgba(239,68,68,.35)'; g.fillRect(-32, -12, 64, 10); g.fillStyle = 'rgba(34,197,94,.35)'; g.fillRect(-32, 2, 64 * Math.min(1, f * 3), 10);
+      g.font = '700 8px Consolas, monospace'; g.textAlign = 'left'; g.fillStyle = '#fca5a5'; g.fillText('- daño', -30, -4); g.fillStyle = '#86efac'; if (f > 0.15) g.fillText('+ curado', -30, 10);
+      if (f > 0.1) { g.strokeStyle = '#fca5a5'; g.lineWidth = 1; g.beginPath(); g.moveTo(-24, -7); g.lineTo(-24 + 30 * Math.min(1, (f - 0.1) * 6), -7); g.stroke(); } g.restore(); g.globalAlpha = 1;
+    }
+    else if (o.k === 'clplus') { const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 24 - f * 18; g.globalAlpha = 1 - f; g.font = '900 16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#7c2d12'; g.strokeText('+', x, y); g.fillStyle = '#86efac'; g.fillText('+', x, y); }
+    else if (o.k === 'clwin') {   // crear artefacto: una ventana que se monta pieza a pieza encima de la torreta
+      const x = o.x - cx, y = o.y - cy, p = Math.min(1, f * 2.5), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, w = 50 * rkBack(p), h = 38 * rkBack(p);
+      g.globalAlpha = al; g.fillStyle = 'rgba(245,240,232,.85)'; dyRR(g, x - w / 2, y - h / 2, w, h, 5); g.fill(); g.fillStyle = '#d97757'; g.fillRect(x - w / 2, y - h / 2, w, 6); g.strokeStyle = '#9a3412'; g.lineWidth = 1.5; dyRR(g, x - w / 2, y - h / 2, w, h, 5); g.stroke();
+      g.globalAlpha = al * 0.8; g.fillStyle = '#d97757'; for (let i = 0; i < 3; i++) if (f > 0.15 + i * 0.1) g.fillRect(x - w / 2 + 5, y - h / 2 + 10 + i * 8, (w - 10) * (0.5 + 0.2 * i), 4);
+    }
+    else if (o.k === 'clplan') {   // modo plan: lista de tareas que se van marcando
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 70, sc = rkBack(Math.min(1, f * 6)), al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al; g.fillStyle = '#f5f0e8'; dyRR(g, -46, -24, 92, 48, 7); g.fill(); g.strokeStyle = 'rgba(154,52,18,.4)'; g.lineWidth = 1; g.stroke();
+      g.font = '800 9px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#9a3412'; g.fillText('Plan', -40, -12);
+      const items = ['Analizar', 'Atacar', 'Ganar']; items.forEach((s, i) => { const yy = -1 + i * 10, done = f > 0.2 + i * 0.18; g.strokeStyle = '#9a3412'; g.strokeRect(-40, yy - 6, 7, 7); if (done) { g.strokeStyle = '#16a34a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-39, yy - 3); g.lineTo(-37, yy); g.lineTo(-33, yy - 6); g.stroke(); g.lineWidth = 1; } g.fillStyle = done ? '#78716c' : '#3d2b1f'; g.font = '600 8px Segoe UI, sans-serif'; g.fillText(s, -29, yy); });
+      g.restore(); g.globalAlpha = 1;
+    }
+    else if (o.k === 'clthought') {   // pensamiento que sube y se desvanece
+      const x = o.x - cx, y = o.y - cy - f * 30, al = Math.min(1, f * 5, (1 - f) * 2.5); g.globalAlpha = al * 0.9; g.font = 'italic 600 10px Segoe UI, sans-serif'; const w = g.measureText(o.s).width + 12;
+      g.fillStyle = 'rgba(245,240,232,.85)'; dyRR(g, x - w / 2, y - 8, w, 16, 8); g.fill(); g.fillStyle = '#7c2d12'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.s, x, y + 0.5); g.textBaseline = 'alphabetic';
+    }
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  for (const Q of players) if (!Q.dead && Q.c.id === 'claude') clThinkAir(Q, cx, cy);
+}

@@ -2101,11 +2101,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fff'; circle(x, y, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
     }
-    case 'spark': {   // chispa naranja de Claude (asterisco)
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 6 + b.x * 0.01); ctx.strokeStyle = b.color || '#d97757'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-      for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3, L = b.r * (k % 2 ? 1.2 : 1.6); ctx.beginPath(); ctx.moveTo(Math.cos(aa) * 1.5, Math.sin(aa) * 1.5); ctx.lineTo(Math.cos(aa) * L, Math.sin(aa) * L); ctx.stroke(); }
-      ctx.restore(); break;
-    }
+    case 'spark': drawClSpark(b, x, y); break;   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
@@ -2230,6 +2226,7 @@ function render() {
   drawDuoGround(cx, cy);   // Duo: sombra roja de Duo furioso
   drawCkGround(cx, cy);   // Científico: charcos de baba
   drawMineroGround(cx, cy);   // Minero: cráteres de la TNT
+  drawClaudeGround(cx, cy);   // Claude: mandala del pensamiento extendido
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2381,6 +2378,7 @@ function render() {
   drawDuoAir(cx, cy);   // Duo: notificaciones, ✓, campanas, plumas, llama de la racha
   drawCkAir(cx, cy);   // Científico: gotas, mobs absorbidos, portales de salida, escombros
   drawMineroAir(cx, cy);   // Minero: cubos, críticos, barrido, experiencia, humo, logro
+  drawClaudeAir(cx, cy);   // Claude: tarjetas de herramientas, código, diff, plan, pensamientos
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
