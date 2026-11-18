@@ -2127,7 +2127,8 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'bottle': {   // botella de cristal verde girando
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 14 + b.x * 0.01); hrect(-8, -4, 12, 8, 'rgba(74,222,128,.85)', '#14532d', 1.2, 3); hrect(4, -2, 6, 4, 'rgba(74,222,128,.85)', '#14532d', 1); hrect(9, -2.5, 2.5, 5, '#a16207'); hrect(-6, -3, 6, 2, 'rgba(255,255,255,.6)'); ctx.restore(); break;
+      if (P && P.c.id === 'gunter') { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 3, y + 10, 8, 3, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(rkGlowSpr('134,239,172'), x - 16, y - 16, 32, 32); ctx.restore(); }
+      ctx.save(); ctx.translate(x, y); if (P && P.c.id === 'gunter') ctx.scale(1.5, 1.5); ctx.rotate(game.t * 14 + b.x * 0.01); hrect(-8, -4, 12, 8, 'rgba(74,222,128,.85)', '#14532d', 1.2, 3); hrect(4, -2, 6, 4, 'rgba(74,222,128,.85)', '#14532d', 1); hrect(9, -2.5, 2.5, 5, '#a16207'); hrect(-6, -3, 6, 2, 'rgba(255,255,255,.6)'); ctx.restore(); break;
     }
     case 'gfire': {   // bola de fuego verde del Lich: llamas que ondean, cola de chispas y núcleo blanco
       const wob = Math.sin(game.t * 28 + b.x * 0.05) * 3, R = b.r * 1.3;
@@ -2189,6 +2190,7 @@ function render() {
   drawMechaGround(cx, cy);   // Mecha-Kaiju: retículas y carga del rayo
   drawAventGround(cx, cy);   // Aventurero: salto, mochila, espada de hierba
   drawJakeGround(cx, cy);   // Perro mágico: martillo, pisotones del gigante
+  drawGunterGround(cx, cy);   // Gunter: charcos, estela, cosmos de ORGALORG
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2316,6 +2318,7 @@ function render() {
   drawMechaAir(cx, cy);   // Mecha-Kaiju: humo de misiles, placas del escudo, taladro
   drawAventAir(cx, cy);   // Aventurero: hojas, estrellitas y objetos de la mochila
   drawJakeAir(cx, cy);   // Perro mágico: estrellas de cómic, nubes, tirones
+  drawGunterAir(cx, cy);   // Gunter: cristales, gotas, cáscara, estrellas
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

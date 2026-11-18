@@ -113,6 +113,24 @@ Puntos débiles: el brazo largo va tan rápido que la mano casi no se llega a ve
 sencilla; el gigante no cambia de dibujo (solo de tamaño) y no tiene gracia propia de Jake (cara, chiste); falta
 algún guiño a «tortitas con beicon».
 
+### Gunter (`gunter`) — 18-11-2026
+Código: `js/29-gunter.js`. Ganchos: `11-bucle.js` (`guBottleHit`), `10-enemigos.js` (`guGlassSplash` en la pasiva de
+cristales), `13-mapas.js` (zona `egg` → `drawGuEgg`), `14-aspecto.js` (botella más grande con sombra y brillo, capas),
+`09-evoluciones.js` (`P.guSlide`). El dibujo de ORGALORG no se ha tocado (ya estaba rehecho); se añade la
+transformación y el aura cósmica.
+GIFs: `progreso/gunter/` (botella, huevo, desliz, orga).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Botellas e impacto de cristal (pasiva incluida) | 4 | 6,5 | 7,5 | 8 | pendiente |
+| Huevo → gatito | 4 | 6 | 7,5 | 8 | pendiente |
+| Deslizarse (C) | 4 | 7,5 | 7,5 | 8 | pendiente |
+| ORGALORG (transformación y aura) | 7 | 8 | 8 | 8,5 | pendiente |
+
+Puntos débiles: el gatito sale con el dibujo de siempre; el pingüino no se tumba de barriga al deslizarse (solo los
+efectos alrededor); el destello de la transformación es casi blanco durante un instante; las estrellas que caen hacia
+ORGALORG solo se dibujan bien para el jugador 1.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

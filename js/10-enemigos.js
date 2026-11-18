@@ -38,7 +38,7 @@ function onHit(e, base, dx, dy, knock, extra) {
   if (P.c.id === 'dio') heal(0.6 * (P.dioSteal || 1));
   if (P.c.id === 'lich') applyDot(e, 8 * P.burnMult, 3, '#4ade80');
   if (P.bottle && Math.random() < P.bottle) stun(e, 0.5);
-  if (P.c.id === 'gunter' && !(P.orga > 0) && !((e.glassT || 0) > game.t)) { e.glassT = game.t + 0.2; for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 60 * 60) damageEnemy(o, 8 * P.wDmg); for (let k = 0; k < 6; k++) { const a = Math.random() * TAU; particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180, t: 0, life: 0.35, color: k % 2 ? '#86efac' : '#ecfdf5', size: 3 }); } }
+  if (P.c.id === 'gunter' && !(P.orga > 0) && !((e.glassT || 0) > game.t)) { e.glassT = game.t + 0.2; guGlassSplash(e); for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 60 * 60) damageEnemy(o, 8 * P.wDmg); for (let k = 0; k < 6; k++) { const a = Math.random() * TAU; particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180, t: 0, life: 0.35, color: k % 2 ? '#86efac' : '#ecfdf5', size: 3 }); } }
   if (P.c.id === 'kai') { applyDot(e, 8 * P.burnMult, 3, '#f97316'); }
   if (P.c.id === 'broly') P.rage = Math.min(P.rageMax || 100, (P.rage || 0) + 2 * (P.rageFast || 1));
   if (P.coleLeg && !((P.coleCd || 0) > game.t)) { P.coleCd = game.t + 0.5; for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 90 * 90) damageEnemy(o, 20 * P.wDmg); burst(e.x, e.y, '#78716c', 6, 160, 4); }

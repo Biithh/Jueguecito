@@ -1667,6 +1667,7 @@ function drawZone(z, cx, cy) {
   if (x < -z.r - 40 || y < -z.r - 40 || x > VW + z.r + 40 || y > VH + z.r + 40) return;
   if (z.type === 'dekuSmash') { drawDekuSmash(z, x, y); return; }
   if (z.type === 'chaosSpin') { drawChaosSpin(z, x, y); return; }
+  if (z.type === 'egg') { drawGuEgg(z, cx, cy); return; }
   ctx.save();
   if (z.type === 'smoke') {
     for (let i = 0; i < 9; i++) {
