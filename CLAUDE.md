@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -113,6 +113,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/20-gacha.js` | Gachapón: tiradas, rarezas, fragmentos, máquina con físicas y cápsulas |
 | `js/22-reyhielo.js` | Rey Hielo y **motor de efectos de hielo** (ver `NOTAS-REY-HIELO.md`) |
 | `js/23-laboratorio.js` | Modo Laboratorio (panel para poner enemigos y jefes) |
+| `js/24-rockera.js` | Efectos de la Rockera (rasgueo, notas del solo, amplificador, «Concierto final») con su motor de partículas `RFX` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -469,37 +470,22 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 > Referencia: `NOTAS-REY-HIELO.md` y `referencia/ulti_rey_hielo.gif` (78 fotogramas a 150 ms) y
 > `referencia/ulti_rey_hielo_momentos.png`. El avance se lleva en `PROGRESO.md`.
 
-### Cómo vamos a trabajar (modo automático con subagentes — muy importante)
-Es un trabajo enorme y la calidad no puede bajar conforme se avanza. Para que cada apartado se haga con la memoria
-limpia, la sesión principal trabaja como **COORDINADOR** con subagentes:
+### Cómo vamos a trabajar (modo ahorro, cambiado por el usuario el 18-11-2026)
+El modo con muchos subagentes en paralelo y revisor automático **gastaba el límite de 5 horas del plan Pro en una
+hora**. Se sustituye por este modo, con la **misma exigencia de calidad**:
 
-1. El coordinador solo hace la preparación y el inventario. Los apartados **no** los hace directamente.
-2. Para cada apartado, en el orden de `PROGRESO.md`, lanza un **subagente de trabajo nuevo** con estas
-   instrucciones:
-   «Lee CLAUDE.md, NOTAS-REY-HIELO.md y PROGRESO.md y mira el GIF de la carpeta 'referencia'. Haz el apartado
-   [nombre del apartado] siguiendo exactamente las reglas de calidad visual de CLAUDE.md: desglose completo, mínimo
-   3 rondas con GIFs reales, autocrítica con notas y como mínimo 2 puntos débiles por nota, todo a 9 o más y
-   comprobación final. Haz solo este apartado. No lances revisores, eso lo hace el coordinador. Al terminar, guarda
-   los GIFs en una carpeta del apartado y devuélveme: las rutas de los GIFs, tu tabla de notas por ronda, la
-   comprobación final contestada y un resumen corto de lo que has cambiado.»
-3. Cuando termina el subagente de trabajo, el coordinador lanza **otro subagente nuevo como revisor
-   independiente**. Solo recibe los GIFs del apartado, el GIF de referencia del Rey Hielo y la lista de calidad de
-   este archivo (ni el código ni las explicaciones del subagente de trabajo). Puntúa cada subapartado del 1 al 10
-   con sus puntos débiles. **Si sus notas son más bajas, valen las suyas.**
-4. Si algún subapartado tiene menos de 9 según el revisor, se lanza un nuevo subagente de trabajo con los puntos
-   débiles del revisor para que los mejore con el mismo método, y después un revisor nuevo. Se repite hasta que
-   **todo** tenga un 9 o más.
-5. Con el apartado a nivel, el coordinador lo comprueba: la comprobación final toda en «sí» y el juego sigue
-   funcionando, incluida la ulti del Rey Hielo tal como estaba. Después actualiza `PROGRESO.md`, hace **un commit
-   solo de ese apartado**, lo sube y pasa automáticamente al siguiente sin esperar.
-6. **Paradas de revisión**: cada 5 apartados terminados, el coordinador para y enseña al usuario un resumen de esos
-   5 apartados, con los GIFs principales de cada uno, las notas finales (propias y del revisor) y qué toca después.
-   Espera a que el usuario diga «continúa» o corrija algo.
-7. La sesión del coordinador se mantiene **ligera**: mensajes cortos, sin abrir el código ni los GIFs grandes salvo
-   para comprobar algo concreto. Si la memoria se llena (por ejemplo, la conversación se ha resumido), actualiza
-   `PROGRESO.md`, para y avisa al usuario para que haga /clear.
-8. Si se acaba el uso o se corta la sesión, todo tiene que poder retomarse leyendo `CLAUDE.md`,
-   `NOTAS-REY-HIELO.md` y `PROGRESO.md`.
+1. **Sin subagentes.** Se trabaja en la sesión principal, **una cosa cada vez** (un personaje o un sistema), con
+   **Opus**.
+2. **El usuario elige** qué toca. Antes de empezar, se le dice qué se va a mejorar y un coste aproximado (un personaje
+   completo ≈ 20-30 % de la ventana de 5 h).
+3. **El usuario es el revisor.** Al terminar se le enseñan los GIFs y las hojas de momentos clave, y él aprueba o
+   pide cambios. Ya no hay subagente revisor.
+4. Para gastar poco: leer solo el código del personaje o sistema en cuestión; juzgar con **hojas de contacto
+   pequeñas y recortes con zoom** (las imágenes grandes son lo más caro); no rehacer el inventario completo
+   (`progreso/inventario/` queda como referencia parcial).
+5. Al terminar cada cosa: actualizar `PROGRESO.md`, **un commit solo de eso**, subirlo y avisar al usuario para que
+   haga **/clear** antes de la siguiente (una conversación larga encarece cada mensaje).
+6. Todo tiene que poder retomarse leyendo `CLAUDE.md`, `NOTAS-REY-HIELO.md` y `PROGRESO.md`.
 
 ### Principio básico: desglose completo
 Cada apartado tiene subapartados, y cada subapartado puede tener los suyos. Bajar siempre hasta el último nivel y
@@ -546,14 +532,14 @@ No se puede dar un apartado por terminado hasta que todos sus subapartados llegu
    - **6 o menos**: plano, cutre, de prototipo, o tapa la acción.
 5. Mejorar todo lo que esté por debajo de 9. Si después de 3 rondas algo sigue por debajo, seguir haciendo rondas.
    Hacer las 3 rondas no da permiso para terminar: lo que da permiso es que **todo** tenga un 9 o más.
-6. El revisor independiente lo lanza siempre el coordinador. Los subagentes de trabajo **no** lanzan revisores.
+6. El revisor es el usuario: se le enseñan los GIFs al terminar.
 7. Ser muy crítico con uno mismo. Ponerse notas altas para acabar antes es lo peor que se puede hacer: el usuario
    prefiere que se tarde más a que se entregue algo mediocre.
 
 ### Comprobación final de cada apartado (escribirla siempre)
 - ¿Se ha desglosado el apartado en TODOS sus subapartados, hasta el último nivel? (sí/no)
 - ¿Se han hecho como mínimo 3 rondas con GIFs reales en todas? (sí/no)
-- ¿Todos los subapartados tienen un 9 o más, también según el revisor independiente? (sí/no)
+- ¿Todos los subapartados tienen un 9 o más, y el usuario lo ha aprobado? (sí/no)
 - ¿Se ha comparado cada cosa al lado del GIF de referencia del Rey Hielo? (sí/no)
 - ¿Los efectos dejan ver bien a los mobs, al jugador y la interfaz? (sí/no)
 - ¿Lo que se ve coincide con la zona real donde hace daño? (sí/no)
@@ -613,7 +599,7 @@ Los apartados se ordenan según el orden de trabajo de arriba.
 - **Legibilidad, efecto «wow» y rendimiento**, igual que en los personajes.
 
 ### Revisión final de todo el juego
-Cuando todo el árbol esté hecho, se lanzan subagentes para jugar una partida completa con cada personaje y repasar
+Cuando todo esté hecho, se juega una partida completa con cada personaje y repasar
 el árbol entero otra vez, subapartado por subapartado. Se arregla cualquier cosa que se haya quedado por debajo del
 nivel, que desentone con el resto o que se haya roto por el camino, con el mismo método.
 

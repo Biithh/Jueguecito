@@ -1872,6 +1872,7 @@ function drawZone(z, cx, cy) {
         ctx.arc(px, py, ww, 0, Math.PI); ctx.fill(); }
     }
     for (let k = 0; k < 14; k++) { const a = k * 1.9, rr = R * ((k * 0.43) % 1), u = (t * 0.9 + k * 0.137) % 1; ctx.fillStyle = `rgba(187,247,208,${0.9 * (1 - u)})`; circle(x + Math.cos(a) * rr + Math.sin(t * 3 + k) * 4, y + Math.sin(a) * rr * 0.9 - u * 50, 1.8); ctx.fill(); }   // chispas que suben
+  } else if (z.type === 'evoz' && z.fx === 'amp') { drawAmpZone(z, cx, cy);
   } else if (z.type === 'evoz') {
     ctx.globalAlpha = 0.22 * fade; ctx.fillStyle = z.col; circle(x, y, z.r); ctx.fill();
     ctx.globalAlpha = 0.6 * fade; ctx.strokeStyle = z.col; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.lineDashOffset = -z.t * 30; circle(x, y, z.r); ctx.stroke(); ctx.setLineDash([]);

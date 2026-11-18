@@ -367,7 +367,6 @@ function strum(quality) {
   if (quality === 'perfect') {
     P.combo++; mult = 1.5; label = '¡Perfecto!'; col = '#facc15'; stats.perfects++;
     game.beatFlash = 0.25; game.shake = Math.max(game.shake, 4);
-    rings.push({ x: P.x, y: P.y, r: 0, max: c.reach * P.reachMult * 1.1, t: 0, life: 0.3, color: '#facc15' });
     burst(P.x, P.y, FRETS[P.combo % 5], 12, 260, 4);
   }
   else if (quality === 'good') { mult = 1.15; label = 'Bien'; col = '#a3e635'; }

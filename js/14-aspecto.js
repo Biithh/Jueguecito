@@ -1602,6 +1602,7 @@ function drawSlash(s, cx, cy) {
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
+  if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
   if (s.style === 'blade' || s.style === 'saw') {
@@ -1761,10 +1762,7 @@ function drawBullet(b, cx, cy) {
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
   switch (b.style) {
-    case 'note':
-      ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#111827'; circle(x, y, b.r * 0.4); ctx.fill(); break;
+    case 'note': drawNoteFx(b, x, y); break;
     case 'orb':
       ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r * 1.8); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
@@ -2181,6 +2179,7 @@ function render() {
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
   for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
+  drawRockGround(cx, cy);   // Rockera: escenario, pentagrama, ondas
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2303,6 +2302,7 @@ function render() {
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   drawHazards(cx, cy, true);
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
+  drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2374,10 +2374,7 @@ function render() {
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.timeStop > 0) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.thermal > 0) drawThermal(cx, cy);
-  if (ultBuff('concert')) {   // luces de escenario
-    const col = FRETS[Math.floor(game.t / beatLen()) % 5];
-    ctx.globalAlpha = 0.07 + game.beatFlash * 0.5; ctx.fillStyle = col; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
-  }
+  drawConcertSky(cx, cy);   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
   ctx.textAlign = 'center';
   for (const t of texts) {
     ctx.globalAlpha = Math.max(0, 1 - t.t / t.life);
