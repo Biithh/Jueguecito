@@ -89,10 +89,10 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       const hh = o.h * Math.sin(Math.PI * Math.min(1, f * 1.15)) * (f < 0.2 ? rkBack(f / 0.2) : 1), N = 9;
       g.globalCompositeOperation = 'lighter';
       for (let i = N; i >= 0; i--) {
-        const q = i / N, r = (24 - q * 15) * (0.8 + 0.2 * Math.sin(o.t * 40 + i)), py = y - hh * q, rgb = q > 0.65 ? '255,90,30' : q > 0.3 ? '255,160,40' : '255,230,120';
+        const q = i / N, r = (24 - q * 15) * (0.8 + 0.2 * Math.sin(o.t * 40 + i)), py = y - hh * q, rgb = o.lc ? (q > 0.5 ? '34,197,94' : q > 0.2 ? '74,222,128' : '220,252,231') : q > 0.65 ? '255,90,30' : q > 0.3 ? '255,160,40' : '255,230,120';
         g.globalAlpha = (1 - f * 0.7) * (0.85 - q * 0.35); g.drawImage(rkGlowSpr(rgb), x - r * 1.6 + Math.sin(o.t * 30 + i) * 3 * q, py - r * 1.6, r * 3.2, r * 3.2);
       }
-      g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr('255,255,220'), x - 18, y - 18, 36, 36);
+      g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(o.lc ? '220,252,231' : '255,255,220'), x - 18, y - 18, 36, 36);
       g.globalCompositeOperation = 'source-over'; continue;
     }
     if (o.k === 'glow') {

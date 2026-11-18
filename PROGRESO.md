@@ -131,6 +131,24 @@ Puntos débiles: el gatito sale con el dibujo de siempre; el pingüino no se tum
 efectos alrededor); el destello de la transformación es casi blanco durante un instante; las estrellas que caen hacia
 ORGALORG solo se dibujan bien para el jugador 1.
 
+### El Lich (`lich`) — 18-11-2026
+Código: `js/30-lich.js`. Ganchos: `11-bucle.js` (`lcFireHit`), `14-aspecto.js` (`lcBeamFx` en la mirada, capas),
+`07-ultis.js` (`P.lcCaed`; `game.flash` 0,3 → 0,15 y quitado el aro plano), `24-rockera.js` (las columnas `jet`
+admiten `lc: true` para salir verdes). El dibujo del pozo en llamas verdes no se ha tocado (lo pidió así el usuario);
+se añade la apertura, las almas y el final.
+GIFs: `progreso/lich/` (fuego, pozo, mirada, caed).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Fuego verde (ataque e impacto) | 6 | 7 | 7 | 7,5 | pendiente |
+| Pozo de poder (apertura, almas, final) | 7 | 8 | 8 | 8,5 | pendiente |
+| Mirada del Lich (C) | 6 | 7 | 7 | 7,5 | pendiente |
+| «Caed» (ulti) | 3 | 7,5 | 8,5 | 8,5 | pendiente |
+
+Puntos débiles: el destello del primer instante de «Caed» aún aclara la pantalla y los rayos oscuros del código
+original salen rojizos; la mirada sigue siendo dos rayos rectos sin espiral ni hipnosis; el fuego verde normal no
+deja llamas en el suelo; las calaveras sobre los mobs son pequeñas.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

@@ -2191,6 +2191,7 @@ function render() {
   drawAventGround(cx, cy);   // Aventurero: salto, mochila, espada de hierba
   drawJakeGround(cx, cy);   // Perro mágico: martillo, pisotones del gigante
   drawGunterGround(cx, cy);   // Gunter: charcos, estela, cosmos de ORGALORG
+  drawLichGround(cx, cy);   // Lich: pozo que se abre y suelta almas
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2319,6 +2320,7 @@ function render() {
   drawAventAir(cx, cy);   // Aventurero: hojas, estrellitas y objetos de la mochila
   drawJakeAir(cx, cy);   // Perro mágico: estrellas de cómic, nubes, tirones
   drawGunterAir(cx, cy);   // Gunter: cristales, gotas, cáscara, estrellas
+  drawLichAir(cx, cy);   // Lich: llamas, almas y «Caed»
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2566,6 +2568,7 @@ function drawPlayerUnder(cx, cy) {
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
     if (P.c.id === 'kaiju' && !b.twin) kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.c.id === 'mechakaiju' && !b.twin) mkBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora
