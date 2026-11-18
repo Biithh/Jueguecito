@@ -1612,6 +1612,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'escudera') { brFlailFx(s, x, y, f); ctx.restore(); return; }
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
   if (s.style === 'blade' || s.style === 'saw') {
@@ -1831,6 +1832,7 @@ function drawBullet(b, cx, cy) {
     case 'fist':
       if (P && P.c.id === 'mapache') { drawRigbyFist(b, x, y); break; }
       if (P && P.c.id === 'forjadora') { drawGlFist(b, x, y); break; }
+      if (P && P.c.id === 'escudera') { drawBrWhip(b, x, y); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#4ade80'; circle(0, 0, b.r * 1.7); ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
@@ -2219,6 +2221,7 @@ function render() {
   drawBoxGround(cx, cy);   // Boxeador: forma maldita
   drawDekuGround(cx, cy);   // Prodigio: Full Cowl, carga del golpe definitivo
   drawLucioGround(cx, cy);   // Lúcio: ecualizador de la canción
+  drawBrGround(cx, cy);   // Brigitte: escudo, aura de reagrupar
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2364,6 +2367,7 @@ function render() {
   drawBoxAir(cx, cy);   // Boxeador: Destello oscuro, energía maldita, marcas
   drawDekuAir(cx, cy);   // Prodigio: nombres de los Smash, brazo roto
   drawLucioAir(cx, cy);   // Lúcio: notas, disco, escudo de la barrera
+  drawBrAir(cx, cy);   // Brigitte: curas, chispas, estandarte
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

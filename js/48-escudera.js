@@ -1,0 +1,73 @@
+'use strict';
+// =============================================================== Brigitte (Overwatch): mangual, golpe de escudo, latigazo y «¡Reagrupaos!»
+// Estética: ingeniera con armadura naranja y dorada. Mangual con cadena y bola de pinchos, chispas de metal, escudo
+// grande por delante, curas de «Inspiración» en dorado y verde, y un estandarte al reagrupar. Solo visual (RFX y KFX).
+
+const BR_OR = '249,115,22', BR_GOLD = '251,191,36', BR_HEAL = '134,239,172';
+function brMace(g, x, y, s) { g.fillStyle = '#57534e'; g.strokeStyle = '#1c1917'; g.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.beginPath(); g.moveTo(x + Math.cos(a - 0.25) * s, y + Math.sin(a - 0.25) * s); g.lineTo(x + Math.cos(a) * s * 1.55, y + Math.sin(a) * s * 1.55); g.lineTo(x + Math.cos(a + 0.25) * s, y + Math.sin(a + 0.25) * s); g.fill(); } const gr = g.createRadialGradient(x - s * 0.3, y - s * 0.3, 1, x, y, s); gr.addColorStop(0, '#d6d3d1'); gr.addColorStop(1, '#57534e'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); g.stroke(); }
+function brChain(g, x0, y0, x1, y1) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.floor(L / 7)); g.strokeStyle = '#a8a29e'; g.lineWidth = 1.6; for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f; g.beginPath(); g.ellipse(x, y, 3, 1.8, Math.atan2(y1 - y0, x1 - x0) + (i % 2 ? Math.PI / 2 : 0), 0, TAU); g.stroke(); } }
+function brInspire(Q) {   // Inspiración: pulso de cura dorado y cruces verdes que suben
+  rkRing(Q.x, Q.y, Q.r, Q.r + 40, 0.35, 3, BR_GOLD, 0);
+  for (let i = 0; i < 3; i++) rfx({ k: 'brplus', x: Q.x + rand(-16, 16), y: Q.y + rand(-10, 10), life: 0.8, ph: Math.random() * TAU });
+}
+
+// ---------------------------------------------------------------- mangual: la bola recorre el arco con su cadena
+function brFlailFx(s, x, y, f) {
+  const g = ctx, own = s.o || P;
+  if (!s._br) { s._br = true; let hit = false;
+    for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r + 6) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue; hit = true; rkGlow(e.x, e.y, 40, 0.14, BR_OR); rkSparks(e.x, e.y, 5, 300, BR_GOLD, Math.atan2(dy, dx), 0.8); rkRing(e.x, e.y, e.r * 0.5, e.r + 18, 0.22, 4, '255,255,255', 0); }
+    if (hit && own) brInspire(own); }
+  const p = rkOut(Math.min(1, f * 2.2)), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * p : a1 - (a1 - a0) * p, R = s.range * 0.85;
+  const mx = x + Math.cos(cur) * R, my = y + Math.sin(cur) * R, al = 1 - Math.max(0, (f - 0.5) / 0.5);
+  g.globalAlpha = al; brChain(g, x + Math.cos(cur) * 12, y + Math.sin(cur) * 12, mx, my); brMace(g, mx, my, 10); g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- golpe de escudo: escudo grande por delante durante la embestida
+function brBashFx(Q, cx, cy) {
+  const st = Q._br || (Q._br = {}), on = !!(Q.dash && Q.dash.charge);
+  if (on) {
+    const a = Math.atan2(Q.dash.vy, Q.dash.vx), g = ctx, x = Q.x - cx + Math.cos(a) * (Q.r + 6), y = Q.y - cy + Math.sin(a) * (Q.r + 6);
+    if (!st.bash) { st.bash = { hit: new Set() }; rkGlow(Q.x, Q.y, 60, 0.2, BR_OR); }
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#9a3412'; g.strokeStyle = `rgb(${BR_GOLD})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(0, 0, 7, 22, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = `rgb(${BR_GOLD})`; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(BR_OR), -20, -30, 40, 60); g.restore(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    if (Math.random() < 0.6) kjDust(Q.x - Math.cos(a) * Q.r, Q.y - Math.sin(a) * Q.r, 12, 0.5, -Math.cos(a) * 80, -Math.sin(a) * 80);
+    for (const e of enemies) { if (e.dead || st.bash.hit.has(e)) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < (Q.r + e.r + 16) ** 2) { st.bash.hit.add(e); jkPow(e.x, e.y, 24, 0.2); rkSparks(e.x, e.y, 6, 320, BR_GOLD, a, 0.8); game.shake = Math.max(game.shake, 4); } }
+  } else if (st.bash) { st.bash = null; rkRing(Q.x, Q.y, 10, 90, 0.3, 6, BR_OR, 0); avStars(Q.x, Q.y, 4, 120); }
+}
+
+// ---------------------------------------------------------------- latigazo (C): la bola sale disparada con su cadena
+function drawBrWhip(b, x, y) { const g = ctx, own = P; g.globalAlpha = 1; brChain(g, own.x - (b.x - x), own.y - (b.y - y), x, y); brMace(g, x, y, 12); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(BR_OR), x - 18, y - 18, 36, 36); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+function brWhipHit(b, e) { jkPow(e.x, e.y, 26, 0.22); rkSparks(e.x, e.y, 6, 320, BR_GOLD, Math.atan2(b.vy, b.vx), 0.7); kjDust(e.x, e.y, 16, 0.5, b.vx * 0.2, b.vy * 0.2); }
+
+// ---------------------------------------------------------------- ¡Reagrupaos! (ulti): estandarte, aura dorada y armadura extra en el equipo
+function brRallyFx(Q, cx, cy, lay) {
+  const st = Q._br || (Q._br = {}), on = Q.rally > 0, g = ctx, t = game.t;
+  if (on && !st.rally) { st.rally = { t0: t }; rkGlow(Q.x, Q.y, 200, 0.4, BR_GOLD); rkRing(Q.x, Q.y, 20, 400, 0.7, 10, BR_GOLD, 6); for (let i = 0; i < 20; i++) rfx({ k: 'brspark', x: Q.x + rand(-40, 40), y: Q.y + rand(-40, 40), life: rand(0.8, 1.4), ph: Math.random() * TAU }); game.shake = Math.max(game.shake, 6); }
+  if (!on && st.rally) st.rally = null;
+  if (!on) return;
+  const k = Math.min(1, (t - st.rally.t0) / 0.4) * Math.min(1, Q.rally / 0.5);
+  for (const O of players) {
+    if (O.dead || (O.x - Q.x) ** 2 + (O.y - Q.y) ** 2 > 400 * 400) continue; const x = O.x - cx, y = O.y - cy;
+    if (lay === 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.3 + 0.1 * Math.sin(t * 5)) * k; g.drawImage(rkGlowSpr(BR_GOLD), x - 45, y - 45, 90, 90); g.globalCompositeOperation = 'source-over'; }
+    else { g.globalAlpha = 0.85 * k; g.strokeStyle = `rgb(${BR_GOLD})`; g.lineWidth = 2.2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.6; g.beginPath(); g.arc(x, y, O.r + 6, a, a + 0.7); g.stroke(); } }   // placas de armadura doradas
+  }
+  if (lay === 1) {   // estandarte que ondea sobre ella
+    const x = Q.x - cx + 10, y = Q.y - cy - Q.r - 6; g.globalAlpha = k; g.strokeStyle = '#78350f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x, y - 30); g.stroke();
+    g.fillStyle = '#ea580c'; g.beginPath(); g.moveTo(x, y - 30); for (let i = 0; i <= 6; i++) g.lineTo(x + i * 4, y - 30 + Math.sin(t * 8 + i) * 2); for (let i = 6; i >= 0; i--) g.lineTo(x + i * 4, y - 16 + Math.sin(t * 8 + i) * 2); g.closePath(); g.fill();
+    g.fillStyle = `rgb(${BR_GOLD})`; g.beginPath(); g.arc(x + 12, y - 23 + Math.sin(t * 8 + 3) * 2, 3, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- capas
+function drawBrGround(cx, cy) { for (const Q of players) if (!Q.dead && Q.c.id === 'escudera') { brRallyFx(Q, cx, cy, 0); brBashFx(Q, cx, cy); } }
+function drawBrAir(cx, cy) {
+  const g = ctx;
+  for (const o of RFX) {
+    const f = o.t / o.life;
+    if (o.k === 'brplus') { const x = o.x - cx + Math.sin(o.t * 5 + o.ph) * 4, y = o.y - cy - f * 30; g.globalAlpha = Math.sin(Math.PI * f); g.fillStyle = '#4ade80'; g.fillRect(x - 1.5, y - 5, 3, 10); g.fillRect(x - 5, y - 1.5, 10, 3); }
+    else if (o.k === 'brspark') { const x = o.x - cx + Math.sin(o.t * 3 + o.ph) * 10, y = o.y - cy - f * 50; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f); g.drawImage(rkGlowSpr(BR_GOLD), x - 6, y - 6, 12, 12); g.globalCompositeOperation = 'source-over'; }
+  }
+  g.globalAlpha = 1;
+  for (const Q of players) if (!Q.dead && Q.c.id === 'escudera') brRallyFx(Q, cx, cy, 1);
+}

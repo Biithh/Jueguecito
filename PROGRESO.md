@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 2. [x] Boxeador (`boxeador`) — Itadori
 3. [x] Prodigio (`prodigio`) — Deku
 4. [x] Lúcio (`ritmo`)
-5. [ ] Brigitte (`escudera`)
+5. [x] Brigitte (`escudera`)
 6. [ ] Paragón (`paragon`) — Superman
 7. [ ] Broly (`broly`)
 
@@ -446,6 +446,21 @@ GIFs: `progreso/ritmo/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: la barrera aún no tiene el salto visible de Lúcio (solo un brillo); los aros antiguos de la ulti
 siguen dominando la escena.
+
+### Brigitte (`escudera`) — 18-11-2026
+Código: `js/48-escudera.js`. Ganchos: `14-aspecto.js` (el tajo `blade` de Brigitte se dibuja como mangual con cadena;
+bala `fist` de Brigitte → bola con cadena; capas), `11-bucle.js` (`brWhipHit`).
+GIFs: `progreso/escudera/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Mangual (bola de pinchos con cadena que recorre el arco, chispas, cura de Inspiración con cruces) | 4 | 7,5 |
+| Golpe de escudo (escudo grande por delante, polvo, ¡PAF!, estrellas al terminar) | 4 | 7,5 |
+| Latigazo (C) (bola con cadena, golpe con chispas) | 3 | 7 |
+| ¡Reagrupaos! (aura dorada, placas de armadura en el equipo, estandarte que ondea, chispas) | 4 | 7,5 |
+
+Puntos débiles: el ataque es rápido y la bola casi no se aprecia; el estandarte es pequeño; falta el paquete de
+reparación.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
