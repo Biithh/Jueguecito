@@ -16,7 +16,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 Mismo método que la Rockera, Kaiju o el Lich: un módulo `js/NN-<id>.js` por personaje, 3 rondas con hojas de
 contacto, un commit por personaje y los GIFs en `progreso/<id>/`. Plantillas de guion: `progreso/<id>/rondas/detalle.js`
 de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar hojas.
-1. [ ] Arrendajo (`arrendajo`) — Mordecai (Historias Corrientes)
+1. [x] Arrendajo (`arrendajo`) — Mordecai (Historias Corrientes)
 2. [ ] Mapache (`mapache`) — Rigby (Historias Corrientes)
 3. [ ] Sombra (`sombra`) — Batman
 4. [ ] Tinta (`tinta`) — Cuphead
@@ -160,6 +160,22 @@ GIFs: `progreso/lich/` (fuego, pozo, mirada, caed).
 Puntos débiles: el destello del primer instante de «Caed» aún aclara la pantalla y los rayos oscuros del código
 original salen rojizos; la mirada sigue siendo dos rayos rectos sin espiral ni hipnosis; el fuego verde normal no
 deja llamas en el suelo; las calaveras sobre los mobs son pequeñas.
+
+### Arrendajo (`arrendajo`, Mordecai) — 18-11-2026
+Código: `js/31-arrendajo.js`. Ganchos: `14-aspecto.js` (`arPunchFx` en el tajo `punch`; el cono plano del grito se
+oculta; bala `plasma` con `ard` → pelota; quitado el carrito plano antiguo; capas), `07-ultis.js` (`P.ardShout`; la
+embestida con carrito ya no suelta la estela de bolas blancas), `09-evoluciones.js` (`ard: 1` en el pelotazo).
+GIFs: `progreso/arrendajo/` (golpe, pelota, grito, carrito).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Puñetazo (¡PAF! y plumas) | 5 | — | 7,5 | 7,5 | pendiente |
+| Carrito de golf (carrito, polvo, marcas, golpes) | 4 | 4 | 5 | 8 | pendiente |
+| Pelotazo (C): pelota de béisbol con estela y rebotes | 4 | 6,5 | 7 | 7,5 | pendiente |
+| ¡Ooooh! (oleadas, Os gigantes, mareo) | 5 | 7,5 | 7,5 | 8 | pendiente |
+
+Puntos débiles: falta Rigby/compañero en el grito; las Os y el texto «¡OOOOOH!» original se repiten; la pelota es
+pequeña; el puñetazo es un golpe genérico con plumas.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

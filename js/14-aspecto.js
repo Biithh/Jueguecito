@@ -1604,6 +1604,8 @@ function drawSlash(s, cx, cy) {
   ctx.save();
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'arrendajo') arPunchFx(s);
+  if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
@@ -1835,6 +1837,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#111'; circle(x - 2, y - 1, 1.3); ctx.fill(); circle(x + 2, y - 1, 1.3); ctx.fill(); break;
     case 'ki':
     case 'plasma':
+      if (b.ard) { drawArBall(b, x, y); break; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -2192,6 +2195,7 @@ function render() {
   drawJakeGround(cx, cy);   // Perro mágico: martillo, pisotones del gigante
   drawGunterGround(cx, cy);   // Gunter: charcos, estela, cosmos de ORGALORG
   drawLichGround(cx, cy);   // Lich: pozo que se abre y suelta almas
+  drawArrGround(cx, cy);   // Arrendajo: carrito de golf y marcas
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2321,6 +2325,7 @@ function render() {
   drawJakeAir(cx, cy);   // Perro mágico: estrellas de cómic, nubes, tirones
   drawGunterAir(cx, cy);   // Gunter: cristales, gotas, cáscara, estrellas
   drawLichAir(cx, cy);   // Lich: llamas, almas y «Caed»
+  drawArrAir(cx, cy);   // Arrendajo: plumas, Os del grito, mareo
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2473,14 +2478,7 @@ function drawPlayerUnder(cx, cy) {
     for (let k = 0; k < 4; k++) { const a0 = game.t * 18 + k * 1.57; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, 30 + k * 12, a0, a0 + 2); ctx.stroke(); }
     ctx.restore();
   }
-  if (P.rush && P.rush.cart && !P.dead) {   // carrito de golf
-    ctx.save(); ctx.translate(P.x - cx, P.y - cy); ctx.rotate(P.angle);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-26, -15, 56, 34);
-    ctx.fillStyle = '#111827'; for (const [wx, wy] of [[-18, -18], [14, -18], [-18, 14], [14, 14]]) ctx.fillRect(wx, wy, 10, 5);
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-26, -16, 52, 32); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.strokeRect(-26, -16, 52, 32);
-    ctx.fillStyle = '#16a34a'; ctx.fillRect(-24, -14, 18, 28); ctx.fillStyle = 'rgba(147,197,253,.6)'; ctx.fillRect(18, -12, 6, 24);
-    ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-30, -10, 6, 20); ctx.restore();
-  }
+  // el carrito de golf del Arrendajo se dibuja en 31-arrendajo.js (debajo del jugador)
   if (P.war > 0 && !P.dead) {   // aura roja de la máquina de guerra y radio de las descargas
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(239,68,68,${0.25 + 0.15 * Math.sin(game.t * 10)})`; ctx.lineWidth = 2; ctx.setLineDash([10, 12]); circle(P.x - cx, P.y - cy, 240); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
     if (P.wch > 0) {   // carga de los láseres: brillo rojo en los ojos que crece y una mira de dispersión
