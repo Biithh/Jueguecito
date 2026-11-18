@@ -2208,6 +2208,7 @@ function render() {
   drawEspinaGround(cx, cy);   // Espina: agujas clavadas, hilos, remolino de seda
   drawProyGround(cx, cy);   // Proyector: tira de película, dominio
   drawVisorGround(cx, cy);   // Visor: el visor se abre
+  drawGbGround(cx, cy);   // Cazaespectros: trampa, cruzar los rayos
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2346,6 +2347,7 @@ function render() {
   drawEspinaAir(cx, cy);   // Espina: agujas que caen y fibras
   drawProyAir(cx, cy);   // Proyector: fotos, imágenes residuales, cristales
   drawVisorAir(cx, cy);   // Visor: destello del visor, rebotes con ángulos
+  drawGbAir(cx, cy);   // Cazaespectros: punta del rayo, ectoplasma, mochila
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

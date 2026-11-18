@@ -190,7 +190,7 @@ const EVO = {
   hermano: { sec: ['Intercambio', 6, 'Una palmada y apareces donde apuntas.', () => H.dash(300, 0, '#a16207')],
     ab: ['Mejor amigo', 'La palmada llama a un compañero 8 s.', () => H.clones(1, 8)],
     ult: ['Destello negro doble', 'El mejor amigo llega con una onda roja y negra enorme.', () => H.nova(200, 200, '#dc2626', 1)] },
-  cazaespectros: { sec: ['Trampa extra', 8, 'Una trampa donde apuntas que atrapa y daña.', () => H.zone(H.aim(300), 110, 40, 4, '#fde047', 3)],
+  cazaespectros: { sec: ['Trampa extra', 8, 'Una trampa donde apuntas que atrapa y daña.', () => { H.zone(H.aim(300), 110, 40, 4, '#fde047', 3); zones[zones.length - 1].fx = 'gbtrap'; }],
     ab: ['Bomba de limo', 'La trampa suelta además limo verde que frena.', () => H.zone(P, 140, 25, 5, '#84cc16', 1.5)],
     ult: ['Hombre de malvavisco', 'Al cruzar los rayos cae del cielo el hombre de malvavisco gigante donde apuntas y revienta en una explosión de nube pegajosa.', () => { const m = H.aim(450); zones.push({ type: 'mallow', x: m.x, y: m.y, r: 200, t: 0, life: 2.2, hit: false, dmg: 300 * P.wDmg }); H.say('¡Hombre de malvavisco!', '#f8fafc'); }] },
   conejo: { sec: ['¿Qué hay de nuevo, viejo?', 8, 'Despistas a todos los cercanos: se quedan quietos 1,5 s.', () => H.stun(200, 1.5, '#e5e7eb')],

@@ -1669,6 +1669,7 @@ function drawZone(z, cx, cy) {
   if (z.type === 'chaosSpin') { drawChaosSpin(z, x, y); return; }
   if (z.type === 'egg') { drawGuEgg(z, cx, cy); return; }
   if (z.type === 'pframe') { drawPframe(z, cx, cy); return; }
+  if (z.type === 'evoz' && z.fx === 'gbtrap') { drawGbTrap2(z, cx, cy); return; }
   if (z.type === 'evoz' && z.fx === 'pjframe') { drawPjBig(z, cx, cy); return; }
   if (z.type === 'spikes') { drawSilkTrap(z, cx, cy); return; }
   if (z.type === 'tornado' && z.fx === 'sonic') { drawSonicTornado(z, cx, cy); return; }

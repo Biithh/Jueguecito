@@ -15,7 +15,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Siguiente (pedido el 18-11-2026, en este orden)
 1. [x] Proyector (`proyector`) — Naoya (Jujutsu Kaisen)
 2. [x] Visor (`visor`) — Cíclope (X-Men)
-3. [ ] Cazaespectros (`cazaespectros`) — Cazafantasmas
+3. [x] Cazaespectros (`cazaespectros`) — Cazafantasmas
 4. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100)
 5. [ ] Forjadora (`forjadora`) — Linterna Verde
 
@@ -327,6 +327,22 @@ GIFs: `progreso/visor/` (disparo, rebote, doble, rayo).
 
 Puntos débiles: el rayo de la ulti sigue usando la forma ancha compartida; el rayo doble es corto y se ve poco; falta
 el gesto de llevarse la mano al visor.
+
+### Cazaespectros (`cazaespectros`, Cazafantasmas) — 18-11-2026
+Código: `js/41-cazaespectros.js`. Ganchos: `13-mapas.js` (trampa extra `evoz` con `fx: 'gbtrap'`),
+`09-evoluciones.js` (marca la trampa extra), capas en `14-aspecto.js`. La trampa normal (`gtrap`) conserva su dibujo
+y se le añaden humo, absorción y cierre.
+GIFs: `progreso/cazaespectros/` (protones, trampa, trampa2, cruzar).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Rayo de protones (boca y punta brillantes, arcos, ectoplasma, chispas, mochila con medidor) | 6 | 7,5 |
+| Trampa (humo al caer, apertura, luces que caen dentro, hilos a los atrapados, cierre con humo) | 6 | 8 |
+| Trampa extra (C) | 3 | 7,5 |
+| Cruzar los rayos (aviso, aura inestable, rayos, explosiones de ectoplasma) | 4 | 7,5 |
+
+Puntos débiles: el rayo cruzado es una masa muy blanca que tapa a los mobs de la punta; la mochila es diminuta;
+no hay segundo rayo que se cruce de verdad.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
