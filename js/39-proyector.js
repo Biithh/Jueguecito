@@ -44,10 +44,10 @@ function pjRunFx(Q, cx, cy) {
     const pts = Q.projPlan.pts, g = ctx; if (pts.length > 1) { g.strokeStyle = 'rgba(15,23,42,.7)'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x - cx, p.y - cy) : g.moveTo(p.x - cx, p.y - cy)); g.stroke(); g.strokeStyle = 'rgba(226,232,240,.8)'; g.lineWidth = 2; g.setLineDash([4, 6]); g.lineDashOffset = -game.t * 60; g.stroke(); g.setLineDash([]); }
   }
   if (Q.projRun) {
-    if (!st.run) { st.run = true; rkGlow(Q.x, Q.y, 60, 0.2, PJ_GOLD); }
-    if (game.t - (st.last || 0) > 1 / 24) { st.last = game.t; rfx({ k: 'pjghost', x: Q.x, y: Q.y, life: 0.35, a: Q.angle, r: Q.r }); }
+    if (!st.run) { st.run = true; st.n = 0; rkGlow(Q.x, Q.y, 60, 0.2, PJ_GOLD); rfx({ k: 'pjshutter', x: Q.x, y: Q.y, life: 0.3, r: 34, open: true }); }
+    if (game.t - (st.last || 0) > 1 / 24) { st.last = game.t; st.n = (st.n || 0) % 24 + 1; rfx({ k: 'pjghost', x: Q.x, y: Q.y, life: 0.45, a: Q.angle, r: Q.r, c: Q.c, n: st.n }); if (st.n % 3 === 0) rfx({ k: 'pjlines', x: Q.x, y: Q.y, life: 0.25, a: Math.atan2(Q.y - (st.py || Q.y), Q.x - (st.px || Q.x)) }); st.px = Q.x; st.py = Q.y; }
     for (const e of enemies) { if (e.dead || e._pjR === Q.projRun) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < (Q.r + e.r + 12) ** 2) { e._pjR = Q.projRun; rfx({ k: 'pjsnap', x: e.x, y: e.y, life: 0.2, r: e.r }); rkSparks(e.x, e.y, 4, 260, PJ_GOLD); } }
-  } else if (st.run) { st.run = false; rkRing(Q.x, Q.y, 10, 70, 0.3, 4, PJ_GOLD, 0); kjDust(Q.x, Q.y, 18, 0.5); }
+  } else if (st.run) { st.run = false; rkRing(Q.x, Q.y, 10, 90, 0.35, 5, PJ_GOLD, 0); rkGlow(Q.x, Q.y, 80, 0.2, '255,255,255'); kjDust(Q.x, Q.y, 18, 0.5); rfx({ k: 'pjshutter', x: Q.x, y: Q.y, life: 0.4, r: 46 }); game.shake = Math.max(game.shake, 4); for (const e of enemies) if (!e.dead && e._pjR && (e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < 300 * 300 && e._pjE !== e._pjR) { e._pjE = e._pjR; rfx({ k: 'pjsnap', x: e.x, y: e.y, life: 0.3, r: e.r }); rkSparks(e.x, e.y, 5, 260, PJ_CY); } }
 }
 
 // ---------------------------------------------------------------- fotograma lanzado (C): un panel gigante que cae y atrapa
@@ -67,6 +67,13 @@ function pjDomainFx(z, cx, cy) {
   g.strokeStyle = 'rgba(15,23,42,.85)'; g.lineWidth = 22; g.beginPath(); g.arc(x, y, R - 12, 0, TAU); g.stroke();
   g.fillStyle = '#e2e8f0'; for (let i = 0; i < n * 2; i++) { const a = rot + i * TAU / (n * 2); for (const d of [R - 20, R - 4]) { g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a); g.fillRect(-1.5, -3, 3, 6); g.restore(); } }
   g.strokeStyle = `rgba(${PJ_CY},.7)`; g.lineWidth = 1.5; for (let i = 0; i < n; i++) { const a = rot + i * TAU / n; g.beginPath(); g.moveTo(x + Math.cos(a) * (R - 18), y + Math.sin(a) * (R - 18)); g.lineTo(x + Math.cos(a) * (R - 6), y + Math.sin(a) * (R - 6)); g.stroke(); }
+  g.save(); g.beginPath(); g.arc(x, y, R - 24, 0, TAU); g.clip();
+  const tick = Math.floor(game.t * 24), rnd = i => { const v = Math.sin(tick * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+  g.globalAlpha = 0.06 + 0.05 * rnd(99); g.fillStyle = '#fde68a'; g.fillRect(x - R, y - R, R * 2, R * 2);   // parpadeo del proyector, cálido
+  g.globalAlpha = 0.5; g.strokeStyle = 'rgba(226,232,240,.55)'; g.lineWidth = 1; for (let i = 0; i < 3; i++) if (rnd(i) < 0.7) { const sx = x - R + rnd(i + 10) * R * 2; g.beginPath(); g.moveTo(sx, y - R); g.lineTo(sx + (rnd(i + 20) - 0.5) * 8, y + R); g.stroke(); }   // rayas de película vieja
+  g.fillStyle = 'rgba(15,23,42,.8)'; for (let i = 0; i < 10; i++) { const px = x - R + rnd(i + 30) * R * 2, py = y - R + rnd(i + 50) * R * 2; g.globalAlpha = 0.5; g.fillRect(px, py, 1 + rnd(i + 70) * 3, 1 + rnd(i + 80) * 3); }   // motas de polvo
+  const lb = y - R + ((game.t * 0.9) % 1) * R * 2; g.globalAlpha = 0.35; g.fillStyle = '#020617'; g.fillRect(x - R, lb, R * 2, 7); g.fillStyle = `rgba(${PJ_CY},.5)`; g.fillRect(x - R, lb + 7, R * 2, 1.5);   // línea de encuadre que baja
+  g.restore(); g.globalAlpha = 1;
   const fr = Math.floor(game.t * 24) % 24 + 1; g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#0f172a'; g.strokeText(`▶ ${fr}/24`, x, y - R + 40); g.fillStyle = `rgb(${PJ_GOLD})`; g.fillText(`▶ ${fr}/24`, x, y - R + 40);
 }
 
@@ -80,7 +87,24 @@ function drawProyAir(cx, cy) {
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'pjsnap') { const s = o.r * (1.4 + f * 0.8); g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.strokeRect(o.x - cx - s, o.y - cy - s * 1.15, s * 2, s * 2.3); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f); g.fillStyle = `rgb(${PJ_CY})`; g.fillRect(o.x - cx - s, o.y - cy - s * 1.15, s * 2, s * 2.3); g.globalCompositeOperation = 'source-over'; }
-    else if (o.k === 'pjghost') { g.globalAlpha = 0.5 * (1 - f); g.fillStyle = `rgb(${PJ_GOLD})`; g.beginPath(); g.arc(o.x - cx, o.y - cy, o.r, 0, TAU); g.fill(); g.strokeStyle = `rgb(${PJ_CY})`; g.lineWidth = 1.5; g.strokeRect(o.x - cx - o.r - 4, o.y - cy - o.r - 6, o.r * 2 + 8, o.r * 2 + 12); }
+    else if (o.k === 'pjghost') {   // imagen residual: Naoya de verdad, congelado dentro de un fotograma con su número
+      const x = o.x - cx, y = o.y - cy, w = o.r * 2 + 12, h = o.r * 2 + 18, al = 0.75 * (1 - f) * (1 - f);
+      g.globalAlpha = al * 0.8; g.fillStyle = 'rgba(15,23,42,.6)'; g.fillRect(x - w / 2 - 4, y - h / 2, w + 8, h); g.fillStyle = '#e2e8f0'; for (const sx of [x - w / 2 - 3, x + w / 2 + 1]) for (let i = 0; i < 4; i++) g.fillRect(sx, y - h / 2 + 2 + i * h / 4, 2, h / 4 - 3);
+      if (o.c) { g.globalAlpha = al * 0.85; drawAvatarRaw(o.c, x, y, o.a, {}); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.35; g.fillStyle = `rgb(${PJ_CY})`; g.fillRect(x - w / 2, y - h / 2, w, h); g.globalCompositeOperation = 'source-over'; }
+      g.globalAlpha = al; g.strokeStyle = `rgb(${PJ_CY})`; g.lineWidth = 1.5; g.strokeRect(x - w / 2, y - h / 2, w, h);
+      if (o.n) { g.font = '800 8px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillStyle = `rgb(${PJ_GOLD})`; g.fillText(o.n, x - w / 2 + 2, y + h / 2 - 2); }
+    }
+    else if (o.k === 'pjlines') {   // rayas de velocidad doradas detrás del salto
+      const x = o.x - cx, y = o.y - cy, ux = Math.cos(o.a), uy = Math.sin(o.a); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${PJ_GOLD})`; g.lineWidth = 2; g.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) { const ox = -uy * i * 7, oy = ux * i * 7, L = 30 + (2 - Math.abs(i)) * 14; g.beginPath(); g.moveTo(x + ox - ux * 8, y + oy - uy * 8); g.lineTo(x + ox - ux * (8 + L * (1 - f * 0.5)), y + oy - uy * (8 + L * (1 - f * 0.5))); g.stroke(); }
+    }
+    else if (o.k === 'pjshutter') {   // obturador de cámara: 6 láminas que se cierran (o se abren) con un «clic»
+      const x = o.x - cx, y = o.y - cy, R = o.r, p = o.open ? f : 1 - Math.abs(1 - f * 2), hole = R * (o.open ? 0.3 + 0.7 * f : 1 - p * 0.62);
+      g.save(); g.translate(x, y); g.globalAlpha = Math.min(1, (1 - f) * 2.5);
+      g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, Math.max(1, hole), 0, TAU, true); g.clip('evenodd');
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + game.t * 0.0 + p * 0.8; g.fillStyle = i % 2 ? '#1e293b' : '#334155'; g.beginPath(); g.moveTo(Math.cos(a) * hole, Math.sin(a) * hole); g.lineTo(Math.cos(a + 1.3) * R * 1.1, Math.sin(a + 1.3) * R * 1.1); g.lineTo(Math.cos(a + 0.2) * R * 1.1, Math.sin(a + 0.2) * R * 1.1); g.closePath(); g.fill(); g.strokeStyle = `rgba(${PJ_CY},.8)`; g.lineWidth = 1; g.stroke(); }
+      g.restore(); g.globalAlpha = Math.min(1, (1 - f) * 2.5); g.strokeStyle = `rgb(${PJ_GOLD})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    }
     else if (o.k === 'pjshard') { const x = o.x - cx, y = o.y - cy - o.z; g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); if (o.film) { g.fillStyle = '#1e293b'; g.fillRect(-o.s, -o.s * 0.5, o.s * 2, o.s); g.fillStyle = '#e2e8f0'; g.fillRect(-o.s * 0.6, -o.s * 0.35, 2, 2); g.fillRect(o.s * 0.3, -o.s * 0.35, 2, 2); } else { g.fillStyle = 'rgba(224,242,254,.85)'; g.strokeStyle = `rgb(${PJ_CY})`; g.lineWidth = 1; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(-o.s * 0.5, -o.s * 0.6); g.lineTo(-o.s * 0.3, o.s * 0.5); g.closePath(); g.fill(); g.stroke(); } g.restore(); }
   }
   g.globalAlpha = 1;

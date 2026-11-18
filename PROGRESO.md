@@ -14,7 +14,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 ## Siguiente (pedido el 18-11-2026, 2.ª lista, en este orden; el usuario permite cambiar habilidades y básico si se le ocurre algo mejor)
 1. [x] Duo (`duo`) — Duolingo
-2. [ ] Proyector (`proyector`) — Naoya (ya tiene módulo `39-proyector.js`; repasar lo flojo)
+2. [x] Proyector (`proyector`) — Naoya (repaso de lo flojo)
 3. [ ] Científico (`cientifico`) — Rick (Rick y Morty)
 4. [ ] Minero (`minero`) — Steve (Minecraft)
 5. [ ] Claude (`claude`)
@@ -334,6 +334,14 @@ GIFs: `progreso/proyector/` (golpes, proyeccion, fotograma, dominio).
 
 Puntos débiles: la tira del borde del dominio solo se ve cerca del borde; las imágenes residuales son círculos dorados
 (no la silueta de Naoya); el recorrido de la proyección es corto si el ratón no se mueve.
+
+**Repaso (18-11-2026, 2.ª lista)**: las imágenes residuales ya son la ficha de Naoya congelada dentro de un fotograma
+con perforaciones y su número (1…24), con rayas doradas de velocidad; al empezar y al terminar la proyección se abre
+y se cierra un obturador de cámara de 6 láminas (y los mobs atravesados sacan su foto); el dominio tiene aspecto de
+película antigua (parpadeo cálido, rayas, motas y una línea de encuadre que baja), todo determinista por fotograma.
+Notas: Proyección 7,5 → 8,5; Palacio de los fotogramas 7,5 → 8. Puntos débiles que siguen: el recorrido sigue siendo
+corto si el ratón no se mueve; el obturador tapa un instante parte de la ficha; los fotogramas del dominio flotan
+igual que antes.
 
 ### Visor (`visor`, Cíclope) — 18-11-2026
 Código: `js/40-visor.js`. Ganchos: `06-combate.js` (`vsShotFx` al disparar), `11-bucle.js` (`vsHit`),
