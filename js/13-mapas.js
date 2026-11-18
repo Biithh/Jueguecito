@@ -1668,6 +1668,8 @@ function drawZone(z, cx, cy) {
   if (z.type === 'dekuSmash') { drawDekuSmash(z, x, y); return; }
   if (z.type === 'chaosSpin') { drawChaosSpin(z, x, y); return; }
   if (z.type === 'egg') { drawGuEgg(z, cx, cy); return; }
+  if (z.type === 'pframe') { drawPframe(z, cx, cy); return; }
+  if (z.type === 'evoz' && z.fx === 'pjframe') { drawPjBig(z, cx, cy); return; }
   if (z.type === 'spikes') { drawSilkTrap(z, cx, cy); return; }
   if (z.type === 'tornado' && z.fx === 'sonic') { drawSonicTornado(z, cx, cy); return; }
   ctx.save();
@@ -2273,11 +2275,9 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.griever) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
   if (e.raptor) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
   if (e.lion) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
-  if (e.frameT > 0) {   // congelado dentro de un fotograma
-    ctx.save(); const w = r * 2.6, h = r * 3, g2 = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2); g2.addColorStop(0, 'rgba(224,242,254,.55)'); g2.addColorStop(0.5, 'rgba(125,211,252,.22)'); g2.addColorStop(1, 'rgba(186,230,253,.5)');
-    ctx.fillStyle = g2; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - w * 0.35, y + h * 0.3); ctx.lineTo(x + w * 0.1, y - h * 0.35); ctx.moveTo(x - w * 0.1, y + h * 0.38); ctx.lineTo(x + w * 0.3, y - h * 0.15); ctx.stroke(); ctx.restore();   // atrapado en un cristal
-  }
+  if (e.frameT > 0) pjFramed(e, x, y, r);   // congelado dentro de un fotograma (39-proyector.js)
+  else if (e.frames) pjPips(e, x, y, r);
+
   if (e.scared > 0) {   // asustado: se vuelve azul y tiembla
     ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = Math.floor(game.t * 6) % 2 && e.scared < 2 ? '#f8fafc' : '#1d4ed8'; circle(x, y, r + 1); ctx.fill();
     ctx.fillStyle = '#fde68a'; for (const s2 of [-1, 1]) { ctx.fillRect(x + s2 * r * 0.35 - 2, y - r * 0.25, 4, 4); }

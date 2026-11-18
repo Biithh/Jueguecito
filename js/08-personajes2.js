@@ -721,14 +721,14 @@ function blasterTick(dt) {
 function accelMult() { return 1 + (P.accel || 0) * 0.12; }
 function frameMark(e) {   // al tercer golpe se queda dentro de un fotograma; el siguiente lo rompe
   if (e.dead) return;
-  if (e.frameT > 0) { e.frameT = 0; damageEnemy(e, 60 * (P.shatterMult || 1) * P.wDmg * accelMult()); burst(e.x, e.y, '#bae6fd', 16, 260, 3); burst(e.x, e.y, '#f0f9ff', 8, 180, 2); rings.push({ x: e.x, y: e.y, r: 0, max: e.r + 30, t: 0, life: 0.25, color: '#7dd3fc' }); sfx('hit'); return; }
+  if (e.frameT > 0) { e.frameT = 0; pjShatter(e); damageEnemy(e, 60 * (P.shatterMult || 1) * P.wDmg * accelMult()); burst(e.x, e.y, '#bae6fd', 16, 260, 3); burst(e.x, e.y, '#f0f9ff', 8, 180, 2); rings.push({ x: e.x, y: e.y, r: 0, max: e.r + 30, t: 0, life: 0.25, color: '#7dd3fc' }); sfx('hit'); return; }
   e.frames = (e.frames || 0) + 1;
   if (e.frames >= (P.frameHits || 3)) { e.frames = 0; e.frameT = 1.5; stun(e, 1.5); addText(e.x, e.y - e.r - 12, '1/24', '#7dd3fc', 12, true, 0.6); }
 }
 function projHit() {
   const c = P.c, range = c.reach * P.reachMult;
   const hits = coneHit(range, c.arc, c.dmg * accelMult() * P.wDmg, c.knock, false);
-  hits.forEach(frameMark);
+  hits.forEach(frameMark); pjHitFx(hits);
   P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.14, style: 'punch', flip: P.swing, follow: true });
   stats.shots++; P.recoil = 1; sfx('punch');
   return true;

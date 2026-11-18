@@ -12,7 +12,14 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Modo de trabajo nuevo (18-11-2026)**: sin subagentes, una cosa cada vez elegida por el usuario, él revisa los GIFs
   (ver CLAUDE.md).
 
-## Siguiente (pedido por el usuario el 18-11-2026, en este orden)
+## Siguiente (pedido el 18-11-2026, en este orden)
+1. [x] Proyector (`proyector`) — Naoya (Jujutsu Kaisen)
+2. [ ] Visor (`visor`) — Cíclope (X-Men)
+3. [ ] Cazaespectros (`cazaespectros`) — Cazafantasmas
+4. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100)
+5. [ ] Forjadora (`forjadora`) — Linterna Verde
+
+## Hecho antes (lista anterior, completada)
 Mismo método que la Rockera, Kaiju o el Lich: un módulo `js/NN-<id>.js` por personaje, 3 rondas con hojas de
 contacto, un commit por personaje y los GIFs en `progreso/<id>/`. Plantillas de guion: `progreso/<id>/rondas/detalle.js`
 de los ya hechos (no se suben) y `herramientas/ejemplos/hoja4.py` para juntar hojas.
@@ -288,6 +295,22 @@ GIFs: `progreso/base/paseo.gif` y `progreso/base/estaciones.jpg`.
 
 Pendiente (no hecho): las estaciones en sí (gachapón, vitrina, ordenador…) siguen con su dibujo; la zona de pruebas
 sigue igual; no hay animaciones de «usar» ni de salir de cada estación.
+
+### Proyector (`proyector`, Naoya) — 18-11-2026
+Código: `js/39-proyector.js`. Ganchos: `13-mapas.js` (enemigo en fotograma → `pjFramed`, contador `pjPips`, zonas
+`pframe` y `evoz` con `fx: 'pjframe'`), `08-personajes2.js` (`pjHitFx` en cada golpe, `pjShatter` al romper el
+fotograma), `09-evoluciones.js` (marca el fotograma lanzado), capas en `14-aspecto.js`.
+GIFs: `progreso/proyector/` (golpes, proyeccion, fotograma, dominio).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Golpes (foto en cada golpe, contador de 3, congelado en celuloide, rotura en cristales y trozos de película) | 5 | 8 |
+| Proyección (tira de película del recorrido, imágenes residuales a 24 fps) | 3 | 7,5 |
+| Fotograma lanzado (C): panel gigante que cae, atrapa y estalla | 4 | 8 |
+| Palacio de los fotogramas (tira con perforaciones por el borde, contador ▶ n/24) | 6 | 7,5 |
+
+Puntos débiles: la tira del borde del dominio solo se ve cerca del borde; las imágenes residuales son círculos dorados
+(no la silueta de Naoya); el recorrido de la proyección es corto si el ratón no se mueve.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

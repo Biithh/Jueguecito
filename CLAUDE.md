@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -128,6 +128,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/36-caballerito.js` | Efectos del Caballerito / Hollow Knight (aguijón con tinta, alma vengativa con vacío, abismo descendente, danza) |
 | `js/37-espina.js` | Efectos de Espina / Hornet (telaraña de seda con agujas, hilo de seda y capullos, lluvia de agujas) |
 | `js/38-base.js` | Aspecto de la base: suelo de losas y caminos pre-dibujados (`LB_BAKE`), plataformas vivas, centro con runas, luciérnagas |
+| `js/39-proyector.js` | Efectos del Proyector / Naoya (fotogramas de celuloide, congelado y rotura, proyección a 24 fps, dominio) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -259,7 +260,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Caballerito | `caballerito` | Hollow Knight | Daño | Común | Alma vengativa | Danza de espadas | — |  |
 | Espina | `espina` | Hornet (Hollow Knight: Silksong) | Daño | Común | Trampa de pinchos | Lluvia de agujas | — |  |
 | Chef | `chef` |  | Apoyo | Común | Sartenazo | Gran banquete | — |  |
-| Forjadora | `forjadora` |  | Apoyo | Raro | Crear objeto | Martillo gigante | — |  |
+| Forjadora | `forjadora` | Linterna Verde | Apoyo | Raro | Crear objeto | Martillo gigante | — |  |
 | Titán | `titan` |  | Daño | Épico | Picado | Puñetazo devastador | — |  |
 | Jardinero | `jardinero` |  | Apoyo | Común | Silbato | Ejército de brotes | — |  |
 | Cazador | `cazador` |  | Daño | Común | Red | Modo cacería | — |  |
@@ -289,9 +290,9 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Paragón | `paragon` | Superman | Tanque | Épico | Visión térmica | Vuelo supersónico | — |  |
 | Arácnido | `aracnido` | Spider-Man | Daño | Raro | Balanceo | Red gigante | — |  |
 | Psíquico | `psiquico` | Mob | Daño | Raro | Telequinesis | Al 100 % | — |  |
-| Embaucador | `embaucador` | Reigen | Apoyo | Común | Labia | Reigen al 100 % | — |  |
+| Embaucador | `embaucador` | Reigen (Mob Psycho 100) | Apoyo | Común | Labia | Reigen al 100 % | — |  |
 | Cibernético | `cibernetico` |  | Daño | Raro | Implante | Sobrecarga | — |  |
-| Visor | `visor` |  | Daño | Raro | Rebote óptico | Ráfaga total | — |  |
+| Visor | `visor` | Cíclope (X-Men) | Daño | Raro | Rebote óptico | Ráfaga total | — |  |
 | Triple-T | `triplet` |  | Daño | Común | Tambor | ¡Despierta! | — |  |
 | Científico | `cientifico` |  | Daño | Raro | Portal | Dimensión verde | — |  |
 | Voltio | `voltio` |  | Daño | Raro | Hoja metálica | Megacarga | — |  |
@@ -314,7 +315,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Remolino | `remolino` | Crash | Daño | Raro | Caja de TNT | Supertornado | — |  |
 | Espartano | `espartano` | Kratos | Tanque | Épico | Lanzar / llamar el hacha | Furia espartana | — |  |
 | Hermano | `hermano` | Todo | Daño | Épico | Palmada | Mejor amigo | — |  |
-| Cazaespectros | `cazaespectros` |  | Apoyo | Raro | Trampa | Cruzar los rayos | — |  |
+| Cazaespectros | `cazaespectros` | Cazafantasmas | Apoyo | Raro | Trampa | Cruzar los rayos | — |  |
 | Coloso | `coloso` | Gigante de Hierro | Tanque | Legendario | Pisotón | Máquina de guerra | — |  |
 | Conejo | `conejo` |  | Daño | Raro | Túnel | Lluvia de yunques | — |  |
 | Aventurero | `aventurero` | Finn | Daño | Raro | Salto heroico | Espada de hierba | — |  |
@@ -333,7 +334,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Tusk | `tusk` | Johnny (Tusk) | Daño | Legendario | Ráfaga de uñas / Agujero | Rotación dorada / infinita | — |  |
 | Gyro | `gyro` | Gyro | Daño | Épico | Ondas de rotación | Ball Breaker | — |  |
 | Speed Blaster | `blaster` | Speed Blaster | Daño | Legendario | Blitz | Overdrive | — |  |
-| Proyector | `proyector` | Naoya | Daño | Legendario | Proyección | Palacio de los fotogramas | — | Dominio y fotogramas con clic derecho mantenido |
+| Proyector | `proyector` | Naoya (Jujutsu Kaisen) | Daño | Legendario | Proyección | Palacio de los fotogramas | — | Dominio y fotogramas con clic derecho mantenido |
 | Impostor | `impostor` | Among Us | Daño | Raro | Rejillas | Sabotaje | — |  |
 | Isaac | `isaac` | Isaac | Daño | Raro | Bomba | ¡Mamá! | — |  |
 | Thanos | `thanos` | Thanos | Tanque | Legendario | Poder de la gema | Chasquido | — | Recoge gemas repartidas por los mapas |
