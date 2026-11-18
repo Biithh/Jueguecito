@@ -2184,10 +2184,10 @@ function render() {
   drawNewMapFloor(cx, cy);
   drawBiomeDecor(cx, cy);
   drawAmbientGround(cx, cy);
-  if (curBiome === 'base') drawLobbyFloor(cx, cy);
+  if (curBiome === 'base') { lbFloor(cx, cy); drawLobbyFloor(cx, cy); }
   drawProps(cx, cy);
   drawMapWalls(cx, cy);
-  if (curBiome === 'base') drawLobby(cx, cy);
+  if (curBiome === 'base') { drawLobby(cx, cy); lbAir(cx, cy); }
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);

@@ -272,6 +272,23 @@ GIFs: `progreso/espina/` (ataque, trampa, hilo, agujas).
 Puntos débiles: los capullos del hilo de seda no se distinguen cuando los mobs quedan amontonados sobre ella; la
 aguja normal apenas cambió; la lluvia se pierde entre los números de daño.
 
+### La base (lobby) — 18-11-2026 (rediseño visual, primera pasada)
+Código: `js/38-base.js` + ganchos en `05-base.js` (`drawLobbyFloor` llama a `lbUnder`, `lbRoads`, `lbHub` y `lbPad`) y en
+`14-aspecto.js` (`lbFloor` antes del suelo de la base y `lbAir` después). La disposición y los caminos no cambian.
+Todo el suelo fijo (losas, luz de colores bajo cada estación, caminos y bordes de luz) se pre-dibuja una vez a 0,75 de
+resolución (`LB_BAKE.all`); en cada fotograma solo se copia el trozo visible y encima va lo que se mueve.
+GIFs: `progreso/base/paseo.gif` y `progreso/base/estaciones.jpg`.
+
+- Suelo de losas de piedra oscura con bisel, grano y vetas de energía (antes: tablero de cuadros grises).
+- Caminos de piedra con juntas y bordes de luz del color de cada estación, con pulsos que van del centro a cada sitio.
+- Plataformas vivas: aro segmentado que gira, marcas, onda que late y motas que suben; al acercarte giran más rápido,
+  brillan más y aparecen flechas que señalan la estación.
+- Centro con anillos de runas que giran y estrellitas; luciérnagas por toda la base.
+- Rendimiento: +2-4 ms por fotograma (dentro del ruido de la medición).
+
+Pendiente (no hecho): las estaciones en sí (gachapón, vitrina, ordenador…) siguen con su dibujo; la zona de pruebas
+sigue igual; no hay animaciones de «usar» ni de salir de cada estación.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

@@ -180,12 +180,12 @@ function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
 }
 function drawLobbyFloor(cx, cy) {
   ctx.save(); ctx.translate(-cx, -cy);
+  lbUnder();   // luz de color bajo cada estación (38-base.js)
   // alfombra central y caminos hacia cada zona
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const roads = () => { for (const k of ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y); ctx.stroke(); }   // un camino recto a cada zona, sin cruces
     ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(ARENA.x + 40, 800); ctx.stroke(); };   // y uno recto a la entrada de la zona de pruebas
-  ctx.strokeStyle = '#11151c'; ctx.lineWidth = 92; roads(); ctx.strokeStyle = '#56607a'; ctx.lineWidth = 78; roads(); ctx.strokeStyle = '#6b7690'; ctx.lineWidth = 62; roads();
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3; ctx.setLineDash([18, 22]); roads(); ctx.setLineDash([]);
+  lbRoads(roads);   // caminos de piedra con luces y pulsos (38-base.js)
   // camino a la batalla: flechas naranjas que se mueven hacia el portal
   { const S = LOBBY.start; ctx.strokeStyle = 'rgba(249,115,22,.5)'; ctx.lineWidth = 62; ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(S.x, S.y); ctx.stroke();
     ctx.fillStyle = 'rgba(255,237,213,.9)'; for (let k = 0; k < 6; k++) { const f = ((game.t * 0.35 + k / 6) % 1), y = 700 - f * (700 - S.y - 90); ctx.globalAlpha = Math.sin(f * Math.PI); ctx.beginPath(); ctx.moveTo(800, y - 14); ctx.lineTo(820, y + 10); ctx.lineTo(800, y + 2); ctx.lineTo(780, y + 10); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; }
@@ -194,11 +194,12 @@ function drawLobbyFloor(cx, cy) {
   ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.font = 'bold 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASEDIO', 800, 800);
+  lbHub();
   for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ach', 'syn', 'gacha']) {   // cada sitio, sobre una plataforma de su color
     const s2 = LOBBY[k], R = k === 'net' ? 100 : k === 'start' ? 135 : k === 'syn' || k === 'ach' ? 95 : k === 'gacha' ? 115 : 125;
     ctx.fillStyle = '#11151c'; ctx.beginPath(); ctx.arc(s2.x, s2.y + 6, R + 8, 0, TAU); ctx.fill();
     const pg = ctx.createRadialGradient(s2.x, s2.y, R * 0.2, s2.x, s2.y, R); pg.addColorStop(0, s2.col + '66'); pg.addColorStop(1, s2.col + '2e'); ctx.fillStyle = '#2a3140'; ctx.beginPath(); ctx.arc(s2.x, s2.y, R, 0, TAU); ctx.fill(); ctx.fillStyle = pg; ctx.fill();
-    ctx.strokeStyle = s2.col; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = s2.col + '88'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(s2.x, s2.y, R - 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.strokeStyle = s2.col; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = s2.col + '88'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(s2.x, s2.y, R - 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); lbPad(s2, R, k); }
   // arena de pruebas: todo el suelo de arena rastrillada
   ctx.save(); ctx.translate(AR_DX, AR_DY);
   { const ax = 990, ay = 290 + 18, aw = 590 - 18, ah = 590 - 36;
