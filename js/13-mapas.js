@@ -1973,6 +1973,7 @@ function drawZone(z, cx, cy) {
     ctx.beginPath();
     for (let k = -z.r; k <= z.r; k += 18) { ctx.moveTo(x + k - z.r, y - z.r); ctx.lineTo(x + k + z.r, y + z.r); ctx.moveTo(x + k + z.r, y - z.r); ctx.lineTo(x + k - z.r, y + z.r); }
     ctx.stroke(); ctx.restore();
+  } else if (z.type === 'rad' && z.fx === 'kaiju') { drawRadZone(z, cx, cy);
   } else if (z.type === 'rad') {
     ctx.globalAlpha = (0.14 + 0.06 * Math.sin(z.t * 6)) * fade; ctx.fillStyle = z.fire ? '#f97316' : '#a3e635'; circle(x, y, z.r); ctx.fill();
     if (z.fire) { ctx.globalAlpha = 0.6 * fade; for (let k = 0; k < 10; k++) { const aa = k * TAU / 10 + z.t * 2; ctx.fillStyle = k % 2 ? '#fde047' : '#ef4444'; circle(x + Math.cos(aa) * z.r * 0.9, y + Math.sin(aa) * z.r * 0.9, 6 + Math.sin(z.t * 9 + k) * 3); ctx.fill(); } ctx.restore(); return; }

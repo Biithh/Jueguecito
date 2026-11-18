@@ -293,17 +293,14 @@ function useUlt() {
       game.shake = 18;
     });
   } else if (id === 'kaiju') {
-    game.flash = 0.7; game.shake = 22;
-    rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH) * 0.9, t: 0, life: 0.9, color: '#fef08a' });
-    rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH) * 0.6, t: 0, life: 1.2, color: '#f87171' });
-    burst(P.x, P.y, '#fde68a', 60, 700, 6);
+    game.flash = 0.45; game.shake = 22;   // la bola de fuego, el hongo y las ondas se dibujan en 25-kaiju.js
     for (const e of enemies) {
       if (e.dead || !onScreen(e, 60)) continue;
       damageEnemy(e, e.type === 'jefe' ? e.maxHp * 0.12 : 220, e.type === 'jefe');
       if (!e.dead) applyDot(e, 25, 8, '#a3e635');
     }
     ebullets.length = 0;
-    zones.push({ type: 'rad', x: P.x, y: P.y, r: 230, t: 0, life: 10, tick: 0, dps: 35, follow: true });
+    zones.push({ type: 'rad', x: P.x, y: P.y, r: 230, t: 0, life: 10, tick: 0, dps: 35, follow: true, fx: 'kaiju' });
     P.redMode = Math.max(P.redMode, 12);
     sfx('nuke');
   } else if (id === 'rockera') {

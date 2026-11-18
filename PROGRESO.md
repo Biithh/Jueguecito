@@ -41,6 +41,27 @@ Puntos débiles que quedan (sinceros):
 
 Propuesta (no aplicada): la descripción del Amplificador dice «aturde», pero en el código solo frena (50 %) y daña.
 
+### Kaiju (`kaiju`) — 18-11-2026
+Código: `js/25-kaiju.js` (usa el motor `RFX` de la Rockera para chispas/humo/escombros y su propia lista `KFX` para lo
+que queda en el suelo, la bola de fuego y el hongo). Ganchos: `14-aspecto.js` (zarpazo `kaiju` en azul atómico +
+`kjClawFx`, `kjBeamFx` tras el rayo, capas), `13-mapas.js` (zona `rad` con `fx: 'kaiju'`), `07-ultis.js` (quitados
+los aros planos; `game.flash` 0,7 → 0,45 para no quemar la pantalla en blanco), `09-evoluciones.js` (`P.kjTail`).
+GIFs: `progreso/kaiju/` (zarpazo, coletazo, rayo, ulti).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Zarpazo | 5 | 6,5 | 7 | 8,5 | pendiente |
+| Rayo atómico (carga + rayo + suelo fundido + impactos) | 6 | 7 | 7,5 | 8,5 | pendiente |
+| Coletazo (C) | 4 | 6,5 | 7,5 | 8,5 | pendiente |
+| Explosión atómica (pulso, bola de fuego, hongo, cráter) | 4 | 7 | 8 | 9 | pendiente |
+| Aura radiactiva y modo rojo | 3 | 7 | 8 | 8,5 | pendiente |
+| Rendimiento | — | — | — | 9 (pico +8 ms con 16 mobs) | — |
+
+Puntos débiles que quedan: la ficha del Kaiju sigue siendo pequeña y sus placas solo se iluminan con el rayo; la ulti
+no tiene anticipación propia (las placas no se cargan antes del pulso); el hongo visto desde arriba se lee más como
+humo oscuro que como hongo; los golpes del zarpazo quedan algo tapados por el parpadeo blanco del mob (sistema
+compartido); el rayo solo dibuja la espiral para el jugador local (como ya pasaba con el rayo).
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

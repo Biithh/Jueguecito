@@ -1481,7 +1481,8 @@ function drawWeapFx(fx, s, x, y, f) {
   }
   if (fx === 'kaiju') {   // zarpazo enorme: tres surcos gruesos con brillo naranja
     ctx.globalAlpha = 1 - f;
-    for (let k = 0; k < 3; k++) { const r = R * (0.55 + k * 0.17); ctx.globalCompositeOperation = 'lighter'; arcPath(r, 11, 'rgba(249,115,22,.35)'); ctx.globalCompositeOperation = 'source-over'; arcPath(r, 4.5, k === 1 ? '#fef3c7' : '#fdba74'); }
+    for (let k = 0; k < 3; k++) { const r = R * (0.55 + k * 0.17); ctx.globalCompositeOperation = 'lighter'; arcPath(r, 11, 'rgba(96,165,250,.42)'); ctx.globalCompositeOperation = 'source-over'; arcPath(r, 4.5, k === 1 ? '#eff6ff' : '#93c5fd'); }
+    kjClawFx(s, x, y, f, R);
     return true;
   }
   if (fx === 'xeno') {   // alienígena: un golpe sí y otro no es la cola, una estocada negra con punta; si no, garras con gotas de ácido
@@ -2180,6 +2181,7 @@ function render() {
   drawPortal(cx, cy);
   for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
   drawRockGround(cx, cy);   // Rockera: escenario, pentagrama, ondas
+  drawKaijuGround(cx, cy);   // Kaiju: surcos, suelo fundido, cráter, coletazo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2303,6 +2305,7 @@ function render() {
   drawHazards(cx, cy, true);
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti
+  drawKaijuAir(cx, cy);   // Kaiju: polvo, bola de fuego y hongo
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2548,6 +2551,7 @@ function drawPlayerUnder(cx, cy) {
     if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
+    if (P.c.id === 'kaiju' && !b.twin) kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora

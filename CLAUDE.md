@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -114,6 +114,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/22-reyhielo.js` | Rey Hielo y **motor de efectos de hielo** (ver `NOTAS-REY-HIELO.md`) |
 | `js/23-laboratorio.js` | Modo Laboratorio (panel para poner enemigos y jefes) |
 | `js/24-rockera.js` | Efectos de la Rockera (rasgueo, notas del solo, amplificador, «Concierto final») con su motor de partículas `RFX` |
+| `js/25-kaiju.js` | Efectos de Kaiju (zarpazo, rayo atómico, coletazo, explosión atómica, aura radiactiva) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

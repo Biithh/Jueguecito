@@ -58,7 +58,7 @@ const H = {
 };
 // [nombre, descripción, efecto] · la segunda habilidad lleva además su tiempo de espera
 const EVO = {
-  kaiju: { sec: ['Coletazo', 5, 'Un coletazo giratorio que golpea y aturde a todos alrededor.', () => H.nova(150, 70, '#22d3ee', 0.5)],
+  kaiju: { sec: ['Coletazo', 5, 'Un coletazo giratorio que golpea y aturde a todos alrededor.', () => { H.nova(150, 70, '#22d3ee', 0.5); P.kjTail = game.t; }],
     ab: ['Aliento radiactivo', 'El rayo atómico deja el suelo radiactivo donde apuntas.', () => H.zone(H.aim(300), 120, 50, 4, '#22d3ee')],
     ult: ['Rey de los monstruos', 'La explosión atómica te cura un 30 % y te deja 8 s con +50 % de daño.', () => { H.heal(0.3); H.buff('Dmg', 8, '¡Rey de los monstruos!'); }] },
   sombra: { sec: ['Batgancho', 5, 'Te lanzas con el gancho donde apuntas golpeando a quien atraviesas.', () => H.dash(320, 35, '#a5b4fc')],
