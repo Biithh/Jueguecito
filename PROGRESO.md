@@ -18,7 +18,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 3. [x] Científico (`cientifico`) — Rick (Rick y Morty)
 4. [x] Minero (`minero`) — Steve (Minecraft)
 5. [x] Claude (`claude`)
-6. [ ] ChatGPT (`chatgpt`)
+6. [x] ChatGPT (`chatgpt`)
 7. [ ] Kai (`kai`) — Ninjago
 8. [ ] Zane (`zane`) — Ninjago
 9. [ ] Jay (`jay`) — Ninjago
@@ -591,6 +591,23 @@ GIFs: `progreso/claude/` (ataque, busqueda, codigo, editar, artefacto, segunda, 
 Puntos débiles: los rayos de «Ejecutar código» siguen siendo los genéricos azules (no pegan con la paleta); la torreta
 del artefacto es la del Ingeniero; las tarjetas tienen texto pequeño a escala de móvil; la ulti no tiene un momento de
 «estallido» final fuerte.
+
+### ChatGPT (`chatgpt`) — 18-11-2026
+Código: `js/55-chatgpt.js`. Ganchos: `14-aspecto.js` (bala `plasma` de ChatGPT → `drawGptTok`, capas), `11-bucle.js`
+(`gtHit`), `06-combate.js` (`gtHalluFx`), `09-evoluciones.js` (C: la imagen se genera y la explosión llega a los 0,45 s,
+justo cuando estalla el lienzo; mismo daño y radio; quitados los aros genéricos del modo voz).
+GIFs: `progreso/chatgpt/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ráfagas (básico): «tokens» (la, de, ¡Claro!…) en chips oscuros con borde verde y estela; al chocar, cursor «▍» que parpadea y chispitas | 4 | 7,5 |
+| Alucinación: al aparecer, interferencias y «?»; mientras duran, colores separados, franjas desplazadas y el aviso «Puede cometer errores»; al acabarse se deshacen en píxeles | 3 | 7,5 |
+| Generar imagen (C): lienzo que se genera de arriba abajo con barra y «Creando imagen…», y estalla en teselas de colores | 3 | 8 |
+| Modo voz (ulti): esfera azul y blanca que respira y late con cada golpe de voz, ecualizador de 40 barras alrededor, ondas con forma de onda de sonido y alcance marcado | 3 | 8 |
+| Rendimiento | — | sin subida medible con 12 mobs |
+
+Puntos débiles: con 7 disparos por segundo los chips de texto se amontonan delante del mob; las alucinaciones siguen
+siendo copias exactas por debajo del efecto; la esfera tapa en parte la ficha durante el modo voz.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

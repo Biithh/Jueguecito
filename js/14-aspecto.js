@@ -1852,6 +1852,7 @@ function drawBullet(b, cx, cy) {
     case 'ki':
     case 'plasma':
       if (b.ard) { drawArBall(b, x, y); break; }
+      if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -2227,6 +2228,7 @@ function render() {
   drawCkGround(cx, cy);   // Científico: charcos de baba
   drawMineroGround(cx, cy);   // Minero: cráteres de la TNT
   drawClaudeGround(cx, cy);   // Claude: mandala del pensamiento extendido
+  drawGptGround(cx, cy);   // ChatGPT: ecualizador del modo voz
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2379,6 +2381,7 @@ function render() {
   drawCkAir(cx, cy);   // Científico: gotas, mobs absorbidos, portales de salida, escombros
   drawMineroAir(cx, cy);   // Minero: cubos, críticos, barrido, experiencia, humo, logro
   drawClaudeAir(cx, cy);   // Claude: tarjetas de herramientas, código, diff, plan, pensamientos
+  drawGptAir(cx, cy);   // ChatGPT: alucinaciones, cursor, imagen generada, esfera de voz
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
