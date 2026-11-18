@@ -14,7 +14,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 ## Siguiente (pedido el 18-11-2026, en este orden; el usuario permite cambiar el básico o algún ataque si queda mejor)
 1. [x] Coloso (`coloso`) — Gigante de Hierro
-2. [ ] Boxeador (`boxeador`) — Itadori
+2. [x] Boxeador (`boxeador`) — Itadori
 3. [ ] Prodigio (`prodigio`) — Deku
 4. [ ] Lúcio (`ritmo`)
 5. [ ] Brigitte (`escudera`)
@@ -398,6 +398,22 @@ GIFs: `progreso/coloso/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: los rayos azules de las descargas de la ulti (ya existían) dominan la escena; la ficha no cambia de
 forma al transformarse.
+
+### Boxeador (`boxeador`, Itadori) — 18-11-2026
+Código: `js/45-boxeador.js`. Ganchos: `14-aspecto.js` (`bxPunchFx` en el tajo `punch`; capas), `06-combate.js`
+(`bxBlackFlashFx` en `blackFlash`, sustituye al aro plano), `09-evoluciones.js` (`bxDivergentFx`), `11-bucle.js`
+(`bxCutHit`).
+GIFs: `progreso/boxeador/` (ataque, habilidad = Destello oscuro, segunda = Puño divergente, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puñetazos (golpe y energía maldita azul que llega tarde) | 5 | 7 |
+| Destello oscuro (rayos negros con borde rojo, distorsión, «黒閃», pantalla oscura, grietas) | 6 | 8,5 |
+| Puño divergente (C) (golpe y explosión azul con retraso, llamas azules) | 4 | 8 |
+| Forma maldita (aura roja, llamas negras, marcas de Sukuna, cortes que marcan el suelo) | 5 | 7,5 |
+
+Puntos débiles: las marcas de Sukuna son muy pequeñas a escala de ficha; los cortes de la forma maldita mantienen el
+dibujo antiguo.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

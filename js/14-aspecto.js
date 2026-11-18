@@ -1608,6 +1608,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'arrendajo') arPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'mapache') mpPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'coloso') coPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
@@ -2214,6 +2215,7 @@ function render() {
   drawRgGround(cx, cy);   // Embaucador: confundidos, Reigen al 100 %
   drawGlGround(cx, cy);   // Forjadora: jaula, símbolo estampado
   drawColosoGround(cx, cy);   // Coloso: máquina de guerra
+  drawBoxGround(cx, cy);   // Boxeador: forma maldita
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2356,6 +2358,7 @@ function render() {
   drawRgAir(cx, cy);   // Embaucador: sal, bocadillos, tarjetas, contador
   drawGlAir(cx, cy);   // Forjadora: construcciones de luz
   drawColosoAir(cx, cy);   // Coloso: placas y ojos rojos
+  drawBoxAir(cx, cy);   // Boxeador: Destello oscuro, energía maldita, marcas
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

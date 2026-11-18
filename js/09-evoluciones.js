@@ -91,7 +91,7 @@ const EVO = {
   prodigio: { sec: ['Smash de aire', 6, '3 ondas de aire enormes que atraviesan.', () => H.volley(3, 70, '#a3e635', 'air', 0.4, 800, { hitsLeft: 5, r: 14 })],
     ab: ['Full Cowl', 'El golpe al 100 % te envuelve en rayos verdes: 5 s más rápido.', () => H.buff('Spd', 5, 'Full Cowl')],
     ult: ['Plus Ultra', 'El golpe definitivo suelta además una onda gigante a tu alrededor.', () => H.nova(320, 200, '#86efac', 1.2)] },
-  boxeador: { sec: ['Puño divergente', 5, 'Un golpe con retraso que explota en el enemigo más cercano.', () => H.boom(H.near(200), 90, 110, '#3b82f6')],
+  boxeador: { sec: ['Puño divergente', 5, 'Un golpe con retraso que explota en el enemigo más cercano.', () => { const t = H.near(200); bxDivergentFx(t); H.boom(t, 90, 110, '#3b82f6'); }],
     ab: ['Destello negro', 'El destello oscuro suelta una onda roja y negra.', () => H.nova(130, 60, '#dc2626', 0.4)],
     ult: ['Desmantelar', 'La forma maldita empieza con 16 cortes en todas direcciones.', () => H.ring(16, 60, '#ef4444', 'cut', 800, { hitsLeft: 4 })] },
   explorador: { sec: ['Bomba', 6, 'Lanzas una bomba azul donde apuntas.', () => H.boom(H.aim(320), 120, 110, '#3b82f6')],

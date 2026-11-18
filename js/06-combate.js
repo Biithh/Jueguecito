@@ -179,7 +179,7 @@ function blackFlash(hit, dmg) {
     for (let i = 0; i < 6; i++) { pts.push({ x: px, y: py }); px += Math.cos(a0 + rand(-0.7, 0.7)) * 18; py += Math.sin(a0 + rand(-0.7, 0.7)) * 18; }
     bolts.push({ pts, t: 0, life: 0.3, dark: true });
   }
-  rings.push({ x, y, r: 0, max: 70, t: 0, life: 0.25, color: '#ef4444' });
+  bxBlackFlashFx(hit);
   addText(P.x, P.y - 40, '¡DESTELLO OSCURO!', '#ef4444', 18, true, 0.8);
   game.shake = Math.max(game.shake, 9);
   if (P.flashRush) P.rushBuff = 2;
