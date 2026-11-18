@@ -19,7 +19,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 4. [x] Lúcio (`ritmo`)
 5. [x] Brigitte (`escudera`)
 6. [x] Paragón (`paragon`) — Superman
-7. [ ] Broly (`broly`)
+7. [x] Broly (`broly`)
 
 ## Hecho antes (lista anterior, completada)
 1. [x] Proyector (`proyector`) — Naoya (Jujutsu Kaisen)
@@ -477,6 +477,21 @@ GIFs: `progreso/paragon/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: la C apenas ha cambiado; los aros blancos antiguos del vuelo siguen siendo planos; la ficha no se
 eleva de verdad durante el vuelo.
+
+### Broly (`broly`) — 18-11-2026
+Código: `js/50-broly.js`. Ganchos: `14-aspecto.js` (`blPunchFx` en el tajo `punch`, `blBeamFx` tras el rayo de la
+boca, capas). La embestida se detecta por `P.dash.charge`, la furia por `P.rage` y la ulti por `P.lssj`.
+GIFs: `progreso/broly/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puñetazos (chispas verdes, rocas, grietas que crecen con la furia) | 5 | 7,5 |
+| Embestida (cometa de ki, surco verde, polvo; al llegar onda, grietas y rocas) | 5 | 8 |
+| Rayo de la boca (C) (punta que estalla, rocas, polvo, suelo quemado) | 6 | 7,5 |
+| Furia (pasiva: aura de llamas que crece con la barra) | 3 | 7,5 |
+| Súper saiyan legendario (explosión de ki, grietas enormes, aura gigante con llamas y rayos, rocas que se levantan) | 5 | 8,5 |
+
+Puntos débiles: la ficha no cambia de pelo ni de tamaño; la explosión inicial reutiliza los aros antiguos.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

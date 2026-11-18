@@ -1611,6 +1611,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'coloso') coPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'escudera') { brFlailFx(s, x, y, f); ctx.restore(); return; }
@@ -2224,6 +2225,7 @@ function render() {
   drawLucioGround(cx, cy);   // Lúcio: ecualizador de la canción
   drawBrGround(cx, cy);   // Brigitte: escudo, aura de reagrupar
   drawPgGround(cx, cy);   // Paragón: vuelo supersónico
+  drawBrolyGround(cx, cy);   // Broly: aura de furia, súper saiyan legendario, embestida
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2371,6 +2373,7 @@ function render() {
   drawLucioAir(cx, cy);   // Lúcio: notas, disco, escudo de la barrera
   drawBrAir(cx, cy);   // Brigitte: curas, chispas, estandarte
   drawPgAir(cx, cy);   // Paragón: estampidos, vaho, capa
+  drawBrolyAir(cx, cy);   // Broly: estela de ki y rocas que se levantan
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2617,6 +2620,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
     if (P.c.id === 'paragon' && b.twin) pgHeatFx(P, b, cx, cy);
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora
