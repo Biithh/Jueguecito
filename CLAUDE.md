@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -129,6 +129,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/37-espina.js` | Efectos de Espina / Hornet (telaraña de seda con agujas, hilo de seda y capullos, lluvia de agujas) |
 | `js/38-base.js` | Aspecto de la base: suelo de losas y caminos pre-dibujados (`LB_BAKE`), plataformas vivas, centro con runas, luciérnagas |
 | `js/39-proyector.js` | Efectos del Proyector / Naoya (fotogramas de celuloide, congelado y rotura, proyección a 24 fps, dominio) |
+| `js/40-visor.js` | Efectos del Visor / Cíclope (destello del visor, golpes de fuerza, rebotes con ángulos, ráfaga total) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

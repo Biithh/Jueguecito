@@ -241,7 +241,7 @@ Object.assign(EVO, {
   topo: { sec: ['Trampa de túnel', 7, 'Abres un agujero donde apuntas: los que caen se quedan atrapados.', () => H.zone(H.aim(300), 100, 35, 5, '#78350f', 2)], ab: ['Montaña de tierra', 'Al excavar o salir, la tierra empuja y aturde alrededor.', () => H.nova(140, 40, '#a16207', 0.6)] },
   psiquico: { sec: ['Barrera psíquica', 9, 'Una barrera mental te hace invulnerable 2,5 s.', () => { H.shield(2.5); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.4, color: '#c084fc' }); }], ab: ['Telequinesis lejana', 'También atraes a los enemigos de donde apuntas.', () => H.pull(H.aim(350), 220, 0.6)] },
   embaucador: { sec: ['Patada especial', 6, 'Una patada voladora "especial" hacia donde apuntas.', () => H.dash(200, 70, '#f9a8d4')], ab: ['Masaje relajante', 'Tras soltar el discurso te curas un 12 %.', () => H.heal(0.12)] },
-  visor: { sec: ['Rayo doble', 6, 'Dos rayos ópticos rapidísimos que lo atraviesan todo.', () => H.volley(2, 50, '#ef4444', 'laser', 0.12, 1600, { hitsLeft: 99, life: 0.5, r: 8 })], ab: ['Rebote múltiple', 'El rebote suelta 6 rayos más en todas direcciones.', () => H.ring(6, 30, '#fca5a5', 'laser')] },
+  visor: { sec: ['Rayo doble', 6, 'Dos rayos ópticos rapidísimos que lo atraviesan todo.', () => { H.volley(2, 50, '#ef4444', 'laser', 0.12, 1600, { hitsLeft: 99, life: 0.5, r: 8 }); vsVisorFlash(P, 1); }], ab: ['Rebote múltiple', 'El rebote suelta 6 rayos más en todas direcciones.', () => H.ring(6, 30, '#fca5a5', 'laser')] },
   triplet: { sec: ['Home run', 6, 'Un batazo que lanza un golpe enorme que atraviesa y empuja muy lejos.', () => H.volley(1, 90, '#a16207', 'fist', 0, 700, { r: 18, hitsLeft: 99, knock: 60 })], ab: ['Ritmo', 'El tambor te da 4 s de ataque más rápido.', () => H.buff('Rate', 4, '¡Ritmo!')] },
   giro: { sec: ['Yoyó bomba', 6, 'Lanzas un yoyó que explota al chocar.', () => H.volley(1, 50, '#94a3b8', 'sawblade', 0, 600, { boom: { r: 100, k: 1 }, r: 12 })], ab: ['Órbita doble', 'La órbita suelta 8 cuchillas en todas direcciones.', () => H.ring(8, 25, '#cbd5e1', 'sawblade')] },
   segador: { sec: ['Guadaña lanzada', 7, 'Lanzas un tajo morado enorme que lo atraviesa todo.', () => H.volley(1, 80, '#a855f7', 'swordbeam', 0, 650, { r: 30, hitsLeft: 99, life: 0.8 })], ab: ['Robar almas', 'La siega te cura un 8 %.', () => H.heal(0.08)] },
@@ -745,15 +745,16 @@ function visorBeam() {
 }
 // Visor: rayo que rebota de enemigo en enemigo
 function opticBounce() {
-  const hit = [], n = 7 + (P.bounceExtra || 0);
+  const hit = [], n = 7 + (P.bounceExtra || 0), vsPts = [{ x: P.x, y: P.y }];
   let x = P.x, y = P.y, e = nearestEnemy(P.x + Math.cos(P.angle) * 150, P.y + Math.sin(P.angle) * 150, 500);
   for (let i = 0; i < n && e; i++) {
     hit.push(e);
     bolts.push({ pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.25, red: true });
-    damageEnemy(e, 40 * P.wDmg);
+    damageEnemy(e, 40 * P.wDmg); vsPts.push({ x: e.x, y: e.y });
     x = e.x; y = e.y;
     e = nearestEnemy(x, y, 320, hit);
   }
+  if (vsPts.length > 1) vsBounceFx(vsPts); vsVisorFlash(P, 0.6);
 }
 // Triple-T: cada tercer golpe es un ¡TUN!
 function batSwing() {

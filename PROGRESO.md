@@ -14,7 +14,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 ## Siguiente (pedido el 18-11-2026, en este orden)
 1. [x] Proyector (`proyector`) — Naoya (Jujutsu Kaisen)
-2. [ ] Visor (`visor`) — Cíclope (X-Men)
+2. [x] Visor (`visor`) — Cíclope (X-Men)
 3. [ ] Cazaespectros (`cazaespectros`) — Cazafantasmas
 4. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100)
 5. [ ] Forjadora (`forjadora`) — Linterna Verde
@@ -311,6 +311,22 @@ GIFs: `progreso/proyector/` (golpes, proyeccion, fotograma, dominio).
 
 Puntos débiles: la tira del borde del dominio solo se ve cerca del borde; las imágenes residuales son círculos dorados
 (no la silueta de Naoya); el recorrido de la proyección es corto si el ratón no se mueve.
+
+### Visor (`visor`, Cíclope) — 18-11-2026
+Código: `js/40-visor.js`. Ganchos: `06-combate.js` (`vsShotFx` al disparar), `11-bucle.js` (`vsHit`),
+`09-evoluciones.js` (`opticBounce` guarda los puntos y llama a `vsBounceFx`; destello en el rayo doble),
+`14-aspecto.js` (`vsBeamFx` tras el rayo, capas).
+GIFs: `progreso/visor/` (disparo, rebote, doble, rayo).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Disparo (destello del visor, golpe de fuerza con polvo empujado) | 5 | 7,5 |
+| Rebote óptico (trayectoria, ángulo calculado en cada rebote, ondas) | 5 | 8 |
+| Rayo doble (C) | 4 | 7 |
+| Ráfaga total (el visor se abre con luz que se escapa; ondas de choque por el rayo, surco y polvo apartado) | 6 | 8 |
+
+Puntos débiles: el rayo de la ulti sigue usando la forma ancha compartida; el rayo doble es corto y se ve poco; falta
+el gesto de llevarse la mano al visor.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

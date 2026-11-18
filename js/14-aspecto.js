@@ -2207,6 +2207,7 @@ function render() {
   drawCabGround(cx, cy);   // Caballerito: estela del alma, abismo, danza
   drawEspinaGround(cx, cy);   // Espina: agujas clavadas, hilos, remolino de seda
   drawProyGround(cx, cy);   // Proyector: tira de película, dominio
+  drawVisorGround(cx, cy);   // Visor: el visor se abre
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2344,6 +2345,7 @@ function render() {
   drawCabAir(cx, cy);   // Caballerito: tinta, almas, zarcillos de vacío
   drawEspinaAir(cx, cy);   // Espina: agujas que caen y fibras
   drawProyAir(cx, cy);   // Proyector: fotos, imágenes residuales, cristales
+  drawVisorAir(cx, cy);   // Visor: destello del visor, rebotes con ángulos
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2587,6 +2589,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'kaiju' && !b.twin) kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.c.id === 'mechakaiju' && !b.twin) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora
