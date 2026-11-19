@@ -449,7 +449,7 @@ function abilityBody() {
   else if (id === 'kai') { const sx = P.x, sy = P.y; kaDashFx(P); H.dash(260 * (P.trailPow || 1), 50, '#f97316'); for (let k = 0; k <= 6; k++) { const f = k / 6; zones.push({ type: 'trail', x: sx + (P.x - sx) * f, y: sy + (P.y - sy) * f, r: 30, t: 0, life: 3, tick: 0, dps: 40 * P.wDmg }); } }
   else if (id === 'cole') { const R = 190 * (P.quakePow || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 55 * P.wDmg); stun(e, 1.2); } rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.5, color: '#78716c' }); zones.push({ type: 'cracks', x: P.x, y: P.y, r: R, t: 0, life: 4, ang: Math.random() * TAU, seed: Math.random() * 100 }); game.shake = Math.max(game.shake, 14); sfx('boom'); }
   else if (id === 'jay') H.bolts(5 + (P.jayMore || 0), 45);
-  else if (id === 'zane') { for (let k = 0; k < 10; k++) { const a = P.angle + k * TAU / 10; bulletOut(P.x, P.y, a, 620, 22 * P.wDmg, { life: 0.8, hitsLeft: 2, r: 7, color: '#bae6fd', knock: 4, style: 'ice', chill: 25 }); } sfx('frost'); }
+  else if (id === 'zane') { znRainFx(P); for (let k = 0; k < 10; k++) { const a = P.angle + k * TAU / 10; bulletOut(P.x, P.y, a, 620, 22 * P.wDmg, { life: 0.8, hitsLeft: 2, r: 7, color: '#bae6fd', knock: 4, style: 'ice', chill: 25 }); } sfx('frost'); }
   else if (id === 'subaru') {   // ventana para regresar de la muerte
     P.parryT = 1 + (P.parryLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 50, t: 0, life: 0.4, color: '#a855f7' }); sfx('ready');
   } else if (id === 'enten') {

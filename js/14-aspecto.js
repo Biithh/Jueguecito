@@ -2015,6 +2015,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#f5f3ff'; circle(x, y, b.r * 0.4); ctx.fill();
       ctx.restore(); break;
     case 'ice':
+      if (P && P.c.id === 'zane') { drawZnShuriken(b, x, y); break; }   // shuriken de Zane (56-ninjago.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(b.r * 1.6, 0); ctx.lineTo(0, -b.r * 0.6); ctx.lineTo(-b.r * 1.2, 0); ctx.lineTo(0, b.r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();

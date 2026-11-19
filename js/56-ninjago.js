@@ -57,6 +57,7 @@ function njElemTick(id, Q, R) {   // lo propio de cada elemento mientras gira
     if (Math.random() < 0.4) njEmbers(Q.x, Q.y, 1, 200);
     if (Math.random() < 0.35) kfx({ k: 'njscorch', x: Q.x + rand(-20, 20), y: Q.y + rand(-20, 20), r: rand(16, 26), life: 2.5 });
   }
+  else if (id === 'zane') znElemTick(Q, R);
 }
 
 // ---------------------------------------------------------------- Kai: espada de fuego, estela en llamas y bola de fuego
@@ -84,14 +85,18 @@ function kaDashFx(Q) { rkGlow(Q.x, Q.y, 80, 0.25, '249,115,22'); rkRing(Q.x, Q.y
 // ---------------------------------------------------------------- capas
 function drawNinjaGround(cx, cy) {
   const g = ctx;
+  for (const o of KFX) if (o.k === 'znfrost') { const f = o.t / o.life; znFrostDraw(g, o.x - cx, o.y - cy, o.r * rkOut(Math.min(1, o.t / 0.25)), o.rot, 0.7 * (1 - f * f)); }
   for (const o of KFX) if (o.k === 'njscorch') { const f = o.t / o.life; g.globalAlpha = 0.35 * (1 - f) * Math.min(1, o.t / 0.1); g.fillStyle = '#1c0a05'; g.beginPath(); g.arc(o.x - cx, o.y - cy, o.r, 0, TAU); g.fill(); }
   g.globalAlpha = 1; njSpinEnd();
 }
 function drawNinjaAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
-    if (o.t < 0 || o.k.charCodeAt(0) !== 110 || o.k.charCodeAt(1) !== 106) continue;   // solo las 'nj…'
+    if (o.t < 0) continue; const c0 = o.k.charCodeAt(0), c1 = o.k.charCodeAt(1); if (!(c0 === 110 && c1 === 106) && !(c0 === 122 && c1 === 110)) continue;   // solo las 'nj…' y 'zn…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (o.k === 'znsnow') { g.globalAlpha = 1 - f; g.fillStyle = '#f0f9ff'; g.beginPath(); g.arc(x, y, o.s, 0, TAU); g.fill(); continue; }
+    if (o.k === 'znflake') { g.globalCompositeOperation = 'lighter'; znFrostDraw(g, x, y, o.R * rkOut(f), o.rot + f * 0.5, 1 - f); g.globalCompositeOperation = 'source-over'; continue; }
+    if (o.k === 'znshard') { const yy = y - o.z; g.save(); g.translate(x, yy); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#e0f2fe'; g.strokeStyle = '#0369a1'; g.lineWidth = 1; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(0, -o.s * 0.45); g.lineTo(-o.s, 0); g.lineTo(0, o.s * 0.45); g.closePath(); g.fill(); g.stroke(); g.restore(); continue; }
     if (o.k === 'njember') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(f < 0.4 ? '251,191,36' : '239,68,68'), x - o.s * 2, y - o.s * 2, o.s * 4, o.s * 4); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'njflame') { g.globalCompositeOperation = 'lighter'; njFlame(g, x, y, o.s * (f < 0.2 ? f / 0.2 : 1 - (f - 0.2) * 0.6), game.t, o.ph, (1 - f) * 0.9, f < 0.3); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'njwisp') {   // hilo dorado que sale girando del tornado
@@ -100,4 +105,38 @@ function drawNinjaAir(cx, cy) {
     }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+
+// ---------------------------------------------------------------- Zane: shurikens de hielo, lluvia de shurikens, escarcha en el suelo y ventisca
+const ZN_I = '125,211,252', ZN_W = '240,249,255';
+function znStar(g, x, y, R, rot, glow) {   // shuriken de 4 puntas de hielo con filo blanco y agujero central
+  g.save(); g.translate(x, y); g.rotate(rot);
+  if (glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(ZN_I), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a + Math.PI / 4) * R * 0.32, Math.sin(a + Math.PI / 4) * R * 0.32); } g.closePath();
+  g.fillStyle = '#bae6fd'; g.fill(); g.strokeStyle = '#0369a1'; g.lineWidth = Math.max(1, R * 0.12); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.lineTo(Math.cos(a + 0.35) * R * 0.3, Math.sin(a + 0.35) * R * 0.3); } g.fill();
+  g.fillStyle = '#0c4a6e'; g.beginPath(); g.arc(0, 0, R * 0.14, 0, TAU); g.fill(); g.restore();
+}
+function drawZnShuriken(b, x, y) {
+  const R = Math.max(7, b.r * 1.5); znStar(ctx, x, y, R, game.t * 22 + (b._zn || (b._zn = Math.random() * 6)), true);
+  if (Math.random() < (b.r > 12 ? 0.8 : 0.35)) rfx({ k: 'znsnow', x: b.x + rand(-4, 4), y: b.y + rand(-4, 4), vx: rand(-15, 15), vy: rand(-15, 15), life: rand(0.4, 0.8), s: rand(1.2, 2.4) });
+}
+function znHit(b, e) {   // el shuriken se clava, cruje y suelta cristalitos y un copo
+  const a = Math.atan2(b.vy, b.vx);
+  rkGlow(e.x, e.y, 34, 0.14, ZN_I); rfx({ k: 'znflake', x: e.x, y: e.y, life: 0.45, R: e.r + 8, rot: Math.random() }); rkSparks(e.x, e.y, 4, 220, ZN_W, a, 0.9);
+  for (let i = 0; i < 3; i++) rfx({ k: 'znshard', x: e.x, y: e.y, z: 6, vz: rand(80, 160), g: 600, vx: Math.cos(a + rand(-1, 1)) * rand(80, 180), vy: Math.sin(a + rand(-1, 1)) * rand(80, 180), drag: 0.4, life: rand(0.4, 0.7), rot: Math.random() * TAU, vr: rand(-12, 12), s: rand(2.5, 4.5) });
+}
+function znRainFx(Q) {   // lluvia de shurikens: estallido de escarcha con un copo gigante en el suelo
+  rkGlow(Q.x, Q.y, 110, 0.3, ZN_I); rkRing(Q.x, Q.y, 10, 150, 0.4, 6, ZN_W, 0);
+  kfx({ k: 'znfrost', x: Q.x, y: Q.y, r: 120, life: 2.2, rot: Math.random() }); rfx({ k: 'znflake', x: Q.x, y: Q.y, life: 0.6, R: 90, rot: 0 }); game.shake = Math.max(game.shake, 4);
+}
+function znElemTick(Q, R) {   // ventisca del Spinjitzu de hielo
+  if (Math.random() < 0.9) { const a = Math.random() * TAU, d = rand(R * 0.5, 110); rfx({ k: 'znsnow', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: -Math.sin(a) * 160, vy: Math.cos(a) * 160, life: rand(0.4, 0.8), s: rand(1.5, 3) }); }
+  if (Math.random() < 0.08) kfx({ k: 'znfrost', x: Q.x + rand(-40, 40), y: Q.y + rand(-40, 40), r: rand(30, 50), life: 2, rot: Math.random() });
+  if (Math.random() < 0.15) { const a = Math.random() * TAU; rfx({ k: 'znflake', x: Q.x + Math.cos(a) * rand(40, 100), y: Q.y + Math.sin(a) * rand(40, 100), life: 0.5, R: rand(8, 14), rot: Math.random() }); }
+}
+function znFrostDraw(g, x, y, R, rot, al) {   // escarcha en el suelo: copo de 6 brazos con ramitas, como helechos de hielo
+  g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = 'rgba(224,242,254,.9)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath();
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); g.moveTo(0, 0); g.lineTo(ca * R, sa * R); for (let j = 1; j <= 3; j++) { const d = R * j / 4, L = R * (0.32 - j * 0.06); for (const s2 of [-1, 1]) { const b = a + s2 * 0.7; g.moveTo(ca * d, sa * d); g.lineTo(ca * d + Math.cos(b) * L, sa * d + Math.sin(b) * L); } } }
+  g.stroke(); g.globalAlpha = al * 0.25; g.fillStyle = `rgb(${ZN_I})`; g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.fill(); g.restore();
 }

@@ -20,7 +20,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 5. [x] Claude (`claude`)
 6. [x] ChatGPT (`chatgpt`)
 7. [x] Kai (`kai`) — Ninjago
-8. [ ] Zane (`zane`) — Ninjago
+8. [x] Zane (`zane`) — Ninjago
 9. [ ] Jay (`jay`) — Ninjago
 10. [ ] Cole (`cole`) — Ninjago
 11. [ ] Hatsune Miku (`miku`)
@@ -626,6 +626,22 @@ GIFs: `progreso/kai/` (ataque, habilidad, segunda, ulti).
 El tornado es común: Zane, Jay y Cole ya lo usan con sus colores (sus detalles de elemento llegan en sus apartados).
 Puntos débiles: la bola de fuego (C) sigue siendo la genérica; el tornado visto desde arriba se parece a un disco;
 las quemaduras de los mobs son las del sistema compartido.
+
+### Zane (`zane`, Ninjago) — 19-11-2026
+Código: `js/56-ninjago.js` (sección de Zane). Ganchos: `14-aspecto.js` (bala `ice` de Zane → `drawZnShuriken`; la de
+Escarcha y el Rey Hielo no cambia), `11-bucle.js` (`znHit`), `06-combate.js` (`znRainFx`). Efectos propios, sin usar
+el motor de hielo del Rey Hielo. Daños y mecánicas sin tocar.
+GIFs: `progreso/zane/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Shurikens (básico): estrella de 4 puntas de hielo que gira, con brillo y estela de nieve; al clavarse, copo que se abre, cristalitos que saltan y chispas | 4 | 7,5 |
+| Lluvia de shurikens: estallido de escarcha y un copo gigante de helechos de hielo que queda en el suelo | 3 | 8 |
+| Shuriken gigante (C): el mismo shuriken a lo grande con mucha nieve | 3 | 7 |
+| Spinjitzu de hielo (ulti): tornado blanco y celeste con ventisca que gira alrededor, copos que se abren y escarcha en el suelo | 4 | 7,5 |
+
+Puntos débiles: el tornado de hielo es casi blanco y se distingue poco del suelo claro; la C no tiene impacto propio
+al atravesar; el enfriamiento de los mobs es el del sistema compartido.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
