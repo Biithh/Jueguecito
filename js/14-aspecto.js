@@ -1605,6 +1605,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'cole') cnPunchFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'kai') kaSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'jay') jySwingFx(s, x, y, f);

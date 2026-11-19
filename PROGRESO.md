@@ -22,7 +22,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 7. [x] Kai (`kai`) — Ninjago
 8. [x] Zane (`zane`) — Ninjago
 9. [x] Jay (`jay`) — Ninjago
-10. [ ] Cole (`cole`) — Ninjago
+10. [x] Cole (`cole`) — Ninjago
 11. [ ] Hatsune Miku (`miku`)
 12. [ ] Espartano (`espartano`) — Kratos
 
@@ -660,6 +660,21 @@ GIFs: `progreso/jay/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: en el Spinjitzu los chispazos son pequeños comparados con el área de daño; los aros de impacto se
 amontonan si hay muchos mobs juntos; el sonido es el «zap» de siempre.
+
+### Cole (`cole`, Ninjago) — 19-11-2026
+Código: `js/56-ninjago.js` (sección de Cole). Ganchos: `14-aspecto.js` (`cnPunchFx` en el puñetazo), `06-combate.js`
+(`cnQuakeFx` en vez del aro gris). Daños y mecánicas sin tocar.
+GIFs: `progreso/cole/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Martillo de tierra (básico): trozos de roca, polvo hacia delante, grieta corta en el suelo y temblor | 4 | 7,5 |
+| Terremoto: suelo rajado en estrella (con grietas ámbar dentro), 3 ondas de polvo, losas que saltan en orden desde el centro, nube de polvo y rocas | 4 | 8,5 |
+| Roca lanzada (C): sin cambios propios (la roca es la compartida) | 5 | 5 |
+| Spinjitzu de tierra (ulti): tornado marrón y piedra con núcleo ámbar, rocas que orbitan, polvo en remolino y grietas | 4 | 7,5 |
+
+Puntos débiles: la roca de la C no tiene efecto propio al romperse; el polvo del terremoto tapa un momento a los mobs
+del centro; las rocas que orbitan son pequeñas.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

@@ -8,7 +8,7 @@ const NJ_EL = {
   kai: { a: '239,68,68', b: '251,191,36', c: '255,237,213', dark: '#7f1d1d' },
   zane: { a: '125,211,252', b: '224,242,254', c: '255,255,255', dark: '#0c4a6e' },
   jay: { a: '59,130,246', b: '253,224,71', c: '239,246,255', dark: '#1e3a8a' },
-  cole: { a: '120,113,108', b: '214,211,209', c: '250,250,249', dark: '#292524' },
+  cole: { a: '146,90,48', b: '120,113,108', c: '253,186,116', dark: '#292524' },   // tierra: marrón y piedra, núcleo ámbar
 };
 const NJ_GOLD = '250,204,21';
 function njFlame(g, x, y, s, t, ph, al, hot) {   // lengua de fuego vista desde arriba-delante: gota que sube y tiembla
@@ -59,6 +59,7 @@ function njElemTick(id, Q, R) {   // lo propio de cada elemento mientras gira
   }
   else if (id === 'zane') znElemTick(Q, R);
   else if (id === 'jay') jyElemTick(Q, R);
+  else if (id === 'cole') cnElemTick(Q, R);
 }
 
 // ---------------------------------------------------------------- Kai: espada de fuego, estela en llamas y bola de fuego
@@ -95,6 +96,7 @@ function drawNinjaAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
     if (o.t < 0) continue; const c0 = o.k.charCodeAt(0), c1 = o.k.charCodeAt(1); if (c0 === 106 && c1 === 121) { jyDrawAir(g, o, cx, cy, o.t / o.life); continue; }
+    if (c0 === 99 && c1 === 110) { cnDrawAir(g, o, cx, cy, o.t / o.life); continue; }
     if (!(c0 === 110 && c1 === 106) && !(c0 === 122 && c1 === 110)) continue;   // solo las 'nj…' y 'zn…' ('jy…' arriba)
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'znsnow') { g.globalAlpha = 1 - f; g.fillStyle = '#f0f9ff'; g.beginPath(); g.arc(x, y, o.s, 0, TAU); g.fill(); continue; }
@@ -185,5 +187,38 @@ function jyDrawAir(g, o, cx, cy, f) {
   } else if (o.k === 'jycrackle') {   // el mob se queda chisporroteando un momento
     const e = o.e; if (!e || e.dead) { o.t = o.life; return; } const x = e.x - cx, y = e.y - cy, r = e.r + 3; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${f < 0.5 ? JY_W : JY_Y})`; g.lineWidth = 1.5; g.beginPath();
     for (let i = 0; i < 2; i++) { const a = Math.random() * TAU; g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a + 0.4) * (r + 6), y + Math.sin(a + 0.4) * (r + 6)); g.lineTo(x + Math.cos(a + 0.8) * r, y + Math.sin(a + 0.8) * r); } g.stroke();
+  }
+}
+
+// ---------------------------------------------------------------- Cole: martillo de tierra, terremoto y rocas que orbitan
+const CN_S = '168,162,158', CN_G = '250,204,21';
+function cnSlab(x, y, a, s, delay) { const o = rfx({ k: 'cnslab', x, y, a, s, life: 0.9, rot: rand(-0.4, 0.4) }); o.t = -(delay || 0); }
+function cnPunchFx(s) {   // cada martillazo: polvo, trozos de roca y una grieta corta en el suelo delante
+  if (s._cn) return; s._cn = true; let hit = false;
+  for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + 10 + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > (s.arc || 1) / 2 + 0.3) continue; hit = true; rkGlow(e.x, e.y, 40, 0.12, CN_S); for (let i = 0; i < 3; i++) rkChunk(e.x, e.y, s.ang + rand(-0.8, 0.8), rand(140, 240), i % 2 ? '#78716c' : '#57534e'); kjDust(e.x, e.y, 16, 0.5, Math.cos(s.ang) * 60, Math.sin(s.ang) * 60); }
+  if (hit) { const fx = s.x + Math.cos(s.ang) * s.range * 0.8, fy = s.y + Math.sin(s.ang) * s.range * 0.8; kjCracks(fx, fy, 6, 36, 5, 1.2); rkRing(fx, fy, 6, 40, 0.25, 4, CN_S, 3); game.shake = Math.max(game.shake, 5); }
+}
+function cnQuakeFx(Q, R) {   // terremoto: el suelo se raja en estrella, las losas saltan en ondas y sube una nube de polvo
+  rkGlow(Q.x, Q.y, R * 0.8, 0.25, '214,211,209'); kjCracks(Q.x, Q.y, 16, R, 12, 4, undefined); kjCracks(Q.x, Q.y, 10, R * 0.55, 8, 3.5, '250,204,21');
+  for (let w = 0; w < 3; w++) { const o = rfx({ k: 'cnwave', x: Q.x, y: Q.y, R, life: 0.55 }); o.t = -w * 0.12; }
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 8 : 16); i++) { const a = Math.random() * TAU, d = rand(30, R * 0.95); cnSlab(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, a, rand(7, 13), d / R * 0.3); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(Q.x + Math.cos(a) * R * 0.5, Q.y + Math.sin(a) * R * 0.5, 30, 0.9, Math.cos(a) * 90, Math.sin(a) * 90); }
+  for (let i = 0; i < 10; i++) rkChunk(Q.x, Q.y, Math.random() * TAU, rand(180, 320), i % 2 ? '#78716c' : '#44403c');
+}
+function cnElemTick(Q, R) {   // Spinjitzu de tierra: rocas que orbitan, polvo y surcos
+  if (Math.random() < 0.5) { const a = Math.random() * TAU; rfx({ k: 'cnorb', x: Q.x, y: Q.y, a, d: rand(R * 0.8, 105), va: rand(7, 10), life: rand(0.5, 0.9), s: rand(4, 8), o: Q }); }
+  if (Math.random() < 0.25) { const a = Math.random() * TAU; kjDust(Q.x + Math.cos(a) * 80, Q.y + Math.sin(a) * 80, 22, 0.6, -Math.sin(a) * 120, Math.cos(a) * 120); }
+  if (Math.random() < 0.06) kjCracks(Q.x, Q.y, 20, 100, 4, 1.4);
+}
+function cnDrawAir(g, o, cx, cy, f) {
+  if (o.k === 'cnslab') {   // losa de suelo que se levanta, se inclina y vuelve a caer
+    const up = Math.sin(Math.min(1, f * 1.4) * Math.PI), x = o.x - cx, y = o.y - cy, z = up * 14, s = o.s;
+    g.globalAlpha = 0.35 * up; g.fillStyle = '#000'; g.fillRect(x - s, y - s * 0.6, s * 2, s * 1.2);
+    g.save(); g.translate(x, y - z); g.rotate(o.a + o.rot * up); g.globalAlpha = Math.min(1, (1 - f) * 4); g.fillStyle = '#57534e'; g.fillRect(-s, -s * 0.7, s * 2, s * 1.4); g.fillStyle = '#78716c'; g.fillRect(-s, -s * 0.7, s * 2, s * 0.5); g.strokeStyle = '#1c1917'; g.lineWidth = 1.2; g.strokeRect(-s, -s * 0.7, s * 2, s * 1.4); g.restore();
+    if (f > 0.7 && !o.done) { o.done = 1; kjDust(o.x, o.y, 12, 0.4); }
+  } else if (o.k === 'cnwave') { const x = o.x - cx, y = o.y - cy, r = o.R * rkOut(f); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${CN_S})`; g.lineWidth = 10 * (1 - f) + 2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = `rgb(${CN_G})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 0.97, 0, TAU); g.stroke(); }
+  else if (o.k === 'cnorb') {   // roca que gira alrededor del tornado
+    const Q = o.o, a = o.a + o.va * o.t, d = o.d * (1 - f * 0.3), x = (Q ? Q.x : o.x) + Math.cos(a) * d - cx, y = (Q ? Q.y : o.y) + Math.sin(a) * d - cy, s = o.s;
+    g.save(); g.translate(x, y - 6); g.rotate(a * 2); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1; g.beginPath(); g.moveTo(s, 0); g.lineTo(s * 0.2, -s * 0.9); g.lineTo(-s, -s * 0.3); g.lineTo(-s * 0.5, s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
 }
