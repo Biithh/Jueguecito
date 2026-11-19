@@ -24,7 +24,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 9. [x] Jay (`jay`) — Ninjago
 10. [x] Cole (`cole`) — Ninjago
 11. [x] Hatsune Miku (`miku`)
-12. [ ] Espartano (`espartano`) — Kratos
+12. [x] Espartano (`espartano`) — Kratos
 
 ## Hecho antes (1.ª lista del 18-11-2026, completada)
 1. [x] Coloso (`coloso`) — Gigante de Hierro
@@ -692,6 +692,24 @@ GIFs: `progreso/miku/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: el escenario oscurece un poco el suelo del mapa durante 10 s; las pantallas holográficas son pequeñas;
 el rayo musical apenas ha cambiado.
+
+### Espartano (`espartano`, Kratos) — 19-11-2026
+Código: `js/58-espartano.js`. Ganchos: `09-evoluciones.js` (`spStickFx` al clavarse el hacha), `08-personajes2.js`
+(quitado el texto «¡Hacha!»: la atrapada se dibuja), `07-ultis.js` (quitado el aro naranja: rugido propio),
+`14-aspecto.js` (`spSwingFx`, capas). Las Espadas del caos (`drawChaosSwing`) ya estaban bien y no se tocan. Daños y
+mecánicas sin tocar.
+GIFs: `progreso/espartano/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Hachazo (básico): chispas de escarcha, brillo azul y vaho en los mobs | 5 | 7 |
+| Lanzar el hacha: estela de escarcha mientras vuela; al clavarse, estallido de hielo con 7 púas que salen del suelo, cristales y escarcha que se queda | 3 | 8 |
+| Llamar el hacha: se arranca del suelo, vuelve girando con arcos de movimiento y chispas; al atraparla, destello y rayas de impacto | 3 | 8 |
+| Espadas del caos (C): las de antes (espadas con cadena y fuego) | 7 | 7 |
+| Furia espartana (ulti): rugido con onda roja, grietas ardientes, brasas y destello; mientras dura, aura roja con llamas alrededor y el tatuaje encendido; las espadas de la furia son las de antes | 4 | 8 |
+
+Puntos débiles: el hacha clavada es pequeña a escala real; las llamas del aura tapan un poco a los mobs muy pegados;
+la C no ha cambiado.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

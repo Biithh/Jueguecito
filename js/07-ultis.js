@@ -179,7 +179,7 @@ function useUlt() {
     P.bestFriend = { t: 6, acc: 0 }; addText(P.x, P.y - 50, '¡¡HERMANO!!', '#f59e0b', 24, true, 1.2);
   } else if (id === 'espartano') {
     P.rage = 8 * (P.ghostSparta ? 2 : 1); if (P.axeState !== 'hand') { P.axeState = 'hand'; P.axeHit = null; }
-    rings.push({ x: P.x, y: P.y, r: 0, max: 200, t: 0, life: 0.5, color: '#f97316' }); game.shake = 12; sfx('punch');
+    game.shake = 12; sfx('punch');   // el rugido de la furia lo dibuja 58-espartano.js
   } else if (id === 'respiro') {
     P.rush = { t: 3, total: 3, hitT: new Map(), dmg: 80, color: '#0ea5e9', speed: 900, water: true, dragon: true };
     sfx('dash');

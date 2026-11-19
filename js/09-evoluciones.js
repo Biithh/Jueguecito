@@ -1195,7 +1195,7 @@ function axeAbility() {
 }
 function axeStick(x, y) {
   P.axeState = 'stuck'; P.axeX = x; P.axeY = y;
-  rings.push({ x, y, r: 0, max: 40, t: 0, life: 0.3, color: '#e0f2fe' });
+  spStickFx(x, y);   // estallido de hielo (58-espartano.js)
   if (P.ghostSparta) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < 130 * 130) { damageEnemy(e, 40 * P.wDmg); stun(e, 1.5); e.frozen = 1.5; } rings.push({ x, y, r: 0, max: 130, t: 0, life: 0.4, color: '#bae6fd' }); }
   sfx('wall');
 }

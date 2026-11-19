@@ -481,7 +481,7 @@ function updateCharExtras(dt) {
       const dx = P.x - P.axeX, dy = P.y - P.axeY, d = Math.hypot(dx, dy) || 1, st = Math.min(d, 1300 * dt);
       P.axeX += dx / d * st; P.axeY += dy / d * st; P.axeRot = (P.axeRot || 0) + dt * 25;
       for (const e of enemies) if (!e.dead && !P.axeHit.has(e) && d2(e.x, e.y, P.axeX, P.axeY) < (e.r + 22) ** 2) { P.axeHit.add(e); damageEnemy(e, (45 + (P.axeCold || 0) * 30) * P.wDmg); stun(e, 0.9 + (P.axeCold || 0)); e.frozen = 0.9 + (P.axeCold || 0); }
-      if (d < P.r + 10) { P.axeState = 'hand'; P.axeHit = null; addText(P.x, P.y - 34, '¡Hacha!', '#bae6fd', 13, true, 0.5); sfx('reload'); }
+      if (d < P.r + 10) { P.axeState = 'hand'; P.axeHit = null; sfx('reload'); }   // la atrapada la dibuja 58-espartano.js
     }
   }
   if (P.berserk > 0) { P.berserk -= dt; if (Math.random() < 0.5) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -60, t: 0, life: 0.35, color: '#ef4444', size: 4 }); }

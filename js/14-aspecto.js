@@ -1609,6 +1609,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'kai') kaSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'jay') jySwingFx(s, x, y, f);
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'espartano') spSwingFx(s);
   if (s.style === 'shock' && s.color === '#58cc02' && (s.o || P) && (s.o || P).c.id === 'duo') { dyYellFx(s, x, y, f); ctx.restore(); return; }   // grito de Duo (51-duo.js)
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
@@ -2228,6 +2229,7 @@ function render() {
   drawGptGround(cx, cy);   // ChatGPT: ecualizador del modo voz
   drawNinjaGround(cx, cy);   // Ninjago: suelo quemado, fin del Spinjitzu
   drawMikuGround(cx, cy);   // Miku: escenario del concierto holográfico
+  drawSpartanGround(cx, cy);   // Espartano: escarcha, hacha, aura de la furia
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2383,6 +2385,7 @@ function render() {
   drawGptAir(cx, cy);   // ChatGPT: alucinaciones, cursor, imagen generada, esfera de voz
   drawNinjaAir(cx, cy);   // Ninjago: llamas, brasas, hilos dorados del Spinjitzu
   drawMikuAir(cx, cy);   // Miku: puerro giratorio, notas, clave de sol, holograma
+  drawSpartanAir(cx, cy);   // Espartano: estela del hacha, púas de hielo, atrapada, tatuaje
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
