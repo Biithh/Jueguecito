@@ -19,7 +19,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 4. [x] Minero (`minero`) — Steve (Minecraft)
 5. [x] Claude (`claude`)
 6. [x] ChatGPT (`chatgpt`)
-7. [ ] Kai (`kai`) — Ninjago
+7. [x] Kai (`kai`) — Ninjago
 8. [ ] Zane (`zane`) — Ninjago
 9. [ ] Jay (`jay`) — Ninjago
 10. [ ] Cole (`cole`) — Ninjago
@@ -608,6 +608,24 @@ GIFs: `progreso/chatgpt/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: con 7 disparos por segundo los chips de texto se amontonan delante del mob; las alucinaciones siguen
 siendo copias exactas por debajo del efecto; la esfera tapa en parte la ficha durante el modo voz.
+
+### Kai (`kai`, Ninjago) — 19-11-2026
+Código: `js/56-ninjago.js` (módulo común de los cuatro ninjas). Ganchos: `14-aspecto.js` (el Spinjitzu de los cuatro
+pasa a `drawSpinjitzu`; tajo `blade` de Kai → `kaSlashFx`; capas), `13-mapas.js` (zona `trail` → `drawKaiTrail`),
+`06-combate.js` (`kaDashFx`). Daños, tiempos y mecánicas sin tocar.
+GIFs: `progreso/kai/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Espada de fuego (básico): llamas que siguen el arco del tajo; al golpear, llamarada, brasas y chispas | 5 | 7,5 |
+| Estela de fuego: destello y brasas al salir; el rastro es suelo quemado con lenguas de fuego que bailan y se apagan | 3 | 8 |
+| Bola de fuego (C): sin cambios propios (la bola es la compartida) | 5 | 5 |
+| Spinjitzu de fuego (ulti): tornado de 7 bandas rojas, amarillas y doradas alrededor de un núcleo blanco, alcance marcado en el suelo, llamas y brasas por toda la zona de daño, suelo chamuscado, hilos dorados; al acabar se deshace con un soplo | 4 | 8 |
+| Rendimiento | — | +2 ms con la ulti y 12 mobs |
+
+El tornado es común: Zane, Jay y Cole ya lo usan con sus colores (sus detalles de elemento llegan en sus apartados).
+Puntos débiles: la bola de fuego (C) sigue siendo la genérica; el tornado visto desde arriba se parece a un disco;
+las quemaduras de los mobs son las del sistema compartido.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

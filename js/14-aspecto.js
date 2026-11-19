@@ -1272,14 +1272,7 @@ function drawPlayer(cx, cy) {
     hrect(-30, -9, 60, 18, '#0b1220', '#22d3ee', 2, 9); hcirc(-22, 0, 9, '#020617', '#22d3ee', 2.5); hcirc(22, 0, 9, '#020617', '#22d3ee', 2.5); hrect(-10, -5, 22, 10, '#0f172a', '#67e8f9', 1.2, 4); hcirc(2, 0, 6, '#e0f2fe', '#22d3ee', 1.5); hrect(26, -2, 10, 4, '#a5f3fc');
     ctx.restore(); return;
   }
-  if (P.spin > 0 && SPIN_EL[c.id]) {   // Spinjitzu: el ninja se convierte en un tornado de su color
-    const [c1, c2] = SPIN_EL[c.id]; ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 8, 40, 30, 0, 0, TAU); ctx.fill();
-    for (let k = 0; k < 6; k++) { const rr = 42 - k * 6, a0 = game.t * (22 - k * 2) + k * 1.1; ctx.strokeStyle = k % 2 ? c2 : c1; ctx.lineWidth = 9 - k; ctx.lineCap = 'round'; for (let j = 0; j < 2; j++) { ctx.beginPath(); ctx.arc(x, y - k * 3, rr, a0 + j * Math.PI, a0 + j * Math.PI + 2.2); ctx.stroke(); } }
-    const gr = ctx.createRadialGradient(x, y - 14, 2, x, y - 10, 22); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, c2); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; circle(x, y - 10, 22); ctx.fill();
-    ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 10; k++) { const aa = game.t * 16 + k * TAU / 10, rr = 30 + (k % 3) * 9; ctx.fillStyle = k % 2 ? c1 : c2; circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.8 - (k % 4) * 3, c.id === 'cole' ? 4 : 2.5); ctx.fill(); }
-    ctx.restore(); return;
-  }
+  if (P.spin > 0 && SPIN_EL[c.id]) { drawSpinjitzu(P, c, x, y); return; }   // Spinjitzu: tornado del elemento (56-ninjago.js)
   if (P.flight) {    // Titán en el aire: se ve subir y una mira en el suelo donde caerá
     const up = Math.min(1, (5 - P.flight.t) / 0.5);
     ctx.globalAlpha = 1 - up; drawAvatar(c, x, y - up * 300, a, { t: game.t }); ctx.globalAlpha = 1;
@@ -1613,6 +1606,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'kai') kaSlashFx(s, x, y, f);
   if (s.style === 'shock' && s.color === '#58cc02' && (s.o || P) && (s.o || P).c.id === 'duo') { dyYellFx(s, x, y, f); ctx.restore(); return; }   // grito de Duo (51-duo.js)
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
@@ -2229,6 +2223,7 @@ function render() {
   drawMineroGround(cx, cy);   // Minero: cráteres de la TNT
   drawClaudeGround(cx, cy);   // Claude: mandala del pensamiento extendido
   drawGptGround(cx, cy);   // ChatGPT: ecualizador del modo voz
+  drawNinjaGround(cx, cy);   // Ninjago: suelo quemado, fin del Spinjitzu
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2382,6 +2377,7 @@ function render() {
   drawMineroAir(cx, cy);   // Minero: cubos, críticos, barrido, experiencia, humo, logro
   drawClaudeAir(cx, cy);   // Claude: tarjetas de herramientas, código, diff, plan, pensamientos
   drawGptAir(cx, cy);   // ChatGPT: alucinaciones, cursor, imagen generada, esfera de voz
+  drawNinjaAir(cx, cy);   // Ninjago: llamas, brasas, hilos dorados del Spinjitzu
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

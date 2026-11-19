@@ -2040,7 +2040,7 @@ function drawZone(z, cx, cy) {
     }
     ctx.globalAlpha = 0.35 * heat; ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(x, y, z.r * 0.3, z.r * 0.22, 0, 0, TAU); ctx.fill();
   } else if (z.type === 'trail') {
-    ctx.globalAlpha = 0.55 * (1 - f); ctx.fillStyle = f < 0.4 ? '#fde047' : '#f97316'; circle(x, y, z.r * (1 - f * 0.4)); ctx.fill();
+    drawKaiTrail(z, x, y, f);   // estela de fuego de Kai (56-ninjago.js)
   }
   ctx.restore();
 }
