@@ -1607,6 +1607,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'kai') kaSlashFx(s, x, y, f);
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'jay') jySwingFx(s, x, y, f);
   if (s.style === 'shock' && s.color === '#58cc02' && (s.o || P) && (s.o || P).c.id === 'duo') { dyYellFx(s, x, y, f); ctx.restore(); return; }   // grito de Duo (51-duo.js)
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);

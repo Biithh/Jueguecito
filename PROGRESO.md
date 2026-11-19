@@ -21,7 +21,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 6. [x] ChatGPT (`chatgpt`)
 7. [x] Kai (`kai`) — Ninjago
 8. [x] Zane (`zane`) — Ninjago
-9. [ ] Jay (`jay`) — Ninjago
+9. [x] Jay (`jay`) — Ninjago
 10. [ ] Cole (`cole`) — Ninjago
 11. [ ] Hatsune Miku (`miku`)
 12. [ ] Espartano (`espartano`) — Kratos
@@ -642,6 +642,24 @@ GIFs: `progreso/zane/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: el tornado de hielo es casi blanco y se distingue poco del suelo claro; la C no tiene impacto propio
 al atravesar; el enfriamiento de los mobs es el del sistema compartido.
+
+### Jay (`jay`, Ninjago) — 19-11-2026
+Código: `js/56-ninjago.js` (sección de Jay). Sus rayos ya no caen del cielo (era un efecto de vista lateral): salen de
+Jay y saltan de mob en mob. `jyStrike` hace exactamente el mismo daño y área que `lightningAt` (120 de radio,
+base × 1,5) y `jyChain` elige los mismos objetivos que `H.bolts`. Ganchos: `06-combate.js` (habilidad),
+`09-evoluciones.js` (C y rayos del Spinjitzu), `10-enemigos.js` (rayo al golpear, solo Jay), `14-aspecto.js`
+(`jySwingFx` en los nunchakus).
+GIFs: `progreso/jay/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Nunchakus (básico): chispazos que recorren el arco, chispas amarillas y mob chisporroteando; el rayo al golpear sale de Jay | 5 | 7,5 |
+| Nunchakus del rayo: rayo en cadena de tres capas (halo azul, cuerpo, filo blanco) con ramitas amarillas, destello y onda en cada mob, suelo chamuscado | 4 | 8,5 |
+| Rayo en cadena (C): igual, a 8 mobs | 4 | 8 |
+| Spinjitzu del rayo (ulti): tornado azul y amarillo con chispazos que salen hacia fuera; los rayos de daño salen del tornado | 4 | 7,5 |
+
+Puntos débiles: en el Spinjitzu los chispazos son pequeños comparados con el área de daño; los aros de impacto se
+amontonan si hay muchos mobs juntos; el sonido es el «zap» de siempre.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

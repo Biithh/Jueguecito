@@ -28,7 +28,7 @@ function onHit(e, base, dx, dy, knock, extra) {
   }
   const hunt = ultBuff('hunt');
   if (hunt) { P.huntCombo++; P.huntT = 1.5; }
-  if (Math.random() < P.lightning) lightningAt(e.x, e.y, base);
+  if (Math.random() < P.lightning) { if (P.c.id === 'jay') jyStrike(e.x, e.y, base, P.x, P.y); else lightningAt(e.x, e.y, base); }
   if (Math.random() < P.explode) explosionAt(e.x, e.y, base * 1.2, 95);
   if (!e.dead && Math.random() < P.freeze) { e.slow = 2; addText(e.x, e.y + e.r + 10, 'congelado', '#7dd3fc', 11); }
   if (Math.random() < P.lifesteal) heal(2);

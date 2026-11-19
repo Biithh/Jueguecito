@@ -285,7 +285,7 @@ Object.assign(EVO, {
   peacemaker: { sec: ['Láser del casco', 7, 'El casco dispara un láser rojo.', () => quickBeam('red', 1, 0.8, 1.2)], ab: ['Granada', 'El estruendo va con una granada donde apuntas.', () => H.boom(H.aim(250), 100, 60, '#f97316')] },
   kai: { sec: ['Bola de fuego', 5, 'Una bola de fuego que explota y quema.', () => H.volley(1, 70, '#f97316', 'fireball', 0, 650, { boom: { r: 90, k: 1 }, burn: 12, r: 12 })], ab: ['Llamarada', 'La estela va con un aro de fuego que te sigue 3 s.', () => H.zone(P, 120, 40, 3, '#f97316', 0, true)] },
   cole: { sec: ['Roca lanzada', 6, 'Lanzas una roca enorme que se rompe en trozos.', () => H.volley(1, 90, '#78716c', 'rock', 0, 550, { r: 20, hitsLeft: 3, shatter: 6 })], ab: ['Muro de tierra', 'El terremoto te protege 1,2 s.', () => H.shield(1.2)] },
-  jay: { sec: ['Rayo en cadena', 5, 'Rayos a 8 enemigos.', () => H.bolts(8, 30)], ab: ['Chispazo', 'Los nunchakus aturden a los de alrededor.', () => H.stun(150, 0.8, '#3b82f6')] },
+  jay: { sec: ['Rayo en cadena', 5, 'Rayos a 8 enemigos.', () => jyChain(8, 30)], ab: ['Chispazo', 'Los nunchakus aturden a los de alrededor.', () => H.stun(150, 0.8, '#3b82f6')] },
   reyhielo: { sec: ['Muñeco de nieve', 8, 'Un muñeco de nieve cobra vida y lucha a tu lado 8 s.', () => H.clones(1, 8)], ab: ['Suelo helado', 'La prisión deja el suelo helado, que frena.', () => H.zone(H.aim(350), 170, 10, 5, '#bae6fd', 0.8)] },
   gunter: { sec: ['Deslizarse', 5, 'Se tira de barriga y resbala hacia delante arrollando a todos.', () => { H.charge(300 * (P.slidePow || 1), 45, '#e5e7eb', { sp: 760, stun: 0.6 }); P.guSlide = game.t; }], ab: ['Wenk wenk', 'Al deslizarse aturde a los que tiene cerca al llegar.', () => H.stun(120, 1, '#e5e7eb')] },
   lich: { sec: ['Mirada del Lich', 7, 'Un rayo verde de sus ojos.', () => quickBeam('green', 1.1, 0.8, 1.4, true)], ab: ['Esqueletos', 'El pozo levanta 2 esqueletos que luchan por ti.', () => H.clones(2, 8)] },
@@ -600,7 +600,7 @@ function newCharsTick(dt) {
   if (P.spin > 0) {
     P.spin -= dt; const col = SPIN_EL[id] || ['#fff', '#fff'];
     for (const z of zones) if (z.o === P && z.type === 'spinjitzu') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) { if (e.dead || d2(e.x, e.y, P.x, P.y) > (z.r + e.r) ** 2) continue; damageEnemy(e, 22 * P.wDmg);
-      if (id === 'kai') applyDot(e, 15 * P.burnMult, 3, '#f97316'); else if (id === 'cole') { stun(e, 0.6); if (e.type !== 'jefe') { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; for (let q = 0; q < 4; q++) { const nx = e.x + dx / d * 20, ny = e.y + dy / d * 20; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } } } else if (id === 'jay') { if (Math.random() < 0.35) lightningAt(e.x, e.y, 30 * P.wDmg); } else if (id === 'zane') chillEnemy(e, 20); } } }
+      if (id === 'kai') applyDot(e, 15 * P.burnMult, 3, '#f97316'); else if (id === 'cole') { stun(e, 0.6); if (e.type !== 'jefe') { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; for (let q = 0; q < 4; q++) { const nx = e.x + dx / d * 20, ny = e.y + dy / d * 20; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } } } else if (id === 'jay') { if (Math.random() < 0.35) jyStrike(e.x, e.y, 30 * P.wDmg, P.x, P.y); } else if (id === 'zane') chillEnemy(e, 20); } } }
   }
 }
 function returnByDeath() {   // Subaru: vuelve atrás en vez de morir

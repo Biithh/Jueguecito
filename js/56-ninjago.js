@@ -58,6 +58,7 @@ function njElemTick(id, Q, R) {   // lo propio de cada elemento mientras gira
     if (Math.random() < 0.35) kfx({ k: 'njscorch', x: Q.x + rand(-20, 20), y: Q.y + rand(-20, 20), r: rand(16, 26), life: 2.5 });
   }
   else if (id === 'zane') znElemTick(Q, R);
+  else if (id === 'jay') jyElemTick(Q, R);
 }
 
 // ---------------------------------------------------------------- Kai: espada de fuego, estela en llamas y bola de fuego
@@ -86,13 +87,15 @@ function kaDashFx(Q) { rkGlow(Q.x, Q.y, 80, 0.25, '249,115,22'); rkRing(Q.x, Q.y
 function drawNinjaGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) if (o.k === 'znfrost') { const f = o.t / o.life; znFrostDraw(g, o.x - cx, o.y - cy, o.r * rkOut(Math.min(1, o.t / 0.25)), o.rot, 0.7 * (1 - f * f)); }
+  for (const o of KFX) if (o.k === 'jyburn') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.45 * (1 - f); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.26 + o.seed; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * o.r, y + Math.sin(a) * o.r); } g.stroke(); g.fillStyle = 'rgba(15,23,42,.6)'; g.beginPath(); g.arc(x, y, o.r * 0.35, 0, TAU); g.fill(); }
   for (const o of KFX) if (o.k === 'njscorch') { const f = o.t / o.life; g.globalAlpha = 0.35 * (1 - f) * Math.min(1, o.t / 0.1); g.fillStyle = '#1c0a05'; g.beginPath(); g.arc(o.x - cx, o.y - cy, o.r, 0, TAU); g.fill(); }
   g.globalAlpha = 1; njSpinEnd();
 }
 function drawNinjaAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
-    if (o.t < 0) continue; const c0 = o.k.charCodeAt(0), c1 = o.k.charCodeAt(1); if (!(c0 === 110 && c1 === 106) && !(c0 === 122 && c1 === 110)) continue;   // solo las 'nj…' y 'zn…'
+    if (o.t < 0) continue; const c0 = o.k.charCodeAt(0), c1 = o.k.charCodeAt(1); if (c0 === 106 && c1 === 121) { jyDrawAir(g, o, cx, cy, o.t / o.life); continue; }
+    if (!(c0 === 110 && c1 === 106) && !(c0 === 122 && c1 === 110)) continue;   // solo las 'nj…' y 'zn…' ('jy…' arriba)
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'znsnow') { g.globalAlpha = 1 - f; g.fillStyle = '#f0f9ff'; g.beginPath(); g.arc(x, y, o.s, 0, TAU); g.fill(); continue; }
     if (o.k === 'znflake') { g.globalCompositeOperation = 'lighter'; znFrostDraw(g, x, y, o.R * rkOut(f), o.rot + f * 0.5, 1 - f); g.globalCompositeOperation = 'source-over'; continue; }
@@ -139,4 +142,48 @@ function znFrostDraw(g, x, y, R, rot, al) {   // escarcha en el suelo: copo de 6
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = 'rgba(224,242,254,.9)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath();
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); g.moveTo(0, 0); g.lineTo(ca * R, sa * R); for (let j = 1; j <= 3; j++) { const d = R * j / 4, L = R * (0.32 - j * 0.06); for (const s2 of [-1, 1]) { const b = a + s2 * 0.7; g.moveTo(ca * d, sa * d); g.lineTo(ca * d + Math.cos(b) * L, sa * d + Math.sin(b) * L); } } }
   g.stroke(); g.globalAlpha = al * 0.25; g.fillStyle = `rgb(${ZN_I})`; g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.fill(); g.restore();
+}
+
+// ---------------------------------------------------------------- Jay: nunchakus del rayo, arcos que saltan de mob en mob
+// Sus rayos ya no caen del cielo (eso es vista lateral): salen de Jay y saltan en cadena. Mismo daño y área que
+// lightningAt (120 de radio, base × 1,5), solo cambia el dibujo.
+const JY_B = '96,165,250', JY_Y = '253,224,71', JY_W = '239,246,255';
+function jyStrike(x, y, base, fx, fy, delay) {
+  stats.bolts++;
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (120 + e.r) * (120 + e.r)) damageEnemy(e, base * 1.5);
+  const o = rfx({ k: 'jyarc', x: fx, y: fy, tx: x, ty: y, life: 0.28, seed: Math.random() * 100 }); o.t = -(delay || 0);
+  const h = rfx({ k: 'jyhit', x, y, life: 0.35 }); h.t = -(delay || 0);
+  sfx('zap');
+}
+function jyChain(n, dmg) {   // como H.bolts: los n más cercanos, pero el rayo sale de Jay y salta de uno a otro
+  const l = enemies.filter(e => !e.dead).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, n);
+  let px = P.x, py = P.y; rkGlow(P.x, P.y, 70, 0.2, JY_B);
+  l.forEach((e, i) => { jyStrike(e.x, e.y, dmg * P.wDmg / 1.5, px, py, i * 0.04); px = e.x; py = e.y; });
+}
+function jySwingFx(s, x, y, f) {   // chispazo que recorre el arco de los nunchakus
+  const g = ctx; if (f < 0.6) { const a = s.ang + (Math.random() - 0.5) * s.arc, r = s.range * rand(0.5, 0.95); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = `rgb(${JY_W})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); for (let i = 1; i <= 4; i++) { const q = i / 4; g.lineTo(x + Math.cos(a) * r * q + rand(-6, 6), y + Math.sin(a) * r * q + rand(-6, 6)); } g.stroke(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (s._jy) return; s._jy = true;
+  for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue; rkSparks(e.x, e.y, 4, 260, JY_Y, s.ang, 1); rfx({ k: 'jycrackle', x: e.x, y: e.y, e, life: 0.4 }); }
+}
+function jyElemTick(Q, R) { if (Math.random() < 0.5) { const a = Math.random() * TAU, d = rand(R * 0.7, 110); rkBolt(Q.x + Math.cos(a) * R * 0.5, Q.y + Math.sin(a) * R * 0.5, Q.x + Math.cos(a + rand(-0.4, 0.4)) * d, Q.y + Math.sin(a + rand(-0.4, 0.4)) * d, 0.12, Math.random() < 0.5 ? JY_Y : JY_W); } }
+function jyArcPts(o) {   // zigzag con semilla fija (no tiembla de forma distinta en cada fotograma)
+  let s = Math.floor(o.seed * 1000); const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const dx = o.tx - o.x, dy = o.ty - o.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(4, Math.round(L / 22)), pts = [];
+  for (let i = 0; i <= n; i++) { const q = i / n, off = (i === 0 || i === n) ? 0 : (rnd() - 0.5) * Math.min(40, L * 0.25); pts.push([o.x + dx * q + nx * off, o.y + dy * q + ny * off]); }
+  return pts;
+}
+function jyDrawAir(g, o, cx, cy, f) {
+  if (o.k === 'jyarc') {
+    const pts = jyArcPts(o), al = f < 0.15 ? 1 : 1 - (f - 0.15) / 0.85, flick = Math.floor(o.t * 40) % 2 ? 1 : 0.6;
+    g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+    for (const [w, col, a] of [[9, JY_B, 0.35], [4, JY_B, 0.8], [1.8, JY_W, 1]]) { g.globalAlpha = a * al * flick; g.strokeStyle = `rgb(${col})`; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] - cx, p[1] - cy) : g.moveTo(p[0] - cx, p[1] - cy)); g.stroke(); }
+    if (pts.length > 3) { const p = pts[Math.floor(pts.length / 2)]; g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${JY_Y})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p[0] - cx, p[1] - cy); g.lineTo(p[0] - cx + (o.seed % 2 ? 18 : -18), p[1] - cy + 14); g.stroke(); }   // ramita amarilla
+    g.globalCompositeOperation = 'source-over';
+  } else if (o.k === 'jyhit') {
+    const x = o.x - cx, y = o.y - cy; if (!o.done) { o.done = 1; rkSparks(o.x, o.y, 6, 280, JY_Y); kfx({ k: 'jyburn', x: o.x, y: o.y, r: rand(14, 20), life: 1.6, seed: Math.random() * 9 }); }
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); g.drawImage(rkGlowSpr(JY_B), x - 40, y - 40, 80, 80); g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = `rgb(${JY_W})`; g.lineWidth = 3 * (1 - f) + 0.5; g.beginPath(); g.arc(x, y, 20 + f * 100, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';
+  } else if (o.k === 'jycrackle') {   // el mob se queda chisporroteando un momento
+    const e = o.e; if (!e || e.dead) { o.t = o.life; return; } const x = e.x - cx, y = e.y - cy, r = e.r + 3; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${f < 0.5 ? JY_W : JY_Y})`; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i < 2; i++) { const a = Math.random() * TAU; g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a + 0.4) * (r + 6), y + Math.sin(a + 0.4) * (r + 6)); g.lineTo(x + Math.cos(a + 0.8) * r, y + Math.sin(a + 0.8) * r); } g.stroke();
+  }
 }
