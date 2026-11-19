@@ -2227,6 +2227,7 @@ function render() {
   drawClaudeGround(cx, cy);   // Claude: mandala del pensamiento extendido
   drawGptGround(cx, cy);   // ChatGPT: ecualizador del modo voz
   drawNinjaGround(cx, cy);   // Ninjago: suelo quemado, fin del Spinjitzu
+  drawMikuGround(cx, cy);   // Miku: escenario del concierto holográfico
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2381,6 +2382,7 @@ function render() {
   drawClaudeAir(cx, cy);   // Claude: tarjetas de herramientas, código, diff, plan, pensamientos
   drawGptAir(cx, cy);   // ChatGPT: alucinaciones, cursor, imagen generada, esfera de voz
   drawNinjaAir(cx, cy);   // Ninjago: llamas, brasas, hilos dorados del Spinjitzu
+  drawMikuAir(cx, cy);   // Miku: puerro giratorio, notas, clave de sol, holograma
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

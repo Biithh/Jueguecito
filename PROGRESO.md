@@ -23,7 +23,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 8. [x] Zane (`zane`) — Ninjago
 9. [x] Jay (`jay`) — Ninjago
 10. [x] Cole (`cole`) — Ninjago
-11. [ ] Hatsune Miku (`miku`)
+11. [x] Hatsune Miku (`miku`)
 12. [ ] Espartano (`espartano`) — Kratos
 
 ## Hecho antes (1.ª lista del 18-11-2026, completada)
@@ -675,6 +675,23 @@ GIFs: `progreso/cole/` (ataque, habilidad, segunda, ulti).
 
 Puntos débiles: la roca de la C no tiene efecto propio al romperse; el polvo del terremoto tapa un momento a los mobs
 del centro; las rocas que orbitan son pequeñas.
+
+### Hatsune Miku (`miku`) — 19-11-2026
+Código: `js/57-miku.js`. Ganchos: `14-aspecto.js` (capas), `06-combate.js` (puerro: mismo daño que `H.nova` pero sin
+los aros genéricos), `09-evoluciones.js` (`muHighFx` en la C). Antes la ulti y el puerro no tenían dibujo propio
+(solo el cartel y dos aros). Daños y mecánicas sin tocar.
+GIFs: `progreso/miku/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Rayo musical (básico): el de antes (ondas turquesa y rosa con notas) + notas y chispas donde termina | 7 | 7,5 |
+| Puerro giratorio: el puerro de verdad (tallo blanco, hojas verdes) da dos vueltas con estela verde, hojas que salen volando, estrellitas en los mobs aturdidos y notas | 3 | 8 |
+| Nota aguda (C): clave de sol que salta y ondas agudas | 5 | 7 |
+| Concierto holográfico (ulti): escenario con suelo de LED hexagonal que se ilumina en onda con cada compás, 4 focos que barren, borde de neón, público con barras de luz que se mueven al ritmo, dos pantallas holográficas con su silueta y líneas de escaneo, holograma sobre Miku y notas | 1 | 8,5 |
+| Rendimiento | — | sin subida medible con 12 mobs (las baldosas apagadas se dibujan de una vez) |
+
+Puntos débiles: el escenario oscurece un poco el suelo del mapa durante 10 s; las pantallas holográficas son pequeñas;
+el rayo musical apenas ha cambiado.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
