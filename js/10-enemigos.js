@@ -86,6 +86,7 @@ function killEnemy(e) {
   // la ulti se carga eliminando enemigos
   // cada ulti cuesta más que la anterior: 45, 61, 76, 92... enemigos
   for (const Q of players) if (Q.lichFeed && !Q.dead && d2(Q.x, Q.y, e.x, e.y) < 350 * 350) Q.hp = Math.min(Q.maxHp, Q.hp + 3);
+  lcHarvest(e);   // el alma vuela al Lich (30-lich.js)
   if (P.c.id === 'duo') { P.streak = (P.streak || 0) + 1; if (P.streak % 25 === 0) { addText(P.x, P.y - 50, `🔥 ¡Racha de ${P.streak}!`, '#f97316', 17, true, 1.1); P.streakFreeze = P.streakFreezeMax || 0; } }
   P.ult = Math.min(1, P.ult + (boss ? 0.5 : 1 / (ULT_KILLS * (1 + 0.35 * P.ults))) * P.ultMult * (P.c.id === 'embaucador' ? 0.7 : 1) * (P.c.id === 'pilota' && !P.mechOn ? 2.2 * (P.mechCallFast || 1) : 1));
   if (P.c.id === 'psiquico' && !boss) addEmo(0.8);

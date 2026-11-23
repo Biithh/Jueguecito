@@ -754,6 +754,19 @@ Cambios de mecánica pedidos por el usuario:
 Puntos débiles: el hongo tapa un poco a los mobs del centro durante los primeros 2 s; la ficha es pequeña y los
 cuernos se leen mejor de lado que de frente; las letras «C A E D» salen dos veces (cartel y texto).
 
+**Segunda pasada al nivel del Rey Hielo (23-11-2026, pedida por el usuario):**
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Fuego verde (básico): al impactar, lenguas de fuego verde que suben, destello blanco, suelo chamuscado que late y el mob sigue ardiendo en verde mientras dura la quemadura | 7,5 | 8,5 |
+| Pozo de poder: se abre un abismo negro verdoso con remolino hacia dentro, muro de llamas en el borde, almas que suben y manos de hueso que salen, cierran los dedos y se hunden | 6,5 | 9 |
+| Caed (C): las letras C·A·E·D caen una a una y golpean (temblor en cada una), además de la calavera gigante, columnas de fuego y almas | 8,5 | 9 |
+| Bomba del Champiñón (ulti): onda que cruza la pantalla, el mundo se oscurece, relámpagos dentro del hongo, ceniza y brasas que caen y la silueta del Lich con cuernos y ojos verdes alzándose delante de la columna | 8,5 | 9 |
+| Pasiva visible: el alma de cada mob que muere cerca vuela hasta el Lich | — | 8,5 |
+| Rendimiento | — | pico +12 ms con 16 mobs al caer la bomba (el Rey Hielo sube +30); probado en móvil con efectos en «bajo» |
+
+Puntos débiles: el abismo del pozo tapa el suelo del mapa; la silueta del Lich es negra plana (sin volumen); con
+muchos mobs muertos a la vez las almas se amontonan sobre el Lich.
+
 ### Doraemon (`doraemon`) — personaje nuevo, 23-11-2026
 Legendario, Apoyo (precio 7200). Kit aprobado por el usuario. Código: `js/60-doraemon.js` y datos en `02-personajes`,
 `03-mejoras` (3 mejoras y legendaria «Bolsillo sin fondo»), `04-estado` (precio, rol, invulnerable en el gorrocóptero),
