@@ -27,19 +27,15 @@ function lcHarvest(e) {   // pasiva: el alma de cada mob que muere cerca vuela h
 // ---------------------------------------------------------------- 2) POZO DE PODER: se abre, suelta almas y se apaga
 function lcWellFx(z, cx, cy) {
   const st = z._lc || (z._lc = { open: false, last: 0, end: false });
-  if (!st.open) { st.open = true; kjCracks(z.x, z.y, z.r * 0.2, z.r * 1.05, 10, 1.6, LC_G); rkRing(z.x, z.y, 10, z.r * 1.1, 0.5, 8, LC_G, 5); rkGlow(z.x, z.y, z.r, 0.35, LC_G); lcFlames(z.x, z.y, 14, 2); game.shake = Math.max(game.shake, 4); }
-  if (game.t - st.last > 0.35 && z.life - z.t > 0.6) { st.last = game.t; const a = Math.random() * TAU, d = Math.random() * z.r * 0.8; lcSoul(z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, z.x + Math.cos(a) * d * 0.6, z.y + Math.sin(a) * d * 0.6 - 90, 1.1); }
+  if (!st.open) { st.open = true; rkRing(z.x, z.y, 10, z.r * 1.1, 0.5, 8, LC_G, 5); rkGlow(z.x, z.y, z.r, 0.35, LC_G); lcFlames(z.x, z.y, 14, 2); game.shake = Math.max(game.shake, 4); }
   if (z.life - z.t < 0.5 && !st.end) { st.end = true; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kjDust(z.x + Math.cos(a) * z.r * 0.6, z.y + Math.sin(a) * z.r * 0.6, 26, 0.9, 0, -20); } }
   const g = ctx, x = z.x - cx, y = z.y - cy, k = Math.min(1, z.t / 0.3, (z.life - z.t) / 0.5), t = game.t, R = z.r * (0.6 + 0.4 * rkOut(Math.min(1, z.t / 0.35))) * (z.life - z.t < 0.5 ? 0.3 + 0.7 * (z.life - z.t) / 0.5 : 1);   // se abre con rebote y se cierra al final
-  // el abismo: negro verdoso con remolino que gira hacia dentro
-  g.globalAlpha = 0.72 * k; g.fillStyle = '#021a0c'; g.beginPath(); g.arc(x, y, R * 0.92, 0, TAU); g.fill();
-  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  for (let i = 0; i < 5; i++) { g.globalAlpha = 0.35 * k; g.strokeStyle = i % 2 ? `rgb(${LC_G})` : `rgb(${LC_G2})`; g.lineWidth = 3; g.beginPath(); for (let j = 0; j <= 12; j++) { const q = j / 12, a = -t * 1.4 + i * TAU / 5 + q * 2.4, r = R * 0.88 * (1 - q * 0.85); j ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
+  g.globalCompositeOperation = 'lighter';
   g.globalAlpha = (0.45 + 0.12 * Math.sin(t * 7)) * k; g.drawImage(rkGlowSpr(LC_G2), x - R * 0.7, y - R * 0.7, R * 1.4, R * 1.4);
-  // muro de llamas que suben del borde
+  // suelo en llamas verdes: lenguas repartidas por dentro (posiciones fijas por zona) y un muro de llamas en el borde
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 6 : 12); i++) { const a = i * 2.39996 + z.x * 0.01, d = Math.sqrt((i + 0.5) / 12) * R * 0.75; lcTongue(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 8 + 3 * Math.sin(i * 1.7), t, i * 2.3, 0.7 * k); }
   const N = OPT.fx === 'bajo' ? 10 : 18; for (let i = 0; i < N; i++) { const a = i / N * TAU + t * 0.2, s2 = 9 + 3 * Math.sin(i * 2.7); lcTongue(g, x + Math.cos(a) * R * 0.92, y + Math.sin(a) * R * 0.92, s2, t, i * 1.9, 0.75 * k); }
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.9 * k; g.strokeStyle = '#052e16'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * 0.92, 0, TAU); g.stroke(); g.globalAlpha = 1;
-  if (game.t - (st.hand || 0) > 0.55 && z.life - z.t > 0.8) { st.hand = game.t; const a = Math.random() * TAU, d = Math.random() * R * 0.6; rfx({ k: 'lchand', x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, life: 1.1, a: Math.random() * TAU }); }   // una mano de hueso sale a agarrar
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- 3) MIRADA DEL LICH (rayos verdes de los ojos)
@@ -54,33 +50,6 @@ function lcBeamFx(Q, b, cx, cy, w, fade) {
 }
 
 // ---------------------------------------------------------------- 4) «CAED» (ulti)
-function lcApparition(g, x, y, S, al, t) {   // la cara del Lich de frente, grande y fantasmal (C y bomba)
-  g.save(); g.translate(x, y + Math.sin(t * 2) * 2);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * al; g.drawImage(rkGlowSpr(LC_G2), -S * 2, -S * 1.8, S * 4, S * 3.6); g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = 0.92 * al; g.lineJoin = 'round'; g.lineCap = 'round';
-  for (const k of [-1, 1]) {   // cuernos de carnero: salen de los lados de la capucha y se enroscan hacia arriba
-    const path = () => { g.beginPath(); g.moveTo(k * S * 0.62, -S * 0.35); g.bezierCurveTo(k * S * 1.25, -S * 0.55, k * S * 1.45, -S * 1.15, k * S * 1.0, -S * 1.25); g.bezierCurveTo(k * S * 0.72, -S * 1.32, k * S * 0.7, -S * 1.0, k * S * 0.95, -S * 0.98); };
-    path(); g.strokeStyle = '#3f2d12'; g.lineWidth = S * 0.3; g.stroke(); path(); g.strokeStyle = '#fff1a8'; g.lineWidth = S * 0.24; g.stroke();
-    g.setLineDash([S * 0.06, S * 0.14]); path(); g.strokeStyle = '#9c7a3c'; g.lineWidth = S * 0.24; g.stroke(); g.setLineDash([]);
-  }
-  // capucha verde con su apertura oscura
-  g.fillStyle = '#86d39a'; g.strokeStyle = '#0b2414'; g.lineWidth = S * 0.05;
-  g.beginPath(); g.moveTo(-S * 0.95, S * 0.95); g.quadraticCurveTo(-S * 1.05, -S * 0.5, -S * 0.45, -S * 0.95); g.quadraticCurveTo(0, -S * 1.15, S * 0.45, -S * 0.95); g.quadraticCurveTo(S * 1.05, -S * 0.5, S * 0.95, S * 0.95); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#6fbf83'; g.beginPath(); g.moveTo(-S * 0.95, S * 0.95); g.quadraticCurveTo(-S * 0.9, S * 0.2, -S * 0.6, S * 0.1); g.lineTo(-S * 0.5, S * 0.95); g.closePath(); g.fill();
-  g.strokeStyle = '#0b2414'; g.lineWidth = S * 0.06; g.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8, px = -S * 0.5 + q * S, py = -S * 0.78 - (i % 2 ? S * 0.14 : 0) - Math.sin(q * Math.PI) * S * 0.1; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();   // corona dentada
-  g.fillStyle = '#0b2414'; g.beginPath(); g.ellipse(0, S * 0.12, S * 0.62, S * 0.72, 0, 0, TAU); g.fill();   // hueco de la capucha
-  // calavera
-  g.fillStyle = '#f8fafc'; g.beginPath(); g.ellipse(0, -S * 0.02, S * 0.5, S * 0.46, 0, 0, TAU); g.fill();
-  g.fillStyle = '#ccf5dc'; g.beginPath(); g.ellipse(0, S * 0.3, S * 0.36, S * 0.34, 0, 0, TAU); g.fill();
-  for (const k of [-1, 1]) { g.fillStyle = '#050505'; g.beginPath(); g.ellipse(k * S * 0.21, -S * 0.06, S * 0.19, S * 0.21, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(LC_G), k * S * 0.21 - S * 0.12, -S * 0.08 - S * 0.12, S * 0.24, S * 0.24); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#d9f99d'; g.beginPath(); g.arc(k * S * 0.21, -S * 0.08, S * 0.035, 0, TAU); g.fill(); }
-  g.fillStyle = '#3f3f46'; g.beginPath(); g.moveTo(0, S * 0.08); g.lineTo(-S * 0.06, S * 0.2); g.lineTo(S * 0.06, S * 0.2); g.closePath(); g.fill();   // nariz
-  const open = 0.6 + 0.4 * Math.sin(t * 6);   // boca abierta que se mueve (ríe)
-  g.fillStyle = '#14532d'; g.beginPath(); g.ellipse(0, S * 0.42, S * 0.24, S * 0.12 + S * 0.08 * open, 0, 0, TAU); g.fill();
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al; g.drawImage(rkGlowSpr(LC_G), -S * 0.2, S * 0.3, S * 0.4, S * 0.25); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.92 * al;
-  g.fillStyle = '#fefce8'; g.strokeStyle = '#0b2414'; g.lineWidth = 1; for (let i = -3; i <= 3; i++) { const tx = i * S * 0.065; g.beginPath(); g.rect(tx - S * 0.028, S * 0.3, S * 0.056, S * 0.08); g.fill(); g.stroke(); g.beginPath(); g.rect(tx - S * 0.028, S * 0.46 + S * 0.08 * open, S * 0.056, S * 0.07); g.fill(); g.stroke(); }   // dientes
-  g.fillStyle = '#f8fafc'; g.beginPath(); for (let i = 0; i <= 9; i++) { const q = i / 9, px = -S * 0.36 + q * S * 0.72, py = S * 0.62 + (i % 2 ? S * 0.14 : 0) + Math.sin(q * Math.PI) * S * 0.12; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.lineTo(S * 0.3, S * 0.5); g.lineTo(-S * 0.3, S * 0.5); g.closePath(); g.fill();   // barba deshilachada
-  g.restore(); g.globalAlpha = 1;
-}
 function lcCaedFx(Q, cx, cy) {
   const dt = game.t - Q.lcCaed; if (!(dt >= 0 && dt < 2.6)) return;
   const st = Q._lc || (Q._lc = {});
@@ -93,10 +62,6 @@ function lcCaedFx(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, dt / 0.25) * Math.min(1, (2.6 - dt) / 0.8);
   // oscuridad verde con el centro despejado
   const vg = g.createRadialGradient(x, y, 80, x, y, Math.max(VW, VH) * 0.8); vg.addColorStop(0, 'rgba(2,20,10,0)'); vg.addColorStop(1, `rgba(2,20,10,${0.6 * k})`); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
-  // la cara del Lich (como en la serie) se alza detrás de él: capucha, cuernos, calavera de cuencas negras y boca abierta
-  const sk = Math.min(1, dt / 0.45) * Math.min(1, (2.3 - dt) / 0.7); if (sk > 0) lcApparition(g, x, y - 96 - dt * 10, 62 * (0.85 + 0.15 * rkBack(Math.min(1, dt / 0.45))), sk, game.t);
-  // calavera verde sobre cada mob aturdido
-  for (const e of st.marks) { if (e.dead) continue; const ex = e.x - cx, ey = e.y - cy - e.r - 14 + Math.sin(game.t * 5 + e.x) * 2, a = k * Math.min(1, (dt - 0.15) / 0.2); if (a <= 0) continue; g.globalAlpha = a; g.fillStyle = `rgb(${LC_PALE})`; g.strokeStyle = '#052e16'; g.lineWidth = 1.2; g.beginPath(); g.arc(ex, ey, 5, Math.PI, 0); g.lineTo(ex + 3.5, ey + 5); g.lineTo(ex - 3.5, ey + 5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#052e16'; g.fillRect(ex - 3, ey - 1, 2, 2); g.fillRect(ex + 1, ey - 1, 2, 2); }
   g.globalAlpha = 1;
 }
 
@@ -157,7 +122,6 @@ function drawLichBomb(z, cx, cy) {
   for (let i = 0; i < 7; i++) { const a = (i === 0 ? 0 : (i - 1) / 6 * TAU) + land * 0.3, d = i === 0 ? 0 : capR * 0.6, s = capR * (i === 0 ? 0.42 : 0.3); lcFace(g, x + Math.cos(a) * d, capY + Math.sin(a) * d * 0.8, s * (0.9 + 0.1 * Math.sin(land * 6 + i)), Math.sin(land + i) * 0.3, 0.8 * k); }
   g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${LC_PALE})`; g.lineWidth = 3; g.beginPath(); g.ellipse(x, capY, capR * 1.02, capR * 0.82, 0, 0, TAU); g.stroke();   // borde iluminado de la copa
   if (Math.random() < 0.12 * k) { const a = Math.random() * TAU, d = rand(0.2, 0.8) * capR; rkBolt(z.x + Math.cos(a) * d, z.y - 90 * grow + Math.sin(a) * d * 0.8, z.x + Math.cos(a + rand(-0.8, 0.8)) * capR * 0.9, z.y - 90 * grow + Math.sin(a + rand(-0.8, 0.8)) * capR * 0.7, 0.15, LC_PALE); }   // relámpagos dentro del hongo
-  const sil = Math.min(1, Math.max(0, land - 1.0) / 0.9) * out; if (sil > 0) lcApparition(g, x, capY - capR * 0.15 - sil * 20, capR * 0.55 * (0.8 + 0.2 * sil), sil * 0.9, game.t);   // el Lich nace de la bomba: su cara sale de la copa del hongo
   if (Math.random() < 0.5 * k) { const a = Math.random() * TAU; lcSoul(z.x + Math.cos(a) * capR * 0.6, z.y - 90 * grow + Math.sin(a) * capR * 0.5, z.x + Math.cos(a) * capR * 1.4, z.y - 90 * grow + Math.sin(a) * capR - 60, 1.2); }
   g.globalAlpha = 1;
 }
@@ -180,14 +144,6 @@ function drawLichAir(cx, cy) {
       const f = o.t / o.life, Q = o.o, p = f * f, tx = Q ? Q.x : o.x, ty = Q ? Q.y : o.y, x = o.x + (tx - o.x) * p - cx + Math.sin(o.t * 9 + o.ph) * 10 * (1 - p), y = o.y + (ty - o.y) * p - cy - Math.sin(Math.PI * p) * 50;
       g.globalCompositeOperation = 'lighter'; for (let i = 3; i >= 0; i--) { g.globalAlpha = (0.3 + 0.18 * (3 - i)) * (1 - Math.max(0, f - 0.85) * 6); const r = 8 - i * 1.4; g.drawImage(rkGlowSpr(i ? LC_G : LC_PALE), x - r, y - r + i * 5, r * 2, r * 2); } g.globalCompositeOperation = 'source-over';
       if (f > 0.95 && !o.done && Q) { o.done = 1; rkGlow(Q.x, Q.y, 40, 0.2, LC_G); }
-    }
-    else if (o.k === 'lchand') {   // mano de hueso que sale del pozo, cierra los dedos y se hunde
-      const f = o.t / o.life, up = f < 0.3 ? f / 0.3 : f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1, grab = Math.min(1, Math.max(0, (f - 0.35) / 0.2)), x = o.x - cx, y = o.y - cy;
-      g.save(); g.translate(x, y - up * 14); g.rotate(o.a); g.globalAlpha = Math.min(1, up * 1.5); g.strokeStyle = '#d9f99d'; g.lineCap = 'round';
-      g.lineWidth = 4; g.beginPath(); g.moveTo(0, 14); g.lineTo(0, 2); g.stroke();   // muñeca
-      for (let i = -2; i <= 2; i++) { const a = i * 0.35, L = 10 - Math.abs(i) * 1.5, c = grab * 0.9; g.lineWidth = 2; g.beginPath(); g.moveTo(i * 2, 0); g.lineTo(i * 2 + Math.sin(a) * L * 0.5, -L * 0.55); g.lineTo(i * 2 + Math.sin(a) * L * (0.5 - c * 0.6), -L * (1 - c * 0.7)); g.stroke(); }
-      g.restore(); g.globalAlpha = 1;
-      if (f > 0.5 && !o.done) { o.done = 1; rkSparks(o.x, o.y - 12, 3, 120, LC_G); }
     }
     else if (o.k === 'lcletter') {   // «C A E D»: cada letra cae desde arriba y golpea
       const f = o.t / o.life, drop = Math.min(1, f / 0.18), y = o.y - cy - (1 - drop) * 60, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, sc = drop < 1 ? 1.4 - drop * 0.4 : 1 + Math.max(0, 0.15 - (f - 0.18)) * 1.5;

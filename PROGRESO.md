@@ -774,6 +774,11 @@ barba). En la C se alza detrás del Lich; en la bomba sale de la copa del hongo 
 también se cierra al acabar. Notas propias: C 9, bomba 9. Puntos débiles: la capucha es algo cuadrada; los cuernos de la
 aparición son pequeños comparados con la foto.
 
+**Revisión del usuario: «las calaveras son feísimas» y fuera el vórtice del pozo.** Quitadas la cara/calavera de la C y de
+la bomba y las calaveritas sobre los mobs aturdidos; el pozo es solo fuego (lenguas verdes por dentro y muro de llamas
+en el borde), sin abismo, remolino, manos ni almas. Límite reconocido: con dibujo por código no se consigue una
+cara del Lich con la calidad de la serie; se plantea usar imágenes (ver conversación del 23-11-2026).
+
 ### Doraemon (`doraemon`) — personaje nuevo, 23-11-2026
 Legendario, Apoyo (precio 7200). Kit aprobado por el usuario. Código: `js/60-doraemon.js` y datos en `02-personajes`,
 `03-mejoras` (3 mejoras y legendaria «Bolsillo sin fondo»), `04-estado` (precio, rol, invulnerable en el gorrocóptero),
