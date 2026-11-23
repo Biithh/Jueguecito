@@ -62,6 +62,10 @@ function lcCaedFx(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, dt / 0.25) * Math.min(1, (2.6 - dt) / 0.8);
   // oscuridad verde con el centro despejado
   const vg = g.createRadialGradient(x, y, 80, x, y, Math.max(VW, VH) * 0.8); vg.addColorStop(0, 'rgba(2,20,10,0)'); vg.addColorStop(1, `rgba(2,20,10,${0.6 * k})`); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
+  const face = imgGet('lich-cara'), sk = Math.min(1, dt / 0.45) * Math.min(1, (2.3 - dt) / 0.7);   // la cara del Lich (imagen) se alza detrás de él
+  if (face && sk > 0) { const S = 150 * (0.85 + 0.15 * rkBack(Math.min(1, dt / 0.45))), fy = y - 110 - dt * 10 + Math.sin(game.t * 2) * 3;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * sk; g.drawImage(rkGlowSpr(LC_G2), x - S, fy - S * 0.9, S * 2, S * 1.8); g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 0.95 * sk; g.drawImage(face, x - S / 2, fy - S / 2 * face.naturalHeight / face.naturalWidth, S, S * face.naturalHeight / face.naturalWidth); }
   g.globalAlpha = 1;
 }
 

@@ -20,6 +20,10 @@ const WORLD = { w: 3200, h: 3200 };
 const FIGHT_LEN = 25, REST_LEN = 7, BOSS_EVERY = 5, MAX_ENEMIES = 400;
 const ULT_KILLS = 70;      // enemigos que hay que eliminar para cargar la ulti
 const TAU = Math.PI * 2;
+// imágenes de img/ (dibujos hechos fuera del código): devuelve la imagen cuando ya ha cargado, si no null (y no se dibuja nada)
+const IMG_FILES = [];   // solo se piden las que estén aquí (como sonidos/lista.js): una que falte daría un error 404
+const IMGS = {};
+function imgGet(name) { if (!IMG_FILES.includes(name)) return null; let im = IMGS[name]; if (!im) { im = IMGS[name] = new Image(); im.onerror = () => { im.bad = true; }; im.src = 'img/' + name + '.png'; } return im.complete && !im.bad && im.naturalWidth ? im : null; }
 const FRETS = ['#22c55e', '#ef4444', '#facc15', '#3b82f6', '#f97316'];
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

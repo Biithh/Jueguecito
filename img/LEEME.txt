@@ -1,0 +1,2 @@
+Dibujos hechos fuera del código (PNG con fondo transparente).
+Para añadir uno: python3 herramientas/quitar_fondo.py imagen.png nombre  y añadir "nombre" a IMG_FILES en js/01-nucleo.js.
