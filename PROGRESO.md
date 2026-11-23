@@ -767,6 +767,13 @@ cuernos se leen mejor de lado que de frente; las letras «C A E D» salen dos ve
 Puntos débiles: el abismo del pozo tapa el suelo del mapa; la silueta del Lich es negra plana (sin volumen); con
 muchos mobs muertos a la vez las almas se amontonan sobre el Lich.
 
+**Revisión del usuario (23-11-2026): la calavera de la C y la sombra del hongo eran horribles.** Las dos se cambian por
+`lcApparition`: la cara del Lich de frente como en la serie (capucha verde con corona dentada, cuernos de carnero
+crema con franjas, calavera con cuencas negras y pupilas verdes encendidas, boca abierta que se mueve con dientes y
+barba). En la C se alza detrás del Lich; en la bomba sale de la copa del hongo (el Lich nace de la bomba). El pozo ahora
+también se cierra al acabar. Notas propias: C 9, bomba 9. Puntos débiles: la capucha es algo cuadrada; los cuernos de la
+aparición son pequeños comparados con la foto.
+
 ### Doraemon (`doraemon`) — personaje nuevo, 23-11-2026
 Legendario, Apoyo (precio 7200). Kit aprobado por el usuario. Código: `js/60-doraemon.js` y datos en `02-personajes`,
 `03-mejoras` (3 mejoras y legendaria «Bolsillo sin fondo»), `04-estado` (precio, rol, invulnerable en el gorrocóptero),
@@ -786,6 +793,20 @@ Números puestos por mí (no había antes): vida 130, daño 16, 2,4 disparos/s; 
 gorrocóptero 2 s, recarga 6 s; ulti 8 s con linterna 45, cañón 60 y dorayakis 12 % de vida. **Propuesta**: revisarlos jugando.
 Puntos débiles: la ulti es una sucesión de efectos medianos, sin un gran momento final; la linterna no encoge de verdad
 a los mobs (solo flechitas); el gorrocóptero no levanta la ficha.
+
+**Revisión del usuario (23-11-2026): «una mierda»; rehecho:**
+- Ficha redibujada mirando a Doraemon de frente y pasándolo a vista cenital (frente detrás, barbilla delante): cara
+  blanca grande, ojos ovalados juntos con pupilas al centro, nariz roja con brillo, raya y sonrisa, 3 bigotes por lado
+  en las mejillas, collar rojo bajo la barbilla con el cascabel dorado, manos blancas y barriga asomando.
+- 8 inventos (`DR_GADGETS`): linterna reductora, cañón de aire gigante, dorayakis, abanico del viento (ráfaga con
+  hojas que empuja), linterna amplificadora (Doraemon gigante translúcido y +50 % de daño 4 s), pañuelo del tiempo
+  (cae ondeando sobre un grupo: daño, frenado y relojitos), ¡¡un ratón!! (Doraemon se asusta: grito que aturde) y el
+  gorrocóptero. Cada uno sale con el gesto del anime: en alto, rayos, destello y su nombre.
+- **C = invento al azar** (sin repetir el anterior). **Ulti**: un invento al azar cada 0,9 s durante 8 s y al final
+  «¡Bolsillo vaciado!»: todos los inventos salen volando, destello y onda de aire gigante (80 de daño en 320).
+GIFs: `progreso/doraemon/` (ataque, inventos, ulti, ficha.png). Notas propias: ficha 8, inventos 8, ulti 8,5.
+Puntos débiles: los nombres de los inventos se pisan si salen muy seguidos; la linterna amplificadora no agranda la
+ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (propuesta de revisión).
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

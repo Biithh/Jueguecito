@@ -599,13 +599,20 @@ Object.assign(HEROES, {
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.5); hrect(8, -1.5, 36, 3, '#e5e7eb', '#475569', 0.8); hrect(5, -4, 4, 8, '#f59e0b', '#78350f', 0.8); hrect(-2, -1.8, 8, 3.6, '#111'); ctx.restore(); } hhand(9, g.r * 0.55, SKIN.claro); hhand(6, -g.r * 0.8, SKIN.claro); },
     top(g) { const r = g.r; hair(r, '#0b0d10', 1.05); hpoly([[r * 0.3, -r * 0.6], [r * 0.55, -r * 0.2], [r * 0.25, -r * 0.1]], '#0b0d10'); },
     face(g) { heyes(g.r, g.o, '#0b0d10', 1.6, 0.6, 0.28); } },
-  doraemon: { head: '#0ea5e9', suit: '#0ea5e9', line: '#0c4a6e', fist: '#f8fafc',   // cabeza azul, cara blanca, nariz roja, bigotes, collar rojo con cascabel
-    weapon(g) { const r = g.r, b = g.rc * 3; hrect(6 - b, r * 0.45, 16, 9, '#94a3b8', '#334155', 1.2, 3); hcirc(22 - b, r * 0.45 + 4.5, 4, '#1e293b', '#64748b', 1); hhand(6 - b, r * 0.45 + 4.5, '#f8fafc', '#64748b', 4.5); hhand(9, -r * 0.75, '#f8fafc', '#64748b', 4.5); },   // cañón de aire en la mano
-    top(g) { const r = g.r; hcirc(0, 0, r * 0.95, '#0ea5e9', '#0c4a6e', 1.5); hell(r * 0.32, 0, r * 0.62, r * 0.72, 0, '#f8fafc', '#94a3b8', 1);
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r * 0.92, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke(); hcirc(-r * 0.95, 0, 3, '#facc15', '#854d0e', 1); },   // collar por la nuca
-    face(g) { const r = g.r; for (const s2 of [-1, 1]) { hell(r * 0.42, s2 * r * 0.18, r * 0.16, r * 0.2, 0, '#fff', '#0f172a', 1); hcirc(r * 0.5, s2 * r * 0.13, 1.5, '#0f172a'); }
-      hcirc(r * 0.7, 0, r * 0.13, '#ef4444', '#7f1d1d', 1); ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(r * 0.6, s2 * r * 0.3); ctx.lineTo(r * 0.75 + i * r * 0.08, s2 * r * 0.75); ctx.stroke(); }
-      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(r * 0.6, 0, r * 0.3, -0.9, 0.9); ctx.stroke(); } },
+  doraemon: { head: '#1e9bd7', suit: '#1e9bd7', line: '#0b3954', fist: '#f8fafc',   // vista desde arriba: frente detrás, barbilla delante; ojos grandes juntos, nariz roja, bigotes y collar con cascabel
+    back(g) { const r = g.r; hell(-r * 0.35, 0, r * 0.75, r * 0.9, 0, '#1e9bd7', '#0b3954', 1.5); hell(-r * 0.15, 0, r * 0.45, r * 0.62, 0, '#f8fafc'); },   // el cuerpo y la barriga blanca asoman por detrás
+    weapon(g) { const r = g.r, b = g.rc * 3;
+      hrect(4 - b, r * 0.62, 20, 10, '#9ca3af', '#374151', 1.4, 4); hrect(20 - b, r * 0.62 - 1, 5, 12, '#6b7280', '#374151', 1.2, 2); hcirc(24 - b, r * 0.62 + 5, 2.6, '#111827');   // cañón de aire
+      hcirc(5 - b, r * 0.62 + 5, 5.2, '#f8fafc', '#64748b', 1.2); hcirc(9, -r * 0.8, 5.2, '#f8fafc', '#64748b', 1.2); },   // manos redondas blancas
+    top(g) { const r = g.r; hcirc(0, 0, r * 0.98, '#1e9bd7', '#0b3954', 1.6); hcirc(r * 0.2, 0, r * 0.8, '#ffffff', '#94a3b8', 0.8); },   // cabeza azul y la cara blanca
+    face(g) { const r = g.r;
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(r * 0.6 + i * r * 0.08, s2 * r * 0.34); ctx.lineTo(r * 0.62 + i * r * 0.17, s2 * r * 0.72); ctx.stroke(); }   // bigotes en las mejillas, sin tocar los ojos
+      for (const s2 of [-1, 1]) { hell(r * 0.12, s2 * r * 0.165, r * 0.25, r * 0.165, 0, '#ffffff', '#111827', 1.2); hcirc(r * 0.23, s2 * r * 0.07, r * 0.07, '#111827'); }   // ojos ovalados que se tocan y pupilas hacia el centro
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r * 0.5, 0); ctx.lineTo(r * 0.78, 0); ctx.stroke();   // raya de la nariz a la boca
+      ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(r * 0.42, 0, r * 0.4, -1.05, 1.05); ctx.stroke();   // sonrisa
+      hcirc(r * 0.5, 0, r * 0.12, '#e11d2a', '#7f1d1d', 1); hcirc(r * 0.46, -r * 0.04, r * 0.04, '#ffffff');   // nariz roja con brillo
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, r * 0.97, -0.75, 0.75); ctx.stroke();   // collar bajo la barbilla
+      hcirc(r * 1.02, 0, r * 0.15, '#facc15', '#854d0e', 1); ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(r * 0.95, 0); ctx.lineTo(r * 1.1, 0); ctx.stroke(); hcirc(r * 1.06, 0, 1, '#854d0e'); } },   // cascabel
   claude: { head: '#f5f0e8', suit: '#f5f0e8', line: '#d97757', fist: '#d97757',   // la chispa naranja de Claude
     weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.7, '#d97757', '#9a3412'); },
     top(g) { const r = g.r; hcirc(0, 0, r * 0.9, '#f5f0e8', '#d97757', 1.5); ctx.save(); ctx.rotate(g.t * 0.6); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; for (let k = 0; k < 8; k++) { const aa = k * Math.PI / 4, L = r * (k % 2 ? 0.55 : 0.78); ctx.beginPath(); ctx.moveTo(Math.cos(aa) * 2, Math.sin(aa) * 2); ctx.lineTo(Math.cos(aa) * L, Math.sin(aa) * L); ctx.stroke(); } ctx.restore(); },

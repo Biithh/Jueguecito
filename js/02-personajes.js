@@ -673,6 +673,6 @@ const CHARS = [
     bars: [0.7, 0.75, 0.8, 0.9], hp: 130, speed: 230, r: 16, dmg: 16, fireRate: 2.4, mag: 0, bulletSpeed: 700, spread: 0.04,
     pellets: 1, pierce: 0, range: 520, bulletSize: 10, knock: 16,
     ability: { name: 'Puerta mágica', cd: 7, desc: 'Abre una puerta donde apuntas y sales por ella: los enemigos de alrededor salen despedidos.' },
-    ult: { name: 'Bolsillo mágico', desc: '8 s sacando inventos del bolsillo: linterna reductora (aturde), cañón de aire gigante y dorayakis que curan al equipo.' } }
+    ult: { name: 'Bolsillo mágico', desc: '8 s sacando inventos al azar sin parar (linterna reductora, cañón de aire gigante, dorayakis, abanico del viento, linterna amplificadora, pañuelo del tiempo… ¡y un ratón!) y al final vacía el bolsillo con una onda de aire gigante.' } }
 ];
 
