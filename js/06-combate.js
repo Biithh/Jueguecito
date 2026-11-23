@@ -431,7 +431,7 @@ function abilityBody() {
   }
   else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false, fx: 'greenfire' }); sfx('magic'); }
   else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
-  else if (id === 'dio') { H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
+  else if (id === 'dio') { diKnivesFx(P); H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
   else if (id === 'capitan' && P.titan > 0) titanGrab();   // en forma de titán: agarra a un enemigo y lo lanza
   else if (id === 'claude') { const k = P.toolI || 0; P.toolI = (k + 1) % 4; claudeTool(k); }
   else if (id === 'chatgpt') { H.clones(P.moreHallu ? 4 : 2, 6 + (P.halluLong || 0)); for (const a of allies) if (a.clone && a.c === P.c) a.hallu = true; gtHalluFx(P); addText(P.x, P.y - 50, 'Alucinando…', '#6ee7b7', 15, true, 0.9); }

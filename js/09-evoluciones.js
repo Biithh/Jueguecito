@@ -290,7 +290,7 @@ Object.assign(EVO, {
   gunter: { sec: ['Deslizarse', 5, 'Se tira de barriga y resbala hacia delante arrollando a todos.', () => { H.charge(300 * (P.slidePow || 1), 45, '#e5e7eb', { sp: 760, stun: 0.6 }); P.guSlide = game.t; }], ab: ['Wenk wenk', 'Al deslizarse aturde a los que tiene cerca al llegar.', () => H.stun(120, 1, '#e5e7eb')] },
   lich: { sec: ['Mirada del Lich', 7, 'Un rayo verde de sus ojos.', () => quickBeam('green', 1.1, 0.8, 1.4, true)], ab: ['Esqueletos', 'El pozo levanta 2 esqueletos que luchan por ti.', () => H.clones(2, 8)] },
   tron: { sec: ['Disco triple', 6, 'Tres discos de luz en abanico que atraviesan.', () => H.volley(3, 40, '#22d3ee', 'tdisc', 0.5, 850, { hitsLeft: 5, r: 11 })], ab: ['Estela corta', 'El salto de luz deja una pared de luz 3 s.', () => H.zone(P, 60, 60, 3, '#22d3ee')] },
-  dio: { sec: ['¡WRYYY!', 7, 'Un grito que aturde y empuja a todos alrededor.', () => H.nova(200, 40, '#facc15', 1, 120)], ab: ['Cuchillos en círculo', 'También lanzas 8 cuchillos en todas direcciones.', () => H.ring(8, 20, '#e5e7eb', 'knife')] },
+  dio: { sec: ['¡WRYYY!', 7, 'Un grito que aturde y empuja a todos alrededor.', () => { coneHit(200, TAU, 40 * P.wDmg, 120, true).forEach(e => stun(e, 1)); diWryFx(P); }], ab: ['Cuchillos en círculo', 'También lanzas 8 cuchillos en todas direcciones.', () => H.ring(8, 20, '#e5e7eb', 'knife')] },
   zane: { sec: ['Shuriken gigante', 6, 'Un shuriken de hielo enorme que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'ice', 0, 600, { r: 20, hitsLeft: 99 })], ab: ['Niebla helada', 'La lluvia de shurikens deja niebla helada que frena.', () => H.zone(P, 150, 10, 4, '#e0f2fe', 0.8)] },
 });
 delete EVO.paragon.sec;   // Paragón ya tiene el aliento helado en la C

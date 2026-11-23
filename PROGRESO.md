@@ -711,6 +711,27 @@ GIFs: `progreso/espartano/` (ataque, habilidad, segunda, ulti).
 Puntos débiles: el hacha clavada es pequeña a escala real; las llamas del aura tapan un poco a los mobs muy pegados;
 la C no ha cambiado.
 
+### Dio (`dio`, JoJo) — 23-11-2026
+Código: `js/59-dio.js`. Ganchos: `14-aspecto.js` (puñetazo → `diPunchFx`, cuchillo de Dio → `drawDiKnife`, capas y
+`diTimeTop` justo después del filtro gris del tiempo parado), `13-mapas.js` (zona `zawave` → `drawZaWave`),
+`11-bucle.js` (`diKnifeHit`), `06-combate.js` (`diKnivesFx`), `09-evoluciones.js` (¡WRYYY!: mismo daño y
+aturdimiento que `H.nova`, sin los aros genéricos), `07-ultis.js` (la apisonadora es una zona `roadroller` que cae
+en 0,5 s; la explosión llega a la vez que antes y con el mismo daño). Daños y tiempos sin tocar.
+GIFs: `progreso/dio/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| ¡MUDA MUDA! (básico): El Mundo aparece al lado de Dio mientras pega, puños dorados con imágenes residuales, estallidos blancos, «無駄» que salta cada pocos golpes y la vida robada vuela hacia Dio | 4 | 8 |
+| Cuchillos: cuchillos grandes con mango y guarda dorada, estela y destello en el filo; con el tiempo parado se quedan quietos en el aire | 3 | 7,5 |
+| ¡WRYYY! (C): grito grande que tiembla, onda dorada y roja, grietas y «ゴゴゴ» amenazante | 3 | 8 |
+| ¡ZA WARUDO! (ulti): esfera que invierte los colores y se cierra; el mundo queda gris pero Dio y El Mundo siguen en color; reloj parado sobre Dio con la cuenta, «ゴ» flotando y, al volver, una onda dorada | 5 | 8,5 |
+| La apisonadora: cae del cielo con la sombra creciendo y el alcance marcado, aplasta con destello, ondas, rocas, polvo y «ドォン», y Dio la remata con «無駄» | 2 | 8,5 |
+| Rendimiento | — | sin subida medible con 14 mobs |
+
+Puntos débiles: El Mundo se pone al lado de Dio y en ataques seguidos tapa un poco su ficha; las letras japonesas
+dependen de que el navegador tenga una fuente japonesa; el texto pequeño «¡WRYYY!» de la evolución se monta con el
+grande.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

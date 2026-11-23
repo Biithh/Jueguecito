@@ -1606,6 +1606,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'cole') cnPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'dio') diPunchFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'kai') kaSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'jay') jySwingFx(s, x, y, f);
@@ -1826,6 +1827,7 @@ function drawBullet(b, cx, cy) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.3, 0); ctx.quadraticCurveTo(0, -b.r * 1.1, -b.r * 1.5, 0); ctx.quadraticCurveTo(0, b.r * 1.1, b.r * 1.3, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore(); break;
     case 'knife':
+      if (P && P.c.id === 'dio') { drawDiKnife(b, x, y); break; }   // cuchillos de Dio (59-dio.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       ctx.fillStyle = '#3f2a14'; ctx.fillRect(-9, -2, 6, 4);
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-3, -3); ctx.lineTo(10, -0.5); ctx.lineTo(-3, 2.5); ctx.closePath(); ctx.fill();
@@ -2386,6 +2388,7 @@ function render() {
   drawNinjaAir(cx, cy);   // Ninjago: llamas, brasas, hilos dorados del Spinjitzu
   drawMikuAir(cx, cy);   // Miku: puerro giratorio, notas, clave de sol, holograma
   drawSpartanAir(cx, cy);   // Espartano: estela del hacha, púas de hielo, atrapada, tatuaje
+  drawDioAir(cx, cy);   // Dio: El Mundo, puños, MUDA, cuchillos, WRYYY, apisonadora
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2456,6 +2459,7 @@ function render() {
   }
   if (players.some(q => q.sande > 0 && !q.dead)) { ctx.globalAlpha = 0.1; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)
   if (P.timeStop > 0) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
