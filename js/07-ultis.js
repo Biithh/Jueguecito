@@ -24,8 +24,7 @@ function useUlt() {
   if (P.ultExtra && ULT_EXTRA[id]) ULT_EXTRA[id][2]();
   if (id === 'reyhielo') { castIceRage(); return; }   // Tormenta de Rabia Helada (js/22-reyhielo.js)
   if (id === 'gunter') { P.orga = 12 + (P.orgaLong || 0); game.shake = 18; game.flash = 0.35; explosionAt(P.x, P.y, 120 * P.wDmg, 220, '#34d399'); if (P.orgaStun) for (const e of enemies) if (!e.dead && onScreen(e, 0)) stun(e, 3); H.say('ORGALORG', '#34d399'); return; }
-  if (id === 'lich') { P.lcCaed = game.t; let n = 0; for (const e of enemies) { if (e.dead || !onScreen(e, 0)) continue; damageEnemy(e, e.maxHp * (e.type === 'jefe' ? 0.08 : P.fallHalf ? 0.5 : 0.34), true); stun(e, 2); n++; bolts.push({ pts: [{ x: P.x, y: P.y }, { x: e.x, y: e.y }], t: 0, life: 0.25, needle: false, dark: true }); }
-    heal(Math.min(P.maxHp * 0.5, n * 3)); game.flash = 0.15; game.shake = 14; H.say('C A E D', '#4ade80'); return; }
+  if (id === 'lich') { lichBomb(); return; }   // la Bomba del Champiñón (30-lich.js)
   if (id === 'tron') { P.cycle = 9 + (P.cycleLong || 0); P.cycT = 0; H.say('¡Moto de luz!', '#22d3ee'); sfx('dash'); return; }
   if (id === 'dio') { const L = 5 + (P.zaLong || 0); P.tstop = L; P.za = L; game.flash = 0.4; zones.push({ type: 'zawave', x: P.x, y: P.y, r: 10, t: 0, life: 0.9, follow: true }); const t = H.aim(350); H.say('¡ZA WARUDO!', '#fde047');
     later(L, () => { zones.push({ type: 'roadroller', x: t.x, y: t.y, r: 190, t: 0, life: 1.8 }); later(0.5, () => { explosionAt(t.x, t.y, 320 * P.wDmg, 190, '#facc15'); zones.push({ type: 'cracks', x: t.x, y: t.y, r: 190, t: 0, life: 5, ang: 0, seed: 3 }); game.shake = 24; }); }); return; }   // la apisonadora la dibuja 59-dio.js

@@ -130,7 +130,7 @@ const PERKS = {
 const LEGENDARY = {
   reyhielo:    { id: 'leg', name: 'Simon', desc: 'Recuerdas quién eras: las cargas de frío se acumulan el doble de rápido, la prisión de hielo dura el doble y te curas un 2 % cada vez que congelas a alguien.', apply: () => { P.chillMult = (P.chillMult || 1) + 1; P.prisonLong = 2; P.freezeHeal = true; } },
   gunter:      { id: 'leg', name: 'Señor del mal', desc: 'ORGALORG dura 8 s más y, al transformarte, todos los enemigos de la pantalla quedan aturdidos 3 s.', apply: () => { P.orgaLong = 8; P.orgaStun = true; } },
-  lich:        { id: 'leg', name: 'El fin de toda vida', desc: 'Cada enemigo que muere cerca de ti te cura 3 de vida y «Caed» quita la mitad de la vida.', apply: () => { P.lichFeed = true; P.fallHalf = true; } },
+  lich:        { id: 'leg', name: 'El fin de toda vida', desc: 'Cada enemigo que muere cerca de ti te cura 3 de vida y la Bomba del Champiñón quita la mitad de la vida.', apply: () => { P.lichFeed = true; P.fallHalf = true; } },
   tron:        { id: 'leg', name: 'Usuario', desc: 'La pared de luz de la moto dura el triple y tu disco rebota entre 4 enemigos.', apply: () => { P.trailLong = 3; P.discBounce = true; } },
   dio:         { id: 'leg', name: 'El Mundo: réquiem', desc: 'El tiempo parado dura 3 s más y, mientras está parado, haces el triple de daño.', apply: () => { P.zaLong = 3; P.zaPow = true; } },
   claude:      { id: 'leg', name: 'Constitución', desc: 'Las herramientas se recargan el doble de rápido y cada herramienta que usas también cura al equipo un 10 %.', apply: () => { P.abCdMult *= 0.5; P.toolHeal = true; } },

@@ -683,11 +683,32 @@ Object.assign(HEROES, {
     top(g) { const r = g.r; if (g.o.pl && g.o.pl.orga > 0) { hcirc(0, 0, r * 1.0, '#047857', '#022c22', 2.5); hcirc(-r * 0.2, 0, r * 0.6, '#059669'); for (let k = 0; k < 5; k++) { const aa = k * 1.3 + 0.4; hcirc(Math.cos(aa) * r * 0.55, Math.sin(aa) * r * 0.55, 3.2, '#fde047', '#022c22', 1); hcirc(Math.cos(aa) * r * 0.55, Math.sin(aa) * r * 0.55, 1.2, '#111'); } return; }
       hcirc(0, 0, r * 0.95, '#111827', '#000', 1.5); hell(r * 0.25, 0, r * 0.6, r * 0.62, 0, '#f8fafc'); },
     face(g) { const r = g.r; if (g.o.pl && g.o.pl.orga > 0) { hpoly([[r * 0.6, -r * 0.3], [r * 1.2, 0], [r * 0.6, r * 0.3]], '#facc15', '#022c22', 1); return; } for (const s2 of [-1, 1]) hcirc(r * 0.4, s2 * r * 0.3, 2, '#111'); hpoly([[r * 0.6, -3], [r * 1.05, 0], [r * 0.6, 3]], '#f59e0b', '#92400e', 1); } },
-  lich: { head: '#d6d3d1', suit: '#1c1917', line: '#4ade80', fist: '#a8a29e',   // calavera con cuernos (uno roto), capa oscura y ojos verdes
-    back(g) { const r = g.r; hpoly([[r * 0.2, -r * 1.05], [-r * 1.7, -r * 0.9], [-r * 2.0, 0], [-r * 1.7, r * 0.9], [r * 0.2, r * 1.05]], '#292524', '#0c0a09', 1.5); },
-    weapon(g) { for (const s2 of [-1, 1]) { hhand(10, s2 * g.r * 0.7, '#a8a29e', '#44403c'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(13, s2 * g.r * 0.7, 3 + Math.sin(g.t * 9 + s2), 'rgba(74,222,128,.8)'); ctx.restore(); } },
-    top(g) { const r = g.r; hcirc(0, 0, r * 0.85, '#d6d3d1', '#57534e', 1.5); hpoly([[-r * 0.1, -r * 0.7], [-r * 0.9, -r * 1.5], [-r * 0.5, -r * 0.6]], '#a8a29e', '#44403c', 1); hpoly([[-r * 0.1, r * 0.7], [-r * 0.6, r * 1.1], [-r * 0.5, r * 0.6]], '#a8a29e', '#44403c', 1); hpoly([[-r * 0.85, -r * 0.5], [-r * 0.3, 0], [-r * 0.85, r * 0.5]], '#1c1917'); },
-    face(g) { const r = g.r; ctx.save(); for (const s2 of [-1, 1]) { hcirc(r * 0.45, s2 * r * 0.32, 4, '#0c0a09'); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.45, s2 * r * 0.32, 2.2, '#4ade80'); ctx.globalCompositeOperation = 'source-over'; } ctx.restore(); hrect(r * 0.72, -4, 2, 8, '#0c0a09'); } },
+  lich: { head: '#86d39a', suit: '#4b6352', line: '#1f3b2a', fist: '#dcfce7',   // como en la serie: capucha verde con corona dentada, calavera de cuencas negras, cuernos de carnero en espiral y manos de hueso con fuego verde
+    back(g) { const r = g.r, t = g.t || 0;   // capa harapienta que ondea detrás
+      const pts = [[r * 0.3, -r * 1.05]]; for (let i = 0; i <= 8; i++) { const q = i / 8, yy = -r * 1.25 + q * r * 2.5, w = Math.sin(t * 3 + i * 1.3) * r * 0.12; pts.push([-r * (1.55 + (i % 2 ? 0.45 : 0)) + w, yy]); } pts.push([r * 0.3, r * 1.05]);
+      hpoly(pts, '#4b6352', '#1f3b2a', 1.5); hpoly(pts.map(([x, y]) => [x * 0.7 + r * 0.05, y * 0.8]), '#5f7d66'); },
+    weapon(g) { const r = g.r, t = g.t || 0;
+      for (const s2 of [-1, 1]) { const hx = 11, hy = s2 * r * 0.78;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fr = 6.5 + Math.sin(t * 11 + s2) * 1.2; ctx.drawImage(rkGlowSpr('74,222,128'), hx + 3 - fr * 1.6, hy - fr * 1.6, fr * 3.2, fr * 3.2); hcirc(hx + 4, hy, fr * 0.55, 'rgba(187,247,208,.9)'); ctx.restore();   // fuego verde en la palma
+        ctx.strokeStyle = '#1f3b2a'; ctx.lineWidth = 1; ctx.fillStyle = '#dcfce7'; for (let f = -1.5; f <= 1.5; f++) { ctx.beginPath(); ctx.ellipse(hx + 4, hy + f * 2, 3.2, 0.9, 0, 0, TAU); ctx.fill(); ctx.stroke(); }   // dedos de hueso
+        hcirc(hx, hy, 2.6, '#dcfce7', '#1f3b2a', 1); } },
+    top(g) { const r = g.r;
+      for (const s2 of [-1, 1]) {   // cuernos de carnero en espiral, crema con franjas marrones
+        const P0 = [r * 0.15, s2 * r * 0.72], C1 = [-r * 0.1, s2 * r * 1.75], P1 = [-r * 0.85, s2 * r * 1.35], C2 = [-r * 1.05, s2 * r * 0.95], P2 = [-r * 0.55, s2 * r * 1.0];
+        const path = () => { ctx.beginPath(); ctx.moveTo(P0[0], P0[1]); ctx.quadraticCurveTo(C1[0], C1[1], P1[0], P1[1]); ctx.quadraticCurveTo(C2[0], C2[1], P2[0], P2[1]); };
+        ctx.lineCap = 'round'; path(); ctx.strokeStyle = '#3f2d12'; ctx.lineWidth = 8.5; ctx.stroke(); path(); ctx.strokeStyle = '#fff1a8'; ctx.lineWidth = 6; ctx.stroke();
+        ctx.setLineDash([2.5, 6]); path(); ctx.strokeStyle = '#9c7a3c'; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]); }
+      hcirc(0, 0, r * 0.95, '#86d39a', '#1f3b2a', 1.5);   // capucha
+      hell(-r * 0.25, r * 0.15, r * 0.62, r * 0.7, 0, '#6fbf83');
+      ctx.strokeStyle = '#1f3b2a'; ctx.lineWidth = 1.6; ctx.beginPath();   // corona dentada alrededor de la capucha
+      for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, rr = r * (i % 2 ? 0.7 : 0.86); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.stroke(); ctx.fillStyle = '#9aa5a0'; ctx.fillRect(-r * 0.9, -1, r * 0.4, 2); },
+    face(g) { const r = g.r;   // la calavera asoma por delante de la capucha
+      hell(r * 0.42, 0, r * 0.5, r * 0.62, 0, '#f8fafc', '#1f3b2a', 1.2); hell(r * 0.3, 0, r * 0.3, r * 0.48, 0, '#ccf5dc');
+      for (const s2 of [-1, 1]) { hell(r * 0.5, s2 * r * 0.27, r * 0.2, r * 0.22, 0, '#0a0a0a'); hcirc(r * 0.54, s2 * r * 0.25, 1.3, '#a3e635'); hcirc(r * 0.46, s2 * r * 0.33, 0.8, 'rgba(255,255,255,.7)'); }
+      ctx.fillStyle = '#3f3f46'; ctx.beginPath(); ctx.moveTo(r * 0.62, 0); ctx.lineTo(r * 0.72, -2); ctx.lineTo(r * 0.72, 2); ctx.closePath(); ctx.fill();   // nariz
+      ctx.fillStyle = '#fefce8'; ctx.strokeStyle = '#1f3b2a'; ctx.lineWidth = 0.8; for (let i = -2; i <= 2; i++) { ctx.fillRect(r * 0.8, i * 2.6 - 1.1, 3, 2.2); ctx.strokeRect(r * 0.8, i * 2.6 - 1.1, 3, 2.2); }   // dientes
+      ctx.fillStyle = '#f8fafc'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(r * 0.9, i * 3 - 1.5); ctx.lineTo(r * 1.05, i * 3); ctx.lineTo(r * 0.9, i * 3 + 1.5); ctx.fill(); } } },   // barba deshilachada
   tron: { head: '#0f172a', suit: '#0f172a', line: '#22d3ee', fist: '#0f172a',   // traje negro con circuitos de luz cian y casco
     weapon(g) { if (!g.o.thrown) { ctx.save(); ctx.translate(8, g.r * 0.85); hcirc(0, 0, 8, '#020617', '#22d3ee', 2.5); hcirc(0, 0, 3.5, '#020617', '#a5f3fc', 1); ctx.restore(); } hhand(10, -g.r * 0.8, '#0f172a', '#22d3ee'); },
     top(g) { const r = g.r; hcirc(0, 0, r * 0.92, '#0f172a', '#22d3ee', 2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.lineTo(-r * 0.2, 0); ctx.lineTo(0, -r * 0.5); ctx.moveTo(-r * 0.2, 0); ctx.lineTo(0, r * 0.5); ctx.stroke(); hcirc(-r * 0.45, 0, 2.5, '#a5f3fc'); ctx.restore(); },
@@ -2149,6 +2170,9 @@ function drawBullet(b, cx, cy) {
       for (let k = 1; k <= 4; k++) { ctx.fillStyle = `rgba(22,163,74,${0.35 - k * 0.06})`; circle(x - Math.cos(a) * k * 7 + Math.sin(game.t * 20 + k) * 2, y - Math.sin(a) * k * 7 + wob * 0.4, R * (1 - k * 0.15)); ctx.fill(); }
       ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = 'rgba(74,222,128,.75)'; ctx.beginPath(); ctx.moveTo(R, 0); for (let k = 0; k <= 8; k++) { const aa = Math.PI / 2 + k * Math.PI / 8, rr = R * (k % 2 ? 1.0 : 1.5 + 0.3 * Math.sin(game.t * 30 + k)); ctx.lineTo(Math.cos(aa) * rr - (k % 2 ? 0 : R * 0.4), Math.sin(aa) * rr); } ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#86efac'; circle(0, 0, R * 0.75); ctx.fill(); ctx.fillStyle = '#f0fdf4'; circle(R * 0.15, 0, R * 0.38); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over'; ctx.rotate(-a); ctx.fillStyle = 'rgba(5,46,22,.85)';   // calavera que grita dentro de la llama (siempre derecha)
+      for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s2 * R * 0.32, -R * 0.18, R * 0.2, R * 0.24, 0, 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(0, R * 0.3, R * 0.16, R * 0.2 + Math.sin(game.t * 20 + b.x) * R * 0.06, 0, 0, TAU); ctx.fill();
       ctx.restore(); if (Math.random() < 0.4) particles.push({ x: b.x, y: b.y, vx: rand(-30, 30), vy: rand(-50, -10), t: 0, life: 0.35, color: '#4ade80', size: 3 }); break;
     }
     case 'fireball': {

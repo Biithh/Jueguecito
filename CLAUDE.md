@@ -119,7 +119,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/27-aventurero.js` | Efectos del Aventurero / Finn (espadazo dorado, salto heroico, mochila, espada de hierba) |
 | `js/28-perrito.js` | Efectos del Perro mágico / Jake (puño elástico, brazo largo, brazo martillo, perro gigante) |
 | `js/29-gunter.js` | Efectos de Gunter (botellas de cristal, huevo, deslizarse, transformación y aura de ORGALORG) |
-| `js/30-lich.js` | Efectos del Lich (fuego verde, apertura y almas del pozo, mirada, «Caed» con calavera y columnas de fuego) |
+| `js/30-lich.js` | Efectos del Lich (fuego verde, apertura y almas del pozo, «Caed» con calavera y columnas de fuego, la Bomba del Champiñón con hongo de caras) |
 | `js/31-arrendajo.js` | Efectos del Arrendajo / Mordecai (puñetazo con plumas, carrito de golf, pelotazo, «¡Ooooh!») |
 | `js/32-mapache.js` | Efectos del Mapache / Rigby (golpes, puñetazo de la muerte, combo de puños, nube de pelea con palabras de cómic) |
 | `js/33-sombra.js` | Efectos de Sombra / Batman (batarang, bomba de humo con murciélagos, batgancho, «Noche cerrada» con batseñal) |
@@ -386,7 +386,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Zane | `zane` | Zane | Daño | Raro | Lluvia de shurikens | Spinjitzu de hielo | — |  |
 | Rey Hielo | `reyhielo` | Rey Hielo | Daño | Épico | Prisión de hielo | Tormenta de Rabia Helada | — | **Referencia de calidad** (ver NOTAS-REY-HIELO.md): pasiva «Frío acumulado» y ulti rehecha |
 | Gunter | `gunter` | Gunter | Daño | Raro | Huevo | ORGALORG | — | Ulti ORGALORG redibujado (volumen, cuernos, aura cósmica) |
-| El Lich | `lich` | El Lich | Daño | Legendario | Pozo de poder | Caed | — | Pozo de la habilidad = suelo en llamas verdes |
+| El Lich | `lich` | El Lich | Daño | Legendario | Pozo de poder | La Bomba del Champiñón | — | Pozo = suelo en llamas verdes; C = «Caed» (los de alrededor caen de rodillas); ulti = la bomba de la que salió, con hongo de caras |
 | Tron | `tron` | Tron | Daño | Épico | Desresolución | Moto de luz | — | Ulti: moto que va sola hacia el ratón, sin ataque básico, pared de luz continua |
 | Dio | `dio` | Dio | Daño | Legendario | Cuchillos | ¡ZA WARUDO! | — |  |
 
@@ -471,7 +471,8 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 **Otros ajustes pedidos**
 - Cadena: la C es un teletransporte a donde apuntas.
 - Tron: en la moto no hay ataque básico, avanza sola hacia el ratón y deja una pared de luz continua.
-- Lich: el pozo es suelo en llamas verdes.
+- Lich: el pozo es suelo en llamas verdes; aspecto como en la serie (capucha verde, cuernos de carnero), C «Caed» y
+  ulti la Bomba del Champiñón.
 - Gunter: ORGALORG con mejor dibujo.
 - Rey Hielo: ver `NOTAS-REY-HIELO.md`.
 

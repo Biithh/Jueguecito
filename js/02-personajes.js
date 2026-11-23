@@ -657,7 +657,7 @@ const CHARS = [
     bars: [0.75, 0.6, 0.95, 0.85], hp: 140, speed: 215, r: 17, dmg: 15, fireRate: 2.6, mag: 0, bulletSpeed: 600, spread: 0.05,
     pellets: 1, pierce: 1, range: 560, bulletSize: 8, knock: 4,
     ability: { name: 'Pozo de poder', cd: 9, desc: 'Abre un pozo de fuego verde donde apuntas: quema y frena a los que están dentro.' },
-    ult: { name: 'Caed', desc: '«Caed»: todos los enemigos de la pantalla pierden un tercio de su vida (los jefes un 8 %), quedan aturdidos 2 s y tú te curas por cada uno.' } },
+    ult: { name: 'La Bomba del Champiñón', desc: 'La bomba que creó al Lich cae donde apuntas: un hongo verde de caras que gritan; los enemigos del radio pierden un tercio de su vida (los jefes un 8 %), quedan aturdidos 2 s y tú te curas por cada uno.' } },
   { id: 'tron', name: 'Tron', weapon: 'Disco de identidad', kind: 'boomer', color: '#22d3ee', body: '#0f172a', bstyle: 'tdisc', sound: 'boomer',
     desc: 'Un programa guerrero de luz azul. Lanza su disco de identidad, que corta a la ida y vuelve a su mano.',
     bars: [0.7, 0.9, 0.85, 0.65], hp: 120, speed: 250, r: 15, dmg: 22, fireRate: 1.4, projSpeed: 900, range: 430, bulletSize: 11, knock: 10,

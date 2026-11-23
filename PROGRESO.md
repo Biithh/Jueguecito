@@ -732,6 +732,28 @@ Puntos débiles: El Mundo se pone al lado de Dio y en ataques seguidos tapa un p
 dependen de que el navegador tenga una fuente japonesa; el texto pequeño «¡WRYYY!» de la evolución se monta con el
 grande.
 
+### El Lich (`lich`) — rehecho a petición del usuario, 23-11-2026
+Pedido: mejorar el básico, la apariencia (como las fotos de la serie), cambiar la C por algo característico y la ulti
+por la Bomba del Champiñón (de la que salió el Lich).
+Código: `14-aspecto.js` (ficha nueva y calavera dentro de la bola de fuego), `30-lich.js` (`lichCaed`, `lichBomb`,
+`drawLichBomb`, cráter), `07-ultis.js`, `09-evoluciones.js`, `02-personajes.js` y `03-mejoras.js` (textos).
+GIFs: `progreso/lich/` (ataque, segunda, ulti) y `progreso/lich/ficha.png`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Aspecto: capucha verde con corona dentada, calavera con cuencas negras y pupilas verdes, dientes y barba, cuernos de carnero en espiral crema con franjas, capa harapienta que ondea y manos de hueso con fuego verde | 4 | 8 |
+| Fuego verde (básico): la bola lleva una calavera que grita dentro | 7 | 7,5 |
+| C nueva, «Caed»: los mobs a 300 caen de rodillas (calavera gigante con cuernos detrás del Lich, columnas de fuego bajo cada mob, almas que vuelan a él, calavera sobre cada aturdido) | — | 8,5 |
+| Ulti nueva, la Bomba del Champiñón: aviso de alcance y sombra, la bomba con aletas cae, destello blanco, ondas, grietas, cráter, y un hongo verde con la columna, el anillo de condensación y caras que gritan | — | 8,5 |
+
+Cambios de mecánica pedidos por el usuario:
+- **Ulti**: antes «Caed» a todos los de la pantalla; ahora la bomba cae donde apuntas (1 s) con el mismo daño en un
+  radio de 420. La legendaria «El fin de toda vida» ahora dice que la bomba quita la mitad.
+- **C**: antes «Mirada del Lich» (rayo); ahora «Caed» en un radio de 300: 60 de daño, 1,5 s aturdidos, cura 2 por mob
+  (máx. 20 % de la vida). Recarga igual (7 s). **Propuesta de equilibrio**: revisar si 60 de daño es mucho o poco.
+Puntos débiles: el hongo tapa un poco a los mobs del centro durante los primeros 2 s; la ficha es pequeña y los
+cuernos se leen mejor de lado que de frente; las letras «C A E D» salen dos veces (cartel y texto).
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
