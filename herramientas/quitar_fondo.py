@@ -15,6 +15,18 @@ while q:
     x, y = q.popleft()
     if x < 0 or y < 0 or x >= w or y >= h or seen[y * w + x] or not near(px[x, y]): continue
     seen[y * w + x] = 1; px[x, y] = (0, 0, 0, 0); q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+# borde: los píxeles medio mezclados con el fondo (brillos, antialias) se separan en dibujo + transparencia
+for y in range(h):
+    for x in range(w):
+        r, g, b, a = px[x, y]
+        if not a: continue
+        d = abs(r - bg[0]) + abs(g - bg[1]) + abs(b - bg[2])
+        if d >= tol * 4: continue
+        if not (r - g > 40 and b - g > 40): continue   # solo lo que tira al color del fondo (rosa); el blanco del dibujo no se toca
+        al = max(0.0, (d - tol) / (tol * 3))
+        if al <= 0.02: px[x, y] = (0, 0, 0, 0); continue
+        un = lambda c, k: max(0, min(255, int((c - (1 - al) * bg[k]) / al)))
+        px[x, y] = (un(r, 0), un(g, 1), un(b, 2), int(255 * al))
 im = im.crop(im.getbbox()); im.thumbnail((side, side))
 assert im.getbbox(), 'la imagen ha quedado vacía: sube la tolerancia o revisa el fondo'
 im.save(f'img/{name}.png'); print('img/%s.png' % name, im.size, 'fondo', bg)
