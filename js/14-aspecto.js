@@ -599,6 +599,13 @@ Object.assign(HEROES, {
     weapon(g) { if (!g.o.swinging) { ctx.save(); ctx.rotate(0.5); hrect(8, -1.5, 36, 3, '#e5e7eb', '#475569', 0.8); hrect(5, -4, 4, 8, '#f59e0b', '#78350f', 0.8); hrect(-2, -1.8, 8, 3.6, '#111'); ctx.restore(); } hhand(9, g.r * 0.55, SKIN.claro); hhand(6, -g.r * 0.8, SKIN.claro); },
     top(g) { const r = g.r; hair(r, '#0b0d10', 1.05); hpoly([[r * 0.3, -r * 0.6], [r * 0.55, -r * 0.2], [r * 0.25, -r * 0.1]], '#0b0d10'); },
     face(g) { heyes(g.r, g.o, '#0b0d10', 1.6, 0.6, 0.28); } },
+  doraemon: { head: '#0ea5e9', suit: '#0ea5e9', line: '#0c4a6e', fist: '#f8fafc',   // cabeza azul, cara blanca, nariz roja, bigotes, collar rojo con cascabel
+    weapon(g) { const r = g.r, b = g.rc * 3; hrect(6 - b, r * 0.45, 16, 9, '#94a3b8', '#334155', 1.2, 3); hcirc(22 - b, r * 0.45 + 4.5, 4, '#1e293b', '#64748b', 1); hhand(6 - b, r * 0.45 + 4.5, '#f8fafc', '#64748b', 4.5); hhand(9, -r * 0.75, '#f8fafc', '#64748b', 4.5); },   // cañón de aire en la mano
+    top(g) { const r = g.r; hcirc(0, 0, r * 0.95, '#0ea5e9', '#0c4a6e', 1.5); hell(r * 0.32, 0, r * 0.62, r * 0.72, 0, '#f8fafc', '#94a3b8', 1);
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r * 0.92, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke(); hcirc(-r * 0.95, 0, 3, '#facc15', '#854d0e', 1); },   // collar por la nuca
+    face(g) { const r = g.r; for (const s2 of [-1, 1]) { hell(r * 0.42, s2 * r * 0.18, r * 0.16, r * 0.2, 0, '#fff', '#0f172a', 1); hcirc(r * 0.5, s2 * r * 0.13, 1.5, '#0f172a'); }
+      hcirc(r * 0.7, 0, r * 0.13, '#ef4444', '#7f1d1d', 1); ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(r * 0.6, s2 * r * 0.3); ctx.lineTo(r * 0.75 + i * r * 0.08, s2 * r * 0.75); ctx.stroke(); }
+      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(r * 0.6, 0, r * 0.3, -0.9, 0.9); ctx.stroke(); } },
   claude: { head: '#f5f0e8', suit: '#f5f0e8', line: '#d97757', fist: '#d97757',   // la chispa naranja de Claude
     weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.7, '#d97757', '#9a3412'); },
     top(g) { const r = g.r; hcirc(0, 0, r * 0.9, '#f5f0e8', '#d97757', 1.5); ctx.save(); ctx.rotate(g.t * 0.6); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; for (let k = 0; k < 8; k++) { const aa = k * Math.PI / 4, L = r * (k % 2 ? 0.55 : 0.78); ctx.beginPath(); ctx.moveTo(Math.cos(aa) * 2, Math.sin(aa) * 2); ctx.lineTo(Math.cos(aa) * L, Math.sin(aa) * L); ctx.stroke(); } ctx.restore(); },
@@ -2123,6 +2130,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fff'; circle(x, y, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
     }
+    case 'airshot': drawDrAir(b, x, y, a); break;   // aire de Doraemon (60-doraemon.js)
     case 'spark': drawClSpark(b, x, y); break;   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
@@ -2256,6 +2264,7 @@ function render() {
   drawNinjaGround(cx, cy);   // Ninjago: suelo quemado, fin del Spinjitzu
   drawMikuGround(cx, cy);   // Miku: escenario del concierto holográfico
   drawSpartanGround(cx, cy);   // Espartano: escarcha, hacha, aura de la furia
+  drawDoraGround(cx, cy);   // Doraemon: puertas mágicas, bolsillo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2413,6 +2422,7 @@ function render() {
   drawMikuAir(cx, cy);   // Miku: puerro giratorio, notas, clave de sol, holograma
   drawSpartanAir(cx, cy);   // Espartano: estela del hacha, púas de hielo, atrapada, tatuaje
   drawDioAir(cx, cy);   // Dio: El Mundo, puños, MUDA, cuchillos, WRYYY, apisonadora
+  drawDoraAir(cx, cy);   // Doraemon: viento, inventos, linterna, cañón, dorayakis, gorrocóptero
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

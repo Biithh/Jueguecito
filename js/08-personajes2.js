@@ -48,6 +48,7 @@ function charSpeedMult() {
   if (P.champ > 0) m *= 2;
   if (P.c.id === 'rayo' && P.drive > 0) m *= 1.7;
   if (P.flyF > 0) m *= 1.8;
+  if (P.copter > 0) m *= 1.6;   // Doraemon con el gorrocóptero
   if (game && game.inspect) m *= 3;
   if (P.brawl > 0) m *= 1.3;
   if (curBiome === 'nieve' && zones.some(z => z.type === 'blizzard')) m *= 0.85;

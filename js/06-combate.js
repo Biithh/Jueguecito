@@ -433,6 +433,7 @@ function abilityBody() {
   else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
   else if (id === 'dio') { diKnivesFx(P); H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
   else if (id === 'capitan' && P.titan > 0) titanGrab();   // en forma de titán: agarra a un enemigo y lo lanza
+  else if (id === 'doraemon') drDoor();
   else if (id === 'claude') { const k = P.toolI || 0; P.toolI = (k + 1) % 4; claudeTool(k); }
   else if (id === 'chatgpt') { H.clones(P.moreHallu ? 4 : 2, 6 + (P.halluLong || 0)); for (const a of allies) if (a.clone && a.c === P.c) a.hallu = true; gtHalluFx(P); addText(P.x, P.y - 50, 'Alucinando…', '#6ee7b7', 15, true, 0.9); }
   else if (id === 'duo') { const R = 300 * (P.yellPow || 1); for (const e of coneHit(R, 1.3, 20 * P.wDmg, 30, false)) { stun(e, 2 + ((P.yellPow || 1) - 1) * 2); } slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: R, t: 0, life: 0.35, style: 'shock', color: '#58cc02' }); sfx('whistle'); }   // las notificaciones y campanas las dibuja 51-duo.js

@@ -7,7 +7,7 @@
 compilación. Es un *survivor* con oleadas: eliges un personaje y aguantas oleadas de mobs que te rodean, con un
 jefe cada 5 oleadas. Mientras juegas subes de nivel, eliges mejoras y cargas la ulti.
 
-- Hay **121 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
+- Hay **122 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
   series) pero con **nombres propios en español**: «Cadena» es Scorpion, «Guerrero Ki» es Goku, etc. Ver la tabla
   más abajo.
 - Toda la interfaz y los textos están **en español**.
@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -149,6 +149,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/57-miku.js` | Efectos de Hatsune Miku (puerro giratorio, clave de sol, notas, escenario del Concierto holográfico con LED, focos, público y pantallas) |
 | `js/58-espartano.js` | Efectos del Espartano / Kratos (estela de escarcha del hacha, estallido de hielo al clavarse, vuelta y atrapada, aura y rugido de la Furia espartana) |
 | `js/59-dio.js` | Efectos de Dio (El Mundo y la ráfaga de MUDA, cuchillos, ¡WRYYY!, esfera de ZA WARUDO con Dio en color y reloj parado, apisonadora que cae del cielo) |
+| `js/60-doraemon.js` | Doraemon (personaje nuevo): cañón de aire, Puerta mágica (teletransporte), Gorrocóptero, Bolsillo mágico con inventos (linterna reductora, cañón gigante, dorayakis) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -257,7 +258,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 
 ---
 
-### Personajes jugables (121)
+### Personajes jugables (122)
 Todos tienen ataque, habilidad (clic derecho), ulti (Q), animaciones sincronizadas, mejoras propias y 3
 evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 
@@ -389,6 +390,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | El Lich | `lich` | El Lich | Daño | Legendario | Pozo de poder | La Bomba del Champiñón | — | Pozo = suelo en llamas verdes; C = «Caed» (los de alrededor caen de rodillas); ulti = la bomba de la que salió, con hongo de caras |
 | Tron | `tron` | Tron | Daño | Épico | Desresolución | Moto de luz | — | Ulti: moto que va sola hacia el ratón, sin ataque básico, pared de luz continua |
 | Dio | `dio` | Dio | Daño | Legendario | Cuchillos | ¡ZA WARUDO! | — |  |
+| Doraemon | `doraemon` | Doraemon | Apoyo | Legendario | Puerta mágica | Bolsillo mágico | — | Básico: cañón de aire; C: Gorrocóptero (vuela 2 s sin que le toquen) |
 
 ---
 
@@ -538,7 +540,7 @@ hacer que **cada** subapartado llegue al nivel, no solo el apartado en general. 
 Son solo ejemplos: se aplica a cualquier cosa del juego que tenga partes. Si un apartado está muy bien pero uno de
 sus subapartados está flojo, el apartado **no** está terminado.
 
-### Orden de trabajo (121 personajes)
+### Orden de trabajo (122 personajes)
 1. Primero, los **sistemas compartidos** que usan muchos personajes: impactos, estados (congelar, quemar,
    ralentizar…), reacción de los mobs al recibir daño, partículas, proyectiles y temblor de pantalla. Cada sistema
    compartido cuenta como un apartado.

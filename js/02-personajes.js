@@ -668,5 +668,11 @@ const CHARS = [
     bars: [0.8, 0.9, 0.9, 0.6], hp: 150, speed: 245, r: 16, dmg: 13, fireRate: 6, reach: 72, arc: 1.2, knock: 6,
     ability: { name: 'Cuchillos', cd: 5, desc: 'Lanza 7 cuchillos en abanico que atraviesan.' },
     ult: { name: '¡ZA WARUDO!', desc: 'Detiene el tiempo 5 s: los enemigos se quedan congelados mientras tú pegas y lanzas cuchillos; al reanudarse, una apisonadora cae donde apuntas.' } },
+  { id: 'doraemon', name: 'Doraemon', weapon: 'Cañón de aire', kind: 'gun', color: '#0ea5e9', body: '#0ea5e9', bullet: '#e0f2fe', bstyle: 'airshot', sound: 'shotgun',
+    desc: 'El gato robot del futuro. Dispara con el cañón de aire de su mano y saca de su bolsillo mágico el invento que haga falta para ayudar al equipo.',
+    bars: [0.7, 0.75, 0.8, 0.9], hp: 130, speed: 230, r: 16, dmg: 16, fireRate: 2.4, mag: 0, bulletSpeed: 700, spread: 0.04,
+    pellets: 1, pierce: 0, range: 520, bulletSize: 10, knock: 16,
+    ability: { name: 'Puerta mágica', cd: 7, desc: 'Abre una puerta donde apuntas y sales por ella: los enemigos de alrededor salen despedidos.' },
+    ult: { name: 'Bolsillo mágico', desc: '8 s sacando inventos del bolsillo: linterna reductora (aturde), cañón de aire gigante y dorayakis que curan al equipo.' } }
 ];
 

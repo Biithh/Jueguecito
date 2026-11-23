@@ -754,6 +754,26 @@ Cambios de mecánica pedidos por el usuario:
 Puntos débiles: el hongo tapa un poco a los mobs del centro durante los primeros 2 s; la ficha es pequeña y los
 cuernos se leen mejor de lado que de frente; las letras «C A E D» salen dos veces (cartel y texto).
 
+### Doraemon (`doraemon`) — personaje nuevo, 23-11-2026
+Legendario, Apoyo (precio 7200). Kit aprobado por el usuario. Código: `js/60-doraemon.js` y datos en `02-personajes`,
+`03-mejoras` (3 mejoras y legendaria «Bolsillo sin fondo»), `04-estado` (precio, rol, invulnerable en el gorrocóptero),
+`06-combate`, `07-ultis`, `08-personajes2` (velocidad volando), `09-evoluciones` (C Gorrocóptero, evolución «Puerta de
+ida y vuelta», tick del bolsillo), `14-aspecto` (ficha, bala `airshot`, capas), `16-animaciones`, `01-nucleo` (sonido).
+GIFs: `progreso/doraemon/` (ataque, habilidad, segunda, ulti y ficha.png).
+
+| Subapartado | Nota (propia) |
+|---|---|
+| Ficha: cabeza azul, cara blanca, ojos, nariz roja, bigotes, collar rojo con cascabel y cañón de aire en la mano | 7,5 |
+| Cañón de aire (básico): anillos de aire que avanzan, fogonazo al salir; al golpear, onda, rayitas de viento y polvo | 7,5 |
+| Puerta mágica: puerta rosa que aparece con rebote y chispas, se abre con luz blanca; Doraemon sale por la otra y los mobs de alrededor salen despedidos | 8 |
+| Gorrocóptero (C): hélice amarilla girando sobre la cabeza, sombra separada en el suelo, viento hacia abajo | 7 |
+| Bolsillo mágico (ulti): el bolsillo brilla y cada 1,2 s saca un invento en alto con rayos y su nombre: linterna reductora (cono de luz, aturde), cañón de aire gigante (ondas en abanico, empuja), dorayakis (vuelan a los aliados y curan) | 7,5 |
+
+Números puestos por mí (no había antes): vida 130, daño 16, 2,4 disparos/s; puerta 35 de daño en 130, recarga 7 s;
+gorrocóptero 2 s, recarga 6 s; ulti 8 s con linterna 45, cañón 60 y dorayakis 12 % de vida. **Propuesta**: revisarlos jugando.
+Puntos débiles: la ulti es una sucesión de efectos medianos, sin un gran momento final; la linterna no encoge de verdad
+a los mobs (solo flechitas); el gorrocóptero no levanta la ficha.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
