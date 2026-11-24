@@ -583,7 +583,7 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 560, bulletSize: 7, knock: 6,
     ability: { name: 'Big Bang Attack', cd: 7, desc: 'Lanza una gran bola de energía que explota en un área enorme.' },
     ult: { name: 'Final Flash', desc: 'Carga 1 s y dispara un rayo dorado gigantesco durante 3 s que giras con el ratón.' } },
-  { id: 'mecamaru', name: 'Mechamaru', weapon: 'Cañón ultra', kind: 'gun', color: '#94a3b8', body: '#334155', bullet: '#7dd3fc', bstyle: 'plasma', sound: 'zap',
+  { id: 'mecamaru', name: 'Mechamaru', weapon: 'Cañón ultra', kind: 'gun', color: '#94a3b8', body: '#334155', bullet: '#7dd3fc', bstyle: 'mmshot', sound: 'zap',
     desc: 'Un hechicero que lucha a través de un cuerpo de marioneta-robot. Dispara con el cañón del brazo y llama a robots que caen del cielo para ayudarle.',
     bars: [0.75, 0.75, 0.85, 0.85], hp: 140, speed: 215, r: 17, dmg: 14, fireRate: 3.4, mag: 0, bulletSpeed: 760, spread: 0.04,
     pellets: 1, pierce: 1, range: 560, bulletSize: 6, knock: 6,

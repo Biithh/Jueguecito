@@ -2134,7 +2134,8 @@ function drawBullet(b, cx, cy) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 18); hcirc(0, 0, 15, '#dc2626', '#7f1d1d', 1.5); hcirc(0, 0, 11, '#f8fafc'); hcirc(0, 0, 7.5, '#dc2626'); hcirc(0, 0, 5, '#1d4ed8');
       ctx.fillStyle = '#fff'; ctx.beginPath(); for (let k = 0; k < 10; k++) { const aa = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 1.8 : 4.4; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); break;
     }
-    case 'agbolt': drawAgBolt(b, x, y); break;   // pistola de Ángel (65-angel.js)
+    case 'agbolt': drawAgBolt(b, x, y); break;
+    case 'mmshot': drawMmShot(b, x, y); break;   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
       if (b.r >= 8) { drawMdBigSyringe(b, x, y, a); break; }   // jeringa explosiva (66-medico.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); hrect(-7, -2.2, 11, 4.4, 'rgba(226,232,240,.9)', '#64748b', 0.8, 1); hrect(-6, -1.4, 7, 2.8, '#38bdf8'); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10, 0); ctx.stroke(); hrect(-9, -3, 2, 6, '#64748b'); ctx.restore(); break;
@@ -2267,6 +2268,7 @@ function render() {
   drawHechiceroGround(cx, cy);   // Hechicero: Ojo de Agamotto
   drawAngelGround(cx, cy);   // Ángel: rayos de Valquiria
   drawMedicoGround(cx, cy);   // Médico: charco de la jeringa explosiva
+  drawMecamaruGround(cx, cy);   // Mechamaru: sombra del robot gigante
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2423,6 +2425,7 @@ function render() {
   drawAngelAir(cx, cy);   // Ángel: plumas, halo, estela, pilares de luz
   drawMedicoAir(cx, cy);   // Médico: brillo de la Supercarga, sierra, cruces, salpicaduras
   drawIngenieroAir(cx, cy);   // Ingeniero: fogonazos, casquillos, rayos del dispensador, chispas
+  drawMecamaruAir(cx, cy);   // Mechamaru: robots que caen, propulsores
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [x] Médico  7. [x] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [x] Médico  7. [x] Ingeniero  8. [x] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -934,6 +934,22 @@ GIFs: `progreso/ingeniero/`. Dos rondas (no tres).
 
 Puntos débiles: los edificios siguen siendo pequeños y planos a escala de juego; la escopeta no tiene impacto
 propio; la ulti no tiene un momento «wow» (es construir tres torretas); solo dos rondas.
+
+### Mechamaru (`mecamaru`, Jujutsu Kaisen) — 24-11-2026
+Código: `js/68-mecamaru.js`. Ganchos: `02-personajes.js` (estilo de bala `mmshot`, solo visual), `14-aspecto.js`
+(bala y capas), `06-combate.js` (fogonazo y robot que cae), `11-bucle.js` (`mmShotHit`). GIFs: `progreso/mecamaru/`.
+Dos rondas (no tres).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Cañón ultra (básico): pulso azul alargado de tres capas, aro en la boca del cañón, aro y chispas al impactar | 4 | 7,5 |
+| Llamar robot (habilidad): el robot baja del cielo con llamas de los propulsores, su sombra crece sobre la zona marcada y aterriza con polvo, piedras y chispas | 3 | 8 |
+| Robots en el suelo: propulsores encendidos, haz del sensor que barre y fogonazos al disparar | 4 | 7 |
+| Rayo de los ojos (C) | 6 | 6 (sin cambios: usa el rayo común) |
+| Modo absoluto (ulti): ensamblaje con destello, aro, placas y chispas; propulsores azules a la espalda con escape; sombra grande; humo al acabar | 5 | 7,5 |
+
+Puntos débiles: la C no se ha tocado; el robot gigante sigue siendo la misma ficha agrandada; los misiles del modo
+absoluto son los comunes; solo dos rondas.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
