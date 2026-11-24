@@ -106,7 +106,7 @@ function shootGun() {
     const a = P.angle + rand(-0.4, 0.4), s = rand(80, 220);
     particles.push({ x: gx, y: gy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.12, color: dragon ? '#f97316' : '#fff7c2', size: 3 });
   }
-  sfx(c.sound); if (c.id === 'visor') vsShotFx(P);
+  sfx(c.sound); if (c.id === 'visor') vsShotFx(P); if (c.id === 'angel') agMuzzle();
   if (!infinite && P.ammo <= 0) startReload();
   return true;
 }
@@ -482,8 +482,7 @@ function abilityBody() {
     if (T && T !== P) { const dx = T.x - sx, dy = T.y - sy, d = Math.hypot(dx, dy) || 1, k = Math.max(0, d - 40) / d; tx = sx + dx * k; ty = sy + dy * k; }
     else { const t = H.aim(330); tx = t.x; ty = t.y; for (let k = 0; k < 30 && obstacleAt(tx, ty); k++) { tx -= (tx - sx) / 10; ty -= (ty - sy) / 10; } }
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.4); if (P.gaShield) H.shield(1);
-    for (let k = 0; k < 16; k++) { const f = k / 16; particles.push({ x: sx + (P.x - sx) * f + rand(-6, 6), y: sy + (P.y - sy) * f + rand(-6, 6), vx: rand(-20, 20), vy: rand(-20, 20), t: 0, life: 0.6, color: k % 2 ? '#fde047' : '#fff', size: 5 }); }
-    rings.push({ x: P.x, y: P.y, r: 0, max: 50, t: 0, life: 0.35, color: '#fde047' }); sfx('dash');
+    agFly(sx, sy, P.x, P.y); sfx('dash');   // estela dorada con plumas (65-angel.js)
   } else if (id === 'medico') {   // sierra de huesos
     const hit = coneHit(95 * P.reachMult, 1.6, 70 * P.wDmg, 25, false);
     slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.6, range: 95, t: 0, life: 0.25, style: 'blade', flip: 1, follow: true });

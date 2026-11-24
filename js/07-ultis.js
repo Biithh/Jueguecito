@@ -78,7 +78,7 @@ function useUlt() {
   }
   if (id === 'angel') {
     P.valk = 10 + (P.valkLong || 0); H.buff('Spd', P.valk);
-    let rev = 0; for (const Q of players) if (Q.dead && d2(Q.x, Q.y, P.x, P.y) < 700 * 700) { revivePlayer(Q); rev++; }
+    let rev = 0; for (const Q of players) if (Q.dead && d2(Q.x, Q.y, P.x, P.y) < 700 * 700) { revivePlayer(Q); agRevive(Q); rev++; }
     if (players.length < 2) heal(P.maxHp);
     rings.push({ x: P.x, y: P.y, r: 0, max: 700, t: 0, life: 0.7, color: '#fde047' }); game.flash = 0.25;
     if (rev) addText(P.x, P.y - 60, '¡Resurrección!', '#fde047', 20, true, 1.2);

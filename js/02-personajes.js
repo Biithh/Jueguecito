@@ -492,7 +492,7 @@ const CHARS = [
     bars: [0.95, 0.6, 0.95, 0.7], hp: 200, speed: 210, r: 20, dmg: 30, fireRate: 1.6, reach: 84, arc: 1.3, knock: 40,
     ability: { name: 'Poder de la gema', cd: 6, desc: 'Depende de la gema que tengas activa (cámbiala con C): Poder = onda explosiva, Espacio = teletransporte, Realidad = convierte en burbujas, Mente = controla enemigos, Tiempo = detiene el tiempo, Alma = roba almas. Sin gemas, un rayo del guantelete.' },
     ult: { name: 'Chasquido', desc: 'Con las 6 gemas: chasquea los dedos y la mitad de los enemigos del mapa desaparecen (los jefes pierden un cuarto de vida). Sin ellas: una onda del guantelete según las gemas que tengas.' } },
-  { id: 'angel', name: 'Ángel', weapon: 'Báculo y pistola', kind: 'gun', color: '#fde047', body: '#f8fafc', bullet: '#fde68a', bstyle: 'tracer', sound: 'dart',
+  { id: 'angel', name: 'Ángel', weapon: 'Báculo y pistola', kind: 'gun', color: '#fde047', body: '#f8fafc', bullet: '#fde68a', bstyle: 'agbolt', sound: 'dart',
     desc: 'Sanadora con alas. Su báculo une un rayo al compañero más cercano: si está herido lo cura (rayo amarillo) y si está sano le da +50 % de daño (rayo azul). Sin compañeros, el rayo se une a ella misma. Además dispara con su pistola.',
     bars: [0.45, 0.9, 0.8, 0.95], hp: 100, speed: 245, r: 15, dmg: 11, fireRate: 4.5, mag: 20, reload: 1.2, bulletSpeed: 820, spread: 0.03,
     pellets: 1, pierce: 0, range: 520, bulletSize: 4, knock: 3,

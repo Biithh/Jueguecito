@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -884,6 +884,22 @@ GIFs: `progreso/hechicero/`.
 
 Puntos débiles: el látigo cruza la pantalla en dos fotogramas; el ojo del centro es pequeño y queda bajo la ficha; el
 portal no enseña lo que hay al otro lado; los mobs parados no tienen otro cambio (color) además de las bandas.
+
+### Ángel (`angel`, Mercy) — 24-11-2026
+Código: `js/65-angel.js`. Ganchos: `05-base.js` (`drawHealBeams` llama a `drawAgBeam`), `14-aspecto.js` (bala
+`agbolt`, capas), `02-personajes.js` (estilo de bala `agbolt`, solo visual), `06-combate.js` (vuelo y fogonazo),
+`07-ultis.js` (pilar al resucitar), `09-evoluciones.js` (Resplandor), `11-bucle.js` (`agBoltHit`). GIFs: `progreso/angel/`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Rayo del bastón (pasiva): tres capas, dos hebras en espiral, motas que viajan, brillo en el aliado y símbolo encima («+» amarillo o flecha azul de daño) | 5 | 8,5 |
+| Pistola (básico): balas doradas con estela, fogonazo y chispas al impactar | 3 | 7,5 |
+| Ángel de la guarda (habilidad): estela dorada de tres capas, silueta de alas al llegar, plumas y aro | 4 | 8 |
+| Resplandor (C): rayos de luz con degradado que se abren, dos aros, plumas y pilar de luz sobre cada aliado curado | 3 | 8 |
+| Valquiria (ulti): destello y onda, pilares de luz en todo el equipo, rayos que giran detrás, halo, plumas que caen; pilar grande al resucitar | 4 | 8,5 |
+
+Puntos débiles: el fogonazo de la pistola es pequeño; el halo queda tapado por los números de curación; en
+Valquiria con muchos aliados los rayos se cruzan y cargan la pantalla; efectos al pulsar solo en el anfitrión.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
