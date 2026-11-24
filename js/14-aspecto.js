@@ -1009,7 +1009,7 @@ function drawAvatarRaw(c, x, y, a, o) {
       ctx.fillStyle = '#111'; ctx.fillRect(10 - back, -2, 8, 4); ctx.fillStyle = '#d1d5db'; ctx.beginPath(); ctx.moveTo(18 - back, -3.5); ctx.lineTo(30 - back, 0); ctx.lineTo(18 - back, 3.5); ctx.closePath(); ctx.fill();
     } else if (c.id === 'armadura' || c.id === 'escarcha' || c.id === 'hechicero') {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = c.bullet; ctx.globalAlpha = 0.8; circle(22 - back, 0, 5 + recoil * 3); ctx.fill(); ctx.restore();
-      if (c.id === 'hechicero') { ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 1.5; circle(22, 0, 9); ctx.stroke(); }
+      if (c.id === 'hechicero') { ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.5; circle(22, 0, 9); ctx.stroke(); }
     } else if (c.id === 'velocista' || (c.id === 'mercenario' && o.mode !== 'katanas')) {
       for (const sg of [-1, 1]) { ctx.fillStyle = '#374151'; ctx.fillRect(10 - back, sg * 7 - 2.5, 16, 5); ctx.fillStyle = '#1f2937'; ctx.fillRect(10 - back, sg * 7, 5, 6 * sg); }
     } else if (c.id === 'mercenario') {
@@ -2051,11 +2051,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(b.r * 1.6, 0); ctx.lineTo(0, -b.r * 0.6); ctx.lineTo(-b.r * 1.2, 0); ctx.lineTo(0, b.r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore(); break;
-    case 'rune':
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 5);
-      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = b.color; ctx.lineWidth = 2;
-      circle(0, 0, b.r); ctx.stroke(); ctx.beginPath(); for (let k = 0; k < 3; k++) { const aa = k * TAU / 3; ctx.lineTo(Math.cos(aa) * b.r, Math.sin(aa) * b.r); } ctx.closePath(); ctx.stroke();
-      ctx.restore(); break;
+    case 'rune': drawHcRune(b, x, y); break;   // runas y látigo del Hechicero (64-hechicero.js)
     case 'starwave': case 'swordbeam':
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.85; ctx.strokeStyle = b.color; ctx.lineWidth = b.style === 'starwave' ? 6 : 4; ctx.lineCap = 'round';
@@ -2266,6 +2262,7 @@ function render() {
   drawChefGround(cx, cy);   // Chef: nata, mesa del banquete
   drawGemaGround(cx, cy);   // Gema: rosas que brotan
   drawJardineroGround(cx, cy);   // Jardinero: seta venenosa
+  drawHechiceroGround(cx, cy);   // Hechicero: Ojo de Agamotto
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2418,6 +2415,7 @@ function render() {
   drawChefAir(cx, cy);   // Chef: vapor, sartén, platos, comida, tarta
   drawGemaAir(cx, cy);   // Gema: pétalos, estallidos de burbuja, corazones
   drawJardineroAir(cx, cy);   // Jardinero: silbato, impactos por tipo, nave cebolla, fantasmitas
+  drawHechiceroAir(cx, cy);   // Hechicero: runa cargándose, chispas
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2489,7 +2487,7 @@ function render() {
   if (players.some(q => q.sande > 0 && !q.dead)) { ctx.globalAlpha = 0.1; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)
-  if (P.timeStop > 0) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  hcTimeOverlay(cx, cy);   // Tiempo detenido del Hechicero (64-hechicero.js)
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»

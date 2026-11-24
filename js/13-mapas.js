@@ -1690,11 +1690,7 @@ function drawZone(z, cx, cy) {
       const a = i * 2.4, rr = z.r * (0.2 + (i % 5) * 0.17), sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr;
       ctx.beginPath(); ctx.moveTo(sx - 5, sy + 4); ctx.lineTo(sx, sy - 9); ctx.lineTo(sx + 5, sy + 4); ctx.closePath(); ctx.fill();
     }
-  } else if (z.type === 'portal') {
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade;
-    ctx.fillStyle = 'rgba(232,121,249,.25)'; circle(x, y, z.r); ctx.fill();
-    ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 3; circle(x, y, z.r); ctx.stroke();
-    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + z.t * 5; ctx.beginPath(); ctx.arc(x, y, z.r + 5, aa, aa + 0.3); ctx.stroke(); }
+  } else if (z.type === 'portal') { drawHcPortal(z, x, y);   // portal de chispas del Hechicero (64-hechicero.js)
   } else if (z.type === 'ice') {
     ctx.globalAlpha = 0.35 * fade; ctx.fillStyle = '#a5f3fc'; circle(x, y, z.r); ctx.fill();
     ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;

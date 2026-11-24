@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [ ] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -869,6 +869,21 @@ GIFs: `progreso/jardinero/`. Rendimiento: 2 ultis + 80 mobs suben ~10 ms en el p
 
 Puntos débiles: a escala de juego los rasgos de cada tipo se distinguen poco; el silbato es corto y discreto; la nave
 no deja caer a los brotes uno a uno (salen todos a la vez del suelo); los efectos al pulsar solo los ve el anfitrión.
+
+### Hechicero (`hechicero`, Doctor Strange) — 24-11-2026
+Código: `js/64-hechicero.js`. Ganchos: `14-aspecto.js` (bala `rune`, capas, viñeteado del tiempo), `13-mapas.js`
+(zona `portal`), `11-bucle.js` (`hcHit`), `02-personajes.js` (color de la runa a naranja, solo visual).
+GIFs: `progreso/hechicero/`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Runa (básico): mandala naranja de dos anillos que giran al revés, con runas y chispas; en la mano crece mientras cargas; impacto con aro dorado y chispas | 3 | 8 |
+| Portal (habilidad): aro de chispas naranjas que gira con segundo aro al revés, se abre con estallido y escupe chispas tangentes; dentro, oscuro | 3 | 8 |
+| Látigo eldritch (C): cinta de energía ondulante de tres capas con chispas | 2 | 7 (muy rápido: se ve poco) |
+| Tiempo detenido (ulti): onda verde al empezar, Ojo de Agamotto en el suelo con marcas de reloj que se encienden, bandas de reloj y agujita sobre cada mob, viñeteado verde; onda inversa al acabar | 3 | 8,5 |
+
+Puntos débiles: el látigo cruza la pantalla en dos fotogramas; el ojo del centro es pequeño y queda bajo la ficha; el
+portal no enseña lo que hay al otro lado; los mobs parados no tienen otro cambio (color) además de las bandas.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

@@ -153,7 +153,7 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 600, bulletSize: 6, knock: 3,
     ability: { name: 'Zona helada', cd: 9, desc: 'Crea una zona helada donde apuntas que ralentiza mucho a los enemigos.' },
     ult: { name: 'Era glacial', desc: 'Congela a todos los enemigos de la pantalla 4 s y los daña.' } },
-  { id: 'hechicero', name: 'Hechicero', weapon: 'Runas', kind: 'gun', color: '#e879f9', body: '#312e81', bullet: '#f0abfc', bstyle: 'rune', sound: 'magic', homing: 2.5, charge: true,
+  { id: 'hechicero', name: 'Hechicero', weapon: 'Runas', kind: 'gun', color: '#e879f9', body: '#312e81', bullet: '#fdba74', bstyle: 'rune', sound: 'magic', homing: 2.5, charge: true,
     desc: 'Mago de las dimensiones. Mantén el clic para cargar una runa (1 s como máximo): cuanto más cargada, más grande y fuerte.',
     bars: [0.62, 0.88, 0.75, 0.85], hp: 95, speed: 235, r: 15, dmg: 11, fireRate: 3, mag: 0, bulletSpeed: 600, spread: 0.05,
     pellets: 1, pierce: 0, range: 650, bulletSize: 7, knock: 4,
