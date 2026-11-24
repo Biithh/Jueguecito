@@ -1879,12 +1879,7 @@ function drawBullet(b, cx, cy) {
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-b.r, -b.r * 0.8, b.r * 1.8, b.r * 1.6, 4); else ctx.rect(-b.r, -b.r * 0.8, b.r * 1.8, b.r * 1.6); ctx.fill(); ctx.stroke();
       ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(b.r * 0.2, k * b.r * 0.45); ctx.lineTo(b.r * 0.8, k * b.r * 0.45); } ctx.stroke();
       ctx.restore(); break;
-    case 'sprout':
-      ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
-      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - b.r); ctx.lineTo(x, y - b.r - 7); ctx.stroke();
-      ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(x + 3, y - b.r - 7, 4, 2, -0.5, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#111'; circle(x - 2, y - 1, 1.3); ctx.fill(); circle(x + 2, y - 1, 1.3); ctx.fill(); break;
+    case 'sprout': drawJdSprout(b, x, y); break;   // brotes del Jardinero (63-jardinero.js)
     case 'ki':
     case 'plasma':
       if (b.ard) { drawArBall(b, x, y); break; }
@@ -2270,6 +2265,7 @@ function render() {
   drawDoraGround(cx, cy);   // Doraemon: puertas mágicas, bolsillo
   drawChefGround(cx, cy);   // Chef: nata, mesa del banquete
   drawGemaGround(cx, cy);   // Gema: rosas que brotan
+  drawJardineroGround(cx, cy);   // Jardinero: seta venenosa
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2351,17 +2347,8 @@ function render() {
     ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.stroke();
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerUnder(cx, cy));
-  // brotes del Jardinero corriendo por el suelo
-  for (const mn of minions) {
-    const x = mn.x - cx, y = mn.y - cy;
-    if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;
-    const step = Math.sin(mn.bob) * 2;
-    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(x - 3, y + 5); ctx.lineTo(x - 3 + step, y + 10); ctx.moveTo(x + 3, y + 5); ctx.lineTo(x + 3 - step, y + 10); ctx.stroke();
-    ctx.fillStyle = mn.color; circle(x, y, 6); ctx.fill(); ctx.strokeStyle = '#111'; ctx.stroke();
-    ctx.strokeStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x, y - 12); ctx.stroke();
-    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(x + 3, y - 12, 4, 2, -0.5, 0, TAU); ctx.fill();
-  }
+  // brotes del Jardinero corriendo por el suelo (63-jardinero.js)
+  for (const mn of minions) { const x = mn.x - cx, y = mn.y - cy; if (x > -20 && y > -20 && x < VW + 20 && y < VH + 20) drawJdMinion(mn, cx, cy); }
   // estelas de teletransporte
   for (const gh of ghosts) {
     const fa = 1 - gh.t / gh.life;
@@ -2430,6 +2417,7 @@ function render() {
   drawDoraAir(cx, cy);   // Doraemon: viento, inventos, linterna, cañón, dorayakis, gorrocóptero
   drawChefAir(cx, cy);   // Chef: vapor, sartén, platos, comida, tarta
   drawGemaAir(cx, cy);   // Gema: pétalos, estallidos de burbuja, corazones
+  drawJardineroAir(cx, cy);   // Jardinero: silbato, impactos por tipo, nave cebolla, fantasmitas
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2789,8 +2777,7 @@ function drawPlayerOver(cx, cy) {
     const o = P.orbiters;
     for (let i = 0; i < o.n; i++) {
       const a = o.ang + i * TAU / o.n, r = 70 + (i % 2) * 40, x = P.x - cx + Math.cos(a) * r, y = P.y - cy + Math.sin(a) * r;
-      ctx.fillStyle = SPROUTS[i % SPROUTS.length].color; circle(x, y, 7); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(x + 3, y - 10, 4, 2, -0.5, 0, TAU); ctx.fill();
+      jdDraw(SPROUTS[i % SPROUTS.length].id, x, y, a + Math.PI / 2, 0.7, 1);
     }
   }
   if (P.windup) {     // cargando una ulti

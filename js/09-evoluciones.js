@@ -231,7 +231,7 @@ Object.assign(EVO, {
   mono: { sec: ['Piel de plátano', 5, 'Tiras una piel de plátano: los que la pisan resbalan y se quedan quietos.', () => H.zone(H.aim(300), 60, 0, 6, '#fde047', 2)], ab: ['Dardos dobles', 'El triple dardo suelta 3 dardos más hacia delante.', () => H.volley(3, 15, '#84cc16', 'tracer', 0.4, 800)] },
   chef: { sec: ['Tarta voladora', 6, 'Lanzas una tarta de nata que explota y deja a los enemigos pringados y lentos.', () => { const t = H.aim(350); cfPieFx(t); later(0.32, () => { cfPieSplat(t.x, t.y); H.boom(t, 100, 50, '#fef3c7'); H.zone(t, 100, 0, 4, '#fef3c7', 0.8); zones[zones.length - 1].fx = 'cream'; }); }], ab: ['Sartén al rojo', 'El sartenazo quema alrededor.', () => H.nova(110, 20, '#f97316', 0)] },
   forjadora: { sec: ['Jaula de energía', 8, 'Una jaula verde atrapa 2 s a todos los cercanos.', () => { H.stun(200, 2, '#4ade80'); P.glCage = { t: game.t, x: P.x, y: P.y }; }], ab: ['Puños extra', 'Al crear un objeto también lanzas 2 puños de energía.', () => H.volley(2, 40, '#4ade80', 'fist', 0.4, 650, { hitsLeft: 3, r: 12 })] },
-  jardinero: { sec: ['Seta venenosa', 7, 'Plantas una seta que suelta una nube venenosa y frena.', () => H.zone(H.aim(300), 110, 30, 6, '#a855f7', 0.4)], ab: ['Brote gigante', 'El silbato también lanza un brote enorme que atraviesa.', () => H.volley(1, 70, '#4ade80', 'plasma', 0, 600, { r: 16, hitsLeft: 5 })] },
+  jardinero: { sec: ['Seta venenosa', 7, 'Plantas una seta que suelta una nube venenosa y frena.', () => { H.zone(H.aim(300), 110, 30, 6, '#a855f7', 0.4); zones[zones.length - 1].fx = 'shroom'; }], ab: ['Brote gigante', 'El silbato también lanza un brote enorme que atraviesa.', () => H.volley(1, 70, '#4ade80', 'plasma', 0, 600, { r: 16, hitsLeft: 5 })] },
   motosierra: { sec: ['Sierra lanzada', 5, 'Lanzas una sierra que va y vuelve cortando todo.', () => H.volley(1, 60, '#cbd5e1', 'sawblade', 0, 600, { hitsLeft: 99, r: 16, boomer: true, dist: 0, range: 350, life: 3 })], ab: ['Peonza ígnea', 'Al girar dejas un aro de fuego que te sigue.', () => H.zone(P, 120, 40, 3, '#f97316', 0, true)] },
   escarcha: { sec: ['Muro de hielo', 7, 'Un bloque de hielo donde apuntas que deja quietos a los que pilla.', () => H.zone(H.aim(200), 140, 10, 5, '#bae6fd', 2)], ab: ['Esquirlas', 'La zona helada suelta 10 esquirlas alrededor.', () => H.ring(10, 20, '#bae6fd', 'ice')] },
   tahur: { sec: ['As en la manga', 6, 'Lanzas 5 ases en abanico que atraviesan.', () => H.volley(5, 30, '#facc15', 'card', 0.8, 800, { hitsLeft: 3 })], ab: ['Racha de suerte', 'Tirar de la tragaperras te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4, '¡Suerte!')] },
@@ -1510,7 +1510,7 @@ function updateMinions(dt) {
     if (best && d < best.r + 12 && mn.cd <= 0) { mn.cd = 0.5; damageEnemy(best, (mn.kind === 'fuerte' ? 24 : 9) * P.wDmg); applySprout(best, mn.kind, mn.x, mn.y); }
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, mn.x, mn.y) < (e.r + 7) ** 2) mn.hp -= e.dmg * dt * 1.5;
     for (const b of ebullets) if (!b.dead && d2(b.x, b.y, mn.x, mn.y) < (b.r + 7) ** 2) { b.dead = true; mn.hp -= b.dmg; }
-    if (mn.hp <= 0 || mn.t <= 0) { mn.dead = true; burst(mn.x, mn.y, mn.color, 6, 120, 3); }
+    if (mn.hp <= 0 || mn.t <= 0) { mn.dead = true; burst(mn.x, mn.y, mn.color, 6, 120, 3); jdMinionDie(mn); }
   }
 }
 

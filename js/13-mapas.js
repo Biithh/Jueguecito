@@ -1881,6 +1881,7 @@ function drawZone(z, cx, cy) {
     }
     for (let k = 0; k < 14; k++) { const a = k * 1.9, rr = R * ((k * 0.43) % 1), u = (t * 0.9 + k * 0.137) % 1; ctx.fillStyle = `rgba(187,247,208,${0.9 * (1 - u)})`; circle(x + Math.cos(a) * rr + Math.sin(t * 3 + k) * 4, y + Math.sin(a) * rr * 0.9 - u * 50, 1.8); ctx.fill(); }   // chispas que suben
   } else if (z.type === 'evoz' && z.fx === 'cream') {   // nata de la tarta del Chef: la dibuja 61-chef.js (cfsplat)
+  } else if (z.type === 'evoz' && z.fx === 'shroom') {   // seta del Jardinero: la dibuja 63-jardinero.js
   } else if (z.type === 'evoz' && z.fx === 'amp') { drawAmpZone(z, cx, cy);
   } else if (z.type === 'evoz') {
     ctx.globalAlpha = 0.22 * fade; ctx.fillStyle = z.col; circle(x, y, z.r); ctx.fill();
@@ -1976,9 +1977,7 @@ function drawZone(z, cx, cy) {
     ctx.strokeStyle = z.pink ? '#f9a8d4' : '#86efac'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - z.r * 0.4, y - z.r * 0.5, z.r * 0.22, z.r * 0.09, -0.6, 0, TAU); ctx.fill();
     if (z.maxHp) drawCracks(x, y, z, '#f0fdf4');
-  } else if (z.type === 'puddle') {
-    ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = '#7e22ce'; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * 0.7, 0, 0, TAU); ctx.fill();
-    ctx.globalAlpha = 0.6 * fade; ctx.fillStyle = '#d8b4fe'; circle(x + Math.sin(z.t * 3) * 12, y, 4); ctx.fill(); circle(x - 15, y + Math.cos(z.t * 2) * 6, 3); ctx.fill();
+  } else if (z.type === 'puddle') { drawJdPuddle(z, x, y);   // veneno del Jardinero (63-jardinero.js)
   } else if (z.type === 'net') {
     ctx.globalAlpha = 0.85 * fade; ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.stroke(); ctx.save(); ctx.clip();

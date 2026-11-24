@@ -557,7 +557,7 @@ function abilityBody() {
   } else if (id === 'jardinero') {
     const n = 8 + P.fanExtra;
     for (let i = 0; i < n; i++) sproutBullet(P.x, P.y, P.angle - 0.7 + 1.4 * i / (n - 1), 480, 7 * P.wDmg, { life: 3, boomer: true, range: 300, dist: 0, hitsLeft: 999 });
-    sfx('whistle');
+    sfx('whistle'); jdWhistle(P);
   } else if (id === 'cazador') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k = Math.min(d, 450) / d;
     zones.push({ type: 'net', x: P.x + dx * k, y: P.y + dy * k, r: 120, t: 0, life: 4, tick: 0 });

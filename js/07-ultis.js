@@ -346,7 +346,7 @@ function useUlt() {
   } else if (id === 'titan') {
     P.flight = { t: 5 }; P.dash = null;   // sale volando: eliges dónde caer
   } else if (id === 'jardinero') {
-    const n = Math.min(32, 60 - minions.filter(mn => mn.o === P).length);
+    const n = Math.min(32, 60 - minions.filter(mn => mn.o === P).length); jdOnion(P.x, P.y); jdWhistle(P);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU, r = rand(20, 90), sp = SPROUTS[i % SPROUTS.length];
       minions.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, kind: sp.id, color: sp.color, hp: 25, t: 15, cd: rand(0, 0.5), bob: Math.random() * 6 });

@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [x] Gema  3. [ ] Jardinero  4. [ ] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [ ] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -852,6 +852,23 @@ mobs suben ~2 ms (Rey Hielo en la misma prueba: ~60 ms).
 Puntos débiles: las grietas al dañar la burbuja gigante son las genéricas (blancas y rectas); las rosas de la C se
 ven pequeñas a escala de juego; la evolución «Fusión» (Stevonnie) sigue siendo un texto y un aumento sin dibujo
 propio; los efectos que se lanzan al pulsar (pétalos, C) solo los ve el anfitrión en el online.
+
+### Jardinero (`jardinero`, estilo Pikmin) — 24-11-2026
+Código: `js/63-jardinero.js`. Ganchos: `14-aspecto.js` (bala `sprout`, brotes en el suelo y en órbita, capas),
+`13-mapas.js` (charco `puddle` y seta `fx: 'shroom'`), `11-bucle.js` (`jdHit`), `06-combate.js` (silbato),
+`07-ultis.js` (nave), `09-evoluciones.js` (seta y fantasmita al morir). Sin cambios de daño ni tiempos.
+GIFs: `progreso/jardinero/`. Rendimiento: 2 ultis + 80 mobs suben ~10 ms en el pico (Rey Hielo ~60).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Brotes (básico): bichito de su tipo con rasgo propio (nariz, aletas, orejas, piedra, bigotes, alas…), vuela en arco girando con sombra y hojitas; impacto distinto por tipo (llamas, salpicadura, chispas, piedras, nube, «¡PUM!», esquirlas, plumas) | 3 | 8 |
+| Silbato (habilidad): aro punteado amarillo que se abre hasta donde llegan los brotes, notas | 3 | 7,5 |
+| Seta venenosa (C): seta morada con motas que sale con rebote, onda y esporas; nube que se extiende hasta el borde marcado | 2 | 7,5 |
+| Ejército de brotes (ulti): nave cebolla que baja con su luz, brotes que salen de la tierra, andan con patitas, se lanzan al atacar, pasan de hoja a capullo y flor; fantasmita que sube al morir | 3 | 8 |
+| Charco de veneno (estado): charco irregular con brillo y burbujas que revientan | 2 | 7,5 |
+
+Puntos débiles: a escala de juego los rasgos de cada tipo se distinguen poco; el silbato es corto y discreto; la nave
+no deja caer a los brotes uno a uno (salen todos a la vez del suelo); los efectos al pulsar solo los ve el anfitrión.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
