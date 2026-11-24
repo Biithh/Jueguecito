@@ -190,8 +190,8 @@ function blackFlash(hit, dmg) {
 // compensación del retraso: para un invitado, el enemigo está donde él lo veía en su pantalla (un poco en el pasado)
 function ePast(e) {
   const lc = P && P.lagComp;
-  if (!lc || !e.hx || !e.hx.length) return e;
-  const T = game.t - lc, h = e.hx;
+  if (!lc || !e.hist || !e.hist.length) return e;
+  const T = game.t - lc, h = e.hist;
   if (T >= h[h.length - 1][0]) return e;
   for (let i = h.length - 1; i > 0; i--) if (h[i - 1][0] <= T) { const a = h[i - 1], b = h[i], f = (T - a[0]) / Math.max(0.0001, b[0] - a[0]); return { x: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f }; }
   return { x: h[0][1], y: h[0][2] };

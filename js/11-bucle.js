@@ -73,7 +73,7 @@ function update(dt) {
     withPlayer(nearestPlayer(e.x, e.y) || me, () => enemyStep(e, dt * warp));
   }
   if (warp > 0) separate();
-  if (players.length > 1) for (const e of enemies) { const h = e.hx || (e.hx = []); h.push([game.t, e.x, e.y]); while (h.length > 2 && game.t - h[0][0] > 0.3) h.shift(); }
+  if (players.length > 1) for (const e of enemies) { const h = e.hist || (e.hist = []); h.push([game.t, e.x, e.y]); while (h.length > 2 && game.t - h[0][0] > 0.3) h.shift(); }
   enemies = enemies.filter(e => !e.dead);
 
   // balas enemigas
