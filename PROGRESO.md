@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [x] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -900,6 +900,22 @@ Código: `js/65-angel.js`. Ganchos: `05-base.js` (`drawHealBeams` llama a `drawA
 
 Puntos débiles: el fogonazo de la pistola es pequeño; el halo queda tapado por los números de curación; en
 Valquiria con muchos aliados los rayos se cruzan y cargan la pantalla; efectos al pulsar solo en el anfitrión.
+
+### Médico (`medico`, estilo TF2) — 24-11-2026
+Código: `js/66-medico.js`. Ganchos: `05-base.js` (`drawHealBeams` llama a `drawMdBeam`), `14-aspecto.js` (jeringa
+gorda, capas), `06-combate.js` (sierra), `07-ultis.js` (inicio de la Supercarga), `11-bucle.js` (`mdSyrHit`).
+GIFs: `progreso/medico/`. Rendimiento: 2 ultis + 80 mobs, +15 ms en el pico.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Pistola de curación (pasiva): dos cintas en hélice que fluyen, motas, contorno que gira en el paciente y cruces rojas | 5 | 8,5 |
+| Jeringas (básico): salpicadura azul al impactar | 5 | 7 |
+| Sierra de huesos (habilidad): sierra dentada que barre el arco con estela, chispas en cada mob y cruces si cura | 4 | 7,5 |
+| Jeringa explosiva (C): jeringa gorda que brilla, estallido de líquido, cristales, aro y charco azul | 3 | 8 |
+| Supercarga (ulti): destello, aros y rayos dorados; rayo dorado más grueso con chispazos; brillo metálico que barre al médico y a su paciente | 4 | 8 |
+
+Puntos débiles: las jeringas normales siguen siendo pequeñas; la sierra es corta (0,25 s) y se pierde entre mobs;
+el brillo metálico no cambia de verdad el color de la ficha; el charco azul tiene el borde algo dentado.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

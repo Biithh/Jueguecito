@@ -85,7 +85,7 @@ function useUlt() {
     return;
   }
   if (id === 'medico') {
-    P.uber = 8; H.shield(8); const T = beamTarget(P); if (T && T !== P) T.shield = Math.max(T.shield || 0, 8);
+    P.uber = 8; H.shield(8); const T = beamTarget(P); if (T && T !== P) T.shield = Math.max(T.shield || 0, 8); mdUberStart(P, T);
     H.stun(220, 1.2, '#ef4444'); game.flash = 0.2; H.say('¡SUPERCARGA!', '#fca5a5');
     return;
   }

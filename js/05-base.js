@@ -986,6 +986,7 @@ function drawHealBeams(cx, cy) {
       const col = ang ? (Q.beamDmgMode && T === players.find(o => o.idx === Q.beamIdx) ? '#60a5fa' : '#fde047') : (Q.uber > 0 ? '#fde68a' : '#ef4444');
       const tx = T.x - cx, ty = T.y - cy;
       if (ang) { drawAgBeam(Q, T, sx, sy, tx, ty, col === '#60a5fa'); continue; }   // 65-angel.js
+      drawMdBeam(Q, T, sx, sy, tx, ty); continue;   // pistola de curación del Médico (66-medico.js)
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       if (T === Q) {   // rayo sobre uno mismo: anillo que gira
         ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, Q.r + 10, game.t * 4, game.t * 4 + Math.PI * 1.4); ctx.stroke();

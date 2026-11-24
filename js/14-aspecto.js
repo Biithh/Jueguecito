@@ -2136,6 +2136,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'agbolt': drawAgBolt(b, x, y); break;   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
+      if (b.r >= 8) { drawMdBigSyringe(b, x, y, a); break; }   // jeringa explosiva (66-medico.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); hrect(-7, -2.2, 11, 4.4, 'rgba(226,232,240,.9)', '#64748b', 0.8, 1); hrect(-6, -1.4, 7, 2.8, '#38bdf8'); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10, 0); ctx.stroke(); hrect(-9, -3, 2, 6, '#64748b'); ctx.restore(); break;
     }
     case 'silkblade': {   // cuchilla bumerán blanca con hilo
@@ -2265,6 +2266,7 @@ function render() {
   drawJardineroGround(cx, cy);   // Jardinero: seta venenosa
   drawHechiceroGround(cx, cy);   // Hechicero: Ojo de Agamotto
   drawAngelGround(cx, cy);   // Ángel: rayos de Valquiria
+  drawMedicoGround(cx, cy);   // Médico: charco de la jeringa explosiva
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2419,6 +2421,7 @@ function render() {
   drawJardineroAir(cx, cy);   // Jardinero: silbato, impactos por tipo, nave cebolla, fantasmitas
   drawHechiceroAir(cx, cy);   // Hechicero: runa cargándose, chispas
   drawAngelAir(cx, cy);   // Ángel: plumas, halo, estela, pilares de luz
+  drawMedicoAir(cx, cy);   // Médico: brillo de la Supercarga, sierra, cruces, salpicaduras
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
