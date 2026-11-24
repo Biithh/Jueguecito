@@ -1788,6 +1788,7 @@ function drawSlash(s, cx, cy) {
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, s.color || '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, s.range * Math.min(1, f * 3), s.ang - s.arc / 2, s.ang + s.arc / 2); ctx.closePath(); ctx.fill();
   } else if (s.style === 'pan') {
+    drawCfPan(s, x, y, f); ctx.restore(); return;   // sartén del Chef (61-chef.js)
     ctx.globalAlpha = 1 - f;
     ctx.fillStyle = '#374151'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2;
     const a = s.ang - s.arc / 2 + s.arc * Math.min(1, f * 2.5), r = s.range * 0.7;
@@ -1862,7 +1863,8 @@ function drawBullet(b, cx, cy) {
       ctx.beginPath(); ctx.moveTo(b.r * 1.3, 0); ctx.quadraticCurveTo(0, -b.r * 1.1, -b.r * 1.5, 0); ctx.quadraticCurveTo(0, b.r * 1.1, b.r * 1.3, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore(); break;
     case 'knife':
-      if (P && P.c.id === 'dio') { drawDiKnife(b, x, y); break; }   // cuchillos de Dio (59-dio.js)
+      if (P && P.c.id === 'dio') { drawDiKnife(b, x, y); break; }
+      if (P && P.c.id === 'chef') { drawCfKnife(b, x, y); break; }   // cuchillos de Dio (59-dio.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       ctx.fillStyle = '#3f2a14'; ctx.fillRect(-9, -2, 6, 4);
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-3, -3); ctx.lineTo(10, -0.5); ctx.lineTo(-3, 2.5); ctx.closePath(); ctx.fill();
@@ -2272,6 +2274,7 @@ function render() {
   drawMikuGround(cx, cy);   // Miku: escenario del concierto holográfico
   drawSpartanGround(cx, cy);   // Espartano: escarcha, hacha, aura de la furia
   drawDoraGround(cx, cy);   // Doraemon: puertas mágicas, bolsillo
+  drawChefGround(cx, cy);   // Chef: nata, mesa del banquete
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2430,6 +2433,7 @@ function render() {
   drawSpartanAir(cx, cy);   // Espartano: estela del hacha, púas de hielo, atrapada, tatuaje
   drawDioAir(cx, cy);   // Dio: El Mundo, puños, MUDA, cuchillos, WRYYY, apisonadora
   drawDoraAir(cx, cy);   // Doraemon: viento, inventos, linterna, cañón, dorayakis, gorrocóptero
+  drawChefAir(cx, cy);   // Chef: vapor, sartén, platos, comida, tarta
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

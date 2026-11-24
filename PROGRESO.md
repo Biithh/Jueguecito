@@ -813,6 +813,27 @@ GIFs: `progreso/doraemon/` (ataque, inventos, ulti, ficha.png). Notas propias: f
 Puntos débiles: los nombres de los inventos se pisan si salen muy seguidos; la linterna amplificadora no agranda la
 ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (propuesta de revisión).
 
+## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
+Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
+al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
+1. [x] Chef  2. [ ] Gema  3. [ ] Jardinero  4. [ ] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+
+### Chef (`chef`) — 24-11-2026
+Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
+(`cfKnifeHit`), `09-evoluciones.js` (tarta: vuela 0,32 s y el daño llega al caer, mismo daño), `13-mapas.js` (zona de
+nata `fx: 'cream'`). Antes el plato y la mesa del banquete no se dibujaban.
+GIFs: `progreso/chef/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Cuchillos (básico): cuchillo de cocina ancho con mango remachado y filo brillante; al clavar, tajo blanco y chispas | 4 | 7,5 |
+| Sartenazo: la sartén barre con estela, «¡CLANG!» de cómic, estrellitas sobre los aturdidos, vapor y un aro de olor hasta donde cura, comida que vuela a los aliados | 3 | 8 |
+| Plato al compañero (pasiva): plato con campana que vuela en arco y humea al llegar | 1 | 7,5 |
+| Tarta voladora (C): tarta con guinda en arco, salpicadura de nata y mancha de nata en el suelo | 3 | 8 |
+| Gran banquete (ulti): mantel de cuadros que se despliega, fuentes con comida, plato fuerte, vapor y comida volando a los aliados | 2 | 8 |
+
+Puntos débiles: el mantel tapa un poco el suelo durante 6 s; la comida es pequeña a escala real.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
