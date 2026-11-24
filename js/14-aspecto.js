@@ -358,7 +358,7 @@ const HEROES = {
     top(g) { const r = g.r; for (const s2 of [-1, 1]) hell(-r * 0.15, s2 * r * 0.9, r * 0.45, r * 0.28, s2 * 0.4, '#d97706', '#92400e', 1); },
     face(g) { const r = g.r; hell(r * 0.68, 0, r * 0.32, r * 0.5, 0, '#fcd34d'); for (const s2 of [-1, 1]) { hcirc(r * 0.35, s2 * r * 0.35, 4, '#fff', '#111', 1); hcirc(r * 0.4, s2 * r * 0.35, 1.8, '#111'); } hell(r * 0.92, 0, 2.6, 3.4, 0, '#111'); } },
   gema: { head: SKIN.claro, suit: '#dc2626', line: '#7f1d1d', fist: SKIN.claro,   // pelo negro rizado y camiseta roja con estrella
-    weapon(g) { hhand(9, -g.r * 0.75, SKIN.claro); ctx.save(); ctx.translate(12, g.r * 0.65); hcirc(0, 0, 7, '#f9a8d4', '#db2777', 1.5); hcirc(0, 0, 2.5, '#ec4899'); ctx.restore(); hhand(8, g.r * 0.65, SKIN.claro); },
+    weapon(g) { hhand(9, -g.r * 0.75, SKIN.claro); drawGmHandShield(g); },
     top(g) { const r = g.r; for (let k = 0; k < 9; k++) { const a = Math.PI * 0.45 + k * 0.26; hcirc(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, 4.2, '#111827'); } hcirc(-r * 0.25, 0, r * 0.6, '#111827'); },
     face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 2, 0.6, 0.3); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(r * 0.7, 0, 3, -1, 1); ctx.stroke(); } },
   arrendajo: { head: '#60a5fa', suit: '#3b82f6', line: '#1e3a8a', fist: '#60a5fa',   // arrendajo azul con cresta y cara blanca
@@ -1920,13 +1920,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#22c55e'; for (const s2 of [-1, 0, 1]) { ctx.beginPath(); ctx.ellipse(-11, s2 * 3, 4, 1.6, s2 * 0.5, 0, TAU); ctx.fill(); }
       ctx.restore(); break;
     }
-    case 'pshield': {   // escudo rosa con una rosa en medio
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 12);
-      ctx.fillStyle = 'rgba(244,114,182,.3)'; circle(0, 0, b.r * 1.4); ctx.fill();
-      ctx.fillStyle = '#f9a8d4'; circle(0, 0, b.r); ctx.fill(); ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#ec4899'; for (let k = 0; k < 5; k++) { const aa = k * TAU / 5; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * b.r * 0.35, Math.sin(aa) * b.r * 0.35, b.r * 0.32, b.r * 0.2, aa, 0, TAU); ctx.fill(); }
-      ctx.fillStyle = '#fdf2f8'; circle(0, 0, b.r * 0.18); ctx.fill(); ctx.restore(); break;
-    }
+    case 'pshield': drawGmShield(b, x, y); break;   // escudo de Rose (62-gema.js)
     case 'arm': {   // brazo que se estira
       if (P && P.c.id === 'perrito') { drawJakeArm(b, x, y); break; }
       const own = P, th = own && own.giant > 0 ? 2.2 : 1; if (own) { ctx.lineCap = 'round'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 9 * th; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6 * th; ctx.stroke(); }
@@ -2275,6 +2269,7 @@ function render() {
   drawSpartanGround(cx, cy);   // Espartano: escarcha, hacha, aura de la furia
   drawDoraGround(cx, cy);   // Doraemon: puertas mágicas, bolsillo
   drawChefGround(cx, cy);   // Chef: nata, mesa del banquete
+  drawGemaGround(cx, cy);   // Gema: rosas que brotan
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2434,6 +2429,7 @@ function render() {
   drawDioAir(cx, cy);   // Dio: El Mundo, puños, MUDA, cuchillos, WRYYY, apisonadora
   drawDoraAir(cx, cy);   // Doraemon: viento, inventos, linterna, cañón, dorayakis, gorrocóptero
   drawChefAir(cx, cy);   // Chef: vapor, sartén, platos, comida, tarta
+  drawGemaAir(cx, cy);   // Gema: pétalos, estallidos de burbuja, corazones
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2601,11 +2597,7 @@ function drawPlayerUnder(cx, cy) {
       ctx.restore();
     }
   }
-  if (P.pbub > 0 && !P.dead) {   // burbuja rosa
-    ctx.save(); const x = P.x - cx, y = P.y - cy, R = P.r + 32;
-    const g = ctx.createRadialGradient(x - R * 0.3, y - R * 0.35, R * 0.1, x, y, R); g.addColorStop(0, 'rgba(253,242,248,.35)'); g.addColorStop(0.7, 'rgba(244,114,182,.15)'); g.addColorStop(1, 'rgba(236,72,153,.5)');
-    ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.strokeStyle = 'rgba(249,168,212,.9)'; ctx.lineWidth = 2; circle(x, y, R); ctx.stroke(); ctx.restore();
-  }
+  if (P.pbub > 0 && !P.dead) drawGmBubble(P, cx, cy);   // burbuja rosa (62-gema.js)
   if (P.zip && !P.dead) {   // cable del gancho
     ctx.save(); ctx.strokeStyle = 'rgba(203,213,225,.85)'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(P.zip.tx - cx, P.zip.ty - cy); ctx.stroke();

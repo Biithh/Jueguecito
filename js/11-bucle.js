@@ -263,7 +263,7 @@ function updateOwnedBullets(dt, Q) {
       else {
         const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, s = b.sp * 1.15;
         b.vx = dx / d * s; b.vy = dy / d * s;
-        if (d < P.r + 14) { b.dead = true; continue; }
+        if (d < P.r + 14) { if (b.style === 'pshield') gmCatch(P); b.dead = true; continue; }
       }
     }
     b.rot += dt * (b.style === 'boomerang' ? 20 : b.style === 'knife' ? 14 : b.style === 'spike' ? 9 : b.style === 'card' ? 16 : b.style === 'saberthrow' ? 22 : 0);
@@ -324,6 +324,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'knife' && P.c.id === 'dio') diKnifeHit(b, e);
         if (b.style === 'airshot') drAirHit(b, e);
         if (b.style === 'knife' && P.c.id === 'chef') cfKnifeHit(b, e);
+        if (b.style === 'pshield') gmShieldHit(b, e);
         if (b.style === 'missile' && P.c.id === 'cientifico') ckRocketHit(b, e);
         if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);

@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [ ] Gema  3. [ ] Jardinero  4. [ ] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [ ] Jardinero  4. [ ] Hechicero  5. [ ] Ángel  6. [ ] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -833,6 +833,25 @@ GIFs: `progreso/chef/` (ataque, habilidad, segunda, ulti).
 | Gran banquete (ulti): mantel de cuadros que se despliega, fuentes con comida, plato fuerte, vapor y comida volando a los aliados | 2 | 8 |
 
 Puntos débiles: el mantel tapa un poco el suelo durante 6 s; la comida es pequeña a escala real.
+
+### Gema (`gema`, Steven Universe) — 24-11-2026
+Código: `js/62-gema.js`. Ganchos: `14-aspecto.js` (bala `pshield`, escudo en el brazo, burbuja `P.pbub`, capas),
+`13-mapas.js` (zona `bubble` rosa), `11-bucle.js` (impacto `gmShieldHit` y atrapar el escudo `gmCatch`),
+`09-evoluciones.js` (C «Curación mágica»: mismo curado, ahora con efecto). Sin cambios de daño ni tiempos.
+GIFs: `progreso/gema/` (ataque, habilidad, segunda, ulti, ulti-entrada, ulti-estallido). Rendimiento: 2 ultis + 80
+mobs suben ~2 ms (Rey Hielo en la misma prueba: ~60 ms).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Escudo (básico): escudo de Rose con la rosa en relieve, gira con estela y pétalos; impacto con estrella rosa y chispas; al volver, destello en la mano (que queda vacía mientras vuela) | 4 | 8 |
+| Burbuja (habilidad): nace de la gema con destello, entra elástica, película irisada con brillos, se abolla y brilla donde empuja a los mobs, parpadea al acabarse y estalla con «¡POP!» y gotas | 3 | 8,5 |
+| Curación mágica (C): destellos que se meten en Gema, brillo verde y rosa, corazones, cruces de curación y rosas que brotan alrededor | 1 | 8 |
+| Burbuja gigante (ulti): sale de Gema con destello y onda, se bambolea como gelatina, estrella amarilla de la camiseta en el suelo, pétalos flotando, pulso de curación, cruces sobre los aliados de dentro, se abolla con los mobs, parpadea y estalla en grande | 2 | 8,5 |
+| Pasiva (cura dentro de la burbuja gigante) | 1 | 7,5 (pulso y cruces) |
+
+Puntos débiles: las grietas al dañar la burbuja gigante son las genéricas (blancas y rectas); las rosas de la C se
+ven pequeñas a escala de juego; la evolución «Fusión» (Stevonnie) sigue siendo un texto y un aumento sin dibujo
+propio; los efectos que se lanzan al pulsar (pétalos, C) solo los ve el anfitrión en el online.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

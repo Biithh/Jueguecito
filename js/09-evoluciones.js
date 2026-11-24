@@ -199,7 +199,7 @@ const EVO = {
   aventurero: { sec: ['Mochila', 8, 'Sacas algo útil de la mochila: curas un 15 % y 1 s invencible.', () => { H.heal(0.15); H.shield(1); P.avBag = game.t; }],
     ab: ['Espada de sangre de demonio', 'El salto heroico lanza un tajo rojo que atraviesa.', () => H.volley(1, 90, '#ef4444', 'swordbeam', 0, 800, { hitsLeft: 5, r: 12 })],
     ult: ['¡Hora de aventuras!', 'La espada de hierba suelta una onda dorada que aturde.', () => H.nova(220, 120, '#fde047', 1)] },
-  gema: { sec: ['Curación mágica', 10, 'Curas un 35 % de la vida.', () => H.heal(0.35)],
+  gema: { sec: ['Curación mágica', 10, 'Curas un 35 % de la vida.', () => { H.heal(0.35); gmHealFx(); }],
     ab: ['Burbuja empujadora', 'La burbuja empuja y aturde a los de alrededor.', () => H.nova(160, 30, '#f472b6', 0.8, 200)],
     ult: ['Fusión', 'Te fusionas 10 s: +50 % de daño, más velocidad y te curas un 30 %.', () => { H.buff('Dmg', 10, '¡Fusión!'); H.buff('Spd', 10); H.heal(0.3); }, 'alt'] },
   garras: { sec: ['Lanzamiento rápido', 7, 'Te lanzan como una bala hacia donde apuntas arrastrando a quien pillas.', () => H.charge(420, 90, '#cbd5e1', { sp: 800 })],

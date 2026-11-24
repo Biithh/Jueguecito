@@ -1967,6 +1967,7 @@ function drawZone(z, cx, cy) {
     const hs = 16; ctx.strokeStyle = `rgba(125,211,252,${0.35 + 0.2 * Math.sin(z.t * 5)})`; ctx.lineWidth = 1.5;
     for (let row = -8; row <= 8; row++) for (let col = -8; col <= 8; col++) { const hx = x + col * hs * 1.5, hy = y + row * hs * 1.73 + (col % 2 ? hs * 0.87 : 0); ctx.beginPath(); for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3; ctx.lineTo(hx + Math.cos(aa) * hs, hy + Math.sin(aa) * hs); } ctx.closePath(); ctx.stroke(); }
     ctx.restore(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; circle(x, y, z.r); ctx.stroke(); if (z.maxHp) drawCracks(x, y, z, '#e0f2fe');
+  } else if (z.type === 'bubble' && z.pink) { drawGmBigBubble(z, cx, cy); return;   // burbuja gigante de Gema (62-gema.js)
   } else if (z.type === 'bubble') {
     const pulse = 1 + Math.sin(z.t * 4) * 0.015;
     const g = ctx.createRadialGradient(x - z.r * 0.3, y - z.r * 0.35, z.r * 0.1, x, y, z.r * pulse);
