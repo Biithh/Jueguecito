@@ -816,7 +816,7 @@ ficha de verdad (es un doble translúcido); números nuevos sin probar jugando (
 ## Apoyos (pedido el 24-11-2026: «mejora todos los personajes de apoyo»)
 Ya hechos antes: Forjadora, Cazaespectros, Rockera, Embaucador, Lúcio, Brigitte, Claude, Miku, Doraemon. Brigitte: ahora
 al pegar se ve el área (300) donde cura «Inspiración». Lista que falta, en orden:
-1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [x] Médico  7. [ ] Ingeniero  8. [ ] Mechamaru
+1. [x] Chef  2. [x] Gema  3. [x] Jardinero  4. [x] Hechicero  5. [x] Ángel  6. [x] Médico  7. [x] Ingeniero  8. [ ] Mechamaru
 
 ### Chef (`chef`) — 24-11-2026
 Código: `js/61-chef.js`. Ganchos: `14-aspecto.js` (cuchillo del Chef, sartén `pan`, capas), `11-bucle.js`
@@ -916,6 +916,24 @@ GIFs: `progreso/medico/`. Rendimiento: 2 ultis + 80 mobs, +15 ms en el pico.
 
 Puntos débiles: las jeringas normales siguen siendo pequeñas; la sierra es corta (0,25 s) y se pierde entre mobs;
 el brillo metálico no cambia de verdad el color de la ficha; el charco azul tiene el borde algo dentado.
+
+### Ingeniero (`ingeniero`, estilo TF2) — 24-11-2026
+Código: `js/67-ingeniero.js`. Ganchos: `13-mapas.js` (plano holográfico y despliegue de la torreta), `06-combate.js`
+(fogonazo de la escopeta), `09-evoluciones.js` (llave inglesa), `07-ultis.js` (minitorretas), capa en `14-aspecto.js`.
+GIFs: `progreso/ingeniero/`. Dos rondas (no tres).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Escopeta (básico): fogonazo en cono y casquillo que salta | 4 | 6,5 |
+| Construir (habilidad): plano azul holográfico con línea que escanea, despliegue con rebote, chispas y «¡CLANK!» | 4 | 7,5 |
+| Torreta: fogonazo y casquillos al disparar, chispas y «¡Nv 2/3!» al subir | 5 | 7,5 |
+| Dispensador: rayos verdes curvos hacia cada aliado de dentro, con mota que viaja | 5 | 7,5 |
+| Teletransportador: columna de chispas giratoria en las dos plataformas | 5 | 7 |
+| Llave inglesa (C): llave que golpea cada edificio, chispas, aro verde y «¡CLANK!» | 2 | 7 |
+| Minitorretas (ulti): destello, aro y chispas al empezar; las minitorretas salen con su plano | 3 | 7 |
+
+Puntos débiles: los edificios siguen siendo pequeños y planos a escala de juego; la escopeta no tiene impacto
+propio; la ulti no tiene un momento «wow» (es construir tres torretas); solo dos rondas.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

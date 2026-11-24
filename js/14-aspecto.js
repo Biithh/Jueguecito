@@ -2422,6 +2422,7 @@ function render() {
   drawHechiceroAir(cx, cy);   // Hechicero: runa cargándose, chispas
   drawAngelAir(cx, cy);   // Ángel: plumas, halo, estela, pilares de luz
   drawMedicoAir(cx, cy);   // Médico: brillo de la Supercarga, sierra, cruces, salpicaduras
+  drawIngenieroAir(cx, cy);   // Ingeniero: fogonazos, casquillos, rayos del dispensador, chispas
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

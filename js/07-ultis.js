@@ -47,7 +47,7 @@ function useUlt() {
   if (id === 'ingeniero') {
     for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + P.angle; zones.push({ type: 'eng', kind: 'sentry', mini: true, lvl: 2, x: clamp(P.x + Math.cos(a) * 90, 30, WORLD.w - 30), y: clamp(P.y + Math.sin(a) * 90, 30, WORLD.h - 30), r: 18, t: 0, life: 15, cd: 0, ang: a, rk: 0 }); }
     for (const z of zones) if (z.o === P && z.type === 'eng' && z.kind === 'sentry' && !z.mini) z.lvl = 3;
-    return;
+    enUltFx(); return;
   }
   if (id === 'ritmo') {
     luBarrierFx(P); P.amp = 6; for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 450 * 450) { Q.extraHp = Math.max(Q.extraHp || 0, Math.round(Q.maxHp * 0.75 + 60)); Q.extraMax = Q.extraHp; asP(Q, () => addText(Q.x, Q.y - 40, `+${Q.extraHp} de salud adicional`, '#a3e635', 14, true, 1)); }

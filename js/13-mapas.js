@@ -1816,12 +1816,13 @@ function drawZone(z, cx, cy) {
       ctx.restore(); }
   } else if (z.type === 'eng') {   // edificios del ingeniero
     ctx.globalAlpha = Math.min(1, fade * 2);
-    if (z.kind === 'sentry' && z.robot) {   // robot de Mechamaru
+    if (enIsEng(z) && z.t < EN_BP) drawEnBlueprint(z, x, y, cx, cy);   // plano holográfico (67-ingeniero.js)
+    else if (z.kind === 'sentry' && z.robot) {   // robot de Mechamaru
       ctx.translate(x, y); ctx.rotate(z.ang || 0); hrect(-12, -14, 22, 28, '#64748b', '#1e293b', 2, 4); hcirc(-4, 0, 9, '#94a3b8', '#1e293b', 1.5); hrect(2, -2.5, 6, 5, '#ef4444'); for (const s2 of [-1, 1]) { hrect(4, s2 * 14 - 3, 18, 6, '#475569', '#1e293b', 1, 2); hcirc(22, s2 * 14, 3, '#7dd3fc'); }
     } else if (z.kind === 'sentry' && z.artifact) {   // artefacto de Claude: panelito naranja que dispara
       ctx.translate(x, y); ctx.rotate(z.t * 2); hrect(-13, -13, 26, 26, '#f5f0e8', '#d97757', 2, 5); ctx.rotate(-z.t * 2); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 2.5; for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * 8, Math.sin(aa) * 8); ctx.stroke(); }
     } else if (z.kind === 'sentry') {
-      const sc = z.mini ? 0.7 : 1; ctx.translate(x, y); ctx.scale(sc, sc);
+      const sc = (z.mini ? 0.7 : 1) * enPop(z); ctx.translate(x, y); ctx.scale(sc, sc);
       ctx.strokeStyle = '#44403c'; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { const aa = k * TAU / 3 + 0.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * 20, Math.sin(aa) * 20); ctx.stroke(); }
       hcirc(0, 0, 11, '#b45309', '#451a03', 2); ctx.rotate(z.ang || 0); hrect(-8, -8, 18, 16, z.lvl >= 2 ? '#d97706' : '#f59e0b', '#451a03', 1.5, 3);
       if (z.lvl >= 2) { hrect(8, -7, 16, 4, '#57534e'); hrect(8, 3, 16, 4, '#57534e'); } else hrect(8, -2.5, 16, 5, '#57534e');
