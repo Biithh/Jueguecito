@@ -62,3 +62,37 @@ function drawThanosAir(cx, cy) {
   }
   g.globalAlpha = 1;
 }
+
+// ---------------------------------------------------------------- conseguir una gema desde las mejoras (para poder probar el personaje)
+function thanosGive(k) {
+  if (!P.stones) P.stones = []; if (P.stones.includes(k)) return;
+  P.stones.push(k); P.stoneIdx = P.stones.length - 1; const S2 = STONES[k], rgb = thRgb(S2.col);
+  for (let i = 0; i < 3; i++) rkRing(P.x, P.y, 6, 150 - i * 35, 0.6 + i * 0.1, 5 - i, rgb, 0); rkGlow(P.x, P.y, 140, 0.4, rgb);
+  if (P.stones.length === 6) addText(P.x, P.y - 70, '¡Las 6 gemas! La ulti es el chasquido', '#fde68a', 18, true, 2);
+}
+
+// ---------------------------------------------------------------- ficha nueva (25-11-2026): cabeza morada con la barbilla de surcos, hombreras de oro y el guantelete
+HEROES.thanos = { head: '#7e5aa6', suit: '#1e3a8a', line: '#2e1d47', fist: '#7e5aa6',
+  back(g) { const r = g.r; for (const s of [-1, 1]) { hell(-r * 0.15, s * r * 1.0, r * 0.6, r * 0.42, 0, '#ca8a04', '#422006', 1.8); hell(-r * 0.25, s * r * 1.02, r * 0.36, r * 0.22, 0, '#fde047'); for (let k = 0; k < 3; k++) { ctx.strokeStyle = 'rgba(66,32,6,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-r * 0.15, s * r * 1.0, r * (0.25 + k * 0.12), s > 0 ? -2.6 : 0.5, s > 0 ? -0.5 : 2.6); ctx.stroke(); } } },   // hombreras de oro con relieve
+  weapon(g) {
+    const r = g.r, b = g.rc * 8, sw = g.swing || 1, st = (g.o.pl ? g.o.pl.stones : g.o.stones) || [];
+    hcirc(r * 0.7 + (sw === -1 ? b : 0), -r * 0.82, r * 0.34, '#7e5aa6', '#2e1d47', 1.5);   // mano derecha
+    const gx = r * 0.8 + (sw === 1 ? b * 1.2 : 0), gy = r * 0.85;
+    ctx.save(); ctx.translate(gx, gy);
+    if (st.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.15 * Math.sin(g.t * 4) + st.length * 0.05; const k0 = g.o.pl ? (g.o.pl.stones[((g.o.pl.stoneIdx || 0) % st.length + st.length) % st.length]) : st[0]; ctx.drawImage(rkGlowSpr(thRgb(STONES[k0].col)), -r, -r, r * 2, r * 2); ctx.restore(); }
+    const gr = ctx.createRadialGradient(-r * 0.15, -r * 0.15, 1, 0, 0, r * 0.5); gr.addColorStop(0, '#fef08a'); gr.addColorStop(0.5, '#eab308'); gr.addColorStop(1, '#854d0e');
+    ctx.fillStyle = gr; ctx.strokeStyle = '#422006'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 0, TAU); ctx.fill(); ctx.stroke();   // guantelete
+    for (let k = 0; k < 4; k++) { const y = (k - 1.5) * r * 0.2; hrect(r * 0.25, y - r * 0.08, r * 0.3, r * 0.16, '#ca8a04', '#422006', 0.8, 1.5); }   // nudillos
+    const order = ['poder', 'espacio', 'realidad', 'alma', 'tiempo', 'mente'];
+    order.forEach((k, i) => { const p = i < 4 ? [r * 0.38, (i - 1.5) * r * 0.2] : i === 4 ? [-r * 0.05, -r * 0.42] : [0, 0], has = st.includes(k), R = i === 5 ? r * 0.13 : r * 0.08;
+      hcirc(p[0], p[1], R, has ? STONES[k].col : '#5b3a0a', '#422006', 0.7); if (has) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(rkGlowSpr(thRgb(STONES[k].col)), p[0] - R * 3, p[1] - R * 3, R * 6, R * 6); ctx.restore(); } });   // gemas: 4 en los nudillos, una en el pulgar y la grande en el dorso
+    ctx.restore();
+  },
+  top(g) {   // cabeza calva morada: frente con arrugas y la barbilla de surcos verticales
+    const r = g.r; ctx.strokeStyle = 'rgba(46,29,71,.7)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(r * 0.92, k * r * 0.15); ctx.lineTo(r * 0.6, k * r * 0.2); ctx.stroke(); }
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-r * 0.2, 0, r * (0.35 + k * 0.15), -0.6, 0.6); ctx.stroke(); }   // arrugas de la frente
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.ellipse(-r * 0.4, -r * 0.35, r * 0.3, r * 0.12, -0.5, 0, TAU); ctx.fill();
+  },
+  face(g) { const r = g.r; ctx.strokeStyle = '#2e1d47'; ctx.lineWidth = 2.5; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.38, s * r * 0.1); ctx.lineTo(r * 0.52, s * r * 0.45); ctx.stroke(); hcirc(r * 0.58, s * r * 0.3, 2, '#e9d5ff'); hcirc(r * 0.61, s * r * 0.3, 1, '#1e1b4b'); } }   // ceño y ojos claros
+};

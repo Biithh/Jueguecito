@@ -2135,7 +2135,8 @@ function drawBullet(b, cx, cy) {
     }
     case 'cshield': drawEsShield(b, x, y); break;   // 74-estrella.js
     case 'agbolt': drawAgBolt(b, x, y); break;
-    case 'mmshot': drawMmShot(b, x, y); break;   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
+    case 'mmshot': drawMmShot(b, x, y); break;
+    case 'wbshot': drawWbShot(b, x, y); break;   // cañones de la Bola Demoledora (75-bola.js)   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
       if (b.r >= 8) { drawMdBigSyringe(b, x, y, a); break; }   // jeringa explosiva (66-medico.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); hrect(-7, -2.2, 11, 4.4, 'rgba(226,232,240,.9)', '#64748b', 0.8, 1); hrect(-6, -1.4, 7, 2.8, '#38bdf8'); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10, 0); ctx.stroke(); hrect(-9, -3, 2, 6, '#64748b'); ctx.restore(); break;

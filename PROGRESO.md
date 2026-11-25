@@ -1084,6 +1084,17 @@ Código: `js/76-thanos.js`. Ganchos: `08-personajes2.js` (puño, `thanosBeam`, `
 Puntos débiles: la ficha no se ha tocado; los poderes de gema son correctos pero no espectaculares; la ceniza a
 escala de juego es discreta.
 
+### Capitán Estrella, Bola Demoledora y Thanos — 2.ª pasada (25-11-2026, el usuario no veía cambios)
+- Capitán Estrella: ficha nueva (casco azul con volumen, alas blancas, la A, ojos por la máscara, escudo grande en el
+  brazo con brillo, guante rojo, franjas en el cinturón); el básico alterna puño y golpe con el escudo (arco azul,
+  chispas y «¡CLANG!»).
+- Bola Demoledora: ficha nueva (mecha de placas con franja amarilla, propulsor con franjas de peligro, cúpula de
+  cristal con el hámster visible y dos cañones por brazo); disparos propios naranjas con estela (`wbshot`).
+- Thanos: ficha nueva (hombreras de oro con relieve, arrugas y barbilla de surcos, guantelete dorado con nudillos y
+  las 6 gemas en su sitio, que se encienden y dan brillo del color de la gema activa). **Las 6 gemas se pueden coger
+  como mejoras** (`03-mejoras.js`, `g_poder`… → `thanosGive` en `76-thanos.js`), al subir de nivel o en el Banco de
+  mejoras.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

@@ -566,6 +566,12 @@ Object.assign(PERKS, {
   thanos: [
     { id: 'titan', name: 'Fuerza de titán', max: 2, desc: 'Los puñetazos llegan más lejos y empujan más.', apply: () => { P.reachMult += 0.2; } },
     { id: 'radar', name: 'Sentir las gemas', max: 1, desc: 'Las gemas aparecen más cerca de ti.', apply: () => { P.stoneNear = true; } },
+    { id: 'g_poder', name: 'Gema del Poder', max: 1, desc: 'Consigues la Gema del Poder: explosión morada donde apuntas y pegas un 25 % más.', apply: () => thanosGive('poder') },
+    { id: 'g_espacio', name: 'Gema del Espacio', max: 1, desc: 'Consigues la Gema del Espacio: te teletransportas y golpeas al llegar.', apply: () => thanosGive('espacio') },
+    { id: 'g_realidad', name: 'Gema de la Realidad', max: 1, desc: 'Consigues la Gema de la Realidad: convierte en burbujas a los enemigos de la zona.', apply: () => thanosGive('realidad') },
+    { id: 'g_mente', name: 'Gema de la Mente', max: 1, desc: 'Consigues la Gema de la Mente: los enemigos cercanos luchan para ti 6 s.', apply: () => thanosGive('mente') },
+    { id: 'g_tiempo', name: 'Gema del Tiempo', max: 1, desc: 'Consigues la Gema del Tiempo: congelas a los enemigos cercanos 3 s y te curas.', apply: () => thanosGive('tiempo') },
+    { id: 'g_alma', name: 'Gema del Alma', max: 1, desc: 'Consigues la Gema del Alma: dañas a los de alrededor y te curas por cada uno.', apply: () => thanosGive('alma') },
   ],
   furia: [
     { id: 'plasma', name: 'Plasma caliente', max: 3, desc: '+25 % de daño del plasma.', apply: () => { P.wDmg += 0.25; } },

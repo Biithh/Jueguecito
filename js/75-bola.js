@@ -76,3 +76,35 @@ function drawBolaAir(cx, cy) {
   }
   g.globalAlpha = 1;
 }
+
+// ---------------------------------------------------------------- disparos propios: balas de energía naranja con estela
+function drawWbShot(b, x, y) { const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (const [w, a, c] of [[8, 0.3, WB_ORANGE], [3.5, 0.8, '253,224,71'], [1.5, 1, '255,255,255']]) { g.globalAlpha = a; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * 18, y - uy * 18); g.stroke(); } g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(WB_ORANGE), x - 9, y - 9, 18, 18); g.restore(); }
+function wbShotHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkSparks(e.x, e.y, 3, 220, WB_ORANGE, a + Math.PI, 0.9); if (Math.random() < 0.4) rkGlow(e.x, e.y, 22, 0.08, WB_ORANGE); }
+
+// ---------------------------------------------------------------- ficha nueva (25-11-2026): mecha de placas con franja amarilla, cúpula con el hámster y 2 cañones por brazo
+HEROES.bola = { head: '#94a3b8', suit: '#64748b', line: '#0f172a', fist: '#94a3b8',
+  back(g) { const r = g.r; if (g.o.pl && g.o.pl.hball > 0) return;
+    hrect(-r * 1.2, -r * 0.6, r * 0.55, r * 1.2, '#475569', '#0f172a', 1.5, 3);   // propulsor trasero
+    ctx.save(); ctx.beginPath(); ctx.rect(-r * 1.2, -r * 0.6, r * 0.55, r * 1.2); ctx.clip(); for (let k = -4; k < 6; k++) { ctx.fillStyle = k % 2 ? '#111827' : '#facc15'; ctx.beginPath(); ctx.moveTo(-r * 1.2, -r * 0.6 + k * 5); ctx.lineTo(-r * 0.65, -r * 0.6 + k * 5 + 5); ctx.lineTo(-r * 0.65, -r * 0.6 + k * 5 + 10); ctx.lineTo(-r * 1.2, -r * 0.6 + k * 5 + 5); ctx.fill(); } ctx.restore();   // franjas de peligro
+    for (const s of [-1, 1]) hcirc(-r * 1.25, s * r * 0.3, r * 0.14, '#1f2937', '#0f172a', 1);
+  },
+  weapon(g) { if (g.o.pl && g.o.pl.hball > 0) return; const r = g.r, b = g.rc * 4;
+    for (const s of [-1, 1]) { hrect(r * 0.1, s * r * 0.95 - r * 0.32, r * 0.7, r * 0.64, '#64748b', '#0f172a', 1.5, 3);   // brazo
+      for (const o of [-1, 1]) { const y = s * r * 0.95 + o * r * 0.16; hrect(r * 0.6 - b * (o === s ? 1 : 0.4), y - 2.2, r * 0.95, 4.4, '#1f2937', '#030712', 1, 1); hcirc(r * 1.55 - b * (o === s ? 1 : 0.4), y, 2.4, '#030712'); }   // dos cañones por brazo
+      hrect(r * 0.15, s * r * 0.95 - 1.5, r * 0.4, 3, '#facc15'); }
+  },
+  top(g) { const r = g.r; if (g.o.pl && g.o.pl.hball > 0) return;
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r * 0.95, Math.PI * 0.6, Math.PI * 1.4); ctx.stroke();   // franja amarilla del casco
+    const cx0 = r * 0.12, R = r * 0.62;   // cúpula de cristal
+    const gr = ctx.createRadialGradient(cx0 - R * 0.3, -R * 0.35, R * 0.1, cx0, 0, R); gr.addColorStop(0, 'rgba(224,242,254,.55)'); gr.addColorStop(1, 'rgba(56,189,248,.28)');
+    hcirc(cx0, 0, R, null, '#cbd5e1', 2.5);
+    // el hámster visto desde arriba: cuerpo marrón, orejas, cara crema, ojos y nariz rosa
+    for (const s of [-1, 1]) hcirc(cx0 - R * 0.05, s * R * 0.48, R * 0.2, '#b45309', '#451a03', 0.8);
+    hell(cx0 - R * 0.05, 0, R * 0.72, R * 0.62, 0, '#d97706', '#451a03', 1);
+    hell(cx0 + R * 0.3, 0, R * 0.38, R * 0.42, 0, '#fef3c7');
+    for (const s of [-1, 1]) hcirc(cx0 + R * 0.3, s * R * 0.24, R * 0.09, '#111');
+    hcirc(cx0 + R * 0.62, 0, R * 0.08, '#f472b6');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx0, 0, R, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(cx0 - R * 0.35, -R * 0.45, R * 0.35, R * 0.12, -0.6, 0, TAU); ctx.fill();   // reflejo del cristal
+  },
+  face(g) { } };

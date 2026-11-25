@@ -34,7 +34,7 @@ function cqCatch(Q) { const x = Q.x + Math.cos(Q.angle) * 10, y = Q.y + Math.sin
 function cqBlock(Q, b) { const x = Q.x + Math.cos(Q.angle) * 18, y = Q.y + Math.sin(Q.angle) * 18; rkGlow(x, y, 40, 0.16, EST_BLUE); rkSparks(x, y, 5, 260, '226,232,240', Math.atan2(b.y - Q.y, b.x - Q.x), 0.8); rfx({ k: 'cqflash', x, y, o: Q, life: 0.2 }); }
 
 // ---------------------------------------------------------------- puños
-function cqPunch(hits) { const a = P.angle; for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.6, hy = e.y - Math.sin(a) * e.r * 0.6; rfx({ k: 'cqstar', x: hx, y: hy, a, life: 0.2, s: 1 }); rkGlow(hx, hy, 32, 0.1, EST_BLUE); rkSparks(hx, hy, 3, 200, EST_W, a, 0.8); } if (hits.length) game.shake = Math.max(game.shake, 2.5); }
+function cqPunch(hits) { const a = P.angle; if (P.swing === 1 && !bullets.some(b => b.boomer && b.o === P)) { rfx({ k: 'cqbash', x: P.x, y: P.y, o: P, a, life: 0.22 }); for (const e of hits) { rkSparks(e.x, e.y, 6, 320, '226,232,240', a, 1); rfx({ k: 'cqtxt', x: e.x, y: e.y - 24, txt: '¡CLANG!', life: 0.45 }); } } for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.6, hy = e.y - Math.sin(a) * e.r * 0.6; rfx({ k: 'cqstar', x: hx, y: hy, a, life: 0.2, s: 1 }); rkGlow(hx, hy, 32, 0.1, EST_BLUE); rkSparks(hx, hy, 3, 200, EST_W, a, 0.8); } if (hits.length) game.shake = Math.max(game.shake, 2.5); }
 
 // ---------------------------------------------------------------- grito (C) y ¡Vengadores, unidos! (ulti)
 function cqShout(Q, R, big) {
@@ -65,6 +65,7 @@ function drawEstrellaAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'cqstar') { const sc = o.s * (0.6 + rkOut(f) * 0.8); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = `rgb(${EST_BLUE})`; cqStarPath(g, x, y, 16 * sc, 6 * sc, o.a); g.fill(); g.fillStyle = '#fff'; cqStarPath(g, x, y, 9 * sc, 3.5 * sc, o.a); g.fill(); g.restore(); }
     else if (o.k === 'cqtxt') { const sc = f < 0.15 ? rkBack(f / 0.15) : 1; g.save(); g.translate(x, y - f * 12); g.scale(sc, sc); g.globalAlpha = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.font = '900 13px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = '#1e3a8a'; g.strokeText(o.txt, 0, 0); g.fillStyle = '#e0f2fe'; g.fillText(o.txt, 0, 0); g.restore(); }
+    else if (o.k === 'cqbash') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 40 + rkOut(f) * 26; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 10 * (1 - f) + 2; g.beginPath(); g.arc(qx, qy, R, o.a - 0.7, o.a + 0.7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(qx, qy, R + 4, o.a - 0.5, o.a + 0.5); g.stroke(); g.restore(); }   // golpe con el escudo
     else if (o.k === 'cqflash') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 12 + f * 10, 0, TAU); g.stroke(); g.restore(); }
     else if (o.k === 'cqraise') {   // el escudo en alto sobre la cabeza, brillando
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy - 34 - Math.sin(Math.min(1, f * 3) * Math.PI / 2) * 10, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
@@ -77,3 +78,28 @@ function drawEstrellaAir(cx, cy) {
 
 // ---------------------------------------------------------------- ficha: escudo nuevo en el brazo (con brillo)
 Object.assign(HEROES.estrella, { weapon(g) { const r = g.r; if (!g.o.thrown) cqShieldDraw(7, r * 0.9, 12, 0, true); hhand(10, -r * 0.8, '#dc2626', '#7f1d1d'); } });
+
+// ---------------------------------------------------------------- ficha nueva (25-11-2026): casco con alas y la A, escudo grande en el brazo, puño con guante
+HEROES.estrella = { head: SKIN.claro, suit: '#1e3a8a', line: '#0b1533', fist: '#b91c1c',
+  back(g) {   // espalda azul con las franjas rojas y blancas del cinturón
+    const r = g.r; hell(-r * 0.55, 0, r * 0.55, r * 1.0, 0, '#1e40af', '#0b1533', 1.5);
+    for (let k = 0; k < 3; k++) hrect(-r * 1.0 + k * 3.2, -r * 0.55, 2.2, r * 1.1, k % 2 ? '#f8fafc' : '#dc2626');
+  },
+  weapon(g) {   // escudo en el brazo izquierdo (se adelanta en el golpe con escudo) y puño derecho con guante rojo
+    const r = g.r, sw = g.swing || 1, b = Math.min(1, g.rc) * r * 0.9, th = g.o.thrown;
+    const sx = r * 0.55 + (sw === 1 ? b : 0), sy = r * 0.95 - (sw === 1 ? b * 0.45 : 0);
+    if (!th) { ctx.save(); ctx.translate(sx + 2, sy + 2); ctx.globalAlpha *= 0.35; hcirc(0, 0, r * 0.85, '#000'); ctx.restore(); cqShieldDraw(sx, sy, r * 0.85, 0, true); }
+    else hhand(r * 0.45, r * 0.8, '#b91c1c', '#450a0a', 5);
+    const fx = r * 0.55 + (sw === -1 ? b * 1.2 : 0), fy = -r * 0.82 + (sw === -1 ? b * 0.35 : 0);
+    hcirc(fx, fy, r * 0.3, '#b91c1c', '#450a0a', 1.5); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(fx - r * 0.08, fy - r * 0.1, r * 0.1, 0, TAU); ctx.fill();
+  },
+  top(g) {   // casco azul con volumen, alas blancas en las sienes y la A blanca en la frente
+    const r = g.r;
+    const gr = ctx.createRadialGradient(-r * 0.4, -r * 0.35, r * 0.1, -r * 0.1, 0, r * 0.95); gr.addColorStop(0, '#60a5fa'); gr.addColorStop(0.55, '#1d4ed8'); gr.addColorStop(1, '#172554');
+    ctx.beginPath(); ctx.arc(-r * 0.12, 0, r * 0.9, Math.PI * 0.32, Math.PI * 1.68); ctx.quadraticCurveTo(r * 0.75, 0, Math.cos(Math.PI * 0.32) * r * 0.9 - r * 0.12, Math.sin(Math.PI * 0.32) * r * 0.9); ctx.closePath(); ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = '#0b1533'; ctx.lineWidth = 1.5; ctx.stroke();
+    for (const s of [-1, 1]) { hpoly([[r * 0.0, s * r * 0.62], [-r * 0.85, s * r * 1.05], [-r * 0.55, s * r * 0.78], [-r * 0.75, s * r * 0.72], [-r * 0.35, s * r * 0.55]], '#f8fafc', '#64748b', 1); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-r * 0.15, s * r * 0.62); ctx.lineTo(-r * 0.6, s * r * 0.8); ctx.stroke(); }   // alas
+    ctx.save(); ctx.translate(r * 0.18, 0); ctx.rotate(Math.PI / 2); ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0b1533'; ctx.lineWidth = 0.8; ctx.font = `900 ${Math.round(r * 0.7)}px Segoe UI, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText('A', 0, 0); ctx.fillText('A', 0, 0); ctx.textBaseline = 'alphabetic'; ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(-r * 0.45, -r * 0.3, r * 0.28, r * 0.1, -0.5, 0, TAU); ctx.fill();
+  },
+  face(g) { const r = g.r; for (const s of [-1, 1]) { hell(r * 0.55, s * r * 0.3, 2.6, 1.8, 0, '#f8fafc', '#0b1533', 0.8); hcirc(r * 0.6, s * r * 0.3, 1, '#1e3a8a'); } ctx.strokeStyle = 'rgba(60,30,20,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r * 0.82, -r * 0.14); ctx.lineTo(r * 0.82, r * 0.14); ctx.stroke(); }   // ojos por la máscara y boca firme
+};

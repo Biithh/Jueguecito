@@ -521,7 +521,7 @@ const CHARS = [
     bars: [0.7, 0.75, 0.9, 0.85], hp: 170, speed: 230, r: 16, dmg: 20, fireRate: 1.9, reach: 82, arc: 1.4, knock: 22,
     ability: { name: 'Golpe de escudo', cd: 5, desc: 'Embistes con el escudo hacia donde apuntas: dañas y aturdes a todos los que arrollas y te proteges 1 s.' },
     ult: { name: '¡Reagrupaos!', desc: '10 s: vas más rápida, tú y los compañeros cercanos os curáis sin parar y tus golpes curan el triple.' } },
-  { id: 'bola', name: 'Bola Demoledora', weapon: 'Cañones cuádruples', kind: 'gun', color: '#94a3b8', body: '#475569', bullet: '#fde68a', bstyle: 'tracer', sound: 'smg',
+  { id: 'bola', name: 'Bola Demoledora', weapon: 'Cañones cuádruples', kind: 'gun', color: '#94a3b8', body: '#475569', bullet: '#fde68a', bstyle: 'wbshot', sound: 'smg',
     desc: 'Un hámster genio dentro de un robot que se convierte en bola. Dispara ráfagas con sus cuatro cañones y rueda a toda velocidad atropellando todo.',
     bars: [0.9, 0.95, 0.85, 0.75], hp: 230, speed: 225, r: 19, dmg: 7, fireRate: 8, mag: 50, reload: 1.8, bulletSpeed: 820, spread: 0.08,
     pellets: 1, pierce: 0, range: 460, bulletSize: 4, knock: 3,
