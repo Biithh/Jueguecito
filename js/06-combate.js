@@ -356,6 +356,7 @@ function meleeSwing() {
   if (c.id === 'verde') hkPunch(hits);   // 69-verde.js
   if (c.id === 'paladin') plSwing(hits);   // 70-paladin.js
   if (c.id === 'motosierra') msCut(hits);   // 72-motosierra.js
+  if (c.id === 'golem') goPunch(hits);   // 73-golem.js
   if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
   sfx(c.sound);
@@ -477,7 +478,7 @@ function abilityBody() {
     if (P.capUlt > 0) P.abCd = 0.4;
   } else if (id === 'golem') {
     const R = 170 * (P.stompR || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 60 * P.wDmg); stun(e, 1); }
-    rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.5, color: '#a8a29e' }); zones.push({ type: 'cracks', x: P.x, y: P.y, r: R, t: 0, life: 4, ang: Math.random() * TAU, seed: Math.random() * 100 }); burst(P.x, P.y, '#78716c', 20, 260, 5); game.shake = Math.max(game.shake, 14); sfx('boom');
+    zones.push({ type: 'cracks', x: P.x, y: P.y, r: R, t: 0, life: 4, ang: Math.random() * TAU, seed: Math.random() * 100 }); goStomp(P, R); game.shake = Math.max(game.shake, 14); sfx('boom');   // pilares de piedra (73-golem.js)
   } else if (id === 'mechakaiju') {
     const hp = (400 + P.level * 25) * (P.hexPow || 1); zones.push({ type: 'bubble', shell: true, hex: true, follow: true, x: P.x, y: P.y, r: 95, t: 0, life: 4 + ((P.hexPow || 1) - 1) * 2, tick: 0, hp, maxHp: hp, seed: Math.random() * 6 }); sfx('magic');
   } else if (id === 'angel') {   // ángel de la guarda

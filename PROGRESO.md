@@ -1019,6 +1019,21 @@ sierra lanzada, capas), `11-bucle.js` (impacto de la sierra lanzada). 3 rondas. 
 Puntos débiles: el Frenesí sigue siendo un aumento sin un momento «wow» grande (no cambia de forma); los cortes son
 líneas simples; la ficha a escala de juego se parece poco al personaje.
 
+### Gólem (`golem`) — 25-11-2026
+Código: `js/73-golem.js` (sustituye la ficha). Ganchos: `06-combate.js` (puños y pisotón), `07-ultis.js` (Muerte del
+gólem), `14-aspecto.js` (peñasco con el de 69-verde.js, capas), `11-bucle.js`. 2 rondas. GIFs: `progreso/golem/`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ficha: bloque de roca con cara en sombra, musgo irregular, grietas turquesa que laten, ojos turquesa con ceja de piedra, puños de roca con grieta encendida | 4 | 7,5 |
+| Puños (básico): barrido, estrella, lascas de roca, chispas turquesa y polvo | 3 | 7,5 |
+| Pisotón (habilidad): cráter, 3 ondas, cascotes, polvo y una corona de pilares de piedra que salen del suelo con sombra y se hunden | 3 | 8,5 |
+| Lanzar peñasco (C): peñasco alto con sombra y tierra que cae; impacto con cráter y cascotes (comparte dibujo con la Bestia verde) | 3 | 7,5 |
+| Muerte del gólem (ulti): la luz se escapa por grietas antes del golpe, estallido turquesa con 18 rayos de luz, 30 rocas con altura que llevan un trozo de grieta encendida, cráter enorme y polvo; los golemitas se forman con rocas que vuelan hacia ellos | 3 | 8,5 |
+
+Puntos débiles: el peñasco es el mismo que el de la Bestia verde; los golemitas usan la misma ficha en pequeño; el
+gólem no se ve «partido» tras la ulti; solo 2 rondas.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

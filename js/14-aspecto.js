@@ -1944,7 +1944,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'rock': {   // roca de verdad: piedra irregular que gira
-      if (P && P.c.id === 'verde') { drawHkBoulder(b, x, y); break; }   // 69-verde.js
+      if (P && (P.c.id === 'verde' || P.c.id === 'golem')) { drawHkBoulder(b, x, y); break; }   // 69-verde.js
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 8 + (b.seed || 0)); const R = b.r;
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(4, R * 0.7, R, R * 0.4, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2; ctx.beginPath();
@@ -2270,6 +2270,7 @@ function render() {
   drawPaladinGround(cx, cy);   // Paladín: grietas de magma, carga
   drawGarrasGround(cx, cy);   // Garras: aura del Frenesí, embestida
   drawMotosierraGround(cx, cy);   // Motosierra: aura del Frenesí
+  drawGolemGround(cx, cy);   // Gólem: pilares de piedra
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2431,6 +2432,7 @@ function render() {
   drawPaladinAir(cx, cy);   // Paladín: barrera, estela del martillo, losas, tumbados
   drawGarrasAir(cx, cy);   // Garras: marcas de 3 garras, siluetas, rugido
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
+  drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
