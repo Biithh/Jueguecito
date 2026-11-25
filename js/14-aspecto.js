@@ -2272,6 +2272,7 @@ function render() {
   drawMedicoGround(cx, cy);   // Médico: charco de la jeringa explosiva
   drawMecamaruGround(cx, cy);   // Mechamaru: sombra del robot gigante
   drawVerdeGround(cx, cy);   // Bestia verde: cráteres, cicatriz del aplauso, aura del enfado
+  drawPaladinGround(cx, cy);   // Paladín: grietas de magma, carga
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2430,6 +2431,7 @@ function render() {
   drawIngenieroAir(cx, cy);   // Ingeniero: fogonazos, casquillos, rayos del dispensador, chispas
   drawMecamaruAir(cx, cy);   // Mechamaru: robots que caen, propulsores
   drawVerdeAir(cx, cy);   // Bestia verde: cascotes, polvo, ondas, vapor
+  drawPaladinAir(cx, cy);   // Paladín: barrera, estela del martillo, losas, tumbados
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2684,20 +2686,7 @@ function drawPlayerUnder(cx, cy) {
     ctx.translate(x, y); ctx.rotate(tr.ang); ctx.fillStyle = '#86efac'; ctx.fillRect(4, -3, 16, 6);
     ctx.restore();
   }
-  if (P.barrier > 0) {   // escudo de barrera del paladín: paneles hexagonales
-    const x = P.x - cx, y = P.y - cy, frac = Math.max(0, P.barrierHp / (500 + P.barrierExtra));
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(x, y, 40, x, y, 80); g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(1, 'rgba(56,189,248,.28)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 80, P.angle - 1, P.angle + 1); ctx.arc(x, y, 42, P.angle + 1, P.angle - 1, true); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = `rgba(186,230,253,${0.5 + 0.3 * Math.sin(game.t * 6)})`; ctx.lineWidth = 2;
-    for (let k = -2; k <= 2; k++) {
-      const aa = P.angle + k * 0.4, hx = x + Math.cos(aa) * 66, hy = y + Math.sin(aa) * 66;
-      ctx.beginPath(); for (let q = 0; q < 6; q++) { const qa = aa + q * Math.PI / 3; ctx.lineTo(hx + Math.cos(qa) * 13, hy + Math.sin(qa) * 13); } ctx.closePath(); ctx.stroke();
-    }
-    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 80, P.angle - 1, P.angle + 1); ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 25, y + P.r + 10, 50, 5); ctx.fillStyle = '#7dd3fc'; ctx.fillRect(x - 25, y + P.r + 10, 50 * frac, 5);
-  }
+  // el escudo de barrera del paladín lo dibuja 70-paladin.js
   if (P.spinSaw) {   // peonza: dos motosierras girando
     const x = P.x - cx, y = P.y - cy;
     for (const sg of [0, Math.PI]) {

@@ -397,9 +397,7 @@ function useUlt() {
   } else if (id === 'paladin') {
     const hit = coneHit(280 * P.reachMult, 2.2, 220 * P.wDmg, 80, false);
     for (const e of hit) stun(e, 2);
-    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 2.2, range: 280, t: 0, life: 0.5, style: 'shock', color: '#fbbf24' });
-    zones.push({ type: 'cracks', x: P.x + Math.cos(P.angle) * 60, y: P.y + Math.sin(P.angle) * 60, r: 260, t: 0, life: 6, ang: P.angle, seed: Math.random() * 100 });   // grietas en el suelo del martillazo
-    game.shake = 18;
+    plQuake(P); game.shake = 18;   // grietas de magma, losas y tumbados (70-paladin.js)
   } else if (id === 'chef') {
     healAround(P.x, P.y, 520, 0, '#fbbf24', 0.5);
     zones.push({ type: 'banquet', x: P.x, y: P.y, r: 150, t: 0, life: 6, tick: 0 });

@@ -973,6 +973,20 @@ Rendimiento: 2 ultis + 80 mobs, ~+14 ms en el pico (Rey Hielo ~+60).
 Puntos débiles: la melena tiene mechones que parecen rayas en zoom; los mobs no se ven volando por el aire (solo
 estela); el «¡¡CLAP!!» y el nombre de la ulti se pisan; el suelo arrancado del aplauso se ve algo repetitivo.
 
+### Paladín (`paladin`, Reinhardt) — 25-11-2026
+Código: `js/70-paladin.js`. Ganchos: `06-combate.js` (martillo), `07-ultis.js` (Golpe sísmico), `14-aspecto.js`
+(barrera y capas). 3 rondas. GIFs: `progreso/paladin/`. Ficha sin cambios (ya tenía armadura, cresta y visor).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Martillo (básico): estela de metal caliente en 3 capas con copias de la cabeza del martillo, estrella de impacto, chispas doradas y cascotes | 4 | 8 |
+| Escudo de barrera: se despliega con rebote desde el pecho, panal de hexágonos con barrido de brillo, destello y aro donde le pegan, se vuelve naranja y se agrieta con poca vida, estalla en hexágonos al romperse | 5 | 8 |
+| Carga (C): fuego de los propulsores, polvo, chispas de las botas y huellas en el suelo; al acabar, cráter, estrella y cascotes | 3 | 7,5 |
+| Golpe sísmico (ulti): estrella y cráter, 7 grietas de magma que corren hacia delante y se estrechan, losas que saltan conforme pasa la grieta, mobs tumbados con sombra y estrellas, el magma se enfría | 3 | 8,5 |
+
+Puntos débiles: la ficha no se ha tocado; la barrera no muestra al paladín detrás con transparencia; la Carga no
+lleva a los mobs pegados al martillo de forma visible; las losas son rectángulos sencillos.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
