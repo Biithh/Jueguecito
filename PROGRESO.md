@@ -987,6 +987,23 @@ Código: `js/70-paladin.js`. Ganchos: `06-combate.js` (martillo), `07-ultis.js` 
 Puntos débiles: la ficha no se ha tocado; la barrera no muestra al paladín detrás con transparencia; la Carga no
 lleva a los mobs pegados al martillo de forma visible; las losas son rectángulos sencillos.
 
+### Garras (`garras`, Lobezno) — 25-11-2026
+Código: `js/71-garras.js` (sustituye la ficha de `HEROES.garras`). Ganchos: `09-evoluciones.js` (`clawSwipe` →
+`gwSwipe`), `07-ultis.js` (Frenesí; sin puntos genéricos en la embestida), `14-aspecto.js` (capas y bordes rojos).
+4 rondas. GIFs: `progreso/garras/`. Rendimiento: 2 ultis + 80 mobs ~+5 ms.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ficha: máscara amarilla con las aletas negras que salen de los ojos, ojos blancos (rojos y brillantes en Frenesí), mandíbula, guantes amarillos y 3 garras de metal con brillo por mano | 4 | 8 |
+| Zarpazo (básico): abanico de 3 líneas siguiendo la mano y 3 rayas de metal sobre cada mob, chispas y brillo | 4 | 8 |
+| Embestida (habilidad): «¡SNIKT!», estela dorada y siluetas, cortes en X sobre cada mob que cruza con chispas | 3 | 7,5 |
+| Lanzamiento rápido (C): estela, siluetas, aro al salir; al llegar cortes en X, aro, cascotes y polvo | 3 | 7,5 |
+| Frenesí (ulti): rugido con ondas rojas, «¡BERSERKER!», cortes rojos sobre todos los cercanos, aura roja que late, bordes de la pantalla rojos, ojos encendidos y zarpazos rojos más grandes | 3 | 8 |
+| Factor curativo (pasiva): chispitas verdes cuando le falta vida (más en Frenesí) | 2 | 6,5 |
+
+Puntos débiles: el factor curativo apenas se ve; las siluetas de la embestida son planas; el «¡FRENESÍ!» genérico y
+el «¡BERSERKER!» salen a la vez; los cortes del Frenesí sobre mobs lejanos parecen pegatinas.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

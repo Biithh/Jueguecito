@@ -41,7 +41,7 @@ function hkConeSpr() {   // suelo arrancado por el aplauso (cono hacia +x)
 function hkRocks(x, y, n, sp, a0, spread, big) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = sp * rand(0.4, 1.1); rfx({ k: 'hkrock', x, y, z: 4, vz: rand(150, big ? 420 : 300), g: 950, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.35, life: rand(0.9, 1.4), rot: Math.random() * TAU, vr: rand(-12, 12), s: rand(3, big ? 9 : 6), c: Math.random() < 0.5 ? '#57534e' : '#78716c', seed: Math.random() * 9 }); } }
 function hkDust(x, y, n, R, sp, life) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.3, 0.3), d = rand(0.3, 1) * R; rfx({ k: 'hkdust', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * sp * rand(0.5, 1), vy: Math.sin(a) * sp * rand(0.5, 1), drag: 0.12, life: (life || 1) * rand(0.8, 1.3), s: rand(26, 44) }); } }
 function hkStar(x, y, s, a) { rfx({ k: 'hkstar', x, y, s, a: a || 0, life: 0.22 }); }
-function hkText(x, y, txt, s) { rfx({ k: 'hktxt', x, y, txt, s, life: 0.9 }); }
+function hkText(x, y, txt, s, col, line) { rfx({ k: 'hktxt', x, y, txt, s, col, line, life: 0.9 }); }
 function hkCrater(x, y, r, life) { kfx({ k: 'hkcrater', x, y, r, life: life || 4, v: Math.floor(Math.random() * 4), rot: Math.random() * TAU }); }
 
 // ---------------------------------------------------------------- puñetazos (básico)
@@ -175,7 +175,7 @@ function drawVerdeAir(cx, cy) {
       if (!o.slow) { g2.globalAlpha = 0.5 * al; g2.strokeStyle = `rgb(${HK_GL})`; g2.lineWidth = 2; for (let i = 0; i < 14; i++) { const b = o.a + (i / 13 - 0.5) * 1.6, r0 = o.R * p * 0.4, r1 = o.R * p * 0.95; g2.beginPath(); g2.moveTo(x + Math.cos(b) * r0, y + Math.sin(b) * r0); g2.lineTo(x + Math.cos(b) * r1, y + Math.sin(b) * r1); g2.stroke(); } }   // líneas de velocidad
       g2.restore();
     }
-    else if (o.k === 'hktxt') { const sc = (f < 0.15 ? rkBack(f / 0.15) : 1) * o.s, al = f > 0.65 ? 1 - (f - 0.65) / 0.35 : 1; g.save(); g.translate(x + (f < 0.3 ? rand(-2, 2) : 0), y - f * 14); g.scale(sc, sc); g.rotate(-0.08); g.globalAlpha = al; g.font = '900 24px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#052e16'; g.strokeText(o.txt, 0, 0); g.fillStyle = '#bbf7d0'; g.fillText(o.txt, 0, 0); g.textBaseline = 'alphabetic'; g.restore(); }
+    else if (o.k === 'hktxt') { const sc = (f < 0.15 ? rkBack(f / 0.15) : 1) * o.s, al = f > 0.65 ? 1 - (f - 0.65) / 0.35 : 1; g.save(); g.translate(x + (f < 0.3 ? rand(-2, 2) : 0), y - f * 14); g.scale(sc, sc); g.rotate(-0.08); g.globalAlpha = al; g.font = '900 24px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = o.line || '#052e16'; g.strokeText(o.txt, 0, 0); g.fillStyle = o.col || '#bbf7d0'; g.fillText(o.txt, 0, 0); g.textBaseline = 'alphabetic'; g.restore(); }
   }
   g.globalAlpha = 1;
 }

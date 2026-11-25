@@ -2273,6 +2273,7 @@ function render() {
   drawMecamaruGround(cx, cy);   // Mechamaru: sombra del robot gigante
   drawVerdeGround(cx, cy);   // Bestia verde: cráteres, cicatriz del aplauso, aura del enfado
   drawPaladinGround(cx, cy);   // Paladín: grietas de magma, carga
+  drawGarrasGround(cx, cy);   // Garras: aura del Frenesí, embestida
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2432,6 +2433,7 @@ function render() {
   drawMecamaruAir(cx, cy);   // Mechamaru: robots que caen, propulsores
   drawVerdeAir(cx, cy);   // Bestia verde: cascotes, polvo, ondas, vapor
   drawPaladinAir(cx, cy);   // Paladín: barrera, estela del martillo, losas, tumbados
+  drawGarrasAir(cx, cy);   // Garras: marcas de 3 garras, siluetas, rugido
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2504,6 +2506,7 @@ function render() {
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)
   hcTimeOverlay(cx, cy);   // Tiempo detenido del Hechicero (64-hechicero.js)
+  gwRageOverlay();   // Frenesí de Garras (71-garras.js)
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»

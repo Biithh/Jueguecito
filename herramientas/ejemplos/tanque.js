@@ -1,5 +1,5 @@
 // Graba un tanque entero: ataque contra un corro, habilidad, C, ulti con 18 mobs y medida de rendimiento.
-// Opciones: --pj id  --hab-ms 1800  --habmobs 'zombi'  --ulti-ms 2400  --cada-ulti 60  --mover 1 (se mueve durante la ulti)
+// Opciones: --ultiataca 1 (ataca durante la ulti)  --pj id  --hab-ms 1800  --habmobs 'zombi'  --ulti-ms 2400  --cada-ulti 60  --mover 1 (se mueve durante la ulti)
 module.exports = async (g) => {
   const A = g.args, R = { ancho: 640, alto: 520 }, pj = A.pj;
   await g.empezar(pj, { mapa: A.mapa || 'ciudad' }); await g.inmortal(); await g.sinEsperas();
@@ -11,5 +11,5 @@ module.exports = async (g) => {
   d = await g.grabar('segunda', { cada: 60, durante: +(A['c-ms'] || 1500), recorte: { ancho: 800, alto: 600 }, acciones: { 0: () => g.segunda() } }); await g.hoja(d);
   await g.borrarMobs(); await g.quietos(false); await g.anillo('zombi', 18, 260, { vida: 99999, irregular: true }); await g.apuntarRel(300, 0); await g.medir('sin');
   const um = +(A['ulti-ms'] || 2400);
-  d = await g.grabar('ulti', { cada: +(A['cada-ulti'] || 60), durante: um, recorte: { ancho: 1000, alto: 760 }, acciones: { 0: () => g.ulti() }, medirEn: [Math.round(um * 0.4)] }); await g.hoja(d);
+  d = await g.grabar('ulti', { cada: +(A['cada-ulti'] || 60), durante: um, recorte: { ancho: 1000, alto: 760 }, acciones: Object.assign({ 0: () => g.ulti() }, A.ultiataca ? { 500: () => g.disparar(true) } : {}), medirEn: [Math.round(um * 0.4)] }); await g.hoja(d);
 };

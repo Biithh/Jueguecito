@@ -909,7 +909,7 @@ function clawSwipe() {
   const c = P.c, range = c.reach * P.reachMult, ber = P.berserkW > 0;
   const hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
   if (ber) P.hp = Math.min(P.maxHp, P.hp + hits.length * 2);
-  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.15, style: 'claw', flip: P.swing, follow: true });
+  P.swing = -P.swing; gwSwipe(hits);   // 71-garras.js
   stats.shots++; sfx('claw');
   return true;
 }
