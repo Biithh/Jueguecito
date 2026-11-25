@@ -1837,7 +1837,8 @@ function drawZone(z, cx, cy) {
       for (const [px, py, on] of [[x, y, 1], [z.x2 - cx, z.y2 - cy, 0]]) { hcirc(px, py, 24, '#44403c', '#1c1917', 2); hcirc(px, py, 17, '#78716c'); ctx.save(); ctx.translate(px, py); ctx.rotate(z.t * (on ? 6 : -6)); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, 12, k * TAU / 3, k * TAU / 3 + 1.2); ctx.stroke(); } ctx.restore();
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 + 0.2 * Math.sin(z.t * 6); hcirc(px, py, 15, '#fbbf24'); ctx.restore(); ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(on ? 'ENTRADA' : 'SALIDA', px, py - 28); }
     }
-  } else if (z.type === 'mine') {   // mina de la bola demoledora
+  } else if (z.type === 'mine') { drawWbMine(z, cx, cy);   // mina de la bola demoledora (75-bola.js)
+  } else if (z.type === 'mine_old') {
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');
   } else if (z.type === 'shell') {   // bomba del mortero en el aire
     const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 120; hcirc(px, py, 7 + Math.sin(f * Math.PI) * 5, '#1c1917', '#f97316', 2); hcirc(px - 2, py - 2, 2, '#fdba74');

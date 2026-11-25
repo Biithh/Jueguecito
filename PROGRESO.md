@@ -1051,6 +1051,20 @@ Puntos débiles: **el escudo no rebota de mob en mob** aunque la descripción lo
 ningún sitio; es un fallo de mecánica que no he tocado); la ficha sigue igual salvo el escudo; el texto de la ulti
 sale dos veces (cartel y texto pequeño); solo 2 rondas.
 
+### Bola Demoledora (`bola`, Hammond) — 25-11-2026
+Código: `js/75-bola.js`. Ganchos: `06-combate.js` (fogonazos), `05-base.js` (minas), `07-ultis.js`,
+`09-evoluciones.js` (garfio), `13-mapas.js` (mina), `14-aspecto.js` (bola rodando y capas). 1 ronda con correcciones.
+GIFs: `progreso/bola/`. `herramientas/ejemplos/tanque.js` admite ahora `--habmover 1`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Cañones (básico): fogonazos alternos en los 4 cañones y casquillos | 3 | 6,5 |
+| Rodar (habilidad): bola de placas con degradado que gira según la marcha, luces amarillas, líneas de velocidad, chispas en el suelo, surcos, «¡BONK!» y estrella al atropellar; al acabar golpe sísmico con cráter, ondas y cascotes | 3 | 8 |
+| Garfio magnético (C): garra con cable que sale y se recoge, líneas de arrastre, chispas y aro | 2 | 7 |
+| Campo de minas (ulti): las minas salen volando en arco con sombra, aterrizan con polvo, púas y luz roja que parpadea con aro de aviso; revientan en bola de fuego, humo, cráter y cascotes | 3 | 8 |
+
+Puntos débiles: el hámster no se ve dentro de la bola; los cañones siguen siendo balas genéricas; solo 1 ronda.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

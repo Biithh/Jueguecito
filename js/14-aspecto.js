@@ -568,7 +568,7 @@ Object.assign(HEROES, {
     back(g) { const r = g.r; if (g.o.pl && g.o.pl.hball > 0) return; for (const s2 of [-1, 1]) hrect(-r * 1.05, s2 * r * 0.75 - 4, r * 0.6, 8, '#475569', '#1e293b', 1.2, 2); },
     weapon(g) { if (g.o.pl && g.o.pl.hball > 0) return; const b = g.rc * 3; for (const s2 of [-1, 1]) { hrect(6 - b, s2 * g.r * 0.85 - 4, 18, 3.5, '#334155'); hrect(6 - b, s2 * g.r * 0.85 + 1, 18, 3.5, '#334155'); hcirc(6, s2 * g.r * 0.85, 5, '#94a3b8', '#1e293b', 1.2); } },
     top(g) { const r = g.r, roll = g.o.pl && g.o.pl.hball > 0;
-      if (roll) { ctx.save(); ctx.rotate(g.t * 14); hcirc(0, 0, r * 1.15, '#94a3b8', '#1e293b', 2.5); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, r * 1.15, k * TAU / 3, k * TAU / 3 + 0.8); ctx.stroke(); } ctx.restore(); }
+      if (roll) return;   // la bola rodando la dibuja 75-bola.js
       hcirc(r * 0.1, 0, r * 0.55, 'rgba(186,230,253,.55)', '#e5e7eb', 2); hcirc(r * 0.15, 0, r * 0.35, '#d97706'); hcirc(r * 0.3, 0, r * 0.18, '#fef3c7'); for (const s2 of [-1, 1]) hcirc(r * 0.05, s2 * r * 0.28, 2.5, '#fbbf24'); hcirc(r * 0.45, 0, 1.3, '#111'); },
     face(g) { } },
   estrella: { head: SKIN.claro, suit: '#1e3a8a', line: '#0f172a', fist: '#dc2626',   // casco azul con la A y alas blancas; escudo redondo con estrella
@@ -1387,6 +1387,7 @@ function drawPlayer(cx, cy) {
     drawAvatar(c, x, y - h, a, { t: game.t, recoil: P.recoil, scale: 1 + h / 300 });
     return;
   }
+  if (c.id === 'bola' && P.hball > 0) { drawWbBall(P, x, y); return; }   // Bola Demoledora rodando (75-bola.js)
   if (P.ball > 0) {   // Cazadora en esfera
     ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 14);
     ctx.fillStyle = '#3b0764'; circle(0, 0, 9); ctx.fill(); ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.stroke();
@@ -2269,6 +2270,7 @@ function render() {
   drawMotosierraGround(cx, cy);   // Motosierra: aura del Frenesí
   drawGolemGround(cx, cy);   // Gólem: pilares de piedra
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
+  drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2432,6 +2434,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
+  drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

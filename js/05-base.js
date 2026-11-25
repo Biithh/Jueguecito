@@ -829,12 +829,11 @@ function supportTick(dt) {   // edificios del ingeniero, canción de Lúcio, Bri
     if (P.rollMines) { P.mineT = (P.mineT || 0) - dt; if (P.mineT <= 0) { P.mineT = 1; zones.push({ type: 'mine', x: P.x, y: P.y, tx: P.x, ty: P.y, r: 16, t: 0, life: 20, armed: false }); } }
     for (const e of enemies) { if (e.dead || (e.rollCd || 0) > game.t || d2(e.x, e.y, P.x, P.y) > (P.r + e.r + 8) ** 2) continue; e.rollCd = game.t + 0.45; damageEnemy(e, (30 + P.level * 2) * (P.rollPow || 1) * P.wDmg); stun(e, 0.4);
       if (e.type !== 'jefe') { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; for (let q = 0; q < 6; q++) { const nx = e.x + dx / d * 20, ny = e.y + dy / d * 20; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } } }
-    if (Math.random() < 0.5) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: 0, vy: 0, t: 0, life: 0.4, color: '#64748b', size: 5 });
     if (P.hball <= 0) { P.hball = 0; H.nova(160, 50, '#94a3b8', 0.8); game.shake = Math.max(game.shake, 10); }
   }
   if (id === 'bola') for (const z of zones) if (z.o === P && z.type === 'mine') {
     if (!z.armed) { const f = Math.min(1, z.t / 0.5); z.x = z.x + (z.tx - z.x) * Math.min(1, dt * 8); z.y = z.y + (z.ty - z.y) * Math.min(1, dt * 8); if (f >= 1) z.armed = true; continue; }
-    if (enemies.some(e => !e.dead && d2(e.x, e.y, z.x, z.y) < (e.r + 30) ** 2)) { explosionAt(z.x, z.y, 90 * P.wDmg, 95, '#f59e0b'); z.life = z.t; }
+    if (enemies.some(e => !e.dead && d2(e.x, e.y, z.x, z.y) < (e.r + 30) ** 2)) { explosionAt(z.x, z.y, 90 * P.wDmg, 95, '#f59e0b', true); wbMineBoom(z); z.life = z.t; }
   }
   if (id === 'estrella' && P.capUlt > 0) P.capUlt -= dt;
 }

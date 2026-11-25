@@ -58,7 +58,7 @@ function useUlt() {
   if (id === 'escudera') { P.rally = 10; H.buff('Spd', 10); rings.push({ x: P.x, y: P.y, r: 0, max: 400, t: 0, life: 0.6, color: '#fbbf24' }); return; }
   if (id === 'bola') {
     const n = 12 + (P.moreMines || 0); for (let k = 0; k < n; k++) { const a = Math.random() * TAU, d = rand(60, 320), x = clamp(P.x + Math.cos(a) * d, 30, WORLD.w - 30), y = clamp(P.y + Math.sin(a) * d, 30, WORLD.h - 30); zones.push({ type: 'mine', x: P.x, y: P.y, tx: x, ty: y, r: 16, t: 0, life: 20, armed: false }); }
-    sfx('reload'); return;
+    wbUltFx(P); sfx('reload'); return;
   }
   if (id === 'estrella') {
     P.capUlt = 8 + (P.capLong || 0); P.abCd = 0; H.stun(220, 1.5, '#3b82f6'); cqShout(P, 300, true);   // 74-estrella.js
