@@ -2154,12 +2154,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-10, -2); ctx.lineTo(-10, 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(6, -1.6); ctx.lineTo(6, 1.6); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
     }
-    case 'sawblade': {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 25);
-      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); for (let i = 0; i < 16; i++) { const aa = i * TAU / 16, rr = i % 2 ? b.r * 0.7 : b.r; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#475569'; circle(0, 0, b.r * 0.3); ctx.fill();
-      ctx.restore(); break;
-    }
+    case 'sawblade': drawMsBlade(b, x, y); break;   // 72-motosierra.js
     case 'yoyo': {   // yoyó con su hilo hasta la mano
       if (P) { ctx.strokeStyle = 'rgba(226,232,240,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x) + Math.cos(P.angle + (b.side || 1) * 1.2) * 12, P.y - (b.y - y) + Math.sin(P.angle + (b.side || 1) * 1.2) * 12); ctx.lineTo(x, y); ctx.stroke(); }
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 30);
@@ -2274,6 +2269,7 @@ function render() {
   drawVerdeGround(cx, cy);   // Bestia verde: cráteres, cicatriz del aplauso, aura del enfado
   drawPaladinGround(cx, cy);   // Paladín: grietas de magma, carga
   drawGarrasGround(cx, cy);   // Garras: aura del Frenesí, embestida
+  drawMotosierraGround(cx, cy);   // Motosierra: aura del Frenesí
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2434,6 +2430,7 @@ function render() {
   drawVerdeAir(cx, cy);   // Bestia verde: cascotes, polvo, ondas, vapor
   drawPaladinAir(cx, cy);   // Paladín: barrera, estela del martillo, losas, tumbados
   drawGarrasAir(cx, cy);   // Garras: marcas de 3 garras, siluetas, rugido
+  drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
@@ -2690,15 +2687,7 @@ function drawPlayerUnder(cx, cy) {
     ctx.restore();
   }
   // el escudo de barrera del paladín lo dibuja 70-paladin.js
-  if (P.spinSaw) {   // peonza: dos motosierras girando
-    const x = P.x - cx, y = P.y - cy;
-    for (const sg of [0, Math.PI]) {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(P.spinSaw.rot + sg);
-      const SL = 60 * P.reachMult; ctx.fillStyle = '#9ca3af'; ctx.fillRect(P.r, -5, SL, 10); ctx.fillStyle = '#e5e7eb'; for (let k = P.r; k < P.r + SL - 2; k += 6) { ctx.fillRect(k, -7, 3, 2.5); ctx.fillRect(k, 4.5, 3, 2.5); }
-      ctx.restore();
-    }
-    ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = '#fdba74'; ctx.lineWidth = 20; circle(x, y, P.r + 40); ctx.stroke(); ctx.restore();
-  }
+  // la peonza de la Motosierra la dibuja 72-motosierra.js
   if (P.chargeT > 0) {   // runa cargándose en la mano
     const x = P.x - cx + Math.cos(P.angle) * 24, y = P.y - cy + Math.sin(P.angle) * 24, r = 5 + P.chargeT * 13;
     ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 6); ctx.globalCompositeOperation = 'lighter';

@@ -1004,6 +1004,21 @@ Código: `js/71-garras.js` (sustituye la ficha de `HEROES.garras`). Ganchos: `09
 Puntos débiles: el factor curativo apenas se ve; las siluetas de la embestida son planas; el «¡FRENESÍ!» genérico y
 el «¡BERSERKER!» salen a la vez; los cortes del Frenesí sobre mobs lejanos parecen pegatinas.
 
+### Motosierra (`motosierra`, estilo hombre motosierra) — 25-11-2026
+Código: `js/72-motosierra.js` (sustituye la ficha). Ganchos: `06-combate.js` (cortes), `14-aspecto.js` (peonza,
+sierra lanzada, capas), `11-bucle.js` (impacto de la sierra lanzada). 3 rondas. GIFs: `progreso/motosierra/`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ficha: cabeza naranja con la gran sierra saliendo de la frente (la cadena corre al atacar), orejitas, dientes a los lados, motor con escape a la espalda, cuchillas cortas en los antebrazos | 4 | 7,5 |
+| Sierra (básico): cadena que corre, humo del motor, chorros de chispas en la dirección de la cadena, cortes blancos sobre los mobs, gotas | 3 | 7,5 |
+| Peonza (habilidad): disco borroso de acero, estelas de las dos sierras, anillo de chispas que corre, chispas tangentes, cortes en los mobs | 3 | 8 |
+| Sierra lanzada (C): disco dentado con brillo y centro naranja, chispas al girar y al cortar | 3 | 7,5 |
+| Frenesí (ulti): «¡BRRRUM!» con ondas, humo negro y chispas en estrella; tirón del motor cada 1,2 s, punta al rojo con chorro de chispas continuo, aura naranja y cortes incandescentes | 2 | 7,5 |
+
+Puntos débiles: el Frenesí sigue siendo un aumento sin un momento «wow» grande (no cambia de forma); los cortes son
+líneas simples; la ficha a escala de juego se parece poco al personaje.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
