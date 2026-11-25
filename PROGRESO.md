@@ -1034,6 +1034,23 @@ gólem), `14-aspecto.js` (peñasco con el de 69-verde.js, capas), `11-bucle.js`.
 Puntos débiles: el peñasco es el mismo que el de la Bestia verde; los golemitas usan la misma ficha en pequeño; el
 gólem no se ve «partido» tras la ulti; solo 2 rondas.
 
+### Capitán Estrella (`estrella`, Capitán América) — 25-11-2026
+Código: `js/74-estrella.js` (prefijo `cq` porque `es` es de Espina y `ct` de Centella). Ganchos: `06-combate.js`
+(puños), `05-base.js` (bloqueo), `07-ultis.js`, `09-evoluciones.js` (grito), `11-bucle.js` (impacto y recoger),
+`14-aspecto.js` (escudo lanzado y capas; escudo nuevo en el brazo). 2 rondas. GIFs: `progreso/estrella/`.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Escudo (ficha y lanzado): anillos con degradado metálico, estrella, brillo que barre; al volar, estela tricolor y halo; «¡CLANG!», chispas y aro al chocar; destello al recogerlo | 4 | 8 |
+| Puños (básico): estrella azul y blanca de impacto y chispas | 3 | 7 |
+| Bloqueo (pasiva): destello y chispas en el escudo al devolver un disparo | 3 | 7 |
+| Grito de guerra (C): 3 ondas, aros y estrellitas en cada aliado | 2 | 7,5 |
+| ¡Vengadores, unidos! (ulti): escudo en alto con rayos de luz, gran estrella de luz estampada en el suelo que dura toda la ulti, 3 ondas, estrellas sobre los aturdidos, aura azul con estrellitas en los aliados | 3 | 8,5 |
+
+Puntos débiles: **el escudo no rebota de mob en mob** aunque la descripción lo dice (`bounces: 4` no se usa en
+ningún sitio; es un fallo de mecánica que no he tocado); la ficha sigue igual salvo el escudo; el texto de la ulti
+sale dos veces (cartel y texto pequeño); solo 2 rondas.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

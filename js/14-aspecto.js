@@ -2132,10 +2132,7 @@ function drawBullet(b, cx, cy) {
     case 'tdisc': {   // disco de identidad de Tron
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
     }
-    case 'cshield': {   // escudo del capitán girando
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 18); hcirc(0, 0, 15, '#dc2626', '#7f1d1d', 1.5); hcirc(0, 0, 11, '#f8fafc'); hcirc(0, 0, 7.5, '#dc2626'); hcirc(0, 0, 5, '#1d4ed8');
-      ctx.fillStyle = '#fff'; ctx.beginPath(); for (let k = 0; k < 10; k++) { const aa = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 1.8 : 4.4; ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); break;
-    }
+    case 'cshield': drawEsShield(b, x, y); break;   // 74-estrella.js
     case 'agbolt': drawAgBolt(b, x, y); break;
     case 'mmshot': drawMmShot(b, x, y); break;   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
@@ -2271,6 +2268,7 @@ function render() {
   drawGarrasGround(cx, cy);   // Garras: aura del Frenesí, embestida
   drawMotosierraGround(cx, cy);   // Motosierra: aura del Frenesí
   drawGolemGround(cx, cy);   // Gólem: pilares de piedra
+  drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2433,6 +2431,7 @@ function render() {
   drawGarrasAir(cx, cy);   // Garras: marcas de 3 garras, siluetas, rugido
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
+  drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

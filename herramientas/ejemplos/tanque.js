@@ -5,7 +5,7 @@ module.exports = async (g) => {
   await g.empezar(pj, { mapa: A.mapa || 'ciudad' }); await g.inmortal(); await g.sinEsperas();
   await g.anillo('zombi', 5, 85, { vida: 99999, quieto: true, angulo: -0.8 }); await g.mob('tanque', 95, 0, { vida: 99999, quieto: true }); await g.quietos(true); await g.apuntarMob(5);
   let d = await g.grabar('ataque', { cada: 50, durante: 1400, recorte: R, acciones: { 0: () => g.disparar(true), 1300: () => g.disparar(false) } }); await g.hoja(d);
-  await g.borrarMobs(); await g.anillo(A.habmobs || 'zombi', 8, 200, { vida: 99999, quieto: !A.habmueven, angulo: 0.2 }); await g.apuntarRel(220, 0);
+  await g.borrarMobs(); await g.anillo(A.habmobs || 'zombi', 8, 200, { vida: 99999, quieto: !A.habmueven, angulo: A.habang !== undefined ? +A.habang : 0.2 }); await g.apuntarRel(220, 0);
   d = await g.grabar('habilidad', { cada: 60, durante: +(A['hab-ms'] || 1800), recorte: { ancho: 800, alto: 600 }, acciones: { 0: () => g.habilidad({ mantener: +(A.mantener || 1200) }) } }); await g.hoja(d);
   await g.borrarMobs(); await g.anillo('zombi', 8, 240, { vida: 99999, quieto: true }); await g.apuntarMob(0);
   d = await g.grabar('segunda', { cada: 60, durante: +(A['c-ms'] || 1500), recorte: { ancho: 800, alto: 600 }, acciones: { 0: () => g.segunda() } }); await g.hoja(d);

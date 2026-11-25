@@ -61,7 +61,7 @@ function useUlt() {
     sfx('reload'); return;
   }
   if (id === 'estrella') {
-    P.capUlt = 8 + (P.capLong || 0); P.abCd = 0; H.stun(220, 1.5, '#3b82f6');
+    P.capUlt = 8 + (P.capLong || 0); P.abCd = 0; H.stun(220, 1.5, '#3b82f6'); cqShout(P, 300, true);   // 74-estrella.js
     for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 500 * 500) { Q.bDmg = Math.max(Q.bDmg || 0, P.capUlt); }
     H.say('¡VENGADORES, UNIDOS!', '#93c5fd'); return;
   }

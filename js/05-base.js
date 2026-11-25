@@ -842,7 +842,7 @@ function supportTick(dt) {   // edificios del ingeniero, canción de Lúcio, Bri
 function capBlock(Q, b) {
   if (!(Q.c.id === 'estrella' || Q.brigShield) || (Q.c.id === 'estrella' && bullets.some(x => x.boomer && x.o === Q))) return false;
   const off = Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)); if (!Q.allBlock && off > (Q.wideBlock ? 1.4 : 0.95)) return false;
-  asP(Q, () => { bulletOut(b.x, b.y, Math.atan2(-b.vy, -b.vx), 650, b.dmg * 1.5 * P.wDmg, { life: 1, r: 5, color: '#93c5fd', knock: 6, style: 'tracer' }); burst(b.x, b.y, '#93c5fd', 5, 120, 2); });
+  asP(Q, () => { bulletOut(b.x, b.y, Math.atan2(-b.vy, -b.vx), 650, b.dmg * 1.5 * P.wDmg, { life: 1, r: 5, color: '#93c5fd', knock: 6, style: 'tracer' }); if (Q.c.id === 'estrella') cqBlock(Q, b); else burst(b.x, b.y, '#93c5fd', 5, 120, 2); });
   return true;
 }
 // ---------- rayo sanador (Ángel y Médico)

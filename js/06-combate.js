@@ -357,6 +357,7 @@ function meleeSwing() {
   if (c.id === 'paladin') plSwing(hits);   // 70-paladin.js
   if (c.id === 'motosierra') msCut(hits);   // 72-motosierra.js
   if (c.id === 'golem') goPunch(hits);   // 73-golem.js
+  if (c.id === 'estrella') cqPunch(hits);   // 74-estrella.js
   if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
   sfx(c.sound);
