@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -165,6 +165,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/73-golem.js` | Gólem (ficha nueva con grietas turquesa, puños de roca, Pisotón con corona de pilares, Muerte del gólem con rayos por las grietas y lluvia de rocas) |
 | `js/74-estrella.js` | Capitán Estrella (escudo metálico con estela tricolor y «¡CLANG!», bloqueo, grito de guerra, «¡Vengadores, unidos!» con estrella de luz en el suelo). Prefijo `cq` |
 | `js/75-bola.js` | Bola Demoledora / Hammond (bola de placas que rueda con surcos y chispas, «¡BONK!», golpe sísmico, garfio con cable, minas en arco que revientan en fuego) |
+| `js/76-thanos.js` | Thanos (puño del guantelete, efecto propio de cada gema, chasquido con ceniza que se lleva el viento) |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

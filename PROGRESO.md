@@ -954,6 +954,7 @@ absoluto son los comunes; solo dos rondas.
 ## Tanques (pedido el 25-11-2026: «mejora todos los tanques, basándote en la ulti del Rey Hielo; rediseña básico y ficha si hace falta»)
 Ya tenían archivo propio de antes: Kaiju, Mecha-Kaiju, Coloso, Paragón, Broly, Espartano, Cole. Sin tocar hasta ahora
 (se hacen primero): Bestia verde, Paladín, Pilota, Garras, Thanos, Motosierra, Bola Demoledora, Capitán Estrella, Gólem.
+**Pendiente (el usuario pidió parar el 25-11-2026):** Pilota sin hacer; y no se han repasado los tanques que ya tenían archivo (Kaiju, Mecha-Kaiju, Coloso, Paragón, Broly, Espartano, Cole).
 
 ### Bestia verde (`verde`, Hulk) — 25-11-2026
 Código: `js/69-verde.js` (sustituye la ficha de `HEROES.verde`). Ganchos: `14-aspecto.js` (salto, roca, capas),
@@ -1064,6 +1065,24 @@ GIFs: `progreso/bola/`. `herramientas/ejemplos/tanque.js` admite ahora `--habmov
 | Campo de minas (ulti): las minas salen volando en arco con sombra, aterrizan con polvo, púas y luz roja que parpadea con aro de aviso; revientan en bola de fuego, humo, cráter y cascotes | 3 | 8 |
 
 Puntos débiles: el hámster no se ve dentro de la bola; los cañones siguen siendo balas genéricas; solo 1 ronda.
+
+### Thanos (`thanos`) — 25-11-2026
+Código: `js/76-thanos.js`. Ganchos: `08-personajes2.js` (puño, `thanosBeam`, `thanosSnap`), capa en `14-aspecto.js`.
+2 rondas. GIFs: `progreso/thanos/` (ataque, una por gema, ulti). Ficha sin cambios.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puño del guantelete: estrella, brillo del color de la gema activa, chispas doradas | 3 | 7 |
+| Poder: explosión morada con cráter, ondas, rayos y cascotes | 4 | 7,5 |
+| Espacio: desgarros azules en el espacio | 4 | 7 |
+| Realidad: ondas rojas onduladas y burbujas que suben | 4 | 7 |
+| Mente: hilos amarillos hasta cada mob controlado | 4 | 7 |
+| Tiempo: esfera verde con marcas y aguja de reloj | 4 | 7 |
+| Alma: almas naranjas que vuelan hacia Thanos | 3 | 7 |
+| Chasquido (ulti): destello dorado, ondas de los 6 colores, los mobs se desmoronan en ceniza que se lleva el viento | 4 | 8 |
+
+Puntos débiles: la ficha no se ha tocado; los poderes de gema son correctos pero no espectaculares; la ceniza a
+escala de juego es discreta.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |

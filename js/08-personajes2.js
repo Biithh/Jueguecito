@@ -878,7 +878,7 @@ function thanosHas(k) { return !!(P.stones && P.stones.includes(k)); }
 function thanosPunch() {
   const c = P.c, range = c.reach * P.reachMult;
   const hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
-  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.18, style: 'punch', flip: P.swing, follow: true });
+  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.18, style: 'punch', flip: P.swing, follow: true }); thPunch(hits);   // 76-thanos.js
   if (thanosHas('poder')) { const fx = P.x + Math.cos(P.angle) * range * 0.8, fy = P.y + Math.sin(P.angle) * range * 0.8; for (const e of enemies) if (!e.dead && d2(e.x, e.y, fx, fy) < (90 + e.r) ** 2) damageEnemy(e, 14 * P.wDmg); rings.push({ x: fx, y: fy, r: 0, max: 90, t: 0, life: 0.3, color: '#a855f7' }); }
   stats.shots++; P.recoil = 1; sfx('punch');
   return true;
@@ -902,17 +902,17 @@ function thanosBeam() {   // la habilidad depende de la gema activa
   else if (k === 'mente') { const l = enemies.filter(e => !e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 450 * 450).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, 8); for (const e of l) { e.charm = 6; e.charmO = P; e.charmTick = 0; burst(e.x, e.y, col, 6, 120, 3); } H.stun(1, 0, col); addText(P.x, P.y - 50, `Controlas a ${l.length}`, col, 15, true, 0.9); }
   else if (k === 'tiempo') { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 650 * 650) stun(e, 3); H.heal(0.15); rings.push({ x: P.x, y: P.y, r: 0, max: 650, t: 0, life: 0.8, color: col }); game.flash = 0.2; }
   else if (k === 'alma') { let got = 0; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (230 + e.r) ** 2) { damageEnemy(e, 60 * P.wDmg); got++; for (let j = 0; j < 3; j++) particles.push({ x: e.x, y: e.y, vx: (P.x - e.x) * 2, vy: (P.y - e.y) * 2, t: 0, life: 0.5, color: col, size: 4 }); } P.hp = Math.min(P.maxHp, P.hp + got * 4); rings.push({ x: P.x, y: P.y, r: 230, max: 0, t: 0, life: 0.4, color: col }); if (got) addText(P.x, P.y - 40, '+' + got * 4, '#4ade80', 14, true, 0.7); }
-  setCd(STONES[k].cd); sfx('magic');
+  setCd(STONES[k].cd); thStoneFx(k, m); sfx('magic');
 }
 function thanosSnap() {
-  const n = (P.stones || []).length;
+  const n = (P.stones || []).length; thSnapFx(n);
   if (n >= 6) {
     banner('*chasquido*', 'Perfectamente equilibrado, como todo debería estar'); game.flash = 0.8; sfx('nuke');
     for (const e of enemies) {
       if (e.dead || e.dummy) continue;
       if (e.type === 'jefe') { damageEnemy(e, e.maxHp * 0.25, true); continue; }
       if ((e.elite && !P.snapElite) || Math.random() < 0.5) continue;
-      for (let k = 0; k < 8; k++) particles.push({ x: e.x + rand(-e.r, e.r), y: e.y + rand(-e.r, e.r), vx: rand(20, 90), vy: -rand(10, 60), t: 0, life: rand(0.8, 1.6), color: k % 2 ? '#78716c' : '#a8a29e', size: rand(2, 5) });   // se convierten en polvo
+      thDust(e);   // se convierten en ceniza (76-thanos.js)
       killEnemy(e);
     }
   } else { H.nova(220 + 60 * n, 80 + 40 * n, '#a855f7', 1); addText(P.x, P.y - 60, `Te faltan ${6 - n} gemas para el chasquido`, '#e9d5ff', 15, true, 1.4); }

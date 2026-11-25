@@ -2435,6 +2435,7 @@ function render() {
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
+  drawThanosAir(cx, cy);   // Thanos: poderes de las gemas, ceniza del chasquido
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
