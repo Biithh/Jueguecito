@@ -1380,6 +1380,7 @@ function drawPlayer(cx, cy) {
     ctx.globalAlpha = 0.9; for (let k = 0; k < 5; k++) { const aa = game.t * 3 + k * TAU / 5; ctx.fillStyle = k % 2 ? '#fde047' : '#fef9c3'; ctx.beginPath(); ctx.ellipse(x + Math.cos(aa) * (P.r + 18), y + Math.sin(aa) * (P.r + 18), 5 * Math.abs(Math.cos(game.t * 5 + k)) + 1, 5, 0, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
+  if (P.jump && c.id === 'verde') { hkJumpDraw(P, x, y, c, a); return; }   // Gran salto de la Bestia verde (69-verde.js)
   if (P.jump) {   // Saltarín en el aire: sombra en el suelo y el personaje arriba
     const f = 1 - P.jump.t / P.jump.total, h = Math.sin(f * Math.PI) * 90;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 6, 14 - h * 0.05, 7 - h * 0.025, 0, 0, TAU); ctx.fill();
@@ -1943,6 +1944,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'rock': {   // roca de verdad: piedra irregular que gira
+      if (P && P.c.id === 'verde') { drawHkBoulder(b, x, y); break; }   // 69-verde.js
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 8 + (b.seed || 0)); const R = b.r;
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(4, R * 0.7, R, R * 0.4, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2; ctx.beginPath();
@@ -2269,6 +2271,7 @@ function render() {
   drawAngelGround(cx, cy);   // Ángel: rayos de Valquiria
   drawMedicoGround(cx, cy);   // Médico: charco de la jeringa explosiva
   drawMecamaruGround(cx, cy);   // Mechamaru: sombra del robot gigante
+  drawVerdeGround(cx, cy);   // Bestia verde: cráteres, cicatriz del aplauso, aura del enfado
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2426,6 +2429,7 @@ function render() {
   drawMedicoAir(cx, cy);   // Médico: brillo de la Supercarga, sierra, cruces, salpicaduras
   drawIngenieroAir(cx, cy);   // Ingeniero: fogonazos, casquillos, rayos del dispensador, chispas
   drawMecamaruAir(cx, cy);   // Mechamaru: robots que caen, propulsores
+  drawVerdeAir(cx, cy);   // Bestia verde: cascotes, polvo, ondas, vapor
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego

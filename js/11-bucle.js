@@ -330,6 +330,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'agbolt') agBoltHit(b, e);
         if (b.style === 'syringe') mdSyrHit(b, e);
         if (b.style === 'mmshot') mmShotHit(b, e);
+        if (b.style === 'rock' && P.c.id === 'verde') hkRockHit(b, e);
         if (b.style === 'missile' && P.c.id === 'cientifico') ckRocketHit(b, e);
         if (b.spinHit && !e.dead) { stun(e, 0.35 * (P.spinStun || 1) * (synHas(P, 'rotacion') ? 1.6 : 1)); e.slow = Math.max(e.slow || 0, 1); }
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);

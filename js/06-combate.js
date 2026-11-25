@@ -353,6 +353,7 @@ function meleeSwing() {
   if (c.id === 'kai' && P.kaiWave) bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 640, c.dmg * P.wDmg, { life: 0.6, hitsLeft: 999, r: 20, color: '#f97316', knock: 10, style: 'water', burn: 12 });
   if (c.id === 'enten') { const n = 1 + (P.entenExtra || 0), big = P.entenWake ? 2 : 1; for (let k = 0; k < n; k++) bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle + (k - (n - 1) / 2) * 0.2, 720, c.dmg * 0.8 * P.wDmg, { life: 0.55 * (P.entenRange || 1), hitsLeft: P.entenWake ? 999 : 3, r: 24 * big, color: P.mirror > 0 ? '#ef4444' : '#fbbf24', knock: 8, style: 'swordbeam' }); }
   if (c.id === 'verde' && hits.length) P.ira = Math.min(100, (P.ira || 0) + 4 * (P.iraFast || 1));
+  if (c.id === 'verde') hkPunch(hits);   // 69-verde.js
   if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
   sfx(c.sound);

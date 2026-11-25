@@ -951,6 +951,28 @@ Dos rondas (no tres).
 Puntos débiles: la C no se ha tocado; el robot gigante sigue siendo la misma ficha agrandada; los misiles del modo
 absoluto son los comunes; solo dos rondas.
 
+## Tanques (pedido el 25-11-2026: «mejora todos los tanques, basándote en la ulti del Rey Hielo; rediseña básico y ficha si hace falta»)
+Ya tenían archivo propio de antes: Kaiju, Mecha-Kaiju, Coloso, Paragón, Broly, Espartano, Cole. Sin tocar hasta ahora
+(se hacen primero): Bestia verde, Paladín, Pilota, Garras, Thanos, Motosierra, Bola Demoledora, Capitán Estrella, Gólem.
+
+### Bestia verde (`verde`, Hulk) — 25-11-2026
+Código: `js/69-verde.js` (sustituye la ficha de `HEROES.verde`). Ganchos: `14-aspecto.js` (salto, roca, capas),
+`06-combate.js` (puñetazos), `07-ultis.js` (aplauso), `08-personajes2.js` (quitado el impacto genérico del salto),
+`09-evoluciones.js` (arrancar la roca), `11-bucle.js` (impacto de la roca). 4 rondas. GIFs: `progreso/verde/`.
+Rendimiento: 2 ultis + 80 mobs, ~+14 ms en el pico (Rey Hielo ~+60).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ficha: espalda ancha, melena negra revuelta con flequillo, cejas en V, ojos que brillan y dientes con enfado, antebrazos gruesos y puños con nudillos (el del golpe sale disparado) | 4 | 8 |
+| Puñetazos: barrido, estrella de impacto verde y blanca, arco de choque, cascotes con altura y polvo; más fuerte con enfado | 3 | 8 |
+| Gran salto: cráter y polvo al despegar, sube alto y crece con sombra en el suelo, aviso punteado de dónde cae; al caer cráter con grietas en relieve, 3 ondas, 26 cascotes, polvo, estrellas sobre los aturdidos y «¡APLASTAR!» | 3 | 8,5 |
+| Lanzar roca (C): arranca un trozo de suelo (cráter), la roca vuela alta con sombra y tierra que cae; impacto con cráter y cascotes | 3 | 8 |
+| Aplauso de trueno (ulti): energía verde entre las manos abiertas y polvo aspirado; palmada con estrella enorme, «¡¡CLAP!!», frentes de onda en cono con banda de presión, pared de polvo que avanza, suelo arrancado con grietas, los mobs salen volando con estela de polvo y estrellas | 3 | 8,5 |
+| Enfado (pasiva): aura verde que crece y late, vapor por la cabeza, chispas, ojos brillantes y el suelo cede al pisar con enfado máximo | 2 | 8 |
+
+Puntos débiles: la melena tiene mechones que parecen rayas en zoom; los mobs no se ven volando por el aire (solo
+estela); el «¡¡CLAP!!» y el nombre de la ulti se pisan; el suelo arrancado del aplauso se ve algo repetitivo.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

@@ -275,10 +275,10 @@ function updateCharExtras(dt) {
     if (j.t <= 0) {
       P.jump = null; const hulk = P.c.id === 'verde', R = P.bigJump ? 200 : hulk ? 215 : 115;
       for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, (hulk ? 110 : 60) * P.wDmg); stun(e, hulk ? 1.3 : 0.8); }
-      if (hulk) { game.shake = Math.max(game.shake, 18); for (let k = 0; k < 18; k++) { const aa = Math.random() * TAU, rr = rand(30, R); particles.push({ x: P.x + Math.cos(aa) * rr, y: P.y + Math.sin(aa) * rr, vx: 0, vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#78350f' : '#57534e', size: rand(5, 10) }); } }
-      rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.35, color: '#fde047' });
+      if (hulk) game.shake = Math.max(game.shake, 18);
+      if (!hulk) rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.35, color: '#fde047' });   // la Bestia verde tiene su propio impacto (69-verde.js)
       if (P.c.id === 'aventurero') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: TAU * 0.98, range: R, t: 0, life: 0.3, style: 'blade', flip: 1, follow: true });
-      burst(P.x, P.y, '#d6d3d1', 14, 220, 4); game.shake = Math.max(game.shake, 8); P.hurtCd = Math.max(P.hurtCd, 0.3); sfx('punch');
+      if (!hulk) burst(P.x, P.y, '#d6d3d1', 14, 220, 4); game.shake = Math.max(game.shake, 8); P.hurtCd = Math.max(P.hurtCd, 0.3); sfx('punch');
     }
   }
   if (P.star > 0) {   // superestrella: lo que toca recibe mucho daño

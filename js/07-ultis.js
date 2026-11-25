@@ -119,8 +119,7 @@ function useUlt() {
   } else if (id === 'verde') {
     P.ira = 100; const R = 430;
     coneHit(R, 1.6, 200 * P.wDmg, 260, false).forEach(e => stun(e, 2));
-    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.6, range: R, t: 0, life: 0.5, style: 'shock', color: '#86efac' });
-    addText(P.x, P.y - 50, '¡¡CLAP!!', '#bbf7d0', 26, true, 0.8); game.shake = 25; game.flash = 0.2; sfx('boom'); sfx('punch');
+    hkClap(P); game.shake = 25;   // 69-verde.js game.flash = 0.2; sfx('boom'); sfx('punch');
   } else if (id === 'impostor') {
     impostorSabotage();
   } else if (id === 'isaac') {
