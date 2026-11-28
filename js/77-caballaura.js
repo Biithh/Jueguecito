@@ -2,8 +2,8 @@
 // =============================================================== Caballaura (The Aura Farmer, Horror Skunx): ficha nueva y efectos
 // Caballo marrón con tupé negro, gafas de aviador doradas y sonrisa enorme; traje azul con hombreras gigantes, camisa
 // roja de lunares y cadena de oro. Su aura es fuego morado que crece con el aura que lleva: lenguas de llama alrededor
-// del cuerpo, chispas doradas al posar (farmear) y un aviso al pasar cada 25. Cascos: puñetazo con estela y herradura
-// de aura que se estampa en el mob; con mucha aura lanza medias lunas de fuego morado. Pose épica: foco desde arriba,
+// del cuerpo, chispas doradas al posar (farmear) y un aviso al pasar cada 25. Cascos: el golpe de siempre (14-aspecto.js,
+// tajo 'hoof'), a petición del usuario. La C lanza medias lunas de fuego morado. Pose épica: foco desde arriba,
 // flashes de cámara, estallido de llamas, onda hasta el radio real y «+1000 AURA». Aura infinita: anillo de llamas en el
 // radio real del daño (150), suelo morado, chispazos y mobs ardiendo. Solo visual: daño y tiempos no cambian.
 
@@ -36,26 +36,7 @@ function cbTongues(g, x, y, n, d, L, W, t, al, rgb, ph) {
 function cbShoe(g, s, lw) { g.lineCap = 'round'; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, s, -2.35, 2.35); g.stroke(); }   // herradura (abierta hacia atrás)
 function cbTxt(x, y, txt, s, gold) { rfx({ k: 'cbtxt', x, y, txt, s, gold: gold ? 1 : 0, life: 1.15 }); }
 
-// ---------------------------------------------------------------- cascos (básico)
-function cbHoof(hits) {
-  const Q = P, a = Q.angle, au = (Q.aura || 0) / 100, inf = Q.auraInf > 0;
-  for (const e of hits) {
-    rfx({ k: 'cbshoe', x: e.x - Math.cos(a) * e.r * 0.2, y: e.y - Math.sin(a) * e.r * 0.2, a, s: e.r * (0.7 + au * 0.35), life: 0.34, pow: 1 });
-    rkSparks(e.x, e.y, 3 + Math.round(au * 3), 260, inf || au > 0.5 ? CB_P : CB_L, a, 0.8); rkGlow(e.x, e.y, 26 + au * 26, 0.12, CB_P);
-    if (Math.random() < 0.35 + au * 0.4) rfx({ k: 'cbtw', x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), vx: 0, vy: -30, life: 0.45, gold: 1 });
-  }
-  if (hits.length) game.shake = Math.max(game.shake, 2 + au * 2);
-}
-function cbHoofSlash(s, x, y, f, R, fl) {   // estela del puñetazo: media luna con aura; la mano la dibuja la ficha
-  const Q = s.o || P, au = Q ? (Q.aura || 0) / 100 : 0, inf = Q && Q.auraInf > 0, g = ctx, p = rkOut(Math.min(1, f * 3)), L = R * 0.92;
-  g.translate(x, y); g.rotate(s.ang); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  const al = (1 - f) * (0.8 + au * 0.2), oy = 7 * fl;
-  for (const [w, a2, c] of [[13, 0.22, CB_P], [6, 0.55, inf ? CB_L : CB_P], [2, 0.9, CB_W]]) { g.globalAlpha = al * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(10, oy); g.quadraticCurveTo(L * 0.5, oy * 1.6, 10 + (L - 10) * p, oy * 0.3); g.stroke(); }
-  if (f > 0.18) {   // golpe de aire en la punta: herradura que se abre
-    const q = (f - 0.18) / 0.82; g.save(); g.translate(L, oy * 0.3); g.globalAlpha = (1 - q) * (0.6 + au * 0.4); g.strokeStyle = `rgb(${CB_P})`; cbShoe(g, 8 + q * 16, 5 * (1 - q) + 1); g.strokeStyle = `rgb(${CB_G})`; g.globalAlpha *= 0.8; cbShoe(g, 6 + q * 13, 1.5); g.restore();
-  }
-  return true;
-}
+// ---------------------------------------------------------------- medias lunas de fuego (C: Ráfaga de aura)
 function drawCbWave(b, x, y, a) {   // media luna de fuego morado (ondas con mucha aura, ulti y C)
   const g = ctx, R = b.r * 2.1, t = game.t;
   g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
@@ -170,7 +151,7 @@ HEROES.aura = { head: '#8a4b2a', suit: '#2f4fd8', line: '#3b1d0e', fist: '#3a241
   weapon(g) {
     const r = g.r, sw = g.swing || 1, b = g.rc * 7, pose = g.o.pose;
     for (const s of [-1, 1]) {   // brazos (manga azul) y manos oscuras con anillo de oro
-      const hx = pose ? 4 : 11 + (s === sw ? b * 3.4 : 0), hy = s * r * (pose ? 1.55 : 0.78);
+      const hx = pose ? 4 : 11 + (s === sw ? b * 2.2 : 0), hy = s * r * (pose ? 1.55 : 0.78);
       ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = r * 0.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-2, s * r * 0.95); ctx.lineTo(hx - 3, hy); ctx.stroke(); ctx.strokeStyle = '#3156e0'; ctx.lineWidth = r * 0.36; ctx.stroke();
       if (s === 1) hrect(hx - 6, hy - 3, 3, 6, '#facc15', '#a16207', 0.8);   // reloj de oro
       hcirc(hx, hy, r * 0.3, '#3a2418', '#140a05', 1.3); hcirc(hx + r * 0.16, hy - s * r * 0.08, 1.6, '#fde047', '#a16207', 0.6);

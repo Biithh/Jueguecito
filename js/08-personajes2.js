@@ -600,8 +600,7 @@ function hoofHit() {   // meleeSwing ya ha comprobado y puesto la espera; aquí 
   const range = c.reach * P.reachMult, hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
   P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.2, style: 'punch', fx: 'hoof', flip: P.swing, follow: true });
   if (hits.length) gainAura(1.5 * hits.length);
-  cbHoof(hits);
-  if (inf || (P.aura || 0) >= 80) bulletOut(P.x + Math.cos(P.angle) * 24, P.y + Math.sin(P.angle) * 24, P.angle, 700, c.dmg * (inf ? 1.4 : 0.8) * P.wDmg, { life: 0.5, hitsLeft: 4, r: inf ? 16 : 11, color: '#a855f7', knock: 14, style: 'cbwave' });
+  if (inf || (P.aura || 0) >= 80) bulletOut(P.x + Math.cos(P.angle) * 24, P.y + Math.sin(P.angle) * 24, P.angle, 700, c.dmg * (inf ? 1.4 : 0.8) * P.wDmg, { life: 0.5, hitsLeft: 4, r: inf ? 16 : 11, color: '#a855f7', knock: 14, style: 'hadou' });
   stats.shots++; P.recoil = 1; sfx('punch');
   return true;
 }

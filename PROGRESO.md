@@ -1106,7 +1106,7 @@ GIFs: `progreso/aura/` (ataque, habilidad, segunda, ulti).
 | Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
 |---|---|---|---|---|---|
 | Ficha | 4 | 6,5 | 7,5 | 8 | pendiente |
-| Cascos (básico: estela, herradura, líneas de impacto) | 4 | 6 | 6,5 | 7,5 | pendiente |
+| Cascos (básico) | — | — | — | — | **vuelto al de antes** (28-11-2026, al usuario no le gustó el nuevo) |
 | Pose épica (foco, llamas, flashes de cámara, onda al radio real, «+1000 AURA», viñeta) | 3 | 7 | 8,5 | 8,5 | pendiente |
 | Ráfaga de aura (C) y ondas con aura alta (medias lunas de fuego) | 3 | 5 | 6,5 | 8 | pendiente |
 | Aura infinita (estallido, suelo, corro de llamas en el radio de daño 150, chispazos, mobs ardiendo) | 3 | 6,5 | 8,5 | 8,5 | pendiente |
@@ -1134,6 +1134,7 @@ GIFs: `progreso/sonrisa/` (ataque, habilidad, segunda, ulti).
 | Súbditos (foco desde arriba, carita pintada en el suelo, máscara con ojos en espiral) | 4 | 7,5 | 7,5 | pendiente |
 | Sonrisa de oro (C: destello, aro y lunares dorados) | 3 | 7 | 7,5 | pendiente |
 | Forma verdadera (carita que se rompe, onda de miedo con «!», «¡JI-JI!», monstruo con dientes, viñeta) | 4 | 7,5 | 8,5 | pendiente |
+| Monstruo rehecho (28-11-2026, al usuario no le gustaba): sombrero puesto, cara larga de calavera inclinada hacia delante con cuencas y dientes separados, mangas con galones y manos huesudas | — | — | 8 | pendiente |
 | Zarpazos del monstruo (4 surcos dorados y granates, cortes en los mobs) | 4 | 7,5 | 8 | pendiente |
 | Pasiva (sonrisa completa: destello y aro rojo; si le tocan, se le caen lunares) | 3 | 6,5 | 7 | pendiente |
 

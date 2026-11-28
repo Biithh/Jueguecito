@@ -1557,7 +1557,14 @@ function drawWeapFx(fx, s, x, y, f) {
     }
     return true;
   }
-  if (fx === 'hoof') return cbHoofSlash(s, x, y, f, R, fl);   // Caballaura (77-caballaura.js)
+  if (fx === 'hoof') {   // casco de caballo: puñetazo con herradura y onda morada
+    const ext = f < 0.35 ? f / 0.35 : 1 - (f - 0.35) / 0.65, L = R * 0.85 * ext + 10, oy = 8 * fl;
+    ctx.translate(x, y); ctx.rotate(s.ang); ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(6, oy); ctx.lineTo(L, oy * 0.4); ctx.stroke();
+    hell(L + 3, oy * 0.4, 8, 7, 0, '#292524', '#0c0a09', 1.5); ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(L + 3, oy * 0.4, 5, -1.9, 1.9); ctx.stroke();
+    if (f > 0.25) { const q = (f - 0.25) / 0.75; ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(R * 0.85, 0, 8 + q * 26, -1.3, 1.3); ctx.stroke(); }
+    return true;
+  }
   // ---- alienígenas del reloj
   if (fx === 'speed') {   // supervelocidad: varias estelas azules superpuestas
     ctx.globalAlpha = 1 - f;
