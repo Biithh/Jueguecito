@@ -150,11 +150,15 @@ HEROES.sonrisa = { head: '#facc15', suit: '#f1f5f9', line: '#6b5a2a', fist: '#fa
   weapon(g) {
     const r = g.r, tf = g.o.trueForm, sw = g.swing || 1, b = g.rc;
     for (const s of [-1, 1]) { hrect(-r * 0.25, s * r * 0.95 - (s > 0 ? 0 : 3), r * 0.5, 3, '#facc15', '#a16207', 0.6); }   // galones dorados en los hombros
-    if (tf) {   // brazos larguísimos y huesudos con dedos de garra
-      for (const s of [-1, 1]) { const ex = r * 1.7 + (s === sw ? b * 12 : 0), ey = s * r * 0.95;
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = r * 0.42; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, s * r * 0.9); ctx.lineTo(ex * 0.55, ey); ctx.stroke();
-        ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = r * 0.2; ctx.beginPath(); ctx.moveTo(ex * 0.55, ey); ctx.lineTo(ex, ey); ctx.stroke();
-        for (let k = -1.5; k <= 1.5; k++) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex, ey + k * 2); ctx.quadraticCurveTo(ex + r * 0.4, ey + k * 3.5, ex + r * 0.62, ey + k * 4.5 - s * 2); ctx.stroke(); } }
+    if (tf) {   // brazos largos con mangas blancas, dos galones dorados y manos huesudas amarillas
+      for (const s of [-1, 1]) {
+        const ext = s === sw ? b * 14 : 0, ex = r * 0.95, ey = s * r * 1.3, hx = r * 1.85 + ext, hy = s * r * (1.0 - (s === sw ? b * 0.3 : 0));
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.1, s * r * 0.95); ctx.lineTo(ex, ey); ctx.lineTo(hx - r * 0.35, hy);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = r * 0.42; ctx.stroke(); ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = r * 0.32; ctx.stroke();
+        for (const k of [0.35, 0.5]) { const px = -r * 0.1 + (ex + r * 0.1) * k, py = s * r * 0.95 + (ey - s * r * 0.95) * k; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2.4; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(px - r * 0.05, py - r * 0.16); ctx.lineTo(px + r * 0.05, py + r * 0.16); ctx.stroke(); }   // galones
+        hell(hx - r * 0.2, hy, r * 0.24, r * 0.2, 0, '#d9b44a', '#6b4f1d', 1.2);   // mano
+        ctx.lineCap = 'round'; for (let k = -1.5; k <= 1.5; k++) { const fy = hy + k * r * 0.11; ctx.strokeStyle = '#6b4f1d'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(hx - r * 0.1, fy); ctx.quadraticCurveTo(hx + r * 0.3, fy + k * 1.5, hx + r * 0.55, fy + k * 2.4 - s * 2); ctx.stroke(); ctx.strokeStyle = '#e8c766'; ctx.lineWidth = 1.5; ctx.stroke(); }   // dedos larguísimos
+      }
       return;
     }
     const c = b * 4, hy = r * 0.78;   // bastón negro con empuñadura blanca, punta y bola dorada
@@ -166,20 +170,27 @@ HEROES.sonrisa = { head: '#facc15', suit: '#f1f5f9', line: '#6b5a2a', fist: '#fa
   },
   top(g) {
     const r = g.r, tf = g.o.trueForm;
-    if (tf) {   // monstruo: cráneo alargado hacia delante y el sombrero echado atrás
-      hell(r * 0.7, 0, r * 0.95, r * 0.72, 0, '#d4a72c', '#713f12', 2); hell(r * 0.55, -r * 0.3, r * 0.45, r * 0.22, -0.3, 'rgba(255,255,255,.25)');
-      lvHat(r, -r * 0.8, true); return;
+    if (tf) {   // monstruo: cara larga y esquelética que sale por debajo del ala, inclinada hacia delante
+      hell(-r * 0.1, 0, r * 0.9, r * 1.02, 0, '#f1f5f9', '#64748b', 1.5);   // cuello de la levita (tapa la cabeza redonda)
+      hpoly([[r * 0.15, -r * 0.22], [r * 0.75, 0], [r * 0.15, r * 0.22]], '#eab308', '#a16207', 1);   // corbata dorada
+      ctx.save(); const sg = ctx.createLinearGradient(r * 0.3, -r * 0.6, r * 1.6, r * 0.6); sg.addColorStop(0, '#ecc95e'); sg.addColorStop(1, '#a98327');
+      ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.5); ctx.bezierCurveTo(r * 1.0, -r * 0.72, r * 1.75, -r * 0.6, r * 2.0, -r * 0.12); ctx.quadraticCurveTo(r * 2.08, 0, r * 2.0, r * 0.12); ctx.bezierCurveTo(r * 1.75, r * 0.6, r * 1.0, r * 0.72, r * 0.3, r * 0.5); ctx.closePath();
+      ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = '#5a3f12'; ctx.lineWidth = 2; ctx.stroke();   // cráneo
+      for (const s of [-1, 1]) { hell(r * 1.35, s * r * 0.46, r * 0.3, r * 0.1, s * 0.15, 'rgba(90,63,18,.45)'); }   // mejillas hundidas
+      for (const s of [-1, 1]) { hell(r * 1.05, s * r * 0.26, r * 0.22, r * 0.17, s * 0.2, '#160c03', '#3b2a0c', 1); hcirc(r * 1.1, s * r * 0.24, 1.2, 'rgba(255,240,200,.35)'); }   // cuencas hundidas
+      for (const s of [-1, 1]) hell(r * 1.48, s * r * 0.07, r * 0.07, r * 0.04, 0, '#2a1a06');   // nariz
+      ctx.strokeStyle = '#3b2a0c'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(r * 1.25, 0, r * 0.62, -0.72, 0.72); ctx.stroke();   // labio
+      for (let k = -3.5; k <= 3.5; k++) { const t = k * 0.19, cx2 = r * 1.25 + Math.cos(t) * r * 0.68, cy2 = Math.sin(t) * r * 0.68; ctx.save(); ctx.translate(cx2, cy2); ctx.rotate(t); hrect(-r * 0.09, -r * 0.065, r * 0.2, r * 0.13, '#f8f5e8', '#3b2a0c', 0.8, 1.5); ctx.restore(); }   // dientes separados
+      ctx.restore();
+      lvHat(r, -r * 0.2, true);
+      ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(r * 0.85, 0, r * 0.2, r * 0.6, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.restore();   // sombra del ala sobre la cara
+      return;
     }
     lvHat(r, -r * 0.5, false);
   },
   face(g) {
     const r = g.r, gr = g.o.grin || 0, tf = g.o.trueForm;
-    if (tf) {   // cuencas hundidas con pupilas rojas y una fila enorme de dientes
-      for (const s of [-1, 1]) { hell(r * 0.75, s * r * 0.34, r * 0.24, r * 0.2, 0, '#1c0a00'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9; ctx.drawImage(rkGlowSpr(LV_R), r * 0.78 - 5, s * r * 0.34 - 5, 10, 10); ctx.restore(); hcirc(r * 0.78, s * r * 0.34, 1.3, '#fecaca'); }
-      ctx.beginPath(); ctx.arc(r * 0.6, 0, r * 0.95, -0.78, 0.78); ctx.arc(r * 0.6, 0, r * 0.72, 0.78, -0.78, true); ctx.closePath(); ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.lineWidth = 0.8; for (let t = -0.66; t <= 0.67; t += 0.165) { ctx.beginPath(); ctx.moveTo(r * 0.6 + Math.cos(t) * r * 0.72, Math.sin(t) * r * 0.72); ctx.lineTo(r * 0.6 + Math.cos(t) * r * 0.95, Math.sin(t) * r * 0.95); ctx.stroke(); }
-      return;
-    }
+    if (tf) return;   // la cara del monstruo ya va dibujada en top()
     for (const s of [-1, 1]) { hell(r * 0.62, s * r * 0.3, r * 0.09, r * 0.15, 0, '#111'); hcirc(r * 0.6, s * r * 0.3 - 1, 0.8, 'rgba(255,255,255,.7)'); }   // ojos
     const sp = 0.55 + gr * 0.5, mr = r * 0.5;   // la sonrisa crece; llena, enseña los dientes
     if (gr > 0.6) { ctx.beginPath(); ctx.arc(r * 0.42, 0, mr, -sp, sp); ctx.arc(r * 0.42, 0, mr * 0.62, sp, -sp, true); ctx.closePath(); ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 0.6; for (let t = -sp + 0.2; t < sp; t += 0.22) { ctx.beginPath(); ctx.moveTo(r * 0.42 + Math.cos(t) * mr * 0.62, Math.sin(t) * mr * 0.62); ctx.lineTo(r * 0.42 + Math.cos(t) * mr, Math.sin(t) * mr); ctx.stroke(); } }
