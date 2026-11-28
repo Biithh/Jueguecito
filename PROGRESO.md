@@ -1119,6 +1119,28 @@ ulti no tiene final propio más allá de un aro que se cierra; no se ha probado 
 Propuesta (no aplicada): el aura de Caballaura también cuenta como «Piel radiactiva» en `11-bucle.js` (los que le tocan
 reciben `aura × 0,25` cada 0,25 s). Parece accidental; no se ha tocado.
 
+### Lord Sonrisa (`sonrisa`, Lord Verity de Horror Skunx) — 28-11-2026
+Código: `js/78-verity.js` (ficha nueva + efectos, motor `RFX`). Ganchos: `08-personajes2.js` (`monsterSwipe` con tajo
+`lvclaw` y `lvGashes`, `spawnSubdito` → `lvSummon`, sin partículas granates en la forma verdadera), `07-ultis.js` (sin
+aro plano), `14-aspecto.js` (capas, `lvOverlay`, bala `smile` → `lvBullet`, tajo `lvclaw`; ficha vieja de chistera y
+capa borrada). Referencias del usuario: cara sonriente amarilla, sombrero y traje blancos con dorado, guantes dorados,
+bastón; forma verdadera esquelética con dientes enormes.
+GIFs: `progreso/sonrisa/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | R0 | R1 | R2 (final, propia) | Usuario |
+|---|---|---|---|---|
+| Ficha (sombrero de ala ancha, levita, bastón, guantes; la sonrisa crece y enseña los dientes) | 4 | 5,5 | 8 | pendiente |
+| Disparo (carita dorada con brillo, estela de lunares, revienta al chocar) | 4 | 6,5 | 8 | pendiente |
+| Súbditos (foco desde arriba, carita pintada en el suelo, máscara con ojos en espiral) | 4 | 7,5 | 7,5 | pendiente |
+| Sonrisa de oro (C: destello, aro y lunares dorados) | 3 | 7 | 7,5 | pendiente |
+| Forma verdadera (carita que se rompe, onda de miedo con «!», «¡JI-JI!», monstruo con dientes, viñeta) | 4 | 7,5 | 8,5 | pendiente |
+| Zarpazos del monstruo (4 surcos dorados y granates, cortes en los mobs) | 4 | 7,5 | 8 | pendiente |
+| Pasiva (sonrisa completa: destello y aro rojo; si le tocan, se le caen lunares) | 3 | 6,5 | 7 | pendiente |
+
+Puntos débiles que quedan: solo 2 rondas completas con GIF (la regla pide 3) por ahorrar ventana; el sombrero del
+monstruo queda un poco suelto detrás del cráneo; la C es discreta; la pasiva se lee más en el HUD que en la ficha; la
+inclinación de *Smooth Criminal* no se ha podido representar desde arriba; sin probar online ni en móvil.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

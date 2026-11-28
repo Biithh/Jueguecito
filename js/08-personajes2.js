@@ -409,7 +409,7 @@ function updateCharExtras(dt) {
   if (P.c.id === 'proyector') projTick(dt);
   if (P.c.id === 'sonrisa') {   // si nadie le toca, la sonrisa crece
     P.grin = Math.min(1, (P.grin || 0) + dt / 7 * (P.grinFast || 1) * (synHas(P, 'boda') ? 2 : 1));
-    if (P.trueForm > 0) { P.trueForm -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-20, 20), y: P.y + rand(-20, 20), vx: 0, vy: -40, t: 0, life: 0.5, color: '#7f1d1d', size: 4 }); if (P.trueForm <= 0) { P.trueForm = 0; addText(P.x, P.y - 50, 'Vuelve a sonreír', '#fde047', 14, true, 1); } }
+    if (P.trueForm > 0) { P.trueForm -= dt; if (P.trueForm <= 0) { P.trueForm = 0; addText(P.x, P.y - 50, 'Vuelve a sonreír', '#fde047', 14, true, 1); } }
   }
   if (P.c.id === 'aura') {
     if (P.pose > 0) P.pose -= dt;
@@ -582,14 +582,14 @@ const SUBDITO = { id: 'subdito', name: 'Súbdito', kind: 'melee', style: 'punch'
 function spawnSubdito(x, y) {
   const hp = 55 + P.level * 5;
   allies.push({ c: SUBDITO, x, y, r: SUBDITO.r, hp, maxHp: hp, t: 12 * (P.subLong || 1), angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, imp: true, dmgMult: (P.subMult || 1) * (synHas(P, 'boda') ? 1.4 : 1) });
-  burst(x, y, '#facc15', 12, 160, 3); rings.push({ x, y, r: 0, max: 40, t: 0, life: 0.35, color: '#fde047' });
+  lvSummon(x, y);   // foco y carita en el suelo (78-verity.js)
 }
 function monsterSwipe() {   // forma verdadera: zarpazos gigantes
   if (P.fireCd > 0) return false;
   P.fireCd = 1 / (2.2 * P.rateMult);
   const range = 150 * P.reachMult, arc = 1.8;
-  coneHit(range, arc, 75 * P.wDmg, 60, false);
-  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.22, style: 'claw', fx: 'kaiju', flip: P.swing, follow: true });
+  const hits = coneHit(range, arc, 75 * P.wDmg, 60, false);
+  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.22, style: 'claw', fx: 'lvclaw', flip: P.swing, follow: true }); lvGashes(hits, P.angle);
   game.shake = Math.max(game.shake, 5); stats.shots++; P.recoil = 1; sfx('claw');
   return true;
 }

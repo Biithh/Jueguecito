@@ -137,7 +137,7 @@ function useUlt() {
   } else if (id === 'sonrisa') {   // forma verdadera: un monstruo de más de tres metros
     P.trueForm = 9; P.grin = 1; banner('Forma verdadera', 'Ya no sonríe por fuera'); game.shake = 16; game.flash = 0.25;
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 320 * 320) stun(e, 1.6);
-    rings.push({ x: P.x, y: P.y, r: 0, max: 320, t: 0, life: 0.6, color: '#dc2626' }); sfx('boom'); sfx('nuke');
+    sfx('boom'); sfx('nuke');   // la onda de miedo y los trozos de la carita los dibuja 78-verity.js
   } else if (id === 'aura') {
     P.auraInf = 10; P.aura = 100; banner('¡AURA INFINITA!', ''); game.flash = 0.2;
     sfx('jackpot');   // el estallido y el corro de llamas los dibuja 77-caballaura.js

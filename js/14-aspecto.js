@@ -768,23 +768,6 @@ Object.assign(HEROES, {
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 1.05, '#16a34a', '#14532d', 1.5); hcirc(-r * 0.15, 0, r * 0.62, '#22c55e', '#14532d', 1.2); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; circle(-r * 0.15, 0, r * 0.62); ctx.stroke();   // sombrero verde
       ctx.fillStyle = '#facc15'; ctx.font = `bold ${Math.round(r * 0.4)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(-r * 0.15, 0); ctx.rotate(Math.PI / 2); ctx.fillText('GO', 0, 0); ctx.restore(); },
     face(g) { const r = g.r; for (const s2 of [-1, 1]) hcirc(r * 0.72, s2 * r * 0.3, 1.8, '#0f766e'); hrect(r * 0.86, -r * 0.25, 3, r * 0.5, '#facc15', '#a16207', 0.8); } },
-  sonrisa: { head: '#facc15', suit: '#6d28d9', line: '#a16207', fist: '#facc15',   // bola amarilla sonriente con chistera, capa morada y bastón
-    back(g) { const r = g.r, tf = g.o.trueForm, sw = Math.sin(g.t * 4) * 0.08;
-      hpoly([[r * 0.2, -r * 1.0], [-r * 1.4, -r * 1.25 + sw * 8], [-r * 1.75, 0], [-r * 1.4, r * 1.25 + sw * 8], [r * 0.2, r * 1.0]], tf ? '#1c1917' : '#6d28d9', tf ? '#000' : '#3b0764', 1.5);
-      hpoly([[r * 0.1, -r * 0.85], [-r * 1.2, -r * 1.0 + sw * 8], [-r * 1.45, 0], [-r * 1.2, r * 1.0 + sw * 8], [r * 0.1, r * 0.85]], tf ? '#450a0a' : '#b91c1c'); },
-    weapon(g) { const r = g.r;
-      if (g.o.trueForm) { for (const s2 of [-1, 1]) { const ex = r * 1.5 + (s2 === g.swing ? g.rc * 10 : 0); ctx.strokeStyle = '#292524'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, s2 * r * 0.8); ctx.lineTo(ex, s2 * r * 0.95); ctx.stroke(); for (let k = -1; k <= 1; k++) hpoly([[ex, s2 * r * 0.95 + k * 4 - 1.5], [ex + 11, s2 * r * 0.95 + k * 6], [ex, s2 * r * 0.95 + k * 4 + 1.5]], '#e7e5e4'); } return; }
-      const b = g.rc * 4; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(4 - b, r * 0.75); ctx.lineTo(r * 1.6 - b, r * 0.75); ctx.stroke(); hcirc(r * 1.6 - b, r * 0.75, 3.2, '#fbbf24', '#92400e', 1); hhand(6 - b, r * 0.75, '#f8fafc', '#94a3b8', 4.5); hhand(7, -r * 0.8, '#f8fafc', '#94a3b8', 4.5); },
-    top(g) { const r = g.r, tf = g.o.trueForm;
-      if (tf) { ctx.save(); ctx.globalAlpha *= 0.55; hcirc(0, 0, r, '#713f12'); ctx.restore(); for (const s2 of [-1, 1]) hpoly([[-r * 0.2, s2 * r * 0.55], [-r * 0.95, s2 * r * 1.1], [-r * 0.55, s2 * r * 0.4]], '#1c1917'); }
-      ctx.save(); ctx.translate(-r * 0.52, 0); ctx.rotate(tf ? 0.4 : 0);   // chistera vista desde arriba: ala, copa y cinta roja (echada hacia atrás para que se vea la cara)
-      hell(0, 0, r * 0.55, r * 0.62, 0, '#111', '#000', 1.2); hcirc(0, 0, r * 0.38, '#1f1f1f', '#000', 1); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.2; circle(0, 0, r * 0.38); ctx.stroke(); hell(-r * 0.1, -r * 0.12, r * 0.13, r * 0.07, -0.6, 'rgba(255,255,255,.2)');
-      ctx.restore(); },
-    face(g) { const r = g.r, gr = g.o.grin || 0, tf = g.o.trueForm, red = tf || gr >= 1;
-      for (const s2 of [-1, 1]) { if (red) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.3, s2 * r * 0.3, 5, 'rgba(239,68,68,.45)'); ctx.restore(); } hell(r * 0.3, s2 * r * 0.3, red ? 2.4 : 2, red ? 3.4 : 3.2, 0, red ? '#ef4444' : '#111'); }
-      const sp = 0.5 + gr * 0.5 + (tf ? 0.2 : 0), mr = r * 0.62;   // la sonrisa: cuanto más tiempo sin que le toquen, más ancha
-      ctx.fillStyle = tf || gr > 0.6 ? '#3b0a0a' : 'rgba(0,0,0,0)'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(r * 0.18, 0, mr, -sp, sp); if (tf || gr > 0.6) { ctx.arc(r * 0.18, 0, mr * 0.6, sp, -sp, true); ctx.closePath(); ctx.fill(); } ctx.stroke();
-      if (tf || gr > 0.6) { ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.2; for (let a = -sp + 0.12; a < sp; a += 0.2) { ctx.beginPath(); ctx.moveTo(r * 0.18 + Math.cos(a) * mr, Math.sin(a) * mr); ctx.lineTo(r * 0.18 + Math.cos(a) * mr * 0.78, Math.sin(a) * mr * 0.78); ctx.stroke(); } } } },
   subdito: { head: '#e0b48a', suit: '#475569', line: '#7c4a2d',   // humano hipnotizado con una sonrisa amarilla pintada en la cara
     weapon(g) { const b = g.rc * 5; hhand(9 - b, g.r * 0.7, '#e0b48a', '#7c4a2d', 3.5); hhand(9, -g.r * 0.7, '#e0b48a', '#7c4a2d', 3.5); },
     top(g) { hair(g.r, '#3f2a14', 0.85); },
@@ -1493,6 +1476,7 @@ function drawWeapFx(fx, s, x, y, f) {
     ctx.globalAlpha *= 0.5; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
     return true;
   }
+  if (fx === 'lvclaw') return lvClawSlash(s, x, y, f, R, fl);   // Lord Sonrisa (78-verity.js)
   if (fx === 'kaiju') {   // zarpazo enorme: tres surcos gruesos con brillo naranja
     ctx.globalAlpha = 1 - f;
     for (let k = 0; k < 3; k++) { const r = R * (0.55 + k * 0.17); ctx.globalCompositeOperation = 'lighter'; arcPath(r, 11, 'rgba(96,165,250,.42)'); ctx.globalCompositeOperation = 'source-over'; arcPath(r, 4.5, k === 1 ? '#eff6ff' : '#93c5fd'); }
@@ -1953,12 +1937,7 @@ function drawBullet(b, cx, cy) {
       if (big) { ctx.rotate(-sp); ctx.globalAlpha = 0.6; hcirc(R * 0.1, -R * 0.15, R * 0.42, '#f5f5f4', '#57534e', 2); for (const s2 of [-1, 1]) hcirc(R * 0.25, s2 * R * 0.15 - R * 0.15, R * 0.09, '#111'); ctx.fillStyle = '#111'; ctx.fillRect(R * 0.05, R * 0.05, R * 0.3, R * 0.06); ctx.globalAlpha = 1; }   // el esqueleto del Ball Breaker
       ctx.restore(); break;
     }
-    case 'smile': {   // sonrisa: bolita amarilla con cara
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(253,224,71,.3)'; circle(x, y, b.r * 1.7); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a); hcirc(0, 0, b.r, '#facc15', '#a16207', 1.2);
-      for (const s2 of [-1, 1]) hcirc(b.r * 0.35, s2 * b.r * 0.35, 1.2, '#111'); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(b.r * 0.05, 0, b.r * 0.62, -0.8, 0.8); ctx.stroke(); ctx.restore();
-      break;
-    }
+    case 'smile': lvBullet(b, x, y, a); break;   // Lord Sonrisa (78-verity.js)
     case 'hadou': {   // bola de energía (la grande, sin sumar luz para que se vea azul y no blanca)
       ctx.save(); ctx.globalCompositeOperation = b.r > 30 ? 'source-over' : 'lighter';
       const dark = b.color === '#a855f7', c1 = dark ? 'rgba(168,85,247,' : 'rgba(96,165,250,';
@@ -2250,6 +2229,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2413,6 +2393,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
   drawThanosAir(cx, cy);   // Thanos: poderes de las gemas, ceniza del chasquido
@@ -2490,6 +2471,7 @@ function render() {
   hcTimeOverlay(cx, cy);   // Tiempo detenido del Hechicero (64-hechicero.js)
   gwRageOverlay();   // Frenesí de Garras (71-garras.js)
   cbOverlay();   // pose y ulti de Caballaura (77-caballaura.js)
+  lvOverlay();   // Forma verdadera de Lord Sonrisa (78-verity.js)
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
