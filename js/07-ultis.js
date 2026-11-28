@@ -434,6 +434,7 @@ function lightningAt(x, y, base) {
   }
   bolts.push({ pts, t: 0, life: 0.22 });
   rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd' });
+  if (P && P.c && P.c.id === 'tronador') tdStrike(x, y);   // los rayos de Thor caen con más fuerza (82-thor.js)
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (120 + e.r) * (120 + e.r)) damageEnemy(e, base * 1.5);
   }

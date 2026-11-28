@@ -1991,13 +1991,7 @@ function drawBullet(b, cx, cy) {
       ctx.globalAlpha = 1; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(14, 0); ctx.stroke();
       ctx.fillStyle = '#fff7ed'; ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(8, -7); ctx.lineTo(8, 7); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
-    case 'hammer':
-      ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
-      ctx.fillStyle = '#78350f'; ctx.fillRect(-2, 0, 4, b.r * 1.3);
-      ctx.fillStyle = '#9ca3af'; ctx.strokeStyle = '#374151'; ctx.lineWidth = 2; ctx.fillRect(-b.r, -b.r * 0.55, b.r * 2, b.r * 1.1); ctx.strokeRect(-b.r, -b.r * 0.55, b.r * 2, b.r * 1.1);
-      ctx.restore();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3; ctx.fillStyle = '#93c5fd'; circle(x, y, b.r * 1.6); ctx.fill(); ctx.restore();
-      break;
+    case 'hammer': drawTdHammer(b, x, y); break;   // Mjolnir (82-thor.js)
     case 'arrowp': case 'chain':
       if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -2235,6 +2229,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawThorGround(cx, cy);   // Tronador: quemaduras de los rayos
   drawDavidGround(cx, cy);   // Cibernético: inicio y fin del Sandevistan, casquillos
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
@@ -2402,6 +2397,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawThorAir(cx, cy);   // Tronador: rayo del trueno, Thor cargado
   drawDavidAir(cx, cy);   // Cibernético: fogonazos, casquillos, motas congeladas, hackeo
   drawGojoAir(cx, cy);   // Infinito: ondas de la barrera, escombros del azul, 無量空処
   drawJosukeAir(cx, cy);   // Josuke: golpes, diamantes, rocas, curas, textos
@@ -2477,6 +2473,7 @@ function render() {
     g.addColorStop(0, `rgba(5,7,20,${0.25 * nk})`); g.addColorStop(1, `rgba(5,7,20,${0.85 * nk})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
+  tdStormOverlay(cx, cy);   // Tormenta divina (82-thor.js)
   cyOverlay();   // Sandevistan: tinte, líneas de vídeo, aviso y fallos de imagen (81-david.js)
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)

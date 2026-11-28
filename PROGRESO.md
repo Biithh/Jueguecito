@@ -1203,6 +1203,20 @@ bala `tracer` propia solo para él, capas), `08-personajes2.js` (las siluetas gu
 Puntos débiles: solo 2 rondas; la ficha de David no se ha retocado; el hackeo se pierde entre muchos números de daño;
 los fallos de imagen copian el lienzo (algo de coste); sin probar online ni en móvil.
 
+### Tronador (`tronador`, Thor) — 28-11-2026
+Código: `js/82-thor.js`. Ganchos: `07-ultis.js` (`lightningAt` llama a `tdStrike` si el que lanza es Tronador),
+`14-aspecto.js` (bala `hammer` → `drawTdHammer`, capas, `tdStormOverlay`). GIFs: `progreso/tronador/` (martillo, rayo, c, ulti).
+
+| Subapartado | R0 | R1 (final, propia) | Usuario |
+|---|---|---|---|
+| Mjolnir (relieve, mango de cuero, chispas alrededor, chispazo al volver a la mano) | 3 | 7 | pendiente |
+| Rayo del trueno (rayo grueso de 3 capas, hebras que tiemblan, destellos y chispas) | 3 | 8 | pendiente |
+| Rayos invocados (tormenta, C y mejora: destello, ramas por el suelo, quemadura con grietas) | 3 | 7,5 | pendiente |
+| Tormenta divina (pantalla oscura, nubes que pasan, relámpagos, Thor cargado) | 3 | 7,5 | pendiente |
+
+Puntos débiles: solo 1 ronda; las nubes se ven poco en mapas oscuros; la ficha (casco) no se ha retocado y se lee
+regular; los rayos de los demás personajes siguen con el dibujo común; sin probar online ni en móvil.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
