@@ -1134,7 +1134,7 @@ GIFs: `progreso/sonrisa/` (ataque, habilidad, segunda, ulti).
 | Súbditos (foco desde arriba, carita pintada en el suelo, máscara con ojos en espiral) | 4 | 7,5 | 7,5 | pendiente |
 | Sonrisa de oro (C: destello, aro y lunares dorados) | 3 | 7 | 7,5 | pendiente |
 | Forma verdadera (carita que se rompe, onda de miedo con «!», «¡JI-JI!», monstruo con dientes, viñeta) | 4 | 7,5 | 8,5 | pendiente |
-| Monstruo rehecho (28-11-2026, al usuario no le gustaba): sombrero puesto, cara larga de calavera inclinada hacia delante con cuencas y dientes separados, mangas con galones y manos huesudas | — | — | 8 | pendiente |
+| Monstruo rehecho (28-11-2026): solo se ve el sombrero (al usuario no le gustó la cara), levita, mangas con galones y manos huesudas | — | — | 8 | pendiente |
 | Zarpazos del monstruo (4 surcos dorados y granates, cortes en los mobs) | 4 | 7,5 | 8 | pendiente |
 | Pasiva (sonrisa completa: destello y aro rojo; si le tocan, se le caen lunares) | 3 | 6,5 | 7 | pendiente |
 

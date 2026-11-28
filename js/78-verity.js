@@ -170,20 +170,10 @@ HEROES.sonrisa = { head: '#facc15', suit: '#f1f5f9', line: '#6b5a2a', fist: '#fa
   },
   top(g) {
     const r = g.r, tf = g.o.trueForm;
-    if (tf) {   // monstruo: cara larga y esquelética que sale por debajo del ala, inclinada hacia delante
+    if (tf) {   // monstruo: levita blanca y el sombrero tapándole la cabeza
       hell(-r * 0.1, 0, r * 0.9, r * 1.02, 0, '#f1f5f9', '#64748b', 1.5);   // cuello de la levita (tapa la cabeza redonda)
       hpoly([[r * 0.15, -r * 0.22], [r * 0.75, 0], [r * 0.15, r * 0.22]], '#eab308', '#a16207', 1);   // corbata dorada
-      ctx.save(); const sg = ctx.createLinearGradient(r * 0.3, -r * 0.6, r * 1.6, r * 0.6); sg.addColorStop(0, '#ecc95e'); sg.addColorStop(1, '#a98327');
-      ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.5); ctx.bezierCurveTo(r * 1.0, -r * 0.72, r * 1.75, -r * 0.6, r * 2.0, -r * 0.12); ctx.quadraticCurveTo(r * 2.08, 0, r * 2.0, r * 0.12); ctx.bezierCurveTo(r * 1.75, r * 0.6, r * 1.0, r * 0.72, r * 0.3, r * 0.5); ctx.closePath();
-      ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = '#5a3f12'; ctx.lineWidth = 2; ctx.stroke();   // cráneo
-      for (const s of [-1, 1]) { hell(r * 1.35, s * r * 0.46, r * 0.3, r * 0.1, s * 0.15, 'rgba(90,63,18,.45)'); }   // mejillas hundidas
-      for (const s of [-1, 1]) { hell(r * 1.05, s * r * 0.26, r * 0.22, r * 0.17, s * 0.2, '#160c03', '#3b2a0c', 1); hcirc(r * 1.1, s * r * 0.24, 1.2, 'rgba(255,240,200,.35)'); }   // cuencas hundidas
-      for (const s of [-1, 1]) hell(r * 1.48, s * r * 0.07, r * 0.07, r * 0.04, 0, '#2a1a06');   // nariz
-      ctx.strokeStyle = '#3b2a0c'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(r * 1.25, 0, r * 0.62, -0.72, 0.72); ctx.stroke();   // labio
-      for (let k = -3.5; k <= 3.5; k++) { const t = k * 0.19, cx2 = r * 1.25 + Math.cos(t) * r * 0.68, cy2 = Math.sin(t) * r * 0.68; ctx.save(); ctx.translate(cx2, cy2); ctx.rotate(t); hrect(-r * 0.09, -r * 0.065, r * 0.2, r * 0.13, '#f8f5e8', '#3b2a0c', 0.8, 1.5); ctx.restore(); }   // dientes separados
-      ctx.restore();
-      lvHat(r, -r * 0.2, true);
-      ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(r * 0.85, 0, r * 0.2, r * 0.6, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.restore();   // sombra del ala sobre la cara
+      lvHat(r, r * 0.1, true);   // solo el sombrero: la cara del monstruo no se ve (lo pidió el usuario)
       return;
     }
     lvHat(r, -r * 0.5, false);
