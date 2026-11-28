@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -172,6 +172,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/80-gojo.js` | Infinito / Gojo (Rojo que repele, Azul con espirales e implosión, barrera Infinito con ondas, Vacío sin límites con espacio infinito, Púrpura hueco). Prefijo `gj` |
 | `js/81-david.js` | Cibernético / David Martínez (siluetas del Sandevistan, motas congeladas, líneas de vídeo y fallos de imagen, Sobrecarga con «CIBERPSICOSIS», subfusil con casquillos, hackeo). Prefijo `cy` |
 | `js/82-thor.js` | Tronador / Thor (Mjolnir con chispas, rayo del trueno de varias hebras, rayos con quemaduras, Tormenta divina con nubes y relámpagos). Prefijo `td` |
+| `js/83-ironman.js` | Armadura / Iron Man (repulsores con anillo de choque, micromisiles con humo y bola de fuego, Unirrayo con reactor, lente y aros de calor; retoca la ficha). Prefijo `ir` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 

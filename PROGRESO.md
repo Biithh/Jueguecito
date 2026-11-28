@@ -1217,6 +1217,22 @@ Código: `js/82-thor.js`. Ganchos: `07-ultis.js` (`lightningAt` llama a `tdStrik
 Puntos débiles: solo 1 ronda; las nubes se ven poco en mapas oscuros; la ficha (casco) no se ha retocado y se lee
 regular; los rayos de los demás personajes siguen con el dibujo común; sin probar online ni en móvil.
 
+### Armadura (`armadura`, Iron Man) — 28-11-2026
+Código: `js/83-ironman.js` (también retoca la ficha: palmas que brillan, hombreras doradas y reactor del pecho).
+Ganchos: `14-aspecto.js` (balas `plasma` y `missile` propias solo para él, `irBeamFx` en el rayo, capas).
+GIFs: `progreso/armadura/` (repulsor, misiles, c, ulti). Los GIF se grabaron antes de cambiar el humo de los misiles
+(ahora gris claro y más grande).
+
+| Subapartado | R0 | R1 (final, propia) | Usuario |
+|---|---|---|---|
+| Repulsores (palma, anillo de choque, rayo de luz, aro y chispas al chocar) | 3 | 7 | pendiente |
+| Micromisiles (misil rojo y dorado con llama, humo, bola de fuego) | 3 | 7 | pendiente |
+| Unirrayo (reactor que brilla, destello en lente, aros de calor, chispas y suelo quemado) | 4 | 7,5 | pendiente |
+| Ficha (reactor, hombreras, palmas) | 5 | 6,5 | pendiente |
+
+Puntos débiles: solo 1 ronda; el unirrayo sigue usando el rayo común por debajo; la C (Unirrayo corto, estilo
+`laser`) no se ha tocado; sin probar online ni en móvil.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

@@ -1852,6 +1852,7 @@ function drawBullet(b, cx, cy) {
     case 'sprout': drawJdSprout(b, x, y); break;   // brotes del Jardinero (63-jardinero.js)
     case 'ki':
     case 'plasma':
+      if (irOwn(b)) { drawIrRepulsor(b, x, y, a); break; }   // repulsor de Armadura (83-ironman.js)
       if (b.ard) { drawArBall(b, x, y); break; }
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -1979,6 +1980,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'missile':
       if (b.mk) { drawMkMissile(b, x, y, a); break; }
+      if (irOwn(b)) { drawIrMissile(b, x, y, a); break; }   // micromisil de Armadura
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = b.color || '#4ade80'; circle(-10, 0, 8); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2229,6 +2231,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
   drawThorGround(cx, cy);   // Tronador: quemaduras de los rayos
   drawDavidGround(cx, cy);   // Cibernético: inicio y fin del Sandevistan, casquillos
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
@@ -2397,6 +2400,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles
   drawThorAir(cx, cy);   // Tronador: rayo del trueno, Thor cargado
   drawDavidAir(cx, cy);   // Cibernético: fogonazos, casquillos, motas congeladas, hackeo
   drawGojoAir(cx, cy);   // Infinito: ondas de la barrera, escombros del azul, 無量空処
@@ -2647,6 +2651,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'paragon' && b.twin) pgHeatFx(P, b, cx, cy);
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora
