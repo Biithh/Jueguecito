@@ -1141,6 +1141,35 @@ Puntos débiles que quedan: solo 2 rondas completas con GIF (la regla pide 3) po
 monstruo queda un poco suelto detrás del cráneo; la C es discreta; la pasiva se lee más en el HUD que en la ficha; la
 inclinación de *Smooth Criminal* no se ha podido representar desde arriba; sin probar online ni en móvil.
 
+### Josuke (`josuke`, JoJo parte 4, con Crazy Diamond) — personaje nuevo, 28-11-2026
+Código: `js/79-josuke.js` (mecánicas, efectos y ficha). Alta en `02-personajes.js` (épico, daño, cuerpo a cuerpo, con
+pasiva), `03-mejoras.js` (3 mejoras y legendaria «Diamante irrompible»), `04-estado.js` (precio 6600 → épico),
+`06-combate.js` (`jsPunch`, `jsRushStart`), `07-ultis.js` (`jsRestore`), `09-evoluciones.js` (C «Bala restaurada»,
+evolución de habilidad «Remate demoledor», mejora de ulti «Arreglo total», `jsTick`), `16-animaciones.js`,
+`14-aspecto.js` (capas, tajo `jsfist`, bala `jsglass`). Sin voz (no hay clip aprobado).
+- Básico: Crazy Diamond aparece a un lado y pega; estrella rosa y chispas de diamante.
+- Habilidad «¡DORARARA!»: 1 s de puños (16 golpes de 7) y remate de 40 que lanza lejos.
+- C «Bala restaurada»: 5 trozos de cristal que persiguen y atraviesan.
+- Ulti «Restaurar»: cura un 50 % a los compañeros cercanos (a él un 15 %); los enemigos en 260 quedan encajados en
+  roca 2,5 s (aturdidos, 60 de golpe + 20 cada 0,5 s).
+- Pasiva: cada 5 s cura un 8 % al compañero herido más cercano (a él no, como en la serie).
+GIFs: `progreso/josuke/`.
+
+| Subapartado | R1 | R2 (final, propia) | Usuario |
+|---|---|---|---|
+| Ficha (tupé enorme, uniforme, chapas de corazón y paz) | 6,5 | 7 | pendiente |
+| Crazy Diamond (aparece, pega y se va con suavidad) | 4 | 8 | pendiente |
+| Básico (estela, estrella rosa, diamantes) | 6,5 | 7,5 | pendiente |
+| ¡DORARARA! (muchos puños, texto, remate con aro) | 6,5 | 8 | pendiente |
+| Bala restaurada (C) | 6 | 6,5 | pendiente |
+| Restaurar (onda con diamantes, cascotes que vuelven, mobs en roca que se desmorona, curas con corazón) | 7 | 8 | pendiente |
+| Pasiva (hilo de luz y corazón sobre el compañero) | — | 7 (sin probar con 2 jugadores) | pendiente |
+
+Puntos débiles que quedan: la cara de Josuke no se ve (el tupé la tapa entera desde arriba); la C es pequeña y poco
+vistosa; en la ulti el stand gigante tapa a Josuke; los números de daño de las rocas llenan mucho la pantalla; la
+pasiva y el online no se han probado con dos jugadores; los números (daño, cura, tiempos) son una propuesta mía
+parecida a otros épicos y conviene que el usuario los revise.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

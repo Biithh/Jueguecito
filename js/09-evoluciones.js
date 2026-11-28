@@ -291,6 +291,7 @@ Object.assign(EVO, {
   gunter: { sec: ['Deslizarse', 5, 'Se tira de barriga y resbala hacia delante arrollando a todos.', () => { H.charge(300 * (P.slidePow || 1), 45, '#e5e7eb', { sp: 760, stun: 0.6 }); P.guSlide = game.t; }], ab: ['Wenk wenk', 'Al deslizarse aturde a los que tiene cerca al llegar.', () => H.stun(120, 1, '#e5e7eb')] },
   lich: { sec: ['Caed', 7, 'Los enemigos de alrededor caen de rodillas: daño, 1,5 s aturdidos y te curas por cada uno.', () => lichCaed(300)], ab: ['Esqueletos', 'El pozo levanta 2 esqueletos que luchan por ti.', () => H.clones(2, 8)] },
   tron: { sec: ['Disco triple', 6, 'Tres discos de luz en abanico que atraviesan.', () => H.volley(3, 40, '#22d3ee', 'tdisc', 0.5, 850, { hitsLeft: 5, r: 11 })], ab: ['Estela corta', 'El salto de luz deja una pared de luz 3 s.', () => H.zone(P, 60, 60, 3, '#22d3ee')] },
+  josuke: { sec: ['Bala restaurada', 6, 'Lanzas 5 trozos de cristal que «vuelven a su sitio» buscando a los enemigos y los atraviesan.', () => jsShards()], ab: ['Remate demoledor', 'El último golpe de la ráfaga aturde 1 s.', () => { P.doraStun = true; }] },
   dio: { sec: ['¡WRYYY!', 7, 'Un grito que aturde y empuja a todos alrededor.', () => { coneHit(200, TAU, 40 * P.wDmg, 120, true).forEach(e => stun(e, 1)); diWryFx(P); }], ab: ['Cuchillos en círculo', 'También lanzas 8 cuchillos en todas direcciones.', () => H.ring(8, 20, '#e5e7eb', 'knife')] },
   zane: { sec: ['Shuriken gigante', 6, 'Un shuriken de hielo enorme que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'ice', 0, 600, { r: 20, hitsLeft: 99 })], ab: ['Niebla helada', 'La lluvia de shurikens deja niebla helada que frena.', () => H.zone(P, 150, 10, 4, '#e0f2fe', 0.8)] },
 });
@@ -323,6 +324,7 @@ const ULT_EXTRA = {
   sonrisa: ['Sonrisa aterradora', 'Al transformarte haces huir de miedo a todos los cercanos.', () => scareNear(450)],
   aura: ['Aura explosiva', 'Al encender el aura sueltas una explosión morada.', () => H.nova(220, 70, '#a855f7', 0.6)],
   tusk: ['Rotación perfecta', 'La rotación va con 6 uñas doradas más alrededor.', () => H.ring(6, 40, '#facc15', 'tnail')],
+  josuke: ['Arreglo total', 'La ulti también te cura a ti un 30 % más.', () => H.heal(0.3)],
   thanos: ['Puño cósmico', 'El chasquido empieza con una onda del guantelete.', () => H.nova(260, 80, '#a855f7', 1)],
 };
 const EVO_TIER = {};   // las que estaban como evolución siguen siéndolo; el resto pasan a ser mejoras únicas
@@ -569,6 +571,7 @@ function newCharsTick(dt) {
   else if (id === 'tron') { P.ltT = (P.ltT || 0) - dt; if (P.ltT <= 0) { P.ltT = 0.15; const tr = zones.filter(z => z.o === P && z.type === 'ltrail'); if (tr.length) for (const e of enemies) { if (e.dead) continue; for (const z of tr) if (d2(e.x, e.y, z.x, z.y) < (e.r + 16) ** 2) { damageEnemy(e, 28 * P.wDmg); break; } } } }
   if (P.za > 0) P.za -= dt;
   if (P.titan > 0) { P.titan -= dt; if (P.titan <= 0) { P.titan = 0; burst(P.x, P.y, '#e5e7eb', 26, 260, 6); addText(P.x, P.y - 50, 'Vuelves a ser humano', '#e5e7eb', 14, true, 1); } }
+  if (id === 'josuke') jsTick(dt);
   if (id === 'doraemon') { drPocketTick(dt); if (P.copter > 0) P.copter -= dt; }
   if (id === 'claude' && P.think > 0) { P.think -= dt; P.thinkT = (P.thinkT || 0) - dt; if (P.thinkT <= 0) { P.thinkT = 0.5; healAround(P.x, P.y, 350, 2, null); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 350 * 350) Q.bDmg = Math.max(Q.bDmg || 0, 0.6); } }
   if (id === 'chatgpt' && P.voice > 0) { P.voice -= dt; P.voiceT -= dt; if (P.voiceT <= 0) { P.voiceT = 0.6; const R = 200 * (P.voiceBig || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 28 * P.wDmg); stun(e, 0.35); } } }   // las ondas las dibuja 55-chatgpt.js

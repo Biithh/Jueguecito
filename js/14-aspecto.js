@@ -1476,6 +1476,7 @@ function drawWeapFx(fx, s, x, y, f) {
     ctx.globalAlpha *= 0.5; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
     return true;
   }
+  if (fx === 'jsfist') return jsFistSlash(s, x, y, f, R, fl);   // Josuke (79-josuke.js)
   if (fx === 'lvclaw') return lvClawSlash(s, x, y, f, R, fl);   // Lord Sonrisa (78-verity.js)
   if (fx === 'kaiju') {   // zarpazo enorme: tres surcos gruesos con brillo naranja
     ctx.globalAlpha = 1 - f;
@@ -1919,6 +1920,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = b.color; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(-R * 1.8, 0); ctx.quadraticCurveTo(-R * 0.4, -R, R * 0.4, -R * 0.9); ctx.arc(R * 0.2, 0, R, -1.2, 1.2); ctx.quadraticCurveTo(-R * 0.4, R, -R * 1.8, 0); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(R * 0.3, -R * 0.35, R * 0.3); ctx.fill(); ctx.restore(); break;
     }
+    case 'jsglass': drawJsGlass(b, x, y, a); break;   // Bala restaurada de Josuke
     case 'cbwave': drawCbWave(b, x, y, a); break;
     case 'ibomb': { ctx.fillStyle = '#111827'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fde047'; circle(x + b.r * 0.6, y - b.r * 0.8, 2 + Math.random() * 1.5); ctx.fill(); break; }
     case 'tnail': {   // uña que gira como una bala (dorada en la rotación)
@@ -2229,6 +2231,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
@@ -2393,6 +2396,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawJosukeAir(cx, cy);   // Josuke: golpes, diamantes, rocas, curas, textos
   drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!

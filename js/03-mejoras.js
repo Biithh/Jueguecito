@@ -132,6 +132,7 @@ const LEGENDARY = {
   gunter:      { id: 'leg', name: 'Señor del mal', desc: 'ORGALORG dura 8 s más y, al transformarte, todos los enemigos de la pantalla quedan aturdidos 3 s.', apply: () => { P.orgaLong = 8; P.orgaStun = true; } },
   lich:        { id: 'leg', name: 'El fin de toda vida', desc: 'Cada enemigo que muere cerca de ti te cura 3 de vida y la Bomba del Champiñón quita la mitad de la vida.', apply: () => { P.lichFeed = true; P.fallHalf = true; } },
   tron:        { id: 'leg', name: 'Usuario', desc: 'La pared de luz de la moto dura el triple y tu disco rebota entre 4 enemigos.', apply: () => { P.trailLong = 3; P.discBounce = true; } },
+  josuke:      { id: 'leg', name: 'Diamante irrompible', desc: '+40 % de daño y la ráfaga de puñetazos dura el doble.', apply: () => { P.wDmg += 0.4; P.doraLong = (P.doraLong || 1) + 1; } },
   dio:         { id: 'leg', name: 'El Mundo: réquiem', desc: 'El tiempo parado dura 3 s más y, mientras está parado, haces el triple de daño.', apply: () => { P.zaLong = 3; P.zaPow = true; } },
   doraemon:    { id: 'leg', name: 'Bolsillo sin fondo', desc: 'El bolsillo mágico dura 4 s más y saca inventos el doble de rápido.', apply: () => { P.pocketLong = 4; P.pocketFast = 2; } },
   claude:      { id: 'leg', name: 'Constitución', desc: 'Las herramientas se recargan el doble de rápido y cada herramienta que usas también cura al equipo un 10 %.', apply: () => { P.abCdMult *= 0.5; P.toolHeal = true; } },
@@ -428,6 +429,11 @@ Object.assign(PERKS, {
     { id: 'roca', name: 'Roca maciza', max: 3, desc: '+60 de vida máxima.', apply: () => { P.maxHp += 60; P.hp += 60; } },
     { id: 'pisa', name: 'Pisotón gigante', max: 2, desc: 'El pisotón es un 35 % más grande.', apply: () => { P.stompR = (P.stompR || 1) + 0.35; } },
     { id: 'golemitas', name: 'Más golemitas', max: 1, desc: 'Salen 3 golemitas en vez de 2.', apply: () => { P.moreGolems = 1; } },
+  ],
+  josuke: [
+    { id: 'dora', name: 'DORA DORA', max: 2, desc: '+20 % de velocidad de ataque.', apply: () => { P.rateMult += 0.2; } },
+    { id: 'rafaga', name: 'Ráfaga larga', max: 2, desc: 'La ráfaga de puñetazos dura un 50 % más.', apply: () => { P.doraLong = (P.doraLong || 1) + 0.5; } },
+    { id: 'arreglo', name: 'Arreglo a fondo', max: 2, desc: 'Las curas de Crazy Diamond curan un 50 % más.', apply: () => { P.fixPow = (P.fixPow || 1) + 0.5; } },
   ],
   doraemon: [
     { id: 'canon', name: 'Cañón potente', max: 3, desc: '+25 % de daño del cañón de aire.', apply: () => { P.wDmg += 0.25; } },
