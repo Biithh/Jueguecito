@@ -2148,12 +2148,8 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#fb923c'; circle(x, y + wob * 0.3, b.r); ctx.fill(); ctx.fillStyle = '#fef08a'; circle(x, y + wob * 0.3, b.r * 0.5); ctx.fill();
       ctx.restore(); break;
     }
-    case 'redorb': {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = 'rgba(239,68,68,.35)'; circle(x, y, b.r * 2); ctx.fill(); ctx.fillStyle = '#ef4444'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fee2e2'; circle(x, y, b.r * 0.45); ctx.fill();
-      ctx.strokeStyle = 'rgba(252,165,165,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.5, game.t * 10, game.t * 10 + 3); ctx.stroke();
-      ctx.restore(); break;
-    }
+    case 'redorb': drawGjRed(b, x, y, a); break;   // Rojo de Infinito (80-gojo.js)
+    case 'gjpurple': drawGjPurple(b, x, y, a); break;
     case 'boomerang': if (P && P.c.id === 'sombra') { drawBatarang(b, x, y); break; } drawBoomerangShape(x, y, b.r, b.rot); break;
     case 'spear': {   // la aguja blanca con su hilo fino hasta Espina (se ve que la lanza y la recoge)
       const own = b.o || P; if (own && own.c && own.c.id === 'espina') { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.quadraticCurveTo((own.x - (b.x - x) + x) / 2 + Math.sin(game.t * 9) * 6, (own.y - (b.y - y) + y) / 2, x, y); ctx.stroke(); ctx.restore(); }
@@ -2238,6 +2234,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
@@ -2403,6 +2400,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawGojoAir(cx, cy);   // Infinito: ondas de la barrera, escombros del azul, 無量空処
   drawJosukeAir(cx, cy);   // Josuke: golpes, diamantes, rocas, curas, textos
   drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
@@ -2520,13 +2518,7 @@ function render() {
 function drawOrder() { return players.filter(q => q !== me && !q.dead).concat(me && !me.dead ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
-  if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) {   // barrera infinita
-    const x = P.x - cx, y = P.y - cy, R = P.r + 34, f = P.inf / (P.infMax || 100);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = (P.infHit > 0 ? 0.55 : 0.18) * (0.5 + f * 0.5); ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 2;
-    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, R - k * 5, game.t * (1 + k) + k, game.t * (1 + k) + k + 4.5); ctx.stroke(); }
-    ctx.restore();
-  }
+  if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) gjBarrier(P, P.x - cx, P.y - cy);   // barrera Infinito (80-gojo.js)
   if (P.giga && !P.dead) {   // taladro gigante
     const L = 380 + Math.min(P.spiralInf ? 600 : 300, (P.spiral || 0) * 0.6), W = 110 + Math.min(120, (P.spiral || 0) * 0.15);
     ctx.save(); ctx.translate(P.x - cx, P.y - cy); ctx.rotate(P.angle);

@@ -159,7 +159,7 @@ const EVO = {
     ult: ['Mundo detenido', 'Al parar el tiempo curas un 20 % y pegas un 50 % más 6 s.', () => { H.heal(0.2); H.buff('Dmg', 6); }] },
   infinito: { sec: ['Rojo inverso', 7, 'Una bola roja que repele y aplasta todo lo que toca.', () => H.volley(1, 200, '#ef4444', 'redorb', 0, 800, { r: 18, hitsLeft: 99, knock: 120 })],
     ab: ['Azul doble', 'El azul atrae también a los enemigos de donde apuntas.', () => H.pull(H.aim(400), 200, 0.8)],
-    ult: ['Púrpura hueco', 'Juntas el azul y el rojo y disparas una bola púrpura enorme que borra todo lo que encuentra a su paso.', () => { H.volley(1, 600, '#a855f7', 'hadou', 0, 560, { r: 46, hitsLeft: 9999, life: 2.2 }); game.flash = 0.3; game.shake = 14; H.say('Púrpura hueco', '#c084fc'); }, 'alt'] },
+    ult: ['Púrpura hueco', 'Juntas el azul y el rojo y disparas una bola púrpura enorme que borra todo lo que encuentra a su paso.', () => { H.volley(1, 600, '#a855f7', 'gjpurple', 0, 560, { r: 46, hitsLeft: 9999, life: 2.2 }); game.flash = 0.3; game.shake = 14; H.say('Púrpura hueco', '#c084fc'); }, 'alt'] },
   respiro: { sec: ['Danza del dios del fuego', 7, '10 tajos de fuego en todas direcciones.', () => H.ring(10, 50, '#f97316', 'fire')],
     ab: ['Gota de lluvia', 'La danza del agua te lleva de un salto donde apuntas cortando.', () => H.dash(250, 60, '#38bdf8')],
     ult: ['Hinokami Kagura', 'El dragón de agua te envuelve en fuego 8 s: más daño y quemas a los cercanos.', () => { H.buff('Dmg', 8, 'Hinokami Kagura'); H.zone(P, 150, 60, 8, '#f97316', 0, true); }] },

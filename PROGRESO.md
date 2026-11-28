@@ -1171,6 +1171,23 @@ vistosa; en la ulti el stand gigante tapa a Josuke; los números de daño de las
 pasiva y el online no se han probado con dos jugadores; los números (daño, cura, tiempos) son una propuesta mía
 parecida a otros épicos y conviene que el usuario los revise.
 
+### Infinito (`infinito`, Gojo Satoru) — 28-11-2026
+Código: `js/80-gojo.js`. Ganchos: `13-mapas.js` (`drawZone`: dominio `void` → `gjVoid`, zona `blue` → `gjBlue`),
+`14-aspecto.js` (barrera → `gjBarrier`, bala `redorb` → `drawGjRed`, bala nueva `gjpurple`, capas), `09-evoluciones.js`
+(Púrpura hueco con estilo `gjpurple` en vez de `hadou`). GIFs: `progreso/infinito/` (rojo, azul, barrera, ulti, purpura).
+
+| Subapartado | R0 | R1 | R2 (final, propia) | Usuario |
+|---|---|---|---|---|
+| Rojo (básico y C: esfera que gira, anillos que empujan, onda al chocar) | 4 | 7 | 7 | pendiente |
+| Azul (espirales, centro negro con horizonte, escombros hacia dentro, implosión) | 3 | 8 | 8 | pendiente |
+| Barrera Infinito (reflejos, ondas donde frena a los mobs, rotura en cristal y vuelta) | 4 | 7,5 | 7,5 | pendiente |
+| Vacío sin límites (espacio con nebulosa y 2 capas de estrellas, 無量空処, información que cae sobre los mobs, borde de luz) | 4 | 8,5 | 8,5 | pendiente |
+| Púrpura hueco (esfera de luz con el rojo y el azul dentro, surco de vacío, 虚式「茈」) | 4 | 6 | 8,5 | pendiente |
+
+Puntos débiles: solo 2 rondas; el Rojo es pequeño a escala normal; la ficha de Gojo no se ha retocado; los mobs
+paralizados en el dominio parpadean en blanco por el daño (sistema común) y se confunde con el efecto de
+«información»; sin probar online ni en móvil.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
