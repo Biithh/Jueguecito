@@ -2158,6 +2158,7 @@ function drawBullet(b, cx, cy) {
     case 'fire':
       ctx.fillStyle = '#f97316'; circle(x, y, b.r * 1.3); ctx.fill();
       ctx.fillStyle = '#fde047'; circle(x, y, b.r * 0.6); ctx.fill(); break;
+    case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }   // las demás trazadoras siguen al dibujo común
     default:
       ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.4; ctx.lineCap = 'round';
       ctx.globalAlpha = 0.45;
@@ -2234,6 +2235,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawDavidGround(cx, cy);   // Cibernético: inicio y fin del Sandevistan, casquillos
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
@@ -2327,7 +2329,7 @@ function render() {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fa; ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(132,204,22,.5)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(gh.x - cx, gh.y - cy); ctx.lineTo(gh.x2 - cx, gh.y2 - cy); ctx.stroke();
       ctx.strokeStyle = '#ecfccb'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
-    } else if (gh.hue !== undefined) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fa * 0.5; ctx.fillStyle = `hsl(${gh.hue},90%,60%)`; circle(gh.x - cx, gh.y - cy, (gh.o || P).r + 2); ctx.fill(); ctx.restore(); }
+    } else if (gh.hue !== undefined) cyGhost(gh, cx, cy, fa);   // silueta del Sandevistan (81-david.js)
     else { ctx.globalAlpha = fa * 0.45; drawAvatar((gh.o || P).c, gh.x - cx, gh.y - cy, gh.a, { t: game.t }); ctx.globalAlpha = 1; }
   }
   // aliados de la Grieta
@@ -2400,6 +2402,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawDavidAir(cx, cy);   // Cibernético: fogonazos, casquillos, motas congeladas, hackeo
   drawGojoAir(cx, cy);   // Infinito: ondas de la barrera, escombros del azul, 無量空処
   drawJosukeAir(cx, cy);   // Josuke: golpes, diamantes, rocas, curas, textos
   drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
@@ -2474,7 +2477,7 @@ function render() {
     g.addColorStop(0, `rgba(5,7,20,${0.25 * nk})`); g.addColorStop(1, `rgba(5,7,20,${0.85 * nk})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
-  if (players.some(q => q.sande > 0 && !q.dead)) { ctx.globalAlpha = 0.1; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  cyOverlay();   // Sandevistan: tinte, líneas de vídeo, aviso y fallos de imagen (81-david.js)
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)
   hcTimeOverlay(cx, cy);   // Tiempo detenido del Hechicero (64-hechicero.js)

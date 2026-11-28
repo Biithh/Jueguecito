@@ -1188,6 +1188,21 @@ Puntos débiles: solo 2 rondas; el Rojo es pequeño a escala normal; la ficha de
 paralizados en el dominio parpadean en blanco por el daño (sistema común) y se confunde con el efecto de
 «información»; sin probar online ni en móvil.
 
+### Cibernético (`cibernetico`, David Martínez de Cyberpunk: Edgerunners) — 28-11-2026
+Código: `js/81-david.js`. Ganchos: `14-aspecto.js` (siluetas `ghosts` con `hue` → `cyGhost`, tinte verde → `cyOverlay`,
+bala `tracer` propia solo para él, capas), `08-personajes2.js` (las siluetas guardan jugador y si es la ulti),
+`09-evoluciones.js` (la C lanza `cyHackFx`). GIFs: `progreso/cibernetico/` (sandevistan, ulti, hackeo, disparo).
+
+| Subapartado | R0 | R1 | R2 (final, propia) | Usuario |
+|---|---|---|---|---|
+| Subfusil (fogonazo, casquillos, trazadora que se desdobla en colores con el implante, chispas al chocar) | 4 | 7 | 7 | pendiente |
+| Sandevistan (siluetas de David en verde y cian, motas congeladas, líneas de vídeo, aberración, fallo de imagen y «SANDEVISTAN») | 3 | 6,5 | 8,5 | pendiente |
+| Sobrecarga (lo mismo en magenta y rojo, «⚠ CIBERPSICOSIS ⚠», fallos de imagen de vez en cuando) | 3 | 6,5 | 8,5 | pendiente |
+| Hackeo rápido (retícula, línea de datos y «HACKEADO») | 3 | 7 | 7 | pendiente |
+
+Puntos débiles: solo 2 rondas; la ficha de David no se ha retocado; el hackeo se pierde entre muchos números de daño;
+los fallos de imagen copian el lienzo (algo de coste); sin probar online ni en móvil.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

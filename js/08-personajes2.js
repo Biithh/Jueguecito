@@ -247,7 +247,7 @@ function updateCharExtras(dt) {
   }
   if (P.sande > 0) {   // implante: estelas de colores
     P.sande -= dt; P.ghostT = (P.ghostT || 0) - dt;
-    if (P.ghostT <= 0) { P.ghostT = 0.05; ghosts.push({ x: P.x, y: P.y, a: P.angle, t: 0, life: 0.45, hue: (game.t * 400) % 360 }); }
+    if (P.ghostT <= 0) { P.ghostT = 0.05; ghosts.push({ x: P.x, y: P.y, a: P.angle, t: 0, life: 0.45, hue: (game.t * 400) % 360, o: P, ult: P.fury > 0 }); }
   }
   if (P.giant > 0) P.giant -= dt;
   if (P.barrage) {   // ráfaga del espíritu
