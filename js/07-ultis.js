@@ -140,7 +140,7 @@ function useUlt() {
     rings.push({ x: P.x, y: P.y, r: 0, max: 320, t: 0, life: 0.6, color: '#dc2626' }); sfx('boom'); sfx('nuke');
   } else if (id === 'aura') {
     P.auraInf = 10; P.aura = 100; banner('¡AURA INFINITA!', ''); game.flash = 0.2;
-    for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 300 - k * 70, t: 0, life: 0.6 + k * 0.1, color: k === 1 ? '#f8fafc' : '#a855f7' }); sfx('jackpot');
+    sfx('jackpot');   // el estallido y el corro de llamas los dibuja 77-caballaura.js
   } else if (id === 'furia') {
     const a = P.angle;
     for (let i = 0; i < 9; i++) { const x = P.x + Math.cos(a) * (80 + i * 70), y = P.y + Math.sin(a) * (80 + i * 70); markers.push({ x, y, t: 0, life: 0.5 + i * 0.12, r: 70, color: '#a78bfa', coin: false }); later(0.5 + i * 0.12, () => { explosionAt(x, y, 160 * P.wDmg, 110, '#a78bfa'); }); }

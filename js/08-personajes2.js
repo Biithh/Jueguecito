@@ -600,21 +600,19 @@ function hoofHit() {   // meleeSwing ya ha comprobado y puesto la espera; aquí 
   const range = c.reach * P.reachMult, hits = coneHit(range, c.arc, c.dmg * P.wDmg, c.knock, false);
   P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.2, style: 'punch', fx: 'hoof', flip: P.swing, follow: true });
   if (hits.length) gainAura(1.5 * hits.length);
-  if (inf || (P.aura || 0) >= 80) bulletOut(P.x + Math.cos(P.angle) * 24, P.y + Math.sin(P.angle) * 24, P.angle, 700, c.dmg * (inf ? 1.4 : 0.8) * P.wDmg, { life: 0.5, hitsLeft: 4, r: inf ? 16 : 11, color: '#a855f7', knock: 14, style: 'hadou' });
+  cbHoof(hits);
+  if (inf || (P.aura || 0) >= 80) bulletOut(P.x + Math.cos(P.angle) * 24, P.y + Math.sin(P.angle) * 24, P.angle, 700, c.dmg * (inf ? 1.4 : 0.8) * P.wDmg, { life: 0.5, hitsLeft: 4, r: inf ? 16 : 11, color: '#a855f7', knock: 14, style: 'cbwave' });
   stats.shots++; P.recoil = 1; sfx('punch');
   return true;
 }
 function gainAura(v) {
   const before = P.aura || 0; P.aura = Math.min(100, before + v * (P.auraFast || 1));
-  if (Math.floor(before / 25) < Math.floor(P.aura / 25)) addText(P.x, P.y - 50, `+${Math.floor(P.aura / 25) * 25} AURA`, '#e9d5ff', 15, true, 0.9);
 }
 function auraPose() {
   P.pose = 0.8; gainAura(30);
   const R = 200 * (P.poseBig || 1);
   coneHit(R, TAU, 45 * P.wDmg, 140, true).forEach(e => stun(e, 1.2));
-  for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: R - k * 40, t: 0, life: 0.5 + k * 0.1, color: k === 1 ? '#f8fafc' : '#c084fc' });
-  for (let k = 0; k < 24; k++) { const a = k * TAU / 24; particles.push({ x: P.x, y: P.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, t: 0, life: 0.45, color: k % 2 ? '#e9d5ff' : '#a855f7', size: 4 }); }
-  addText(P.x, P.y - 56, '✦ AURA ✦', '#f5d0fe', 22, true, 1); game.shake = Math.max(game.shake, 6); sfx('jackpot');
+  game.shake = Math.max(game.shake, 6); sfx('jackpot');
 }
 // ---- Tusk: 4 actos que evolucionan durante la partida
 const ACTS = [0, 80, 250, 500];   // enemigos eliminados para llegar a cada acto

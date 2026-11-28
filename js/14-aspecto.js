@@ -785,23 +785,6 @@ Object.assign(HEROES, {
       const sp = 0.5 + gr * 0.5 + (tf ? 0.2 : 0), mr = r * 0.62;   // la sonrisa: cuanto más tiempo sin que le toquen, más ancha
       ctx.fillStyle = tf || gr > 0.6 ? '#3b0a0a' : 'rgba(0,0,0,0)'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(r * 0.18, 0, mr, -sp, sp); if (tf || gr > 0.6) { ctx.arc(r * 0.18, 0, mr * 0.6, sp, -sp, true); ctx.closePath(); ctx.fill(); } ctx.stroke();
       if (tf || gr > 0.6) { ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.2; for (let a = -sp + 0.12; a < sp; a += 0.2) { ctx.beginPath(); ctx.moveTo(r * 0.18 + Math.cos(a) * mr, Math.sin(a) * mr); ctx.lineTo(r * 0.18 + Math.cos(a) * mr * 0.78, Math.sin(a) * mr * 0.78); ctx.stroke(); } } } },
-  aura: { head: '#8b5a2b', suit: '#111827', line: '#3f2a14', fist: '#292524',   // hombre caballo con gafas de sol, cadena de oro y aura morada
-    back(g) { const r = g.r, au = (g.o.aura || 0) / 100, inf = g.o.auraInf;
-      if (au > 0.15 || inf || g.o.pose) { const R = r * (1.5 + au * 0.9 + (inf ? 0.8 : 0)), fl = Math.sin(g.t * 12) * 0.08;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, R * (1 + fl)); gl.addColorStop(0, `rgba(192,132,252,${0.25 + au * 0.35})`); gl.addColorStop(0.7, `rgba(168,85,247,${0.1 + au * 0.2})`); gl.addColorStop(1, 'rgba(126,34,206,0)'); ctx.fillStyle = gl; circle(0, 0, R * (1 + fl)); ctx.fill();
-        for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + g.t * 1.5, L = R * (0.85 + 0.15 * Math.sin(g.t * 9 + k)); hpoly([[Math.cos(a - 0.2) * r, Math.sin(a - 0.2) * r], [Math.cos(a) * L, Math.sin(a) * L], [Math.cos(a + 0.2) * r, Math.sin(a + 0.2) * r]], `rgba(233,213,255,${0.12 + au * 0.2})`); }
-        ctx.restore(); } },
-    weapon(g) { const r = g.r, sw = g.swing || 1, b = g.rc * 7, pose = g.o.pose;
-      if (pose) { hhand(2, -r * 1.25, '#292524', '#0c0a09', 5); hhand(10, r * 1.15, '#292524', '#0c0a09', 5); }   // pose: brazos abiertos
-      else for (const s2 of [-1, 1]) hhand(10 + (s2 === sw ? b * 2 : 0), s2 * r * 0.72, '#292524', '#0c0a09', 5);
-      ctx.strokeStyle = '#a16207'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-r * 0.05, 0, r * 1.12, -1.25, 1.25); ctx.stroke(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.6; ctx.setLineDash([3, 1.5]); ctx.stroke(); ctx.setLineDash([]); hcirc(r * 1.07, 0, 3.6, '#fde047', '#a16207', 1.2); },
-    top(g) { const r = g.r;
-      for (let k = 0; k < 6; k++) { const xx = -r * 1.05 + k * r * 0.22; hell(xx, Math.sin(g.t * 5 + k) * 1.2, r * 0.16, r * 0.13, 0, '#1c1917'); }   // crin
-      for (const s2 of [-1, 1]) hpoly([[r * 0.05, s2 * r * 0.28], [-r * 0.35, s2 * r * 0.5], [-r * 0.12, s2 * r * 0.12]], '#6b4423', '#3f2a14', 1);   // orejas puntiagudas
-      hell(r * 0.9, 0, r * 0.75, r * 0.5, 0, '#8b5a2b', '#3f2a14', 2); hell(r * 1.35, 0, r * 0.32, r * 0.42, 0, '#6b4423');   // hocico
-      hrect(r * 0.3, -r * 0.08, r * 1.1, r * 0.16, '#f5f5f4'); for (const s2 of [-1, 1]) hell(r * 1.45, s2 * r * 0.2, 2.5, 1.6, 0, '#1c1917'); },
-    face(g) { const r = g.r; hrect(r * 0.3, -r * 0.62, r * 0.32, r * 1.24, '#0b0b0b', '#000', 1, 2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hrect(r * 0.36, -r * 0.55, 3, r * 0.3, 'rgba(255,255,255,.35)'); ctx.restore();
-      if (g.o.pose && Math.floor(g.t * 8) % 2) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; const sx = r * 0.5, sy = -r * 0.5; ctx.beginPath(); ctx.moveTo(sx - 5, sy); ctx.lineTo(sx + 5, sy); ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy + 5); ctx.stroke(); } } },
   subdito: { head: '#e0b48a', suit: '#475569', line: '#7c4a2d',   // humano hipnotizado con una sonrisa amarilla pintada en la cara
     weapon(g) { const b = g.rc * 5; hhand(9 - b, g.r * 0.7, '#e0b48a', '#7c4a2d', 3.5); hhand(9, -g.r * 0.7, '#e0b48a', '#7c4a2d', 3.5); },
     top(g) { hair(g.r, '#3f2a14', 0.85); },
@@ -1352,7 +1335,7 @@ function drawPlayer(cx, cy) {
   ctx.fillStyle = 'rgba(0,0,0,.4)';
   ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
   if (P.fury > 0) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 12); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 10); ctx.fill(); ctx.globalAlpha = 1; }
-  if (P.aura > 0) { ctx.globalAlpha = 0.18 + 0.08 * Math.sin(game.t * 5); ctx.fillStyle = '#4ade80'; circle(x, y, P.r + 7); ctx.fill(); ctx.globalAlpha = 1; }
+  if (P.aura > 0 && c.id !== 'aura') { ctx.globalAlpha = 0.18 + 0.08 * Math.sin(game.t * 5); ctx.fillStyle = '#4ade80'; circle(x, y, P.r + 7); ctx.fill(); ctx.globalAlpha = 1; }
   if (P.boost > 0 || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
     ctx.strokeStyle = P.boost > 0 ? 'rgba(250,204,21,.7)' : 'rgba(250,204,21,.3)'; ctx.lineWidth = 2;
     for (let i = -1; i <= 1; i++) {
@@ -1589,14 +1572,7 @@ function drawWeapFx(fx, s, x, y, f) {
     }
     return true;
   }
-  if (fx === 'hoof') {   // casco de caballo: puñetazo con herradura y onda morada
-    const ext = f < 0.35 ? f / 0.35 : 1 - (f - 0.35) / 0.65, L = R * 0.85 * ext + 10, oy = 8 * fl;
-    ctx.translate(x, y); ctx.rotate(s.ang); ctx.globalAlpha = 1;
-    ctx.strokeStyle = '#111827'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(6, oy); ctx.lineTo(L, oy * 0.4); ctx.stroke();
-    hell(L + 3, oy * 0.4, 8, 7, 0, '#292524', '#0c0a09', 1.5); ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(L + 3, oy * 0.4, 5, -1.9, 1.9); ctx.stroke();
-    if (f > 0.25) { const q = (f - 0.25) / 0.75; ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(R * 0.85, 0, 8 + q * 26, -1.3, 1.3); ctx.stroke(); }
-    return true;
-  }
+  if (fx === 'hoof') return cbHoofSlash(s, x, y, f, R, fl);   // Caballaura (77-caballaura.js)
   // ---- alienígenas del reloj
   if (fx === 'speed') {   // supervelocidad: varias estelas azules superpuestas
     ctx.globalAlpha = 1 - f;
@@ -1959,6 +1935,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = b.color; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(-R * 1.8, 0); ctx.quadraticCurveTo(-R * 0.4, -R, R * 0.4, -R * 0.9); ctx.arc(R * 0.2, 0, R, -1.2, 1.2); ctx.quadraticCurveTo(-R * 0.4, R, -R * 1.8, 0); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(R * 0.3, -R * 0.35, R * 0.3); ctx.fill(); ctx.restore(); break;
     }
+    case 'cbwave': drawCbWave(b, x, y, a); break;
     case 'ibomb': { ctx.fillStyle = '#111827'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fde047'; circle(x + b.r * 0.6, y - b.r * 0.8, 2 + Math.random() * 1.5); ctx.fill(); break; }
     case 'tnail': {   // uña que gira como una bala (dorada en la rotación)
       const R = b.r * (b.gold ? 1.3 : 1.6), sp = game.t * 60;
@@ -2272,6 +2249,7 @@ function render() {
   drawGolemGround(cx, cy);   // Gólem: pilares de piedra
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
+  drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2434,6 +2412,7 @@ function render() {
   drawGarrasAir(cx, cy);   // Garras: marcas de 3 garras, siluetas, rugido
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
+  drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
   drawThanosAir(cx, cy);   // Thanos: poderes de las gemas, ceniza del chasquido
@@ -2510,6 +2489,7 @@ function render() {
   diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)
   hcTimeOverlay(cx, cy);   // Tiempo detenido del Hechicero (64-hechicero.js)
   gwRageOverlay();   // Frenesí de Garras (71-garras.js)
+  cbOverlay();   // pose y ulti de Caballaura (77-caballaura.js)
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»

@@ -1095,6 +1095,30 @@ escala de juego es discreta.
   como mejoras** (`03-mejoras.js`, `g_poder`… → `thanosGive` en `76-thanos.js`), al subir de nivel o en el Banco de
   mejoras.
 
+### Caballaura (`aura`, The Aura Farmer de Horror Skunx) — 28-11-2026
+Código: `js/77-caballaura.js` (ficha nueva + efectos, motor `RFX`). Ganchos: `08-personajes2.js` (`hoofHit` → `cbHoof`,
+ondas con estilo `cbwave`, sin aros planos en la pose ni texto en `gainAura`), `07-ultis.js` (sin aros planos),
+`09-evoluciones.js` (la C usa `cbwave`), `14-aspecto.js` (capas suelo/aire, `cbOverlay`, bala `cbwave`, tajo `hoof`;
+el halo verde de «Piel radiactiva» ya no sale en Caballaura). Referencias del usuario: caballo marrón con tupé, gafas de
+aviador doradas, sonrisa, traje azul con hombreras, camisa roja de lunares y cadena de oro.
+GIFs: `progreso/aura/` (ataque, habilidad, segunda, ulti).
+
+| Subapartado | R0 | R1 | R2 | R3 (final, propia) | Usuario |
+|---|---|---|---|---|---|
+| Ficha | 4 | 6,5 | 7,5 | 8 | pendiente |
+| Cascos (básico: estela, herradura, líneas de impacto) | 4 | 6 | 6,5 | 7,5 | pendiente |
+| Pose épica (foco, llamas, flashes de cámara, onda al radio real, «+1000 AURA», viñeta) | 3 | 7 | 8,5 | 8,5 | pendiente |
+| Ráfaga de aura (C) y ondas con aura alta (medias lunas de fuego) | 3 | 5 | 6,5 | 8 | pendiente |
+| Aura infinita (estallido, suelo, corro de llamas en el radio de daño 150, chispazos, mobs ardiendo) | 3 | 6,5 | 8,5 | 8,5 | pendiente |
+| Pasiva (llamas según el aura, aviso cada 25, chispas doradas al posar) | 3 | 7 | 7,5 | 8 | pendiente |
+| Rendimiento | — | — | — | 9 (16 mobs: 21 → 29 ms con la ulti) | — |
+
+Puntos débiles que quedan: el puñetazo con el mob pegado se ve poco (la estela queda debajo del mob); el tupé y las
+gafas a tamaño normal se leen pero no tanto como en la referencia; la sonrisa de dientes casi no se ve desde arriba; la
+ulti no tiene final propio más allá de un aro que se cierra; no se ha probado con dos navegadores (online) ni en móvil.
+Propuesta (no aplicada): el aura de Caballaura también cuenta como «Piel radiactiva» en `11-bucle.js` (los que le tocan
+reciben `aura × 0,25` cada 0,25 s). Parece accidental; no se ha tocado.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
