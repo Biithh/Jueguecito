@@ -24,7 +24,7 @@ const ANIMS = {
   blaster: [null, 'power', null], proyector: [null, null, 'throw'], impostor: ['vanish', null, null], isaac: ['plant', null, null], thanos: ['force', 'snap', null],
   angel: [null, 'power', null], medico: ['slash', null, null], ingeniero: ['plant', 'plant', 'throw'], ritmo: [null, 'stomp', null], escudera: [null, 'roar', null],
   bola: [null, 'plant', null], estrella: ['throw', 'roar', 'roar'], golem: ['stomp', 'power', 'throw'], mechakaiju: [null, null, null], glacial: [null, 'cast', 'throw'],
-  subaru: [null, 'cast', 'force'], enten: ['buff', 'power', null], doraemon: [null, 'power', 'buff'], claude: [null, null, null], chatgpt: [null, null, null], grok: [null, null, null], gemini: [null, null, null], copilot: [null, null, null], duo: ['roar', 'power', null],
+  subaru: [null, 'cast', 'force'], enten: ['buff', 'power', null], doraemon: [null, 'power', 'buff'], claude: [null, null, null], chatgpt: [null, null, null], grok: [null, null, null], gemini: [null, null, null], copilot: [null, null, null], perplexity: [null, null, null], duo: ['roar', 'power', null],
   vegeta: ['force', null, null], mecamaru: [null, null, null], broly: [null, 'power', 'roar'], balatro: ['throw', 'throw', null], madeline: [null, null, null],
   miku: ['spin', 'notes', 'notes'], peacemaker: ['roar', null, null], kai: ['slash', null, 'throw'], cole: ['slam', null, 'throw'], jay: [null, null, null], zane: ['spin', null, 'throw'],
   reyhielo: ['force', 'call', 'cast'], gunter: [null, 'power', null], lich: ['force', 'force', null], tron: [null, null, 'throw'], dio: ['throw', 'power', 'roar'], josuke: ['force', 'power', 'throw'],

@@ -433,6 +433,33 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Perplexity — personaje nuevo (06-12-2026)
+`100-perplexity.js`. Su seña de identidad son las citas numeradas [1] [2] [3] y las fuentes:
+- **Ficha**: moneda casi negra con el logo geométrico (libro abierto de líneas) en turquesa; manos crema.
+- **Básico** (12 de daño, 4,5 por segundo, persiguen): pastillas turquesa con su número (1-9) y estela; al impactar sube la cita.
+- **Habilidad «Buscar fuentes»** (7 s): barra de búsqueda crema que se escribe sola («¿Dónde están los enemigos?»), enlaces
+  discontinuos que se tienden a los 5 mobs más cercanos y, al llegar, cada uno recibe su cita grande y 55 de daño.
+- **C «Pregunta de seguimiento»** (6 s): «¿Y qué más?» y 3 citas grandes que rebotan (35 de daño por golpe, hasta 4 golpes).
+- **Ulti «Investigación a fondo»** (6 s): 6 tarjetas de fuentes (favicon de color, líneas, su número) giran alrededor con el
+  contador «Investigando… N fuentes»; cada 0,5 s cada tarjeta tira un enlace a un mob (20 de daño). Al final se marca el
+  suelo, cae del cielo la hoja del «Informe» con su sombra y revienta (250 de daño en área y aturde 1 s): onda, polvo,
+  grietas, cráter, 14 hojas volando y el sello «INFORME LISTO · 69 fuentes citadas».
+- Evoluciones: «Más fuentes» (+3 citados), «Modo Labs» (informe +50 % y aturde 2,5 s) y la C. Legendaria «Perplexity Pro»
+  (9 tarjetas e informe un 50 % más grande). Mejoras: Fuentes fiables, Más citas y Respuesta rápida.
+GIFs: `progreso/perplexity/rondas/r1`. Rendimiento (exigente): +4,9 ms.
+
+| Subapartado | Nota |
+|---|---|
+| Ficha | 7 |
+| Básico e impacto | 7,5 |
+| Buscar fuentes | 8 |
+| Pregunta de seguimiento | 7,5 |
+| Investigación a fondo | 8,5 |
+
+Puntos débiles: el logo de la ficha a escala de juego se lee como un garabato; las tarjetas de la ulti y los números de
+daño se mezclan; la hoja que cae es enorme y tapa los mobs medio segundo; los enlaces de la ulti solo los ve el anfitrión;
+sin voz; no probado en móvil. Daños propuestos por mí: revisar el equilibrio jugando.
+
 ### Copilot — personaje nuevo (06-12-2026)
 `99-copilot.js`. Apoyo. Es «el copiloto»: lleva auriculares de piloto y su ulti es un avión; y es el asistente de
 programación, así que su habilidad es el texto fantasma que se acepta con Tab:

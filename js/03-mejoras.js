@@ -138,6 +138,7 @@ const LEGENDARY = {
   grok:        { id: 'leg', name: 'Grok Heavy', desc: 'Colossus monta 6 torres en vez de 4 y dura 4 s más.', apply: () => { P.gkLeg = true; } },
   gemini:      { id: 'leg', name: 'Gemini Ultra', desc: 'La constelación tiene 12 estrellas y sus líneas hacen un 50 % más de daño.', apply: () => { P.gnLeg = true; } },
   copilot:     { id: 'leg', name: 'Copilot Pro', desc: 'En la ulti cruzan dos aviones y Clippy se queda el doble de tiempo.', apply: () => { P.cpLeg = true; } },
+  perplexity:  { id: 'leg', name: 'Perplexity Pro', desc: 'La ulti tiene 9 tarjetas de fuentes y el informe es un 50 % más grande.', apply: () => { P.pxLeg = true; } },
   duo:         { id: 'leg', name: 'Racha de 365 días', desc: 'La racha ya no se pierde cuando te golpean (solo baja a la mitad) y da hasta +100 % de daño.', apply: () => { P.streakKeep = true; } },
   vegeta:      { id: 'leg', name: 'Súper saiyan azul', desc: 'Pelo azul para siempre: +35 % de daño, el Big Bang es el doble de grande y el Final Flash es azul y mucho más ancho.', apply: () => { P.ssjBlue = true; P.wDmg += 0.35; } },
   mecamaru:    { id: 'leg', name: 'Ultra-cañón', desc: 'Puedes tener 3 robots a la vez, duran el doble y el modo absoluto dura 4 s más.', apply: () => { P.robotMax = 3; P.robotLong = 2; P.megaLong = 4; } },
@@ -465,6 +466,11 @@ Object.assign(PERKS, {
     { id: 'atajos', name: 'Atajos de teclado', max: 2, desc: 'La línea de autocompletar es un 30 % más larga.', apply: () => { P.cpLong = (P.cpLong || 1) + 0.3; } },
     { id: 'revision', name: 'Revisión de código', max: 2, desc: 'Autocompletar cura un 5 % más.', apply: () => { P.cpHeal = (P.cpHeal || 0) + 0.05; } },
     { id: 'clippy', name: 'Clippy incansable', max: 2, desc: 'Clippy se queda 4 s más.', apply: () => { P.cpClipLong = (P.cpClipLong || 0) + 4; } },
+  ],
+  perplexity: [
+    { id: 'fiables', name: 'Fuentes fiables', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
+    { id: 'citas', name: 'Más citas', max: 2, desc: 'Cada disparo suelta 1 cita más.', apply: () => { P.extraProj += 1; } },
+    { id: 'rapida', name: 'Respuesta rápida', max: 2, desc: 'Disparas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
   ],
   duo: [
     { id: 'diaria', name: 'Meta diaria', max: 2, desc: 'La racha da un 50 % más de daño.', apply: () => { P.streakPow = (P.streakPow || 1) + 0.5; } },
