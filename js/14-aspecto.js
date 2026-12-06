@@ -328,10 +328,20 @@ const HEROES = {
       hhand(10, g.r * 0.6, '#e5e7eb', '#57534e', 5); hhand(8, -g.r * 0.8, '#e5e7eb', '#57534e', 5); },
     top(g) { const r = g.r; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); hrect(-r, -r * 0.25, r * 2, r * 0.4, '#b91c1c'); ctx.restore(); },
     face(g) { const r = g.r; hell(r * 0.68, 0, r * 0.3, r * 0.55, 0, '#3f3f46'); for (const s2 of [-1, 1]) hell(r * 0.45, s2 * r * 0.32, 1.6, 2.6, 0, '#0b0d10'); } },
-  hermano: { head: SKIN.medio, suit: '#1f2937', line: '#0b0d10',
-    weapon(g) { const p = g.o.swinging ? 6 : 0; for (const s2 of [-1, 1]) { hcirc(2, s2 * g.r * 0.95, 7, SKIN.medio, '#7c4a2d', 1.2); hhand(11 + (s2 > 0 ? p : 0), s2 * g.r * 0.72, SKIN.medio, '#7c4a2d', 6); } },
-    top(g) { const r = g.r; hair(r, '#1c1917', 1.1); hell(-r * 0.95, 0, r * 0.32, r * 0.22, 0, '#1c1917', '#0b0d10', 1); hrect(-r * 1.25, -2, r * 0.35, 4, '#1c1917'); },
-    face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 1.8, 0.6, 0.3); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 0.6); ctx.lineTo(r * 0.8, -r * 0.05); ctx.stroke(); for (const s2 of [-1, 1]) { ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r * 0.48, s2 * r * 0.12); ctx.lineTo(r * 0.52, s2 * r * 0.5); ctx.stroke(); } } },
+  hermano: { head: SKIN.medio, suit: '#1f2937', line: '#0b0d10',   // Aoi Todo: moño con coleta, cicatriz, cejas gruesas y brazos enormes
+    back(g) { const r = g.r, sw = Math.sin(g.t * 4) * 0.18; ctx.save(); ctx.rotate(Math.PI + sw); hpoly([[r * 0.55, -r * 0.22], [r * 1.55, -r * 0.12], [r * 1.85, 0], [r * 1.55, r * 0.12], [r * 0.55, r * 0.22]], '#1c1917', '#000', 1.2); ctx.strokeStyle = 'rgba(120,113,108,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r * 0.7, -r * 0.05); ctx.lineTo(r * 1.6, 0); ctx.stroke(); ctx.restore(); },
+    weapon(g) { const p = g.o.swinging ? 6 : 0; for (const s2 of [-1, 1]) { hcirc(2, s2 * g.r * 0.98, 7.5, SKIN.medio, '#5b3a22', 1.4); hell(4, s2 * g.r * 0.98, 3, 1.6, 0, 'rgba(255,255,255,.22)'); hhand(11 + (s2 > 0 ? p : 0), s2 * g.r * 0.72, SKIN.medio, '#5b3a22', 6.4); } },
+    top(g) { const r = g.r; hair(r, '#1c1917', 1.15, '#000');
+      ctx.strokeStyle = 'rgba(168,162,158,.45)'; ctx.lineWidth = 1.2; for (const k of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(r * 0.35, k * r * 0.7); ctx.quadraticCurveTo(-r * 0.2, k * r * 0.9, -r * 0.75, k * r * 0.35); ctx.stroke(); }   // mechones peinados hacia el moño
+      hcirc(-r * 0.78, 0, r * 0.36, '#1c1917', '#000', 1.4); hcirc(-r * 0.86, -r * 0.1, r * 0.12, 'rgba(168,162,158,.35)');   // moño
+      hrect(-r * 0.5, -r * 0.3, r * 0.12, r * 0.6, '#f5f5f4', '#57534e', 0.8, 1.5);   // goma blanca del moño
+      for (const s2 of [-1, 1]) hpoly([[r * 0.45, s2 * r * 0.82], [r * 0.15, s2 * r * 0.95], [r * 0.05, s2 * r * 0.72]], '#1c1917');   // patillas
+    },
+    face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 1.8, 0.6, 0.3);
+      for (const s2 of [-1, 1]) { ctx.fillStyle = '#0b0d10'; ctx.beginPath(); ctx.moveTo(r * 0.36, s2 * r * 0.08); ctx.lineTo(r * 0.5, s2 * r * 0.1); ctx.lineTo(r * 0.56, s2 * r * 0.55); ctx.lineTo(r * 0.42, s2 * r * 0.58); ctx.closePath(); ctx.fill(); }   // cejas gruesas
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#3b1f12'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(r * 0.22, -r * 0.62); ctx.lineTo(r * 0.85, -r * 0.18); ctx.stroke();
+      ctx.strokeStyle = '#e8a598'; ctx.lineWidth = 1.8; ctx.stroke();   // cicatriz sobre el ojo
+      ctx.strokeStyle = '#3b1f12'; ctx.lineWidth = 1; for (const u of [0.3, 0.55, 0.8]) { const x0 = r * (0.22 + 0.63 * u), y0 = -r * (0.62 - 0.44 * u); ctx.beginPath(); ctx.moveTo(x0 - 2, y0 - 2.5); ctx.lineTo(x0 + 2, y0 + 2.5); ctx.stroke(); } } },
   cazaespectros: { head: SKIN.claro, suit: '#d6c7a1', line: '#78716c', fist: SKIN.claro,   // mono beige y mochila de protones
     back(g) { const r = g.r; hrect(-r * 1.65, -r * 0.8, r * 1.05, r * 1.6, '#374151', '#111827', 1.5, 3); hrect(-r * 1.55, -r * 0.65, r * 0.4, r * 1.3, '#4b5563');
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 4; k++) hcirc(-r * 1.15, -r * 0.45 + k * r * 0.3, 2, Math.sin(g.t * 8 + k) > 0 ? 'rgba(239,68,68,.95)' : 'rgba(250,204,21,.8)'); ctx.restore();
@@ -1608,6 +1618,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'hermano') aoPunchFx(s);   // aire comprimido (93-todo.js)
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'cole') cnPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'dio') diPunchFx(s);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
@@ -2247,6 +2258,7 @@ function render() {
   drawVgGround(cx, cy);
   drawOmGround(cx, cy);
   drawTkGround(cx, cy);
+  drawAoGround(cx, cy);   // Hermano (Todo): círculo dorado de «Mejor amigo»
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
@@ -2415,6 +2427,7 @@ function render() {
   drawVgAir(cx, cy);
   drawOmAir(cx, cy);
   drawTkAir(cx, cy);
+  drawAoAir(cx, cy);   // Hermano (Todo): palmada, intercambio, hermano imaginario, recuerdo
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma

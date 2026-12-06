@@ -187,9 +187,9 @@ const EVO = {
   espartano: { sec: ['Espadas del caos', 6, 'Las espadas encadenadas giran a tu alrededor quemando.', () => { H.nova(160, 70, '#f97316', 0.4); H.zone(P, 160, 30, 2, '#f97316', 0, true); zones.push({ type: 'chaosSpin', x: P.x, y: P.y, r: 160, t: 0, life: 2, follow: true }); }],
     ab: ['Escudo guardián', 'Al lanzar o llamar el hacha, 1,2 s sin recibir daño.', () => H.shield(1.2)],
     ult: ['Ira de Esparta', 'La furia espartana te cura un 30 % y pegas un 50 % más.', () => { H.heal(0.3); H.buff('Dmg', 8); }] },
-  hermano: { sec: ['Intercambio', 6, 'Una palmada y apareces donde apuntas.', () => H.dash(300, 0, '#a16207')],
+  hermano: { sec: ['Intercambio', 6, 'Una palmada y apareces donde apuntas.', () => aoDashSwap()],
     ab: ['Mejor amigo', 'La palmada llama a un compañero 8 s.', () => H.clones(1, 8)],
-    ult: ['Destello negro doble', 'El mejor amigo llega con una onda roja y negra enorme.', () => H.nova(200, 200, '#dc2626', 1)] },
+    ult: ['Destello negro doble', 'El mejor amigo llega con una onda roja y negra enorme.', () => { const n = rings.length; H.nova(200, 200, '#dc2626', 1); rings.splice(n, 2); bxBlackFlashFx([{ x: P.x + Math.cos(P.angle) * 30, y: P.y + Math.sin(P.angle) * 30 }]); rkRing(P.x, P.y, 20, 200, 0.5, 8, '220,38,38', 5); }] },
   cazaespectros: { sec: ['Trampa extra', 8, 'Una trampa donde apuntas que atrapa y daña.', () => { H.zone(H.aim(300), 110, 40, 4, '#fde047', 3); zones[zones.length - 1].fx = 'gbtrap'; }],
     ab: ['Bomba de limo', 'La trampa suelta además limo verde que frena.', () => H.zone(P, 140, 25, 5, '#84cc16', 1.5)],
     ult: ['Hombre de malvavisco', 'Al cruzar los rayos cae del cielo el hombre de malvavisco gigante donde apuntas y revienta en una explosión de nube pegajosa.', () => { const m = H.aim(450); zones.push({ type: 'mallow', x: m.x, y: m.y, r: 200, t: 0, life: 2.2, hit: false, dmg: 300 * P.wDmg }); H.say('¡Hombre de malvavisco!', '#f8fafc'); }] },
@@ -1109,8 +1109,7 @@ function clapSwap(tx, ty) {
   const R = 520 * (P.clapRange || 1);
   let best = null, bd = 1e12;
   for (const e of enemies) { if (e.dead || e.charm > 0 || d2(e.x, e.y, P.x, P.y) > R * R) continue; const q = d2(e.x, e.y, tx, ty); if (q < bd) { bd = q; best = e; } }
-  addText(P.x, P.y - 40, '¡PLAS!', '#fde68a', 18, true, 0.5); sfx('punch');
-  rings.push({ x: P.x, y: P.y, r: 0, max: 50, t: 0, life: 0.25, color: '#fde68a' });
+  aoMarkClap(P, P.x, P.y); sfx('punch');   // la palmada la dibuja 93-todo.js
   if (!best) { P.abCd = 0.4; return; }
   swapWith(best);
 }
@@ -1119,8 +1118,7 @@ function swapWith(e) {
   P.x = clamp(e.x, P.r, WORLD.w - P.r); P.y = clamp(e.y, P.r, WORLD.h - P.r);
   if (e.type !== 'jefe') { e.x = ox; e.y = oy; stun(e, 1); }
   pushOutSolids(P);
-  ghosts.push({ x: ox, y: oy, a: P.angle, t: 0, life: 0.3 });
-  for (const q of [{ x: ox, y: oy }, { x: P.x, y: P.y }]) { rings.push({ x: q.x, y: q.y, r: 0, max: 70, t: 0, life: 0.3, color: '#f59e0b' }); for (let k = 0; k < 8; k++) { const a = k * TAU / 8; particles.push({ x: q.x, y: q.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, t: 0, life: 0.3, color: '#fde68a', size: 3 }); } }
+  aoMarkClap(P, ox, oy); aoMarkSwap(P, ox, oy);   // Boogie Woogie: lo dibuja 93-todo.js
   for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, P.x, P.y) < 110 * 110) stun(o, 0.6);
   P.sureFlash = true; P.hurtCd = Math.max(P.hurtCd, 0.35);
   if (P.clapFlash) { const hits = enemies.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 120 * 120); if (hits.length) blackFlash(hits, 60 * P.wDmg); }

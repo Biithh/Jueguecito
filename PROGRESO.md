@@ -433,6 +433,33 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Hermano / Aoi Todo — módulo propio (06-12-2026)
+Pedido por el usuario. Código: `js/93-todo.js` (prefijo `ao`), cargado antes de `15-online.js`. Ganchos: `09-evoluciones.js`
+(la palmada y `swapWith` ya no ponen aros, partículas ni «¡PLAS!» genéricos: marcan `P.aoClapT/aoCX/aoCY` y
+`P.aoSwapT/aoSX0/aoSY0`; la C «Intercambio» va a `aoDashSwap`; la evolución «Destello negro doble» usa el 黒閃 en vez de
+aros planos), `08-personajes2.js` (fuera el «¡PLAS!» de cada salto de la ulti), `06-combate.js` (sin el texto
+«¡DESTELLO OSCURO!» en cada golpe de la ulti: ya sale el 黒閃), `14-aspecto.js` (ficha nueva, `aoPunchFx` y capas
+`drawAoGround`/`drawAoAir`). Todo sale de campos sincronizados (palmada, intercambio y `P.bestFriend`).
+Ficha: moño con goma blanca y coleta que se mueve, mechones peinados, patillas, cejas gruesas, cicatriz clara con
+puntos sobre el ojo, brazos más grandes con brillo.
+GIFs: `progreso/hermano/` (punetazo, boogie-woogie, intercambio, mejor-amigo, mejor-amigo-pantalla). Sin cambios de daño.
+Rendimiento: caso exigente (2 Todo, 80 mobs, ultis) 29,8 → 50,4 ms (+20,6 ms); antes del cambio ya era +14,5 ms por los
+destellos oscuros encadenados de la ulti (grietas y rayos del 黒閃), así que esto añade unos 6 ms.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ficha | 6 | 8 |
+| Puñetazo (aire comprimido delante del puño, estrella de impacto blanca, polvo y cascotes en lo que toca, temblor pequeño) | 3 | 7,5 |
+| Palmada / Boogie Woogie (las manos se cierran y revientan en líneas de impacto, «¡PLAS!» en bocadillo, destello que se cierra donde estaba y se abre donde aparece, dos arcos dorados que se cruzan, silueta de Todo que se queda un instante, esquirlas) | 3 | 8,5 |
+| Intercambio (C) (la misma palmada y los arcos entre el sitio de salida y el de llegada) | 3 | 8 |
+| Mejor amigo (ulti) (líneas de manga hacia Todo, brillo, destellos; el hermano imaginario, Itadori con pelo rosa y capucha roja, pelea a su lado a ritmo de las palmadas con contorno dorado de «recuerdo»; viñeta dorada con destellos y pétalos en los bordes de la pantalla; cada salto con su palmada, arcos y 黒閃; al acabar el hermano se despide entre destellos) | 5 | 8,5 |
+
+Puntos débiles: el puñetazo normal sigue siendo discreto (a propósito, para no cansar, pero le falta peso); en la ulti
+hay mucho texto a la vez (nombre de la ulti, «¡¡HERMANO!!», 黒閃 y números de daño); el hermano imaginario es solo
+visual (no pega de verdad) y con mobs pegados queda tapado a veces; el destello oscuro es el mismo que el del Boxeador
+(en la serie es la misma técnica); la viñeta del recuerdo solo la ve quien hace la ulti. Nada llega a 9 aún: falta
+que el usuario lo revise.
+
 ### Enten — módulo propio (06-12-2026)
 Inspirado en Chihiro y su katana encantada Enten (Kagurabachi): pinceladas de tinta negra con filo de oro, peces dorados
 y los nombres de las técnicas en kanji a pincel. Código: `js/92-enten.js` (prefijo `et`, porque `en` es del Ingeniero),

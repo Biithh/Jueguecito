@@ -180,7 +180,7 @@ function blackFlash(hit, dmg) {
     bolts.push({ pts, t: 0, life: 0.3, dark: true });
   }
   bxBlackFlashFx(hit);
-  addText(P.x, P.y - 40, '¡DESTELLO OSCURO!', '#ef4444', 18, true, 0.8);
+  if (!(P.c.id === 'hermano' && P.bestFriend)) addText(P.x, P.y - 40, '¡DESTELLO OSCURO!', '#ef4444', 18, true, 0.8);   // en «Mejor amigo» basta el 黒閃
   game.shake = Math.max(game.shake, 9);
   if (P.flashRush) P.rushBuff = 2;
   sfx('boom');

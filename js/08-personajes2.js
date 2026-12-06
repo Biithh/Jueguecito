@@ -441,7 +441,7 @@ function updateCharExtras(dt) {
     if (bf.acc <= 0) {
       bf.acc = 0.4;
       const pool = enemies.filter(e => !e.dead && e.charm > 0 === false && d2(e.x, e.y, P.x, P.y) < 560 * 560);
-      if (pool.length) { const e = pool[Math.floor(Math.random() * pool.length)]; swapWith(e); const hits = enemies.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 110 * 110); if (hits.length) blackFlash(hits, 110 * P.wDmg); addText(P.x, P.y - 30, '¡PLAS!', '#fde68a', 16, true, 0.4); }
+      if (pool.length) { const e = pool[Math.floor(Math.random() * pool.length)]; swapWith(e); const hits = enemies.filter(o => !o.dead && d2(o.x, o.y, P.x, P.y) < 110 * 110); if (hits.length) blackFlash(hits, 110 * P.wDmg); }
     }
     if (bf.t <= 0) P.bestFriend = null;
   }
