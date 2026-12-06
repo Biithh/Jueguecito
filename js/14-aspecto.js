@@ -2155,7 +2155,8 @@ function drawBullet(b, cx, cy) {
     case 'fire':
       ctx.fillStyle = '#f97316'; circle(x, y, b.r * 1.3); ctx.fill();
       ctx.fillStyle = '#fde047'; circle(x, y, b.r * 0.6); ctx.fill(); break;
-    case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }   // las demás trazadoras siguen al dibujo común
+    case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }
+      if (b.o && b.o.c && b.o.c.id === 'peacemaker') { drawPmTracer(b, x, y, a); break; }   // 87-peacemaker.js; las demás trazadoras siguen al dibujo común
     default:
       ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.4; ctx.lineCap = 'round';
       ctx.globalAlpha = 0.45;
@@ -2233,6 +2234,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawPmGround(cx, cy);   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
   drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
   drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
@@ -2395,6 +2397,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawPmAir(cx, cy);   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
   drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión
   drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles
@@ -2651,6 +2654,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'peacemaker' && !b.twin) pmBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret && P.c.id === 'forjadora') glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)

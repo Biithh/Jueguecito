@@ -41,7 +41,7 @@ function useUlt() {
   if (id === 'balatro') { P.jokerT = 10; playHand(true); return; }
   if (id === 'madeline') { H.clones(1, 15 + (P.badeLong || 0)); for (const a of allies) if (a.clone && a.c === P.c && !a.hallu) a.badeline = true; H.say('¡Badeline!', '#c084fc'); return; }
   if (id === 'miku') { const L = (10 + (P.concertLong || 0)) * (P.mikuLeg ? 2 : 1); zones.push({ type: 'concert', x: P.x, y: P.y, r: 380, t: 0, life: L, tick: 0, follow: true }); return; }
-  if (id === 'peacemaker') { zones.push({ type: 'eagly', x: P.x, y: P.y, r: 30, t: 0, life: 12 * (P.eaglyLeg ? 2 : 1), cd: 0, tx: P.x, ty: P.y }); H.say('¡Eagly!', '#fde68a'); return; }
+  if (id === 'peacemaker') { zones.push({ type: 'eagly', x: P.x, y: P.y, r: 30, t: 0, life: 12 * (P.eaglyLeg ? 2 : 1), cd: 0, tx: P.x, ty: P.y }); H.say('¡Eagly!', '#fde68a'); pmEaglyCast(P); return; }
   if (id === 'kai' || id === 'cole' || id === 'jay' || id === 'zane') { spinjitzu(id); return; }
   if (id === 'subaru') { const k = P.shamakPow || 1; zones.push({ type: 'shamak', x: P.x, y: P.y, r: 320 * k, t: 0, life: 7 + (k - 1) * 6.7, tick: 0 }); sfx('smoke'); return; }
   if (id === 'enten') { P.mirror = 8; rings.push({ x: P.x, y: P.y, r: 0, max: 120, t: 0, life: 0.5, color: '#ef4444' }); return; }

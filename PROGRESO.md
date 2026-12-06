@@ -17,7 +17,7 @@ El usuario permite **cambiar habilidades** si se ve conveniente. Investigar cóm
 tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit cada uno, GIFs al usuario.
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
-3. [ ] Peacemaker (`peacemaker`) — sin módulo propio todavía.
+3. [x] Peacemaker (`peacemaker`) — módulo nuevo `js/87-peacemaker.js` (06-12-2026). Pendiente de revisión del usuario.
 4. Legendarios sin módulo propio todavía: [ ] Vegeta, [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
    Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
@@ -432,6 +432,30 @@ GIFs: `progreso/embaucador/` (sal, labia, patada, ulti). Sin cambios de equilibr
 Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto genérico «Patada especial» de la C sigue
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
+
+### Peacemaker — módulo propio (06-12-2026)
+Código: `js/87-peacemaker.js` (prefijo `pm`), cargado antes de `15-online.js`. Ganchos: `06-combate.js` (el casco sónico
+ya no pone 4 aros grises planos: llama a `pmSonicFx`), `07-ultis.js` (`pmEaglyCast`), `11-bucle.js` (`pmBulletHit` en
+las trazadoras del Peacemaker), `14-aspecto.js` (trazadora propia, `pmBeamFx` en el láser del casco y capas
+`drawPmGround`/`drawPmAir`). **Eagly antes era invisible** (la zona `eagly` no tenía dibujo): ahora es un águila calva
+vista desde arriba que se dibuja a partir de la zona sincronizada (`x`, `y`, `tx`, `ty`), así que el invitado también la
+ve. El fogonazo de la pistola se detecta con `P.lastShotT` (también llega al invitado).
+GIFs: `progreso/peacemaker/` (pistola, casco-sonico, laser-casco, eagly). Sin cambios de daño, recargas ni alcance.
+Rendimiento: caso exigente (2 Peacemaker, 80 mobs, las dos ultis) 25 → 30,1 ms (+5,1 ms; el Rey Hielo +25 ms).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Pistola (fogonazo en estrella de 4 puntas con halo dorado, humo, casquillo que salta y rebota, trazadora dorada con núcleo blanco, chispas al dar) | 5 | 8 |
+| Casco sónico (destello del casco, 5 frentes de onda en cono con borde blanco que vibra, presión translúcida y borde azul, polvo levantado a lo largo del cono, onda y chispa en cada mob tocado, «¡BWOOM!») | 4 | 8,5 |
+| Láser del casco (C) (destello rojo del visor con raya anamórfica, pulsos blancos que recorren el rayo, bordes que tiemblan, chispas y humo en cada mob que quema) | 5 | 8 |
+| Eagly (ulti) (águila calva con alas de primarias separadas, hileras de plumas, cabeza blanca, pico amarillo y cola blanca; entra en picado desde fuera de la pantalla, vuela en círculos con aleteo y estela, sombra en el suelo según la altura, picados con las alas plegadas y estela de aire, arañazo de 3 garras, destello, plumas marrones y blancas, chillidos «¡CRAAA!»; al final se va volando) | 1 (invisible) | 8,5 |
+
+Puntos débiles: el águila, cuando pica a mobs pegados al jugador, lo tapa un momento; los picados son instantáneos en
+la lógica (el daño llega al elegir el mob) y el dibujo tarda 0,2 s en llegar, así que el número de daño sale un poco
+antes que las garras; la granada de la evolución sigue siendo la explosión genérica; el láser usa el rayo común
+(`drawBeam` rojo) por debajo de las capas propias; no hay sonido propio (sigue `boom`); falta un guiño a la canción o
+al personaje en la pasiva; las chispas, plumas y casquillos solo salen en el anfitrión del online. Nada llega a 9 aún:
+falta que el usuario lo revise.
 
 ### Forjadora — 2.ª pasada a fondo (06-12-2026)
 Código: `js/43-forjadora.js` reescrito con un **motor de «luz sólida»** común (`glHL`/`glShape`): contorno que se dibuja,
