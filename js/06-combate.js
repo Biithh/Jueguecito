@@ -451,7 +451,7 @@ function abilityBody() {
       zones.push({ type: 'eng', kind: 'sentry', robot: true, lvl: 2, x: t.x, y: t.y, r: 18, t: 0, life: 12 * (P.robotLong || 1), cd: 0, ang: P.angle, rk: 0, mini: true }); }); }
   else if (id === 'broly') { H.charge(340 * (P.chargePow || 1), 70, '#4ade80', { onEnd: () => { H.nova(140, 40, '#4ade80', 1 + ((P.chargePow || 1) - 1) * 2.5); if (P.brolyBeam) brolyBeam(); } }); }
   else if (id === 'balatro') playHand(false);
-  else if (id === 'madeline') { const sx = P.x, sy = P.y; H.dash(220 * (P.dashPow || 1), 30 * (P.dashPow || 1), '#f9a8d4'); if (P.dashBoom) explosionAt(P.x, P.y, 40 * P.wDmg, 90, '#f9a8d4', true); for (let k = 0; k < 8; k++) particles.push({ x: sx + (P.x - sx) * k / 8, y: sy + (P.y - sy) * k / 8, vx: 0, vy: 0, t: 0, life: 0.4, color: '#ef4444', size: 6 });
+  else if (id === 'madeline') { const sx = P.x, sy = P.y; H.dash(220 * (P.dashPow || 1), 30 * (P.dashPow || 1), '#f9a8d4'); if (P.dashBoom) explosionAt(P.x, P.y, 40 * P.wDmg, 90, '#f9a8d4', true); mlDash(P, sx, sy);   // siluetas, destello y polvo (86-madeline.js)
       if (P.dash2 && !P.dashSpare) { P.dashSpare = true; P.abCd = 0.15; } else P.dashSpare = false; }
   else if (id === 'miku') { const k = P.leekPow || 1; coneHit(160 * k, TAU, 45 * k * P.wDmg, 60, true).forEach(e => stun(e, 0.6));   // como H.nova, sin los aros genéricos: el puerro lo dibuja 57-miku.js
     zones.push({ type: 'leekspin', x: P.x, y: P.y, r: 160 * k, t: 0, life: 0.5, follow: true }); }

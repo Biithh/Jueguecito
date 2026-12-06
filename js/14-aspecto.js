@@ -652,10 +652,6 @@ Object.assign(HEROES, {
     weapon(g) { ctx.save(); ctx.translate(10, g.r * 0.7); ctx.rotate(0.3); for (let k = 0; k < 3; k++) hrect(-4 + k * 3, -6, 8, 11, '#fff', '#111', 0.8, 1); ctx.fillStyle = '#ef4444'; ctx.font = 'bold 6px Segoe UI'; ctx.fillText('A', 3, 2); ctx.restore(); hhand(9, -g.r * 0.75, '#f8fafc'); },
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.85, '#f8fafc', '#94a3b8', 1); for (const s2 of [-1, 1]) { hpoly([[0, 0], [-r * 1.4, s2 * r * 1.1], [-r * 0.4, s2 * r * 0.1]], s2 < 0 ? '#ef4444' : '#2563eb', '#111', 1); hcirc(-r * 1.4, s2 * r * 1.1, 3.5, '#facc15', '#a16207', 1); } },
     face(g) { const r = g.r; heyes(r, g.o, '#111', 1.8, 0.5, 0.3); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r * 0.5, 0, r * 0.35, -1, 1); ctx.stroke(); } },
-  madeline: { head: SKIN.claro, suit: '#1d4ed8', line: '#1e3a8a', fist: SKIN.claro,   // pelo rojo (azul sin impulso), chaqueta azul
-    weapon(g) { for (const s2 of [-1, 1]) hhand(8, s2 * g.r * 0.7, SKIN.claro); },
-    top(g) { const r = g.r, pl = g.o.pl, used = pl && pl.abCd > 0, hc = g.o.bade ? '#a855f7' : used ? '#60a5fa' : '#dc2626'; hcirc(-r * 0.25, 0, r * 0.75, hc); for (let k = 0; k < 3; k++) hcirc(-r * (0.9 + k * 0.32), Math.sin(g.t * 4 + k) * 2, r * (0.4 - k * 0.08), hc); },
-    face(g) { heyes(g.r, g.o, g.o.bade ? '#ef4444' : '#7c2d12', 1.7, 0.55, 0.3); } },
   miku: { head: SKIN.claro, suit: '#64748b', line: '#2dd4bf', fist: SKIN.claro,   // coletas largas turquesa, auriculares
     back(g) { const r = g.r, w = Math.sin(g.t * 5) * 3; for (const s2 of [-1, 1]) hpoly([[-r * 0.2, s2 * r * 0.6], [-r * 2.2, s2 * (r * 1.3 + w)], [-r * 2.3, s2 * (r * 0.9 + w)], [-r * 0.3, s2 * r * 0.3]], '#2dd4bf', '#0f766e', 1); },
     weapon(g) { ctx.save(); ctx.translate(8, g.r * 0.75); hrect(0, -2, 20, 4, '#f0fdf4', '#86efac', 0.8, 2); hpoly([[20, -2], [27, -5], [27, 5], [20, 2]], '#22c55e'); ctx.restore(); hhand(8, -g.r * 0.75, SKIN.claro); },
@@ -1873,7 +1869,7 @@ function drawBullet(b, cx, cy) {
       const g = ctx.createRadialGradient(x, y, 1, x, y, b.r * 1.6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#c4b5fd'); g.addColorStop(0.7, 'rgba(96,165,250,.7)'); g.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = g; circle(x, y, b.r * 1.6); ctx.fill();
       ctx.restore(); break;
     }
-    case 'gem': { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(b.r * 2.2, 0); ctx.lineTo(0, -b.r); ctx.lineTo(-b.r * 1.4, 0); ctx.lineTo(0, b.r); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); break; }
+    case 'gem': drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
     case 'laser': {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * (b.r > 6 ? 60 : 26), y - Math.sin(a) * (b.r > 6 ? 60 : 26)); ctx.lineTo(x, y); ctx.stroke();
@@ -2231,6 +2227,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
   drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
   drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
   drawThorGround(cx, cy);   // Tronador: quemaduras de los rayos
@@ -2392,6 +2389,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
   drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión
   drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles
   drawThorAir(cx, cy);   // Tronador: rayo del trueno, Thor cargado
