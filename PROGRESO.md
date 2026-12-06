@@ -436,12 +436,12 @@ tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 ### Broly — 2.ª pasada («que se vea y sea espectacular», 06-12-2026)
 Pedido por el usuario. `50-broly.js`:
 - **Ficha nueva** (antes era una bola de pelo negro que lo tapaba todo): espalda ancha y deltoides enormes con brillo
-  y sombra, brazaletes dorados en los bíceps y las muñecas, el **collar de control** de la película con luces verdes
+  y sombra, brazales oscuros con una luz verde en las muñecas (al principio eran brazaletes dorados, que son del Broly de Z; el usuario pidió el de Dragon Ball Super), el **collar de control** de la película con luces verdes
   que parpadean, melena negra larga hacia atrás con mechones (más erizada con mucha furia, con los ojos rojos), y en
   el súper saiyan legendario la melena verde amarillenta erizada que ondea, con brillo interior y **ojos blancos sin
   pupila**. En la ulti es un 40 % más grande (antes un 30 %).
 - **Transformación** (ulti): columna de luz vista desde arriba (disco cegador con rayos verdes y dorados que giran),
-  «¡KAKAROTTOOO!» enorme que tiembla, tres ondas, cráter con grietas verdes, onda de polvo en corro, 22 rocas
+  rugido «¡GRAAAAAAH!» enorme que tiembla (antes «¡KAKAROTTOOO!», que es la frase del Broly de Z), tres ondas, cráter con grietas verdes, onda de polvo en corro, 22 rocas
   despedidas, rocas que se levantan, rayos y temblor fuerte.
 - **Durante la ulti**: aura de llamas en dos capas (lenguas verdes y claras que suben, núcleo blanco) en vez del aura
   genérica; cada paso agrieta el suelo y levanta polvo; un pulso de poder cada 1,6 s; rayos y rocas flotando como

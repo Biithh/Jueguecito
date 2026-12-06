@@ -14,8 +14,8 @@ function blAura(g, x, y, R, k, t, big) {   // aura de llama: lenguas verdes que 
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 
-// ---------------------------------------------------------------- ficha: Broly (DBS) visto desde arriba
-// Hombros enormes con volumen, collar de control con luces verdes, brazaletes dorados, melena negra larga hacia atrás
+// ---------------------------------------------------------------- ficha: Broly de Dragon Ball Super (2018) visto desde arriba
+// Sin las joyas doradas del Broly de Z: hombros enormes con volumen, collar de control con luces verdes, brazales oscuros, melena negra larga hacia atrás
 // (verde amarillenta y erizada en el súper saiyan legendario) y ojos blancos sin pupila al transformarse.
 function blLs(g) { return !!(g.o.pl && g.o.pl.lssj > 0); }
 function blHair(r, col, line, len, t, wild, strand) {   // melena: puntas cortas delante, larguísimas detrás
@@ -35,8 +35,7 @@ function blHeroWeapon(g) {
     hell(r * 0.05, s * r * 1.12, r * 0.62, r * 0.55, 0, '#d39a68', '#5c3414', 1.3);
     hell(-r * 0.08, s * r * 1.12 - r * 0.18, r * 0.3, r * 0.2, 0, 'rgba(255,236,210,.5)');
     hell(r * 0.15, s * r * 1.12 + r * 0.22, r * 0.36, r * 0.16, 0, 'rgba(92,52,20,.35)');
-    hrect(-r * 0.12, s * r * 1.5 - 3, r * 0.34, 6, '#facc15', '#854d0e', 1);   // brazalete dorado en el bíceps
-    hhand(12 + (s > 0 ? p : 0), s * r * 0.95, '#d39a68', '#5c3414', 6.5); hrect(5 + (s > 0 ? p : 0), s * r * 0.95 - 3.5, 5, 7, '#facc15', '#854d0e', 0.8);   // puño y muñequera
+    hhand(12 + (s > 0 ? p : 0), s * r * 0.95, '#d39a68', '#5c3414', 6.5); hrect(4 + (s > 0 ? p : 0), s * r * 0.95 - 4, 6, 8, '#374151', '#030712', 0.8, 1.5); hrect(5.5 + (s > 0 ? p : 0), s * r * 0.95 - 0.6, 3, 1.2, `rgb(${BL_G})`);   // puño y brazal oscuro con luz verde, como el collar
   }
   hcirc(0, 0, r * 1.02, '#1f2937', '#030712', 1.5);   // collar de control (se ve como un aro alrededor del cuello)
   const blink = 0.5 + 0.5 * Math.sin(t * 6);
@@ -132,9 +131,9 @@ function blBeamFx(Q, b, cx, cy, w, fade) {
 // ---------------------------------------------------------------- furia (pasiva) y súper saiyan legendario (ulti)
 function blFuryFx(Q, cx, cy) {
   const st = Q._bl || (Q._bl = {}), g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, r = blRage(Q), on = Q.lssj > 0;
-  if (on && !st.ss) {   // ¡transformación!: columna de luz, cráter, onda de polvo, rocas, rayos y «¡KAKAROTTO!»
+  if (on && !st.ss) {   // ¡transformación!: columna de luz, cráter, onda de polvo, rocas, rayos y el rugido
     st.ss = { t0: t, px: Q.x, py: Q.y, step: 0 };
-    rfx({ k: 'blpillar', x: Q.x, y: Q.y, life: 1.3 }); rfx({ k: 'blscream', x: Q.x, y: Q.y - 70, life: 1.6, w: '¡KAKAROTTOOO!' });
+    rfx({ k: 'blpillar', x: Q.x, y: Q.y, life: 1.3 }); rfx({ k: 'blscream', x: Q.x, y: Q.y - 70, life: 1.6, w: '¡GRAAAAAAH!' });
     rkGlow(Q.x, Q.y, 300, 0.6, BL_G); rkGlow(Q.x, Q.y, 140, 0.35, '255,255,255');
     for (let k = 0; k < 3; k++) rkRing(Q.x, Q.y, 20, 260 + k * 110, 0.6 + k * 0.15, 14 - k * 4, k === 1 ? BL_GOLD : k ? BL_G : BL_L, 10);
     kjCracks(Q.x, Q.y, 30, 260, 18, 4, BL_G); kfx({ k: 'crater', x: Q.x, y: Q.y, r: 110, life: 5 });
