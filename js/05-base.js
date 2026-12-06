@@ -822,6 +822,7 @@ function supportTick(dt) {   // edificios del ingeniero, canción de Lúcio, Bri
     const R = 280 * (P.songR || 1) * (P.amp > 0 ? 1.3 : 1), k = P.amp > 0 ? 2 : 1;
     for (const Q of players) { if (Q.dead || d2(Q.x, Q.y, P.x, P.y) > R * R) continue;
       if (P.song === 1 || P.remix) Q.bSpd = Math.max(Q.bSpd || 0, 0.25); if ((P.song !== 1 || P.remix) && Q.hp < Q.maxHp) { Q.hp = Math.min(Q.maxHp, Q.hp + (14 + P.level * 0.8 + Q.maxHp * 0.025) * (P.songHeal || 1) * k * dt); if (Math.random() < dt * 6) particles.push({ x: Q.x + rand(-12, 12), y: Q.y + rand(-8, 8), vx: 0, vy: -50, t: 0, life: 0.6, color: '#4ade80', size: 4, plus: true }); } }
+    if (P.song !== 1 || P.remix) for (const A of allies) { if (!(A.hp > 0) || !A.maxHp || A.hp >= A.maxHp || d2(A.x, A.y, P.x, P.y) > R * R) continue; A.hp = Math.min(A.maxHp, A.hp + (14 + P.level * 0.8 + A.maxHp * 0.025) * (P.songHeal || 1) * k * dt); if (Math.random() < dt * 6) particles.push({ x: A.x + rand(-10, 10), y: A.y + rand(-8, 8), vx: 0, vy: -50, t: 0, life: 0.6, color: '#4ade80', size: 3 }); }   // también cura a los aliados (clones, súbditos, muñecos de la zona de pruebas…)
   }
   if (id === 'escudera' && P.rally > 0) { P.rally -= dt; P.rallyT = (P.rallyT || 0) - dt; if (P.rallyT <= 0) { P.rallyT = 0.5; healAround(P.x, P.y, 400, 5 + P.maxHp * 0.01, null); } }
   if (id === 'bola' && P.hball > 0) {
