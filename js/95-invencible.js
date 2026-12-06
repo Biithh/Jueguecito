@@ -37,7 +37,7 @@ function ivPunchFx(s) {
     if (++hit > 3) break;
     const ix = e.x - Math.cos(s.ang) * e.r * 0.6, iy = e.y - Math.sin(s.ang) * e.r * 0.6;
     rkGlow(ix, iy, 50, 0.16, IV_W); rfx({ k: 'ivboom', x: ix, y: iy, a: s.ang, life: 0.3, r: e.r + 14 }); rkRing(ix, iy, 6, e.r + 30, 0.25, 3, IV_W, 0);
-    for (let i = 0; i < 7; i++) { const a = s.ang + rand(-0.7, 0.7), v = rand(160, 340); rfx({ k: 'ivblood', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 4, life: rand(0.45, 0.75), s: rand(2.4, 4.2) }); }
+    for (let i = 0; i < 7; i++) { const a = s.ang + rand(-0.7, 0.7), v = rand(160, 340); rfx({ k: 'ivblood', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.45, 0.75), s: rand(2.4, 4.2) }); }
     kfx({ k: 'ivsplat', x: e.x + Math.cos(s.ang) * rand(10, 26), y: e.y + Math.sin(s.ang) * rand(10, 26), a: s.ang, r: rand(5, 9), life: 3 });
   }
   if (hit) game.shake = Math.max(game.shake, 2.5);

@@ -78,7 +78,7 @@ function mpPowerWatch(Q) {
   const st = Q._mp || (Q._mp = {}), on = Q.kbd > 0;
   if (on && !st.kbd) {   // saca el teclado: «¡EL PODER!»
     st.kbd = 1; st.kbdT0 = game.t; st.kn = Q.kbdN || 0; jkCloud(Q.x, Q.y, 34, 0.35); rkGlow(Q.x, Q.y, 90, 0.35, MP_NEON[0]);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rfx({ k: 'mpnote', x: Q.x, y: Q.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, drag: 2, life: 1, s: i % 2 ? '♪' : '♫', rgb: MP_NEON[i % 4] }); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rfx({ k: 'mpnote', x: Q.x, y: Q.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, drag: 0.2, life: 1, s: i % 2 ? '♪' : '♫', rgb: MP_NEON[i % 4] }); }
     rkRing(Q.x, Q.y, 20, 150, 0.5, 5, MP_NEON[1], 8); game.shake = Math.max(game.shake, 4);
   }
   if (!on && st.kbd) { st.kbd = 0; jkCloud(Q.x + Math.cos(Q.angle) * 24, Q.y + Math.sin(Q.angle) * 24, 30, 0.4); avStars(Q.x, Q.y, 4, 120); }
