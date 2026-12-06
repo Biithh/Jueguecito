@@ -22,7 +22,7 @@ const BIOMES = {
   cristal:    { name: 'Cueva de cristal', base: '#1a1428', patches: ['50,30,80', '30,24,60'], grass: ['rgba(120,90,180,.3)', 'rgba(90,70,150,.3)'], pebble: ['#2e2648', '#3b2f5c'], cracks: 'rgba(192,132,252,.35)',
                 dark: 0.6, mote: 'wisp', props: { crystal: 34, shard: 40, rock: 18 }, rock: ['#3b2f5c', '#2e2648', '#4c3d75'] },
   laberinto:  { name: 'Laberinto amarillo', base: '#a8964c', patches: ['190,172,92', '150,134,64'], grass: ['rgba(120,104,40,.25)', 'rgba(150,130,60,.25)'], pebble: ['#9c8a44', '#8c7b3a'], cracks: 'rgba(90,76,30,.25)',
-                dark: 0.38, mote: 'sand', maze: true, size: 4400, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
+                dark: 0.38, mote: 'sand', maze: true, size: 8000, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
   agencia:    { name: 'Agencia del tiempo', base: '#3a2a1c', patches: ['90,60,30', '60,40,24'], grass: ['rgba(120,80,40,.2)', 'rgba(90,60,30,.2)'], pebble: ['#4a3420', '#3a2a18'], cracks: 'rgba(0,0,0,.3)',
                 dark: 0.3, mote: 'sand', tva: true, size: 1600, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
   nave:       { name: 'Nave de carga', grade: 'rgba(60,160,170,.35)', base: '#22272e', patches: ['44,50,58', '30,34,40'], grass: ['rgba(100,110,120,.12)', 'rgba(80,90,100,.12)'], pebble: ['#2f353d', '#3a414b'], cracks: 'rgba(0,0,0,.4)',
@@ -155,8 +155,18 @@ window.addEventListener('resize', makeVignette);
 // ---------- decorado del mapa (rocas, arbustos, flores, tocones, tumbas, columnas y árboles)
 let props = [], solids = [], mapWalls = [], mapRooms = null, mapDoors = [], baseWalls = [];
 // paredes fijas del mapa (rectángulos): laberinto y salas
+let wallGrid = null, wallGridRef = null, wallGridN = -1;
+const WG = 256, WG_M = 90;   // tamaño de celda y margen (radio máximo de lo que choca)
+function wallsNear(x, y) {   // paredes que pueden tocar un punto (rejilla que se rehace sola si cambian las paredes)
+  if (mapWalls.length < 40) return mapWalls;
+  if (wallGridRef !== mapWalls || wallGridN !== mapWalls.length) {
+    wallGrid = new Map(); wallGridRef = mapWalls; wallGridN = mapWalls.length;
+    for (const w of mapWalls) { const i0 = Math.floor((w.x - WG_M) / WG), i1 = Math.floor((w.x + w.w + WG_M) / WG), j0 = Math.floor((w.y - WG_M) / WG), j1 = Math.floor((w.y + w.h + WG_M) / WG); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 4096 + j; let l = wallGrid.get(k); if (!l) wallGrid.set(k, l = []); l.push(w); } }
+  }
+  return wallGrid.get(Math.floor(x / WG) * 4096 + Math.floor(y / WG)) || [];
+}
 function pushOutWalls(o) {
-  for (const w of mapWalls) {
+  for (const w of wallsNear(o.x, o.y)) {
     if (w.nocol) continue;
     if (o.x < w.x - o.r || o.x > w.x + w.w + o.r || o.y < w.y - o.r || o.y > w.y + w.h + o.r) continue;
     const nx = clamp(o.x, w.x, w.x + w.w), ny = clamp(o.y, w.y, w.y + w.h), dx = o.x - nx, dy = o.y - ny, dd = dx * dx + dy * dy;
@@ -200,29 +210,39 @@ function rayClip(x, y, ang, len) {
   return len;
 }
 function wallHit(x, y, r) {
-  for (const w of mapWalls) if (!w.nocol && x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return true;
+  for (const w of wallsNear(x, y)) if (!w.nocol && x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return true;
   return false;
 }
 function rectNearCircle(w, x, y, R) { const nx = clamp(x, w.x, w.x + w.w), ny = clamp(y, w.y, w.y + w.h); return d2(nx, ny, x, y) < R * R; }
-// laberinto: rejilla con paredes al azar (el centro queda libre)
+// Backrooms (Laberinto amarillo): oficinas generadas al azar que parecen tener lógica y no la tienen. Se parte el
+// mapa en habitaciones (BSP) con puertas; algunas paredes faltan o están algo descolocadas; columnas en las salas
+// grandes, armarios minúsculos y tabiques sueltos que no llevan a ninguna parte. El centro queda libre.
 function genMaze() {
   mapWalls = [];
-  const C = 320, T = 26, cx = WORLD.w / 2, cy = WORLD.h / 2;
-  for (let gx = 0; gx <= WORLD.w; gx += C) for (let gy = 0; gy <= WORLD.h; gy += C) {
-    for (const horiz of [true, false]) {
-      if (Math.random() > 0.38) continue;
-      const len = C + T, gap = Math.random() < 0.5 ? 140 : 0;
-      const segs = gap ? [[0, (len - gap) / 2], [(len + gap) / 2, len]] : [[0, len]];
-      for (const [a, b] of segs) {
-        const w = horiz ? { x: gx + a - T / 2, y: gy - T / 2, w: b - a, h: T } : { x: gx - T / 2, y: gy + a - T / 2, w: T, h: b - a };
-        if (w.x < 0 || w.y < 0 || w.x + w.w > WORLD.w || w.y + w.h > WORLD.h) continue;
-        if (rectNearCircle(w, cx, cy, 300)) continue;
-        mapWalls.push(w);
-      }
+  const T = 24, cx = WORLD.w / 2, cy = WORLD.h / 2, DOOR = 120, out = [];
+  const add = (x, y, w, h) => { if (w < 8 || h < 8) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320)) return; out.push(r); };
+  const wall = (horiz, p, a0, a1, doors) => {   // tramo de pared con huecos de puerta
+    const len = a1 - a0; if (len < 40) return; const cuts = [];
+    for (let k = 0; k < doors; k++) { const c = a0 + 50 + Math.random() * Math.max(1, len - 100 - DOOR); cuts.push([c, c + DOOR]); }
+    cuts.sort((p1, p2) => p1[0] - p2[0]); let s0 = a0;
+    for (const [c0, c1] of cuts) { if (c0 > s0) horiz ? add(s0, p - T / 2, c0 - s0, T) : add(p - T / 2, s0, T, c0 - s0); s0 = Math.max(s0, c1); }
+    if (a1 > s0) horiz ? add(s0, p - T / 2, a1 - s0, T) : add(p - T / 2, s0, T, a1 - s0);
+  };
+  const split = (x, y, w, h, depth) => {
+    const big = w > 520 || h > 520;
+    if (depth > 9 || (!big && Math.random() < 0.3) || (w < 260 && h < 260)) {   // habitación final
+      if (w > 600 && h > 600 && Math.random() < 0.7) { const step = 220 + Math.random() * 80; for (let px = x + step / 2; px < x + w - 60; px += step) for (let py = y + step / 2; py < y + h - 60; py += step) add(px - 20, py - 20, 40, 40); }   // columnas
+      else if (w > 300 && h > 300 && Math.random() < 0.35) { const s2 = 110 + Math.random() * 40, ox = x + 30 + Math.random() * (w - s2 - 60), oy = y + 30 + Math.random() * (h - s2 - 60); wall(true, oy, ox, ox + s2, 1); wall(true, oy + s2, ox, ox + s2, 0); wall(false, ox, oy, oy + s2, 0); wall(false, ox + s2, oy, oy + s2, 0); }   // armario minúsculo en medio de la sala
+      if (Math.random() < 0.3) { const horiz = Math.random() < 0.5, L = 120 + Math.random() * 200; horiz ? add(x + Math.random() * Math.max(1, w - L), y + h * (0.3 + Math.random() * 0.4), L, T) : add(x + w * (0.3 + Math.random() * 0.4), y + Math.random() * Math.max(1, h - L), T, L); }   // tabique suelto que no lleva a nada
+      return;
     }
-  }
-  // columnas sueltas
-  for (let i = 0; i < 30; i++) { const x = Math.floor(Math.random() * 10) * C + C / 2, y = Math.floor(Math.random() * 10) * C + C / 2, w = { x: x - 22, y: y - 22, w: 44, h: 44 }; if (!rectNearCircle(w, cx, cy, 300)) mapWalls.push(w); }
+    const horiz = h > w ? true : w > h ? false : Math.random() < 0.5, k = 0.3 + Math.random() * 0.4;
+    const drift = Math.random() < 0.15 ? (Math.random() - 0.5) * 60 : 0;   // a veces la pared está un poco descolocada
+    if (horiz) { const p = Math.round(y + h * k); if (Math.random() > 0.12) wall(true, p + drift, x, x + w, Math.random() < 0.3 ? 2 : 1); split(x, y, w, p - y, depth + 1); split(x, p, w, y + h - p, depth + 1); }
+    else { const p = Math.round(x + w * k); if (Math.random() > 0.12) wall(false, p + drift, y, y + h, Math.random() < 0.3 ? 2 : 1); split(x, y, p - x, h, depth + 1); split(p, y, x + w - p, h, depth + 1); }
+  };
+  split(0, 0, WORLD.w, WORLD.h, 0);
+  mapWalls = out;
 }
 // nave de carga: pasillos y salas con puertas que se pueden cerrar
 function genShip() {

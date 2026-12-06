@@ -2171,6 +2171,7 @@ function render() {
   drawAmbientGround(cx, cy);
   if (curBiome === 'base') { lbFloor(cx, cy); drawLobbyFloor(cx, cy); }
   drawProps(cx, cy);
+  if (curBiome === 'laberinto') drawBackroomsLights(cx, cy);   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); lbAir(cx, cy); }
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);

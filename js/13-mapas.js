@@ -1168,6 +1168,19 @@ function propSprite(kind, v) {
   PROP_SPR[key] = { cv: c, S };
   return PROP_SPR[key];
 }
+// Backrooms: charcos de luz de los fluorescentes del techo (rejilla fija; algunos apagados, otros parpadean)
+function brLightSpr() { return rkSpr('brlight', 128, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 4, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,250,215,.3)'); gr.addColorStop(0.45, 'rgba(255,245,190,.1)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.fillStyle = 'rgba(255,255,240,.85)'; g.fillRect(S / 2 - 18, S / 2 - 5, 36, 10); }); }
+function drawBackroomsLights(cx, cy) {
+  const G = 260, g = ctx, i0 = Math.floor(cx / G), i1 = Math.floor((cx + VW) / G), j0 = Math.floor(cy / G), j1 = Math.floor((cy + VH) / G), t = game.t;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const h = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5) % 1;
+    if (h < 0.12) continue;   // fluorescente fundido
+    let a = 0.9; if (h < 0.2) a = Math.sin(t * 37 + i) > 0.3 || Math.sin(t * 3.1 + j) > 0.8 ? 0.15 : 0.9;   // parpadea
+    g.globalAlpha = a * (0.85 + 0.15 * Math.sin(t * 50 + h * 9)); g.drawImage(brLightSpr(), i * G + G / 2 - cx - 110, j * G + G / 2 - cy - 110, 220, 220);
+  }
+  g.restore();
+}
 function drawMapWalls(cx, cy) {
   if (!mapWalls.length) return;
   const maze = curBiome === 'laberinto', ship = curBiome === 'nave';
@@ -1265,6 +1278,15 @@ function drawMapWalls(cx, cy) {
       continue;
     }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 8, y + 10, w.w, w.h);
+    if (maze) {   // Backrooms: tabique con papel pintado amarillo, zócalo oscuro y sombra hacia abajo a la derecha
+      ctx.fillStyle = 'rgba(40,30,5,.38)'; ctx.fillRect(x + 6, y + 9, w.w, w.h);
+      ctx.fillStyle = '#d9c46a'; ctx.fillRect(x, y, w.w, w.h);
+      ctx.fillStyle = 'rgba(150,128,50,.35)'; if (w.w > w.h) for (let k = 4 - (w.x % 10); k < w.w; k += 10) ctx.fillRect(x + k, y + 3, 2, w.h - 6); else for (let k = 4 - (w.y % 10); k < w.h; k += 10) ctx.fillRect(x + 3, y + k, w.w - 6, 2);   // rayas del papel pintado
+      ctx.fillStyle = 'rgba(255,250,210,.45)'; ctx.fillRect(x, y, w.w, 3); ctx.fillRect(x, y, 3, w.h);   // canto iluminado
+      ctx.fillStyle = '#6e5c22'; ctx.fillRect(x, y + w.h - 4, w.w, 4); ctx.fillRect(x + w.w - 4, y, 4, w.h);   // zócalo
+      ctx.strokeStyle = '#5c4c1a'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w.w, w.h);
+      continue;
+    }
     ctx.fillStyle = maze ? '#cdb862' : '#6b4a2a'; ctx.fillRect(x, y, w.w, w.h);
     ctx.fillStyle = maze ? 'rgba(150,130,60,.5)' : 'rgba(251,146,60,.35)';
     if (maze) { if (w.w > w.h) for (let k = 6; k < w.w; k += 14) ctx.fillRect(x + k, y + 3, 3, w.h - 6); else for (let k = 6; k < w.h; k += 14) ctx.fillRect(x + 3, y + k, w.w - 6, 3); }
