@@ -14,6 +14,93 @@ function blAura(g, x, y, R, k, t, big) {   // aura de llama: lenguas verdes que 
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 
+// ---------------------------------------------------------------- ficha: Broly (DBS) visto desde arriba
+// Hombros enormes con volumen, collar de control con luces verdes, brazaletes dorados, melena negra larga hacia atrás
+// (verde amarillenta y erizada en el súper saiyan legendario) y ojos blancos sin pupila al transformarse.
+function blLs(g) { return !!(g.o.pl && g.o.pl.lssj > 0); }
+function blHair(r, col, line, len, t, wild, strand) {   // melena: puntas cortas delante, larguísimas detrás
+  ctx.beginPath(); const n = 13, open = 0.75;
+  for (let i = 0; i <= n * 2; i++) { const a = open + (TAU - 2 * open) * i / (n * 2), back = (1 - Math.cos(a)) / 2, w = wild ? Math.sin(t * 22 + i * 1.9) * r * 0.06 : 0;
+    const rr = i % 2 ? r * (0.8 + back * 0.15) : r * (0.9 + len * (0.1 + back * back * 1.3)) + w; ctx.lineTo(-r * 0.08 + Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 1.3; ctx.stroke();
+  if (strand) { ctx.strokeStyle = strand; ctx.lineWidth = 1.7; ctx.lineCap = 'round';   // mechones: líneas claras hacia las puntas de atrás
+    for (let i = 0; i < 7; i++) { const a = Math.PI + (i - 3) * 0.32, L = r * (0.5 + len * (0.5 + 0.4 * Math.cos((i - 3) * 0.5))); ctx.beginPath(); ctx.moveTo(-r * 0.1 + Math.cos(a) * r * 0.15, Math.sin(a) * r * 0.15); ctx.quadraticCurveTo(-r * 0.1 + Math.cos(a + 0.2) * L * 0.6, Math.sin(a + 0.2) * L * 0.6, -r * 0.1 + Math.cos(a) * L, Math.sin(a) * L); ctx.stroke(); } }
+}
+function blHeroBack(g) {   // trapecios y espalda ancha (debajo de los hombros)
+  const r = g.r; hell(-r * 0.4, 0, r * 0.8, r * 1.45, 0, '#b07a4c', '#5c3414', 1.2);
+}
+function blHeroWeapon(g) {
+  const r = g.r, ls = blLs(g), t = g.t, p = g.o.swinging ? 9 : 0;
+  for (const s of [-1, 1]) {   // deltoides enormes con brillo arriba a la izquierda y sombra abajo
+    hell(r * 0.05, s * r * 1.12, r * 0.62, r * 0.55, 0, '#d39a68', '#5c3414', 1.3);
+    hell(-r * 0.08, s * r * 1.12 - r * 0.18, r * 0.3, r * 0.2, 0, 'rgba(255,236,210,.5)');
+    hell(r * 0.15, s * r * 1.12 + r * 0.22, r * 0.36, r * 0.16, 0, 'rgba(92,52,20,.35)');
+    hrect(-r * 0.12, s * r * 1.5 - 3, r * 0.34, 6, '#facc15', '#854d0e', 1);   // brazalete dorado en el bíceps
+    hhand(12 + (s > 0 ? p : 0), s * r * 0.95, '#d39a68', '#5c3414', 6.5); hrect(5 + (s > 0 ? p : 0), s * r * 0.95 - 3.5, 5, 7, '#facc15', '#854d0e', 0.8);   // puño y muñequera
+  }
+  hcirc(0, 0, r * 1.02, '#1f2937', '#030712', 1.5);   // collar de control (se ve como un aro alrededor del cuello)
+  const blink = 0.5 + 0.5 * Math.sin(t * 6);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.5; hcirc(Math.cos(a) * r * 0.97, Math.sin(a) * r * 0.97, 1.6, ls ? `rgba(${BL_L},.95)` : `rgba(${BL_G},${0.4 + blink * 0.5})`); }
+  ctx.restore();
+}
+function blHeroTop(g) {
+  const r = g.r, ls = blLs(g), rg = g.o.pl ? blRage(g.o.pl) : 0;
+  if (ls) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(rkGlowSpr(BL_G), -r * 2.2, -r * 1.7, r * 3.6, r * 3.4); ctx.restore();
+    blHair(r, '#bef264', '#4d7c0f', 0.85, g.t, true, 'rgba(77,124,15,.6)');
+    ctx.save(); ctx.scale(0.72, 0.72); blHair(r, '#ecfccb', 'rgba(0,0,0,0)', 0.6, g.t + 1, true); ctx.restore();   // brillo interior del pelo
+  } else {
+    blHair(r, '#111827', '#000', 0.55 + rg * 0.2, g.t, rg > 0.7, '#4b5563');
+    ctx.save(); ctx.scale(0.75, 0.75); blHair(r, '#1f2937', 'rgba(0,0,0,0)', 0.35, g.t, false); ctx.restore();
+  }
+}
+function blHeroFace(g) {
+  const r = g.r, ls = blLs(g), rg = g.o.pl ? blRage(g.o.pl) : 0;
+  hell(r * 0.55, 0, r * 0.32, r * 0.5, 0, '#d39a68');   // la cara asoma entre el pelo
+  for (const s of [-1, 1]) {
+    ctx.strokeStyle = '#1c0f05'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.52, s * r * 0.1); ctx.lineTo(r * 0.68, s * r * 0.42); ctx.stroke();   // cejas fruncidas
+    if (ls) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.66, s * r * 0.26, 3.2, `rgba(${BL_L},.7)`); ctx.restore(); hell(r * 0.66, s * r * 0.26, 1.6, 2.4, 0, '#fff'); }
+    else hcirc(r * 0.66, s * r * 0.26, 1.7, rg > 0.7 ? '#dc2626' : '#111');
+  }
+}
+
+// ---------------------------------------------------------------- aura del legendario: llamas que se levantan, núcleo blanco y rayos
+function blFlames(g, x, y, R, k, t) {
+  g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.45 * k; g.drawImage(rkGlowSpr(BL_G), -R * 1.9, -R * 1.9, R * 3.8, R * 3.8);
+  const N = OPT.fx === 'bajo' ? 7 : 12;
+  for (let L = 0; L < 2; L++) for (let i = 0; i < N; i++) {   // lenguas de fuego: hacia fuera y hacia arriba (vista cenital con un poco de altura)
+    const a = (i + L * 0.5) / N * TAU + Math.sin(t * 2 + i) * 0.15, ph = t * (7 + L * 3) + i * 2.7, h = R * (L ? 0.55 : 0.95) * (0.7 + 0.3 * Math.sin(ph)), w = R * (L ? 0.16 : 0.24);
+    const bx = Math.cos(a) * R * (L ? 0.55 : 0.75), by = Math.sin(a) * R * (L ? 0.55 : 0.75), tx = bx + Math.cos(a) * h * 0.6, ty = by + Math.sin(a) * h * 0.6 - h * 0.7;
+    g.globalAlpha = (L ? 0.55 : 0.4) * k; g.fillStyle = L ? `rgb(${BL_L})` : `rgb(${BL_G})`;
+    g.beginPath(); g.moveTo(bx - Math.sin(a) * w, by + Math.cos(a) * w); g.quadraticCurveTo(bx + Math.cos(a) * h * 0.2, by + Math.sin(a) * h * 0.2 - h * 0.2, tx, ty); g.quadraticCurveTo(bx + Math.cos(a) * h * 0.2, by + Math.sin(a) * h * 0.2 - h * 0.2, bx + Math.sin(a) * w, by - Math.cos(a) * w); g.closePath(); g.fill();
+  }
+  g.globalAlpha = 0.5 * k; g.drawImage(rkGlowSpr('255,255,255'), -R * 0.8, -R * 0.8, R * 1.6, R * 1.6);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- Eraser Cannon (bolas verdes de la ulti)
+function blEraserDraw(b, x, y, a) {
+  const g = ctx, R = b.r, t = game.t;
+  g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter';
+  for (let k = 1; k <= 4; k++) { g.globalAlpha = 0.28 - k * 0.05; g.drawImage(rkGlowSpr(BL_G), -Math.cos(a) * k * R * 0.8 - R * 1.4, -Math.sin(a) * k * R * 0.8 - R * 1.4, R * 2.8, R * 2.8); }   // estela
+  g.globalAlpha = 0.8; g.drawImage(rkGlowSpr(BL_G), -R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.fillStyle = '#15803d'; g.beginPath(); g.arc(0, 0, R * 1.05, 0, TAU); g.fill();
+  g.fillStyle = '#4ade80'; g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.fill();
+  g.fillStyle = '#d9f99d'; g.beginPath(); g.arc(R * 0.1, -R * 0.1, R * 0.55, 0, TAU); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(R * 0.18, -R * 0.18, R * 0.28, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(236,252,203,.9)'; g.lineWidth = 1.5;   // chispazos alrededor de la bola
+  for (let i = 0; i < 3; i++) { const a0 = t * 9 + i * 2.1; g.beginPath(); for (let j = 0; j <= 4; j++) { const aa = a0 + j * 0.35, rr = R * (1.1 + ((i * 7 + j * 3 + Math.floor(t * 20)) % 5) * 0.08); g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } g.stroke(); }
+  g.restore();
+}
+function blEraserBoom(x, y, r) {   // explosión de la bola: cúpula verde, onda, grietas y rocas
+  rkGlow(x, y, r * 1.2, 0.35, BL_G); rkGlow(x, y, r * 0.5, 0.2, '255,255,255'); rkRing(x, y, 10, r * 1.1, 0.45, 8, BL_L, 6);
+  kjCracks(x, y, 8, r * 0.8, 7, 1.2, BL_G); for (let i = 0; i < 4; i++) rkChunk(x, y, Math.random() * TAU, rand(140, 260), '#57534e');
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.4; kjDust(x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4, rand(20, 30), rand(0.6, 0.9), Math.cos(a) * 120, Math.sin(a) * 120); }
+}
+
 // ---------------------------------------------------------------- puñetazos: el suelo se agrieta, más cuanto más furioso
 function blPunchFx(s) {
   if (s._bl) return; s._bl = true; const own = s.o || P, r = own ? blRage(own) : 0, R = s.range + 14; let hit = false;
@@ -45,11 +132,26 @@ function blBeamFx(Q, b, cx, cy, w, fade) {
 // ---------------------------------------------------------------- furia (pasiva) y súper saiyan legendario (ulti)
 function blFuryFx(Q, cx, cy) {
   const st = Q._bl || (Q._bl = {}), g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, r = blRage(Q), on = Q.lssj > 0;
-  if (on && !st.ss) { st.ss = { t0: t }; rkGlow(Q.x, Q.y, 260, 0.5, BL_G); rkGlow(Q.x, Q.y, 120, 0.3, '255,255,255'); rkRing(Q.x, Q.y, 20, 360, 0.8, 14, BL_G, 10); kjCracks(Q.x, Q.y, 30, 240, 16, 3, BL_G); for (let i = 0; i < 20; i++) rkChunk(Q.x, Q.y, Math.random() * TAU, rand(200, 420), '#57534e'); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * 140, Q.y + Math.sin(a) * 140, 0.4, BL_L); } game.shake = Math.max(game.shake, 16); }
-  if (!on && st.ss) st.ss = null;
+  if (on && !st.ss) {   // ¡transformación!: columna de luz, cráter, onda de polvo, rocas, rayos y «¡KAKAROTTO!»
+    st.ss = { t0: t, px: Q.x, py: Q.y, step: 0 };
+    rfx({ k: 'blpillar', x: Q.x, y: Q.y, life: 1.3 }); rfx({ k: 'blscream', x: Q.x, y: Q.y - 70, life: 1.6, w: '¡KAKAROTTOOO!' });
+    rkGlow(Q.x, Q.y, 300, 0.6, BL_G); rkGlow(Q.x, Q.y, 140, 0.35, '255,255,255');
+    for (let k = 0; k < 3; k++) rkRing(Q.x, Q.y, 20, 260 + k * 110, 0.6 + k * 0.15, 14 - k * 4, k === 1 ? BL_GOLD : k ? BL_G : BL_L, 10);
+    kjCracks(Q.x, Q.y, 30, 260, 18, 4, BL_G); kfx({ k: 'crater', x: Q.x, y: Q.y, r: 110, life: 5 });
+    for (let i = 0; i < 22; i++) rkChunk(Q.x, Q.y, Math.random() * TAU, rand(200, 460), i % 3 ? '#57534e' : '#a8a29e');
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; kjDust(Q.x + Math.cos(a) * 50, Q.y + Math.sin(a) * 50, rand(28, 42), rand(0.9, 1.4), Math.cos(a) * rand(260, 380), Math.sin(a) * rand(260, 380)); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + rand(-0.2, 0.2); rkBolt(Q.x + Math.cos(a) * 20, Q.y + Math.sin(a) * 20, Q.x + Math.cos(a) * rand(140, 220), Q.y + Math.sin(a) * rand(140, 220), 0.45, i % 3 ? BL_L : BL_GOLD); }
+    for (let i = 0; i < 12; i++) { const a = Math.random() * TAU, d = rand(60, 160); rfx({ k: 'blrock', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, z: 0, vz: rand(60, 120), life: rand(1.4, 2.2), rot: Math.random() * TAU, vr: rand(-3, 3), s: rand(6, 12) }); }
+    game.shake = Math.max(game.shake, 20); game.flash = Math.max(game.flash || 0, 0.25);
+  }
+  if (!on && st.ss) {   // vuelve a la normalidad: el aura se apaga en una nube de vapor
+    st.ss = null; rkRing(Q.x, Q.y, Q.r, 110, 0.5, 6, BL_G, 4); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; kjDust(Q.x, Q.y, rand(20, 30), rand(0.7, 1), Math.cos(a) * 140, Math.sin(a) * 140); }
+  }
   if (on) {
     const k = Math.min(1, (t - st.ss.t0) / 0.4) * Math.min(1, Q.lssj / 0.6);
-    blAura(g, x, y, Q.r * 2.2, k, t, true);
+    blFlames(g, x, y, Q.r * 2.3, k, t);
+    const ss = st.ss, mv = Math.hypot(Q.x - ss.px, Q.y - ss.py); if (mv > 46) { ss.px = Q.x; ss.py = Q.y; ss.step++; kjCracks(Q.x, Q.y, 6, 46, 6, 1.6, BL_G); kjDust(Q.x, Q.y, 24, 0.6); if (ss.step % 2 === 0) game.shake = Math.max(game.shake, 3); }   // cada paso agrieta el suelo
+    const pulse = Math.floor((t - ss.t0) / 1.6); if (pulse > (ss.pl || 0)) { ss.pl = pulse; rkRing(Q.x, Q.y, Q.r, 150, 0.55, 6, BL_G, 6); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; kjDust(Q.x, Q.y, rand(18, 26), rand(0.5, 0.8), Math.cos(a) * 200, Math.sin(a) * 200); } }   // pulso de poder
     if (Math.random() < 0.5) { const a = Math.random() * TAU, d = Q.r + rand(4, 26); rkBolt(Q.x + Math.cos(a) * d * 0.6, Q.y + Math.sin(a) * d * 0.6, Q.x + Math.cos(a + rand(-0.5, 0.5)) * (d + 24), Q.y + Math.sin(a + rand(-0.5, 0.5)) * (d + 24), 0.1, Math.random() < 0.3 ? BL_GOLD : BL_L); }
     if (Math.random() < 0.12) { const a = Math.random() * TAU, d = rand(50, 120); rfx({ k: 'blrock', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, z: 0, vz: rand(40, 90), life: rand(1, 1.6), rot: Math.random() * TAU, vr: rand(-3, 3), s: rand(4, 8) }); }   // rocas que se levantan solas
     if (Math.random() < 0.05) { kjCracks(Q.x + rand(-40, 40), Q.y + rand(-40, 40), 6, 60, 5, 1.2, BL_G); game.shake = Math.max(game.shake, 3); }
@@ -63,6 +165,19 @@ function drawBrolyAir(cx, cy) {
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'blstreak') { g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(BL_G), -o.r * 2.5, -o.r * 1.2, o.r * 3, o.r * 2.4); g.restore(); g.globalCompositeOperation = 'source-over'; }
+    else if (o.k === 'blpillar') {   // columna de luz vista desde arriba: disco cegador con rayos que giran
+      const x = o.x - cx, y = o.y - cy, al = f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9, R = 90 + rkOut(Math.min(1, f * 2)) * 110;
+      g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.75; g.drawImage(rkGlowSpr(BL_G), -R * 1.6, -R * 1.6, R * 3.2, R * 3.2); g.globalAlpha = al * 0.7; g.drawImage(rkGlowSpr('255,255,255'), -R * 0.4, -R * 0.4, R * 0.8, R * 0.8);
+      g.rotate(f * 1.5); for (let i = 0; i < 14; i++) { g.rotate(TAU / 14); const len = R * (1.5 + ((i * 5) % 4) * 0.3), w = 0.07 + (i % 3) * 0.03; g.globalAlpha = al * (i % 2 ? 0.25 : 0.4); g.fillStyle = i % 3 ? `rgb(${BL_L})` : `rgb(${BL_GOLD})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-w) * len, Math.sin(-w) * len); g.lineTo(Math.cos(w) * len, Math.sin(w) * len); g.closePath(); g.fill(); }
+      g.restore(); g.globalCompositeOperation = 'source-over';
+    }
+    else if (o.k === 'blscream') {   // «¡KAKAROTTOOO!»: entra enorme, tiembla y se desvanece
+      const s = f < 0.1 ? 2 - rkOut(f / 0.1) : 1 + f * 0.1, sh = (1 - f) * 4;
+      g.save(); g.translate(o.x - cx + rand(-sh, sh), o.y - cy + rand(-sh, sh)); g.scale(s, s); g.globalAlpha = Math.min(1, (1 - f) * 3);
+      g.font = 'italic 900 30px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.lineWidth = 10; g.strokeStyle = '#052e16'; g.strokeText(o.w, 0, 0); g.lineWidth = 4; g.strokeStyle = `rgb(${BL_G})`; g.strokeText(o.w, 0, 0); g.fillStyle = '#ecfccb'; g.fillText(o.w, 0, 0);
+      g.restore();
+    }
     else if (o.k === 'blrock') { const z = o.vz * o.t, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.3 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, o.s, o.s * 0.4, 0, 0, TAU); g.fill(); g.save(); g.translate(x, y - z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = `rgb(${BL_G})`; g.lineWidth = 1; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(0, -o.s * 0.8); g.lineTo(-o.s, -o.s * 0.2); g.lineTo(-o.s * 0.5, o.s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   }
   g.globalAlpha = 1;

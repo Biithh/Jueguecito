@@ -433,6 +433,39 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Broly — 2.ª pasada («que se vea y sea espectacular», 06-12-2026)
+Pedido por el usuario. `50-broly.js`:
+- **Ficha nueva** (antes era una bola de pelo negro que lo tapaba todo): espalda ancha y deltoides enormes con brillo
+  y sombra, brazaletes dorados en los bíceps y las muñecas, el **collar de control** de la película con luces verdes
+  que parpadean, melena negra larga hacia atrás con mechones (más erizada con mucha furia, con los ojos rojos), y en
+  el súper saiyan legendario la melena verde amarillenta erizada que ondea, con brillo interior y **ojos blancos sin
+  pupila**. En la ulti es un 40 % más grande (antes un 30 %).
+- **Transformación** (ulti): columna de luz vista desde arriba (disco cegador con rayos verdes y dorados que giran),
+  «¡KAKAROTTOOO!» enorme que tiembla, tres ondas, cráter con grietas verdes, onda de polvo en corro, 22 rocas
+  despedidas, rocas que se levantan, rayos y temblor fuerte.
+- **Durante la ulti**: aura de llamas en dos capas (lenguas verdes y claras que suben, núcleo blanco) en vez del aura
+  genérica; cada paso agrieta el suelo y levanta polvo; un pulso de poder cada 1,6 s; rayos y rocas flotando como
+  antes. Al acabar, el aura se apaga en una nube de vapor. Quitada el aura genérica de `05-base.js` para Broly.
+- **Eraser Cannon**: las bolas de la ulti salían **azules** (usaban el dibujo genérico de 'hadou'); ahora son verdes
+  con borde oscuro, núcleo blanco, estela y chispazos, y al explotar dejan cúpula verde, onda, grietas, rocas y polvo.
+Puñetazos, embestida y rayo de la boca sin tocar. Sin cambios de daño (solo el tamaño visual en la ulti).
+GIFs: `progreso/broly/rondas/r0` (antes), `r1` y `r2` (ahora).
+Rendimiento: caso exigente (2 Broly con la ulti, 80 mobs) 32,2 → 50,3 ms en el pico de la transformación (+18,1 ms).
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Ficha (base) | 4 | 7,5 |
+| Ficha (legendario) | 5 | 8,5 |
+| Transformación | 6,5 | 9 |
+| Aura de la ulti | 6,5 | 8,5 |
+| Eraser Cannon | 4 (azul) | 8 |
+| Puñetazos, embestida, rayo de la boca | 7,5 | 7,5 (sin tocar) |
+
+Puntos débiles: la ficha base sigue dominada por la melena negra y la cara se ve poco; en la transformación el destello
+tapa a los mobs durante unas décimas; con muchos mobs encima el aura y los números de daño se mezclan; la embestida y
+el rayo de la boca no se han mejorado en esta pasada; sin voz (no hay clip aprobado de «¡Kakarotto!»).
+Falta que el usuario lo revise.
+
 ### Taladro (Gurren Lagann) — 2.ª pasada (06-12-2026)
 Pedido por el usuario («que es Tengen Toppa Gurren Lagann»). Módulo nuevo `94-taladro.js` (prefijo `tl`).
 - **Ficha nueva**: el robot Gurren Lagann visto desde arriba: cuerpo rojo, cara de Gurren delante con las **gafas

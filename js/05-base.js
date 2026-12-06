@@ -967,7 +967,7 @@ function drawHealBeams(cx, cy) {
       for (const T of players) if (!T.dead && T !== Q && d2(T.x, T.y, Q.x, Q.y) < R * R) { ctx.fillStyle = `rgba(${col},.8)`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', T.x - cx + Math.sin(game.t * 4) * 8, T.y - cy - T.r - 10 - ((game.t * 30) % 14)); }
       ctx.restore(); }
     // Enten: los peces del Pez dorado y los espejos del Espejo carmesí los dibuja 92-enten.js
-    if (Q.think > 0 || Q.lssj > 0 || Q.r100 > 0) {   // el aura de Vegeta la dibuja 88-vegeta.js
+    if (Q.think > 0 || Q.r100 > 0) {   // el aura de Vegeta la dibuja 88-vegeta.js y la de Broly 50-broly.js
       const x = Q.x - cx, y = Q.y - cy, col = Q.think > 0 ? '217,119,87' : Q.lssj > 0 ? '74,222,128' : Q.r100 > 0 ? '249,168,212' : '56,189,248', R = Q.r * (Q.lssj > 0 ? 2.4 : 2);
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const aa = k * TAU / 7 + game.t * 2, fl = 0.8 + 0.3 * Math.sin(game.t * 12 + k * 2); ctx.fillStyle = `rgba(${col},.22)`; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa - 0.4) * Q.r, y + Math.sin(aa - 0.4) * Q.r); ctx.lineTo(x + Math.cos(aa) * R * fl, y + Math.sin(aa) * R * fl); ctx.lineTo(x + Math.cos(aa + 0.4) * Q.r, y + Math.sin(aa + 0.4) * Q.r); ctx.fill(); }
       ctx.fillStyle = `rgba(${col},.15)`; circle(x, y, Q.r * 1.5); ctx.fill(); ctx.restore();

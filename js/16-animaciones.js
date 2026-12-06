@@ -143,7 +143,7 @@ function musicNote(x, y, s, col, a) { ctx.save(); ctx.globalAlpha *= a; ctx.fill
 // ---------- efectos de cada gesto: 'under' se pinta debajo del personaje y 'over' encima. Todo gira alrededor del momento del golpe (h).
 function drawAnimFx(Q, x, y, layer) {
   const A = Q.anim; if (!A) return;
-  const c = Q.c, p = animP(Q), h = A.h, F = animPh(p, h), a = Q.angle, r = c.r * VIS_SCALE * (Q.titan > 0 ? 2.1 : Q.lssj > 0 ? 1.3 : 1), col = c.color, skin = animSkin(c), suit = animSuit(c), t = game.t;
+  const c = Q.c, p = animP(Q), h = A.h, F = animPh(p, h), a = Q.angle, r = c.r * VIS_SCALE * (Q.titan > 0 ? 2.1 : Q.lssj > 0 ? 1.4 : 1), col = c.color, skin = animSkin(c), suit = animSuit(c), t = game.t;
   const pre = F.pre, post = F.post, hit = F.hit;
   ctx.save();
   if (layer === 'under') {
@@ -263,7 +263,7 @@ function drawAnimFx(Q, x, y, layer) {
 const BEAM_HANDS = { guerrero: 'kame', vegeta: 'flash' };
 function drawBeamHands(Q, x, y) {
   const kind = BEAM_HANDS[Q.c.id]; if (!kind) return;
-  const c = Q.c, r = c.r * VIS_SCALE * (Q.lssj > 0 ? 1.3 : 1), skin = animSkin(c), suit = animSuit(c), t = game.t, sh = r * 0.85, col = c.color;
+  const c = Q.c, r = c.r * VIS_SCALE * (Q.lssj > 0 ? 1.4 : 1), skin = animSkin(c), suit = animSuit(c), t = game.t, sh = r * 0.85, col = c.color;
   const W = Q.windup && Q.windup.kind === 'sphere' ? Q.windup : null, B = Q.breath, K = Q.kiCharge;
   if (!W && !B && !K) return;
   ctx.save(); ctx.translate(x, y);

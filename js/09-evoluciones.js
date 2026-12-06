@@ -586,7 +586,7 @@ function newCharsTick(dt) {
   }
   if (id === 'broly') {
     if (!P.rageKeep && P.rage > 0) P.rage = Math.max(0, P.rage - 2 * dt);
-    if (P.lssj > 0) { P.lssj -= dt; P.eraT = (P.eraT || 0) - dt; if (P.eraT <= 0) { P.eraT = 1.1 / (P.eraserPow || 1); const e = nearestEnemy(P.x, P.y, 600); if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x); bulletOut(P.x, P.y, a, 560, 70 * P.wDmg, { life: 1.4, r: 14 * (P.eraserPow || 1), color: '#4ade80', knock: 20, style: 'hadou', boom: { r: 110 * (P.eraserPow || 1), k: 1.3 } }); } } }
+    if (P.lssj > 0) { P.lssj -= dt; P.eraT = (P.eraT || 0) - dt; if (P.eraT <= 0) { P.eraT = 1.1 / (P.eraserPow || 1); const e = nearestEnemy(P.x, P.y, 600); if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x); bulletOut(P.x, P.y, a, 560, 70 * P.wDmg, { life: 1.4, r: 14 * (P.eraserPow || 1), color: '#4ade80', knock: 20, style: 'hadou', boom: { r: 110 * (P.eraserPow || 1), k: 1.3 }, blEraser: 1 }); } } }
   }
   if (id === 'balatro' && P.jokerT > 0) P.jokerT -= dt;
   if (id === 'embaucador' && P.r100 > 0) { P.r100 -= dt; P.overflow = P.r100; P.r100T = (P.r100T || 0) - dt; P.r100Tk = (P.r100Tk || 0) - dt;   // como Mob: aura que destroza y telequinesis
