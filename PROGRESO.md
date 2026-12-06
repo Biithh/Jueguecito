@@ -433,6 +433,25 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Arrendajo (Mordecai) — 2.ª pasada (06-12-2026)
+Pedido por el usuario. `31-arrendajo.js`: en «¡Ooooh!» cada oleada lleva ahora la palabra «OOOOOOH!» gigante curvada
+sobre su frente (la del medio en amarillo; se lee siempre de izquierda a derecha aunque grite hacia abajo) y **Rigby
+aparece a su lado gritando con él**, como hacen siempre en la serie: cara de mapache con antifaz, orejas y la boca
+abierta que vibra. Todo se dibuja con `Q.ardShout`/`Q.ardA`, así que lo ve también el invitado. Ficha: cola de tres
+plumas azules con puntas blancas que se mueve y cresta de tres plumas más larga.
+GIFs: `progreso/arrendajo/` (golpe y grito actualizados; carrito y pelota sin cambios). Sin cambios de daño.
+Rendimiento: caso exigente (2 Mordecai, 80 mobs) 26,4 → 36,4 ms (+10 ms).
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Ficha | 6,5 | 7,5 |
+| «¡Ooooh!» (ulti) | 7 | 8,5 |
+| Puñetazo, carrito, pelotazo | 7,5 | 7,5 (sin tocar) |
+
+Puntos débiles: el puñetazo, el carrito y el pelotazo no se han tocado; con muchos mobs la palabra curvada se monta
+sobre ellos; Rigby es solo una cara (sin cuerpo) y no aparece si el compañero real ya es Rigby; la ficha de Mordecai
+sigue siendo muy sencilla. Falta que el usuario lo revise.
+
 ### Hatsune Miku — 2.ª pasada (06-12-2026)
 Pedido por el usuario. Ficha nueva en `14-aspecto.js`: coletas larguísimas y anchas que ondean (más al andar), con
 mechones y brillo, lazos negros con borde rosa, flequillo en puntas, raya del pelo, cascos con luz rosa, micro delante

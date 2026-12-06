@@ -73,8 +73,26 @@ function arShoutFx(Q, cx, cy) {
     g.globalCompositeOperation = 'source-over';
     g.strokeStyle = `rgba(255,255,255,${0.8 * al})`; g.lineWidth = 2.5; g.lineCap = 'round';   // líneas de grito en zigzag
     for (let i = -2; i <= 2; i++) { const b = a + i * 0.28, r0 = r * 0.35, r1 = r * 0.85; g.beginPath(); for (let j = 0; j <= 6; j++) { const d = r0 + (r1 - r0) * j / 6, o = (j % 2 ? 6 : -6); g.lineTo(x + Math.cos(b) * d - Math.sin(b) * o, y + Math.sin(b) * d + Math.cos(b) * o); } g.stroke(); }
+    // «OOOOOH!» gigante curvado sobre el frente de cada oleada
+    if (p > 0.06 && p < 0.9) { const word = 'OOOOOOH!', n = word.length, fs = Math.round(16 + r * 0.06), flip = Math.cos(a + Math.PI / 2) < 0;   // que se lea siempre de izquierda a derecha g.font = `900 ${fs}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * Math.min(0.17, 46 / Math.max(60, r)), wob = Math.sin(game.t * 30 + i) * 2; g.save(); g.translate(x + Math.cos(b) * (r - fs * 0.6) , y + Math.sin(b) * (r - fs * 0.6) + wob); g.rotate(b + (flip ? -Math.PI / 2 : Math.PI / 2)); g.globalAlpha = Math.min(1, (1 - p) * 2.2); const ch = word[flip ? n - 1 - i : i]; g.lineWidth = 5; g.strokeStyle = '#1e3a8a'; g.strokeText(ch, 0, 0); g.fillStyle = w === 1 ? '#fde68a' : '#f0f9ff'; g.fillText(ch, 0, 0); g.restore(); } }
   }
+  // Rigby aparece a su lado y grita con él (siempre lo hacen juntos)
+  arRigbyCameo(g, Q, x, y, a, dt);
   g.globalAlpha = 1;
+}
+function arRigbyCameo(g, Q, x, y, a, dt) {
+  const al = Math.min(1, dt / 0.12, (1.6 - dt) / 0.3); if (al <= 0) return;
+  const s = rkBack(Math.min(1, dt / 0.25)), sd = a - 1.75, rx = x + Math.cos(sd) * 44, ry = y + Math.sin(sd) * 44, r = 15, shout = 0.75 + 0.25 * Math.sin(dt * 40);
+  g.save(); g.translate(rx, ry); g.scale(s, s); g.rotate(a); g.globalAlpha = al;
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(3, 4, r * 1.1, r, 0, 0, TAU); g.fill();
+  for (const k of [-1, 1]) { g.fillStyle = '#78716c'; g.strokeStyle = '#292524'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-r * 0.3, k * r * 0.55); g.lineTo(-r * 0.95, k * r * 1.05); g.lineTo(-r * 0.75, k * r * 0.3); g.closePath(); g.fill(); g.stroke(); }   // orejas
+  g.fillStyle = '#a8a29e'; g.strokeStyle = '#292524'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#1c1917'; g.beginPath(); g.ellipse(r * 0.35, 0, r * 0.3, r * 0.85, 0, 0, TAU); g.fill();   // antifaz
+  for (const k of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(r * 0.38, k * r * 0.36, 2.6, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(r * 0.45, k * r * 0.36, 1.2, 0, TAU); g.fill(); }
+  g.fillStyle = '#e7e5e4'; g.beginPath(); g.ellipse(r * 0.8, 0, r * 0.32, r * 0.3, 0, 0, TAU); g.fill(); g.stroke();   // hocico
+  g.fillStyle = '#450a0a'; g.beginPath(); g.ellipse(r * 1.05, 0, r * 0.18 * shout, r * 0.24 * shout, 0, 0, TAU); g.fill();   // boca abierta gritando
+  g.restore();
 }
 
 // ---------------------------------------------------------------- capas
