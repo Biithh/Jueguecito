@@ -202,7 +202,7 @@ const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
   infinito: 6600, respiro: 5400, capitan: 5700, verdugo: 6000, huesos: 5400, karateka: 5400, minero: 5700, taladro: 6000, caos: 5700,
   come: 5100, remolino: 5100, espartano: 6300, hermano: 6300, cazaespectros: 5700, coloso: 25000, conejo: 5100, aventurero: 5400, perrito: 5700,
   gema: 5700, arrendajo: 5100, mapache: 5100, omni: 7200, garras: 6000, rayo: 5700, esponja: 5100, verde: 7200, furia: 6600,
-  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, josuke: 6600, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, doraemon: 7200, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200, claude: 6000, chatgpt: 6000, duo: 5400, vegeta: 7500, mecamaru: 7200, broly: 9000, balatro: 6300, madeline: 5700, miku: 6000, peacemaker: 6000, kai: 5100, cole: 5100, jay: 5100, zane: 5100, reyhielo: 6000, gunter: 5700, lich: 8400, tron: 6600, dio: 8400 };
+  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, josuke: 6600, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, doraemon: 7200, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200, claude: 6000, chatgpt: 6000, grok: 6300, duo: 5400, vegeta: 7500, mecamaru: 7200, broly: 9000, balatro: 6300, madeline: 5700, miku: 6000, peacemaker: 6000, kai: 5100, cole: 5100, jay: 5100, zane: 5100, reyhielo: 6000, gunter: 5700, lich: 8400, tron: 6600, dio: 8400 };
 function getCoins() { if (store('asedio_dev') === '1') return 999999; return parseInt(store('asedio_monedas') || '0', 10) || 0; }   // modo developer: dinero infinito
 function setCoins(v) { if (store('asedio_dev') === '1') return; store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }   // en modo developer no se gasta nada
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -233,7 +233,7 @@ const SYNERGIES = [
   { id: 'overwatch', group: ['angel', 'ritmo', 'escudera', 'paladin', 'bola', 'segador'], min: 2, regenPer: 0.8, name: 'Los héroes nunca mueren', desc: 'Cada héroe de Overwatch del equipo hace que todos ellos regeneren 0,8 de vida por segundo.' },
   { id: 'mk', chars: ['cadena', 'glacial'], dmg: 1.2, name: 'Mortal Kombat', desc: 'Fuego contra hielo: los dos pegan un 20 % más cuando luchan cerca.' },
   { id: 'medicos', chars: ['angel', 'medico'], regen: 2, name: 'Médicos de guardia', desc: 'Los dos regeneran 2 de vida por segundo.' },
-  { id: 'ia', chars: ['claude', 'chatgpt'], cd: 0.85, name: 'Inteligencias artificiales', desc: 'Calculan juntos: habilidades un 15 % antes.' },
+  { id: 'ia', chars: ['claude', 'chatgpt', 'grok', 'gemini', 'copilot', 'perplexity', 'metaai'], cd: 0.85, name: 'Inteligencias artificiales', desc: 'Calculan juntos: habilidades un 15 % antes.' },
   { id: 'musica', chars: ['miku', 'ritmo'], spd: 1.15, name: 'Dúo musical', desc: 'Van un 15 % más rápido al ritmo de la música.' },
   { id: 'gunter', chars: ['reyhielo', 'gunter'], dmg: 1.25, name: 'Mi querido Gunter', desc: 'El Rey Hielo y su pingüino favorito pegan un 25 % más.' },
   { id: 'ooo2', chars: ['aventurero', 'reyhielo'], spd: 1.15, name: '¡Devuélveme a la princesa!', desc: 'El aventurero va un 15 % más rápido persiguiendo al Rey Hielo… y el Rey Hielo huyendo.' },

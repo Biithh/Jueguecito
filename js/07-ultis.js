@@ -30,6 +30,7 @@ function useUlt() {
   if (id === 'dio') { const L = 5 + (P.zaLong || 0); P.tstop = L; P.za = L; game.flash = 0.4; zones.push({ type: 'zawave', x: P.x, y: P.y, r: 10, t: 0, life: 0.9, follow: true }); const t = H.aim(350); H.say('¡ZA WARUDO!', '#fde047');
     later(L, () => { zones.push({ type: 'roadroller', x: t.x, y: t.y, r: 190, t: 0, life: 1.8 }); later(0.5, () => { explosionAt(t.x, t.y, 320 * P.wDmg, 190, '#facc15'); zones.push({ type: 'cracks', x: t.x, y: t.y, r: 190, t: 0, life: 5, ang: 0, seed: 3 }); game.shake = 24; }); }); return; }   // la apisonadora la dibuja 59-dio.js
   if (id === 'capitan') { P.titan = 15; P.abCd = 0; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.3); game.flash = 0.5; game.shake = 26; explosionAt(P.x, P.y, 220 * P.wDmg, 300, '#fde047'); H.stun(320, 1.5, '#fde047'); lightningAt(P.x, P.y, 80); for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 300 - k * 70, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#fff' : '#fde047' }); H.say('¡¡TITÁN!!', '#fde047'); return; }
+  if (AIX[id]) { AIX[id].ult(); return; }   // IA nuevas (96-ias.js y sus módulos)
   if (id === 'claude') { P.think = 10 + (P.thinkLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 300, t: 0, life: 0.6, color: '#d97757' }); return; }
   if (id === 'doraemon') { P.pocket = 8 + (P.pocketLong || 0); P.pocketT = 0.2; P.pocketN = 0; H.say('¡Bolsillo mágico!', '#38bdf8'); return; }
   if (id === 'josuke') { jsRestore(); return; }

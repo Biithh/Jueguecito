@@ -276,6 +276,8 @@ Object.assign(EVO, {
   doraemon: { sec: ['Invento al azar', 6, 'Metes la mano en el bolsillo y sale un invento al azar (linterna, cañón, dorayakis, abanico, gorrocóptero…).', () => drRandomGadget()], ab: ['Puerta de ida y vuelta', 'Al cruzar la puerta te curas un 10 %.', () => { P.doorHeal = true; }] },
   claude: { sec: ['Modo plan', 8, 'Piensas un plan: 5 s de +50 % de daño y ataque más rápido.', () => { H.buff('Dmg', 5); H.buff('Rate', 5); clPlanFx(P); }], ab: ['Revisión de código', 'Cada herramienta lanza también 3 rayos.', () => H.bolts(3, 30)] },
   chatgpt: { sec: ['Generar imagen', 7, 'Generas una imagen gigante que explota donde apuntas.', () => { const p = H.aim(380); gtImageFx(p); later(0.45, () => H.boom(p, 150, 90, '#10a37f')); }], ab: ['Respuesta larga', 'La alucinación va con una ráfaga de 10 disparos.', () => H.volley(10, 10, '#6ee7b7', 'plasma', 1.2, 800)] },
+  grok: { sec: ['Respuesta sarcástica', 8, 'Contestas con sarcasmo: los de delante reciben 25 de daño y quedan aturdidos 1,5 s.', () => AIX.grok.sec()], ab: ['Hilo', 'Sale otra publicación viral hacia atrás.', () => AIX.grok.abEvo()],
+    ult: ['Modo divertido', 'Las torres de Colossus disparan el doble de rápido.', () => AIX.grok.ultEvo()] },
   duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },
   vegeta: { sec: ['Galick Ho', 7, 'Un rayo morado rápido.', () => quickBeam('purple', 1.2, 1.4, 1.2)], ab: ['Orgullo herido', 'El Big Bang te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
   mecamaru: { sec: ['Rayo de los ojos', 6, 'Disparas un rayo rojo por los ojos.', () => quickBeam('red', 0.8, 0.6, 1.2, true)], ab: ['Blindaje', 'Llamar a un robot te protege 1,5 s.', () => H.shield(1.5)] },
@@ -575,6 +577,7 @@ function newCharsTick(dt) {
   if (id === 'kaiju') gzTick(dt);
   if (id === 'doraemon') { drPocketTick(dt); if (P.copter > 0) P.copter -= dt; }
   if (id === 'claude' && P.think > 0) { P.think -= dt; P.thinkT = (P.thinkT || 0) - dt; if (P.thinkT <= 0) { P.thinkT = 0.5; healAround(P.x, P.y, 350, 2, null); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 350 * 350) Q.bDmg = Math.max(Q.bDmg || 0, 0.6); } }
+  if (AIX[id]) aiTick(dt);   // IA nuevas
   if (id === 'chatgpt' && P.voice > 0) { P.voice -= dt; P.voiceT -= dt; if (P.voiceT <= 0) { P.voiceT = 0.6; const R = 200 * (P.voiceBig || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 28 * P.wDmg); stun(e, 0.35); } } }   // las ondas las dibuja 55-chatgpt.js
   if (id === 'duo') {
     if (P.angryDuo > 0) { P.angryDuo -= dt; for (const e of enemies) { if (e.dead || (e.duoCd || 0) > game.t || d2(e.x, e.y, P.x, P.y) > (P.r * 1.6 + e.r + 6) ** 2) continue; e.duoCd = game.t + 0.4; damageEnemy(e, 45 * P.wDmg); if (e.type !== 'jefe') e.scared = Math.max(e.scared || 0, 2); } }

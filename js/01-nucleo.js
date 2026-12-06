@@ -242,6 +242,7 @@ function sfx(type, arg) {
         case 'claude': [392, 494, 587, 784].forEach((f, i) => T('sine', f, f * 1.01, 0.5, 0.04, i * 0.1)); N(0.6, 0.04, 'highpass', 5000, 0.2); break;   // idea
         case 'chatgpt': for (let i = 0; i < 10; i++) T('square', 600 + (i % 3) * 200, 600 + (i % 3) * 200, 0.05, 0.02, i * 0.07, 3000); break;   // tecleo
         case 'doraemon': [523, 659, 784, 1047].forEach((f, i) => T('triangle', f, f, 0.16, 0.05, i * 0.09)); break;   // ¡tachán! del bolsillo
+        case 'grok': T('sawtooth', 55, 110, 1.4, 0.05, 0, 500); for (let i = 0; i < 8; i++) T('square', 1200 + (i % 4) * 300, 1200 + (i % 4) * 300, 0.04, 0.025, 0.3 + i * 0.08, 4000); N(0.5, 0.06, 'lowpass', 400, 0.45); break;   // arranque de servidores y golpe al caer
         case 'duo': T('square', 880, 660, 0.15, 0.05); T('square', 990, 1320, 0.25, 0.05, 0.18); break;   // ¡ding!
         case 'vegeta': T('sawtooth', 120, 600, 1.0, 0.05, 0, 1500); N(1.0, 0.1, 'bandpass', 1200, 0.2); break;
         case 'mecamaru': T('square', 110, 220, 1.2, 0.06, 0, 900); for (let i = 0; i < 4; i++) N(0.1, 0.06, 'lowpass', 600, 0.3 + i * 0.2); break;

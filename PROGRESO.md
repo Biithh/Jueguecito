@@ -433,6 +433,35 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Grok — personaje nuevo (06-12-2026)
+Pedido por el usuario (IA nuevas, todas épicas). `96-ias.js` (registro común para las IA nuevas) y `97-grok.js`:
+- **Ficha**: moneda negra con el logo de Grok (anillo roto cruzado por una barra), brillo arriba a la izquierda, manos blancas.
+- **Básico** (15 de daño, 4 por segundo, atraviesa 1): equis blancas que giran con estela; al impactar, marca en cruz, chispas y anillo.
+- **Habilidad «Publicación viral»** (7 s): sale una tarjeta de publicación sobre Grok y otra vuela de mob en mob 6 veces
+  (40 de daño cada salto); en cada salto sube un corazón con los «me gusta» (12 → 87 → 640 → 4,8 K…) y al final «¡VIRAL!».
+- **C «Respuesta sarcástica»** (8 s): abanico de líneas blancas, 25 de daño y 1,5 s de aturdimiento delante; sobre los
+  mobs salen bocadillos («¿En serio?», «Ratio», «Skill issue»…).
+- **Ulti «Superordenador Colossus»** (8 s): texto de consola (`> colossus --boot`), 4 torres de servidores caen del cielo
+  (sombra que crece, polvo, grietas, temblor), quedan enchufadas a Grok con cables por los que corren datos, suelo de centro
+  de datos con rejilla y el logo gigante girando; cada 0,45 s cada torre dispara un rayo (18 de daño) al mob más cercano. Al
+  acabar echan humo y se apagan.
+- Evoluciones: «Hilo» (otra publicación hacia atrás), «Modo divertido» (torres al doble de ritmo) y la C. Legendaria:
+  «Grok Heavy» (6 torres y 4 s más). Mejoras: Tendencia, Más GPU y Tiempo real. Precio 6300 (épico). Sinergia «Inteligencias
+  artificiales» ampliada a todas las IA.
+GIFs: `progreso/grok/rondas/r1`, `r2`. Rendimiento (caso exigente, 2 Grok con la ulti, 80 mobs): +15,4 ms.
+
+| Subapartado | Nota |
+|---|---|
+| Ficha | 7,5 |
+| Básico e impacto | 7,5 |
+| Publicación viral | 8 |
+| Respuesta sarcástica | 7,5 |
+| Superordenador Colossus | 8,5 |
+
+Puntos débiles: los rayos de las torres solo los ve el anfitrión (las torres sí se ven en el online); las tarjetas de la
+publicación son pequeñas a escala de juego; los bocadillos se amontonan si hay muchos mobs juntos; sin voz; no probado en
+pantalla de móvil. Daños propuestos por mí (personaje nuevo): revisar el equilibrio jugando.
+
 ### Claude y ChatGPT — 2.ª pasada (06-12-2026)
 Pedido por el usuario. Cambios pequeños sobre lo que ya había (los módulos estaban bien encaminados):
 - **Claude** (`54-claude.js`): las chispas llevan estela, doble asterisco y núcleo blanco; al impactar florece un

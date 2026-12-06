@@ -2108,7 +2108,8 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'airshot': drawDrAir(b, x, y, a); break;   // aire de Doraemon (60-doraemon.js)
-    case 'spark': drawClSpark(b, x, y); break;   // chispa de Claude (54-claude.js)
+    case 'spark': drawClSpark(b, x, y); break;
+    case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
@@ -2260,6 +2261,7 @@ function render() {
   drawAoGround(cx, cy);   // Hermano (Todo): círculo dorado de «Mejor amigo»
   drawTlGround(cx, cy);   // Taladro: surcos y aura del poder espiral
   drawIvGround(cx, cy);   // Titán: salpicaduras
+  drawAiGround(cx, cy);   // IA nuevas (96-ias.js)
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
@@ -2431,6 +2433,7 @@ function render() {
   drawAoAir(cx, cy);   // Hermano (Todo): palmada, intercambio, hermano imaginario, recuerdo
   drawTlAir(cx, cy);   // Taladro: espirales, trozos, líneas de manga, GIGA DRILL BREAK
   drawIvAir(cx, cy);   // Titán: golpes, estampidos, caída y rótulo INVENCIBLE
+  drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
@@ -2919,7 +2922,7 @@ function drawHud() {
     ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
     ctx.textAlign = 'left'; by += 34;
   }
-  if (c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella' || c.id === 'subaru' || c.id === 'enten' || ['reyhielo', 'gunter', 'tron', 'dio', 'capitan', 'claude', 'chatgpt', 'duo', 'vegeta', 'mecamaru', 'broly', 'balatro', 'madeline', 'miku', 'embaucador', 'kai', 'cole', 'jay', 'zane'].includes(c.id)) {
+  if ((AIX[c.id] && AIX[c.id].bar) || c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella' || c.id === 'subaru' || c.id === 'enten' || ['reyhielo', 'gunter', 'tron', 'dio', 'capitan', 'claude', 'chatgpt', 'duo', 'vegeta', 'mecamaru', 'broly', 'balatro', 'madeline', 'miku', 'embaucador', 'kai', 'cole', 'jay', 'zane'].includes(c.id)) {
     panel(hx - 6, by - 4, 252, 30);
     let f = 0, col = '#4ade80', tx = '';
     if (c.id === 'taladro') { const sp = P.spiral || 0, cap = P.spiralInf ? 1e9 : 525; f = Math.min(1, sp / 525); tx = `Poder espiral ${Math.floor(sp)} · +${Math.round(Math.min(P.spiralInf ? 99 : 1.5, sp / 200) * 100)} % de daño`; if (sp >= cap) tx += ' (máx.)'; }
@@ -2934,6 +2937,7 @@ function drawHud() {
     if (c.id === 'dio') { f = P.za > 0 ? P.za / (5 + (P.zaLong || 0)) : 0; col = '#facc15'; tx = P.za > 0 ? `Tiempo parado ${P.za.toFixed(1)} s` : 'Cada golpe te cura'; }
     if (c.id === 'capitan') { f = P.titan > 0 ? P.titan / 15 : 0; col = '#fde047'; tx = P.titan > 0 ? `¡Titán! ${P.titan.toFixed(1)} s · Espacio: agarrar y lanzar` : 'Ganchos y hojas'; }
     if (c.id === 'claude') { f = P.think > 0 ? P.think / (10 + (P.thinkLong || 0)) : 1; col = '#d97757'; tx = P.think > 0 ? `Pensando a fondo ${P.think.toFixed(1)} s` : 'Siguiente herramienta: ' + ['Búsqueda web', 'Ejecutar código', 'Editar', 'Crear artefacto'][P.toolI || 0]; }
+    if (AIX[c.id] && AIX[c.id].bar) { const o = AIX[c.id].bar(); f = o[0]; col = o[1]; tx = o[2]; }
     if (c.id === 'chatgpt') { f = P.voice > 0 ? P.voice / 8 : 0; col = '#10a37f'; tx = P.voice > 0 ? `Modo voz ${P.voice.toFixed(1)} s` : 'Escribiendo…'; }
     if (c.id === 'duo') { f = Math.min(1, (P.streak || 0) / 60); col = P.angryDuo > 0 ? '#ef4444' : '#f97316'; tx = (P.angryDuo > 0 ? `¡FURIOSO! ${P.angryDuo.toFixed(1)} s · ` : '') + `🔥 Racha ${P.streak || 0} · +${Math.round(Math.min(P.streakKeep ? 100 : 60, (P.streak || 0) * (P.streakPow || 1)))} % de daño`; }
     if (c.id === 'vegeta') { f = P.hp / P.maxHp; col = P.hp < P.maxHp * 0.4 ? '#ef4444' : P.ssjBlue ? '#38bdf8' : '#facc15'; tx = P.hp < P.maxHp * 0.4 ? '¡Orgullo saiyan! Más daño' : P.ssjBlue ? 'Súper saiyan azul' : 'Príncipe de los saiyans'; }

@@ -135,6 +135,7 @@ const LEGENDARY = {
   doraemon:    { id: 'leg', name: 'Bolsillo sin fondo', desc: 'El bolsillo mágico dura 4 s más y saca inventos el doble de rápido.', apply: () => { P.pocketLong = 4; P.pocketFast = 2; } },
   claude:      { id: 'leg', name: 'Constitución', desc: 'Las herramientas se recargan el doble de rápido y cada herramienta que usas también cura al equipo un 10 %.', apply: () => { P.abCdMult *= 0.5; P.toolHeal = true; } },
   chatgpt:     { id: 'leg', name: 'Modelo de razonamiento', desc: 'Piensa antes de responder: las ráfagas hacen +40 % de daño y atraviesan a 2 enemigos, y las alucinaciones son 4.', apply: () => { P.wDmg += 0.4; P.pierce += 2; P.moreHallu = true; } },
+  grok:        { id: 'leg', name: 'Grok Heavy', desc: 'Colossus monta 6 torres en vez de 4 y dura 4 s más.', apply: () => { P.gkLeg = true; } },
   duo:         { id: 'leg', name: 'Racha de 365 días', desc: 'La racha ya no se pierde cuando te golpean (solo baja a la mitad) y da hasta +100 % de daño.', apply: () => { P.streakKeep = true; } },
   vegeta:      { id: 'leg', name: 'Súper saiyan azul', desc: 'Pelo azul para siempre: +35 % de daño, el Big Bang es el doble de grande y el Final Flash es azul y mucho más ancho.', apply: () => { P.ssjBlue = true; P.wDmg += 0.35; } },
   mecamaru:    { id: 'leg', name: 'Ultra-cañón', desc: 'Puedes tener 3 robots a la vez, duran el doble y el modo absoluto dura 4 s más.', apply: () => { P.robotMax = 3; P.robotLong = 2; P.megaLong = 4; } },
@@ -447,6 +448,11 @@ Object.assign(PERKS, {
     { id: 'tokens', name: 'Más tokens', max: 2, desc: 'Cada ráfaga suelta 1 disparo más.', apply: () => { P.extraProj += 1; } },
     { id: 'voz', name: 'Voz alta', max: 2, desc: 'Las ondas del modo voz son un 30 % más grandes.', apply: () => { P.voiceBig = (P.voiceBig || 1) + 0.3; } },
     { id: 'memoria', name: 'Memoria', max: 1, desc: 'Las alucinaciones duran 6 s más.', apply: () => { P.halluLong = 6; } },
+  ],
+  grok: [
+    { id: 'tendencia', name: 'Tendencia', max: 2, desc: 'La publicación viral salta 2 veces más.', apply: () => { P.gkHops = (P.gkHops || 0) + 2; } },
+    { id: 'gpu', name: 'Más GPU', max: 2, desc: 'Las torres de Colossus disparan un 20 % más rápido.', apply: () => { P.gkGpu = (P.gkGpu || 1) * 0.8; } },
+    { id: 'tiemporeal', name: 'Tiempo real', max: 2, desc: 'Tus equis atraviesan a 1 enemigo más.', apply: () => { P.pierce += 1; } },
   ],
   duo: [
     { id: 'diaria', name: 'Meta diaria', max: 2, desc: 'La racha da un 50 % más de daño.', apply: () => { P.streakPow = (P.streakPow || 1) + 0.5; } },
