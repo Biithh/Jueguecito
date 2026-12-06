@@ -1,0 +1,143 @@
+'use strict';
+// =============================================================== Titán (Invincible / Mark Grayson): puñetazos viltrumitas, Picado y caída desde el cielo
+// Estética de la serie: golpes secos que salpican sangre, estampidos sónicos al acelerar (anillo de vapor), vuelo
+// azul y amarillo, y el rótulo «INVENCIBLE» gigante al estrellarse (como la cabecera de la serie, que se mancha de
+// sangre). Solo visual (motor RFX y marcas KFX); todo sale de campos sincronizados: los tajos 'punch', Q.dash y
+// Q.flight. Prefijo `iv`.
+const IV_Y = '250,204,21', IV_B = '37,99,235', IV_W = '226,240,255';
+
+// ---------------------------------------------------------------- ficha: traje amarillo con hombros y guantes azules, antifaz azul con lentes blancas
+function ivHeroWeapon(g) {
+  const r = g.r, b = g.rc * 6, sw = g.swing || 1;
+  for (const s of [-1, 1]) {   // hombros azules del traje con volumen
+    hell(r * 0.02, s * r * 0.86, r * 0.42, r * 0.36, 0, '#1d4ed8', '#0b1f5c', 1.1);
+    hell(-r * 0.08, s * r * 0.86 - r * 0.12, r * 0.18, r * 0.12, 0, 'rgba(191,219,254,.5)');
+  }
+  hhand(10 + (sw > 0 ? b * 2 : 0), -g.r * 0.65, '#1d4ed8', '#0b1f5c', 5.2); hhand(10 + (sw < 0 ? b * 2 : 0), g.r * 0.65, '#1d4ed8', '#0b1f5c', 5.2);
+}
+function ivHeroTop(g) {   // pelo negro revuelto, más largo hacia atrás
+  const r = g.r; ctx.beginPath(); const n = 9;
+  for (let i = 0; i <= n * 2; i++) { const a = 0.9 + (TAU - 1.8) * i / (n * 2), back = (1 - Math.cos(a)) / 2, rr = i % 2 ? r * 0.9 : r * (1.02 + back * 0.32); ctx.lineTo(-r * 0.12 + Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = '#111827'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.1; ctx.stroke();
+  ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.2; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(-r * 0.1, i * r * 0.12); ctx.lineTo(-r * 0.95, i * r * 0.3); ctx.stroke(); }
+}
+function ivHeroFace(g) {   // antifaz azul que envuelve los ojos, con las lentes blancas de la serie
+  const r = g.r;
+  ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0b1f5c'; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(r * 0.3, -r * 0.82); ctx.quadraticCurveTo(r * 0.78, -r * 0.5, r * 0.72, 0); ctx.quadraticCurveTo(r * 0.78, r * 0.5, r * 0.3, r * 0.82); ctx.lineTo(r * 0.42, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (const s of [-1, 1]) { hell(r * 0.56, s * r * 0.34, 2.2, 3.6, s * 0.25, '#f8fafc', '#94a3b8', 0.6); }
+  hell(r * 0.66, 0, 1.6, r * 0.22, 0, '#e8b88a');   // nariz y boca asoman por debajo
+}
+
+// ---------------------------------------------------------------- puñetazos: golpe seco, onda, salpicadura roja y polvo
+function ivPunchFx(s) {
+  if (s._iv) return; s._iv = true; const R = s.range + 14; let hit = 0;
+  for (const e of enemies) {
+    if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (R + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > (s.arc || 1) / 2 + 0.3) continue;
+    if (++hit > 3) break;
+    const ix = e.x - Math.cos(s.ang) * e.r * 0.6, iy = e.y - Math.sin(s.ang) * e.r * 0.6;
+    rkGlow(ix, iy, 50, 0.16, IV_W); rfx({ k: 'ivboom', x: ix, y: iy, a: s.ang, life: 0.3, r: e.r + 14 }); rkRing(ix, iy, 6, e.r + 30, 0.25, 3, IV_W, 0);
+    for (let i = 0; i < 7; i++) { const a = s.ang + rand(-0.7, 0.7), v = rand(160, 340); rfx({ k: 'ivblood', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 4, life: rand(0.45, 0.75), s: rand(2.4, 4.2) }); }
+    kfx({ k: 'ivsplat', x: e.x + Math.cos(s.ang) * rand(10, 26), y: e.y + Math.sin(s.ang) * rand(10, 26), a: s.ang, r: rand(5, 9), life: 3 });
+  }
+  if (hit) game.shake = Math.max(game.shake, 2.5);
+}
+
+// ---------------------------------------------------------------- vigilancia: Picado (Q.dash) y la ulti (Q.flight)
+function ivWatch(Q, dt) {
+  const st = Q._iv || (Q._iv = {});
+  const dash = !!(Q.dash && !Q.dash.charge);
+  if (dash && !st.dash) {   // arranque del Picado: estampido sónico (anillo de vapor) detrás y polvo
+    st.dash = 1; const a = Math.atan2(Q.dash.vy, Q.dash.vx); st.da = a;
+    rfx({ k: 'ivcone', x: Q.x, y: Q.y, a, life: 0.45, r: 34 }); rkRing(Q.x, Q.y, 10, 60, 0.3, 4, IV_W, 0);
+    for (let i = 0; i < 6; i++) kjDust(Q.x, Q.y, rand(14, 22), rand(0.4, 0.7), -Math.cos(a + rand(-0.8, 0.8)) * rand(120, 220), -Math.sin(a + rand(-0.8, 0.8)) * rand(120, 220));
+    game.shake = Math.max(game.shake, 4);
+  }
+  if (dash) { st.dg = (st.dg || 0) - dt; if (st.dg <= 0) { st.dg = 0.03; rfx({ k: 'ivghost', x: Q.x, y: Q.y, a: st.da, life: 0.25, r: Q.r }); } }
+  if (!dash && st.dash) { st.dash = 0; rkRing(Q.x, Q.y, Q.r, 70, 0.3, 4, IV_Y, 0); rkGlow(Q.x, Q.y, 50, 0.2, IV_W); }
+  if (Q.flight && !st.fly) {   // despega: estampido hacia arriba, polvo en corro y un anillo de vapor
+    st.fly = 1; st.fx = Q.x; st.fy = Q.y; st.ft = game.t;
+    rfx({ k: 'ivlift', x: Q.x, y: Q.y, life: 0.8 }); for (let k = 0; k < 2; k++) rkRing(Q.x, Q.y, 14, 110 + k * 60, 0.45 + k * 0.1, 6 - k * 2, IV_W, 4);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(Q.x, Q.y, rand(18, 28), rand(0.6, 0.9), Math.cos(a) * rand(200, 300), Math.sin(a) * rand(200, 300)); }
+    kjCracks(Q.x, Q.y, 8, 60, 7, 1.2); game.shake = Math.max(game.shake, 8);
+  }
+  if (!Q.flight && st.fly) {   // ¡se estrella!: estela desde el cielo, cráter, onda de polvo, rocas y el rótulo
+    st.fly = 0;
+    rfx({ k: 'ivmeteor', x: Q.x, y: Q.y, life: 0.35 }); rfx({ k: 'ivtitle', x: Q.x, y: Q.y, life: 2.2 });
+    rkGlow(Q.x, Q.y, 220, 0.4, IV_W); for (let k = 0; k < 3; k++) rkRing(Q.x, Q.y, 20, 200 + k * 90, 0.5 + k * 0.15, 12 - k * 3, k === 1 ? IV_Y : IV_W, 8);
+    kfx({ k: 'crater', x: Q.x, y: Q.y, r: 90, life: 5 }); kjCracks(Q.x, Q.y, 26, 230, 16, 3.5);
+    for (let i = 0; i < 18; i++) rkChunk(Q.x, Q.y, Math.random() * TAU, rand(220, 440), i % 3 ? '#57534e' : '#a8a29e');
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kjDust(Q.x + Math.cos(a) * 40, Q.y + Math.sin(a) * 40, rand(28, 40), rand(1, 1.4), Math.cos(a) * rand(280, 380), Math.sin(a) * rand(280, 380)); }
+    for (let i = 0; i < 10; i++) { const a = Math.random() * TAU, d = rand(60, 230); kfx({ k: 'ivsplat', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, a, r: rand(7, 13), life: 4 }); }
+  }
+}
+
+// ---------------------------------------------------------------- la ulti mientras vuela: sombra que crece y mira en el suelo
+function ivFlightDraw(Q, cx, cy) {
+  const g = ctx, f = Q.flight, el = 5 - f.t, up = Math.min(1, el / 0.5), x = Q.x - cx, y = Q.y - cy, t = game.t;
+  if (up < 1) {   // sube a toda velocidad, cada vez más pequeño, con estela
+    g.save(); g.globalAlpha = 1 - up; g.translate(x, y - up * 300); g.scale(1 - up * 0.5, 1 - up * 0.5); drawAvatar(Q.c, 0, 0, -Math.PI / 2, { t }); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - up) * 0.6; g.drawImage(rkGlowSpr(IV_Y), x - 14, y - up * 300, 28, up * 300 + 20); g.restore();
+  }
+  const mx = (Q.aimX || Q.x) - cx, my = (Q.aimY || Q.y) - cy, k = Math.min(1, el / 0.8), last = f.t < 1.2 ? 1 - f.t / 1.2 : 0;
+  g.save();
+  g.fillStyle = `rgba(0,0,0,${0.25 + last * 0.25})`; g.beginPath(); g.ellipse(mx, my, 30 + last * 30, 14 + last * 14, 0, 0, TAU); g.fill();   // la sombra de Mark, que crece al acercarse la caída
+  g.translate(mx, my); g.rotate(t * 0.6);
+  g.strokeStyle = `rgba(${IV_Y},${0.55 * k})`; g.lineWidth = 3; g.setLineDash([22, 14]); g.beginPath(); g.arc(0, 0, 250, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = `rgba(${IV_B},${0.8 * k})`; g.lineWidth = 2; const rr = 60 - (t * 40 % 40); g.beginPath(); g.arc(0, 0, rr, 0, TAU); g.stroke();
+  g.rotate(-t * 1.2); g.strokeStyle = `rgba(${IV_W},${0.9 * k})`; g.lineWidth = 2.5;
+  for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(18, 0); g.lineTo(40, 0); g.stroke(); }
+  g.restore();
+  g.save(); g.font = '900 14px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Q para caer · ${f.t.toFixed(1)} s`; g.strokeText(tx, mx, my - 34); g.fillStyle = '#fde68a'; g.fillText(tx, mx, my - 34); g.restore();
+}
+
+// ---------------------------------------------------------------- capas
+function drawIvGround(cx, cy) {
+  const g = ctx;
+  for (const o of KFX) {   // salpicaduras en el suelo
+    if (o.k !== 'ivsplat') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.75 * Math.min(1, (1 - f) * 2.5); g.fillStyle = '#7f1d1d';
+    g.beginPath(); g.ellipse(0, 0, o.r * 1.3, o.r * 0.8, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.5, d = o.r * (1.5 + (i % 2) * 0.5); g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, o.r * 0.25, 0, TAU); g.fill(); }
+    g.fillStyle = '#b91c1c'; g.globalAlpha *= 0.7; g.beginPath(); g.ellipse(-o.r * 0.2, -o.r * 0.15, o.r * 0.6, o.r * 0.35, 0, 0, TAU); g.fill();
+    g.restore();
+  }
+}
+function drawIvAir(cx, cy) {
+  const g = ctx, dt = Math.min(0.05, Math.max(0, game.t - (drawIvAir.t || game.t))); drawIvAir.t = game.t;
+  for (const Q of players) if (Q.c && Q.c.id === 'titan' && !Q.dead) ivWatch(Q, dt);
+  for (const o of RFX) {
+    const k = o.k; if (k.charCodeAt(0) !== 105 || k.charCodeAt(1) !== 118) continue;   // 'iv'
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = f < 0.3 ? '#dc2626' : '#991b1b'; g.beginPath(); g.arc(x, y, o.s * (1 - f * 0.4), 0, TAU); g.fill(); g.globalAlpha = 1; }
+    else if (k === 'ivboom') {   // golpe seco: media luna blanca que se abre en el punto de impacto
+      g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 4 * (1 - f) + 1;
+      g.beginPath(); g.arc(-o.r * 0.3, 0, o.r * (0.5 + rkOut(f) * 0.7), -1.1, 1.1); g.stroke(); g.restore();
+    } else if (k === 'ivcone') {   // anillo de vapor del estampido sónico, visto desde arriba: elipse que se abre hacia atrás
+      g.save(); g.translate(x, y); g.rotate(o.a); const R = o.r * (0.6 + rkOut(f) * 1.6); g.globalAlpha = 0.8 * (1 - f);
+      g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 6 * (1 - f) + 1; g.beginPath(); g.ellipse(-f * 40, 0, R * 0.35, R, 0, 0, TAU); g.stroke();
+      g.fillStyle = 'rgba(226,240,255,.18)'; g.fill(); g.restore();
+    } else if (k === 'ivghost') {   // estela azul y amarilla del Picado
+      g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f);
+      g.drawImage(rkGlowSpr(IV_B), -o.r * 2.2, -o.r * 1.1, o.r * 2.6, o.r * 2.2); g.globalAlpha = 0.35 * (1 - f); g.drawImage(rkGlowSpr(IV_Y), -o.r * 1.4, -o.r * 0.6, o.r * 1.6, o.r * 1.2); g.restore();
+    } else if (k === 'ivlift') {   // columna de aire del despegue
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); const R = 30 + rkOut(f) * 90; g.drawImage(rkGlowSpr(IV_W), x - R, y - R, R * 2, R * 2); g.restore();
+    } else if (k === 'ivmeteor') {   // estela de la caída: baja desde el cielo en diagonal
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.lineCap = 'round';
+      for (const [w, c] of [[26, `rgba(${IV_Y},.35)`], [10, `rgba(${IV_W},.9)`]]) { g.strokeStyle = c; g.lineWidth = w * (1 - f * 0.5); g.beginPath(); g.moveTo(x + 260, y - 520); g.lineTo(x, y); g.stroke(); }
+      g.restore();
+    } else if (k === 'ivtitle') {   // rótulo «INVENCIBLE» de la cabecera de la serie, centrado en pantalla, que se mancha y se va
+      const s = f < 0.06 ? 1.6 - rkOut(f / 0.06) * 0.6 : 1 + f * 0.04, al = f < 0.06 ? f / 0.06 : f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1, sh = f < 0.25 ? (1 - f / 0.25) * 5 : 0;
+      g.save(); g.translate(VW / 2 + rand(-sh, sh), VH * 0.32 + rand(-sh, sh)); g.scale(s, s); g.globalAlpha = al;
+      g.font = '900 64px Impact, Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.lineWidth = 12; g.strokeStyle = '#0b1f5c'; g.strokeText('INVENCIBLE', 0, 0); g.lineWidth = 5; g.strokeStyle = `rgb(${IV_B})`; g.strokeText('INVENCIBLE', 0, 0);
+      g.fillStyle = '#facc15'; g.fillText('INVENCIBLE', 0, 0);
+      if (f > 0.18) {   // salpicaduras de sangre sobre el rótulo, como en la serie
+        const q = Math.min(1, (f - 0.18) / 0.1); g.fillStyle = '#b91c1c';
+        for (let i = 0; i < 7; i++) { const px = -150 + ((i * 97) % 300), py = -18 + ((i * 53) % 36), rr = (4 + (i % 3) * 3) * q; g.beginPath(); g.arc(px, py, rr, 0, TAU); g.fill(); g.fillRect(px - 1.2, py, 2.4, rr * 2.2 * q); }
+      }
+      g.restore();
+    }
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}

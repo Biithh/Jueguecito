@@ -463,10 +463,8 @@ Object.assign(HEROES, {
     weapon(g) { if (!g.o.thrown) { ctx.save(); ctx.translate(6, g.r * 0.85); drawSpearShape(0, 0, 0, 0.85); ctx.restore(); } hhand(2, g.r * 0.85, '#1c1917'); hhand(10, -g.r * 0.8, '#1c1917'); },
     top(g) { const r = g.r; for (const s of [-1, 1]) hpoly([[-r * 0.2, s * r * 0.3], [-r * 1.9, s * r * 0.75], [-r * 0.1, s * r * 0.62]], '#f8fafc', '#94a3b8', 1); },
     face(g) { const r = g.r; for (const s of [-1, 1]) hpoly([[r * 0.25, s * r * 0.15], [r * 0.75, s * r * 0.3], [r * 0.3, s * r * 0.6]], '#0b0d10'); } },
-  titan: { head: SKIN.claro, suit: '#facc15', line: '#1e3a8a', fist: '#1e3a8a',   // traje amarillo, guantes y antifaz azules, pelo negro
-    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; hhand(10 + (sw > 0 ? b * 2 : 0), -g.r * 0.65, '#1e3a8a', '#0b1f5c', 5); hhand(10 + (sw < 0 ? b * 2 : 0), g.r * 0.65, '#1e3a8a', '#0b1f5c', 5); },
-    top(g) { const r = g.r; hair(r, '#111827', 1.35); },
-    face(g) { const r = g.r; hrect(r * 0.42, -r * 0.7, 5, r * 1.4, '#2563eb', null, 0, 3); for (const s2 of [-1, 1]) hell(r * 0.52, s2 * r * 0.36, 2, 3.2, 0, '#f8fafc'); } },
+  titan: { head: SKIN.claro, suit: '#facc15', line: '#0b1f5c', fist: '#1d4ed8',   // Invincible: traje amarillo, hombros, guantes y antifaz azules (95-invencible.js)
+    weapon(g) { ivHeroWeapon(g); }, top(g) { ivHeroTop(g); }, face(g) { ivHeroFace(g); } },
   motosierra: { head: '#f97316', suit: '#f8fafc', line: '#7c2d12', fist: '#f97316',   // cabeza naranja con una motosierra saliendo de la frente
     weapon: HEROES.motosierra.weapon,
     top(g) { const r = g.r; hrect(-r * 0.2, -4.5, r * 1.9, 9, '#9ca3af', '#4b5563', 1, 2); ctx.fillStyle = '#e5e7eb'; for (let k = 0; k < r * 1.9; k += 4) { ctx.fillRect(-r * 0.2 + k, -6, 2.5, 2); ctx.fillRect(-r * 0.2 + k, 4, 2.5, 2); } hcirc(-r * 0.75, 0, 3, null, '#1f2937', 1.8); hrect(-r * 0.75, -1, -6, 2, '#1f2937'); },
@@ -1287,16 +1285,7 @@ function drawPlayer(cx, cy) {
     ctx.restore(); return;
   }
   if (P.spin > 0 && SPIN_EL[c.id]) { drawSpinjitzu(P, c, x, y); return; }   // Spinjitzu: tornado del elemento (56-ninjago.js)
-  if (P.flight) {    // Titán en el aire: se ve subir y una mira en el suelo donde caerá
-    const up = Math.min(1, (5 - P.flight.t) / 0.5);
-    ctx.globalAlpha = 1 - up; drawAvatar(c, x, y - up * 300, a, { t: game.t }); ctx.globalAlpha = 1;
-    const mx = P.aimX - cx, my = P.aimY - cy, pulse = 1 + 0.1 * Math.sin(game.t * 10);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(mx, my, 40 * pulse, 18 * pulse, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3; circle(mx, my, 250); ctx.stroke();
-    ctx.fillStyle = '#dbeafe'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`Q para caer · ${P.flight.t.toFixed(1)} s`, mx, my - 30);
-    return;
-  }
+  if (P.flight) { ivFlightDraw(P, P.x - x, P.y - y); return; }   // Titán en el aire: sombra y mira donde caerá (95-invencible.js)
   if (P.burrow) {   // Topo bajo tierra: un montículo de tierra que se mueve
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, 24, 12, 0, 0, TAU); ctx.fill();
@@ -1625,6 +1614,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'boxeador') bxPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'paragon') pgPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'broly') blPunchFx(s);
+  if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'titan') ivPunchFx(s);   // Invincible (95-invencible.js)
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'hermano') aoPunchFx(s);   // aire comprimido (93-todo.js)
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'cole') cnPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'dio') diPunchFx(s);
@@ -2269,6 +2259,7 @@ function render() {
   drawTkGround(cx, cy);
   drawAoGround(cx, cy);   // Hermano (Todo): círculo dorado de «Mejor amigo»
   drawTlGround(cx, cy);   // Taladro: surcos y aura del poder espiral
+  drawIvGround(cx, cy);   // Titán: salpicaduras
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
@@ -2439,6 +2430,7 @@ function render() {
   drawTkAir(cx, cy);
   drawAoAir(cx, cy);   // Hermano (Todo): palmada, intercambio, hermano imaginario, recuerdo
   drawTlAir(cx, cy);   // Taladro: espirales, trozos, líneas de manga, GIGA DRILL BREAK
+  drawIvAir(cx, cy);   // Titán: golpes, estampidos, caída y rótulo INVENCIBLE
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma

@@ -76,7 +76,7 @@ const CHARS = [
     desc: 'Superhéroe volador con una fuerza descomunal. Puñetazos directos que mandan a volar a los enemigos.',
     bars: [0.9, 0.85, 0.9, 0.35], hp: 150, speed: 245, r: 16, dmg: 26, fireRate: 2.6, reach: 88, arc: 1.3, knock: 40,
     ability: { name: 'Picado', cd: 6, desc: 'Vuela en línea recta arrollando todo a su paso.' },
-    ult: { name: 'Puñetazo devastador', desc: 'Se queda quieto 1 s cogiendo impulso y suelta un puñetazo brutal que arrasa todo lo que hay delante.' } },
+    ult: { name: 'Puñetazo devastador', desc: 'Sale volando hacia el cielo: durante 5 s eliges dónde caer (pulsa Q otra vez para caer ya) y se estrella con un puñetazo que arrasa y aturde toda la zona.' } },
   { id: 'jardinero', name: 'Jardinero', weapon: 'Brotes', kind: 'gun', color: '#4ade80', body: '#e5e7eb', bullet: '#ef4444', bstyle: 'sprout', sound: 'throw',
     desc: 'Pequeño explorador que lanza brotes de 8 tipos al azar: fuego, agua, eléctrico, roca, veneno, fuerte, hielo y volador.',
     bars: [0.6, 0.8, 0.7, 0.7], hp: 90, speed: 220, r: 13, dmg: 7, fireRate: 3, mag: 0, bulletSpeed: 520, spread: 0.08,

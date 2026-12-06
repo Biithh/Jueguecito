@@ -433,6 +433,32 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Titán / Invincible — 2.ª pasada (06-12-2026)
+Pedido por el usuario («mejora a invencible»; confirmó que es Titán). Módulo nuevo `95-invencible.js`:
+- **Ficha nueva**: traje amarillo, hombros y guantes azules con volumen, antifaz azul que envuelve los ojos con las
+  lentes blancas de la serie y pelo negro revuelto hacia atrás (antes era una ficha genérica).
+- **Puñetazos**: destello blanco, estampido en abanico, anillo de choque y gotas de sangre que salen despedidas y dejan
+  manchas en el suelo unos segundos (la violencia seca de la serie).
+- **Picado**: estampido sónico al arrancar (cono de vapor y anillo), siluetas azul y amarillo durante el vuelo.
+- **Ulti**: despegue con ondas, vuelo dibujado desde arriba con estela de viento mientras eliges dónde caer, caída como
+  un meteorito con cráter, grietas, salpicaduras y el rótulo **«INVENCIBLE»** amarillo con borde azul en el centro de la
+  pantalla, que se mancha de sangre como en la cabecera de la serie. La descripción de la ulti estaba mal (hablaba de
+  quedarse quieto cargando) y se ha corregido para que diga lo que hace.
+Sin cambios de daño ni de tiempos.
+GIFs: `progreso/titan/rondas/r0` (antes), `r1` y `r2` (ahora).
+Rendimiento: caso exigente (2 Titanes con la ulti, 80 mobs) 21,8 → 40,2 ms en el pico (+18,4 ms).
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Ficha | 4 | 8 |
+| Puñetazos | 5 | 8 |
+| Picado | 5 | 8 |
+| Ulti (despegue, vuelo, caída) | 6 | 8,5 |
+
+Puntos débiles: la sangre es pequeña a escala de ficha y se pierde entre los números de daño; el vuelo de la ulti se ve
+desde arriba pero no da sensación de altura más allá del tamaño y la sombra; el rótulo «INVENCIBLE» tapa un momento el
+centro de la pantalla; sin voz; no probado en pantalla de móvil.
+
 ### Broly — 2.ª pasada («que se vea y sea espectacular», 06-12-2026)
 Pedido por el usuario. `50-broly.js`:
 - **Ficha nueva** (antes era una bola de pelo negro que lo tapaba todo): espalda ancha y deltoides enormes con brillo
