@@ -683,7 +683,7 @@ function blasterHit() {   // golpe, golpe, patada giratoria y remate (meleeSwing
   const c = P.c, st = P.cstep = ((P.cstep || 0) + 1) % 4, cm = comboMult(), range = c.reach * P.reachMult;
   let hits;
   if (st === 2) { hits = coneHit(range * 1.25, TAU, c.dmg * 1.3 * cm * P.wDmg, 14, true); slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: TAU, range: range * 1.25, t: 0, life: 0.22, style: 'kick', flip: 1, follow: true }); sfx('spin'); }
-  else if (st === 3) { hits = coneHit(range * 1.2, 1.6, c.dmg * 2.2 * cm * P.wDmg, 70, false); hits.forEach(e => stun(e, 0.35)); const fx = P.x + Math.cos(P.angle) * range * 0.8, fy = P.y + Math.sin(P.angle) * range * 0.8; rings.push({ x: fx, y: fy, r: 0, max: 70, t: 0, life: 0.3, color: '#38bdf8' }); burst(fx, fy, '#bae6fd', 10, 220, 3); game.shake = Math.max(game.shake, 4); sfx('punch'); }
+  else if (st === 3) { hits = coneHit(range * 1.2, 1.6, c.dmg * 2.2 * cm * P.wDmg, 70, false); hits.forEach(e => stun(e, 0.35)); const fx = P.x + Math.cos(P.angle) * range * 0.8, fy = P.y + Math.sin(P.angle) * range * 0.8; bzFinisherFx(fx, fy, P.angle, bzTier(P.combo || 0)); game.shake = Math.max(game.shake, 4); sfx('punch'); }
   else { hits = coneHit(range, c.arc, c.dmg * cm * P.wDmg, c.knock, false); P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range, t: 0, life: 0.12, style: 'punch', flip: P.swing, follow: true }); sfx('punch'); }
   if (hits.length) addCombo(hits.length * (P.overdrive > 0 ? 2 : 1));
   if ((P.combo || 0) >= (P.echoAt || 20) && hits.length) {   // imágenes residuales que golpean a otro enemigo
@@ -694,27 +694,25 @@ function blasterHit() {   // golpe, golpe, patada giratoria y remate (meleeSwing
   return true;
 }
 function blasterBlitz() {
-  const n = P.blitzN || 6, hit = []; let x = P.x, y = P.y, last = null;
+  const n = P.blitzN || 6, hit = [], pts = [[P.x, P.y]]; let x = P.x, y = P.y, last = null;
   for (let k = 0; k < n; k++) {
     const e = nearestEnemy(x, y, k ? 280 : 380, hit); if (!e) break;
-    for (let j = 0; j < 8; j++) { const f = j / 8; particles.push({ x: x + (e.x - x) * f, y: y + (e.y - y) * f, vx: 0, vy: 0, t: 0, life: 0.3 + k * 0.03, color: j % 2 ? '#38bdf8' : '#f8fafc', size: 7 }); }
-    damageEnemy(e, 40 * comboMult() * P.wDmg); stun(e, 0.3); hit.push(e); x = e.x; y = e.y; last = e;
-    rings.push({ x, y, r: 0, max: 40, t: 0, life: 0.25, color: '#7dd3fc' });
+    damageEnemy(e, 40 * comboMult() * P.wDmg); stun(e, 0.3); hit.push(e); x = e.x; y = e.y; last = e; pts.push([x, y]);
   }
+  if (pts.length > 1) bzBlitzFx(pts);   // zigzag de rayo y siluetas (91-blaster.js)
   if (last) { const a = Math.atan2(last.y - P.y, last.x - P.x); P.x = clamp(last.x - Math.cos(a) * (last.r + P.r + 6), P.r, WORLD.w - P.r); P.y = clamp(last.y - Math.sin(a) * (last.r + P.r + 6), P.r, WORLD.h - P.r); addCombo(hit.length); }
   else H.dash(260, 0, '#38bdf8');
   P.hurtCd = Math.max(P.hurtCd || 0, 0.5); sfx('dash');
 }
 function blasterUlt() {
   P.overdrive = 8; H.buff('Rate', 8); H.buff('Spd', 8);
-  for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 260 - k * 60, t: 0, life: 0.5, color: k % 2 ? '#fff' : '#38bdf8' }); game.flash = 0.2; sfx('jackpot');
+  game.flash = 0.12; sfx('jackpot');   // el arranque del Overdrive lo dibuja 91-blaster.js
 }
 function blasterTick(dt) {
   if (P.comboT > 0) { P.comboT -= dt; if (P.comboT <= 0 && !P.comboKeep) { if ((P.combo || 0) >= 10) addText(P.x, P.y - 50, `Combo ${P.combo}`, '#94a3b8', 13, true, 0.8); P.combo = 0; P.cstep = 0; } }
   if (P.overdrive > 0) {
     P.overdrive -= dt; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 700 * 700) e.slow = Math.max(e.slow || 0, 0.3);
-    if (P.moving && Math.random() < 0.9) particles.push({ x: P.x + rand(-6, 6), y: P.y + rand(-6, 6), vx: 0, vy: 0, t: 0, life: 0.35, color: 'rgba(56,189,248,.45)', size: P.r * 1.2 });
-    if (P.overdrive <= 0) { P.overdrive = 0; const dmg = 50 + (P.combo || 0) * 6; H.nova(320, dmg, '#38bdf8', 1); addText(P.x, P.y - 60, `¡FINAL x${P.combo || 0}!`, '#7dd3fc', 22, true, 1.2); }
+    if (P.overdrive <= 0) { P.overdrive = 0; const dmg = 50 + (P.combo || 0) * 6; const n0 = rings.length; H.nova(320, dmg, '#38bdf8', 1); rings.splice(n0, 2); addText(P.x, P.y - 60, `¡FINAL x${P.combo || 0}!`, '#7dd3fc', 22, true, 1.2); }
   } else if (P.moving && Math.random() < 0.4) particles.push({ x: P.x + rand(-4, 4), y: P.y + rand(-4, 4), vx: 0, vy: 0, t: 0, life: 0.2, color: 'rgba(56,189,248,.35)', size: P.r });
 }
 // ---- Proyector: 24 fotogramas por segundo

@@ -18,7 +18,7 @@ tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit 
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
 3. [x] Peacemaker (`peacemaker`) — módulo nuevo `js/87-peacemaker.js` (06-12-2026). Pendiente de revisión del usuario.
-4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [x] Tusk (`js/90-tusk.js`, pendiente de revisión), [ ] Speed Blaster, [ ] Enten.
+4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [x] Tusk (`js/90-tusk.js`, pendiente de revisión), [x] Speed Blaster (`js/91-blaster.js`, pendiente de revisión), [ ] Enten.
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
    Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
 
@@ -432,6 +432,24 @@ GIFs: `progreso/embaucador/` (sal, labia, patada, ulti). Sin cambios de equilibr
 Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto genérico «Patada especial» de la C sigue
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
+
+### Speed Blaster — módulo propio (06-12-2026)
+Código: `js/91-blaster.js` (prefijo `bz`; `sb` ya era de Sombra). Ganchos: `14-aspecto.js` (puñetazos y patada propios:
+antes la patada era la pierna de kimono del Karateka), `08-personajes2.js` (remate, Blitz y Overdrive sin aros planos;
+el final del Overdrive conserva su daño con `H.nova` pero sin sus aros). El Overdrive y el combo se detectan por
+`overdrive` y `combo` (llegan al invitado).
+GIFs: `progreso/blaster/` (combo, blitz, bala-combo, overdrive). Sin cambios de daño.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Combo (puñetazos con estela y estrella eléctrica, patada giratoria en torbellino con rayo, remate con chispazos en abanico y onda; el color sube por tramos de combo) | 5 | 8 |
+| Contador de combo encima del jugador (crece al subir, cambia de color a 25/50/100, barra del tiempo que le queda) | 3 | 8,5 |
+| Blitz (zigzag de rayo de mob en mob, siluetas del corredor por el camino, estrella en cada golpe) | 4 | 8 |
+| Overdrive (arranque con rayos, onda y «OVERDRIVE»; halo, chispazos, arcos que giran y estela de siluetas; final con anillo y rayos) | 4 | 8 |
+
+Puntos débiles: la Bala de combo (C) sigue siendo la bola de plasma común; con el Overdrive no se ve el mundo más
+lento (los mobs van al 30 %); el contador puede tapar los números de daño; las chispas y siluetas del Blitz son solo
+del anfitrión.
 
 ### Tusk — módulo propio (06-12-2026)
 Código: `js/90-tusk.js` (prefijo `tk`), con la **espiral áurea** como motivo común. Ganchos: `14-aspecto.js` (uñas propias
