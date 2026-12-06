@@ -433,6 +433,28 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Hatsune Miku — 2.ª pasada (06-12-2026)
+Pedido por el usuario. Ficha nueva en `14-aspecto.js`: coletas larguísimas y anchas que ondean (más al andar), con
+mechones y brillo, lazos negros con borde rosa, flequillo en puntas, raya del pelo, cascos con luz rosa, micro delante
+de la boca y manguitos negros con borde turquesa. `57-miku.js`: el puerro giratorio ya no deja un abanico verde plano
+(solo un barrido fino en la punta y tres copias del puerro que giran detrás); en el «Concierto holográfico» dos Mikus
+holográficas (copias de su ficha, más grandes, con tinte turquesa, líneas de escaneo y aro del proyector) bailan por el
+escenario mirando al centro y saltan con cada compás, y la rejilla de hexágonos está más apagada para que no domine.
+GIFs: `progreso/miku/` (ataque, habilidad, segunda, ulti). Sin cambios de daño.
+Rendimiento: caso exigente (2 Miku con concierto, 80 mobs) 26 → 43,1 ms (+17 ms; antes +13,4 ms).
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Ficha | 6 | 8 |
+| Rayo musical | 7,5 | 7,5 (sin tocar) |
+| Puerro giratorio | 7 | 8 |
+| Nota aguda (C) | 7,5 | 7,5 (sin tocar) |
+| Concierto holográfico (ulti) | 7,5 | 8,5 |
+
+Puntos débiles: el rayo y la nota aguda no se han tocado en esta pasada; las Mikus holográficas son su misma ficha
+agrandada, no tienen poses de baile propias; con 80 mobs el escenario queda muy cargado (focos, público, hexágonos y
+números); las coletas atraviesan a veces a los mobs pegados. Falta que el usuario lo revise.
+
 ### Hermano / Aoi Todo — módulo propio (06-12-2026)
 Pedido por el usuario. Código: `js/93-todo.js` (prefijo `ao`), cargado antes de `15-online.js`. Ganchos: `09-evoluciones.js`
 (la palmada y `swapWith` ya no ponen aros, partículas ni «¡PLAS!» genéricos: marcan `P.aoClapT/aoCX/aoCY` y

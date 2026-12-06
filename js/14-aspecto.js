@@ -662,11 +662,25 @@ Object.assign(HEROES, {
     weapon(g) { ctx.save(); ctx.translate(10, g.r * 0.7); ctx.rotate(0.3); for (let k = 0; k < 3; k++) hrect(-4 + k * 3, -6, 8, 11, '#fff', '#111', 0.8, 1); ctx.fillStyle = '#ef4444'; ctx.font = 'bold 6px Segoe UI'; ctx.fillText('A', 3, 2); ctx.restore(); hhand(9, -g.r * 0.75, '#f8fafc'); },
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.85, '#f8fafc', '#94a3b8', 1); for (const s2 of [-1, 1]) { hpoly([[0, 0], [-r * 1.4, s2 * r * 1.1], [-r * 0.4, s2 * r * 0.1]], s2 < 0 ? '#ef4444' : '#2563eb', '#111', 1); hcirc(-r * 1.4, s2 * r * 1.1, 3.5, '#facc15', '#a16207', 1); } },
     face(g) { const r = g.r; heyes(r, g.o, '#111', 1.8, 0.5, 0.3); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r * 0.5, 0, r * 0.35, -1, 1); ctx.stroke(); } },
-  miku: { head: SKIN.claro, suit: '#64748b', line: '#2dd4bf', fist: SKIN.claro,   // coletas largas turquesa, auriculares
-    back(g) { const r = g.r, w = Math.sin(g.t * 5) * 3; for (const s2 of [-1, 1]) hpoly([[-r * 0.2, s2 * r * 0.6], [-r * 2.2, s2 * (r * 1.3 + w)], [-r * 2.3, s2 * (r * 0.9 + w)], [-r * 0.3, s2 * r * 0.3]], '#2dd4bf', '#0f766e', 1); },
-    weapon(g) { ctx.save(); ctx.translate(8, g.r * 0.75); hrect(0, -2, 20, 4, '#f0fdf4', '#86efac', 0.8, 2); hpoly([[20, -2], [27, -5], [27, 5], [20, 2]], '#22c55e'); ctx.restore(); hhand(8, -g.r * 0.75, SKIN.claro); },
-    top(g) { const r = g.r; hcirc(-r * 0.15, 0, r * 0.82, '#2dd4bf', '#0f766e', 1); hpoly([[r * 0.35, -r * 0.6], [r * 0.6, 0], [r * 0.35, r * 0.6], [r * 0.1, 0]], '#2dd4bf'); for (const s2 of [-1, 1]) { hrect(-r * 0.25, s2 * r * 0.9 - 3, 8, 6, '#334155', '#f472b6', 1, 2); hcirc(-r * 0.4, s2 * r * 0.7, 3, '#f472b6'); } },
-    face(g) { heyes(g.r, g.o, '#0f766e', 2, 0.55, 0.3); } },
+  miku: { head: SKIN.claro, suit: '#64748b', line: '#0f766e', fist: SKIN.claro,   // coletas larguísimas turquesa con lazos, cascos con micro
+    back(g) { const r = g.r, mv = g.o.moving ? 1 : 0.5;
+      for (const s2 of [-1, 1]) { const w = Math.sin(g.t * 5 + s2) * 3.5 * mv, w2 = Math.sin(g.t * 5 - 1 + s2) * 6 * mv, bx = -r * 0.25, by = s2 * r * 0.62;
+        ctx.beginPath(); ctx.moveTo(bx, by - s2 * r * 0.2); ctx.quadraticCurveTo(-r * 1.3, s2 * (r * 0.75 + w), -r * 2.9, s2 * (r * 1.45 + w2)); ctx.quadraticCurveTo(-r * 1.5, s2 * (r * 1.95 + w), bx, by + s2 * r * 0.32); ctx.closePath();
+        ctx.fillStyle = '#2dd4bf'; ctx.fill(); ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(15,118,110,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx - 2, by); ctx.quadraticCurveTo(-r * 1.4, s2 * (r * 1.3 + w), -r * 2.6, s2 * (r * 1.45 + w2)); ctx.stroke();
+        ctx.strokeStyle = 'rgba(204,251,241,.55)'; ctx.beginPath(); ctx.moveTo(bx - 2, by - s2 * 2); ctx.quadraticCurveTo(-r * 1.2, s2 * (r * 0.8 + w), -r * 2.2, s2 * (r * 1.1 + w2 * 0.8)); ctx.stroke();
+        hrect(bx - 3, by - 4, 6, 8, '#111827', '#f472b6', 1.2, 1.5); } },   // lazos negros con borde rosa
+    weapon(g) { ctx.save(); ctx.translate(8, g.r * 0.75); hrect(0, -2, 20, 4, '#f0fdf4', '#86efac', 0.8, 2); hpoly([[20, -2], [27, -5], [27, 5], [20, 2]], '#22c55e'); ctx.restore();
+      for (const s2 of [-1, 1]) hrect(-1, s2 * g.r * 0.92 - 3.5, 7, 7, '#111827', '#2dd4bf', 1, 2);   // manguitos negros con borde turquesa
+      hhand(8, -g.r * 0.75, SKIN.claro); },
+    top(g) { const r = g.r; hcirc(-r * 0.15, 0, r * 0.84, '#2dd4bf', '#0f766e', 1.2);
+      ctx.strokeStyle = 'rgba(15,118,110,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(-r * 0.1, 0); ctx.stroke();   // raya del pelo
+      hcirc(-r * 0.35, -r * 0.3, r * 0.22, 'rgba(204,251,241,.35)');
+      for (const k of [-1, 0, 1]) hpoly([[r * 0.25, k * r * 0.34 - r * 0.2], [r * 0.78, k * r * 0.3], [r * 0.25, k * r * 0.34 + r * 0.2]], '#2dd4bf', '#0f766e', 0.8);   // flequillo en puntas
+      for (const s2 of [-1, 1]) { hrect(-r * 0.32, s2 * r * 0.92 - 4, 9, 8, '#334155', '#94a3b8', 1, 2); hcirc(-r * 0.32 + 4.5, s2 * r * 0.92, 1.8, '#f472b6'); }   // cascos con luz rosa
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 0.95); ctx.quadraticCurveTo(r * 0.5, r * 1.0, r * 0.75, r * 0.45); ctx.stroke(); hcirc(r * 0.75, r * 0.45, 2.2, '#1f2937');   // micro
+    },
+    face(g) { heyes(g.r, g.o, '#0f766e', 2.2, 0.55, 0.3); } },
   peacemaker: { head: '#e5e7eb', suit: '#f8fafc', line: '#1e3a8a', fist: '#dc2626',   // casco cromado y traje blanco con rojo y azul
     back(g) { const r = g.r; hrect(-r * 1.0, -r * 0.7, r * 0.4, r * 1.4, '#dc2626', '#7f1d1d', 1, 2); },
     weapon(g) { const b = g.rc * 4; hrect(6 - b, g.r * 0.6, 14, 5, '#374151', '#111', 1, 1); hhand(6, g.r * 0.65, '#dc2626'); hhand(8, -g.r * 0.75, '#dc2626'); },

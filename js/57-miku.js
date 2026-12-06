@@ -18,7 +18,10 @@ function drawLeekSpin(z, x, y) {
   const g = ctx, f = z.t / z.life, R = z.r, rot = f * TAU * 2.2 - Math.PI / 2, al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
   if (!z._mu) { z._mu = 1; rkGlow(z.x, z.y, R, 0.3, MU_T); rkRing(z.x, z.y, 10, R, 0.4, 6, MU_T, 4); for (let i = 0; i < 8; i++) rfx({ k: 'muleaf', x: z.x, y: z.y, vx: Math.cos(i * 0.8) * rand(150, 300), vy: Math.sin(i * 0.8) * rand(150, 300), drag: 0.1, life: rand(0.6, 1), rot: Math.random() * TAU, vr: rand(-10, 10) }); for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (R + e.r) ** 2) { rfx({ k: 'mustar', x: e.x, y: e.y, life: 0.6 }); rkSparks(e.x, e.y, 4, 220, '74,222,128'); } game.shake = Math.max(game.shake, 4); }
   // estela del giro: abanico verde que sigue al puerro
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.fillStyle = 'rgb(74,222,128)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, rot - 1.4, rot); g.closePath(); g.fill();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.18 * al; g.fillStyle = 'rgb(74,222,128)'; g.beginPath(); g.arc(x, y, R, rot - 1.1, rot); g.arc(x, y, R * 0.55, rot, rot - 1.1, true); g.closePath(); g.fill();   // barrido verde solo en la punta
+  g.globalCompositeOperation = 'source-over';
+  for (let c = 3; c >= 1; c--) { g.save(); g.translate(x, y); g.rotate(rot - c * 0.22); g.globalAlpha = al * (0.42 - c * 0.11); muLeek(g, R * 0.95, 13); g.restore(); }   // copias del puerro que giran detrás
+  g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.8 * al; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * 0.97, rot - 1.2, rot); g.stroke(); g.globalCompositeOperation = 'source-over';
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; muLeek(g, R * 0.95, 13); g.restore(); g.globalAlpha = 1;
   if (Math.random() < 0.5) { const a = rot + rand(-0.3, 0); rfx({ k: 'munote', x: z.x + Math.cos(a) * R * 0.8, y: z.y + Math.sin(a) * R * 0.8, life: 0.7, s: Math.random() < 0.5 ? '♪' : '♫', pink: Math.random() < 0.5 }); }
@@ -45,8 +48,8 @@ function drawMikuConcert(z, cx, cy) {
     if (lit > 0.05) lits.push([ox, gy, lit, (Math.floor(ox / S + gy / S + t * 2) & 3) === 0]);
     else { const hx = x + ox, hy = y + gy, hs = S * 0.42; base.moveTo(hx + hs, hy); for (let q = 1; q < 6; q++) base.lineTo(hx + Math.cos(q * Math.PI / 3) * hs, hy + Math.sin(q * Math.PI / 3) * hs); base.closePath(); }
   }
-  g.globalAlpha = 0.09 * k; g.fillStyle = `rgb(${MU_T})`; g.fill(base);
-  for (const [ox, gy, lit, pink] of lits) { g.globalAlpha = (0.08 + 0.5 * lit) * k; g.fillStyle = pink ? `rgb(${MU_P})` : `rgb(${MU_T})`; mkHexPath(g, x + ox, y + gy, S * 0.42); g.fill(); }
+  g.globalAlpha = 0.06 * k; g.fillStyle = `rgb(${MU_T})`; g.fill(base);
+  for (const [ox, gy, lit, pink] of lits) { g.globalAlpha = (0.05 + 0.4 * lit) * k; g.fillStyle = pink ? `rgb(${MU_P})` : `rgb(${MU_T})`; mkHexPath(g, x + ox, y + gy, S * 0.42); g.fill(); }
   // focos que barren (luz aditiva en abanico desde cuatro torres del borde)
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R, ty = y + Math.sin(ba) * R, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * 1.3; g.globalAlpha = 0.16 * k; g.fillStyle = i % 2 ? `rgb(${MU_T})` : `rgb(${MU_P})`; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(aim - 0.16) * L, ty + Math.sin(aim - 0.16) * L); g.lineTo(tx + Math.cos(aim + 0.16) * L, ty + Math.sin(aim + 0.16) * L); g.closePath(); g.fill(); }
@@ -63,6 +66,16 @@ function drawMikuConcert(z, cx, cy) {
   for (const s2 of [-1, 1]) { const sx = x + s2 * R * 0.62, sy = y - R * 0.55, w = 56, h = 38; g.globalAlpha = 0.3 * k; g.fillStyle = `rgb(${MU_T})`; g.fillRect(sx - w / 2, sy - h / 2, w, h); g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 1.5; g.strokeRect(sx - w / 2, sy - h / 2, w, h);
     g.fillStyle = `rgba(${MU_W},.85)`; g.beginPath(); g.arc(sx, sy - 2, 7, 0, TAU); g.fill(); g.fillStyle = `rgba(${MU_T},.95)`; g.beginPath(); g.ellipse(sx - 12, sy + 4 + Math.sin(t * 6) * 2, 4, 11, 0.3, 0, TAU); g.ellipse(sx + 12, sy + 4 - Math.sin(t * 6) * 2, 4, 11, -0.3, 0, TAU); g.fill();
     g.globalAlpha = 0.35 * k; g.fillStyle = '#04141a'; for (let j = 0; j < h; j += 3) g.fillRect(sx - w / 2, sy - h / 2 + ((j + t * 30) % h), w, 1); }
+  // dos Mikus holográficas bailan en el escenario: copias de luz que giran, miran al centro y saltan con cada compás
+  const own = z.o; if (own && own.c) for (let i = 0; i < 2; i++) {
+    const a = t * 0.5 + i * Math.PI, hx = x + Math.cos(a) * R * 0.5, hy = y + Math.sin(a) * R * 0.5, face = Math.atan2(y - hy, x - hx) + Math.sin(t * 4 + i) * 0.6, hop = Math.abs(Math.sin(t * Math.PI * 2 + i)) * 5;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * k; g.drawImage(rkGlowSpr(MU_T), hx - 44, hy - 44, 88, 88);
+    g.save(); g.globalCompositeOperation = 'source-over'; g.translate(hx, hy - hop); g.scale(1.6, 1.6); g.globalAlpha = 0.6 * k; drawHero(own.c, 0, 0, face, { t: t * 1.3 + i, moving: true }); g.restore();
+    g.globalAlpha = 0.3 * k; g.drawImage(rkGlowSpr(MU_T), hx - 30, hy - hop - 30, 60, 60);   // tinte de holograma
+    g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 1; for (let j = -34; j < 34; j += 4) { const yy = hy - hop + j + ((t * 24) % 4), w = Math.sqrt(Math.max(0, 34 * 34 - j * j)); g.beginPath(); g.moveTo(hx - w, yy); g.lineTo(hx + w, yy); g.stroke(); }   // líneas de escaneo
+    g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MU_T})`; g.lineWidth = 2; g.beginPath(); g.ellipse(hx, hy + 4, 32, 13, 0, 0, TAU); g.stroke();   // aro del proyector en el suelo
+    g.restore();
+  }
   g.globalAlpha = 1;
   if (Math.random() < 0.5 * k) { const a = Math.random() * TAU, d = rand(30, R * 0.9); rfx({ k: 'munote', x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, life: 1.1, s: Math.random() < 0.5 ? '♪' : '♫', pink: Math.random() < 0.4 }); }
 }
