@@ -304,13 +304,8 @@ const HEROES = {
     weapon(g) { const p = g.o.swinging ? 8 : 0; hhand(10 + p, g.r * 0.65, '#7f1d1d', '#450a0a', 4.8); hhand(8, -g.r * 0.75, '#7f1d1d', '#450a0a', 4.8); },
     top(g) { const r = g.r; hair(r, '#1c1917', 1.05); hrect(-r * 0.15, -r - 1, 4, 2 * r + 2, '#dc2626'); },
     face(g) { const r = g.r; heyes(r, g.o, '#1c1917', 1.8, 0.6, 0.3); for (const s2 of [-1, 1]) { ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.15); ctx.lineTo(r * 0.55, s2 * r * 0.5); ctx.stroke(); } } },
-  taladro: { head: '#dc2626', suit: '#b91c1c', line: '#450a0a',
-    weapon(g) { const L = Math.min(170, 46 + (g.o.spiral || 0) * 0.35 * 0.6), sp = (g.o.drillSpin || 0) * 0.7 + g.t * 6;
-      ctx.save(); ctx.translate(8, 0); ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(L, 0); ctx.lineTo(0, 9); ctx.closePath(); ctx.fillStyle = '#9ca3af'; ctx.fill(); ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(55,65,81,.8)'; ctx.lineWidth = 3; const off = (sp * 10) % 12; for (let k = -10; k < L; k += 12) { ctx.beginPath(); ctx.moveTo(k + off, -10); ctx.lineTo(k + off + 7, 10); ctx.stroke(); } ctx.restore(); ctx.restore();
-      hhand(4, -g.r * 0.8, '#b91c1c', '#450a0a', 5); },
-    top(g) { const r = g.r; hpoly([[-r * 0.2, -r * 0.9], [r * 0.5, -r * 0.4], [r * 0.5, r * 0.4], [-r * 0.2, r * 0.9], [-r * 0.9, 0]], '#991b1b', '#450a0a', 1); },
-    face(g) { const r = g.r; hpoly([[r * 0.2, -r * 0.75], [r * 0.85, -r * 0.2], [r * 0.85, r * 0.2], [r * 0.2, r * 0.75]], '#fde047', '#a16207', 1); for (const s2 of [-1, 1]) hpoly([[r * 0.35, s2 * r * 0.15], [r * 0.7, s2 * r * 0.55], [r * 0.5, s2 * r * 0.65]], '#111'); hrect(r * 0.62, -r * 0.3, 3, r * 0.6, '#f8fafc'); } },
+  taladro: { head: '#c81e1e', suit: '#b91c1c', line: '#450a0a', fist: '#b91c1c',   // Gurren Lagann (94-taladro.js)
+    back(g) { tlHeroBack(g); }, weapon(g) { tlHeroWeapon(g); }, top(g) { tlHeroTop(g); }, face(g) { tlHeroFace(g); } },
   caos: { head: '#111827', suit: '#1f2937', line: '#ef4444',
     back(g) { const r = g.r; for (let k = 0; k < 5; k++) { const a = Math.PI + (k - 2) * 0.38; hpoly([[Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5], [Math.cos(a - 0.2) * r * 0.8, Math.sin(a - 0.2) * r * 0.8], [Math.cos(a) * r * 1.9, Math.sin(a) * r * 1.9], [Math.cos(a + 0.2) * r * 0.8, Math.sin(a + 0.2) * r * 0.8]], '#111827', '#ef4444', 1.2); } },
     weapon(g) { for (const s2 of [-1, 1]) { hhand(8, s2 * g.r * 0.75, '#f8fafc', '#94a3b8', 4.5); hcirc(4, s2 * g.r * 0.75, 2.5, null, '#facc15', 1.5); } },
@@ -2011,6 +2006,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-2, -3.5); ctx.lineTo(10, 0); ctx.lineTo(-2, 3.5); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
     case 'missile':
+      if (b.tlDrill) { tlDrawShot(b, x, y, a); break; }   // taladro lanzado (94-taladro.js)
       if (b.mk) { drawMkMissile(b, x, y, a); break; }
       if (irOwn(b)) { drawIrMissile(b, x, y, a); break; }   // micromisil de Armadura
       if (P && P.c.id === 'forjadora') { drawGlMissile(b, x, y); break; }   // misil de luz (43-forjadora.js)
@@ -2274,6 +2270,7 @@ function render() {
   drawOmGround(cx, cy);
   drawTkGround(cx, cy);
   drawAoGround(cx, cy);   // Hermano (Todo): círculo dorado de «Mejor amigo»
+  drawTlGround(cx, cy);   // Taladro: surcos y aura del poder espiral
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
@@ -2443,6 +2440,7 @@ function render() {
   drawOmAir(cx, cy);
   drawTkAir(cx, cy);
   drawAoAir(cx, cy);   // Hermano (Todo): palmada, intercambio, hermano imaginario, recuerdo
+  drawTlAir(cx, cy);   // Taladro: espirales, trozos, líneas de manga, GIGA DRILL BREAK
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
@@ -2570,20 +2568,7 @@ function drawOrder() { return players.filter(q => q !== me && !q.dead).concat(me
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
   if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) gjBarrier(P, P.x - cx, P.y - cy);   // barrera Infinito (80-gojo.js)
-  if (P.giga && !P.dead) {   // taladro gigante
-    const L = 380 + Math.min(P.spiralInf ? 600 : 300, (P.spiral || 0) * 0.6), W = 110 + Math.min(120, (P.spiral || 0) * 0.15);
-    ctx.save(); ctx.translate(P.x - cx, P.y - cy); ctx.rotate(P.angle);
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `hsla(${(game.t * 260) % 360},95%,60%,.28)`; ctx.beginPath(); ctx.moveTo(10, -W * 0.75); ctx.lineTo(L + 30, 0); ctx.lineTo(10, W * 0.75); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
-    ctx.beginPath(); ctx.moveTo(10, -W / 2); ctx.lineTo(L, 0); ctx.lineTo(10, W / 2); ctx.closePath();
-    ctx.save(); ctx.clip();   // espiral multicolor: franjas de arcoíris que giran hacia la punta
-    const off = (game.t * 400) % 60, hue0 = game.t * 260;
-    for (let k = -W - 60; k < L + W; k += 30) { const i = Math.round((k + 600) / 30); ctx.fillStyle = `hsl(${(hue0 + i * 40) % 360},95%,58%)`; ctx.beginPath(); ctx.moveTo(k + off, -W); ctx.lineTo(k + off + 30, -W); ctx.lineTo(k + off + 30 + W * 0.8, W); ctx.lineTo(k + off + W * 0.8, W); ctx.closePath(); ctx.fill(); }
-    const sh = ctx.createLinearGradient(0, -W / 2, 0, W / 2); sh.addColorStop(0, 'rgba(255,255,255,.45)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(0, -W, L + 10, W * 2);
-    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4; for (let k = -W; k < L + W; k += 60) { ctx.beginPath(); ctx.moveTo(k + off, -W); ctx.lineTo(k + off + W * 0.8, W); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = `hsl(${(hue0 + 180) % 360},90%,30%)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(10, -W / 2); ctx.lineTo(L, 0); ctx.lineTo(10, W / 2); ctx.stroke();
-    ctx.restore();
-  }
+  if (P.giga && !P.dead) tlGigaDraw(P, P.x - cx, P.y - cy);   // Giga Drill Break (94-taladro.js)
   if (P.c.id === 'espartano' && !P.dead && (P.axeState === 'stuck' || P.axeState === 'back')) {
     ctx.save(); if (P.axeState === 'back') { ctx.strokeStyle = 'rgba(186,230,253,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(P.axeX - cx, P.axeY - cy); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();

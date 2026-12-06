@@ -342,7 +342,7 @@ const CHARS = [
     desc: 'Pequeño robot con cara en el pecho y gafas de sol que perfora todo. Cada enemigo eliminado aumenta su poder espiral: el taladro se hace más largo y más fuerte.',
     bars: [0.8, 0.7, 0.85, 0.6], hp: 130, speed: 225, r: 16, dmg: 6, fireRate: 7, reach: 70, arc: 0.7, knock: 4,
     ability: { name: 'Perforación', cd: 6, desc: 'Sales disparado hacia donde apuntas con el taladro por delante, perforando a todos los que encuentras.' },
-    ult: { name: 'Taladro definitivo', desc: 'Un taladro gigantesco sale de tu cuerpo durante 2,5 s y perfora todo lo que tienes delante. Cuanto más poder espiral, más grande.' } },
+    ult: { name: 'Giga Drill Break', desc: 'Un taladro gigantesco sale de tu cuerpo durante 2,5 s y perfora todo lo que tienes delante. Cuanto más poder espiral, más grande.' } },
   { id: 'caos', name: 'Caos', weapon: 'Lanzas del caos', kind: 'gun', color: '#facc15', body: '#111827', bullet: '#fde047', bstyle: 'chaos', sound: 'zap',
     desc: 'Erizo negro con mechas rojas y patines a reacción. Es muy rápido, lanza lanzas de energía y puede doblar el tiempo.',
     bars: [0.7, 0.98, 0.8, 0.8], hp: 100, speed: 275, r: 14, dmg: 10, fireRate: 3.5, mag: 0, bulletSpeed: 900, spread: 0.03,

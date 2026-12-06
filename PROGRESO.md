@@ -433,6 +433,42 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Taladro (Gurren Lagann) — 2.ª pasada (06-12-2026)
+Pedido por el usuario («que es Tengen Toppa Gurren Lagann»). Módulo nuevo `94-taladro.js` (prefijo `tl`).
+- **Ficha nueva**: el robot Gurren Lagann visto desde arriba: cuerpo rojo, cara de Gurren delante con las **gafas
+  puntiagudas de Kamina** en naranja y la sonrisa de dientes, Lagann (la cabecita azul con ojos amarillos y el taladro
+  del núcleo) encima, y hombreras con pinchos amarillos.
+- **Taladro**: metálico (degradado plateado, estrías en hélice que corren hacia la punta, collar rojo y dorado) en vez
+  del triángulo gris plano; con poder espiral lo envuelven dos hebras de energía verde.
+- **Ataque**: chispas naranjas de metal en la punta (y verdes con poder espiral) y un remolino espiral cada 3 golpes.
+- **Perforación**: el taladro se alarga un 35 % y gira más rápido, onda y polvo al arrancar, surcos en el suelo con el
+  borde verde, escombros y chispas a los lados, y estallido en espiral al terminar.
+- **Taladro lanzado (C)**: un taladro de verdad que gira, con estela en hélice verde y chispas en cada mob atravesado.
+- **Pasiva (poder espiral)**: aura verde de tres brazos en espiral bajo los pies que crece con el poder; cada 50 de
+  poder, espiral que se abre, onda y motas verdes que suben.
+- **Ulti «Giga Drill Break»** (antes «Taladro definitivo», mismo efecto): en vez del cono arcoíris, un taladro gigante
+  metálico que crece con rebote, sombra, halo verde, hebras espirales, aros de energía que viajan a la punta y punta
+  al rojo verde con destello; **líneas de impacto de manga** en los bordes de la pantalla al empezar, escombros y
+  chispas por los lados, surcos bajo la punta, y al final la punta revienta en una espiral verde gigante con ondas y
+  trozos del taladro.
+Todo sale de `Q.drillSpin`, `Q.rush.drill`, `Q.giga`, `Q.spiral` y `b.tlDrill`, así que lo ve también el invitado.
+GIFs: `progreso/taladro/rondas/r0` (antes) y `r1` (ahora). Sin cambios de daño.
+Rendimiento: caso exigente (2 Taladro con la ulti, 80 mobs) ≈27 → 38,5 ms (+11 ms).
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Ficha | 5 | 8 |
+| Ataque | 6 | 8 |
+| Perforación | 5,5 | 8 |
+| Taladro lanzado (C) | 4 (bolita verde) | 8 |
+| Poder espiral (pasiva) | 4 (solo texto) | 8 |
+| Giga Drill Break | 6 (cono arcoíris) | 8,5 |
+
+Puntos débiles: no hay ninguna referencia a Simon ni a Kamina como personajes (solo las gafas); la ficha es pequeña y
+Lagann tapa parte de la cara de Gurren; los surcos de la ulti se ven poco; el final de la ulti ocurre lejos, fuera del
+encuadre si se apunta al borde; falta el emblema de la Brigada Dai-Gurren (calavera en llamas con gafas).
+Falta que el usuario lo revise.
+
 ### Mapache (Rigby) — 2.ª pasada y ulti nueva (06-12-2026)
 Pedido por el usuario («cámbiale la ulti a una más acorde a la serie»). La «Nube de pelea» se sustituye por **«El
 Poder»**, el teclado mágico del primer episodio de Historias Corrientes: Rigby saca un sintetizador de los 80 (cuerpo
