@@ -240,6 +240,8 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 - **Animaciones** (`16-animaciones.js`): el efecto de una habilidad o ulti se lanza **en el momento del golpe de
   la animación** (`withAnim`), no al pulsar.
 - **Sincronía online**: lo que guardes como array en una zona no llega a los invitados.
+- **Campos «_…» del jugador**: no se envían a los invitados (`playerDelta` en `15-online.js`). Son el estado local con el que
+  cada cliente detecta cambios y lanza los efectos (`Q._gk`, `Q._bl`…). Lo que deba llegar al invitado no puede empezar por `_`.
 - **Rendimiento**: evita crear degradados por partícula y por fotograma; usa sprites pre-dibujados (ver
   `NOTAS-REY-HIELO.md`, punto 4).
 

@@ -326,6 +326,7 @@ const ENEMY_SKIP = new Set(['t', 'carry']);
 function playerDelta(Q, full, g) {
   const pk = pack(Q), last = g.last[Q.idx] || (g.last[Q.idx] = {}), ch = g.ch[Q.idx] || (g.ch[Q.idx] = {}), d = {};
   delete pk.x; delete pk.y;   // la posición va aparte en cada foto
+  for (const k in pk) if (k.charCodeAt(0) === 95) delete pk[k];   // los campos «_…» son estado local de los efectos (cada cliente lleva el suyo para lanzarlos al verlos cambiar)
   pk.upgJson = JSON.stringify(Q.upgrades);
   for (const k in pk) {
     const v = pk[k], sv = v !== null && typeof v === 'object' ? JSON.stringify(v) : v;

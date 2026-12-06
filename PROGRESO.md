@@ -433,6 +433,13 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Online: el estado local de los efectos ya no viaja (06-12-2026)
+Los módulos guardan en el jugador un estado local (`Q._bl`, `Q._tl`, `Q._iv`, `Q._gk`…) para lanzar los efectos al ver
+cambiar un campo sincronizado (empieza la ulti, aterrizan las torres…). Ese estado se enviaba en la instantánea y pisaba el
+del invitado, que se saltaba esos efectos de arranque. `playerDelta` ya no envía los campos que empiezan por `_` (ninguno se
+usa en la lógica del juego). Comprobado que la instantánea de las 5 IA lleva su ulti y ningún campo `_`. Sin poder probar
+con dos navegadores reales: el servidor de PeerJS no es accesible desde este entorno.
+
 ### Meta AI — personaje nuevo (06-12-2026)
 `101-metaai.js`. Apoyo. El anillo del logo y el mundo de Meta: reacciones de las redes, gafas con cámara y realidad virtual:
 - **Ficha**: moneda oscura con el anillo en degradado que gira y unas gafas de RV delante con la luz azul; una mano azul y otra rosa.
