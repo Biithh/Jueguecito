@@ -2669,7 +2669,6 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
-    if (P.c.id === 'peacemaker' && !b.twin) pmBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'vegeta' && !b.twin) vgBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }

@@ -521,25 +521,33 @@ cascotes solo salen en el anfitrión (cúpula, cráter, aura y rayos sí se ven 
 
 ### Peacemaker — módulo propio (06-12-2026)
 Código: `js/87-peacemaker.js` (prefijo `pm`), cargado antes de `15-online.js`. Ganchos: `06-combate.js` (el casco sónico
-ya no pone 4 aros grises planos: llama a `pmSonicFx`), `07-ultis.js` (`pmEaglyCast`), `11-bucle.js` (`pmBulletHit` en
-las trazadoras del Peacemaker), `14-aspecto.js` (trazadora propia, `pmBeamFx` en el láser del casco y capas
-`drawPmGround`/`drawPmAir`). **Eagly antes era invisible** (la zona `eagly` no tenía dibujo): ahora es un águila calva
+ya no pone 4 aros grises planos: llama a `pmBoom`), `07-ultis.js` (`pmEaglyCast`), `11-bucle.js` (`pmBulletHit` en
+las trazadoras del Peacemaker), `14-aspecto.js` (trazadora propia y capas `drawPmGround`/`drawPmAir`).
+
+**Cambio pedido por el usuario (06-12-2026): Sonic Boom en vez del láser.** El clic derecho se llama ahora «Sonic Boom»
+y el casco avisa «ACTIVATE SONIC BOOM» en una pantallita bajo la ficha (letra a letra, luces roja y azul del casco) justo
+antes del estampido. La C ya no es el «Láser del casco»: es «Sonic Boom a toda potencia», que se carga 0,45 s (aviso con
+«MÁX.») y suelta el estampido en todas direcciones. Todo sale de campos sincronizados (`Q.anim` del gesto, `Q.pmCallT`,
+`Q.pmBoomT/A/R/Arc`), así que el invitado lo ve igual. **Propuesta de equilibrio aplicada por el cambio:** la C hace
+110 de daño (×daño del arma) a todos en 280 px y empuja 240; el láser hacía unos 45 cada 0,15 s durante 1,2 s en línea
+recta. La recarga de la C sigue en 7 s y la del clic derecho no cambia. **Eagly antes era invisible** (la zona `eagly` no tenía dibujo): ahora es un águila calva
 vista desde arriba que se dibuja a partir de la zona sincronizada (`x`, `y`, `tx`, `ty`), así que el invitado también la
 ve. El fogonazo de la pistola se detecta con `P.lastShotT` (también llega al invitado).
-GIFs: `progreso/peacemaker/` (pistola, casco-sonico, laser-casco, eagly). Sin cambios de daño, recargas ni alcance.
+GIFs: `progreso/peacemaker/` (pistola, sonic-boom, sonic-boom-maximo, eagly). Sin cambios de daño, recargas ni alcance
+en el resto.
 Rendimiento: caso exigente (2 Peacemaker, 80 mobs, las dos ultis) 25 → 30,1 ms (+5,1 ms; el Rey Hielo +25 ms).
 
 | Subapartado | Antes | Ahora (propia) |
 |---|---|---|
 | Pistola (fogonazo en estrella de 4 puntas con halo dorado, humo, casquillo que salta y rebota, trazadora dorada con núcleo blanco, chispas al dar) | 5 | 8 |
-| Casco sónico (destello del casco, 5 frentes de onda en cono con borde blanco que vibra, presión translúcida y borde azul, polvo levantado a lo largo del cono, onda y chispa en cada mob tocado, «¡BWOOM!») | 4 | 8,5 |
-| Láser del casco (C) (destello rojo del visor con raya anamórfica, pulsos blancos que recorren el rayo, bordes que tiemblan, chispas y humo en cada mob que quema) | 5 | 8 |
+| Sonic Boom (aviso «ACTIVATE SONIC BOOM» del casco, destello, 5 frentes de onda en cono con borde blanco que vibra, presión translúcida, nube de vapor del estampido pegada al casco, rayas de velocidad, polvo, onda y chispa en cada mob, «¡BOOM!») | 4 | 8,5 |
+| Sonic Boom a toda potencia (C) (aviso con «MÁX.», casco que se carga con un aro que se cierra, 6 ondas en círculo completo, corona de vapor, 22 rayas de velocidad, «¡BOOOOM!», temblor fuerte) | — | 8,5 |
 | Eagly (ulti) (águila calva con alas de primarias separadas, hileras de plumas, cabeza blanca, pico amarillo y cola blanca; entra en picado desde fuera de la pantalla, vuela en círculos con aleteo y estela, sombra en el suelo según la altura, picados con las alas plegadas y estela de aire, arañazo de 3 garras, destello, plumas marrones y blancas, chillidos «¡CRAAA!»; al final se va volando) | 1 (invisible) | 8,5 |
 
 Puntos débiles: el águila, cuando pica a mobs pegados al jugador, lo tapa un momento; los picados son instantáneos en
 la lógica (el daño llega al elegir el mob) y el dibujo tarda 0,2 s en llegar, así que el número de daño sale un poco
-antes que las garras; la granada de la evolución sigue siendo la explosión genérica; el láser usa el rayo común
-(`drawBeam` rojo) por debajo de las capas propias; no hay sonido propio (sigue `boom`); falta un guiño a la canción o
+antes que las garras; la granada de la evolución sigue siendo la explosión genérica; el aviso del casco es texto, no
+voz (no hay clip aprobado de «Activate sonic boom»); no hay sonido propio (sigue `boom`); falta un guiño a la canción o
 al personaje en la pasiva; las chispas, plumas y casquillos solo salen en el anfitrión del online. Nada llega a 9 aún:
 falta que el usuario lo revise.
 

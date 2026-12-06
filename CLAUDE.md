@@ -406,7 +406,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Balatro Balatrez | `balatro` | Balatro | Daño | Épico | Jugar mano | Escalera real | — |  |
 | Madeline | `madeline` | Madeline (Celeste) | Daño | Raro | Impulso | Badeline | — |  |
 | Hatsune Miku | `miku` | Hatsune Miku | Apoyo | Épico | Puerro giratorio | Concierto holográfico | — |  |
-| Peacemaker | `peacemaker` | Peacemaker | Daño | Épico | Casco sónico | Eagly | — |  |
+| Peacemaker | `peacemaker` | Peacemaker | Daño | Épico | Sonic Boom | Eagly | — | El casco avisa «ACTIVATE SONIC BOOM»; C: Sonic Boom a toda potencia en todas direcciones (antes era un láser) |
 | Kai | `kai` | Kai | Daño | Raro | Estela de fuego | Spinjitzu de fuego | — |  |
 | Cole | `cole` | Cole | Tanque | Raro | Terremoto | Spinjitzu de tierra | — |  |
 | Jay | `jay` | Jay | Daño | Raro | Nunchakus del rayo | Spinjitzu del rayo | — |  |

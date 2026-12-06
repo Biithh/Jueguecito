@@ -1,7 +1,7 @@
 'use strict';
-// =============================================================== Peacemaker: pistola, casco sónico, láser del casco y Eagly
+// =============================================================== Peacemaker: pistola, Sonic Boom del casco y Eagly
 // Estética: «pacificador» de traje blanco, rojo y azul con un casco cromado. Fogonazos dorados, ondas sónicas que
-// deforman el aire, láser rojo con destello en el casco y su águila calva Eagly vista desde arriba, que vuela en círculos
+// deforman el aire con el aviso «ACTIVATE SONIC BOOM» del casco, y su águila calva Eagly vista desde arriba, que vuela en círculos
 // y cae en picado con las garras por delante. Todo se dibuja a partir de lo sincronizado (balas, zona 'eagly', P.breath);
 // las chispas sueltas (RFX) son solo adorno.
 
@@ -31,33 +31,39 @@ function pmBulletHit(b, e) {
   rkGlow(b.x, b.y, 22, 0.1, PM_GOLD);
 }
 
-// ---------------------------------------------------------------- casco sónico: ondas en cono que deforman el aire
-function pmSonicFx(Q, range, arc) {
-  const a = Q.angle, hx = Q.x + Math.cos(a) * 10, hy = Q.y + Math.sin(a) * 10;
-  rkGlow(Q.x, Q.y, 46, 0.18, '255,255,255'); rfx({ k: 'pmglint', x: Q.x, y: Q.y, life: 0.3 });
-  for (let i = 0; i < 5; i++) rfx({ k: 'pmwave', x: hx, y: hy, a, arc, range, d: i * 0.05, life: 0.42 + i * 0.05 });
-  for (let i = 0; i < 14; i++) { const aa = a + rand(-arc / 2, arc / 2), d = rand(60, range), px = Q.x + Math.cos(aa) * d, py = Q.y + Math.sin(aa) * d; later(d / 1200, () => kjDust(px, py, rand(14, 24), 0.6, Math.cos(aa) * rand(120, 240), Math.sin(aa) * rand(120, 240))); }
-  for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - Q.x, e.y - Q.y), da = Math.atan2(Math.sin(Math.atan2(e.y - Q.y, e.x - Q.x) - a), Math.cos(Math.atan2(e.y - Q.y, e.x - Q.x) - a)); if (d > range + e.r || Math.abs(da) > arc / 2) continue;
-    later(d / 1100, () => { rkRing(e.x, e.y, e.r * 0.6, e.r + 16, 0.25, 3, '224,242,254'); rfx({ k: 'pmspark', x: e.x, y: e.y, life: 0.16, s: e.r + 8, a: a + Math.PI }); }); }
-  rfx({ k: 'pmword', x: Q.x + Math.cos(a) * range * 0.45, y: Q.y + Math.sin(a) * range * 0.45 - 20, life: 0.6, w: '¡BWOOM!' });
+// ---------------------------------------------------------------- SONIC BOOM: el casco avisa «ACTIVATE SONIC BOOM» y suelta el estampido
+// Lo que lo dispara está sincronizado: el gesto del clic derecho (Q.anim), la carga de la C (Q.pmCallT) y el estampido
+// (Q.pmBoomT, pmBoomA, pmBoomR, pmBoomArc). Cada pantalla lanza sus propias partículas al ver el cambio.
+const PM_CALL = 'ACTIVATE SONIC BOOM';
+function pmBoom(Q, range, arc) { Q.pmBoomT = game.t; Q.pmBoomA = Q.angle; Q.pmBoomR = range; Q.pmBoomArc = arc; game.shake = Math.max(game.shake, arc > 3 ? 12 : 8); }
+function pmSonicC() {   // C: Sonic Boom a toda potencia, en todas direcciones (sustituye al láser del casco)
+  const Q = P, k = P.helmetPow || 1; Q.pmCallT = game.t; sfx('charge');
+  later(0.45, () => { if (Q.dead || state !== 'playing') return; withPlayer(Q, () => { for (const e of coneHit(280 * k, TAU, 110 * P.wDmg, 240, false)) if (k > 1) stun(e, 1); pmBoom(P, 280 * k, TAU); sfx('boom'); }); });
 }
-
-// ---------------------------------------------------------------- láser del casco (C): destello rojo en el casco y chispas al final
-function pmBeamFx(Q, b, cx, cy, w, fade) {
-  const g = ctx, a = b.ang, ca = Math.cos(a), sa = Math.sin(a), L = b.len || 0, x = Q.x - cx + ca * (Q.r + 4), y = Q.y - cy + sa * (Q.r + 4), t = game.t, fl = 0.85 + 0.15 * Math.sin(t * 55);
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  // pulsos que corren por el rayo y bordes que tiemblan
-  for (let i = 0; i < 4; i++) { const d = ((t * 1700 + i * 300) % 1200); if (d > L) continue; const px = x + ca * d, py = y + sa * d; g.globalAlpha = 0.8 * fade; g.drawImage(rkGlowSpr(PM_RED), px - 18, py - 18, 36, 36); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(px - ca * 26, py - sa * 26); g.lineTo(px + ca * 8, py + sa * 8); g.stroke(); }
-  for (const sd of [-1, 1]) { g.globalAlpha = 0.45 * fade; g.strokeStyle = `rgb(${PM_RED})`; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k <= 24; k++) { const d = L * k / 24, o = sd * (w * 0.45 + Math.sin(k * 1.7 + t * 40) * 2.5) * Math.min(1, d / 110); k ? g.lineTo(x + ca * d - sa * o, y + sa * d + ca * o) : g.moveTo(x, y); } g.stroke(); }
-  // destello del visor: halo rojo, núcleo blanco y raya anamórfica de lente
-  g.globalAlpha = fade * fl; g.drawImage(rkGlowSpr(PM_RED), x - 46, y - 46, 92, 92); g.drawImage(rkGlowSpr('255,255,255'), x - 14, y - 14, 28, 28);
-  g.strokeStyle = '#ffe4e6'; g.lineWidth = 2; g.globalAlpha = 0.9 * fade; g.beginPath(); g.moveTo(x + sa * 60 * fl, y - ca * 60 * fl); g.lineTo(x - sa * 60 * fl, y + ca * 60 * fl); g.stroke();
-  g.strokeStyle = `rgb(${PM_RED})`; g.lineWidth = 5; g.globalAlpha = 0.35 * fade; g.stroke();
-  g.restore();
-  // donde quema: chispas y marcas en cada mob que toca el rayo
-  if (Math.random() < 0.7) for (const e of enemies) { if (e.dead) continue; const dx = e.x - (Q.x + ca * (Q.r + 4)), dy = e.y - (Q.y + sa * (Q.r + 4)), along = dx * ca + dy * sa, side = Math.abs(-dx * sa + dy * ca); if (along < 0 || along > L || side > e.r + w * 0.5) continue;
-    const hx = e.x - ca * e.r * 0.6, hy = e.y - sa * e.r * 0.6; rfx({ k: 'pmbit', x: hx, y: hy, vx: -ca * rand(60, 160) + rand(-140, 140), vy: -sa * rand(60, 160) + rand(-140, 140), drag: 0.1, life: rand(0.15, 0.35), red: 1 });
-    if (Math.random() < 0.25) rfx({ k: 'pmsmoke', x: hx, y: hy, vx: rand(-20, 20), vy: rand(-30, -10), drag: 0.4, life: 0.6, s: rand(5, 8) }); }
+function pmWatch(Q) {
+  const an = Q.anim && Q.anim.k === 'roar' ? Q.anim.s : undefined;
+  if (Q._pmW === undefined) { Q._pmW = 1; Q._pmAn = an; Q._pmCall = Q.pmCallT; Q._pmBoom = Q.pmBoomT; return; }
+  if (an !== undefined && an !== Q._pmAn && game.t - an < 0.3) rfx({ k: 'pmcall', x: Q.x, y: Q.y, Q, life: 1.25, full: 0 });
+  Q._pmAn = an;
+  if (Q.pmCallT !== Q._pmCall) { Q._pmCall = Q.pmCallT; if (game.t - Q.pmCallT < 0.3) rfx({ k: 'pmcall', x: Q.x, y: Q.y, Q, life: 1.5, full: 1 }); }
+  if (Q.pmBoomT !== Q._pmBoom) { Q._pmBoom = Q.pmBoomT; if (game.t - Q.pmBoomT < 0.3) pmSonicFx(Q, Q.pmBoomR, Q.pmBoomArc, Q.pmBoomA); }
+}
+function pmSonicFx(Q, range, arc, a) {
+  const full = arc > 3, hx = Q.x + Math.cos(a) * 10, hy = Q.y + Math.sin(a) * 10, nW = full ? 6 : 5;
+  game.flash = Math.max(game.flash || 0, full ? 0.1 : 0.05);
+  rkGlow(Q.x, Q.y, full ? 90 : 56, 0.22, '255,255,255'); rkGlow(Q.x, Q.y, full ? 150 : 90, 0.3, '125,211,252'); rfx({ k: 'pmglint', x: Q.x, y: Q.y, life: 0.35 });
+  for (let i = 0; i < nW; i++) rfx({ k: 'pmwave', x: hx, y: hy, a, arc, range, d: i * 0.05, life: 0.42 + i * 0.05 });
+  // nube de vapor del estampido (la del avión al romper la barrera del sonido): corona blanca pegada al casco
+  const nV = full ? 22 : 11;
+  for (let i = 0; i < nV; i++) { const aa = a + (full ? i / nV * TAU : (i / (nV - 1) - 0.5) * arc * 0.9), r = Q.r + 18 + rand(-3, 3); rfx({ k: 'pmvap', x: Q.x + Math.cos(aa) * r, y: Q.y + Math.sin(aa) * r, vx: Math.cos(aa) * rand(60, 110), vy: Math.sin(aa) * rand(60, 110), drag: 0.02, life: rand(0.55, 0.8), s: rand(12, 18) }); }
+  // rayas de velocidad que salen disparadas por el cono
+  const nS = full ? 22 : 12;
+  for (let i = 0; i < nS; i++) rfx({ k: 'pmstreak', x: Q.x, y: Q.y, a: a + (full ? Math.random() * TAU : rand(-arc / 2, arc / 2)), range, d: rand(0, 0.08), life: rand(0.26, 0.36), L: rand(30, 60) });
+  for (let i = 0; i < (full ? 22 : 14); i++) { const aa = a + (full ? Math.random() * TAU : rand(-arc / 2, arc / 2)), d = rand(60, range), px = Q.x + Math.cos(aa) * d, py = Q.y + Math.sin(aa) * d; later(d / 1200, () => kjDust(px, py, rand(14, 24), 0.6, Math.cos(aa) * rand(120, 240), Math.sin(aa) * rand(120, 240))); }
+  for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - Q.x, e.y - Q.y), ea = Math.atan2(e.y - Q.y, e.x - Q.x), da = Math.atan2(Math.sin(ea - a), Math.cos(ea - a)); if (d > range + e.r || (!full && Math.abs(da) > arc / 2)) continue;
+    later(d / 1100, () => { rkRing(e.x, e.y, e.r * 0.6, e.r + 16, 0.25, 3, '224,242,254'); rfx({ k: 'pmspark', x: e.x, y: e.y, life: 0.16, s: e.r + 8, a: ea + Math.PI }); }); }
+  if (full) rfx({ k: 'pmword', x: Q.x, y: Q.y - 70, life: 0.8, w: '¡BOOOOM!', big: 1 });
+  else rfx({ k: 'pmword', x: Q.x + Math.cos(a) * range * 0.45, y: Q.y + Math.sin(a) * range * 0.45 - 20, life: 0.7, w: '¡BOOM!', big: 1 });
 }
 
 // ---------------------------------------------------------------- Eagly: águila calva vista desde arriba
@@ -131,7 +137,7 @@ function pmEaglyDraw(z, cx, cy) {
 function drawPmGround(cx, cy) { for (const z of zones) if (z.type === 'eagly') pmEaglyShadow(z, cx, cy); }
 function drawPmAir(cx, cy) {
   const g = ctx;
-  for (const Q of players) if (Q.c && Q.c.id === 'peacemaker' && Q.lastShotT !== undefined) pmMuzzle(Q);
+  for (const Q of players) if (Q.c && Q.c.id === 'peacemaker') { if (Q.lastShotT !== undefined) pmMuzzle(Q); pmWatch(Q); }
   for (const z of zones) if (z.type === 'eagly') pmEaglyDraw(z, cx, cy);
   for (const o of RFX) {
     if (o.k.charCodeAt(0) !== 112 || o.k.charCodeAt(1) !== 109) continue;   // solo las «pm…»
@@ -150,7 +156,7 @@ function drawPmAir(cx, cy) {
       g.globalCompositeOperation = 'lighter';
       g.globalAlpha = al * 0.16; g.fillStyle = '#e0f2fe'; g.beginPath(); g.arc(x, y, r, a0, a1); g.arc(x, y, Math.max(4, r - 26 - 30 * (1 - p)), a1, a0, true); g.closePath(); g.fill();   // frente de presión
       g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${PM_BLUE})`; g.lineWidth = 16 * (1 - p) + 4; g.beginPath(); g.arc(x, y, r - 6, a0, a1); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = '#f8fafc'; g.lineWidth = 3.5 * (1 - p) + 1; g.beginPath(); for (let i = 0; i <= 14; i++) { const aa = a0 + (a1 - a0) * i / 14, rr = r + Math.sin(i * 1.9 + o.t * 40) * 3; i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.stroke();
+      g.globalAlpha = al; g.strokeStyle = '#f8fafc'; g.lineWidth = 3.5 * (1 - p) + 1; const nn = o.arc > 3 ? 48 : 14; g.beginPath(); for (let i = 0; i <= nn; i++) { const aa = a0 + (a1 - a0) * i / nn, rr = r + Math.sin(i * 1.9 + o.t * 40) * 3; i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.stroke();
       g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${PM_CHROME})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r - 14, a0 + 0.1, a1 - 0.1); g.stroke();
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
       const p = Math.min(1, f * 5), al = 1 - Math.max(0, (f - 0.4) / 0.6); g.save(); g.translate(x, y); g.rotate(o.a + Math.PI / 2); g.globalAlpha = al; g.lineCap = 'round';
@@ -159,7 +165,40 @@ function drawPmAir(cx, cy) {
     } else if (o.k === 'pmfeather') { g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.w ? '#f8fafc' : '#5b3a1e'; g.beginPath(); g.ellipse(0, 0, 6, 2, 0, 0, TAU); g.fill(); g.strokeStyle = o.w ? '#94a3b8' : '#1c1008'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.stroke(); g.restore(); }
     else if (o.k === 'pmimp') { const p = rkOut(f); g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3, r = 10 + 22 * p; g.beginPath(); g.moveTo(Math.cos(a - 0.12) * 6, Math.sin(a - 0.12) * 6); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a + 0.12) * 6, Math.sin(a + 0.12) * 6); g.fill(); } g.restore(); }
     else if (o.k === 'pmstar') { g.save(); g.translate(x, y); g.rotate(f * 6); const s = 6 * (1 - f * 0.5); g.globalAlpha = 1 - f * f; g.fillStyle = `rgb(${o.col})`; g.strokeStyle = 'rgba(15,23,42,.8)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.42 : s, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
-    else if (o.k === 'pmword') { const s = rkBack(Math.min(1, f * 4)); g.save(); g.translate(x, y - f * 14); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1e3a8a'; g.strokeText(o.w, 0, 0); g.fillStyle = '#fff'; g.fillText(o.w, 0, 0); g.restore(); }
+    else if (o.k === 'pmword') { const s = rkBack(Math.min(1, f * 4)) * (o.big ? 1.6 : 1); g.save(); g.translate(x, y - f * 14); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1e3a8a'; g.strokeText(o.w, 0, 0); g.fillStyle = '#fff'; g.fillText(o.w, 0, 0); g.restore(); }
+    else if (o.k === 'pmvap') {   // nube de vapor del estampido: blanca, se abre y se deshace
+      const r = o.s * (0.7 + f * 1.1); g.globalAlpha = 0.75 * (1 - f) * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * (1 - f); g.drawImage(rkGlowSpr('240,249,255'), x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6);
+    }
+    else if (o.k === 'pmstreak') {   // raya de velocidad que sale disparada
+      if (o.t < o.d) continue; const p = rkOut((o.t - o.d) / (o.life - o.d)), d1 = 26 + (o.range - 26) * p, d0 = Math.max(20, d1 - o.L), ca = Math.cos(o.a), sa = Math.sin(o.a);
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 0.85 * (1 - p); g.strokeStyle = '#f0f9ff'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x + ca * d0, y + sa * d0); g.lineTo(x + ca * d1, y + sa * d1); g.stroke();
+    }
+    else if (o.k === 'pmcall') {   // pantalla del casco: «ACTIVATE SONIC BOOM» escrito letra a letra
+      const Q = o.Q, px = Q.x - cx, py = Q.y - cy + Q.r + 26, el = o.t, n = Math.min(PM_CALL.length, Math.floor(el / 0.007)), s = rkBack(Math.min(1, el / 0.14)), al = Math.min(1, (o.life - el) / 0.25);
+      const chg = o.full ? Math.min(1, el / 0.45) : Math.min(1, el / 0.15), on = o.full ? el < 0.5 : el < 0.2;
+      if (on) {   // el casco se carga: brillo que crece hasta el estampido
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 + 0.5 * chg; const r = 14 + 26 * chg * (o.full ? 1.6 : 1);
+        g.drawImage(rkGlowSpr('125,211,252'), Q.x - cx - r, Q.y - cy - r, r * 2, r * 2);
+        if (o.full) { g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.globalAlpha = 0.7 * chg; g.beginPath(); g.arc(Q.x - cx, Q.y - cy, 70 * (1 - chg) + Q.r + 4, 0, TAU); g.stroke(); }
+        g.globalCompositeOperation = 'source-over';
+      }
+      g.save(); g.translate(px, py); g.scale(s, s); g.globalAlpha = al;
+      g.font = '900 15px "Courier New", monospace'; const tw = g.measureText(PM_CALL).width, bw = tw + 34, bh = 24;
+      g.fillStyle = 'rgba(8,15,30,.92)'; g.strokeStyle = o.full ? '#f87171' : '#e2e8f0'; g.lineWidth = 1.6;
+      g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 5); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-7, -bh / 2); g.lineTo(0, -bh / 2 - 8); g.lineTo(7, -bh / 2); g.closePath(); g.fill(); g.stroke();   // pico hacia el casco
+      const blink = Math.floor(el * 10) % 2;   // luces del casco: roja y azul
+      g.fillStyle = blink ? `rgb(${PM_RED})` : '#450a0a'; g.beginPath(); g.arc(-bw / 2 + 9, 0, 3.5, 0, TAU); g.fill();
+      g.fillStyle = blink ? '#1e3a8a' : `rgb(${PM_BLUE})`; g.beginPath(); g.arc(bw / 2 - 9, 0, 3.5, 0, TAU); g.fill();
+      g.textAlign = 'left'; g.textBaseline = 'middle'; const txt = PM_CALL.slice(0, n);
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(56,189,248,.45)'; g.fillText(txt, -tw / 2 + 0.8, 1.2);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#e0f2fe'; g.fillText(txt, -tw / 2, 1);
+      if (n < PM_CALL.length || blink) { const cxr = -tw / 2 + g.measureText(txt).width + 1; g.fillStyle = '#7dd3fc'; g.fillRect(cxr, -6, 7, 12); }
+      if (o.full) { g.font = '900 10px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fecaca'; g.strokeStyle = '#7f1d1d'; g.lineWidth = 3; g.strokeText('MÁX.', 0, bh / 2 + 9); g.fillText('MÁX.', 0, bh / 2 + 9); }
+      g.restore();
+    }
     g.globalCompositeOperation = 'source-over';
   }
   g.globalAlpha = 1;
