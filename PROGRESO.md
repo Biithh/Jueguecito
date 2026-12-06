@@ -12,6 +12,16 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Modo de trabajo nuevo (18-11-2026)**: sin subagentes, una cosa cada vez elegida por el usuario, él revisa los GIFs
   (ver CLAUDE.md).
 
+## Siguiente (pedido el 07-12-2026: «mejora a los demás legendarios y muchísimo a Linterna Verde, Reigen y Peacemaker»)
+El usuario permite **cambiar habilidades** si se ve conveniente. Investigar cómo es cada personaje y qué hace antes de
+tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit cada uno, GIFs al usuario.
+1. [ ] Forjadora (`forjadora`) — Linterna Verde: rehacer a fondo (ya tiene `43-forjadora.js`, el usuario quiere mucho más).
+2. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100): rehacer a fondo (ya tiene `42-embaucador.js`).
+3. [ ] Peacemaker (`peacemaker`) — sin módulo propio todavía.
+4. Legendarios sin módulo propio todavía: [ ] Vegeta, [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
+5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
+   Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
+
 ## Siguiente (pedido el 18-11-2026, 2.ª lista, en este orden; el usuario permite cambiar habilidades y básico si se le ocurre algo mejor)
 1. [x] Duo (`duo`) — Duolingo
 2. [x] Proyector (`proyector`) — Naoya (repaso de lo flojo)
