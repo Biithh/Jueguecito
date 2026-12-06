@@ -1,8 +1,7 @@
 'use strict';
 // =============================================================== Cibernético (David Martínez, Cyberpunk: Edgerunners): efectos rehechos
-// Sandevistan: siluetas completas de David que se quedan atrás en verde y cian (en la Sobrecarga, rojo y magenta), el
-// mundo se congela (partículas suspendidas en el aire), líneas de vídeo, aberración de color en los bordes y un fallo de
-// imagen al activarse con «SANDEVISTAN». En la Sobrecarga, aviso de «CIBERPSICOSIS» y fallos más fuertes. Subfusil:
+// Sandevistan: siluetas completas de David que se quedan atrás en verde y cian (en la Sobrecarga, magenta y rojo) y
+// el mundo se congela (motas suspendidas en el aire). Sin efectos de cámara (lo pidió el usuario). Subfusil:
 // fogonazo, casquillos que rebotan y trazadoras que se desdoblan en colores con el implante. C: hackeo rápido con
 // retícula y «HACKEADO» sobre cada mob. Solo visual: daño y tiempos no cambian.
 
@@ -57,7 +56,6 @@ function cySandeStart(Q) {
   const ult = Q.fury > 0, c = ult ? CY_M : CY_G;
   rkRing(Q.x, Q.y, Q.r, 160, 0.35, 5, c, 0); rkGlow(Q.x, Q.y, 90, 0.25, c);
   for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, d = rand(30, 320); rfx({ k: 'cyfrz', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: rand(1.5, 3), s: rand(1, 2.4), ult: ult ? 1 : 0 }); }   // motas suspendidas: el mundo se ha parado
-  if (Q === me) { cyOverlay.g0 = game.t; cyOverlay.ult = ult; }
 }
 function drawDavidGround(cx, cy) {
   cyShotsTick();
@@ -65,7 +63,7 @@ function drawDavidGround(cx, cy) {
     if (Q.c.id !== 'cibernetico') continue;
     const on = Q.sande > 0 && !Q.dead;
     if (on && !Q._cyS) cySandeStart(Q);
-    if (!on && Q._cyS) { rkRing(Q.x, Q.y, 120, Q.r, 0.3, 3, CY_C, 0); if (Q === me) cyOverlay.g0 = game.t, cyOverlay.out = 1; }
+    if (!on && Q._cyS) { rkRing(Q.x, Q.y, 120, Q.r, 0.3, 3, CY_C, 0); }
     Q._cyS = on;
   }
 }
@@ -88,25 +86,21 @@ function drawDavidAir(cx, cy) {
   }
   g.globalAlpha = 1;
 }
-function cyScanSpr() { return rkSpr('cyscan', 64, (g, S) => { for (let y = 0; y < S; y += 3) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y, S, 1); } }); }
-function cyOverlay() {   // pantalla durante el implante (jugador local)
-  const g = ctx, on = me && me.c.id === 'cibernetico' && me.sande > 0 && !me.dead, other = !on && players.some(q => q.sande > 0 && !q.dead);
-  if (other) { g.globalAlpha = 0.08; g.fillStyle = '#22c55e'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; return; }
-  const e = game.t - (cyOverlay.g0 || -9);
-  if (on) {
-    const ult = me.fury > 0;
-    g.save(); g.globalAlpha = 0.09; g.fillStyle = ult ? '#be123c' : '#16a34a'; g.fillRect(0, 0, VW, VH);
-    g.globalAlpha = 0.5; const p = g.createPattern(cyScanSpr(), 'repeat'); g.fillStyle = p; g.fillRect(0, 0, VW, VH);   // líneas de vídeo
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.18; const w = 10; g.fillStyle = 'rgb(255,40,80)'; g.fillRect(0, 0, w, VH); g.fillStyle = `rgb(${CY_C})`; g.fillRect(VW - w, 0, w, VH);   // aberración en los bordes
-    g.restore();
-    const txt = ult ? (Math.floor(game.t * 4) % 2 ? '⚠ CIBERPSICOSIS ⚠' : 'SOBRECARGA') : 'SANDEVISTAN', fl = e < 1 ? (Math.floor(e * 20) % 3 ? 1 : 0.3) : 0.85;
-    g.save(); g.globalAlpha = fl; g.font = 'italic 900 22px Consolas, monospace'; g.textAlign = 'center'; const ty = 92;
-    g.fillStyle = 'rgb(255,40,80)'; g.fillText(txt, VW / 2 - 2, ty); g.fillStyle = `rgb(${CY_C})`; g.fillText(txt, VW / 2 + 2, ty); g.fillStyle = ult ? '#fecdd3' : '#dcfce7'; g.fillText(txt, VW / 2, ty); g.restore();
-    if (ult && Math.random() < 0.06) cyOverlay.g0 = game.t - 0.1;   // en la Sobrecarga, fallos de imagen de vez en cuando
-  }
-  if (e >= 0 && e < 0.32 && (on || cyOverlay.out)) {   // fallo de imagen: franjas desplazadas
-    const cv = g.canvas, sc = cv.width / VW; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-    for (let i = 0; i < 7; i++) { const h = Math.floor(rand(6, 30) * sc), y0 = Math.floor(Math.random() * (cv.height - h)), dx = Math.floor(rand(-24, 24) * sc); g.drawImage(cv, 0, y0, cv.width, h, dx, y0, cv.width, h); }
-    g.restore(); if (e > 0.3) cyOverlay.out = 0;
-  }
-}
+
+// ---------------------------------------------------------------- ficha: chaqueta amarilla con cuello negro, pelo oscuro con los lados rapados,
+// ojos Kiroshi y el Sandevistan como una franja corta en la nuca (no sobresale del cuerpo)
+HEROES.cibernetico = { head: SKIN.medio, suit: '#f5c518', line: '#111827', fist: SKIN.medio,
+  weapon(g) {
+    const r = g.r, b = g.rc * 3;
+    for (const s of [-1, 1]) { hell(-2, s * r * 0.95, r * 0.5, r * 0.4, 0, '#f5c518', '#111827', 1.6); hrect(-r * 0.4, s * r * 0.95 - (s > 0 ? 0 : 2.4), r * 0.55, 2.4, '#111827'); }   // hombros de la chaqueta con franja negra
+    hrect(8 - b, 2, 22, 6, '#374151', '#111', 1, 1); hrect(14 - b, 8, 4, 6, '#1f2937'); hrect(24 - b, 3, 5, 4, '#111827'); hhand(10 - b, 6, SKIN.medio); hhand(22 - b, 4, SKIN.medio);   // subfusil
+  },
+  top(g) {
+    const r = g.r, on = g.o.sande;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.02, Math.PI * 0.55, Math.PI * 1.45); ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.2; ctx.stroke();   // cuello negro de la chaqueta
+    hell(-r * 0.05, 0, r * 0.9, r * 0.55, 0, '#3f3f46');   // lados rapados
+    ctx.beginPath(); ctx.moveTo(r * 0.75, -r * 0.3); ctx.quadraticCurveTo(r * 0.2, -r * 0.62, -r * 0.7, -r * 0.35); ctx.quadraticCurveTo(-r * 0.95, 0, -r * 0.7, r * 0.35); ctx.quadraticCurveTo(r * 0.2, r * 0.62, r * 0.75, r * 0.3); ctx.quadraticCurveTo(r * 0.95, 0, r * 0.75, -r * 0.3); ctx.fillStyle = '#18181b'; ctx.fill();   // pelo oscuro por arriba
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; for (const k of [-0.2, 0.15]) { ctx.beginPath(); ctx.moveTo(r * 0.6, k * r); ctx.quadraticCurveTo(0, k * r * 1.6, -r * 0.6, k * r * 0.8); ctx.stroke(); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = on ? 1 : 0.55; ctx.fillStyle = on ? '#86efac' : '#22c55e'; ctx.fillRect(-r * 0.98, -1.2, r * 0.28, 2.4); if (on) ctx.drawImage(rkGlowSpr(CY_G), -r * 1.15, -6, 12, 12); ctx.restore();   // Sandevistan en la nuca
+  },
+  face(g) { const r = g.r; for (const s of [-1, 1]) { hcirc(r * 0.72, s * r * 0.3, 1.5, '#ef4444'); } } };   // ojos Kiroshi

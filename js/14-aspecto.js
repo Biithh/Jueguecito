@@ -2480,7 +2480,7 @@ function render() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   tdStormOverlay(cx, cy);   // Tormenta divina (82-thor.js)
-  cyOverlay();   // Sandevistan: tinte, líneas de vídeo, aviso y fallos de imagen (81-david.js)
+  if (players.some(q => q.sande > 0 && !q.dead && q.c.id !== 'cibernetico')) { ctx.globalAlpha = 0.08; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }   // implante de otros personajes (fusión, etc.)
   if (players.some(q => q.tstop > 0 && !q.dead)) { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, VW, VH); if (players.some(q => q.za > 0)) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(80,60,0,.12)'; ctx.fillRect(0, 0, VW, VH); } ctx.restore(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   diTimeTop(cx, cy);   // Dio y El Mundo siguen en color con el tiempo parado; reloj y «ゴゴゴ» (59-dio.js)
   hcTimeOverlay(cx, cy);   // Tiempo detenido del Hechicero (64-hechicero.js)
