@@ -98,7 +98,7 @@ HEROES.cibernetico = { head: SKIN.medio, suit: '#f5c518', line: '#111827', fist:
   top(g) {
     const r = g.r, on = g.o.sande;
     ctx.beginPath(); ctx.arc(0, 0, r * 1.02, Math.PI * 0.55, Math.PI * 1.45); ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.2; ctx.stroke();   // cuello negro de la chaqueta
-    hell(-r * 0.05, 0, r * 0.9, r * 0.55, 0, '#3f3f46');   // lados rapados
+    hair(r, '#3a3a40', 0.95);   // lados y nuca rapados (deja ver la cara por delante)
     ctx.beginPath(); ctx.moveTo(r * 0.75, -r * 0.3); ctx.quadraticCurveTo(r * 0.2, -r * 0.62, -r * 0.7, -r * 0.35); ctx.quadraticCurveTo(-r * 0.95, 0, -r * 0.7, r * 0.35); ctx.quadraticCurveTo(r * 0.2, r * 0.62, r * 0.75, r * 0.3); ctx.quadraticCurveTo(r * 0.95, 0, r * 0.75, -r * 0.3); ctx.fillStyle = '#18181b'; ctx.fill();   // pelo oscuro por arriba
     ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; for (const k of [-0.2, 0.15]) { ctx.beginPath(); ctx.moveTo(r * 0.6, k * r); ctx.quadraticCurveTo(0, k * r * 1.6, -r * 0.6, k * r * 0.8); ctx.stroke(); }
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = on ? 1 : 0.55; ctx.fillStyle = on ? '#86efac' : '#22c55e'; ctx.fillRect(-r * 0.98, -1.2, r * 0.28, 2.4); if (on) ctx.drawImage(rkGlowSpr(CY_G), -r * 1.15, -6, 12, 12); ctx.restore();   // Sandevistan en la nuca
