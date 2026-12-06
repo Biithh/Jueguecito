@@ -433,6 +433,36 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Meta AI — personaje nuevo (06-12-2026)
+`101-metaai.js`. Apoyo. El anillo del logo y el mundo de Meta: reacciones de las redes, gafas con cámara y realidad virtual:
+- **Ficha**: moneda oscura con el anillo en degradado que gira y unas gafas de RV delante con la luz azul; una mano azul y otra rosa.
+- **Básico** (12 de daño, 4 por segundo): anillitos de tres colores que giran con estela; impacto con anillo morado y chispas.
+- **Habilidad «Lluvia de «me gusta»»** (8 s): onda con el degradado, 10 reacciones (corazones rojos y «me gusta» azules) que
+  salen en corro y persiguen a los mobs (25 de daño) y cura un 12 % al equipo cercano, con reacciones que suben.
+- **C «Gafas inteligentes»** (9 s): foto con flash en abanico (degradado que se apaga), esquinas del visor y «● REC»; 20 de
+  daño y 1,5 s de aturdimiento delante.
+- **Ulti «Metaverso»** (8 s): cartel «Bienvenido al metaverso», el suelo alrededor se vuelve una rejilla de neón pegada al mundo,
+  con cubitos de píxel que flotan, pulsos y el borde con el degradado del logo; los mobs de dentro llevan **gafas de realidad
+  virtual**, van lentos y reciben 12 de daño cada medio segundo; el equipo de dentro hace +50 % de daño. Al acabar, el borde se
+  cierra y los píxeles vuelven al centro.
+- Evoluciones: «Compartir» (la lluvia protege 1 s), «Realidad mixta» (cura dentro del metaverso) y la C. Legendaria «Llama»
+  (4 s más y un 30 % más grande). Mejoras: Más reacciones, Comunidad y Alcance.
+GIFs: `progreso/metaai/rondas/r1`, `r2` (r2: flash con degradado en vez de una cuña gris plana).
+Rendimiento (exigente): primero +20,3 ms; tras dibujar la rejilla en dos trazos y las gafas con rectángulos, entre +9,9 y
++16 ms según la medida (el entorno sin tarjeta gráfica da medidas con ruido).
+
+| Subapartado | Nota |
+|---|---|
+| Ficha | 7,5 |
+| Básico e impacto | 7,5 |
+| Lluvia de «me gusta» | 8 |
+| Gafas inteligentes | 7,5 |
+| Metaverso | 8,5 |
+
+Puntos débiles: la rejilla del metaverso es plana (sin perspectiva, por la vista cenital) y puede cansar con 8 s seguidos;
+las gafas de los mobs no se ven en jefes muy grandes de forma proporcionada; el visor de la foto es fino; sin voz; no probado
+en móvil. Daños propuestos por mí: revisar el equilibrio jugando.
+
 ### Perplexity — personaje nuevo (06-12-2026)
 `100-perplexity.js`. Su seña de identidad son las citas numeradas [1] [2] [3] y las fuentes:
 - **Ficha**: moneda casi negra con el logo geométrico (libro abierto de líneas) en turquesa; manos crema.

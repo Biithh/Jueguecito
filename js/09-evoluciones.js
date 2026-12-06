@@ -284,6 +284,8 @@ Object.assign(EVO, {
     ult: ['Modo agente', 'Después del piloto automático, Clippy se queda 6 s ayudando.', () => AIX.copilot.ultEvo()] },
   perplexity: { sec: ['Pregunta de seguimiento', 6, '3 citas grandes que rebotan entre los enemigos (35 de daño cada golpe).', () => AIX.perplexity.sec()], ab: ['Más fuentes', 'Buscar fuentes cita a 3 enemigos más.', () => AIX.perplexity.abEvo()],
     ult: ['Modo Labs', 'El informe hace un 50 % más de daño y aturde 2,5 s.', () => AIX.perplexity.ultEvo()] },
+  metaai: { sec: ['Gafas inteligentes', 9, 'Haces una foto con flash: los de delante reciben 20 de daño y quedan aturdidos 1,5 s.', () => AIX.metaai.sec()], ab: ['Compartir', 'La lluvia de «me gusta» también protege al equipo 1 s.', () => AIX.metaai.abEvo()],
+    ult: ['Realidad mixta', 'Dentro del metaverso el equipo se cura poco a poco.', () => AIX.metaai.ultEvo()] },
   duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },
   vegeta: { sec: ['Galick Ho', 7, 'Un rayo morado rápido.', () => quickBeam('purple', 1.2, 1.4, 1.2)], ab: ['Orgullo herido', 'El Big Bang te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
   mecamaru: { sec: ['Rayo de los ojos', 6, 'Disparas un rayo rojo por los ojos.', () => quickBeam('red', 0.8, 0.6, 1.2, true)], ab: ['Blindaje', 'Llamar a un robot te protege 1,5 s.', () => H.shield(1.5)] },
