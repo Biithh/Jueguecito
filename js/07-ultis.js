@@ -338,9 +338,10 @@ function useUlt() {
       });
     }
   } else if (id === 'forjadora') {
-    markers.push({ x: m.x, y: m.y, t: 0, life: 0.9, r: 220, color: '#4ade80', hammer: true }); glHammerCast(P, m.x, m.y);
+    const ha = Math.atan2(m.y - P.y, m.x - P.x), ox = P.x, oy = P.y;
+    markers.push({ x: m.x, y: m.y, t: 0, life: 0.9, r: 220, color: '#4ade80', glHam: true, ha, ox, oy }); glHammerCast(P, m.x, m.y);
     later(0.9, () => {
-      explosionAt(m.x, m.y, 300, 220, '#4ade80'); glHammerImpact(m.x, m.y);
+      explosionAt(m.x, m.y, 300, 220, '#4ade80'); glHammerImpact(m.x, m.y); markers.push({ x: m.x, y: m.y, t: 0, life: 1.4, r: 220, color: '#4ade80', glHam2: true, ha, ox, oy });
       for (const e of enemies) if (!e.dead && d2(e.x, e.y, m.x, m.y) < 240 * 240) stun(e, 2);
       game.shake = 18;
     });

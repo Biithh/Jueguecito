@@ -1298,7 +1298,8 @@ function drawPlayer(cx, cy) {
     ctx.restore();
     return;
   }
-  if (c.id === 'forjadora' && P.boost > 0) {   // coche de energía verde
+  if (c.id === 'forjadora' && P.boost > 0) glCarDraw(P, x, y);   // coche de luz (43-forjadora.js)
+  else if (false) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(P.carAng);
     ctx.globalAlpha = 0.85; ctx.fillStyle = 'rgba(74,222,128,.3)'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-30, -18, 60, 36, 10); else ctx.rect(-30, -18, 60, 36); ctx.fill(); ctx.stroke();
@@ -1315,7 +1316,7 @@ function drawPlayer(cx, cy) {
   ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
   if (P.fury > 0) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 12); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 10); ctx.fill(); ctx.globalAlpha = 1; }
   if (P.aura > 0 && c.id !== 'aura') { ctx.globalAlpha = 0.18 + 0.08 * Math.sin(game.t * 5); ctx.fillStyle = '#4ade80'; circle(x, y, P.r + 7); ctx.fill(); ctx.globalAlpha = 1; }
-  if (P.boost > 0 || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
+  if ((P.boost > 0 && c.id !== 'forjadora') || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
     ctx.strokeStyle = P.boost > 0 ? 'rgba(250,204,21,.7)' : 'rgba(250,204,21,.3)'; ctx.lineWidth = 2;
     for (let i = -1; i <= 1; i++) {
       const bx = x - Math.cos(a) * 0 + Math.cos(a + Math.PI / 2) * i * 7;
@@ -1597,6 +1598,7 @@ function drawWeapFx(fx, s, x, y, f) {
 function drawSlash(s, cx, cy) {
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
+  if (s.style === 'glc') { glSlashFx(s, x, y, f); ctx.restore(); return; }   // construcciones de la Forjadora (43-forjadora.js)
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'deku') { drawDekuSlash(s, x, y, f); ctx.restore(); return; }
@@ -1851,6 +1853,7 @@ function drawBullet(b, cx, cy) {
       if (irOwn(b)) { drawIrRepulsor(b, x, y, a); break; }   // repulsor de Armadura (83-ironman.js)
       if (b.ard) { drawArBall(b, x, y); break; }
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
+      if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -1977,6 +1980,7 @@ function drawBullet(b, cx, cy) {
     case 'missile':
       if (b.mk) { drawMkMissile(b, x, y, a); break; }
       if (irOwn(b)) { drawIrMissile(b, x, y, a); break; }   // micromisil de Armadura
+      if (P && P.c.id === 'forjadora') { drawGlMissile(b, x, y); break; }   // misil de luz (43-forjadora.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = b.color || '#4ade80'; circle(-10, 0, 8); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2239,7 +2243,7 @@ function render() {
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
-    if (m.pillar) continue;
+    if (m.pillar || m.glHam || m.glHam2) continue;   // el martillo de la Forjadora lo dibuja 43-forjadora.js
     if (m.coin || m.paintdrop || m.mechcall) {   // marca en el suelo donde caerá algo
       ctx.globalAlpha = 0.35 + 0.4 * f; ctx.strokeStyle = m.color; ctx.lineWidth = 2.5; circle(x, y, m.r * (1.2 - f * 0.4)); ctx.stroke();
       ctx.globalAlpha = 0.15; ctx.fillStyle = m.color; ctx.fill(); ctx.globalAlpha = 1; continue;
@@ -2648,7 +2652,8 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
-  if (P.turret) {   // torreta de la Forjadora
+  if (P.turret && P.c.id === 'forjadora') glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)
+  else if (P.turret) {
     const tr = P.turret, x = tr.x - cx, y = tr.y - cy;
     ctx.save(); ctx.globalAlpha = Math.min(1, tr.t * 2);
     ctx.fillStyle = 'rgba(74,222,128,.25)'; circle(x, y, 20); ctx.fill();
@@ -2726,7 +2731,8 @@ function drawPlayerOver(cx, cy) {
     ctx.beginPath(); ctx.ellipse(x, y + 5, 5, 4, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  if (P.saw) {   // sierra de energía verde
+  if (P.saw && P.c.id === 'forjadora') glSawDraw(P, cx, cy);   // sierra de luz unida al anillo (43-forjadora.js)
+  else if (P.saw) {
     const sw = P.saw, x = sw.x - cx, y = sw.y - cy;
     ctx.save(); ctx.translate(x, y); ctx.rotate(sw.rot);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, sw.t) * 0.9;
@@ -2769,7 +2775,8 @@ function drawPlayerOver(cx, cy) {
     }
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
   }
-  if (P.forgeHold && P.forgeHold.t > 0.12) {   // manteniendo para abrir el menú de objetos
+  if (P.forgeHold && P.forgeHold.t > 0.12) glHoldFx(P, P.x - cx, P.y - cy);   // manteniendo para abrir el menú de objetos
+  if (false) {
     const f = Math.min(1, P.forgeHold.t / 0.6), x = P.x - cx, y = P.y - cy;
     ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 6; circle(x, y, P.r + 14); ctx.stroke();
     ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();

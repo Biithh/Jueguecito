@@ -15,7 +15,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Siguiente (pedido el 07-12-2026: «mejora a los demás legendarios y muchísimo a Linterna Verde, Reigen y Peacemaker»)
 El usuario permite **cambiar habilidades** si se ve conveniente. Investigar cómo es cada personaje y qué hace antes de
 tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit cada uno, GIFs al usuario.
-1. [ ] Forjadora (`forjadora`) — Linterna Verde: rehacer a fondo (ya tiene `43-forjadora.js`, el usuario quiere mucho más).
+1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100): rehacer a fondo (ya tiene `42-embaucador.js`).
 3. [ ] Peacemaker (`peacemaker`) — sin módulo propio todavía.
 4. Legendarios sin módulo propio todavía: [ ] Vegeta, [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
@@ -415,6 +415,59 @@ GIFs: `progreso/forjadora/` (punos, objeto, jaula, martillo).
 
 Puntos débiles: los objetos ya existentes (sierra, torreta, muro…) mantienen su dibujo antiguo; el puño es pequeño;
 falta el juramento de los Linterna Verde.
+
+### Forjadora — 2.ª pasada a fondo (06-12-2026)
+Código: `js/43-forjadora.js` reescrito con un **motor de «luz sólida»** común (`glHL`/`glShape`): contorno que se dibuja,
+relleno translúcido, brillo arriba a la izquierda, reflejo que recorre la forma, sombra en el suelo según la altura y
+rotura en esquirlas (`glShatter` con RFX en el anfitrión y `glShards` repetibles para el online). Hilo de luz del anillo
+a las construcciones grandes (`glTether`). Formas vistas desde arriba en `GLP`.
+Ganchos: `09-evoluciones.js` (`forgeCreate`: `t0` de sierra/torreta, `carMax`, muro y burbuja con `gl`, tajos `style: 'glc'`
+con `k` = hammer/sword/heal/cannon/chain/magnet; iconos en las cartas; jaula sin el aro plano), `14-aspecto.js` (tajos
+`glc`, balas missile/ki/plasma de la Forjadora, torreta, sierra, coche, sin estelas amarillas, mantener para el menú,
+marcas del martillo), `13-mapas.js` (muro y burbuja), `11-bucle.js` (impactos de misil, bala de cañón, disparo de torreta
+y atropello), `07-ultis.js` (marcas `glHam` y `glHam2` con ángulo y origen), `css/estilo.css` (icono de las cartas).
+**Sin cambios de daño, recargas ni alcance** (la espada y el martillo dibujan ya el alcance real con `reachMult`).
+GIFs: `progreso/forjadora/` (punos, sierra, guante, cadenas, coche, jaula, martillo) y `objetos.png` (los 13 objetos).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Puños de luz (mano con nudillos, estela de cuadraditos, destello del anillo, impacto hacia atrás) | 7,5 | 8 |
+| Sierra (crece, unida al anillo por un hilo con pulsos, estela de giro, chispas donde tritura, se rompe) | 3 | 9 |
+| Misiles (cohetes de luz con estela de cuadraditos, explosión de luz) | 4 | 8,5 |
+| Torreta (cae y aterriza con onda, trípode y cabeza de dos cañones que retroceden, fogonazo, sensor) | 2 | 8 |
+| Martillo (martillo de luz que barre el arco real, estela, golpe con grietas de luz, se rompe) | 4 | 8,5 |
+| Muro (ladrillos que suben del centro, cara con volumen, se deshacen hacia fuera; antes era ámbar) | 2 | 8 |
+| Burbuja (cúpula con curvas, pulso, reflejo, símbolo, grietas según el daño, estalla) | 5 | 9 |
+| Curación (cruz de luz que se mete en ella, anillo y cuadraditos que suben) | 2 | 7,5 |
+| Coche (coche de luz con ruedas que giran, faros, rayas de velocidad, chispas al atropellar) | 3 | 8,5 |
+| Espada gigante (espadón de luz, media luna de luz, se rompe) | 4 | 8,5 |
+| Puño gigante (guante de boxeo de luz unido al anillo, golpe con temblor) | 4 | 9 |
+| Cañón (cañón con ruedas que retrocede, fogonazo, bala de luz, explosión con grietas y símbolo) | 3 | 8,5 |
+| Cadenas (cadenas de eslabones del anillo a cada mob y grilletes, se rompen al final; antes, un aro) | 1 | 9 |
+| Imán (imán de herradura, líneas de campo, estelas de la experiencia) | 1 | 7,5 |
+| Menú de objetos (icono de luz sólida en cada carta) | 4 | 9 |
+| Mantener para abrir el menú (aro de luz con cuadraditos) | 4 | 7,5 |
+| Jaula (C) (cúpula de barrotes con perspectiva que caen uno a uno, aros, gancho con el símbolo, se rompe) | 8 | 9 |
+| Martillo gigante (ulti: juramento verso a verso, farol que recarga el anillo, martillo que se construye en el aire, sube, cae, tiñe la pantalla, sello del símbolo y lluvia de esquirlas) | 8,5 | 8,5 |
+| Rendimiento | — | ulti: +5 ms en el pico con 11 mobs; caso exigente con el Rey Hielo, la Forjadora sube ~+4 ms (el Rey Hielo, +25) |
+
+Puntos débiles (sinceros):
+- **La ulti sigue por debajo del Rey Hielo**: es un golpe de 2,3 s, no una tormenta de 10 s. Tiene buen momento (farol,
+  juramento, martillo, golpe) pero no la duración ni la cantidad de capas de la referencia. El farol es pequeño. Para
+  subirla de verdad habría que cambiar la habilidad (p. ej. varios martillazos repartiendo el mismo daño): **propuesta,
+  no aplicada**.
+- El banner «¡MARTILLO GIGANTE!» genérico tapa parte del martillo cuando sube.
+- Puños: siguen pequeños a la escala del juego; todos los golpes son iguales.
+- Curación e Imán: correctos pero pequeños y sin un gran momento.
+- Torreta: los disparos son rayitas pequeñas; la cabeza de lejos parece un ventilador.
+- Muro: no reacciona cuando le dan las balas enemigas; de lejos parece una escalera.
+- Online: lo que dura se dibuja a partir del estado sincronizado (balas, sierra, torreta, coche, muros, zonas, tajos y
+  marcas), pero las chispas sueltas (RFX) solo salen en el anfitrión. No se ha podido probar con dos navegadores.
+
+Comprobación final: desglose completo (sí) · 3 rondas o más con capturas reales (sí, 5) · todo ≥ 9 y aprobado por el
+usuario (**no**: 12 de 18 subapartados por debajo de 9; pendiente de revisión) · comparado con la referencia (sí, la
+ulti) · se ven mobs, jugador e interfaz (sí; el martillo en el aire es translúcido) · lo que se ve coincide con el daño
+(sí) · fluido en el caso exigente y en móvil (sí) · lo demás sigue igual, Rey Hielo incluido (sí).
 
 ### Coloso (`coloso`, Gigante de Hierro) — 18-11-2026
 Código: `js/44-coloso.js`. Ganchos: `14-aspecto.js` (`coPunchFx` en el tajo `punch`, `coEyesFx` en el rayo doble,

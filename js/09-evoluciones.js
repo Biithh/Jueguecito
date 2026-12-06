@@ -230,7 +230,7 @@ Object.assign(EVO, {
   rockera: { sec: ['Amplificador', 9, 'Dejas un altavoz en el suelo que aturde y daña a los de alrededor 5 s.', () => { H.zone(P, 160, 30, 5, '#f472b6', 0.5); zones[zones.length - 1].fx = 'amp'; }], ab: ['Solo eléctrico', 'El solo suelta rayos a 3 enemigos.', () => H.bolts(3, 35)] },
   mono: { sec: ['Piel de plátano', 5, 'Tiras una piel de plátano: los que la pisan resbalan y se quedan quietos.', () => H.zone(H.aim(300), 60, 0, 6, '#fde047', 2)], ab: ['Dardos dobles', 'El triple dardo suelta 3 dardos más hacia delante.', () => H.volley(3, 15, '#84cc16', 'tracer', 0.4, 800)] },
   chef: { sec: ['Tarta voladora', 6, 'Lanzas una tarta de nata que explota y deja a los enemigos pringados y lentos.', () => { const t = H.aim(350); cfPieFx(t); later(0.32, () => { cfPieSplat(t.x, t.y); H.boom(t, 100, 50, '#fef3c7'); H.zone(t, 100, 0, 4, '#fef3c7', 0.8); zones[zones.length - 1].fx = 'cream'; }); }], ab: ['Sartén al rojo', 'El sartenazo quema alrededor.', () => H.nova(110, 20, '#f97316', 0)] },
-  forjadora: { sec: ['Jaula de energía', 8, 'Una jaula verde atrapa 2 s a todos los cercanos.', () => { H.stun(200, 2, '#4ade80'); P.glCage = { t: game.t, x: P.x, y: P.y }; }], ab: ['Puños extra', 'Al crear un objeto también lanzas 2 puños de energía.', () => H.volley(2, 40, '#4ade80', 'fist', 0.4, 650, { hitsLeft: 3, r: 12 })] },
+  forjadora: { sec: ['Jaula de energía', 8, 'Una jaula verde atrapa 2 s a todos los cercanos.', () => { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (200 + e.r) ** 2) stun(e, 2); P.glCage = { t: game.t, x: P.x, y: P.y }; sfx('magic'); }], ab: ['Puños extra', 'Al crear un objeto también lanzas 2 puños de energía.', () => H.volley(2, 40, '#4ade80', 'fist', 0.4, 650, { hitsLeft: 3, r: 12 })] },
   jardinero: { sec: ['Seta venenosa', 7, 'Plantas una seta que suelta una nube venenosa y frena.', () => { H.zone(H.aim(300), 110, 30, 6, '#a855f7', 0.4); zones[zones.length - 1].fx = 'shroom'; }], ab: ['Brote gigante', 'El silbato también lanza un brote enorme que atraviesa.', () => H.volley(1, 70, '#4ade80', 'plasma', 0, 600, { r: 16, hitsLeft: 5 })] },
   motosierra: { sec: ['Sierra lanzada', 5, 'Lanzas una sierra que va y vuelve cortando todo.', () => H.volley(1, 60, '#cbd5e1', 'sawblade', 0, 600, { hitsLeft: 99, r: 16, boomer: true, dist: 0, range: 350, life: 3 })], ab: ['Peonza ígnea', 'Al girar dejas un aro de fuego que te sigue.', () => H.zone(P, 120, 40, 3, '#f97316', 0, true)] },
   escarcha: { sec: ['Muro de hielo', 7, 'Un bloque de hielo donde apuntas que deja quietos a los que pilla.', () => H.zone(H.aim(200), 140, 10, 5, '#bae6fd', 2)], ab: ['Esquirlas', 'La zona helada suelta 10 esquirlas alrededor.', () => H.ring(10, 20, '#bae6fd', 'ice')] },
@@ -1443,27 +1443,27 @@ const FORGE = [
 function forgeCreate(i) {
   P.abCd = abilityCd(); stats.abilities++;
   const a = P.angle, nm = FORGE[i].name;
-  if (i === 0) P.saw = { t: 5 * P.forgeLong, x: P.x + Math.cos(a) * 60, y: P.y + Math.sin(a) * 60, tick: 0, rot: 0 };
+  if (i === 0) P.saw = { t: 5 * P.forgeLong, t0: 5 * P.forgeLong, x: P.x + Math.cos(a) * 60, y: P.y + Math.sin(a) * 60, tick: 0, rot: 0 };
   else if (i === 1) for (let k = 0; k < 4; k++) bulletOut(P.x, P.y, a + (k - 1.5) * 0.35, 520, 40 * P.wDmg, { life: 2.5, r: 7, color: '#4ade80', knock: 10, style: 'missile', homing: 5, boom: { r: 75, k: 1 } });
-  else if (i === 2) P.turret = { x: clamp(P.x + Math.cos(a) * 55, 20, WORLD.w - 20), y: clamp(P.y + Math.sin(a) * 55, 20, WORLD.h - 20), t: 8 * P.forgeLong, cd: 0, ang: a };
+  else if (i === 2) P.turret = { x: clamp(P.x + Math.cos(a) * 55, 20, WORLD.w - 20), y: clamp(P.y + Math.sin(a) * 55, 20, WORLD.h - 20), t: 8 * P.forgeLong, t0: 8 * P.forgeLong, cd: 0, ang: a };
   else if (i === 3) {
     const hit = coneHit(170 * P.reachMult, 1.6, 90 * P.wDmg, 60, false);
-    for (const e of hit) stun(e, 1.2);
-    slashes.push({ x: P.x, y: P.y, ang: a, arc: 1.6, range: 170, t: 0, life: 0.35, style: 'shock', color: '#4ade80' });
+    for (const e of hit) { stun(e, 1.2); glBits(e.x, e.y, 5, 200); }
+    slashes.push({ x: P.x, y: P.y, ang: a, arc: 1.6, range: 170 * P.reachMult, t: 0, life: 0.45, style: 'glc', k: 'hammer', follow: true });
     game.shake = Math.max(game.shake, 8);
   }
   else if (i === 4) {
     const len = 160 * P.wallLen, cx = P.x + Math.cos(a) * 75, cy = P.y + Math.sin(a) * 75, px = -Math.sin(a), py = Math.cos(a);
-    walls.push({ x1: cx - px * len / 2, y1: cy - py * len / 2, x2: cx + px * len / 2, y2: cy + py * len / 2, t: 0, life: (7 + P.wallLife) * P.forgeLong, energy: true });
+    walls.push({ x1: cx - px * len / 2, y1: cy - py * len / 2, x2: cx + px * len / 2, y2: cy + py * len / 2, t: 0, life: (7 + P.wallLife) * P.forgeLong, energy: true, gl: true });
   }
-  else if (i === 5) { const hp = 300 + P.level * 20; zones.push({ type: 'bubble', shell: true, x: P.x, y: P.y, r: 125, t: 0, life: 6 * P.forgeLong, tick: 0, hp, maxHp: hp, seed: Math.random() * 6 }); }
-  else if (i === 6) { heal(25 + P.maxHp * 0.1); rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.4, color: '#4ade80' }); }
-  else if (i === 7) { P.boost = 5 * P.forgeLong; P.carAng = P.angle; }
-  else if (i === 8) { coneHit(230 * P.reachMult, 1.8, 120 * P.wDmg, 40, false); slashes.push({ x: P.x, y: P.y, ang: a, arc: 1.8, range: 230, t: 0, life: 0.35, style: 'blade', flip: 1, follow: true, green: true }); }
+  else if (i === 5) { const hp = 300 + P.level * 20; zones.push({ type: 'bubble', shell: true, gl: true, x: P.x, y: P.y, r: 125, t: 0, life: 6 * P.forgeLong, tick: 0, hp, maxHp: hp, seed: Math.random() * 6 }); }
+  else if (i === 6) { heal(25 + P.maxHp * 0.1); slashes.push({ x: P.x, y: P.y, ang: a, arc: 0, range: 0, t: 0, life: 0.95, style: 'glc', k: 'heal', follow: true }); }
+  else if (i === 7) { P.boost = P.carMax = 5 * P.forgeLong; P.carAng = P.angle; }
+  else if (i === 8) { const hit = coneHit(230 * P.reachMult, 1.8, 120 * P.wDmg, 40, false); for (const e of hit || []) glBits(e.x, e.y, 4, 220); slashes.push({ x: P.x, y: P.y, ang: a, arc: 1.8, range: 230 * P.reachMult, t: 0, life: 0.4, style: 'glc', k: 'sword', follow: true }); }
   else if (i === 9) bulletOut(P.x, P.y, a, 600, 80 * P.wDmg, { life: 1, hitsLeft: 999, r: 26, color: '#86efac', knock: 60, style: 'fist' });
-  else if (i === 10) bulletOut(P.x, P.y, a, 650, 100 * P.wDmg, { life: 1, hitsLeft: 1, r: 14, color: '#4ade80', knock: 10, style: 'ki', boom: { r: 130, k: 1 } });
-  else if (i === 11) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 220 * 220) stun(e, 2.5); rings.push({ x: P.x, y: P.y, r: 0, max: 220, t: 0, life: 0.5, color: '#4ade80' }); }
-  else if (i === 12) for (const g of gems) if (onScreen(g, 0)) g.pull = true;
+  else if (i === 10) { bulletOut(P.x, P.y, a, 650, 100 * P.wDmg, { life: 1, hitsLeft: 1, r: 14, color: '#4ade80', knock: 10, style: 'ki', boom: { r: 130, k: 1 } }); slashes.push({ x: P.x, y: P.y, ang: a, arc: 0, range: 0, t: 0, life: 0.75, style: 'glc', k: 'cannon' }); game.shake = Math.max(game.shake, 5); }
+  else if (i === 11) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 220 * 220) stun(e, 2.5); slashes.push({ x: P.x, y: P.y, ang: a, arc: 0, range: 220, t: 0, life: 2.5, style: 'glc', k: 'chain', follow: true }); }
+  else if (i === 12) { for (const g of gems) if (onScreen(g, 0)) g.pull = true; slashes.push({ x: P.x, y: P.y, ang: a, arc: 0, range: 0, t: 0, life: 1.3, style: 'glc', k: 'magnet', follow: true }); }
   addText(P.x, P.y - 40, nm, '#4ade80', 16, true); glConstructFx(P);
   sfx('magic');
 }
@@ -1480,6 +1480,7 @@ function buildForgeCards(sel, onPick) {
     const el = document.createElement('button');
     el.className = 'card forge' + (i === sel ? ' sel' : '');
     el.innerHTML = `<div class="rarity" style="color:#4ade80">${f.tag}</div><div class="up-name">${f.name}</div>`;
+    if (typeof glForgeIcon === 'function') el.prepend(glForgeIcon(i));
     el.addEventListener('mouseenter', () => { $('forgeDesc').textContent = f.desc; });
     el.addEventListener('click', () => onPick(i));
     wrap.appendChild(el);

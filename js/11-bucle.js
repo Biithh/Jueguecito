@@ -310,6 +310,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'air' && P.c.id === 'prodigio') dkAirHit(b, e);
         if (b.style === 'cut' && P.c.id === 'boxeador') bxCutHit(b, e);
         if (b.style === 'fist' && P.c.id === 'forjadora') glFistHit(b, e);
+        if (P.c.id === 'forjadora') { if (b.style === 'missile') glMissileHit(b, e); else if (b.style === 'ki') glBallHit(b, e); else if (b.style === 'plasma') glBoltHit(b, e); }
         if (b.style === 'salt' && P.c.id === 'embaucador') rgSaltHit(b, e);
         if ((b.style === 'optic' || b.style === 'laser') && P.c.id === 'visor') vsHit(b, e);
         if (b.style === 'spear' && P.c.id === 'espina') esHit(b, e);
@@ -680,7 +681,7 @@ function enemyStep(e, dt) {
   if (d < e.r + P.r && !P.dead && !(e.air > 0.3)) {
     if (P.boost > 0 && e.type !== 'jefe') {          // Centella con turbo arrolla
       e.touchT -= dt;
-      if (e.touchT <= 0) { e.touchT = 0.4; onHit(e, 30 * P.wDmg, -dx / d, -dy / d, 40); }
+      if (e.touchT <= 0) { e.touchT = 0.4; onHit(e, 30 * P.wDmg, -dx / d, -dy / d, 40); if (P.c.id === 'forjadora') glCarHit(e); }
     } else if (P.hurtCd <= 0 && !invulnerable() && !(P.stealth > 0 && P.untouchable)) { curAttacker = e; hurt(e.dmg); curAttacker = null; }
     if (P.aura > 0) { e.auraT -= dt; if (e.auraT <= 0) { e.auraT = 0.25; damageEnemy(e, P.aura * 0.25); } }
   }
