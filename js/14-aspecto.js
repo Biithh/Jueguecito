@@ -2643,10 +2643,11 @@ function drawPlayerUnder(cx, cy) {
     const b = P.breath, w = beamWidthNow() * (b.wide || 1);
     const fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
     const pal = b.pal || (P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'blue');
-    if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
+    if (P.c.id === 'kaiju' && b.shin) gzShinBeam(P, b, cx, cy, fade);   // Shin: rayo fino y limpio (84-godzilla.js)
+    else if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
-    if (P.c.id === 'kaiju' && !b.twin) kjBeamFx(P, b, cx, cy, w, fade, pal);
+    if (P.c.id === 'kaiju' && !b.twin && !b.shin) kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.c.id === 'mechakaiju' && !b.twin) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
@@ -2654,7 +2655,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
-    if (P.tailBeam || b.tail) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
+    if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora
     const tr = P.turret, x = tr.x - cx, y = tr.y - cy;

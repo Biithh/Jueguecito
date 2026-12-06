@@ -33,15 +33,72 @@ function gzStyleBind() {
 function gzTestForm() { const f = +(store('asedio_shin_forma') || 0); return f >= 1 && f <= 4 ? f : 0; }
 function gzTesting() { return game && (game.lobby || game.mode === 'lab'); }   // solo en la base y el Laboratorio se puede fijar la forma
 
+
+// ---------------------------------------------------------------- mejoras, legendaria, C y evoluciones propias de cada estilo
+const GZ_KIT = {
+  mv: { perks: [
+      { id: 'gzm_garras', name: 'Garras de titán', max: 3, desc: '+20 % de daño y +15 % de alcance de los zarpazos.', apply: () => { P.wDmg += 0.2; P.reachMult += 0.15; } },
+      { id: 'aliento', name: 'Aliento prolongado', max: 3, desc: 'El rayo atómico dura 1 s más.', apply: () => { P.beamExtra += 1; } },
+      { id: 'nucleo', name: 'Núcleo inestable', max: 3, desc: '−20 % de tiempo de espera del rayo atómico.', apply: () => { P.abCdMult *= 0.8; } },
+      { id: 'gzm_pulso', name: 'Pulso ampliado', max: 2, desc: 'El pulso nuclear llega un 25 % más lejos.', apply: () => { P.gzPulseR = (P.gzPulseR || 0) + 0.25; } },
+      { id: 'gzm_fuego', name: 'Fuego interno', max: 2, desc: 'El modo fuego dura 4 s más.', apply: () => { P.gzFireLong = (P.gzFireLong || 0) + 4; } } ],
+    leg: { id: 'leg', name: 'Rey ardiente', desc: 'El modo fuego dura 6 s más y puedes soltar el pulso nuclear dos veces en cada ulti.', apply: () => { P.gzFireLong = (P.gzFireLong || 0) + 6; P.gzPulses = 1; } },
+    sec: ['Coletazo', 5, 'Un coletazo giratorio que golpea y aturde a todos alrededor.', () => { H.nova(150, 70, '#22d3ee', 0.5); P.kjTail = game.t; }],
+    ab: ['Aliento radiactivo', 'El rayo atómico deja el suelo radiactivo donde apuntas.', () => H.zone(H.aim(300), 120, 50, 4, '#22d3ee')],
+    ult: ['Rey de los monstruos', 'La explosión atómica te cura un 30 % y te deja 8 s con +50 % de daño.', () => { H.heal(0.3); H.buff('Dmg', 8, '¡Rey de los monstruos!'); }] },
+  shin: { perks: [
+      { id: 'gzs_evo', name: 'Evolución acelerada', max: 2, desc: 'Las formas llegan un 25 % antes.', apply: () => { P.gzEvoFast = (P.gzEvoFast || 1) * 0.75; } },
+      { id: 'gzs_piel', name: 'Piel endurecida', max: 3, desc: 'Recibes un 10 % menos de daño.', apply: () => { P.gzArm = (P.gzArm || 1) * 0.9; } },
+      { id: 'gzs_dorsal', name: 'Más rayos dorsales', max: 2, desc: 'Los rayos dorsales duran 1,5 s más.', apply: () => { P.gzDorsalLong = (P.gzDorsalLong || 0) + 1.5; } },
+      { id: 'gzs_sangre', name: 'Sangre ácida', max: 2, desc: 'La sangre y el fuego queman un 50 % más.', apply: () => { P.gzBlood = (P.gzBlood || 1) + 0.5; } },
+      { id: 'aliento', name: 'Aliento prolongado', max: 2, desc: 'El aliento atómico dura 1 s más.', apply: () => { P.beamExtra += 1; } } ],
+    leg: { id: 'leg', name: 'Forma final', desc: 'La 4.ª forma llega a los 6 minutos y saca un mini Godzilla cada 2 s.', apply: () => { P.gzFinal = true; } },
+    sec: ['Rayo de la cola', 6, 'En la 3.ª y 4.ª forma, la cola dispara sola un rayo morado finísimo al enemigo más cercano. Antes, las branquias sueltan vapor que quema y frena.', () => gzSecShin()],
+    ab: ['Llamarada previa', 'Al usar la habilidad escupes antes una llamarada que quema.', () => { gzFlameSpray(P); gzFlameSpray(P); coneHit(160, 0.6, 40 * P.wDmg, 10, false).forEach(e => applyDot(e, 14 * P.wDmg * (P.gzBlood || 1), 3, '#f97316')); }],
+    ult: ['Furia de Tokio', 'Los rayos dorsales duran 2 s más y salen el doble.', () => { P.gzDorsalBoost = true; }] },
+  m1: { perks: [
+      { id: 'gz1_regen', name: 'Regeneración atómica', max: 3, desc: 'Te regeneras un 30 % más rápido.', apply: () => { P.gzRegenMul = (P.gzRegenMul || 1) + 0.3; } },
+      { id: 'gz1_boca', name: 'Mandíbula de acero', max: 3, desc: '+25 % de daño de los mordiscos.', apply: () => { P.wDmg += 0.25; } },
+      { id: 'gz1_boom', name: 'Macroexplosión', max: 2, desc: 'La explosión del aliento es un 20 % más grande.', apply: () => { P.gzBoomR = (P.gzBoomR || 0) + 0.2; } },
+      { id: 'gz1_placas', name: 'Placas rápidas', max: 2, desc: 'Las placas suben un 20 % más deprisa (carga más corta).', apply: () => { P.gzChargeMul = (P.gzChargeMul || 1) * 0.8; } },
+      { id: 'gz1_quema', name: 'Piel que sana', max: 2, desc: 'La cara quemada dura 5 s menos.', apply: () => { P.gzBurnCut = (P.gzBurnCut || 0) + 5; } } ],
+    leg: { id: 'leg', name: 'Bomba de Ginza', desc: 'La macroexplosión hace un 50 % más de daño y deja el suelo radiactivo 6 s.', apply: () => { P.gzGinza = true; } },
+    sec: ['Embestida marina', 5, 'Embiste hacia delante arrollando a todos, como entre los barcos.', () => gzSecM1()],
+    ab: ['Lluvia negra', 'Tras la macroexplosión cae lluvia negra que quema a los que se quedan dentro.', () => { P.gzBlackRain = true; }],
+    ult: ['Carne nueva', 'La regeneración celular también te deja 3 s invencible.', () => { P.gzShieldUlt = true; }] },
+};
+Object.defineProperties(EVO.kaiju, { sec: { get: () => GZ_KIT[gzOf(P)].sec, configurable: true }, ab: { get: () => GZ_KIT[gzOf(P)].ab, configurable: true }, ult: { get: () => GZ_KIT[gzOf(P)].ult, configurable: true } });
+function gzPerks(st) {   // lista de mejoras de Kaiju para un estilo: propias, evoluciones y la legendaria
+  const K = GZ_KIT[st], c = CHARS.find(q => q.id === 'kaiju'), L = K.perks.map(q => Object.assign({ tier: 2 }, q));
+  L.push({ id: 'evo_ab', tier: EVO_TIER.kaijuab || 2, max: 1, kind: 'Habilidad', name: K.ab[0], desc: `Mejora «${c.ability.name}»: ${K.ab[1]}`, apply: () => { P.evoAb = true; } });
+  L.push({ id: 'evo_sec', tier: EVO_TIER.kaijusec || 2, max: 1, kind: 'Nueva habilidad', name: K.sec[0], desc: `Nueva habilidad con la tecla <b>C</b> (cada ${K.sec[1]} s): ${K.sec[2]}`, apply: () => { P.evoSec = true; P.secCd = 0; } });
+  L.push({ id: 'evo_ult', tier: EVO_TIER.kaijuult || 4, max: 1, kind: 'Ulti', name: K.ult[0], desc: `Mejora la ulti: ${K.ult[1]}`, apply: () => { P.evoUlt = true; } });
+  L.push(Object.assign({ tier: 3, max: 1 }, K.leg));
+  return L;
+}
+function gzSecShin() {
+  if ((P.gzForm || 1) >= 3) {
+    const tip = kaijuTailTip(), n = nearestEnemy(tip.x, tip.y, 900), a = n ? Math.atan2(n.y - tip.y, n.x - tip.x) : P.angle + Math.PI, L = rayClip(tip.x, tip.y, a, 850);
+    beamDamage(tip.x, tip.y, a, L, 12, 110 * P.wDmg, false); rfx({ k: 'gzlaser', x: tip.x, y: tip.y, a, L, life: 0.55 }); rkGlow(tip.x, tip.y, 30, 0.2, GZ_PURP); sfx('zap'); return;
+  }
+  coneHit(140, TAU, 25 * P.wDmg, 30, false).forEach(e => { applyDot(e, 10 * P.wDmg * (P.gzBlood || 1), 3, '#f87171'); e.slow = Math.max(e.slow || 0, 0.5); });
+  for (let i = 0; i < 14; i++) { const a = i * TAU / 14; rfx({ k: 'gzsteam', x: P.x + Math.cos(a) * 14, y: P.y + Math.sin(a) * 14, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, drag: 0.15, life: rand(0.7, 1.1), s: rand(14, 22) }); }
+  sfx('smoke');
+}
+function gzSecM1() {
+  H.charge(320, 70, '#bae6fd');
+  for (let i = 0; i < 8; i++) later(i * 0.05, () => { const a = P.angle + Math.PI + rand(-0.6, 0.6); rfx({ k: 'gzsteam', x: P.x, y: P.y, vx: Math.cos(a) * 80, vy: Math.sin(a) * 80, drag: 0.2, life: 0.8, s: rand(12, 18), foam: 1 }); });   // estela de espuma
+}
+
 // ---------------------------------------------------------------- estado por estilo
-function gzInit(Q) { Q.gz = gzStyle(); Q.gzT = 0; Q.gzForm = 1; Q.gzBurn = 0; Q.gzPulse = 0; Q.gzCombo = 0; Q.gzDorsal = 0; Q.gzMiniT = 3; }
+function gzInit(Q) { Q.gz = gzStyle(); Q.perks = gzPerks(Q.gz); Q.gzT = 0; Q.gzForm = 1; Q.gzBurn = 0; Q.gzPulse = 0; Q.gzCombo = 0; Q.gzDorsal = 0; Q.gzMiniT = 3; }
 function gzSpeed(Q) { const s = gzOf(Q); return s === 'mv' ? 1.3 : s === 'm1' ? 1.1 : [0, 0.9, 0.8, 0.45, 0.45][Q.gzForm || 1]; }
-function gzArmor(Q) { const s = gzOf(Q); return s === 'm1' ? (Q.gzRegen > 0 ? 0.55 : 1.1) : s === 'shin' ? [0, 1, 1.15, 0.3, 0.3][Q.gzForm || 1] : 1; }
+function gzArmor(Q) { const s = gzOf(Q); return s === 'm1' ? (Q.gzRegen > 0 ? 0.55 : 1.1) : s === 'shin' ? [0, 1, 1.15, 0.3, 0.3][Q.gzForm || 1] * (Q.gzArm || 1) : 1; }
 function gzTick(dt) {
   const s = gzOf(P);
   if (s === 'm1') {
     if (P.gzBurn > 0) P.gzBurn = Math.max(0, P.gzBurn - dt);
-    else if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.035 * (P.gzRegen > 0 ? 3 : 1) * dt);   // regeneración enorme
+    else if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.035 * (P.gzRegenMul || 1) * (P.gzRegen > 0 ? 3 : 1) * dt);   // regeneración enorme
     if (P.gzRegen > 0) P.gzRegen = Math.max(0, P.gzRegen - dt);
     gzM1BeamTick();
   }
@@ -49,11 +106,12 @@ function gzTick(dt) {
     if (!game.lobby) P.gzT = (P.gzT || 0) + dt;
     const tf = gzTesting() ? gzTestForm() : 0;
     if (tf && P.gzForm !== tf) { P.gzForm = tf; P.gzT = GZ_FORM_T[tf - 1]; }   // forma elegida en el vestuario para probarla
-    const f = tf ? tf : P.gzT >= GZ_FORM_T[3] ? 4 : P.gzT >= GZ_FORM_T[2] ? 3 : P.gzT >= GZ_FORM_T[1] ? 2 : 1;
+    const k = P.gzEvoFast || 1, T4 = P.gzFinal ? Math.min(360, GZ_FORM_T[3] * k) : GZ_FORM_T[3] * k;
+    const f = tf ? tf : P.gzT >= T4 ? 4 : P.gzT >= GZ_FORM_T[2] * k ? 3 : P.gzT >= GZ_FORM_T[1] * k ? 2 : 1;
     if (f > (P.gzForm || 1)) gzEvolve(f);
     if (P.gzDorsal > 0) gzDorsalTick(dt);
     if (P.gzPools && P.gzPools.length) gzPoolsTick(dt);
-    if (P.gzForm >= 4) { P.gzMiniT -= dt; if (P.gzMiniT <= 0) { P.gzMiniT = 3; if (allies.filter(a => a.gzMini && a.hp > 0).length < 5) gzSpawnMini(); } }
+    if (P.gzForm >= 4) { P.gzMiniT -= dt; if (P.gzMiniT <= 0) { P.gzMiniT = P.gzFinal ? 2 : 3; if (allies.filter(a => a.gzMini && a.hp > 0).length < 5) gzSpawnMini(); } }
   }
 }
 function gzEvolve(f) {
@@ -78,10 +136,10 @@ function gzMelee() {   // meleeSwing ya ha comprobado y puesto la espera
       sfx('punch'); return true;
     }
     if (f === 2) {   // de pie, sin garras: escupe sangre
-      P.fireCd *= 1.15; const hits = coneHit(R * 1.05, 0.9, base * 0.75, 6, false); hits.forEach(e => applyDot(e, 10 * P.wDmg, 3, '#b91c1c'));
+      P.fireCd *= 1.15; const hits = coneHit(R * 1.05, 0.9, base * 0.75, 6, false); hits.forEach(e => applyDot(e, 10 * P.wDmg * (P.gzBlood || 1), 3, '#b91c1c'));
       gzBloodSpray(P, 14, 1); sfx('punch'); return true;
     }
-    P.fireCd *= 1.5; const hits = coneHit(R * 1.35, 0.7, base * 1.3, 10, false); hits.forEach(e => applyDot(e, 14 * P.wDmg, 3, '#f97316'));   // 3.ª y 4.ª forma: llamarada corta
+    P.fireCd *= 1.5; const hits = coneHit(R * 1.35, 0.7, base * 1.3, 10, false); hits.forEach(e => applyDot(e, 14 * P.wDmg * (P.gzBlood || 1), 3, '#f97316'));   // 3.ª y 4.ª forma: llamarada corta
     gzFlameSpray(P); sfx('flame'); return true;
   }
   if (s === 'm1') {   // Minus One: mordiscos (las mandíbulas se cierran sobre el mob)
@@ -110,27 +168,27 @@ function gzAbility() {
       rkRing(P.x, P.y, P.r, R, 0.4, 8, '185,28,28', 0); sfx('punch'); return;
     }
     if (P.gzDorsal > 0) return;   // mientras dispara por la espalda no puede abrir la boca
-    P.breath = Object.assign(base, { t: 2.2, total: 2.2, pal: 'purple', wide: 0.42, tail: true, shin: true, fireT: 3 });
+    P.breath = Object.assign(base, { t: 2.2, total: 2.2, pal: 'purple', wide: 0.22, tail: true, shin: true, fireT: 3 });
     sfx('charge', 2.2); return;
   }
-  if (s === 'm1') { P.breath = Object.assign(base, { t: 2.6, total: 2.6, m1: true, fireT: 1.1, wide: 0.8 }); sfx('charge', 2.6); return; }
+  if (s === 'm1') { const T = 2.6 * (P.gzChargeMul || 1); P.breath = Object.assign(base, { t: T, total: T, m1: true, fireT: 1.1, wide: 0.8 }); sfx('charge', T); return; }
   P.breath = Object.assign(base, { t: 1.6, total: 1.6 }); sfx('charge', 1.6);
 }
 
 // ---------------------------------------------------------------- ulti
 function gzUltAgain() {   // Q durante la ulti del Godzilla del MonsterVerse: pulso nuclear
-  if (gzOf(P) !== 'mv' || !(P.redMode > 0) || P.gzPulse !== 1) return false;
-  P.gzPulse = 2; const R = 420;
+  if (gzOf(P) !== 'mv' || !(P.redMode > 0) || !(P.gzPulse >= 1)) return false;
+  P.gzPulse--; const R = 420 * (1 + (P.gzPulseR || 0));
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) continue; const k = 1 - d / (R * 1.4); later(d / R * 0.9, () => { if (e.dead) return; damageEnemy(e, 180 * P.wDmg * Math.max(0.4, k)); if (e.type !== 'jefe') { e.x += dx / d * 120; e.y += dy / d * 120; } stun(e, 0.8); }); }   // la onda llega a cada uno cuando pasa
   rfx({ k: 'gzpulse', x: P.x, y: P.y, R, life: 1.4 }); rkGlow(P.x, P.y, 200, 0.5, GZ_FIRE); game.flash = Math.max(game.flash, 0.35); game.shake = Math.max(game.shake, 20);
   banner('¡PULSO NUCLEAR!', ''); sfx('nuke'); return true;
 }
 function gzUlt() {   // devuelve true si la ulti es propia de un estilo; si no, sigue la explosión atómica de siempre
   const s = gzOf(P);
-  if (s === 'shin' && (P.gzForm || 1) >= 3) { P.gzDorsal = 5; P.gzDorsalT = 0; P.breath = null; game.shake = Math.max(game.shake, 12); banner('¡RAYOS DORSALES!', ''); sfx('beam', 5); return true; }
+  if (s === 'shin' && (P.gzForm || 1) >= 3) { P.gzDorsal = 5 + (P.gzDorsalLong || 0) + (P.gzDorsalBoost ? 2 : 0); P.gzDorsalT = 0; P.breath = null; game.shake = Math.max(game.shake, 12); banner('¡RAYOS DORSALES!', ''); sfx('beam', 5); return true; }
   if (s === 'shin') { gzGillsUlt(); return true; }
   if (s === 'm1') { gzRegenUlt(); return true; }
-  P.gzPulse = 1; return false;   // MonsterVerse: explosión atómica + modo fuego (y luego el pulso)
+  P.gzPulse = 1 + (P.gzPulses || 0); const Q = P; later(0.05, () => { Q.redMode += Q.gzFireLong || 0; }); return false;   // MonsterVerse: explosión atómica + modo fuego (y luego el pulso)
 }
 function gzGillsUlt() {   // Shin 1.ª y 2.ª: erupción de las branquias en 3 oleadas; deja charcos de sangre que queman y frenan
   banner('¡ERUPCIÓN DE BRANQUIAS!', ''); P.gzPools = [];
@@ -149,7 +207,7 @@ function gzPoolsTick(dt) {
   for (const q of P.gzPools) for (const e of enemies) if (!e.dead && d2(e.x, e.y, q.x, q.y) < (q.r + e.r) ** 2) { damageEnemy(e, 10 * P.wDmg); e.slow = Math.max(e.slow || 0, 0.4); }
 }
 function gzRegenUlt() {   // Minus One: regeneración celular (la carne burbujea y vuelve a crecer)
-  banner('¡REGENERACIÓN CELULAR!', ''); P.hp = P.maxHp; P.gzBurn = 0; P.gzRegen = 8;
+  banner('¡REGENERACIÓN CELULAR!', ''); P.hp = P.maxHp; P.gzBurn = 0; P.gzRegen = 8; if (P.gzShieldUlt) P.shield = Math.max(P.shield || 0, 3);
   coneHit(230, TAU, 70 * P.wDmg, 140, true).forEach(e => stun(e, 0.8));
   rkRing(P.x, P.y, P.r, 230, 0.55, 12, GZ_ICE, 0); rkGlow(P.x, P.y, 150, 0.4, '244,114,182'); game.shake = Math.max(game.shake, 12);
   for (let i = 0; i < 18; i++) { const o = rfx({ k: 'gzcell', o: P, a: Math.random() * TAU, d: rand(6, 20), s: rand(3, 7), life: rand(0.8, 1.4) }); o.t = -rand(0, 0.6); }
@@ -159,7 +217,7 @@ function gzDorsalTick(dt) {   // Shin: decenas de rayos morados finos que salen 
   P.gzDorsal -= dt; P.gzDorsalT -= dt;
   while (P.gzDorsalT <= 0) {
     P.gzDorsalT += 0.09;
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < (P.gzDorsalBoost ? 6 : 3); k++) {
     const list = enemies.filter(e => !e.dead && onScreen(e, -20)), e = list.length && Math.random() < 0.75 ? list[Math.floor(Math.random() * list.length)] : null;
     const a = e ? Math.atan2(e.y - P.y, e.x - P.x) + rand(-0.06, 0.06) : Math.random() * TAU, sx = P.x - Math.cos(P.angle) * rand(0, 16) + rand(-6, 6), sy = P.y - Math.sin(P.angle) * rand(0, 16) + rand(-6, 6), L = rayClip(sx, sy, a, 900);
     beamDamage(sx, sy, a, L, 12, 22 / 3 * P.wDmg, false);   // 3 rayos a la vez con el mismo daño total que antes
@@ -183,12 +241,19 @@ function gzM1BeamTick() {
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - ox, dy = e.y - oy, al = dx * ux + dy * uy; if (al < 0 || al > bd) continue; if (Math.abs(dx * -uy + dy * ux) < W + e.r) { bd = al; best = e; } }
   const full = b.len >= (b.maxLen || 950) - 5 || b.t < b.total - 0.6;
   if (!best && !full) return;
-  b.boomed = true; const x = best ? best.x : ox + ux * b.len, y = best ? best.y : oy + uy * b.len, R = 250;
-  for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { const d = Math.hypot(e.x - x, e.y - y) || 1; damageEnemy(e, e.type === 'jefe' ? 600 * P.wDmg : 520 * P.wDmg); if (!e.dead && e.type !== 'jefe') { e.x += (e.x - x) / d * 90; e.y += (e.y - y) / d * 90; } }
-  gzMacroBoom(x, y, R); b.t = Math.min(b.t, 0.35); P.gzBurn = 20; P.gzBurnT = game.t;
+  b.boomed = true; const x = best ? best.x : ox + ux * b.len, y = best ? best.y : oy + uy * b.len, R = 250 * (1 + (P.gzBoomR || 0)), Q = P;
+  b.t = Math.min(b.t, 0.35); P.gzBurn = Math.max(0, 20 - (P.gzBurnCut || 0)); P.gzBurnT = game.t;
+  rfx({ k: 'gzm1mark', x, y, life: 0.6 }); rkGlow(x, y, 60, 0.6, GZ_ICE);   // el punto del impacto se hincha un instante…
+  later(0.55, () => withPlayer(Q, () => {   // …y estalla
+    const mult = (P.gzGinza ? 1.5 : 1) * P.wDmg;
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { const d = Math.hypot(e.x - x, e.y - y) || 1; damageEnemy(e, (e.type === 'jefe' ? 600 : 520) * mult); if (!e.dead && e.type !== 'jefe') { e.x += (e.x - x) / d * 90; e.y += (e.y - y) / d * 90; } }
+    gzMacroBoom(x, y, R);
+    if (P.gzGinza) zones.push({ type: 'rad', x, y, r: R * 0.8, t: 0, life: 6, tick: 0, dps: 35 });
+    if (P.gzBlackRain) H.zone({ x, y }, R * 0.7, 30, 5, '#1f2937');
+  }));
 }
 function gzMacroBoom(x, y, R) {
-  rfx({ k: 'gzmacro', x, y, R, life: 2.4 }); kfx({ k: 'gzcrater', x, y, r: R * 0.55, life: 8, rot: Math.random() * TAU });
+  rfx({ k: 'gzmacro', x, y, R, life: 2.4 }); kfx({ k: 'gzcrater', x, y, r: R * 0.55, life: 8, rot: Math.random() * TAU }); kfx({ k: 'nuke', x, y, life: 3.4, blue: 1 });   // hongo nuclear (dibujo de 25-kaiju.js, en azul)
   rkGlow(x, y, R * 1.3, 0.6, GZ_ICE); rkGlow(x, y, R * 0.6, 0.35, GZ_W); rkSparks(x, y, 20, 520, GZ_ICE);
   for (let i = 0; i < 18; i++) rkChunk(x, y, Math.random() * TAU, rand(200, 420), i % 2 ? '#44403c' : '#57534e');
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12; kjDust(x + Math.cos(a) * R * 0.4, y + Math.sin(a) * R * 0.4, 50, 2.2, Math.cos(a) * 160, Math.sin(a) * 160); }
@@ -213,7 +278,7 @@ const GZ_LOOK = {   // colores de cada estilo y forma
 };
 function gzDraw(c, x, y, a, o) {
   const Q = o.pl, s = gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
-  const L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+  const dors = s === 'shin' && Q && Q.gzDorsal > 0, L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = dors ? 1 : o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
   const tail = kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1;
   // cola gruesa que se afina
   ctx.lineCap = 'round';
@@ -244,7 +309,7 @@ function gzDraw(c, x, y, a, o) {
   const n = plates.length, side = [];
   for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const d = -8 + k * 5; side.push({ x: x + ca * d + px * sd * 4.2, y: y + sa * d + py * sd * 4.2, s: 2.8, ang: a, i: n - 4 + k }); }
   const rise = s === 'm1' && Q && Q.breath ? lit : 0;   // Minus One: las placas suben al cargar
-  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, k = on ? 1 : 0, sh = form === 4 || fire ? 0.6 : 0; gzPlate(p.x, p.y, p.ang, p.s, on ? L.glow : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? 0.9 : sh * 0.5, s === 'shin' && Q && Q.breath ? GZ_PURP : L.gc, on ? rise * 0.6 : 0); };
+  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, k = on ? 1 : 0, sh = form === 4 || fire ? 0.6 : 0; gzPlate(p.x, p.y, p.ang, p.s, on ? L.glow : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? 0.9 : sh * 0.5, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : L.gc, on ? rise * 0.6 : 0); };
   side.forEach(p => drawP(p, p.i)); plates.forEach(drawP);
   // cabeza
   const hx = x + ca * 13 * long, hy = y + sa * 13 * long, hs = s === 'shin' ? (form === 1 ? 1.05 : 0.8) : 1;
@@ -303,8 +368,20 @@ function drawGodzillaGround(cx, cy) {
     g.restore();
   }
 }
+function gzThinBeam(g, x0, y0, x1, y1, al) {   // rayo de Shin: muy fino, recto y limpio
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  for (const [w, a2, c] of [[11, 0.22, GZ_PURP], [4, 0.85, '216,180,254'], [1.4, 1, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  g.globalAlpha = al; g.drawImage(rkGlowSpr(GZ_PURP), x0 - 12, y0 - 12, 24, 24); g.drawImage(rkGlowSpr(GZ_W), x1 - 9, y1 - 9, 18, 18); g.drawImage(rkGlowSpr(GZ_PURP), x1 - 22, y1 - 22, 44, 44); g.restore();
+}
+function gzShinBeam(Q, b, cx, cy, fade) {   // aliento de Shin por la boca y por la cola (lo llama 14-aspecto.js en vez del rayo común)
+  const e = b.eye || 14, ox = Q.x + Math.cos(b.ang) * e - cx, oy = Q.y + Math.sin(b.ang) * e - cy;
+  gzThinBeam(ctx, ox, oy, ox + Math.cos(b.ang) * b.len, oy + Math.sin(b.ang) * b.len, fade);
+  if (b.tail) { const tip = kaijuTailTip(); gzThinBeam(ctx, tip.x - cx, tip.y - cy, tip.x - cx + Math.cos(b.tailAng) * b.len * 0.8, tip.y - cy + Math.sin(b.tailAng) * b.len * 0.8, fade); }
+  if (Math.random() < 0.4) rkSparks(Q.x + Math.cos(b.ang) * (e + b.len), Q.y + Math.sin(b.ang) * (e + b.len), 2, 200, '216,180,254');
+}
 function drawGodzillaAir(cx, cy) {
   const g = ctx;
+  for (const Q of players) if (!Q.dead && Q.c.id === 'kaiju' && gzOf(Q) === 'shin' && Q.gzDorsal > 0) { const x = Q.x - cx - Math.cos(Q.angle) * 10, y = Q.y - cy - Math.sin(Q.angle) * 10, r = 60 + 10 * Math.sin(game.t * 20); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75; g.drawImage(rkGlowSpr(GZ_PURP), x - r, y - r, r * 2, r * 2); g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(GZ_W), x - r * 0.35, y - r * 0.35, r * 0.7, r * 0.7); g.restore(); }   // la espalda brilla durante los rayos dorsales
   for (const Q of players) if (!Q.dead && Q.c.id === 'kaiju' && gzOf(Q) === 'mv' && Q.redMode > 0 && Math.random() < 0.5) { const a = Math.random() * TAU, d = rand(4, 26); rfx({ k: 'gzember', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: rand(-20, 20), vy: rand(-60, -20), drag: 0.4, life: rand(0.5, 0.9) }); }   // modo fuego: ascuas
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 103 || o.k.charCodeAt(1) !== 122 || o.k === 'gzpulse') continue;   // solo las 'gz…'
@@ -321,6 +398,9 @@ function drawGodzillaAir(cx, cy) {
       if (p >= 1) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(GZ_ICE), -o.s, -o.s, o.s * 2, o.s * 2); }
       g.restore();
     }
+    else if (o.k === 'gzlaser') { const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = f < 0.7 ? 1 : (1 - f) / 0.3; gzThinBeam(g, x, y, ex, ey, al); }
+    else if (o.k === 'gzsteam') { const s2 = o.s * (0.6 + f * 1.3); g.save(); g.globalAlpha = (o.foam ? 0.55 : 0.45) * (1 - f); g.drawImage(hkDustSpr(), x - s2, y - s2, s2 * 2, s2 * 2); if (!o.foam) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * (1 - f); g.drawImage(rkGlowSpr('248,113,113'), x - s2 * 0.6, y - s2 * 0.6, s2 * 1.2, s2 * 1.2); } g.restore(); }
+    else if (o.k === 'gzm1mark') { const p = f, r = 10 + p * 40 + Math.sin(game.t * 60) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + p * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), x - r * 2, y - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalAlpha = 1 - p; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 70 * (1 - p) + r, 0, TAU); g.stroke(); g.restore(); }   // punto que se hincha antes de estallar
     else if (o.k === 'gzx') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, d = o.R * 0.75; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(qx + Math.cos(o.a) * d, qy + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 3; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-14, sd * -14); g.lineTo(14, sd * 14); g.stroke(); } g.drawImage(rkGlowSpr(GZ_ICE), -22, -22, 44, 44); g.restore(); }   // destello de la cruz
     else if (o.k === 'gzcell') {   // carne que burbujea y crece (regeneración de Minus One)
       const Q = o.o; if (!Q) continue; const p = Math.sin(Math.min(1, f) * Math.PI), bx = Q.x - cx + Math.cos(o.a) * o.d, by = Q.y - cy + Math.sin(o.a) * o.d, r = o.s * p;

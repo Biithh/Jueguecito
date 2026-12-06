@@ -56,8 +56,8 @@ function drawNuke(o, cx, cy) {
   const g = ctx, x = o.x - cx, y = o.y - cy, t = o.t, f = t / o.life;
   g.globalCompositeOperation = 'lighter';
   if (t < 0.35) { const p = t / 0.35, r = 50 + 130 * rkOut(p); g.globalAlpha = 1 - p; g.drawImage(rkGlowSpr('255,255,255'), x - r, y - r, r * 2, r * 2); }
-  const fb = Math.max(0, 1 - t / 2.2);   // bola de fuego: blanca → naranja → roja oscura
-  if (fb > 0) { const r = 90 + 90 * rkOut(Math.min(1, t / 0.4)); g.globalAlpha = fb; g.drawImage(rkGlowSpr(t < 0.5 ? '255,220,140' : '255,110,40'), x - r, y - r, r * 2, r * 2); g.globalAlpha = fb * 0.8; g.drawImage(rkGlowSpr('220,38,38'), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8); }
+  const B = o.blue, fb = Math.max(0, 1 - t / 2.2);   // bola de fuego: blanca → naranja → roja oscura (en azul para Godzilla −1.0)
+  if (fb > 0) { const r = 90 + 90 * rkOut(Math.min(1, t / 0.4)); g.globalAlpha = fb; g.drawImage(rkGlowSpr(B ? (t < 0.5 ? '224,242,254' : '96,165,250') : t < 0.5 ? '255,220,140' : '255,110,40'), x - r, y - r, r * 2, r * 2); g.globalAlpha = fb * 0.8; g.drawImage(rkGlowSpr(B ? '37,99,235' : '220,38,38'), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8); }
   g.globalCompositeOperation = 'source-over';
   // anillo de humo que rueda hacia fuera, iluminado por dentro
   const ringR = 50 + 210 * rkOut(Math.min(1, t / 1.6)), al = Math.min(1, t / 0.2) * (1 - Math.max(0, (f - 0.55) / 0.45)), N = OPT.fx === 'bajo' ? 14 : 22;
@@ -65,14 +65,14 @@ function drawNuke(o, cx, cy) {
     const a = i / N * TAU + t * 0.35 + Math.sin(i * 2.7) * 0.15, rr = ringR * (0.92 + 0.12 * Math.sin(i * 1.9)), s = 34 + 14 * Math.sin(i * 3.1) + ringR * 0.1;
     const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
     g.globalAlpha = 0.85 * al; g.drawImage(kjDustSpr(), px - s, py - s, s * 2, s * 2);
-    if (t < 1.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al * (1 - t / 1.4); g.drawImage(rkGlowSpr('255,120,40'), px - s * 0.6 - Math.cos(a) * 10, py - s * 0.6 - Math.sin(a) * 10, s * 1.2, s * 1.2); g.globalCompositeOperation = 'source-over'; }
+    if (t < 1.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al * (1 - t / 1.4); g.drawImage(rkGlowSpr(B ? '147,197,253' : '255,120,40'), px - s * 0.6 - Math.cos(a) * 10, py - s * 0.6 - Math.sin(a) * 10, s * 1.2, s * 1.2); g.globalCompositeOperation = 'source-over'; }
   }
   // columna y sombrero del hongo: sube (y - z) y deja su sombra en el centro
   const z = 30 + 130 * rkOut(Math.min(1, t / 1.8)), capR = 55 + 85 * rkOut(Math.min(1, t / 1.4)), ca = Math.min(1, t / 0.4) * (1 - Math.max(0, (f - 0.5) / 0.5));
   g.globalAlpha = 0.35 * ca; g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(x + 10, y + 6, capR, capR * 0.7, 0, 0, TAU); g.fill();
   for (let i = 0; i < 5; i++) { const q = i / 5, s = 18 + q * 6; g.globalAlpha = 0.7 * ca; g.drawImage(kjDustSpr(), x - s + Math.sin(t * 2 + i) * 3, y - z * q - s, s * 2, s * 2); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 0.6, s = capR * 0.55; g.globalAlpha = 0.9 * ca; g.drawImage(kjDustSpr(), x + Math.cos(a) * capR * 0.55 - s, y - z + Math.sin(a) * capR * 0.4 - s, s * 2, s * 2); }
-  if (t < 2.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * (1 - t / 2.4) * ca; g.drawImage(rkGlowSpr('255,140,60'), x - capR, y - z - capR * 0.8, capR * 2, capR * 1.6); g.globalCompositeOperation = 'source-over'; }
+  if (t < 2.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * (1 - t / 2.4) * ca; g.drawImage(rkGlowSpr(B ? '191,219,254' : '255,140,60'), x - capR, y - z - capR * 0.8, capR * 2, capR * 1.6); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1;
 }
 

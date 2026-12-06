@@ -1263,6 +1263,13 @@ onda que empuja). En el vestuario, con Shin elegido, se puede fijar la forma par
 Laboratorio (`asedio_shin_forma`; en partida normal sigue por tiempo).
 GIFs nuevos: mv-golpes, m1-mordisco, m1-regeneracion, shin1, shin1-branquias, shin2, shin4-dorsales.
 
+3.ª pasada (06-12-2026, pedida por el usuario): **mejoras, legendaria, C y evoluciones propias de cada estilo**
+(`GZ_KIT`; `gzInit` cambia `Q.perks` y `EVO.kaiju` lee el kit del estilo del jugador actual). C: MonsterVerse
+Coletazo; Shin «Rayo de la cola» (3.ª-4.ª) o vapor de branquias (1.ª-2.ª); −1.0 «Embestida marina». Legendarias:
+«Rey ardiente», «Forma final», «Bomba de Ginza». La macroexplosión del −1.0 sale 0,55 s después del impacto (el punto
+se hincha) y con hongo nuclear azul (`drawNuke` de 25-kaiju.js con `blue`). El aliento de Shin es un rayo fino y
+limpio (`gzThinBeam`, damage con `wide` 0,22) y durante los rayos dorsales le brilla toda la espalda.
+
 Notas (1.ª pasada, propia): MonsterVerse 7,5 · Shin 7 · −1.0 7,5. Faltan rondas: ficha del MonsterVerse algo confusa
 (placas del lomo como estrellas blancas), llamarada de Shin 3.ª pequeña, mini Godzillas sin probar a fondo, sin
 hongo nuclear propio en la macroexplosión, y online: **el estilo de los demás jugadores se toma del navegador del
