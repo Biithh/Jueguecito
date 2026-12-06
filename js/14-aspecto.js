@@ -629,7 +629,7 @@ Object.assign(HEROES, {
   vegeta: { head: SKIN.claro, suit: '#1e3a8a', line: '#f8fafc', fist: '#f8fafc',   // pelo en punta hacia arriba, armadura blanca
     back(g) { const r = g.r; hrect(-r * 0.9, -r * 0.95, r * 0.5, r * 1.9, '#f8fafc', '#a16207', 1.2, 3); },
     weapon(g) { for (const s2 of [-1, 1]) hhand(9, s2 * g.r * 0.7, '#f8fafc', '#94a3b8'); },
-    top(g) { const r = g.r, blue = g.o.pl && g.o.pl.ssjBlue; for (let k = 0; k < 7; k++) { const aa = Math.PI + (k - 3) * 0.32; hpoly([[Math.cos(aa - 0.2) * r * 0.5, Math.sin(aa - 0.2) * r * 0.5], [Math.cos(aa) * (r + 9), Math.sin(aa) * (r + 9)], [Math.cos(aa + 0.2) * r * 0.5, Math.sin(aa + 0.2) * r * 0.5]], blue ? '#38bdf8' : '#111827'); } hcirc(-r * 0.25, 0, r * 0.62, blue ? '#38bdf8' : '#111827'); hpoly([[r * 0.35, 0], [-r * 0.1, -r * 0.5], [-r * 0.1, r * 0.5]], blue ? '#38bdf8' : '#111827'); },
+    top(g) { const r = g.r, pl = g.o.pl, ss = pl && pl.breath && pl.breath.pal === 'gold', blue = (pl && pl.ssjBlue) || (pl && pl.breath && pl.breath.pal === 'blue'), hair = blue ? '#38bdf8' : ss ? '#facc15' : '#111827'; for (let k = 0; k < 7; k++) { const aa = Math.PI + (k - 3) * 0.32; hpoly([[Math.cos(aa - 0.2) * r * 0.5, Math.sin(aa - 0.2) * r * 0.5], [Math.cos(aa) * (r + 9), Math.sin(aa) * (r + 9)], [Math.cos(aa + 0.2) * r * 0.5, Math.sin(aa + 0.2) * r * 0.5]], hair); } hcirc(-r * 0.25, 0, r * 0.62, hair); hpoly([[r * 0.35, 0], [-r * 0.1, -r * 0.5], [-r * 0.1, r * 0.5]], hair); },
     face(g) { heyes(g.r, g.o, '#111', 1.7, 0.6, 0.28); } },
   mecamaru: { head: '#64748b', suit: '#334155', line: '#0f172a', fist: '#94a3b8',   // marioneta-robot con capucha y ojos rojos (y el robot gigante en el modo absoluto)
     back(g) { const r = g.r; if (!(g.o.pl && g.o.pl.megaMech > 0)) return; for (const s2 of [-1, 1]) { hrect(-r * 1.1, s2 * r * 0.95 - 7, r * 0.9, 14, '#1e293b', '#0f172a', 1.5, 3); hrect(-r * 0.3, s2 * r * 0.95 - 4, r * 0.8, 8, '#475569'); hcirc(r * 0.5, s2 * r * 0.95, 4, '#38bdf8'); } hpoly([[-r * 1.4, -r * 0.4], [-r * 2, 0], [-r * 1.4, r * 0.4]], '#facc15', '#a16207', 1); },
@@ -1854,6 +1854,7 @@ function drawBullet(b, cx, cy) {
       if (b.ard) { drawArBall(b, x, y); break; }
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
+      if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -1948,6 +1949,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'smile': lvBullet(b, x, y, a); break;   // Lord Sonrisa (78-verity.js)
     case 'hadou': {   // bola de energía (la grande, sin sumar luz para que se vea azul y no blanca)
+      if (P && P.c.id === 'vegeta') { drawVgBigBang(b, x, y, a); break; }   // Big Bang Attack (88-vegeta.js)
       ctx.save(); ctx.globalCompositeOperation = b.r > 30 ? 'source-over' : 'lighter';
       const dark = b.color === '#a855f7', c1 = dark ? 'rgba(168,85,247,' : 'rgba(96,165,250,';
       for (let k = 1; k <= 4; k++) { ctx.fillStyle = c1 + (0.25 - k * 0.05) + ')'; circle(x - Math.cos(a) * k * b.r * 0.7, y - Math.sin(a) * k * b.r * 0.7, b.r * (1 - k * 0.12)); ctx.fill(); }
@@ -2234,7 +2236,8 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
-  drawPmGround(cx, cy);   // Peacemaker: sombra de Eagly
+  drawPmGround(cx, cy);
+  drawVgGround(cx, cy);   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
   drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
   drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
@@ -2397,7 +2400,8 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
-  drawPmAir(cx, cy);   // Peacemaker: Eagly, fogonazos, ondas del casco
+  drawPmAir(cx, cy);
+  drawVgAir(cx, cy);   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
   drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión
   drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles
@@ -2655,6 +2659,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'peacemaker' && !b.twin) pmBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'vegeta' && !b.twin) vgBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret && P.c.id === 'forjadora') glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)

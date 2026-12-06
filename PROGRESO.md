@@ -18,7 +18,7 @@ tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit 
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
 3. [x] Peacemaker (`peacemaker`) — módulo nuevo `js/87-peacemaker.js` (06-12-2026). Pendiente de revisión del usuario.
-4. Legendarios sin módulo propio todavía: [ ] Vegeta, [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
+4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
    Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
 
@@ -432,6 +432,29 @@ GIFs: `progreso/embaucador/` (sal, labia, patada, ulti). Sin cambios de equilibr
 Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto genérico «Patada especial» de la C sigue
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
+
+### Vegeta — módulo propio (06-12-2026)
+Código: `js/88-vegeta.js` (prefijo `vg`). Ganchos: `06-combate.js` (`vgBigBangCast` al lanzar el Big Bang),
+`10-enemigos.js` (la explosión del Big Bang ya no pone el aro azul plano: marca sincronizada `vgBoom` con cúpula y
+cráter), `11-bucle.js` (`vgKiHit`), `14-aspecto.js` (ki y Big Bang propios, `vgBeamFx` en Galick Ho y Final Flash, capas,
+**pelo dorado de súper saiyan mientras carga y dispara el Final Flash**), `05-base.js` (sin el aura genérica en el azul:
+la dibuja el módulo), `16-animaciones.js` (las manos brillan moradas en el Galick Ho) y `07-ultis.js` (el Final Flash
+lleva `taper`: sale de las manos y se abre en cono; **solo dibujo**, antes un círculo blanco de 230 px tapaba a Vegeta).
+GIFs: `progreso/vegeta/` (rafagas-ki, big-bang, galick-ho, final-flash, orgullo, ssj-azul). Sin cambios de daño.
+Rendimiento: caso exigente (2 Vegeta, 80 mobs, dos Final Flash) 25,9 → 36,2 ms (+10,3 ms; Rey Hielo +25 ms).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Ráfagas de ki (bola dorada con cola de llama y núcleo blanco, arcos que giran, sale alternando las manos con destello en la palma, estallido con chispas y humo) | 5 | 8 |
+| Big Bang Attack (destello y onda en la palma, esfera azul con corona que hierve, chispazos y estela; explosión: destello blanco, cúpula de luz con borde y rayos, onda de choque, anillo de humo, cascotes, polvo y cráter con grietas brillantes) | 5 | 9 |
+| Galick Ho (C) (aura morada al cargar con energía que se junta en las manos, hebras en espiral, anillos que corren, punta que estalla, manos moradas) | 6 | 8,5 |
+| Final Flash (pelo dorado, aura de llamas que crece al cargar, chispazos, el suelo se levanta, destello y onda al disparar, rayo en cono desde las manos con espiral y anillos, mobs que se deshacen en motas, rastro de chispas al acabar) | 6,5 | 9 |
+| Orgullo saiyan (pasiva: con menos del 40 % de vida, aura dorada que tiembla con chispas rojizas) y súper saiyan azul (aura azul propia) | 3 | 8 |
+
+Puntos débiles: con muchos mobs los números de daño del Final Flash tapan el rayo (es del sistema común); el ki sigue
+siendo pequeño a la escala del juego; la pasiva no enseña la armadura rota del anime; el Galick Ho no tiene la pose
+propia (usa la del Final Flash); el aura en la capa de suelo queda debajo de los mobs pegados; las chispas, motas y
+cascotes solo salen en el anfitrión (cúpula, cráter, aura y rayos sí se ven en el invitado).
 
 ### Peacemaker — módulo propio (06-12-2026)
 Código: `js/87-peacemaker.js` (prefijo `pm`), cargado antes de `15-online.js`. Ganchos: `06-combate.js` (el casco sónico

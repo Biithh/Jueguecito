@@ -35,7 +35,7 @@ function useUlt() {
   if (id === 'josuke') { jsRestore(); return; }
   if (id === 'chatgpt') { P.voice = 8; P.voiceT = 0; return; }
   if (id === 'duo') { P.angryDuo = 8; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 600 * 600) e.scared = 4; H.say('¡¿NO HAS HECHO TU LECCIÓN?!', '#ef4444'); return; }
-  if (id === 'vegeta') { P.breath = { phase: 'charge', t: 1, total: 1, fireT: 3, ang: P.angle, tick: 0, len: 0, mult: 1.6, wide: P.ssjBlue ? 3.6 : 2.6, pal: P.ssjBlue ? 'blue' : 'gold', maxLen: 1800 }; H.say('¡FINAL FLASH!', '#fde047'); return; }
+  if (id === 'vegeta') { P.breath = { phase: 'charge', t: 1, total: 1, fireT: 3, ang: P.angle, tick: 0, len: 0, mult: 1.6, wide: P.ssjBlue ? 3.6 : 2.6, pal: P.ssjBlue ? 'blue' : 'gold', maxLen: 1800, taper: 150 /* solo dibujo: sale de las manos en cono */ }; H.say('¡FINAL FLASH!', '#fde047'); return; }
   if (id === 'mecamaru') { P.megaMech = 12 + (P.megaLong || 0); P.megaT = 0; game.shake = 12; H.say('¡MODO ABSOLUTO!', '#94a3b8'); return; }
   if (id === 'broly') { P.lssj = 12; game.shake = 16; game.flash = 0.3; rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#4ade80' }); return; }
   if (id === 'balatro') { P.jokerT = 10; playHand(true); return; }

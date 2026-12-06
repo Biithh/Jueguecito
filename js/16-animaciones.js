@@ -280,12 +280,12 @@ function drawBeamHands(Q, x, y) {
       glowDot(hx, hy, r * (0.5 + k * 0.9), '#38bdf8', 0.95); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#e0f2fe'; circle(hx, hy, r * (0.15 + k * 0.3)); ctx.fill();
     } else {   // Final Flash: brazos abiertos cargando y se juntan delante
       const k = B ? 1 - B.t / B.total : 0.5;
-      for (const s of [-1, 1]) { const hx = r * (0.2 + 1.1 * k), hy = s * r * (2.0 - 1.75 * k); animArm(0, s * sh, hx, hy, r * 0.45, suit, skin); drawPalm(hx, hy, 0, r * 0.48, skin); glowDot(hx + r * 0.2, hy, r * (0.6 + k * 0.6), '#fde047', 0.9); }
+      for (const s of [-1, 1]) { const hx = r * (0.2 + 1.1 * k), hy = s * r * (2.0 - 1.75 * k); animArm(0, s * sh, hx, hy, r * 0.45, suit, skin); drawPalm(hx, hy, 0, r * 0.48, skin); glowDot(hx + r * 0.2, hy, r * (0.6 + k * 0.6), B && B.pal === 'purple' ? '#c084fc' : B && B.pal === 'blue' ? '#38bdf8' : '#fde047', 0.9); }
     }
   } else {   // disparando: brazos estirados y palmas hacia delante hasta que acaba el rayo
     const hx = r * 1.45, sp = kind === 'kame' ? r * 0.2 : r * 0.28;
     for (const s of [-1, 1]) { animArm(0, s * sh, hx, s * sp, r * 0.45, suit, skin); drawPalm(hx, s * sp, s * 0.15, r * 0.5, skin); }
-    glowDot(hx + r * 0.5, 0, r * (1.2 + 0.15 * Math.sin(t * 40)), kind === 'kame' ? '#38bdf8' : '#fde047', 0.9);
+    glowDot(hx + r * 0.5, 0, r * (1.2 + 0.15 * Math.sin(t * 40)), kind === 'kame' ? '#38bdf8' : B && B.pal === 'purple' ? '#c084fc' : B && B.pal === 'blue' ? '#38bdf8' : '#fde047', 0.9);
   }
   ctx.restore();
 }
