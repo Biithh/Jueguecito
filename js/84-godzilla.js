@@ -12,9 +12,9 @@
 // Usa RFX (24-rockera.js), KFX y los efectos de 25-kaiju.js (zarpazo, rayo, coletazo, hongo).
 
 const GZ_STYLES = [
-  ['mv', 'Godzilla', 'MonsterVerse: ágil, pelea con garras y cola. Ulti en modo fuego; pulsa Q otra vez para el pulso nuclear.'],
-  ['shin', 'Shin Godzilla', 'Evoluciona durante la partida: se arrastra, se pone de pie, se vuelve casi indestructible y, si aguantas muchísimo, suelta mini Godzillas.'],
-  ['m1', 'Godzilla −1.0', 'Regeneración enorme. Su aliento atómico estalla en una macroexplosión, pero luego pasa 20 s sin regenerar y con la cara quemada.'],
+  ['mv', 'Godzilla', 'MonsterVerse: ágil, combo de zarpazos que acaba en una cruz. Ulti: explosión atómica y modo fuego; pulsa Q otra vez para el pulso nuclear.'],
+  ['shin', 'Shin Godzilla', 'Evoluciona durante la partida: se arrastra (cabezazos), se pone de pie (escupe sangre), se vuelve casi indestructible (aliento y rayos dorsales) y, si aguantas muchísimo, suelta mini Godzillas. Ulti en las dos primeras formas: erupción de branquias.'],
+  ['m1', 'Godzilla −1.0', 'Muerde en vez de arañar y se regenera muchísimo. Su aliento estalla en una macroexplosión, pero luego pasa 20 s sin regenerar y con la cara quemada. Ulti: regeneración celular.'],
 ];
 const GZ_BLUE = '96,165,250', GZ_ICE = '191,219,254', GZ_FIRE = '251,146,60', GZ_GOLD = '253,224,71', GZ_PURP = '192,132,252', GZ_W = '255,255,255';
 const GZ_FORM_T = [0, 75, 180, 660];   // segundos de partida para la 1.ª, 2.ª, 3.ª y 4.ª forma de Shin
@@ -24,26 +24,35 @@ const gzOf = Q => (Q && Q.gz) || gzStyle();
 // ---------------------------------------------------------------- vestuario: elegir estilo
 function gzStyleHtml() {
   const cur = gzStyle();
-  return `<div class="ab"><b style="color:#7dd3fc">Estilo</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${GZ_STYLES.map(([id, nm]) => `<button class="btn${id === cur ? ' primary' : ''}" data-gz="${id}" style="padding:4px 10px">${nm}</button>`).join('')}</div>${GZ_STYLES.find(q => q[0] === cur)[2]}</div>`;
+  return `<div class="ab"><b style="color:#7dd3fc">Estilo</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${GZ_STYLES.map(([id, nm]) => `<button class="btn${id === cur ? ' primary' : ''}" data-gz="${id}" style="padding:4px 10px">${nm}</button>`).join('')}</div>${GZ_STYLES.find(q => q[0] === cur)[2]}${cur === 'shin' ? `<div style="margin-top:6px"><b style="color:#fca5a5">Forma para probar en la base y el Laboratorio</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${['Normal (por tiempo)', '1.ª', '2.ª', '3.ª', '4.ª'].map((nm, f) => `<button class="btn${f === gzTestForm() ? ' primary' : ''}" data-gzf="${f}" style="padding:3px 9px">${nm}</button>`).join('')}</div></div>` : ''}</div>`;
 }
-function gzStyleBind() { document.querySelectorAll('[data-gz]').forEach(b => b.addEventListener('click', () => { store('asedio_kaiju_estilo', b.dataset.gz); buildMenu(); })); }
+function gzStyleBind() {
+  document.querySelectorAll('[data-gz]').forEach(b => b.addEventListener('click', () => { store('asedio_kaiju_estilo', b.dataset.gz); buildMenu(); }));
+  document.querySelectorAll('[data-gzf]').forEach(b => b.addEventListener('click', () => { store('asedio_shin_forma', b.dataset.gzf); buildMenu(); }));
+}
+function gzTestForm() { const f = +(store('asedio_shin_forma') || 0); return f >= 1 && f <= 4 ? f : 0; }
+function gzTesting() { return game && (game.lobby || game.mode === 'lab'); }   // solo en la base y el Laboratorio se puede fijar la forma
 
 // ---------------------------------------------------------------- estado por estilo
 function gzInit(Q) { Q.gz = gzStyle(); Q.gzT = 0; Q.gzForm = 1; Q.gzBurn = 0; Q.gzPulse = 0; Q.gzCombo = 0; Q.gzDorsal = 0; Q.gzMiniT = 3; }
 function gzSpeed(Q) { const s = gzOf(Q); return s === 'mv' ? 1.3 : s === 'm1' ? 1.1 : [0, 0.9, 0.8, 0.45, 0.45][Q.gzForm || 1]; }
-function gzArmor(Q) { const s = gzOf(Q); return s === 'm1' ? 1.1 : s === 'shin' ? [0, 1, 1.15, 0.3, 0.3][Q.gzForm || 1] : 1; }
+function gzArmor(Q) { const s = gzOf(Q); return s === 'm1' ? (Q.gzRegen > 0 ? 0.55 : 1.1) : s === 'shin' ? [0, 1, 1.15, 0.3, 0.3][Q.gzForm || 1] : 1; }
 function gzTick(dt) {
   const s = gzOf(P);
   if (s === 'm1') {
     if (P.gzBurn > 0) P.gzBurn = Math.max(0, P.gzBurn - dt);
-    else if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.035 * dt);   // regeneración enorme
+    else if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.035 * (P.gzRegen > 0 ? 3 : 1) * dt);   // regeneración enorme
+    if (P.gzRegen > 0) P.gzRegen = Math.max(0, P.gzRegen - dt);
     gzM1BeamTick();
   }
   if (s === 'shin') {
     if (!game.lobby) P.gzT = (P.gzT || 0) + dt;
-    const f = P.gzT >= GZ_FORM_T[3] ? 4 : P.gzT >= GZ_FORM_T[2] ? 3 : P.gzT >= GZ_FORM_T[1] ? 2 : 1;
+    const tf = gzTesting() ? gzTestForm() : 0;
+    if (tf && P.gzForm !== tf) { P.gzForm = tf; P.gzT = GZ_FORM_T[tf - 1]; }   // forma elegida en el vestuario para probarla
+    const f = tf ? tf : P.gzT >= GZ_FORM_T[3] ? 4 : P.gzT >= GZ_FORM_T[2] ? 3 : P.gzT >= GZ_FORM_T[1] ? 2 : 1;
     if (f > (P.gzForm || 1)) gzEvolve(f);
     if (P.gzDorsal > 0) gzDorsalTick(dt);
+    if (P.gzPools && P.gzPools.length) gzPoolsTick(dt);
     if (P.gzForm >= 4) { P.gzMiniT -= dt; if (P.gzMiniT <= 0) { P.gzMiniT = 3; if (allies.filter(a => a.gzMini && a.hp > 0).length < 5) gzSpawnMini(); } }
   }
 }
@@ -63,10 +72,9 @@ function gzMelee() {   // meleeSwing ya ha comprobado y puesto la espera
   P.swing = -P.swing; stats.shots++; P.recoil = 1;
   if (s === 'shin') {
     const f = P.gzForm || 1;
-    if (f === 1) {   // se arrastra: cabezazo o coletazo
-      P.gzCombo = (P.gzCombo + 1) % 2;
-      if (P.gzCombo) { const hits = coneHit(R * 0.8, 1.1, base, c.knock * 1.4, false); rfx({ k: 'gzbutt', o: P, a: P.angle, x: P.x, y: P.y, life: 0.25 }); for (const e of hits) rkGlow(e.x, e.y, 30, 0.12, '248,113,113'); }
-      else { coneHit(R * 0.95, TAU, base * 0.8, c.knock, false); P.kjTail = game.t; }
+    if (f === 1) {   // se arrastra: solo cabezazos (sin garras ni cola)
+      const hits = coneHit(R * 0.8, 1.1, base, c.knock * 1.4, false); rfx({ k: 'gzbutt', o: P, a: P.angle, x: P.x, y: P.y, life: 0.25 });
+      for (const e of hits) { rkGlow(e.x, e.y, 30, 0.12, '248,113,113'); kjDust(e.x, e.y, 18, 0.5); }
       sfx('punch'); return true;
     }
     if (f === 2) {   // de pie, sin garras: escupe sangre
@@ -76,11 +84,16 @@ function gzMelee() {   // meleeSwing ya ha comprobado y puesto la espera
     P.fireCd *= 1.5; const hits = coneHit(R * 1.35, 0.7, base * 1.3, 10, false); hits.forEach(e => applyDot(e, 14 * P.wDmg, 3, '#f97316'));   // 3.ª y 4.ª forma: llamarada corta
     gzFlameSpray(P); sfx('flame'); return true;
   }
-  if (s === 'mv' && (P.gzCombo = (P.gzCombo + 1) % 3) === 0) {   // tercer golpe del combo: coletazo
-    coneHit(R * 1.35, TAU, base * 1.3, c.knock * 1.6, true); P.kjTail = game.t; sfx('punch'); return true;
+  if (s === 'm1') {   // Minus One: mordiscos (las mandíbulas se cierran sobre el mob)
+    const hits = coneHit(R * 0.85, 0.9, base * 1.15, c.knock, false), a = P.angle, d = R * 0.6;
+    rfx({ k: 'gzbite', x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, a, s: 22, life: 0.3 });
+    for (const e of hits) { rkSparks(e.x, e.y, 3, 200, '226,232,240', a, 0.8); rkGlow(e.x, e.y, 26, 0.1, GZ_ICE); }
+    if (hits.length) game.shake = Math.max(game.shake, 3); sfx('claw'); return true;
   }
-  coneHit(R, c.arc, base, c.knock, false);
-  slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range: R, t: 0, life: 0.2, style: 'claw', flip: P.swing, follow: true });
+  const cross = (P.gzCombo = (P.gzCombo + 1) % 3) === 0;   // MonsterVerse: zarpazo, zarpazo y doble zarpazo en cruz
+  coneHit(R * (cross ? 1.1 : 1), c.arc, base * (cross ? 1.3 : 1), c.knock * (cross ? 1.6 : 1), false);
+  for (const fl of cross ? [1, -1] : [P.swing]) slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range: R * (cross ? 1.1 : 1), t: 0, life: cross ? 0.26 : 0.2, style: 'claw', flip: fl, follow: true });
+  if (cross) { game.shake = Math.max(game.shake, 5); rfx({ k: 'gzx', o: P, a: P.angle, R, x: P.x, y: P.y, life: 0.3 }); }
   sfx('claw'); return true;
 }
 function gzBloodSpray(Q, n, big) { const mx = Q.x + Math.cos(Q.angle) * (Q.r + 4), my = Q.y + Math.sin(Q.angle) * (Q.r + 4); for (let i = 0; i < (OPT.fx === 'bajo' ? n / 2 : n); i++) { const a = Q.angle + rand(-0.45, 0.45) * (big ? 1 : 2.5), v = rand(160, 340); rfx({ k: 'gzblood', x: mx, y: my, z: 6, vz: rand(40, 120), g: 500, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.2, life: rand(0.5, 0.8), s: rand(2, 4) }); } }
@@ -115,8 +128,32 @@ function gzUltAgain() {   // Q durante la ulti del Godzilla del MonsterVerse: pu
 function gzUlt() {   // devuelve true si la ulti es propia de un estilo; si no, sigue la explosión atómica de siempre
   const s = gzOf(P);
   if (s === 'shin' && (P.gzForm || 1) >= 3) { P.gzDorsal = 5; P.gzDorsalT = 0; P.breath = null; game.shake = Math.max(game.shake, 12); banner('¡RAYOS DORSALES!', ''); sfx('beam', 5); return true; }
-  if (s === 'mv') P.gzPulse = 1;
-  return false;
+  if (s === 'shin') { gzGillsUlt(); return true; }
+  if (s === 'm1') { gzRegenUlt(); return true; }
+  P.gzPulse = 1; return false;   // MonsterVerse: explosión atómica + modo fuego (y luego el pulso)
+}
+function gzGillsUlt() {   // Shin 1.ª y 2.ª: erupción de las branquias en 3 oleadas; deja charcos de sangre que queman y frenan
+  banner('¡ERUPCIÓN DE BRANQUIAS!', ''); P.gzPools = [];
+  for (let w = 0; w < 3; w++) later(w * 0.45, () => {
+    const R = 140 + w * 70; coneHit(R, TAU, 45 * P.wDmg, 60, false).forEach(e => { applyDot(e, 14 * P.wDmg, 4, '#b91c1c'); e.slow = Math.max(e.slow || 0, 0.5); });
+    for (let k = 0; k < 6; k++) { const a = Math.random() * TAU, d = rand(R * 0.4, R), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; P.gzPools.push({ x, y, r: rand(36, 54), t: 6 }); kfx({ k: 'gzpool', x, y, r: 0, rr: rand(36, 54), life: 6, seed: Math.random() * 9 }); }
+    for (let k = 0; k < 8; k++) { const a0 = P.angle; P.angle = a0 + k * TAU / 8; gzBloodSpray(P, 8, 0); P.angle = a0; }
+    rkRing(P.x, P.y, P.r, R, 0.45, 10, '153,27,27', 0); game.shake = Math.max(game.shake, 8); sfx('punch');
+  });
+}
+function gzPoolsTick(dt) {
+  P.gzPoolT = (P.gzPoolT || 0) - dt;
+  for (const q of P.gzPools) q.t -= dt;
+  P.gzPools = P.gzPools.filter(q => q.t > 0);
+  if (P.gzPoolT > 0) return; P.gzPoolT = 0.3;
+  for (const q of P.gzPools) for (const e of enemies) if (!e.dead && d2(e.x, e.y, q.x, q.y) < (q.r + e.r) ** 2) { damageEnemy(e, 10 * P.wDmg); e.slow = Math.max(e.slow || 0, 0.4); }
+}
+function gzRegenUlt() {   // Minus One: regeneración celular (la carne burbujea y vuelve a crecer)
+  banner('¡REGENERACIÓN CELULAR!', ''); P.hp = P.maxHp; P.gzBurn = 0; P.gzRegen = 8;
+  coneHit(230, TAU, 70 * P.wDmg, 140, true).forEach(e => stun(e, 0.8));
+  rkRing(P.x, P.y, P.r, 230, 0.55, 12, GZ_ICE, 0); rkGlow(P.x, P.y, 150, 0.4, '244,114,182'); game.shake = Math.max(game.shake, 12);
+  for (let i = 0; i < 18; i++) { const o = rfx({ k: 'gzcell', o: P, a: Math.random() * TAU, d: rand(6, 20), s: rand(3, 7), life: rand(0.8, 1.4) }); o.t = -rand(0, 0.6); }
+  sfx('ult', 'kaiju');
 }
 function gzDorsalTick(dt) {   // Shin: decenas de rayos morados finos que salen de las placas de la espalda
   P.gzDorsal -= dt; P.gzDorsalT -= dt;
@@ -247,6 +284,7 @@ function gzChargeFx(Q, cx, cy) {   // la carga del aliento, distinta en cada est
 }
 function drawGodzillaGround(cx, cy) {
   const g = ctx;
+  for (const o of KFX) { if (o.k !== 'gzpool') continue; const f = o.t / o.life, r = o.rr * Math.min(1, f * 8) * (f > 0.85 ? (1 - f) / 0.15 : 1), x = o.x - cx, y = o.y - cy; g.save(); g.fillStyle = 'rgba(127,29,29,.7)'; g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * TAU, rr = r * (0.85 + 0.15 * Math.sin(o.seed + i * 2.3)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); g.fillStyle = 'rgba(248,113,113,.35)'; g.beginPath(); g.ellipse(x - r * 0.25, y - r * 0.25, r * 0.35, r * 0.18, -0.5, 0, TAU); g.fill(); g.restore(); }   // charcos de sangre de Shin
   for (const o of KFX) { if (o.k !== 'gzcrater') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.7 * (f < 0.8 ? 1 : (1 - f) / 0.2); g.drawImage(lvDarkSpr(), x - o.r * 1.6, y - o.r * 1.6, o.r * 3.2, o.r * 3.2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.5); g.drawImage(rkGlowSpr(GZ_BLUE), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
   for (const Q of players) {
     if (Q.dead || Q.c.id !== 'kaiju') continue;
@@ -276,6 +314,18 @@ function drawGodzillaAir(cx, cy) {
     else if (o.k === 'gzember') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(GZ_FIRE), x - 5, y - 5, 10, 10); g.fillStyle = '#fff7ed'; g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6); g.restore(); }
     else if (o.k === 'gzheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bae6fd'; gmTwinkle(g, x, y - f * 12, 3); g.restore(); }
     else if (o.k === 'gzclac') { g.save(); g.globalAlpha = 1 - f; g.font = '900 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0f172a'; g.strokeText('¡CLAC!', x, y - f * 10); g.fillStyle = '#e0f2fe'; g.fillText('¡CLAC!', x, y - f * 10); g.restore(); }
+    else if (o.k === 'gzbite') {   // mandíbulas: dos filas de dientes que se cierran
+      const p = Math.min(1, f / 0.35), gap = o.s * (1 - rkOut(p)) + 2, al = f < 0.6 ? 1 : (1 - f) / 0.4;
+      g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = al;
+      for (const sd of [-1, 1]) { g.fillStyle = '#1e293b'; g.beginPath(); g.ellipse(0, sd * (gap + 4), o.s * 0.9, 5, 0, 0, TAU); g.fill(); g.fillStyle = '#f1f5f9'; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(k * 5 - 2.5, sd * (gap + 1)); g.lineTo(k * 5, sd * (gap - 4)); g.lineTo(k * 5 + 2.5, sd * (gap + 1)); g.closePath(); g.fill(); } }
+      if (p >= 1) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(GZ_ICE), -o.s, -o.s, o.s * 2, o.s * 2); }
+      g.restore();
+    }
+    else if (o.k === 'gzx') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, d = o.R * 0.75; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(qx + Math.cos(o.a) * d, qy + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 3; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-14, sd * -14); g.lineTo(14, sd * 14); g.stroke(); } g.drawImage(rkGlowSpr(GZ_ICE), -22, -22, 44, 44); g.restore(); }   // destello de la cruz
+    else if (o.k === 'gzcell') {   // carne que burbujea y crece (regeneración de Minus One)
+      const Q = o.o; if (!Q) continue; const p = Math.sin(Math.min(1, f) * Math.PI), bx = Q.x - cx + Math.cos(o.a) * o.d, by = Q.y - cy + Math.sin(o.a) * o.d, r = o.s * p;
+      g.save(); g.fillStyle = '#9d3a52'; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); g.fillStyle = '#f9a8d4'; g.beginPath(); g.arc(bx - r * 0.3, by - r * 0.3, r * 0.4, 0, TAU); g.fill(); g.restore();
+    }
     else if (o.k === 'gzbutt') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fecaca'; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 40 + f * 30, o.a - 0.6, o.a + 0.6); g.stroke(); g.restore(); }
     else if (o.k === 'gzdorsal') {   // rayo dorsal morado, fino y largo
       const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = 1 - f;

@@ -1254,6 +1254,15 @@ Cambios de juego pedidos por el usuario (no son propuestas, están hechos):
   placas subiendo una a una («¡CLAC!») y, al tocar al primer enemigo, macroexplosión (250 de radio, 520 de daño).
   Después, 20 s sin regenerar y con la cara quemada. Ulti: la explosión atómica de siempre (**elegido por mí**).
 
+2.ª pasada (06-12-2026, pedida por el usuario): **ningún ataque principal tiene coletazo**. MonsterVerse: zarpazo,
+zarpazo y doble zarpazo en cruz. Shin 1.ª: solo cabezazos. −1.0: mordiscos (mandíbulas que se cierran). **Cada uno
+tiene su ulti**: MonsterVerse = explosión atómica + modo fuego + pulso; Shin 1.ª-2.ª = «Erupción de branquias»
+(3 oleadas de sangre y charcos 6 s que queman y frenan); Shin 3.ª-4.ª = rayos dorsales (ahora de 3 en 3); −1.0 =
+«Regeneración celular» (se cura entero, quita la cara quemada, 8 s regenerando el triple y recibiendo un 45 % menos,
+onda que empuja). En el vestuario, con Shin elegido, se puede fijar la forma para probarla en la base y el
+Laboratorio (`asedio_shin_forma`; en partida normal sigue por tiempo).
+GIFs nuevos: mv-golpes, m1-mordisco, m1-regeneracion, shin1, shin1-branquias, shin2, shin4-dorsales.
+
 Notas (1.ª pasada, propia): MonsterVerse 7,5 · Shin 7 · −1.0 7,5. Faltan rondas: ficha del MonsterVerse algo confusa
 (placas del lomo como estrellas blancas), llamarada de Shin 3.ª pequeña, mini Godzillas sin probar a fondo, sin
 hongo nuclear propio en la macroexplosión, y online: **el estilo de los demás jugadores se toma del navegador del

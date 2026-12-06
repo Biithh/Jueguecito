@@ -296,7 +296,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Recluta | `recluta` |  | Daño | Inicial | Barricada | Grieta | — |  |
 | Escopetera | `escopetera` |  | Daño | Inicial | Embestida | Aliento de dragón | — |  |
 | Mago | `mago` |  | Daño | Inicial | Tormenta arcana | Meteorito | — |  |
-| Kaiju | `kaiju` | Godzilla (MonsterVerse / Shin / Minus One) | Tanque | Legendario | Rayo atómico | Explosión atómica | — | 3 estilos en el vestuario (`asedio_kaiju_estilo`); sin las mejoras «Cola atómica» ni «Rayo concentrado» |
+| Kaiju | `kaiju` | Godzilla (MonsterVerse / Shin / Minus One) | Tanque | Legendario | Rayo atómico | Explosión atómica | — | 3 estilos en el vestuario (`asedio_kaiju_estilo`), cada uno con su ataque y su ulti; forma de Shin elegible para probar (`asedio_shin_forma`); sin las mejoras «Cola atómica» ni «Rayo concentrado» |
 | Rockera | `rockera` |  | Apoyo | Común | Solo de guitarra | Concierto final | — |  |
 | Mono | `mono` |  | Daño | Común | Triple dardo | Bolas de pinchos | — |  |
 | Sombra | `sombra` | Batman | Daño | Común | Bomba de humo | Noche cerrada | — |  |
