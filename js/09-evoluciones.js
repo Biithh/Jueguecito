@@ -605,6 +605,11 @@ function newCharsTick(dt) {
   }
   if (P.spin > 0) {
     P.spin -= dt; const col = SPIN_EL[id] || ['#fff', '#fff'];
+    if (P.spin <= 0 && P.spinAbs > 0) {   // al acabar, el tornado escupe las balas que se tragó en todas direcciones
+      const n = P.spinAbs; P.spinAbs = 0;
+      for (let k = 0; k < n; k++) { const a = k * TAU / n + rand(-0.1, 0.1); bulletOut(P.x + Math.cos(a) * 30, P.y + Math.sin(a) * 30, a, 620, 22 * P.wDmg, { life: 1.1, r: 6, color: col[1], knock: 10, hitsLeft: 2, style: 'plasma' }); }
+      addText(P.x, P.y - 50, `¡${n} devueltos!`, col[1], 16, true, 1); rings.push({ x: P.x, y: P.y, r: 0, max: 140, t: 0, life: 0.4, color: col[1] }); sfx('dash');
+    }
     for (const z of zones) if (z.o === P && z.type === 'spinjitzu') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) { if (e.dead || d2(e.x, e.y, P.x, P.y) > (z.r + e.r) ** 2) continue; damageEnemy(e, 22 * P.wDmg);
       if (id === 'kai') applyDot(e, 15 * P.burnMult, 3, '#f97316'); else if (id === 'cole') { stun(e, 0.6); if (e.type !== 'jefe') { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; for (let q = 0; q < 4; q++) { const nx = e.x + dx / d * 20, ny = e.y + dy / d * 20; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } } } else if (id === 'jay') { if (Math.random() < 0.35) jyStrike(e.x, e.y, 30 * P.wDmg, P.x, P.y); } else if (id === 'zane') chillEnemy(e, 20); } } }
   }

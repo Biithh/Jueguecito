@@ -23,6 +23,7 @@ function drawSpinjitzu(Q, c, x, y) {
   const g = ctx, t = game.t, E = NJ_EL[c.id] || NJ_EL.kai, st = Q._nj || (Q._nj = {});
   if (!st.on) { st.on = t; rkGlow(Q.x, Q.y, 160, 0.4, E.b); rkRing(Q.x, Q.y, 10, 130, 0.45, 8, E.a, 6); rkRing(Q.x, Q.y, 10, 90, 0.35, 4, NJ_GOLD, 0); game.shake = Math.max(game.shake, 6); njElemBurst(c.id, Q.x, Q.y, 1); }
   st.seen = t;
+  if (Q.spinAbs > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < Q.spinAbs; k++) { const a = t * 7 + k * TAU / Q.spinAbs, rr = 40 + (k % 3) * 14; g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(E.b), x + Math.cos(a) * rr - 6, y + Math.sin(a) * rr - 6, 12, 12); } g.restore(); }   // balas tragadas girando dentro
   const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 46 * (0.6 + 0.4 * k);
   // sombra, alcance real (110) y surco que gira en el suelo
   g.globalAlpha = 0.3 * K; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + 8, R * 0.95, R * 0.75, 0, 0, TAU); g.fill();

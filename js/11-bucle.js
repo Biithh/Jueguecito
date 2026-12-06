@@ -94,6 +94,8 @@ function update(dt) {
     if (!blocked) for (const z of blockList) if (Math.abs(b.x - z.x) < 20 + b.r && Math.abs(b.y - z.y) < 20 + b.r) { blocked = true; z.hp -= b.dmg; break; }
     if (!blocked) for (const z of zones) if (z.shell && z.hp > 0 && !b.fromIn && d2(b.x, b.y, z.x, z.y) < (z.r + b.r) ** 2) { blocked = true; z.hp -= b.dmg; break; }
     if (blocked) { b.dead = true; burst(b.x, b.y, '#a16207', 4, 100, 2); continue; }
+    for (const Q of players) if (Q.spin > 0 && !Q.dead && SPIN_EL[Q.c.id] && d2(b.x, b.y, Q.x, Q.y) < 110 * 110) { b.dead = true; Q.spinAbs = Math.min(40, (Q.spinAbs || 0) + 1); burst(b.x, b.y, SPIN_EL[Q.c.id][1], 4, 90, 2); break; }   // el tornado del Spinjitzu se traga las balas
+    if (b.dead) continue;
     for (const Q of players) {
       if (Q.dead || Q.submerged || Q.burrow || b.dead || d2(b.x, b.y, Q.x, Q.y) >= (Q.r + b.r) ** 2) continue;
       b.dead = true;
