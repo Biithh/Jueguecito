@@ -308,7 +308,7 @@ Object.assign(LEGENDARY, {
   perrito:    { id: 'leg', name: 'Perro de todos los tamaños', desc: 'Siempre eres un poco más grande: +60 de vida y tus puños llegan un 30 % más lejos.', apply: () => { P.maxHp += 60; heal(60); P.reachMult += 0.3; } },
   gema:       { id: 'leg', name: 'Lágrimas que curan', desc: 'Te curas 3 de vida por segundo y tu escudo cura a tus compañeros al tocarlos.', apply: () => { P.regen += 3; P.healShield = true; } },
   arrendajo:  { id: 'leg', name: 'Choca esos cinco', desc: 'El carrito dura el doble y el grito hace el doble de daño.', apply: () => { P.cartLong = 2; P.shoutPow = 2; } },
-  mapache:    { id: 'leg', name: 'Campeón del puñetazo', desc: 'El puñetazo de la muerte se carga al instante y la nube de pelea dura el doble.', apply: () => { P.fastDeath = true; P.brawlLong = 2; } },
+  mapache:    { id: 'leg', name: 'Campeón del puñetazo', desc: 'El puñetazo de la muerte se carga al instante y El Poder dura el doble.', apply: () => { P.fastDeath = true; P.brawlLong = 2; } },
 });
 Object.assign(LEGENDARY, {
   omni:    { id: 'leg', name: 'Reloj definitivo', desc: 'Las transformaciones duran el doble y el reloj se recarga al instante.', apply: () => { P.omniLong = 2; P.omniFast = true; } },

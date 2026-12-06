@@ -411,7 +411,7 @@ const CHARS = [
     desc: 'Mapache pequeño, rapidísimo y con muy malas pulgas. Puñetazos a toda velocidad y un puñetazo de la muerte que lo destroza todo.',
     bars: [0.55, 0.97, 0.75, 0.5], hp: 90, speed: 265, r: 13, dmg: 9, fireRate: 5.5, reach: 68, arc: 1.3, knock: 8,
     ability: { name: 'Puñetazo de la muerte', cd: 8, desc: 'Cargas medio segundo y sueltas un puñetazo brutal hacia delante que destroza todo lo que pilla.' },
-    ult: { name: 'Nube de pelea', desc: '6 s convertido en una nube de pelea de dibujos animados: golpeas a todo lo que tocas, vas más rápido y no te dañan.' } },
+    ult: { name: 'El Poder', desc: 'Saca el teclado mágico del primer episodio y toca 6 s sin que le dañen: con cada nota hace desaparecer a los enemigos más cercanos (a los más duros solo les hace daño).' } },
   { id: 'omni', name: 'Omnichico', weapon: 'Reloj alienígena', kind: 'melee', style: 'punch', color: '#22c55e', body: '#15803d', sound: 'punch',
     desc: 'Chico con un reloj alienígena que le transforma en 10 alienígenas distintos, cada uno con su forma de luchar. La transformación dura 20 s y luego el reloj se recarga.',
     bars: [0.75, 0.85, 0.85, 0.75], hp: 115, speed: 230, r: 15, dmg: 8, fireRate: 3, reach: 62, arc: 1.2, knock: 8,

@@ -1,5 +1,5 @@
 'use strict';
-// =============================================================== Mapache (Rigby): golpes, puñetazo de la muerte, combo y nube de pelea
+// =============================================================== Mapache (Rigby): golpes, puñetazo de la muerte, combo y El Poder (teclado mágico)
 // Estética de Historias Corrientes: pelea de dibujo animado. Marrón y naranja, polvo, puños, estrellas y palabras de
 // cómic. El puñetazo de la muerte se carga con el brazo dando vueltas como un molinillo. Solo visual (RFX y KFX).
 
@@ -53,30 +53,77 @@ function drawRigbyFist(b, x, y) {
 }
 function mpFistHit(b, e) { rkGlow(b.x, b.y, 24, 0.12, MP_OR); kjDust(b.x, b.y, 10, 0.35); if (Math.random() < 0.35) mpWord(e.x, e.y - 20); }
 
-// ---------------------------------------------------------------- 4) NUBE DE PELEA
-function mpBrawlFx(Q, cx, cy) {
-  const st = Q._mp || (Q._mp = {}), on = Q.brawl > 0;
-  if (on && !st.brawl) { st.brawl = { last: 0 }; jkCloud(Q.x, Q.y, 45, 0.4); mpWord(Q.x, Q.y - 40); game.shake = Math.max(game.shake, 4); }
-  if (!on && st.brawl) { st.brawl = null; jkCloud(Q.x, Q.y, 40, 0.4); avStars(Q.x, Q.y, 5, 140); }
-  if (!on) return;
-  if (game.t - st.brawl.last > 0.12) {   // al ritmo del daño (cada 0,12 s): polvo que da vueltas, estrellas y palabras de cómic
-    st.brawl.last = game.t; const a = Math.random() * TAU;
-    for (let j = 0; j < 2; j++) rfx({ k: 'kjdust', x: Q.x + Math.cos(a + j * 3) * 44, y: Q.y + Math.sin(a + j * 3) * 44, r: 24, life: 0.55, vx: Math.cos(a + 1.6) * 140, vy: Math.sin(a + 1.6) * 140, drag: 0.3 });
-    if (Math.random() < 0.35) avStars(Q.x + Math.cos(a) * 30, Q.y + Math.sin(a) * 30, 1, 160);
-    if (Math.random() < 0.25) mpWord(Q.x + rand(-40, 40), Q.y - 30 + rand(-20, 10));
-    for (const e of enemies) { if (e.dead) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < (62 + e.r) ** 2 && Math.random() < 0.35) { rkGlow(e.x, e.y, 22, 0.1, MP_OR); rkSparks(e.x, e.y, 2, 160, MP_OR); } }
+// ---------------------------------------------------------------- 4) EL PODER: el teclado mágico del primer episodio
+// Rigby toca el teclado; con cada nota (P.kbdN, sincronizado) los enemigos más cercanos desaparecen. Cada objetivo deja
+// una zona «mpvanish» (sincronizada): rayo de sintetizador desde el teclado y el mob que se encoge en espiral y hace ¡PUF!.
+const MP_NEON = ['236,72,153', '34,211,238', '250,204,21', '168,85,247'];
+function mpPowerNote() {   // lógica (anfitrión): los 3 enemigos más cercanos a 320 px desaparecen (a los jefes, 150 de daño)
+  const R = 320, pool = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < R * R).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, 3);
+  sfx('note');
+  for (const e of pool) { const ex = e.x, ey = e.y, er = e.r; if (e.type === 'jefe' || e === game.boss) damageEnemy(e, 150 * P.wDmg); else killEnemy(e); zones.push({ type: 'mpvanish', x: ex, y: ey, r: er, t: 0, life: e.dead ? 0.7 : 0.45, kill: e.dead ? 1 : 0, sx: P.x, sy: P.y, n: P.kbdN || 0 }); }
+}
+function mpKeyboard(g, Q, x, y) {   // teclado visto desde arriba, cruzado delante de Rigby, con la tecla de la nota iluminada
+  const lit = (Q.kbdN || 0) % 9, since = game.t - (Q._mpNT || -9), press = Math.max(0, 1 - since / 0.2), st = Q._mp || {}, intro = rkBack(Math.min(1, (game.t - (st.kbdT0 || 0)) / 0.3));
+  g.save(); g.translate(x, y); g.rotate(Q.angle); g.translate(Q.r + 9, 0); g.scale(intro, intro);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-5, -25, 16, 54);
+  g.fillStyle = '#1f2937'; g.strokeStyle = '#0b0f19'; g.lineWidth = 1.6; g.beginPath(); g.roundRect(-7, -27, 16, 54, 3); g.fill(); g.stroke();
+  g.fillStyle = '#b91c1c'; g.fillRect(-7, -27, 4, 54);   // franja roja de los 80
+  for (let i = 0; i < 9; i++) { const ky = -24 + i * 5.4; g.fillStyle = i === lit && press > 0 ? `rgb(${MP_NEON[i % 4]})` : '#f8fafc'; g.fillRect(-1, ky, 9 - (i === lit ? press * 2 : 0), 4.6); }
+  g.fillStyle = '#111'; for (let i = 0; i < 8; i++) if (i % 7 !== 2) g.fillRect(4, -21 + i * 5.4, 4, 2.6);   // teclas negras
+  for (let i = 0; i < 3; i++) { g.fillStyle = i === lit % 3 && press > 0 ? '#fde047' : '#475569'; g.beginPath(); g.arc(-4.5 + 0, -20 + i * 6, 1.4, 0, TAU); g.fill(); }   // lucecitas
+  if (press > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = press; g.drawImage(rkGlowSpr(MP_NEON[lit % 4]), -10, -24 + lit * 5.4 - 10, 24, 24); }
+  g.restore();
+}
+function mpPowerWatch(Q) {
+  const st = Q._mp || (Q._mp = {}), on = Q.kbd > 0;
+  if (on && !st.kbd) {   // saca el teclado: «¡EL PODER!»
+    st.kbd = 1; st.kbdT0 = game.t; st.kn = Q.kbdN || 0; jkCloud(Q.x, Q.y, 34, 0.35); rkGlow(Q.x, Q.y, 90, 0.35, MP_NEON[0]);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rfx({ k: 'mpnote', x: Q.x, y: Q.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, drag: 2, life: 1, s: i % 2 ? '♪' : '♫', rgb: MP_NEON[i % 4] }); }
+    rkRing(Q.x, Q.y, 20, 150, 0.5, 5, MP_NEON[1], 8); game.shake = Math.max(game.shake, 4);
   }
+  if (!on && st.kbd) { st.kbd = 0; jkCloud(Q.x + Math.cos(Q.angle) * 24, Q.y + Math.sin(Q.angle) * 24, 30, 0.4); avStars(Q.x, Q.y, 4, 120); }
+  if (on && (Q.kbdN || 0) !== st.kn) {   // cada nota: pulso de sintetizador y notas de neón
+    st.kn = Q.kbdN || 0; Q._mpNT = game.t; const kx = Q.x + Math.cos(Q.angle) * (Q.r + 9), ky = Q.y + Math.sin(Q.angle) * (Q.r + 9), c = MP_NEON[st.kn % 4];
+    rkRing(kx, ky, 8, 70, 0.35, 4, c, 6); rkGlow(kx, ky, 40, 0.18, c);
+    for (let i = 0; i < 3; i++) { const a = Q.angle + rand(-1.2, 1.2); rfx({ k: 'mpnote', x: kx, y: ky, vx: Math.cos(a) * rand(70, 130), vy: Math.sin(a) * rand(70, 130) - 30, drag: 0.3, life: 0.9, s: Math.random() < 0.5 ? '♪' : '♫', rgb: MP_NEON[(st.kn + i) % 4] }); }
+  }
+}
+function mpVanishDraw(z, x, y) {   // zona sincronizada de cada objetivo
+  const g = ctx, f = z.t / z.life, c = MP_NEON[(z.n || 0) % 4], sx = z.sx - (z.x - x), sy = z.sy - (z.y - y);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  if (z.t < 0.28) {   // rayo de sintetizador en onda desde el teclado
+    const al = 1 - z.t / 0.28, dx = x - sx, dy = y - sy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    for (const [w, col, a2] of [[7, `rgb(${c})`, 0.35], [2.2, '#fff', 0.9]]) { g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = a2 * al; g.beginPath();
+      for (let i = 0; i <= 24; i++) { const u = i / 24, o = Math.sin(u * 14 - z.t * 40) * 7 * Math.sin(Math.PI * u); g.lineTo(sx + dx * u + nx * o, sy + dy * u + ny * o); } g.stroke(); }
+  }
+  if (z.kill) {   // el mob se encoge en espiral y desaparece con ¡PUF!
+    const p = Math.min(1, f / 0.55), sr = z.r * (1 - rkOut(p));
+    g.globalCompositeOperation = 'source-over';
+    if (sr > 0.5) { g.globalAlpha = 0.85; g.fillStyle = '#1c1917'; g.beginPath(); g.arc(x, y, sr, 0, TAU); g.fill(); }
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${c})`; g.lineWidth = 2; g.globalAlpha = 1 - p * 0.5; g.beginPath();
+    for (let i = 0; i <= 30; i++) { const u = i / 30, a = u * TAU * 2 + p * 10, r = (z.r + 10) * (1 - u) * (1 - p * 0.7); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke();
+    if (f > 0.55) {   // ¡PUF!
+      const q = (f - 0.55) / 0.45; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(c), x - 26, y - 26, 52, 52);
+      g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4, d = 8 + q * 22, s = 4 * (1 - q) + 1; g.beginPath(); g.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d - s); g.lineTo(x + Math.cos(a) * d + s * 0.3, y + Math.sin(a) * d); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d + s); g.lineTo(x + Math.cos(a) * d - s * 0.3, y + Math.sin(a) * d); g.closePath(); g.fill(); }
+      g.globalCompositeOperation = 'source-over'; g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#3b0764'; g.strokeText('¡PUF!', x, y - 16 - q * 12); g.fillStyle = '#f5d0fe'; g.fillText('¡PUF!', x, y - 16 - q * 12);
+    }
+  } else {   // a los duros solo les tiembla el aire alrededor
+    g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${c})`; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, r = z.r + 6 + f * 12 + Math.sin(a * 6 + f * 20) * 3; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke();
+  }
+  g.restore();
 }
 
 // ---------------------------------------------------------------- capas
-function drawMapacheGround(cx, cy) { for (const Q of players) { if (Q.dead || Q.c.id !== 'mapache') continue; mpDeathFx(Q, cx, cy); mpBrawlFx(Q, cx, cy); } }
+function drawMapacheGround(cx, cy) { for (const Q of players) { if (Q.dead || Q.c.id !== 'mapache') continue; mpDeathFx(Q, cx, cy); } }
 function drawMapacheAir(cx, cy) {
   const g = ctx;
+  for (const Q of players) { if (!Q.c || Q.c.id !== 'mapache') continue; mpPowerWatch(Q); if (!Q.dead && Q.kbd > 0) mpKeyboard(g, Q, Q.x - cx, Q.y - cy); }
   for (const o of RFX) {
+    if (o.k === 'mpnote') { const f = o.t / o.life; g.save(); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); g.font = '900 16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#1e1b4b'; g.strokeText(o.s, o.x - cx, o.y - cy); g.fillStyle = `rgb(${o.rgb})`; g.fillText(o.s, o.x - cx, o.y - cy); g.restore(); continue; }
     if (o.k !== 'mpword') continue; const f = o.t / o.life, s = rkBack(Math.min(1, f * 4)), x = o.x - cx, y = o.y - cy - f * 14;
     g.save(); g.translate(x, y); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4);
     g.font = `900 ${o.big ? 26 : 16}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    g.lineWidth = o.big ? 7 : 5; g.strokeStyle = '#7c2d12'; g.strokeText(o.w, 0, 0); g.fillStyle = o.big ? '#fde047' : '#fed7aa'; g.fillText(o.w, 0, 0); g.restore();
+    g.lineWidth = o.big ? 7 : 5; g.strokeStyle = o.neon ? '#3b0764' : '#7c2d12'; g.strokeText(o.w, 0, 0); g.fillStyle = o.neon ? '#f0abfc' : o.big ? '#fde047' : '#fed7aa'; g.fillText(o.w, 0, 0); g.restore();
   }
   g.globalAlpha = 1;
 }

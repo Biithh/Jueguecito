@@ -428,6 +428,7 @@ function updateCharExtras(dt) {
   if (P.grass > 0) { P.grass -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -40, t: 0, life: 0.4, color: '#4ade80', size: 3 }); }
   if (P.c.id === 'perrito' && P.giant > 0) { P.stompT = (P.stompT || 0) - dt; if (P.stompT <= 0) { P.stompT = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r * 1.8 + e.r) ** 2) damageEnemy(e, 14 * P.wDmg); } }
   if (P.pbub > 0) { P.pbub -= dt; for (const e of enemies) { if (e.dead || e.type === 'jefe') continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1, min = P.r + 34 + e.r; if (d < min) { e.x = P.x + dx / d * min; e.y = P.y + dy / d * min; } } }
+  if (P.kbd > 0) { P.kbd -= dt; P.kbdT -= dt; if (P.kbdT <= 0 && P.kbd > 0) { P.kbdT = 0.5; P.kbdN = (P.kbdN || 0) + 1; mpPowerNote(); } }   // El Poder: una nota cada 0,5 s
   if (P.brawl > 0) { P.brawl -= dt; P.brawlT = (P.brawlT || 0) - dt; if (P.brawlT <= 0) { P.brawlT = 0.12; coneHit(62, TAU, 16 * P.wDmg, 26, true); if (Math.random() < 0.4) sfx('punch'); } }
   if (P.c.id === 'gema') for (const z of zones) if (z.o === P && z.pink && z.hp > 0 && z.t < z.life) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < z.r * z.r) Q.hp = Math.min(Q.maxHp, Q.hp + 12 * dt);
   if (P.crossT > 0) { P.crossT -= dt; if (P.crossT <= 0) { const len = protonLen(), x = P.x + Math.cos(P.angle) * len, y = P.y + Math.sin(P.angle) * len; explosionAt(x, y, 280 * P.wDmg, 220, '#f97316'); game.shake = 18; game.flash = 0.25; } }

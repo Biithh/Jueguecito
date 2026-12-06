@@ -172,7 +172,7 @@ function useUlt() {
       addText(P.x, P.y - 50, '¡OOOOOH!', '#bfdbfe', 22, true, 0.6); game.shake = Math.max(game.shake, 10); sfx('boom');
     });
   } else if (id === 'mapache') {
-    P.brawl = 6 * (P.brawlLong || 1); sfx('punch');
+    P.kbd = 6 * (P.brawlLong || 1); P.kbdT = 0.35; P.kbdN = 0; sfx('note');   // El Poder: el teclado mágico (32-mapache.js)
   } else if (id === 'cazaespectros') {
     P.crossT = 4; sfx('beam', 4); game.shake = 8;
   } else if (id === 'hermano') {

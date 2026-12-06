@@ -433,6 +433,35 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Mapache (Rigby) — 2.ª pasada y ulti nueva (06-12-2026)
+Pedido por el usuario («cámbiale la ulti a una más acorde a la serie»). La «Nube de pelea» se sustituye por **«El
+Poder»**, el teclado mágico del primer episodio de Historias Corrientes: Rigby saca un sintetizador de los 80 (cuerpo
+oscuro, franja roja, teclas blancas y negras, lucecitas) y toca durante 6 s sin que le dañen; cada 0,5 s suena una nota
+(la tecla se ilumina y se hunde, sale un pulso de neón y notas ♪♫ de colores) y los **3 mobs más cercanos (320 px)
+desaparecen**: un rayo de sintetizador ondulado los alcanza, se encogen girando dentro de una espiral de neón y se van
+con un «¡PUF!» y destellos. Los jefes no desaparecen: reciben 150 de daño y les tiembla el aire alrededor. Todo sale de
+`Q.kbd`/`Q.kbdN` y de la zona `mpvanish` (campos planos), así que lo ve también el invitado. Ficha recoloreada a
+marrón, como en la serie (antes era gris), y la cara de Rigby que aparece en el grito de Mordecai también.
+Código: `32-mapache.js` (`mpPowerNote`, `mpKeyboard`, `mpPowerWatch`, `mpVanishDraw`), `07-ultis.js`,
+`08-personajes2.js`, `04-estado.js` (invulnerable durante El Poder), `13-mapas.js`, `14-aspecto.js`, `02-personajes.js`
+y `03-mejoras.js` (la legendaria hace que El Poder dure el doble).
+GIFs: `progreso/mapache/rondas/r1` (ataque, habilidad, segunda y la 1.ª versión de la ulti) y `r2/ulti.gif`.
+Rendimiento: caso exigente (2 Rigby con El Poder, 80 mobs) pico de 28,7 ms (los mobs desaparecen, así que baja enseguida).
+
+**Cambio de equilibrio (pedido por el usuario al cambiar la ulti):** antes, 6 s invulnerable con +30 % de velocidad y
+16 de daño cada 0,12 s a 62 px (≈133 de daño por segundo alrededor). Ahora, 6 s invulnerable sin velocidad extra: 12
+notas que eliminan a 3 mobs normales cada una (hasta 36) a 320 px, o 150 de daño a los jefes.
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Ficha | 7 | 7,5 |
+| Ulti «El Poder» | 6,5 (nube de pelea genérica) | 8,5 |
+| Puñetazo, puñetazo de la muerte, combo (C) | 8 | 8 (sin tocar) |
+
+Puntos débiles: Rigby no mueve las manos sobre el teclado; los mobs que desaparecen siguen dejando la mancha normal en
+el suelo (en la serie no queda nada); sin un sonido propio de sintetizador (usa el de nota); la espiral se pierde un
+poco cuando caen varias a la vez. Falta que el usuario lo revise.
+
 ### Arrendajo (Mordecai) — 2.ª pasada (06-12-2026)
 Pedido por el usuario. `31-arrendajo.js`: en «¡Ooooh!» cada oleada lleva ahora la palabra «OOOOOOH!» gigante curvada
 sobre su frente (la del medio en amarillo; se lee siempre de izquierda a derecha aunque grite hacia abajo) y **Rigby

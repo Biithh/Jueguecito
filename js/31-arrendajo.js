@@ -86,11 +86,11 @@ function arRigbyCameo(g, Q, x, y, a, dt) {
   const s = rkBack(Math.min(1, dt / 0.25)), sd = a - 1.75, rx = x + Math.cos(sd) * 44, ry = y + Math.sin(sd) * 44, r = 15, shout = 0.75 + 0.25 * Math.sin(dt * 40);
   g.save(); g.translate(rx, ry); g.scale(s, s); g.rotate(a); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(3, 4, r * 1.1, r, 0, 0, TAU); g.fill();
-  for (const k of [-1, 1]) { g.fillStyle = '#78716c'; g.strokeStyle = '#292524'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-r * 0.3, k * r * 0.55); g.lineTo(-r * 0.95, k * r * 1.05); g.lineTo(-r * 0.75, k * r * 0.3); g.closePath(); g.fill(); g.stroke(); }   // orejas
-  g.fillStyle = '#a8a29e'; g.strokeStyle = '#292524'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
-  g.fillStyle = '#1c1917'; g.beginPath(); g.ellipse(r * 0.35, 0, r * 0.3, r * 0.85, 0, 0, TAU); g.fill();   // antifaz
+  for (const k of [-1, 1]) { g.fillStyle = '#8b5a2b'; g.strokeStyle = '#2a190c'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-r * 0.3, k * r * 0.55); g.lineTo(-r * 0.95, k * r * 1.05); g.lineTo(-r * 0.75, k * r * 0.3); g.closePath(); g.fill(); g.stroke(); }   // orejas
+  g.fillStyle = '#a47148'; g.strokeStyle = '#2a190c'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#2a190c'; g.beginPath(); g.ellipse(r * 0.35, 0, r * 0.3, r * 0.85, 0, 0, TAU); g.fill();   // antifaz
   for (const k of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(r * 0.38, k * r * 0.36, 2.6, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(r * 0.45, k * r * 0.36, 1.2, 0, TAU); g.fill(); }
-  g.fillStyle = '#e7e5e4'; g.beginPath(); g.ellipse(r * 0.8, 0, r * 0.32, r * 0.3, 0, 0, TAU); g.fill(); g.stroke();   // hocico
+  g.fillStyle = '#e8c9a0'; g.beginPath(); g.ellipse(r * 0.8, 0, r * 0.32, r * 0.3, 0, 0, TAU); g.fill(); g.stroke();   // hocico
   g.fillStyle = '#450a0a'; g.beginPath(); g.ellipse(r * 1.05, 0, r * 0.18 * shout, r * 0.24 * shout, 0, 0, TAU); g.fill();   // boca abierta gritando
   g.restore();
 }

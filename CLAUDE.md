@@ -121,7 +121,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/29-gunter.js` | Efectos de Gunter (botellas de cristal, huevo, deslizarse, transformación y aura de ORGALORG) |
 | `js/30-lich.js` | Efectos del Lich (fuego verde, apertura y almas del pozo, «Caed» con calavera y columnas de fuego, la Bomba del Champiñón con hongo de caras) |
 | `js/31-arrendajo.js` | Efectos del Arrendajo / Mordecai (puñetazo con plumas, carrito de golf, pelotazo, «¡Ooooh!») |
-| `js/32-mapache.js` | Efectos del Mapache / Rigby (golpes, puñetazo de la muerte, combo de puños, nube de pelea con palabras de cómic) |
+| `js/32-mapache.js` | Efectos del Mapache / Rigby (golpes, puñetazo de la muerte, combo de puños, «El Poder»: el teclado mágico del primer episodio con notas de neón y mobs que desaparecen en espiral con «¡PUF!») |
 | `js/33-sombra.js` | Efectos de Sombra / Batman (batarang, bomba de humo con murciélagos, batgancho, «Noche cerrada» con batseñal) |
 | `js/34-tinta.js` | Efectos de Tinta / Cuphead (gotas de tinta, carta al cambiar de arma, parry rosa, «Super Arts» con película antigua) |
 | `js/35-centella.js` | Efectos de Centella / Sonic (siluetas de velocidad, anillos dorados, carga y explosión sónica, ciclón azul) |
@@ -376,7 +376,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Perro mágico | `perrito` | Jake | Daño | Raro | Brazo largo | Perro gigante | — |  |
 | Gema | `gema` |  | Apoyo | Raro | Burbuja | Burbuja gigante | — |  |
 | Arrendajo | `arrendajo` | Mordecai (Historias Corrientes) | Daño | Raro | Carrito de golf | ¡Ooooh! | — |  |
-| Mapache | `mapache` | Rigby (Historias Corrientes) | Daño | Raro | Puñetazo de la muerte | Nube de pelea | — |  |
+| Mapache | `mapache` | Rigby (Historias Corrientes) | Daño | Raro | Puñetazo de la muerte | El Poder | — | Ulti del episodio «The Power»: toca el teclado mágico y cada nota hace desaparecer a los 3 mobs más cercanos |
 | Omnichico | `omni` | Ben 10 | Daño | Legendario | Transformarse | Alien X | — | Cambia de alien; ulti Alien X |
 | Garras | `garras` | Lobezno | Tanque | Épico | Embestida | Frenesí | — |  |
 | Rayo | `rayo` | Rayo McQueen | Daño | Raro | Turbo | Velocidad de campeón | — |  |
