@@ -1373,7 +1373,7 @@ function drawPlayer(cx, cy) {
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
   drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.3 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
-                          tailAim: P.breath && P.breath.phase === 'fire' && P.tailBeam ? P.breath.tailAng : undefined, swing: P.swing, thrown });
+                          tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   if (AB) ctx.restore();
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
   ctx.globalAlpha = 1;
@@ -2231,6 +2231,7 @@ function render() {
   drawEstrellaGround(cx, cy);   // Capitán Estrella: estrella de la ulti, aura de los aliados
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
+  drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
   drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
   drawThorGround(cx, cy);   // Tronador: quemaduras de los rayos
   drawDavidGround(cx, cy);   // Cibernético: inicio y fin del Sandevistan, casquillos
@@ -2400,6 +2401,7 @@ function render() {
   drawMotosierraAir(cx, cy);   // Motosierra: peonza, chispas, humo, ¡BRRRUM!
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
+  drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión
   drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles
   drawThorAir(cx, cy);   // Tronador: rayo del trueno, Thor cargado
   drawDavidAir(cx, cy);   // Cibernético: fogonazos, casquillos, motas congeladas, hackeo
@@ -2652,7 +2654,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
-    if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
+    if (P.tailBeam || b.tail) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret) {   // torreta de la Forjadora
     const tr = P.turret, x = tr.x - cx, y = tr.y - cy;

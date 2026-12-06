@@ -24,6 +24,7 @@ function charSpeedMult() {
   if (P.pose > 0) m *= 0.05;
   if (P.domCast > 0) m = 0;   // abriendo un dominio: quieto
   if (P.thorBeam > 0) m *= 0.55;
+  if (P.c.id === 'kaiju') m *= gzSpeed(P);   // ágil, normal o lentísimo según el estilo y la forma
   if (P.bSpd > 0) m *= 1.4;
   m *= P.synSpd || 1;
   if (P.wet > 0) m *= 0.6;   // en el agua o el barro vas más lento

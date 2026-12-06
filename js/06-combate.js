@@ -306,6 +306,7 @@ function meleeSwing() {
   if (c.id === 'coloso' && P.war > 0) return warLaser();
   if (c.id === 'omni') return omniAttack();
   if (c.id === 'aura') return hoofHit();
+  if (c.id === 'kaiju') return gzMelee();   // Godzilla según el estilo (84-godzilla.js)
   if (c.id === 'josuke') return jsPunch();
   if (c.id === 'blaster') return blasterHit();
   if (c.id === 'proyector') return projHit();
@@ -515,8 +516,7 @@ function abilityBody() {
     }
     rings.push({ x: P.x, y: P.y, r: 0, max: 120, t: 0, life: 0.4, color: '#c4b5fd' });
   } else if (id === 'kaiju') {
-    P.breath = { phase: 'charge', t: 1.6, total: 1.6, ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, eye: P.r + 4, taper: 140 };
-    sfx('charge', 1.6);
+    gzAbility();   // aliento atómico (o sangre de Shin) según el estilo (84-godzilla.js)
   } else if (id === 'rockera') {
     P.solo = { t: 5 + P.soloExtra, noteT: 0, ang: P.angle, i: 0 };
     rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.5, color: '#f472b6' });

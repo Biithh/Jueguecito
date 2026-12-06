@@ -572,6 +572,7 @@ function newCharsTick(dt) {
   if (P.za > 0) P.za -= dt;
   if (P.titan > 0) { P.titan -= dt; if (P.titan <= 0) { P.titan = 0; burst(P.x, P.y, '#e5e7eb', 26, 260, 6); addText(P.x, P.y - 50, 'Vuelves a ser humano', '#e5e7eb', 14, true, 1); } }
   if (id === 'josuke') jsTick(dt);
+  if (id === 'kaiju') gzTick(dt);
   if (id === 'doraemon') { drPocketTick(dt); if (P.copter > 0) P.copter -= dt; }
   if (id === 'claude' && P.think > 0) { P.think -= dt; P.thinkT = (P.thinkT || 0) - dt; if (P.thinkT <= 0) { P.thinkT = 0.5; healAround(P.x, P.y, 350, 2, null); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 350 * 350) Q.bDmg = Math.max(Q.bDmg || 0, 0.6); } }
   if (id === 'chatgpt' && P.voice > 0) { P.voice -= dt; P.voiceT -= dt; if (P.voiceT <= 0) { P.voiceT = 0.6; const R = 200 * (P.voiceBig || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 28 * P.wDmg); stun(e, 0.35); } } }   // las ondas las dibuja 55-chatgpt.js

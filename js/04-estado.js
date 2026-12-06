@@ -171,6 +171,7 @@ function initPlayerExtras(Q) {
   if (Q.c.id === 'mancha') Q.paint = 100;
   if (Q.c.id === 'topo') Q.burrow = true;   // empieza bajo tierra
   if (Q.c.id === 'infinito') Q.inf = 100;
+  if (Q.c.id === 'kaiju') gzInit(Q);   // estilo de Godzilla (84-godzilla.js)
   if (Q.c.id === 'minero') { Q.blocks = 24; Q.tier = 0; Q.mined = 0; }
   if (Q.c.id === 'espartano') Q.axeState = 'hand';
   if (Q.c.id === 'remolino') { Q.fruit = 0; Q.masks = 1; }
@@ -598,12 +599,14 @@ function showDetail(i) {
   $('detail').innerHTML = `<h3 style="color:${c.color}">${c.name} <small>${c.weapon} · <span style="color:${rl[2]}">${rl[1]}</span></small></h3>
     <div><div class="dd">${c.desc}</div>
       ${c.passive ? `<div class="ab"><b style="color:${c.color}">Pasiva · ${c.passive.name}</b>${c.passive.desc}</div>` : ''}
+      ${c.id === 'kaiju' ? gzStyleHtml() : ''}
       <div class="ab"><b style="color:${c.color}">Clic derecho · ${c.ability.name}</b>${c.ability.desc}</div>
       <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
     <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}
       ${isUnlocked(c.id) ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name} (Enter)</button>`
         : `<button class="btn play" id="btnPlay" disabled style="opacity:.7;cursor:default;border-color:${RARITY[charRarity(c.id)].col}">🎰 Consíguelo en el gachapón · <span style="color:${RARITY[charRarity(c.id)].col}">${RARITY[charRarity(c.id)].name}</span> (o ${RARITY[charRarity(c.id)].cost} 💎)</button>`}</div>`;
   $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
+  if (c.id === 'kaiju') gzStyleBind();
 }
 // categorías del vestuario
 const ROLES = [['tanque', '🛡 Tanques y defensa', '#60a5fa'], ['dano', '⚔ Ataque y daño', '#f87171'], ['apoyo', '✚ Apoyo y sanadores', '#4ade80']];

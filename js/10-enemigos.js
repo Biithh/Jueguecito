@@ -146,6 +146,7 @@ function hurt(dmg) {
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
   if (P.war > 0) dmg *= 0.35;   // la máquina de guerra apenas nota los golpes
   if (P.golemLeg) dmg *= 0.6;
+  if (P.c.id === 'kaiju') dmg *= gzArmor(P);   // Shin en 3.ª forma apenas nota los golpes
   if (P.c.id === 'omni' && P.alien >= 0) { const A = ALIENS[P.alien]; if (A.dodge && Math.random() < A.dodge) { addText(P.x, P.y - 30, '¡Fallo!', '#e5e7eb', 13, true, 0.5); P.hurtCd = 0.4; return; } dmg *= A.def; }
   if (P.c.id === 'verde') P.ira = Math.min(100, (P.ira || 0) + dmg * 1.5 * (P.iraFast || 1));
   if (P.c.id === 'sonrisa') { if (P.trueForm > 0) dmg *= 0.5; else P.grin = Math.max(0, (P.grin || 0) - 0.5); }

@@ -2525,6 +2525,7 @@ function drawGuitar(x, y, a, recoil) {
   ctx.restore();
 }
 function drawKaiju(c, x, y, a, o) {
+  if (gzDraw(c, x, y, a, o)) return;   // los 3 Godzillas (84-godzilla.js)
   const pink = o.pink, red = o.red || pink;   // modo rosa: forma evolucionada
   const lit = o.lit || 0;              // de 0 a 1: placas iluminadas desde la cola hasta la cabeza
   const glowCol = pink ? '#f472b6' : red ? (pink ? '#f472b6' : '#f87171') : '#60a5fa';

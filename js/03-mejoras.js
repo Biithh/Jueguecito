@@ -22,11 +22,9 @@ const PERKS = {
     { id: 'tormentamayor', name: 'Tormenta mayor', max: 3, desc: 'La Tormenta arcana lanza 4 rayos más.', apply: () => { P.stormExtra += 4; } },
   ],
   kaiju: [
-    { id: 'cola', name: 'Cola atómica', max: 1, desc: 'Al lanzar el rayo, la punta de la cola dispara otro rayo que apunta solo al enemigo más cercano.', apply: () => { P.tailBeam = true; } },
     { id: 'aliento', name: 'Aliento prolongado', max: 3, desc: 'El rayo atómico dura 1 s más.', apply: () => { P.beamExtra += 1; } },
     { id: 'nucleo', name: 'Núcleo inestable', max: 3, desc: '−20 % de tiempo de espera del rayo atómico.', apply: () => { P.abCdMult *= 0.8; } },
-    { id: 'devastador', name: 'Rayo devastador', max: 2, desc: 'Rayo un 40 % más ancho y +30 % de daño.', ok: () => !P.beamThin, apply: () => { P.beamWidth += 0.4; P.beamDmg += 0.3; } },
-    { id: 'concentrado', name: 'Rayo concentrado', max: 1, desc: 'Los rayos se vuelven finísimos pero hacen 2,6 veces más daño. (No se combina con Rayo devastador.)', ok: () => !P.perkLv.devastador, apply: () => { P.beamThin = true; } },
+    { id: 'devastador', name: 'Rayo devastador', max: 2, desc: 'Rayo un 40 % más ancho y +30 % de daño.', apply: () => { P.beamWidth += 0.4; P.beamDmg += 0.3; } },
     { id: 'garras', name: 'Garras largas', max: 2, desc: '+25 % de alcance y amplitud del zarpazo.', apply: () => { P.reachMult += 0.25; } },
     { id: 'piel', name: 'Piel radiactiva', max: 3, desc: 'Los enemigos que te tocan reciben 20 de daño por segundo.', apply: () => { P.aura += 20; } },
   ],

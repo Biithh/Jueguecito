@@ -4,6 +4,7 @@ function useUlt() {
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya
   if (P.c.id === 'boxeador' && P.curse > 0 && !P.domainUsed) { P.domainUsed = true; openDomain('shrine', 8); return; }   // forma maldita: segunda Q = dominio
+  if (P.c.id === 'kaiju' && gzUltAgain()) return;   // pulso nuclear del Godzilla del MonsterVerse
   if (P.ult < 1) { addText(P.x, P.y - 40, `Ulti al ${Math.floor(P.ult * 100)} %`, '#94a3b8', 13, true, 0.7); return; }
   if (P.c.id === 'pilota' && P.mechDrop) return;
   P.ult = 0; P.ultReadyShown = false;
@@ -295,6 +296,7 @@ function useUlt() {
       game.shake = 18;
     });
   } else if (id === 'kaiju') {
+    if (!gzUlt()) {   // Shin en 3.ª forma tiene su propia ulti (rayos dorsales)
     game.flash = 0.45; game.shake = 22;   // la bola de fuego, el hongo y las ondas se dibujan en 25-kaiju.js
     for (const e of enemies) {
       if (e.dead || !onScreen(e, 60)) continue;
@@ -305,6 +307,7 @@ function useUlt() {
     zones.push({ type: 'rad', x: P.x, y: P.y, r: 230, t: 0, life: 10, tick: 0, dps: 35, follow: true, fx: 'kaiju' });
     P.redMode = Math.max(P.redMode, 12);
     sfx('nuke');
+    }
   } else if (id === 'rockera') {
     P.ultBuff = { id: 'concert', t: 6 };
   } else if (id === 'mono') {
@@ -491,7 +494,7 @@ function kaijuTail(x, y, a, t, aimAng) {
 }
 function kaijuTailTip() {
   const b = P.breath;
-  const aim = b && b.phase === 'fire' && P.tailBeam ? b.tailAng : undefined;
+  const aim = b && b.phase === 'fire' && (P.tailBeam || b.tail) ? b.tailAng : undefined;
   const pts = kaijuTail(0, 0, P.angle, game.t, aim), tip = pts[pts.length - 1], K = P.r / 14;
   return { x: P.x + tip.x * K, y: P.y + tip.y * K };
 }
@@ -566,7 +569,7 @@ function updateAbilities(dt) {
       b.len = rayClip(P.x + Math.cos(b.ang) * (b.eye || 14), P.y + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len);
       const turn = 1.4 * dt;
       if (!b.fixed) b.ang += clamp(angDiff(P.angle, b.ang), -turn, turn);
-      if (P.tailBeam) {
+      if (P.tailBeam || b.tail) {
         const n = nearestEnemy(P.x, P.y, 900);
         if (n) b.tailAng += clamp(angDiff(Math.atan2(n.y - P.y, n.x - P.x), b.tailAng), -4 * dt, 4 * dt);
       }
@@ -575,7 +578,7 @@ function updateAbilities(dt) {
         b.tick = 0.15;
         const w = beamWidthNow() * (b.fixed ? 0.8 + b.mult * 0.3 : 1) * (b.wide || 1), dmg = beamDpsNow() * 0.15 * (b.mult || 1);
         beamDamage(P.x + Math.cos(b.ang) * (b.eye || 14), P.y + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, dmg, true);
-        if (P.tailBeam) { const tip = kaijuTailTip(); beamDamage(tip.x, tip.y, b.tailAng, b.len * 0.8, w * 0.6, dmg * 0.6, true); }
+        if (P.tailBeam || b.tail) { const tip = kaijuTailTip(); beamDamage(tip.x, tip.y, b.tailAng, b.len * 0.8, w * 0.6, dmg * 0.6, true); }
       }
       game.shake = Math.max(game.shake, 3);
       if (b.t <= 0) P.breath = null;

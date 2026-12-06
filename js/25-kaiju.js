@@ -191,7 +191,7 @@ function drawRadZone(z, cx, cy) {   // aura radiactiva que le sigue: brillo verd
 }
 function drawRedHeat(Q, cx, cy) {   // modo rojo (tras la explosión): calor bajo él y ascuas que suben de las placas
   const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.redMode);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.35 + 0.15 * Math.sin(game.t * 8)) * k; g.drawImage(rkGlowSpr('239,68,68'), x - 70, y - 70, 140, 140); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.35 + 0.15 * Math.sin(game.t * 8)) * k; g.drawImage(rkGlowSpr(gzOf(Q) === 'mv' ? GZ_FIRE : '239,68,68'), x - 70, y - 70, 140, 140); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.3) { const a = Q.angle + Math.PI + rand(-0.6, 0.6), d = rand(14, 36); rfx({ k: 'spark', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: rand(-15, 15), vy: rand(-70, -40), drag: 0.3, life: rand(0.5, 0.8), rgb: Math.random() < 0.5 ? '254,202,202' : '251,146,60', len: 4 }); }
 }
 

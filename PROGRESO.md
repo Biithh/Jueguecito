@@ -1233,6 +1233,32 @@ GIFs: `progreso/armadura/` (repulsor, misiles, c, ulti). Los GIF se grabaron ant
 Puntos débiles: solo 1 ronda; el unirrayo sigue usando el rayo común por debajo; la C (Unirrayo corto, estilo
 `laser`) no se ha tocado; sin probar online ni en móvil.
 
+### Kaiju → Godzilla en 3 estilos (pedido el 06-12-2026: «los legendarios con los mejores efectos») — 1.ª pasada
+Código: `js/84-godzilla.js` (prefijo `gz`). Ganchos: `04-estado.js` (`gzInit`, selector de estilo en el vestuario),
+`03-mejoras.js` (quitadas «Cola atómica» y «Rayo concentrado», como pidió el usuario), `06-combate.js` (`gzMelee`,
+`gzAbility`), `07-ultis.js` (`gzUltAgain` para el pulso, `gzUlt`, cola del aliento con `b.tail`), `08-personajes2.js`
+(`gzSpeed`), `10-enemigos.js` (`gzArmor`), `09-evoluciones.js` (`gzTick`), `13-mapas.js` (`drawKaiju` → `gzDraw`),
+`14-aspecto.js` (capas), `25-kaiju.js` (calor naranja en el modo fuego). El estilo se guarda en `asedio_kaiju_estilo`.
+GIFs: `progreso/kaiju/` (mv-golpes, mv-aliento, mv-ulti, shin1, shin2, shin3-aliento, shin3-dorsales, m1-aliento).
+
+Cambios de juego pedidos por el usuario (no son propuestas, están hechos):
+- **Godzilla (MonsterVerse)**: velocidad ×1,3; combo zarpazo, zarpazo, coletazo (360°, ×1,3 de daño). Ulti: explosión
+  atómica + modo fuego (antes rojo). Pulsar Q durante la ulti: pulso nuclear (420 de radio, hasta 180 de daño,
+  empuja y aturde 0,8 s; la onda llega a cada mob cuando pasa).
+- **Shin Godzilla**: formas por tiempo de partida (75 s, 180 s y 660 s). Velocidad ×0,9 / 0,8 / 0,45 / 0,45; daño
+  recibido ×1 / 1,15 / 0,3 / 0,3. 1.ª: cabezazo y coletazo. 2.ª: escupe sangre (quema). 3.ª: llamarada corta;
+  habilidad = aliento morado fino por la boca y la cola a la vez; ulti = rayos dorsales 5 s (sin poder usar la boca).
+  4.ª: además saca un mini Godzilla de la cola cada 3 s (máx. 5). En 1.ª y 2.ª la habilidad es un chorro de sangre
+  por las branquias y la ulti la explosión atómica de siempre (**elegido por mí**: el usuario no lo especificó).
+- **Godzilla −1.0**: regenera un 3,5 % de vida por segundo; recibe un 10 % más de daño. Aliento: carga de 2,6 s con las
+  placas subiendo una a una («¡CLAC!») y, al tocar al primer enemigo, macroexplosión (250 de radio, 520 de daño).
+  Después, 20 s sin regenerar y con la cara quemada. Ulti: la explosión atómica de siempre (**elegido por mí**).
+
+Notas (1.ª pasada, propia): MonsterVerse 7,5 · Shin 7 · −1.0 7,5. Faltan rondas: ficha del MonsterVerse algo confusa
+(placas del lomo como estrellas blancas), llamarada de Shin 3.ª pequeña, mini Godzillas sin probar a fondo, sin
+hongo nuclear propio en la macroexplosión, y online: **el estilo de los demás jugadores se toma del navegador del
+anfitrión** (no se envía por red).
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

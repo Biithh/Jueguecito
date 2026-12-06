@@ -1,0 +1,297 @@
+'use strict';
+// =============================================================== Kaiju → Godzilla en 3 estilos (se elige en el vestuario)
+//  · Godzilla (MonsterVerse): ágil, combo de dos zarpazos y un coletazo. Ulti: explosión atómica y «modo fuego»
+//    (Burning Godzilla: grietas de magma y placas naranjas); pulsando Q otra vez durante la ulti suelta el pulso
+//    nuclear de «King of the Monsters», una onda lenta que se ve avanzar.
+//  · Shin Godzilla: evoluciona con el tiempo de partida. 1.ª forma (se arrastra: cabezazos y coletazos), 2.ª (de pie,
+//    más débil y lento: escupe sangre), 3.ª (casi no le hacen daño pero es lentísimo: llamarada por la boca; aliento
+//    atómico morado por la boca y la cola a la vez; ulti = rayos morados por la espalda) y 4.ª (muy difícil: de la
+//    cola salen mini Godzillas humanoides que atacan).
+//  · Godzilla −1.0 (Minus One): regeneración enorme; el aliento atómico tiene una carga en la que las placas suben una a
+//    una, y al tocar al primer enemigo hace una macroexplosión. Después se queda 20 s sin regenerar y con la cara quemada.
+// Usa RFX (24-rockera.js), KFX y los efectos de 25-kaiju.js (zarpazo, rayo, coletazo, hongo).
+
+const GZ_STYLES = [
+  ['mv', 'Godzilla', 'MonsterVerse: ágil, pelea con garras y cola. Ulti en modo fuego; pulsa Q otra vez para el pulso nuclear.'],
+  ['shin', 'Shin Godzilla', 'Evoluciona durante la partida: se arrastra, se pone de pie, se vuelve casi indestructible y, si aguantas muchísimo, suelta mini Godzillas.'],
+  ['m1', 'Godzilla −1.0', 'Regeneración enorme. Su aliento atómico estalla en una macroexplosión, pero luego pasa 20 s sin regenerar y con la cara quemada.'],
+];
+const GZ_BLUE = '96,165,250', GZ_ICE = '191,219,254', GZ_FIRE = '251,146,60', GZ_GOLD = '253,224,71', GZ_PURP = '192,132,252', GZ_W = '255,255,255';
+const GZ_FORM_T = [0, 75, 180, 660];   // segundos de partida para la 1.ª, 2.ª, 3.ª y 4.ª forma de Shin
+function gzStyle() { const s = store('asedio_kaiju_estilo'); return GZ_STYLES.some(q => q[0] === s) ? s : 'mv'; }
+const gzOf = Q => (Q && Q.gz) || gzStyle();
+
+// ---------------------------------------------------------------- vestuario: elegir estilo
+function gzStyleHtml() {
+  const cur = gzStyle();
+  return `<div class="ab"><b style="color:#7dd3fc">Estilo</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${GZ_STYLES.map(([id, nm]) => `<button class="btn${id === cur ? ' primary' : ''}" data-gz="${id}" style="padding:4px 10px">${nm}</button>`).join('')}</div>${GZ_STYLES.find(q => q[0] === cur)[2]}</div>`;
+}
+function gzStyleBind() { document.querySelectorAll('[data-gz]').forEach(b => b.addEventListener('click', () => { store('asedio_kaiju_estilo', b.dataset.gz); buildMenu(); })); }
+
+// ---------------------------------------------------------------- estado por estilo
+function gzInit(Q) { Q.gz = gzStyle(); Q.gzT = 0; Q.gzForm = 1; Q.gzBurn = 0; Q.gzPulse = 0; Q.gzCombo = 0; Q.gzDorsal = 0; Q.gzMiniT = 3; }
+function gzSpeed(Q) { const s = gzOf(Q); return s === 'mv' ? 1.3 : s === 'm1' ? 1.1 : [0, 0.9, 0.8, 0.45, 0.45][Q.gzForm || 1]; }
+function gzArmor(Q) { const s = gzOf(Q); return s === 'm1' ? 1.1 : s === 'shin' ? [0, 1, 1.15, 0.3, 0.3][Q.gzForm || 1] : 1; }
+function gzTick(dt) {
+  const s = gzOf(P);
+  if (s === 'm1') {
+    if (P.gzBurn > 0) P.gzBurn = Math.max(0, P.gzBurn - dt);
+    else if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.035 * dt);   // regeneración enorme
+    gzM1BeamTick();
+  }
+  if (s === 'shin') {
+    if (!game.lobby) P.gzT = (P.gzT || 0) + dt;
+    const f = P.gzT >= GZ_FORM_T[3] ? 4 : P.gzT >= GZ_FORM_T[2] ? 3 : P.gzT >= GZ_FORM_T[1] ? 2 : 1;
+    if (f > (P.gzForm || 1)) gzEvolve(f);
+    if (P.gzDorsal > 0) gzDorsalTick(dt);
+    if (P.gzForm >= 4) { P.gzMiniT -= dt; if (P.gzMiniT <= 0) { P.gzMiniT = 3; if (allies.filter(a => a.gzMini && a.hp > 0).length < 5) gzSpawnMini(); } }
+  }
+}
+function gzEvolve(f) {
+  P.gzForm = f; P.hurtCd = Math.max(P.hurtCd, 1);
+  const names = ['', '', 'Segunda forma: se pone de pie', 'Tercera forma: casi indestructible', 'Cuarta forma: la cola se abre'];
+  banner('¡EVOLUCIÓN!', names[f]); game.shake = Math.max(game.shake, 14); game.flash = Math.max(game.flash, 0.2);
+  rkGlow(P.x, P.y, 160, 0.5, f >= 3 ? '239,68,68' : '248,113,113'); rkRing(P.x, P.y, P.r, 170, 0.6, 10, '127,29,29', 0);
+  for (let i = 0; i < 16; i++) { const a = i * TAU / 16; rkChunk(P.x, P.y, a, rand(120, 260), i % 2 ? '#7a3b2e' : '#3b1d17'); }   // se le cae la piel vieja
+  for (let i = 0; i < 10; i++) kjDust(P.x + rand(-30, 30), P.y + rand(-30, 30), 36, 1.4);
+  sfx('ult', 'kaiju');
+}
+
+// ---------------------------------------------------------------- básico (clic)
+function gzMelee() {   // meleeSwing ya ha comprobado y puesto la espera
+  const c = P.c, s = gzOf(P), R = c.reach * P.reachMult, base = c.dmg * P.wDmg;
+  P.swing = -P.swing; stats.shots++; P.recoil = 1;
+  if (s === 'shin') {
+    const f = P.gzForm || 1;
+    if (f === 1) {   // se arrastra: cabezazo o coletazo
+      P.gzCombo = (P.gzCombo + 1) % 2;
+      if (P.gzCombo) { const hits = coneHit(R * 0.8, 1.1, base, c.knock * 1.4, false); rfx({ k: 'gzbutt', o: P, a: P.angle, x: P.x, y: P.y, life: 0.25 }); for (const e of hits) rkGlow(e.x, e.y, 30, 0.12, '248,113,113'); }
+      else { coneHit(R * 0.95, TAU, base * 0.8, c.knock, false); P.kjTail = game.t; }
+      sfx('punch'); return true;
+    }
+    if (f === 2) {   // de pie, sin garras: escupe sangre
+      P.fireCd *= 1.15; const hits = coneHit(R * 1.05, 0.9, base * 0.75, 6, false); hits.forEach(e => applyDot(e, 10 * P.wDmg, 3, '#b91c1c'));
+      gzBloodSpray(P, 14, 1); sfx('punch'); return true;
+    }
+    P.fireCd *= 1.5; const hits = coneHit(R * 1.35, 0.7, base * 1.3, 10, false); hits.forEach(e => applyDot(e, 14 * P.wDmg, 3, '#f97316'));   // 3.ª y 4.ª forma: llamarada corta
+    gzFlameSpray(P); sfx('flame'); return true;
+  }
+  if (s === 'mv' && (P.gzCombo = (P.gzCombo + 1) % 3) === 0) {   // tercer golpe del combo: coletazo
+    coneHit(R * 1.35, TAU, base * 1.3, c.knock * 1.6, true); P.kjTail = game.t; sfx('punch'); return true;
+  }
+  coneHit(R, c.arc, base, c.knock, false);
+  slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: c.arc, range: R, t: 0, life: 0.2, style: 'claw', flip: P.swing, follow: true });
+  sfx('claw'); return true;
+}
+function gzBloodSpray(Q, n, big) { const mx = Q.x + Math.cos(Q.angle) * (Q.r + 4), my = Q.y + Math.sin(Q.angle) * (Q.r + 4); for (let i = 0; i < (OPT.fx === 'bajo' ? n / 2 : n); i++) { const a = Q.angle + rand(-0.45, 0.45) * (big ? 1 : 2.5), v = rand(160, 340); rfx({ k: 'gzblood', x: mx, y: my, z: 6, vz: rand(40, 120), g: 500, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.2, life: rand(0.5, 0.8), s: rand(2, 4) }); } }
+function gzFlameSpray(Q) { const mx = Q.x + Math.cos(Q.angle) * (Q.r + 6), my = Q.y + Math.sin(Q.angle) * (Q.r + 6); for (let i = 0; i < (OPT.fx === 'bajo' ? 6 : 12); i++) { const a = Q.angle + rand(-0.32, 0.32), v = rand(220, 380); rfx({ k: 'gzfire', x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.08, life: rand(0.3, 0.5), s: rand(8, 14), smoke: i % 3 === 0 }); } }
+
+// ---------------------------------------------------------------- habilidad (clic derecho)
+function gzAbility() {
+  const s = gzOf(P), base = { phase: 'charge', ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, eye: P.r + 4, taper: 140 };
+  if (s === 'shin') {
+    const f = P.gzForm || 1;
+    if (f <= 2) {   // aún no tiene aliento: chorro de sangre por las branquias alrededor
+      const R = f === 1 ? 120 : 150; coneHit(R, TAU, 35 * P.wDmg, 40, false).forEach(e => { applyDot(e, 12 * P.wDmg, 4, '#b91c1c'); e.slow = Math.max(e.slow || 0, 0.5); });
+      for (let k = 0; k < 4; k++) { const a = P.angle; P.angle = a + k * Math.PI / 2; gzBloodSpray(P, 10, 0); P.angle = a; }
+      rkRing(P.x, P.y, P.r, R, 0.4, 8, '185,28,28', 0); sfx('punch'); return;
+    }
+    if (P.gzDorsal > 0) return;   // mientras dispara por la espalda no puede abrir la boca
+    P.breath = Object.assign(base, { t: 2.2, total: 2.2, pal: 'purple', wide: 0.42, tail: true, shin: true, fireT: 3 });
+    sfx('charge', 2.2); return;
+  }
+  if (s === 'm1') { P.breath = Object.assign(base, { t: 2.6, total: 2.6, m1: true, fireT: 1.1, wide: 0.8 }); sfx('charge', 2.6); return; }
+  P.breath = Object.assign(base, { t: 1.6, total: 1.6 }); sfx('charge', 1.6);
+}
+
+// ---------------------------------------------------------------- ulti
+function gzUltAgain() {   // Q durante la ulti del Godzilla del MonsterVerse: pulso nuclear
+  if (gzOf(P) !== 'mv' || !(P.redMode > 0) || P.gzPulse !== 1) return false;
+  P.gzPulse = 2; const R = 420;
+  for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) continue; const k = 1 - d / (R * 1.4); later(d / R * 0.9, () => { if (e.dead) return; damageEnemy(e, 180 * P.wDmg * Math.max(0.4, k)); if (e.type !== 'jefe') { e.x += dx / d * 120; e.y += dy / d * 120; } stun(e, 0.8); }); }   // la onda llega a cada uno cuando pasa
+  rfx({ k: 'gzpulse', x: P.x, y: P.y, R, life: 1.4 }); rkGlow(P.x, P.y, 200, 0.5, GZ_FIRE); game.flash = Math.max(game.flash, 0.35); game.shake = Math.max(game.shake, 20);
+  banner('¡PULSO NUCLEAR!', ''); sfx('nuke'); return true;
+}
+function gzUlt() {   // devuelve true si la ulti es propia de un estilo; si no, sigue la explosión atómica de siempre
+  const s = gzOf(P);
+  if (s === 'shin' && (P.gzForm || 1) >= 3) { P.gzDorsal = 5; P.gzDorsalT = 0; P.breath = null; game.shake = Math.max(game.shake, 12); banner('¡RAYOS DORSALES!', ''); sfx('beam', 5); return true; }
+  if (s === 'mv') P.gzPulse = 1;
+  return false;
+}
+function gzDorsalTick(dt) {   // Shin: decenas de rayos morados finos que salen de las placas de la espalda
+  P.gzDorsal -= dt; P.gzDorsalT -= dt;
+  while (P.gzDorsalT <= 0) {
+    P.gzDorsalT += 0.09;
+    for (let k = 0; k < 3; k++) {
+    const list = enemies.filter(e => !e.dead && onScreen(e, -20)), e = list.length && Math.random() < 0.75 ? list[Math.floor(Math.random() * list.length)] : null;
+    const a = e ? Math.atan2(e.y - P.y, e.x - P.x) + rand(-0.06, 0.06) : Math.random() * TAU, sx = P.x - Math.cos(P.angle) * rand(0, 16) + rand(-6, 6), sy = P.y - Math.sin(P.angle) * rand(0, 16) + rand(-6, 6), L = rayClip(sx, sy, a, 900);
+    beamDamage(sx, sy, a, L, 12, 22 / 3 * P.wDmg, false);   // 3 rayos a la vez con el mismo daño total que antes
+    rfx({ k: 'gzdorsal', x: sx, y: sy, a, L, life: 0.3 });
+    }
+  }
+  if (P.gzDorsal <= 0) P.gzDorsal = 0;
+}
+function gzSpawnMini() {   // 4.ª forma: un mini Godzilla humanoide sale de la punta de la cola
+  const a = P.angle + Math.PI, x = P.x + Math.cos(a) * 60, y = P.y + Math.sin(a) * 60, hp = 60 + P.level * 6;
+  allies.push({ c: GZMINI, x, y, r: GZMINI.r, hp, maxHp: hp, t: 15, angle: a, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0, imp: true, gzMini: true, dmgMult: 1 });
+  rkGlow(x, y, 40, 0.3, '239,68,68'); for (let i = 0; i < 8; i++) rfx({ k: 'gzblood', x, y, z: 4, vz: rand(60, 140), g: 500, vx: rand(-90, 90), vy: rand(-90, 90), drag: 0.2, life: 0.6, s: 2.5 });
+}
+const GZMINI = { id: 'gzmini', name: 'Mini Godzilla', kind: 'melee', style: 'claw', color: '#f87171', body: '#2a1a17', r: 11, hp: 60, speed: 230, dmg: 16, fireRate: 1.6, reach: 48, arc: 1.4, knock: 8 };
+
+// ---------------------------------------------------------------- Godzilla −1.0: macroexplosión al tocar al primer enemigo
+function gzM1BeamTick() {
+  const b = P.breath; if (!b || !b.m1 || b.phase !== 'fire' || b.boomed) return;
+  const e0 = b.eye || 14, ox = P.x + Math.cos(b.ang) * e0, oy = P.y + Math.sin(b.ang) * e0, ux = Math.cos(b.ang), uy = Math.sin(b.ang), W = beamWidthNow() * (b.wide || 1) * 0.5;
+  let best = null, bd = b.len;
+  for (const e of enemies) { if (e.dead) continue; const dx = e.x - ox, dy = e.y - oy, al = dx * ux + dy * uy; if (al < 0 || al > bd) continue; if (Math.abs(dx * -uy + dy * ux) < W + e.r) { bd = al; best = e; } }
+  const full = b.len >= (b.maxLen || 950) - 5 || b.t < b.total - 0.6;
+  if (!best && !full) return;
+  b.boomed = true; const x = best ? best.x : ox + ux * b.len, y = best ? best.y : oy + uy * b.len, R = 250;
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { const d = Math.hypot(e.x - x, e.y - y) || 1; damageEnemy(e, e.type === 'jefe' ? 600 * P.wDmg : 520 * P.wDmg); if (!e.dead && e.type !== 'jefe') { e.x += (e.x - x) / d * 90; e.y += (e.y - y) / d * 90; } }
+  gzMacroBoom(x, y, R); b.t = Math.min(b.t, 0.35); P.gzBurn = 20; P.gzBurnT = game.t;
+}
+function gzMacroBoom(x, y, R) {
+  rfx({ k: 'gzmacro', x, y, R, life: 2.4 }); kfx({ k: 'gzcrater', x, y, r: R * 0.55, life: 8, rot: Math.random() * TAU });
+  rkGlow(x, y, R * 1.3, 0.6, GZ_ICE); rkGlow(x, y, R * 0.6, 0.35, GZ_W); rkSparks(x, y, 20, 520, GZ_ICE);
+  for (let i = 0; i < 18; i++) rkChunk(x, y, Math.random() * TAU, rand(200, 420), i % 2 ? '#44403c' : '#57534e');
+  for (let i = 0; i < 12; i++) { const a = i * TAU / 12; kjDust(x + Math.cos(a) * R * 0.4, y + Math.sin(a) * R * 0.4, 50, 2.2, Math.cos(a) * 160, Math.sin(a) * 160); }
+  game.flash = Math.max(game.flash, 0.6); game.shake = Math.max(game.shake, 26); sfx('nuke');
+}
+
+// ---------------------------------------------------------------- dibujo de la ficha (tamaño base r = 14)
+function gzPlate(x, y, ang, s, fill, line, glow, gc, up) {   // placa dorsal en forma de hoja dentada, vista desde arriba
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (up) ctx.scale(1 + up * 0.5, 1 + up * 0.5);
+  if (glow > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glow; ctx.drawImage(rkGlowSpr(gc), -s * 2.6, -s * 2.6, s * 5.2, s * 5.2); ctx.restore(); }
+  ctx.beginPath(); ctx.moveTo(s * 1.5, 0); ctx.lineTo(s * 0.4, -s * 0.5); ctx.lineTo(s * 0.55, -s * 1.05); ctx.lineTo(-s * 0.2, -s * 0.55); ctx.lineTo(-s * 0.9, -s * 0.7); ctx.lineTo(-s * 0.6, 0); ctx.lineTo(-s * 0.9, s * 0.7); ctx.lineTo(-s * 0.2, s * 0.55); ctx.lineTo(s * 0.55, s * 1.05); ctx.lineTo(s * 0.4, s * 0.5); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 0.8; ctx.stroke(); ctx.restore();
+}
+function gzMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; }
+const GZ_LOOK = {   // colores de cada estilo y forma
+  mv: { body: '#2f3338', dark: '#16181b', plate: '#c9cdd2', pline: '#3b3f45', glow: '#9fd3ff', gc: GZ_BLUE, eye: '#fbbf24' },
+  fire: { body: '#2a1a14', dark: '#0f0805', plate: '#fdba74', pline: '#7c2d12', glow: '#fff7ed', gc: GZ_FIRE, eye: '#fde68a' },
+  m1: { body: '#33383d', dark: '#14171a', plate: '#e5e7eb', pline: '#475569', glow: '#e0f2fe', gc: GZ_ICE, eye: '#e2e8f0' },
+  s1: { body: '#7a6243', dark: '#3d2c1a', plate: '#a08060', pline: '#4a3826', glow: '#e9d5ff', gc: GZ_PURP, eye: '#f8fafc' },
+  s2: { body: '#8c4536', dark: '#4a1f17', plate: '#b5654f', pline: '#4a1f17', glow: '#e9d5ff', gc: GZ_PURP, eye: '#f8fafc' },
+  s3: { body: '#2a1a17', dark: '#0d0706', plate: '#3a2420', pline: '#120807', glow: '#f5d0fe', gc: GZ_PURP, eye: '#fef2f2' },
+};
+function gzDraw(c, x, y, a, o) {
+  const Q = o.pl, s = gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
+  const L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+  const tail = kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1;
+  // cola gruesa que se afina
+  ctx.lineCap = 'round';
+  for (let i = 0; i < tail.length - 1; i++) { const w = (form >= 3 ? 12 : 10) - i * 0.8; ctx.strokeStyle = L.dark; ctx.lineWidth = w + 2.5; ctx.beginPath(); ctx.moveTo(tail[i].x, tail[i].y); ctx.lineTo(tail[i + 1].x, tail[i + 1].y); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = w; ctx.stroke(); }
+  if (form === 4) { const tp = tail[tail.length - 1]; for (let k = 0; k < 4; k++) { const aa = k * 1.6 + t * 2; hcirc(tp.x + Math.cos(aa) * 3, tp.y + Math.sin(aa) * 3, 2, '#7f1d1d', '#000', 0.6); } }   // cola que se abre en figuras
+  // piernas
+  for (const sd of [-1, 1]) hell(x - ca * 6 + px * sd * 9, y - sa * 6 + py * sd * 9, crawl ? 5 : 6.5, crawl ? 3.5 : 5, a, L.body, L.dark, 1.5);
+  // torso (alargado en la 1.ª forma de Shin)
+  ctx.beginPath(); ctx.ellipse(x - ca * 1.5, y - sa * 1.5, 14 * long, 12 * (crawl ? 0.8 : 1), a, 0, TAU); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : L.body; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2.5; ctx.stroke();
+  shadeBall(x, y, 13);
+  if (s === 'shin' && form >= 3 || fire) {   // grietas brillantes (magma de Shin, fuego del modo Burning)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = fire ? '#fb923c' : '#ef4444'; ctx.lineWidth = 1.3; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 7);
+    for (let k = 0; k < 6; k++) { const aa = a + k * 1.05 + 0.3, r0 = 4, r1 = 11; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa) * r0, y + Math.sin(aa) * r0); ctx.lineTo(x + Math.cos(aa + 0.3) * (r0 + r1) / 2, y + Math.sin(aa + 0.3) * (r0 + r1) / 2); ctx.lineTo(x + Math.cos(aa) * r1, y + Math.sin(aa) * r1); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (s === 'shin' && form <= 2) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) hell(x + ca * (6 - k * 3) + px * sd * (10 - k * 0.5), y + sa * (6 - k * 3) + py * sd * (10 - k * 0.5), 2.6, 1.3, a + sd * 0.4, '#dc2626', '#7f1d1d', 0.6);   // branquias rojas
+  // brazos y garras (Shin tiene bracitos sin garras que se usen)
+  const sw = o.swing || 1, rc = o.recoil || 0, armS = s === 'shin' ? 0.55 : 1;
+  if (!crawl) for (const sd of [-1, 1]) {
+    const ext = s !== 'shin' && sd === sw ? rc * 7 : 0, hx = x + ca * (11 + ext) + px * sd * 11 * armS, hy = y + sa * (11 + ext) + py * sd * 11 * armS;
+    ctx.strokeStyle = L.dark; ctx.lineWidth = 5.5 * armS; ctx.beginPath(); ctx.moveTo(x + ca * 2 + px * sd * 10 * armS, y + sa * 2 + py * sd * 10 * armS); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = 4 * armS; ctx.stroke();
+    if (s !== 'shin') { ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 1.4; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + ca * 4.5 + px * k * 2, hy + sa * 4.5 + py * k * 2); ctx.stroke(); } }
+  }
+  // placas dorsales: tres filas, de la nuca a la cola; se encienden de la cola a la cabeza al cargar el aliento
+  const plates = [];
+  for (let i = tail.length - 2; i >= 1; i--) plates.push({ x: tail[i].x, y: tail[i].y, s: 1.6 + (tail.length - i) * 0.3, ang: Math.atan2(tail[i].y - tail[i + 1].y, tail[i].x - tail[i + 1].x), side: 0 });
+  for (let k = 0; k < 4; k++) { const d = -10 + k * 4.5; plates.push({ x: x + ca * d, y: y + sa * d, s: (s === 'm1' ? 5.6 : 4.8) - Math.abs(k - 1.5) * 0.4, ang: a, side: 0 }); }
+  const n = plates.length, side = [];
+  for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const d = -8 + k * 5; side.push({ x: x + ca * d + px * sd * 4.2, y: y + sa * d + py * sd * 4.2, s: 2.8, ang: a, i: n - 4 + k }); }
+  const rise = s === 'm1' && Q && Q.breath ? lit : 0;   // Minus One: las placas suben al cargar
+  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, k = on ? 1 : 0, sh = form === 4 || fire ? 0.6 : 0; gzPlate(p.x, p.y, p.ang, p.s, on ? L.glow : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? 0.9 : sh * 0.5, s === 'shin' && Q && Q.breath ? GZ_PURP : L.gc, on ? rise * 0.6 : 0); };
+  side.forEach(p => drawP(p, p.i)); plates.forEach(drawP);
+  // cabeza
+  const hx = x + ca * 13 * long, hy = y + sa * 13 * long, hs = s === 'shin' ? (form === 1 ? 1.05 : 0.8) : 1;
+  ctx.beginPath(); ctx.ellipse(hx, hy, 7.5 * hs, 6 * hs, a, 0, TAU); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : L.body; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(hx + ca * 4 * hs, hy + sa * 4 * hs, 4.2 * hs, 3.6 * hs, a, 0, TAU); ctx.fillStyle = L.dark; ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;   // hocico
+  if (burn) { ctx.save(); ctx.beginPath(); ctx.ellipse(hx + ca * 2, hy + sa * 2, 6, 5, a, 0, TAU); ctx.fillStyle = '#0b0705'; ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 0.9; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 9); for (let k = 0; k < 4; k++) { const aa = a + k * 1.6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(aa) * 5, hy + Math.sin(aa) * 5); ctx.stroke(); } ctx.restore(); }   // cara quemada
+  const eyeR = s === 'shin' && form === 1 ? 2.3 : 1.4;
+  for (const sd of [-1, 1]) { hcirc(hx + ca * 1.5 + px * sd * 3.6 * hs, hy + sa * 1.5 + py * sd * 3.6 * hs, eyeR, burn ? '#fb923c' : L.eye, '#000', 0.6); if (eyeR > 2) hcirc(hx + ca * 1.8 + px * sd * 3.6 * hs, hy + sa * 1.8 + py * sd * 3.6 * hs, 0.9, '#000'); }
+  if (o.mouth > 0) { const mx = hx + ca * 7 * hs, my = hy + sa * 7 * hs, gc = s === 'shin' ? GZ_PURP : fire ? GZ_FIRE : L.gc; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const mr = 4 + o.mouth * 12; ctx.drawImage(rkGlowSpr(gc), mx - mr, my - mr, mr * 2, mr * 2); ctx.drawImage(rkGlowSpr(GZ_W), mx - mr * 0.4, my - mr * 0.4, mr * 0.8, mr * 0.8); ctx.restore(); }
+  return true;
+}
+HEROES.gzmini = { head: '#2a1a17', suit: '#2a1a17', line: '#0d0706', fist: '#2a1a17',   // mini Godzilla humanoide: cráneo negro alargado con grietas rojas
+  weapon(g) { const b = g.rc * 4; for (const s of [-1, 1]) { hhand(9 + (s === g.swing ? b : 0), s * g.r * 0.7, '#2a1a17', '#7f1d1d', 3); } },
+  top(g) { const r = g.r; hell(r * 0.3, 0, r * 0.9, r * 0.55, 0, '#1a0f0d', '#000', 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-r * 0.5, 0); ctx.lineTo(r * 0.8, 0); ctx.stroke(); ctx.restore(); },
+  face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.7, s * r * 0.25, 1, '#fecaca'); } };
+
+// ---------------------------------------------------------------- efectos en el suelo y en el aire
+function gzChargeFx(Q, cx, cy) {   // la carga del aliento, distinta en cada estilo (encima de kjChargeFx)
+  const b = Q.breath, prog = 1 - b.t / b.total, s = gzOf(Q), g = ctx, x = Q.x - cx, y = Q.y - cy, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle);
+  const nLit = Math.floor(Math.min(1, prog / 0.6) * 10);
+  if (nLit > (Q._gzLit || 0)) {   // cada placa que se enciende: chispazo (y en Minus One, «clac» y la placa sube)
+    const d = 30 - nLit * 4.2, wx = Q.x - ca * d * (Q.r / 14), wy = Q.y - sa * d * (Q.r / 14);
+    rkGlow(wx, wy, s === 'm1' ? 34 : 22, 0.18, s === 'shin' ? GZ_PURP : GZ_ICE);
+    if (s === 'm1') { rkSparks(wx, wy, 4, 160, GZ_ICE); game.shake = Math.max(game.shake, 3 + nLit * 0.4); rfx({ k: 'gzclac', x: wx, y: wy - 10, life: 0.4 }); }
+    else if (s === 'mv' && Q._gzLitX !== undefined) rkBolt(Q._gzLitX, Q._gzLitY, wx, wy, 0.15, GZ_ICE);
+    Q._gzLitX = wx; Q._gzLitY = wy;
+  }
+  Q._gzLit = nLit;
+  if (s === 'shin') {   // la mandíbula se abre: humo negro y fuego que se ensancha y al final se estrecha en luz morada
+    const mx = Q.x + ca * (Q.r + 8), my = Q.y + sa * (Q.r + 8);
+    if (prog < 0.75) { if (Math.random() < 0.8) rfx({ k: 'gzfire', x: mx, y: my, vx: ca * rand(90, 180) + rand(-60, 60), vy: sa * rand(90, 180) + rand(-60, 60), drag: 0.3, life: rand(0.6, 1), s: rand(14, 22), smoke: prog < 0.35 || Math.random() < 0.4 }); }
+    else { g.save(); g.globalCompositeOperation = 'lighter'; const w = (1 - (prog - 0.75) / 0.25) * 40 + 6; g.globalAlpha = 0.6; g.translate(mx - cx, my - cy); g.rotate(Q.angle); g.drawImage(rkGlowSpr(GZ_PURP), 0, -w / 2, 140, w); g.restore(); }
+  }
+  g.save(); g.globalCompositeOperation = 'lighter';   // aro de energía en el suelo que se cierra hacia él
+  const R = 120 * (1 - prog) + 30; g.globalAlpha = prog * 0.7; g.strokeStyle = `rgb(${s === 'shin' ? GZ_PURP : GZ_ICE})`; g.lineWidth = 2 + prog * 3; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.restore();
+  if (prog > 0.85 && !Q._gzRoar) { Q._gzRoar = 1; rkRing(Q.x, Q.y, Q.r, 140, 0.4, 6, s === 'shin' ? GZ_PURP : GZ_ICE, 0); game.shake = Math.max(game.shake, 8); }   // rugido justo antes de soltarlo
+}
+function drawGodzillaGround(cx, cy) {
+  const g = ctx;
+  for (const o of KFX) { if (o.k !== 'gzcrater') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.7 * (f < 0.8 ? 1 : (1 - f) / 0.2); g.drawImage(lvDarkSpr(), x - o.r * 1.6, y - o.r * 1.6, o.r * 3.2, o.r * 3.2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.5); g.drawImage(rkGlowSpr(GZ_BLUE), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
+  for (const Q of players) {
+    if (Q.dead || Q.c.id !== 'kaiju') continue;
+    if (!Q.breath) { Q._gzLit = 0; Q._gzLitX = undefined; Q._gzRoar = 0; }
+    else if (Q.breath.phase === 'charge') gzChargeFx(Q, cx, cy);
+    if (gzOf(Q) === 'm1' && !(Q.gzBurn > 0) && Q.hp < Q.maxHp && Math.random() < 0.25) rfx({ k: 'gzheal', x: Q.x + rand(-Q.r, Q.r), y: Q.y + rand(-Q.r, Q.r), life: 0.6 });   // regenerándose
+    if (gzOf(Q) === 'm1' && Q.gzBurn > 0 && Math.random() < 0.3) rkSmoke(Q.x + Math.cos(Q.angle) * Q.r, Q.y + Math.sin(Q.angle) * Q.r, 10, 0.8, 20);   // cara quemada humeando
+  }
+  for (const o of RFX) {
+    if (o.t < 0 || o.k !== 'gzpulse') continue;   // pulso nuclear: onda lenta y gruesa que avanza
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy, R = o.R * rkOut(Math.min(1, f / 0.75)), al = f < 0.75 ? 1 : 1 - (f - 0.75) / 0.25;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.35 * al; g.fillStyle = 'rgba(251,146,60,.25)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }
+    for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.3 * al / k; g.strokeStyle = `rgb(${GZ_FIRE})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, Math.max(0, R - k * 34), 0, TAU); g.stroke(); }   // ondas que la siguen
+    g.restore();
+  }
+}
+function drawGodzillaAir(cx, cy) {
+  const g = ctx;
+  for (const Q of players) if (!Q.dead && Q.c.id === 'kaiju' && gzOf(Q) === 'mv' && Q.redMode > 0 && Math.random() < 0.5) { const a = Math.random() * TAU, d = rand(4, 26); rfx({ k: 'gzember', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: rand(-20, 20), vy: rand(-60, -20), drag: 0.4, life: rand(0.5, 0.9) }); }   // modo fuego: ascuas
+  for (const o of RFX) {
+    if (o.t < 0 || o.k.charCodeAt(0) !== 103 || o.k.charCodeAt(1) !== 122 || o.k === 'gzpulse') continue;   // solo las 'gz…'
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (o.k === 'gzblood') { g.save(); g.globalAlpha = f > 0.6 ? (1 - f) / 0.4 : 1; g.fillStyle = '#991b1b'; g.beginPath(); g.arc(x, y - (o.z || 0), o.s, 0, TAU); g.fill(); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(x - o.s * 0.3, y - (o.z || 0) - o.s * 0.3, o.s * 0.4, 0, TAU); g.fill(); g.restore(); }
+    else if (o.k === 'gzfire') { const s = o.s * (0.6 + f * 1.2); g.save(); if (o.smoke) { g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkSmokeSpr(), x - s, y - s, s * 2, s * 2); } else { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - f); g.drawImage(rkGlowSpr(f < 0.4 ? GZ_GOLD : GZ_FIRE), x - s, y - s, s * 2, s * 2); } g.restore(); }
+    else if (o.k === 'gzember') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(GZ_FIRE), x - 5, y - 5, 10, 10); g.fillStyle = '#fff7ed'; g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6); g.restore(); }
+    else if (o.k === 'gzheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bae6fd'; gmTwinkle(g, x, y - f * 12, 3); g.restore(); }
+    else if (o.k === 'gzclac') { g.save(); g.globalAlpha = 1 - f; g.font = '900 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0f172a'; g.strokeText('¡CLAC!', x, y - f * 10); g.fillStyle = '#e0f2fe'; g.fillText('¡CLAC!', x, y - f * 10); g.restore(); }
+    else if (o.k === 'gzbutt') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fecaca'; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 40 + f * 30, o.a - 0.6, o.a + 0.6); g.stroke(); g.restore(); }
+    else if (o.k === 'gzdorsal') {   // rayo dorsal morado, fino y largo
+      const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = 1 - f;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      for (const [w, a2, c] of [[9, 0.35, GZ_PURP], [3, 0.9, '245,208,254'], [1.2, 1, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); }
+      g.globalAlpha = al; g.drawImage(rkGlowSpr(GZ_PURP), ex - 14, ey - 14, 28, 28); g.restore();
+    } else if (o.k === 'gzmacro') {   // macroexplosión: destello, cúpula azul blanca, onda de choque y anillo de humo negro
+      const R = o.R, fl = Math.max(0, 1 - f * 6), dome = Math.min(1, f * 4) * (f < 0.5 ? 1 : Math.max(0, 1 - (f - 0.5) / 0.3)), wave = R * 1.6 * rkOut(Math.min(1, f / 0.55)), smoke = Math.min(1, f * 2.5) * (f > 0.6 ? (1 - f) / 0.4 : 1);
+      g.save();
+      g.globalAlpha = 0.75 * smoke; g.drawImage(rkSmokeSpr(), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);   // hongo visto desde arriba: humo negro
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = dome; g.drawImage(rkGlowSpr(GZ_BLUE), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8); g.drawImage(rkGlowSpr(GZ_W), x - R * 0.45, y - R * 0.45, R * 0.9, R * 0.9);
+      g.globalAlpha = fl; g.drawImage(rkGlowSpr(GZ_W), x - R * 1.6, y - R * 1.6, R * 3.2, R * 3.2);
+      const wa = f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45; g.globalAlpha = 0.8 * wa; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 10; g.beginPath(); g.arc(x, y, wave, 0, TAU); g.stroke(); g.globalAlpha = 0.4 * wa; g.lineWidth = 34; g.stroke();
+      g.restore();
+    }
+  }
+  g.globalAlpha = 1;
+}
