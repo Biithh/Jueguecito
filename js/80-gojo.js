@@ -107,6 +107,19 @@ function gjVoid(z, x, y) {
 }
 
 // ---------------------------------------------------------------- Púrpura hueco (evolución de la ulti)
+function gjPurpleKill() {   // lógica (anfitrión): mata al instante todo lo que toca; a un jefe le quita una de sus 3 fases (una vez)
+  for (const b of bullets) {
+    if (b.style !== 'gjpurple' || b.dead) continue;
+    const hit = b._gjHit || (b._gjHit = new Set());
+    for (const e of enemies) {
+      if (e.dead || hit.has(e) || d2(e.x, e.y, b.x, b.y) > (b.r + e.r) ** 2) continue;
+      hit.add(e);
+      if (e.type === 'jefe') { const ph = bossPhaseOf(e), to = ph === 1 ? e.maxHp * 0.66 : ph === 2 ? e.maxHp * 0.33 : 0; damageEnemy(e, Math.max(1, e.hp - to + 1), true); addText(e.x, e.y - e.r - 20, '¡FASE BORRADA!', '#f5d0fe', 18, true, 1.2); }
+      else damageEnemy(e, e.hp + 1, true);
+      rkGlow(e.x, e.y, e.r * 2.5, 0.25, GJ_V);
+    }
+  }
+}
 function gjPurpleStart(b) { const a = Math.atan2(b.vy, b.vx); for (const [s, c] of [[-1, GJ_R], [1, GJ_B]]) rkGlow(b.x + Math.cos(a + s * 1.4) * 40, b.y + Math.sin(a + s * 1.4) * 40, 50, 0.3, c); rkGlow(b.x, b.y, 160, 0.4, GJ_V); rfx({ k: 'gjtxt', x: b.x, y: b.y - 95, txt: '虚式「茈」', life: 1.4 }); }
 function gjPurpleTrail(b) { if (Math.random() < 0.6) kfx({ k: 'gjscar', x: b.x, y: b.y, r: b.r * 0.9, life: 3, a: Math.atan2(b.vy, b.vx) }); }
 function drawGjPurple(b, x, y, a) {

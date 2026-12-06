@@ -512,6 +512,7 @@ function updateCharExtras(dt) {
       }
     }
   }
+  if (id === 'infinito') gjPurpleKill();   // el Púrpura hueco borra lo que toca (80-gojo.js)
   if (id === 'infinito') {
     const max = P.infMax || 100;
     if (P.infHit > 0) P.infHit -= dt;
