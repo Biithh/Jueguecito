@@ -107,8 +107,7 @@ function useUlt() {
     // Alien X: un ser cósmico casi omnipotente. Congela todo, no le afecta nada y destroza la realidad a su alrededor
     if (P.alien < 0) { P.alien = Math.floor(Math.random() * ALIENS.length); }
     P.ultimate = 10 * (P.omniLong || 1); P.alienX = 1; P.axBang = 1; P.alienT = Math.max(P.alienT || 0, P.ultimate);
-    banner('¡ALIEN X!', 'Ultrapoderoso'); game.flash = 0.5; game.shake = 14;
-    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 900 - k * 180, t: 0, life: 0.8 + k * 0.15, color: k % 2 ? '#22c55e' : '#f8fafc' });
+    banner('¡ALIEN X!', 'Ultrapoderoso'); game.flash = 0.2; game.shake = 14;   // la onda de espacio estrellado la dibuja 89-omni.js
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 900 * 900) { stun(e, 2.5); damageEnemy(e, 60 * P.wDmg); }
     sfx('nuke'); sfx('jackpot');
   } else if (id === 'garras') {

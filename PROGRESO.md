@@ -18,7 +18,7 @@ tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit 
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
 3. [x] Peacemaker (`peacemaker`) — módulo nuevo `js/87-peacemaker.js` (06-12-2026). Pendiente de revisión del usuario.
-4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
+4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
    Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
 
@@ -432,6 +432,30 @@ GIFs: `progreso/embaucador/` (sal, labia, patada, ulti). Sin cambios de equilibr
 Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto genérico «Patada especial» de la C sigue
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
+
+### Omnichico — módulo propio (06-12-2026)
+Código: `js/89-omni.js` (prefijo `om`). La transformación y el fin del reloj se detectan por el cambio de `alien` (llega
+al invitado). Ganchos: `09-evoluciones.js` (sin el aro verde plano al transformarse; chispazos de Chispa; las supernovas
+de Alien X sin aros planos), `07-ultis.js` (Alien X sin los 4 aros y con el fogonazo blanco a 0,2 en vez de 0,5),
+`08-personajes2.js` (sin las partículas verdes al apagarse el reloj), `10-enemigos.js` (los láseres de Alien X estallan
+en estrellas, sin aro), `11-bucle.js` (`omBulletHit`), `14-aspecto.js` (golpes de cada alien con `omSlashFx`, bola de
+fuego de Llamarada, láseres de Circuito y Alien X, capas).
+GIFs: `progreso/omni/` (un GIF por alien con su transformación y su ataque, y `alien-x.gif`). Sin cambios de daño.
+Rendimiento: caso exigente (2 Omnichico en Alien X, 80 mobs) 25,3 → 36,1 ms (+10,8 ms; Rey Hielo +25 ms).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Transformación (destello verde, símbolo del reloj en el suelo, rayos, doble hélice de ADN que se cierra, motas del color del alien) | 4 | 8,5 |
+| Fin del reloj (destello rojo y símbolo que parpadea con pitidos; el reloj del chico parpadea en rojo mientras recarga) | 3 | 8 |
+| Presencia de cada alien (llamas de Llamarada, brillo de cristal de Diamante, estelas de Turbo al correr, estela fantasma de Espectro, pulso de Circuito, chispas de Chispa) | 4 | 7,5 |
+| Golpes: Turbo (cortes de aire y siluetas), Cuatrobrazos (cuatro puños con guante, onda y cascotes), Espectro (zarcillos de sombra con ojo), Enredadera (liana con espinas, hojas y chasquido), Fiera (tres zarpazos), Minúsculo y el chico (puñetazo con estrella) | 5 | 8 |
+| Disparos: bola de fuego de Llamarada (llamas que se mueven, chispas, estallido), láser verde de Circuito, rayo de Chispa con chispazos | 5 | 8 |
+| Alien X (charco de espacio con estrellas y constelación bajo los pies, onda de espacio estrellado al llegar con el símbolo, supernovas con un trozo de espacio, rayos y estrellas, láseres cósmicos) | 4 | 8,5 |
+
+Puntos débiles: son 10 aliens y no todos tienen el mismo cuidado (Diamante usa el cristal de Madeline; Enredadera,
+Fiera y Minúsculo no tienen presencia propia); no hay animación de cambio de forma del cuerpo, solo el destello; el
+destello tapa al alien un cuarto de segundo; los números de daño de Alien X tapan las supernovas; las chispas son solo
+del anfitrión (destellos, símbolo, onda y supernovas sí se ven en el invitado).
 
 ### Vegeta — módulo propio (06-12-2026)
 Código: `js/88-vegeta.js` (prefijo `vg`). Ganchos: `06-combate.js` (`vgBigBangCast` al lanzar el Big Bang),

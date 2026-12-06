@@ -361,7 +361,7 @@ function updateCharExtras(dt) {
   if (P.pbeamT > 0) { P.pbeamT -= dt; if (P.c.id === 'cazaespectros' && P.pLockE && !P.pLockE.dead) { P.pAng = Math.atan2(P.pLockE.y - P.y, P.pLockE.x - P.x); P.pEx = P.pLockE.x; P.pEy = P.pLockE.y; } }
   if (P.war > 0) { updateWar(dt); if (P.c.id === 'coloso') warCharge(dt); } else if (P.wch) P.wch = 0;
   if (P.c.id === 'omni') {
-    if (P.alien >= 0 && !(P.ultimate > 0)) { P.alienT -= dt; if (P.alienT <= 0) { P.alien = -1; P.omniCd = P.omniFast ? 0.5 : 6 / (P.omniRe || 1); addText(P.x, P.y - 44, 'El reloj se apaga…', '#86efac', 14, true, 1); burst(P.x, P.y, '#4ade80', 12, 160, 3); sfx('reload'); } }
+    if (P.alien >= 0 && !(P.ultimate > 0)) { P.alienT -= dt; if (P.alienT <= 0) { P.alien = -1; P.omniCd = P.omniFast ? 0.5 : 6 / (P.omniRe || 1); addText(P.x, P.y - 44, 'El reloj se apaga…', '#86efac', 14, true, 1); sfx('reload'); } }
     if (P.omniCd > 0) P.omniCd -= dt;
     if (P.ultimate > 0) { P.ultimate -= dt; if (P.alienX) alienXTick(dt); if (P.ultimate <= 0) { P.alienX = 0; addText(P.x, P.y - 50, 'Fin de Alien X', '#e2e8f0', 14, true, 1); } }
     if (P.alien >= 0 && ALIENS[P.alien].id === 'llama' && Math.random() < 0.3) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: 0, vy: -50, t: 0, life: 0.4, color: '#f97316', size: 3 });

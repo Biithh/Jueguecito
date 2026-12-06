@@ -823,14 +823,14 @@ function omniTransform() {
   P.alien = (P.alienN || 0) % ALIENS.length; P.alienN = P.alien + 1;
   P.alienT = Math.max(P.alienT || 0, 20 * (P.omniLong || 1) + (P.omniExtra || 0));
   const A = ALIENS[P.alien];
-  rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.4, color: '#4ade80' }); burst(P.x, P.y, '#4ade80', 16, 220, 4);
-  game.flash = Math.max(game.flash, 0.12); addText(P.x, P.y - 46, `¡${A.name}!`, A.col === '#1e3a8a' ? '#60a5fa' : A.col, 18, true, 0.9); sfx('magic');
+  // el destello verde con el símbolo del reloj lo dibuja 89-omni.js al cambiar P.alien
+  game.flash = Math.max(game.flash, 0.06); addText(P.x, P.y - 46, `¡${A.name}!`, A.col === '#1e3a8a' ? '#60a5fa' : A.col, 18, true, 0.9); sfx('magic');
 }
 function alienXTick(dt) {   // cada poco, un Big Bang sobre el grupo de enemigos más cercano; estrellas alrededor
   P.axBang -= dt;
   if (P.axBang <= 0) {
     P.axBang = 1.4; const e = nearestEnemy(P.x, P.y, 800);
-    if (e) { explosionAt(e.x, e.y, 260 * P.wDmg, 190, '#e0e7ff'); rings.push({ x: e.x, y: e.y, r: 0, max: 220, t: 0, life: 0.5, color: '#22c55e' }); for (let k = 0; k < 16; k++) { const a = Math.random() * TAU; particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, t: 0, life: 0.5, color: Math.random() < 0.5 ? '#f8fafc' : '#86efac', size: 4 }); } game.shake = Math.max(game.shake, 8); }
+    if (e) { const n0 = rings.length; explosionAt(e.x, e.y, 260 * P.wDmg, 190, '#e0e7ff'); rings.splice(n0, 1); omBang(e.x, e.y, 190); /* supernova (89-omni.js) */ for (let k = 0; k < 16; k++) { const a = Math.random() * TAU; particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, t: 0, life: 0.5, color: Math.random() < 0.5 ? '#f8fafc' : '#86efac', size: 4 }); } game.shake = Math.max(game.shake, 8); }
   }
   if (Math.random() < 0.6) { const a = Math.random() * TAU, d = 30 + Math.random() * 30; particles.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, vx: 0, vy: -20, t: 0, life: 0.6, color: Math.random() < 0.7 ? '#f8fafc' : '#86efac', size: 2 }); }
 }
@@ -858,7 +858,7 @@ function omniAttack() {
       if (!tgt) { const L = rayClip(P.x, P.y, P.angle, 200 * big); bolts.push({ pts: jagged(src.x, src.y, P.x + Math.cos(P.angle) * L, P.y + Math.sin(P.angle) * L, 7), t: 0, life: 0.08 }); }
       for (let k = 0; tgt && k < (ult ? 6 : 4); k++) {
         hit.add(tgt); damageEnemy(tgt, 6.5 * dm); tgt.slow = Math.max(tgt.slow || 0, 0.3); if (Math.random() < 0.06) stun(tgt, 0.25);
-        bolts.push({ pts: jagged(src.x, src.y, tgt.x, tgt.y, 7), t: 0, life: 0.08 });
+        bolts.push({ pts: jagged(src.x, src.y, tgt.x, tgt.y, 7), t: 0, life: 0.08 }); omChispaFx(src.x, src.y, tgt.x, tgt.y);
         src = tgt; let nx = null, nd = (160 * big) ** 2; for (const e of enemies) { if (e.dead || hit.has(e)) continue; const d = d2(e.x, e.y, src.x, src.y); if (d < nd) { nd = d; nx = e; } } tgt = nx;
       }
       if (Math.random() < 0.25) sfx('zap'); P.recoil = 0.3; break; }

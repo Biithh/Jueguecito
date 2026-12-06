@@ -19,6 +19,7 @@ function onHit(e, base, dx, dy, knock, extra) {
     if (extra.pull && e.type !== 'jefe') { const a = Math.atan2(e.y - P.y, e.x - P.x); e.x = P.x + Math.cos(a) * (P.r + e.r + 8); e.y = P.y + Math.sin(a) * (P.r + e.r + 8); stun(e, 1.2); }
     if (extra.boom) {
       if (extra.style === 'hadou' && P.c.id === 'vegeta') { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', true); rings.splice(n, 1); vgBigBangBoom(extra.x, extra.y, extra.boom.r, P.ssjBlue); }   // Big Bang (88-vegeta.js)
+      else if (P.c.id === 'omni' && P.alienX) { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts); rings.splice(n, 1); omPop(extra.x, extra.y, extra.boom.r); }   // láser de Alien X (89-omni.js)
       else explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts);
       if (extra.boom.pillar) firePillar(extra.x, extra.y);
       if (extra.boom.cuts) {   // estallido lleno de cortes

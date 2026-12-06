@@ -1619,6 +1619,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'escudera') { brFlailFx(s, x, y, f); ctx.restore(); return; }
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
+  { const own = s.o || P; if (own && own.c && own.c.id === 'omni' && (s.fx || s.style === 'punch') && omSlashFx(s, x, y, f)) { ctx.restore(); return; } }   // golpes de cada alien (89-omni.js)
   { const fx = slashFx(s); if (fx && drawWeapFx(fx, s, x, y, f)) { ctx.restore(); return; } }
   if (s.style === 'blade' || s.style === 'saw') {
     const prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog);
@@ -1875,6 +1876,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'gem': drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
     case 'laser': {
+      if (P && P.c.id === 'omni') { drawOmLaser(b, x, y, a, b.r > 6); break; }   // Circuito y Alien X (89-omni.js)
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * (b.r > 6 ? 60 : 26), y - Math.sin(a) * (b.r > 6 ? 60 : 26)); ctx.lineTo(x, y); ctx.stroke();
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
@@ -2141,6 +2143,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); if (Math.random() < 0.4) particles.push({ x: b.x, y: b.y, vx: rand(-30, 30), vy: rand(-50, -10), t: 0, life: 0.35, color: '#4ade80', size: 3 }); break;
     }
     case 'fireball': {
+      if (P && P.c.id === 'omni') { drawOmFire(b, x, y, a); break; }   // Llamarada (89-omni.js)
       const wob = Math.sin(game.t * 30 + b.x * 0.05) * 3;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(249,115,22,.5)'; circle(x - Math.cos(a) * 8, y - Math.sin(a) * 8 + wob * 0.5, b.r * 0.9); ctx.fill();
@@ -2237,7 +2240,8 @@ function render() {
   drawBolaGround(cx, cy);   // Bola Demoledora: surcos
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
   drawPmGround(cx, cy);
-  drawVgGround(cx, cy);   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
+  drawVgGround(cx, cy);
+  drawOmGround(cx, cy);   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
   drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
   drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
@@ -2401,7 +2405,8 @@ function render() {
   drawGolemAir(cx, cy);   // Gólem: rocas volando, rayos de las grietas
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
   drawPmAir(cx, cy);
-  drawVgAir(cx, cy);   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
+  drawVgAir(cx, cy);
+  drawOmAir(cx, cy);   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
   drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión
   drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles
