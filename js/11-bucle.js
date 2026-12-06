@@ -315,6 +315,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'tracer' && P.c.id === 'peacemaker') pmBulletHit(b, e);
         if (b.style === 'ki' && P.c.id === 'vegeta') vgKiHit(b, e);
         if (P.c.id === 'omni') omBulletHit(b, e);
+        if (b.style === 'tnail' && P.c.id === 'tusk') tkNailHit(b, e);
         if ((b.style === 'optic' || b.style === 'laser') && P.c.id === 'visor') vsHit(b, e);
         if (b.style === 'spear' && P.c.id === 'espina') esHit(b, e);
         if (b.style === 'ink' && P.c.id === 'tinta') tnHit(b, e);

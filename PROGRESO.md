@@ -18,7 +18,7 @@ tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit 
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
 3. [x] Peacemaker (`peacemaker`) — módulo nuevo `js/87-peacemaker.js` (06-12-2026). Pendiente de revisión del usuario.
-4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
+4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [x] Tusk (`js/90-tusk.js`, pendiente de revisión), [ ] Speed Blaster, [ ] Enten.
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
    Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
 
@@ -432,6 +432,27 @@ GIFs: `progreso/embaucador/` (sal, labia, patada, ulti). Sin cambios de equilibr
 Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto genérico «Patada especial» de la C sigue
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
+
+### Tusk — módulo propio (06-12-2026)
+Código: `js/90-tusk.js` (prefijo `tk`), con la **espiral áurea** como motivo común. Ganchos: `14-aspecto.js` (uñas propias
+y capas), `13-mapas.js` (agujero `thole` propio), `11-bucle.js` (`tkNailHit`), `08-personajes2.js` (sin aros planos al
+subir de acto, al saltar por el agujero ni en el ACT 4; fogonazos blancos más suaves). El acto nuevo y el ACT 4 se
+detectan por el cambio de `act` e `inf4` (llegan al invitado).
+GIFs: `progreso/tusk/` (acto1…acto4 con ataque y habilidad, rotacion-dorada, act4-rotacion-infinita). Sin cambios de daño.
+Rendimiento: caso exigente (2 Tusk, 80 mobs, las dos ultis) 26,5 → 28,7 ms (+2,2 ms).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Uñas (peonza que gira con anillo de rotación, estela en hélice, halo; doradas con espiral áurea en el ACT 4; chispa en el dedo al disparar; taladro en espiral al dar) | 6 | 8,5 |
+| Ráfaga de 10 uñas (habilidad) | 6 | 8 |
+| Agujeros (pozo negro con tierra removida, borde irregular, espiral que gira dentro, estrellas alrededor, tierra que salta) | 6 | 8 |
+| Salto por el agujero (ACT 3: espiral que se traga a Johnny y lo escupe, rastro rosa) | 4 | 8 |
+| Subir de acto (espiral áurea que se abre y gira, estrellas) | 4 | 8,5 |
+| Rotación dorada y ACT 4 (espirales doradas que giran a su alrededor, ráfaga de puños del espíritu con destellos, «ORA») | 5 | 8,5 |
+
+Puntos débiles: los agujeros quedan debajo del mob que persiguen y se ven a medias; la uña dorada grande de la ulti
+(actos 1-3) sale de la pantalla muy deprisa; los puños del ACT 4 son pequeños; falta el caballo galopando con polvo;
+las chispas son solo del anfitrión.
 
 ### Omnichico — módulo propio (06-12-2026)
 Código: `js/89-omni.js` (prefijo `om`). La transformación y el fin del reloj se detectan por el cambio de `alien` (llega

@@ -1934,6 +1934,7 @@ function drawBullet(b, cx, cy) {
     case 'cbwave': drawCbWave(b, x, y, a); break;
     case 'ibomb': { ctx.fillStyle = '#111827'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fde047'; circle(x + b.r * 0.6, y - b.r * 0.8, 2 + Math.random() * 1.5); ctx.fill(); break; }
     case 'tnail': {   // uña que gira como una bala (dorada en la rotación)
+      if (P && P.c.id === 'tusk') { drawTkNail(b, x, y, a); break; }   // 90-tusk.js
       const R = b.r * (b.gold ? 1.3 : 1.6), sp = game.t * 60;
       if (b.gold || b.tusk >= 4) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(253,224,71,.35)'; circle(x, y, R * 2); ctx.fill(); ctx.strokeStyle = 'rgba(253,224,71,.5)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, R * (1.3 + k * 0.35), sp + k * 2, sp + k * 2 + 2.2); ctx.stroke(); } ctx.restore(); }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; ctx.fillRect(-R * 3, -R * 0.3, R * 2.4, R * 0.6); ctx.globalAlpha = 1;
@@ -2241,7 +2242,8 @@ function render() {
   drawCaballauraGround(cx, cy);   // Caballaura: pose, corro de llamas de la ulti
   drawPmGround(cx, cy);
   drawVgGround(cx, cy);
-  drawOmGround(cx, cy);   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
+  drawOmGround(cx, cy);
+  drawTkGround(cx, cy);   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
   drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
   drawIronGround(cx, cy);   // Armadura: suelo quemado por el unirrayo
@@ -2406,7 +2408,8 @@ function render() {
   drawCaballauraAir(cx, cy);   // Caballaura: herraduras, flashes, textos de aura
   drawPmAir(cx, cy);
   drawVgAir(cx, cy);
-  drawOmAir(cx, cy);   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
+  drawOmAir(cx, cy);
+  drawTkAir(cx, cy);   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
   drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión
   drawIronAir(cx, cy);   // Armadura: anillos de los repulsores, humo de los misiles

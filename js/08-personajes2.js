@@ -622,7 +622,7 @@ function tuskKill() {
   P.tuskKills = (P.tuskKills || 0) + 1; const a = tuskAct();
   if (a > (P.act || 1)) {
     P.act = a; banner(`¡Tusk ACT ${a}!`, ['', '', 'Las uñas dejan agujeros que persiguen', 'Puedes dispararte a través del agujero', 'Rotación infinita desbloqueada'][a]);
-    for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 160 - k * 40, t: 0, life: 0.6, color: k % 2 ? '#fbcfe8' : '#f472b6' }); game.flash = 0.2; sfx('jackpot');
+    game.flash = 0.12; sfx('jackpot');   // la espiral del acto la dibuja 90-tusk.js
   }
 }
 function tuskNail(a, opt) {
@@ -647,10 +647,10 @@ function tuskAbility() {
   if (act >= 3) {   // se dispara a sí mismo a través del agujero
     const m = mouseWorld(), dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy) || 1, L = Math.min(380, d);
     let tx = P.x + dx / d * L, ty = P.y + dy / d * L; for (let k = 0; k < 20 && obstacleAt(tx, ty); k++) { tx -= dx / d * 18; ty -= dy / d * 18; }
-    spawnHole(P.x, P.y, act); burst(P.x, P.y, '#f472b6', 14, 200, 3);
+    spawnHole(P.x, P.y, act); const sx = P.x, sy = P.y;
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.8);
     for (let k = 0; k < 3; k++) spawnHole(P.x + rand(-20, 20), P.y + rand(-20, 20), act);
-    rings.push({ x: P.x, y: P.y, r: 0, max: 90, t: 0, life: 0.4, color: '#f472b6' }); sfx('dash');
+    tkWarpFx(sx, sy, P.x, P.y); sfx('dash');
   }
   const n = 10; for (let k = 0; k < n; k++) tuskNail(P.angle + (k - (n - 1) / 2) * 0.09);
   P.ammo = magSize(); P.reloading = false; P.recoil = 1; sfx('throw');
@@ -661,9 +661,9 @@ function tuskUlt() {
     bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 700, 130 * P.wDmg * (1 + act * 0.15), { life: 1.6, hitsLeft: 999, r: 18, color: '#fde047', knock: 40, style: 'tnail', gold: 1, tusk: act >= 2 ? act : 0, endBoom: { r: 140, dmg: 120 } });
     banner('¡Rotación dorada!', ''); game.shake = 10; sfx('beam', 0.6);
   } else {
-    P.inf4 = 6; P.oraT = 0; banner('¡TUSK ACT 4!', 'Rotación infinita'); game.flash = 0.35; game.shake = 16;
+    P.inf4 = 6; P.oraT = 0; banner('¡TUSK ACT 4!', 'Rotación infinita'); game.flash = 0.2; game.shake = 16;
     bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 560, 220 * P.wDmg, { life: 6, hitsLeft: 9999, r: 14, color: '#fde047', knock: 30, style: 'tnail', gold: 1, infinite: 1, homing: 9, tusk: 4 });
-    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 400 - k * 80, t: 0, life: 0.7, color: k % 2 ? '#fde047' : '#f472b6' }); sfx('nuke'); sfx('jackpot');
+    sfx('nuke'); sfx('jackpot');   // las espirales doradas las dibuja 90-tusk.js
   }
 }
 function tuskTick(dt) {
