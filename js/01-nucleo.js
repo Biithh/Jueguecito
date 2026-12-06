@@ -243,6 +243,7 @@ function sfx(type, arg) {
         case 'chatgpt': for (let i = 0; i < 10; i++) T('square', 600 + (i % 3) * 200, 600 + (i % 3) * 200, 0.05, 0.02, i * 0.07, 3000); break;   // tecleo
         case 'doraemon': [523, 659, 784, 1047].forEach((f, i) => T('triangle', f, f, 0.16, 0.05, i * 0.09)); break;   // ¡tachán! del bolsillo
         case 'grok': T('sawtooth', 55, 110, 1.4, 0.05, 0, 500); for (let i = 0; i < 8; i++) T('square', 1200 + (i % 4) * 300, 1200 + (i % 4) * 300, 0.04, 0.025, 0.3 + i * 0.08, 4000); N(0.5, 0.06, 'lowpass', 400, 0.45); break;   // arranque de servidores y golpe al caer
+        case 'gemini': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => T('sine', f, f, 0.5, 0.035, i * 0.11)); T('triangle', 2093, 2093, 1.2, 0.03, 0.75); N(0.4, 0.05, 'highpass', 6000, 1.8); break;   // estrellas que se encienden y estallido
         case 'duo': T('square', 880, 660, 0.15, 0.05); T('square', 990, 1320, 0.25, 0.05, 0.18); break;   // ¡ding!
         case 'vegeta': T('sawtooth', 120, 600, 1.0, 0.05, 0, 1500); N(1.0, 0.1, 'bandpass', 1200, 0.2); break;
         case 'mecamaru': T('square', 110, 220, 1.2, 0.06, 0, 900); for (let i = 0; i < 4; i++) N(0.1, 0.06, 'lowpass', 600, 0.3 + i * 0.2); break;

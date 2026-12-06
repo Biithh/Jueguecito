@@ -278,6 +278,8 @@ Object.assign(EVO, {
   chatgpt: { sec: ['Generar imagen', 7, 'Generas una imagen gigante que explota donde apuntas.', () => { const p = H.aim(380); gtImageFx(p); later(0.45, () => H.boom(p, 150, 90, '#10a37f')); }], ab: ['Respuesta larga', 'La alucinación va con una ráfaga de 10 disparos.', () => H.volley(10, 10, '#6ee7b7', 'plasma', 1.2, 800)] },
   grok: { sec: ['Respuesta sarcástica', 8, 'Contestas con sarcasmo: los de delante reciben 25 de daño y quedan aturdidos 1,5 s.', () => AIX.grok.sec()], ab: ['Hilo', 'Sale otra publicación viral hacia atrás.', () => AIX.grok.abEvo()],
     ult: ['Modo divertido', 'Las torres de Colossus disparan el doble de rápido.', () => AIX.grok.ultEvo()] },
+  gemini: { sec: ['Nano Banana', 7, 'Lanzas un plátano generado que estalla en píxeles (80 de daño en área).', () => AIX.gemini.sec()], ab: ['Gemelos', 'Al teletransportarte dejas una gemela que estalla al segundo (70 de daño).', () => AIX.gemini.abEvo()],
+    ult: ['Pensamiento profundo', 'La constelación estalla una segunda vez.', () => AIX.gemini.ultEvo()] },
   duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },
   vegeta: { sec: ['Galick Ho', 7, 'Un rayo morado rápido.', () => quickBeam('purple', 1.2, 1.4, 1.2)], ab: ['Orgullo herido', 'El Big Bang te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
   mecamaru: { sec: ['Rayo de los ojos', 6, 'Disparas un rayo rojo por los ojos.', () => quickBeam('red', 0.8, 0.6, 1.2, true)], ab: ['Blindaje', 'Llamar a un robot te protege 1,5 s.', () => H.shield(1.5)] },

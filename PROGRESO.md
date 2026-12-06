@@ -433,6 +433,34 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Gemini — personaje nuevo (06-12-2026)
+`98-gemini.js`. Todo va de dos en dos (Géminis = gemelos) con el destello de 4 puntas y el degradado de la marca:
+- **Ficha**: moneda azul noche con el destello en degradado que late; una mano azul y otra rosa.
+- **Básico** (14 de daño, 4 por segundo): dos chispas (azul y rosa) que se trenzan en hélice con estela; al impactar, destello
+  de 4 puntas que gira.
+- **Habilidad «Destello»** (6 s): estalla un destello al salir (45 de daño), te teletransportas dejando un rastro de destellitos
+  y estalla otro al llegar.
+- **C «Nano Banana»** (7 s): sale una cajita de «prompt» que se escribe sola («Un plátano que explota») y lanzas un plátano que
+  gira y estalla en píxeles de colores (80 de daño en área).
+- **Ulti «Constelación de Géminis»** (3,2 s): cae un cielo nocturno con estrellas que titilan, aparece una estrella sobre cada
+  uno de los 7 mobs más cercanos, se unen con líneas azul y rosa por las que corre la energía, y a los 1,8 s la constelación
+  estalla por sus líneas (120 de daño) y por sus estrellas (60), con un destello gigante en el centro.
+- Evoluciones: «Gemelos» (gemela que estalla al segundo), «Pensamiento profundo» (la constelación estalla dos veces) y la C.
+  Legendaria «Gemini Ultra» (12 estrellas y +50 % de daño en las líneas). Mejoras: Contexto de un millón, Multimodal y Flash.
+GIFs: `progreso/gemini/rondas/r1`, `r2` (r2: destellos aditivos en vez de planos). Rendimiento (exigente): +9,2 ms.
+
+| Subapartado | Nota |
+|---|---|
+| Ficha | 7,5 |
+| Básico e impacto | 8 |
+| Destello | 7,5 |
+| Nano Banana | 8 |
+| Constelación de Géminis | 8,5 |
+
+Puntos débiles: los mobs se mueven y la constelación se queda donde estaban al lanzarla (a propósito, pero puede fallar a
+mobs rápidos); los números de daño tapan las estrellas del centro; el destello del teletransporte es grande y tapa un
+instante; sin voz; no probado en móvil. Daños propuestos por mí: revisar el equilibrio jugando.
+
 ### Grok — personaje nuevo (06-12-2026)
 Pedido por el usuario (IA nuevas, todas épicas). `96-ias.js` (registro común para las IA nuevas) y `97-grok.js`:
 - **Ficha**: moneda negra con el logo de Grok (anillo roto cruzado por una barra), brillo arriba a la izquierda, manos blancas.
