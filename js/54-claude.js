@@ -20,13 +20,17 @@ function clCard(g, x, y, w, title, icon, al, sc) {   // tarjeta crema de la inte
 
 // ---------------------------------------------------------------- chispas (básico)
 function drawClSpark(b, x, y) {
-  const g = ctx, r = b.r || 6, rot = game.t * 5 + (b._cl || (b._cl = Math.random() * 6));
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(CL_O), x - r * 3, y - r * 3, r * 6, r * 6); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  clStar(g, x, y, r * 1.7, rot, '#d97757', 2.4); g.fillStyle = '#f5f0e8'; g.beginPath(); g.arc(x, y, r * 0.35, 0, TAU); g.fill();
+  const g = ctx, r = b.r || 6, rot = game.t * 5 + (b._cl || (b._cl = Math.random() * 6)), sp = Math.hypot(b.vx || 0, b.vy || 0) || 1, ux = (b.vx || 0) / sp, uy = (b.vy || 0) / sp;
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 1; i <= 4; i++) { const d = i * r * 1.6, s = r * (2.4 - i * 0.4); g.globalAlpha = 0.42 - i * 0.08; g.drawImage(rkGlowSpr(CL_O), x - ux * d - s, y - uy * d - s, s * 2, s * 2); }   // estela
+  g.globalAlpha = 0.65; g.drawImage(rkGlowSpr(CL_O), x - r * 3.4, y - r * 3.4, r * 6.8, r * 6.8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  clStar(g, x, y, r * 1.8, rot, '#d97757', 2.6); clStar(g, x, y, r * 1.0, rot, '#fde7d8', 1.4); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * 0.38, 0, TAU); g.fill();
   if (Math.random() < 0.4) rfx({ k: 'cldot', x: b.x, y: b.y, life: 0.35, s: rand(1.2, 2.2) });
 }
 function clHit(b, e) {   // el asterisco florece sobre el mob y suelta chispitas
-  rkGlow(e.x, e.y, 34, 0.14, CL_O); rfx({ k: 'clbloom', x: e.x, y: e.y, life: 0.32, R: e.r + 10, rot: Math.random() * TAU }); rkSparks(e.x, e.y, 3, 200, CL_O, Math.atan2(b.vy, b.vx), 0.9);
+  const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 46, 0.16, CL_O); rkGlow(e.x, e.y, 18, 0.1, CL_C);
+  rfx({ k: 'clbloom', x: e.x, y: e.y, life: 0.36, R: e.r + 18, rot: Math.random() * TAU }); rkRing(e.x, e.y, 4, e.r + 16, 0.22, 2.5, CL_C, 0);
+  rkSparks(e.x, e.y, 5, 240, CL_O, a, 1.1); for (let i = 0; i < 3; i++) { const b2 = a + rand(-1, 1), v = rand(60, 140); rfx({ k: 'cldot', x: e.x, y: e.y, vx: Math.cos(b2) * v, vy: Math.sin(b2) * v, drag: 0.05, life: 0.5, s: rand(1.6, 2.6) }); }
 }
 
 // ---------------------------------------------------------------- herramientas (habilidad)
@@ -45,18 +49,33 @@ function clToolFx(Q, k) {
 function clPlanFx(Q) { rfx({ k: 'clplan', x: Q.x, y: Q.y, o: Q, life: 2.2 }); rkGlow(Q.x, Q.y, 70, 0.25, CL_O); }
 
 // ---------------------------------------------------------------- Pensamiento extendido (ulti)
+const CL_RING_TXT = 'Pensando paso a paso… ¿cuántos enemigos hay? Muchos. El equipo necesita más daño y curarse. Plan: concentrar el fuego, no dejar caer a nadie. ';
 const CL_THOUGHTS = ['Hmm…', 'Pensando…', 'Paso 1', 'Considerando', 'Quizá…', 'Paso 2', 'Comprobando', '¡Ya está!'];
 function clThinkFx(Q, cx, cy) {
   const st = Q._cl || (Q._cl = {}), on = Q.think > 0, g = ctx, t = game.t;
-  if (on && !st.on) { st.on = t; st.n = 0; rkGlow(Q.x, Q.y, 220, 0.5, CL_O); rkRing(Q.x, Q.y, 10, 340, 0.7, 10, CL_O, 6); rkRing(Q.x, Q.y, 10, 220, 0.5, 4, CL_C, 0); game.shake = Math.max(game.shake, 6); }
-  if (!on) { if (st.on) { st.on = 0; rkGlow(Q.x, Q.y, 120, 0.3, CL_C); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.5, R: 90, rot: 0 }); } return; }
+  if (on && !st.on) { st.on = t; st.n = 0; rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.7, R: 330, rot: 0 }); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.5, R: 160, rot: 0.26 }); rkGlow(Q.x, Q.y, 220, 0.5, CL_O); rkRing(Q.x, Q.y, 10, 340, 0.7, 10, CL_O, 6); rkRing(Q.x, Q.y, 10, 220, 0.5, 4, CL_C, 0); game.shake = Math.max(game.shake, 6); }
+  if (!on) { if (st.on) { st.on = 0; rkGlow(Q.x, Q.y, 160, 0.35, CL_C); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.6, R: 140, rot: 0 }); rkRing(Q.x, Q.y, 20, 350, 0.5, 5, CL_O, 0); rfx({ k: 'cldone', x: Q.x, y: Q.y, o: Q, life: 1.4 }); } return; }
   const k = Math.min(1, (t - st.on) / 0.5) * Math.min(1, Q.think / 0.6), x = Q.x - cx, y = Q.y - cy, R = 350;
-  // mandala en el suelo: asterisco gigante que gira despacio, círculos finos y marcas
-  g.globalAlpha = 0.16 * k; g.fillStyle = `rgb(${CL_O})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; clStar(g, x, y, R * 0.8, t * 0.15, `rgb(${CL_O})`, 6);
-  g.globalAlpha = 0.22 * k; clStar(g, x, y, R * 0.45, -t * 0.3, `rgb(${CL_C})`, 3);
-  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.5 * k; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
-  g.setLineDash([4, 10]); g.lineDashOffset = -t * 30; g.beginPath(); g.arc(x, y, R * 0.92, 0, TAU); g.stroke(); g.setLineDash([]);
+  // mandala en el suelo: asterisco gigante que gira despacio (fino, para no tapar a los mobs), borde y texto que se va escribiendo en corro
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.2 * k; clStar(g, x, y, R * 0.8, t * 0.15, `rgb(${CL_O})`, 4);
+  g.globalAlpha = 0.16 * k; clStar(g, x, y, R * 0.42, -t * 0.3, `rgb(${CL_C})`, 2.5);
+  for (let i = 0; i < 12; i++) {   // pulsos de luz que corren por los rayos hacia fuera
+    const a = i * TAU / 12 + t * 0.15, q = (t * 0.9 + i * 0.37) % 1, L = R * 0.8 * CL_RAYS[i] * q, s = 16 * (1 - q) + 6;
+    g.globalAlpha = 0.5 * k * (1 - q); g.drawImage(rkGlowSpr(CL_O), x + Math.cos(a) * L - s, y + Math.sin(a) * L - s, s * 2, s * 2);
+  }
+  g.drawImage(rkGlowSpr(CL_O), x - 70, y - 70, 140, 140);
+  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.55 * k; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.globalAlpha = 0.3 * k; g.lineWidth = 10; g.beginPath(); g.arc(x, y, R - 5, 0, TAU); g.stroke();
+  g.globalCompositeOperation = 'source-over';
+  { // el razonamiento se escribe letra a letra alrededor del borde, como el bloque «Pensando» de la app
+    const txt = CL_RING_TXT, n = Math.min(txt.length, Math.floor((t - st.on) * 26)), rr = R * 0.46, step = 0.058, a0 = -Math.PI / 2 + t * 0.08;
+    g.font = 'italic 700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = `rgba(253,231,216,${0.85 * k})`;
+    for (let i = 0; i < n; i++) { const a = a0 + i * step; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, 0); g.restore(); }
+    if (n < txt.length && Math.floor(t * 4) % 2) { const a = a0 + n * step; g.fillStyle = `rgb(${CL_O})`; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); g.rotate(a + Math.PI / 2); g.fillRect(-1, -6, 2.5, 12); g.restore(); }
+    g.textBaseline = 'alphabetic';
+  }
+  g.globalCompositeOperation = 'lighter';
   const pulse = (t * 2) % 1; g.globalAlpha = 0.45 * k * (1 - pulse); g.strokeStyle = `rgb(${CL_C})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * pulse, 0, TAU); g.stroke();   // la cura de cada medio segundo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (t - (st.last || 0) > 0.7) { st.last = t; const a = Math.random() * TAU, d = rand(60, R * 0.8); rfx({ k: 'clthought', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 1.8, s: CL_THOUGHTS[st.n++ % CL_THOUGHTS.length] }); }
@@ -110,6 +129,10 @@ function drawClaudeAir(cx, cy) {
       g.font = '800 9px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#9a3412'; g.fillText('Plan', -40, -12);
       const items = ['Analizar', 'Atacar', 'Ganar']; items.forEach((s, i) => { const yy = -1 + i * 10, done = f > 0.2 + i * 0.18; g.strokeStyle = '#9a3412'; g.strokeRect(-40, yy - 6, 7, 7); if (done) { g.strokeStyle = '#16a34a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-39, yy - 3); g.lineTo(-37, yy); g.lineTo(-33, yy - 6); g.stroke(); g.lineWidth = 1; } g.fillStyle = done ? '#78716c' : '#3d2b1f'; g.font = '600 8px Segoe UI, sans-serif'; g.fillText(s, -29, yy); });
       g.restore(); g.globalAlpha = 1;
+    }
+    else if (o.k === 'cldone') {   // al acabar de pensar: tarjeta «¡Ya está!» con el visto
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 64 - f * 10, sc = rkBack(Math.min(1, f * 6)), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
+      clCard(g, x, y, 82, '¡Ya está!', '✓', al, sc * 1.15);
     }
     else if (o.k === 'clthought') {   // pensamiento que sube y se desvanece
       const x = o.x - cx, y = o.y - cy - f * 30, al = Math.min(1, f * 5, (1 - f) * 2.5); g.globalAlpha = al * 0.9; g.font = 'italic 600 10px Segoe UI, sans-serif'; const w = g.measureText(o.s).width + 12;

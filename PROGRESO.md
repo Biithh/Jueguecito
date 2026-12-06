@@ -433,6 +433,32 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Claude y ChatGPT — 2.ª pasada (06-12-2026)
+Pedido por el usuario. Cambios pequeños sobre lo que ya había (los módulos estaban bien encaminados):
+- **Claude** (`54-claude.js`): las chispas llevan estela, doble asterisco y núcleo blanco; al impactar florece un
+  asterisco más grande con anillo crema, chispas y motas. La ulti ya **no tiñe la pantalla de rojo** (se quitó el disco
+  relleno): el asterisco gigante es más fino, unos pulsos de luz corren por sus rayos, el razonamiento se escribe letra a
+  letra en corro con cursor («Pensando paso a paso…»), arranca con un asterisco que florece en toda la zona y al acabar
+  sale la tarjeta «¡Ya está!» con el visto.
+- **ChatGPT** (`55-chatgpt.js`): los tokens son algo más grandes y legibles, con estela; al impactar el token se rompe
+  en sus letras, con anillo y destello. En el Modo voz la esfera es más grande y salen **subtítulos** de lo que dice
+  («¡Hola! ¿En qué te ayudo?», «Déjame pensar…») que se escriben solos.
+Habilidades y C sin tocar. Sin cambios de daño.
+GIFs: `progreso/claude/rondas/r0` (antes), `r1`, `r2`; `progreso/chatgpt/rondas/r0`, `r1`.
+Rendimiento (caso exigente, 2 a la vez con la ulti, 80 mobs): Claude +7,1 ms, ChatGPT +4,8 ms.
+
+| Subapartado | Antes | Ahora |
+|---|---|---|
+| Claude: chispas e impacto | 6 | 7,5 |
+| Claude: ulti | 6,5 (tapaba con rojo) | 8 |
+| ChatGPT: tokens e impacto | 6 | 7,5 |
+| ChatGPT: Modo voz | 7,5 | 8 |
+| Habilidades y C de los dos | 7,5 | 7,5 (sin tocar) |
+
+Puntos débiles: el texto en corro de Claude es tenue y con muchos mobs encima casi no se lee; los rayos del asterisco
+siguen cruzando a los mobs; los subtítulos de ChatGPT quedan tapados por los números de daño cuando hay muchos mobs;
+las fichas siguen siendo los logos en una moneda, sin hombros ni manos; no probado en pantalla de móvil.
+
 ### Titán / Invincible — 2.ª pasada (06-12-2026)
 Pedido por el usuario («mejora a invencible»; confirmó que es Titán). Módulo nuevo `95-invencible.js`:
 - **Ficha nueva**: traje amarillo, hombros y guantes azules con volumen, antifaz azul que envuelve los ojos con las

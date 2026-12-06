@@ -6,18 +6,23 @@
 // pueden cometer errores. Solo visual (motor RFX).
 
 const GT_T = '16,163,127', GT_M = '110,231,183', GT_B = '96,165,250', GT_W = '240,249,255';
+const GT_SAY = ['¡Hola! ¿En qué te ayudo?', 'Buena pregunta.', 'Déjame pensar…', '¡Claro que sí!', 'Aquí tienes:', 'Mmm, interesante.', '¿Algo más?'];
 const GT_TOK = ['la', 'de', 'que', 'en', '¡Claro!', 'y', 'por', 'es', 'un', 'sin', 'más', '…', 'Aquí', 'tiene'];
 let gtTokN = 0;
 
 // ---------------------------------------------------------------- ráfagas de tokens (básico)
 function drawGptTok(b, x, y, a) {
   const g = ctx; if (b._gt === undefined) b._gt = GT_TOK[gtTokN++ % GT_TOK.length];
-  g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(GT_T), -26, -6, 30, 12); g.globalCompositeOperation = 'source-over'; g.restore();
-  g.globalAlpha = 1; g.font = '700 9px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(b._gt).width + 6;
-  g.fillStyle = 'rgba(15,23,42,.85)'; dyRR(g, x - w / 2, y - 6, w, 12, 4); g.fill(); g.strokeStyle = `rgb(${GT_T})`; g.lineWidth = 1; g.stroke();
+  g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7; g.drawImage(rkGlowSpr(GT_T), -40, -8, 48, 16);
+  g.globalAlpha = 0.55; g.strokeStyle = `rgb(${GT_M})`; g.lineWidth = 2; g.beginPath(); g.moveTo(-34, 0); g.lineTo(-8, 0); g.stroke(); g.globalCompositeOperation = 'source-over'; g.restore();   // estela
+  g.globalAlpha = 1; g.font = '800 10px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(b._gt).width + 8;
+  g.fillStyle = 'rgba(15,23,42,.92)'; dyRR(g, x - w / 2, y - 7, w, 14, 5); g.fill(); g.strokeStyle = `rgb(${GT_M})`; g.lineWidth = 1.3; g.stroke();
   g.fillStyle = '#f8fafc'; g.fillText(b._gt, x, y + 0.5); g.textBaseline = 'alphabetic';
 }
-function gtHit(b, e) { rkSparks(e.x, e.y, 2, 180, GT_M, Math.atan2(b.vy, b.vx), 0.8); rfx({ k: 'gtcur', x: e.x + rand(-6, 6), y: e.y - e.r - 2, life: 0.3 }); rkRing(e.x, e.y, 2, e.r + 8, 0.16, 2, GT_M, 0); }
+function gtHit(b, e) {   // el token se rompe en letras sueltas y deja el cursor parpadeando
+  const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 26, 0.1, GT_M); rkSparks(e.x, e.y, 3, 200, GT_M, a, 0.9); rfx({ k: 'gtcur', x: e.x + rand(-6, 6), y: e.y - e.r - 2, life: 0.3 }); rkRing(e.x, e.y, 3, e.r + 12, 0.18, 2.5, GT_M, 0);
+  const w = b._gt || 'a'; for (let i = 0; i < Math.min(3, w.length); i++) { const c = a + rand(-1.1, 1.1), v = rand(70, 150); rfx({ k: 'gtch', x: e.x, y: e.y, vx: Math.cos(c) * v, vy: Math.sin(c) * v, drag: 0.08, life: rand(0.35, 0.55), s: w[i], vr: rand(-6, 6) }); }
+}
 
 // ---------------------------------------------------------------- alucinaciones (habilidad)
 function gtHalluFx(Q) {   // al inventárselas: destello, «?» y franjas de interferencia en cada copia
@@ -45,10 +50,11 @@ function gtImageBoom(x, y) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; 
 // ---------------------------------------------------------------- Modo voz (ulti): la esfera azul que respira y ondas de sonido
 function gtVoiceFx(Q, cx, cy) {
   const st = Q._gt || (Q._gt = {}), on = Q.voice > 0, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy;
-  if (on && !st.on) { st.on = t; rkGlow(Q.x, Q.y, 200, 0.5, GT_B); rkRing(Q.x, Q.y, 10, 260, 0.6, 8, GT_W, 0); game.shake = Math.max(game.shake, 5); }
+  if (on && !st.on) { st.on = t; st.say = 0; st.sayT = t - 1; rkGlow(Q.x, Q.y, 200, 0.5, GT_B); rkRing(Q.x, Q.y, 10, 260, 0.6, 8, GT_W, 0); game.shake = Math.max(game.shake, 5); }
   if (!on) { if (st.on) { st.on = 0; rkGlow(Q.x, Q.y, 100, 0.3, GT_W); } return; }
   if ((Q.voiceT || 0) > (st.vt || 0) + 0.2) { const R = 200 * (Q.voiceBig || 1); rfx({ k: 'gtwave', x: Q.x, y: Q.y, o: Q, life: 0.55, R }); st.kick = t; }   // cada golpe de voz
   st.vt = Q.voiceT || 0;
+  if (t - st.sayT > 1.5) { st.sayT = t; rfx({ k: 'gtsub', x: Q.x, y: Q.y, o: Q, life: 1.4, s: GT_SAY[st.say++ % GT_SAY.length] }); }
   const k = Math.min(1, (t - st.on) / 0.4) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3), R = 200 * (Q.voiceBig || 1);
   // barras del ecualizador alrededor (la voz)
   const N = 40; g.lineCap = 'round';
@@ -57,7 +63,7 @@ function gtVoiceFx(Q, cx, cy) {
 }
 function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que giran por dentro y respiran
   if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);
-  const R = (Q.r + 9) * (1 + 0.08 * Math.sin(t * 5) + kick * 0.18);
+  const R = (Q.r + 13) * (1 + 0.08 * Math.sin(t * 5) + kick * 0.18);
   g.save(); g.globalAlpha = 0.6 * k; g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
   g.fillStyle = 'rgba(219,234,254,.55)'; g.fillRect(x - R, y - R, R * 2, R * 2);
   for (let i = 0; i < 4; i++) { const a = t * (0.8 + i * 0.3) + i * 1.6, d = R * 0.45; g.globalAlpha = 0.7 * k; g.drawImage(rkGlowSpr(i % 2 ? GT_B : '37,99,235'), x + Math.cos(a) * d - R, y + Math.sin(a) * d - R, R * 2, R * 2); }
@@ -77,6 +83,13 @@ function drawGptAir(cx, cy) {
     if (o.k === 'gtcur') { if (Math.floor(o.t * 20) % 2 === 0) { g.globalAlpha = 1 - f; g.fillStyle = '#f8fafc'; g.fillRect(x - 1.5, y - 6 - f * 6, 3, 9); } }
     else if (o.k === 'gtq') { g.globalAlpha = 1 - f; g.font = '900 13px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0f172a'; g.strokeText('?', x + o.vx * o.t, y - f * 30); g.fillStyle = `rgb(${GT_M})`; g.fillText('?', x + o.vx * o.t, y - f * 30); }
     else if (o.k === 'gtglitch') { g.globalAlpha = 1 - f; for (let i = 0; i < 6; i++) { const yy = y - o.r + ((i * 37 + Math.floor(o.t * 30) * 13) % 100) / 100 * o.r * 2; g.fillStyle = i % 3 === 0 ? 'rgba(255,0,80,.6)' : i % 3 === 1 ? 'rgba(0,200,255,.6)' : `rgba(${GT_M},.7)`; g.fillRect(x - o.r + ((i * 53) % 9 - 4) * 3, yy, o.r * 2, 3); } }
+    else if (o.k === 'gtch') { g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; g.font = '800 10px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = `rgb(${GT_M})`; g.fillText(o.s, 0, 0); g.restore(); g.textBaseline = 'alphabetic'; }
+    else if (o.k === 'gtsub') {   // subtítulo del Modo voz: la frase se escribe y se va
+      const Q = o.o, sx = (Q ? Q.x : o.x) - cx, sy = (Q ? Q.y : o.y) - cy - (Q ? Q.r : 15) - 44 - f * 6, n = Math.min(o.s.length, Math.ceil(o.t * 40)), al = Math.min(1, (1 - f) * 4);
+      g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const txt = o.s.slice(0, n), w = g.measureText(o.s).width + 16;
+      g.globalAlpha = al * 0.85; g.fillStyle = '#0f172a'; dyRR(g, sx - w / 2, sy - 10, w, 20, 10); g.fill(); g.strokeStyle = `rgba(${GT_B},.8)`; g.lineWidth = 1.2; g.stroke();
+      g.globalAlpha = al; g.fillStyle = '#f8fafc'; g.textAlign = 'left'; g.fillText(txt, sx - w / 2 + 8, sy + 0.5); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    }
     else if (o.k === 'gtpix') { g.globalAlpha = 1 - f; g.fillStyle = `rgb(${o.c})`; g.fillRect(x - 2, y - 2, 4, 4); }
     else if (o.k === 'gtwave') {   // onda de voz: anillo con forma de onda de sonido
       const R = o.R * rkOut(f), al = 1 - f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 6 * al + 1; g.beginPath();

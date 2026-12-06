@@ -143,8 +143,8 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/51-duo.js` | Efectos de Duo / Duolingo (tarjetas con palabras y «✓», grito con notificaciones y campanas, llama de la racha, Duo furioso con su sombra gigante) |
 | `js/52-cientifico.js` | Efectos del Científico / Rick (portal de la serie con borde líquido y espiral, babas que salpican, mobs absorbidos y portal de salida, Dimensión verde) |
 | `js/53-minero.js` | Efectos del Minero / Steve (barrido de píxeles, crítico, cubos, grietas por fases, orbes de experiencia, aviso de logro, TNT y humo cúbico) |
-| `js/54-claude.js` | Efectos de Claude (asterisco del logo, tarjetas de cada herramienta, radar, código, diff, plan, mandala del Pensamiento extendido) |
-| `js/55-chatgpt.js` | Efectos de ChatGPT (ráfagas de tokens, alucinaciones con fallos de imagen, imagen generada que estalla, esfera y ecualizador del Modo voz) |
+| `js/54-claude.js` | Efectos de Claude (chispas con estela, asterisco del logo que florece al impactar, tarjetas de cada herramienta, radar, código, diff, plan, mandala del Pensamiento extendido con pulsos por los rayos, razonamiento que se escribe en corro y tarjeta «¡Ya está!») |
+| `js/55-chatgpt.js` | Efectos de ChatGPT (ráfagas de tokens con estela que se rompen en letras, alucinaciones con fallos de imagen, imagen generada que estalla, esfera, ecualizador y subtítulos del Modo voz) |
 | `js/56-ninjago.js` | Spinjitzu común de Kai, Zane, Jay y Cole (tornado del elemento con hilos dorados) y efectos propios de cada ninja (fuego, hielo, rayo y tierra) |
 | `js/57-miku.js` | Efectos de Hatsune Miku (puerro giratorio, clave de sol, notas, escenario del Concierto holográfico con LED, focos, público y pantallas) |
 | `js/58-espartano.js` | Efectos del Espartano / Kratos (estela de escarcha del hacha, estallido de hielo al clavarse, vuelta y atrapada, aura y rugido de la Furia espartana) |
