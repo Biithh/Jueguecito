@@ -2281,16 +2281,7 @@ function render() {
       ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + game.t * 6; ctx.beginPath(); ctx.arc(x, y, m.r * (0.6 + f) + 6, aa, aa + 0.3); ctx.stroke(); }
       ctx.restore(); continue;
     }
-    if (m.rift) {   // grieta morada que se abre
-      ctx.save(); ctx.translate(x, y);
-      ctx.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < 3; k++) {
-        ctx.globalAlpha = 0.5 - k * 0.12; ctx.fillStyle = k ? '#7c3aed' : '#e9d5ff';
-        ctx.beginPath(); ctx.ellipse(0, 0, (8 + k * 8) * Math.min(1, f * 2), (34 + k * 10) * Math.min(1, f * 2), 0.3, 0, TAU); ctx.fill();
-      }
-      ctx.restore();
-      continue;
-    }
+    if (m.rift) { jnDrawRift(m, x, y, f); continue; }   // grieta de Fortnite (85-jonesy.js)
     ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(m.t * 12)); ctx.strokeStyle = m.color; ctx.lineWidth = 3;
     circle(x, y, m.r * (1 - f * 0.3)); ctx.stroke();
     ctx.globalAlpha = 0.12; ctx.fillStyle = m.color; ctx.fill();

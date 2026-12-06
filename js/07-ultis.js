@@ -278,7 +278,7 @@ function useUlt() {
     const others = CHARS.filter(c => c.id !== 'recluta');
     const c = others[Math.floor(Math.random() * others.length)];
     const a = P.angle + Math.PI / 2, x = clamp(P.x + Math.cos(a) * 70, 40, WORLD.w - 40), y = clamp(P.y + Math.sin(a) * 70, 40, WORLD.h - 40);
-    markers.push({ x, y, t: 0, life: 0.8, r: 46, color: '#c084fc', rift: true });
+    markers.push({ x, y, t: 0, life: 1.9, r: 46, color: '#c084fc', rift: true, seed: Math.random() });   // grieta de Fortnite (85-jonesy.js)
     later(0.6, () => {
       allies.push({ c, x, y, r: c.r, hp: c.hp * 1.2, maxHp: c.hp * 1.2, t: 20, angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0 });
       rings.push({ x, y, r: 0, max: 90, t: 0, life: 0.5, color: '#c084fc' });
