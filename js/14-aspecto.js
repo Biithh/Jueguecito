@@ -1618,6 +1618,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'shock' && s.color === '#93c5fd' && (s.o || P) && (s.o || P).c.id === 'arrendajo') { ctx.restore(); return; }   // el grito lo dibuja 31-arrendajo.js
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'aventurero') avSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'escudera') { brFlailFx(s, x, y, f); ctx.restore(); return; }
+  { const own = s.o || P; if (own && own.c && own.c.id === 'enten' && s.style === 'blade' && etSlashFx(s, x, y, f)) { ctx.restore(); return; } }   // pincelada de tinta y oro (92-enten.js)
   { const own = s.o || P; if (own && own.c && HELD_W[own.c.id] && HELD_STY.has(s.style) && s.follow && !(own.c.id === 'mercenario' && own.mode !== 'katanas')) { drawHeldTrail(s, x, y, f); ctx.restore(); return; } }   // solo la estela: el arma es la de la mano
   { const own = s.o || P; if (own && own.c && own.c.id === 'blaster' && (s.style === 'punch' || s.style === 'kick') && bzSlashFx(s, x, y, f)) { ctx.restore(); return; } }   // Speed Blaster (91-blaster.js)
   { const own = s.o || P; if (own && own.c && own.c.id === 'omni' && (s.fx || s.style === 'punch') && omSlashFx(s, x, y, f)) { ctx.restore(); return; } }   // golpes de cada alien (89-omni.js)
@@ -2023,6 +2024,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'rune': drawHcRune(b, x, y); break;   // runas y látigo del Hechicero (64-hechicero.js)
     case 'starwave': case 'swordbeam':
+      if (b.style === 'swordbeam' && (b.o || P) && (b.o || P).c.id === 'enten') { etBeamDraw(b, x, y, a); break; }   // tajo con pez (92-enten.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.85; ctx.strokeStyle = b.color; ctx.lineWidth = b.style === 'starwave' ? 6 : 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r, -1.1, 1.1); ctx.stroke();
@@ -2245,6 +2247,7 @@ function render() {
   drawVgGround(cx, cy);
   drawOmGround(cx, cy);
   drawTkGround(cx, cy);
+  drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
   drawGodzillaGround(cx, cy);   // Godzilla: carga del aliento, pulso nuclear, cráter
@@ -2412,6 +2415,7 @@ function render() {
   drawVgAir(cx, cy);
   drawOmAir(cx, cy);
   drawTkAir(cx, cy);
+  drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
   drawGodzillaAir(cx, cy);   // Godzilla: sangre, fuego, rayos dorsales, macroexplosión

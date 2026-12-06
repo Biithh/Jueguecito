@@ -18,7 +18,7 @@ tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit 
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
 2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
 3. [x] Peacemaker (`peacemaker`) — módulo nuevo `js/87-peacemaker.js` (06-12-2026). Pendiente de revisión del usuario.
-4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [x] Tusk (`js/90-tusk.js`, pendiente de revisión), [x] Speed Blaster (`js/91-blaster.js`, pendiente de revisión), [ ] Enten.
+4. Legendarios sin módulo propio todavía: [x] Vegeta (`js/88-vegeta.js`, pendiente de revisión), [x] Omnichico (Ben 10) (`js/89-omni.js`, pendiente de revisión), [x] Tusk (`js/90-tusk.js`, pendiente de revisión), [x] Speed Blaster (`js/91-blaster.js`, pendiente de revisión), [x] Enten (`js/92-enten.js`, pendiente de revisión).
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
    Mecha-Kaiju, Proyector, Mechamaru, Broly, El Lich, Dio, Doraemon (Kaiju/Godzilla ya está hecho).
 
@@ -433,12 +433,40 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Enten — módulo propio (06-12-2026)
+Inspirado en Chihiro y su katana encantada Enten (Kagurabachi): pinceladas de tinta negra con filo de oro, peces dorados
+y los nombres de las técnicas en kanji a pincel. Código: `js/92-enten.js` (prefijo `et`, porque `en` es del Ingeniero),
+cargado antes de `15-online.js`. Ganchos: `14-aspecto.js` (el tajo de la katana va a `etSlashFx` en vez de la estela
+genérica; el tajo de energía `swordbeam` de Enten va a `etBeamDraw`; capas `drawEtGround`/`drawEtAir`), `11-bucle.js`
+(`etBeamHit`), `13-mapas.js` (la zona `mirrorfx` **no tenía dibujo: el reflejo del Espejo carmesí era invisible**; ahora
+va a `etReflect`), `06-combate.js` y `07-ultis.js` (fuera los aros planos), `05-base.js` (fuera el aura genérica de
+peces y rayitas rojas), `09-evoluciones.js` (la Ola llama a `etOlaFx`). El inicio y el fin del Pez dorado y del Espejo se
+detectan con `Q.entenBoost` y `Q.mirror`, que llegan al invitado; los tajos, las balas y la zona del reflejo también.
+GIFs: `progreso/enten/` (katana, pez-dorado, ola, espejo-carmesi, espejo-rotura). Sin cambios de daño ni recargas.
+Rendimiento: caso exigente (2 Enten, 80 mobs) 25 → 30,7 ms (+5,7 ms).
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Tajo de la katana (pincelada de tinta en media luna, filo de oro aditivo, borde blanco en la punta, brillo en el filo; corte dorado y gotas de tinta en cada mob que pilla; a veces salta un pez del filo) | 4 | 8,5 |
+| Tajo de energía (media luna de tinta con filo de oro y estela, pez dorado nadando dentro, gotas de tinta que suelta; carmesí durante el Espejo) | 3 | 8 |
+| Impacto del tajo de energía (corte fino que se abre con núcleo blanco, destello y salpicadura de tinta) | 3 | 8 |
+| Pez dorado (6 peces saltan de la katana, onda dorada, «金魚»; 5 peces con cola de velo nadan alrededor con estela, ondas de agua bajo los pies, motas; escamas que paran el golpe; al acabar se deshacen en gotas) | 4 | 8,5 |
+| Enten: Ola (C) (3 ondas en abanico, 4 peces que salen disparados, tinta, «波», y los 5 tajos con su pez) | 3 | 8,5 |
+| Espejo carmesí (ulti) (destello, temblor, «鏡»; círculo de tinta carmesí con el tiempo que queda; 6 espejos de cristal que giran con un reflejo que los recorre; 2 peces carmesí; al acabar los espejos se rompen en trozos) | 3 | 8,5 |
+| Golpe devuelto (antes invisible: destello en el espejo, tajo carmesí que viaja hasta el agresor y corte en cruz blanco y rojo) | 1 | 8 |
+
+Puntos débiles: con muchos mobs pegados, el reflejo recorre muy poca distancia y el corte en cruz se pierde entre mobs
+rojos; los peces del banco son pequeños a la escala del juego; las gotas de tinta de los impactos y las ondas de la Ola
+solo salen en el anfitrión (los peces, los espejos, los kanjis y el reflejo sí en el invitado); no hay sonido propio (sigue `sword`/`magic`); la mejora
+legendaria (tajos el doble de grandes) solo escala el dibujo. Nada llega a 9 aún: falta que el usuario lo revise.
+
 ### Speed Blaster — módulo propio (06-12-2026)
 Código: `js/91-blaster.js` (prefijo `bz`; `sb` ya era de Sombra). Ganchos: `14-aspecto.js` (puñetazos y patada propios:
 antes la patada era la pierna de kimono del Karateka), `08-personajes2.js` (remate, Blitz y Overdrive sin aros planos;
 el final del Overdrive conserva su daño con `H.nova` pero sin sus aros). El Overdrive y el combo se detectan por
 `overdrive` y `combo` (llegan al invitado).
 GIFs: `progreso/blaster/` (combo, blitz, bala-combo, overdrive). Sin cambios de daño.
+Rendimiento: caso exigente (2 Speed Blaster, 80 mobs) 25,4 → 36,1 ms (+10,7 ms).
 
 | Subapartado | Antes | Ahora (propia) |
 |---|---|---|

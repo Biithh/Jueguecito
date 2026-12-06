@@ -44,7 +44,7 @@ function useUlt() {
   if (id === 'peacemaker') { zones.push({ type: 'eagly', x: P.x, y: P.y, r: 30, t: 0, life: 12 * (P.eaglyLeg ? 2 : 1), cd: 0, tx: P.x, ty: P.y }); H.say('¡Eagly!', '#fde68a'); pmEaglyCast(P); return; }
   if (id === 'kai' || id === 'cole' || id === 'jay' || id === 'zane') { spinjitzu(id); return; }
   if (id === 'subaru') { const k = P.shamakPow || 1; zones.push({ type: 'shamak', x: P.x, y: P.y, r: 320 * k, t: 0, life: 7 + (k - 1) * 6.7, tick: 0 }); sfx('smoke'); return; }
-  if (id === 'enten') { P.mirror = 8; rings.push({ x: P.x, y: P.y, r: 0, max: 120, t: 0, life: 0.5, color: '#ef4444' }); return; }
+  if (id === 'enten') { P.mirror = 8; return; }   /* el anillo de espejos lo dibuja 92-enten.js */
   if (id === 'glacial') { P.blizzard = 8; P.overheat = false; P.heat = 0; game.flash = 0.2; rings.push({ x: P.x, y: P.y, r: 0, max: 360, t: 0, life: 0.6, color: '#bae6fd' }); return; }
   if (id === 'ingeniero') {
     for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + P.angle; zones.push({ type: 'eng', kind: 'sentry', mini: true, lvl: 2, x: clamp(P.x + Math.cos(a) * 90, 30, WORLD.w - 30), y: clamp(P.y + Math.sin(a) * 90, 30, WORLD.h - 30), r: 18, t: 0, life: 15, cd: 0, ang: a, rk: 0 }); }

@@ -1690,6 +1690,7 @@ function drawZone(z, cx, cy) {
   if (z.type === 'domain' && z.kind === 'void') { gjVoid(z, x, y); return; }   // Vacío sin límites (80-gojo.js)
   if (z.type === 'blue') { gjBlue(z, x, y); return; }   // Azul de Infinito (80-gojo.js)
   if (z.type === 'thole') { tkHoleDraw(z, x, y, fade); return; }   // agujero de Tusk (90-tusk.js)
+  if (z.type === 'mirrorfx') { etReflect(z, x, y, fade); return; }   // golpe devuelto por el Espejo carmesí (92-enten.js)
   if (z.type === 'dekuSmash') { drawDekuSmash(z, x, y); return; }
   if (z.type === 'chaosSpin') { drawChaosSpin(z, x, y); return; }
   if (z.type === 'egg') { drawGuEgg(z, cx, cy); return; }

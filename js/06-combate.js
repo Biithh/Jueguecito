@@ -463,7 +463,7 @@ function abilityBody() {
   else if (id === 'subaru') {   // ventana para regresar de la muerte
     P.parryT = 1 + (P.parryLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 50, t: 0, life: 0.4, color: '#a855f7' }); sfx('ready');
   } else if (id === 'enten') {
-    P.entenBoost = 5 + (P.entenLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fbbf24' }); sfx('magic');
+    P.entenBoost = 5 + (P.entenLong || 0); sfx('magic');   // los peces los dibuja 92-enten.js
   } else if (id === 'glacial') {   // clon de hielo y salto atrás
     zones.push({ type: 'iceclone', x: P.x, y: P.y, r: 22, t: 0, life: 5, ang: P.angle, got: [] });
     const a = P.angle + Math.PI; let tx = P.x + Math.cos(a) * 200, ty = P.y + Math.sin(a) * 200; for (let k = 0; k < 20 && obstacleAt(tx, ty); k++) { tx -= Math.cos(a) * 10; ty -= Math.sin(a) * 10; }
