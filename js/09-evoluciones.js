@@ -280,6 +280,8 @@ Object.assign(EVO, {
     ult: ['Modo divertido', 'Las torres de Colossus disparan el doble de rápido.', () => AIX.grok.ultEvo()] },
   gemini: { sec: ['Nano Banana', 7, 'Lanzas un plátano generado que estalla en píxeles (80 de daño en área).', () => AIX.gemini.sec()], ab: ['Gemelos', 'Al teletransportarte dejas una gemela que estalla al segundo (70 de daño).', () => AIX.gemini.abEvo()],
     ult: ['Pensamiento profundo', 'La constelación estalla una segunda vez.', () => AIX.gemini.ultEvo()] },
+  copilot: { sec: ['Clippy', 12, 'Llamas a Clippy 10 s: va a tu lado curando al equipo y lanzando clips a los enemigos.', () => AIX.copilot.sec()], ab: ['Sugerencias múltiples', 'Autocompletar sugiere también dos líneas más en abanico.', () => AIX.copilot.abEvo()],
+    ult: ['Modo agente', 'Después del piloto automático, Clippy se queda 6 s ayudando.', () => AIX.copilot.ultEvo()] },
   duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },
   vegeta: { sec: ['Galick Ho', 7, 'Un rayo morado rápido.', () => quickBeam('purple', 1.2, 1.4, 1.2)], ab: ['Orgullo herido', 'El Big Bang te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
   mecamaru: { sec: ['Rayo de los ojos', 6, 'Disparas un rayo rojo por los ojos.', () => quickBeam('red', 0.8, 0.6, 1.2, true)], ab: ['Blindaje', 'Llamar a un robot te protege 1,5 s.', () => H.shield(1.5)] },

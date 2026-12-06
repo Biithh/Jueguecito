@@ -433,6 +433,38 @@ Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto ge
 saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
 tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
+### Copilot — personaje nuevo (06-12-2026)
+`99-copilot.js`. Apoyo. Es «el copiloto»: lleva auriculares de piloto y su ulti es un avión; y es el asistente de
+programación, así que su habilidad es el texto fantasma que se acepta con Tab:
+- **Ficha**: moneda oscura con el logo de dos cintas entrelazadas en degradado (azul-turquesa y rosa-amarillo), diadema,
+  cascos y micrófono; una mano azul y otra rosa.
+- **Básico** (11 de daño, 4,5 por segundo, persiguen un poco): bolita blanca con dos cintas de colores que ondean detrás;
+  impacto con anillo turquesa y chispas de los cuatro colores.
+- **Habilidad «Autocompletar»** (6 s): aparece la tecla «Tab ⇥» sobre Copilot y una línea discontinua gris con código fantasma
+  (`atacar(enemigos);`…); a los 0,45 s se pulsa la tecla, la línea se llena de color (60 de daño a lo largo) y cura un 8 % a
+  los compañeros cercanos.
+- **C «Clippy»** (12 s): aparece Clippy (el clip de Office visto desde arriba, con ojazos y cejas que suben) a su lado 10 s
+  con el bocadillo amarillo («Parece que estás luchando. ¿Te ayudo?»…), cura 3 de vida cada medio segundo y lanza clips que
+  persiguen (20 de daño).
+- **Ulti «Piloto automático»**: aviso de cabina («✈ Les habla su copiloto: ¡agárrense!»), cura un 25 % y da 6 s de +50 % de
+  daño al equipo; un avión de pasajeros con la franja de colores cruza la pantalla con su sombra en el suelo y dos estelas, y
+  suelta 7 bombas que caen y estallan (90 de daño) dejando cráteres.
+- Evoluciones: «Sugerencias múltiples» (dos líneas más en abanico), «Modo agente» (Clippy 6 s tras la ulti) y la C.
+  Legendaria «Copilot Pro» (dos aviones y Clippy el doble). Mejoras: Atajos de teclado, Revisión de código y Clippy incansable.
+GIFs: `progreso/copilot/rondas/r1`. Rendimiento (exigente): +7,6 ms.
+
+| Subapartado | Nota |
+|---|---|
+| Ficha | 7,5 |
+| Básico e impacto | 7,5 |
+| Autocompletar | 8 |
+| Clippy | 8,5 |
+| Piloto automático | 8,5 |
+
+Puntos débiles: el avión cruza en 1,6 s y casi no da tiempo a verlo; el texto fantasma es pequeño; el bocadillo de Clippy
+puede salirse por el borde de la pantalla; las bombas que caen solo se ven bien si no hay muchos mobs; sin voz; no probado
+en móvil. Daños propuestos por mí: revisar el equilibrio jugando.
+
 ### Gemini — personaje nuevo (06-12-2026)
 `98-gemini.js`. Todo va de dos en dos (Géminis = gemelos) con el destello de 4 puntas y el degradado de la marca:
 - **Ficha**: moneda azul noche con el destello en degradado que late; una mano azul y otra rosa.
