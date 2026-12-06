@@ -591,7 +591,7 @@ function newCharsTick(dt) {
   if (id === 'balatro' && P.jokerT > 0) P.jokerT -= dt;
   if (id === 'embaucador' && P.r100 > 0) { P.r100 -= dt; P.overflow = P.r100; P.r100T = (P.r100T || 0) - dt; P.r100Tk = (P.r100Tk || 0) - dt;   // como Mob: aura que destroza y telequinesis
     if (P.r100T <= 0) { P.r100T = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (200 + e.r) ** 2) damageEnemy(e, 22 * P.wDmg); }
-    if (P.r100Tk <= 0) { P.r100Tk = 1.4; const R = 280; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.carry = { t: 0.55, vx: Math.cos(P.angle) * 750, vy: Math.sin(P.angle) * 750 }; damageEnemy(e, 40 * P.wDmg); burst(e.x, e.y, '#c084fc', 5, 120, 3); } rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#c084fc' }); }
+    if (P.r100Tk <= 0) { P.r100Tk = 1.4; const R = 280; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.carry = { t: 0.55, vx: Math.cos(P.angle) * 750, vy: Math.sin(P.angle) * 750 }; damageEnemy(e, 40 * P.wDmg); burst(e.x, e.y, '#c084fc', 5, 120, 3); } }
     if (Math.random() < 0.7) { const a = Math.random() * TAU; particles.push({ x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, t: 0, life: 0.5, color: Math.random() < 0.5 ? '#c084fc' : '#f0abfc', size: 5 }); }
     if (P.r100 <= 0) { P.r100 = 0; explosionAt(P.x, P.y, 200 * P.wDmg, 260, '#f9a8d4'); } }
   if (id === 'miku') {

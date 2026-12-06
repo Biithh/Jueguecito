@@ -2061,6 +2061,7 @@ function drawBullet(b, cx, cy) {
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * 26, y - Math.sin(a) * 26); ctx.stroke(); break;
     }
     case 'psy': {
+      if (P && P.c.id === 'embaucador') { drawRgPsy(b, x, y); break; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(168,85,247,.35)'; circle(x, y, b.r * 2); ctx.fill(); ctx.fillStyle = '#e9d5ff'; circle(x, y, b.r * 0.8); ctx.fill();
       ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.4, game.t * 8, game.t * 8 + 4); ctx.stroke();
@@ -2613,7 +2614,7 @@ function drawPlayerUnder(cx, cy) {
     circle(ax, ay, 7); ctx.stroke();
     }
   }
-  if (P.overflow > 0) {   // aura del Psíquico desbordado
+  if (P.overflow > 0 && P.c.id !== 'embaucador') {   // aura del Psíquico desbordado (la de Reigen la dibuja 42-embaucador.js)
     const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 12); ctx.fillStyle = '#a855f7'; circle(x, y, 200); ctx.fill();
     ctx.globalAlpha = 0.8; ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 3; circle(x, y, 200 - (game.t * 120) % 60); ctx.stroke(); ctx.restore();

@@ -239,7 +239,7 @@ function useUlt() {
     P.emo = 100; psyBurst(10);
   } else if (id === 'embaucador') {   // Reigen al 100 %: le prestan todo el poder psíquico
     P.r100 = 12; H.shield(2); game.flash = 0.35; game.shake = 14; H.say('¡REIGEN AL 100 %!', '#f9a8d4');
-    { const R = 420; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 220 * P.wDmg); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.8, color: '#f0abfc' }, { x: P.x, y: P.y, r: 0, max: R * 0.7, t: 0, life: 0.6, color: '#a855f7' }); P.overflow = 12; P.r100T = 0; P.r100Tk = 0.6; }
+    { const R = 420; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 220 * P.wDmg); P.overflow = 12; P.r100T = 0; P.r100Tk = 0.6; }
   } else if (id === 'cibernetico') {
     P.sande = 9 * (P.sandeLong || 1); P.fury = Math.max(P.fury, 9);
   } else if (id === 'visor') {

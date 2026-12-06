@@ -16,7 +16,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 El usuario permite **cambiar habilidades** si se ve conveniente. Investigar cómo es cada personaje y qué hace antes de
 tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit cada uno, GIFs al usuario.
 1. [x] Forjadora (`forjadora`) — Linterna Verde: rehecha a fondo (06-12-2026, ver «Forjadora — 2.ª pasada»). Pendiente de que el usuario la revise.
-2. [ ] Embaucador (`embaucador`) — Reigen (Mob Psycho 100): rehacer a fondo (ya tiene `42-embaucador.js`).
+2. [x] Embaucador (`embaucador`) — Reigen: rehecho (06-12-2026, ver «Embaucador — 2.ª pasada»).
 3. [ ] Peacemaker (`peacemaker`) — sin módulo propio todavía.
 4. Legendarios sin módulo propio todavía: [ ] Vegeta, [ ] Omnichico (Ben 10), [ ] Tusk, [ ] Speed Blaster, [ ] Enten.
 5. Segunda pasada a legendarios que ya tienen módulo: Coloso, Bestia verde, Thanos, Bola Demoledora, Capitán Estrella,
@@ -415,6 +415,23 @@ GIFs: `progreso/forjadora/` (punos, objeto, jaula, martillo).
 
 Puntos débiles: los objetos ya existentes (sierra, torreta, muro…) mantienen su dibujo antiguo; el puño es pequeño;
 falta el juramento de los Linterna Verde.
+
+### Embaucador — 2.ª pasada (06-12-2026)
+Código: `js/42-embaucador.js` (sal, labia, patada y ulti reescritas). Ganchos: `06-combate.js` (la labia ya no pone el
+aro plano ni el texto suelto: va en un bocadillo de cómic), `07-ultis.js` y `09-evoluciones.js` (quitados los aros
+violetas planos), `14-aspecto.js` (sin el disco violeta del Psíquico debajo de Reigen; disparos `psy` propios).
+GIFs: `progreso/embaucador/` (sal, labia, patada, ulti). Sin cambios de equilibrio.
+
+| Subapartado | Antes | Ahora (propia) |
+|---|---|---|
+| Sal (granos cristalinos con cara iluminada, destellos en estrella, puñado de polvo en la mano, vapor al «quemar» al espíritu, «¡Purificado!» con onda) | 7 | 8,5 |
+| Labia (bocadillo de cómic con pinchos que tiembla, onda de carisma, chispas, tarjetas de visita que vuelan a cada mob convencido, «?» y estrellitas encima) | 8 | 9 |
+| Patada especial (C) (siluetas rosas del recorrido, estrella de cómic con rayas, polvo, destello en los mobs) | 7,5 | 8,5 |
+| Reigen al 100 % (sin el disco plano; aura en llamas de tres capas, chispas que suben, escombros con volumen, onda en cada empujón telequinético, mobs levantados con aura, disparos psíquicos propios, contador «100 %») | 8 | 9 |
+
+Puntos débiles: la sal sigue siendo pequeña a la escala del juego; el texto genérico «Patada especial» de la C sigue
+saliendo además del propio; en la ulti el banner y los números de daño tapan parte del aura; falta Mob o Dimple; las
+tarjetas, bocadillos y chispas solo salen en el anfitrión del online.
 
 ### Forjadora — 2.ª pasada a fondo (06-12-2026)
 Código: `js/43-forjadora.js` reescrito con un **motor de «luz sólida»** común (`glHL`/`glShape`): contorno que se dibuja,
