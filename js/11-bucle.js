@@ -100,6 +100,7 @@ function update(dt) {
       if (Q.dead || Q.submerged || Q.burrow || b.dead || d2(b.x, b.y, Q.x, Q.y) >= (Q.r + b.r) ** 2) continue;
       b.dead = true;
       if (capBlock(Q, b)) continue;
+      if (Q.c.id === 'kaiju' && gzBackOnly(Q, b)) continue;   // Shin en 3.ª forma: solo le duelen los disparos por la espalda
       withPlayer(Q, () => { if (infActive()) { P.inf -= b.dmg * (P.sixEyes ? 0.2 : 0.4); P.infHit = 0.3; } else if (P.hurtCd <= 0 && !invulnerable()) { curAttacker = b.src || null; hurt(b.dmg); curAttacker = null; } });
       burst(b.x, b.y, b.color, 5, 120, 2);
     }

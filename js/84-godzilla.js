@@ -260,6 +260,21 @@ function gzMacroBoom(x, y, R) {
   game.flash = Math.max(game.flash, 0.6); game.shake = Math.max(game.shake, 26); sfx('nuke');
 }
 
+// ---------------------------------------------------------------- Shin: cola suelta como un fideo y defensa por delante
+function gzNoodle(x, y, a, t, Q, upd) {   // cola larga y floja: una onda la recorre y se queda atrás al girar
+  if (Q && upd) { if (Q._gzLagA === undefined) Q._gzLagA = a; Q._gzLagA += angDiff(a, Q._gzLagA) * 0.07; }
+  const lag = Q && Q._gzLagA !== undefined ? angDiff(a, Q._gzLagA) : 0, n = 14, L = 4.6, pts = [];
+  let ang = a + Math.PI, px = x - Math.cos(a) * 9, py = y - Math.sin(a) * 9; pts.push({ x: px, y: py });
+  for (let i = 1; i <= n; i++) { const k = i / n; ang += Math.sin(t * 3.1 - i * 0.55) * 0.3 * (0.3 + k) - lag * 0.16 * (0.4 + k); px += Math.cos(ang) * L; py += Math.sin(ang) * L; pts.push({ x: px, y: py }); }
+  return pts;
+}
+function gzTailTip(Q) { const K = Q.r / 14, p = gzNoodle(0, 0, Q.angle, game.t, Q, false), tp = p[p.length - 1]; return { x: Q.x + tp.x * K, y: Q.y + tp.y * K }; }
+function gzBackOnly(Q, b) {   // devuelve true si la bala rebota (le da por delante o por los lados)
+  if (gzOf(Q) !== 'shin' || (Q.gzForm || 1) < 3) return false;
+  const along = (b.x - Q.x) * Math.cos(Q.angle) + (b.y - Q.y) * Math.sin(Q.angle);
+  if (along < -Q.r * 0.25) return false;   // por la espalda sí le duele
+  rkSparks(b.x, b.y, 4, 200, '252,165,165'); rkGlow(b.x, b.y, 18, 0.12, '248,113,113'); return true;
+}
 // ---------------------------------------------------------------- dibujo de la ficha (tamaño base r = 14)
 function gzPlate(x, y, ang, s, fill, line, glow, gc, up) {   // placa dorsal en forma de hoja dentada, vista desde arriba
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (up) ctx.scale(1 + up * 0.5, 1 + up * 0.5);
@@ -279,10 +294,10 @@ const GZ_LOOK = {   // colores de cada estilo y forma
 function gzDraw(c, x, y, a, o) {
   const Q = o.pl, s = gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
   const dors = s === 'shin' && Q && Q.gzDorsal > 0, L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = dors ? 1 : o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
-  const tail = kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1;
+  const tail = s === 'shin' ? gzNoodle(x, y, a, t, Q, true) : kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1;
   // cola gruesa que se afina
   ctx.lineCap = 'round';
-  for (let i = 0; i < tail.length - 1; i++) { const w = (form >= 3 ? 12 : 10) - i * 0.8; ctx.strokeStyle = L.dark; ctx.lineWidth = w + 2.5; ctx.beginPath(); ctx.moveTo(tail[i].x, tail[i].y); ctx.lineTo(tail[i + 1].x, tail[i + 1].y); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = w; ctx.stroke(); }
+  for (let i = 0; i < tail.length - 1; i++) { const w = s === 'shin' ? Math.max(1.8, (form >= 3 ? 12 : 10) * 1.15 * (1 - i / tail.length)) : (form >= 3 ? 12 : 10) - i * 0.8; ctx.strokeStyle = L.dark; ctx.lineWidth = w + 2.5; ctx.beginPath(); ctx.moveTo(tail[i].x, tail[i].y); ctx.lineTo(tail[i + 1].x, tail[i + 1].y); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = w; ctx.stroke(); }
   if (form === 4) { const tp = tail[tail.length - 1]; for (let k = 0; k < 4; k++) { const aa = k * 1.6 + t * 2; hcirc(tp.x + Math.cos(aa) * 3, tp.y + Math.sin(aa) * 3, 2, '#7f1d1d', '#000', 0.6); } }   // cola que se abre en figuras
   // piernas
   for (const sd of [-1, 1]) hell(x - ca * 6 + px * sd * 9, y - sa * 6 + py * sd * 9, crawl ? 5 : 6.5, crawl ? 3.5 : 5, a, L.body, L.dark, 1.5);

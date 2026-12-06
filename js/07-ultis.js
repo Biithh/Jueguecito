@@ -493,6 +493,7 @@ function kaijuTail(x, y, a, t, aimAng) {
   return pts;
 }
 function kaijuTailTip() {
+  if (P.c.id === 'kaiju' && gzOf(P) === 'shin') return gzTailTip(P);   // la cola suelta de Shin (84-godzilla.js)
   const b = P.breath;
   const aim = b && b.phase === 'fire' && (P.tailBeam || b.tail) ? b.tailAng : undefined;
   const pts = kaijuTail(0, 0, P.angle, game.t, aim), tip = pts[pts.length - 1], K = P.r / 14;
