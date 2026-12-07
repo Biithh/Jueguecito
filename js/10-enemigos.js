@@ -366,14 +366,19 @@ function spawnPos(side) {
   const live = alivePlayers(), Q = live.length ? live[Math.floor(Math.random() * live.length)] : me;
   const V = Q && Q.view ? Q.view : { x: cam.x, y: cam.y, w: VW, h: VH };
   const tries = [side, [1, 0, 3, 2][side], (side + 2) % 4, (side + 3) % 4];
-  for (const s of tries) {
+  let alt = null;
+  for (const s of tries) for (let k = 0; k < 3; k++) {
     let x, y;
     if (s === 0) { x = V.x - m; y = V.y + rand(0, V.h); }
     else if (s === 1) { x = V.x + V.w + m; y = V.y + rand(0, V.h); }
     else if (s === 2) { x = V.x + rand(0, V.w); y = V.y - m; }
     else { x = V.x + rand(0, V.w); y = V.y + V.h + m; }
-    if (x > 30 && x < WORLD.w - 30 && y > 30 && y < WORLD.h - 30 && !(mapWalls.length && wallHit(x, y, 24))) return { x, y };
+    if (x > 30 && x < WORLD.w - 30 && y > 30 && y < WORLD.h - 30 && !(mapWalls.length && wallHit(x, y, 24))) {
+      if (pfReachable(x, y)) return { x, y };   // con camino andando hasta los jugadores (no dentro de un cuarto cerrado)
+      alt = alt || { x, y };
+    }
   }
+  if (alt) return alt;
   return Math.random() < 0.5
     ? { x: Math.random() < 0.5 ? 30 : WORLD.w - 30, y: rand(30, WORLD.h - 30) }
     : { x: rand(30, WORLD.w - 30), y: Math.random() < 0.5 ? 30 : WORLD.h - 30 };

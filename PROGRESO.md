@@ -12,6 +12,22 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Modo de trabajo nuevo (18-11-2026)**: sin subagentes, una cosa cada vez elegida por el usuario, él revisa los GIFs
   (ver CLAUDE.md).
 
+
+## Rutas de los mobs (07-12-2026)
+Pedido: «que los enemigos sepan llegar a ti aunque estés detrás de una pared».
+- Nuevo `js/102-rutas.js`: rejilla de 32 px con paredes, sólidos grandes y bloques; Dijkstra (recto 10, diagonal 14, sin
+  cortar esquinas) desde los jugadores vivos, hasta 2600 px andando; se rehace como mucho ~6 veces por segundo.
+- Cada mob mira cada pocos fotogramas si te ve con su cuerpo entero; si no, va al punto más lejano de la ruta que ve
+  (sin zigzag). Pegado a una pared, primero sale a la casilla libre. Los de distancia también rodean para verte.
+- Puertas cerradas: paso caro (+500); si no hay otro camino, van a la puerta y la aporrean.
+- Al aparecer se prefiere un sitio con camino (en el Laberinto amarillo ~39 % del mapa son cuartos cerrados de verdad).
+- Murciélagos, fantasmas y jefes no cambian (vuelan o atraviesan).
+- Prueba (30 mobs detrás de una pared, 25 s): Laberinto 8 → 30, Colegio de magia 15 → 30, El Claro 25 → 30,
+  Parque jurásico 9-19 → 29, Supermercado 28 → 30. Los únicos que no llegan son los que la prueba ponía en sitios sin
+  salida (fuera del tren o encajados entre asientos).
+- Coste: rejilla 0,1-0,6 ms (solo al cambiar el mapa), distancias 1-3 ms unas 4 veces por segundo; con 200 mobs el
+  fotograma de lógica sube ~0,1-0,3 ms.
+- Imágenes: `progreso/rutas/rutas-mobs.png` (trayectorias antes/ahora) y `progreso/rutas/rutas-mobs.gif`.
 ## Siguiente (pedido el 07-12-2026: «mejora a los demás legendarios y muchísimo a Linterna Verde, Reigen y Peacemaker»)
 El usuario permite **cambiar habilidades** si se ve conveniente. Investigar cómo es cada personaje y qué hace antes de
 tocarlo. Un personaje por sesión (≈ 20-30 % de la ventana de 5 h), un commit cada uno, GIFs al usuario.

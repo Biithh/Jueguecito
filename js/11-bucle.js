@@ -67,7 +67,8 @@ function update(dt) {
   const warp = players.some(q => q.tstop > 0 && !q.dead) ? 0 : players.some(q => q.timeStop > 0 && !q.dead) ? 0.08 : players.some(q => (q.sande > 0 || q.chaosSlow > 0) && !q.dead) ? 0.2 : 1;   // Strange: casi parado   // tiempo parado / implante a cámara lenta
   updateHazards(dt * warp);
 
-  // enemigos: cada uno va a por el jugador vivo más cercano
+  // enemigos: cada uno va a por el jugador vivo más cercano (rodeando paredes con el mapa de rutas, 102-rutas.js)
+  if (warp > 0) pfUpdate();
   if (warp > 0) for (const e of enemies) {   // con el tiempo parado los enemigos no hacen nada
     if (e.dead) continue;
     withPlayer(nearestPlayer(e.x, e.y) || me, () => enemyStep(e, dt * warp));
@@ -614,7 +615,9 @@ function enemyStep(e, dt) {
     const rg = e.t.ranged;
     if (rg) {
       let dir = d > rg.far ? 1 : d < rg.near ? -1 : 0;
-      e.x += dx / d * sp * dt * dir; e.y += dy / d * sp * dt * dir;
+      const pw = dir >= 0 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
+      if (pw) { const wx = pw[0] - e.x, wy = pw[1] - e.y, wd = Math.hypot(wx, wy) || 1; e.x += wx / wd * sp * dt; e.y += wy / wd * sp * dt; dir = 2; }
+      else { e.x += dx / d * sp * dt * dir; e.y += dy / d * sp * dt * dir; }
       if (dir === 0) { e.x += -dy / d * sp * 0.5 * dt * e.strafe; e.y += dx / d * sp * 0.5 * dt * e.strafe; }
       e.shootT -= dt * (e.slow > 0 ? 0.5 : 1);
       if (e.shootT <= 0 && d < 620) {
@@ -636,7 +639,9 @@ function enemyStep(e, dt) {
         if (best && Math.sqrt(bd) < d) { tx = best.x - e.x; ty = best.y - e.y; td = Math.hypot(tx, ty) || 1; }
       }
       let ux = tx / td, uy = ty / td;
-      if ((mapWalls.length || blockList.length) && e.type !== 'murcielago' && e.type !== 'fantasma') {
+      const pw = tx === dx && e.type !== 'murcielago' && e.type !== 'fantasma' ? pfSteer(e, d) : null;   // detrás de una pared: rodearla
+      if (pw) { const wx = pw[0] - e.x, wy = pw[1] - e.y, wd = Math.hypot(wx, wy) || 1; ux = wx / wd; uy = wy / wd; }
+      else if ((mapWalls.length || blockList.length) && e.type !== 'murcielago' && e.type !== 'fantasma') {
         const probe = (vx, vy) => { const px = e.x + vx * (e.r + 26), py = e.y + vy * (e.r + 26), rr = e.r * 0.8; if (mapWalls.length && wallHit(px, py, rr)) return false; for (const b of blockList) if (Math.abs(px - b.x) < 20 + rr && Math.abs(py - b.y) < 20 + rr) return false; return true; };
         if (!probe(ux, uy)) {
           e.detT = (e.detT || 0) - dt;
