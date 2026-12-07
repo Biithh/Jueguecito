@@ -14,6 +14,45 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Voltio / Mega Man (07-12-2026) — `js/104-voltio.js`
+Notas antes → después (revisor: el usuario, pendiente):
+- Ficha 4 → 8: casco azul con la franja celeste de la nuca a la frente, discos en las orejas, la cara asomando
+  delante, guante azul y el brazo derecho convertido en cañón (con brillo, aro y boca que se enciende al cargar). Al
+  cargar al máximo parpadea de colores; con la Hoja metálica el traje pasa a los colores del arma (marrón y crema).
+  Débil: a tamaño real la cara se ve pequeña; los hombros y las orejas quedan muy juntos.
+- Disparo 3 → 8: «limones» amarillos con núcleo blanco y estela, fogonazo en estrella en la boca del cañón y chispa
+  «tink» al dar. Ahora salen del cañón y no del pecho (mismo daño, velocidad y cadencia). Débil: a escala real el
+  limón es pequeño; el fogonazo se parece al de otras armas.
+- Carga 4 → 9: dos fases (celeste y verde-amarilla) con motas que entran en el cañón, arcos que giran en la boca y,
+  al máximo, medias lunas alrededor del cuerpo, rayitos, luz en el suelo, parpadeo del traje y anillo; suena una
+  subida al pasar a la 2.ª fase, dos notas al llegar al máximo y un pitido en bucle (solo para quien juega).
+  Débil: el parpadeo del traje no se aprecia en capturas sueltas; el sonido es sintetizado.
+- Cañonazo cargado 3 → 8,5: bola de plasma con colas en media luna, borde que chispea, fogonazo con anillo y chispas
+  hacia atrás, onda en el suelo, anillo y quemadura en el primer mob (los siguientes que atraviesa solo chispean para
+  no tapar). Débil: el medio cargado y el cargado del todo se parecen; en la ulti muchos impactos seguidos aún
+  aclaran la zona.
+- Muertes 3 → 8: los mobs normales revientan en la explosión de 4 destellos de los robots de la saga; los grandes,
+  élites y jefes en el anillo de esferas. Al morir Voltio sale su anillo de esferas con melodía descendente.
+  Débil: si mueren muchos a la vez se juntan muchos destellos; el sonido de la explosión es el común.
+- Hoja metálica 3 → 8,5: sierras de acero pre-dibujadas con tornillo rojo, giro con 2 copias, aro de luz, sombra y
+  chispas naranjas; al dar, chispas, estrella y tajo naranja sobre el mob; salen del cañón y el traje cambia de color
+  con destello. Débil: las 3 sierras juntas se tapan un poco al salir; el tajo se repite igual.
+- Perro cohete (C) 2 → 8: el perro rojo llega en un rayo de teletransporte (aro que se cierra y parpadeo), te subes,
+  asoma la cabeza delante, flota con sombra y echa fuego por dos propulsores; al acabar se va en otro rayo. Mismo
+  efecto de antes (más rápido 4 s y 1 s invencible). Débil: desde arriba Voltio tapa casi todo el lomo; el rayo
+  sigue siendo un aro, no una columna.
+- Megacarga (ulti) 3 → 8: rayos de energía que se le meten (como al ganar un arma), onda y temblor, barra de 28
+  muescas en el suelo que se llena pitando y se vacía en los 6 s, traje que cambia de color (azul, claro, dorado),
+  luz en el suelo y cañonazos cargados con fogonazo; al acabar las muescas salen volando. Débil: comparada con el
+  Rey Hielo es pequeña (es un modo de disparo, no una tormenta; no se ha cambiado); con muchos mobs atravesados la
+  zona de impacto se llena de destellos.
+- Rendimiento: 16 mobs ~22-28 ms → ulti 25-30 ms (una medida suelta dio 40,8 ms; las mediciones de este entorno
+  varían mucho).
+- Online: `vcharge`, `megaT`, `vlSw` y `vlRush` llegan al invitado y cada cliente lanza sus efectos; `_vl` es local.
+- GIFs: `progreso/voltio/ataque.gif` (incluye la carga), `habilidad.gif`, `segunda.gif`, `ulti.gif`.
+- No hecho: la evolución «Arma copiada» y el disparo final de «Disparo cargado final» usan el mismo dibujo de bala
+  (no tienen efecto propio).
+
 ## Huesitos / Sans (07-12-2026) — `js/103-sans.js`
 Notas antes → después (revisor: el usuario, pendiente):
 - Ficha 4 → 8: capucha caída con el borde de pelo blanco, mano de hueso con un hueso, la otra en el bolsillo, sonrisa y

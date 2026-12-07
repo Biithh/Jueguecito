@@ -142,7 +142,7 @@ const EVO = {
   cientifico: { sec: ['Cohetes de bolsillo', 7, '3 cohetes teledirigidos.', () => H.volley(3, 60, '#4ade80', 'missile', 0.4, 600, { homing: 5, boom: { r: 70, k: 0.7 }, life: 2.5 })],
     ab: ['Portal personal', 'Además del portal, tú también saltas por uno donde apuntas.', () => H.dash(380, 0, '#4ade80')],
     ult: ['¡Soy un pepinillo!', 'La dimensión verde te convierte en pepinillo 8 s: +50 % de daño.', () => H.buff('Dmg', 8, '¡Pepinillo!')] },
-  voltio: { sec: ['Perro cohete', 8, 'Te subes al perro cohete: más rápido 4 s y 1 s invencible.', () => { H.buff('Spd', 4); H.shield(1); }],
+  voltio: { sec: ['Perro cohete', 8, 'Te subes al perro cohete: más rápido 4 s y 1 s invencible.', () => vlRush()],
     ab: ['Arma copiada', 'La hoja metálica viene con 3 disparos de arma copiada.', () => H.volley(3, 50, '#facc15', 'buster', 0.5, 800)],
     ult: ['Disparo cargado final', 'La megacarga acaba con un disparo gigante que lo atraviesa todo.', () => H.volley(1, 400, '#67e8f9', 'buster', 0, 900, { r: 26, hitsLeft: 99 })] },
   saltarin: { sec: ['Champiñón', 12, 'Te comes un champiñón: curas un 30 % y pegas más 5 s.', () => { H.heal(0.3); H.buff('Dmg', 5, '¡Champiñón!'); }],
@@ -800,12 +800,14 @@ function batSwing() {
 function busterTap() {
   if (P.fireCd > 0 || P.vcharge > 0.15) return false;
   P.fireCd = 1 / (P.c.fireRate * P.rateMult * rateBonus());
-  bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 780, P.c.dmg * P.wDmg, { life: 0.85, hitsLeft: 1 + P.pierce, r: 5, color: '#fef08a', knock: 4, style: 'buster' });
+  const [bx, by] = vlSpawn();
+  bulletOut(bx, by, P.angle, 780, P.c.dmg * P.wDmg, { life: 0.85, hitsLeft: 1 + P.pierce, r: 5, color: '#fef08a', knock: 4, style: 'buster' });
   stats.shots++; P.recoil = 1; sfx('dart');
   return true;
 }
 function busterBig(f) {
-  bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 820, (25 + 75 * f) * P.wDmg, { life: 1.1, hitsLeft: 2 + Math.round(f * 4) + P.pierce, r: 8 + f * 12, color: '#fde047', knock: 10 + f * 20, style: 'buster', big: f,
+  const [bx, by] = vlSpawn();
+  bulletOut(bx, by, P.angle, 820, (25 + 75 * f) * P.wDmg, { life: 1.1, hitsLeft: 2 + Math.round(f * 4) + P.pierce, r: 8 + f * 12, color: '#fde047', knock: 10 + f * 20, style: 'buster', big: f,
     boom: P.busterBoom && f >= 1 ? { r: 90, k: 0.8 } : null });
   P.recoil = 1; stats.shots++;
   sfx('zap'); if (f >= 1) game.shake = Math.max(game.shake, 5);

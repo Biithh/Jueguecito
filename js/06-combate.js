@@ -785,9 +785,7 @@ function abilityBody() {
     zones.push({ type: 'rift', x: P.x + dx * k, y: P.y + dy * k, r: 80 * (P.portalBig || 1), t: 0, life: 3 * (P.portalBig || 1), tick: 0 });
     sfx('magic');
   } else if (id === 'voltio') {
-    const n = 3 + (P.bladeExtra || 0);
-    for (let i = 0; i < n; i++) bulletOut(P.x, P.y, P.angle + (i - (n - 1) / 2) * 0.25, 640, 22 * P.wDmg, { life: 1.1, hitsLeft: 6, r: 10, color: '#cbd5e1', knock: 6, style: 'sawblade' });
-    sfx('throw');
+    vlBlades();   // Hoja metálica (104-voltio.js)
   } else if (id === 'demonio') {   // círculo infernal: salen diablillos que luchan contigo
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k = Math.min(d, 320) / d;
     const x = clamp(P.x + dx * k, 40, WORLD.w - 40), y = clamp(P.y + dy * k, 40, WORLD.h - 40);

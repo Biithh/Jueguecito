@@ -326,9 +326,10 @@ function updateCharExtras(dt) {
     } else if (enemies.some(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 300 * 300)) addEmo(dt * 1.2);   // la tensión también sube
   }
   if (id === 'voltio') {
-    if (mouse.down && !P.megaT) { P.vcharge = Math.min(1, (P.vcharge || 0) + dt * 0.9 * (P.busterFast || 1)); if (P.vcharge > 0.3 && Math.random() < 0.5) { const a = Math.random() * TAU; particles.push({ x: P.x + Math.cos(P.angle) * 22 + Math.cos(a) * 18, y: P.y + Math.sin(P.angle) * 22 + Math.sin(a) * 18, vx: -Math.cos(a) * 80, vy: -Math.sin(a) * 80, t: 0, life: 0.25, color: P.vcharge >= 1 ? '#fde047' : '#67e8f9', size: 3 }); } }
+    if (mouse.down && !P.megaT) P.vcharge = Math.min(1, (P.vcharge || 0) + dt * 0.9 * (P.busterFast || 1));   // la carga se ve en 104-voltio.js
     else if (P.vcharge > 0) { if (P.vcharge > 0.35) busterBig(P.vcharge); P.vcharge = 0; }
     if (P.megaT > 0) { P.megaT -= dt; P.megaAcc -= dt; if (P.megaAcc <= 0) { P.megaAcc = 0.3; busterBig(1); } if (P.megaT <= 0) P.megaT = 0; }
+    vlTick(dt);
   }
   if (P.zip) {   // Capitán volando con el gancho
     const z = P.zip; z.t += dt;

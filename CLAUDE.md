@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -193,6 +193,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/101-metaai.js` | Meta AI (ficha oscura con el anillo del logo en degradado azul-morado-rosa y gafas de RV delante; anillitos de tres colores; lluvia de reacciones (corazones y «me gusta») que persiguen y curan; foto con flash y visor «REC» de las gafas inteligentes; Metaverso: suelo de rejilla de neón con cubitos de píxel, borde con el degradado y gafas de RV sobre los mobs de dentro). Prefijo `mt` |
 | `js/102-rutas.js` | **Rutas de los mobs**: mapa de distancias (flow field) en una rejilla de 32 px con Dijkstra desde los jugadores vivos. Los mobs que no te ven (pared, sólido grande o bloque en medio) siguen la ruta hacia el punto más lejano que ven; las puertas cerradas son paso caro (van a aporrearlas si no hay otro camino); `pfReachable` hace que los mobs aparezcan donde hay camino. Prefijo `pf` |
 | `js/103-sans.js` | Huesitos / Sans (ficha con capucha de pelo blanco, sonrisa y ojo que se enciende en azul y amarillo; huesos que giran con estela y se rompen con «KR»; Huesos del suelo como valla de huesos que revienta el suelo; Gaster Blasters que entran girando, cargan, disparan un rayo que vibra y se deshacen en polvo; mundo apagado y bocadillo «* vas a pasarlo muy mal.» en la ulti; esquiva con rastro azul). Prefijo `sn` |
+| `js/104-voltio.js` | Voltio / Mega Man (ficha con casco, franja y cañón en el brazo; limones; carga en 2 fases con motas, arcos y traje que parpadea; plasma con colas en media luna; explosión de 4 destellos y anillo de esferas; Hoja metálica con traje del color del arma; perro cohete que llega en un rayo de teletransporte; Megacarga con rayos que se le meten y barra de 28 muescas en el suelo). Prefijo `vl` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -362,7 +363,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Visor | `visor` | Cíclope (X-Men) | Daño | Raro | Rebote óptico | Ráfaga total | — |  |
 | Triple-T | `triplet` |  | Daño | Común | Tambor | ¡Despierta! | — |  |
 | Científico | `cientifico` |  | Daño | Raro | Portal | Dimensión verde | — |  |
-| Voltio | `voltio` |  | Daño | Raro | Hoja metálica | Megacarga | — |  |
+| Voltio | `voltio` | Mega Man | Daño | Raro | Hoja metálica | Megacarga | — |  |
 | Giro | `giro` |  | Daño | Raro | Órbita | Rotación infinita | — |  |
 | Saltarín | `saltarin` | Mario | Daño | Raro | Salto aplastante | Superestrella | saltarin:a | Voz «Yahoo» al saltar |
 | Glotón | `gloton` |  | Daño | Raro | Aspirar | Gran banquete | — |  |

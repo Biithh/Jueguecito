@@ -2093,12 +2093,8 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#65a30d'; circle(x - Math.cos(a) * 5, y - Math.sin(a) * 5, b.r * 0.7); ctx.fill();
       ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; circle(x - 2, y - 2, b.r * 0.3); ctx.fill(); break;
     }
-    case 'buster': {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      if (b.big) { ctx.fillStyle = 'rgba(253,224,71,.35)'; ctx.beginPath(); ctx.ellipse(x - Math.cos(a) * b.r, y - Math.sin(a) * b.r, b.r * 2, b.r * 1.1, a, 0, TAU); ctx.fill(); }
-      ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fff'; circle(x, y, b.r * 0.5); ctx.fill();
-      ctx.restore(); break;
-    }
+    case 'buster': vlShotDraw(b, x, y, a); break;   // Voltio (104-voltio.js)
+    case 'vlblade': vlBladeDraw(b, x, y, a); break;
     case 'airshot': drawDrAir(b, x, y, a); break;   // aire de Doraemon (60-doraemon.js)
     case 'spark': drawClSpark(b, x, y); break;
     case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
@@ -2253,7 +2249,8 @@ function render() {
   drawAoGround(cx, cy);   // Hermano (Todo): círculo dorado de «Mejor amigo»
   drawTlGround(cx, cy);   // Taladro: surcos y aura del poder espiral
   drawIvGround(cx, cy);   // Titán: salpicaduras
-  drawSnGround(cx, cy);   // Sans: mundo apagado en la ulti, grietas de los huesos
+  drawSnGround(cx, cy);
+  drawVlGround(cx, cy);   // Voltio: perro cohete, barra de la megacarga, quemaduras del plasma   // Sans: mundo apagado en la ulti, grietas de los huesos
   drawAiGround(cx, cy);   // IA nuevas (96-ias.js)
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
@@ -2426,7 +2423,8 @@ function render() {
   drawAoAir(cx, cy);   // Hermano (Todo): palmada, intercambio, hermano imaginario, recuerdo
   drawTlAir(cx, cy);   // Taladro: espirales, trozos, líneas de manga, GIGA DRILL BREAK
   drawIvAir(cx, cy);   // Titán: golpes, estampidos, caída y rótulo INVENCIBLE
-  drawSnAir(cx, cy);   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
+  drawSnAir(cx, cy);
+  drawVlAir(cx, cy);   // Voltio: carga del cañón, fogonazos, esferas, teletransporte   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
   drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
