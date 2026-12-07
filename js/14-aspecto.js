@@ -294,11 +294,8 @@ const HEROES = {
     weapon(g) { const b = g.rc * 5, fury = g.o.berserk; if (fury) { for (const s2 of [-1, 1]) hhand(12, s2 * g.r * 0.7, '#4d7c0f', '#ef4444', 5.5); return; } hrect(2 - b, -5, 32, 10, '#374151', '#111827', 1.5, 2); hrect(30 - b, -4.5, 6, 4, '#111827'); hrect(30 - b, 0.5, 6, 4, '#111827'); hrect(2 - b, -3, 10, 6, '#78350f'); hhand(10, g.r * 0.5, '#4d7c0f', '#1a2e05', 4.5); hhand(20 - b, -g.r * 0.3, '#4d7c0f', '#1a2e05', 4.5); },
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.9, '#4d7c0f', '#1a2e05', 1.5); hrect(-r * 0.6, -r * 0.15, r * 0.9, r * 0.3, '#365314'); },
     face(g) { const r = g.r; hpoly([[r * 0.25, -r * 0.6], [r * 0.95, -r * 0.3], [r * 0.95, r * 0.3], [r * 0.25, r * 0.6]], '#fbbf24', '#78350f', 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hpoly([[r * 0.4, -r * 0.4], [r * 0.85, -r * 0.2], [r * 0.85, r * 0.2], [r * 0.4, r * 0.4]], 'rgba(253,230,138,.4)'); ctx.restore(); } },
-  huesos: { head: '#f1f5f9', suit: '#1d4ed8', line: '#475569',
-    back(g) { const r = g.r; hell(-r * 0.6, 0, r * 0.7, r * 1.1, 0, '#1e40af', '#172554', 1.2); hrect(-r * 1.2, -r * 0.9, r * 0.45, r * 1.8, '#e2e8f0', null, 0, 3); },
-    weapon(g) { for (const s2 of [-1, 1]) hhand(6, s2 * g.r * 0.8, '#1d4ed8', '#172554', 4.5); },
-    top(g) { const r = g.r; hell(-r * 0.15, 0, r * 0.45, r * 0.7, 0, 'rgba(203,213,225,.6)'); },
-    face(g) { const r = g.r; for (const s2 of [-1, 1]) hell(r * 0.42, s2 * r * 0.35, 3.2, 3.6, 0, '#0b0d10'); const glow = g.o.badTime || g.o.ultLeft; hcirc(r * 0.45, -r * 0.35, 1.3, '#fff'); if (glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(r * 0.45, r * 0.35, 3, 'rgba(56,189,248,.8)'); ctx.restore(); } else hcirc(r * 0.45, r * 0.35, 1.3, '#fff'); ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r * 0.35, 0, r * 0.55, -0.55, 0.55); ctx.stroke(); for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(r * 0.82, k * 2.4); ctx.lineTo(r * 0.92, k * 2.4); ctx.stroke(); } } },
+  huesos: { head: '#f1f5f9', suit: '#1d4ed8', line: '#475569',   // Sans (103-sans.js)
+    back(g) { snHeroBack(g); }, weapon(g) { snHeroWeapon(g); }, top(g) { snHeroTop(g); }, face(g) { snHeroFace(g); } },
   karateka: { head: SKIN.moreno || SKIN.claro, suit: '#f8fafc', line: '#94a3b8',
     back(g) { const r = g.r, sw = Math.sin(g.t * 6); for (const s2 of [-1, 1]) hpoly([[-r * 0.8, s2 * 2], [-r * 1.9, s2 * (6 + sw * 3)], [-r * 1.8, s2 * (10 + sw * 3)], [-r * 0.8, s2 * 4]], '#dc2626'); },
     weapon(g) { const p = g.o.swinging ? 8 : 0; hhand(10 + p, g.r * 0.65, '#7f1d1d', '#450a0a', 4.8); hhand(8, -g.r * 0.75, '#7f1d1d', '#450a0a', 4.8); },
@@ -1918,13 +1915,8 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = fire ? '#fef3c7' : '#f0f9ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-b.r, 0, b.r * 1.7, -0.9, 0.9); ctx.stroke();
       ctx.restore(); break;
     }
-    case 'bone': {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 14 + b.x * 0.01);
-      const L = b.r * 2.4; ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
-      ctx.fillRect(-L, -b.r * 0.35, L * 2, b.r * 0.7);
-      for (const sx of [-L, L]) for (const sy of [-1, 1]) { ctx.beginPath(); ctx.arc(sx, sy * b.r * 0.45, b.r * 0.55, 0, TAU); ctx.fill(); ctx.stroke(); }
-      ctx.restore(); break;
-    }
+    case 'bone': snBoneDraw(b, x, y); break;   // Sans (103-sans.js)
+    case 'snbeam': break;   // el rayo lo dibuja la calavera (103-sans.js)
     case 'rock': {   // roca de verdad: piedra irregular que gira
       if (P && (P.c.id === 'verde' || P.c.id === 'golem')) { drawHkBoulder(b, x, y); break; }   // 69-verde.js
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 8 + (b.seed || 0)); const R = b.r;
@@ -2261,6 +2253,7 @@ function render() {
   drawAoGround(cx, cy);   // Hermano (Todo): círculo dorado de «Mejor amigo»
   drawTlGround(cx, cy);   // Taladro: surcos y aura del poder espiral
   drawIvGround(cx, cy);   // Titán: salpicaduras
+  drawSnGround(cx, cy);   // Sans: mundo apagado en la ulti, grietas de los huesos
   drawAiGround(cx, cy);   // IA nuevas (96-ias.js)
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
@@ -2433,6 +2426,7 @@ function render() {
   drawAoAir(cx, cy);   // Hermano (Todo): palmada, intercambio, hermano imaginario, recuerdo
   drawTlAir(cx, cy);   // Taladro: espirales, trozos, líneas de manga, GIGA DRILL BREAK
   drawIvAir(cx, cy);   // Titán: golpes, estampidos, caída y rótulo INVENCIBLE
+  drawSnAir(cx, cy);   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
   drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco

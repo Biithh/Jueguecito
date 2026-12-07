@@ -166,7 +166,7 @@ const EVO = {
   verdugo: { sec: ['BFG', 12, 'Una bola verde enorme que lo atraviesa todo y explota.', () => H.volley(1, 300, '#4ade80', 'plasma', 0, 500, { r: 24, hitsLeft: 999, boom: { r: 150, k: 1 } })],
     ab: ['Lanzallamas del hombro', 'La motosierra viene con un lanzallamas a tu alrededor 3 s.', () => H.zone(P, 140, 50, 3, '#f97316', 0, true)],
     ult: ['Espada del Crisol', 'La furia empieza con un tajo rojo enorme alrededor.', () => H.nova(260, 250, '#ef4444', 1)] },
-  huesos: { sec: ['Cañón calavera', 7, 'Un rayo blanco enorme que lo atraviesa todo.', () => H.volley(1, 150, '#f8fafc', 'laser', 0, 1600, { r: 16, hitsLeft: 999, life: 0.5 })],
+  huesos: { sec: ['Cañón calavera', 7, 'Un rayo blanco enorme que lo atraviesa todo.', () => snCannon()],
     ab: ['Alma azul', 'Los huesos del suelo dejan a los cercanos sin poder moverse 1,5 s.', () => H.stun(250, 1.5, '#3b82f6')],
     ult: ['Karma', 'El mal rato lanza 20 huesos en todas direcciones.', () => H.ring(20, 40, '#f8fafc', 'bone')] },
   karateka: { sec: ['Puño del dragón', 6, 'Un gancho ascendente de fuego que golpea alrededor.', () => H.nova(110, 90, '#f97316', 0.6)],
@@ -1278,7 +1278,7 @@ function boneRow(ang) {
   const ox = P.x, oy = P.y;
   for (let i = 0; i < 10; i++) later(i * 0.045, () => {
     const x = ox + Math.cos(ang) * (45 + i * 44), y = oy + Math.sin(ang) * (45 + i * 44);
-    zones.push({ type: 'bones', x, y, r: 30, t: 0, life: 0.6, tick: 0, seed: Math.random() * 6 });
+    zones.push({ type: 'bones', x, y, r: 30, t: 0, life: 0.6, tick: 0, seed: Math.random() * 6, ang });
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (34 + e.r) ** 2) { damageEnemy(e, 32 * P.wDmg); stun(e, 0.7); applyDot(e, 5 * (P.karma || 1) * P.wDmg, 3, '#d946ef'); }
   });
   sfx('dart');

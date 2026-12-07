@@ -13,6 +13,32 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
   (ver CLAUDE.md).
 
 
+
+## Huesitos / Sans (07-12-2026) — `js/103-sans.js`
+Notas antes → después (revisor: el usuario, pendiente):
+- Ficha 4 → 8: capucha caída con el borde de pelo blanco, mano de hueso con un hueso, la otra en el bolsillo, sonrisa y
+  ojo izquierdo que se enciende (azul con centro amarillo y llama) en la ulti, al usar la C, al esquivar y siempre con
+  «Ojo que brilla». Débil: a escala real la cara es pequeña; la llama del ojo es fina.
+- Ataque 4 → 8: hueso con volumen que gira, dos copias fantasma, estela y brillo azul; al pegar se rompe en
+  trocitos de hueso con un anillo y sale «KR» en magenta (el karma). Débil: el «KR» es muy pequeño; el impacto no
+  cambia si el hueso atraviesa.
+- Huesos del suelo 3 → 9: valla de 3 huesos de través que revienta el suelo (raja, brillo azul, sombra, destello,
+  cascotes, polvo y grietas que se quedan 1,6 s), en vista cenital. Débil: no hay aviso antes de salir; el brillo azul
+  se repite igual en cada punto.
+- Cañón calavera (C) 3 → 9: una Gaster Blaster entra girando por un lado, abre la boca, se le enciende un ojo, entran
+  motas en la boca, línea de aviso, dispara un rayo blanco que vibra con vetas y retroceso, deja marca en el suelo y
+  se deshace en polvo. Cambio de tiempos: el rayo sale 0,28 s después de pulsar (antes al instante); mismo daño y
+  recarga. Débil: el rayo sale de la calavera, no de Sans (unos 40 px de diferencia); la calavera es pequeña.
+- Mal rato (ulti) 5 → 8,5: las 5 Gaster Blasters nuevas, el mundo se apaga (solo quedan los rayos, que van por debajo
+  de los mobs para que se vean), bocadillo blanco con borde negro que se escribe en minúsculas, anillos al disparar,
+  marcas de los rayos que se apagan y polvo al irse. Débil: dura ~2,4 s (no se toca); los 5 rayos juntos aclaran
+  bastante la zona.
+- Esquiva (pasiva) 3 → 8: silueta azul donde estaba, rastro de 3 líneas y destello; sigue el «FALLO». Débil: el
+  «FALLO» es el texto común, no el gris de Undertale.
+- Rendimiento: 16 mobs 18,2 ms → pico de la ulti 24,9 ms (+6,7 ms, menos que el Rey Hielo).
+- GIFs: `progreso/huesos/ataque.gif`, `habilidad.gif`, `segunda.gif`, `ulti.gif`.
+- No hecho: las evoluciones «Alma azul» (aturdir) y «Karma» (anillo de 20 huesos) usan los efectos comunes (el anillo
+  sí usa el hueso nuevo).
 ## Rutas de los mobs (07-12-2026)
 Pedido: «que los enemigos sepan llegar a ti aunque estés detrás de una pared».
 - Nuevo `js/102-rutas.js`: rejilla de 32 px con paredes, sólidos grandes y bloques; Dijkstra (recto 10, diagonal 14, sin

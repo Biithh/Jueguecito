@@ -1686,9 +1686,11 @@ function drawArena(cx, cy) {
 
 function drawZone(z, cx, cy) {
   const x = z.x - cx, y = z.y - cy, f = z.t / z.life, fade = Math.min(1, (z.life - z.t) * 2);
+  if (z.type === 'blaster' || z.type === 'snblast') { snBeamDraw(z, x, y); return; }   // Gaster Blaster: el rayo cruza la pantalla aunque la calavera esté fuera (103-sans.js)
   if (x < -z.r - 40 || y < -z.r - 40 || x > VW + z.r + 40 || y > VH + z.r + 40) return;
   if (z.type === 'domain' && z.kind === 'void') { gjVoid(z, x, y); return; }   // Vacío sin límites (80-gojo.js)
-  if (z.type === 'blue') { gjBlue(z, x, y); return; }   // Azul de Infinito (80-gojo.js)
+  if (z.type === 'blue') { gjBlue(z, x, y); return; }
+  if (z.type === 'bones') { snBonesDraw(z, x, y); return; }   // Huesos del suelo (103-sans.js)   // Azul de Infinito (80-gojo.js)
   if (z.type === 'thole') { tkHoleDraw(z, x, y, fade); return; }   // agujero de Tusk (90-tusk.js)
   if (z.type === 'mpvanish') { mpVanishDraw(z, x, y); return; }   // nota de El Poder (32-mapache.js)
   if (z.type === 'mirrorfx') { etReflect(z, x, y, fade); return; }   // golpe devuelto por el Espejo carmesí (92-enten.js)
@@ -1965,24 +1967,6 @@ function drawZone(z, cx, cy) {
     ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.strokeRect(-h, -h, h * 2, h * 2);
     if (Math.random() < 0.5) { ctx.fillStyle = '#fde047'; ctx.fillRect(-2 + rand(-3, 3), -h - 6 + rand(-3, 0), 4, 4); }
     if (z.count) { ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; const n = String(Math.max(1, Math.ceil(z.life - z.t))); ctx.strokeText(n, 0, -h - 12); ctx.fillStyle = '#fde047'; ctx.fillText(n, 0, -h - 12); }
-  } else if (z.type === 'bones') {   // huesos que salen del suelo
-    const up = Math.min(1, z.t * 10) * Math.min(1, (z.life - z.t) * 5);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 22, 9, 0, 0, TAU); ctx.fill();
-    for (let k = -1; k <= 1; k++) {
-      const bx = x + k * 11, hgt = (k ? 26 : 38) * up, w = 6;
-      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
-      ctx.fillRect(bx - w / 2, y - hgt, w, hgt); ctx.strokeRect(bx - w / 2, y - hgt, w, hgt);
-      for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.arc(bx + s2 * 3, y - hgt, 3.5, 0, TAU); ctx.fill(); ctx.stroke(); }
-    }
-  } else if (z.type === 'blaster') {   // calavera con rayo
-    const firing = z.t >= z.charge, fade2 = Math.min(1, z.t * 5, (z.life - z.t) * 4);
-    if (firing) drawBeam(x + Math.cos(z.ang) * 22, y + Math.sin(z.ang) * 22, z.ang, 1000, 64 * Math.min(1, (z.t - z.charge) * 8), fade2, 'blue');
-    ctx.globalAlpha = fade2; ctx.translate(x, y); ctx.rotate(z.ang);
-    const open = firing ? 0.5 : Math.min(0.2, z.t * 0.3);
-    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(-26, -22); ctx.quadraticCurveTo(10, -30, 22, -10 - open * 14); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4); ctx.lineTo(22, 10 + open * 14); ctx.quadraticCurveTo(10, 30, -26, 22); ctx.quadraticCurveTo(-36, 0, -26, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-10, s2 * 11, 6, 5, 0, 0, TAU); ctx.fill(); }
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = firing ? '#93c5fd' : '#60a5fa'; circle(-10, -11, 2.5 + (firing ? 1.5 : 0)); ctx.fill();
   } else if (z.type === 'blue') {
     const op = Math.min(1, z.t * 4, (z.life - z.t) * 3); ctx.globalAlpha = op; ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(x, y, 2, x, y, 70); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#60a5fa'); g.addColorStop(1, 'rgba(30,64,175,0)'); ctx.fillStyle = g; circle(x, y, 70); ctx.fill();
