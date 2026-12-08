@@ -284,6 +284,8 @@ Object.assign(EVO, {
     ult: ['Modo agente', 'Después del piloto automático, Clippy se queda 6 s ayudando.', () => AIX.copilot.ultEvo()] },
   perplexity: { sec: ['Pregunta de seguimiento', 6, '3 citas grandes que rebotan entre los enemigos (35 de daño cada golpe).', () => AIX.perplexity.sec()], ab: ['Más fuentes', 'Buscar fuentes cita a 3 enemigos más.', () => AIX.perplexity.abEvo()],
     ult: ['Modo Labs', 'El informe hace un 50 % más de daño y aturde 2,5 s.', () => AIX.perplexity.ultEvo()] },
+  aang: { sec: ['Patinete de aire', 9, 'Vas 3 s encima de una bola de aire: un 70 % más rápido y apartando a los enemigos que tocas.', () => AIX.aang.sec()], ab: ['Maestro de los cuatro', 'La onda al cambiar de elemento es un 50 % más grande.', () => AIX.aang.abEvo()],
+    ult: ['Avatar Roku', 'El Estado Avatar dura 3 s más y cura el doble.', () => AIX.aang.ultEvo()] },
   metaai: { sec: ['Gafas inteligentes', 9, 'Haces una foto con flash: los de delante reciben 20 de daño y quedan aturdidos 1,5 s.', () => AIX.metaai.sec()], ab: ['Compartir', 'La lluvia de «me gusta» también protege al equipo 1 s.', () => AIX.metaai.abEvo()],
     ult: ['Realidad mixta', 'Dentro del metaverso el equipo se cura poco a poco.', () => AIX.metaai.ultEvo()] },
   duo: { sec: ['Notificación push', 6, '3 tarjetas que persiguen a los enemigos.', () => H.volley(3, 30, '#58cc02', 'lesson', 0.3, 800, { homing: 6, life: 1.5 })], ab: ['Recordatorio doble', 'Un segundo después del grito vuelves a gritar.', () => later(1, () => H.stun(200, 1, '#58cc02'))] },

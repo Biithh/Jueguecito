@@ -44,6 +44,7 @@ function shootGun() {
   if (c.id === 'demonio') return shootFlame();
   if (c.id === 'glacial') return shootIce();
   if (c.id === 'voltio') return busterTap();
+  if (c.id === 'aang') return aaShoot();   // 105-aang.js
   if (c.id === 'visor' && P.visorBeam) return visorBeam();
   if (c.id === 'cazadora' && P.ball > 0) return false;
   if (c.id === 'gloton') return glotonShot();

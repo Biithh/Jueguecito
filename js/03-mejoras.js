@@ -139,6 +139,7 @@ const LEGENDARY = {
   gemini:      { id: 'leg', name: 'Gemini Ultra', desc: 'La constelación tiene 12 estrellas y sus líneas hacen un 50 % más de daño.', apply: () => { P.gnLeg = true; } },
   copilot:     { id: 'leg', name: 'Copilot Pro', desc: 'En la ulti cruzan dos aviones y Clippy se queda el doble de tiempo.', apply: () => { P.cpLeg = true; } },
   perplexity:  { id: 'leg', name: 'Perplexity Pro', desc: 'La ulti tiene 9 tarjetas de fuentes y el informe es un 50 % más grande.', apply: () => { P.pxLeg = true; } },
+  aang:        { id: 'leg', name: 'Equilibrio de los cuatro elementos', desc: '+30 % de daño y el Estado Avatar llega un 30 % más lejos.', apply: () => { P.wDmg += 0.3; P.aaLeg = true; } },
   metaai:      { id: 'leg', name: 'Llama', desc: 'El metaverso dura 4 s más y es un 30 % más grande.', apply: () => { P.mtLeg = true; } },
   duo:         { id: 'leg', name: 'Racha de 365 días', desc: 'La racha ya no se pierde cuando te golpean (solo baja a la mitad) y da hasta +100 % de daño.', apply: () => { P.streakKeep = true; } },
   vegeta:      { id: 'leg', name: 'Súper saiyan azul', desc: 'Pelo azul para siempre: +35 % de daño, el Big Bang es el doble de grande y el Final Flash es azul y mucho más ancho.', apply: () => { P.ssjBlue = true; P.wDmg += 0.35; } },
@@ -472,6 +473,11 @@ Object.assign(PERKS, {
     { id: 'fiables', name: 'Fuentes fiables', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
     { id: 'citas', name: 'Más citas', max: 2, desc: 'Cada disparo suelta 1 cita más.', apply: () => { P.extraProj += 1; } },
     { id: 'rapida', name: 'Respuesta rápida', max: 2, desc: 'Disparas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
+  ],
+  aang: [
+    { id: 'monje', name: 'Monje del aire', max: 2, desc: 'Tus ráfagas de aire empujan un 30 % más y atraviesan a 1 enemigo más.', apply: () => { P.aaAir = (P.aaAir || 1) + 0.3; P.aaPierce = (P.aaPierce || 0) + 1; } },
+    { id: 'sanacion', name: 'Sanación con agua', max: 2, desc: 'La onda de agua cura un 5 % más y tus disparos de agua curan más.', apply: () => { P.aaHeal = (P.aaHeal || 0) + 0.05; } },
+    { id: 'meditacion', name: 'Meditación', max: 2, desc: 'Cambiar de elemento se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
   ],
   metaai: [
     { id: 'reacciones', name: 'Más reacciones', max: 2, desc: 'La lluvia de «me gusta» suelta 4 reacciones más.', apply: () => { P.mtMore = (P.mtMore || 0) + 4; } },

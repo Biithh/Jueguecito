@@ -10,6 +10,7 @@ function charSpeedMult() {
   let m = 1;
   if (P.animLock > 0) m *= 0.3;   // preparando el golpe de la ulti
   if (P.hball > 0) m *= 1.85;
+  if (P.aaScoot > 0) m *= 1.7;   // patinete de aire de Aang
   if (P.lastStand && P.hp < P.maxHp * 0.3) m *= 1.35;
   if (P.entenBoost > 0) m *= 1.45;
   if (P.angryDuo > 0) m *= 1.4;

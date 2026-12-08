@@ -14,6 +14,32 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Aang (08-12-2026) — `js/105-aang.js` (personaje nuevo)
+Pedido por el usuario: Aang, legendario y de apoyo. Notas (revisor: el usuario, pendiente):
+- Ficha 8: cabeza rapada con la flecha azul de la nuca a la frente (con brillo de calva), túnica naranja con faja
+  amarilla que ondea, bastón de madera con las alas rojas plegadas y una luz del elemento activo en la mano libre;
+  un orbe del elemento gira a su alrededor. Débil: a tamaño real los ojos se leen poco; el bastón tapa el hombro.
+- Disparo 7,5: remolino de aire que empuja (atraviesa a 2), gota de agua con gotitas que frena y cura un 1 % al
+  equipo cercano, roca con volumen que aturde 0,3 s y salta en trozos, 3 llamas que queman. Débil: a escala real
+  los proyectiles son pequeños; el agua y el aire se distinguen menos que la roca y el fuego.
+- Cambiar de elemento 8: cada elemento con su onda (remolinos que salen girando, ola con cresta de espuma y gotas,
+  9 picos de roca que salen y se hunden con grietas y polvo, aro de llamas) y el símbolo de la nación sobre la
+  cabeza. Débil: la onda de aire es la menos vistosa; el gesto genérico de «empujar» añade unos arcos naranjas.
+- Patinete de aire (C) 7: bola de aire con arcos que giran bajo los pies, luz, sombra y ráfagas detrás; aparta a
+  los mobs. Débil: Aang tapa casi toda la bola; no hay efecto al chocar con un mob.
+- Estado Avatar (ulti) 8: destello con rayos y cuatro anillos de colores, grietas y polvo al empezar; tatuaje y
+  ojos que brillan; esfera de aire, anillo de agua que ondula con espuma, 6 rocas que orbitan al revés, aro de 26
+  llamas en el borde del daño y, a cada golpe (0,4 s), una onda del elemento que toca; al acabar las rocas caen,
+  el agua salpica y el fuego se apaga en ascuas. Débil: comparado con el Rey Hielo es más pequeño y ordenado (no
+  llena la pantalla); los mobs se quedan en corro en el borde y tapan el aro de fuego.
+- Datos: legendario (precio 7200), apoyo, 120 de vida. Mejoras: Monje del aire, Sanación con agua, Meditación.
+  Evoluciones: C «Patinete de aire», «Maestro de los cuatro» (onda un 50 % más grande), «Avatar Roku» (ulti 3 s más
+  y cura el doble). Legendaria: «Equilibrio de los cuatro elementos».
+- Rendimiento: 16 mobs 19,9 ms → ulti 23,6-25,3 ms (+5,4 ms en el pico).
+- Online: `aaEl`, `aaSw`, `aaScoot`, `aaBig`, `aaLeg` y `avatar` llegan al invitado; `_aa` es local. **No probado
+  con dos páginas** (sin internet para PeerJS en este entorno).
+- GIFs: `progreso/aang/ataque.gif`, `habilidad.gif`, `segunda.gif`, `ulti.gif`, `ulti-vs-referencia-hoja.png`.
+
 ## Caballerito / Hollow Knight (08-12-2026) — `js/36-caballerito.js`
 Notas antes → después (revisor: el usuario, pendiente):
 - Ficha 5 → 8: máscara blanca con volumen (brillo arriba a la izquierda y sombra abajo a la derecha, fijos aunque
