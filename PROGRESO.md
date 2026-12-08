@@ -14,6 +14,35 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Frieren (08-12-2026) — `js/106-frieren.js` (personaje nuevo)
+Pedido por el usuario: Frieren, épica y de apoyo. 4 rondas. Notas (revisor: el usuario, pendiente):
+- Ficha 7,5: pelo blanco con raya en medio y flequillo, dos coletas gruesas con lazo oscuro que se mecen al andar,
+  orejas de elfa, pendientes rojos, capa blanca con ribete dorado y bastón con media luna dorada y gema roja.
+  Débil: vista desde arriba la cabeza blanca recuerda un poco a un casco; la cara se ve poco (solo los ojos verdes).
+- Zoltraak (básico) 7,5: rayito blanco con halo cian y estela que sale de la gema, con un circulito mágico que gira
+  en la punta del bastón; al dar, chispas, estrella y anillo. Atraviesa a 1 (las mejoras suben). Débil: a escala
+  real es pequeño; el impacto se parece al de otros disparos mágicos.
+- Magia defensiva 8: la cúpula se forma con hexágonos que vienen desde fuera, rejilla más densa en el borde (se lee
+  como una cúpula vista desde arriba), un brillo que la recorre, reflejo, círculo mágico en el suelo; cada bala
+  parada deja un hexágono de luz y al acabar se rompe en hexágonos. Débil: durante los 3 s es bastante estática;
+  los mobs empujados no hacen ninguna onda al chocar con ella.
+- Zoltraak concentrado (C) 8: círculo mágico de canto con otro dentro que gira al revés, rayo gordo blanco con bordes
+  cian y anillos que corren por él, estrellas en cada mob atravesado (en orden, según la distancia) y una marca en el
+  suelo que se apaga. Débil: dura poco (0,6 s) y el destello del inicio puede quedar a medias en los GIFs.
+- Campo de flores (ulti) 8: círculo de lanzamiento con estrella que se abre bajo Frieren, ola de luz, el suelo se
+  tiñe de verde y brotan 170 flores azules (80 en bajo) del centro hacia fuera; anillo de runas en el borde, seis
+  círculos mágicos que giran y disparan Zoltraak a 3 mobs cada 0,5 s, motas de luz y pétalos que vuelan; al acabar
+  se dispersan los pétalos. Débil: es más tranquila que la tormenta del Rey Hielo (encaja con Frieren, pero
+  impresiona menos); los mobs frenados se amontonan encima de Frieren y tapan su ficha.
+- Datos: épica (precio 6600), apoyo, 110 de vida. Mejoras: Mil años de magia, Zoltraak perfeccionado, Defensa
+  amplia. Evoluciones: C «Zoltraak concentrado», «Defensa de mil años» (cúpula 2 s más), «Flores de Himmel» (la
+  ulti cura el doble). Legendaria: «La gran maga» (+30 % de daño y campo un 30 % más grande).
+- Rendimiento: las flores van pre-dibujadas (3 sprites). 16 mobs ~20 ms → ulti ~23-25 ms (+3-5 ms; las medidas
+  de este entorno oscilan).
+- Online: `frDome`, `frField` (objetos planos con los blancos en campos sueltos y un contador), `frZb`, `frBlk`,
+  `frBx`, `frBy`, `frBig`, `frLeg` llegan al invitado; `_fr` es local. **No probado con dos páginas** (sin internet).
+- GIFs: `progreso/frieren/ataque.gif`, `habilidad.gif`, `segunda.gif`, `ulti.gif`, `ulti-vs-referencia-hoja.png`.
+
 ## Aang (08-12-2026) — `js/105-aang.js` (personaje nuevo)
 Pedido por el usuario: Aang, legendario y de apoyo. Notas (revisor: el usuario, pendiente):
 - Ficha 8: cabeza rapada con la flecha azul de la nuca a la frente (con brillo de calva), túnica naranja con faja

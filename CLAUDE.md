@@ -7,7 +7,7 @@
 compilación. Es un *survivor* con oleadas: eliges un personaje y aguantas oleadas de mobs que te rodean, con un
 jefe cada 5 oleadas. Mientras juegas subes de nivel, eliges mejoras y cargas la ulti.
 
-- Hay **129 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
+- Hay **130 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
   series) pero con **nombres propios en español**: «Cadena» es Scorpion, «Guerrero Ki» es Goku, etc. Ver la tabla
   más abajo.
 - Toda la interfaz y los textos están **en español**.
@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -195,6 +195,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/103-sans.js` | Huesitos / Sans (ficha con capucha de pelo blanco, sonrisa y ojo que se enciende en azul y amarillo; huesos que giran con estela y se rompen con «KR»; Huesos del suelo como valla de huesos que revienta el suelo; Gaster Blasters que entran girando, cargan, disparan un rayo que vibra y se deshacen en polvo; mundo apagado y bocadillo «* vas a pasarlo muy mal.» en la ulti; esquiva con rastro azul). Prefijo `sn` |
 | `js/104-voltio.js` | Voltio / Mega Man (ficha con casco, franja y cañón en el brazo; limones; carga en 2 fases con motas, arcos y traje que parpadea; plasma con colas en media luna; explosión de 4 destellos y anillo de esferas; Hoja metálica con traje del color del arma; perro cohete que llega en un rayo de teletransporte; Megacarga con rayos que se le meten y barra de 28 muescas en el suelo). Prefijo `vl` |
 | `js/105-aang.js` | Aang (personaje nuevo, registrado en `AIX`): ficha con la flecha azul en la cabeza, túnica naranja y bastón planeador; disparo del elemento activo (remolino de aire, gota de agua que frena y cura, roca que aturde, llamas que queman); «Cambiar de elemento» con onda propia de cada uno (remolinos, ola, picos de roca, aro de fuego) y el símbolo de la nación; C: patinete de aire; ulti Estado Avatar con tatuaje y ojos que brillan, esfera de aire, anillo de agua, rocas y aro de fuego que golpean por turnos. Prefijo `aa` |
+| `js/106-frieren.js` | Frieren (personaje nuevo, registrado en `AIX`): ficha con pelo blanco, dos coletas con lazo, orejas de elfa, pendientes rojos, capa blanca con ribete dorado y bastón con la gema roja; Zoltraak (rayitos blancos que salen de un circulito mágico); Magia defensiva: cúpula de hexágonos más densa en el borde que para las balas con un destello hexagonal; C: Zoltraak concentrado (círculo mágico de canto y rayo gordo con marca en el suelo); ulti Campo de flores: círculo de lanzamiento con estrella, flores azules pre-dibujadas que brotan del centro hacia fuera, anillo de runas y seis círculos en el borde que disparan Zoltraak. Prefijo `fr` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -306,7 +307,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 
 ---
 
-### Personajes jugables (129)
+### Personajes jugables (130)
 Todos tienen ataque, habilidad (clic derecho), ulti (Q), animaciones sincronizadas, mejoras propias y 3
 evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 
@@ -446,6 +447,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Doraemon | `doraemon` | Doraemon | Apoyo | Legendario | Puerta mágica | Bolsillo mágico | — | Básico: cañón de aire; C: Gorrocóptero (vuela 2 s sin que le toquen) |
 | Josuke | `josuke` | Josuke Higashikata (JoJo parte 4) | Daño | Épico | ¡DORARARA! | Restaurar | — | Pega su stand, Crazy Diamond; C: Bala restaurada; pasiva: cura al compañero más cercano, nunca a sí mismo |
 | Aang | `aang` | Aang (Avatar: la leyenda de Aang) | Apoyo | Legendario | Cambiar de elemento | Estado Avatar | — | Dispara el elemento activo (aire → agua → tierra → fuego); el agua cura al equipo; C: Patinete de aire |
+| Frieren | `frieren` | Frieren (Frieren: más allá del final del viaje) | Apoyo | Épico | Magia defensiva | Campo de flores | — | Básico: Zoltraak (atraviesa); C: Zoltraak concentrado (rayo en línea); la ulti cura, frena y dispara desde el borde |
 
 ---
 
@@ -595,7 +597,7 @@ hacer que **cada** subapartado llegue al nivel, no solo el apartado en general. 
 Son solo ejemplos: se aplica a cualquier cosa del juego que tenga partes. Si un apartado está muy bien pero uno de
 sus subapartados está flojo, el apartado **no** está terminado.
 
-### Orden de trabajo (129 personajes)
+### Orden de trabajo (130 personajes)
 1. Primero, los **sistemas compartidos** que usan muchos personajes: impactos, estados (congelar, quemar,
    ralentizar…), reacción de los mobs al recibir daño, partículas, proyectiles y temblor de pantalla. Cada sistema
    compartido cuenta como un apartado.

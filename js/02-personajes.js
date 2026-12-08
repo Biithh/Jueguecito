@@ -716,5 +716,11 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 540, bulletSize: 6, knock: 10,
     ability: { name: 'Cambiar de elemento', cd: 4, desc: 'Pasa al siguiente elemento (aire → agua → tierra → fuego) y suelta una onda de él: el aire aparta a los enemigos, el agua cura un 12 % al equipo y frena, la tierra levanta columnas que aturden 1 s y el fuego quema.' },
     ult: { name: 'Estado Avatar', desc: '8 s en el Estado Avatar: brillan su tatuaje y sus ojos, flota dentro de una esfera de aire con un anillo de agua, rocas y un aro de fuego que golpean todo alrededor, cura poco a poco al equipo y dispara los cuatro elementos seguidos.' } },
+  { id: 'frieren', name: 'Frieren', weapon: 'Bastón de maga', kind: 'gun', color: '#e0f2fe', body: '#f1f3f8', bullet: '#f1f5ff', bstyle: 'frzolt', sound: 'magic',
+    desc: 'Elfa maga de más de mil años. Dispara Zoltraak, la magia ofensiva más común, que atraviesa enemigos; protege al equipo con magia defensiva y llena el suelo de flores con su hechizo favorito.',
+    bars: [0.55, 0.85, 0.85, 0.95], hp: 110, speed: 245, r: 15, dmg: 14, fireRate: 3.5, mag: 0, bulletSpeed: 950, spread: 0.03,
+    pellets: 1, pierce: 1, range: 600, bulletSize: 5, knock: 8,
+    ability: { name: 'Magia defensiva', cd: 9, desc: 'Levanta una cúpula de hexágonos durante 3 s: el equipo de dentro es invulnerable 1 s, aparta a los enemigos y para todas las balas enemigas que entran.' },
+    ult: { name: 'Campo de flores', desc: '8 s: llena el suelo de flores azules. Cura al equipo de dentro, frena a los enemigos y seis círculos mágicos del borde disparan Zoltraak a los enemigos.' } },
 ];
 
