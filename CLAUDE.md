@@ -125,7 +125,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/33-sombra.js` | Efectos de Sombra / Batman (batarang, bomba de humo con murciélagos, batgancho, «Noche cerrada» con batseñal) |
 | `js/34-tinta.js` | Efectos de Tinta / Cuphead (gotas de tinta, carta al cambiar de arma, parry rosa, «Super Arts» con película antigua) |
 | `js/35-centella.js` | Efectos de Centella / Sonic (siluetas de velocidad, anillos dorados, carga y explosión sónica, ciclón azul) |
-| `js/36-caballerito.js` | Efectos del Caballerito / Hollow Knight (aguijón con tinta, alma vengativa con vacío, abismo descendente, danza) |
+| `js/36-caballerito.js` | Caballerito / Hollow Knight (ficha con máscara, cuernos, capa y aguijón; tajo de media luna con tinta, gotas de la Infección y almas; parada con «¡TING!»; Alma vengativa: espíritu que grita con zarcillos; Abismo descendente con vacío, púas y cráter; Danza de espadas: ciclón de vacío con 3 estelas que giran). Prefijo `ch` |
 | `js/37-espina.js` | Efectos de Espina / Hornet (telaraña de seda con agujas, hilo de seda y capullos, lluvia de agujas) |
 | `js/38-base.js` | Aspecto de la base: suelo de losas y caminos pre-dibujados (`LB_BAKE`), plataformas vivas, centro con runas, luciérnagas |
 | `js/39-proyector.js` | Efectos del Proyector / Naoya (fotogramas de celuloide, congelado y rotura, proyección a 24 fps, dominio) |

@@ -343,6 +343,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.style === 'mmshot') mmShotHit(b, e);
         if (b.style === 'rock' && (P.c.id === 'verde' || P.c.id === 'golem')) hkRockHit(b, e);
         if (b.style === 'sawblade') msBladeHit(b, e);
+        if (b.style === 'chsoul') chSoulHit(b, e);
         if (b.style === 'cshield') cqShieldHit(b, e);
         if (b.style === 'wbshot') wbShotHit(b, e);
         if (b.style === 'missile' && P.c.id === 'cientifico') ckRocketHit(b, e);

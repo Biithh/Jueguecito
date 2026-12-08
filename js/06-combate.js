@@ -344,10 +344,10 @@ function meleeSwing() {
       if (d > range + 20 || Math.abs(angDiff(Math.atan2(dy, dx), P.angle)) > arc / 2 + 0.3) continue;
       b.dead = true;
       bulletOut(b.x, b.y, P.angle + rand(-0.15, 0.15), 650, 25 * P.wDmg, { life: 1.2, r: b.r, color: '#e0e7ff', knock: 8, style: 'plasma', hitsLeft: 2 });
-      burst(b.x, b.y, '#e0e7ff', 5, 140, 2);
+      if (c.id === 'caballerito') chParry(b.x, b.y); else burst(b.x, b.y, '#e0e7ff', 5, 140, 2);
     }
   }
-  if (P.slashSoul) bulletOut(P.x, P.y, P.angle, 650, 20 * P.wDmg, { life: 0.6, hitsLeft: 999, r: 9, color: '#e0e7ff', knock: 6, style: 'soul' });
+  if (P.slashSoul) bulletOut(P.x, P.y, P.angle, 650, 20 * P.wDmg, { life: 0.6, hitsLeft: 999, r: 9, color: '#e0e7ff', knock: 6, style: c.id === 'caballerito' ? 'chsoul' : 'soul' });
   P.swing = -P.swing;
   if (c.id === 'motosierra') { P.sawOn = 0.2; sfx('saw'); }
   else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: c.style === 'stretch' ? 0.26 : c.style === 'sword' || cursed ? 0.14 : 0.18, style: cursed ? 'cursed' : P.titan > 0 ? 'punch' : c.style, flip: P.swing, follow: true });
@@ -537,7 +537,7 @@ function abilityBody() {
     addText(P.x, P.y - 40, s.name, s.color, 17, true, 0.7);
     sfx('reload');
   } else if (id === 'caballerito') {
-    bulletOut(P.x, P.y, P.angle, 720, 45 * P.soulMult * P.wDmg, { life: 1.0, hitsLeft: 999, r: 15 * (1 + (P.soulMult - 1) * 0.5), color: '#e0e7ff', knock: 18, style: 'soul' });
+    bulletOut(P.x, P.y, P.angle, 720, 45 * P.soulMult * P.wDmg, { life: 1.0, hitsLeft: 999, r: 15 * (1 + (P.soulMult - 1) * 0.5), color: '#e0e7ff', knock: 18, style: 'chsoul' });
     if (P.soulShield) P.shield = Math.max(P.shield, 1.5);
     sfx('magic');
   } else if (id === 'espina') {

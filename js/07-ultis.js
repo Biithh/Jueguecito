@@ -626,7 +626,8 @@ function updateAbilities(dt) {
         u.acc += u.id === 'flurry' ? 0.13 : 0.15; u.rot += 1.9;
         const range = (u.id === 'flurry' ? 115 : 130) * P.reachMult;
         const flash = u.id === 'flurry' && Math.random() < 0.4;
-        coneHit(range, TAU, (P.c.id === 'titan' ? 30 : 20) * P.wDmg * (flash ? 2.5 : 1), 12, true);
+        const hl = coneHit(range, TAU, (P.c.id === 'titan' ? 30 : 20) * P.wDmg * (flash ? 2.5 : 1), 12, true);
+        if (P.c.id === 'caballerito') for (const e of hl) e.flash = Math.min(e.flash || 0, 0.03);   // el ciclón golpea muy seguido: destello corto para que no se queden blancos
         if (flash) { bolts.push({ pts: [{ x: P.x + rand(-60, 60), y: P.y + rand(-60, 60) }, { x: P.x + rand(-60, 60), y: P.y + rand(-60, 60) }], t: 0, life: 0.2, dark: true }); }
         slashes.push({ x: P.x, y: P.y, ang: u.rot, arc: 2.6, range, t: 0, life: 0.16, style: P.c.id === 'caballerito' ? 'sword' : 'claw', flip: 1, follow: true });
         sfx(P.c.id === 'caballerito' ? 'sword' : 'claw');

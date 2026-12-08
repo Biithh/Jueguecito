@@ -14,6 +14,40 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Caballerito / Hollow Knight (08-12-2026) — `js/36-caballerito.js`
+Notas antes → después (revisor: el usuario, pendiente):
+- Ficha 5 → 8: máscara blanca con volumen (brillo arriba a la izquierda y sombra abajo a la derecha, fijos aunque
+  gire), cuernos curvos que salen por detrás de la máscara (ya no cruzan la cara), ojos negros grandes, capa gris
+  azulada con el borde roto que ondea al andar y el aguijón (hoja fina y pálida con guarda) en la mano. Débil: a
+  tamaño real la capa aún parece algo de pelo por detrás; los cuernos son cortos para no tapar.
+- Aguijón (ataque) 5 → 8,5: media luna blanca afilada con sombra interior, estela azul aditiva y borde; al dar,
+  raya blanca que cruza al mob, estrella, gotas de tinta negra y gotas naranjas de la Infección, y un «alma» que
+  vuela hacia el Caballerito. Débil: el destello blanco común de los mobs sigue tapando el color un instante; el
+  tajo es igual en cada golpe.
+- Parada (devolver balas) 3 → 8,5: estrella grande, anillo, chispas y «¡TING!» como en el juego (como mucho uno cada
+  0,3 s; en medio solo chispas). Débil: el sonido es el de cuchillo común; con muchas balas seguidas se ven pocas
+  diferencias entre paradas.
+- Alma vengativa (habilidad) 4 → 8,5: espíritu blanco con cabeza de gota, ojos y boca que grita, 4 zarcillos que
+  ondean y brillo azul; al salir, destello y anillo pequeños y motas; estela de motas; al dar, brillo, anillo, raya,
+  tinta y gotas naranjas; al acabar se deshace en motas. Débil: a escala real la cara se lee poco; el lanzamiento
+  no tiene una pose propia.
+- Abismo descendente (C) 4 → 8,5: rayas de vacío que se cierran sobre él, destello, onda blanca que llega justo al
+  borde del daño (160), anillo de vacío, púas de alma por el suelo, zarcillos negros, grietas, cráter, polvo, motas y
+  tinta, temblor fuerte. Ya no salen los anillos genéricos de «nova». Débil: el destello del primer instante tapa al
+  Caballerito; no se ve la caída desde arriba (es vista cenital, solo se insinúa con las rayas).
+- Danza de espadas (ulti) 4 → 8: ciclón de vacío en el suelo con 5 brazos en espiral, jirones negros y almas que se
+  tragan desde fuera, anillo discontinuo justo en el alcance real (130), 3 estelas del aguijón en media luna que
+  giran, viento, motas despedidas; el Caballerito gira; destello al empezar y anillo con motas al acabar. Destello de
+  los mobs muy corto para que no se queden blancos. Débil: comparada con el Rey Hielo es mucho más pequeña y oscura
+  (la ulti es un ciclón alrededor, no una tormenta en toda la pantalla; no se ha cambiado el alcance); todos los
+  mobs parpadean a la vez a cada golpe (cada 0,15 s).
+- Rendimiento: 16 mobs 16,7 ms → ulti 19,4-20,5 ms (+3,8 ms en el pico; otras medidas variaron entre 17 y 25 ms de base).
+- Online: `chDive` (número) y `ultBuff` llegan al invitado; el estado `_ch` del jugador y de las balas es local de cada
+  cliente; las balas `chsoul` conservan su identidad en el invitado.
+- Sin cambios de daño, recarga ni alcance (el Abismo hace el mismo `coneHit` de 160 con 80 de daño y 0,6 s de aturdir).
+- GIFs: `progreso/caballerito/ataque.gif`, `habilidad.gif`, `segunda.gif`, `ulti.gif` y
+  `ulti-vs-referencia-hoja.png` (se borran los GIFs viejos `alma`, `abismo` y `danza`).
+
 ## Voltio / Mega Man (07-12-2026) — `js/104-voltio.js`
 Notas antes → después (revisor: el usuario, pendiente):
 - Ficha 4 → 8: casco azul con la franja celeste de la nuca a la frente, discos en las orejas, la cara asomando

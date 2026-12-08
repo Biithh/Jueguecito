@@ -1372,7 +1372,7 @@ function drawPlayer(cx, cy) {
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
-  drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+  drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   if (AB) ctx.restore();
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
@@ -1468,14 +1468,7 @@ function drawWeapFx(fx, s, x, y, f) {
     }
     void sw; return true;
   }
-  if (fx === 'nail') {   // aguijón: media luna blanca rápida
-    chNailFx(s);
-    const r1 = R * 0.95, r0 = R * 0.55, mid = s.ang, half = s.arc / 2 * Math.min(1, f * 4);
-    ctx.globalAlpha = Math.max(0, 1 - f * 1.3); ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.arc(x, y, r1, mid - half, mid + half); ctx.quadraticCurveTo(x + Math.cos(mid) * r0 * 1.15, y + Math.sin(mid) * r0 * 1.15, x + Math.cos(mid - half) * r1, y + Math.sin(mid - half) * r1); ctx.fill();
-    ctx.globalAlpha *= 0.5; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-    return true;
-  }
+  if (fx === 'nail') return chNailDraw(s, x, y, f);   // aguijón (36-caballerito.js)
   if (fx === 'jsfist') return jsFistSlash(s, x, y, f, R, fl);   // Josuke (79-josuke.js)
   if (fx === 'lvclaw') return lvClawSlash(s, x, y, f, R, fl);   // Lord Sonrisa (78-verity.js)
   if (fx === 'kaiju') {   // zarpazo enorme: tres surcos gruesos con brillo naranja
@@ -1792,6 +1785,7 @@ function drawBullet(b, cx, cy) {
       ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r * 1.8); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
       ctx.fillStyle = '#fff'; circle(x - b.r * 0.25, y - b.r * 0.25, b.r * 0.45); ctx.fill(); break;
+    case 'chsoul': chSoulDraw(b, x, y, a); break;   // Alma vengativa (36-caballerito.js)
     case 'soul': {
       // espíritu con estela ondulante, halo brillante y cara fantasmal
       ctx.save();
