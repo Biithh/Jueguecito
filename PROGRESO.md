@@ -14,6 +14,34 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Mono dardero / Bloons TD (08-12-2026) — `js/107-mono.js`
+Pedido por el usuario: mejorar el Mono como el mono dardero de BTD6. Solo aspecto: no se han tocado daños, tiempos ni
+equilibrio (la mejora «Cerbatana rápida» pasa a llamarse «Brazo rápido» porque ya no lleva cerbatana). 3 rondas.
+Notas antes → después (revisor: el usuario, pendiente):
+- Ficha 4 → 8: pelo marrón con volumen y mechón, cara color melocotón en forma de corazón, orejas grandes y redondas,
+  ojos con brillo y sonrisa, cola larga en espiral que se mueve; tira los dardos con la mano (la mano se queda vacía
+  al lanzar y coge otro), con 3 dardos en abanico durante el Triple dardo y una bola de pinchos en la ulti. Débil:
+  el mechón de la coronilla se lee como un rombo; a tamaño real el dardo de la mano casi no se ve.
+- Dardo (básico) 4 → 7,5: punta de acero, palo de madera y plumas rojas con estela; al dar, estallido dentado blanco
+  de globo; si el mob muere, «POP» grande con trozos de goma de su color y el rótulo «¡POP!». Débil: a escala real
+  el dardo es pequeño; el «POP» se repite igual en cada muerte.
+- Triple dardo 3 → 7: aro dorado, 12 dardos que saltan en abanico, insignia «×3» sobre la cabeza y los 3 dardos en
+  la mano. Débil: mientras dura no hay nada más que lo distinga, aparte de los 3 dardos por disparo.
+- Piel de plátano (C) 3 → 7,5: piel con cuatro tiras dobladas, cara blanca de dentro, puntas oscuras y rabito, con
+  destellos; los mobs que resbalan tienen un aro con estrellas que les dan vueltas. Débil: aparece en su sitio sin
+  verse el lanzamiento; la zona sigue siendo el círculo amarillo genérico debajo.
+- Bolas de pinchos (ulti) 4 → 6,5: bolas de hierro con pinchos cónicos de dos tonos, remaches que se ven rodar,
+  sombra, estela, marcas en el suelo, chispas, onda y polvo al rebotar; al empezar, golpe metálico con mini bolas que
+  salen y polvo; pinchazos pequeños limitados para no tapar la pantalla. Débil: **sigue muy lejos de la tormenta
+  del Rey Hielo**: la ulti solo cambia el disparo durante 8 s y no tiene un momento «wow»; sin disparar no se ve
+  nada (para grabarla hay una opción nueva, `--ulti-disparo`, en `herramientas/ejemplos/personaje.js`).
+- Propuesta (no hecha, cambiaría la mecánica): que la ulti sea un «Juggernaut» gigante que rueda por el mapa
+  rebotando, o un «Super Monkey Fan Club» con monos que tiran dardos, para que tenga su momento espectacular.
+- Rendimiento: sin cambio apreciable (16 mobs ~20-25 ms con y sin ulti; las medidas oscilan).
+- Online: los efectos se lanzan al ver `tripleT` y `ultBuff` en la ficha (`_dm` es local); los estallidos de los
+  impactos solo se ven en el anfitrión. **No probado con dos páginas.**
+- GIFs: `progreso/mono/ataque.gif`, `habilidad.gif`, `segunda.gif`, `ulti.gif`, `ulti-vs-referencia-hoja.png`.
+
 ## Frieren (08-12-2026) — `js/106-frieren.js` (personaje nuevo)
 Pedido por el usuario: Frieren, épica y de apoyo. 4 rondas. Notas (revisor: el usuario, pendiente):
 - Ficha 7,5: pelo blanco con raya en medio y flequillo, dos coletas gruesas con lazo oscuro que se mecen al andar,

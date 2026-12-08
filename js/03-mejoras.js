@@ -37,7 +37,7 @@ const PERKS = {
     { id: 'oido', name: 'Oído absoluto', max: 1, desc: 'Es más fácil acertar los «¡Perfecto!».', apply: () => { P.perfectWin = 0.12; } },
   ],
   mono: [
-    { id: 'rapida', name: 'Cerbatana rápida', max: 3, desc: '+20 % de velocidad de disparo.', apply: () => { P.rateMult += 0.2; } },
+    { id: 'rapida', name: 'Brazo rápido', max: 3, desc: '+20 % de velocidad de disparo.', apply: () => { P.rateMult += 0.2; } },
     { id: 'triplelargo', name: 'Triple dardo largo', max: 3, desc: 'El Triple dardo dura 2 s más.', apply: () => { P.tripleExtra += 2; } },
     { id: 'pinchos', name: 'Pinchos gigantes', max: 2, desc: 'Las bolas de pinchos son más grandes, hacen +40 % de daño y la ulti dura 2 s más.', apply: () => { P.spikeMult += 0.4; } },
     { id: 'punteria', name: 'Puntería simia', max: 2, desc: '+6 % de prob. de crítico y +20 % de daño crítico.', apply: () => { P.critChance += 0.06; P.critDmg += 0.2; } },

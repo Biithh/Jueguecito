@@ -67,7 +67,7 @@ function shootGun() {
     P.fireCd = 1 / (1.6 * P.rateMult);
     for (let k = -1; k <= 1; k++) {
       bulletOut(P.x, P.y, P.angle + k * 0.3, 560, c.dmg * 2.2 * P.wDmg * P.spikeMult, {
-        life: 3.2, hitsLeft: 6, r: 11 * (1 + (P.spikeMult - 1) * 0.5), color: '#a16207', knock: 10, style: 'spike', bounce: true, rot: 0 });
+        life: 3.2, hitsLeft: 6, r: 11 * (1 + (P.spikeMult - 1) * 0.5), color: '#a16207', knock: 10, style: 'dmspike', bounce: true, rot: 0 });   // dibujo en 107-mono.js
     }
     stats.shots++; P.recoil = 1; sfx('throw');
     return true;

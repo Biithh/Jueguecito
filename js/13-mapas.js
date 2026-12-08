@@ -1910,6 +1910,7 @@ function drawZone(z, cx, cy) {
   } else if (z.type === 'evoz' && z.fx === 'cream') {   // nata de la tarta del Chef: la dibuja 61-chef.js (cfsplat)
   } else if (z.type === 'evoz' && z.fx === 'shroom') {   // seta del Jardinero: la dibuja 63-jardinero.js
   } else if (z.type === 'evoz' && z.fx === 'amp') { drawAmpZone(z, cx, cy);
+  } else if (z.type === 'evoz' && z.fx === 'dmbanana') { dmBanana(z, x, y, fade);   // piel de plátano del Mono (107-mono.js)
   } else if (z.type === 'evoz') {
     ctx.globalAlpha = 0.22 * fade; ctx.fillStyle = z.col; circle(x, y, z.r); ctx.fill();
     ctx.globalAlpha = 0.6 * fade; ctx.strokeStyle = z.col; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.lineDashOffset = -z.t * 30; circle(x, y, z.r); ctx.stroke(); ctx.setLineDash([]);

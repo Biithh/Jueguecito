@@ -12,6 +12,7 @@
 //   --recorte N          ancho del recorte del mundo alrededor del jugador (por defecto 640; 0 = pantalla entera)
 //   --comparar           además, la ulti al lado de la referencia del Rey Hielo
 //   --medir              mide el rendimiento antes y en el pico de la ulti
+//   --ulti-disparo       mantiene el disparo durante la ulti (para ultis que cambian el ataque, como el Mono)
 module.exports = async (g) => {
   const id = g.args.pj || 'recluta';
   const mapa = g.args.mapa || 'ciudad';
@@ -85,7 +86,7 @@ module.exports = async (g) => {
     await g.esperar(300);
     if (g.args.medir) await g.medir(`${id}: 16 mobs, sin ulti`);
     const ms = +(g.args['ulti-ms'] || 7000);
-    const dir = await g.grabar('ulti', { cada: 150, durante: ms, recorte, acciones: { 0: () => g.ulti() },
+    const dir = await g.grabar('ulti', { cada: 150, durante: ms, recorte, acciones: Object.assign({ 0: () => g.ulti() }, g.args['ulti-disparo'] ? { 400: () => g.disparar(true) } : {}),
       medirEn: g.args.medir ? [1500, 3000, 4500].filter(t => t < ms) : [] });
     const c = await g.contadores();
     resumen.ulti = { lanzada: c.ultis > 0 };
