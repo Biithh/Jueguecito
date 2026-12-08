@@ -321,7 +321,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Mago | `mago` |  | Daño | Inicial | Tormenta arcana | Meteorito | — |  |
 | Kaiju | `kaiju` | Godzilla (MonsterVerse / Shin / Minus One) | Tanque | Legendario | Rayo atómico | Explosión atómica | — | 3 estilos en el vestuario (`asedio_kaiju_estilo`), cada uno con su ataque y su ulti; forma de Shin elegible para probar (`asedio_shin_forma`); sin las mejoras «Cola atómica» ni «Rayo concentrado» |
 | Rockera | `rockera` |  | Apoyo | Común | Solo de guitarra | Concierto final | — |  |
-| Mono | `mono` |  | Daño | Común | Triple dardo | Bolas de pinchos | — |  |
+| Mono | `mono` | Mono dardero (Bloons TD) | Daño | Común | Triple dardo | Bolas de pinchos | — |  |
 | Sombra | `sombra` | Batman | Daño | Común | Bomba de humo | Noche cerrada | — |  |
 | Tinta | `tinta` | Cuphead | Daño | Común | Cambiar disparo | Gran final | — |  |
 | Centella | `centella` | Sonic | Daño | Común | Embestida cargada | Tornado | — |  |
@@ -331,7 +331,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Forjadora | `forjadora` | Linterna Verde | Apoyo | Raro | Crear objeto | Martillo gigante | — |  |
 | Titán | `titan` | Invincible (Mark Grayson) | Daño | Épico | Picado | Puñetazo devastador | — | Ulti: sale volando, eliges dónde caer (Q otra vez para caer ya) y se estrella |
 | Jardinero | `jardinero` |  | Apoyo | Común | Silbato | Ejército de brotes | — |  |
-| Cazador | `cazador` |  | Daño | Común | Red | Modo cacería | — |  |
+| Cazador | `cazador` | Depredador | Daño | Común | Red | Modo cacería | — |  |
 | Acechador | `acechador` | Depredador | Daño | Común | Sigilo | Sangre ácida | — |  |
 | Guerrero Ki | `guerrero` | Goku | Daño | Épico | Onda de energía | Esfera colosal | guerrero:k guerrero:kf | Voces «kame… hame…» al cargar y «HA» al disparar |
 | Prodigio | `prodigio` | Deku (My Hero Academia) | Daño | Común | Golpe al 100 % | Golpe definitivo | — |  |
@@ -341,17 +341,17 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Tronador | `tronador` | Thor | Daño | Raro | Rayo del trueno | Tormenta divina | — |  |
 | Armadura | `armadura` | Iron Man | Daño | Raro | Micromisiles | Rayo de energía | — |  |
 | Elástico | `elastico` | Luffy | Daño | Común | Ráfaga elástica | Puño gigante | — |  |
-| Motosierra | `motosierra` |  | Tanque | Común | Peonza | Frenesí | — |  |
+| Motosierra | `motosierra` | Denji (Chainsaw Man) | Tanque | Común | Peonza | Frenesí | — |  |
 | Cadena | `cadena` | Scorpion | Daño | Común | Lanza con cadena | Aliento de fuego | cadena:a | C = teletransporte a donde apuntas; voz «Get over here» recortada |
 | Escarcha | `escarcha` |  | Daño | Común | Zona helada | Era glacial | — |  |
 | Hechicero | `hechicero` | Doctor Strange | Apoyo | Común | Portal | Tiempo detenido | — |  |
 | Mercenario | `mercenario` | Deadpool | Daño | Común | Cambiar arma | Regeneración | — |  |
-| Velocista | `velocista` |  | Daño | Común | Parpadeo | Rebobinar | — |  |
+| Velocista | `velocista` | Tracer (Overwatch) | Daño | Común | Parpadeo | Rebobinar | — |  |
 | Paladín | `paladin` | Reinhardt | Tanque | Raro | Escudo de barrera | Golpe sísmico | paladin:u |  |
 | Tahúr | `tahur` |  | Daño | Común | Tragaperras | Máquina dorada | — |  |
 | Pilota | `pilota` |  | Tanque | Raro | Propulsores | Autodestrucción | — |  |
-| Mancha | `mancha` |  | Daño | Raro | Bucear | Tormenta de pintura | — |  |
-| Tirano | `tirano` |  | Daño | Raro | Espada giratoria | Agarre oscuro | — |  |
+| Mancha | `mancha` | Inkling (Splatoon) | Daño | Raro | Bucear | Tormenta de pintura | — |  |
+| Tirano | `tirano` | Darth Vader | Daño | Raro | Espada giratoria | Agarre oscuro | — |  |
 | Lobo | `lobo` |  | Daño | Raro | Aullido | Luna llena | — |  |
 | Demonio | `demonio` |  | Daño | Raro | Círculo infernal | Infierno | — |  |
 | Topo | `topo` |  | Daño | Raro | Excavar | Terremoto | — |  |
@@ -361,31 +361,31 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Embaucador | `embaucador` | Reigen (Mob Psycho 100) | Apoyo | Común | Labia | Reigen al 100 % | — |  |
 | Cibernético | `cibernetico` | David Martínez (Cyberpunk: Edgerunners) | Daño | Raro | Implante | Sobrecarga | — |  |
 | Visor | `visor` | Cíclope (X-Men) | Daño | Raro | Rebote óptico | Ráfaga total | — |  |
-| Triple-T | `triplet` |  | Daño | Común | Tambor | ¡Despierta! | — |  |
+| Triple-T | `triplet` | Tung Tung Tung Sahur | Daño | Común | Tambor | ¡Despierta! | — |  |
 | Científico | `cientifico` |  | Daño | Raro | Portal | Dimensión verde | — |  |
 | Voltio | `voltio` | Mega Man | Daño | Raro | Hoja metálica | Megacarga | — |  |
 | Giro | `giro` |  | Daño | Raro | Órbita | Rotación infinita | — |  |
 | Saltarín | `saltarin` | Mario | Daño | Raro | Salto aplastante | Superestrella | saltarin:a | Voz «Yahoo» al saltar |
-| Glotón | `gloton` |  | Daño | Raro | Aspirar | Gran banquete | — |  |
-| Cazadora | `cazadora` |  | Daño | Raro | Esfera | Lluvia de misiles | — |  |
+| Glotón | `gloton` | Kirby | Daño | Raro | Aspirar | Gran banquete | — |  |
+| Cazadora | `cazadora` | Samus (Metroid) | Daño | Raro | Esfera | Lluvia de misiles | — |  |
 | Segador | `segador` | Reaper | Daño | Épico | Siega | Cosecha | segador:u |  |
-| Ánima | `anima` |  | Daño | Épico | Ráfaga | Tiempo parado | — |  |
+| Ánima | `anima` | Jotaro (JoJo) | Daño | Épico | Ráfaga | Tiempo parado | — |  |
 | Infinito | `infinito` | Gojo | Daño | Épico | Azul | Vacío sin límites | infinito:u | Voz «Ryōiki tenkai» en la ulti |
 | Respiro | `respiro` | Tanjiro | Daño | Raro | Danza del agua | Dragón de agua | — |  |
 | Capitán | `capitan` | Eren | Daño | Raro | Ganchos | Titán de ataque | — |  |
-| Verdugo | `verdugo` |  | Daño | Épico | Motosierra | Furia | — |  |
+| Verdugo | `verdugo` | Doom Slayer (DOOM) | Daño | Épico | Motosierra | Furia | — |  |
 | Huesitos | `huesos` | Sans | Daño | Raro | Huesos del suelo | Mal rato | — | C: Cañón calavera = una Gaster Blaster que carga 0,28 s y dispara |
 | Karateka | `karateka` | Ryu | Daño | Raro | Técnicas | Onda definitiva | karateka:a | Voz «Hadouken» solo al lanzar la bola |
 | Minero | `minero` | Steve (Minecraft) | Daño | Raro | Construir | Fortaleza y TNT | — |  |
 | Taladro | `taladro` | Gurren Lagann (Tengen Toppa Gurren Lagann) | Daño | Épico | Perforación | Giga Drill Break | — | Ficha del robot Gurren Lagann; el poder espiral se ve como un aura verde que crece |
-| Caos | `caos` |  | Daño | Raro | Control del caos | Explosión del caos | — |  |
+| Caos | `caos` | Shadow (Sonic) | Daño | Raro | Control del caos | Explosión del caos | — |  |
 | Ñam | `come` | Pac-Man | Daño | Raro | Ñam ñam | Superpastilla | — |  |
 | Remolino | `remolino` | Crash | Daño | Raro | Caja de TNT | Supertornado | — |  |
 | Espartano | `espartano` | Kratos | Tanque | Épico | Lanzar / llamar el hacha | Furia espartana | — |  |
 | Hermano | `hermano` | Aoi Todo (Jujutsu Kaisen) | Daño | Épico | Palmada (Boogie Woogie) | Mejor amigo | — | En la ulti aparece su hermano imaginario (Itadori) |
 | Cazaespectros | `cazaespectros` | Cazafantasmas | Apoyo | Raro | Trampa | Cruzar los rayos | — |  |
 | Coloso | `coloso` | Gigante de Hierro | Tanque | Legendario | Pisotón | Máquina de guerra | — |  |
-| Conejo | `conejo` |  | Daño | Raro | Túnel | Lluvia de yunques | — |  |
+| Conejo | `conejo` | Bugs Bunny | Daño | Raro | Túnel | Lluvia de yunques | — |  |
 | Aventurero | `aventurero` | Finn | Daño | Raro | Salto heroico | Espada de hierba | — |  |
 | Perro mágico | `perrito` | Jake | Daño | Raro | Brazo largo | Perro gigante | — |  |
 | Gema | `gema` |  | Apoyo | Raro | Burbuja | Burbuja gigante | — |  |
@@ -413,7 +413,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Brigitte | `escudera` | Brigitte (Overwatch) | Apoyo | Épico | Golpe de escudo | ¡Reagrupaos! | — |  |
 | Bola Demoledora | `bola` | Hammond | Tanque | Legendario | Rodar | Campo de minas | — |  |
 | Capitán Estrella | `estrella` | Capitán América | Tanque | Legendario | Lanzar escudo | ¡Vengadores, unidos! | estrella:u | Voz «Avengers… assemble!» (Marvel Rivals) |
-| Gólem | `golem` |  | Tanque | Épico | Pisotón | Muerte del gólem | — |  |
+| Gólem | `golem` | Gólem (Clash Royale) | Tanque | Épico | Pisotón | Muerte del gólem | — |  |
 | Mecha-Kaiju | `mechakaiju` |  | Tanque | Legendario | Escudo hexagonal | Rayo de plasma | — |  |
 | Bajo Cero | `glacial` | Sub-Zero | Daño | Épico | Clon de hielo | Ventisca | — |  |
 | Subaru | `subaru` | Subaru | Daño | Épico | Regreso por muerte | Shamak | — |  |
