@@ -84,7 +84,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -197,6 +197,12 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/105-aang.js` | Aang (personaje nuevo, registrado en `AIX`): ficha con la flecha azul en la cabeza, túnica naranja y bastón planeador; disparo del elemento activo (remolino de aire, gota de agua que frena y cura, roca que aturde, llamas que queman); «Cambiar de elemento» con onda propia de cada uno (remolinos, ola, picos de roca, aro de fuego) y el símbolo de la nación; C: patinete de aire; ulti Estado Avatar con tatuaje y ojos que brillan, esfera de aire, anillo de agua, rocas y aro de fuego que golpean por turnos. Prefijo `aa` |
 | `js/106-frieren.js` | Frieren (personaje nuevo, registrado en `AIX`): ficha con pelo blanco, dos coletas con lazo, orejas de elfa, pendientes rojos, capa blanca con ribete dorado y bastón con la gema roja; Zoltraak (rayitos blancos que salen de un circulito mágico); Magia defensiva: cúpula de hexágonos más densa en el borde que para las balas con un destello hexagonal; C: Zoltraak concentrado (círculo mágico de canto y rayo gordo con marca en el suelo); ulti Campo de flores: círculo de lanzamiento con estrella, flores azules pre-dibujadas que brotan del centro hacia fuera, anillo de runas y seis círculos en el borde que disparan Zoltraak. Prefijo `fr` |
 | `js/107-mono.js` | Mono dardero (Bloons TD): ficha nueva (pelo marrón, cara de corazón, orejas grandes, cola en espiral; tira los dardos con la mano y coge otro), dardos con punta de acero y plumas rojas (`dmdart`), estallido «¡POP!» de globo con trozos de goma al reventar mobs, abanico de dardos y «×3» del Triple dardo, bolas de pinchos de hierro que ruedan con chispas al rebotar (`dmspike`) y piel de plátano con mobs mareados (zona `evoz` con `fx: 'dmbanana'`). Solo aspecto. Prefijo `dm` |
+| `js/108-skins.js` | **Skins con kit propio**: `SKINS[charId]` (lista; la 1.ª es la normal), `SKD[id]` (definición: `c` con los campos de `CHARS` que cambian, `shoot`/`melee`/`ab`/`ult`/`tick`/`ground`/`air`/`bar`/`beam`/`draw`, `perks`, `evo`, `leg`, `anims`), `skBase`, `skAdd`, `skMake` (copia de `Q.c` con la skin), `skHookEvo` (las evoluciones salen de la skin), botones del vestuario (`skStyleHtml`), `SKZ[fx]` (zonas `evoz` propias). Se guarda en `asedio_skin_<id>`; `Q.skin` llega al invitado. Ganchos en `shootGun`, `meleeSwing`, `abilityBody`, `useUlt`, el tick, `animSpec`, `drawHero` (`c.hero`), `drawBullet` (estilos `sk…` vía `AIB`) y `drawZone` |
+| `js/109-mecha.js` | Mecha-Kaiju en 2 skins: **Mechagodzilla 1974** (la normal: misiles de los dedos, barrera giratoria, Rayo espacial en la C, ulti Ataque total con láser del pecho y haces arcoíris) y **Mechagodzilla MonsterVerse** (cuerpo a cuerpo: puñetazos, propulsores, Cola sierra en la C, ulti Grito de protones). Prefijo `mz` |
+| `js/110-godzillas.js` | Kaiju: estilos **Godzilla Última** (Singular Point: Polvo rojo, Rayo carmesí, cristales de Archetype en la C, ulti Catástrofe roja) y **Godzilla Earth** (lento y duro, Rayo calorífico de largo alcance, Escudo asimétrico en la C, ulti Pulso electromagnético + sobrecalentamiento). Se enganchan con `GZ_X` en `84-godzilla.js`. Prefijo `gq` |
+| `js/111-monos.js` | Mono dardero en 4 skins de BTD6: **Ninja** (shurikens, Bomba cegadora, Sabotaje, Gran maestro ninja), **Francotirador** (disparo instantáneo, Tiro incapacitante, Metralla, élite + caja de suministros), **Bumerán** (bumeranes, Turbo, Rebote de gujas, Señor de las gujas) y **Súper mono** (láseres, Plasma, Aniquilación, Avatar del sol). Prefijo `mq` |
+| `js/112-gears.js` | Elástico (Luffy) en 4 skins: **Gear 2** (Jet Pistol/Gatling/Bazooka, Red Hawk), **Gear 3** (Gigant Pistol, Elephant Gun, Gigant Axe, Elephant Gatling), **Gear 4** (Kong Gun, Culverin, Leo Bazooka, King Kong Gun) y **Gear 5** (golpes de cómic, Suelo de goma, Agarrar el rayo, Bajrang Gun). Prefijo `lf` |
+| `js/113-armaduras.js` | Armadura (Iron Man) en 2 skins: **War Machine** (ametralladora de hombro, Andanada, misil Ex-Wife, Fuego a discreción) y **Hulkbuster** (puños neumáticos, Martillo neumático, Recambio de Verónica, cápsula de Verónica con jaula hexagonal). Prefijo `ws` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -222,6 +228,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 - **Guardado**: todo en `localStorage` con claves `asedio_*`:
   - `asedio_monedas`, `asedio_desbloqueados`, `asedio_frag`, `asedio_pity`;
   - `asedio_todos` (todos desbloqueados), `asedio_dev` (modo developer), `asedio_opciones`, `asedio_logros`…
+  - `asedio_skin_<id>` (skin elegida de cada personaje) y `asedio_kaiju_estilo`.
 - **Online**:
   - El anfitrión manda: simula todo y envía instantáneas. El invitado dibuja y predice su propio movimiento.
   - `pack()` solo envía números, textos y objetos planos, **no arrays ni lienzos**.
@@ -322,9 +329,9 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Recluta | `recluta` | Jonesy (Fortnite) | Daño | Inicial | Barricada | Grieta | — |  |
 | Escopetera | `escopetera` |  | Daño | Inicial | Embestida | Aliento de dragón | — |  |
 | Mago | `mago` |  | Daño | Inicial | Tormenta arcana | Meteorito | — |  |
-| Kaiju | `kaiju` | Godzilla (MonsterVerse / Shin / Minus One) | Tanque | Legendario | Rayo atómico | Explosión atómica | — | 3 estilos en el vestuario (`asedio_kaiju_estilo`), cada uno con su ataque y su ulti; forma de Shin elegible para probar (`asedio_shin_forma`); sin las mejoras «Cola atómica» ni «Rayo concentrado» |
+| Kaiju | `kaiju` | Godzilla (MonsterVerse / Shin / Minus One / Singular Point / Earth) | Tanque | Legendario | Rayo atómico | Explosión atómica | — | 5 estilos en el vestuario (`asedio_kaiju_estilo`): MonsterVerse, Shin, −1.0, Última y Earth, cada uno con su ataque y su ulti; forma de Shin elegible para probar (`asedio_shin_forma`); sin las mejoras «Cola atómica» ni «Rayo concentrado» |
 | Rockera | `rockera` |  | Apoyo | Común | Solo de guitarra | Concierto final | — |  |
-| Mono | `mono` | Mono dardero (Bloons TD) | Daño | Común | Triple dardo | Bolas de pinchos | — | Lanza los dardos a mano; los mobs revientan con «¡POP!» como globos; C: piel de plátano |
+| Mono | `mono` | Mono dardero (Bloons TD) | Daño | Común | Triple dardo | Bolas de pinchos | — | Lanza los dardos a mano; los mobs revientan con «¡POP!» como globos; C: piel de plátano; skins: Ninja, Francotirador, Bumerán y Súper mono (`111-monos.js`) |
 | Sombra | `sombra` | Batman | Daño | Común | Bomba de humo | Noche cerrada | — |  |
 | Tinta | `tinta` | Cuphead | Daño | Común | Cambiar disparo | Gran final | — |  |
 | Centella | `centella` | Sonic | Daño | Común | Embestida cargada | Tornado | — |  |
@@ -342,8 +349,8 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Explorador | `explorador` | Link | Daño | Común | Giro de espada | Lluvia de flechas | — |  |
 | Shinobi | `shinobi` | Naruto | Daño | Común | Clones | Esfera de viento | — |  |
 | Tronador | `tronador` | Thor | Daño | Raro | Rayo del trueno | Tormenta divina | — |  |
-| Armadura | `armadura` | Iron Man | Daño | Raro | Micromisiles | Rayo de energía | — |  |
-| Elástico | `elastico` | Luffy | Daño | Común | Ráfaga elástica | Puño gigante | — |  |
+| Armadura | `armadura` | Iron Man | Daño | Raro | Micromisiles | Rayo de energía | — | skins: War Machine y Hulkbuster (`113-armaduras.js`) |
+| Elástico | `elastico` | Luffy | Daño | Común | Ráfaga elástica | Puño gigante | — | skins: Gear 2, 3, 4 y 5 (`112-gears.js`) |
 | Motosierra | `motosierra` | Denji (Chainsaw Man) | Tanque | Común | Peonza | Frenesí | — |  |
 | Cadena | `cadena` | Scorpion | Daño | Común | Lanza con cadena | Aliento de fuego | cadena:a | C = teletransporte a donde apuntas; voz «Get over here» recortada |
 | Escarcha | `escarcha` |  | Daño | Común | Zona helada | Era glacial | — |  |
@@ -417,7 +424,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Bola Demoledora | `bola` | Hammond | Tanque | Legendario | Rodar | Campo de minas | — |  |
 | Capitán Estrella | `estrella` | Capitán América | Tanque | Legendario | Lanzar escudo | ¡Vengadores, unidos! | estrella:u | Voz «Avengers… assemble!» (Marvel Rivals) |
 | Gólem | `golem` | Gólem (Clash Royale) | Tanque | Épico | Pisotón | Muerte del gólem | — |  |
-| Mecha-Kaiju | `mechakaiju` |  | Tanque | Legendario | Escudo hexagonal | Rayo de plasma | — |  |
+| Mecha-Kaiju | `mechakaiju` |  | Tanque | Legendario | Escudo hexagonal | Rayo de plasma | — | la normal es el Mechagodzilla de 1974; skin Mechagodzilla MonsterVerse (`109-mecha.js`) |
 | Bajo Cero | `glacial` | Sub-Zero | Daño | Épico | Clon de hielo | Ventisca | — |  |
 | Subaru | `subaru` | Subaru | Daño | Épico | Regreso por muerte | Shamak | — |  |
 | Enten | `enten` |  | Daño | Legendario | Enten: Pez dorado | Enten: Espejo carmesí | — |  |
@@ -497,7 +504,10 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
   Hay legendario asegurado a las 60 tiradas.
 - Animación: las bolas de la cúpula rebotan rápido contra el cristal (solo algunas chocan entre sí), las cápsulas
   salen rodando y se abren **tocándolas una a una** o con «Revelar todo».
-- Las skins quedaron como posible idea futura; no hay nada hecho.
+- **Skins (10-12-2026)**: no son solo de aspecto, cambian el personaje entero como los estilos de Godzilla (ficha, ataque,
+  habilidad, C, ulti, mejoras, evoluciones y legendaria), con el mismo daño por segundo que el personaje base. Se eligen
+  en el vestuario y no se compran (de momento no están en el gachapón). Hay en Mecha-Kaiju, Kaiju, Mono, Elástico y
+  Armadura.
 - Se reinició el progreso de todos (`SAVE_VER = '3'`) para estrenar el gachapón.
 
 **Voces y sonido**

@@ -14,6 +14,33 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
+Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han
+hecho las 16 que pidió. Mismo daño por segundo que el personaje base; los números nuevos de cada skin (cadencia, daño
+por golpe, alcance) están ajustados para no cambiar el equilibrio. Todas grabadas con `grabar.js --skin` sin errores
+de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegado a 3 rondas en cada una**.
+
+| Skin | Nota propia | Puntos débiles |
+|---|---|---|
+| Mechagodzilla 1974 (normal del Mecha-Kaiju) | 8 | ficha algo cargada a tamaño pequeño; el arcoíris de la ulti se mezcla con el láser del pecho |
+| Mechagodzilla MonsterVerse | 8 | la cola sierra solo se lee bien en la C; el Grito de protones se parece a otros rayos rojos |
+| Godzilla Última | 8 | los zarpazos se leen como arcos; el polvo rojo de los golpes casi no se ve |
+| Godzilla Earth | 7 | el Escudo asimétrico es un anillo, no tiene la forma asimétrica; el aura de calor es un círculo discontinuo |
+| Mono ninja | 7 | el shuriken sigue siendo pequeño; la ulti no se distingue bien cuando hay muchos mobs encima |
+| Mono francotirador | 8 | la trazadora dura poco y a 10 fps casi no sale en las capturas; la caja de suministros es pequeña |
+| Mono bumerán | 8 | el bumerán de la mano desaparece de golpe; las gujas de la ulti podrían dejar más estela |
+| Súper mono | 8 | los rayos del Avatar del sol se pierden entre los mobs; el antifaz casi no se ve |
+| Gear 2 | 7 | el vapor es poco visible; el Jet Gatling necesita más puños a la vez |
+| Gear 3 | 8 | el brazo inflado de la carga tapa un momento al personaje; falta el «chibi» del final |
+| Gear 4 | 7 | los botes solo se ven en la sombra; la ficha no parece tan inflada como en el anime |
+| Gear 5 | 8 | la ficha blanca se confunde con efectos blancos; el Bajrang Gun tapa mucha pantalla al caer |
+| War Machine | 7 | la cabeza plateada se ve como una bola; el misil Ex-Wife es pequeño |
+| Hulkbuster | 8 | la jaula hexagonal tapa los mobs de dentro; los puñetazos neumáticos se parecen a puñetazos normales |
+
+Sin comprobar todavía: online con dos páginas (la skin se envía en `join` y en `Q.skin`), móvil, efectos en «bajo» y
+medición de rendimiento. El aspecto de los monos de BTD6 se ha hecho de memoria (la wiki no se podía abrir desde el
+entorno): el del Mono bumerán es el menos fiel.
+
 ## Mono dardero / Bloons TD (08-12-2026) — `js/107-mono.js`
 Pedido por el usuario: mejorar el Mono como el mono dardero de BTD6. Solo aspecto: no se han tocado daños, tiempos ni
 equilibrio (la mejora «Cerbatana rápida» pasa a llamarse «Brazo rápido» porque ya no lleva cerbatana). 3 rondas.
