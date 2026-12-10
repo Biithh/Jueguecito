@@ -52,10 +52,10 @@ HEROES.lktotk = { head: SKIN.claro, suit: '#1f5f73', line: '#0c2f3a', fist: SKIN
     hcirc(-r * 0.85, 0, r * 0.62, '#92400e', '#451a03', 1.4); ctx.strokeStyle = 'rgba(69,26,3,.6)'; ctx.lineWidth = 0.8; for (const v of [-0.25, 0.25]) { ctx.beginPath(); ctx.moveTo(-r * 0.85 - r * 0.55, v * r); ctx.lineTo(-r * 0.85 + r * 0.55, v * r); ctx.stroke(); }
     ctx.save(); ctx.translate(-r * 1.05, 0); hrect(-r * 0.9, -2.6, r * 1.2, 5.2, '#f5f5f4', '#57534e', 1, 2); hrect(-r * 0.6, -2.6, 2.5, 5.2, '#f97316'); hrect(-r * 0.2, -2.6, 2.5, 5.2, '#f97316');
     hpoly([[-r * 0.9, -2.6], [-r * 0.9 - 4, -3.6], [-r * 0.9 - 4, 3.6], [-r * 0.9, 2.6]], '#57534e'); hcirc(r * 0.3, 0, 2, '#4ade80'); ctx.restore(); },
-  weapon(g) { const r = g.r, Q = g.o && g.o.pl, on = Q && (Q._lkGlow || 0) > game.t ? 1 : 0;
+  weapon(g) { const r = g.r, Q = g.o && g.o.pl, T = game ? game.t : 0, on = Q && (Q._lkGlow || 0) > T ? 1 : 0;   // sin partida (vestuario) game es null
     ctx.save(); ctx.rotate(0.5); lkClub(9, 20, on); ctx.restore();
     ctx.lineCap = 'round'; ctx.strokeStyle = '#163024'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(1, r * 0.8); ctx.lineTo(10, r * 0.55); ctx.stroke();   // brazo de Rauru
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = on ? '#bbf7d0' : '#4ade80'; ctx.lineWidth = on ? 1.6 : 1; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(game.t * 4) + on * 0.3; ctx.beginPath(); ctx.moveTo(2, r * 0.8); ctx.lineTo(5, r * 0.66); ctx.lineTo(7, r * 0.7); ctx.lineTo(9.5, r * 0.56); ctx.stroke(); ctx.restore(); ctx.lineCap = 'butt';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = on ? '#bbf7d0' : '#4ade80'; ctx.lineWidth = on ? 1.6 : 1; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(T * 4) + on * 0.3; ctx.beginPath(); ctx.moveTo(2, r * 0.8); ctx.lineTo(5, r * 0.66); ctx.lineTo(7, r * 0.7); ctx.lineTo(9.5, r * 0.56); ctx.stroke(); ctx.restore(); ctx.lineCap = 'butt';
     hhand(10, r * 0.55, '#163024', '#4ade80'); hhand(6, -r * 0.8, SKIN.claro); },
   top(g) { const r = g.r; lkPony(r, '#c9a53c', '#8a6a16', 0.3); hair(r, '#d9b54a', 1.2, '#8a6a16');
     for (const [u, v] of [[0.75, 0.42], [0.65, -0.38], [0.8, 0.05]]) hpoly([[r * 0.2, v * r * 0.5], [r * u, v * r], [r * 0.3, v * r * 1.2]], '#e4c463');   // flequillo despeinado
