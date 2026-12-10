@@ -67,6 +67,37 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
   Puntos débiles: las agallas del MonsterVerse casi no se ven a tamaño normal; las garras siguen siendo iguales en todos.
 - Fuentes: wikizilla y el wiki de Godzilla en fandom (Mechagodzilla 2021, Godzilla Ultima/Singular Point, Godzilla Earth).
 
+### Link de Breath of the Wild y de Tears of the Kingdom (10-12-2026, pedido por el usuario) — `js/115-link.js`
+Dos skins del Explorador con kit propio y el mismo daño base (tajo de 22 × 2,2/s, alcance 95). Hecho de memoria
+de los juegos: no se ha consultado ninguna fuente.
+- **Link (BotW)**: Espada Maestra y escudo hyliano. Clic derecho: Bomba remota (bota, pita y estalla en azul).
+  C: Paralización (el mob se tiñe de amarillo, el reloj se apaga, acumula los golpes en una flecha que pasa de
+  amarillo a rojo y al acabar sale disparado y arrolla a otros). Ulti: Furia de Urbosa (cúpula y rayos que
+  aturden). Legendaria «Espada destructora del mal» (haces de luz con la vida casi llena).
+- **Link (TotK)**: brazo de Rauru, rama con roca fusionada y escudo con cohete. Clic derecho: Ultramano (agarra,
+  levanta y lanza). C: Cañón zonai (holograma de Autoconstrucción a su lado y torreta que apunta sola, 5 balas).
+  Ulti: Los Sabios (Tulin, Riju, Yunobo y Sidon, por turnos).
+- **Rondas**:
+  - r1: el Cañón zonai se montaba donde apuntabas y quedaba tapado bajo el mob; el amarillo de la Paralización
+    quedaba debajo del mob.
+  - r2: la Paralización se dibuja encima del mob (`lkAir`); el cañón se monta a su lado.
+  - r3: el cañón se rehace (base cuadrada de piedra con ribete turquesa, cañón con anillos que brillan y retroceso)
+    y se dibuja por encima de los mobs.
+- **Notas propias** (falta la del usuario):
+
+  | Apartado | Nota | Puntos débiles |
+  |---|---|---|
+  | Fichas | 7 | las orejas puntiagudas apenas se ven; el escudo hyliano se lee poco a este tamaño |
+  | Tajos | 7 | arco genérico, parecido al del Explorador normal; poco impacto propio |
+  | Bomba remota | 7 | la explosión es un círculo azul con aro, falta la esfera sheikah característica |
+  | Paralización | 8 | las vetas de luz son finas; la flecha tapa a los mobs de detrás |
+  | Furia de Urbosa | 8 | el destello inicial blanquea mucho; los rayos son finos para la escala |
+  | Ultramano | 7 | el mob lanzado no deja estela clara; el agarre dura poco para leerse |
+  | Cañón zonai | 8 | los anillos verdes brillan demasiado y tapan el cañón; las balas son bolas negras simples |
+  | Los Sabios | 7 | los espíritus son pequeños; mucho texto de daño junto tapa el efecto |
+- **GIFs**: `progreso/explorador/botw-*.gif` y `totk-*.gif`.
+- **Sin probar**: online real, móvil y rendimiento con muchos mobs.
+
 ### Space Godzilla (10-12-2026, pedido por el usuario) — `js/114-spacegodzilla.js`
 6.º estilo de Kaiju. «Que vaya dejando cristales por ahí y los cristales le hagan más fuerte».
 - **Ficha**: azul marino con escamas cristalinas en el pecho, dos racimos grandes de cristal en los hombros (brillan

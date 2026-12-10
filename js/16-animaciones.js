@@ -368,7 +368,7 @@ function heldSlash(Q) { if (!Q || !HELD_W[Q.c.id] || (Q.c.id === 'mercenario' &&
 function heldSwingRot(Q) { const s = heldSlash(Q); if (!s) return null; const f = s.t / s.life; return { rot: swingCur(s) - s.ang, sc: 1.18 + 0.12 * Math.sin(Math.min(1, f * 2.2) * Math.PI) }; }
 // la estela que deja el arma (sin dibujar otra arma distinta)
 function drawHeldTrail(s, x, y, f) {
-  const own = s.o || P, col = HELD_W[own.c.id] || '#fff', cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1;
+  const own = s.o || P, col = s.tc || HELD_W[own.c.id] || '#fff', cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1;
   const R1 = s.range * 0.9, R0 = Math.max(own.r * 1.3, s.range * 0.35), fade = Math.min(1, (1 - f) * 1.8);
   if (to - from < 0.02) return;
   ctx.save(); ctx.globalAlpha = fade;
