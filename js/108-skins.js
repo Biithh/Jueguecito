@@ -8,7 +8,7 @@
 //    ab(), ult(), tick(dt), ground(Q,cx,cy), air(Q,cx,cy,dt), bar(), beam(Q,b,cx,cy,w,fade), perks, evo: {sec, ab, ult},
 //    leg, anims: [hab, ulti, C], init(Q) }
 // El jugador lleva `Q.skin` (se manda al invitado); `Q.c` es una copia del personaje con los cambios de la skin.
-const SKINS = {}, SKD = {};
+const SKINS = {}, SKD = {}, SKZ = {};   // SKZ[fx]: dibujo de zonas 'evoz' propias de una skin
 function skBase(charId, name, desc) { SKINS[charId] = [{ id: '', name, desc }]; }
 function skAdd(charId, def) { def.char = charId; (SKINS[charId] || (SKINS[charId] = [])).push(def); SKD[def.id] = def; }   // si no hay skBase, la primera es la normal
 function skChosen(charId) { const L = SKINS[charId], s = store('asedio_skin_' + charId) || ''; return !L ? '' : L.some(q => q.id === s) ? s : L[0].id; }
