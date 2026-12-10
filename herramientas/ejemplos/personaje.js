@@ -9,6 +9,7 @@
 //   --partes a,b         cuáles grabar: ataque,habilidad,segunda,ulti (por defecto todas)
 //   --ulti-ms N          duración de la grabación de la ulti (por defecto 7000)
 //   --mantener N         ms que se mantiene la habilidad si es de cargar (por defecto 1200)
+//   --hab-ms N           duración de la grabación de la habilidad (por defecto 3000)
 //   --recorte N          ancho del recorte del mundo alrededor del jugador (por defecto 640; 0 = pantalla entera)
 //   --comparar           además, la ulti al lado de la referencia del Rey Hielo
 //   --medir              mide el rendimiento antes y en el pico de la ulti
@@ -60,7 +61,7 @@ module.exports = async (g) => {
   if (partes.includes('habilidad')) {
     await empezar(); await grupo(6, 1e4); await g.esperar(200);
     const c0 = await g.contadores();
-    const dir = await g.grabar('habilidad', { cada: 100, durante: 3000, recorte, acciones: { 100: () => g.habilidad({ mantener: +(g.args.mantener || 1200) }) } });
+    const dir = await g.grabar('habilidad', { cada: 100, durante: +(g.args['hab-ms'] || 3000), recorte, acciones: { 100: () => g.habilidad({ mantener: +(g.args.mantener || 1200) }) } });
     const c1 = await g.contadores();
     resumen.habilidad = { lanzada: c1.habilidades > c0.habilidades || c1.abCd > 0, danio: c1.danio - c0.danio };
     if (!resumen.habilidad.lanzada) g.aviso('La habilidad no se ha lanzado');

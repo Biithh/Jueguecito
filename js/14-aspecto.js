@@ -906,7 +906,7 @@ function drawAvatarRaw(c, x, y, a, o) {
   if (c.id === 'minero') { drawMinero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (HEROES[c.hero || c.id]) { drawHero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'kaiju') {   // se dibuja a tamaño base y se agranda según su radio
-    const K = o.scale ? 1 : c.r / 14;
+    const K = (o.scale ? 1 : c.r / 14) * (o.pl && !o.preview ? gzVis(o.pl) : 1);   // Godzilla Earth se dibuja mucho más grande
     ctx.save(); ctx.translate(x, y); ctx.scale(K, K); drawKaiju(Object.assign({}, c, { r: 14 }), 0, 0, a, o); ctx.restore();
     if (o.scale && o.scale !== 1) ctx.restore();
     return;

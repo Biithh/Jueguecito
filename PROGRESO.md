@@ -23,9 +23,9 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
 | Skin | Nota propia | Puntos débiles |
 |---|---|---|
 | Mechagodzilla 1974 (normal del Mecha-Kaiju) | 8 | ficha algo cargada a tamaño pequeño; el arcoíris de la ulti se mezcla con el láser del pecho |
-| Mechagodzilla MonsterVerse | 8 | la cola sierra solo se lee bien en la C; el Grito de protones se parece a otros rayos rojos |
-| Godzilla Última | 8 | los zarpazos se leen como arcos; el polvo rojo de los golpes casi no se ve |
-| Godzilla Earth | 7 | el Escudo asimétrico es un anillo, no tiene la forma asimétrica; el aura de calor es un círculo discontinuo |
+| Mechagodzilla MonsterVerse | 8 | (2.ª vuelta) plata con luz roja y cola con taladro; la ficha redonda no tiene la silueta alta del de la película; las chispas del taladro solo se ven en local |
+| Godzilla Última | 8 | (2.ª vuelta) carga con 7 anillos delante de la boca; los zarpazos se leen como arcos; durante el rayo los anillos se pierden un poco |
+| Godzilla Earth | 8 | (2.ª vuelta) ahora 1,7 veces más grande; el Escudo asimétrico sigue siendo un anillo; la cabeza se ve pequeña al lado de las placas |
 | Mono ninja | 7 | el shuriken sigue siendo pequeño; la ulti no se distingue bien cuando hay muchos mobs encima |
 | Mono francotirador | 8 | la trazadora dura poco y a 10 fps casi no sale en las capturas; la caja de suministros es pequeña |
 | Mono bumerán | 8 | el bumerán de la mano desaparece de golpe; las gujas de la ulti podrían dejar más estela |
@@ -36,6 +36,27 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
 | Gear 5 | 8 | la ficha blanca se confunde con efectos blancos; el Bajrang Gun tapa mucha pantalla al caer |
 | War Machine | 7 | la cabeza plateada se ve como una bola; el misil Ex-Wife es pequeño |
 | Hulkbuster | 8 | la jaula hexagonal tapa los mobs de dentro; los puñetazos neumáticos se parecen a puñetazos normales |
+
+### Godzilla y Mechagodzilla, 2.ª vuelta (10-12-2026, pedida por el usuario)
+- **Cargas del aliento, una por Godzilla.** Se quita el aro que se cerraba en el suelo (no lo hace ninguno) y las
+  partículas genéricas que iban a la boca. Ahora:
+  - MonsterVerse: las placas se encienden de la cola a la nuca con chispazos que saltan de placa en placa, y la luz
+    azul se escapa entre los dientes.
+  - Shin: placas moradas, humo negro y fuego que se estrecha en luz morada; la mandíbula de abajo se abre en dos.
+  - −1.0: las placas salen una a una («¡clac!»), se traga la energía por la boca en espiral (con el polvo del suelo),
+    la bola se comprime y lo suelta de golpe («¡pum!»: fogonazo, onda en abanico y polvo detrás).
+  - Última: aletas y boca con luz blanca azulada; aparecen 7 anillos de distintos tamaños delante de la boca y el
+    rayo sale fino y se abre al atravesarlos.
+  - Earth: chisporroteo en las placas (el amplificador) y el rayo nace en un punto delante de la boca.
+  Los rayos de MonsterVerse, Shin y −1.0 no se han tocado (al usuario le gustan).
+- **Godzilla Earth enorme**: se dibuja 1,7 veces más grande, sombra grande y pasos con polvo y grietas. Su cuerpo
+  choca un 40 % más grande (`hit: 1.4`) y, para compensar, el pisotón llega un poco más lejos (×1,3 en vez de ×1,12).
+  **Propuesta de equilibrio apuntada**: si se nota que recibe demasiados golpes por ser más grande, bajar `hit` a 1,25.
+- **Mechagodzilla MonsterVerse**: plata metálica con luz roja entre las placas, placas rojas en brazos y pecho, aletas
+  afiladas con borde rojo, y la cola acaba en un **taladro de tres púas que giran**. La C ahora es «Cola taladro»: la
+  cola pasa por encima y clava el taladro delante (aturde, lo hunde girando, deja un agujero con grietas). La carga
+  del Grito de protones ya no tiene anillos que se cierran.
+- Fuentes: wikizilla y el wiki de Godzilla en fandom (Mechagodzilla 2021, Godzilla Ultima/Singular Point, Godzilla Earth).
 
 Sin comprobar todavía: online con dos páginas (la skin se envía en `join` y en `Q.skin`), móvil, efectos en «bajo» y
 medición de rendimiento. El aspecto de los monos de BTD6 se ha hecho de memoria (la wiki no se podía abrir desde el

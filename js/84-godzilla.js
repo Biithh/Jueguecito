@@ -92,7 +92,7 @@ function gzSecM1() {
 }
 
 // ---------------------------------------------------------------- estado por estilo
-function gzInit(Q) { Q.gz = Q === me || !Q.skinReq || !GZ_STYLES.some(q => q[0] === Q.skinReq) ? gzStyle() : Q.skinReq; Q.perks = gzPerks(Q.gz); Q.gzT = 0; Q.gzForm = 1; Q.gzBurn = 0; Q.gzPulse = 0; Q.gzCombo = 0; Q.gzDorsal = 0; Q.gzMiniT = 3; }
+function gzInit(Q) { Q.gz = Q === me || !Q.skinReq || !GZ_STYLES.some(q => q[0] === Q.skinReq) ? gzStyle() : Q.skinReq; Q.perks = gzPerks(Q.gz); Q.gzT = 0; Q.gzForm = 1; Q.gzBurn = 0; Q.gzPulse = 0; Q.gzCombo = 0; Q.gzDorsal = 0; Q.gzMiniT = 3; Q.r = Q.c.r * (GZ_X[Q.gz] && GZ_X[Q.gz].hit || 1); }
 function gzSpeed(Q) { const s = gzOf(Q); if (GZ_X[s]) return GZ_X[s].speed(Q); return s === 'mv' ? 1.3 : s === 'm1' ? 1.1 : [0, 0.9, 0.8, 0.45, 0.45][Q.gzForm || 1]; }
 function gzArmor(Q) { const s = gzOf(Q); if (GZ_X[s]) return GZ_X[s].armor(Q); return s === 'm1' ? (Q.gzRegen > 0 ? 0.55 : 1.1) : s === 'shin' ? [0, 1, 1.15, 0.3, 0.3][Q.gzForm || 1] * (Q.gzArm || 1) : 1; }
 function gzTick(dt) {
@@ -335,7 +335,7 @@ function gzDraw(c, x, y, a, o) {
   const n = plates.length, side = [];
   for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const d = -8 + k * 5; side.push({ x: x + ca * d + px * sd * 4.2, y: y + sa * d + py * sd * 4.2, s: 2.8, ang: a, i: n - 4 + k }); }
   const rise = s === 'm1' && Q && Q.breath ? lit : 0;   // Minus One: las placas suben al cargar
-  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, k = on ? 1 : 0, sh = form === 4 || fire ? 0.6 : 0; gzPlate(p.x, p.y, p.ang, p.s, on ? L.glow : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? 0.9 : sh * 0.5, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : L.gc, on ? rise * 0.6 : 0); };
+  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, k = on ? 1 : 0, sh = form === 4 || fire ? 0.6 : 0; gzPlate(p.x, p.y, p.ang, p.s, on ? (L.lglow || L.glow) : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? (X && X.scale ? 0.45 : 0.9) : sh * 0.5, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : (L.lgc || L.gc), on ? rise * 0.9 : 0); };
   side.forEach(p => drawP(p, p.i)); plates.forEach(drawP);
   // cabeza
   const hx = x + ca * 13 * long, hy = y + sa * 13 * long, hs = s === 'shin' ? (form === 1 ? 1.05 : 0.8) : 1;
@@ -345,7 +345,12 @@ function gzDraw(c, x, y, a, o) {
   const eyeR = s === 'shin' && form === 1 ? 2.3 : 1.4;
   for (const sd of [-1, 1]) { hcirc(hx + ca * 1.5 + px * sd * 3.6 * hs, hy + sa * 1.5 + py * sd * 3.6 * hs, eyeR, burn ? '#fb923c' : L.eye, '#000', 0.6); if (eyeR > 2) hcirc(hx + ca * 1.8 + px * sd * 3.6 * hs, hy + sa * 1.8 + py * sd * 3.6 * hs, 0.9, '#000'); }
   if (X && X.head) X.head(hx, hy, a, t, Q, L, o);
-  if (o.mouth > 0) { const mx = hx + ca * 7 * hs, my = hy + sa * 7 * hs, gc = s === 'shin' ? GZ_PURP : fire ? GZ_FIRE : L.gc; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const mr = 4 + o.mouth * 12; ctx.drawImage(rkGlowSpr(gc), mx - mr, my - mr, mr * 2, mr * 2); ctx.drawImage(rkGlowSpr(GZ_W), mx - mr * 0.4, my - mr * 0.4, mr * 0.8, mr * 0.8); ctx.restore(); }
+  if (s === 'shin' && form >= 3 && Q && Q.breath) {   // Shin: la mandíbula de abajo se parte en dos y se abre hacia los lados
+    const b = Q.breath, op = b.phase === 'charge' ? Math.min(1, (1 - b.t / b.total) * 1.6) : 1, jx = hx + ca * 3 * hs, jy = hy + sa * 3 * hs;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = op * 0.8; ctx.drawImage(rkGlowSpr(GZ_PURP), jx + ca * 5 - 9, jy + sa * 5 - 9, 18, 18); ctx.restore();
+    for (const sd of [-1, 1]) { const aa = a + sd * (0.15 + op * 0.75), ex = jx + Math.cos(aa) * 9 * hs, ey = jy + Math.sin(aa) * 9 * hs, bx = jx + px * sd * 2.5, by = jy + py * sd * 2.5; ctx.beginPath(); ctx.moveTo(bx - ca * 2, by - sa * 2); ctx.lineTo(ex, ey); ctx.lineTo(bx + ca * 2 + px * sd * 2, by + sa * 2 + py * sd * 2); ctx.closePath(); ctx.fillStyle = L.body; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  if (o.mouth > 0 && (s === 'mv' || s === 'shin')) { const mx = hx + ca * 7 * hs, my = hy + sa * 7 * hs, gc = s === 'shin' ? GZ_PURP : fire ? GZ_FIRE : L.gc; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const mr = 4 + o.mouth * 12; ctx.drawImage(rkGlowSpr(gc), mx - mr, my - mr, mr * 2, mr * 2); ctx.drawImage(rkGlowSpr(GZ_W), mx - mr * 0.4, my - mr * 0.4, mr * 0.8, mr * 0.8); ctx.restore(); }
   return true;
 }
 HEROES.gzmini = { head: '#2a1a17', suit: '#2a1a17', line: '#0d0706', fist: '#2a1a17',   // mini Godzilla humanoide: cráneo negro alargado con grietas rojas
@@ -354,25 +359,103 @@ HEROES.gzmini = { head: '#2a1a17', suit: '#2a1a17', line: '#0d0706', fist: '#2a1
   face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.7, s * r * 0.25, 1, '#fecaca'); } };
 
 // ---------------------------------------------------------------- efectos en el suelo y en el aire
-function gzChargeFx(Q, cx, cy) {   // la carga del aliento, distinta en cada estilo (encima de kjChargeFx)
-  const b = Q.breath, prog = 1 - b.t / b.total, s = gzOf(Q), g = ctx, x = Q.x - cx, y = Q.y - cy, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle);
-  const nLit = Math.floor(Math.min(1, prog / 0.6) * 10);
-  if (nLit > (Q._gzLit || 0)) {   // cada placa que se enciende: chispazo (y en Minus One, «clac» y la placa sube)
-    const d = 30 - nLit * 4.2, wx = Q.x - ca * d * (Q.r / 14), wy = Q.y - sa * d * (Q.r / 14);
-    rkGlow(wx, wy, s === 'm1' ? 34 : 22, 0.18, (s === 'shin' ? GZ_PURP : GZ_X[s] ? GZ_X[s].gc : GZ_ICE));
-    if (s === 'm1') { rkSparks(wx, wy, 4, 160, GZ_ICE); game.shake = Math.max(game.shake, 3 + nLit * 0.4); rfx({ k: 'gzclac', x: wx, y: wy - 10, life: 0.4 }); }
-    else if (s === 'mv' && Q._gzLitX !== undefined) rkBolt(Q._gzLitX, Q._gzLitY, wx, wy, 0.15, GZ_ICE);
+function gzVis(Q) { const X = Q && Q.c && Q.c.id === 'kaiju' ? GZ_X[gzOf(Q)] : null; return X && X.scale || 1; }   // tamaño de dibujo de cada estilo (Earth es enorme)
+function gzK(Q) { return Q.c.r / 14 * gzVis(Q); }   // de unidades del dibujo a píxeles del mundo
+const GZ_CH = { mv: GZ_BLUE, shin: GZ_PURP, m1: GZ_ICE, ult: '210,235,255', earth: '125,211,252' };   // color de la carga de cada estilo
+function gzChargeRGB(Q) { const s = gzOf(Q); return s === 'mv' && Q.redMode > 0 ? GZ_FIRE : GZ_CH[s] || GZ_ICE; }
+const GZ_RINGS = [[12, 12], [28, 18], [46, 15], [66, 24], [88, 20], [112, 30], [140, 26]];   // Última: los 7 anillos (distancia a la boca, radio)
+function gzChargeFx(Q, cx, cy) {   // la carga del aliento, como en cada película (debajo del cuerpo; lo de encima va en gzChargeAir)
+  const b = Q.breath, prog = 1 - b.t / b.total, s = gzOf(Q), g = ctx, x = Q.x - cx, y = Q.y - cy, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle), K = gzK(Q), k1 = K / 1.857, col = gzChargeRGB(Q), lo = OPT.fx === 'bajo';
+  const nLit = Math.floor(Math.min(1, prog / (s === 'm1' ? 0.5 : 0.6)) * 10);
+  if (nLit > (Q._gzLit || 0)) {   // cada placa que se enciende, de la cola a la nuca
+    const d = 30 - nLit * 4.2, wx = Q.x - ca * d * K, wy = Q.y - sa * d * K;
+    rkGlow(wx, wy, (s === 'm1' ? 34 : 22) * k1, 0.18, col);
+    if (s === 'm1') { rkSparks(wx, wy, 4, 160, GZ_ICE); game.shake = Math.max(game.shake, 3 + nLit * 0.4); rfx({ k: 'gzclac', x: wx, y: wy - 10, life: 0.4 }); kjDust(wx, wy, 16, 0.5); }   // Minus One: la placa sale de golpe, «¡clac!»
+    else if ((s === 'mv' || s === 'earth') && Q._gzLitX !== undefined) rkBolt(Q._gzLitX, Q._gzLitY, wx, wy, 0.15, s === 'earth' ? '224,247,255' : GZ_ICE);   // el chispazo salta de placa en placa
+    else if (s === 'ult' && !lo) rkSparks(wx, wy, 3, 90, '230,240,255');
     Q._gzLitX = wx; Q._gzLitY = wy;
   }
   Q._gzLit = nLit;
-  if (s === 'shin') {   // la mandíbula se abre: humo negro y fuego que se ensancha y al final se estrecha en luz morada
+  g.save(); g.globalCompositeOperation = 'lighter';   // la luz de la espalda en el suelo, que crece con la carga
+  const gr = (44 + prog * 46) * K / 1.857 * (1 + 0.05 * Math.sin(game.t * 30)); g.globalAlpha = 0.1 + prog * 0.28; g.drawImage(rkGlowSpr(col), x - ca * 10 * K - gr, y - sa * 10 * K - gr, gr * 2, gr * 2);
+  g.restore();
+  if (s === 'mv') {   // MonsterVerse: electricidad estática que corre por las placas mientras se encienden
+    if (Math.random() < 0.15 + prog * 0.45) { const a = Q.angle + Math.PI + rand(-0.5, 0.5), d = rand(6, 30) * K, a2 = a + rand(-0.6, 0.6), d2 = d + rand(8, 16) * K; rkBolt(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, Q.x + Math.cos(a2) * d2, Q.y + Math.sin(a2) * d2, 0.08, Math.random() < 0.5 ? GZ_ICE : col); }
+  } else if (s === 'shin') {   // la mandíbula se abre: humo negro y fuego que se ensancha y al final se estrecha en luz morada
     const mx = Q.x + ca * (Q.r + 8), my = Q.y + sa * (Q.r + 8);
     if (prog < 0.75) { if (Math.random() < 0.8) rfx({ k: 'gzfire', x: mx, y: my, vx: ca * rand(90, 180) + rand(-60, 60), vy: sa * rand(90, 180) + rand(-60, 60), drag: 0.3, life: rand(0.6, 1), s: rand(14, 22), smoke: prog < 0.35 || Math.random() < 0.4 }); }
     else { g.save(); g.globalCompositeOperation = 'lighter'; const w = (1 - (prog - 0.75) / 0.25) * 40 + 6; g.globalAlpha = 0.6; g.translate(mx - cx, my - cy); g.rotate(Q.angle); g.drawImage(rkGlowSpr(GZ_PURP), 0, -w / 2, 140, w); g.restore(); }
+  } else if (s === 'm1' && prog > 0.5 && prog < 0.95) {   // Minus One: con las placas arriba, se traga la energía por la boca
+    const m = gzMouthAt(Q, 0), n = Math.random() < (lo ? 0.35 : 0.7) ? 1 : 0;
+    for (let i = 0; i < n; i++) { const a = Q.angle + rand(-1.5, 1.5), d = rand(70, 150) * k1; rfx({ k: 'gzsuck', x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, o: Q, life: rand(0.45, 0.65), w: rand(0.8, 1.5), dust: Math.random() < 0.25, sp: Math.random() < 0.5 ? 1 : -1 }); }
+    if (Math.random() < 0.35) { const a = Q.angle + rand(-1.2, 1.2), d = rand(40, 90) * k1; kjDust(m.x + Math.cos(a) * d, m.y + Math.sin(a) * d, 18, 0.5, -Math.cos(a) * 120, -Math.sin(a) * 120); }   // el polvo del suelo también va hacia la boca
+    if (prog > 0.8) game.shake = Math.max(game.shake, 2 + (prog - 0.8) * 20);
+  } else if (s === 'earth') {   // Earth: el amplificador de las placas chisporrotea; la energía se junta delante de la boca
+    if (Math.random() < 0.3 + prog * 0.5) { const d1 = rand(-28, 4) * K, d2 = d1 + rand(5, 12) * K, j = rand(-4, 4) * K, px = -sa, py = ca; rkBolt(Q.x + ca * d1 + px * j, Q.y + sa * d1 + py * j, Q.x + ca * d2 - px * j, Q.y + sa * d2 - py * j, 0.09, Math.random() < 0.5 ? '224,247,255' : col); }
   }
-  g.save(); g.globalCompositeOperation = 'lighter';   // aro de energía en el suelo que se cierra hacia él
-  const R = 120 * (1 - prog) + 30; g.globalAlpha = prog * 0.7; g.strokeStyle = `rgb(${(s === 'shin' ? GZ_PURP : GZ_X[s] ? GZ_X[s].gc : GZ_ICE)})`; g.lineWidth = 2 + prog * 3; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.restore();
-  if (prog > 0.85 && !Q._gzRoar) { Q._gzRoar = 1; rkRing(Q.x, Q.y, Q.r, 140, 0.4, 6, (s === 'shin' ? GZ_PURP : GZ_X[s] ? GZ_X[s].gc : GZ_ICE), 0); game.shake = Math.max(game.shake, 8); }   // rugido justo antes de soltarlo
+}
+function gzMouthAt(Q, ext) { const K = gzK(Q), d = (20 + (ext || 0)) * K; return { x: Q.x + Math.cos(Q.angle) * d, y: Q.y + Math.sin(Q.angle) * d }; }   // la boca (o un punto delante) en el mundo
+function gzReleaseFx(Q) {   // el instante en que suelta el aliento
+  const s = gzOf(Q), b = Q.breath, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), e = b.eye || 14, ox = Q.x + ux * e, oy = Q.y + uy * e, col = gzChargeRGB(Q);
+  if (s === 'm1') {   // ¡pum!: lo suelta todo de golpe
+    rfx({ k: 'gzboom', x: ox, y: oy, a, life: 0.5 }); rkRing(ox, oy, 10, 190, 0.45, 9, GZ_ICE, 0); rkGlow(ox, oy, 150, 0.3, GZ_ICE); rkGlow(ox, oy, 60, 0.2, GZ_W);
+    for (let i = 0; i < 10; i++) { const aa = a + Math.PI + rand(-1.3, 1.3); kjDust(Q.x + Math.cos(aa) * Q.r, Q.y + Math.sin(aa) * Q.r, 30, 0.9, Math.cos(aa) * 160, Math.sin(aa) * 160); }   // el retroceso levanta polvo detrás
+    for (let i = 0; i < 6; i++) rkChunk(ox, oy, a + rand(-1.2, 1.2), rand(120, 260), i % 2 ? '#57534e' : '#292524');
+    game.flash = Math.max(game.flash, 0.3); game.shake = Math.max(game.shake, 18);
+  } else if (s === 'ult') {   // los anillos se encienden a la vez y el rayo los atraviesa
+    for (const [d] of GZ_RINGS) rkGlow(ox + ux * d, oy + uy * d, 40, 0.2, '255,200,180');
+    rkGlow(ox, oy, 70, 0.25, GQ_RED); game.shake = Math.max(game.shake, 10);
+  } else if (s === 'earth') {   // el punto de energía revienta en el rayo de partículas
+    rkRing(ox, oy, 8, 120, 0.4, 5, col, 0); rkGlow(ox, oy, 90, 0.25, col); rkGlow(ox, oy, 36, 0.18, GZ_W); rkSparks(ox, oy, 10, 300, '224,247,255'); game.shake = Math.max(game.shake, 12);
+  } else {   // MonsterVerse y Shin: fogonazo en la boca
+    rkGlow(ox, oy, 80, 0.22, col); rkGlow(ox, oy, 30, 0.14, GZ_W); rkSparks(ox, oy, 6, 260, s === 'shin' ? '233,213,255' : GZ_ICE, a, 0.8); game.shake = Math.max(game.shake, 9);
+  }
+}
+function gzChargeAir(Q, cx, cy) {   // lo que se ve encima del cuerpo: la boca que brilla, los anillos de Última, el punto de Earth
+  const b = Q.breath, s = gzOf(Q), g = ctx, K = gzK(Q), k1 = K / 1.857, t = game.t, col = gzChargeRGB(Q), charge = b.phase === 'charge', prog = charge ? 1 - b.t / b.total : 1;
+  const a = charge ? Q.angle : b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, fade = charge ? 1 : Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
+  const mx = Q.x + Math.cos(Q.angle) * 20 * K - cx, my = Q.y + Math.sin(Q.angle) * 20 * K - cy;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (charge && s === 'mv' && prog > 0.45) {   // la luz azul se escapa entre los dientes y salta en chispazos cortos
+    const p = (prog - 0.45) / 0.55, r = (5 + p * 13) * k1 * (1 + 0.15 * Math.sin(t * 40));
+    g.globalAlpha = p; g.drawImage(rkGlowSpr(col), mx - r * 1.8, my - r * 1.8, r * 3.6, r * 3.6); g.drawImage(rkGlowSpr(GZ_W), mx - r * 0.5, my - r * 0.5, r, r);
+    g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 1.2; g.globalAlpha = p * 0.8;
+    for (let k = 0; k < 3; k++) { const aa = Q.angle + (Math.random() - 0.5) * 2.2, l = r * rand(1.2, 2.2); g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + Math.cos(aa + rand(-0.3, 0.3)) * l * 0.5, my + Math.sin(aa + rand(-0.3, 0.3)) * l * 0.5); g.lineTo(mx + Math.cos(aa) * l, my + Math.sin(aa) * l); g.stroke(); }
+  }
+  if (charge && s === 'm1' && prog > 0.5) {   // la bola de energía crece en la boca; justo antes de soltarla se comprime
+    const p = Math.min(1, (prog - 0.5) / 0.4), sq = prog > 0.9 ? 1 - (prog - 0.9) / 0.1 * 0.45 : 1, r = (6 + p * 16) * k1 * sq * (1 + 0.12 * Math.sin(t * 50));
+    g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(GZ_ICE), mx - r * 2.2, my - r * 2.2, r * 4.4, r * 4.4); g.drawImage(rkGlowSpr(GZ_W), mx - r * 0.8, my - r * 0.8, r * 1.6, r * 1.6);
+    if (prog > 0.9) { g.globalAlpha = (prog - 0.9) / 0.1; g.drawImage(rkGlowSpr(GZ_W), mx - r * 1.4, my - r * 1.4, r * 2.8, r * 2.8); }
+  }
+  if (s === 'ult') {   // Última: siete anillos de luz de distintos tamaños delante de la boca (lentes); el rayo pasa por dentro
+    const ox = Q.x + ux * (b.eye || 20 * K) - cx, oy = Q.y + uy * (b.eye || 20 * K) - cy;
+    if (charge && prog < 0.75) { const p = prog / 0.75, r = (4 + p * 10) * (1 + 0.1 * Math.sin(t * 40)); g.globalAlpha = p; g.drawImage(rkGlowSpr('210,235,255'), mx - r * 2, my - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), mx - r * 0.6, my - r * 0.6, r * 1.2, r * 1.2); }   // boca con luz blanca azulada
+    GZ_RINGS.forEach(([d, R], k) => {
+      const p0 = 0.3 + k * 0.075, ap = charge ? (prog - p0) / 0.09 : 1; if (ap <= 0) return;
+      const pop = Math.min(1, ap), sc = (pop < 1 ? rkOut(pop) * (1 + 0.3 * Math.sin(pop * Math.PI)) : 1) * (1 + 0.05 * Math.sin(t * 18 + k * 1.7)), rr = R * sc, rx = ox + ux * d, ry = oy + uy * d, spin = t * (k % 2 ? 5 : -4) + k;
+      const al = fade * (pop < 1 ? 0.6 + pop * 0.4 : 1);
+      g.save(); g.translate(rx, ry); g.rotate(a);
+      g.globalAlpha = al * 0.35; g.drawImage(rkGlowSpr(GQ_RED), -rr * 0.7, -rr * 1.3, rr * 1.4, rr * 2.6);   // halo carmesí
+      g.globalAlpha = al * 0.45; g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = 5; g.beginPath(); g.ellipse(0, 0, rr * 0.3, rr, 0, 0, TAU); g.stroke();
+      g.globalAlpha = al; g.strokeStyle = '#fff4ee'; g.lineWidth = 1.8; g.stroke();
+      g.strokeStyle = '#ffc9b5'; g.lineWidth = 2.4;   // marcas que giran por el borde del anillo
+      for (let m = 0; m < 6; m++) { const th = spin + m * TAU / 6; g.beginPath(); g.ellipse(0, 0, rr * 0.3, rr * 1.18, 0, th, th + 0.35); g.stroke(); }
+      if (pop < 1) { g.globalAlpha = (1 - pop); g.drawImage(rkGlowSpr(GZ_W), -rr, -rr, rr * 2, rr * 2); }   // destello al aparecer
+      if (!charge) { g.globalAlpha = fade * 0.5; g.drawImage(rkGlowSpr('255,200,180'), -rr * 0.9, -rr * 0.9, rr * 1.8, rr * 1.8); }   // el rayo se enciende al pasar por el anillo
+      g.restore();
+    });
+  }
+  if (s === 'earth') {   // Earth: el rayo nace en un punto justo delante de la boca, no en la boca
+    const ox = Q.x + ux * (b.eye || 26 * K) - cx, oy = Q.y + uy * (b.eye || 26 * K) - cy;
+    if (charge && prog > 0.2) {
+      const p = (prog - 0.2) / 0.8, r = (3 + p * 13) * (1 + 0.2 * Math.sin(t * 55)) * k1 * 0.6;
+      g.globalAlpha = p; g.drawImage(rkGlowSpr(col), ox - r * 3, oy - r * 3, r * 6, r * 6); g.drawImage(rkGlowSpr(GZ_W), ox - r, oy - r, r * 2, r * 2);
+      for (let k = 0; k < 6; k++) { const th = t * (7 + k) + k * 1.05, rr = r * (2.2 + 0.5 * Math.sin(t * 9 + k)); g.globalAlpha = p * 0.9; g.fillStyle = '#e0f7ff'; g.beginPath(); g.arc(ox + Math.cos(th) * rr, oy + Math.sin(th) * rr * 0.6, 1.3, 0, TAU); g.fill(); }   // partículas cargadas que dan vueltas
+      g.strokeStyle = '#e0f7ff'; g.lineWidth = 1.3;   // arcos de las mandíbulas al punto
+      for (const sd of [-1, 1]) { if (Math.random() > 0.35 + p * 0.5) continue; const jx = mx + px * sd * 5 * K, jy = my + py * sd * 5 * K; g.globalAlpha = 0.6 + p * 0.4; g.beginPath(); g.moveTo(jx, jy); for (let i = 1; i < 4; i++) { const f = i / 4; g.lineTo(jx + (ox - jx) * f + rand(-5, 5), jy + (oy - jy) * f + rand(-5, 5)); } g.lineTo(ox, oy); g.stroke(); }
+    }
+  }
+  g.restore();
 }
 function drawGodzillaGround(cx, cy) {
   const g = ctx;
@@ -380,8 +463,9 @@ function drawGodzillaGround(cx, cy) {
   for (const o of KFX) { if (o.k !== 'gzcrater') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.7 * (f < 0.8 ? 1 : (1 - f) / 0.2); g.drawImage(lvDarkSpr(), x - o.r * 1.6, y - o.r * 1.6, o.r * 3.2, o.r * 3.2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.5); g.drawImage(rkGlowSpr(GZ_BLUE), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
   for (const Q of players) {
     if (Q.dead || Q.c.id !== 'kaiju') continue;
-    if (!Q.breath) { Q._gzLit = 0; Q._gzLitX = undefined; Q._gzRoar = 0; }
-    else if (Q.breath.phase === 'charge') gzChargeFx(Q, cx, cy);
+    if (!Q.breath) { Q._gzLit = 0; Q._gzLitX = undefined; Q._gzFired = 0; }
+    else if (Q.breath.phase === 'charge') { Q._gzFired = 0; gzChargeFx(Q, cx, cy); }
+    else if (!Q._gzFired) { Q._gzFired = 1; gzReleaseFx(Q); }
     { const X = GZ_X[gzOf(Q)]; if (X && X.ground) X.ground(Q, cx, cy); }
     if (gzOf(Q) === 'm1' && !(Q.gzBurn > 0) && Q.hp < Q.maxHp && Math.random() < 0.25) rfx({ k: 'gzheal', x: Q.x + rand(-Q.r, Q.r), y: Q.y + rand(-Q.r, Q.r), life: 0.6 });   // regenerándose
     if (gzOf(Q) === 'm1' && Q.gzBurn > 0 && Math.random() < 0.3) rkSmoke(Q.x + Math.cos(Q.angle) * Q.r, Q.y + Math.sin(Q.angle) * Q.r, 10, 0.8, 20);   // cara quemada humeando
@@ -409,7 +493,7 @@ function gzShinBeam(Q, b, cx, cy, fade) {   // aliento de Shin por la boca y por
 }
 function drawGodzillaAir(cx, cy) {
   const g = ctx;
-  for (const Q of players) { if (Q.dead || Q.c.id !== 'kaiju') continue; const X = GZ_X[gzOf(Q)]; if (X && X.air) { X.air(Q, cx, cy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
+  for (const Q of players) { if (Q.dead || Q.c.id !== 'kaiju') continue; const X = GZ_X[gzOf(Q)]; if (X && X.air) { X.air(Q, cx, cy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } if (Q.breath) gzChargeAir(Q, cx, cy); }
   for (const Q of players) if (!Q.dead && Q.c.id === 'kaiju' && gzOf(Q) === 'shin' && Q.gzDorsal > 0) { const x = Q.x - cx - Math.cos(Q.angle) * 10, y = Q.y - cy - Math.sin(Q.angle) * 10, r = 60 + 10 * Math.sin(game.t * 20); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75; g.drawImage(rkGlowSpr(GZ_PURP), x - r, y - r, r * 2, r * 2); g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(GZ_W), x - r * 0.35, y - r * 0.35, r * 0.7, r * 0.7); g.restore(); }   // la espalda brilla durante los rayos dorsales
   for (const Q of players) if (!Q.dead && Q.c.id === 'kaiju' && gzOf(Q) === 'mv' && Q.redMode > 0 && Math.random() < 0.5) { const a = Math.random() * TAU, d = rand(4, 26); rfx({ k: 'gzember', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: rand(-20, 20), vy: rand(-60, -20), drag: 0.4, life: rand(0.5, 0.9) }); }   // modo fuego: ascuas
   for (const o of RFX) {
@@ -420,6 +504,23 @@ function drawGodzillaAir(cx, cy) {
     else if (o.k === 'gzember') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(GZ_FIRE), x - 5, y - 5, 10, 10); g.fillStyle = '#fff7ed'; g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6); g.restore(); }
     else if (o.k === 'gzheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bae6fd'; gmTwinkle(g, x, y - f * 12, 3); g.restore(); }
     else if (o.k === 'gzclac') { g.save(); g.globalAlpha = 1 - f; g.font = '900 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0f172a'; g.strokeText('¡CLAC!', x, y - f * 10); g.fillStyle = '#e0f2fe'; g.fillText('¡CLAC!', x, y - f * 10); g.restore(); }
+    else if (o.k === 'gzsuck') {   // Minus One: energía (o polvo) que entra en la boca en espiral, cada vez más deprisa
+      const Q = o.o; if (!Q || !Q.breath) continue; const m = gzMouthAt(Q, 0), mx = m.x - cx, my = m.y - cy, rx = x - mx, ry = y - my;
+      const at = q => { const p = q * q, an = p * 1.1 * (o.sp || 1), c = Math.cos(an), sn = Math.sin(an), k = 1 - p; return [mx + (rx * c - ry * sn) * k, my + (rx * sn + ry * c) * k]; };
+      const [x1, y1] = at(f), [x0, y0] = at(Math.max(0, f - 0.1));
+      g.save();
+      if (o.dust) { g.globalAlpha = 0.5 * (1 - f * 0.5); g.drawImage(kjDustSpr(), x1 - 6, y1 - 6, 12, 12); }
+      else { g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 0.2 + f * 0.8; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = o.w * (1.4 + f); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = o.w * 0.7; g.stroke(); }
+      g.restore();
+    }
+    else if (o.k === 'gzboom') {   // Minus One: el «¡pum!» al soltarlo, una onda en abanico hacia delante y otra alrededor
+      const R = 40 + rkOut(f) * 200, al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a);
+      g.globalAlpha = al * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), -R * 0.3, -R * 0.7, R * 1.2, R * 1.4);
+      for (const [w, a2, c] of [[22, 0.3, GZ_ICE], [7, 0.8, GZ_W]]) { g.globalAlpha = al * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (1 - f * 0.6); g.beginPath(); g.arc(0, 0, R, -0.95, 0.95); g.stroke(); }
+      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * 0.55, 0, TAU); g.stroke();
+      g.globalAlpha = Math.max(0, 1 - f * 4); g.drawImage(rkGlowSpr(GZ_W), -50, -50, 100, 100);
+      g.restore();
+    }
     else if (o.k === 'gzbite') {   // mandíbulas: dos filas de dientes que se cierran
       const p = Math.min(1, f / 0.35), gap = o.s * (1 - rkOut(p)) + 2, al = f < 0.6 ? 1 : (1 - f) / 0.4;
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = al;

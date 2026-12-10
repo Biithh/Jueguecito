@@ -201,7 +201,6 @@ function drawKaijuGround(cx, cy) {
   for (const Q of players) {
     if (Q.dead || Q.c.id !== 'kaiju') continue;
     if (Q.redMode > 0) drawRedHeat(Q, cx, cy);
-    if (Q.breath && Q.breath.phase === 'charge') kjChargeFx(Q, cx, cy);
     if (Q.kjTail !== undefined) drawTailSweep(Q, cx, cy);
   }
 }

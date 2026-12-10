@@ -156,56 +156,110 @@ function mzBeam74(Q, b, cx, cy, w, fade) {   // láser naranja del pecho + dos h
 }
 
 // ================================================================ MECHAGODZILLA (MONSTERVERSE)
-function mzBackMV(g) {   // cola larga con la sierra en la punta, púas dorsales oscuras y dos propulsores
-  const r = g.r, t = g.t, c = ctx, pl = mzPl(g), saw = pl && pl.mzSaw > game.t ? 1 : 0, boost = pl && pl.dash ? 1 : 0;
-  const sp = saw ? clamp(1 - (pl.mzSaw - game.t) / 0.55, 0, 1) : 0, sweep = saw ? rkOut(sp * 1.4) * TAU : 0, stretch = saw ? 1 + 1.6 * Math.sin(Math.PI * sp) : 1;   // barrido: la cola da la vuelta entera y se estira
-  c.save(); c.rotate(sweep);
-  let x = -r * 0.6, y = 0, ang = Math.PI;
-  const pts = []; for (let i = 0; i < 9; i++) { ang = Math.PI + Math.sin(t * 2 - i * 0.45) * 0.22 * (i / 8) * (saw ? 0.3 : 1); x += Math.cos(ang) * r * 0.27 * stretch; y += Math.sin(ang) * r * 0.27 * stretch; pts.push([x, y]); }
-  for (let i = pts.length - 1; i >= 0; i--) { const [px, py] = pts[i], s = r * (0.3 - i * 0.022); hcirc(px, py, s, i % 2 ? '#2d323b' : '#3c424d', '#0b0d11', 1.2); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55 + 0.25 * Math.sin(t * 6 + i); hcirc(px, py, s * 0.28, `rgb(${MZ_RED})`); c.restore(); }
-  const [tx, ty] = pts[pts.length - 1], sr = r * 0.5, rot = t * (saw ? 40 : 9);   // sierra de cuchillas
-  c.save(); c.translate(tx, ty);
-  if (saw) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5; c.drawImage(rkGlowSpr(MZ_RED), -sr * 2, -sr * 2, sr * 4, sr * 4); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
-  c.rotate(rot);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; skPoly(c, [[Math.cos(a) * sr * 0.6, Math.sin(a) * sr * 0.6], [Math.cos(a + 0.25) * sr * 1.35, Math.sin(a + 0.25) * sr * 1.35], [Math.cos(a + 0.55) * sr * 0.7, Math.sin(a + 0.55) * sr * 0.7]], k % 2 ? '#d7dde5' : '#9aa3af', '#11151b', 1); }
-  hcirc(0, 0, sr * 0.62, '#2a2f38', '#0b0d11', 1.4); c.globalCompositeOperation = 'lighter'; hcirc(0, 0, sr * 0.22, `rgb(${MZ_RED})`);
+// «Godzilla vs. Kong» (2021): plata metálica (gunmetal) con algo de negro, luz roja que asoma entre las placas y partes
+// rojas en brazos, pecho, tobillos y aletas dorsales. La cola acaba en un taladro de varias púas que giran a toda velocidad.
+const MZV_S = '#c3cad3', MZV_M = '#959eab', MZV_D = '#555d69', MZV_K = '#262b33', MZV_L = '#12161b';
+const MZV_DRILL_T = 0.85;   // lo que dura la estocada del taladro (C)
+function mzDrillP(pl) { return pl && pl.mzSaw > game.t ? clamp(1 - (pl.mzSaw - game.t) / MZV_DRILL_T, 0, 1) : -1; }   // progreso de la estocada (-1: no está)
+function mzDrillE(p) { return p < 0 ? 0 : p < 0.22 ? rkOut(p / 0.22) : p < 0.72 ? 1 : 1 - mzIn((p - 0.72) / 0.28); }   // cuánto ha llegado la cola a su sitio
+function mzIn(x) { return x * x; }
+function mzDrill(x, y, ang, len, w, rot, fast) {   // punta de taladro: tres púas retorcidas alrededor de un núcleo rojo, que giran
+  const c = ctx; c.save(); c.translate(x, y); c.rotate(ang);
+  if (fast) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55; c.drawImage(rkGlowSpr(MZ_RED), -w * 0.6, -w * 1.4, len * 1.5, w * 2.8); c.restore(); }
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.9; c.fillStyle = `rgb(${MZ_RED})`; c.beginPath(); c.moveTo(0, -w * 0.28); c.lineTo(len * 0.95, 0); c.lineTo(0, w * 0.28); c.closePath(); c.fill(); c.restore();   // núcleo
+  const bl = [0, 1, 2].map(k => { const ph = rot + k * TAU / 3; return { ph, z: Math.cos(ph) }; }).sort((A, B) => A.z - B.z);   // de detrás hacia delante
+  for (const { ph, z } of bl) {
+    const o0 = Math.sin(ph) * w * 0.62, o1 = Math.sin(ph + 0.9) * w * 0.42, o2 = Math.sin(ph + 1.7) * w * 0.2, lit = z > 0;
+    skPoly(c, [[-w * 0.15, o0 - w * 0.2], [len * 0.45, o1 - w * 0.13], [len, o2 * 0.3], [len * 0.45, o1 + w * 0.13], [-w * 0.15, o0 + w * 0.2]], lit ? (z > 0.6 ? '#eef2f6' : MZV_S) : MZV_D, MZV_L, 0.9);
+    if (lit) { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(0, o0 - w * 0.08); c.lineTo(len * 0.45, o1 - w * 0.05); c.lineTo(len * 0.95, o2 * 0.3); c.stroke(); }   // filo con brillo
+  }
+  hell(-w * 0.1, 0, w * 0.32, w * 0.62, 0, MZV_K, MZV_L, 1.2);   // collar
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.8; hell(-w * 0.1, 0, w * 0.12, w * 0.42, 0, `rgb(${MZ_RED})`); c.restore();
+  if (fast) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; for (let k = 0; k < 3; k++) { const yy = (k - 1) * w * 0.4; c.beginPath(); c.moveTo(len * 0.1, yy); c.lineTo(len * 0.7, yy * 0.4); c.stroke(); } }   // borrón del giro
   c.restore();
-  c.restore();
+}
+function mzTailPts(r, t, e, side) {   // cola de segmentos: normal (detrás, con vaivén) o, con la estocada, arqueada por encima del cuerpo hacia delante
+  const n = 11, pts = [];
+  if (e <= 0) { let x = -r * 0.6, y = 0, ang = Math.PI; for (let i = 0; i < n; i++) { ang = Math.PI + Math.sin(t * 2 - i * 0.45) * 0.24 * (i / (n - 1)); x += Math.cos(ang) * r * 0.3; y += Math.sin(ang) * r * 0.3; pts.push([x, y, 1]); } return pts; }
+  const x0 = -r * 0.6, xe = -r * 3.9 * (1 - e) + r * 5.9 * e;   // la punta pasa de detrás a delante
+  for (let i = 0; i < n; i++) { const u = (i + 1) / n, h = Math.sin(Math.PI * u) * e; pts.push([x0 + (xe - x0) * u - h * r * 0.4, side * h * r * 0.9 + Math.sin(t * 30 + i) * (e >= 1 ? 0.6 : 0), 1 + h * 0.55]); }   // h: altura (más cerca de la cámara, más grande)
+  return pts;
+}
+function mzTailDraw(r, t, pts, drill) {
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const [px, py, k] = pts[i], s = r * (0.34 - i * 0.017) * k, nx = i ? pts[i - 1][0] : -r * 0.6, ny = i ? pts[i - 1][1] : 0, ang = Math.atan2(py - ny, px - nx);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+    hrect(-s * 0.9, -s, s * 1.8, s * 2, i % 2 ? MZV_M : MZV_S, MZV_L, 1.1, s * 0.5);   // placa
+    hrect(-s * 0.6, -s * 0.18, s * 1.2, s * 0.36, MZV_K);   // canal oscuro
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 6 + i); hrect(-s * 0.5, -s * 0.08, s, s * 0.16, `rgb(${MZ_RED})`); ctx.restore();   // luz roja de dentro
+    hrect(-s * 0.7, -s * 0.85, s * 1.1, s * 0.3, 'rgba(255,255,255,.3)');
+    ctx.restore();
+  }
+  const [tx, ty, tk] = pts[pts.length - 1], [qx, qy] = pts[pts.length - 2];
+  mzDrill(tx, ty, Math.atan2(ty - qy, tx - qx), r * 1.45 * tk, r * 0.58 * tk, t * (drill ? 46 : 5), drill);
+}
+function mzBackMV(g) {   // cola con taladro, aletas dorsales afiladas con luz roja y dos propulsores
+  const r = g.r, t = g.t, c = ctx, pl = mzPl(g), boost = pl && pl.dash ? 1 : 0, dp = mzDrillP(pl), e = mzDrillE(dp);
+  if (e > 0) {   // la cola se ha ido por encima: aquí solo su sombra en el suelo
+    const pts = mzTailPts(r, t, e, 1); c.save(); c.globalAlpha = 0.28; c.fillStyle = '#000';
+    for (const [px, py, k] of pts) { c.beginPath(); c.ellipse(px + 4 + (k - 1) * 14, py + 5 + (k - 1) * 14, r * 0.3, r * 0.26, 0, 0, TAU); c.fill(); }
+    c.restore();
+  } else mzTailDraw(r, t, mzTailPts(r, t, 0, 1), false);
   for (const sd of [-1, 1]) {   // propulsores de la espalda
     const nx = -r * 0.62, ny = sd * r * 0.5;
     if (boost || (pl && pl.breath)) { c.save(); c.globalCompositeOperation = 'lighter'; const L = boost ? r * (1.6 + Math.random() * 0.5) : r * 0.5; c.globalAlpha = 0.9; c.drawImage(rkGlowSpr(MZ_HOT), nx - L * 1.2, ny - r * 0.32, L * 1.2, r * 0.64); c.drawImage(rkGlowSpr(MZ_W), nx - L * 0.45, ny - r * 0.16, L * 0.45, r * 0.32); c.restore(); }
-    hrect(nx - 4, ny - r * 0.22, 9, r * 0.44, '#23272f', '#0b0d11', 1.2, 2); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; hrect(nx - 4, ny - r * 0.13, 2.5, r * 0.26, `rgb(${MZ_HOT})`); c.restore();
+    hrect(nx - 4, ny - r * 0.22, 9, r * 0.44, MZV_D, MZV_L, 1.2, 2); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.75; hrect(nx - 4, ny - r * 0.13, 2.5, r * 0.26, `rgb(${MZ_HOT})`); c.restore();
   }
-  for (let k = 0; k < 4; k++) { const xx = -r * (0.1 + k * 0.24), s = r * (0.3 - k * 0.04); for (const sd of [-1, 1]) skPoly(c, [[xx + s * 0.4, sd * 1.5], [xx - s, sd * (s * 0.7 + 1)], [xx - s * 0.3, sd * 1.5]], '#2f343d', '#0b0d11', 1); }   // púas
 }
-function mzWeaponMV(g) {   // puños de metal macizos con nudillos; el que pega sale disparado hacia delante
+function mzFinsMV(g) {   // aletas dorsales: dos filas de hojas afiladas plateadas con el borde rojo encendido (encima de la cabeza-cuerpo)
+  const r = g.r, c = ctx, pl = mzPl(g), b = pl && pl.breath, hot = b && b.sk ? (b.phase === 'charge' ? 1 - b.t / b.total : 1) : 0;
+  for (let k = 0; k < 4; k++) {
+    const xx = -r * (0.22 + k * 0.27), s = r * (0.44 - k * 0.05);
+    for (const sd of [-1, 1]) {
+      const pts = [[xx + s * 0.35, sd * r * 0.12], [xx - s * 1.05, sd * (r * 0.12 + s * 0.85)], [xx - s * 0.55, sd * (r * 0.12 + s * 0.3)], [xx - s * 0.45, sd * r * 0.1]];
+      skPoly(c, pts, k % 2 ? MZV_M : MZV_S, MZV_L, 1);
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55 + hot * 0.45; c.strokeStyle = `rgb(${MZ_RED})`; c.lineWidth = 1.3; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); c.lineTo(pts[2][0], pts[2][1]); c.stroke(); c.restore();   // borde rojo
+    }
+  }
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + hot * 0.5; hrect(-r * 1.0, -r * 0.06, r * 1.05, r * 0.12, `rgb(${MZ_RED})`); c.restore();   // luz roja por la columna
+}
+function mzWeaponMV(g) {   // antebrazos plateados con placas rojas y puños macizos; el que pega sale disparado hacia delante
   const r = g.r, rc = g.rc, sw = g.swing || 1, c = ctx;
   for (const s of [-1, 1]) {
     const ext = s === sw ? rc * 16 : 0, y = s * r * 0.75;
-    hrect(-2, y - 5, 16 + ext, 10, '#3a3f49', '#0b0d11', 1.3, 3);   // antebrazo
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.7; hrect(2, y - 0.8, 10 + ext, 1.6, `rgb(${MZ_RED})`); c.restore();
-    hrect(14 + ext, y - 6.5, 10, 13, '#4b525e', '#0b0d11', 1.5, 3);   // puño
-    for (let k = -1; k <= 1; k++) hrect(22 + ext, y + k * 3.8 - 1.4, 3, 2.8, '#8b94a1', '#0b0d11', 0.7, 1);   // nudillos
-    hrect(15 + ext, y - 5.5, 7, 2, 'rgba(255,255,255,.25)');
+    hrect(-2, y - 5, 16 + ext, 10, MZV_M, MZV_L, 1.3, 3);   // antebrazo
+    hrect(1, y - 3.6, 9 + ext * 0.6, 7.2, '#b91c1c', MZV_L, 0.8, 2);   // placa roja del brazo
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; hrect(2, y - 0.8, 7 + ext * 0.6, 1.6, `rgb(${MZ_RED})`); c.restore();
+    hrect(14 + ext, y - 6.5, 10, 13, MZV_S, MZV_L, 1.5, 3);   // puño
+    for (let k = -1; k <= 1; k++) hrect(22 + ext, y + k * 3.8 - 1.4, 3, 2.8, MZV_D, MZV_L, 0.7, 1);   // nudillos
+    hrect(15 + ext, y - 5.5, 7, 2, 'rgba(255,255,255,.45)');
   }
 }
-function mzTopMV(g) {   // cabeza en cuña con placas afiladas y la boca roja que se enciende
+function mzTopMV(g) {   // aletas, pecho rojo y cabeza alargada y afilada; con la estocada, la cola pasa por encima
   const r = g.r, c = ctx, pl = mzPl(g), b = pl && pl.breath, hot = b && b.sk ? (b.phase === 'charge' ? 1 - b.t / b.total : 1) : 0;
-  skPoly(c, [[r * 1.05, 0], [r * 0.35, -r * 0.55], [-r * 0.55, -r * 0.62], [-r * 0.85, 0], [-r * 0.55, r * 0.62], [r * 0.35, r * 0.55]], '#3f4550', '#0b0d11', 1.6);
-  skPoly(c, [[r * 0.9, 0], [r * 0.3, -r * 0.36], [-r * 0.2, -r * 0.1], [-r * 0.2, r * 0.1], [r * 0.3, r * 0.36]], '#555c69', '#0b0d11', 1);   // hocico
-  for (const s of [-1, 1]) skPoly(c, [[-r * 0.2, s * r * 0.4], [-r * 1.0, s * r * 0.75], [-r * 0.55, s * r * 0.25]], '#2a2f38', '#0b0d11', 1);   // cuernos hacia atrás
-  hell(r * 0.15, -r * 0.3, r * 0.3, r * 0.08, -0.3, 'rgba(255,255,255,.22)');
-  c.save(); c.globalCompositeOperation = 'lighter';   // boca: ranura roja
-  c.globalAlpha = 0.5 + hot * 0.5; hrect(r * 0.55, -r * 0.08 - hot * 2, r * 0.42, r * 0.16 + hot * 4, `rgb(${MZ_RED})`);
-  if (hot) { c.globalAlpha = hot; c.drawImage(rkGlowSpr(MZ_RED), r * 0.9 - 10 - hot * 10, -10 - hot * 10, 20 + hot * 20, 20 + hot * 20); }
+  mzFinsMV(g);
+  skPoly(c, [[r * 0.5, -r * 0.3], [r * 0.15, -r * 0.08], [r * 0.15, r * 0.08], [r * 0.5, r * 0.3], [r * 0.3, 0]], '#991b1b', MZV_L, 0.8);   // pecho rojo
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.45 + hot * 0.55; c.drawImage(rkGlowSpr(MZ_RED), r * 0.1, -r * 0.35, r * 0.6, r * 0.7); c.restore();
+  skPoly(c, [[r * 1.2, 0], [r * 0.45, -r * 0.42], [-r * 0.15, -r * 0.5], [-r * 0.35, 0], [-r * 0.15, r * 0.5], [r * 0.45, r * 0.42]], MZV_S, MZV_L, 1.5);   // cabeza
+  skPoly(c, [[r * 1.05, 0], [r * 0.45, -r * 0.24], [r * 0.05, -r * 0.08], [r * 0.05, r * 0.08], [r * 0.45, r * 0.24]], MZV_M, MZV_L, 0.9);   // hocico
+  for (const s of [-1, 1]) skPoly(c, [[r * 0.05, s * r * 0.42], [-r * 0.6, s * r * 0.7], [-r * 0.2, s * r * 0.3]], MZV_D, MZV_L, 1);   // placas hacia atrás
+  hell(r * 0.25, -r * 0.3, r * 0.32, r * 0.07, -0.2, 'rgba(255,255,255,.45)');
+  c.save(); c.globalCompositeOperation = 'lighter';   // boca: ranura roja que se abre
+  c.globalAlpha = 0.55 + hot * 0.45; hrect(r * 0.6, -r * 0.06 - hot * 2, r * 0.5, r * 0.12 + hot * 4, `rgb(${MZ_RED})`);
+  if (hot) { c.globalAlpha = hot; c.drawImage(rkGlowSpr(MZ_RED), r * 1.1 - 10 - hot * 12, -10 - hot * 12, 20 + hot * 24, 20 + hot * 24); }
   c.restore();
+  const dp = mzDrillP(pl), e = mzDrillE(dp);
+  if (e > 0) {   // la cola arqueada por encima, con el taladro girando delante
+    mzTailDraw(r, g.t, mzTailPts(r, g.t, e, 1), dp > 0.15 && dp < 0.8);
+    if (pl && dp > 0.2 && dp < 0.72 && Math.random() < 0.7) { const pts = mzTailPts(r, g.t, e, 1), [tx, ty] = pts[pts.length - 1], a = pl.angle, d = tx + r * 1.4, wx = pl.x + Math.cos(a) * d - Math.sin(a) * ty, wy = pl.y + Math.sin(a) * d + Math.cos(a) * ty; rkSparks(wx, wy, 2, 320, Math.random() < 0.5 ? '255,220,180' : MZ_RED); if (Math.random() < 0.3) kjDust(wx, wy, 18, 0.5); }   // chispas al taladrar
+  }
 }
 function mzFaceMV(g) {   // ojos rojos en ranura, en ángulo
   const r = g.r, c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
-  for (const s of [-1, 1]) { const x = r * 0.45, y = s * r * 0.3; c.globalAlpha = 0.8; c.drawImage(rkGlowSpr(MZ_RED), x - 7, y - 7, 14, 14); c.globalAlpha = 1; skPoly(c, [[x + 4, y - s * 0.5], [x - 4, y + s * 1.8], [x - 3, y - s * 0.6]], '#ffd0d0'); }
+  for (const s of [-1, 1]) { const x = r * 0.55, y = s * r * 0.26; c.globalAlpha = 0.85; c.drawImage(rkGlowSpr(MZ_RED), x - 7, y - 7, 14, 14); c.globalAlpha = 1; skPoly(c, [[x + 4.5, y - s * 0.5], [x - 4, y + s * 1.6], [x - 3, y - s * 0.6]], '#ffe0e0'); }
   c.restore();
 }
-HEROES.mzmv = { head: '#3f4550', suit: '#353a44', line: '#0b0d11', fist: '#4b525e', back: mzBackMV, weapon: mzWeaponMV, top: mzTopMV, face: mzFaceMV };
+HEROES.mzmv = { head: MZV_M, suit: MZV_D, line: MZV_L, fist: MZV_S, back: mzBackMV, weapon: mzWeaponMV, top: mzTopMV, face: mzFaceMV };
 
 // ---------------------------------------------------------------- puñetazos
 function mzPunch() {
@@ -226,17 +280,21 @@ function mzBoost() {
   rkRing(P.x, P.y, 10, 80, 0.3, 4, MZ_HOT, 0); rkGlow(P.x - Math.cos(P.angle) * 20, P.y - Math.sin(P.angle) * 20, 40, 0.18, MZ_HOT); sfx('mzthrust');
   if (P.evoAb) for (let i = 0; i < 7; i++) later(i * 0.06, () => H.zone({ x: P.x, y: P.y }, 45, 35, 3, '#f97316'));
 }
-function mzTailSaw() {
-  P.mzSaw = game.t + 0.55;
-  const R = 165 * (P.mzSawR || 1); coneHit(R, TAU, 70 * P.wDmg * (P.mzSawDmg || 1), 40, true).forEach(e => { applyDot(e, 12 * P.wDmg, 3, '#ef4444'); skImpact(e.x, e.y, 0.7, MZ_RED, 0); });
-  rfx({ k: 'mzsweep', x: P.x, y: P.y, a: P.angle + Math.PI, life: 0.5, R, o: P });
-  rkRing(P.x, P.y, R * 0.4, R, 0.35, 4, '220,225,235', 0); game.shake = Math.max(game.shake, 8); sfx('saw');
+function mzTailDrill() {   // C: la cola pasa por encima y clava el taladro delante; lo hunde un momento y lo saca
+  P.mzSaw = game.t + MZV_DRILL_T;
+  const Q = P, a = P.angle, D = P.r + 130 * (P.mzSawR || 1), k = P.mzSawDmg || 1, tx = P.x + Math.cos(a) * D, ty = P.y + Math.sin(a) * D, R = 62 * (P.mzSawR || 1);
+  later(0.19, () => {   // impacto
+    withPlayer(Q, () => { for (const e of enemies) if (!e.dead && d2(e.x, e.y, tx, ty) < (R + e.r) ** 2) { damageEnemy(e, 40 * P.wDmg * k); applyDot(e, 12 * P.wDmg, 3, '#ef4444'); stun(e, 0.5); skImpact(e.x, e.y, 0.9, MZ_RED, 0); } });
+    rkGlow(tx, ty, 70, 0.22, MZ_RED); rkRing(tx, ty, 10, R * 1.4, 0.35, 5, '255,200,190', 0); kfx({ k: 'mzhole', x: tx, y: ty, life: 3, r: R * 0.7, a }); for (let i = 0; i < 6; i++) rkChunk(tx, ty, rand(0, TAU), rand(90, 220), i % 2 ? '#57534e' : '#292524');
+    game.shake = Math.max(game.shake, 9); sfx('mzpunch');
+  });
+  for (let i = 0; i < 4; i++) later(0.3 + i * 0.1, () => withPlayer(Q, () => { for (const e of enemies) if (!e.dead && d2(e.x, e.y, tx, ty) < (R + e.r) ** 2) { damageEnemy(e, 12 * P.wDmg * k); rkSparks(e.x, e.y, 2, 260, '255,220,180'); } }));   // lo hunde y sigue girando
+  sfx('saw');
 }
 // ---------------------------------------------------------------- Grito de protones (ulti)
 function mzMVUlt() {
   P.breath = { phase: 'charge', t: 0.9, total: 0.9, ang: P.angle, tick: 0, len: 0, pal: 'red', wide: P.evoUlt ? 1.3 : 1.0, eye: P.r + 6, sk: 1, mz: 1, maxLen: 1400 };
   if (P.evoUlt) H.shield(1.5);
-  rkRing(P.x, P.y, 200, 30, 0.9, 3, MZ_RED, 0);
 }
 function mzBeamMV(Q, b, cx, cy, w, fade) {   // láser rojo finísimo con hebras en espiral y pulsos que corren por él
   const g = ctx, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = b.len || 0, t = game.t;
@@ -266,9 +324,12 @@ function mzChargeFx(Q, cx, cy) {
   if (b.mz === 74) {   // el pecho se abre (luz naranja) y los ojos sueltan chispas de colores
     g.globalAlpha = p; g.drawImage(rkGlowSpr(MZ_HOT), x + Math.cos(a) * Q.r * 0.3 - 20 * p, y + Math.sin(a) * Q.r * 0.3 - 20 * p, 40 * p, 40 * p);
     if (Math.random() < 0.6) { const aa = a + rand(-1.2, 1.2), d = rand(40, 80); rfx({ k: 'mzmote', x: Q.x + Math.cos(aa) * d, y: Q.y + Math.sin(aa) * d, tx: Q.x + Math.cos(a) * Q.r * 0.7, ty: Q.y + Math.sin(a) * Q.r * 0.7, life: 0.3, c: MZ_RAINBOW[Math.floor(Math.random() * 6)] }); }
-  } else {   // anillos rojos que se cierran y chispas que entran en la boca
-    for (let k = 0; k < 3; k++) { const f = (p * 2 + k / 3) % 1; g.globalAlpha = f * 0.8; g.strokeStyle = `rgb(${MZ_RED})`; g.lineWidth = 2; g.beginPath(); g.arc(x + Math.cos(a) * (Q.r + 6), y + Math.sin(a) * (Q.r + 6), (1 - f) * 60, 0, TAU); g.stroke(); }
-    if (Math.random() < 0.8) { const aa = a + rand(-1.4, 1.4), d = rand(50, 100); rfx({ k: 'mzmote', x: Q.x + Math.cos(aa) * d, y: Q.y + Math.sin(aa) * d, tx: Q.x + Math.cos(a) * (Q.r + 6), ty: Q.y + Math.sin(a) * (Q.r + 6), life: 0.28, c: '#ff4040' }); }
+  } else {   // Grito de protones: la luz roja de entre las placas se enciende y la boca se llena de luz; chispazos rojos por la cabeza
+    const mx = x + Math.cos(a) * (Q.r + 8), my = y + Math.sin(a) * (Q.r + 8), r = (6 + p * 18) * (1 + 0.12 * Math.sin(game.t * 45));
+    g.globalAlpha = 0.25 + p * 0.35; g.drawImage(rkGlowSpr(MZ_RED), x - 50 - p * 30, y - 50 - p * 30, 100 + p * 60, 100 + p * 60);
+    g.globalAlpha = p; g.drawImage(rkGlowSpr(MZ_RED), mx - r * 2, my - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(MZ_W), mx - r * 0.5, my - r * 0.5, r, r);
+    if (Math.random() < 0.25 + p * 0.5) { const aa = a + rand(-1.2, 1.2), d = rand(8, 22); rkBolt(Q.x + Math.cos(aa) * d, Q.y + Math.sin(aa) * d, Q.x + Math.cos(aa + rand(-0.5, 0.5)) * (d + 16), Q.y + Math.sin(aa + rand(-0.5, 0.5)) * (d + 16), 0.08, MZ_RED); }
+    if (Math.random() < 0.4) { const aa = a + rand(-1.2, 1.2), d = rand(50, 90); rfx({ k: 'mzmote', x: Q.x + Math.cos(aa) * d, y: Q.y + Math.sin(aa) * d, tx: Q.x + Math.cos(a) * (Q.r + 6), ty: Q.y + Math.sin(a) * (Q.r + 6), life: 0.3, c: '#ff5050' }); }
   }
   g.restore();
 }
@@ -301,14 +362,9 @@ aiReg('mz', {
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f); g.fillStyle = `rgb(${MZ_RED})`;
       g.beginPath(); g.ellipse(0, 0, 24, 20, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(MZ_HOT), -70, -14, 50, 28); g.restore();
     }
-    else if (k === 'mzsweep') {   // barrido de la cola: arco de cuchillas que da la vuelta entera
-      const R = o.R, a0 = o.a, sweep = rkOut(f * 1.4) * TAU; g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 3; i++) { g.globalAlpha = (1 - f) * (0.6 - i * 0.15); g.strokeStyle = i ? `rgb(${MZ_RED})` : '#f1f5f9'; g.lineWidth = 14 - i * 4; g.beginPath(); g.arc(x, y, R * (0.88 - i * 0.12), a0 + sweep - 1.4, a0 + sweep); g.stroke(); }
-      const sx = x + Math.cos(a0 + sweep) * R * 0.85, sy = y + Math.sin(a0 + sweep) * R * 0.85; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_RED), sx - 20, sy - 20, 40, 40);
-      if (Math.random() < 0.7) rkSparks(sx + (o.x - x), sy + (o.y - y), 2, 260, '255,220,180');
-    }
   },
   ground(o, f, x, y, g) {
+    if (o.k === 'mzhole') { const al = f < 0.8 ? 1 : (1 - f) / 0.2; g.globalAlpha = 0.75 * al; g.drawImage(lvDarkSpr(), x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3); g.strokeStyle = 'rgba(15,10,8,.8)'; g.lineWidth = 1.6; for (let k = 0; k < 7; k++) { const aa = k * 0.9 + o.a, l = o.r * (1 + (k % 3) * 0.35); g.beginPath(); g.moveTo(x + Math.cos(aa) * o.r * 0.3, y + Math.sin(aa) * o.r * 0.3); g.lineTo(x + Math.cos(aa + 0.2) * l * 0.6, y + Math.sin(aa + 0.2) * l * 0.6); g.lineTo(x + Math.cos(aa) * l, y + Math.sin(aa) * l); g.stroke(); } g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.8 - f * 2) * al; g.drawImage(rkGlowSpr(MZ_HOT), x - o.r * 0.7, y - o.r * 0.7, o.r * 1.4, o.r * 1.4); g.globalCompositeOperation = 'source-over'; return; }   // agujero del taladro con grietas
     if (o.k === 'mzburn') { g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.4, y - o.r * 1.4, o.r * 2.8, o.r * 2.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.4); g.drawImage(rkGlowSpr(MZ_HOT), x - o.r, y - o.r, o.r * 2, o.r * 2); }
   },
 });
@@ -344,19 +400,19 @@ skAdd('mechakaiju', {
 });
 skAdd('mechakaiju', {
   id: 'mzmv', name: 'Mechagodzilla (MonsterVerse)', anims: [null, null, null],
-  desc: 'Metal oscuro y luces rojas: puñetazos, propulsores para embestir, cola con sierra de cuchillas y el Grito de protones, un láser rojo brutal.',
-  c: { name: 'Mechagodzilla', weapon: 'Puños de metal', hero: 'mzmv', kind: 'melee', style: 'claw', color: '#f87171', body: '#3f4550', sound: 'claw', reach: 96, arc: 1.5, dmg: 22, fireRate: 1.8, knock: 14,
-    desc: 'El Mechagodzilla de «Godzilla vs. Kong». Pega puñetazos de metal, embiste con los propulsores de la espalda, barre con la cola sierra y dispara el Grito de protones.',
+  desc: 'Plata metálica con luz roja entre las placas: puñetazos, propulsores para embestir, la cola con taladro y el Grito de protones, un láser rojo brutal.',
+  c: { name: 'Mechagodzilla', weapon: 'Puños de metal', hero: 'mzmv', kind: 'melee', style: 'claw', color: '#f87171', body: '#959eab', sound: 'claw', reach: 96, arc: 1.5, dmg: 22, fireRate: 1.8, knock: 14,
+    desc: 'El Mechagodzilla de «Godzilla vs. Kong». Pega puñetazos de metal, embiste con los propulsores de la espalda, clava el taladro de la cola y dispara el Grito de protones.',
     ability: { name: 'Propulsores', desc: 'Enciende los propulsores y embiste hacia delante arrollando y aturdiendo a todos los que pilla.' },
     ult: { name: 'Grito de protones', desc: 'Abre la boca y dispara un láser rojo durante 3 s que lo atraviesa todo (lo giras con el ratón).' } },
   melee: mzPunch, ab: mzBoost, ult: mzMVUlt, beam: mzBeamMV, air: mzAir,
   perks: [
     { id: 'mzv_punos', name: 'Puños hidráulicos', max: 3, desc: '+20 % de daño de los puñetazos.', apply: () => { P.wDmg += 0.2; } },
     { id: 'mzv_prop', name: 'Propulsores mejorados', max: 2, desc: 'Los propulsores se recargan un 20 % antes.', apply: () => { P.abCdMult *= 0.8; } },
-    { id: 'mzv_cola', name: 'Cuchillas afiladas', max: 2, desc: 'La cola sierra llega un 20 % más lejos y hace un 30 % más de daño.', apply: () => { P.mzSawR = (P.mzSawR || 1) + 0.2; P.mzSawDmg = (P.mzSawDmg || 1) + 0.3; } },
+    { id: 'mzv_cola', name: 'Taladro reforzado', max: 2, desc: 'El taladro de la cola llega un 20 % más lejos y hace un 30 % más de daño.', apply: () => { P.mzSawR = (P.mzSawR || 1) + 0.2; P.mzSawDmg = (P.mzSawDmg || 1) + 0.3; } },
     { id: 'mzv_grito', name: 'Grito prolongado', max: 2, desc: 'El Grito de protones dura 1 s más.', apply: () => { P.beamExtra += 1; } },
     { id: 'misiles', name: 'Núcleo inestable', max: 2, desc: '+20 % de probabilidad de que los golpes exploten.', apply: () => { P.explode += 0.2; } } ],
-  evo: { sec: ['Cola sierra', 6, 'Un barrido entero con la cola: las cuchillas giratorias cortan y hacen sangrar a todos alrededor.', () => mzTailSaw()],
+  evo: { sec: ['Cola taladro', 6, 'La cola pasa por encima y clava el taladro delante: aturde, lo hunde girando y deja sangrando a todos los que pilla.', () => mzTailDrill()],
     ab: ['Estela de fuego', 'Los propulsores dejan el suelo ardiendo por donde pasas.', () => {}],
     ult: ['Mente de Ghidorah', 'El Grito de protones te protege 1,5 s al empezar y es un 30 % más ancho.', () => {}] },
   leg: { id: 'leg', name: 'Sobrecarga de Apex', desc: 'La ulti se carga un 60 % más rápido, el Grito dura 2 s más y los puñetazos explotan siempre.', apply: () => { P.ultMult *= 1.6; P.beamExtra += 2; P.explode = 1; } },

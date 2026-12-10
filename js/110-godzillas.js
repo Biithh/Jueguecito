@@ -12,7 +12,7 @@ GZ_STYLES.push(
   ['ult', 'Godzilla Última', 'Singular Point: rojo carmesí y Polvo rojo que corroe. Rayo carmesí con anillos, cristales de Archetype y la Catástrofe roja.'],
   ['earth', 'Godzilla Earth', 'El de la trilogía de anime: enorme y lento pero durísimo. Rayo calorífico de largo alcance, escudo electromagnético y un pulso que aturde a todos.'],
 );
-GZ_LOOK.ult = { body: '#5b2219', dark: '#200a07', plate: '#d9573b', pline: '#4a140c', glow: '#ffd0b0', gc: GQ_RED, eye: '#fde047' };
+GZ_LOOK.ult = { body: '#5b2219', dark: '#200a07', plate: '#d9573b', pline: '#4a140c', glow: '#ffd0b0', gc: GQ_RED, eye: '#fde047', lglow: '#f0f8ff', lgc: '210,235,255' };   // al cargar, aletas con luz blanca azulada
 GZ_LOOK.earth = { body: '#3a3d33', dark: '#14150f', plate: '#7d8a8f', pline: '#1d2326', glow: '#e0f7ff', gc: GQ_CYAN, eye: '#fb923c' };
 
 // ================================================================ ÚLTIMA
@@ -27,17 +27,11 @@ function gqUltMelee(R, base) {
   for (const e of hits) skImpact(e.x, e.y, big ? 0.9 : 0.6, GQ_RED, 0);
   sfx('claw'); return true;
 }
-function gqUltAb(base) { P.breath = Object.assign(base, { t: 1.3, total: 1.3, pal: 'red', wide: 1.0, fireT: 2.6, gq: 1 }); sfx('charge', 1.3); }
-function gqUltBeam(Q, b, cx, cy, w, fade) {   // anillos carmesí que viajan por el rayo y polvo que se desprende
+function gqUltAb(base) { P.breath = Object.assign(base, { t: 1.3, total: 1.3, pal: 'red', wide: 1.0, fireT: 2.6, gq: 1, eye: 20 * gzK(P), taper: 150 }); sfx('charge', 1.3); }   // sale fino de la boca y se abre al cruzar los anillos (gzChargeAir)
+function gqUltBeam(Q, b, cx, cy, w, fade) {   // núcleo blanco caliente y polvo rojo que se desprende (los 7 anillos los dibuja gzChargeAir)
   const g = ctx, e = b.eye || 14, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), ox = Q.x + ux * e - cx, oy = Q.y + uy * e - cy, L = b.len || 0, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   g.globalAlpha = fade * 0.8; g.strokeStyle = '#ffd6c2'; g.lineWidth = w * 0.22; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();   // núcleo blanco caliente
-  for (let k = 0; k < 7; k++) {   // halos: anillos que salen de la boca y avanzan creciendo
-    const p = (t * 1.3 + k / 7) % 1, d = p * L, R = w * (0.7 + p * 0.9);
-    g.globalAlpha = fade * (1 - p) * 0.9; g.strokeStyle = k % 2 ? `rgb(${GQ_RED})` : '#ffb38a'; g.lineWidth = 3;
-    g.beginPath(); g.ellipse(ox + ux * d, oy + uy * d, R * 0.28, R, a, 0, TAU); g.stroke();
-  }
-  for (let k = 0; k < 3; k++) { const r = w * (1.1 + k * 0.5) * (1 + 0.15 * Math.sin(t * 30 + k)); g.globalAlpha = fade * (0.55 - k * 0.15); g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(ox, oy, r * 0.4, r, a, 0, TAU); g.stroke(); }   // corona en la boca
   const pul = 1 + 0.25 * Math.sin(t * 38); g.globalAlpha = fade; g.drawImage(rkGlowSpr(GQ_RED), ox + ux * L - w * 2.6 * pul, oy + uy * L - w * 2.6 * pul, w * 5.2 * pul, w * 5.2 * pul); g.drawImage(rkGlowSpr(GQ_W), ox + ux * L - w * 0.8, oy + uy * L - w * 0.8, w * 1.6, w * 1.6);
   g.restore();
   if (Math.random() < 0.7) { const d = Math.random() * L; rfx({ k: 'gqmote', x: Q.x + ux * (e + d), y: Q.y + uy * (e + d), vx: -uy * rand(-80, 80), vy: ux * rand(-80, 80), drag: 0.2, life: rand(0.5, 0.9), s: rand(1.5, 3) }); }
@@ -82,15 +76,15 @@ function gqUltBody(x, y, a, t, Q, L, o) {   // vetas al rojo por todo el cuerpo 
 // ================================================================ EARTH
 function gqEarthMelee(R, base) {
   const c = P.c; P.fireCd *= 1.35;   // pisotones lentos y pesados (mismo daño por segundo)
-  const hits = coneHit(R * 1.12, Math.min(TAU, c.arc * 1.25), base * 1.35 * (P.gqStomp || 1), c.knock * 1.8, false);
-  const a = P.angle, d = R * 0.6, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
-  rfx({ k: 'gqrake', x: P.x, y: P.y, a, R: R * 1.12, life: 0.3, fl: P.swing || 1 });
+  const hits = coneHit(R * 1.3, Math.min(TAU, c.arc * 1.25), base * 1.35 * (P.gqStomp || 1), c.knock * 1.8, false);
+  const a = P.angle, d = R * 0.75, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
+  rfx({ k: 'gqrake', x: P.x, y: P.y, a, R: R * 1.3, life: 0.3, fl: P.swing || 1 });
   kfx({ k: 'gqcrack', x, y, life: 2, r: 34, seed: Math.random() * 100, earth: 1 });
   kjDust(x, y, 40, 0.8); for (let i = 0; i < 5; i++) rkChunk(x, y, a + rand(-1, 1), rand(90, 200), i % 2 ? '#4b4a40' : '#2a2a22');
   for (const e of hits) skImpact(e.x, e.y, 0.9, '200,220,230', 0);
   game.shake = Math.max(game.shake, hits.length ? 6 : 3); sfx('punch'); return true;
 }
-function gqEarthAb(base) { P.breath = Object.assign(base, { t: 1.8, total: 1.8, pal: 'blue', wide: 0.45 * (P.gqWide || 1), fireT: 3, maxLen: 2400, gqe: 1 }); P._gqBoom = 0.3; sfx('charge', 1.8); }
+function gqEarthAb(base) { P.breath = Object.assign(base, { t: 1.8, total: 1.8, pal: 'blue', wide: 0.45 * (P.gqWide || 1), fireT: 3, maxLen: 2400, gqe: 1, eye: 26 * gzK(P), taper: 0 }); P._gqBoom = 0.3; sfx('charge', 1.8); }   // el rayo nace delante de la boca
 function gqEarthBeam(Q, b, cx, cy, w, fade) {   // núcleo finísimo, ondas de choque a cámara lenta alrededor y deformación por el calor
   const g = ctx, e = b.eye || 14, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, ox = Q.x + ux * e - cx, oy = Q.y + uy * e - cy, L = b.len || 0, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
@@ -143,6 +137,12 @@ function gqEarthBody(x, y, a, t, Q, L, o) {   // corteza: surcos oscuros y musgo
 // ================================================================ capas por jugador
 function gqUltGround(Q, cx, cy) {}
 function gqEarthGround(Q, cx, cy) {
+  { const g = ctx, K = gzK(Q), x = Q.x - cx, y = Q.y - cy, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle); g.save(); g.globalAlpha = 0.55; g.drawImage(lvDarkSpr(), x - ca * 14 * K - 30 * K, y - sa * 14 * K - 30 * K, 60 * K, 60 * K); g.restore();   // sombra enorme
+    if (Q.moving && game.t - (Q._gqStepT || 0) > 0.45) {   // cada paso: polvo, huella agrietada y un temblor pequeño
+      Q._gqStepT = game.t; Q._gqFoot = -(Q._gqFoot || 1); const px = -sa, py = ca, fx = Q.x - ca * 6 * K + px * Q._gqFoot * 9 * K, fy = Q.y - sa * 6 * K + py * Q._gqFoot * 9 * K;
+      for (let i = 0; i < 3; i++) kjDust(fx + rand(-8, 8), fy + rand(-8, 8), 26, 0.8); kfx({ k: 'gqcrack', x: fx, y: fy, life: 1.6, r: 20, seed: Math.random() * 100, earth: 1 });
+      if (Q === me) game.shake = Math.max(game.shake, 2.5);
+    } }
   if (Q.gqHeat > 0) { const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.gqHeat); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k * (0.8 + 0.2 * Math.sin(game.t * 8)); g.drawImage(rkGlowSpr(GQ_HOT), x - 130, y - 130, 260, 260); g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${GQ_HOT})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 30; g.beginPath(); g.arc(x, y, 120, 0, TAU); g.stroke(); g.restore(); }
 }
 function gqEarthAir(Q, cx, cy) {
@@ -239,7 +239,7 @@ aiReg('gq', {
 GZ_X.ult = { speed: () => 1.15, armor: () => 1, melee: gqUltMelee, ab: gqUltAb, ult: gqUltUlt, tick: gqUltTick, beam: gqUltBeam, body: gqUltBody, ground: gqUltGround, gc: GQ_RED, plate: 1.1,
   crack: (Q, t) => Q && Q.breath ? '#ffb38a' : '#ff4d2e' };
 GZ_X.earth = { speed: () => 0.85, armor: Q => (Q.gqShield > 0 ? 0.25 : 0.8) * (Q.gqLeg ? 0.85 : 1) * (Q.gqBark || 1), melee: gqEarthMelee, ab: gqEarthAb, ult: gqEarthUlt, tick: gqEarthTick, beam: gqEarthBeam, body: gqEarthBody, ground: gqEarthGround, air: gqEarthAir, gc: GQ_CYAN, plate: 1.4,
-  crack: Q => Q && Q.gqHeat > 0 ? '#ff9a3c' : null };
+  crack: Q => Q && Q.gqHeat > 0 ? '#ff9a3c' : null, scale: 1.7, hit: 1.4 };   // el Godzilla más grande de todos: se dibuja 1,7 veces más grande y su cuerpo ocupa un 40 % más
 GZ_KIT.ult = { perks: [
     { id: 'gqu_polvo', name: 'Polvo rojo denso', max: 3, desc: 'El Polvo rojo corroe un 40 % más.', apply: () => { P.gqDust = (P.gqDust || 1) + 0.4; } },
     { id: 'gqu_garras', name: 'Garras de Última', max: 3, desc: '+20 % de daño de los zarpazos.', apply: () => { P.gqClaw = (P.gqClaw || 1) + 0.2; } },

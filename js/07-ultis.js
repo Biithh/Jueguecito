@@ -498,7 +498,7 @@ function kaijuTailTip() {
   if (P.c.id === 'kaiju' && gzOf(P) === 'shin') return gzTailTip(P);   // la cola suelta de Shin (84-godzilla.js)
   const b = P.breath;
   const aim = b && b.phase === 'fire' && (P.tailBeam || b.tail) ? b.tailAng : undefined;
-  const pts = kaijuTail(0, 0, P.angle, game.t, aim), tip = pts[pts.length - 1], K = P.r / 14;
+  const pts = kaijuTail(0, 0, P.angle, game.t, aim), tip = pts[pts.length - 1], K = P.c.r / 14 * gzVis(P);
   return { x: P.x + tip.x * K, y: P.y + tip.y * K };
 }
 
@@ -549,7 +549,7 @@ function updateAbilities(dt) {
       if (!b.chargeSnd) { b.chargeSnd = true; sfx('charge', b.t); }
       b.ang = P.angle;
       const prog = 1 - b.t / b.total;
-      if (prog > 0.55) {        // la boca absorbe energía
+      if (prog > 0.55 && P.c.id !== 'kaiju') {        // la boca absorbe energía (cada Godzilla lo hace a su manera en 84-godzilla.js)
         const mx = P.x + Math.cos(P.angle) * (P.r + 3), my = P.y + Math.sin(P.angle) * (P.r + 3);
         for (let i = 0; i < 3; i++) {
           const a = P.angle + rand(-0.9, 0.9), r = rand(28, 60);
@@ -563,7 +563,7 @@ function updateAbilities(dt) {
         const n = nearestEnemy(P.x, P.y, 900);
         b.tailAng = n ? Math.atan2(n.y - P.y, n.x - P.x) : P.angle + Math.PI;
         const mx = P.x + Math.cos(P.angle) * 18, my = P.y + Math.sin(P.angle) * 18;
-        rings.push({ x: mx, y: my, r: 0, max: 70, t: 0, life: 0.3, color: P.pinkMode ? '#f472b6' : P.redMode > 0 ? '#f87171' : '#93c5fd' });
+        if (P.c.id !== 'kaiju') rings.push({ x: mx, y: my, r: 0, max: 70, t: 0, life: 0.3, color: P.pinkMode ? '#f472b6' : P.redMode > 0 ? '#f87171' : '#93c5fd' });
         sfx('beam', b.t);
         game.shake = 9;
       }
