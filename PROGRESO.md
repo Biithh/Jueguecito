@@ -67,6 +67,31 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
   Puntos débiles: las agallas del MonsterVerse casi no se ven a tamaño normal; las garras siguen siendo iguales en todos.
 - Fuentes: wikizilla y el wiki de Godzilla en fandom (Mechagodzilla 2021, Godzilla Ultima/Singular Point, Godzilla Earth).
 
+### Space Godzilla (10-12-2026, pedido por el usuario) — `js/114-spacegodzilla.js`
+6.º estilo de Kaiju. «Que vaya dejando cristales por ahí y los cristales le hagan más fuerte».
+- **Ficha**: azul marino con escamas cristalinas en el pecho, dos racimos grandes de cristal en los hombros (brillan
+  más cuantos más cristales tiene enlazados y se vuelven dorados al cargar), cabeza ancha con colmillos de marfil y
+  cresta de cristal, placas dorsales de cristal translúcido con punta rosa.
+- **Pasiva «Torres de cristal»**: cada 240 px andados brota un cristal detrás de él (grietas, esquirlas, campanilla);
+  6 como mucho (el más viejo se rompe). Cada cristal a menos de 300 px le da +10 % de daño y le manda un hilo de luz
+  con motas a los hombros. Aviso «Cristales ×N +N %» cuando sube. Duran 30 s.
+- **Clic**: tres zarpazos violeta con esquirlas; el 3.º hace brotar cristales debajo de los mobs tocados (aturden 0,4 s).
+- **Rayo corona**: carga con energía dorada en espiral en la boca y los hilos de los cristales en dorado; rayo dorado
+  con dos hebras trenzadas (oro y cristal). Evolución: cada cristal enlazado lanza rayos mientras dispara.
+- **C «Vuelo de cristal»**: capullo de cristal hexagonal, vuela 0,75 s hasta el cursor (invulnerable, la sombra se
+  queda en el suelo), cae, revienta el suelo (70 de daño, aturde) y planta dos cristales.
+- **Ulti «Campo de cristales»**: 8 torres brotan en corro (90 de daño y aturden al salir), cada 0,6 s lanzan un rayo
+  al mob más cercano (25), cuentan para la pasiva y al acabar (10 s) estallan (80).
+- **Equilibrio**: los zarpazos hacen ×0,8 del Godzilla normal para compensar la pasiva (con 2-3 cristales cerca queda
+  igual). **Propuesta apuntada**: si con 6 cristales (+60 %) o durante la ulti (hasta +100 %) pega demasiado, bajar a
+  +8 % por cristal.
+- Rondas: 3 (r1: todo; r2: hombros más grandes, menos destellos, sin hilos de las torres; r3: cristales como prismas
+  hexagonales con altura y sombra larga; r4: efectos en «bajo»). Sin errores en la consola.
+- Notas: ficha 8, pasiva 8, zarpazos 7, Rayo corona 8, Vuelo 7, ulti 8. Puntos débiles: los zarpazos se parecen a
+  los de Última (arcos de luz); el capullo del vuelo aún tapa algo al kaiju; las torres parecen algo achaparradas; los
+  rayos de las torres se cruzan cuando todos los mobs están encima de él.
+- GIFs: `progreso/kaiju/sg-cristales.gif`, `sg-zarpazos.gif`, `sg-rayo-corona.gif`, `sg-vuelo.gif`, `sg-ulti.gif`.
+
 Sin comprobar todavía: online con dos páginas (la skin se envía en `join` y en `Q.skin`), móvil, efectos en «bajo» y
 medición de rendimiento. El aspecto de los monos de BTD6 se ha hecho de memoria (la wiki no se podía abrir desde el
 entorno): el del Mono bumerán es el menos fiel.

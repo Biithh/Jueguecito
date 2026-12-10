@@ -395,13 +395,14 @@ function gzDraw(c, x, y, a, o) {
   const n = plates.length, side = [];
   for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const d = -8 + k * 5; side.push({ x: x + ca * d + px * sd * 4.2, y: y + sa * d + py * sd * 4.2, s: 2.8, ang: a, i: n - 4 + k }); }
   const rise = s === 'm1' && Q && Q.breath ? lit : 0;   // Minus One: las placas suben al cargar
-  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, sh2 = form === 4 || fire ? 0.6 : 0, idle = s === 'ult' ? 0.13 + 0.05 * Math.sin(t * 3 + i) : sh2 * 0.5; (s === 'm1' ? gzThorn : gzPlate)(p.x, p.y, p.ang, p.s, on ? (L.lglow || L.glow) : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? (X && X.scale ? 0.45 : 0.9) : idle, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : (L.lgc || L.gc), on ? rise * 0.9 : 0); };   // Última: las aletas brillan en azul siempre
+  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, sh2 = form === 4 || fire ? 0.6 : 0, idle = s === 'ult' ? 0.13 + 0.05 * Math.sin(t * 3 + i) : sh2 * 0.5; ((X && X.plateFn) || (s === 'm1' ? gzThorn : gzPlate))(p.x, p.y, p.ang, p.s, on ? (L.lglow || L.glow) : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? (X && X.scale ? 0.45 : 0.9) : idle, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : (L.lgc || L.gc), on ? rise * 0.9 : 0); };   // Última: las aletas brillan en azul siempre
   side.forEach(p => drawP(p, p.i)); plates.forEach(drawP);
   // cabeza (cada estilo con su forma)
   const hx = x + ca * (s === 'mv' ? 12 : 13) * long, hy = y + sa * (s === 'mv' ? 12 : 13) * long, hs = s === 'shin' ? (form === 1 ? 1.05 : 0.8) : 1, hurtC = o.hurtFlash > 0 ? '#fca5a5' : L.body;
   if (s === 'mv') gzHeadMV(hx, hy, a, L, hurtC);
   else if (s === 'm1') gzHeadM1(hx, hy, a, L, hurtC);
   else if (s === 'ult') gzHeadUlt(hx, hy, a, L, hurtC, t);
+  else if (X && X.headShape) X.headShape(hx, hy, a, L, hurtC, t);
   else {
     ctx.beginPath(); ctx.ellipse(hx, hy, 7.5 * hs, 6 * hs, a, 0, TAU); ctx.fillStyle = hurtC; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(hx + ca * 4 * hs, hy + sa * 4 * hs, 4.2 * hs, 3.6 * hs, a, 0, TAU); ctx.fillStyle = L.dark; ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;   // hocico
