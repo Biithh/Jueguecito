@@ -67,6 +67,31 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
   Puntos débiles: las agallas del MonsterVerse casi no se ven a tamaño normal; las garras siguen siendo iguales en todos.
 - Fuentes: wikizilla y el wiki de Godzilla en fandom (Mechagodzilla 2021, Godzilla Ultima/Singular Point, Godzilla Earth).
 
+### Miles Morales (10-12-2026, pedido por el usuario) — `js/116-miles.js`
+Skin del Arácnido con kit propio. Las telarañas tienen el mismo daño, cadencia y frenado: 64 de daño en la misma
+prueba que el Arácnido normal. La ulti tiene el mismo daño, radio y aturdimiento que la Red gigante (90, R 430, 3 s).
+- **Clic derecho: Puñetazo veneno** (espera de 6 s). Sustituye al Balanceo, cuya espera era de 0,3 s pero que es
+  otra mecánica (mantener). Miles se lanza 150 px y suelta una descarga de 60 de daño en R 90 que aturde 1,2 s.
+  - **Decisión a revisar por el usuario**: ¿prefiere que Miles conserve el Balanceo y el puñetazo vaya a otra tecla?
+- **C: Camuflaje**: `P.stealth` durante 3 s; la siguiente telaraña hace el triple y le descubre.
+- **Ulti: Megaexplosión veneno**: carga 0,7 s flotando y estalla.
+- **Rondas**:
+  - r1: el estallido de la ulti blanqueaba la pantalla; en la carga, las bolas roja y cian tapaban a Miles;
+    «Camuflaje» salía escrito dos veces.
+  - r2: menos destello; el desfase de color de la carga pasa a ser solo contorno.
+  - r3: comprobación completa en normal y en «bajo», sin errores.
+- **Notas propias** (falta la del usuario):
+
+  | Apartado | Nota | Puntos débiles |
+  |---|---|---|
+  | Ficha | 8 | las manos negras apenas se ven sobre suelos oscuros; la araña de la espalda parece una «X» roja |
+  | Telarañas | 7 | la bola es pequeña y se pierde; el impacto (telaraña pegada) es sutil |
+  | Puñetazo veneno | 8 | las siluetas del impulso son bolitas, no la silueta de Miles; poco tiempo en pantalla |
+  | Camuflaje | 7 | entrar y salir se lee bien, pero estando camuflado es solo un contorno; falta el «brillo» del traje |
+  | Megaexplosión veneno | 8 | con muchos mobs, los números de daño tapan el aro; la trama de puntos se queda gris sobre el suelo |
+- **GIFs**: `progreso/aracnido/miles-*.gif`.
+- **Sin probar**: online real y móvil.
+
 ### Link de Breath of the Wild y de Tears of the Kingdom (10-12-2026, pedido por el usuario) — `js/115-link.js`
 Dos skins del Explorador con kit propio y el mismo daño base (tajo de 22 × 2,2/s, alcance 95). Hecho de memoria
 de los juegos: no se ha consultado ninguna fuente.

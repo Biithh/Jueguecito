@@ -3197,7 +3197,7 @@ function drawAbilityBox() {
   else if (c.id === 'forjadora') st = `Objeto: ${FORGE[P.forgeSel].name} · mantén para cambiar`;
   else if (c.id === 'centella' && left <= 0) st = 'Mantén clic derecho y suelta';
   else if (c.id === 'gloton') st = P.inhale ? '¡Aspirando!' : 'Mantén para aspirar';
-  else if (c.id === 'aracnido') st = P.web ? '¡Balanceándote! Suelta para salir disparado' : 'Mantén para lanzar la telaraña';
+  else if (c.id === 'aracnido' && !c.skin) st = P.web ? '¡Balanceándote! Suelta para salir disparado' : 'Mantén para lanzar la telaraña';
   else if (c.id === 'capitan') st = P.web ? '¡Balanceándote! Ataca para lanzarte girando' : 'Mantén para engancharte';
   else if (c.id === 'topo') st = P.burrow ? 'Bajo tierra · pulsa para salir' : 'En la superficie · pulsa para excavar';
   else if (c.id === 'mancha') st = P.submerged ? '¡Buceando! Nadie te toca' : 'Mantén encima de tu pintura';
