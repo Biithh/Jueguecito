@@ -167,6 +167,7 @@ function newGame(idx, lobby, inspect) {
 }
 // valores que dependen del personaje al empezar
 function initPlayerExtras(Q) {
+  skInit(Q);   // skin elegida (108-skins.js)
   if (Q.c.id === 'pilota') { Q.mechOn = true; Q.mechMax = Q.mechHp = 220; Q.r = 22; }
   if (Q.c.id === 'mancha') Q.paint = 100;
   if (Q.c.id === 'topo') Q.burrow = true;   // empieza bajo tierra
@@ -591,7 +592,7 @@ function buildMapButtons() {
 }
 function showDetail(i) {
   menuSel = i;
-  const c = CHARS[i];
+  const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
   document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i); t.style.borderColor = k === i ? c.color : ''; });
   const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'];
   $('detail').style.borderColor = c.color;
@@ -599,7 +600,7 @@ function showDetail(i) {
   $('detail').innerHTML = `<h3 style="color:${c.color}">${c.name} <small>${c.weapon} · <span style="color:${rl[2]}">${rl[1]}</span></small></h3>
     <div><div class="dd">${c.desc}</div>
       ${c.passive ? `<div class="ab"><b style="color:${c.color}">Pasiva · ${c.passive.name}</b>${c.passive.desc}</div>` : ''}
-      ${c.id === 'kaiju' ? gzStyleHtml() : ''}
+      ${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}
       <div class="ab"><b style="color:${c.color}">Clic derecho · ${c.ability.name}</b>${c.ability.desc}</div>
       <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
     <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}
@@ -607,6 +608,7 @@ function showDetail(i) {
         : `<button class="btn play" id="btnPlay" disabled style="opacity:.7;cursor:default;border-color:${RARITY[charRarity(c.id)].col}">🎰 Consíguelo en el gachapón · <span style="color:${RARITY[charRarity(c.id)].col}">${RARITY[charRarity(c.id)].name}</span> (o ${RARITY[charRarity(c.id)].cost} 💎)</button>`}</div>`;
   $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
   if (c.id === 'kaiju') gzStyleBind();
+  if (SKINS[c.id]) skStyleBind(c.id);
 }
 // categorías del vestuario
 const ROLES = [['tanque', '🛡 Tanques y defensa', '#60a5fa'], ['dano', '⚔ Ataque y daño', '#f87171'], ['apoyo', '✚ Apoyo y sanadores', '#4ade80']];
@@ -629,7 +631,7 @@ function buildMenu() {
     wrap.appendChild(el);
     const pc = el.querySelector('canvas').getContext('2d');
     pc.setTransform(2, 0, 0, 2, 0, 0);
-    withCtx(pc, () => drawAvatar(c, 33, 34, 0.5, { t: 1.3, scale: 1.15 }));
+    withCtx(pc, () => drawAvatar(skView(c), 33, 34, 0.5, { t: 1.3, scale: 1.15 }));
   });
   showDetail(menuSel);
   const best = parseFloat(store('asedio_mejor') || '0');

@@ -154,7 +154,7 @@ function mkBeamFx(Q, b, cx, cy, w, fade) {   // anillos de plasma que viajan por
 function drawMechaGround(cx, cy) {
   for (const Q of players) {
     if (Q.dead || Q.c.id !== 'mechakaiju') continue;
-    if (Q.breath && Q.breath.phase === 'charge') mkChargeFx(Q, cx, cy);
+    if (Q.breath && Q.breath.phase === 'charge' && !Q.breath.sk) mkChargeFx(Q, cx, cy);
   }
 }
 function drawMechaAir(cx, cy) {

@@ -12,6 +12,7 @@
 //   --recorte N          ancho del recorte del mundo alrededor del jugador (por defecto 640; 0 = pantalla entera)
 //   --comparar           además, la ulti al lado de la referencia del Rey Hielo
 //   --medir              mide el rendimiento antes y en el pico de la ulti
+//   --skin ID            skin del personaje (o estilo de Godzilla en Kaiju)
 //   --ulti-disparo       mantiene el disparo durante la ulti (para ultis que cambian el ataque, como el Mono)
 module.exports = async (g) => {
   const id = g.args.pj || 'recluta';
@@ -20,13 +21,14 @@ module.exports = async (g) => {
   const ancho = g.args.recorte === undefined ? 640 : +g.args.recorte;
   const recorte = ancho ? { ancho, alto: Math.round(ancho * 0.857) } : null;
   const resumen = {};
+  if (g.args.skin) await g.eval(([id, sk]) => { if (id === 'kaiju') store('asedio_kaiju_estilo', sk); else store('asedio_skin_' + id, sk); }, [id, String(g.args.skin)]);   // --skin: estilo o skin del personaje
 
   const empezar = async () => {
     const r = await g.empezar(id, { mapa });
     await g.inmortal();
     return r;
   };
-  const datos = await g.eval(id => { const c = CHARS.find(q => q.id === id); return c && { nombre: c.name, kind: c.kind, reach: c.reach || 70, hab: c.ability.name, ulti: c.ult.name, sec: EVO[id] && EVO[id].sec ? EVO[id].sec[0] : null }; }, id);
+  const datos = await g.eval(id => { const c0 = CHARS.find(q => q.id === id), c = c0 && typeof skView === 'function' ? skView(c0) : c0; return c && { nombre: c.name, kind: c.kind, reach: c.reach || 70, hab: c.ability.name, ulti: c.ult.name, sec: EVO[id] && EVO[id].sec ? EVO[id].sec[0] : null }; }, id);
   if (!datos) throw new Error('No existe el personaje ' + id);
   g.log(`${datos.nombre} (${id}) · ataque ${datos.kind} · habilidad «${datos.hab}» · C «${datos.sec}» · ulti «${datos.ulti}»`);
   const cuerpo = datos.kind === 'melee' || datos.kind === 'spin';

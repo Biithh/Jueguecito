@@ -39,6 +39,7 @@ function shootInk() {
 
 function shootGun() {
   const c = P.c, dragon = ultBuff('dragon') || P.permDragon;
+  const skd = skOf(P); if (skd && skd.shoot) return skd.shoot();   // skins (108-skins.js)
   if (c.id === 'tinta') return shootInk();
   if (c.id === 'pilota') return shootMech();
   if (c.id === 'demonio') return shootFlame();
@@ -308,6 +309,7 @@ function meleeSwing() {
   if (c.id === 'coloso' && P.war > 0) return warLaser();
   if (c.id === 'omni') return omniAttack();
   if (c.id === 'aura') return hoofHit();
+  const skd = skOf(P); if (skd && skd.melee) return skd.melee();   // skins (108-skins.js)
   if (c.id === 'kaiju') return gzMelee();   // Godzilla según el estilo (84-godzilla.js)
   if (c.id === 'josuke') return jsPunch();
   if (c.id === 'blaster') return blasterHit();
@@ -433,6 +435,7 @@ function abilityBody() {
   const id = P.c.id;
   if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
+  const skd = skOf(P); if (skd && skd.ab) { skd.ab(); return; }   // skins (108-skins.js)
   if (id === 'reyhielo') { const t = H.aim(380), R = 150; for (const e of enemies) if (!e.dead && d2(e.x, e.y, t.x, t.y) < (R + e.r) ** 2) { const T = (e.type === 'jefe' ? 1.2 : 3) * (P.prisonLong || 1); e.frozen = T; stun(e, T); damageEnemy(e, 25 * P.wDmg); if (P.freezeHeal) heal(P.maxHp * 0.02); } rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.4, color: '#bae6fd' }); for (let k = 0; k < 6; k++) zones.push({ type: 'icespike', x: t.x + rand(-R, R) * 0.7, y: t.y + rand(-R, R) * 0.7, r: 40, t: 0, life: 1 }); sfx('frost'); }
   else if (id === 'gunter') {
     if (P.orga > 0) { for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 500 * 500) { e.x += (P.x - e.x) * 0.75; e.y += (P.y - e.y) * 0.75; } later(0.25, () => H.nova(240, 120, '#facc15', 1.2)); rings.push({ x: P.x, y: P.y, r: 500, max: 0, t: 0, life: 0.3, color: '#facc15' }); H.say('Gravedad cósmica', '#fde047'); }

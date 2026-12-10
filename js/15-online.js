@@ -236,7 +236,7 @@ const r1 = v => Math.round(v);
 function netHostData(m, g) {
   const G = players.find(q => q.idx === g.idx);
   if (m.k === 'join') {
-    g.char = m.c; if (m.vw) g.gview = { w: m.vw, h: m.vh };
+    g.char = m.c; g.skin = typeof m.sk === 'string' ? m.sk : ''; if (m.vw) g.gview = { w: m.vw, h: m.vh };
     if (P && game && me && state !== 'menu' && state !== 'gameover' && state !== 'dead') spawnGuest(g);
   } else if (m.k === 'leave') { removeGuest(g.idx); g.char = null; }
   else if (m.k === 'pi') { if (!(g.fast && sendFast(g.fast, { k: 'po', t: m.t }))) netSendTo(g, { k: 'po', t: m.t }); }
@@ -278,7 +278,7 @@ function spawnGuest(g) {
   removeGuest(g.idx, true);
   const c = CHARS[g.char], a = g.idx * TAU / 4;
   const G = makePlayer(c, clamp(me.x + Math.cos(a) * 70, 30, WORLD.w - 30), clamp(me.y + Math.sin(a) * 70, 30, WORLD.h - 30));
-  G.idx = g.idx;
+  G.idx = g.idx; G.skinReq = g.skin || '';
   initPlayerExtras(G);
   G.inp = { keys: new Set(), tapped: new Set(), mouse: { x: 0, y: 0, rx: 0, ry: 0, down: false, tap: 0, strumTap: false, tapTime: 0 }, aimX: G.x + 100, aimY: G.y };
   G.view = { x: G.x - g.gview.w / 2, y: G.y - g.gview.h / 2, w: g.gview.w, h: g.gview.h };
@@ -436,7 +436,7 @@ function guestJoin(idx) {
   updateCam();
   showOverlay(null);
   state = 'netguest';
-  netSend({ k: 'join', c: idx, vw: VW, vh: VH });
+  netSend({ k: 'join', c: idx, vw: VW, vh: VH, sk: skJoinTag(idx) });
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {

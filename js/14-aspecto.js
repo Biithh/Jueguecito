@@ -799,7 +799,7 @@ Object.assign(HEROES, {
     top(g) { const r = g.r; hair(r, '#52525b', 1.25); hell(-r * 0.2, 0, r * 0.75, r * 0.32, 0, '#0b0d10'); hpoly([[r * 0.3, -r * 0.3], [r * 0.75, -r * 0.05], [r * 0.3, r * 0.15]], '#0b0d10'); hrect(-r * 0.9, -r * 1.02, r * 1.0, 3, '#111827'); hrect(-r * 0.9, r * 1.02 - 3, r * 1.0, 3, '#111827'); },
     face(g) { const r = g.r; heyes(r, g.o, '#14532d', 2, 0.58, 0.3); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.45); ctx.lineTo(r * 0.72, s2 * r * 0.5); ctx.stroke(); } } },
 });
-function fistColor(c) { const H = HEROES[c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
+function fistColor(c) { const H = HEROES[c.hero || c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
 const r0 = g => g.r;
 function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
@@ -832,7 +832,7 @@ function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada a
   ctx.restore();
 }
 function drawHero(c, x, y, a, o) {
-  const H = HEROES[c.id], r = c.r, hurt = o.hurtFlash > 0;
+  const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
   const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
   if (o.moving) y -= Math.abs(Math.sin(g.t * 13)) * 1.6;   // pequeño rebote al andar
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
@@ -897,13 +897,14 @@ function drawAvatarRaw(c, x, y, a, o) {
   if (o.scale && o.scale !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(o.scale, o.scale); x = 0; y = 0; }
   const body = c.body || c.color, outline = c.outline || (c.body ? c.color : '#ffffff');
   const back = recoil * 4;
+  if (c.skin && skDrawRaw(c, x, y, a, o)) { if (o.scale && o.scale !== 1) ctx.restore(); return; }   // skins con dibujo propio (108-skins.js)
   if (c.id === 'pilota') { drawPilota(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'omni') { drawOmni(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'rayo') { drawCar(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'esponja') { drawSponge(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'come') { drawCome(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'minero') { drawMinero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
-  if (HEROES[c.id]) { drawHero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
+  if (HEROES[c.hero || c.id]) { drawHero(c, x, y, a, o); if (o.scale && o.scale !== 1) ctx.restore(); return; }
   if (c.id === 'kaiju') {   // se dibuja a tamaño base y se agranda según su radio
     const K = o.scale ? 1 : c.r / 14;
     ctx.save(); ctx.translate(x, y); ctx.scale(K, K); drawKaiju(Object.assign({}, c, { r: 14 }), 0, 0, a, o); ctx.restore();
@@ -1779,6 +1780,7 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
+  if (b.style.charCodeAt(0) === 115 && b.style.charCodeAt(1) === 107 && AIB[b.style]) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js)
   switch (b.style) {
     case 'note': if (P && P.c.id === 'ritmo') drawLucioShot(b, x, y); else drawNoteFx(b, x, y); break;
     case 'orb':
@@ -2246,6 +2248,7 @@ function render() {
   drawSnGround(cx, cy);
   drawVlGround(cx, cy);   // Voltio: perro cohete, barra de la megacarga, quemaduras del plasma   // Sans: mundo apagado en la ulti, grietas de los huesos
   drawAiGround(cx, cy);   // IA nuevas (96-ias.js)
+  skGround(cx, cy);   // skins (108-skins.js)
   drawEtGround(cx, cy);   // Enten: ondas de agua del Pez dorado, círculo del Espejo carmesí
   drawBzGround(cx, cy);   // Speed Blaster: estela del Overdrive   // Tusk: espirales del ACT 4   // Omnichico: presencia de cada alien, espacio de Alien X   // Vegeta: aura, cráter del Big Bang   // Peacemaker: sombra de Eagly
   drawMadelineGround(cx, cy);   // Madeline: recuperar el impulso, pluma, espejo de Badeline
@@ -2420,6 +2423,7 @@ function render() {
   drawSnAir(cx, cy);
   drawVlAir(cx, cy);   // Voltio: carga del cañón, fogonazos, esferas, teletransporte   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
   drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
+  skAir(cx, cy);   // skins (108-skins.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
@@ -2652,19 +2656,20 @@ function drawPlayerUnder(cx, cy) {
     const b = P.breath, w = beamWidthNow() * (b.wide || 1);
     const fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
     const pal = b.pal || (P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'blue');
-    if (P.c.id === 'kaiju' && b.shin) gzShinBeam(P, b, cx, cy, fade);   // Shin: rayo fino y limpio (84-godzilla.js)
+    if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)
+    else if (P.c.id === 'kaiju' && b.shin) gzShinBeam(P, b, cx, cy, fade);   // Shin: rayo fino y limpio (84-godzilla.js)
     else if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
     if (P.c.id === 'kaiju' && !b.twin && !b.shin) kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.c.id === 'kaiju' && !b.twin && !b.shin) gzBeamFx(P, b, cx, cy, w, fade);   // rayo propio de cada Godzilla (84-godzilla.js)
-    if (P.c.id === 'mechakaiju' && !b.twin) mkBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'mechakaiju' && !b.twin && !b.sk) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
     if (P.c.id === 'paragon' && b.twin) pgHeatFx(P, b, cx, cy);
     if (P.c.id === 'visor' && !b.twin) vsBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
-    if (P.c.id === 'armadura' && !b.twin) irBeamFx(P, b, cx, cy, w, fade);
+    if (P.c.id === 'armadura' && !b.twin && !b.sk) irBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'vegeta' && !b.twin) vgBeamFx(P, b, cx, cy, w, fade);
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
@@ -2908,7 +2913,7 @@ function drawHud() {
     ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
     ctx.textAlign = 'left'; by += 34;
   }
-  if ((AIX[c.id] && AIX[c.id].bar) || c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella' || c.id === 'subaru' || c.id === 'enten' || ['reyhielo', 'gunter', 'tron', 'dio', 'capitan', 'claude', 'chatgpt', 'duo', 'vegeta', 'mecamaru', 'broly', 'balatro', 'madeline', 'miku', 'embaucador', 'kai', 'cole', 'jay', 'zane'].includes(c.id)) {
+  if ((AIX[c.id] && AIX[c.id].bar) || (skOf(P) && skOf(P).bar) || c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella' || c.id === 'subaru' || c.id === 'enten' || ['reyhielo', 'gunter', 'tron', 'dio', 'capitan', 'claude', 'chatgpt', 'duo', 'vegeta', 'mecamaru', 'broly', 'balatro', 'madeline', 'miku', 'embaucador', 'kai', 'cole', 'jay', 'zane'].includes(c.id)) {
     panel(hx - 6, by - 4, 252, 30);
     let f = 0, col = '#4ade80', tx = '';
     if (c.id === 'taladro') { const sp = P.spiral || 0, cap = P.spiralInf ? 1e9 : 525; f = Math.min(1, sp / 525); tx = `Poder espiral ${Math.floor(sp)} · +${Math.round(Math.min(P.spiralInf ? 99 : 1.5, sp / 200) * 100)} % de daño`; if (sp >= cap) tx += ' (máx.)'; }
@@ -2924,6 +2929,7 @@ function drawHud() {
     if (c.id === 'capitan') { f = P.titan > 0 ? P.titan / 15 : 0; col = '#fde047'; tx = P.titan > 0 ? `¡Titán! ${P.titan.toFixed(1)} s · Espacio: agarrar y lanzar` : 'Ganchos y hojas'; }
     if (c.id === 'claude') { f = P.think > 0 ? P.think / (10 + (P.thinkLong || 0)) : 1; col = '#d97757'; tx = P.think > 0 ? `Pensando a fondo ${P.think.toFixed(1)} s` : 'Siguiente herramienta: ' + ['Búsqueda web', 'Ejecutar código', 'Editar', 'Crear artefacto'][P.toolI || 0]; }
     if (AIX[c.id] && AIX[c.id].bar) { const o = AIX[c.id].bar(); f = o[0]; col = o[1]; tx = o[2]; }
+    if (skOf(P) && skOf(P).bar) { const o = skOf(P).bar(); f = o[0]; col = o[1]; tx = o[2]; }
     if (c.id === 'chatgpt') { f = P.voice > 0 ? P.voice / 8 : 0; col = '#10a37f'; tx = P.voice > 0 ? `Modo voz ${P.voice.toFixed(1)} s` : 'Escribiendo…'; }
     if (c.id === 'duo') { f = Math.min(1, (P.streak || 0) / 60); col = P.angryDuo > 0 ? '#ef4444' : '#f97316'; tx = (P.angryDuo > 0 ? `¡FURIOSO! ${P.angryDuo.toFixed(1)} s · ` : '') + `🔥 Racha ${P.streak || 0} · +${Math.round(Math.min(P.streakKeep ? 100 : 60, (P.streak || 0) * (P.streakPow || 1)))} % de daño`; }
     if (c.id === 'vegeta') { f = P.hp / P.maxHp; col = P.hp < P.maxHp * 0.4 ? '#ef4444' : P.ssjBlue ? '#38bdf8' : '#facc15'; tx = P.hp < P.maxHp * 0.4 ? '¡Orgullo saiyan! Más daño' : P.ssjBlue ? 'Súper saiyan azul' : 'Príncipe de los saiyans'; }

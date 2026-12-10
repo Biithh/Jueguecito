@@ -590,6 +590,7 @@ function newCharsTick(dt) {
   if (id === 'doraemon') { drPocketTick(dt); if (P.copter > 0) P.copter -= dt; }
   if (id === 'claude' && P.think > 0) { P.think -= dt; P.thinkT = (P.thinkT || 0) - dt; if (P.thinkT <= 0) { P.thinkT = 0.5; healAround(P.x, P.y, 350, 2, null); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 350 * 350) Q.bDmg = Math.max(Q.bDmg || 0, 0.6); } }
   if (AIX[id]) aiTick(dt);   // IA nuevas
+  { const skd = skOf(P); if (skd && skd.tick) skd.tick(dt); }   // skins (108-skins.js)
   if (id === 'chatgpt' && P.voice > 0) { P.voice -= dt; P.voiceT -= dt; if (P.voiceT <= 0) { P.voiceT = 0.6; const R = 200 * (P.voiceBig || 1); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 28 * P.wDmg); stun(e, 0.35); } } }   // las ondas las dibuja 55-chatgpt.js
   if (id === 'duo') {
     if (P.angryDuo > 0) { P.angryDuo -= dt; for (const e of enemies) { if (e.dead || (e.duoCd || 0) > game.t || d2(e.x, e.y, P.x, P.y) > (P.r * 1.6 + e.r + 6) ** 2) continue; e.duoCd = game.t + 0.4; damageEnemy(e, 45 * P.wDmg); if (e.type !== 'jefe') e.scared = Math.max(e.scared || 0, 2); } }

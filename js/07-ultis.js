@@ -23,6 +23,7 @@ function useUlt() {
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
   bodaHearts();
   if (P.ultExtra && ULT_EXTRA[id]) ULT_EXTRA[id][2]();
+  { const skd = skOf(P); if (skd && skd.ult) { skd.ult(); return; } }   // skins (108-skins.js)
   if (id === 'reyhielo') { castIceRage(); return; }   // Tormenta de Rabia Helada (js/22-reyhielo.js)
   if (id === 'gunter') { P.orga = 12 + (P.orgaLong || 0); game.shake = 18; game.flash = 0.35; explosionAt(P.x, P.y, 120 * P.wDmg, 220, '#34d399'); if (P.orgaStun) for (const e of enemies) if (!e.dead && onScreen(e, 0)) stun(e, 3); H.say('ORGALORG', '#34d399'); return; }
   if (id === 'lich') { lichBomb(); return; }   // la Bomba del Champiñón (30-lich.js)
