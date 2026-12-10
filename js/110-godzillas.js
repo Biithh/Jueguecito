@@ -12,7 +12,7 @@ GZ_STYLES.push(
   ['ult', 'Godzilla Última', 'Singular Point: Polvo rojo que corroe, Rayo atómico azul que pasa por siete anillos de luz, cristales de Archetype y la Catástrofe roja.'],
   ['earth', 'Godzilla Earth', 'El de la trilogía de anime: enorme y lento pero durísimo. Rayo calorífico de largo alcance, escudo electromagnético y un pulso que aturde a todos.'],
 );
-GZ_LOOK.ult = { body: '#363a42', dark: '#14161a', plate: '#b4bcc7', pline: '#353a42', glow: '#cfe4ff', gc: GQ_BLU, eye: '#fde047', lglow: '#eaf4ff', lgc: '170,210,255' };   // color de Godzilla de siempre; al cargar, aletas con luz azul
+GZ_LOOK.ult = { body: '#343b36', dark: '#121512', plate: '#93a9c2', pline: '#2b3440', glow: '#cfe4ff', gc: GQ_BLU, eye: '#fde047', lglow: '#eaf4ff', lgc: '110,170,255' };   // color de Godzilla de siempre; al cargar, aletas con luz azul
 GZ_LOOK.earth = { body: '#3a3d33', dark: '#14150f', plate: '#7d8a8f', pline: '#1d2326', glow: '#e0f7ff', gc: GQ_CYAN, eye: '#fb923c' };
 
 // ================================================================ ÚLTIMA

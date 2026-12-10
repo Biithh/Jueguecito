@@ -290,30 +290,90 @@ function gzPlate(x, y, ang, s, fill, line, glow, gc, up) {   // placa dorsal en 
   ctx.beginPath(); ctx.moveTo(s * 1.1, s * 0.05); ctx.lineTo(s * 0.4, s * 0.85); ctx.lineTo(-s * 0.5, s * 0.05); ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill();   // cara en sombra
   ctx.restore();
 }
+function gzThorn(x, y, ang, s, fill, line, glow, gc, up) {   // placa de Minus One: espina alta y dentada como una astilla de hueso, con un hueco en la base
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (up) ctx.scale(1 + up * 0.5, 1 + up * 0.5);
+  if (glow > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glow; ctx.drawImage(rkGlowSpr(gc), -s * 2.6, -s * 2.6, s * 5.2, s * 5.2); ctx.restore(); }
+  const half = [[s * 0.55, s * 0.32], [s * 0.75, s * 0.95], [-s * 0.05, s * 0.48], [-s * 0.2, s * 1.2], [-s * 0.75, s * 0.45], [-s * 1.15, s * 0.62], [-s * 0.95, 0]];
+  ctx.beginPath(); ctx.moveTo(s * 1.8, 0); for (const [u, v] of half) ctx.lineTo(u, -v); for (let i = half.length - 2; i >= 0; i--) ctx.lineTo(half[i][0], half[i][1]); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(s * 1.5, -s * 0.04); ctx.lineTo(s * 0.5, -s * 0.28); ctx.lineTo(s * 0.62, -s * 0.8); ctx.lineTo(-s * 0.1, -s * 0.4); ctx.lineTo(-s * 0.6, -s * 0.05); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill();   // cara iluminada
+  ctx.beginPath(); ctx.moveTo(s * 1.5, s * 0.04); ctx.lineTo(s * 0.6, s * 0.85); ctx.lineTo(-s * 0.6, s * 0.05); ctx.closePath(); ctx.fillStyle = 'rgba(60,40,20,.3)'; ctx.fill();   // cara en sombra (pardo)
+  ctx.beginPath(); ctx.ellipse(-s * 0.35, 0, s * 0.32, s * 0.15, 0, 0, TAU); ctx.fillStyle = 'rgba(20,14,10,.75)'; ctx.fill();   // hueco en la base
+  ctx.restore();
+}
+// silueta de cada Godzilla (Shin y Earth usan la de siempre): tw/tl tronco, tail grosor de la cola, tk cola más larga,
+// leg muslos, arm grosor del brazo, claw largo de las garras, ps tamaño de las placas, head forma de la cabeza
+const GZ_SH = {
+  mv: { tw: 14, tl: 14.5, tail: 12.5, tk: 1, leg: [7, 5.8, 9.5], arm: 6.5, claw: 4.5, ps: 1.12, head: 'square' },
+  m1: { tw: 12, tl: 14, tail: 10.5, tk: 1.05, leg: [7.8, 6.2, 9], arm: 5, claw: 5, ps: 1.2, head: 'brow' },
+  ult: { tw: 10.5, tl: 15.5, tail: 11, tk: 1.3, leg: [9.5, 7.2, 10.5], arm: 5, claw: 6.5, ps: 1, head: 'long' },
+};
 function gzMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; }
 const GZ_LOOK = {   // colores de cada estilo y forma
   mv: { body: '#2f3338', dark: '#16181b', plate: '#c9cdd2', pline: '#3b3f45', glow: '#9fd3ff', gc: GZ_BLUE, eye: '#fbbf24' },
   fire: { body: '#2a1a14', dark: '#0f0805', plate: '#fdba74', pline: '#7c2d12', glow: '#fff7ed', gc: GZ_FIRE, eye: '#fde68a' },
-  m1: { body: '#33383d', dark: '#14171a', plate: '#e5e7eb', pline: '#475569', glow: '#e0f2fe', gc: GZ_ICE, eye: '#e2e8f0' },
+  m1: { body: '#2b2f33', dark: '#111315', plate: '#ebe5d6', pline: '#5b4a3a', glow: '#e0f2fe', gc: GZ_ICE, eye: '#e2e8f0' },   // piel casi negra y espinas color hueso
   s1: { body: '#7a6243', dark: '#3d2c1a', plate: '#a08060', pline: '#4a3826', glow: '#e9d5ff', gc: GZ_PURP, eye: '#f8fafc' },
   s2: { body: '#8c4536', dark: '#4a1f17', plate: '#b5654f', pline: '#4a1f17', glow: '#e9d5ff', gc: GZ_PURP, eye: '#f8fafc' },
   s3: { body: '#2a1a17', dark: '#0d0706', plate: '#3a2420', pline: '#120807', glow: '#f5d0fe', gc: GZ_PURP, eye: '#fef2f2' },
 };
+function gzSkin(s, x, y, a, L) {   // textura propia: agallas (MonsterVerse), piel de queloide con tonos pardos (Minus One), escamas (Última)
+  const g = ctx, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca, P2 = (u, v) => [x + ca * u + px * v, y + sa * u + py * v];
+  g.save();
+  if (s === 'mv') {   // agallas a los lados del cuello
+    g.strokeStyle = 'rgba(8,10,12,.85)'; g.lineWidth = 1; g.lineCap = 'round';
+    for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const [x0, y0] = P2(6 + k * 1.8, sd * 7.5), [x1, y1] = P2(7.2 + k * 1.8, sd * 10); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x - ca * 2, y - sa * 2, 10, 9, a, Math.PI * 1.05, Math.PI * 1.6); g.stroke();
+  } else if (s === 'm1') {   // queloide: bultos claros y surcos, y los costados pardos
+    g.strokeStyle = 'rgba(122,98,72,.38)'; g.lineWidth = 2; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x - ca * 1.5, y - sa * 1.5, 12.6, 10.6, a, sd > 0 ? 0.5 : Math.PI + 0.5, sd > 0 ? Math.PI - 0.5 : TAU - 0.5); g.stroke(); }
+    for (let k = 0; k < 16; k++) { const [bx, by] = P2((skHash(k, 21) - 0.5) * 22, (skHash(k, 23) - 0.5) * 18), r = 0.7 + skHash(k, 25) * 1.1; g.fillStyle = k % 3 ? 'rgba(110,116,122,.55)' : 'rgba(10,10,12,.5)'; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); }
+  } else if (s === 'ult') {   // escamas gruesas en filas
+    g.strokeStyle = 'rgba(160,175,195,.28)'; g.lineWidth = 0.8;
+    for (let r2 = -2; r2 <= 2; r2++) for (let k = -3; k <= 2; k++) { const [bx, by] = P2(k * 4 + (r2 % 2) * 2, r2 * 3.6); g.beginPath(); g.arc(bx, by, 1.8, a + Math.PI * 0.35, a + Math.PI * 1.65); g.stroke(); }
+  }
+  g.restore();
+}
+function gzHeadMV(hx, hy, a, L, fill) {   // MonsterVerse: cabeza pequeña, cuadrada y chata, de oso
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(-4, -6.2); ctx.lineTo(4.5, -5.4); ctx.quadraticCurveTo(7.8, -4.8, 7.8, 0); ctx.quadraticCurveTo(7.8, 4.8, 4.5, 5.4); ctx.lineTo(-4, 6.2); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2; ctx.stroke();
+  hrect(3.4, -3.4, 4, 6.8, 'rgba(0,0,0,.3)', null, 0, 1.5);   // hocico chato
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(-3, -5, 6, 2.2);   // frente plana
+  ctx.restore();
+}
+function gzHeadM1(hx, hy, a, L, fill) {   // Minus One: cabeza más pequeña y redonda, mandíbula fuerte con dientes que asoman
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(a);
+  hell(0.5, 0, 7, 5.4, 0, fill, L.dark, 2); hell(4.2, 0, 3.4, 3.4, 0, 'rgba(0,0,0,.3)');
+  ctx.fillStyle = '#e7e2d6'; for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(3.2 + k * 1.4, sd * 3.2); ctx.lineTo(3.9 + k * 1.4, sd * 4.4); ctx.lineTo(4.6 + k * 1.4, sd * 3.2); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function gzHeadUlt(hx, hy, a, L, fill, t) {   // Última: hocico largo de dinosaurio, ojos muy juntos y la boca enorme llena de dientes
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(-3.5, -5.2); ctx.quadraticCurveTo(4, -4.6, 11.5, -2.4); ctx.quadraticCurveTo(13, 0, 11.5, 2.4); ctx.quadraticCurveTo(4, 4.6, -3.5, 5.2); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#120a08'; ctx.lineWidth = 1.1; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(2, sd * 3.4); ctx.quadraticCurveTo(7, sd * 3.2, 12, sd * 1.2); ctx.stroke(); }   // comisura de la boca
+  ctx.fillStyle = '#f1ede4'; for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) { const u = 3.5 + k * 1.7, v = 3.3 - k * 0.38; ctx.beginPath(); ctx.moveTo(u - 0.6, sd * v); ctx.lineTo(u, sd * (v + 1.3)); ctx.lineTo(u + 0.6, sd * v); ctx.closePath(); ctx.fill(); }   // filas de dientes
+  hell(5, 0, 4.5, 1.2, 0, 'rgba(255,255,255,.12)');
+  ctx.restore();
+}
 function gzDraw(c, x, y, a, o) {
   const Q = o.pl, s = gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
   const dors = s === 'shin' && Q && Q.gzDorsal > 0, L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = dors ? 1 : o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
-  const tail = s === 'shin' ? gzNoodle(x, y, a, t, Q, true) : kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1;
+  const tail = s === 'shin' ? gzNoodle(x, y, a, t, Q, true) : kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1, sh = GZ_SH[s];
+  if (sh && sh.tk !== 1) for (const q of tail) { q.x = tail[0].x + (q.x - tail[0].x) * sh.tk; q.y = tail[0].y + (q.y - tail[0].y) * sh.tk; }   // Última: cola larga que barre
   // cola gruesa que se afina
   ctx.lineCap = 'round';
-  for (let i = 0; i < tail.length - 1; i++) { const w = s === 'shin' ? Math.max(1.8, (form >= 3 ? 12 : 10) * 1.15 * (1 - i / tail.length)) : (form >= 3 ? 12 : 10) - i * 0.8; ctx.strokeStyle = L.dark; ctx.lineWidth = w + 2.5; ctx.beginPath(); ctx.moveTo(tail[i].x, tail[i].y); ctx.lineTo(tail[i + 1].x, tail[i + 1].y); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = w; ctx.stroke(); }
+  for (let i = 0; i < tail.length - 1; i++) { const w = s === 'shin' ? Math.max(1.8, (form >= 3 ? 12 : 10) * 1.15 * (1 - i / tail.length)) : (sh ? sh.tail : form >= 3 ? 12 : 10) - i * (sh ? sh.tail * 0.08 : 0.8); ctx.strokeStyle = L.dark; ctx.lineWidth = w + 2.5; ctx.beginPath(); ctx.moveTo(tail[i].x, tail[i].y); ctx.lineTo(tail[i + 1].x, tail[i + 1].y); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = w; ctx.stroke(); }
   if (form === 4) { const tp = tail[tail.length - 1]; for (let k = 0; k < 4; k++) { const aa = k * 1.6 + t * 2; hcirc(tp.x + Math.cos(aa) * 3, tp.y + Math.sin(aa) * 3, 2, '#7f1d1d', '#000', 0.6); } }   // cola que se abre en figuras
   // piernas
-  for (const sd of [-1, 1]) hell(x - ca * 6 + px * sd * 9, y - sa * 6 + py * sd * 9, crawl ? 5 : 6.5, crawl ? 3.5 : 5, a, L.body, L.dark, 1.5);
+  for (const sd of [-1, 1]) hell(x - ca * 6 + px * sd * (sh ? sh.leg[2] : 9), y - sa * 6 + py * sd * (sh ? sh.leg[2] : 9), sh ? sh.leg[0] : crawl ? 5 : 6.5, sh ? sh.leg[1] : crawl ? 3.5 : 5, a, L.body, L.dark, 1.5);
+  if (s === 'mv') for (const sd of [-1, 1]) hell(x + ca * 4 + px * sd * 10.5, y + sa * 4 + py * sd * 10.5, 6, 5, a, L.body, L.dark, 1.5);   // MonsterVerse: hombros anchos de oso
   // torso (alargado en la 1.ª forma de Shin)
-  ctx.beginPath(); ctx.ellipse(x - ca * 1.5, y - sa * 1.5, 14 * long, 12 * (crawl ? 0.8 : 1), a, 0, TAU); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : L.body; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x - ca * 1.5, y - sa * 1.5, (sh ? sh.tl : 14) * long, (sh ? sh.tw : 12) * (crawl ? 0.8 : 1), a, 0, TAU); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : L.body; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2.5; ctx.stroke();
   shadeBall(x, y, 13);
   const X = GZ_X[s], xc = X && X.crack ? X.crack(Q, t) : null;
   if (X && X.body) X.body(x, y, a, t, Q, L, o);
+  if (sh) gzSkin(s, x, y, a, L);
   if (s === 'shin' && form >= 3 || fire || xc) {   // grietas brillantes (magma de Shin, fuego del modo Burning, estilos nuevos)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = fire ? '#fb923c' : xc || '#ef4444'; ctx.lineWidth = 1.3; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 7);
     for (let k = 0; k < 6; k++) { const aa = a + k * 1.05 + 0.3, r0 = 4, r1 = 11; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa) * r0, y + Math.sin(aa) * r0); ctx.lineTo(x + Math.cos(aa + 0.3) * (r0 + r1) / 2, y + Math.sin(aa + 0.3) * (r0 + r1) / 2); ctx.lineTo(x + Math.cos(aa) * r1, y + Math.sin(aa) * r1); ctx.stroke(); }
@@ -321,29 +381,35 @@ function gzDraw(c, x, y, a, o) {
   }
   if (s === 'shin' && form <= 2) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) hell(x + ca * (6 - k * 3) + px * sd * (10 - k * 0.5), y + sa * (6 - k * 3) + py * sd * (10 - k * 0.5), 2.6, 1.3, a + sd * 0.4, '#dc2626', '#7f1d1d', 0.6);   // branquias rojas
   // brazos y garras (Shin tiene bracitos sin garras que se usen)
-  const sw = o.swing || 1, rc = o.recoil || 0, armS = s === 'shin' ? 0.55 : 1;
+  const sw = o.swing || 1, rc = o.recoil || 0, armS = s === 'shin' ? 0.55 : 1, aw = sh ? sh.arm : 5.5, cl = sh ? sh.claw : 4.5;
   if (!crawl) for (const sd of [-1, 1]) {
     const ext = s !== 'shin' && sd === sw ? rc * 7 : 0, hx = x + ca * (11 + ext) + px * sd * 11 * armS, hy = y + sa * (11 + ext) + py * sd * 11 * armS;
-    ctx.strokeStyle = L.dark; ctx.lineWidth = 5.5 * armS; ctx.beginPath(); ctx.moveTo(x + ca * 2 + px * sd * 10 * armS, y + sa * 2 + py * sd * 10 * armS); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = 4 * armS; ctx.stroke();
-    if (s !== 'shin') { ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 1.4; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + ca * 4.5 + px * k * 2, hy + sa * 4.5 + py * k * 2); ctx.stroke(); } }
+    ctx.strokeStyle = L.dark; ctx.lineWidth = aw * armS; ctx.beginPath(); ctx.moveTo(x + ca * 2 + px * sd * 10 * armS, y + sa * 2 + py * sd * 10 * armS); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = (aw - 1.5) * armS; ctx.stroke();
+    if (s !== 'shin') { ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 1.4; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + ca * cl + px * k * 2, hy + sa * cl + py * k * 2); ctx.stroke(); } }
   }
   // placas dorsales: tres filas, de la nuca a la cola; se encienden de la cola a la cabeza al cargar el aliento
   const plates = [];
-  const PS = X && X.plate ? X.plate : 1;
+  const PS = (X && X.plate ? X.plate : 1) * (sh ? sh.ps : 1);
   for (let i = tail.length - 2; i >= 1; i--) plates.push({ x: tail[i].x, y: tail[i].y, s: (1.6 + (tail.length - i) * 0.3) * PS, ang: Math.atan2(tail[i].y - tail[i + 1].y, tail[i].x - tail[i + 1].x), side: 0 });
   for (let k = 0; k < 4; k++) { const d = -10 + k * 4.5; plates.push({ x: x + ca * d, y: y + sa * d, s: ((s === 'm1' ? 5.6 : 4.8) - Math.abs(k - 1.5) * 0.4) * PS, ang: a, side: 0 }); }
   const n = plates.length, side = [];
   for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const d = -8 + k * 5; side.push({ x: x + ca * d + px * sd * 4.2, y: y + sa * d + py * sd * 4.2, s: 2.8, ang: a, i: n - 4 + k }); }
   const rise = s === 'm1' && Q && Q.breath ? lit : 0;   // Minus One: las placas suben al cargar
-  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, k = on ? 1 : 0, sh = form === 4 || fire ? 0.6 : 0; gzPlate(p.x, p.y, p.ang, p.s, on ? (L.lglow || L.glow) : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? (X && X.scale ? 0.45 : 0.9) : sh * 0.5, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : (L.lgc || L.gc), on ? rise * 0.9 : 0); };
+  const drawP = (p, i) => { const on = lit > 0 && i < lit * n, sh2 = form === 4 || fire ? 0.6 : 0, idle = s === 'ult' ? 0.13 + 0.05 * Math.sin(t * 3 + i) : sh2 * 0.5; (s === 'm1' ? gzThorn : gzPlate)(p.x, p.y, p.ang, p.s, on ? (L.lglow || L.glow) : (fire ? gzMix('#fdba74', '#fff7ed', 0.3 + 0.3 * Math.sin(t * 6 + i)) : L.plate), L.pline, on ? (X && X.scale ? 0.45 : 0.9) : idle, s === 'shin' && Q && (Q.breath || dors) ? GZ_PURP : (L.lgc || L.gc), on ? rise * 0.9 : 0); };   // Última: las aletas brillan en azul siempre
   side.forEach(p => drawP(p, p.i)); plates.forEach(drawP);
-  // cabeza
-  const hx = x + ca * 13 * long, hy = y + sa * 13 * long, hs = s === 'shin' ? (form === 1 ? 1.05 : 0.8) : 1;
-  ctx.beginPath(); ctx.ellipse(hx, hy, 7.5 * hs, 6 * hs, a, 0, TAU); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : L.body; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(hx + ca * 4 * hs, hy + sa * 4 * hs, 4.2 * hs, 3.6 * hs, a, 0, TAU); ctx.fillStyle = L.dark; ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;   // hocico
+  // cabeza (cada estilo con su forma)
+  const hx = x + ca * (s === 'mv' ? 12 : 13) * long, hy = y + sa * (s === 'mv' ? 12 : 13) * long, hs = s === 'shin' ? (form === 1 ? 1.05 : 0.8) : 1, hurtC = o.hurtFlash > 0 ? '#fca5a5' : L.body;
+  if (s === 'mv') gzHeadMV(hx, hy, a, L, hurtC);
+  else if (s === 'm1') gzHeadM1(hx, hy, a, L, hurtC);
+  else if (s === 'ult') gzHeadUlt(hx, hy, a, L, hurtC, t);
+  else {
+    ctx.beginPath(); ctx.ellipse(hx, hy, 7.5 * hs, 6 * hs, a, 0, TAU); ctx.fillStyle = hurtC; ctx.fill(); ctx.strokeStyle = L.dark; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(hx + ca * 4 * hs, hy + sa * 4 * hs, 4.2 * hs, 3.6 * hs, a, 0, TAU); ctx.fillStyle = L.dark; ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;   // hocico
+  }
   if (burn) { ctx.save(); ctx.beginPath(); ctx.ellipse(hx + ca * 2, hy + sa * 2, 6, 5, a, 0, TAU); ctx.fillStyle = '#0b0705'; ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 0.9; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 9); for (let k = 0; k < 4; k++) { const aa = a + k * 1.6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(aa) * 5, hy + Math.sin(aa) * 5); ctx.stroke(); } ctx.restore(); }   // cara quemada
-  const eyeR = s === 'shin' && form === 1 ? 2.3 : 1.4;
-  for (const sd of [-1, 1]) { hcirc(hx + ca * 1.5 + px * sd * 3.6 * hs, hy + sa * 1.5 + py * sd * 3.6 * hs, eyeR, burn ? '#fb923c' : L.eye, '#000', 0.6); if (eyeR > 2) hcirc(hx + ca * 1.8 + px * sd * 3.6 * hs, hy + sa * 1.8 + py * sd * 3.6 * hs, 0.9, '#000'); }
+  const eyeR = s === 'shin' && form === 1 ? 2.3 : 1.4, eyeW = s === 'mv' ? 4.4 : s === 'ult' ? 1.9 : s === 'm1' ? 3.2 : 3.6, eyeF = s === 'ult' ? 2.5 : 1.5;
+  for (const sd of [-1, 1]) { hcirc(hx + ca * eyeF + px * sd * eyeW * hs, hy + sa * eyeF + py * sd * eyeW * hs, eyeR, burn ? '#fb923c' : L.eye, '#000', 0.6); if (eyeR > 2) hcirc(hx + ca * 1.8 + px * sd * 3.6 * hs, hy + sa * 1.8 + py * sd * 3.6 * hs, 0.9, '#000'); }
+  if (s === 'm1') for (const sd of [-1, 1]) { ctx.strokeStyle = '#0d0f11'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx + ca * 0.2 + px * sd * 1.6, hy + sa * 0.2 + py * sd * 1.6); ctx.lineTo(hx + ca * 2.6 + px * sd * 4.6, hy + sa * 2.6 + py * sd * 4.6); ctx.stroke(); }   // Minus One: cejas de hueso que le dan cara de enfado
   if (X && X.head) X.head(hx, hy, a, t, Q, L, o);
   if (s === 'shin' && form >= 3 && Q && Q.breath) {   // Shin: la mandíbula de abajo se parte en dos y se abre hacia los lados
     const b = Q.breath, op = b.phase === 'charge' ? Math.min(1, (1 - b.t / b.total) * 1.6) : 1, jx = hx + ca * 3 * hs, jy = hy + sa * 3 * hs;

@@ -56,6 +56,15 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
   afiladas con borde rojo, y la cola acaba en un **taladro de tres púas que giran**. La C ahora es «Cola taladro»: la
   cola pasa por encima y clava el taladro delante (aturde, lo hunde girando, deja un agujero con grietas). La carga
   del Grito de protones ya no tiene anillos que se cierran.
+- **Silueta propia de cada Godzilla** (pedido después: «los veo todos muy iguales»), `GZ_SH`, `gzSkin`, `gzHead*`:
+  - MonsterVerse: corpulento, hombros anchos de oso, cabeza pequeña cuadrada y chata, agallas en el cuello, cola gruesa
+    y placas de hoja de arce plateadas.
+  - −1.0: casi negro con piel de queloide (bultos) y costados pardos, espinas altas y dentadas color hueso con hueco en
+    la base (`gzThorn`), cejas de hueso y dientes que asoman.
+  - Última: gris verdoso con escamas, muslos enormes, cola larga que barre, aletas azuladas que brillan siempre,
+    hocico largo de dinosaurio con filas de dientes y los ojos muy juntos.
+  - Shin y Earth no cambian (ya eran distintos).
+  Puntos débiles: las agallas del MonsterVerse casi no se ven a tamaño normal; las garras siguen siendo iguales en todos.
 - Fuentes: wikizilla y el wiki de Godzilla en fandom (Mechagodzilla 2021, Godzilla Ultima/Singular Point, Godzilla Earth).
 
 Sin comprobar todavía: online con dos páginas (la skin se envía en `join` y en `Q.skin`), móvil, efectos en «bajo» y
