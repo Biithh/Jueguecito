@@ -403,8 +403,8 @@ function gzReleaseFx(Q) {   // el instante en que suelta el aliento
     for (let i = 0; i < 6; i++) rkChunk(ox, oy, a + rand(-1.2, 1.2), rand(120, 260), i % 2 ? '#57534e' : '#292524');
     game.flash = Math.max(game.flash, 0.3); game.shake = Math.max(game.shake, 18);
   } else if (s === 'ult') {   // los anillos se encienden a la vez y el rayo los atraviesa
-    for (const [d] of GZ_RINGS) rkGlow(ox + ux * d, oy + uy * d, 40, 0.2, '255,200,180');
-    rkGlow(ox, oy, 70, 0.25, GQ_RED); game.shake = Math.max(game.shake, 10);
+    for (const [d] of GZ_RINGS) rkGlow(ox + ux * d, oy + uy * d, 40, 0.2, GQ_BLW);
+    rkGlow(ox, oy, 70, 0.25, GQ_BLU); game.shake = Math.max(game.shake, 10);
   } else if (s === 'earth') {   // el punto de energía revienta en el rayo de partículas
     rkRing(ox, oy, 8, 120, 0.4, 5, col, 0); rkGlow(ox, oy, 90, 0.25, col); rkGlow(ox, oy, 36, 0.18, GZ_W); rkSparks(ox, oy, 10, 300, '224,247,255'); game.shake = Math.max(game.shake, 12);
   } else {   // MonsterVerse y Shin: fogonazo en la boca
@@ -435,13 +435,13 @@ function gzChargeAir(Q, cx, cy) {   // lo que se ve encima del cuerpo: la boca q
       const pop = Math.min(1, ap), sc = (pop < 1 ? rkOut(pop) * (1 + 0.3 * Math.sin(pop * Math.PI)) : 1) * (1 + 0.05 * Math.sin(t * 18 + k * 1.7)), rr = R * sc, rx = ox + ux * d, ry = oy + uy * d, spin = t * (k % 2 ? 5 : -4) + k;
       const al = fade * (pop < 1 ? 0.6 + pop * 0.4 : 1);
       g.save(); g.translate(rx, ry); g.rotate(a);
-      g.globalAlpha = al * 0.35; g.drawImage(rkGlowSpr(GQ_RED), -rr * 0.7, -rr * 1.3, rr * 1.4, rr * 2.6);   // halo carmesí
-      g.globalAlpha = al * 0.45; g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = 5; g.beginPath(); g.ellipse(0, 0, rr * 0.3, rr, 0, 0, TAU); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = '#fff4ee'; g.lineWidth = 1.8; g.stroke();
-      g.strokeStyle = '#ffc9b5'; g.lineWidth = 2.4;   // marcas que giran por el borde del anillo
+      g.globalAlpha = al * 0.35; g.drawImage(rkGlowSpr(GQ_BLU), -rr * 0.7, -rr * 1.3, rr * 1.4, rr * 2.6);   // halo azul
+      g.globalAlpha = al * 0.45; g.strokeStyle = `rgb(${GQ_BLU})`; g.lineWidth = 5; g.beginPath(); g.ellipse(0, 0, rr * 0.3, rr, 0, 0, TAU); g.stroke();
+      g.globalAlpha = al; g.strokeStyle = '#f0f7ff'; g.lineWidth = charge ? 1.8 : 2.6; g.stroke();
+      g.strokeStyle = '#bcd8ff'; g.lineWidth = 2.4;   // marcas que giran por el borde del anillo
       for (let m = 0; m < 6; m++) { const th = spin + m * TAU / 6; g.beginPath(); g.ellipse(0, 0, rr * 0.3, rr * 1.18, 0, th, th + 0.35); g.stroke(); }
       if (pop < 1) { g.globalAlpha = (1 - pop); g.drawImage(rkGlowSpr(GZ_W), -rr, -rr, rr * 2, rr * 2); }   // destello al aparecer
-      if (!charge) { g.globalAlpha = fade * 0.5; g.drawImage(rkGlowSpr('255,200,180'), -rr * 0.9, -rr * 0.9, rr * 1.8, rr * 1.8); }   // el rayo se enciende al pasar por el anillo
+      if (!charge) { g.globalAlpha = fade * 0.5; g.drawImage(rkGlowSpr(GQ_BLW), -rr * 0.9, -rr * 0.9, rr * 1.8, rr * 1.8); }   // el rayo se enciende al pasar por el anillo
       g.restore();
     });
   }

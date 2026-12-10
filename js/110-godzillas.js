@@ -1,18 +1,18 @@
 'use strict';
 // =============================================================== Kaiju: dos estilos más de Godzilla (se eligen en el vestuario con los otros 3)
-//  · Godzilla Última (Singular Point): rojo carmesí con líneas que brillan como brasas. Sus zarpazos sueltan Polvo rojo
-//    (corroe), el Rayo carmesí lleva anillos que viajan por él, la C hace brotar cristales de Archetype en línea y la
+//  · Godzilla Última (Singular Point): color de Godzilla de siempre y aliento azul. Sus zarpazos sueltan Polvo rojo
+//    (corroe), el Rayo atómico azul sale por siete anillos de luz, la C hace brotar cristales de Archetype en línea y la
 //    ulti «Catástrofe roja» es una ola de polvo rojo que barre la pantalla y cristaliza el suelo.
 //  · Godzilla Earth (la trilogía de anime): gigantesco, de corteza vegetal y placas enormes. Lento y durísimo; pisotones
 //    pesados, Rayo calorífico finísimo de largo alcance que revienta al final, C = Escudo asimétrico (campo
 //    electromagnético que para las balas) y ulti «Pulso electromagnético», que aturde a todos y le deja sobrecalentado.
 // Se apuntan en GZ_X (84-godzilla.js). Campos sincronizados: gqHeat, gqShield (segundos que quedan). Prefijo `gq`.
-const GQ_RED = '255,70,45', GQ_CRYS = '255,60,100', GQ_CYAN = '125,211,252', GQ_HOT = '255,150,60', GQ_W = '255,255,255';
+const GQ_RED = '255,70,45', GQ_BLU = '70,140,255', GQ_BLW = '190,220,255', GQ_CRYS = '255,60,100', GQ_CYAN = '125,211,252', GQ_HOT = '255,150,60', GQ_W = '255,255,255';
 GZ_STYLES.push(
-  ['ult', 'Godzilla Última', 'Singular Point: rojo carmesí y Polvo rojo que corroe. Rayo carmesí con anillos, cristales de Archetype y la Catástrofe roja.'],
+  ['ult', 'Godzilla Última', 'Singular Point: Polvo rojo que corroe, Rayo atómico azul que pasa por siete anillos de luz, cristales de Archetype y la Catástrofe roja.'],
   ['earth', 'Godzilla Earth', 'El de la trilogía de anime: enorme y lento pero durísimo. Rayo calorífico de largo alcance, escudo electromagnético y un pulso que aturde a todos.'],
 );
-GZ_LOOK.ult = { body: '#5b2219', dark: '#200a07', plate: '#d9573b', pline: '#4a140c', glow: '#ffd0b0', gc: GQ_RED, eye: '#fde047', lglow: '#f0f8ff', lgc: '210,235,255' };   // al cargar, aletas con luz blanca azulada
+GZ_LOOK.ult = { body: '#363a42', dark: '#14161a', plate: '#b4bcc7', pline: '#353a42', glow: '#cfe4ff', gc: GQ_BLU, eye: '#fde047', lglow: '#eaf4ff', lgc: '170,210,255' };   // color de Godzilla de siempre; al cargar, aletas con luz azul
 GZ_LOOK.earth = { body: '#3a3d33', dark: '#14150f', plate: '#7d8a8f', pline: '#1d2326', glow: '#e0f7ff', gc: GQ_CYAN, eye: '#fb923c' };
 
 // ================================================================ ÚLTIMA
@@ -27,15 +27,15 @@ function gqUltMelee(R, base) {
   for (const e of hits) skImpact(e.x, e.y, big ? 0.9 : 0.6, GQ_RED, 0);
   sfx('claw'); return true;
 }
-function gqUltAb(base) { P.breath = Object.assign(base, { t: 1.3, total: 1.3, pal: 'red', wide: 1.0, fireT: 2.6, gq: 1, eye: 20 * gzK(P), taper: 150 }); sfx('charge', 1.3); }   // sale fino de la boca y se abre al cruzar los anillos (gzChargeAir)
+function gqUltAb(base) { P.breath = Object.assign(base, { t: 1.3, total: 1.3, pal: 'blue', wide: 1.0, fireT: 2.6, gq: 1, eye: 20 * gzK(P), taper: 150 }); sfx('charge', 1.3); }   // sale fino de la boca y se abre al cruzar los anillos (gzChargeAir)
 function gqUltBeam(Q, b, cx, cy, w, fade) {   // núcleo blanco caliente y polvo rojo que se desprende (los 7 anillos los dibuja gzChargeAir)
   const g = ctx, e = b.eye || 14, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), ox = Q.x + ux * e - cx, oy = Q.y + uy * e - cy, L = b.len || 0, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  g.globalAlpha = fade * 0.8; g.strokeStyle = '#ffd6c2'; g.lineWidth = w * 0.22; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();   // núcleo blanco caliente
-  const pul = 1 + 0.25 * Math.sin(t * 38); g.globalAlpha = fade; g.drawImage(rkGlowSpr(GQ_RED), ox + ux * L - w * 2.6 * pul, oy + uy * L - w * 2.6 * pul, w * 5.2 * pul, w * 5.2 * pul); g.drawImage(rkGlowSpr(GQ_W), ox + ux * L - w * 0.8, oy + uy * L - w * 0.8, w * 1.6, w * 1.6);
+  g.globalAlpha = fade * 0.8; g.strokeStyle = '#e0efff'; g.lineWidth = w * 0.22; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();   // núcleo blanco caliente
+  const pul = 1 + 0.25 * Math.sin(t * 38); g.globalAlpha = fade; g.drawImage(rkGlowSpr(GQ_BLU), ox + ux * L - w * 2.6 * pul, oy + uy * L - w * 2.6 * pul, w * 5.2 * pul, w * 5.2 * pul); g.drawImage(rkGlowSpr(GQ_W), ox + ux * L - w * 0.8, oy + uy * L - w * 0.8, w * 1.6, w * 1.6);
   g.restore();
-  if (Math.random() < 0.7) { const d = Math.random() * L; rfx({ k: 'gqmote', x: Q.x + ux * (e + d), y: Q.y + uy * (e + d), vx: -uy * rand(-80, 80), vy: ux * rand(-80, 80), drag: 0.2, life: rand(0.5, 0.9), s: rand(1.5, 3) }); }
-  if (Math.random() < 0.3) kfx({ k: 'gqscorch', x: Q.x + ux * (e + L), y: Q.y + uy * (e + L), life: 3, r: w * 0.9 });
+  if (Math.random() < 0.5) { const d = Math.random() * L; rkSparks(Q.x + ux * (e + d), Q.y + uy * (e + d), 1, 160, GQ_BLW); }
+  if (Math.random() < 0.3) kfx({ k: 'gqscorch', x: Q.x + ux * (e + L), y: Q.y + uy * (e + L), life: 3, r: w * 0.9, blue: 1 });
 }
 function gqCrystal(x, y, dmg, st, delay, s) {   // un grupo de cristales de Archetype que brota del suelo
   later(delay, () => {
@@ -69,9 +69,7 @@ function gqUltTick(dt) {
   const b = P.breath;
   if (P.evoAb && b && b.gq && b.phase === 'fire') { P._gqDz = (P._gqDz || 0) - dt; if (P._gqDz <= 0) { P._gqDz = 0.4; const e = b.eye || 14; H.zone({ x: P.x + Math.cos(b.ang) * (e + b.len), y: P.y + Math.sin(b.ang) * (e + b.len) }, 70, 20, 3, '#ef4444', 0.3); } }
 }
-function gqUltBody(x, y, a, t, Q, L, o) {   // vetas al rojo por todo el cuerpo y polvo rojo que se le escapa
-  if (Q && !o.preview && OPT.fx !== 'bajo' && Math.random() < 0.12) rfx({ k: 'gqmote', x: Q.x + rand(-Q.r, Q.r), y: Q.y + rand(-Q.r, Q.r), vx: rand(-15, 15), vy: rand(-40, -15), drag: 0.5, life: rand(0.8, 1.3), s: rand(1.2, 2.4) });
-}
+function gqUltBody(x, y, a, t, Q, L, o) {}   // cuerpo de Godzilla normal (sin vetas al rojo)
 
 // ================================================================ EARTH
 function gqEarthMelee(R, base) {
@@ -236,19 +234,19 @@ aiReg('gq', {
 });
 
 // ================================================================ registro en GZ_X y GZ_KIT
-GZ_X.ult = { speed: () => 1.15, armor: () => 1, melee: gqUltMelee, ab: gqUltAb, ult: gqUltUlt, tick: gqUltTick, beam: gqUltBeam, body: gqUltBody, ground: gqUltGround, gc: GQ_RED, plate: 1.1,
-  crack: (Q, t) => Q && Q.breath ? '#ffb38a' : '#ff4d2e' };
+GZ_X.ult = { speed: () => 1.15, armor: () => 1, melee: gqUltMelee, ab: gqUltAb, ult: gqUltUlt, tick: gqUltTick, beam: gqUltBeam, body: gqUltBody, ground: gqUltGround, gc: GQ_BLU, plate: 1.1,
+  crack: (Q, t) => Q && Q.breath ? '#93c5fd' : null };
 GZ_X.earth = { speed: () => 0.85, armor: Q => (Q.gqShield > 0 ? 0.25 : 0.8) * (Q.gqLeg ? 0.85 : 1) * (Q.gqBark || 1), melee: gqEarthMelee, ab: gqEarthAb, ult: gqEarthUlt, tick: gqEarthTick, beam: gqEarthBeam, body: gqEarthBody, ground: gqEarthGround, air: gqEarthAir, gc: GQ_CYAN, plate: 1.4,
   crack: Q => Q && Q.gqHeat > 0 ? '#ff9a3c' : null, scale: 1.7, hit: 1.4 };   // el Godzilla más grande de todos: se dibuja 1,7 veces más grande y su cuerpo ocupa un 40 % más
 GZ_KIT.ult = { perks: [
     { id: 'gqu_polvo', name: 'Polvo rojo denso', max: 3, desc: 'El Polvo rojo corroe un 40 % más.', apply: () => { P.gqDust = (P.gqDust || 1) + 0.4; } },
     { id: 'gqu_garras', name: 'Garras de Última', max: 3, desc: '+20 % de daño de los zarpazos.', apply: () => { P.gqClaw = (P.gqClaw || 1) + 0.2; } },
-    { id: 'aliento', name: 'Rayo carmesí prolongado', max: 3, desc: 'El Rayo carmesí dura 1 s más.', apply: () => { P.beamExtra += 1; } },
+    { id: 'aliento', name: 'Rayo atómico prolongado', max: 3, desc: 'El Rayo atómico dura 1 s más.', apply: () => { P.beamExtra += 1; } },
     { id: 'gqu_crist', name: 'Cristales afilados', max: 2, desc: 'Los cristales de Archetype hacen un 30 % más de daño.', apply: () => { P.gqCrysDmg = (P.gqCrysDmg || 1) + 0.3; } },
     { id: 'gqu_cat', name: 'Catástrofe mayor', max: 2, desc: 'La Catástrofe roja llega un 20 % más lejos.', apply: () => { P.gqBig = (P.gqBig || 1) + 0.2; } } ],
   leg: { id: 'leg', name: 'Singularidad', desc: '+30 % de daño y el Polvo rojo de tus zarpazos salta a los enemigos de al lado.', apply: () => { P.wDmg += 0.3; P.gqSpread = true; } },
   sec: ['Cristales de Archetype', 6, 'Una fila de cristales carmesí brota del suelo hacia donde apuntas y aturde a los que pilla.', () => gqCrystalLine()],
-  ab: ['Polvo persistente', 'El Rayo carmesí deja Polvo rojo en el suelo por donde pasa.', () => {}],
+  ab: ['Polvo persistente', 'El Rayo atómico deja Polvo rojo en el suelo por donde pasa.', () => {}],
   ult: ['Renacer carmesí', 'La Catástrofe roja también te cura un 25 % y te deja 2 s invencible.', () => {}] };
 GZ_KIT.earth = { perks: [
     { id: 'gqe_corteza', name: 'Corteza vegetal', max: 3, desc: 'Recibes un 10 % menos de daño.', apply: () => { P.gqBark = (P.gqBark || 1) * 0.9; } },

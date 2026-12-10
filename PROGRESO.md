@@ -24,7 +24,7 @@ de consola. Ronda 1 en todas y ronda 2 en lo que se veía mal; **no se ha llegad
 |---|---|---|
 | Mechagodzilla 1974 (normal del Mecha-Kaiju) | 8 | ficha algo cargada a tamaño pequeño; el arcoíris de la ulti se mezcla con el láser del pecho |
 | Mechagodzilla MonsterVerse | 8 | (2.ª vuelta) plata con luz roja y cola con taladro; la ficha redonda no tiene la silueta alta del de la película; las chispas del taladro solo se ven en local |
-| Godzilla Última | 8 | (2.ª vuelta) carga con 7 anillos delante de la boca; los zarpazos se leen como arcos; durante el rayo los anillos se pierden un poco |
+| Godzilla Última | 8 | (2.ª vuelta) colores de Godzilla normal y aliento azul (pedido por el usuario), carga con 7 anillos delante de la boca; los zarpazos se leen como arcos; durante el rayo los anillos se pierden un poco |
 | Godzilla Earth | 8 | (2.ª vuelta) ahora 1,7 veces más grande; el Escudo asimétrico sigue siendo un anillo; la cabeza se ve pequeña al lado de las placas |
 | Mono ninja | 7 | el shuriken sigue siendo pequeño; la ulti no se distingue bien cuando hay muchos mobs encima |
 | Mono francotirador | 8 | la trazadora dura poco y a 10 fps casi no sale en las capturas; la caja de suministros es pequeña |
