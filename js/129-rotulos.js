@@ -15,15 +15,9 @@
 const RO_LEN = 2.1;   // lo que dura el rótulo (s)
 const RO_STYLE = {};
 (() => {
-  const S = {
-    persona: 'joker',
-    comic: 'sombra forjadora titan tronador armadura aracnido paragon mercenario visor garras verde estrella thanos gambito shangchi doom peacemaker medico ingeniero recluta escopetera',
-    tech: 'claude chatgpt grok gemini copilot perplexity metaai cibernetico tron pilota velocista bola',
-    retro: 'saltarin gloton come minero voltio isaac madeline huesos centella cazadora explorador balatro',
-    toon: 'aventurero perrito gunter reyhielo arrendajo mapache conejo esponja rayo gema duo doraemon chef mono jardinero impostor mancha triplet cientifico tinta remolino omni furia miku rockera ritmo mrbeast golem kai cole jay zane',
-    arcane: 'mago hechicero frieren lich escarcha demonio segador angel caballerito espina',
-    cine: 'kaiju mechakaiju tirano cazador acechador coloso verdugo espartano',
-  };
+  // Solo los personajes que tengan un rótulo pensado para ellos; el resto usa el aviso normal de banner().
+  const S = {};
+
   for (const k in S) for (const id of S[k].split(' ')) RO_STYLE[id] = k;
 })();
 function roStyle(id) { return RO_STYLE[id] || 'anime'; }
@@ -32,7 +26,8 @@ function cutin(text, sub) {
   if (!game) return;
   const Q = P, pi = Q ? Q.idx || 0 : 0;
   const again = game.bannerWho && game.bannerPi === pi && game.banner > RO_LEN - 0.5;   // el mismo golpe cambia el texto: no se reinicia
-  game.bannerText = text; game.bannerSub = sub || ''; game.bannerWho = Q && Q.c ? Q.c.id : ''; game.bannerPi = pi;
+  if (!Q || !Q.c || !RO_STYLE[Q.c.id]) { banner(text, sub); return; }   // sin rótulo propio: el aviso de siempre
+  game.bannerText = text; game.bannerSub = sub || ''; game.bannerWho = Q.c.id; game.bannerPi = pi;
   if (!again) game.banner = RO_LEN;
 }
 

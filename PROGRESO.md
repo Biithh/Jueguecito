@@ -2338,7 +2338,11 @@ Pedido: que las frases que salen al lanzar la ulti o una habilidad sean más inm
 - Puntos débiles: en el estilo anime algunas fichas vistas desde arriba se leen solo como pelo (Goku); el retro se ve
   pixelado pero el texto pasa por el suavizado del navegador; los estilos son por familia, no uno propio por personaje;
   en fuentes de Linux sin Impact la letra cae a una genérica (en Windows sale Impact).
-- Falta: revisión del usuario.
+- Revisión del usuario: **no le gusta para todos ni el nuevo de Joker** (prefiere el de antes). Pide que solo lo tengan
+  algunos, con un rótulo propio de su serie. `RO_STYLE` se ha vaciado: todos vuelven al aviso normal.
+- Conceptos enseñados (maquetas, a la espera de que elija): Gojo (tarjeta de dominio 無量空処 / 領域展開), Dio
+  («ゴゴゴゴ» y letras de manga de JoJo), Steve (aviso de logro de Minecraft), Jimbo (mano de Balatro con fichas × multi),
+  Hollow Knight (título de jefe con adorno) y Gurren Lagann (GIGA DRILL BREAK de manga con líneas de concentración).
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
