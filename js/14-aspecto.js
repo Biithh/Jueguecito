@@ -770,10 +770,15 @@ Object.assign(HEROES, {
     weapon(g) { const b = g.rc * 5; hhand(9 - b, g.r * 0.7, '#e0b48a', '#7c4a2d', 3.5); hhand(9, -g.r * 0.7, '#e0b48a', '#7c4a2d', 3.5); },
     top(g) { hair(g.r, '#3f2a14', 0.85); },
     face(g) { const r = g.r; hcirc(r * 0.45, 0, r * 0.5, '#facc15', '#a16207', 1); for (const s2 of [-1, 1]) hcirc(r * 0.55, s2 * r * 0.18, 1.3, '#111'); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(r * 0.4, 0, r * 0.35, -0.9, 0.9); ctx.stroke(); } },
-  paragon: { head: SKIN.claro, suit: '#1d4ed8', line: '#1e3a8a', fist: SKIN.claro,   // traje azul, capa roja, pelo negro con rizo y emblema en el pecho
-    back(g) { const r = g.r, sw = Math.sin(g.t * 4); hpoly([[-2, -r * 1.12], [-r * 2.3, -r * 1.3 + sw * 4], [-r * 2.7, 0], [-r * 2.3, r * 1.3 - sw * 4], [-2, r * 1.12]], '#dc2626', '#7f1d1d', 1.5); hpoly([[-r * 1.2, -r * 0.5], [-r * 2.2, -r * 0.7 + sw * 3], [-r * 2.2, -r * 0.4 + sw * 3]], 'rgba(127,29,29,.5)'); },
-    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; for (const s2 of [-1, 1]) { hrect(0, s2 * g.r * 0.68 - 3.5, 10 + (s2 === sw ? b * 2 : 0), 7, '#1d4ed8', '#1e3a8a', 1); hhand(10 + (s2 === sw ? b * 2 : 0), s2 * g.r * 0.68, SKIN.claro, '#c08457', 5); } ctx.save(); ctx.translate(6, 0); hpoly([[-5, -6], [5, -6], [8, -2], [0, 7], [-8, -2]], '#facc15', '#991b1b', 1.2); hpoly([[-3, -4], [3, -4], [5, -2], [0, 4], [-5, -2]], '#dc2626'); ctx.restore(); },
-    top(g) { const r = g.r; hair(r, '#0f172a', 1.0); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.05, 3.2, 2.4, 6.0); ctx.stroke(); },
+  paragon: { head: SKIN.claro, suit: '#1d4ed8', line: '#172554', fist: SKIN.claro,   // traje azul, capa roja con el escudo de la S, pelo negro engominado con el rizo
+    back(g) { pgCape(g); },
+    weapon(g) { const b = g.rc * 6, sw = g.swing || 1; for (const s2 of [-1, 1]) { const ex = 10 + (s2 === sw ? b * 2 : 0); hrect(0, s2 * g.r * 0.68 - 3.5, ex, 7, '#1d4ed8', '#172554', 1); hrect(ex - 3, s2 * g.r * 0.68 - 3.5, 2, 7, '#dc2626'); hhand(ex, s2 * g.r * 0.68, SKIN.claro, '#c08457', 5); } },
+    top(g) { const r = g.r;
+      hair(r, '#0b1120', 0.95);   // pelo negro engominado con brillo azulado
+      ctx.save(); ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.98, 0.95, TAU - 0.95); ctx.closePath(); ctx.clip(); ctx.strokeStyle = 'rgba(96,165,250,.3)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (const k of [-0.45, -0.1]) { ctx.beginPath(); ctx.moveTo(r * 0.3, k * r); ctx.quadraticCurveTo(-r * 0.15, k * r * 1.3 - r * 0.12, -r * 0.6, k * r * 1.25); ctx.stroke(); } ctx.restore();
+      ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.42, -r * 0.3); ctx.bezierCurveTo(r * 0.85, -r * 0.42, r * 0.85, r * 0.02, r * 0.62, r * 0.02); ctx.bezierCurveTo(r * 0.45, r * 0.02, r * 0.5, -r * 0.2, r * 0.66, -r * 0.16); ctx.stroke(); ctx.lineCap = 'butt';   // el rizo en forma de S
+    },
     face(g) { heyes(g.r, g.o, '#1d4ed8', 2.3, 0.62, 0.28); } },
   paladin: { head: '#9ca3af', suit: '#6b7280', line: '#a16207', fist: '#6b7280',   // armadura enorme plateada y dorada, casco con cresta de león y martillo cohete
     back(g) { const r = g.r; hrect(-r * 1.15, -r * 0.75, r * 0.7, r * 1.5, '#4b5563', '#1f2937', 1.5, 4); for (const s2 of [-1, 1]) hcirc(-r * 0.95, s2 * r * 0.45, 4, '#1f2937', '#fbbf24', 1.2); },

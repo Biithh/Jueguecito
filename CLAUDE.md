@@ -140,7 +140,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/46-prodigio.js` | Efectos de Prodigio / Deku (Full Cowl, golpe de aire, «DETROIT SMASH» con estilo de tajo `deku`, golpe definitivo) |
 | `js/47-ritmo.js` | Efectos de Lúcio (ondas sónicas, ecualizador de la canción, disco, pared de sonido, barrera de sonido) |
 | `js/48-escudera.js` | Efectos de Brigitte (mangual con cadena, Inspiración, golpe de escudo, latigazo, «¡Reagrupaos!» con estandarte) |
-| `js/49-paragon.js` | Efectos de Paragón / Superman (estampidos, visión térmica, soplido helado, vuelo supersónico con capa) |
+| `js/49-paragon.js` | Superman: capa roja con pliegues que ondean y el escudo de la S en la espalda (`pgCape`, rehecha el 11-12-2026); efectos (estampidos, visión térmica, soplido helado, vuelo supersónico con capa) |
 | `js/50-broly.js` | Broly (ficha nueva: hombros enormes con volumen, collar de control con luces verdes, brazales oscuros (sin las joyas doradas del Broly de Z), melena negra larga que se vuelve verde amarillenta y erizada con ojos blancos en la ulti; aura de furia, embestida de ki, rayo de la boca; transformación con columna de luz, rugido «¡GRAAAAAAH!», cráter y onda de polvo; aura de llamas, pasos que agrietan el suelo, pulsos de poder y bolas Eraser Cannon verdes) |
 | `js/51-duo.js` | Efectos de Duo / Duolingo (tarjetas con palabras y «✓», grito con notificaciones y campanas, llama de la racha, Duo furioso con su sombra gigante) |
 | `js/52-cientifico.js` | Efectos del Científico / Rick (portal de la serie con borde líquido y espiral, babas que salpican, mobs absorbidos y portal de salida, Dimensión verde) |

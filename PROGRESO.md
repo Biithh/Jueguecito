@@ -21,7 +21,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - [x] **Joker** (Persona 5) con su Persona, **Arsène**.
 - [x] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
       con habilidades propias (`108-skins.js`).
-- [ ] **Superman** (`paragon`): que se parezca más (aspecto).
+- [x] **Superman** (`paragon`): que se parezca más (aspecto).
 - [ ] **Doctor Doom** (Marvel).
 - [ ] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
 - [ ] **Bakugo** (My Hero Academia).
@@ -87,6 +87,10 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - **C Humo y batgancho** (8/10): humo con murciélagos + gancho + invisible 2,5 s. Débil: el cable del gancho es fino; reutiliza la nube de humo antigua.
 - **Ulti Noche cerrada + Batwing** (8/10): oscurece, aturde y el Batwing hace dos pasadas soltando misiles. Débil: el Batwing tapa algo la acción en su pasada; las explosiones son las genéricas en amarillo.
 - **Skin Batman Beyond** (7-8/10): batarangs láser, Vuelo con alas, C Camuflaje óptico y ulti Ataque aéreo (silueta con alas por encima de los mobs, bat-bombas repartidas con quemadura en forma de murciélago y picado final). Débil: con muchos mobs juntos los números de daño tapan al personaje durante la ulti; el camuflaje solo se ve como un contorno rojo discontinuo.
+
+## Superman: ficha nueva (11-12-2026)
+Solo aspecto (`pgCape` en `49-paragon.js` y `HEROES.paragon`). GIF: `progreso/superman/ulti.gif`, ficha: `progreso/superman/ficha.png`.
+- **Ficha** (8/10): capa roja larga con pliegues que ondean (más al andar y al volar), escudo amarillo con la S roja en la espalda, pelo negro engominado con brillo azulado y el rizo en S, mangas azules con puño rojo. Débil: el rizo es pequeño a escala de juego; el escudo del pecho no se ve desde arriba (está debajo de la cabeza).
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han
