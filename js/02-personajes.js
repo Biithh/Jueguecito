@@ -754,5 +754,10 @@ const CHARS = [
     bars: [0.65, 0.75, 0.8, 0.85], hp: 115, speed: 250, r: 15, dmg: 19, fireRate: 2.6, mag: 0, bulletSpeed: 820, spread: 0.03, knock: 7,
     ability: { name: 'Último en salir del círculo', cd: 9, desc: 'Pintas un círculo rojo donde apuntas: 4 s de cuenta atrás en los que los enemigos de dentro van lentos y pierden vida; al llegar a 0 estalla en confeti (55 de daño).' },
     ult: { name: 'Regalo de un millón', desc: 'Cae un cheque gigante de 1 000 000 $ y llueve dinero sobre los enemigos cercanos durante 3 s; al final, explosión de confeti (80 de daño).' } },
+  { id: 'bakugo', name: 'Bakugo', weapon: 'Explosiones', kind: 'gun', color: '#f97316', body: '#1c1917', bullet: '#fb923c', bstyle: 'bkblast', sound: 'boom',
+    desc: 'Katsuki Bakugo, de la clase 1-A: su sudor es nitroglicerina y la hace estallar con las palmas. Explosiones a corta distancia y un Howitzer Impact devastador.',
+    bars: [0.85, 0.55, 0.8, 0.7], hp: 120, speed: 255, r: 15, dmg: 26, fireRate: 2.4, mag: 0, bulletSpeed: 760, spread: 0.04, knock: 9,
+    ability: { name: 'AP Shot', cd: 7, desc: 'Juntas las manos y disparas un rayo explosivo concentrado en línea recta que atraviesa a todos (75 de daño).' },
+    ult: { name: 'Howitzer Impact', desc: 'Sales disparado girando dentro de un tornado de explosiones hacia donde apuntas y caes con una explosión enorme (180 de daño en un radio grande).' } },
 ];
 

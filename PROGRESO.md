@@ -24,7 +24,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - [x] **Superman** (`paragon`): que se parezca más (aspecto).
 - [x] **Doctor Doom** (Marvel).
 - [x] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
-- [ ] **Bakugo** (My Hero Academia).
+- [x] **Bakugo** (My Hero Academia).
 - [ ] **Piccolo** (Dragon Ball).
 - [ ] **Doctor Strange** (`hechicero`): que se vea como él, y sus habilidades y su básico también.
 
@@ -107,6 +107,14 @@ Personaje nuevo `mrbeast` (`js/126-mrbeast.js`, prefijo `mb`, épico). GIFs: `pr
 - **Último en salir del círculo** (8/10): círculo rojo que se pinta, línea discontinua que gira, temporizador dorado y cuenta atrás gigante; confeti y «¡FIN DEL RETO!» al acabar. Débil: con el círculo lejos, la cuenta atrás sale fuera de la pantalla; el daño durante el reto apenas se ve.
 - **C Feastables** (7/10): tabletas de chocolate que salen en corro y van a los compañeros, curan 30. Débil: sin compañeros solo se ven las tabletas; el aro marrón es flojo.
 - **Ulti Regalo de un millón** (8/10): cheque gigante de «BEAST BANK» que cae y rebota, lluvia de billetes determinista, montones en el suelo, aro dorado y confeti final. Débil: el cheque tapa un momento a los mobs del centro; la lluvia es uniforme (no se concentra sobre los mobs).
+
+## Bakugo (11-12-2026)
+Personaje nuevo `bakugo` (`js/127-bakugo.js`, prefijo `bk`, épico). GIFs: `progreso/bakugo/`. 2 rondas.
+- **Ficha** (8/10): pelo rubio ceniza de pinchos, antifaz negro con borde naranja y ojos rojos, X naranja en la espalda, guanteletes-granada con bandas naranjas y anilla. Débil: el pelo ocupa casi toda la ficha y la cara se ve poco; los guanteletes son más pequeños que en el anime.
+- **Explosiones de las palmas** (8/10): fogonazo en la palma, bola de fuego con estela y explosión con humo, chispas y fuego que se abre (también al final del recorrido). Débil: con muchos disparos el humo se acumula; el sonido es el «boom» genérico.
+- **AP Shot** (8/10): manos juntas, rayo de tres capas con espiral y explosiones en cada mob atravesado. Débil: dura poco (0,4 s); no hay retroceso visible del personaje.
+- **C Granada aturdidora** (8/10): fogonazo blanco con rayos que se abren y aro. Débil: los mobs aturdidos no muestran un estado de «cegado» propio; tapa un instante el centro.
+- **Ulti Howitzer Impact** (8/10): tornado de dos brazos de explosiones, vuelo con sombra y explosiones por el camino, marca del objetivo con mira, y hongo de fuego con aro, humo y quemadura al caer. Débil: el vuelo es corto (0,6 s) y se ve poco el giro; el hongo es un corro de bolas de fuego, no una columna.
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han
