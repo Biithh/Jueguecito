@@ -1116,56 +1116,8 @@ function drawAvatarRaw(c, x, y, a, o) {
   }
   if (o.scale && o.scale !== 1) ctx.restore();
 }
-// Pilota: el mecha (o ella sola a pie)
-function drawPilota(c, x, y, a, o) {
-  const t = o.t || 0, recoil = o.recoil || 0, mech = o.mech !== false;
-  const cs = Math.cos(a), sn = Math.sin(a), px = -sn, py = cs;
-  if (!mech) {     // a pie: traje naranja, casco y pistola
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.fillStyle = '#374151'; ctx.fillRect(8 - recoil * 3, 3, 14, 5);
-    ctx.restore();
-    ctx.globalAlpha = o.blink ? 0.55 : 1;
-    ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : '#fb923c'; circle(x, y, 13); ctx.fill(); shadeBall(x, y, 13);
-    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#f8fafc'; circle(x - cs * 2, y - sn * 2, 8.5); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(x + cs * 4, y + sn * 4, 4, 6.5, a, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(125,211,252,.8)'; circle(x + cs * 5 - px * 2, y + sn * 5 - py * 2, 1.5); ctx.fill();
-    return;
-  }
-  const step = Math.sin(t * 9) * (o.moving ? 5 : 0);
-  // pies
-  for (const sg of [-1, 1]) {
-    const fx = x + px * sg * 15 + cs * step * sg, fy = y + py * sg * 15 + sn * step * sg;
-    ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.ellipse(fx, fy, 9, 6, a, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.ellipse(fx + cs * 4, fy + sn * 4, 3, 4.5, a, 0, TAU); ctx.fill();
-  }
-  // cañones
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  for (const sg of [-1, 1]) {
-    const back = recoil * (o.swing === sg ? 6 : 2);
-    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-    ctx.fillRect(6 - back, sg * 13 - 5, 30, 10); ctx.strokeRect(6 - back, sg * 13 - 5, 30, 10);
-    ctx.fillStyle = '#1f2937'; ctx.fillRect(34 - back, sg * 13 - 3.5, 6, 7);
-    ctx.fillStyle = '#fb923c'; ctx.fillRect(12 - back, sg * 13 - 5, 4, 10);
-  }
-  // cuerpo del mecha
-  ctx.fillStyle = o.hurtFlash > 0 ? '#fecaca' : '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
-  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-20, -19, 36, 38, 10); else ctx.rect(-20, -19, 36, 38); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fb923c'; ctx.fillRect(-20, -19, 8, 38);
-  ctx.fillStyle = '#f97316'; ctx.fillRect(-14, -12, 3, 24);
-  // propulsores de la espalda
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(-26, -12, 7, 9); ctx.fillRect(-26, 3, 7, 9);
-  if (o.moving || o.dash) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = o.dash ? '#fde047' : 'rgba(251,146,60,.7)'; for (const yy of [-7.5, 7.5]) { ctx.beginPath(); ctx.ellipse(-30 - (o.dash ? 6 : 0), yy, o.dash ? 9 : 5, 3.5, 0, 0, TAU); ctx.fill(); } ctx.restore(); }
-  // cabina con la pilota dentro
-  ctx.fillStyle = 'rgba(125,211,252,.85)'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(6, 0, 10, 12, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fb923c'; circle(5, 0, 5.5); ctx.fill();
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(7, -3, 3, 6);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(9, -6, 3, 1.5, -0.6, 0, TAU); ctx.fill();
-  ctx.restore();
-  if (o.blink) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff'; circle(x, y, 22); ctx.fill(); ctx.globalAlpha = 1; }
-}
+// D.Va: el MEKA (o ella sola a pie). Lo dibuja 117-dva.js
+function drawPilota(c, x, y, a, o) { dvDraw(c, x, y, a, o); }
 // columna de fuego de la flecha del Boxeador
 function drawFirePillar(x, y, f, r) {
   const rise = Math.min(1, f * 5), fade = Math.min(1, (1 - f) * 2.2), H = 380 * rise, W = r * 0.42 * (1 - f * 0.35);
@@ -1380,7 +1332,7 @@ function drawPlayer(cx, cy) {
   ctx.globalAlpha = 1;
   drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
   drawBeamHands(P, x, y);
-  if (P.shield > 0 || P.dash) {
+  if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     ctx.strokeStyle = P.dash ? (P.c.id === 'escopetera' ? '#fdba74' : P.c.color) : '#60a5fa'; ctx.lineWidth = 3;
     ctx.globalAlpha = P.shield > 0 && P.shield < 1.5 && Math.floor(P.shield * 8) % 2 ? 0.3 : 0.9;
     circle(x, y, P.r + 9); ctx.stroke(); ctx.globalAlpha = 1;
@@ -1388,7 +1340,7 @@ function drawPlayer(cx, cy) {
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
   if (c.id === 'pilota' && P.mechOn) {   // barra del blindaje sobre el mecha
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 24, y + P.r + 6, 48, 5);
-    ctx.fillStyle = '#fb923c'; ctx.fillRect(x - 24, y + P.r + 6, 48 * Math.max(0, P.mechHp / P.mechMax), 5);
+    ctx.fillStyle = '#f472b6'; ctx.fillRect(x - 24, y + P.r + 6, 48 * Math.max(0, P.mechHp / P.mechMax), 5);
   }
   if (P.reloading) {
     const f = 1 - P.reloadT / P.reloadTotal;
@@ -2988,7 +2940,7 @@ function drawHud() {
     const pil = c.id === 'pilota';
     panel(hx - 6, by - 4, 252, 30);
     const f = pil ? (P.mechOn ? P.mechHp / P.mechMax : 0) : P.paint / (P.paintMax || 100);
-    bar(hx, by, 240, 20, f, pil ? '#fb923c' : '#22d3ee');
+    bar(hx, by, 240, 20, f, pil ? '#f472b6' : '#22d3ee');
     ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
     ctx.fillText(pil ? (P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)} / ${P.mechMax}` : P.mechDrop ? '¡El mecha está cayendo!' : 'Sin mecha · carga la ulti (Q) para pedir otro')
       : P.paintStorm ? '¡Pintura infinita!' : P.submerged ? `Buceando · pintura ${Math.floor(P.paint)}` : `Pintura ${Math.floor(P.paint)}`, hx + 120, by + 15);

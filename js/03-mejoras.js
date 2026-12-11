@@ -840,7 +840,7 @@ Object.assign(PERKS, {
   ],
   pilota: [
     { id: 'blindaje', name: 'Blindaje reforzado', max: 3, desc: '+60 de blindaje máximo del mecha (y lo repara).', apply: () => { P.mechMax += 60; if (P.mechOn) P.mechHp = Math.min(P.mechMax, P.mechHp + 60); } },
-    { id: 'plasma', name: 'Cañones de plasma', max: 3, desc: '+20 % de daño de los cañones del mecha.', apply: () => { P.mechDmg = (P.mechDmg || 1) + 0.2; } },
+    { id: 'plasma', name: 'Cañones de fusión', max: 3, desc: '+20 % de daño de los cañones de fusión del MEKA.', apply: () => { P.mechDmg = (P.mechDmg || 1) + 0.2; } },
     { id: 'retro', name: 'Retropropulsores', max: 3, desc: '−25 % de tiempo de espera de los propulsores.', apply: () => { P.abCdMult *= 0.75; } },
     { id: 'eyeccion', name: 'Expulsión de emergencia', max: 1, desc: 'Cuando el mecha se rompe, explota y te da 3 s de escudo.', apply: () => { P.ejectBoom = true; } },
     { id: 'llamada', name: 'Llamada rápida', max: 2, desc: 'Fuera del mecha, la ulti se carga un 40 % más rápido.', apply: () => { P.mechCallFast = (P.mechCallFast || 1) + 0.4; } },

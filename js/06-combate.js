@@ -811,7 +811,7 @@ function abilityBody() {
     sfx('howl');
   } else if (id === 'pilota') {
     const d = P.mechOn ? { x: Math.cos(P.angle), y: Math.sin(P.angle) } : moveDir();
-    if (P.mechOn) { P.dash = { t: 0.42, vx: d.x * 1050, vy: d.y * 1050, hit: [], dmg: 35 * P.wDmg, knock: 70 }; sfx('dash'); sfx('mech'); }
+    if (P.mechOn) { P.dash = { t: 0.42, vx: d.x * 1050, vy: d.y * 1050, hit: [], dmg: 35 * P.wDmg, knock: 70 }; dvBoostFx(); sfx('dash'); sfx('mech'); }
     else { P.dash = { t: 0.22, vx: d.x * 900, vy: d.y * 900, hit: [], dmg: 0 }; P.abCd *= 0.5; sfx('dash'); }
   } else if (id === 'boxeador') {
     if (P.curse > 0) {   // forma maldita: flecha de fuego

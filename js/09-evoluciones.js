@@ -124,7 +124,7 @@ const EVO = {
   paladin: { sec: ['Carga', 8, 'Cargas hacia delante con el martillo por delante: arrastras a todos los que pillas y los estampas.', () => H.charge(480, 90, '#f59e0b', { sp: 560, stun: 1.2, onEnd: () => H.nova(120, 50, '#f59e0b', 0.8) })],
     ab: ['Barrera reforzada', 'Al levantar la barrera curas un 15 %.', () => H.heal(0.15)],
     ult: ['Martillazo final', 'El golpe sísmico va con una onda gigante que aturde 2 s.', () => H.nova(320, 150, '#fde68a', 2)] },
-  pilota: { sec: ['Matriz de defensa', 7, '2 s sin recibir daño.', () => H.shield(2)],
+  pilota: { sec: ['Matriz de defensa', 7, '2 s sin recibir daño: un cono rosa delante de ti se come las balas enemigas.', () => dvMatrix()],
     ab: ['Micromisiles', 'Los propulsores sueltan 8 micromisiles.', () => H.volley(8, 30, '#f472b6', 'missile', 1.2, 500, { homing: 5, boom: { r: 50, k: 0.5 }, life: 2 })],
     ult: ['¡A por todas!', 'La autodestrucción suelta además una onda enorme que aturde.', () => H.nova(320, 200, '#f472b6', 1)] },
   tirano: { sec: ['Empuje de la Fuerza', 6, 'Empujas lejísimos a todos los que tienes alrededor.', () => H.nova(220, 40, '#ef4444', 0.8, 260)],

@@ -138,23 +138,24 @@ function coinRain() {   // ulti: fichas doradas que caen y explotan
 function mechBreak() {
   P.mechOn = false; P.mechHp = 0; P.r = 13;
   P.hurtCd = 1.5; P.dash = null;
-  if (P.ejectBoom) { explosionAt(P.x, P.y, 120 * P.wDmg, 160, '#fb923c'); P.shield = Math.max(P.shield, 3); }
-  else { rings.push({ x: P.x, y: P.y, r: 0, max: 120, t: 0, life: 0.4, color: '#fb923c' }); burst(P.x, P.y, '#fb923c', 30, 300, 4); sfx('boom'); }
+  if (P.ejectBoom) { explosionAt(P.x, P.y, 120 * P.wDmg, 160, '#ec4899'); P.shield = Math.max(P.shield, 3); }
+  else { rings.push({ x: P.x, y: P.y, r: 0, max: 120, t: 0, life: 0.4, color: '#ec4899' }); burst(P.x, P.y, '#f9a8d4', 30, 300, 4); sfx('boom'); }
   burst(P.x, P.y, '#64748b', 20, 250, 5);
   if (decals.length > 220) decals.shift();
   decals.push({ x: P.x, y: P.y, r: 26, color: '#1f2937', t: 0, rot: Math.random() * TAU });
-  addText(P.x, P.y - 40, '¡Mecha destruido! Carga la ulti para pedir otro', '#fdba74', 16, true, 1.8);
+  addText(P.x, P.y - 40, '¡MEKA destruido! Carga la ulti para pedir otro', '#f9a8d4', 16, true, 1.8);
   game.shake = Math.max(game.shake, 9);
 }
 function mechSelfDestruct() {
   const mx = P.x, my = P.y, R = 320 * (P.mechBoom || 1), ang = P.angle;
   P.mechOn = false; P.mechHp = 0; P.r = 13;
   P.dash = { t: 0.3, vx: -Math.cos(ang) * 850, vy: -Math.sin(ang) * 850, hit: [], dmg: 0 };
-  markers.push({ x: mx, y: my, t: 0, life: 2.2, r: R, color: '#fb923c', mechbomb: true, ang });
+  markers.push({ x: mx, y: my, t: 0, life: 2.2, r: R, color: '#ec4899', mechbomb: true, ang });
+  dvSelfDestructFx(mx, my, R);
   later(2.2, () => {
-    explosionAt(mx, my, 650 * P.wDmg, R, '#fb923c');
-    rings.push({ x: mx, y: my, r: 0, max: R * 1.3, t: 0, life: 0.7, color: '#fde68a' });
-    burst(mx, my, '#fdba74', 60, 700, 6);
+    explosionAt(mx, my, 650 * P.wDmg, R, '#ec4899');
+    rings.push({ x: mx, y: my, r: 0, max: R * 1.3, t: 0, life: 0.7, color: '#fbcfe8' });
+    burst(mx, my, '#f9a8d4', 60, 700, 6); dvBoomFx(mx, my, R);
     if (decals.length > 220) decals.shift();
     decals.push({ x: mx, y: my, r: 90, color: '#1c1917', t: 0, rot: 0 });
     game.shake = 24; game.flash = Math.max(game.flash, 0.25);
@@ -164,18 +165,18 @@ function mechSelfDestruct() {
 }
 function mechCall() {
   P.mechDrop = { t: 1, total: 1 };
-  markers.push({ x: P.x, y: P.y, t: 0, life: 1, r: 120, color: '#fb923c', mechcall: true, follow: true });
+  markers.push({ x: P.x, y: P.y, t: 0, life: 1, r: 120, color: '#ec4899', mechcall: true, follow: true });
   banner('¡LLAMAR AL MECHA!', '');
   sfx('meteor');
 }
 function mechLand() {
   P.mechDrop = null;
   P.mechOn = true; P.mechHp = P.mechMax; P.r = 22;
-  explosionAt(P.x, P.y, 150 * P.wDmg, 130, '#fb923c');
+  explosionAt(P.x, P.y, 150 * P.wDmg, 130, '#ec4899'); dvBoomFx(P.x, P.y, 110);
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 150 * 150) stun(e, 1.2);
-  rings.push({ x: P.x, y: P.y, r: 0, max: 200, t: 0, life: 0.5, color: '#fdba74' });
+  rings.push({ x: P.x, y: P.y, r: 0, max: 200, t: 0, life: 0.5, color: '#f9a8d4' });
   game.shake = Math.max(game.shake, 16);
-  addText(P.x, P.y - 50, '¡Mecha listo!', '#fdba74', 20, true, 1.2);
+  addText(P.x, P.y - 50, '¡MEKA listo!', '#f9a8d4', 20, true, 1.2);
   sfx('punch');
 }
 function shootMech() {
@@ -552,7 +553,8 @@ function updateCharExtras(dt) {
   if (id === 'pilota') {
     if (P.mechOn && P.mechRegen && P.mechHp < P.mechMax) P.mechHp = Math.min(P.mechMax, P.mechHp + P.mechRegen * dt);
     if (P.mechDrop) { P.mechDrop.t -= dt; if (P.mechDrop.t <= 0) mechLand(); }
-    if (P.dash && P.mechOn) for (let k = 0; k < 2; k++) particles.push({ x: P.x - Math.cos(P.angle) * 20 + rand(-6, 6), y: P.y - Math.sin(P.angle) * 20 + rand(-6, 6), vx: -Math.cos(P.angle) * 200, vy: -Math.sin(P.angle) * 200, t: 0, life: 0.3, color: Math.random() < 0.5 ? '#fb923c' : '#fde047', size: 7 });
+    dvTick(dt);
+    if (P.dash && P.mechOn) for (let k = 0; k < 2; k++) particles.push({ x: P.x - Math.cos(P.angle) * 20 + rand(-6, 6), y: P.y - Math.sin(P.angle) * 20 + rand(-6, 6), vx: -Math.cos(P.angle) * 200, vy: -Math.sin(P.angle) * 200, t: 0, life: 0.3, color: Math.random() < 0.5 ? '#60a5fa' : '#dbeafe', size: 7 });
   } else if (id === 'mancha') {
     const max = P.paintMax || 100, was = P.submerged;
     P.submerged = P.diveHold && !P.dash && onPaint(P);
