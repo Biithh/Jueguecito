@@ -733,5 +733,11 @@ const CHARS = [
     bars: [0.75, 0.88, 0.8, 0.78], hp: 120, speed: 245, r: 15, dmg: 11, fireRate: 2.6, projSpeed: 780, range: 330, bulletSize: 9, knock: 8,
     ability: { name: 'Látigo de anillos', cd: 7, desc: 'Encadena los diez anillos en un látigo de energía y barre un arco delante: golpea, empuja y aturde 0,45 s a todos los que toca.' },
     ult: { name: 'Los Diez Anillos', desc: 'Los diez anillos suben y forman un halo gigante sobre él; caen uno tras otro sobre los enemigos más fuertes y al final vuelven todos a la vez con una onda que empuja.' } },
+  { id: 'genji', name: 'Genji', weapon: 'Shurikens', kind: 'gun', color: '#4ade80', body: '#cbd5e1', bullet: '#86efac', bstyle: 'geshur', sound: 'card',
+    desc: 'El ninja cibernético del clan Shimada. Lanza ráfagas de 3 shurikens, devuelve las balas con la katana y desenvaina la Hoja de dragón.',
+    bars: [0.7, 0.95, 0.85, 0.8], hp: 110, speed: 260, r: 15, dmg: 18, fireRate: 1.1, mag: 0, bulletSpeed: 1150, spread: 0.02,
+    pellets: 1, pierce: 0, range: 650, bulletSize: 5, knock: 3,
+    ability: { name: 'Desviar', cd: 8, desc: 'Gira la katana delante 2 s: no recibes daño y las balas enemigas que llegan por delante vuelven como shurikens hacia los enemigos.' },
+    ult: { name: 'Hoja de dragón', desc: '6 s con la katana desenvainada y el espíritu del dragón: tu ataque son tajos enormes de energía verde.' } },
 ];
 

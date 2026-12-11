@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Encargo del 11-12-2026: personajes nuevos y rediseños (se hacen de uno en uno, con /clear entre medias)
 Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por personaje).
 - [x] **Shang-Chi** (Marvel, los Diez Anillos) — `js/121-shangchi.js`. Ver abajo.
-- [ ] **Genji** (Overwatch): «cúrratelo».
+- [x] **Genji** (Overwatch): «cúrratelo».
 - [ ] **Joker** (Persona 5) con su Persona, **Arsène**.
 - [ ] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
       con habilidades propias (`108-skins.js`).
@@ -47,6 +47,20 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - Notas propias: ficha 7,5 · básico 7,5 · látigo 8,5 · barrera 7,5 · ulti 8,5. Puntos débiles: los anillos de las
   muñecas son pequeños a escala real; la barrera es sencilla (aros que giran sin más capas); en la ulti, con muchos
   mobs juntos, los aros quemados y los números se amontonan; el Gran Protector (el dragón de Ta Lo) no sale.
+
+### Genji (11-12-2026) — `js/122-genji.js` (personaje nuevo, épico, daño)
+- Ficha: armadura plateada, casco con visera negra y luces verdes a los lados, katana y wakizashi cruzadas a la espalda,
+  shurikens entre los dedos (en la ulti y al desviar, la katana en la mano).
+- Básico: ráfaga de 3 shurikens en línea (18 cada uno, 1,1 ráfagas/s). Nuevo gancho general: `AIX[id].shoot` sustituye
+  el ataque básico (`11-bucle.js`), y cualquier `AIB[estilo]` se dibuja solo (`drawBullet`).
+- Desviar (8 s): 2 s con la katana girando delante; sin daño y las balas que llegan por delante vuelven como
+  shurikens verdes (×3 de daño, mínimo 30) con «¡TING!».
+- C Golpe veloz (6 s): atraviesa 270 en línea (55 de daño); si mata, se recarga.
+- Ulti Hoja de dragón: 6 s con el dragón verde enroscado; el ataque pasa a tajos en media luna (72 en 150 de radio).
+- GIFs: `progreso/genji/` (desviar, segunda, ulti). 1 ronda + retoques.
+- Notas propias: ficha 7,5 · básico 7 · desviar 8 · golpe veloz 7,5 · ulti 8. Puntos débiles: los shurikens son
+  pequeños a escala real; el dragón de la ulti es de motas de luz, sin escamas; Desviar no para golpes cuerpo a cuerpo
+  (solo da invulnerabilidad).
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han

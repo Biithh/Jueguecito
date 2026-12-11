@@ -1723,7 +1723,7 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
-  if (b.style.charCodeAt(0) === 115 && b.style.charCodeAt(1) === 107 && AIB[b.style]) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js)
+  if (AIB[b.style] && AIB[b.style].draw) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js) y de los personajes de AIX (96-ias.js)
   switch (b.style) {
     case 'note': if (P && P.c.id === 'ritmo') drawLucioShot(b, x, y); else drawNoteFx(b, x, y); break;
     case 'orb':

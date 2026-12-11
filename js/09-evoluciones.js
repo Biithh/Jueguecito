@@ -288,6 +288,8 @@ Object.assign(EVO, {
     ult: ['Avatar Roku', 'El Estado Avatar dura 3 s más y cura el doble.', () => AIX.aang.ultEvo()] },
   shangchi: { sec: ['Barrera de anillos', 10, 'Los diez anillos giran a tu alrededor 3,5 s: golpean y apartan a los que se acercan y paran todas las balas enemigas.', () => AIX.shangchi.sec()], ab: ['Látigo del dragón', 'El látigo llega un 35 % más lejos y pega un 30 % más.', () => AIX.shangchi.abEvo()],
     ult: ['El Gran Protector', 'Los anillos de la ulti estallan en un radio un 30 % mayor y pegan un 35 % más.', () => AIX.shangchi.ultEvo()] },
+  genji: { sec: ['Golpe veloz', 6, 'Atraviesas a los enemigos en línea recta (55 de daño); si matas a alguno, se recarga al momento.', () => AIX.genji.sec()], ab: ['Desvío perfecto', 'Desviar dura 1 s más y las balas devueltas hacen un 50 % más.', () => AIX.genji.abEvo()],
+    ult: ['Dragón despierto', 'La Hoja de dragón dura 2 s más y sus tajos llegan un 20 % más lejos.', () => AIX.genji.ultEvo()] },
   gambito: { sec: ['Baraja cargada', 8, 'Lanza la baraja entera: 12 cartas cinéticas en círculo que estallan al chocar.', () => AIX.gambito.sec()], ab: ['Bastón de adamantio', 'El bastón llega un 30 % más lejos, pega un 40 % más, aturde 1 s y estalla al girar.', () => AIX.gambito.abEvo()],
     ult: ['Doble Royal Flush', 'Salen 10 cartas gigantes en vez de 5.', () => AIX.gambito.ultEvo()] },
   frieren: { sec: ['Zoltraak concentrado', 8, 'Un círculo mágico grande dispara un rayo de Zoltraak en línea que golpea a todos los enemigos que atraviesa.', () => AIX.frieren.sec()], ab: ['Defensa de mil años', 'La magia defensiva dura 2 s más.', () => AIX.frieren.abEvo()],

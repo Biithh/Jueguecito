@@ -141,6 +141,7 @@ const LEGENDARY = {
   perplexity:  { id: 'leg', name: 'Perplexity Pro', desc: 'La ulti tiene 9 tarjetas de fuentes y el informe es un 50 % más grande.', apply: () => { P.pxLeg = true; } },
   aang:        { id: 'leg', name: 'Equilibrio de los cuatro elementos', desc: '+30 % de daño y el Estado Avatar llega un 30 % más lejos.', apply: () => { P.wDmg += 0.3; P.aaLeg = true; } },
   shangchi:    { id: 'leg', name: 'Maestro de los Diez Anillos', desc: '+30 % de daño y lanzas dos anillos a la vez.', apply: () => { P.wDmg += 0.3; P.boomerCount = Math.max(P.boomerCount || 1, 2); } },
+  genji: { id: 'leg', name: 'Ninja cibernético', desc: '+30 % de daño y cada ráfaga lanza 2 shurikens más en abanico.', apply: () => { P.wDmg += 0.3; P.geLeg = true; } },
   gambito:     { id: 'leg', name: 'El príncipe de los ladrones', desc: '+30 % de daño y las cartas estallan en un radio un 50 % mayor.', apply: () => { P.wDmg += 0.3; P.rlBoom = (P.rlBoom || 1) * 1.5; } },
   frieren:     { id: 'leg', name: 'La gran maga', desc: '+30 % de daño y el Campo de flores es un 30 % más grande.', apply: () => { P.wDmg += 0.3; P.frLeg = true; } },
   metaai:      { id: 'leg', name: 'Llama', desc: 'El metaverso dura 4 s más y es un 30 % más grande.', apply: () => { P.mtLeg = true; } },
@@ -486,6 +487,11 @@ Object.assign(PERKS, {
     { id: 'kungfu', name: 'Kung-fu de Ta Lo', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
     { id: 'rapidez', name: 'Puños rápidos', max: 2, desc: 'Lanzas los anillos un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
     { id: 'cadena', name: 'Cadena ágil', max: 2, desc: 'El látigo de anillos se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
+  ],
+  genji: [
+    { id: 'shimada', name: 'Sangre Shimada', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
+    { id: 'rapidez', name: 'Shurikens rápidos', max: 2, desc: 'Lanzas las ráfagas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
+    { id: 'reflejos', name: 'Reflejos', max: 2, desc: 'Desviar se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
   ],
   gambito: [
     { id: 'cajun', name: 'Tahúr cajún', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
