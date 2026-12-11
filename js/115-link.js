@@ -412,7 +412,7 @@ aiReg('lk', {
 function lkTick(dt) { for (const z of zones) { if (z.o !== P || z.type !== 'evoz') continue; if (z.fx === 'lkstasis') lkStasisTick(z); else if (z.fx === 'lkhand') lkHandTick(z); else if (z.fx === 'lkcannon') lkCannonTick(z, dt); } }
 
 // ================================================================ registro
-skBase('explorador', 'Explorador', 'El de siempre: espada, Giro de espada y Lluvia de flechas.');
+skBase('explorador', 'Link (clásico)', 'El de siempre: espada, Giro de espada y Lluvia de flechas.');
 skAdd('explorador', {
   id: 'lkbotw', name: 'Link (BotW)', anims: ['throw', 'call', 'cast'],
   desc: 'Breath of the Wild: túnica azul de Campeón, Espada Maestra y escudo hyliano. Bomba remota, Paralización y la Furia de Urbosa.',

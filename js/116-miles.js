@@ -210,7 +210,7 @@ aiReg('mr', {
 });
 
 // ================================================================ registro
-skBase('aracnido', 'Arácnido', 'El Arácnido de siempre: telarañas que frenan y balanceo con el clic derecho.');
+skBase('aracnido', 'Peter Parker', 'El Spider-Man de siempre: telarañas que frenan y balanceo con el clic derecho.');
 skAdd('aracnido', {
   id: 'mrmiles', name: 'Miles Morales', anims: ['lunge', 'power', 'cast'],
   desc: 'Miles Morales: traje negro con la araña roja. Puñetazo veneno, Camuflaje y la Megaexplosión veneno.',

@@ -214,19 +214,19 @@ function isUnlocked(id) { return !PRICES[id] || store('asedio_todos') === '1' ||
 // entre personajes del mismo equipo (cerca uno del otro) y de un personaje en un mapa concreto
 const AVENGERS = ['tronador', 'armadura', 'verde', 'aracnido', 'hechicero', 'garras', 'estrella'], SORCERERS = ['infinito', 'boxeador', 'proyector', 'hermano', 'mecamaru'];
 const SYNERGIES = [
-  { id: 'aventura', chars: ['aventurero', 'perrito'], name: '¡Hora de aventuras!', desc: 'Juntos pegan un 20 % más. Cuando el perro se hace gigante, el aventurero recibe un escudo de 3 s.' },
+  { id: 'aventura', chars: ['aventurero', 'perrito'], name: '¡Hora de aventuras!', desc: 'Juntos pegan un 20 % más. Cuando Jake se hace gigante, Finn recibe un escudo de 3 s.' },
   { id: 'oooh', chars: ['arrendajo', 'mapache'], name: '¡Ooooooh!', desc: 'Van un 15 % más rápido, y cada 25 enemigos que matan juntos sueltan un grito que aturde alrededor.' },
-  { id: 'boda', chars: ['sonrisa', 'aura'], name: 'Recién casados', desc: 'El aura de Caballaura hace crecer la sonrisa de Lord Sonrisa el doble de rápido y sus súbditos pegan más. Si uno lanza la ulti cerca del otro, explosión de corazones que cura un 30 % a los dos.' },
+  { id: 'boda', chars: ['sonrisa', 'aura'], name: 'Recién casados', desc: 'El aura de The Aura Farmer hace crecer la sonrisa de Lord Verity el doble de rápido y sus súbditos pegan más. Si uno lanza la ulti cerca del otro, explosión de corazones que cura un 30 % a los dos.' },
   { id: 'rotacion', chars: ['tusk', 'gyro'], name: 'Rotación dorada', desc: 'Las uñas de Tusk ganan rotación dorada (+30 % de daño) y los actos suben un 25 % antes. Las bolas de Gyro aturden más.' },
-  { id: 'maestro', chars: ['infinito', 'boxeador'], name: 'Maestro y alumno', desc: 'El Destello oscuro sale el doble de veces y el dominio de Infinito dura 3 s más.' },
-  { id: 'amigos', chars: ['hermano', 'boxeador'], name: 'Mejores amigos', desc: 'La palmada de Hermano también intercambia su sitio con el de Boxeador, y los dos pegan un 10 % más.' },
+  { id: 'maestro', chars: ['infinito', 'boxeador'], name: 'Maestro y alumno', desc: 'El Destello oscuro sale el doble de veces y el dominio de Gojo dura 3 s más.' },
+  { id: 'amigos', chars: ['hermano', 'boxeador'], name: 'Mejores amigos', desc: 'La palmada de Aoi Todo también intercambia su sitio con el de Itadori, y los dos pegan un 10 % más.' },
   { id: 'hechiceros', group: SORCERERS, min: 2, name: 'Hechiceros', desc: 'Cada hechicero del equipo hace que los dominios duren 1 s más y aguanten más golpes.' },
   { id: 'vengadores', group: AVENGERS, min: 2, name: 'Vengadores reunidos', desc: 'Cada Vengador del equipo da un 8 % más de daño a todos los Vengadores.' },
   { id: 'inevitable', chars: ['thanos'], with: AVENGERS, name: 'Inevitable', desc: 'Los Vengadores pegan un 20 % más cerca de Thanos, y los portales llevan más a menudo a las gemas que le faltan.' },
   { id: 'inmortales', chars: ['mercenario', 'garras'], name: 'Inmortales', desc: 'Los dos regeneran 2 de vida por segundo.' },
   { id: 'rivales', chars: ['centella', 'caos'], name: 'Rivales', desc: 'Van un 20 % más rápido y la ulti se carga un 25 % antes.' },
-  { id: 'liga', chars: ['sombra', 'paragon'], name: 'La Liga', desc: 'Los batarangs aturden y Paragón pega un 15 % más.' },
-  { id: 'superman', chars: ['coloso', 'paragon'], name: 'Soy Superman', desc: 'La máquina de guerra del Coloso dura 4 s más.' },
+  { id: 'liga', chars: ['sombra', 'paragon'], name: 'La Liga', desc: 'Los batarangs aturden y Superman pega un 15 % más.' },
+  { id: 'superman', chars: ['coloso', 'paragon'], name: 'Soy Superman', desc: 'La máquina de guerra del Gigante de Hierro dura 4 s más.' },
   { id: 'fuegohielo', chars: ['cadena', 'escarcha'], name: 'Fuego y hielo', desc: 'Un enemigo congelado y quemado a la vez explota.' },
   // las de los personajes nuevos (efectos genéricos: dmg, spd, cd, regen y, en grupos, por cada miembro)
   { id: 'saiyan', group: ['guerrero', 'vegeta', 'broly'], min: 2, dmgPer: 0.1, ultPer: 0.002, name: 'Orgullo saiyan', desc: 'Cada saiyan del equipo da un 10 % más de daño a todos los saiyans y la ulti se carga antes.' },
@@ -237,7 +237,7 @@ const SYNERGIES = [
   { id: 'ia', chars: ['claude', 'chatgpt', 'grok', 'gemini', 'copilot', 'perplexity', 'metaai'], cd: 0.85, name: 'Inteligencias artificiales', desc: 'Calculan juntos: habilidades un 15 % antes.' },
   { id: 'musica', chars: ['miku', 'ritmo'], spd: 1.15, name: 'Dúo musical', desc: 'Van un 15 % más rápido al ritmo de la música.' },
   { id: 'gunter', chars: ['reyhielo', 'gunter'], dmg: 1.25, name: 'Mi querido Gunter', desc: 'El Rey Hielo y su pingüino favorito pegan un 25 % más.' },
-  { id: 'ooo2', chars: ['aventurero', 'reyhielo'], spd: 1.15, name: '¡Devuélveme a la princesa!', desc: 'El aventurero va un 15 % más rápido persiguiendo al Rey Hielo… y el Rey Hielo huyendo.' },
+  { id: 'ooo2', chars: ['aventurero', 'reyhielo'], spd: 1.15, name: '¡Devuélveme a la princesa!', desc: 'Finn va un 15 % más rápido persiguiendo al Rey Hielo… y el Rey Hielo huyendo.' },
   { id: 'titanes', chars: ['golem', 'mechakaiju'], dmg: 1.15, name: 'Titanes', desc: 'Los dos gigantes pegan un 15 % más.' },
 ];
 const MAP_SYN = [
@@ -444,9 +444,9 @@ const ACH = [
   { id: 'combo100', name: 'Combo imparable', desc: 'Llega a 100 de combo con Speed Blaster', c: 200, t: x => x.combo >= 100 },
   { id: 'act4', name: 'Rotación infinita', desc: 'Llega al ACT 4 con Tusk', c: 200, t: x => x.act >= 4 },
   { id: 'alienx', name: 'Todopoderoso', desc: 'Conviértete en Alien X', c: 100, t: x => x.alx },
-  { id: 'dorado', name: 'Las 7 esmeraldas', desc: 'Usa la Súper forma dorada con Centella', c: 100, t: x => x.sup },
-  { id: 'netherita', name: 'Pico definitivo', desc: 'Consigue el pico de netherita con el Minero', c: 200, t: x => x.c === 'minero' && x.tier >= 4 },
-  { id: 'aura100', name: 'Aura máxima', desc: 'Llega a 100 de aura con Caballaura', c: 80, t: x => x.c === 'aura' && x.aura >= 100 },
+  { id: 'dorado', name: 'Las 7 esmeraldas', desc: 'Usa la Súper forma dorada con Sonic', c: 100, t: x => x.sup },
+  { id: 'netherita', name: 'Pico definitivo', desc: 'Consigue el pico de netherita con Steve', c: 200, t: x => x.c === 'minero' && x.tier >= 4 },
+  { id: 'aura100', name: 'Aura máxima', desc: 'Llega a 100 de aura con The Aura Farmer', c: 80, t: x => x.c === 'aura' && x.aura >= 100 },
   { id: 'modojefes', name: 'Desfile de jefes', desc: 'Derrota a 5 jefes en Jefe tras jefe', c: 300, t: x => x.mode === 'jefes' && x.b >= 5 },
   { id: 'modohorda', name: 'Sin respiro', desc: 'Llega a la oleada 15 en Horda infinita', c: 300, t: x => x.mode === 'horda' && x.w >= 15 },
   { id: 'modocaos', name: 'Amo del caos', desc: 'Aguanta 10 minutos en modo Caos', c: 250, t: x => x.mode === 'caos' && x.t >= 600 },
