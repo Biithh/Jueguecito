@@ -351,8 +351,8 @@ function drawThermal(cx, cy) {
   for (const e of enemies) { if (e.dead) continue; const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue; const R = e.r * 1.9;
     const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(255,255,220,.95)'); g.addColorStop(0.3, 'rgba(250,204,21,.85)'); g.addColorStop(0.6, 'rgba(239,68,68,.7)'); g.addColorStop(1, 'rgba(124,58,237,0)'); ctx.globalAlpha = k; ctx.fillStyle = g; circle(x, y, R); ctx.fill(); }
   for (const q of players) { if (q.dead || q === P) continue; const x = q.x - cx, y = q.y - cy, g = ctx.createRadialGradient(x, y, 0, x, y, 30); g.addColorStop(0, 'rgba(250,204,21,.8)'); g.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g; circle(x, y, 30); ctx.fill(); }
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.5 * k; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; const mx = VW / 2, my = VH / 2;   // las tres marcas rojas de la mira
-  for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + j * TAU / 3; ctx.beginPath(); ctx.moveTo(mx + Math.cos(a) * 18, my + Math.sin(a) * 18); ctx.lineTo(mx + Math.cos(a + 0.4) * 28, my + Math.sin(a + 0.4) * 28); ctx.lineTo(mx + Math.cos(a - 0.4) * 28, my + Math.sin(a - 0.4) * 28); ctx.closePath(); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.5 * k; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; const mx = VW / 2, my = VH / 2;   // visor del casco: anillo con cuatro muescas
+  for (let j = 0; j < 4; j++) { const a = j * Math.PI / 2 + game.t * 0.8; ctx.beginPath(); ctx.arc(mx, my, 30, a + 0.25, a + Math.PI / 2 - 0.25); ctx.stroke(); ctx.beginPath(); ctx.moveTo(mx + Math.cos(a) * 24, my + Math.sin(a) * 24); ctx.lineTo(mx + Math.cos(a) * 36, my + Math.sin(a) * 36); ctx.stroke(); }
   ctx.restore();
 }
 

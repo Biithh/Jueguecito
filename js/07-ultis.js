@@ -361,6 +361,7 @@ function useUlt() {
   } else if (id === 'acechador') {
     for (const e of enemies) if (!e.dead && onScreen(e, 40)) applyDot(e, 30, 6, '#a3e635');
     zones.push({ type: 'rad', acid: true, x: P.x, y: P.y, r: 180, t: 0, life: 8, tick: 0, dps: 30, follow: true });
+    xnUltFx();
   } else if (id === 'prodigio') {
     P.windup = { t: 0.9, total: 0.9, kind: 'prodigio' };
   } else if (id === 'boxeador') {
@@ -800,9 +801,10 @@ function updateAbilities(dt) {
 }
 
 function shoulderShot(e, dmg) {
-  const sx = P.x + Math.cos(P.angle + 1.4) * 12, sy = P.y + Math.sin(P.angle + 1.4) * 12;
+  const sx = P.x + Math.cos(P.angle - 1.0) * 24, sy = P.y + Math.sin(P.angle - 1.0) * 24;   // boca del cañón del hombro izquierdo
   markers.push({ x: e.x, y: e.y, t: 0, life: 0.25, r: e.r + 10, color: '#ef4444', lock: true, target: e });
   bulletOut(sx, sy, Math.atan2(e.y - sy, e.x - sx), 900, dmg * P.dmgMult, { life: 1, r: 5, color: '#60a5fa', knock: 6, style: 'plasma', homing: 8, target: e });
+  if (P.c.id === 'cazador') ytCannonFx(sx, sy, Math.atan2(e.y - sy, e.x - sx));
   sfx('zap');
 }
 

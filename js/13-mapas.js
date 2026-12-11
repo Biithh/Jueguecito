@@ -1990,12 +1990,8 @@ function drawZone(z, cx, cy) {
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - z.r * 0.4, y - z.r * 0.5, z.r * 0.22, z.r * 0.09, -0.6, 0, TAU); ctx.fill();
     if (z.maxHp) drawCracks(x, y, z, '#f0fdf4');
   } else if (z.type === 'puddle') { drawJdPuddle(z, x, y);   // veneno del Jardinero (63-jardinero.js)
-  } else if (z.type === 'net') {
-    ctx.globalAlpha = 0.85 * fade; ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.stroke(); ctx.save(); ctx.clip();
-    ctx.beginPath();
-    for (let k = -z.r; k <= z.r; k += 18) { ctx.moveTo(x + k - z.r, y - z.r); ctx.lineTo(x + k + z.r, y + z.r); ctx.moveTo(x + k + z.r, y - z.r); ctx.lineTo(x + k - z.r, y + z.r); }
-    ctx.stroke(); ctx.restore();
+  } else if (z.type === 'net') { ytNet(z, x, y, fade);   // 120-cazadores.js
+  } else if (z.type === 'rad' && z.acid) { xnAcid(z, x, y, fade);   // 120-cazadores.js
   } else if (z.type === 'rad' && z.fx === 'kaiju') { drawRadZone(z, cx, cy);
   } else if (z.type === 'rad') {
     ctx.globalAlpha = (0.14 + 0.06 * Math.sin(z.t * 6)) * fade; ctx.fillStyle = z.fire ? '#f97316' : '#a3e635'; circle(x, y, z.r); ctx.fill();

@@ -102,17 +102,7 @@ const HEROES = {
     weapon(g) { const b = g.rc * 3; hhand(12 - b, 6, SKIN.claro); hcirc(16 - b, 6, 4, ['#ef4444', '#facc15', '#3b82f6'][Math.floor(g.t * 2) % 3], '#111', 1); hhand(8, -g.r * 0.85, SKIN.claro); },
     top(g) { const r = g.r; hcirc(-2, 0, r + 1, '#a16207', '#713f12', 1.5); hcirc(-3, 0, r - 5, '#ca8a04'); hrect(-r + 1, -r * 0.62, 3, r * 1.24, '#7c2d12'); },
     face: false },
-  cazador: { head: '#57534e', suit: '#44403c', line: '#1c1917',
-    back(g) { for (let k = 0; k < 7; k++) { const aa = Math.PI + (k - 3) * 0.22, sw = Math.sin(g.t * 4 + k) * 1.5; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(Math.cos(aa) * g.r * 0.6, Math.sin(aa) * g.r * 0.6); ctx.lineTo(Math.cos(aa) * (g.r + 10) + sw, Math.sin(aa) * (g.r + 10)); ctx.stroke(); } ctx.lineCap = 'butt'; },
-    weapon(g) { const b = g.rc * 4; for (const s of [-1, 1]) { hhand(9, s * g.r * 0.7, '#57534e', '#1c1917', 4.5); hpoly([[10 - b, s * g.r * 0.7 - 2], [26 - b, s * g.r * 0.6], [10 - b, s * g.r * 0.7 + 2]], '#d6d3d1', '#78716c', 1); } },
-    top(g) { const r = g.r; hpoly([[r * 0.95, -r * 0.6], [r * 0.2, -r * 0.95], [-r * 0.3, 0], [r * 0.2, r * 0.95], [r * 0.95, r * 0.6]], '#a8a29e', '#1c1917', 1.5); },
-    face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.72, s * r * 0.25, 1.8, '#f97316'); hcirc(r * 0.55, 0, 1.4, '#ef4444'); } },
-  acechador: { head: '#2e1065', suit: '#1e1b4b', line: '#c084fc',
-    back(g) { ctx.strokeStyle = '#2e1065'; ctx.lineWidth = 4; ctx.lineCap = 'round'; const w = Math.sin(g.t * 4); ctx.beginPath(); ctx.moveTo(-g.r, 0); ctx.quadraticCurveTo(-g.r - 16, 10 * w, -g.r - 28, 4 - 6 * w); ctx.stroke(); ctx.lineCap = 'butt'; hpoly([[-g.r - 28, 4 - 6 * w], [-g.r - 35, -2 - 6 * w], [-g.r - 31, 9 - 6 * w]], '#c084fc');
-      for (const s of [-1, 1]) for (let k = 0; k < 3; k++) hpoly([[-4 - k * 5, s * 6], [-10 - k * 5, s * (13 + k)], [-8 - k * 5, s * 5]], '#4c1d95'); },
-    weapon(g) { for (const s of [-1, 1]) { hhand(8, s * g.r * 0.75, '#2e1065', '#c084fc', 4); for (let k = -1; k <= 1; k++) hpoly([[10, s * g.r * 0.75 + k * 2], [17, s * g.r * 0.75 + k * 3], [10, s * g.r * 0.75 + k * 2 + 1]], '#e9d5ff'); } },
-    top(g) { const r = g.r; hell(r * 0.25, 0, r * 1.05, r * 0.68, 0, '#3b0764', '#c084fc', 1.5); hell(-r * 0.2, 0, r * 0.5, r * 0.4, 0, '#4c1d95'); },
-    face(g) { const r = g.r; for (let k = 0; k < 4; k++) hpoly([[r * 1.1, -3 + k * 2], [r * 1.3, -2.5 + k * 2], [r * 1.1, -2 + k * 2]], '#f5f5f4'); } },
+  // cazador y acechador: 120-cazadores.js
   guerrero: { head: SKIN.claro, suit: '#f97316', line: '#7c2d12',
     weapon(g) { const b = g.rc * 4; for (const s of [-1, 1]) { hrect(5 - b, s * g.r * 0.7 - 3, 6, 6, '#1e3a8a'); hhand(12 - b, s * g.r * 0.6, SKIN.claro); } ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(16 - b, 0, 4 + Math.sin(g.t * 10), 'rgba(253,224,71,.55)'); ctx.restore(); },
     top(g) { const r = g.r, col = g.o.transform ? '#facc15' : '#111827'; if (g.o.transform) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(-3, 0, r + 6, 'rgba(250,204,21,.25)'); ctx.restore(); } spikyHair(r, col, 6, 0.6, 1.1, g.o.transform ? '#a16207' : null, 1.5); },
@@ -1321,7 +1311,6 @@ function drawPlayer(cx, cy) {
     drawAvatar(c, x, y - (1 - f) * 420, a, { t: game.t, mech: true });
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
-  if (c.id === 'cazador' && P.shoulder > 0) { ctx.fillStyle = '#44403c'; ctx.fillRect(x + Math.cos(P.angle + 1.4) * 12 - 4, y + Math.sin(P.angle + 1.4) * 12 - 4, 8, 8); ctx.fillStyle = '#60a5fa'; circle(x + Math.cos(P.angle + 1.4) * 12, y + Math.sin(P.angle + 1.4) * 12, 2); ctx.fill(); }
   const AB = animBody(P); drawAnimFx(P, x, y, 'under');
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
@@ -1331,6 +1320,7 @@ function drawPlayer(cx, cy) {
   if (AB) ctx.restore();
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
   ctx.globalAlpha = 1;
+  if (c.id === 'cazador' || c.id === 'acechador') ytDraw(P, x, y, a);   // camuflaje, sombra y mira (120-cazadores.js)
   drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
@@ -2046,7 +2036,7 @@ function drawBullet(b, cx, cy) {
     case 'vlblade': vlBladeDraw(b, x, y, a); break;
     case 'airshot': drawDrAir(b, x, y, a); break;   // aire de Doraemon (60-doraemon.js)
     case 'spark': drawClSpark(b, x, y); break;
-    case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': case 'aaair': case 'aawater': case 'aaearth': case 'aafire': case 'frzolt': case 'dmdart': case 'dmspike': case 'hqball': case 'rlcard': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
+    case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': case 'aaair': case 'aawater': case 'aaearth': case 'aafire': case 'frzolt': case 'dmdart': case 'dmspike': case 'hqball': case 'rlcard': case 'ytdisc': case 'xnsting': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;

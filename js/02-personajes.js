@@ -88,7 +88,7 @@ const CHARS = [
     bars: [0.85, 0.85, 0.85, 0.35], hp: 140, speed: 225, r: 16, dmg: 22, fireRate: 2.4, reach: 95, arc: 1.8, knock: 12,
     ability: { name: 'Red', cd: 10, desc: 'Lanza una red donde apuntas que atrapa a los enemigos.' },
     ult: { name: 'Modo cacería', desc: '12 s: te vuelves invisible con el camuflaje, activas la visión térmica (los enemigos brillan de calor), los enemigos pierden tu rastro y deambulan, vas más rápido y cada golpe seguido hace más daño (hasta +150 %).' } },
-  { id: 'acechador', name: 'Alien', weapon: 'Garras y cola', kind: 'melee', style: 'claw', color: '#c084fc', body: '#2e1065', sound: 'claw',
+  { id: 'acechador', name: 'Alien', weapon: 'Garras y cola', kind: 'melee', style: 'claw', color: '#a3e635', body: '#14161c', sound: 'claw',
     desc: 'Criatura silenciosa y rapidísima. Desde la invisibilidad, todos sus golpes son críticos.',
     bars: [0.7, 0.98, 0.85, 0.35], hp: 105, speed: 265, r: 15, dmg: 18, fireRate: 3, reach: 90, arc: 1.7, knock: 8,
     ability: { name: 'Sigilo', cd: 11, desc: '5 s invisible: los enemigos te pierden y deambulan, y todos tus golpes son críticos.' },

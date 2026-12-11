@@ -572,7 +572,9 @@ function abilityBody() {
     sfx('whistle'); jdWhistle(P);
   } else if (id === 'cazador') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k = Math.min(d, 450) / d;
-    zones.push({ type: 'net', x: P.x + dx * k, y: P.y + dy * k, r: 120, t: 0, life: 4, tick: 0 });
+    const nx = P.x + dx * k, ny = P.y + dy * k;
+    zones.push({ type: 'net', x: nx, y: ny, r: 120, t: 0, life: 4, tick: 0, ox: P.x, oy: P.y });
+    later(0.16, () => ytNetLand(nx, ny, 120));
     sfx('throw');
   } else if (id === 'acechador') {
     P.stealth = 5 + P.stealthExtra + (synHas(P, 'map:nave') ? 5 : 0);
