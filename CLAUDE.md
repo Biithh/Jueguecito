@@ -345,9 +345,9 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Chef | `chef` |  | Apoyo | Común | Sartenazo | Gran banquete | — |  |
 | Linterna Verde | `forjadora` | Linterna Verde | Apoyo | Raro | Crear objeto | Martillo gigante | — |  |
 | Invencible | `titan` | Invincible (Mark Grayson) | Daño | Épico | Picado | Puñetazo devastador | — | Ulti: sale volando, eliges dónde caer (Q otra vez para caer ya) y se estrella |
-| Jardinero | `jardinero` |  | Apoyo | Común | Silbato | Ejército de brotes | — |  |
+| Olimar | `jardinero` |  | Apoyo | Común | Silbato | Ejército de brotes | — |  |
 | Depredador | `cazador` | Depredador | Daño | Común | Red | Modo cacería | — |  |
-| Acechador | `acechador` | Depredador | Daño | Común | Sigilo | Sangre ácida | — |  |
+| Alien | `acechador` | Depredador | Daño | Común | Sigilo | Sangre ácida | — |  |
 | Goku | `guerrero` | Goku | Daño | Épico | Onda de energía | Esfera colosal | guerrero:k guerrero:kf | Voces «kame… hame…» al cargar y «HA» al disparar |
 | Deku | `prodigio` | Deku (My Hero Academia) | Daño | Común | Golpe al 100 % | Golpe definitivo | — |  |
 | Itadori | `boxeador` | Itadori (Jujutsu Kaisen) | Daño | Raro | Destello oscuro | Forma maldita | boxeador:a | Voz «Kokusen» en el Destello oscuro; la ulti «Forma maldita» es Sukuna (no añadirlo aparte) |
@@ -363,8 +363,8 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Deadpool | `mercenario` | Deadpool | Daño | Común | Cambiar arma | Regeneración | — |  |
 | Tracer | `velocista` | Tracer (Overwatch) | Daño | Común | Parpadeo | Rebobinar | — |  |
 | Reinhardt | `paladin` | Reinhardt | Tanque | Raro | Escudo de barrera | Golpe sísmico | paladin:u |  |
-| Tahúr | `tahur` |  | Daño | Común | Tragaperras | Máquina dorada | — |  |
-| Pilota | `pilota` |  | Tanque | Raro | Propulsores | Autodestrucción | — |  |
+| Hakari | `tahur` |  | Daño | Común | Tragaperras | Máquina dorada | — |  |
+| D.Va | `pilota` |  | Tanque | Raro | Propulsores | Autodestrucción | — |  |
 | Inkling | `mancha` | Inkling (Splatoon) | Daño | Raro | Bucear | Tormenta de pintura | — |  |
 | Darth Vader | `tirano` | Darth Vader | Daño | Raro | Espada giratoria | Agarre oscuro | — |  |
 | Lobo | `lobo` |  | Daño | Raro | Aullido | Luna llena | — |  |
@@ -444,7 +444,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Vegeta | `vegeta` | Vegeta | Daño | Legendario | Big Bang Attack | Final Flash | vegeta:a vegeta:u | Voces Big Bang Attack y Final Flash |
 | Mechamaru | `mecamaru` | Mechamaru | Apoyo | Legendario | Llamar robot | Modo absoluto | — |  |
 | Broly | `broly` | Broly (Dragon Ball Super: Broly) | Tanque | Legendario | Embestida | Súper saiyan legendario | — |  |
-| Balatro Balatrez | `balatro` | Balatro | Daño | Épico | Jugar mano | Escalera real | — |  |
+| Jimbo | `balatro` | Balatro | Daño | Épico | Jugar mano | Escalera real | — |  |
 | Madeline | `madeline` | Madeline (Celeste) | Daño | Raro | Impulso | Badeline | — |  |
 | Hatsune Miku | `miku` | Hatsune Miku | Apoyo | Épico | Puerro giratorio | Concierto holográfico | — |  |
 | Peacemaker | `peacemaker` | Peacemaker | Daño | Épico | Sonic Boom | Eagly | — | El casco avisa «ACTIVATE SONIC BOOM»; C: Sonic Boom a toda potencia en todas direcciones (antes era un láser) |
