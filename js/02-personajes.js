@@ -722,5 +722,11 @@ const CHARS = [
     pellets: 1, pierce: 1, range: 600, bulletSize: 5, knock: 8,
     ability: { name: 'Magia defensiva', cd: 9, desc: 'Levanta una cúpula de hexágonos durante 3 s: el equipo de dentro es invulnerable 1 s, aparta a los enemigos y para todas las balas enemigas que entran.' },
     ult: { name: 'Campo de flores', desc: '8 s: llena el suelo de flores azules. Cura al equipo de dentro, frena a los enemigos y seis círculos mágicos del borde disparan Zoltraak a los enemigos.' } },
+  { id: 'gambito', name: 'Gambito', weapon: 'Cartas cinéticas', kind: 'gun', color: '#ec4899', body: '#6b4423', bullet: '#f9a8d4', bstyle: 'rlcard', sound: 'card',
+    desc: 'Remy LeBeau, el X-Men cajún: carga de energía cinética todo lo que toca. Lanza 3 cartas en abanico que estallan al chocar y salpican a los enemigos de alrededor, y se defiende con su bastón.',
+    bars: [0.67, 0.86, 0.75, 0.8], hp: 105, speed: 240, r: 15, dmg: 8, fireRate: 2.4, mag: 0, bulletSpeed: 800, spread: 0.13,
+    pellets: 3, pierce: 0, range: 560, bulletSize: 6, knock: 4,
+    ability: { name: 'Bastón cinético', cd: 7, desc: 'Gira su bastón extensible a su alrededor: golpea, empuja y aturde 0,5 s a todos los enemigos cercanos.' },
+    ult: { name: 'Royal Flush', desc: 'Cinco cartas gigantes (10, J, Q, K y A de corazones) se cargan sobre él y salen una tras otra hacia los enemigos más fuertes, donde revientan en una gran explosión cinética.' } },
 ];
 

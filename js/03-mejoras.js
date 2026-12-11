@@ -140,6 +140,7 @@ const LEGENDARY = {
   copilot:     { id: 'leg', name: 'Copilot Pro', desc: 'En la ulti cruzan dos aviones y Clippy se queda el doble de tiempo.', apply: () => { P.cpLeg = true; } },
   perplexity:  { id: 'leg', name: 'Perplexity Pro', desc: 'La ulti tiene 9 tarjetas de fuentes y el informe es un 50 % más grande.', apply: () => { P.pxLeg = true; } },
   aang:        { id: 'leg', name: 'Equilibrio de los cuatro elementos', desc: '+30 % de daño y el Estado Avatar llega un 30 % más lejos.', apply: () => { P.wDmg += 0.3; P.aaLeg = true; } },
+  gambito:     { id: 'leg', name: 'El príncipe de los ladrones', desc: '+30 % de daño y las cartas estallan en un radio un 50 % mayor.', apply: () => { P.wDmg += 0.3; P.rlBoom = (P.rlBoom || 1) * 1.5; } },
   frieren:     { id: 'leg', name: 'La gran maga', desc: '+30 % de daño y el Campo de flores es un 30 % más grande.', apply: () => { P.wDmg += 0.3; P.frLeg = true; } },
   metaai:      { id: 'leg', name: 'Llama', desc: 'El metaverso dura 4 s más y es un 30 % más grande.', apply: () => { P.mtLeg = true; } },
   duo:         { id: 'leg', name: 'Racha de 365 días', desc: 'La racha ya no se pierde cuando te golpean (solo baja a la mitad) y da hasta +100 % de daño.', apply: () => { P.streakKeep = true; } },
@@ -479,6 +480,11 @@ Object.assign(PERKS, {
     { id: 'monje', name: 'Monje del aire', max: 2, desc: 'Tus ráfagas de aire empujan un 30 % más y atraviesan a 1 enemigo más.', apply: () => { P.aaAir = (P.aaAir || 1) + 0.3; P.aaPierce = (P.aaPierce || 0) + 1; } },
     { id: 'sanacion', name: 'Sanación con agua', max: 2, desc: 'La onda de agua cura un 5 % más y tus disparos de agua curan más.', apply: () => { P.aaHeal = (P.aaHeal || 0) + 0.05; } },
     { id: 'meditacion', name: 'Meditación', max: 2, desc: 'Cambiar de elemento se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
+  ],
+  gambito: [
+    { id: 'cajun', name: 'Tahúr cajún', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
+    { id: 'carga', name: 'Más carga cinética', max: 2, desc: 'Las cartas estallan en un radio un 25 % mayor.', apply: () => { P.rlBoom = (P.rlBoom || 1) * 1.25; } },
+    { id: 'baston', name: 'Bastón largo', max: 1, desc: 'El bastón cinético llega un 30 % más lejos.', apply: () => { P.rlStaffR = 1.3; } },
   ],
   frieren: [
     { id: 'milanos', name: 'Mil años de magia', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
