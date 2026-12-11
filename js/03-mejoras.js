@@ -257,7 +257,7 @@ Object.assign(LEGENDARY, {
   espadachin: { id: 'leg', name: 'Espada celestial', desc: 'Cada tajo lanza una onda de estrellas.', apply: () => { P.swordBeam = true; } },
   velocista:  { id: 'leg', name: 'Bomba de pulso', desc: 'Al teletransportarte dejas una bomba que explota donde estabas.', apply: () => { P.blinkBomb = true; } },
   paladin:    { id: 'leg', name: 'Martillo de fuego', desc: 'Cada golpe lanza una onda de fuego hacia delante.', apply: () => { P.swordBeam = true; } },
-  tahur:      { id: 'leg', name: 'La casa siempre gana', desc: 'La tragaperras ya nunca sale vacía y el jackpot es 4 veces más probable.', apply: () => { P.houseWins = true; } },
+  tahur:      { id: 'leg', name: 'La casa siempre gana', desc: 'El pachinko ya nunca sale vacío y el jackpot es 4 veces más probable.', apply: () => { P.houseWins = true; } },
   pilota:     { id: 'leg', name: 'Núcleo de fusión', desc: 'El blindaje del mecha se regenera solo (8 por segundo) y la autodestrucción es un 50 % más grande.', apply: () => { P.mechRegen = 8; P.mechBoom = 1.5; } },
   mancha:     { id: 'leg', name: 'Marea', desc: 'Tus disparos dejan un rastro continuo de pintura y buceando te curas 6 de vida por segundo.', apply: () => { P.paintTrail = true; P.diveHeal = 6; } },
 });
@@ -832,11 +832,11 @@ Object.assign(PERKS, {
     { id: 'manada', name: 'Manada', max: 2, desc: 'El aullido hechiza a 4 enemigos más y se recarga un 20 % antes.', apply: () => { P.charmExtra = (P.charmExtra || 0) + 4; P.abCdMult *= 0.8; } },
   ],
   tahur: [
-    { id: 'trucada', name: 'Mesa trucada', max: 2, desc: 'El jackpot sale el doble de a menudo.', apply: () => { P.luck = (P.luck || 1) * 2; } },
-    { id: 'baraja', name: 'Baraja marcada', max: 2, desc: 'Lanzas 1 carta más en cada tirada.', apply: () => { P.extraPellets += 1; } },
-    { id: 'manga', name: 'As en la manga', max: 2, desc: '+7 % de probabilidad de que una carta sea un As.', apply: () => { P.aceChance = (P.aceChance || 0) + 0.07; } },
-    { id: 'racha', name: 'Racha', max: 2, desc: 'Los premios de la tragaperras duran un 50 % más.', apply: () => { P.prizeMult = (P.prizeMult || 1) + 0.5; } },
-    { id: 'crupier', name: 'Crupier', max: 3, desc: '−25 % de tiempo de espera de la tragaperras.', apply: () => { P.abCdMult *= 0.75; } },
+    { id: 'trucada', name: 'Máquina trucada', max: 2, desc: 'El jackpot sale el doble de a menudo.', apply: () => { P.luck = (P.luck || 1) * 2; } },
+    { id: 'baraja', name: 'Más bolas', max: 2, desc: 'Lanzas 1 bola más en cada tirada.', apply: () => { P.extraPellets += 1; } },
+    { id: 'manga', name: 'Bolas de oro', max: 2, desc: '+7 % de probabilidad de que una bola sea de oro.', apply: () => { P.aceChance = (P.aceChance || 0) + 0.07; } },
+    { id: 'racha', name: 'Racha', max: 2, desc: 'Los premios del pachinko duran un 50 % más.', apply: () => { P.prizeMult = (P.prizeMult || 1) + 0.5; } },
+    { id: 'crupier', name: 'Jugador empedernido', max: 3, desc: '−25 % de tiempo de espera del pachinko.', apply: () => { P.abCdMult *= 0.75; } },
   ],
   pilota: [
     { id: 'blindaje', name: 'Blindaje reforzado', max: 3, desc: '+60 de blindaje máximo del mecha (y lo repara).', apply: () => { P.mechMax += 60; if (P.mechOn) P.mechHp = Math.min(P.mechMax, P.mechHp + 60); } },

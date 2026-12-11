@@ -103,7 +103,7 @@ function finishSlot() {
   if (prize !== 'jackpot') addText(P.x, P.y - 78, info.label, info.color, 18, true, 1.4);
   if (prize === 'jackpot') {
     P.jackpot = 60; heal(P.maxHp);
-    banner('¡¡JACKPOT!!', '1 minuto: inmortal, el doble de rápido atacando y un 50 % más rápido');
+    banner('¡¡JACKPOT!!', 'Técnica inversa automática · 1 minuto inmortal, el doble de rápido atacando y un 50 % más rápido');
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#facc15' });
     burst(P.x, P.y, '#facc15', 60, 420, 5);
     game.flash = Math.max(game.flash, 0.2); game.shake = Math.max(game.shake, 10);

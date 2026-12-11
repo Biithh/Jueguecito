@@ -1156,8 +1156,9 @@ function drawSlotMachine(x, y) {
   const jack = (sp && false) || (sh && sh.a === 'siete' && sh.b === 'siete' && sh.c === 'siete');
   ctx.save();
   if (jack) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.3 * Math.sin(game.t * 20); ctx.fillStyle = '#facc15'; ctx.fillRect(x - w / 2 - 8, y - h / 2 - 8, w + 16, h + 16); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-  ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+  ctx.fillStyle = '#0b0f1a'; ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;   // panel de pachinko de Hakari, con bombillas de neón
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); else ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 12; i++) { const on = (i + Math.floor(game.t * 14)) % 3 === 0; ctx.fillStyle = on ? (i % 2 ? '#fde047' : '#67e8f9') : 'rgba(148,163,184,.4)'; circle(x - w / 2 + 5 + i * (w - 10) / 11, y - h / 2 - 0.5, 1.8); ctx.fill(); circle(x - w / 2 + 5 + i * (w - 10) / 11, y + h / 2 + 0.5, 1.8); ctx.fill(); }
   for (let i = 0; i < 3; i++) {
     const rx = x - 26 + i * 26;
     ctx.fillStyle = '#fefce8'; ctx.fillRect(rx - 11, y - 11, 22, 22);
@@ -2045,7 +2046,7 @@ function drawBullet(b, cx, cy) {
     case 'vlblade': vlBladeDraw(b, x, y, a); break;
     case 'airshot': drawDrAir(b, x, y, a); break;   // aire de Doraemon (60-doraemon.js)
     case 'spark': drawClSpark(b, x, y); break;
-    case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': case 'aaair': case 'aawater': case 'aaearth': case 'aafire': case 'frzolt': case 'dmdart': case 'dmspike': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
+    case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': case 'aaair': case 'aawater': case 'aaearth': case 'aafire': case 'frzolt': case 'dmdart': case 'dmspike': case 'hqball': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
@@ -3087,7 +3088,7 @@ function drawWeaponBox() {
     if (c.id === 'demonio') { ctx.fillText('Lanzallamas · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
     if (c.id === 'pilota') { ctx.fillText(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
     if (c.id === 'mancha') { ctx.fillText('Lanzapintura · gasta pintura', VW - 238, ay - 58); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
-    line2(`${n} ${({ chef: 'cuchillo', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola', prodigio: 'onda', tahur: 'carta' })[c.id] || 'dardo'}${n > 1 ? 's' : ''} por disparo`, `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`);
+    line2(`${n} ${({ chef: 'cuchillo', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola', prodigio: 'onda', tahur: 'bola' })[c.id] || 'dardo'}${n > 1 ? 's' : ''} por disparo`, `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`);
   } else if (c.kind === 'orb') {
     ctx.fillText('Orbes teledirigidos · sin recarga', VW - 238, ay - 58);
     line2(`${P.orbCount} orbe${P.orbCount > 1 ? 's' : ''} por disparo`, `Cada orbe golpea hasta ${Math.min(8, P.orbHits)} veces`);

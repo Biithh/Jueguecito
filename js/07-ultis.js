@@ -269,7 +269,7 @@ function useUlt() {
     rings.push({ x: P.x, y: P.y, r: 0, max: 220, t: 0, life: 0.6, color: '#e9d5ff' });
     sfx('howl');
   } else if (id === 'tahur') {
-    P.slotSpin = null; startSlot(3, true);
+    P.slotSpin = null; startSlot(3, true); hqDomain(4.3);   // dominio de Hakari (118-hakari.js)
   } else if (id === 'pilota') {
     if (P.mechOn) mechSelfDestruct(); else mechCall();
   } else if (id === 'mancha') {
