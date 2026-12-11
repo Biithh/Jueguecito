@@ -749,5 +749,10 @@ const CHARS = [
     bars: [0.75, 0.6, 0.7, 0.85], hp: 125, speed: 235, r: 15, dmg: 17, fireRate: 3.2, mag: 0, bulletSpeed: 980, spread: 0.02, knock: 5,
     ability: { name: 'Campo de fuerza', cd: 9, desc: 'Te rodeas 2,5 s de una esfera verde que para las balas y te protege; al acabar estalla hacia fuera (60 de daño y empuja).' },
     ult: { name: 'Hechicero supremo', desc: 'Dibujas un círculo mágico enorme en el suelo: durante 3 s caen rayos místicos sobre los enemigos de dentro y al final todo el círculo estalla en llamas verdes (120 de daño).' } },
+  { id: 'mrbeast', name: 'MrBeast', weapon: 'Fajos de billetes', kind: 'gun', color: '#22c55e', body: '#2563eb', bullet: '#4ade80', bstyle: 'mbcash', sound: 'coin',
+    desc: 'El youtuber de los retos y los regalos enormes. Lanza fajos de billetes, monta retos en mitad de la pelea y regala un millón.',
+    bars: [0.65, 0.75, 0.8, 0.85], hp: 115, speed: 250, r: 15, dmg: 19, fireRate: 2.6, mag: 0, bulletSpeed: 820, spread: 0.03, knock: 7,
+    ability: { name: 'Último en salir del círculo', cd: 9, desc: 'Pintas un círculo rojo donde apuntas: 4 s de cuenta atrás en los que los enemigos de dentro van lentos y pierden vida; al llegar a 0 estalla en confeti (55 de daño).' },
+    ult: { name: 'Regalo de un millón', desc: 'Cae un cheque gigante de 1 000 000 $ y llueve dinero sobre los enemigos cercanos durante 3 s; al final, explosión de confeti (80 de daño).' } },
 ];
 

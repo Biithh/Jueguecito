@@ -23,7 +23,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
       con habilidades propias (`108-skins.js`).
 - [x] **Superman** (`paragon`): que se parezca más (aspecto).
 - [x] **Doctor Doom** (Marvel).
-- [ ] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
+- [x] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
 - [ ] **Bakugo** (My Hero Academia).
 - [ ] **Piccolo** (Dragon Ball).
 - [ ] **Doctor Strange** (`hechicero`): que se vea como él, y sus habilidades y su básico también.
@@ -99,6 +99,14 @@ Personaje nuevo `doom` (`js/125-doom.js`, prefijo `dd`, legendario). GIFs: `prog
 - **Campo de fuerza** (8/10): esfera con dos aros de runas que giran al revés y chispazos por la superficie, estalla al acabar. Débil: se parece de lejos a otras burbujas; las runas son cuadraditos simples.
 - **C Misiles de la armadura** (7/10): 6 minimisiles en curva con humo y explosión con quemadura. Débil: los misiles siguen siendo pequeños; las explosiones son las genéricas.
 - **Ulti Hechicero supremo** (8/10): círculo mágico pre-dibujado (runas, estrella de ocho puntas, máscara de Doom) que se abre y gira, rayos que caen del cielo y estallido final con columna de llamas verdes. Débil: con muchos mobs juntos los números tapan los rayos; los rayos caen siempre desde el mismo lado.
+
+## MrBeast (11-12-2026)
+Personaje nuevo `mrbeast` (`js/126-mrbeast.js`, prefijo `mb`, épico). GIFs: `progreso/mrbeast/`. 2 rondas.
+- **Ficha** (7/10): pelo castaño, barba corta, sonrisa, sudadera azul con capucha y cordones rosas, fajo de billetes. Débil: desde arriba se parece a cualquier chico con barba; la sonrisa queda tapada por la barba en algunos ángulos.
+- **Fajos de billetes** (8/10): billete pre-dibujado con «$», 3 billetes que giran, al chocar revientan en billetes sueltos y un «$». Débil: el impacto no tiene destello fuerte; cansa poco pero tampoco sorprende.
+- **Último en salir del círculo** (8/10): círculo rojo que se pinta, línea discontinua que gira, temporizador dorado y cuenta atrás gigante; confeti y «¡FIN DEL RETO!» al acabar. Débil: con el círculo lejos, la cuenta atrás sale fuera de la pantalla; el daño durante el reto apenas se ve.
+- **C Feastables** (7/10): tabletas de chocolate que salen en corro y van a los compañeros, curan 30. Débil: sin compañeros solo se ven las tabletas; el aro marrón es flojo.
+- **Ulti Regalo de un millón** (8/10): cheque gigante de «BEAST BANK» que cae y rebota, lluvia de billetes determinista, montones en el suelo, aro dorado y confeti final. Débil: el cheque tapa un momento a los mobs del centro; la lluvia es uniforme (no se concentra sobre los mobs).
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han

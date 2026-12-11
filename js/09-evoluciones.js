@@ -294,6 +294,8 @@ Object.assign(EVO, {
     ult: ['Satanael', 'El remate del Ataque total hace un 30 % más y alcanza un 20 % más lejos.', () => AIX.joker.ultEvo()] },
   doom: { sec: ['Misiles de la armadura', 8, 'La armadura suelta 6 minimisiles desde los hombros que buscan a los enemigos más cercanos (40 de daño en área cada uno).', () => AIX.doom.sec()], ab: ['Escudo arcano', 'El Campo de fuerza dura 1 s más y su estallido llega un 25 % más lejos.', () => AIX.doom.abEvo()],
     ult: ['Dios emperador', 'El círculo de Hechicero supremo es un 20 % más grande y su estallido final hace un 30 % más.', () => AIX.doom.ultEvo()] },
+  mrbeast: { sec: ['Feastables', 8, 'Repartes tabletas de chocolate: os curáis 30 de vida tú y los compañeros cercanos.', () => AIX.mrbeast.sec()], ab: ['Reto de 500 000 $', 'El círculo es un 20 % más grande y su estallido hace un 30 % más.', () => AIX.mrbeast.abEvo()],
+    ult: ['Regalo de diez millones', 'La lluvia de dinero cubre un 20 % más de espacio.', () => AIX.mrbeast.ultEvo()] },
   gambito: { sec: ['Baraja cargada', 8, 'Lanza la baraja entera: 12 cartas cinéticas en círculo que estallan al chocar.', () => AIX.gambito.sec()], ab: ['Bastón de adamantio', 'El bastón llega un 30 % más lejos, pega un 40 % más, aturde 1 s y estalla al girar.', () => AIX.gambito.abEvo()],
     ult: ['Doble Royal Flush', 'Salen 10 cartas gigantes en vez de 5.', () => AIX.gambito.ultEvo()] },
   frieren: { sec: ['Zoltraak concentrado', 8, 'Un círculo mágico grande dispara un rayo de Zoltraak en línea que golpea a todos los enemigos que atraviesa.', () => AIX.frieren.sec()], ab: ['Defensa de mil años', 'La magia defensiva dura 2 s más.', () => AIX.frieren.abEvo()],

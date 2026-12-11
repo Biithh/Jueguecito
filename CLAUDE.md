@@ -7,7 +7,7 @@
 compilación. Es un *survivor* con oleadas: eliges un personaje y aguantas oleadas de mobs que te rodean, con un
 jefe cada 5 oleadas. Mientras juegas subes de nivel, eliges mejoras y cargas la ulti.
 
-- Hay **135 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
+- Hay **136 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
   series). Desde el 11-12-2026 se llaman **por su nombre real** (Scorpion, Goku…), por petición del usuario. Los
   `id` internos siguen siendo los antiguos en español (`cadena`, `guerrero`…), porque el guardado, las skins y el
   online dependen de ellos: **no cambiarlos**. Los que no tienen un personaje real claro conservan su nombre propio.
@@ -86,7 +86,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  114-spacegodzilla  115-link  116-miles  117-dva  118-hakari  119-gambito  120-cazadores  121-shangchi  122-genji  123-joker  124-batman  125-doom  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  114-spacegodzilla  115-link  116-miles  117-dva  118-hakari  119-gambito  120-cazadores  121-shangchi  122-genji  123-joker  124-batman  125-doom  126-mrbeast  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -217,6 +217,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/123-joker.js` | Joker de Persona 5 (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.joker`): pelo negro rizado, antifaz blanco, gabardina con faldones partidos y guantes rojos; combo tajo-tajo-tiro (`AIB.pzshot`); ¡Persona!: Eiha (`P.pzArs`: Arsène con alas, chistera y ojos amarillos entre llamas azules; remolino de maldición `pzeiha` y sello en el suelo); C Emboscada con gancho (`P.pzHook`); ulti ¡Ataque total! (`P.pzAoa`: rótulo de letras recortadas `pzRansom`, nubes de pelea sobre los mobs y tarjeta final roja y negra solo en la pantalla de quien la lanza). Prefijo `pz` |
 | `js/124-batman.js` | **Batman rehecho** (id `sombra`, registrado en `AIX` sin `shoot`: el batarang sigue siendo el de `33-sombra.js`): ficha nueva `HEROES.sombra` (capucha con orejas, barbilla, guanteletes con aletas y capa con festones de ala `bmCapePath`); Combate fluido (`P.bmFF`: salta de mob en mob con contador «×N» y derribo); C Humo y batgancho (zona `smoke` + gancho + invisible); ulti Noche cerrada + Batwing (`P.bmWing`, dos pasadas con misiles `bmmis`). **Skin Batman Beyond** (`skbbeyond`, ficha `HEROES.bbeyond`: traje negro con el murciélago rojo y alas): batarangs láser `AIB.skbbrang`, Vuelo con alas, C Camuflaje óptico, ulti Ataque aéreo (`P.bbAir`, bat-bombas y picado). Prefijos `bm` y `bb` |
 | `js/125-doom.js` | Doctor Doom (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.doom`): máscara de acero con rendijas y rejilla, capucha y capa verdes con pliegues, guanteletes de acero; rayos místicos en zigzag (`AIB.ddbolt`, `ddBolt`) que salen de mano alterna; Campo de fuerza (`P.ddFld`: esfera con dos aros de runas y chispazos, para las balas y estalla al acabar); C Misiles de la armadura (6 minimisiles en curva con humo); ulti Hechicero supremo (`P.ddUlt`/`ddUX`/`ddUY`: círculo mágico pre-dibujado `ddCircleSpr` con runas, estrella de ocho puntas y la máscara de Doom, rayos que caen del cielo y columna de llamas verdes al final). Prefijo `dd` |
+| `js/126-mrbeast.js` | MrBeast (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.mrbeast`): pelo castaño corto, barba, sonrisa y sudadera azul con la capucha a la espalda y cordones rosas, fajo de billetes en la mano; fajos que giran y revientan en billetes y «$» (`AIB.mbcash`, billete pre-dibujado `mbBillSpr`); Último en salir del círculo (`P.mbCirc`/`mbCX`/`mbCY`: círculo rojo pintado con cuenta atrás gigante y confeti al acabar); C Feastables (tabletas de chocolate que curan); ulti Regalo de un millón (`P.mbUlt`/`mbUX`/`mbUY`: cheque gigante que cae y rebota, lluvia de billetes determinista, montones en el suelo y confeti final). Prefijo `mb` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -329,7 +330,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 
 ---
 
-### Personajes jugables (135)
+### Personajes jugables (136)
 Todos tienen ataque, habilidad (clic derecho), ulti (Q), animaciones sincronizadas, mejoras propias y 3
 evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 
@@ -475,6 +476,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Genji | `genji` | Genji (Overwatch) | Daño | Épico | Desviar | Hoja de dragón | — | Ráfagas de 3 shurikens; C: Golpe veloz (se recarga si mata) |
 | Joker | `joker` | Joker (Persona 5) | Daño | Legendario | ¡Persona!: Eiha | Ataque total | — | Su Persona es Arsène; combo de cuchillo con remate de pistola; C: Emboscada (gancho) |
 | Doctor Doom | `doom` | Doctor Doom (Marvel) | Daño | Legendario | Campo de fuerza | Hechicero supremo | — | Rayos místicos con los guanteletes; C: Misiles de la armadura |
+| MrBeast | `mrbeast` | MrBeast | Daño | Épico | Último en salir del círculo | Regalo de un millón | — | Lanza fajos de billetes; C: Feastables (cura) |
 
 ---
 
@@ -627,7 +629,7 @@ hacer que **cada** subapartado llegue al nivel, no solo el apartado en general. 
 Son solo ejemplos: se aplica a cualquier cosa del juego que tenga partes. Si un apartado está muy bien pero uno de
 sus subapartados está flojo, el apartado **no** está terminado.
 
-### Orden de trabajo (135 personajes)
+### Orden de trabajo (136 personajes)
 1. Primero, los **sistemas compartidos** que usan muchos personajes: impactos, estados (congelar, quemar,
    ralentizar…), reacción de los mobs al recibir daño, partículas, proyectiles y temblor de pantalla. Cada sistema
    compartido cuenta como un apartado.
