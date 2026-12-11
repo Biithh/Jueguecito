@@ -11,13 +11,13 @@ function useUlt() {
   if (!P.ultGo) {   // el gesto de la ulti empieza ya; el efecto sale en el momento del golpe
     voiceFor('u');
     const alt0 = P.evoUlt && EVO[P.c.id] && EVO[P.c.id].ult && EVO[P.c.id].ult[3] && P.ultAlt === 1, w = alt0 ? 0 : startAnim(animSpec(P.c.id, 1));
-    if (w >= 0.05) { P.animLock = w; const Q = P; banner('¡' + P.c.ult.name.toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
+    if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + P.c.ult.name.toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
   }
   if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
   stats.ults++; P.ults++;
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
-  if (!P.ultGo) banner('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
+  if (!P.ultGo) cutin('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
   sfx('ult', id);
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
@@ -109,7 +109,7 @@ function useUlt() {
     // Alien X: un ser cósmico casi omnipotente. Congela todo, no le afecta nada y destroza la realidad a su alrededor
     if (P.alien < 0) { P.alien = Math.floor(Math.random() * ALIENS.length); }
     P.ultimate = 10 * (P.omniLong || 1); P.alienX = 1; P.axBang = 1; P.alienT = Math.max(P.alienT || 0, P.ultimate);
-    banner('¡ALIEN X!', 'Ultrapoderoso'); game.flash = 0.2; game.shake = 14;   // la onda de espacio estrellado la dibuja 89-omni.js
+    cutin('¡ALIEN X!', 'Ultrapoderoso'); game.flash = 0.2; game.shake = 14;   // la onda de espacio estrellado la dibuja 89-omni.js
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 900 * 900) { stun(e, 2.5); damageEnemy(e, 60 * P.wDmg); }
     sfx('nuke'); sfx('jackpot');
   } else if (id === 'garras') {
@@ -138,11 +138,11 @@ function useUlt() {
   } else if (id === 'gyro') {
     gyroUlt();
   } else if (id === 'sonrisa') {   // forma verdadera: un monstruo de más de tres metros
-    P.trueForm = 9; P.grin = 1; banner('Forma verdadera', 'Ya no sonríe por fuera'); game.shake = 16; game.flash = 0.25;
+    P.trueForm = 9; P.grin = 1; cutin('Forma verdadera', 'Ya no sonríe por fuera'); game.shake = 16; game.flash = 0.25;
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 320 * 320) stun(e, 1.6);
     sfx('boom'); sfx('nuke');   // la onda de miedo y los trozos de la carita los dibuja 78-verity.js
   } else if (id === 'aura') {
-    P.auraInf = 10; P.aura = 100; banner('¡AURA INFINITA!', ''); game.flash = 0.2;
+    P.auraInf = 10; P.aura = 100; cutin('¡AURA INFINITA!', ''); game.flash = 0.2;
     sfx('jackpot');   // el estallido y el corro de llamas los dibuja 77-caballaura.js
   } else if (id === 'furia') {
     const a = P.angle;
@@ -151,7 +151,7 @@ function useUlt() {
   } else if (id === 'coloso') {
     P.war = 12 * (P.warLong || 1) + (synHas(P, 'superman') ? 4 : 0); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#ef4444' }); game.shake = 20; game.flash = 0.3; sfx('nuke');
-    banner('¡MÁQUINA DE GUERRA!', 'Láseres, misiles y descargas');
+    cutin('¡MÁQUINA DE GUERRA!', 'Láseres, misiles y descargas');
   } else if (id === 'conejo') {
     const n = 12 * (P.anvilMore || 1), list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 750 * 750).sort((a, b2) => d2(a.x, a.y, P.x, P.y) - d2(b2.x, b2.y, P.x, P.y)).slice(0, n);
     list.forEach((e, i) => zones.push({ type: 'anvil', x: e.x, y: e.y, r: 40, t: -i * 0.08, life: 1.3, tick: 0 }));
@@ -319,9 +319,9 @@ function useUlt() {
     for (const e of enemies) if (!e.dead && onScreen(e, 80)) stun(e, 2.5);
   } else if (id === 'tinta') {
     const pick = Math.floor(Math.random() * 3); P.tnSuper = { t: game.t, k: pick };
-    if (pick === 0) { P.inkBeam = { t: 3, total: 3, ang: P.angle, tick: 0, len: 0 }; banner('¡CHORRO DE TINTA!', ''); sfx('beam', 3); }
-    else if (pick === 1) { P.ghost = { t: 10, ang: 0, x: P.x, y: P.y, tick: 0 }; banner('¡FANTASMA DE TINTA!', ''); }
-    else { P.shield = Math.max(P.shield, 10); banner('¡INVENCIBLE 10 s!', ''); }
+    if (pick === 0) { P.inkBeam = { t: 3, total: 3, ang: P.angle, tick: 0, len: 0 }; cutin('¡CHORRO DE TINTA!', ''); sfx('beam', 3); }
+    else if (pick === 1) { P.ghost = { t: 10, ang: 0, x: P.x, y: P.y, tick: 0 }; cutin('¡FANTASMA DE TINTA!', ''); }
+    else { P.shield = Math.max(P.shield, 10); cutin('¡INVENCIBLE 10 s!', ''); }
   } else if (id === 'centella') {
     zones.push({ type: 'tornado', x: P.x, y: P.y, r: 175, t: 0, life: 6, tick: 0, dps: 60, follow: true, fx: 'sonic' });
   } else if (id === 'caballerito') {
@@ -678,7 +678,7 @@ function updateAbilities(dt) {
       if (w.kind === 'sphere') {
         const m = mouseWorld();
         markers.push({ x: m.x, y: m.y, t: 0, life: 0.7, r: 300, color: '#38bdf8', sphere: true });
-        later(0.7, () => { explosionAt(m.x, m.y, 500, 300, '#7dd3fc'); game.shake = 20; P.transform = 15; banner('¡TRANSFORMACIÓN!', ''); });
+        later(0.7, () => { explosionAt(m.x, m.y, 500, 300, '#7dd3fc'); game.shake = 20; P.transform = 15; cutin('¡TRANSFORMACIÓN!', ''); });
       } else if (w.kind === 'arrow') {
         bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 950, 120 * P.wDmg, {
           life: 1.2, r: 10, color: '#f97316', knock: 30, style: 'firearrow', hitsLeft: 1, boom: { r: 170, k: 1.3, cuts: true, pillar: true }, burn: 15 });

@@ -128,7 +128,7 @@ function sqUltPos(Q, k, el) {   // halo sobre él: los anillos giran despacio en
 function sqUlt() {
   const Q = P, n = 10, R = 88 * (P.sqUltEvo ? 1.3 : 1), dmg = 82 * P.wDmg * (P.sqUltEvo ? 1.35 : 1);
   P.sqUlt = SQ_ULT_T;
-  banner('¡LOS DIEZ ANILLOS!', 'El poder de diez anillos de hierro');
+  cutin('¡LOS DIEZ ANILLOS!', 'El poder de diez anillos de hierro');
   rkRing(P.x, P.y, 10, 120, 0.5, 6, SQ_B, 0); rkGlow(P.x, P.y, 140, 0.35, SQ_B); game.shake = Math.max(game.shake, 6); sfx('magic');
   for (let i = 0; i < n; i++) later(0.65 + i * 0.17, () => withPlayer(Q, () => {
     const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 680 * 680).sort((a, b) => b.hp - a.hp);

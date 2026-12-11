@@ -3012,7 +3012,8 @@ function drawHud() {
     ctx.fillStyle = '#fca5a5'; ctx.fillText(tx, VW / 2, VH - 53 - (Object.keys(P.upgrades).length ? 34 : 0));
   }
 
-  if (game.banner > 0) {
+  if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
+  else if (game.banner > 0) {
     ctx.globalAlpha = Math.min(1, game.banner);
     ctx.textAlign = 'center'; ctx.font = '900 42px Segoe UI, sans-serif';
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.8)';

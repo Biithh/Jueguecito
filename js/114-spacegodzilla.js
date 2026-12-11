@@ -114,7 +114,7 @@ function sgLand() {
 // ================================================================ ulti: Campo de cristales
 function sgUlt() {
   const R = 230, x0 = P.x, y0 = P.y, life = 10 + (P.evoUlt ? 4 : 0) + (P.sgUltLong || 0);
-  banner('¡CAMPO DE CRISTALES!', ''); game.shake = Math.max(game.shake, 10); game.flash = Math.max(game.flash, 0.2);
+  cutin('¡CAMPO DE CRISTALES!', ''); game.shake = Math.max(game.shake, 10); game.flash = Math.max(game.flash, 0.2);
   rkRing(x0, y0, 30, R + 60, 0.7, 10, SG_V, 0); rkGlow(x0, y0, 130, 0.35, SG_V); sfx('ult', 'kaiju');
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * TAU + 0.2, tx = x0 + Math.cos(a) * R, ty = y0 + Math.sin(a) * R;

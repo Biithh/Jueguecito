@@ -65,7 +65,7 @@ function wsExWife() {   // C: misil enorme y lento que se para, parpadea… y re
   rfx({ k: 'wsexw', x: P.x, y: P.y, tx: tg.x, ty: tg.y, a, life: 1.2 }); sfx('wsmis');
   later(1.2, () => withPlayer(Q, () => { explosionAt(tg.x, tg.y, 160 * P.wDmg, 150, '#f97316', true); rkGlow(tg.x, tg.y, 160, 0.35, WS_FIRE); rkRing(tg.x, tg.y, 20, 170, 0.45, 8, WS_FIRE, 0); kfx({ k: 'wsburn', x: tg.x, y: tg.y, life: 4, r: 70 }); for (let i = 0; i < 10; i++) rfx({ k: 'irsmoke', x: tg.x + rand(-40, 40), y: tg.y + rand(-40, 40), life: rand(0.8, 1.4), s: rand(14, 24), dark: 1 }); game.shake = Math.max(game.shake, 16); addText(tg.x, tg.y - 60, '¡EX-WIFE!', '#fdba74', 20, true, 1); sfx('nuke'); }));
 }
-function wsWMUlt() { P.wsFull = 5 + (P.evoUlt ? 2 : 0); P._wsMt = 0; P.fireCd = 0; rkRing(P.x, P.y, 14, 140, 0.4, 5, WS_TR, 0); banner('¡FUEGO A DISCRECIÓN!', ''); game.shake = Math.max(game.shake, 8); sfx('charge', 0.4); }
+function wsWMUlt() { P.wsFull = 5 + (P.evoUlt ? 2 : 0); P._wsMt = 0; P.fireCd = 0; rkRing(P.x, P.y, 14, 140, 0.4, 5, WS_TR, 0); cutin('¡FUEGO A DISCRECIÓN!', ''); game.shake = Math.max(game.shake, 8); sfx('charge', 0.4); }
 function wsWMTick(dt) {
   if (P.wsFull > 0) {
     P.wsFull = Math.max(0, P.wsFull - dt); P._wsMt = (P._wsMt || 0) - dt;
@@ -119,7 +119,7 @@ function wsSpare() {   // C: Verónica manda una pieza de recambio que cae del c
 }
 function wsVeronica() {   // ulti: la cápsula de Verónica cae en llamas y encierra a los mobs en una jaula hexagonal
   const Q = P, tg = H.aim(240), R = 180, t = 1.1;
-  wsPod(tg.x, tg.y, t, true); banner('¡VERÓNICA!', ''); sfx('wsfall');
+  wsPod(tg.x, tg.y, t, true); cutin('¡VERÓNICA!', ''); sfx('wsfall');
   later(t, () => withPlayer(Q, () => {
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, tg.x, tg.y) < (R + e.r) ** 2) { onHit(e, 300 * P.wDmg, e.x - tg.x, e.y - tg.y, 10); stun(e, 3 + (P.evoUlt ? 1 : 0)); }
     H.zone(tg, R, 0, 3 + (P.evoUlt ? 1 : 0), '#facc15', 0); zones[zones.length - 1].fx = 'wscage';

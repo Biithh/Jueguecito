@@ -139,7 +139,7 @@ function geDash() {
 // ---------------------------------------------------------------- Hoja de dragón (ulti)
 function geUlt() {
   P.geUlt = GE_ULT + (P.geUltEvo ? 2 : 0); P.fireCd = 0;
-  banner('¡RYŪJIN NO KEN WO KURAE!', '¡Que el dragón me ayude a matar!');
+  cutin('¡RYŪJIN NO KEN WO KURAE!', '¡Que el dragón me ayude a matar!');
   rkRing(P.x, P.y, 8, 140, 0.5, 6, GE_G, 5); rkGlow(P.x, P.y, 150, 0.35, GE_G); rkSparks(P.x, P.y, 16, 380, GE_GL);
   game.shake = Math.max(game.shake, 8); sfx('magic'); sfx('sword');
 }

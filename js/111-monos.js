@@ -145,7 +145,7 @@ function mqNinUlt() {
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; rkSmoke(P.x + Math.cos(a) * 26, P.y + Math.sin(a) * 26, rand(16, 24), 0.8, 22); }
   rkRing(P.x, P.y, 14, 150, 0.45, 5, MQ_RED, 0); rkGlow(P.x, P.y, 70, 0.2, MQ_RED);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rfx({ k: 'mqshfx', x: P.x, y: P.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, drag: 0.03, life: 0.4 }); }
-  banner('¡GRAN MAESTRO NINJA!', ''); game.shake = Math.max(game.shake, 6); sfx('mqswish'); sfx('magic');
+  cutin('¡GRAN MAESTRO NINJA!', ''); game.shake = Math.max(game.shake, 6); sfx('mqswish'); sfx('magic');
 }
 function mqNinAir(Q, cx, cy, dt) {   // en la ulti, 8 shurikens giran a su alrededor
   if (!(Q.mqGM > 0)) return; const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, k = Math.min(1, Q.mqGM * 2);
@@ -202,7 +202,7 @@ function mqSniUlt() {
   P.mqElite = 8 + (P.evoUlt ? 2 : 0); P.fireCd = 0;
   const Q = P, drops = P.evoUlt ? 2 : 1;
   for (let i = 0; i < drops; i++) { const a = P.angle + Math.PI + (i - (drops - 1) / 2) * 1.2, x = P.x + Math.cos(a) * 70, y = P.y + Math.sin(a) * 70; rfx({ k: 'mqcrate', x, y, life: 1.4 }); later(1.4, () => withPlayer(Q, () => { kjDust(x, y, 40, 0.7); rkRing(x, y, 8, 60, 0.3, 3, '134,239,172', 0); H.heal(0.25); addText(x, y - 24, '¡SUMINISTROS!', '#86efac', 15, true, 0.9); kfx({ k: 'mqbox', x, y, life: 4 }); })); }
-  rkRing(P.x, P.y, 14, 130, 0.4, 4, MQ_GOLD, 0); banner('¡FRANCOTIRADOR DE ÉLITE!', ''); sfx('magic');
+  rkRing(P.x, P.y, 14, 130, 0.4, 4, MQ_GOLD, 0); cutin('¡FRANCOTIRADOR DE ÉLITE!', ''); sfx('magic');
 }
 function mqSniTick(dt) { if (P.mqElite > 0) P.mqElite = Math.max(0, P.mqElite - dt); }
 function mqSniAir(Q, cx, cy) {   // en la ulti, láser de la mira hacia donde apunta
@@ -237,7 +237,7 @@ function mqGlaiveChain() {   // C: una guja que rebota de mob en mob
   });
   hop(); sfx('boomer');
 }
-function mqBumUlt() { P.mqLord = 8 + (P.evoUlt ? 3 : 0); rkRing(P.x, P.y, 14, 140, 0.45, 5, MQ_GOLD, 0); rkGlow(P.x, P.y, 70, 0.22, MQ_GOLD); banner('¡SEÑOR DE LAS GUJAS!', ''); game.shake = Math.max(game.shake, 6); sfx('mqspin'); }
+function mqBumUlt() { P.mqLord = 8 + (P.evoUlt ? 3 : 0); rkRing(P.x, P.y, 14, 140, 0.45, 5, MQ_GOLD, 0); rkGlow(P.x, P.y, 70, 0.22, MQ_GOLD); cutin('¡SEÑOR DE LAS GUJAS!', ''); game.shake = Math.max(game.shake, 6); sfx('mqspin'); }
 function mqLordPos(Q, i, n) { const a = game.t * 4.5 + i / n * TAU, R = 72 + Math.sin(game.t * 2 + i) * 8; return { x: Q.x + Math.cos(a) * R, y: Q.y + Math.sin(a) * R, a }; }
 function mqBumTick(dt) {
   if (P.mqTurbo > 0) P.mqTurbo = Math.max(0, P.mqTurbo - dt);
@@ -295,7 +295,7 @@ function mqAnnihilate() {   // C: Terror tecnológico — anillos que se cierran
     game.flash = Math.max(game.flash, 0.25); game.shake = Math.max(game.shake, 14); addText(P.x, P.y - 50, '¡ANIQUILACIÓN!', '#fb7185', 20, true, 1); sfx('nuke');
   }));
 }
-function mqSupUlt() { P.mqSun = 8 + (P.evoUlt ? 3 : 0); P._mqRay = 0; rfx({ k: 'mqsunup', x: P.x, y: P.y, life: 0.8 }); rkGlow(P.x, P.y, 160, 0.4, MQ_SUN); rkRing(P.x, P.y, 14, 220, 0.5, 6, MQ_SUN, 0); game.flash = Math.max(game.flash, 0.25); game.shake = Math.max(game.shake, 10); banner('¡AVATAR DEL SOL!', ''); sfx('magic'); sfx('beam', 0.6); }
+function mqSupUlt() { P.mqSun = 8 + (P.evoUlt ? 3 : 0); P._mqRay = 0; rfx({ k: 'mqsunup', x: P.x, y: P.y, life: 0.8 }); rkGlow(P.x, P.y, 160, 0.4, MQ_SUN); rkRing(P.x, P.y, 14, 220, 0.5, 6, MQ_SUN, 0); game.flash = Math.max(game.flash, 0.25); game.shake = Math.max(game.shake, 10); cutin('¡AVATAR DEL SOL!', ''); sfx('magic'); sfx('beam', 0.6); }
 function mqSupTick(dt) {
   if (P.mqPlasma > 0) P.mqPlasma = Math.max(0, P.mqPlasma - dt);
   if (P.mqSun > 0) {

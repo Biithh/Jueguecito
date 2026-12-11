@@ -137,7 +137,7 @@ function pcUlt() {
   }
   if (best) { tx = best.x; ty = best.y; }
   P.pcUlt = PC_ULT; P.pcUX = tx; P.pcUY = ty; P.pcBoom = 0; P.pcSX = P.x; P.pcSY = P.y;
-  banner('¡HELLZONE GRENADE!', 'No tenéis escapatoria');
+  cutin('¡HELLZONE GRENADE!', 'No tenéis escapatoria');
   rkGlow(P.x, P.y, 80, 0.2, PC_K); sfx('charge');
 }
 function pcUltBoom() {

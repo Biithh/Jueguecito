@@ -2327,6 +2327,19 @@ Notas (1.ª pasada, propia): MonsterVerse 7,5 · Shin 7 · −1.0 7,5. Faltan ro
 hongo nuclear propio en la macroexplosión, y online: **el estilo de los demás jugadores se toma del navegador del
 anfitrión** (no se envía por red).
 
+### Rótulos de ulti y habilidad («cut-ins», `129-rotulos.js`) — 11-12-2026
+Pedido: que las frases que salen al lanzar la ulti o una habilidad sean más inmersivas, como el rótulo de la ulti de Joker.
+- Antes: texto plano de 42 px con contorno negro, del color del personaje, 2,6 s en el centro. Nota: **4**.
+- Ahora: `cutin(texto, sub)` dibuja un rótulo de 2,1 s con entrada, espera y salida, con la ficha del personaje dentro y su
+  nombre, en uno de 8 estilos según el origen del personaje (`RO_STYLE`): anime, cómic, terminal, retro pixelado, dibujos
+  animados, círculo mágico, título de película y Persona 5 (Joker). Los avisos del juego (oleadas, jefes, mapas) siguen con
+  `banner()`. Se adapta a móvil (escala y no tapa el HUD de arriba). GIF: `progreso/rotulos.gif`.
+- Notas propias por estilo (1.ª ronda): anime 8, cómic 8,5, terminal 8,5, retro 8, dibujos 8, mágico 8, cine 8,5, Persona 8,5.
+- Puntos débiles: en el estilo anime algunas fichas vistas desde arriba se leen solo como pelo (Goku); el retro se ve
+  pixelado pero el texto pasa por el suavizado del navegador; los estilos son por familia, no uno propio por personaje;
+  en fuentes de Linux sin Impact la letra cae a una genérica (en Windows sale Impact).
+- Falta: revisión del usuario.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|

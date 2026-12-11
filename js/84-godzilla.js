@@ -119,7 +119,7 @@ function gzTick(dt) {
 function gzEvolve(f) {
   P.gzForm = f; P.hurtCd = Math.max(P.hurtCd, 1);
   const names = ['', '', 'Segunda forma: se pone de pie', 'Tercera forma: casi indestructible', 'Cuarta forma: la cola se abre'];
-  banner('¡EVOLUCIÓN!', names[f]); game.shake = Math.max(game.shake, 14); game.flash = Math.max(game.flash, 0.2);
+  cutin('¡EVOLUCIÓN!', names[f]); game.shake = Math.max(game.shake, 14); game.flash = Math.max(game.flash, 0.2);
   rkGlow(P.x, P.y, 160, 0.5, f >= 3 ? '239,68,68' : '248,113,113'); rkRing(P.x, P.y, P.r, 170, 0.6, 10, '127,29,29', 0);
   for (let i = 0; i < 16; i++) { const a = i * TAU / 16; rkChunk(P.x, P.y, a, rand(120, 260), i % 2 ? '#7a3b2e' : '#3b1d17'); }   // se le cae la piel vieja
   for (let i = 0; i < 10; i++) kjDust(P.x + rand(-30, 30), P.y + rand(-30, 30), 36, 1.4);
@@ -185,18 +185,18 @@ function gzUltAgain() {   // Q durante la ulti del Godzilla del MonsterVerse: pu
   P.gzPulse--; const R = 420 * (1 + (P.gzPulseR || 0));
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) continue; const k = 1 - d / (R * 1.4); later(d / R * 0.9, () => { if (e.dead) return; damageEnemy(e, 180 * P.wDmg * Math.max(0.4, k)); if (e.type !== 'jefe') { e.x += dx / d * 120; e.y += dy / d * 120; } stun(e, 0.8); }); }   // la onda llega a cada uno cuando pasa
   rfx({ k: 'gzpulse', x: P.x, y: P.y, R, life: 1.4 }); rkGlow(P.x, P.y, 200, 0.5, GZ_FIRE); game.flash = Math.max(game.flash, 0.35); game.shake = Math.max(game.shake, 20);
-  banner('¡PULSO NUCLEAR!', ''); sfx('nuke'); return true;
+  cutin('¡PULSO NUCLEAR!', ''); sfx('nuke'); return true;
 }
 function gzUlt() {   // devuelve true si la ulti es propia de un estilo; si no, sigue la explosión atómica de siempre
   const s = gzOf(P);
   if (GZ_X[s] && GZ_X[s].ult) { GZ_X[s].ult(); return true; }
-  if (s === 'shin' && (P.gzForm || 1) >= 3) { P.gzDorsal = 5 + (P.gzDorsalLong || 0) + (P.gzDorsalBoost ? 2 : 0); P.gzDorsalT = 0; P.breath = null; game.shake = Math.max(game.shake, 12); banner('¡RAYOS DORSALES!', ''); sfx('beam', 5); return true; }
+  if (s === 'shin' && (P.gzForm || 1) >= 3) { P.gzDorsal = 5 + (P.gzDorsalLong || 0) + (P.gzDorsalBoost ? 2 : 0); P.gzDorsalT = 0; P.breath = null; game.shake = Math.max(game.shake, 12); cutin('¡RAYOS DORSALES!', ''); sfx('beam', 5); return true; }
   if (s === 'shin') { gzGillsUlt(); return true; }
   if (s === 'm1') { gzRegenUlt(); return true; }
   P.gzPulse = 1 + (P.gzPulses || 0); const Q = P; later(0.05, () => { Q.redMode += Q.gzFireLong || 0; }); return false;   // MonsterVerse: explosión atómica + modo fuego (y luego el pulso)
 }
 function gzGillsUlt() {   // Shin 1.ª y 2.ª: erupción de las branquias en 3 oleadas; deja charcos de sangre que queman y frenan
-  banner('¡ERUPCIÓN DE BRANQUIAS!', ''); P.gzPools = [];
+  cutin('¡ERUPCIÓN DE BRANQUIAS!', ''); P.gzPools = [];
   for (let w = 0; w < 3; w++) later(w * 0.45, () => {
     const R = 140 + w * 70; coneHit(R, TAU, 45 * P.wDmg, 60, false).forEach(e => { applyDot(e, 14 * P.wDmg, 4, '#b91c1c'); e.slow = Math.max(e.slow || 0, 0.5); });
     for (let k = 0; k < 6; k++) { const a = Math.random() * TAU, d = rand(R * 0.4, R), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; P.gzPools.push({ x, y, r: rand(36, 54), t: 6 }); kfx({ k: 'gzpool', x, y, r: 0, rr: rand(36, 54), life: 6, seed: Math.random() * 9 }); }
@@ -212,7 +212,7 @@ function gzPoolsTick(dt) {
   for (const q of P.gzPools) for (const e of enemies) if (!e.dead && d2(e.x, e.y, q.x, q.y) < (q.r + e.r) ** 2) { damageEnemy(e, 10 * P.wDmg); e.slow = Math.max(e.slow || 0, 0.4); }
 }
 function gzRegenUlt() {   // Minus One: regeneración celular (la carne burbujea y vuelve a crecer)
-  banner('¡REGENERACIÓN CELULAR!', ''); P.hp = P.maxHp; P.gzBurn = 0; P.gzRegen = 8; if (P.gzShieldUlt) P.shield = Math.max(P.shield || 0, 3);
+  cutin('¡REGENERACIÓN CELULAR!', ''); P.hp = P.maxHp; P.gzBurn = 0; P.gzRegen = 8; if (P.gzShieldUlt) P.shield = Math.max(P.shield || 0, 3);
   coneHit(230, TAU, 70 * P.wDmg, 140, true).forEach(e => stun(e, 0.8));
   rkRing(P.x, P.y, P.r, 230, 0.55, 12, GZ_ICE, 0); rkGlow(P.x, P.y, 150, 0.4, '244,114,182'); game.shake = Math.max(game.shake, 12);
   for (let i = 0; i < 18; i++) { const o = rfx({ k: 'gzcell', o: P, a: Math.random() * TAU, d: rand(6, 20), s: rand(3, 7), life: rand(0.8, 1.4) }); o.t = -rand(0, 0.6); }

@@ -103,7 +103,7 @@ function lfG2Ult() {   // Red Hawk: el brazo se prende y suelta un puñetazo de 
     slashes.push({ x: P.x, y: P.y, ang: a, arc: 0.6, range: R, t: 0, life: 0.6, style: 'stretch', flip: 1, follow: true, big: 3.2 });
     rfx({ k: 'lfhawk', x: P.x, y: P.y, a, L: R, life: 0.9 });
     for (let i = 1; i <= 9; i++) { const d = i * R / 9, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; later(i * 0.03, () => { rkGlow(x, y, 46, 0.25, LF_FIRE); kfx({ k: 'lfburn', x, y, life: 3, r: 34 }); for (let k = 0; k < 2; k++) rfx({ k: 'gzember', x: x + rand(-14, 14), y: y + rand(-14, 14), vx: rand(-30, 30), vy: rand(-80, -20), drag: 0.4, life: rand(0.5, 0.9) }); }); }
-    game.shake = Math.max(game.shake, 20); game.flash = Math.max(game.flash, 0.15); banner('¡RED HAWK!', ''); sfx('punch'); sfx('boom');
+    game.shake = Math.max(game.shake, 20); game.flash = Math.max(game.flash, 0.15); cutin('¡RED HAWK!', ''); sfx('punch'); sfx('boom');
   }));
 }
 function lfG2Tick(dt) { if (P.lfGat > 0) lfGatTick(dt, LF_G2, false); }
@@ -139,7 +139,7 @@ function lfGigantAxe() {   // C: pierna gigante que cae desde arriba
   }));
 }
 function lfG3Ult() {   // Elephant Gatling: lluvia de puños gigantes negros
-  const Q = P, t = 0.4; P.lfLock = t; lfInflate(P, LF_HAKI, 1.3, t); banner('¡ELEPHANT GATLING!', '');
+  const Q = P, t = 0.4; P.lfLock = t; lfInflate(P, LF_HAKI, 1.3, t); cutin('¡ELEPHANT GATLING!', '');
   for (let i = 0; i < 12; i++) later(t + i * 0.13, () => withPlayer(Q, () => {
     const a = P.angle + rand(-0.4, 0.4), d = rand(140, 380), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
     rfx({ k: 'lfgiant', x: P.x, y: P.y, a, L: d, life: 0.32, s: 26, col: LF_HAKI });
@@ -172,7 +172,7 @@ function lfG4Ult() {   // King Kong Gun: el brazo se hincha hasta ser enorme y s
     const p = lfTip(R * 0.8);
     later(0.15, () => { rkRing(p.x, p.y, 30, 260, 0.6, 10, '255,90,90', 0); rkRing(P.x, P.y, 20, 200, 0.5, 6, LF_W, 0); kjDust(p.x, p.y, 160, 1.2); kfx({ k: 'lfcrater', x: p.x, y: p.y, life: 5, r: 110 }); for (let i = 0; i < 14; i++) rkChunk(p.x, p.y, rand(0, TAU), rand(160, 340), '#44403c'); });
     for (const e of hits) skImpact(e.x, e.y, 1.3, '255,120,120', 0);
-    game.shake = Math.max(game.shake, 24); game.flash = Math.max(game.flash, 0.2); banner('¡KING KONG GUN!', ''); sfx('punch'); sfx('nuke');
+    game.shake = Math.max(game.shake, 24); game.flash = Math.max(game.flash, 0.2); cutin('¡KING KONG GUN!', ''); sfx('punch'); sfx('nuke');
   }));
 }
 function lfG4Ground(Q, cx, cy) {   // bota sin parar: la sombra se estira y encoge y suelta polvo al tocar el suelo
@@ -206,7 +206,7 @@ function lfGrabBolt() {   // C: agarra un rayo y lo lanza en línea
 }
 function lfG5Ult() {   // Bajrang Gun: un puño descomunal baja del cielo
   const Q = P, tg = H.aim(260), R = 230, t = 1.0;
-  rfx({ k: 'lfbajrang', x: tg.x, y: tg.y, R, life: t + 0.5, t0: t, a: P.angle }); banner('¡BAJRANG GUN!', ''); sfx('lfdrum');
+  rfx({ k: 'lfbajrang', x: tg.x, y: tg.y, R, life: t + 0.5, t0: t, a: P.angle }); cutin('¡BAJRANG GUN!', ''); sfx('lfdrum');
   later(t, () => withPlayer(Q, () => {
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, tg.x, tg.y) < (R + e.r) ** 2) { onHit(e, 650 * P.wDmg, e.x - tg.x, e.y - tg.y, 60); if (!e.dead) rfx({ k: 'lfsquash', x: e.x, y: e.y, o: e, life: 0.6 }); }
     kfx({ k: 'lfcrater', x: tg.x, y: tg.y, life: 6, r: R * 0.75 }); kjDust(tg.x, tg.y, R * 1.2, 1.3); rkRing(tg.x, tg.y, 30, R * 1.5, 0.6, 10, LF_W, 0); rkGlow(tg.x, tg.y, R, 0.3, LF_W);

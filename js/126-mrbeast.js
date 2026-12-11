@@ -121,7 +121,7 @@ function mbFeast() {
 // ---------------------------------------------------------------- Regalo de un millón (ulti)
 function mbUlt() {
   P.mbUlt = MB_ULT; P.mbUX = P.x; P.mbUY = P.y; P.mbTick = 0;
-  banner('¡REGALAMOS UN MILLÓN!', 'Regalo de un millón');
+  cutin('¡REGALAMOS UN MILLÓN!', 'Regalo de un millón');
   rkRing(P.x, P.y, 10, MB_UR, 0.6, 6, '250,204,21', 5); rkGlow(P.x, P.y, 180, 0.3, '250,204,21');
   game.shake = Math.max(game.shake, 7); sfx('coin'); sfx('ult');
 }

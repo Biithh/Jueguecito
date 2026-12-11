@@ -107,7 +107,7 @@ function rlStaff() {
 function rlUlt() {
   const n = P.rlDouble ? 10 : 5, Q = P;
   P.rlFlush = 1.6 + n * 0.14;   // tiempo que dura el abanico (se ve en todos los clientes)
-  banner('¡ROYAL FLUSH!', '10 · J · Q · K · A de corazones');
+  cutin('¡ROYAL FLUSH!', '10 · J · Q · K · A de corazones');
   game.shake = Math.max(game.shake, 6); sfx('magic');
   for (let i = 0; i < n; i++) later(0.75 + i * 0.14, () => withPlayer(Q, () => {
     const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 700 * 700).sort((a, b) => b.hp - a.hp);

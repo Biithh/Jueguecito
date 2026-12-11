@@ -128,7 +128,7 @@ function ddMissiles() {
 // ---------------------------------------------------------------- Hechicero supremo (ulti)
 function ddUlt() {
   P.ddUlt = DD_ULT; P.ddUX = P.x; P.ddUY = P.y; P.hurtCd = Math.max(P.hurtCd || 0, 0.8);
-  banner('¡ARRODILLAOS ANTE DOOM!', 'Hechicero supremo');
+  cutin('¡ARRODILLAOS ANTE DOOM!', 'Hechicero supremo');
   rkRing(P.x, P.y, 10, DD_UR, 0.6, 6, DD_G, 6); rkGlow(P.x, P.y, 200, 0.35, DD_G); rkSparks(P.x, P.y, 20, 420, DD_GL);
   game.shake = Math.max(game.shake, 9); game.flash = Math.max(game.flash || 0, 0.2); sfx('magic'); sfx('charge');
   const Q = P, n = Math.round((DD_ULT - 0.6) / 0.16);

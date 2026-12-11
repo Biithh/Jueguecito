@@ -364,7 +364,7 @@ function netSnapshot(g, F) {
   const moving = z => z.follow || z.vx || z.type === 'tornado';
   return {
     k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
-    bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2)] : null,
+    bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2), game.bannerWho || '', game.bannerPi || 0] : null,
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
@@ -516,7 +516,7 @@ function netApply(sn) {
   else if (net.clk - est > 0.2) net.clk = est;                 // el anfitrión se ha parado o va lento: se corrige ya
   else net.clk += (est - net.clk) * 0.2;
   game.lobby = !!sn.lb; net.hostMap = sn.lm; game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
-  if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; } else game.banner = 0;
+  if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; game.bannerWho = sn.bn[3] || ''; game.bannerPi = sn.bn[4] || 0; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
   if (sn.mev) { const M = sn.mev; game.power = M.pw; game.cheer = M.ch; game.night = M.ng || 0; game.ecl = M.ec || 0; game.gateF = M.gf || 0;
     game.trex = M.tr ? { x: M.tr[0], y: M.tr[1], ang: M.tr[2], step: M.tr[3], bite: M.tr[4], roar: M.tr[5], tgt: M.tr[6] >= 0 ? players.find(q => q.idx === M.tr[6]) : null } : null;

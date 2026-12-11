@@ -103,7 +103,7 @@ function finishSlot() {
   if (prize !== 'jackpot') addText(P.x, P.y - 78, info.label, info.color, 18, true, 1.4);
   if (prize === 'jackpot') {
     P.jackpot = 60; heal(P.maxHp);
-    banner('¡¡JACKPOT!!', 'Técnica inversa automática · 1 minuto inmortal, el doble de rápido atacando y un 50 % más rápido');
+    cutin('¡¡JACKPOT!!', 'Técnica inversa automática · 1 minuto inmortal, el doble de rápido atacando y un 50 % más rápido');
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#facc15' });
     burst(P.x, P.y, '#facc15', 60, 420, 5);
     game.flash = Math.max(game.flash, 0.2); game.shake = Math.max(game.shake, 10);
@@ -161,12 +161,12 @@ function mechSelfDestruct() {
     game.shake = 24; game.flash = Math.max(game.flash, 0.25);
     sfx('nuke');
   });
-  banner('¡AUTODESTRUCCIÓN!', 'Carga la ulti para pedir otro mecha');
+  cutin('¡AUTODESTRUCCIÓN!', 'Carga la ulti para pedir otro mecha');
 }
 function mechCall() {
   P.mechDrop = { t: 1, total: 1 };
   markers.push({ x: P.x, y: P.y, t: 0, life: 1, r: 120, color: '#ec4899', mechcall: true, follow: true });
-  banner('¡LLAMAR AL MECHA!', '');
+  cutin('¡LLAMAR AL MECHA!', '');
   sfx('meteor');
 }
 function mechLand() {
@@ -626,7 +626,7 @@ function tuskAct() { const k = (P.tuskKills || 0) * (P.actFast || 1) * (synHas(P
 function tuskKill() {
   P.tuskKills = (P.tuskKills || 0) + 1; const a = tuskAct();
   if (a > (P.act || 1)) {
-    P.act = a; banner(`¡Tusk ACT ${a}!`, ['', '', 'Las uñas dejan agujeros que persiguen', 'Puedes dispararte a través del agujero', 'Rotación infinita desbloqueada'][a]);
+    P.act = a; cutin(`¡Tusk ACT ${a}!`, ['', '', 'Las uñas dejan agujeros que persiguen', 'Puedes dispararte a través del agujero', 'Rotación infinita desbloqueada'][a]);
     game.flash = 0.12; sfx('jackpot');   // la espiral del acto la dibuja 90-tusk.js
   }
 }
@@ -664,9 +664,9 @@ function tuskUlt() {
   const act = P.act || 1;
   if (act < 4) {
     bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 700, 130 * P.wDmg * (1 + act * 0.15), { life: 1.6, hitsLeft: 999, r: 18, color: '#fde047', knock: 40, style: 'tnail', gold: 1, tusk: act >= 2 ? act : 0, endBoom: { r: 140, dmg: 120 } });
-    banner('¡Rotación dorada!', ''); game.shake = 10; sfx('beam', 0.6);
+    cutin('¡Rotación dorada!', ''); game.shake = 10; sfx('beam', 0.6);
   } else {
-    P.inf4 = 6; P.oraT = 0; banner('¡TUSK ACT 4!', 'Rotación infinita'); game.flash = 0.2; game.shake = 16;
+    P.inf4 = 6; P.oraT = 0; cutin('¡TUSK ACT 4!', 'Rotación infinita'); game.flash = 0.2; game.shake = 16;
     bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 560, 220 * P.wDmg, { life: 6, hitsLeft: 9999, r: 14, color: '#fde047', knock: 30, style: 'tnail', gold: 1, infinite: 1, homing: 9, tusk: 4 });
     sfx('nuke'); sfx('jackpot');   // las espirales doradas las dibuja 90-tusk.js
   }
@@ -802,7 +802,7 @@ function impostorVent() {
 function impostorSabotage() {
   const dur = 8 + (P.sabLong || 0); P.sabotage = dur; H.buff('Spd', dur);
   for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 750 * 750 && Math.random() < 0.7) { e.charm = dur; e.charmO = P; e.charmTick = 0; }
-  banner('¡SABOTAJE!', 'Apagón: los enemigos se atacan entre ellos'); game.flash = 0.3; sfx('nuke');
+  cutin('¡SABOTAJE!', 'Apagón: los enemigos se atacan entre ellos'); game.flash = 0.3; sfx('nuke');
 }
 function impostorTick(dt) {
   if (P.sabotage > 0) P.sabotage -= dt;
@@ -837,7 +837,7 @@ function isaacTick(dt) {
 function momFoot() {
   const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 700 * 700).sort(() => Math.random() - 0.5);
   for (let k = 0; k < 4; k++) { const e = list[k], a = Math.random() * TAU, x = e ? e.x : P.x + Math.cos(a) * 250, y = e ? e.y : P.y + Math.sin(a) * 250; zones.push({ type: 'mfoot', x, y, r: 125, t: 0, life: 1.3 + k * 0.4, delay: k * 0.4, hit: false }); }
-  banner('¡MAMÁ!', ''); sfx('whistle');
+  cutin('¡MAMÁ!', ''); sfx('whistle');
 }
 // ---- Thanos: las 6 gemas repartidas por el mapa
 const STONES = {
@@ -909,7 +909,7 @@ function thanosBeam() {   // la habilidad depende de la gema activa
 function thanosSnap() {
   const n = (P.stones || []).length; thSnapFx(n);
   if (n >= 6) {
-    banner('*chasquido*', 'Perfectamente equilibrado, como todo debería estar'); game.flash = 0.8; sfx('nuke');
+    cutin('*chasquido*', 'Perfectamente equilibrado, como todo debería estar'); game.flash = 0.8; sfx('nuke');
     for (const e of enemies) {
       if (e.dead || e.dummy) continue;
       if (e.type === 'jefe') { damageEnemy(e, e.maxHp * 0.25, true); continue; }
@@ -964,5 +964,5 @@ function gyroAbility() {
 }
 function gyroUlt() {
   bulletOut(P.x + Math.cos(P.angle) * 30, P.y + Math.sin(P.angle) * 30, P.angle, 240, 140 * P.wDmg, { life: 4, hitsLeft: 9999, r: 42, color: '#facc15', knock: 50, style: 'bbreak', slow: 3, spinHit: 1, endBoom: { r: 220, dmg: 260 } });
-  banner('¡Ball Breaker!', 'Rotación del rectángulo áureo'); game.shake = 12; sfx('nuke');
+  cutin('¡Ball Breaker!', 'Rotación del rectángulo áureo'); game.shake = 12; sfx('nuke');
 }

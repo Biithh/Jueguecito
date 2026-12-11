@@ -117,7 +117,7 @@ function bkUlt() {
   for (let k = 0; k < 40 && (obstacleAt(tx, ty) || losBlocked(P.x, P.y, tx, ty)); k++) { tx -= Math.cos(a) * 10; ty -= Math.sin(a) * 10; }
   P.bkUlt = BK_ULT; P.bkSX = P.x; P.bkSY = P.y; P.bkTX = clamp(tx, P.r, WORLD.w - P.r); P.bkTY = clamp(ty, P.r, WORLD.h - P.r); P.bkHit = 0; P.bkTr = 0;
   P.hurtCd = Math.max(P.hurtCd || 0, BK_ULT + 0.3);
-  banner('¡MUEREEEE!', 'Howitzer Impact');
+  cutin('¡MUEREEEE!', 'Howitzer Impact');
   bkBoom(P.x, P.y, 46, false); kjDust(P.x, P.y, 26, 0.8); game.shake = Math.max(game.shake, 6); sfx('dash'); sfx('boom');
 }
 function bkUltImpact() {

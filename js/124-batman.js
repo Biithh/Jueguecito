@@ -101,7 +101,7 @@ function bmUlt() {
   P.ultBuff = { id: 'night', t: 6 };
   for (const e of enemies) if (!e.dead && onScreen(e, 80)) stun(e, 2.5);
   P.bmWing = BM_WING_T; P.bmWA = P.angle; P.bmWX = P.x; P.bmWY = P.y;
-  banner('NOCHE CERRADA', '¡El Batwing!');
+  cutin('NOCHE CERRADA', '¡El Batwing!');
   const N = 14;
   for (let i = 0; i < N; i++) later(0.2 + i * (2.5 / N), () => withPlayer(Q, () => {
     const el = BM_WING_T - Math.max(0, P.bmWing), [wx, wy] = bmWingPos(P, Math.min(2.85, 0.2 + i * (2.5 / N)));
@@ -216,7 +216,7 @@ function bbCloak() { P.stealth = Math.max(P.stealth || 0, 3.5); P.bbCloak = 3.5;
 const BB_AIR_T = 4.5;
 function bbUlt() {   // Ataque aéreo: sube al cielo de Neo-Gotham y suelta bat-bombas; al final cae en picado
   const Q = P; P.bbAir = BB_AIR_T + (P.evoUlt ? 1 : 0); P.hurtCd = Math.max(P.hurtCd || 0, P.bbAir);
-  banner('¡ATAQUE AÉREO!', 'Neo-Gotham, 2039');
+  cutin('¡ATAQUE AÉREO!', 'Neo-Gotham, 2039');
   rkRing(P.x, P.y, 8, 120, 0.4, 5, BB_R, 0); kjDust(P.x, P.y, 16, 0.6); game.shake = Math.max(game.shake, 6); sfx('dash');
   const n = Math.round(P.bbAir / 0.28);
   for (let i = 1; i < n; i++) later(i * 0.28, () => withPlayer(Q, () => {

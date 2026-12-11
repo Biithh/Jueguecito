@@ -63,7 +63,7 @@ function gqUltUlt() {   // Catástrofe roja: ola de polvo rojo + cristales de Ar
   for (let i = 0; i < 16; i++) { const e = tg[i], a = Math.random() * TAU, d = rand(90, R * 0.85), px = e ? e.x : x0 + Math.cos(a) * d, py = e ? e.y : y0 + Math.sin(a) * d; gqCrystal(px, py, 90 * P.wDmg * k, 1.5, 0.3 + Math.hypot(px - x0, py - y0) / R * 1.5, rand(26, 34)); }
   later(1.2, () => H.zone({ x: x0, y: y0 }, R * 0.55, 15, 6, '#ef4444', 0.4));
   if (P.evoUlt) { H.heal(0.25); H.shield(2); }
-  banner('¡CATÁSTROFE ROJA!', ''); sfx('nuke');
+  cutin('¡CATÁSTROFE ROJA!', ''); sfx('nuke');
 }
 function gqUltTick(dt) {
   const b = P.breath;
@@ -116,7 +116,7 @@ function gqEarthTick(dt) {
 }
 function gqEarthShield() { P.gqShield = 4 + (P.gqShieldLong || 0); rkRing(P.x, P.y, 20, 100, 0.4, 5, GQ_CYAN, 0); rkGlow(P.x, P.y, 70, 0.2, GQ_CYAN); sfx('zap'); sfx('magic'); }
 function gqEarthUlt() {   // Pulso electromagnético: las placas se cargan y suelta una onda eléctrica; después, sobrecalentado
-  banner('¡PULSO ELECTROMAGNÉTICO!', ''); P.gqEmp = 0.7; game.shake = Math.max(game.shake, 6); rkRing(P.x, P.y, 160, 20, 0.7, 4, GQ_CYAN, 0); sfx('charge', 0.7);
+  cutin('¡PULSO ELECTROMAGNÉTICO!', ''); P.gqEmp = 0.7; game.shake = Math.max(game.shake, 6); rkRing(P.x, P.y, 160, 20, 0.7, 4, GQ_CYAN, 0); sfx('charge', 0.7);
   later(0.7, () => {
     const R = 620; rfx({ k: 'gqemp', x: P.x, y: P.y, R, life: 1.7 }); rkGlow(P.x, P.y, 180, 0.45, GQ_CYAN); game.flash = Math.max(game.flash, 0.35); game.shake = Math.max(game.shake, 20);
     for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - P.x, e.y - P.y); if (d > R + e.r) continue; const ex = e.x, ey = e.y; later(d / R * 1.2, () => { if (e.dead) return; damageEnemy(e, 120 * P.wDmg); stun(e, 2); rkBolt(ex, ey - 20, ex + rand(-10, 10), ey + 10, 0.2, GQ_CYAN); }); }

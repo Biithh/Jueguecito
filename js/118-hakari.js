@@ -85,7 +85,7 @@ function hqDomain(life) {
   zones.push({ type: 'evoz', x: P.x, y: P.y, r: 330, t: 0, life, tick: 0, dps: 0, col: '#facc15', follow: true, fx: 'hqdom', seed: Math.random() * 100 });
   game.flash = Math.max(game.flash || 0, 0.12); game.shake = Math.max(game.shake, 8);
   rkRing(P.x, P.y, P.r, 330, 0.5, 6, HQ_G, 0); rkRing(P.x, P.y, P.r, 300, 0.4, 3, HQ_PK, 0);
-  banner('Expansión de dominio', '坐殺博徒 · Idle Death Gamble');
+  cutin('Expansión de dominio', '坐殺博徒 · Idle Death Gamble');
 }
 function hqPins() {   // clavos del tablero de pachinko (sprite pre-dibujado)
   return skSpr('hqpins', 160, (g, S) => {

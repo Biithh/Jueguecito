@@ -153,7 +153,7 @@ function hurt(dmg) {
   if (P.c.id === 'omni' && P.alien >= 0) { const A = ALIENS[P.alien]; if (A.dodge && Math.random() < A.dodge) { addText(P.x, P.y - 30, '¡Fallo!', '#e5e7eb', 13, true, 0.5); P.hurtCd = 0.4; return; } dmg *= A.def; }
   if (P.c.id === 'verde') P.ira = Math.min(100, (P.ira || 0) + dmg * 1.5 * (P.iraFast || 1));
   if (P.c.id === 'sonrisa') { if (P.trueForm > 0) dmg *= 0.5; else P.grin = Math.max(0, (P.grin || 0) - 0.5); }
-  if (P.c.id === 'garras' && P.secondLife && P.hp - dmg <= 0) { P.secondLife = false; P.hp = P.maxHp * 0.5; P.hurtCd = 2; banner('¡Factor curativo!', 'Te levantas otra vez'); return; }
+  if (P.c.id === 'garras' && P.secondLife && P.hp - dmg <= 0) { P.secondLife = false; P.hp = P.maxHp * 0.5; P.hurtCd = 2; cutin('¡Factor curativo!', 'Te levantas otra vez'); return; }
   if (P.c.id === 'remolino' && P.masks > 0) { P.masks--; P.hurtCd = 1; addText(P.x, P.y - 34, '¡La máscara te protege!', '#fde047', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fde047' }); sfx('wall'); return; }
   if (P.acidBlood > 0) {   // sangre corrosiva: salpica ácido a los cercanos
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 120 * 120) { damageEnemy(e, 25 * P.acidBlood * P.wDmg); applyDot(e, 10 * P.acidBlood, 3, '#a3e635'); }
@@ -445,7 +445,7 @@ function startEvent() {
     banner('¡Cofre custodiado!', 'Derrota al guardián y llévate una mejora gratis');
   }
 }
-function banner(text, sub) { game.bannerText = text; game.bannerSub = sub || ''; game.banner = 2.6; }
+function banner(text, sub) { game.bannerText = text; game.bannerSub = sub || ''; game.banner = 2.6; game.bannerWho = ''; }   // avisos del juego; los de personaje son cutin() (129-rotulos.js)
 function startRest(len, text) {
   game.phase = 'rest';
   game.phaseT = len;

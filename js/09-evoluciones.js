@@ -69,7 +69,7 @@ const EVO = {
     ult: ['Pelea de jefes', 'El gran final hace caer 6 explosiones de tinta.', () => H.rain(6, 110, 100, '#93c5fd')] },
   centella: { sec: ['Spin dash', 4, 'Se hace bola y rueda a toda velocidad hacia donde apuntas arrollando a todos.', () => { P.rush = { t: 0.55, total: 0.55, hitT: new Map(), dmg: 50, color: '#60a5fa', speed: 980, ball: true }; sfx('dash'); }],
     ab: ['Anillos', 'La embestida cargada te cura un 10 %.', () => H.heal(0.1)],
-    ult: ['Súper forma dorada', 'Te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); banner('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, 'alt'] },
+    ult: ['Súper forma dorada', 'Te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); cutin('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, 'alt'] },
   caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => chDiveCast()],
     ab: ['Alma sombría', 'El alma vengativa sale con un tajo de sombra que atraviesa todo.', () => H.volley(1, 90, '#1e293b', 'swordbeam', 0, 800, { hitsLeft: 99, r: 14 })],
     ult: ['Arte del aguijón', 'La danza de espadas suelta 12 tajos en todas direcciones.', () => H.ring(12, 45, '#f8fafc', 'swordbeam')] },
@@ -650,7 +650,7 @@ function returnByDeath() {   // Subaru: vuelve atrás en vez de morir
   const auto = !(P.parryT > 0), g2 = P.rbdGain || 0.15;
   P.parryT = 0; if (auto) P.rbdCd = 75;
   P.rbd = (P.rbd || 0) + 1; P.maxHp = Math.round(P.maxHp * (1 + g2)); P.hp = P.maxHp; P.wDmg += g2; P.shield = Math.max(P.shield || 0, 2); P.hurtCd = 1.5;
-  banner('¡REGRESO POR MUERTE!', `Vuelves más fuerte (${P.rbd}ª vez)`); game.flash = 0.5; game.rbdFx = 1.2; game.shake = Math.max(game.shake, 10);
+  cutin('¡REGRESO POR MUERTE!', `Vuelves más fuerte (${P.rbd}ª vez)`); game.flash = 0.5; game.rbdFx = 1.2; game.shake = Math.max(game.shake, 10);
   zones.push({ type: 'rbdfx', x: P.x, y: P.y, r: 200, t: 0, life: 1.2, follow: true });
   if (P.witchScent) for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 500 * 500) e.scared = 4;
   sfx('ult', 'subaru');
@@ -773,7 +773,7 @@ function psyBurst(dur) {
   rings.push({ x: P.x, y: P.y, r: 0, max: R * 0.7, t: 0, life: 0.6, color: '#a855f7' });
   burst(P.x, P.y, '#c084fc', 60, 600, 6);
   game.shake = 22; game.flash = Math.max(game.flash, 0.3);
-  banner('¡100 %!', 'La emoción se desborda');
+  cutin('¡100 %!', 'La emoción se desborda');
   sfx('nuke');
 }
 // Visor con la legendaria: rayo continuo mientras se mantiene el clic
@@ -835,7 +835,7 @@ function busterBig(f) {
 }
 function gainMask() {
   P.masks = (P.masks || 0) + 1;
-  if (P.masks >= 3 && !(P.aku > 0)) { P.aku = 6 * (P.maskFast || 1); P.masks = 1; banner('¡MÁSCARA DE TRES PLUMAS!', '¡Invencible!'); sfx('jackpot'); }
+  if (P.masks >= 3 && !(P.aku > 0)) { P.aku = 6 * (P.maskFast || 1); P.masks = 1; cutin('¡MÁSCARA DE TRES PLUMAS!', '¡Invencible!'); sfx('jackpot'); }
   else { addText(P.x, P.y - 50, '¡Máscara!', '#fde047', 16, true, 0.9); sfx('coin'); }
 }
 // ---- Omnichico: reloj con 9 alienígenas
@@ -1388,7 +1388,7 @@ function openDomain(kind, life) {
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < R * R) e.inShell = sid;   // los que pilla al lanzarlo se quedan dentro
   z.ins = new Set(players.filter(Q => !Q.dead && d2(Q.x, Q.y, z.x, z.y) < R * R));
   zones.push(z); P.domCast = DOMAIN_GROW;
-  banner('¡EXPANSIÓN DE DOMINIO!', kind === 'shrine' ? 'Santuario malévolo' : kind === 'frames' ? 'Palacio de los fotogramas' : 'Vacío sin límites');
+  cutin('¡EXPANSIÓN DE DOMINIO!', kind === 'shrine' ? 'Santuario malévolo' : kind === 'frames' ? 'Palacio de los fotogramas' : 'Vacío sin límites');
   game.flash = Math.max(game.flash, 0.2); game.shake = Math.max(game.shake, 12);
   sfx('ult', kind === 'shrine' ? 'boxeador' : 'sombra');
 }
