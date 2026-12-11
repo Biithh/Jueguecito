@@ -1,6 +1,7 @@
 'use strict';
 // =============================================================== Hermano: Aoi Todo (Jujutsu Kaisen)
-// Puñetazos brutales que comprimen el aire; la palmada es su técnica Boogie Woogie: las manos chocan con un «¡PLAS!»,
+// Puñetazos brutales que comprimen el aire; la palmada es su técnica Boogie Woogie, instantánea y de energía maldita azul:
+// las manos chocan con un «¡PLAS!»,
 // Todo y su objetivo se cambian de sitio en el acto (destello que se cierra en un sitio y se abre en el otro, dos arcos
 // que se cruzan y la silueta de Todo que se queda un instante donde estaba). En la ulti, «Mejor amigo», aparece su
 // hermano imaginario (Itadori, pelo rosa y capucha roja) peleando a su lado, y la pantalla se tiñe del recuerdo inventado:
@@ -8,6 +9,7 @@
 // Q.bestFriend), así que el invitado ve lo mismo. Prefijo `ao`.
 
 const AO_GOLD = '253,224,71', AO_W = '255,255,255', AO_RED = '220,38,38', AO_PINK = '249,168,212';
+const AO_CE = '56,189,248', AO_CE2 = '37,99,235', AO_CEW = '186,230,253';   // energía maldita: azul cielo, azul hondo y casi blanco
 
 // marca la palmada y el intercambio en el jugador (lo llama el código de la palmada, de la ulti y de la C)
 function aoMarkClap(Q, x, y) { Q.aoClapT = game.t; Q.aoCX = x; Q.aoCY = y; }
@@ -23,9 +25,18 @@ function aoDashSwap() {
 function aoClapFx(Q, x, y) {
   const a = Q.angle, hx = x + Math.cos(a) * (Q.r + 4), hy = y + Math.sin(a) * (Q.r + 4);
   rfx({ k: 'aoclap', x: hx, y: hy, a, life: 0.42 });
-  rkGlow(hx, hy, 46, 0.14, AO_W); rkRing(hx, hy, 6, 70, 0.28, 3, AO_W, 0);
-  rfx({ k: 'aoword', x: hx + Math.cos(a - 1.2) * 34, y: hy + Math.sin(a - 1.2) * 34 - 16, w: '¡PLAS!', life: 0.6, rot: rand(-0.2, 0.2) });
+  rkGlow(hx, hy, 56, 0.18, AO_CE); rkRing(hx, hy, 6, 78, 0.26, 3, AO_CE, 0); rkRing(hx, hy, 4, 46, 0.18, 2, AO_CEW, 0);
+  aoCursed(hx, hy, 9, 1);
+  rfx({ k: 'aoword', x: hx + Math.cos(a - 1.2) * 34, y: hy + Math.sin(a - 1.2) * 34 - 16, w: '¡PLAS!', life: 0.55, rot: rand(-0.2, 0.2) });
   game.shake = Math.max(game.shake, 4);
+}
+// ------------------------------------------------------------------ energía maldita: lenguas de llama azul que salen hacia fuera
+// (como en el anime: el aura de Todo es azul con bordes que parpadean) y se apagan enseguida
+function aoCursed(x, y, n, s) {
+  for (let i = 0; i < n; i++) {
+    const aa = i * TAU / n + rand(-0.35, 0.35), v = rand(70, 150) * s;
+    rfx({ k: 'aowisp', x: x + Math.cos(aa) * 10, y: y + Math.sin(aa) * 10, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v, drag: 0.04, a: aa, L: rand(18, 30) * s, W: rand(5, 8) * s, life: rand(0.32, 0.5), seed: Math.random() * 9 });
+  }
 }
 // ------------------------------------------------------------------ intercambio: destello que se cierra / se abre y arcos cruzados
 function aoSwapFx(Q, x0, y0, x1, y1) {
@@ -34,7 +45,9 @@ function aoSwapFx(Q, x0, y0, x1, y1) {
   rfx({ k: 'aoarc', x: x0, y: y0, x1, y1, side: 1, life: 0.36 }); rfx({ k: 'aoarc', x: x1, y: y1, x1: x0, y1: y0, side: 1, life: 0.36 });
   rfx({ k: 'aoghost', x: x0, y: y0, a: Q.angle, c: Q.c, life: 0.35 });   // la silueta de Todo se queda un instante
   for (const [px, py] of [[x0, y0], [x1, y1]]) for (let i = 0; i < 6; i++) { const aa = i * TAU / 6 + rand(-0.3, 0.3), v = rand(120, 220); rfx({ k: 'aoshard', x: px, y: py, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v, drag: 0.02, life: rand(0.25, 0.4), a: aa }); }
-  rkGlow(x1, y1, 50, 0.16, AO_GOLD);
+  rkGlow(x1, y1, 60, 0.18, AO_CE); rkGlow(x0, y0, 40, 0.14, AO_CE2);
+  aoCursed(x0, y0, 7, 0.8); aoCursed(x1, y1, 10, 1.1);
+  rfx({ k: 'aoaura', x: x1, y: y1, Q, life: 0.55, seed: Math.random() * 9 });   // la energía maldita le envuelve un instante al aparecer
 }
 
 // ------------------------------------------------------------------ puñetazo: el aire se comprime delante del puño y revienta en lo que toca
@@ -145,27 +158,27 @@ function drawAoAir(cx, cy) {
     if (o.k === 'aoclap') {   // dos medias lunas (las manos) que se cierran y estallan en líneas de impacto
       g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
       const close = Math.min(1, f * 6), gap = 16 * (1 - close);
-      if (close < 1) { g.globalAlpha = 0.9; g.strokeStyle = '#fff'; g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.arc(0, s * (gap + 6), 9, s > 0 ? Math.PI * 1.15 : Math.PI * 0.15, s > 0 ? Math.PI * 1.85 : Math.PI * 0.85); g.stroke(); } }
+      if (close < 1) { g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(AO_CE), -24, -24, 48, 48); g.strokeStyle = `rgb(${AO_CEW})`; g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.arc(0, s * (gap + 6), 9, s > 0 ? Math.PI * 1.15 : Math.PI * 0.15, s > 0 ? Math.PI * 1.85 : Math.PI * 0.85); g.stroke(); } }
       else {
         const p = rkOut((f - 1 / 6) / (5 / 6)), al = 1 - p;
-        g.globalAlpha = al; g.drawImage(rkGlowSpr(AO_W), -30, -30, 60, 60);
-        g.strokeStyle = '#fff'; g.lineCap = 'round';
+        g.globalAlpha = al; g.drawImage(rkGlowSpr(AO_CE), -40, -40, 80, 80); g.drawImage(rkGlowSpr(AO_W), -16, -16, 32, 32);
+        g.strokeStyle = `rgb(${AO_CEW})`; g.lineCap = 'round';
         for (let i = 0; i < 14; i++) { const aa = i * TAU / 14 + (i % 2) * 0.1, r0 = 10 + p * 30, r1 = r0 + (i % 2 ? 14 : 26) * (1 - p * 0.5); g.lineWidth = i % 2 ? 1.5 : 2.6; g.beginPath(); g.moveTo(Math.cos(aa) * r0, Math.sin(aa) * r0); g.lineTo(Math.cos(aa) * r1, Math.sin(aa) * r1); g.stroke(); }
-        g.globalAlpha = al * 0.7; g.strokeStyle = `rgb(${AO_GOLD})`; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 8 + p * 40, 0, TAU); g.stroke();
+        g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${AO_CE})`; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 8 + p * 40, 0, TAU); g.stroke();
       }
     }
     else if (o.k === 'aoword') {   // «¡PLAS!» en bocadillo de cómic con picos
       const s = rkBack(Math.min(1, f * 5)), al = 1 - Math.max(0, (f - 0.6) / 0.4);
       g.translate(x, y); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = al;
-      g.fillStyle = '#fde047'; g.strokeStyle = '#1c1917'; g.lineWidth = 2;
+      g.fillStyle = '#0c1a3a'; g.strokeStyle = `rgb(${AO_CE})`; g.lineWidth = 2.5;
       g.beginPath(); for (let i = 0; i < 16; i++) { const aa = i * TAU / 16, rr = i % 2 ? 15 : 24; g.lineTo(Math.cos(aa) * rr * 1.5, Math.sin(aa) * rr); } g.closePath(); g.fill(); g.stroke();
-      g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#b91c1c'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.strokeText(o.w, 0, 1); g.fillText(o.w, 0, 1);
+      g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.lineWidth = 3; g.strokeStyle = `rgb(${AO_CE2})`; g.strokeText(o.w, 0, 1); g.fillText(o.w, 0, 1);
     }
     else if (o.k === 'aoblink') {   // destello vertical: se cierra donde estaba, se abre donde aparece
       const p = rkOut(f), w = o.out ? 26 * (1 - p) : 26 * Math.sin(Math.PI * Math.min(1, f * 1.4)), h = 46 * (o.out ? 1 - p * 0.4 : 0.6 + 0.4 * p);
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f * 0.6;
-      g.drawImage(rkGlowSpr(AO_GOLD), x - w - 10, y - h, (w + 10) * 2, h * 2);
-      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, Math.max(0.5, w * 0.35), h * 0.8, 0, 0, TAU); g.fill();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * (1 - f * 0.6);
+      g.drawImage(rkGlowSpr(AO_CE), x - w - 10, y - h, (w + 10) * 2, h * 2);
+      g.globalAlpha = (1 - f) * 0.6; g.fillStyle = '#e0f2fe'; g.beginPath(); g.ellipse(x, y, Math.max(0.5, w * 0.22), h * 0.7, 0, 0, TAU); g.fill();   // núcleo fino: no tapa a Todo
       g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.moveTo(x - 30 * (1 - f), y); g.lineTo(x + 30 * (1 - f), y); g.stroke();
     }
     else if (o.k === 'aoarc') {   // arco del intercambio: la cabeza viaja y deja una cinta que se apaga
@@ -173,17 +186,37 @@ function drawAoAir(cx, cy) {
       const mx = (x + x1) / 2 + nx * bend, my = (y + y1) / 2 + ny * bend, head = rkOut(Math.min(1, f * 2.2)), tail = Math.max(0, (f - 0.35) / 0.65);
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       const pt = u => [(1 - u) * (1 - u) * x + 2 * (1 - u) * u * mx + u * u * x1, (1 - u) * (1 - u) * y + 2 * (1 - u) * u * my + u * u * y1];
-      for (const [w, col, al] of [[8, `rgb(${AO_GOLD})`, 0.35], [2.4, '#fff', 0.95]]) {
+      for (const [w, col, al] of [[9, `rgb(${AO_CE2})`, 0.45], [5, `rgb(${AO_CE})`, 0.5], [2.2, '#fff', 0.95]]) {
         g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = al * (1 - f * 0.5); g.beginPath();
         for (let i = 0; i <= 18; i++) { const u = tail + (head - tail) * i / 18, [px, py] = pt(u); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
       }
-      if (head < 1) { const [hx, hy] = pt(head); g.globalAlpha = 1; g.drawImage(rkGlowSpr(AO_W), hx - 10, hy - 10, 20, 20); }
+      if (head < 1) { const [hx, hy] = pt(head); g.globalAlpha = 1; g.drawImage(rkGlowSpr(AO_CE), hx - 14, hy - 14, 28, 28); }
     }
     else if (o.k === 'aoghost') {   // la silueta de Todo que se queda donde estaba
       g.globalAlpha = 0.55 * (1 - f); drawHero(o.c, x, y, o.a, { t: 0 });
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * (1 - f); g.drawImage(rkGlowSpr(AO_GOLD), x - 28, y - 28, 56, 56);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f); g.drawImage(rkGlowSpr(AO_CE), x - 30, y - 30, 60, 60);
     }
-    else if (o.k === 'aoshard') { g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = f < 0.4 ? '#fff' : `rgb(${AO_GOLD})`; g.fillRect(-5, -1, 10, 2); }
+    else if (o.k === 'aoshard') { g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = f < 0.4 ? '#fff' : `rgb(${AO_CE})`; g.fillRect(-5, -1, 10, 2); }
+    else if (o.k === 'aoaura') {   // corona de llamas azules alrededor de Todo que sigue al personaje y se apaga
+      const qx = o.Q.x - cx, qy = o.Q.y - cy, R = o.Q.r + 6, al = (f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9);
+      g.translate(qx, qy); g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.5 * al; g.drawImage(rkGlowSpr(AO_CE), -R * 2, -R * 2, R * 4, R * 4);
+      for (let i = 0; i < 10; i++) {
+        const aa = i * TAU / 10 + o.seed, h = (8 + 7 * Math.abs(Math.sin(o.t * 22 + i * 1.7 + o.seed))) * al, bx = Math.cos(aa) * R, by = Math.sin(aa) * R, nx = Math.cos(aa), ny = Math.sin(aa);
+        for (const [k, col, a2] of [[1, AO_CE2, 0.7], [0.55, AO_CEW, 0.85]]) {
+          g.globalAlpha = a2 * al; g.fillStyle = `rgb(${col})`; g.beginPath();
+          g.moveTo(bx - ny * 5 * k, by + nx * 5 * k); g.quadraticCurveTo(bx + nx * h * 0.5, by + ny * h * 0.5, bx + nx * h * (0.6 + 0.4 * k) - ny * 2, by + ny * h * (0.6 + 0.4 * k) + nx * 2); g.quadraticCurveTo(bx + nx * h * 0.4, by + ny * h * 0.4, bx + ny * 5 * k, by - nx * 5 * k); g.fill();
+        }
+      }
+    }
+    else if (o.k === 'aowisp') {   // lengua de energía maldita: llama azul que se estira hacia fuera, ondula y se apaga
+      const L = o.L * (0.45 + 0.75 * Math.min(1, f * 5)) * (1 - f * 0.35), w = o.W * (1 - f * 0.7), wob = Math.sin(o.t * 38 + o.seed) * 3.5, fl = 0.8 + 0.2 * Math.sin(o.t * 60 + o.seed * 3);
+      const tongue = (k, dx) => { g.beginPath(); g.moveTo(-L * 0.3 + dx, 0); g.quadraticCurveTo(L * 0.25, -w * k, L * (0.55 + 0.45 * k * 0.6), wob * k); g.quadraticCurveTo(L * 0.25, w * k, -L * 0.3 + dx, 0); g.fill(); };
+      g.translate(x, y); g.rotate(o.a);
+      g.globalAlpha = 0.55 * (1 - f); g.fillStyle = '#07112b'; tongue(1.35, -2);   // borde oscuro, como el trazo del anime
+      g.globalCompositeOperation = 'lighter';
+      for (const [k, col, al] of [[1.15, AO_CE2, 0.75], [0.8, AO_CE, 0.9], [0.38, AO_CEW, 1]]) { g.globalAlpha = al * (1 - f) * fl; g.fillStyle = `rgb(${col})`; tongue(k, 0); }
+    }
     else if (o.k === 'aopress') {   // aire comprimido delante del puño
       const p = rkOut(f); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f);
       g.strokeStyle = '#f8fafc'; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.arc(-o.R * 0.6, 0, o.R * (0.6 + 0.5 * p), -0.7, 0.7); g.stroke();
