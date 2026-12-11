@@ -155,7 +155,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/61-chef.js` | Efectos del Chef (cuchillos de cocina, sartén con «¡CLANG!», plato con campana, tarta con nata, mesa del Gran banquete) |
 | `js/62-gema.js` | Efectos de Gema / Steven Universe (escudo de Rose con pétalos, burbuja irisada que se abolla y estalla, rosas de la curación, burbuja gigante con la estrella) |
 | `js/63-jardinero.js` | Efectos del Jardinero (estilo Pikmin: brotes de 8 tipos con rasgos e impactos propios, silbato, seta venenosa, charco de veneno, nave cebolla y fantasmitas) |
-| `js/64-hechicero.js` | Efectos del Hechicero / Doctor Strange (runas en mandala, portal de chispas, látigo eldritch, Ojo de Agamotto y bandas de reloj del Tiempo detenido) |
+| `js/64-hechicero.js` | Doctor Strange: **ficha `HEROES.hechicero`** (rehecha el 11-12-2026: Capa de Levitación `hcCloak`, cuello alto, sienes canosas, Ojo de Agamotto, mandalas en las manos y anillo de hechicero); runas que salen de un círculo mágico (`hccast`), portal que se traza con chispas, látigo eldritch con cinta desde la mano (`hclash`), Escudos de Seraphim (`hcCastFx2`), Ojo de Agamotto y bandas de reloj del Tiempo detenido. Prefijo `hc` |
 | `js/65-angel.js` | Efectos de Ángel / Mercy (rayo del bastón con hebras y símbolo, balas doradas, vuelo con plumas, Resplandor, Valquiria con pilares de luz y halo) |
 | `js/66-medico.js` | Efectos del Médico (rayo en hélice de la pistola de curación, jeringas que salpican, sierra, jeringa explosiva y brillo metálico de la Supercarga) |
 | `js/67-ingeniero.js` | Efectos del Ingeniero (planos holográficos y despliegue de edificios, fogonazos y casquillos, rayos del dispensador, chispas del teletransportador, llave inglesa) |

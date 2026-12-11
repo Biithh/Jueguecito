@@ -26,7 +26,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - [x] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
 - [x] **Bakugo** (My Hero Academia).
 - [x] **Piccolo** (Dragon Ball).
-- [ ] **Doctor Strange** (`hechicero`): que se vea como él, y sus habilidades y su básico también.
+- [x] **Doctor Strange** (`hechicero`): que se vea como él, y sus habilidades y su básico también.
 
 ### Shang-Chi (11-12-2026) — `js/121-shangchi.js` (personaje nuevo, épico, daño)
 - Ficha: pelo negro con mechón, chaqueta roja con escamas doradas de dragón, puños en guardia de kung-fu y los anillos
@@ -123,6 +123,15 @@ Personaje nuevo `piccolo` (`js/128-piccolo.js`, prefijo `pc`, épico). GIFs: `pr
 - **Makankosappo** (8/10): dedos en la frente, motas y espiral morada que cargan, y rayo fino con dos hebras (amarilla y morada) que giran. Débil: la carga deja al personaje quieto sin aviso en el suelo; el rayo dura medio segundo.
 - **C Brazo elástico** (7/10): el brazo verde se estira con sus manchas rosas, agarra y trae al mob. Débil: el brazo es una línea recta; el golpe al traerlo es un destello genérico.
 - **Ulti Hellzone Grenade** (8/10): 16 esferas que salen en curva, flotan con una red de luz alrededor del grupo más denso y caen a la vez en una cúpula con rayos y cráter. Débil: la zona dorada del suelo es plana; con muchos mobs las esferas se pierden entre ellos.
+
+## Doctor Strange, rediseño (11-12-2026)
+`hechicero` (`js/64-hechicero.js`; la ficha vieja de `14-aspecto.js` se ha quitado y la nueva está en 64). GIFs: `progreso/strange/`. 2 rondas (la 2.ª solo para la C).
+- **Ficha** (8/10): Capa de Levitación roja que se mueve sola (`hcCloak`, pliegues y costura dorada), cuello alto rojo con broches, traje azul oscuro con puños dorados, pelo negro con las sienes canosas, perilla y el Ojo de Agamotto en el pecho; en cada mano un mandala naranja (verde durante el Tiempo detenido) y el anillo de hechicero en la izquierda. Débil: la capa en diagonal ocupa mucho; las sienes canosas son dos trazos que a tamaño real casi no se ven.
+- **Básico, runas** (8/10): cada runa sale de un círculo mágico que se abre delante de la mano (`hccast`, visto casi de canto) y vuela como un mandala que gira con chispas. Débil: el círculo de salida dura 0,3 s y a veces se tapa con la mano; el impacto es el mismo aro de antes.
+- **Portal** (8/10): el aro de chispas ahora se traza con una cabeza dorada que gira, como cuando abre portales con el anillo, y luego queda girando. Débil: dentro del portal solo hay negro, no se ve «el otro lado»; la salida es igual que la entrada.
+- **C Látigo eldritch** (8/10): antes solo era una bola rápida que casi no se veía; ahora sale una cinta naranja de la mano a la punta, ondula y se apaga (`hclash`). Débil: es recta en conjunto (no restalla en curva); el golpe es el de las runas.
+- **Escudos de Seraphim** (7/10): con escudo se ve un mandala dorado delante y otro grande alrededor. Débil: es solo dibujo, no reacciona al recibir un golpe; se parece mucho a los otros mandalas.
+- **Ulti Tiempo detenido** (8/10, sin cambios salvo las manos en verde): Ojo de Agamotto, bandas de reloj y mobs parados. Débil: el texto grande tapa un poco; el destello inicial blanquea mucho la pantalla.
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han

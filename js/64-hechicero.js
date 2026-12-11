@@ -47,10 +47,13 @@ function drawHcPortal(z, x, y) {
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();   // halo del borde
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, a, a + 0.18); g.stroke(); }   // segundo aro que gira al revés
+  const dp = Math.min(1, z.t / 0.35);   // el anillo se traza con el anillo de hechicero, como en las películas
   for (let i = 0; i < 26; i++) {   // aro de chispas que gira
+    if (i / 26 > dp) continue;
     const a = i / 26 * TAU + t * 7 + Math.sin(i * 3.1) * 0.2, len = 0.25 + 0.15 * Math.sin(t * 20 + i * 2.3), rr = R + Math.sin(t * 30 + i * 5) * 1.5;
     g.globalAlpha = cl * (0.6 + 0.4 * Math.sin(t * 25 + i)); g.strokeStyle = i % 3 ? `rgb(${HC_OR})` : `rgb(${HC_GOLD})`; g.lineWidth = i % 3 ? 3.5 : 2; g.beginPath(); g.arc(x, y, rr, a, a + len); g.stroke();
   }
+  if (dp < 1) { const ha = dp * TAU + t * 7; g.globalAlpha = 1; g.drawImage(rkGlowSpr(HC_GOLD), x + Math.cos(ha) * R - 9, y + Math.sin(ha) * R - 9, 18, 18); if (Math.random() < 0.8) hcSpark(z.x + Math.cos(ha) * R, z.y + Math.sin(ha) * R, rand(-80, 80), rand(-40, 120), HC_GOLD); }
   g.globalAlpha = 0.3 * cl; g.drawImage(rkGlowSpr(HC_OR), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6); g.restore();
   if (z.t < 0.1 && !z._hc) { z._hc = 1; rkRing(z.x, z.y, 4, 70, 0.35, 4, HC_GOLD, 0); for (let i = 0; i < 10; i++) { const a = Math.random() * TAU, v = rand(150, 300); hcSpark(z.x, z.y, Math.cos(a) * v, Math.sin(a) * v); } }
   if (Math.random() < 0.9 * cl) { const a = Math.random() * TAU, v = rand(90, 200), tg = a + Math.PI / 2; hcSpark(z.x + Math.cos(a) * R, z.y + Math.sin(a) * R, Math.cos(tg) * v, Math.sin(tg) * v + 30); }   // chispas que salen despedidas
@@ -89,10 +92,99 @@ function hcTimeOverlay(cx, cy) {   // viñeteado verde, bandas de reloj en los m
 // ---------------------------------------------------------------- carga en las manos y partículas
 function drawHechiceroAir(cx, cy) {
   const g = ctx;
+  hcCastFx(null, cx, cy); for (const Q of players) if (Q.c.id === 'hechicero') hcCastFx2(Q, cx, cy);
   for (const Q of players) if (Q.c.id === 'hechicero' && Q.chargeT > 0 && !Q.dead) { const hx = Q.x + Math.cos(Q.angle) * 22 - cx, hy = Q.y + Math.sin(Q.angle) * 22 - cy, ch = Math.min(1, Q.chargeT); hcMandala(hx, hy, 8 + ch * 16, game.t * 2, ch >= 1 ? HC_GOLD : HC_OR, 0.6 + ch * 0.4); if (Math.random() < 0.3 + ch * 0.4) hcSpark(Q.x + Math.cos(Q.angle) * 22, Q.y + Math.sin(Q.angle) * 22, rand(-50, 50), rand(20, 80)); }
   for (const o of RFX) {
     if (o.t < 0 || o.k !== 'hcspark') continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x - o.vx * 0.03, y - o.vy * 0.03); g.stroke();
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- ficha de Doctor Strange (rehecha el 11-12-2026)
+// Capa de Levitación roja con el cuello alto, túnica azul oscuro, Ojo de Agamotto al cuello, pelo negro hacia atrás
+// con las sienes canosas, perilla y un círculo mágico naranja en cada mano (verde mientras el tiempo está detenido).
+function hcCloak(g) {
+  const r = g.r, t = g.t, mv = g.o.moving ? 1 : 0, L = r * 2.4, W = r * 1.4, pts = [[0, -r * 1.12]];
+  for (let i = 0; i <= 8; i++) {   // la capa tiene vida propia: el borde ondea aunque esté quieto
+    const v = -1 + i / 4, wave = Math.sin(t * (3.2 + mv * 3) - i * 1.25) * r * (0.12 + mv * 0.08);
+    pts.push([-L + wave - (1 - v * v) * r * 0.3 + (i % 2) * r * 0.12, v * W]);
+  }
+  pts.push([0, r * 1.12]);
+  hpoly(pts, '#b91c1c', '#450a0a', 1.6);
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  for (let k = -3; k <= 3; k++) { const yy = k * W * 0.3, ph = Math.sin(t * 3 - k) * r * 0.1; ctx.strokeStyle = k % 2 ? 'rgba(69,10,10,.55)' : 'rgba(252,165,165,.22)'; ctx.lineWidth = k % 2 ? 3 : 2; ctx.beginPath(); ctx.moveTo(-r * 0.4, yy * 0.6); ctx.quadraticCurveTo(-L * 0.55, yy + ph, -L - 4, yy * 1.08 + ph * 1.4); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(250,204,21,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.3, 0); ctx.lineTo(-L * 0.85, 0); ctx.stroke();   // costura dorada del centro
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-r * 0.9, -W - 4, r * 0.5, W * 2 + 8);
+  ctx.restore();
+}
+HEROES.hechicero = { head: SKIN.claro, suit: '#1e3a8a', line: '#0f172a', fist: SKIN.claro,
+  back(g) { hcCloak(g); },
+  weapon(g) {
+    const r = g.r, Q = g.o.pl, ts = Q && Q.timeStop > 0, b = g.rc * 4;
+    for (const s of [-1, 1]) {
+      const x = 12 - (s > 0 ? b : 0), y = s * r * 0.72;
+      hrect(0, y - 3.5, x - 2, 7, '#1e3a8a', '#0f172a', 1);   // manga azul
+      hrect(x - 5, y - 3.8, 3, 7.6, '#a16207');                // puño dorado
+      if (!(Q && Q.chargeT > 0 && s > 0)) { ctx.save(); ctx.translate(x + 2, y); hcMandala(0, 0, 8.5, g.t * (s > 0 ? 1 : -1), ts ? HC_GREEN : HC_OR, ts ? 0.9 : 0.55); ctx.restore(); }
+      hhand(x, y, SKIN.claro, '#c08457', 4.3);
+      if (s < 0) hcirc(x + 2.5, y + 1.5, 1.4, null, '#facc15', 1.1);   // el anillo de hechicero
+    }
+  },
+  top(g) {
+    const r = g.r;
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 1.32, Math.PI * 0.55, Math.PI * 1.45); ctx.arc(0, 0, r * 0.98, Math.PI * 1.45, Math.PI * 0.55, true); ctx.closePath();   // cuello alto de la capa
+    ctx.fillStyle = '#dc2626'; ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r * 1.06, Math.PI * 0.6, Math.PI * 1.4); ctx.stroke();   // forro oscuro
+    for (const s of [-1, 1]) hcirc(Math.cos(Math.PI * 0.55) * r * 1.15, s * Math.sin(Math.PI * 0.55) * r * 1.15, 2.2, '#facc15', '#713f12', 0.8);   // broches dorados
+    hair(r, '#111827', 1.0);   // pelo negro peinado hacia atrás
+    ctx.save(); ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.98, 1.0, TAU - 1.0); ctx.closePath(); ctx.clip();
+    ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.lineWidth = 1.2; for (const k of [-0.35, 0, 0.35]) { ctx.beginPath(); ctx.moveTo(r * 0.45, k * r); ctx.quadraticCurveTo(-r * 0.2, k * r * 1.3, -r * 0.95, k * r * 1.1); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(203,213,225,.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; for (const s of [-1, 1]) for (const k of [0, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.42, s * r * (0.72 + k * 0.1)); ctx.quadraticCurveTo(r * 0.05, s * r * (0.82 + k * 0.08), -r * 0.35, s * r * (0.78 + k * 0.1)); ctx.stroke(); } ctx.lineCap = 'butt';   // sienes canosas
+    ctx.restore();
+  },
+  face(g) {
+    const r = g.r;
+    heyes(r, g.o, '#0b0d10', 2.1, 0.58, 0.28);
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.4; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s * r * 0.45); ctx.lineTo(r * 0.68, s * r * 0.15); ctx.stroke(); }   // cejas
+    hpoly([[r * 0.78, -r * 0.2], [r * 0.98, -r * 0.1], [r * 1.02, 0], [r * 0.98, r * 0.1], [r * 0.78, r * 0.2], [r * 0.86, 0]], '#1f2937');   // perilla y bigote
+    ctx.save(); ctx.translate(r * 1.18, 0);   // el Ojo de Agamotto colgado al cuello
+    hcirc(0, 0, 3.6, '#ca8a04', '#422006', 0.9); hell(0, 0, 2.2, 1.3, Math.PI / 2, '#16a34a'); hcirc(0, 0, 0.8, '#dcfce7');
+    ctx.restore();
+  } };
+
+// ---------------------------------------------------------------- círculo de lanzamiento, Escudos de Seraphim
+function hcCastFx(Q, cx, cy) {
+  for (const b of bullets) {   // cada runa nueva sale de un círculo mágico que se abre en la mano
+    if (b.style !== 'rune' || b._hcC) continue; b._hcC = 1;
+    if (b.color === '#fb923c') { rfx({ k: 'hclash', x: b.x, y: b.y, x0: b.x, y0: b.y, ex: b.x, ey: b.y, b, life: 0.5, sd: Math.random() * 9 }); continue; }   // látigo: cinta que sale de la mano
+    rfx({ k: 'hccast', x: b.x, y: b.y, life: 0.32, a: Math.atan2(b.vy, b.vx), R: 10 + b.r * 1.4 });
+  }
+  const g = ctx;
+  for (const o of RFX) {
+    if (o.t < 0) continue;
+    if (o.k === 'hclash') {   // el látigo eldritch: una cinta naranja de la mano a la punta que ondula y se apaga
+      if (o.b && bullets.includes(o.b)) { o.ex = o.b.x; o.ey = o.b.y; } else o.b = null;
+      const f = o.t / o.life, dx = o.ex - o.x0, dy = o.ey - o.y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, amp = Math.min(16, L * 0.06) * (1 - f * 0.5);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const [w, col, al] of [[11, HC_OR, 0.25], [4, HC_OR, 0.8], [1.6, HC_GOLD, 1]]) {
+        g.strokeStyle = `rgba(${col},${al * (1 - f)})`; g.lineWidth = w * (1 - f * 0.6); g.beginPath();
+        for (let i = 0; i <= 24; i++) { const q = i / 24, wv = Math.sin(q * 11 - o.t * 26 + o.sd) * amp * Math.sin(q * Math.PI); g.lineTo(o.x0 + dx * q + nx * wv - cx, o.y0 + dy * q + ny * wv - cy); }
+        g.stroke();
+      }
+      g.restore(); continue;
+    }
+    if (o.k !== 'hccast') continue;
+    const f = o.t / o.life, R = o.R * (0.5 + rkOut(f) * 0.8), x = o.x - cx, y = o.y - cy;
+    g.save(); g.translate(x, y); g.rotate(o.a); g.scale(0.4, 1);   // disco de pie delante de la mano, visto casi de canto
+    hcMandala(0, 0, R, game.t * 3, HC_OR, 1 - f); g.restore();
+  }
+}
+function hcCastFx2(Q, cx, cy) {
+  const g = ctx;
+  if (Q.shield > 0 && !Q.dead) {   // Escudos de Seraphim: mandala delante y aro alrededor
+    const x = Q.x - cx, y = Q.y - cy, a = Q.angle;
+    g.save(); g.translate(x + Math.cos(a) * 24, y + Math.sin(a) * 24); g.rotate(a); g.scale(0.45, 1); hcMandala(0, 0, 26, game.t * 2, HC_GOLD, 0.9); g.restore();
+    hcMandala(x, y, 34, -game.t, HC_OR, 0.35);
+  }
 }

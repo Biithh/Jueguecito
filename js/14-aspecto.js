@@ -154,11 +154,7 @@ const HEROES = {
     weapon(g) { const b = g.rc * 4; hhand(12 - b, 6, '#e0f2fe', '#0891b2'); hpoly([[15 - b, 2], [21 - b, 6], [15 - b, 10], [12 - b, 6]], '#a5f3fc', '#fff', 1); hhand(8, -g.r * 0.8, '#e0f2fe', '#0891b2'); },
     top(g) { const r = g.r; hair(r, '#e0f2fe', 1.0, '#7dd3fc'); for (let k = 0; k < 5; k++) { const aa = Math.PI * 0.55 + k * Math.PI * 0.225; hpoly([[Math.cos(aa - 0.12) * r * 0.75, Math.sin(aa - 0.12) * r * 0.75], [Math.cos(aa) * (r + 8 - (k % 2) * 3), Math.sin(aa) * (r + 8 - (k % 2) * 3)], [Math.cos(aa + 0.12) * r * 0.75, Math.sin(aa + 0.12) * r * 0.75]], '#a5f3fc', '#fff', 1); } },
     face(g) { heyes(g.r, g.o, '#0e7490', 2.4, 0.55, 0.3); } },
-  hechicero: { head: SKIN.claro, suit: '#312e81', line: '#1e1b4b',
-    back(g) { const r = g.r, sw = Math.sin(g.t * 3) * 0.15; hpoly([[r * 0.2, -r * 1.15], [-r * 1.8, -r * 1.2 + sw * 8], [-r * 2.0, 0], [-r * 1.8, r * 1.2 + sw * 8], [r * 0.2, r * 1.15]], '#b91c1c', '#7f1d1d', 1.5); hpoly([[r * 0.3, -r * 1.15], [-r * 0.3, -r * 1.3], [-r * 0.2, -r * 0.6]], '#dc2626'); hpoly([[r * 0.3, r * 1.15], [-r * 0.3, r * 1.3], [-r * 0.2, r * 0.6]], '#dc2626'); },
-    weapon(g) { hhand(14, 6, SKIN.claro); hhand(10, -g.r * 0.75, SKIN.claro); ctx.save(); ctx.translate(18, 0); ctx.rotate(g.t * 2); ctx.strokeStyle = 'rgba(240,171,252,.85)'; ctx.lineWidth = 1.2; hcirc(0, 0, 6, null, '#f0abfc', 1.2); ctx.beginPath(); for (let k = 0; k < 4; k++) { const aa = k * TAU / 4; ctx.moveTo(Math.cos(aa) * 6, Math.sin(aa) * 6); ctx.lineTo(Math.cos(aa + 1.57) * 6, Math.sin(aa + 1.57) * 6); } ctx.stroke(); ctx.restore(); },
-    top(g) { const r = g.r; hair(r, '#1f2937', 0.95); hell(r * 0.05, -r * 0.62, 3, 1.6, 0.5, '#e5e7eb'); hell(r * 0.05, r * 0.62, 3, 1.6, -0.5, '#e5e7eb'); hcirc(r * 0.25, 0, 3, '#22c55e', '#facc15', 1.5); },
-    face(g) { heyes(g.r, g.o, '#0b0d10', 2.2, 0.6, 0.28); } },
+  // hechicero (Doctor Strange): la ficha está en 64-hechicero.js
   mercenario: { head: '#b91c1c', suit: '#27272a', line: '#0b0d10',
     back(g) { if (g.o.mode !== 'katanas') for (const s of [-1, 1]) { ctx.save(); ctx.rotate(s * 0.55); hrect(-g.r - 14, -1.5, 24, 3, '#e5e7eb', '#71717a', 1); hrect(-g.r + 8, -2.5, 6, 5, '#111'); ctx.restore(); } },
     weapon(g) { const b = g.rc * 4;
