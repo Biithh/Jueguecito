@@ -290,6 +290,8 @@ Object.assign(EVO, {
     ult: ['El Gran Protector', 'Los anillos de la ulti estallan en un radio un 30 % mayor y pegan un 35 % más.', () => AIX.shangchi.ultEvo()] },
   genji: { sec: ['Golpe veloz', 6, 'Atraviesas a los enemigos en línea recta (55 de daño); si matas a alguno, se recarga al momento.', () => AIX.genji.sec()], ab: ['Desvío perfecto', 'Desviar dura 1 s más y las balas devueltas hacen un 50 % más.', () => AIX.genji.abEvo()],
     ult: ['Dragón despierto', 'La Hoja de dragón dura 2 s más y sus tajos llegan un 20 % más lejos.', () => AIX.genji.ultEvo()] },
+  joker: { sec: ['Emboscada', 7, 'Lanzas el gancho al enemigo apuntado, vuelas hasta él y le clavas el cuchillo: crítico de 95 y aturde 1 s.', () => AIX.joker.sec()], ab: ['Eigaon', 'Eiha pasa a Eigaon: un 35 % más grande, un 30 % más de daño y quema.', () => AIX.joker.abEvo()],
+    ult: ['Satanael', 'El remate del Ataque total hace un 30 % más y alcanza un 20 % más lejos.', () => AIX.joker.ultEvo()] },
   gambito: { sec: ['Baraja cargada', 8, 'Lanza la baraja entera: 12 cartas cinéticas en círculo que estallan al chocar.', () => AIX.gambito.sec()], ab: ['Bastón de adamantio', 'El bastón llega un 30 % más lejos, pega un 40 % más, aturde 1 s y estalla al girar.', () => AIX.gambito.abEvo()],
     ult: ['Doble Royal Flush', 'Salen 10 cartas gigantes en vez de 5.', () => AIX.gambito.ultEvo()] },
   frieren: { sec: ['Zoltraak concentrado', 8, 'Un círculo mágico grande dispara un rayo de Zoltraak en línea que golpea a todos los enemigos que atraviesa.', () => AIX.frieren.sec()], ab: ['Defensa de mil años', 'La magia defensiva dura 2 s más.', () => AIX.frieren.abEvo()],

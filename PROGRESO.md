@@ -18,7 +18,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por personaje).
 - [x] **Shang-Chi** (Marvel, los Diez Anillos) — `js/121-shangchi.js`. Ver abajo.
 - [x] **Genji** (Overwatch): «cúrratelo».
-- [ ] **Joker** (Persona 5) con su Persona, **Arsène**.
+- [x] **Joker** (Persona 5) con su Persona, **Arsène**.
 - [ ] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
       con habilidades propias (`108-skins.js`).
 - [ ] **Superman** (`paragon`): que se parezca más (aspecto).
@@ -61,6 +61,23 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - Notas propias: ficha 7,5 · básico 7 · desviar 8 · golpe veloz 7,5 · ulti 8. Puntos débiles: los shurikens son
   pequeños a escala real; el dragón de la ulti es de motas de luz, sin escamas; Desviar no para golpes cuerpo a cuerpo
   (solo da invulnerabilidad).
+
+### Joker de Persona 5 (11-12-2026) — `js/123-joker.js` (personaje nuevo, legendario, daño)
+- Ficha: pelo negro rizado, antifaz blanco con puntas, gabardina negra de cuello alto con faldones partidos (forro rojo),
+  guantes rojos y cuchillo (pistola en el remate).
+- Básico: combo tajo, tajo (24, cuerpo a cuerpo, tajo rojo con filo blanco) y tiro de pistola (34) con estrella de
+  impacto de cómic.
+- ¡Persona!: Eiha (7 s): llamas azules, «¡PERSONA!» en letras recortadas y Arsène detrás (alas negras con plumas
+  rojas, chistera con cinta roja, ojos amarillos y cadenas); la maldición vuela al enemigo apuntado y estalla en un
+  remolino negro y rojo con púas (70 en 85 de radio, aturde 0,5 s) y sello en el suelo.
+- C Emboscada (7 s): gancho al enemigo apuntado, vuela hasta él y crítico de 95 (aturde 1 s).
+- Ulti Ataque total: barrido rojo con «¡ATAQUE TOTAL!» en letras recortadas, nubes de pelea con tajos sobre todos los
+  mobs en 520 (8 golpes de 14) y remate de 130 con la tarjeta final de rayos rojos y negros, la silueta de Joker y
+  «TE ROBAREMOS EL CORAZÓN» (la tarjeta solo en la pantalla de quien la lanza; las nubes las ven todos).
+- GIFs: `progreso/joker/` (habilidad, ulti). 3 rondas en la ulti, 1 en lo demás.
+- Notas propias: ficha 7,5 · combo 7 · Eiha + Arsène 8,5 · emboscada 7 · ulti 8,5. Puntos débiles: Arsène se ve
+  desde arriba y no se reconoce tanto como de frente; el combo no tiene «One More»; la tarjeta final tapa la pantalla
+  0,8 s (a propósito, pero puede molestar).
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han

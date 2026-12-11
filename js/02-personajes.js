@@ -739,5 +739,10 @@ const CHARS = [
     pellets: 1, pierce: 0, range: 650, bulletSize: 5, knock: 3,
     ability: { name: 'Desviar', cd: 8, desc: 'Gira la katana delante 2 s: no recibes daño y las balas enemigas que llegan por delante vuelven como shurikens hacia los enemigos.' },
     ult: { name: 'Hoja de dragón', desc: '6 s con la katana desenvainada y el espíritu del dragón: tu ataque son tajos enormes de energía verde.' } },
+  { id: 'joker', name: 'Joker', weapon: 'Cuchillo y pistola', kind: 'melee', color: '#e60012', body: '#111111', bullet: '#fca5a5', sound: 'knife',
+    desc: 'El líder de los Ladrones Fantasma de Persona 5. Combo de cuchillo con remate de pistola, y su Persona, Arsène, que lanza maldiciones.',
+    bars: [0.72, 0.9, 0.85, 0.8], hp: 115, speed: 255, r: 15, dmg: 24, fireRate: 2.8, reach: 82, arc: 1.9, knock: 12,
+    ability: { name: '¡Persona!: Eiha', cd: 7, desc: 'Llama a Arsène entre llamas azules: lanza Eiha, una maldición oscura que estalla en el enemigo apuntado (70 de daño en área y aturde 0,5 s).' },
+    ult: { name: 'Ataque total', desc: 'Todos los enemigos cercanos quedan atrapados en una nube de pelea con los Ladrones Fantasma: golpes sin parar y un remate final que los lanza por los aires.' } },
 ];
 
