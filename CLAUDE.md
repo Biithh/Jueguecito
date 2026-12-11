@@ -7,7 +7,7 @@
 compilación. Es un *survivor* con oleadas: eliges un personaje y aguantas oleadas de mobs que te rodean, con un
 jefe cada 5 oleadas. Mientras juegas subes de nivel, eliges mejoras y cargas la ulti.
 
-- Hay **131 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
+- Hay **132 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
   series). Desde el 11-12-2026 se llaman **por su nombre real** (Scorpion, Goku…), por petición del usuario. Los
   `id` internos siguen siendo los antiguos en español (`cadena`, `guerrero`…), porque el guardado, las skins y el
   online dependen de ellos: **no cambiarlos**. Los que no tienen un personaje real claro conservan su nombre propio.
@@ -86,7 +86,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  114-spacegodzilla  115-link  116-miles  117-dva  118-hakari  119-gambito  120-cazadores  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  114-spacegodzilla  115-link  116-miles  117-dva  118-hakari  119-gambito  120-cazadores  121-shangchi  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -212,6 +212,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/118-hakari.js` | Hakari (id `tahur`, ficha `HEROES.hakari`): pelo rubio hacia atrás, abrigo oscuro con capucha y bola de pachinko en la mano; bolas de pachinko de acero y de oro (`AIB.hqball`, «¡REACH!»); panel de pachinko con bombillas sobre la cabeza (`drawSlotMachine`); dominio «Idle Death Gamble» 坐殺博徒 en la ulti (zona `evoz` con `fx: 'hqdom'`: tablero con clavos, bolas que caen y marco de neón); vapor y brillo dorado durante el jackpot (técnica inversa). Misma tragaperras y números que el Tahúr. Prefijo `hq` (`hk` es de Hulk) |
 | `js/119-gambito.js` | Gambito (personaje nuevo, registrado en `AIX`; ficha `HEROES.gambito`): gabardina marrón con faldones al viento, capucha magenta con ribete negro, melena castaña, ojos rojos sobre negro y abanico de cartas cargadas; cartas cinéticas `AIB.rlcard` que estallan al chocar (`rlBurst`, radio `P.rlBoom`); Bastón cinético que gira con estela (`P.rlSpin`); C Baraja cargada (12 cartas en círculo); ulti Royal Flush: abanico de 10-J-Q-K-A de corazones (`P.rlFlush`) que salen hacia los enemigos con más vida. Prefijo `rl` |
 | `js/120-cazadores.js` | Depredador (`cazador`) y Alien (`acechador`) con **diseños propios** (no copias de las películas): `HEROES.cazador` (casco de bronce con cuernos hacia atrás, rendija ámbar, capa con jirones y colmillos, guantelete con dos cuchillas, cañón en el hombro izquierdo) y `HEROES.acechador` (caparazón negro con venas de ácido, 4 ojos verdes, pinzas, púas y cola segmentada con aguijón). `ytDraw` (gancho en `drawPlayer`): camuflaje que tiembla, sombra del sigilo y mira roja; red que vuela y se cierra (`ytNet`, `ytNetLand`); disco `AIB.ytdisc`; bomba de muñeca `ytBomb`; aguijón `AIB.xnsting` (C del Alien); charco de ácido `xnAcid` (zona `rad` con `acid`). Prefijos `yt` y `xn` |
+| `js/121-shangchi.js` | Shang-Chi (personaje nuevo, registrado en `AIX`; ficha `HEROES.shangchi`): pelo negro, chaqueta roja con escamas doradas de dragón y los Diez Anillos en los antebrazos (los que están fuera desaparecen del brazo; `sqRingsOut`); anillos que van y vuelven (`AIB.sqring`, kind `boomer`, brazos alternos); Látigo de anillos (`P.sqWhip`: cadena de 10 anillos que barre un arco); C Barrera de anillos (`P.sqOrb`: giran alrededor y paran balas); ulti Los Diez Anillos (`P.sqUlt`: halo con mandala, caen uno a uno sobre los más fuertes con aro quemado `sqmark` y vuelven en espiral con onda). Prefijo `sq` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -324,7 +325,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 
 ---
 
-### Personajes jugables (131)
+### Personajes jugables (132)
 Todos tienen ataque, habilidad (clic derecho), ulti (Q), animaciones sincronizadas, mejoras propias y 3
 evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 
@@ -466,6 +467,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Aang | `aang` | Aang (Avatar: la leyenda de Aang) | Apoyo | Legendario | Cambiar de elemento | Estado Avatar | — | Dispara el elemento activo (aire → agua → tierra → fuego); el agua cura al equipo; C: Patinete de aire |
 | Frieren | `frieren` | Frieren (Frieren: más allá del final del viaje) | Apoyo | Épico | Magia defensiva | Campo de flores | — | Básico: Zoltraak (atraviesa); C: Zoltraak concentrado (rayo en línea); la ulti cura, frena y dispara desde el borde |
 | Gambito | `gambito` | Gambito (Marvel, X-Men) | Daño | Épico | Bastón cinético | Royal Flush | — | Cartas cinéticas que estallan; C: Baraja cargada |
+| Shang-Chi | `shangchi` | Shang-Chi (Marvel) | Daño | Épico | Látigo de anillos | Los Diez Anillos | — | Lanza los anillos y vuelven al brazo; C: Barrera de anillos |
 
 ---
 
@@ -618,7 +620,7 @@ hacer que **cada** subapartado llegue al nivel, no solo el apartado en general. 
 Son solo ejemplos: se aplica a cualquier cosa del juego que tenga partes. Si un apartado está muy bien pero uno de
 sus subapartados está flojo, el apartado **no** está terminado.
 
-### Orden de trabajo (131 personajes)
+### Orden de trabajo (132 personajes)
 1. Primero, los **sistemas compartidos** que usan muchos personajes: impactos, estados (congelar, quemar,
    ralentizar…), reacción de los mobs al recibir daño, partículas, proyectiles y temblor de pantalla. Cada sistema
    compartido cuenta como un apartado.

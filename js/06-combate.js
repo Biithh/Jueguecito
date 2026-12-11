@@ -137,6 +137,7 @@ function throwBoomer() {
   if (c.id === 'tronador' && bullets.some(b => b.boomer && b.o === P)) return false;   // un solo martillo
   P.fireCd = 1 / (c.fireRate * P.rateMult * (P.fury > 0 ? 1.3 : 1));
   const n = c.id === 'tronador' ? 1 : P.boomerCount;
+  if (c.id === 'shangchi') P.swing = -(P.swing || 1);   // Shang-Chi lanza con un brazo y luego con el otro
   for (let i = 0; i < n; i++) {
     const a = P.angle + (n > 1 ? (i - (n - 1) / 2) * 0.32 : 0);
     bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, c.projSpeed, c.dmg * P.wDmg, {

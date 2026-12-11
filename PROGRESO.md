@@ -14,6 +14,40 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Encargo del 11-12-2026: personajes nuevos y rediseños (se hacen de uno en uno, con /clear entre medias)
+Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por personaje).
+- [x] **Shang-Chi** (Marvel, los Diez Anillos) — `js/121-shangchi.js`. Ver abajo.
+- [ ] **Genji** (Overwatch): «cúrratelo».
+- [ ] **Joker** (Persona 5) con su Persona, **Arsène**.
+- [ ] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
+      con habilidades propias (`108-skins.js`).
+- [ ] **Superman** (`paragon`): que se parezca más (aspecto).
+- [ ] **Doctor Doom** (Marvel).
+- [ ] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
+- [ ] **Bakugo** (My Hero Academia).
+- [ ] **Piccolo** (Dragon Ball).
+- [ ] **Doctor Strange** (`hechicero`): que se vea como él, y sus habilidades y su básico también.
+
+### Shang-Chi (11-12-2026) — `js/121-shangchi.js` (personaje nuevo, épico, daño)
+- Ficha: pelo negro con mechón, chaqueta roja con escamas doradas de dragón, puños en guardia de kung-fu y los anillos
+  apilados en las muñecas (5 por brazo). Los anillos lanzados **desaparecen del brazo** y la barra del HUD dice
+  «Anillos: N/10».
+- Básico: un anillo por puñetazo (brazos alternos, kind `boomer`): golpea a la ida y a la vuelta (11 de daño, 2,6/s).
+- Habilidad «Látigo de anillos» (7 s): los 10 anillos encadenados barren un arco de 130° y 235 de largo; el golpe
+  llega a cada mob cuando pasa el látigo (48 de daño, empuje, aturde 0,45 s). Deja surcos azules en el suelo.
+- C «Barrera de anillos» (10 s, evolución): 3,5 s de anillos girando alrededor (14 por toque, empujan) que paran las
+  balas enemigas.
+- Ulti «Los Diez Anillos»: halo de 10 anillos con mandala sobre él; caen uno a uno (cada 0,17 s) sobre los mobs con
+  más vida (82 de daño en 88 de radio, aturde 0,5 s, aro quemado en el suelo con grietas) y al final vuelven en
+  espiral con una onda de 220 (60 de daño y empuje fuerte).
+- Mejoras: Kung-fu de Ta Lo (+20 %), Puños rápidos (+15 % cadencia), Cadena ágil (−15 % recarga). Legendaria:
+  Maestro de los Diez Anillos (+30 % y 2 anillos por lanzamiento). Evoluciones: Barrera de anillos (C), Látigo del
+  dragón, El Gran Protector.
+- GIFs: `progreso/shangchi/` (ataque, habilidad, segunda, ulti). 2 rondas propias.
+- Notas propias: ficha 7,5 · básico 7,5 · látigo 8,5 · barrera 7,5 · ulti 8,5. Puntos débiles: los anillos de las
+  muñecas son pequeños a escala real; la barrera es sencilla (aros que giran sin más capas); en la ulti, con muchos
+  mobs juntos, los aros quemados y los números se amontonan; el Gran Protector (el dragón de Ta Lo) no sale.
+
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han
 hecho las 16 que pidió. Mismo daño por segundo que el personaje base; los números nuevos de cada skin (cadencia, daño

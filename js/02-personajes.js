@@ -728,5 +728,10 @@ const CHARS = [
     pellets: 3, pierce: 0, range: 560, bulletSize: 6, knock: 4,
     ability: { name: 'Bastón cinético', cd: 7, desc: 'Gira su bastón extensible a su alrededor: golpea, empuja y aturde 0,5 s a todos los enemigos cercanos.' },
     ult: { name: 'Royal Flush', desc: 'Cinco cartas gigantes (10, J, Q, K y A de corazones) se cargan sobre él y salen una tras otra hacia los enemigos más fuertes, donde revientan en una gran explosión cinética.' } },
+  { id: 'shangchi', name: 'Shang-Chi', weapon: 'Los Diez Anillos', kind: 'boomer', color: '#60a5fa', body: '#b91c1c', bstyle: 'sqring', sound: 'boomer',
+    desc: 'Maestro de kung-fu con los Diez Anillos en los antebrazos. Lanza los anillos de un puñetazo: golpean a la ida y vuelven a su brazo. Siempre se ve cuántos le quedan.',
+    bars: [0.75, 0.88, 0.8, 0.78], hp: 120, speed: 245, r: 15, dmg: 11, fireRate: 2.6, projSpeed: 780, range: 330, bulletSize: 9, knock: 8,
+    ability: { name: 'Látigo de anillos', cd: 7, desc: 'Encadena los diez anillos en un látigo de energía y barre un arco delante: golpea, empuja y aturde 0,45 s a todos los que toca.' },
+    ult: { name: 'Los Diez Anillos', desc: 'Los diez anillos suben y forman un halo gigante sobre él; caen uno tras otro sobre los enemigos más fuertes y al final vuelven todos a la vez con una onda que empuja.' } },
 ];
 
