@@ -19,7 +19,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - [x] **Shang-Chi** (Marvel, los Diez Anillos) — `js/121-shangchi.js`. Ver abajo.
 - [x] **Genji** (Overwatch): «cúrratelo».
 - [x] **Joker** (Persona 5) con su Persona, **Arsène**.
-- [ ] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
+- [x] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
       con habilidades propias (`108-skins.js`).
 - [ ] **Superman** (`paragon`): que se parezca más (aspecto).
 - [ ] **Doctor Doom** (Marvel).
@@ -78,6 +78,15 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - Notas propias: ficha 7,5 · combo 7 · Eiha + Arsène 8,5 · emboscada 7 · ulti 8,5. Puntos débiles: Arsène se ve
   desde arriba y no se reconoce tanto como de frente; el combo no tiene «One More»; la tarjeta final tapa la pantalla
   0,8 s (a propósito, pero puede molestar).
+
+## Batman rehecho + skin Batman Beyond (11-12-2026)
+`js/124-batman.js` (prefijos `bm` y `bb`). GIFs: `progreso/batman/`.
+- **Ficha** (8/10): capucha con orejas, barbilla al aire, guanteletes con aletas y capa con festones de ala. Débil: a escala de juego las orejas se confunden a veces con el pelo; la capa no ondea al correr.
+- **Ataque** (batarang de siempre, 7/10): no se ha tocado (`33-sombra.js`).
+- **Combate fluido** (8/10): salta de mob en mob con el contador «×N» y acaba con «¡DERRIBO!». Débil: los saltos son tan rápidos que en un GIF se ven pocas siluetas; el derribo no tiene un golpe de cámara propio.
+- **C Humo y batgancho** (8/10): humo con murciélagos + gancho + invisible 2,5 s. Débil: el cable del gancho es fino; reutiliza la nube de humo antigua.
+- **Ulti Noche cerrada + Batwing** (8/10): oscurece, aturde y el Batwing hace dos pasadas soltando misiles. Débil: el Batwing tapa algo la acción en su pasada; las explosiones son las genéricas en amarillo.
+- **Skin Batman Beyond** (7-8/10): batarangs láser, Vuelo con alas, C Camuflaje óptico y ulti Ataque aéreo (silueta con alas por encima de los mobs, bat-bombas repartidas con quemadura en forma de murciélago y picado final). Débil: con muchos mobs juntos los números de daño tapan al personaje durante la ulti; el camuflaje solo se ve como un contorno rojo discontinuo.
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han

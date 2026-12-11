@@ -5,7 +5,7 @@
 // Con '!' el gesto es solo visual (la habilidad ya tiene su propia preparación); sin '!', el efecto sale en el momento del golpe.
 const ANIMS = {
   recluta: ['plant', null, 'throw'], escopetera: [null, null, null], mago: ['cast', 'call', 'cast'], kaiju: [null, 'power', 'spin'], rockera: ['notes', 'notes', 'plant'],
-  mono: [null, 'throw', 'throw'], sombra: ['vanish', null, null], tinta: [null, null, null], centella: [null, 'spin', null], caballerito: ['castp', 'spin', 'stomp'],
+  mono: [null, 'throw', 'throw'], sombra: [null, 'power', 'throw'], tinta: [null, null, null], centella: [null, 'spin', null], caballerito: ['castp', 'spin', 'stomp'],
   espina: ['throw', null, null], chef: ['slam', 'plant', 'throw'], forjadora: [null, 'force', 'force'], titan: [null, null, 'punch'], jardinero: ['notes', 'notes', 'throw'],
   cazador: [null, 'roar', 'throw'], acechador: ['vanish', 'roar', 'lunge'], guerrero: [null, null, 'vanish'], prodigio: ['punch', null, 'punch'], boxeador: ['punch', 'power', 'punch'],
   explorador: ['spin', null, 'throw'], shinobi: ['cast', 'charge', 'charge'], tronador: [null, 'call', 'call'], armadura: [null, null, null], elastico: [null, null, null],
