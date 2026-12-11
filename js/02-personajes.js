@@ -744,5 +744,10 @@ const CHARS = [
     bars: [0.72, 0.9, 0.85, 0.8], hp: 115, speed: 255, r: 15, dmg: 24, fireRate: 2.8, reach: 82, arc: 1.9, knock: 12,
     ability: { name: '¡Persona!: Eiha', cd: 7, desc: 'Llama a Arsène entre llamas azules: lanza Eiha, una maldición oscura que estalla en el enemigo apuntado (70 de daño en área y aturde 0,5 s).' },
     ult: { name: 'Ataque total', desc: 'Todos los enemigos cercanos quedan atrapados en una nube de pelea con los Ladrones Fantasma: golpes sin parar y un remate final que los lanza por los aires.' } },
+  { id: 'doom', name: 'Doctor Doom', weapon: 'Guanteletes místicos', kind: 'gun', color: '#22c55e', body: '#4b5563', bullet: '#4ade80', bstyle: 'ddbolt', sound: 'zap',
+    desc: 'Victor von Doom, monarca de Latveria: armadura de acero, capa verde, y ciencia y hechicería a la vez. Dispara rayos místicos con los guanteletes.',
+    bars: [0.75, 0.6, 0.7, 0.85], hp: 125, speed: 235, r: 15, dmg: 17, fireRate: 3.2, mag: 0, bulletSpeed: 980, spread: 0.02, knock: 5,
+    ability: { name: 'Campo de fuerza', cd: 9, desc: 'Te rodeas 2,5 s de una esfera verde que para las balas y te protege; al acabar estalla hacia fuera (60 de daño y empuja).' },
+    ult: { name: 'Hechicero supremo', desc: 'Dibujas un círculo mágico enorme en el suelo: durante 3 s caen rayos místicos sobre los enemigos de dentro y al final todo el círculo estalla en llamas verdes (120 de daño).' } },
 ];
 

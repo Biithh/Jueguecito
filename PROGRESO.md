@@ -22,7 +22,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - [x] **Batman** (`sombra`): rediseño de aspecto (que se parezca más) y habilidades más suyas + skin **Batman Beyond**
       con habilidades propias (`108-skins.js`).
 - [x] **Superman** (`paragon`): que se parezca más (aspecto).
-- [ ] **Doctor Doom** (Marvel).
+- [x] **Doctor Doom** (Marvel).
 - [ ] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
 - [ ] **Bakugo** (My Hero Academia).
 - [ ] **Piccolo** (Dragon Ball).
@@ -91,6 +91,14 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 ## Superman: ficha nueva (11-12-2026)
 Solo aspecto (`pgCape` en `49-paragon.js` y `HEROES.paragon`). GIF: `progreso/superman/ulti.gif`, ficha: `progreso/superman/ficha.png`.
 - **Ficha** (8/10): capa roja larga con pliegues que ondean (más al andar y al volar), escudo amarillo con la S roja en la espalda, pelo negro engominado con brillo azulado y el rizo en S, mangas azules con puño rojo. Débil: el rizo es pequeño a escala de juego; el escudo del pecho no se ve desde arriba (está debajo de la cabeza).
+
+## Doctor Doom (11-12-2026)
+Personaje nuevo `doom` (`js/125-doom.js`, prefijo `dd`, legendario). GIFs: `progreso/doom/`. 2 rondas.
+- **Ficha** (8/10): máscara de acero con rendijas, nariz, rejilla y remaches; capucha y capa verdes con pliegues; guanteletes que brillan al disparar. Débil: la capa es muy ancha en diagonal; el cinturón dorado apenas se ve.
+- **Rayos místicos** (7/10): zigzag verde con núcleo blanco y chispazo alrededor del mob. Débil: a velocidad de juego el zigzag se lee como una raya; el impacto es pequeño.
+- **Campo de fuerza** (8/10): esfera con dos aros de runas que giran al revés y chispazos por la superficie, estalla al acabar. Débil: se parece de lejos a otras burbujas; las runas son cuadraditos simples.
+- **C Misiles de la armadura** (7/10): 6 minimisiles en curva con humo y explosión con quemadura. Débil: los misiles siguen siendo pequeños; las explosiones son las genéricas.
+- **Ulti Hechicero supremo** (8/10): círculo mágico pre-dibujado (runas, estrella de ocho puntas, máscara de Doom) que se abre y gira, rayos que caen del cielo y estallido final con columna de llamas verdes. Débil: con muchos mobs juntos los números tapan los rayos; los rayos caen siempre desde el mismo lado.
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han
