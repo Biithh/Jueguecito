@@ -7,7 +7,7 @@
 compilación. Es un *survivor* con oleadas: eliges un personaje y aguantas oleadas de mobs que te rodean, con un
 jefe cada 5 oleadas. Mientras juegas subes de nivel, eliges mejoras y cargas la ulti.
 
-- Hay **137 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
+- Hay **138 personajes jugables**, casi todos inspirados en personajes conocidos (anime, videojuegos, cómics,
   series). Desde el 11-12-2026 se llaman **por su nombre real** (Scorpion, Goku…), por petición del usuario. Los
   `id` internos siguen siendo los antiguos en español (`cadena`, `guerrero`…), porque el guardado, las skins y el
   online dependen de ellos: **no cambiarlos**. Los que no tienen un personaje real claro conservan su nombre propio.
@@ -86,7 +86,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ```
 01-nucleo  02-personajes  03-mejoras  04-estado  05-base  06-combate  07-ultis  08-personajes2  09-evoluciones
 10-enemigos  11-bucle  12-dibujo  13-mapas  14-aspecto  16-animaciones  17-monumentos  18-jefes  sonidos/lista.js
-19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  114-spacegodzilla  115-link  116-miles  117-dva  118-hakari  119-gambito  120-cazadores  121-shangchi  122-genji  123-joker  124-batman  125-doom  126-mrbeast  127-bakugo  15-online (siempre el último)
+19-voces  20-gacha  22-reyhielo  23-laboratorio  24-rockera  25-kaiju  26-mechakaiju  27-aventurero  28-perrito  29-gunter  30-lich  31-arrendajo  32-mapache  33-sombra  34-tinta  35-centella  36-caballerito  37-espina  38-base  39-proyector  40-visor  41-cazaespectros  42-embaucador  43-forjadora  44-coloso  45-boxeador  46-prodigio  47-ritmo  48-escudera  49-paragon  50-broly  51-duo  52-cientifico  53-minero  54-claude  55-chatgpt  56-ninjago  57-miku  58-espartano  59-dio  60-doraemon  61-chef  62-gema  63-jardinero  64-hechicero  65-angel  66-medico  67-ingeniero  68-mecamaru  69-verde  70-paladin  71-garras  72-motosierra  73-golem  74-estrella  75-bola  76-thanos  77-caballaura  78-verity  79-josuke  80-gojo  81-david  82-thor  83-ironman  84-godzilla  85-jonesy  86-madeline  87-peacemaker  88-vegeta  89-omni  90-tusk  91-blaster  92-enten  93-todo  94-taladro  95-invencible  96-ias  97-grok  98-gemini  99-copilot  100-perplexity  101-metaai  102-rutas  103-sans  104-voltio  105-aang  106-frieren  107-mono  108-skins  109-mecha  110-godzillas  111-monos  112-gears  113-armaduras  114-spacegodzilla  115-link  116-miles  117-dva  118-hakari  119-gambito  120-cazadores  121-shangchi  122-genji  123-joker  124-batman  125-doom  126-mrbeast  127-bakugo  128-piccolo  15-online (siempre el último)
 ```
 
 | Archivo | Qué contiene |
@@ -219,6 +219,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/125-doom.js` | Doctor Doom (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.doom`): máscara de acero con rendijas y rejilla, capucha y capa verdes con pliegues, guanteletes de acero; rayos místicos en zigzag (`AIB.ddbolt`, `ddBolt`) que salen de mano alterna; Campo de fuerza (`P.ddFld`: esfera con dos aros de runas y chispazos, para las balas y estalla al acabar); C Misiles de la armadura (6 minimisiles en curva con humo); ulti Hechicero supremo (`P.ddUlt`/`ddUX`/`ddUY`: círculo mágico pre-dibujado `ddCircleSpr` con runas, estrella de ocho puntas y la máscara de Doom, rayos que caen del cielo y columna de llamas verdes al final). Prefijo `dd` |
 | `js/126-mrbeast.js` | MrBeast (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.mrbeast`): pelo castaño corto, barba, sonrisa y sudadera azul con la capucha a la espalda y cordones rosas, fajo de billetes en la mano; fajos que giran y revientan en billetes y «$» (`AIB.mbcash`, billete pre-dibujado `mbBillSpr`); Último en salir del círculo (`P.mbCirc`/`mbCX`/`mbCY`: círculo rojo pintado con cuenta atrás gigante y confeti al acabar); C Feastables (tabletas de chocolate que curan); ulti Regalo de un millón (`P.mbUlt`/`mbUX`/`mbUY`: cheque gigante que cae y rebota, lluvia de billetes determinista, montones en el suelo y confeti final). Prefijo `mb` |
 | `js/127-bakugo.js` | Bakugo de My Hero Academia (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.bakugo`): pelo rubio ceniza de pinchos, antifaz negro con borde naranja, ojos rojos, X naranja en la espalda y guanteletes-granada (`bkGauntlet`, el derecho con la anilla); explosiones de las palmas (`AIB.bkblast`, `bkBoom`: fuego que se vuelve humo, chispas y quemaduras; revientan también al final del recorrido); AP Shot (rayo en línea con espiral, manos juntas `P.bkAp`); C Granada aturdidora (fogonazo blanco con rayos); ulti Howitzer Impact (`P.bkUlt`/`bkSX`/`bkTX`…: tornado de dos brazos de explosiones, vuelo con sombra, marca del objetivo y hongo de fuego al caer). Prefijo `bk` |
+| `js/128-piccolo.js` | Piccolo de Dragon Ball (personaje nuevo, registrado en `AIX` con `shoot`; ficha `HEROES.piccolo`): piel verde, turbante blanco con pliegues y antenas, orejas puntiagudas, capa blanca con hombreras, gi morado con fajín azul y brazos con manchas rosas; ráfagas de ki amarillo (`AIB.pcki`); Makankosappo (`P.pcCh`: dedos en la frente con motas y espiral, rayo fino con dos hebras en espiral); C Brazo elástico (`P.pcArm`: brazo que se estira, agarra y trae al mob); ulti Hellzone Grenade (`P.pcUlt`/`pcUX`/`pcUY`: 16 esferas deterministas `pcOrbPos` que salen en curva, flotan con una red de luz y caen a la vez en una cúpula de luz con cráter). Prefijo `pc` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
 | `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
 
@@ -331,7 +332,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 
 ---
 
-### Personajes jugables (137)
+### Personajes jugables (138)
 Todos tienen ataque, habilidad (clic derecho), ulti (Q), animaciones sincronizadas, mejoras propias y 3
 evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 
@@ -479,6 +480,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Doctor Doom | `doom` | Doctor Doom (Marvel) | Daño | Legendario | Campo de fuerza | Hechicero supremo | — | Rayos místicos con los guanteletes; C: Misiles de la armadura |
 | MrBeast | `mrbeast` | MrBeast | Daño | Épico | Último en salir del círculo | Regalo de un millón | — | Lanza fajos de billetes; C: Feastables (cura) |
 | Bakugo | `bakugo` | Bakugo (My Hero Academia) | Daño | Épico | AP Shot | Howitzer Impact | — | Explosiones de las palmas; C: Granada aturdidora |
+| Piccolo | `piccolo` | Piccolo (Dragon Ball) | Daño | Épico | Makankosappo | Hellzone Grenade | — | Ráfagas de ki; C: Brazo elástico |
 
 ---
 
@@ -631,7 +633,7 @@ hacer que **cada** subapartado llegue al nivel, no solo el apartado en general. 
 Son solo ejemplos: se aplica a cualquier cosa del juego que tenga partes. Si un apartado está muy bien pero uno de
 sus subapartados está flojo, el apartado **no** está terminado.
 
-### Orden de trabajo (137 personajes)
+### Orden de trabajo (138 personajes)
 1. Primero, los **sistemas compartidos** que usan muchos personajes: impactos, estados (congelar, quemar,
    ralentizar…), reacción de los mobs al recibir daño, partículas, proyectiles y temblor de pantalla. Cada sistema
    compartido cuenta como un apartado.

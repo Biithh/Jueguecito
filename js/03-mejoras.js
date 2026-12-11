@@ -146,6 +146,7 @@ const LEGENDARY = {
   doom: { id: 'leg', name: 'Monarca de Latveria', desc: '+30 % de daño y los rayos místicos atraviesan a un enemigo más.', apply: () => { P.wDmg += 0.3; P.ddLeg = true; } },
   mrbeast: { id: 'leg', name: 'El youtuber más visto', desc: '+30 % de daño, los fajos atraviesan a un enemigo más y Feastables cura un 30 % más.', apply: () => { P.wDmg += 0.3; P.mbLeg = true; } },
   bakugo: { id: 'leg', name: 'Dynamight', desc: '+30 % de daño y el AP Shot deja la línea en llamas.', apply: () => { P.wDmg += 0.3; P.bkLeg = true; } },
+  piccolo: { id: 'leg', name: 'Piccolo definitivo', desc: '+30 % de daño y +30 de vida máxima.', apply: () => { P.wDmg += 0.3; P.maxHp += 30; P.hp += 30; } },
   gambito:     { id: 'leg', name: 'El príncipe de los ladrones', desc: '+30 % de daño y las cartas estallan en un radio un 50 % mayor.', apply: () => { P.wDmg += 0.3; P.rlBoom = (P.rlBoom || 1) * 1.5; } },
   frieren:     { id: 'leg', name: 'La gran maga', desc: '+30 % de daño y el Campo de flores es un 30 % más grande.', apply: () => { P.wDmg += 0.3; P.frLeg = true; } },
   metaai:      { id: 'leg', name: 'Llama', desc: 'El metaverso dura 4 s más y es un 30 % más grande.', apply: () => { P.mtLeg = true; } },
@@ -516,6 +517,11 @@ Object.assign(PERKS, {
     { id: 'nitro', name: 'Más nitroglicerina', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
     { id: 'sudor', name: 'Sudor a chorros', max: 2, desc: 'Explotas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
     { id: 'apuntar', name: 'Mira fija', max: 2, desc: 'El AP Shot se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
+  ],
+  piccolo: [
+    { id: 'namek', name: 'Sangre de Namek', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
+    { id: 'pesas', name: 'Sin la capa pesada', max: 2, desc: 'Disparas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
+    { id: 'meditar', name: 'Meditación', max: 2, desc: 'El Makankosappo se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
   ],
   gambito: [
     { id: 'cajun', name: 'Tahúr cajún', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },

@@ -25,7 +25,7 @@ Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por p
 - [x] **Doctor Doom** (Marvel).
 - [x] **MrBeast** («no sé cómo lo vas a hacer, pero añádelo»).
 - [x] **Bakugo** (My Hero Academia).
-- [ ] **Piccolo** (Dragon Ball).
+- [x] **Piccolo** (Dragon Ball).
 - [ ] **Doctor Strange** (`hechicero`): que se vea como él, y sus habilidades y su básico también.
 
 ### Shang-Chi (11-12-2026) — `js/121-shangchi.js` (personaje nuevo, épico, daño)
@@ -115,6 +115,14 @@ Personaje nuevo `bakugo` (`js/127-bakugo.js`, prefijo `bk`, épico). GIFs: `prog
 - **AP Shot** (8/10): manos juntas, rayo de tres capas con espiral y explosiones en cada mob atravesado. Débil: dura poco (0,4 s); no hay retroceso visible del personaje.
 - **C Granada aturdidora** (8/10): fogonazo blanco con rayos que se abren y aro. Débil: los mobs aturdidos no muestran un estado de «cegado» propio; tapa un instante el centro.
 - **Ulti Howitzer Impact** (8/10): tornado de dos brazos de explosiones, vuelo con sombra y explosiones por el camino, marca del objetivo con mira, y hongo de fuego con aro, humo y quemadura al caer. Débil: el vuelo es corto (0,6 s) y se ve poco el giro; el hongo es un corro de bolas de fuego, no una columna.
+
+## Piccolo (11-12-2026)
+Personaje nuevo `piccolo` (`js/128-piccolo.js`, prefijo `pc`, épico). GIFs: `progreso/piccolo/`. 2 rondas.
+- **Ficha** (8/10): turbante blanco con vueltas de tela y ribete morado, frente verde con antenas, orejas puntiagudas, capa blanca con hombreras, fajín azul y brazos con manchas rosas. Débil: la capa ocupa mucho en diagonal; el gi morado casi no se ve desde arriba.
+- **Ráfagas de ki** (7/10): bolitas amarillas con estela, mano alterna, chispas y aro al chocar. Débil: son pequeñas y muy parecidas a otros disparos de ki; el impacto es suave.
+- **Makankosappo** (8/10): dedos en la frente, motas y espiral morada que cargan, y rayo fino con dos hebras (amarilla y morada) que giran. Débil: la carga deja al personaje quieto sin aviso en el suelo; el rayo dura medio segundo.
+- **C Brazo elástico** (7/10): el brazo verde se estira con sus manchas rosas, agarra y trae al mob. Débil: el brazo es una línea recta; el golpe al traerlo es un destello genérico.
+- **Ulti Hellzone Grenade** (8/10): 16 esferas que salen en curva, flotan con una red de luz alrededor del grupo más denso y caen a la vez en una cúpula con rayos y cráter. Débil: la zona dorada del suelo es plana; con muchos mobs las esferas se pierden entre ellos.
 
 ## Skins con kit propio (10-12-2026) — `js/108-skins.js` … `js/113-armaduras.js`
 Pedido por el usuario: skins que cambien el personaje entero, como los estilos de Godzilla, «de una pasada». Se han

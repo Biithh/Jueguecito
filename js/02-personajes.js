@@ -759,5 +759,10 @@ const CHARS = [
     bars: [0.85, 0.55, 0.8, 0.7], hp: 120, speed: 255, r: 15, dmg: 26, fireRate: 2.4, mag: 0, bulletSpeed: 760, spread: 0.04, knock: 9,
     ability: { name: 'AP Shot', cd: 7, desc: 'Juntas las manos y disparas un rayo explosivo concentrado en línea recta que atraviesa a todos (75 de daño).' },
     ult: { name: 'Howitzer Impact', desc: 'Sales disparado girando dentro de un tornado de explosiones hacia donde apuntas y caes con una explosión enorme (180 de daño en un radio grande).' } },
+  { id: 'piccolo', name: 'Piccolo', weapon: 'Ráfagas de ki', kind: 'gun', color: '#fde047', body: '#6d28d9', bullet: '#fde047', bstyle: 'pcki', sound: 'magic',
+    desc: 'El guerrero namekiano, maestro de Gohan. Ráfagas de ki rápidas, el Makankosappo que lo atraviesa todo y una Hellzone Grenade de la que no se escapa nadie.',
+    bars: [0.7, 0.8, 0.75, 0.8], hp: 120, speed: 250, r: 15, dmg: 12, fireRate: 5, mag: 0, bulletSpeed: 1000, spread: 0.05, knock: 4,
+    ability: { name: 'Makankosappo', cd: 8, desc: 'Cargas medio segundo con dos dedos en la frente y disparas un rayo fino con una espiral que atraviesa a todos en línea (120 de daño).' },
+    ult: { name: 'Hellzone Grenade', desc: 'Lanzas 16 esferas de ki que se quedan flotando alrededor de los enemigos; cierras el puño y caen todas a la vez en una explosión enorme (220 de daño).' } },
 ];
 
