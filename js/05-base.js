@@ -869,7 +869,7 @@ function healBeamTick(dt) {
   }
   if (P.c.id === 'angel' && P.valk > 0) { P.valk -= dt; if (P.valk <= 0) P.valk = 0; }
   if (P.c.id === 'medico') { if (P.uber > 0) { P.uber -= dt; if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
-  if (healed > 0 && !self) P.ult = Math.min(1, P.ult + healed / (P.c.id === 'medico' ? 700 / (P.uberFast || 1) : 1100) * P.ultMult);
+  if (healed > 0 && !self && !ultLocked(P)) P.ult = Math.min(1, P.ult + healed / (P.c.id === 'medico' ? 700 / (P.uberFast || 1) : 1100) * P.ultMult);
 }
 
 // =============================================================== fusiones (dos jugadores se unen en un solo cuerpo)

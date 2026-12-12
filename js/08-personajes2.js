@@ -473,7 +473,7 @@ function updateCharExtras(dt) {
       if (z.o !== P || (z.type !== 'dot' && z.type !== 'cherry') || z.t >= z.life || d2(z.x, z.y, P.x, P.y) > (P.r + 8) ** 2) continue;
       z.life = z.t;
       if (z.type === 'cherry') { P.hp = Math.min(P.maxHp, P.hp + 25); P.cherryT = 8; addText(P.x, P.y - 44, '¡Fruta! +30 % de daño', '#f87171', 15, true, 0.9); sfx('jackpot'); continue; }
-      P.hp = Math.min(P.maxHp, P.hp + (P.dotHeal || 1)); P.ult = Math.min(1, P.ult + 0.006 * P.ultMult); P.dotsEaten = (P.dotsEaten || 0) + 1; sfx('coin');
+      P.hp = Math.min(P.maxHp, P.hp + (P.dotHeal || 1)); if (!ultLocked(P)) P.ult = Math.min(1, P.ult + 0.006 * P.ultMult); P.dotsEaten = (P.dotsEaten || 0) + 1; sfx('coin');
       if (P.cherry && P.dotsEaten % 25 === 0) zones.push({ type: 'cherry', x: P.x + rand(-150, 150), y: P.y + rand(-150, 150), r: 12, t: 0, life: 20, tick: 0 });
     }
     if (P.pill > 0) P.pill -= dt;

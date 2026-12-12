@@ -307,7 +307,7 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
     if (Q.syn.has('inmortales')) Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
     for (const S of SYNERGIES) if (Q.syn.has(S.id)) { const n = (Q.synN && Q.synN[S.id]) || 1; if (S.regen) Q.hp = Math.min(Q.maxHp, Q.hp + S.regen * dt); if (S.regenPer) Q.hp = Math.min(Q.maxHp, Q.hp + S.regenPer * n * dt); if (S.ultPer) Q.ult = Math.min(1, Q.ult + S.ultPer * n * dt); }
     if (Q.syn.has('map:tren') && Q.c.id === 'respiro') Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
-    if (Q.syn.has('rivales')) Q.ult = Math.min(1, Q.ult + 0.004 * dt);
+    if (Q.syn.has('rivales') && !ultLocked(Q)) Q.ult = Math.min(1, Q.ult + 0.004 * dt);
     if (Q.syn.has('aventura') && Q.c.id === 'perrito') { if (Q.giant > 0 && !Q.synGiant) for (const o of synPartners(Q, ['aventurero'])) o.shield = Math.max(o.shield || 0, 3); Q.synGiant = Q.giant > 0; }
     if (Q.syn.has('oooh') && Q.c.id === 'arrendajo') { const k = stats.kills; if (Q.synK === undefined) Q.synK = k; if (k - Q.synK >= 25) { Q.synK = k; for (const o of [Q].concat(synPartners(Q, ['mapache']))) asP(o, () => { H.stun(220, 1.2, '#60a5fa'); addText(o.x, o.y - 50, '¡OOOOOOH!', '#93c5fd', 20, true, 1); }); sfx('whistle'); } }
   }

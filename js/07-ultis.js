@@ -1,5 +1,12 @@
 'use strict';
 // =============================================================== ultis (Q, se cargan eliminando enemigos)
+// ---------------------------------------------------------------- la ulti no carga la ulti
+// Mientras dura la ulti (lo que diga su descripción: «12 s», «durante 6 s»… y un margen), matar o curar no suma carga.
+function ultLockDur(desc) {
+  let m = 0; for (const r of String(desc || '').matchAll(/(\d+(?:[.,]\d+)?)\s*s\b/g)) m = Math.max(m, parseFloat(r[1].replace(',', '.')));
+  return Math.max(6, Math.min(25, m) + 1.5);   // las ultis instantáneas: 6 s (proyectiles, zonas y explosiones que quedan)
+}
+function ultLocked(Q) { return !!(Q && Q.ultLockT && game && game.t < Q.ultLockT); }
 function useUlt() {
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya
@@ -18,6 +25,7 @@ function useUlt() {
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
   if (!P.ultGo) cutin('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
+  P.ultLockT = game.t + ultLockDur(useAlt ? evU[1] : P.c.ult.desc);   // mientras dura la ulti, lo que mata no carga la siguiente
   sfx('ult', id);
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida
   if (evU && !alt) evU[2]();   // las que solo mejoran la ulti
