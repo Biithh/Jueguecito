@@ -368,7 +368,7 @@ function drawLobby(cx, cy) {
   { const S = LOBBY.gacha, x = S.x - cx, y = S.y - cy;   // la máquina del gachapón
     drawGachaMachine(x, y - 30, 0.85, Math.sin(t * 1.5) * 0.3, 0, t); stationLabel(x, y - 145, S.name, S.col, `Consigue personajes · 💎 ${getFrags()}`); }
   { const S = LOBBY.hielo, x = S.x - cx, y = S.y - cy;   // Reino Helado: bloque de hielo con el castillo dentro y la cerilla (130-deshielo.js)
-    if (x > -200 && y > -200 && x < VW + 200 && y < VH + 200) { const p = dhStationDraw(x, y, t); stationLabel(x, y - 112, S.name, S.col, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Modo incremental · derrite el glaciar'); } }
+    if (x > -200 && y > -200 && x < VW + 200 && y < VH + 200) { const p = dhStationDraw(x, y, t); stationLabel(x, y - 112, S.name, S.col, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje'); } }
   { const S = LOBBY.syn, x = S.x - cx, y = S.y - cy;   // tablón de sinergias: un corcho con fotos unidas por hilos
     ctx.fillStyle = 'rgba(253,230,138,.08)'; circle(x, y, 110); ctx.fill();
     ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 54, y - 34, 108, 68); ctx.fillStyle = '#b45309'; ctx.fillRect(x - 48, y - 28, 96, 56);

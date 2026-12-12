@@ -2419,3 +2419,24 @@ _(ninguna todavía)_
   - si el modo da premios al juego principal (monedas, logro);
   - más ayudantes;
   - rondas de calidad con GIF de cada efecto (ahora están a nivel de primera versión).
+
+## Reino Helado: se juega con tu personaje (12-12-2026)
+- Pedido por el usuario: «más jugable, con tu personaje, no con clics; que puedas escoger personaje; los cuerpo a cuerpo rompen el hielo a golpes, los de distancia a disparos y los de fuego rompen más».
+- Hecho (`js/130-deshielo.js` rehecho):
+  - el hielo es una rejilla con vida por celda: es sólido, se rompe a trozos irregulares y es más gordo cuanto más lejos del inicio y cerca del castillo;
+  - te mueves con WASD y atacas con el clic o Espacio; en el móvil, joystick y ataque automático;
+  - selector de personaje con los que tienes (⚔️ cuerpo a cuerpo, 🎯 distancia, 🔥 fuego ×2);
+  - tajo en abanico con estela (llamas si es de fuego) y balas del color de cada personaje, con perdigones en la escopeta;
+  - trozos de hielo, polvo, vapor, grietas en el hielo duro y aviso «Hielo muy duro: mejora tu Fuerza»;
+  - mejoras Fuerza, Área y Rapidez en lugar de herramientas;
+  - los ayudantes buscan hielo y lo rompen de verdad con su efecto;
+  - cámara que te sigue, minimapa y flecha al hielo que queda;
+  - jefe: el Rey Hielo lanza carámbanos y púas (con aviso) que te congelan;
+  - la rejilla se guarda comprimida (las partidas del modo de clics se empiezan de nuevo).
+- Probado: 1280×720 e iPhone 13 (vertical y horizontal) sin errores; entrar con E, guardar, recargar y volver; jefe y final; fotograma igual que en la base.
+- Economía simulada con bot (ataca el hielo más cercano y compra lo más barato): 10-25 min hasta el jefe según el personaje (fuego más rápido). Para que no hubiera mucha varianza se cambiaron tres cosas:
+  - las gotas salen del daño de cada golpe;
+  - las balas lentas tienen la explosión más grande;
+  - las motas sueltas se deshacen solas.
+- Pendiente: rondas de calidad con GIF de los efectos (primera versión); decidir si el modo da premios al juego principal.
+
