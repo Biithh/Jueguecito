@@ -2355,6 +2355,12 @@ Pedido: que las frases que salen al lanzar la ulti o una habilidad sean más inm
 - **Las ultis ya no cargan la ulti**: durante la ulti (lo que dure según su descripción + 1,5 s, mínimo 6 s) no carga nada.
   Efecto secundario: en ultis largas (aliado de Jonesy 20 s) tampoco cargan tus propias muertes con el arma durante ese rato.
 
+### Propuesta de estilos artísticos — 12-12-2026
+Pedido: ver a Godzilla, Hollow Knight, Mordecai, Jotaro y Steve rediseñados en varios estilos a los que podría pasar el
+juego, con los 5 coherentes dentro de cada estilo. Imagen: `progreso/estilos_arte.png` (fila de arriba: las fichas
+actuales sacadas del juego; debajo, dibujos animados, pixel art 16 bits, tinta y acuarela y vector plano, todos en vista
+3/4). Solo es una maqueta: no se ha cambiado nada del juego. A la espera de que el usuario elija.
+
 ## Partes del inventario
 | Parte | Archivo | Estado |
 |---|---|---|
