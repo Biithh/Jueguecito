@@ -14,21 +14,47 @@
 // y deja `game.bannerWho` vacío. Online: `game.bannerWho` (id) y `game.bannerPi` (idx del jugador) van en la instantánea.
 const RO_LEN = 2.1;   // lo que dura el rótulo (s)
 const RO_STYLE = {};
+// Solo los legendarios y los personajes a los que les queda bien un rótulo de su serie (pedido el 12-12-2026).
+// El resto usa el aviso normal de banner(). Joker no está: su Ataque total ya trae el suyo.
 (() => {
-  // Solo los personajes que tengan un rótulo pensado para ellos; el resto usa el aviso normal de banner().
-  const S = {};
-
+  const S = {
+    dominio: 'infinito proyector tahur boxeador',          // tarjeta de expansión de dominio de Jujutsu Kaisen
+    jojo: 'dio tusk anima josuke gyro',                    // «ゴゴゴゴ» y letras de manga de JoJo
+    logro: 'minero',                                       // aviso de logro de Minecraft
+    balatro: 'balatro',                                    // mano jugada de Balatro: fichas × multi
+    hk: 'caballerito espina',                              // título de jefe de Hollow Knight
+    manga: 'taladro',                                      // rótulo gigante de Gurren Lagann con líneas de concentración
+    toho: 'kaiju mechakaiju',                              // título de película de la Toho
+    // legendarios con el estilo de su mundo
+    comic: 'verde thanos estrella doom',
+    anime: 'blaster enten vegeta mecamaru broly aang',
+    toon: 'omni doraemon',
+    arcane: 'lich',
+    cine: 'coloso',
+    tech: 'bola',
+  };
   for (const k in S) for (const id of S[k].split(' ')) RO_STYLE[id] = k;
 })();
-function roStyle(id) { return RO_STYLE[id] || 'anime'; }
+const RO_LENS = { dominio: 1.7, logro: 2.8, hk: 2.5, manga: 1.9 };   // duración propia de algunos estilos (el resto, RO_LEN)
+const RO_ONLY = { boxeador: /DOMINIO/ };   // Itadori: solo el dominio de Sukuna; su Forma maldita sale con el aviso normal
+// datos de los rótulos a medida
+const RO_DOM = {   // [kanji, lectura, nombre]
+  infinito: ['無量空処', 'MURYŌKŪSHO', 'Vacío sin límites'],
+  proyector: ['時胞月宮殿', 'JIHŌ GEKKYŪDEN', 'Palacio de los fotogramas'],
+  tahur: ['坐殺博徒', 'ZASATSU BAKUTO', 'Idle Death Gamble'],
+  boxeador: ['伏魔御廚子', 'FUKUMA MIZUSHI', 'Santuario malévolo'],
+};
+const RO_KANA = { dio: 'ザ・ワールド', tusk: 'タスク', anima: 'スタープラチナ', josuke: 'クレイジー・ダイヤモンド', gyro: 'ジャイロ・ツェペリ' };
+function roStyle(id) { return RO_STYLE[id] || ''; }
+function roLen(st) { return RO_LENS[st] || RO_LEN; }
 
 function cutin(text, sub) {
   if (!game) return;
-  const Q = P, pi = Q ? Q.idx || 0 : 0;
-  const again = game.bannerWho && game.bannerPi === pi && game.banner > RO_LEN - 0.5;   // el mismo golpe cambia el texto: no se reinicia
-  if (!Q || !Q.c || !RO_STYLE[Q.c.id]) { banner(text, sub); return; }   // sin rótulo propio: el aviso de siempre
-  game.bannerText = text; game.bannerSub = sub || ''; game.bannerWho = Q.c.id; game.bannerPi = pi;
-  if (!again) game.banner = RO_LEN;
+  const Q = P, pi = Q ? Q.idx || 0 : 0, id = Q && Q.c ? Q.c.id : '', st = roStyle(id);
+  if (!st || (RO_ONLY[id] && !RO_ONLY[id].test(text))) { banner(text, sub); return; }   // sin rótulo propio: el aviso de siempre
+  const L = roLen(st), again = game.bannerWho === id && game.bannerPi === pi && game.banner > L - 0.5;   // el mismo golpe cambia el texto: no se reinicia
+  game.bannerText = text; game.bannerSub = sub || ''; game.bannerWho = id; game.bannerPi = pi;
+  if (!again) game.banner = L;
 }
 
 // ---------------------------------------------------------------- utilidades
@@ -495,15 +521,214 @@ let RO_LOW = null;
 
 // ---------------------------------------------------------------- dibujo (lo llama el HUD de 14-aspecto.js)
 function roDraw() {
-  const el = RO_LEN - game.banner; if (el < 0 || !game.bannerWho) return;
+  const st = roStyle(game.bannerWho); if (!st || !RO_DRAW[st]) return;
+  const L = roLen(st), el = L - game.banner; if (el < 0) return;
   const Q = players.find(q => q.idx === game.bannerPi && q.c && q.c.id === game.bannerWho) || players.find(q => q.c && q.c.id === game.bannerWho) || null;
   const c = Q ? Q.c : CHARS.find(q => q.id === game.bannerWho); if (!c) return;
   const s = clamp(Math.min(VW / 980, VH / 620), 0.5, 1.15);
-  const R = { el, Q: Q || P, c, s, rgb: roRgb(c.color), text: game.bannerText || '', sub: game.bannerSub || '', name: c.name || '', cy: Math.max(VH * 0.27, 92 + 62 * s), fout: roC((el - (RO_LEN - 0.32)) / 0.32) };
-  const st = roStyle(game.bannerWho);
-  const ka = st === 'persona' && R.Q.pzAoa > 0 ? 1 - roC((PZ_AOA - R.Q.pzAoa) / 0.15) : 1;   // el Ataque total de Joker trae su propio rótulo: este se funde
-  if (ka <= 0) return;
-  ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.globalAlpha = ka;
+  const R = { el, len: L, Q: Q || P, c, s, rgb: roRgb(c.color), text: game.bannerText || '', sub: game.bannerSub || '', name: c.name || '', cy: Math.max(VH * 0.27, 92 + 62 * s), fout: roC((el - (L - 0.32)) / 0.32) };
+  ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.globalAlpha = 1;
   try { RO_DRAW[st](R); } catch (e) { if (!roDraw.err) { roDraw.err = 1; console.warn('rótulo', e); } }
   ctx.restore();
 }
+
+// ================================================================ rótulos a medida (12-12-2026)
+const RO_JP = '"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP","MS Mincho","IPAMincho","IPAGothic","WenQuanYi Zen Hei",serif';
+const RO_JPG = '"Yu Gothic","Hiragino Sans","Noto Sans JP","Meiryo","IPAGothic","WenQuanYi Zen Hei",sans-serif';
+const RO_MONO = '"Minecraft","Cascadia Code",Consolas,"DejaVu Sans Mono","Courier New",monospace';
+function roNice(R) {   // el nombre con sus mayúsculas normales si el texto es el de la ulti
+  const u = R.c.ult && R.c.ult.name;
+  if (u && R.text.replace(/[¡!]/g, '').trim() === u.toUpperCase()) return u;
+  const t = R.text.replace(/[¡!]/g, '').trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function roOutline(txt, x, y, fill, st, lw) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = st; ctx.strokeText(txt, x, y); ctx.fillStyle = fill; ctx.fillText(txt, x, y); }
+let roTntSpr = null;
+function roTnt() {   // icono de la TNT pixelado
+  if (roTntSpr) return roTntSpr;
+  const T = ['RRRRRRRRRRRRRRRR', 'RrRRrRRRRrRRrRRR', 'RRRRRRRRRRRRRRRR', 'WWWWWWWWWWWWWWWW', 'WKKKWKWWKWKKKWWW', 'WWKWWKKWKWWKWWWW', 'WWKWWKWKKWWKWWWW', 'WWKWWKWWKWWKWWWW', 'WWWWWWWWWWWWWWWW', 'RRRRRRRRRRRRRRRR', 'RRrRRRRrRRRRRrRR', 'RRRRRRRRRRRRRRRR'];
+  const col = { R: '#db2d1f', r: '#9d1c12', W: '#e6e6e6', K: '#222' };
+  roTntSpr = document.createElement('canvas'); roTntSpr.width = 16; roTntSpr.height = 16; const g = roTntSpr.getContext('2d');
+  g.fillStyle = '#5b0f08'; g.fillRect(0, 1, 16, 14);
+  T.forEach((row, j) => [...row].forEach((ch, i) => { g.fillStyle = col[ch]; g.fillRect(i, j + 2, 1, 1); }));
+  return roTntSpr;
+}
+
+Object.assign(RO_DRAW, {
+  // ------------------------------------------------------------ Jujutsu Kaisen: tarjeta de expansión de dominio
+  dominio(R) {
+    const { s, rgb, el, len } = R, d = RO_DOM[R.c.id] || [R.text, '', R.sub];
+    const k = Math.min(roC(el / 0.12), 1 - roC((el - (len - 0.38)) / 0.38)); if (k <= 0) return;
+    ctx.save(); ctx.globalAlpha = k;
+    ctx.fillStyle = 'rgba(0,0,0,.84)'; ctx.fillRect(0, 0, VW, VH);
+    const v = ctx.createRadialGradient(VW / 2, VH / 2, 40, VW / 2, VH / 2, Math.max(VW, VH) * 0.6); v.addColorStop(0, `rgba(${rgb},.16)`); v.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = v; ctx.fillRect(0, 0, VW, VH);
+    const cy = VH * 0.46, n = [...d[0]].length, fs = Math.min(112 * s, VW * 0.72 / n);
+    // nombre del dominio: entra grande y se asienta, con un brillo del color del personaje
+    const pin = rkOut(roC((el - 0.05) / 0.3)), zs = 1.25 - 0.25 * pin;
+    ctx.save(); ctx.translate(VW / 2, cy); ctx.scale(zs, zs); ctx.globalAlpha = k * pin;
+    ctx.font = `900 ${Math.round(fs)}px ${RO_JP}`; ctx.shadowColor = `rgba(${roMix(rgb, 0.5)},.95)`; ctx.shadowBlur = 28 * s; ctx.fillStyle = '#fff'; ctx.fillText(d[0], 0, 0);
+    ctx.shadowBlur = 0; ctx.restore();
+    const bw = ctx.measureText ? (ctx.font = `900 ${Math.round(fs)}px ${RO_JP}`, ctx.measureText(d[0]).width) : fs * n;
+    // «領域展開» en vertical a la derecha, letra a letra, con su raya
+    const vx = Math.min(VW - 34 * s, VW / 2 + bw / 2 + 64 * s), vf = Math.round(Math.min(44 * s, fs * 0.45));
+    ctx.font = `900 ${vf}px ${RO_JP}`; ctx.fillStyle = '#fff';
+    [...'領域展開'].forEach((ch, i) => { const p = roC((el - 0.02 - i * 0.05) / 0.12); if (!p) return; ctx.globalAlpha = k * p; ctx.fillText(ch, vx, cy - vf * 1.6 + i * vf * 1.15 - (1 - p) * 8 * s); });
+    ctx.globalAlpha = k; ctx.fillRect(vx - vf * 0.85, cy - vf * 2.2, 1.6 * s, vf * 4.6 * roC(el / 0.3));
+    // lectura y nombre en español, con una raya que se abre
+    const lp = rkOut(roC((el - 0.2) / 0.35)), ly = cy + fs * 0.66;
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(VW / 2 - bw * 0.55 * lp, ly - 10 * s, bw * 1.1 * lp, 1);
+    ctx.globalAlpha = k * roC((el - 0.3) / 0.25); ctx.font = `600 ${Math.round(14 * s)}px Georgia, serif`; ctx.fillStyle = 'rgba(225,232,255,.92)';
+    ctx.fillText(`${d[1].split('').join(' ')}   ·   ${d[2].toUpperCase().split('').join(' ')}`, VW / 2, ly + 8 * s);
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------ JoJo: «ゴゴゴゴ» y letras de manga
+  jojo(R) {
+    const { s, el, len } = R, out = roC((el - (len - 0.35)) / 0.35), k = 1 - out;
+    ctx.save();
+    ctx.globalAlpha = 0.16 * roC(el / 0.15) * k; ctx.fillStyle = 'rgb(88,0,110)'; ctx.fillRect(0, 0, VW, VH);   // aire amenazante
+    // pilas de «ゴ» que tiemblan, en tres rincones de la pantalla
+    const piles = [[VW * 0.2, VH * 0.12, 56, -0.3], [VW * 0.72, VH * 0.08, 48, 0.15], [VW * 0.8, VH * 0.42, 40, 0.3]];
+    piles.forEach(([x, y, z, r], pi) => {
+      for (let i = 0; i < 4; i++) {
+        const p = rkBack(roC((el - 0.05 - pi * 0.06 - i * 0.05) / 0.16)); if (!p) continue;
+        const sz = z * s * (1 - i * 0.08), jx = Math.sin(game.t * 38 + i * 3 + pi) * 1.6 * s, jy = Math.cos(game.t * 31 + i) * 1.6 * s;
+        ctx.save(); ctx.globalAlpha = k; ctx.translate(x + i * sz * 0.55 + jx, y + i * sz * 0.78 + jy); ctx.rotate(r + (i % 2 ? 0.12 : -0.08)); ctx.scale(p, p);
+        ctx.font = `900 ${Math.round(sz)}px ${RO_JPG}`; ctx.fillStyle = 'rgba(20,0,30,.8)'; ctx.fillText('ゴ', 4 * s, 5 * s);
+        ctx.lineJoin = 'round'; ctx.lineWidth = 8 * s; ctx.strokeStyle = '#1a0024'; ctx.strokeText('ゴ', 0, 0); ctx.lineWidth = 2.5 * s; ctx.strokeStyle = '#f5d0fe'; ctx.strokeText('ゴ', 0, 0);
+        ctx.fillStyle = i % 2 ? '#c026d3' : '#9333ea'; ctx.fillText('ゴ', 0, 0); ctx.restore();
+      }
+    });
+    // el nombre del golpe, que cae de golpe con letras de manga inclinadas
+    const FT = 'italic 900 #px Impact, "Arial Black", "DejaVu Sans", sans-serif', fs = roFit(R.text, FT, 74 * s, VW * 0.86);
+    const p = roC((el - 0.12) / 0.16), sc = p < 1 ? 2.2 - 1.2 * rkOut(p) : 1 + Math.max(0, 0.06 - (el - 0.28)) ;
+    if (p > 0) {
+      const ty = VH * 0.3;
+      ctx.save(); ctx.globalAlpha = k * roC(p * 3); ctx.translate(VW / 2 - out * VW * 0.3, ty); ctx.rotate(-0.08); ctx.transform(1, 0, -0.25, 1, 0, 0); ctx.scale(sc, sc);
+      ctx.font = FT.replace('#', fs); ctx.fillStyle = '#000'; ctx.fillText(R.text, 6 * s, 6 * s);
+      ctx.lineJoin = 'round'; ctx.lineWidth = 15 * s; ctx.strokeStyle = '#fff'; ctx.strokeText(R.text, 0, 0);
+      const gr = ctx.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#fef08a'); gr.addColorStop(0.5, '#facc15'); gr.addColorStop(1, '#ea580c');
+      roOutline(R.text, 0, 0, gr, '#2e1065', 7 * s);
+      ctx.restore();
+      const kana = RO_KANA[R.c.id];
+      if (kana && el > 0.35) { ctx.globalAlpha = k * roC((el - 0.35) / 0.15); ctx.font = `900 ${Math.round(22 * s)}px ${RO_JPG}`; roOutline(kana, VW / 2 + Math.min(VW * 0.3, fs * 3), ty - fs * 0.62, '#fde047', '#2e1065', 5 * s); }
+      if (R.sub && el > 0.4) { ctx.globalAlpha = k * roC((el - 0.4) / 0.2); ctx.font = `italic 800 ${Math.round(15 * s)}px "Segoe UI", sans-serif`; roOutline(R.sub, VW / 2, ty + fs * 0.7, '#fff', '#2e1065', 4 * s); }
+    }
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------ Minecraft: aviso de logro
+  logro(R) {
+    const { s, el, len } = R, w = Math.round(330 * s), h = Math.round(64 * s);
+    const inn = rkOut(roC(el / 0.28)), out = roIn(roC((el - (len - 0.35)) / 0.35));
+    const x = Math.round(VW - w - 16 * s + (1 - inn) * (w + 30 * s) + out * (w + 30 * s)), y = Math.round(Math.max(84, 80 * s));
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.fillStyle = '#212121'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#5a5a5a'; ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); ctx.fillStyle = '#0e0e0e'; ctx.fillRect(x, y + h - 2, w, 2); ctx.fillRect(x + w - 2, y, 2, h);
+    const ic = Math.round(44 * s); ctx.imageSmoothingEnabled = false; ctx.drawImage(roTnt(), x + Math.round(12 * s), y + Math.round((h - ic) / 2), ic, ic); ctx.imageSmoothingEnabled = true;
+    ctx.font = `bold ${Math.round(17 * s)}px ${RO_MONO}`; const tx = x + Math.round(68 * s);
+    ctx.fillStyle = '#3f3f15'; ctx.fillText('¡Logro conseguido!', tx + 2, y + 11 * s + 2); ctx.fillStyle = '#ffff55'; ctx.fillText('¡Logro conseguido!', tx, y + 11 * s);
+    const nm = roNice(R), n = Math.floor(roC((el - 0.3) / 0.4) * nm.length + 0.001);
+    ctx.fillStyle = '#3a3a3a'; ctx.fillText(nm.slice(0, n), tx + 2, y + 35 * s + 2); ctx.fillStyle = '#fff'; ctx.fillText(nm.slice(0, n), tx, y + 35 * s);
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------ Balatro: la mano jugada con fichas × multi
+  balatro(R) {
+    const { s, el, len } = R, w = 300 * s, h = 116 * s, MF = `"m6x11","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace`;
+    const pop = rkBack(roC(el / 0.22)) * (1 - roIn(roC((el - (len - 0.3)) / 0.3))); if (pop <= 0.01) return;
+    const cx = VW / 2, cy = R.cy + 12 * s, Q = R.Q || {}, C0 = 105 + (Q.extraChips || 0), M0 = (40 + (Q.extraMult || 0)) * (Q.balDouble ? 2 : 1);   // las mismas cuentas que la Escalera real (09-evoluciones)
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(pop, pop); ctx.rotate(Math.sin(game.t * 2.2) * 0.015);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.roundRect(-w / 2 + 4 * s, -h / 2 + 6 * s, w, h, 12 * s); ctx.fill();
+    ctx.fillStyle = '#2a3a44'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 12 * s); ctx.fill(); ctx.strokeStyle = '#4b6572'; ctx.lineWidth = 2 * s; ctx.stroke();
+    // nombre de la mano, con las letras que se mecen como en el juego
+    const nm = roNice(R); ctx.font = `900 ${Math.round(Math.min(28 * s, (w - 20 * s) / Math.max(6, nm.length) / 0.62))}px ${MF}`;
+    const [xs] = roLetters(nm, 0);
+    [...nm].forEach((ch, i) => { const yy = -h / 2 + 28 * s + Math.sin(game.t * 5 + i * 0.6) * 1.6 * s; ctx.fillStyle = '#000'; ctx.fillText(ch, xs[i] + 2 * s, yy + 3 * s); ctx.fillStyle = '#fff'; ctx.fillText(ch, xs[i], yy); });
+    ctx.font = `bold ${Math.round(12 * s)}px ${MF}`; ctx.fillStyle = '#9fb3bf'; ctx.fillText('nv. ' + (Q.level || 1), 0, -h / 2 + 50 * s);
+    // fichas y multi que cuentan hacia arriba
+    const cp = roC((el - 0.2) / 0.35), mp = roC((el - 0.45) / 0.3), chips = Math.round(C0 * cp), mult = Math.round(M0 * mp);
+    if (mp >= 1) for (let i = 0; i < 9; i++) {   // llamas sobre la multi cuando el total es grande
+      const fx = 74 * s + (i - 4) * 9 * s, fh = (16 + roHash(i) * 20 + Math.sin(game.t * 12 + i) * 5) * s;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85; ctx.drawImage(rkGlowSpr(i % 2 ? '255,120,40' : '255,200,60'), fx - 7 * s, -h / 2 + 64 * s - fh, 14 * s, fh * 1.3); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    const box = (bx, col, t, bump) => { const bs = 1 + bump * 0.18; ctx.save(); ctx.translate(bx, 14 * s); ctx.scale(bs, bs); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(-55 * s + 2 * s, -21 * s + 4 * s, 110 * s, 42 * s, 8 * s); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-55 * s, -21 * s, 110 * s, 42 * s, 8 * s); ctx.fill(); ctx.font = `900 ${Math.round(30 * s)}px ${MF}`; ctx.fillStyle = '#000'; ctx.fillText(t, 2 * s, 2 * s); ctx.fillStyle = '#fff'; ctx.fillText(t, 0, 0); ctx.restore(); };
+    box(-79 * s, '#0093ff', String(chips), cp > 0 && cp < 1 ? 0.5 : 0); box(79 * s, '#fe5f55', String(mult), mp > 0 && mp < 1 ? 0.5 : 0);
+    ctx.font = `900 ${Math.round(28 * s)}px ${MF}`; ctx.fillStyle = '#fe5f55'; ctx.fillText('×', 0, 14 * s);
+    ctx.restore();
+    if (el > 0.8) {   // total
+      const tp = rkBack(roC((el - 0.8) / 0.2)); ctx.save(); ctx.translate(cx, cy + h / 2 * pop + 22 * s); ctx.scale(tp * pop, tp * pop);
+      ctx.font = `900 ${Math.round(24 * s)}px ${MF}`; const tot = String(C0 * M0); ctx.fillStyle = '#000'; ctx.fillText(tot, 2 * s, 3 * s); ctx.fillStyle = '#fff'; ctx.fillText(tot, 0, 0); ctx.restore();
+    }
+  },
+
+  // ------------------------------------------------------------ Hollow Knight: título de jefe con su adorno
+  hk(R) {
+    const { s, el, len } = R, k = Math.min(rkOut(roC(el / 0.45)), 1 - roC((el - (len - 0.55)) / 0.55)); if (k <= 0) return;
+    const cy = R.cy, big = roNice(R).toUpperCase().split('').join(' '), FT = '600 #px "Trajan Pro", Cinzel, Georgia, "DejaVu Serif", serif';
+    const fs = roFit(big, FT, 44 * s, VW - 60 * s);
+    ctx.save(); ctx.globalAlpha = k;
+    const v = ctx.createLinearGradient(0, cy - 90 * s, 0, cy + 80 * s); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.5, 'rgba(0,0,0,.6)'); v.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = v; ctx.fillRect(0, cy - 90 * s, VW, 170 * s);
+    ctx.font = `italic ${Math.round(18 * s)}px Georgia, "DejaVu Serif", serif`; ctx.fillStyle = 'rgba(235,240,248,.85)'; ctx.fillText(R.name, VW / 2, cy - fs * 1.05);
+    ctx.font = FT.replace('#', fs); ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 12 * s; ctx.fillStyle = '#f5f7fb'; ctx.fillText(big, VW / 2, cy - 4 * s + (1 - k) * 6 * s); ctx.shadowBlur = 0;
+    // adorno: la raya crece desde el centro, con remolinos en las puntas y el rombo
+    const L = Math.min(VW * 0.32, 240 * s) * rkOut(roC((el - 0.15) / 0.6)), ay = cy + fs * 0.85, X = VW / 2;
+    ctx.strokeStyle = 'rgba(240,244,250,.92)'; ctx.fillStyle = 'rgba(240,244,250,.92)'; ctx.lineWidth = 1.6 * s;
+    for (const d of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(X + d * 14 * s, ay); ctx.lineTo(X + d * L, ay); ctx.stroke();
+      if (L > 60 * s) { ctx.beginPath(); ctx.moveTo(X + d * 60 * s, ay); ctx.quadraticCurveTo(X + d * 90 * s, ay + 12 * s, X + d * Math.min(L, 120 * s), ay); ctx.stroke(); }
+      if (L > 200 * s) { const ex = X + d * L; ctx.beginPath(); ctx.moveTo(ex, ay); ctx.bezierCurveTo(ex + d * 25 * s, ay, ex + d * 32 * s, ay - 14 * s, ex + d * 20 * s, ay - 18 * s); ctx.bezierCurveTo(ex + d * 10 * s, ay - 21 * s, ex + d * 6 * s, ay - 10 * s, ex + d * 15 * s, ay - 8 * s); ctx.stroke(); }
+    }
+    ctx.beginPath(); ctx.moveTo(X, ay - 9 * s); ctx.lineTo(X + 9 * s, ay); ctx.lineTo(X, ay + 9 * s); ctx.lineTo(X - 9 * s, ay); ctx.closePath(); ctx.fill();
+    if (R.sub) { ctx.font = `italic ${Math.round(14 * s)}px Georgia, serif`; ctx.fillStyle = 'rgba(220,226,236,.8)'; ctx.fillText(R.sub, VW / 2, ay + 22 * s); }
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------ Gurren Lagann: rótulo de manga gigante
+  manga(R) {
+    const { s, el, len } = R, k = 1 - roC((el - (len - 0.3)) / 0.3), cx = VW / 2, cy = VH / 2, r0 = Math.min(VW, VH) * 0.3;
+    ctx.save();
+    // líneas de concentración (dejan libre el centro, donde está el personaje)
+    ctx.globalAlpha = 0.8 * k * roC(el / 0.1);
+    for (let i = 0; i < 90; i++) { const a = i * TAU / 90 + roHash(i) * 0.05, rr = r0 * (1 + roHash(i + Math.floor(game.t * 20)) * 0.5); ctx.strokeStyle = i % 3 ? 'rgba(0,0,0,.9)' : 'rgba(110,255,120,.9)'; ctx.lineWidth = (1 + roHash(i + 9) * 4) * s; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); ctx.lineTo(cx + Math.cos(a) * VW, cy + Math.sin(a) * VW); ctx.stroke(); }
+    ctx.globalAlpha = k;
+    // texto en dos líneas que entran de golpe
+    const t = R.text.replace(/[¡!]/g, '').trim(), sp = t.lastIndexOf(' '), l1 = sp > 0 ? t.slice(0, sp) : t, l2 = sp > 0 ? t.slice(sp + 1) + '!!' : '';
+    const FT = 'italic 900 #px Impact, "Arial Black", "DejaVu Sans", sans-serif', fs = roFit(l1, FT, 84 * s, VW * 0.8);
+    const gr = ctx.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#fff7ae'); gr.addColorStop(0.45, '#ff4d2e'); gr.addColorStop(1, '#8b0000');
+    const line = (txt, dx, dy, delay, size) => { const p = roC((el - delay) / 0.14); if (!p) return; const sc = 2.4 - 1.4 * rkOut(p);
+      ctx.save(); ctx.translate(cx + dx, VH * 0.22 + dy); ctx.rotate(-0.12); ctx.scale(sc, sc); ctx.font = FT.replace('#', size); ctx.fillStyle = '#000'; ctx.fillText(txt, 7 * s, 7 * s);
+      ctx.lineJoin = 'round'; ctx.lineWidth = 13 * s; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, 0, 0); roOutline(txt, 0, 0, gr, '#000', 6 * s); ctx.restore(); };
+    line(l1, -20 * s, 0, 0.04, fs); if (l2) line(l2, 50 * s, fs * 0.92, 0.18, fs * 1.12);
+    if (R.c.id === 'taladro' && el > 0.25) { ctx.font = `900 ${Math.round(26 * s)}px ${RO_JPG}`; [...'ギガドリルブレイク'].forEach((ch, i) => { const p = roC((el - 0.25 - i * 0.03) / 0.1); if (p) { ctx.globalAlpha = k * p; roOutline(ch, VW - 34 * s, VH * 0.3 + i * 30 * s, '#7dff8a', '#000', 5 * s); } }); }
+    ctx.globalAlpha = k * roC((el - 0.5) / 0.2); ctx.font = `italic 700 ${Math.round(17 * s)}px Georgia, serif`;
+    roOutline(R.sub || '«¿Quién demonios te crees que soy?»', cx, VH * 0.9, '#fff', '#000', 5 * s);
+    ctx.restore();
+  },
+
+  // ------------------------------------------------------------ Toho: título de película de Godzilla
+  toho(R) {
+    const { s, el, len } = R, k = Math.min(roC(el / 0.2), 1 - roC((el - (len - 0.4)) / 0.4)); if (k <= 0) return;
+    const cy = R.cy + 6 * s, kana = R.c.id === 'mechakaiju' ? 'メカゴジラ' : 'ゴジラ', H = 150 * s;
+    const flick = 0.85 + 0.15 * roHash(Math.floor(game.t * 24));   // parpadeo de proyector antiguo
+    ctx.save(); ctx.globalAlpha = k;
+    const bg = ctx.createLinearGradient(0, cy - H / 2, 0, cy + H / 2); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(0.2, 'rgba(0,0,0,.85)'); bg.addColorStop(0.8, 'rgba(0,0,0,.85)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, cy - H / 2, VW, H);
+    // katakana enorme que se acerca despacio
+    const fs = Math.min(86 * s, VW * 0.8 / kana.length), z = 1.08 - 0.08 * rkOut(roC(el / 1.2));
+    ctx.save(); ctx.translate(VW / 2, cy - 14 * s); ctx.scale(z, z); ctx.globalAlpha = k * flick;
+    ctx.font = `900 ${Math.round(fs)}px ${RO_JPG}`; ctx.lineJoin = 'round';
+    ctx.lineWidth = 10 * s; ctx.strokeStyle = '#fff'; ctx.strokeText(kana, 0, 0);
+    const gr = ctx.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#ff6a3d'); gr.addColorStop(1, '#a50f0f'); ctx.fillStyle = gr; ctx.fillText(kana, 0, 0);
+    ctx.restore();
+    // la ulti en letras espaciadas
+    ctx.globalAlpha = k * roC((el - 0.35) / 0.3); ctx.font = `700 ${Math.round(15 * s)}px Georgia, "DejaVu Serif", serif`; ctx.fillStyle = '#f3f4f6';
+    ctx.fillText(roNice(R).toUpperCase().split('').join(' '), VW / 2, cy + fs * 0.55);
+    // grano y rayas de película
+    ctx.globalAlpha = k * 0.35; ctx.fillStyle = '#fff';
+    for (let i = 0; i < 40; i++) { const hh = roHash(i + Math.floor(game.t * 24) * 7); ctx.fillRect(hh * VW, cy - H / 2 + roHash(i * 3 + Math.floor(game.t * 24)) * H, 1.5, 1.5); }
+    const sx = roHash(Math.floor(game.t * 12)) * VW; ctx.globalAlpha = k * 0.25; ctx.fillRect(sx, cy - H / 2, 1, H);
+    ctx.restore();
+  },
+});

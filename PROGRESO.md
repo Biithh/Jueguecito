@@ -2343,6 +2343,17 @@ Pedido: que las frases que salen al lanzar la ulti o una habilidad sean más inm
 - Conceptos enseñados (maquetas, a la espera de que elija): Gojo (tarjeta de dominio 無量空処 / 領域展開), Dio
   («ゴゴゴゴ» y letras de manga de JoJo), Steve (aviso de logro de Minecraft), Jimbo (mano de Balatro con fichas × multi),
   Hollow Knight (título de jefe con adorno) y Gurren Lagann (GIGA DRILL BREAK de manga con líneas de concentración).
+- **12-12-2026, elección del usuario**: le gustan las ideas; rótulo grande **solo para los que les queda bien y para
+  los legendarios** (31 personajes, lista en `RO_STYLE`). Hechos los 7 estilos propios: dominio (Gojo, Naoya, Hakari, Sukuna
+  en el dominio de Itadori), JoJo (Dio, Johnny, Jotaro, Josuke, Gyro), logro de Minecraft (Steve), Balatro (Jimbo, con las
+  cuentas reales 105 × 40), título de jefe (Hollow Knight, Hornet), manga (Gurren Lagann) y título de película de Toho
+  (Godzilla, Mechagodzilla). Los demás legendarios usan los estilos genéricos (cómic, anime, dibujos, mágico, cine, terminal).
+  Probados en partida a 1280×720 y 740×360, sin errores.
+  - Puntos débiles: la tarjeta de dominio tapa la pantalla 1,5 s (como en el anime, pero no deja ver a los mobs); en la
+    primera muerte, el aviso de logro del juego («Primera sangre») se pinta encima del rótulo de Balatro y de Hollow Knight;
+    el kana de JoJo sale pequeño y se lee poco.
+- **Las ultis ya no cargan la ulti**: durante la ulti (lo que dure según su descripción + 1,5 s, mínimo 6 s) no carga nada.
+  Efecto secundario: en ultis largas (aliado de Jonesy 20 s) tampoco cargan tus propias muertes con el arma durante ese rato.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
