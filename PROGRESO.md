@@ -2360,6 +2360,11 @@ Pedido: ver a Godzilla, Hollow Knight, Mordecai, Jotaro y Steve rediseñados en 
 juego, con los 5 coherentes dentro de cada estilo. Imagen: `progreso/estilos_arte.png` (fila de arriba: las fichas
 actuales sacadas del juego; debajo, dibujos animados, pixel art 16 bits, tinta y acuarela y vector plano, todos en vista
 3/4). Solo es una maqueta: no se ha cambiado nada del juego. A la espera de que el usuario elija.
+- El usuario la quiere **vista desde arriba** y con más detalle para reconocer a cada uno. Rehecha:
+  `progreso/estilos_arte_cenital.png` (fichas cenitales nuevas mirando hacia abajo, con la cara a la vista: placas
+  dorsales de Godzilla, máscara y cuernos de Hollow Knight, cresta y pico de Mordecai, gorra con la placa, cadena y ojos
+  verdes de Jotaro, cabeza cuadrada y pico de diamante de Steve) en 5 estilos: dibujos animados, pixel art, tinta y
+  acuarela, vector plano y pintado. A la espera de que elija.
 
 ## Partes del inventario
 | Parte | Archivo | Estado |
