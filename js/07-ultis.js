@@ -6,6 +6,11 @@ function ultLockDur(desc) {
   let m = 0; for (const r of String(desc || '').matchAll(/(\d+(?:[.,]\d+)?)\s*s\b/g)) m = Math.max(m, parseFloat(r[1].replace(',', '.')));
   return Math.max(6, Math.min(25, m) + 1.5);   // las ultis instantáneas: 6 s (proyectiles, zonas y explosiones que quedan)
 }
+function ultCutName() {   // «Rotación dorada / infinita» → la que toca (Johnny: la infinita desde el acto 4)
+  const n = P.c.ult.name, k = n.split(' / '); if (k.length < 2) return n;
+  const w = n.split(' ')[0];
+  return w + ' ' + ((P.act || 1) >= 4 ? k[1] : k[0].split(' ').slice(1).join(' '));
+}
 function ultLocked(Q) { return !!(Q && Q.ultLockT && game && game.t < Q.ultLockT); }
 function useUlt() {
   if (state !== 'playing' || !P) return;
@@ -18,13 +23,13 @@ function useUlt() {
   if (!P.ultGo) {   // el gesto de la ulti empieza ya; el efecto sale en el momento del golpe
     voiceFor('u');
     const alt0 = P.evoUlt && EVO[P.c.id] && EVO[P.c.id].ult && EVO[P.c.id].ult[3] && P.ultAlt === 1, w = alt0 ? 0 : startAnim(animSpec(P.c.id, 1));
-    if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + P.c.ult.name.toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
+    if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + ultCutName().toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
   }
   if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
   stats.ults++; P.ults++;
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
-  if (!P.ultGo) cutin('¡' + (useAlt ? evU[0] : P.c.ult.name).toUpperCase() + '!', '');
+  if (!P.ultGo) cutin('¡' + (useAlt ? evU[0] : ultCutName()).toUpperCase() + '!', '');
   P.ultLockT = game.t + ultLockDur(useAlt ? evU[1] : P.c.ult.desc);   // mientras dura la ulti, lo que mata no carga la siguiente
   sfx('ult', id);
   if (useAlt) { evU[2](); return; }   // segunda ulti elegida

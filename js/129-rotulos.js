@@ -14,8 +14,8 @@
 // y deja `game.bannerWho` vacío. Online: `game.bannerWho` (id) y `game.bannerPi` (idx del jugador) van en la instantánea.
 const RO_LEN = 2.1;   // lo que dura el rótulo (s)
 const RO_STYLE = {};
-// Solo los legendarios y los personajes a los que les queda bien un rótulo de su serie (pedido el 12-12-2026).
-// El resto usa el aviso normal de banner(). Joker no está: su Ataque total ya trae el suyo.
+// Solo los personajes con un rótulo propio de su serie (pedido el 12-12-2026). Los demás no sacan ningún texto al
+// lanzar la ulti o una habilidad. Joker no está: su Ataque total ya trae el suyo.
 (() => {
   const S = {
     dominio: 'infinito proyector tahur boxeador',          // tarjeta de expansión de dominio de Jujutsu Kaisen
@@ -25,14 +25,8 @@ const RO_STYLE = {};
     hk: 'caballerito espina',                              // título de jefe de Hollow Knight
     manga: 'taladro',                                      // rótulo gigante de Gurren Lagann con líneas de concentración
     toho: 'kaiju mechakaiju',                              // título de película de la Toho
-    // legendarios con el estilo de su mundo
-    comic: 'verde thanos estrella doom',
-    anime: 'blaster enten vegeta mecamaru broly aang',
-    toon: 'omni doraemon',
-    arcane: 'lich',
-    cine: 'coloso',
-    tech: 'bola',
-  };
+    // Marvel: viñeta de cómic
+    comic: 'verde thanos estrella doom', };
   for (const k in S) for (const id of S[k].split(' ')) RO_STYLE[id] = k;
 })();
 const RO_LENS = { dominio: 1.7, logro: 2.8, hk: 2.5, manga: 1.9 };   // duración propia de algunos estilos (el resto, RO_LEN)
@@ -51,7 +45,7 @@ function roLen(st) { return RO_LENS[st] || RO_LEN; }
 function cutin(text, sub) {
   if (!game) return;
   const Q = P, pi = Q ? Q.idx || 0 : 0, id = Q && Q.c ? Q.c.id : '', st = roStyle(id);
-  if (!st || (RO_ONLY[id] && !RO_ONLY[id].test(text))) { banner(text, sub); return; }   // sin rótulo propio: el aviso de siempre
+  if (!st || (RO_ONLY[id] && !RO_ONLY[id].test(text))) return;   // sin rótulo propio no sale nada: ni el aviso plano de antes (pedido del usuario el 12-12-2026)
   const L = roLen(st), again = game.bannerWho === id && game.bannerPi === pi && game.banner > L - 0.5;   // el mismo golpe cambia el texto: no se reinicia
   game.bannerText = text; game.bannerSub = sub || ''; game.bannerWho = id; game.bannerPi = pi;
   if (!again) game.banner = L;

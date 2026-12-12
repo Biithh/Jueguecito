@@ -2352,6 +2352,12 @@ Pedido: que las frases que salen al lanzar la ulti o una habilidad sean más inm
   - Puntos débiles: la tarjeta de dominio tapa la pantalla 1,5 s (como en el anime, pero no deja ver a los mobs); en la
     primera muerte, el aviso de logro del juego («Primera sangre») se pinta encima del rótulo de Balatro y de Hollow Knight;
     el kana de JoJo sale pequeño y se lee poco.
+- **12-12-2026, 2.ª revisión del usuario**: el texto plano de siempre («¡ATAQUE TOTAL!» de Joker, etc.) le parece cutre:
+  **quitado para todos**. Al lanzar la ulti o una habilidad solo sale algo si el personaje tiene un rótulo propio de su
+  serie (los 7 estilos de arriba + la viñeta de cómic para los 4 de Marvel). Se quitan los estilos genéricos anime,
+  dibujos, mágico, cine y terminal de los legendarios. Comprobado con los 138 personajes: ninguno saca el aviso plano.
+  Johnny ya no pone «Rotación dorada / infinita», sino la que toca según el acto.
+- Estilos artísticos: al usuario no le gusta ninguno de los propuestos por ahora. No se cambia nada.
 - **Las ultis ya no cargan la ulti**: durante la ulti (lo que dure según su descripción + 1,5 s, mínimo 6 s) no carga nada.
   Efecto secundario: en ultis largas (aliado de Jonesy 20 s) tampoco cargan tus propias muertes con el arma durante ese rato.
 
