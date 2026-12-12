@@ -2394,3 +2394,9 @@ actuales sacadas del juego; debajo, dibujos animados, pixel art 16 bits, tinta y
 
 ## Propuestas de equilibrio (no aplicadas)
 _(ninguna todavía)_
+
+## Propuesta: modo incremental «Derretir el Reino Helado» (12-12-2026, solo maqueta)
+- Género «tarea absurda gigante» (limpiar la luna, secar el mar con una pajita…): un glaciar cubre el mapa y se empieza con una cerilla (0,001 gotas por clic).
+- Herramientas: cerilla → mechero → aliento de dragón (Escopetera) → Kai → Bakugo → Vegeta → rayo atómico (Godzilla).
+- Ayudantes: personajes del gachapón que derriten solos. Al derretir salen mobs congelados que dan premio, y al final se pelea contra el Rey Hielo.
+- Maqueta: `progreso/reino_helado_maqueta.png` (al empezar y a medio derretir). Pendiente de que el usuario la apruebe; no hay código del juego.
