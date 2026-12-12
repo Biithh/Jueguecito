@@ -169,7 +169,7 @@ function drawVerdeAir(cx, cy) {
     else if (o.k === 'hkwave') {   // frentes de onda del aplauso, en cono
       const g2 = g, p = rkOut(f), al = 1 - f; g2.save(); g2.lineCap = 'round';
       for (let k = 0; k < (o.slow ? 2 : 4); k++) { const R = o.R * clamp(p * 1.1 - k * 0.1, 0, 1); if (R < 10) continue; const sp = 0.85 - k * 0.05;
-        g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = 0.18 * al; g2.strokeStyle = '#000'; g2.lineWidth = 26 - k * 4; g2.beginPath(); g2.arc(x, y, R - 12, o.a - sp, o.a + sp); g2.stroke();   // banda oscura detrás (presión)
+        g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = 0.18 * al; g2.strokeStyle = '#000'; g2.lineWidth = 26 - k * 4; g2.beginPath(); g2.arc(x, y, Math.max(0, R - 12), o.a - sp, o.a + sp); g2.stroke();   // banda oscura detrás (presión)
         g2.globalCompositeOperation = 'lighter'; g2.globalAlpha = (o.slow ? 0.35 : 0.8) * al * (1 - k * 0.18); g2.strokeStyle = `rgb(${HK_G})`; g2.lineWidth = 18 - k * 3; g2.beginPath(); g2.arc(x, y, R, o.a - sp, o.a + sp); g2.stroke();
         g2.strokeStyle = '#fff'; g2.lineWidth = 5 - k; g2.beginPath(); g2.arc(x, y, R + 3, o.a - sp * 0.9, o.a + sp * 0.9); g2.stroke(); }
       if (!o.slow) { g2.globalAlpha = 0.5 * al; g2.strokeStyle = `rgb(${HK_GL})`; g2.lineWidth = 2; for (let i = 0; i < 14; i++) { const b = o.a + (i / 13 - 0.5) * 1.6, r0 = o.R * p * 0.4, r1 = o.R * p * 0.95; g2.beginPath(); g2.moveTo(x + Math.cos(b) * r0, y + Math.sin(b) * r0); g2.lineTo(x + Math.cos(b) * r1, y + Math.sin(b) * r1); g2.stroke(); } }   // líneas de velocidad
