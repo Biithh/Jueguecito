@@ -14,6 +14,7 @@ const LOBBY = {
   perks: { x: 1810, y: 1015, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
   syn: { x: 180, y: 820, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
   gacha: { x: 1240, y: 1250, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
+  hielo: { x: 1720, y: 1360, name: 'Reino Helado', col: '#7dd3fc', e: 'derretir el Reino Helado' },   // modo incremental (130-deshielo.js)
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
@@ -24,7 +25,7 @@ function spawnDummies() {
   allies = allies.filter(a => !a.dummyAlly);
   for (const [x0, y0] of [[1230, 740], [1370, 740]]) { const x = x0 + AR_DX, y = y0 + AR_DY; allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null }); }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
@@ -125,6 +126,7 @@ function lobbyInteract() {
   else if (st === 'opts') openOptions();
   else if (st === 'ach') openPanel('achPanel');
   else if (st === 'gacha') openPanel('gachaPanel');
+  else if (st === 'hielo') { if (state === 'netguest') addText(me.x, me.y - 40, 'Solo en tu propia base', '#94a3b8', 14, true, 1); else dhOpen(); }
   else if (st === 'syn') openPanel('synPanel');
   else if (st === 'perks') { if (state === 'netguest') addText(me.x, me.y - 40, 'Solo en tu propia base', '#94a3b8', 14, true, 1); else openPanel('perkPanel'); }
   else if (st === 'ult') { if (state === 'netguest') guestEv('lobult'); else giveLobbyUlt(me); }
@@ -183,7 +185,7 @@ function drawLobbyFloor(cx, cy) {
   lbUnder();   // luz de color bajo cada estación (38-base.js)
   // alfombra central y caminos hacia cada zona
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const roads = () => { for (const k of ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y); ctx.stroke(); }   // un camino recto a cada zona, sin cruces
+  const roads = () => { for (const k of ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net', 'hielo']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y); ctx.stroke(); }   // un camino recto a cada zona, sin cruces
     ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(ARENA.x + 40, 800); ctx.stroke(); };   // y uno recto a la entrada de la zona de pruebas
   lbRoads(roads);   // caminos de piedra con luces y pulsos (38-base.js)
   // camino a la batalla: flechas naranjas que se mueven hacia el portal
@@ -195,8 +197,8 @@ function drawLobbyFloor(cx, cy) {
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.font = 'bold 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASEDIO', 800, 800);
   lbHub();
-  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ach', 'syn', 'gacha']) {   // cada sitio, sobre una plataforma de su color
-    const s2 = LOBBY[k], R = k === 'net' ? 100 : k === 'start' ? 135 : k === 'syn' || k === 'ach' ? 95 : k === 'gacha' ? 115 : 125;
+  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ach', 'syn', 'gacha', 'hielo']) {   // cada sitio, sobre una plataforma de su color
+    const s2 = LOBBY[k], R = k === 'net' ? 100 : k === 'start' ? 135 : k === 'syn' || k === 'ach' ? 95 : k === 'gacha' || k === 'hielo' ? 115 : 125;
     ctx.fillStyle = '#11151c'; ctx.beginPath(); ctx.arc(s2.x, s2.y + 6, R + 8, 0, TAU); ctx.fill();
     const pg = ctx.createRadialGradient(s2.x, s2.y, R * 0.2, s2.x, s2.y, R); pg.addColorStop(0, s2.col + '66'); pg.addColorStop(1, s2.col + '2e'); ctx.fillStyle = '#2a3140'; ctx.beginPath(); ctx.arc(s2.x, s2.y, R, 0, TAU); ctx.fill(); ctx.fillStyle = pg; ctx.fill();
     ctx.strokeStyle = s2.col; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = s2.col + '88'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(s2.x, s2.y, R - 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); lbPad(s2, R, k); }
@@ -218,7 +220,7 @@ function drawLobbyFloor(cx, cy) {
   ctx.restore();
   ctx.restore();
 }
-const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡' };
+const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡', 'Reino Helado': '❄' };
 function stationLabel(x, y, text, col, sub) {   // placa oscura con icono, nombre y para qué sirve
   const ic = ST_ICON[text] || ''; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.font = 'bold 17px Segoe UI, sans-serif'; const w1 = ctx.measureText((ic ? ic + '  ' : '') + text).width; ctx.font = 'bold 12px Segoe UI, sans-serif'; const w2 = sub ? ctx.measureText(sub).width : 0;
@@ -365,6 +367,8 @@ function drawLobby(cx, cy) {
     stationLabel(x, y - 56, S.name, S.col, `${n}/${ACH.length} logros`); }
   { const S = LOBBY.gacha, x = S.x - cx, y = S.y - cy;   // la máquina del gachapón
     drawGachaMachine(x, y - 30, 0.85, Math.sin(t * 1.5) * 0.3, 0, t); stationLabel(x, y - 145, S.name, S.col, `Consigue personajes · 💎 ${getFrags()}`); }
+  { const S = LOBBY.hielo, x = S.x - cx, y = S.y - cy;   // Reino Helado: bloque de hielo con el castillo dentro y la cerilla (130-deshielo.js)
+    if (x > -200 && y > -200 && x < VW + 200 && y < VH + 200) { const p = dhStationDraw(x, y, t); stationLabel(x, y - 112, S.name, S.col, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Modo incremental · derrite el glaciar'); } }
   { const S = LOBBY.syn, x = S.x - cx, y = S.y - cy;   // tablón de sinergias: un corcho con fotos unidas por hilos
     ctx.fillStyle = 'rgba(253,230,138,.08)'; circle(x, y, 110); ctx.fill();
     ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 54, y - 34, 108, 68); ctx.fillStyle = '#b45309'; ctx.fillRect(x - 48, y - 28, 96, 56);

@@ -3,7 +3,7 @@
 // Solo visual. Mantiene la disposición (LOBBY en 05-base.js): los caminos siguen sin cruzarse.
 // lbUnder, lbRoads, lbPad y lbHub se dibujan en coordenadas de mundo (dentro de drawLobbyFloor); lbAir en pantalla.
 
-const LB_KEYS = ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net'];
+const LB_KEYS = ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net', 'hielo'];
 const lbRGB = h => rkHex(h);
 function lbNear(k) { const s = LOBBY[k]; return me && !game.inspect ? Math.max(0, 1 - Math.hypot(me.x - s.x, me.y - s.y) / 260) : 0; }
 

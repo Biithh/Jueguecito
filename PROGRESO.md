@@ -2400,3 +2400,22 @@ _(ninguna todavía)_
 - Herramientas: cerilla → mechero → aliento de dragón (Escopetera) → Kai → Bakugo → Vegeta → rayo atómico (Godzilla).
 - Ayudantes: personajes del gachapón que derriten solos. Al derretir salen mobs congelados que dan premio, y al final se pelea contra el Rey Hielo.
 - Maqueta: `progreso/reino_helado_maqueta.png` (al empezar y a medio derretir). Pendiente de que el usuario la apruebe; no hay código del juego.
+
+## Modo incremental «Derretir el Reino Helado» — metido en el juego (12-12-2026)
+- Archivo nuevo `js/130-deshielo.js` (+ HTML de la tienda en `index.html` y estilos `dh-` en `css/estilo.css`). Estación nueva en la base: «❄ Reino Helado» (1720, 1360), con su camino sin cruces.
+- Hecho:
+  - glaciar con grietas, castillo y mobs congelados en bloques de hielo, que se derrite en manchas irregulares (sombra, labio blanco, borde mojado, trozos sueltos, charcos);
+  - agujeros de los clics que se vuelven a helar;
+  - 7 herramientas en el cursor, cada una con su golpe propio;
+  - 8 ayudantes del gachapón que caminan hasta el borde del hielo, cada uno con su efecto;
+  - avisos;
+  - mobs que despiertan, tiritan («brrr…») y huyen;
+  - progreso mientras no juegas;
+  - jefe final, el Rey Hielo: presentación, congela ayudantes, el castillo estalla y la pradera florece;
+  - tarjeta final con «Empezar de nuevo».
+- Probado con Playwright a 1280×720 y en iPhone 13 (vertical y horizontal): sin errores en la consola. Mismo tiempo por fotograma que la base (17,8 ms frente a 19,5 ms en este entorno sin tarjeta gráfica).
+- Economía simulada (`DH_TOTAL = 4e10`): unos 93 min jugando sin parar y a la vez óptima; en la práctica más.
+- Pendiente o a decidir con el usuario:
+  - si el modo da premios al juego principal (monedas, logro);
+  - más ayudantes;
+  - rondas de calidad con GIF de cada efecto (ahora están a nivel de primera versión).
