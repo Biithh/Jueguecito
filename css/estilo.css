@@ -224,7 +224,7 @@ body.dh-mob #dhCard{right:0}
 #dhGotas{display:flex;align-items:center;gap:5px;font-size:17px;color:#e0f2fe;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:5px 10px}
 #dhGotas.shk{animation:dhShk .35s}
 @keyframes dhShk{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-#dhDone{text-align:center;font-weight:800;color:#f9a8d4;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.4);border-radius:10px;padding:8px}
+#dhDone{cursor:pointer;text-align:center;font-weight:800;color:#f9a8d4;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.4);border-radius:10px;padding:8px}
 .dh-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;letter-spacing:.06em;color:#93c5fd;margin:8px 2px 2px}
 .dh-h small{font-weight:600;letter-spacing:0;color:#64748b;font-size:11.5px}
 #dhQty{display:flex;gap:3px}
@@ -275,3 +275,19 @@ body.dh-mob #dhCard{right:0}
 .dh-pk i{position:absolute;top:3px;right:4px;font-style:normal;font-size:11px}
 .dh-pk:hover{background:rgba(56,189,248,.16);transform:translateY(-1px)}
 .dh-pk.on{border-color:#fde047;background:rgba(253,224,71,.13)}
+
+.dh-worlds{display:flex;align-items:center;justify-content:center;gap:2px;margin:4px 0 12px;flex-wrap:wrap}
+.dh-w{display:flex;flex-direction:column;align-items:center;min-width:62px;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.dh-w .dh-wi{font-size:22px;line-height:1.1}
+.dh-w b{font-size:12.5px}
+.dh-w small{font-size:10.5px;color:#94a3b8;min-height:13px}
+.dh-w.ok{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.08)}
+.dh-w.ok small{color:#bbf7d0}
+.dh-w.cur{border-color:rgba(253,224,71,.7);background:rgba(253,224,71,.1);box-shadow:0 0 12px rgba(253,224,71,.25)}
+.dh-w.cur small{color:#fde68a}
+.dh-w.lock{opacity:.5}
+.dh-wa{color:#64748b;font-style:normal;font-weight:800}
+.dh-tro{margin-top:8px;color:#fde68a;font-size:13px}
+.dh-tro span{display:inline-block;margin:2px 4px;background:rgba(253,224,71,.1);border:1px solid rgba(253,224,71,.35);border-radius:8px;padding:2px 7px}
+.dh-tro small{color:#cbd5e1}
+.dh-next{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);font-size:13.5px;line-height:1.5}

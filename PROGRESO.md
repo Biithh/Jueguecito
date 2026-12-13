@@ -2455,3 +2455,17 @@ _(ninguna todavía)_
 - Puntos débiles: la duración varía según el kit (los de área siguen siendo los más rápidos); los secretos se intuyen con un destello pero no hay pista de cuáles faltan en el mapa; en el móvil el texto de ayuda inicial puede tapar algún aviso; no hay GIF comparado con el Rey Hielo de los efectos de rotura.
 - Pendiente: que el usuario lo pruebe; decidir si el modo da monedas o un logro al juego principal.
 
+
+## Reino Helado v4: cinco reinos, más largo y bloques especiales (13-12-2026)
+- Pedido por el usuario: «el modo se acaba súper rápido (20 min); que sea bastante más largo, más satisfactorio y con más mundos para seguir».
+- Hecho (`js/130-deshielo.js`, `css/estilo.css`):
+  - 5 reinos (`DH_WORLDS`): Reino Helado → Reino de Dulce (azúcar rosa sobre chocolate, jefe El Lich) → Reino de Fuego (obsidiana sobre lava, jefe Demonio) → Nocheósfera (cristal de sombra sobre roca con runas, jefe ORGALORG) → Glaciar Eterno (hielo eterno sobre tundra, jefe Sub-Zero). Cada uno tiene sus colores de trozos, suelo, castillo, mapa de trozos, 49 secretos (mobs propios, 2 héroes propios: Chef y Steven, Scorpion y Bakugo, Reaper y Batman, Rey Hielo y Escarcha), diario de 6 páginas (Mentita, el Demonio, Gunter, el Lin Kuei), textos del jefe y trofeo;
+  - en cada reino rompen el doble otros personajes: fuego en Hielo, Dulce y Glaciar; hielo en el Reino de Fuego; luz en la Nocheósfera;
+  - al vencer al jefe se viaja al siguiente: se empieza de cero (gotas, mejoras y ayudantes) y el trofeo da Fuerza ×1,25 para siempre; los números de cada reino son 10^1,5 veces mayores (llega a billones y trillones);
+  - núcleos explosivos (1 %): revientan un círculo de hielo, encadenan con otros núcleos y dejan una quemadura; vetas de oro (0,9 %): fuente de gotas (12 veces su valor). Se ven desde lejos (el núcleo late, la veta destella) y salen en el minimapa;
+  - pausa con la tira de los 5 reinos, trofeos y tiempo total; rótulo grande del reino al llegar; tarjeta final con «Viajar a…»; los saves antiguos siguen en el Reino Helado.
+- Economía (bot, juega mejor que una persona): Reino Helado 24-48 min según el personaje (antes 11-26), reinos 2-5 entre 35 y 75 min: ~4 h en total. Cambios: ayudantes a 300 s por nivel (antes 150), gotas ×0,6, tope de daño sostenido de los kits de área 2× (antes 3,5×).
+- Lo que se probó y se descartó: trofeo ×2 de Fuerza y ×1,5 de gotas, también para los ayudantes → los reinos 3-5 se pasaban en 3-6 min.
+- Probado: los 5 reinos con capturas, los 5 jefes (aparición, combate, victoria y tarjeta), el viaje y la pausa, explosiones y vetas de cerca, 7 personajes, móvil y partida normal después; sin errores.
+- Puntos débiles: el núcleo y la veta reutilizan los mismos efectos en todos los reinos (solo cambia el color); los jefes nuevos usan los mismos ataques que el Rey Hielo con otros colores (carámbanos o bolas de fuego y púas); el título de la Nocheósfera (🌑) casi no se ve sobre fondo oscuro; la duración sigue variando según el kit y el reino (un personaje que no rompe el doble en ese reino tarda más).
+- Pendiente: que el usuario lo pruebe; decidir si el modo da monedas o un logro al juego principal.
