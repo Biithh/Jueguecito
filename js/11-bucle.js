@@ -6,7 +6,7 @@ function update(dt) {
   const prevT = game.t - dt;
 
   labTick();
-  if (!game.lobby && !game.inspect) modeTick(dt);
+  if (!game.lobby && !game.inspect && game.mode !== 'hielo') modeTick(dt);
   synergyUpdate(dt);
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
@@ -25,14 +25,14 @@ function update(dt) {
     if (game.phaseT <= 0) nextWave();
   }
   if (game.banner > 0) game.banner -= dt;
-  if (!game.lobby) updatePortal(dt);
+  if (!game.lobby && game.mode !== 'hielo') updatePortal(dt);
   if (game.flash > 0) game.flash -= dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
   if (game.beatFlash > 0) game.beatFlash -= dt;
   if (game.arena) game.arena.r += (game.arena.target - game.arena.r) * Math.min(1, dt * 2.5);
 
   // cada jugador: movimiento, ataque y habilidades
-  for (const Q of players) withPlayer(Q, () => updatePlayer(dt, prevT));
+  for (const Q of players) withPlayer(Q, () => { if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
   // lo que han creado (temporizadores, balas, zonas, aliados...) actúa en nombre de quien lo creó
   for (const Q of players) withPlayer(Q, () => {
     for (const tm of timers) { if (tm.o !== Q || tm.done) continue; tm.t -= dt; if (tm.t <= 0) { tm.done = true; tm.fn(); } }
@@ -70,7 +70,7 @@ function update(dt) {
   // enemigos: cada uno va a por el jugador vivo más cercano (rodeando paredes con el mapa de rutas, 102-rutas.js)
   if (warp > 0) pfUpdate();
   if (warp > 0) for (const e of enemies) {   // con el tiempo parado los enemigos no hacen nada
-    if (e.dead) continue;
+    if (e.dead || e.dhc !== undefined || e.dhBoss) continue;   // los trozos de hielo no se mueven
     withPlayer(nearestPlayer(e.x, e.y) || me, () => enemyStep(e, dt * warp));
   }
   if (warp > 0) separate();
@@ -146,6 +146,7 @@ function update(dt) {
 
   fusionTick(dt);
   for (const Q of players) if (!Q.dead && Q.hp <= 0) playerDown(Q);
+  if (game.mode === 'hielo') dhTick(dt);   // modo incremental del Reino Helado (130-deshielo.js)
   if (state === 'playing' && game.wantLevel && players.some(q => q.pendingUps > 0 && !q.dash)) openLevelUp();   // las mejoras se guardan: se abren con V
 }
 // un jugador: movimiento, ataque principal y habilidades
@@ -724,12 +725,12 @@ function separate() {
   const cs = 60, cols = Math.ceil(WORLD.w / cs) + 1;
   const grid = new Map();
   for (const e of enemies) {
-    if (e.dead) continue;
+    if (e.dead || e.dhc !== undefined || e.dhBoss) continue;
     const k = Math.floor(e.x / cs) + Math.floor(e.y / cs) * cols;
     let arr = grid.get(k); if (!arr) grid.set(k, arr = []); arr.push(e);
   }
   for (const e of enemies) {
-    if (e.dead || e.type === 'jefe') continue;
+    if (e.dead || e.type === 'jefe' || e.dhc !== undefined || e.dhBoss) continue;
     const cx = Math.floor(e.x / cs), cy = Math.floor(e.y / cs);
     for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
       const arr = grid.get(cx + ox + (cy + oy) * cols); if (!arr) continue;

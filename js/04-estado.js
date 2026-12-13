@@ -82,7 +82,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult * (P.synCd 
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || (P.spin > 0 && !!SPIN_EL[P.c.id]) || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.kbd > 0 || P.champ > 0 || P.flyF > 0 || P.copter > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || P.sgFly > 0 || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'hielo') || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || (P.spin > 0 && !!SPIN_EL[P.c.id]) || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.kbd > 0 || P.champ > 0 || P.flyF > 0 || P.copter > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || P.sgFly > 0 || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -458,7 +458,7 @@ function achCount() { return Object.keys(achGot()).filter(k => ACH.some(a => a.i
 function achTotals() { try { return Object.assign({ kills: 0, bosses: 0, games: 0, chars: [] }, JSON.parse(store('asedio_tot') || '{}')); } catch (e) { return { kills: 0, bosses: 0, games: 0, chars: [] }; } }
 let achToasts = [];
 function achUnlock(a) {
-  if (game && game.mode === 'lab' && !game.lobby) return;   // en el laboratorio no se ganan logros
+  if (game && (game.mode === 'lab' || game.mode === 'hielo') && !game.lobby) return;   // en el laboratorio y en el Reino Helado no se ganan logros
   const got = achGot(); if (got[a.id]) return;
   got[a.id] = Date.now(); store('asedio_logros', JSON.stringify(got));
   setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); sfx('jackpot');

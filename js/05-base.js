@@ -622,6 +622,7 @@ function upgradesHtml() {
 }
 function pauseGame() {
   if (state !== 'playing' || (game && game.lobby)) return;
+  if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
   $('pauseList').innerHTML = `${P.c.name} · ${P.c.weapon} · Nivel ${P.level}<br>` + upgradesHtml();

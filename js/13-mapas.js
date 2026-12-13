@@ -2203,6 +2203,7 @@ const EYES = { zombi: 'normal', corredor: 'normal', tanque: 'normal', babosa: 'n
                arquero: 'glow', chaman: 'none', golem: 'glow', fantasma: 'ghost', arana: 'spider', murcielago: 'bat' };
 
 function drawEnemy(e, cx, cy) {
+  if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
   drawEnemyRaw(e, cx, cy);
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;
   const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;

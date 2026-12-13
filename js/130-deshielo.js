@@ -1,53 +1,63 @@
 'use strict';
 // =============================================================== modo incremental «Derretir el Reino Helado» (prefijo dh)
-// El Rey Hielo ha congelado todo su reino: un glaciar cubre el mapa. Juegas con TU personaje (eliges entre los que tienes):
-// los de cuerpo a cuerpo rompen el hielo a golpes, los de distancia a disparos y los de fuego rompen el doble. Cada trozo
-// roto da gotas; con ellas mejoras Fuerza, Área y Rapidez y contratas ayudantes (personajes del gachapón) que rompen solos.
-// El hielo es más gordo cuanto más lejos del principio y alrededor del castillo. Al derretirlo casi todo sale el Rey Hielo.
-// Escena aparte: mientras está abierta, frame() solo llama a dhFrame. Se guarda en asedio_hielo (con la rejilla del hielo).
-const DHW = 1400, DHH = 1000;          // tamaño del mundo del modo
-const DH_MW = 700, DH_MH = 500;        // rejilla del hielo (1 celda = 2×2 px del mundo)
-const DH_CASTLE = { x: 700, y: 430 }, DH_START = { x: 700, y: 925 };
-const DH_E = 6;                        // el hielo más gordo aguanta 10^DH_E golpes de fuerza 1 (el del principio, 1)
-const DH_END = 0.995;                  // con este tanto derretido sale el Rey Hielo (lo poco que queda se deshace solo)
-// personajes de fuego: rompen el doble
-const DH_FIRE = new Set(['escopetera', 'mago', 'cadena', 'demonio', 'saltarin', 'kai', 'lich', 'bakugo', 'kaiju', 'furia', 'aura', 'paragon']);
+// El Rey Hielo ha congelado su reino. Se juega DENTRO del motor del juego con tu personaje y todo su kit: ataque, habilidad
+// (clic derecho), 2.ª habilidad (C, desde el principio) y ulti (Q, se carga rompiendo hielo). Nada ataca solo.
+// El glaciar es un mosaico de trozos de hielo (Voronoi). Para el motor, cada trozo cercano a la cámara es un «enemigo» invisible
+// y quieto (e.dhc = número del trozo): cualquier golpe, bala, explosión, zona o ulti que le dé le quita vida (dhIceDamage) y al
+// llegar a 0 revienta en pedazos (dhBreak). Ganchos en el motor: damageEnemy, killEnemy, el bucle de enemigos, separate,
+// drawEnemy, render (dhFloor/dhWorld/dhAir), drawHud (dhHud), resize (dhPanelW) y mobileTick.
+// Las gotas que da cada trozo mejoran Fuerza/Rapidez/Recarga y contratan ayudantes. Bajo el hielo hay secretos (DH_SEC).
+// Al derretir el 99,5 % sale el Rey Hielo del castillo. Se guarda en asedio_hielo (v: 3, con la vida de cada trozo).
+const DHW = 2400, DHH = 1720, DH_S = 40, DH_GW = DHW / DH_S, DH_GH = Math.round(DHH / DH_S);   // mundo y rejilla de los trozos
+const DH_CASTLE = { x: 1200, y: 600 }, DH_START = { x: 1200, y: 1600 };
+const DH_E = 6, DH_HP0 = 25;           // el hielo más fino aguanta 25; el más gordo, 25·10^6
+const DH_END = 0.995;                  // con este tanto derretido sale el Rey Hielo
+// solo los personajes cuyo ataque es fuego de verdad rompen el doble
+const DH_FIRE = new Set(['escopetera', 'cadena', 'demonio', 'kai', 'lich', 'bakugo', 'aura']);
 const DH_UPS = [
-  { id: 'fuerza', name: 'Fuerza', c0: 11000, r: 1.58, max: 80 },
-  { id: 'area', name: 'Área', c0: 28000, r: 3.2, max: 12 },
-  { id: 'rapidez', name: 'Rapidez', c0: 34000, r: 3.2, max: 12 },
+  { id: 'fuerza', name: 'Fuerza', c0: 3000, r: 1.65, max: 60 },
+  { id: 'rapidez', name: 'Rapidez', c0: 9000, r: 3, max: 10 },
+  { id: 'recarga', name: 'Recarga', c0: 12000, r: 3, max: 10 },
 ];
-// ayudantes: solo se contratan si tienes el personaje (gachapón). Cada nivel suma su golpe (g); a los niveles 10, 25, 50… lo duplica
+// ayudantes (solo si tienes el personaje): cada nivel rompe g de hielo por segundo; a los niveles 10, 25, 50… el doble
 const DH_HELP = [
-  { id: 'escopetera', c: 3000, how: 'Aliento de dragón', fx: 'cone' },
-  { id: 'mago', c: 3e4, how: 'Bolas de fuego', fx: 'ball' },
-  { id: 'kai', c: 2.4e5, how: 'Spinjitzu de fuego', fx: 'spin' },
-  { id: 'demonio', c: 1.6e6, how: 'Círculo infernal', fx: 'rune' },
-  { id: 'bakugo', c: 1e7, how: 'Explosiones', fx: 'boom' },
-  { id: 'lich', c: 6e7, how: 'Fuego verde', fx: 'green' },
-  { id: 'vegeta', c: 3.2e8, how: 'Final Flash', fx: 'beam' },
-  { id: 'kaiju', c: 1.6e9, how: 'Rayo atómico', fx: 'atomic' },
+  { id: 'escopetera', c: 1000, how: 'Aliento de dragón', fx: 'cone', fire: 1 },
+  { id: 'minero', c: 1e4, how: 'Pico de diamante', fx: 'pick' },
+  { id: 'tronador', c: 1e5, how: 'Rayos del trueno', fx: 'bolt' },
+  { id: 'verde', c: 1e6, how: 'Puñetazos sísmicos', fx: 'smash' },
+  { id: 'kai', c: 1e7, how: 'Spinjitzu de fuego', fx: 'spin', fire: 1 },
+  { id: 'taladro', c: 1e8, how: 'Taladro espiral', fx: 'drill' },
+  { id: 'vegeta', c: 1e9, how: 'Final Flash', fx: 'beam' },
+  { id: 'kaiju', c: 1e10, how: 'Rayo atómico', fx: 'atomic' },
 ];
-for (const h of DH_HELP) h.g = h.c / 34000;   // cada nivel se paga en unos 35 s de lo que rompe
-// px² de hielo que barre cada efecto por segundo (para que todos rindan lo que dice su nivel)
-const DH_FXA = { cone: 10240, ball: 3300, spin: 12566, rune: 3570, boom: 4790, green: 4247, beam: 28900, atomic: 46000 };
+for (const h of DH_HELP) h.g = h.c / 150;   // cada nivel se paga en unos 150 s de lo que rompe (así la partida dura ~½ hora)
+// héroes congelados (secretos): al liberarlos te ayudan gratis
+const DH_FRIEND = { aventurero: { how: 'Espadazos', fx: 'slash' }, perrito: { how: 'Puño elástico', fx: 'stretch' } };
 const DH_MILES = [10, 25, 50, 100, 150, 200];
-const DH_MOBS = [['zombi', 140, 560, 0.4], ['tanque', 560, 760, -0.3], ['corredor', 990, 690, 1.2], ['babosa', 380, 420, -0.8], ['escupidor', 1250, 560, 0.2],
-  ['golem', 160, 150, 0.9], ['blindado', 880, 820, 2.2], ['zombi', 1260, 860, -2.5], ['saltador', 470, 120, 1.7], ['arquero', 1030, 150, -1.2],
-  ['nigromante', 1290, 120, 0.5], ['corredor', 60, 900, 2.6], ['chaman', 820, 260, -0.4], ['tanque', 1100, 440, 3.0], ['kamikaze', 300, 940, 0.8], ['zombi', 580, 300, 1.1]];
+const DH_ET = { name: 'Hielo', r: 20, hp: 1, speed: 0, dmg: 0, xp: 0, color: '#bae6fd', dark: '#1e3a5f' };   // «tipo» de los trozos para el motor
+const DH_PAGES = [   // páginas del diario del Rey Hielo
+  '«Día 1 de mi reino perfecto: todo congelado. Por fin nadie me dice que no. Gunter me mira raro.»',
+  '«He escrito otro capítulo de Fionna y Cake. Es mi mejor obra. Gunter se ha comido la página 3.»',
+  '«Si congelo a todas las princesas a la vez, alguna tendrá que casarse conmigo, ¿no? Es pura estadística.»',
+  '«Me he dejado la corona en el baño otra vez. Sin corona solo soy un señor muy frío con barba.»',
+  '«Alguien está rompiendo mi glaciar a golpes. Muy maleducado. Le mandaré carámbanos con mucho cariño.»',
+  '«Nota mental: los pingüinos NO son armas. Bueno, Gunter un poco sí.»',
+];
+const DH_GEMS = [['#f87171', '248,113,113', 'Gema de fuego'], ['#4ade80', '74,222,128', 'Gema del bosque'], ['#c084fc', '192,132,252', 'Gema del cosmos'], ['#fde047', '253,224,71', 'Gema del sol'], ['#f472b6', '244,114,182', 'Gema de dulce']];
+const DH_MOBT = ['zombi', 'tanque', 'corredor', 'babosa', 'escupidor', 'golem', 'blindado', 'saltador', 'arquero', 'nigromante', 'chaman', 'kamikaze'];
 
 let DHS = null;   // partida guardada
-const DHX = { on: false, built: false, t: 0, k: 1, ax: 0, ay: 0, aw: 0, ah: 0, cx: 0, cy: 0, mx: -1, my: -1, over: false, mdown: false, keys: new Set(), joy: null,
-  parts: [], texts: [], rings: [], cracks: [], beams: [], shots: [], runes: [], toasts: [], mobs: [], hs: [], dl: [], bul: [], sl: [], shards: [], spk: [],
-  pl: null, dirty: null, maskT: 0, saveT: 0, shake: 0, flash: 0, qty: 1, boss: null, win: null, intro: 1, sndT: 0, shotT: 0, shopT: 0,
-  acc: 0, accT: 0, rate: 0, gotT: 0, gotA: 0, gotX: 0, gotY: 0, hardT: 0, arrT: 0, arrow: null, aimT: 0, aimP: null, bot: null };
+const DHX = { on: false, built: false, t: 0, pw: 0, act: new Set(), syncT: 0, parts: [], shards: [], flashes: [], hits: new Set(), drops: [], texts: [], rings: [], toasts: [],
+  bolts: [], beams: [], shots: [], mobs: [], hs: [], peng: [], revs: [], ishards: [], spk: [], boss: null, bossE: null, win: null, frz: 0, atk: false, drawer: false,
+  combo: 0, comboT: -9, comboBest: 0, brkF: 0, sndT: 0, tinkT: 0, gotPulse: 0, rate: 0, acc: 0, accT: 0, hacc: 0, hrA: 0, shopT: 0, saveT: 10, arrT: 0, arrow: null,
+  intro: 0, flash: 0, paused: false, qty: 1, bot: null, tdirty: 0 };
 
 // ---------------------------------------------------------------- guardado y cuentas
-function dhNew() { return { v: 2, gotas: 0, total: 0, char: '', up: {}, lv: {}, freed: 0, hits: 0, play: 0, last: Date.now(), boss: 0, bossHp: 0, bossMax: 0, done: 0, pct: 0, hrate: 0, grid: '', px: DH_START.x, py: DH_START.y - 20 }; }
-function dhLoad() { try { const s = JSON.parse(store('asedio_hielo') || 'null'); DHS = s && s.v === 2 ? Object.assign(dhNew(), s) : dhNew(); } catch (e) { DHS = dhNew(); } }
+function dhNew() { return { v: 3, gotas: 0, total: 0, char: '', up: {}, lv: {}, sec: '', play: 0, hits: 0, last: Date.now(), boss: 0, bossHp: 0, bossMax: 0, done: 0, pct: 0, hrate: 0, grid: '', px: DH_START.x, py: DH_START.y - 30, best: 0 }; }
+function dhLoad() { try { const s = JSON.parse(store('asedio_hielo') || 'null'); DHS = s && s.v === 3 ? Object.assign(dhNew(), s) : dhNew(); } catch (e) { DHS = dhNew(); } }
 function dhSave() {
-  if (!DHS) return; DHS.last = Date.now(); if (DH_HP) DHS.grid = dhGridEnc(); if (DHX.pl) { DHS.px = Math.round(DHX.pl.x); DHS.py = Math.round(DHX.pl.y); }
-  DHS.pct = DHS.done ? 1 : dhProg(); store('asedio_hielo', JSON.stringify(DHS));
+  if (!DHS) return; DHS.last = Date.now(); if (DH_C.length) DHS.grid = dhGridEnc(); if (DHX.on && me) { DHS.px = Math.round(me.x); DHS.py = Math.round(me.y); }
+  DHS.pct = DHS.done ? 1 : dhProg(); store('asedio_hielo', JSON.stringify(DHS)); DH_STP = DHS.pct;
 }
 function dhMult(n) { let m = 1; for (const k of DH_MILES) if (n >= k) m *= 2; return m; }
 function dhLv(i) { return DHS.lv[DH_HELP[i].id] || 0; }
@@ -55,16 +65,21 @@ function dhUp(id) { return DHS.up[id] || 0; }
 function dhChar() { const id = DHS.char && isUnlocked(DHS.char) ? DHS.char : (me && me.c && isUnlocked(me.c.id) ? me.c.id : 'recluta'); return charById(id); }
 function dhMelee(c) { return c.kind === 'melee' || c.kind === 'spin' || c.kind === 'strum'; }
 function dhIsFire(c) { return DH_FIRE.has(c.id); }
-function dhStrBase() { return Math.pow(1.5, dhUp('fuerza')); }
+function dhFound(k) { return DHS.sec[k] === '1'; }
+function dhSecN(type) { let n = 0; DH_SEC.forEach((s, k) => { if (s.type === type && dhFound(k)) n++; }); return n; }
+function dhGemMul() { return Math.pow(1.25, dhSecN('gem')); }
+function dhGotMul() { const n = dhSecN('peng'); return 1 + n * 0.1 + (n >= 8 ? 0.5 : 0); }
+function dhStrBase() { return Math.pow(1.5, dhUp('fuerza')) * dhGemMul(); }
 function dhStr() { return dhStrBase() * (dhIsFire(dhChar()) ? 2 : 1); }
-function dhArea() { return 1 + 0.09 * dhUp('area'); }
-function dhRate() { return 1 + 0.08 * dhUp('rapidez'); }
+// los personajes que pegan poco por segundo rompen más por golpe (todos rinden parecido)
+function dhK(c) { const dps = (c.dmg || 15) * (c.fireRate || 2) * Math.max(1, c.pellets || 1); return clamp(90 / dps, 0.3, 4) * (dhMelee(c) ? 1 : 1.3); }
 function dhUpCost(u) { return u.c0 * Math.pow(u.r, dhUp(u.id)); }
 function dhHelpPow(i) { const n = dhLv(i); return DH_HELP[i].g * n * dhMult(n); }
+function dhFriendPow() { return dhStrBase() * 70; }
 function dhHelpCost(i, n) { const r = 1.15, c0 = DH_HELP[i].c * Math.pow(r, dhLv(i)); return c0 * (Math.pow(r, n) - 1) / (r - 1); }
 function dhMaxBuy(i) { let n = 0; while (n < 500 && dhHelpCost(i, n + 1) <= DHS.gotas) n++; return n; }
 let DH_LEFT = 0, DH_TOT = 1;
-function dhProg() { return DH_HP ? 1 - DH_LEFT / DH_TOT : DHS.pct || 0; }
+function dhProg() { return DH_C.length ? 1 - DH_LEFT / DH_TOT : DHS.pct || 0; }
 function dhFmt(n) {
   if (!isFinite(n)) n = 0;
   if (n < 1000) return (n < 10 && n % 1 > 0.05 ? n.toFixed(1) : Math.floor(n).toString()).replace('.', ',');
@@ -74,20 +89,25 @@ function dhPct(p) { const v = p * 100; return v >= 100 ? '100 %' : (Math.min(99.
 function dhTime(s) { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; }
 function dhFew() { return OPT.fx === 'bajo' || (typeof autoFew !== 'undefined' && autoFew); }
 function dhRgb(hex) { const h = (hex || '#ffffff').replace('#', ''), f = h.length === 3 ? h.split('').map(q => q + q).join('') : h.slice(0, 6), n = parseInt(f, 16); return isNaN(n) ? '255,255,255' : `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; }
+function dhOn() { return !!(game && game.mode === 'hielo' && DHX.on); }
 
-// ---------------------------------------------------------------- texturas (se hacen una vez al entrar)
-let DH_MEADOW = null, DH_ICE = null, DH_CUT = null, DH_MASK = null, DH_WET = null, DH_SILB = null, DH_SILW = null, DH_CASTLE_SPR = null;
-let DH_F = null, DH_HP = null, DH_HM = null, DH_ID = null;
-const DH_SPR = {};
-let DH_STP = null;   // lo derretido, para el cartel de la base (se lee una vez)
+// ---------------------------------------------------------------- texturas y trozos (se hacen una vez)
+let DH_MEADOW = null, DH_CASTLE_SPR = null, DH_STP = null, DH_C = [], DH_SEC = [], DH_TILES = [];
+const DH_SPR = {}, DH_TS = 320, DH_TX = Math.ceil(DHW / DH_TS), DH_TY = Math.ceil(DHH / DH_TS);
 function dhCv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function dhGlow(rgb) {   // luz redonda pre-dibujada (para no crear degradados por partícula)
   if (DH_SPR[rgb]) return DH_SPR[rgb];
   const c = dhCv(64, 64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.35, `rgba(${rgb},.55)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return DH_SPR[rgb] = c;
 }
+function dhStar() {   // destello de 4 puntas (brillos del hielo)
+  if (DH_SPR.star) return DH_SPR.star; const c = dhCv(64, 64), g = c.getContext('2d'); g.translate(32, 32);
+  g.drawImage(dhGlow('210,240,255'), -18, -18, 36, 36); g.fillStyle = '#fff';
+  for (const [w, l] of [[3.2, 30], [2.2, 18]]) { for (let k = 0; k < 4; k++) { g.save(); g.rotate(k * Math.PI / 2 + (l < 20 ? Math.PI / 4 : 0)); g.beginPath(); g.moveTo(0, -w); g.lineTo(l, 0); g.lineTo(0, w); g.closePath(); g.fill(); g.restore(); } }
+  return DH_SPR.star = c;
+}
 function dhRng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-function dhBlob(g, x, y, r, rn, n) {   // mancha irregular (trazo, sin rellenar)
+function dhBlob(g, x, y, r, rn, n) {   // mancha irregular
   n = n || 22; const ph = [rn() * 6, rn() * 6, rn() * 6]; g.beginPath();
   for (let i = 0; i <= n; i++) { const a = i / n * TAU, k = 1 + 0.13 * Math.sin(a * 3 + ph[0]) + 0.08 * Math.sin(a * 5 + ph[1]) + 0.05 * Math.sin(a * 9 + ph[2]); const px = x + Math.cos(a) * r * k, py = y + Math.sin(a) * r * k * 0.9; i ? g.lineTo(px, py) : g.moveTo(px, py); }
   g.closePath();
@@ -97,73 +117,109 @@ function dhNoise(seed) {   // ruido de valor suave
   const at = (x, y) => v[((y & (S - 1)) * S) + (x & (S - 1))], sm = t => t * t * (3 - 2 * t);
   return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi); const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
 }
+function dhInCastle(x, y) { return Math.abs(x - DH_CASTLE.x) < 165 && Math.abs(y - DH_CASTLE.y) < 108; }
 function dhBuild() {
   if (DHX.built) return; DHX.built = true;
-  // --- pradera de debajo, con charcos
+  // --- pradera de debajo, con charcos y flores
   DH_MEADOW = dhCv(DHW, DHH); { const g = DH_MEADOW.getContext('2d'), rn = dhRng(11), rr = (a, b) => a + rn() * (b - a);
     g.fillStyle = '#3f7d34'; g.fillRect(0, 0, DHW, DHH);
-    for (let i = 0; i < 320; i++) { g.fillStyle = `rgba(${rn() < 0.5 ? '86,150,64' : '45,98,40'},${rr(0.25, 0.6)})`; g.beginPath(); g.ellipse(rr(0, DHW), rr(0, DHH), rr(10, 44), rr(6, 24), rr(0, 3), 0, TAU); g.fill(); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rn() < 0.5 ? '86,150,64' : '45,98,40'},${rr(0.25, 0.6)})`; g.beginPath(); g.ellipse(rr(0, DHW), rr(0, DHH), rr(10, 44), rr(6, 24), rr(0, 3), 0, TAU); g.fill(); }
     g.strokeStyle = 'rgba(120,190,90,.55)'; g.lineWidth = 1.5; g.lineCap = 'round';
-    for (let i = 0; i < 2200; i++) { const x = rr(0, DHW), y = rr(0, DHH); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-2, 2), y - rr(3, 7)); g.stroke(); }
-    for (let i = 0; i < 90; i++) { const x = rr(0, DHW), y = rr(0, DHH), r = rr(3, 8); g.fillStyle = 'rgba(60,50,40,.35)'; g.beginPath(); g.ellipse(x + 1.5, y + 2, r, r * 0.7, 0, 0, TAU); g.fill(); g.fillStyle = '#9ca3af'; g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.25, r * 0.4, r * 0.25, 0, 0, TAU); g.fill(); }
-    for (let i = 0; i < 240; i++) { const x = rr(0, DHW), y = rr(0, DHH), col = ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'][i % 4];
+    for (let i = 0; i < 6400; i++) { const x = rr(0, DHW), y = rr(0, DHH); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-2, 2), y - rr(3, 7)); g.stroke(); }
+    for (let i = 0; i < 260; i++) { const x = rr(0, DHW), y = rr(0, DHH), r = rr(3, 8); g.fillStyle = 'rgba(60,50,40,.35)'; g.beginPath(); g.ellipse(x + 1.5, y + 2, r, r * 0.7, 0, 0, TAU); g.fill(); g.fillStyle = '#9ca3af'; g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.25, r * 0.4, r * 0.25, 0, 0, TAU); g.fill(); }
+    for (let i = 0; i < 700; i++) { const x = rr(0, DHW), y = rr(0, DHH), col = ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'][i % 4];
       for (let k = 0; k < 5; k++) { g.fillStyle = col; g.beginPath(); g.arc(x + Math.cos(k * 1.26) * 2.4, y + Math.sin(k * 1.26) * 2.4, 1.8, 0, TAU); g.fill(); } g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(x, y, 1.4, 0, TAU); g.fill(); }
-    for (let i = 0; i < 26; i++) { const x = rr(40, DHW - 40), y = rr(40, DHH - 40), r = rr(12, 30); if (Math.hypot(x - DH_CASTLE.x, y - DH_CASTLE.y) < 200) continue;   // charcos del deshielo
+    for (let i = 0; i < 60; i++) { const x = rr(40, DHW - 40), y = rr(40, DHH - 40), r = rr(12, 32); if (Math.hypot(x - DH_CASTLE.x, y - DH_CASTLE.y) < 240) continue;
       g.fillStyle = 'rgba(30,60,30,.45)'; dhBlob(g, x + 2, y + 3, r + 4, rn, 16); g.fill();
       const gr = g.createLinearGradient(x - r, y - r, x + r, y + r); gr.addColorStop(0, '#5fa9d6'); gr.addColorStop(1, '#1f5f8f'); g.fillStyle = gr; dhBlob(g, x, y, r, rn, 18); g.fill(); g.strokeStyle = 'rgba(20,50,30,.55)'; g.lineWidth = 2; g.stroke();
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(x - r * 0.25, y - r * 0.3, r * 0.45, r * 0.18, -0.4, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - r * 0.4, y - r * 0.2); g.lineTo(x - r * 0.1, y - r * 0.45); g.stroke(); }
-    // donde estaba el castillo queda un lago (se ve al acabar)
-    g.fillStyle = 'rgba(30,60,30,.5)'; dhBlob(g, DH_CASTLE.x + 4, DH_CASTLE.y + 8, 150, dhRng(5), 30); g.fill();
-    const lg = g.createRadialGradient(DH_CASTLE.x - 40, DH_CASTLE.y - 40, 10, DH_CASTLE.x, DH_CASTLE.y, 160); lg.addColorStop(0, '#a5ddf7'); lg.addColorStop(1, '#2f7db5'); g.fillStyle = lg; dhBlob(g, DH_CASTLE.x, DH_CASTLE.y, 142, dhRng(5), 30); g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let k = 0; k < 7; k++) { const x = DH_CASTLE.x + rr(-90, 90), y = DH_CASTLE.y + rr(-70, 70); g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + 14, y); g.stroke(); } }
-  // --- castillo de hielo
-  DH_CASTLE_SPR = dhCv(340, 240); dhCastleDraw(DH_CASTLE_SPR.getContext('2d'), 170, 120);
-  // --- el glaciar, con grietas y mobs congelados dentro
-  DH_ICE = dhCv(DHW, DHH); { const g = DH_ICE.getContext('2d'), rn = dhRng(3), rr = (a, b) => a + rn() * (b - a);
-    const base = g.createLinearGradient(0, 0, DHW, DHH); base.addColorStop(0, '#d9f3ff'); base.addColorStop(0.5, '#b6e3f8'); base.addColorStop(1, '#93cbea'); g.fillStyle = base; g.fillRect(0, 0, DHW, DHH);
-    for (let i = 0; i < 90; i++) { const x = rr(0, DHW), y = rr(0, DHH), r = rr(40, 170), c0 = rn() < 0.5 ? '255,255,255' : '96,165,220'; g.globalAlpha = rr(0.15, 0.35); g.drawImage(dhGlow(c0), x - r, y - r, r * 2, r * 2); } g.globalAlpha = 1;
-    const crack = (x, y, a, len, w, depth) => { let px = x, py = y; g.beginPath(); g.moveTo(px, py);
-      for (let i = 0; i < len; i++) { a += rr(-0.45, 0.45); px += Math.cos(a) * 9; py += Math.sin(a) * 9; g.lineTo(px, py); if (depth < 2 && rn() < 0.08) crack(px, py, a + rr(-1.2, 1.2), len * 0.4 | 0, w * 0.6, depth + 1); }
-      g.strokeStyle = 'rgba(40,100,160,.55)'; g.lineWidth = w; g.stroke(); g.save(); g.translate(-1, -1); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = w * 0.5; g.stroke(); g.restore(); };
-    for (let i = 0; i < 34; i++) crack(rr(0, DHW), rr(0, DHH), rr(0, 6.3), 12 + rn() * 20 | 0, rr(1, 2.2), 0);
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    for (let i = 0; i < 5; i++) { let x = rr(50, DHW - 50), y = rr(80, DHH - 40), a = rr(-0.4, 0.4); if (Math.hypot(x - DH_CASTLE.x, y - DH_CASTLE.y) < 260) continue; const pts = []; for (let k = 0; k < 14; k++) { a += rr(-0.3, 0.3); x += Math.cos(a) * 16; y += Math.sin(a) * 8; pts.push([x, y]); }
-      g.beginPath(); pts.forEach(([x2, y2], k) => k ? g.lineTo(x2, y2) : g.moveTo(x2, y2)); g.strokeStyle = '#2b6aa0'; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#163f66'; g.lineWidth = 4; g.stroke();
-      g.save(); g.translate(-2, -3); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.stroke(); g.restore(); }
-    for (let i = 0; i < 55; i++) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(rr(0, DHW), rr(0, DHH), rr(14, 46), rr(5, 12), rr(-0.3, 0.3), 0, TAU); g.fill(); }
-    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; for (let i = 0; i < 60; i++) { const x = rr(0, DHW), y = rr(0, DHH), l = rr(10, 40); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 0.6); g.stroke(); }
-    // mobs congelados dentro del hielo: borrosos y teñidos de azul
-    for (const [ty, x, y, a] of DH_MOBS) { const r = ETYPES[ty].r * 1.25, sp = enemySprite(ty, r, false), S = Math.ceil(sp.S), tc = dhCv(S, S), q = tc.getContext('2d'), R = r * 1.55;
-      q.translate(S / 2, S / 2); q.rotate(a); q.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(110,180,235,.55)'; q.fillRect(0, 0, S, S);
-      // bloque de hielo tallado alrededor del mob (hexágono irregular con caras claras y oscuras)
-      const pts = []; for (let k = 0; k < 6; k++) { const b = k * TAU / 6 + a * 0.3 + 0.2, rr2 = R * (0.9 + srnd(x, k) * 0.2); pts.push([x + Math.cos(b) * rr2, y + Math.sin(b) * rr2 * 0.92]); }
-      g.fillStyle = 'rgba(20,70,120,.28)'; g.beginPath(); pts.forEach(([px, py], k) => k ? g.lineTo(px + 4, py + 6) : g.moveTo(px + 4, py + 6)); g.fill();
-      g.fillStyle = 'rgba(205,236,252,.9)'; g.beginPath(); pts.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill();
-      g.globalAlpha = 0.85; g.drawImage(tc, x - S / 2, y - S / 2); g.globalAlpha = 1;
-      for (let k = 0; k < 6; k++) { const [x1, y1] = pts[k], [x2, y2] = pts[(k + 1) % 6], lit = Math.cos(k * TAU / 6 + a * 0.3 + 0.2 + 0.5 + 2.4); g.fillStyle = lit > 0 ? `rgba(255,255,255,${0.15 + lit * 0.3})` : `rgba(30,90,150,${-lit * 0.25})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.fill(); }
-      g.strokeStyle = '#4f93c7'; g.lineWidth = 2; g.beginPath(); pts.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(pts[3][0] + 4, pts[3][1] + 2); g.lineTo(pts[4][0] + 2, pts[4][1] + 4); g.stroke(); } }
-  // --- campo del hielo: lo de cerca del principio es fino; lo de lejos y lo de alrededor del castillo, muy gordo
-  const n1 = dhNoise(21), n2 = dhNoise(37); DH_F = new Float32Array(DH_MW * DH_MH);
-  for (let j = 0; j < DH_MH; j++) for (let i = 0; i < DH_MW; i++) {
-    const x = i * 2 + 1, y = j * 2 + 1, f = Math.hypot(x - DH_START.x, (y - DH_START.y) * 1.15) / 1000;
-    const nz = n1(x / 110, y / 110) * 0.6 + n1(x / 45 + 7, y / 45) * 0.3 + n2(x / 16, y / 16) * 0.1;
-    const cdx = (x - DH_CASTLE.x) / 210, cdy = (y - DH_CASTLE.y) / 160;
-    DH_F[j * DH_MW + i] = f + nz * 0.2 + 0.6 * Math.exp(-(cdx * cdx + cdy * cdy) * 0.5);
-  }
-  // rango de cada celda (0 = la más fina, 1 = la más gorda) y vida máxima
-  const S = Float32Array.from(DH_F).sort(), N = S.length; DH_HM = new Float32Array(N); DH_HP = new Float32Array(N);
-  const tint = dhCv(DH_MW, DH_MH), tg = tint.getContext('2d'), td = tg.createImageData(DH_MW, DH_MH);
-  for (let o = 0; o < N; o++) { const f = DH_F[o]; let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (S[m] < f) lo = m + 1; else hi = m; } const rp = lo / N;
-    const x = (o % DH_MW) * 2 + 1, y = ((o / DH_MW) | 0) * 2 + 1; DH_HM[o] = dhInCastle(x, y) ? 0 : Math.pow(10, DH_E * Math.pow(rp, 1.1));
-    td.data[o * 4] = 14; td.data[o * 4 + 1] = 52; td.data[o * 4 + 2] = 120; td.data[o * 4 + 3] = Math.pow(rp, 1.5) * 165; }
-  tg.putImageData(td, 0, 0);
-  { const g = DH_ICE.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.imageSmoothingEnabled = true; g.drawImage(tint, 0, 0, DHW, DHH); g.globalCompositeOperation = 'source-over'; }
-  DH_MASK = dhCv(DH_MW, DH_MH); DH_WET = dhCv(DH_MW, DH_MH); DH_SILB = dhCv(DH_MW, DH_MH); DH_SILW = dhCv(DH_MW, DH_MH); DH_CUT = dhCv(DHW, DHH);
-  DH_ID = DH_MASK.getContext('2d').createImageData(DH_MW, DH_MH);
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(x - r * 0.25, y - r * 0.3, r * 0.45, r * 0.18, -0.4, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgba(30,60,30,.5)'; dhBlob(g, DH_CASTLE.x + 4, DH_CASTLE.y + 8, 170, dhRng(5), 30); g.fill();   // donde estaba el castillo queda un lago
+    const lg = g.createRadialGradient(DH_CASTLE.x - 40, DH_CASTLE.y - 40, 10, DH_CASTLE.x, DH_CASTLE.y, 180); lg.addColorStop(0, '#a5ddf7'); lg.addColorStop(1, '#2f7db5'); g.fillStyle = lg; dhBlob(g, DH_CASTLE.x, DH_CASTLE.y, 160, dhRng(5), 30); g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.stroke(); }
+  DH_CASTLE_SPR = DH_CASTLE_SPR || dhCv(340, 240); dhCastleDraw(DH_CASTLE_SPR.getContext('2d'), 170, 120);
+  dhBuildChunks(); dhBuildSecrets();
+  for (let ty = 0; ty < DH_TY; ty++) for (let tx = 0; tx < DH_TX; tx++) { const cv0 = dhCv(DH_TS, DH_TS); DH_TILES.push({ x: tx * DH_TS, y: ty * DH_TS, cv: cv0, g: cv0.getContext('2d'), ids: [], dirty: true }); }
+  for (const c of DH_C) { const m = 14, [x0, y0, x1, y1] = c.bb; for (let ty = Math.max(0, Math.floor((y0 - m) / DH_TS)); ty <= Math.min(DH_TY - 1, Math.floor((y1 + m) / DH_TS)); ty++) for (let tx = Math.max(0, Math.floor((x0 - m) / DH_TS)); tx <= Math.min(DH_TX - 1, Math.floor((x1 + m) / DH_TS)); tx++) { DH_TILES[ty * DH_TX + tx].ids.push(c.id); c.tiles.push(ty * DH_TX + tx); } }
 }
-function dhInCastle(x, y) { return Math.abs(x - DH_CASTLE.x) < 150 && Math.abs(y - DH_CASTLE.y) < 96; }
+// recorta un polígono por el semiplano (p - a)·n <= 0
+function dhClip(poly, ax, ay, nx, ny) {
+  const out = [];
+  for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], dp = (p[0] - ax) * nx + (p[1] - ay) * ny, dq = (q[0] - ax) * nx + (q[1] - ay) * ny;
+    if (dp <= 0) out.push(p); if ((dp <= 0) !== (dq <= 0)) { const t = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }
+  return out;
+}
+const DH_L = [-0.6, -0.8];   // la luz viene de arriba a la izquierda
+function dhMix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function dhCol(c, a) { return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a === undefined ? 1 : a})`; }
+function dhBuildChunks() {
+  const rn = dhRng(7), S = DH_S, N = DH_GW * DH_GH, sx = new Float32Array(N), sy = new Float32Array(N); DH_C = [];
+  for (let j = 0; j < DH_GH; j++) for (let i = 0; i < DH_GW; i++) { const o = j * DH_GW + i; sx[o] = clamp((i + 0.5 + (rn() - 0.5) * 0.78) * S, 2, DHW - 2); sy[o] = clamp((j + 0.5 + (rn() - 0.5) * 0.78) * S, 2, DHH - 2); }
+  const n1 = dhNoise(21), n2 = dhNoise(37), F = new Float32Array(N);
+  for (let j = 0; j < DH_GH; j++) for (let i = 0; i < DH_GW; i++) {
+    const o = j * DH_GW + i, x = sx[o], y = sy[o];
+    let poly = [[Math.max(0, x - 2 * S), Math.max(0, y - 2 * S)], [Math.min(DHW, x + 2 * S), Math.max(0, y - 2 * S)], [Math.min(DHW, x + 2 * S), Math.min(DHH, y + 2 * S)], [Math.max(0, x - 2 * S), Math.min(DHH, y + 2 * S)]];
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { if (!di && !dj) continue; const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= DH_GW || jj >= DH_GH) continue; const q = jj * DH_GW + ii; poly = dhClip(poly, (x + sx[q]) / 2, (y + sy[q]) / 2, sx[q] - x, sy[q] - y); }
+    let A = 0, cx = 0, cy = 0; for (let k = 0; k < poly.length; k++) { const [x1, y1] = poly[k], [x2, y2] = poly[(k + 1) % poly.length], cr = x1 * y2 - x2 * y1; A += cr; cx += (x1 + x2) * cr; cy += (y1 + y2) * cr; }
+    A /= 2; cx /= 6 * A; cy /= 6 * A;
+    let rin = 99; for (let k = 0; k < poly.length; k++) { const [x1, y1] = poly[k], [x2, y2] = poly[(k + 1) % poly.length], L = Math.hypot(x2 - x1, y2 - y1) || 1, d = Math.abs((x2 - x1) * (y1 - cy) - (x1 - cx) * (y2 - y1)) / L; rin = Math.min(rin, d); }
+    let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; for (const [px, py] of poly) { bx0 = Math.min(bx0, px); by0 = Math.min(by0, py); bx1 = Math.max(bx1, px); by1 = Math.max(by1, py); }
+    const c = { id: o, sx: x, sy: y, x: cx, y: cy, poly, A: Math.abs(A), rin, r: Math.sqrt(Math.abs(A) / Math.PI) * 0.95, bb: [bx0, by0, bx1, by1], tiles: [], alive: true, hp: 0, max: 0, rank: 0, st: 0, e: null, castle: dhInCastle(cx, cy), seed: rn() * 1e6 | 0 };
+    DH_C.push(c);
+    // campo del hielo: fino cerca del principio; gordo lejos y alrededor del castillo
+    const f = Math.hypot(cx - DH_START.x, (cy - DH_START.y) * 1.1) / 1900, nz = n1(cx / 180, cy / 180) * 0.6 + n1(cx / 70 + 7, cy / 70) * 0.3 + n2(cx / 26, cy / 26) * 0.1;
+    const kx = (cx - DH_CASTLE.x) / 330, ky = (cy - DH_CASTLE.y) / 250; F[o] = f + nz * 0.22 + 0.62 * Math.exp(-(kx * kx + ky * ky) * 0.5);
+  }
+  const live = DH_C.filter(c => !c.castle), srt = live.map(c => F[c.id]).sort((a, b) => a - b);
+  for (const c of live) { let lo = 0, hi = srt.length; const f = F[c.id]; while (lo < hi) { const m = (lo + hi) >> 1; if (srt[m] < f) lo = m + 1; else hi = m; } c.rank = lo / srt.length; c.max = DH_HP0 * Math.pow(10, DH_E * Math.pow(c.rank, 1.1)); }
+  for (const c of DH_C) dhChunkLook(c);
+}
+// colores y caras de cada trozo (bloque de hielo biselado visto desde arriba)
+function dhChunkLook(c) {
+  const t = c.rank, top = t < 0.5 ? dhMix([232, 247, 255], [160, 212, 242], t * 2) : dhMix([160, 212, 242], [58, 118, 186], (t - 0.5) * 2), v = (srnd(c.seed, 1) - 0.5) * 14;
+  const T = [top[0] + v, top[1] + v, top[2] + v * 0.5], side = dhMix(T, [30, 80, 140], 0.32), n = c.poly.length, ins = Math.max(0.5, 1 - 6.5 / Math.max(8, c.rin));
+  c.h = 3 + t * 7; c.top = dhCol(T); c.inner = c.poly.map(([px, py]) => [c.x + (px - c.x) * ins, c.y + (py - c.y) * ins]); c.bev = []; c.lit = []; c.fcol = [];
+  for (let k = 0; k < n; k++) { const [x1, y1] = c.poly[k], [x2, y2] = c.poly[(k + 1) % n], L = Math.hypot(x2 - x1, y2 - y1) || 1; let nx = (y2 - y1) / L, ny = -(x2 - x1) / L;
+    if (((x1 + x2) / 2 - c.x) * nx + ((y1 + y2) / 2 - c.y) * ny < 0) { nx = -nx; ny = -ny; }   // la normal mira hacia fuera
+    const li = nx * DH_L[0] + ny * DH_L[1]; c.lit.push(li);
+    c.bev.push(dhCol(li > 0 ? dhMix(side, [255, 255, 255], li * 0.6) : dhMix(side, [14, 40, 80], -li * 0.55)));
+    c.fcol.push(dhCol(li > 0 ? dhMix(T, [255, 255, 255], li * 0.45) : dhMix(T, [40, 90, 150], -li * 0.4))); }
+  c.gl = srnd(c.seed, 2) < 0.45; c.bub = t > 0.55 ? 1 + (srnd(c.seed, 3) * 3 | 0) : 0;
+  // grietas (se ven al dañarlo): tres líneas quebradas desde un punto cerca del centro
+  const rn = dhRng(c.seed + 13), px = c.x + (rn() - 0.5) * c.rin * 0.6, py = c.y + (rn() - 0.5) * c.rin * 0.6; c.cr = [];
+  for (let q = 0; q < 4; q++) { let a = q * TAU / 4 + rn() * 1.2, x = px, y = py; const pts = [x, y], L = c.r * (0.7 + rn() * 0.5); for (let s = 0; s < 3; s++) { a += rn() * 0.9 - 0.45; x += Math.cos(a) * L / 3; y += Math.sin(a) * L / 3; pts.push(x, y); } c.cr.push(pts); }
+}
+function dhChunkReset() {   // vida de todos los trozos según la partida guardada
+  DH_TOT = 0; DH_LEFT = 0;
+  for (const c of DH_C) { c.st = 0; c.e = null; if (c.castle) { c.alive = false; continue; } c.alive = true; c.hp = c.max; DH_TOT++; }
+  if (DHS.grid) dhGridDec(DHS.grid);
+  else for (const c of DH_C) if (!c.castle && Math.hypot(c.x - DH_START.x, (c.y - DH_START.y) * 1.25) < 150) { c.alive = false; c.hp = 0; }
+  for (const c of DH_C) if (!c.castle) { if (c.alive) { DH_LEFT++; c.st = dhStage(c); } }
+  for (const T of DH_TILES) T.dirty = true;
+  // las manchas de humedad de lo que ya está roto
+  const g = DH_MEADOW.getContext('2d'); for (const c of DH_C) if (!c.alive && !c.castle) dhWetStain(g, c);
+}
+function dhStage(c) { const f = c.hp / c.max; return f > 0.8 ? 0 : f > 0.55 ? 1 : f > 0.3 ? 2 : 3; }
+function dhGridEnc() {   // 16 niveles por trozo, comprimido por tramos
+  const out = []; let q0 = -1, n = 0;
+  for (const c of DH_C) { const q = c.castle || !c.alive ? 0 : Math.max(1, Math.min(15, Math.ceil(c.hp / c.max * 15))); if (q === q0) n++; else { if (n) out.push(q0.toString(16) + n.toString(36)); q0 = q; n = 1; } }
+  out.push(q0.toString(16) + n.toString(36)); return out.join(',');
+}
+function dhGridDec(str) {
+  let o = 0; const N = DH_C.length;
+  for (const s of str.split(',')) { const q = parseInt(s[0], 16), n = parseInt(s.slice(1), 36); if (isNaN(q) || isNaN(n)) break; for (let k = 0; k < n && o < N; k++, o++) { const c = DH_C[o]; if (c.castle) continue; if (q) c.hp = c.max * q / 15; else { c.hp = 0; c.alive = false; } } }
+}
+function dhWetStain(g, c) { g.fillStyle = 'rgba(16,40,26,.26)'; g.beginPath(); c.poly.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+// secretos repartidos por el glaciar (siempre en el mismo sitio)
+function dhBuildSecrets() {
+  const rn = dhRng(424242), pool = DH_C.filter(c => !c.castle && Math.hypot(c.x - DH_START.x, c.y - DH_START.y) > 200 && c.x > 50 && c.y > 50 && c.x < DHW - 50 && c.y < DHH - 50); DH_SEC = [];
+  const put = (type, rk, o) => { for (let tries = 0; tries < 400; tries++) { const c = pool[rn() * pool.length | 0], tol = 0.03 + tries * 0.002;
+    if (Math.abs(c.rank - rk) > tol || DH_SEC.some(s => Math.hypot(s.x - c.x, s.y - c.y) < 150)) continue; DH_SEC.push(Object.assign({ type, x: c.x, y: c.y, c: c.id, rank: c.rank, a: rn() * TAU }, o || {})); return; } };
+  for (let k = 0; k < 16; k++) put('mob', 0.06 + k * 0.055, { ty: DH_MOBT[k % DH_MOBT.length] });
+  for (let k = 0; k < 12; k++) put('chest', 0.04 + k * 0.078);
+  for (let k = 0; k < 8; k++) put('peng', 0.08 + k * 0.11);
+  for (let k = 0; k < 5; k++) put('gem', 0.3 + k * 0.15, { g: k });
+  put('hero', 0.42, { id: 'aventurero' }); put('hero', 0.62, { id: 'perrito' });
+  for (let k = 0; k < 6; k++) put('page', 0.12 + k * 0.15, { p: k });
+}
 function dhCastleDraw(g, cx, cy) {   // castillo de hielo visto desde arriba (torres con tejado cónico y carámbanos)
   g.save(); g.translate(cx, cy);
   const tower = (x, y, r) => { g.fillStyle = 'rgba(20,60,110,.35)'; g.beginPath(); g.arc(x + 6, y + 8, r, 0, TAU); g.fill();
@@ -181,146 +237,717 @@ function dhCastleDraw(g, cx, cy) {   // castillo de hielo visto desde arriba (to
   g.fillStyle = '#1f4c7a'; g.beginPath(); g.roundRect(-20, 64, 40, 14, 5); g.fill();
   g.restore();
 }
+// dibuja una baldosa del hielo (sombras primero y luego los bloques)
+function dhTileDraw(T) {
+  const g = T.g; T.dirty = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, DH_TS, DH_TS); g.translate(-T.x, -T.y); g.lineJoin = 'round';
+  const path = (pts, ox, oy) => { g.beginPath(); for (let k = 0; k < pts.length; k++) { const p = pts[k]; k ? g.lineTo(p[0] + ox, p[1] + oy) : g.moveTo(p[0] + ox, p[1] + oy); } g.closePath(); };
+  g.fillStyle = 'rgba(6,22,40,.42)'; for (const id of T.ids) { const c = DH_C[id]; if (!c.alive) continue; path(c.poly, c.h * 0.55, c.h); g.fill(); }
+  for (const id of T.ids) { const c = DH_C[id]; if (!c.alive) continue; const n = c.poly.length;
+    for (let k = 0; k < n; k++) { const a = c.poly[k], b = c.poly[(k + 1) % n], ia = c.inner[k], ib = c.inner[(k + 1) % n]; g.fillStyle = c.bev[k]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(ib[0], ib[1]); g.lineTo(ia[0], ia[1]); g.closePath(); g.fill(); }
+    g.fillStyle = c.top; path(c.inner, 0, 0); g.fill();
+    if (c.gl) { g.fillStyle = 'rgba(255,255,255,.32)'; g.beginPath(); g.ellipse(c.x - c.rin * 0.25, c.y - c.rin * 0.32, c.rin * 0.42, c.rin * 0.13, -0.6, 0, TAU); g.fill(); }
+    for (let q = 0; q < c.bub; q++) { g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(c.x + (srnd(c.seed, 10 + q) - 0.5) * c.rin, c.y + (srnd(c.seed, 20 + q) - 0.5) * c.rin, 1.2 + q * 0.4, 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < n; k++) if (c.lit[k] > 0.25) { const ia = c.inner[k], ib = c.inner[(k + 1) % n]; g.moveTo(ia[0], ia[1]); g.lineTo(ib[0], ib[1]); } g.stroke();
+    g.strokeStyle = 'rgba(18,58,108,.8)'; g.lineWidth = 1.2; path(c.poly, 0, 0); g.stroke();
+    if (c.st) for (let q = 0; q < Math.min(4, c.st + (c.st === 3 ? 1 : 0)); q++) { const P2 = c.cr[q], L = P2.length;
+      for (const [w, col, o] of [[2.6, 'rgba(14,44,84,.7)', 0.8], [1.3, 'rgba(255,255,255,.92)', 0]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let s = 0; s < L; s += 2) s ? g.lineTo(P2[s] + o, P2[s + 1] + o) : g.moveTo(P2[s] + o, P2[s + 1] + o); g.stroke(); } }
+  }
+}
+function dhDirty(c) { for (const ti of c.tiles) if (!DH_TILES[ti].dirty) { DH_TILES[ti].dirty = true; DHX.tdirty++; } }
 
-// ---------------------------------------------------------------- la rejilla del hielo
-function dhAlpha(o) { const h = DH_HP[o]; return h <= 0 ? 0 : 95 + 160 * Math.sqrt(h / DH_HM[o]); }
-function dhGridInit(str) {
-  const N = DH_HP.length; DH_HP.set(DH_HM);
-  if (str) dhGridDec(str);
-  else for (let j = 0; j < DH_MH; j++) for (let i = 0; i < DH_MW; i++) { const x = i * 2 + 1, y = j * 2 + 1; if (Math.hypot(x - DH_START.x, (y - DH_START.y) * 1.2) < 85) DH_HP[j * DH_MW + i] = 0; }
-  DH_TOT = 0; DH_LEFT = 0; const A = DH_ID.data;
-  for (let o = 0; o < N; o++) { if (DH_HM[o] > 0) { DH_TOT++; if (DH_HP[o] > 0) DH_LEFT++; } A[o * 4] = A[o * 4 + 1] = A[o * 4 + 2] = 255; A[o * 4 + 3] = dhAlpha(o); }
-  DHX.dirty = [0, 0, DH_MW - 1, DH_MH - 1]; dhRemask(true);
+// ---------------------------------------------------------------- buscar trozos y chocar con el hielo
+function dhChunkAt(x, y) {   // el trozo que hay en ese punto (el sitio más cercano), o null
+  if (x < 0 || y < 0 || x >= DHW || y >= DHH) return null;
+  const i0 = (x / DH_S) | 0, j0 = (y / DH_S) | 0; let best = null, bd = 1e9;
+  for (let j = Math.max(0, j0 - 1); j <= Math.min(DH_GH - 1, j0 + 1); j++) for (let i = Math.max(0, i0 - 1); i <= Math.min(DH_GW - 1, i0 + 1); i++) { const c = DH_C[j * DH_GW + i], d = (c.sx - x) ** 2 + (c.sy - y) ** 2; if (d < bd) { bd = d; best = c; } }
+  return best;
 }
-// se guarda en 16 niveles (lo que le queda a cada celda), comprimido por tramos
-function dhGridEnc() {
-  const out = []; let q0 = -1, n = 0;
-  for (let o = 0, N = DH_HP.length; o < N; o++) { const h = DH_HP[o], q = h <= 0 ? 0 : Math.max(1, Math.min(15, Math.ceil(h / DH_HM[o] * 15))); if (q === q0) n++; else { if (n) out.push(q0.toString(16) + n.toString(36)); q0 = q; n = 1; } }
-  out.push(q0.toString(16) + n.toString(36)); return out.join(',');
-}
-function dhGridDec(str) {
-  let o = 0; const N = DH_HP.length;
-  for (const s of str.split(',')) { const q = parseInt(s[0], 16), n = parseInt(s.slice(1), 36); if (isNaN(q) || isNaN(n)) break; for (let k = 0; k < n && o < N; k++, o++) DH_HP[o] = q ? DH_HM[o] * q / 15 : 0; }
-}
-function dhCell(x, y) { const i = (x / 2) | 0, j = (y / 2) | 0; return i < 0 || j < 0 || i >= DH_MW || j >= DH_MH ? -1 : j * DH_MW + i; }
-function dhIceAt(x, y) { const o = dhCell(x, y); return o >= 0 && DH_HP[o] > 0; }
-function dhSolid(x, y) { return x < 4 || y < 4 || x > DHW - 4 || y > DHH - 4 || (!DHS.done && dhInCastle(x, y)) || dhIceAt(x, y); }
+function dhIceAt(x, y) { const c = dhChunkAt(x, y); return !!(c && c.alive); }
+function dhSolid(x, y) { return x < 6 || y < 6 || x > DHW - 6 || y > DHH - 6 || (!DHS.done && dhInCastle(x, y) && Math.abs(x - DH_CASTLE.x) < 140 && Math.abs(y - DH_CASTLE.y) < 82) || dhIceAt(x, y); }
 function dhFree(x, y, r) { if (dhSolid(x, y)) return false; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; if (dhSolid(x + Math.cos(a) * r, y + Math.sin(a) * r)) return false; } return true; }
 function dhMove(o, dx, dy, r) {   // se mueve resbalando por el borde del hielo
   if (!dx && !dy) return; const st = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
   for (let s = 0; s < st; s++) { const nx = o.x + dx / st, ny = o.y + dy / st; if (dhFree(nx, o.y, r)) o.x = nx; if (dhFree(o.x, ny, r)) o.y = ny; }
 }
-// golpe en un círculo (o en un abanico, si se da half): quita dmg a cada celda. Devuelve las gotas
-function dhHitCells(x, y, r, dmg, a, half) {
-  const i0 = Math.max(0, Math.floor((x - r) / 2)), i1 = Math.min(DH_MW - 1, Math.ceil((x + r) / 2)), j0 = Math.max(0, Math.floor((y - r) / 2)), j1 = Math.min(DH_MH - 1, Math.ceil((y + r) / 2));
-  if (i0 > i1 || j0 > j1) return 0;
-  const r2 = r * r, ux = Math.cos(a || 0), uy = Math.sin(a || 0), ch = half ? Math.cos(half) : -2, A = DH_ID.data; let got = 0, mel = 0, any = 0;
-  const p1 = Math.random() * 6.3, p2 = Math.random() * 6.3, p3 = Math.random() * 6.3;   // borde irregular (cada golpe distinto)
-  for (let j = j0; j <= j1; j++) { const dy = j * 2 + 1 - y; for (let i = i0; i <= i1; i++) { const dx = i * 2 + 1 - x, d2 = dx * dx + dy * dy; if (d2 > r2) continue;
-    if (d2 > r2 * 0.55) { const th = Math.atan2(dy, dx), q = 0.84 + 0.1 * Math.sin(th * 3 + p1) + 0.06 * Math.sin(th * 7 + p2) + 0.04 * Math.sin(th * 13 + p3); if (d2 > r2 * q * q) continue; }
-    if (half && d2 > 64 && dx * ux + dy * uy < ch * Math.sqrt(d2)) continue;
-    const o = j * DH_MW + i; let h = DH_HP[o]; if (h <= 0) continue; any++; h -= dmg; got += dmg;
-    if (h <= 0) { h = 0; mel++; DH_LEFT--; } DH_HP[o] = h; A[o * 4 + 3] = h ? 95 + 160 * Math.sqrt(h / DH_HM[o]) : 0; } }
-  // las motas sueltas (con 0 o 1 vecina de hielo) se deshacen solas: no quedan puntitos imposibles de acertar
-  if (mel) for (let j = Math.max(1, j0 - 1); j <= Math.min(DH_MH - 2, j1 + 1); j++) for (let i = Math.max(1, i0 - 1); i <= Math.min(DH_MW - 2, i1 + 1); i++) { const o = j * DH_MW + i; if (DH_HP[o] <= 0) continue;
-    const nb = (DH_HP[o - 1] > 0) + (DH_HP[o + 1] > 0) + (DH_HP[o - DH_MW] > 0) + (DH_HP[o + DH_MW] > 0); if (nb <= 1) { DH_HP[o] = 0; A[o * 4 + 3] = 0; DH_LEFT--; mel++; } }
-  if (any) { const D = DHX.dirty; if (D) { D[0] = Math.min(D[0], i0); D[1] = Math.min(D[1], j0); D[2] = Math.max(D[2], i1); D[3] = Math.max(D[3], j1); } else DHX.dirty = [i0, j0, i1, j1]; }
-  if (mel) for (let k = 0; k < DH_MOBS.length; k++) { if (DHS.freed & (1 << k)) continue; const M = DH_MOBS[k]; if (Math.abs(M[1] - x) > r + 4 || Math.abs(M[2] - y) > r + 4) continue; const o = dhCell(M[1], M[2]); if (o >= 0 && DH_HP[o] <= 0) dhFreeMob(k, M[0], M[1], M[2], M[3]); }
-  DHX.hitAny = any; DHX.hitMel = mel;
-  if (got) { DHS.gotas += got; DHS.total += got; DHX.acc += got; }
-  return got;
+function dhNearFree(x, y, r) {   // el sitio libre más cercano (si te teletransportas dentro del hielo)
+  if (dhFree(x, y, r)) return [x, y];
+  for (let d = 8; d < 400; d += 8) for (let k = 0; k < 16; k++) { const a = k * TAU / 16, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; if (dhFree(px, py, r)) return [px, py]; }
+  return [DH_START.x, DH_START.y - 30];
 }
-// rehace la máscara del hielo en la parte que ha cambiado (como mucho ~12 veces por segundo)
-function dhRemask(force) {
-  const D = DHX.dirty; if (!D || (!force && DHX.t - DHX.maskT < 0.08)) return; DHX.dirty = null; DHX.maskT = DHX.t;
-  const p = 6, i0 = Math.max(0, D[0] - p), j0 = Math.max(0, D[1] - p), i1 = Math.min(DH_MW - 1, D[2] + p), j1 = Math.min(DH_MH - 1, D[3] + p), w = i1 - i0 + 1, h = j1 - j0 + 1;
-  DH_MASK.getContext('2d').putImageData(DH_ID, 0, 0, i0, j0, w, h);
-  const clip = (g, s) => { g.save(); g.beginPath(); g.rect(i0 * s, j0 * s, w * s, h * s); g.clip(); g.clearRect(i0 * s, j0 * s, w * s, h * s); };
-  const tint = (cv0, col) => { const g = cv0.getContext('2d'); clip(g, 1); g.drawImage(DH_MASK, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(i0, j0, w, h); g.restore(); };
-  tint(DH_SILB, '#0c2236'); tint(DH_SILW, '#ffffff');
-  { const g = DH_WET.getContext('2d'); clip(g, 1); g.globalAlpha = 0.5; for (const [ox, oy] of [[-4, 0], [4, 0], [0, -4], [0, 4], [-3, -3], [3, 3], [3, -3], [-3, 3]]) g.drawImage(DH_MASK, ox, oy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1d3b2c'; g.fillRect(i0, j0, w, h); g.restore(); }
-  { const g = DH_CUT.getContext('2d'); clip(g, 2); g.drawImage(DH_ICE, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.drawImage(DH_MASK, 0, 0, DHW, DHH); g.restore(); }
+function dhEach(x, y, r, fn) {   // los trozos vivos que toca un círculo
+  const i0 = Math.max(0, Math.floor((x - r) / DH_S) - 1), i1 = Math.min(DH_GW - 1, Math.floor((x + r) / DH_S) + 1), j0 = Math.max(0, Math.floor((y - r) / DH_S) - 1), j1 = Math.min(DH_GH - 1, Math.floor((y + r) / DH_S) + 1);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = DH_C[j * DH_GW + i]; if (c.alive && (c.x - x) ** 2 + (c.y - y) ** 2 < (r + c.rin * 0.7) ** 2) fn(c); }
 }
-// el hielo más cercano a un punto (anillos de muestras); null si no hay
-function dhNearIce(x, y, rmax, a0, skip) {
-  for (let r = 14; r <= rmax; r += r < 120 ? 10 : 22) { const n = 8 + (r / 9 | 0); for (let k = 0; k < n; k++) { const a = (a0 || 0) + k * TAU / n, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (dhIceAt(px, py) && !(skip && skip(px, py))) return [px, py, r]; } }
+// el mejor trozo para romper: cerca y que no tarde demasiado (segundos de camino + segundos de golpes)
+function dhBestIce(x, y, R, pw, spd, skip) {
+  let best = null, bs = 1e18; const i0 = Math.max(0, Math.floor((x - R) / DH_S)), i1 = Math.min(DH_GW - 1, Math.floor((x + R) / DH_S)), j0 = Math.max(0, Math.floor((y - R) / DH_S)), j1 = Math.min(DH_GH - 1, Math.floor((y + R) / DH_S));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = DH_C[j * DH_GW + i]; if (!c.alive || (skip && skip(c))) continue; const sc = Math.hypot(c.x - x, c.y - y) / spd + c.hp / pw; if (sc < bs) { bs = sc; best = c; } }
+  return best;
+}
+function dhNearIce(x, y, rmax, skip) {   // el trozo vivo más cercano (en anillos); null si no hay
+  for (let r = 0; r <= rmax; r += DH_S) { let best = null, bd = 1e12; dhEach(x, y, r + DH_S, c => { if (skip && skip(c)) return; const d = (c.x - x) ** 2 + (c.y - y) ** 2; if (d < bd) { bd = d; best = c; } }); if (best) return best; }
   return null;
 }
 
-// ---------------------------------------------------------------- efectos
-function dhP(x, y, vx, vy, life, r, r1, col, add, o) { if (DHX.parts.length > (dhFew() ? 280 : 900)) return; DHX.parts.push(Object.assign({ x, y, vx, vy, l: life, L: life, r, r1, c: col, add, drag: 1.5, up: 0 }, o || {})); }
+// ---------------------------------------------------------------- efectos propios (en coordenadas del mundo)
+function dhP(x, y, vx, vy, life, r, r1, col, add, o) { if (DHX.parts.length > (dhFew() ? 260 : 800)) return; DHX.parts.push(Object.assign({ x, y, vx, vy, l: life, L: life, r, r1, c: col, add, drag: 1.5 }, o || {})); }
 function dhText(x, y, s, col, size, life) { if (DHX.texts.length > 40) DHX.texts.shift(); DHX.texts.push({ x, y, s, c: col || '#e0f2fe', z: size || 15, l: life || 1.1, L: life || 1.1 }); }
-function dhRing(x, y, r0, r1, life, col, w) { DHX.rings.push({ x, y, r0, r1, l: life, L: life, c: col, w: w || 3 }); }
+function dhRing(x, y, r0, r1, life, col, w) { if (DHX.rings.length < 120) DHX.rings.push({ x, y, r0, r1, l: life, L: life, c: col, w: w || 3 }); }
 function dhSteam(x, y, n) { for (let i = 0; i < n; i++) dhP(x + rand(-14, 14), y + rand(-8, 8), rand(-18, 18), rand(-50, -20), rand(0.8, 1.5), rand(8, 14), rand(22, 34), 'steam', false, { drag: 1 }); }
 function dhFire(x, y, n, spd, rgb, size) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(0.3, 1) * spd; dhP(x, y, Math.cos(a) * s, Math.sin(a) * s - 20, rand(0.3, 0.6), (size || 10) * rand(0.6, 1.2), (size || 10) * 0.3, rgb || '255,150,40', true, { drag: 3 }); } }
-function dhSnd(kind, big) {
-  const a = audio(); if (!a) return;
+function dhChips(x, y, n, a, spd, col) {   // esquirlas pequeñas (rebotan en el suelo)
+  for (let k = 0; k < n; k++) { if (DHX.shards.length > (dhFew() ? 160 : 520)) return; const b = a === undefined ? rand(0, TAU) : a + rand(-0.9, 0.9), s = rand(0.35, 1) * (spd || 160), sz = rand(2, 4.5);
+    DHX.shards.push({ x, y, z: rand(2, 10), vx: Math.cos(b) * s, vy: Math.sin(b) * s, vz: rand(80, 220), rot: rand(0, 6), vr: rand(-14, 14), pts: [[-sz, -sz * 0.6], [sz, -sz * 0.3], [sz * 0.2, sz * 0.8]], col: col || (Math.random() < 0.5 ? '#f0f9ff' : '#a5d8f5'), hl: null, l: rand(0.5, 0.9), L: 0.9, b: 0 }); }
+}
+function dhSnd(kind, n) {
+  const a = audio(); if (!a) return; const now = a.currentTime;
   try {
-    if (kind === 'swing') { if (a.currentTime - DHX.sndT < 0.07) return; DHX.sndT = a.currentTime; noiseBurst(a, 0.12, 0.045, 'bandpass', 1400 + (big || 0) * 400); }
-    else if (kind === 'shot') { if (a.currentTime - DHX.shotT < 0.07) return; DHX.shotT = a.currentTime; noiseBurst(a, 0.06, 0.03, 'highpass', 2200); tone(a, 'square', 520 + (big || 0) * 60, 260, 0.05, 0.012); }
-    else if (kind === 'chip') { if (a.currentTime - DHX.sndT < 0.05) return; DHX.sndT = a.currentTime; noiseBurst(a, 0.09, 0.05, 'highpass', 3000); tone(a, 'triangle', 1500 + Math.random() * 500, 700, 0.07, 0.018); }
-    else if (kind === 'hard') { tone(a, 'triangle', 300, 200, 0.12, 0.04); noiseBurst(a, 0.06, 0.03, 'highpass', 1800); }
-    else if (kind === 'sizzle') { if (a.currentTime - DHX.sndT < 0.1) return; DHX.sndT = a.currentTime; noiseBurst(a, 0.25, 0.03, 'highpass', 5000); }
+    if (kind === 'tink') { if (now - DHX.tinkT < 0.045) return; DHX.tinkT = now; const f = rand(1700, 2600) * (n || 1); tone(a, 'triangle', f, f * 0.72, 0.07, 0.016); noiseBurst(a, 0.04, 0.025, 'highpass', 4200); }
+    else if (kind === 'break') {   // cristal que revienta: la nota sube con el combo
+      if (now - DHX.sndT < 0.04) return; DHX.sndT = now; const sc = [0, 2, 4, 7, 9], c = Math.max(0, (DHX.combo || 1) - 1), f = 660 * Math.pow(2, (sc[c % 5] + 12 * Math.min(2, Math.floor(c / 5) % 3)) / 12);
+      noiseBurst(a, 0.16, 0.055, 'highpass', 2600); noiseBurst(a, 0.09, 0.035, 'bandpass', 5200, 0.012); tone(a, 'triangle', f * 2, f * 1.6, 0.16, 0.03); tone(a, 'sine', f * 3, f * 3.02, 0.22, 0.014, 0.02); tone(a, 'sine', f, f * 0.98, 0.12, 0.02);
+      if (n > 1) tone(a, 'triangle', 220, 90, 0.18, 0.045); }
+    else if (kind === 'avalanche') { noiseBurst(a, 0.55, 0.08, 'lowpass', 900); noiseBurst(a, 0.4, 0.05, 'highpass', 3000, 0.05); tone(a, 'sine', 140, 50, 0.45, 0.06); for (let k = 0; k < 4; k++) tone(a, 'triangle', 1800 + k * 420, 1200, 0.12, 0.012, 0.04 + k * 0.05); }
+    else if (kind === 'drop') { if (now - DHX.dropT < 0.06) return; DHX.dropT = now; const f = rand(900, 1300); tone(a, 'sine', f, f * 1.6, 0.06, 0.012); }
     else if (kind === 'buy') { tone(a, 'sine', 660, 990, 0.12, 0.05); tone(a, 'triangle', 990, 1320, 0.14, 0.03, 0.08); }
     else if (kind === 'hire') { [523, 659, 784].forEach((f, i) => tone(a, 'triangle', f, f, 0.18, 0.045, i * 0.07)); noiseBurst(a, 0.2, 0.04, 'highpass', 4000, 0.15); }
+    else if (kind === 'secret') { [784, 988, 1175, 1568].forEach((f, i) => { tone(a, 'triangle', f, f, 0.22, 0.04, i * 0.08); tone(a, 'sine', f * 2, f * 2, 0.16, 0.012, i * 0.08 + 0.02); }); noiseBurst(a, 0.4, 0.04, 'highpass', 5000, 0.1); }
     else if (kind === 'free') { noiseBurst(a, 0.25, 0.08, 'highpass', 4500); tone(a, 'sine', 2600, 900, 0.25, 0.03); tone(a, 'triangle', 300, 520, 0.2, 0.04, 0.12); }
     else if (kind === 'boom') { noiseBurst(a, 0.35, 0.05, 'lowpass', 600); }
     else if (kind === 'beam') { tone(a, 'sawtooth', 140, 420, 0.5, 0.025, 0, 1400); noiseBurst(a, 0.6, 0.03, 'bandpass', 1200); }
+    else if (kind === 'zap') { noiseBurst(a, 0.18, 0.06, 'highpass', 2000); tone(a, 'square', 1400, 200, 0.14, 0.02); }
+    else if (kind === 'thud') { if (now - DHX.sndT < 0.06) return; DHX.sndT = now; tone(a, 'sine', 110, 45, 0.2, 0.06); noiseBurst(a, 0.12, 0.04, 'lowpass', 500); }
+    else if (kind === 'pick') { if (now - DHX.tinkT < 0.05) return; DHX.tinkT = now; tone(a, 'square', 520, 300, 0.05, 0.015); noiseBurst(a, 0.05, 0.03, 'bandpass', 2400); }
     else if (kind === 'freeze') { noiseBurst(a, 0.4, 0.06, 'highpass', 3500); tone(a, 'sine', 1800, 600, 0.35, 0.03); }
     else if (kind === 'crack') { noiseBurst(a, 0.12, 0.06, 'highpass', 2500); tone(a, 'triangle', 900, 400, 0.1, 0.03); }
   } catch (e) { }
 }
-// trozos de hielo que saltan al romper
-function dhChips(x, y, n, a, spd, col) { for (let k = 0; k < n; k++) { const b = (a === undefined ? rand(0, TAU) : a + rand(-0.9, 0.9)), s = rand(0.35, 1) * (spd || 180); dhP(x, y, Math.cos(b) * s, Math.sin(b) * s, rand(0.35, 0.7), rand(2.5, 5.5), 1.5, 'ice', false, { solid: col || (Math.random() < 0.5 ? '#f0f9ff' : '#9fd3f2'), drag: 4, rot: rand(0, 6) }); } }
+DHX.dropT = 0;
+function dhToast(t, sub, col) { DHX.toasts.push({ t, sub, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > 4) DHX.toasts.shift(); }
 
-// ---------------------------------------------------------------- abrir y cerrar
+// ---------------------------------------------------------------- golpear y romper trozos
+// gancho de damageEnemy (10-enemigos.js): el motor ya ha calculado el daño d con todos los extras de tu personaje
+function dhIceDamage(e, d, crit) {
+  if (e.dhBoss) return dhBossHit(d, crit);
+  const c = DH_C[e.dhc]; if (!c || !c.alive || !DHX.on) return;
+  dhChunkHit(c, dhBudget(d * dhK(P.c) * dhStr()), P.x, P.y, crit, false);
+}
+// los kits que golpean muchísimos trozos a la vez (orbes que atraviesan, áreas enormes) rinden como mucho ~3,5 veces lo normal de forma
+// sostenida: hay una reserva de 20 s de daño normal que se gasta y se rellena sola; sin reserva, cada golpe hace el 10 %
+function dhBudget(dm) { const E = 117 * dhStr(), cost = dm / E; if (DHX.bud > 0) { DHX.bud -= cost; return dm; } return dm * 0.1; }
+// gancho de killEnemy: algo lo «mata» de golpe (ejecutar, tragar, chasquido…): cuenta como un golpe muy fuerte, no lo borra sin más
+function dhIceKill(e) {
+  if (e.dhBoss) return dhBossHit(250, false);
+  const c = DH_C[e.dhc]; if (!c || !c.alive) return;
+  dhChunkHit(c, 250 * dhK(P.c) * dhStr(), P.x, P.y, false, false);
+}
+function dhChunkHit(c, dm, sx, sy, crit, byH) {
+  if (!c.alive || DHS.done) return;
+  c.hp -= dm; DHX.hits.add(c); c.hitT = 0.16; c.hitA = Math.atan2(c.y - sy, c.x - sx);
+  if (c.hp <= 0) { dhBreak(c, sx, sy, byH); return; }
+  const st = dhStage(c); if (st !== c.st) { c.st = st; dhDirty(c); dhChips(c.x, c.y, dhFew() ? 2 : 5, c.hitA + Math.PI, 150); dhSnd('crack'); }
+  if (!byH) { dhChips(c.x - Math.cos(c.hitA) * c.rin * 0.6, c.y - Math.sin(c.hitA) * c.rin * 0.6, dhFew() ? 1 : 2, c.hitA + Math.PI, 120); dhSnd('tink', 1.2 - c.rank * 0.5);
+    if (crit) dhSpark(c.x, c.y, 1.2);
+    if (DHX.t - (DHX.hardT || -9) > 6 && dm < c.max * 0.02) { DHX.hardT = DHX.t; dhText(c.x, c.y - 30, 'Hielo muy duro: mejora tu Fuerza', '#fca5a5', 13, 1.8); } }
+  if (dhIsFire(P.c) && !byH && Math.random() < 0.35) { dhSteam(c.x, c.y, 1); }
+}
+function dhSpark(x, y, s) { DHX.parts.push({ x, y, vx: 0, vy: 0, l: 0.35, L: 0.35, r: 22 * (s || 1), r1: 4, c: 'star', add: true, drag: 0, rot: rand(0, 1) }); }
+// el trozo revienta: pedazos que saltan y rebotan, destello, brillos, vaho, gotas que vuelan al marcador y sonido de cristal
+function dhBreak(c, sx, sy, byH) {
+  c.alive = false; c.hp = 0; DH_LEFT--; DHS.hits++; dhDirty(c); DHX.hits.delete(c); dhMiniCell(c);
+  if (c.e) { c.e.dead = true; c.e._dhOff = 1; DHX.act.delete(c.id); c.e = null; }
+  dhWetStain(DH_MEADOW.getContext('2d'), c);
+  const few = dhFew() || DHX.brkF > 14, n = c.poly.length, ha = Math.atan2(c.y - sy, c.x - sx), pw = Math.min(1.6, 0.8 + c.rank);
+  DHX.brkF++;
+  // pedazos: el bloque se parte en triángulos desde el centro
+  if (DHX.shards.length < (dhFew() ? 160 : 520)) for (let k = 0; k < n; k += few ? 2 : 1) { const a = c.poly[k], b = c.poly[(k + 1) % n], gx = (c.x + a[0] + b[0]) / 3, gy = (c.y + a[1] + b[1]) / 3, oa = Math.atan2(gy - c.y, gx - c.x);
+    const sp = rand(90, 220) * pw, dir = oa * 0.65 + ha * 0.35 + (Math.abs(oa - ha) > Math.PI ? Math.PI * 0.35 : 0);
+    DHX.shards.push({ x: gx, y: gy, z: c.h, vx: Math.cos(dir) * sp + Math.cos(ha) * 60, vy: Math.sin(dir) * sp + Math.sin(ha) * 60, vz: rand(140, 320) * pw, rot: 0, vr: rand(-9, 9), pts: [[c.x - gx, c.y - gy], [a[0] - gx, a[1] - gy], [b[0] - gx, b[1] - gy]], col: c.fcol[k], hl: c.lit[k] > 0.2, l: rand(0.85, 1.25), L: 1.25, b: 0 }); }
+  dhChips(c.x, c.y, few ? 2 : 6, ha, 220 * pw);
+  DHX.flashes.push({ c, t: 0, T: 0.13 });
+  if (!few) { dhSpark(c.x + rand(-8, 8), c.y + rand(-8, 8), 1 + c.rank * 0.6); if (Math.random() < 0.5) dhP(c.x, c.y, rand(-15, 15), rand(-30, -10), rand(0.6, 1), 10, 26, 'mist', false, { drag: 1.2 }); }
+  if (!few || Math.random() < 0.3) dhRing(c.x, c.y, c.r * 0.4, c.r * 1.5, 0.22, 'rgba(240,250,255,.9)', 2.5);
+  // gotas: lo que valía el trozo (más con el combo y los pingüinos)
+  const player = !byH; if (player) { DHX.combo = DHX.t - DHX.comboT < 1.5 ? DHX.combo + 1 : 1; DHX.comboT = DHX.t; if (DHX.combo > DHX.comboBest) DHX.comboBest = DHX.combo; if (DHX.combo > (DHS.best || 0)) DHS.best = DHX.combo; dhComboMile(); }
+  const got = c.max * dhGotMul() * (player ? 1 + Math.min(1, DHX.combo / 100) : 1); DHS.gotas += got; DHS.total += got; DHX.acc += got; if (byH) DHX.hacc += got;
+  if (DHX.drops.length < 36 && (player || Math.random() < 0.3)) { const [qx, qy] = [c.x - cam.x, c.y - cam.y]; if (qx > -40 && qy > -40 && qx < VW + 40 && qy < VH + 40) DHX.drops.push({ x0: qx, y0: qy, t: 0, T: rand(0.55, 0.8), bx: rand(-60, 60), by: rand(-90, -30) }); }
+  // la ulti se carga rompiendo hielo (no mientras dura la ulti)
+  if (player && P && !ultLocked(P)) { P.ult = Math.min(1, P.ult + 0.7 / (ULT_KILLS * (1 + 0.35 * P.ults)) * P.ultMult); if (P.ult >= 1 && !P.ultReadyShown) { P.ultReadyShown = true; addText(P.x, P.y - 56, '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6); sfx('ready'); } }
+  game.shake = Math.min(7, (game.shake || 0) + (byH ? 0.3 : 0.9 + c.rank));
+  if (DHX.brkF === 1) dhSnd('break', 1); else if (DHX.brkF === 6) dhSnd('break', 2); else if (DHX.brkF === 16) dhSnd('avalanche');
+  if (dhIsFire(P.c) && player) dhSteam(c.x, c.y, few ? 1 : 2);
+  // la grieta salta a los trozos de al lado (más finos que él se rompen en cadena)
+  if (!DHX.chain) { DHX.chain = 1; dhEach(c.x, c.y, c.r * 1.1, n => { if (n !== c && n.alive) dhChunkHit(n, c.max * 0.18, c.x, c.y, false, true); }); DHX.chain = 0; }
+  // ¿había algo debajo?
+  for (let k = 0; k < DH_SEC.length; k++) if (DH_SEC[k].c === c.id && !dhFound(k)) dhReveal(k);
+}
+const DH_CMB = [[10, '¡Bien!', '#e0f2fe'], [25, '¡Rompehielos!', '#7dd3fc'], [50, '¡Glaciar destrozado!', '#a78bfa'], [100, '¡AVALANCHA!', '#f472b6'], [200, '¡DESHIELO TOTAL!', '#fde047'], [400, '¡IMPARABLE!', '#fb923c']];
+function dhComboMile() {
+  const m = DH_CMB.find(q => q[0] === DHX.combo); if (!m) return;
+  DHX.cmbPop = { s: m[1], c: m[2], t: 0, n: m[0] }; game.shake = Math.max(game.shake || 0, 5); dhSnd('secret');
+  if (P) { dhRing(P.x, P.y, 20, 120, 0.5, m[2], 4); for (let k = 0; k < 10; k++) dhSpark(P.x + rand(-60, 60), P.y + rand(-60, 60), 0.8); }
+}
+
+// ---------------------------------------------------------------- los trozos cercanos son «enemigos» para el motor
+function dhProxy(c) {
+  const e = { type: 'hielo', t: DH_ET, x: c.x, y: c.y, r: c.r, hp: 1e9, maxHp: 1e9, speed: 0, dmg: 0, dmgScale: 0, flash: 0, slow: 0, stun: 0, dot: null, dead: false, wob: 0,
+    shootT: 99, strafe: 1, auraT: 0, touchT: 0, lungeT: 99, lunge: 0, seed: 0, dhc: c.id, id: ++enemyIdSeq, xp: 0, coin: 0 };
+  c.e = e; enemies.push(e); DHX.act.add(c.id);
+}
+function dhSync() {
+  const m = 150, x0 = cam.x - m, y0 = cam.y - m, x1 = cam.x + VW + m, y1 = cam.y + VH + m;
+  for (const id of DHX.act) { const c = DH_C[id]; if (!c.alive || c.x < x0 || c.x > x1 || c.y < y0 || c.y > y1) { if (c.e) { c.e.dead = true; c.e._dhOff = 1; c.e = null; } DHX.act.delete(id); } }
+  const i0 = Math.max(0, Math.floor(x0 / DH_S)), i1 = Math.min(DH_GW - 1, Math.floor(x1 / DH_S)), j0 = Math.max(0, Math.floor(y0 / DH_S)), j1 = Math.min(DH_GH - 1, Math.floor(y1 / DH_S));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = DH_C[j * DH_GW + i]; if (c.alive && !c.e) dhProxy(c); }
+}
+function dhProxyTick() {   // quietos en su sitio y sin estados; si el motor los ha quitado (tragados, absorbidos…), cuenta como golpe
+  for (const id of DHX.act) { const c = DH_C[id], e = c.e; if (!e) continue;
+    if (e.dead && !e._dhOff) { c.e = null; DHX.act.delete(id); if (me) asP(me, () => dhChunkHit(c, 250 * dhK(me.c) * dhStr(), me.x, me.y, false, false)); continue; }
+    e.x = c.x; e.y = c.y; e.stun = 0; e.slow = 0; e.dot = null; e.frozen = 0; e.charm = 0; e._fz = null; e.hp = 1e9; e.flash = 0; }
+  const B = DHX.boss, E = DHX.bossE; if (E) { if (B && B.hp > 0 && B.intro <= 0) { if (E.dead || !enemies.includes(E)) { E.dead = false; E._dhOff = 0; if (!enemies.includes(E)) enemies.push(E); } E.x = B.x; E.y = B.y - 30; E.stun = 0; E.slow = 0; E.dot = null; E.hp = 1e9; } else if (!E.dead) { E.dead = true; E._dhOff = 1; } }
+}
+
+// ---------------------------------------------------------------- tu personaje dentro del motor
+// antes de mover al jugador (11-bucle.js): congelado no hace nada
+function dhPrePlayer(Q, dt) {
+  Q._dhox = Q.x; Q._dhoy = Q.y;
+  if (DHX.frz > 0) { DHX.frz -= dt; mouse.down = false; if (DHX.frz <= 0) { dhIceBreakFx(Q.x, Q.y); dhText(Q.x, Q.y - 40, '¡Libre!', '#e0f2fe', 15); } updateCam(dt); return true; }
+  return false;
+}
+// después: el hielo es sólido (los que vuelan o van bajo tierra pasan por encima y salen fuera al aterrizar)
+function dhPostPlayer(Q) {
+  if (Q.flight || Q.burrow || Q.copter > 0 || Q.sgFly > 0 || Q.jump) return;
+  const r = Math.min(Q.r, 18); if (dhFree(Q.x, Q.y, r)) return;
+  const ox = Q._dhox, oy = Q._dhoy;
+  if (dhFree(Q.x, oy, r)) Q.y = oy; else if (dhFree(ox, Q.y, r)) Q.x = ox; else if (dhFree(ox, oy, r)) { Q.x = ox; Q.y = oy; } else { const [fx, fy] = dhNearFree(Q.x, Q.y, r); Q.x = fx; Q.y = fy; }
+  if (Q.dash) Q.dash = null;
+}
+
+// ---------------------------------------------------------------- ayudantes en el mapa
+// cada ataque reparte «frac» segundos de lo que rompe el ayudante entre los trozos que toca
+function dhHelperHit(h, x, y, r, frac, a, half) {
+  const pw = h.fr ? dhFriendPow() : dhHelpPow(h.i), list = [];
+  dhEach(x, y, r, c => { if (half && Math.abs(dhAng(Math.atan2(c.y - y, c.x - x) - a)) > half) return; list.push(c); });
+  const nExp = Math.max(1, Math.PI * r * r * (half ? half / Math.PI : 1) / 1500), dm = pw * frac / nExp;
+  for (const c of list) dhChunkHit(c, dm, h.x, h.y, false, true);
+  if (list.length) { h.gacc = (h.gacc || 0) + 1; }
+  const B = DHX.boss; if (B && B.intro <= 0 && B.hp > 0 && Math.hypot(B.x - x, B.y - 30 - y) < r + 46) { B.hp -= pw * frac * 0.8; B.fl = 0.1; DHS.bossHp = Math.max(0, B.hp); if (B.hp <= 0) dhBossWin(); }
+  return list.length;
+}
+function dhAng(d) { while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
+function dhHelpDef(h) { return h.fr ? DH_FRIEND[h.fr] : DH_HELP[h.i]; }
+function dhSyncHelpers(init) {
+  const pl = me, add = (o) => { let x = pl.x, y = pl.y; for (let k = 0; k < 16; k++) { const a = k * TAU / 16 + DHX.hs.length, px = pl.x + Math.cos(a) * 46, py = pl.y + Math.sin(a) * 46; if (dhFree(px, py, 14)) { x = px; y = py; break; } }
+    DHX.hs.push(Object.assign({ x, y, a: -Math.PI / 2, tx: x, ty: y - 80, look: 0, cd: rand(0.2, 1), act: 0, ice: 0, cube: 0, walk: 0, pop: init ? 0 : 1, tick: 0, hasT: 0, tg: null }, o)); };
+  for (let i = 0; i < DH_HELP.length; i++) if (dhLv(i) > 0 && !DHX.hs.some(h => h.i === i)) add({ i });
+  DH_SEC.forEach((s, k) => { if (s.type === 'hero' && dhFound(k) && !DHX.hs.some(h => h.fr === s.id)) add({ fr: s.id, i: -1 }); });
+}
+function dhFindIce(h) {
+  const B = DHX.boss; if (B && B.intro <= 0 && B.hp > 0) { h.tx = B.x + rand(-30, 30); h.ty = B.y - 20; h.tg = null; h.hasT = 1; return; }
+  const others = DHX.hs.filter(q => q !== h && q.hasT && q.tg);
+  const pw = Math.max(1, h.fr ? dhFriendPow() : dhHelpPow(h.i)), sk = q => others.some(o => Math.hypot(o.tg.x - q.x, o.tg.y - q.y) < 110);
+  const c = dhBestIce(h.x, h.y, 700, pw, 95, sk) || dhBestIce(h.x, h.y, 700, pw, 95) || dhNearIce(h.x, h.y, 2600);
+  if (c) { h.tg = c; h.tx = c.x; h.ty = c.y; h.hasT = 1; } else { h.tg = null; h.hasT = 0; }
+}
+function dhHelperTick(h, dt) {
+  const H = dhHelpDef(h), fx = H.fx, few = dhFew(); h.pop = Math.max(0, h.pop - dt * 2);
+  if (h.ice > 0) { h.ice -= dt; if (h.ice <= 0) { h.cube = 0; dhIceBreakFx(h.x, h.y); } return; }
+  if (DHS.done) {   // todo derretido: pasean por la pradera y celebran
+    h.look -= dt; if (h.look <= 0) { h.look = rand(2, 4); h.tx = clamp(h.x + rand(-160, 160), 40, DHW - 40); h.ty = clamp(h.y + rand(-120, 120), 40, DHH - 40); if (Math.random() < 0.4) dhText(h.x, h.y - 34, ['¡Bien!', '♪', '¡Primavera!', '¡Hecho!'][Math.random() * 4 | 0], '#fde68a', 14, 1.2); }
+    const ex = h.tx - h.x, ey = h.ty - h.y, ed = Math.hypot(ex, ey); h.walk = 0; if (ed > 8) { const ox = h.x, oy = h.y; dhMove(h, ex / ed * 50 * dt, ey / ed * 50 * dt, 14); h.walk = 1; h.a = Math.atan2(ey, ex); if (Math.hypot(h.x - ox, h.y - oy) < 0.1) h.look = 0; } h.act = 0; return; }
+  h.look -= dt; if (h.look <= 0 || (h.hasT && h.tg && !h.tg.alive)) { h.look = 1.2; dhFindIce(h); }
+  if (!h.hasT) { h.walk = 0; return; }
+  const dx = h.tx - h.x, dy = h.ty - h.y, d = Math.hypot(dx, dy), want = fx === 'spin' || fx === 'drill' ? 22 : fx === 'cone' || fx === 'pick' || fx === 'smash' || fx === 'slash' ? 46 : fx === 'beam' || fx === 'atomic' ? 210 : fx === 'stretch' ? 150 : 140;
+  h.walk = 0; if (d > want && !(h.act > 0 && fx !== 'spin' && fx !== 'drill')) { const sp = (fx === 'spin' && h.act > 0 ? 160 : 95) * dt, ox = h.x, oy = h.y; dhMove(h, dx / d * sp, dy / d * sp, 13); h.walk = Math.hypot(h.x - ox, h.y - oy) > 0.2 ? 1 : 0;
+    // atascado contra hielo que corta el paso: rompe primero ese
+    if (!h.walk && d > want + 60) { h.blk = (h.blk || 0) + dt; if (h.blk > 0.6) { h.blk = 0; const c = dhNearIce(h.x, h.y, 160, q => ((q.x - h.x) * dx + (q.y - h.y) * dy) < 0) || dhNearIce(h.x, h.y, 160); if (c) { h.tg = c; h.tx = c.x; h.ty = c.y; h.look = 2.5; } } } else h.blk = 0; }
+  const ta = Math.atan2(dy, dx); h.a += dhAng(ta - h.a) * Math.min(1, dt * 7);
+  const hx = h.x + Math.cos(h.a) * 22, hy = h.y + Math.sin(h.a) * 22, tx = h.tx, ty = h.ty, inR = d < want + 110;
+  h.cd -= dt; if (h.act > 0) h.act -= dt;
+  if (fx === 'cone' && inR) { for (let k = 0; k < (few ? 1 : 2); k++) { const a = h.a + rand(-0.32, 0.32), sp = rand(240, 330); dhP(hx, hy, Math.cos(a) * sp, Math.sin(a) * sp, Math.min(0.32, 90 / sp), rand(6, 9), rand(18, 26), Math.random() < 0.3 ? '255,240,170' : '255,140,40', true, { drag: 0.6 }); }
+    h.tick -= dt; if (h.tick <= 0) { h.tick = 0.25; dhHelperHit(h, h.x, h.y, 90, 0.25, h.a, 0.45); } if (Math.random() < dt * 4) dhSteam(tx, ty, 1); }
+  if (fx === 'spin' && h.act > 0) { h.tick -= dt; if (h.tick <= 0) { h.tick = 0.2; dhHelperHit(h, h.x + Math.cos(h.a) * 14, h.y + Math.sin(h.a) * 14, 46, 0.4); } }
+  if (fx === 'drill' && inR) { h.tick -= dt; h.act = 0.3; if (h.tick <= 0) { h.tick = 0.15; const n = dhHelperHit(h, hx + Math.cos(h.a) * 8, hy + Math.sin(h.a) * 8, 30, 0.15); if (n && !few) { for (let k = 0; k < 3; k++) { const a = h.a + Math.PI + rand(-0.9, 0.9), sp = rand(120, 260); dhP(hx + Math.cos(h.a) * 14, hy + Math.sin(h.a) * 14, Math.cos(a) * sp, Math.sin(a) * sp, 0.25, 3, 1, Math.random() < 0.5 ? '134,239,172' : '255,255,255', true, { drag: 2 }); } dhSnd('pick'); } } }
+  if (h.cd > 0 || !inR) return;
+  if (fx === 'pick') { h.cd = 0.55; h.act = 0.22; later(0.1, () => { const n = dhHelperHit(h, hx, hy, 34, 0.55); if (n) { for (let k = 0; k < (few ? 2 : 6); k++) { const a = rand(0, TAU), s = rand(60, 180); DHX.shards.push({ x: hx, y: hy, z: 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: rand(90, 200), rot: 0, vr: 0, pts: [[-2.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-2.5, 2.5]], col: k % 2 ? '#e0f2fe' : '#7dd3fc', hl: false, l: 0.7, L: 0.9, b: 0 }); } dhSnd('pick'); } }); }
+  else if (fx === 'bolt') { h.cd = 1.2; h.act = 0.3; const x = tx + rand(-14, 14), y = ty + rand(-14, 14); DHX.bolts.push({ x, y, t: 0, T: 0.32, seed: Math.random() * 1e5 | 0 }); dhHelperHit(h, x, y, 48, 1.2); dhRing(x, y, 8, 70, 0.3, '#bfdbfe', 3); dhP(x, y, 0, 0, 0.2, 20, 70, '191,219,254', true, { drag: 0 }); game.shake = Math.max(game.shake || 0, 2); dhSnd('zap'); }
+  else if (fx === 'smash') { h.cd = 0.9; h.act = 0.25; later(0.12, () => { dhHelperHit(h, hx + Math.cos(h.a) * 10, hy + Math.sin(h.a) * 10, 52, 0.9); dhRing(hx, hy, 6, 64, 0.35, '#86efac', 4); dhRing(hx, hy, 4, 40, 0.25, '#ffffff', 2); for (let k = 0; k < (few ? 2 : 6); k++) dhP(hx + rand(-16, 16), hy + rand(-16, 16), rand(-50, 50), rand(-50, 50), rand(0.5, 0.9), 8, 22, 'dust', false, { drag: 2 }); game.shake = Math.max(game.shake || 0, 3); dhSnd('thud'); }); }
+  else if (fx === 'spin') { h.cd = 2.8; h.act = 1.4; h.tick = 0; }
+  else if (fx === 'slash') { h.cd = 0.6; h.act = 0.2; DHX.shots.push({ kind: 'slash', x: h.x, y: h.y, a: h.a, t: 0, T: 0.22, dir: (h.sw = -(h.sw || 1)) }); dhHelperHit(h, h.x, h.y, 64, 0.6, h.a, 0.9); dhSnd('tink', 0.8); }
+  else if (fx === 'stretch') { h.cd = 1; h.act = 0.45; DHX.shots.push({ kind: 'arm', h, x1: tx, y1: ty, t: 0, T: 0.45 }); later(0.2, () => { dhHelperHit(h, tx, ty, 42, 1); dhRing(tx, ty, 6, 50, 0.3, '#fcd34d', 3); dhSnd('thud'); }); }
+  else if (fx === 'beam') { h.cd = 3.6; h.act = 1.9; DHX.beams.push({ h, t: 0, T: 1.9, ch: 0.6, kind: 'flash', tick: 0, L: 320, w: 22 }); }
+  else if (fx === 'atomic') { h.cd = 4.6; h.act = 2.3; DHX.beams.push({ h, t: 0, T: 2.3, ch: 0.8, kind: 'atomic', tick: 0, L: 400, w: 30 }); }
+  else if (fx !== 'cone' && fx !== 'drill') h.cd = 1;
+}
+function dhIceBreakFx(x, y) { dhChips(x, y, dhFew() ? 6 : 14, undefined, 200); dhRing(x, y, 10, 50, 0.35, '#e0f2fe', 3); dhSnd('crack'); }
+
+// ---------------------------------------------------------------- secretos bajo el hielo
+const DH_SECN = { mob: 'Mobs congelados', chest: 'Cofres', peng: 'Pingüinos de Gunter', gem: 'Gemas', hero: 'Héroes congelados', page: 'Páginas del diario' };
+function dhSetFound(k) { const s = DHS.sec.padEnd(DH_SEC.length, '0').split(''); s[k] = '1'; DHS.sec = s.join(''); }
+function dhFakeMob(ty, x, y) { const t = ETYPES[ty] || ETYPES.zombi; return { type: ty, t, x, y, r: t.r, hp: 1, maxHp: 1, flash: 0, slow: 0, stun: 0, dot: null, dead: false, wob: Math.random() * 6, seed: Math.random() * 3, shootT: 9, strafe: 1, auraT: 0, touchT: 0, lungeT: 9, lunge: 0, ang: 0 }; }
+function dhReward(c, k) { return Math.max(400, c.max * k, DHX.rate * 40); }
+function dhGive(n, x, y, many) {   // gotas de regalo con fuente de gotas que vuelan al marcador
+  DHS.gotas += n; DHS.total += n;   // los regalos no cuentan para el ritmo (si no, cada cofre multiplicaría al siguiente)
+  dhText(x, y - 46, `+${dhFmt(n)} gotas`, '#7dd3fc', 18, 1.6);
+  const qx = x - cam.x, qy = y - cam.y; for (let k = 0; k < (many || 12); k++) if (DHX.drops.length < 60) DHX.drops.push({ x0: qx + rand(-10, 10), y0: qy + rand(-10, 10), t: -k * 0.04, T: rand(0.6, 0.95), bx: rand(-110, 110), by: rand(-160, -60) });
+}
+function dhReveal(k) {
+  const s = DH_SEC[k], c = DH_C[s.c]; dhSetFound(k); dhSnd('secret'); game.shake = Math.max(game.shake || 0, 4);
+  dhRing(s.x, s.y, 10, 90, 0.6, '#fef9c3', 4); dhRing(s.x, s.y, 6, 60, 0.45, '#ffffff', 2); for (let q = 0; q < (dhFew() ? 3 : 8); q++) dhSpark(s.x + rand(-26, 26), s.y + rand(-26, 26), rand(0.6, 1.1));
+  DHX.revs.push({ k, s, t: 0 });
+  const left = DH_SEC.filter((q, i) => q.type === s.type && !dhFound(i)).length, tot = DH_SEC.filter(q => q.type === s.type).length, got = tot - left;
+  if (s.type === 'mob') { const e = dhFakeMob(s.ty, s.x, s.y); DHX.mobs.push({ e, t: 0, a: s.a, sp: rand(150, 200) }); dhGive(dhReward(c, 25), s.x, s.y, 10); dhToast(`¡Un ${(ETYPES[s.ty] || {}).name || 'mob'} congelado!`, `Sale corriendo · ${DH_SECN.mob} ${got}/${tot}`, '#fca5a5'); }
+  else if (s.type === 'chest') { dhGive(dhReward(c, 60), s.x, s.y, 22); dhToast('¡Cofre del tesoro!', `Lleno de gotas · ${DH_SECN.chest} ${got}/${tot}`, '#fde68a'); }
+  else if (s.type === 'peng') { DHX.peng.push({ x: s.x, y: s.y, a: 0, hop: Math.random() * 6, k }); const n = dhSecN('peng');
+    dhToast(n >= 8 ? '¡Los 8 pingüinos de Gunter!' : `¡Un pingüino de Gunter! (${n}/8)`, n >= 8 ? 'Gotas +130 % · ¡WENK!' : `Te sigue · gotas +${n * 10} %`, '#e9d5ff'); dhText(s.x, s.y - 30, '¡Wenk!', '#ffffff', 16, 1.2); }
+  else if (s.type === 'gem') { const G = DH_GEMS[s.g]; dhToast(`¡${G[2]}!`, `Fuerza ×1,25 para siempre · ${DH_SECN.gem} ${got}/${tot}`, G[0]); }
+  else if (s.type === 'hero') { const h = charById(s.id); dhToast(`¡Has liberado a ${h.name}!`, `Rompe hielo contigo gratis · ${DH_FRIEND[s.id].how}`, '#4ade80'); dhText(s.x, s.y - 40, '¡Gracias!', '#bbf7d0', 17, 1.4); later(0.5, () => dhSyncHelpers(false)); dhSnd('hire'); }
+  else if (s.type === 'page') { dhToast(`Página del diario ${s.p + 1}/6`, 'Del Rey Hielo · toca para leer', '#e2e8f0'); DHX.pageQ = s.p; }
+  dhShopUpdate();
+}
+// el secreto dentro del hielo (se ve borroso) o ya fuera
+function dhSecIcon(s, x, y, t, al) {
+  const c = ctx; c.save(); c.globalAlpha = al; c.translate(x, y);
+  if (s.type === 'chest') { c.rotate(s.a * 0.2 - 0.3); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-13, -7, 30, 20);
+    c.fillStyle = '#7c4a1e'; c.beginPath(); c.roundRect(-15, -10, 30, 20, 3); c.fill(); c.fillStyle = '#9a5b25'; c.fillRect(-15, -10, 30, 7); c.strokeStyle = '#3b2210'; c.lineWidth = 1.5; c.strokeRect(-15, -10, 30, 20);
+    c.fillStyle = '#facc15'; for (const xx of [-10, 7]) c.fillRect(xx, -10, 3, 20); c.fillRect(-3, -3, 6, 6); c.strokeStyle = '#854d0e'; c.lineWidth = 1; c.strokeRect(-3, -3, 6, 6); }
+  else if (s.type === 'gem') { const G = DH_GEMS[s.g], r = 10; c.rotate(t * 0.6);
+    c.fillStyle = G[0]; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; k ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r) : c.moveTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(-2.1) * r, Math.sin(-2.1) * r); c.lineTo(Math.cos(-1.05) * r, Math.sin(-1.05) * r); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(1.05) * r, Math.sin(1.05) * r); c.lineTo(Math.cos(2.1) * r, Math.sin(2.1) * r); c.closePath(); c.fill(); }
+  else if (s.type === 'page') { c.rotate(s.a * 0.3); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-9, -11, 21, 26); c.fillStyle = '#f5e6c8'; c.fillRect(-11, -13, 21, 26); c.strokeStyle = '#a16207'; c.lineWidth = 1; c.strokeRect(-11, -13, 21, 26);
+    c.strokeStyle = 'rgba(30,58,138,.55)'; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-8, -8 + k * 4.5); c.lineTo(7 - (k === 4 ? 6 : 0), -8 + k * 4.5); c.stroke(); } }
+  c.restore();
+}
+function dhSecFrozenDraw(cx, cy, t) {   // lo que se intuye bajo el hielo, con un destello de vez en cuando
+  const few = dhFew();
+  for (let k = 0; k < DH_SEC.length; k++) { const s = DH_SEC[k]; if (dhFound(k)) continue; const c = DH_C[s.c]; if (!c.alive) continue;
+    const x = s.x - cx, y = s.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
+    const near = me ? clamp(1 - (Math.hypot(me.x - s.x, me.y - s.y) - 60) / 220, 0, 1) : 0, al = (0.2 + 0.35 * (1 - c.rank * 0.6)) * (0.75 + near * 0.6);
+    if (s.type === 'mob') { const e = s._e || (s._e = dhFakeMob(s.ty, s.x, s.y)); e.x = s.x; e.y = s.y; e.ang = s.a; ctx.save(); ctx.globalAlpha = al; drawEnemyRaw(e, cx, cy); ctx.restore(); }
+    else if (s.type === 'peng' || s.type === 'hero') { ctx.save(); ctx.globalAlpha = al; drawAvatar(charById(s.type === 'peng' ? 'gunter' : s.id), x, y, s.a, { t: 0, scale: s.type === 'peng' ? 0.62 : 0.85, noShadow: true }); ctx.restore(); }
+    else dhSecIcon(s, x, y, 0, al);
+    // capa de hielo encima (para que parezca que está dentro)
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = c.top; ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); ctx.fill(); ctx.restore();
+    if (near > 0 && !few) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = near * (0.25 + 0.15 * Math.sin(t * 5 + k)); ctx.drawImage(dhGlow('254,249,195'), x - 34, y - 34, 68, 68); ctx.restore(); }
+    const gl = (t * 0.45 + k * 0.37) % 1; if (gl < 0.12) { const f = gl / 0.12, sz = 26 * Math.sin(f * Math.PI); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9; ctx.translate(x + 8, y - 8); ctx.rotate(f * 1.5); ctx.drawImage(dhStar(), -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
+  }
+  // los cofres ya abiertos se quedan en el suelo
+  for (let k = 0; k < DH_SEC.length; k++) { const s = DH_SEC[k]; if (s.type !== 'chest' || !dhFound(k) || DHX.revs.some(r => r.k === k)) continue; const x = s.x - cx, y = s.y - cy; if (x < -30 || y < -30 || x > VW + 30 || y > VH + 30) continue; dhChestOpen(x, y, s, 1); }
+}
+function dhChestOpen(x, y, s, f) {   // cofre abierto: la tapa levantada y oro dentro
+  const c = ctx; c.save(); c.translate(x, y); c.rotate(s.a * 0.2 - 0.3);
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-13, -7, 30, 20); c.fillStyle = '#5b3414'; c.beginPath(); c.roundRect(-15, -10, 30, 20, 3); c.fill(); c.fillStyle = '#1c1206'; c.fillRect(-12, -7, 24, 14);
+  c.fillStyle = f < 1 ? '#7dd3fc' : '#38bdf8'; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(-8 + (k % 3) * 8, -2 + (k / 3 | 0) * 5, 2.6, 0, TAU); c.fill(); }
+  c.strokeStyle = '#3b2210'; c.lineWidth = 1.5; c.strokeRect(-15, -10, 30, 20); c.fillStyle = '#facc15'; for (const xx of [-10, 7]) c.fillRect(xx, -10, 3, 20);
+  const lid = Math.min(1, f * 3); c.fillStyle = '#9a5b25'; c.fillRect(-15, -10 - 12 * lid, 30, 4 + 8 * lid); c.strokeRect(-15, -10 - 12 * lid, 30, 4 + 8 * lid); c.restore();
+}
+// animaciones al descubrirlos
+function dhRevTick(dt) {
+  for (const R of DHX.revs) { R.t += dt; const s = R.s;
+    if (s.type === 'chest' && R.t < 1.2 && Math.random() < dt * 30) dhP(s.x + rand(-8, 8), s.y - 4, rand(-60, 60), rand(-160, -60), rand(0.5, 0.8), 5, 2, '125,211,252', true, { drag: 1 });
+    if (s.type === 'gem' && me) { const f = clamp((R.t - 0.6) / 0.5, 0, 1); R.x = s.x + (me.x - s.x) * f * f; R.y = s.y - 30 * Math.sin(Math.min(1, R.t / 0.6) * Math.PI / 2) + (me.y - s.y + 30) * f * f; if (f >= 1 && !R.hit) { R.hit = 1; dhRing(me.x, me.y, 12, 110, 0.55, DH_GEMS[s.g][0], 5); for (let q = 0; q < 14; q++) dhSpark(me.x + rand(-40, 40), me.y + rand(-40, 40), 0.7); dhSnd('hire'); game.flash = 0.12; } } }
+  DHX.revs = DHX.revs.filter(R => R.t < (R.s.type === 'chest' ? 1.6 : R.s.type === 'gem' ? 1.3 : 1));
+  // mobs que salen corriendo (primero se sacuden el hielo)
+  for (const M of DHX.mobs) { M.t += dt; const e = M.e; e.wob += dt * 8;
+    if (M.t < 0.6) { e.x += Math.sin(M.t * 70) * 1.2; if (Math.random() < dt * 20) dhChips(e.x, e.y, 1, undefined, 90); continue; }
+    if (me && M.t < 0.8) M.a = Math.atan2(e.y - me.y, e.x - me.x) + rand(-0.4, 0.4);
+    const ox = e.x, oy = e.y; dhMove(e, Math.cos(M.a) * M.sp * dt, Math.sin(M.a) * M.sp * dt, 10); if (Math.hypot(e.x - ox, e.y - oy) < 0.3) M.a += rand(1, 2.5); e.ang = M.a;
+    if (Math.random() < dt * 6) dhP(e.x, e.y + 6, rand(-10, 10), rand(-10, 0), 0.4, 4, 9, 'steam', false, {}); }
+  DHX.mobs = DHX.mobs.filter(M => M.t < 4.5);
+  // pingüinos en fila detrás de ti
+  let lx = me ? me.x : 0, ly = me ? me.y : 0;
+  for (let k = 0; k < DHX.peng.length; k++) { const p = DHX.peng[k], dx = lx - p.x, dy = ly - p.y, d = Math.hypot(dx, dy), want = k ? 22 : 34;
+    p.mv = 0; if (d > want) { const sp = Math.min(d - want, Math.max(90, d * 3) * dt); p.x += dx / d * sp; p.y += dy / d * sp; p.a = Math.atan2(dy, dx); p.mv = 1; p.hop += dt * 16; } lx = p.x; ly = p.y; }
+}
+function dhRevDraw(cx, cy, t) {
+  for (const M of DHX.mobs) { const e = M.e, al = Math.min(1, (4.5 - M.t) / 0.6); ctx.save(); ctx.globalAlpha = al; drawEnemyRaw(e, cx, cy); ctx.restore();
+    if (M.t > 0.6 && M.t < 2.2) { ctx.save(); ctx.font = '800 15px Segoe UI'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 3; ctx.strokeText('!', e.x - cx, e.y - cy - e.r - 10); ctx.fillText('!', e.x - cx, e.y - cy - e.r - 10); ctx.restore(); } }
+  for (const R of DHX.revs) { const s = R.s, f = R.t;
+    if (s.type === 'chest') dhChestOpen(s.x - cx, s.y - cy, s, f);
+    else if (s.type === 'gem' && !R.hit) { const x = (R.x || s.x) - cx, y = (R.y || s.y) - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.7; ctx.drawImage(dhGlow(DH_GEMS[s.g][1]), x - 30, y - 30, 60, 60); ctx.restore(); dhSecIcon(s, x, y, t * 6, 1); }
+    else if (s.type === 'page') { const y = s.y - cy - f * 40; dhSecIcon(s, s.x - cx, y, 0, 1 - f); } }
+  for (const p of DHX.peng) { const x = p.x - cx, y = p.y - cy; if (x < -30 || y < -30 || x > VW + 30 || y > VH + 30) continue;
+    drawAvatar(charById('gunter'), x, y - (p.mv ? Math.abs(Math.sin(p.hop)) * 3 : 0), p.a, { t, scale: 0.62, moving: !!p.mv }); }
+}
+
+// ---------------------------------------------------------------- el Rey Hielo (jefe final)
+function dhBossHpFor() { let hs = 0; DHX.hs.forEach(h => { hs += h.fr ? dhFriendPow() : dhHelpPow(h.i); }); return Math.max(4000, (90 * dhStr() * 1.3 + hs) * 25); }
+function dhBossStart(resume) {
+  if (DHX.boss || DHS.done) return;
+  if (!resume || !DHS.bossMax) { DHS.boss = 1; DHS.bossMax = DHS.bossHp = dhBossHpFor(); }
+  DHX.boss = { x: DH_CASTLE.x, y: DH_CASTLE.y + 10, hp: DHS.bossHp, max: DHS.bossMax, intro: resume ? 0.6 : 3.2, t: 0, fl: 0, atkT: 2.5, frzT: 7, mvA: Math.PI / 2, a: Math.PI / 2, ph: 0, say: 0 };
+  DHX.bossE = { type: 'hielo', t: DH_ET, x: DH_CASTLE.x, y: DH_CASTLE.y, r: 40, hp: 1e9, maxHp: 1e9, speed: 0, dmg: 0, dmgScale: 0, flash: 0, slow: 0, stun: 0, dot: null, dead: true, _dhOff: 1, wob: 0, shootT: 99, strafe: 1, auraT: 0, touchT: 0, lungeT: 99, lunge: 0, seed: 0, dhBoss: 1, id: ++enemyIdSeq, xp: 0, coin: 0 };
+  if (!resume) { dhToast('¡El Rey Hielo sale de su castillo!', '«¿¡Quién está derritiendo MI reino!?»', '#7dd3fc'); game.shake = 10; dhSnd('freeze'); }
+}
+function dhBossHit(d, crit) {
+  const B = DHX.boss; if (!B || B.intro > 0 || B.hp <= 0) return;
+  const dm = dhBudget(d * dhK(P.c) * dhStr()); B.hp -= dm; B.fl = 0.1; DHS.bossHp = Math.max(0, B.hp);
+  if (Math.random() < 0.3) dhChips(B.x + rand(-20, 20), B.y - 30, 2, undefined, 140);
+  if (!((B.numT || 0) > DHX.t)) { B.numT = DHX.t + 0.12; dhText(B.x + rand(-26, 26), B.y - 76, dhFmt(dm) + (crit ? '!' : ''), crit ? '#fde047' : '#e0f2fe', crit ? 18 : 14, 0.8); }
+  dhSnd('tink', 0.7);
+  const ph = B.hp / B.max < 0.33 ? 2 : B.hp / B.max < 0.66 ? 1 : 0; if (ph > B.ph) { B.ph = ph; dhToast(ph === 1 ? '¡El Rey Hielo se enfada!' : '¡Furia helada!', ph === 1 ? 'Lanza más carámbanos' : '«¡GUNTEEEER!»', '#93c5fd'); dhRing(B.x, B.y - 30, 20, 220, 0.7, '#e0f2fe', 6); game.shake = 9; dhSnd('freeze'); }
+  if (B.hp <= 0) dhBossWin();
+}
+function dhFreezeMe(x, y) {
+  if (DHX.frz > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
+  dhRing(me.x, me.y, 8, 70, 0.4, '#e0f2fe', 4); dhChips(me.x, me.y, 10, undefined, 160); dhText(me.x, me.y - 44, '¡Congelado! Pulsa para romperlo', '#bae6fd', 14, 1.4);
+}
+function dhBossTick(dt) {
+  const B = DHX.boss; if (!B) return; B.t += dt; B.fl = Math.max(0, B.fl - dt);
+  if (B.intro > 0) { B.intro -= dt; B.y = DH_CASTLE.y + 10 + (1 - Math.max(0, B.intro) / 3.2) * 150; if (Math.random() < dt * 30) dhChips(DH_CASTLE.x + rand(-130, 130), DH_CASTLE.y + rand(-70, 70), 1, undefined, 160); game.shake = Math.max(game.shake || 0, 3); return; }
+  if (B.hp <= 0) { if (!DHX.win) dhBossWin(); return; }
+  const pl = me; if (!pl) return;
+  // flota entre el castillo y tú
+  B.mvA += dt * (0.5 + B.ph * 0.2); const tx = clamp(DH_CASTLE.x + (pl.x - DH_CASTLE.x) * 0.45 + Math.cos(B.mvA) * 120, 120, DHW - 120), ty = clamp(DH_CASTLE.y + 170 + (pl.y - DH_CASTLE.y) * 0.3 + Math.sin(B.mvA * 1.3) * 60, 120, DHH - 120);
+  B.x += (tx - B.x) * Math.min(1, dt * 1.2); B.y += (ty - B.y) * Math.min(1, dt * 1.2); B.a = Math.atan2(pl.y - B.y, pl.x - B.x);
+  if (Math.random() < dt * 8) dhP(B.x + rand(-30, 30), B.y + rand(-10, 20), rand(-10, 10), rand(10, 30), rand(0.6, 1), 10, 24, 'steam', false, { drag: 1 });
+  B.atkT -= dt;
+  if (B.atkT <= 0) { const k = (B.t * 7 | 0) % 2;
+    if (k === 0) {   // abanico de carámbanos
+      B.atkT = 2.6 - B.ph * 0.5; const n = 5 + B.ph * 2, a0 = Math.atan2(pl.y - B.y + 30, pl.x - B.x);
+      for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.16; DHX.ishards.push({ x: B.x + Math.cos(a) * 30, y: B.y - 30 + Math.sin(a) * 30, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, a, l: 2.4 }); }
+      dhSnd('crack'); dhRing(B.x, B.y - 30, 10, 60, 0.3, '#bae6fd', 3);
+    } else {   // púas del suelo bajo tus pies (con aviso)
+      B.atkT = 3 - B.ph * 0.5; const n = 1 + B.ph;
+      for (let q = 0; q < n + 2; q++) { const a = rand(0, TAU), d = q ? rand(50, 130) : 0; DHX.spk.push({ x: pl.x + Math.cos(a) * d + (pl.vx || 0) * 0.3, y: pl.y + Math.sin(a) * d + (pl.vy || 0) * 0.3, t: 0, T: 0.95, r: 46, done: 0 }); }
+      dhSnd('freeze');
+    }
+  }
+  B.frzT -= dt; if (B.frzT <= 0) { B.frzT = 9 - B.ph * 2; const free = DHX.hs.filter(h => h.ice <= 0); if (free.length) { const h = free[Math.random() * free.length | 0]; h.ice = 8; h.cube = 1; DHX.bolts.push({ x: h.x, y: h.y, x0: B.x, y0: B.y - 40, t: 0, T: 0.35, ice: 1, seed: Math.random() * 1e5 | 0 }); dhSnd('freeze'); dhText(h.x, h.y - 40, '¡Congelado! Acércate para soltarlo', '#bae6fd', 13, 1.6); } }
+  if (DHX.t > B.say) { B.say = DHX.t + rand(6, 10); dhText(B.x, B.y - 96, ['«¡Fuera de mi reino!»', '«¡Mi glaciar no!»', '«¡Gunter, ayúdame!»', '«¡Os congelaré a todos!»', '«¡Que alguien me quiera!»'][Math.random() * 5 | 0], '#e0f2fe', 14, 2); }
+}
+function dhHazTick(dt) {   // carámbanos y púas
+  const pl = me;
+  for (const s of DHX.ishards) { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt; if (pl && !pl.dead && Math.hypot(s.x - pl.x, s.y - pl.y) < pl.r + 8) { s.l = 0; dhFreezeMe(s.x, s.y); }
+    if (Math.random() < dt * 20) dhP(s.x, s.y, 0, 0, 0.3, 5, 2, '186,230,253', true, { drag: 0 }); }
+  DHX.ishards = DHX.ishards.filter(s => s.l > 0 && s.x > 0 && s.y > 0 && s.x < DHW && s.y < DHH);
+  for (const k of DHX.spk) { k.t += dt; if (!k.done && k.t >= k.T) { k.done = 1; dhChips(k.x, k.y, dhFew() ? 4 : 10, undefined, 200); dhRing(k.x, k.y, 6, k.r, 0.3, '#e0f2fe', 4); dhSnd('crack'); game.shake = Math.max(game.shake || 0, 3); if (pl && !pl.dead && Math.hypot(pl.x - k.x, pl.y - k.y) < k.r) dhFreezeMe(k.x, k.y); } }
+  DHX.spk = DHX.spk.filter(k => k.t < k.T + 0.7);
+  // los ayudantes congelados se sueltan si te acercas
+  if (pl) for (const h of DHX.hs) if (h.ice > 0 && Math.hypot(h.x - pl.x, h.y - pl.y) < 46) { h.ice = 0; h.cube = 0; dhIceBreakFx(h.x, h.y); dhText(h.x, h.y - 34, '¡Gracias!', '#bbf7d0', 14, 1); }
+}
+function dhBossWin() {
+  const B = DHX.boss; if (DHX.win) return; B.hp = 0; DHS.bossHp = 0; DHX.win = { t: 0, x: B.x, y: B.y, r: 0 };
+  DHX.ishards.length = 0; DHX.spk.length = 0; DHX.toasts.length = 0; DHX.frz = 0; for (const h of DHX.hs) { h.ice = 0; h.cube = 0; }
+  dhChips(B.x, B.y - 30, dhFew() ? 20 : 60, undefined, 380); dhRing(B.x, B.y - 30, 20, 320, 0.9, '#ffffff', 8); dhRing(B.x, B.y - 30, 10, 200, 0.6, '#7dd3fc', 5);
+  game.flash = 0.4; game.shake = 16; dhSnd('avalanche'); dhSnd('boom'); dhToast('¡Has vencido al Rey Hielo!', '«¡Esto no quedará así! ¡Gunter, nos vamos!»', '#fde68a');
+}
+function dhWinTick(dt) {
+  const W = DHX.win; if (!W) return; W.t += dt;
+  // el deshielo final: una ola que derrite todo lo que queda, desde el castillo
+  if (W.t > 1.2) { W.r += dt * 520; let n = 0; for (const c of DH_C) if (c.alive && Math.hypot(c.x - DH_CASTLE.x, c.y - DH_CASTLE.y) < W.r && n < 40) { n++; asP(me, () => dhBreak(c, DH_CASTLE.x, DH_CASTLE.y, true)); } }
+  if (W.t > 1.4 && !W.castle) { W.castle = 1; for (let q = 0; q < (dhFew() ? 30 : 90); q++) DHX.shards.length < 700 && dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 260, q % 2 ? '#e9f7ff' : '#8cc8ec'); dhSnd('avalanche'); game.shake = 14; }
+  if (W.t > 6.5 && !DHS.done) { DHS.done = 1; DHS.boss = 2; DHX.boss = null; if (DHX.bossE) { DHX.bossE.dead = true; DHX.bossE._dhOff = 1; } dhSave(); dhShopUpdate(); dhEndCard(); }
+}
+
+// ---------------------------------------------------------------- bucle del modo (al final de update)
+function dhBeamHit(B, frac) {   // rayo de un ayudante: reparte su golpe entre los trozos de la línea
+  const h = B.h, pw = dhHelpPow(h.i), set = new Set(), x0 = h.x + Math.cos(h.a) * 20, y0 = h.y + Math.sin(h.a) * 20;
+  for (let d = 0; d <= B.L; d += 26) dhEach(x0 + Math.cos(h.a) * d, y0 + Math.sin(h.a) * d, B.w, c => set.add(c));
+  const nExp = Math.max(1, B.L * B.w * 2 / 1500), dm = pw * frac / nExp; for (const c of set) dhChunkHit(c, dm, h.x, h.y, false, true);
+  const Bo = DHX.boss; if (Bo && Bo.intro <= 0 && Bo.hp > 0) { const dx = Bo.x - x0, dy = Bo.y - 30 - y0, t2 = dx * Math.cos(h.a) + dy * Math.sin(h.a), off = Math.abs(-dx * Math.sin(h.a) + dy * Math.cos(h.a)); if (t2 > 0 && t2 < B.L && off < B.w + 40) { Bo.hp -= pw * frac * 0.8; Bo.fl = 0.1; DHS.bossHp = Math.max(0, Bo.hp); if (Bo.hp <= 0) dhBossWin(); } }
+}
+function dhTick(dt) {
+  if (!dhOn()) return; const few = dhFew();
+  if (DHX.bot) dhBotTick(dt);
+  DHX.bud = Math.min(20, (DHX.bud === undefined ? 20 : DHX.bud) + dt * 3.5);
+  if (document.body.classList.contains('dh-mob') !== !!MOBILE) { document.body.classList.toggle('dh-mob', !!MOBILE); resize(); }
+  DHX.t += dt; DHS.play += dt; if (DHX.intro > 0 && DHX.t > 14) DHX.intro = 0;
+  dhProxyTick(); DHX.syncT -= dt; if (DHX.syncT <= 0) { DHX.syncT = 0.12; dhSync(); }
+  // efectos
+  for (const p of DHX.parts) { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.max(0, 1 - p.drag * dt); p.vx *= k; p.vy *= k; p.l -= dt; if (p.rot !== undefined) p.rot += dt * 3; }
+  DHX.parts = DHX.parts.filter(p => p.l > 0);
+  for (const s of DHX.shards) { s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vz -= 900 * dt; s.rot += s.vr * dt; s.l -= dt;
+    if (s.z <= 0) { s.z = 0; if (s.vz < -60 && s.b < 2) { s.vz = -s.vz * 0.38; s.vx *= 0.55; s.vy *= 0.55; s.vr *= 0.5; s.b++; } else { s.vz = 0; s.vx *= Math.max(0, 1 - 7 * dt); s.vy *= Math.max(0, 1 - 7 * dt); s.vr *= Math.max(0, 1 - 6 * dt); } } }
+  DHX.shards = DHX.shards.filter(s => s.l > 0);
+  for (const F of DHX.flashes) F.t += dt; DHX.flashes = DHX.flashes.filter(F => F.t < F.T);
+  for (const c of DHX.hits) { c.hitT -= dt; if (c.hitT <= 0 || !c.alive) DHX.hits.delete(c); }
+  for (const D of DHX.drops) D.t += dt; DHX.drops = DHX.drops.filter(D => { if (D.t >= D.T) { DHX.gotPulse = 1; dhSnd('drop'); return false; } return true; });
+  for (const T of DHX.texts) { T.l -= dt; T.y -= 26 * dt; } DHX.texts = DHX.texts.filter(T => T.l > 0);
+  for (const R of DHX.rings) R.l -= dt; DHX.rings = DHX.rings.filter(R => R.l > 0);
+  for (const T of DHX.toasts) T.l -= dt; DHX.toasts = DHX.toasts.filter(T => T.l > 0);
+  for (const b of DHX.bolts) b.t += dt; DHX.bolts = DHX.bolts.filter(b => b.t < b.T);
+  for (const S of DHX.shots) S.t += dt; DHX.shots = DHX.shots.filter(S => S.t < S.T);
+  for (const B of DHX.beams) { B.t += dt; const h = B.h;
+    if (B.t < B.ch) { if (!few && Math.random() < dt * 40) { const a = rand(0, TAU), r = rand(30, 50), hx = h.x + Math.cos(h.a) * 24, hy = h.y + Math.sin(h.a) * 24; dhP(hx + Math.cos(a) * r, hy + Math.sin(a) * r, -Math.cos(a) * r * 3, -Math.sin(a) * r * 3, 0.3, 4, 2, B.kind === 'atomic' ? '96,165,250' : '253,224,71', true, { drag: 0 }); } }
+    else { if (!B.snd) { B.snd = 1; dhSnd('beam'); game.shake = Math.max(game.shake || 0, 4); } B.tick -= dt; if (B.tick <= 0) { B.tick = 0.1; dhBeamHit(B, (B.kind === 'atomic' ? 4.6 : 3.6) / ((B.T - B.ch) / 0.1)); }
+      if (!few && Math.random() < dt * 30) { const d = rand(0, B.L), x = h.x + Math.cos(h.a) * d, y = h.y + Math.sin(h.a) * d; dhSteam(x, y, 1); } } }
+  DHX.beams = DHX.beams.filter(B => B.t < B.T && DHX.hs.includes(B.h) && B.h.ice <= 0);
+  if (DHX.cmbPop) { DHX.cmbPop.t += dt; if (DHX.cmbPop.t > 1.6) DHX.cmbPop = null; }
+  DHX.gotPulse = Math.max(0, DHX.gotPulse - dt * 3);
+  // ayudantes, secretos, jefe
+  for (const h of DHX.hs) dhHelperTick(h, dt);
+  dhRevTick(dt); dhHazTick(dt); dhBossTick(dt); dhWinTick(dt);
+  if (DHX.pageQ !== undefined && DHX.pageQ !== null && !DHX.revs.some(r => r.s.type === 'page')) { const p = DHX.pageQ; DHX.pageQ = null; dhCard(`📜 Diario del Rey Hielo · página ${p + 1}`, `<i class="dh-page">${DH_PAGES[p]}</i>`, [['Seguir', dhCardClose, 'primary']], 'dh-paper'); }
+  // combo
+  if (DHX.combo && DHX.t - DHX.comboT > 1.5) { if (DHX.combo >= 10 && me) dhText(me.x, me.y - 60, `Combo ×${DHX.combo}`, '#fde68a', 16, 1.2); DHX.combo = 0; }
+  // gotas por segundo (para el marcador y lo que se gana sin jugar)
+  DHX.accT += dt; if (DHX.accT >= 2) { const r = DHX.acc / DHX.accT, hr = DHX.hacc / DHX.accT; DHX.rate = DHX.rate ? DHX.rate * 0.6 + r * 0.4 : r; DHS.hrate = DHS.hrate ? DHS.hrate * 0.7 + hr * 0.3 : hr; DHX.acc = 0; DHX.hacc = 0; DHX.accT = 0; }
+  DHX.shopT -= dt; if (DHX.shopT <= 0) { DHX.shopT = 0.25; dhShopUpdate(); }
+  DHX.saveT -= dt; if (DHX.saveT <= 0) { DHX.saveT = 10; dhSave(); }
+  DHX.arrT -= dt; if (DHX.arrT <= 0 && me) { DHX.arrT = 1; const c = !DHX.boss && !DHS.done ? dhNearIce(me.x, me.y, 2600) : null; DHX.arrow = c && Math.hypot(c.x - me.x, c.y - me.y) > 360 ? [c.x, c.y] : null; }
+  if (!DHS.done && !DHX.boss && dhProg() >= DH_END) dhBossStart(false);
+  DHX.brkF = 0;
+}
+
+// ---------------------------------------------------------------- dibujo: suelo y hielo (en vez del suelo del mapa)
+function dhFloor(cx, cy) {
+  const c = ctx, t = DHX.t, x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy)), w = Math.min(DHW - x0, Math.ceil(VW) + 2), h = Math.min(DHH - y0, Math.ceil(VH) + 2);
+  c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
+  if (w > 0 && h > 0) c.drawImage(DH_MEADOW, x0, y0, w, h, x0 - cx, y0 - cy, w, h);
+  if (DHS.done) dhSpring(cx, cy, t);
+  // el castillo (se derrumba al ganar)
+  const W = DHX.win, B = DHX.boss;
+  if (!DHS.done && !(W && W.t > 2.6)) { const sh = B && B.intro > 0 ? rand(-3, 3) : 0, al = W ? clamp(1 - (W.t - 1.4) / 1.2, 0, 1) : 1; c.save(); c.globalAlpha = al; c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - 170 - cx + sh, DH_CASTLE.y - 120 - cy); c.restore(); }
+  // baldosas del hielo: las que han cambiado se rehacen (primero las que se ven; como mucho unas pocas por fotograma)
+  let budget = dhFew() ? 3 : 6;
+  for (const T of DH_TILES) { const vis = T.x < cx + VW && T.x + DH_TS > cx && T.y < cy + VH && T.y + DH_TS > cy; if (!vis) continue; if (T.dirty && budget > 0) { dhTileDraw(T); budget--; } c.drawImage(T.cv, T.x - cx, T.y - cy); }
+  if (budget > 0) for (const T of DH_TILES) { if (T.dirty && budget-- > 0) dhTileDraw(T); }
+  DHX.tdirty = 0;
+  dhSecFrozenDraw(cx, cy, t);
+  // trozos golpeados: brillan y tiemblan un instante
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const ch of DHX.hits) { const f = ch.hitT / 0.16; c.globalAlpha = f * 0.55; c.fillStyle = '#e0f2fe'; dhPoly(c, ch.inner, -cx + Math.cos(ch.hitA) * f * 1.5, -cy + Math.sin(ch.hitA) * f * 1.5); c.fill(); }
+  for (const F of DHX.flashes) { const f = F.t / F.T, ch = F.c, s = 1 + f * 0.35; c.globalAlpha = (1 - f) * 0.95; c.fillStyle = '#ffffff'; c.beginPath(); ch.poly.forEach(([x, y], k) => { const px = ch.x + (x - ch.x) * s - cx, py = ch.y + (y - ch.y) * s - cy; k ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); c.fill(); }
+  c.restore();
+  // avisos de las púas del Rey Hielo
+  for (const k of DHX.spk) { const x = k.x - cx, y = k.y - cy, f = Math.min(1, k.t / k.T);
+    if (!k.done) { c.save(); c.globalAlpha = 0.3 + 0.4 * f; c.strokeStyle = '#e0f2fe'; c.lineWidth = 2.5; c.setLineDash([8, 6]); c.lineDashOffset = -t * 40; c.beginPath(); c.arc(x, y, k.r, 0, TAU); c.stroke(); c.setLineDash([]); c.globalAlpha = 0.16 + 0.2 * f; c.fillStyle = '#7dd3fc'; c.beginPath(); c.arc(x, y, k.r * f, 0, TAU); c.fill(); c.restore(); }
+    else { const g = Math.min(1, (k.t - k.T) / 0.1), out = Math.max(0, (k.t - k.T - 0.45) / 0.25); c.save(); c.globalAlpha = 1 - out;
+      for (let q = 0; q < 9; q++) { const a = q * TAU / 9 + srnd(q, k.x) * 0.5, d = q ? k.r * (0.35 + srnd(q, k.y) * 0.45) : 0, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, hh = (14 + srnd(q, 3) * 10) * g;
+        c.fillStyle = 'rgba(10,30,60,.35)'; c.beginPath(); c.moveTo(px - 6, py); c.lineTo(px + hh * 0.5, py + hh * 0.35); c.lineTo(px + 6, py); c.fill();
+        c.fillStyle = '#bfe6fb'; c.strokeStyle = '#2b5f93'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(px - 6, py + 2); c.lineTo(px, py - hh); c.lineTo(px + 6, py + 2); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(px - 4, py + 1); c.lineTo(px, py - hh); c.lineTo(px - 0.5, py + 1); c.fill(); }
+      c.restore(); } }
+}
+function dhPoly(c, pts, ox, oy) { c.beginPath(); for (let k = 0; k < pts.length; k++) { const p = pts[k]; k ? c.lineTo(p[0] + ox, p[1] + oy) : c.moveTo(p[0] + ox, p[1] + oy); } c.closePath(); }
+function dhSpring(cx, cy, t) {   // reino derretido: flores que se mecen y mariposas
+  const c = ctx; c.save();
+  for (let k = 0; k < 40; k++) { const x = (srnd(k, 1) * DHW) - cx, y = (srnd(k, 2) * DHH) - cy; if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue; const a = t * 2 + k, bx = x + Math.sin(a) * 30, by = y + Math.cos(a * 0.7) * 20, fl = Math.abs(Math.sin(t * 12 + k));
+    c.fillStyle = ['#fbcfe8', '#fde68a', '#bfdbfe', '#ddd6fe'][k % 4]; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(bx + s * 4 * fl, by, 4 * fl + 1, 5, 0, 0, TAU); c.fill(); } c.fillStyle = '#1f2937'; c.fillRect(bx - 0.8, by - 4, 1.6, 8); }
+  c.restore();
+}
+// dibujo: ayudantes, pedazos, mobs liberados (después de los enemigos, antes de los jugadores)
+function dhWorld(cx, cy) {
+  const c = ctx, t = DHX.t;
+  dhRevDraw(cx, cy, t);
+  // sombras del jefe
+  const B = DHX.boss; if (B && B.hp > 0) { c.save(); c.globalAlpha = 0.35; c.fillStyle = '#0b1e33'; c.beginPath(); c.ellipse(B.x - cx, B.y - cy + 8, 42, 16, 0, 0, TAU); c.fill(); c.restore(); }
+  for (const h of DHX.hs) dhHelperDraw(h, cx, cy, t);
+  // pedazos de hielo: sombra en el suelo y el pedazo a su altura
+  for (const s of DHX.shards) { const x = s.x - cx, y = s.y - cy; if (x < -30 || y < -40 || x > VW + 30 || y > VH + 30) continue; const fa = Math.min(1, s.l / 0.35);
+    c.save(); c.translate(x, y); c.rotate(s.rot); c.globalAlpha = 0.3 * fa; c.fillStyle = '#0b1e33'; c.beginPath(); s.pts.forEach(([px, py], k) => k ? c.lineTo(px * 0.9 + 2, py * 0.9 + 2) : c.moveTo(px * 0.9 + 2, py * 0.9 + 2)); c.closePath(); c.fill(); c.restore();
+    c.save(); c.translate(x, y - s.z); c.rotate(s.rot); c.globalAlpha = fa; c.fillStyle = s.col; c.beginPath(); s.pts.forEach(([px, py], k) => k ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); c.fill();
+    if (s.hl !== null) { c.strokeStyle = s.hl ? 'rgba(255,255,255,.85)' : 'rgba(20,60,110,.65)'; c.lineWidth = 1; c.stroke(); }
+    c.restore(); }
+}
+function dhCube(c, x, y, r, f) {   // cubo de hielo encima de alguien congelado
+  c.save(); c.globalAlpha = 0.72 * f; c.fillStyle = '#bfe6fb'; c.strokeStyle = '#2b5f93'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - r, y - r, r * 2, r * 2, 5); c.fill(); c.stroke();
+  c.globalAlpha = 0.85 * f; c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - r + 4, y - r + 10); c.lineTo(x - r + 4, y - r + 4); c.lineTo(x - r + 12, y - r + 4); c.stroke();
+  c.strokeStyle = 'rgba(30,80,140,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + r * 0.2, y - r); c.lineTo(x, y - r * 0.2); c.lineTo(x + r * 0.4, y + r * 0.3); c.stroke(); c.restore();
+}
+function dhHelperDraw(h, cx, cy, t) {
+  const H = dhHelpDef(h), ch = charById(h.fr || H.id), x = h.x - cx, y = h.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;
+  const c = ctx, fx = H.fx, lunge = h.act > 0 && (fx === 'pick' || fx === 'smash' || fx === 'slash') ? Math.sin(Math.min(1, h.act / 0.25) * Math.PI) * 5 : 0, sc = (ch.id === 'kaiju' ? 0.5 : 0.9) * (1 + h.pop * 0.35);
+  if (fx === 'spin' && h.act > 0) {   // tornado de fuego de Kai
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.8; c.drawImage(dhGlow('251,146,60'), x - 40, y - 40, 80, 80);
+    for (let k = 0; k < 3; k++) { c.strokeStyle = k ? 'rgba(253,186,116,.8)' : 'rgba(254,240,138,.95)'; c.lineWidth = 4 - k; c.beginPath(); c.arc(x, y, 22 + k * 6, t * 14 + k * 2, t * 14 + k * 2 + 3.6); c.stroke(); }
+    c.restore(); if (Math.random() < 0.5) dhP(h.x + rand(-24, 24), h.y + rand(-24, 24), rand(-30, 30), rand(-60, -20), 0.35, 9, 3, '251,146,60', true, { drag: 2 }); }
+  drawAvatar(ch, x + Math.cos(h.a) * lunge, y + Math.sin(h.a) * lunge, h.a, { t: t + (h.i + 2) * 1.7, scale: sc, moving: !!h.walk });
+  if (fx === 'drill' && h.act > 0) {   // taladro que gira delante
+    c.save(); c.translate(x + Math.cos(h.a) * 22, y + Math.sin(h.a) * 22); c.rotate(h.a);
+    const g = c.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, '#e5e7eb'); g.addColorStop(0.5, '#9ca3af'); g.addColorStop(1, '#4b5563'); c.fillStyle = g; c.beginPath(); c.moveTo(0, -9); c.lineTo(26, 0); c.lineTo(0, 9); c.closePath(); c.fill(); c.strokeStyle = '#1f2937'; c.lineWidth = 1.5; c.stroke();
+    c.strokeStyle = 'rgba(74,222,128,.85)'; c.lineWidth = 1.5; for (let k = 0; k < 4; k++) { const u = ((t * 6 + k / 4) % 1) * 24; c.beginPath(); c.moveTo(u, -9 * (1 - u / 26)); c.lineTo(u + 4, 9 * (1 - (u + 4) / 26)); c.stroke(); }
+    c.restore(); }
+  if (h.cube) dhCube(c, x, y, 20, Math.min(1, h.ice > 0 ? 1 : 0));
+  if (me && Math.hypot(me.x - h.x, me.y - h.y) < 110 && !h.fr) { const n = dhLv(h.i); c.save(); c.font = '700 11px Segoe UI'; c.textAlign = 'center'; c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(x - 20, y + 22, 40, 15, 7); c.fill(); c.fillStyle = '#bbf7d0'; c.fillText(`Nv. ${n}`, x, y + 33); c.restore(); }
+}
+// dibujo: por encima de todo (partículas, rayos, carámbanos, el jefe, textos)
+function dhAir(cx, cy) {
+  const c = ctx, t = DHX.t;
+  for (const S of DHX.shots) { const f = S.t / S.T;
+    if (S.kind === 'slash') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - f; c.strokeStyle = '#fde68a'; c.lineWidth = 6 * (1 - f) + 2; const a0 = S.a - 0.9 * S.dir, a1 = S.a + (f * 1.8 - 0.9) * S.dir; c.beginPath(); c.arc(S.x - cx, S.y - cy, 42 + f * 12, Math.min(a0, a1), Math.max(a0, a1)); c.stroke(); c.restore(); }
+    else if (S.kind === 'arm') { const h = S.h, ext = Math.sin(Math.min(1, f) * Math.PI), x1 = h.x + (S.x1 - h.x) * ext, y1 = h.y + (S.y1 - h.y) * ext; c.save(); c.lineCap = 'round'; c.strokeStyle = '#92400e'; c.lineWidth = 9; c.beginPath(); c.moveTo(h.x - cx, h.y - cy); c.lineTo(x1 - cx, y1 - cy); c.stroke(); c.strokeStyle = '#f59e0b'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#f59e0b'; c.strokeStyle = '#92400e'; c.lineWidth = 2; c.beginPath(); c.arc(x1 - cx, y1 - cy, 9 + ext * 4, 0, TAU); c.fill(); c.stroke(); c.restore(); } }
+  for (const B of DHX.beams) { const h = B.h, x0 = h.x + Math.cos(h.a) * 22 - cx, y0 = h.y + Math.sin(h.a) * 22 - cy, at = B.kind === 'atomic', col = at ? '96,165,250' : '253,224,71';
+    if (B.t < B.ch) { const f = B.t / B.ch; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + f * 0.5; const r = 10 + f * 22; c.drawImage(dhGlow(col), x0 - r, y0 - r, r * 2, r * 2); c.restore(); continue; }
+    const f = (B.t - B.ch) / (B.T - B.ch), wq = B.w * (f < 0.1 ? f / 0.1 : f > 0.85 ? (1 - f) / 0.15 : 1) * (1 + Math.sin(t * 50) * 0.06);
+    c.save(); c.translate(x0, y0); c.rotate(h.a); c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = 0.45; c.fillStyle = `rgb(${col})`; c.beginPath(); c.roundRect(0, -wq * 1.4, B.L, wq * 2.8, wq); c.fill();
+    c.globalAlpha = 0.9; c.fillStyle = at ? '#bfdbfe' : '#fef9c3'; c.beginPath(); c.roundRect(0, -wq * 0.7, B.L, wq * 1.4, wq * 0.7); c.fill();
+    c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(0, -wq * 0.3, B.L, wq * 0.6, wq * 0.3); c.fill();
+    c.drawImage(dhGlow(col), -wq * 2, -wq * 2, wq * 4, wq * 4); c.drawImage(dhGlow(col), B.L - wq * 2.5, -wq * 2.5, wq * 5, wq * 5);
+    c.restore(); }
+  for (const b of DHX.bolts) { const f = b.t / b.T, x = b.x - cx, y = b.y - cy, x0 = b.x0 !== undefined ? b.x0 - cx : x + 30, y0 = b.y0 !== undefined ? b.y0 - cy : y - 320, rn = dhRng(b.seed + (b.t * 30 | 0));
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - f; c.lineJoin = 'round';
+    for (const [w, col] of [[7, b.ice ? 'rgba(125,211,252,.5)' : 'rgba(147,197,253,.5)'], [2.5, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); for (let s = 1; s < 8; s++) { const k = s / 8; c.lineTo(x0 + (x - x0) * k + (rn() - 0.5) * 34, y0 + (y - y0) * k + (rn() - 0.5) * 14); } c.lineTo(x, y); c.stroke(); }
+    c.drawImage(dhGlow('191,219,254'), x - 40, y - 40, 80, 80); c.restore(); }
+  // partículas
+  for (const p of DHX.parts) { const x = p.x - cx, y = p.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue; const k = p.l / p.L, r = p.r1 + (p.r - p.r1) * k;
+    if (p.c === 'star') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, k * 1.5); c.translate(x, y); c.rotate(p.rot || 0); const s = (p.r * (0.4 + 0.6 * Math.sin(k * Math.PI))) * 2; c.drawImage(dhStar(), -s / 2, -s / 2, s, s); c.restore(); continue; }
+    if (p.c === 'steam' || p.c === 'mist') { c.globalAlpha = k * (p.c === 'mist' ? 0.5 : 0.38); c.drawImage(dhGlow('235,245,255'), x - r, y - r, r * 2, r * 2); continue; }
+    if (p.c === 'dust') { c.globalAlpha = k * 0.45; c.drawImage(dhGlow('160,150,130'), x - r, y - r, r * 2, r * 2); continue; }
+    if (p.add) c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, k * 1.6); c.drawImage(dhGlow(p.c), x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over'; }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  for (const R of DHX.rings) { const k = 1 - R.l / R.L, r = R.r0 + (R.r1 - R.r0) * (1 - (1 - k) * (1 - k)); c.globalAlpha = (1 - k) * 0.9; c.strokeStyle = R.c; c.lineWidth = R.w * (1 - k * 0.5); c.beginPath(); c.arc(R.x - cx, R.y - cy, r, 0, TAU); c.stroke(); }
+  c.globalAlpha = 1;
+  // carámbanos del Rey Hielo
+  for (const s of DHX.ishards) { c.save(); c.translate(s.x - cx, s.y - cy); c.rotate(s.a); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5; c.drawImage(dhGlow('125,211,252'), -18, -12, 36, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    c.fillStyle = '#e0f2fe'; c.strokeStyle = '#1e5a8e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(14, 0); c.lineTo(-10, -5); c.lineTo(-6, 0); c.lineTo(-10, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+  // el Rey Hielo
+  const B = DHX.boss; if (B && (B.hp > 0 || (DHX.win && DHX.win.t < 0.15))) { const fly = B.intro > 0 ? 0 : Math.sin(t * 2.4) * 6, x = B.x - cx, y = B.y - cy - 30 + fly;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + 0.2 * Math.sin(t * 4); c.drawImage(dhGlow('147,197,253'), x - 70, y - 70, 140, 140); c.restore();
+    c.save(); if (B.intro > 0) c.globalAlpha = clamp(1 - (B.intro - 1.8) / 1.4, 0, 1); drawAvatar(charById('reyhielo'), x, y, B.a, { t, scale: 1.9 }); c.restore();
+    if (B.fl > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = B.fl * 5; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 34, 0, TAU); c.fill(); c.restore(); } }
+  if (DHX.win && DHX.win.t < 4 && me) { const W = DHX.win, f = W.t / 4, x = W.x - cx + Math.sin(W.t * 9) * 8, y = W.y - cy - 30 - f * f * 900; c.save(); c.globalAlpha = 1 - f; drawAvatar(charById('reyhielo'), x, y, -Math.PI / 2, { t, scale: 1.5 }); c.restore(); }
+  // tú congelado
+  if (DHX.frz > 0 && me) dhCube(c, me.x - cx, me.y - cy, 24, Math.min(1, DHX.frz * 3));
+  // flecha hacia el hielo que queda
+  if (DHX.arrow && me) { const a = Math.atan2(DHX.arrow[1] - me.y, DHX.arrow[0] - me.x), r = 54 + Math.sin(t * 6) * 4; c.save(); c.translate(me.x - cx + Math.cos(a) * r, me.y - cy + Math.sin(a) * r); c.rotate(a); c.fillStyle = '#e0f2fe'; c.strokeStyle = '#0c2236'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -9); c.lineTo(-2, 0); c.lineTo(-6, 9); c.closePath(); c.stroke(); c.fill(); c.restore(); }
+  // textos que flotan
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  for (const T of DHX.texts) { const k = T.l / T.L, sc = k > 0.85 ? 1 + (k - 0.85) * 3 : 1; c.globalAlpha = Math.min(1, k * 2.5); c.font = `800 ${Math.round(T.z * sc)}px Segoe UI, sans-serif`; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 4; c.strokeText(T.s, T.x - cx, T.y - cy); c.fillStyle = T.c; c.fillText(T.s, T.x - cx, T.y - cy); }
+  c.restore();
+}
+
+// ---------------------------------------------------------------- marcador (HUD)
+let DH_MINI = null;
+function dhMiniCell(c) { if (!DH_MINI) return; const g = DH_MINI.getContext('2d'), i = c.id % DH_GW, j = (c.id / DH_GW) | 0; g.fillStyle = c.castle ? '#e0f2fe' : c.alive ? dhCol(dhMix([200, 235, 252], [70, 130, 200], c.rank)) : '#3f7d34'; g.fillRect(i * 2, j * 2, 2, 2); }
+function dhMiniAll() { DH_MINI = DH_MINI || dhCv(DH_GW * 2, DH_GH * 2); for (const c of DH_C) dhMiniCell(c); }
+function dhDropIcon(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.moveTo(0, -10); c.bezierCurveTo(6, -2, 8, 3, 0, 8); c.bezierCurveTo(-8, 3, -6, -2, 0, -10); c.closePath();
+  const g = c.createLinearGradient(-6, -8, 6, 8); g.addColorStop(0, '#e0f6ff'); g.addColorStop(1, '#3b9ee0'); c.fillStyle = g; c.fill(); c.strokeStyle = '#1b4f80'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.ellipse(-2.5, -1, 1.5, 3, 0.4, 0, TAU); c.fill(); c.restore();
+}
+function dhHudTop() {   // panel de las gotas (arriba a la izquierda); devuelve dónde siguen las barras del personaje
+  const c = ctx, hx = 16, hy = 18, pu = DHX.gotPulse;
+  panel(hx - 6, hy - 6, 252, 60);
+  dhDropIcon(c, hx + 14, hy + 16, 1.25 + pu * 0.35);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = pu > 0 ? `rgb(${224 + pu * 31 | 0},${242 + pu * 13 | 0},255)` : '#e0f2fe'; c.font = `800 ${Math.round(22 + pu * 3)}px Segoe UI, sans-serif`; c.fillText(dhFmt(DHS.gotas), hx + 34, hy + 23);
+  c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText(`gotas · +${dhFmt(DHX.rate)}/s`, hx + 34, hy + 43);
+  const n = DHS.sec.split('').filter(q => q === '1').length; c.textAlign = 'right'; c.fillStyle = '#fde68a'; c.font = 'bold 12.5px Segoe UI, sans-serif'; c.fillText(`🔎 ${n}/${DH_SEC.length}`, hx + 238, hy + 43);
+  c.fillStyle = dhIsFire(P.c) ? '#fdba74' : '#cbd5e1'; c.fillText(`${P.c.name}${dhIsFire(P.c) ? ' 🔥' : ''}`, hx + 238, hy + 20); c.textAlign = 'left';
+  return hy + 64;
+}
+function dhHud() {   // centro y derecha
+  const c = ctx, t = DHX.t, cxm = VW / 2;
+  c.save(); c.textBaseline = 'alphabetic';
+  // progreso o vida del Rey Hielo
+  const B = DHX.boss, w = Math.min(440, VW - 620 > 200 ? VW - 620 : Math.max(200, VW - 300)), x = cxm - w / 2, y = 20;
+  panel(x - 6, y - 6, w + 12, 44);
+  if (B && !DHS.done) { const f = B.intro > 0 ? 1 - B.intro / 3.2 : Math.max(0, B.hp / B.max); bar(x, y + 16, w, 14, f, B.ph === 2 ? '#38bdf8' : B.ph === 1 ? '#7dd3fc' : '#bae6fd'); c.fillStyle = 'rgba(255,255,255,.7)'; for (const m of [0.33, 0.66]) c.fillRect(x + w * m - 1, y + 16, 2, 14);
+    c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; c.fillText(DHX.win ? '¡Derrotado!' : `Rey Hielo · ${dhFmt(Math.max(0, B.hp))}`, cxm, y + 11); }
+  else { const p = DHS.done ? 1 : dhProg(); bar(x, y + 16, w, 14, p, '#4ade80'); c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 13px Segoe UI, sans-serif'; c.fillText(DHS.done ? '🌷 ¡Reino derretido!' : `Reino derretido · ${dhPct(p)}`, cxm, y + 11);
+    if (!DHS.done) { c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x + w * DH_END - 1, y + 14, 2, 18); } }
+  // combo
+  if (DHX.combo >= 3) { const k = clamp(1 - (DHX.t - DHX.comboT) / 1.5, 0, 1), sz = 20 + Math.min(16, DHX.combo / 12); c.textAlign = 'center'; c.globalAlpha = 0.45 + 0.55 * k; c.font = `900 ${Math.round(sz)}px Segoe UI, sans-serif`; c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 5;
+    const tx = `×${DHX.combo}`; c.strokeText(tx, cxm, y + 70); c.fillStyle = DHX.combo >= 100 ? '#f472b6' : DHX.combo >= 50 ? '#a78bfa' : DHX.combo >= 25 ? '#7dd3fc' : '#e0f2fe'; c.fillText(tx, cxm, y + 70);
+    c.fillStyle = 'rgba(6,14,26,.6)'; c.beginPath(); c.roundRect(cxm - 70, y + 76, 140, 20, 8); c.fill(); c.font = 'bold 11px Segoe UI, sans-serif'; c.fillStyle = '#e2e8f0'; c.fillText(`COMBO · gotas +${Math.round(Math.min(1, DHX.combo / 100) * 100)} %`, cxm, y + 86); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(cxm - 40, y + 90, 80 * k, 3); c.globalAlpha = 1; }
+  if (DHX.cmbPop) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, VH * 0.3); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
+  // avisos
+  DHX.toasts.forEach((T, i) => { const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, yy = y + 112 + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34;
+    panel(cxm - tw / 2, yy - 16, tw, 44); c.fillStyle = T.c; c.fillRect(cxm - tw / 2, yy - 16, 4, 44); c.textAlign = 'center'; c.font = 'bold 16px Segoe UI, sans-serif'; c.fillText(T.t, cxm, yy + 3); c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.fillText(T.sub || '', cxm, yy + 21); c.globalAlpha = 1; });
+  // minimapa
+  if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.imageSmoothingEnabled = false; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; const sx = mw / DHW, sy = mh / DHH;
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.strokeRect(mx + cam.x * sx, my + cam.y * sy, VW * sx, VH * sy);
+    for (const h of DHX.hs) { c.fillStyle = '#4ade80'; c.fillRect(mx + h.x * sx - 1.5, my + h.y * sy - 1.5, 3, 3); }
+    for (const p of DHX.peng) { c.fillStyle = '#e9d5ff'; c.fillRect(mx + p.x * sx - 1, my + p.y * sy - 1, 2, 2); }
+    if (B && B.hp > 0) { c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(mx + B.x * sx, my + B.y * sy, 4, 0, TAU); c.fill(); }
+    c.fillStyle = '#fde047'; c.strokeStyle = '#000'; c.beginPath(); c.arc(mx + me.x * sx, my + me.y * sy, 3.5, 0, TAU); c.fill(); c.stroke(); }
+  // controles al empezar (abajo, entre los recuadros de habilidad y munición)
+  if (DHX.intro > 0) { const a = clamp((14 - DHX.t) / 1.5, 0, 1) * clamp(DHX.t / 0.6, 0, 1), l1 = MOBILE ? 'Joystick: moverte · ⚔ (mantén): atacar' : 'WASD: moverte · Clic: atacar · Clic dcho.: habilidad', l2 = MOBILE ? 'Botones: habilidad, C y ulti · 🛒 tienda' : 'C: 2.ª habilidad · Q: ulti · Esc: pausa';
+    c.globalAlpha = a; c.font = 'bold 14px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) + 36, yy = MOBILE ? 104 : VH - 82; panel(cxm - tw / 2, yy, tw, 62); c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(l1, cxm, yy + 22); c.fillText(l2, cxm, yy + 42); c.font = '11.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText('Rompe el hielo y busca lo que esconde', cxm, yy + 57); c.globalAlpha = 1; }
+  if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(cxm, VH * 0.62); c.scale(s, s); c.strokeText('¡Pulsa para romper el hielo!', 0, 0); c.fillStyle = '#bae6fd'; c.fillText('¡Pulsa para romper el hielo!', 0, 0); c.restore(); }
+  // gotas que vuelan al marcador
+  const gx = 30, gy = 34;
+  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; c.drawImage(dhGlow('125,211,252'), px - 12, py - 12, 24, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; dhDropIcon(c, px, py, 0.7 + (1 - f) * 0.3); }
+  c.restore(); c.textAlign = 'left';
+}
+
+// ---------------------------------------------------------------- entrar, jugar y salir
+function dhPanelW() { return DHX.on && !MOBILE && $('dhShop') && $('dhShop').classList.contains('show') ? $('dhShop').offsetWidth || 330 : 0; }
+function dhApplyUps(Q) { Q.rateMult *= 1 + 0.07 * dhUp('rapidez'); const L = dhUp('recarga'); Q.cdMult *= Math.pow(0.94, L); Q.ultMult *= 1 + 0.06 * L; Q.evoSec = true; Q.secCd = 0; }
+function dhClearFx() { for (const k of ['parts', 'shards', 'flashes', 'drops', 'texts', 'rings', 'toasts', 'bolts', 'beams', 'shots', 'mobs', 'revs', 'ishards', 'spk']) DHX[k].length = 0; DHX.hits.clear(); DHX.act.clear(); }
+function dhRun() {   // partida del motor dentro del Reino Helado (como newGame, pero sin tocar tu personaje de la base)
+  const ch = dhChar(); DHS.char = ch.id;
+  lobbyPanel = null; lobbyAnim = null; curBiome = 'helado'; curEra = 'oficina'; setWorldSize();
+  for (const c of DH_C) c.e = null; DHX.act.clear();
+  let [px, py] = dhNearFree(DHS.px || DH_START.x, DHS.py || DH_START.y - 30, 18);
+  P = me = makePlayer(ch, px, py); P.autoAim = autoAimOn; initPlayerExtras(P); players = [P];
+  enemies = []; bullets = new OA(); ebullets = []; gems = []; items = []; particles = []; texts = []; bolts = []; rings = []; hazards = [];
+  slashes = new OA(); timers = new OA(); zones = new OA(); walls = new OA(); markers = new OA(); allies = new OA(); decals = []; minions = new OA(); motes = []; ghosts = new OA(); genProps();
+  stats = { kills: 0, damage: 0, crits: 0, bolts: 0, items: 0, shots: 0, maxHit: 0, reloads: 0, bosses: 0, abilities: 0, ults: 0, perfects: 0 };
+  game = { t: 0, wave: 1, phase: 'hielo', phaseT: 1e9, spawnT: 1e9, itemT: 1e9, banner: 0, bannerText: '', bannerSub: '', shake: 0, flash: 0, deathT: 0, arena: null, bossCount: 0, boss: null,
+           stamp: performance.now(), beatFlash: 0, lobby: false, inspect: false, mode: 'hielo', eventT: 1e9 };
+  asP(P, () => dhApplyUps(P));
+  keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false;
+  if (DHX.bossE) { DHX.bossE.dead = true; DHX.bossE._dhOff = 1; }
+  updateCam(); showOverlay(null); state = 'playing'; DHX.syncT = 0;
+  for (const p of DHX.peng) { p.x = px + rand(-20, 20); p.y = py + 30; }
+}
 function dhOpen() {
   if (net.role) { addText(me.x, me.y - 40, 'El Reino Helado solo se juega sin conexión', '#94a3b8', 14, true, 1.4); return; }
-  dhLoad(); dhBuild(); dhGridInit(DHS.grid);
-  DHX.on = true; DHX.t = 0; lobbyPanel = 'deshielo'; keys.clear(); tappedKeys.clear(); mouse.down = false; DHX.keys.clear(); DHX.mdown = false; DHX.joy = null;
-  for (const k of ['parts', 'texts', 'rings', 'cracks', 'beams', 'shots', 'runes', 'toasts', 'mobs', 'dl', 'bul', 'sl', 'shards', 'spk']) DHX[k].length = 0;
-  DHX.hs = []; DHX.boss = null; DHX.win = null; DHX.flash = 0; DHX.shake = 0; DHX.rate = 0; DHX.acc = 0;
-  const px = dhFree(DHS.px, DHS.py, 18) ? DHS.px : DH_START.x, py = dhFree(DHS.px, DHS.py, 18) ? DHS.py : DH_START.y - 20;
-  DHX.pl = { x: px, y: py, a: -Math.PI / 2, cd: 0, walk: 0, frz: 0, sw: 0, swA: 0, rec: 0, step: 0 }; DHX.cx = -1;
-  DHX.intro = DHS.total < 40 ? 1 : 0;
-  document.body.classList.add('dh-on'); $('dhShop').classList.add('show'); dhShopBuild();
-  dhSyncHelpers(true);
+  dhLoad(); dhBuild(); dhChunkReset(); dhMiniAll(); dhClearFx();
+  DHX.on = true; DHX.t = 0; DHX.frz = 0; DHX.atk = false; DHX.combo = 0; DHX.rate = 0; DHX.acc = 0; DHX.hacc = 0; DHX.accT = 0; DHX.boss = null; DHX.bossE = null; DHX.win = null; DHX.pageQ = null; DHX.cmbPop = null;
+  DHX.intro = DHS.total < 2000 ? 1 : 0; DHX.hs = []; DHX.peng = [];
+  DH_SEC.forEach((s, k) => { if (s.type === 'peng' && dhFound(k)) DHX.peng.push({ x: 0, y: 0, a: 0, hop: Math.random() * 6, k }); });
+  document.body.classList.add('dh-on'); $('dhShop').classList.add('show'); resize();
+  dhRun(); dhShopBuild(); dhSyncHelpers(true);
   // lo que han juntado los ayudantes mientras no estabas (como mucho 8 h, a medio ritmo)
   const away = (Date.now() - (DHS.last || Date.now())) / 1000;
-  if (!DHS.done && !DHS.boss && away > 60 && DHS.hrate > 0) { const s = Math.min(away, 8 * 3600), got = DHS.hrate * s * 0.5; DHS.gotas += got;
-    dhCard('❄ Mientras no estabas…', `Tus ayudantes han seguido rompiendo hielo durante ${dhTime(s)}.<br><b class="dh-big">+${dhFmt(got)}</b> gotas`, [['¡Bien!', dhCardClose]]); }
-  if (DHS.boss === 1) dhBossStart(true);
+  if (!DHS.done && !DHS.boss && away > 60 && DHS.hrate > 0) { const s = Math.min(away, 8 * 3600), got = DHS.hrate * s * 0.5; DHS.gotas += got; DHS.total += got;
+    dhCard('❄ Mientras no estabas…', `Tus ayudantes han seguido rompiendo hielo durante ${dhTime(s)}.<br><b class="dh-big">+${dhFmt(got)}</b> gotas`, [['¡Bien!', dhCardClose, 'primary']]); }
+  if (DHS.boss === 1 && !DHS.done) dhBossStart(true);
   if (DHS.done) dhEndCard();
   sfx('pickup');
 }
-function dhClose() {
-  dhSave(); DHX.on = false; lobbyPanel = null; keys.clear(); tappedKeys.clear(); mouse.down = false; cv.style.cursor = '';
-  document.body.classList.remove('dh-on'); $('dhShop').classList.remove('show'); dhCardClose();
+function dhLeave() {
+  dhSave(); dhCardClose(); DHX.on = false; DHX.atk = false; for (const c of DH_C) c.e = null; DHX.act.clear(); DHX.hs = []; dhClearFx();
+  document.body.classList.remove('dh-on', 'dh-drawer', 'dh-mob'); $('dhShop').classList.remove('show'); resize(); cv.style.cursor = '';
+  goMenu();
+}
+function dhReset() {
+  const ch = DHS.char; DHS = dhNew(); DHS.char = ch; store('asedio_hielo', JSON.stringify(DHS)); dhCardClose();
+  DHX.built = false; DH_TILES = []; DHX.hs = []; DHX.peng = []; DHX.boss = null; DHX.bossE = null; DHX.win = null; dhClearFx();
+  dhBuild(); dhChunkReset(); dhMiniAll(); DHX.intro = 1; DHX.t = 0; dhRun(); dhShopBuild(); dhSave(); dhSnd('freeze');
 }
 function dhCard(title, html, btns, cls) {
   const c = $('dhCard'); c.innerHTML = `<div class="dh-cardin${cls ? ' ' + cls : ''}"><h3>${title}</h3><div class="dh-p">${html}</div><div class="dh-btns"></div></div>`; const b = c.querySelector('.dh-btns');
   for (const [txt, fn, cl] of btns) { const e = document.createElement('button'); e.className = 'btn' + (cl ? ' ' + cl : ''); e.textContent = txt; e.addEventListener('click', fn); b.appendChild(e); }
-  c.classList.add('show'); DHX.mdown = false; DHX.keys.clear();
+  c.classList.add('show'); mouse.down = false; keys.clear(); DHX.atk = false; if (state === 'playing') state = 'dhpause';
 }
-function dhCardClose() { const c = $('dhCard'); if (c) c.classList.remove('show'); }
+function dhCardClose() { const c = $('dhCard'); if (c) c.classList.remove('show'); if (DHX.on && state === 'dhpause') { state = 'playing'; keys.clear(); mouse.down = false; } }
 function dhCardOpen() { const c = $('dhCard'); return !!(c && c.classList.contains('show')); }
-function dhEndCard() {
-  dhCard('🌷 ¡Has derretido el Reino Helado!', `Del glaciar no queda ni un cubito, y el Rey Hielo ha vuelto corriendo a su montaña.<br>Tiempo: <b>${dhTime(DHS.play)}</b> · Golpes: <b>${DHS.hits.toLocaleString('es-ES')}</b> · Gotas: <b>${dhFmt(DHS.total)}</b>`,
-    [['Seguir paseando', dhCardClose], ['Volver a la base', dhClose, 'primary'], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]]);
+function dhPause() {
+  const n = DHS.sec.split('').filter(q => q === '1').length;
+  const list = Object.keys(DH_SECN).map(k => { const tot = DH_SEC.filter(s => s.type === k).length, got = DH_SEC.filter((s, i) => s.type === k && dhFound(i)).length; return `<span class="dh-sec${got === tot ? ' all' : ''}">${DH_SECN[k]} <b>${got}/${tot}</b></span>`; }).join('');
+  dhCard('❄ Reino Helado · pausa', `Derretido: <b>${dhPct(DHS.done ? 1 : dhProg())}</b> · Jugado: <b>${dhTime(DHS.play)}</b> · Mejor combo: <b>×${DHS.best || 0}</b><div class="dh-secs">🔎 Secretos ${n}/${DH_SEC.length}${list}</div>`,
+    [['Seguir', dhCardClose, 'primary'], ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]]);
 }
-function dhReset() {
-  const ch = DHS.char; DHS = dhNew(); DHS.char = ch; dhCardClose(); DHX.hs = []; DHX.boss = null; DHX.win = null; DHX.mobs.length = 0; DHX.intro = 1;
-  dhGridInit(''); DHX.pl.x = DH_START.x; DHX.pl.y = DH_START.y - 20; DHX.pl.frz = 0; dhSave(); dhShopBuild(); dhSnd('freeze');
+function dhEndCard() {
+  dhCard('🌷 ¡Has derretido el Reino Helado!', `Del glaciar no queda ni un cubito y el Rey Hielo ha vuelto corriendo a su montaña.<br>Tiempo: <b>${dhTime(DHS.play)}</b> · Golpes: <b>${DHS.hits.toLocaleString('es-ES')}</b> · Gotas: <b>${dhFmt(DHS.total)}</b> · Secretos: <b>${DHS.sec.split('').filter(q => q === '1').length}/${DH_SEC.length}</b>`,
+    [['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave, 'primary'], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]]);
 }
 
 // ---------------------------------------------------------------- tienda (HTML)
 const DH_DROP_SVG = '<svg class="dh-drop" viewBox="-9 -11 18 21"><defs><linearGradient id="dhdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f6ff"/><stop offset="1" stop-color="#3b9ee0"/></linearGradient></defs><path d="M0 -10 C6 -2 8 3 0 8 C-8 3 -6 -2 0 -10Z" fill="url(#dhdg)" stroke="#1b4f80" stroke-width="1.5"/></svg>';
+function dhSet(el, k, v) { if (el['_' + k] !== v) { el['_' + k] = v; el[k] = v; } }
 function dhItem(parent, onClick) {
   const b = document.createElement('button'); dhSet(b, 'className', 'dh-it');
   b.innerHTML = `<canvas width="88" height="88"></canvas><div class="dh-tx"><b></b><small></small></div><div class="dh-pr"><span class="dh-lv"></span><span class="dh-c"></span></div>`;
   b.addEventListener('click', onClick); parent.appendChild(b); const g = b.querySelector('canvas').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); return [b, g];
 }
 function dhAvatarIcon(g, c, x, y, s) { withCtx(g, () => drawAvatar(c, x, y, 0.6, { t: 1.3, scale: (c.id === 'kaiju' ? 0.42 : 0.82) * (s || 1), noShadow: true })); }
+function dhUpIcon(g, id, x, y) {   // iconos de las mejoras
+  g.save(); g.translate(x, y); g.lineJoin = 'round'; g.lineCap = 'round';
+  g.fillStyle = '#bfe6fb'; g.beginPath(); g.moveTo(-13, -4); g.lineTo(-3, -13); g.lineTo(12, -8); g.lineTo(13, 8); g.lineTo(2, 14); g.lineTo(-12, 9); g.closePath(); g.fill(); g.strokeStyle = '#2b6aa0'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(-13, -4); g.lineTo(-3, -13); g.lineTo(0, -4); g.closePath(); g.fill();
+  if (id === 'fuerza') { g.strokeStyle = '#1e3a5f'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-2, -12); g.lineTo(1, -3); g.lineTo(-4, 3); g.lineTo(0, 13); g.moveTo(1, -3); g.lineTo(9, 1); g.stroke();
+    g.rotate(-0.7); g.fillStyle = '#7c4a1e'; g.fillRect(-2, -2, 4, 18); g.fillStyle = '#94a3b8'; g.beginPath(); g.roundRect(-9, -9, 18, 9, 2); g.fill(); g.strokeStyle = '#334155'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-7, -8, 14, 2.5); }
+  else if (id === 'rapidez') { g.fillStyle = '#fde047'; g.strokeStyle = '#92400e'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(3, -15); g.lineTo(-7, 2); g.lineTo(0, 2); g.lineTo(-4, 15); g.lineTo(8, -3); g.lineTo(1, -3); g.closePath(); g.fill(); g.stroke(); }
+  else { g.strokeStyle = '#1e3a5f'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 9, -1.2, 3.6); g.stroke(); g.strokeStyle = '#a78bfa'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#a78bfa'; g.strokeStyle = '#1e3a5f'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(3, -12); g.lineTo(9, -7); g.lineTo(1, -5); g.closePath(); g.fill(); g.stroke(); }
+  g.restore();
+}
 function dhShopBuild() {
   const C = $('dhChar'), U = $('dhUps'), H = $('dhHelpers'); C.innerHTML = ''; U.innerHTML = ''; H.innerHTML = '';
   { const [b, g] = dhItem(C, dhCharPick); b.classList.add('dh-me'); dhAvatarIcon(g, dhChar(), 22, 23); }
@@ -329,17 +956,16 @@ function dhShopBuild() {
   for (const q of document.querySelectorAll('#dhQty button')) q.classList.toggle('on', String(DHX.qty) === q.dataset.q);
   dhShopUpdate();
 }
-function dhSet(el, k, v) { if (el['_' + k] !== v) { el['_' + k] = v; el[k] = v; } }
 function dhUpText(u) {
-  const c = dhChar(), m = dhMelee(c), L = dhUp(u.id);
-  if (u.id === 'fuerza') return `${m ? 'Golpes' : 'Disparos'} ×1,5 · ahora ${dhFmt(dhStr())}`;
-  if (u.id === 'area') return `${m ? 'Golpes más anchos' : 'Impactos más grandes'} · +${L * 9} %`;
-  return `Atacas más rápido · +${L * 8} %`;
+  const L = dhUp(u.id);
+  if (u.id === 'fuerza') return `Rompes ×1,5 · ahora ×${dhFmt(dhStr())}`;
+  if (u.id === 'rapidez') return `Atacas más rápido · +${L * 7} %`;
+  return `Habilidades y ulti antes · −${Math.round((1 - Math.pow(0.94, L)) * 100)} %`;
 }
 function dhShopUpdate() {
-  if (!DHS) return; const G = DHS.gotas, c = dhChar(), fire = dhIsFire(c);
+  if (!DHS || !$('dhChar').firstChild) return; const G = DHS.gotas, c = dhChar(), fire = dhIsFire(c);
   dhSet($('dhGotas'), 'innerHTML', `${DH_DROP_SVG} <b>${dhFmt(G)}</b>`);
-  { const b = $('dhChar').firstChild; if (b) { dhSet(b.querySelector('b'), 'innerHTML', `${c.name}${fire ? ' <span class="dh-fire">🔥 ×2</span>' : ''}`); dhSet(b.querySelector('small'), 'textContent', dhMelee(c) ? 'Cuerpo a cuerpo: rompe a golpes' : 'A distancia: rompe a disparos'); dhSet(b.querySelector('.dh-c'), 'innerHTML', '<i class="dh-chg">Cambiar</i>'); } }
+  { const b = $('dhChar').firstChild; dhSet(b.querySelector('b'), 'innerHTML', `${c.name}${fire ? ' <span class="dh-fire">🔥 ×2</span>' : ''}`); dhSet(b.querySelector('small'), 'textContent', 'Todo su kit: ataque, habilidad, C y ulti'); dhSet(b.querySelector('.dh-c'), 'innerHTML', '<i class="dh-chg">Cambiar</i>'); }
   for (const b of $('dhUps').children) { const i = +b.dataset.i, u = DH_UPS[i], L = dhUp(u.id), mx = L >= u.max, cost = dhUpCost(u), can = !mx && G >= cost;
     dhSet(b, 'className', 'dh-it' + (L ? ' own' : '') + (can ? ' can' : '') + (mx ? ' old' : ''));
     dhSet(b.querySelector('b'), 'textContent', u.name); dhSet(b.querySelector('small'), 'textContent', dhUpText(u));
@@ -350,14 +976,16 @@ function dhShopUpdate() {
     dhSet(b, 'className', 'dh-it' + (!seen ? ' lock' : '') + (seen && !have ? ' nochar' : '') + (n ? ' own' : '') + (can ? ' can' : ''));
     dhSet(b.querySelector('b'), 'textContent', seen ? hc.name : '???');
     const nx = DH_MILES.find(m => m > n);
-    dhSet(b.querySelector('small'), 'textContent', !seen ? 'Sigue derritiendo para descubrirlo' : !have ? 'Consíguelo en el gachapón' : n ? `${h.how} · golpea ${dhFmt(dhHelpPow(i))}${nx ? ` · ×2 al nivel ${nx}` : ''}` : `${h.how} · rompe hielo solo`);
+    dhSet(b.querySelector('small'), 'textContent', !seen ? 'Sigue derritiendo para descubrirlo' : !have ? 'Consíguelo en el gachapón' : n ? `${h.how} · ${dhFmt(dhHelpPow(i))}/s${nx ? ` · ×2 al nivel ${nx}` : ''}` : `${h.how} · rompe hielo solo`);
     dhSet(b.querySelector('.dh-lv'), 'textContent', n ? `Nv. ${n}` : '');
     dhSet(b.querySelector('.dh-c'), 'innerHTML', seen && have ? `${q > 1 ? `<i>×${q}</i> ` : ''}${DH_DROP_SVG}${dhFmt(cost)}` : seen ? '🔒' : ''); }
   $('dhDone').style.display = DHS.done ? '' : 'none';
 }
 function dhBuyUp(i) {
-  if (DHS.done) return; const u = DH_UPS[i]; if (dhUp(u.id) >= u.max) return; const c = dhUpCost(u); if (DHS.gotas < c) return dhNoMoney();
-  DHS.gotas -= c; DHS.up[u.id] = dhUp(u.id) + 1; dhSnd('buy'); const P0 = DHX.pl; if (P0) { dhRing(P0.x, P0.y, 14, 70, 0.5, u.id === 'fuerza' ? '#fca5a5' : u.id === 'area' ? '#7dd3fc' : '#fde68a', 3); dhText(P0.x, P0.y - 44, `${u.name} ${dhUp(u.id)}`, '#fde68a', 16, 1.2); }
+  if (DHS.done) return; const u = DH_UPS[i], L0 = dhUp(u.id); if (L0 >= u.max) return; const c = dhUpCost(u); if (DHS.gotas < c) return dhNoMoney();
+  DHS.gotas -= c; DHS.up[u.id] = L0 + 1; dhSnd('buy');
+  if (me) { if (u.id === 'rapidez') me.rateMult *= (1 + 0.07 * (L0 + 1)) / (1 + 0.07 * L0); if (u.id === 'recarga') { me.cdMult *= 0.94; me.ultMult *= (1 + 0.06 * (L0 + 1)) / (1 + 0.06 * L0); }
+    const col = u.id === 'fuerza' ? '#fca5a5' : u.id === 'rapidez' ? '#fde68a' : '#c4b5fd'; dhRing(me.x, me.y, 14, 80, 0.5, col, 4); dhText(me.x, me.y - 48, `${u.name} ${dhUp(u.id)}`, col, 17, 1.2); for (let k = 0; k < 6; k++) dhSpark(me.x + rand(-30, 30), me.y + rand(-30, 30), 0.6); }
   dhShopUpdate(); dhSave();
 }
 function dhHire(i) {
@@ -370,486 +998,19 @@ function dhHire(i) {
   dhSyncHelpers(false); const H = DHX.hs.find(q2 => q2.i === i); if (H) { H.pop = 1; dhRing(H.x, H.y, 10, 60, 0.5, '#4ade80', 3); }
   dhShopUpdate(); dhSave();
 }
-// elegir personaje: los que tienes (los de fuego primero)
-function dhCharPick() {
-  const own = CHARS.filter(c => isUnlocked(c.id)).sort((a, b) => dhIsFire(b) - dhIsFire(a)), cur = dhChar().id;
-  dhCard('¿Con quién rompes el hielo?', `<div class="dh-pick-l">⚔️ Cuerpo a cuerpo: a golpes, de cerca y en abanico · 🎯 A distancia: a disparos, desde lejos · 🔥 Fuego: rompe el doble</div><div class="dh-grid"></div>`, [['Cerrar', dhCardClose]], 'dh-wide');
+function dhCharPick() {   // elegir personaje: los que tienes
+  const own = CHARS.filter(c => isUnlocked(c.id)), cur = dhChar().id;
+  dhCard('¿Con quién rompes el hielo?', `<div class="dh-pick-l">Juegas con todo su kit: ataque, habilidad (clic derecho), C y ulti (Q). 🔥 Los de fuego rompen el doble.</div><div class="dh-grid"></div>`, [['Cerrar', dhCardClose]], 'dh-wide');
   const G = $('dhCard').querySelector('.dh-grid');
   for (const c of own) { const b = document.createElement('button'); b.className = 'dh-pk' + (c.id === cur ? ' on' : ''); b.title = c.name;
-    b.innerHTML = `<canvas width="96" height="96"></canvas><span>${c.name}</span><i>${dhMelee(c) ? '⚔️' : '🎯'}${dhIsFire(c) ? '🔥' : ''}</i>`;
-    b.addEventListener('click', () => { DHS.char = c.id; dhCardClose(); dhShopBuild(); dhSave(); const P0 = DHX.pl; if (P0) { dhRing(P0.x, P0.y, 10, 80, 0.6, c.color, 4); dhSteam(P0.x, P0.y, 4); }
-      dhToast(`¡Ahora juegas con ${c.name}!`, (dhMelee(c) ? 'Rompe el hielo a golpes' : 'Rompe el hielo a disparos') + (dhIsFire(c) ? ' · 🔥 fuego: el doble' : ''), dhIsFire(c) ? '#fdba74' : '#7dd3fc'); dhSnd('hire'); });
+    b.innerHTML = `<canvas width="96" height="96"></canvas><span>${c.name}</span><i>${dhIsFire(c) ? '🔥' : ''}</i>`;
+    b.addEventListener('click', () => { DHS.char = c.id; dhCardClose(); if (me) { DHS.px = me.x; DHS.py = me.y; } dhRun(); dhShopBuild(); dhSave(); dhRing(me.x, me.y, 10, 90, 0.6, c.color, 5); dhSteam(me.x, me.y, 4);
+      dhToast(`¡Ahora juegas con ${c.name}!`, dhIsFire(c) ? '🔥 Fuego: rompe el doble' : 'Prueba todas sus habilidades contra el hielo', dhIsFire(c) ? '#fdba74' : '#7dd3fc'); dhSnd('hire'); });
     G.appendChild(b); const g = b.querySelector('canvas').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); dhAvatarIcon(g, c, 24, 25, 1.05); }
 }
 function dhNoMoney() { dhSnd('crack'); const e = $('dhGotas'); e.classList.remove('shk'); void e.offsetWidth; e.classList.add('shk'); }
-function dhToast(t, sub, col) { DHX.toasts.push({ t, sub, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > 4) DHX.toasts.shift(); }
 { const q = $('dhQty'); if (q) q.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; DHX.qty = b.dataset.q === 'max' ? 'max' : +b.dataset.q; for (const x of q.children) x.classList.toggle('on', x === b); dhShopUpdate(); }); }
-{ const b = $('dhBack'); if (b) b.addEventListener('click', dhClose); }
-
-// ---------------------------------------------------------------- tu personaje
-function dhReach(c) { return dhMelee(c) ? 62 * dhArea() : 420; }
-// a dónde apunta (ratón en ordenador; en el móvil, al hielo, al jefe o al cubo más cercano)
-function dhAutoAim(pl, c) {
-  if (DHX.t - DHX.aimT < 0.15 && DHX.aimP !== undefined) return DHX.aimP; DHX.aimT = DHX.t; const R = dhReach(c) + 20;
-  let best = null, bd = 1e9; const B = DHX.boss;
-  if (B && B.intro <= 0 && B.hp > 0) { const d = Math.hypot(B.x - pl.x, B.y - 30 - pl.y); if (d < R + 50) { best = [B.x, B.y - 30]; bd = d; } }
-  for (const h of DHX.hs) if (h.ice > 0) { const d = Math.hypot(h.x - pl.x, h.y - pl.y); if (d < R + 20 && d < bd) { best = [h.x, h.y]; bd = d; } }
-  if (!best) { const q = dhNearIce(pl.x, pl.y, Math.min(R, 300), pl.a); if (q) best = [q[0], q[1]]; }
-  return DHX.aimP = best;
-}
-function dhInput(pl, c) {
-  if (DHX.bot) return DHX.bot(pl, c);
-  let mx = 0, my = 0; const K = DHX.keys;
-  if (K.has('KeyW') || K.has('ArrowUp')) my -= 1; if (K.has('KeyS') || K.has('ArrowDown')) my += 1; if (K.has('KeyA') || K.has('ArrowLeft')) mx -= 1; if (K.has('KeyD') || K.has('ArrowRight')) mx += 1;
-  const J = DHX.joy; if (J) { const dx = J.x - J.x0, dy = J.y - J.y0, d = Math.hypot(dx, dy); if (d > 6) { mx = dx / Math.max(d, 46); my = dy / Math.max(d, 46); } }
-  const d = Math.hypot(mx, my); if (d > 1) { mx /= d; my /= d; }
-  let aim = null, atk = false;
-  if (DHX.over && !MOBILE) { const [wx, wy] = dhToWorld(DHX.mx, DHX.my); aim = [wx, wy]; atk = DHX.mdown || K.has('Space'); }
-  else { aim = dhAutoAim(pl, c); atk = !!aim || K.has('Space'); if (!aim && (mx || my)) aim = [pl.x + mx * 50, pl.y + my * 50]; }
-  if (K.has('Space') && !atk) atk = true;
-  return { mx, my, aim, atk };
-}
-function dhPlayerTick(dt) {
-  const pl = DHX.pl, c = dhChar(); pl.cd -= dt; pl.sw = Math.max(0, pl.sw - dt); pl.rec = Math.max(0, pl.rec - dt * 6);
-  if (pl.frz > 0) { pl.frz -= dt; if (pl.frz <= 0) { dhIceBreak(pl.x, pl.y); dhText(pl.x, pl.y - 40, '¡Libre!', '#e0f2fe', 15); } return; }
-  const I = dhInput(pl, c), sp = Math.min(300, (c.speed || 220) * 0.95) * (1 + 0.03 * dhUp('rapidez'));
-  const ox = pl.x, oy = pl.y; dhMove(pl, I.mx * sp * dt, I.my * sp * dt, 17); pl.walk = Math.hypot(pl.x - ox, pl.y - oy) > 0.3 ? 1 : 0;
-  if (pl.walk) { pl.step += dt; if (pl.step > 0.12 && !dhFew()) { pl.step = 0; dhP(pl.x + rand(-6, 6), pl.y + 10, rand(-10, 10), rand(-20, -6), 0.4, 3, 6, 'steam', false, { drag: 1 }); } }
-  if (I.aim) { const ta = Math.atan2(I.aim[1] - pl.y, I.aim[0] - pl.x); let da = ta - pl.a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; pl.a += da * Math.min(1, dt * 18); }
-  else if (I.mx || I.my) pl.a = Math.atan2(I.my, I.mx);
-  if (I.atk && pl.cd <= 0 && !DHS.done) dhAttack(pl, c, I.aim);
-  if (DHX.intro && DHS.total > 40) DHX.intro = 0;
-}
-function dhAttack(pl, c, aim) {
-  const str = dhStr(), ar = dhArea(), rt = dhRate(), fire = dhIsFire(c), a = aim ? Math.atan2(aim[1] - pl.y, aim[0] - pl.x) : pl.a; pl.a = a; DHS.hits++;
-  if (dhMelee(c)) {
-    pl.cd = 1 / (2.4 * rt); const R = 62 * ar, half = 0.95, hx = pl.x + Math.cos(a) * 4, hy = pl.y + Math.sin(a) * 4;
-    pl.sw = 0.2; pl.swA = a; DHX.sl.push({ x: pl.x, y: pl.y, a, r: R, half, t: 0, T: 0.22, col: c.color, fire, dir: DHS.hits % 2 ? 1 : -1 });
-    dhStrike(hx, hy, R, str, a, half, fire, 45);
-    dhSnd('swing', fire ? 1 : 0);
-  } else {
-    const base = clamp(c.fireRate || 3, 1.2, 9), n = clamp(Math.round(c.pellets || 1), 1, 5), r0 = 20 * Math.sqrt(7 / (base * n)), spr = n > 1 ? clamp(c.spread || 0.25, 0.12, 0.35) : 0.03;
-    pl.cd = 1 / (base * rt); pl.rec = 1; const dmg = str * 1.3 * 8765 / (base * n * Math.PI * r0 * r0), col = c.bullet || c.color, sz = clamp(c.bulletSize || 5, 3.5, 8);
-    for (let k = 0; k < n; k++) { const b = a + (n > 1 ? (k / (n - 1) - 0.5) * spr * 2 : rand(-spr, spr)), sp = 760;
-      DHX.bul.push({ x: pl.x + Math.cos(a) * 20, y: pl.y + Math.sin(a) * 20, vx: Math.cos(b) * sp, vy: Math.sin(b) * sp, d: 0, R: 430, dmg, r: r0 * ar, col, rgb: dhRgb(col), sz, fire }); }
-    DHX.rings.push({ x: pl.x + Math.cos(a) * 24, y: pl.y + Math.sin(a) * 24, r0: 3, r1: 14, l: 0.12, L: 0.12, c: col, w: 2 });
-    dhSnd('shot', n > 1 ? -3 : 0);
-  }
-}
-// un golpe (cuerpo a cuerpo o impacto de bala): hielo, cubos de los ayudantes y el Rey Hielo
-function dhStrike(x, y, r, dmg, a, half, fire, bossK, byH) {
-  const B = DHX.boss; let hitSomething = false;
-  if (!byH) for (const h of DHX.hs) if (h.ice > 0 && Math.hypot(h.x - x, h.y - y) < r + 22 && (!half || Math.abs(dhAng(Math.atan2(h.y - y, h.x - x) - a)) < half + 0.4)) { h.cube--; dhChips(h.x, h.y, 6); dhSnd('crack'); hitSomething = true; if (h.cube <= 0) { h.ice = 0; dhIceBreak(h.x, h.y); dhText(h.x, h.y - 36, '¡Gracias!', '#4ade80', 14); } }
-  if (B && B.intro <= 0 && B.hp > 0) { const bx = B.x, by = B.y - 30, d = Math.hypot(bx - x, by - y);
-    if (d < r + 46 && (!half || d < 30 || Math.abs(dhAng(Math.atan2(by - y, bx - x) - a)) < half + 0.35)) { const dm = dmg * bossK * (r / 62) * (r / 62) * (half ? 1 : 2.1); B.hp -= dm; B.fl = 1; hitSomething = true; dhChips(bx + rand(-20, 20), by + rand(-20, 20), 4); dhNum(bx, by - 50, dm, '#ffffff'); if (fire) dhFire(bx, by, 4, 90, '255,150,40', 9); } }
-  const got = dhHitCells(x, y, r, dmg, a, half), any = DHX.hitAny, mel = DHX.hitMel;
-  if (any) {
-    const few = dhFew();
-    // trozos y polvo de hielo donde ha dado (puntos del borde del golpe que tenían hielo)
-    const pts = half ? [-0.7, -0.35, 0, 0.35, 0.7].map(q => [x + Math.cos(a + q * half) * r * 0.8, y + Math.sin(a + q * half) * r * 0.8]) : [[x, y]];
-    for (const [px, py] of pts) { dhChips(px, py, few ? 1 : (mel ? 3 : 2), half ? a : undefined, mel ? 200 : 120); if (!few && Math.random() < 0.5) dhP(px, py, rand(-20, 20), rand(-20, 20), 0.5, 5, 16, '220,240,255', false, { drag: 3 }); }
-    if (!half) dhRing(x, y, r * 0.3, r * 1.1, 0.22, mel ? '#ffffff' : '#bae6fd', 2.5);
-    if (any > mel + 8 && !byH) { const cx = x + Math.cos(a) * r * (half ? 0.7 : 0.2), cy = y + Math.sin(a) * r * (half ? 0.7 : 0.2); if (DHX.cracks.length > 30) DHX.cracks.shift(); DHX.cracks.push({ x: cx, y: cy, r: r * (half ? 0.55 : 0.9), s: Math.random() * 1e6 | 0, l: 6, L: 6 }); }
-    if (fire) { dhFire(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, few ? 2 : 5, 70, '255,140,40', 9); dhSteam(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, few ? 1 : 2); dhSnd('sizzle'); }
-    if (byH) return got;
-    if (mel > 30) DHX.shake = Math.max(DHX.shake, 1.2); dhSnd('chip');
-    // gotas que se ven (juntas, para no llenar la pantalla de números)
-    DHX.gotA += got; DHX.gotX = x + Math.cos(a) * r * 0.5; DHX.gotY = y + Math.sin(a) * r * 0.5;
-    // hielo demasiado duro: aviso
-    if (!mel && DHX.t - DHX.hardT > 5) { const o = dhCell(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); if (o >= 0 && DH_HP[o] > dmg * 25) { DHX.hardT = DHX.t; dhText(x, y - 30, 'Hielo muy duro: mejora tu Fuerza', '#fca5a5', 13, 1.8); dhSnd('hard'); } }
-  } else if (hitSomething) DHX.shake = Math.max(DHX.shake, 1.5);
-  return got;
-}
-function dhAng(d) { while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
-function dhNum(x, y, v, col) { dhText(x + rand(-14, 14), y, '-' + dhFmt(v), col, 16, 0.9); }
-function dhBulTick(dt) {
-  const B = DHX.boss;
-  for (const b of DHX.bul) { const st = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / 4));
-    for (let s = 0; s < st && !b.done; s++) { b.x += b.vx * dt / st; b.y += b.vy * dt / st; b.d += Math.hypot(b.vx, b.vy) * dt / st;
-      const sp = Math.hypot(b.vx, b.vy), qx = -b.vy / sp * 6, qy = b.vx / sp * 6;
-      let hit = dhIceAt(b.x, b.y) || dhIceAt(b.x + qx, b.y + qy) || dhIceAt(b.x - qx, b.y - qy) || b.d > b.R || b.x < 0 || b.y < 0 || b.x > DHW || b.y > DHH;
-      if (!hit && !DHS.done && dhInCastle(b.x, b.y) && !(B && B.intro <= 0)) hit = true;
-      if (!hit && B && B.intro <= 0 && B.hp > 0 && Math.hypot(B.x - b.x, B.y - 30 - b.y) < 46) hit = true;
-      if (!hit) for (const h of DHX.hs) if (h.ice > 0 && Math.hypot(h.x - b.x, h.y - b.y) < 24) { hit = true; break; }
-      if (hit) { b.done = 1; const a = Math.atan2(b.vy, b.vx), f = DHX.boss && DHX.boss.intro <= 0 ? 4 : b.r * 0.8; dhStrike(b.x + Math.cos(a) * f, b.y + Math.sin(a) * f, b.r, b.dmg, a, 0, b.fire, 45);
-        dhP(b.x, b.y, 0, 0, 0.16, b.r * 0.9, b.r * 0.2, b.rgb, true, { drag: 0 }); if (b.fire) dhFire(b.x, b.y, 3, 60, '255,150,40', 8); } }
-    if (!b.done && b.fire && Math.random() < 0.5) dhP(b.x, b.y, rand(-15, 15), rand(-15, 15), 0.25, b.sz * 1.4, 2, '255,140,40', true, { drag: 2 }); }
-  DHX.bul = DHX.bul.filter(b => !b.done);
-}
-
-// ---------------------------------------------------------------- ayudantes en el mapa
-function dhSyncHelpers(init) {
-  const pl = DHX.pl;
-  for (let i = 0; i < DH_HELP.length; i++) if (dhLv(i) > 0 && !DHX.hs.some(h => h.i === i)) {
-    let x = pl.x, y = pl.y; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + i, px = pl.x + Math.cos(a) * 40, py = pl.y + Math.sin(a) * 40; if (dhFree(px, py, 16)) { x = px; y = py; break; } }
-    DHX.hs.push({ i, x, y, a: -Math.PI / 2, tx: x, ty: y - 80, look: 0, cd: rand(0.2, 1), act: 0, ice: 0, cube: 0, walk: 0, pop: init ? 0 : 1, tick: 0 });
-  }
-}
-function dhFindIce(h) {
-  const B = DHX.boss; if (B && B.intro <= 0 && B.hp > 0) { h.tx = B.x + rand(-30, 30); h.ty = B.y - 20; h.hasT = 1; return; }
-  const others = DHX.hs.filter(q => q !== h && q.hasT);
-  const q = dhNearIce(h.x, h.y, 1400, h.i * 0.7, (px, py) => others.some(o => Math.hypot(o.tx - px, o.ty - py) < 110));
-  const q2 = q || dhNearIce(h.x, h.y, 1400, h.i * 0.7);
-  if (q2) { h.tx = q2[0]; h.ty = q2[1]; h.hasT = 1; } else h.hasT = 0;
-}
-function dhHelperTick(h, dt) {
-  const H = DH_HELP[h.i], few = dhFew(); h.pop = Math.max(0, h.pop - dt * 2);
-  if (h.ice > 0) { h.ice -= dt; if (h.ice <= 0) { h.cube = 0; dhIceBreak(h.x, h.y); } return; }
-  if (DHS.done) {   // todo derretido: pasean por la pradera y celebran
-    h.look -= dt; if (h.look <= 0) { h.look = rand(2, 4); h.tx = clamp(h.x + rand(-160, 160), 40, DHW - 40); h.ty = clamp(h.y + rand(-120, 120), 40, DHH - 40); if (Math.random() < 0.4) dhText(h.x, h.y - 34, ['¡Bien!', '♪', '¡Primavera!', '¡Hecho!'][Math.random() * 4 | 0], '#fde68a', 14, 1.2); }
-    const ex = h.tx - h.x, ey = h.ty - h.y, ed = Math.hypot(ex, ey); h.walk = 0; if (ed > 8) { const ox = h.x, oy = h.y; dhMove(h, ex / ed * 40 * dt, ey / ed * 40 * dt, 14); h.walk = 1; h.a = Math.atan2(ey, ex); if (Math.hypot(h.x - ox, h.y - oy) < 0.1) h.look = 0; } h.act = 0; return; }
-  h.look -= dt; if (h.look <= 0 || (h.hasT && !dhIceAt(h.tx, h.ty) && !(DHX.boss && DHX.boss.intro <= 0))) { h.look = 1; dhFindIce(h); }
-  if (!h.hasT) { h.walk = 0; return; }
-  const dx = h.tx - h.x, dy = h.ty - h.y, d = Math.hypot(dx, dy), want = H.fx === 'spin' ? 30 : H.fx === 'cone' ? 60 : H.fx === 'beam' || H.fx === 'atomic' ? 200 : 130;
-  h.walk = 0; if (d > want && !(h.act > 0 && H.fx !== 'spin')) { const sp = (H.fx === 'spin' && h.act > 0 ? 150 : 80) * dt, ox = h.x, oy = h.y; dhMove(h, dx / d * sp, dy / d * sp, 14); h.walk = Math.hypot(h.x - ox, h.y - oy) > 0.2 ? 1 : 0; }
-  const ta = Math.atan2(dy, dx); h.a += dhAng(ta - h.a) * Math.min(1, dt * 6);
-  // ataque de cada uno: golpea el hielo de verdad con tu Fuerza × su nivel
-  const pw = dhHelpPow(h.i), dm = pw * 4000 / DH_FXA[H.fx], hx = h.x + Math.cos(h.a) * 22, hy = h.y + Math.sin(h.a) * 22, tx = h.tx, ty = h.ty, inR = d < want + 120;
-  h.cd -= dt; if (h.act > 0) h.act -= dt;
-  if (H.fx === 'cone' && inR) { for (let k = 0; k < (few ? 1 : 2); k++) { const a = h.a + rand(-0.3, 0.3), sp = rand(240, 330); dhP(hx, hy, Math.cos(a) * sp, Math.sin(a) * sp, Math.min(0.35, 80 / sp), rand(6, 9), rand(18, 26), Math.random() < 0.3 ? '255,240,170' : '255,140,40', true, { drag: 0.6 }); }
-    h.tick -= dt; if (h.tick <= 0) { h.tick = 0.25; dhHelperHit(h, h.x, h.y, 80, dm, h.a, 0.4); } if (Math.random() < dt * 4) dhSteam(tx, ty, 1); }
-  if (H.fx === 'spin' && h.act > 0) { h.tick -= dt; if (h.tick <= 0) { h.tick = 0.2; dhHelperHit(h, h.x + Math.cos(h.a) * 14, h.y + Math.sin(h.a) * 14, 40, dm); } }
-  if (h.cd > 0 || !inR) return;
-  if (H.fx === 'ball') { h.cd = 1.1; DHX.shots.push({ x0: hx, y0: hy, x1: tx + rand(-15, 15), y1: ty + rand(-15, 15), t: 0, T: 0.5, kind: 'fire', h, dm, r: 34 }); }
-  else if (H.fx === 'spin') { h.cd = 2.8; h.act = 1.4; h.tick = 0; }
-  else if (H.fx === 'rune') { h.cd = 2.2; DHX.runes.push({ x: tx + rand(-15, 15), y: ty + rand(-15, 15), t: 0, T: 1.6, h, dm }); }
-  else if (H.fx === 'boom') { h.cd = 0.85; const x = tx + rand(-20, 20), y = ty + rand(-20, 20); dhBoom(x, y, 0.8); dhHelperHit(h, x, y, 36, dm); }
-  else if (H.fx === 'green') { h.cd = 1.5; for (let k = 0; k < 3; k++) DHX.dl.push({ t: k * 0.12, x: tx + rand(-30, 30), y: ty + rand(-25, 25), h, dm }); }
-  else if (H.fx === 'beam') { h.cd = 3.6; h.act = 1.9; DHX.beams.push({ h, t: 0, T: 1.9, ch: 0.6, kind: 'flash', tick: 0, dm, L: 300, w: 20 }); }
-  else if (H.fx === 'atomic') { h.cd = 4.6; h.act = 2.3; DHX.beams.push({ h, t: 0, T: 2.3, ch: 0.8, kind: 'atomic', tick: 0, dm, L: 380, w: 28 }); }
-  else if (H.fx !== 'cone') h.cd = 1;
-}
-function dhHelperHit(h, x, y, r, dm, a, half) {
-  const got = dhStrike(x, y, r, dm, a || 0, half || 0, true, 45 * 0.6, true); DHX.hacc += got; h.gacc = (h.gacc || 0) + got;
-  if (h.gacc > 0 && DHX.t - (h.txT || 0) > 1.1) { h.txT = DHX.t; dhText(x + rand(-12, 12), y - 18, '+' + dhFmt(h.gacc), '#e0f2fe', 12, 0.9); h.gacc = 0; }
-}
-function dhBoom(x, y, s) {
-  const few = dhFew(); dhP(x, y, 0, 0, 0.25, 10 * s, 60 * s, '255,250,220', true, { drag: 0 });
-  dhFire(x, y, few ? 5 : 12, 160 * s, '255,140,40', 14 * s); for (let k = 0; k < (few ? 2 : 5); k++) dhP(x + rand(-10, 10), y + rand(-10, 10), rand(-30, 30), rand(-40, -10), rand(0.8, 1.3), 10 * s, 26 * s, 'smoke', false, { drag: 1 });
-  dhRing(x, y, 8, 55 * s, 0.35, '#fde68a', 3); dhSteam(x, y, 2); DHX.shake = Math.max(DHX.shake, 1.5 * s); if (Math.random() < 0.4) dhSnd('boom');
-}
-function dhPillar(x, y) { for (let k = 0; k < (dhFew() ? 4 : 10); k++) dhP(x + rand(-8, 8), y + rand(-4, 4), rand(-10, 10), rand(-120, -60), rand(0.4, 0.8), rand(7, 11), 3, Math.random() < 0.4 ? '210,255,190' : '90,255,110', true, { drag: 1 }); dhRing(x, y, 4, 26, 0.4, '#4ade80', 2); dhSteam(x, y, 1); }
-function dhIceBreak(x, y) { for (let k = 0; k < (dhFew() ? 6 : 14); k++) { const a = rand(0, TAU), s = rand(60, 200); dhP(x, y, Math.cos(a) * s, Math.sin(a) * s, rand(0.4, 0.8), rand(3, 6), 2, 'ice', false, { solid: '#e0f2fe', grav: 0, drag: 3, rot: rand(0, 6) }); } dhRing(x, y, 10, 50, 0.35, '#e0f2fe', 3); dhSnd('crack'); }
-
-// ---------------------------------------------------------------- jefe final: el Rey Hielo
-function dhPowEst() {   // daño por segundo al jefe (tú + ayudantes)
-  const c = dhChar(); let s = dhStr() * 45 * 2.4 * dhRate() * dhArea() * dhArea(); for (let i = 0; i < DH_HELP.length; i++) s += dhHelpPow(i) * 27 * 1.4; return s;
-}
-function dhBossStart(resume) {
-  if (!resume) { DHS.boss = 1; DHS.bossMax = DHS.bossHp = Math.max(3000, dhPowEst() * 24); dhMeltRest(); dhSave(); }
-  DHX.boss = { x: DH_CASTLE.x, y: DH_CASTLE.y - 10, hp: DHS.bossHp, max: DHS.bossMax, intro: resume ? 0 : 3.2, atk: 3, spk: 5, frz: 6, fl: 0, z: 0 };
-  if (!resume) { DHX.shake = 10; sfx('ult', 'reyhielo'); }
-}
-function dhMeltRest() {   // lo poco que queda se deshace solo
-  const A = DH_ID.data, pts = [];
-  for (let o = 0, N = DH_HP.length; o < N; o++) if (DH_HP[o] > 0) { if (pts.length < 60 && Math.random() < 0.02) pts.push([(o % DH_MW) * 2 + 1, ((o / DH_MW) | 0) * 2 + 1]); DHS.total += DH_HP[o]; DH_HP[o] = 0; A[o * 4 + 3] = 0; }
-  DH_LEFT = 0; DHX.dirty = [0, 0, DH_MW - 1, DH_MH - 1]; dhRemask(true); for (const [x, y] of pts) { dhSteam(x, y, 2); dhChips(x, y, 3); }
-  for (let k = 0; k < DH_MOBS.length; k++) if (!(DHS.freed & (1 << k))) dhFreeMob(k, ...DH_MOBS[k]);
-}
-function dhBossTick(B, dt) {
-  B.fl = Math.max(0, B.fl - dt * 5);
-  if (B.intro > 0) { B.intro -= dt; if (Math.random() < dt * 30) { const a = rand(0, TAU); dhP(DH_CASTLE.x + Math.cos(a) * 140, DH_CASTLE.y + Math.sin(a) * 80, -Math.cos(a) * 60, -Math.sin(a) * 60, 0.7, 4, 2, 'ice', false, { solid: '#e0f2fe', drag: 1 }); } DHX.shake = Math.max(DHX.shake, 3); return; }
-  const t = DHX.t, pl = DHX.pl; B.x = DH_CASTLE.x + Math.sin(t * 0.45) * 260; B.y = DH_CASTLE.y + 20 + Math.sin(t * 0.9) * 150;
-  if (B.hp > 0) {
-    // abanico de carámbanos hacia ti
-    B.atk -= dt; if (B.atk <= 0) { B.atk = 2.4; const a = Math.atan2(pl.y - (B.y - 30), pl.x - B.x); for (let k = -2; k <= 2; k++) { const b = a + k * 0.22; DHX.shards.push({ x: B.x, y: B.y - 30, vx: Math.cos(b) * 280, vy: Math.sin(b) * 280, a: b, l: 3 }); } dhSnd('freeze'); }
-    // púas de hielo que salen del suelo donde estás (avisan antes)
-    B.spk -= dt; if (B.spk <= 0) { B.spk = 5.5; for (let k = 0; k < 3; k++) DHX.spk.push({ x: pl.x + (k ? rand(-70, 70) : 0), y: pl.y + (k ? rand(-70, 70) : 0), t: 0, T: 0.95, r: 38 }); }
-    // congela a un ayudante
-    B.frz -= dt; if (B.frz <= 0) { B.frz = 7; const live = DHX.hs.filter(h => !(h.ice > 0)); if (live.length) { const h = live[Math.random() * live.length | 0]; DHX.shots.push({ x0: B.x, y0: B.y, x1: h.x, y1: h.y, t: 0, T: 0.7, kind: 'ice', h }); } }
-  }
-  for (const S of DHX.shards) { S.x += S.vx * dt; S.y += S.vy * dt; S.l -= dt; if (Math.random() < 0.5) dhP(S.x, S.y, 0, 0, 0.25, 5, 1, '190,235,255', true, { drag: 0 });
-    if (pl.frz <= 0 && Math.hypot(S.x - pl.x, S.y - pl.y) < 20) { S.l = 0; dhFreezePl(1.1); } else if (dhSolid(S.x, S.y) && !dhInCastle(S.x, S.y)) { S.l = 0; dhChips(S.x, S.y, 4); } }
-  DHX.shards = DHX.shards.filter(S => S.l > 0);
-  for (const K of DHX.spk) { K.t += dt; if (K.t >= K.T && !K.done) { K.done = 1; dhChips(K.x, K.y, dhFew() ? 6 : 14, undefined, 240); dhRing(K.x, K.y, 8, K.r * 1.3, 0.35, '#e0f2fe', 4); DHX.shake = Math.max(DHX.shake, 3); dhSnd('crack');
-    if (pl.frz <= 0 && Math.hypot(K.x - pl.x, K.y - pl.y) < K.r + 8) dhFreezePl(1.3); } }
-  DHX.spk = DHX.spk.filter(K => K.t < K.T + 0.6);
-  // daño por segundo de nada: el daño se lo hacéis con los golpes
-  if (B.hp <= 0 && !DHX.win) dhWin();
-  DHS.bossHp = Math.max(0, B.hp);
-}
-function dhFreezePl(s) { const pl = DHX.pl; pl.frz = s; dhRing(pl.x, pl.y, 8, 50, 0.4, '#bae6fd', 4); dhText(pl.x, pl.y - 40, '¡Congelado!', '#bae6fd', 15, 1.1); dhSnd('freeze'); DHX.shake = Math.max(DHX.shake, 4); }
-function dhWin() { DHX.win = { t: 0, shatter: false }; DHS.boss = 2; DHS.bossHp = 0; DHX.shards.length = 0; DHX.spk.length = 0; DHX.pl.frz = 0; for (const h of DHX.hs) if (h.ice > 0) { h.ice = 0; h.cube = 0; dhIceBreak(h.x, h.y); } dhSnd('free'); }
-function dhWinTick(dt) {
-  const W = DHX.win, B = DHX.boss; W.t += dt;
-  if (B) { B.z = Math.min(1, W.t / 1.4); }
-  if (W.t > 1.4 && !W.shatter) { W.shatter = true; DHX.flash = 1; DHX.shake = 16; sfx('jackpot'); DHX.boss = null;
-    for (let k = 0; k < (dhFew() ? 40 : 140); k++) { const a = rand(0, TAU), s = rand(80, 520); dhP(DH_CASTLE.x + rand(-110, 110), DH_CASTLE.y + rand(-60, 60), Math.cos(a) * s, Math.sin(a) * s, rand(0.8, 1.8), rand(4, 11), 2, 'ice', false, { solid: Math.random() < 0.5 ? '#e0f2fe' : '#93c5fd', drag: 2.2, rot: rand(0, 6) }); }
-    for (let k = 0; k < 3; k++) dhRing(DH_CASTLE.x, DH_CASTLE.y, 30, 380 + k * 140, 0.8 + k * 0.25, k ? '#bae6fd' : '#ffffff', 6 - k);
-    DHS.done = 1; dhSave(); dhShopUpdate(); }
-  if (W.shatter && W.t < 4.5 && Math.random() < dt * 40) { const x = rand(40, DHW - 40), y = rand(40, DHH - 40); for (let k = 0; k < 5; k++) { const a = k * TAU / 5; dhP(x, y, Math.cos(a) * 30, Math.sin(a) * 30, 0.9, 4, 1, ['255,200,230', '255,250,170', '255,255,255', '200,180,255'][k % 4], true, { drag: 3 }); } }
-  if (W.t > 4.5 && !W.card) { W.card = true; dhEndCard(); }
-}
-
-// ---------------------------------------------------------------- bucle de la escena
-function dhLayout(dt) {
-  const sh = $('dhShop'), r = sh.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, port = r.top > H * 0.3;
-  DHX.ax = 0; DHX.ay = 0; DHX.aw = (port ? W : r.left) / ZOOM; DHX.ah = (port ? r.top : H) / ZOOM;
-  DHX.k = clamp(Math.max(DHX.aw / 860, DHX.ah / 640), 0.62, 1.5);
-  const vw = DHX.aw / DHX.k, vh = DHX.ah / DHX.k, pl = DHX.pl;
-  const tx = vw >= DHW ? (DHW - vw) / 2 : clamp(pl.x - vw / 2, 0, DHW - vw), ty = vh >= DHH ? (DHH - vh) / 2 : clamp(pl.y - vh / 2, 0, DHH - vh);
-  if (DHX.cx < 0 || !dt) { DHX.cx = tx; DHX.cy = ty; } else { const f = Math.min(1, dt * 7); DHX.cx += (tx - DHX.cx) * f; DHX.cy += (ty - DHX.cy) * f; }
-}
-function dhToWorld(sx, sy) { return [(sx - DHX.ax) / DHX.k + DHX.cx, (sy - DHX.ay) / DHX.k + DHX.cy]; }
-function dhFrame(dt) {
-  if (!DHS) return; dt = Math.min(dt, 0.05);
-  if (dhCardOpen()) DHX.t += dt; else dhStep(dt);
-  dhLayout(dt); dhRender();
-}
-function dhStep(dt) {
-  DHX.t += dt; if (!DHS.done) DHS.play += dt;
-  DHX.hacc = 0; dhPlayerTick(dt); dhBulTick(dt);
-  for (const h of DHX.hs) dhHelperTick(h, dt);
-  if (!DHS.boss && !DHS.done && dhProg() >= DH_END) { dhBossStart(false); dhToast('¡El reino está derretido!', 'Pero algo se mueve en el castillo…', '#93c5fd'); }
-  if (DHX.boss) dhBossTick(DHX.boss, dt);
-  if (DHX.win) dhWinTick(dt);
-  dhFxTick(dt);
-  // ritmo de gotas (para el marcador y para lo que se gana sin jugar)
-  DHX.accT += dt; DHX.hrA = (DHX.hrA || 0) + DHX.hacc; if (DHX.accT >= 1) { DHX.rate = DHX.rate * 0.6 + DHX.acc / DHX.accT * 0.4; DHS.hrate = DHS.hrate * 0.9 + DHX.hrA / DHX.accT * 0.1; DHX.acc = 0; DHX.hrA = 0; DHX.accT = 0; }
-  DHX.gotT -= dt; if (DHX.gotT <= 0 && DHX.gotA > 0) { DHX.gotT = 0.3; dhText(DHX.gotX + rand(-8, 8), DHX.gotY - 18, '+' + dhFmt(DHX.gotA), '#e0f2fe', 15, 0.9); DHX.gotA = 0; }
-  DHX.shopT -= dt; if (DHX.shopT <= 0 && !DHX.bot) { DHX.shopT = 0.2; dhShopUpdate(); }
-  DHX.saveT -= dt; if (DHX.saveT <= 0 && !DHX.bot) { DHX.saveT = 10; dhSave(); }
-  DHX.arrT -= dt; if (DHX.arrT <= 0) { DHX.arrT = 0.5; const pl = DHX.pl; DHX.arrow = null;
-    if (!DHS.boss && !DHS.done && dhProg() > 0.6 && !dhNearIce(pl.x, pl.y, 260)) { let bd = 1e9; for (let j = 2; j < DH_MH; j += 6) for (let i = 2; i < DH_MW; i += 6) if (DH_HP[j * DH_MW + i] > 0) { const x = i * 2 + 1, y = j * 2 + 1, d = (x - pl.x) ** 2 + (y - pl.y) ** 2; if (d < bd) { bd = d; DHX.arrow = [x, y]; } } } }
-  dhRemask(false);
-}
-function dhFreeMob(k, ty, x, y, a) {
-  DHS.freed |= 1 << k; const bonus = Math.max(50, DHX.rate * 12); DHS.gotas += bonus;
-  DHX.mobs.push({ ty, x, y, a, t: 0, vx: 0, vy: 0, r: ETYPES[ty].r * 1.25 });
-  dhIceBreak(x, y); dhSteam(x, y, 3); dhRing(x, y, 14, 70, 0.6, '#ffffff', 3); dhSnd('free');
-  dhText(x, y - 40, '+' + dhFmt(bonus), '#fde68a', 20, 1.6); dhToast(`¡Un ${ETYPES[ty].name.toLowerCase()} ha despertado!`, `+${dhFmt(bonus)} gotas`, '#fde68a');
-}
-function dhFxTick(dt) {
-  for (const D of DHX.dl) { D.t -= dt; if (D.t <= 0) { dhPillar(D.x, D.y); if (D.h) dhHelperHit(D.h, D.x, D.y, 26, D.dm); } } DHX.dl = DHX.dl.filter(D => D.t > 0);
-  DHX.shake = Math.max(0, DHX.shake - dt * 30); DHX.flash = Math.max(0, DHX.flash - dt * 2.2);
-  for (const p of DHX.parts) { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; const dr = Math.exp(-p.drag * dt); p.vx *= dr; p.vy *= dr; if (p.grav) p.vy += p.grav * dt; if (p.rot !== undefined) p.rot += dt * 6; }
-  DHX.parts = DHX.parts.filter(p => p.l > 0);
-  for (const T of DHX.texts) { T.l -= dt; T.y -= dt * 34; } DHX.texts = DHX.texts.filter(T => T.l > 0);
-  for (const R of DHX.rings) R.l -= dt; DHX.rings = DHX.rings.filter(R => R.l > 0);
-  for (const S of DHX.sl) S.t += dt; DHX.sl = DHX.sl.filter(S => S.t < S.T);
-  for (const R of DHX.runes) { R.t += dt; if (R.t > 0.5 && R.t < 1.3 && Math.random() < dt * 30) { const a = rand(0, TAU); dhP(R.x + Math.cos(a) * 46, R.y + Math.sin(a) * 30, 0, rand(-90, -40), 0.5, 8, 2, Math.random() < 0.5 ? '255,70,40' : '255,170,60', true, { drag: 1 }); } if (R.t > 0.5 && !R.st) { R.st = 1; dhSteam(R.x, R.y, 3); if (R.h) dhHelperHit(R.h, R.x, R.y, 50, R.dm); } }
-  DHX.runes = DHX.runes.filter(R => R.t < R.T);
-  for (const T of DHX.toasts) T.l -= dt; DHX.toasts = DHX.toasts.filter(T => T.l > 0);
-  for (const C of DHX.cracks) C.l -= dt; DHX.cracks = DHX.cracks.filter(C => C.l > 0 && dhIceAt(C.x, C.y));
-  for (const S of DHX.shots) { S.t += dt; const k = Math.min(1, S.t / S.T), x = S.x0 + (S.x1 - S.x0) * k, y = S.y0 + (S.y1 - S.y0) * k - Math.sin(k * Math.PI) * 60;
-    if (S.kind === 'fire') dhP(x, y, rand(-10, 10), rand(-10, 10), 0.3, 7, 2, '255,150,40', true, { drag: 2 }); else dhP(x, y, 0, 0, 0.3, 6, 1, '180,230,255', true);
-    if (k >= 1) { S.done = 1; if (S.kind === 'fire') { dhFire(S.x1, S.y1, dhFew() ? 4 : 9, 120, '255,150,40', 11); dhRing(S.x1, S.y1, 6, 40, 0.3, '#fdba74', 3); dhSteam(S.x1, S.y1, 2); if (S.h) dhHelperHit(S.h, S.x1, S.y1, S.r, S.dm); }
-      else if (S.h) { S.h.ice = 12; S.h.cube = 4; dhRing(S.x1, S.y1, 8, 60, 0.4, '#bae6fd', 4); dhText(S.x1, S.y1 - 40, '¡Congelado!', '#bae6fd', 15, 1.2); } } }
-  DHX.shots = DHX.shots.filter(S => !S.done);
-  for (const B of DHX.beams) { B.t += dt; const h = B.h; if (B.t > B.ch && B.t < B.T) { const k = Math.random(); dhP(h.tx + rand(-20, 20), h.ty + rand(-20, 20), rand(-60, 60), rand(-60, 60), 0.35, 10, 3, B.kind === 'atomic' ? '120,200,255' : '255,240,140', true, { drag: 3 }); if (k < dt * 8) dhSteam(h.tx, h.ty, 2); DHX.shake = Math.max(DHX.shake, B.kind === 'atomic' ? 2 : 1.2); if (!B.snd) { B.snd = 1; dhSnd('beam'); }
-      B.tick -= dt; if (B.tick <= 0) { B.tick = 0.15; const ux = Math.cos(h.a), uy = Math.sin(h.a); for (let s = 30; s <= B.L; s += B.w) dhHelperHit(h, h.x + ux * s, h.y + uy * s, B.w, B.dm); } } }
-  DHX.beams = DHX.beams.filter(B => B.t < B.T && DHX.hs.includes(B.h) && !(B.h.ice > 0));
-  for (const M of DHX.mobs) { M.t += dt; if (M.t > 1.1) { if (!M.vx) { const a = rand(0, TAU); M.vx = Math.cos(a) * 150; M.vy = Math.sin(a) * 150; M.a = a; } const ox = M.x, oy = M.y; dhMove(M, M.vx * dt, M.vy * dt, M.r * 0.6); if (Math.hypot(M.x - ox, M.y - oy) < 0.5) { const a = M.a + rand(1.5, 4.7); M.vx = Math.cos(a) * 150; M.vy = Math.sin(a) * 150; M.a = a; } } }
-  DHX.mobs = DHX.mobs.filter(M => M.t < 8);
-}
-
-// ---------------------------------------------------------------- dibujo
-function dhUpIcon(g, id, x, y) {   // iconos de las mejoras
-  g.save(); g.translate(x, y); g.lineJoin = 'round'; g.lineCap = 'round';
-  // bloque de hielo de fondo
-  g.fillStyle = '#bfe6fb'; g.beginPath(); g.moveTo(-13, -4); g.lineTo(-3, -13); g.lineTo(12, -8); g.lineTo(13, 8); g.lineTo(2, 14); g.lineTo(-12, 9); g.closePath(); g.fill(); g.strokeStyle = '#2b6aa0'; g.lineWidth = 1.5; g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(-13, -4); g.lineTo(-3, -13); g.lineTo(0, -4); g.closePath(); g.fill();
-  if (id === 'fuerza') { g.strokeStyle = '#1e3a5f'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-2, -12); g.lineTo(1, -3); g.lineTo(-4, 3); g.lineTo(0, 13); g.moveTo(1, -3); g.lineTo(9, 1); g.stroke();
-    g.rotate(-0.7); g.fillStyle = '#7c4a1e'; g.fillRect(-2, -2, 4, 18); g.fillStyle = '#94a3b8'; g.beginPath(); g.roundRect(-9, -9, 18, 9, 2); g.fill(); g.strokeStyle = '#334155'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-7, -8, 14, 2.5); }
-  else if (id === 'area') { for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(255,255,255,${0.95 - k * 0.25})`; g.lineWidth = 2.2 - k * 0.4; g.beginPath(); g.arc(0, 0, 4 + k * 5, 0, TAU); g.stroke(); } for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.3; g.fillStyle = '#e0f2fe'; g.save(); g.translate(Math.cos(a) * 16, Math.sin(a) * 16); g.rotate(a); g.fillRect(-2, -1.5, 4, 3); g.restore(); } }
-  else { g.fillStyle = '#fde047'; g.strokeStyle = '#92400e'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(3, -15); g.lineTo(-7, 2); g.lineTo(0, 2); g.lineTo(-4, 15); g.lineTo(8, -3); g.lineTo(1, -3); g.closePath(); g.fill(); g.stroke(); }
-  g.restore();
-}
-function dhRender() {
-  const c = mainCtx; c.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0); ctx = c;
-  const k = DHX.k, sh = OPT.shake ? DHX.shake : 0, t = DHX.t, pl = DHX.pl;
-  c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
-  c.save(); c.beginPath(); c.rect(DHX.ax, DHX.ay, DHX.aw, DHX.ah); c.clip();
-  c.translate(DHX.ax - DHX.cx * k + (sh ? rand(-sh, sh) : 0), DHX.ay - DHX.cy * k + (sh ? rand(-sh, sh) : 0)); c.scale(k, k);
-  // solo la parte que se ve
-  const vx = Math.max(0, Math.floor(DHX.cx)), vy = Math.max(0, Math.floor(DHX.cy)), vw = Math.min(DHW - vx, Math.ceil(DHX.aw / k) + 2), vh = Math.min(DHH - vy, Math.ceil(DHX.ah / k) + 2);
-  const big = (img) => c.drawImage(img, vx, vy, vw, vh, vx, vy, vw, vh), half = (img, ox, oy) => c.drawImage(img, vx / 2, vy / 2, vw / 2, vh / 2, vx + ox, vy + oy, vw, vh);
-  big(DH_MEADOW);
-  c.globalAlpha = 0.5; half(DH_WET, 0, 0); c.globalAlpha = 1;
-  if (DHS.done) dhSpring(c, t);
-  for (const M of DHX.mobs) dhMobDraw(c, M, t);
-  c.globalAlpha = 0.38; half(DH_SILB, 5, 9); c.globalAlpha = 0.9; half(DH_SILW, -1.5, -2.5); c.globalAlpha = 1;
-  big(DH_CUT);
-  for (const C of DHX.cracks) dhCrackDraw(c, C);
-  // castillo (y el Rey Hielo)
-  if (!DHS.done) { const B = DHX.boss, shk = B && B.intro > 0 ? rand(-3, 3) : 0; c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - 170 + shk, DH_CASTLE.y - 120); if (DHX.win && !DHX.win.shatter) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, DHX.win.t / 1.4) * 0.8; c.drawImage(dhGlow('190,230,255'), DH_CASTLE.x - 220, DH_CASTLE.y - 160, 440, 320); c.restore(); } }
-  // en el suelo: runas del Demonio y avisos de las púas del Rey Hielo
-  for (const R of DHX.runes) dhRuneDraw(c, R);
-  for (const K of DHX.spk) dhSpikeDraw(c, K, t);
-  // ayudantes y tú
-  for (const h of DHX.hs) dhHelperDraw(c, h, t);
-  dhPlayerDraw(c, pl, t);
-  for (const S of DHX.sl) dhSlashDraw(c, S);
-  for (const b of DHX.bul) dhBulletDraw(c, b);
-  for (const B of DHX.beams) dhBeamDraw(c, B, t);
-  for (const S of DHX.shards) dhShardDraw(c, S);
-  if (DHX.boss) dhBossDraw(c, DHX.boss, t);
-  // partículas
-  for (const p of DHX.parts) { const k2 = p.l / p.L, r = p.r1 + (p.r - p.r1) * k2;
-    if (p.x < vx - 40 || p.y < vy - 40 || p.x > vx + vw + 40 || p.y > vy + vh + 40) continue;
-    if (p.solid) { c.globalAlpha = Math.min(1, k2 * 2); c.fillStyle = p.solid; c.save(); c.translate(p.x, p.y); c.rotate(p.rot || 0); c.fillRect(-r / 2, -r / 2, r, r * 0.7); c.restore(); continue; }
-    if (p.c === 'steam') { c.globalAlpha = k2 * 0.42; c.drawImage(dhGlow('240,248,255'), p.x - r, p.y - r, r * 2, r * 2); continue; }
-    if (p.c === 'smoke') { c.globalAlpha = k2 * 0.5; c.drawImage(dhGlow('70,60,60'), p.x - r, p.y - r, r * 2, r * 2); continue; }
-    if (p.add) c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, k2 * 1.6); c.drawImage(dhGlow(p.c), p.x - r, p.y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over'; }
-  c.globalAlpha = 1;
-  for (const R of DHX.rings) { const k2 = 1 - R.l / R.L, r = R.r0 + (R.r1 - R.r0) * (1 - (1 - k2) * (1 - k2)); c.globalAlpha = (1 - k2) * 0.9; c.strokeStyle = R.c; c.lineWidth = R.w * (1 - k2 * 0.5); c.beginPath(); c.arc(R.x, R.y, r, 0, TAU); c.stroke(); }
-  c.globalAlpha = 1;
-  // flecha hacia el hielo que queda
-  if (DHX.arrow && !DHS.boss) { const a = Math.atan2(DHX.arrow[1] - pl.y, DHX.arrow[0] - pl.x), r = 46 + Math.sin(t * 6) * 4; c.save(); c.translate(pl.x + Math.cos(a) * r, pl.y + Math.sin(a) * r); c.rotate(a); c.fillStyle = '#e0f2fe'; c.strokeStyle = '#0c2236'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -9); c.lineTo(-2, 0); c.lineTo(-6, 9); c.closePath(); c.stroke(); c.fill(); c.restore(); }
-  // números que flotan
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  for (const T of DHX.texts) { const k2 = T.l / T.L; c.globalAlpha = Math.min(1, k2 * 2.5); c.font = `800 ${T.z / Math.max(0.6, k)}px Segoe UI, sans-serif`; c.lineWidth = 4 / Math.max(0.6, k); c.strokeStyle = 'rgba(8,20,35,.8)'; c.strokeText(T.s, T.x, T.y); c.fillStyle = T.c; c.fillText(T.s, T.x, T.y); }
-  c.globalAlpha = 1;
-  // mira en el ratón
-  if (DHX.over && !MOBILE && !(DHX.boss && DHX.boss.intro > 0)) { const [wx, wy] = dhToWorld(DHX.mx, DHX.my), ch = dhChar(); c.strokeStyle = DHX.mdown ? '#ffffff' : 'rgba(224,242,254,.8)'; c.lineWidth = 2 / k; c.beginPath(); c.arc(wx, wy, 8 / k, 0, TAU); c.stroke(); c.beginPath(); for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; c.moveTo(wx + Math.cos(a) * 11 / k, wy + Math.sin(a) * 11 / k); c.lineTo(wx + Math.cos(a) * 16 / k, wy + Math.sin(a) * 16 / k); } c.stroke();
-    if (dhMelee(ch)) { c.globalAlpha = 0.16; c.fillStyle = '#e0f2fe'; c.beginPath(); c.moveTo(pl.x, pl.y); c.arc(pl.x, pl.y, 62 * dhArea(), pl.a - 0.95, pl.a + 0.95); c.closePath(); c.fill(); c.globalAlpha = 1; } }
-  c.restore();
-  if (DHX.flash > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(0.8, DHX.flash)})`; c.fillRect(DHX.ax, DHX.ay, DHX.aw, DHX.ah); }
-  dhHud(c);
-  cv.style.cursor = DHX.over && !MOBILE ? 'none' : '';
-}
-function dhPlayerDraw(c, pl, t) {
-  const ch = dhChar(), kj = ch.id === 'kaiju', m = dhMelee(ch), sw = pl.sw > 0 ? 1 - pl.sw / 0.2 : 0;
-  const a = m && pl.sw > 0 ? pl.swA + (sw - 0.5) * 1.1 * (DHS.hits % 2 ? 1 : -1) : pl.a, lx = m && pl.sw > 0 ? Math.cos(pl.swA) * Math.sin(sw * Math.PI) * 5 : -Math.cos(pl.a) * pl.rec * 3, ly = m && pl.sw > 0 ? Math.sin(pl.swA) * Math.sin(sw * Math.PI) * 5 : -Math.sin(pl.a) * pl.rec * 3;
-  if (dhIsFire(ch) && !dhFew() && Math.random() < 0.25) dhP(pl.x + rand(-12, 12), pl.y + rand(-12, 12), 0, rand(-40, -20), 0.4, 5, 2, '255,150,40', true, { drag: 1 });
-  drawAvatar(ch, pl.x + lx, pl.y + ly, a, { t, scale: kj ? 0.62 : 1, big: !kj, moving: !!pl.walk });
-  if (pl.frz > 0) { const r = 28; c.save(); c.globalAlpha = 0.85; const g2 = c.createLinearGradient(pl.x - r, pl.y - r, pl.x + r, pl.y + r); g2.addColorStop(0, 'rgba(240,250,255,.85)'); g2.addColorStop(1, 'rgba(120,190,240,.7)'); c.fillStyle = g2; c.beginPath(); c.roundRect(pl.x - r, pl.y - r, r * 2, r * 2, 6); c.fill(); c.strokeStyle = '#2b6aa0'; c.lineWidth = 2; c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.moveTo(pl.x - r + 6, pl.y - r + 14); c.lineTo(pl.x - r + 14, pl.y - r + 6); c.stroke(); c.restore(); }
-}
-function dhCrackDraw(c, C) {   // grietas blancas en el hielo que ha aguantado el golpe
-  const rn = dhRng(C.s + 7), k = C.l / C.L, gr = Math.min(1, (1 - k) * 10); c.save(); c.globalAlpha = Math.min(1, k * 4); c.lineJoin = 'round'; c.lineCap = 'round';
-  for (let q = 0; q < 6; q++) { let a = q * TAU / 6 + rn() * 0.8, x = C.x, y = C.y; const pts = [[x, y]], L = C.r * (0.5 + rn() * 0.5) * gr; for (let s = 0; s < 4; s++) { a += rn() * 0.9 - 0.45; x += Math.cos(a) * L / 4; y += Math.sin(a) * L / 4; pts.push([x, y]); }
-    for (const [w, col, o] of [[4.5, 'rgba(20,60,110,.6)', 1.2], [2.4, 'rgba(255,255,255,.95)', 0]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px + o, py + o) : c.moveTo(px + o, py + o)); c.stroke(); } }
-  c.restore();
-}
-function dhSlashDraw(c, S) {   // tajo en abanico: barre de un lado a otro y se apaga
-  const k = S.t / S.T, e = 1 - (1 - k) * (1 - k), s1 = -S.half + e * S.half * 2.2, s0 = Math.max(-S.half, s1 - 1.3), a0 = S.dir > 0 ? s0 : -s1, a1 = S.dir > 0 ? Math.min(S.half, s1) : -s0, al = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4, rgb = S.fire ? '255,150,40' : dhRgb(S.col);
-  if (a1 <= a0) return; c.save(); c.translate(S.x, S.y); c.rotate(S.a); c.globalCompositeOperation = 'lighter';
-  for (const [r0, r1, col, aa] of [[S.r * 0.35, S.r * 1.02, `rgba(${rgb},.35)`, 1], [S.r * 0.62, S.r * 0.98, `rgba(${rgb},.75)`, 1], [S.r * 0.82, S.r * 0.95, 'rgba(255,255,255,.9)', 1]]) {
-    c.globalAlpha = al * aa; c.fillStyle = col; c.beginPath(); c.arc(0, 0, r1, a0, a1); c.arc(0, 0, r0, a1, a0, true); c.closePath(); c.fill(); }
-  c.restore();
-  if (S.fire && k < 0.5 && Math.random() < 0.7) { const b = S.a + (S.dir > 0 ? s1 : -s1); dhP(S.x + Math.cos(b) * S.r * 0.85, S.y + Math.sin(b) * S.r * 0.85, Math.cos(b) * 40, Math.sin(b) * 40 - 20, 0.35, 9, 3, Math.random() < 0.3 ? '255,240,170' : '255,120,30', true, { drag: 2 }); }
-}
-function dhBulletDraw(c, b) {
-  const a = Math.atan2(b.vy, b.vx), L = Math.min(b.d, 34); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-  c.strokeStyle = `rgba(${b.rgb},.45)`; c.lineWidth = b.sz * 1.6; c.beginPath(); c.moveTo(b.x - Math.cos(a) * L, b.y - Math.sin(a) * L); c.lineTo(b.x, b.y); c.stroke();
-  c.drawImage(dhGlow(b.fire ? '255,150,40' : b.rgb), b.x - b.sz * 2.6, b.y - b.sz * 2.6, b.sz * 5.2, b.sz * 5.2);
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, b.sz * 0.55, 0, TAU); c.fill(); c.restore();
-}
-function dhShardDraw(c, S) {
-  c.save(); c.translate(S.x, S.y); c.rotate(S.a); c.drawImage(dhGlow('150,210,255'), -18, -18, 36, 36);
-  c.fillStyle = '#e0f6ff'; c.strokeStyle = '#2b6aa0'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(13, 0); c.lineTo(-8, -5); c.lineTo(-12, 0); c.lineTo(-8, 5); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(11, -0.5); c.lineTo(-6, -3); c.lineTo(-6, -0.5); c.fill(); c.restore();
-}
-function dhSpikeDraw(c, K, t) {
-  const k = Math.min(1, K.t / K.T);
-  if (!K.done) { c.save(); c.globalAlpha = 0.3 + k * 0.5; c.fillStyle = 'rgba(147,197,253,.25)'; c.beginPath(); c.arc(K.x, K.y, K.r, 0, TAU); c.fill(); c.strokeStyle = '#e0f2fe'; c.lineWidth = 2.5; c.setLineDash([6, 5]); c.lineDashOffset = -t * 30; c.beginPath(); c.arc(K.x, K.y, K.r, 0, TAU); c.stroke(); c.setLineDash([]);
-    c.fillStyle = 'rgba(224,242,254,.5)'; c.beginPath(); c.arc(K.x, K.y, K.r * k, 0, TAU); c.fill(); c.restore(); return; }
-  const e = Math.min(1, (K.t - K.T) / 0.08), f = Math.max(0, 1 - (K.t - K.T - 0.3) / 0.3); c.save(); c.globalAlpha = f;
-  for (let q = 0; q < 7; q++) { const a = q * TAU / 7 + K.x, r = (q % 2 ? 0.45 : 0.75) * K.r, px = K.x + Math.cos(a) * r * 0.5, py = K.y + Math.sin(a) * r * 0.5, L = (14 + (q % 3) * 6) * e;
-    c.fillStyle = 'rgba(20,60,110,.35)'; c.beginPath(); c.moveTo(px - 5, py + 3); c.lineTo(px + Math.cos(a) * L + 4, py + Math.sin(a) * L + 6); c.lineTo(px + 5, py + 3); c.fill();
-    c.fillStyle = '#e0f6ff'; c.strokeStyle = '#2b6aa0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(px - 5, py); c.lineTo(px + Math.cos(a) * L, py + Math.sin(a) * L - L * 0.6); c.lineTo(px + 5, py); c.closePath(); c.fill(); c.stroke(); }
-  c.restore();
-}
-function dhSpring(c, t) {   // al acabar: flores que se mecen y mariposas
-  const rn = dhRng(91); c.save();
-  for (let i = 0; i < 70; i++) { const x = rn() * DHW, y = rn() * DHH, col = ['#f9a8d4', '#fde047', '#ffffff', '#c4b5fd', '#fb7185'][i % 5], s = 0.8 + rn() * 0.6 + Math.sin(t * 2 + i) * 0.08; if (Math.hypot(x - DH_CASTLE.x, (y - DH_CASTLE.y) * 1.2) < 170) continue;
-    c.fillStyle = col; for (let q = 0; q < 5; q++) { c.beginPath(); c.arc(x + Math.cos(q * 1.26) * 3.5 * s, y + Math.sin(q * 1.26) * 3.5 * s, 2.6 * s, 0, TAU); c.fill(); } c.fillStyle = '#f59e0b'; c.beginPath(); c.arc(x, y, 1.8 * s, 0, TAU); c.fill(); }
-  for (let i = 0; i < 6; i++) { const x = (rn() * DHW + t * 30 * (i % 2 ? 1 : -1) + 2 * DHW) % DHW, y = rn() * DHH + Math.sin(t * 1.5 + i) * 30, f = Math.abs(Math.sin(t * 12 + i)); c.fillStyle = ['#fde047', '#f0abfc', '#93c5fd'][i % 3]; for (const sg of [-1, 1]) { c.beginPath(); c.ellipse(x + sg * 4 * f, y, 4 * f + 1, 5, sg * 0.4, 0, TAU); c.fill(); } c.fillStyle = '#1f2937'; c.fillRect(x - 0.8, y - 4, 1.6, 8); }
-  c.restore();
-}
-function dhMobDraw(c, M, t) {   // mob recién descongelado: tirita y sale corriendo
-  c.save(); c.globalAlpha = clamp(8 - M.t, 0, 1);
-  const sp = enemySprite(M.ty, M.r, false), shiver = M.t < 1.1 ? Math.sin(t * 60) * 1.6 : 0, bob = M.t >= 1.1 ? Math.sin(t * 16) * 0.06 : 0;
-  c.drawImage(SHADOW, M.x - M.r * 0.75, M.y + M.r * 0.35, M.r * 2.2, M.r);
-  c.save(); c.translate(M.x + shiver, M.y); c.rotate(M.a); c.scale(1 + bob, 1 - bob); c.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); c.restore();
-  if (M.t < 1.1) { c.save(); c.globalAlpha = 1 - M.t / 1.1; c.fillStyle = 'rgba(190,230,255,.5)'; c.beginPath(); c.arc(M.x, M.y, M.r * 1.3, 0, TAU); c.fill(); c.restore(); c.fillStyle = '#bae6fd'; c.font = '800 14px Segoe UI, sans-serif'; c.textAlign = 'center'; c.fillText('brrr…', M.x, M.y - M.r - 12); }
-  else { c.fillStyle = '#fde68a'; c.font = '800 16px Segoe UI, sans-serif'; c.textAlign = 'center'; if (M.t < 2.4) c.fillText('¡!', M.x, M.y - M.r - 10); }
-  c.restore();
-}
-function dhHelperDraw(c, h, t) {
-  const H = DH_HELP[h.i], ch = charById(H.id), kj = H.id === 'kaiju', sc = kj ? 0.62 : 1.15, spin = H.fx === 'spin' && h.act > 0;
-  const pop = h.pop > 0 ? 1 + Math.sin(h.pop * Math.PI) * 0.35 : 1;
-  if (spin) { c.save(); c.globalCompositeOperation = 'lighter'; for (let q = 0; q < 3; q++) { const a0 = t * 14 + q * 2.1; c.strokeStyle = q === 1 ? 'rgba(255,240,170,.85)' : 'rgba(255,120,30,.75)'; c.lineWidth = 6 - q; c.beginPath(); c.arc(h.x, h.y, 30 + q * 7, a0, a0 + 2.2); c.stroke(); } c.drawImage(dhGlow('255,140,40'), h.x - 60, h.y - 60, 120, 120); c.restore(); if (Math.random() < 0.5) { const a = rand(0, TAU); dhP(h.x + Math.cos(a) * 34, h.y + Math.sin(a) * 34, -Math.sin(a) * 160, Math.cos(a) * 160, 0.35, 7, 2, '255,150,40', true, { drag: 3 }); } if (Math.random() < 0.1) dhSteam(h.tx, h.ty, 1); }
-  if (H.fx === 'atomic' && h.act > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 + Math.sin(t * 20) * 0.2; c.drawImage(dhGlow('90,180,255'), h.x - 90, h.y - 90, 180, 180); c.restore(); }
-  if (H.fx === 'beam' && h.act > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + Math.sin(t * 25) * 0.2; c.drawImage(dhGlow('255,230,90'), h.x - 60, h.y - 60, 120, 120); c.restore(); }
-  c.save(); c.translate(h.x, h.y); c.scale(pop, pop); c.translate(-h.x, -h.y);
-  drawAvatar(ch, h.x, h.y, spin ? t * 16 : h.a, { t, scale: sc, moving: !!h.walk });
-  c.restore();
-  if (H.fx === 'boom' && Math.random() < 0.15) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; for (const sg of [-1, 1]) { const a = h.a + sg * 0.6; c.drawImage(dhGlow('255,170,60'), h.x + Math.cos(a) * 18 - 10, h.y + Math.sin(a) * 18 - 10, 20, 20); } c.restore(); }
-  if (h.ice > 0) {   // cubo de hielo del Rey Hielo
-    const r = kj ? 46 : 26; c.save(); c.globalAlpha = 0.85; const g2 = c.createLinearGradient(h.x - r, h.y - r, h.x + r, h.y + r); g2.addColorStop(0, 'rgba(240,250,255,.85)'); g2.addColorStop(1, 'rgba(120,190,240,.7)'); c.fillStyle = g2; c.beginPath(); c.roundRect(h.x - r, h.y - r, r * 2, r * 2, 6); c.fill(); c.strokeStyle = '#2b6aa0'; c.lineWidth = 2; c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(h.x - r + 6, h.y - r + 14); c.lineTo(h.x - r + 14, h.y - r + 6); c.stroke();
-    c.strokeStyle = 'rgba(30,80,130,.7)'; c.lineWidth = 1.5; for (let q = 0; q < 4 - h.cube; q++) { c.beginPath(); c.moveTo(h.x, h.y); c.lineTo(h.x + Math.cos(q * 1.7 + 0.4) * r, h.y + Math.sin(q * 1.7 + 0.4) * r); c.stroke(); }
-    c.restore(); c.fillStyle = '#e0f2fe'; c.font = '800 12px Segoe UI, sans-serif'; c.textAlign = 'center'; c.fillText('¡Rómpelo!', h.x, h.y - r - 8); }
-}
-function dhBeamDraw(c, B, t) {
-  const h = B.h, at = B.kind === 'atomic', mx = h.x + Math.cos(h.a) * (at ? 30 : 20), my = h.y + Math.sin(h.a) * (at ? 30 : 20), rgb = at ? '120,200,255' : '255,235,120';
-  c.save(); c.globalCompositeOperation = 'lighter';
-  if (B.t < B.ch) { const k = B.t / B.ch; c.globalAlpha = k; c.drawImage(dhGlow(rgb), mx - 26 * k - 8, my - 26 * k - 8, 52 * k + 16, 52 * k + 16); if (Math.random() < 0.6) { const a = rand(0, TAU); dhP(mx + Math.cos(a) * 40, my + Math.sin(a) * 40, -Math.cos(a) * 90, -Math.sin(a) * 90, 0.4, 4, 2, rgb, true, { drag: 0 }); } c.restore(); return; }
-  const k = Math.min(1, (B.t - B.ch) / 0.15) * Math.min(1, (B.T - B.t) / 0.3), ex = h.tx + Math.cos(h.a) * 90, ey = h.ty + Math.sin(h.a) * 90, w = (at ? 26 : 22) * k * (1 + Math.sin(t * 40) * 0.08);
-  c.lineCap = 'round'; for (const [ww, col] of [[w * 2.2, `rgba(${rgb},.25)`], [w, `rgba(${rgb},.75)`], [w * 0.42, 'rgba(255,255,255,.95)']]) { c.strokeStyle = col; c.lineWidth = ww; c.beginPath(); c.moveTo(mx, my); c.lineTo(ex, ey); c.stroke(); }
-  if (at) { c.strokeStyle = 'rgba(200,240,255,.8)'; c.lineWidth = 2; c.beginPath(); const L = Math.hypot(ex - mx, ey - my), nx = -(ey - my) / L, ny = (ex - mx) / L; for (let s = 0; s <= L; s += 8) { const o = Math.sin(s * 0.06 - t * 30) * w * 0.6, x = mx + (ex - mx) * s / L + nx * o, y = my + (ey - my) * s / L + ny * o; s ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
-  c.drawImage(dhGlow(rgb), mx - w * 1.5, my - w * 1.5, w * 3, w * 3); c.drawImage(dhGlow(rgb), h.tx - w * 3, h.ty - w * 3, w * 6, w * 6); c.drawImage(dhGlow('255,255,255'), h.tx - w, h.ty - w, w * 2, w * 2);
-  c.restore();
-}
-function dhRuneDraw(c, R) {
-  const k = R.t / R.T, a = Math.min(1, R.t / 0.3) * Math.min(1, (R.T - R.t) / 0.4), r = 50 * Math.min(1, R.t / 0.3);
-  c.save(); c.translate(R.x, R.y); c.scale(1, 0.62); c.globalAlpha = a;
-  c.globalCompositeOperation = 'lighter'; c.drawImage(dhGlow('255,50,30'), -r * 1.5, -r * 1.5, r * 3, r * 3);
-  c.strokeStyle = '#f87171'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.78, 0, TAU); c.stroke();
-  c.rotate(R.t * 2); c.beginPath(); for (let q = 0; q <= 5; q++) { const b = q * TAU * 2 / 5 - Math.PI / 2; q ? c.lineTo(Math.cos(b) * r * 0.78, Math.sin(b) * r * 0.78) : c.moveTo(Math.cos(b) * r * 0.78, Math.sin(b) * r * 0.78); } c.stroke();
-  c.restore(); void k;
-}
-function dhBossDraw(c, B, t) {
-  const rh = charById('reyhielo'), it = B.intro > 0 ? 1 - B.intro / 3.2 : 1, z = B.z || 0, sc = 2.3 * (0.4 + 0.6 * Math.min(1, it * 1.5)) * (1 - z * 0.7), fl = 22 + Math.sin(t * 2) * 6;
-  const x = B.intro > 0 ? DH_CASTLE.x : B.x, y = (B.intro > 0 ? DH_CASTLE.y - 10 - it * 60 : B.y) + z * 40;
-  c.save(); c.globalAlpha = 0.35 * (1 - z); c.fillStyle = '#0c2236'; c.beginPath(); c.ellipse(x + 10, y + fl + 30, 46 * sc / 2.3, 18 * sc / 2.3, 0, 0, TAU); c.fill(); c.restore();
-  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55 + B.fl * 0.4; c.drawImage(dhGlow('150,210,255'), x - 110 * sc / 2.3, y - fl - 110 * sc / 2.3, 220 * sc / 2.3, 220 * sc / 2.3);
-  for (let q = 0; q < 6; q++) { const a = t * 1.6 + q * TAU / 6, r2 = 70 * sc / 2.3; c.drawImage(dhGlow('200,240,255'), x + Math.cos(a) * r2 - 8, y - fl + Math.sin(a) * r2 * 0.6 - 8, 16, 16); } c.restore();
-  if (Math.random() < 0.3) dhP(x + rand(-40, 40), y - fl + rand(-30, 30), 0, 30, 0.8, 3, 1, '220,245,255', true, { drag: 0 });
-  c.save(); if (B.fl > 0.3) c.filter = 'brightness(1.8)'; c.translate(x, y - fl); c.rotate(z * 8); c.translate(-x, -(y - fl)); drawAvatar(rh, x, y - fl, Math.PI / 2 + Math.sin(t) * 0.4, { t, scale: sc, noShadow: true }); c.restore();
-}
-function dhHud(c) {
-  const sm = DHX.aw < 560, sc = sm ? 0.8 : 1; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  const panel = (x, y, w, h, r) => { c.fillStyle = 'rgba(10,16,28,.86)'; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.strokeStyle = 'rgba(148,197,235,.35)'; c.lineWidth = 1.5; c.stroke(); };
-  const txt = (s, x, y, size, col, a, w) => { c.font = `${w || 800} ${size}px Segoe UI, sans-serif`; c.textAlign = a || 'left'; c.fillStyle = col; c.fillText(s, x, y); };
-  c.save(); c.scale(sc, sc); const W = DHX.aw / sc, Hh = DHX.ah / sc, X = W / 2;
-  // gotas
-  const gx = 12, gy = 12; c.font = '800 24px Segoe UI, sans-serif'; const gw0 = c.measureText(dhFmt(DHS.gotas)).width; c.font = '600 12.5px Segoe UI, sans-serif'; const gw = Math.max(130, gw0, c.measureText(`+${dhFmt(DHX.rate)} por segundo`).width) + 66;
-  panel(gx, gy, gw, 62, 14); dhDropDraw(c, gx + 26, gy + 31, 1.5); txt(dhFmt(DHS.gotas), gx + 48, gy + 24, 24, '#e0f2fe'); txt(`+${dhFmt(DHX.rate)} por segundo`, gx + 48, gy + 47, 12.5, '#7dd3fc', 'left', 600);
-  // progreso o vida del Rey Hielo
-  const bw = Math.min(460, W - gw - 60), bx = Math.max(gx + gw + 30, X - bw / 2);
-  if (DHX.boss && DHX.boss.intro <= 0) { const B = DHX.boss, f = Math.max(0, B.hp / B.max); panel(bx - 16, 12, bw + 32, 62, 16); txt('EL REY HIELO', bx + bw / 2, 28, 13, '#bae6fd', 'center'); txt(`${dhFmt(Math.max(0, B.hp))} / ${dhFmt(B.max)}`, bx + bw / 2, 46, 16, '#fff', 'center');
-    c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(bx, 59, bw, 8, 4); c.fill(); const gr = c.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#60a5fa'); gr.addColorStop(1, '#e0f2fe'); c.fillStyle = gr; c.beginPath(); c.roundRect(bx, 59, Math.max(4, bw * f), 8, 4); c.fill(); }
-  else { const p = DHS.done ? 1 : dhProg(); panel(bx - 16, 12, bw + 32, 62, 16); txt('REINO HELADO DERRETIDO', bx + bw / 2, 28, 13, '#93c5fd', 'center'); txt(dhPct(p), bx + bw / 2, 47, 22, '#ffffff', 'center');
-    c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(bx, 61, bw, 7, 4); c.fill(); const gr = c.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#38bdf8'); gr.addColorStop(1, '#22c55e'); c.fillStyle = gr; c.beginPath(); c.roundRect(bx, 61, Math.max(4, bw * Math.min(1, p / DH_END)), 7, 4); c.fill(); }
-  // avisos
-  let ty = 92; if (!(DHX.boss && DHX.boss.intro > 0)) for (const T of DHX.toasts) { const k = T.l / T.L, a = Math.min(1, (1 - k) * 8, k * 4); c.globalAlpha = a; c.font = '800 15px Segoe UI, sans-serif'; const w = Math.max(c.measureText(T.t).width, (c.font = '600 12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34, yy = ty - (1 - Math.min(1, (1 - k) * 8)) * 12;
-    panel(X - w / 2, yy, w, T.sub ? 50 : 32, 12); c.strokeStyle = T.c; c.lineWidth = 2; c.stroke(); txt(T.t, X, yy + 17, 15, T.c, 'center'); if (T.sub) txt(T.sub, X, yy + 36, 12.5, '#cbd5e1', 'center', 600); ty += (T.sub ? 58 : 40); }
-  c.globalAlpha = 1;
-  // minimapa
-  if (!DHS.done) { const mw = sm ? 112 : 150, mh = mw * DHH / DHW, mx = 12, my = Hh - mh - 12; panel(mx - 5, my - 5, mw + 10, mh + 10, 9);
-    c.save(); c.beginPath(); c.roundRect(mx, my, mw, mh, 5); c.clip(); c.fillStyle = '#2f6a2a'; c.fillRect(mx, my, mw, mh); c.globalAlpha = 0.95; c.drawImage(DH_SILW, mx, my, mw, mh); c.globalAlpha = 1;
-    c.fillStyle = '#7dd3fc'; c.fillRect(mx + (DH_CASTLE.x - 150) / DHW * mw, my + (DH_CASTLE.y - 96) / DHH * mh, 300 / DHW * mw, 192 / DHH * mh);
-    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.strokeRect(mx + DHX.cx / DHW * mw, my + DHX.cy / DHH * mh, DHX.aw / DHX.k / DHW * mw, DHX.ah / DHX.k / DHH * mh);
-    for (const h of DHX.hs) { c.fillStyle = '#4ade80'; c.beginPath(); c.arc(mx + h.x / DHW * mw, my + h.y / DHH * mh, 2.2, 0, TAU); c.fill(); }
-    if (DHX.boss) { c.fillStyle = '#bae6fd'; c.beginPath(); c.arc(mx + DHX.boss.x / DHW * mw, my + DHX.boss.y / DHH * mh, 3.5, 0, TAU); c.fill(); }
-    const pl = DHX.pl; c.fillStyle = '#fde047'; c.strokeStyle = '#0c2236'; c.lineWidth = 1.5; c.beginPath(); c.arc(mx + pl.x / DHW * mw, my + pl.y / DHH * mh, 3.5, 0, TAU); c.fill(); c.stroke(); c.restore(); }
-  // al empezar
-  if (DHX.intro && !DHS.done) { const w = Math.min(560, W - 30), ch = dhChar(); panel(X - w / 2, Hh - 96, w, 74, 14); txt('El Rey Hielo ha congelado todo su reino. ¡Rómpelo!', X, Hh - 72, 16, '#f1f5f9', 'center');
-    txt(MOBILE ? 'Muévete con el dedo: tu personaje ataca solo al hielo cercano' : `WASD para moverte · ${dhMelee(ch) ? 'clic para golpear' : 'clic para disparar'} (o Espacio)`, X, Hh - 46, 13.5, '#93c5fd', 'center', 600); }
-  // presentación del jefe
-  if (DHX.boss && DHX.boss.intro > 0) { const it = 1 - DHX.boss.intro / 3.2, a = Math.min(1, it * 4, DHX.boss.intro * 2); c.globalAlpha = a; const my = Hh * 0.76; c.fillStyle = 'rgba(8,20,40,.55)'; c.fillRect(0, my - 70, W, 140);
-    c.font = `900 ${Math.min(64, W / 9)}px Segoe UI, sans-serif`; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = '#0c2236'; c.strokeText('EL REY HIELO', X, my - 12); const g2 = c.createLinearGradient(0, my - 50, 0, my + 20); g2.addColorStop(0, '#ffffff'); g2.addColorStop(1, '#7dd3fc'); c.fillStyle = g2; c.fillText('EL REY HIELO', X, my - 12);
-    txt('¡Ha salido de su castillo! Esquiva su hielo y dale fuerte', X, my + 40, 16, '#bae6fd', 'center', 700); c.globalAlpha = 1; }
-  c.restore();
-  // joystick del móvil
-  const J = DHX.joy; if (J) { c.save(); c.globalAlpha = 0.5; c.strokeStyle = '#e0f2fe'; c.lineWidth = 3; c.beginPath(); c.arc(J.x0, J.y0, 46, 0, TAU); c.stroke(); const dx = J.x - J.x0, dy = J.y - J.y0, d = Math.hypot(dx, dy), m = Math.min(d, 46); c.fillStyle = '#e0f2fe'; c.globalAlpha = 0.6; c.beginPath(); c.arc(J.x0 + (d ? dx / d * m : 0), J.y0 + (d ? dy / d * m : 0), 20, 0, TAU); c.fill(); c.restore(); }
-}
-function dhDropDraw(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); const gr = c.createLinearGradient(-6, -10, 6, 8); gr.addColorStop(0, '#e0f6ff'); gr.addColorStop(1, '#3b9ee0'); c.fillStyle = gr; c.beginPath(); c.moveTo(0, -10); c.bezierCurveTo(6, -2, 8, 3, 0, 8); c.bezierCurveTo(-8, 3, -6, -2, 0, -10); c.fill(); c.strokeStyle = '#1b4f80'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.ellipse(-2.5, 0, 1.6, 3, 0.3, 0, TAU); c.fill(); c.restore(); }
-
-// ---------------------------------------------------------------- estación de la base
+{ const b = $('dhBack'); if (b) b.addEventListener('click', dhLeave); }
 function dhStationDraw(x, y, t) {
   if (!DH_CASTLE_SPR) { DH_CASTLE_SPR = dhCv(340, 240); dhCastleDraw(DH_CASTLE_SPR.getContext('2d'), 170, 120); }
   const c = ctx; c.save();
@@ -858,7 +1019,7 @@ function dhStationDraw(x, y, t) {
   c.globalAlpha = 0.55; c.drawImage(DH_CASTLE_SPR, x - 62, y - 44, 124, 88); c.globalAlpha = 1;
   c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 62, y - 30); c.lineTo(x - 50, y - 40); c.stroke();
   c.strokeStyle = 'rgba(40,100,160,.6)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 30, y + 48); c.lineTo(x + 22, y + 26); c.lineTo(x + 34, y + 12); c.stroke();
-  if (DH_STP === null) { try { const s = JSON.parse(store('asedio_hielo') || 'null'); DH_STP = s && s.v === 2 ? (s.done ? 1 : s.pct || 0) : 0; } catch (e) { DH_STP = 0; } }
+  if (DH_STP === null) { try { const s = JSON.parse(store('asedio_hielo') || 'null'); DH_STP = s && s.v === 3 ? (s.done ? 1 : s.pct || 0) : 0; } catch (e) { DH_STP = 0; } }
   const p = DHS ? (DHS.done ? 1 : DHS.pct || 0) : DH_STP;
   // un martillo que pica el bloque una y otra vez, con trocitos de hielo
   const sw = Math.max(0, Math.sin(t * 3.2)), hit = Math.sin(t * 3.2) < 0 ? 0 : 1;
@@ -871,27 +1032,41 @@ function dhStationDraw(x, y, t) {
   return p;
 }
 
-// entrada mientras la escena está abierta: el juego no recibe nada
-function dhPt(e) { const t = e.touches ? e.touches[0] || e.changedTouches[0] : e; return [t.clientX / ZOOM, t.clientY / ZOOM]; }
-window.addEventListener('pointerdown', e => {
-  if (!DHX.on || e.target !== cv) return; e.stopPropagation(); if (e.button === 2) return; const [x, y] = dhPt(e); DHX.mx = x; DHX.my = y;
-  if (e.pointerType === 'mouse' && !MOBILE) { DHX.over = true; DHX.mdown = true; }
-  else if (!DHX.joy) DHX.joy = { id: e.pointerId, x0: x, y0: y, x, y };
-}, true);
-window.addEventListener('pointermove', e => {
-  if (!DHX.on) return; const [x, y] = dhPt(e);
-  if (DHX.joy && e.pointerId === DHX.joy.id) { DHX.joy.x = x; DHX.joy.y = y; return; }
-  if (e.pointerType === 'mouse') { DHX.mx = x; DHX.my = y; DHX.over = e.target === cv && !MOBILE; }
-}, true);
-for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (DHX.joy && e.pointerId === DHX.joy.id) DHX.joy = null; if (e.pointerType === 'mouse') DHX.mdown = false; }, true);
-window.addEventListener('blur', () => { DHX.mdown = false; DHX.joy = null; DHX.keys.clear(); });
-for (const ev of ['mousedown', 'touchstart', 'touchmove', 'touchend', 'contextmenu']) window.addEventListener(ev, e => { if (DHX.on && e.target === cv) { e.stopPropagation(); if (e.cancelable && ev !== 'mousedown') e.preventDefault(); } }, { capture: true, passive: false });
+
+// ---------------------------------------------------------------- teclas propias del modo (antes que las del juego)
+function dhMash() { if (DHX.frz <= 0 || !me) return; DHX.frz -= 0.3; dhChips(me.x, me.y, 3, undefined, 120); dhSnd('tink', 0.9); game.shake = Math.max(game.shake || 0, 2); if (DHX.frz <= 0) { DHX.frz = 0; dhIceBreakFx(me.x, me.y); } }
 window.addEventListener('keydown', e => {
-  if (!DHX.on) return; e.stopPropagation(); if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-  if (e.code === 'Escape') { if (dhCardOpen() && !DHS.done) dhCardClose(); else dhClose(); return; }
-  if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); }
-  if (!dhCardOpen()) DHX.keys.add(e.code);
+  if (!DHX.on) return;
+  if (e.code === 'DhAtk') { DHX.atk = true; dhMash(); e.stopImmediatePropagation(); return; }
+  if (e.code === 'DhShop') { document.body.classList.toggle('dh-drawer'); e.stopImmediatePropagation(); return; }
+  if (e.code === 'DhMenu' || e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (dhCardOpen()) { if (!DHS.done || DHX.win) dhCardClose(); } else if (document.body.classList.contains('dh-drawer')) document.body.classList.remove('dh-drawer'); else dhPause(); return; }
+  if (dhCardOpen()) { e.stopImmediatePropagation(); return; }
+  if (e.code === 'KeyE' || e.code === 'KeyV' || e.code === 'KeyG' || e.code === 'Tab') { e.stopImmediatePropagation(); e.preventDefault(); return; }   // sin base, mejoras de nivel ni fusión
+  if (DHX.frz > 0 && !e.repeat) dhMash();
 }, true);
-window.addEventListener('keyup', e => { if (!DHX.on) return; e.stopPropagation(); DHX.keys.delete(e.code); }, true);
+window.addEventListener('keyup', e => { if (!DHX.on) return; if (e.code === 'DhAtk') { DHX.atk = false; e.stopImmediatePropagation(); } else if (e.code === 'DhShop' || e.code === 'DhMenu') e.stopImmediatePropagation(); }, true);
+window.addEventListener('mousedown', e => { if (DHX.on && DHX.frz > 0 && e.target === cv) dhMash(); }, true);
 window.addEventListener('pagehide', () => { if (DHX.on) dhSave(); });
 document.addEventListener('visibilitychange', () => { if (DHX.on && document.hidden) dhSave(); });
+
+// bot de prueba (__asedio.dh.X.bot = 1): va al hielo más cercano, ataca, usa habilidades y compra lo más barato
+function dhBotTick(dt) {
+  const Q = me; if (!Q) return; if (dhCardOpen()) dhCardClose(); keys.clear(); DHX.frz = 0;
+  const B = DHX.boss; let tx, ty;
+  if (B && B.hp > 0 && B.intro <= 0) { tx = B.x; ty = B.y - 30; } else { DHX.botLook = (DHX.botLook || 0) - dt; let c = DHX.botC; if (!c || !c.alive || DHX.botLook <= 0) { DHX.botLook = 1.5; c = DHX.botC = dhBestIce(Q.x, Q.y, 900, 117 * dhStr() * 1.5, 150) || dhNearIce(Q.x, Q.y, 2600); } if (!c) { mouse.down = false; return; } tx = c.x; ty = c.y; }
+  const d = Math.hypot(tx - Q.x, ty - Q.y), reach = dhMelee(Q.c) ? 30 : 160;
+  // si no avanza, el hielo de delante le corta el paso: a por ese
+  if (!(B && B.hp > 0) && d > reach) { const mv = Math.hypot(Q.x - (DHX.botX || 0), Q.y - (DHX.botY || 0)); DHX.botS = mv < 1 ? (DHX.botS || 0) + dt : 0; if (DHX.botS > 0.8) { DHX.botS = 0; const c = dhNearIce(Q.x, Q.y, 160, q => ((q.x - Q.x) * (tx - Q.x) + (q.y - Q.y) * (ty - Q.y)) < 0) || dhNearIce(Q.x, Q.y, 160); if (c) { DHX.botC = c; DHX.botLook = 4; } } }
+  DHX.botX = Q.x; DHX.botY = Q.y;
+  mouse.x = mouse.rx = tx - cam.x; mouse.y = mouse.ry = ty - cam.y; mouse.down = d < reach + 160;
+  if (d > reach) { if (tx < Q.x - 6) keys.add('KeyA'); if (tx > Q.x + 6) keys.add('KeyD'); if (ty < Q.y - 6) keys.add('KeyW'); if (ty > Q.y + 6) keys.add('KeyS'); }
+  DHX.botT = (DHX.botT || 0) - dt;
+  if (DHX.botT <= 0) { DHX.botT = 1;
+    if (d < 260) for (const code of ['Space', 'KeyC']) { window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code })); window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code })); }
+    if (Q.ult >= 1 && d < 300) { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ', key: 'q' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyQ', key: 'q' })); }
+    for (let k = 0; k < 40; k++) { const opts = [];
+      DH_UPS.forEach((u, i) => { if (dhUp(u.id) < u.max) opts.push([dhUpCost(u) * (u.id === 'fuerza' ? 1 : 1.5), () => dhBuyUp(i)]); });
+      DH_HELP.forEach((h, i) => { if (isUnlocked(h.id) && (dhLv(i) > 0 || DHS.total >= h.c * 0.25 || i === 0)) opts.push([dhHelpCost(i, 1), () => { const q0 = DHX.qty; DHX.qty = 1; dhHire(i); DHX.qty = q0; }]); });
+      opts.sort((a, b) => a[0] - b[0]); if (!opts.length || opts[0][0] > DHS.gotas) break; opts[0][1](); }
+  }
+}

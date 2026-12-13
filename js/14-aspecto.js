@@ -2118,6 +2118,8 @@ function render() {
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
+  if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
+  else {
   drawGround(cx, cy);
   drawMapFloor(cx, cy);
   drawNewMapFloor(cx, cy);
@@ -2125,6 +2127,7 @@ function render() {
   drawAmbientGround(cx, cy);
   if (curBiome === 'base') { lbFloor(cx, cy); drawLobbyFloor(cx, cy); }
   drawProps(cx, cy);
+  }
   if (curBiome === 'laberinto') drawBackroomsLights(cx, cy);   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); lbAir(cx, cy); }
@@ -2256,6 +2259,7 @@ function render() {
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
   for (const e of enemies) drawEnemy(e, cx, cy);
+  if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
   for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy));
   for (const b of ebullets) {
@@ -2459,6 +2463,7 @@ function render() {
   lvOverlay();   // Forma verdadera de Lord Sonrisa (78-verity.js)
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
+  if (curBiome === 'helado') dhAir(cx, cy);   // efectos del Reino Helado (130-deshielo.js)
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
   ctx.textAlign = 'center';
   for (const t of texts) {
@@ -2824,8 +2829,9 @@ function drawHud() {
   }
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
+  const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
+  if (!dhm) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
-  const hx = 16, hy = 24;
   panel(hx - 6, hy - 6, 252, 66);
   bar(hx, hy, 240, 22, P.hp / P.maxHp, P.hp / P.maxHp < 0.3 ? '#ef4444' : '#22c55e');
   if (P.extraHp > 0) { ctx.fillStyle = 'rgba(163,230,53,.85)'; ctx.fillRect(hx + 2, hy + 2, 236 * Math.min(1, P.extraHp / P.maxHp), 6); }   // salud adicional (barra amarillo-verde encima)
@@ -2835,7 +2841,8 @@ function drawHud() {
   ctx.fillText(`Nivel ${P.level}`, hx, hy + 44);
   ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif';
   ctx.fillText(`${c.name} · ${c.weapon}`, hx + 64, hy + 44);
-  let by = hy + 70;
+  }
+  let by = dhm ? dhHudTop() : hy + 70;
   if (c.id === 'segador' || c.id === 'gloton') {   // almas del Segador / poder copiado del Glotón
     panel(hx - 6, by - 4, 252, 26);
     ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'left';
@@ -2954,7 +2961,7 @@ function drawHud() {
     }
   }
   ctx.textAlign = 'center';
-  if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else {
+  if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
   panel(VW / 2 - 130, 18, 260, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   ctx.fillText(fmtTime(game.t), VW / 2, 44);
@@ -3031,7 +3038,7 @@ function drawHud() {
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }
-  else if (game.mode && game.mode !== 'normal' && !game.lobby) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, 84); }
+  else if (game.mode && game.mode !== 'normal' && MODES[game.mode] && !game.lobby) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, 84); }
 }
 function drawWeaponBox() {
   const c = P.c, ax = VW - 20, ay = VH - 22;

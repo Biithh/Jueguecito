@@ -2440,3 +2440,18 @@ _(ninguna todavía)_
   - las motas sueltas se deshacen solas.
 - Pendiente: rondas de calidad con GIF de los efectos (primera versión); decidir si el modo da premios al juego principal.
 
+## Reino Helado v3: dentro del motor, con el kit entero del personaje (13-12-2026)
+- Pedido por el usuario: «que se puedan usar todas las habilidades del personaje, más secretos bajo el hielo, que no todos los ataques sean de fuego, x100 más satisfactorio de quitar cosas y que el personaje no ataque automático».
+- Hecho (`js/130-deshielo.js` rehecho otra vez; ganchos en `10-enemigos`, `11-bucle`, `13-mapas`, `14-aspecto`, `12-dibujo`, `01-nucleo`, `04-estado`, `05-base` y `15-online`):
+  - es una partida del motor (`game.mode = 'hielo'`, mapa `BIOMES.helado`): ataque, habilidad, C y ulti reales de tu personaje; la ulti se carga rompiendo hielo;
+  - cada personaje ataca con lo suyo (ya no es todo fuego); los de fuego rompen el doble;
+  - el hielo son trozos de Voronoi: al romperse saltan triángulos que rebotan, destello, brillos, gotas que vuelan al marcador, grieta que salta a los vecinos, combo con notas que suben y rótulos (¡Rompehielos!, ¡AVALANCHA!…), sonido de avalancha con muchos a la vez;
+  - 49 secretos (antes 12): 16 mobs congelados, 12 cofres, 8 pingüinos de Gunter (+10 % de gotas cada uno), 5 gemas (+25 % de fuerza), Finn y Jake (ayudantes gratis) y 6 páginas del diario del Rey Hielo;
+  - sin ataque automático: en el móvil hay botón ⚔ (mantener), tienda en cajón 🛒 y pausa ❚❚;
+  - jefe: Rey Hielo con carámbanos, púas que te congelan (pulsa para salir) y ayudantes congelados; al ganar, ola de deshielo y el castillo se derrumba.
+- Economía (bot que juega mejor que una persona, `dhBotTick`): Mago 11 min, Finn 15, Godzilla 15, Escopetera 23, Jonesy 26 hasta el final. Ajustes: Fuerza c0 3000 ×1,65; ayudantes ×10 de precio por escalón; límite `dhBudget` para kits de área.
+- Fallos encontrados con las simulaciones y arreglados: perder el foco abría la pausa normal en vez de la del modo; ayudantes que se quedaban empujando contra hielo (ahora rompen lo que les corta el paso); el jefe no acababa si lo remataba un ayudante; regalos de cofres que se sumaban al ritmo y se disparaban.
+- Rendimiento (sin GPU): hielo quieto 8 ms; atacando 17 ms; ulti de Godzilla + 4 ayudantes 26 ms (partida normal: 21 ms).
+- Puntos débiles: la duración varía según el kit (los de área siguen siendo los más rápidos); los secretos se intuyen con un destello pero no hay pista de cuáles faltan en el mapa; en el móvil el texto de ayuda inicial puede tapar algún aviso; no hay GIF comparado con el Rey Hielo de los efectos de rotura.
+- Pendiente: que el usuario lo pruebe; decidir si el modo da monedas o un logro al juego principal.
+

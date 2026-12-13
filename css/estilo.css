@@ -195,7 +195,25 @@
 @media (max-width:700px){#labPanel{width:220px;top:auto;bottom:150px;max-height:45vh}}
 
 /* ---------- modo incremental «Derretir el Reino Helado» (js/130-deshielo.js) */
-body.dh-on #touchUI{display:none!important}
+#tbAtk,#tbShop,#tbMenu{display:none!important}
+body.dh-on #tbUse,body.dh-on #tbPause,body.dh-on #tbLvl{display:none!important}
+body.dh-on #tbAtk{display:flex!important;width:96px;height:96px;right:calc(22px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));font-size:38px;border-color:rgba(125,211,252,.7);background:rgba(14,40,70,.6)}
+body.dh-on #tbAb{right:calc(30px + env(safe-area-inset-right));bottom:calc(136px + env(safe-area-inset-bottom));width:70px;height:70px;font-size:12px}
+body.dh-on #tbUlt{right:calc(132px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+body.dh-on #tbSec{right:calc(116px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom))}
+body.dh-on #tbShop,body.dh-on #tbMenu{display:flex!important;width:46px;height:46px;border-radius:12px;top:calc(10px + env(safe-area-inset-top));font-size:20px}
+body.dh-on #tbShop{right:calc(10px + env(safe-area-inset-right))}
+body.dh-on #tbMenu{right:calc(62px + env(safe-area-inset-right));font-size:15px}
+body.dh-mob #dhShop{display:none;width:min(320px,86vw);z-index:8;padding-top:10px}
+body.dh-mob.dh-drawer #dhShop{display:flex}
+body.dh-mob #dhCard{right:0}
+.dh-secs{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:10px;font-size:12.5px;color:#fde68a}
+.dh-sec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:3px 8px;color:#cbd5e1}
+.dh-sec.all{border-color:rgba(74,222,128,.6);color:#bbf7d0}
+.dh-paper{background:linear-gradient(180deg,#f8edd5,#ead7ae);border-color:#a16207;color:#3b2a12}
+.dh-paper h3{color:#7c2d12}
+.dh-paper .dh-p{color:#3b2a12}
+.dh-page{display:block;font-size:16px;line-height:1.55;font-family:Georgia,serif}
 #dhShop{position:fixed;top:0;right:0;bottom:0;width:330px;z-index:6;display:none;flex-direction:column;gap:6px;padding:12px 12px 16px;box-sizing:border-box;overflow-y:auto;
   background:linear-gradient(180deg,#0f1a2c,#0a111d);border-left:2px solid rgba(148,197,235,.25);color:#e2e8f0;font-family:Segoe UI,sans-serif;box-shadow:-10px 0 30px rgba(0,0,0,.4);
   animation:dhIn .35s ease-out}
@@ -244,7 +262,7 @@ body.dh-on #touchUI{display:none!important}
 .dh-big{font-size:24px;color:#e0f2fe}
 .dh-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media (max-width:900px){#dhShop{width:260px;padding:8px}#dhCard{right:260px}.dh-it canvas{width:36px;height:36px}.dh-tx b{font-size:13px}}
-@media (orientation:portrait) and (max-width:700px){#dhShop{top:auto;left:0;width:auto;height:42vh;border-left:0;border-top:2px solid rgba(148,197,235,.25);animation:none}#dhCard{right:0;bottom:42vh}}
+
 .dh-fire{font-size:11px;font-weight:800;color:#fdba74;background:rgba(249,115,22,.16);border:1px solid rgba(249,115,22,.5);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .dh-it.dh-me{border-color:rgba(253,224,71,.5);background:rgba(253,224,71,.07)}
 .dh-chg{font-style:normal;color:#fde68a;font-size:12px;border:1px solid rgba(253,224,71,.45);border-radius:7px;padding:2px 7px}
