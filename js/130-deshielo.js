@@ -653,7 +653,7 @@ function dhTick(dt) {
   if (DHX.bot) dhBotTick(dt);
   DHX.bud = Math.min(20, (DHX.bud === undefined ? 20 : DHX.bud) + dt * 3.5);
   if (document.body.classList.contains('dh-mob') !== !!MOBILE) { document.body.classList.toggle('dh-mob', !!MOBILE); resize(); }
-  DHX.t += dt; DHS.play += dt; if (DHX.intro > 0 && DHX.t > 14) DHX.intro = 0;
+  DHX.t += dt; DHS.play += dt; if (DHX.intro > 0 && (DHX.t > 14 || (DHX.t > 3 && DHX.combo >= 6))) DHX.intro = Math.max(0, Math.min(DHX.intro, 1) - dt * 2.5);   // la ayuda se va sola o en cuanto rompes en serie
   dhProxyTick(); DHX.syncT -= dt; if (DHX.syncT <= 0) { DHX.syncT = 0.12; dhSync(); }
   // efectos
   for (const p of DHX.parts) { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.max(0, 1 - p.drag * dt); p.vx *= k; p.vy *= k; p.l -= dt; if (p.rot !== undefined) p.rot += dt * 3; }
@@ -854,7 +854,7 @@ function dhHud() {   // centro y derecha
     if (B && B.hp > 0) { c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(mx + B.x * sx, my + B.y * sy, 4, 0, TAU); c.fill(); }
     c.fillStyle = '#fde047'; c.strokeStyle = '#000'; c.beginPath(); c.arc(mx + me.x * sx, my + me.y * sy, 3.5, 0, TAU); c.fill(); c.stroke(); }
   // controles al empezar (abajo, entre los recuadros de habilidad y munición)
-  if (DHX.intro > 0) { const a = clamp((14 - DHX.t) / 1.5, 0, 1) * clamp(DHX.t / 0.6, 0, 1), l1 = MOBILE ? 'Joystick: moverte · ⚔ (mantén): atacar' : 'WASD: moverte · Clic: atacar · Clic dcho.: habilidad', l2 = MOBILE ? 'Botones: habilidad, C y ulti · 🛒 tienda' : 'C: 2.ª habilidad · Q: ulti · Esc: pausa';
+  if (DHX.intro > 0) { const a = Math.min(DHX.intro, clamp(DHX.t / 0.6, 0, 1)), l1 = MOBILE ? 'Joystick: moverte · ⚔ (mantén): atacar' : 'WASD: moverte · Clic: atacar · Clic dcho.: habilidad', l2 = MOBILE ? 'Botones: habilidad, C y ulti · 🛒 tienda' : 'C: 2.ª habilidad · Q: ulti · Esc: pausa';
     c.globalAlpha = a; c.font = 'bold 14px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) + 36, yy = MOBILE ? 104 : VH - 82; panel(cxm - tw / 2, yy, tw, 62); c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(l1, cxm, yy + 22); c.fillText(l2, cxm, yy + 42); c.font = '11.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText('Rompe el hielo y busca lo que esconde', cxm, yy + 57); c.globalAlpha = 1; }
   if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(cxm, VH * 0.62); c.scale(s, s); c.strokeText('¡Pulsa para romper el hielo!', 0, 0); c.fillStyle = '#bae6fd'; c.fillText('¡Pulsa para romper el hielo!', 0, 0); c.restore(); }
   // gotas que vuelan al marcador
