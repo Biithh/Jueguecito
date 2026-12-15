@@ -361,6 +361,16 @@ function gzDraw(c, x, y, a, o) {
   const dors = s === 'shin' && Q && Q.gzDorsal > 0, L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = dors ? 1 : o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
   const tail = s === 'shin' ? gzNoodle(x, y, a, t, Q, true) : kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1, sh = GZ_SH[s];
   if (sh && sh.tk !== 1) for (const q of tail) { q.x = tail[0].x + (q.x - tail[0].x) * sh.tk; q.y = tail[0].y + (q.y - tail[0].y) * sh.tk; }   // Última: cola larga que barre
+  // Retratos: enroscar la cola en el marco sin alterar la trayectoria del combate.
+  if (o.curvedPortrait) {
+    const n = tail.length - 1, bend = s === 'shin' ? 3.9 : s === 'ult' ? 3.45 : 2.96;
+    for (let i = 1; i <= n; i++) {
+      const theta = a + Math.PI + bend * (i / n) ** 1.38;
+      const len = (s === 'shin' ? 61 : s === 'ult' ? 54 : 47) / n;
+      tail[i].x = tail[i-1].x + Math.cos(theta) * len;
+      tail[i].y = tail[i-1].y + Math.sin(theta) * len;
+    }
+  }
   // cola gruesa que se afina
   ctx.lineCap = 'round';
   for (let i = 0; i < tail.length - 1; i++) { const w = s === 'shin' ? Math.max(1.8, (form >= 3 ? 12 : 10) * 1.15 * (1 - i / tail.length)) : (sh ? sh.tail : form >= 3 ? 12 : 10) - i * (sh ? sh.tail * 0.08 : 0.8); ctx.strokeStyle = L.dark; ctx.lineWidth = w + 2.5; ctx.beginPath(); ctx.moveTo(tail[i].x, tail[i].y); ctx.lineTo(tail[i + 1].x, tail[i + 1].y); ctx.stroke(); ctx.strokeStyle = L.body; ctx.lineWidth = w; ctx.stroke(); }

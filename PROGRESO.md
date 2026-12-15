@@ -2476,3 +2476,8 @@ _(ninguna todavía)_
 - Se sube entera en `beta/` para que la pruebe (https://biithh.github.io/Jueguecito/beta/). Comprobado: sintaxis de todos los archivos; base, partida con habilidad, ulti y jefe; Reino Helado; base en móvil. Sin errores en consola.
 - Pendiente: que el usuario la pruebe y diga qué entra en la «2.0» del juego principal.
 - 15-12-2026, ronda 1 de correcciones de la beta: el usuario vio rediseños que no se parecían. Revisados los 138 personajes (original contra ChatGPT); 16 vuelven a su ficha original entera y 5 conservan la cara nueva con el cuerpo y el arma originales (lista en `beta/js/fieles.js`). Los destellos de las habilidades usan los colores de cada personaje; se quitan los añadidos genéricos a balas, tajos y rayos. Arreglado el ataque que seguía solo tras usar el clic derecho (también en el juego principal). Probados los 152 personajes de la beta sin errores.
+
+### Beta 2.0 · rediseños de ChatGPT, 2.ª tanda (15-12-2026)
+- Integrado el zip «Asedio-Beta-17»: 17 personajes rehechos por ChatGPT (`beta/js/figuras.js`) y quitados de `FIEL_TODO`. Mega Man con un solo cañón.
+- Probado: los 152 personajes atacan, usan la habilidad y la ulti sin errores; capturas dentro de la partida de cada uno (incluidos los 6 Godzilla y la skin MonsterVerse de Mechagodzilla).
+- Pendiente de que el usuario lo revise en el navegador.

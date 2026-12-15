@@ -16,15 +16,7 @@ function drawWbBall(Q, x, y) {
   if (d > 0.1) { st.dir = Math.atan2(dy, dx); st.roll += d / R; } st.px = Q.x; st.py = Q.y;
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + R * 0.7, R * 1.05, R * 0.5, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   if (d > 2) { g.save(); g.globalAlpha = 0.25; g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; for (let i = -1; i <= 1; i++) { const ox = -Math.sin(st.dir) * i * R * 0.6, oy = Math.cos(st.dir) * i * R * 0.6; g.beginPath(); g.moveTo(x - Math.cos(st.dir) * R + ox, y - Math.sin(st.dir) * R + oy); g.lineTo(x - Math.cos(st.dir) * (R + 26) + ox, y - Math.sin(st.dir) * (R + 26) + oy); g.stroke(); } g.restore(); }   // líneas de velocidad
-  const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R); gr.addColorStop(0, '#e2e8f0'); gr.addColorStop(0.5, '#94a3b8'); gr.addColorStop(1, '#334155');
-  g.fillStyle = gr; g.strokeStyle = '#0f172a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke();
-  g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.translate(x, y); g.rotate(st.dir);   // placas que ruedan en la dirección de la marcha
-  const ph = (st.roll % (Math.PI / 2)) / (Math.PI / 2); g.strokeStyle = 'rgba(15,23,42,.65)'; g.lineWidth = 2;
-  for (let k = -2; k <= 2; k++) { const u = (k + ph) / 2.2, xx = Math.sin(u * Math.PI / 2) * R; if (Math.abs(u) > 1) continue; g.beginPath(); g.ellipse(xx, 0, R * 0.12 * Math.cos(u * Math.PI / 2) + 0.5, R, 0, 0, TAU); g.stroke(); }
-  g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.stroke();
-  for (let k = -1; k <= 1; k += 2) { const u = (k * 0.5 + ph * 0.5), xx = Math.sin(u * Math.PI / 2) * R * 0.7; if (Math.abs(u) <= 1) { g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(xx, -R * 0.45, 2.5, 0, TAU); g.arc(xx, R * 0.45, 2.5, 0, TAU); g.fill(); } }   // luces amarillas
-  g.restore();
-  g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.45, R * 0.4, R * 0.15, -0.6, 0, TAU); g.fill();
+  Figuras.draw(Q.c,x,y,Q.angle,{pl:Q,roll:st.roll,t:game.t,noShadow:true,scale:R*16/(17*Q.c.r),hurtFlash:Q.hurtFlash});
   if (d > 1.5 && Math.random() < 0.6) { const b = st.dir + Math.PI + rand(-0.5, 0.5); rkSparks(Q.x - Math.cos(st.dir) * R * 0.8, Q.y - Math.sin(st.dir) * R * 0.8 + R * 0.4, 1, 220, WB_ORANGE, b, 0.2); }
   if (d > 1.5) { st.n = (st.n || 0) + 1; if (st.n % 3 === 0) kfx({ k: 'wbskid', x: Q.x, y: Q.y + R * 0.3, a: st.dir, life: 2.2 }); }   // surcos en el suelo
 }

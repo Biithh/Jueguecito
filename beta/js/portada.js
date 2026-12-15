@@ -5,7 +5,7 @@
  const chapters=['Anime y series','Videojuegos','Héroes','Dioses'];
  let current=20;
  const heroes=[...Taller.ids.map(id=>CHARS.find(c=>c.id===id)),...CHARS.filter(c=>c.atlas!=null)];
- const saga=['Dragon Ball','Dragon Ball','Jujutsu Kaisen','Jujutsu Kaisen','Naruto','One Piece','Dragon Ball','Hora de Aventuras','Hollow Knight','Hollow Knight · Silksong','Sonic','Sonic','Celeste','Undertale','Cuphead','Metroid','Fortnite','Asedio','Asedio','Asedio','Mortal Kombat','DC','Marvel','Marvel'];
+ const saga=['Dragon Ball','Dragon Ball','Jujutsu Kaisen','Jujutsu Kaisen','Naruto','One Piece','Dragon Ball','Hora de Aventuras','Hollow Knight','Hollow Knight · Silksong','Sonic','Sonic','Celeste','Undertale','Cuphead','Metroid','Fortnite','Asedio','Asedio','Asedio','Asedio','DC','Marvel','Marvel'];
  function art(n){
    
    const cv=Taller.icon(heroes[n]);cv.className='folio ink';return cv
