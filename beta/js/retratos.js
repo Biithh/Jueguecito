@@ -5,6 +5,7 @@ const Retratos=(()=>{
  const antiguos=new Set(Taller.ids.filter(id=>id!=='escarcha'));
  const ids=CHARS.filter(c=>!antiguos.has(c.id)).map(c=>c.id);
  const special=new Set(['kaiju','tahur','pilota','mancha','minero','come','omni','rayo','esponja']);
+ const extraHeads={};
  const paths=new Map(),K='#0d1122',W='#fffbec',Au='#ffcd4c',H='#fadaac',R='#ff424e',B='#54ddff',G='#62ffb5',V='#b192fc';
  const metal='#879bb9';
  function head({c,o,t,r}){
@@ -237,7 +238,9 @@ const Retratos=(()=>{
  case 'atlas_3':face();cut('#ab6643','#523034',3);eyes('#229a5a');beardBand('#0e633f');dot(0,-9,5,W);dot(2,-11,4.5,'#287b52');break;
  case 'atlas_4':face('#dfaa62','#603a22');visor('#202452');dot(0,-14,9,Au,K);dot(0,-14,6,'#f15f23');gem(0,-14,Au);p('M-5 5 L5 5 L0 16Z',Au);mirror(()=>{for(let j=0;j<5;j++)rect(13,j*4-7,5,3,j%2?'#075297':Au)});break;
  case 'atlas_7':face();cut('#ffcc68','#c75928',3);eyes('#299ec6');crown();mirror(()=>{for(let j=0;j<4;j++)dot(15-j%2,j*4,2.3,Au,K,.59)});break;
- default:g.restore();return false
+ default:
+ if(extraHeads[id]){extraHeads[id]({g,o,t:t0,q,c,C,id,face,cut,eyes,mirror,oval,dot,p,line,gem,visor,mask,helmet,crown,ears,tuft,grin,smile,beard,beardBand,glasses,shine,rect,polar,ninja,grad,K,W,Au,H,R,B,G,V,metal});break}
+ g.restore();return false
  }
  if(o.hurtFlash>0)dot(0,0,16,'#ffffff51');
  g.restore();return true
@@ -248,5 +251,6 @@ const Retratos=(()=>{
  if(c.atlas!=null){for(const j of [-1,1])hcirc(8,j*13,5,c.color,'#11142e',1.5)}
  head({c,o,t:o.t||0,r:c.r});ctx.restore()
  }
- return {head,finish,ids}
+ function add(id,fn){extraHeads[id]=fn}
+ return {head,finish,ids,add}
 })();

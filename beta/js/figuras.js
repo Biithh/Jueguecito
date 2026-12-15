@@ -1078,7 +1078,7 @@ const Figuras=(()=>{
  }
  function draw(c,x,y,ang,o){
   const id=c.id;
-  if(Taller.original||(o.frontal&&!bespoke[id]&&id!=='kaiju')||!designs.has(id)||o.hallu||FIEL_TODO.has(id)||FIEL_CUERPO.has(id))return false;
+  if(Taller.original||(o.frontal&&!bespoke[id]&&id!=='kaiju'&&!extra.has(id))||!designs.has(id)||o.hallu||FIEL_TODO.has(id)||FIEL_CUERPO.has(id))return false;
   // Las formas con una animación corporal propia conservan su animación.
   if(id==='omni'&&(o.alien>=0||o.alienX)||id==='gloton'&&o.inhale||id==='mecamaru'&&o.pl?.megaMech>0||id==='capitan'&&o.titan||id==='gunter'&&o.orga)return false;
   let [kind,item,A,B]=designs.get(c.skin)||designs.get(id);
@@ -1174,5 +1174,20 @@ const Figuras=(()=>{
   if(o.moving)ctx.translate(0,Math.sin(t*12)*.5);
   f(o,t,o.recoil||0);ctx.restore();return true
  }
- return {draw,gear,looks,summon,qbCara,dsAvatar,siAvatar,aeAvatar}
+ // Registro desde fuera (elenco-caras.js): ficha por gear, tono de piel, pelaje, ficha propia e invocaciones.
+ const extra=new Set();
+ function add(id,spec,opt={}){
+  if(spec){const [kind,item,a,b]=spec.split(' ');designs.set(id,[kind,item,'#'+a,'#'+b])}
+  if(opt.tone)tones[id]=opt.tone;
+  if(opt.paw)paws[id]=opt.paw;
+  if(opt.bare)bare.add(id);
+  if(opt.mitt)mitts.add(id);
+  if(opt.covered)covered.add(id);
+  if(opt.alloy)alloy.add(id);
+  if(opt.body){bespoke[id]=opt.body;if(!designs.has(id))designs.set(id,['suit','none','#888888','#ffffff'])}
+  extra.add(id)
+ }
+ function addSummon(kind,fn){summons[kind]=fn}
+ const kit={tr,ln,ball,el,pair,grad,star,at,enamel,steel,night,shine,eyes,fist,crystal,ink,cream,cyan,gold,red,white};
+ return {draw,gear,looks,summon,qbCara,dsAvatar,siAvatar,aeAvatar,add,addSummon,kit}
 })();

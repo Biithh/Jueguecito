@@ -1554,6 +1554,7 @@ function drawSlash(s, cx, cy) {
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
   Tecnicas.slash(s,x,y,f);
+  if (s.style === 'nv') { NV.slash(s, x, y, f); ctx.restore(); return; }   // personajes nuevos (elenco.js)
   if (s.style === 'glc') { glSlashFx(s, x, y, f); ctx.restore(); return; }   // construcciones de la Forjadora (43-forjadora.js)
   if (s.style === 'chaosblades') { drawChaosSwing(s, x, y, f); ctx.restore(); return; }
   if (s.style === 'strum') { drawStrumFx(s, x, y, f); ctx.restore(); return; }

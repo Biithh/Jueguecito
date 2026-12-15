@@ -1,0 +1,119 @@
+'use strict';
+// =============================================================== Elenco · fichas y caras de los personajes nuevos
+// Figuras.add(id, 'cuerpo arma colorA colorB', opciones) y Retratos.add(id, fn(piezas)). Las piezas son las mismas
+// que usan los retratos de ChatGPT (face, cut, eyes, mirror, oval, dot, p, line, gem…). Frente de la cara = +Y.
+(() => {
+  const F = Figuras.add, R = Retratos.add, X = Figuras.kit;
+  // ------------------------------------------------ Dragon Ball
+  F('gohan', 'gi ki 4c1d95 1e40af');
+  R('gohan', ({ face, cut, p, eyes, line, grad, K }) => { p('M-6 -12 L-2 -30 L3 -14 L9 -27 L10 -12Z', grad('#ffffff', '#94a3b8')); face(); cut('#ffffff', '#94a3b8', 0); eyes('#ef4444', 2); line('M-3 -14 Q-1 -8 -4 -3', '#cbd5e1', 1.6); });
+  F('freezer', 'tail power f5f3ff a855f7', { tone: '#f5f3ff' });
+  R('freezer', ({ face, oval, p, eyes, line, dot, mirror, K, W }) => { face('#ffffff', '#c7d2fe'); oval(0, -6, 12, 9.5, '#a855f7', K, 1.2); oval(-3, -9, 4, 2.5, '#e9d5ff', null); mirror(() => { p('M11 0 Q14 4 12 8', null, '#c084fc', 1.2); }); eyes('#dc2626', 2); line('M-3 11 Q0 12 3 11', '#7e22ce', 1.2); });
+  F('cell', 'wing ki 84cc16 1f2937', { tone: '#f3e8ff' });
+  R('cell', ({ face, p, eyes, mirror, dot, line, K, grad }) => { face('#f5f3ff', '#c4b5fd'); mirror(() => p('M3 -3 L12 -20 L18 -10 L14 4 L9 -2Z', grad('#a3e635', '#3f6212'))); p('M-6 -6 L0 -17 L6 -6 L0 -3Z', grad('#a3e635', '#3f6212')); mirror(() => { dot(10, -12, 1.4, K); dot(14, -8, 1.1, K); dot(7, -9, 1, K); line('M10 6 L13 11', '#a855f7', 1.4); }); eyes('#be185d', 2); });
+  F('trunks', 'coat sword 1e3a8a a78bfa');
+  R('trunks', ({ face, cut, eyes, line, K }) => { face(); cut('#c4b5fd', '#6d28d9', 1); eyes('#3b82f6'); line('M-5 11 Q0 13 5 11', K, .9); });
+  F('buu', 'blob none f9a8d4 7e22ce', { tone: '#f9a8d4', paw: '#f9a8d4' });
+  R('buu', ({ face, p, line, dot, mirror, eyes, grin, K, W }) => { face('#fbcfe8', '#ec4899'); line('M0 -12 Q-4 -24 6 -26 Q12 -27 8 -20', K, 5); line('M0 -12 Q-4 -24 6 -26 Q12 -27 8 -20', '#f472b6', 3.2); mirror(() => { dot(8, -6, 1.2, '#be185d'); dot(12, -2, 1, '#be185d'); line('M3 5 Q6 3 9 5', K, 1.4); }); grin(); });
+  // ------------------------------------------------ Naruto
+  F('sasuke', 'robe sword e5e7eb 6d28d9');
+  R('sasuke', ({ face, cut, p, eyes, mirror, dot, K, grad }) => { face(); cut('#1e1b4b', K, 2); p('M-15 2 Q-20 -6 -15 -14 L-9 -8 Q-12 -2 -11 6Z', grad('#1e1b4b', K)); eyes(K, 2); mirror(s => { if (s > 0) { dot(6.3, 5.6, 1.7, '#dc2626'); dot(6.3, 5.6, .6, K); } else { dot(6.3, 5.6, 1.7, '#c4b5fd'); dot(6.3, 5.6, 1, null, '#4c1d95', .5); } }); });
+  F('kakashi', 'vest knife 3f6212 1e3a8a');
+  R('kakashi', ({ face, cut, p, eyes, mirror, dot, line, K, grad }) => { face(); cut('#f1f5f9', '#94a3b8', 0); p('M-15 2 Q0 -2 15 2 L14 -4 Q0 -8 -14 -4Z', '#1e3a8a'); dot(0, -2, 2.6, '#cbd5e1', K, .8); p('M-14 6 Q0 4 14 6 Q13 16 0 17 Q-13 16 -14 6Z', '#1e293b'); mirror(s => { if (s > 0) { line('M3 3 Q7 1 11 3', K, 1.4); } else { dot(6.5, 3.5, 2, '#dc2626', K, .7); line('M5 -2 L8 8', '#7f1d1d', 1); } }); });
+  F('itachi', 'cloak star 111827 dc2626');
+  R('itachi', ({ face, cut, p, eyes, mirror, dot, line, K, grad }) => { face(); cut('#111827', K, 3); p('M-15 -2 Q0 -6 15 -2 L14 -7 Q0 -11 -14 -7Z', '#1e3a8a'); line('M-8 -5 L8 -5', '#cbd5e1', 1.2); eyes(K, 2); mirror(() => { dot(6.3, 5.4, 1.8, '#dc2626'); dot(6.3, 5.4, .6, K); line('M3 7 L4 11', '#78350f', .9); }); });
+  F('madara', 'plate spear 7f1d1d dc2626');
+  R('madara', ({ face, p, eyes, mirror, dot, K, grad }) => { p('M-19 14 Q-26 -10 -12 -20 Q0 -27 13 -20 Q26 -10 19 14 L14 4 L16 14 L9 6 L10 -6 Q0 -2 -10 -6 L-9 6 L-16 14 L-14 4Z', grad('#1f2937', K)); face(); p('M-15 4 Q-20 -12 -8 -17 Q0 -20 9 -17 Q20 -12 15 4 L11 -3 L13 6 L6 -2 L-2 0 L-6 -4 L-9 3 L-12 -4Z', grad('#1f2937', K)); eyes(K, 2); mirror(() => { dot(6.3, 5.4, 1.8, '#dc2626'); dot(6.3, 5.4, .6, K); }); });
+  // ------------------------------------------------ One Piece
+  F('zoro', 'gi twinblade f4f1e8 16a34a');
+  R('zoro', ({ face, cut, eyes, mirror, dot, line, p, K }) => { face(); cut('#4ade80', '#14532d', 5); eyes(K, 2); mirror(s => { if (s < 0) for (let j = 0; j < 3; j++) dot(15.5, -1 + j * 3, 1.2, '#facc15', K, .5); }); line('M-6 -3 L-3 6', '#7f1d1d', 1.3); });
+  F('sanji', 'suit none 1f2937 3b82f6');
+  R('sanji', ({ face, p, eyes, line, dot, mirror, K, W, grad }) => { face(); p('M-15 8 Q-21 -10 -6 -17 Q10 -20 16 -6 Q18 4 14 12 L9 2 Q2 -2 -3 2 L-6 -6 Q-10 1 -13 4Z', grad('#fde68a', '#ca8a04'));
+    p('M-2 1 Q4 -6 13 -1 Q16 6 12 12 Q6 3 -2 1Z', grad('#fde68a', '#b45309')); mirror(s => { if (s < 0) { p('M2 4 Q7 3 11 2 Q10 7 6 7 Q3 7 2 4Z', W, K, .7); dot(6.5, 5, 1.4, K); line('M2 1 Q7 -2 11 0', K, 1.1); dot(10.5, -0.5, 1, null, K, .7); } });
+    line('M4 11 L13 13', '#f5f5f4', 1.6); dot(13.5, 13.2, .9, '#f97316'); });
+  F('ace', 'short fire 1f2937 f97316', { bare: true, tone: '#f0b98a' });
+  R('ace', ({ face, cut, p, eyes, mirror, dot, line, oval, K, grad }) => { face('#f4c79a', '#c98a5a'); cut('#111827', K, 2); eyes(K, 1); mirror(() => { dot(8, 9, .6, '#9a5a32'); dot(10, 8, .6, '#9a5a32'); dot(9, 10.5, .5, '#9a5a32'); });
+    oval(0, -9, 19, 9, grad('#fb923c', '#c2410c'), K, 1.3); oval(0, -10, 10, 7.5, grad('#fdba74', '#ea580c'), K, 1); line('M-10 -6 Q0 -3 10 -6', '#7c2d12', 1.6); dot(-5, -5, 1.6, '#3b82f6', K, .5); dot(5, -5, 1.6, '#ef4444', K, .5); });
+  // ------------------------------------------------ Jujutsu Kaisen
+  F('megumi', 'school void 1e293b 334155');
+  R('megumi', ({ face, cut, p, eyes, K, grad }) => { p('M-14 -2 L-20 -16 L-11 -12 L-12 -24 L-4 -15 L0 -27 L4 -15 L12 -24 L11 -12 L20 -16 L14 -2Z', grad('#1e293b', K)); face(); cut('#1e293b', K, 0); eyes('#1e3a8a', 2); });
+  F('nobara', 'school hammer 1e293b c2703d');
+  R('nobara', ({ face, cut, eyes, smile, K }) => { face(); cut('#c2703d', '#7c2d12', 5); eyes('#7c2d12'); smile(); });
+  F('yuta', 'school sword f1f5f9 cbd5e1');
+  R('yuta', ({ face, cut, eyes, mirror, line, K }) => { face('#fde7cf', '#e2b38f'); cut('#111827', K, 2); eyes('#1e293b', 1); mirror(() => line('M3 8 Q6 9 9 8', '#64748b', 1)); });
+  F('toji', 'suit spear 111827 9ca3af', { tone: '#f2c7a0' });
+  R('toji', ({ face, cut, eyes, line, K }) => { face(); cut('#111827', K, 4); eyes('#14532d', 2); line('M-6 10 L-2 12', '#b45f4a', 1.3); line('M-5 9 L-4 13', '#b45f4a', .8); });
+  F('maki', 'school spear 1e293b 166534');
+  R('maki', ({ face, cut, p, glasses, eyes, K, grad }) => { p('M-4 -14 Q-2 -28 6 -26 Q4 -20 4 -14Z', grad('#166534', '#052e16')); face(); cut('#166534', '#052e16', 1); eyes('#3f6212', 2); glasses('#1f2937'); });
+  // ------------------------------------------------ Kimetsu no Yaiba
+  F('zenitsu', 'robe sword facc15 1f2937');
+  R('zenitsu', ({ face, cut, eyes, p, K, grad }) => { face(); cut('#fde047', '#f97316', 2); eyes('#ca8a04', 1); p('M-4 -15 L0 -20 L4 -15Z', '#fb923c', null); });
+  F('rengoku', 'robe sword f8fafc ef4444');
+  R('rengoku', ({ face, p, eyes, line, mirror, K, grad }) => { p('M-18 10 Q-26 -8 -14 -18 L-18 -24 L-6 -20 Q0 -30 6 -20 L18 -24 L14 -18 Q26 -8 18 10 L12 0 L4 4 L0 -4 L-4 4 L-12 0Z', grad('#fde047', '#ef4444')); face(); p('M-15 6 Q-20 -10 -8 -16 Q0 -20 8 -16 Q20 -10 15 6 L10 -2 L4 1 L0 -6 L-4 1 L-10 -2Z', grad('#fde047', '#dc2626')); eyes('#f59e0b', 0); mirror(() => line('M2 0 Q7 -3 12 -1', '#dc2626', 2)); });
+  F('inosuke', 'short twinblade 1e3a8a 64748b', { bare: true, tone: '#f2c7a0' });
+  R('inosuke', ({ face, p, oval, dot, mirror, line, K, W, grad }) => { face('#94a3b8', '#475569'); mirror(() => { p('M8 -12 L18 -19 L14 -6Z', '#64748b'); }); p('M-11 -16 Q0 -22 11 -16 L8 -6 L-8 -6Z', '#334155', null); oval(0, 9, 7.5, 5.5, grad('#cbd5e1', '#64748b'), K, 1); mirror(() => { dot(2.6, 9, 1.2, K); p('M7 12 Q11 13 12 9 L9 11Z', W, K, .6); dot(7, 3, 1.6, '#e0f2fe', K, .6); dot(7, 3, .7, K); }); });
+  F('nezuko', 'robe fist f9a8d4 7c2d12');
+  R('nezuko', ({ face, cut, p, eyes, rect, mirror, line, K, grad }) => { p('M-16 14 Q-24 -2 -14 -16 Q0 -24 14 -16 Q24 -2 16 14 L12 4 L10 12 L6 0 L-6 0 L-10 12 L-12 4Z', grad('#111827', '#f97316')); face(); cut('#111827', K, 5); eyes('#ec4899', 1); p('M8 -14 L15 -20 L16 -11Z', '#f9a8d4'); rect(-9, 9, 18, 4, '#65a30d'); line('M-9 11 H9', '#365314', .8); });
+  // ------------------------------------------------ Otros animes
+  F('todoroki', 'suit ice 1e3a8a dc2626');
+  R('todoroki', ({ face, p, eyes, mirror, line, K, grad }) => { face(); mirror(s => p('M0 -18 Q-12 -18 -15 -8 L-16 6 L-12 -2 L-9 2 L-6 -5 L0 -3Z', s > 0 ? grad('#ffffff', '#cbd5e1') : grad('#ef4444', '#991b1b'))); eyes('#64748b', 2); mirror(s => { if (s < 0) p('M3 -1 Q10 -4 14 2 Q13 9 6 8 Q2 5 3 -1Z', '#b45f4a88', null); }); });
+  F('allmight', 'suit fist 1d4ed8 dc2626', { tone: '#f5c99b' });
+  R('allmight', ({ face, p, eyes, mirror, grin, line, K, grad }) => { mirror(() => p('M2 -10 Q8 -30 14 -34 Q12 -22 9 -8Z', grad('#fde047', '#ca8a04'))); face(); p('M-15 4 Q-18 -12 -6 -16 Q6 -19 15 -10 L14 4 L9 -4 L0 0 L-9 -4Z', grad('#fde047', '#ca8a04')); mirror(() => { p('M3 2 L11 0 L10 5 L4 5Z', '#1e3a8a', K, .7); }); grin(); line('M-7 11 L7 11', K, .7); });
+  F('ichigo', 'robe sword 111827 e5e7eb');
+  R('ichigo', ({ face, cut, eyes, line, q, mask, K }) => { face(); cut('#fb923c', '#c2410c', 0); if (q.nvHollow > 0) { mask('#f8fafc', '#dc2626'); } else { eyes('#78350f', 2); line('M-6 -3 L-2 -2 M2 -2 L6 -3', K, 1.3); } });
+  F('levi', 'vest twinblade 78350f e5e7eb');
+  R('levi', ({ face, p, eyes, line, K, grad }) => { face(); p('M-14 4 Q-18 -14 0 -16 Q18 -14 14 4 L10 -4 L1 -6 L0 -1 L-1 -6 L-10 -4Z', grad('#1f2937', K)); eyes('#475569', 2); line('M-6 13 L6 13', '#f8fafc', 3); });
+  F('mikasa', 'scarf twinblade 78350f b91c1c');
+  R('mikasa', ({ face, cut, eyes, p, K, grad }) => { face(); cut('#111827', K, 5); eyes('#1f2937', 1); p('M-14 10 Q0 18 14 10 L13 15 Q0 22 -13 15Z', grad('#ef4444', '#991b1b')); });
+  F('saitama', 'cape fist facc15 f8fafc', { tone: '#fde0c2' });
+  R('saitama', ({ face, eyes, dot, line, mirror, K, W }) => { face('#ffe6cc', '#e9b98f'); line('M-11 -9 Q-6 -15 1 -14', '#ffffffcc', 2.4); dot(-8, -12, 1.6, '#ffffffdd'); mirror(() => { dot(6, 4.5, 1, K); line('M3 2 L9 2', K, 1); }); line('M-3 11 L3 11', K, .9); });
+  F('genos', 'metal blast 374151 fb923c');
+  R('genos', ({ face, cut, eyes, mirror, line, K }) => { face(); cut('#fde047', '#ca8a04', 2); mirror(() => { line('M8 -2 L15 0', '#374151', 1.5); }); eyes('#111827', 2); mirror(() => { line('M5 4 L10 4', '#f97316', .8); }); });
+  F('gon', 'short fist 16a34a 15803d');
+  R('gon', ({ face, p, eyes, smile, K, grad }) => { p('M-14 -2 L-18 -20 L-9 -15 L-8 -30 L-2 -18 L2 -34 L6 -18 L10 -30 L11 -15 L19 -20 L14 -2Z', grad('#14532d', K)); face(); p('M-15 2 Q-18 -12 -6 -14 Q6 -17 15 -8 L14 2 L9 -5 L4 -2 L0 -7 L-5 -2 L-10 -5Z', grad('#111827', '#14532d')); eyes('#78350f', 1); smile(); });
+  F('killua', 'short claw 6d28d9 e2e8f0');
+  R('killua', ({ face, cut, eyes, K }) => { face(); cut('#f8fafc', '#94a3b8', 2); eyes('#3b82f6', 1); });
+  F('giorno', 'suit fist f472b6 facc15');
+  R('giorno', ({ face, p, eyes, dot, mirror, K, grad }) => { face(); p('M-15 6 Q-19 -14 0 -16 Q19 -14 15 6 L13 -6 Q0 -10 -13 -6Z', grad('#fde047', '#ca8a04')); for (const x of [-6, 0, 6]) { dot(x, -9, 2.6, null, '#ca8a04', 1.4); } p('M-14 -3 Q-17 6 -14 13 L-12 3Z', grad('#fde047', '#ca8a04')); eyes('#0ea5e9', 1); });
+  F('joseph', 'scarf fist 1e40af fbbf24');
+  R('joseph', ({ face, cut, eyes, smile, K }) => { face(); cut('#78350f', '#451a03', 4); eyes('#16a34a'); smile(); });
+  F('power', 'suit hammer f8fafc dc2626');
+  R('power', ({ face, cut, p, eyes, mirror, line, K, grad }) => { face(); cut('#fca5a5', '#ca8a04', 3); mirror(() => p('M3 -10 L7 -20 L9 -9Z', grad('#ef4444', '#7f1d1d'))); eyes('#f97316', 1); mirror(() => line('M5 4 L8 7 M8 4 L5 7', '#7c2d12', .7)); p('M-3 10 L0 13 L3 10Z', '#fff', K, .6); });
+  F('jinwoo', 'coat twinblade 0f172a 8b5cf6');
+  R('jinwoo', ({ face, cut, eyes, p, K, grad }) => { p('M-17 10 Q-21 -14 0 -19 Q21 -14 17 10 L13 0 Q0 -6 -13 0Z', grad('#1e1b4b', K)); face(); cut('#111827', K, 1); eyes('#a78bfa', 2); });
+  F('yor', 'dress needle 111827 facc15');
+  R('yor', ({ face, cut, p, eyes, dot, smile, K, grad }) => { p('M-16 12 Q-23 -6 -13 -16 Q0 -22 13 -16 Q23 -6 16 12 L12 0 L-12 0Z', grad('#111827', K)); face(); cut('#111827', K, 3); p('M-13 -8 Q0 -15 13 -8 L12 -5 Q0 -12 -12 -5Z', '#facc15', K, .8); for (const x of [-9, 0, 9]) dot(x, -10, 1.8, '#fde047', '#a16207', .6); eyes('#dc2626', 1); smile(); });
+  F('fern', 'robe staff 111827 7e22ce');
+  R('fern', ({ face, p, eyes, K, grad }) => { p('M-16 14 Q-23 -6 -13 -16 Q0 -22 13 -16 Q23 -6 16 14 L13 2 L-13 2Z', grad('#a855f7', '#581c87')); face(); p('M-15 6 Q-19 -12 0 -16 Q19 -12 15 6 L13 -4 Q8 -1 0 -2 Q-8 -1 -13 -4Z', grad('#a855f7', '#581c87')); eyes('#7e22ce', 1); });
+
+  // ------------------------------------------------ mascotas (vista desde arriba, delante = +Y)
+  const A = NV.art;
+  const blob = (g, x, y, rx, ry, f, l) => { g.fillStyle = f; g.strokeStyle = l || '#0b0b12'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); g.stroke(); };
+  const eye2 = (g, y, dx, r, c) => { g.fillStyle = c; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * dx, y, r, 0, TAU); g.fill(); } };
+  const legs = (g, z, R, c) => { const w = Math.sin(z.t * 16) * R * 0.25; g.fillStyle = c; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * R * 0.55, R * 0.35 + w * s, R * 0.22, 0, TAU); g.fill(); g.beginPath(); g.arc(s * R * 0.55, -R * 0.45 - w * s, R * 0.22, 0, TAU); g.fill(); } };
+  function dog(g, z, body, dark, eye) { const R = z.r; legs(g, z, R, dark); g.lineWidth = 2.5; g.strokeStyle = dark; g.beginPath(); g.moveTo(0, -R * 0.8); g.quadraticCurveTo(Math.sin(z.t * 12) * R * 0.5, -R * 1.2, 0, -R * 1.4); g.stroke();
+    blob(g, 0, -R * 0.1, R * 0.6, R * 0.85, body); blob(g, 0, R * 0.7, R * 0.5, R * 0.48, body); g.fillStyle = dark; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * R * 0.2, R * 0.55); g.lineTo(s * R * 0.6, R * 0.25); g.lineTo(s * R * 0.5, R * 0.75); g.fill(); }
+    g.fillStyle = dark; g.beginPath(); g.ellipse(0, R * 1.08, R * 0.2, R * 0.14, 0, 0, TAU); g.fill(); eye2(g, R * 0.78, R * 0.2, R * 0.09, eye); }
+  A.dogw = (g, z) => dog(g, z, '#f1f5f9', '#475569', '#1e293b');
+  A.dogb = (g, z) => dog(g, z, '#1f2937', '#030712', '#f8fafc');
+  A.pakkun = (g, z) => { dog(g, z, '#a16207', '#422006', '#111'); g.fillStyle = '#1e3a8a'; g.fillRect(-z.r * 0.45, z.r * 0.4, z.r * 0.9, z.r * 0.16); };
+  A.tiger = (g, z) => { const R = z.r, fl = Math.sin(z.t * 20); g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? 'rgba(251,146,60,.5)' : 'rgba(239,68,68,.45)'; g.beginPath(); g.ellipse(Math.sin(k * 2.1 + z.t * 9) * R * 0.4, -R * (0.6 + k * 0.25), R * (0.5 - k * 0.06), R * 0.4, 0, 0, TAU); g.fill(); }
+    g.globalCompositeOperation = 'source-over'; legs(g, z, R, '#c2410c'); blob(g, 0, -R * 0.1, R * 0.62, R * 0.9, '#f97316'); g.strokeStyle = '#7c2d12'; g.lineWidth = 2; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(-R * 0.55, k * R * 0.3); g.quadraticCurveTo(0, k * R * 0.3 + R * 0.15, R * 0.55, k * R * 0.3); g.stroke(); }
+    blob(g, 0, R * 0.78, R * 0.52, R * 0.48, '#fb923c'); eye2(g, R * 0.85, R * 0.2, R * 0.1, '#fde047'); g.fillStyle = '#fef3c7'; g.beginPath(); g.arc(0, R * 1.1 + fl, R * 0.18, 0, TAU); g.fill(); };
+  A.celljr = (g, z) => { const R = z.r; legs(g, z, R, '#1e3a8a'); blob(g, 0, 0, R * 0.7, R * 0.95, '#60a5fa'); g.fillStyle = '#1e3a8a'; for (const [x, y] of [[-.3, -.3], [.25, -.1], [0, .3], [-.2, .1], [.3, -.5]]) { g.beginPath(); g.arc(x * R, y * R, R * 0.09, 0, TAU); g.fill(); }
+    for (const s of [-1, 1]) { g.fillStyle = '#93c5fd'; g.beginPath(); g.moveTo(s * R * 0.3, -R * 0.4); g.lineTo(s * R * 0.95, -R * 1.0); g.lineTo(s * R * 0.4, -R * 0.1); g.fill(); }
+    blob(g, 0, R * 0.75, R * 0.45, R * 0.42, '#e9d5ff'); eye2(g, R * 0.9, R * 0.17, R * 0.09, '#be185d'); };
+  A.rika = (g, z) => { const R = z.r, b = Math.sin(z.t * 3); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(168,85,247,.25)'; g.beginPath(); g.arc(0, 0, R * 1.4, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    for (const s of [-1, 1]) { g.strokeStyle = '#0b0b12'; g.lineWidth = R * 0.32; g.lineCap = 'round'; g.beginPath(); g.moveTo(s * R * 0.6, R * 0.2); g.quadraticCurveTo(s * R * 1.4, R * 0.6 + b * 3, s * R * 0.9, R * 1.4); g.stroke(); g.strokeStyle = '#e2e8f0'; g.lineWidth = R * 0.2; g.stroke(); }
+    blob(g, 0, 0, R * 0.95, R * 1.05, '#cbd5e1'); g.fillStyle = '#94a3b8'; for (let k = -2; k <= 2; k++) { g.beginPath(); g.arc(k * R * 0.3, -R * 0.55, R * 0.18, 0, TAU); g.fill(); }
+    blob(g, 0, R * 0.7, R * 0.55, R * 0.42, '#e2e8f0'); g.fillStyle = '#0b0b12'; g.beginPath(); g.ellipse(0, R * 0.95, R * 0.42, R * 0.15, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; for (let k = -3; k <= 3; k++) g.fillRect(k * R * 0.11 - 1, R * 0.86, 2, R * 0.12); eye2(g, R * 0.6, R * 0.22, R * 0.12, '#f0abfc'); };
+  function shade(g, z, armor, glow, horns) { const R = z.r, fl = 0.5 + 0.5 * Math.sin(z.t * 8); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(124,58,237,${0.18 + 0.12 * fl})`; g.beginPath(); g.arc(0, 0, R * 1.35, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(15,10,30,.6)'; g.beginPath(); g.arc(Math.sin(k * 1.7 + z.t * 5) * R * 0.5, -R * (0.7 + k * 0.18), R * (0.4 - k * 0.05), 0, TAU); g.fill(); }
+    for (const s of [-1, 1]) blob(g, s * R * 0.62, R * 0.2, R * 0.3, R * 0.3, armor); blob(g, 0, 0, R * 0.6, R * 0.75, armor); blob(g, 0, R * 0.45, R * 0.42, R * 0.4, '#0f0a1e');
+    if (horns) { g.fillStyle = armor; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * R * 0.2, R * 0.3); g.lineTo(s * R * 0.75, -R * 0.2); g.lineTo(s * R * 0.35, R * 0.55); g.fill(); } }
+    g.shadowColor = glow; g.shadowBlur = 8; eye2(g, R * 0.6, R * 0.15, R * 0.09, glow); g.shadowBlur = 0; }
+  A.shadow = (g, z) => shade(g, z, '#1e1b4b', '#a78bfa', 0);
+  A.igris = (g, z) => { shade(g, z, '#450a0a', '#f87171', 1); g.strokeStyle = '#991b1b'; g.lineWidth = 2; g.beginPath(); g.moveTo(-z.r * 0.6, z.r * 0.4); g.quadraticCurveTo(0, z.r * 1.2, z.r * 0.7, z.r * 0.3); g.stroke(); };
+  A.beru = (g, z) => { const R = z.r; shade(g, z, '#1e1b4b', '#c4b5fd', 0); g.strokeStyle = '#312e81'; g.lineWidth = 2.5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * R * 0.4, R * 0.6); g.quadraticCurveTo(s * R * 0.9, R * 1.1, s * R * 0.3, R * 1.35); g.stroke(); } };
+})();

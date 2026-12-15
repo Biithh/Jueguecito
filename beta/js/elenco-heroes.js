@@ -1,0 +1,4 @@
+'use strict';
+// Elenco · heroes
+(() => {
+})();
