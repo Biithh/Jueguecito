@@ -17,7 +17,8 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Beta · Kits nuevos del Elenco (16-12-2026)
 - Pedido: «cámbiales las habilidades, básicos y mejoras a cosas que sean más referencias… haz como si no tuvieran nada». Se rehacen los 112 desde cero con técnicas de su serie y una mecánica propia cada uno (barra, forma, marcas, contador…). Motor `beta/js/kits.js` (`KT`).
 - [x] Anime (36) — `kits-anime.js`. Ejemplos: Gohan (Ira → forma Bestia, Masenko, Makankosappo), Freezer (sube de forma con las bajas hasta Golden), Kakashi (la C copia la última técnica), Itachi (marcas de cuervo que revienta el Tsukuyomi), Nobara (clavos + Resonancia), Zenitsu (dormido carga truenos para el Hekireki), All Might (el Poder se gasta solo), Saitama (Puñetazo serio), Jin-Woo (almas → «¡Levántate!»), Gon (Jajanken piedra/papel/tijera).
-- [ ] Héroes (16), videojuegos (32), dibujos (28).
+- [x] Héroes (16) — `kits-heroes.js`: Black Panther (energía cinética), Bruja Escarlata (caos que estalla, Westview), Loki (ilusiones, variantes, el Cetro; skin Dios de las Historias), Venom (biomasa), Rocket y Groot (chatarra → torreta), Tormenta (mojados + rayos), Magneto (atrapa balas y las devuelve, Golden Gate), Ghost Rider (pecados + Mirada de penitencia), Moon Knight (3 personalidades), Omni-Man («¡PIENSA, MARK!»), Wonder Woman (brazaletes y lazo), Flash (correr carga, Speed Force), Aquaman (agua y Karathen), Joker (gas de la risa), Harley (home run), Cyborg (escaneo).
+- [ ] Videojuegos (32), dibujos (28).
 - Probado: 268 personajes sin errores; daño de cada habilidad contra 14 mobs juntos, bajando las ultis que se pasaban. Los efectos son sencillos (los del motor de ChatGPT).
 
 ## Beta · Elenco de 112 personajes nuevos (15-12-2026)
