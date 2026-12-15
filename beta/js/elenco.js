@@ -27,7 +27,7 @@ const NV = (() => {
     let dmg = d * P.wDmg;
     if (e.nvWeak > game.t) dmg *= 1.25;
     if (fx.exec && e.hp < e.maxHp * fx.exec && !big(e)) dmg = Math.max(dmg, e.hp + 1);
-    onHit(e, dmg, Math.cos(a), Math.sin(a), fx.kb === undefined ? 6 : fx.kb);
+    if (dmg > 0) onHit(e, dmg, Math.cos(a), Math.sin(a), fx.kb === undefined ? 6 : fx.kb);   // 0 = solo el estado (sin número «0»)
     status(e, fx, d);
   }
   function status(e, fx, d) {

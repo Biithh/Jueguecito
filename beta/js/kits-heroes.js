@@ -119,11 +119,11 @@
     atk: { t: 'shot', o: { f: 'bolt', c: '#e0f2fe', sp: 1500, r: 4, chain: 2, z: (b, e) => { if (e.nvWet > game.t) { hurt(e, P.c.dmg); pop(e.x, e.y, '⚡', '#e0f2fe'); } } }, snd: 'zap' },
     ab: ['Lluvia', 8, 'Una nube negra donde apuntas: llueve 5 s, moja a todos (frena un 40 %) y cae un rayo cada segundo (60).', () => {
       const p = aimAt(320); zone('storm', p.x, p.y, 170, 5, { slow: 0.4, col: '#60a5fa', onTick: z => { for (const e of foes(z.x, z.y, z.r)) e.nvWet = game.t + 4; } });
-      rep(5, 1, () => { const e = near(p.x, p.y, 1, 170)[0]; if (e) { hurt(e, 60, { stun: 0.4 }); lightningAt(e.x, e.y, 0); } }); sfx('zap'); }],
+      rep(5, 1, () => { const e = near(p.x, p.y, 1, 170)[0]; if (e) { hurt(e, 60, { stun: 0.4 }); KT.bolt(e.x, e.y); } }); sfx('zap'); }],
     sec: ['Tornado', 9, 'Un tornado que avanza y arrastra a los enemigos (30/s, empuja hacia el centro).', () => zone('vortex', P.x, P.y, 110, 4, { vx: Math.cos(P.angle) * 120, vy: Math.sin(P.angle) * 120, pull: 200, dps: 30, col: '#cbd5e1' })],
     ult: ['Huracán', 'Se te ponen los ojos blancos y te elevas: un huracán enorme de 8 s alrededor que lo moja todo y lanza 3 rayos por segundo a los enemigos (70, el doble si están mojados).', () => {
       say('¡Diosa del clima!', '#e0f2fe', 24); aura(8, 'spark', '#e0f2fe'); zone('storm', P.x, P.y, 320, 8, { follow: true, slow: 0.3, col: '#94a3b8', onTick: z => { for (const e of foes(z.x, z.y, z.r)) e.nvWet = game.t + 3; } });
-      rep(24, 0.33, () => { const e = near(P.x, P.y, 4, 340)[Math.floor(Math.random() * 4)]; if (e) { hurt(e, e.nvWet > game.t ? 140 : 70, { stun: 0.3 }); lightningAt(e.x, e.y, 0); } }); }],
+      rep(24, 0.33, () => { const e = near(P.x, P.y, 4, 340)[Math.floor(Math.random() * 4)]; if (e) { hurt(e, e.nvWet > game.t ? 140 : 70, { stun: 0.3 }); KT.bolt(e.x, e.y); } }); }],
     abEvo: ['Granizo', 'La lluvia trae granizo: 20 de daño por segundo.', () => { const p = aimAt(320); zone('field', p.x, p.y, 170, 5, { dps: 20, col: '#bfdbfe' }); }],
     ultEvo: ['Ororo', 'El huracán también te cura 4 por segundo.', () => { P.tmH = 8; }],
     perks: [['st1', 'X-Men', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['st2', 'Rayo encadenado', 'Los rayos saltan a 2 más.', 1, () => { P.tmCh = true; }],
@@ -221,7 +221,7 @@
       const p = aimAt(420), e = near(p.x, p.y, 1, 200)[0]; if (!e) return; zone('beam', P.x, P.y, 3, 0.3, { a: angTo(e), len: Math.hypot(e.x - P.x, e.y - P.y), col: '#facc15' }); grab(e, 60, 2); hurt(e, 60); e.nvWeak = game.t + 4; pop(e.x, e.y, 'Verdad', '#facc15'); }],
     ult: ['Golpe de Dios', 'Saltas y caes con la espada envuelta en rayos de Zeus (350 en 220) y luego disparas el rayo de los brazaletes en línea (250).', () => {
       say('¡Por Themyscira!', '#facc15', 24); const p = aimAt(300); blink(300, '#facc15');
-      after(0.2, () => { blast(P.x, P.y, 220, 350, { kb: 60, stun: 1 }, '#facc15'); lightningAt(P.x, P.y, 0); game.shake = 18; });
+      after(0.2, () => { blast(P.x, P.y, 220, 350, { kb: 60, stun: 1 }, '#facc15'); KT.bolt(P.x, P.y); game.shake = 18; });
       after(0.8, () => beam(P.angle, 700, 26, 250, { kb: 30 }, '#fde68a', 0.6)); }],
     abEvo: ['Escudo de Atenea', 'Mientras tienes los brazaletes cruzados te curas 10 por segundo.', () => { P.wwH = 2; }],
     ultEvo: ['Diana de Themyscira', 'El rayo sale en tres direcciones.', () => after(0.8, () => { for (const da of [-0.5, 0.5]) beam(P.angle + da, 600, 20, 150, null, '#fde68a', 0.5); })],
@@ -288,7 +288,7 @@
   // Harley Quinn: el bate cargado; cada combo hace un «home run»
   def({ id: 'harley', name: 'Harley Quinn', role: 'dano', rare: 'epico', color: '#f472b6', body: '#1e3a8a', hp: 125, speed: 270, melee: true, reach: 92, dmg: 16, rate: 3, weapon: 'Bate de béisbol',
     desc: 'Pasiva «¡Home run!»: el 4.º batazo del combo manda al enemigo volando y explota al caer. Cuanto más pegas sin parar, más loca te vuelves (+5 % de daño por golpe seguido, hasta +40 %).',
-    atk: { t: 'melee', c: '#f472b6', look: 'heavy', arc: 1.5, combo: 4, finMul: 2, finFx: { kb: 140 }, on: (h, fin) => { const c = KT.combo(1.4); P.hqLoco = Math.min(8, c); if (fin) for (const e of h) after(0.4, () => blast(e.x, e.y, 70, 25, null, '#f472b6', true)); } },
+    atk: { t: 'melee', c: '#f472b6', look: 'heavy', arc: 1.5, combo: 4, finMul: 2, finFx: { kb: 140 }, on: (h, fin) => { const c = KT.combo(1.4); P.hqLoco = Math.min(8, c); if (P.poison) for (const e of h) status(e, { poison: 8 }); if (fin) for (const e of h) after(0.4, () => blast(e.x, e.y, 70, 25, null, '#f472b6', true)); } },
     ab: ['Mazo gigante', 7, 'Sacas el mazo enorme y lo estampas (150 en área, aturde).', () => { blast(P.x + Math.cos(P.angle) * 70, P.y + Math.sin(P.angle) * 70, 120, 150, { stun: 1, kb: 40 }, '#f472b6'); pop(P.x, P.y, '¡PUM!', '#f472b6', 20); sfx('slam'); }],
     sec: ['Pistola de confeti', 9, 'Una ráfaga de confeti explosivo en abanico (8 × 30).', () => fan(8, 1, { f: 'pixel', d: 30, c: '#f472b6', r: 6, sp: 700, boom: 50, bd: 15 })],
     ult: ['¡Fiesta en Gotham!', 'Llegan tus hienas Bud y Lou (10 s) y lanzas 6 bombas de confeti alrededor (90 cada una).', () => {

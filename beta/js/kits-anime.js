@@ -137,7 +137,7 @@
     perks: [['ss1', 'Rinnegan', 'Con 3 aspas, también el 20 % más de daño.', 1, () => { P.ssRin = true; }], ['ss2', 'Equipo 7', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
       ['ss3', 'Kusanagi', '+12 % de alcance.', 2, () => { P.reachMult *= 1.12; }], ['ss4', 'Venganza', 'Chidori se recarga un 18 % antes.', 2, () => { P.abCdMult *= 0.82; }]],
     leg: ['Mangekyō eterno', 'Amaterasu no gasta aspas y el Sharingan empieza lleno.', () => { P.ktM = 3; P.ssEt = true; }],
-    tick() { const full = has(3); P.ssDodge = full; if (P.ssRin && full !== P._ssR) { P.wDmg *= full ? 1.2 : 1 / 1.2; P._ssR = full; } if (P.ssEt && (P.ktM || 0) < 3) P.ktM = 3; },
+    tick() { const full = has(3); P.ssDodge = full; if (P.ssRin && full !== !!P._ssR) { P.wDmg *= full ? 1.2 : 1 / 1.2; P._ssR = full; } if (P.ssEt && (P.ktM || 0) < 3) P.ktM = 3; },
     onHurt(d) { if (P.ssDodge && Math.random() < 0.25) { heal(d); pop(P.x, P.y, 'Esquiva', '#ef4444'); } },
     anims: ['lunge', 'force', 'power'] });
 
@@ -652,7 +652,7 @@
   def({ id: 'jinwoo', name: 'Sung Jin-Woo', role: 'dano', rare: 'legendario', color: '#8b5cf6', body: '#0f172a', hp: 125, speed: 265, melee: true, reach: 85, dmg: 14, rate: 3.8, weapon: 'Dos dagas',
     desc: 'Pasiva «Sistema»: cada baja suma Almas. La habilidad «¡Levántate!» gasta Almas para convertir a los caídos en soldados de sombra que luchan por ti.',
     meter: { max: 20, c: '#8b5cf6', name: 'Almas' },
-    atk: { t: 'melee', c: '#a78bfa', look: 'dark', arc: 1.5, combo: 4 },
+    atk: { t: 'melee', c: '#a78bfa', look: 'dark', arc: 1.5, combo: 4, on: h => { if (P.poison) for (const e of h) status(e, { poison: 8 }); } },
     ab: ['¡Levántate!', 8, '«Arise.» Levantas hasta 5 soldados de sombra (gastan 2 Almas cada uno) que luchan 12 s.', () => {
       const n = Math.min(5, Math.floor((P.ktM || 0) / 2)); if (!n) { pop(P.x, P.y, 'Sin almas', '#94a3b8'); return; } P.ktM -= n * 2; say('일어나라', '#a78bfa', 24);
       pet('shadow', n, 12, { bite: P.evoAb ? 39 : 30, seek: 300 }); sfx('howl'); }],

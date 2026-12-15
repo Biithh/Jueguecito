@@ -57,7 +57,14 @@ const KT = (() => {
   const aimAt = d => H.aim(d);
   const angTo = e => Math.atan2(e.y - P.y, e.x - P.x);
   const hpf = () => P.hp / P.maxHp;
-  const heal = n => { P.hp = Math.min(P.maxHp, P.hp + n); addText(P.x, P.y - 30, '+' + Math.round(n), '#4ade80', 13, false, 0.6); };
+  // las curas pequeñas (por segundo) se juntan y solo se enseñan al pasar de 6
+  const heal = n => { if (!(n > 0)) return; const h = Math.min(P.maxHp - P.hp, n); P.hp += h; P._ktHA = (P._ktHA || 0) + h; if (P._ktHA >= 6 || n >= 6) { if (P._ktHA >= 1) addText(P.x, P.y - 30, '+' + Math.round(P._ktHA), '#4ade80', 13, false, 0.6); P._ktHA = 0; } };
+  // rayo del cielo solo de aspecto (lightningAt hace daño y saca un «0»)
+  function bolt(x, y) {
+    const pts = [], px = x + rand(-60, 60), py = y - 340;
+    for (let i = 0; i <= 8; i++) { const f = i / 8; pts.push({ x: i === 8 ? x : px + (x - px) * f + rand(-20, 20), y: py + (y - py) * f }); }
+    bolts.push({ pts, t: 0, life: 0.22 }); rings.push({ x, y, r: 0, max: 90, t: 0, life: 0.25, color: '#93c5fd' }); sfx('zap');
+  }
   // contador de combo: golpes seguidos sin parar más de win segundos
   function combo(win) { P.ktCo = game.t - (P.ktCoT || -9) < (win || 1.2) ? (P.ktCo || 0) + 1 : 1; P.ktCoT = game.t; return P.ktCo; }
 
@@ -90,5 +97,5 @@ const KT = (() => {
       if (f && d2(Q.x, Q.y, e.x, e.y) < 900 * 900) asP(Q, () => f(e));
     }
   }
-  return { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo, onKill };
+  return { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo, onKill, bolt };
 })();
