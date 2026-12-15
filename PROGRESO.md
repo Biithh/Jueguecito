@@ -14,6 +14,12 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Kits nuevos del Elenco (16-12-2026)
+- Pedido: «cámbiales las habilidades, básicos y mejoras a cosas que sean más referencias… haz como si no tuvieran nada». Se rehacen los 112 desde cero con técnicas de su serie y una mecánica propia cada uno (barra, forma, marcas, contador…). Motor `beta/js/kits.js` (`KT`).
+- [x] Anime (36) — `kits-anime.js`. Ejemplos: Gohan (Ira → forma Bestia, Masenko, Makankosappo), Freezer (sube de forma con las bajas hasta Golden), Kakashi (la C copia la última técnica), Itachi (marcas de cuervo que revienta el Tsukuyomi), Nobara (clavos + Resonancia), Zenitsu (dormido carga truenos para el Hekireki), All Might (el Poder se gasta solo), Saitama (Puñetazo serio), Jin-Woo (almas → «¡Levántate!»), Gon (Jajanken piedra/papel/tijera).
+- [ ] Héroes (16), videojuegos (32), dibujos (28).
+- Probado: 268 personajes sin errores; daño de cada habilidad contra 14 mobs juntos, bajando las ultis que se pasaban. Los efectos son sencillos (los del motor de ChatGPT).
+
 ## Beta · Elenco de 112 personajes nuevos (15-12-2026)
 - Pedido: «hazlos todos directamente». ChatGPT no quiso hacer personajes reconocibles solo con texto, así que Claude hizo la base de todos: kit completo, ficha y cara con el estilo de la beta. Después el usuario se los pasa a ChatGPT para que mejore el dibujo y los efectos.
 - Hecho: motor `beta/js/elenco.js` y kits en `elenco-anime.js` (36), `elenco-heroes.js` (16), `elenco-juegos.js` (32) y `elenco-dibujos.js` (28). Las fichas, caras y mascotas están en `elenco-caras.js`.
