@@ -323,6 +323,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - para los que no son humanoides, cuerpo propio con `{body}`: Patricio, Bill Cipher, Skibidi, Nyan Cat, Ghidorah y Mothra.
   - **Ids que no son el nombre**: `jokerdc` (el `joker` es el de Persona 5), `yorha` (2B), `dk`, `jefemaestro` y `pantera`.
   - **Gancho en el núcleo**: `P.nvT800` en `10-enemigos.js` (el Terminator no baja de 1 de vida durante «Volveré»).
+- **Zip «Asedio-Beta-Elenco-112» (15-12-2026)**: ChatGPT rehízo `beta/js/elenco-caras.js` (de 344 a 2210 líneas): caras y fichas mucho más fieles de los 112 del Elenco y nuevos dibujos de mascotas e invocaciones. No tocó nada más. Probado: 268 personajes sin errores.
 - Opinión ya dada al usuario: buenos el HUD, los retos, las rutas y el vestuario con filtros; malos los efectos por «familias» (`tecnicas.js`/`pulsos.js` sustituyen los de cada personaje), el recorte de efectos alrededor del jugador y los 14 personajes genéricos. El online no lo probó ChatGPT. En móvil el título de la base se monta con la vida y las monedas.
 
 ### Cómo se ejecuta, se prueba y se publica
