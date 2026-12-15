@@ -603,7 +603,7 @@ const Figuras=(()=>{
  }
  function draw(c,x,y,ang,o){
   const id=c.id;
-  if(Taller.original||o.frontal||!designs.has(id)||o.hallu)return false;
+  if(Taller.original||o.frontal||!designs.has(id)||o.hallu||FIEL_TODO.has(id)||FIEL_CUERPO.has(id))return false;
   // Las formas con una animación corporal propia conservan su animación.
   if(id==='omni'&&(o.alien>=0||o.alienX)||id==='gloton'&&o.inhale||id==='bola'&&o.sawOn||id==='capitan'&&o.titan||id==='gunter'&&o.orga)return false;
   let [kind,item,A,B]=designs.get(c.skin)||designs.get(id);

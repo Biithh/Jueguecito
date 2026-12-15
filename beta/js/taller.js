@@ -7,7 +7,7 @@ const Taller=(()=>{
  let original=false,alpha4=false;
  const k='#100f21',w='#fffdf3',gold='#ffd145';
  function head({c,o,t,r}){
- if(original&&!alpha4||!ids.includes(c.id)||c.skin&&SKD[c.skin]?.c?.hero||o.hallu)return false;
+ if(original&&!alpha4||!ids.includes(c.id)||FIEL_TODO.has(c.id)||c.skin&&SKD[c.skin]?.c?.hero||o.hallu)return false;
  let view=Mirada.get(c,o);const id=c.id,g=ctx;
  g.save();g.rotate(-Math.PI/2);g.scale(r/16,r/16);g.lineJoin='round';g.lineCap='round';
  const pen=(color,line,size)=>{g.fillStyle=color||k;g.strokeStyle=line||k;g.lineWidth=size||1.1};

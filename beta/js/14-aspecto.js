@@ -831,7 +831,7 @@ function drawHero(c, x, y, a, o) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   const gold = o.superForm;
   if (gold) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.4); gl.addColorStop(0, 'rgba(253,224,71,.55)'); gl.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gl; circle(0, 0, r * 2.4); ctx.fill(); ctx.restore(); }
-  if(c.id==='escarcha'&&!Taller.original&&!c.skin){
+  if(c.id==='escarcha'&&!Taller.original&&!c.skin&&!FIEL_TODO.has('escarcha')){
     for(const side of [-1,1]){
      ctx.save();ctx.scale(1,side);
      hpoly([[-5,6],[-r,11],[-r-8,20],[-7,16],[2,9]],'#1479c6','#051934',1.2);

@@ -766,7 +766,7 @@ function autoFire(on) {
     if (P && P.c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t + Math.min(0.05, (performance.now() - game.stamp) / 1000); }
   } else mouse.down = false;
 }
-cv.addEventListener('mousemove', e => { mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM; if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; } });
+cv.addEventListener('mousemove', e => { mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM; if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; if (mouse.down && !(e.buttons & 1) && state !== 'netguest') mouse.down = false; } });   // si se perdió el «soltar» (menú contextual, cambio de ventana), el botón real manda
 cv.addEventListener('mousedown', e => {
   mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM;
   if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; }
@@ -781,8 +781,8 @@ cv.addEventListener('mousedown', e => {
     useAbility();
   }
 });
-window.addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
-cv.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('mouseup', e => { if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
+window.addEventListener('contextmenu', e => { if (e.target === cv || state === 'playing') e.preventDefault(); });   // sin menú del navegador mientras juegas (se comía el «soltar» del clic izquierdo)
 window.addEventListener('blur', () => { closeEmoteWheel(false); toolWheel = null; keys.clear(); mouse.down = false; if (!netOn()) pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !netOn()) pauseGame(); });
 

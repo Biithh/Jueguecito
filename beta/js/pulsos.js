@@ -73,7 +73,7 @@ const Pulsos=(()=>{
   mercenario: 'blade heal bomb',
   velocista: 'speed clock bomb',
   paladin: 'guard quake speed',
-  tahur: 'orbit card sun',
+  tahur: 'orbit sun star',
   pilota: 'speed bomb guard',
   mancha: 'acid wave acid',
   tirano: 'blade void wave',
@@ -127,7 +127,7 @@ const Pulsos=(()=>{
   tusk: 'pin void blade',
   gyro: 'wave orbit eye',
   blaster: 'bolt speed ray',
-  proyector: 'pixel wall card',
+  proyector: 'pixel wall clock',
   impostor: 'void bomb moon',
   isaac: 'bomb fist acid',
   thanos: 'gem star orbit',
@@ -213,12 +213,12 @@ const Pulsos=(()=>{
  }
  function glyph(g,c,s,x,y,r){
   const k=spec.get(c.id)?.seq[s]||'star';
-  g.save();g.translate(x,y);g.scale(r/11,r/11);g.lineJoin=g.lineCap='round';g.lineWidth=2;g.strokeStyle=tones[k]||c.color;g.stroke(marks[k]);g.restore()
+  g.save();g.translate(x,y);g.scale(r/11,r/11);g.lineJoin=g.lineCap='round';g.lineWidth=2;g.strokeStyle=pulsoPal(c)[0];g.stroke(marks[k]);g.restore()
  }
  function paint(g,c,s,t,x,y,R,preview=false,ang=Math.PI/2,style){
   const f=spec.get(c.id);if(!f||t>=1||t<0)return;
   const k=f.seq[s];
-  Tecnicas.fx(g,c,s,t,x,y,R,k,f.i,tones[k]||c.color,ang,style||(c.id==='kaiju'?gzStyle():null),marks[k],preview)
+  Tecnicas.fx(g,c,s,t,x,y,R,k,f.i,pulsoPal(c)[0],ang,style||(c.id==='kaiju'?gzStyle():null),marks[k],preview)
  }
  function cast(q,s){
   if(!q||!game||!spec.has(q.c.id)||reduce.matches||OPT.fx==='bajo')return;

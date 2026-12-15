@@ -8,7 +8,7 @@ const Retratos=(()=>{
  const paths=new Map(),K='#0d1122',W='#fffbec',Au='#ffcd4c',H='#fadaac',R='#ff424e',B='#54ddff',G='#62ffb5',V='#b192fc';
  const metal='#879bb9';
  function head({c,o,t,r}){
- if(Taller.original||antiguos.has(c.id)||o.hallu||c.skin&&SKD[c.skin]?.c?.hero&&c.skin!=='mz74')return false;
+ if(Taller.original||antiguos.has(c.id)||FIEL_TODO.has(c.id)||o.hallu||c.skin&&SKD[c.skin]?.c?.hero&&c.skin!=='mz74')return false;
  let view=Mirada.get(c,o);const id=c.id,g=ctx,C=c.color,q=o.pl||{},t0=t||0;
  if(id==='omni'&&(o.alien>=0||o.alienX)||id==='kaiju'&&gzOf(o.pl)!=='mv'||id==='bola'&&o.sawOn||id==='capitan'&&o.titan||id==='gunter'&&o.orga||id==='sonrisa'&&o.trueForm||id==='mecamaru'&&o.mech||id==='gloton'&&o.inhale)return false;
  g.save();g.rotate(-Math.PI/2);g.scale(r/16,r/16);g.lineCap='round';g.lineJoin='round';

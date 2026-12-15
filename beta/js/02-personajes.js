@@ -147,7 +147,7 @@ const CHARS = [
     bars: [0.8, 0.88, 0.85, 0.4], hp: 115, speed: 235, r: 15, dmg: 20, fireRate: 2.6, reach: 90, arc: 1.6, knock: 10,
     ability: { name: 'Lanza con cadena', cd: 6, desc: 'Lanza su lanza: el primer enemigo que toca es arrastrado hasta ti y aturdido.' },
     ult: { name: 'Aliento de fuego', desc: 'Echa fuego por la boca durante 3 s hacia donde apuntas.' } },
-  { id: 'escarcha', name: 'Sub-Zero · Escarcha', weapon: 'Fragmentos de hielo', kind: 'gun', color: '#a5f3fc', body: '#f0f9ff', outline: '#0891b2', bullet: '#bae6fd', bstyle: 'ice', sound: 'dart',
+  { id: 'escarcha', name: 'Escarcha', weapon: 'Fragmentos de hielo', kind: 'gun', color: '#a5f3fc', body: '#f0f9ff', outline: '#0891b2', bullet: '#bae6fd', bstyle: 'ice', sound: 'dart',
     desc: 'Domina el hielo. Sus fragmentos ralentizan y, tras varios impactos, el enemigo se congela por completo.',
     bars: [0.7, 0.86, 0.75, 0.8], hp: 105, speed: 230, r: 15, dmg: 9, fireRate: 4, mag: 0, bulletSpeed: 750, spread: 0.04,
     pellets: 1, pierce: 0, range: 600, bulletSize: 6, knock: 3,

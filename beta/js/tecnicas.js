@@ -30,7 +30,7 @@ const Tecnicas=(()=>{
   if(id==='miku')col=aqua;
   if(id==='escarcha'){col='#74dfff';k='ice'}
   if(c.skin)col=c.color;
-  const accent=c.color===col?W:c.color;
+  const accent=c.id==='kaiju'?W:pulsoPal(c)[1];
   g.save();g.translate(x,y);g.scale(R/100,R/100);
   if(!preview){g.beginPath();g.rect(-145,-145,290,290);g.moveTo(24,0);g.arc(0,0,24,0,TAU);g.clip('evenodd')}g.lineJoin=g.lineCap='round';
   g.globalAlpha*=Math.min(1,t*12,(1-t)*2.65);
@@ -45,22 +45,22 @@ const Tecnicas=(()=>{
   }
   if(id==='miku'&&s===0){
    g.rotate(ang+TAU*2*t);g.lineCap='round';
-   for(let j=0;j<4;j++){oval(0,0,90-j*6,90-j*6,j%2?aqua:'#aaff98',3-j*.6,-2.62,-.13);note(84*Math.cos(1+j),84*Math.sin(1+j),1,j%2?pink:W)}
+   for(let j=0;j<4;j++){oval(0,0,90-j*6,90-j*6,j%2?aqua:'#aaff98',3-j*.6,-2.62,-.13);note(84*Math.cos(1+j),84*Math.sin(1+j),1,j%2?accent:W)}
    if(preview)muLeek(g,102,12);star(98,0,8,W)
   }else if(id==='miku'&&s===2){
-   radial(12,t*1.7,j=>{g.translate(dist,0);g.rotate(-t*1.7-j*TAU/12);note(0,0,1.12,j%3?col:pink);star(14,-8,4,W)})
+   radial(12,t*1.7,j=>{g.translate(dist,0);g.rotate(-t*1.7-j*TAU/12);note(0,0,1.12,j%3?col:accent);star(14,-8,4,W)})
   }else if(id==='psiquico'&&s===2){
-   radial(6,t*.6,j=>{line([76,-44,76,44],aqua,4);line([71,-41,71,41],pink,2);poly([76,-44,76,44,51,29,51,-29],col,.25);star(76,-44,7,W)})
+   radial(6,t*.6,j=>{line([76,-44,76,44],aqua,4);line([71,-41,71,41],accent,2);poly([76,-44,76,44,51,29,51,-29],col,.25);star(76,-44,7,W)})
   }else if(id==='psiquico'){
    for(let j=0;j<(u?5:3);j++){
     g.save();g.rotate(t*2+j*1.15);const r=dist+j*4;
-    oval(0,0,r,29+j*5,[aqua,pink,'#cf9aff'][j%3],2,.35,5.2);
+    oval(0,0,r,29+j*5,[aqua,accent,'#cf9aff'][j%3],2,.35,5.2);
     oval(0,0,r-3,26+j*5,W,.65,2,4.7);g.restore()
    }
    radial(n,t*1.6,j=>{
     g.translate(dist+Math.sin(j*8+t*4)*16,0);g.rotate(j+t*5);
     const h=3+(j%4)*1.6;g.scale(h/7,h/7);
-    poly([-11,-5,-2,-10,8,-6,9,6,-6,10],j%2?aqua:pink);
+    poly([-11,-5,-2,-10,8,-6,9,6,-6,10],j%2?aqua:accent);
     poly([-9,-4,-1,-8,6,-5,7,5,-5,8],D);
     poly([-9,-4,-1,-8,6,-5,0,0],'#9c8dd3');star(13,-6,3,W)
    })
@@ -69,13 +69,13 @@ const Tecnicas=(()=>{
    for(const d of [-1,1]){
     for(let j=0;j<(u?5:3);j++){
      const a=[];for(let p=-100;p<=100;p+=4)a.push(p,d*(dist*.73+j*5+13*Math.sin(p*.045+t*7+d)));
-     line(a,j===0?W:j%2?col:pink,1.4,.88)
+     line(a,j===0?W:j%2?col:accent,1.4,.88)
     }
     for(let j=0;j<5;j++){
      let p=((j*43+t*81+47*d+210)%210)-105;
-     note(p,d*(dist*.73+8+13*Math.sin(p*.045+t*7+d)),j%2?.82:1.28,j%2?pink:col);star(p+11,d*86,4,W)
+     note(p,d*(dist*.73+8+13*Math.sin(p*.045+t*7+d)),j%2?.82:1.28,j%2?accent:col);star(p+11,d*86,4,W)
     }
-    for(let j=0;j<9;j++){let v=d*(52+6*j),h=7+22*Math.sin(1+j*.68+t*7)**2;line([v,-h,v,h],j%3?col:pink,3.2,.86)}
+    for(let j=0;j<9;j++){let v=d*(52+6*j),h=7+22*Math.sin(1+j*.68+t*7)**2;line([v,-h,v,h],j%3?col:accent,3.2,.86)}
    }
   }else if(id==='sonrisa'){
    radial(n,t*2,j=>{
@@ -121,7 +121,7 @@ const Tecnicas=(()=>{
     if(k==='bolt'||k==='quake')bolt(r,m);
     else{
      poly([29,0,59,-11,r,-3,r+18,7,64,3,68,13],col,.91);
-     poly([39,0,59,-6,r,2,64,0,62,7],Y);line([43,0,68,-1],W,2)
+     poly([39,0,59,-6,r,2,64,0,62,7],accent);line([43,0,68,-1],W,2)
     }
     star(r+14,12,4,accent)
    })
@@ -134,10 +134,10 @@ const Tecnicas=(()=>{
      line([r-14,-h*.78,r,-h,r,h,r-14,h*.78],col,2.7);
      line([r-4,-h*.79,r-4,h*.3],W,1.4);
      if(k==='web')line([23,0,r,0],W,1.3)
-    }else if(k==='clock'){line([r-12,0,r,0],Y,3);if(!(j%3))star(r+6,0,5,W)}
+    }else if(k==='clock'){line([r-12,0,r,0],accent,3);if(!(j%3))star(r+6,0,5,W)}
     else{g.beginPath();g.moveTo(20,0);g.bezierCurveTo(55,30,93,0,r,-47);g.quadraticCurveTo(r,11,20,0);g.fillStyle=j%2?col:accent;g.fill();star(r,-47,4,W)}
    });
-   if(k==='clock'){oval(0,0,dist+14,dist+14,col,1.4);g.rotate(t*6);line([0,-65,0,0,42,19],Y,3)}
+   if(k==='clock'){oval(0,0,dist+14,dist+14,col,1.4);g.rotate(t*6);line([0,-65,0,0,42,19],accent,3)}
   }else{
    radial(n,i*.2+t*.9,j=>{
     g.translate(dist+j%2*13,0);g.rotate(-i*.2-t*.9-j*TAU/n);
@@ -148,7 +148,7 @@ const Tecnicas=(()=>{
   g.restore()
  }
  function shot(b,x,y,a){
-  if(!active()||b.frost)return false;
+  return false;
   const style=b.style,c=b.color||b.o?.c?.color||aqua;
   if(!['psy','smile','note','ki','tracer','orb','ice'].includes(style))return false;
   const g=ctx,k=Math.min(2.4,Math.max(.69,(b.r||5)/6)),t=game.t;
@@ -167,7 +167,8 @@ const Tecnicas=(()=>{
   g.restore();return true
  }
  function slash(s,x,y,t){
-  if(!active()||!s.arc||!s.range||!['sword','claw','punch','katana','blade','hammer','fist'].includes(s.style))return;
+  return;
+  if(!s.arc||!s.range||!['sword','claw','punch','katana','blade','hammer','fist'].includes(s.style))return;
   const q=s.o||P,col=q?.c?.id==='kaiju'?gz[gzOf(q)]:q?.c?.color||W;
   const d=s.flip||1,r=s.range,edge=s.ang+d*s.arc*(Math.min(1,t*3)-.5);
   ctx.save();ctx.translate(x,y);ctx.rotate(edge);ctx.scale(1,d);ctx.globalAlpha*=Math.max(0,1-t*t);
@@ -178,7 +179,7 @@ const Tecnicas=(()=>{
   ctx.restore()
  }
  function beam(x,y,a,l,w,intensity,col){
-  if(!active()||l<30||w<3)return;
+  return;
   ctx.save();ctx.translate(x,y);ctx.rotate(a);
   const {poly}=brush(ctx);ctx.globalAlpha*=Math.min(.83,intensity);
   for(let j=0;j<8;j++){
