@@ -185,6 +185,7 @@ function hurt(dmg) {
   P.hurtWave = true;
   if (P.extraHp > 0) { const ab = Math.min(P.extraHp, d); P.extraHp -= ab; d -= ab; if (d <= 0) { P.hurtCd = Math.max(P.hurtCd || 0, 0.3); return; } }   // la salud adicional se gasta antes
   P.hp -= d * (rule('cristal') ? 2 : 1);
+  if (P.nvT800 > 0 && P.hp < 1) P.hp = 1;   // Terminator: «Volveré» (elenco-dibujos.js)
   if (P.thorns) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 30) ** 2) damageEnemy(e, P.thorns * P.wDmg);   // espinas
   if (P.hp <= 0 && P.revive) { P.revive = false; P.reviveUsed = true; P.hp = Math.round(P.maxHp * 0.5); P.shield = Math.max(P.shield || 0, 2); banner('¡Segunda oportunidad!', 'Te levantas otra vez'); rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.6, color: '#fde68a' }); }
   addEmo(d * 1.2);

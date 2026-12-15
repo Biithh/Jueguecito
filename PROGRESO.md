@@ -14,6 +14,15 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Elenco de 112 personajes nuevos (15-12-2026)
+- Pedido: «hazlos todos directamente». ChatGPT no quiso hacer personajes reconocibles solo con texto, así que Claude hizo la base de todos: kit completo, ficha y cara con el estilo de la beta. Después el usuario se los pasa a ChatGPT para que mejore el dibujo y los efectos.
+- Hecho: motor `beta/js/elenco.js` y kits en `elenco-anime.js` (36), `elenco-heroes.js` (16), `elenco-juegos.js` (32) y `elenco-dibujos.js` (28). Las fichas, caras y mascotas están en `elenco-caras.js`.
+- Cada personaje tiene: ataque, habilidad, C, ulti, 2 mejoras propias, 3 evoluciones y una legendaria, con habilidades distintas entre sí. Loki tiene la variante «Dios de las Historias».
+- Probado con `kit.js`: todos usan ataque, habilidad, C y ulti con todas las evoluciones sin errores en consola. Revisé las cifras de daño contra 14 mobs juntos y bajé las que se pasaban mucho.
+- **Pendiente** (lo dijo el usuario): repasar juntos los efectos de los ataques. Ahora son sencillos: anillos, destellos, balas con forma y zonas con su símbolo. **No llegan al listón del Rey Hielo.**
+- **Pendiente**: algunas fichas son aproximadas (por ejemplo, las trenzas de Lara o las coletas de Harley quedan tapadas por la cabeza). Los kaiju (Ghidorah y Mothra) se ven grandes en el vestuario.
+- **Sin probar**: el online con estos personajes.
+
 ## Encargo del 11-12-2026: personajes nuevos y rediseños (se hacen de uno en uno, con /clear entre medias)
 Pedido del usuario, por este orden. Marcar al terminar cada uno (un commit por personaje).
 - [x] **Shang-Chi** (Marvel, los Diez Anillos) — `js/121-shangchi.js`. Ver abajo.

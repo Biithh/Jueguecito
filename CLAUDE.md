@@ -299,6 +299,30 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 - **Rediseños de ChatGPT, 2.ª tanda (15-12-2026, zip «Asedio-Beta-17»)**: los 17 personajes de `FIEL_TODO` y Mega Man rehechos en `beta/js/figuras.js` con su estilo y fieles a la referencia (Gólem de roca, Mechagodzilla con silueta de Godzilla y skin MonsterVerse, D.Va en el MEKA rosa, Chainsaw Man con motosierras, Hammond en la bola, Gurren Lagann con la cara del pecho, los 6 Godzilla, Hakari rubio, The Aura Farmer caballo, El Lich con cuernos de carnero, Mega Man con un solo Mega Buster). `FIEL_TODO` queda vacío y `FIEL_CUERPO` = Kratos, Superman, Naoya y Hollow Knight. `75-bola.js` dibuja la bola con `Figuras.draw`; `84-godzilla.js` añade `o.curvedPortrait` (cola enroscada solo en retratos).
 - **Arreglos del 15-12-2026 (beta)**: Godzilla conserva la cara nueva al cargar el aliento (boca abierta con la garganta encendida en `reptile`, `figuras.js`); Wrecking Ball rueda con la bola cerrada (`o.wbClosed`/`o.wbDir` en `hamster`) y entra y sale de la bola cuando quiere (clic derecho otra vez; hasta 6 s seguidos; escudo como mucho una vez por recarga, `P._wbSh`); `H.clones(n, t, look)` acepta un aspecto: un id de personaje o skin (Todo → Itadori, Spider-Man → Miles) o una invocación dibujada con `Figuras.summon` (`skeleton` del Lich, `snowman` del Rey Hielo); golemitas a 0,72 de tamaño; Shang-Chi sin anillos en la cara (`retratos.js`); Inkling con pintura naranja (`#ff832d`).
 - **Ratón (juego principal y beta)**: `mouse.down` se corrige con `e.buttons` en `mousemove`/`mouseup` y el menú contextual se bloquea en toda la ventana mientras juegas; así no se queda atacando solo si se pierde el «soltar» del clic izquierdo al usar el derecho.
+- **Zip «Asedio-Beta-Carabas» (15-12-2026)**: ChatGPT añadió Gato con Botas (`128-gatobotas.js`) y dejó DeepSeek, Siri y Alexa (`128-deepseek.js`, `128-siri.js`, `128-alexa.js`). No quiso hacer personajes reconocibles solo con texto; por eso los hice yo («Elenco»).
+- **Elenco (15-12-2026, beta)**: 112 personajes nuevos hechos por Claude (la beta pasa de 156 a 268), para que luego ChatGPT mejore su dibujo y sus efectos. Van al final de `CHARS`, así que los índices de los antiguos no cambian. Sus efectos son **sencillos a propósito**: el usuario quiere repasar los ataques luego, junto a Claude.
+  - **`beta/js/elenco.js`** es el motor común `NV`. `NV.def({...})` registra cada personaje en `CHARS`, `PERKS`, `LEGENDARY`, `EVO`, `EVO_TIER`, `PRICES` (rareza), `ROLE_OF`, `ANIMS`, `AIX` y, opcionalmente, en `RO_STYLE`.
+  - **Ayudantes de `NV`**:
+    - daño con estados: `hurt` (`kb`, `stun`, `slow`, `burn`, `poison`, `freeze`, `mark`, `weak`, `leech`, `pull`, `exec`);
+    - golpes: `blast`, `cone`, `lineHit`, `beam`, `dash`, `blink`;
+    - proyectiles: `shot` (formas `nv…` en `AIB`), `fan`, `ringShots`;
+    - el resto: `zone`, `aura`, `buff`, `guard`, `cure`, `rain`, `rep`, `after`, `say` y `pop`.
+  - **Ataque básico** con `NV.basic` (`shot`, `melee` o `beam`). Los tajos usan `slashes` con `style: 'nv'` (gancho en `drawSlash`).
+  - **Zonas.** Todo lo que dura es una zona `evoz` con `fx: 'nv'` y `k` (`field`, `dome`, `vortex`, `mark`, `beam`, `wall`, `storm`, `pet`), dibujada por `SKZ.nv`. Así llega al invitado.
+    - Comportamiento: `seek`, `orbit`, `bite`, `pull`, `heal`, `eat` (se come balas), `pulse`, `shoot`, `boomAt`, `beamDps`, `grow`, `taunt`, `blockFoes` y `onTick`.
+    - Mascotas y dibujos propios: `NV.art[nombre]`.
+  - **Variantes como skin**: `d.skins` (usa `skBase`, `skAdd` y `skHookEvo`). Por ahora solo Loki tiene una: «Dios de las Historias» (`nvlokit`).
+  - **Archivos de los kits**:
+    - `elenco-anime.js` (36): Dragon Ball, Naruto, One Piece, Jujutsu, Kimetsu y otros;
+    - `elenco-heroes.js` (16): Marvel y DC;
+    - `elenco-juegos.js` (32): Overwatch, Arcane, Nintendo, Pokémon y otros;
+    - `elenco-dibujos.js` (28): dibujos animados, películas, series e internet.
+  - **`elenco-caras.js`** tiene las fichas y caras con el estilo de ChatGPT, más las mascotas:
+    - `Figuras.add(id, 'tipo arma colorA colorB', {tone, paw, body…})`;
+    - `Retratos.add(id, fn)`;
+    - para los que no son humanoides, cuerpo propio con `{body}`: Patricio, Bill Cipher, Skibidi, Nyan Cat, Ghidorah y Mothra.
+  - **Ids que no son el nombre**: `jokerdc` (el `joker` es el de Persona 5), `yorha` (2B), `dk`, `jefemaestro` y `pantera`.
+  - **Gancho en el núcleo**: `P.nvT800` en `10-enemigos.js` (el Terminator no baja de 1 de vida durante «Volveré»).
 - Opinión ya dada al usuario: buenos el HUD, los retos, las rutas y el vestuario con filtros; malos los efectos por «familias» (`tecnicas.js`/`pulsos.js` sustituyen los de cada personaje), el recorte de efectos alrededor del jugador y los 14 personajes genéricos. El online no lo probó ChatGPT. En móvil el título de la base se monta con la vida y las monedas.
 
 ### Cómo se ejecuta, se prueba y se publica
