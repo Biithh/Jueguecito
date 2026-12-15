@@ -108,7 +108,7 @@ const NV = (() => {
     return bulletOut(x, y, a, sp, (o.d || P.c.dmg) * P.wDmg, {
       style: 'nv' + (o.f || 'orb'), color: o.c || col(), c2: o.c2 || '#ffffff', r: o.r || 6, life: o.life || 0.9,
       hitsLeft: (o.pierce || 1) + (P.pierce || 0), knock: o.kb === undefined ? 5 : o.kb, rot: a,
-      nvfx: o.fx || null, nvboom: o.boom || 0, nvbd: o.bd || 0, nvchain: o.chain || 0, nvz: o.z || null,
+      nvfx: o.fx || null, nvboom: o.boom || 0, nvbd: o.bd || 0, nvchain: o.chain ? o.chain + (P.nvChain || 0) : 0, nvz: o.z || null,
       homing: o.homing || 0, boomer: !!o.boomer, bounce: !!o.bounce, spin: o.spin || 0, sz: o.sz || 1,
     });
   }
@@ -306,7 +306,7 @@ const NV = (() => {
     hit(b, e) {
       if (b.nvfx) status(e, b.nvfx, b.dmg / Math.max(P.wDmg, 0.01));
       if (b.nvboom) blast(b.x, b.y, b.nvboom, b.nvbd || b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx, b.color, true);
-      if (b.nvchain > 0) { const nx = nearestEnemy(e.x, e.y, 260, b.hit); if (nx) { bolts.push({ pts: jagged(e.x, e.y, nx.x, nx.y, 6), t: 0, life: 0.2 }); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); } }
+      if (b.nvchain > 0) { let from = e; const skip = [e].concat(b.hit || []); for (let k = 0; k < b.nvchain; k++) { const nx = nearestEnemy(from.x, from.y, 260, skip); if (!nx) break; skip.push(nx); bolts.push({ pts: jagged(from.x, from.y, nx.x, nx.y, 6), t: 0, life: 0.2 }); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); from = nx; } }
       if (b.nvz) b.nvz(b, e);
       if (fxOn()) rkSparks(b.x, b.y, 3, 160, rgb(b.color));
     },
