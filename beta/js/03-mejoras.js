@@ -146,6 +146,10 @@ const LEGENDARY = {
   doom: { id: 'leg', name: 'Monarca de Latveria', desc: '+30 % de daño y los rayos místicos atraviesan a un enemigo más.', apply: () => { P.wDmg += 0.3; P.ddLeg = true; } },
   mrbeast: { id: 'leg', name: 'El youtuber más visto', desc: '+30 % de daño, los fajos atraviesan a un enemigo más y Feastables cura un 30 % más.', apply: () => { P.wDmg += 0.3; P.mbLeg = true; } },
   bakugo: { id: 'leg', name: 'Dynamight', desc: '+30 % de daño y el AP Shot deja la línea en llamas.', apply: () => { P.wDmg += 0.3; P.bkLeg = true; } },
+  gatobotas: {id:'leg',name:'Marqués de Carabás',desc:'Atrapa cuatro enemigos con el saco para recuperar 3 s de recarga y obtener 1 s de protección.',apply(){P.qbTitulo=true}},
+  deepseek: {id:'leg',name:'Fosa de las Marianas',desc:'+25 % de daño y +25 de vida máxima.',apply(){P.wDmg+=.25;P.maxHp+=25;P.hp+=25}},
+  siri: {id:'leg',name:'Oído absoluto',desc:'+20 % de daño y +2 de curación por pulso.',apply(){P.wDmg+=.2;P.siHeal=(P.siHeal||0)+2}},
+  alexa: {id:'leg',name:'Fortaleza conectada',desc:'+40 de vida máxima y +15 % de daño.',apply(){P.maxHp+=40;P.hp+=40;P.wDmg+=.15}},
   piccolo: { id: 'leg', name: 'Piccolo definitivo', desc: '+30 % de daño y +30 de vida máxima.', apply: () => { P.wDmg += 0.3; P.maxHp += 30; P.hp += 30; } },
   gambito:     { id: 'leg', name: 'El príncipe de los ladrones', desc: '+30 % de daño y las cartas estallan en un radio un 50 % mayor.', apply: () => { P.wDmg += 0.3; P.rlBoom = (P.rlBoom || 1) * 1.5; } },
   frieren:     { id: 'leg', name: 'La gran maga', desc: '+30 % de daño y el Campo de flores es un 30 % más grande.', apply: () => { P.wDmg += 0.3; P.frLeg = true; } },
@@ -517,6 +521,27 @@ Object.assign(PERKS, {
     { id: 'nitro', name: 'Más nitroglicerina', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
     { id: 'sudor', name: 'Sudor a chorros', max: 2, desc: 'Explotas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
     { id: 'apuntar', name: 'Mira fija', max: 2, desc: 'El AP Shot se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
+  ],
+  gatobotas: [
+   {id:'qbPunta',name:'Aguja de plata',desc:'Las estocadas llegan 14 unidades más lejos.',max:2,apply(){P.qbPunta=(P.qbPunta||0)+14}},
+   {id:'qbFinta',name:'Tercer compás',desc:'El tercer golpe inflige 9 más de daño.',max:2,apply(){P.qbFinta=(P.qbFinta||0)+9}},
+   {id:'qbBoca',name:'Saco de molino',desc:'El radio del saco aumenta 18 unidades.',max:2,apply(){P.qbBoca=(P.qbBoca||0)+18}},
+   {id:'qbExtra',name:'Plumaje real',desc:'La reverencia lanza dos plumas más.',max:2,apply(){P.qbExtra=(P.qbExtra||0)+2}}
+  ],
+  deepseek: [
+    {id:'ds0',name:'Termoclina',desc:'El sonar atraviesa un enemigo más.',max:2,apply(){P.dsPierce=(P.dsPierce||0)+1}},
+    {id:'ds1',name:'Plataforma continental',desc:'+18 de radio para Batimetría.',max:2,apply(){P.dsRange=(P.dsRange||0)+18}},
+    {id:'ds2',name:'Hidrófono',desc:'+12 % de cadencia.',max:2,apply(){P.rateMult*=1.12}},
+  ],
+  siri: [
+    {id:'si0',name:'Sílaba tónica',desc:'El tercer disparo inflige 5 más de daño.',max:2,apply(){P.siAccent=(P.siAccent||0)+5}},
+    {id:'si1',name:'Afinación',desc:'Cada pulso de curación restaura 1 más.',max:2,apply(){P.siHeal=(P.siHeal||0)+1}},
+    {id:'si2',name:'Dictado',desc:'Rebobinar tarda un 12 % menos.',max:2,apply(){P.abCdMult*=0.88}},
+  ],
+  alexa: [
+    {id:'ae0',name:'Llave maestra',desc:'Cada llave atraviesa un enemigo más.',max:2,apply(){P.aeThrough=(P.aeThrough||0)+1}},
+    {id:'ae1',name:'Cobertura',desc:'+20 de radio de absorción.',max:2,apply(){P.aeSize=(P.aeSize||0)+20}},
+    {id:'ae2',name:'Automatización',desc:'Perímetro tarda un 12 % menos.',max:2,apply(){P.abCdMult*=0.88}},
   ],
   piccolo: [
     { id: 'namek', name: 'Sangre de Namek', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },

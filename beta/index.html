@@ -299,6 +299,10 @@
 <script src="js/126-mrbeast.js"></script>
 <script src="js/127-bakugo.js"></script>
 <script src="js/128-piccolo.js"></script>
+<script src="js/128-deepseek.js"></script>
+<script src="js/128-siri.js"></script>
+<script src="js/128-alexa.js"></script>
+<script src="js/128-gatobotas.js"></script>
 <script src="js/129-rotulos.js"></script>
 <script src="js/130-deshielo.js"></script>
 <script src="js/fieles.js"></script>
@@ -306,6 +310,10 @@
 <script src="js/mitos.js"></script>
 <script src="js/pixeles.js"></script>
 <script src="js/atlas.js"></script>
+<script>
+ // Mitos y Atlas también añaden fichas. Conserva todos los índices previos.
+ (()=>{const i=CHARS.findIndex(c=>c.id==='deepseek');if(i>=0)CHARS.push(...CHARS.splice(i,4))})();
+</script>
 <script src="js/retos.js"></script>
 <script src="js/mirada.js"></script>
 <script src="js/taller.js"></script>

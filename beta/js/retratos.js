@@ -203,6 +203,10 @@ const Retratos=(()=>{
  case 'bola':helmet('#fead48','#4d3c28',B);mirror(()=>dot(8,-8,4,'#ef9972',K));oval(0,1,10,9,'#de944d');mirror(()=>dot(5,0,2.1,K));oval(0,5,6,4,W);dot(0,3,1.9,'#f77d85');break;
  case 'estrella':face();p('M-15 9 Q-23 -15 0 -17 Q20 -16 15 8 L0 6Z',grad('#488ae6','#132d72'));visor('#174491');line('M-4 -5 L0 -14 L4 -5 M-2 -8 H2',W,1.85);smile();break;
  case 'golem':face('#aeb6d2','#50456d');p('M-14 -4 L-8 -15 L0 -12 L9 -16 L15 -5 L6 2 H-6Z','#8c8db6');gem(0,-6,V,1.5);eyes('#ec9fff',2);line('M-9 5 L-12 8 L-8 11 M8 -1 L10 -8 M-4 11 H5','#331f49',1.32);break;
+ case 'gatobotas':g.save();g.scale(.86,.86);Figuras.qbCara(o,t0);g.restore();break;
+ case 'deepseek':g.save();g.scale(.86,.86);Figuras.dsAvatar(o,t0,0);g.restore();break;
+ case 'siri':g.save();g.scale(.86,.86);Figuras.siAvatar(o,t0,0);g.restore();break;
+ case 'alexa':g.save();g.scale(.86,.86);Figuras.aeAvatar(o,t0,0);g.restore();break;
  case 'claude':case 'chatgpt':case 'grok':case 'gemini':case 'copilot':case 'perplexity':case 'metaai':{
  const h=HEROES[id],n=['claude','chatgpt','grok','gemini','copilot','perplexity','metaai'].indexOf(id);
  face(h.head,h.head);polar(6+n,j=>{rect(-1.25,-19,2.5,3+j%2,h.line)},t0*.43);dot(0,0,15,null,h.line,1.55);

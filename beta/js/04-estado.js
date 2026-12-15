@@ -204,7 +204,7 @@ const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
   infinito: 6600, respiro: 5400, capitan: 5700, verdugo: 6000, huesos: 5400, karateka: 5400, minero: 5700, taladro: 6000, caos: 5700,
   come: 5100, remolino: 5100, espartano: 6300, hermano: 6300, cazaespectros: 5700, coloso: 25000, conejo: 5100, aventurero: 5400, perrito: 5700,
   gema: 5700, arrendajo: 5100, mapache: 5100, omni: 7200, garras: 6000, rayo: 5700, esponja: 5100, verde: 7200, furia: 6600,
-  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, josuke: 6600, aang: 7200, frieren: 6600, gambito: 6300, piccolo: 6600, bakugo: 6600, mrbeast: 6600, doom: 7200, joker: 7200, genji: 6600, shangchi: 6600, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, doraemon: 7200, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200, claude: 6000, chatgpt: 6000, grok: 6300, gemini: 6300, copilot: 6000, perplexity: 6000, metaai: 6000, duo: 5400, vegeta: 7500, mecamaru: 7200, broly: 9000, balatro: 6300, madeline: 5700, miku: 6000, peacemaker: 6000, kai: 5100, cole: 5100, jay: 5100, zane: 5100, reyhielo: 6000, gunter: 5700, lich: 8400, tron: 6600, dio: 8400 };
+  sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, josuke: 6600, aang: 7200, frieren: 6600, gambito: 6300, gatobotas: 5700, deepseek: 6600, siri: 6300, alexa: 6000, piccolo: 6600, bakugo: 6600, mrbeast: 6600, doom: 7200, joker: 7200, genji: 6600, shangchi: 6600, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, doraemon: 7200, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200, claude: 6000, chatgpt: 6000, grok: 6300, gemini: 6300, copilot: 6000, perplexity: 6000, metaai: 6000, duo: 5400, vegeta: 7500, mecamaru: 7200, broly: 9000, balatro: 6300, madeline: 5700, miku: 6000, peacemaker: 6000, kai: 5100, cole: 5100, jay: 5100, zane: 5100, reyhielo: 6000, gunter: 5700, lich: 8400, tron: 6600, dio: 8400 };
 function getCoins() { if (store('asedio_dev') === '1') return 999999; return parseInt(store('asedio_monedas') || '0', 10) || 0; }   // modo developer: dinero infinito
 function setCoins(v) { if (store('asedio_dev') === '1') return; store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }   // en modo developer no se gasta nada
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
@@ -622,6 +622,9 @@ const ROLES = [['tanque', '🛡 Tanques y defensa', '#60a5fa'], ['dano', '⚔ At
 const ROLE_OF = {};
 for (const id of ['paladin', 'coloso', 'verde', 'kaiju', 'pilota', 'garras', 'thanos', 'paragon', 'espartano', 'motosierra', 'bola', 'estrella', 'golem', 'mechakaiju', 'broly', 'cole']) ROLE_OF[id] = 'tanque';
 for (const id of ['chef', 'gema', 'jardinero', 'forjadora', 'hechicero', 'cazaespectros', 'rockera', 'embaucador', 'angel', 'medico', 'ingeniero', 'ritmo', 'escudera', 'claude', 'copilot', 'metaai', 'miku', 'mecamaru', 'doraemon', 'aang', 'frieren']) ROLE_OF[id] = 'apoyo';
+ROLE_OF.siri='apoyo';
+ROLE_OF.alexa='tanque';
+ROLE_OF.gatobotas='dano';
 const roleOf = id => ROLE_OF[id] || 'dano';
 function buildMenu() {
   const wrap = $('tiles');
