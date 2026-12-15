@@ -324,6 +324,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Ids que no son el nombre**: `jokerdc` (el `joker` es el de Persona 5), `yorha` (2B), `dk`, `jefemaestro` y `pantera`.
   - **Gancho en el núcleo**: `P.nvT800` en `10-enemigos.js` (el Terminator no baja de 1 de vida durante «Volveré»).
 - **Zip «Asedio-Beta-Elenco-112» (15-12-2026)**: ChatGPT rehízo `beta/js/elenco-caras.js` (de 344 a 2210 líneas): caras y fichas mucho más fieles de los 112 del Elenco y nuevos dibujos de mascotas e invocaciones. No tocó nada más. Probado: 268 personajes sin errores.
+- **Zip «Asedio-Beta-Efectos-Juegos-05» (15-12-2026)**: ChatGPT mejoró los efectos de 84 de los 112 del Elenco (anime, héroes y videojuegos; notas en `beta/EFECTOS-*.md`, encargo en `beta/EFECTOS-CHATGPT.txt`): motor `NV` con más capas, `NV.steps` (comportamientos de zona por nombre), `NV.attach` (zona pegada a un mob, `z.nvAnchor`, también en `moving` de `15-online.js`) y efectos firma por personaje; cambió algunas técnicas por otras más icónicas con el mismo poder. Faltan los 28 de `elenco-dibujos.js`. Daños comprobados iguales.
 - Opinión ya dada al usuario: buenos el HUD, los retos, las rutas y el vestuario con filtros; malos los efectos por «familias» (`tecnicas.js`/`pulsos.js` sustituyen los de cada personaje), el recorte de efectos alrededor del jugador y los 14 personajes genéricos. El online no lo probó ChatGPT. En móvil el título de la base se monta con la vida y las monedas.
 
 ### Cómo se ejecuta, se prueba y se publica

@@ -1,0 +1,65 @@
+ENCARGO PARA CHATGPT — Efectos de los 112 personajes del Elenco (beta de Asedio)
+
+LO QUE PASA
+Las fichas y caras de los 112 personajes del Elenco ya están muy bien (las hiciste tú en elenco-caras.js).
+Pero sus ATAQUES, HABILIDADES, C y ULTIS se ven cutres: casi todo se dibuja con el mismo motor genérico
+(círculos planos, rectángulos de color, aros que crecen), así que un Kamehameha, un Rasengan y un tajo de
+Zoro se parecen demasiado. Hay que darles a TODOS efectos visuales propios y espectaculares.
+
+DÓNDE ESTÁ CADA COSA
+- beta/js/elenco.js  → motor común NV. Ahí está el dibujo genérico que hay que mejorar:
+    · drawZ (zonas: field, dome, vortex, sigil, mark, beam, trail, wall, storm, pet)  → SKZ.nv
+    · slash (tajos y puñetazos, slashes con style 'nv' y look: punch, kick, heavy, fire, elec, water, dark…)
+    · shapes + AIB['nv'+forma] (dibujo de cada proyectil)
+    · blast (destello de las explosiones), dash (estela), beam (rayos), drawAura, overlays (hielo y marca sobre mobs)
+    · NV.art[nombre] = dibujos propios que se pintan encima de cualquier zona (z.art)
+- beta/js/elenco-anime.js, elenco-heroes.js, elenco-juegos.js, elenco-dibujos.js → el kit de cada personaje
+  (NV.def({...}) con atk, ab, ult, sec, evo...). Ahí se elige qué forma de bala, qué zona, qué look y qué color usa cada golpe.
+- beta/js/elenco-caras.js → fichas, caras y mascotas (ya bien; solo tócalo si añades arte de efectos).
+
+QUÉ QUIERO
+1) Primero mejora el motor común para que TODO suba de nivel de golpe: zonas con varias capas
+   (degradado, borde que se forma, partículas, brillo aditivo, entrada y salida animadas, nada de aparecer/desaparecer
+   de golpe), rayos con núcleo blanco, halo y chispas en la punta, tajos con estela curva que se afina,
+   impactos con destello + chispas + onda, explosiones con fogonazo, humo y escombros.
+2) Después, a cada personaje dale su efecto FIRMA en su habilidad, su C y su ulti (y un ataque básico reconocible):
+   por ejemplo el Kamehameha azul con la bola cargándose en las manos, el Rasengan como esfera que gira,
+   el Chidori con rayos que chisporrotean, los tres sables de Zoro con tajos verdes en cruz, el Gomu Gomu…,
+   la tela de Venom, el escudo de Wonder Woman, el Hadoken… Para eso crea formas nuevas de bala (shapes),
+   nuevos dibujos NV.art, nuevos look de tajo o nuevas k de zona, y cámbialos en el NV.def de ese personaje.
+3) Que cada personaje se vea distinto a los demás. NO hagas efectos «por familias» (todos los de fuego iguales,
+   todos los de espada iguales…): eso ya lo probaste antes con tecnicas.js/pulsos.js y no gustó.
+   Las habilidades de un mismo personaje sí deben compartir estilo y colores.
+
+TAMBIÉN: REVISA LAS HABILIDADES (no solo el dibujo)
+Antes de dibujar cada personaje, revisa si su ataque, habilidad, C y ulti son de verdad sus técnicas más
+icónicas. Si alguna es floja o genérica (un «grito», un «estallido» o un «aura» que no recuerda a nadie),
+cámbiala por la técnica más famosa del personaje en su serie, película o juego.
+  Ejemplo: la ulti de Gohan Bestia sería mejor si se pareciera a cómo remata a Cell Max al final de
+  Dragon Ball Super: Super Hero.
+Reglas para cambiar una habilidad:
+- Usa técnicas reales del personaje (que un fan las reconozca), no inventadas.
+- Mismo tipo de hueco: la ulti sigue siendo la ulti, la C sigue siendo la C, etc.
+- Mismo poder: el mismo daño total aproximado, la misma recarga y el mismo papel (si curaba, sigue curando;
+  si era defensiva, sigue siéndolo). Sin habilidades que se repitan entre personajes.
+- Cambia también el nombre y la descripción en español (con los números de daño correctos) en su NV.def.
+- En la entrega, haz una lista: personaje → habilidad antigua → habilidad nueva y por qué.
+
+REGLAS (IMPORTANTE)
+- Salvo en las habilidades que sustituyas (ver arriba), solo cambia lo VISUAL: no cambies daños, radios de daño,
+  duraciones, recargas, velocidades, estados ni mecánicas.
+  Si cambias la forma de una bala o el dibujo de una zona, lo que se ve tiene que coincidir con la zona real de daño.
+- Vista desde arriba (cenital) en todo. Nada pensado para vista lateral.
+- Que se vea bien a los mobs, al jugador y la interfaz aunque el efecto sea grande.
+- Rendimiento: nada de crear degradados por partícula y por fotograma; usa sprites pre-dibujados en un canvas
+  (créalos una vez y reutilízalos). Respeta fxOn() (ajuste de efectos en «bajo»).
+- Online: lo que dura debe ser una zona (NV.zone) con números y textos planos, nada de arrays dentro de la zona;
+  lo puramente visual que sea determinista (z.seed + z.t) para que el invitado lo vea igual.
+- Todo comparte ámbito global: no repitas nombres de funciones globales que ya existan en beta/js/.
+- No uses game.t en dibujos que salen en los menús (ahí game es null); usa performance.now().
+- No cambies SAVE_VER ni claves de guardado. No toques los 156 personajes antiguos.
+- Pasa node --check a cada archivo antes de entregar y prueba que no salen errores en la consola.
+
+CÓMO ENTREGAR
+Hazlo por tandas de unos 15-20 personajes (empieza por el motor común + la primera tanda de anime).
+En cada tanda devuélveme el zip completo de la beta y dime: qué has cambiado del motor común y qué personajes has tocado.
