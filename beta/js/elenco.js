@@ -187,7 +187,7 @@ const NV = (() => {
       id: d.id, name: d.name, weapon: d.weapon, kind: d.melee ? 'melee' : 'gun', style: d.melee ? 'blade' : undefined,
       color: d.color, body: d.body || d.color, bullet: d.color, sound: d.sound || 'magic', fresh: true,
       desc: d.desc, hp: d.hp || 120, speed: d.speed || 240, r: d.r || 16, dmg: d.dmg || 14, fireRate: d.rate || 3,
-      mag: 0, bulletSpeed: 760, spread: 0, knock: 4, range: d.range || (d.melee ? 120 : 620), reach: d.reach || 95, arc: 1.4,
+      mag: 0, pellets: 1, pierce: 0, bulletSpeed: 760, spread: 0, knock: 4, range: d.range || (d.melee ? 120 : 620), reach: d.reach || 95, arc: 1.4,
       ability: { name: d.ab[0], cd: d.ab[1], desc: d.ab[2] }, ult: { name: d.ult[0], desc: d.ult[1] },
     };
     c.bars = [Math.min(1, c.hp / 190), Math.min(1, c.speed / 290), Math.min(1, c.dmg * c.fireRate / 75), Math.min(1, c.range / 720)];
@@ -218,6 +218,19 @@ const NV = (() => {
       bar: d.bar || undefined,
     };
     if (!d.bar) delete AIX[c.id].bar;
+    if (d.skins) {   // variantes con kit propio (108-skins.js): v = { id, name, desc, color, body, atk, ab, sec, ult, abEvo, ultEvo, perks, leg, tick }
+      skBase(c.id, d.skinName || 'Normal', d.skinDesc || d.desc);
+      for (const v of d.skins) {
+        const fv = typeof v.atk === 'function' ? v.atk : basic(v.atk || d.atk || { t: 'shot' });
+        const ev = {};
+        if (v.sec) ev.sec = v.sec; if (v.abEvo) ev.ab = [v.abEvo[0], v.abEvo[1], v.abEvo[2] || (() => {})]; if (v.ultEvo) ev.ult = [v.ultEvo[0], v.ultEvo[1], v.ultEvo[2] || (() => {})];
+        const cc = { name: v.name, color: v.color || c.color, body: v.body || c.body, bullet: v.color || c.bullet, desc: v.desc, weapon: v.weapon || c.weapon, ability: { name: v.ab[0], cd: v.ab[1], desc: v.ab[2] }, ult: { name: v.ult[0], desc: v.ult[1] } };
+        skAdd(c.id, { id: v.id, name: v.short || v.name, desc: v.desc, c: cc, shoot: fv, melee: fv, ab: v.ab[3], ult: v.ult[2], evo: ev,
+          perks: (v.perks || []).map(p => ({ id: p[0], name: p[1], desc: p[2], max: p[3] || 2, apply: p[4] })), leg: v.leg ? { id: 'leg', name: v.leg[0], desc: v.leg[1], apply: v.leg[2] } : null,
+          tick: v.tick });
+      }
+      skHookEvo(c.id);
+    }
     if (d.rotulo && typeof RO_STYLE !== 'undefined') { RO_STYLE[c.id] = d.rotulo[0]; if (d.rotulo[1]) RO_DOM[c.id] = d.rotulo[1]; if (d.rotulo[2]) RO_KANA[c.id] = d.rotulo[2]; }
     return c;
   }
@@ -247,6 +260,10 @@ const NV = (() => {
       if (z.kick > 0) z.kick = Math.max(0, z.kick - dt * 6);
       if (z.boomAt !== undefined && !z.boomed && z.t >= z.boomAt) { z.boomed = true; blast(z.x, z.y, z.boomR || z.r, z.boomD || 50, z.boomFx || null, z.col); if (z.onBoom) z.onBoom(z); }
       if (z.beamDps && z.k === 'beam') { z.bt2 = (z.bt2 || 0) - dt; if (z.bt2 <= 0) { z.bt2 = 0.2; if (z.follow2) { z.x = P.x; z.y = P.y; z.a = P.angle; z.len = wallLen(P.x, P.y, P.angle, z.max || 520); } lineHit(z.x, z.y, z.a, z.len, z.r, z.beamDps * 0.2, z.bfx); } }
+      if (z.grow) { z.r0 = z.r0 || z.r; z.r = z.r0 + (z.grow - z.r0) * Math.min(1, z.t / Math.max(0.1, z.life * 0.6)); }
+      if (z.taunt) for (const e of foes(z.x, z.y, 280)) { if (big(e) || e.stun > 0) continue; const dx = z.x - e.x, dy = z.y - e.y, dd = Math.hypot(dx, dy) || 1; if (dd > z.r + e.r) { const s = Math.min(dd, (e.speed || 80) * 0.6 * dt); e.x += dx / dd * s; e.y += dy / dd * s; } }
+      if (z.blockFoes && z.k === 'wall') { const L = (z.len || 120) / 2, ux = Math.cos(z.a + Math.PI / 2), uy = Math.sin(z.a + Math.PI / 2), nx = Math.cos(z.a), ny = Math.sin(z.a);
+        for (const e of foes(z.x, z.y, L + 20)) { const rx = e.x - z.x, ry = e.y - z.y, along = rx * ux + ry * uy, side = rx * nx + ry * ny; if (Math.abs(along) < L && Math.abs(side) < e.r + 8) { const sg = side >= 0 ? 1 : -1; e.x += nx * (sg * (e.r + 8) - side); e.y += ny * (sg * (e.r + 8) - side); } } }
       if (z.onTick) z.onTick(z, dt);
     }
   }
@@ -352,6 +369,7 @@ const NV = (() => {
       }
       default: { g.globalAlpha = 0.25 * a; g.fillStyle = c; circle(0, 0, z.r); g.fill(); }
     }
+    if (z.art && z.k !== 'pet' && art[z.art]) { g.globalAlpha = a; art[z.art](g, z, f); }
     g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   SKZ.nv = drawZ;
