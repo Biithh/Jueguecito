@@ -138,7 +138,7 @@ const Retratos=(()=>{
  case 'aang':face();p('M-4 -16 H4 V-7 H8 L0 1 L-8 -7 H-4Z',o.ultimate?W:'#53c3f6',null);eyes(o.ultimate?W:'#513327',1);smile();break;
  case 'frieren':mirror(()=>{p('M10 -1 L24 -7 L13 7Z',H);gem(17,6,R,.89)});face('#fff3dc','#f4bd99');cut('#fff','#b3bdd2',3);eyes('#48c18d');break;
  case 'gambito':face();cut('#b44c41','#532236',0);mirror(()=>{p('M11 -4 L16 0 L12 11 L4 15 L8 10Z','#372945');oval(6,4,4,2,K);dot(6,4,1.5,R)});smile();break;
- case 'shangchi':face();cut('#3d3849',K,1);eyes('#834526');mirror(()=>{for(let j=0;j<5;j++)dot(15-j*j*.34,j*3-5,1.86,'#125fc6',B,.86)});break;
+ case 'shangchi':face();cut('#3d3849',K,1);eyes('#834526');break;
  case 'joker':face();cut('#303150',K);visor(W);mirror(()=>{p('M0 5 L14 -2 L11 7 L5 8Z',W);line('M5 5 L10 2',K,1.8)});smile();break;
  case 'bakugo':tuft(13,'#ffe193','#ffb35e');face();cut('#fff0ad','#ec9540');visor(K);mirror(()=>{p('M10 3 L22 -13 L19 -3 L23 0 L11 6Z','#f75024');dot(7,3,1.7,R)});grin();break;
  case 'piccolo':face('#9ed85b','#368e55');mirror(()=>{p('M11 1 L23 -5 L14 9Z','#7fc851');line('M16 3 L20 -1','#315c36',1.25)});p('M-16 1 Q-21 -18 0 -17 Q16 -18 17 2 L0 -2Z',grad(W,'#b8c5dc'));line('M-14 -9 Q-6 -6 12 -5 M12 -12 Q4 -8 -14 -3','#8597b2',1.25);eyes(K);break;

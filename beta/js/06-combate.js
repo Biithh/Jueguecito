@@ -61,7 +61,7 @@ function shootGun() {
   if (c.id === 'verdugo' && P.berserk > 0) return berserkPunch();
   if (P.fireCd > 0) return false;
   if (c.id === 'mancha' && !P.paintStorm) {   // gasta pintura del tanque
-    if (P.paint < 2.2) { if (!P.emptyT || game.t > P.emptyT) { P.emptyT = game.t + 1; addText(P.x, P.y - 34, '¡Sin pintura! Bucea para recargar', '#67e8f9', 13, true, 0.9); } return false; }
+    if (P.paint < 2.2) { if (!P.emptyT || game.t > P.emptyT) { P.emptyT = game.t + 1; addText(P.x, P.y - 34, '¡Sin pintura! Bucea para recargar', '#fdba74', 13, true, 0.9); } return false; }
     P.paint -= 2.2; P.paintIdle = 0.6;
   }
   if (c.id === 'mono' && ultBuff('spikes')) {          // ulti: 3 bolas de pinchos que rebotan
@@ -424,6 +424,7 @@ function useAbility() {
   if (P && P.c.id === 'minero' && state === 'playing') { Pulsos.cast(P,0); P.building = true; P.buildT = 0; return; }   // mantener para construir
   if (P && P.c.id === 'tahur' && P.slotSpin) return;
   if (P && P.c.id === 'topo' && state === 'playing' && !(P.abCd > 0)) { P.abCd = abilityCd(); Pulsos.cast(P,0); if (P.burrow) moleEmerge(false); else moleDig(); return; }
+  if (P && P.c.id === 'bola' && state === 'playing' && P.hball > 0.05 && game.t - (P._wbT || 0) > 0.3) { P.hball = 0.001; P.abCd = Math.max(P.abCd || 0, 0.8); sfx('dash'); return; }   // salir de la bola cuando quieras
   if (state !== 'playing' || !P || P.abCd > 0 || P.dash || P.breath || P.solo || P.rush || P.windup) return;
   const id = P.c.id;
   if (id === 'centella') { if (P.instantCharge) { P.spinCharge = { t: 6 }; releaseAbility(); return; } if (!P.spinCharge) P.spinCharge = { t: 0 }; return; }   // se carga mientras mantienes
@@ -484,7 +485,7 @@ function abilityBody() {
   } else if (id === 'escudera') {   // golpe de escudo
     H.shield(1); H.charge(260, 45, '#f97316', { stun: P.bashStun || 1.2, onEnd: () => { H.stun(90, P.bashStun || 1.2, '#f97316'); if (P.bashHeal) heal(P.maxHp * 0.15); if (P.bashHealAll) { healAround(P.x, P.y, 300, 15 + P.maxHp * 0.08, '#fbbf24'); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); } } }); game.shake = Math.max(game.shake, 6);
   } else if (id === 'bola') {
-    P.hball = 6 + (P.rollLong || 0); H.shield(1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#94a3b8' }); sfx('dash');
+    P.hball = 6 + (P.rollLong || 0); P._wbT = game.t; P.abCd = Math.min(P.abCd, 0.8); if (game.t >= (P._wbSh || 0)) { P._wbSh = game.t + abilityCd(); H.shield(1); }   // entrar y salir cuando quieras; el escudo, como mucho una vez cada recarga rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#94a3b8' }); sfx('dash');
   } else if (id === 'estrella') {
     bulletOut(P.x, P.y, P.angle, 780, 45 * (P.shieldPow || 1) * P.wDmg, { life: 3, hitsLeft: 999, r: 15, color: '#3b82f6', knock: 25, style: 'cshield', homing: P.shieldSeek ? 6 : 0, boomer: true, dist: 0, range: 420 * (P.shieldPow > 1 ? 1.2 : 1), bounces: 4 }); sfx('dash');
     if (P.capUlt > 0) P.abCd = 0.4;

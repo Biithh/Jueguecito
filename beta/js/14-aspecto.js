@@ -951,7 +951,7 @@ function drawAvatarRaw(c, x, y, a, o) {
   if (c.id === 'mancha') {        // depósito de pintura a la espalda
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
     ctx.fillStyle = '#0e7490'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-c.r - 7, -8, 12, 16, 4); else ctx.rect(-c.r - 7, -8, 12, 16); ctx.fill();
-    ctx.fillStyle = '#22d3ee'; ctx.fillRect(-c.r - 5, -6 + 12 * (1 - (o.paint === undefined ? 1 : o.paint)), 8, 12 * (o.paint === undefined ? 1 : o.paint));
+    ctx.fillStyle = c.color; ctx.fillRect(-c.r - 5, -6 + 12 * (1 - (o.paint === undefined ? 1 : o.paint)), 8, 12 * (o.paint === undefined ? 1 : o.paint));
     ctx.restore();
   }
   if (c.id === 'mono') {          // cola enroscada
@@ -2329,11 +2329,11 @@ function render() {
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Aliado', x, y - 42); continue;
     }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; circle(x, y, al.r + 8); ctx.stroke(); ctx.globalAlpha = 1;
-    drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
+    if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, scale: al.golemita ? 0.72 : undefined });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
     ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
     ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
+    if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.look === 'skeleton' ? 'Esqueleto' : al.look === 'snowman' ? 'Muñeco de nieve' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   drawHazards(cx, cy, true);
@@ -2950,7 +2950,7 @@ function drawHud() {
     if (c.id === 'enten') { f = P.mirror > 0 ? P.mirror / 8 : P.entenBoost > 0 ? P.entenBoost / (5 + (P.entenLong || 0)) : 0; col = P.mirror > 0 ? '#ef4444' : '#fbbf24'; tx = P.mirror > 0 ? `Espejo carmesí ${P.mirror.toFixed(1)} s` : P.entenBoost > 0 ? `Pez dorado ${P.entenBoost.toFixed(1)} s` : 'Cada tajo lanza otro a distancia'; }
     if (c.id === 'ingeniero') { const k = P.engNext || 0, n = zones.filter(z => z.o === P && z.type === 'eng' && !z.mini).length; f = n / 3; col = '#f59e0b'; tx = `Siguiente: ${['Torreta', 'Dispensador', 'Teletransportador'][k]} · ${n}/3 construidos`; }
     if (c.id === 'ritmo') { f = P.amp > 0 ? P.amp / 6 : 1; col = P.song === 1 ? '#facc15' : '#4ade80'; tx = (P.song === 1 ? '♪ Canción: velocidad' : '♪ Canción: curación') + (P.amp > 0 ? ` · ¡AMPLIFICADA! ${P.amp.toFixed(1)} s` : ' · Espacio para cambiar'); }
-    if (c.id === 'bola') { f = P.hball > 0 ? P.hball / (6 + (P.rollLong || 0)) : 0; col = '#94a3b8'; tx = P.hball > 0 ? `Rodando ${P.hball.toFixed(1)} s` : 'Modo robot'; }
+    if (c.id === 'bola') { f = P.hball > 0 ? P.hball / (6 + (P.rollLong || 0)) : 0; col = '#94a3b8'; tx = P.hball > 0 ? `Rodando ${P.hball.toFixed(1)} s · otra vez para salir` : 'Modo robot'; }
     if (c.id === 'escudera') { f = P.rally > 0 ? P.rally / 10 : 0; col = '#fbbf24'; tx = P.rally > 0 ? `¡Reagrupaos! ${P.rally.toFixed(1)} s` : 'Tus golpes curan a los de alrededor'; }
     if (c.id === 'estrella') { const out = bullets.some(b => b.boomer && b.o === P); f = P.capUlt > 0 ? P.capUlt / (8 + (P.capLong || 0)) : out ? 0 : 1; col = P.capUlt > 0 ? '#ef4444' : '#3b82f6'; tx = P.capUlt > 0 ? `¡Vengadores! ${P.capUlt.toFixed(1)} s` : out ? 'Escudo lanzado' : 'Escudo en mano: bloquea disparos de frente'; }
     if (c.id === 'angel') { const T = P.beamIdx >= 0 ? players.find(o => o.idx === P.beamIdx) : P; f = P.valk > 0 ? P.valk / (10 + (P.valkLong || 0)) : T ? T.hp / T.maxHp : 0; col = P.valk > 0 ? '#fde047' : P.beamDmgMode ? '#60a5fa' : '#facc15'; tx = P.valk > 0 ? `Valquiria ${P.valk.toFixed(1)} s` : (T === P || !T ? 'Rayo: a ti misma' : 'Rayo: ' + playerName(T)) + (P.beamDmgMode ? ' · +50 % de daño' : ' · curando'); }
@@ -3002,7 +3002,7 @@ function drawHud() {
     by += 34;
   }
   const effects = [[P.tstop, 'Tiempo parado', '#e9d5ff'], [P.barrage ? P.barrage.t : 0, 'Ráfaga', '#c084fc'], [P.star, '¡Superestrella!', '#fde047'], [P.ball, 'Esfera', '#a855f7'], [P.orbitYo && P.orbitYo.t < 999 ? P.orbitYo.t : 0, 'Órbita', '#cbd5e1'], [P.sande, 'Implante', '#4ade80'], [P.giant, '¡Despierta!', '#fbbf24'], [P.megaT, 'Megacarga', '#22d3ee'], [P.quake ? P.quake.t : 0, 'Terremoto', '#d6a36b'], [P.moon, 'Luna llena', '#c4b5fd'], [P.choke ? P.choke.t : 0, 'Agarre oscuro', '#ef4444'], [P.jackpot, '¡JACKPOT! Inmortal', '#facc15'], [P.luckDmg, 'Suerte: +30 % daño', '#f87171'], [P.luckSpeed, 'Suerte: velocidad', '#fde047'], [P.luckSmall, 'Suerte: +10 % daño', '#bef264'],
-                   [P.paintStorm ? P.paintStorm.t : 0, 'Tormenta de pintura', '#22d3ee'], [P.timeStop, 'Tiempo detenido', '#4ade80'], [P.spinSaw ? P.spinSaw.t : 0, 'Peonza', '#f97316'], [P.fireBreath ? P.fireBreath.t : 0, 'Aliento de fuego', '#f97316'], [P.curse, 'Forma maldita', '#ef4444'], [ultBuff('hunt') ? P.ultBuff.t : 0, 'Cacería x' + P.huntCombo, '#f97316'], [P.saw ? P.saw.t : 0, 'Sierra', '#4ade80'], [P.orbiters ? P.orbiters.t : 0, 'Ejército de brotes', '#4ade80'], [P.stealth, 'Sigilo', '#c084fc'], [P.transform, 'Transformación', '#facc15'], [P.fury, 'Furia', '#facc15'], [P.shield, 'Escudo', '#60a5fa'], [P.redMode, 'Modo rojo', '#f87171'], [P.boost, 'Turbo', '#facc15'],
+                   [P.paintStorm ? P.paintStorm.t : 0, 'Tormenta de pintura', '#ff832d'], [P.timeStop, 'Tiempo detenido', '#4ade80'], [P.spinSaw ? P.spinSaw.t : 0, 'Peonza', '#f97316'], [P.fireBreath ? P.fireBreath.t : 0, 'Aliento de fuego', '#f97316'], [P.curse, 'Forma maldita', '#ef4444'], [ultBuff('hunt') ? P.ultBuff.t : 0, 'Cacería x' + P.huntCombo, '#f97316'], [P.saw ? P.saw.t : 0, 'Sierra', '#4ade80'], [P.orbiters ? P.orbiters.t : 0, 'Ejército de brotes', '#4ade80'], [P.stealth, 'Sigilo', '#c084fc'], [P.transform, 'Transformación', '#facc15'], [P.fury, 'Furia', '#facc15'], [P.shield, 'Escudo', '#60a5fa'], [P.redMode, 'Modo rojo', '#f87171'], [P.boost, 'Turbo', '#facc15'],
                    [P.tripleT, 'Triple dardo', P.c.color], [P.ghost ? P.ghost.t : 0, 'Fantasma', '#e5e7eb'], [P.inkBeam ? P.inkBeam.t : 0, 'Chorro de tinta', '#3b82f6'],
                    [P.rush ? P.rush.t : 0, 'Embestida', '#facc15'],
                    [P.ultBuff ? P.ultBuff.t : 0, P.c.ult.name, P.c.color]];

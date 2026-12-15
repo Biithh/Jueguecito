@@ -16,7 +16,7 @@ function drawWbBall(Q, x, y) {
   if (d > 0.1) { st.dir = Math.atan2(dy, dx); st.roll += d / R; } st.px = Q.x; st.py = Q.y;
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + R * 0.7, R * 1.05, R * 0.5, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   if (d > 2) { g.save(); g.globalAlpha = 0.25; g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; for (let i = -1; i <= 1; i++) { const ox = -Math.sin(st.dir) * i * R * 0.6, oy = Math.cos(st.dir) * i * R * 0.6; g.beginPath(); g.moveTo(x - Math.cos(st.dir) * R + ox, y - Math.sin(st.dir) * R + oy); g.lineTo(x - Math.cos(st.dir) * (R + 26) + ox, y - Math.sin(st.dir) * (R + 26) + oy); g.stroke(); } g.restore(); }   // líneas de velocidad
-  Figuras.draw(Q.c,x,y,Q.angle,{pl:Q,roll:st.roll,t:game.t,noShadow:true,scale:R*16/(17*Q.c.r),hurtFlash:Q.hurtFlash});
+  Figuras.draw(Q.c,x,y,Q.angle,{pl:Q,roll:st.roll,wbClosed:true,wbDir:st.dir-Q.angle+Math.PI/2,t:game.t,noShadow:true,scale:R*16/(17*Q.c.r),hurtFlash:Q.hurtFlash});
   if (d > 1.5 && Math.random() < 0.6) { const b = st.dir + Math.PI + rand(-0.5, 0.5); rkSparks(Q.x - Math.cos(st.dir) * R * 0.8, Q.y - Math.sin(st.dir) * R * 0.8 + R * 0.4, 1, 220, WB_ORANGE, b, 0.2); }
   if (d > 1.5) { st.n = (st.n || 0) + 1; if (st.n % 3 === 0) kfx({ k: 'wbskid', x: Q.x, y: Q.y + R * 0.3, a: st.dir, life: 2.2 }); }   // surcos en el suelo
 }
