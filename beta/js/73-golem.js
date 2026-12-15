@@ -1,0 +1,97 @@
+'use strict';
+// =============================================================== Gólem: ficha nueva, puños de roca, Pisotón con pilares, peñasco y Muerte del gólem
+// Piedra viva con un núcleo turquesa: las grietas del cuerpo laten de luz, cada golpe suelta lascas de roca y chispas
+// turquesas, el pisotón levanta un anillo de pilares de piedra que salen del suelo y se hunden, y en la ulti la luz se
+// escapa por todas las grietas antes de reventar en una lluvia de rocas con altura y sombra; de los cascotes se forman
+// los golemitas. Usa los cascotes, polvo y cráteres de 69-verde.js. Solo visual: daño y tiempos no cambian.
+
+const GO_CORE = '45,212,191', GO_CORE2 = '153,246,228';
+
+// ---------------------------------------------------------------- puños (básico)
+function goPunch(hits) {
+  const a = P.angle; rfx({ k: 'gowhoosh', x: P.x, y: P.y, a, sw: P.swing || 1, life: 0.18 });
+  for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.7, hy = e.y - Math.sin(a) * e.r * 0.7; hkStar(hx, hy, 1.4, a); rkGlow(hx, hy, 50, 0.15, GO_CORE); rkSparks(hx, hy, 4, 240, GO_CORE2, a, 0.8); hkRocks(hx, hy, 4, 180, a, 0.9); hkDust(e.x, e.y, 2, 8, 70, 0.7); }
+  if (hits.length) game.shake = Math.max(game.shake, 6);
+}
+
+// ---------------------------------------------------------------- Pisotón (habilidad): anillo de pilares de piedra
+function goStomp(Q, R) {
+  hkCrater(Q.x, Q.y, R * 0.6, 4); rkGlow(Q.x, Q.y, 180, 0.35, GO_CORE); hkStar(Q.x, Q.y, 2.5, 0);
+  rkRing(Q.x, Q.y, 14, R, 0.25, 6, '255,255,255', 0); rkRing(Q.x, Q.y, 20, R * 1.1, 0.55, 10, GO_CORE, 0); rkRing(Q.x, Q.y, 30, R * 1.3, 0.9, 5, HK_DUST, 0);
+  hkDust(Q.x, Q.y, 12, R * 0.4, 200, 1.2); hkRocks(Q.x, Q.y, 14, 280, undefined, 0, true);
+  const n = OPT.fx === 'bajo' ? 8 : 14; for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.1, 0.1), d = R * rand(0.75, 0.95); later(0.04 + d / 1400, () => { rfx({ k: 'gopillar', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, a, life: 1.1, s: rand(20, 28), seed: Math.random() * 9 }); hkDust(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, 1, 6, 60, 0.8); }); }
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < (R + e.r) ** 2) rfx({ k: 'hkstun', x: e.x, y: e.y, e, life: 1 });
+}
+
+// ---------------------------------------------------------------- Muerte del gólem (ulti)
+function goBurst(Q) {
+  const x = Q.x, y = Q.y, R = 260;
+  rfx({ k: 'gocore', x, y, o: Q, life: 1.2 });
+  rkGlow(x, y, 220, 0.35, '255,255,255'); rkGlow(x, y, 360, 0.7, GO_CORE); hkStar(x, y, 5, 0); hkCrater(x, y, 170, 6);
+  rkRing(x, y, 20, R, 0.25, 8, '255,255,255', 0); rkRing(x, y, 20, R * 1.1, 0.6, 14, GO_CORE, 0); rkRing(x, y, 40, R * 1.4, 1.1, 6, HK_DUST, 0);
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 14 : 30); i++) { const a = Math.random() * TAU, v = rand(250, 620); rfx({ k: 'gochunk', x, y, z: 10, vz: rand(300, 600), g: 900, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.4, life: rand(1.2, 1.8), rot: Math.random() * TAU, vr: rand(-10, 10), s: rand(7, 14), seed: Math.random() * 9 }); }   // la roca del cuerpo sale volando
+  hkDust(x, y, 18, 60, 320, 1.6);
+  for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; rfx({ k: 'gobeam', x, y, a: a + rand(-0.1, 0.1), life: 0.45, L: rand(160, 280) }); }   // rayos de luz turquesa que salen por las grietas
+  game.flash = Math.max(game.flash || 0, 0.35);
+}
+function goAssemble(al) { rfx({ k: 'goasm', x: al.x, y: al.y, o: al, life: 0.6 }); for (let i = 0; i < 8; i++) { const a = Math.random() * TAU, d = rand(40, 70); rfx({ k: 'gofly', x: al.x + Math.cos(a) * d, y: al.y + Math.sin(a) * d, tx: al.x, ty: al.y, life: rand(0.35, 0.5), s: rand(4, 7), seed: Math.random() * 9 }); } }
+
+// ---------------------------------------------------------------- piedra: dibujo de una lasca irregular
+function goRock(g, s, seed, col) { g.fillStyle = col || '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1.3; g.beginPath(); for (let k = 0; k < 6; k++) { const b = k / 6 * TAU, rr = s * (0.65 + 0.35 * Math.sin(k * 2.3 + seed)); g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,245,230,.22)'; g.beginPath(); g.arc(-s * 0.25, -s * 0.25, s * 0.35, 0, TAU); g.fill(); }
+
+// ---------------------------------------------------------------- capas
+function drawGolemGround(cx, cy) {
+  const g = ctx;
+  for (const al of allies) if (al.golemita && !al._go) { al._go = 1; goAssemble(al); }
+  for (const o of RFX) if (o.k === 'gopillar' && o.t >= 0) {   // pilares de piedra que salen del suelo (vista desde arriba: crecen, se ven sus caras y su sombra) y se hunden
+    const f = o.t / o.life, up = f < 0.15 ? rkBack(f / 0.15) : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, x = o.x - cx, y = o.y - cy, s = o.s * up, h = s * 1.1;
+    if (s < 0.5) continue;
+    g.globalAlpha = 0.4; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + h * 0.5, y + h * 0.4, s * 1.1, s * 0.7, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+    g.save(); g.translate(x, y - h * 0.5); g.rotate(o.a); goRock(g, s * 1.05, o.seed, '#57534e'); g.restore();   // cara lateral
+    g.save(); g.translate(x, y - h); g.rotate(o.a); goRock(g, s * 0.8, o.seed + 1, '#a8a29e'); g.strokeStyle = 'rgba(255,245,230,.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-s * 0.4, -s * 0.2); g.lineTo(s * 0.1, -s * 0.45); g.stroke(); g.restore();   // cima iluminada
+    if (f < 0.2) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f * 5; g.drawImage(rkGlowSpr(GO_CORE), x - 20, y - 20, 40, 40); g.restore(); }
+  }
+}
+function drawGolemAir(cx, cy) {
+  const g = ctx;
+  for (const Q of players) if (Q.c.id === 'golem' && !Q.dead && Q.anim && Q.anim.k === 'power') {   // anticipación de la ulti: la luz se escapa por las grietas
+    const pre = (game.t - Q.anim.s) / (Q.anim.d * Q.anim.h); if (pre < 0 || pre > 1) continue; const x = Q.x - cx, y = Q.y - cy, R = Q.r * 1.2;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 + pre * 0.6; g.drawImage(rkGlowSpr(GO_CORE), x - R * (1.5 + pre * 2), y - R * (1.5 + pre * 2), R * (3 + pre * 4), R * (3 + pre * 4));
+    g.strokeStyle = `rgb(${GO_CORE2})`; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3, L = R * (0.9 + pre * 1.6); g.globalAlpha = pre; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L * 0.5 + rand(-2, 2), y + Math.sin(a) * L * 0.5 + rand(-2, 2)); g.lineTo(x + Math.cos(a + 0.15) * L, y + Math.sin(a + 0.15) * L); g.stroke(); }
+    g.restore(); game.shake = Math.max(game.shake, pre * 5);
+    if (Math.random() < pre) hkRocks(Q.x, Q.y, 1, 80);
+  }
+  for (const o of RFX) {
+    if (o.t < 0 || o.k.charCodeAt(0) !== 103 || o.k.charCodeAt(1) !== 111) continue;   // solo las 'go…'
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (o.k === 'gochunk') {
+      if (o.z > 2) { const s = Math.max(0.3, 1 - o.z / 400); g.globalAlpha = 0.35 * s; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, o.s * s, o.s * 0.5 * s, 0, 0, TAU); g.fill(); }
+      g.save(); g.globalAlpha = Math.min(1, (1 - f) * 4); g.translate(x, y - o.z); g.rotate(o.rot); goRock(g, o.s, o.seed); if (o.z > 20) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.6; g.strokeStyle = `rgb(${GO_CORE2})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-o.s * 0.4, 0); g.lineTo(o.s * 0.3, o.s * 0.2); g.stroke(); } g.restore();   // cada roca lleva un trozo de grieta encendida
+    }
+    else if (o.k === 'gobeam') { const L = o.L * rkOut(Math.min(1, f * 3)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.7; const gr = g.createLinearGradient(x, y, x + Math.cos(o.a) * L, y + Math.sin(o.a) * L); gr.addColorStop(0, `rgba(${GO_CORE2},1)`); gr.addColorStop(1, `rgba(${GO_CORE},0)`); g.strokeStyle = gr; g.lineWidth = 10 * (1 - f) + 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(o.a) * L, y + Math.sin(o.a) * L); g.stroke(); g.restore(); }
+    else if (o.k === 'gocore') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 30 + f * 20; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(GO_CORE), qx - R * 2, qy - R * 2, R * 4, R * 4); g.restore(); }
+    else if (o.k === 'gofly') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy - Math.sin(p * Math.PI) * 20; g.save(); g.translate(px, py); g.rotate(f * 6 + o.seed); goRock(g, o.s, o.seed); g.restore(); }
+    else if (o.k === 'goasm') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; if (f > 0.6) { const k = (f - 0.6) / 0.4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.drawImage(rkGlowSpr(GO_CORE), qx - 40, qy - 40, 80, 80); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 14 + k * 30, 0, TAU); g.stroke(); g.restore(); } }
+    else if (o.k === 'gowhoosh') { const Q = P, p = rkOut(f), R = 66, a0 = o.a - o.sw * 0.7, a1 = a0 + o.sw * 1.4 * p; g.save(); g.globalAlpha = 0.4 * (1 - f); g.strokeStyle = '#d6d3d1'; g.lineWidth = 14 * (1 - f) + 2; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); g.restore(); }
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- ficha nueva: bloque de roca con musgo y grietas que laten de luz turquesa
+HEROES.golem = { head: '#78716c', suit: '#57534e', line: '#1c1917', fist: '#78716c',
+  back(g) { const r = g.r; ctx.save(); ctx.translate(-r * 0.7, 0); goRock(ctx, r * 0.75, 2.2, '#57534e'); ctx.restore(); for (const s of [-1, 1]) { ctx.save(); ctx.translate(-r * 0.55, s * r * 0.75); goRock(ctx, r * 0.4, 1 + s, '#6b6560'); ctx.restore(); } },   // espalda de rocas
+  weapon(g) {   // puños de roca enormes con nudillos de piedra y una grieta encendida
+    const r = g.r, b = g.rc * 10, sw = g.swing || 1;
+    for (const s of [-1, 1]) { const fx = r * 0.55 + (s === sw ? b : 0), fy = s * r * 1.02; ctx.save(); ctx.translate(fx, fy); goRock(ctx, r * 0.46, 3 + s, '#78716c'); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${GO_CORE},${0.5 + 0.3 * Math.sin(g.t * 3 + s)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.05); ctx.lineTo(r * 0.05, r * 0.1); ctx.lineTo(r * 0.2, -r * 0.1); ctx.stroke(); ctx.restore(); }
+  },
+  top(g) {   // cabeza de piedra en bloques, musgo y grietas que laten
+    const r = g.r, pulse = 0.55 + 0.35 * Math.sin(g.t * 2.5);
+    ctx.save(); goRock(ctx, r * 0.98, 0.7, '#8a847e'); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.9); ctx.lineTo(r * 0.2, -r * 0.1); ctx.lineTo(r * 0.85, -r * 0.3); ctx.lineTo(r * 0.6, -r * 0.8); ctx.closePath(); ctx.fill();   // cara de la roca en sombra
+    for (const [dx, dy, rr, sd] of [[-0.55, -0.55, 0.3, 1], [-0.7, 0.35, 0.22, 2]]) { ctx.fillStyle = '#3f6212'; ckBlob(ctx, r * dx, r * dy, r * rr, sd, 12, 0.25); ctx.fill(); ctx.fillStyle = '#65a30d'; ckBlob(ctx, r * dx - 1, r * dy - 1, r * rr * 0.6, sd + 3, 10, 0.25); ctx.fill(); }   // musgo
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [w, a] of [[4, 0.35], [1.6, 1]]) { ctx.strokeStyle = `rgba(${w > 2 ? GO_CORE : GO_CORE2},${a * pulse})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.1); ctx.lineTo(-r * 0.3, -r * 0.2); ctx.lineTo(0, r * 0.05); ctx.lineTo(r * 0.3, -r * 0.05); ctx.moveTo(0, r * 0.05); ctx.lineTo(-r * 0.1, r * 0.45); ctx.moveTo(-r * 0.3, -r * 0.2); ctx.lineTo(-r * 0.2, -r * 0.6); ctx.stroke(); }
+    ctx.restore();
+  },
+  face(g) { const r = g.r; hrect(r * 0.4, -r * 0.55, r * 0.18, r * 1.1, '#57534e'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { ctx.drawImage(rkGlowSpr(GO_CORE), r * 0.65 - 9, s * r * 0.3 - 9, 18, 18); hcirc(r * 0.65, s * r * 0.3, 2.6, '#ccfbf1'); } ctx.restore(); }   // ceja de piedra y ojos turquesa
+};

@@ -1,0 +1,195 @@
+'use strict';
+// =============================================================== Mono dardero (inspirado en el mono de Bloons TD)
+// Ficha: cabeza de pelo marrón con mechón, cara color melocotón en forma de corazón, orejas grandes y redondas, cola
+// enroscada; lanza los dardos con la mano (la mano se queda vacía justo al tirar y coge otro dardo). Dardos de punta de
+// acero, palo de madera y plumas rojas; al dar, el estallido dentado blanco de «¡POP!» de los globos, y si el mob muere,
+// un «POP» grande con trozos de goma del color del mob. Triple dardo: lleva 3 dardos en abanico en la mano y al activarlo
+// salta un abanico de dardos. Ulti: bolas de pinchos de hierro que ruedan (con sombra, estela y chispas al rebotar).
+// C: piel de plátano dibujada en el suelo. Solo es aspecto: no cambia daños, tiempos ni equilibrio. Prefijo `dm`.
+const DM_FUR = '#8a5a2e', DM_FUR_D = '#5b3717', DM_FACE = '#f3c99a', DM_LINE = '#3b2410';
+
+// ---------------------------------------------------------------- dibujo de un dardo (x, y en la punta trasera; mira a +x)
+function dmDart(g, x, y, s) {
+  s = s || 1;
+  g.fillStyle = '#b91c1c'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5 * s, y - 4 * s); g.lineTo(x + 3 * s, y - 1 * s); g.closePath(); g.fill();   // plumas
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5 * s, y + 4 * s); g.lineTo(x + 3 * s, y + 1 * s); g.closePath(); g.fill();
+  g.fillStyle = '#ef4444'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4 * s, y - 2.6 * s); g.lineTo(x + 2 * s, y - 0.6 * s); g.closePath(); g.fill();
+  g.strokeStyle = '#7c4a1e'; g.lineWidth = 1.8 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 11 * s, y); g.stroke();   // palo de madera
+  g.fillStyle = '#d1d5db'; g.beginPath(); g.moveTo(x + 10 * s, y - 1.6 * s); g.lineTo(x + 17 * s, y); g.lineTo(x + 10 * s, y + 1.6 * s); g.closePath(); g.fill();   // punta de acero
+  g.fillStyle = '#ffffff'; g.fillRect(x + 11 * s, y - 0.9 * s, 4 * s, 0.7 * s);
+}
+
+// ---------------------------------------------------------------- ficha
+function dmPl(g) { return g.o && g.o.pl; }
+function dmUlt(pl) { return pl && pl.ultBuff && pl.ultBuff.id === 'spikes' && pl.ultBuff.t > 0; }
+function dmHeroBack(g) {   // cola larga enroscada en espiral, que se mueve sola
+  const r = g.r, t = g.t, w = Math.sin(t * 3) * 0.25;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-r * 0.7, r * 0.15); ctx.bezierCurveTo(-r * 1.6, r * 0.5 + w * 8, -r * 2.2, -r * 0.2, -r * 1.75, -r * 0.55 - w * 4);
+  ctx.bezierCurveTo(-r * 1.45, -r * 0.8, -r * 1.2, -r * 0.45, -r * 1.45, -r * 0.3);
+  ctx.strokeStyle = DM_LINE; ctx.lineWidth = 5.5; ctx.stroke(); ctx.strokeStyle = DM_FUR; ctx.lineWidth = 3.4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,220,180,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  dmTrigger(g);
+}
+function dmHeroWeapon(g) {   // mano izquierda delante; la derecha tira el dardo (vacía justo al lanzar)
+  const r = g.r, rc = g.rc, pl = dmPl(g);
+  const throwX = 4 + rc * 13, throwY = r * 0.75 - rc * 4;
+  if (dmUlt(pl)) {   // bola de pinchos en la mano, lista para tirar
+    if (rc < 0.55) dmSpikeBall(ctx, throwX + 8, throwY, 7, g.t * 2, false);
+  } else if (rc < 0.55) {
+    if (pl && pl.tripleT > 0) for (const k of [-0.5, 0, 0.5]) { ctx.save(); ctx.translate(throwX - 2, throwY); ctx.rotate(k); dmDart(ctx, -3, 0, 1); ctx.restore(); }   // tres dardos en abanico
+    else dmDart(ctx, throwX - 4, throwY, 0.9);
+  }
+  hhand(throwX, throwY, DM_FACE, DM_LINE, 3.6);
+  hhand(8, -r * 0.7, DM_FACE, DM_LINE, 3.4);
+}
+function dmHeroTop(g) {   // orejas grandes, mechón y cara en forma de corazón
+  const r = g.r;
+  for (const s of [-1, 1]) { hcirc(-r * 0.05, s * r * 1.02, r * 0.42, DM_FUR, DM_LINE, 1.4); hcirc(-r * 0.02, s * r * 1.04, r * 0.24, DM_FACE); hell(-r * 0.12, s * r * 0.95, r * 0.12, r * 0.07, 0, 'rgba(255,255,255,.35)'); }
+  ctx.beginPath(); ctx.moveTo(r * 0.98, 0); ctx.bezierCurveTo(r * 0.8, -r * 0.6, r * 0.2, -r * 0.75, r * 0.12, -r * 0.3); ctx.bezierCurveTo(r * 0.05, -r * 0.05, r * 0.05, r * 0.05, r * 0.12, r * 0.3);
+  ctx.bezierCurveTo(r * 0.2, r * 0.75, r * 0.8, r * 0.6, r * 0.98, 0); ctx.closePath(); ctx.fillStyle = DM_FACE; ctx.fill(); ctx.strokeStyle = 'rgba(59,36,16,.55)'; ctx.lineWidth = 1; ctx.stroke();   // cara de corazón
+  hell(r * 0.45, -r * 0.28, r * 0.18, r * 0.08, -0.5, 'rgba(255,255,255,.45)');
+  ctx.strokeStyle = DM_FUR_D; ctx.lineWidth = 2; ctx.lineCap = 'round';   // mechón de pelo en la coronilla
+  for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(-r * 0.25, k * r * 0.12); ctx.quadraticCurveTo(-r * 0.05, k * r * 0.3, r * 0.1, k * r * 0.42 + r * 0.02); ctx.stroke(); }
+  hell(-r * 0.45, -r * 0.45, r * 0.3, r * 0.14, -0.6, 'rgba(255,255,255,.22)');
+}
+function dmHeroFace(g) {   // ojos grandes con brillo y una sonrisilla
+  const r = g.r;
+  for (const s of [-1, 1]) { hell(r * 0.62, s * r * 0.24, r * 0.12, r * 0.15, 0, '#1b1208'); hcirc(r * 0.66, s * r * 0.2, r * 0.05, '#fff'); }
+  ctx.strokeStyle = '#7c3f15'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(r * 0.68, 0, r * 0.18, -0.9 + Math.PI, 0.9 + Math.PI, true); ctx.stroke();
+}
+HEROES.mono = { head: DM_FUR, suit: DM_FUR, line: DM_LINE, fist: DM_FACE, back: dmHeroBack, weapon: dmHeroWeapon, top: dmHeroTop, face: dmHeroFace };
+
+// ---------------------------------------------------------------- efectos que se lanzan al ver el cambio de estado (anfitrión e invitado)
+function dmTrigger(g) {
+  const pl = dmPl(g); if (!pl || !g.o || g.o.preview) return;
+  const st = pl._dm || (pl._dm = { tri: 0, ult: 0 });
+  const tri = pl.tripleT > 0 ? 1 : 0, ult = dmUlt(pl) ? 1 : 0;
+  if (tri && !st.tri) dmTripleFx(pl);
+  if (ult && !st.ult) dmUltFx(pl);
+  st.tri = tri; st.ult = ult;
+}
+function dmTripleFx(Q) {   // abanico de dardos que salta alrededor y aro dorado
+  const a0 = Q.angle || 0;
+  rkRing(Q.x, Q.y, 12, 95, 0.4, 3, '253,224,71', 0); rkGlow(Q.x, Q.y, 40, 0.12, '253,224,71');
+  for (let i = 0; i < 12; i++) { const a = a0 + i / 12 * TAU; rfx({ k: 'dmdartfx', x: Q.x + Math.cos(a) * 18, y: Q.y + Math.sin(a) * 18, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, drag: 0.02, a, life: 0.32 }); }
+  rfx({ k: 'dmx3', x: Q.x, y: Q.y - 34, life: 0.9 });
+}
+function dmUltFx(Q) {   // se arma con las bolas: golpe metálico, chispas y polvo
+  rkRing(Q.x, Q.y, 14, 120, 0.45, 5, '203,213,225', 0); rkGlow(Q.x, Q.y, 50, 0.14, '254,240,138');
+  rkSparks(Q.x, Q.y, 14, 380, '254,215,170'); kjDust(Q.x, Q.y, 60, 0.7);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; rfx({ k: 'dmspkfx', x: Q.x, y: Q.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, drag: 0.03, life: 0.45, rot: a, vr: 9 }); }
+  game.shake = Math.max(game.shake || 0, 5);
+}
+
+// ---------------------------------------------------------------- dardo
+AIB.dmdart = {
+  draw(b, x, y, a) {
+    const g = ctx; g.save(); g.translate(x, y); g.rotate(a);
+    g.globalAlpha = 0.3; g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-40, 0); g.lineTo(-16, 0); g.stroke(); g.globalAlpha = 0.15; g.lineWidth = 5; g.stroke();   // estela de velocidad
+    g.globalAlpha = 1; dmDart(g, -16, 0, 1.4);
+    g.restore();
+  },
+  hit(b, e) {
+    const a = Math.atan2(b.vy, b.vx);
+    if (e.dead) dmPop(e.x, e.y, e.r, (e.t && e.t.color) || '#ef4444', true);
+    else if (!(e._dmT > game.t)) { e._dmT = game.t + 0.08; rfx({ k: 'dmpop', x: b.x, y: b.y, life: 0.16, s: 9, a: rand(0, TAU) }); rkSparks(b.x, b.y, 2, 160, '255,255,255', a, 0.6); }
+  },
+};
+function dmPop(x, y, r, col, big) {   // «¡POP!» de globo: estallido dentado blanco con borde negro, trozos de goma y el rótulo
+  if (dmPop.t === game.t && dmPop.n++ > 3) return; if (dmPop.t !== game.t) { dmPop.t = game.t; dmPop.n = 0; }   // como mucho 4 por fotograma
+  rfx({ k: 'dmpop', x, y, life: 0.24, s: r + 12, a: rand(0, TAU) });
+  if (OPT.fx !== 'bajo') for (let i = 0; i < 6; i++) { const a = rand(0, TAU), v = rand(140, 300); rfx({ k: 'dmrub', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.04, life: rand(0.3, 0.5), rot: rand(0, 6), vr: rand(-14, 14), col, s: rand(3, 5.5) }); }
+  if (big) rfx({ k: 'dmtxt', x: x + rand(-8, 8), y: y - r - 6, vy: -50, drag: 0.1, life: 0.55, rot: rand(-0.3, 0.3) });
+}
+
+// ---------------------------------------------------------------- bolas de pinchos (ulti)
+function dmSpikeBall(g, x, y, R, rot, shadow) {
+  if (shadow) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + R * 0.25, y + R * 0.35, R * 1.25, R * 1.05, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < 10; i++) {   // pinchos cónicos con lado claro y lado oscuro
+    const a = rot + i / 10 * TAU, ca = Math.cos(a), sa = Math.sin(a), bx = x + ca * R * 0.8, by = y + sa * R * 0.8, tx = x + ca * R * 1.7, ty = y + sa * R * 1.7, px = -sa * R * 0.3, py = ca * R * 0.3;
+    const lit = Math.cos(a + 2.35) > 0;
+    g.fillStyle = lit ? '#f8fafc' : '#cbd5e1'; g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(tx, ty); g.lineTo(bx, by); g.closePath(); g.fill();
+    g.fillStyle = lit ? '#cbd5e1' : '#94a3b8'; g.beginPath(); g.moveTo(bx - px, by - py); g.lineTo(tx, ty); g.lineTo(bx, by); g.closePath(); g.fill();
+  }
+  g.fillStyle = '#475569'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();   // bola de hierro
+  g.fillStyle = '#64748b'; g.beginPath(); g.arc(x - R * 0.12, y - R * 0.12, R * 0.82, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.38, R * 0.32, R * 0.18, -0.7, 0, TAU); g.fill();
+  g.strokeStyle = '#0f172a'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(226,232,240,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, R - 1.5, 2.6, 4.4); g.stroke();
+  for (let i = 0; i < 4; i++) { const a = rot * 1.0 + i / 4 * TAU; g.fillStyle = '#1f2937'; g.beginPath(); g.arc(x + Math.cos(a) * R * 0.5, y + Math.sin(a) * R * 0.5, R * 0.1, 0, TAU); g.fill(); }   // remaches que giran (se ve rodar)
+}
+AIB.dmspike = {
+  draw(b, x, y, a) {
+    const g = ctx, R = b.r, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp;
+    const s = b._dm || (b._dm = { vx: b.vx, vy: b.vy });
+    if ((s.vx * b.vx < 0) || (s.vy * b.vy < 0)) { rkSparks(b.x, b.y, 8, 320, '254,215,170'); rkRing(b.x, b.y, R, R * 3, 0.25, 3, '229,231,235', 0); kjDust(b.x, b.y, R * 2, 0.4); sfx('hit'); }   // rebote
+    s.vx = b.vx; s.vy = b.vy;
+    if (OPT.fx !== 'bajo' && Math.random() < 0.35) kfx({ k: 'dmscuff', x: b.x, y: b.y, a: Math.atan2(uy, ux), life: 0.9, s: R });
+    g.save(); g.globalAlpha = 0.18; g.fillStyle = '#9ca3af'; for (let k = 1; k <= 3; k++) { g.beginPath(); g.arc(x - ux * R * 0.9 * k, y - uy * R * 0.9 * k, R * (1.2 - k * 0.2), 0, TAU); g.fill(); } g.restore();   // estela
+    dmSpikeBall(g, x, y, R, (b.x * ux + b.y * uy) / R, true);   // gira según lo que avanza: se ve rodar
+  },
+  hit(b, e) {
+    if (e.dead) dmPop(e.x, e.y, e.r, (e.t && e.t.color) || '#ef4444', true);
+    else if (!(e._dmT > game.t)) { e._dmT = game.t + 0.15; rfx({ k: 'dmpop', x: (b.x + e.x) / 2, y: (b.y + e.y) / 2, life: 0.14, s: 8, a: rand(0, TAU) }); }   // pinchazo pequeño (sin llenar la pantalla de estrellas)
+    if (OPT.fx !== 'bajo') rkSparks(b.x, b.y, 3, 240, '254,215,170');
+  },
+};
+
+// ---------------------------------------------------------------- piel de plátano (C)
+function dmBanana(z, x, y, fade) {
+  const g = ctx, age = z.t, k = rkBack(Math.min(1, age / 0.25)), rot = (z.x * 0.013 + z.y * 0.007) % TAU;
+  g.save(); g.globalAlpha = 0.18 * fade; g.fillStyle = '#fde047'; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.fill();   // zona resbaladiza
+  g.globalAlpha = 0.45 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 1.5; g.setLineDash([6, 8]); g.lineDashOffset = -age * 20; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = fade; g.translate(x, y); g.rotate(rot); g.scale(k * 1.3, k * 1.3);
+  const ST = [[0.25, 19, 1], [1.75, 15, -1], [3.0, 20, 1], [4.6, 16, -1]];   // cuatro tiras de piel, cada una distinta y doblada
+  g.fillStyle = 'rgba(0,0,0,.28)'; for (const [a, L] of ST) { g.beginPath(); g.ellipse(Math.cos(a) * L * 0.5 + 2, Math.sin(a) * L * 0.5 + 3, L * 0.55, 5, a, 0, TAU); g.fill(); }
+  for (const [a, L, bend] of ST) {
+    g.save(); g.rotate(a);
+    g.beginPath(); g.moveTo(0, -4); g.bezierCurveTo(L * 0.4, -5 + bend * 2, L * 0.8, -3 + bend * 5, L, bend * 5); g.bezierCurveTo(L * 0.85, 2 + bend * 5, L * 0.4, 5 + bend * 2, 0, 4); g.closePath();
+    g.fillStyle = '#facc15'; g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1.2; g.stroke();
+    g.beginPath(); g.moveTo(2, -1.5); g.bezierCurveTo(L * 0.4, -2 + bend * 2, L * 0.75, bend * 4, L * 0.9, bend * 5); g.bezierCurveTo(L * 0.7, 1.5 + bend * 4, L * 0.4, 2 + bend * 2, 2, 1.5); g.closePath(); g.fillStyle = '#fef9c3'; g.fill();   // cara de dentro, blanca
+    g.fillStyle = '#713f12'; g.beginPath(); g.arc(L * 0.98, bend * 5, 1.6, 0, TAU); g.fill(); g.beginPath(); g.arc(L * 0.45, -3.2 + bend, 0.9, 0, TAU); g.fill();   // punta y manchitas
+    g.restore();
+  }
+  g.fillStyle = '#eab308'; g.beginPath(); g.arc(0, 0, 4.5, 0, TAU); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#5b3717'; g.save(); g.rotate(-0.6); g.fillRect(-1.5, -9, 3, 6); g.restore();   // rabito
+  g.restore();
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) {   // los que resbalan: patinan y les dan vueltas las estrellas
+    const ex = x + (e.x - z.x), ey = y + (e.y - z.y) - e.r - 4, tt = game.t * 6 + e.x * 0.1;
+    g.save(); g.globalAlpha = fade; g.strokeStyle = 'rgba(253,224,71,.8)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(ex, ey, e.r * 0.8, e.r * 0.3, 0, 0, TAU); g.stroke();
+    for (let i = 0; i < 3; i++) { const a = tt + i / 3 * TAU, sx = ex + Math.cos(a) * e.r * 0.8, sy = ey + Math.sin(a) * e.r * 0.3; g.fillStyle = '#fde047'; g.beginPath(); for (let j = 0; j < 10; j++) { const aa = j / 10 * TAU - Math.PI / 2, rr = j % 2 ? 1.6 : 4; j ? g.lineTo(sx + Math.cos(aa) * rr, sy + Math.sin(aa) * rr) : g.moveTo(sx + Math.cos(aa) * rr, sy + Math.sin(aa) * rr); } g.closePath(); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 0.8; g.stroke(); }
+    g.restore();
+  }
+  if (Math.random() < 0.12 && OPT.fx !== 'bajo') rfx({ k: 'dmshine', x: z.x + rand(-14, 14), y: z.y + rand(-14, 14), life: 0.4 });
+}
+
+// ---------------------------------------------------------------- partículas
+aiReg('dm', {
+  ground(o, f, x, y, g) {
+    if (o.k !== 'dmscuff') return; g.globalAlpha = 0.3 * (1 - f); g.strokeStyle = '#1c1410'; g.lineWidth = 2;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x - Math.cos(o.a) * 6 - Math.sin(o.a) * s * o.s * 0.6, y - Math.sin(o.a) * 6 + Math.cos(o.a) * s * o.s * 0.6); g.lineTo(x + Math.cos(o.a) * 6 - Math.sin(o.a) * s * o.s * 0.6, y + Math.sin(o.a) * 6 + Math.cos(o.a) * s * o.s * 0.6); g.stroke(); }
+  },
+  air(o, f, x, y, g) {
+    const k = o.k;
+    if (k === 'dmpop') {   // estallido dentado: blanco con borde negro, como al reventar un globo
+      const s = o.s * (0.55 + rkOut(Math.min(1, f * 2.5)) * 0.6), al = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
+      g.globalAlpha = al; g.beginPath();
+      for (let i = 0; i < 18; i++) { const a = o.a + i / 18 * TAU, rr = i % 2 ? s * 0.55 : s * (0.9 + 0.15 * ((i * 7) % 3)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      g.closePath(); g.fillStyle = '#ffffff'; g.fill(); g.strokeStyle = '#111111'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#fef08a'; g.beginPath(); g.arc(x, y, s * 0.3, 0, TAU); g.fill();
+    } else if (k === 'dmrub') {   // trozo de goma del globo
+      g.globalAlpha = Math.min(1, (1 - f) * 2.5); g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.fillStyle = o.col; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(-o.s, -o.s * 0.4); g.quadraticCurveTo(0, -o.s * 1.1, o.s, -o.s * 0.2); g.lineTo(o.s * 0.4, o.s * 0.6); g.lineTo(-o.s * 0.6, o.s * 0.4); g.closePath(); g.fill(); g.stroke(); g.restore();
+    } else if (k === 'dmtxt') {
+      const sc = 0.6 + rkBack(Math.min(1, f * 4)) * 0.5; g.globalAlpha = f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3; g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(sc, sc);
+      g.font = '900 15px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeText('¡POP!', 0, 0); g.fillStyle = '#ffffff'; g.fillText('¡POP!', 0, 0); g.restore();
+    } else if (k === 'dmdartfx') { g.globalAlpha = 1 - f; g.save(); g.translate(x, y); g.rotate(o.a); dmDart(g, -10, 0, 1); g.restore(); }
+    else if (k === 'dmspkfx') { g.globalAlpha = 1 - f; dmSpikeBall(g, x, y, 5, o.rot || 0, false); }
+    else if (k === 'dmx3') {
+      const sc = rkBack(Math.min(1, f * 5)); g.globalAlpha = f < 0.75 ? 1 : 1 - (f - 0.75) / 0.25; g.save(); g.translate(x, y - f * 10); g.scale(sc, sc);
+      g.fillStyle = '#facc15'; g.strokeStyle = '#78350f'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill(); g.stroke();
+      g.font = '900 13px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#78350f'; g.fillText('×3', 0, 1); g.restore();
+    } else if (k === 'dmshine') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, rr = i % 2 ? 1 : 4; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+  },
+});

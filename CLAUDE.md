@@ -291,6 +291,12 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 
 ---
 
+### Beta 2.0 (`beta/`, 15-12-2026)
+- `beta/` es una **copia aparte y completa** del juego con los cambios que hizo ChatGPT («Asedio 2.0 · Alpha 8.2 · Origen», ver `beta/LEEME.txt`): base «El Nexo · Observatorio», caras y fichas nuevas (`figuras.js`, `retratos.js`, `mirada.js`, `taller.js`), HUD con retrato y barra de habilidades, retos, rutas de mapas, maestría con auras, 14 personajes nuevos (dioses de Atlas y Mitos), mapas retocados, portada…
+- Es **para que el usuario la pruebe**; después se decide qué pasa al juego principal para sacar la «2.0». El juego principal (raíz) **no** cambia. Se sube tal cual vino, sin el `CLAUDE.md` de ChatGPT.
+- Comparte el guardado con el juego principal (mismo origen y mismas claves `asedio_*`; solo añade `asedio_fav_`, `asedio_mx_`, `asedio_aura_`, `asedio_reto_`, `asedio_skip`). Los personajes nuevos van al final de `CHARS`, así que los índices de los antiguos no cambian.
+- Opinión ya dada al usuario: buenos el HUD, los retos, las rutas y el vestuario con filtros; malos los efectos por «familias» (`tecnicas.js`/`pulsos.js` sustituyen los de cada personaje), el recorte de efectos alrededor del jugador y los 14 personajes genéricos. El online no lo probó ChatGPT. En móvil el título de la base se monta con la vida y las monedas.
+
 ### Cómo se ejecuta, se prueba y se publica
 - **Ejecutar**: abrir `index.html` en el navegador (funciona con `file://`) o servir la carpeta
   (`python3 -m http.server`). El online necesita internet por PeerJS.

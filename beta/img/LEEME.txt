@@ -1,0 +1,1 @@
+El juego dibuja los personajes en Canvas. Las capturas son opcionales y se distribuyen por separado.

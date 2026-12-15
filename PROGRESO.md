@@ -2469,3 +2469,9 @@ _(ninguna todavía)_
 - Probado: los 5 reinos con capturas, los 5 jefes (aparición, combate, victoria y tarjeta), el viaje y la pausa, explosiones y vetas de cerca, 7 personajes, móvil y partida normal después; sin errores.
 - Puntos débiles: el núcleo y la veta reutilizan los mismos efectos en todos los reinos (solo cambia el color); los jefes nuevos usan los mismos ataques que el Rey Hielo con otros colores (carámbanos o bolas de fuego y púas); el título de la Nocheósfera (🌑) casi no se ve sobre fondo oscuro; la duración sigue variando según el kit y el reino (un personaje que no rompe el doble en ese reino tarda más).
 - Pendiente: que el usuario lo pruebe; decidir si el modo da monedas o un logro al juego principal.
+
+
+## Beta 2.0 con los cambios de ChatGPT (15-12-2026)
+- El usuario trajo un zip («Asedio 2.0 · Alpha 8.2 · Origen») hecho por ChatGPT sobre el juego actual. Le gustan su base «Observatorio» y sus caras mucho más que la maqueta que le propuse (base de islas flotantes y caras siempre derechas: descartada).
+- Se sube entera en `beta/` para que la pruebe (https://biithh.github.io/Jueguecito/beta/). Comprobado: sintaxis de todos los archivos; base, partida con habilidad, ulti y jefe; Reino Helado; base en móvil. Sin errores en consola.
+- Pendiente: que el usuario la pruebe y diga qué entra en la «2.0» del juego principal.
