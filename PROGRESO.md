@@ -2481,3 +2481,27 @@ _(ninguna todavía)_
 - Integrado el zip «Asedio-Beta-17»: 17 personajes rehechos por ChatGPT (`beta/js/figuras.js`) y quitados de `FIEL_TODO`. Mega Man con un solo cañón.
 - Probado: los 152 personajes atacan, usan la habilidad y la ulti sin errores; capturas dentro de la partida de cada uno (incluidos los 6 Godzilla y la skin MonsterVerse de Mechagodzilla).
 - Pendiente de que el usuario lo revise en el navegador.
+
+### Beta 2.0 · plan aprobado por el usuario (15-12-2026)
+El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el juego con la estética de ChatGPT:
+- Hecho: arreglos de Godzilla (cara al cargar), Wrecking Ball (bola cerrada, entrar/salir), invocaciones con aspecto propio, Shang-Chi, Inkling naranja.
+- **Cómo se dibujan los personajes nuevos**: igual que los de ChatGPT, con una entrada en `gear` de `beta/js/figuras.js` («cuerpo arma colorA colorB») y un `case` en `beta/js/retratos.js` con sus piezas (`face`, `cut`, `eyes`, `mirror`, `oval`, `dot`, `gem`…). Los no humanoides (Pikachu, Nyan Cat, Skibidi Toilet, Kong, Ghidorah, Mothra…) llevan una función propia en `bespoke` (como `hamster` o `granite`). Probado con Zoro, Sasuke, Pikachu, Shrek y Freezer: quedan con el mismo estilo.
+- **Todos con habilidades únicas** (que no se repitan entre personajes). Registro recomendado: `AIX` (`96-ias.js`).
+- Pendiente: modos de juego nuevos y enemigos nuevos (con el estilo nuevo).
+- **Personajes nuevos aprobados (115)**, por tandas de ~5, subiendo cada tanda:
+  - Dragon Ball: Gohan (Bestia), Freezer, Cell, Trunks del futuro, Majin Buu.
+  - Naruto: Sasuke, Kakashi, Itachi, Madara.
+  - One Piece: Zoro, Sanji, Ace.
+  - Jujutsu Kaisen: Megumi, Nobara, Yuta, Toji, Maki.
+  - Kimetsu no Yaiba: Zenitsu, Rengoku, Inosuke, Nezuko.
+  - Otros animes: Todoroki, All Might, Ichigo, Levi, Mikasa, Saitama, Genos, Gon, Killua, Giorno, Joseph, Power, Sung Jin-Woo, Yor, Fern.
+  - Marvel: Black Panther, Bruja Escarlata, Loki (**con variante «Dios de las Historias»**, el final de la temporada 2), Venom, Rocket y Groot, Tormenta, Magneto, Ghost Rider, Moon Knight, Omni-Man.
+  - DC: Wonder Woman, Flash, Aquaman, Joker (DC), Harley Quinn, Cyborg.
+  - Overwatch / Arcane: Hanzo, Widowmaker, Winston, Kiriko, Junkrat, Jinx, Vi.
+  - Nintendo / Pokémon: Luigi, Bowser, Donkey Kong, Pikachu, Lucario, Mewtwo.
+  - Otros juegos: Knuckles, Tails, Spyro, Ratchet y Clank, Jefe Maestro, Lara Croft, Geralt, Dante, Cloud, Sefirot, Chun-Li, Raiden, Ezio, 2B, Jett, Leon Kennedy, Freddy Fazbear, Papyrus, Zagreus.
+  - Dibujos: Marceline, Patricio, Homer Simpson, Shrek, Gato con Botas, Po, Stitch, Buzz Lightyear, Zuko, Toph, Korra, Samurái Jack, Bill Cipher, Perry el Ornitorrinco, Gumball.
+  - Películas y series: Yoda, Mandaloriano y Grogu, Harry Potter, Gandalf, John Wick, Terminator, Neo, Eleven, Ghostface, King Kong, King Ghidorah, Mothra.
+  - Internet: Skibidi Toilet, Nyan Cat.
+  - IA: DeepSeek, Siri, Alexa.
+  - Rechazados (no añadir): Tralalero Tralala, Bombardiro Crocodilo, Ballerina Cappuccina, Brr Brr Patapim, Chill Guy, Mistral, Miércoles.
