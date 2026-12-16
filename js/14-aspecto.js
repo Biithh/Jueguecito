@@ -1183,6 +1183,7 @@ function drawSpearShape(x, y, rot, sc) {   // aguja blanca de Espina
 }
 
 function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
+  Fulgor.beam(ox,oy,ang,len,w,intensity,palette,P?.c?.id);
   const ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
   const wob = 1 + 0.1 * Math.sin(game.t * 45);
   const pal = palette === 'red'
@@ -1537,6 +1538,7 @@ function drawWeapFx(fx, s, x, y, f) {
   return false;
 }
 function drawSlash(s, cx, cy) {
+  Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
   if (s.style === 'glc') { glSlashFx(s, x, y, f); ctx.restore(); return; }   // construcciones de la Forjadora (43-forjadora.js)
@@ -1724,6 +1726,7 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
+  Fulgor.shot(b,x,y,a);
   if (AIB[b.style] && AIB[b.style].draw) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js) y de los personajes de AIX (96-ias.js)
   switch (b.style) {
     case 'note': if (P && P.c.id === 'ritmo') drawLucioShot(b, x, y); else drawNoteFx(b, x, y); break;
@@ -2115,6 +2118,7 @@ function drawBullet(b, cx, cy) {
 }
 
 function render() {
+  Fulgor.begin();
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
@@ -2256,6 +2260,7 @@ function render() {
     ctx.globalAlpha = 1;
   }
   for (const it of items) drawItem(it, cx, cy);
+  Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
   for (const e of enemies) drawEnemy(e, cx, cy);
@@ -2438,6 +2443,7 @@ function render() {
       ctx.beginPath(); b.pts.forEach((p, i) => i ? ctx.lineTo(p.x - cx, p.y - cy) : ctx.moveTo(p.x - cx, p.y - cy)); ctx.stroke();
     }
   }
+  Fulgor.over(cx,cy);
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
   drawMapSky(cx, cy);

@@ -62,6 +62,7 @@ function damageEnemy(e, base, fixed) {
   if (e.dhc !== undefined || e.dhBoss) { dhIceDamage(e, d, crit); return; }   // hielo del Reino Helado (130-deshielo.js)
   stats.damage += Math.min(d, Math.max(0, e.hp));
   e.hp -= d; e.flash = 0.08;
+  Fulgor.hit(P,e,d,crit);
   if (e.dummy) { e.hitT = game.t; if (e.hp < 1) e.hp = 1; }
   if (crit) stats.crits++;
   if (d > stats.maxHit) stats.maxHit = d;

@@ -15,7 +15,7 @@ function ultLocked(Q) { return !!(Q && Q.ultLockT && game && game.t < Q.ultLockT
 function useUlt() {
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya
-  if (P.c.id === 'boxeador' && P.curse > 0 && !P.domainUsed) { Pulsos.cast(P,1); P.domainUsed = true; openDomain('shrine', 8); return; }   // forma maldita: segunda Q = dominio
+  if (P.c.id === 'boxeador' && P.curse > 0 && !P.domainUsed) { Fulgor.cast(P,2); Pulsos.cast(P,1); P.domainUsed = true; openDomain('shrine', 8); return; }   // forma maldita: segunda Q = dominio
   if (P.c.id === 'kaiju' && gzUltAgain()) return;   // pulso nuclear del Godzilla del MonsterVerse
   if (P.ult < 1) { addText(P.x, P.y - 40, `Ulti al ${Math.floor(P.ult * 100)} %`, '#94a3b8', 13, true, 0.7); return; }
   if (P.c.id === 'pilota' && P.mechDrop) return;
@@ -26,7 +26,7 @@ function useUlt() {
     if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + ultCutName().toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
   }
   if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
-  stats.ults++; P.ults++; Pulsos.cast(P,1);
+  stats.ults++; P.ults++; Fulgor.cast(P,2); Pulsos.cast(P,1);
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
   if (!P.ultGo) cutin('¡' + (useAlt ? evU[0] : ultCutName()).toUpperCase() + '!', '');

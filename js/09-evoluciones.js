@@ -383,7 +383,7 @@ function useSilkTool(i) {
   if (!P.toolCd) P.toolCd = SILK_TOOLS.map(() => 0);
   const T = SILK_TOOLS[i]; if (!T) return;
   if (P.toolCd[i] > 0) { addText(P.x, P.y - 40, `${T.n}: ${Math.ceil(P.toolCd[i])} s`, '#94a3b8', 13, true, 0.6); return; }
-  P.toolCd[i] = T.cd * (P.cdMult || 1); stats.abilities++;
+  Fulgor.cast(P,1); P.toolCd[i] = T.cd * (P.cdMult || 1); stats.abilities++;
   const a = P.angle, aim = H.aim(450);
   if (i === 0) {   // hilo: tira de todos y los ata
     const list = enemies.filter(e => !e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 320 * 320).sort((p, q) => d2(p.x, p.y, P.x, P.y) - d2(q.x, q.y, P.x, P.y)).slice(0, 10), pts = [];
@@ -459,12 +459,12 @@ function useSecond() {
   if (state === 'playing' && P && P.c.id === 'espina') { useSilkTool(P.toolSelI || 0); return; }
   if (state === 'playing' && P && P.c.id === 'paragon') {   // aliento helado
     if (P.secCd > 0) { addText(P.x, P.y - 40, `Aliento helado: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
-    P.secCd = 8 * (P.cdMult || 1); P.iceBreath = 1.6; addText(P.x, P.y - 48, 'Aliento helado', '#bae6fd', 15, true, 0.8); sfx('frost'); return; }
-  if (state === 'playing' && P && P.c.id === 'thanos') { thanosCycle(); return; }
+    Fulgor.cast(P,1); P.secCd = 8 * (P.cdMult || 1); P.iceBreath = 1.6; addText(P.x, P.y - 48, 'Aliento helado', '#bae6fd', 15, true, 0.8); sfx('frost'); return; }
+  if (state === 'playing' && P && P.c.id === 'thanos') { Fulgor.cast(P,1); thanosCycle(); return; }
   if (state !== 'playing' || !P || !P.evoSec) return;
   const ev = EVO[P.c.id]; if (!ev || !ev.sec) return;
   if (P.secCd > 0) { addText(P.x, P.y - 40, `${ev.sec[0]}: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
-  P.secCd = ev.sec[1] * P.cdMult; voiceFor('s'); withAnim(2, ev.sec[3]); addText(P.x, P.y - 48, ev.sec[0], P.c.color, 15, true, 0.8);
+  P.secCd = ev.sec[1] * P.cdMult; voiceFor('s'); { const activar = ev.sec[3]; withAnim(2, () => { Fulgor.cast(P,1); activar(); }); } addText(P.x, P.y - 48, ev.sec[0], P.c.color, 15, true, 0.8);
 }
 function evoAbilityHook() {
   if (!P || !P.evoAb || P.evoAbCd > 0 || P.abCd > 0 || state !== 'playing') return;
@@ -1473,6 +1473,7 @@ const FORGE = [
   { name: 'Imán', tag: 'Utilidad', desc: 'Atrae hacia ti toda la experiencia que hay en pantalla.' },
 ];
 function forgeCreate(i) {
+  Fulgor.cast(P,0);
   P.abCd = abilityCd(); stats.abilities++;
   const a = P.angle, nm = FORGE[i].name;
   if (i === 0) P.saw = { t: 5 * P.forgeLong, t0: 5 * P.forgeLong, x: P.x + Math.cos(a) * 60, y: P.y + Math.sin(a) * 60, tick: 0, rot: 0 };

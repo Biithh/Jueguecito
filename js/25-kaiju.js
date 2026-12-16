@@ -53,11 +53,12 @@ function kjCracks(x, y, r0, r1, n, life, hot) {
 }
 // bola de fuego + anillo de humo del hongo + columna que sube (visto desde arriba, con altura falsa)
 function drawNuke(o, cx, cy) {
+  Fulgor.corona(o.x-cx,o.y-cy,50+210*rkOut(Math.min(1,o.t/1.6)),o.t,Math.min(1,o.t*6,Math.max(0,1.65-o.t)),o.blue);
   const g = ctx, x = o.x - cx, y = o.y - cy, t = o.t, f = t / o.life;
   g.globalCompositeOperation = 'lighter';
   if (t < 0.35) { const p = t / 0.35, r = 50 + 130 * rkOut(p); g.globalAlpha = 1 - p; g.drawImage(rkGlowSpr('255,255,255'), x - r, y - r, r * 2, r * 2); }
   const B = o.blue, fb = Math.max(0, 1 - t / 2.2);   // bola de fuego: blanca → naranja → roja oscura (en azul para Godzilla −1.0)
-  if (fb > 0) { const r = 90 + 90 * rkOut(Math.min(1, t / 0.4)); g.globalAlpha = fb; g.drawImage(rkGlowSpr(B ? (t < 0.5 ? '224,242,254' : '96,165,250') : t < 0.5 ? '255,220,140' : '255,110,40'), x - r, y - r, r * 2, r * 2); g.globalAlpha = fb * 0.8; g.drawImage(rkGlowSpr(B ? '37,99,235' : '220,38,38'), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8); }
+  if (fb > 0) { const r = 90 + 90 * rkOut(Math.min(1, t / 0.4)); g.globalAlpha = fb*(Fulgor.enabled()?.46:1); g.drawImage(rkGlowSpr(B ? (t < 0.5 ? '224,242,254' : '96,165,250') : t < 0.5 ? '255,220,140' : '255,110,40'), x - r, y - r, r * 2, r * 2); g.globalAlpha = fb * (Fulgor.enabled()?.42:.8); g.drawImage(rkGlowSpr(B ? '37,99,235' : '220,38,38'), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8); }
   g.globalCompositeOperation = 'source-over';
   // anillo de humo que rueda hacia fuera, iluminado por dentro
   const ringR = 50 + 210 * rkOut(Math.min(1, t / 1.6)), al = Math.min(1, t / 0.2) * (1 - Math.max(0, (f - 0.55) / 0.45)), N = OPT.fx === 'bajo' ? 14 : 22;

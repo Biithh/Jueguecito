@@ -246,6 +246,7 @@ const Pulsos=(()=>{
     ctx.restore()
    }
   }
+  if(Fulgor.enabled())return; // El nuevo dibujo del lanzamiento ya está en la capa de suelo.
   for(const q of players){
    const list=live.get(q);if(!list)continue;
    for(const a of list){

@@ -9,6 +9,7 @@ function startReload() {
 }
 
 function fireCharged() {
+  Fulgor.cast(P,3);
   const c = P.c, t = P.chargeT;
   P.chargeT = 0;
   const n = 1 + P.extraProj;
@@ -372,6 +373,7 @@ function meleeSwing() {
 }
 
 function strum(quality) {
+  if (quality !== 'miss') Fulgor.cast(P,3);
   if (P.autoPerfect) quality = 'perfect';
   const c = P.c;
   P.strumCd = beatLen() * 0.55;
@@ -416,14 +418,14 @@ function moveDir() {
 }
 function useAbility() {
   evoAbilityHook();
-  if (P && P.c.id === 'mercenario' && state === 'playing') { Pulsos.cast(P,0); P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }
+  if (P && P.c.id === 'mercenario' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }
   if (P && P.c.id === 'forjadora' && state === 'playing') { if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
-  if (P && P.c.id === 'mancha' && state === 'playing') { Pulsos.cast(P,0); P.diveHold = true; return; }   // mantener para bucear en la pintura
-  if (P && ((P.c.id === 'aracnido' && !skOf(P)) || P.c.id === 'capitan') && state === 'playing' && !P.zip) { Pulsos.cast(P,0); webAttach(); return; }   // mantener para balancearse
-  if (P && P.c.id === 'gloton' && state === 'playing') { Pulsos.cast(P,0); P.inhale = true; return; }   // mantener para aspirar
-  if (P && P.c.id === 'minero' && state === 'playing') { Pulsos.cast(P,0); P.building = true; P.buildT = 0; return; }   // mantener para construir
+  if (P && P.c.id === 'mancha' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.diveHold = true; return; }   // mantener para bucear en la pintura
+  if (P && ((P.c.id === 'aracnido' && !skOf(P)) || P.c.id === 'capitan') && state === 'playing' && !P.zip) { Fulgor.cast(P,0); Pulsos.cast(P,0); webAttach(); return; }   // mantener para balancearse
+  if (P && P.c.id === 'gloton' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.inhale = true; return; }   // mantener para aspirar
+  if (P && P.c.id === 'minero' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.building = true; P.buildT = 0; return; }   // mantener para construir
   if (P && P.c.id === 'tahur' && P.slotSpin) return;
-  if (P && P.c.id === 'topo' && state === 'playing' && !(P.abCd > 0)) { P.abCd = abilityCd(); Pulsos.cast(P,0); if (P.burrow) moleEmerge(false); else moleDig(); return; }
+  if (P && P.c.id === 'topo' && state === 'playing' && !(P.abCd > 0)) { P.abCd = abilityCd(); Fulgor.cast(P,0); Pulsos.cast(P,0); if (P.burrow) moleEmerge(false); else moleDig(); return; }
   if (P && P.c.id === 'bola' && state === 'playing' && P.hball > 0.05 && game.t - (P._wbT || 0) > 0.3) { P.hball = 0.001; P.abCd = Math.max(P.abCd || 0, 0.8); sfx('dash'); return; }   // salir de la bola cuando quieras
   if (state !== 'playing' || !P || P.abCd > 0 || P.dash || P.breath || P.solo || P.rush || P.windup) return;
   const id = P.c.id;
@@ -434,7 +436,7 @@ function useAbility() {
   withAnim(0, abilityBody);   // el gesto y, en el momento del golpe, el efecto
 }
 function abilityBody() {
-  if(P.c.id!=='guerrero') Pulsos.cast(P,0);
+  if(P.c.id!=='guerrero') { Fulgor.cast(P,0); Pulsos.cast(P,0); }
   const id = P.c.id;
   if (P.abRevive) { heal(P.maxHp * 0.06 * P.abRevive); P.shield = Math.max(P.shield || 0, 0.5); }
   const m = mouseWorld();
@@ -847,7 +849,7 @@ function releaseAbility() {
     const t = Math.min(3, P.kiCharge.t);
     P.kiCharge = null; if (P === me) kiChargeSound(false);
     voiceFor('kf');   // ¡HA!
-    if (t < 0.2) return; Pulsos.cast(P,0);
+    if (t < 0.2) return; Fulgor.cast(P,0); Pulsos.cast(P,0);
     P.breath = { phase: 'fire', t: 1.6 + P.beamExtra, total: 1.6 + P.beamExtra, ang: P.angle, fixed: true, mult: 0.5 + t * 0.7, tick: 0, len: 0 };
     P.abCd = abilityCd(); stats.abilities++;
     sfx('beam', P.breath.total); game.shake = 8;
@@ -857,7 +859,7 @@ function releaseAbility() {
   const t = Math.min(6, P.spinCharge.t);
   P.spinCharge = null;
   if (t < 0.15) return;
-  Pulsos.cast(P,0); P.rush = { t: 0.5 + t * 0.4, total: 0.5 + t * 0.4, hitT: new Map() };
+  Fulgor.cast(P,0); Pulsos.cast(P,0); P.rush = { t: 0.5 + t * 0.4, total: 0.5 + t * 0.4, hitT: new Map() };
   P.abCd = abilityCd();
   stats.abilities++;
   rings.push({ x: P.x, y: P.y, r: 0, max: 80 + t * 15, t: 0, life: 0.3, color: '#facc15' });

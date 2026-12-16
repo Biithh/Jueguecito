@@ -182,7 +182,7 @@ function gzAbility() {
 // ---------------------------------------------------------------- ulti
 function gzUltAgain() {   // Q durante la ulti del Godzilla del MonsterVerse: pulso nuclear
   if (gzOf(P) !== 'mv' || !(P.redMode > 0) || !(P.gzPulse >= 1)) return false;
-  P.gzPulse--; const R = 420 * (1 + (P.gzPulseR || 0));
+  P.gzPulse--; Fulgor.cast(P,2); const R = 420 * (1 + (P.gzPulseR || 0));
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) continue; const k = 1 - d / (R * 1.4); later(d / R * 0.9, () => { if (e.dead) return; damageEnemy(e, 180 * P.wDmg * Math.max(0.4, k)); if (e.type !== 'jefe') { e.x += dx / d * 120; e.y += dy / d * 120; } stun(e, 0.8); }); }   // la onda llega a cada uno cuando pasa
   rfx({ k: 'gzpulse', x: P.x, y: P.y, R, life: 1.4 }); rkGlow(P.x, P.y, 200, 0.5, GZ_FIRE); game.flash = Math.max(game.flash, 0.35); game.shake = Math.max(game.shake, 20);
   cutin('¡PULSO NUCLEAR!', ''); sfx('nuke'); return true;
@@ -549,7 +549,8 @@ function drawGodzillaGround(cx, cy) {
   }
   for (const o of RFX) {
     if (o.t < 0 || o.k !== 'gzpulse') continue;   // pulso nuclear: onda lenta y gruesa que avanza
-    const f = o.t / o.life, x = o.x - cx, y = o.y - cy, R = o.R * rkOut(Math.min(1, f / 0.75)), al = f < 0.75 ? 1 : 1 - (f - 0.75) / 0.25;
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy, R = o.R * Math.min(1, o.t / .9), al = f < 0.75 ? 1 : 1 - (f - 0.75) / 0.25;
+    Fulgor.corona(x,y,R,o.t,al,false);
     g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.35 * al; g.fillStyle = 'rgba(251,146,60,.25)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
     for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }

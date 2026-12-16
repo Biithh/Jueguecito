@@ -36,7 +36,7 @@ AIB.maring = {
 function mtAbility() {
   const n = 10 + (P.mtMore || 0); for (let k = 0; k < n; k++) { const a = P.angle + k * TAU / n; bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, 420, 25 * P.wDmg, { style: 'mtheart', r: 7, life: 1.4, hitsLeft: 1, homing: 4, color: k % 2 ? '#ec4899' : '#0081fb', knock: 6, kind: k % 2 }); }
   healAround(P.x, P.y, 300, 0, '#ec4899', 0.12 + (P.mtHeal || 0)); if (P.mtShare) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 300 * 300) Q.shield = Math.max(Q.shield || 0, 1);
-  rfx({ k: 'mtburst', x: P.x, y: P.y, life: 0.6 }); for (let i = 0; i < 6; i++) rfx({ k: 'mtrise', x: P.x + rand(-30, 30), y: P.y + rand(-10, 10), life: rand(0.8, 1.2), kind: i % 2, vx: rand(-25, 25) }); sfx('magic');
+  rfx({ k: 'mtburst', x: P.x, y: P.y, life: 0.6 }); for (let i = 0; i < 6; i++) rfx({ k: 'mtrise', x: P.x + rand(-30, 30), y: P.y + rand(-10, 10), life: rand(0.8, 1.2), kind: i % 2, drift: rand(-25, 25) }); sfx('magic');
 }
 AIB.mtheart = {
   draw(b, x, y, a) {
@@ -101,7 +101,7 @@ aiReg('mt', {
   air(o, f, x, y, g) {
     const k = o.k;
     if (k === 'mtburst') { const R = 30 + rkOut(f) * 120; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.lineWidth = 8 * (1 - f) + 2; g.strokeStyle = mtGrad(g, x, y, R); g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }
-    else if (k === 'mtrise') { const yy = y - rkOut(f) * 60, xx = x + o.vx * o.t, s = 8 * (f < 0.2 ? rkBack(f / 0.2) : 1); g.globalAlpha = Math.min(1, (1 - f) * 2.5); if (o.kind) { mtHeart(g, xx, yy, s); g.fillStyle = '#f43f5e'; g.fill(); } else { g.fillStyle = '#0866ff'; g.beginPath(); g.arc(xx, yy, s, 0, TAU); g.fill(); mtHeart(g, xx, yy + 0.5, s * 0.5); g.fillStyle = '#fff'; g.fill(); } }
+    else if (k === 'mtrise') { const yy = y - rkOut(f) * 60, xx = x + o.drift * o.t, s = 8 * (f < 0.2 ? rkBack(f / 0.2) : 1); g.globalAlpha = Math.min(1, (1 - f) * 2.5); if (o.kind) { mtHeart(g, xx, yy, s); g.fillStyle = '#f43f5e'; g.fill(); } else { g.fillStyle = '#0866ff'; g.beginPath(); g.arc(xx, yy, s, 0, TAU); g.fill(); mtHeart(g, xx, yy + 0.5, s * 0.5); g.fillStyle = '#fff'; g.fill(); } }
     else if (k === 'mtpop') { const s = 9 * (1 + rkOut(f) * 0.8); g.globalAlpha = 1 - f; if (o.kind) { mtHeart(g, x, y - f * 20, s); g.strokeStyle = '#fb7185'; g.lineWidth = 2.5; g.stroke(); } else { g.strokeStyle = '#3b82f6'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - f * 20, s, 0, TAU); g.stroke(); } }
     else if (k === 'mtflash') {   // foto: abanico de flash blanco y el visor de la cámara con «REC»
       g.save(); g.translate(x, y); g.rotate(o.a); const al = 1 - f, R = 320;

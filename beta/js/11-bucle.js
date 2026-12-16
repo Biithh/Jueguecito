@@ -241,7 +241,7 @@ function updatePlayer(dt, prevT) {
   } else if ((mouse.down || mouse.tap > 0) && !P.windup && !P.kiCharge && !P.flight && !P.submerged && !P.slotSpin) {
     const axs = AIX[P.c.id] && !skOf(P) && AIX[P.c.id].shoot;   // ataque propio de los personajes de AIX (96-ias.js)
     const ok = P.c.charge ? false : axs ? AIX[P.c.id].shoot() : P.c.id === 'mercenario' && P.mode === 'katanas' ? meleeSwing() : kd === 'gun' ? shootGun() : kd === 'orb' ? castOrbs() : kd === 'boomer' ? throwBoomer() : kd === 'spin' ? spinDash() : meleeSwing();
-    if (ok) mouse.tap = 0;
+    if (ok) { Fulgor.cast(P,3); mouse.tap = 0; }
   }
   mouse.tap = Math.max(0, mouse.tap - dt);
   if (P.c.charge && !P.windup) {    // runa cargada: mantener para cargar, soltar (o llegar al máximo) para lanzar
