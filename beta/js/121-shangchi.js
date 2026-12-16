@@ -26,7 +26,7 @@ function sqRing(g, R, glow, rot) {
 }
 function sqRingsOut(Q) {   // cuántos anillos no están en los brazos ahora mismo
   if (Q.sqUlt > 0 || Q.sqOrb > 0 || Q.sqWhip > 0) return 10;
-  let n = 0; for (const b of bullets) if (b.style === 'sqring' && !b.dead) n++;
+  let n = 0; for (const b of bullets) if (b.style === 'sqring' && b.o === Q && !b.dead) n++;
   return Math.min(10, n);
 }
 

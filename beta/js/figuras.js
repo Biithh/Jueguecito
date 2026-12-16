@@ -380,7 +380,7 @@ const Figuras=(()=>{
    if(item==='hoof')ln('M-3 -1V2 Q0 6 4 2 V-1',gold,1.6)
   }else ball(0,1,4,hand,ink,1.3);
   }
-  if(item==='rings')for(let n=0;n<4;n++)hrect(-4,-9+n*2.4,9,1.8,s<0?cyan:gold,ink,.4,.6);
+  if(item==='rings')for(let n=0;n<5-Math.floor(((o.pl?.armaFuera||0)+(s>0?1:0))/2);n++)hrect(-4,-10+n*2.25,9,1.8,s<0?cyan:gold,ink,.4,.6);
   if(item==='gems'){ball(0,1,4,gold);for(let n=0;n<4;n++)ball(-3+n*2,0,1,[red,cyan,'#a737ff','#42fb68'][n],null)}
   if(item==='power'||item==='blast'||item==='ki'||item==='psi'||item==='runes'||item==='ice'||item==='void'||item==='flame'||item==='fire'||item==='wind'||item==='ring'||item==='spark'||item==='web'){
    const col=item==='ice'?cyan:item==='void'?(s>0?red:'#4988ff'):item==='ki'?cyan:B;
@@ -389,6 +389,11 @@ const Figuras=(()=>{
    if(item==='fire'||item==='flame')tr('M-3 2Q-8 9 2 14L0 8L5 9L3 0Z','#ff6f23',gold);
    if(item==='psi'||item==='runes'||item==='void'){ctx.rotate(t*s);tr('M0 -7L6 -3V3L0 7L-6 3V-3Z',null,col,1.1);star(6,0,3,cream)}
   }
+  if(id==='gyro'){
+    if((o.pl?.armaFuera||0)<(s>0?1:2)){ball(0,3,6,'#65be4b');ball(-2,1,2,cream,null)}
+    return
+  }
+  if(o.pl?.armaFuera>0 && KitVistas.objeto(id))return;
   if(s<0&&!['twin','twinblade','saw','cannon','missile'].includes(item))return;
   ctx.rotate(-.16+(o.swinging?.45:0));
   switch(item){
@@ -534,7 +539,7 @@ const Figuras=(()=>{
   ball(0,0,15,grad(white,'#8f9ca8'));
   pair(s=>{at(14,3+(o.swing===s?4*r:0),1,-.16+r*.28+s*(o.big?heldSwingRot(o.pl)?.rot||0:0)*.62,()=>{
    el(0,-3,5.1,8,grad(white,'#929ba8'));ln('M-4 0L4 -1M-4 2H4','#566175',.85);
-   el(0,5,3.7,5,'#c58164');at(0,5,.95,0,()=>saw(t*13));ball(0,5,1.9,'#fe6a13')
+   el(0,5,3.7,5,'#c58164');if(s<0||!o.pl?.armaFuera)at(0,5,.95,0,()=>saw(t*13));ball(0,5,1.9,'#fe6a13')
   })});
   tr('M-3 10H3L1 14L3 19L0 22L-2 18L-1 14Z',ink);
   tr('M-10 -3L-9 -11Q0 -16 9 -11L11 1L7 10L0 12L-8 9Z',enamel('#ffbc44','#f7680c','#922012'));
@@ -1124,6 +1129,7 @@ const Figuras=(()=>{
    }
    ctx.restore()
   }
+  if(o.pl)KitVistas.manos(o.pl,id);
   if(o.hurtFlash>0)ball(0,0,16,'#ffe8e982',null);
   ctx.restore();return true
  }

@@ -28,12 +28,14 @@ const NV = (() => {
     if (e.nvWeak > game.t) dmg *= 1.25;
     if (fx.exec && e.hp < e.maxHp * fx.exec && !big(e)) dmg = Math.max(dmg, e.hp + 1);
     if (dmg > 0) onHit(e, dmg, Math.cos(a), Math.sin(a), fx.kb === undefined ? 6 : fx.kb);   // 0 = solo el estado (sin número «0»)
+    KitVistas.impacto(e,KitVistas.clave(),null,d);
     status(e, fx, d);
   }
   function status(e, fx, d) {
     if (!fx || e.dead) return;
     if (fx.stun) stun(e, fx.stun);
     if (fx.slow) e.slow = Math.max(e.slow || 0, fx.slow);
+    if(fx.burn)KitVistas.quemar(e,fx);
     if (fx.burn) applyDot(e, fx.burn * P.wDmg, fx.bt || 3, fx.bc || '#f97316');
     if (fx.poison) applyDot(e, fx.poison * P.wDmg, fx.bt || 4, '#84cc16');
     if (fx.freeze) { stun(e, fx.freeze); e.nvIce = game.t + fx.freeze * (e.type === 'jefe' ? 0.5 : 1); }
@@ -48,7 +50,7 @@ const NV = (() => {
     c = c || col();
     const hit = foes(x, y, r);
     for (const e of hit) hurt(e, d, fx, x, y);
-    visual('nvBlast',x,y,r,.48,c);
+    const onda=visual('nvBlast',x,y,r,.48,c);onda.kv=KitVistas.clave();if(onda.kv)onda.a=P.angle;
     rings.push({ x, y, r: 0, max: r, t: 0, life: 0.38, color: c });
     if (fxOn()) { rkGlow(x, y, r * 0.9, 0.3, rgb(c)); rkRing(x, y, r * 0.2, r * 1.05, 0.42, 5, rgb(c), 0); }
     burst(x, y, c, Math.min(26, 8 + r / 9), r * 2.2, 3);
@@ -58,6 +60,7 @@ const NV = (() => {
   // cono delante (cuerpo a cuerpo)
   function cone(range, arc, d, fx, a) {
     a = a === undefined ? P.angle : a;
+    KitVistas.cono(range,arc,a);
     const out = [];
     for (const e of enemies) {
       if (!alive(e)) continue;
@@ -70,6 +73,7 @@ const NV = (() => {
   }
   // línea recta instantánea (rayos, tajos largos, embestidas)
   function lineHit(x, y, a, len, w, d, fx, skip) {
+    KitVistas.lineaCine(x,y,a,len,w);
     const dx = Math.cos(a), dy = Math.sin(a), out = [];
     for (const e of enemies) {
       if (!alive(e) || (skip && skip.has(e))) continue;
@@ -107,9 +111,9 @@ const NV = (() => {
     o = o || {};
     const sp = o.sp || 760, x = P.x + Math.cos(a) * 18, y = P.y + Math.sin(a) * 18;
     return bulletOut(x, y, a, sp, (o.d || P.c.dmg) * P.wDmg, {
-      style: 'nv' + (o.f || 'orb'), color: o.c || col(), c2: o.c2 || '#ffffff', r: o.r || 6, life: o.life || 0.9,
+      kv: KitVistas.clave() || (P.c.id==='jett'?'jett3':P.c.id==='yorha'?'yorha4':P.c.id==='ratchet'?'ratchet1':P.c.id==='tails'?'tails1':['po','neo','bill','mothra'].includes(P.c.id)?P.c.id+'0':''), kvAzul:P.c.id==='papyrus'?+(!P.ppB||o.c==='#3b82f6'):undefined, style: 'nv' + (o.f || 'orb'), color: o.c || col(), c2: o.c2 || '#ffffff', r: o.r || 6, life: o.life || 0.9,
       hitsLeft: (o.pierce || 1) + (P.pierce || 0), knock: o.kb === undefined ? 5 : o.kb, rot: a,
-      nvfx: o.fx || null, nvboom: o.boom || 0, nvbd: o.bd || 0, nvchain: o.chain ? o.chain + (P.nvChain || 0) : 0, nvz: o.z || null,
+      nvfx: o.fx || null, nvboom: o.boom || 0, nvbd: o.bd || 0, nvchain: o.chain ? o.chain + (P.nvChain || 0) : 0, nvz: o.z ? KitVistas.diferir(o.z) : null,
       homing: o.homing || 0, boomer: !!o.boomer, bounce: !!o.bounce, spin: o.spin || 0, sz: o.sz || 1,
     });
   }
@@ -119,8 +123,15 @@ const NV = (() => {
   // dps/slow (los aplica el bucle), follow, vx/vy, seek (vel.), boomAt/boomR/boomD, pulse/pr/pd, pull, heal, eat (balas),
   // shoot (cada s) + sd (daño) + sf (forma de bala), bite (daño por contacto, cada 0,5 s), art (dibujo de mascota)
   function zone(k, x, y, r, life, o) {
-    const z = Object.assign({ type: 'evoz', fx: 'nv', nvId:P.c.id, k, x, y, r, t: 0, life, tick: 0, dps: 0, slow: 0, col: col(), seed: (Math.random() * 1000) | 0 }, o || {});
+    const z = Object.assign({ type: 'evoz', fx: 'nv', nvId:P.c.id, kv:KitVistas.clave(), k, x, y, r, t: 0, life, tick: 0, dps: 0, slow: 0, col: col(), seed: (Math.random() * 1000) | 0 }, o || {});
     if (z.dps) z.dps *= P.wDmg;
+    if(k==='pet'&&P.c.id==='freddy'&&z.art==='animatronic'){
+      z.kvArte='kvCompanion';
+      let i=zones.length-1,n=0;
+      while(i>=0&&zones[i].art==='animatronic'&&zones[i].t===0){n++;i--}
+      z.v=n%3;
+    }
+    KitVistas.zonaCine(z);
     zones.push(z); return z;
   }
   function mine(k) { return zones.filter(z => z.o === P && z.fx === 'nv' && z.k !== 'visual' && (!k || z.k === k)); }
@@ -133,10 +144,10 @@ const NV = (() => {
   function pullAll(x, y, r, f, st) { for (const e of foes(x, y, r)) { if (big(e)) continue; e.x += (x - e.x) * (f || 0.7); e.y += (y - e.y) * (f || 0.7); if (st) stun(e, st); } }
   function pushAll(x, y, r, dist, st) { for (const e of foes(x, y, r)) { if (st) stun(e, st); if (big(e)) continue; const a = Math.atan2(e.y - y, e.x - x); e.x = clamp(e.x + Math.cos(a) * dist, 20, WORLD.w - 20); e.y = clamp(e.y + Math.sin(a) * dist, 20, WORLD.h - 20); } }
   // repite fn n veces (sigue el jugador que lo lanzó)
-  function rep(n, every, fn) { const Q = P; for (let k = 0; k < n; k++) { if (!k) fn(0); else later(k * every, () => { if (!Q.dead && state === 'playing') asP(Q, () => fn(k)); }); } }
-  function after(t, fn) { const Q = P; later(t, () => { if (!Q.dead && state === 'playing') asP(Q, fn); }); }
+  function rep(n, every, fn) { fn=KitVistas.diferir(fn); const Q = P; for (let k = 0; k < n; k++) { if (!k) fn(0); else later(k * every, () => { if (!Q.dead && state === 'playing') asP(Q, () => fn(k)); }); } }
+  function after(t, fn) { fn=KitVistas.diferir(fn); const Q = P; later(t, () => { if (!Q.dead && state === 'playing') asP(Q, fn); }); }
   function say(s, c, size) { addText(P.x, P.y - 52, s, c || col(), size || 18, true, 1); }
-  function pop(x, y, s, c, size) { addText(x, y - 20, s, c || '#fff', size || 16, true, 0.8); }
+  function pop(x, y, s, c, size) { KitVistas.avisoCine(s);addText(x, y - 20, s, c || '#fff', size || 16, true, 0.8); }
   // lluvia de golpes sobre objetivos: marca y cae
   function rain(n, r, d, fx, c, delay, pick) {
     const list = (pick === 'strong' ? strong(P.x, P.y, n, 620) : foes(P.x, P.y, 620).sort(() => Math.random() - 0.5).slice(0, n));
@@ -239,7 +250,7 @@ const NV = (() => {
   // ---------------------------------------------------------------- tick de las zonas propias (por jugador)
   function zoneTick(dt) {
     for (const z of zones) {
-      if (z.o !== P || z.fx !== 'nv') continue;
+      if (z.o !== P || z.fx !== 'nv' || (z.k==='visual'&&!z.nvAnchor)) continue;
       if (z.vx !== undefined && !z.follow) { z.x += z.vx * dt; z.y += z.vy * dt; if (z.drag) { const f = Math.pow(z.drag, dt); z.vx *= f; z.vy *= f; } }
       if (z.seek) {
         const e = nearestEnemy(z.x, z.y, z.range || 500);
@@ -259,7 +270,7 @@ const NV = (() => {
         if (z.st <= 0) { const e = nearestEnemy(z.x, z.y, z.range || 480); if (e) { z.st = z.shoot; const a = Math.atan2(e.y - z.y, e.x - z.x); z.a = a; const ox = P.x, oy = P.y; P.x = z.x; P.y = z.y; shot(a, { d: z.sd || 14, f: z.nvShot || z.sf || 'orb', c: z.col, sp: z.ssp || 720, fx: z.sfx || null, r: z.sr || 5 }); P.x = ox; P.y = oy; z.kick = 1; } }
       }
       if (z.kick > 0) z.kick = Math.max(0, z.kick - dt * 6);
-      if (z.boomAt !== undefined && !z.boomed && z.t >= z.boomAt) { z.boomed = true; blast(z.x, z.y, z.boomR || z.r, z.boomD || 50, z.boomFx || null, z.col); if (z.onBoom) z.onBoom(z); }
+      if (z.boomAt !== undefined && !z.boomed && z.t >= z.boomAt) { z.boomed = true; KitVistas.contexto(z.kv||'',blast,[z.x,z.y,z.boomR||z.r,z.boomD||50,z.boomFx||null,z.col]); if (z.onBoom) KitVistas.contexto(z.kv||"",()=>z.onBoom(z),[]); }
       if (z.beamDps && z.k === 'beam') { z.bt2 = (z.bt2 || 0) - dt; if (z.bt2 <= 0) { z.bt2 = 0.2; if (z.follow2) { z.x = P.x; z.y = P.y; z.a = P.angle; z.len = wallLen(P.x, P.y, P.angle, z.max || 520); } lineHit(z.x, z.y, z.a, z.len, z.r, z.beamDps * 0.2, z.bfx); } }
       if (z.grow) { z.r0 = z.r0 || z.r; z.r = z.r0 + (z.grow - z.r0) * Math.min(1, z.t / Math.max(0.1, z.life * 0.6)); }
       if (z.taunt) for (const e of foes(z.x, z.y, 280)) { if (big(e) || e.stun > 0) continue; const dx = z.x - e.x, dy = z.y - e.y, dd = Math.hypot(dx, dy) || 1; if (dd > z.r + e.r) { const s = Math.min(dd, (e.speed || 80) * 0.6 * dt); e.x += dx / dd * s; e.y += dy / dd * s; } }
@@ -305,15 +316,16 @@ const NV = (() => {
   function register(k){ AIB['nv' + k] = {
     draw(b, x, y) {
       const g = ctx; g.save(); g.translate(x, y); g.rotate(Math.atan2(b.vy, b.vx)); if (b.sz && b.sz !== 1) g.scale(b.sz, b.sz);
-      if (fxOn() && k !== 'pixel' && k !== 'towerPulse' && k !== 'tailsTurret') {
+      if (fxOn() && b.r<80 && k !== 'pixel' && k !== 'towerPulse' && k !== 'tailsTurret') {
         halo(0,0,b.r*2.7,b.color,.45);
         path(b.color,.4,0,-b.r*4.4,0,0,-b.r*.75,0,b.r*.75);
       }
-      shapes[k](b, g); g.restore();
+      if(!KitVistas.bala(b,k))shapes[k](b, g); g.restore();
     },
     hit(b, e) {
+      KitVistas.impacto(e,b.kv,b.color);
       if (b.nvfx) status(e, b.nvfx, b.dmg / Math.max(P.wDmg, 0.01));
-      if (b.nvboom) blast(b.x, b.y, b.nvboom, b.nvbd || b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx, b.color, true);
+      if (b.nvboom) KitVistas.contexto(b.kv||"",blast,[b.x, b.y, b.nvboom, b.nvbd || b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx, b.color, true]);
       if (b.nvchain > 0) { let from = e; const skip = [e].concat(b.hit || []); for (let k = 0; k < b.nvchain; k++) { const nx = nearestEnemy(from.x, from.y, 260, skip); if (!nx) break; skip.push(nx); bolts.push({ pts: jagged(from.x, from.y, nx.x, nx.y, 6), t: 0, life: 0.2 }); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); from = nx; } }
       if (b.nvz) b.nvz(b, e);
       if (fxOn()) { skImpact(b.x,b.y,.6,rgb(b.color),0); }
@@ -382,6 +394,7 @@ const NV = (() => {
     return zones[zones.length-1];
   }
   art.nvBlast=(g,z,f)=>{
+    KitVistas.estallido(z,f);
     const r=z.r,t=1-(1-f)**3,c=z.col;
     halo(0,0,r*(.5+t),c,.9*(1-f)**2);
     spark(0,0,r*.66,'#fff',sat(1-4*f),.25);
@@ -455,9 +468,9 @@ const NV = (() => {
       oval(2,r*.6,r,r*.45,'#040914',.45);halo(0,0,r*1.8,c,.4);
       signatures[z.nvId]?.pet?.(z,f);
       g.rotate((z.a||0)-PI/2);if(z.kick)g.translate(0,-z.kick*4);
-      if(!art[z.art])oval(0,0,r,r,c);
+      if(!art[z.kvArte||z.art])oval(0,0,r,r,c);
     }else if(z.k!=='visual')pool(z,f);
-    if(z.art&&art[z.art])art[z.art](g,z,f);
+    const estilo=z.kvArte||z.art; if(estilo&&art[estilo])art[estilo](g,z,f);
     g.restore();
   }
   SKZ.nv=drawZ;
@@ -512,15 +525,17 @@ const NV = (() => {
     const g = ctx;
     for (const e of enemies) {
       if (e.dead) continue;
-      const ice = e.nvIce > game.t, mk = e.nvMark > game.t;
-      if (!ice && !mk) continue;
+      const ice = e.nvIce > game.t, mk = e.nvMark > game.t || (e.ktMk && e.ktMkT>game.t);
+      if (!ice && !mk && !(e.nvWet>game.t||e.kvScan>game.t||e.kvVisto>game.t||e.gfCall>game.t||e.ktTS>game.t)) continue;
       const x = e.x - cx, y = e.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
       g.save();g.translate(x,y);
+      KitVistas.indicador(e);
       if(ice){
         g.globalAlpha=sat((e.nvIce-game.t)*3);const r=e.r+5;
         for(let i=0;i<6;i++){g.rotate(PI/3);path('#97eaff',.28,0,0,0,r,0,r*.5,r*.866);path('#c9f8ff',.9,1.5,r,0,r*.5,r*.866,r*.43,r*.25)}
       }
-      if(mk){g.rotate(game.t*2);for(let i=0;i<4;i++){g.rotate(PI/2);path('#ffe77d',.94,2,e.r+8,-4,e.r+3,0,e.r+8,4)}}
+      if(mk&&e.ktMk>0&&e.ktMkT>game.t)KitVistas.marca(e);
+      else if(mk){g.rotate(game.t*2);for(let i=0;i<4;i++){g.rotate(PI/2);path('#ffe77d',.94,2,e.r+8,-4,e.r+3,0,e.r+8,4)}}
       g.restore();
     }
     g.globalAlpha = 1;

@@ -215,8 +215,8 @@ const Pulsos=(()=>{
   if(c.id==='espina')s=['Herramienta de seda',0,'Usa la herramienta de seda seleccionada.'];
   return [c.ability,c.ult,s&&{name:s[0],cd:s[1],desc:s[2]}];
  }
- function glyph(g,c,s,x,y,r){
-  const k=spec.get(c.id)?.seq[s]||'star';
+ function glyph(g,c,s,x,y,r,icon){
+  const k=icon||spec.get(c.id)?.seq[s]||'star';
   g.save();g.translate(x,y);g.scale(r/11,r/11);g.lineJoin=g.lineCap='round';g.lineWidth=2;g.strokeStyle=pulsoPal(c)[0];g.stroke(marks[k]);g.restore()
  }
  function paint(g,c,s,t,x,y,R,preview=false,ang=Math.PI/2,style){

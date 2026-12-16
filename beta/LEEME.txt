@@ -1,15 +1,18 @@
-ASEDIO 2.0  /  ALPHA 8.2  ·  ORIGEN
-152 personajes   /   32 mapas seleccionables   /   4 retos individuales
+ASEDIO 2.0  /  BETA REVISADA  ·  ELENCO
+268 personajes (112 del Elenco)   /   32 mapas seleccionables   /   4 retos individuales
 
 Extrae toda la carpeta y abre index.html en Chrome o Edge de escritorio.
 Para traer tu progreso, expórtalo desde las opciones del original. Importa la copia
-en la alpha desde Opciones. La importación sustituye los datos locales de destino.
-El juego original y la alpha pueden compartir datos si se alojan en el mismo origen.
+en la beta desde Opciones. La importación sustituye los datos locales de destino.
+El juego original y la beta pueden compartir datos si se alojan en el mismo origen.
 Conserva una copia. No se ha cambiado SAVE_VER.
 
-EFECTOS DE ALPHA 7 · MENÚ DE ALPHA 8.1
+ANIMACIONES Y PRUEBAS
 Abre ANIMACIONES.html o pulsa Animaciones en la portada. El selector superior cambia de personaje.
-Pulsa cada técnica para comparar las animaciones a escala reducida.
+En el grupo Elenco hay 112 personajes por orden alfabético. Pulsa una de las cuatro
+acciones para ver el inicio de su animación a escala. Para comprobar impactos, formas
+y efectos completos en combate, usa las pruebas del Vestuario.
+Los cuatro archivos Kits-*.md detallan las técnicas de cada grupo.
 En Godzilla puedes cambiar entre seis estilos y las cuatro fases de Shin.
 Los selectores de demostración no cambian tu partida.
 Espacio activa la técnica, Q la definitiva y C la secundaria una vez desbloqueada.

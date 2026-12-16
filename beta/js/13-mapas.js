@@ -1687,7 +1687,8 @@ function drawArena(cx, cy) {
 function drawZone(z, cx, cy) {
   const x = z.x - cx, y = z.y - cy, f = z.t / z.life, fade = Math.min(1, (z.life - z.t) * 2);
   if (z.type === 'blaster' || z.type === 'snblast') { snBeamDraw(z, x, y); return; }   // Gaster Blaster: el rayo cruza la pantalla aunque la calavera esté fuera (103-sans.js)
-  if (x < -z.r - 40 || y < -z.r - 40 || x > VW + z.r + 40 || y > VH + z.r + 40) return;
+  const margen = KitVistas.margen(z) + 40;
+  if (x < -margen || y < -margen || x > VW + margen || y > VH + margen) return;
   if (z.type === 'domain' && z.kind === 'void') { gjVoid(z, x, y); return; }   // Vacío sin límites (80-gojo.js)
   if (z.type === 'blue') { gjBlue(z, x, y); return; }
   if (z.type === 'bones') { snBonesDraw(z, x, y); return; }   // Huesos del suelo (103-sans.js)   // Azul de Infinito (80-gojo.js)

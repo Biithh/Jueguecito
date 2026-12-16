@@ -50,6 +50,7 @@ function update(dt) {
     burst(b.x, b.y, '#a8a29e', 14, 260, 4); game.shake = Math.max(game.shake, 6);
   }
   bullets = bullets.filter(b => !b.dead);
+  KitVistas.vuelo(dt);
   zones = zones.filter(z => z.t < z.life);
   for (const z of zones) if (z.type === 'block' && z.hp <= 0 && z.t < z.life && z.world) { z.life = z.t; burst(z.x, z.y, z.mat ? '#9ca3af' : '#8b5a2b', 10, 180, 5); sfx('dig'); }
   blockList = zones.filter(z => z.type === 'block' && z.hp > 0);

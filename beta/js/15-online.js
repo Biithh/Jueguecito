@@ -335,14 +335,18 @@ function playerDelta(Q, full, g) {
   }
   return d;
 }
-const EN_FULL = ['type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
-const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
+const EN_FULL = ['gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
+const BU_FULL = ['kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
     | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0) | (e.scared > 0 ? 1024 : 0) | (e.fcold > 0 ? 2048 : 0);
   const q = [e._id, r1(e.x), r1(e.y), Math.max(0, Math.round(e.hp / e.maxHp * 1000)), f];
   if (f & 256) q.push(e.dot.color); if (f & 128) q.push(+e.fuse.toFixed(2)); if (f & 512) q.push(e.frost); if (f & 2048) q.push(+e.fcold.toFixed(1));
+  if(e.gfCall>game.t||e.ktTS>game.t)q.push(e.ktMk||0,e.ktMkO||0,e.ktMkT||0,e.nvWet||0,e.kvScan||0,e.nvWeak||0,e.kvVisto||0,e.kvOjo||0,e.gfCall||0,e.ktTS||0);
+  else if(e.kvVisto>game.t)q.push(e.ktMk||0,e.ktMkO||0,e.ktMkT||0,e.nvWet||0,e.kvScan||0,e.nvWeak||0,e.kvVisto,e.kvOjo);
+  else if(e.nvWet>game.t||e.kvScan>game.t)q.push(e.ktMk||0,e.ktMkO||0,e.ktMkT||0,e.nvWet||0,e.kvScan||0,e.nvWeak||0);
+  else if(e.ktMk && e.ktMkT>game.t)q.push(e.ktMk,e.ktMkO,e.ktMkT);
   return q;
 }
 function netSnapshot(g, F) {
@@ -362,6 +366,13 @@ function netSnapshot(g, F) {
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
   const moving = z => z.nvAnchor || z.follow || z.vx || z.type === 'tornado';
+  function zonaDelta(z) {
+    const guiada=z.fx==='nv' && (z.seek || z.orbit || z.follow2 || z.vy || z.k==='pet');
+    if(!guiada && !moving(z) && !z.shell && !z.block)return z._id;
+    const a=[z._id,r1(z.x),r1(z.y),r1(z.r),+z.t.toFixed(2),+z.life.toFixed(2),r1(z.hp||0)];
+    if(guiada)a.push(+(z.a||0).toFixed(3),r1(z.len||0),+(z.kick||0).toFixed(2),z.hitT===undefined?-1:+z.hitT.toFixed(2));
+    return a
+  }
   return {
     k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2), game.bannerWho || '', game.bannerPi || 0] : null,
@@ -378,7 +389,7 @@ function netSnapshot(g, F) {
     // las balas que van en línea recta no hace falta repetirlas: el invitado las mueve solo
     bu: syncOut(bullets, 'bu', o => near(o, 60), b => Object.assign(pick(b, BU_FULL), { _id: b._id, oi: oi(b) }),
       b => b.homing || b.boomer || b.bounce ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.ret ? 1 : 0] : b._id, g),
-    zo: syncOut(zones, 'zo', o => near(o, o.r + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), z => moving(z) || z.shell || z.block ? [z._id, r1(z.x), r1(z.y), r1(z.r), +z.t.toFixed(2), +z.life.toFixed(2), r1(z.hp || 0)] : z._id, g),
+    zo: syncOut(zones, 'zo', o => near(o, KitVistas.margen(o) + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), zonaDelta, g),
     eb: syncOut(ebullets, 'eb', o => near(o), b => ({ _id: b._id, q: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0] }), b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id, g),
     ge: gems.filter(g => near(g)).slice(0, 150).map(g => [r1(g.x), r1(g.y), g.v]),
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
@@ -546,10 +557,11 @@ function netApply(sn) {
     const f = q[4]; let i = 5;
     e.hp = e.maxHp * q[3] / 1000; e.flash = f & 1 ? 0.05 : 0; e.stun = f & 2 ? 1 : 0; e.slow = f & 4 ? 1 : 0; e.frozen = f & 8 ? 1 : 0; e.ghostly = !!(f & 16); e.shootT = f & 32 ? 0.1 : 1; e.charm = f & 64 ? 1 : 0;
     e.scared = f & 1024 ? 1 : 0; e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0; e.fcold = f & 2048 ? q[i++] : 0;
+    e.ktMk=q[i++]||0;e.ktMkO=q[i++];e.ktMkT=q[i++]||0;e.nvWet=q[i++]||0;e.kvScan=q[i++]||0;e.nvWeak=q[i++]||0;e.kvVisto=q[i++]||0;e.kvOjo=q[i++]||0;e.gfCall=q[i++]||0;e.ktTS=q[i]||0;
   }, 'en');
   const setB = (b, q) => { b.x0 = q[1]; b.y0 = q[2]; b.vx = q[3]; b.vy = q[4]; b.t0 = sn.t; if (q.length > 5) b.ret = !!q[5]; };
-  bullets = syncIn(bullets, sn.bu, (q, old) => old && old.x0 !== undefined ? old : Object.assign(q, { o: ownerOf(q), hit: [], x0: q.x, y0: q.y, t0: sn.t }), setB, 'bu');
-  zones = syncIn(zones, sn.zo, (q, old) => old ? Object.assign(old, q, { o: ownerOf(q) }) : Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; }, 'zo');
+  bullets = syncIn(bullets, sn.bu, (q, old) => old && old.x0 !== undefined ? old : Object.assign(q, { o: ownerOf(q), hit: [], vx: q.vx ?? 0, vy: q.vy ?? 0, x0: q.x, y0: q.y, t0: sn.t }), setB, 'bu');
+  zones = syncIn(zones, sn.zo, (q, old) => old ? Object.assign(old, q, { o: ownerOf(q) }) : Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; if(q.length>10){z.a=q[7];z.len=q[8];z.kick=q[9];if(q[10]>=0)z.hitT=q[10]} }, 'zo');
   ebullets = syncIn(ebullets, sn.eb, (q, old) => old || ({ _id: q._id, x: q.q[0], y: q.q[1], x0: q.q[0], y0: q.q[1], t0: sn.t, vx: q.q[2], vy: q.q[3], color: q.q[4], r: q.q[5], arrow: !!q.q[6] }), setB, 'eb');
   gems = sn.ge.map(g => ({ x: g[0], y: g[1], v: g[2] }));
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));

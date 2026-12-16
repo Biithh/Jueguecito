@@ -300,7 +300,7 @@ const HEROES = {
     face(g) { const r = g.r; for (const s2 of [-1, 1]) hell(r * 0.45, s2 * r * 0.32, 2.4, 3.4, 0, '#166534'); hcirc(r * 0.95, 0, 3, '#111'); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(r * 0.6, 0, r * 0.35, -0.6, 0.6); ctx.stroke(); } },
   espartano: { head: '#e5e7eb', suit: '#7f1d1d', line: '#57534e',
     back(g) { const r = g.r; hell(-r * 0.7, 0, r * 0.5, r * 1.05, 0, '#78350f', '#451a03', 1.2); },
-    weapon(g) { const axe = g.o.axe === 'hand' || g.o.axe === undefined;
+    weapon(g) { const axe = !g.o.pl?.armaFuera && (g.o.axe === 'hand' || g.o.axe === undefined);
       if (g.o.rage) { for (const s2 of [-1, 1]) { ctx.save(); ctx.translate(12, s2 * g.r * 0.75); ctx.rotate(s2 * 0.5); if (s2 < 0) ctx.scale(1, -1); drawChaosBlade(26, 4); ctx.restore(); drawChain(-4, s2 * g.r * 0.9, 10, s2 * g.r * 0.72, 0.3, g.t); hhand(10, s2 * g.r * 0.7, '#e5e7eb', '#57534e', 5); } return; }
       if (axe && !g.o.swinging) { ctx.save(); ctx.translate(18, g.r * 0.55); ctx.rotate(-0.3); drawAxeShape(0, 0, 0, true); ctx.restore(); }
       hhand(10, g.r * 0.6, '#e5e7eb', '#57534e', 5); hhand(8, -g.r * 0.8, '#e5e7eb', '#57534e', 5); },
@@ -850,6 +850,7 @@ function drawHero(c, x, y, a, o) {
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
   }
   ctx.restore();
+  if(o.pl&&KitVistas.objeto(c.id)&&!o.rage){ctx.save();ctx.translate(x,y);ctx.rotate(a-Math.PI/2);KitVistas.manos(o.pl,c.id);ctx.restore()}
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
   hcirc(x, y, r, hurt ? '#fca5a5' : gold ? '#facc15' : H.head);
   shadeBall(x, y, r);
@@ -1291,7 +1292,7 @@ function drawPlayer(cx, cy) {
     else { lit = 1; mouth = 1; }
   }
   const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0;
-  const thrown = (c.kind === 'boomer' || c.id === 'tirano' || c.id === 'giro' || c.id === 'estrella') && bullets.some(b => b.boomer && b.o === P);
+  const thrown = KitVistas.objeto(c.id) ? P.armaFuera>0 : c.kind==='boomer' && bullets.some(b=>b.boomer&&b.o===P);
   if (P.transform > 0) {   // aura dorada de la transformación
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 14); ctx.fillStyle = '#facc15';

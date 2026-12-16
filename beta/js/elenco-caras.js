@@ -168,6 +168,7 @@
         P('M0 -5 C-9 -5 -11 -14 -6 -19 C-15 -33 15 -33 6 -19 C11 -14 9 -5 0 -5Z','#efe0bf',K,2.3);
         L('M0 -29 V-6 M-7 -18 H7',K,1.1);for(let y of [-24,-14])for(let x of [-4,4]){D(x,y,1.45,'#a12730',K,.4);L('M'+x+' '+y+'q2 0 2 -3','#a12730',.85)}return
       }
+      if(is('maki')&&o.pl?.mkW){P('M-3 -5 H3 V19 L-2 23 L-3 15Z',steel);L('M0 5 V18',K,1.4);return}
       if(is('maki')){stroke('M0 -28 V12','#bc3236',2.5);P('M-2 10 L-1 17 Q0 25 6 27 L2 10Z',steel);L('M-2 10 H2',Y,2);return}
       if(is('itachi')){P('M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z',steel);D(0,0,1.45,K);return}
       if(is('nobara')){stroke('M0 -6 V10','#964929',2.7);P('M-7 6 L3 6 L8 4 L8 12 L3 10 L-7 11Z',steel);L('M-6 7 V10','#ee6569',2);return}
@@ -193,16 +194,21 @@
       if(is('itachi'))P('M12 1 Q10 -3 15 -4 Q20 -7 20 -2 Q24 1 19 3 L13 3 L16 0Z','#e12c36',W,.7);
       if(is('inosuke'))P('M9 -8 L12 -18 L14 -14 L18 -18 L18 -12 L21 -13 L18 -5Z','#956240');
       if(is('megumi'))stroke('M16 3 Q19 15 5 15',main,6);
-      at(is('megumi')?5:17,is('megumi')?15:9+s*walk*1.6+rc*2,1,(is('madara')?.48:-.23)-rc*.4,()=>{
+      const pose=KitVistas.pose(o.pl,id,s);
+      at(pose?.x??(is('megumi')?5:17),pose?.y??(is('megumi')?15:9+s*walk*1.6+rc*2),1,(is('madara')?.48:-.23)-rc*.4,()=>{
         E(0,-3,4.7,6,is('gohan','kakashi','buu','ace','cell','maki')?trim:sleeve);
         E(0,1,4.4,4.8,is('kakashi','megumi')?K:is('buu')?Y:skin);
         L('M-2 2 L-2 4 M0 2 V5','#61353888',.78);
-        equipment(s);
+        if(!(s>0 && o.pl?.armaFuera && is('maki','toji','itachi','kakashi')))equipment(s);
         if(is('megumi')){stroke('M0 0 L-5 4 M1 1 L3 6',skin,2.1)}
         if(is('ace')){L('M-4 -3 H4',Y,1.7);D(1,-3,2,'#44c4e1')}
       })
     });
     at(0,.35+rc*.7,is('buu','freezer')?.92:.84,Math.PI/2,()=>Retratos.head({c,o,t,r:16}));
+    if(is('gohan')&&o.pl?.kvGesto===1){
+      const h=KitVistas.pose(o.pl,id,1);
+      if(h)M(()=>{L('M15 0 L12 -8 L'+h.x+' '+h.y,'#441d75',6);D(h.x,h.y,4.4,skin,K,1);L('M4 '+h.y+' l-3 -3 M6 '+h.y+' l-2 -4',skin,2)})
+    }
     if(is('zoro')){ctx.save();ctx.translate(0,o.frontal?0:2.4);stroke('M-18 10 H10',W,2.4);E(10,10,1.65,4.6,Y);P('M11 8 Q27 9 34 6 Q30 11 11 11Z',steel);L('M-15 9 L-14 11 M-11 9 L-10 11 M-7 9 L-6 11',Y,1.35);ctx.restore()}
   }
   const palette1 = {};
@@ -408,6 +414,7 @@
     const dark=G('#404d69','#0d1222'),cloth=G(main,'#17192e'),steel=G('#7f92b0','#f4faff'),flesh=G('#fff0cb','#eb985e'),gold=G('#ffec87','#b5690e'),red=G('#ff4841','#97142a');
     const bar=(d,v,w)=>{L(d,K,w+2);L(d,v,w)};
     if(o.noShadow&&!o.big&&o.roll===undefined)ctx.scale(.87,.87);
+    if(is('venom')&&o.pl?.nvRage>0){const grow=1+.22*Math.min(1,o.pl.nvRage*3);ctx.scale(grow,grow)}
     if(is('joseph','mikasa'))at(-8,-9,1,-.38+walk*.1,()=>{
       P('M-3 2 Q-15 -1 -12 -15 L-7 -12 L-5 -16 Q-6 -5 5 -4Z',id==='mikasa'?red:'#eb8729');
       L('M-9 -10 Q-8 -4 -3 -3',id==='mikasa'?'#ff7a66':'#e7ff66',1.8)
@@ -494,7 +501,8 @@
       if(is('venom'))P('M0 -14 L7 -19 L8 -14 L20 -9 L23 -3 L17 -7 L9 -8 L21 -1 L22 4 L9 -4 L0 -6Z',W,null);
       if(is('genos')){D(17,-2,5.6,dark);D(17,-2,3.56,K,'#ff9126',1.25);D(17,-2,1.4,Y);L('M12 -7 L16 -10 L22 -6',W,1)}
       if(is('gon'))L('M12 -6 L17 -2 L21 -4','#ff7627',2);
-      at(x+2,9+s*walk*1.6+rc*2,1,-.23-rc*.38,()=>{
+      const h=KitVistas.pose(o.pl,id,s);
+      at(h?.x??(x+2),h?.y??(9+s*walk*1.6+rc*2),1,h?.a??(-.23-rc*.38),()=>{
         E(0,-3,wide?6.4:4.7,6,is('genos','todoroki')?steel:is('allmight','saitama')?red:is('killua')?'#533388':sleeve);
         const glove=is('pantera','venom','yor','jinwoo','loki','nvlokit','levi','mikasa')?dark:is('saitama','bruja')?red:is('allmight')?gold:is('genos')?steel:flesh;
         E(0,1,wide||is('saitama')?5.8:4.5,5.12,glove);
@@ -502,7 +510,7 @@
         if(is('genos')){D(0,2,4.3,K);D(0,2,3,'#ff8224');D(0,2,1.6,'#fffac5',null);L('M-4 -5 H4 M-4 -3 H4',K,1)}
         if(is('allmight'))L('M-5 -3 H5 M-5 -6 H5',Y,1.9);
         if(is('todoroki'))L('M-4 -3 H4 M-4 -6 H4',s>0?'#a22222':'#377bb1',1.4);
-        equipment(s)
+        if(!(is('joseph','yor','loki')&&(o.pl?.armaFuera||0)>=(s>0?1:2)))equipment(s)
       })
     });
     at(0,.35+rc*.68,is('venom','pantera','saitama')?.92:.84,Math.PI/2,()=>Retratos.head({c,o,t,r:16}));
@@ -884,11 +892,12 @@
         E(-6.5,1,2.8,5,gold);return
       }
       if(is('moonknight')){
-        if(q.nvMk===1)P('M-6 11 Q-4 3 5 5 Q-3 10 5 16 Q-4 18 -6 11Z',metal);
+        if(q.nvMk===1&&(q.armaFuera||0)<(s>0?1:2))P('M-6 11 Q-4 3 5 5 Q-3 10 5 16 Q-4 18 -6 11Z',metal);
         if(q.nvMk===2&&s>0)P('M-2 2 L3 2 L1 17 L-2 11Z',metal);
         return
       }
       if(is('ghostrider')&&s>0&&!bike)for(let j=0;j<8;j++)E(Math.sin(j*.55)*3,2+j*3,1.36+(j%2)*.6,2.33,null,j%2?'#ff8e21':W,1.25);
+      if(is('wonder')&&q.kvGesto===1&&KitVistas.pose(q,id,s)){L('M-4 -1 H4 M-4 -4 H4',Y,2.4);return}
       if(is('wonder')&&s<0){D(0,1,9.5,'#7c351c',K,1.3);D(0,1,8,'#214069',Y,1.6);D(0,1,5.6,null,Y,.7);
         P('M0 -6 L2 -1 L7 0 L3 3 L4 7 L0 4 L-4 7 L-3 3 L-7 0 L-2 -1Z',gold);return}
       if(is('kiriko')&&s<0){for(let j=-1;j<=1;j++)at(0,0,1,j*.38,()=>{P('M-2 1 H2 V13 H-2Z',W,K,.7);L('M0 4 V10 M-1 6 H1','#cf3c35',.86)});return}
@@ -897,6 +906,7 @@
       if(is('aquaman')){bar('M0 -23 V14',gold,2.2);P('M-8 22 L-6 28 L-4 22 H-5 V16 L-1 14 V23 H-3 L0 31 L3 23 H1 V14 L5 16 V22 H4 L6 28 L8 22 H7 V14 L0 10 L-7 14 V22Z',gold);L('M0 13 V26','#ffeb90',.78)}
       if(is('harley')){P('M-2 -6 H2 L1 2 Q1 8 3 14 L3 24 Q0 28 -3 24 L-3 14 L-1 2Z',G('#fff1d2','#bc8665'));L('M-3 15 H3 M-3 21 H3',red,1.8);L('M-2 18 L0 16 L2 18 L0 20Z',K,.96);L('M-1 -3 H1 M-1 0 H1','#3461af',1.28)}
       if(is('jokerdc')){P('M-3 -2 L3 -1 L4 10 L-3 10Z',dark);L('M0 11 V22',W,1.3);P('M-14 11 H2 V21 H-14 L-12 16Z',red);L('M-11 14 V18 H-9 V16 H-11 H-9 V14 H-11 M-8 18 L-7 14 L-6 18 M-8 17 H-6 M-5 18 V14 L-3 18 V14 M0 14 H-2 V18 H0 V16 H-1',W,.69)}
+      if(is('kiriko')&&q.armaFuera)return;
       if(is('kiriko')){D(0,-5,2,null,K,1.43);bar('M0 -3 V6','#e04837',1.9);P('M0 4 L4 8 L0 17 L-4 8Z',dark);L('M0 6 L0 14',W,.8)}
       if(is('hanzo')){
         at(0,0,1,-1.16,()=>{L('M-21 4 L0 0 L21 4','#c0d8ec',.77);bar('M-21 4 L-17 9 Q-13 4 -8 10 L0 6 L8 10 Q13 4 17 9 L21 4',dark,2.86);L('M-17 9 L-10 8 M10 8 L17 9',cyan,1.12);L('M0 -3 V16',Y,1.22);P('M-2 14 L0 20 L2 14Z',metal)})
@@ -928,7 +938,8 @@
       if(is('flash'))P('M12 -5 L21 -8 L18 -3 L22 -3 L13 4 L16 -2 L12 0Z',Y,K,.64);
       if(is('jinx','hanzo')&&s<0){L('M18 -6 Q12 -5 16 -1 Q21 0 18 3 L14 2',id==='jinx'?'#41bce3':'#344669',1.75);D(18,-2,1,'#52b2da',null)}
       if(is('magneto','tormenta','luigi'))D(14,-5,2.68,is('magneto')?metal:Y);
-      at((is('vi')?21:x+2),9+s*walk*1.65+rc*2,1,(is('widow','luigi','rocket','jinx','cyborg','junkrat','winston','aquaman')?-.11:-.25)-rc*.31,()=>{
+      const h=KitVistas.pose(q,id,s);
+      at(h?.x??(is('vi')?21:x+2),h?.y??(9+s*walk*1.65+rc*2),1,h?.a??((is('widow','luigi','rocket','jinx','cyborg','junkrat','winston','aquaman')?-.11:-.25)-rc*.31),()=>{
         E(0,-3,wide?5.85:4.7,6,is('wonder','ghostrider')?metal:is('magneto')?trim:is('tormenta')?gold:arm);
         const glove=is('luigi','moonknight')?W:is('omniman','flash','kiriko')?red:is('aquaman')?'#17663b':is('tormenta')?'#905337':is('magneto','jokerdc')?'#633293':is('rocket','jinx','widow','winston','hanzo','harley','junkrat','ghostrider','cyborg')?dark:flesh;
         E(0,1,wide?5.86:4.55,5.16,glove);L('M-2 3 V5 M1 3 V5','#11182777',.86);
@@ -1330,7 +1341,7 @@
       if(is('lucario'))P('M-3 13 L0 20 L3 13Z',steel);
       if(is('ezio'))P('M-4 16 L0 11 L4 16 L2 18 L0 14 L-2 18Z',steel)
     }
-    if(is('jett')&&q.nvBlades>0)for(let j=-2;j<=2;j++)at(0,0,1,j*.69,()=>{P('M0 -31 L3 -23 L0 -19 L-3 -23Z',steel);L('M0 -27 V-20',cyan,1.26);D(0,-18,1.5,null,W,.84)});
+    if(is('jett')&&q.nvBlades>0)for(let j=-((q.jtK||0)-1)/2;j<=(q.jtK-1)/2;j++)at(0,0,1,j*.69,()=>{P('M0 -31 L3 -23 L0 -19 L-3 -23Z',steel);L('M0 -27 V-20',cyan,1.26);D(0,-18,1.5,null,W,.84)});
     function gear(s){
       if(is('bowser','dk','knuckles','chunli')){
         if(!is('dk')){P('M-6 -7 H6 L7 -1 L-6 0Z',dark);
@@ -1354,6 +1365,7 @@
         P('M-2 -8 H3 L4 9 H-2Z',steel);P('M-3 11 H2 V20 H-2Z',dark);L('M-2 18 H2 M-1 5 H4 M-1 7 H4',K,1.36);
         P('M-2 -5 H3 V2 H-2Z',K);L('M-1 -3 H2 M-1 -1 H2',cyan,1.11)
       }
+      if(is('jett')&&q.armaFuera)return;
       if(is('jett')){D(0,-4,2,null,cyan,1.4);bar('M0 -2 V4',dark,2);P('M0 3 L4 7 L0 18 L-4 7Z',steel);L('M0 5 V14',cyan,1.1)}
       if(!is('geralt','cloud','dante','sefirot','yorha'))return;
       bar('M0 -7 V6',is('cloud','dante')?'#8f292b':K,2.73);L('M-1 -5 L1 -4 M-1 -2 L1 -1 M-1 1 L1 2',W,.86);
@@ -1390,7 +1402,8 @@
       if(is('jett'))P('M10 -6 L18 -10 L20 0 L13 3Z','#279bae');
       if(is('dante')){P('M11 -7 L20 -10 L15 5Z',red);D(16,-4,1.12,steel)}
       if(is('yorha')){E(16,-3,6,6.5,dark);L('M12 1 L17 3 L21 1',W,1)}
-      at(x+1.6,8.5+s*walk*1.72+rc*2,1,(is('lara','jefemaestro')?-.1:is('sefirot')?-.37:-.23)-rc*.28,()=>{
+      const h=KitVistas.pose(q,id,s);
+      at(h?.x??(x+1.6),h?.y??(8.5+s*walk*1.72+rc*2),1,h?.a??((is('lara','jefemaestro')?-.1:is('sefirot')?-.37:-.23)-rc*.28),()=>{
         const glove=is('dk','chunli','raiden')?flesh:is('knuckles','tails')?W:is('pikachu','ratchet')?gold:is('bowser','mewtwo','spyro')?arm:dark;
         E(0,-3,big?6.24:4.65,6,arm);
         E(0,1,big?6.65:small?3.94:4.65,big?6.11:4.91,glove);L('M-2 2 V4 M1 2 V4','#161b3377',.87);
@@ -1562,7 +1575,7 @@
       P('M-15 -7 Q0 -14 15 -7 L14 12 Q0 18 -14 12Z',G('#29cebf','#00837d'));
       M(()=>{E(7,2,6.13,5.7,W);D(6.44,2,2.54,'#54362c',K,.62);D(6,1, .74,W);L('M1 1 L13 -3',K,2.21)});
       P('M-13 8 Q-1 3 5 7 L18 8 L15 12 L10 13 L15 16 L-4 14 L-13 11Z',G('#ffd64d','#f08314'));L('M-9 11 L12 12',K,.85);
-      P('M-15 -6 L-12 -17 L-3 -15 L8 -20 L14 -9Z',oak);L('M-13 -9 L13 -12',K,3.12);P('M-22 -6 L17 -13 L22 -8 L-16 -3Z',oak);break;
+      if(q?.armaFuera>0)break;P('M-15 -6 L-12 -17 L-3 -15 L8 -20 L14 -9Z',oak);L('M-13 -9 L13 -12',K,3.12);P('M-22 -6 L17 -13 L22 -8 L-16 -3Z',oak);break;
     case 'gumball':
       M(()=>{D(12,-10,6.11,blue,K,1.26);D(12,-10,3.66,'#397eac')});
       E(0,1,18,15.2,G('#74defd','#339bdd'));
@@ -1591,12 +1604,14 @@
     const head=(x,y,k)=>at(x,y,k,Math.PI/2,()=>Retratos.head({c,o:is('bill','patricio')?{...o,frontal:true}:o,t,r:16}));
     if(o.noShadow&&!o.big&&o.roll===undefined)ctx.scale(.85,.85);
     if(is('bill')){
+      if(q.blTr>0)M(()=>D(24,0,5,'#38bcff66',null));
       ctx.translate(0,1.5*Math.sin(3*t));
       M(s=>{bar('M12 5 Q27 15 24 0',K,1.6);D(24,0,2.4,K);L('M22 0 L21 -4 M24 0 L25 -5 M25 0 L28 -2',K,1.51);
         at(7,13,1,s*.16*walk,()=>L('M0 0 L1 8 L5 9',K,2.66))});
       head(0,0,1);return
     }
     if(is('patricio')){
+      if(q.ktF==='wumbo'&&q.ktFT>0){const k=1+.38*Math.min(1,q.ktFT*3,(q.ktFM-q.ktFT)*3);ctx.scale(k,k)}
       if(q.nvRock>0){
         E(0,2,20,17,oak);P('M-16 7 Q-15 -15 0 -15 Q16 -13 18 5 Q6 12 -16 7Z','#98604d');
         L('M-12 -6 L-8 -9 M-2 -12 L4 -11 M11 -4 L14 0','#d49973',1.57);
@@ -1662,6 +1677,7 @@
       case 'freddy':
         bar('M0 -3 V10',dark,2.7);D(0,12,5.55,steel);L('M-5 12 H5 M-4 9 H4 M-4 15 H4 M-2 8 V16 M2 8 V16','#333948',.8);break;
       case 'papyrus':
+        if(q.armaFuera)return;
         P('M-2 -4 C-9 -5 -4 -11 0 -8 C5 -11 8 -5 2 -4 V12 C8 11 8 19 0 16 C-8 19 -8 11 -2 12Z',steel);break;
       case 'zagreus':
         bar('M0 -5 V6','#7f2827',2.52);P('M-3 5 L3 5 L4 20 L0 29 L-4 20Z',steel);
@@ -1671,6 +1687,7 @@
         P('M0 6 L7 3 L11 0 L9 10 L5 13 L10 20 L4 19 L0 16 L-4 19 L-10 20 L-5 13 L-9 10 L-11 0 L-7 3Z',red);
         P('M-3 7 H3 V15 H-3Z',K);L('M-1 -15 V14 M1 -15 V14','#f9d1c5',.7);D(5,9,1.06,W);break;
       case 'homer':
+        if(q.armaFuera)return;
         D(0,4,7.63,'#d78936');D(0,4,6.71,'#ff89c5','#ac3c77',.58);D(0,4,2.48,'#995327',K,.74);
         L('M-4 1 L-3 2 M2 -1 L4 0 M-1 9 H1',W,1.27);L('M-5 5 L-4 6 M4 6 L5 4',cyan,1.34);break;
       case 'yoda':
@@ -1689,7 +1706,8 @@
       if(is('zagreus')&&s<0){P('M9 -8 L16 -12 L23 -7 L20 -1 L18 3 L12 1Z',steel);D(15,-5,2,K);D(20,-5,1.46,K);L('M14 -1 L15 2 M17 -1 L17 2',K,.81)}
       if(is('leon'))L('M12 -6 L20 -2','#f2d5a5',3);
       if(is('stitch')&&q.nvArms>0)at(21,3,1,-.54,()=>{E(-2,-3,4,6,skin);E(0,2,4.55,4.23,skin);plasma()});
-      at(x+1.6,is('stitch')?13:9+s*walk*1.65+rc*2,1,is('mando','leon','marceline')?-.1:-.21-rc*.3,()=>{
+      const h=KitVistas.pose(q,id,s);
+      at(h?.x??(x+1.6),h?.y??(is('stitch')?13:9+s*walk*1.65+rc*2),1,h?.a??(is('mando','leon','marceline')?-.1:-.21-rc*.3),()=>{
         const hand=is('mando','leon','zagreus','po')?dark:is('papyrus')?red:skin;
         E(0,-3,wide?5.9:4.71,6,is('korra','toph')?cloth:is('jack')?W:arm);
         E(0,1,wide?5.86:4.57,wide?5.6:4.85,hand);L('M-2 2 V5 M1 2 V5','#11182777',.87);
@@ -1699,12 +1717,14 @@
       })
     });
     head(0,.35+rc*.68,is('stitch','yoda')?.74:wide?.89:.85);
-    if(is('mando'))at(-19,-8+Math.sin(3*t)*1.12,.77,-.21,()=>{
+    if(is('mando')){
+      const active=q.kvGesto===2&&KitVistas.pose(q,id,-1), b=active?Math.sin(Math.PI*(q.kvHasta-(typeof game!=='undefined'&&game?game.t:performance.now()/1000))/q.kvDur):0;
+      at(-19-b*10,-8+Math.sin(3*t)*1.12+b*8,.77+.38*b,-.21,()=>{
       E(0,0,11.44,11.07,steel,K,1.57);E(0,-1,10,8.77,dark);
       M(()=>{P('M4 -5 L17 -8 Q14 -2 6 0Z','#82bc6c');L('M7 -4 L13 -6','#d19c87',1.45)});
       E(0,-2,7.72,6.25,'#98c77d');M(()=>{D(3.67,-1,2.08,K);D(3.2,-1.7,.67,W,null)});
       P('M-9 2 Q0 5 9 2 L7 7 H-7Z','#d4b68c');P('M-11 4 Q0 10 11 4 Q0 19 -11 4Z',steel);L('M-4 8 H4','#c47142',1.65)
-    })
+    })}
   }
 
 
@@ -2103,7 +2123,8 @@
       if(id==='eleven')L('M12 -3 L20 -1 M12 0 L19 2','#687fa5',1.43);
       if(id==='harry')P('M13 -5 H20 V0 L17 3 L13 1Z',red,Y,.87);
       if(id==='wick')L('M12 -6 L17 -3 L21 -4','#7d8499',.85);
-      at(x+2,9+s*walk*1.63+rc*2,1,(is('gandalf','terminator','kong','wick')?-.12:-.26)-rc*.31,()=>{
+      const h=KitVistas.pose(q,id,s);
+      at(h?.x??(x+2),h?.y??(9+s*walk*1.63+rc*2),1,h?.a??((is('gandalf','terminator','kong','wick')?-.12:-.26)-rc*.31),()=>{
         E(0,-3,wide?6.31:4.7,6,arm);
         E(0,1,wide?6.25:4.51,wide?6:5,is('kong','ghostface','terminator')?metal?steel:dark:flesh);
         L('M-2 2 V5 M1 2 V5','#15162a80',.91);

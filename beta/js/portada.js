@@ -122,10 +122,19 @@
     <div class="aRow"><button class="bright">Vestuario　→</button><button>Ver galería</button></div></article></div></main>`;
   const select=q=>home.querySelector(q);
   btn(select('header button'),back);
-  const featured=Firma.ids.includes(c.id);
+  const elenco=NV.defs.some(d=>d.id===c.id);
+  if(elenco){
+    select('.tech').classList.add('elenco');
+    slots.push({name:c.weapon})
+  }
+  if(!slots[selected])selected=0;
+  const featured=elenco||Firma.ids.includes(c.id);
   if(featured){
    const picker=document.createElement('select');picker.className='pick81';picker.setAttribute('aria-label','Personaje');
    for(const id of Firma.ids)picker.add(new Option(CHARS.find(v=>v.id===id).name,id));
+   const grupo=document.createElement('optgroup');grupo.label='Elenco · '+NV.defs.length;
+   for(const d of [...NV.defs].sort((a,b)=>a.name.localeCompare(b.name,'es')))grupo.append(new Option(d.name,d.id));
+   picker.append(grupo);
    picker.value=c.id;
    picker.onchange=()=>skills(CHARS.find(v=>v.id===picker.value),back,slot);
    const toggle=btn(document.createElement('button'),()=>{
@@ -134,7 +143,7 @@
    toggle.className='motion81';
    toggle.textContent=Firma.enabled()?'Pausar efectos':'▶ Activar animaciones';
    select('header button').before(picker,toggle);
-   select('.stage small').textContent=Firma.enabled()?'EFECTOS ACTIVOS · DEMOSTRACIÓN A ESCALA':'EFECTOS EN PAUSA · PULSA ACTIVAR ANIMACIONES';
+   select('.stage small').textContent=Firma.enabled()?(elenco?'INICIO DE LA TÉCNICA · A ESCALA':'EFECTOS ACTIVOS · DEMOSTRACIÓN A ESCALA'):'EFECTOS EN PAUSA · PULSA ACTIVAR ANIMACIONES';
   }
   if(c.id==='kaiju'){
     const panel=document.createElement('div');panel.className='variants';select('.lab article p').replaceWith(panel);
@@ -158,13 +167,17 @@
   slots.forEach((v,i)=>{
    if(!v)return;
    const b=btn(document.createElement('button'),()=>set(i));
-   const hint=i===1?'Definitiva':i===2&&!['paragon','thanos','espina'].includes(c.id)?'Evolución':'Técnica';
-   b.innerHTML=`<canvas width="96" height="96"></canvas><div><small>${['ESPACIO','Q','C'][i]}　 /　 ${hint}${v.cd?'　·　'+v.cd+' s':''}</small><strong>${v.name}</strong><p>${v.desc||''}</p></div>`;
-   Pulsos.glyph(b.firstChild.getContext('2d'),c,i,48,48,33);select('.lab section').append(b)
+   const hint=i===3?'Ataque básico':i===1?'Definitiva':i===2&&!['paragon','thanos','espina'].includes(c.id)?'Evolución':'Técnica';
+   b.innerHTML=`<canvas width="96" height="96"></canvas><div><small>${['ESPACIO','Q','C','CLIC IZQ.'][i]}　 /　 ${hint}${v.cd?'　·　'+v.cd+' s':''}</small><strong>${v.name}</strong><p>${v.desc||''}</p></div>`;
+   Pulsos.glyph(b.firstChild.getContext('2d'),c,i,48,48,33,elenco?['bolt','sun','gem',c.kind==='melee'?'fist':'ray'][i]:null);select('.lab section').append(b)
   });
   function draw(now){
    const t=(featured?!Firma.enabled():Pulsos.reduce.matches)?.52:(Math.max(0,now-start)%1980)/1630;
    g.clearRect(0,0,920,920);
+   if(elenco){
+     withCtx(g,()=>KitVistas.muestra(c,[1,3,2,0][slot],Math.min(t,1)));
+     return
+   }
    Pulsos.paint(g,c,slot,t,460,460,[293,314,271][slot],true,Math.PI/2,style);
    const size=slot===1?335:307;
    const sprite=slot===1&&form?form:art;
