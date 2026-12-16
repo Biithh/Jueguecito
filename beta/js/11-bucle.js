@@ -156,6 +156,7 @@ function update(dt) {
 // un jugador: movimiento, ataque principal y habilidades
 function updatePlayer(dt, prevT) {
   if (P.dead) {
+    P.flightBuzz=null;
     P.respawnT -= dt;
     updateCam(dt);
     if (P.respawnT <= 0) revivePlayer(P);
@@ -176,7 +177,7 @@ function updatePlayer(dt, prevT) {
   const len = Math.hypot(mx, my);
   if (len > 0) { mx /= len; my /= len; }
   P.moving = len > 0;
-  if (P.c.id === 'forjadora' && P.boost > 0 && !P.dash) {   // el coche avanza solo; giras con el ratón
+  if(P.flightBuzz){Escena.step(P,dt)}else if (P.c.id === 'forjadora' && P.boost > 0 && !P.dash) {   // el coche avanza solo; giras con el ratón
     P.carAng += clamp(angDiff(P.angle, P.carAng), -3.5 * dt, 3.5 * dt);
     P.x = clamp(P.x + Math.cos(P.carAng) * 470 * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + Math.sin(P.carAng) * 470 * dt, P.r, WORLD.h - P.r);
   } else if ((P.c.id === 'aracnido' || P.c.id === 'capitan') && !P.dash && !P.rush && !P.zip && spiderMove(dt, mx, my)) {
@@ -193,7 +194,7 @@ function updatePlayer(dt, prevT) {
   updateCam(dt);
   if (P.inp) { mouse.x = P.inp.aimX - cam.x; mouse.y = P.inp.aimY - cam.y; }
   else if (P.autoAim) { const tg = autoTarget(); if (tg) { mouse.x = tg.x - cam.x; mouse.y = tg.y - cam.y; } else { mouse.x = mouse.rx; mouse.y = mouse.ry; } }
-  P.angle = Math.atan2(mouse.y + cam.y - P.y, mouse.x + cam.x - P.x);
+  P.angle=P.flightBuzz?.a??Math.atan2(mouse.y+cam.y-P.y,mouse.x+cam.x-P.x);
   P.aimX = mouse.x + cam.x; P.aimY = mouse.y + cam.y;
   if (P.moving && !P.dash) {     // polvo al caminar
     P.dustT = (P.dustT || 0) - dt;
@@ -372,6 +373,7 @@ function updateOwnedZones(dt, Q) {
   for (const z of zones) {
     if (z.o !== Q) continue;
     z.t += dt;
+    if(z.art==='dragons'&&z.dragonSpeed){z.x+=dt*z.dragonSpeed*Math.cos(z.a);z.y+=dt*z.dragonSpeed*Math.sin(z.a)}
     if (z.shell && z.hp <= 0 && z.t < z.life) {   // se rompe
       z.life = z.t + 0.01;
       rings.push({ x: z.x, y: z.y, r: 0, max: z.r * 1.2, t: 0, life: 0.5, color: z.type === 'domain' ? (z.kind === 'shrine' ? '#ef4444' : '#93c5fd') : '#86efac' });
@@ -439,7 +441,7 @@ function updateOwnedZones(dt, Q) {
     if (z.type === 'evoz') {   // zona de una evolución: daña (y frena o inmoviliza) a los que están dentro
       if (z.follow) { z.x = P.x; z.y = P.y; }
       z.tick -= dt;
-      if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
+      if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && (z.art==='dragons'&&z.dragonSpeed?Escena.inWyrm(z,e):d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2)) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
     }
     if (z.type === 'thole') {   // agujero de Tusk: se arrastra por el suelo hasta un enemigo y lo perfora
       if (!z.tgt || z.tgt.dead) z.tgt = nearestEnemy(z.x, z.y, 500);
@@ -516,6 +518,8 @@ function updateOwnedZones(dt, Q) {
         if (d < z.r * 1.8 && d > 20) { e.x += dx / d * 150 * dt + (-dy / d) * 120 * dt; e.y += dy / d * 150 * dt + (dx / d) * 120 * dt; }
       }
     }
+    // Los dragones ya aplican su daño con la silueta larga, una sola vez por intervalo.
+    if(z.art==='dragons'&&z.dragonSpeed)continue;
     z.tick -= dt;
     if (z.tick <= 0) {
       z.tick = 0.25;

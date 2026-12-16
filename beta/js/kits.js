@@ -16,7 +16,8 @@ const KT = (() => {
   function form(name, t, o) {
     P.ktF = name; P.ktFT = t * (P.ktFormMul || 1); P.ktFM = P.ktFT; o = o || {};
     if (o.dmg || o.spd || o.rate) NV.buff(P.ktFT, o.dmg, o.spd, o.rate);
-    if (o.aura) NV.aura(P.ktFT, o.aura[0], o.aura[1]);
+    if(Escena.mode(P)){P.formReady=0;P.formCast=-10;sfx('cambio')}
+    else if (o.aura) NV.aura(P.ktFT, o.aura[0], o.aura[1]);
   }
   const inF = n => P.ktFT > 0 && (!n || P.ktF === n);
   function mark(e, n, max) {
@@ -63,7 +64,7 @@ const KT = (() => {
   function bolt(x, y) {
     const pts = [], px = x + rand(-60, 60), py = y - 340;
     for (let i = 0; i <= 8; i++) { const f = i / 8; pts.push({ x: i === 8 ? x : px + (x - px) * f + rand(-20, 20), y: py + (y - py) * f }); }
-    bolts.push({ pts, t: 0, life: 0.22 }); rings.push({ x, y, r: 0, max: 90, t: 0, life: 0.25, color: '#93c5fd' }); sfx('zap');
+    bolts.push({ pts, gold:P.c.id==='ghidorah',t:0,life:.22 }); rings.push({x,y,r:0,max:90,t:0,life:.25,color:P.c.id==='ghidorah'?'#ffcd17':'#93c5fd'}); sfx('zap');
   }
   // contador de combo: golpes seguidos sin parar más de win segundos
   function combo(win) { P.ktCo = game.t - (P.ktCoT || -9) < (win || 1.2) ? (P.ktCo || 0) + 1 : 1; P.ktCoT = game.t; return P.ktCo; }

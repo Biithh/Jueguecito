@@ -31,20 +31,8 @@ const KitVistas=(()=>{
  function dot(x,y,r,c){oval(x,y,r,r,c)}
  function ring(r,c,w=2,a=1){arc(r,0,T,c,a,w)}
  function shard(x,y,l,w,c){fill(c,x-l,y,x,y-w,x+l,y,x,y+w);line(W,1,x-l*.5,y,x+l*.82,y)}
- function manos(q,id){
-   if(!objeto(id)||id==='moonknight'&&q.nvMk!==1||id==='loki'&&q.c.skin==='nvlokit')return;
-   const n=q.armaFuera||0,f=sat((q.armaVuelve||0)/.22),s=q.armaLado||1;
-   if(id!=='perry')for(let j of [1,-1]){
-     if(j<0&&!['shangchi','gyro','joseph','yor','loki','moonknight'].includes(id))continue;
-     if(n<(j===1?1:id==='shangchi'?2:2)&&!(f&&j===s))continue;
-     at(j*15,10,-j*.24,()=>{
-       const d=j===s?1-f:1,c=id==='moonknight'?W:['sombra','espina','estrella','loki'].includes(id)?'#46516e':'#ffce98';
-       line(K,8,0,0,0,7*d);line(c,5,0,0,0,7*d);
-       for(let i=-1;i<2;i++){line(K,3.8,i*1.6,6*d,i*3*d,11*d);line(c,2,i*1.6,6*d,i*3*d,11*d)}
-     })
-   }
-   if(f)at(id==='perry'?0:15*s,id==='perry'?-7:12,0,()=>{spark(0,0,18*f,Y,f,f);arc(22*(1-f),0,T,W,f,1.5)})
- }
+ // El objeto viaja sin dibujar una segunda mano encima del avatar.
+ function manos(q,id){}
  function pose(q,id,s){
    if(!q||!q.kvHasta||reloj()>q.kvHasta)return;
    const k=q.kvGesto,p=sat((q.kvHasta-reloj())/q.kvDur);
@@ -62,6 +50,7 @@ const KitVistas=(()=>{
  function run(k,fn,args){const prev=key;key=k;try{return fn(...args)}finally{key=prev}}
  function diferir(fn){const k=key;return k?(...args)=>run(k,fn,args):fn}
  function impacto(e,k,c,d){
+   if(k==='sasuke0'&&P?.ktF==='susanoo'&&P.ktFT>0)return;
    if(!k||!e)return;
    golpeHeroe(e,k,d);
     golpeJuego(e,k,d);
@@ -85,7 +74,7 @@ const KitVistas=(()=>{
    })
  }
  function cono(r,span,a){
-   if(!key||key.endsWith('0'))return;
+   if(!key||key.endsWith('0')||P.c.id==='allmight')return;
    const z=visual('kvCono',P.x,P.y,r,.24,colors[P.c.id][+key.slice(-1)],a);
    z.span=span;z.kv=key;if(P.c.id==='geralt')z.v=((P.gtS||0)+4)%5
  }
@@ -113,6 +102,7 @@ const KitVistas=(()=>{
        const start=zones.length;
        if(k==='harry2'||k==='wick1')tironCine(k);
        const result=run(k,fn,args);
+       if(id==='sasuke'&&i===0&&P.ktF==='susanoo'&&P.ktFT>0)return result;
        if(heroIds.has(id))inicioHeroe(k,start,x,y,ang);
        if(i===0&&result===false)return result;
        if(id==='mikasa'&&i===1&&ammo<1)return result;
@@ -139,12 +129,14 @@ const KitVistas=(()=>{
    signatures[id]={ray,pool,pet(z){const c=palette[3];arc(z.r+4,z.t*4,z.t*4+4,c,.7,1.6);if(z.kick)spark(z.r,0,10,W,.9)}}
  }
  NV.art.kvInicio=(g,z,f)=>{
+   if(['hanzo3','allmight0','allmight1','allmight3','buzz1','buzz3','sasuke3','ghidorah0','ghidorah1','ghidorah3'].includes(z.kv))return;
    g.rotate(z.a);const t=z.t,c=z.col;g.lineCap='round';
    const k=z.kv,id=k.slice(0,-1);
    book[id][+k.slice(-1)](z,f,t,c);
    if(NV.fxOn()&&f<.45)halo(18,0,24,c,.45*(1-f))
  };
  function estado(q,x,y,id){
+   if(Escena.mode(q))return;
    const m=meters[id],t=reloj(),r=q.c.r+10;
    at(q.x-x,q.y-y,q.angle,()=>{
      if(m&&q.ktM>0)arc(r,2,2+2.35*sat(q.ktM/m.max),m.c,.85,2.5);
@@ -1906,6 +1898,7 @@ const KitVistas=(()=>{
 
  // Extensión de dibujo y de envío al invitado. El radio de colisión permanece intacto.
  function margen(z){
+   if(z.dragonSpeed)return z.r+350;
    if(z.fx!=='nv')return z.r;
    const tramo=z.k==='wall'?(z.len||120)/2:Math.abs(z.len||0);
    const salto=z.dx||z.dy?Math.hypot(z.dx||0,z.dy||0):0;

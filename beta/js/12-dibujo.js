@@ -208,7 +208,9 @@ function losBlocked(x1, y1, x2, y2) {
 // hasta dónde llega un rayo antes de chocar con algo
 function rayClip(x, y, ang, len) {
   const cs = Math.cos(ang), sn = Math.sin(ang);
-  for (let d = 16; d < len; d += 14) if (obstacleAt(x + cs * d, y + sn * d)) return d;
+  for (let d = 16; d < len; d += 14) if (obstacleAt(x + cs * d, y + sn * d)) {
+    let l=Math.max(0,d-16),h=d; for(let i=0;i<6;i++){const m=(l+h)*.5;if(obstacleAt(x+cs*m,y+sn*m))h=m;else l=m}return h;
+  }
   return len;
 }
 function wallHit(x, y, r) {

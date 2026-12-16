@@ -129,9 +129,9 @@
     sec: ['Amaterasu', 11, 'Miras al enemigo con el Mangekyō: llamas negras que no se apagan (40/s durante 6 s) y saltan a los de al lado. Gasta 2 aspas si las tienes para quemar en área.', () => {
       const e = strong(P.x, P.y, 1, 520)[0]; if (!e) return; status(e, { burn: 40, bt: 6, bc: '#111827' }); pop(e.x, e.y, '天照', '#7f1d1d', 18);
       if (spend(2)) for (const f of foes(e.x, e.y, 140)) status(f, { burn: 30, bt: 5, bc: '#111827' }); }],
-    ult: ['Susanoo · Indra', 'El Susanoo morado te envuelve 7 s (no te tumban, 40 % menos daño) y dispara la flecha de Indra al final (360 en línea).', () => {
-      form('susanoo', 7, { dmg: true, aura: ['glow', '#a855f7'] }); P.armor += 0.4; say('須佐能乎', '#c084fc', 26);
-      after(7, () => { P.armor -= 0.4; beam(P.angle, 900, 24, 360, { kb: 40 }, '#a855f7', 0.6); sfx('beam'); game.shake = Math.max(game.shake, 12); }); }],
+    ult: ['Susanoo · Indra', 'Durante 7 s, Susanoo barre con su espada, usa Corte celestial con C y termina con la flecha de Indra (360 en línea). Recibes un 40 % menos de daño.', () => {
+      P.spectralCut=null; form('susanoo', 7, { dmg: true, aura: ['glow', '#a855f7'] }); P.armor += 0.4; say('須佐能乎', '#c084fc', 26);
+      after(7, () => { P.armor -= 0.4; beam(P.angle, 900, 24, 360, { kb: 40 }, '#a855f7', 0.6); sfx('indra'); game.shake = Math.max(game.shake, 12); }); }],
     abEvo: ['Chidori Nagashi', 'Al acabar el Chidori, la descarga sale de tu cuerpo (60 alrededor).', () => after(0.25, () => blast(P.x, P.y, 130, 60, { stun: 0.4 }, '#93c5fd'))],
     ultEvo: ['Kirin', 'Durante el Susanoo caen 5 rayos del cielo sobre los más fuertes (90).', () => rain(5, 80, 90, { stun: 0.5 }, '#93c5fd', 0.8, 'strong')],
     perks: [['ss1', 'Rinnegan', 'Con 3 aspas, también el 20 % más de daño.', 1, () => { P.ssRin = true; }], ['ss2', 'Equipo 7', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
@@ -450,12 +450,12 @@
     desc: 'Pasiva «Símbolo de la paz»: tu barra de Poder baja sola. Mientras tengas poder, eres enorme y fuerte; si se vacía, te desinflas (−30 % de daño) hasta recuperarlo pegando.',
     meter: { max: 100, c: '#facc15', name: 'Poder', regen: -1.5 },
     atk: { t: 'melee', c: '#facc15', look: 'punch', arc: 1.2, combo: 3, on: h => gain(h.length * 4) },
-    ab: ['Texas Smash', 6, 'Un puñetazo que suelta una ráfaga de aire en línea (130).', () => { beam(P.angle, 420, 40, 130, { kb: 60 }, '#fde68a', 0.4); say('TEXAS SMASH!', '#facc15'); sfx('punch'); }],
+    ab: ['Texas Smash', 6, 'Un puñetazo que abre una ráfaga de aire en cono (130).', () => { Escena.smash(false,130);say('TEXAS SMASH!', '#facc15'); }],
     sec: ['¡Ya estoy aquí!', 12, 'Llegas de un salto donde apuntas riéndote (100 alrededor) y curas 25 a los aliados.', () => { blink(360, '#facc15'); after(0.1, () => { blast(P.x, P.y, 160, 100, { kb: 40 }, '#facc15'); cure(25, 220); say('¡YA ESTOY AQUÍ!', '#facc15', 20); }); }],
-    ult: ['United States of Smash', 'Gastas todo el One For All en un puñetazo que levanta un tornado (450 en 280 de radio, empuja mucho). Más fuerte con más Poder.', () => {
-      const m = 0.6 + (P.ktM || 0) / 250; P.ktM = 0; say('UNITED STATES OF SMASH!', '#facc15', 24); zone('field', P.x, P.y, 50, 0.8, { follow: true, col: '#facc15', grow: 120 });
-      after(0.8, () => { blast(P.x + Math.cos(P.angle) * 120, P.y + Math.sin(P.angle) * 120, 280, 450 * m, { kb: 120, stun: 1 }, '#fde68a'); game.shake = 22; game.flash = 0.4; }); }],
-    abEvo: ['Detroit Smash', 'Tras el Texas, un segundo puñetazo explota delante (100).', () => after(0.2, () => blast(P.x + Math.cos(P.angle) * 90, P.y + Math.sin(P.angle) * 90, 110, 100, { kb: 40 }, '#facc15'))],
+    ult: ['United States of Smash', 'Concentras todo el Poder en un puñetazo al frente. El cono de presión empuja y aturde (hasta 450).', () => {
+      const m=.6+(P.ktM||0)/250;P.ktM=0;P.smashPrep=game.t; say('UNITED STATES OF SMASH!', '#facc15',24);
+      after(.8,()=>Escena.smash(true,450*m))}],
+    abEvo: ['Detroit Smash','Tras el Texas, un segundo puñetazo en cono (100).',()=>after(.2,()=>Escena.smash(false,100))],
     ultEvo: ['Plus Ultra', 'Tras el puñetazo recuperas todo el Poder.', () => after(1, () => { P.ktM = 100; })],
     perks: [['am1', 'One For All', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['am2', 'Sonrisa', 'El Poder baja la mitad de rápido.', 1, () => { P.amSlow = true; }],
       ['am3', 'Músculos', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }], ['am4', 'Nana', 'Texas Smash se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],

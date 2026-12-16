@@ -1,156 +1,30 @@
-ASEDIO 2.0  /  BETA REVISADA  ·  ELENCO
-268 personajes (112 del Elenco)   /   32 mapas seleccionables   /   4 retos individuales
+﻿ASEDIO   /   BETA 04
 
-Extrae toda la carpeta y abre index.html en Chrome o Edge de escritorio.
-Para traer tu progreso, expórtalo desde las opciones del original. Importa la copia
-en la beta desde Opciones. La importación sustituye los datos locales de destino.
-El juego original y la beta pueden compartir datos si se alojan en el mismo origen.
-Conserva una copia. No se ha cambiado SAVE_VER.
+Extrae la carpeta completa y abre index.html en un navegador de escritorio.
+La copia contiene solo la beta. El juego anterior se queda intacto.
+El navegador puede utilizar el mismo guardado local. Si quieres una prueba independiente, usa otro perfil.
 
-ANIMACIONES Y PRUEBAS
-Abre ANIMACIONES.html o pulsa Animaciones en la portada. El selector superior cambia de personaje.
-En el grupo Elenco hay 112 personajes por orden alfabético. Pulsa una de las cuatro
-acciones para ver el inicio de su animación a escala. Para comprobar impactos, formas
-y efectos completos en combate, usa las pruebas del Vestuario.
-Los cuatro archivos Kits-*.md detallan las técnicas de cada grupo.
-En Godzilla puedes cambiar entre seis estilos y las cuatro fases de Shin.
-Los selectores de demostración no cambian tu partida.
-Espacio activa la técnica, Q la definitiva y C la secundaria una vez desbloqueada.
-El botón de pausa controla la previsualización del laboratorio.
-Se mantienen las estadísticas y el progreso de Alpha 7.
+HABILIDADES.html permite consultar 268 personajes, filtrar los 32 con una C temporal y ver los cambios destacados. Puedes buscar también por el nombre del ataque. Los enlaces a fuentes externas son opcionales. La guía y el juego se abren en local.
+ANIMACIONES.html abre el visor que ya incluye la beta. Para comprobar impactos, daño, vuelo y transformaciones utiliza una partida o el entrenamiento.
+Asedio-Disenos.png compara las figuras de partida con cuatro propuestas renderizadas por separado. Estas propuestas no sustituyen los diseños de la beta.
 
-V  Vestuario. Filtra por rol, nombre o arma, marca favoritos y prueba personajes
-   a solas sin desbloquearlos. En pruebas, E carga la ulti y Esc devuelve al vestuario.
-B  Mesa de mapas. En solitario, pulsa Expedición multiversal e inicia la ruta.
-   Bosque > Shibuya (+25 % daño) o Refugio (bosque, curación y +40 vida máxima)
-   > El Muro > jefe de oleada 5. No se guarda la ruta a medias.
-M  Sonido. Las estaciones originales siguen disponibles.
-Maestría inicial sin premios. 1 XP por baja y 50 adicionales por jefe al terminar
-la partida. Sube cada 100 XP. Radar y barra de habilidades en pantalla grande.
-Las opciones online originales necesitan internet. No se ha validado el online.
+CAMBIOS DE LA BETA 04
+• Cinco alientos redibujados, con la carga y el rayo de MonsterVerse preservados. Audio más suave en los seis estilos.
+• Hanzo conecta la flecha con la aparición gradual de las dos cabezas.
+• All Might utiliza el mismo puño corto que Broly. Texas Smash y United States of Smash son ondas de choque en cono.
+• La espada de Susanoo reemplaza el ataque normal mientras dure la transformación. La tercera estocada es más amplia. Los últimos 0,6 s preparan la flecha final.
+• Orgalorg tiene escamas, tres ojos que apuntan, astas, garras y brazos que reaccionan al disparo y la gravedad.
 
+PRUEBAS RÁPIDAS
+• Entra con Godzilla y elige un estilo. Prueba el clic derecho en diagonal hacia un obstáculo. En Minus One prueba además a poner un enemigo por delante del muro. Shin necesita su tercera forma.
+• Usa la Q de Sasuke y pulsa C durante Susanoo. Dirige el arco final con el ratón. Con Gunter, prueba C al convertirte en Orgalorg. La C temporal tiene su propia recarga. Cuando acaba la forma recuperas tu C habitual si estaba desbloqueada.
+• Prueba el lanzamiento de Thor, los anillos de Shang-Chi, el impulso de Madeline y Azul de Gojo. El centro de Azul conserva la atracción en el punto elegido.
+• Con Hanzo alinea varios objetivos antes de pulsar Q. La trayectoria de los dragones se fija al empezar a tensar el arco.
+• Con All Might compara el básico, Texas Smash y la Q. Apunta hacia el grupo al soltar el puñetazo. El cono de la Q es una adaptación para el juego.
+• Con Buzz apunta antes de despegar. El clic derecho planea y la Q mantiene la trayectoria mientras dispara y aterriza.
+• Luffy y Bowser cambian de tamaño visual. Se mantiene la colisión del personaje.
+• Para escuchar los efectos activa el sonido dentro del juego y comprueba su volumen.
 
-ALPHA 7 · ORIGEN
-
-La ropa, las manos, el pelo y las expresiones se han adaptado al tipo de
-personaje. Las placas siguen presentes en armaduras y máquinas. Los poderes
-de las manos se muestran al atacar. Se conserva el apuntado de Prisma.
-Se mantienen la plantilla, los escenarios, el progreso y las reglas de la
-Alpha 6. Las referencias visuales proceden del propio proyecto.
-
-En la portada abre «Antes y ahora». A la izquierda está la Alpha 6 y a la
-derecha la 7. Busca por personaje o técnica. Pulsa una ficha para abrir sus
-habilidades y usa Espacio, Q o C para repetir la animación de activación.
-El alcance y el momento del daño se pueden probar en el Nexo con V > Probar.
-
-Puntería    Mueve el cursor o arrastra sobre las figuras. Todas miran a la cruz.
-Estilos     Los seis Godzilla en la primera página y las cuatro fases de Shin
-            en la segunda. Siguen las opciones del vestuario. Equipa desde V.
-Horda       Explora los 18 tipos básicos de enemigo y el Guardián.
-Auras       Pulsa un personaje para probar las tres auras sin gastar XP.
-            Se equipan en V al llegar a los niveles 2, 5 y 10.
-
-La galería usa el aspecto base en las comparaciones de personajes. Desde el
-vestuario, Habilidades abre la ficha con la skin seleccionada. Los poderes
-siguen usando sus recargas, límites y mejoras. Los efectos de activación
-comparten familias de dibujo y se reducen con los efectos bajos o la opción
-de movimiento reducido del sistema. Algunas transformaciones, ataques,
-jefes especiales y criaturas exclusivas de mapa conservan su animación.
-El Nexo ahora es un observatorio. Sigue las pasarelas de colores desde
-el cristal. El entrenamiento queda a la derecha y el portal al norte.
-No hay personajes, modos ni mapas adicionales respecto a la Alpha 6.
-
-COMPARAR MAPAS
-En la mesa de mapas, los ocho escenarios actualizados llevan la marca A4.
-Elige uno, pulsa Inspeccionar y usa la tecla I para alternar entre las
-dos versiones sin mover la cámara. Tab cambia de escenario. Esc sale.
-Shibuya · Cruce nocturno, lluvia, carteles y reflejos.
-Planeta Namek · Orillas con oleaje, grupos de plantas y rocas.
-Bosque perdido · Vegetación, luz entre árboles y luciérnagas.
-Cueva de cristal · Suelo facetado y cristales con iluminación de color.
-Coliseo romano · Mosaico central de laureles, piedra y arena.
-Pueblo de Halloween · Velas, hojas y un círculo de runas.
-El Muro · Grietas de hielo y nieve arrastrada por el viento.
-Nave de carga · Placas de cubierta, balizas y señalización.
-Son cambios visuales. Se conservan las colisiones, enemigos y reglas.
-
-EMPEZAR A JUGAR
-En portada puedes probar un personaje bloqueado en el Nexo. Con un
-personaje disponible, «Jugar retos» permite elegir un reto individual.
-Para una partida clásica, elige personaje y mapa y entra en el portal.
-Los dioses de Atlas están en V > Dioses. Los seis de Mitos, en V > Mitos.
-
-RETOS DE LA CÁMARA DEL ATLAS
-
-Bastión · Conserva al menos una de las 12 cargas durante 90 segundos.
-La lista negra · Elimina 5 objetivos marcados en 100 segundos.
-Conquista · Sella 7 zonas en 80 segundos. Cada captura dura 3 segundos.
-Último segundo · Logra 85 bajas. Empiezas con 18 segundos. Cada baja añade
-0,7 segundos hasta un máximo de 25.
-Cada victoria suma 150 monedas extra. Cada reto tiene su propio récord local.
-Los retos se juegan en solitario en una arena independiente de la mesa de mapas.
-
-MAPAS DE ALPHA 3
-
-Bifröst · El puente arcoíris concede daño aumentado durante 5 segundos.
-Nautilus · Los ojos de buey dejan ver bancos de peces. El glifo reinicia la
-espera de la habilidad y de la técnica secundaria.
-Camino de Oz · Sigue las baldosas amarillas. El glifo restaura hasta 12 de
-vida y concede 1,5 segundos de escudo.
-Pisa un círculo para activarlo. Los glifos comparten 14 segundos de recarga
-por jugador y se desactivan en la fase de jefe.
-
-GUÍA DE LOS OCHO DIOSES DE ATLAS
-Usa el clic izquierdo para atacar, espacio o clic derecho para la habilidad
-y Q para la definitiva. La técnica de C requiere su evolución.
-
-I · DIOSES Y LEYENDAS
-
-01  Atenea  ·  Tanque  ·  Lanza de bronce
-    Égida — Protege al grupo durante 2 s.
-    Falange — Tres anillos de doce proyectiles y escudo de 5 s.
-
-02  Poseidón  ·  Tanque  ·  Tridente
-    Resaca — Atrae y daña enemigos cercanos.
-    Maremoto — Tres olas expansivas empujan y aturden.
-
-03  Hades  ·  Daño  ·  Ascuas
-    Pacto del inframundo — Absorbe vida de hasta seis enemigos.
-    Puertas del Érebo — Durante 7 s, arrastra a los enemigos a tu círculo.
-
-04  Artemisa  ·  Daño  ·  Arco lunar
-    Media luna — Abanico de once flechas.
-    Caza de luna llena — Durante 8 s, dispara contra los tres más cercanos.
-
-05  Ra  ·  Daño  ·  Disco del sol
-    Mediodía — Incendia una zona donde apuntas.
-    Amanecer — Un sol sigue tus pasos y quema durante 8 s.
-
-06  Bastet  ·  Daño  ·  Garras de ónice
-    Paso de gata — Acelera 5 s y evita daño 1 s.
-    Nueve vidas — Nueve pulsos de daño que te curan.
-
-07  Odín  ·  Apoyo  ·  Gungnir
-    Los dos cuervos — Dos salvas buscan enemigos.
-    Padre de todos — Mejora daño y velocidad del equipo y revela nueve rayos.
-
-08  Freyja  ·  Apoyo  ·  Lágrimas de oro
-    Brísingamen — Restaura 24 de vida en grupo.
-    Campo de los caídos — Concede escudos y cura en pulsos durante 8 s.
-
-CONTENIDO DE LA ALPHA 2 · MITOS
-Medusa · petrificación frontal y segunda onda de daño.
-Anubis · recupera vida entre grupos y castiga a enemigos heridos.
-Alicia · cada cuarta mano abre una ráfaga circular.
-Sun Wukong · alcance corto y dos copias orbitales durante la definitiva.
-Zeus · busca grupos para encadenar rayos.
-Orfeo · cada cuarto acorde cura a los aliados cercanos.
-
-B > La senda del Olimpo. Empiezas en el País de las Maravillas.
-Tras la primera oleada elige Duat (+25 % daño) o Atlántida (+40 vida y cura).
-En la cuarta llegas al Monte Olimpo. En la quinta aparece el jefe.
-Los cuatro escenarios también se pueden elegir en la mesa normal.
-Los círculos brillantes dan bonificaciones con 14 s de recarga compartida
-por jugador. Se desactivan en la fase de jefe.
-Maestría de todos los personajes: auras locales en los niveles 2, 5 y 10.
-Equípalas en la ficha.
+ALCANCE DE LA REVISIÓN
+Los cambios combinan ajustes individuales y otros compartidos por tipo de ataque. Hay formas con cuerpo propio, como Susanoo y Orgalorg, y otras que cambian rasgos, proporciones o equipo. Las referencias externas sirven de orientación. Hay adaptaciones de diseño y personajes originales.
+Pruebas automáticas locales en el motor Canvas con un entorno de navegador simulado. La revisión anterior cubrió 1.072 acciones. En la beta 04 se han probado los personajes modificados, las C de 32 formas, los seis alientos y las colisiones. No cubren todas las combinaciones de evoluciones, un navegador real ni partidas cooperativas. En cooperativo conviene usar la misma versión en ambos equipos.

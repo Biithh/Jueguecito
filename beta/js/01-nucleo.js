@@ -71,25 +71,29 @@ function audio() {
 function T0() {}
 function unlockAudio() { const a = audio(); if (a && a.state !== 'running') { try { a.resume(); } catch (e) {} } }
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, unlockAudio, { capture: true });
-function tone(a, type, f0, f1, dur, vol, when, filterHz) {
+function tone(a, type, f0, f1, dur, vol, when, filterHz, attack=0) {
   const t = a.currentTime + (when || 0);
   const o = a.createOscillator(), g = a.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f0, t);
   if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-  g.gain.setValueAtTime(Math.max(0.00011, vol * OPT.vol / 70), t);
+  const peak=Math.max(0.00011, vol * OPT.vol / 70);
+  if(attack>0){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+Math.min(dur*.7,attack))}
+  else g.gain.setValueAtTime(peak,t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   let last = o;
   if (filterHz) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterHz; o.connect(f); last = f; }
   last.connect(g); g.connect(a.destination);
   o.start(t); o.stop(t + dur + 0.03);
 }
-function noiseBurst(a, dur, vol, type, freq, when) {
+function noiseBurst(a, dur, vol, type, freq, when, attack=0) {
   const t = a.currentTime + (when || 0);
   const s = a.createBufferSource(); s.buffer = SFX.noise; s.loop = true;
   const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq;
   const g = a.createGain();
-  g.gain.setValueAtTime(Math.max(0.00011, vol * OPT.vol / 70), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const peak=Math.max(0.00011, vol * OPT.vol / 70);
+  if(attack>0){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+Math.min(dur*.7,attack))}
+  else g.gain.setValueAtTime(peak,t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(a.destination);
   s.start(t); s.stop(t + dur + 0.03);
 }
@@ -184,6 +188,7 @@ function sfx(type, arg) {
   if (P && me && P !== me && PERSONAL_SFX.has(type)) return;   // los avisos personales del otro jugador no suenan aquí
   if (type === 'voice') { sayLine(arg); return; }   // frase mítica con voz sintetizada
   const a = audio(); if (!a) return;
+  if (typeof Escena!=='undefined' && Escena.sound(type,a,arg)) return;
   if (SFX_EXTRA[type]) { try { SFX_EXTRA[type](a); } catch (e) { } return; }
   try {
     const now = a.currentTime;

@@ -50,8 +50,8 @@ function guOrgaFx(Q, cx, cy, lay) {
   const st = Q._gu || (Q._gu = {}), on = Q.orga > 0, g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
   if (lay === 0) {
     if (on && !st.orga) {   // despertar: estrellas que caen hacia él, destello violeta y dorado, onda y grietas
-      st.orga = { t0: t }; rkGlow(Q.x, Q.y, 220, 0.5, GU_VIO); rkGlow(Q.x, Q.y, 120, 0.35, GU_GOLD); rkRing(Q.x, Q.y, 20, 320, 0.7, 12, GU_VIO, 8); rkRing(Q.x, Q.y, 10, 200, 0.5, 5, GU_GOLD, 0);
-      kjCracks(Q.x, Q.y, 40, 180, 12, 2.5, GU_VIO); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * rand(90, 160), Q.y + Math.sin(a) * rand(90, 160), 0.35, i % 2 ? GU_VIO : GU_GOLD); }
+      st.orga = { t0: t }; rkGlow(Q.x,Q.y,136,.39,GU_VIO);
+      rkRing(Q.x,Q.y,25,220,.49,6,GU_GOLD,0);
       for (let i = 0; i < 18; i++) rfx({ k: 'gustar', x: Q.x, y: Q.y, life: rand(0.8, 1.4), a: Math.random() * TAU, d0: rand(160, 260), in: true, s: rand(3, 6) });
     }
     if (!on && st.orga) { st.orga = null; rkGlow(Q.x, Q.y, 120, 0.4, GU_VIO); jkCloud(Q.x, Q.y, 50, 0.5); for (let i = 0; i < 10; i++) rfx({ k: 'gustar', x: Q.x, y: Q.y, life: rand(0.6, 1), a: Math.random() * TAU, d0: rand(20, 40), out: true, s: rand(3, 5) }); }

@@ -364,10 +364,14 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      round=game;events=[];impacts=[];last=new WeakMap();tracks=new WeakMap();remotes=new WeakMap()
    }
  }
+ const detalle={"recluta": "001", "escopetera": "112", "mago": "212", "kaiju": "012", "rockera": "122", "mono": "000", "sombra": "011", "tinta": "001", "centella": "001", "caballerito": "111", "espina": "010", "chef": "001", "forjadora": "011", "titan": "001", "jardinero": "001", "cazador": "000", "acechador": "001", "guerrero": "001", "prodigio": "010", "boxeador": "100", "explorador": "101", "shinobi": "011", "tronador": "000", "armadura": "001", "elastico": "000", "motosierra": "101", "cadena": "001", "escarcha": "112", "hechicero": "112", "mercenario": "001", "velocista": "000", "paladin": "000", "tahur": "012", "pilota": "002", "mancha": "001", "tirano": "011", "lobo": "100", "demonio": "212", "topo": "001", "paragon": "000", "aracnido": "001", "psiquico": "112", "embaucador": "001", "cibernetico": "101", "visor": "000", "triplet": "000", "cientifico": "101", "voltio": "000", "giro": "101", "saltarin": "001", "gloton": "000", "cazadora": "000", "segador": "101", "anima": "001", "infinito": "000", "respiro": "111", "capitan": "000", "verdugo": "001", "huesos": "001", "karateka": "001", "minero": "000", "taladro": "102", "caos": "112", "come": "001", "remolino": "001", "espartano": "000", "hermano": "000", "cazaespectros": "000", "coloso": "100", "conejo": "000", "aventurero": "001", "perrito": "000", "gema": "112", "arrendajo": "001", "mapache": "001", "omni": "000", "garras": "001", "rayo": "000", "esponja": "001", "verde": "001", "furia": "001", "sonrisa": "010", "aura": "222", "tusk": "011", "gyro": "112", "blaster": "001", "proyector": "001", "impostor": "001", "isaac": "000", "thanos": "001", "angel": "011", "medico": "001", "ingeniero": "000", "ritmo": "011", "escudera": "001", "bola": "000", "estrella": "001", "golem": "001", "mechakaiju": "100", "glacial": "112", "subaru": "101", "enten": "112", "claude": "112", "chatgpt": "112", "grok": "111", "gemini": "112", "copilot": "111", "perplexity": "111", "metaai": "112", "duo": "011", "vegeta": "100", "mecamaru": "000", "broly": "000", "balatro": "001", "madeline": "000", "miku": "112", "peacemaker": "110", "kai": "110", "cole": "110", "jay": "110", "zane": "000", "reyhielo": "102", "gunter": "000", "lich": "101", "tron": "000", "dio": "001", "josuke": "001", "doraemon": "101", "aang": "000", "frieren": "101", "gambito": "001", "shangchi": "000", "genji": "001", "joker": "101", "doom": "112", "mrbeast": "000", "bakugo": "101", "piccolo": "001", "deepseek": "112", "siri": "111", "alexa": "111", "gatobotas": "001", "medusa": "101", "anubis": "112", "alicia": "001", "wukong": "001", "zeus": "112", "orfeo": "112", "atlas_0": "101", "atlas_1": "112", "atlas_2": "112", "atlas_3": "011", "atlas_4": "112", "atlas_5": "001", "atlas_6": "001", "atlas_7": "111", "gohan": "000", "freezer": "011", "cell": "112", "trunks": "101", "buu": "001", "sasuke": "010", "kakashi": "011", "itachi": "001", "madara": "011", "zoro": "222", "sanji": "000", "ace": "112", "megumi": "001", "nobara": "001", "yuta": "110", "toji": "000", "maki": "000", "zenitsu": "000", "rengoku": "101", "inosuke": "101", "nezuko": "100", "todoroki": "011", "allmight": "000", "ichigo": "001", "levi": "000", "mikasa": "000", "saitama": "000", "genos": "001", "gon": "000", "killua": "100", "giorno": "010", "joseph": "010", "power": "001", "jinwoo": "001", "yor": "011", "fern": "010", "pantera": "100", "bruja": "112", "loki": "001", "venom": "000", "rocket": "000", "tormenta": "111", "magneto": "111", "ghostrider": "001", "moonknight": "001", "omniman": "000", "wonder": "001", "flash": "000", "aquaman": "111", "jokerdc": "101", "harley": "011", "cyborg": "101", "hanzo": "000", "widow": "000", "winston": "000", "kiriko": "101", "junkrat": "000", "jinx": "000", "vi": "000", "luigi": "000", "bowser": "000", "dk": "000", "pikachu": "101", "lucario": "000", "mewtwo": "101", "knuckles": "001", "tails": "000", "spyro": "001", "ratchet": "000", "jefemaestro": "000", "lara": "000", "geralt": "101", "dante": "000", "cloud": "101", "sefirot": "011", "chunli": "101", "raiden": "101", "ezio": "000", "yorha": "001", "jett": "001", "leon": "000", "freddy": "001", "papyrus": "001", "zagreus": "001", "marceline": "000", "patricio": "000", "homer": "001", "shrek": "001", "po": "000", "stitch": "001", "buzz": "000", "zuko": "101", "toph": "001", "korra": "100", "jack": "001", "bill": "012", "perry": "000", "gumball": "001", "yoda": "101", "mando": "000", "harry": "001", "gandalf": "101", "wick": "000", "terminator": "000", "neo": "101", "eleven": "001", "ghostface": "000", "kong": "000", "ghidorah": "000", "mothra": "112", "skibidi": "001", "nyan": "001"};
  function cast(q,s){
    if(!q?.c||!enabled()||q.dead)return;
+   if(q.c.id==='infinito'||(q.c.id==='kaiju'&&s===0)||(q.c.id==='sasuke'&&s===2))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=art.get(id)?.[s]||'';
+   const level=+(detalle[id]?.[s]??1);
+   if(!level||Escena.quiet(id,s))return;
    const p=palette(q,s);
    let score=k;
    if(id==='kaiju'&&s===2&&q.gz==='mv')score='EW';
@@ -378,7 +382,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    const life=id==="zoro"&&s===2?2.16:[.76,.68,1.43,.235][s];
    const r=[98,84,188,32][s]*(.94+seed(salt)*.16);
    if(events.length>=36)events.splice(max(0,events.findIndex(e=>e.s===3)),1);
-   events.push({q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
+   events.push({level,q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
  }
  function hit(q,e,d,crit){
    if(!enabled()||!q?.c||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
@@ -1157,15 +1161,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  function titanBreath(q,b,t){
    const c=b.shin?tinta.p:tinta.a,h=b.shin?tinta.h:tinta.i;
    at(q.x,q.y,b.ang);ctx.translate(b.eye||14,0);
-   if(b.phase==='charge'){
-     const v=sat(1-b.t/(b.total||1));
-     for(let j=0;j<(few?4:9);j++){
-       const k=frac(t*1.56+j*.27),R=21+(1-k)*88;
-       ribbon(j*2.4+t*3,R,1.17,4,c,v*sin(PI*k),-27);
-       oval(36*(1-k),0,R*.42,R,t*.54,c,2.2,v*k)
-     }
-     glow(0,0,44+v*52,c,.93);star(0,0,14+v*33,h,.98,-t*2)
-   }else if(b.len>1){
+   if(b.phase==='fire'&&b.len>1){
      const L=b.len,w=b.shin?13:33,o=sat(b.t*4);
      for(let j=0;j<(few?3:6);j++){
        const k=frac(t*1.8+j/6),x=L*k,r=w*(.6+sin(PI*k)*1.25);
@@ -1188,41 +1184,6 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    }
    ctx.restore()
  }
- function armor(q,t){
-   const o=sat((q.ktFM-q.ktFT)*3)*sat(q.ktFT*3),c=tinta.u;
-   at(q.x,q.y+4*sin(3*t),0);ctx.scale(.8+o*.2,.36+o*.64);
-   glow(0,-76,143,tinta.v,.6*o,203);
-   for(const side of [-1,1]){
-     ctx.save();ctx.scale(side,1);
-     function plate(points,alpha){
-       ctx.globalCompositeOperation='source-over';path(points);ctx.closePath();fill('#1d094d',o*alpha);
-       ctx.globalCompositeOperation='lighter';pen(c,6,.37*o);pen('#c99aff',1.45,.89*o)
-     }
-     plate([0,-156,26,-137,34,-112,30,-84,14,-73,0,-64,6,-89,0,-97],.84);
-     plate([0,-125,24,-132,60,-177,43,-122,10,-109],.77);
-     plate([8,-73,69,-115,124,-77,91,-78,119,-47,81,-55,74,-31,51,-70],.67);
-     plate([5,-103,26,-111,17,-100,8,-97],.97);glow(16,-104,21,tinta.m,o,8);ray(9,-101,-.34,19,3,white,o);
-     for(let j=0;j<4;j++){
-       const y=j*21-56,x=70-j*4+sin(t*3)*4;
-       ctx.beginPath();ctx.moveTo(13,y+15);ctx.quadraticCurveTo(x,y+21,x,y-13);ctx.quadraticCurveTo(x+15,y+20,17,y+25);ctx.closePath();
-       fill(c,.29*o);pen(tinta.p,5,.65*o);pen('#dec0ff',1.6,o)
-     }
-     for(let j=0;j<9;j++){
-       const k=frac(seed(j)+t*.71),x=54+j*7+sin(t*4+j)*6;
-       ray(x,32-140*k,-1.47,20+35*k,3,tinta.p,sin(k*PI)*o)
-     }
-     ctx.restore()
-   }
-   if(q.ktFT<1.45){
-     const v=sat((1.45-q.ktFT)*1.5);
-     ctx.rotate(q.angle);oval(24,0,97,145,0,c,8,v,-1.44,1.44);
-     path([37,-144,17-v*81,0,37,144]);pen(tinta.l,2.5,v);
-     ray(-64,0,0,229,9,tinta.p,v);ray(-64,0,0,229,2,white,v);star(165,0,43,tinta.l,v,0)
-   }
-   ctx.restore()
- }
-
-
  function gravityWell(z,t,o){
    const domain=z.kind==='void',r=z.r;
    if(r<5)return;
@@ -1257,9 +1218,9 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    let flames=false;
    for(const q of players) {
      if(q.dead||!q.c)continue;
-     if(q.c.id==='kaiju'&&q.breath&&Number.isFinite(q.breath.ang))titanBreath(q,q.breath,t);
+     if(q.c.id==='kaiju'&&gzOf(q)==='mv'&&q.breath&&!q.breath.blocked&&Number.isFinite(q.breath.ang))titanBreath(q,q.breath,t);
      if(q.c.id==='sasuke'){
-       if(q.ktF==='susanoo'&&q.ktFT>0)armor(q,t);
+
        flames=true
      }
    }
@@ -1327,7 +1288,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      const e=events[i],f=(game.t-e.t)/e.life;
      if(f>=1||f<-.03){events.splice(i,1);continue}
      if(f<0||abs(e.x-cx-VW/2)>VW/2+310||abs(e.y-cy-VH/2)>VH/2+420)continue;
-     const [c,h]=e.p,o=sat((1-f)*1.75),r=e.r;
+     const [c,h]=e.p,o=sat((1-f)*1.75)*(e.level===1?.71:1),r=e.r;
      at(e.x,e.y,0);
      if(e.s===3){
        ctx.save();ctx.rotate(e.a);ctx.translate(24,0);
@@ -1347,7 +1308,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        glow(0,0,r*1.12,h,o*max(0,.6-f*1.45),r*.096);
        for(let j=0;j<e.score.length;j++){
          const start=j*.078,t=(f-start)/(1-start);
-         if(t>0)motif(e.score[j],e,t,o*min(1,t*18)*(.52-j*.105))
+         if(t>0&&e.level===2)motif(e.score[j],e,t,o*min(1,t*18)*(.52-j*.105))
        }
        signature(e,f,o*.78);
        sparks(r*1.08,f,c,h,o*.87,few?8:big?34:15,e.salt)
@@ -1358,6 +1319,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    specials(cx,cy);
    for(const q of players){
      if(q.dead||!q.c)continue;
+     if(Escena.quiet(q.c.id,0)||Escena.mode(q)||detalle[q.c.id]?.[0]!=='2')continue;
      const b=q.breath,wind=q.anim&&(game.t-q.anim.s)/q.anim.d;
      const power=q.kiCharge?sat(q.kiCharge.t/3):q.spinCharge?sat(q.spinCharge.t/4):b&&b.phase!=='fire'?sat(1-b.t/(b.total||1)):q.chargeT>0?q.chargeT:q.anim&&wind>=0&&wind<q.anim.h?wind/q.anim.h:0;
      if(!(power>0))continue;
@@ -1399,6 +1361,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    ctx.restore()
  }
  function shot(b,x,y,a){
+   if(['shangchi','madeline','tronador','ghidorah'].includes(b.o?.c?.id||P?.c?.id))return;
    if(!enabled()||!P?.c||!Number.isFinite(a)||quota++>(few?58:145))return;
    const [main,h]=palette(P),c=valid(b.color)&&!/^#f{6}$/i.test(b.color)?b.color:main,r=min(25,max(3,b.r||4)),speed=hypot(b.vx,b.vy);
    if(!(speed>20))return;
@@ -1433,6 +1396,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  }
  const beams={red:'#ff2432',ink:'#5364ff',purple:'#aa45ff',pink:'#ff359b',gold:'#ffb719',yellow:'#ffce1d',blue:'#237aff',green:'#56f71c'};
  function beam(x,y,a,L,w,o,pal,id){
+   if(id==='kaiju'&&gzOf(P)!=='mv')return;
    if(!enabled()||!(L>5&&w>0&&o>0)||!Number.isFinite(a)||++light>(few?12:30))return;
    const c=beams[pal]||(valid(pal)?pal:'#339bff'),t=game.t,r=min(62,w)*.65+3,m=few?1:2;
    at(x,y,a);ctx.globalCompositeOperation='lighter';
@@ -1474,6 +1438,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    ctx.restore()
  }
  function zone(z,x,y,f){
+   if(['ghidorah','buzz'].includes(z.nvId)||z.art==='dragons')return;
    if(!enabled()||z.fx!=='nv'||!Number.isFinite(f)||f>=1)return;
    const pad=(z.r||0)+abs(z.len||0)+180;
    if(x < -pad||y < -pad||x>VW+pad||y>VH+pad)return;

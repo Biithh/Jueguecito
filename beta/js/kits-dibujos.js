@@ -118,12 +118,12 @@
   def({ id: 'buzz', name: 'Buzz Lightyear', role: 'dano', rare: 'epico', color: '#22c55e', body: '#f8fafc', hp: 130, speed: 250, dmg: 15, rate: 3.2, range: 640, weapon: 'Láser de muñeca',
     desc: 'Pasiva «Guardián del Espacio»: el láser de la muñeca marca a los enemigos (+25 % de daño 3 s). Si te quedas a 1 de vida, te vuelves a levantar una vez: «¡No soy un juguete!».',
     atk: { t: 'beam', c: '#ef4444', len: 640, w: 4, fx: { weak: 3 } },
-    ab: ['Alas', 7, 'Abres las alas con el clic y planeas hacia delante golpeando (80).', () => { dash(340, 80, { kb: 40 }, '#22c55e', 30); pop(P.x, P.y, '¡Clic!', '#22c55e'); }],
+    ab: ['Alas', 7, 'Despliegas las alas y planeas en la dirección elegida. El vuelo empuja e inflige 80 de daño.',()=>Escena.flight(P,false)],
     sec: ['Karate', 6, 'El golpe de kárate de Buzz: tajo con la mano (110, aturde).', () => cone(110, 1, 110, { stun: 0.8, kb: 30 })],
-    ult: ['¡Hasta el infinito y más allá!', 'Sales volando hacia arriba (intocable 2 s) y caes sobre los enemigos disparando el láser a todos (12 × 50) con una onda al aterrizar (180).', () => {
-      say('¡Hasta el infinito y más allá!', '#22c55e', 20); guard(2); P.stealth = Math.max(P.stealth || 0, 1.6);
-      rep(12, 0.12, () => { const e = near(P.x, P.y, 8, 600)[Math.floor(Math.random() * 8)]; if (e) { hurt(e, 50, { weak: 3 }); zone('beam', P.x, P.y, 3, 0.15, { a: angTo(e), len: Math.hypot(e.x - P.x, e.y - P.y), col: '#ef4444' }); } });
-      after(1.8, () => { const p = aimAt(300); P.x = p.x; P.y = p.y; blast(P.x, P.y, 200, 180, { kb: 60 }, '#22c55e'); game.shake = 12; }); }],
+    ult: ['¡Hasta el infinito y más allá!', 'Vuelas en la dirección elegida (intocable 2 s) y caes sobre los enemigos disparando el láser a todos (12 × 50) con una onda al aterrizar (180).', () => {
+      say('¡Hasta el infinito y más allá!', '#22c55e', 20); Escena.flight(P,true);
+      rep(12, 0.12, () => { const nearBuzz=near(P.x,P.y,8,600), e=nearBuzz[Math.floor(Math.random()*nearBuzz.length)]; if (e) { hurt(e, 50, { weak: 3 }); const f=P.flightBuzz, y=P.y-(f?64*Math.sin(Math.PI*f.t/f.d):0); zone('beam', P.x, y, 3, 0.15, { a: Math.atan2(e.y-y,e.x-P.x), len: Math.hypot(e.x - P.x, e.y - y), col: '#ef4444' }); } });
+       }],
     abEvo: ['Modo español', '¡Buzz baila! El vuelo deja 4 giros flamencos alrededor (40).', () => after(0.3, () => cone(120, TAU, 40, { kb: 30 }))],
     ultEvo: ['Comando Estelar', 'Al aterrizar llegan los marcianitos con su «¡Ooooh!» y te curan 40.', () => after(1.9, () => heal(40))],
     perks: [['bz1', 'Star Command', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['bz2', 'Casco', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }],
@@ -438,11 +438,11 @@
   def({ id: 'ghidorah', name: 'King Ghidorah', role: 'dano', rare: 'legendario', color: '#eab308', body: '#a16207', hp: 200, speed: 230, r: 20, dmg: 9, rate: 6, range: 520, weapon: 'Rayos de gravedad',
     desc: 'Pasiva «Tres cabezas»: Ichi, Ni y San disparan a la vez. Si te quedas sin vida, la cabeza de la izquierda vuelve a crecer una vez (te levantas con la mitad).',
     atk: { t: 'shot', o: { f: 'bolt', c: '#facc15', sp: 1300, r: 4, chain: 1 }, n: 3, cone: 0.4, snd: 'zap' },
-    ab: ['Rayos de gravedad', 7, 'Las tres cabezas lanzan sus rayos dorados en zigzag (3 × 100) que levantan a los enemigos.', () => { for (const da of [-0.3, 0, 0.3]) beam(P.angle + da, 520, 12, 100, { stun: 0.6, kb: 30 }, '#facc15', 0.5); sfx('beam'); }],
-    sec: ['Huracán de alas', 10, 'Bates las alas: tormenta de rayos alrededor 4 s (40/s y caen 6 rayos de 60).', () => { zone('storm', P.x, P.y, 240, 4, { follow: true, dps: 40, col: '#eab308' }); rep(6, 0.6, () => { const e = near(P.x, P.y, 4, 260)[Math.floor(Math.random() * 4)]; if (e) { bolt(e.x, e.y); hurt(e, 60, { stun: 0.4 }); } }); }],
+    ab: ['Rayos de gravedad', 7, 'Las tres cabezas lanzan sus rayos dorados en zigzag (3 × 100) que levantan a los enemigos.', () => { for (const da of [-0.3, 0, 0.3]) beam(P.angle + da, 520, 12, 100, { stun: 0.6, kb: 30 }, '#facc15', 0.5); sfx('trueno'); }],
+    sec: ['Huracán de alas', 10, 'Bates las alas: tormenta de rayos alrededor 4 s (40/s y caen 6 rayos de 60).', () => { zone('storm', P.x, P.y, 240, 4, { follow: true, dps: 40, col: '#eab308' }); rep(6, 0.6, () => { const targets=near(P.x,P.y,4,260),e=targets[Math.floor(Math.random()*targets.length)]; if (e) { bolt(e.x, e.y); hurt(e, 60, { stun: 0.4 }); } }); }],
     ult: ['El Rey de los Monstruos', 'Te elevas sobre la ciudad y conviertes la zona en tormenta 6 s: caen 18 rayos (70) y las tres cabezas disparan juntas al final (3 × 250).', () => {
       say('ギドラ', '#facc15', 26); zone('storm', P.x, P.y, 400, 6, { follow: true, col: '#eab308' });
-      rep(18, 0.3, () => { const e = near(P.x, P.y, 6, 500)[Math.floor(Math.random() * 6)]; if (e) { bolt(e.x, e.y); hurt(e, 70, { stun: 0.4 }); } });
+      rep(18, 0.3, () => { const targets=near(P.x,P.y,6,500),e=targets[Math.floor(Math.random()*targets.length)]; if (e) { bolt(e.x, e.y); hurt(e, 70, { stun: 0.4 }); } });
       after(6, () => { for (const da of [-0.4, 0, 0.4]) beam(P.angle + da, 760, 18, 250, { kb: 40 }, '#facc15', 0.6); game.shake = 18; }); }],
     abEvo: ['Ichi, Ni, San', 'Los rayos salen dos veces.', () => after(0.4, () => { for (const da of [-0.3, 0, 0.3]) beam(P.angle + da, 520, 10, 50, null, '#facc15', 0.4); })],
     ultEvo: ['Monster Zero', 'La tormenta te cura 8 por segundo.', () => { P.ghH = 6; }],

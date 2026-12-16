@@ -96,17 +96,7 @@ function animSkin(c) {
   return HAND_C[c.id] = col;
 }
 function animSuit(c) { const H = HEROES[c.id]; return (H && H.suit) || c.body || c.color; }
-function drawPalm(x, y, ang, sz, col) {   // mano abierta vista desde arriba
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  const dk = shadeColor(col, -0.45);
-  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(3, 4, sz * 1.1, sz * 0.95, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = col; ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1.4, sz * 0.12); ctx.lineJoin = 'round';
-  for (let k = 0; k < 4; k++) { const fy = -sz * 0.55 + k * sz * 0.37; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(sz * 0.2, fy - sz * 0.15, sz * (0.95 - Math.abs(k - 1.5) * 0.12), sz * 0.3, sz * 0.15); else ctx.rect(sz * 0.2, fy - sz * 0.15, sz * 0.9, sz * 0.3); ctx.fill(); ctx.stroke(); }
-  ctx.beginPath(); ctx.ellipse(-sz * 0.05, 0, sz * 0.62, sz * 0.7, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(sz * 0.1, sz * 0.75, sz * 0.42, sz * 0.18, 0.7, 0, TAU); ctx.fill(); ctx.stroke();   // pulgar
-  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(-sz * 0.2, -sz * 0.25, sz * 0.3, sz * 0.18, -0.4, 0, TAU); ctx.fill();
-  ctx.restore();
-}
+function drawPalm(x,y,ang,sz,col){Escena.fist(x,y,ang,sz*.92,col)}
 function animArm(x0, y0, x1, y1, w, suit, skin) {   // brazo: manga del traje y antebrazo
   ctx.lineCap = 'round'; const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = w + 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
@@ -142,6 +132,7 @@ function drawPan(len, head) { hrect(0, -3, len, 6, '#1f2937', '#000', 1, 2); hci
 function musicNote(x, y, s, col, a) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, s * 0.55, s * 0.4, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + s * 0.5, y); ctx.lineTo(x + s * 0.5, y - s * 1.6); ctx.quadraticCurveTo(x + s * 1.1, y - s * 1.2, x + s * 1.0, y - s * 0.7); ctx.stroke(); ctx.restore(); }
 // ---------- efectos de cada gesto: 'under' se pinta debajo del personaje y 'over' encima. Todo gira alrededor del momento del golpe (h).
 function drawAnimFx(Q, x, y, layer) {
+  if(['tronador','infinito','shangchi','madeline','buzz','allmight','ghidorah','hanzo'].includes(Q.c.id)||Q.anim?.k==='throw')return;
   const A = Q.anim; if (!A) return;
   const c = Q.c, p = animP(Q), h = A.h, F = animPh(p, h), a = Q.angle, r = c.r * VIS_SCALE * (Q.titan > 0 ? 2.1 : Q.lssj > 0 ? 1.4 : 1), col = c.color, skin = animSkin(c), suit = animSuit(c), t = game.t;
   const pre = F.pre, post = F.post, hit = F.hit;

@@ -246,10 +246,9 @@ function sgAir(Q, cx, cy) {   // hilos de energía de cada cristal a los hombros
     for (let m = 0; m < nm; m++) { const u = ((t * (chg ? 1.6 : 0.7) + m / nm + z.seed * 0.013) % 1), w = wob(u), X = x0 + dx * u + nx * w, Y = y0 + dy * u + ny * w, r = (chg ? 7 : 5) * (0.6 + 0.4 * Math.sin(u * Math.PI)); g.globalAlpha = k * 0.9; g.drawImage(rkGlowSpr(col), X - r, Y - r, r * 2, r * 2); g.drawImage(rkGlowSpr(SG_W), X - r * 0.3, Y - r * 0.3, r * 0.6, r * 0.6); }
   }
   g.restore();
-  if (Q.breath && Q.breath.phase === 'charge') {   // la boca junta energía dorada en espiral
+  if (Q.breath && Q.breath.phase === 'charge') {   // el resplandor se concentra entre los cristales
     const b = Q.breath, prog = 1 - b.t / b.total, K = gzK(Q), mx = Q.x + Math.cos(Q.angle) * 21 * K - cx, my = Q.y + Math.sin(Q.angle) * 21 * K - cy, r = (5 + prog * 14) * (1 + 0.12 * Math.sin(t * 40));
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 + prog * 0.6; g.drawImage(rkGlowSpr(SG_G), mx - r * 2, my - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(SG_W), mx - r * 0.5, my - r * 0.5, r, r);
-    g.strokeStyle = '#ffe9a8'; g.lineWidth = 1.4; for (let k = 0; k < 2; k++) { g.beginPath(); for (let i = 0; i <= 16; i++) { const u = i / 16, aa = t * 10 + k * Math.PI + u * 5, rr = r * 2.4 * (1 - u); i ? g.lineTo(mx + Math.cos(aa) * rr, my + Math.sin(aa) * rr) : g.moveTo(mx + Math.cos(aa) * rr, my + Math.sin(aa) * rr); } g.stroke(); }
     g.restore();
   }
   if (Q.sgFly > 0) sgCocoon(g, Q.x - cx, Q.y - cy, Q.angle, 1, t, 1 - Q.sgFly / SG_FLY_T);

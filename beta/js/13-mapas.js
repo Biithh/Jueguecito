@@ -1693,7 +1693,12 @@ function drawArena(cx, cy) {
   ctx.restore();
 }
 
-function drawZone(z, cx, cy) {
+function drawZone(z,cx,cy){
+  if(Escena.zone(z,cx,cy))return;
+  const hit=Escena.wallZone(z,cx,cy);
+  try{drawZoneContent(z,cx,cy)}finally{Escena.finish(hit,z.col||'#8bdfff')}
+}
+function drawZoneContent(z, cx, cy) {
   if(z.fx==='nv') Fulgor.zone(z,z.x-cx,z.y-cy,z.t/z.life);
   const x = z.x - cx, y = z.y - cy, f = z.t / z.life, fade = Math.min(1, (z.life - z.t) * 2);
   if (z.type === 'blaster' || z.type === 'snblast') { snBeamDraw(z, x, y); return; }   // Gaster Blaster: el rayo cruza la pantalla aunque la calavera esté fuera (103-sans.js)

@@ -53,7 +53,7 @@ function shootGun() {
   if (c.id === 'gloton') return glotonShot();
   if (c.id === 'cazaespectros') return protonBeam();
   if (c.id === 'miku') return mikuBeam();
-  if (c.id === 'gunter' && P.orga > 0) { if (P.fireCd > 0) return false; P.fireCd = 1 / (2.4 * P.rateMult); for (const k of [-1, 0, 1]) bulletOut(P.x, P.y - 40, P.angle + k * 0.18, 620, 34 * P.wDmg, { life: 1.3, r: 9, color: k ? '#facc15' : '#c084fc', knock: 10, style: 'ki', homing: 3, hitsLeft: 2 }); P.recoil = 1; stats.shots++; sfx('zap'); return true; }
+  if (c.id === 'gunter' && P.orga > 0) { if (P.fireCd > 0) return false; P.fireCd = 1 / (2.4 * P.rateMult); P.orgShot=game.t; for (const k of [-1, 0, 1]) bulletOut(P.x+Math.cos(P.angle)*3+k*13, P.y-62+Math.sin(game.t*2.7)*5+Math.sin(P.angle)*2+(k?-3:12), P.angle + k * 0.18, 620, 34 * P.wDmg, { life: 1.3, r: 9, color: k ? '#facc15' : '#c084fc', knock: 10, style: 'orgastar', homing: 3, hitsLeft: 2 }); P.recoil = 1; stats.shots++; sfx('astro'); return true; }
   if (c.id === 'tron' && P.cycle > 0) return false;   // en la moto no se dispara
   if (c.id === 'gema') return shieldThrow();
   if (c.id === 'sonrisa' && P.trueForm > 0) return monsterSwipe();
@@ -147,7 +147,7 @@ function throwBoomer() {
   }
   stats.shots++;
   P.recoil = 1;
-  sfx('boomer');
+  sfx(c.id==='tronador'?'martillo':c.id==='shangchi'?'anillos':'boomer');
   return true;
 }
 
@@ -223,58 +223,7 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
   return hitList;
 }
 
-function drawOrgalorg(x, y, t, Q) {   // ORGALORG: cuerpo dorado de escamas en forma de piña, cabeza blanca de tres ojos, cuernos y brazos larguísimos, flotando en un aura cósmica
-  const S = 1.25, fy = Math.sin(t * 1.6) * 4; y += fy;
-  const tent = Q.tent && Q.tent.t > 0 ? 1 - Q.tent.t / 0.3 : 0, reach = 1 + Math.sin(tent * Math.PI) * 0.6;
-  ctx.save();
-  // aura cósmica con estrellas
-  ctx.globalCompositeOperation = 'lighter';
-  const au = ctx.createRadialGradient(x, y - 30, 20, x, y - 30, 170); au.addColorStop(0, 'rgba(250,204,21,.22)'); au.addColorStop(0.5, 'rgba(52,211,153,.12)'); au.addColorStop(1, 'rgba(91,33,182,0)'); ctx.fillStyle = au; circle(x, y - 30, 170); ctx.fill();
-  for (let k = 0; k < 14; k++) { const a = t * 0.5 + k * TAU / 14, rr = 105 + (k % 3) * 22 + Math.sin(t * 2 + k) * 6, tw = 0.5 + 0.5 * Math.sin(t * 5 + k * 2); ctx.fillStyle = k % 2 ? `rgba(167,243,208,${tw})` : `rgba(253,230,138,${tw})`; circle(x + Math.cos(a) * rr, y - 30 + Math.sin(a) * rr * 0.75, 1.5 + tw * 1.5); ctx.fill(); }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x, y + 66 - fy, 60 - fy, 15, 0, 0, TAU); ctx.fill();   // sombra (se separa al flotar)
-  const gold = (x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#fde047'); g.addColorStop(0.45, '#eab308'); g.addColorStop(1, '#713f12'); return g; };
-  // brazos: hombro, codo y mano de tres garras, más gruesos cerca del cuerpo
-  const arm = (s2, ph) => {
-    const sw = Math.sin(t * 2.2 + ph) * 8, sx = x + s2 * 20 * S, sy = y - 30 * S, ex = sx + s2 * 52 * S * reach, ey = sy + 6 * S + sw, hx = ex + s2 * 8 * S, hy = ey + 60 * S * (0.9 + 0.1 * reach);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#2a1a04'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
-    ctx.strokeStyle = gold(sx, sy - 6, sx, sy + 6); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = gold(ex - 5, ey, ex + 5, ey); ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,251,235,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy - 3); ctx.lineTo(ex, ey - 3); ctx.stroke();   // brillo
-    hcirc(ex, ey, 6.5, '#ca8a04', '#2a1a04', 2);   // codo
-    hcirc(hx, hy, 6, '#eab308', '#2a1a04', 2);
-    for (const d of [-0.55, 0, 0.55]) { const cx2 = hx + Math.sin(d) * 13, cy2 = hy + Math.cos(d) * 14; ctx.strokeStyle = '#2a1a04'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + Math.sin(d) * 9, hy + 8, cx2, cy2); ctx.stroke(); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.2; ctx.stroke(); }
-  };
-  arm(-1, 0); arm(1, 1.7);
-  // cuerpo en forma de piña con volumen
-  const bw = 46 * S, bh = 78 * S, top = y - 18 * S;
-  const body = () => { ctx.beginPath(); ctx.moveTo(x - 10 * S, top); ctx.bezierCurveTo(x - bw * 0.8, top + bh * 0.3, x - bw * 1.08, top + bh * 0.85, x - bw * 0.68, top + bh); ctx.quadraticCurveTo(x, top + bh * 1.08, x + bw * 0.68, top + bh); ctx.bezierCurveTo(x + bw * 1.08, top + bh * 0.85, x + bw * 0.8, top + bh * 0.3, x + 10 * S, top); ctx.closePath(); };
-  body(); ctx.fillStyle = gold(x - bw, top, x + bw, top + bh); ctx.fill();
-  ctx.save(); body(); ctx.clip();
-  for (let row = 0; row < 8; row++) { const yy = top + 6 + row * bh / 7.5, n = 3 + row; for (let k = 0; k < n; k++) { const xx = x - (n - 1) * 6.4 * S + k * 12.8 * S + (row % 2 ? 6 : 0); ctx.fillStyle = 'rgba(113,63,18,.45)'; ctx.beginPath(); ctx.moveTo(xx - 7 * S, yy + 4); ctx.quadraticCurveTo(xx, yy + 16, xx + 7 * S, yy + 4); ctx.quadraticCurveTo(xx, yy + 9, xx - 7 * S, yy + 4); ctx.fill(); ctx.strokeStyle = 'rgba(254,240,138,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xx - 6 * S, yy + 3); ctx.quadraticCurveTo(xx, yy - 2, xx + 6 * S, yy + 3); ctx.stroke(); } }
-  const vg = ctx.createRadialGradient(x - bw * 0.35, top + bh * 0.35, 4, x, top + bh * 0.6, bw * 1.2); vg.addColorStop(0, 'rgba(255,255,255,.35)'); vg.addColorStop(0.4, 'rgba(255,255,255,0)'); vg.addColorStop(1, 'rgba(40,20,0,.55)'); ctx.fillStyle = vg; ctx.fillRect(x - bw * 1.2, top, bw * 2.4, bh * 1.2);   // luz y sombra
-  ctx.restore();
-  body(); ctx.strokeStyle = '#2a1a04'; ctx.lineWidth = 3; ctx.stroke();
-  // collar de placas bajo la cabeza
-  for (let k = -3; k <= 3; k++) hpoly([[x + k * 6 * S - 5, y - 24 * S], [x + k * 6 * S, y - 12 * S + Math.abs(k) * -1.5], [x + k * 6 * S + 5, y - 24 * S]], k % 2 ? '#a16207' : '#ca8a04', '#2a1a04', 1.5);
-  // cuernos ramificados
-  for (const s2 of [-1, 1]) {
-    const bx = x + s2 * 12 * S, by = y - 64 * S, tx = x + s2 * 34 * S, ty = y - 108 * S + Math.sin(t * 3 + s2) * 3;
-    const horn = (w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(x + s2 * 42 * S, y - 76 * S, tx, ty); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + s2 * 32 * S, y - 84 * S); ctx.lineTo(x + s2 * 48 * S, y - 94 * S); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + s2 * 34 * S, y - 96 * S); ctx.lineTo(x + s2 * 24 * S, y - 106 * S); ctx.stroke(); };
-    ctx.lineCap = 'round'; ctx.strokeStyle = '#2a1a04'; horn(9); ctx.strokeStyle = gold(bx, by, tx, ty); horn(5.5);
-  }
-  // cabeza blanca con volumen y tres ojos
-  const hy0 = y - 52 * S, hg = ctx.createRadialGradient(x - 8 * S, hy0 - 8 * S, 3, x, hy0, 26 * S); hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.6, '#f5f5f4'); hg.addColorStop(1, '#a8a29e');
-  ctx.fillStyle = hg; ctx.strokeStyle = '#2a1a04'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 22 * S, hy0 - 6 * S); ctx.quadraticCurveTo(x - 24 * S, hy0 + 12 * S, x, hy0 + 20 * S); ctx.quadraticCurveTo(x + 24 * S, hy0 + 12 * S, x + 22 * S, hy0 - 6 * S); ctx.quadraticCurveTo(x, hy0 - 26 * S, x - 22 * S, hy0 - 6 * S); ctx.fill(); ctx.stroke();
-  hpoly([[x - 3, hy0 - 18 * S], [x, hy0 - 30 * S], [x + 3, hy0 - 18 * S]], '#fafaf9', '#2a1a04', 1.5);
-  const glow = 0.5 + 0.5 * Math.sin(t * 4);
-  for (const [dx, dy, rx, ry] of [[-10, -3, 6.5, 8], [10, -3, 6.5, 8], [0, 9, 5, 6.5]]) {
-    ctx.fillStyle = '#050505'; ctx.beginPath(); ctx.ellipse(x + dx * S, hy0 + dy * S, rx * S, ry * S, 0, 0, TAU); ctx.fill();
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(52,211,153,${0.35 + 0.4 * glow})`; circle(x + dx * S, hy0 + dy * S + 1, rx * S * 0.45); ctx.fill(); ctx.restore();
-    ctx.fillStyle = '#fff'; circle(x + dx * S - 2, hy0 + dy * S - 3, 1.6); ctx.fill();
-  }
-  ctx.restore();
-}
+function drawOrgalorg(x,y,t,Q){Escena.orgalorg(Q,x,y,t)}
 function titanPunch() {   // puñetazo de titán: lento, enorme y hace temblar el suelo
   P.fireCd = 1 / (0.85 * P.rateMult); const R = 200 * P.reachMult;
   const hits = coneHit(R, 1.5, 130 * P.wDmg, 90, false); for (const e of hits) stun(e, 0.5);
@@ -417,6 +366,7 @@ function moveDir() {
   return { x: mx / l, y: my / l };
 }
 function useAbility() {
+  if(P?.flightBuzz)return;
   evoAbilityHook();
   if (P && P.c.id === 'mercenario' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }
   if (P && P.c.id === 'forjadora' && state === 'playing') { if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
@@ -443,7 +393,7 @@ function abilityBody() {
   const skd = skOf(P); if (skd && skd.ab) { skd.ab(); return; }   // skins (108-skins.js)
   if (id === 'reyhielo') { const t = H.aim(380), R = 150; for (const e of enemies) if (!e.dead && d2(e.x, e.y, t.x, t.y) < (R + e.r) ** 2) { const T = (e.type === 'jefe' ? 1.2 : 3) * (P.prisonLong || 1); e.frozen = T; stun(e, T); damageEnemy(e, 25 * P.wDmg); if (P.freezeHeal) heal(P.maxHp * 0.02); } rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.4, color: '#bae6fd' }); for (let k = 0; k < 6; k++) zones.push({ type: 'icespike', x: t.x + rand(-R, R) * 0.7, y: t.y + rand(-R, R) * 0.7, r: 40, t: 0, life: 1 }); sfx('frost'); }
   else if (id === 'gunter') {
-    if (P.orga > 0) { for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 500 * 500) { e.x += (P.x - e.x) * 0.75; e.y += (P.y - e.y) * 0.75; } later(0.25, () => H.nova(240, 120, '#facc15', 1.2)); rings.push({ x: P.x, y: P.y, r: 500, max: 0, t: 0, life: 0.3, color: '#facc15' }); H.say('Gravedad cósmica', '#fde047'); }
+    if (P.orga > 0) { P.orgGravity=game.t; for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 500 * 500) { e.x += (P.x - e.x) * 0.75; e.y += (P.y - e.y) * 0.75; } later(0.25, () => H.nova(240, 120, '#facc15', 1.2)); rings.push({ x: P.x, y: P.y, r: 500, max: 0, t: 0, life: 0.3, color: '#facc15' }); H.say('Gravedad cósmica', '#fde047'); }
     else { const x = P.x + Math.cos(P.angle) * 30, y = P.y + Math.sin(P.angle) * 30; zones.push({ type: 'egg', x, y, r: 12, t: 0, life: 0.7 }); later(0.7, () => { for (let k = 0; k < (P.kittens || 1); k++) spawnKitten(x + k * 18, y); burst(x, y, '#fef3c7', 10, 140, 3); sfx('pickup'); }); }
   }
   else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false, fx: 'greenfire' }); sfx('magic'); }
@@ -462,7 +412,7 @@ function abilityBody() {
       zones.push({ type: 'eng', kind: 'sentry', robot: true, lvl: 2, x: t.x, y: t.y, r: 18, t: 0, life: 12 * (P.robotLong || 1), cd: 0, ang: P.angle, rk: 0, mini: true }); }); }
   else if (id === 'broly') { H.charge(340 * (P.chargePow || 1), 70, '#4ade80', { onEnd: () => { H.nova(140, 40, '#4ade80', 1 + ((P.chargePow || 1) - 1) * 2.5); if (P.brolyBeam) brolyBeam(); } }); }
   else if (id === 'balatro') playHand(false);
-  else if (id === 'madeline') { const sx = P.x, sy = P.y; H.dash(220 * (P.dashPow || 1), 30 * (P.dashPow || 1), '#f9a8d4'); if (P.dashBoom) explosionAt(P.x, P.y, 40 * P.wDmg, 90, '#f9a8d4', true); mlDash(P, sx, sy);   // siluetas, destello y polvo (86-madeline.js)
+  else if (id === 'madeline') { const sx = P.x, sy = P.y; H.dash(220 * (P.dashPow || 1), 30 * (P.dashPow || 1), '#8cdcff'); if (P.dashBoom) explosionAt(P.x, P.y, 40 * P.wDmg, 90, '#f9a8d4', true); mlDash(P, sx, sy);   // siluetas, destello y polvo (86-madeline.js)
       if (P.dash2 && !P.dashSpare) { P.dashSpare = true; P.abCd = 0.15; } else P.dashSpare = false; }
   else if (id === 'miku') { const k = P.leekPow || 1; coneHit(160 * k, TAU, 45 * k * P.wDmg, 60, true).forEach(e => stun(e, 0.6));   // como H.nova, sin los aros genéricos: el puerro lo dibuja 57-miku.js
     zones.push({ type: 'leekspin', x: P.x, y: P.y, r: 160 * k, t: 0, life: 0.5, follow: true }); }

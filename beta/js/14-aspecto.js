@@ -790,7 +790,7 @@ Object.assign(HEROES, {
     top(g) { const r = g.r; hair(r, '#52525b', 1.25); hell(-r * 0.2, 0, r * 0.75, r * 0.32, 0, '#0b0d10'); hpoly([[r * 0.3, -r * 0.3], [r * 0.75, -r * 0.05], [r * 0.3, r * 0.15]], '#0b0d10'); hrect(-r * 0.9, -r * 1.02, r * 1.0, 3, '#111827'); hrect(-r * 0.9, r * 1.02 - 3, r * 1.0, 3, '#111827'); },
     face(g) { const r = g.r; heyes(r, g.o, '#14532d', 2, 0.58, 0.3); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.45); ctx.lineTo(r * 0.72, s2 * r * 0.5); ctx.stroke(); } } },
 });
-function fistColor(c) { const H = HEROES[c.hero || c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
+function fistColor(c) { if(c.id==='allmight')return '#ffd145'; const H = HEROES[c.hero || c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
 const r0 = g => g.r;
 function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
@@ -872,6 +872,13 @@ function volume(x, y, R, rim) {
 const VIS_SCALE = 1.2;   // los personajes se dibujan un poco más grandes de lo que mide su cuerpo real
 function drawAvatar(c, x, y, a, o) {
   o = o || {};
+  const sceneQ=o.big&&o.pl;
+  if(sceneQ){
+    if(c.id==='sasuke'&&Escena.mode(sceneQ)){Escena.susanoo(sceneQ,x,y);return}
+    if(c.id==='buzz'&&sceneQ.flightBuzz){y-=Escena.wings(sceneQ,x,y);a=sceneQ.flightBuzz.a}
+    o.scale=(o.scale||1)*Escena.size(c,sceneQ);
+    Escena.shape(sceneQ,x,y,a,false)
+  }
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
   if (big) {   // respira en reposo y se estira un poco al andar
@@ -884,6 +891,7 @@ function drawAvatar(c, x, y, a, o) {
    drawAvatarRaw(c,x,y,a,o);
    if(o.frontal)Retratos.finish(c,x,y,a,o)
   }
+  if(sceneQ)Escena.shape(sceneQ,x,y,a,true);
   if (big && !(o.pl && (o.pl.megaMech > 0))) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0.25, 1.75); ctx.stroke();   // luz de contorno de su color
@@ -1289,9 +1297,15 @@ function drawPlayer(cx, cy) {
   }
   let lit = 0, mouth = 0;
   if (P.breath) {
-    if (P.breath.phase === 'charge') { const prog = 1 - P.breath.t / P.breath.total; lit = Math.min(1, prog / 0.6); mouth = clamp((prog - 0.55) / 0.45, 0, 1); }
+    if (P.breath.phase === 'charge') { const prog = 1 - P.breath.t / P.breath.total; lit = Math.min(1, prog / 0.6); mouth = clamp((prog - 0.55) / 0.45, 0, 1);
+      if(c.id==='kaiju'){
+        const style=gzOf(P);
+        if(style==='mv'){lit=Math.min(1,prog/.91);mouth=clamp((prog-.92)/.08,0,1)}
+        if(style==='m1'){lit=Math.min(1,prog/.5);mouth=clamp((prog-.47)/.38,0,1)}
+      } }
     else { lit = 1; mouth = 1; }
   }
+  if(c.id==='kaiju'&&gzOf(P)==='earth')mouth=.19;
   const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0;
   const thrown = KitVistas.objeto(c.id) ? P.armaFuera>0 : c.kind==='boomer' && bullets.some(b=>b.boomer&&b.o===P);
   if (P.transform > 0) {   // aura dorada de la transformación
@@ -1328,19 +1342,30 @@ function drawPlayer(cx, cy) {
     drawAvatar(c, x, y - (1 - f) * 420, a, { t: game.t, mech: true });
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
-  const AB = animBody(P); drawAnimFx(P, x, y, 'under');
+  const AB = P.flightBuzz ? null : animBody(P); if(!P.flightBuzz)drawAnimFx(P, x, y, 'under');
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
   drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           titan:P.titan>0, tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   if (AB) ctx.restore();
+  if(c.id==='allmight'&&game.t-P.smashPrep<.8){
+    const f=clamp((game.t-P.smashPrep)/.8,0,1);
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);
+    for(const j of [-1,1])for(let i=0;i<5;i++){
+      const u=(f*2.1+i*.2)%1;
+      ctx.globalAlpha=f*Math.sin(u*Math.PI);ctx.beginPath();
+      ctx.moveTo(-26-51*(1-u),j*(5+i*6));ctx.lineTo(-16-27*(1-u),j*(5+i*5));
+      ctx.strokeStyle=['#ffe965','#f95837','#6bc6ff'][i%3];ctx.lineWidth=2.2;ctx.stroke()
+    }
+    ctx.restore()
+  }
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
   ctx.globalAlpha = 1;
   if (c.id === 'cazador' || c.id === 'acechador') ytDraw(P, x, y, a);   // camuflaje, sombra y mira (120-cazadores.js)
-  drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
+  if(!P.flightBuzz)drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
   drawBeamHands(P, x, y);
-  if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
+  if (!P.flightBuzz && (P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     ctx.strokeStyle = P.dash ? (P.c.id === 'escopetera' ? '#fdba74' : P.c.color) : '#60a5fa'; ctx.lineWidth = 3;
     ctx.globalAlpha = P.shield > 0 && P.shield < 1.5 && Math.floor(P.shield * 8) % 2 ? 0.3 : 0.9;
     circle(x, y, P.r + 9); ctx.stroke(); ctx.globalAlpha = 1;
@@ -1371,17 +1396,7 @@ function drawGem(g, cx, cy) {
   ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.35, y - s * 0.2); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
 }
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
-function drawFist(x, y, ang, sz, col) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(2, 3, sz * 1.05, sz * 0.95, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = col; ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1.5, sz * 0.13);
-  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-sz * 0.9, -sz * 0.8, sz * 1.5, sz * 1.6, sz * 0.4); else ctx.rect(-sz * 0.9, -sz * 0.8, sz * 1.5, sz * 1.6); ctx.fill(); ctx.stroke();
-  for (let k = 0; k < 4; k++) { const ky = -sz * 0.6 + k * sz * 0.4; ctx.beginPath(); ctx.ellipse(sz * 0.6, ky, sz * 0.32, sz * 0.21, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
-  ctx.beginPath(); ctx.ellipse(-sz * 0.05, sz * 0.8, sz * 0.5, sz * 0.24, 0.3, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = lt; ctx.globalAlpha *= 0.6; ctx.beginPath(); ctx.ellipse(-sz * 0.3, -sz * 0.35, sz * 0.35, sz * 0.18, -0.4, 0, TAU); ctx.fill();
-  ctx.restore();
-}
+function drawFist(x,y,ang,sz,col){Escena.fist(x,y,ang,sz,col)}
 function impactStar(x, y, R, a) {
   ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.beginPath();
   for (let k = 0; k < 16; k++) { const aa = k * TAU / 16, rr = k % 2 ? R * 0.45 : R; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -1553,7 +1568,8 @@ function drawWeapFx(fx, s, x, y, f) {
   return false;
 }
 function drawSlash(s, cx, cy) {
-  Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
+  if(Escena.isPunch(s)){Escena.jab(s,s.x-cx,s.y-cy);return}
+  if(s.style!=='punch')Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
   Tecnicas.slash(s,x,y,f);
@@ -1743,6 +1759,10 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
+  if(b.style==='orgastar'){Escena.comet(x,y,a,b.color,b.r);return}
+  if((b.o||P)?.c.id==='ghidorah'&&b.style==='nvbolt'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI);Escena.thunder(71,6,game.t+x*.001,.64);ctx.restore();return
+  }
   Fulgor.shot(b,x,y,a);
   if(Tecnicas.shot(b,x,y,a))return;
   if(b.frost&&!Taller.original){
@@ -2476,7 +2496,7 @@ function render() {
   ctx.globalAlpha = 1;
   for (const b of bolts) {
     const al = Math.max(0, 1 - b.t / b.life);
-    const layers = b.red ? [[9, 'rgba(239,68,68,' + al * 0.6 + ')'], [3, 'rgba(254,226,226,' + al + ')']] : b.needle ? [[6, 'rgba(239,68,68,' + al * 0.45 + ')'], [2, 'rgba(255,255,255,' + al + ')']]
+    const layers=b.gold?[[13,'rgba(250,158,5,'+al*.39+')'],[5,'rgba(255,215,16,'+al+')'],[1.8,'rgba(255,255,194,'+al+')']]:b.red ? [[9, 'rgba(239,68,68,' + al * 0.6 + ')'], [3, 'rgba(254,226,226,' + al + ')']] : b.needle ? [[6, 'rgba(239,68,68,' + al * 0.45 + ')'], [2, 'rgba(255,255,255,' + al + ')']]
       : b.dark ? [[8, 'rgba(220,38,38,' + al * 0.7 + ')'], [3.5, 'rgba(0,0,0,' + al + ')']]
       : [[11, 'rgba(147,197,253,' + al * 0.45 + ')'], [3.5, 'rgba(255,255,255,' + al + ')']];
     for (const [w, col] of layers) {
@@ -2655,13 +2675,16 @@ function drawPlayerUnder(cx, cy) {
     const b = P.breath, w = beamWidthNow() * (b.wide || 1);
     const fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
     const pal = b.pal || (P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'blue');
-    if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)
+    const off=b.eye||14,wall=Escena.contact(P.x+Math.cos(b.ang)*off,P.y+Math.sin(b.ang)*off,b.ang,b.len,w,cx,cy);
+    const variant=P.c.id==='kaiju'&&!b.sk&&!b.twin&&gzOf(P)!=='mv';
+    if(variant)Escena.breath(P,b,cx,cy,w,fade);
+    else if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)
     else if (P.c.id === 'kaiju' && b.shin) gzShinBeam(P, b, cx, cy, fade);   // Shin: rayo fino y limpio (84-godzilla.js)
     else if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
-    if (P.c.id === 'kaiju' && !b.twin && !b.shin) kjBeamFx(P, b, cx, cy, w, fade, pal);
-    if (P.c.id === 'kaiju' && !b.twin && !b.shin) gzBeamFx(P, b, cx, cy, w, fade);   // rayo propio de cada Godzilla (84-godzilla.js)
+    if (P.c.id === 'kaiju' && !b.twin && !b.shin && gzOf(P)==='mv') kjBeamFx(P, b, cx, cy, w, fade, pal);
+    if (P.c.id === 'kaiju' && !b.twin && !b.shin && !variant) gzBeamFx(P, b, cx, cy, w, fade);   // rayo propio de cada Godzilla (84-godzilla.js)
     if (P.c.id === 'mechakaiju' && !b.twin && !b.sk) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
@@ -2670,6 +2693,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'broly' && !b.twin) blBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'armadura' && !b.twin && !b.sk) irBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'vegeta' && !b.twin) vgBeamFx(P, b, cx, cy, w, fade);
+    Escena.finish(wall,({blue:'#56cfff',red:'#ff4d2e',purple:'#b971ff',green:'#56ff64',gold:'#ffd555',pink:'#ff51a5'})[pal]||'#7edfff');
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret && P.c.id === 'forjadora') glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)
@@ -3255,7 +3279,13 @@ function drawUltBar() {
     ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.strokeText(t2, x + w / 2, sy + 17); ctx.fillStyle = '#fff'; ctx.fillText(t2, x + w / 2, sy + 17);
   }
   if (c.id === 'paragon') { const sy = y - 30, f = P.secCd > 0 ? 1 - P.secCd / (8 * (P.cdMult || 1)) : 1; panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#bae6fd' : 'rgba(186,230,253,.45)', '#0b0e12'); const t2 = f >= 1 ? 'C · Aliento helado' : `C · Aliento helado · ${Math.ceil(P.secCd)} s`; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.strokeText(t2, x + w / 2, sy + 17); ctx.fillStyle = '#fff'; ctx.fillText(t2, x + w / 2, sy + 17); }
-  if (P.evoSec && EVO[c.id] && EVO[c.id].sec && c.id !== 'paragon') {   // segunda habilidad (tecla C)
+  const currentForm=Escena.mode(P);
+  if(currentForm){
+    const sy=y-30,left=Escena.cd(P),f=1-left/(currentForm.cd*(P.cdMult||1));
+    panel(x,sy,w,26);bar(x+4,sy+4,w-8,18,f,currentForm.color,'#0b0e12');
+    const label='C · '+currentForm.name+(left>0?' · '+Math.ceil(left)+' s':'');
+    ctx.font='bold 12px Segoe UI, sans-serif';ctx.strokeText(label,x+w/2,sy+17,w-10);ctx.fillStyle='#fff';ctx.fillText(label,x+w/2,sy+17,w-10)
+  }else if (P.evoSec && EVO[c.id] && EVO[c.id].sec && c.id !== 'paragon') {   // segunda habilidad (tecla C)
     const ev = EVO[c.id], sy = y - 30, cd = ev.sec[1] * P.cdMult, f = P.secCd > 0 ? 1 - P.secCd / cd : 1;
     panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#c084fc' : 'rgba(192,132,252,.45)', '#0b0e12');
     const t2 = f >= 1 ? `C · ${ev.sec[0]}` : `C · ${ev.sec[0]} · ${Math.ceil(P.secCd)} s`;

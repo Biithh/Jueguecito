@@ -13,6 +13,7 @@ function ultCutName() {   // «Rotación dorada / infinita» → la que toca (Jo
 }
 function ultLocked(Q) { return !!(Q && Q.ultLockT && game && game.t < Q.ultLockT); }
 function useUlt() {
+  if(P?.flightBuzz)return;
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya
   if (P.c.id === 'boxeador' && P.curse > 0 && !P.domainUsed) { Fulgor.cast(P,2); Pulsos.cast(P,1); P.domainUsed = true; openDomain('shrine', 8); return; }   // forma maldita: segunda Q = dominio
@@ -38,7 +39,7 @@ function useUlt() {
   if (P.ultExtra && ULT_EXTRA[id]) ULT_EXTRA[id][2]();
   { const skd = skOf(P); if (skd && skd.ult) { skd.ult(); return; } }   // skins (108-skins.js)
   if (id === 'reyhielo') { castIceRage(); return; }   // Tormenta de Rabia Helada (js/22-reyhielo.js)
-  if (id === 'gunter') { P.orga = 12 + (P.orgaLong || 0); game.shake = 18; game.flash = 0.35; explosionAt(P.x, P.y, 120 * P.wDmg, 220, '#34d399'); if (P.orgaStun) for (const e of enemies) if (!e.dead && onScreen(e, 0)) stun(e, 3); H.say('ORGALORG', '#34d399'); return; }
+  if (id === 'gunter') { P.orga = 12 + (P.orgaLong || 0); P.orgBirth=game.t; P.orgT=.55; game.shake = 12; game.flash = .16; explosionAt(P.x, P.y, 120 * P.wDmg, 220, '#34d399'); if (P.orgaStun) for (const e of enemies) if (!e.dead && onScreen(e, 0)) stun(e, 3); H.say('ORGALORG', '#34d399'); return; }
   if (id === 'lich') { lichBomb(); return; }   // la Bomba del Champiñón (30-lich.js)
   if (id === 'tron') { P.cycle = 9 + (P.cycleLong || 0); P.cycT = 0; H.say('¡Moto de luz!', '#22d3ee'); sfx('dash'); return; }
   if (id === 'dio') { const L = 5 + (P.zaLong || 0); P.tstop = L; P.za = L; game.flash = 0.4; zones.push({ type: 'zawave', x: P.x, y: P.y, r: 10, t: 0, life: 0.9, follow: true }); const t = H.aim(350); H.say('¡ZA WARUDO!', '#fde047');
@@ -560,7 +561,7 @@ function updateAbilities(dt) {
     const b = P.breath;
     b.t -= dt;
     if (b.phase === 'charge') {
-      if (!b.chargeSnd) { b.chargeSnd = true; sfx('charge', b.t); }
+      if (!b.chargeSnd && P.c.id!=='kaiju') { b.chargeSnd = true; sfx('charge', b.t); }
       b.ang = P.angle;
       const prog = 1 - b.t / b.total;
       if (prog > 0.55 && P.c.id !== 'kaiju') {        // la boca absorbe energía (cada Godzilla lo hace a su manera en 84-godzilla.js)
@@ -582,10 +583,11 @@ function updateAbilities(dt) {
         game.shake = 9;
       }
     } else {
-      b.len = Math.min(b.maxLen || 950, b.len + dt * (b.maxLen ? 7000 : 4000));
-      b.len = rayClip(P.x + Math.cos(b.ang) * (b.eye || 14), P.y + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len);
-      const turn = 1.4 * dt;
-      if (!b.fixed) b.ang += clamp(angDiff(P.angle, b.ang), -turn, turn);
+      if(!b.boomed){const turn = 1.4 * dt;       if (!b.fixed) b.ang += clamp(angDiff(P.angle, b.ang), -turn, turn);}
+      const fullLength=Math.min(b.maxLen||950,b.len+dt*(b.maxLen?7000:4000));
+      const endLen=rayClip(P.x+Math.cos(b.ang)*(b.eye||14),P.y+Math.sin(b.ang)*(b.eye||14),b.ang,fullLength);
+      b.blocked=endLen<fullLength;
+      b.len=b.boomed?Math.min(b.len,endLen):endLen;
       if (P.tailBeam || b.tail) {
         const n = nearestEnemy(P.x, P.y, 900);
         if (n) b.tailAng += clamp(angDiff(Math.atan2(n.y - P.y, n.x - P.x), b.tailAng), -4 * dt, 4 * dt);
@@ -595,7 +597,7 @@ function updateAbilities(dt) {
         b.tick = 0.15;
         const w = beamWidthNow() * (b.fixed ? 0.8 + b.mult * 0.3 : 1) * (b.wide || 1), dmg = beamDpsNow() * 0.15 * (b.mult || 1);
         beamDamage(P.x + Math.cos(b.ang) * (b.eye || 14), P.y + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, dmg, true);
-        if (P.tailBeam || b.tail) { const tip = kaijuTailTip(); beamDamage(tip.x, tip.y, b.tailAng, b.len * 0.8, w * 0.6, dmg * 0.6, true); }
+        if (P.tailBeam || b.tail) { const tip = kaijuTailTip(); beamDamage(tip.x, tip.y, b.tailAng, b.shin?rayClip(tip.x,tip.y,b.tailAng,b.len*.8):b.len*.8, w * 0.6, dmg * 0.6, true); }
       }
       game.shake = Math.max(game.shake, 3);
       if (b.t <= 0) P.breath = null;

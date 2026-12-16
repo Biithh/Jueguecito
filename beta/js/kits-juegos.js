@@ -12,10 +12,9 @@
     atk: { t: 'shot', o: { f: 'arrow', c: '#60a5fa', sp: 1300, r: 5, pierce: 2, life: 0.8, z: (b, e) => { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d > 300) hurt(e, P.c.dmg * Math.min(0.5, (d - 300) / 800)); } }, snd: 'dart' },
     ab: ['Flecha sónica', 8, 'Una flecha que se clava y revela a todos los de alrededor 6 s: reciben un 25 % más.', () => shot(P.angle, { f: 'arrow', d: 40, c: '#93c5fd', sp: 1200, r: 6, z: (b, e) => { for (const f of foes(e.x, e.y, 220)) f.nvWeak = game.t + 6; zone('mark', e.x, e.y, 220, 1, { col: '#60a5fa' }); } })],
     sec: ['Ráfaga de tormenta', 10, 'Disparas 5 flechas seguidas a toda velocidad (26 cada una).', () => rep(5, 0.12, () => shot(P.angle + rand(-0.04, 0.04), { f: 'arrow', d: 26, c: '#bae6fd', sp: 1400, r: 5, pierce: 2 }))],
-    ult: ['¡Ryū ga waga teki wo kurau!', 'Disparas una flecha que suelta dos dragones espirituales azules que avanzan atravesándolo todo (80/s durante 3 s).', () => {
-      say('竜が我が敵を喰らう!', '#60a5fa', 22); const a = P.angle; zone('field', P.x + Math.cos(a) * 60, P.y + Math.sin(a) * 60, 90, 3.2, { vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, dps: 80, art: 'dragons', a, col: '#60a5fa' }); }],
+    ult: ['¡Ryū ga waga teki wo kurau!', 'Tensas el arco 0,88 s y sueltas dos dragones que se entrelazan y dañan a todo el que atraviesa su estela (80/s).', () => {say('竜が我が敵を喰らう!', '#60a5fa', 22); Escena.launch()}],
     abEvo: ['Flecha dispersa', 'La flecha sónica se parte en 6 flechas que rebotan (30).', () => ringShots(6, { f: 'arrow', d: 30, c: '#93c5fd', r: 5, sp: 900, bounce: 2 })],
-    ultEvo: ['Clan Shimada', 'Sale un segundo par de dragones un poco después.', () => { const a = P.angle; after(0.6, () => zone('field', P.x, P.y, 80, 3, { vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, dps: 60, art: 'dragons', a, col: '#93c5fd' })); }],
+    ultEvo: ['Clan Shimada', 'Sale un segundo par de dragones un poco después.', () => Escena.launch(true)],
     perks: [['hz1', 'Arco Storm Bow', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['hz2', 'Trepar', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }],
       ['hz3', 'Flecha de cabeza', '+12 % de crítico.', 2, () => { P.critChance += 0.12; }], ['hz4', 'Tensión', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }]],
     leg: ['Hermano de Genji', 'Las flechas atraviesan a 3 más.', () => { P.pierce += 3; }], anims: ['throw', 'throw', 'power'] });

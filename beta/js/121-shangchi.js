@@ -107,7 +107,7 @@ function sqWhip() {
   }
   if (P.sqWhipEvo) later(SQ_WHIP_T * 0.5, () => withPlayer(Q, () => { kfx({ k: 'sqarc', x: P.x, y: P.y, a: a0, L, arc, life: 1.2 }); }));
   kfx({ k: 'sqarc', x: P.x, y: P.y, a: a0, L, arc, life: 1.1 });
-  game.shake = Math.max(game.shake, 6); sfx('swing'); later(0.12, () => sfx('punch'));
+  game.shake = Math.max(game.shake, 6); sfx('anillos');
 }
 
 // ---------------------------------------------------------------- Barrera de anillos (C)

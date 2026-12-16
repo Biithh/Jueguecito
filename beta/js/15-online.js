@@ -365,7 +365,7 @@ function netSnapshot(g, F) {
   // los enemigos más cercanos al invitado (como mucho 220)
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
-  const moving = z => z.nvAnchor || z.follow || z.vx || z.type === 'tornado';
+  const moving = z => z.dragonSpeed || z.nvAnchor || z.follow || z.vx || z.type === 'tornado';
   function zonaDelta(z) {
     const guiada=z.fx==='nv' && (z.seek || z.orbit || z.follow2 || z.vy || z.k==='pet');
     if(!guiada && !moving(z) && !z.shell && !z.block)return z._id;

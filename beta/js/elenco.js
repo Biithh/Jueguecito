@@ -160,18 +160,24 @@ const NV = (() => {
   function basic(s) {
     return function () {
       if (P.fireCd > 0) return false;
+      const giant=P.c.id==='sasuke'&&P.ktF==='susanoo'&&P.ktFT>0;
+      if(giant&&P.ktFT<.6)return false;
       const rate = P.c.fireRate * P.rateMult * (P.bRate > 0 ? 1.35 : 1);
       P.fireCd = 1 / rate; P.recoil = 1; stats.shots++;
       P.nvN = ((P.nvN || 0) + 1) % (s.combo || 3);
       const fin = P.nvN === 0 && s.combo, d = P.c.dmg * (fin ? (s.finMul || 1.8) : 1), a = P.angle + (s.spread ? rand(-s.spread, s.spread) : 0);
+      if(giant){
+        P.swing=-(P.swing||1);
+        return Escena.bladeAttack(P,false,d,s.on,fin)
+      }
       if (s.t === 'melee') {
         const R = (s.reach || 90) * (P.reachMult || 1) * (fin ? 1.25 : 1), arc = s.arc || 1.6;
         P.swing = -(P.swing || 1);
-        slashes.push({ x: P.x, y: P.y, ang: a, arc, range: R, t: 0, life: s.life || 0.2, style: 'nv', nvId:P.c.id, look: s.look || 'cut', col: s.c || col(), c2: s.c2 || '#fff', flip: P.swing, follow: true, fin: !!fin });
+        slashes.push({ x: P.x, y: P.y, ang: a, arc, range: R, t: 0, life: s.life || 0.2, style: P.c.id==='allmight'?'punch':'nv', nvId:P.c.id, look: s.look || 'cut', col: s.c || col(), c2: s.c2 || '#fff', flip: P.swing, follow: true, fin: !!fin });
         const hit = cone(R, arc, d, fin && s.finFx ? s.finFx : s.fx);
         if (hit.length && fxOn()) { const e = hit[0]; skImpact(e.x, e.y, fin ? 1 : 0.6, rgb(s.c || col()), fin ? 3 : 1); }
         if (s.on) s.on(hit, fin);
-        sfx(s.snd || 'sword');
+        sfx(s.snd || (s.look==='punch'?'puño':'sword'));
       } else if (s.t === 'beam') {
         beam(a, s.len || 420, s.w || 8, d, s.fx, s.c, 0.16);
         if (s.on) s.on(null, fin); sfx(s.snd || 'zap');
@@ -326,7 +332,7 @@ const NV = (() => {
       KitVistas.impacto(e,b.kv,b.color);
       if (b.nvfx) status(e, b.nvfx, b.dmg / Math.max(P.wDmg, 0.01));
       if (b.nvboom) KitVistas.contexto(b.kv||"",blast,[b.x, b.y, b.nvboom, b.nvbd || b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx, b.color, true]);
-      if (b.nvchain > 0) { let from = e; const skip = [e].concat(b.hit || []); for (let k = 0; k < b.nvchain; k++) { const nx = nearestEnemy(from.x, from.y, 260, skip); if (!nx) break; skip.push(nx); bolts.push({ pts: jagged(from.x, from.y, nx.x, nx.y, 6), t: 0, life: 0.2 }); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); from = nx; } }
+      if (b.nvchain > 0) { let from = e; const skip = [e].concat(b.hit || []); for (let k = 0; k < b.nvchain; k++) { const nx = nearestEnemy(from.x, from.y, 260, skip); if (!nx) break; skip.push(nx); bolts.push({gold:(b.o||P).c.id==='ghidorah',pts:jagged(from.x,from.y,nx.x,nx.y,6),t:0,life:.2}); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); from = nx; } }
       if (b.nvz) b.nvz(b, e);
       if (fxOn()) { skImpact(b.x,b.y,.6,rgb(b.color),0); }
     },
