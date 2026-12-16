@@ -1497,8 +1497,17 @@ function drawAmbientAir(cx, cy) {
     if (B === 'bosque') {
       for (let k = 0; k < 2; k++) {   // mariposas
         const ax = x + r() * 500, ay = y + r() * 500, ph = r() * 9, col = ['#f9a8d4', '#fde047', '#93c5fd', '#fdba74'][Math.floor(r() * 4)];
-        const px = ax + Math.sin(t * 0.7 + ph) * 60, py = ay + Math.sin(t * 1.1 + ph * 2) * 40, fl = Math.abs(Math.sin(t * 16 + ph)) * 5 + 1;
-        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(px - 3, py, fl, 4, 0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(px + 3, py, fl, 4, -0.4, 0, TAU); ctx.fill();
+        const px = ax + Math.sin(t * 0.7 + ph) * 60, py = ay + Math.sin(t * 1.1 + ph * 2) * 40, fl = 0.25 + 0.75 * Math.abs(Math.sin(t * 16 + ph));
+        // vista desde arriba: cuerpo oscuro hacia donde vuela, 4 alas que aletean y antenas (antes eran 2 manchas que parecían una mano)
+        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(Math.cos(t * 1.1 + ph * 2) * 44, Math.cos(t * 0.7 + ph) * 42));
+        ctx.fillStyle = col; ctx.strokeStyle = 'rgba(40,24,20,.55)'; ctx.lineWidth = 0.8;
+        for (const s of [-1, 1]) {
+          ctx.beginPath(); ctx.ellipse(0.8, s * 3.4 * fl, 3.2, 3.4 * fl, s * 0.5, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(-2.2, s * 2.3 * fl, 2.1, 2.4 * fl, -s * 0.5, 0, TAU); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#2b1d16'; ctx.beginPath(); ctx.ellipse(0, 0, 4, 1.1, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#2b1d16'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(3.4, -0.4); ctx.lineTo(6, -2); ctx.moveTo(3.4, 0.4); ctx.lineTo(6, 2); ctx.stroke();
+        ctx.restore();
       }
       for (let k = 0; k < 3; k++) {   // hojas cayendo
         const ax = x + r() * 500, ph = r() * 20, py = y + ((t * 30 + ph * 40) % 500), px = ax + Math.sin(t + ph) * 30;
