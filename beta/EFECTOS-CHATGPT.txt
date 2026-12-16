@@ -1,65 +1,84 @@
-ENCARGO PARA CHATGPT — Efectos de los 112 personajes del Elenco (beta de Asedio)
+ENCARGO PARA CHATGPT — Animaciones y efectos de los 112 personajes del Elenco (beta de Asedio)
+(2.ª versión, 16-12-2026: los kits se han rehecho desde cero)
 
-LO QUE PASA
-Las fichas y caras de los 112 personajes del Elenco ya están muy bien (las hiciste tú en elenco-caras.js).
-Pero sus ATAQUES, HABILIDADES, C y ULTIS se ven cutres: casi todo se dibuja con el mismo motor genérico
-(círculos planos, rectángulos de color, aros que crecen), así que un Kamehameha, un Rasengan y un tajo de
-Zoro se parecen demasiado. Hay que darles a TODOS efectos visuales propios y espectaculares.
+QUÉ HA CAMBIADO DESDE LA ÚLTIMA VEZ
+Los ataques, habilidades, C, ultis, mejoras, evoluciones y legendarias de los 112 personajes del Elenco se han
+REHECHO DESDE CERO con técnicas y mecánicas de su serie (barras propias, transformaciones, marcas, vidas extra…).
+Las técnicas que pusiste en la tanda anterior ya NO están: no las vuelvas a poner.
+- Los kits nuevos están en beta/js/kits-anime.js, kits-heroes.js, kits-juegos.js y kits-dibujos.js.
+- beta/js/kits.js es el ayudante KT (barra propia P.ktM, formas P.ktF, marcas en los mobs, onKill, onHurt,
+  vida extra, timeStop, grab, hop, pet, bolt) y amplía NV.def.
+- Los archivos viejos elenco-anime.js, elenco-heroes.js, elenco-juegos.js y elenco-dibujos.js ya no se cargan
+  (no vienen en el zip). No los recuperes.
+- Tus fichas y caras (elenco-caras.js) y tu motor de dibujo (elenco.js: SKZ.nv, slashes 'nv', AIB nv…, NV.art,
+  NV.steps, NV.attach) se quedan. Al usuario le encantan las fichas.
 
-DÓNDE ESTÁ CADA COSA
-- beta/js/elenco.js  → motor común NV. Ahí está el dibujo genérico que hay que mejorar:
-    · drawZ (zonas: field, dome, vortex, sigil, mark, beam, trail, wall, storm, pet)  → SKZ.nv
-    · slash (tajos y puñetazos, slashes con style 'nv' y look: punch, kick, heavy, fire, elec, water, dark…)
-    · shapes + AIB['nv'+forma] (dibujo de cada proyectil)
-    · blast (destello de las explosiones), dash (estela), beam (rayos), drawAura, overlays (hielo y marca sobre mobs)
-    · NV.art[nombre] = dibujos propios que se pintan encima de cualquier zona (z.art)
-- beta/js/elenco-anime.js, elenco-heroes.js, elenco-juegos.js, elenco-dibujos.js → el kit de cada personaje
-  (NV.def({...}) con atk, ab, ult, sec, evo...). Ahí se elige qué forma de bala, qué zona, qué look y qué color usa cada golpe.
-- beta/js/elenco-caras.js → fichas, caras y mascotas (ya bien; solo tócalo si añades arte de efectos).
+LO QUE TIENES QUE HACER (SOLO LO VISUAL)
+Las técnicas ahora son buenas, pero se ven sencillas: casi todo sale con las piezas básicas del motor (círculos,
+rayos, proyectiles con forma, el nombre de la técnica escrito encima). Quiero que cada técnica se vea como la de
+su serie, con animaciones que encajen con el golpe:
+1) Ataque básico, habilidad (clic derecho), C y ulti de cada personaje con su efecto FIRMA, reconocible para un fan:
+   inicio (cómo se carga o se lanza, con la pose de las manos), el efecto en sí, el impacto (destello, chispas, onda,
+   reacción del mob) y el final (que se desvanezca, nada desaparece de golpe).
+   Ejemplos: el Masenko de Gohan con las manos sobre la cabeza; el Chidori chisporroteando en la mano de Sasuke;
+   los tres tajos verdes en cruz del Oni Giri de Zoro; el Getsuga negro y rojo de Ichigo; el Patronus como un ciervo
+   plateado que galopa; «¡No puedes pasar!» de Gandalf con el puente que se rompe; el muro de los Rayos de gravedad de
+   Ghidorah; la estela de arcoíris de Nyan Cat; el Raromagedón de Bill Cipher con cosas imposibles flotando…
+2) Que se vean las MECÁNICAS de cada uno, no solo los golpes: las barras propias (P.ktM, se ven en el HUD con su
+   nombre), las transformaciones (P.ktF = nombre de la forma, P.ktFT = tiempo que le queda), las marcas en los mobs
+   (e.ktMk = número de marcas, e.ktMkO = de quién son), las mascotas e invocaciones (zonas 'pet' con su art).
+   Algunas fichas ya leen campos propios (no los quites): Ichigo nvHollow, Winston y Venom nvRage, Rocket nvGroot,
+   Ghost Rider nvBike, Moon Knight nvMk, Jinx nvFish, Bowser nvFury, Lucario nvMega, Jefe Maestro nvSpartan,
+   Geralt nvSilver, Jett nvBlades, Cloud nvLimit, Zagreus nvBoon, Patricio nvRoll/nvRock, Stitch nvMad/nvArms,
+   Korra nvEl (0 agua, 1 tierra, 2 fuego, 3 aire), Terminator nvT800, Eleven nvNose.
+3) Cada personaje distinto a los demás. NADA de efectos «por familias» (todos los de fuego iguales, todos los de
+   espada iguales): ya se probó con tecnicas.js/pulsos.js y no gustó. Las técnicas de un mismo personaje sí
+   comparten estilo y colores.
 
-QUÉ QUIERO
-1) Primero mejora el motor común para que TODO suba de nivel de golpe: zonas con varias capas
-   (degradado, borde que se forma, partículas, brillo aditivo, entrada y salida animadas, nada de aparecer/desaparecer
-   de golpe), rayos con núcleo blanco, halo y chispas en la punta, tajos con estela curva que se afina,
-   impactos con destello + chispas + onda, explosiones con fogonazo, humo y escombros.
-2) Después, a cada personaje dale su efecto FIRMA en su habilidad, su C y su ulti (y un ataque básico reconocible):
-   por ejemplo el Kamehameha azul con la bola cargándose en las manos, el Rasengan como esfera que gira,
-   el Chidori con rayos que chisporrotean, los tres sables de Zoro con tajos verdes en cruz, el Gomu Gomu…,
-   la tela de Venom, el escudo de Wonder Woman, el Hadoken… Para eso crea formas nuevas de bala (shapes),
-   nuevos dibujos NV.art, nuevos look de tajo o nuevas k de zona, y cámbialos en el NV.def de ese personaje.
-3) Que cada personaje se vea distinto a los demás. NO hagas efectos «por familias» (todos los de fuego iguales,
-   todos los de espada iguales…): eso ya lo probaste antes con tecnicas.js/pulsos.js y no gustó.
-   Las habilidades de un mismo personaje sí deben compartir estilo y colores.
-
-TAMBIÉN: REVISA LAS HABILIDADES (no solo el dibujo)
-Antes de dibujar cada personaje, revisa si su ataque, habilidad, C y ulti son de verdad sus técnicas más
-icónicas. Si alguna es floja o genérica (un «grito», un «estallido» o un «aura» que no recuerda a nadie),
-cámbiala por la técnica más famosa del personaje en su serie, película o juego.
-  Ejemplo: la ulti de Gohan Bestia sería mejor si se pareciera a cómo remata a Cell Max al final de
-  Dragon Ball Super: Super Hero.
-Reglas para cambiar una habilidad:
-- Usa técnicas reales del personaje (que un fan las reconozca), no inventadas.
-- Mismo tipo de hueco: la ulti sigue siendo la ulti, la C sigue siendo la C, etc.
-- Mismo poder: el mismo daño total aproximado, la misma recarga y el mismo papel (si curaba, sigue curando;
-  si era defensiva, sigue siéndolo). Sin habilidades que se repitan entre personajes.
-- Cambia también el nombre y la descripción en español (con los números de daño correctos) en su NV.def.
-- En la entrega, haz una lista: personaje → habilidad antigua → habilidad nueva y por qué.
+EL ARMA QUE SE LANZA DESAPARECE DE LA MANO (también en personajes antiguos)
+Cuando un personaje LANZA el objeto que lleva en la mano, el objeto tiene que irse de la mano: mientras vuela,
+la mano está vacía (abierta, estirada hacia él), y cuando vuelve, lo atrapa (pequeño gesto y destello al cogerlo)
+y vuelve a aparecer en la mano. No puede verse el arma en la mano y otra igual volando a la vez.
+Hazlo con un sistema común, no uno por personaje:
+- Un campo del jugador que diga qué parte del arma está fuera (por ejemplo P.armaFuera = número de piezas fuera).
+  OJO: tiene que llegar al invitado del online, así que su nombre NO puede empezar por «_» (los campos «_…» no se
+  envían) y tiene que ser un número.
+- Para las balas que vuelven (kind 'boomer', o bullets con boomer: true, como el martillo de Thor en 06-combate.js),
+  cuenta las balas de ese jugador que siguen en el aire; cuando vuelven o desaparecen, el arma reaparece.
+- Figuras.draw (figuras.js) y la ficha de cada uno tienen que mirar ese campo y no dibujar el arma (o solo las piezas
+  que quedan en la mano).
+Personajes a los que les pasa (revisa también si hay más):
+- Thor (tronador): el Mjolnir al lanzarlo con el ataque, y en sus habilidades si lo lanza.
+- Shang-Chi (shangchi): los Diez Anillos. Ya existe sqRingsOut(Q) en 121-shangchi.js, que cuenta cuántos anillos
+  están fuera; la ficha nueva tiene que quitar de los brazos esos anillos (si lanza 3, le quedan 7 en los brazos).
+- Capitán América (estrella): el escudo al lanzarlo.
+- Kratos (espartano): el Hacha Leviatán al lanzarla, hasta que la llama de vuelta.
+- Gyro Zeppeli (gyro): las bolas de acero.
+- Hornet (espina): la aguja si la lanza.
+- Batman (sombra): el batarang si lo lleva en la mano.
+- Del Elenco: Toji (la Lanza Invertida del Cielo), Maki (la naginata en la evolución «Lanza recta»),
+  Joseph Joestar (las bolas clackers del ataque básico), Perry el Ornitorrinco (el sombrero sale de su CABEZA al
+  lanzarlo y vuelve a ella).
+- Y cualquier otro que lance lo que lleva en la mano (no los que disparan un proyectil distinto del arma, como una
+  pistola o un rayo).
 
 REGLAS (IMPORTANTE)
-- Salvo en las habilidades que sustituyas (ver arriba), solo cambia lo VISUAL: no cambies daños, radios de daño,
-  duraciones, recargas, velocidades, estados ni mecánicas.
-  Si cambias la forma de una bala o el dibujo de una zona, lo que se ve tiene que coincidir con la zona real de daño.
+- Solo cambia lo VISUAL: no cambies técnicas, nombres, descripciones, daños, radios de daño, duraciones, recargas,
+  velocidades, estados, barras ni mecánicas. Si cambias la forma de una bala o el dibujo de una zona, lo que se ve
+  tiene que coincidir con la zona real de daño.
 - Vista desde arriba (cenital) en todo. Nada pensado para vista lateral.
-- Que se vea bien a los mobs, al jugador y la interfaz aunque el efecto sea grande.
+- Que se vea bien a los mobs, al jugador y la interfaz aunque el efecto sea grande. Que no tape la pantalla.
 - Rendimiento: nada de crear degradados por partícula y por fotograma; usa sprites pre-dibujados en un canvas
   (créalos una vez y reutilízalos). Respeta fxOn() (ajuste de efectos en «bajo»).
 - Online: lo que dura debe ser una zona (NV.zone) con números y textos planos, nada de arrays dentro de la zona;
-  lo puramente visual que sea determinista (z.seed + z.t) para que el invitado lo vea igual.
+  lo puramente visual, determinista (z.seed + z.t) para que el invitado lo vea igual.
 - Todo comparte ámbito global: no repitas nombres de funciones globales que ya existan en beta/js/.
 - No uses game.t en dibujos que salen en los menús (ahí game es null); usa performance.now().
-- No cambies SAVE_VER ni claves de guardado. No toques los 156 personajes antiguos.
+- No cambies SAVE_VER ni claves de guardado. De los 156 personajes antiguos solo toca lo del arma que se lanza.
 - Pasa node --check a cada archivo antes de entregar y prueba que no salen errores en la consola.
 
 CÓMO ENTREGAR
-Hazlo por tandas de unos 15-20 personajes (empieza por el motor común + la primera tanda de anime).
-En cada tanda devuélveme el zip completo de la beta y dime: qué has cambiado del motor común y qué personajes has tocado.
+Hazlo por tandas (empieza por el arma que se lanza + kits-anime.js; luego kits-heroes.js, kits-juegos.js y
+kits-dibujos.js). En cada tanda devuélveme el zip completo de la beta y dime qué has cambiado del motor común,
+qué personajes has tocado y qué efecto nuevo tiene cada técnica. Si se te acaban los mensajes, entrégame lo que
+tengas hecho aunque falten personajes.
