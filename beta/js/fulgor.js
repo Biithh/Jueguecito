@@ -1021,7 +1021,10 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      return {mode,n,col,paths}
    })))
  }
+ // Las siluetas de lanzamiento se omiten cuando se superponen a la técnica.
+ const cleanCast=new Set('rockera explorador forjadora pilota mancha caballerito come motosierra cientifico giro glacial doom subaru cell power flash toph moonknight raiden aquaman medusa geralt harry neo mothra'.split(' '));
  function drawInk(e,f,opacity){
+   if(e.s===2&&cleanCast.has(e.id))return;
    const parts=scripts.get(e.id)?.[e.s===3?0:e.s+1];
    if(!parts)return;
    const basic=e.s===3,ult=e.s===2,r=basic?23:ult?142:e.s===1?73:81;
@@ -1288,7 +1291,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      const e=events[i],f=(game.t-e.t)/e.life;
      if(f>=1||f<-.03){events.splice(i,1);continue}
      if(f<0||abs(e.x-cx-VW/2)>VW/2+310||abs(e.y-cy-VH/2)>VH/2+420)continue;
-     const [c,h]=e.p,o=sat((1-f)*1.75)*(e.level===1?.71:1),r=e.r;
+     const [c,h]=e.p,r=e.r;let o=sat((1-f)*1.75)*(e.level===1?.71:1);
      at(e.x,e.y,0);
      if(e.s===3){
        ctx.save();ctx.rotate(e.a);ctx.translate(24,0);
@@ -1296,6 +1299,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        sparks(44,f,c,h,.79*o,5,e.salt,1.9);ctx.restore()
      }else{
        const big=e.s===2;
+       if(big&&cleanCast.has(e.id))o*=.38;
        // Pequeña caída local de luminosidad para recortar las siluetas contra el terreno.
        if(big){
          ctx.globalCompositeOperation='source-over';glow(0,0,r*1.65,ink,.68*o);ctx.globalCompositeOperation='lighter';

@@ -63,6 +63,6 @@ function drawIngenieroAir(cx, cy) {
 }
 
 // ---------------------------------------------------------------- escopeta, llave (C) y minitorretas (ulti)
-function enMuzzle() { const a = P.angle, x = P.x + Math.cos(a) * 26, y = P.y + Math.sin(a) * 26; rfx({ k: 'enflash', x, y, a, life: 0.07, s: 1.4 }); rkGlow(x, y, 26, 0.1, EN_ORANGE); rfx({ k: 'enshell', x: P.x, y: P.y, z: 10, vz: 120, g: 600, vx: Math.cos(a + Math.PI / 2) * 90, vy: Math.sin(a + Math.PI / 2) * 90, drag: 0.3, life: 0.7, rot: 0, vr: 18 }); }
+function enMuzzle() { const a=P.angle,{x,y}=Bocas.point(P,Bocas.ports[P.c.id],P.portSide||1); rfx({ k: 'enflash', x, y, a, life: 0.07, s: 1.4 }); rkGlow(x, y, 26, 0.1, EN_ORANGE); rfx({ k: 'enshell', x: P.x, y: P.y, z: 10, vz: 120, g: 600, vx: Math.cos(a + Math.PI / 2) * 90, vy: Math.sin(a + Math.PI / 2) * 90, drag: 0.3, life: 0.7, rot: 0, vr: 18 }); }
 function enRepairFx() { for (const z of zones) if (z.o === P && enIsEng(z)) { rfx({ k: 'enwrench', x: z.x, y: z.y, life: 0.6 }); rfx({ k: 'enclank', x: z.x, y: z.y - 30, life: 0.5 }); } }
 function enUltFx() { rkGlow(P.x, P.y, 160, 0.3, EN_ORANGE); rkRing(P.x, P.y, 10, 130, 0.45, 5, EN_ORANGE, 0); rkSparks(P.x, P.y, 14, 300, EN_ORANGE); game.shake = Math.max(game.shake, 6); }

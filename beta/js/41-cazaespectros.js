@@ -9,7 +9,7 @@ function gbSlime(x, y, n, a0) { for (let i = 0; i < n; i++) { const a = a0 === u
 // ---------------------------------------------------------------- rayo de protones: punta que chisporrotea, ectoplasma y arcos
 function gbBeamFx(Q, cx, cy) {
   if (!(Q.pbeamT > 0)) { Q._gbOn = false; return; }
-  const cross = Q.crossT > 0, a = Q.angle, ox = Q.x + Math.cos(a) * 16, oy = Q.y + Math.sin(a) * 16;
+  const cross = Q.crossT > 0, {a,x:ox,y:oy}=Bocas.ray(Q,true);
   const ex = Q.pLocked && Q.pEx !== undefined ? Q.pEx : ox + Math.cos(a) * protonLen(), ey = Q.pLocked && Q.pEy !== undefined ? Q.pEy : oy + Math.sin(a) * protonLen();
   const g = ctx, t = game.t;
   if (!Q._gbOn) { Q._gbOn = true; rkGlow(ox, oy, 50, 0.2, GB_OR); }

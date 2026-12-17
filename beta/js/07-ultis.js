@@ -258,7 +258,7 @@ function useUlt() {
   } else if (id === 'cibernetico') {
     P.sande = 9 * (P.sandeLong || 1); P.fury = Math.max(P.fury, 9);
   } else if (id === 'visor') {
-    P.breath = { phase: 'charge', t: 1.5, total: 1.5, fireT: 3.5, ang: P.angle, tick: 0, len: 0, mult: 1.9, wide: 4.6, pal: 'red', maxLen: 2600, eye: P.r * 0.6, taper: 170, snd: 'optic' };
+    P.breath = { phase: 'charge', t: 1.5, total: 1.5, fireT: 3.5, ang: P.angle, tick: 0, len: 0, mult: 1.9, wide: 4.6, pal: 'red', maxLen: 2600, eye: P.r * 0.9, taper: 170, snd: 'optic' };
     addText(P.x, P.y - 50, 'Abriendo el visor…', '#fca5a5', 15, true, 1.2);
   } else if (id === 'triplet') {
     P.giant = 10; sfx('punch');

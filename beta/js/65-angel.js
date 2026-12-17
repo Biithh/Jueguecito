@@ -34,7 +34,7 @@ function drawAgBolt(b, x, y) {
   g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * 12, y - uy * 12); g.stroke(); g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(AG_GOLD), x - 9, y - 9, 18, 18); g.restore();
 }
 function agBoltHit(b, e) { rkGlow(e.x, e.y, 22, 0.12, AG_GOLD); rkSparks(e.x, e.y, 3, 200, AG_GOLD, Math.atan2(b.vy, b.vx), 0.8); }
-function agMuzzle() { const x = P.x + Math.cos(P.angle) * 22, y = P.y + Math.sin(P.angle) * 22; rkGlow(x, y, 18, 0.08, AG_GOLD); }
+function agMuzzle() { const a=P.angle,{x,y}=Bocas.point(P,Bocas.ports[P.c.id],P.portSide||1); rkGlow(x, y, 18, 0.08, AG_GOLD); }
 
 // ---------------------------------------------------------------- Ángel de la guarda (habilidad) y Resplandor (C)
 function agFly(sx, sy, ex, ey) { rfx({ k: 'agtrail', x: sx, y: sy, ex, ey, life: 0.55 }); rkGlow(ex, ey, 60, 0.25, AG_GOLD); rkRing(ex, ey, 6, 60, 0.35, 3, AG_WHITE, 0); agFeathers(ex, ey, 5, 90); for (let i = 0; i < 6; i++) { const f = i / 6; agFeathers(sx + (ex - sx) * f, sy + (ey - sy) * f, 1, 40); } }

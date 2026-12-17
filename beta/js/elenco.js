@@ -86,6 +86,8 @@ const NV = (() => {
   function wallLen(x, y, a, len) { let L = len; for (let s = 16; s <= len; s += 16) if (obstacleAt(x + Math.cos(a) * s, y + Math.sin(a) * s)) { L = s - 8; break; } return Math.max(20, L); }
   // rayo que se ve (zona sincronizada) y hace daño al momento
   function beam(a, len, w, d, fx, c, life, x, y) {
+    const gun=x===undefined&&y===undefined&&Bocas.beam(a);
+    if(gun){x=gun.x;y=gun.y;a=gun.a}
     x = x === undefined ? P.x : x; y = y === undefined ? P.y : y;
     const L = wallLen(x, y, a, len);
     const hit = lineHit(x, y, a, L, w, d, fx);
@@ -170,6 +172,19 @@ const NV = (() => {
         P.swing=-(P.swing||1);
         return Escena.bladeAttack(P,false,d,s.on,fin)
       }
+      const bat=P.c.id==='marceline'&&P.ktF==='monstruo'&&P.ktFT>0;
+      const adult=P.c.id==='gon'&&P.ktF==='adulto'&&P.ktFT>0;
+      if(bat||adult){
+        P.swing=-(P.swing||1);
+        const range=(bat?135:120)*(P.reachMult||1)*(fin?1.25:1), arc=bat?1.88:1.08;
+        if(bat)P.batSwing=game.t;
+        slashes.push({o:P,x:P.x,y:P.y,ang:a,arc,range,t:0,life:bat?.31:.26,
+          style:bat?'batClaw':'nenPunch',flip:P.swing,follow:true,fin:!!fin});
+        const hit=cone(range,arc,d,bat?{kb:fin?24:5}:{kb:fin?54:15,stun:fin?.29:0},a);
+        if(bat&&s.on)s.on(hit,fin);
+        sfx(bat?'claw':fin?'slam':'puño');
+        return true
+      }
       if (s.t === 'melee') {
         const R = (s.reach || 90) * (P.reachMult || 1) * (fin ? 1.25 : 1), arc = s.arc || 1.6;
         P.swing = -(P.swing || 1);
@@ -185,7 +200,7 @@ const NV = (() => {
         const o = Object.assign({ d }, s.o || {});
         if (fin && s.fin) Object.assign(o, s.fin);
         const n = (fin && s.finN) || s.n || 1;
-        if (s.alt) { const side = P.nvN % 2 ? 1 : -1; P.nvSide = side; const ox = Math.cos(a + Math.PI / 2) * 9 * side, oy = Math.sin(a + Math.PI / 2) * 9 * side; P.x += ox; P.y += oy; fan(n, s.cone || 0.25, o, a); P.x -= ox; P.y -= oy; }
+        if (s.alt&&!Bocas.profile(P)) { const side = P.nvN % 2 ? 1 : -1; P.nvSide = side; const ox = Math.cos(a + Math.PI / 2) * 9 * side, oy = Math.sin(a + Math.PI / 2) * 9 * side; P.x += ox; P.y += oy; fan(n, s.cone || 0.25, o, a); P.x -= ox; P.y -= oy; }
         else fan(n, n > 1 ? (s.cone || 0.3) : 0, o, a);
         for (let j = 0; j < Math.min(5, P.extraProj || 0); j++) shot(a + rand(-0.24, 0.24), Object.assign({}, o, { d: d * 0.6 }));
         if (s.on) s.on(null, fin);

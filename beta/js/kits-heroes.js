@@ -141,7 +141,7 @@
     sec: ['Campo magnético', 9, 'Empujas todo lo de alrededor (60) y paras las balas 3 s.', () => { pushAll(P.x, P.y, 240, 120, 0.4); blast(P.x, P.y, 240, 60, null, '#a855f7', true); zone('dome', P.x, P.y, 110, 3, { follow: true, eat: 1, col: '#a855f7' }); }],
     ult: ['Puente Golden Gate', 'Arrancas un puente entero y lo dejas caer en línea donde apuntas (300 a todo lo de debajo).', () => {
       say('¡Ahora la Hermandad!', '#c084fc', 22); const a = P.angle, x = P.x + Math.cos(a) * 120, y = P.y + Math.sin(a) * 120;
-      zone('wall', x + Math.cos(a) * 250, y + Math.sin(a) * 250, 60, 1.6, { a: a - Math.PI / 2, len: 560, col: '#ef4444' });
+      zone('wall', x + Math.cos(a) * 280, y + Math.sin(a) * 280, 90, 2.28, { a: a - Math.PI / 2, len: 560, col: '#73589a' });
       after(1.4, () => { lineHit(x, y, a, 560, 90, 300, { stun: 1, kb: 20 }); game.shake = 20; sfx('slam'); }); }],
     abEvo: ['Lluvia de metal', 'El metal sale en todas direcciones a la vez.', () => ringShots(10, { f: 'blade', d: 30, c: '#a855f7', r: 6, sp: 850 })],
     ultEvo: ['Asteroide M', 'Tras el puente cae un trozo de asteroide (300 en 180).', () => { const p = aimAt(400); zone('mark', p.x, p.y, 180, 2.4, { boomAt: 2.3, boomR: 180, boomD: 300, col: '#a855f7', drop: 1 }); }],

@@ -1103,7 +1103,9 @@ const Figuras=(()=>{
   if(!o.noShadow)el(x+2,y+c.r*.52,c.r*1.12,c.r*.62,'rgba(2,7,19,.35)',null);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang-Math.PI/2);ctx.lineJoin=ctx.lineCap='round';
   if(o.blink)ctx.globalAlpha*=.56;
-  if(id==='kaiju'){
+  if(id==='tirano'&&!c.skin){
+   ctx.scale(sz,sz);Bocas.vader(o)
+  }else if(id==='kaiju'){
    ctx.scale(sz,sz);reptile(c,o,ang)
   }else if(bespoke[id]){
    const fit=o.noShadow&&!o.big&&o.roll===undefined?({paladin:.81,mechakaiju:.86,acechador:.88,voltio:.84}[id]||1):1;
@@ -1116,6 +1118,7 @@ const Figuras=(()=>{
    if(id==='pilota'&&o.mech===false){kind='suit';item='pistol'}
    if(id==='espartano'&&o.axe&&o.axe!=='hand')item='fist';
    if(id==='mercenario'&&o.mode==='katanas')item='twinblade';
+   else if(!c.skin&&Bocas.fixed.has(id))item='none';
    if(id==='sonrisa'&&o.trueForm){kind='cloak';item='claw';A='#25202f';B=cream}
    if(id==='psiquico'&&o.pl?.overflow>0)B='#fa3663';
    if(o.superForm){A=gold;B=cream}
@@ -1140,6 +1143,7 @@ const Figuras=(()=>{
    }
    ctx.restore()
   }
+  Bocas.paint(c,o,A,B);
   if(o.pl)KitVistas.manos(o.pl,id);
   if(o.hurtFlash>0)ball(0,0,16,'#ffe8e982',null);
   ctx.restore();return true

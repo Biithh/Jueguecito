@@ -874,6 +874,7 @@ function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const sceneQ=o.big&&o.pl;
   if(sceneQ){
+    if(c.id==='marceline'&&Escena.mode(sceneQ)){Escena.bat(sceneQ,x,y,a);return}
     if(c.id==='sasuke'&&Escena.mode(sceneQ)){Escena.susanoo(sceneQ,x,y);return}
     if(c.id==='buzz'&&sceneQ.flightBuzz){y-=Escena.wings(sceneQ,x,y);a=sceneQ.flightBuzz.a}
     o.scale=(o.scale||1)*Escena.size(c,sceneQ);
@@ -1239,7 +1240,7 @@ function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
 function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
   if (P.tunnel) return;   // bajo tierra
-  const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
+  const x = P.x - cx, y = P.y - cy, a = P.c.id==='visor' && Number.isFinite(P.breath?.ang) ? P.breath.ang : P.angle, c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
   if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }
@@ -1568,6 +1569,7 @@ function drawWeapFx(fx, s, x, y, f) {
   return false;
 }
 function drawSlash(s, cx, cy) {
+  if(s.style==='batClaw'){Escena.claw(s,s.x-cx,s.y-cy);return}
   if(Escena.isPunch(s)){Escena.jab(s,s.x-cx,s.y-cy);return}
   if(s.style!=='punch')Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
@@ -1759,6 +1761,7 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
+  if(Bocas.projectile(b,x,y,a))return;
   if(b.style==='orgastar'){Escena.comet(x,y,a,b.color,b.r);return}
   if((b.o||P)?.c.id==='ghidorah'&&b.style==='nvbolt'){
     ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI);Escena.thunder(71,6,game.t+x*.001,.64);ctx.restore();return
@@ -2309,6 +2312,7 @@ function render() {
     ctx.globalAlpha = 1;
   }
   for (const it of items) drawItem(it, cx, cy);
+  const darkGarden=Escena.domain();
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
@@ -2507,9 +2511,12 @@ function render() {
   Fulgor.over(cx,cy);
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
-  Entornos.sky(cx,cy);
-  drawMapSky(cx, cy);if(game.trial?.i!==0)Retos.marker(cx,cy);
-  drawAmbientAir(cx, cy);
+  if(darkGarden<1){
+    ctx.save();ctx.globalAlpha*=1-darkGarden;
+    Entornos.sky(cx,cy);drawMapSky(cx,cy);drawAmbientAir(cx,cy);
+    ctx.restore()
+  }
+  if(game.trial?.i!==0)Retos.marker(cx,cy);
   if (curBiome === 'laberinto') { ctx.fillStyle = 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH); }
   if (curBiome === 'nave' && game.t % 14 < 4) { ctx.fillStyle = `rgba(220,38,38,${0.08 + 0.07 * Math.sin(game.t * 7)})`; ctx.fillRect(0, 0, VW, VH); }   // luz amarillenta de fluorescentes
   drawMotes(cx, cy);
@@ -2637,11 +2644,11 @@ function drawPlayerUnder(cx, cy) {
     ctx.restore();
   }
   if (P.pbeamT > 0 && !P.dead && P.pLocked && P.pEx !== undefined) {   // enganchado: el rayo sale hacia donde apuntas y se curva hasta el enemigo
-    const a0 = P.angle, ox = P.x + Math.cos(a0) * 16, oy = P.y + Math.sin(a0) * 16, d = Math.hypot(P.pEx - ox, P.pEy - oy);
+    const a0=P.angle,{x:ox,y:oy}=Bocas.ray(P,true),d=Math.hypot(P.pEx - ox, P.pEy - oy);
     drawProtonCurve(ox - cx, oy - cy, ox + Math.cos(a0) * d * 0.55 - cx, oy + Math.sin(a0) * d * 0.55 - cy, P.pEx - cx, P.pEy - cy, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t);
-  } else if (P.mbeamT > 0 && !P.dead && P.c.id === 'miku') { drawMikuBeam(P.x - cx + Math.cos(P.angle) * 16, P.y - cy + Math.sin(P.angle) * 16, P.angle, mikuLen(), game.t);
-  } else if (P.pbeamT > 0 && !P.dead) { const ang = P.angle; drawProton(P.x - cx + Math.cos(ang) * 16, P.y - cy + Math.sin(ang) * 16, ang, protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
-  if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
+  } else if (P.mbeamT > 0 && !P.dead && P.c.id === 'miku') { const z=Bocas.ray(P);drawMikuBeam(z.x-cx,z.y-cy,z.a,mikuLen(),game.t);
+  } else if (P.pbeamT > 0 && !P.dead) { const z=Bocas.ray(P,true);drawProton(z.x-cx,z.y-cy,z.a,protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
+  if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * P.r*.9, P.y - cy + Math.sin(P.angle) * P.r*.9, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
     ctx.strokeStyle = 'rgba(248,250,252,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(ax, ay); ctx.stroke();

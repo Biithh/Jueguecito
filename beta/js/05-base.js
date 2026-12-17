@@ -1057,6 +1057,7 @@ function bulletOut(x, y, a, speed, dmg, opts) {
   if (P && P.projScale > 1 && b.r < 30) b.r *= P.projScale;
   if (P && P.ricochet && !b.boomer && !b.infinite) b.ric = P.ricochet;
   if (P && P.r100 > 0 && P.c.id === 'embaucador' && b.saltStun) { b.style = 'psy'; b.color = '#e879f9'; b.saltStun = false; b.r = Math.max(b.r, 8); b.hitsLeft = Math.max(b.hitsLeft, 3); b.dmg *= 1.5; }   // al 100 %: disparos psíquicos como Mob
+  Bocas.bind(b);
   bullets.push(b);
   return b;
 }

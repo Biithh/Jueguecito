@@ -132,8 +132,9 @@ function drawPan(len, head) { hrect(0, -3, len, 6, '#1f2937', '#000', 1, 2); hci
 function musicNote(x, y, s, col, a) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, s * 0.55, s * 0.4, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + s * 0.5, y); ctx.lineTo(x + s * 0.5, y - s * 1.6); ctx.quadraticCurveTo(x + s * 1.1, y - s * 1.2, x + s * 1.0, y - s * 0.7); ctx.stroke(); ctx.restore(); }
 // ---------- efectos de cada gesto: 'under' se pinta debajo del personaje y 'over' encima. Todo gira alrededor del momento del golpe (h).
 function drawAnimFx(Q, x, y, layer) {
-  if(['tronador','infinito','shangchi','madeline','buzz','allmight','ghidorah','hanzo'].includes(Q.c.id)||Q.anim?.k==='throw')return;
+  if(['visor','leon','cazadora','tirano','gon','magneto','megumi','piccolo','freezer','marceline','tronador','infinito','shangchi','madeline','buzz','allmight','ghidorah','hanzo'].includes(Q.c.id)||Q.anim?.k==='throw')return;
   const A = Q.anim; if (!A) return;
+  if((A.k==='force'||A.k==='punch'||A.k==='call')&&Q.kvHasta>=game.t)return;
   const c = Q.c, p = animP(Q), h = A.h, F = animPh(p, h), a = Q.angle, r = c.r * VIS_SCALE * (Q.titan > 0 ? 2.1 : Q.lssj > 0 ? 1.4 : 1), col = c.color, skin = animSkin(c), suit = animSuit(c), t = game.t;
   const pre = F.pre, post = F.post, hit = F.hit;
   ctx.save();
@@ -175,7 +176,7 @@ function drawAnimFx(Q, x, y, layer) {
       ctx.save(); ctx.translate(0, hy); if (dir < 0) ctx.scale(-1, 1);
       if (W === 'hammer') { hrect(0, -3.5, len, 7, '#78350f', '#451a03', 1.2, 2); ctx.save(); ctx.translate(len, 0); ctx.scale(big, big); const hd = r * 0.7; hrect(-hd * 0.45, -hd * 0.8, hd * 0.9, hd * 1.6, '#9ca3af', '#1f2937', 2.2, 4); hrect(-hd * 0.4, -hd * 0.8, hd * 0.22, hd * 1.6, '#fbbf24'); hrect(hd * 0.25, -hd * 0.65, hd * 0.15, hd * 1.3, 'rgba(255,255,255,.4)'); ctx.restore(); drawFist(r * 0.25, 0, 0, r * 0.32, skin); }
       else if (W === 'pan') { hrect(0, -3, len * 0.75, 6, '#1f2937', '#000', 1, 2); ctx.save(); ctx.translate(len * 0.75 + r * 0.5 * big, 0); ctx.scale(big, big); hcirc(0, 0, r * 0.6, '#374151', '#111827', 2.5); hcirc(0, 0, r * 0.45, '#4b5563'); hcirc(-r * 0.15, -r * 0.2, r * 0.12, 'rgba(255,255,255,.3)'); ctx.restore(); drawFist(r * 0.25, 0, 0, r * 0.3, skin); }
-      else { animArm(0, 0, len * 0.85, 0, r * 0.55 * Math.min(big, 1.3), suit, skin); drawFist(len * 0.9, 0, 0, r * 0.6 * big, skin); }
+      else { drawFist(len * 0.9, 0, 0, r * 0.6 * big, skin); }
       ctx.restore();
       if (hit) impactBurst(L + r * 0.4, hy, r * (1 + post * 1.8), 1 - post * 1.2, '#fde68a', 14);
       break; }
@@ -222,7 +223,7 @@ function drawAnimFx(Q, x, y, layer) {
       break; }
     case 'punch': {   // puño atrás y, en el golpe, estirado del todo
       const k = hit ? 1 - Math.max(0, post - 0.4) / 0.6 : -0.3 * pre, L = r * (0.9 + 1.4 * Math.max(0, k));
-      animArm(0, r * 0.5, L, r * 0.15, r * 0.55, suit, skin); drawFist(L + r * 0.2, r * 0.15, 0, r * 0.62, skin);
+      drawFist(L + r * 0.2, r * 0.15, 0, r * 0.62, skin);
       if (hit) { impactBurst(L + r * 0.9, r * 0.15, r * (0.7 + post), 1 - post * 1.3, '#fef3c7'); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - post) + ')'; ctx.lineWidth = 2; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(-r * 0.5, j * r * 0.35); ctx.lineTo(-r * 2, j * r * 0.45); ctx.stroke(); } }
       break; }
     case 'lunge': ctx.strokeStyle = `rgba(255,255,255,${0.7 * Math.sin(p * Math.PI)})`; ctx.lineWidth = 2.5; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(-r * 1.1, j * r * 0.4); ctx.lineTo(-r * 2.6, j * r * 0.4); ctx.stroke(); } break;

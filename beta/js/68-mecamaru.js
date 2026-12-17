@@ -13,7 +13,7 @@ function drawMmShot(b, x, y) {
   g.globalAlpha = 0.7; g.drawImage(rkGlowSpr(MM_BLUE), x - 14, y - 14, 28, 28); g.restore();
 }
 function mmShotHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 34, 0.14, MM_BLUE); rkRing(e.x, e.y, 4, 28, 0.2, 3, MM_BLUE, 0); rkSparks(e.x, e.y, 4, 240, MM_CORE, a, 0.8); }
-function mmMuzzle() { const a = P.angle, x = P.x + Math.cos(a) * 26 + Math.cos(a + Math.PI / 2) * P.r * 0.55, y = P.y + Math.sin(a) * 26 + Math.sin(a + Math.PI / 2) * P.r * 0.55; rkRing(x, y, 2, 16, 0.14, 2.5, MM_BLUE, 0); rkGlow(x, y, 22, 0.08, MM_BLUE); }
+function mmMuzzle() { const a=P.angle,{x,y}=Bocas.point(P,Bocas.ports[P.c.id],P.portSide||1); rkRing(x, y, 2, 16, 0.14, 2.5, MM_BLUE, 0); rkGlow(x, y, 22, 0.08, MM_BLUE); }
 
 // ---------------------------------------------------------------- robots que caen del cielo (habilidad)
 function mmDrop(x, y) { rfx({ k: 'mmdrop', x, y, life: 0.8 }); }

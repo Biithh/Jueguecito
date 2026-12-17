@@ -81,7 +81,7 @@ HEROES.frieren = { head: '#f6dcc8', suit: '#f1f3f8', line: '#4b5163', fist: '#f6
 function frShoot() {
   if (P.fireCd > 0) return false;
   const c = P.c; P.fireCd = 1 / (c.fireRate * P.rateMult);
-  const a = P.angle + rand(-c.spread, c.spread), ca = Math.cos(P.angle), sa = Math.sin(P.angle), x = P.x + ca * 36 - sa * 9, y = P.y + sa * 36 + ca * 9;
+  const a = P.angle + rand(-c.spread, c.spread), {x,y}=Bocas.point(P,Bocas.ports.frieren);
   bulletOut(x, y, a, c.bulletSpeed, c.dmg * P.wDmg, { style: 'frzolt', r: 5, life: c.range / c.bulletSpeed, hitsLeft: 2 + (P.frPierce || 0), knock: c.knock, color: '#f1f5ff' });
   rfx({ k: 'frmuzzle', x, y, a: P.angle, life: 0.22 }); P.recoil = 1; stats.shots++; sfx('frzolt'); return true;
 }

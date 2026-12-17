@@ -6,6 +6,12 @@
   const B = NV.basic;
   const shieldUp = (n, max) => { P.extraHp = Math.min(max || n, (P.extraHp || 0) + n); };
 
+  NV.art.batWake=(g,z,f)=>{
+    g.rotate(z.a);g.globalAlpha*=(1-f)*.65;g.strokeStyle=z.col;g.lineWidth=2.2*(1-f);
+    for(const j of [-1,1]){
+      g.beginPath();g.arc(0,0,62+(z.r-62)*(1-(1-f)**2),j*1.65-1.13,j*1.65+1.13);g.stroke()
+    }
+  };
   // Marceline: se come el color rojo de las cosas
   def({ id: 'marceline', name: 'Marceline', role: 'dano', rare: 'legendario', color: '#dc2626', body: '#1f2937', hp: 125, speed: 260, melee: true, reach: 104, dmg: 18, rate: 2.4, weapon: 'Hacha-bajo',
     desc: 'Pasiva «Reina de los Vampiros»: no bebe sangre, se come el ROJO. Lo que le quita a los enemigos llena la barra de Rojo y la cura; los enemigos sin rojo se quedan grises (reciben +25 %).',
@@ -14,11 +20,17 @@
     ab: ['Comerse el rojo', 7, 'Chupas el rojo de todos los enemigos cercanos con hilos rojos: 50 a cada uno, te curas 8 por enemigo y se quedan grises 5 s.', () => {
       const h = foes(P.x, P.y, 220); for (const e of h) { hurt(e, 50, { weak: 5, slow: 0.3 }); zone('beam', e.x, e.y, 2, 0.4, { a: Math.atan2(P.y - e.y, P.x - e.x), len: Math.hypot(e.x - P.x, e.y - P.y), col: '#dc2626' }); } heal(8 * h.length); gain(h.length * 6); sfx('bite'); }],
     sec: ['Forma de murciélago', 9, 'Te conviertes en murciélago y vuelas a donde apuntas sin que te toquen (60 al llegar).', () => { blink(380, '#7f1d1d'); guard(0.5); pet('bat', 3, 2, { bite: 20, seek: 300 }); after(0.1, () => blast(P.x, P.y, 100, 60, null, '#dc2626')); }],
-    ult: ['Forma de monstruo', 'Te conviertes en el monstruo gigante de la serie 8 s y tocas un solo con el hacha-bajo: 8 ondas de sonido que hacen 70 y te devuelven rojo.', () => {
+    ult: ['Forma de monstruo', 'Durante 8 s te conviertes en un murciélago gigante. Atacas con las garras y das 8 aleteos que infligen 70 de daño y recuperan Rojo.', () => {
       say('¡Soy la Reina de los Vampiros!', '#dc2626', 20); form('monstruo', 8, { dmg: true, aura: ['flame', '#7f1d1d'] }); P.armor += 0.3;
-      rep(8, 0.8, () => { const h = blast(P.x, P.y, 230, 70, { kb: 30 }, '#a855f7'); gain(h.length * 3); }); after(8, () => { P.armor -= 0.3; }); }],
+      rep(8, .8, () => {
+        if(!inF('monstruo'))return;
+        const h=foes(P.x,P.y,230);
+        for(const e of h)hurt(e,70,{kb:30});
+        gain(h.length*3);
+        NV.paint.visual('batWake',P.x,P.y,230,.41,'#cd95b9',P.angle);
+      }); after(8, () => { P.armor -= 0.3; }); }],
     abEvo: ['Fresas', 'Comerte el rojo también deja a los grises aturdidos 0,8 s.', () => { for (const e of foes(P.x, P.y, 220)) stun(e, 0.8); }],
-    ultEvo: ['Canción de Marcy', 'El solo cura 10 a los aliados en cada onda.', () => rep(8, 0.8, () => cure(10, 260))],
+    ultEvo: ['Canción de Marcy', 'Cada aleteo cura 10 a los aliados cercanos.', () => rep(8, 0.8, () => cure(10, 260))],
     perks: [['mc1', 'Hacha-bajo', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mc2', 'Mil años', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }],
       ['mc3', 'Sombrilla', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }], ['mc4', 'Glotona', 'El rojo se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
     leg: ['Reina de la Nocheósfera', 'Con el Rojo lleno, te curas 3 por segundo y pegas un 25 % más.', () => { P.mcLeg = true; }],

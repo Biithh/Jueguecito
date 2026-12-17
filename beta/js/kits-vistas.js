@@ -34,6 +34,7 @@ const KitVistas=(()=>{
  // El objeto viaja sin dibujar una segunda mano encima del avatar.
  function manos(q,id){}
  function pose(q,id,s){
+   const grip=Bocas.pose(q,id,s);if(grip)return grip;
    if(!q||!q.kvHasta||reloj()>q.kvHasta)return;
    const k=q.kvGesto,p=sat((q.kvHasta-reloj())/q.kvDur);
    if(cineIds.has(id))return poseCine(id,s,k,p);
@@ -102,12 +103,19 @@ const KitVistas=(()=>{
        const start=zones.length;
        if(k==='harry2'||k==='wick1')tironCine(k);
        const result=run(k,fn,args);
-       if(id==='sasuke'&&i===0&&P.ktF==='susanoo'&&P.ktFT>0)return result;
+       if(i===0&&P.ktFT>0&&['susanoo','adulto','monstruo'].includes(P.ktF))return result;
+       if(['gon3','marceline3','freezer3','megumi3'].includes(k))return result;
        if(heroIds.has(id))inicioHeroe(k,start,x,y,ang);
        if(i===0&&result===false)return result;
+       // El golpe ya se pinta en drawSlash. Evitamos dibujar un segundo puño sobre él.
+       if(i===0&&slashes.length){
+         const s=slashes[slashes.length-1];
+         if(s.nvId===id&&s.t===0&&Escena.isPunch(s))return result
+       }
        if(id==='mikasa'&&i===1&&ammo<1)return result;
 
        const life=times[i],gestoT=gameIds.has(id)||cineIds.has(id)?Math.min(.85,life):life;P.kvHasta=reloj()+gestoT;P.kvDur=gestoT;P.kvGesto=i;
+       if(k==='magneto3'||k==='leon3'||i===0&&(Bocas.custom.has(id)||Bocas.ports[id]?.type==='barrel'))return result;
        const z=visual('kvInicio',x,y,64,life,palette[i],ang);
        z.kv=k;if(heroIds.has(id)||gameIds.has(id)||cineIds.has(id))z.carga=ammo;z.v=id==='todoroki'?+!!P.tdS:v||0;z.dx=P.x-x;z.dy=P.y-y;
        if(!z.dx&&!z.dy)z.follow=true;
@@ -176,7 +184,7 @@ const KitVistas=(()=>{
  function cut(x,y,a,r,c,w=7){at(x,y,a,()=>{shard(0,0,r,w,c);spark(r*.45,0,w*1.6,W,.9,.4)})}
  function ribs(r,c,t){for(let j of [-1,1])for(let i=0;i<5;i++){const x=(i-2)*r*.35;path(c,.83,5,x-8,20*j,x-16,j*r*.85,x+8,j*r,x+19,j*r*.76);path(W,.7,1,x-16,j*r*.85,x+8,j*r)}}
  function eye(r,t,c=R){dot(0,0,r,K);dot(0,0,r*.87,c);dot(0,0,r*.21,K);wheel(3,t,()=>{dot(r*.58,0,r*.16,K);fill(K,r*.48,0,r*.81,-r*.4,r*.72,0)})}
- function fist(x,y,r,c){at(x,y,0,()=>{fill(c,-r,-r*.58,0,-r,r*.74,-r*.84,r,r*.75,-r,r*.58);for(let i=-1;i<=1;i++)oval(r*.54,i*r*.52,r*.47,r*.3,c,1,1.3);line(W,2,r*.81,-r*.65,r*.93,r*.61,-r*.2,r*.6);line(K,2,-r*.2,-r*.48,r*.37,0,r*.31,r*.72)})}
+ function fist(x,y,r,c){if(r>.05)Escena.fist(x,y,0,r,c)}
  function volley(n,r,c,f){for(let j=0;j<n;j++){const h=(f*3+j*.37)%1;ctx.save();ctx.globalAlpha*=sin(h*PI);fist(28+r*h,(j%2?1:-1)*(11+j*4),10+j,c);ctx.restore()}}
  function spiral(n,r,t,c){wheel(n,t,()=>{ctx.beginPath();for(let j=1;j<=24;j++){const a=j/10;ctx.lineTo(cos(a)*r*j/24,sin(a)*r*j/24)}NV.paint.ink(c,.8,3)})}
  function seal(r,t,c,n=6){ring(r,c,2);ring(.81*r,c,1);wheel(n,t,()=>{line(c,2,r,0,r*cos(T*2/n),r*sin(T*2/n));dot(r,0,3,W)})}
@@ -307,7 +315,7 @@ const KitVistas=(()=>{
  (z,f)=>{for(let j of [-1,1])flame(44,14*j,21,I)},(z,f)=>{volley(6,98,F,f);bolt(18,49,f,Y)});
  registrar('gon',[G,Y,I,Y],[.22,.55,.47,1.06],
  (z,f)=>{line(W,1,15,12,80,-13+26*f,112,0);dot(112,0,4,R)},
- (z,f,t)=>{if(!z.v){ball(46,0,25,Y);fist(56,0,21,G)}else if(z.v===1){seal(38,t,G,5);ball(29,0,18,Y)}else for(let j of [-1,1])cut(61,0,j*(1-f)*.5,50,I)},
+ (z,f,t)=>{if(!z.v){halo(64,0,28,Y,.36);Escena.fist(64,0,0,18,'#ffb869')}else if(z.v===1){seal(38,t,G,5);ball(29,0,18,Y)}else for(let j of [-1,1])cut(61,0,j*(1-f)*.5,50,I)},
  (z,f)=>{line(W,2,18,-15,49,9*sin(f*8));dot(49,9*sin(f*8),6,R)},
  (z,f,t)=>{rays(14,86,-t,Y);fill(K,-12,-14,-102,0,-12,14);fist(45,0,24,G)});
  registrar('killua',[I,I,W,I],[.15,.44,.38,1.5],
@@ -421,7 +429,7 @@ const KitVistas=(()=>{
     case 'itachi':if(r<200){wheel(6,t,()=>flame(r*.65,0,13,K));break}wheel(9,t*.18,()=>{path(R,.66,2,r*.29,0,r*.94,0);line(K,6,r*.73,-24,r*.73,24)});break;
     case 'zoro':orbit(5,r*.89,t*9,G);orbit(3,r*.61,-t*8,W);break;
     case 'ace':if(z.grow){orbit(7,r*.86,t,F);orbit(4,r*.61,-t,Y);motes(11,r,t,F);break}if(z.k==='mark'){ball(0,0,7+q*7,G);wings(14,Y,sin(t*11))}else wheel(11,t*.15,()=>flame(r*.82,0,18,F));break;
-    case 'megumi':if(z.k==='storm'){wheel(5,t,()=>arc(r*.7,0,1,I,.9,5))}else wheel(8,t*.3,i=>{oval(r*.7,0,32,14,K,.72);for(let j of [-1,1])dot(r*.7,j*5,2,V)});break;
+    case 'megumi':if(z.k==='field'){Escena.garden(z);break}if(z.k==='storm'){wheel(5,t,()=>arc(r*.7,0,1,I,.9,5))}else wheel(8,t*.3,i=>{oval(r*.7,0,32,14,K,.72);for(let j of [-1,1])dot(r*.7,j*5,2,V)});break;
     case 'nobara':nail(0,0,z.seed,W);bolts(3,r*q+16,t,R);break;
     case 'mikasa':nail(0,0,z.seed,Y);orbit(3,r*(1-q),t*6,F);break;
     case 'inosuke':wheel(7,t*6,()=>fang(r*.74,.91,23,I));break;
@@ -454,7 +462,7 @@ const KitVistas=(()=>{
     case 'power1':wheel(7,z.seed,()=>shard(r*f,0,12,5,R));break;
     case 'ace3':wheel(9,z.seed,()=>flame(r*f,0,18,F));break;
     case 'todoroki3':wheel(9,z.seed,i=>shard(r*f,0,r*.18,7,i%2?I:F));break;
-    case 'allmight3':spiral(5,r*f,z.t*9,Y);break;
+    case 'allmight3':break;
     case 'gon3':fist(0,0,35*(1-f),Y);break;
     case 'nezuko3':flower(r*f,H,z.t,10);break;
     case 'cell3':bolts(7,16+r*f,z.t,G);break;
@@ -726,30 +734,6 @@ const KitVistas=(()=>{
    }
  }
  // El muro usa su propio eje longitudinal. El daño empieza 30 px después de su extremo.
- function puente(z,f){
-   const L=z.len,t=z.t,h=L/2,d=sat(t/1.4),dy=32*(1-d)**2;
-   ctx.rotate(z.a+PI/2);
-   for(let s of [-1,1]){path(V,.67,2,-h+30,90*s,h+30,90*s);line(V,2,h+30,90*s,h+30,74*s)}
-   ctx.translate(0,-dy);ctx.globalAlpha*=.55+.45*d;
-   path('#364259',.64,74,-h,0,h,0);
-   for(let i=-h;i<h;i+=28)line('#fdcf7d',2,i,0,i+14,0);
-   for(let s of [-1,1]){
-     ctx.save();ctx.scale(1,s);line('#fa6541',6,-h,39,h,39);
-     for(let i=-h;i<=h;i+=20){
-       const y=45+29*sin(PI*Math.abs(i)/h)**2;
-       line('#ffaf85',1.5,i,39,i,y);
-       if(i<h)line('#ff6846',3,i,y,i+20,45+29*sin(PI*Math.abs(i+20)/h)**2)
-     }
-     for(let i of [-140,140]){
-       line('#742d35',18,i,33,i,78);line('#ff5e39',13,i,33,i,78);line('#ffb87b',3,i-6,34,i-6,77);
-       for(let j=0;j<3;j++)line(K,3,i-3,46+j*11,i+3,46+j*11)
-     }
-     ctx.restore()
-   }
-   if(t>1.32)for(let i=-260;i<280;i+=54)spark(i,56*sin(i),18,Y,.9,i)
- }
-
-
  heroe('pantera',[V,V,W,V],[.19,.43,.33,.98],
  (z,f)=>garras(65,f*.64),
  (z,f,t)=>{const r=(140+z.carga)*f;poligono(12,r,0,V,3);orbit(6,r*.81,t,V)},
@@ -790,7 +774,7 @@ const KitVistas=(()=>{
  (z,f,t)=>wheel(Math.min(12,Math.max(4,z.carga)),t*5,()=>shard(68-42*f,0,8,4,V)),
  (z,f)=>{for(let j of [-1,1])oval(0,j*44*f,178*f,119*f,j<0?R:V,.76,3)},
  (z,f,t)=>{for(let j of [-1,1])curva(V,2,.58,14,14*j,44,74*j,98,57*j,151,35*j);motes(8,57,t,W)});
- signatures.magneto.wall=puente;
+ signatures.magneto.wall=z=>Escena.bridge(z);
  heroe('ghostrider',[F,F,R,Y],[.26,.39,.61,1.31],
  (z,f,t)=>at(0,0,f-.5,()=>{chain(135,t,W);flame(131,0,11,F)}),
  (z,f,t)=>at(0,0,T*f,()=>{chain(161,t,Y);flame(162,0,15,F);ribbon(164,-1.7,1.7,12,F,.8)}),
@@ -1446,7 +1430,7 @@ const KitVistas=(()=>{
    const m=q.ktM||0;
    if(q.ktFT>0)arc(r+6,0,T*sat(q.ktFT/(q.ktFM||1)),colors[id][3],.91,2);
    switch(id){
-    case 'marceline':if(q.ktFT>0){alasBat(53,t);for(let j of [-1,1])shard(20,j*11,12,4,W)}break;
+    case 'marceline':break;
     case 'patricio':if(q.nvRock>0)arc(29,-PI/2,-PI/2+T*q.nvRock/2.5,cobre,.9,3);if(q.ktFT>0)estrellaMar(42,H,t);break;
     case 'homer':if(m>0)for(let i=0;i<Math.min(m,10);i++)at(0,0,2+i*.24,()=>donut(r,0,3.8,t));break;
     case 'shrek':for(let i=0;i<Math.ceil((q.extraHp||0)/25);i++)arc(r+i*4,1.95,4.33,lima,.91,2);break;

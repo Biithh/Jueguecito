@@ -796,14 +796,14 @@ function visorBeam() {
   P.vbeamT = 0.12;
   if (P.fireCd > 0) return true;
   P.fireCd = 0.1;
-  beamDamage(P.x + Math.cos(P.angle) * 14, P.y + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 7.5 * P.c.dmg * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1) * 0.1, false);
+  beamDamage(P.x + Math.cos(P.angle) * P.r*.9, P.y + Math.sin(P.angle) * P.r*.9, P.angle, 560 * P.rangeMult, 16, 7.5 * P.c.dmg * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1) * 0.1, false);
   if (Math.random() < 0.3) sfx('zap');
   return true;
 }
 // Visor: rayo que rebota de enemigo en enemigo
 function opticBounce() {
-  const hit = [], n = 7 + (P.bounceExtra || 0), vsPts = [{ x: P.x, y: P.y }];
-  let x = P.x, y = P.y, e = nearestEnemy(P.x + Math.cos(P.angle) * 150, P.y + Math.sin(P.angle) * 150, 500);
+  const hit = [], n = 7 + (P.bounceExtra || 0), vsPts = [Bocas.point(P,Bocas.ports.visor)];
+  let x = vsPts[0].x, y = vsPts[0].y, e = nearestEnemy(P.x + Math.cos(P.angle) * 150, P.y + Math.sin(P.angle) * 150, 500);
   for (let i = 0; i < n && e; i++) {
     hit.push(e);
     bolts.push({ pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.25, red: true });
@@ -1081,16 +1081,16 @@ function protonAim() {
     const sc = da * 300 + d * 0.3; if (sc < bs && !losBlocked(P.x, P.y, e.x, e.y)) { bs = sc; best = e; }
   }
   P.pLockE = best;
-  return best ? Math.atan2(best.y - P.y, best.x - P.x) : P.angle;
+  return Bocas.ray(P,true).a;
 }
-function protonLen() { const ang = P.pAng !== undefined && P.pbeamT > 0 ? P.pAng : P.angle; return rayClip(P.x + Math.cos(ang) * 16, P.y + Math.sin(ang) * 16, ang, protonMax()); }
-function mikuLen() { return rayClip(P.x + Math.cos(P.angle) * 16, P.y + Math.sin(P.angle) * 16, P.angle, 470 * P.rangeMult); }
+function protonLen() { const z=Bocas.ray(P,true);return rayClip(z.x,z.y,z.a,protonMax()); }
+function mikuLen() { const z=Bocas.ray(P);return rayClip(z.x,z.y,z.a,470*P.rangeMult); }
 function mikuBeam() {   // rayo musical continuo: daña a los enemigos y cura a los compañeros que toca
   if (!(P.mbeamT > 0)) sfx('beam', 0.4);
   P.mbeamT = 0.12; P.lastShotT = game.t;
   if (P.fireCd > 0) return true;
   P.fireCd = 0.1;
-  const ang = P.angle, ox = P.x + Math.cos(ang) * 16, oy = P.y + Math.sin(ang) * 16, len = mikuLen(), W = 22, cs = Math.cos(ang), sn = Math.sin(ang), dmg = P.c.dmg * 0.9 * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1);
+  const {a:ang,x:ox,y:oy}=Bocas.ray(P),len=mikuLen(), W = 22, cs = Math.cos(ang), sn = Math.sin(ang), dmg = P.c.dmg * 0.9 * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1);
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - ox, dy = e.y - oy, along = dx * cs + dy * sn; if (along < -e.r || along > len + e.r || Math.abs(dx * sn - dy * cs) > W / 2 + e.r) continue; damageEnemy(e, dmg); }
   for (const Q of players) { if (Q === P || Q.dead) continue; const dx = Q.x - ox, dy = Q.y - oy, along = dx * cs + dy * sn; if (along < 0 || along > len || Math.abs(dx * sn - dy * cs) > W / 2 + Q.r) continue; Q.hp = Math.min(Q.maxHp, Q.hp + 2.5 * (P.singPow || 1)); }
   return true;
@@ -1111,7 +1111,7 @@ function protonBeam() {
   P.pbeamT = 0.12;
   if (P.fireCd > 0) return true;
   P.fireCd = 0.1;
-  const cross = P.crossT > 0, ang = P.pAng = protonAim(), ox = P.x + Math.cos(ang) * 16, oy = P.y + Math.sin(ang) * 16, len = protonLen(), W = 20 * (P.protonWide || 1) * (cross ? 3 : 1);
+  const cross = P.crossT > 0, ang = P.pAng = protonAim(), {x:ox,y:oy}=Bocas.ray(P,true),len=protonLen(), W = 20 * (P.protonWide || 1) * (cross ? 3 : 1);
   const cs = Math.cos(ang), sn = Math.sin(ang), dmg = 7.5 * P.c.dmg * P.wDmg * P.rateMult * (P.fury > 0 ? 1.3 : 1) * 0.1 * (cross ? 2.5 : 1);
   for (const e of enemies) {
     if (e.dead) continue;

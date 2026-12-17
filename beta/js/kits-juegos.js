@@ -468,13 +468,19 @@
     tick(dt) { if (P.nvBlades > 0) { P.nvBlades -= dt; if (P.fireCd > 0 && P.fireCd > (1 / (P.c.fireRate * P.rateMult)) - 0.03 && (P.jtK || 0) > 0) { P.jtK--; shot(P.angle, { f: 'kunai', d: 90, c: '#bae6fd', sp: 1600, r: 6, pierce: P.jtLeg ? 3 : 0, z: (b, e) => { if (e.dead) P.jtK = 5; } }); if (P.jtK === 0 && P.evoUlt) fan(5, 0.6, { f: 'kunai', d: 50, c: '#bae6fd', sp: 1400, r: 5 }); } if (P.nvBlades <= 0) P.jtK = 0; } },
     anims: ['vanish', 'throw', 'power'] });
 
-  def({ id: 'leon', name: 'Leon Kennedy', role: 'dano', rare: 'epico', color: '#78350f', body: '#78350f', hp: 125, speed: 250, dmg: 18, rate: 2.4, range: 600, weapon: 'Pistola y cuchillo',
-    desc: 'Pasiva «Tiro y patada»: un disparo a la cabeza (20 %) aturde 1 s. La habilidad da la patada giratoria a los aturdidos (el triple).',
+  def({ id: 'leon', name: 'Leon Kennedy', role: 'dano', rare: 'epico', color: '#78350f', body: '#78350f', hp: 125, speed: 250, dmg: 18, rate: 2.4, range: 600, weapon: 'Dos pistolas y cuchillo',
+    desc: 'Pasiva «Tiro y patada»: disparas las dos pistolas juntas. El tiro a la cabeza (20 % por objetivo y pareja de disparos) aturde 1 s. La habilidad da la patada giratoria a los aturdidos (el triple).',
     atk: { t: 'shot', o: { f: 'bullet', c: '#fde68a', sp: 1500, r: 4, z: (b, e) => { if (Math.random() < 0.2) { stun(e, 1); pop(e.x, e.y, '¡Cabeza!', '#fde68a'); } } }, snd: 'rifle' },
     ab: ['Patada giratoria', 5, 'La patada de RE4: golpeas a todos alrededor (60; ×3 a los aturdidos) y los tumbas.', () => { for (const e of foes(P.x, P.y, 120)) hurt(e, e.stun > 0 ? 180 : 60, { kb: 70 }); cone(120, TAU, 0); sfx('kick'); }],
-    sec: ['Parada con cuchillo', 8, 'Paras el siguiente ataque con el cuchillo 1 s y contraatacas (120).', () => { guard(1); clearShots(P.x, P.y, 120); after(0.2, () => cone(110, 1.2, 120, { stun: 0.6 })); }],
+    sec: ['Parada con cuchillo', 8, 'Paras el siguiente ataque con el cuchillo 1 s y contraatacas (120).', () => { P.leParry=game.t+.51;guard(1); clearShots(P.x, P.y, 120); after(0.2, () => cone(110, 1.2, 120, { stun: 0.6 })); }],
     ult: ['Lanzacohetes', '«¿Dónde está todo el mundo?» Sacas el lanzacohetes y disparas un cohete que revienta todo (300 en 200).', () => {
-      say('Bingo.', '#fde68a', 22); after(0.4, () => shot(P.angle, { f: 'fire', d: 60, c: '#f97316', sp: 900, r: 10, life: 1.2, z: (b, e) => { blast(e.x, e.y, 200, 300, { kb: 80 }, '#f97316'); game.shake = 18; } })); }],
+      say('Bingo.', '#fde68a', 22);
+      P.leTube=game.t+.86;P.fireCd=Math.max(P.fireCd,.86);
+      sfx('reload');
+      after(.4,()=>{
+        shot(P.angle,{f:'fire',d:60,c:'#f97316',sp:900,r:10,life:1.2,z:b=>Bocas.stop(b)});
+        P.recoil=1;game.shake=Math.max(game.shake,5);sfx('shotgun')
+      }); }],
     abEvo: ['Suplex', 'A los aturdidos más grandes los coges y los estampas (150).', () => { const e = near(P.x, P.y, 1, 120)[0]; if (e && e.stun > 0) hurt(e, 150, { stun: 1 }); }],
     ultEvo: ['Ashley', '«¡Leon, ayúdame!» Después, escopeta: 8 perdigones (25).', () => after(1, () => fan(8, 0.6, { f: 'bullet', d: 25, c: '#fde68a', sp: 1100, r: 3 }))],
     perks: [['le1', 'Policía de Raccoon', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['le2', 'Puntería', 'Los tiros a la cabeza salen un 30 %.', 1, () => { P.critChance += 0.1; }],

@@ -241,7 +241,10 @@ function updatePlayer(dt, prevT) {
     } else if (mouse.down && crossed && P.strumCd <= 0) strum('auto');
   } else if ((mouse.down || mouse.tap > 0) && !P.windup && !P.kiCharge && !P.flight && !P.submerged && !P.slotSpin) {
     const axs = AIX[P.c.id] && !skOf(P) && AIX[P.c.id].shoot;   // ataque propio de los personajes de AIX (96-ias.js)
-    const ok = P.c.charge ? false : axs ? AIX[P.c.id].shoot() : P.c.id === 'mercenario' && P.mode === 'katanas' ? meleeSwing() : kd === 'gun' ? shootGun() : kd === 'orb' ? castOrbs() : kd === 'boomer' ? throwBoomer() : kd === 'spin' ? spinDash() : meleeSwing();
+    let ok;
+    P._basicPort=true;
+    try{ok = P.c.charge ? false : axs ? AIX[P.c.id].shoot() : P.c.id === 'mercenario' && P.mode === 'katanas' ? meleeSwing() : kd === 'gun' ? shootGun() : kd === 'orb' ? castOrbs() : kd === 'boomer' ? throwBoomer() : kd === 'spin' ? spinDash() : meleeSwing();
+    }finally{P._basicPort=false}
     if (ok) { Fulgor.cast(P,3); mouse.tap = 0; }
   }
   mouse.tap = Math.max(0, mouse.tap - dt);
@@ -259,6 +262,7 @@ function updateOwnedBullets(dt, Q) {
   // balas del jugador
   for (const b of bullets) {
     if (b.o !== Q || b.dead) continue;
+    if(b.muzzleStop){b.dead=true;Bocas.stop(b);burst(b.x,b.y,b.color,3,80,2);continue}
     if (b.homing) {
       if (!b.target || b.target.dead || b.hit.includes(b.target)) b.target = nearestEnemy(b.x, b.y, 650, b.hit);
       if (b.target) {
@@ -283,30 +287,39 @@ function updateOwnedBullets(dt, Q) {
       if (b.zt > 0.14 && players.some(q => q.tstop > 0 && !q.dead)) continue;
       if (!b.zaGo) { b.zaGo = true; b.life = Math.max(b.life, 0.9); }
     }
-    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    // Comprobar el trayecto entre fotogramas para no saltar muros finos.
+    let travel=dt;
+    if(b.srcX!==undefined && !b.bounce && !b.boomer && (mapWalls.length||solids.length)){
+      const n=Math.ceil(Math.max(Math.abs(b.vx),Math.abs(b.vy))*dt/5);
+      for(let j=1;j<n;j++){
+        const step=dt*j/n,x=b.x+b.vx*step,y=b.y+b.vy*step;
+        if((mapWalls.length&&wallHit(x,y,b.r*.4))||solidAt(x,y)){travel=step;break}
+      }
+    }
+    b.x += b.vx * travel; b.y += b.vy * travel; b.life -= dt;
     if (b.bounce && !mapWalls.length && !solids.length) {   // sin paredes: rebota en los bordes de la pantalla
       if (b.x < cam.x + b.r && b.vx < 0 || b.x > cam.x + VW - b.r && b.vx > 0) { b.vx = -b.vx; b.hit = []; }
       if (b.y < cam.y + b.r && b.vy < 0 || b.y > cam.y + VH - b.r && b.vy > 0) { b.vy = -b.vy; b.hit = []; }
     }
     if (b.paint && P.paintTrail) { b.trailT = (b.trailT || 0) - dt; if (b.trailT <= 0) { b.trailT = 0.06; paintSplat(b.x, b.y, rand(16, 22)); } }
     if (blockList.length) { let hitB = null; for (const z of blockList) if (z.world && Math.abs(b.x - z.x) < 20 + b.r * 0.5 && Math.abs(b.y - z.y) < 20 + b.r * 0.5) { hitB = z; break; }
-      if (hitB) { hitB.hp -= b.dmg; if (P.c.id === 'minero' && hitB.hp <= 0 && !hitB.mined) { hitB.mined = true; P.blocks = Math.min(P.blockMax || 64, (P.blocks || 0) + 1); } if (!b.boomer) { b.dead = true; burst(b.x, b.y, '#8b5a2b', 3, 100, 2); continue; } } }
+      if (hitB) { hitB.hp -= b.dmg; if (P.c.id === 'minero' && hitB.hp <= 0 && !hitB.mined) { hitB.mined = true; P.blocks = Math.min(P.blockMax || 64, (P.blocks || 0) + 1); } if (!b.boomer) { b.dead = true; Bocas.stop(b);burst(b.x, b.y, '#8b5a2b', 3, 100, 2); continue; } } }
     if ((mapWalls.length && wallHit(b.x, b.y, b.r * 0.4)) || solidAt(b.x, b.y)) {
       if (b.bounce) {   // rebota en paredes y obstáculos: mira por qué lado ha chocado
         const px = b.x - b.vx * dt, py = b.y - b.vy * dt, hx = obstacleAt(b.x, py), hy = obstacleAt(px, b.y);
         if (hx || !hy) b.vx = -b.vx; if (hy || !hx) b.vy = -b.vy; b.x = px; b.y = py; b.hit = [];
       } else if (b.boomer) { if (!b.ret) { b.ret = true; b.hit = []; } }
-      else if (!b.bounce) { b.dead = true; burst(b.x, b.y, b.color, 3, 100, 2); if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
+      else if (!b.bounce) { b.dead = true; Bocas.stop(b);burst(b.x, b.y, b.color, 3, 100, 2); if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
     }
-    if (b.life <= 0) { b.dead = true; if (b.endBoom) explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, b.style === 'hadou' ? b.color : '#c4b5fd'); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
+    if (b.life <= 0) { b.dead = true; Bocas.stop(b);if (b.endBoom) explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, b.style === 'hadou' ? b.color : '#c4b5fd'); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
     if (b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h) {
       if (b.boomer && !b.ret) { b.ret = true; b.hit = []; b.x = clamp(b.x, 0, WORLD.w); b.y = clamp(b.y, 0, WORLD.h); }
-      else if (!b.boomer) { b.dead = true; continue; }
+      else if (!b.boomer) { b.dead = true; Bocas.stop(b);continue; }
     }
     for (const e of enemies) {
       if (e.dead || e.ghostly || e.charm > 0 || b.hit.includes(e)) continue;
       const rr = e.r + b.r, ep = ePast(e);
-      if (d2(b.x, b.y, ep.x, ep.y) < rr * rr) {
+      if (d2(b.x, b.y, ep.x, ep.y) < rr * rr || (b.firstShot&&Bocas.touch(b,ep,rr))) {
         b.hit.push(e);
         let dmg = b.dmg;
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;
@@ -366,6 +379,7 @@ function updateOwnedBullets(dt, Q) {
         if (b.homing) b.target = null;
       }
     }
+    if(b.firstShot)b.firstShot=false;
   }
 }
 function updateOwnedZones(dt, Q) {

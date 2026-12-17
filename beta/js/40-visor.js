@@ -25,7 +25,7 @@ function vsBounceFx(pts) {
 
 // ---------------------------------------------------------------- ulti: se abre el visor (carga) y rayo de fuerza total
 function vsChargeFx(Q, cx, cy) {
-  const b = Q.breath, p = 1 - b.t / b.total, g = ctx, x = Q.x - cx, y = Q.y - cy, a = b.ang, ex = x + Math.cos(a) * Q.r * 0.6, ey = y + Math.sin(a) * Q.r * 0.6;
+  const b = Q.breath, p = 1 - b.t / b.total, g = ctx, x = Q.x - cx, y = Q.y - cy, a = b.ang, ex = x + Math.cos(a) * Q.r * 0.9, ey = y + Math.sin(a) * Q.r * 0.9;
   g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.3 + p * 0.6; g.drawImage(rkGlowSpr(VS_RED), ex - 30 - p * 40, ey - 30 - p * 40, 60 + p * 80, 60 + p * 80);
   g.save(); g.translate(ex, ey); g.rotate(a + Math.PI / 2); g.globalAlpha = 0.5 + p * 0.5; g.fillStyle = `rgb(${VS_PINK})`; g.fillRect(-60 * p - 10, -1.5, 120 * p + 20, 3); g.globalAlpha = 0.3 * p; g.fillRect(-120 * p, -4, 240 * p, 8); g.restore();   // destello horizontal del visor
@@ -56,7 +56,7 @@ function drawVisorAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
     const f = o.t / o.life;
-    if (o.k === 'vsflash' && o.Q) { const Q = o.Q, ex = Q.x - cx + Math.cos(Q.angle) * Q.r * 0.6, ey = Q.y - cy + Math.sin(Q.angle) * Q.r * 0.6; g.save(); g.translate(ex, ey); g.rotate(Q.angle + Math.PI / 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = `rgb(${VS_PINK})`; g.fillRect(-18 * o.s, -1.5, 36 * o.s, 3); g.drawImage(rkGlowSpr(VS_RED), -16, -16, 32, 32); g.restore(); g.globalCompositeOperation = 'source-over'; }
+    if (o.k === 'vsflash' && o.Q) { const Q = o.Q, ex = Q.x - cx + Math.cos(Q.angle) * Q.r * 0.9, ey = Q.y - cy + Math.sin(Q.angle) * Q.r * 0.9; g.save(); g.translate(ex, ey); g.rotate(Q.angle + Math.PI / 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = `rgb(${VS_PINK})`; g.fillRect(-18 * o.s, -1.5, 36 * o.s, 3); g.drawImage(rkGlowSpr(VS_RED), -16, -16, 32, 32); g.restore(); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'vspath') { g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${VS_PINK})`; g.lineWidth = 1; g.setLineDash([6, 5]); g.beginPath(); o.pts.forEach((p, i) => i ? g.lineTo(p[0] - cx, p[1] - cy) : g.moveTo(p[0] - cx, p[1] - cy)); g.stroke(); g.setLineDash([]); }
     else if (o.k === 'vsangle') { const x = o.x - cx, y = o.y - cy; let d = o.a1 - o.a0; d = Math.atan2(Math.sin(d), Math.cos(d)); g.globalAlpha = 0.85 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 18, o.a0, o.a0 + d * Math.min(1, f * 4), d < 0); g.stroke(); g.font = '700 9px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillStyle = `rgb(${VS_PINK})`; g.fillText(Math.round(Math.abs(d) * 180 / Math.PI) + '°', x + Math.cos(o.a0 + d / 2) * 28, y + Math.sin(o.a0 + d / 2) * 28 + 3); }
   }

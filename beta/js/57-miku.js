@@ -31,7 +31,7 @@ function drawLeekSpin(z, x, y) {
 function muHighFx(Q) { rfx({ k: 'muclef', x: Q.x, y: Q.y - 30, life: 0.8 }); rkRing(Q.x, Q.y, 6, 120, 0.3, 3, MU_W, 10); rkRing(Q.x, Q.y, 6, 80, 0.25, 2, MU_P, 14); rkGlow(Q.x, Q.y, 70, 0.2, MU_T); }
 
 // ---------------------------------------------------------------- rayo: chispas de notas donde termina
-function muBeamTip(Q, len) { if (Math.random() < 0.35) { const x = Q.x + Math.cos(Q.angle) * (16 + len), y = Q.y + Math.sin(Q.angle) * (16 + len); rfx({ k: 'munote', x: x + rand(-8, 8), y: y + rand(-8, 8), life: 0.6, s: Math.random() < 0.5 ? '♪' : '♫', pink: Math.random() < 0.5 }); rkSparks(x, y, 1, 140, MU_T); } }
+function muBeamTip(Q, len) { if (Math.random() < 0.35) { const z=Bocas.ray(Q),x=z.x+Math.cos(z.a)*len,y=z.y+Math.sin(z.a)*len; rfx({ k: 'munote', x: x + rand(-8, 8), y: y + rand(-8, 8), life: 0.6, s: Math.random() < 0.5 ? '♪' : '♫', pink: Math.random() < 0.5 }); rkSparks(x, y, 1, 140, MU_T); } }
 
 // ---------------------------------------------------------------- concierto holográfico (ulti)
 function drawMikuConcert(z, cx, cy) {

@@ -1,4 +1,4 @@
-﻿ASEDIO   /   BETA 04
+﻿ASEDIO   /   BETA 06
 
 Extrae la carpeta completa y abre index.html en un navegador de escritorio.
 La copia contiene solo la beta. El juego anterior se queda intacto.
@@ -7,6 +7,31 @@ El navegador puede utilizar el mismo guardado local. Si quieres una prueba indep
 HABILIDADES.html permite consultar 268 personajes, filtrar los 32 con una C temporal y ver los cambios destacados. Puedes buscar también por el nombre del ataque. Los enlaces a fuentes externas son opcionales. La guía y el juego se abren en local.
 ANIMACIONES.html abre el visor que ya incluye la beta. Para comprobar impactos, daño, vuelo y transformaciones utiliza una partida o el entrenamiento.
 Asedio-Disenos.png compara las figuras de partida con cuatro propuestas renderizadas por separado. Estas propuestas no sustituyen los diseños de la beta.
+
+CAMBIOS DE LA BETA 06
+• Jonesy. El disparo y el fogonazo nacen en la punta del SCAR, incluso al apuntar en diagonal.
+• Tracer. Las dos pistolas de pulsos disparan juntas. Cada una aporta la mitad del daño básico y la pareja consume una unidad de munición.
+• Doom Slayer. Los ocho perdigones se reparten entre las dos bocas de la superescopeta, con cuatro en cada una.
+• Cíclope. Las manos quedan libres. El visor marca el origen del rayo y sigue el giro de la ráfaga total.
+• Samus. Un solo cañón de brazo dispara el plasma. La otra mano queda libre.
+• Kakashi. El básico lanza un kunái de acero que sale de la mano. El clic derecho conserva la descarga de Raikiri.
+• Darth Vader. El casco, la máscara y la capa enmarcan el sable de luz rojo, que acompaña el giro del ataque.
+• Leon Kennedy. Las dos pistolas reparten el daño básico. El tiro a la cabeza se calcula una vez por enemigo y por pareja. Con la Q, Leon cambia las pistolas por un lanzacohetes. El cohete explota al impactar y Leon recupera las pistolas.
+• Lara Croft. Las pistolas alternan los disparos. Cada bala parte del arma que le corresponde.
+• Jefe Maestro. El fuego de ráfaga parte del extremo del fusil.
+• Widowmaker. La bala y el destello salen del extremo del cañón largo.
+• El origen de los proyectiles sigue la orientación de la ficha. Las armas largas comprueban si tienen una pared justo delante. Los disparos rápidos comprueban el tramo entre fotogramas para detectar muros finos.
+• Para comprobarlo, entra en entrenamiento y apunta primero en horizontal y luego en diagonal. Con Leon dispara la Q hacia una pared y después hacia un grupo. Con Cíclope gira mientras mantienes la ráfaga.
+
+CAMBIOS DE LA BETA 05
+• Eren. El titán golpea con los nudillos endurecidos. El puñetazo pasa de 130 a 160 de daño base y de 90 a 110 de empuje. Mantiene el alcance y la cadencia.
+• Piccolo. Las esferas de ki aparecen y cercan a los enemigos sin la espiral inicial.
+• Freezer. La Supernova conserva su recorrido y la explosión de contacto. Se ha eliminado el dibujo superpuesto del lanzamiento.
+• Megumi. La luz se apaga al entrar en el dominio y se recupera al salir o al terminar los 8 s. Las unidades y los proyectiles siguen visibles.
+• Gon. Durante los 8 s de Gon adulto guardas la caña. Los puños de Nen ganan amplitud y el tercero empuja y aturde. Al volver recuperas el enganche.
+• Magneto. La sombra delimita el área del puente al apuntar. El tablero cae a los 1,4 s y causa 300 de daño a lo largo de 560 unidades. Las grietas y los escombros marcan el impacto.
+• Marceline. Durante 8 s el murciélago gigante alterna las garras y golpea con ocho aleteos. Cada aleteo inflige 70 de daño en un radio de 230 y recupera Rojo. El hacha-bajo vuelve al terminar.
+• Puños compactos en el resto del reparto, sin el segundo puño de los golpes básicos. Se han retirado o reducido adornos en las ultis que ocultaban la trayectoria o el personaje.
 
 CAMBIOS DE LA BETA 04
 • Cinco alientos redibujados, con la carga y el rayo de MonsterVerse preservados. Audio más suave en los seis estilos.
@@ -27,4 +52,4 @@ PRUEBAS RÁPIDAS
 
 ALCANCE DE LA REVISIÓN
 Los cambios combinan ajustes individuales y otros compartidos por tipo de ataque. Hay formas con cuerpo propio, como Susanoo y Orgalorg, y otras que cambian rasgos, proporciones o equipo. Las referencias externas sirven de orientación. Hay adaptaciones de diseño y personajes originales.
-Pruebas automáticas locales en el motor Canvas con un entorno de navegador simulado. La revisión anterior cubrió 1.072 acciones. En la beta 04 se han probado los personajes modificados, las C de 32 formas, los seis alientos y las colisiones. No cubren todas las combinaciones de evoluciones, un navegador real ni partidas cooperativas. En cooperativo conviene usar la misma versión en ambos equipos.
+Se han ejecutado el básico, el clic derecho, la C y la Q de los 268 personajes. Se han revisado por separado los básicos de las 155 fichas clasificadas como ataques a distancia y se han hecho pruebas de orientación, contacto y paredes en diez de ellas. Las pruebas automáticas usan el motor del juego con Canvas en un navegador simulado. No cubren todas las combinaciones de evoluciones, dispositivos ni partidas en línea. Usad la misma versión en ambos equipos para jugar en cooperativo.

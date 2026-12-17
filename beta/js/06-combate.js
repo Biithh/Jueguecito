@@ -106,7 +106,7 @@ function shootGun() {
   }
   stats.shots++;
   P.recoil = 1;
-  if (c.bstyle === 'tracer' || dragon) for (let i = 0; i < 3; i++) {
+  if ((c.bstyle === 'tracer' || dragon)&&!Bocas.profile(P)) for (let i = 0; i < 3; i++) {
     const a = P.angle + rand(-0.4, 0.4), s = rand(80, 220);
     particles.push({ x: gx, y: gy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.12, color: dragon ? '#f97316' : '#fff7c2', size: 3 });
   }
@@ -226,10 +226,15 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
 function drawOrgalorg(x,y,t,Q){Escena.orgalorg(Q,x,y,t)}
 function titanPunch() {   // puñetazo de titán: lento, enorme y hace temblar el suelo
   P.fireCd = 1 / (0.85 * P.rateMult); const R = 200 * P.reachMult;
-  const hits = coneHit(R, 1.5, 130 * P.wDmg, 90, false); for (const e of hits) stun(e, 0.5);
-  P.swing = -P.swing; slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.5, range: R, t: 0, life: 0.3, style: 'punch', big: true, flip: P.swing, follow: true });
-  const ix = P.x + Math.cos(P.angle) * R * 0.75, iy = P.y + Math.sin(P.angle) * R * 0.75; rings.push({ x: ix, y: iy, r: 0, max: 110, t: 0, life: 0.35, color: '#fde68a' }); burst(ix, iy, '#a8a29e', 14, 240, 5);
-  zones.push({ type: 'cracks', x: ix, y: iy, r: 110, t: 0, life: 2.5, ang: P.angle, seed: Math.random() * 100 }); game.shake = Math.max(game.shake, 9); P.recoil = 1; stats.shots++; sfx('punch');
+  const hits = coneHit(R, 1.5, 160 * P.wDmg, 110, false);
+  for(const e of hits)stun(e,.5);
+  P.swing=-(P.swing||1);
+  slashes.push({o:P,x:P.x,y:P.y,ang:P.angle,arc:1.5,range:R,t:0,life:.36,style:'titanPunch',flip:P.swing,follow:true});
+  const ix=P.x+Math.cos(P.angle)*R*.77,iy=P.y+Math.sin(P.angle)*R*.77;
+  zones.push({type:'cracks',x:ix,y:iy,r:124,t:0,life:2.5,ang:P.angle,seed:Math.random()*100});
+  burst(ix,iy,'#c0987c',18,270,5);
+  game.shake=Math.max(game.shake,hits.length?13:7);
+  P.recoil=1; stats.shots++; sfx('slam');
   return true;
 }
 function titanGrab() {   // agarra al enemigo más cercano delante y lo lanza contra los demás
@@ -270,6 +275,7 @@ function meleeSwing() {
   if (c.id === 'garras') return clawSwipe();
   if (c.id === 'rayo') { P.drive = 0.15; P.fireCd = 0; return true; }   // acelerar hacia el ratón
   if (c.id === 'remolino') return spinAttack();
+  if (c.id === 'capitan' && P.titan > 0) return titanPunch();
   if (c.id === 'capitan' && (P.web || Math.hypot(P.svx || 0, P.svy || 0) > 300)) return swingDash();
   if (c.id === 'boxeador' && P.curse > 0) {    // forma maldita: lanza cortes hacia delante
     P.swing = -P.swing;
@@ -278,7 +284,6 @@ function meleeSwing() {
     stats.shots++; sfx('sword');
     return true;
   }
-  if (c.id === 'capitan' && P.titan > 0) return titanPunch();
   const cursed = false, big = (c.id === 'perrito' && P.giant > 0 ? 2 : 1) * (c.id === 'aventurero' && P.grass > 0 ? 2 : 1);
   const range = c.reach * P.reachMult * big * (cursed ? 1.7 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
   const merc = c.id === 'mercenario';
