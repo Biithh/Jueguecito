@@ -2087,6 +2087,7 @@ function drawWall(w, cx, cy) {
     }
     ctx.restore(); return;
   }
+  if (w.jn) { Nuevas.barricada(w, cx, cy); ctx.restore(); return; }   // construcción de Fortnite (nuevas-3.js)
   ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 18;
   ctx.beginPath(); ctx.moveTo(w.x1 - cx, w.y1 - cy); ctx.lineTo(w.x2 - cx, w.y2 - cy); ctx.stroke();
   ctx.strokeStyle = '#a16207'; ctx.lineWidth = 13; ctx.stroke();
@@ -2147,6 +2148,12 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
 }
 function drawEnemy(e, cx, cy) {
   if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
+  const nu = Nuevas.delMob(e);   // encogido, en el aire o convertido en otra cosa (nuevas.js)
+  if (nu) {
+    if (nu.tapa) return;
+    const x = e.x - cx, y = e.y - cy; if (nu.alto) Nuevas.sombra(x, y + e.r * .6, e.r * .8, e.r * .4, .4);
+    ctx.save(); ctx.translate(x, y - (nu.alto || 0)); if (nu.esc) ctx.scale(nu.esc, nu.esc); if (nu.gira) ctx.rotate(nu.gira * Math.sin(game.t * 3 + e.x)); ctx.translate(-x, -y); drawEnemyBody(e, cx, cy); ctx.restore(); return;
+  }
   const posed = Pulido.pose(e, e.x - cx, e.y - cy);   // se aplasta al recibir un golpe (pulido.js)
   drawEnemyBody(e, cx, cy);
   if (posed) ctx.restore();

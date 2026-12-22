@@ -18,6 +18,7 @@ const KitVistas=(()=>{
      if(id==='espartano')n=+(!!q.axeState&&q.axeState!=='hand');
      if(id==='shangchi')n=sqRingsOut(q);
      if(id==='giro'&&q.orbitYo?.t>0)n=2;
+     if(q.nuK==='vuelom')n=1;
      const cap=id==='shangchi'?10:['gyro','joseph','yor','loki','moonknight'].includes(id)?2:1;
      if(Math.min(q.armaFuera||0,cap)>Math.min(n,cap)){q.armaVuelve=.22;q.armaLado=n? -1:1}
      else if(q.armaVuelve>0)q.armaVuelve=Math.max(0,q.armaVuelve-dt);

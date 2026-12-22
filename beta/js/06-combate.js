@@ -465,8 +465,7 @@ function abilityBody() {
   } else if (id === 'recluta') {
     const a = P.angle, len = 150 * P.wallLen;
     const cx = P.x + Math.cos(a) * 75, cy = P.y + Math.sin(a) * 75, px = -Math.sin(a), py = Math.cos(a);
-    walls.push({ x1: cx - px * len / 2, y1: cy - py * len / 2, x2: cx + px * len / 2, y2: cy + py * len / 2, t: 0, life: 7 + P.wallLife });
-    burst(cx, cy, '#a16207', 12, 160, 4);
+    walls.push({ x1: cx - px * len / 2, y1: cy - py * len / 2, x2: cx + px * len / 2, y2: cy + py * len / 2, t: 0, life: 7 + P.wallLife, jn: 1, mat: Math.min(2, Math.round((P.wallLife || 0) / 3)) });
     sfx('wall');
   } else if (id === 'escopetera') {
     const d = moveDir();

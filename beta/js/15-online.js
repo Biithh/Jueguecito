@@ -367,7 +367,7 @@ function netSnapshot(g, F) {
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
   const moving = z => z.dragonSpeed || z.nvAnchor || z.follow || z.vx || z.type === 'tornado';
   function zonaDelta(z) {
-    const guiada=z.fx==='nv' && (z.seek || z.orbit || z.follow2 || z.vy || z.k==='pet');
+    const guiada=z.fx==='nn' ? z.mv : z.fx==='nv' && (z.seek || z.orbit || z.follow2 || z.vy || z.k==='pet');
     if(!guiada && !moving(z) && !z.shell && !z.block)return z._id;
     const a=[z._id,r1(z.x),r1(z.y),r1(z.r),+z.t.toFixed(2),+z.life.toFixed(2),r1(z.hp||0)];
     if(guiada)a.push(+(z.a||0).toFixed(3),r1(z.len||0),+(z.kick||0).toFixed(2),z.hitT===undefined?-1:+z.hitT.toFixed(2));
@@ -586,7 +586,7 @@ function netApply(sn) {
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
   return !me.dead && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
-    && !me.mechDrop && !me.jump && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
+    && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
   net.srvX = sx; net.srvY = sy;

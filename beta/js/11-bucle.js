@@ -177,7 +177,7 @@ function updatePlayer(dt, prevT) {
   const len = Math.hypot(mx, my);
   if (len > 0) { mx /= len; my /= len; }
   P.moving = len > 0; P._mdx = mx; P._mdy = my;
-  if(P.flightBuzz){Escena.step(P,dt)}else if (P.c.id === 'forjadora' && P.boost > 0 && !P.dash) {   // el coche avanza solo; giras con el ratón
+  if(P.flightBuzz){Escena.step(P,dt)}else if (P.nuK && Nuevas.mueve(dt, mx, my)) { /* lo mueve su técnica */ } else if (P.c.id === 'forjadora' && P.boost > 0 && !P.dash) {   // el coche avanza solo; giras con el ratón
     P.carAng += clamp(angDiff(P.angle, P.carAng), -3.5 * dt, 3.5 * dt);
     P.x = clamp(P.x + Math.cos(P.carAng) * 470 * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + Math.sin(P.carAng) * 470 * dt, P.r, WORLD.h - P.r);
   } else if ((P.c.id === 'aracnido' || P.c.id === 'capitan') && !P.dash && !P.rush && !P.zip && spiderMove(dt, mx, my)) {
@@ -201,6 +201,7 @@ function updatePlayer(dt, prevT) {
     if (P.dustT <= 0) { P.dustT = 0.13; particles.push({ x: P.x + rand(-6, 6), y: P.y + P.r - 2, vx: -mx * 30 + rand(-15, 15), vy: rand(-20, -5), t: 0, life: 0.45, color: 'rgba(148,163,184,.5)', size: 7 }); }
   }
 
+  Nuevas.tick(dt);
   P.fireCd -= dt; P.strumCd -= dt; P.hurtCd -= dt; P.hurtFlash -= dt;
   if (P.abCd > 0) { P.abCd -= dt; if (P.abCd <= 0) { P.abCd = 0; sfx('ready'); } }
   if (P.secCd > 0) { P.secCd -= dt; if (P.secCd <= 0) { P.secCd = 0; sfx('ready'); } }
@@ -453,6 +454,7 @@ function updateOwnedZones(dt, Q) {
     }
     if (z.type === 'ragestorm') rageStormUpdate(z, dt);   // ulti del Rey Hielo
     if (z.type === 'evoz') {   // zona de una evolución: daña (y frena o inmoviliza) a los que están dentro
+      if (z.fx === 'nn') Nuevas.paso(z, dt);   // técnicas nuevas (nuevas.js)
       if (z.follow) { z.x = P.x; z.y = P.y; }
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && (z.art==='dragons'&&z.dragonSpeed?Escena.inWyrm(z,e):d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2)) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }

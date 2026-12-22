@@ -151,6 +151,7 @@ function kamikazeBoom(e) {
 function hurt(dmg) {
   if (game.lobby) { dmg = Math.min(dmg, Math.max(0, P.hp - 1)); P.lobbyHurtT = game.t; if (dmg <= 0) return; }
   if (P.mantle > 0) { P.mantle--; P.hurtCd = 1; addText(P.x, P.y - 34, 'Manto sagrado', '#fef9c3', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fef9c3' }); return; }
+  if (P.nuAn > 0) { P.nuAn = 0; P.hurtCd = 1.2; Nuevas.zona('anillosfuera', P.x, P.y, 60, 1.3); addText(P.x, P.y - 34, '¡Los anillos!', '#fde047', 14, true, 0.8); sfx('coin'); return; }   // Sonic: un anillo le salva de un golpe
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
   if (P.war > 0) dmg *= 0.35;   // la máquina de guerra apenas nota los golpes
   if (P.golemLeg) dmg *= 0.6;

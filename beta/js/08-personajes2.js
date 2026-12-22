@@ -310,7 +310,7 @@ function updateCharExtras(dt) {
         e.x += dx / d * pull * dt; e.y += dy / d * pull * dt; e.stun = Math.max(e.stun || 0, 0.1);
         if (d < P.r + e.r + 8 && (!e.elite || big || feast)) {   // ¡ñam!
           const cp = COPY[e.type];
-          killEnemy(e);
+          killEnemy(e); P.nuTr = Math.min(10, (P.nuTr || 0) + 1);   // munición de «Escupir estrella»
           P.hp = Math.min(P.maxHp, P.hp + 3 * (big ? 3 : 1));
           if (cp && !feast) { if (P.copy !== cp.name) addText(P.x, P.y - 44, '¡Poder: ' + cp.name + '!', cp.color, 17, true, 1); P.copy = cp.name; }
           burst(mx, my, '#ecfccb', 6, 120, 3); sfx('bite');

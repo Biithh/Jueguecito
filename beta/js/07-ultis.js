@@ -383,10 +383,9 @@ function useUlt() {
     burst(P.x, P.y, '#111', 30, 260, 5);
     rings.push({ x: P.x, y: P.y, r: 0, max: 150, t: 0, life: 0.5, color: '#ef4444' });
   } else if (id === 'explorador') {
-    const n = 15 + P.arrowExtra;
-    for (let k = 0; k < n; k++) bulletOut(P.x, P.y, P.angle - 0.7 + 1.4 * k / (n - 1), 850, 30 * P.wDmg, { life: 0.9, hitsLeft: 4, r: 5, color: '#fde68a', knock: 6, style: 'arrowp' });
+    Nuevas.C.explorador();   // Golpe de la Trifuerza (nuevas-3.js)
   } else if (id === 'shinobi') {
-    bulletOut(P.x, P.y, P.angle, 380, 25 * P.wDmg, { life: 1.6, hitsLeft: 999, r: 34, color: '#c4b5fd', knock: 25, style: 'sphere', endBoom: { r: 170, dmg: 200 } });
+    Nuevas.C.shinobi();   // Modo Kurama (nuevas-1.js)
   } else if (id === 'tronador') {
     P.ultBuff = { id: 'storm', t: 6, acc: 0 };
   } else if (id === 'armadura') {
@@ -407,7 +406,7 @@ function useUlt() {
     P.fury = Math.max(P.fury, 8); P.timeStop = 8;
     rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH), t: 0, life: 1, color: '#e879f9' });
   } else if (id === 'mercenario') {
-    heal(P.maxHp); P.fury = Math.max(P.fury, 6);
+    heal(P.maxHp); P.fury = Math.max(P.fury, 6); Nuevas.C.mercenarioQ();   // se rehace a trozos (nuevas-1.js)
   } else if (id === 'espadachin') {
     for (let k = -1; k <= 1; k++) later((k + 1) * 0.2, () => bulletOut(P.x, P.y, P.angle + k * 0.25, 650, 90 * P.wDmg, { life: 1.2, hitsLeft: 999, r: 30, color: '#fde047', knock: 20, style: 'starwave' }));
   } else if (id === 'velocista') {

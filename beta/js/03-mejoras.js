@@ -202,7 +202,7 @@ const LEGENDARY = {
 Object.assign(PERKS, {
   explorador: [
     { id: 'hoja', name: 'Hoja maestra', max: 3, desc: '+25 % de daño de la espada.', apply: () => { P.wDmg += 0.25; } },
-    { id: 'arquero', name: 'Arquero experto', max: 2, desc: 'La lluvia de flechas lanza 8 flechas más.', apply: () => { P.arrowExtra += 8; } },
+    { id: 'arquero', name: 'Arquero experto', max: 2, desc: 'El Golpe de la Trifuerza da 3 tajos más.', apply: () => { P.arrowExtra += 8; } },
   ],
   shinobi: [
     { id: 'mas', name: 'Más cuchillos', max: 2, desc: 'Lanzas 1 cuchillo más.', apply: () => { P.extraProj += 1; } },

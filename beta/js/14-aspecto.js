@@ -1246,6 +1246,7 @@ function drawPlayer(cx, cy) {
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = Posturas.ang(P), c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
+  if (P.nuK && Nuevas.cuerpo(P, x, y, a)) return;   // técnica que cambia la ficha (nuevas.js)
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
   if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }
   if (P.rush && P.rush.ball) { drawSpinBall(x, y, game.t); return; }   // Sonic hecho bola   // fusionados: un solo cuerpo
@@ -2146,7 +2147,7 @@ function drawBullet(b, cx, cy) {
 
 function render() {
   Fulgor.begin();
-  Pulido.begin();spriteBudget=OPT.fx==='bajo'?1:2;
+  Pulido.begin();Nuevas.nuevo();spriteBudget=OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
@@ -2282,7 +2283,7 @@ function render() {
       ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + game.t * 6; ctx.beginPath(); ctx.arc(x, y, m.r * (0.6 + f) + 6, aa, aa + 0.3); ctx.stroke(); }
       ctx.restore(); continue;
     }
-    if (m.rift) { jnDrawRift(m, x, y, f); continue; }   // grieta de Fortnite (85-jonesy.js)
+    if (m.rift) { Nuevas.grieta(m, x, y, f); continue; }   // grieta de Fortnite (nuevas-3.js)
     Estallidos.marcador(m, x, y, f);
   }
   for (const it of items) drawItem(it, cx, cy);
@@ -2409,6 +2410,7 @@ function render() {
   drawVlAir(cx, cy);   // Voltio: carga del cañón, fogonazos, esferas, teletransporte   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
   drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
   skAir(cx, cy);   // skins (108-skins.js)
+  Nuevas.aire(cx, cy);   // técnicas nuevas (nuevas.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
@@ -2515,6 +2517,7 @@ function render() {
 function drawOrder() { return players.filter(q => q !== me && !q.dead).concat(me && !me.dead ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
+  if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
   if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) gjBarrier(P, P.x - cx, P.y - cy);   // barrera Infinito (80-gojo.js)
   if (P.giga && !P.dead) tlGigaDraw(P, P.x - cx, P.y - cy);   // Giga Drill Break (94-taladro.js)
   if (P.c.id === 'espartano' && !P.dead && (P.axeState === 'stuck' || P.axeState === 'back')) {
@@ -2570,18 +2573,7 @@ function drawPlayerUnder(cx, cy) {
     }
     ctx.restore();
   }
-  if (P.c.id === 'anima' && !P.dead) {   // espíritu guardián: detrás normalmente, delante cuando pega
-    const att = P.barrage || P.recoil > 0.2, a = P.angle, d = att ? 34 : -18;
-    const x = P.x - cx + Math.cos(a) * d + Math.cos(a + Math.PI / 2) * (att ? 0 : 10), y = P.y - cy + Math.sin(a) * d + Math.sin(a + Math.PI / 2) * (att ? 0 : 10) - 6 + Math.sin(game.t * 3) * 3;
-    ctx.save(); ctx.globalAlpha = att ? 0.85 : 0.55; ctx.translate(x, y); ctx.rotate(a);
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(168,85,247,.25)'; circle(0, 0, 26); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
-    for (const s2 of [-1, 1]) { ctx.fillStyle = '#7e22ce'; circle(-4, s2 * 15, 9); ctx.fill(); }
-    ctx.fillStyle = '#6b21a8'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; circle(0, 0, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fde047'; ctx.fillRect(5, -6, 3, 3); ctx.fillRect(5, 3, 3, 3);
-    if (P.barrage) for (let k = 0; k < 6; k++) { const fx = 22 + Math.random() * 60, fy = rand(-28, 28); ctx.fillStyle = 'rgba(233,213,255,.85)'; circle(fx, fy, 7); ctx.fill(); ctx.strokeStyle = '#7e22ce'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    else if (P.recoil > 0.2) { ctx.fillStyle = '#e9d5ff'; circle(20 + P.recoil * 30, (P.swing || 1) * 8, 8); ctx.fill(); ctx.strokeStyle = '#7e22ce'; ctx.stroke(); }
-    ctx.restore();
-  }
+  if (P.c.id === 'anima' && !P.dead) Nuevas.starPlatinum(P, cx, cy);   // Star Platinum: detrás normalmente, delante cuando pega (nuevas-2.js)
   if (P.pbeamT > 0 && !P.dead && P.pLocked && P.pEx !== undefined) {   // enganchado: el rayo sale hacia donde apuntas y se curva hasta el enemigo
     const a0=P.angle,{x:ox,y:oy}=Bocas.ray(P,true),d=Math.hypot(P.pEx - ox, P.pEy - oy);
     drawProtonCurve(ox - cx, oy - cy, ox + Math.cos(a0) * d * 0.55 - cx, oy + Math.sin(a0) * d * 0.55 - cy, P.pEx - cx, P.pEy - cy, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t);
@@ -2704,6 +2696,7 @@ function drawPlayerOver(cx, cy) {
   }
   if (P === players[0]) drawHealBeams(cx, cy);
   drawPlayer(cx, cy);
+  if (P.nuK && !P.dead) Nuevas.sobre(P, cx, cy);
   Rayos.ojos(P, cx, cy);   // rayos de los ojos, encima de la cabeza (rayos.js)
   if (P !== me) drawMateTag(cx, cy);
   if (P.ghost) {   // fantasma de tinta
@@ -2978,7 +2971,8 @@ function drawHud() {
     ctx.textAlign = 'left';
     by += 34;
   }
-  const effects = [[P.tstop, 'Tiempo parado', '#e9d5ff'], [P.barrage ? P.barrage.t : 0, 'Ráfaga', '#c084fc'], [P.star, '¡Superestrella!', '#fde047'], [P.ball, 'Esfera', '#a855f7'], [P.orbitYo && P.orbitYo.t < 999 ? P.orbitYo.t : 0, 'Órbita', '#cbd5e1'], [P.sande, 'Implante', '#4ade80'], [P.giant, '¡Despierta!', '#fbbf24'], [P.megaT, 'Megacarga', '#22d3ee'], [P.quake ? P.quake.t : 0, 'Terremoto', '#d6a36b'], [P.moon, 'Luna llena', '#c4b5fd'], [P.choke ? P.choke.t : 0, 'Agarre oscuro', '#ef4444'], [P.jackpot, '¡JACKPOT! Inmortal', '#facc15'], [P.luckDmg, 'Suerte: +30 % daño', '#f87171'], [P.luckSpeed, 'Suerte: velocidad', '#fde047'], [P.luckSmall, 'Suerte: +10 % daño', '#bef264'],
+  const nuD = P.nuK && Nuevas.J[P.nuK];
+  const effects = [[nuD && nuD.n ? P.nuL - (game.t - P.nuT) : 0, nuD ? nuD.n : '', P.c.color], [P.tstop, 'Tiempo parado', '#e9d5ff'], [P.barrage ? P.barrage.t : 0, 'Ráfaga', '#c084fc'], [P.star, '¡Superestrella!', '#fde047'], [P.ball, 'Esfera', '#a855f7'], [P.orbitYo && P.orbitYo.t < 999 ? P.orbitYo.t : 0, 'Órbita', '#cbd5e1'], [P.sande, 'Implante', '#4ade80'], [P.giant, '¡Despierta!', '#fbbf24'], [P.megaT, 'Megacarga', '#22d3ee'], [P.quake ? P.quake.t : 0, 'Terremoto', '#d6a36b'], [P.moon, 'Luna llena', '#c4b5fd'], [P.choke ? P.choke.t : 0, 'Agarre oscuro', '#ef4444'], [P.jackpot, '¡JACKPOT! Inmortal', '#facc15'], [P.luckDmg, 'Suerte: +30 % daño', '#f87171'], [P.luckSpeed, 'Suerte: velocidad', '#fde047'], [P.luckSmall, 'Suerte: +10 % daño', '#bef264'],
                    [P.paintStorm ? P.paintStorm.t : 0, 'Tormenta de pintura', '#ff832d'], [P.timeStop, 'Tiempo detenido', '#4ade80'], [P.spinSaw ? P.spinSaw.t : 0, 'Peonza', '#f97316'], [P.fireBreath ? P.fireBreath.t : 0, 'Aliento de fuego', '#f97316'], [P.curse, 'Forma maldita', '#ef4444'], [ultBuff('hunt') ? P.ultBuff.t : 0, 'Cacería x' + P.huntCombo, '#f97316'], [P.saw ? P.saw.t : 0, 'Sierra', '#4ade80'], [P.orbiters ? P.orbiters.t : 0, 'Ejército de brotes', '#4ade80'], [P.stealth, 'Sigilo', '#c084fc'], [P.transform, 'Transformación', '#facc15'], [P.fury, 'Furia', '#facc15'], [P.shield, 'Escudo', '#60a5fa'], [P.redMode, 'Modo rojo', '#f87171'], [P.boost, 'Turbo', '#facc15'],
                    [P.tripleT, 'Triple dardo', P.c.color], [P.ghost ? P.ghost.t : 0, 'Fantasma', '#e5e7eb'], [P.inkBeam ? P.inkBeam.t : 0, 'Chorro de tinta', '#3b82f6'],
                    [P.rush ? P.rush.t : 0, 'Embestida', '#facc15'],
