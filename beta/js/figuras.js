@@ -214,16 +214,14 @@ const Figuras=(()=>{
    const long=['cloak','robe','cape','bat'].includes(kind);
    if(!long)ctx.scale(.93,.85);
    const fabric=id==='espina'?'#d51b39':id==='caballerito'?'#434660':id==='respiro'?'#299165':A;
-   tr(kind==='bat'?'M-14 3Q-27 -12 -24 -29Q-17 -19 -12 -27Q-7 -20 0 -29Q7 -20 12 -27Q17 -19 24 -29Q27 -12 14 3Z':
-    'M-14 4C-17 -8 -23 -16 -18 -24Q-12 -22 -7 -26Q-1 -29 6 -26Q13 -21 19 -25C23 -12 13 -4 14 4Z',fabric);
-   pair(()=>{tr('M5 -1Q13 -14 10 -24Q14 -21 17 -23Q12 -14 12 -3Z','#26192e44',null);ln('M4 -7Q9 -16 6 -23','#fff1d335',1.8)});
+   const trim=['frieren','hechicero','reyhielo','sonrisa','mago'].includes(id)?gold:null;
+   Arsenal.cape(kind,fabric,o,t,trim);
    if(kind==='check')for(let j=-2;j<2;j++)for(let n=0;n<3;n++)hrect(j*8,-23+n*6,8,6,(j+n)%2?ink:fabric);
-   if(['frieren','hechicero','reyhielo','sonrisa','mago'].includes(id))ln('M-18 -21Q-13 -19 -6 -23Q0 -26 6 -23Q14 -19 18 -22',gold,1.3);
    if(id==='piccolo'||id==='frieren')pair(()=>el(13,-9,7,9,'#fffae9',ink,1.1,.42));
   }
   if(kind==='wing')pair(()=>{ctx.rotate(wind*.05);tr('M7 0Q16 -6 33 -21Q33 -11 26 -6Q33 -10 32 -7Q26 2 14 4Z',A);ln('M13 -1Q23 -5 28 -12',B,1.4)});
   const shirt=bare.has(id)?f:A;
-  el(0,-5,16,13,shirt,ink,1.25);
+  el(0,-5,16,13,Arsenal.lit(shirt,Arsenal.mix(Arsenal.hex(shirt),'#0b0920',.5),0,-7,17),ink,1.4);ln('M-12 -11Q-8 -16.4 0 -17','#ffffff4d',1.3);
   if(id==='espartano'){ln('M-12 0L8 -15','#713e31',4);ln('M-14 -7L0 -16','#9d2b26',2)}
   if(gi&&!bare.has(id)){
    el(0,-12,16,8,A);
@@ -282,7 +280,7 @@ const Figuras=(()=>{
   }else{
    const wide=kind==='robe'||kind==='tunic'||kind==='check';
    const sleeve=id==='miku'?ink:id==='paragon'?'#275daa':sleeveless?skin:A;
-   tr(wide?'M-6 -5Q1 -14 5 -5Q6 0 9 7Q1 12 -5 8Z':'M-6 -4Q0 -13 5 -5Q8 1 5 8Q0 11 -4 7Z',sleeve,ink,1.25);
+   tr(wide?'M-6 -5Q1 -14 5 -5Q6 0 9 7Q1 12 -5 8Z':'M-6 -4Q0 -13 5 -5Q8 1 5 8Q0 11 -4 7Z',Arsenal.lit(sleeve,Arsenal.mix(Arsenal.hex(sleeve),'#0b0920',.5),-1,-3,11),ink,1.3);
    if(sleeveless)tr('M-6 -2Q-8 -10 1 -9Q6 -8 6 -2Q2 -5 -6 -2Z',A);
    if(!sleeveless)ln('M0 -5Q4 -4 4 -1','#fff6df40',1.2);
    if(wide||kind==='gi'||id==='miku'||kind==='horse'||kind==='show'||id==='karateka'||kind==='school'||id==='shinobi'){
@@ -405,6 +403,7 @@ const Figuras=(()=>{
   if(o.pl?.armaFuera>0 && KitVistas.objeto(id))return;
   if(s<0&&!['twin','twinblade','saw','cannon','missile'].includes(item))return;
   ctx.rotate(-.16+(o.swinging?.45:0));
+  if(Arsenal.hold(item,id,A,B,o,swing))return;
   switch(item){
    case 'bud':
     ln('M0 0L2 12','#6ddd55',2);tr('M2 9Q-8 9 -5 3Q1 3 2 9Z','#7fee76');
@@ -1125,7 +1124,7 @@ const Figuras=(()=>{
    if(o.superForm){A=gold;B=cream}
    o={...o,soft:!o.a6&&!alloy.has(id)&&!['drone','car','metal','mech','block','wood'].includes(kind)&&!o.trueForm};
    if(o.soft&&id==='paragon')A='#c93238';
-   o.look=c.skin;back(kind,id,A,B,o,t);
+   o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t);back(kind,id,A,B,o,t);
    if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));
    if(id==='aura'){ln('M-18 5 Q0 26 18 5',ink,4);ln('M-18 5 Q0 26 18 5',gold,2);ball(0,15,2.6,gold)}
    if(id==='miku')tr('M-4 6L4 6L2 17L0 20L-3 17Z',B);
@@ -1135,6 +1134,7 @@ const Figuras=(()=>{
    if(id==='miku')h=.86;
    if(o.soft)h=paws[id]?1.01:id==='aura'||id==='psiquico'||id==='sonrisa'?.94:kind==='gi'?.845:.895;
    if(o.soft&&!paws[id])ctx.translate(0,1.3);
+   if(o.soft){ball(.4,-.6,16.4*h,'rgba(9,6,24,.2)',null);ball(.2,-.2,17.6*h-1,'rgba(9,6,24,.16)',null)}
    ctx.scale(h,h);
    if(!custom(c,o,t,A,B)){
     ctx.save();ctx.rotate(Math.PI/2);

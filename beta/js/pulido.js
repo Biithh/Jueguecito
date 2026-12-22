@@ -390,6 +390,8 @@ const Pulido=(()=>{
  }
 
  // ------------------------------------------------------------------ personajes: inercia, zancada y polvo
+ // Cuánto está andando un jugador (0..1), suavizado: las piernas arrancan y paran sin saltos.
+ function gait(q){const b=bodies.get(q);if(!b)return q.moving?1:0;if(q.flight||q.jump||q.submerged)return 0;return min(1,max(0,hypot(b.vx,b.vy)-14)/70)}
  function body(q,x,y){
   if(low||calm.matches)return false;
   let b=bodies.get(q);const t=now();
@@ -423,6 +425,6 @@ const Pulido=(()=>{
   }
   ctx.globalAlpha=1
  }
- return {bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,
+ return {gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,
   get quieto(){return low}}
 })();

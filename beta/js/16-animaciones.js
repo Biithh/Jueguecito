@@ -175,7 +175,7 @@ function drawAnimFx(Q, x, y, layer) {
       const dir = tip >= 0 ? 1 : -1, len = Math.max(6, Math.abs(tip));
       ctx.save(); ctx.translate(0, hy); if (dir < 0) ctx.scale(-1, 1);
       if (W === 'hammer') { hrect(0, -3.5, len, 7, '#78350f', '#451a03', 1.2, 2); ctx.save(); ctx.translate(len, 0); ctx.scale(big, big); const hd = r * 0.7; hrect(-hd * 0.45, -hd * 0.8, hd * 0.9, hd * 1.6, '#9ca3af', '#1f2937', 2.2, 4); hrect(-hd * 0.4, -hd * 0.8, hd * 0.22, hd * 1.6, '#fbbf24'); hrect(hd * 0.25, -hd * 0.65, hd * 0.15, hd * 1.3, 'rgba(255,255,255,.4)'); ctx.restore(); drawFist(r * 0.25, 0, 0, r * 0.32, skin); }
-      else if (W === 'pan') { hrect(0, -3, len * 0.75, 6, '#1f2937', '#000', 1, 2); ctx.save(); ctx.translate(len * 0.75 + r * 0.5 * big, 0); ctx.scale(big, big); hcirc(0, 0, r * 0.6, '#374151', '#111827', 2.5); hcirc(0, 0, r * 0.45, '#4b5563'); hcirc(-r * 0.15, -r * 0.2, r * 0.12, 'rgba(255,255,255,.3)'); ctx.restore(); drawFist(r * 0.25, 0, 0, r * 0.3, skin); }
+      else if (W === 'pan') { ctx.save(); ctx.translate(len * .75 + r * .6 * big, 0); ctx.scale(big, big); Propios.pan(r * .72); ctx.restore(); drawFist(r * .25, 0, 0, r * .3, skin); }
       else { drawFist(len * 0.9, 0, 0, r * 0.6 * big, skin); }
       ctx.restore();
       if (hit) impactBurst(L + r * 0.4, hy, r * (1 + post * 1.8), 1 - post * 1.2, '#fde68a', 14);

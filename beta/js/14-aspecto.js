@@ -1255,16 +1255,7 @@ function drawPlayer(cx, cy) {
   }
   if (P.spin > 0 && SPIN_EL[c.id]) { drawSpinjitzu(P, c, x, y); return; }   // Spinjitzu: tornado del elemento (56-ninjago.js)
   if (P.flight) { ivFlightDraw(P, P.x - x, P.y - y); return; }   // Titán en el aire: sombra y mira donde caerá (95-invencible.js)
-  if (P.burrow) {   // Topo bajo tierra: un montículo de tierra que se mueve
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, 24, 12, 0, 0, TAU); ctx.fill();
-    for (let i = 0; i < 9; i++) { const aa = i * TAU / 9 + 0.3, rr = 12 + Math.sin(game.t * (P.moving ? 14 : 3) + i * 1.9) * 2.5; ctx.fillStyle = i % 2 ? '#78350f' : '#92400e'; circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.8, 8); ctx.fill(); }
-    ctx.fillStyle = '#a16207'; circle(x - 3, y - 3, 9); ctx.fill(); ctx.fillStyle = 'rgba(253,230,138,.25)'; circle(x - 6, y - 6, 4); ctx.fill();
-    ctx.strokeStyle = 'rgba(28,18,8,.7)'; ctx.lineWidth = 1.5;
-    for (let k = 0; k < 4; k++) { const aa = k * 1.6 + 0.4; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa) * 8, y + Math.sin(aa) * 6); ctx.lineTo(x + Math.cos(aa + 0.3) * 20, y + Math.sin(aa + 0.3) * 15); ctx.stroke(); }
-    ctx.restore();
-    return;
-  }
+  if (P.burrow) { Propios.mound(P, x, y); return; }   // Topo bajo tierra: lomo de tierra con zarpas y surco (propios.js)
   if (P.submerged) {   // Mancha buceando: solo se ve una mancha que se mueve y sus ojos
     ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = c.color;
     ctx.beginPath(); for (let i = 0; i < 10; i++) { const aa = i * TAU / 10, rr = 17 + Math.sin(game.t * 9 + i * 1.7) * 3; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.75); } ctx.closePath(); ctx.fill();
@@ -1472,17 +1463,7 @@ function drawWeapFx(fx, s, x, y, f) {
     for (let k = 0; k < 4; k++) { const r = R * (0.52 + k * 0.13), a = (k - 1.5) * 0.08; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.translate(-x, -y); arcPath(r, 3, '#e5e7eb'); arcPath(r, 7, 'rgba(100,116,139,.3)'); ctx.restore(); }
     return true;
   }
-  if (fx === 'yoyo') {   // dos yoyós de acero que salen con su cuerda siguiendo el barrido
-    ctx.globalAlpha = Math.min(1, (1 - f) * 2.5); const ext = Math.sin(Math.min(1, f * 1.4) * Math.PI);
-    for (const off of [-0.2, 0.2]) {
-      const a = cur + off, r = R * (0.35 + 0.65 * ext), yx = x + Math.cos(a) * r, yy = y + Math.sin(a) * r;
-      ctx.strokeStyle = 'rgba(226,232,240,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(yx, yy); ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; circle(yx, yy, 7); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.translate(yx, yy); ctx.rotate(f * 40); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke(); ctx.restore();
-      ctx.globalAlpha *= 0.35; arcPath(r, 6, '#cbd5e1', a - 0.5 * fl, a); ctx.globalAlpha = Math.min(1, (1 - f) * 2.5);
-    }
-    return true;
-  }
+  if (fx === 'yoyo') { Propios.yoSlash(x, y, R, cur, f, fl); return true; }   // dos yoyós de acero (propios.js)
   if (fx === 'water') {   // respiración del agua: una ola azul con espuma y gotas
     ctx.globalAlpha = 1 - f * 0.8;
     const g = ctx.createRadialGradient(x, y, R * 0.4, x, y, R); g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(0.7, 'rgba(14,165,233,.75)'); g.addColorStop(1, 'rgba(224,242,254,.95)');
@@ -2116,13 +2097,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'sawblade': drawMsBlade(b, x, y); break;   // 72-motosierra.js
-    case 'yoyo': {   // yoyó con su hilo hasta la mano
-      if (P) { ctx.strokeStyle = 'rgba(226,232,240,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x) + Math.cos(P.angle + (b.side || 1) * 1.2) * 12, P.y - (b.y - y) + Math.sin(P.angle + (b.side || 1) * 1.2) * 12); ctx.lineTo(x, y); ctx.stroke(); }
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 30);
-      ctx.fillStyle = '#64748b'; circle(0, 0, b.r); ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-b.r, -1.5, b.r * 2, 3); ctx.fillStyle = '#1e3a8a'; circle(0, 0, 3); ctx.fill();
-      ctx.restore(); break;
-    }
+    case 'yoyo': Propios.yoShot(b, x, y); break;   // yoyó de acero con su hilo (propios.js)
     case 'bottle': {   // botella de cristal verde girando
       if (P && P.c.id === 'gunter') { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 3, y + 10, 8, 3, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(rkGlowSpr('134,239,172'), x - 16, y - 16, 32, 32); ctx.restore(); }
       ctx.save(); ctx.translate(x, y); if (P && P.c.id === 'gunter') ctx.scale(1.5, 1.5); ctx.rotate(game.t * 14 + b.x * 0.01); hrect(-8, -4, 12, 8, 'rgba(74,222,128,.85)', '#14532d', 1.2, 3); hrect(4, -2, 6, 4, 'rgba(74,222,128,.85)', '#14532d', 1); hrect(9, -2.5, 2.5, 5, '#a16207'); hrect(-6, -3, 6, 2, 'rgba(255,255,255,.6)'); ctx.restore(); break;
@@ -2317,6 +2292,7 @@ function render() {
   for (const it of items) drawItem(it, cx, cy);
   const darkGarden=Escena.domain();
   Pulido.floorLight(cx,cy);
+  Propios.floor(cx,cy);
   Pulido.steps(cx,cy);
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
@@ -2690,11 +2666,7 @@ function drawPlayerUnder(cx, cy) {
 }
 // el personaje y lo que lleva encima
 function drawPlayerOver(cx, cy) {
-  if (P.orbitYo && !P.dead) for (let k = 0; k < 2; k++) {   // yoyós en órbita
-    const a = P.orbitYo.ang + k * Math.PI, x = P.x - cx + Math.cos(a) * 85, y = P.y - cy + Math.sin(a) * 85;
-    ctx.strokeStyle = 'rgba(226,232,240,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(x, y); ctx.stroke();
-    ctx.fillStyle = '#64748b'; circle(x, y, 10); ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
-  }
+  if (P.orbitYo && !P.dead) Propios.orbit(P, cx, cy);   // yoyós en órbita
   if ((P.inhale || P.feast > 0) && !P.dead) {   // viento que entra en la boca
     const x = P.x - cx, y = P.y - cy, R = P.feast > 0 ? 260 : 200;
     ctx.save(); ctx.strokeStyle = 'rgba(236,252,203,.45)'; ctx.lineWidth = 2;

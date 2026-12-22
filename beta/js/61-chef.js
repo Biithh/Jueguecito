@@ -25,9 +25,8 @@ function cfKnifeHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkSparks(e.x, e.y,
 // ---------------------------------------------------------------- sartenazo (habilidad)
 function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera, fondo negro con brillo) y suelta «¡CLANG!»
   const g = ctx, p = rkOut(Math.min(1, f * 2.4)), a = s.ang - s.arc / 2 + s.arc * p, r = s.range * 0.72, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-  g.globalAlpha = 0.45 * (1 - f); g.strokeStyle = '#e5e7eb'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, s.ang - s.arc / 2, a); g.stroke();   // estela del golpe
-  g.globalAlpha = Math.min(1, (1 - f) * 3); g.strokeStyle = '#78350f'; g.lineWidth = 6; g.beginPath(); g.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.lineTo(x + Math.cos(a) * (r - 16), y + Math.sin(a) * (r - 16)); g.stroke();
-  hcirc(px, py, 18, '#1f2937', '#030712', 2); hcirc(px, py, 13, '#374151'); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(px - 5, py - 6, 6, 3, -0.6, 0, TAU); g.fill();
+  if (f < .8) { const al = 1 - f / .8, L = s.arc * p; Propios.wake(x, y, r, a, L, 17, '#ffb15a', .3 * al); Propios.wake(x, y, r, a, L * .8, 11, '#ffe9bd', .5 * al); Propios.wake(x, y, r + 9, a, L * .6, 2.6, '#ffffff', .8 * al); }   // estela del golpe
+  g.save(); g.globalAlpha = Math.min(1, (1 - f) * 3); g.translate(px, py); g.rotate(a); Propios.pan(19, 1 - f); g.restore();
   g.globalAlpha = 1;
   if (s._cf) return; s._cf = true; const own = s.o || P;
   let hit = 0; for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue; hit++; rkGlow(e.x, e.y, 40, 0.15, '255,255,255'); rkSparks(e.x, e.y, 4, 260, CF_GOLD, s.ang, 0.9); rfx({ k: 'cfstars', x: e.x, y: e.y, e, life: 1.2 }); }
