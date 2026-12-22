@@ -140,10 +140,4 @@ def piezas(out):
     grupo(robot, 715, 70, 0, 0, 1.3); grupo(dron, 845, 70, 0, 0, 1.2); grupo(ge.gato, 975, 70, 0, 0, 1.6); caza(150, 260, 0); caza(430, 260, 0, '#39424f', '#e8b83a')
     for i in range(3): seed(950+i); B(stone(), True).add(tr(rock(52-i*14, .8, .4), 640+i*120, 250, 20), ['#7a6f86', '#6a6076', '#857a90'][i])
     bush(910, 470, 126, 0, cols=('#1f5a4a', '#2f9a6a', '#6ae09a', '#d0ffd8'), blobs=crown(124, 5, 11), leafs=7, dens=.1, flowers=(['#ffffff', '#ffb0e8'], .05)); shoot(out, 0, 0, 1040, 600, 1.4, 40, alpha=True)
-def planeta(out):   # mundo con mares, continentes, nubes en espiral, noche con ciudades y anillo
-    V, F = lathe([(400*math.cos(a), 400*math.sin(a)) for a in np.linspace(-.3, math.pi/2-.002, 150)], 340); V = np.asarray(V, float); q = V/400; u = q[:, 0]*3.1+q[:, 2]*1.7; v = q[:, 1]*3.1-q[:, 2]*1.3; n = fnoise(u*100, v*100, .016, 5, 6)+.35*fnoise(u*100, v*100, .06, 8, 4); lat = np.abs(q[:, 1])
-    col = ramp(np.clip((n+.6)/1.4, 0, 1), [(0, '#0a2a5a'), (.4, '#1a5a94'), (.5, '#3a9ab8'), (.53, '#d8c890'), (.58, '#5a9a4a'), (.72, '#3a7440'), (.86, '#8a7a5a'), (1, '#e8e4dc')]); col = np.where((lat+n*.12 > .86)[:, None], lin('#eef6fc'), col)
-    B(mat('planeta', .55, noise=.02, ao=0, coat=.3), True).add((V+np.array([520, 520, 0]), F), col); w = fnoise(u*100+60*np.sin(v*2), v*100, .02, 14, 6)+.5*fnoise(u*100, v*100, .05, 15, 5); k = w > .24; Fq = [f for f in F if k[list(f)].all()]; B(mat('nubes', .9, noise=.05, ao=0), True).add((V*1.012+np.array([520, 520, 0]), Fq), '#f6faff')
-    for r0, r1, c in ((470, 486, '#c8b8e0'), (492, 500, '#8a7ab0')): slab(shapely.affinity.scale(circle(520, 520, r1, 200), 1, .34).difference(shapely.affinity.scale(circle(520, 520, r0, 200), 1, .34)).difference(circle(520, 520, 402, 100).intersection(sbox(0, 0, 1040, 520))), 420, 422, c, mat('anillo', .8, noise=.2, ao=0), .2)
-    shoot(out, 0, 0, 1040, 1040, 1.2, 40, alpha=True)
-if __name__ == '__main__': correr('estrella', [cubierta, mando, hangar, puente, lanzadera, reactor, jardin, canon, cantina, cartas, detalles], {'piezas': piezas, 'planeta': planeta}, alpha=True)
+if __name__ == '__main__': correr('estrella', [cubierta, mando, hangar, puente, lanzadera, reactor, jardin, canon, cantina, cartas, detalles], {'piezas': piezas}, alpha=True)

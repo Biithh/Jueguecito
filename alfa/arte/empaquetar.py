@@ -7,7 +7,8 @@ def foto(name, png, q=84, techo=0):   # techo: comprime los blancos (p. ej. 0.88
     if techo: im = im.point([round(255*(v if v < .66 else .66+(v-.66)/.34*(techo-.66))) for v in [i/255 for i in range(256)]]*3+(list(range(256)) if im.mode == 'RGBA' else []))
     def go(a): s, w, c = a; (im if w >= im.width else im.resize((w, round(im.height*w/im.width)), Image.LANCZOS)).save(os.path.join(OUT, name+s+'.webp'), 'WEBP', quality=c, method=5)
     with ThreadPoolExecutor(3) as e: list(e.map(go, [('', 99999, q), ('-m', 2048, 82), ('-s', 480, 72)]))
-def tapar(D, W=3200, c=8, R=17):   # huecos cerrados a los que no se llega andando: se rellenan para que no aparezca nada dentro
+def tapar(D, W=0, c=8, R=17):   # huecos cerrados a los que no se llega andando: se rellenan para que no aparezca nada dentro
+    W = W or D.get('W', 3200); F = []; [F.append(f) for f in D.get('fuego', []) if all(abs(f[0]-g[0])+abs(f[1]-g[1]) > 6 for g in F)]; D['fuego'] = F   # un fuego por brasero
     if D.get('abierto'): return D   # mapas cuyo exterior no es suelo (el tren)
     import numpy as np; from scipy.ndimage import label
     n = W//c; Y, X = np.mgrid[0:n, 0:n]*c+c/2; lib = np.ones((n, n), bool)

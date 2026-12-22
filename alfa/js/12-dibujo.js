@@ -40,7 +40,7 @@ const BIOMES = {
   barco:      { name: 'Barco en la tormenta', grade: 'rgba(60,90,140,.45)', base: '#0b2233', patches: ['16,50,74', '10,34,52'], grass: ['rgba(30,70,100,.3)', 'rgba(20,50,80,.3)'], pebble: ['#123247', '#0f2a3d'], cracks: 'rgba(0,0,0,.2)',
                 dark: 0.55, mote: 'rain', boat: true, noBoulders: true, props: {}, rock: ['#57534e', '#44403c', '#78716c'] },
   hogwarts:   { name: 'Colegio de magia', grade: 'rgba(255,190,110,.3)', base: '#3a3631', patches: ['70,64,58', '52,48,44'], grass: ['rgba(90,84,76,.2)', 'rgba(60,56,50,.2)'], pebble: ['#45403a', '#4f4943'], cracks: 'rgba(0,0,0,.35)',
-                dark: 0.5, mote: 'dust', castle: true, size: 4000, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+                dark: 0.36, mote: 'dust', castle: true, size: 3200, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
   ooo:        { name: 'La Tierra de Ooo', grade: 'rgba(255,200,230,.18)', base: '#6fbf5a', patches: ['120,200,100', '90,170,80'], grass: ['rgba(60,140,60,.25)', 'rgba(90,170,80,.25)'], pebble: ['#7fc96a', '#5fae52'], cracks: 'rgba(0,0,0,.08)',
                 dark: 0.05, mote: 'none', ooo: true, noBoulders: true, props: {}, rock: ['#a8a29e', '#78716c', '#d6d3d1'] },
   sanctum:    { name: 'Sanctum (Los 100)', grade: 'rgba(255,140,180,.2)', base: '#3f7a4a', patches: ['70,140,80', '50,110,66'], grass: ['rgba(120,190,110,.3)', 'rgba(80,150,90,.3)'], pebble: ['#4f8a58', '#427a4c'], cracks: 'rgba(0,0,0,.12)',

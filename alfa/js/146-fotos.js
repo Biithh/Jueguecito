@@ -8,18 +8,19 @@
 
 const FT = {};   // por mapa: { bg, copa: {tipo: [hoja, celdas]}, ground(g, t, low), air(g, t, low), pieces: [...] }
 const ftOn = k => { k = k || curBiome; return !!(FT[k] && FT_DATA[k]); };
-const ftArt = k => artGet(MOBILE ? k + '-m' : k);
+const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   // nombre de su foto: la agencia tiene una por época (147-epocas.js)
+const ftArt = k => { k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
 let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
   const D = FT_DATA[curBiome], F = FT[curBiome]; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
   for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls();
 }
-function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(k + '-s'); } }
-function ftThumb(k, g, S) { artGet(k + '-s'); const im = ARTS[k + '-s'], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
+function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); } }
+function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
-  const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = artGet(curBiome + '-s'), t = game.t, low = OPT.fx === 'bajo';
-  if (ftLast !== curBiome) { ftLast = curBiome; ftIn = big ? 1 : 0; } ftIn = big ? Math.min(1, ftIn + 0.05) : 0;
+  const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';
+  if (ftLast !== ftNom()) { ftLast = ftNom(); ftIn = big ? 1 : 0; } ftIn = big ? Math.min(1, ftIn + 0.05) : 0;
   const C = FT_DATA[curBiome].caja || [0, 0, WORLD.w, WORLD.h], put = im => { const K = im.naturalWidth / (C[2] - C[0]), x0 = Math.max(C[0], cx), y0 = Math.max(C[1], cy), x1 = Math.min(C[2], cx + VW), y1 = Math.min(C[3], cy + VH); if (x1 > x0 && y1 > y0) g.drawImage(im, (x0 - C[0]) * K, (y0 - C[1]) * K, (x1 - x0) * K, (y1 - y0) * K, x0 - cx, y0 - cy, x1 - x0, y1 - y0); };   // `caja`: la foto solo cubre un trozo del mundo
   if (F.bajo) { F.bajo(g, cx, cy, t, low); if (sm && (!big || ftIn < 1)) put(sm); }   // mapas con foto transparente: algo se mueve por debajo
   else if (!big || ftIn < 1 || cx < 0 || cy < 0 || cx + VW > WORLD.w || cy + VH > WORLD.h) { g.fillStyle = F.bg || BIOMES[curBiome].base; g.fillRect(0, 0, VW, VH); if (sm) put(sm); }
@@ -82,7 +83,7 @@ function ftCopon(g, t, name, x, y, S, rx, ry, sala) {   // copa enorme (S px de 
 // Un paseo que tropieza con algo sólido se rehace rodeándolo (una vez por ruta, igual en todos los jugadores). Si un punto está a propósito encima de un tejado, se deja como está
 let ftRutaN = 0, ftRutaM = '';
 function ftRuta(P) {
-  const D = FT_DATA[curBiome]; if (!D) return P; if (ftRutaM !== curBiome) { ftRutaM = curBiome; ftRutaN = 0; } if (ftRutaN > 60) return P;
+  const D = FT_DATA[curBiome]; if (!D) return P; if (ftRutaM !== ftNom()) { ftRutaM = ftNom(); ftRutaN = 0; } if (ftRutaN > 60) return P;
   const M = 220, C = 16; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } x0 -= M; y0 -= M; x1 += M; y1 += M;
   const S = D.sol.concat(D.agua).filter(o => o[0] + o[2] > x0 && o[0] - o[2] < x1 && o[1] + o[2] > y0 && o[1] - o[2] < y1), W = D.wall.filter(o => o[0] + o[2] > x0 && o[0] < x1 && o[1] + o[3] > y0 && o[1] < y1);
   const den = (x, y, m) => S.some(o => (o[0] - x) ** 2 + (o[1] - y) ** 2 < (o[2] + m) ** 2) || W.some(o => x > o[0] - m && x < o[0] + o[2] + m && y > o[1] - m && y < o[1] + o[3] + m);
@@ -97,7 +98,7 @@ function ftRuta(P) {
     if (!hay) return P; const L = [Q[s]]; for (let k = de[b]; k >= 0 && k !== a; k = de[k]) L.push(pt(k)); L.push(Q[s - 1]); L.reverse(); let i = 0; while (i < L.length - 1) { let j = L.length - 1; while (j > i + 1 && !recta(L[i], L[j], 9)) j--; R.push(L[j]); i = j; } }
   const Z = [R[0]]; for (let i = 1; i < R.length - 1; i++) { const p = R[i], f = (o, k) => { const d = Math.hypot(o[0] - p[0], o[1] - p[1]) || 1, m = Math.min(26, d * 0.4); return [p[0] + (o[0] - p[0]) / d * m, p[1] + (o[1] - p[1]) / d * m]; }; const e = f(R[i - 1]), g = f(R[i + 1]); Z.push(e, [(e[0] + g[0] + p[0] * 2) / 4, (e[1] + g[1] + p[1] * 2) / 4], g); } Z.push(R[R.length - 1]); return Z;   // esquinas redondeadas
 }
-function ftWalk(P, t, sp) { if (!P.R || P.Rm !== curBiome) { P.R = ftRuta(P); P.Rm = curBiome; } return ftPaso(P.R, t, sp); }
+function ftWalk(P, t, sp) { if (!P.R || P.Rm !== ftNom()) { P.R = ftRuta(P); P.Rm = ftNom(); } return ftPaso(P.R, t, sp); }
 function ftPaso(P, t, sp) {   // paseo por una línea de puntos, ida y vuelta: [x, y, ángulo, andando]
   if (!P.L) { P.L = [0]; for (let i = 1; i < P.length; i++) P.L.push(P.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); } const T = P.L[P.L.length - 1], per = 2 * T / sp + 6; let u = t % per, d, dir = 1; if (u < T / sp) d = u * sp; else if (u < T / sp + 3) d = T; else if (u < 2 * T / sp + 3) { d = T - (u - T / sp - 3) * sp; dir = -1; } else { d = 0; dir = -1; }
   let i = 1; while (i < P.length - 1 && P.L[i] < d) i++; const f = (d - P.L[i - 1]) / (P.L[i] - P.L[i - 1] || 1), a = P[i - 1], b = P[i], rest = d === T || d === 0; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2((b[1] - a[1]) * dir, (b[0] - a[0]) * dir), !rest];
