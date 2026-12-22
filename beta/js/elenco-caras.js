@@ -177,8 +177,7 @@
       stroke('M0 -6 V6',is('trunks')?'#304f8a':is('inosuke')?W:K,2.8);
       L('M-1 -5 L1 -4 M-1 -2 L1 -1 M-1 1 L1 2 M-1 4 L1 5',trim,1.12);
       if(!is('inosuke','sasuke'))E(0,5,4.7,1.48,is('rengoku')?'#ff5721':Y);
-      if(is('toji'))P('M-2 6 H2 V12 H5 L3 18 L2 15 L1 22 L-2 19 L-2 13 L-5 15 L-5 9 L-2 11Z',steel);
-      else if(is('inosuke'))P('M-2 4 L2 4 L2 8 L0 10 L2 10 L2 13 L0 15 L2 15 L2 18 L0 20 L2 20 L-2 25Z',steel);
+      if(is('inosuke'))P('M-2 4 L2 4 L2 8 L0 10 L2 10 L2 13 L0 15 L2 15 L2 18 L0 20 L2 20 L-2 25Z',steel);
       else {P(is('trunks')?'M-3 6 H3 V21 L0 26 L-3 21Z':'M-1.6 6 L1.6 6 Q1 20 4 25 Q-1 22 -1.6 6Z',steel);L('M0 7 Q0 19 2 22',W,.9);
         if(is('zenitsu'))L('M1 7 L-1 12 L1 12 L0 17 L2 17 L1 21',Y,1.2);
         if(is('rengoku'))P('M-2 6 L-1 12 L0 10 L2 17 L1 7 L6 3 L3 4 L4 1 L0 4 L-5 2 L-4 6Z','#ffba17','#d13818',.8)}
@@ -259,7 +258,7 @@
   F('yuta', 'school sword f1f5f9 cbd5e1');
   F('yuta', null, {body:body1}); R('yuta',portrait1);
   palette1.yuta=['#f1f5f9','#cbd5e1'];
-  F('toji', 'suit spear 111827 9ca3af', { tone: '#f2c7a0' });
+  F('toji', 'suit sword 111827 9ca3af', { tone: '#f2c7a0' });
   F('toji', null, {body:body1}); R('toji',portrait1);
   palette1.toji=['#111827','#9ca3af'];
   F('maki', 'school spear 1e293b 166534');

@@ -16,7 +16,7 @@ const Arsenal=(()=>{
 
  // tipo de hoja de cada personaje; el resto lleva la espada recta
  const kind={
-  enten:'katana',respiro:'katana',yuta:'katana',zenitsu:'katana',rengoku:'katana',zoro:'katana',yorha:'katana',jack:'katana',sefirot:'nodachi',
+  enten:'katana',respiro:'katana',yuta:'katana',zenitsu:'katana',rengoku:'katana',zoro:'katana',toji:'katana',yorha:'katana',jack:'katana',sefirot:'nodachi',
   cloud:'mandoble',ichigo:'mandoble',dante:'mandoble',capitan:'cuter',levi:'cuter',mikasa:'cuter',inosuke:'sierra',yoda:'luz',
   chef:'cocina',impostor:'cocina',ghostface:'cocina',shinobi:'kunai',jett:'kunai',kiriko:'kunai',
   espina:'aguja',yor:'aguja',gatobotas:'florete',wonder:'gladio'

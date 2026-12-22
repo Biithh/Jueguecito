@@ -72,7 +72,8 @@ const KitVistas=(()=>{
    wheel(6,z.seed,i=>{const x=r*f*(.65+i*.13);shard(x,0,7*(1-f),2,i%2?c:W)})
  };
  function marca(e){
-   const id=players.find(q=>q.idx===e.ktMkO)?.c?.id,c=colors[id]?.[0]||Y;
+   const id=players.find(q=>q.idx===e.ktMkO)?.c?.id;if(id==='gambito'){Nuevas.cinetica(e,Math.min(5,e.ktMk));return}
+   const c=colors[id]?.[0]||Y;
    const n=Math.min(12,e.ktMk);for(let i=0;i<n;i++)at(0,0,-PI/2+(i-(n-1)/2)*Math.min(.38,3.6/n),()=>{
      const d=e.r+6;
      if(id==='wick'){at(d,0,0,()=>{ring(5,Y,1.3);line(W,1,-7,0,7,0);line(W,1,0,-7,0,7)})}else if(id==='skibidi'){nota(d,0,5,I)}else if(id==='raiden'){line(I,2,d-5,-2,d,1,d,-2,d+5,2)}else if(id==='ghostrider'){flame(d,0,4,F)}else if(id==='bruja'){shard(d,0,5,3,R)}else if(id==='jokerdc'){dot(d,0,4,G);arc(d,-.06,.06,K,1,1)}else if(id==='nobara'){line(K,4,d-4,0,d+8,0);line(W,2,d-4,0,d+8,0);line(R,3,d+7,-3,d+7,3)}
@@ -268,7 +269,7 @@ const KitVistas=(()=>{
  (z,f,t)=>{flower(48,G,-t);wheel(4,t,()=>{line(W,3,31,-6,31,6);line(W,3,25,0,37,0)})},
  (z,f,t)=>{ring(38,Y,5);at(-32,0,0,()=>{ribs(51,W,t);dot(0,0,10,H)})});
  registrar('toji',[W,I,R,V],[.2,.47,.66,1.15],
- (z,f)=>fang(73,.48-f,62,W),(z,f,t)=>{chain(55,t,W);spark(14,-12,14,I,1-f)},
+ ()=>{},(z,f,t)=>{chain(55,t,W);spark(14,-12,14,I,1-f)},
  (z,f,t)=>wheel(3,t*11,()=>{chain(75,t,W);line(R,9,73,0,139,0);line(W,2,80,-3,137,-3)}),
  (z,f,t)=>{rays(6,55,t,K);cut(26,0,t*12,45,W,3)});
  registrar('maki',[G,G,Y,G],[.21,.47,.46,1.1],
@@ -371,7 +372,7 @@ const KitVistas=(()=>{
      at(0,0,Math.atan2(dy,dx)-a,()=>chain(Math.hypot(dx,dy)/(b.sz||1),t,'#adb5c2'))
    }
    switch(id){
-    case 'gohan':shard(0,0,r*2,r,R);ball(0,0,r*.84,W);break;
+    case 'gohan':Nuevas.F.kiBestia(r*1.45,t,b);break;
     case 'freezer':if(k==='blade'){ctx.rotate(t*12);ring(r,H,4);orbit(3,r+2,t*9,W);dot(0,0,3,K)}else shard(0,0,19,3,H);break;
     case 'cell':oval(0,0,r,r,G);wheel(3,t*7,()=>dot(3,0,1.5,K));break;
     case 'trunks':if(k==='blade')ribbon(r,-1.5,3,6,V,1);else{flame(0,0,r,F);orbit(3,r,t*10,Y)}break;
@@ -1794,7 +1795,7 @@ const KitVistas=(()=>{
  (z,f)=>{tajoMando(z,f,W,2+z.carga*.048);if(z.carga>60)cut(47,0,1.1,37,K,2)},
  (z,f,t)=>{if(t<.35)path(W,.58,1,0,-40,300,-40,300,40,0,40);else spark(300,0,34,W,.95)},
  (z,f)=>{vueloObjeto(z,sat(f*2),()=>{for(let j of [-1,1])path(W,.79,2,-69,j*12,0,0)});target(z,()=>ring(120*f,W,2))},
- (z,f,t)=>{wheel(12,-T*f,()=>line(W,2,62,0,72,0));line(W,2,0,0,64*cos(-T*f),64*sin(-T*f));if(t>2.95)linterna(125,t)});
+ ()=>{});
  cine('bill',[Y,I,Y,H],[.2,.67,.48,1.23],
  (z,f,t)=>{poligono(3,29+13*f,0,Y,2);spark(24,0,15,Y,1-f)},
  (z,f,t)=>{for(let j of [-1,1]){flame(8,j*25,11+3*sin(16*t),I);line(I,2,7,j*24,23,j*6)}poligono(3,43,t*3,I,2)},

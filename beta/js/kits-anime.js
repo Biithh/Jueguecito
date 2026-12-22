@@ -17,13 +17,9 @@
       if (inF('bestia')) after(0.18, () => beam(P.angle, 580, 12, 90, { kb: 10 }, '#f87171', 0.4)); }],
     sec: ['Kamehameha padre e hijo', 14, 'El espíritu de Goku te pone la mano en el hombro: Kamehameha enorme (230) que empuja a todo.', () => {
       say('¡KA-ME-HA-ME-HA!', '#60a5fa', 20); after(0.45, () => { beam(P.angle, 760, 30, 230, { kb: 40 }, '#60a5fa', 0.7); game.shake = Math.max(game.shake, 9); sfx('beam'); }); }],
-    ult: ['Makankosappo de la Bestia', 'Como contra Cell Max: cargas con dos dedos en la frente 1 s y disparas el Cañón de luz especial, un rayo en espiral que lo atraviesa todo (480). Despierta la forma Bestia.', () => {
-      form('bestia', 8, { dmg: true, spd: true, rate: true, aura: ['spark', '#f87171'] }); P.ktM = 0; say('...', '#fecaca', 22);
-      zone('field', P.x, P.y, 40, 1, { follow: true, col: '#fde047', grow: 10 });
-      after(1, () => { const a = P.angle; beam(a, 980, 14, 480, { kb: 30, stun: 0.4 }, '#fde047', 0.8); beam(a, 980, 26, 0, null, '#a855f7', 0.8); say('¡MAKANKOSAPPO!', '#fde047', 26); game.shake = Math.max(game.shake, 14); sfx('beam');
-        if (P.evoUlt) for (let k = 1; k <= 6; k++) after(0.08 * k, () => blast(P.x + Math.cos(a) * k * 140, P.y + Math.sin(a) * k * 140, 70, 60, null, '#a855f7', true)); }); }],
+    ult: ['Furia de la Bestia', 'La ira estalla: despiertas la forma Bestia (90 a los de alrededor), desapareces, golpeas 9 veces a los más fuertes (45 cada una) y rematas con un puñetazo que suelta todo el ki por delante (160).', () => Nuevas.F.bestia()],
     abEvo: ['Masenko cargado', 'Con la Ira por encima de 50, el Masenko gasta 50 y sale el doble de ancho y daño.', () => { if (spend(50)) beam(P.angle, 620, 32, 130, { kb: 30 }, '#fef08a', 0.5); }],
-    ultEvo: ['Cell Max cae', 'El Makankosappo deja explosiones moradas a lo largo del rayo (60 cada una).'],
+    ultEvo: ['Cell Max cae', 'El último puñetazo sigue de largo y deja 6 explosiones moradas en línea (60 cada una).'],
     perks: [['gh1', 'Entrenamiento con Piccolo', 'El Masenko se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }],
       ['gh2', 'Por Pan', 'Con menos de la mitad de vida la Ira se llena el doble de rápido.', 1, () => { P.ghPan = true; }],
       ['gh3', 'Gafas rotas', 'Al romperse las gafas te enfadas: +10 % de crítico.', 2, () => { P.critChance += 0.1; }],
@@ -316,10 +312,10 @@
     anims: ['call', 'cast', 'power'] });
 
   // Toji: sin energía maldita — los enemigos no le ven venir
-  def({ id: 'toji', name: 'Toji', role: 'dano', rare: 'legendario', color: '#94a3b8', body: '#111827', hp: 140, speed: 270, melee: true, reach: 140, dmg: 17, rate: 2.7, weapon: 'Lanza Invertida del Cielo',
+  def({ id: 'toji', name: 'Toji', role: 'dano', rare: 'legendario', color: '#94a3b8', body: '#111827', hp: 140, speed: 270, melee: true, reach: 140, dmg: 17, rate: 2.7, weapon: 'Espada Partealmas',
     desc: 'Pasiva «Restricción celestial»: sin energía maldita, eres invisible para los mobs al no atacar 2 s. El primer golpe al salir del sigilo hace el triple.',
     atk: { t: 'melee', c: '#cbd5e1', look: 'cut', arc: 1.1, reach: 140, combo: 3, on: (h) => { if (P._tjAmb && h.length) { P._tjAmb = 0; for (const e of h) hurt(e, P.c.dmg * 2, { kb: 30 }); pop(P.x, P.y, '¡Emboscada!', '#cbd5e1'); } P._tjIdle = 0; } },
-    ab: ['Lanza Invertida del Cielo', 7, 'Lanzas la lanza con la cadena: atraviesa todo (120), anula los escudos y vuelve.', () => { shot(P.angle, { f: 'kunai', d: 120, c: '#cbd5e1', r: 8, sp: 900, pierce: 99, life: 0.9, boomer: true, sz: 1.6 }); sfx('throw'); }],
+    ab: ['Lanza Invertida del Cielo', 7, 'Lanzas el puñal atado a su cadena de mil millas: atraviesa todo (120), anula los escudos y vuelve a tu mano.', () => { shot(P.angle, { f: 'kunai', d: 120, c: '#cbd5e1', r: 8, sp: 900, pierce: 99, life: 0.9, boomer: true, sz: 1.6 }); sfx('throw'); }],
     sec: ['Arsenal del gusano', 10, 'Sacas armas del gusano maldito: Nube Jugadora (3 golpes de 70 alrededor).', () => { rep(3, 0.18, () => { cone(170, TAU, 70, { kb: 25 }); }); pop(P.x, P.y, '游雲', '#94a3b8'); }],
     ult: ['Asesino de hechiceros', 'Desapareces y golpeas a los 6 más fuertes uno tras otro (150 cada uno, ignora escudos).', () => {
       P.stealth = Math.max(P.stealth || 0, 1.5); const L = strong(P.x, P.y, 6, 700); say('…', '#94a3b8');

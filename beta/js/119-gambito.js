@@ -69,25 +69,14 @@ AIB.rlcard = {
     g.beginPath(); for (let k = 0; k < 4; k++) { const aa = k * 1.6 + Math.floor(game.t * 30) * 0.9; g.moveTo(0, 0); g.lineTo(Math.cos(aa) * 10, Math.sin(aa) * 10); } g.stroke();
     g.restore();
   },
-  hit(b, e) {   // la carga cinética estalla: salpica a los de alrededor
+  hit(b, e) {   // la carta estalla, salpica a los de alrededor y deja su carga en el enemigo
     const R = 44 * (P.rlBoom || 1) * (b.big ? 1.5 : 1);
     for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, b.x, b.y) < (R + o.r) ** 2) damageEnemy(o, b.dmg * 0.5);
-    rlBurst(b.x, b.y, R, b.big ? 1.2 : 0.8);
+    rlBurst(b.x, b.y, R * 0.8, 0); if (e && !e.dead) Nuevas.F.carga(e, 1);
   },
 };
-function rlBurst(x, y, R, s) {   // estallido cinético: destello magenta, anillo, chispas y trocitos de carta
-  rkGlow(x, y, R * 1.1, 0.18, RL_P); rkGlow(x, y, R * 0.45, 0.12, RL_W);
-  rkRing(x, y, 4, R, 0.22, 3 * s, RL_P, 0);
-  rkSparks(x, y, Math.round(6 * s), 260 * s, RL_PL);
-  for (let i = 0; i < Math.round(3 * s); i++) rkChunk(x, y, Math.random() * TAU, rand(120, 220), '#fdf4ff');
-}
-function rlDeck() {   // C: la baraja entera en círculo
-  const n = 12;
-  for (let k = 0; k < n; k++) { const a = P.angle + k * TAU / n; bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, 700, 24 * P.wDmg, { life: 0.55, hitsLeft: 1, r: 7, color: '#f9a8d4', knock: 10, style: 'rlcard', rot: a, suit: k % 2 }); }
-  rkRing(P.x, P.y, P.r, 90, 0.3, 3, RL_P, 0); rkGlow(P.x, P.y, 70, 0.2, RL_P);
-  rfx({ k: 'rlword', x: P.x, y: P.y - 44, w: '¡Barájalas!', life: 0.8, rot: rand(-0.15, 0.15) });
-  sfx('card'); P.recoil = 1;
-}
+const rlBurst = (x, y, R, v) => Nuevas.zona('cinet', x, y, R, v ? 0.55 : 0.36, { v, seed: Math.floor(Math.random() * 97) });
+function rlDeck() { Nuevas.F.baraja(); }   // C: la baraja entera clavada en el suelo
 
 // ---------------------------------------------------------------- Bastón cinético (clic derecho)
 function rlStaff() {
@@ -96,10 +85,10 @@ function rlStaff() {
   for (const e of enemies) {
     if (e.dead || d2(e.x, e.y, P.x, P.y) > (R + e.r) ** 2) continue;
     const d = Math.hypot(e.x - P.x, e.y - P.y) || 1; onHit(e, dmg, (e.x - P.x) / d, (e.y - P.y) / d, 60); stun(e, P.rlStaffEvo ? 1 : 0.5);
-    rkSparks(e.x, e.y, 4, 220, RL_PL);
+    Nuevas.zona('cinet', e.x, e.y, 34, 0.32, { v: 0 });
   }
-  if (P.rlStaffEvo) { rlBurst(P.x, P.y, R, 1.6); game.shake = Math.max(game.shake, 9); }
-  rkRing(P.x, P.y, P.r, R, 0.3, 4, RL_P, 0);
+  if (P.rlStaffEvo) { rlBurst(P.x, P.y, R, 1); game.shake = Math.max(game.shake, 9); }
+  Nuevas.zona('baston', P.x, P.y, R, 0.95);
   game.shake = Math.max(game.shake, 5); sfx('swing'); sfx('punch');
 }
 
@@ -116,8 +105,8 @@ function rlUlt() {
     rfx({ k: 'rlfly', x: slot.x, y: slot.y, x1: tx, y1: ty, rank: RL_FLUSH[k], life: 0.26 });
     later(0.26, () => withPlayer(Q, () => {
       const R = 115;
-      for (const o of enemies) if (!o.dead && d2(o.x, o.y, tx, ty) < (R + o.r) ** 2) { damageEnemy(o, 160 * P.wDmg); stun(o, 0.6); }
-      rlBurst(tx, ty, R, 2); rkRing(tx, ty, 10, R * 1.25, 0.45, 6, RL_V, 0); game.shake = Math.max(game.shake, 10); sfx('boom');
+      for (const o of enemies) if (!o.dead && d2(o.x, o.y, tx, ty) < (R + o.r) ** 2) { damageEnemy(o, 160 * P.wDmg); stun(o, 0.6); Nuevas.F.carga(o, 3); }
+      rlBurst(tx, ty, R * 1.1, 1); game.shake = Math.max(game.shake, 10); sfx('boom');
       rfx({ k: 'rlword', x: tx, y: ty - 40, w: RL_FLUSH[k] + '♥', life: 0.7, rot: rand(-0.2, 0.2) });
     }));
   }));
@@ -135,7 +124,7 @@ function rlAir(Q, cx, cy) {
   if (Q.rlSpin > 0) {   // el bastón gira una vuelta entera con la estela magenta
     const p = 1 - Q.rlSpin / 0.32, a0 = (Q._rlA !== undefined ? Q._rlA : Q.angle), a = a0 + p * TAU * 1.05, L = 62 * (Q.rlStaffR || 1);
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 10; i++) { const aa = a - i * 0.12; g.globalAlpha = (1 - i / 10) * 0.55 * (1 - p * 0.4); g.strokeStyle = `rgb(${RL_P})`; g.lineWidth = 7 - i * 0.5; g.beginPath(); g.moveTo(x + Math.cos(aa) * 14, y + Math.sin(aa) * 14); g.lineTo(x + Math.cos(aa) * L, y + Math.sin(aa) * L); g.stroke(); }
+    for (const [rr, w, c] of [[0.8, 26, '#b3128a'], [0.92, 13, '#ff62c0'], [1, 5, '#ffffff']]) { const pts = []; for (let i = 0; i <= 14; i++) { const aa = a - (1 - i / 14) * Math.min(2.6, p * 7); pts.push(x + Math.cos(aa) * L * rr, y + Math.sin(aa) * L * rr); } g.globalAlpha = 0.85 * (1 - p * p); Nuevas.cinta(pts, u => w * u * u + 0.4, c); }   // la estela sigue a la punta
     g.restore();
     g.save(); g.strokeStyle = '#475569'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - Math.cos(a) * 18, y - Math.sin(a) * 18); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
     g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.4; g.stroke();

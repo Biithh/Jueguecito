@@ -166,6 +166,7 @@ function hurt(dmg) {
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 120 * 120) { damageEnemy(e, 25 * P.acidBlood * P.wDmg); applyDot(e, 10 * P.acidBlood, 3, '#a3e635'); }
     burst(P.x, P.y, '#a3e635', 10, 180, 3); xnSangre(120);
   }
+  if (P.pcCh > 0) pcCorta();   // Piccolo: le cortan la carga del Makankosappo
   let d = Math.max(1, Math.round(dmg - P.armor));
   if (P.c.id === 'pilota' && P.mechOn) {   // el blindaje del mecha recibe el golpe
     P.mechHp -= d; P.hurtCd = 0.45; P.hurtFlash = 0.1;

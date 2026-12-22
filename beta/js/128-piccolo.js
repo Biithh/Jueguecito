@@ -82,25 +82,29 @@ function pcShoot() {
 }
 
 // ---------------------------------------------------------------- Makankosappo (clic derecho)
+// Se carga todo lo que quieras mientras mantienes el botón (P.pcCh = segundos cargando); al soltar sale. Si te hacen daño, se corta.
+const pcPoder = t => (1 + 0.95 * Math.max(0, t - PC_CH)) * (P.pcEvoAb ? 1.3 : 1);
 function pcBeam() {
-  P.pcCh = PC_CH; P.pcChA = P.angle;
-  rfx({ k: 'pcword', x: P.x, y: P.y - 50, w: '¡Makankosappo!', life: 1.1 });
-  sfx('charge');
+  if (P.pcCh > 0) return;
+  P.pcCh = 0.001; P.pcGo = 0; P.pcN = 0; sfx('charge');
+}
+SFX_EXTRA.pccarga = a => { const n = Math.min(12, (P && P.pcN) || 1); tone(a, 'sine', 300 + 80 * n, 480 + 110 * n, 0.3, 0.05); tone(a, 'triangle', 600 + 160 * n, 900 + 200 * n, 0.12, 0.02, 0.05); };   // sube de tono con cada segundo
+function pcSuelta() { if (P.pcCh > 0) P.pcGo = 1; }   // si sueltas muy pronto, espera a la carga mínima
+function pcCorta() {   // te han pegado: se pierde la carga
+  if (!(P.pcCh > 0)) return;
+  P.pcCh = 0; P.pcGo = 0; P.abCd = Math.max(P.abCd || 0, 3); Nuevas.zona('makancorta', P.x + Math.cos(P.angle) * 10, P.y + Math.sin(P.angle) * 10, 40, 0.5);
+  addText(P.x, P.y - 44, '¡Concentración rota!', '#c58bff', 14, true, 0.8); sfx('zap');
 }
 function pcBeamFire() {
-  const a = P.angle, L = 900, sx = P.x + Math.cos(a) * 20, sy = P.y + Math.sin(a) * 20;
-  let ex = sx + Math.cos(a) * L, ey = sy + Math.sin(a) * L;
-  for (let k = 0; k < 90 && losBlocked(sx, sy, ex, ey); k++) { ex -= Math.cos(a) * 10; ey -= Math.sin(a) * 10; }
-  const dx = ex - sx, dy = ey - sy, d = Math.hypot(dx, dy) || 1;
+  const t = P.pcCh, k = Math.min(1, t / 7), a = P.angle, h = 9 + 25 * Math.min(1, t / 6), sx = P.x + Math.cos(a) * 14, sy = P.y + Math.sin(a) * 14, L = rayAncho(sx, sy, a, 960, h), d = 120 * P.wDmg * pcPoder(t);
+  P.pcCh = 0; P.pcGo = 0; P.abCd = abilityCd();
   for (const e of enemies) {
-    if (e.dead) continue; const f = clamp(((e.x - sx) * dx + (e.y - sy) * dy) / (d * d), 0, 1);
-    if (d2(e.x, e.y, sx + dx * f, sy + dy * f) > (16 + e.r) ** 2) continue;
-    onHit(e, 120 * P.wDmg * (P.pcEvoAb ? 1.3 : 1), dx / d, dy / d, 50); rkGlow(e.x, e.y, 40, 0.15, PC_K); rkSparks(e.x, e.y, 8, 360, PC_KL, a, 0.6);
-    if (P.pcEvoAb && !e.dead) stun(e, 0.6);
+    if (e.dead || !rayToca(sx, sy, a, L, h + 8, e)) continue;
+    onHit(e, d, Math.cos(a), Math.sin(a), 50); if (P.pcEvoAb && !e.dead) stun(e, 0.6);
   }
-  rfx({ k: 'pcbeam', x: sx, y: sy, x1: ex, y1: ey, life: 0.55 });
-  rkGlow(ex, ey, 60, 0.2, PC_K); rkRing(ex, ey, 6, 50, 0.3, 3, PC_K, 0); kjDust(ex, ey, 16, 0.6);
-  P.recoil = 2; game.shake = Math.max(game.shake, 8); sfx('beam'); sfx('zap');
+  Nuevas.zona('makanko', sx, sy, 20, 0.7 + 0.5 * k, { a, len: L, v: h, q: k });
+  cutin('¡MAKANKOSAPPO!', '魔貫光殺砲'); addText(P.x, P.y - 50, '¡Makankosappo!', '#fde047', 15 + 9 * k, true, 0.9);
+  P.recoil = 2; game.shake = Math.max(game.shake, 6 + 14 * k); if (k > 0.35) game.flash = Math.max(game.flash, 0.22 * k); sfx('beam'); sfx('zap');
 }
 
 // ---------------------------------------------------------------- Brazo elástico (C)
@@ -165,9 +169,9 @@ function pcOrbPos(Q, i, el) {
 function pcTick(dt) {
   if (P.pcArm > 0) P.pcArm = Math.max(0, P.pcArm - dt);
   if (P.pcCh > 0) {
-    P.pcCh = Math.max(0, P.pcCh - dt);
-    if (Math.random() < 0.6) { const a = Math.random() * TAU, hx = P.x + Math.cos(P.angle) * 8, hy = P.y + Math.sin(P.angle) * 8; rfx({ k: 'pcmote', x: hx + Math.cos(a) * 40, y: hy + Math.sin(a) * 40, x1: hx, y1: hy, life: 0.25 }); }
-    if (P.pcCh <= 0) pcBeamFire();
+    P.pcCh += dt; P.recoil = 0;
+    if (Math.floor(P.pcCh) > P.pcN) { P.pcN = Math.floor(P.pcCh); sfx('pccarga'); game.shake = Math.max(game.shake, Math.min(6, 1 + P.pcN)); }
+    if (P.pcGo && P.pcCh >= PC_CH) pcBeamFire();
   }
   if (P.pcUlt > 0) {
     P.pcUlt = Math.max(0, P.pcUlt - dt); const el = PC_ULT - P.pcUlt;
@@ -213,14 +217,7 @@ aiReg('pc', {
 });
 function pcAir(Q, cx, cy) {
   const g = ctx;
-  if (Q.pcCh > 0) {   // carga del Makankosappo: chispas en espiral en los dedos
-    const p = 1 - Q.pcCh / PC_CH, hx = Q.x + Math.cos(Q.angle) * 8 - cx, hy = Q.y + Math.sin(Q.angle) * 8 - cy;
-    g.save(); g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 0.5 + 0.5 * p; const s = 10 + p * 14; g.drawImage(rkGlowSpr(PC_K), hx - s, hy - s, s * 2, s * 2);
-    g.strokeStyle = `rgb(${PC_P})`; g.lineWidth = 1.5; g.globalAlpha = 0.8;
-    for (let k = 0; k < 2; k++) { g.beginPath(); for (let i = 0; i <= 20; i++) { const q = i / 20, a = game.t * 18 + k * Math.PI + q * 6, rr = (1 - q) * (16 + p * 10); g.lineTo(hx + Math.cos(a) * rr, hy + Math.sin(a) * rr); } g.stroke(); }
-    g.restore();
-  }
+  if (Q.pcCh > 0) Nuevas.F.makankoDedos(Q, Q.x - cx + Math.cos(Q.angle) * 17, Q.y - cy + Math.sin(Q.angle) * 17);
   if (Q.pcArm > 0) {   // brazo elástico estirado
     const sx = Q.x - cx + Math.cos(Q.angle) * 6 - Math.sin(Q.angle) * 10, sy = Q.y - cy + Math.sin(Q.angle) * 6 + Math.cos(Q.angle) * 10;
     const out = Q.pcArm > 0.32 ? rkOut((0.5 - Q.pcArm) / 0.18) : Q.pcArm / 0.32, tx = sx + (Q.pcAX - cx - sx) * out, ty = sy + (Q.pcAY - cy - sy) * out;
@@ -247,6 +244,7 @@ function pcAir(Q, cx, cy) {
   }
 }
 function pcGround(Q, cx, cy) {
+  if (Q.pcCh > 0) Nuevas.F.makankoSuelo(Q, Q.x - cx, Q.y - cy);
   if (!(Q.pcUlt > 0)) return;
   const el = PC_ULT - Q.pcUlt; if (el < 0.5 || el > 1.7) return;
   const g = ctx, x = Q.pcUX - cx, y = Q.pcUY - cy, R = PC_UR * (Q.pcEvoUlt ? 1.2 : 1) + 50, p = Math.min(1, (el - 0.5) / 0.4);
@@ -258,5 +256,5 @@ function pcGround(Q, cx, cy) {
 AIX.piccolo = {
   shoot: pcShoot, ab: pcBeam, sec: pcArm, ult: pcUlt, tick: pcTick, air: pcAir, ground: pcGround,
   abEvo() { P.pcEvoAb = true; }, ultEvo() { P.pcEvoUlt = true; },
-  bar() { return P.pcUlt > 0 ? [P.pcUlt / PC_ULT, '#fde047', 'Hellzone Grenade'] : P.pcCh > 0 ? [1 - P.pcCh / PC_CH, '#c084fc', 'Makankosappo'] : [1, '#fde047', 'Ráfagas de ki']; },
+  bar() { return P.pcUlt > 0 ? [P.pcUlt / PC_ULT, '#fde047', 'Hellzone Grenade'] : P.pcCh > 0 ? [Math.min(1, P.pcCh / 7), '#c084fc', 'Makankosappo ×' + pcPoder(P.pcCh).toFixed(1).replace('.', ',')] : [1, '#fde047', 'Ráfagas de ki']; },
 };

@@ -207,16 +207,14 @@
     atk: { t: 'melee', c: '#f8fafc', look: 'cut', arc: 1.3, combo: 3, on: h => { const k = P.ktM || 0; if (k > 10 && h.length) { for (const e of h) hurt(e, P.c.dmg * 2 * k / 100); P.ktM = 0; if (k > 60) pop(P.x, P.y, '斬', '#f8fafc', 20); } for (const e of h) if (e.type === 'jefe') hurt(e, P.c.dmg * 0.4); } },
     ab: ['Corte del samurái', 6, 'Desenvainas y cruzas en un instante: atraviesas en línea (150); los cortados caen un momento después.', () => { const x = P.x, y = P.y, a = P.angle; dash(300, 0, null, '#f8fafc', 30); after(0.35, () => lineHit(x, y, a, 300, 40, 150, { stun: 0.5 })); sfx('sword'); }],
     sec: ['Salto gigante', 8, 'Saltas muy alto y caes con la katana (110 en área).', () => { leap(360, () => blast(P.x, P.y, 120, 110, { kb: 40 }, '#f8fafc'), { h: 170 }); }],
-    ult: ['Volver al pasado', 'Todo se para (la pantalla se divide en paneles): 3 s en los que cortas a los 8 enemigos más cercanos (120 cada uno) que caen todos a la vez al final.', () => {
-      say('¡Aku!', '#f8fafc', 24); const L = near(P.x, P.y, 8, 500); timeStop(3, 500, '#111827');
-      L.forEach((e, i) => after(i * 0.25, () => { if (!e.dead) hop(e); })); after(3, () => { for (const e of L) if (!e.dead) hurt(e, 120, { kb: 30 }); game.flash = 0.3; }); }],
+    ult: ['Luz y sombra', 'Como en el duelo contra el ninja: el mundo se queda en blanco y negro 5 s y te fundes con la luz (nadie te ve). Cada ataque cruza hasta un enemigo y lo corta; al envainar, todos los cortes se abren a la vez (120 a cada uno).', () => Nuevas.F.luzsombra()],
     abEvo: ['Ojo del samurái', 'El corte llena la concentración a la mitad.', () => gain(50)],
-    ultEvo: ['Arco y flechas', 'Al final, 6 flechas a los que quedan (50).', () => after(3.2, () => { for (const e of near(P.x, P.y, 6, 600)) shot(angTo(e), { f: 'arrow', d: 50, c: '#f8fafc', sp: 1200, r: 5 }); })],
+    ultEvo: ['Arco y flechas', 'Al envainar, 6 flechas a los que quedan (50).'],
     perks: [['jk5', 'Entrenamiento', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['jk6', 'Calma', 'La concentración se llena el doble de rápido.', 1, () => { P.ktGain = 2; }],
       ['jk7', 'Gi blanco', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }], ['jk8', 'Viajero', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }]],
     leg: ['Espada del pasado', 'La concentración llena hace el cuádruple.', () => { P.wDmg *= 1.2; }],
     tick(dt) { if (!P.moving && !(P.fireCd > 0)) gain(40 * dt); },
-    anims: ['lunge', 'vanish', null] });
+    anims: ['lunge', 'vanish@.35', null] });
 
   // Bill Cipher: ¡hagamos un trato!
   def({ id: 'bill', name: 'Bill Cipher', role: 'dano', rare: 'legendario', color: '#facc15', body: '#facc15', hp: 105, speed: 260, dmg: 13, rate: 3.2, weapon: 'Rayos del ojo',

@@ -500,7 +500,9 @@ const NV = (() => {
   SKZ.nv=drawZ;
   function slash(s,x,y,f){
     const g=ctx,r=s.range,c=s.col,k=s.look,flip=s.flip||1;
-    g.save();g.translate(x,y);g.rotate(s.ang);g.scale(1,flip);g.globalAlpha*=sat(1-f*f);
+    g.save();g.translate(x,y);g.rotate(s.ang);
+    if(s.nvId==='toji'){Nuevas.F.tajoToji(s,f);g.restore();return}
+    g.scale(1,flip);g.globalAlpha*=sat(1-f*f);
     const start=-s.arc/2+s.arc*sat((f-.42)*1.6),span=s.arc*sat(f*3)-start-s.arc/2;
     const w=(k==='heavy'?23:14)*(s.fin?1.38:1)*(1-.55*f);
     if(k==='punch'){

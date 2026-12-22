@@ -343,6 +343,7 @@ const Rayos = (() => {
     // Nicole Watterson: ki de anime dibujado a trazos, con tinta negra
     nicole(L, h, t) { luz(); brillo(L * .5, 0, L * .6, '#2f8bff', .6 * A, h * 3); const g = floor(t * 12), j = (k, a) => (u, x, s) => h * k * min(1, .3 + x / 90) * (1 + a * (sd(floor(x / 38) + g * 5 + s * 9) - .5)); tinta(); masa(L, j(1.12, .55), '#0a1330', 1, 38); masa(L, j(.98, .5), '#4aa3ff', 1, 38); masa(L, j(.72, .4), '#c4e6ff', 1, 38); masa(L, j(.46, .3), W, 1, 38); for (let i = 0; i < (few() ? 5 : 14); i++) { const x = L * frac(sd(i) + t * 1.7), y = (sd(i * 3) - .5) * h * 1.7; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 34 + 50 * sd(i + 5), y); traza(i % 3 ? '#0a1330' : W, 2.4, .85); } choque(L, h * 1.1, '#4aa3ff', '#d6eeff', t, 12, 1.2, 'ki'); },
     // Loki de la TVA: magia verde y dorada con runas
+    hebras(L, h, t) { ctx.save(); ctx.globalAlpha *= A; Nuevas.F.hebras(L, h, t, 1, 5); ctx.restore(); },
     engano(L, h, t) { luz(); brillo(L * .5, 0, L * .54, '#18d95a', .5 * A, h * 4); hilo(L, (u, x) => sin(x * .05 - t * 18) * h * .5, '#1fe06a', h * 1.2, .8); hilo(L, (u, x) => sin(x * .05 - t * 18) * h * .5, '#eafff0', h * .36, 1); hilo(L, (u, x) => -sin(x * .05 - t * 18) * h * 1.3, '#ffcf4a', 2, .9); for (let i = 0; i < 5; i++) { const x = L * frac(i / 5 + t * .7); ctx.save(); ctx.translate(x, 0); ctx.beginPath(); ctx.moveTo(-5, -10); ctx.lineTo(4, -4); ctx.lineTo(-4, 3); ctx.lineTo(5, 10); traza('#ffe08a', 2, .95); ctx.restore(); } choque(L, h * 1.5, '#1fe06a', '#ffe08a', t, 8, 1, 'brasa'); },
     // El Zoltraak de Fern y Frieren: blanco con el canto morado oscuro, recto y silencioso
     zoltraak(L, h, t) { luz(); brillo(L * .5, 0, L * .56, '#8a5cff', .55 * A, h * 4); tinta(); masa(L, u => h * (u > .96 ? (1 - u) / .04 : 1), '#2a1452', .95, 40); masa(L, u => h * .78 * (u > .97 ? (1 - u) / .03 : 1), '#b79bff', 1, 40); masa(L, u => h * .5 * (u > .98 ? (1 - u) / .02 : 1), W, 1, 40); luz(); for (let i = 0; i < 3; i++) aro(8 + i * 9, 0, 3, h * (2.3 - i * .5), '#e3d8ff', 2, .95); choque(L, h * 1.2, '#a98aff', '#efe8ff', t, 9, 1, 'aro'); },
@@ -412,7 +413,7 @@ const Rayos = (() => {
   function receta(z) {
     const id = z.nvId, kv = z.kv || '';
     if (id === 'gohan') return kv === 'gohan3' ? null : z.col === '#60a5fa' ? 'kame' : z.col === '#f87171' ? 'bestia' : 'masenko';   // el Makankosappo ya tiene su doble espiral
-    if (id === 'loki') return z.col === '#4ade80' ? 'engano' : null;
+    if (id === 'loki' || id === 'nvlokit') return z.col === '#4ade80' ? 'hebras' : null;
     if (id === 'cell' && z.r < 10) return null; if (id === 'buu' && z.r < 10) return null; if (id === 'gon' && z.r < 6) return null; if (id === 'wonder' && z.r < 6) return null; if (id === 'marceline') return null;
     if (id === 'zuko' && z.r < 5) return null;
     return DE[kv] || DE[id] || null;
@@ -424,7 +425,7 @@ const Rayos = (() => {
   const lazo = z => z.r <= 6 && z.nvId !== 'buzz' && z.nvId !== 'bruja' && z.nvId !== 'loki' && z.nvId !== 'jefemaestro';   // cuerdas, cadenas e hilos: no llevan brillo de rayo
   // medio ancho al salir, en px: visor, reactor, palmas juntas, cañón…
   const BOCAS = { arcoiris: 0, pecho: 7, grito: 7, atomico: 9, optico: 9.5, unirrayo: 8, kame: 15, kamecell: 14, final: 13, ssjazul: 13, galick: 13, broly: 9, buu: 11, auraesfera: 14, amor: 10, espada: 6, spartan: 7, incinera: 11, dragona: 9, hueco: 7, vaatu: 9, nicole: 9, agua: 9, diana: 8, pod: 7, zoltraak: 5, cipher: 7 };
-  const SINBOCA = new Set(['enma', 'ola', 'marea', 'psique', 'succion', 'serio', 'mazazo', 'katon', 'nen', 'indra', 'hechizo', 'veloz', 'zas', 'frio', 'gigavoltio', 'juguete', 'termica', 'caos', 'engano', 'hiken', 'aliento', 'lanzallamas', 'mothra', 'retro']);
+  const SINBOCA = new Set(['enma', 'ola', 'marea', 'psique', 'succion', 'serio', 'mazazo', 'katon', 'nen', 'indra', 'hechizo', 'veloz', 'zas', 'frio', 'gigavoltio', 'juguete', 'termica', 'caos', 'engano', 'hebras', 'hiken', 'aliento', 'lanzallamas', 'mothra', 'retro']);
   function pinta(k, L, h, t, o, q) {
     const g = ctx; g.save(); A = sat(o) * (g.globalAlpha || 1); g.lineCap = 'round'; g.lineJoin = 'round';
     BH = h; BM = SINBOCA.has(k) ? 0 : (q && q.bm) || BOCAS[k] || 8; BD = max(22, min(150, h * 2.3)); R[k](max(6, L), h, t, o, q || {}); BM = 0; A = 1; g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return true;
@@ -432,7 +433,7 @@ const Rayos = (() => {
   const VUELAN = new Set(['hiken', 'serio', 'indra', 'hechizo', 'katon', 'enma', 'ola', 'marea', 'nen', 'veloz', 'mazazo', 'psique', 'rengoku9']);   // avanzan ellos solos
   // Punto de la ficha del que sale cada rayo: [lado, hacia delante] en unidades de dibujo (el cañón, la varita, la muñeca, la boca…). Sin apuntar: las dos manos.
   const SALE = { armadura: [0, 15], shrek: [0, 62], jefemaestro: [16.6, 29], harry: [17, 31], jinx: [17, 34], mando: [-15, 15], kong: [15, 21], stitch: [16.6, 22], trunks: [9, 17], mothra: [0, 15], nyan: [0, 13], bill: [0, 15], buzz: [17, 9], dk: [0, 20], saitama: [0, 20], marea: [0, 0] };
-  const QUIETOS = new Set(['marea', 'psique', 'succion', 'engano', 'caos', 'juguete', 'enma', 'serio']), origen = new WeakMap();
+  const QUIETOS = new Set(['marea', 'psique', 'succion', 'engano', 'hebras', 'caos', 'juguete', 'enma', 'serio']), origen = new WeakMap();
   function sale(z, k) {   // dónde empieza el rayo, en local (el contexto ya está en z y girado z.a)
     if (QUIETOS.has(k)) return [0, 0];
     let o = origen.get(z); if (o && !z.follow) return o;

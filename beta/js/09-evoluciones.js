@@ -313,7 +313,7 @@ Object.assign(EVO, {
     ult:['Cierre blindado','Cada contacto inflige 120 de daño.',()=>AIX.alexa.ultEvo()]},
   piccolo: { sec: ['Brazo elástico', 7, 'Estiras el brazo, agarras al primer enemigo que tengas delante, lo traes y le pegas (60 de daño y aturde 0,8 s).', () => AIX.piccolo.sec()], ab: ['Makankosappo perfecto', 'El Makankosappo hace un 30 % más y aturde 0,6 s.', () => AIX.piccolo.abEvo()],
     ult: ['Hellzone Grenade masiva', 'Las esferas rodean un 20 % más de espacio y la explosión hace un 25 % más.', () => AIX.piccolo.ultEvo()] },
-  gambito: { sec: ['Baraja cargada', 8, 'Lanza la baraja entera: 12 cartas cinéticas en círculo que estallan al chocar.', () => AIX.gambito.sec()], ab: ['Bastón de adamantio', 'El bastón llega un 30 % más lejos, pega un 40 % más, aturde 1 s y estalla al girar.', () => AIX.gambito.abEvo()],
+  gambito: { sec: ['Baraja cargada', 8, 'Clava 12 cartas cargadas en el suelo a tu alrededor: revientan en cuanto alguien las pisa y, a los 4 s, todas a la vez. Cada una deja 2 cargas.', () => AIX.gambito.sec()], ab: ['Bastón de adamantio', 'El bastón llega un 30 % más lejos, pega un 40 % más, aturde 1 s y estalla al girar.', () => AIX.gambito.abEvo()],
     ult: ['Doble Royal Flush', 'Salen 10 cartas gigantes en vez de 5.', () => AIX.gambito.ultEvo()] },
   frieren: { sec: ['Zoltraak concentrado', 8, 'Un círculo mágico grande dispara un rayo de Zoltraak en línea que golpea a todos los enemigos que atraviesa.', () => AIX.frieren.sec()], ab: ['Defensa de mil años', 'La magia defensiva dura 2 s más.', () => AIX.frieren.abEvo()],
     ult: ['Flores de Himmel', 'El Campo de flores cura el doble.', () => AIX.frieren.ultEvo()] },

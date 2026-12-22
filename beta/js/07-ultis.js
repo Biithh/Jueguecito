@@ -256,7 +256,7 @@ function useUlt() {
     P.r100 = 12; H.shield(2); game.flash = 0.35; game.shake = 14; H.say('¡REIGEN AL 100 %!', '#f9a8d4');
     { const R = 420; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 220 * P.wDmg); P.overflow = 12; P.r100T = 0; P.r100Tk = 0.6; }
   } else if (id === 'cibernetico') {
-    P.sande = 9 * (P.sandeLong || 1); P.fury = Math.max(P.fury, 9);
+    P.sande = 9 * (P.sandeLong || 1); P.fury = Math.max(P.fury, 9); Nuevas.F.sande();
   } else if (id === 'visor') {
     P.breath = { phase: 'charge', t: 1.5, total: 1.5, fireT: 3.5, ang: P.angle, tick: 0, len: 0, mult: 1.9, wide: 4.6, pal: 'red', maxLen: 2600, eye: P.r * 0.9, taper: 170, snd: 'optic' };
     addText(P.x, P.y - 50, 'Abriendo el visor…', '#fca5a5', 15, true, 1.2);

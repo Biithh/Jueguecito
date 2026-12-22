@@ -73,7 +73,13 @@ const Nuevas = (() => {
   // cosas que salen despedidas y frenan: fn(i, x, y, u, ángulo)
   function vuelan(n, s, t, life, sp, fn, a0, abre) { for (let i = 0; i < n; i++) { const L = life * (.65 + .35 * sd(s + i)), u = t / L; if (u >= 1) continue; const a = a0 === undefined ? T * (i + sd(s + i * 2.3)) / n : a0 + (sd(s + i * 2.3) - .5) * 2 * abre, v = sp * (.45 + .75 * sd(s + i * 5.1)), d = v * (1 - Math.exp(-t * 4.2)) / 4.2 * 3; fn(i, cos(a) * d, sin(a) * d, u, a); } }
   function chispas(n, s, t, life, sp, c, a0, abre) { if (t >= life) return; const g = ctx, m = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; vuelan(pocos() ? n >> 1 : n, s, t, life, sp, (i, x, y, u, a) => { const l = 13 * (1 - u); trazo([x, y, x - cos(a) * l, y - sin(a) * l], 2.4 * (1 - u) + .4, i % 3 ? c : '#ffffff', 1 - u); }, a0, abre); g.globalCompositeOperation = m; }
-  function polvo(r, s, t, life, c) { if (t >= life) return; const f = t / life, n = pocos() ? 7 : 14, g = ctx, q = g.globalAlpha; g.fillStyle = c || '#b9a68c'; for (let i = 0; i < n; i++) { const a = T * i / n + sd(s + i) * .5, d = r * (.35 + .75 * sal(f)) * (.8 + .3 * sd(s + i * 3)); g.globalAlpha = q * .5 * (1 - f); g.beginPath(); g.arc(cos(a) * d, sin(a) * d, r * (.1 + .12 * sd(s + i * 7)) * (.6 + f), 0, T); g.fill(); } g.globalAlpha = q; }
+  const tonoPolvo = new Map();
+  function polvo(r, s, t, life, c) {   // corona de polvo levantado: nubecitas con volumen que se abren y se deshacen
+    if (t >= life || t < 0) return; const f = t / life, n = pocos() ? 6 : 10, g = ctx, q = g.globalAlpha; c = c || '#b9a68c';
+    let k = tonoPolvo.get(c); if (!k) { if (tonoPolvo.size > 30) tonoPolvo.clear(); tonoPolvo.set(c, k = Volumen.humo(Pulido.mix(c, '#1c1822', .5), Pulido.mix(c, '#1c1822', .2), Pulido.mix(c, '#ffffff', .25))); }
+    for (let i = 0; i < n; i++) { const a = T * i / n + sd(s + i) * .5, d = r * (.35 + .7 * sal(f)) * (.8 + .3 * sd(s + i * 3)); Volumen.pon('polvo', k, .16 + f * .82, cos(a) * d, sin(a) * d, r * (.15 + .13 * sd(s + i * 7)) * (.7 + .7 * f) + 4, a + i, q * .75); }
+    g.globalAlpha = q;
+  }
   const rotos = new Map();
   function grietas(r, s, al, c, al2) {   // roturas del suelo que salen de (0,0); se guardan
     const k = s % 23 + '|' + Math.round(r / 12); let p = rotos.get(k);
@@ -98,7 +104,7 @@ const Nuevas = (() => {
   // ------------------------------------------------------------------ enganches del dibujo
   let lista = [];
   const ve = (z, m) => { const x = z.x - cam.x, y = z.y - cam.y; return x > -m && y > -m && x < VW + m && y < VH + m; };
-  function capa(z, x, y, c) { const d = V[z.k]; if (!d || !d[c]) return; const g = ctx, w = d.rayo && z.len > 5 && c === 'a' ? Escena.contact(z.x, z.y, z.a, z.len, d.rayo, z.x - x, z.y - y) : null; g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; try { d[c](z, z.t, z.t / z.life); } finally { g.restore(); Escena.finish(w, d.rcol || '#cfe6ff'); } }
+  function capa(z, x, y, c) { const d = V[z.k]; if (!d || !d[c]) return; const g = ctx, w = d.rayo && z.len > 5 && c === 'a' ? Escena.contact(z.x, z.y, z.a, z.len, typeof d.rayo === 'function' ? d.rayo(z) : d.rayo, z.x - x, z.y - y) : null; g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; try { d[c](z, z.t, z.t / z.life); } finally { g.restore(); Escena.finish(w, d.rcol || '#cfe6ff'); } }
   SKZ.nn = (z, x, y) => capa(z, x, y, 's');
   function aire(cx, cy) { for (const z of zones) if (z.fx === 'nn' && V[z.k]?.a && ve(z, (z.len || 0) + (z.r || 0) + 260)) capa(z, z.x - cx, z.y - cy, 'a'); }
   function jug(Q, c, x, y, a) { const d = Q.nuK && J[Q.nuK]; if (!d || !d[c]) return false; const t = game.t - Q.nuT, g = ctx; g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; let r; try { r = d[c](Q, t, t / Q.nuL, a); } finally { g.restore(); } return r !== false; }

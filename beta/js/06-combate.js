@@ -377,6 +377,7 @@ function useAbility() {
   if (P && P.c.id === 'forjadora' && state === 'playing') { if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
   if (P && P.c.id === 'mancha' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.diveHold = true; return; }   // mantener para bucear en la pintura
   if (P && ((P.c.id === 'aracnido' && !skOf(P)) || P.c.id === 'capitan') && state === 'playing' && !P.zip) { Fulgor.cast(P,0); Pulsos.cast(P,0); webAttach(); return; }   // mantener para balancearse
+  if (P && P.c.id === 'piccolo' && state === 'playing') { if (P.abCd > 0 || P.pcCh > 0 || P.dash || P.breath || P.jump) return; Fulgor.cast(P,0); Pulsos.cast(P,0); pcBeam(); stats.abilities++; return; }   // mantener para cargar el Makankosappo
   if (P && P.c.id === 'gloton' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.inhale = true; return; }   // mantener para aspirar
   if (P && P.c.id === 'minero' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.building = true; P.buildT = 0; return; }   // mantener para construir
   if (P && P.c.id === 'tahur' && P.slotSpin) return;
@@ -735,7 +736,7 @@ function abilityBody() {
     rgTalkFx(P, ['¡Confiad en mí!', '¡Esto es un caso clarísimo!', '¡Tengo un plan!', '¡Soy un profesional!'][Math.floor(Math.random() * 4)]);
     sfx('whistle');
   } else if (id === 'cibernetico') {
-    P.sande = (4 + (P.sandeExtra || 0)) * (P.sandeLong || 1); sfx('zap'); sfx('dash');
+    P.sande = (4 + (P.sandeExtra || 0)) * (P.sandeLong || 1); Nuevas.F.sande(); sfx('zap'); sfx('dash');
   } else if (id === 'visor') {
     opticBounce(); sfx('zap');
   } else if (id === 'triplet') {
@@ -788,6 +789,7 @@ function abilityBody() {
 
 // Centella: al soltar, se lanza hacia el ratón; cuanto más cargó, más dura
 function releaseAbility() {
+  if (P && P.pcCh > 0 && state === 'playing') { pcSuelta(); return; }
   if (P && P.projPlan) projRelease();
   if (P && P.diveHold) P.diveHold = false;
   if (P && P.web) { P.web = null; sfx('dash'); }

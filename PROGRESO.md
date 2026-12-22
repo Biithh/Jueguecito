@@ -34,20 +34,20 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan.
 **Personajes**
 - [x] Godzilla: seis alientos distintos (`titanes.js`) y macroexplosión de Minus One.
-- [ ] David Martínez: el Sandevistan cambia toda la pantalla.
+- [x] David Martínez: el Sandevistan cambia toda la pantalla.
 - [ ] Hollow Knight: ulti (o mejora) con la forma del vacío.
 - [x] Bowser: aliento de fuego al clic derecho y lo del clic derecho a la C.
 - [ ] Deku (ulti Detroit Smash) y All Might (puñetazos).
 - [ ] Finn: la espada de hierba lo envuelve al lanzar la ulti; el proyectil, un corte más grande.
 - [ ] Desdentao: ulti con las escamas azules encendidas.
-- [ ] Piccolo: Makankosappo se carga todo lo que quieras, más daño cuanto más cargas, se cancela si te pegan.
+- [x] Piccolo: Makankosappo se carga todo lo que quieras, más daño cuanto más cargas, se cancela si te pegan.
 - [ ] Mob: mejor en general y el 100 % como en la serie.
 - [ ] El Lich: la bomba.
-- [ ] Gambito: aprovechar la energía cinética (lo que toca explota).
-- [ ] Gohan Bestia: gesto del básico y ulti nueva.
-- [ ] Toji: ataque básico que se entienda.
-- [ ] Loki, Dios de las Historias: rehacer efectos.
-- [ ] Samurai Jack y Flash: ulti nueva.
+- [x] Gambito: aprovechar la energía cinética (lo que toca explota).
+- [x] Gohan Bestia: gesto del básico y ulti nueva.
+- [x] Toji: ataque básico que se entienda.
+- [x] Loki, Dios de las Historias: rehacer efectos.
+- [x] Samurai Jack y Flash: ulti nueva.
 - [ ] Marceline: el murciélago gigante (encargo a ChatGPT).
 **Para el usuario**
 - [ ] Lista de variantes y personajes nuevos con sus habilidades, lista para pasar a ChatGPT (Hulk anciano, Ultron…).

@@ -8,7 +8,7 @@ const Fulgor=(()=>{
    sombra:'5466ca fdc94a',caballerito:'8779fd c8fbff',espina:'fd234c fffbdb',infinito:'4c48ff 5bfbff',tronador:'288afa a6faff',
    prodigio:'00e993 65fcf9',armadura:'ff5d13 ffe879',piccolo:'ffc021 ab86ff',vegeta:'9251ff 82cdff',broly:'42ef16 dcff51',
    aang:'5eedff ffe499',frieren:'5ddfb4 fff4ad',gambito:'fa178d ff9ffa',chatgpt:'01c991 8effd7',miku:'09dbce fe7fea',
-   dio:'ffb300 c8ff28',zenitsu:'ffa000 fff255',todoroki:'4999ff 9affff',gohan:'b02fff ffe994',zoro:'15de83 b9ff48',
+   dio:'ffb300 c8ff28',zenitsu:'ffa000 fff255',todoroki:'4999ff 9affff',gohan:'b02fff ff8fa6',zoro:'15de83 b9ff48',
    itachi:'e90032 ff6417',sasuke:'2b74fc 5dfdff',ichigo:'cc002e ff3835',nyan:'ed47fa 7cffff',rengoku:'ff3510 ffce23',
    flash:'ff4f0e fff02a',pikachu:'ffac04 fff75c',ghidorah:'ff9a08 ffe449',gandalf:'ffbf61 fffbcc',harry:'48bafa d3ffff',
    killua:'7270ff 61efff',shangchi:'ff920c 60d6ff',genji:'83f730 ceff66',mothra:'25cffa ffd785',
