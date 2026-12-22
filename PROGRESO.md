@@ -39,6 +39,7 @@ Solo en `beta/`, solo dibujo (daños, recargas e `id` iguales). Detalle de los a
 - **Comprobado**: los 268 con ataque, habilidad, C y ulti sin errores, en efectos altos y bajos; los 10 jefes en partida; vestuario en ordenador y en tamaño de móvil. Online simulado en local (anfitrión + invitado, 3 parejas) sin errores y con los mismos dibujos en los dos. Tiempo por fotograma con 80 mobs, ulti y explosiones en un navegador sin gráfica: 44,5 → 48,7 ms en «alto» (+9 %) y 23,5 → 23,8 ms en «bajo».
 - **Sin comprobar**: ordenador con tarjeta gráfica, móvil de verdad y online por internet con dos ordenadores.
 - **No hecho**: las caras de los personajes conocidos no se han redibujado una a una (son las de ChatGPT, que gustan); reciben las mejoras comunes.
+- Quitadas las siluetas genéricas que salían del personaje al atacar o lanzar habilidades, C y ultis (`fulgor.js` y su sustituto en `pulsos.js`), a petición del usuario. Comprobados los 268 en alto y bajo y una pareja online simulada: 0 errores.
 
 
 ## Beta · Kits nuevos del Elenco (16-12-2026)

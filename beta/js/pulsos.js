@@ -249,14 +249,6 @@ const Pulsos=(()=>{
     ctx.restore()
    }
   }
-  if(Fulgor.enabled())return; // El nuevo dibujo del lanzamiento ya está en la capa de suelo.
-  for(const q of players){
-   const list=live.get(q);if(!list)continue;
-   for(const a of list){
-    const t=(game.t-a.t)/[.77,1.13,.62][a.s];
-    if(t>=0&&t<1)paint(ctx,a.c,a.s,t,a.x-cx,a.y-cy,[74,112,62][a.s],false,a.ang,a.style)
-   }
-  }
  }
  function floor(cx,cy){
   if(Taller.original||OPT.fx==='bajo')return;
