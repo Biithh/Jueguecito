@@ -69,6 +69,15 @@ function efCuadro(g, im, n, k, x, y, s, rot = 0, esp = 1) { g.save(); g.translat
 function efLlama(g, x, y, s, t, rot) {   // llamarada continua: dos fotogramas de la explosión que se relevan sin fin
   const im = artGet('fx-fuego'); if (!im) return; const n = im.naturalWidth / 4, al = g.globalAlpha; for (let q = 0; q < 2; q++) { const u = (t * 0.8 + q * 0.5) % 1, k = 2 + Math.floor(u * 8); g.globalAlpha = al * Math.sin(Math.PI * u); efCuadro(g, im, n, k, x, y, s * (0.7 + 0.5 * u), rot + q * 2 + Math.floor(t * 0.8 + q * 0.5) * 1.9); } g.globalAlpha = al;
 }
+const efLs = new Map(); function efLlamas(c1, c2, c3) {   // hoja de doce llamas ya coloreada: cuerpo c1, interior c2 y corazón c3
+  const k = c1 + c2 + c3; let c = efLs.get(k); if (c) return c; const im = artGet('fx-llama'); if (!im) return null; const W = 512, H = 480, n = im.naturalWidth; c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), h = n * H / W;
+  [c1, c2, c3].forEach((col, j) => { const q = document.createElement('canvas'); q.width = W; q.height = H; const e = q.getContext('2d'); e.drawImage(im, 0, j * h, n, h, 0, 0, W, H); e.globalCompositeOperation = 'multiply'; e.fillStyle = col; e.fillRect(0, 0, W, H); e.globalCompositeOperation = 'destination-in'; e.drawImage(im, 0, j * h, n, h, 0, 0, W, H); g.drawImage(q, 0, 0); });
+  efLs.set(k, c); if (efLs.size > 24) efLs.delete(efLs.keys().next().value); return c;
+}
+const EF_LL = { fuego: ['#f4570c', '#ffb52e', '#fff6d8'], verde: ['#1fb455', '#86f2a4', '#f0fff2'], azul: ['#1c84f0', '#8ad4ff', '#f4fcff'], morado: ['#8a2be2', '#d49bff', '#fff4ff'], broly: ['#3fc21a', '#c6ff5a', '#fffff0'], oro: ['#f0a010', '#ffe45a', '#fffdf0'], fantasma: ['#5a6cf0', '#c4d0ff', '#ffffff'] };
+function efLengua(g, tono, x, y, s, a, t, al, esp) {   // llama con la base en (x, y), de largo s, que apunta hacia a; devuelve false si la hoja aún no está
+  const p = EF_LL[tono], im = efLlamas(p[0], p[1], p[2]); if (!im) return false; const k = ((Math.floor(t * 17) % 12) + 12) % 12, h = s * 1.2, w = h * 0.8; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); if (esp) g.scale(-1, 1); g.globalAlpha = al; g.drawImage(im, (k % 4) * 128, (k >> 2) * 160, 128, 160, -w / 2, -h * 0.93, w, h); g.restore(); return true;
+}
 function efHumareda(g, x, y, z, fade) {   // cortina de humo: bocanadas con volumen que giran despacio, claras por arriba
   const A = efHoja('fx-humo', '#8d97a6', 512, 256), B = efHoja('fx-humo', '#c3cad6', 512, 256); if (!A || !B) return false; const low = OPT.fx === 'bajo', ab = Math.min(1, z.t * 3.5), R = z.r * (0.5 + 0.5 * ab * (2 - ab)), n = low ? 7 : 15;
   for (let i = 0; i < n; i++) { const c = i ? 0.24 + 0.46 * srnd(i, 2901) : 0, a = i * 2.4 + z.t * (0.16 + 0.12 * srnd(i, 2902)) * (i % 2 ? 1 : -1), rr = R * c, s = R * (0.62 - 0.22 * c) * (1 + 0.06 * Math.sin(z.t * 1.7 + i)); g.globalAlpha = (i < n * 0.6 ? 0.8 : 0.62) * fade * ab; efCuadro(g, i < n * 0.6 ? A : B, 128, i % 3, x + Math.cos(a) * rr, y + Math.sin(a) * rr, s, i * 1.3 + z.t * 0.12, i % 2 ? 1 : -1); }
@@ -124,7 +133,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)

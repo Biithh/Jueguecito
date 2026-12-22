@@ -20,6 +20,7 @@ function dyOwl(g, x, y, s, mad) {   // cara del búho en pequeño (icono de la a
   if (mad) { g.strokeStyle = '#111'; g.lineWidth = Math.max(1, s * 0.18); g.beginPath(); g.moveTo(x - s * 0.75, y - s * 0.6); g.lineTo(x - s * 0.1, y - s * 0.3); g.moveTo(x + s * 0.75, y - s * 0.6); g.lineTo(x + s * 0.1, y - s * 0.3); g.stroke(); }
 }
 function dyFlame(g, x, y, s, t, a, cold) {   // llama de la racha (gota con dos capas que tiembla)
+  g.globalAlpha = a * 0.5; g.drawImage(rkGlowSpr(cold ? DY_BLUE : DY_FIRE), x - s * 1.7, y - s * 1.9, s * 3.4, s * 3.4); if (efLengua(g, cold ? 'azul' : 'fuego', x, y + s * 0.7, s * 2.6, -Math.PI / 2, t, a)) { g.globalAlpha = 1; return; }
   const w = Math.sin(t * 13) * 0.08, w2 = Math.sin(t * 17 + 1) * 0.1;
   const drop = (sc, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - s * sc * (1.25 + w2)); g.bezierCurveTo(x + s * sc * (0.75 + w), y - s * sc * 0.45, x + s * sc * 0.75, y + s * sc * 0.55, x, y + s * sc * 0.6); g.bezierCurveTo(x - s * sc * 0.75, y + s * sc * 0.55, x - s * sc * (0.75 - w), y - s * sc * 0.45, x, y - s * sc * (1.25 + w2)); g.fill(); };
   g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(cold ? DY_BLUE : DY_FIRE), x - s * 1.8, y - s * 2, s * 3.6, s * 3.6); g.globalCompositeOperation = 'source-over';
@@ -129,7 +130,7 @@ function dyRageFx(Q, cx, cy) {
   if (!on) { if (st.ang) st.ang = 0; return; }
   const k = Math.min(1, (t - st.ang) / 0.35) * Math.min(1, Q.angryDuo / 0.5), R = 600;
   g.globalAlpha = 0.5 * k; g.drawImage(rkPoolSpr(), x - 120, y - 120, 240, 240);   // charco de sombra bajo los pies
-  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.55 * k; g.fillStyle = '#5b0b0b'; g.beginPath(); g.arc(x, y, 95 + Math.sin(t * 5) * 6, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.55 * k; { const r = 150 + Math.sin(t * 5) * 8, q = cdSoft('60,6,10'); g.globalCompositeOperation = 'source-over'; g.drawImage(q, x - r, y - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over';
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(DY_RED), x - 70, y - 70, 140, 140);
   g.globalAlpha = 0.18 * k * (0.7 + 0.3 * Math.sin(t * 8)); g.strokeStyle = `rgb(${DY_RED})`; g.lineWidth = 3; g.setLineDash([14, 12]); g.lineDashOffset = -t * 60; g.beginPath(); g.arc(x, y, R * (0.98 + 0.02 * Math.sin(t * 3)), 0, TAU); g.stroke(); g.setLineDash([]);   // hasta dónde llega el miedo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;

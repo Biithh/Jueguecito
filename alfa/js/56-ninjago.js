@@ -12,6 +12,7 @@ const NJ_EL = {
 };
 const NJ_GOLD = '250,204,21';
 function njFlame(g, x, y, s, t, ph, al, hot) {   // lengua de fuego vista desde arriba-delante: gota que sube y tiembla
+  { const co = g.globalCompositeOperation; g.globalAlpha = al * 0.35; g.drawImage(rkGlowSpr('249,115,22'), x - s * 1.6, y - s * 2.1, s * 3.2, s * 3.2); g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, hot ? 'oro' : 'fuego', x, y + s * 0.4, s * 2.9, -Math.PI / 2 + 0.14 * Math.sin(t * 6 + ph), t + ph, al, ph % 2 > 1); g.globalCompositeOperation = co; if (ok) return; }
   const w = 1 + 0.25 * Math.sin(t * 19 + ph), h = s * (1.4 + 0.4 * Math.sin(t * 13 + ph * 2));
   g.globalAlpha = al; g.drawImage(rkGlowSpr(hot ? '251,191,36' : '249,115,22'), x - s * w, y - h * 1.1, s * 2 * w, h * 1.6);
   g.globalAlpha = al * 0.9; g.drawImage(rkGlowSpr('255,237,213'), x - s * 0.45, y - h * 0.55, s * 0.9, h * 0.7);
@@ -30,9 +31,15 @@ function drawSpinjitzu(Q, c, x, y) {
   g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; g.setLineDash([16, 10]); g.lineDashOffset = -t * 160; g.beginPath(); g.arc(x, y, 110, 0, TAU); g.stroke(); g.setLineDash([]);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * K; g.drawImage(rkGlowSpr(E.a), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
   // bandas del tornado: de fuera a dentro, cada una más rápida y más clara, un poco más arriba (efecto de cono)
-  g.lineCap = 'round';
-  for (let i = 0; i < 7; i++) {
-    const rr = R * (1 - i * 0.12), sp = 18 + i * 3, a0 = t * sp + i * 1.3, yy = y - i * 3.2, col = i % 3 === 2 ? NJ_GOLD : i % 2 ? E.b : E.a;
+  const hx = q => '#' + q.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), low = OPT.fx === 'bajo', H1 = efHoja('fx-humo', hx(E.a), 512, 256), H2 = efHoja('fx-humo', hx(E.b), 512, 256);
+  if (H1 && H2) {   // tornado del elemento en volumen: bocanadas teñidas por capas, vetas doradas y su materia arrastrada (llamas, rocas, hielo o rayos)
+    const r = R * 1.45; g.globalCompositeOperation = 'source-over';
+    for (let j = 4; j >= 0; j--) { const rr = r * (0.14 + 0.17 * j), n = (low ? 3 : 5) + j * (low ? 1 : 2), v = 13 - j * 1.5; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * v + j, s = r * (0.2 + 0.04 * j); g.globalAlpha = K * (0.72 - 0.07 * j); efCuadro(g, (i + j) % 2 ? H1 : H2, 128, i % 3, x + Math.cos(a) * rr, y - (4 - j) * 3 + Math.sin(a) * rr, s, a + 1.4); } }
+    for (let j = 0; j < (low ? 3 : 6); j++) efTajo(g, x, y - (5 - j) * 2.4, r * (0.3 + 0.15 * j), t * (17 - j * 1.6) + j * 2.1, 4.2, 1, 0.12, j === 3 ? '#facc15' : hx(j % 2 ? E.b : E.c), K * (j === 3 ? 0.55 : 0.8));
+    if (!low) for (let i = 0; i < 9; i++) { const a = t * (7 + 3 * srnd(i, 3321)) + i * 1.9, d = r * (0.6 + 0.5 * srnd(i, 3322)), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.globalAlpha = K; if (c.id === 'kai') efLengua(g, i % 3 ? 'fuego' : 'oro', X, Y, r * 0.6, a - 1.9, t + i * 0.3, K, i % 2); else if (c.id === 'cole') { const q = EF_PIEDRA[i % 6]; efTrozo(g, q[0], q[1], q[2], X, Y, 0.34, a * 2); } else if (c.id === 'zane') { const s = 7 + 5 * srnd(i, 3323); g.save(); g.translate(X, Y); g.rotate(a * 2); const q = g.createLinearGradient(-s, 0, s, 0); q.addColorStop(0, '#6cc8f4'); q.addColorStop(0.5, '#ffffff'); q.addColorStop(1, '#a8e4ff'); g.fillStyle = q; g.beginPath(); g.moveTo(-s, 0); g.lineTo(0, -s * 0.4); g.lineTo(s * 1.4, 0); g.lineTo(0, s * 0.4); g.closePath(); g.fill(); g.restore(); } }
+    g.globalCompositeOperation = 'lighter';
+  } else for (let i = 0; i < 7; i++) {
+    g.lineCap = 'round'; const rr = R * (1 - i * 0.12), sp = 18 + i * 3, a0 = t * sp + i * 1.3, yy = y - i * 3.2, col = i % 3 === 2 ? NJ_GOLD : i % 2 ? E.b : E.a;
     g.globalAlpha = (0.85 - i * 0.06) * K; g.strokeStyle = `rgb(${col})`; g.lineWidth = Math.max(2, 9 - i);
     for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(x, yy, rr, a0 + j * Math.PI, a0 + j * Math.PI + 2.4 - i * 0.12); g.stroke(); }
   }

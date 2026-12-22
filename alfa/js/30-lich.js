@@ -16,6 +16,7 @@ function lcFireHit(b, e) {
   if (Math.random() < 0.35) lcSoul(e.x, e.y, e.x + rand(-20, 20), e.y - 60, 0.8);
 }
 function lcTongue(g, x, y, s, t, ph, al) {   // lengua de fuego verde fantasmal que sube (altura falsa)
+  { const co = g.globalCompositeOperation; g.globalAlpha = al * 0.35; g.drawImage(rkGlowSpr(LC_G2), x - s * 1.5, y - s * 2, s * 3, s * 3); g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'verde', x, y + s * 0.4, s * 3.1, -Math.PI / 2 + 0.12 * Math.sin(t * 5 + ph), t + ph, al, ph % 2 > 1); g.globalCompositeOperation = co; if (ok) return; }
   const w = 1 + 0.25 * Math.sin(t * 17 + ph), h = s * (1.6 + 0.5 * Math.sin(t * 11 + ph * 2));
   g.globalAlpha = al; g.drawImage(rkGlowSpr(LC_G2), x - s * w, y - h * 1.15, s * 2 * w, h * 1.7);
   g.globalAlpha = al * 0.9; g.drawImage(rkGlowSpr(LC_PALE), x - s * 0.45, y - h * 0.65, s * 0.9, h * 0.8);
@@ -95,6 +96,14 @@ function lcFace(g, x, y, s, a, al) {   // cara que grita dentro de la nube: cuen
   g.beginPath(); g.moveTo(-s * 0.5, s * 0.05); for (let i = 0; i <= 6; i++) g.lineTo(-s * 0.5 + i * s / 6, s * 0.05 + (i % 2 ? s * 0.18 : 0)); g.lineTo(s * 0.4, s * 0.45); g.lineTo(0, s * 0.62); g.lineTo(-s * 0.4, s * 0.45); g.closePath(); g.fill(); g.stroke();
   g.restore(); g.globalAlpha = 1;
 }
+function lcMask(g, x, y, s, a, al, t) {   // cara que grita hecha de sombra en el humo: cuencas y boca hundidas, con ascuas al fondo
+  const im = rkSpr('lcmask', 192, (c, S) => {
+    const p = () => { c.beginPath(); for (const k of [-1, 1]) { c.moveTo(k * 14, -22); c.bezierCurveTo(k * 26, -62, k * 74, -66, k * 70, -30); c.bezierCurveTo(k * 62, -4, k * 26, 2, k * 14, -22); } c.moveTo(-46, 22); c.bezierCurveTo(-30, 8, 30, 8, 46, 22); c.bezierCurveTo(56, 84, 24, 92, 0, 92); c.bezierCurveTo(-24, 92, -56, 84, -46, 22); c.closePath(); };
+    c.translate(S / 2, S / 2 - 8); c.scale(0.92, 0.92); for (const [b, al] of [[22, 0.8], [9, 0.9]]) { c.save(); c.shadowColor = `rgba(1,20,9,${al})`; c.shadowBlur = b; c.shadowOffsetX = 920; c.translate(-1000, 0); c.fillStyle = '#000'; p(); c.fill(); c.restore(); }
+    c.fillStyle = 'rgba(1,18,8,.75)'; p(); c.fill(); c.globalCompositeOperation = 'lighter'; for (const k of [-1, 1]) { const g2 = c.createRadialGradient(k * 42, -34, 0, k * 42, -34, 17); g2.addColorStop(0, 'rgba(225,255,230,1)'); g2.addColorStop(0.3, 'rgba(110,255,150,.85)'); g2.addColorStop(1, 'rgba(40,200,90,0)'); c.fillStyle = g2; c.fillRect(k * 42 - 20, -54, 40, 40); }
+    const g3 = c.createRadialGradient(0, 70, 0, 0, 70, 40); g3.addColorStop(0, 'rgba(60,230,110,.5)'); g3.addColorStop(1, 'rgba(40,200,90,0)'); c.fillStyle = g3; c.fillRect(-40, 30, 80, 70); });
+  const w = s * 1.25, h = s * (1.25 + 0.12 * Math.sin(t * 5)); g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.drawImage(im, -w, -h, w * 2, h * 2); g.restore(); g.globalAlpha = 1;
+}
 function drawLichBomb(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, R = z.r, land = t - LC_BOMB_FALL, out = Math.min(1, (z.life - t) / 2);
   let sd = z.seed; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
@@ -115,7 +124,22 @@ function drawLichBomb(z, cx, cy) {
   { const vg = g.createRadialGradient(x, y, R * 0.3, x, y, Math.max(VW, VH)); vg.addColorStop(0, 'rgba(2,20,10,0)'); vg.addColorStop(1, `rgba(2,20,10,${0.65 * k})`); g.fillStyle = vg; g.fillRect(0, 0, VW, VH); }   // el mundo se oscurece alrededor
   if (Math.random() < 0.6 * k) rfx({ k: 'lcash', x: z.x + rand(-R * 1.6, R * 1.6), y: z.y + rand(-R * 1.4, R * 0.6), vx: rand(-15, 15), vy: rand(20, 50), life: rand(1.5, 2.5), s: rand(1.5, 3), hot: Math.random() < 0.4 });   // ceniza y brasas que caen  if (land < 0.25) { g.globalAlpha = 1 - land / 0.25; g.fillStyle = '#f0fdf4'; g.fillRect(0, 0, VW, VH); }   // destello blanco
   // anillo de condensación en el suelo (la «falda» del hongo) que se abre
-  g.globalAlpha = 0.6 * k; g.strokeStyle = `rgb(${LC_PALE})`; g.lineWidth = 14 * (1 - grow * 0.5); g.beginPath(); g.ellipse(x, y, R * 0.9 * grow, R * 0.55 * grow, 0, 0, TAU); g.stroke();
+  if (OPT.fx !== 'bajo') efOnda(g, x, y, R * (0.3 + 0.85 * Math.min(1, land / 1.6)), Math.min(0.99, land / 1.8), '#9df5b8', k * Math.max(0, 1 - land / 1.8), false); else { g.globalAlpha = 0.6 * k; g.strokeStyle = `rgb(${LC_PALE})`; g.lineWidth = 14 * (1 - grow * 0.5); g.beginPath(); g.ellipse(x, y, R * 0.9 * grow, R * 0.55 * grow, 0, 0, TAU); g.stroke(); }
+  if (OPT.fx !== 'bajo') {   // hongo en volumen: humo que hierve (150-efectos.js) con las caras asomando entre las volutas
+    const A = efHoja('fx-humo', '#1c6b3a', 512, 256), B = efHoja('fx-humo', '#4fc777', 512, 256), C = efHoja('fx-humo', '#c8f7d2', 512, 256);
+    if (A && B && C) {
+      const cr = R * 0.56 * grow, cY = y - 90 * grow; g.globalAlpha = 0.45 * k; g.drawImage(cdSoft('0,0,0'), x - cr * 1.3 + 14, y - cr * 0.9 + 18, cr * 2.6, cr * 2.2);
+      for (let i = 0; i < 18; i++) { const a = i * TAU / 18 + land * 0.12, d = R * (0.35 + 0.5 * grow), s = R * 0.2 * (0.8 + 0.4 * srnd(i, 3311)) * (0.6 + 0.4 * grow); g.globalAlpha = 0.55 * k; efCuadro(g, i % 2 ? A : B, 128, i % 3, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, s, a + land * 0.5, i % 2 ? 1 : -1); }   // falda de polvo que corre por el suelo
+      for (let i = 0; i < 8; i++) { const q = i / 7, s = cr * (0.34 + 0.1 * q) * (1 + 0.06 * Math.sin(land * 3 + i)); g.globalAlpha = 0.95 * k; efCuadro(g, i % 2 ? A : B, 128, i % 3, x + Math.sin(land * 1.6 + i) * 7, y + (cY - y) * q, s, i * 1.7 + land * 0.4); }
+      const capa = (im, n, d0, sz, al, w, sd2) => { for (let i = 0; i < n; i++) { const a = i * 2.39996 + land * w, d = cr * d0 * Math.sqrt((i + 0.5) / n), s = cr * sz * (0.85 + 0.35 * srnd(i, sd2)) * (1 + 0.05 * Math.sin(land * 2.3 + i)); g.globalAlpha = al * k; efCuadro(g, im, 128, i % 3, x + Math.cos(a) * d, cY + Math.sin(a) * d * 0.86, s, i * 1.9 + land * 0.35 * (i % 2 ? 1 : -1), i % 2 ? 1 : -1); } };
+      capa(A, 16, 0.98, 0.5, 0.95, 0.16, 3312); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.5 + 0.12 * Math.sin(land * 7)) * k; g.drawImage(cdSoft('90,255,140'), x - cr * 0.95, cY - cr * 0.85, cr * 1.9, cr * 1.7); g.globalCompositeOperation = 'source-over'; capa(B, 14, 0.78, 0.4, 0.8, -0.2, 3313);
+      for (let i = 0; i < 6; i++) { const a = (i === 0 ? 0 : (i - 1) / 5 * TAU) + land * 0.3, d = i === 0 ? 0 : cr * 0.58, s = cr * (i === 0 ? 0.42 : 0.27) * (0.92 + 0.08 * Math.sin(land * 6 + i)), px = x + Math.cos(a) * d, py = cY + Math.sin(a) * d * 0.84; lcMask(g, px, py, s, Math.sin(land + i) * 0.3, k * (0.75 + 0.2 * Math.sin(land * 4 + i * 2)), land + i); }
+      for (let i = 0; i < 10; i++) { const a = -2.4 + (i - 4.5) * 0.2, d = cr * (0.62 + 0.2 * srnd(i, 3314)), s = cr * (0.2 + 0.1 * srnd(i, 3315)); g.globalAlpha = 0.3 * k; efCuadro(g, C, 128, i % 3, x + Math.cos(a) * d, cY + Math.sin(a) * d * 0.86, s, i + land * 0.3); }   // canto que recibe la luz
+      if (Math.random() < 0.12 * k) { const a = Math.random() * TAU, d = rand(0.2, 0.8) * cr; rkBolt(z.x + Math.cos(a) * d, z.y - 90 * grow + Math.sin(a) * d * 0.8, z.x + Math.cos(a + rand(-0.8, 0.8)) * cr * 0.9, z.y - 90 * grow + Math.sin(a + rand(-0.8, 0.8)) * cr * 0.7, 0.15, LC_PALE); }
+      if (Math.random() < 0.5 * k) { const a = Math.random() * TAU; lcSoul(z.x + Math.cos(a) * cr * 0.6, z.y - 90 * grow + Math.sin(a) * cr * 0.5, z.x + Math.cos(a) * cr * 1.4, z.y - 90 * grow + Math.sin(a) * cr - 60, 1.2); }
+      g.globalAlpha = 1; return;
+    }
+  }
   // columna: va del suelo a la copa (que sube un poco: se ve un hongo, no un disco)
   const capY = y - 90 * grow, capR = R * 0.5 * grow;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k; g.drawImage(rkGlowSpr(LC_G2), x - capR * 1.6, capY - capR * 1.6, capR * 3.2, capR * 3.2); g.globalCompositeOperation = 'source-over';
@@ -134,14 +158,14 @@ function drawLichBomb(z, cx, cy) {
 function drawLichGround(cx, cy) {
   for (const z of zones) if (z.type === 'evoz' && z.fx === 'greenfire') lcWellFx(z, cx, cy);
   for (const o of KFX) if (o.k === 'lcscorch') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f); ctx.globalAlpha = 0.45 * k; ctx.fillStyle = '#04140a'; ctx.beginPath(); ctx.arc(o.x - cx, o.y - cy, o.r, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * k * (0.6 + 0.4 * Math.sin(game.t * 6 + o.seed)); ctx.drawImage(rkGlowSpr(LC_G2), o.x - cx - o.r, o.y - cy - o.r, o.r * 2, o.r * 2); ctx.globalCompositeOperation = 'source-over'; }
-  for (const o of KFX) if (o.k === 'lccrater') { const f = o.t / o.life, k = Math.min(1, o.t / 0.2) * (1 - f * f); ctx.globalAlpha = 0.55 * k; ctx.fillStyle = '#052e16'; ctx.beginPath(); ctx.arc(o.x - cx, o.y - cy, o.r, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * k; ctx.drawImage(rkGlowSpr(LC_G2), o.x - cx - o.r, o.y - cy - o.r, o.r * 2, o.r * 2); ctx.globalCompositeOperation = 'source-over'; }
+  for (const o of KFX) if (o.k === 'lccrater') { const f = o.t / o.life, k = Math.min(1, o.t / 0.2) * (1 - f * f); ctx.globalAlpha = 0.55 * k; { const q = artGet('fx-quemado'); if (q) { ctx.globalAlpha = 0.9 * k; ctx.drawImage(q, o.x - cx - o.r * 1.35, o.y - cy - o.r * 1.35, o.r * 2.7, o.r * 2.7); } else { ctx.fillStyle = '#052e16'; ctx.beginPath(); ctx.arc(o.x - cx, o.y - cy, o.r, 0, TAU); ctx.fill(); } } ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * k; ctx.drawImage(rkGlowSpr(LC_G2), o.x - cx - o.r, o.y - cy - o.r, o.r * 2, o.r * 2); ctx.globalCompositeOperation = 'source-over'; }
   ctx.globalAlpha = 1;
 }
 function drawLichAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
     if (o.t < 0) continue;
-    if (o.k === 'lcflame') { const f = o.t / o.life, s = o.s * (1 - f * 0.6), x = o.x - cx, y = o.y - cy - o.z; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * Math.min(1, f * 1.3)) * 0.9; g.drawImage(rkGlowSpr(f < 0.3 ? LC_PALE : LC_G), x - s, y - s * 1.3, s * 2, s * 2.6); g.globalCompositeOperation = 'source-over'; }
+    if (o.k === 'lcflame') { const f = o.t / o.life, s = o.s * (1 - f * 0.6), x = o.x - cx, y = o.y - cy - o.z; if (efLengua(g, 'verde', x, y + s, s * 2.9, -Math.PI / 2 + (o.vx || 0) * 0.012, o.t + o.s, Math.sin(Math.PI * Math.min(1, 0.12 + f * 0.95)), o.s % 1 > 0.5)) continue; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * Math.min(1, f * 1.3)) * 0.9; g.drawImage(rkGlowSpr(f < 0.3 ? LC_PALE : LC_G), x - s, y - s * 1.3, s * 2, s * 2.6); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'lctongue') { const f = o.t / o.life; g.globalCompositeOperation = 'lighter'; lcTongue(g, o.x - cx, o.y - cy, o.s * (f < 0.2 ? f / 0.2 : 1 - (f - 0.2) * 0.5), game.t, o.ph, (1 - f) * 0.9); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'lcburn') { const e = o.e, f = o.t / o.life; if (!e || e.dead) { o.t = o.life; continue; } g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) lcTongue(g, e.x - cx + (i ? 0.5 : -0.5) * e.r, e.y - cy + e.r * 0.2, 6 + i * 2, game.t, o.ph + i * 3, 0.7 * Math.min(1, (1 - f) * 4)); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'lcharvest') {   // alma que sale del mob muerto y entra en el Lich

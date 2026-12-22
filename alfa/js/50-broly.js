@@ -72,6 +72,7 @@ function blFlames(g, x, y, R, k, t) {
   for (let L = 0; L < 2; L++) for (let i = 0; i < N; i++) {   // lenguas de fuego: hacia fuera y hacia arriba (vista cenital con un poco de altura)
     const a = (i + L * 0.5) / N * TAU + Math.sin(t * 2 + i) * 0.15, ph = t * (7 + L * 3) + i * 2.7, h = R * (L ? 0.55 : 0.95) * (0.7 + 0.3 * Math.sin(ph)), w = R * (L ? 0.16 : 0.24);
     const bx = Math.cos(a) * R * (L ? 0.55 : 0.75), by = Math.sin(a) * R * (L ? 0.55 : 0.75), tx = bx + Math.cos(a) * h * 0.6, ty = by + Math.sin(a) * h * 0.6 - h * 0.7;
+    if (OPT.fx !== 'bajo') { const da = Math.atan2(ty - by, tx - bx); g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'broly', bx, by, h * (L ? 1.7 : 1.9), da, t * 1.1 + i * 0.37 + L, (L ? 0.8 : 0.62) * k, i % 2); g.globalCompositeOperation = 'lighter'; if (ok) continue; }
     g.globalAlpha = (L ? 0.55 : 0.4) * k; g.fillStyle = L ? `rgb(${BL_L})` : `rgb(${BL_G})`;
     g.beginPath(); g.moveTo(bx - Math.sin(a) * w, by + Math.cos(a) * w); g.quadraticCurveTo(bx + Math.cos(a) * h * 0.2, by + Math.sin(a) * h * 0.2 - h * 0.2, tx, ty); g.quadraticCurveTo(bx + Math.cos(a) * h * 0.2, by + Math.sin(a) * h * 0.2 - h * 0.2, bx + Math.sin(a) * w, by - Math.cos(a) * w); g.closePath(); g.fill();
   }

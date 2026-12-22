@@ -140,6 +140,7 @@ AIB.aafire = {
   draw(b, x, y, a) {
     const g = ctx, k = 0.5 + 0.5 * Math.sin(game.t * 40 + (b._aa || (b._aa = Math.random() * 6)));
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr('249,115,22'), x - 14, y - 14, 28, 28);
+    g.globalCompositeOperation = 'source-over'; if (efLengua(g, 'fuego', x + Math.cos(a) * 9, y + Math.sin(a) * 9, 34, a + Math.PI, game.t + b._aa, 1)) { g.restore(); return; } g.globalCompositeOperation = 'lighter';
     g.fillStyle = '#f97316'; aaFlame(g, x, y, 4.2, a + Math.PI, k); g.fill(); g.fillStyle = '#fde047'; aaFlame(g, x, y, 2.4, a + Math.PI, k); g.fill(); g.restore();
   },
   hit(b, e) { applyDot(e, b.dmg * 0.8, 2, '#f97316'); rkSparks(e.x, e.y, 3, 180, '249,115,22'); rfx({ k: 'aapuff', x: e.x, y: e.y, life: 0.4 }); },
@@ -269,6 +270,7 @@ function aaAir(Q, cx, cy) {
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 26; i++) {
     const a = i / 26 * TAU + t * 1.6, fx = x + Math.cos(a) * R * inn, fy = y + Math.sin(a) * R * inn, fl = 0.5 + 0.5 * Math.sin(t * 25 + i * 1.7);
+    g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'fuego', fx, fy, 46 + 9 * fl, a + 0.75, t + i * 0.37, 0.9 * k, i % 2); g.globalCompositeOperation = 'lighter'; if (ok) continue;
     g.globalAlpha = 0.75 * k; g.fillStyle = '#ea580c'; aaFlame(g, fx, fy, 7, a + 0.6, fl); g.fill();
     g.globalAlpha = 0.85 * k; g.fillStyle = '#fde047'; aaFlame(g, fx, fy, 3.4, a + 0.6, fl); g.fill();
   }
@@ -319,7 +321,7 @@ aiReg('aa', {
       for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, rr = R + 6 + Math.sin(a * 9 + f * 10) * 3; const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
     } else if (k === 'aafring') {   // aro de fuego que se abre
       const p = rkOut(f), R = o.R * p; g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + f, fl = 0.5 + 0.5 * Math.sin(game.t * 30 + i); g.globalAlpha = 0.85 * (1 - f) * LO; g.fillStyle = '#ea580c'; aaFlame(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 7 * (1 - f * 0.5), a, fl); g.fill(); g.fillStyle = '#fde047'; aaFlame(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 3.4 * (1 - f * 0.5), a, fl); g.fill(); }
+      for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + f, fl = 0.5 + 0.5 * Math.sin(game.t * 30 + i); g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'fuego', x + Math.cos(a) * R, y + Math.sin(a) * R, 54 * (1 - f * 0.4), a, game.t + i * 0.37, (1 - f) * LO, i % 2); g.globalCompositeOperation = 'lighter'; if (ok) continue; g.globalAlpha = 0.85 * (1 - f) * LO; g.fillStyle = '#ea580c'; aaFlame(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 7 * (1 - f * 0.5), a, fl); g.fill(); g.fillStyle = '#fde047'; aaFlame(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 3.4 * (1 - f * 0.5), a, fl); g.fill(); }
     } else if (k === 'aaheal') {   // cruz de curación que sube
       if (o.t < (o.d || 0)) return; const ff = Math.min(1, (o.t - (o.d || 0)) / o.life * 1.2), yy = y - rkOut(ff) * 26;
       g.globalAlpha = 1 - ff; g.fillStyle = '#7dd3fc'; g.fillRect(x - 1.5, yy - 5, 3, 10); g.fillRect(x - 5, yy - 1.5, 10, 3);

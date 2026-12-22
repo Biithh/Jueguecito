@@ -88,6 +88,15 @@ def tajo(n=192):   # medias lunas de siete anchos (filas) y cuatro momentos (col
             dentro = ss(0, .05, d)*(1-ss(.25, 1.0, d+.22*fib))*ss(.0, .03, s)*(1-ss(1.0, 1.016, s)); bor = np.exp(-np.clip(d, 0, 9)*4.2); com = np.clip(1.15-ss(0, .55, u*1.25-.95*q+.45+.30*fib+.18*gro)*1.0, 0, 1) if j else 1
             C_.append((.5+.5*bor+.3*np.exp(-(fib/.3)**2), dentro*com*np.clip(.35+.75*q+.35*bor, 0, 1)*(1-.12*j))); N_.append(dentro*com*(bor*1.1*q**.8+.5*np.exp(-(fib/.16)**2)*q**1.6*(1-ss(.3, .8, d)))*(1-.2*j))
     return dos(n, n, C_, N_, 4)
+def llama(w=128, h=160, F=12):   # lengua de fuego en bucle, base abajo en el centro (0,5 · 0,88) y punta arriba: tres hojas apiladas (cuerpo, interior y corazón) que el juego tiñe por separado
+    hoja = Image.new('RGBA', (w*4, h*9)); k = 2; X, H = np.meshgrid(np.linspace(-1, 1, w*k, dtype=np.float32), 1-np.linspace(0, 1, h*k, dtype=np.float32), indexing='xy'); H = (H-.12)/.84; hs = np.clip(H, 0, 1)
+    for i in range(F):
+        u = i/F; n1 = toma(A, X*.16+.3, H*.34-u, np.full_like(X, .2+.0*u)); n2 = toma(B_, X*.42+.1, H*.62-u*2, np.full_like(X, .55)); n3 = toma(B_, X*.8+.6, H*.8-u*2, np.full_like(X, .8))
+        x = X+hs**1.15*(.30*n1+.13*np.sin(6.283*(H*.9-u)))+.075*hs*n2; an = .60*np.sqrt(np.clip((H+.13)/.25, 0, 1))*np.clip(1-hs, 0, 1)**.78+.012; f = 1-np.abs(x)/an; q = f-ss(.18, 1.0, H)*(.42+.5*n2+.24*n3)-.16*np.abs(n3)*hs
+        q = np.where((H < -.13) | (H > 1.0), -1, q)*(1-ss(.92, 1.0, H)*.7)
+        for j, (a, b, e) in enumerate(((.0, .20, .42), (.26, .60, .75), (.58, .98, 1.0))):
+            al = ss(a, b, q)*(1-ss(.72, 1.02, H*(1+.5*j)))*(1 if j else .96); L = np.clip((.74+.30*ss(.0, .5, q)-.10*hs+.06*n2) if j == 0 else 1+0*n2, 0, 1)**2.2; im = foto((L*al)[..., None]*np.ones(3), al).resize((w, h), Image.LANCZOS); hoja.paste(im, ((i % 4)*w, (i//4+j*3)*h))
+    return hoja
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

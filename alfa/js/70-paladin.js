@@ -98,7 +98,7 @@ function drawPaladinAir(cx, cy) {
       for (let k = 3; k >= 1; k--) { const b = a1 - o.sw * k * 0.22, hx = qx + Math.cos(b) * R, hy = qy + Math.sin(b) * R; g.globalAlpha = (0.35 - k * 0.08) * (1 - f); g.save(); g.translate(hx, hy); g.rotate(b); hrect(-10, -13, 20, 26, '#9ca3af', '#374151', 1.5, 3); g.restore(); }   // copias de la cabeza del martillo
       g.restore();
     }
-    else if (o.k === 'plflame') { const s = o.s * (1 - f * 0.5); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(f < 0.4 ? '253,224,71' : PL_FIRE), x - s, y - s, s * 2, s * 2); g.restore(); }
+    else if (o.k === 'plflame') { const s = o.s * (1 - f * 0.5); if (efLengua(g, 'fuego', x, y, s * 2.6, Math.atan2(o.vy || -1, o.vx || 0), o.t + o.s, 1 - f, o.s % 1 > 0.5)) continue; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(f < 0.4 ? '253,224,71' : PL_FIRE), x - s, y - s, s * 2, s * 2); g.restore(); }
     else if (o.k === 'plhex') { const yy = y - o.z; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (1 - f) * 2); g.translate(x, yy); g.rotate(o.rot); g.strokeStyle = `rgb(${PL_BLUE})`; g.lineWidth = 1.5; g.beginPath(); for (let s = 0; s < 6; s++) { const qa = s * Math.PI / 3; g.lineTo(Math.cos(qa) * o.s, Math.sin(qa) * o.s); } g.closePath(); g.stroke(); g.globalAlpha *= 0.35; g.fillStyle = `rgb(${PL_BLUE})`; g.fill(); g.restore(); }
     else if (o.k === 'plslab') {   // losa de suelo que salta y cae
       const h = Math.sin(f * Math.PI) * 26, s = o.s; g.globalAlpha = 0.35 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 2, s, s * 0.5, 0, 0, TAU); g.fill();

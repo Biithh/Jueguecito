@@ -23,6 +23,7 @@ function cbFlameSpr(rgb, dark) {   // lengua de fuego (base abajo, punta arriba,
 function cbDiscSpr() { return rkSpr('cbdisc', 256, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(88,28,135,.08)'); gr.addColorStop(0.7, 'rgba(126,34,206,.14)'); gr.addColorStop(0.92, 'rgba(168,85,247,.4)'); gr.addColorStop(1, 'rgba(168,85,247,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 // n lenguas de fuego en corro (centro x,y), saliendo desde d, largo L, ancho W; ph mueve el parpadeo
 function cbTongues(g, x, y, n, d, L, W, t, al, rgb, ph) {
+  if (OPT.fx !== 'bajo') { let ok = true; const tono = !rgb || rgb === CB_P ? 'morado' : rgb === CB_G ? 'oro' : 'fantasma'; g.save(); for (let k = 0; k < n && ok; k++) { const th = k * TAU / n + (ph || 0) + Math.sin(t * 2 + k * 1.7) * 0.08; ok = efLengua(g, tono, x + Math.cos(th) * d, y + Math.sin(th) * d, L * (0.95 + 0.25 * Math.sin(t * 7.1 + k * 4.1)), th, t + k * 0.41, al * 0.92, k % 2); } g.restore(); if (ok) return; }
   const spr = cbFlameSpr(rgb || CB_P), dk = cbFlameSpr(rgb || CB_P, 1), low = OPT.fx === 'bajo';
   for (const pass of low ? [1] : [0, 1]) {   // 0: cuerpo oscuro (normal) que da contraste; 1: fuego que suma luz
     g.save(); g.globalCompositeOperation = pass ? 'lighter' : 'source-over';
@@ -118,7 +119,7 @@ function drawCaballauraAir(cx, cy) {
     } else if (o.k === 'cbember') {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(CB_P), x - 7, y - 7, 14, 14); g.fillStyle = `rgb(${CB_L})`; g.beginPath(); g.arc(x, y, 1.6 * (1 - f) + 0.6, 0, TAU); g.fill(); g.restore();
     } else if (o.k === 'cbburn') {   // llamita morada sobre el mob que se quema
-      const l = o.s * (0.6 + Math.sin(f * Math.PI) * 0.9); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.9; g.drawImage(cbFlameSpr(CB_P), x - l * 0.35, y - l * 0.9 - f * 8, l * 0.7, l); g.restore();
+      const l = o.s * (0.6 + Math.sin(f * Math.PI) * 0.9); if (efLengua(g, 'morado', x, y - f * 8, l * 1.1, -Math.PI / 2, o.t + o.s, Math.sin(f * Math.PI) * 0.9, o.s % 1 > 0.5)) continue; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.9; g.drawImage(cbFlameSpr(CB_P), x - l * 0.35, y - l * 0.9 - f * 8, l * 0.7, l); g.restore();
     } else if (o.k === 'cbtxt') {
       const sc = (f < 0.16 ? rkBack(f / 0.16) : 1) * o.s, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
       g.save(); g.translate(x, y - rkOut(f) * 18); g.scale(sc, sc); g.globalAlpha = al;
