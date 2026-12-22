@@ -119,6 +119,9 @@ function snMouth(z) {   // boca de la calavera (posición final + retroceso al d
   return [z.x + c * (30 * sc - rec), z.y + s * (30 * sc - rec), rec];
 }
 function snBeamDraw(z, x, y) {
+  if (z.type === 'blaster' && zones.find(q => q.type === 'blaster') === z) {   // se apaga el mundo: solo quedan los rayos (antes de pintar el primero, para no ensuciarlos)
+    let ult = 0; for (const q of zones) if (q.type === 'blaster') ult = Math.max(ult, Math.min(1, q.t / 0.3, (q.life - q.t) / 0.4)); if (ult > 0) { ctx.save(); ctx.globalAlpha = 0.5 * ult; ctx.fillStyle = '#02040c'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+  }
   const g = ctx, ft = z.t - z.charge, small = z.type === 'snblast', [mx, my] = snMouth(z), sx = mx - z.x + x, sy = my - z.y + y;
   g.save(); g.translate(sx, sy); g.rotate(z.ang);
   if (ft < 0) {   // aviso: línea fina por donde va a pasar el rayo
@@ -127,6 +130,7 @@ function snBeamDraw(z, x, y) {
   }
   const W0 = small ? 32 : 64, grow = Math.min(1, ft * 10), shrink = Math.max(0, Math.min(1, (z.life - z.t) / 0.3));
   const w = W0 * grow * (0.35 + 0.65 * shrink) * (1 + 0.09 * Math.sin(game.t * 47 + z.x)), len = small ? Math.min(800, ft * 1600) : 1000, al = Math.min(1, shrink * 1.5);
+  if (typeof efChorro === 'function') { g.restore(); if (efChorro(g, sx, sy, z.ang, len, w * 0.62, al, '#58d6ff', w * 1.1)) return; g.save(); g.translate(sx, sy); g.rotate(z.ang); }   // plasma de 150-efectos.js
   g.globalCompositeOperation = 'lighter';
   for (const [k, c] of [[1.7, `rgba(${SN_C},.09)`], [1.25, `rgba(${SN_C},.28)`], [0.95, 'rgba(224,242,254,.7)'], [0.55, 'rgba(255,255,255,1)']]) {
     const lw = w * k; g.globalAlpha = al; g.fillStyle = c; g.fillRect(0, -lw / 2, len, lw);
@@ -219,13 +223,12 @@ function snZoneWatch(z) {
 // ---------------------------------------------------------------- capas
 function drawSnGround(cx, cy) {
   const g = ctx;
-  let ult = 0; for (const z of zones) if (z.type === 'blaster') ult = Math.max(ult, Math.min(1, z.t / 0.3, (z.life - z.t) / 0.4));
-  if (ult > 0) { g.save(); g.globalAlpha = 0.42 * ult; g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); g.restore(); }   // se apaga el mundo: solo quedan los rayos
   for (const o of KFX) {   // marca del rayo en el suelo: se va apagando
     if (o.k !== 'snburn') continue; const f = o.t / o.life;
     g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 0.45 * (1 - f) * (0.85 + 0.15 * Math.sin(game.t * 40)); g.fillStyle = `rgb(${SN_C})`; g.fillRect(0, -o.w * (1 - f * 0.6) / 2, o.len, o.w * (1 - f * 0.6));
-    g.globalAlpha = 0.6 * (1 - f); g.fillStyle = '#fff'; g.fillRect(0, -o.w * 0.12, o.len, o.w * 0.24); g.restore();
+const q = efHoja('fx-halo', '#58d6ff', 64, 64), im = artGet('fx-quemado');   // hierba y suelo escarchados por el rayo: brillo que se retira hacia el eje y quemazón
+    if (q) { for (const [k, al] of [[1.5, 0.5], [0.55, 0.6]]) { const h = o.w * k * (1 - f * 0.6); g.globalAlpha = al * (1 - f) * (1 - f); g.drawImage(q, 32, 0, 1, 64, 0, -h, o.len, h * 2); g.drawImage(q, 32, 0, 32, 64, o.len, -h, h, h * 2); g.drawImage(q, 0, 0, 32, 64, -h, -h, h, h * 2); } }
+    if (im) { g.globalCompositeOperation = 'source-over'; for (let d = 40, i = 0; d < o.len; d += 78, i++) { const s = o.w * (0.55 + 0.35 * srnd(i + Math.round(o.x), 2991)); g.globalAlpha = 0.5 * Math.min(1, f * 5) * (1 - f); g.drawImage(im, d - s, (srnd(i, 2992) - 0.5) * 12 - s * 0.6, s * 2, s * 1.2); } } g.restore();
   }
   for (const o of KFX) {
     if (o.k !== 'sncrack') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;

@@ -1950,6 +1950,13 @@ function drawZone(z, cx, cy) {
     if (z.cap) { ctx.strokeStyle = 'rgba(134,239,172,.85)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, 26 + k * 6, z.t * 8 + k, z.t * 8 + k + 3); ctx.stroke(); } }
     ctx.globalCompositeOperation = 'source-over';
   } else if (z.type === 'anvil') {   // yunque que cae del cielo
+    if (artGet('fx-enseres')) {   // cae desde la cámara: enorme y borroso arriba, clavado en su sitio abajo
+      const u = clamp(z.t / 0.55, 0, 1), h = 1 - u * u, q = z.t - 0.55, ou = Math.min(1, (z.life - z.t) * 3), sd = Math.round(z.x * 7 + z.y * 3), rot = (srnd(sd, 3001) - 0.5) * 0.9 + h * 1.6 * (srnd(sd, 3002) < 0.5 ? -1 : 1);
+      if (z.t <= 0) { ctx.restore(); return; }
+      if (q > 0) { ctx.globalAlpha = ou; efCrater(ctx, x, y, 0.42, sd); if (q < 0.4) efOnda(ctx, x, y, 24 + 80 * (q / 0.4), 0.1 + q * 2, '#d8b48a', 1 - q / 0.4); }
+      ctx.globalAlpha = (0.2 + 0.5 * u) * ou; const sr = 44 + 50 * h; ctx.drawImage(cdSoft('6,8,14'), x + 5 + 40 * h - sr, y + 7 + 60 * h - sr * 0.8, sr * 2, sr * 1.6);
+      const sq = q > 0 && q < 0.16 ? 1 + 0.14 * Math.sin(q / 0.16 * Math.PI) : 1; ctx.globalAlpha = Math.min(1, z.t / 0.12) * ou; efEnser(ctx, 'yunque', x, y, 74 * (1 + 2.1 * h) * sq, rot, 0); ctx.restore(); return;
+    }
     const f = Math.max(0, Math.min(1, z.t / 0.55)), fall = (1 - f) * 260, fade2 = Math.min(1, (z.life - z.t) * 3);
     ctx.globalAlpha = fade2;
     ctx.fillStyle = `rgba(0,0,0,${0.15 + 0.35 * f})`; ctx.beginPath(); ctx.ellipse(x, y + 6, 18 + 10 * f, 7 + 3 * f, 0, 0, TAU); ctx.fill();

@@ -17,8 +17,9 @@ def tapar(D, W=0, c=8, R=17):   # huecos cerrados a los que no se llega andando:
     n = W//c; Y, X = np.mgrid[0:n, 0:n]*c+c/2; lib = np.ones((n, n), bool)
     for x, y, r in D['sol']+D['agua']: q = r+R; i0, i1, j0, j1 = [int(max(0, min(n, v))) for v in ((y-q)//c, (y+q)//c+1, (x-q)//c, (x+q)//c+1)]; lib[i0:i1, j0:j1] &= np.hypot(X[i0:i1, j0:j1]-x, Y[i0:i1, j0:j1]-y) > q
     for x, y, w, h in D['wall']: lib &= ~((X > x-R) & (X < x+w+R) & (Y > y-R) & (Y < y+h+R))
-    L, k = label(lib); t = np.bincount(L.ravel()); t[0] = 0; m = (L > 0) & (L != t.argmax()); D['tapa'] = []
-    while m.any(): i, j = np.argwhere(m)[0]; x, y = int(X[i, j]), int(Y[i, j]); D['tapa'].append([x, y, 12]); m &= np.hypot(X-x, Y-y) > 12+R-3
+    L, k = label(lib); t = np.bincount(L.ravel()); t[0] = 0; C = L[Y.shape[0]//2-40:Y.shape[0]//2+40, X.shape[1]//2-40:X.shape[1]//2+40]; u = np.bincount(C[C > 0].ravel(), minlength=len(t)); ok = u.argmax() if u.max() else t.argmax(); m = (L > 0) & (L != ok); D['tapa'] = []   # la zona buena es la del centro, donde se empieza: en el Coliseo la mayor es el campo de fuera
+    from scipy.ndimage import distance_transform_edt as edt; hol = edt(L != ok)*c   # distancia a la zona buena: cada relleno es lo más grande que cabe sin invadirla
+    while m.any(): q = np.where(m, hol, 0); i, j = np.unravel_index(q.argmax(), q.shape); r = int(max(12, min(400, q[i, j]-R-c))); x, y = int(X[i, j]), int(Y[i, j]); D['tapa'].append([x, y, r]); m &= np.hypot(X-x, Y-y) > r+R-3
     D['agua'] = D['agua']+D.pop('tapa'); return D
 def datos():
     D = {os.path.basename(f)[:-5]: tapar(json.load(open(f))) for f in sorted(glob.glob(os.path.join(A, 'datos', '*.json'))) if os.path.exists(os.path.join(OUT, os.path.basename(f)[:-5]+'.webp'))}   # solo los mapas que ya tienen foto
