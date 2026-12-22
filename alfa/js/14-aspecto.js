@@ -19,9 +19,10 @@ function spikyHair(r, col, n, len, open, line, wob) {
   ctx.closePath(); ctx.fillStyle = col; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 1.2; ctx.stroke(); }
 }
 function heyes(r, o, col, size, fwd, gap) {
+  const bl = vdBlink(o || VD_0);   // parpadeo (131-vida.js)
   for (const s of [-1, 1]) {
-    hell(r * (fwd || 0.5), s * r * (gap || 0.32), (size || 2.6) * 0.85, size || 2.6, 0, col || '#0b0d10');
-    hcirc(r * (fwd || 0.5) + 0.6, s * r * (gap || 0.32) - 0.8, (size || 2.6) * 0.35, 'rgba(255,255,255,.85)');
+    hell(r * (fwd || 0.5), s * r * (gap || 0.32), (size || 2.6) * 0.85 * bl, size || 2.6, 0, col || '#0b0d10');
+    if (bl > 0.6) hcirc(r * (fwd || 0.5) + 0.6, s * r * (gap || 0.32) - 0.8, (size || 2.6) * 0.35, 'rgba(255,255,255,.85)');
   }
 }
 function hhand(x, y, col, line, sz) { hcirc(x, y, sz || 4, col, line || 'rgba(0,0,0,.55)', 1.2); }
@@ -825,30 +826,35 @@ function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada a
 function drawHero(c, x, y, a, o) {
   const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
   const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
-  if (o.moving) y -= Math.abs(Math.sin(g.t * 13)) * 1.6;   // pequeño rebote al andar
+  const V = vdPose(o), stp = Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
+  g.V = V; y -= Math.abs(stp) * 1.7 * V.m;   // pequeño rebote en cada paso
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
   ctx.globalAlpha = a0 * fade;
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   const gold = o.superForm;
   if (gold) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.4); gl.addColorStop(0, 'rgba(253,224,71,.55)'); gl.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gl; circle(0, 0, r * 2.4); ctx.fill(); ctx.restore(); }
-  if (H.back) { if (gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; }
-  if (o.moving) {   // pies que se mueven al andar
-    const st = Math.sin(g.t * 13);
-    for (const s of [-1, 1]) hell(st * s * r * 0.45, s * r * 0.42, r * 0.34, r * 0.24, 0, shade(H.suit, -0.35), 'rgba(0,0,0,.5)', 1.2);
+  if (H.back) { ctx.save(); ctx.rotate(V.cl); ctx.scale(1 + V.run * 0.1 * Math.max(0, V.fx), 1 - V.run * 0.05); if (gold && !H.gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; ctx.restore(); }   // la capa o la cola se queda atrás al girar
+  if (V.m > 0.06) {   // pies: van en la dirección en la que andas; el que se levanta avanza y se ve más grande
+    const ft = Math.atan2(V.fy, V.fx), back = Math.abs(ft) > 1.75 ? ft + Math.PI : ft;
+    for (const s of [-1, 1]) { const st = stp * s, up = Math.max(0, Math.cos(V.ph) * s) * V.m, d = st * r * 0.95 * V.m, q = 1 + up * 0.14; hell(V.fx * d - r * 0.08, s * r * 0.4 + V.fy * d, r * 0.37 * q, r * 0.25 * q, back, shade(H.suit, -0.35 + up * 0.12), 'rgba(0,0,0,.55)', 1.2); }
   }
-  for (const s of [-1, 1]) hell(-3 + (o.moving ? Math.sin(g.t * 13) * s * 1.5 : 0), s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : gold ? '#facc15' : H.suit, H.line, 2);   // hombros
-  if (c.kind === 'strum') { ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
+  ctx.save(); ctx.rotate(V.sh + V.tw * V.k * 0.38);   // hombros: braceo al andar, respiración, y giro en el golpe
+  for (const s of [-1, 1]) { const q = 1 + breath * 0.035; hell(-3 - stp * s * r * 0.17 * V.m, s * r * (0.9 + breath * 0.018), r * 0.48 * q, r * 0.4 * q, 0, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.suit, H.line, 2); if (H.pad && !hurt) H.pad(g, s); }
+  ctx.restore();
+  ctx.save(); ctx.translate(-Math.abs(stp) * 0.7 * V.m + breath * 0.5, stp * 1.1 * V.m);   // las manos acompañan el paso
+  if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
   }
-  ctx.restore();
+  ctx.restore(); ctx.restore();
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
-  hcirc(x, y, r, hurt ? '#fca5a5' : gold ? '#facc15' : H.head);
-  shadeBall(x, y, r);
-  ctx.lineWidth = 2.5; ctx.strokeStyle = H.line; circle(x, y, r); ctx.stroke();
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  if (H.top) { if (gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.top(g); ctx.filter = 'none'; }
+  const hs = H.hs || 1, rh = r * hs;   // H.hs < 1: cabeza algo más pequeña para que se vean el traje y los hombros
+  hcirc(x, y, rh, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.head);
+  shadeBall(x, y, rh);
+  ctx.lineWidth = 2.5; ctx.strokeStyle = H.line; circle(x, y, rh); ctx.stroke();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); if (hs !== 1) ctx.scale(hs, hs);
+  if (H.top) { if (gold && !H.gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.top(g); ctx.filter = 'none'; }
   if (H.face !== false) { if (H.face) H.face(g); else heyes(r, o); }
   ctx.restore();
   ctx.globalAlpha = a0;
@@ -866,7 +872,7 @@ function drawAvatar(c, x, y, a, o) {
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
   if (big) {   // respira en reposo y se estira un poco al andar
-    const t = o.t || 0; o.scale *= o.moving ? 1 + 0.035 * Math.sin(t * 14) : 1 + 0.018 * Math.sin(t * 2.6);
+    const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.02 * V.m * Math.cos(V.ph * 2) + 0.018 * (1 - V.m) * Math.sin(t * 2.6); }
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
     ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
     if (o.moving && o.pl && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
@@ -874,8 +880,6 @@ function drawAvatar(c, x, y, a, o) {
   drawAvatarRaw(c, x, y, a, o);
   if (big && !(o.pl && (o.pl.megaMech > 0))) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0.25, 1.75); ctx.stroke();   // luz de contorno de su color
-    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R * 0.92, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke(); ctx.restore();
   }
 }
 function drawAvatarRaw(c, x, y, a, o) {
@@ -1314,12 +1318,15 @@ function drawPlayer(cx, cy) {
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
   const AB = animBody(P); drawAnimFx(P, x, y, 'under');
+  const VB = vdBody(P, vdTick(P));   // inercia, embestida y retroceso (131-vida.js)
+  ctx.save(); ctx.translate(x + VB.dx, y + VB.dy); ctx.rotate(VB.sa); ctx.scale(VB.sx, VB.sy); ctx.rotate(-VB.sa); ctx.translate(-x, -y);
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
   drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown });
   if (AB) ctx.restore();
+  ctx.restore();
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
   ctx.globalAlpha = 1;
   if (c.id === 'cazador' || c.id === 'acechador') ytDraw(P, x, y, a);   // camuflaje, sombra y mira (120-cazadores.js)
