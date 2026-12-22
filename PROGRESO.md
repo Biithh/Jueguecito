@@ -22,6 +22,7 @@ Votos del usuario: 108 «sí» y 7 «no» (Kai, Cole y Medusa se quedan igual; P
 - [x] **Doce dioses rehechos y Alicia fuera** (`beta/js/dioses*.js`): Anubis, Sun Wukong, Zeus, Orfeo, Atenea, Poseidón, Hades, Artemisa, Ra, Bastet, Odín y Freyja, cada uno con su mito. Probado: 267 personajes y 47 variantes sin errores en alto (los dioses también en bajo); en línea tres parejas; la ulti más pesada (Maremoto) 83-90 ms por fotograma frente a 76-81 de la del Rey Hielo.
 - [x] **Sentry y The Void** (del zip de ChatGPT que trajo el usuario; `beta/js/sentry*.js`). Dibujo sin cambios, kit y efectos pasados al motor. Probado: 268 personajes sin errores, en línea, móvil y vestuario; pico de la ulti 77 ms (Rey Hielo 95-98), Supernova 80-90 ms. Daño: básico 51/s a un enemigo (otros legendarios 40-61).
 - [ ] Reaper: sin cambiar. No se copia el de Overwatch; falta decidir si se le da un kit propio.
+- [ ] El usuario está probando la copia de escritorio (22-12-2026) y dirá qué efectos y personajes quiere mejorar: **eso va antes que la lista de abajo**.
 - [ ] Efectos de las 44 ultis y habilidades flojas: hechos 6 (Topo, Subaru, Alien, Scorpion, Goku y la C de Spider-Man). Siguen Moon Knight, Fern, Siri, Tracer, Ace, Widowmaker y Tanjiro.
 
 ## Beta · Propuestas de habilidades (22-12-2026, pedidas por el usuario)
