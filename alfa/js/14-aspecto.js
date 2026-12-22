@@ -2054,9 +2054,8 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'web': {
-      ctx.fillStyle = '#f8fafc'; circle(x, y, b.r); ctx.fill();
-      ctx.strokeStyle = 'rgba(248,250,252,.7)'; ctx.lineWidth = 1; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6 + b.rot; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(aa) * b.r * 1.8, y + Math.sin(aa) * b.r * 1.8); ctx.stroke(); }
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * 26, y - Math.sin(a) * 26); ctx.stroke(); break;
+      efHebra(ctx, x - Math.cos(a) * 34, y - Math.sin(a) * 34, x, y, 1.6, game.t + b.rot, 0.55);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1.25, 0.95); efTela(ctx, 0, 0, b.r * 2, b.rot, 0.95, 7); ctx.restore(); break;
     }
     case 'psy': {
       if (P && P.c.id === 'embaucador') { drawRgPsy(b, x, y); break; }
@@ -2599,11 +2598,10 @@ function drawPlayerUnder(cx, cy) {
   if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
-    ctx.strokeStyle = 'rgba(248,250,252,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(ax, ay); ctx.stroke();
+    if (P.c.id === 'capitan') { ctx.strokeStyle = 'rgba(248,250,252,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(ax, ay); ctx.stroke(); } else efHebra(ctx, P.x - cx, P.y - cy, ax, ay, 2.6, game.t, 1);
     if (P.c.id === 'capitan') { ctx.fillStyle = '#94a3b8'; circle(ax, ay, 5); ctx.fill(); if (Math.random() < 0.6) particles.push({ x: P.x - Math.cos(P.angle) * 14, y: P.y - Math.sin(P.angle) * 14, vx: rand(-40, 40), vy: rand(-40, 40), t: 0, life: 0.4, color: 'rgba(226,232,240,.6)', size: 7 }); }
     else {
-    ctx.strokeStyle = 'rgba(248,250,252,.6)'; ctx.lineWidth = 1; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + Math.cos(aa) * 12, ay + Math.sin(aa) * 12); ctx.stroke(); }
-    circle(ax, ay, 7); ctx.stroke();
+    efTela(ctx, ax, ay, 24, 0.4, 1, 9);
     }
   }
   if (P.overflow > 0 && P.c.id !== 'embaucador') {   // aura del Psíquico desbordado (la de Reigen la dibuja 42-embaucador.js)

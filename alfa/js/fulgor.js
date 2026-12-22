@@ -58,7 +58,7 @@ segador I Y YO
 anima K X TO
 infinito N W OS
 respiro RU BI NR
-capitan J A VB
+capitan X A VB
 verdugo IX U BE
 huesos C U OP
 karateka K BV UK

@@ -33,11 +33,13 @@ def fuego(n=192, m=60, F=16):
         u = (i+.35)/F; D, f, n1, n2, r, R = estallido(u, Xg, Yg, Z, 1); T = np.clip(1.42-u*1.75+.26*n1+.2*n2+(.42-r/R)*.8, 0, 1); cie, so = luces(D, 15/m*2.2); hum = lin('#3a302a')*.5*cie[..., None]+lin('#8c7a68')*1.05*so[..., None]; bri = ss(.05, .4, T)[..., None]
         C = hum*(1-bri)*(1-.35*(1-u))+calor(T)*(1.15+1.6*T[..., None])*bri; rgb, al = funde(D, C, 26/m*2.2); al = al*(1-ss(.72, 1, u)); rgb = rgb*(1-ss(.72, 1, u)); hoja.paste(foto(1-np.exp(-1.35*rgb), al), ((i % 4)*n, (i//4)*n))
     return hoja
-def energia(n=128, m=44, F=16):   # arriba 4×4 del cuerpo en gris; abajo 4×4 del núcleo
+def energia(n=128, m=56, F=16):   # arriba 4×4 del cuerpo en gris, con sombra de verdad y comido por hebras; abajo 4×4 del núcleo
     hoja = Image.new('RGBA', (n*4, n*8)); Yg, Xg, Z = malla(n, m)
     for i in range(F):
-        u = (i+.35)/F; D, f, n1, n2, r, R = estallido(u, Xg, Yg, Z, 4); hilo = np.exp(-(n2/.3)**2)*.6+np.exp(-(n1/.16)**2)*.6; D = D*(.10+1.5*hilo)*(1-.35*u); cie, so = luces(D, 7/m*2.2); L = (.42+.5*so+.25*hilo)[..., None]*np.ones(3); q = 1-ss(.5, 1, u); rgb, al = funde(D, L, 15/m*2.2); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
-        c = np.clip(1.3-u*2.1+.3*n1-(r/R)*.95, 0, 1)*D+hilo*D*np.clip(.9-u*1.1, 0, 1)*.7; a = 1-np.exp(-c.sum(2)*6/m*2.2); hoja.paste(foto(np.ones((n, n, 3))*a[..., None], a), ((i % 4)*n, n*4+(i//4)*n))
+        u = (i+.35)/F; D, f, n1, n2, r, R = estallido(u, Xg, Yg, Z, 4); hilo = np.exp(-(n2/.3)**2)*.6+np.exp(-(n1/.16)**2)*.6; n3 = toma(A, Xg*2.1+.7, Yg*2.1+.2, Z*2.1-u*.25)
+        roe = .55*n1+.45*n2+.55*n3+.5*hilo-(1-r/R)*.25; cor = -1.5+2.8*ss(.0, .7, u); D = D*(.12+1.6*hilo)*ss(cor-.3, cor+.3, roe)   # el hueco avanza por donde hay menos hebra: se rompe en jirones, no se apaga de golpe
+        cie, so = luces(D, 13/m*2.2); L = (.02+.10*cie+1.05*so**1.5+.25*hilo*(1-u))[..., None]*np.ones(3); q = 1-ss(.7, 1, u); rgb, al = funde(D, L, 11/m*2.2); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
+        c = np.clip(1.3-u*2.1+.3*n1-(r/R)*.95, 0, 1)*D+hilo*D*np.clip(.9-u*1.1, 0, 1)*.7; a = 1-np.exp(-c.sum(2)*7/m*2.2); hoja.paste(foto(np.ones((n, n, 3))*a[..., None], a), ((i % 4)*n, n*4+(i//4)*n))
     return hoja
 def humo(n=128, m=44, F=8):   # bocanada clara; el juego la tiñe multiplicando
     hoja = Image.new('RGBA', (n*4, n*2)); Yg, Xg, Z = malla(n, m)
