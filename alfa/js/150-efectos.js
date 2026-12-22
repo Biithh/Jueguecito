@@ -138,7 +138,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -308,4 +308,28 @@ function efInfierno(g, x, y, R, t, al, sd) {   // boca del infierno: suelo carbo
   const n = low ? 8 : 18; for (let i = 0; i < n; i++) { const a = i * TAU / n + 0.2 * Math.sin(t + i), d = R * 0.97; efLengua(g, 'fuego', x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.24 + 0.14 * srnd(i, 3113)), a, t * 1.2 + i * 0.31, al * 0.9, i % 2); }
   g.globalCompositeOperation = 'lighter'; for (let i = 0; i < (low ? 5 : 14); i++) { const u = (t * (0.5 + 0.5 * srnd(i, 3114)) + srnd(i, 3115)) % 1, a = srnd(i, 3116) * TAU + u, d = R * (0.2 + 0.95 * u), s = 2.6 * (1 - u) + 0.8; g.globalAlpha = al * (1 - u); g.drawImage(cdSoft('255,170,60'), x + Math.cos(a) * d - s * 2, y + Math.sin(a) * d - s * 2 - u * 14, s * 4, s * 4); }
   g.restore();
+}
+function efYoyo(g, x, y, r, t, hx, hy, al) {   // yoyó de acero modelado en Blender: sombra, hilo tenso, giro con rastro y destello del canto
+  const im = artGet('fx-yoyo'), d = Math.hypot(x - hx, y - hy); g.save(); g.globalAlpha = al * 0.35; g.fillStyle = '#0a0f1c'; g.beginPath(); g.ellipse(x + r * 0.3, y + r * 0.6, r, r * 0.9, 0, 0, TAU); g.fill();
+  if (d > r) { const mx = (x + hx) / 2 - (y - hy) * 0.06, my = (y + hy) / 2 + (x - hx) * 0.06; g.lineCap = 'round'; for (const [w, c, o] of [[2.6, '#0a0f1c', 0.25], [1.7, '#8fa3c4', 0.9], [0.8, '#ffffff', 1]]) { g.globalAlpha = al * o; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(mx, my, x, y); g.stroke(); } }
+  g.translate(x, y); if (!im) { g.globalAlpha = al; g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore(); return; }
+  const s = r * 1.09; for (const [q, o] of OPT.fx === 'bajo' ? [[0, 1]] : [[0, 1], [0.35, 0.45], [0.7, 0.25]]) { g.save(); g.rotate(t * 22 - q); g.globalAlpha = al * o; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.75; g.drawImage(cdSoft('220,235,255'), -r * 0.95, -r * 0.95, r, r); g.restore();
+}
+let efPor = null; function efPortal(g, x, y, R, t, giro, big) {   // portal líquido: labio espeso que tiembla, remolino que gira por dentro a dos velocidades y centro de luz
+  const im = artGet('fx-portal'); if (!im) return false; const low = OPT.fx === 'bajo';
+  if (!efPor) { efPor = document.createElement('canvas'); efPor.width = efPor.height = 384; const e = efPor.getContext('2d'); e.drawImage(im, 0, 0, 384, 384); const G = e.createRadialGradient(192, 192, 0, 192, 192, 192); G.addColorStop(0.6, '#000'); G.addColorStop(0.72, 'rgba(0,0,0,0)'); e.globalCompositeOperation = 'destination-in'; e.fillStyle = G; e.fillRect(0, 0, 384, 384); }
+  const s = R / 0.86, a = 1 + 0.022 * Math.sin(t * 5), b = 1 + 0.022 * Math.cos(t * 4.3), al = g.globalAlpha = 1; g.save();
+  g.globalAlpha = 0.4; g.fillStyle = '#06210a'; g.beginPath(); g.ellipse(x + 5, y + 8, R * 1.04, R * 1.02, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.08 * Math.sin(t * 6); g.drawImage(cdSoft('130,255,60'), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6); g.globalCompositeOperation = 'source-over';
+  g.translate(x, y); g.globalAlpha = al; g.save(); g.scale(a, b); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
+  const v = s * 0.98; g.save(); g.rotate(giro); g.drawImage(efPor, -v, -v, v * 2, v * 2); g.restore(); if (!low) { const w = s * 0.62; g.save(); g.rotate(giro * 1.7 + 1); g.globalAlpha = 0.6; g.drawImage(efPor, -w, -w, w * 2, w * 2); g.restore(); }
+  g.globalCompositeOperation = 'lighter'; const q = R * (0.5 + 0.06 * Math.sin(t * 9)); g.globalAlpha = 0.9; g.drawImage(cdSoft('240,255,190'), -q, -q, q * 2, q * 2);
+  if (!low) for (let i = 0; i < (big ? 22 : 11); i++) { const u = (t * (0.45 + 0.4 * srnd(i, 3121)) + srnd(i, 3122)) % 1, c = srnd(i, 3123) * TAU + giro * 0.5 + u * 3, d = R * 0.9 * (1 - u), z = 3.4 * (1 - u) + 1; g.globalAlpha = Math.min(1, u * 5); g.drawImage(cdSoft('225,255,150'), Math.cos(c) * d - z * 1.6, Math.sin(c) * d - z * 1.6, z * 3.2, z * 3.2); }
+  g.restore(); return true;
+}
+const efCg = new Map(); function efCasco(g, x, y, s, o, al) {   // cascote que salta: si es de tierra o piedra, el canto modelado; si es de color, una esquirla con dos caras y brillo
+  let gris = efCg.get(o.col); if (gris === undefined) { const c = efRGB(o.col).split(',').map(Number); gris = Math.max(...c) - Math.min(...c) < 46; efCg.set(o.col, gris); if (efCg.size > 200) efCg.clear(); }
+  const k = Math.floor(o.w * 97 + o.h * 31); if (gris) { if (!artGet(EF_TZ)) return false; g.globalAlpha = al; efTrozo(g, [198, 271, 340, 478][k & 3], 320, 62, x, y, s / 18, o.rot); return true; }
+  g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = al; const a = s * (1 + 0.3 * srnd(k, 3141)), b = s * 0.62; g.fillStyle = o.col; g.beginPath(); g.moveTo(-a, -b * 0.3); g.lineTo(-a * 0.2, -b); g.lineTo(a, -b * 0.35); g.lineTo(a * 0.55, b); g.lineTo(-a * 0.6, b * 0.7); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.38)'; g.beginPath(); g.moveTo(-a, -b * 0.3); g.lineTo(a * 0.1, b * 0.05); g.lineTo(a * 0.55, b); g.lineTo(-a * 0.6, b * 0.7); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(-a * 0.2, -b); g.lineTo(a, -b * 0.35); g.lineTo(a * 0.1, b * 0.05); g.closePath(); g.fill(); g.restore(); return true;
 }

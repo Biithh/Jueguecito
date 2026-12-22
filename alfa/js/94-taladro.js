@@ -158,8 +158,8 @@ function drawTlGround(cx, cy) {
   for (const o of RFX) {
     if (o.k !== 'tlgroove') continue;   // surco del taladro en el suelo, con el borde verde que se apaga
     const f = o.t / o.life; g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a);
-    g.globalAlpha = 0.6 * (1 - f); g.fillStyle = '#0c0a09'; g.fillRect(-o.len / 2, -o.w / 2, o.len, o.w);
-    g.globalAlpha = 0.5 * (1 - f) * (1 - f); g.fillStyle = `rgb(${TL_G})`; g.fillRect(-o.len / 2, -o.w / 2 - 1.5, o.len, 1.5); g.fillRect(-o.len / 2, o.w / 2, o.len, 1.5);
+    if (!o._z) { o._z = []; for (let i = 0; i <= 6; i++) o._z.push([(i / 6 - 0.5) * o.len * 1.9, (srnd(Math.round(o.x + o.y) + i, 3131) - 0.5) * o.w * 0.8]); }
+    efFisura(g, o._z, o.w * 1.9, Math.min(1, (1 - f) * 2) * 0.9, Math.round(o.x), TL_G, 0.75 * (1 - f) * (1 - f));   // zanja abierta con la energía verde apagándose dentro
     g.restore();
   }
   for (const Q of players) {   // aura del poder espiral bajo los pies (crece con el poder)

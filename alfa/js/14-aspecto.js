@@ -1456,9 +1456,7 @@ function drawWeapFx(fx, s, x, y, f) {
     ctx.globalAlpha = Math.min(1, (1 - f) * 2.5); const ext = Math.sin(Math.min(1, f * 1.4) * Math.PI);
     for (const off of [-0.2, 0.2]) {
       const a = cur + off, r = R * (0.35 + 0.65 * ext), yx = x + Math.cos(a) * r, yy = y + Math.sin(a) * r;
-      ctx.strokeStyle = 'rgba(226,232,240,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(yx, yy); ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; circle(yx, yy, 7); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.translate(yx, yy); ctx.rotate(f * 40); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke(); ctx.restore();
+      efYoyo(ctx, yx, yy, 10, f * 1.3 + off, x, y, ctx.globalAlpha);
       ctx.globalAlpha *= 0.35; arcPath(r, 6, '#cbd5e1', a - 0.5 * fl, a); ctx.globalAlpha = Math.min(1, (1 - f) * 2.5);
     }
     return true;
@@ -2111,11 +2109,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'sawblade': drawMsBlade(b, x, y); break;   // 72-motosierra.js
     case 'yoyo': {   // yoyó con su hilo hasta la mano
-      if (P) { ctx.strokeStyle = 'rgba(226,232,240,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x) + Math.cos(P.angle + (b.side || 1) * 1.2) * 12, P.y - (b.y - y) + Math.sin(P.angle + (b.side || 1) * 1.2) * 12); ctx.lineTo(x, y); ctx.stroke(); }
-      ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 30);
-      ctx.fillStyle = '#64748b'; circle(0, 0, b.r); ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-b.r, -1.5, b.r * 2, 3); ctx.fillStyle = '#1e3a8a'; circle(0, 0, 3); ctx.fill();
-      ctx.restore(); break;
+      efYoyo(ctx, x, y, b.r * 1.3, game.t, P ? P.x - (b.x - x) + Math.cos(P.angle + (b.side || 1) * 1.2) * 12 : x, P ? P.y - (b.y - y) + Math.sin(P.angle + (b.side || 1) * 1.2) * 12 : y, 1); break;
     }
     case 'bottle': {   // botella de cristal verde girando
       if (P && P.c.id === 'gunter') { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 3, y + 10, 8, 3, 0, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(rkGlowSpr('134,239,172'), x - 16, y - 16, 32, 32); ctx.restore(); }
@@ -2662,8 +2656,7 @@ function drawPlayerUnder(cx, cy) {
 function drawPlayerOver(cx, cy) {
   if (P.orbitYo && !P.dead) for (let k = 0; k < 2; k++) {   // yoyós en órbita
     const a = P.orbitYo.ang + k * Math.PI, x = P.x - cx + Math.cos(a) * 85, y = P.y - cy + Math.sin(a) * 85;
-    ctx.strokeStyle = 'rgba(226,232,240,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(x, y); ctx.stroke();
-    ctx.fillStyle = '#64748b'; circle(x, y, 10); ctx.fill(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
+    efYoyo(ctx, x, y, 13, game.t + k, P.x - cx, P.y - cy, 1);
   }
   if ((P.inhale || P.feast > 0) && !P.dead) {   // viento que entra en la boca
     const x = P.x - cx, y = P.y - cy, R = P.feast > 0 ? 260 : 200;

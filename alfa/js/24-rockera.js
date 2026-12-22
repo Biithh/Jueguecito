@@ -116,6 +116,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
     } else if (o.k === 'smoke') {
       g.globalAlpha = 0.85 * (1 - f); const r = o.r * (0.6 + f * 0.9); g.drawImage(rkSmokeSpr(), x - r, y - o.z - r, r * 2, r * 2);
     } else if (o.k === 'chunk') {
+      if (efCasco(g, x, y - o.z, (o.w + o.h) * 0.62, o, Math.min(1, (1 - f) * 3))) continue;   // 150-efectos.js: piedra o metal con volumen
       g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.col; g.strokeStyle = '#05030a'; g.lineWidth = 1.2;
       g.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); g.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h); g.restore();
     } else if (o.k === 'conf') {

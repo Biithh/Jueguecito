@@ -182,6 +182,12 @@ def drusa(i):   # penacho de cristales de hielo que sale hacia +x: agujas grande
     for q in range(13):
         u = (q-6)/6; g = u*.62+RNG.uniform(-.07, .07); L = (205-120*abs(u)**1.1)*RNG.uniform(.8, 1.08); r = (22-10*abs(u))*RNG.uniform(.75, 1.1); B(ice()).add(tr(aguja(L, r, 6, RNG.uniform(.22, .42)), -100+RNG.uniform(-4, 14), u*20, 6+RNG.uniform(0, 14), rot=g+math.pi/2, tilt=('X', RNG.uniform(1.18, 1.42))), jit(C[(q*2+i) % 5], .05))
     [B(ice()).add(tr(aguja(RNG.uniform(22, 46), RNG.uniform(6, 10)), -92+RNG.uniform(-12, 40), RNG.uniform(-34, 34), 14, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.2, .9))), pick(['#e4f8ff', '#b8e6fb', '#7cc6f2'], .04)) for _ in range(12)]
+def yoyo():   # yoyó de acero torneado: ranuras concéntricas, corona azul esmaltada, ocho muescas y buje
+    B(acero(), True).add(tr(lathe([(0, 20), (22, 20), (24, 17), (28, 17), (30, 21), (60, 27), (63, 22), (67, 22), (70, 28), (98, 24), (108, 14), (110, 4), (106, 0)], 96), 0, 0, 0), '#c9d3e4')
+    slab(circle(0, 0, 64, 64).difference(circle(0, 0, 32, 48)), 20, 27.5, '#2f57c8', mat('laca', .16, noise=.05, coat=1), 2)
+    for k in range(8): a = k*TAU/8; B(acero(), True).add(tr(cyl(6.5, 5, 24, 1.5), math.cos(a)*85, math.sin(a)*85, 24), '#7d8aa3')
+    for k in range(3): slab(shapely.affinity.rotate(Polygon([(34, -7), (60, -13), (60, 13), (34, 7)]), k*120, origin=(0, 0)), 26, 30, '#f2f6ff', acero(), 1.5)
+    B(gold(), True).add(tr(cyl(17, 16, 6, 3), 0, 0, 14), '#ffd36a'); E(0, 0, 30, 7, 7, 4, '#8a5a18', acero(), n=24)
 def bulbo():   # cápsula voladora con forma de bulbo: gajos dorados con costillas, tres patas con zapata, ojos de buey encendidos y collar de hojas
     for k in range(3): a = k*TAU/3+.5; T([(math.cos(a)*50, math.sin(a)*50, 40), (math.cos(a)*92, math.sin(a)*92, 34), (math.cos(a)*108, math.sin(a)*108, 6)], 5, '#6b6f7c', acero(), n=12); B(gloss(), True).add(tr(cyl(14, 7, 24, 3), math.cos(a)*108, math.sin(a)*108, 0), '#c8402c')
     for k in range(12): a = k*TAU/12; c = '#f2a526' if k % 2 else '#fbbf45'; T([(math.cos(a)*q*82*1.0, math.sin(a)*q*82, 30+92*math.sqrt(max(0, 1-q*q))) for q in np.linspace(.12, 1, 14)], 12, c, gloss(), 23, 18)
@@ -198,6 +204,7 @@ if __name__ == '__main__':
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp
+    elif hoja == 'yoyo': grupo(yoyo, 120, 120); shoot(sys.argv[1], 0, 0, 240, 240, esc, 40, alpha=True, expo=-.35, look='Medium High Contrast')   # fx-yoyo.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp

@@ -115,6 +115,12 @@ def aro(n=560, F=4):   # aro de fuego: base encendida y lenguas peinadas hacia f
         alto = np.clip(.56+.30*N1+.10*N2, .16, 1.0); q = np.where(u > 0, u/alto, -u/.30); den = 1-q+.34*N2*np.clip(q, 0, 1)+.20*N3*np.clip(q*1.3, 0, 1); den = np.clip(den, 0, 1.2)*(1-ss(.93, .995, r)); T = np.clip(den*(.92+.14*N3), 0, 1.1)
         al = ss(.05, .42, den); col = calor(np.clip(.16+.86*T**1.05, 0, 1)); hoja.paste(foto(col*al[..., None], al*np.clip(.35+T, 0, 1)).resize((384, 384), Image.LANCZOS), ((i % 2)*384, (i//2)*384))
     return hoja
+def portal(n=640):   # remolino espeso: brazos en relieve que caen hacia un centro de luz y labio de gotas gruesas. Radio del labio = 0,82 de la mitad
+    X, Y, _, _ = plano(n, .3, .5, .2); r = np.hypot(X, Y)+1e-4; th = np.arctan2(Y, X); lr = np.log(r+.07); tw = th+lr*2.6; C, S = np.cos(tw), np.sin(tw); w1 = toma(A, C*.22+lr*.10, S*.22+.3, lr*.16+.4); w2 = toma(B_, C*.40+.7, S*.40+lr*.2, lr*.3)
+    brazo = np.sin(tw*4+w1*1.1)*.5+.5; h = brazo**1.4*.95+.20*w1+.09*w2; h = h*np.clip(r/.32, .15, 1)-.55*(1-ss(0, .75, r))
+    e = .82+.030*np.sin(th*5+1)+.022*np.sin(th*9+2)+.016*np.sin(th*14+4)+.012*w1; d = (r-e)/.085; lab = np.sqrt(np.clip(1-d*d, 0, 1)); al = 1-ss(.88, 1.0, d); h = np.where(np.abs(d) < 1, np.maximum(h*.6, lab*1.15), h)
+    gy, gx = np.gradient(np.clip(h, -1.5, 2.2), 2/n); lz = np.clip(.52+(gx+gy)*.05, 0, 1.25); v = np.clip(.14+.46*h+.42*(lz-.5)+.62*(1-ss(.0, .42, r)), 0, 1); pal = [lin(c_) for c_ in ('#0d2a08', '#256414', '#4fae1c', '#9fe834', '#e9ffa0', '#ffffff')]; col = np.stack([np.interp(v*5, range(6), [p_[k] for p_ in pal]) for k in range(3)], -1)
+    bri = (ss(.93, 1.12, lz)*.8)[..., None]; col = col*(1-bri)+lin('#fbffe0')*bri; return foto(col*al[..., None], al).resize((512, 512), Image.LANCZOS)
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

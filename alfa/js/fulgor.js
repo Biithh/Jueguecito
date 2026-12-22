@@ -1119,12 +1119,12 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
          if(drift<1)ctx.setLineDash([max(.001,drift*len),20]);
          const g=ink2(central,c),gd=dark?ink2(central,edge):g,gw=ink2(central,white);
          ctx.globalCompositeOperation='source-over';
-         const TX=closed&&!basic&&!few?lengua(paths[p],dark?'#3a2560':palido(c),!dark,central,Math.floor(game.t*11+i*1.7+p)%3):null;
+         const TX=closed&&!basic&&!few?lengua(paths[p],dark?'#3a2560':palido(c),!dark&&palido(c)===c,central,Math.floor(game.t*11+i*1.7+p)%3):null;
          if(closed&&!TX){ctx.globalAlpha=alpha*(dark?.7:.55);ctx.fillStyle=g;ctx.fill(line)}
          ctx.globalCompositeOperation='lighter';
          if(TX){   // lengua de plasma con la silueta de la técnica: respira y no tiene bordes duros
            const [im,X,Y,Q,R]=TX,z=1+.05*sin(game.t*13+i*2);ctx.globalAlpha=alpha*.86;ctx.globalCompositeOperation='source-over';ctx.drawImage(im,X*z,Y*z,Q*z,R*z);   // cuerpo con su color: sumando luz se quemaba a blanco sobre suelo claro
-           ctx.globalCompositeOperation='lighter';if(!dark){ctx.globalAlpha=alpha*.3;ctx.drawImage(im,X*z,Y*z,Q*z,R*z)}ctx.globalAlpha=alpha*.12;ctx.drawImage(im,X*1.12*z,Y*1.12*z,Q*1.12*z,R*1.12*z);
+           ctx.globalCompositeOperation='lighter';if(!dark){ctx.globalAlpha=alpha*(palido(c)===c?.3:.08);ctx.drawImage(im,X*z,Y*z,Q*z,R*z)}ctx.globalAlpha=alpha*.12;ctx.drawImage(im,X*1.12*z,Y*1.12*z,Q*1.12*z,R*1.12*z);
            star(xx,yy,.05/w,edge,alpha*.6,angle+t*2);continue
          }
          if(!closed&&!basic){   // trazos abiertos: un cometa de luz que recorre el camino y se apaga, no un garabato quieto

@@ -18,6 +18,7 @@ function drawRickPortal(z, x, y) {
   if (R < 1) return;
   const spin = t * (big ? 2.2 : 3.5) + (1 - shut) * 8;
   if (big) ckDimFx(z, x, y, R);
+  if (efPortal(g, x, y, R, t, spin, big)) { if (Math.random() < (big ? 0.5 : 0.25)) { const a = Math.random() * TAU; ckDrops(z.x + Math.cos(a) * R, z.y + Math.sin(a) * R, 1, a, 0.3, 90); } return; }   // 150-efectos.js; lo de abajo, solo mientras carga la hoja
   // sombra y halo en el suelo
   g.globalAlpha = 0.45; g.fillStyle = '#052e16'; ckBlob(g, x + 4, y + 6, R * 1.08, t, 32, 0.04); g.fill();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(CK_G), x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8); g.globalCompositeOperation = 'source-over';
