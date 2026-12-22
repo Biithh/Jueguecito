@@ -379,7 +379,7 @@ function pushOutSolids(o) {
 function genProps() {
   setWorldSize();
   props = []; mapWalls = []; mapRooms = null; mapDoors = []; baseWalls = [];
-  if (ftOn()) { ftGen(); return; }   // mapa modelado en 3D: las colisiones vienen con la foto (146-fotos.js)
+  if (ftOn() && !FT[curBiome].azar) { ftGen(); return; }   // mapa modelado en 3D: las colisiones vienen con la foto (146-fotos.js)
   const BB = BIOMES[curBiome] || BIOMES.bosque;
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
@@ -392,6 +392,7 @@ function genProps() {
   if (BB.ooo) genOoo();
   if (BB.sanctum) genSanctum();
   if (BB.claro) genClaro();
+  if (ftOn()) { ftGen(); return; }   // muros al azar con piezas modeladas (149-muros.js)
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') for (const [x, y, w, h] of cdWalls()) mapWalls.push({ x, y, w, h, inv: true });   // murallas, setos, casas y muebles de la base (la foto ya los pinta)
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
@@ -1183,6 +1184,7 @@ function drawBackroomsLights(cx, cy) {
 }
 function drawMapWalls(cx, cy) {
   if (!mapWalls.length) return;
+  if (ftOn() && FT[curBiome].muros) { FT[curBiome].muros(ctx, cx, cy); return; }
   const maze = curBiome === 'laberinto', ship = curBiome === 'nave';
   for (const w of mapWalls) {
     const x = w.x - cx, y = w.y - cy, mg = w.lm ? 440 : 0;   // los monumentos se dibujan más altos que su base

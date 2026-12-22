@@ -9,7 +9,7 @@
 const FT = {};   // por mapa: { bg, copa: {tipo: [hoja, celdas]}, ground(g, t, low), air(g, t, low), pieces: [...] }
 const ftOn = k => { k = k || curBiome; return !!(FT[k] && FT_DATA[k]); };
 const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   // nombre de su foto: la agencia tiene una por época (147-epocas.js)
-const ftArt = k => { k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
+const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
 let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
   const D = FT_DATA[curBiome], F = FT[curBiome]; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
@@ -19,7 +19,7 @@ function ftGen() {   // lo que choca: igual en todos los jugadores, así que al 
 function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); } }
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
-  const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';
+  const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = F.sinfoto ? null : artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';
   if (ftLast !== ftNom()) { ftLast = ftNom(); ftIn = big ? 1 : 0; } ftIn = big ? Math.min(1, ftIn + 0.05) : 0;
   const C = FT_DATA[curBiome].caja || [0, 0, WORLD.w, WORLD.h], put = im => { const K = im.naturalWidth / (C[2] - C[0]), x0 = Math.max(C[0], cx), y0 = Math.max(C[1], cy), x1 = Math.min(C[2], cx + VW), y1 = Math.min(C[3], cy + VH); if (x1 > x0 && y1 > y0) g.drawImage(im, (x0 - C[0]) * K, (y0 - C[1]) * K, (x1 - x0) * K, (y1 - y0) * K, x0 - cx, y0 - cy, x1 - x0, y1 - y0); };   // `caja`: la foto solo cubre un trozo del mundo
   if (F.bajo) { F.bajo(g, cx, cy, t, low); if (sm && (!big || ftIn < 1)) put(sm); }   // mapas con foto transparente: algo se mueve por debajo
@@ -667,6 +667,10 @@ function jpValla(g, w, x, y) {   // la valla de la foto cobra vida: con corrient
       for (const [x, y, q] of D.blo) props.push({ kind: q ? 'qblock' : 'brick', x, y, v: 0, s: 1, solid: 19 });
     },
     ground(g, t, low) {
+      if (cdSee(1600, 500, 130)) { g.save(); g.lineCap = 'round';   // fuente de las tres copas: cuatro peces que escupen y cortinas que caen de copa en copa
+        for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a), P = u => { const r = 50 - u * 26; return [1600 + c * r, 500 + s * r - Math.sin(u * Math.PI) * 26]; }; for (let i = 0; i < 9; i++) { const u = (t * 1.3 + i / 9) % 1, [x, y] = P(u), [X, Y] = P(Math.min(1, u + 0.1)); g.globalAlpha = 0.85 - u * 0.3; g.strokeStyle = i % 2 ? '#ffffff' : '#bdf2ff'; g.lineWidth = 3.4 - u * 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); } }
+        for (const [R, n, L] of [[14, 9, 9], [29, 14, 11], [47, 20, 13]]) for (let i = 0; i < (low ? n >> 1 : n); i++) { const a = i * TAU / n + R, u = (t * 1.5 + srnd(i, R + 700)) % 1, r = R + u * L, c = Math.cos(a), s = Math.sin(a); g.globalAlpha = 0.75 * (1 - u); g.strokeStyle = '#eafcff'; g.lineWidth = 2; g.beginPath(); g.moveTo(1600 + c * r, 500 + s * r); g.lineTo(1600 + c * (r + 4), 500 + s * (r + 4)); g.stroke(); }
+        for (let i = 0; i < 5; i++) { const u = (t * 0.55 + i / 5) % 1; g.globalAlpha = 0.4 * (1 - u); g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.arc(1600, 500, 58 + u * 13, 0, TAU); g.stroke(); } g.restore(); g.globalAlpha = 1; }
       const dt = clamp(t - K.t, 0, 0.1); K.t = t;
       if (!K.d) { pista(0); const T = K.L[K.L.length - 1]; K.d = [0, 1, 2, 3].map(i => i * T / 4 + (i & 1) * 90); }   // salen repartidos por el circuito
       const TV = K.L[K.L.length - 1]; for (let i = 0; i < 4; i++) { const [x, y, a] = kart(i, t), fx = x + Math.cos(a) * 70, fy = y + Math.sin(a) * 70, cerca = players.some(P => P.hp > 0 && Math.hypot(P.x - fx, P.y - fy) < 62); let hueco = TV; for (let j = 0; j < 4; j++) if (j !== i) hueco = Math.min(hueco, (((K.d[j] - K.d[i]) % TV) + TV) % TV); const obj = cerca ? 0 : (215 + 24 * Math.sin(t * 0.31 + i * 1.7)) * clamp((hueco - 100) / 260, 0, 1.25); K.v[i] += (obj - K.v[i]) * Math.min(1, dt * (cerca ? 6 : 1.8)); K.d[i] += K.v[i] * dt; }   // frenan si hay alguien delante y guardan distancia con el de delante
