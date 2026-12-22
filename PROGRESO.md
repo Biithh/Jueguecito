@@ -20,6 +20,14 @@ Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` 
 - **Comprobado**: los 138 personajes y sus skins con ataque, habilidad, C y ulti sin errores; jefes en partida; online anfitrión + invitado; efectos en «bajo»; pantalla de móvil simulada.
 - **Sin comprobar**: rendimiento en un ordenador con tarjeta gráfica y en un móvil de verdad (medido solo en un navegador sin gráfica).
 
+## Alfa · Mapas y base en 3D (22-12-2026, pedido por AdrianJM)
+Base y mapas modelados en Blender y fotografiados desde arriba (`alfa/arte/`, `alfa/img/arte/`, `js/145` a `149`; ver `CLAUDE.md`). Un agente evaluador los puntúa y se corrigen hasta que pasan.
+- **Con foto definitiva**: base, Tierra de Ooo, Sanctum, camping, y las épocas oficina, prehistoria, vikinga y medieval de la Agencia. Notas del evaluador: base 9,5; Sanctum 9,0; Ooo 8,7; camping 8,5 (antes de la foto definitiva).
+- **Jugables con foto de borrador**, a falta de la definitiva: Reino Champiñón, escuela de magia, estación espacial, carguero, Shibuya, supermercado, barco, tren, Namek, Jurásico y las otras épocas.
+- **En camino**: El Claro y el laberinto amarillo (muros al azar por piezas), cubos, Coliseo, ciudad, bosque, nieve, desierto, cementerio, cristal y pantano.
+- **Después**: habilidades, animaciones y personajes al mismo nivel.
+- **Sin comprobar**: tarjeta gráfica y móvil de verdad; varios jugadores con las puertas de época.
+
 ## Beta · Kits nuevos del Elenco (16-12-2026)
 - Pedido: «cámbiales las habilidades, básicos y mejoras a cosas que sean más referencias… haz como si no tuvieran nada». Se rehacen los 112 desde cero con técnicas de su serie y una mecánica propia cada uno (barra, forma, marcas, contador…). Motor `beta/js/kits.js` (`KT`).
 - [x] Anime (36) — `kits-anime.js`. Ejemplos: Gohan (Ira → forma Bestia, Masenko, Makankosappo), Freezer (sube de forma con las bajas hasta Golden), Kakashi (la C copia la última técnica), Itachi (marcas de cuervo que revienta el Tsukuyomi), Nobara (clavos + Resonancia), Zenitsu (dormido carga truenos para el Hekireki), All Might (el Poder se gasta solo), Saitama (Puñetazo serio), Jin-Woo (almas → «¡Levántate!»), Gon (Jajanken piedra/papel/tijera).

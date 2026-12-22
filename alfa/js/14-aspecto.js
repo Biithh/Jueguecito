@@ -2428,22 +2428,10 @@ function render() {
     ctx.fillStyle = '#7c2d12'; circle(x, y, 26 + 20 * f); ctx.fill();
     ctx.fillStyle = '#f97316'; circle(x - 6, y - 6, 12 + 8 * f); ctx.fill();
   }
+  efBooms(ctx, cx, cy);
   // partículas y ondas con brillo (mezcla aditiva)
   ctx.globalCompositeOperation = 'lighter';
-  for (const p of particles) {
-    const f = 1 - p.t / p.life;
-    ctx.globalAlpha = Math.max(0, f);
-    ctx.fillStyle = p.color;
-    const s = p.size * (0.6 + 0.4 * f);
-    if (s > 5) { circle(p.x - cx, p.y - cy, s / 2); ctx.fill(); } else ctx.fillRect(p.x - cx - s / 2, p.y - cy - s / 2, s, s);
-  }
-  for (const r of rings) {
-    const f = Math.max(0, 1 - r.t / r.life);
-    ctx.globalAlpha = f;
-    ctx.strokeStyle = r.color; ctx.lineWidth = 3 + 5 * f;
-    circle(r.x - cx, r.y - cy, r.r); ctx.stroke();
-    ctx.globalAlpha = f * 0.16; ctx.fillStyle = r.color; ctx.fill();
-  }
+  efChispas(ctx, cx, cy); efRings(ctx, cx, cy);   // chispas, ondas de choque y estallidos en volumen (150-efectos.js)
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
   for (const b of bolts) {

@@ -26,7 +26,7 @@ def muro(x0, y0, x1, y1, h, sd, hi=.02, dintel=True):   # muro enorme de hormig�
         t = RNG.uniform(10, L-10); s = RNG.choice([-1, 1]); p = (x0+t, (y1 if s > 0 else y0)) if hor else ((x1 if s > 0 else x0), y0+t); q = (p[0]+RNG.uniform(-14, 14), p[1]+s*RNG.uniform(14, 30)) if hor else (p[0]+s*RNG.uniform(14, 30), p[1]+RNG.uniform(-14, 14)); B(leaf(), True).add(tube(cur([(*p, h), (*((p[0]+q[0])/2, (p[1]+q[1])/2), h*.8), (*q, 2)]), 2, 6, 1), '#3a5a2c'); E = LineString([p, q]); Xs = [E.interpolate(v, normalized=True).coords[0] for v in np.linspace(0, 1, 7)]; h0 = M.hf; M.hf = lambda a, b: np.full(np.shape(a), h*.5); matas(*zip(*Xs), 8, HIE, None, 5); M.hf = h0
 # ---------------------------------------------------------------- pradera
 def pradera():
-    suelo(cf, 5); g = PRA.difference(TIE.buffer(3)); shapely.prepare(g); briznas(g, .11, ('#3c7030', '#6aa044', '#9cc060'), (5, 12)); X, Y = pts_in(g, 5200); k = fnoise(X, Y, .01, 31) > .28; matas(X[k], Y[k], 7, ['#5a9a48', '#7ab858'], ['#ffffff', '#ffe07a', '#f0a0c8', '#b0c8ff'], 5, 5)
+    terrain(C-G-22, C-G-22, C+G+22, C+G+22, 5, hf, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35), smooth=True); g = PRA.difference(TIE.buffer(3)); shapely.prepare(g); briznas(g, .11, ('#3c7030', '#6aa044', '#9cc060'), (5, 12)); X, Y = pts_in(g, 5200); k = fnoise(X, Y, .01, 31) > .28; matas(X[k], Y[k], 7, ['#5a9a48', '#7ab858'], ['#ffffff', '#ffe07a', '#f0a0c8', '#b0c8ff'], 5, 5)
     for _ in range(90):
         x, y = RNG.uniform(C-G+50, C+G-50), RNG.uniform(C-G+50, C+G-50); d = TIE.distance(Point(x, y)); d < 9 and rocas([(x, y, RNG.uniform(4, 9))], ['#a8a69a', '#8f8d84'], False)
 def murallas():
@@ -112,7 +112,7 @@ def losas(out):   # quince baldosas de 208×208 que casan entre sí, a escala 1 
             if RNG.random() < .42:
                 lado = RNG.randrange(4); u = RNG.uniform(.2, .8); A = [(u*w, 0), (w, u*d), (u*w, d), (0, u*d)][lado]; A = (x0+a+A[0], y0+b+A[1]); F = (x0+a+w*RNG.uniform(.3, .7), y0+b+d*RNG.uniform(.3, .7)); P_, g = raja(A, F); L = [g]
                 for t in (.35, .6): e = P_[int(len(P_)*t)]; an = RNG.uniform(0, TAU); L.append(raja(e, (e[0]+math.cos(an)*w*.24, e[1]+math.sin(an)*w*.24), 4)[1])
-                r = r.difference(unary_union(L))
+                [slab(q_, .7, 1.05, '#15191a', soil(), .02) for q_ in L]
             [B(horm()).add(prism(p, -10, RNG.uniform(-.7, .7), 1.2 if p.area > 4000 else .5), c) for p in polys(r) if p.area > 12]
         J = unary_union([sbox(x0+a, y0+b, x0+a+w, y0+b+d).exterior.buffer(4) for a, b, w, d in q]).intersection(sbox(x0+3, y0+3, x0+205, y0+205))
         if i in (3, 7, 11):   # charco: el hormigón mojado alrededor y un espejo de agua muy fina, por el que se transparentan las juntas

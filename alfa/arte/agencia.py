@@ -298,8 +298,8 @@ def fu_suelo():
             for p in polys(q): p.area > 60 and B(fu_panel()).add(prism(Polygon(p.exterior), -8, 0, 2), c)
             if RNG.random() < .3 and q.area > 5500 and not hue.intersects(q): x, y = i*80+40, j*80+40; [B(fu_panel()).add(tr(cbox(50, 5, 1.6, .5), x, y-18+k*12, 0), '#3a4656') for k in range(4)]
             elif RNG.random() < .16 and q.area > 5500: x, y = i*80+40, j*80+40; B(fu_panel()).add(prism(rrect(x-24, y-24, x+24, y+24, 8), 0, 2, 1), '#7a899c'); [B(metal(), True).add(tr(cyl(2.2, 3, 8, .5), x+a*18, y+b*18), '#a8b4c4') for a in (-1, 1) for b in (-1, 1)]
-    pool(can, -8, lava('plasma', 2.2, 1.5, crust='#0a5a86', hot='#16b4d8', core='#d8ffff'), 10); [curb(p.buffer(6, join_style=2), 6, -4, 7, ['#8a98ac', '#7a889c'], L=60, m=fu_panel()) for p in polys(can)]; poza(can.buffer(-4), 'gaseosa'); [linea([(0, y), (1600, y)], 4, '#ff5ac8', 3) for y in ()]
-    for r, c in ((262, '#28e0f0'), (520, '#ff4ab8')): [slab(sector(C, C, r, r+5, a, a+1.25, 30).difference(can.buffer(12)), 0, 1.5, c, glow(3.4), .2) for a in np.linspace(0, TAU, 5)[:-1]+.16]
+    pool(can, -5, lava('plasma', 1.5, 1.7, crust='#0a4a7a', hot='#18a8d8', core='#a8f4ff', mid='#0e78b0'), 10); [curb(p.buffer(6, join_style=2), 6, -4, 7, ['#8a98ac', '#7a889c'], L=60, m=fu_panel()) for p in polys(can)]; poza(can.buffer(-4), 'gaseosa'); [linea([(0, y), (1600, y)], 4, '#ff5ac8', 3) for y in ()]
+    for r, c in ((262, '#28e0f0'), (520, '#ff4ab8')): [slab(sector(C, C, r, r+5, a, a+1.25, 30).difference(can.buffer(12)), 0, 3, c, glow(3.4), .2) for a in np.linspace(0, TAU, 5)[:-1]+.16]
     pu = [(445, 300), (445, 560-90), (200, 585), (1155, 1300), (1155, 1130), (1400, 1015)]; M.PU = []
     for x, y in pu: v = abs(x-445) < 3 or abs(x-1155) < 3; w, d = (92, 96) if v else (96, 92); B(fu_panel()).add(tr(cbox(w, d, 6, 2), x, y, 0), '#8a98ac'); [B(glow(3)).add(tr(cbox(w if v else 4, 4 if v else d, 1.4, .3), x+(0 if v else s*(w/2-8)), y+(s*(d/2-8) if v else 0), 6), '#ffd24a') for s in (-1, 1)]; M.PU.append(sbox(x-w/2+8, y-d/2+8, x+w/2-8, y+d/2-8))
     P_ = unary_union(M.PU)

@@ -1652,9 +1652,11 @@ function drawGround(cx, cy) {
   }
   ctx.restore();
   // manchas de los enemigos caídos
+  efSuelo(ctx, cx, cy);
   for (const d of decals) {
     const x = d.x - cx, y = d.y - cy;
     if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
+    if (efMancha(ctx, d, x, y)) continue;
     ctx.globalAlpha = 0.45 * (1 - d.t / 30);
     ctx.fillStyle = d.color;
     ctx.beginPath(); ctx.ellipse(x, y, d.r, d.r * 0.65, d.rot, 0, TAU); ctx.fill();

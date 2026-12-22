@@ -14,12 +14,12 @@ function muSombras(g, L, dx, dy, col) {   // una sola mancha con la sombra de to
 const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x + w.w > cam.x - m && w.y + w.h > cam.y - m;
 { // --------------------------------------------------------------- El Claro
   const HOJA = 'claro-piezas', C = 2400, PO = 200; let nudos = null, nudosDe = null;
-  const RESTO = [[360, 520, 130, 80], [480, 520, 110, 90], [610, 530, 130, 110], [740, 540, 124, 124], [860, 540, 70, 70]];
+  const RESTO = [[370, 520, 100, 80], [472, 520, 70, 70], [604, 530, 156, 100], [740, 540, 116, 120], [860, 540, 70, 70]];
   const GEN = [[0, 26, [[2670, 2640], [2670, 2560], [2880, 2590], [2640, 2900]]], [3, 26, [[2160, 2300], [2260, 2250], [2340, 2380], [2050, 2420]]], [2, 34, [[2400, 1900], [2400, 2200], [2290, 2400], [1880, 2400]]], [5, 24, [[2480, 2640], [2560, 2470], [2620, 2400], [2880, 2390]]], [1, 24, [[2700, 2130], [2620, 2200], [2560, 2300]]], [7, 34, [[2130, 2190], [2200, 2240], [2260, 2170]]]];
   const fuera = (x, y) => Math.abs(x - C) > 660 || Math.abs(y - C) > 660;
   FT.claro = {
     bg: '#2e342c', azar: true,
-    bajo(g, cx, cy, t, low) { muSuelo(g, cx, cy, 'claro-losas', 208, (a, b) => a < 0.5 ? [0, 2, 5, 8, 10, 14][Math.floor(b * 6)] : Math.floor(b * 15)); },
+    bajo(g, cx, cy, t, low) { muSuelo(g, cx, cy, 'claro-losas', 208, (a, b) => a < 0.5 ? [0, 2, 5, 8, 10, 14][Math.floor(b * 6)] : Math.floor(b * 15)); g.save(); g.translate(-cx, -cy); muSombras(g, mapWalls.filter(w => w.stone && !w.gate && muVe(w, 90)), 24, 32, 'rgba(8,14,12,.44)'); g.restore(); },   // las sombras van antes que la foto: la de la muralla cae fuera
     ground(g, t, low) {
       for (let j = Math.floor(cam.y / PO); j * PO < cam.y + VH + 100; j++) for (let i = Math.floor(cam.x / PO); i * PO < cam.x + VW + 100; i++) {   // lo que dejaron otros corredores, siempre en el mismo sitio
         const h = srnd(i * 31 + j * 57, 2611); if (h > 0.17) continue; const x = (i + 0.36 + srnd(i, j + 2612) * 0.28) * PO, y = (j + 0.36 + srnd(j, i + 2613) * 0.28) * PO; if (!fuera(x, y)) continue; const k = Math.floor(srnd(i * 7 + j, 2614) * 5), R = RESTO[k]; g.globalAlpha = 0.4; g.drawImage(cdSoft('8,12,10'), x - R[2] * 0.42, y - R[3] * 0.32, R[2], R[3] * 0.9); g.globalAlpha = 1; ftPiece(g, HOJA, ...R, x, y, k === 4 ? 0.7 : 0.8, k === 4 ? 0 : (srnd(i + j, 2615) - 0.5) * 0.9);
@@ -32,7 +32,6 @@ const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x 
     muros(ctx2, cx, cy) {
       const g = ctx2, t = game.t; if (nudosDe !== baseWalls) { nudosDe = baseWalls; const M = new Map(); for (const w of baseWalls) if (w.stone && !w.big) { const h = w.w > w.h, n = Math.round((h ? w.w : w.h) / PO); for (let k = 0; k <= n; k++) { const x = w.x + 17 + (h ? k * PO : 0), y = w.y + 17 + (h ? 0 : k * PO); M.set(x + ',' + y, [x, y]); } } nudos = [...M.values()]; }
       g.save(); g.translate(-cx, -cy); const L = mapWalls.filter(w => w.stone && !w.big && !w.gate && muVe(w, 90)), G = game.gates || CLARO_GATES || [], gf = game.gateF || 0;
-      muSombras(g, L, 24, 32, 'rgba(8,14,12,.44)');
       for (const w of L) { const h = w.w > w.h, v = Math.floor(srnd(w.x * 3 + w.y * 7, 2651) * 8); if (h) ftPiece(g, HOJA, 30 + (v % 4) * 258 + 100, 40 + (v >> 2) * 96, 236, 92, w.x + w.w / 2, w.y + 17, 1); else ftPiece(g, HOJA, 45 + v * 92, 320, 88, 236, w.x + 17, w.y + w.h / 2, 1); }
       for (const [x, y] of nudos) if (cdSee(x, y, 40)) { const v = Math.floor(srnd(x + y * 3, 2652) * 4); ftPiece(g, HOJA, 800 + (v % 2) * 100, 260 + (v >> 1) * 110, 74, 74, x, y, 1); }
       if (gf > 0.01) for (const w of G) { if (!muVe(w, 90)) continue; const h = w.w > w.h, X = w.x + w.w / 2, Y = w.y + w.h / 2, o = (1 - gf) * 134, tr = gf < 0.99 ? Math.sin(t * 60) * 1.4 : 0; g.save(); g.beginPath(); g.rect(w.x - (h ? 0 : 6), w.y - (h ? 6 : 0), w.w + (h ? 0 : 44), w.h + (h ? 44 : 0)); g.clip(); for (const s of [-1, 1]) { const x = X + (h ? s * (65 + o) : tr), y = Y + (h ? tr : s * (65 + o)); g.fillStyle = 'rgba(6,10,8,.45)'; g.fillRect(x - (h ? 66 : 29) + 16, y - (h ? 29 : 66) + 20, h ? 132 : 58, h ? 58 : 132); ftPiece(g, HOJA, h ? 90 : 230, h ? 520 : 540, h ? 136 : 62, h ? 62 : 136, x, y, 1); } g.restore(); if (gf < 0.98) for (let k = 0; k < 3; k++) ftSmoke(g, X + (h ? (k - 1) * 90 : 0), Y + (h ? 0 : (k - 1) * 90), t, '190,184,168', 0.8, k * 0.3); }
