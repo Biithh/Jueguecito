@@ -1,5 +1,5 @@
 """Efectos de combate calculados en volumen (humo y fuego de verdad, vistos desde arriba): cada fotograma es un cubo de densidad y temperatura que se atraviesa con la luz del juego (arriba a la izquierda).
-python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 128) · fx-onda.webp (4×2 de 256) · fx-plasma (chorro), fx-bola, fx-tajo (cuerpo arriba y corazón debajo) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 salpicaduras)
+python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 128) · fx-onda.webp (4×2 de 256) · fx-plasma (chorro), fx-bola, fx-tajo (cuerpo arriba y corazón debajo) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 de 192, charcos salpicados)
 Solo numpy y Pillow; js/150-efectos.js los usa."""
 import sys, numpy as np
 from PIL import Image
@@ -53,13 +53,17 @@ def halo(n=128): g = np.linspace(-1, 1, n); r = np.hypot(*np.meshgrid(g, g)); a 
 def plano(n, z, e, sd): g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); return X, Y, toma(A, X*e+sd, Y*e+sd*.7, np.full_like(X, z)), toma(B_, X*e*2+sd*.3, Y*e*2+sd, np.full_like(X, z))
 def quemado(n=256):   # hollín con vetas hacia fuera y ascuas apagadas en el centro
     X, Y, a, b = plano(n, .3, .5, .2); r = np.hypot(X, Y); t = np.arctan2(Y, X); vet = toma(B_, np.cos(t)*1.1+.3, np.sin(t)*1.1+.6, r*.12); d = np.clip(1.05-r*(1.12+.22*vet)+.10*a, 0, 1); al = ss(0, .55, d)*np.clip(.74+.12*b+.2*d, 0, .92); c = lin('#0c0806')+(lin('#3a2a20')-lin('#0c0806'))*ss(.1, .9, .5+.4*b)[..., None]*.7; return foto(c*al[..., None], al)
-def mancha(n=128):   # cuatro salpicaduras brillantes; el juego las tiñe
+def mancha(n=256):   # cuatro charcos salpicados: gotas que se funden entre sí (campo de metabolas), canto redondeado y brillo; el juego los tiñe
     hoja = Image.new('RGBA', (n*2, n*2))
     for i in range(4):
-        X, Y, a, b = plano(n, .1+i*.21, .42, i*.37); rg = np.random.default_rng(40+i); f = .40*(1+.34*a+.12*b)-np.hypot(X, Y)
-        for _ in range(9): an, d, q = rg.uniform(0, 6.28), rg.uniform(.42, .84), rg.uniform(.02, .09); f = np.maximum(f, q-np.hypot(X-np.cos(an)*d, Y-np.sin(an)*d)*(1+.1*a))
-        al = ss(0, .035, f); h = ss(0, .16, f); gy, gx = np.gradient(h); luz_ = np.clip(.62-(gx+gy)*5, .25, 1.6); esp = ss(1.0, 1.5, luz_); c = np.clip(luz_*.75, 0, 1)+esp*.5; hoja.paste(foto(np.clip(c, 0, 1)[..., None]*np.ones(3)*al[..., None], al*.94), ((i % 2)*n, (i//2)*n))
-    return hoja
+        X, Y, a, b = plano(n, .1+i*.21, .42, i*.37); rg = np.random.default_rng(140+i); x0, y0 = X, Y; X = x0+.03*np.sin(y0*5+i*2)+.015*np.sin(y0*11+i); Y = y0+.03*np.sin(x0*5.5+i)+.015*np.sin(x0*10+i*3); F = (.43/np.maximum(np.hypot(X, Y), .02))**3.2
+        for k in range(9+i):   # brazos: rosario de gotas que mengua hacia fuera y acaba en gota gorda
+            an = (k+rg.uniform(-.3, .3))*6.283/(9+i); L = rg.uniform(.56, .84); g0 = rg.uniform(.075, .13)
+            for u in np.linspace(.35, 1, 7): d = L*u; q = g0*(1.15-u*.75) if u < 1 else g0*rg.uniform(.6, .95); F = F+(q/np.maximum(np.hypot(X-np.cos(an)*d, Y-np.sin(an)*d), .01))**3.2
+        for _ in range(9): an, d, q = rg.uniform(0, 6.28), rg.uniform(.7, .92), rg.uniform(.012, .035); F = F+(q/np.maximum(np.hypot(X-np.cos(an)*d, Y-np.sin(an)*d), .004))**3.2
+        f = 1-np.maximum(F, 1e-6)**(-1/3.2); al = ss(0, .035, f)*(1-ss(.93, .99, np.hypot(X, Y))); h = np.sqrt(1-(1-np.clip(f/.34, 0, 1))**2)*(1+.05*np.sin(X*7+Y*4+i)*np.sin(Y*6-X*3)); gy, gx = np.gradient(h, 2/n); q = np.sqrt(1+(gx*gx+gy*gy)*.10); lz = np.clip(((gx+gy)*.17+.62)/q, 0, 1.3)
+        esp = ss(.93, 1.0, lz)*al; c = .20+.62*lz+esp*.55; c = np.where(f < .05, c*.72, c); hoja.paste(foto(np.clip(c, 0, 1)[..., None]*np.ones(3)*al[..., None], al*.96), ((i % 2)*n, (i//2)*n))
+    return hoja.resize((384, 384), Image.LANCZOS)
 def dos(n_, m_, cuerpo, nucleo, cols):   # hoja con el cuerpo en gris (lo tiñe el juego) y, debajo, el corazón blanco
     F = len(cuerpo); fil = (F+cols-1)//cols; hoja = Image.new('RGBA', (n_*cols, m_*fil*2))
     for i in range(F):

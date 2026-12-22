@@ -216,7 +216,7 @@ function xnUltFx() {
   game.shake = Math.max(game.shake, 8);
 }
 function xnAcid(z, x, y, fade) {   // charco de ácido que burbujea, humea y se come el suelo
-  const g = ctx, R = z.r * Math.min(1, z.t * 3), N = 22; g.save();
+  const g = ctx, R = z.r * Math.min(1, z.t * 3), N = 22; if (artGet('fx-mancha')) { g.save(); efCharco(g, x, y, R, z.t, true, fade, Math.abs((z.x + z.y) * 0.013 % 1)); g.restore(); return; } g.save();
   g.beginPath(); for (let i = 0; i <= N; i++) { const aa = i * TAU / N, rr = R * (0.9 + 0.07 * Math.sin(aa * 3 + z.t * 1.5) + 0.05 * Math.sin(aa * 7 - z.t * 2)); i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + rr, y); } g.closePath();
   g.globalAlpha = 0.5 * fade; g.fillStyle = '#1a2e05'; g.fill(); g.globalAlpha = 0.85 * fade; g.strokeStyle = `rgb(${XN_G})`; g.lineWidth = 2.2; g.stroke();
   g.globalAlpha = 0.22 * fade; g.fillStyle = `rgb(${XN_G})`; circle(x, y, R * 0.7); g.fill();

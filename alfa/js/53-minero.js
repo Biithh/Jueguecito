@@ -38,6 +38,7 @@ function drawMcTnt(z, x, y) {   // TNT encendida: salta al aparecer, parpadea en
   const g = ctx, t = z.t, left = z.life - t, hop = t < 0.35 ? Math.sin(t / 0.35 * Math.PI) * 14 : 0, sw = left < 0.5 ? 1 + (0.5 - left) * 0.5 : 1, h = 16 * sw;
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.fillRect(x - h + 4, y - h + 6, h * 2, h * 2); g.globalAlpha = 1;
   const yy = y - hop;
+  if (artGet('fx-enseres')) { efEnser(g, 'tnt', x, yy, 44 * sw, 0, 0); if (Math.sin(t * (left < 0.6 ? 40 : 14)) > 0.2) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85; g.drawImage(cdSoft('255,170,130'), x - 34, yy - 34, 68, 68); g.restore(); } if (Math.random() < 0.6) rfx({ k: 'mnsmoke', x: z.x + rand(-2, 2), y: z.y - hop - h * 0.65, z: 0, vz: 40, life: 0.5, s: rand(2, 4), light: true }); return; }
   g.fillStyle = '#b91c1c'; g.fillRect(x - h, yy - h, h * 2, h * 2);
   g.fillStyle = '#dc2626'; for (let i = 0; i < 4; i++) g.fillRect(x - h + i * h / 2, yy - h, h / 4, h * 2);   // rayas de la caja
   g.fillStyle = '#e5e7eb'; g.fillRect(x - h, yy - h * 0.3, h * 2, h * 0.6); g.fillStyle = '#111'; g.font = `900 ${Math.round(9 * sw)}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TNT', x, yy + 0.5); g.textBaseline = 'alphabetic';

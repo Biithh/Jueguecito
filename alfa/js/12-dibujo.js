@@ -854,8 +854,9 @@ function drawDomainVision(cx, cy) {   // dentro de un dominio no se ve lo de fue
       ctx.save(); ctx.globalAlpha = op;
       const gr = ctx.createRadialGradient(x - z.r * 0.35, y - z.r * 0.4, z.r * 0.1, x, y, z.r); gr.addColorStop(0, shadeColor(rim, -0.4)); gr.addColorStop(0.55, bg); gr.addColorStop(1, '#000');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rim; ctx.globalAlpha = op * (0.5 + 0.2 * Math.sin(game.t * 4)); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.stroke();
-      ctx.globalAlpha = op * 0.25; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - z.r * 0.35, y - z.r * 0.45, z.r * 0.25, z.r * 0.12, -0.6, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, z.r * 0.99, 0, TAU); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; const nb = efHoja('fx-humo', rim, 512, 256), n = OPT.fx === 'bajo' ? 4 : 11;   // la cáscara: remolinos de niebla encerrados y destellos que orbitan
+      if (nb) for (let k = 0; k < n; k++) { const a = k * 2.4 + game.t * (0.25 + 0.05 * (k % 4)) + z.seed, d = z.r * Math.sqrt((k + 0.5) / n) * 0.9; ctx.globalAlpha = op * 0.09; efCuadro(ctx, nb, 128, k % 3, x + Math.cos(a) * d, y + Math.sin(a) * d, z.r * 0.62, a + 1); ctx.globalAlpha = op * 0.22; const q = z.r * 0.4; ctx.drawImage(cdSoft(efRGB(k % 3 ? rim : '#b45cff')), x + Math.cos(a * 1.3 + 2) * d - q, y + Math.sin(a * 1.3 + 2) * d - q, q * 2, q * 2); }
+      ctx.restore(); efBurbuja(ctx, x, y, z.r, rim, op, game.t); ctx.restore();
     }
   }
 }

@@ -103,6 +103,7 @@ function jdMinionDie(mn) { rfx({ k: 'jdghost', x: mn.x, y: mn.y, col: mn.kind, l
 // ---------------------------------------------------------------- capas
 function drawJdPuddle(z, x, y) {   // charco de veneno: borde irregular, brillo y burbujas que revientan
   const g = ctx, k = Math.min(1, z.t * 4, (z.life - z.t) * 1.5), R = z.r * rkOut(Math.min(1, z.t / 0.3)), s = (z.x + z.y) * 0.01;
+  if (artGet('fx-mancha')) { g.save(); efCharco(g, x, y, R, z.t, true, k * 0.9, Math.abs(s % 1), 'veneno'); g.restore(); return; }
   g.save(); g.globalAlpha = 0.35 * k; g.fillStyle = '#3b0764'; ckBlob(g, x, y, R, s + z.t * 0.3, 40, 0.05); g.fill();
   g.globalAlpha = 0.3 * k; g.fillStyle = '#a855f7'; ckBlob(g, x - 3, y - 3, R * 0.72, s + 2 - z.t * 0.2, 32, 0.06); g.fill();
   g.globalAlpha = 0.35 * k; g.fillStyle = '#f5d0fe'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.35, R * 0.25, R * 0.08, -0.6, 0, TAU); g.fill();
