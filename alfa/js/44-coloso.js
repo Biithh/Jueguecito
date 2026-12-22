@@ -49,7 +49,7 @@ function coWarFx(Q, cx, cy, lay) {
     const k = Math.min(1, (t - st.war.t0) / 0.5) * Math.min(1, Q.war / 0.6), pulse = 0.5 + 0.5 * Math.sin(t * 6);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.3 + 0.15 * pulse) * k; g.drawImage(rkGlowSpr(CO_RED), x - 100, y - 100, 200, 200);
     g.strokeStyle = `rgb(${CO_RED})`; g.lineWidth = 2;   // anillos de puntería que giran
-    for (let i = 0; i < 2; i++) { const r = 60 + i * 22, rot = t * (i ? -1.2 : 0.8); g.globalAlpha = 0.6 * k; g.setLineDash([16, 10]); g.lineDashOffset = rot * 40; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
+    for (let i = 0; i < 2; i++) { const r = 60 + i * 22, rot = t * (i ? -1.2 : 0.8); g.globalAlpha = 0.6 * k; g.setLineDash([16, 10]); g.lineDashOffset = rot * 40; efCirc(g, x, y, r); }
     g.setLineDash([]); g.globalCompositeOperation = 'source-over';
     if (Math.random() < 0.15) { const a = Math.random() * TAU; rkBolt(Q.x + Math.cos(a) * 20, Q.y + Math.sin(a) * 20, Q.x + Math.cos(a) * 60, Q.y + Math.sin(a) * 60, 0.1, CO_RED); }
     // retículas sobre los mobs más cercanos

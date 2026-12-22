@@ -43,7 +43,7 @@ function tnParryFx(Q, cx, cy) {
   if (st.parry !== Q.tnParry) { st.parry = Q.tnParry; rkGlow(Q.x, Q.y, 90, 0.25, TN_PINK); rkGlow(Q.x, Q.y, 40, 0.12, '255,255,255'); rkRing(Q.x, Q.y, 10, 90, 0.35, 8, TN_PINK, 0); for (let i = 0; i < 8; i++) rfx({ k: 'avstar', x: Q.x, y: Q.y, z: 10, vz: rand(140, 220), g: 500, vx: Math.cos(i / 8 * TAU) * 150, vy: Math.sin(i / 8 * TAU) * 150, drag: 0.4, life: 0.8, rot: 0, vr: 6, s: 6 }); game.shake = Math.max(game.shake, 4); }
   const g = ctx, x = Q.x - cx, y = Q.y - cy, k = 1 - dt;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr(TN_PINK), x - 34, y - 34, 68, 68); g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = k; g.strokeStyle = `rgb(${TN_PINK})`; g.lineWidth = 3; g.setLineDash([6, 6]); g.lineDashOffset = -game.t * 40; g.beginPath(); g.arc(x, y, Q.r + 10, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  g.globalAlpha = k; g.strokeStyle = `rgb(${TN_PINK})`; g.lineWidth = 3; g.setLineDash([6, 6]); g.lineDashOffset = -game.t * 40; efCirc(g, x, y, Q.r + 10); g.setLineDash([]); g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- 4) «SUPER ARTS» (ulti): película antigua + cada variante
@@ -55,7 +55,7 @@ function tnSuperFx(Q, cx, cy, lay) {
   if (lay === 0) {
     if (S.k === 2 && Q.shield > 0) {   // invencibilidad: aura dorada que parpadea y estrellitas que suben
       const f = Math.sin(game.t * 30) > 0 ? 1 : 0.55; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * f; g.drawImage(rkGlowSpr(TN_GOLD), x - 44, y - 44, 88, 88); g.globalCompositeOperation = 'source-over';
-      g.globalAlpha = 0.9; g.strokeStyle = `rgb(${TN_GOLD})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, Q.r + 7 + Math.sin(game.t * 12) * 2, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      g.globalAlpha = 0.9; g.strokeStyle = `rgb(${TN_GOLD})`; g.lineWidth = 2.5; efCirc(g, x, y, Q.r + 7 + Math.sin(game.t * 12) * 2); g.globalAlpha = 1;
       if (Math.random() < 0.25) rfx({ k: 'avstar', x: Q.x + rand(-16, 16), y: Q.y + rand(-16, 16), z: 4, vz: 120, g: 0, vx: 0, vy: 0, drag: 1, life: 0.7, rot: 0, vr: 5, s: 4 });
     }
     if (S.k === 1 && Q.ghost) {   // fantasma: aureola, estela de tinta y destellos

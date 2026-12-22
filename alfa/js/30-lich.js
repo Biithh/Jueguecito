@@ -109,7 +109,7 @@ function drawLichBomb(z, cx, cy) {
   let sd = z.seed; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
   if (land < 0) {   // la bomba cae: sombra que crece, aviso de alcance y la bomba con aletas que se acerca al suelo
     const f = t / LC_BOMB_FALL, p = f * f;
-    g.globalAlpha = 0.35 + 0.35 * f; g.strokeStyle = `rgb(${LC_G})`; g.lineWidth = 3; g.setLineDash([16, 12]); g.lineDashOffset = -t * 80; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.globalAlpha = 0.35 + 0.35 * f; g.strokeStyle = `rgb(${LC_G})`; g.lineWidth = 3; g.setLineDash([16, 12]); g.lineDashOffset = -t * 80; efCirc(g, x, y, R); g.setLineDash([]);
     g.globalAlpha = 0.12 + 0.2 * f; g.fillStyle = `rgb(${LC_G})`; g.beginPath(); g.arc(x, y, R * f, 0, TAU); g.fill();
     g.globalAlpha = 0.5 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 10, y + 10, 30 * (0.3 + 0.7 * f), 18 * (0.3 + 0.7 * f), 0.5, 0, TAU); g.fill();
     const sc = 1 + (1 - p) * 1.6, by = y - (1 - p) * 320; g.save(); g.translate(x, by); g.scale(sc, sc); g.rotate(0.5 + Math.sin(t * 9) * 0.04); g.globalAlpha = 1;

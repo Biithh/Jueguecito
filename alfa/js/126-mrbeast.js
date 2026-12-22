@@ -228,7 +228,7 @@ function mbGroundAll(Q, cx, cy) {
   mbGround(Q, cx, cy);
   if (Q.mbUlt > 0) {   // montones de billetes en el suelo y aro dorado del radio
     const g = ctx, x = Q.mbUX - cx, y = Q.mbUY - cy, el = MB_ULT - Q.mbUlt, R = MB_UR * (Q.mbEvoUlt ? 1.2 : 1), fade = Math.min(1, Q.mbUlt / 0.3, el / 0.4);
-    g.save(); g.globalAlpha = 0.55 * fade; g.strokeStyle = '#facc15'; g.lineWidth = 3; g.setLineDash([16, 10]); g.lineDashOffset = game.t * 40; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.save(); g.globalAlpha = 0.55 * fade; g.strokeStyle = '#facc15'; g.lineWidth = 3; g.setLineDash([16, 10]); g.lineDashOffset = game.t * 40; efCirc(g, x, y, R); g.setLineDash([]);
     const n = Math.min(40, Math.floor(Math.max(0, el - 0.8) * 12));
     for (let i = 0; i < n; i++) { const a = mbHash(i + 77) * TAU, d = Math.sqrt(mbHash(i + 33)) * R * 0.9; g.globalAlpha = 0.85 * fade; mbBill(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.45, mbHash(i + 5) * TAU, 1); }
     g.restore();

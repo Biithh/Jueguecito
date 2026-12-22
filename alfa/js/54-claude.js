@@ -65,8 +65,8 @@ function clThinkFx(Q, cx, cy) {
     g.globalAlpha = 0.5 * k * (1 - q); g.drawImage(rkGlowSpr(CL_O), x + Math.cos(a) * L - s, y + Math.sin(a) * L - s, s * 2, s * 2);
   }
   g.drawImage(rkGlowSpr(CL_O), x - 70, y - 70, 140, 140);
-  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.55 * k; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
-  g.globalAlpha = 0.3 * k; g.lineWidth = 10; g.beginPath(); g.arc(x, y, R - 5, 0, TAU); g.stroke();
+  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.55 * k; efCirc(g, x, y, R);
+  g.globalAlpha = 0.3 * k; g.lineWidth = 10; efCirc(g, x, y, R - 5);
   g.globalCompositeOperation = 'source-over';
   { // el razonamiento se escribe letra a letra alrededor del borde, como el bloque «Pensando» de la app
     const txt = CL_RING_TXT, n = Math.min(txt.length, Math.floor((t - st.on) * 26)), rr = R * 0.46, step = 0.058, a0 = -Math.PI / 2 + t * 0.08;
@@ -76,7 +76,7 @@ function clThinkFx(Q, cx, cy) {
     g.textBaseline = 'alphabetic';
   }
   g.globalCompositeOperation = 'lighter';
-  const pulse = (t * 2) % 1; g.globalAlpha = 0.45 * k * (1 - pulse); g.strokeStyle = `rgb(${CL_C})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * pulse, 0, TAU); g.stroke();   // la cura de cada medio segundo
+  const pulse = (t * 2) % 1; g.globalAlpha = 0.45 * k * (1 - pulse); g.strokeStyle = `rgb(${CL_C})`; g.lineWidth = 3; efCirc(g, x, y, R * pulse);   // la cura de cada medio segundo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (t - (st.last || 0) > 0.7) { st.last = t; const a = Math.random() * TAU, d = rand(60, R * 0.8); rfx({ k: 'clthought', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 1.8, s: CL_THOUGHTS[st.n++ % CL_THOUGHTS.length] }); }
   if (Math.random() < 0.3) { const a = Math.random() * TAU, d = rand(30, R); rfx({ k: 'cldot', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 0.8, s: rand(1.5, 2.5), up: true }); }
@@ -102,7 +102,7 @@ function drawClaudeAir(cx, cy) {
       g.font = '700 10px Segoe UI, sans-serif'; clCard(g, x, y, g.measureText(tl[0]).width + 34, tl[0], tl[1], al, sc);
     }
     else if (o.k === 'clradar') {   // búsqueda: barrido de radar y onda de búsqueda
-      const x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f), a = f * TAU * 1.2; g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = `rgb(${CL_O})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      const x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f), a = f * TAU * 1.2; g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = `rgb(${CL_O})`; g.lineWidth = 3; efCirc(g, x, y, R);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.fillStyle = `rgb(${CL_O})`; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, a - 0.6, a); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over';
     }
     else if (o.k === 'clcode') {   // símbolo de código que vuela al objetivo y estalla

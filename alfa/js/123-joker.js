@@ -83,7 +83,7 @@ function pzArsene(g, x, y, ang, k, t) {
   g.fillStyle = '#0b0b0b'; g.beginPath(); g.ellipse(-8, 0, 12, 20, 0, 0, TAU); g.fill();
   g.strokeStyle = '#9ca3af'; g.lineWidth = 1.5; g.setLineDash([3, 2]); g.beginPath(); g.arc(-4, 0, 22, -1, 1); g.stroke(); g.setLineDash([]);
   // chistera vista desde arriba: ala ancha, copa y cinta roja
-  hcirc(10, 0, 17, '#0a0a0a', '#000', 2); g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 3; g.beginPath(); g.arc(10, 0, 11, 0, TAU); g.stroke(); hcirc(10, 0, 9, '#151515');
+  hcirc(10, 0, 17, '#0a0a0a', '#000', 2); g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 3; efCirc(g, 10, 0, 11); hcirc(10, 0, 9, '#151515');
   g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(5, -6, 6, 2, -0.5, 0, TAU); g.fill();
   // ojos amarillos que brillan bajo el ala
   g.save(); g.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) g.drawImage(rkGlowSpr('250,204,21'), 24 - 6, s * 6 - 6, 12, 12); g.restore();

@@ -83,8 +83,8 @@ function ivFlightDraw(Q, cx, cy) {
   g.save();
   g.fillStyle = `rgba(0,0,0,${0.25 + last * 0.25})`; g.beginPath(); g.ellipse(mx, my, 30 + last * 30, 14 + last * 14, 0, 0, TAU); g.fill();   // la sombra de Mark, que crece al acercarse la caída
   g.translate(mx, my); g.rotate(t * 0.6);
-  g.strokeStyle = `rgba(${IV_Y},${0.55 * k})`; g.lineWidth = 3; g.setLineDash([22, 14]); g.beginPath(); g.arc(0, 0, 250, 0, TAU); g.stroke(); g.setLineDash([]);
-  g.strokeStyle = `rgba(${IV_B},${0.8 * k})`; g.lineWidth = 2; const rr = 60 - (t * 40 % 40); g.beginPath(); g.arc(0, 0, rr, 0, TAU); g.stroke();
+  g.strokeStyle = `rgba(${IV_Y},${0.55 * k})`; g.lineWidth = 3; g.setLineDash([22, 14]); efCirc(g, 0, 0, 250); g.setLineDash([]);
+  g.strokeStyle = `rgba(${IV_B},${0.8 * k})`; g.lineWidth = 2; const rr = 60 - (t * 40 % 40); efCirc(g, 0, 0, rr);
   g.rotate(-t * 1.2); g.strokeStyle = `rgba(${IV_W},${0.9 * k})`; g.lineWidth = 2.5;
   for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(18, 0); g.lineTo(40, 0); g.stroke(); }
   g.restore();

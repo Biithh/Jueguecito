@@ -111,7 +111,7 @@ SKZ.lkbomb = function lkBombDraw(z, x, y) {   // la bomba sheikah: vuela en arco
   const cy2 = by - h, blink = t > 0.45 ? Math.sin(t * (14 + t * 40)) > 0 : false;
   if (blink) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; g.drawImage(rkGlowSpr(LKC.sh), bx - 18, cy2 - 18, 36, 36); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1; hcirc(bx, cy2, 7, '#1e3a8a', '#0b1023', 1.4); shadeBall(bx, cy2, 7);
-  g.strokeStyle = blink ? '#e0f2fe' : '#38bdf8'; g.lineWidth = 1.1; g.beginPath(); g.arc(bx, cy2, 4.6, 0, TAU); g.stroke();   // anillo sheikah
+  g.strokeStyle = blink ? '#e0f2fe' : '#38bdf8'; g.lineWidth = 1.1; efCirc(g, bx, cy2, 4.6);   // anillo sheikah
   g.beginPath(); g.moveTo(bx - 3, cy2); g.quadraticCurveTo(bx, cy2 - 2.6, bx + 3, cy2); g.quadraticCurveTo(bx, cy2 + 2.6, bx - 3, cy2); g.stroke(); hcirc(bx, cy2, 1, blink ? '#fff' : '#7dd3fc');   // el ojo
   g.beginPath(); g.moveTo(bx, cy2 + 2.6); g.lineTo(bx, cy2 + 4.4); g.stroke();   // la lágrima del ojo sheikah
   g.restore();
@@ -156,7 +156,7 @@ function lkStasisFx(z, x, y) {   // encima del mob: teñido de amarillo, con las
   g.globalAlpha = k * 0.35; g.fillStyle = `rgb(${LKC.y})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
   g.globalAlpha = k * 0.8; g.strokeStyle = '#fef9c3'; g.lineWidth = 1.2;   // vetas de luz que recorren al mob congelado
   for (let i = 0; i < 3; i++) { const a0 = i * 2.1 + Math.floor(t * 8) * 0.9; g.beginPath(); g.moveTo(x + Math.cos(a0) * r * 0.85, y + Math.sin(a0) * r * 0.85); g.lineTo(x + Math.cos(a0 + 1.3) * r * 0.25, y + Math.sin(a0 + 1.3) * r * 0.25); g.lineTo(x + Math.cos(a0 + 2.4) * r * 0.7, y + Math.sin(a0 + 2.4) * r * 0.7); g.stroke(); }
-  g.globalAlpha = k * 0.9; g.strokeStyle = '#fef08a'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  g.globalAlpha = k * 0.9; g.strokeStyle = '#fef08a'; g.lineWidth = 2.2; efCirc(g, x, y, r);
   g.lineWidth = 2; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, on = i < Math.ceil(end / z.life * 12); g.globalAlpha = k * (on ? 0.95 : 0.25); g.beginPath(); g.moveTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3)); g.lineTo(x + Math.cos(a) * (r + 7), y + Math.sin(a) * (r + 7)); g.stroke(); }   // marcas de reloj que se van apagando
   const ha = -Math.PI / 2 + (1 - end / z.life) * TAU; g.globalAlpha = k; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ha) * r * 0.7, y + Math.sin(ha) * r * 0.7); g.stroke();
   if (z.acc > 0) {   // la flecha de la energía acumulada
@@ -225,7 +225,7 @@ SKZ.lkhand = function lkHandDraw(z, x, y) {   // el mob agarrado: halo verde, so
   const g = ctx, k = Math.min(1, z.t * 8, (z.life - z.t) * 8), lift = z.ph === 2 ? 10 : 16;
   g.save(); g.globalAlpha = 0.4 * k; g.fillStyle = '#020617'; g.beginPath(); g.ellipse(x + lift * 0.5, y + lift, z.r * 0.9, z.r * 0.55, 0, 0, TAU); g.fill();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = k * (0.55 + 0.2 * Math.sin(game.t * 20)); g.drawImage(rkGlowSpr(LKC.gr), x - z.r * 1.7, y - z.r * 1.7, z.r * 3.4, z.r * 3.4);
-  g.globalAlpha = k; g.strokeStyle = '#bbf7d0'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.stroke();
+  g.globalAlpha = k; g.strokeStyle = '#bbf7d0'; g.lineWidth = 2; efCirc(g, x, y, z.r);
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + game.t * 3, rr = z.r + 6; g.fillStyle = '#86efac'; g.fillRect(x + Math.cos(a) * rr - 1.5, y + Math.sin(a) * rr - 1.5, 3, 3); }   // motas zonai que giran
   g.restore();
 };
@@ -362,7 +362,7 @@ aiReg('lk', {
       g.save(); g.globalCompositeOperation = 'lighter';
       g.globalAlpha = al * 0.7; g.drawImage(rkGlowSpr(LKC.sh), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6);
       g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(LKC.pk), x - R * 0.5, y - R * 0.5, R, R); g.drawImage(rkGlowSpr(LKC.w), x - R * 0.25, y - R * 0.25, R * 0.5, R * 0.5);
-      g.globalAlpha = al; g.strokeStyle = '#bae6fd'; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.globalAlpha = al; g.strokeStyle = '#bae6fd'; g.lineWidth = 3 * (1 - f) + 1; efCirc(g, x, y, R);
       g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2; g.beginPath(); g.arc(x, y, R * 0.8, a, a + 0.3); g.stroke(); }   // trazos de runa
       g.restore();
     }
@@ -385,7 +385,7 @@ aiReg('lk', {
       g.globalAlpha = al * 0.8; g.strokeStyle = '#fef08a'; g.lineWidth = 1.3; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + game.t * 0.8, r1 = R * (0.35 + Math.random() * 0.2); g.beginPath(); g.moveTo(ox + Math.cos(a) * r1, oy + Math.sin(a) * r1); for (let s = 1; s <= 4; s++) { const rr = r1 + (R - r1) * s / 4, ja = a + (Math.random() - 0.5) * 0.15; g.lineTo(ox + Math.cos(ja) * rr, oy + Math.sin(ja) * rr); } g.stroke(); }   // rayos que corren hacia el borde
       g.restore();
     }
-    else if (k === 'lkfire') { const R = o.R * rkOut(Math.min(1, f * 2.5)), al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(LKC.or), x - R, y - R, R * 2, R * 2); g.drawImage(rkGlowSpr('254,240,138'), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); g.strokeStyle = '#fed7aa'; g.lineWidth = 2.5 * al; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.restore(); }
+    else if (k === 'lkfire') { const R = o.R * rkOut(Math.min(1, f * 2.5)), al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(LKC.or), x - R, y - R, R * 2, R * 2); g.drawImage(rkGlowSpr('254,240,138'), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); g.strokeStyle = '#fed7aa'; g.lineWidth = 2.5 * al; efCirc(g, x, y, R); g.restore(); }
     else if (k === 'lkgust') {   // ráfaga de Tulin: trazos de viento curvos que avanzan en abanico
       const al = 1 - f, D = o.R * (0.2 + 0.8 * rkOut(f));
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';

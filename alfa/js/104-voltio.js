@@ -60,7 +60,7 @@ function vlHeroTop(g) {
   const r = g.r, Q = g.o.pl, pal = vlPal(Q);
   if (pal !== VL_PAL.base) {   // casco del color del arma (con su sombra y su brillo)
     hcirc(0, 0, r, pal.dark);
-    ctx.lineWidth = 2.5; ctx.strokeStyle = pal.line; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = pal.line; efCirc(ctx, 0, 0, r);
   }
   const m = ctx.getTransform(), ang = Math.atan2(m.b, m.a);   // luz siempre de arriba a la izquierda del mundo
   ctx.save(); ctx.rotate(-ang);
@@ -328,7 +328,7 @@ function vlGauge(Q, x, y) {
   const n = Math.min(Math.ceil(28 * Q.megaT / 6), Math.floor(28 * fillP)), R = 44, rot = t * 0.6;
   if (appear <= 0) return;
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(0.6 + 0.4 * rkOut(appear), 0.6 + 0.4 * rkOut(appear));
-  g.globalAlpha = 0.55 * appear; g.strokeStyle = '#020617'; g.lineWidth = 11; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+  g.globalAlpha = 0.55 * appear; g.strokeStyle = '#020617'; g.lineWidth = 11; efCirc(g, 0, 0, R);
   for (let i = 0; i < 28; i++) {
     const a = i * TAU / 28; g.save(); g.rotate(a); g.translate(R, 0);
     const on = i < n, last = on && i === n - 1;
@@ -467,8 +467,8 @@ function drawVlAir(cx, cy) {
       const p = o.arrive ? 1 - rkOut(f) : rkOut(f), R = 8 + p * 46, al = o.arrive ? Math.min(1, (1 - f) * 3) : 1 - f;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.28;
       g.drawImage(rkGlowSpr(VL_R), x - 22, y - 22, 44, 44); g.globalAlpha = al;
-      g.strokeStyle = `rgba(${VL_R},.95)`; g.lineWidth = 5 * (1 - f) + 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
-      g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * 0.92, 0, TAU); g.stroke();
+      g.strokeStyle = `rgba(${VL_R},.95)`; g.lineWidth = 5 * (1 - f) + 2; efCirc(g, x, y, R);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 2; efCirc(g, x, y, R * 0.92);
       for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + o.t * 3, r0 = R * 0.75, r1 = R * 1.2; g.strokeStyle = `rgba(${VL_R},.55)`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); }
       g.restore();
     }

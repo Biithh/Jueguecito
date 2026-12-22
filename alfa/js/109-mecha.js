@@ -48,7 +48,7 @@ function mzTop74(g) {   // cabeza: hocico redondeado, cresta, cejas de placa y r
   const r = g.r, c = ctx, sp = mzSpinOf(mzPl(g));
   c.save(); c.rotate(sp);
   for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + 0.2; hcirc(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82, 1.1, '#6b7480'); }   // remaches del cuello
-  c.strokeStyle = 'rgba(27,36,48,.5)'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r * 0.66, 0, TAU); c.stroke();
+  c.strokeStyle = 'rgba(27,36,48,.5)'; c.lineWidth = 1; efCirc(c, 0, 0, r * 0.66);
   skPoly(c, [[-r * 0.85, 0], [-r * 0.15, -r * 0.16], [r * 0.25, 0], [-r * 0.15, r * 0.16]], '#eef2f7', '#4b5563', 1);   // cresta central
   hell(r * 0.5, 0, r * 0.48, r * 0.4, 0, '#dfe5ec', '#1b2430', 1.6);   // hocico
   hell(r * 0.4, -r * 0.14, r * 0.22, r * 0.08, -0.2, 'rgba(255,255,255,.55)');
@@ -340,7 +340,7 @@ aiReg('mz', {
     const k = o.k;
     if (k === 'mzfin') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - 14, y - 14, 28, 28); g.drawImage(rkGlowSpr(MZ_W), x - 6, y - 6, 12, 12); }
     else if (k === 'mzpuff') { const s = o.s * (1 + f * 2.2); g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkSmokeSpr(), x - s, y - s, s * 2, s * 2); }
-    else if (k === 'mzpop') { g.globalCompositeOperation = 'lighter'; const s = o.s * (0.5 + f); g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - s, y - s, s * 2, s * 2); g.strokeStyle = '#fff1d6'; g.lineWidth = 2 * (1 - f); g.beginPath(); g.arc(x, y, s * 0.8, 0, TAU); g.stroke(); }
+    else if (k === 'mzpop') { g.globalCompositeOperation = 'lighter'; const s = o.s * (0.5 + f); g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - s, y - s, s * 2, s * 2); g.strokeStyle = '#fff1d6'; g.lineWidth = 2 * (1 - f); efCirc(g, x, y, s * 0.8); }
     else if (k === 'mzeye') {   // dos haces arcoíris que se estrechan
       const Q = o.o, a = o.a, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = o.L * Math.min(1, f * 6), w = 12 * (f < 0.15 ? 1.3 : 1 - (f - 0.15) * 0.9);
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';

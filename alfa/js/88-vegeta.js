@@ -24,7 +24,7 @@ function vgAura(g, x, y, r, rgb, k, seed) {
     }
     g.fill();
   }
-  g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * (1.05 + 0.05 * Math.sin(t * 20)), 0, TAU); g.stroke();
+  g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; efCirc(g, x, y, r * (1.05 + 0.05 * Math.sin(t * 20)));
   g.restore(); g.globalAlpha = 1;
 }
 function vgAuraSparks(Q, rgb, k, bolts) {   // chispas que suben y chispazos eléctricos (solo adorno)
@@ -38,9 +38,7 @@ function drawVgKi(b, x, y, a) {
   g.save(); g.globalCompositeOperation = 'lighter';
   for (let k = 1; k <= 4; k++) { g.globalAlpha = 0.32 - k * 0.06; g.drawImage(rkGlowSpr(VG_GOLD), x - c * k * r * 1.3 - r * (2.4 - k * 0.3), y - s * k * r * 1.3 - r * (2.4 - k * 0.3), r * (4.8 - k * 0.6), r * (4.8 - k * 0.6)); }
   g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(VG_GOLD), x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
-  g.fillStyle = '#fef08a'; g.globalAlpha = 1; g.beginPath(); g.arc(x, y, r * 1.05, 0, TAU); g.fill();
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(x + c * r * 0.2, y + s * r * 0.2, r * 0.6, 0, TAU); g.fill();
-  g.strokeStyle = '#fffbeb'; g.lineWidth = 1.2; g.globalAlpha = 0.8; for (let k = 0; k < 2; k++) { const aa = t * 24 + k * Math.PI; g.beginPath(); g.arc(x, y, r * 1.5, aa, aa + 1.2); g.stroke(); }
+  efBola(g, x, y, r * 1.25, '#ffd23f', 1, t * 9, b.x | 0);
   g.restore();
 }
 function vgKiHit(b, e) {
@@ -61,9 +59,7 @@ function drawVgBigBang(b, x, y, a) {
   g.save(); g.globalCompositeOperation = 'lighter';
   for (let k = 1; k <= 5; k++) { g.globalAlpha = 0.28 - k * 0.045; const R = r * (2.2 - k * 0.22); g.drawImage(rkGlowSpr(rgb), x - c * k * r * 0.75 - R, y - s * k * r * 0.75 - R, R * 2, R * 2); }   // estela
   g.globalAlpha = 0.85; g.drawImage(rkGlowSpr(rgb), x - r * 3, y - r * 3, r * 6, r * 6);
-  g.fillStyle = 'rgba(147,197,253,.4)'; g.globalAlpha = 1; g.beginPath(); for (let i = 0; i < 18; i++) { const aa = i * TAU / 18 + t * 3, rr = r * (1.25 + 0.22 * vgH(i, sd)); g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.closePath(); g.fill();   // corona que hierve
-  g.fillStyle = '#bfdbfe'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-  g.globalAlpha = 0.95; g.drawImage(rkGlowSpr(VG_WHITE), x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + c * r * 0.15, y + s * r * 0.15, r * 0.55, 0, TAU); g.fill();
+  efBola(g, x, y, r * 1.3, '#5aa2ff', 1, t * 4, 3); g.globalCompositeOperation = 'lighter';
   g.strokeStyle = '#e0f2fe'; g.lineWidth = 1.6; g.globalAlpha = 0.9; g.beginPath();   // chispazos alrededor de la esfera
   for (let k = 0; k < 3; k++) { const a0 = vgH(k, sd) * TAU, n = 5; for (let i = 0; i <= n; i++) { const aa = a0 + i * 0.28, rr = r * (1.05 + 0.5 * vgH(k * 7 + i, sd + 1)); i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } }
   g.stroke(); g.restore();
@@ -84,7 +80,7 @@ function vgBigBangBoom(x, y, R, blue) {   // explosión (marca sincronizada + ad
 }
 function vgBoomGround(m, cx, cy) {   // cráter: suelo quemado con grietas brillantes que se apagan
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, R = m.r, al = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
-  g.save(); g.globalAlpha = 0.55 * al; g.fillStyle = '#0b0a10'; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * TAU / 16, rr = R * 0.5 * (0.85 + 0.3 * vgH(i, m.seed)); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill();
+  g.save(); efGrieta(g, x, y, R * 0.95, al, m.seed, Math.min(1, m.t * 9));
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = m.blue ? '#38bdf8' : '#93c5fd'; g.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const a = vgH(i, m.seed + 3) * TAU, L = R * (0.4 + 0.45 * vgH(i, m.seed + 4)); g.globalAlpha = al * (1 - f) * 0.9; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.15, y + Math.sin(a) * R * 0.15); g.lineTo(x + Math.cos(a + 0.15) * L * 0.55, y + Math.sin(a + 0.15) * L * 0.55); g.lineTo(x + Math.cos(a - 0.05) * L, y + Math.sin(a - 0.05) * L); g.stroke(); }
   g.globalAlpha = 0.6 * Math.max(0, 1 - f * 2.5); g.drawImage(rkGlowSpr(VG_BLUE), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6);
@@ -98,11 +94,11 @@ function vgBoomAir(m, cx, cy) {   // cúpula de luz que crece y se deshace en hu
   if (dome > 0) {
     g.globalAlpha = 0.9 * dome; g.drawImage(rkGlowSpr(rgb), x - Rd * 1.35, y - Rd * 1.35, Rd * 2.7, Rd * 2.7);
     g.globalAlpha = 0.75 * dome * dome; g.drawImage(rkGlowSpr(VG_WHITE), x - Rd * 0.7, y - Rd * 0.7, Rd * 1.4, Rd * 1.4);
-    g.globalAlpha = 0.8 * dome; g.strokeStyle = '#e0f2fe'; g.lineWidth = 4 * dome + 1; g.beginPath(); g.arc(x, y, Rd * 0.92, 0, TAU); g.stroke();   // borde de la cúpula
+    efBola(g, x, y, Rd * 0.62, m.blue ? '#38bdf8' : '#5aa2ff', dome, m.t * 2, m.seed); g.globalCompositeOperation = 'lighter';   // núcleo de energía que hierve
     g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.globalAlpha = 0.7 * dome; g.beginPath();   // chispazos sobre la cúpula
     const sd = Math.floor(m.t * 20) + m.seed; for (let k = 0; k < 4; k++) { const a0 = vgH(k, sd) * TAU; for (let i = 0; i <= 5; i++) { const aa = a0 + i * 0.16, rr = Rd * (0.55 + 0.45 * vgH(k * 9 + i, sd)); i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } } g.stroke();
   }
-  const sw = rkOut(Math.min(1, f * 2.2)); g.globalAlpha = 0.7 * (1 - sw); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * (0.4 + 1.0 * sw), 0, TAU); g.stroke();   // onda de choque
+  const sw = rkOut(Math.min(1, f * 2.2)); if (sw < 1) efOnda(g, x, y, R * (0.4 + 1.0 * sw), sw, m.blue ? '#7dd3fc' : '#9cc4ff', 1 - sw, OPT.fx === 'bajo');   // onda de choque
   g.globalCompositeOperation = 'source-over';
   if (f > 0.25) { const p = (f - 0.25) / 0.75, n = 12; for (let i = 0; i < n; i++) { const a = i * TAU / n + vgH(i, m.seed) * 0.4, rr = R * (0.55 + 0.4 * p), s = R * (0.28 + 0.2 * p); g.globalAlpha = 0.5 * (1 - p); g.drawImage(rkSmokeSpr(), x + Math.cos(a) * rr - s, y + Math.sin(a) * rr - s - p * 20, s * 2, s * 2); } }   // anillo de humo
   g.restore(); g.globalAlpha = 1;
@@ -177,7 +173,7 @@ function drawVgAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     g.globalCompositeOperation = 'lighter';
     if (o.k === 'vgmote') { g.globalAlpha = 1 - f; const s = 3.5 * (1 - f * 0.5); g.drawImage(rkGlowSpr(o.rgb), x - s * 2, y - s * 2, s * 4, s * 4); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
-    else if (o.k === 'vgpop') { const r = o.r * (0.4 + rkOut(f)); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5 * (1 - f) + 0.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.fillStyle = '#fff'; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.arc(x, y, r * 0.35 * (1 - f), 0, TAU); g.fill(); }
+    else if (o.k === 'vgpop') { const r = o.r * (0.4 + rkOut(f)); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5 * (1 - f) + 0.5; efCirc(g, x, y, r); g.fillStyle = '#fff'; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.arc(x, y, r * 0.35 * (1 - f), 0, TAU); g.fill(); }
     else if (o.k === 'vgpalm') { g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.fillStyle = '#fffbeb'; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, L = i % 2 ? 8 : 14; g.moveTo(0, 0); g.lineTo(Math.cos(a - 0.2) * 3, Math.sin(a - 0.2) * 3); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.lineTo(Math.cos(a + 0.2) * 3, Math.sin(a + 0.2) * 3); } g.fill(); g.restore(); }
     else if (o.k === 'vgin') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy, qx = o.x + (o.tx - o.x) * Math.max(0, p - 0.25) - cx, qy = o.y + (o.ty - o.y) * Math.max(0, p - 0.25) - cy; g.globalAlpha = 0.8 * (1 - f * 0.5); g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(px, py); g.stroke(); g.fillStyle = '#fff'; g.fillRect(px - 1, py - 1, 2, 2); }
     else if (o.k === 'vgsmoke') { g.globalCompositeOperation = 'source-over'; const r = o.s * (0.6 + f); g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2); }

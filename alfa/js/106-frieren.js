@@ -11,10 +11,10 @@ function frHash(i, s) { const h = Math.sin(i * 91.7 + s * 47.3) * 43758.5453; re
 function frCircle(g, x, y, R, rot, al, col, noStar) {   // círculo mágico: dos aros, marcas de runas y una estrella de 6 puntas
   col = col || FR_W;
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = `rgb(${col})`; g.lineWidth = Math.max(1, R * 0.06);
-  g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.lineWidth = Math.max(0.8, R * 0.035); g.beginPath(); g.arc(0, 0, R * 0.78, 0, TAU); g.stroke();
+  efCirc(g, 0, 0, R); g.lineWidth = Math.max(0.8, R * 0.035); efCirc(g, 0, 0, R * 0.78);
   for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8); g.lineTo(Math.cos(a) * R * (i % 2 ? 0.88 : 0.97), Math.sin(a) * R * (i % 2 ? 0.88 : 0.97)); g.stroke(); }
   if (!noStar) { g.beginPath(); for (let i = 0; i < 2; i++) for (let j = 0; j <= 3; j++) { const a = (i / 2 + j / 3) * TAU - Math.PI / 2, px = Math.cos(a) * R * 0.72, py = Math.sin(a) * R * 0.72; j ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
-  g.beginPath(); g.arc(0, 0, R * 0.22, 0, TAU); g.stroke(); }
+  efCirc(g, 0, 0, R * 0.22); }
   g.restore();
 }
 function frFlower(g, x, y, s, rot) {   // flor azul de cinco pétalos (vista desde arriba)
@@ -197,7 +197,7 @@ function frAir(Q, cx, cy) {
       g.globalAlpha = fl * out; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, px = x + hx + Math.cos(a) * S * 0.95, py = y + hy + Math.sin(a) * S * 0.95; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.stroke();
     }
     g.restore();
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * out; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * out; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2.5; efCirc(g, x, y, R);
     g.globalAlpha = 0.25 * out; g.lineWidth = 10; g.strokeStyle = `rgb(${FR_C})`; g.stroke();
     g.globalAlpha = 0.5 * out; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * 0.93, -2.6, -1.7); g.stroke();   // reflejo arriba a la izquierda
     g.restore();

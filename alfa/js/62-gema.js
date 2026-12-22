@@ -15,7 +15,7 @@ function gmShieldSpr() {   // escudo de Rose: borde con lóbulos, cuerpo con vol
     g.beginPath(); for (let i = 0; i <= 96; i++) { const a = i / 96 * TAU, r = R * (1 + 0.035 * Math.cos(a * 12)); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath();
     let gr = g.createRadialGradient(-R * 0.35, -R * 0.35, R * 0.1, 0, 0, R); gr.addColorStop(0, '#fce7f3'); gr.addColorStop(0.55, '#f9a8d4'); gr.addColorStop(1, '#db2777');
     g.fillStyle = gr; g.fill(); g.lineWidth = S * 0.035; g.strokeStyle = '#831843'; g.stroke();
-    g.strokeStyle = 'rgba(131,24,67,.55)'; g.lineWidth = S * 0.02; g.beginPath(); g.arc(0, 0, R * 0.78, 0, TAU); g.stroke();   // aro interior
+    g.strokeStyle = 'rgba(131,24,67,.55)'; g.lineWidth = S * 0.02; efCirc(g, 0, 0, R * 0.78);   // aro interior
     for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.fillStyle = 'rgba(190,24,93,.55)'; g.beginPath(); g.ellipse(Math.cos(a) * R * 0.66, Math.sin(a) * R * 0.66, R * 0.09, R * 0.045, a + 1.2, 0, TAU); g.fill(); }   // hojitas del aro
     for (let ring = 0; ring < 3; ring++) {   // rosa: tres vueltas de pétalos
       const n = 5 + ring, rr = R * (0.46 - ring * 0.13), off = ring * 0.6;
@@ -109,7 +109,7 @@ function drawGmBigBubble(z, cx, cy) {   // burbuja gigante (ulti): z.t y z.seed 
   // suelo: luz rosa y la estrella amarilla de la camiseta
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22 * al * Math.min(1, t * 3); g.drawImage(rkGlowSpr(GM_PINK), x - R, y - R, R * 2, R * 2);
   efEstrella(g, x, y, R * 0.55, t * 0.15, GM_GOLD, Math.min(1, t * 2) * al * (0.8 + 0.2 * Math.sin(t * 2.4)));
-  const hp = (t % 1.2) / 1.2; g.globalAlpha = 0.35 * (1 - hp) * al; g.strokeStyle = `rgb(${GM_HEAL})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * (0.15 + 0.8 * rkOut(hp)), 0, TAU); g.stroke();   // pulso de curación
+  const hp = (t % 1.2) / 1.2; g.globalAlpha = 0.35 * (1 - hp) * al; g.strokeStyle = `rgb(${GM_HEAL})`; g.lineWidth = 3; efCirc(g, x, y, R * (0.15 + 0.8 * rkOut(hp)));   // pulso de curación
   g.restore();
   // pétalos que flotan dentro (posiciones deterministas)
   const ps = gmPetalSpr(), n = OPT.fx === 'bajo' ? 6 : 12;

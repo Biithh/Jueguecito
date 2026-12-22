@@ -64,7 +64,7 @@ function drawIceFxGround(cx, cy) {   // sombras de lo que vuela, ondas en el sue
     const x = o.x - cx, y = o.y - cy; if (x < -200 || y < -200 || x > VW + 200 || y > VH + 200) continue;
     const f = o.t / o.life;
     if (o.k === 'shard' && o.z > 0.5 && o.s > 2.4) { const k = Math.max(0.25, 1 - o.z / 160); ctx.globalAlpha = 0.32 * k * Math.min(1, (o.life - o.t) * 3); ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.ellipse(x + 2, y + 2, o.s * k, o.s * 0.5 * k, 0, 0, TAU); ctx.fill(); }
-    else if (o.k === 'ring') { const p = 1 - Math.pow(1 - f, o.ease), r = o.r0 + (o.r1 - o.r0) * p; ctx.globalAlpha = (1 - f) * (1 - f); ctx.strokeStyle = o.col; ctx.lineWidth = o.w * (1 - f * 0.6); circle(x, y, r); ctx.stroke(); }
+    else if (o.k === 'ring') { const p = 1 - Math.pow(1 - f, o.ease), r = o.r0 + (o.r1 - o.r0) * p; ctx.globalAlpha = (1 - f) * (1 - f); ctx.strokeStyle = o.col; ctx.lineWidth = o.w * (1 - f * 0.6); if (r > 14 && !zones.some(q => q.type === 'ragestorm') && efOnda(ctx, x, y, r, 0.15 + f * 0.7, '#9adcff', (1 - f) * 0.9, true)) { ctx.globalAlpha = 1; continue; } circle(x, y, r); ctx.stroke(); }
     else if (o.k === 'crystal') drawCrystal(o, x, y);
     else if (o.k === 'decal') { ctx.globalAlpha = 0.6 * (1 - f); ctx.drawImage(sprSoft(), x - o.R, y - o.R, o.R * 2, o.R * 2); }
     else if (o.k === 'pellet') { ctx.globalAlpha = Math.min(1, (o.life - o.t) * 2); ctx.fillStyle = '#e0f2fe'; circle(x, y, o.s); ctx.fill(); ctx.fillStyle = '#7dd3fc'; circle(x + o.s * 0.3, y + o.s * 0.3, o.s * 0.5); ctx.fill(); ctx.fillStyle = '#fff'; circle(x - o.s * 0.35, y - o.s * 0.35, o.s * 0.3); ctx.fill(); }   // bolitas de granizo en el suelo
@@ -172,7 +172,9 @@ function iceCubeVisual(e, x, y, r) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, L = s0 * 1.5 * eOut3(form), bx = Math.cos(a) * s0 * 1.25, by = Math.sin(a) * s0 * 1.25; ctx.fillStyle = i % 2 ? '#bae6fd' : '#e0f2fe'; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a + 1.57) * 4, by + Math.sin(a + 1.57) * 4); ctx.lineTo(bx - Math.cos(a) * L * 0.6, by - Math.sin(a) * L * 0.6 - 6 * form); ctx.lineTo(bx - Math.cos(a + 1.57) * 4, by - Math.sin(a + 1.57) * 4); ctx.fill(); }
   }
   const sc = form < 1 ? 1.3 - 0.3 * eBack(form) : 1, s = s0 * sc;
-  ctx.globalAlpha = form; const SP = sprCube(r), k = s / (Math.round(r) + 8); ctx.drawImage(SP, -SP.width / 2 * k, -SP.width / 2 * k, SP.width * k, SP.width * k);
+  ctx.globalAlpha = form; if (F.old === undefined) F.old = zones.some(q => q.type === 'ragestorm'); const IM = !F.old && artGet('fx-cubo');   // bloque tallado (arte/enseres.py cubo); en la Tormenta de Rabia Helada, el de siempre
+  if (IM) { const n = IM.naturalWidth / 4, q = s * 1.32; ctx.save(); ctx.globalAlpha = form * 0.4; ctx.drawImage(cdSoft('6,24,48'), -s * 1.2, -s * 0.95, s * 2.9, s * 2.7); ctx.globalAlpha = form; ctx.drawImage(IM, (Math.abs(Math.floor(F.seed)) & 3) * n, 0, n, n, -q, -q, q * 2, q * 2); ctx.restore(); }
+  else { const SP = sprCube(r), k = s / (Math.round(r) + 8); ctx.drawImage(SP, -SP.width / 2 * k, -SP.width / 2 * k, SP.width * k, SP.width * k); }
   { const u = ((game.t * 0.9 + F.seed) % 2.2) * 2 * s; if (u < 4 * s) { const a1 = u <= 2 * s ? [u - s, -s] : [s, u - 3 * s], a2 = u <= 2 * s ? [-s, u - s] : [u - 3 * s, s]; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; } }   // reflejo que recorre la cara
   if (crack > 0) {   // grietas que crecen desde un punto
     const ox = (srnd(F.seed, 1) - 0.5) * s * 0.6, oy = (srnd(F.seed, 2) - 0.5) * s * 0.6;

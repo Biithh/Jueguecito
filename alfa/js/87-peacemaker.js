@@ -181,7 +181,7 @@ function drawPmAir(cx, cy) {
       if (on) {   // el casco se carga: brillo que crece hasta el estampido
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 + 0.5 * chg; const r = 14 + 26 * chg * (o.full ? 1.6 : 1);
         g.drawImage(rkGlowSpr('125,211,252'), Q.x - cx - r, Q.y - cy - r, r * 2, r * 2);
-        if (o.full) { g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.globalAlpha = 0.7 * chg; g.beginPath(); g.arc(Q.x - cx, Q.y - cy, 70 * (1 - chg) + Q.r + 4, 0, TAU); g.stroke(); }
+        if (o.full) { g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.globalAlpha = 0.7 * chg; efCirc(g, Q.x - cx, Q.y - cy, 70 * (1 - chg) + Q.r + 4); }
         g.globalCompositeOperation = 'source-over';
       }
       g.save(); g.translate(px, py); g.scale(s, s); g.globalAlpha = al;

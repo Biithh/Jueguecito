@@ -82,7 +82,7 @@ function drawCaballauraGround(cx, cy) {
     if (inf) {   // Aura infinita: suelo morado y corro de llamas en el radio del daño (150)
       const x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (game.t - Q._cbI) / 0.35) * Math.min(1, Q.auraInf / 0.5), R = 150;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * k; g.drawImage(cbDiscSpr(), x - R * 1.04, y - R * 1.04, R * 2.08, R * 2.08);
-      g.globalAlpha = 0.45 * k; g.strokeStyle = `rgb(${CB_L})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.restore();
+      g.globalAlpha = 0.45 * k; g.strokeStyle = `rgb(${CB_L})`; g.lineWidth = 2; efCirc(g, x, y, R); g.restore();
       cbTongues(g, x, y, 26, R - 8, 62 * k, 34, game.t, 0.85 * k, CB_P, game.t * 0.35);
       
       if (Math.random() < 0.6) { const a = Math.random() * TAU, d = rand(20, R); rfx({ k: 'cbember', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40 - 20, drag: 0.4, life: rand(0.4, 0.8) }); }

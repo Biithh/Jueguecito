@@ -37,7 +37,8 @@ function goBurst(Q) {
 function goAssemble(al) { rfx({ k: 'goasm', x: al.x, y: al.y, o: al, life: 0.6 }); for (let i = 0; i < 8; i++) { const a = Math.random() * TAU, d = rand(40, 70); rfx({ k: 'gofly', x: al.x + Math.cos(a) * d, y: al.y + Math.sin(a) * d, tx: al.x, ty: al.y, life: rand(0.35, 0.5), s: rand(4, 7), seed: Math.random() * 9 }); } }
 
 // ---------------------------------------------------------------- piedra: dibujo de una lasca irregular
-function goRock(g, s, seed, col) { g.fillStyle = col || '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1.3; g.beginPath(); for (let k = 0; k < 6; k++) { const b = k / 6 * TAU, rr = s * (0.65 + 0.35 * Math.sin(k * 2.3 + seed)); g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,245,230,.22)'; g.beginPath(); g.arc(-s * 0.25, -s * 0.25, s * 0.35, 0, TAU); g.fill(); }
+function goPilar(g, x, y, s, seed, a, luz) { g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 1; if (!efPiedra(g, 0, 0, s, seed, 0, 1)) goRock(g, s, seed, '#a8a29e'); if (luz < 1) { g.globalAlpha = (1 - luz) * 0.9; g.drawImage(cdSoft('14,10,8'), -s, -s, s * 2, s * 2); } g.restore(); }
+function goRock(g, s, seed, col) { if (efPiedra(g, 0, 0, s * 1.05, seed, seed * 1.7, g.globalAlpha)) return; g.fillStyle = col || '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1.3; g.beginPath(); for (let k = 0; k < 6; k++) { const b = k / 6 * TAU, rr = s * (0.65 + 0.35 * Math.sin(k * 2.3 + seed)); g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,245,230,.22)'; g.beginPath(); g.arc(-s * 0.25, -s * 0.25, s * 0.35, 0, TAU); g.fill(); }
 
 // ---------------------------------------------------------------- capas
 function drawGolemGround(cx, cy) {
@@ -46,9 +47,8 @@ function drawGolemGround(cx, cy) {
   for (const o of RFX) if (o.k === 'gopillar' && o.t >= 0) {   // pilares de piedra que salen del suelo (vista desde arriba: crecen, se ven sus caras y su sombra) y se hunden
     const f = o.t / o.life, up = f < 0.15 ? rkBack(f / 0.15) : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, x = o.x - cx, y = o.y - cy, s = o.s * up, h = s * 1.1;
     if (s < 0.5) continue;
-    g.globalAlpha = 0.4; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + h * 0.5, y + h * 0.4, s * 1.1, s * 0.7, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
-    g.save(); g.translate(x, y - h * 0.5); g.rotate(o.a); goRock(g, s * 1.05, o.seed, '#57534e'); g.restore();   // cara lateral
-    g.save(); g.translate(x, y - h); g.rotate(o.a); goRock(g, s * 0.8, o.seed + 1, '#a8a29e'); g.strokeStyle = 'rgba(255,245,230,.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-s * 0.4, -s * 0.2); g.lineTo(s * 0.1, -s * 0.45); g.stroke(); g.restore();   // cima iluminada
+    g.save(); g.globalAlpha = 0.5; g.drawImage(cdSoft('10,8,6'), x - s * 1.2, y - s * 0.9, s * 3.4, s * 2.8); g.restore();
+    for (let k = 0; k < 4; k++) { const q = k / 3; goPilar(g, x, y - h * (0.15 + 0.85 * q), s * (1.12 - 0.3 * q), o.seed + k * 0.6, o.a + k * 0.35, 0.55 + 0.45 * q); }   // tambores de roca apilados: los de abajo, en sombra
     if (f < 0.2) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f * 5; g.drawImage(rkGlowSpr(GO_CORE), x - 20, y - 20, 40, 40); g.restore(); }
   }
 }
@@ -71,7 +71,7 @@ function drawGolemAir(cx, cy) {
     else if (o.k === 'gobeam') { const L = o.L * rkOut(Math.min(1, f * 3)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.7; const gr = g.createLinearGradient(x, y, x + Math.cos(o.a) * L, y + Math.sin(o.a) * L); gr.addColorStop(0, `rgba(${GO_CORE2},1)`); gr.addColorStop(1, `rgba(${GO_CORE},0)`); g.strokeStyle = gr; g.lineWidth = 10 * (1 - f) + 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(o.a) * L, y + Math.sin(o.a) * L); g.stroke(); g.restore(); }
     else if (o.k === 'gocore') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 30 + f * 20; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(GO_CORE), qx - R * 2, qy - R * 2, R * 4, R * 4); g.restore(); }
     else if (o.k === 'gofly') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy - Math.sin(p * Math.PI) * 20; g.save(); g.translate(px, py); g.rotate(f * 6 + o.seed); goRock(g, o.s, o.seed); g.restore(); }
-    else if (o.k === 'goasm') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; if (f > 0.6) { const k = (f - 0.6) / 0.4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.drawImage(rkGlowSpr(GO_CORE), qx - 40, qy - 40, 80, 80); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 14 + k * 30, 0, TAU); g.stroke(); g.restore(); } }
+    else if (o.k === 'goasm') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; if (f > 0.6) { const k = (f - 0.6) / 0.4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.drawImage(rkGlowSpr(GO_CORE), qx - 40, qy - 40, 80, 80); g.strokeStyle = '#fff'; g.lineWidth = 3; efCirc(g, qx, qy, 14 + k * 30); g.restore(); } }
     else if (o.k === 'gowhoosh') { const Q = P, p = rkOut(f), R = 66, a0 = o.a - o.sw * 0.7, a1 = a0 + o.sw * 1.4 * p; g.save(); g.globalAlpha = 0.4 * (1 - f); g.strokeStyle = '#d6d3d1'; g.lineWidth = 14 * (1 - f) + 2; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); g.restore(); }
   }
   g.globalAlpha = 1;

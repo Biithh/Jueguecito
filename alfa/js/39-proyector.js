@@ -64,7 +64,7 @@ function drawPjBig(z, cx, cy) {
 // ---------------------------------------------------------------- dominio: tira de película que gira por el borde y contador de fotogramas
 function pjDomainFx(z, cx, cy) {
   if (z.r < 40) return; const g = ctx, x = z.x - cx, y = z.y - cy, R = z.r, n = Math.max(12, Math.floor(R / 24)), rot = game.t * 0.25;
-  g.strokeStyle = 'rgba(15,23,42,.85)'; g.lineWidth = 22; g.beginPath(); g.arc(x, y, R - 12, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(15,23,42,.85)'; g.lineWidth = 22; efCirc(g, x, y, R - 12);
   g.fillStyle = '#e2e8f0'; for (let i = 0; i < n * 2; i++) { const a = rot + i * TAU / (n * 2); for (const d of [R - 20, R - 4]) { g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a); g.fillRect(-1.5, -3, 3, 6); g.restore(); } }
   g.strokeStyle = `rgba(${PJ_CY},.7)`; g.lineWidth = 1.5; for (let i = 0; i < n; i++) { const a = rot + i * TAU / n; g.beginPath(); g.moveTo(x + Math.cos(a) * (R - 18), y + Math.sin(a) * (R - 18)); g.lineTo(x + Math.cos(a) * (R - 6), y + Math.sin(a) * (R - 6)); g.stroke(); }
   g.save(); g.beginPath(); g.arc(x, y, R - 24, 0, TAU); g.clip();
@@ -103,7 +103,7 @@ function drawProyAir(cx, cy) {
       g.save(); g.translate(x, y); g.globalAlpha = Math.min(1, (1 - f) * 2.5);
       g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, Math.max(1, hole), 0, TAU, true); g.clip('evenodd');
       for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + game.t * 0.0 + p * 0.8; g.fillStyle = i % 2 ? '#1e293b' : '#334155'; g.beginPath(); g.moveTo(Math.cos(a) * hole, Math.sin(a) * hole); g.lineTo(Math.cos(a + 1.3) * R * 1.1, Math.sin(a + 1.3) * R * 1.1); g.lineTo(Math.cos(a + 0.2) * R * 1.1, Math.sin(a + 0.2) * R * 1.1); g.closePath(); g.fill(); g.strokeStyle = `rgba(${PJ_CY},.8)`; g.lineWidth = 1; g.stroke(); }
-      g.restore(); g.globalAlpha = Math.min(1, (1 - f) * 2.5); g.strokeStyle = `rgb(${PJ_GOLD})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.restore(); g.globalAlpha = Math.min(1, (1 - f) * 2.5); g.strokeStyle = `rgb(${PJ_GOLD})`; g.lineWidth = 2.5; efCirc(g, x, y, R);
     }
     else if (o.k === 'pjshard') { const x = o.x - cx, y = o.y - cy - o.z; g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); if (o.film) { g.fillStyle = '#1e293b'; g.fillRect(-o.s, -o.s * 0.5, o.s * 2, o.s); g.fillStyle = '#e2e8f0'; g.fillRect(-o.s * 0.6, -o.s * 0.35, 2, 2); g.fillRect(o.s * 0.3, -o.s * 0.35, 2, 2); } else { g.fillStyle = 'rgba(224,242,254,.85)'; g.strokeStyle = `rgb(${PJ_CY})`; g.lineWidth = 1; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(-o.s * 0.5, -o.s * 0.6); g.lineTo(-o.s * 0.3, o.s * 0.5); g.closePath(); g.fill(); g.stroke(); } g.restore(); }
   }

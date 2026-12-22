@@ -14,7 +14,7 @@ function lfPl(g) { return g.o && g.o.pl; }
 function lfPuff() { return skSpr('lfpuff', 64, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(0.55, 'rgba(240,240,245,.4)'); gr.addColorStop(1, 'rgba(230,230,240,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 function lfHat(r) {   // sombrero de paja visto desde arriba (el de siempre)
   hcirc(-1, 0, r + 3, '#fde68a', '#a16207', 1.5); hcirc(-1, 0, r * 0.75, '#facc15');
-  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-1, 0, r * 0.78, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; efCirc(ctx, -1, 0, r * 0.78);
   ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 0.8; for (let k = 0; k < 10; k++) { const aa = k * TAU / 10; ctx.beginPath(); ctx.moveTo(-1 + Math.cos(aa) * r * 0.85, Math.sin(aa) * r * 0.85); ctx.lineTo(-1 + Math.cos(aa) * (r + 2), Math.sin(aa) * (r + 2)); ctx.stroke(); }
   hell(-r * 0.4, -r * 0.4, r * 0.35, r * 0.15, -0.6, 'rgba(255,255,255,.3)');
 }
@@ -308,11 +308,11 @@ aiReg('lf', {
     else if (k === 'lfbajrang') {   // Bajrang Gun: sombra que crece y un puño gigante que baja del cielo
       const t = f * o.life, p = Math.min(1, t / o.t0), R = o.R, al = t > o.t0 ? 1 - (t - o.t0) / (o.life - o.t0) : 1;
       g.save(); g.globalAlpha = 0.45 * p * al; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, R * (0.3 + p * 0.7), 0, TAU); g.fill();
-      g.globalAlpha = 0.6 * al; g.strokeStyle = '#f8fafc'; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 40; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = 0.6 * al; g.strokeStyle = '#f8fafc'; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 40; efCirc(g, x, y, R); g.setLineDash([]);
       if (t < o.t0 + 0.08) { const s = R * 0.42 * (1 + (1 - p) * 0.7); g.globalAlpha = Math.min(1, p * 1.5) * 0.95; drawFist(x - (1 - p) * 20, y - (1 - p) * 140, o.a + Math.PI / 2, s, SKIN.claro); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + game.t * 3; g.globalAlpha = 0.7 * p; hcirc(x - (1 - p) * 20 + Math.cos(a) * s * 1.1, y - (1 - p) * 140 + Math.sin(a) * s * 1.1, s * 0.22, '#ffffff', 'rgba(148,163,184,.7)', 1); } }   // puño rodeado de nubes
       g.restore();
     }
-    else if (k === 'lfbeat') { const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y; g.save(); g.globalAlpha = (1 - f) * 0.6; g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(qx, qy, 20 + f * 30, 0, TAU); g.stroke(); g.restore(); }
+    else if (k === 'lfbeat') { const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y; g.save(); g.globalAlpha = (1 - f) * 0.6; g.strokeStyle = '#ffffff'; g.lineWidth = 2; efCirc(g, qx, qy, 20 + f * 30); g.restore(); }
   },
   ground(o, f, x, y, g) {
     if (o.k === 'lfburn') { g.save(); g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.3, y - o.r * 1.3, o.r * 2.6, o.r * 2.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.2) * (0.8 + 0.2 * Math.sin(game.t * 20 + x)); g.drawImage(rkGlowSpr(LF_FIRE), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }

@@ -256,7 +256,7 @@ function mqGlaive(c, x, y, s, rot) {   // guja: disco con dientes, dorado con fi
 }
 function mqBumAir(Q, cx, cy) {
   if (!(Q.mqLord > 0)) return; const g = ctx, n = Q.evoUlt ? 6 : 4, k = Math.min(1, Q.mqLord * 2);
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${MQ_GOLD})`; g.lineWidth = 10; g.beginPath(); g.arc(Q.x - cx, Q.y - cy, 72, 0, TAU); g.stroke(); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${MQ_GOLD})`; g.lineWidth = 10; efCirc(g, Q.x - cx, Q.y - cy, 72); g.restore();
   for (let i = 0; i < n; i++) {
     const p = mqLordPos(Q, i, n), x = p.x - cx, y = p.y - cy;
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MQ_GOLD})`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(Q.x - cx, Q.y - cy, Math.hypot(p.x - Q.x, p.y - Q.y), p.a - 0.6, p.a); g.stroke(); g.drawImage(rkGlowSpr(MQ_GOLD), x - 20, y - 20, 40, 40); g.restore();
@@ -313,7 +313,7 @@ function mqSupAir(Q, cx, cy) {
   g.globalAlpha = 0.5 * k; g.drawImage(rkGlowSpr(MQ_SUN), x - 60, y - 60, 120, 120);
   g.globalAlpha = 0.55 * k; g.fillStyle = '#fde68a';   // corona de rayos del sol que gira
   for (let i = 0; i < 12; i++) { const a = t * 1.2 + i / 12 * TAU, L = 40 + (i % 2) * 12 + Math.sin(t * 6 + i) * 3; g.beginPath(); g.moveTo(x + Math.cos(a - 0.09) * 24, y + Math.sin(a - 0.09) * 24); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.lineTo(x + Math.cos(a + 0.09) * 24, y + Math.sin(a + 0.09) * 24); g.closePath(); g.fill(); }
-  g.globalAlpha = 0.8 * k; g.strokeStyle = '#fff7ed'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 24, 0, TAU); g.stroke();
+  g.globalAlpha = 0.8 * k; g.strokeStyle = '#fff7ed'; g.lineWidth = 2; efCirc(g, x, y, 24);
   g.restore();
 }
 AIB.sklaser = {
@@ -359,7 +359,7 @@ aiReg('mq', {
     else if (k === 'mqcase') { g.save(); g.translate(x, y); g.rotate(o.rot); g.fillStyle = '#eab308'; g.fillRect(-2.5, -1, 5, 2); g.restore(); }
     else if (k === 'mqcross') {   // retícula roja que se cierra sobre el mob
       const e = o.o, ex = e && !e.dead ? e.x - o.x + x : x, ey = e && !e.dead ? e.y - o.y + y : y, R = 26 - rkOut(Math.min(1, f * 3)) * 12;
-      g.save(); g.globalAlpha = 1 - f; g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey, R, 0, TAU); g.stroke();
+      g.save(); g.globalAlpha = 1 - f; g.strokeStyle = '#ef4444'; g.lineWidth = 2; efCirc(g, ex, ey, R);
       for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; g.beginPath(); g.moveTo(ex + Math.cos(a) * (R - 6), ey + Math.sin(a) * (R - 6)); g.lineTo(ex + Math.cos(a) * (R + 7), ey + Math.sin(a) * (R + 7)); g.stroke(); } g.restore();
     }
     else if (k === 'mqcrate') {   // caja de suministros que cae del cielo con paracaídas
@@ -380,14 +380,14 @@ aiReg('mq', {
     else if (k === 'mqtech') {   // anillos tecnológicos que se cierran sobre el súper mono
       const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y, R = o.R * (1 - rkOut(f));
       g.save(); g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 3; i++) { const rr = R * (1 - i * 0.18); if (rr < 4) continue; g.globalAlpha = 0.7 * f; g.strokeStyle = i ? `rgb(${MQ_LAS})` : '#ffffff'; g.lineWidth = 2; g.setLineDash([14, 8]); g.lineDashOffset = game.t * (i % 2 ? 60 : -60); g.beginPath(); g.arc(qx, qy, rr, 0, TAU); g.stroke(); }
+      for (let i = 0; i < 3; i++) { const rr = R * (1 - i * 0.18); if (rr < 4) continue; g.globalAlpha = 0.7 * f; g.strokeStyle = i ? `rgb(${MQ_LAS})` : '#ffffff'; g.lineWidth = 2; g.setLineDash([14, 8]); g.lineDashOffset = game.t * (i % 2 ? 60 : -60); efCirc(g, qx, qy, rr); }
       g.setLineDash([]); g.globalAlpha = f; g.drawImage(rkGlowSpr(MQ_LAS), qx - 30, qy - 30, 60, 60); g.restore();
     }
     else if (k === 'mqanni') {   // aniquilación: disco blanco, anillo hexagonal y rayos
       const R = o.R * rkOut(Math.min(1, f * 2)), al = 1 - f;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.fillStyle = `rgb(${MQ_LAS})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
       g.globalAlpha = al; g.strokeStyle = '#fff1f2'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * TAU + f; i ? g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R) : g.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } g.stroke();
-      g.strokeStyle = `rgb(${MQ_LAS})`; g.lineWidth = 6; g.beginPath(); g.arc(x, y, R * 0.9, 0, TAU); g.stroke();
+      g.strokeStyle = `rgb(${MQ_LAS})`; g.lineWidth = 6; efCirc(g, x, y, R * 0.9);
       for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.globalAlpha = al * 0.7; g.lineWidth = 2; g.strokeStyle = '#ffffff'; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.2, y + Math.sin(a) * R * 0.2); g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.stroke(); }
       g.restore();
     }

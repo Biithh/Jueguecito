@@ -189,7 +189,7 @@ function drawEtGround(cx, cy) {
     if (Q.mirror > 0) {   // círculo de tinta carmesí con el tiempo que queda
       const since = Q._etMT !== undefined ? t - Q._etMT : 1, R = (Q.r + 40) * rkOut(Math.min(1, since / 0.4)), left = Math.min(1, Q.mirror / 8);
       g.save(); g.fillStyle = 'rgba(40,2,8,.35)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-      g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${ET_RED},.18)`; g.lineWidth = 6; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${ET_RED},.18)`; g.lineWidth = 6; efCirc(g, x, y, R);
       g.strokeStyle = `rgba(${ET_RED},.7)`; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke();
       g.restore();
     }

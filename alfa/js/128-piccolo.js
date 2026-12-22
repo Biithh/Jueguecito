@@ -251,7 +251,7 @@ function pcGround(Q, cx, cy) {
   const el = PC_ULT - Q.pcUlt; if (el < 0.5 || el > 1.7) return;
   const g = ctx, x = Q.pcUX - cx, y = Q.pcUY - cy, R = PC_UR * (Q.pcEvoUlt ? 1.2 : 1) + 50, p = Math.min(1, (el - 0.5) / 0.4);
   g.save(); g.globalAlpha = 0.22 * p; g.fillStyle = `rgb(${PC_K})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-  g.globalAlpha = 0.6 * p; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -game.t * 50; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.6 * p; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -game.t * 50; efCirc(g, x, y, R); g.setLineDash([]);
   g.restore();
 }
 

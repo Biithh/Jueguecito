@@ -361,7 +361,7 @@ function dhCastleDraw(g, cx, cy) {   // castillo de hielo visto desde arriba (to
   const tower = (x, y, r) => { g.fillStyle = K.sh; g.beginPath(); g.arc(x + 6, y + 8, r, 0, TAU); g.fill();
     const gr = g.createRadialGradient(x - r * 0.4, y - r * 0.4, 2, x, y, r); gr.addColorStop(0, K.hi); gr.addColorStop(0.6, K.mid); gr.addColorStop(1, K.lo); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     for (let k = 0; k < 10; k++) { const a0 = k * TAU / 10, a1 = (k + 1) * TAU / 10, lit = Math.cos((a0 + a1) / 2 + 2.4); g.fillStyle = lit > 0 ? `rgba(255,255,255,${0.25 + lit * 0.55})` : `rgba(0,0,0,${-lit * 0.4})`; g.beginPath(); g.moveTo(x - r * 0.08, y - r * 0.08); g.arc(x, y, r * 0.97, a0, a1); g.closePath(); g.fill(); }
-    g.strokeStyle = K.line; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.strokeStyle = K.line; g.lineWidth = 2.5; efCirc(g, x, y, r);
     for (let k = 0; k < 12; k++) { const a = k * TAU / 12; g.fillStyle = K.spike; g.beginPath(); g.moveTo(x + Math.cos(a - 0.12) * r, y + Math.sin(a - 0.12) * r); g.lineTo(x + Math.cos(a) * r * 1.28, y + Math.sin(a) * r * 1.28); g.lineTo(x + Math.cos(a + 0.12) * r, y + Math.sin(a + 0.12) * r); g.fill(); g.strokeStyle = K.line; g.lineWidth = 1.2; g.stroke(); }
     g.fillStyle = K.hi; g.beginPath(); g.arc(x - r * 0.08, y - r * 0.08, r * 0.1, 0, TAU); g.fill(); };
   g.fillStyle = K.sh; g.beginPath(); g.roundRect(-118, -58, 252, 140, 18); g.fill();
@@ -903,7 +903,7 @@ function dhFloor(cx, cy) {
   c.restore();
   // avisos de las púas del Rey Hielo
   for (const k of DHX.spk) { const x = k.x - cx, y = k.y - cy, f = Math.min(1, k.t / k.T);
-    if (!k.done) { c.save(); c.globalAlpha = 0.3 + 0.4 * f; c.strokeStyle = DHV.boss.kf; c.lineWidth = 2.5; c.setLineDash([8, 6]); c.lineDashOffset = -t * 40; c.beginPath(); c.arc(x, y, k.r, 0, TAU); c.stroke(); c.setLineDash([]); c.globalAlpha = 0.16 + 0.2 * f; c.fillStyle = DHV.boss.kf; c.beginPath(); c.arc(x, y, k.r * f, 0, TAU); c.fill(); c.restore(); }
+    if (!k.done) { c.save(); c.globalAlpha = 0.3 + 0.4 * f; c.strokeStyle = DHV.boss.kf; c.lineWidth = 2.5; c.setLineDash([8, 6]); c.lineDashOffset = -t * 40; efCirc(c, x, y, k.r); c.setLineDash([]); c.globalAlpha = 0.16 + 0.2 * f; c.fillStyle = DHV.boss.kf; c.beginPath(); c.arc(x, y, k.r * f, 0, TAU); c.fill(); c.restore(); }
     else { const g = Math.min(1, (k.t - k.T) / 0.1), out = Math.max(0, (k.t - k.T - 0.45) / 0.25); c.save(); c.globalAlpha = 1 - out;
       for (let q = 0; q < 9; q++) { const a = q * TAU / 9 + srnd(q, k.x) * 0.5, d = q ? k.r * (0.35 + srnd(q, k.y) * 0.45) : 0, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, hh = (14 + srnd(q, 3) * 10) * g;
         c.fillStyle = 'rgba(10,30,60,.35)'; c.beginPath(); c.moveTo(px - 6, py); c.lineTo(px + hh * 0.5, py + hh * 0.35); c.lineTo(px + 6, py); c.fill();
@@ -982,7 +982,7 @@ function dhAir(cx, cy) {
     if (p.c === 'dust') { c.globalAlpha = k * 0.45; c.drawImage(dhGlow('160,150,130'), x - r, y - r, r * 2, r * 2); continue; }
     if (p.add) c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, k * 1.6); c.drawImage(dhGlow(p.c), x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over'; }
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-  for (const R of DHX.rings) { const k = 1 - R.l / R.L, r = R.r0 + (R.r1 - R.r0) * (1 - (1 - k) * (1 - k)); c.globalAlpha = (1 - k) * 0.9; c.strokeStyle = R.c; c.lineWidth = R.w * (1 - k * 0.5); c.beginPath(); c.arc(R.x - cx, R.y - cy, r, 0, TAU); c.stroke(); }
+  for (const R of DHX.rings) { const k = 1 - R.l / R.L, r = R.r0 + (R.r1 - R.r0) * (1 - (1 - k) * (1 - k)); c.globalAlpha = (1 - k) * 0.9; c.strokeStyle = R.c; c.lineWidth = R.w * (1 - k * 0.5); efCirc(c, R.x - cx, R.y - cy, r); }
   c.globalAlpha = 1;
   // carámbanos del Rey Hielo
   { const Bo = DHV.boss; for (const s of DHX.ishards) { c.save(); c.translate(s.x - cx, s.y - cy); c.rotate(s.a); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5;

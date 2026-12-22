@@ -37,7 +37,7 @@ function drawMsSpin(Q, cx, cy) {
   g.save(); g.globalAlpha = 0.18 * k; g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.arc(x, y, Q.r + 4, 0, TAU, true); g.fill();   // disco borroso
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 3; i++) { const b = sp.rot - i * 0.35; g.globalAlpha = (0.5 - i * 0.14) * k; g.strokeStyle = `rgb(${MS_STEEL})`; g.lineWidth = 10 - i * 2; g.beginPath(); g.arc(x, y, R - 6, b - 0.6, b); g.stroke(); g.beginPath(); g.arc(x, y, R - 6, b + Math.PI - 0.6, b + Math.PI); g.stroke(); }   // estelas de las dos sierras
-  g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${MS_SPARK})`; g.lineWidth = 2; g.setLineDash([3, 9]); g.lineDashOffset = -game.t * 200; g.beginPath(); g.arc(x, y, R + 2, 0, TAU); g.stroke(); g.setLineDash([]);   // anillo de chispas
+  g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${MS_SPARK})`; g.lineWidth = 2; g.setLineDash([3, 9]); g.lineDashOffset = -game.t * 200; efCirc(g, x, y, R + 2); g.setLineDash([]);   // anillo de chispas
   g.restore();
   for (const s of [0, Math.PI]) { g.save(); g.translate(x, y); g.rotate(sp.rot + s); msBar(Q.r - 2, SL, 9, game.t * 120, 0.4); g.restore(); }
   for (let i = 0; i < 2; i++) { const b = sp.rot + i * Math.PI, px = Q.x + Math.cos(b) * R, py = Q.y + Math.sin(b) * R, tg = b + Math.PI / 2; if (Math.random() < 0.8) rfx({ k: 'msspark', x: px, y: py, vx: Math.cos(tg) * rand(250, 420), vy: Math.sin(tg) * rand(250, 420), drag: 0.02, life: rand(0.15, 0.3) }); }   // chispas tangentes

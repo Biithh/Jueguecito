@@ -543,8 +543,8 @@ function drawGodzillaGround(cx, cy) {
     Fulgor.corona(x,y,R,o.t,al,false);
     g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.35 * al; g.fillStyle = 'rgba(251,146,60,.25)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-    for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }
-    for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.3 * al / k; g.strokeStyle = `rgb(${GZ_FIRE})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, Math.max(0, R - k * 34), 0, TAU); g.stroke(); }   // ondas que la siguen
+    for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; efCirc(g, x, y, R); }
+    for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.3 * al / k; g.strokeStyle = `rgb(${GZ_FIRE})`; g.lineWidth = 3; efCirc(g, x, y, Math.max(0, R - k * 34)); }   // ondas que la siguen
     g.restore();
   }
 }
@@ -585,7 +585,7 @@ function drawGodzillaAir(cx, cy) {
       const R = 40 + rkOut(f) * 200, al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a);
       g.globalAlpha = al * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), -R * 0.3, -R * 0.7, R * 1.2, R * 1.4);
       for (const [w, a2, c] of [[22, 0.3, GZ_ICE], [7, 0.8, GZ_W]]) { g.globalAlpha = al * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (1 - f * 0.6); g.beginPath(); g.arc(0, 0, R, -0.95, 0.95); g.stroke(); }
-      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * 0.55, 0, TAU); g.stroke();
+      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 3; efCirc(g, 0, 0, R * 0.55);
       g.globalAlpha = Math.max(0, 1 - f * 4); g.drawImage(rkGlowSpr(GZ_W), -50, -50, 100, 100);
       g.restore();
     }
@@ -598,7 +598,7 @@ function drawGodzillaAir(cx, cy) {
     }
     else if (o.k === 'gzlaser') { const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = f < 0.7 ? 1 : (1 - f) / 0.3; gzThinBeam(g, x, y, ex, ey, al); }
     else if (o.k === 'gzsteam') { const s2 = o.s * (0.6 + f * 1.3); g.save(); g.globalAlpha = (o.foam ? 0.55 : 0.45) * (1 - f); g.drawImage(hkDustSpr(), x - s2, y - s2, s2 * 2, s2 * 2); if (!o.foam) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * (1 - f); g.drawImage(rkGlowSpr('248,113,113'), x - s2 * 0.6, y - s2 * 0.6, s2 * 1.2, s2 * 1.2); } g.restore(); }
-    else if (o.k === 'gzm1mark') { const p = f, r = 10 + p * 40 + Math.sin(game.t * 60) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + p * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), x - r * 2, y - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalAlpha = 1 - p; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 70 * (1 - p) + r, 0, TAU); g.stroke(); g.restore(); }   // punto que se hincha antes de estallar
+    else if (o.k === 'gzm1mark') { const p = f, r = 10 + p * 40 + Math.sin(game.t * 60) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + p * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), x - r * 2, y - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalAlpha = 1 - p; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; efCirc(g, x, y, 70 * (1 - p) + r); g.restore(); }   // punto que se hincha antes de estallar
     else if (o.k === 'gzx') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, d = o.R * 0.75; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(qx + Math.cos(o.a) * d, qy + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 3; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-14, sd * -14); g.lineTo(14, sd * 14); g.stroke(); } g.drawImage(rkGlowSpr(GZ_ICE), -22, -22, 44, 44); g.restore(); }   // destello de la cruz
     else if (o.k === 'gzcell') {   // carne que burbujea y crece (regeneración de Minus One)
       const Q = o.o; if (!Q) continue; const p = Math.sin(Math.min(1, f) * Math.PI), bx = Q.x - cx + Math.cos(o.a) * o.d, by = Q.y - cy + Math.sin(o.a) * o.d, r = o.s * p;
@@ -617,7 +617,7 @@ function drawGodzillaAir(cx, cy) {
       g.globalCompositeOperation = 'lighter';
       g.globalAlpha = dome; g.drawImage(rkGlowSpr(GZ_BLUE), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8); g.drawImage(rkGlowSpr(GZ_W), x - R * 0.45, y - R * 0.45, R * 0.9, R * 0.9);
       g.globalAlpha = fl; g.drawImage(rkGlowSpr(GZ_W), x - R * 1.6, y - R * 1.6, R * 3.2, R * 3.2);
-      const wa = f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45; g.globalAlpha = 0.8 * wa; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 10; g.beginPath(); g.arc(x, y, wave, 0, TAU); g.stroke(); g.globalAlpha = 0.4 * wa; g.lineWidth = 34; g.stroke();
+      const wa = f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45; g.globalAlpha = 0.8 * wa; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 10; efCirc(g, x, y, wave); g.globalAlpha = 0.4 * wa; g.lineWidth = 34; g.stroke();
       g.restore();
     }
   }
@@ -633,7 +633,7 @@ function gzBeamFx(Q, b, cx, cy, w, fade) {
     const fire = Q.redMode > 0, c1 = fire ? GZ_FIRE : GZ_BLUE, c2 = fire ? GZ_GOLD : GZ_ICE;
     for (let k = 0; k < 9; k++) { const d = (t * 1600 + k * L / 9) % Math.max(1, L), s2 = w * (0.9 + 0.3 * Math.sin(k * 2.1 + t * 30)); g.globalAlpha = fade * 0.9; g.drawImage(rkGlowSpr(c2), ox + ux * d - s2, oy + uy * d - s2, s2 * 2, s2 * 2); }
     for (let k = 0; k < 10; k++) { const a = b.ang + (k - 4.5) * 0.18 + Math.sin(t * 40 + k) * 0.05, l = w * (1.3 + 0.6 * Math.sin(t * 25 + k * 1.7)); g.globalAlpha = fade * 0.7; g.strokeStyle = `rgb(${c1})`; g.lineWidth = 2; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(a) * l, oy + Math.sin(a) * l); g.stroke(); }
-    g.globalAlpha = fade * 0.5; g.strokeStyle = `rgb(${c2})`; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, w * (1.1 + 0.25 * Math.sin(t * 22)), 0, TAU); g.stroke();
+    g.globalAlpha = fade * 0.5; g.strokeStyle = `rgb(${c2})`; g.lineWidth = 2; efCirc(g, ox, oy, w * (1.1 + 0.25 * Math.sin(t * 22)));
   } else if (st === 'm1') {   // Minus One: rayo blanco y grueso, ondas de presión que avanzan y cono de choque desde la boca
     g.globalAlpha = fade * 0.85; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.55; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();
     for (let k = 0; k < 6; k++) { const p2 = (t * 1.6 + k / 6) % 1, d = p2 * L, R2 = w * (0.8 + p2 * 0.9); g.globalAlpha = fade * (1 - p2) * 0.85; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(ox + ux * d, oy + uy * d, R2 * 0.35, R2, b.ang, -Math.PI / 2, Math.PI / 2); g.stroke(); }

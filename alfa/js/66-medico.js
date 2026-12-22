@@ -32,7 +32,7 @@ function mdUberShine(Q, cx, cy) {
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter';
   g.fillStyle = 'rgba(253,230,138,.12)'; g.fillRect(x - R, y - R, R * 2, R * 2);
   g.translate(x + sw * R * 1.6, y); g.rotate(0.6); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(-3, -R * 2, 6, R * 4); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-9, -R * 2, 18, R * 4); g.restore();   // destello que barre
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.2 * Math.sin(game.t * 12); g.strokeStyle = `rgb(${MD_GOLD})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R + 3, 0, TAU); g.stroke(); g.globalAlpha = 0.2; g.drawImage(rkGlowSpr(MD_RED), x - R * 2.4, y - R * 2.4, R * 4.8, R * 4.8); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.2 * Math.sin(game.t * 12); g.strokeStyle = `rgb(${MD_GOLD})`; g.lineWidth = 2.5; efCirc(g, x, y, R + 3); g.globalAlpha = 0.2; g.drawImage(rkGlowSpr(MD_RED), x - R * 2.4, y - R * 2.4, R * 4.8, R * 4.8); g.restore();
 }
 
 // ---------------------------------------------------------------- jeringas, sierra y C

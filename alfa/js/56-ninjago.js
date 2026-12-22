@@ -28,7 +28,7 @@ function drawSpinjitzu(Q, c, x, y) {
   const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 46 * (0.6 + 0.4 * k);
   // sombra, alcance real (110) y surco que gira en el suelo
   g.globalAlpha = 0.3 * K; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + 8, R * 0.95, R * 0.75, 0, 0, TAU); g.fill();
-  g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; g.setLineDash([16, 10]); g.lineDashOffset = -t * 160; g.beginPath(); g.arc(x, y, 110, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; g.setLineDash([16, 10]); g.lineDashOffset = -t * 160; efCirc(g, x, y, 110); g.setLineDash([]);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * K; g.drawImage(rkGlowSpr(E.a), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
   // bandas del tornado: de fuera a dentro, cada una más rápida y más clara, un poco más arriba (efecto de cono)
   const hx = q => '#' + q.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), low = OPT.fx === 'bajo', H1 = efHoja('fx-humo', hx(E.a), 512, 256), H2 = efHoja('fx-humo', hx(E.b), 512, 256);
@@ -191,7 +191,7 @@ function jyDrawAir(g, o, cx, cy, f) {
     g.globalCompositeOperation = 'source-over';
   } else if (o.k === 'jyhit') {
     const x = o.x - cx, y = o.y - cy; if (!o.done) { o.done = 1; rkSparks(o.x, o.y, 6, 280, JY_Y); kfx({ k: 'jyburn', x: o.x, y: o.y, r: rand(14, 20), life: 1.6, seed: Math.random() * 9 }); }
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); g.drawImage(rkGlowSpr(JY_B), x - 40, y - 40, 80, 80); g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = `rgb(${JY_W})`; g.lineWidth = 3 * (1 - f) + 0.5; g.beginPath(); g.arc(x, y, 20 + f * 100, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); g.drawImage(rkGlowSpr(JY_B), x - 40, y - 40, 80, 80); g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = `rgb(${JY_W})`; g.lineWidth = 3 * (1 - f) + 0.5; efCirc(g, x, y, 20 + f * 100); g.globalCompositeOperation = 'source-over';
   } else if (o.k === 'jycrackle') {   // el mob se queda chisporroteando un momento
     const e = o.e; if (!e || e.dead) { o.t = o.life; return; } const x = e.x - cx, y = e.y - cy, r = e.r + 3; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${f < 0.5 ? JY_W : JY_Y})`; g.lineWidth = 1.5; g.beginPath();
     for (let i = 0; i < 2; i++) { const a = Math.random() * TAU; g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a + 0.4) * (r + 6), y + Math.sin(a + 0.4) * (r + 6)); g.lineTo(x + Math.cos(a + 0.8) * r, y + Math.sin(a + 0.8) * r); } g.stroke();
@@ -224,7 +224,7 @@ function cnDrawAir(g, o, cx, cy, f) {
     g.globalAlpha = 0.35 * up; g.fillStyle = '#000'; g.fillRect(x - s, y - s * 0.6, s * 2, s * 1.2);
     g.save(); g.translate(x, y - z); g.rotate(o.a + o.rot * up); g.globalAlpha = Math.min(1, (1 - f) * 4); g.fillStyle = '#57534e'; g.fillRect(-s, -s * 0.7, s * 2, s * 1.4); g.fillStyle = '#78716c'; g.fillRect(-s, -s * 0.7, s * 2, s * 0.5); g.strokeStyle = '#1c1917'; g.lineWidth = 1.2; g.strokeRect(-s, -s * 0.7, s * 2, s * 1.4); g.restore();
     if (f > 0.7 && !o.done) { o.done = 1; kjDust(o.x, o.y, 12, 0.4); }
-  } else if (o.k === 'cnwave') { const x = o.x - cx, y = o.y - cy, r = o.R * rkOut(f); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${CN_S})`; g.lineWidth = 10 * (1 - f) + 2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = `rgb(${CN_G})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 0.97, 0, TAU); g.stroke(); }
+  } else if (o.k === 'cnwave') { const x = o.x - cx, y = o.y - cy, r = o.R * rkOut(f); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${CN_S})`; g.lineWidth = 10 * (1 - f) + 2; efCirc(g, x, y, r); g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = `rgb(${CN_G})`; g.lineWidth = 2; efCirc(g, x, y, r * 0.97); }
   else if (o.k === 'cnorb') {   // roca que gira alrededor del tornado
     const Q = o.o, a = o.a + o.va * o.t, d = o.d * (1 - f * 0.3), x = (Q ? Q.x : o.x) + Math.cos(a) * d - cx, y = (Q ? Q.y : o.y) + Math.sin(a) * d - cy, s = o.s;
     g.save(); g.translate(x, y - 6); g.rotate(a * 2); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1; g.beginPath(); g.moveTo(s, 0); g.lineTo(s * 0.2, -s * 0.9); g.lineTo(-s, -s * 0.3); g.lineTo(-s * 0.5, s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore();

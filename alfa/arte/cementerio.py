@@ -150,7 +150,7 @@ def cienaga():
     for _ in range(26):   # nenúfares, juncos y raíces
         p = Point(x+RNG.uniform(-330, 330), y+RNG.uniform(-230, 250))
         if not r.buffer(-22).contains(p): continue
-        q = RNG.uniform(9, 17); a0 = RNG.uniform(0, 6); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(a0+t)*q, math.sin(a0+t)*q) for t in np.linspace(.3, TAU-.3, 16)], 0, 1.6, .4), p.x, p.y, -7), pick(['#4f8a4a', '#6b9a4a', '#3f7a52'])); flower(p.x+2, p.y, -4, 6, '#d8a0ff') if RNG.random() < .4 else None
+        q = RNG.uniform(9, 17); a0 = RNG.uniform(0, 6); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(a0+t)*q, math.sin(a0+t)*q) for t in np.linspace(.3, TAU-.3, 16)], 0, 1.6, .4), p.x, p.y, -7.6+.17*(_ % 9)), pick(['#4f8a4a', '#6b9a4a', '#3f7a52'])); flower(p.x+2, p.y, -4, 6, '#d8a0ff') if RNG.random() < .4 else None
     for i in range(int(g.exterior.length/40)): p = g.buffer(12).exterior.interpolate(i*40); matas(p.x+NR.normal(0, 9, 5), p.y+NR.normal(0, 7, 5), 20, ['#4f6b3a', '#7a8a48', '#3a5238'], k=8, alto=2.2) if i % 2 else None
     [seco(x+a, y+b, s) for a, b, s in [(-330, -60, 74), (330, 90, 80), (60, 290, 66), (-90, 270, 60), (270, -220, 70)]]; [seta(x+a, y+b, s) for a, b, s in [(-260, 220, 16), (-240, 240, 11), (210, 170, 15), (230, 186, 10), (90, -60, 9), (350, -20, 14)]]
 def seta(x, y, r): z = gz(x, y); B(gloss(), True).add(tr(lathe([(r*.4, 0), (r*.34, r*1.2)], 10), x, y, z), '#e8e0f0'); B(gloss(), True).add(tr(lathe([(r, 0), (r*.94, r*.4), (r*.55, r*.8), (.4, r*.95)], 22), x, y, z+r*1.1), '#7a4fd0'); [B(glow(2), True).add(tr(ball(r*.14, 8), x+math.cos(a)*r*.6, y+math.sin(a)*r*.6, z+r*1.72), '#a8f0ff') for a in np.linspace(0, TAU, 6)[:-1]]; luz(x, y, r*6, '150,200,255', .3); sol(x, y, r*.7)

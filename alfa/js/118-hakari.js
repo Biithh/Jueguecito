@@ -112,8 +112,8 @@ SKZ.hqdom = function (z, x, y, fade) {
   g.restore();
   g.save(); g.globalCompositeOperation = 'lighter';
   // marco de neón con bombillas que corren
-  g.globalAlpha = 0.9 * al; g.strokeStyle = `rgb(${HQ_PK})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
-  g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${HQ_CY})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R - 8, 0, TAU); g.stroke();
+  g.globalAlpha = 0.9 * al; g.strokeStyle = `rgb(${HQ_PK})`; g.lineWidth = 3; efCirc(g, x, y, R);
+  g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${HQ_CY})`; g.lineWidth = 1.5; efCirc(g, x, y, R - 8);
   const n = 48, run = Math.floor(t * 18);
   for (let i = 0; i < n; i++) {
     const aa = i / n * TAU, on = (i + run) % 4 === 0, col = i % 2 ? HQ_G : HQ_PK;

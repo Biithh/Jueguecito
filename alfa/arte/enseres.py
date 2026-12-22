@@ -182,6 +182,20 @@ def drusa(i):   # penacho de cristales de hielo que sale hacia +x: agujas grande
     for q in range(13):
         u = (q-6)/6; g = u*.62+RNG.uniform(-.07, .07); L = (205-120*abs(u)**1.1)*RNG.uniform(.8, 1.08); r = (22-10*abs(u))*RNG.uniform(.75, 1.1); B(ice()).add(tr(aguja(L, r, 6, RNG.uniform(.22, .42)), -100+RNG.uniform(-4, 14), u*20, 6+RNG.uniform(0, 14), rot=g+math.pi/2, tilt=('X', RNG.uniform(1.18, 1.42))), jit(C[(q*2+i) % 5], .05))
     [B(ice()).add(tr(aguja(RNG.uniform(22, 46), RNG.uniform(6, 10)), -92+RNG.uniform(-12, 40), RNG.uniform(-34, 34), 14, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.2, .9))), pick(['#e4f8ff', '#b8e6fb', '#7cc6f2'], .04)) for _ in range(12)]
+def cubo(i):   # bloque de hielo tallado a golpes: caras planas desiguales, aristas mordidas, escarcha en el canto y agujas que le salen por abajo. La transparencia se la da cubo_alfa()
+    seed(500+i); C = ['#5fb4ea', '#86ccf4', '#a9defa']; ice = lambda: mat('hieloc', .1, noise=.22, nscale=2.2, bump=.22, bscale=7, coat=1, ao=.45)
+    for k in range(10): a = k*TAU/10+RNG.uniform(-.25, .25); d = 58+6*abs(math.sin(2*a)); B(ice()).add(tr(aguja(RNG.uniform(20, 36), RNG.uniform(7, 11)), math.cos(a)*d*.9, math.sin(a)*d*.9, 3, rot=a+math.pi/2, tilt=('X', RNG.uniform(.9, 1.3))), pick(['#c4ebff', '#8fd0f6'], .04))
+    P_ = [(sx*(50+RNG.uniform(-7, 5)), sy*(50+RNG.uniform(-7, 5)), 78+RNG.uniform(-5, 4)) for sx in (-1, 1) for sy in (-1, 1)]
+    for u in (-.55, 0, .55): P_ += [(s*(61+RNG.uniform(-3, 4)), u*80+RNG.uniform(-9, 9), 52+RNG.uniform(-9, 9)) for s in (-1, 1)]+[(u*80+RNG.uniform(-9, 9), s*(61+RNG.uniform(-3, 4)), 52+RNG.uniform(-9, 9)) for s in (-1, 1)]
+    P_ += [(sx*(56+RNG.uniform(-6, 4)), sy*(56+RNG.uniform(-6, 4)), z) for sx in (-1, 1) for sy in (-1, 1) for z in (0, 48)]+[(RNG.uniform(-24, 24), RNG.uniform(-24, 24), 84+RNG.uniform(0, 5)) for _ in range(4)]
+    B(ice()).add(casco(P_), C[0])   # bloque de facetas planas
+def casco(P):   # envolvente convexa de unos puntos, con las caras mirando hacia fuera
+    from scipy.spatial import ConvexHull; P = np.array(P, float); h = ConvexHull(P); F = []
+    for s, e in zip(h.simplices, h.equations): a, b, c = P[s]; F.append(list(s) if np.dot(np.cross(b-a, c-a), e[:3]) > 0 else list(s[::-1]))
+    return P, F
+def cubo_alfa(png):   # se ve al enemigo dentro: transparente en el centro, denso en el canto y en los brillos
+    from PIL import Image; im = np.asarray(Image.open(png).convert('RGBA')).astype(float)/255; H_, W_ = im.shape[:2]; n = H_; yy, xx = np.mgrid[0:H_, 0:W_]; u = ((xx % n)+.5)/n*2-1; v = (yy+.5)/n*2-1; d = np.maximum(np.abs(u), np.abs(v))/.75
+    s_ = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); L_ = im[..., :3].mean(-1); k = np.clip(.40+.52*s_(.45, .95, d)+.75*s_(.72, .95, L_), 0, 1); w = u+v; vet = (np.exp(-((w+.38)/.085)**2)+.7*np.exp(-((w+.14)/.035)**2)+.45*np.exp(-((w-.42)/.06)**2))*(d < .86)*(.75+.25*np.sin(u*9)); im[..., :3] += (1-im[..., :3])*(vet*.62)[..., None]; k = np.clip(k+vet*.42, 0, 1); fil = np.exp(-((d-.80)/.022)**2)*.55*(u+v < .6); im[..., :3] += (1-im[..., :3])*fil[..., None]; im[..., 3] *= k; Image.fromarray((im*255).astype('uint8')).save(png)
 def yoyo():   # yoyó de acero torneado: ranuras concéntricas, corona azul esmaltada, ocho muescas y buje
     B(acero(), True).add(tr(lathe([(0, 20), (22, 20), (24, 17), (28, 17), (30, 21), (60, 27), (63, 22), (67, 22), (70, 28), (98, 24), (108, 14), (110, 4), (106, 0)], 96), 0, 0, 0), '#c9d3e4')
     slab(circle(0, 0, 64, 64).difference(circle(0, 0, 32, 48)), 20, 27.5, '#2f57c8', mat('laca', .16, noise=.05, coat=1), 2)
@@ -204,6 +218,7 @@ if __name__ == '__main__':
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp
+    elif hoja == 'cubo': [grupo(lambda i=i: cubo(i), 80+i*160, 80) for i in range(4)]; shoot(sys.argv[1], 0, 0, 640, 160, esc, 40, alpha=True, expo=-.1, look='Medium High Contrast'); cubo_alfa(sys.argv[1])   # fx-cubo.webp
     elif hoja == 'yoyo': grupo(yoyo, 120, 120); shoot(sys.argv[1], 0, 0, 240, 240, esc, 40, alpha=True, expo=-.35, look='Medium High Contrast')   # fx-yoyo.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp

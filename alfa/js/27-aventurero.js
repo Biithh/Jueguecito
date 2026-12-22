@@ -79,7 +79,7 @@ function avBagFx(Q, cx, cy) {
     const k = Math.sin(Math.PI * (dt - 0.6) / 0.8);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * k; g.drawImage(rkGlowSpr(AV_GREEN), x - 50, y - 50, 100, 100); g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 6; i++) { const ph = (dt * 1.4 + i / 6) % 1, a = i * 2.4, px = x + Math.cos(a) * 20, py = y + Math.sin(a) * 12 - ph * 40; g.globalAlpha = Math.sin(Math.PI * ph) * k; g.fillStyle = '#4ade80'; g.fillRect(px - 1.5, py - 5, 3, 10); g.fillRect(px - 5, py - 1.5, 10, 3); }
-    g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${AV_GOLD})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, Q.r + 10 + Math.sin(game.t * 12) * 2, 0, TAU); g.stroke();
+    g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${AV_GOLD})`; g.lineWidth = 2.5; efCirc(g, x, y, Q.r + 10 + Math.sin(game.t * 12) * 2);
     g.globalAlpha = 1;
   }
 }

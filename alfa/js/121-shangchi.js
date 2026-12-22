@@ -18,10 +18,10 @@ function sqRing(g, R, glow, rot) {
   if (glow > 0 && !artGet('fx-anillo')) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow); g.drawImage(rkGlowSpr(SQ_B), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.restore(); }
   const im = artGet('fx-anillo'); if (im) {   // anillo de hierro forjado (arte/enseres.py) y su vena de luz
     const s = R * 1.28; if (R > 14 && OPT.fx !== 'bajo') { const q = g.globalAlpha; g.globalAlpha = q * 0.4; g.filter = 'none'; g.drawImage(im, -s + R * 0.12, -s + R * 0.2, s * 2, s * 2); g.globalAlpha = q; } g.save(); g.rotate(rot || 0); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
-    if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * 0.85; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = Math.max(1, R * 0.09); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.globalAlpha *= 0.3; g.lineWidth = R * 0.34; g.stroke(); g.restore(); } return;
+    if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * 0.85; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = Math.max(1, R * 0.09); efCirc(g, 0, 0, R); g.globalAlpha *= 0.3; g.lineWidth = R * 0.34; g.stroke(); g.restore(); } return;
   }
   const w = Math.max(1.6, R * 0.34);
-  g.lineWidth = w + 2; g.strokeStyle = '#0b1220'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();   // contorno
+  g.lineWidth = w + 2; g.strokeStyle = '#0b1220'; efCirc(g, 0, 0, R);   // contorno
   g.lineWidth = w; g.strokeStyle = '#475569'; g.stroke();                                              // hierro
   g.lineWidth = w * 0.45; g.strokeStyle = glow > 0 ? `rgb(${SQ_B})` : '#64748b'; g.stroke();           // vena de energía
   g.lineWidth = Math.max(0.8, w * 0.28); g.strokeStyle = 'rgba(255,255,255,.75)';                    // brillo arriba a la izquierda
@@ -81,7 +81,7 @@ AIB.sqring = {
   draw(b, x, y) {
     const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, R = b.r;
     g.save(); g.globalCompositeOperation = 'lighter';   // estela: copias que se apagan
-    for (let i = 1; i <= 4; i++) { g.globalAlpha = 0.22 * (1 - i / 5); g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = R * 0.5; g.beginPath(); g.arc(x - ux * i * 9, y - uy * i * 9, R * (1 - i * 0.06), 0, TAU); g.stroke(); }
+    for (let i = 1; i <= 4; i++) { g.globalAlpha = 0.22 * (1 - i / 5); g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = R * 0.5; efCirc(g, x - ux * i * 9, y - uy * i * 9, R * (1 - i * 0.06)); }
     g.restore();
     g.save(); g.translate(x, y); sqRing(g, R * 1.1, 0.9, game.t * 18 + (b.rot || 0)); g.restore();
   },
@@ -208,7 +208,7 @@ function sqAir(Q, cx, cy) {
   if (Q.sqOrb > 0) {   // remolino de anillos alrededor
     const fin = Math.min(1, Q.sqOrb / 0.3), st = Math.min(1, (3.5 - Q.sqOrb) / 0.25), k0 = Math.min(fin, st);
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28 * k0; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 16;
-    g.beginPath(); g.arc(x, y, SQ_ORB_R, 0, TAU); g.stroke();
+    efCirc(g, x, y, SQ_ORB_R);
     g.globalAlpha = 0.6 * k0; g.lineWidth = 2; g.strokeStyle = `rgb(${SQ_BL})`;
     for (let k = 0; k < 10; k++) { const a = game.t * 6.5 + k * TAU / 10; g.beginPath(); g.arc(x, y, SQ_ORB_R, a - 0.5, a); g.stroke(); }
     g.restore();
@@ -252,7 +252,7 @@ aiReg('sq', {
     if (o.k === 'sqmark') {   // aro quemado en el suelo con grietas que brillan en azul y se apagan
       const al = f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9;
       g.save(); g.translate(x, y); g.rotate(o.rot);
-      g.globalAlpha = 0.55 * al; g.strokeStyle = '#020617'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, o.R, 0, TAU); g.stroke();
+      g.globalAlpha = 0.55 * al; g.strokeStyle = '#020617'; g.lineWidth = 9; efCirc(g, 0, 0, o.R);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (0.7 - f * 0.4); g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 3; g.stroke();
       g.lineWidth = 1.6; g.beginPath();
       for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + 0.3, r0 = o.R * 1.05, r1 = o.R * (1.5 + (k % 3) * 0.2); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + 0.12) * (r0 + r1) / 2, Math.sin(a + 0.12) * (r0 + r1) / 2); g.lineTo(Math.cos(a - 0.05) * r1, Math.sin(a - 0.05) * r1); }

@@ -89,7 +89,7 @@ function rgHundredFx(Q, cx, cy, lay) {
     }
     g.globalCompositeOperation = 'source-over';
     for (const e of enemies) if (!e.dead && e.carry && e.carry.t > 0) {   // mobs levantados por la telequinesis
-      const ex = e.x - cx, ey = e.y - cy; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.strokeStyle = `rgb(${RG_VIO})`; g.lineWidth = 3; g.beginPath(); g.arc(ex, ey, e.r + 5 + Math.sin(t * 20) * 2, 0, TAU); g.stroke(); g.globalAlpha = 0.35; g.drawImage(rkGlowSpr(RG_VIO), ex - e.r * 2, ey - e.r * 2, e.r * 4, e.r * 4); g.globalCompositeOperation = 'source-over';
+      const ex = e.x - cx, ey = e.y - cy; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.strokeStyle = `rgb(${RG_VIO})`; g.lineWidth = 3; efCirc(g, ex, ey, e.r + 5 + Math.sin(t * 20) * 2); g.globalAlpha = 0.35; g.drawImage(rkGlowSpr(RG_VIO), ex - e.r * 2, ey - e.r * 2, e.r * 4, e.r * 4); g.globalCompositeOperation = 'source-over';
     }
     for (let i = 0; i < 8; i++) {   // escombros que flotan y giran alrededor (con sombra)
       const a = t * 0.9 + i * TAU / 8, r = 74 + 14 * Math.sin(t * 2 + i), z = 18 + 7 * Math.sin(t * 3 + i * 2), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.8, sz = 0.8 + (i % 3) * 0.25;

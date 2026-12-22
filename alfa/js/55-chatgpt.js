@@ -59,7 +59,7 @@ function gtVoiceFx(Q, cx, cy) {
   // barras del ecualizador alrededor (la voz)
   const N = 40; g.lineCap = 'round';
   for (let i = 0; i < N; i++) { const a = i / N * TAU, h = (6 + 18 * Math.abs(Math.sin(t * 7 + i * 1.7) * Math.sin(t * 3.1 + i * 0.6)) + kick * 16) * k, r0 = Q.r + 22; g.strokeStyle = i % 2 ? `rgba(${GT_W},${0.75 * k})` : `rgba(${GT_B},${0.8 * k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * (r0 + h), y + Math.sin(a) * (r0 + h)); g.stroke(); }
-  g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 2; g.setLineDash([6, 10]); g.lineDashOffset = -t * 40; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;   // alcance
+  g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 2; g.setLineDash([6, 10]); g.lineDashOffset = -t * 40; efCirc(g, x, y, R); g.setLineDash([]); g.globalAlpha = 1;   // alcance
 }
 function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que giran por dentro y respiran
   if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);
@@ -68,7 +68,7 @@ function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que gira
   g.fillStyle = 'rgba(219,234,254,.55)'; g.fillRect(x - R, y - R, R * 2, R * 2);
   for (let i = 0; i < 4; i++) { const a = t * (0.8 + i * 0.3) + i * 1.6, d = R * 0.45; g.globalAlpha = 0.7 * k; g.drawImage(rkGlowSpr(i % 2 ? GT_B : '37,99,235'), x + Math.cos(a) * d - R, y + Math.sin(a) * d - R, R * 2, R * 2); }
   g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr(GT_W), x - R * 0.7 + Math.sin(t * 2) * 4, y - R * 0.9, R * 1.2, R * 1.2);
-  g.restore(); g.globalAlpha = k; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.restore(); g.globalAlpha = k; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; efCirc(g, x, y, R);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * k; g.drawImage(rkGlowSpr(GT_B), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 
@@ -94,7 +94,7 @@ function drawGptAir(cx, cy) {
     else if (o.k === 'gtwave') {   // onda de voz: anillo con forma de onda de sonido
       const R = o.R * rkOut(f), al = 1 - f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 6 * al + 1; g.beginPath();
       for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, rr = R + Math.sin(a * 16 + o.t * 30) * 6 * al; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.stroke();
-      g.globalAlpha = 0.8 * al; g.strokeStyle = `rgb(${GT_W})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R * 0.94, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 0.8 * al; g.strokeStyle = `rgb(${GT_W})`; g.lineWidth = 1.5; efCirc(g, x, y, R * 0.94); g.globalCompositeOperation = 'source-over';
     }
     else if (o.k === 'gtimg') {   // lienzo de imagen que se genera de arriba abajo con su barra de progreso
       const S = 108 * rkBack(Math.min(1, f * 5)), p = Math.min(1, f * 1.6), al = f > 0.85 ? 1 - (f - 0.85) / 0.15 : 1;

@@ -56,7 +56,7 @@ function drawCfBanquet(z, cx, cy) {
   if (MT) { const s = R * 1.09 * open; g.save(); g.globalAlpha = 0.45 * k; g.drawImage(cdSoft('0,0,0'), x - s * 1.12 + 5, y - s * 1.1 + 9, s * 2.24, s * 2.24); g.globalAlpha = k; g.translate(x, y); g.rotate((1 - Math.min(1, open)) * -1.2); g.drawImage(MT, -s, -s, s * 2, s * 2); g.restore(); vapor(); return; }   // mesa modelada (arte/enseres.py)
   g.save(); g.globalAlpha = 0.55 * k; g.translate(x, y); g.scale(open, open); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
   const c = 26; for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) { g.fillStyle = (i + j) & 1 ? '#fef2f2' : '#dc2626'; g.fillRect(i * c, j * c, c, c); }
-  g.restore(); g.globalAlpha = 0.9 * k; g.strokeStyle = '#7f1d1d'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * open, 0, TAU); g.stroke();
+  g.restore(); g.globalAlpha = 0.9 * k; g.strokeStyle = '#7f1d1d'; g.lineWidth = 3; efCirc(g, x, y, R * open);
   // fuentes con comida que humean, repartidas por el mantel
   for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, d = R * 0.55 * open; const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; g.globalAlpha = k; hcirc(px, py, 16, '#f8fafc', '#94a3b8', 1.5); g.save(); g.translate(px, py); cfFood(g, i % 3, 9); g.restore(); }
   g.globalAlpha = k; hcirc(x, y, 22 * open, '#f8fafc', '#94a3b8', 2); g.save(); g.translate(x, y); g.scale(1.3, 1.3); cfFood(g, 0, 9); g.restore();   // el plato fuerte en el centro

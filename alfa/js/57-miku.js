@@ -58,7 +58,7 @@ function drawMikuConcert(z, cx, cy) {
   g.restore(); g.globalCompositeOperation = 'source-over';
   // borde de neón y onda del compás
   g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${MU_T})`; g.beginPath(); g.arc(x, y, R, 0, TAU); for (const [w, q] of [[26, 0.10], [13, 0.2], [5, 0.75]]) { g.globalAlpha = q * k * (0.75 + 0.25 * beat); g.lineWidth = w; g.stroke(); } g.globalAlpha = 0.9 * k; g.strokeStyle = '#eafffb'; g.lineWidth = 1.6; g.stroke(); g.restore();
-  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MU_P})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -t * 50; g.beginPath(); g.arc(x, y, R - 8, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MU_P})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -t * 50; efCirc(g, x, y, R - 8); g.setLineDash([]);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k * beat; efOnda(g, x, y, R * 1.04, beatP, '#7ff5e6', 0.8 * k * beat); g.globalCompositeOperation = 'source-over';
   // el público fuera del escenario: barras de luz que se mueven al ritmo (determinista por índice)
   const N = Math.min(72, Math.round(R / 5));

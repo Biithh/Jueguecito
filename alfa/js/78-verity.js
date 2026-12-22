@@ -80,7 +80,7 @@ function drawVerityGround(cx, cy) {
       g.save(); g.globalAlpha = up * 0.8; g.drawImage(lvSmileSpr(), x - 22, y - 22, 44, 44); g.globalCompositeOperation = 'lighter'; g.globalAlpha = up * 0.6; g.drawImage(rkGlowSpr(LV_W), x - 46, y - 46, 92, 92); g.restore();
     } else if (o.k === 'lvwave') {   // onda de miedo: aro oscuro con borde rojo
       const x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f), al = 1 - f;
-      g.save(); g.globalAlpha = al * 0.55; g.strokeStyle = '#1c0505'; g.lineWidth = 26 * (1 - f) + 4; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.save(); g.globalAlpha = al * 0.55; g.strokeStyle = '#1c0505'; g.lineWidth = 26 * (1 - f) + 4; efCirc(g, x, y, R);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${LV_R})`; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 48; i++) { const t = i / 48 * TAU, rr = R + Math.sin(t * 9 + f * 20) * 5; i ? g.lineTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr) : g.moveTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr); } g.stroke(); g.restore();
     }
   }
@@ -95,7 +95,7 @@ function drawVerityAir(cx, cy) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.95; const s = o.big ? 2.4 : 1.6; g.drawImage(rkGlowSpr(LV_G), x - s * 4, y - s * 4, s * 8, s * 8); g.fillStyle = '#fff7cc'; g.beginPath(); g.arc(x, y, s * (1 - f * 0.5), 0, TAU); g.fill(); g.restore();
     } else if (o.k === 'lvpop') {   // la carita se estira en una sonrisa enorme y revienta
       const sc = 1 + rkOut(f) * 1.3; g.save(); g.translate(x, y); g.globalAlpha = 1 - f; g.scale(sc, sc * (1 - f * 0.4)); g.drawImage(lvSmileSpr(), -9, -9, 18, 18); g.restore();
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = `rgb(${LV_Y})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6 + f * 22, 0, TAU); g.stroke(); g.restore();
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = `rgb(${LV_Y})`; g.lineWidth = 2; efCirc(g, x, y, 6 + f * 22); g.restore();
     } else if (o.k === 'lvting') {   // destello en los dientes / el ala del sombrero
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = Math.sin(f * Math.PI), a = Q ? Q.angle : 0, tx = qx + Math.cos(a) * 14 - 6, ty = qy + Math.sin(a) * 14 - 10;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = p; g.drawImage(rkGlowSpr(LV_Y), tx - 30, ty - 30, 60, 60); g.fillStyle = '#fff'; g.translate(tx, ty); g.rotate(f * 1.5); gmTwinkle(g, 0, 0, 4 + p * 13); g.restore();

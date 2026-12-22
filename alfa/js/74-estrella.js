@@ -11,7 +11,7 @@ function cqShieldSpr() {
     const ring = (rr, col) => { const gr = g.createRadialGradient(-rr * 0.3, -rr * 0.3, rr * 0.1, 0, 0, rr); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, TAU); g.fill(); };
     ring(R, ['#f87171', '#991b1b']); ring(R * 0.76, ['#ffffff', '#cbd5e1']); ring(R * 0.53, ['#f87171', '#991b1b']); ring(R * 0.34, ['#60a5fa', '#1e3a8a']);
     g.fillStyle = '#fff'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R * 0.13 : R * 0.31; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.5; for (const rr of [R, R * 0.76, R * 0.53, R * 0.34]) { g.beginPath(); g.arc(0, 0, rr, 0, TAU); g.stroke(); }
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.5; for (const rr of [R, R * 0.76, R * 0.53, R * 0.34]) { efCirc(g, 0, 0, rr); }
     g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(-R * 0.35, -R * 0.45, R * 0.35, R * 0.12, -0.6, 0, TAU); g.fill();
   });
 }
@@ -65,7 +65,7 @@ function drawEstrellaAir(cx, cy) {
     if (o.k === 'cqstar') { const sc = o.s * (0.6 + rkOut(f) * 0.8); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = `rgb(${EST_BLUE})`; cqStarPath(g, x, y, 16 * sc, 6 * sc, o.a); g.fill(); g.fillStyle = '#fff'; cqStarPath(g, x, y, 9 * sc, 3.5 * sc, o.a); g.fill(); g.restore(); }
     else if (o.k === 'cqtxt') { const sc = f < 0.15 ? rkBack(f / 0.15) : 1; g.save(); g.translate(x, y - f * 12); g.scale(sc, sc); g.globalAlpha = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.font = '900 13px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = '#1e3a8a'; g.strokeText(o.txt, 0, 0); g.fillStyle = '#e0f2fe'; g.fillText(o.txt, 0, 0); g.restore(); }
     else if (o.k === 'cqbash') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 40 + rkOut(f) * 26; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 10 * (1 - f) + 2; g.beginPath(); g.arc(qx, qy, R, o.a - 0.7, o.a + 0.7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(qx, qy, R + 4, o.a - 0.5, o.a + 0.5); g.stroke(); g.restore(); }   // golpe con el escudo
-    else if (o.k === 'cqflash') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 12 + f * 10, 0, TAU); g.stroke(); g.restore(); }
+    else if (o.k === 'cqflash') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 3; efCirc(g, x, y, 12 + f * 10); g.restore(); }
     else if (o.k === 'cqraise') {   // el escudo en alto sobre la cabeza, brillando
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy - 34 - Math.sin(Math.min(1, f * 3) * Math.PI / 2) * 10, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
       g.save(); g.globalAlpha = al; g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(EST_W), qx - 40, qy - 40, 80, 80); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + f * 2; g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 2; g.beginPath(); g.moveTo(qx + Math.cos(a) * 20, qy + Math.sin(a) * 20); g.lineTo(qx + Math.cos(a) * 44, qy + Math.sin(a) * 44); g.stroke(); } g.restore();

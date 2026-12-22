@@ -53,7 +53,7 @@ function chHeroTop(g) {   // cuernos de la máscara: curvos, afilados y con somb
     ctx.beginPath(); ctx.moveTo(-r * 0.35, s * r * 0.5); ctx.quadraticCurveTo(-r * 0.8, s * r * 1.12, -r * 1.25, s * r * 1.0);
     ctx.strokeStyle = 'rgba(100,116,139,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
   }
-  hcirc(0, 0, r, '#f4f6f8'); ctx.lineWidth = 2.2; ctx.strokeStyle = '#1e2533'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  hcirc(0, 0, r, '#f4f6f8'); ctx.lineWidth = 2.2; ctx.strokeStyle = '#1e2533'; efCirc(ctx, 0, 0, r);
   const m = ctx.getTransform(), ang = Math.atan2(m.b, m.a);   // sombra abajo a la derecha y brillo arriba a la izquierda del mundo
   ctx.save(); ctx.rotate(-ang); ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, TAU); ctx.clip();
   hcirc(r * 0.45, r * 0.45, r * 0.95, 'rgba(100,116,139,.28)'); hell(-r * 0.35, -r * 0.4, r * 0.38, r * 0.2, -0.6, 'rgba(255,255,255,.85)');
@@ -233,7 +233,7 @@ function chCycGround(Q, cx, cy) {
   }
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 0.5 * k; g.strokeStyle = `rgba(${CH_SOUL},.7)`; g.lineWidth = 1.5; g.setLineDash([10, 8]); g.lineDashOffset = -t * 120;   // hasta dónde llega
-  g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+  efCirc(g, x, y, R); g.setLineDash([]);
   g.restore();
 }
 function chCycAir(Q, cx, cy) {
@@ -292,11 +292,11 @@ function drawCabAir(cx, cy) {
     else if (k === 'chtend') {   // zarcillo de vacío que se retuerce y se encoge
       const L = o.L * (f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7 * 0.6); g.globalAlpha = 0.85 * (1 - f); g.strokeStyle = '#05050a'; g.lineCap = 'round';
       g.beginPath(); for (let i = 0; i <= 8; i++) { const s = i / 8, w = Math.sin(s * 6 + o.t * 14 + o.ph) * 6 * s; g.lineTo(x + Math.cos(o.a) * L * s - Math.sin(o.a) * w, y + Math.sin(o.a) * L * s + Math.cos(o.a) * w); } g.lineWidth = o.w * (1 - f * 0.5); g.stroke();
-    } else if (k === 'chvoidring') { const r = o.R * rkOut(f); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#05050a'; g.lineWidth = 12 * (1 - f) + 2; g.beginPath(); g.arc(x, y, r * 0.88, 0, TAU); g.stroke(); }
+    } else if (k === 'chvoidring') { const r = o.R * rkOut(f); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#05050a'; g.lineWidth = 12 * (1 - f) + 2; efCirc(g, x, y, r * 0.88); }
     else if (k === 'chshock') {   // onda blanca gruesa con borde azul
       const r = o.R * rkOut(f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f;
-      g.strokeStyle = `rgba(${CH_BLUE},.6)`; g.lineWidth = 18 * (1 - f) + 2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
-      g.strokeStyle = '#ffffff'; g.lineWidth = 6 * (1 - f) + 1; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = `rgba(${CH_BLUE},.6)`; g.lineWidth = 18 * (1 - f) + 2; efCirc(g, x, y, r);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 6 * (1 - f) + 1; efCirc(g, x, y, r); g.globalCompositeOperation = 'source-over';
     } else if (k === 'chspike') {   // púa de alma que sale por el suelo
       const p = rkOut(Math.min(1, f * 2.5)), L = o.L * p, w = 4 * (1 - f) + 0.6, ux = Math.cos(o.a), uy = Math.sin(o.a);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = '#f8fafc';
