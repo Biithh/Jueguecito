@@ -67,7 +67,7 @@ const Bocas=(()=>{
  add('gandalf',17,30,'single','wand');
  add('wick',17,21,'single','barrel');
  add('terminator',19,33,'single','barrel');
- add('medusa alicia atlas_2 atlas_3 atlas_7',16,16);
+ add('medusa atlas_2 atlas_3 atlas_7',16,16);
  add('zeus anubis atlas_0 atlas_1 atlas_4 atlas_6',22,35);
  add('orfeo wukong',17,20);
  add('tirano',17,12,'single','saber');
@@ -83,7 +83,7 @@ const Bocas=(()=>{
  function profile(q){
    const id=q.c.id;
    if(id==='leon'&&launching(q))return rocket;
-   if(q.c.skin&&!id.startsWith('atlas_')&&!['medusa','anubis','alicia','zeus','wukong','orfeo'].includes(id)||q.fusKind||q.dead||id==='mercenario'&&q.mode==='katanas'||id==='mecamaru'&&q.megaMech>0||id==='gunter'&&q.orga>0||id==='winston'&&q.nvRage>0||id==='rocket'&&q.ktF==='plan'&&q.ktFT>0)return;
+   if(q.c.skin&&!id.startsWith('atlas_')&&!['medusa','anubis','zeus','wukong','orfeo'].includes(id)||q.fusKind||q.dead||id==='mercenario'&&q.mode==='katanas'||id==='mecamaru'&&q.megaMech>0||id==='gunter'&&q.orga>0||id==='winston'&&q.nvRage>0||id==='rocket'&&q.ktF==='plan'&&q.ktFT>0)return;
    return id==='jinx'&&q.nvFish?fish:ports[id]
  }
  function pose(q,id,s){

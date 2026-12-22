@@ -160,7 +160,6 @@ const Figuras=(()=>{
   piccolo: 'cape ki f4eddb 974bd5',
   medusa: 'robe fang 23816a 89ffd7',
   anubis: 'robe seal 222144 fdd359',
-  alicia: 'dress card 398bd9 f7f5ea',
   wukong: 'gi rod b92c26 f6c334',
   zeus: 'robe bolt faf7e4 ffd347',
   orfeo: 'robe harp 5c3a86 f2cb4d',
@@ -411,7 +410,7 @@ const Figuras=(()=>{
     if((o.pl?.armaFuera||0)<(s>0?1:2)){ball(0,3,6,'#65be4b');ball(-2,1,2,cream,null)}
     return
   }
-  if(o.pl?.armaFuera>0 && KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0)return;
+  if(o.pl?.armaFuera>0 && KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0||o.pl?.nuSin>game?.t)return;   // nuSin: el arma la dibuja su técnica (dioses.js)
   if(s<0&&!['twin','twinblade','saw','cannon','missile'].includes(item))return;
   ctx.rotate(-.16+(o.swinging?.45:0));
   if(Arsenal.hold(item,id,A,B,o,swing))return;

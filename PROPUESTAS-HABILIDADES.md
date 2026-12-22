@@ -10,6 +10,8 @@
 
 ## Rehacer entero (14)
 
+> Hechos el 22-12-2026: los doce dioses. Alicia, borrada. Reaper, sin cambiar.
+
 - **1.º** **Anubis** (`anubis`) · Todo: Hoy son sellos y escudos. A: «Pesar el corazón», una balanza compara el corazón del enemigo con la pluma y, si pesa más, Ammit lo devora. C: «Vendas», momifica y arrastra. Q: «Juicio de Osiris», balanza gigante sobre toda la zona. Pasiva: cada muerte deja un corazón.
 - **1.º** **Alicia** (`alicia`) · Todo: A: «Bébeme / Cómeme», te encoges (intocable) o creces (aplastas), por turnos. C: «Gato de Cheshire», desapareces y tu sonrisa se queda distrayendo. Q: «¡Que le corten la cabeza!», la Reina manda una fila de naipes soldado. La hora del té pasa a pasiva.
 - **1.º** **Sun Wukong** (`wukong`) · Todo: A: subirse a la Nube Voladora y dirigirla. C: «¡Crece!», el bastón cruza la pantalla y luego se dobla. Q: se sopla unos pelos y nacen monos de verdad que pelean con bastón. Pasiva: el bastón crece con cada muerte.

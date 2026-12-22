@@ -4,7 +4,7 @@ Extrae la carpeta completa y abre index.html en un navegador de escritorio.
 La copia contiene solo la beta. El juego anterior se queda intacto.
 El navegador puede utilizar el mismo guardado local. Si quieres una prueba independiente, usa otro perfil.
 
-HABILIDADES.html permite consultar 268 personajes, filtrar los 32 con una C temporal y ver los cambios destacados. Puedes buscar también por el nombre del ataque. Los enlaces a fuentes externas son opcionales. La guía y el juego se abren en local.
+HABILIDADES.html permite consultar 267 personajes, filtrar los 32 con una C temporal y ver los cambios destacados. Puedes buscar también por el nombre del ataque. Los enlaces a fuentes externas son opcionales. La guía y el juego se abren en local.
 ANIMACIONES.html abre el visor que ya incluye la beta. Para comprobar impactos, daño, vuelo y transformaciones utiliza una partida o el entrenamiento.
 Asedio-Disenos.png compara las figuras de partida con cuatro propuestas renderizadas por separado. Estas propuestas no sustituyen los diseños de la beta.
 
@@ -52,4 +52,4 @@ PRUEBAS RÁPIDAS
 
 ALCANCE DE LA REVISIÓN
 Los cambios combinan ajustes individuales y otros compartidos por tipo de ataque. Hay formas con cuerpo propio, como Susanoo y Orgalorg, y otras que cambian rasgos, proporciones o equipo. Las referencias externas sirven de orientación. Hay adaptaciones de diseño y personajes originales.
-Se han ejecutado el básico, el clic derecho, la C y la Q de los 268 personajes. Se han revisado por separado los básicos de las 155 fichas clasificadas como ataques a distancia y se han hecho pruebas de orientación, contacto y paredes en diez de ellas. Las pruebas automáticas usan el motor del juego con Canvas en un navegador simulado. No cubren todas las combinaciones de evoluciones, dispositivos ni partidas en línea. Usad la misma versión en ambos equipos para jugar en cooperativo.
+Se han ejecutado el básico, el clic derecho, la C y la Q de los 267 personajes. Se han revisado por separado los básicos de las 155 fichas clasificadas como ataques a distancia y se han hecho pruebas de orientación, contacto y paredes en diez de ellas. Las pruebas automáticas usan el motor del juego con Canvas en un navegador simulado. No cubren todas las combinaciones de evoluciones, dispositivos ni partidas en línea. Usad la misma versión en ambos equipos para jugar en cooperativo.

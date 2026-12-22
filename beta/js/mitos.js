@@ -4,7 +4,7 @@ const Mitos=(()=>{
 const roster=[
  ['medusa','Medusa','dano',105,226,'Colmillos','Tres colmillos en abanico. Acércate para acertar los tres.','Mirada de piedra','Petrifica y daña un cono frontal.','Jardín de estatuas','Inmoviliza a los enemigos cercanos y rompe la piedra en una segunda onda.','Muda','Ralentiza a los perseguidores y acelera tu huida.', ['Gorgona','Jade imperial','Coral maldito'],['#48efab','#ffd479','#fc739c']],
  ['anubis','Anubis','tanque',172,184,'Sello funerario','Proyectiles pesados que atraviesan filas.','Balanza','Sacrifica la fuerza de los enemigos cercanos para recuperar hasta 32 de vida.','Juicio de Osiris','Sentencia a rivales heridos y te protege durante 5 s.','Guardia del Duat','Otorga un escudo temporal a los aliados cercanos.', ['Duat','Faraón solar','Obsidiana'],['#f7be50','#fff4ba','#c58cff']],
- ['alicia','Alicia','apoyo',98,250,'Baraja','Lanza cartas dobles. Cada cuarta mano se abre en ocho direcciones.','Tómame','Escudo breve y velocidad durante 4 s.','Hora del té','Cura al equipo, despeja los proyectiles y dispara cuatro rondas de cartas.','Conejo blanco','Aturde a los enemigos alrededor del cursor.', ['País de las Maravillas','Reina de corazones','Espejo'],['#80cfff','#ff526e','#c5a5ff']],
+ null,   // aquí estaba Alicia (borrada el 22-12-2026); el hueco se queda para no mover a los demás
  ['wukong','Sun Wukong','tanque',148,218,'Bastón de oro','Golpea a todos los rivales dentro de un arco corto.','Nube voladora','Impulso protegido y golpe circular.','Los cien monos','Dos copias orbitan a tu alrededor y disparan durante 7 s.','Pilar celeste','Aplasta una zona en la dirección del cursor.', ['Rey Mono','Ópera de Pekín','Rey de jade'],['#ff993e','#ff435c','#64f4d2']],
  ['zeus','Zeus','dano',91,222,'Relámpago','El rayo salta entre tres enemigos próximos al objetivo.','Trueno','Descarga concentrada en la posición apuntada.','Olimpo','Durante 6 s caen rayos automáticos sobre enemigos diferentes.','Égida','Borra disparos cercanos y obtén protección breve.', ['Olímpico','Tempestad','Sol poniente'],['#ffdf67','#6acaff','#ff885d']],
  ['orfeo','Orfeo','apoyo',113,232,'Lira','Ondas circulares de corto alcance. Cada cuarto acorde restaura vida al equipo.','Canción de cuna','Duerme a los rivales cercanos.','Eco de Eurídice','Un concierto de 8 s alterna ondas de daño con curaciones.','Crescendo','Aumenta el daño del grupo durante 5 s.', ['Tracia','Constelación','Inframundo'],['#ef98ff','#65e8ff','#ff7759']]
@@ -84,7 +84,9 @@ function tick(i,dt){
  if(i===4){const pool=near(x,y,550);if(pool.length){const e=pool[n%pool.length];lightning(e.x-40,e.y-370,e,57);pulse(e.x,e.y,75,25)}}
  if(i===5){if(n%2)healAround(x,y,395,9,null);else pulse(x,y,350,55,.3)}
 }
-roster.forEach(([id,name,role,hp,speed,weapon,desc,ab,ad,u,ud,sec,sd,styles,cols],i)=>{
+roster.forEach((fila,i)=>{
+ if(!fila)return;
+ const [id,name,role,hp,speed,weapon,desc,ab,ad,u,ud,sec,sd,styles,cols]=fila;
  const c={id,name,mito:true,mi:i,weapon,desc,color:cols[0],body:cols[0],bullet:cols[0],sound:'magic',kind:'gun',r:17,hp,speed,mag:0,knock:6,bulletSize:6,range:[620,620,620,147,510,186][i],bulletSpeed:625,pellets:1,spread:0,pierce:0,dmg:[10,32,12,43,33,26][i],fireRate:[3,2.4,3.8,2.6,2.5,2.3][i],ability:{name:ab,desc:ad,cd:[10,12,11,7,9,13][i]},ult:{name:u,desc:ud}};
  c.bars=[hp/190,speed/280,c.dmg*c.fireRate/120,c.range/700];CHARS.push(c);ROLE_OF[id]=role;
  styles.forEach((s,j)=>{

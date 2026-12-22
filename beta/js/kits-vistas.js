@@ -4,7 +4,7 @@ const KitVistas=(()=>{
  const {visual,arc,path,oval,halo,lightning,ribbon,spark,sat,signatures}=NV.paint;
  const {PI,sin,cos}=Math,T=2*PI,W='#fff9e9',K='#110d20',R='#ff344e',Y='#ffcf36',F='#ff7125',I='#86e8ff',V='#af80ff',G='#62f995',H='#ff75ad';
  const reloj=()=>typeof game!=='undefined'&&game?game.t:performance.now()/1000;
- const objetos={homer:'nvring',jett:'nvkunai',kiriko:'nvkunai',papyrus:'nvbone',loki:"nvknife",moonknight:"nvblade",tirano:'saberthrow',tronador:'hammer',estrella:'cshield',espartano:'axe',espina:'spear',sombra:'boomerang',gyro:'sball',tron:'tdisc',giro:'yoyo',gema:'pshield',motosierra:'sawblade',shangchi:'sqring',perry:'nvring',toji:'nvkunai',maki:'nvkunai',joseph:'nvorb',yor:'nvknife',itachi:'nvstar',kakashi:'nvkunai'};
+ const objetos={atlas_6:'dggung',homer:'nvring',jett:'nvkunai',kiriko:'nvkunai',papyrus:'nvbone',loki:"nvknife",moonknight:"nvblade",tirano:'saberthrow',tronador:'hammer',estrella:'cshield',espartano:'axe',espina:'spear',sombra:'boomerang',gyro:'sball',tron:'tdisc',giro:'yoyo',gema:'pshield',motosierra:'sawblade',shangchi:'sqring',perry:'nvring',toji:'nvkunai',maki:'nvkunai',joseph:'nvorb',yor:'nvknife',itachi:'nvstar',kakashi:'nvkunai'};
  const objeto=id=>!!objetos[id];
  function vuelo(dt){
    const count=new Map();

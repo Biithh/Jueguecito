@@ -98,5 +98,5 @@ const KT = (() => {
       if (f && d2(Q.x, Q.y, e.x, e.y) < 900 * 900) asP(Q, () => f(e));
     }
   }
-  return { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo, onKill, bolt };
+  return { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo, onKill, ONK, bolt };
 })();

@@ -27,7 +27,7 @@ const Retratos=(()=>{
  function eyes(f=K,style=0){
  mirror(()=>{
  if(o.soft&&!style){
- const calm=['miku','frieren','angel','alicia','embaucador','subaru','orfeo','respiro','explorador'].includes(id);
+ const calm=['miku','frieren','angel','embaucador','subaru','orfeo','respiro','explorador'].includes(id);
  if(calm)oval(6.5,4.2,3.8,3.4,W,K,.67);
  else p('M2 4Q7 3 11 1.5Q11 8 6 8Q3 8 2 4Z',W,K,.72);
  oval(6.2,4.95,calm?2.12:1.75,calm?2.88:2.32,f,K,.45);dot(6.1,5.2,1.13,K);
@@ -226,7 +226,6 @@ const Retratos=(()=>{
  case 'mrbeast':face();cut('#905f44','#45241e',1);eyes('#51b0de',1);beard('#8a5534','#57311b');grin();break;
  case 'medusa':face('#c9f8c5','#56b68c');polar(9,i=>{line('M-3 -12 Q-8 -19 0 -20 L3 -18',K,6);line('M-3 -12 Q-8 -19 0 -20 L3 -18',C,4);dot(3,-18,2.6,C,K,.8);dot(3,-18,1,Au)},0);eyes(Au);gem(0,-8,Au);break;
  case 'anubis':case 'atlas_5':ears('#22274d',Au);face('#354666','#090d25');eyes(id==='anubis'?Au:G,2);beardBand(Au);gem(0,-7,C);if(id==='anubis')p('M-4 5 L4 5 L6 17 L0 20 L-6 17Z',K);else{dot(0,8,1.8,Au);mirror(()=>line('M5 10 L15 7 M5 11 L16 12',Au,.85))}break;
- case 'alicia':face();cut(c.variant===1?'#83403f':'#ffe987',c.variant===1?'#280f20':'#d78329',3);eyes('#329aff',1);mirror(()=>p('M0 -12 L10 -19 L9 -9Z',C));dot(0,-12,2.6,W,K);smile();break;
  case 'wukong':mirror(()=>dot(16,3,5,'#e18a4a',K));face('#bf6942','#843723');p('M-11 8 Q-18 -8 0 -2 Q17 -8 11 8 Q0 20 -11 8Z',H);eyes('#b62112');line('M-15 -6 Q0 -9 15 -6',Au,3);gem(0,-7,R);break;
  case 'zeus':case 'atlas_1':case 'atlas_6':{
  const sea=id==='atlas_1',odin=id==='atlas_6';face();eyes(B);cut(sea?'#66fff4':W,sea?'#148097':metal,2);beard(sea?'#83ddff':W,sea?'#287e94':'#c3d6ec');
