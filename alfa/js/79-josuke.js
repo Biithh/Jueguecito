@@ -101,11 +101,13 @@ function drawCrazyDiamond(x, y, a, al, sc, sw, rush, punch, ult) {
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; for (const s of [-1, 1]) { g.drawImage(rkGlowSpr(JS_C), r * 0.6 - 5, s * r * 0.3 - 5, 10, 10); }
   g.restore();
 }
-function jsFist(g, x, y) { g.beginPath(); g.arc(x, y, 4.6, 0, TAU); g.fillStyle = '#2b3a67'; g.fill(); g.strokeStyle = '#0f172a'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = '#f9a8d4'; jsHeart(g, x + 0.5, y, 1.8); }
+function jsFist(g, x, y) { const T = efHoja('fx-puno', '#5a78d8', 208, 208); if (T) { const s = 9.5; g.save(); g.translate(x, y); g.fillStyle = 'rgba(10,14,34,.35)'; g.beginPath(); g.arc(-0.6, 1.6, s * 0.72, 0, TAU); g.fill(); g.drawImage(T, -s, -s, s * 2, s * 2); g.fillStyle = '#f9a8d4'; jsHeart(g, -1.5, 0, 2); g.restore(); return; }
+  g.beginPath(); g.arc(x, y, 4.6, 0, TAU); g.fillStyle = '#2b3a67'; g.fill(); g.strokeStyle = '#0f172a'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = '#f9a8d4'; jsHeart(g, x + 0.5, y, 1.8); }
 function jsFistSlash(s, x, y, f, R, fl) {   // estela del puñetazo del stand: línea de velocidad rosa y destello en la punta
   const g = ctx, L = R * 0.95, p = rkOut(Math.min(1, f * 4));
   g.translate(x, y); g.rotate(s.ang); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  for (const [w, a2, c] of [[10, 0.25, JS_P], [4, 0.6, JS_L], [1.5, 0.9, JS_W]]) { g.globalAlpha = (1 - f) * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(16, 6 * fl); g.lineTo(16 + (L - 16) * p, 2 * fl); g.stroke(); }
+  const x1 = 16 + (L - 16) * p, y1 = 2 * fl, W = 7 * (1 - f) + 1.5;   // aire que empuja el puño: huso que nace fino y revienta en la punta
+  for (const [w, a2, c] of [[2.1, 0.3, JS_P], [1, 0.75, JS_L], [0.4, 1, JS_W]]) { g.globalAlpha = (1 - f) * a2; g.fillStyle = `rgb(${c})`; const x0 = 14 + (x1 - 14) * f * 0.85; g.beginPath(); g.moveTo(x0, 6 * fl); g.quadraticCurveTo((x0 + x1) / 2, y1 - W * w * 0.7, x1, y1 - W * w); g.quadraticCurveTo(x1 + W * w * 1.5, y1, x1, y1 + W * w); g.quadraticCurveTo((x0 + x1) / 2, y1 + W * w * 0.7, x0, 6 * fl); g.fill(); }
   if (f > 0.2) { const q = (f - 0.2) / 0.8; g.globalAlpha = 1 - q; g.fillStyle = '#fff'; gmTwinkle(g, L, 2 * fl, 4 + (1 - q) * 6); }
   return true;
 }

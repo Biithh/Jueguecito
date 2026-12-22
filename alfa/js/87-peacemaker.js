@@ -154,10 +154,7 @@ function drawPmAir(cx, cy) {
     else if (o.k === 'pmwave') {   // arco de onda sónica: frente blanco, borde azul y aire deformado detrás
       if (o.t < o.d) continue; const p = rkOut((o.t - o.d) / (o.life - o.d)), r = 20 + (o.range - 20) * p, al = (1 - p) * 0.9, a0 = o.a - o.arc / 2, a1 = o.a + o.arc / 2;
       g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al * 0.16; g.fillStyle = '#e0f2fe'; g.beginPath(); g.arc(x, y, r, a0, a1); g.arc(x, y, Math.max(4, r - 26 - 30 * (1 - p)), a1, a0, true); g.closePath(); g.fill();   // frente de presión
-      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${PM_BLUE})`; g.lineWidth = 16 * (1 - p) + 4; g.beginPath(); g.arc(x, y, r - 6, a0, a1); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = '#f8fafc'; g.lineWidth = 3.5 * (1 - p) + 1; const nn = o.arc > 3 ? 48 : 14; g.beginPath(); for (let i = 0; i <= nn; i++) { const aa = a0 + (a1 - a0) * i / nn, rr = r + Math.sin(i * 1.9 + o.t * 40) * 3; i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.stroke();
-      g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${PM_CHROME})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r - 14, a0 + 0.1, a1 - 0.1); g.stroke();
+      efArco(g, x, y, r, 0.12 + p * 0.7, '#8fd0ff', al, o.a, o.arc); for (let j = 1; j < 4; j++) { const rj = r - j * (17 + 9 * p); if (rj > 14) efArco(g, x, y, rj, 0.3 + p * 0.6, j % 2 ? '#d9ecff' : '#5aa8ff', al * (0.62 - j * 0.14), o.a, o.arc * (1 - j * 0.09)); }   // frentes de presión que se persiguen
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
       const p = Math.min(1, f * 5), al = 1 - Math.max(0, (f - 0.4) / 0.6); g.save(); g.translate(x, y); g.rotate(o.a + Math.PI / 2); g.globalAlpha = al; g.lineCap = 'round';
       for (let i = -1; i <= 1; i++) { g.strokeStyle = '#7f1d1d'; g.lineWidth = 5; g.beginPath(); g.moveTo(i * 8 - 10, -16); g.lineTo(i * 8 - 10 + 20 * p, -16 + 32 * p); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }

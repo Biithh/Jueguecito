@@ -358,3 +358,6 @@ function efEncendido(c, col) {   // convierte un dibujo de líneas ya hecho en u
   for (const [f, a] of [[16, 0.9], [8, 0.75], [4, 0.6]]) { let q = t; for (let k = 2; k <= f; k *= 2) { const [r, rg] = nuevo(Math.ceil(W / k), Math.ceil(H / k)); rg.drawImage(q, 0, 0, r.width, r.height); q = r; } while (q.width < W / 2) { const [r, rg] = nuevo(q.width * 2, q.height * 2); rg.drawImage(q, 0, 0, r.width, r.height); q = r; } g.globalAlpha = a; g.drawImage(q, 0, 0, W, H); g.drawImage(q, 0, 0, W, H); }
   g.globalAlpha = 1; g.drawImage(m, 0, 0); return o;
 }
+function efArco(g, x, y, R, u, col, al, a, arc) {   // trozo de frente de choque: abierto en abanico y con las puntas deshechas en vez de cortadas a cuchillo
+  if (arc >= TAU - 0.05) return efOnda(g, x, y, R, u, col, al); let ok = false; for (let i = 0; i < 4; i++) { const h = arc * (0.5 + 0.07 * i - 0.12), L = R * 1.3; g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - h, a + h); g.closePath(); g.clip(); ok = efOnda(g, x, y, R, u, col, al * 0.36, i > 0) || ok; g.restore(); } return ok;
+}

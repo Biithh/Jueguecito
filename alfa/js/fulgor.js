@@ -283,7 +283,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    flash:'ff4f0e fff02a',pikachu:'ffac04 fff75c',ghidorah:'ff9a08 ffe449',gandalf:'ffbf61 fffbcc',harry:'48bafa d3ffff',
    killua:'7270ff 61efff',shangchi:'ff920c 60d6ff',genji:'83f730 ceff66',mothra:'25cffa ffd785',
    cloud:'298bff 81fff6',sefirot:'8551ff a8ecff',bill:'ffac18 ff5262',tusk:'ff78bd ffe779',neo:'19d56a cbffcf',
-   power:'d3082b ff713d',jinwoo:'541eea 74abff',rockera:'f339af 75ffff',lich:'55d313 e2fe78',espartano:'259dfa 8dffff'
+   power:'d3082b ff713d',jinwoo:'541eea 74abff',rockera:'f339af 75ffff',lich:'55d313 e2fe78',espartano:'259dfa 8dffff',cole:'ff7a1f ffd98a'
  };
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),sat=x=>min(1,max(0,x)),frac=x=>x-Math.floor(x);
  const seed=n=>frac(sin(n*51.235+12.743)*43568.75);

@@ -84,6 +84,14 @@ function mbShoot() {
 }
 
 // ---------------------------------------------------------------- Último en salir del círculo (clic derecho)
+function mbAro() {   // círculo pintado a brocha: pelos marcados, zonas donde se acababa la pintura, goterones y salpicaduras
+  return rkSpr('mbaro', 520, (g, N) => {
+    const c = N / 2, R = c / 1.2; g.fillStyle = 'rgba(239,68,68,.13)'; g.beginPath(); g.arc(c, c, R, 0, TAU); g.fill(); g.lineCap = 'round';
+    for (let h = 0; h < 26; h++) { const f = h / 25 * 2 - 1, r0 = R + f * 10; g.strokeStyle = ['#ef4444', '#dc2626', '#f05252', '#c81e1e'][h % 4]; g.lineWidth = 1.5; let on = false; g.beginPath(); for (let i = 0; i <= 150; i++) { const a = -Math.PI / 2 + i / 150 * (TAU + 0.12), r = r0 + Math.sin(a * 3 + h * 0.2) * 1.6 + Math.sin(a * 11 + h) * 0.7, seco = srnd(h * 3 + (i >> 3), 421) < 0.05 + Math.abs(f) ** 3 * 0.45 + (i > 118 ? (i - 118) / 60 : 0); if (seco) { on = false; continue; } on ? g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r) : g.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r); on = true; } g.stroke(); }
+    g.fillStyle = '#dc2626'; for (let i = 0; i < 46; i++) { const a = srnd(i, 422) * TAU, d = R + (srnd(i, 423) - 0.5) * 62, s = 0.8 + srnd(i, 424) ** 3 * 5; g.beginPath(); g.ellipse(c + Math.cos(a) * d, c + Math.sin(a) * d, s * 1.3, s, a, 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(255,190,190,.5)'; g.lineWidth = 1; for (let i = 0; i < 22; i++) { const a = srnd(i, 425) * TAU, r = R - 7 + srnd(i, 426) * 12; g.beginPath(); g.arc(c, c, r, a, a + 0.1 + srnd(i, 427) * 0.25); g.stroke(); }
+  });
+}
 function mbCircle() {
   const a = P.angle, d = Math.max(60, Math.min(280, P.aimX != null ? Math.hypot(P.aimX - P.x, P.aimY - P.y) : 200));
   let tx = P.x + Math.cos(a) * d, ty = P.y + Math.sin(a) * d;
@@ -192,10 +200,9 @@ function mbGround(Q, cx, cy) {
   const g = ctx;
   if (Q.mbCirc > 0) {   // círculo rojo pintado en el suelo, con la cuenta atrás
     const x = Q.mbCX - cx, y = Q.mbCY - cy, R = MB_CR * (Q.mbEvoAb ? 1.2 : 1), el = MB_CT - Q.mbCirc, p = Math.min(1, el / 0.35), fade = Math.min(1, Q.mbCirc / 0.15 + 0.2);
-    g.save(); g.globalAlpha = 0.18 * fade; g.fillStyle = '#ef4444'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-    g.globalAlpha = 0.9 * fade; g.strokeStyle = '#ef4444'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * p); g.stroke();
-    g.strokeStyle = '#fecaca'; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 30; g.beginPath(); g.arc(x, y, R - 9, 0, TAU * p); g.stroke(); g.setLineDash([]);
-    g.globalAlpha = 0.7 * fade; g.strokeStyle = '#facc15'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, R + 9, -Math.PI / 2, -Math.PI / 2 + TAU * (Q.mbCirc / MB_CT)); g.stroke();   // temporizador
+    const T = mbAro(), S = R * 1.2, tm = Q.mbCirc / MB_CT, a0 = -Math.PI / 2; g.save(); g.globalAlpha = 0.95 * fade; g.save(); if (p < 1) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, S * 1.5, a0, a0 + TAU * p); g.closePath(); g.clip(); } g.drawImage(T, x - S, y - S, S * 2, S * 2); g.restore();   // pintura a brocha
+    g.lineCap = 'butt'; for (const [w, c, d] of [[7, '#3a2412', []], [4.5, '#caa05a', []], [4.5, '#8a6230', [3, 4]]]) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(d); g.beginPath(); g.arc(x, y, R + 13, a0, a0 + TAU * tm); g.stroke(); } g.setLineDash([]);   // mecha: lo que queda es el tiempo
+    { const a = a0 + TAU * tm, X = x + Math.cos(a) * (R + 13), Y = y + Math.sin(a) * (R + 13), k = game.t; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * fade; g.drawImage(cdSoft('255,150,40'), X - 26, Y - 26, 52, 52); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const n = Math.floor(k * 22) + i * 5, b = srnd(n, 411) * TAU, L = 6 + srnd(n, 412) * 15; g.strokeStyle = i % 3 ? '#ffd25a' : '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X + Math.cos(b) * 3, Y + Math.sin(b) * 3); g.lineTo(X + Math.cos(b) * L, Y + Math.sin(b) * L); g.stroke(); } g.drawImage(cdSoft('255,255,230'), X - 9, Y - 9, 18, 18); }
     g.restore();
   }
 }

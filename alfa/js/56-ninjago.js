@@ -221,8 +221,8 @@ function cnElemTick(Q, R) {   // Spinjitzu de tierra: rocas que orbitan, polvo y
 function cnDrawAir(g, o, cx, cy, f) {
   if (o.k === 'cnslab') {   // losa de suelo que se levanta, se inclina y vuelve a caer
     const up = Math.sin(Math.min(1, f * 1.4) * Math.PI), x = o.x - cx, y = o.y - cy, z = up * 14, s = o.s;
-    g.globalAlpha = 0.35 * up; g.fillStyle = '#000'; g.fillRect(x - s, y - s * 0.6, s * 2, s * 1.2);
-    g.save(); g.translate(x, y - z); g.rotate(o.a + o.rot * up); g.globalAlpha = Math.min(1, (1 - f) * 4); g.fillStyle = '#57534e'; g.fillRect(-s, -s * 0.7, s * 2, s * 1.4); g.fillStyle = '#78716c'; g.fillRect(-s, -s * 0.7, s * 2, s * 0.5); g.strokeStyle = '#1c1917'; g.lineWidth = 1.2; g.strokeRect(-s, -s * 0.7, s * 2, s * 1.4); g.restore();
+    g.globalAlpha = 0.45 * up; g.drawImage(cdSoft('0,0,0'), x - s * 1.6, y - s * 1.1, s * 3.6, s * 2.8);
+    efPiedra(g, x, y - z, s * 1.25, Math.floor(Math.abs(o.a * 97 + s * 13)), o.a + o.rot * up, Math.min(1, (1 - f) * 4));
     if (f > 0.7 && !o.done) { o.done = 1; kjDust(o.x, o.y, 12, 0.4); }
   } else if (o.k === 'cnwave') { const x = o.x - cx, y = o.y - cy, r = o.R * rkOut(f); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${CN_S})`; g.lineWidth = 10 * (1 - f) + 2; efCirc(g, x, y, r); g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = `rgb(${CN_G})`; g.lineWidth = 2; efCirc(g, x, y, r * 0.97); }
   else if (o.k === 'cnorb') {   // roca que gira alrededor del tornado

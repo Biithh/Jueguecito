@@ -256,7 +256,7 @@ function drawSnAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (k === 'snfrag' || k === 'sndeb') {
       g.save(); g.translate(x, y); g.rotate(o.a + o.w * o.t); g.globalAlpha = Math.min(1, (1 - f) * 2.5);
-      if (k === 'snfrag') snBone(-o.r, 0, o.r * 2, o.r * 0.5, '#f8fafc', '#334155', [o.r]); else { g.fillStyle = '#475569'; g.fillRect(-o.r, -o.r, o.r * 2, o.r * 2); }
+      if (k === 'snfrag') snBone(-o.r, 0, o.r * 2, o.r * 0.5, '#f8fafc', '#334155', [o.r]); else efPiedra(g, 0, 0, o.r * 1.4, o.r * 9, 0, g.globalAlpha);
       g.restore();
     } else if (k === 'sndust') { g.globalAlpha = 0.8 * (1 - f); g.fillStyle = f < 0.4 ? '#f1f5f9' : '#94a3b8'; g.fillRect(x - o.r / 2, y - o.r / 2, o.r, o.r); g.globalAlpha = 1;
     } else if (k === 'snkr') {

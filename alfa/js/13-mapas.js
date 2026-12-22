@@ -2234,7 +2234,7 @@ function drawEnemy(e, cx, cy) {
   else if (ty === 'saltador' && !fo) { for (const s2 of [-1, 1]) { hell(x - r * 0.5, y + s2 * r * 0.9, r * 0.55, r * 0.25, s2 * 0.5, '#15803d', '#052e16', 1.5); hcirc(x + r * 0.45, y + s2 * r * 0.4, r * 0.28, '#fef9c3', '#052e16', 1); hcirc(x + r * 0.5, y + s2 * r * 0.4, r * 0.12, '#111'); } }
   else if (ty === 'nigromante') { if (e.cast > 0) { ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; efCirc(ctx, x, y, r + 6 + (0.5 - e.cast) * 40); } }
   else if (ty === 'mortero' && !fo) { hcirc(x, y, r * 0.6, '#1c1917', '#57534e', 2.5); hcirc(x, y, r * 0.3, e.sT < 0.5 ? '#f97316' : '#000'); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; hrect(x + Math.cos(a) * r - 3, y + Math.sin(a) * r - 3, 6, 6, '#57534e'); } }
-  else if (ty === 'tambor') { const b = e.beat > 0 ? e.beat / 0.3 : 0; if (b > 0) { ctx.strokeStyle = `rgba(244,114,182,${b})`; ctx.lineWidth = 3; efCirc(ctx, x, y, r + (1 - b) * 200); } }
+  else if (ty === 'tambor') { const b = e.beat > 0 ? e.beat / 0.3 : 0; if (b > 0) { const u = 1 - b, R = r + (1 - (1 - u) * (1 - u)) * 200; if (!efOnda(ctx, x, y, R, 0.1 + u * 0.75, '#f472b6', b * 0.9, true)) { ctx.strokeStyle = `rgba(244,114,182,${b})`; ctx.lineWidth = 3; circle(x, y, R); ctx.stroke(); } if (u > 0.18) efOnda(ctx, x, y, r + (R - r) * 0.62, 0.3 + u * 0.6, '#ffd1e8', b * 0.55, true); } }
 }
 function drawEnemyRaw(e, cx, cy) {
   const x = e.x - cx, y = e.y - cy;
