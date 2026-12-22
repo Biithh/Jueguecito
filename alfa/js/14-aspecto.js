@@ -2544,17 +2544,7 @@ function drawPlayerUnder(cx, cy) {
     feathers.forEach((fc, i) => hell((i - (feathers.length - 1) / 2) * 5, -14, 2.5, 6, (i - 1) * 0.3, fc));
     ctx.restore();
   }
-  if (P.spinT > 0 && !P.dead) {   // remolino del giro
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,186,116,.55)'; ctx.lineWidth = 3;
-    const R = (P.c.reach + 6) * P.reachMult;
-    for (let k = 0; k < 3; k++) { const a0 = game.t * 22 + k * 2.1; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, R * (0.45 + k * 0.25), a0, a0 + 2.2); ctx.stroke(); }
-    ctx.restore();
-  }
-  if (P.tornado > 0 && !P.dead) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,186,116,.6)'; ctx.lineWidth = 3;
-    for (let k = 0; k < 4; k++) { const a0 = game.t * 18 + k * 1.57; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, 30 + k * 12, a0, a0 + 2); ctx.stroke(); }
-    ctx.restore();
-  }
+  if ((P.spinT > 0 || P.tornado > 0) && !P.dead) efPeonza(ctx, P.x - cx, P.y - cy, P.tornado > 0 ? 74 : (P.c.reach + 6) * P.reachMult, game.t, P.tornado > 0 ? 1 : 0.8, P.tornado > 0);   // torbellino del giro
   // el carrito de golf del Arrendajo se dibuja en 31-arrendajo.js (debajo del jugador)
   if (P.war > 0 && !P.dead) {   // aura roja de la máquina de guerra y radio de las descargas
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(239,68,68,${0.25 + 0.15 * Math.sin(game.t * 10)})`; ctx.lineWidth = 2; ctx.setLineDash([10, 12]); efCirc(ctx, P.x - cx, P.y - cy, 240); ctx.setLineDash([]); ctx.restore();
