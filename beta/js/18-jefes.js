@@ -73,37 +73,7 @@ Object.assign(BOSS_AI, {
   },
 });
 // ---------- aspecto de los jefes nuevos
-const NEW_BOSS_DRAW = {
-  dragon(e, x, y) { const t = game.t, r = e.r, a = e.look || 0, fl = e.flash > 0, flap = Math.sin(t * 7);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    for (const s of [-1, 1]) { ctx.fillStyle = fl ? '#fff' : '#7f1d1d'; ctx.strokeStyle = '#2a0a05'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-r * 0.2, s * r * 0.4); ctx.lineTo(-r * 0.9, s * r * (1.9 + flap * 0.3)); ctx.lineTo(-r * 0.2, s * r * (1.5 + flap * 0.25)); ctx.lineTo(r * 0.3, s * r * (1.9 + flap * 0.3)); ctx.lineTo(r * 0.35, s * r * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5; for (const k of [-0.5, 0, 0.3]) { ctx.beginPath(); ctx.moveTo(0, s * r * 0.45); ctx.lineTo(r * k, s * r * (1.7 + flap * 0.27)); ctx.stroke(); } }   // alas
-    ctx.strokeStyle = fl ? '#fff' : '#b91c1c'; ctx.lineWidth = r * 0.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.5, 0); ctx.quadraticCurveTo(-r * 1.5, Math.sin(t * 3) * r * 0.5, -r * 2.1, Math.sin(t * 3 + 1) * r * 0.3); ctx.stroke();   // cola
-    hell(0, 0, r * 0.85, r * 0.62, 0, fl ? '#fff' : '#dc2626', '#450a0a', 3); for (let k = 0; k < 5; k++) hpoly([[-r * 0.6 + k * r * 0.28, -r * 0.08], [-r * 0.5 + k * r * 0.28, -r * 0.32], [-r * 0.4 + k * r * 0.28, -r * 0.08]], '#fbbf24');   // cuerpo y crestas
-    hell(r * 0.95, 0, r * 0.5, r * 0.38, 0, fl ? '#fff' : '#ef4444', '#450a0a', 3); for (const s of [-1, 1]) { hpoly([[r * 0.75, s * r * 0.25], [r * 0.45, s * r * 0.6], [r * 0.9, s * r * 0.32]], '#fde68a', '#78350f', 1.5); hcirc(r * 1.1, s * r * 0.15, r * 0.07, '#fde047'); }   // cabeza, cuernos y ojos
-    if (e.breath > 0) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(r * 1.5, 0, 2, r * 1.5, 0, r); g.addColorStop(0, '#fef08a'); g.addColorStop(1, 'rgba(249,115,22,0)'); ctx.fillStyle = g; circle(r * 1.5, 0, r); ctx.fill(); }
-    ctx.restore(); },
-  rey(e, x, y) { const t = game.t, r = e.r, fl = e.flash > 0, ap = e.appear > 0 ? e.appear / 1.2 : 0;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { const a = t * 1.5 + k * TAU / 6, d = r * 1.35; const g = ctx.createRadialGradient(x + Math.cos(a) * d, y + Math.sin(a) * d, 0, x + Math.cos(a) * d, y + Math.sin(a) * d, 14); g.addColorStop(0, '#e9d5ff'); g.addColorStop(0.4, '#a855f7'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; circle(x + Math.cos(a) * d, y + Math.sin(a) * d, 14); ctx.fill(); } ctx.restore();   // llamas que orbitan
-    if (ap > 0) { ctx.save(); ctx.globalAlpha = ap; ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 4; circle(x, y, r * (1.6 - ap * 0.4)); ctx.stroke(); ctx.restore(); }
-    ctx.beginPath(); for (let k = 0; k < 14; k++) { const a = k * TAU / 14, rr = r * (k % 2 ? 0.95 : 1.12) + Math.sin(t * 4 + k) * 2; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = fl ? '#fff' : '#3b0764'; ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.stroke();   // capa
-    hcirc(x, y - r * 0.05, r * 0.55, fl ? '#fff' : '#f1f5f9', '#64748b', 2.5); for (const s of [-1, 1]) hell(x + s * r * 0.2, y - r * 0.1, r * 0.13, r * 0.16, 0, '#0b0d10'); for (const s of [-1, 1]) hcirc(x + s * r * 0.2, y - r * 0.1, r * 0.05, '#c084fc');   // calavera
-    hpoly([[x - r * 0.08, y + r * 0.12], [x, y + r * 0.02], [x + r * 0.08, y + r * 0.12]], '#0b0d10'); ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(x + k * r * 0.08, y + r * 0.22); ctx.lineTo(x + k * r * 0.08, y + r * 0.34); ctx.stroke(); }
-    hpoly([[x - r * 0.45, y - r * 0.45], [x - r * 0.35, y - r * 0.85], [x - r * 0.15, y - r * 0.6], [x, y - r * 0.95], [x + r * 0.15, y - r * 0.6], [x + r * 0.35, y - r * 0.85], [x + r * 0.45, y - r * 0.45]], '#eab308', '#713f12', 2); hcirc(x, y - r * 0.62, r * 0.07, '#a855f7'); },
-  gusano(e, x, y) { const t = game.t, r = e.r, fl = e.flash > 0;
-    if (e.wst === 'under' || e.wst === 'warn') { for (let k = 0; k < 9; k++) { const a = k * TAU / 9 + t, rr = r * 0.6 + Math.sin(t * 9 + k) * 4; hcirc(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7, r * 0.35, k % 2 ? '#78350f' : '#92400e'); } hcirc(x, y, r * 0.5, '#a16207'); return; }   // montículo de tierra
-    for (let k = 5; k >= 1; k--) { const a = (e.look || 0) + Math.PI, sx = x + Math.cos(a) * r * 0.8 * k + Math.sin(t * 4 + k) * 6, sy = y + Math.sin(a) * r * 0.8 * k; hcirc(sx, sy, r * (1 - k * 0.1), fl ? '#fff' : (k % 2 ? '#c2843f' : '#a86a2c'), '#4a2a10', 2.5); ctx.strokeStyle = 'rgba(74,42,16,.5)'; ctx.lineWidth = 2; circle(sx, sy, r * (0.75 - k * 0.08)); ctx.stroke(); }   // anillos del cuerpo
-    hcirc(x, y, r, fl ? '#fff' : '#d4964a', '#4a2a10', 3); hcirc(x, y, r * 0.68, '#3b0d0d'); ctx.fillStyle = '#fef3c7'; for (let ring = 0; ring < 2; ring++) for (let k = 0; k < 14; k++) { const a = k * TAU / 14 + ring * 0.2 + t * (ring ? -0.5 : 0.5), r0 = r * (0.68 - ring * 0.22); ctx.beginPath(); ctx.moveTo(x + Math.cos(a - 0.12) * r0, y + Math.sin(a - 0.12) * r0); ctx.lineTo(x + Math.cos(a) * (r0 - r * 0.18), y + Math.sin(a) * (r0 - r * 0.18)); ctx.lineTo(x + Math.cos(a + 0.12) * r0, y + Math.sin(a + 0.12) * r0); ctx.closePath(); ctx.fill(); }   // boca redonda llena de dientes
-    hcirc(x, y, r * 0.18, '#0b0d10'); },
-  glaciar(e, x, y) { const t = game.t, r = e.r, a = e.look || 0, fl = e.flash > 0;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    for (const s of [-1, 1]) { hpoly([[r * 0.2, s * r * 0.7], [r * 0.9, s * r * 1.15], [r * 1.25, s * r * 0.85], [r * 0.6, s * r * 0.45]], fl ? '#fff' : '#7dd3fc', '#0c4a6e', 2.5); hpoly([[r * 1.0, s * r * 1.05], [r * 1.45, s * r * 1.0], [r * 1.25, s * r * 0.8]], '#e0f2fe', '#0c4a6e', 1.5); }   // brazos de hielo
-    ctx.beginPath(); for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + 0.4, rr = r * (k % 2 ? 0.85 : 1.05); ctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } ctx.closePath(); ctx.fillStyle = fl ? '#fff' : '#bae6fd'; ctx.fill(); ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 3; ctx.stroke();   // cuerpo de cristal
-    for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hpoly([[Math.cos(aa) * r * 0.85, Math.sin(aa) * r * 0.85], [Math.cos(aa + 0.15) * r * 1.35, Math.sin(aa + 0.15) * r * 1.35], [Math.cos(aa + 0.3) * r * 0.85, Math.sin(aa + 0.3) * r * 0.85]], '#e0f2fe', '#38bdf8', 1.5); }   // pinchos
-    ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, `rgba(34,211,238,${0.7 + 0.3 * Math.sin(t * 4)})`); g.addColorStop(1, 'rgba(34,211,238,0)'); ctx.fillStyle = g; circle(0, 0, r * 0.6); ctx.fill();   // núcleo
-    ctx.globalCompositeOperation = 'source-over'; for (const s of [-1, 1]) hcirc(r * 0.45, s * r * 0.22, r * 0.1, '#0369a1');
-    ctx.restore(); },
-};
+const NEW_BOSS_DRAW = {};   // el dibujo de cada jefe está en colosos.js
 // ---------- bestiario: lo que has eliminado, con una breve descripción y su debilidad
 const BESTIARY = {
   zombi: ['Lento y torpe, pero siempre viene en grupo.', 'Cualquier ataque en área.'],
@@ -152,10 +122,18 @@ function bestiaryAdd(e) {
   }
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
-function bestiaryIcon(k) {   // dibujito del enemigo o del jefe
-  const cv = document.createElement('canvas'); cv.width = cv.height = 72; const g = cv.getContext('2d');
-  try { withCtx(g, () => { const boss = k.startsWith('jefe:'), type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 26 : Math.min(24, T.r * 1.2), hp: 1, maxHp: 1, wob: 0, seed: 1, look: 0.4, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0 };
-    if (boss) drawBoss(e, 36, 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { g.fillStyle = '#64748b'; g.beginPath(); g.arc(36, 36, 20, 0, TAU); g.fill(); }
+function bestiaryIcon(k) {   // retrato del enemigo o del jefe, mirando hacia ti
+  const cv = document.createElement('canvas'); cv.width = cv.height = 176; const g = cv.getContext('2d');
+  try {
+    if (k.startsWith('jefe:')) {
+      const kind = k.slice(5), big = { ojo: 30, dragon: 25, gusano: 32, reina: 27, guardian: 33, glaciar: 32 }[kind] || 36;
+      g.translate(88, { reina: 98, dragon: 84, gusano: 104, bestia: 76 }[kind] || 88);
+      withCtx(g, () => drawBoss({ type: 'jefe', t: ETYPES.jefe, x: 0, y: 0, r: big, hp: 1, maxHp: 1, wob: 0, look: Math.PI / 2, kind, st: 'walk', wst: 'up', spin: .4 }, 0, 0));
+    } else {
+      const t = ETYPES[k], z = { arana: 48, murcielago: 47, nigromante: 48, tanque: 46, golem: 50, chaman: 48, blindado: 48, fantasma: 48, corredor: 50 }[k] || 56;
+      g.translate(88, 86); g.rotate(Math.PI / 2); Horda.paint(g, k, 0, 0, z, t.body || t.color, t.dark, false, .7);
+    }
+  } catch (err) { g.fillStyle = '#64748b'; g.beginPath(); g.arc(88, 88, 50, 0, TAU); g.fill(); }
   return cv.toDataURL();
 }
 function buildBestiary() {

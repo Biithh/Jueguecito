@@ -2169,7 +2169,7 @@ function drawBullet(b, cx, cy) {
 
 function render() {
   Fulgor.begin();
-  Pulido.begin();
+  Pulido.begin();spriteBudget=OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;

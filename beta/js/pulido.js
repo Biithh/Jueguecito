@@ -98,6 +98,15 @@ const Pulido=(()=>{
   const u=now()-mob(e).hit;
   return u>=0&&u<.12?.82*(1-u/.12):e.flash>0?.12:0
  }
+ // Barra de vida: la parte que acabas de quitar se queda clara un instante y luego cae.
+ function bar(e,x,y){
+  const m=mob(e),p=max(0,e.hp/e.maxHp),w=max(22,e.r*2),h=4,bx=x-w/2,by=y-e.r-12,t=now();
+  if(m.hp===undefined||p>m.hp)m.hp=p;
+  if(t-m.hit>.16)m.hp=max(p,m.hp-min(.1,t-(m.bt||t))*1.9);m.bt=t;
+  ctx.fillStyle=INK;ctx.globalAlpha=.85;ctx.beginPath();ctx.roundRect(bx-1.8,by-1.8,w+3.6,h+3.6,3.6);ctx.fill();ctx.globalAlpha=1;
+  if(m.hp>p+.01){ctx.fillStyle='#fff0c9';ctx.beginPath();ctx.roundRect(bx,by,w*m.hp,h,2);ctx.fill()}
+  if(p>0){ctx.fillStyle=e.elite?'#f5a81c':'#d92f45';ctx.beginPath();ctx.roundRect(bx,by,max(2.5,w*p),h,2);ctx.fill();ctx.fillStyle=e.elite?'#ffe07a':'#ff7f82';ctx.fillRect(bx+1,by+.6,max(0,w*p-2),1.3)}
+ }
  const cuts=new Map();
  function pieces(type,r){
   const k=type+'|'+round(r);let L=cuts.get(k);if(L)return L;
@@ -123,7 +132,7 @@ const Pulido=(()=>{
   if(!inside(e.x-cam.x,e.y-cam.y,80))return;
   if(puffs.length<70)puffs.push({x:e.x,y:e.y,r:e.r*1.18,c:e.t.color,t:now(),life:.36,s:floor(e.x*3+e.y)});
   if(shards.length>(few?60:150))return;
-  const L=pieces(e.type,e.r),look=q?atan2(q.y-e.y,q.x-e.x):0,ghost=e.type==='fantasma';
+  const L=pieces(e.type,e.r),look=q?atan2(q.y-e.y,q.x-e.x):0,ghost=false;
   for(let i=0;i<L.length;i++){
    if(few&&i%2)continue;
    const p=L[i],s=sd(e.x+e.y+i*17),d=(ghost?PI/2:look)+p.a;
@@ -291,7 +300,32 @@ const Pulido=(()=>{
   }
   ctx.restore();ctx.globalAlpha=1
  }
+ // Formas propias de los disparos enemigos: color|radio dice quién dispara (y ya viaja en el online). Punta hacia +X, radio 1 = 16 px.
+ const forms={
+  hielo(H){H.O('M22 0L4 -9L-15 -5L-9 0L-15 5L4 9Z','#7dd3fc','#150d20',2.6);H.O('M22 0L4 -9L-15 -5L-9 0Z','#d9f6ff',null);H.O('M22 0L4 -9L2 0Z','#ffffff',null);H.L('M-9 0H20','#ffffff',1.2,.7)},
+  roca(H){H.V('M14 -4L7 -14L-6 -13L-14 -4L-12 8L-2 14L10 11L15 3Z','#d2ccd6','#5d5468',0,0,16,2.6);H.L('M-6 -13L-1 -3L-12 8M-1 -3L10 11M-1 -3L14 -4','#3a3344',1.5,.55);H.O('M7 -14L-1 -3L-6 -13Z','#ffffff66',null)},
+  terron(H){H.V('M13 -5L6 -14L-7 -12L-15 -2L-10 10L2 14L12 9L15 2Z','#d68a3a','#5a2c18',0,0,16,2.6);H.D(-4,-3,2.6,'#7a3f1e',null);H.D(5,4,2,'#7a3f1e',null);H.D(4,-7,1.6,'#ffd08a',null);H.L('M-9 4L-3 7','#ffd08a',1.6,.6)},
+  acido(H){H.O('M15 0Q14 13 0 14Q-8 13 -13 6Q-22 5 -25 0Q-20 -3 -14 -5Q-9 -13 0 -14Q14 -13 15 0Z','#8fd62f','#150d20',2.6);H.D(2,0,10.5,H.lit(3,-2,11,'#e6ff8a','#8fd62f'),null);H.D(6,-5,3,'#ffffff',null);H.D(-3,5,2.4,'#5c9c1a',null);H.D(5,6,1.5,'#5c9c1a',null)},
+  craneo(H){H.O('M-30 0Q-16 -15 -2 -12L-2 12Q-16 15 -30 0Z','#8b5cf6',null);H.O('M-22 0Q-12 -9 -2 -7L-2 7Q-12 9 -22 0Z','#e0ccff',null);H.at(0,0,-Math.PI/2,()=>{H.V('M-12 0Q-12.6 -11 0 -12Q12.6 -11 12 0L8.6 6.6L6.6 14H-6.6L-8.6 6.6Z','#fff8ea','#b3a0a8',0,-1,16,2.6);H.two(()=>{H.O('M1.6 1Q9.6 -4 9.4 2Q8 7 4 6Q1.8 4.6 1.6 1Z','#150d20',null);H.D(5.4,2.4,1.7,'#d08bff',null)});H.L('M-3 9.6V14M0 9.6V14M3 9.6V14','#150d20',1.5)})}
+ },who={'#7dd3fc9':'hielo','#d6d3d19':'roca','#d6d3d110':'roca','#d977069':'terron','#bef2646':'acido','#c4b5fd8':'craneo','#e9d5ff10':'craneo','#fb923c9':'fuego','#f973169':'fuego'},shots=new Map();
+ function shot(form){
+  let c=shots.get(form);if(c)return c;
+  c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d');g.translate(80,72);g.scale(2,2);g.lineJoin=g.lineCap='round';forms[form](Horda.kit(g,'#fff','#888'));shots.set(form,c);return c
+ }
  function ebullet(b,x,y){
+  const form=who[(b.color||'')+Math.round(b.r)];
+  if(form==='fuego'){   // lengua de fuego: crece según se aleja y siempre conserva el núcleo claro
+   const a=atan2(b.vy,b.vx),t=now()*17+(b._id||0)*2.3,r=b.r*(1+.1*sin(t)),L=r*(2.6+.5*sin(t*1.3));
+   ctx.save();ctx.translate(x,y);ctx.rotate(a);
+   for(const [k,c,z] of [[1.5,'#7a1022',1],[1.24,'#ff5a1f',.92],[.86,'#ffb02e',.72],[.5,'#fff3b8',.5]]){const w=r*k;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(w,0);ctx.bezierCurveTo(w,-w*1.05,-w*.5,-w*1.1,-L*z*.55,-w*(.5+.3*sin(t+z*4)));ctx.quadraticCurveTo(-L*z*.6,-w*.1,-L*z,w*.25*sin(t*.8));ctx.quadraticCurveTo(-L*z*.6,w*.2,-L*z*.5,w*(.55-.3*sin(t+z*4)));ctx.bezierCurveTo(-w*.5,w*1.1,w,w*1.05,w,0);ctx.fill()}
+   ctx.restore();return
+  }
+  if(form&&!low){
+   const k=b.r/16*1.12,spin=form==='roca'||form==='terron',a=spin?now()*7+(b._id||0):atan2(b.vy,b.vx);
+   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+3,y+b.r+6,b.r*.95,b.r*.5,0,0,T);ctx.fill();
+   if(!spin)stamp('glow',b.color,x,y,b.r*2.3,.5);
+   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(k,k);ctx.drawImage(shot(form),-40,-36,72,72);ctx.restore();return
+  }
   const a=atan2(b.vy,b.vx),v=hypot(b.vx,b.vy),t=now();
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+3,y+b.r+6,b.r*.95,b.r*.5,0,0,T);ctx.fill();
   if(b.arrow){
@@ -389,6 +423,6 @@ const Pulido=(()=>{
   }
   ctx.globalAlpha=1
  }
- return {begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,
+ return {bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,
   get quieto(){return low}}
 })();
