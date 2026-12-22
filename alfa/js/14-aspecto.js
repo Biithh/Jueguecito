@@ -2232,6 +2232,7 @@ function render() {
       ctx.globalAlpha = 0.35 + 0.4 * f; ctx.strokeStyle = m.color; ctx.lineWidth = 2.5; circle(x, y, m.r * (1.2 - f * 0.4)); ctx.stroke();
       ctx.globalAlpha = 0.15; ctx.fillStyle = m.color; ctx.fill(); ctx.globalAlpha = 1; continue;
     }
+    if (m.meteor) { ctx.save(); efPonAviso(ctx, x, y, m.r, f, '255,140,40', game.t * 0.5); ctx.restore(); continue; }
     if (m.mechbomb) {   // zona de la autodestrucción
       const blink = Math.floor(m.t * (4 + f * 14)) % 2;
       ctx.globalAlpha = 0.12 + 0.12 * blink; ctx.fillStyle = '#ef4444'; circle(x, y, m.r); ctx.fill();
@@ -2424,9 +2425,7 @@ function render() {
   }
   for (const m of markers) if (m.meteor) {   // meteorito cayendo
     const f = m.t / m.life, x = m.x - cx + (1 - f) * 260, y = m.y - cy - (1 - f) * 520;
-    ctx.fillStyle = 'rgba(251,146,60,.35)'; circle(x + 30 * (1 - f), y - 40 * (1 - f), 40 + 20 * f); ctx.fill();
-    ctx.fillStyle = '#7c2d12'; circle(x, y, 26 + 20 * f); ctx.fill();
-    ctx.fillStyle = '#f97316'; circle(x - 6, y - 6, 12 + 8 * f); ctx.fill();
+    efMeteoro(ctx, x, y, 0.62 + 0.34 * f, game.t * 5, Math.atan2(-520, 260), 1);
   }
   efBooms(ctx, cx, cy);
   // partículas y ondas con brillo (mezcla aditiva)
@@ -2434,18 +2433,9 @@ function render() {
   efChispas(ctx, cx, cy); efRings(ctx, cx, cy);   // chispas, ondas de choque y estallidos en volumen (150-efectos.js)
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
-  for (const b of bolts) {
-    const al = Math.max(0, 1 - b.t / b.life);
-    const layers = b.red ? [[9, 'rgba(239,68,68,' + al * 0.6 + ')'], [3, 'rgba(254,226,226,' + al + ')']] : b.needle ? [[6, 'rgba(239,68,68,' + al * 0.45 + ')'], [2, 'rgba(255,255,255,' + al + ')']]
-      : b.dark ? [[8, 'rgba(220,38,38,' + al * 0.7 + ')'], [3.5, 'rgba(0,0,0,' + al + ')']]
-      : [[11, 'rgba(147,197,253,' + al * 0.45 + ')'], [3.5, 'rgba(255,255,255,' + al + ')']];
-    for (const [w, col] of layers) {
-      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round';
-      ctx.beginPath(); b.pts.forEach((p, i) => i ? ctx.lineTo(p.x - cx, p.y - cy) : ctx.moveTo(p.x - cx, p.y - cy)); ctx.stroke();
-    }
-  }
   Fulgor.over(cx,cy);
   drawCanopies(cx, cy);
+  efAvisosCopa(ctx, cx, cy); efRayos(ctx, cx, cy);   // rayos con ramas (150-efectos.js)
   drawLighting(cx, cy);
   drawMapSky(cx, cy);
   drawAmbientAir(cx, cy);

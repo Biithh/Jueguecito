@@ -34,7 +34,7 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra en unos segundos
-  for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; const im = artGet('fx-quemado'); if (!im) return; g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
+  for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efTrozo(g, 910, 130, 256, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalAlpha = 1;
 }
 const efP = new Map();
@@ -46,4 +46,78 @@ function efChispas(g, cx, cy) {   // chispas: trazos que siguen su velocidad, co
 function efMancha(g, d, x, y) {   // salpicadura brillante del enemigo caído, que se abre de golpe y se va secando
   const W = efHoja('fx-mancha', d.color, 192, 192); if (!W) return false; const k = Math.abs(Math.round(d.x * 7 + d.y * 3)) % 4, a = Math.min(1, d.t * 7), s = d.r * 2.1 * (0.55 + 0.45 * a * (2 - a)); g.save(); g.globalAlpha = 0.62 * (1 - d.t / 30); g.translate(x, y); g.rotate(d.rot); g.drawImage(W, (k % 2) * 96, (k >> 1) * 96, 96, 96, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+const EF_RAYO = { azul: ['96,165,250', '191,219,254', '255,255,255'], red: ['239,68,68', '252,165,165', '255,240,240'], dark: ['220,38,38', '90,10,20', '12,4,10'], needle: ['239,68,68', '254,202,202', '255,255,255'] };
+function efRayos(g, cx, cy) {   // rayo: halo, cuerpo y alma; el trazo tiembla, echa ramas y deja un destello donde toca
+  if (!bolts.length) return; const low = OPT.fx === 'bajo'; g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const b of bolts) { const al = clamp(1 - b.t / b.life, 0, 1), n = b.pts.length, R = b.dark ? EF_RAYO.dark : b.needle ? EF_RAYO.needle : b.red ? EF_RAYO.red : EF_RAYO.azul, z = b.needle ? 0.6 : 1; if (n < 2 || !al) continue; const e = b.pts[n - 1], a0 = b.pts[0]; if (Math.max(a0.x, e.x) < cx - 80 || Math.min(a0.x, e.x) > cx + VW + 80 || Math.max(a0.y, e.y) < cy - 80 || Math.min(a0.y, e.y) > cy + VH + 80) continue;
+    const q = Math.floor(b.t * 28), P0 = new Path2D(), P1 = new Path2D(), sd = Math.round(e.x * 3 + e.y * 5);
+    for (let i = 0; i < n - 1; i++) { const p = b.pts[i], o = b.pts[i + 1], dx = o.x - p.x, dy = o.y - p.y, L = Math.hypot(dx, dy) || 1, k = low ? 1 : Math.max(1, Math.min(5, Math.round(L / 22))); if (!i) P0.moveTo(p.x - cx, p.y - cy);
+      for (let j = 1; j <= k; j++) { const f = j / k, w = j === k ? 0 : (srnd(i * 9 + j + q * 31, sd) - 0.5) * Math.min(16, L * 0.22) * z; P0.lineTo(p.x + dx * f - dy / L * w - cx, p.y + dy * f + dx / L * w - cy); }
+      if (!low && !b.needle && i && srnd(i + q * 7, sd + 1) < 0.5) { let x = p.x - cx, y = p.y - cy, a = Math.atan2(dy, dx) + (srnd(i + q, sd + 2) < 0.5 ? -1 : 1) * (0.5 + srnd(i, sd + 3) * 0.7); P1.moveTo(x, y); for (let j = 0; j < 4; j++) { const l = (9 + srnd(i * 5 + j, sd + 4) * 13) * (1 - j * 0.16); a += (srnd(i * 3 + j + q, sd + 5) - 0.5) * 1.3; x += Math.cos(a) * l; y += Math.sin(a) * l; P1.lineTo(x, y); } } }
+    g.globalCompositeOperation = 'lighter'; const t = al * (0.8 + 0.2 * Math.sin(b.t * 190)); for (const [w, a] of low ? [[10, 0.35]] : [[22, 0.1], [13, 0.2], [7, 0.45]]) { g.strokeStyle = 'rgba(' + R[0] + ',' + a * t + ')'; g.lineWidth = w * z; g.stroke(P0); }
+    g.strokeStyle = 'rgba(' + R[0] + ',' + 0.4 * t + ')'; g.lineWidth = 3.4; g.stroke(P1); if (b.dark) g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(' + R[1] + ',' + 0.9 * t + ')'; g.lineWidth = 4 * z; g.stroke(P0); g.lineWidth = 1.2; g.stroke(P1); g.strokeStyle = 'rgba(' + R[2] + ',' + t + ')'; g.lineWidth = 1.9 * z; g.stroke(P0);
+    if (!b.needle) { g.globalCompositeOperation = 'lighter'; const s = 26 + 34 * al; g.globalAlpha = al * 0.8; g.drawImage(cdSoft(R[0]), e.x - cx - s, e.y - cy - s, s * 2, s * 2); g.globalAlpha = al * 0.9; g.drawImage(cdSoft('255,255,255'), e.x - cx - s * 0.35, e.y - cy - s * 0.35, s * 0.7, s * 0.7); g.globalAlpha = 1; }
+  } g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+// ---------------------------------------------------------------- zonas del suelo, avisos y proyectiles (trozos modelados en arte/trozos.py)
+const EF_TZ = 'fx-trozos', EF_PIEDRA = [[200, 320, 60], [270, 320, 50], [340, 320, 46], [410, 320, 36], [480, 320, 60], [550, 320, 26]];
+const efTrozo = (g, sx, sy, s, x, y, k, rot) => ftPiece(g, EF_TZ, sx, sy, s, s, x, y, k, rot);
+function efCuadro(g, im, n, k, x, y, s, rot = 0, esp = 1) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (esp < 0) g.scale(-1, 1); g.drawImage(im, (k % 4) * n, (k >> 2) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); }
+function efLlama(g, x, y, s, t, rot) {   // llamarada continua: dos fotogramas de la explosión que se relevan sin fin
+  const im = artGet('fx-fuego'); if (!im) return; const n = im.naturalWidth / 4, al = g.globalAlpha; for (let q = 0; q < 2; q++) { const u = (t * 0.8 + q * 0.5) % 1, k = 2 + Math.floor(u * 8); g.globalAlpha = al * Math.sin(Math.PI * u); efCuadro(g, im, n, k, x, y, s * (0.7 + 0.5 * u), rot + q * 2 + Math.floor(t * 0.8 + q * 0.5) * 1.9); } g.globalAlpha = al;
+}
+function efHumareda(g, x, y, z, fade) {   // cortina de humo: bocanadas con volumen que giran despacio, claras por arriba
+  const A = efHoja('fx-humo', '#8d97a6', 512, 256), B = efHoja('fx-humo', '#c3cad6', 512, 256); if (!A || !B) return false; const low = OPT.fx === 'bajo', ab = Math.min(1, z.t * 3.5), R = z.r * (0.5 + 0.5 * ab * (2 - ab)), n = low ? 7 : 15;
+  for (let i = 0; i < n; i++) { const c = i ? 0.24 + 0.46 * srnd(i, 2901) : 0, a = i * 2.4 + z.t * (0.16 + 0.12 * srnd(i, 2902)) * (i % 2 ? 1 : -1), rr = R * c, s = R * (0.62 - 0.22 * c) * (1 + 0.06 * Math.sin(z.t * 1.7 + i)); g.globalAlpha = (i < n * 0.6 ? 0.8 : 0.62) * fade * ab; efCuadro(g, i < n * 0.6 ? A : B, 128, i % 3, x + Math.cos(a) * rr, y + Math.sin(a) * rr, s, i * 1.3 + z.t * 0.12, i % 2 ? 1 : -1); }
+  return true;
+}
+function efHielo(g, x, y, z) {   // placa de hielo que brota del golpe, destella y se resquebraja al irse
+  if (!artGet(EF_TZ)) return false; const u = Math.min(1, z.t * 5), k = z.r / 118 * (0.3 + 0.7 * u * (2 - u)) * (u < 1 ? 1 : 1), fin = clamp((z.life - z.t) * 1.4, 0, 1), rot = srnd(Math.round(z.x + z.y), 2911) * TAU;
+  g.globalAlpha = 0.28 * fin; g.drawImage(cdSoft('120,210,255'), x - z.r * 1.5, y - z.r * 1.5, z.r * 3, z.r * 3); g.globalAlpha = 0.86 * fin; efTrozo(g, 130, 130, 256, x, y, k, rot); if (OPT.fx === 'bajo') return true;
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) { const f = (z.t * 0.8 + srnd(i, 2912)) % 1, a = srnd(i, 2913) * TAU, d = z.r * Math.sqrt(srnd(i, 2914)) * 0.88, s = 5 * Math.sin(Math.PI * f), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.globalAlpha = 0.85 * fin * Math.sin(Math.PI * f); g.fillRect(X - s, Y - 0.6, s * 2, 1.2); g.fillRect(X - 0.6, Y - s, 1.2, s * 2); }
+  for (let i = 0; i < 5; i++) { const a = z.t * 0.2 + i * 1.26, d = z.r * 0.5; g.globalAlpha = 0.09 * fin; g.drawImage(cdSoft('200,240,255'), x + Math.cos(a) * d - z.r * 0.6, y + Math.sin(a) * d - z.r * 0.4, z.r * 1.2, z.r * 0.8); }
+  return true;
+}
+function efBrasas(g, x, y, z) {   // suelo reventado y al rojo que se va apagando
+  const im = artGet('fx-quemado'); if (!im || !artGet(EF_TZ)) return false; const c = Math.max(0, 1 - z.t / z.life), fa = Math.min(1, (z.life - z.t) * 0.8), R = z.r; g.globalAlpha = 0.95 * fa; g.save(); g.translate(x, y); g.rotate(z.seed); g.drawImage(im, -R * 0.95, -R * 0.95, R * 1.9, R * 1.9); g.restore();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * c * fa * (0.85 + 0.15 * Math.sin(game.t * 5)); g.drawImage(cdSoft('255,110,30'), x - R * 0.8, y - R * 0.8, R * 1.6, R * 1.6); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95 * fa; efTrozo(g, 910, 130, 256, x, y, R * 0.62 / 106, z.seed);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * c * fa * (0.8 + 0.2 * Math.sin(game.t * 7)); g.drawImage(cdSoft('255,150,50'), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); return true;
+}
+function efAroFuego(g, x, y, z, fade) {   // aro de llamas alrededor del jugador
+  const low = OPT.fx === 'bajo', n = low ? 8 : Math.max(12, Math.round(z.r / 8)), q = cdSoft('255,120,30'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.2 * fade; g.drawImage(q, x - z.r * 1.35, y - z.r * 1.35, z.r * 2.7, z.r * 2.7); g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < n; i++) { const a = i * TAU / n + z.t * 1.1, R = z.r * (0.93 + 0.04 * Math.sin(z.t * 5 + i * 2)); g.globalAlpha = 0.92 * fade; efLlama(g, x + Math.cos(a) * R, y + Math.sin(a) * R, z.r * 0.26 + 9, z.t * 1.4 + srnd(i, 2921), a + 1.57); }
+}
+function efGeiser(g, x, y, z, f) {   // columna de fuego que revienta el suelo
+  const im = artGet('fx-fuego'); if (!im) return; g.globalAlpha = Math.min(1, (1 - f) * 2); efTrozo(g, 910, 130, 256, x, y, z.r * 0.8 / 106, 1); const n = im.naturalWidth / 4; for (let q = 0; q < 3; q++) { const u = clamp(f * 1.25 - q * 0.12, 0, 0.99); g.globalAlpha = 1 - q * 0.2; efCuadro(g, im, n, Math.floor(u * 15), x, y - q * 26 * f, z.r * (1.25 - q * 0.24), q * 2); }
+}
+const efAv = new Map(); function efAviso(rgb) {   // disco de peligro: borde nítido, dentro casi nada y dientes que apuntan al centro
+  let c = efAv.get(rgb); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.translate(160, 160); const q = g.createRadialGradient(0, 0, 40, 0, 0, 152); q.addColorStop(0, 'rgba(' + rgb + ',.05)'); q.addColorStop(0.72, 'rgba(' + rgb + ',.13)'); q.addColorStop(1, 'rgba(' + rgb + ',.46)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 152, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 7; g.stroke(); g.strokeStyle = 'rgba(' + rgb + ',1)'; g.lineWidth = 3.4; g.stroke(); g.fillStyle = 'rgba(' + rgb + ',.9)'; for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * TAU / 12); g.beginPath(); g.moveTo(148, -8); g.lineTo(i % 3 ? 136 : 122, 0); g.lineTo(148, 8); g.fill(); g.restore(); } efAv.set(rgb, c); return c;
+}
+function efPonAviso(g, x, y, r, f, rgb, rot) { const im = efAviso(rgb), s = r * 160 / 152; for (const [k, a] of [[1, 0.95], [Math.max(0.04, f), 0.75]]) { g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(k === 1 ? rot : -rot); g.drawImage(im, -s * k, -s * k, s * 2 * k, s * 2 * k); g.restore(); } g.globalAlpha = 1; }
+function efMeteoro(g, x, y, k, rot, dir, al = 1) {   // roca al rojo con su cola de fuego hacia `dir`
+  const c = Math.cos(dir), s = Math.sin(dir), low = OPT.fx === 'bajo'; g.save(); g.globalAlpha = al; for (let i = low ? 3 : 7; i > 0; i--) { g.globalAlpha = al * (1 - i * 0.11); efLlama(g, x + c * i * 24 * k, y + s * i * 24 * k, 62 * k * (1 - i * 0.09), game.t * 1.6 + i * 0.37, i); }
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al; const R = 120 * k; g.drawImage(cdSoft('255,130,40'), x - R, y - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; efTrozo(g, 80, 340, 108, x, y, k, rot); g.restore();
+}
+function efCharco(g, x, y, r, t, acid, fa, k) {   // ácido o fuego en el suelo
+  if (!acid) { const im = artGet('fx-quemado'); if (im) { g.globalAlpha = 0.8 * fa; g.drawImage(im, x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4); } g.globalAlpha = 0.3 * fa; g.drawImage(cdSoft('255,120,30'), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6); const n = OPT.fx === 'bajo' ? 4 : 9; for (let i = 0; i < n; i++) { const a = i * 2.4 + k, d = r * 0.8 * Math.sqrt((i + 0.3) / n); g.globalAlpha = 0.95 * fa; efLlama(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.4, t + srnd(i, 2931), a); } return; }
+  const W = efHoja('fx-mancha', '#7ed321', 192, 192); g.globalAlpha = 0.3 * fa; g.drawImage(cdSoft('150,240,50'), x - r * 1.5, y - r * 1.5, r * 3, r * 3); if (W) { g.globalAlpha = 0.9 * fa; for (let i = 0; i < 3; i++) { const q = (Math.floor(k * 9) + i) % 4, s = r * (1.24 - i * 0.24) * (1 + 0.03 * Math.sin(t * 2 + i)); g.save(); g.translate(x, y); g.rotate(k * 6 + i * 2); g.drawImage(W, (q % 2) * 96, (q >> 1) * 96, 96, 96, -s, -s, s * 2, s * 2); g.restore(); } }
+  for (let i = 0; i < 8; i++) { const q = t * (0.7 + 0.5 * srnd(i, 2941)) + srnd(i, 2942), f = q % 1, n = Math.floor(q) * 8 + i, a = srnd(n, 2943) * TAU, d = r * 0.68 * Math.sqrt(srnd(n, 2944)), s = (2 + 5 * srnd(n, 2945)) * Math.min(1, f * 1.6), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (f > 0.86) { g.globalAlpha = fa * (1 - f) * 7; g.strokeStyle = '#eaffb0'; g.lineWidth = 1.4; g.beginPath(); g.arc(X, Y, s * (1 + (f - 0.86) * 6), 0, TAU); g.stroke(); continue; } g.globalAlpha = 0.9 * fa; g.fillStyle = '#b6ef4a'; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); g.fillStyle = '#4c8a12'; g.globalAlpha = 0.35 * fa; g.beginPath(); g.arc(X + s * 0.2, Y + s * 0.25, s * 0.72, 0, TAU); g.fill(); g.globalAlpha = 0.95 * fa; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.35, Y - s * 0.4, s * 0.24, 0, TAU); g.fill(); }
+}
+function efAvisosCopa(g, cx, cy) {   // los avisos se adivinan también por encima de las copas de los árboles
+  if (!FT[curBiome] || !FT[curBiome].copa) return; for (const h of hazards) { const c = h.kind === 'glob' ? '170,235,60' : h.kind === 'mortar' || h.kind === 'shadow' ? '255,70,50' : 0, x = h.x - cx, y = h.y - cy; if (!c || x < -h.r || y < -h.r || x > VW + h.r || y > VH + h.r) continue; const s = h.r * 160 / 152; g.globalAlpha = 0.42; g.save(); g.translate(x, y); g.rotate(game.t * 0.5); g.drawImage(efAviso(c), -s, -s, s * 2, s * 2); g.restore(); } g.globalAlpha = 1;
+}
+function efPeligro(g, h, x, y, f, top) {
+  const K = h.kind, low = OPT.fx === 'bajo', k = srnd(Math.round(h.x * 3 + h.y), 2951);
+  if (!top) {
+    if (K === 'mortar' || K === 'glob') efPonAviso(g, x, y, h.r, f, K === 'glob' ? '170,235,60' : '255,70,50', game.t * 0.5);
+    else if (K === 'shadow') { g.globalAlpha = 0.3 + 0.55 * f; const s = h.r * (0.75 + 0.45 * f); g.drawImage(cdSoft('0,0,0'), x - s * 1.25, y - s * 1.25, s * 2.5, s * 2.5); g.globalAlpha = 1; efPonAviso(g, x, y, h.r, f, '255,70,50', game.t * 0.5); }
+    else if (K === 'acid' || K === 'fire') efCharco(g, x, y, h.r, h.t, K === 'acid', Math.min(1, (h.life - h.t) * 1.5, h.t * 5), k);
+    else if (K === 'quake') {   // el suelo se levanta en anillo: polvo, cascotes que saltan y losas rotas en el centro
+      const R = h.r, M = h.max || R; g.globalAlpha = Math.min(1, (1 - f) * 2.4); efTrozo(g, 910, 130, 256, x, y, Math.min(1.1, M / 260) * Math.min(1, h.t * 9), k * TAU); efOnda(g, x, y, Math.max(4, R), f * 0.8, '#e8d4b0', Math.min(1, (1 - f) * 2.4), low); efOnda(g, x, y, Math.max(4, R * 0.94), f * 0.6, '#b89a70', Math.min(1, (1 - f) * 2), true);
+      const n = low ? 10 : 26; for (let i = 0; i < n; i++) { const a = i * TAU / n + k, s = EF_PIEDRA[i % 6], j = Math.abs(Math.sin(f * 9 + i * 1.7)) * 16 * (1 - f), X = x + Math.cos(a) * (R - 6 - 10 * srnd(i, 2952)), Y = y + Math.sin(a) * (R - 6 - 10 * srnd(i, 2952)); g.globalAlpha = 0.35 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(X + 3, Y + 4, 8, 5, 0, 0, TAU); g.fill(); g.globalAlpha = Math.min(1, (1 - f) * 2); efTrozo(g, ...s, X, Y - j, 0.3 + 0.3 * srnd(i, 2953) + j * 0.006, i + f * 5); } }
+  } else if (K === 'mortar') { const d = 1 - f; efMeteoro(g, x + d * 120, y - d * 420, 0.26 + 0.08 * f, game.t * 7 + k * 6, Math.atan2(-420, 120), 1); }
+  else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 192, 192), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 96, 96, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
+  g.globalAlpha = 1;
+}
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos']) artGet('fx-' + k);   // que estén listas antes del primer golpe

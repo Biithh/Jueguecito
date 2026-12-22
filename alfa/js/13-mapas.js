@@ -1480,7 +1480,7 @@ function drawAmbientGround(cx, cy) {
 // cosas que vuelan: mariposas, murciélagos, hojas, monedas, remolinos de arena...
 function drawAmbientAir(cx, cy) {
   const t = game.t, B = curBiome;
-  if (OPT.fx === 'bajo') return;
+  if (OPT.fx === 'bajo' || ftOn()) return;   // los mapas con foto llevan su propia vida en `FT[mapa].air`
   ctx.save(); ctx.translate(-cx, -cy);
   forCells(cx, cy, 500, 120, (x, y, r) => {
     if (B === 'bosque') {
@@ -1611,6 +1611,7 @@ function drawMotes(cx, cy) {
     for (const m of motes) { const x = ((m.x - cx - game.t * 60) % (VW + 40) + VW + 40) % (VW + 40) - 20, y = ((m.y - cy + game.t * 520) % (VH + 40) + VH + 40) % (VH + 40) - 20; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); ctx.stroke(); }
     ctx.restore(); return;
   }
+  const luz = cdSoft([1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)).join(','));
   ctx.save(); ctx.globalCompositeOperation = kind === 'snow' || kind === 'sand' ? 'source-over' : 'lighter';
   for (const m of motes) {
     let x = m.x - cx, y = m.y - cy;
@@ -1618,8 +1619,8 @@ function drawMotes(cx, cy) {
     else if (kind === 'ember') { y = ((m.y - game.t * 50 - cy) % (VH + 40) + VH + 40) % (VH + 40) - 20; }
     else if (kind === 'sand') { x = ((m.x + game.t * 70 - cx) % (VW + 40) + VW + 40) % (VW + 40) - 20; }
     const a = 0.35 + 0.35 * Math.sin(m.ph * 2.3);
-    ctx.globalAlpha = (kind === 'snow' ? 0.8 : a) * 0.25; ctx.fillStyle = col; circle(x, y, kind === 'snow' ? 4 : 6); ctx.fill();
-    ctx.globalAlpha = kind === 'snow' ? 0.85 : a; circle(x, y, kind === 'snow' ? 2.2 : 1.6); ctx.fill();
+    const R = kind === 'dust' ? 5 : kind === 'snow' ? 5 : 8; ctx.globalAlpha = kind === 'snow' ? 0.9 : kind === 'dust' ? a * 0.55 : a; ctx.drawImage(luz, x - R, y - R, R * 2, R * 2);   // brillo suave, sin aros
+    if (kind !== 'dust' && kind !== 'snow') ctx.drawImage(luz, x - R * 0.35, y - R * 0.35, R * 0.7, R * 0.7);
   }
   ctx.restore();
 }
@@ -1707,6 +1708,10 @@ function drawZone(z, cx, cy) {
   if (z.type === 'tornado' && z.fx === 'sonic') { drawSonicTornado(z, cx, cy); return; }
   ctx.save();
   if (z.type === 'smoke' && (!z.o || z.o.c.id === 'sombra') && P && players.some(q => q.c.id === 'sombra')) { drawBatSmoke(z, cx, cy); return; }
+  if (z.type === 'smoke' && efHumareda(ctx, x, y, z, fade)) { ctx.restore(); return; }   // volúmenes de 150-efectos.js
+  if (z.type === 'ice' && efHielo(ctx, x, y, z)) { ctx.restore(); return; }
+  if (z.type === 'scorch' && efBrasas(ctx, x, y, z)) { ctx.restore(); return; }
+  if (z.type === 'geyser' || z.type === 'rad' && z.fire) { z.type === 'rad' ? efAroFuego(ctx, x, y, z, fade) : efGeiser(ctx, x, y, z, f); ctx.restore(); return; }
   if (z.type === 'smoke') {
     for (let i = 0; i < 9; i++) {
       const a = i * TAU / 9 + z.t * 0.4, rr = z.r * (0.45 + 0.25 * Math.sin(i * 2.1 + z.t));
