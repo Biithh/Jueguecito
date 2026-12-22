@@ -379,6 +379,7 @@ function jurassicEvents(dt) {
 }
 function drawTrex(cx, cy) {
   const R = game.trex; if (!R || curBiome !== 'jurasico') return;
+  if (ftOn() && artGet('jurasico-dinos')) { ctx.save(); ctx.translate(-cx, -cy); jpBicho(ctx, R); ctx.restore(); return; }
   const x = R.x - cx, y = R.y - cy; if (x < -200 || y < -200 || x > VW + 200 || y > VH + 200) { }
   ctx.save(); ctx.translate(x, y); ctx.rotate(R.ang); const wob = Math.sin(R.step * Math.PI) * 0.15, jaw = R.bite > 0 || R.roar > 0 ? 0.5 : 0.12;
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(8, 10, 95, 40, 0, 0, TAU); ctx.fill();
@@ -417,11 +418,13 @@ function drawNight(cx, cy) {
   for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, L = 540, a = Q.angle, hw = 0.5;
     const cg = g.createRadialGradient(x, y, 20, x, y, L); cg.addColorStop(0, 'rgba(0,0,0,1)'); cg.addColorStop(0.7, 'rgba(0,0,0,.85)'); cg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = cg; g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - hw, a + hw); g.closePath(); g.fill();   // haz de la linterna
     const sg = g.createRadialGradient(x, y, 10, x, y, 85); sg.addColorStop(0, 'rgba(0,0,0,.9)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(x, y, 85, 0, TAU); g.fill(); }
+  if (ftOn()) for (const [x, y, r, , fl] of FT_DATA[curBiome].luz) { if (!cdSee(x, y, r)) continue; const f = 1 - fl * 0.3 * (0.5 + 0.5 * Math.sin(game.t * 9 + x)), R = r * f, X = x - cx, Y = y - cy, fg = g.createRadialGradient(X, Y, 6, X, Y, R); fg.addColorStop(0, 'rgba(0,0,0,.95)'); fg.addColorStop(0.5, 'rgba(0,0,0,.55)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill(); }   // farolillos, hogueras y ventanas del mapa modelado
   for (const o of props) { if (o.kind !== 'firepit') continue; const x = o.x - cx, y = o.y - cy; if (x < -200 || y < -200 || x > VW + 200 || y > VH + 200) continue; const R = 150 + Math.sin(game.t * 9 + o.x) * 8, fg = g.createRadialGradient(x, y, 10, x, y, R); fg.addColorStop(0, 'rgba(0,0,0,.95)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }
   ctx.drawImage(nightCv, 0, 0, VW, VH);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';   // luz cálida de la linterna
   for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, lg = ctx.createRadialGradient(x, y, 10, x, y, 480); lg.addColorStop(0, `rgba(255,236,170,${0.16 * n})`); lg.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 480, Q.angle - 0.5, Q.angle + 0.5); ctx.closePath(); ctx.fill(); }
   ctx.restore();
+  if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙 Noche · apunta con el ratón para alumbrar', VW / 2, 92); ctx.textAlign = 'left';
 }
 // el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece

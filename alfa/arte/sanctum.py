@@ -251,9 +251,11 @@ def piezas(out):
                 B(glow(1.8), True).add(tr(ball(2.1, 8), *P_[-1]), '#a8fff0') if i % 2 == 0 else None
         for i in range(7): a = i*TAU/7; B(leaf(), True).add(tr(tube([(math.cos(a)*3, math.sin(a)*3, 80), (math.cos(a)*9, math.sin(a)*9, 96), (math.cos(a)*5, math.sin(a)*5, 101)], 2.4, 7, 2.9), X0, Y0), '#7fe0c0')
     for v in range(2): seed(312+v); bush(650, 130+v*260, 100, 0, cols=('#7a2456', '#b34682', '#e27cae', '#ffb9d6'), blobs=crown(100, v+8, lob=7), leafs=6.4, dens=.1, flowers=(['#ffd3e6', '#fff', '#ff9ccb'], .16))
-    for v in range(2):
-        seed(318+v); X0, Y0 = 910, 130+v*260; Q = [(0, 0, 60, 44)]+[(math.cos(i*TAU/7+v*.5)*RNG.uniform(62, 72), math.sin(i*TAU/7+v*.5)*RNG.uniform(62, 72), RNG.uniform(26, 48), RNG.uniform(26, 38)) for i in range(7)]
-        for a, b, z, r in Q: B(wood(), True).add(tube([(X0, Y0, 0), (X0+a*.4, Y0+b*.4, z*.7), (X0+a, Y0+b, z)], 6, 8, 2.5), '#5d3f3a'); bush(X0+a, Y0+b, r, z, cols=('#8a4a12', '#c27a1e', '#eca733', '#ffd766'), blobs=[(0, 0, 0, r*.72)]+[(math.cos(k*TAU/6)*r*.55, math.sin(k*TAU/6)*r*.55, -4, r*.45) for k in range(6)], leafs=6, dens=.11, squash=.55)
+    for v in range(2):   # acacia: parasoles anchos y planos a varias alturas, con las ramas a la vista entre ellos
+        seed(318+v); X0, Y0 = 910, 130+v*260; Q = [(4, -4, 92, 46, 1.2)]+[(math.cos(i*TAU/6+v*.6)*58, math.sin(i*TAU/6+v*.6)*56, 44+(i % 3)*15, RNG.uniform(36, 45), RNG.uniform(1.15, 1.5)) for i in range(6)]
+        for a, b, z, r, e in Q:
+            B(wood(), True).add(tube([(X0, Y0, 0), (X0+a*.35, Y0+b*.35, z*.6), (X0+a, Y0+b, z)], 6.5, 8, 2.5), '#6d4a40'); q = math.atan2(b, a)+math.pi/2; bb = [(0, 0, 0, r*.5)]+[(math.cos(q)*d*r*.52*e, math.sin(q)*d*r*.52*e, -3, r*.42) for d in (-1, 1)]+[(math.cos(q+1.57)*d*r*.42, math.sin(q+1.57)*d*r*.42, -4, r*.4) for d in (-1, 1)]+[(math.cos(k)*r*.55, math.sin(k)*r*.55, -7, r*.3) for k in range(7)]
+            bush(X0+a, Y0+b, r, z, cols=('#b06a14', '#e39a26', '#ffc84a', '#fff0a0'), blobs=bb, leafs=5.6, dens=.13, squash=.42, flowers=(['#fff6c8', '#ffe27a'], .12))
     seed(340); bush(130, 650, 100, 0, cols=('#b58fa8', '#e2c3d6', '#f8e6f0', '#ffffff'), blobs=crown(100, 31), leafs=7, dens=.08)
     for v in range(2):   # conífera de cristal: pisos de agujas que brillan en la punta
         seed(360+v); X0 = 130+v*260

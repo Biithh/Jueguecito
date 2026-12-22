@@ -16,7 +16,7 @@ def seed(n):
 def lin(c):
     if isinstance(c, str): c = c if len(c) == 7 else '#'+''.join(q*2 for q in c[1:]); c = [int(c[i:i+2], 16)/255 for i in (1, 3, 5)]
     return np.array([x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c[:3]])
-def mix(a, b, t): return lin(a)*(1-t) + lin(b)*t if isinstance(a, str) else a*(1-t)+b*t
+def mix(a, b, t): a, b = (lin(c) if isinstance(c, str) else c for c in (a, b)); return a*(1-t)+b*t
 def jit(c, k=.08):
     c = lin(c) if isinstance(c, str) else np.array(c); f = 1+RNG.uniform(-k, k); return np.clip(c*f*np.array([1+RNG.uniform(-k, k)*.35 for _ in range(3)]), 0, 1)
 def pick(cs, k=.08): return jit(RNG.choice(cs), k)
@@ -425,11 +425,15 @@ def cur(P, k=2):   # redondea una línea quebrada (codos, colas)
     for _ in range(k): P = [P[0]]+[q for a, b in zip(P[:-1], P[1:]) for q in (a*.75+b*.25, a*.25+b*.75)]+[P[-1]]
     return [tuple(p) for p in P]
 def tubo(P, *a, **k): return tube(cur(P), *a, **k)
+def _letras(antes, x, y, z, eje, a, s):   # los textos de dentro de un grupo se mueven y giran con él
+    from mathutils import Matrix
+    for o in bpy.data.objects:
+        if o.type == 'FONT' and o.name not in antes: o.matrix_basis = Matrix.Translation((x/100, -y/100, z/100)) @ Matrix.Rotation(a, 4, eje) @ Matrix.Scale(s, 4) @ o.matrix_basis
 def inclina(fn, x, y, z, a, s=1):   # como `grupo`, pero tumba la pieza: con a > 0 lo de arriba se vence hacia abajo de la pantalla
-    old = {k: (len(b.V)) for k, b in BS.items()}; fn(); c, q = math.cos(a), math.sin(a); R = np.array([[1, 0, 0], [0, c, -q], [0, q, c]])
+    old = {k: (len(b.V)) for k, b in BS.items()}; T_ = {o.name for o in bpy.data.objects if o.type == 'FONT'}; fn(); _letras(T_, x, y, z, 'X', a, s); c, q = math.cos(a), math.sin(a); R = np.array([[1, 0, 0], [0, c, -q], [0, q, c]])
     for k, b in BS.items():
         for i in range(old.get(k, 0), len(b.V)): b.V[i] = (b.V[i]*s) @ R+np.array([x, y, z]); b.Nr[i] = b.Nr[i] @ R
 def grupo(fn, x=0, y=0, z=0, rot=0, s=1):   # construye algo en el origen y lo coloca girado: sirve para casas y muebles en ángulo
-    old = {k: (len(b.V)) for k, b in BS.items()}; fn(); c, q = math.cos(rot), math.sin(rot); R = np.array([[c, q, 0], [-q, c, 0], [0, 0, 1]])
+    old = {k: (len(b.V)) for k, b in BS.items()}; T_ = {o.name for o in bpy.data.objects if o.type == 'FONT'}; fn(); _letras(T_, x, y, z, 'Z', -rot, s); c, q = math.cos(rot), math.sin(rot); R = np.array([[c, q, 0], [-q, c, 0], [0, 0, 1]])
     for k, b in BS.items():
         for i in range(old.get(k, 0), len(b.V)): b.V[i] = (b.V[i]*s) @ R+np.array([x, y, z]); b.Nr[i] = b.Nr[i] @ R

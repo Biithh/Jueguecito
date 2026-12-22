@@ -1215,6 +1215,7 @@ function drawMapWalls(cx, cy) {
       if (!w.gate) { ctx.fillStyle = 'rgba(60,120,60,.55)'; for (let k = 20; k < (horiz ? w.w : w.h); k += 90) { const ix = horiz ? x + k : x + (k % 2 ? 4 : w.w - 14), iy = horiz ? y + ((k / 90 | 0) % 2 ? 2 : w.h - 12) : y + k; ctx.beginPath(); ctx.ellipse(ix, iy, 16, 9, 0.4, 0, TAU); ctx.fill(); } }
       ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w.w, w.h); ctx.restore(); continue;
     }
+    if (w.fence && ftOn()) { jpValla(ctx, w, x, y); continue; }
     if (w.fence) {   // valla eléctrica: postes y cables (con chispas si hay corriente)
       const on = game.power !== 0, horiz = w.w > w.h, L = horiz ? w.w : w.h;
       ctx.strokeStyle = on ? 'rgba(253,224,71,.25)' : 'rgba(0,0,0,0)'; ctx.lineWidth = 14; if (on) { ctx.beginPath(); if (horiz) { ctx.moveTo(x, y + w.h / 2); ctx.lineTo(x + w.w, y + w.h / 2); } else { ctx.moveTo(x + w.w / 2, y); ctx.lineTo(x + w.w / 2, y + w.h); } ctx.stroke(); }
