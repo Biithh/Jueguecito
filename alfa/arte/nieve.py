@@ -139,11 +139,11 @@ def rojo():   # el árbol rojo: tronco blanco y raíces entre un corro de piedra
 def termas():   # manantial caliente: pozas turquesa en terrazas de sal, vapor, farolillos y una caseta de baños
     x, y = TER; base = unary_union([Point(x+a, y+b).buffer(r+20) for a, b, r in ((-90, -90, 74), (30, -20, 92), (-80, 90, 80), (130, 110, 62))]).buffer(30).buffer(-26); PZ = []
     for i, (a, b, r, z) in enumerate([(-90, -90, 74, 0), (30, -20, 92, 0), (-80, 90, 80, 0), (130, 110, 62, 0)]):
-        g = irreg(Point(x+a, y+b).buffer(r), -9, 12, 50+i, 26); PZ.append(g); hoyo(g); pool(g.buffer(4), -7, water('termal', '#0f8fa0', '#8ff0e0', '#ffffff', scale=1.7, wave=.2), 22); poza(g.buffer(-5), 'gaseosa')
-        for r_, c in ((g.buffer(13).difference(g), '#dfd2b4'),): slab(r_, -5, 6, c, mat('sal', .5, noise=.2, nscale=6, bump=.5, bscale=26, ao=.6), 2)
+        g = irreg(Point(x+a, y+b).buffer(r), -9, 12, 50+i, 26); g = max(polys(g.difference(unary_union([q.buffer(15) for q in PZ]))), key=lambda q: q.area).buffer(-7).buffer(7) if PZ else g; PZ.append(g); hoyo(g); pool(g.buffer(4), -7, water('termal', '#0f8fa0', '#8ff0e0', '#ffffff', scale=1.7, wave=.2), 22); poza(g.buffer(-5), 'gaseosa')
         for k in range(int(g.exterior.length/30)): p = g.exterior.interpolate(k*30+RNG.uniform(-7, 7)); B(stone()).add(tr(rock(RNG.uniform(7, 15), .6), p.x, p.y, 1), pick(PI)) if k % 3 else None
         for q in g.buffer(-15).segmentize(34).exterior.coords: DATA['agua'].append([round(q[0]), round(q[1]), 18])
         DATA['agua'].append([x+a, y+b, r-26]); lamp(x+a, y+b, 40, '#7fffe6', 2.4, 20); luz(x+a, y+b, r*1.6, '130,255,235', .1)
+    slab(unary_union([g.buffer(13) for g in PZ]).buffer(5).buffer(-5).difference(unary_union(PZ)), -5, 6, '#dfd2b4', mat('sal', .5, noise=.2, nscale=6, bump=.5, bscale=26, ao=.6), 2)   # un solo murete de sal para las cuatro pozas
     slab(irreg(base.difference(sbox(0, 0, 1, 1)), -5, 9, 4, 24).difference(unary_union(PZ)), -6, 2.5, '#c9b48a', mat('sal', .5, noise=.2, nscale=6, bump=.5, bscale=26, ao=.6), .2); T = cabana(x+210, y-130, 136, 94, .1); termas.humo = T; [poste(x+a, y+b, 50, '#ff8a5a', '255,150,100') for a, b in [(-10, -130), (130, 20), (30, 110), (-190, 0), (210, 60)]]
     B(wood()).add(tr(cbox(44, 16, 14, 2), x+140, y-34, gz(x+140, y-34), rot=.2), '#9a7046'); [B(cloth(), True).add(tr(tr(cyl(5, 22, 12, 1), 0, 0, 0, tilt=('Y', math.pi/2)), x+130+i*4, y-38+i*7, gz(x, y)+17, rot=.2), c) for i, c in enumerate(['#ffffff', '#ff9c8a'])]; solcaja(x+140, y-34, 44, 18, .2)
 def cueva():   # cueva de hielo sin techo: paredes de agujas azules que encierran una cascada helada y un corazón de luz
