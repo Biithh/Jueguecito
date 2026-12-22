@@ -247,18 +247,18 @@ def cuerpo_(P_, R_, c1, c2, rayas=0, cap=0, cresta=0):   # cuerpo por secciones:
     return A, R
 def ojos(x, y, z, r, c='#ffd23c'): [(B(gloss(), True).add(tr(ball(r, 12), x, s*y, z), c), B(gloss(), True).add(tr((ball(1, 8)[0]*np.array([r*.7, r*.22, r*.5]), ball(1, 8)[1]), x+r*.15, s*(y+r*.2), z+r*.72), '#0c0a08')) for s in (-1, 1)]
 def garras(x, y, z, a, s, c='#e8dcc0'): [B(gloss(), True).add(tr(tr(lathe([(s*.24, 0), (.2, s)], 7), s*.6, q*s*.55, 0, tilt=('Y', 1.45)), x, y, z, rot=a+q*.35), c) for q in (-1, 0, 1)]
-RX = ('#5a6a3c', '#a8a468')
+RX = ('#8f4a2a', '#e6bd80')
 def dinos(out):   # el gran carnívoro por partes (el juego lo anima): cuerpo, cola, cabeza cerrada, cabeza abierta y pata
-    seed(1); grupo(lambda: (cuerpo_([(-64, 0, 60), (-36, 0, 66), (-6, 0, 68), (22, 0, 70), (46, 0, 78), (72, 0, 88)], [(17, 20), (30, 32), (36, 37), (31, 33), (23, 24), (18, 18)], *RX, rayas=.62, cap=7, cresta=8), [E(-16, s*25, 62, 25, 15, 24, RX[0], rot=-s*.12) for s in (-1, 1)], [E(36, s*20, 70, 14, 9, 14, RX[0]) for s in (-1, 1)], [(B(PIEL(), True).add(tube(cur([(40, s*24, 68), (52, s*35, 58), (66, s*31, 54)]), 6, 10, 3.4), RX[0]), garras(66, s*31, 54, -s*.2, 9)) for s in (-1, 1)]), 150, 90, 0, 0, 1.25)
+    seed(1); grupo(lambda: (cuerpo_([(-64, 0, 60), (-36, 0, 66), (-6, 0, 68), (22, 0, 70), (46, 0, 78), (72, 0, 88)], [(18, 20), (35, 33), (44, 38), (39, 35), (27, 25), (20, 18)], *RX, rayas=.62, cap=7, cresta=8), [E(-14, s*34, 60, 30, 19, 26, RX[0], rot=-s*.12) for s in (-1, 1)], [E(34, s*27, 70, 16, 10, 15, RX[0]) for s in (-1, 1)], [(B(PIEL(), True).add(tube(cur([(38, s*30, 68), (52, s*43, 58), (67, s*37, 54)]), 6, 10, 3.4), RX[0]), garras(67, s*37, 54, -s*.2, 9)) for s in (-1, 1)]), 150, 90, 0, 0, 1.25)
     grupo(lambda: cuerpo_([(8, 0, 62), (-30, 0, 61), (-80, 0, 55), (-135, 0, 48), (-182, 0, 44)], [(23, 24), (20, 20), (12, 12), (6, 6), (1.2, 1.2)], *RX, rayas=.55, cap=5, cresta=7), 530, 90, 0, 0, 1.25)
     def cabeza(ab):
-        J = 20 if ab else 4; w = 1.16 if ab else .98; q0 = 8 if ab else 0; f = lambda t: 24*(1-.62*t**1.5)
+        J = 20 if ab else 4; w = 1.16 if ab else .98; q0 = 8 if ab else 0; f = lambda t: 29*(1-.5*t**1.7)
         B(PIEL(), True).add(tr(prism(Polygon([(-8+t*(82+q0), s_*w*f(t)) for s_, T in ((-1, np.linspace(0, .94, 9)), (1, np.linspace(.94, 0, 9))) for t in T]).buffer(2.4), 0, 10, 4), 0, 0, 77-J), RX[1]); B(gloss()).add(tr(prism(Polygon([(0+t*(72+q0), s_*(w*f(t)-4.4)) for s_, T in ((-1, np.linspace(0, .94, 9)), (1, np.linspace(.94, 0, 9))) for t in T]), 0, 3, 1), 0, 0, 86-J), '#8a3038'); E(38+q0, 0, 90-J, 24, 7.5, 3.4, '#d8707a')
         for i in range(10): t = .12+.8*i/9; [B(gloss(), True).add(tr(lathe([(2.5, 0), (.2, 9+3*(i % 2))], 7), -4+t*(80+q0), s*(w*f(t)-2.4), 85-J), '#fff6e0') for s in (-1, 1)]
-        cuerpo_([(-34, 0, 86), (-16, 0, 92), (2, 0, 97), (18, 0, 97), (36, 0, 95), (56, 0, 92), (70, 0, 88)], [(17, 18), (20, 20), (25, 21), (22, 17), (15, 13), (14, 12), (9, 8)], *RX, rayas=.46, cap=6, cresta=5)
-        for s in (-1, 1): E(11, s*17, 108, 12, 5, 5, '#2f3a22', rot=-s*.22); E(27, s*11, 105, 9, 3, 3.4, '#39452a', rot=-s*.16); E(66, s*5, 97, 2.6, 1.7, 1.4, '#14140c'); E(-4, s*19, 98, 11, 7, 10, RX[0])
-        ojos(18, 18.5, 105, 4.6, '#ffb52c')
-        for i in range(9): t = i/8; [B(gloss(), True).add(tr(tr(lathe([(2.2, 0), (.2, 9)], 7), tilt=('X', math.pi+s*.35)), 22+t*46, s*(18.4-t*8), 90-t*2), '#fff6e0') for s in (-1, 1)]
+        cuerpo_([(-34, 0, 86), (-16, 0, 92), (2, 0, 97), (18, 0, 97), (36, 0, 95), (56, 0, 92), (70, 0, 88)], [(18, 18), (24, 21), (31, 23), (27, 19), (19, 14), (18, 13), (13, 9)], *RX, rayas=.46, cap=6, cresta=5)
+        for s in (-1, 1): E(11, s*21, 109, 13, 5.4, 5.4, '#5a2c1a', rot=-s*.2); E(28, s*14, 106, 10, 3.2, 3.6, '#6b3620', rot=-s*.14); E(66, s*5, 97, 2.6, 1.7, 1.4, '#14140c'); E(-4, s*24, 98, 12, 8, 10, RX[0])
+        ojos(18, 23, 106, 5, '#ffd02c')
+        for i in range(9): t = i/8; [B(gloss(), True).add(tr(tr(lathe([(2.2, 0), (.2, 9)], 7), tilt=('X', math.pi+s*.35)), 22+t*46, s*(23-t*8), 90-t*2), '#fff6e0') for s in (-1, 1)]
     grupo(lambda: cabeza(0), 640, 90, 0, 0, 1.25); grupo(lambda: cabeza(1), 820, 90, 0, 0, 1.25); grupo(lambda: (E(0, 0, 34, 27, 16, 20, RX[0]), E(17, 0, 16, 18, 10, 12, RX[1]), [E(33, q*9, 8, 13, 5, 6, RX[0], rot=q*.3) for q in (-1, 0, 1)], garras(42, 0, 8, 0, 12)), 960, 200, 0, 0, 1.25)
     # cabeza y cuello del gigante de la laguna y pteranodonte por partes
     V1 = ('#b5763f', '#f0d49a'); grupo(lambda: (cuerpo_([(0, 0, 60), (40, 0, 70), (90, 0, 78), (140, 0, 84), (180, 0, 88)], [(26, 26), (19, 19), (14, 14), (11, 11), (11, 11)], *V1, rayas=.5, cap=5), cuerpo_([(172, 0, 88), (188, 0, 94), (206, 0, 92), (220, 0, 88)], [(10, 10), (14, 12), (11, 8), (5, 4)], *V1, cap=6), ojos(192, 11, 101, 3, '#ffb03c')), 40, 280, 0, 0, 1.2)

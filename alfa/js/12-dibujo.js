@@ -57,7 +57,7 @@ const BIOMES = {
                 dark: 0.5, mote: 'rain', shibuya: true, noBoulders: true, props: {}, rock: ['#52525b', '#4b5563', '#57534e'] },
   super:      { name: 'Supermercado', grade: 'rgba(220,240,255,.2)', base: '#d6d3d1', patches: ['220,218,214', '200,198,194'], grass: ['rgba(120,120,120,.05)', 'rgba(150,150,150,.05)'], pebble: ['#c7c4c0', '#bdbab5'], cracks: 'rgba(0,0,0,.08)',
                 dark: 0.05, mote: 'none', market: true, noBoulders: true, props: {}, rock: ['#a8a29e', '#78716c', '#d6d3d1'] },
-  namek:      { name: 'Planeta Namek', grade: 'rgba(120,255,200,.25)', base: '#1d6b5c', patches: ['40,140,110', '20,100,90'], grass: ['rgba(80,200,150,.2)', 'rgba(40,160,120,.2)'], pebble: ['#2a7f6c', '#227060'], cracks: 'rgba(0,0,0,.15)',
+  namek:      { name: 'Planeta Namek', grade: 'rgba(120,255,200,.1)', base: '#1d6b5c', patches: ['40,140,110', '20,100,90'], grass: ['rgba(80,200,150,.2)', 'rgba(40,160,120,.2)'], pebble: ['#2a7f6c', '#227060'], cracks: 'rgba(0,0,0,.15)',
                 dark: 0.12, mote: 'none', namek: true, noBoulders: true, props: {}, rock: ['#5b8f7a', '#3f7a66', '#6fae95'] },
   cubos:      { name: 'Mundo de cubos', grade: 'rgba(255,240,180,.25)', base: '#4e7f34', patches: ['92,140,60', '70,112,46'], grass: ['rgba(40,90,30,.4)', 'rgba(100,160,70,.4)'], pebble: ['#5f6b5a', '#6b7280'], cracks: 'rgba(0,0,0,.15)',
                 dark: 0.2, mote: 'none', cubes: true, noBoulders: true, props: { cubetree: 64, cubestone: 29, water: 11, lavapool: 5, cubeflower: 48 }, rock: ['#6b7280', '#57534e', '#78716c'] },
@@ -655,7 +655,7 @@ function drawNewMapFloor(cx, cy) {
     const S = SANC;
     const sh = ctx.createRadialGradient(S.x, S.y, S.dome * 0.5, S.x, S.y, S.dome); sh.addColorStop(0, 'rgba(125,211,252,0)'); sh.addColorStop(1, `rgba(125,211,252,${0.1 + (game.ecl || 0) * 0.3})`); ctx.fillStyle = sh; circle(S.x, S.y, S.dome); ctx.fill(); ctx.strokeStyle = `rgba(186,230,253,${0.4 + (game.ecl || 0) * 0.5})`; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = game.t * 20; ctx.stroke(); ctx.setLineDash([]);
   }
-  if (curBiome === 'namek') {
+  if (curBiome === 'namek' && !ftOn()) {
     ctx.lineWidth = 2.5; const t = game.t; for (const q of NAMEK_ISL) { if (q.x + q.r + 70 < cx || q.x - q.r - 70 > cx + VW || q.y + q.r + 70 < cy || q.y - q.r - 70 > cy + VH) continue; for (let k = 0; k < 3; k++) { const f = (t * 0.22 + k / 3 + (q.seed || 0)) % 1; ctx.strokeStyle = `rgba(225,255,240,${0.55 * Math.sin(f * Math.PI)})`; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i * TAU / 60; const r = q.r + 52 * (1 - f) + 5 * Math.sin(a * 7 + t + (q.seed || 0)); ctx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } ctx.stroke(); } }   // olas que llegan a la orilla
     if (OPT.fx !== 'bajo') suCells({ x0: cx, y0: cy, x1: cx + VW, y1: cy + VH }, 110, 20, (x, y, h) => { if (onIsland(x, y, -30)) return; const s = Math.sin(t * (0.8 + h(3)) + h(4) * 9); if (s < 0) return; ctx.strokeStyle = `rgba(210,255,235,${0.4 * s})`; ctx.beginPath(); ctx.moveTo(x - 16 * s, y); ctx.quadraticCurveTo(x, y - 6, x + 16 * s, y); ctx.stroke(); });
   }
@@ -673,6 +673,7 @@ function drawNewMapSky(cx, cy) {
 }
 function drawSupermarketCarts(cx, cy) {
   if (curBiome !== 'super' || !game.carts) return;
+  if (ftOn()) { spCarros(ctx, cx, cy); return; }
   for (const c of game.carts) { const x = c.x - cx, y = c.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue;
     ctx.save(); ctx.translate(x, y); ctx.rotate(c.a); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-26, -16, 56, 36); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2.5; ctx.strokeRect(-28, -18, 52, 36);
     ctx.lineWidth = 1; for (let k = -24; k < 24; k += 8) { ctx.beginPath(); ctx.moveTo(k, -18); ctx.lineTo(k, 18); ctx.stroke(); } for (let k = -12; k < 18; k += 8) { ctx.beginPath(); ctx.moveTo(-28, k); ctx.lineTo(24, k); ctx.stroke(); }

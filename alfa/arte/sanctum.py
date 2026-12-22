@@ -87,6 +87,7 @@ def aldea():
     for s0 in (0, 90):
         for r, As in [(492, (24, 45, 66)), (650, (17, 32, 58, 73)), (652, (45,))]:
             for a in As:
+                if s0 == 0 and r == 492 and a == 45: continue   # aquí va el templete, con aire alrededor
                 x, y = pol(r, s0+a); w, d = RNG.uniform(74, 96), RNG.uniform(58, 68); k += 1; q = r_(s0+a+90); T_, W_, RI = TEJ[k*2 % 5], MUR[k*3 % 7], ['#7c3528', '#d9a441', '#4f2a5c', '#24544e', '#7f4d18'][k*2 % 5]; q += RNG.uniform(-.06, .06)
                 if k in (5, 10, 16): torreon(x, y, RNG.uniform(33, 39), T_, W_, RNG.uniform(74, 100)); d = 78
                 elif k in (3, 8, 13, 15): casa_l(x, y, 104, 82, q, T_, W_, 46, RI); d = 80
@@ -94,7 +95,7 @@ def aldea():
                 fx, fy = pol(r-d/2-16, s0+a); B(wood()).add(tr(cbox(20, 5, 26, 1.5), *pol(r-d/2-2, s0+a), 0, rot=q), '#6b3f22'); B(cloth()).add(tr(cbox(24, 16, 1.5, .5), fx, fy, 1, rot=q), pick(['#a8323a', '#3f6ea8', '#6d3fa8']))
                 for s in (-1, 1): px, py = fx+math.cos(q)*s*(w*.36), fy+math.sin(q)*s*(w*.36); bush(px, py, 12, 0, dens=.12, flowers=(RNG.choice([['#ff8fc0', '#fff'], ['#ffd35c', '#fff'], ['#b58cff', '#fff'], ['#ff7a5c', '#ffe0c0']]), .22))
         x, y = pol(560, s0+45)   # placita con pozo, puestos y guirnaldas
-        pozo(*pol(572, s0+45)) if s0 else quiosco(*pol(566, s0+45)); [puesto(*pol(R, s0+a), rot=r_(s0+a-90), cols=c) for R, a, c in [(575, 28, ('#c9483b', '#f5ead2')), (575, 62, ('#3f7fc0', '#f5ead2'))]]
+        pozo(*pol(572, s0+45)) if s0 else quiosco(*pol(524, s0+45)); [puesto(*pol(R, s0+a), rot=r_(s0+a-90), cols=c) for R, a, c in [(575, 28, ('#c9483b', '#f5ead2')), (575, 62, ('#3f7fc0', '#f5ead2'))]]
         P_ = [pol(430, s0+34), pol(430, s0+56), pol(572, s0+37), pol(572, s0+53), pol(735, s0+38), pol(735, s0+52)]; [poste(*p) for p in P_]; [guirnalda(*P_[a], *P_[b]) for a, b in [(0, 1), (0, 2), (1, 3), (2, 3), (2, 4), (3, 5)]]
         for R, a in [(712, 24), (712, 66), (560, 15), (560, 75)]: caja(*pol(R, s0+a), 26, RNG.uniform(0, 1)); barril(*pol(R+26, s0+a+1), 12)
     # jardín real tras el palacio, invernadero, colmenas, molino
@@ -193,10 +194,11 @@ def jitc(c): return '#%02x%02x%02x' % tuple(min(255, int(int(c[i:i+2], 16)*1.35+
 def vortice():
     x, y = ANO; n, m = 120, 26; V, F, Cc = [], [], []
     for j in range(m):
-        t = j/(m-1); R = 6+92*t
-        for i in range(n): a = i*TAU/n; b = .5+.5*math.sin(a*4-math.log(R/6)*4.2); V.append((x+math.cos(a)*R, y+math.sin(a)*R, -31+b*5*(1-t)+t*2)); Cc.append((lin('#0c5a40')*(1-b)+lin('#5dffb0')*b)*(1.5-t*1.15))
+        t = j/(m-1); R0 = 6+92*t
+        for i in range(n): a = i*TAU/n; R = R0*(1+t*t*(.07*math.sin(a*5+1)+.05*math.sin(a*8+2.2)+.03*math.sin(a*17))); b = .5+.5*math.sin(a*4-math.log(R/6)*4.2); V.append((x+math.cos(a)*R, y+math.sin(a)*R, -31+b*5*(1-t)+t*2)); Cc.append((lin('#0c5a40')*(1-b)+lin('#5dffb0')*b)*(1.5-t*1.15))
     for j in range(m-1): F += [[j*n+i, (j+1)*n+i, (j+1)*n+(i+1) % n, j*n+(i+1) % n][::-1] for i in range(n)]
     B(mat('anomalia', .3, noise=.2, nscale=5, ao=0, emit=1.5), True).add((np.array(V), F), np.array(Cc)); lamp(x, y, 40, '#4dffa8', 60, 40); luz(x, y, 330, '80,255,170', .2); [DATA['agua'].append([round(x+math.cos(i*TAU/9)*58), round(y+math.sin(i*TAU/9)*58), 26]) for i in range(9)]; DATA['agua'].append([x, y, 44])
+    for i in range(58): a = i*TAU/58+RNG.uniform(-.05, .05); d = 103+7*math.sin(a*5+1)+RNG.uniform(-6, 9); s_ = RNG.uniform(7, 17); B(stone()).add(tr(rock(s_, .7), x+math.cos(a)*d, y+math.sin(a)*d, gz(x+math.cos(a)*d, y+math.sin(a)*d)-3), pick(['#33423f', '#445451', '#27332f', '#566663'], .07))   # borde roto
     for i in range(9):   # menhires con runas verdes
         a = i*TAU/9+.2; px, py = x+math.cos(a)*176, y+math.sin(a)*176; z = gz(px, py); h = RNG.uniform(56, 84); g = lathe([(17, -6), (18, h*.35), (13, h*.85), (5, h)], 6); B(stone()).add(tr(g, px, py, z, rot=a, tilt=('Y', -.16)), pick(['#5b6468', '#4b5458', '#6d767a'])); sol(px, py, 20)
         for k in range(3): B(glow(5)).add(tr(tr(cbox(3, 9, 2.2, .6), 9-k*5, 0, h*.62+k*8), px, py, z, rot=a+math.pi, tilt=('Y', -.16)), '#6dffb8')
@@ -214,18 +216,18 @@ def lago_():
         if w.buffer(-10).contains(p) and not PT.contains(p): B(leaf(), True).add((np.array([(p.x, p.y, -6)]+[(p.x+math.cos(a0+.4+k*(TAU-.7)/18)*r, p.y+math.sin(a0+.4+k*(TAU-.7)/18)*r, -5.2) for k in range(19)]), [[0, k+1, k+2] for k in range(18)]), pick(['#3f8f6a', '#57ab7c', '#2f7a5c'])); flower(p.x+2, p.y, -3, 5.5, RNG.choice(['#ff9ec7', '#e6d2ff', '#fff'])) if i % 3 == 0 else None
     for bx, by, a in [(x-190, y+150, .5), (x+150, y-140, -.7)]:   # barcas
         h = Polygon([(-34, -13), (14, -15), (38, 0), (14, 15), (-34, 13)]).buffer(3); grupo(lambda: (B(wood()).add(prism(h, -12, 2, 3), '#c98f55'), B(wood()).add(prism(h.buffer(-5), 0, 2.6, 1), '#7a4d2a'), [B(wood()).add(tr(cbox(6, 24, 3, 1), q, 0, 2), '#d8b07a') for q in (-20, 2)], B(wood(), True).add(tube([(-10, -30, 5), (4, 30, 5)], 1.8, 6), '#8a5a2b')), bx, by, 0, a)
-    rocas([(x-280, y-90, 26), (x-262, y-60, 16), (x+60, y-268, 28), (x+96, y-262, 15)], ['#8d8a9a', '#7a7788', '#a29fae'])
+    rocas([(x-352, y-112, 24), (x-338, y-80, 14), (x+60, y-268, 28), (x+96, y-262, 15)], ['#8d8a9a', '#7a7788', '#a29fae'])
 # ---------------------------------------------------------------- suelo
 def suelo_():
     CAM = unary_union(M.CAM); shapely.prepare(CAM); CU = unary_union([ang(a0, a1, r0, r1) for a0, a1, k in CULT for r0, r1 in [(884, 988), (1004, 1118), (1134, 1262)]]).difference(VIAS.buffer(12)); shapely.prepare(CU); T = 'tierra'
     def cf(X, Y, Z):
-        n1, n2, n3 = fnoise(X, Y, .005, 1), fnoise(X, Y, .02, 2), fnoise(X, Y, .07, 3, 2); d = np.hypot(X-C, Y-C); t = np.clip(.5+.4*n1+.3*n2, 0, 1); c = ramp(t, [(0, '#3f7a3e'), (.6, '#5b9a4a'), (1, '#7ab456')]); b = ramp(np.clip(t+.15*n3, 0, 1), [(0, '#2f5f56'), (.45, '#47806a'), (.8, '#5f7f86'), (1, '#7c6f97')]); k = sm((d-1270+n2*30)/110)[..., None]; c = c*(1-k)+b*k
+        n1, n2, n3 = fnoise(X, Y, .005, 1), fnoise(X, Y, .02, 2), fnoise(X, Y, .07, 3, 2); d = np.hypot(X-C, Y-C); t = np.clip(.5+.4*n1+.3*n2, 0, 1); c = ramp(t, [(0, '#3f7a3e'), (.6, '#5b9a4a'), (1, '#7ab456')]); b = ramp(np.clip(t+.15*n3, 0, 1), [(0, '#2f5f56'), (.45, '#47806a'), (.8, '#5f7f86'), (1, '#7c6f97')]); k = sm((d-1270+n2*90+n1*60)/170)[..., None]; c = c*(1-k)+b*k
         s = shapely.distance(CU, shapely.points(X, Y)); k = np.clip(1-s/6, 0, 1)[..., None]; r = .5+.5*np.sin(d/20*TAU); c = c*(1-k)+ramp(np.clip(.25+.55*r+.2*n3, 0, 1), [(0, '#4a3322'), (1, '#7d5a3a')])*k
         m = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/15, 0, 1)[..., None]*.8; c = c*(1-m)+lin('#8f7752')*m
         for q, R, cc, w in [(ANO, 270, '#26332f', 130), (NAVE, 210, '#4a4340', 120), (GAB, 120, '#7d6548', 90)]: k = (1-sm((np.hypot(X-q[0], Y-q[1])+n2*46-R+w/2)/w))[..., None]*.92; c = c*(1-k)+lin(cc)*(1+.25*n3[..., None])*k
         return c
     suelo(cf); Q = unary_union([*[h.buffer(8) for h in M.hoyos], CAM.buffer(4), CU, Point(*ANO).buffer(215), Point(*NAVE).buffer(190), Point(*GAB).buffer(110), circle(C, C, 376, 90)]); A_ = sbox(0, 0, 3200, 3200)
-    briznas(A_.intersection(circle(C, C, 1290, 100)).difference(Q), .08, ('#58a03f', '#93d057', '#478c3a')); briznas(A_.difference(circle(C, C, 1290, 100)).difference(Q), .06, ('#3f7f6a', '#7fc08a', '#7a6aa6'), (5, 13))
+    R1, R2 = irreg(circle(C, C, 1290, 100), -95, 75, 5, 74), irreg(circle(C, C, 1235, 100), -80, 85, 6, 92); briznas(A_.intersection(R1).difference(Q), .08, ('#58a03f', '#93d057', '#478c3a')); briznas(A_.difference(R2).difference(Q), .06, ('#3f7f6a', '#7fc08a', '#7a6aa6'), (5, 13))
     seed(9); L_ = Q.buffer(10); shapely.prepare(L_)
     for x, y in dispersa(A_.difference(Q.buffer(24)), 130, 70, 8): flores(x, y, RNG.randint(7, 15), 20, RNG.choice([['#ff8fc0', '#ffd0e4'], ['#b58cff', '#e2d2ff'], ['#7fe0ff', '#d8f7ff'], ['#ffd35c', '#fff0b8'], ['#ffffff', '#ffe9f3']]), libre=L_)
 # ---------------------------------------------------------------- piezas: copas de árboles de otro mundo y aspas del molino
@@ -237,7 +239,16 @@ def ciervo():   # ciervo lunar: pelaje azul noche, lunares y cornamenta de luz; 
     for q in (-1, 1): [B(mat('asta', .5, emit=.9), True).add(tube(P, r, 8, .5), '#9ff2ff') for P, r in (([(26, q*2.4, 43), (19, q*9, 52), (20, q*17, 60), (28, q*22, 66)], 1.7), ([(19.4, q*10, 53), (9, q*13, 60)], 1.2), ([(20, q*16, 59), (10, q*22, 66)], 1.1), ([(23, q*19, 62), (33, q*17, 68)], 1))]
 def piezas(out):
     # cuatro especies con silueta propia: glicinia (muchos racimos), helecho gigante, cerezo en flor y acacia de copas sueltas
-    for v in range(2): seed(300+v); bush(130, 130+v*260, 100, 0, cols=('#47206a', '#6d3a9c', '#9a5fce', '#cb97f0'), blobs=[(0, 0, 40, 50)]+[(math.cos(i*2.39996+v)*d, math.sin(i*2.39996+v)*d, 58-d*.52, 25-d*.07) for i, d in enumerate([22]*4+[46]*7+[70]*12)], leafs=6.2, dens=.11, flowers=(['#d9a8ff', '#efd2ff'], .07))
+    for v in range(2):   # glicinia: copa frondosa salpicada de flor, con racimos cortos y gruesos que asoman por el borde y entre las hojas
+        seed(300+v); X0, Y0 = 130, 130+v*260; bush(X0, Y0, 84, 34, cols=('#2f4f38', '#4f7a4a', '#7fae62', '#bcdc92'), blobs=crown(84, v+4, 8), leafs=6, dens=.095, flowers=(['#a67be0', '#c9a6f4', '#e9d8ff', '#8450c4'], .2))
+        def racimo(a, r0, L_, z0, w):   # cuentas apretadas que se afinan y aclaran hacia la punta
+            cv = RNG.uniform(-.3, .3)
+            for k in range(9):
+                t = k/8; R_ = r0+L_*t; q = a+cv*t*t*.5; h = z0-26*t*t; ww = w*(1-t)**.55+1.6
+                for u in range(7 if t < .7 else 4): e = u*TAU/7+k*.7; c = mix(mix('#6a38aa', '#9a68d8', RNG.random()), mix('#cfaaf6', '#f6eaff', RNG.random()), min(1, t*.7+.3*(math.sin(e) > .2))); B(cloth(), True).add(tr(ball(3.9-1.5*t, 6), X0+math.cos(q)*R_-math.sin(q)*math.cos(e)*ww*.7, Y0+math.sin(q)*R_+math.cos(q)*math.cos(e)*ww*.7, h+math.sin(e)*ww*.5), c)
+        a = v*1.3
+        while a < v*1.3+TAU-.12: racimo(a, RNG.uniform(64, 76), RNG.uniform(24, 40), RNG.uniform(44, 60), RNG.uniform(9, 13)); a += RNG.uniform(.2, .42)
+        for i in range(9): a = i*2.4+v; d = 16+i*4.6; racimo(a, d, RNG.uniform(17, 25), 104-d*.45, RNG.uniform(8, 11))
     for v in range(2):
         seed(306+v); X0, Y0 = 390, 130+v*260
         for ring, (nf, Lf, z0) in enumerate([(13, 118, 40), (9, 88, 58), (6, 54, 74)]):
@@ -251,11 +262,12 @@ def piezas(out):
                 B(glow(1.8), True).add(tr(ball(2.1, 8), *P_[-1]), '#a8fff0') if i % 2 == 0 else None
         for i in range(7): a = i*TAU/7; B(leaf(), True).add(tr(tube([(math.cos(a)*3, math.sin(a)*3, 80), (math.cos(a)*9, math.sin(a)*9, 96), (math.cos(a)*5, math.sin(a)*5, 101)], 2.4, 7, 2.9), X0, Y0), '#7fe0c0')
     for v in range(2): seed(312+v); bush(650, 130+v*260, 100, 0, cols=('#7a2456', '#b34682', '#e27cae', '#ffb9d6'), blobs=crown(100, v+8, lob=7), leafs=6.4, dens=.1, flowers=(['#ffd3e6', '#fff', '#ff9ccb'], .16))
-    for v in range(2):   # acacia: parasoles anchos y planos a varias alturas, con las ramas a la vista entre ellos
-        seed(318+v); X0, Y0 = 910, 130+v*260; Q = [(4, -4, 92, 46, 1.2)]+[(math.cos(i*TAU/6+v*.6)*58, math.sin(i*TAU/6+v*.6)*56, 44+(i % 3)*15, RNG.uniform(36, 45), RNG.uniform(1.15, 1.5)) for i in range(6)]
-        for a, b, z, r, e in Q:
-            B(wood(), True).add(tube([(X0, Y0, 0), (X0+a*.35, Y0+b*.35, z*.6), (X0+a, Y0+b, z)], 6.5, 8, 2.5), '#6d4a40'); q = math.atan2(b, a)+math.pi/2; bb = [(0, 0, 0, r*.5)]+[(math.cos(q)*d*r*.52*e, math.sin(q)*d*r*.52*e, -3, r*.42) for d in (-1, 1)]+[(math.cos(q+1.57)*d*r*.42, math.sin(q+1.57)*d*r*.42, -4, r*.4) for d in (-1, 1)]+[(math.cos(k)*r*.55, math.sin(k)*r*.55, -7, r*.3) for k in range(7)]
-            bush(X0+a, Y0+b, r, z, cols=('#b06a14', '#e39a26', '#ffc84a', '#fff0a0'), blobs=bb, leafs=5.6, dens=.13, squash=.42, flowers=(['#fff6c8', '#ffe27a'], .12))
+    for v in range(2):   # acacia: mantos planos de hoja a varias alturas que se pisan unos a otros, con claros pequeños donde asoma la rama
+        seed(318+v); X0, Y0 = 910, 130+v*260; Q = []
+        for i in range(13): a = i*2.39996+v*1.9; d = 80*math.sqrt((i+.35)/13)*RNG.uniform(.9, 1.08); Q.append((math.cos(a)*d, math.sin(a)*d, 88-d*.5+RNG.uniform(-9, 9), RNG.uniform(29, 41)-d*.07, a+RNG.uniform(.9, 2.2)))
+        for a, b, z, r, q in Q:
+            B(wood(), True).add(tube([(X0, Y0, 0), (X0+a*.35, Y0+b*.35, z*.6), (X0+a, Y0+b, z)], 6.5, 8, 2.6), '#7d5548'); bb = [(0, 0, 0, r*.62)]+[(math.cos(q)*o*r, math.sin(q)*o*r, -3, r*g_) for o, g_ in ((-.62, .46), (.58, .5), (-1.0, .27), (.98, .3))]+[(math.cos(q+1.57)*o*r, math.sin(q+1.57)*o*r, -4, r*g_) for o, g_ in ((-.42, .4), (.46, .36))]
+            bush(X0+a, Y0+b, r, z, cols=('#8a4a10', '#cf7f1c', '#fab83a', '#ffe68a'), blobs=bb, leafs=3.8, dens=.26, squash=.26)
     seed(340); bush(130, 650, 100, 0, cols=('#b58fa8', '#e2c3d6', '#f8e6f0', '#ffffff'), blobs=crown(100, 31), leafs=7, dens=.08)
     for v in range(2):   # conífera de cristal: pisos de agujas que brillan en la punta
         seed(360+v); X0 = 130+v*260
@@ -279,7 +291,7 @@ def piezas(out):
             VV = np.array(V)
             for k in range(nr):   # del centro oscuro al borde claro, con vetas
                 for i in range(na): f = F[k*na+i]; B(mat('sombrero', .38, noise=.2, nscale=4, bump=.1, bscale=16, coat=.4), True).add((VV[f], [[0, 1, 2, 3]]), mix(c[0], c[1], min(1, (k/nr)**1.6+(.1 if i % 4 < 2 else 0)*(k/nr))))
-            P_ = VV[-na:]; [B(cloth(), True).add(tube([tuple(P_[i]), tuple((P_[i]+P_[(i+1) % na])/2+(0, 0, -2)), tuple(P_[(i+1) % na])], 2.6*R/100+.5, 6), c[2]) for i in range(na)]
+            P_ = VV[-na:]; [B(cloth(), True).add(tube([tuple(P_[i]), tuple((P_[i]+P_[(i+1) % na])/2+(0, 0, -2)), tuple(P_[(i+1) % na])], 1.5*R/100+.4, 6), mix(c[1], c[2], .22)) for i in range(na)]
             for t, n in ((.0, 1), (.3, 6), (.56, 10), (.79, 15)):
                 for i in range(n):
                     a = i*TAU/n+t*5+RNG.uniform(-.13, .13); q = R*RNG.uniform(.045, .1)*(1.25-.6*t) if n > 1 else R*.13; k = int(t*nr); p = VV[k*na+int(a/TAU*na) % na]; e = ball(1, 14); B(glow(1.05), True).add(tr((e[0]*np.array([q*(1-.35*t), q*RNG.uniform(.9, 1.35), q*.35]), e[1]), p[0], p[1], p[2], rot=a), jit(c[2], .05))

@@ -528,7 +528,7 @@ function buildAchPanel() {
 function drawAchToasts(dt) {
   if (!achToasts.length) return;
   const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
-  const w = 300, x = VW / 2 - w / 2, y = 96, al = Math.min(1, T.t * 2, (4 - T.t) * 4);
+  const w = 300, x = VW / 2 - w / 2, y = me && me.pendingUps > 0 && !(game && game.lobby) ? 118 : 96, al = Math.min(1, T.t * 2, (4 - T.t) * 4);
   ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(30,24,6,.92)'; ctx.fillRect(x, y, w, 52); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, 52);
   ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`🏆 ¡Logro conseguido! +${T.a.c} monedas`, VW / 2, y + 18);
   ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(T.a.name, VW / 2, y + 40); ctx.restore();

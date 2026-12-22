@@ -82,7 +82,7 @@ def puente(xa, ya, xb, yb, w=58, cols=('#c08a4e', '#ad7a42', '#cf9a5c'), z=0):
         for s in (-1, 1): B(wood(), True).add(tube([(L*t, s*(w/2-2), 18+10*math.sin(t*math.pi)) for t in np.linspace(0, 1, 9)], 3.4, 8), '#8a5a2b'); [B(wood()).add(tr(cbox(6, 6, 24, 1.5), L*t, s*(w/2-2), 3), '#7a4d24') for t in (0, .33, .67, 1)]
     grupo(en, xa, ya, z, a)
     for s in (-1, 1):
-        for q in np.linspace(0, L, max(3, int(L/22))): DATA['agua'].append([round(xa+c*q-s_*s*(w/2+3)), round(ya+s_*q+c*s*(w/2+3)), 9])
+        for q in np.linspace(0, L, max(3, int(L/22))): DATA['agua'].append([round(xa+c*q-s_*s*(w/2+8)), round(ya+s_*q+c*s*(w/2+8)), 9])
 def valla(P_, hueco=None, cols=('#a9753f', '#94642f'), palos=('#b98448', '#a6733a')):
     L = LineString(P_); n = int(L.length/30); cerca = lambda p: hueco and math.hypot(p.x-hueco[0], p.y-hueco[1]) < (hueco[2] if len(hueco) > 2 else 26)
     for i in range(n+1):
