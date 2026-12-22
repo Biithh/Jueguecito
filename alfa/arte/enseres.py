@@ -138,9 +138,27 @@ def grieta():   # suelo reventado por un golpe: cráter hundido, losas levantada
             B(pi).add((np.stack([q.x*m+u2*ca-w*sa, q.y*m+u2*sa+w*ca, z2-z2.min()*.55+3], 1), f), col)
     for k in range(46): a = RNG.uniform(0, TAU); r = 48*math.sqrt(RNG.random()); s = RNG.uniform(3, 12); B(pi).add(tr(rock(s, .55, k+90), math.cos(a)*r, math.sin(a)*r, 2, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#7c6a5a', '#5f4c3c', '#94867a']), .07))
     for k in range(70): a = RNG.uniform(0, TAU); r = RNG.uniform(120, 228)*RNG.uniform(.85, 1); s = RNG.uniform(2.5, 9)*(1.25-r/300); B(pi).add(tr(rock(s, .3, k), math.cos(a)*r, math.sin(a)*r, 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#a2968a', '#7c7066', '#5f5248']), .06))
+def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): puntera lustrosa, escote ribeteado, plantilla de cuero y lazo
+    U = np.r_[np.linspace(0, .06, 16)**1, np.linspace(.065, .92, 90), np.linspace(.93, 1, 16)]
+    an = lambda u: 58*min(1, (1-(1-min(1, u/.13))**2)**.5)*(1-.30*math.exp(-((u-.36)/.15)**2))*(1+.34*math.exp(-((u-.70)/.17)**2))*(max(0, 1-max(0, (u-.72)/.28)**2.6)**.5)
+    cen = lambda u: 14*math.sin((u-.25)*math.pi*1.1); X = lambda u: -205+410*u; izq = [(X(u), cen(u)-an(u)) for u in U]; der = [(X(u), cen(u)+an(u)) for u in U[::-1]]; pl = Polygon(izq+der).buffer(0)
+    B(gloss()).add(prism(list(pl.buffer(7).exterior.coords)[:-1], 0, 12, 3), '#5c0d12')   # suela
+    V, F = [], []; m = 72; n = len(U)   # cuerpo del zapato: secciones en arco, abiertas en el escote
+    for u in U:
+        w = max(.6, an(u)); h = 40+30*(1-u)+ (16*math.exp(-((u-.8)/.12)**2))
+        for k in range(m+1): a = math.pi*k/m; V.append((X(u), cen(u)-math.cos(a)*w, 8+abs(math.sin(a))**.72*h))
+    esc = lambda u, k: u < .60 and u > .035 and abs(k/m-.5) < .5-.17-.10*max(0, (u-.40)/.20)**2*3.2
+    for i in range(n-1):
+        for k in range(m):
+            if not esc((U[i]+U[i+1])/2, k+.5): F.append([i*(m+1)+k, (i+1)*(m+1)+k, (i+1)*(m+1)+k+1, i*(m+1)+k+1])
+    B(gloss(), True).add((np.array(V), F), '#d3202c'); B(gloss(), True).add((np.array(V)*np.array([.985, .985, .97]), [q[::-1] for q in F]), '#7a1218')
+    pt = Polygon([(X(u), cen(u)-an(u)*.86) for u in np.linspace(.05, .72, 24)]+[(X(u), cen(u)+an(u)*.86) for u in np.linspace(.72, .05, 24)]).buffer(0); B(cloth()).add(prism(list(pt.exterior.coords)[:-1], 9, 15, 2), '#e8c48e'); E(X(.16), cen(.16), 15, 30, 25, 5, '#f4dcb0', cloth(), n=30); T([(X(u), cen(u)-an(u)*.70, 16) for u in np.linspace(.08, .6, 12)], 1.2, '#b88a4c', n=5); T([(X(u), cen(u)+an(u)*.70, 16) for u in np.linspace(.08, .6, 12)], 1.2, '#b88a4c', n=5)   # plantilla de cuero
+    b = [(X(u), cen(u)-math.cos(math.pi*q)*max(.6, an(u)), 9+abs(math.sin(math.pi*q))**.72*(40+30*(1-u))) for u, q in [(.05, .30), (.12, .17), (.25, .17), (.40, .17), (.50, .20), (.57, .32), (.60, .5), (.57, .68), (.50, .80), (.40, .83), (.25, .83), (.12, .83), (.05, .70), (.035, .5), (.05, .30)]]; T(b, 5.2, '#f0404a', gloss(), n=12)
+    for s in (-1, 1): E(X(.665)+0, cen(.66)+s*17, 74, 19, 14, 9, '#ff3b46', gloss(), rot=s*.5, n=24)   # lazo
+    E(X(.665), cen(.66), 78, 8, 8, 8, '#ffd35c', gloss(), n=20)
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
-    else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp
+    else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

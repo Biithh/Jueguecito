@@ -702,7 +702,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(!enabled()||R<=1||opacity<=0)return;
    at(x,y,0);
    const c=blue?'#257bff':'#ff4506',h=blue?'#8cffff':'#ffd051',o=sat(opacity);
-   for(let j=0;j<3;j++){
+   const hoja=typeof efOnda==='function'&&efHoja('fx-onda',c,768,384);
+   if(hoja){   // tres frentes de fuego girados: el borde son lenguas, no líneas
+     for(let j=0;j<3;j++){ctx.save();ctx.rotate(j*2.1+t*(j%2?-.3:.3));ctx.globalCompositeOperation=j?'lighter':'source-over';efOnda(ctx,0,0,R*(1-j*.035),.06+.16*j+.05*sin(t*9+j*2),j===1?h:c,o*(j?.75:1),true);ctx.restore()}
+     ctx.globalCompositeOperation='lighter'
+   }else for(let j=0;j<3;j++){
      ctx.beginPath();
      const steps=few?80:150;
      for(let i=0;i<=steps;i++){

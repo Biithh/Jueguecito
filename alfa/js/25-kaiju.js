@@ -184,8 +184,7 @@ function drawRadZone(z, cx, cy) {   // aura radiactiva que le sigue: brillo verd
     const mx = x + Math.cos(a) * d, my = y + Math.sin(a) * d - ph * 40, s = 8 + 8 * srnd(i, 5);
     g.globalAlpha = Math.sin(ph * Math.PI) * 0.9 * fade; g.drawImage(rkGlowSpr(i % 3 ? KJ_RAD : '103,232,249'), mx - s, my - s, s * 2, s * 2);
   }
-  g.globalAlpha = 0.65 * fade; g.strokeStyle = `rgb(${KJ_RAD})`; g.lineWidth = 2.5;
-  g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU, r = R + Math.sin(a * 7 + t * 3) * 4 + Math.sin(a * 13 - t * 5) * 2; i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.stroke();
+  efAura(g, x, y, R, '#a3e635', 0.9 * fade, t);   // borde encendido que respira, sin línea dibujada
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 0.1 * fade; g.fillStyle = '#ecfccb';   // trébol de radiación muy suave
   for (let i = 0; i < 3; i++) { const a = t * 0.5 + i * TAU / 3; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R * 0.42, a, a + 0.75); g.closePath(); g.fill(); }

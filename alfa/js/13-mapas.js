@@ -1831,6 +1831,11 @@ function drawZone(z, cx, cy) {
   } else if (z.type === 'mfoot') {   // el tacón de mamá: una pierna con zapato rojo de tacón que baja de lo alto y aplasta
     const tt = z.t - z.delay; if (tt < 0) { ctx.restore(); return; }
     const down = Math.min(1, tt / 0.6), up = z.hit ? Math.min(1, (tt - 0.6) / 0.6) : 0, lift = (1 - down) * 520 + up * 520;
+    const za = artGet('fx-zapato'); if (za) {   // cae desde la cámara: grande y borroso arriba, a su tamaño al tocar el suelo; al irse, lo contrario
+      const e = z.hit ? up * up : 1 - down * down * down, k = 1 + e * 1.3, s = z.r * 2.35 * k, al = Math.max(0, 1 - e * e), ro = (z.x * 0.013 + z.y * 0.007) % 0.9 - 0.45, sq = z.hit && up < 0.25 ? 1 + 0.07 * Math.sin(up / 0.25 * Math.PI) : 1;
+      ctx.globalAlpha = 0.25 + 0.3 * (1 - e); const sh = z.r * (1.55 - 0.35 * (1 - e)); ctx.drawImage(cdSoft('0,0,0'), x - sh + 10 * e, y - sh * 0.7 + 14 * e, sh * 2, sh * 1.5);
+      ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(ro); ctx.scale(sq, sq); ctx.drawImage(za, -s / 2, -s / 2, s, s); if (e > 0.12 && OPT.fx !== 'bajo') { ctx.globalAlpha = al * 0.4; ctx.drawImage(za, -s * 0.53, -s * 0.53, s * 1.06, s * 1.06); } ctx.restore(); return;
+    }
     ctx.globalAlpha = 0.2 + down * 0.4 * (1 - up); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, y + 10, z.r * (0.4 + 0.6 * down), z.r * 0.35 * (0.4 + 0.6 * down), 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = 1; ctx.translate(x, y - lift); const sc = z.r / 120; ctx.scale(sc, sc);
     // pierna gordita que viene desde arriba de la pantalla (vista de lado, como en el juego)

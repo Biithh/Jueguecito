@@ -2186,7 +2186,7 @@ function render() {
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
-  for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
+  for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'mfoot' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
   drawRockGround(cx, cy);   // Rockera: escenario, pentagrama, ondas
   drawKaijuGround(cx, cy);   // Kaiju: surcos, suelo fundido, cráter, coletazo
   drawMechaGround(cx, cy);   // Mecha-Kaiju: retículas y carga del rayo
@@ -2363,7 +2363,7 @@ function render() {
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)
   drawHazards(cx, cy, true);
-  for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
+  for (const z of zones) if (z.type === 'ink' || z.type === 'tornado' || z.type === 'mfoot') drawZone(z, cx, cy);
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti
   drawKaijuAir(cx, cy);   // Kaiju: polvo, bola de fuego y hongo
   drawMechaAir(cx, cy);   // Mecha-Kaiju: humo de misiles, placas del escudo, taladro
@@ -2511,7 +2511,10 @@ function render() {
     g.addColorStop(0, 'rgba(220,38,38,0)'); g.addColorStop(1, `rgba(220,38,38,${P.hurtFlash * 1.4})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
-  if (game.flash > 0) { ctx.globalAlpha = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  if (game.flash > 0) {   // fogonazo: sube la exposición sin tapar la escena con un velo lechoso
+    const q = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fff6dc'; if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = q * 0.85; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalAlpha = q * (q > 0.9 ? 0.6 : 0.24); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
+  }
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();
