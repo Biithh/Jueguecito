@@ -93,12 +93,12 @@ function lmTreeFort(w, x, y, t) {   // la casa del árbol de Finn y Jake: copas 
   for (let k = 0; k < 9; k++) hell(hx + 6 + k * 22, B + 2, 10, 5, 0, '#a8a29e', '#57534e', 1);   // piedras de la base
   for (const [px, py, s] of [[cx - 130, B - 8, 1], [cx - 150, B - 20, 0.8], [cx + 105, B - 30, 0.9]]) for (let k = 0; k < 4; k++) { ctx.fillStyle = '#2f7d32'; ctx.beginPath(); ctx.ellipse(px + (k - 1.5) * 7 * s, py - 10 * s, 4 * s, 14 * s, (k - 1.5) * 0.25, 0, TAU); ctx.fill(); }   // matorrales
 }
-// --- Dulce Reino: castillo de tartas en una explanada redonda, anillo rojo con piruletas, arcoíris y camino naranja
+// --- Dulce Reino: castillo de tartas en una explanada redonda, anillo rojo con piruletas, arcoíris
 function lmCandyCastle(w, x, y, t) {
   const cx = x + w.w / 2, B = y + w.h, pk = '#f472b6', pkD = '#9d174d', cream = '#f6e7c1', creamD = '#b98b4a';
   // explanada, camino y anillo
   ctx.fillStyle = '#e9e27a'; ctx.beginPath(); ctx.ellipse(cx, B - 40, 340, 200, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#a3a24a'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - 10, B + 150); ctx.bezierCurveTo(cx + 60, B + 220, cx - 80, B + 280, cx - 20, B + 360); ctx.stroke(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 12; ctx.stroke();
+// el camino lo pinta el suelo (SU.ooo, 138-suelos2.js)
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { ctx.strokeStyle = ['rgba(239,68,68,.35)', 'rgba(249,115,22,.35)', 'rgba(250,204,21,.35)', 'rgba(74,222,128,.35)', 'rgba(59,130,246,.35)', 'rgba(168,85,247,.35)'][k]; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx + 40, B - 240, 300 - k * 9, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); } ctx.restore();   // arcoíris
   ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 16; ctx.beginPath(); ctx.ellipse(cx, B - 40, 300, 172, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 4; ctx.setLineDash([14, 14]); ctx.stroke(); ctx.setLineDash([]);
   const pop = (a) => { const px = cx + Math.cos(a) * 300, py = B - 40 + Math.sin(a) * 172; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 44); ctx.stroke(); hcirc(px, py - 50, 11, '#f9a8d4', pkD, 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py - 50, 6, 0, 4.5); ctx.stroke(); };
@@ -263,7 +263,7 @@ Object.assign(HEROES, {
 });
 const FUS_C = { gogeta: { id: 'f_gogeta', r: 17, color: '#a78bfa', kind: 'melee' }, vegito: { id: 'f_vegito', r: 17, color: '#38bdf8', kind: 'melee' }, jakefinn: { id: 'f_jakefinn', r: 22, color: '#facc15', kind: 'melee' }, claudegpt: { id: 'f_claudegpt', r: 17, color: '#d97757', kind: 'gun' } };
 // =============================================================== detalles del suelo para los mapas que se veían vacíos
-const DECOR_B = new Set(['bosque', 'pantano', 'cristal', 'cementerio', 'nieve', 'desierto']);
+const DECOR_B = new Set(['bosque', 'pantano', 'cristal', 'cementerio']);   // nieve y desierto: 144-suelos4.js
 function drawBiomeDecor(cx, cy) {
   const B = curBiome; if (!DECOR_B.has(B) || OPT.fx === 'bajo') return;
   const C = 130, i0 = Math.floor(cx / C) - 1, j0 = Math.floor(cy / C) - 1, i1 = Math.ceil((cx + VW) / C) + 1, j1 = Math.ceil((cy + VH) / C) + 1, t = game.t;

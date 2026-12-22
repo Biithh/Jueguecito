@@ -434,6 +434,7 @@ function genProps() {
     else if (o.kind === 'boulder') o.solid = 44 * o.s;
     else if (o.kind === 'building') o.solid = 62 * o.s; else if (o.kind === 'car' || o.kind === 'wreck') o.solid = 22 * o.s;  else if (o.kind === 'runestone') o.solid = 13; else if (o.kind === 'crystal') o.solid = 20 * o.s; else if (o.kind === 'lamp') o.solid = 6;
   { const lms = mapWalls.filter(w => w.lm); if (lms.length) props = props.filter(o => !lms.some(w => o.x > w.x - 250 && o.x < w.x + w.w + 250 && o.y > w.y - 460 && o.y < w.y + w.h + 100)); }
+  if (curBiome === 'nieve') props = props.filter(o => svIce(o.x, o.y) < 0.7);   // ni abetos ni rocas sobre los charcos helados (144-suelos4.js)
   if (curBiome === 'ooo') { const C = OOO_CAVE; props = props.filter(o => !(o.x > C.x - 20 && o.x < C.x + C.w + 20 && o.y > C.y - 20 && o.y < C.y + C.h + 20) && !mapWalls.some(w => w.inv && o.x > w.x - 30 && o.x < w.x + w.w + 30 && o.y > w.y - 30 && o.y < w.y + w.h + 30)); }   // nada de adornos encima de los monumentos
   solids = props.filter(o => o.solid);
   buildSolidGrid();
@@ -1622,6 +1623,7 @@ function drawGround(cx, cy) {
   ctx.fillStyle = '#07090c';
   ctx.fillRect(0, 0, VW, VH);
   const det = suFloor(cx, cy);   // suelo con detalle de 135-suelos.js, si el mapa lo tiene
+  if (det && curBiome === 'pantano') trRipples(cx, cy);   // ondas al pisar el agua (141-suelos3.js)
   if (!det && !groundPatterns[curBiome]) makeGround();
   const groundPattern = groundPatterns[curBiome];
   ctx.save();

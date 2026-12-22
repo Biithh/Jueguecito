@@ -245,19 +245,19 @@ function drawLobbyGuide() {
   if (tuto === null && store('asedio_tuto') !== '1' && state !== 'netguest') tutoStart();
   const st = stationNear(me);
   if (st && LOBBY[st].e) {   // aviso grande de lo que hace la E
-    const txt = LOBBY[st].e[0].toUpperCase() + LOBBY[st].e.slice(1); ctx.font = 'bold 17px Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 76, x = VW / 2 - w / 2, y = VH - 150;
+    const txt = LOBBY[st].e[0].toUpperCase() + LOBBY[st].e.slice(1); ctx.font = 'bold 17px Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 76 + (MOBILE ? 26 : 0), kw = MOBILE ? 56 : 30, x = VW / 2 - w / 2, y = VH - 150;
     ctx.fillStyle = 'rgba(10,14,20,.9)'; rrect(x, y, w, 40, 20); ctx.fill(); ctx.strokeStyle = LOBBY[st].col; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; rrect(x + 8, y + 7, 30, 26, 7); ctx.fill(); ctx.fillStyle = '#0b0e12'; ctx.textAlign = 'center'; ctx.fillText('E', x + 23, y + 26); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 50, y + 26);
+    ctx.fillStyle = '#f8fafc'; rrect(x + 8, y + 7, kw, 26, 7); ctx.fill(); ctx.fillStyle = '#0b0e12'; ctx.textAlign = 'center'; ctx.fillText(MOBILE ? 'Usar' : 'E', x + 8 + kw / 2, y + 26); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 20 + kw, y + 26);
   }
   const target = tuto && TUTO[tuto.i] ? TUTO[tuto.i].st : null;
-  const enArena = ARENA.x < cam.x + VW - 120 && ARENA.x + ARENA.w > cam.x + 120 && ARENA.y < cam.y + VH - 60 && ARENA.y + ARENA.h > cam.y + 140;   // si ya se ve la arena, su chapa sobra (tapaba el Banco de mejoras)
+  const enArena = ARENA.x < cam.x + VW - 120 && ARENA.x + ARENA.w > cam.x + 120 && ARENA.y < cam.y + VH - 60 && ARENA.y + ARENA.h > cam.y + 40;   // si ya se ve la arena, su chapa sobra (tapaba el Banco de mejoras)
   for (const [k, label] of GUIDE) if (k !== target && !(k === 'train' && enArena)) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false);
   if (tuto) {
     const C = TUTO[tuto.i], w = Math.min(VW - 40, 620), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`TUTORIAL · paso ${tuto.i + 1} de ${TUTO.length}`, x + 16, y + 22);
     ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('T: saltar tutorial', x + w - 16, y + 22);
-    ctx.textAlign = 'center'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(C.t, VW / 2, y + 47);
+    ctx.textAlign = 'center'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t, VW / 2, y + 47);
     if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, '➤ AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(185, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
   }
   ctx.textAlign = 'left';
@@ -385,7 +385,7 @@ function drawLobbyHud() {
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(state === 'netguest' ? 'Base de tu amigo' : 'Tu base', VW / 2, 42);
   ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8';
-  ctx.fillText(`Acércate a un sitio y pulsa E · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60);
+  ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60);
   drawLobbyGuide();
   ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`${getCoins()} monedas`, VW - 20, 40);
   const best = parseFloat(store('asedio_mejor') || '0'); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }

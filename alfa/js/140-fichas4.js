@@ -132,4 +132,4 @@ FX4.peacemaker = {
 
 for (const id in FX4) HEROES[id] = Object.assign({}, HEROES[id], FX4[id]);
 // capas planas de Doctor Doom y Piccolo: pliegues que ondean, con sus colores
-for (const [id, col, dark, light, line] of [['doom', '#1f7a45', '#0f4527', '#5cc487', '#06230f'], ['piccolo', '#f4f6fa', '#b9c2d3', '#ffffff', '#4b5568']]) { const o = HEROES[id].back, H = HEROES[id]; if (o) H.back = g => fnCape(g, { len: 2.0, w: 1.2, col, dark, light, line }); }
+for (const [id, col, dark, light, line] of [['doom', '#1f7a45', '#0f4527', '#5cc487', '#06230f'], ['piccolo', '#f4f6fa', '#b9c2d3', '#ffffff', '#4b5568']]) { const o = HEROES[id].back, H = HEROES[id]; if (o) H.back = g => fnCape(g, { len: 2.7, w: 1.22, col, dark, light, line }); }

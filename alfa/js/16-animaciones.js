@@ -33,7 +33,7 @@ const ANIMS = {
 const KIND = { castp: [0.55, 0.22], clap: [0.85, 0.5], slam: [0.85, 0.45], stomp: [0.7, 0.36], punch: [0.45, 0.12], throw: [0.45, 0.2], slash: [0.4, 0.14], force: [0.6, 0.2], cast: [0.7, 0.3], call: [0.8, 0.4],
   charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35] };
 const SLAM_W = { paladin: 'hammer', chef: 'pan', cole: 'fist', perrito: 'fist' };
-const HAND_OV = { thanos: '#d4a017' };   // la mano del guantelete
+const HAND_OV = { thanos: '#d4a017', forjadora: '#111827', giro: '#e8b88a', verdugo: '#4d7c0f', escarcha: '#e0f2fe', espartano: '#dcd3cb', ritmo: '#8d5524', lobo: '#465162', motosierra: '#f8fafc', remolino: '#ffffff', triplet: '#c08140', cazador: '#4d4a30' };   // la mano del guantelete
 // arranca el gesto y devuelve los segundos que faltan para el golpe (0 = el efecto va ya)
 function startAnim(spec) {
   if (!P || !spec) return 0;
@@ -91,6 +91,7 @@ const HAND_C = {};
 function animSkin(c) {
   if (HAND_C[c.id]) return HAND_C[c.id];
   let col = HAND_OV[c.id] || null; const H = HEROES[c.id];
+  if (!col && H && typeof H.fist === 'string') col = H.fist;   // el color de la mano que se dibuja en la ficha manda
   if (!col && H && H.weapon) { const mm = /hhand\([^,]+,[^,]+,\s*([^,)]+)/.exec(H.weapon.toString()); if (mm) try { col = Function('SKIN', 'return ' + mm[1])(SKIN); } catch (e) { col = null; } }
   if (typeof col !== 'string' || col[0] !== '#') col = (H && H.fist) || fistColor(c) || '#fcd34d';
   return HAND_C[c.id] = col;

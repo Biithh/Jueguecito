@@ -344,6 +344,9 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - `134-ciudadela.js` (`cd`): la base entera (jardín, foso, plaza, estaciones, árboles, placas `cdLabel`). Lo que choca está en `cdSolids()` (`props` de tipo `cdsol`). Los caminos siguen sin cruzarse.
   - `135-suelos.js`, `138-suelos2.js` y `141-suelos3.js` (`su`, `tr`): `SU[mapa](g, B)` pinta el suelo por trozos de 512 px que se guardan (`suFloor` lo llama `drawGround`); `suWall` para tejados y estanterías; `trLand`, `trTrack` y `trWagon` son el paisaje, las vías y los vagones del tren.
   - `136-mobs.js` (`fo`: enemigos con `foeDraw` y balas enemigas con `foShot`) y `137-jefes.js` (`bo`: jefes con `boDraw`).
+  - `143-aliados.js` (`ay`): Star Platinum (`ayStar`), cuerpo de Crazy Diamond (`ayCrazy`), los diez aliens de Ben 10 (`AYO[id](r, t, o)`) y el robot gigante de Mechamaru (`ayMecha…`).
+  - `144-suelos4.js` (`sv`): `SU.nieve`, `SU.desierto` y `SU.cubos`; `svIso` pinta contornos suaves por niveles. En `141-suelos3.js`, `trRipples` son las ondas al pisar el agua del pantano.
+  - **Color de la mano en los gestos**: `animSkin` (`16-animaciones.js`) usa `HAND_OV[id]`, luego `HEROES[id].fist`. Si una ficha lleva guantes, ponle `fist`.
   - Al chocar de frente con un tronco o una estación, el jugador resbala por un lado (`_mdx`, `_sl` en `pushOutSolids`).
 
 ### Cómo se ejecuta, se prueba y se publica

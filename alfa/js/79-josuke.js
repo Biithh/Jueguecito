@@ -97,15 +97,7 @@ function drawCrazyDiamond(x, y, a, al, sc, sw, rush, punch, ult) {
     for (const s of [-1, 1]) { const ext = s === sw ? punch * 22 : 0, hx = 9 + ext, hy = s * r * (0.8 - punch * 0.3 * (s === sw)); g.strokeStyle = '#2b3a67'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-2, s * r * 0.95); g.lineTo(hx, hy); g.stroke(); g.strokeStyle = '#d58ae0'; g.lineWidth = 4.5; g.stroke(); jsFist(g, hx + 3, hy); }
     if (ult) for (const s of [-1, 1]) jsFist(g, 4, s * r * 1.7);
   }
-  for (const s of [-1, 1]) {   // hombreras azul oscuro con corazón rosa
-    g.beginPath(); g.ellipse(-3, s * r * 0.95, r * 0.55, r * 0.42, 0, 0, TAU); g.fillStyle = '#2b3a67'; g.fill(); g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.stroke();
-    g.fillStyle = '#f472b6'; jsHeart(g, -3, s * r * 0.95, 3.6);
-  }
-  g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = '#e3a3ee'; g.fill(); g.strokeStyle = '#6b2a78'; g.lineWidth = 2; g.stroke();   // cabeza
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(-r * 0.3, -r * 0.35, r * 0.4, r * 0.22, -0.5, 0, TAU); g.fill();
-  g.fillStyle = '#2b3a67'; g.beginPath(); g.moveTo(r * 0.9, 0); g.lineTo(-r * 0.9, -r * 0.32); g.lineTo(-r * 0.9, r * 0.32); g.closePath(); g.fill();   // cresta del casco
-  for (const s of [-1, 1]) { g.strokeStyle = '#2b3a67'; g.lineWidth = 3; g.beginPath(); g.moveTo(-r * 0.4, s * r * 0.55); g.quadraticCurveTo(-r * 1.2, s * r * 0.75, -r * 1.35, s * r * 0.3); g.stroke(); }   // tubos del casco
-  g.fillStyle = '#2b3a67'; g.fillRect(r * 0.45, -r * 0.55, r * 0.3, r * 1.1);   // visera
+  ayCrazy(r);   // cuerpo, casco y hombreras (143-aliados.js)
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; for (const s of [-1, 1]) { g.drawImage(rkGlowSpr(JS_C), r * 0.6 - 5, s * r * 0.3 - 5, 10, 10); }
   g.restore();
 }

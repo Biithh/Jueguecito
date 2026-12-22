@@ -923,6 +923,7 @@ function drawOmni(c, x, y, a, o) {
     hrect(-r * 0.2, -r * 1.1, r * 0.25, r * 2.2, '#111827');
     hhand(9, r * 0.6, SKIN.claro); hhand(8, -r * 0.75, SKIN.claro); hcirc(5, r * 0.65, 3.5, '#111827', '#4ade80', 1.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(5, r * 0.65, 2, '#4ade80'); ctx.restore();
     hcirc(0, 0, r, SKIN.claro, '#c08457', 2); hair(r, '#6b3a1e', 0.95); heyes(r, o, '#14532d', 2, 0.6, 0.3);
+  } else if (AYO[al.id]) { AYO[al.id](r, t, o); if (al.id !== 'llama') ayMark(-r * 0.3, 0, r * 0.15);   // 143-aliados.js
   } else {
     const col = al.col, dark = shade(col, -0.4);
     const arms = al.id === 'cuatro' ? [-1, -0.45, 0.45, 1] : [-1, 1];

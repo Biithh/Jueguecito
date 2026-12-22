@@ -2571,18 +2571,7 @@ function drawPlayerUnder(cx, cy) {
     }
     ctx.restore();
   }
-  if (P.c.id === 'anima' && !P.dead) {   // espíritu guardián: detrás normalmente, delante cuando pega
-    const att = P.barrage || P.recoil > 0.2, a = P.angle, d = att ? 34 : -18;
-    const x = P.x - cx + Math.cos(a) * d + Math.cos(a + Math.PI / 2) * (att ? 0 : 10), y = P.y - cy + Math.sin(a) * d + Math.sin(a + Math.PI / 2) * (att ? 0 : 10) - 6 + Math.sin(game.t * 3) * 3;
-    ctx.save(); ctx.globalAlpha = att ? 0.85 : 0.55; ctx.translate(x, y); ctx.rotate(a);
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(168,85,247,.25)'; circle(0, 0, 26); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
-    for (const s2 of [-1, 1]) { ctx.fillStyle = '#7e22ce'; circle(-4, s2 * 15, 9); ctx.fill(); }
-    ctx.fillStyle = '#6b21a8'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; circle(0, 0, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fde047'; ctx.fillRect(5, -6, 3, 3); ctx.fillRect(5, 3, 3, 3);
-    if (P.barrage) for (let k = 0; k < 6; k++) { const fx = 22 + Math.random() * 60, fy = rand(-28, 28); ctx.fillStyle = 'rgba(233,213,255,.85)'; circle(fx, fy, 7); ctx.fill(); ctx.strokeStyle = '#7e22ce'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    else if (P.recoil > 0.2) { ctx.fillStyle = '#e9d5ff'; circle(20 + P.recoil * 30, (P.swing || 1) * 8, 8); ctx.fill(); ctx.strokeStyle = '#7e22ce'; ctx.stroke(); }
-    ctx.restore();
-  }
+  if (P.c.id === 'anima' && !P.dead) ayStar(P, cx, cy);   // Star Platinum: detrás normalmente, delante cuando pega (143-aliados.js)
   if (P.pbeamT > 0 && !P.dead && P.pLocked && P.pEx !== undefined) {   // enganchado: el rayo sale hacia donde apuntas y se curva hasta el enemigo
     const a0 = P.angle, ox = P.x + Math.cos(a0) * 16, oy = P.y + Math.sin(a0) * 16, d = Math.hypot(P.pEx - ox, P.pEy - oy);
     drawProtonCurve(ox - cx, oy - cy, ox + Math.cos(a0) * d * 0.55 - cx, oy + Math.sin(a0) * d * 0.55 - cy, P.pEx - cx, P.pEy - cy, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t);

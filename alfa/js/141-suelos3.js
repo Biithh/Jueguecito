@@ -4,7 +4,22 @@
 BIOMES.pantano.dark = 0.3; BIOMES.laberinto.dark = 0.26; BIOMES.shibuya.grade = 'rgba(120,80,220,.22)';
 
 // ---------------------------------------------------------------- Pantano: orillas de barro y musgo entre charcas verdes poco hondas, con nenúfares y raíces
-const trWet = (x, y) => { const f = (a, b, c) => Math.sin(x * a + c) * Math.cos(y * b - c * 1.7); return f(0.0042, 0.0049, 1.3) + 0.55 * f(0.0091, 0.0079, 4.1) + 0.25 * f(0.021, 0.024, 2.2); };   // > 0.42: agua
+const trWet = (x, y) => { const f = (a, b, c) => Math.sin(x * a + c) * Math.cos(y * b - c * 1.7); const dx = x - WORLD.w / 2 - 20, dy = y - WORLD.h / 2 + 10; return f(0.0042, 0.0049, 1.3) + 0.55 * f(0.0091, 0.0079, 4.1) + 0.25 * f(0.021, 0.024, 2.2) - 1.5 * Math.exp(-(dx * dx + dy * dy * 1.4) / 34000); };   // > 0.42: agua
+// ondas de quien pisa el agua: un cerco alrededor del cuerpo y anillos que se quedan atrás
+const TR_RIP = [];
+function trRipples(cx, cy) {
+  const low = OPT.fx === 'bajo', t = game.t, g = ctx, N = low ? 20 : 70;
+  g.save(); g.lineCap = 'round';
+  const one = q => {
+    if (q.dead || q.flight || q.jump || q.hp <= 0) return; const x = q.x - cx, y = q.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40 || trWet(q.x, q.y) < 0.43) return;
+    const r = (q.r || 14) * 1.15, mv = Math.abs(q.x - (q._rpX || 0)) + Math.abs(q.y - (q._rpY || 0));
+    if (mv > r * 1.3 || t - (q._rpT || -9) > 1.1 || t < (q._rpT || 0)) { q._rpX = q.x; q._rpY = q.y; q._rpT = t; TR_RIP.push([q.x, q.y, t, r]); if (TR_RIP.length > N) TR_RIP.shift(); }
+    g.fillStyle = 'rgba(8,40,36,.38)'; g.beginPath(); g.arc(x, y, r * 1.18, 0, TAU); g.fill(); g.strokeStyle = 'rgba(205,250,226,.5)'; g.lineWidth = 1.8; for (let k = 0; k < 3; k++) { const a = k * 2.1 + t * 0.7; g.beginPath(); g.arc(x, y, r * (1.2 + 0.05 * Math.sin(t * 4 + k)), a, a + 1.35); g.stroke(); }
+  };
+  for (const Q of players) one(Q); if (!low) for (const e of enemies) if (e.type !== 'fantasma' && e.type !== 'murcielago') one(e);
+  for (let i = TR_RIP.length - 1; i >= 0; i--) { const q = TR_RIP[i], f = (t - q[2]) / 1.25; if (f > 1 || f < 0) { TR_RIP.splice(i, 1); continue; } g.strokeStyle = `rgba(205,250,226,${0.42 * (1 - f)})`; g.lineWidth = 2.2 * (1 - f) + 0.5; g.beginPath(); g.arc(q[0] - cx, q[1] - cy, q[3] * (1 + f * 1.7), 0, TAU); g.stroke(); if (f < 0.6) { g.beginPath(); g.arc(q[0] - cx, q[1] - cy, q[3] * (0.8 + f * 1.1), 0, TAU); g.stroke(); } }
+  g.restore();
+}
 SU.pantano = (g, B) => {
   const S = 16, W0 = 0.42, dry = (x, y) => trWet(x, y) < W0 - 0.16;
   suGrass(g, B, { base: '#46582f', blobs: ['30,48,28', '92,108,52', '58,62,34'], ba: 0.6, hi: ['128,144,70', '34,58,40'], ha: 0.35, d: 23, tufts: ['#33502b', '#6f8a3e', '#2a4428', '#8ea34c', '#54733a'], ok: dry });
