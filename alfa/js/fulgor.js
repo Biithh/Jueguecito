@@ -496,9 +496,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      for(let i=0;i<n;i++){
        at(0,0,i*T/n+k);l=v*(.72+seed(i+k)*.4);
        const m=l*(seed(i+9)-.5)*.36;
-       path([14,0,l*.36,m*.5,l*.54,-m*.38,l*.77,m*.32,l,m]);
-       pen('#120d1a',6,o*.72);pen(c,2.7,o);pen(h,.85,o);
-       path([l*.54,-m*.38,l*.62,m-.15*l,l*.77,m-.19*l]);pen(c,1.4,o);
+       efFisura(ctx,efQuiebra([[14,0],[l*.36,m*.5],[l*.54,-m*.38],[l*.77,m*.32],[l,m]],i*9+k),r*.045,sat(o*1.1),i*9+k,efRGB(efTono(c)),sat(1.3-f*1.9));
        ctx.translate(l*.83,-m);ctx.rotate(i+f*5);w=r*.055*(1-f*.65);
        if(!piece('roca',0,0,w*3.4,i*2.1,o*1.9,i)){path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
      }
@@ -1031,7 +1029,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
          else if(points[0]==='c'){points.shift();const p=pt(),u=pt();[x,y]=pt();line.bezierCurveTo(...p,...u,x,y)}
          else{
            const [u,v]=pt();
-           if(points.length&&!isNaN(+points[0])&&'@~&/><$'.includes(mode)){
+           if(points.length&&!isNaN(+points[0])&&(!closed||'@~&/><$'.includes(mode))){
              const xx=(Number(points[0][0])-(central?5:0))*.2,yy=(Number(points[0][1])-5)*.2;
              line.quadraticCurveTo(u,v,(u+xx)*.5,(v+yy)*.5)
            }else line.lineTo(u,v);

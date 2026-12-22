@@ -2266,7 +2266,7 @@ function render() {
       ctx.globalAlpha = 0.35 + 0.4 * f; ctx.strokeStyle = m.color; ctx.lineWidth = 2.5; circle(x, y, m.r * (1.2 - f * 0.4)); ctx.stroke();
       ctx.globalAlpha = 0.15; ctx.fillStyle = m.color; ctx.fill(); ctx.globalAlpha = 1; continue;
     }
-    if (m.meteor) { ctx.save(); efPonAviso(ctx, x, y, m.r, f, '255,140,40', game.t * 0.5); ctx.restore(); continue; }
+    if (m.meteor) { ctx.save(); efAura(ctx, x, y, m.r, '#ff8a2a', 0.35 + 0.65 * f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.15 + 0.5 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
     if (m.mechbomb) {   // zona de la autodestrucción
       const blink = Math.floor(m.t * (4 + f * 14)) % 2;
       ctx.globalAlpha = 0.12 + 0.12 * blink; ctx.fillStyle = '#ef4444'; circle(x, y, m.r); ctx.fill();

@@ -156,6 +156,11 @@ def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): 
     b = [(X(u), cen(u)-math.cos(math.pi*q)*max(.6, an(u)), 9+abs(math.sin(math.pi*q))**.72*(40+30*(1-u))) for u, q in [(.05, .30), (.12, .17), (.25, .17), (.40, .17), (.50, .20), (.57, .32), (.60, .5), (.57, .68), (.50, .80), (.40, .83), (.25, .83), (.12, .83), (.05, .70), (.035, .5), (.05, .30)]]; T(b, 5.2, '#f0404a', gloss(), n=12)
     for s in (-1, 1): E(X(.665)+0, cen(.66)+s*17, 74, 19, 14, 9, '#ff3b46', gloss(), rot=s*.5, n=24)   # lazo
     E(X(.665), cen(.66), 78, 8, 8, 8, '#ffd35c', gloss(), n=20)
+def bolido():   # meteorito: corteza de placas de roca casi juntas sobre un núcleo de lava que asoma por las juntas
+    E(0, 0, 0, 100, 100, 100, '#fff', lava('bolido', 9, 2.2, crust='#ff6a10', hot='#ff8a18', core='#ffd060', mid='#e03c08'), n=60)
+    for i in range(46):
+        z = 1-(i+.5)/46*1.15; r = math.sqrt(max(0, 1-z*z)); a = i*2.39996+RNG.uniform(-.1, .1); x, y = r*math.cos(a), r*math.sin(a); s = RNG.uniform(24, 31)
+        B(mat('piedra', .85, noise=.28, nscale=2.6, bump=.6, bscale=16, ao=.7)).add(tr(rock(s, .55), x*97, y*97, z*97, rot=a, tilt=('Y', math.acos(max(-1, min(1, z))))), pick(['#3a2c26', '#4a3830', '#5e483c', '#2c211d'], .06))
 def bulbo():   # cápsula voladora con forma de bulbo: gajos dorados con costillas, tres patas con zapata, ojos de buey encendidos y collar de hojas
     for k in range(3): a = k*TAU/3+.5; T([(math.cos(a)*50, math.sin(a)*50, 40), (math.cos(a)*92, math.sin(a)*92, 34), (math.cos(a)*108, math.sin(a)*108, 6)], 5, '#6b6f7c', acero(), n=12); B(gloss(), True).add(tr(cyl(14, 7, 24, 3), math.cos(a)*108, math.sin(a)*108, 0), '#c8402c')
     for k in range(12): a = k*TAU/12; c = '#f2a526' if k % 2 else '#fbbf45'; T([(math.cos(a)*q*82*1.0, math.sin(a)*q*82, 30+92*math.sqrt(max(0, 1-q*q))) for q in np.linspace(.12, 1, 14)], 12, c, gloss(), 23, 18)
@@ -170,6 +175,7 @@ if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
+    elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

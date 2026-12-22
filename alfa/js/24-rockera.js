@@ -122,6 +122,11 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.scale(1, Math.abs(Math.cos(o.rot * 1.7)) + 0.15); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.col; g.fillRect(-3.5, -2, 7, 4); g.restore();
     } else if (o.k === 'bolt') {
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round'; const al = (1 - f) * (Math.sin(o.t * 70) > -0.3 ? 1 : 0.35);
+      if (OPT.fx !== 'bajo') {   // rayo que se afila hacia la punta y cambia de forma mientras dura
+        const L = Math.hypot(o.pts[0][0] - o.pts[o.pts.length - 1][0], o.pts[0][1] - o.pts[o.pts.length - 1][1]), sd = Math.floor(o.t * 26) + Math.round(o.pts[0][0]), P = efQuiebra(efQuiebra(o.pts.map(p => [p[0] - cx, p[1] - cy]), sd, 0.28), sd + 7, 0.28), w = clamp(L * 0.06, 3, 9);
+        g.fillStyle = `rgb(${o.rgb})`; g.globalAlpha = al * 0.22; g.fill(efTrazo(P, w * 2.6, sd)); g.globalAlpha = al * 0.8; g.fill(efTrazo(P, w, sd)); g.fillStyle = '#fff'; g.globalAlpha = al; g.fill(efTrazo(P, w * 0.42, sd));
+        if (L > 60) { const i = 4 + sd % 9, p = P[i], q = P[i + 3], a = Math.atan2(q[1] - p[1], q[0] - p[0]) + (sd % 2 ? 0.8 : -0.8), l = L * 0.24; g.fillStyle = `rgb(${o.rgb})`; g.globalAlpha = al * 0.8; g.fill(efTrazo(efQuiebra([p, [p[0] + Math.cos(a) * l * 0.5, p[1] + Math.sin(a) * l * 0.5], [p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l]], sd, 0.3), w * 0.55, sd)); }
+      } else
       for (const [w, c, aa] of [[9, `rgb(${o.rgb})`, 0.35], [3.5, `rgb(${o.rgb})`, 0.9], [1.4, '#fff', 1]]) {
         g.globalAlpha = al * aa; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); o.pts.forEach((p, i) => i ? g.lineTo(p[0] - cx, p[1] - cy) : g.moveTo(p[0] - cx, p[1] - cy)); g.stroke();
       }
