@@ -49,8 +49,7 @@ function drawEstrellaGround(cx, cy) {
   for (const o of KFX) if (o.k === 'cqemblem') {   // gran estrella de luz estampada en el suelo
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkBack(Math.min(1, o.t / 0.4)), al = Math.min(1, (o.life - o.t) / 1) * (o.t < 0.5 ? 1 : 0.55 + 0.1 * Math.sin(o.t * 4)), R = o.R * grow;
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.drawImage(rkGlowSpr(EST_BLUE), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
-    g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * 0.88, 0, TAU); g.stroke();
-    g.globalAlpha = 0.2 * al; g.fillStyle = `rgb(${EST_W})`; cqStarPath(g, x, y, R * 0.8, R * 0.32, o.t * 0.1); g.fill(); g.globalAlpha = 0.7 * al; g.strokeStyle = `rgb(${EST_W})`; g.lineWidth = 3; g.stroke();
+    efAura(g, x, y, R, `rgb(${EST_BLUE})`, 0.8 * al, o.t); efEstrella(g, x, y, R * 0.8, o.t * 0.1, EST_W, al * 0.45); efEstrella(g, x, y, R * 0.72, o.t * 0.1, EST_BLUE, al);
     g.restore();
   }
   for (const Q of players) if (!Q.dead && (Q.bDmg || 0) > 0 && players.some(C => C.c.id === 'estrella' && C.capUlt > 0)) {   // aura de los aliados mientras dura el grito

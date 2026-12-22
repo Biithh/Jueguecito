@@ -46,7 +46,10 @@ function efChispas(g, cx, cy) {   // chispas: trazos que siguen su velocidad, co
   g.lineCap = 'round'; for (const L of efP.values()) { if (!L.n) continue; const w = [2, 3, 5.5][L.z] * (0.55 + 0.25 * L.q); g.beginPath(); for (let i = 0; i < L.n; i += 4) { g.moveTo(L.v[i], L.v[i + 1]); g.lineTo(L.v[i + 2], L.v[i + 3]); } g.strokeStyle = L.c; g.globalAlpha = [0.32, 0.66, 1][L.q]; g.lineWidth = w; g.stroke(); if (L.q > 1) { g.strokeStyle = '#ffffff'; g.globalAlpha = 0.7; g.lineWidth = w * 0.4; g.stroke(); } L.n = 0; }
   if (efP.size > 160) efP.clear(); g.lineCap = 'butt';
 }
-function efMancha(g, d, x, y) {   // salpicadura brillante del enemigo caído, que se abre de golpe y se va secando
+const EF_OSC = /^#(1c1917|1f2937|1e293b|292524|1c1208)$/;
+function efMancha(g, d, x, y) {
+  if (EF_OSC.test(d.color) && d.r >= 30 && artGet('fx-grieta')) { efGrieta(g, x, y, d.r * 1.25, 0.9 * clamp(1 - (d.t - 7) / 6, 0, 1), d.rot + d.x, Math.min(1, d.t * 5 + 0.2)); return; }   // golpe grande de color carbón: suelo reventado, no una mancha
+   // salpicadura brillante del enemigo caído, que se abre de golpe y se va secando
   const W = efHoja('fx-mancha', d.color, 384, 384); if (!W) return false; const k = Math.abs(Math.round(d.x * 7 + d.y * 3)) % 4, a = Math.min(1, d.t * 7), s = d.r * 2.1 * (0.55 + 0.45 * a * (2 - a)); g.save(); g.globalAlpha = 0.62 * (1 - d.t / 30); g.translate(x, y); g.rotate(d.rot); g.drawImage(W, (k % 2) * 192, (k >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
 const EF_RAYO = { azul: ['96,165,250', '191,219,254', '255,255,255'], red: ['239,68,68', '252,165,165', '255,240,240'], dark: ['220,38,38', '90,10,20', '12,4,10'], needle: ['239,68,68', '254,202,202', '255,255,255'] };
@@ -77,7 +80,7 @@ const efLs = new Map(); function efLlamas(c1, c2, c3) {   // hoja de doce llamas
 }
 const EF_LL = { fuego: ['#f4570c', '#ffb52e', '#fff6d8'], verde: ['#1fb455', '#86f2a4', '#f0fff2'], azul: ['#1c84f0', '#8ad4ff', '#f4fcff'], morado: ['#8a2be2', '#d49bff', '#fff4ff'], broly: ['#3fc21a', '#c6ff5a', '#fffff0'], oro: ['#f0a010', '#ffe45a', '#fffdf0'], fantasma: ['#5a6cf0', '#c4d0ff', '#ffffff'] };
 function efLengua(g, tono, x, y, s, a, t, al, esp) {   // llama con la base en (x, y), de largo s, que apunta hacia a; devuelve false si la hoja aún no está
-  const p = EF_LL[tono], im = efLlamas(p[0], p[1], p[2]); if (!im) return false; const k = ((Math.floor(t * 17) % 12) + 12) % 12, h = s * 1.2, w = h * 0.8; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); if (esp) g.scale(-1, 1); g.globalAlpha = al; g.drawImage(im, (k % 4) * 128, (k >> 2) * 160, 128, 160, -w / 2, -h * 0.93, w, h); g.restore(); return true;
+  const p = EF_LL[tono] || EF_LL.fuego, im = efLlamas(p[0], p[1], p[2]); if (!im) return false; const k = ((Math.floor(t * 17) % 12) + 12) % 12, h = s * 1.2, w = h * 0.8; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); if (esp) g.scale(-1, 1); g.globalAlpha = al; g.drawImage(im, (k % 4) * 128, (k >> 2) * 160, 128, 160, -w / 2, -h * 0.93, w, h); g.restore(); return true;
 }
 function efHumareda(g, x, y, z, fade) {   // cortina de humo: bocanadas con volumen que giran despacio, claras por arriba
   const A = efHoja('fx-humo', '#8d97a6', 512, 256), B = efHoja('fx-humo', '#c3cad6', 512, 256); if (!A || !B) return false; const low = OPT.fx === 'bajo', ab = Math.min(1, z.t * 3.5), R = z.r * (0.5 + 0.5 * ab * (2 - ab)), n = low ? 7 : 15;
@@ -226,7 +229,7 @@ function efAgua(g, x, y, R, al, t, k = 1) {   // anillo de agua de radio R que g
   g.save(); g.rotate(t * 2.1 * k); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); if (OPT.fx !== 'bajo') { g.rotate(2 + t * 3.4 * k); g.globalAlpha = al * 0.55; const q = s * 0.97; g.drawImage(im, -q, -q, q * 2, q * 2); } g.restore(); return true;
 }
 
-function efPiedra(g, x, y, s, seed, rot, al = 1, tinte) {   // canto rodado modelado de radio s, con su sombra
+function efPiedra(g, x, y, s, seed, rot, al = 1) {   // canto rodado modelado de radio s, con su sombra
   if (!artGet(EF_TZ)) return false; const X = [198, 271, 340, 478][Math.abs(Math.floor(seed)) & 3], k = s / 20; g.save(); g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 1.1, y - s * 0.8, s * 2.7, s * 2.6); g.globalAlpha = al; efTrozo(g, X, 320, 62, x, y, k, rot); g.restore(); return true;
 }
 
@@ -263,4 +266,21 @@ function efSorbo(g, x, y, R, t, a, arco) {   // aire que se traga una boca: veta
   for (let i = 0; i < n; i++) { const q = t * (0.9 + 0.5 * srnd(i, 3061)) + srnd(i, 3062), f = 1 - q % 1, b = full ? srnd(i + Math.floor(q) * 31, 3063) * TAU + (1 - f) * 3.6 : a + (srnd(i + Math.floor(q) * 31, 3063) - 0.5) * arco * (0.35 + 0.65 * f), d = 14 + (R - 14) * f * f, s = (8 + 20 * srnd(i, 3064)) * (0.35 + 0.65 * f); g.globalAlpha = 0.6 * Math.min(1, (1 - f) * 5, f * 6); efCuadro(g, W, 128, i % 8, x + Math.cos(b) * d, y + Math.sin(b) * d, s, b + t * 3); }
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let i = 0; i < (low ? 6 : 16); i++) { const q = t * 1.7 + srnd(i, 3065), f = 1 - q % 1, b = full ? srnd(i + Math.floor(q) * 17, 3066) * TAU + (1 - f) * 2.2 : a + (srnd(i + Math.floor(q) * 17, 3066) - 0.5) * arco * f, d = 12 + R * f, L = 12 + 30 * f, X = x + Math.cos(b) * d, Y = y + Math.sin(b) * d, c = b + (full ? 0.55 : 0); g.fillStyle = '#fff3fa'; g.globalAlpha = 0.55 * Math.min(1, (1 - f) * 5); g.fill(efTrazo([[X, Y], [X + Math.cos(c) * L * 0.5, Y + Math.sin(c) * L * 0.5], [X + Math.cos(c - 0.12) * L, Y + Math.sin(c - 0.12) * L]], 3, i)); }
   g.restore(); return true;
+}
+function efEstrella(g, x, y, R, rot, rgb, al) {   // estrella de cinco puntas proyectada con luz: vacía por dentro y con el borde difuminado
+  const G = g.createRadialGradient(x, y, R * 0.2, x, y, R); G.addColorStop(0, `rgba(${rgb},.05)`); G.addColorStop(0.7, `rgba(${rgb},.22)`); G.addColorStop(1, `rgba(${rgb},.42)`); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.fillStyle = G; g.lineJoin = 'round'; gmStar(g, x, y, R, R * 0.42, rot); g.fill(); g.strokeStyle = `rgba(${rgb},.10)`; for (const w of [26, 14, 6]) { g.lineWidth = w; g.stroke(); } g.restore();
+}
+function efFuria(g, x, y, r, t, al) {   // rabia: suelo agrietado al rojo, llamas de sangre que lamen el cuerpo y latidos
+  const low = OPT.fx === 'bajo', b = Math.pow(1 - (t * 1.7) % 1, 2); g.save(); g.globalCompositeOperation = 'lighter'; const q = r * (3.4 + 0.5 * b); g.globalAlpha = al * (0.4 + 0.25 * b); g.drawImage(cdSoft('255,40,30'), x - q, y - q, q * 2, q * 2); g.globalCompositeOperation = 'source-over';
+  if (!low) for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + 0.4, p = [[x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8]]; for (let k = 1; k < 4; k++) { const d = r * (0.8 + k * 0.62), c = a + (srnd(i * 5 + k, 3081) - 0.5) * 0.5; p.push([x + Math.cos(c) * d, y + Math.sin(c) * d]); } efFisura(g, p, 6, al * 0.8, i, '255,60,30', 0.5 + 0.5 * b); }
+  for (let i = 0; i < (low ? 5 : 11); i++) { const a = i * TAU / (low ? 5 : 11) + t * 0.6, d = r * 0.82; efLengua(g, 'fuego', x + Math.cos(a) * d, y + Math.sin(a) * d, r * (1.75 + 0.5 * srnd(i, 3082) + 0.4 * b), a, t * 1.3 + i * 0.29, al * 0.85, i % 2); }
+  g.restore();
+}
+function efAgarre(g, x, y, R, f, hx, hy, t) {   // presión invisible: el aire se oscurece y se cierra hacia el centro, el suelo cruje y unos hilos rojos tiran desde la mano (hx, hy)
+  const low = OPT.fx === 'bajo', k = Math.min(1, f * 6), G = g.createRadialGradient(x, y, R * 0.1, x, y, R); g.save(); G.addColorStop(0, `rgba(40,2,8,${0.35 + 0.35 * f})`); G.addColorStop(0.75, 'rgba(30,2,8,.38)'); G.addColorStop(1, 'rgba(20,0,6,0)'); g.globalAlpha = k; g.fillStyle = G; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  for (let i = 0; i < (low ? 4 : 9); i++) { const a = i * TAU / 9 + 0.3, p = [[x + Math.cos(a) * R * 0.86, y + Math.sin(a) * R * 0.86]]; for (let q = 1; q < 5; q++) { const d = R * (0.86 - 0.19 * q * Math.min(1, f * 1.6)), c = a + (srnd(i * 7 + q, 3091) - 0.5) * 0.5; p.push([x + Math.cos(c) * d, y + Math.sin(c) * d]); } efFisura(g, efQuiebra(p, i * 11, 0.22), 8, k * 0.8, i * 3, '255,40,40', 0.12 + 0.45 * f * f); }
+  efAura(g, x, y, R * (1 - f * 0.25), '#ff2a2a', k * 0.9, t);
+  const W = efHoja('fx-humo', '#5a0d18', 512, 256); if (W) for (let i = 0; i < (low ? 6 : 16); i++) { const q = t * (0.7 + 0.4 * srnd(i, 3092)) + srnd(i, 3093), u = 1 - q % 1, a = srnd(i + Math.floor(q) * 19, 3094) * TAU + (1 - u) * 1.6, d = R * 0.95 * u; g.globalAlpha = 0.5 * k * Math.min(1, (1 - u) * 4, u * 5); efCuadro(g, W, 128, i % 8, x + Math.cos(a) * d, y + Math.sin(a) * d, 26 * (0.5 + u), a); }
+  g.globalCompositeOperation = 'lighter'; const D = Math.hypot(x - hx, y - hy) || 1; if (D > 24) for (let i = 0; i < 3; i++) { const sd = i * 5 + Math.floor(t * 20), P = efQuiebra(efQuiebra([[hx, hy], [(hx + x) / 2, (hy + y) / 2], [x, y]], sd, 0.16), sd + 3, 0.2), w = clamp(D * 0.05, 3, 8); g.fillStyle = '#ff2a2a'; g.globalAlpha = 0.25; g.fill(efTrazo(P, w * 2.4, sd)); g.globalAlpha = 0.85; g.fill(efTrazo(P, w * 0.8, sd)); g.fillStyle = '#ffd0d0'; g.fill(efTrazo(P, w * 0.3, sd)); }
+  g.restore();
 }

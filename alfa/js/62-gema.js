@@ -108,7 +108,7 @@ function drawGmBigBubble(z, cx, cy) {   // burbuja gigante (ulti): z.t y z.seed 
   const amp = 0.06 * Math.exp(-t * 3) + endF * 0.025, al = endF > 0 ? 0.8 + 0.2 * Math.sin(t * (20 + endF * 30)) : 1, g = ctx;
   // suelo: luz rosa y la estrella amarilla de la camiseta
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22 * al * Math.min(1, t * 3); g.drawImage(rkGlowSpr(GM_PINK), x - R, y - R, R * 2, R * 2);
-  { const q = Math.min(1, t * 2) * al, rs = R * 0.55, G = g.createRadialGradient(x, y, rs * 0.2, x, y, rs); G.addColorStop(0, `rgba(${GM_GOLD},.05)`); G.addColorStop(0.7, `rgba(${GM_GOLD},.22)`); G.addColorStop(1, `rgba(${GM_GOLD},.42)`); g.globalAlpha = q * (0.8 + 0.2 * Math.sin(t * 2.4)); g.fillStyle = G; g.lineJoin = 'round'; gmStar(g, x, y, rs, rs * 0.46, t * 0.15); g.fill(); g.strokeStyle = `rgba(${GM_GOLD},.10)`; for (const w of [26, 14, 6]) { g.lineWidth = w; g.stroke(); } }   // la estrella es luz proyectada, con el borde difuminado
+  efEstrella(g, x, y, R * 0.55, t * 0.15, GM_GOLD, Math.min(1, t * 2) * al * (0.8 + 0.2 * Math.sin(t * 2.4)));
   const hp = (t % 1.2) / 1.2; g.globalAlpha = 0.35 * (1 - hp) * al; g.strokeStyle = `rgb(${GM_HEAL})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * (0.15 + 0.8 * rkOut(hp)), 0, TAU); g.stroke();   // pulso de curación
   g.restore();
   // pétalos que flotan dentro (posiciones deterministas)

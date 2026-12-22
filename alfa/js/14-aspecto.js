@@ -2534,6 +2534,7 @@ function render() {
 function drawOrder() { return players.filter(q => q !== me && !q.dead).concat(me && !me.dead ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
+  if (P.berserk > 0 && !P.dead) efFuria(ctx, P.x - cx, P.y - cy, P.r, game.t, Math.min(1, P.berserk / 0.5));   // el Verdugo arde de rabia mientras dura
   if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) gjBarrier(P, P.x - cx, P.y - cy);   // barrera Infinito (80-gojo.js)
   if (P.giga && !P.dead) tlGigaDraw(P, P.x - cx, P.y - cy);   // Giga Drill Break (94-taladro.js)
   if (P.c.id === 'espartano' && !P.dead && (P.axeState === 'stuck' || P.axeState === 'back')) {
@@ -2610,11 +2611,7 @@ function drawPlayerUnder(cx, cy) {
   }
   if (P.choke) {   // agarre oscuro: zona que tira hacia el centro y rayos rojos desde la mano
     const ch = P.choke, x = ch.x - cx, y = ch.y - cy, f = 1 - ch.t / ch.total;
-    ctx.save(); ctx.globalAlpha = 0.25 + f * 0.25; ctx.fillStyle = '#450a0a'; circle(x, y, ch.r); ctx.fill();
-    ctx.globalAlpha = 0.8; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = game.t * 80; circle(x, y, ch.r * (1 - f * 0.25)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(248,113,113,.7)'; ctx.lineWidth = 2;
-    for (let k = 0; k < 3; k++) { ctx.beginPath(); let px = P.x - cx + Math.cos(P.angle) * 20, py = P.y - cy + Math.sin(P.angle) * 20; ctx.moveTo(px, py); for (let i = 1; i <= 6; i++) { px += (x - px) / (7 - i) + rand(-8, 8); py += (y - py) / (7 - i) + rand(-8, 8); ctx.lineTo(px, py); } ctx.stroke(); }
-    ctx.restore();
+    efAgarre(ctx, x, y, ch.r, f, P.x - cx + Math.cos(P.angle) * 20, P.y - cy + Math.sin(P.angle) * 20, game.t);
   }
   if (P.c.kind === 'strum' && game.beatFlash > 0) {
     ctx.globalAlpha = game.beatFlash * 2.5;
