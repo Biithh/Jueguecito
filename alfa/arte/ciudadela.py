@@ -36,11 +36,11 @@ def main():
         ring = rr.buffer(d, quad_segs=16).exterior; n = 300; P = []
         for i in range(n): t = i/n; p = ring.interpolate(t, normalized=True); c = (p.x-W/2, p.y-H/2); L = math.hypot(*c); w = amp*(math.sin(t*TAU*9+sd)+.7*math.sin(t*TAU*17+sd*2)+.5*math.sin(t*TAU*31+sd*3)+.3*math.sin(t*TAU*53+sd)); P.append((p.x+c[0]/L*w, p.y+c[1]/L*w))
         return Polygon(P).buffer(0)
-    isl = blobrim(68, 9, 1)
+    isl = blobrim(68, 9, 1); canal = LineString([(2380, 306), (2450, 312), (2520, 300), (2600, 300), (2720, 300)]).buffer(23, cap_style=2)
     for d, amp, z0, z1, c in [(128, 13, -900, -640, '#7f93b5'), (114, 12, -700, -430, '#7b84a0'), (100, 11, -500, -240, '#82798a'), (86, 10, -300, -90, '#8d7d78')]: slab(blobrim(d, amp, d*.1), z0, z1, c, stone(), b=14)
     for i in range(420):
         t = i/420; e = blobrim if False else None; p = rr.buffer(68+RNG.uniform(5, 52)).exterior.interpolate(t, normalized=True); d = rr.distance(p); B(stone()).add(tr(rock(RNG.uniform(16, 38), .9), p.x, p.y, -20-(d-68)*7), mix(lin('#94836f'), lin('#7c8bb0'), min(1, max(0, (d-72)/48)))*RNG.uniform(.85, 1.1))
-    lawn(isl.difference(rr.buffer(-30)), -12, dens=.08, cols=('#69ac45', '#93cc5c', '#559a3f'), base='#4a7c34'); slab(isl, -90, -18, '#6e5a44', soil(), b=8)
+    lawn(isl.difference(rr.buffer(-30)).difference(canal.buffer(7)), -12, dens=.08, cols=('#69ac45', '#93cc5c', '#559a3f'), base='#4a7c34'); slab(isl.difference(canal.buffer(4)), -90, -18, '#6e5a44', soil(), b=8); cascada(canal, isl)
     for i in range(150):
         p = rr.buffer(RNG.uniform(30, 60)).exterior.interpolate(RNG.random(), normalized=True); bush(p.x, p.y, RNG.uniform(8, 17), -14, leafs=5, dens=.09, flowers=((['#ffd35c', '#fff'], .1) if i % 4 == 0 else None))
     # ---------------- murallas y torres
@@ -165,12 +165,12 @@ def main():
     for px, py, r_ in [(2130, 596, 0), (2180, 594, .15), (2380, 596, -.1)]: hay(px, py, r_)
     rackw(2280, 588)
     # ---------------- jardín del estanque
-    seed(121); g = smoothr.intersection(sbox(0, 0, W, 560)); pond = Polygon([(2230+math.cos(t)*(205+18*math.sin(t*3+1)+10*math.sin(t*5)), 300+math.sin(t)*(118+12*math.sin(t*2)+8*math.sin(t*4+2))) for t in np.linspace(0, TAU, 90, endpoint=False)]); walk = LineString([(1790, 300), (1880, 290), (1960, 330), (2040, 400)]).buffer(24).union(LineString([(1960, 330), (1985, 250), (2040, 175), (2130, 130)]).buffer(18))
-    lawn(g.difference(pond.buffer(6)).difference(walk), 0, dens=.12, cols=('#6db246', '#98d45e', '#58a040'), base='#4a8234'); slab(pond.buffer(8), -40, -24, '#6b5a40', soil()); pool(pond, -10, water(), 70, 6); steps(walk.intersection(g.buffer(6)))
-    for i in range(46): t = i*TAU/46+RNG.uniform(-.05, .05); p = pond.buffer(8).exterior.interpolate(i/46, normalized=True); B(stone()).add(tr(rock(RNG.uniform(9, 20), .7), p.x+RNG.uniform(-3, 3), p.y+RNG.uniform(-3, 3), 0, rot=RNG.uniform(0, 6)), pick(['#9a9aa2', '#86868f', '#aaa79f']))
+    seed(121); g = smoothr.intersection(sbox(0, 0, W, 560)).difference(canal.buffer(5)); pond = Polygon([(2230+math.cos(t)*(205+18*math.sin(t*3+1)+10*math.sin(t*5)), 300+math.sin(t)*(118+12*math.sin(t*2)+8*math.sin(t*4+2))) for t in np.linspace(0, TAU, 90, endpoint=False)]); walk = LineString([(1790, 300), (1880, 290), (1960, 330), (2040, 400)]).buffer(24).union(LineString([(1960, 330), (1985, 250), (2040, 175), (2130, 130)]).buffer(18))
+    lawn(g.difference(pond.buffer(6)).difference(walk), 0, dens=.12, cols=('#6db246', '#98d45e', '#58a040'), base='#4a8234'); slab(pond.buffer(8), -40, -24, '#6b5a40', soil()); pool(pond.union(canal.intersection(sbox(0, 0, 2600, H))), -10, water(), 70, 6); slab(canal.buffer(8).intersection(sbox(0, 0, 2560, H)), -40, -24, '#6b5a40', soil()); steps(walk.intersection(g.buffer(6)))
+    for i in range(46): t = i*TAU/46+RNG.uniform(-.05, .05); p = pond.union(canal.intersection(sbox(0, 0, 2530, H))).buffer(8).exterior.interpolate(i/46, normalized=True); B(stone()).add(tr(rock(RNG.uniform(9, 20), .7), p.x+RNG.uniform(-3, 3), p.y+RNG.uniform(-3, 3), 0, rot=RNG.uniform(0, 6)), pick(['#9a9aa2', '#86868f', '#aaa79f']))
     for i in range(26): p = pond.buffer(RNG.uniform(20, 34)).exterior.interpolate(RNG.random(), normalized=True); bush(p.x, p.y, RNG.uniform(10, 20), 0, dens=.09, flowers=(['#ff9cc0', '#fff'], .14) if i % 2 else None)
     for px, py, r_ in [(2130, 260, 15), (2160, 285, 11), (2330, 350, 16), (2362, 330, 11), (2310, 240, 13), (2110, 330, 10)]: lily(px, py, -8, r_)
-    bridge(2260, 170, 2215, 425); stonelamp(2030, 215); stonelamp(2440, 330)
+    bridge(2260, 170, 2215, 425); stonelamp(2030, 215); stonelamp(2462, 360)
     # ---------------- patio helado
     seed(131); g = smoothr.intersection(sbox(0, 1100, W, H)); x, y = ST['hielo']; snow(g, x, y)
     # ---------------- casas, faroles y vida
@@ -190,6 +190,19 @@ def main():
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
 
 # ---------------------------------------------------------------- mobiliario
+def cascada(canal, isl):   # el desagüe del estanque: arco en la muralla, pretiles y salto de agua al mar de nubes
+    L = ['#d9cbb0', '#c9b99b', '#e6dac2']; fuera = canal.intersection(sbox(2590, 0, 2674, H)); slab(canal.buffer(6).intersection(sbox(2500, 0, 2676, H)), -60, -22, '#5d6a70', stone(), 1); pool(fuera, -13, water(), 14, 4)
+    for x in (2538, 2622):   # bocas del arco a los dos lados del muro
+        for i in range(9): a = -math.pi/2+(i-4)*.32; B(stone()).add(tr(cbox(16, 13, 22, 2.5), x, 300+(i-4)*7.6, 70+10*math.cos((i-4)*.38)), pick(L))
+        for q in (-1, 1): B(stone()).add(tr(cbox(24, 18, 96, 3), x, 300+q*36, -14), pick(L)); B(stone(), True).add(tr(lathe([(11, 0), (12, 5), (7, 9), (8, 14), (.5, 24)], 12), x, 300+q*36, 82), '#efe4cc')
+    for q in (-1, 1): [B(stone()).add(tr(rock(RNG.uniform(11, 18), .8), 2640+i*15, 300+q*(33+i*2.4)+RNG.uniform(-3, 3), -12-i*3), pick(['#94836f', '#a39482', '#7f7468'])) for i in range(5)]
+    n, m = 26, 40; V, F, C = [], [], []   # lámina que se curva sobre el borde y cae abriéndose
+    for j in range(m):
+        t = j/(m-1); x = 2668+92*(1-(1-t)**1.7); z = -13-(t**1.9)*560; w = 23+17*t
+        for i in range(n): u = i/(n-1)*2-1; e = .5+.5*math.sin(u*13+2*math.sin(u*5)); V.append((x+3.5*e*(1-t)+4*math.sin(u*9)*t, 300+u*w+3*math.sin(t*9+u*4)*t, z+5*e)); k = min(1, .28+.5*e+.45*t+.5*abs(u)**6); C.append(lin('#4fb4d8')*(1-k)+lin('#f3fcff')*k)
+    for j in range(m-1): F += [[j*n+i, (j+1)*n+i, (j+1)*n+i+1, j*n+i+1] for i in range(n-1)]
+    B(mat('salto', .25, noise=.05, ao=.1, coat=.5), True).add((np.array(V), F), np.array(C))
+    for i in range(16): t = RNG.random(); q = RNG.choice([-1, 1]); B(stone()).add(tr(rock(RNG.uniform(14, 26), .9), 2676+t*84, 300+q*(40+22*t+RNG.uniform(0, 14)), -30-t*440), mix(lin('#8d7d6c'), lin('#7c8bb0'), t)*RNG.uniform(.85, 1.1))
 def bench(x, y, a):
     for i in range(3): B(wood()).add(tr(tr(cbox(7, 74, 4, 1.2), -8+i*8, 0, 16), x, y, 0, rot=a), pick(['#b9834c', '#a8733f']))
     for s in (-1, 1): B(metal()).add(tr(tr(cbox(27, 5, 16, 1.5), 0, s*28), x, y, 0, rot=a), '#3a3d45')

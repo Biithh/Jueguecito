@@ -41,7 +41,8 @@ def mat(name, rough=.8, metal=0, noise=.18, nscale=2.2, bump=.0, bscale=30, ao=.
         mu = n.new('ShaderNodeVectorMath'); mu.operation = 'SCALE'; L.new(col, mu.inputs[0]); L.new(r2.outputs[0], mu.inputs['Scale']); col = mu.outputs[0]
     L.new(col, b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal; b.inputs['Specular IOR Level'].default_value = spec
     if coat: b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .12
-    if emit: L.new(at.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = emit
+    if emit:   # ilumina con toda su fuerza, pero a la cámara llega con su color (sin quemarse en blanco)
+        L.new(at.outputs['Color'], b.inputs['Emission Color']); lp = n.new('ShaderNodeLightPath'); r3 = n.new('ShaderNodeMapRange'); r3.inputs[3].default_value = emit; r3.inputs[4].default_value = min(emit, .8); L.new(lp.outputs['Is Camera Ray'], r3.inputs[0]); L.new(r3.outputs[0], b.inputs['Emission Strength'])
     if trans:
         b.inputs['Subsurface Weight'].default_value = 0; tr = n.new('ShaderNodeBsdfTranslucent'); L.new(col, tr.inputs['Color']); ms = n.new('ShaderNodeMixShader'); ms.inputs[0].default_value = trans; L.new(b.outputs[0], ms.inputs[1]); L.new(tr.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], n['Material Output'].inputs['Surface'])
     if bump:
@@ -293,11 +294,11 @@ def pot(x, y, r, cols=None, z=0, clay='#b8623c', green=None):
 def lantern(x, y, h=62, col='#ffc46b', e=7):   # farola de hierro: base, poste y farolillo de luz
     B(stone()).add(tr(cyl(10, 9, 8, 2.5), x, y), '#8d8577'); B(metal(), True).add(tr(cyl(3, h, 10, 1), x, y), '#3a3d45'); B(metal()).add(tr(cyl(11, 3, 8, 1), x, y, h), '#3a3d45'); B(glow(5), True).add(tr(lathe([(8.5, 0), (10.5, 9), (9.5, 11)], 8), x, y, h+3), col)
     for i in range(6): a = i*TAU/6; B(metal()).add(tr(cbox(1.8, 1.8, 14), x+math.cos(a)*10.4, y+math.sin(a)*10.4, h+2), '#2b2d33')
-    B(metal()).add(tr(lathe([(8.4, 0), (8, 2), (4, 8), (3.6, 10)], 8), x, y, h+14), '#4b5160'); B(gold(), True).add(tr(lathe([(3.8, 0), (3.4, 2.5), (1.4, 5), (2.2, 7), (.3, 9)], 12), x, y, h+24), '#d9a441'); lamp(x, y, h+26, col, e)
+    B(metal()).add(tr(lathe([(12.4, 0), (11.6, 2.4), (5, 8), (3.6, 10)], 8), x, y, h+14), '#4b5160'); B(gold(), True).add(tr(lathe([(3.8, 0), (3.4, 2.5), (1.4, 5), (2.2, 7), (.3, 9)], 12), x, y, h+24), '#d9a441'); lamp(x, y, h+26, col, e)
 def brazier(x, y, r=17, h=30, col='#ff8a2a', e=16):
     B(stone()).add(tr(lathe([(r*.9, 0), (r*.55, h*.4), (r*.6, h*.6), (r, h), (r*1.05, h+3), (r*.84, h+3), (r*.78, h-3)], 8), x, y), '#4b4a55'); B(glow(5)).add(tr(cyl(r*.8, 2, 16, .5), x, y, h-4), '#ff5a14')
     for i in range(9): a = i*2.4; d = r*.62*math.sqrt(i/9); B(glow(3) if i % 3 else glow(1)).add(tr(rock(r*.26), x+math.cos(a)*d, y+math.sin(a)*d, h-2), ['#8a2a10', '#ff7a1c', '#ffa23a'][i % 3])
-    lamp(x, y, h+26, col, e); DATA['fuego'].append([round(x), round(y), round(r)])
+    lamp(x, y, h+34, col, e*.55, 10); DATA['fuego'].append([round(x), round(y), round(r)])
 def letters(txt, x, y, r, a0, size, z, h, m, col, font=None, step=None, flip=False, emit=0):   # letras de bulto en corro
     f = bpy.data.fonts.load(font) if font else None
     for i, ch in enumerate(txt):
