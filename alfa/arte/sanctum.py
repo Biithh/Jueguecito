@@ -16,12 +16,12 @@ VIAS = unary_union([v.buffer(40) for v in SAL.values()]+[v.buffer(48) for v in R
 ST_ = ['#d9ccb4', '#cbbda3', '#e4d9c4', '#bfb198']; PIZ = ('#43597f', '#3a4d70', '#52699a', '#32435f')
 # ---------------------------------------------------------------- plaza y palacio
 def plaza():
-    slab(circle(C, C, 372, 120), -14, -5, '#8f826d', stone(), b=1); luna = (C, 1662); med = circle(*luna, 150); pie = sbox(1412, 1228, 1788, 1474)
+    slab(circle(C, C, 372, 120), -14, -5, '#8f826d', stone(), b=1); luna = (C, 1662); med = circle(*luna, 150); pie = sbox(1412, 1228, 1788, 1474); hechas = []
     for r0, r1, n, c in [(338, 368, 74, ['#efe6d4', '#e2d6c0']), (300, 338, 60, ST_), (262, 300, 54, ST_), (224, 262, 46, ['#c9a9a4', '#b99690', '#d8bab4']), (190, 224, 40, ST_)]:
         for i in range(n):
             a0, a1 = i*TAU/n, (i+1)*TAU/n; m = sector(C, C, r0+1.4, r1-1.4, a0+1.4/r1, a1-1.4/r1, 4)
-            if not pie.intersects(m) and not med.buffer(20).intersects(m.centroid): B(stone()).add(prism(m.difference(med.buffer(6)) if m.intersects(med.buffer(6)) else m, -6, 1+RNG.uniform(-.6, .6), 2), pick(c, .08)) if m.difference(med.buffer(6)).geom_type == 'Polygon' else None
-    cobbles(circle(C, C, 189).difference(med.buffer(8)).difference(pie), 36, -3, 6, ST_, gap=3); cobbles(circle(C, C, 366, 96).intersection(pie.buffer(46)).difference(pie), 30, -3, 5, ST_, gap=3)
+            if not pie.intersects(m) and not med.buffer(20).intersects(m.centroid): hechas.append(m); B(stone()).add(prism(m.difference(med.buffer(6)) if m.intersects(med.buffer(6)) else m, -6, 1+RNG.uniform(-.6, .6), 2), pick(c, .08)) if m.difference(med.buffer(6)).geom_type == 'Polygon' else None
+    cobbles(circle(C, C, 262).difference(unary_union([*hechas, med.buffer(4), pie]).buffer(1.6)).buffer(-1).buffer(1), 36, -3, 5.4, ST_, gap=2.4); cobbles(circle(C, C, 366, 96).intersection(pie.buffer(46)).difference(pie), 30, -3, 5, ST_, gap=3)
     x, y = luna; ringstones(x, y, 128, 152, 30, -4, 9, ['#2b3164', '#333a72', '#262b58'], b=2.5); B(gold()).add(tr(lathe([(128, -4), (128, 4), (125, 6), (119, 6), (117, 4), (117, -2)], 96, False), x, y), '#e8b84a'); slab(circle(x, y, 118, 96), -6, 2, '#1d1f52', gloss(), b=.5)
     for i in range(70): a, d = RNG.uniform(0, TAU), 112*math.sqrt(RNG.random()); B(glow(3)).add(tr(prism(star(0, 0, RNG.uniform(1.4, 3.2), 1, 4), 0, .6, .1), x+math.cos(a)*d, y+math.sin(a)*d, 2.2), '#cfe0ff')
     for sx, sy, R, c1, c2, n in [(-20, -8, 40, '#ffc94a', '#f49a2c', 16), (54, 34, 21, '#ff6a4a', '#d23a3a', 12)]:   # los dos soles
@@ -65,7 +65,7 @@ def vias():
     for a, L in RADIOS.items(): camino(L, 78, ['#d8c3a0', '#c9b28c', '#e4d2b2', '#bda57f'], 6, borde=['#b9a78a', '#a5947a', '#cdbb9e'])
     n = 176
     for r0, r1, k in [(768, 786, 0), (786, 806, .5), (806, 832, 0)]: ringstones(C, C, r0, r1, n, -2, 6, ['#d8c3a0', '#c9b28c', '#e4d2b2', '#bda57f'], off=k, b=1.6)
-    for a, L in SAL.items(): camino(L if a != 45 else PASEO, 62 if a in (0, 90, 180) else 54, ['#c4b08e', '#b39f7c', '#d2bf9f', '#a8946f'], 5, falta=.05, fuera=REG_L.buffer(10) if a == 45 else None, borde=['#9fa08c', '#8c8d7a', '#b3b49f'])
+    for a, L in SAL.items(): camino(L if a != 45 else PASEO, 62 if a in (0, 90, 180) else 54, ['#c4b08e', '#b39f7c', '#d2bf9f', '#a8946f'], 5, falta=.05, fuera=REG_L.buffer(-8) if a == 45 else None, borde=['#9fa08c', '#8c8d7a', '#b3b49f'])
     M.CAM.append(circle(C, C, 838, 120).difference(circle(C, C, 762, 120)))
     can = circle(C, C, 866, 160).difference(circle(C, C, 846, 160)).difference(unary_union([v.buffer(36) for v in SAL.values()])); hoyo(can); pool(can.buffer(3), -7, water('canal', '#137a94', '#6fdbe0', '#f0ffff', scale=2.6), 9); poza(can, 'agua', 1.2)
     for p in polys(can): curb(p.buffer(6).difference(p), 5, -8, 11, ['#cfc4ae', '#beb29a'], 22, b=1.5) if False else [B(stone()).add(tr(rock(RNG.uniform(5, 8), .7), q.x, q.y, 1), pick(['#cfc4ae', '#b3a78f'])) for q in [p.exterior.interpolate(t) for t in np.arange(0, p.exterior.length, 15)]]
@@ -207,7 +207,7 @@ def vortice():
 # ---------------------------------------------------------------- lago
 REG_L = irreg(unary_union([Point(*LAGO).buffer(235), Point(LAGO[0]+140, LAGO[1]+120).buffer(170), Point(LAGO[0]-150, LAGO[1]+110).buffer(120)]).buffer(-40).buffer(40), -14, 18, 21, 44)
 def lago_():
-    x, y = LAGO; reg = REG_L; isla = irreg(Point(x+30, y+20).buffer(92), -8, 10, 22); w = reg.difference(isla).intersection(sbox(-20, -20, 3220, 3220)); PT = sbox(x-215, y-32, x-40, y+28)
+    x, y = LAGO; reg = REG_L; isla = irreg(Point(x+30, y+20).buffer(92), -8, 10, 22); w = reg.difference(isla).intersection(sbox(-20, -20, 3220, 3220)); PT = sbox(x-268, y-46, x-40, y+42)
     lago(w, water('lagos', '#0f5f86', '#62d6d2', '#effffb', scale=1.7), 'agua', orilla=['#a5a3b3', '#8f8d9e', '#bbb9c8'], corte=26, prof=46, puentes=PT, s=(8, 17)); puente(x-222, y-4, x-46, y+6, 50, cols=('#b9a28a', '#a68f78', '#c9b49d'))
     copa(x+44, y+6, 84, 'b', 0, trunk='#e8e2dc'); luz(x+44, y+6, 220, '255,235,250', .08); ringstones(x+44, y+6, 46, 56, 20, gz(x+44, y+6)-2, 7, ['#efe6d4', '#e2d6c0'])
     for i in range(7): a = r_(40+i*46); px, py = x+44+math.cos(a)*68, y+6+math.sin(a)*66; B(stone(), True).add(tr(lathe([(7, 0), (6, 9), (8, 12), (3, 15)], 8), px, py, gz(px, py)), '#cfc4ae'); B(glow(5), True).add(tr(ball(3.2, 8), px, py, gz(px, py)+17), '#ffc9ea'); luz(px, py, 46, '255,190,230', .3)
@@ -223,11 +223,12 @@ def suelo_():
     def cf(X, Y, Z):
         n1, n2, n3 = fnoise(X, Y, .005, 1), fnoise(X, Y, .02, 2), fnoise(X, Y, .07, 3, 2); d = np.hypot(X-C, Y-C); t = np.clip(.5+.4*n1+.3*n2, 0, 1); c = ramp(t, [(0, '#3f7a3e'), (.6, '#5b9a4a'), (1, '#7ab456')]); b = ramp(np.clip(t+.15*n3, 0, 1), [(0, '#2f5f56'), (.45, '#47806a'), (.8, '#5f7f86'), (1, '#7c6f97')]); k = sm((d-1270+n2*90+n1*60)/170)[..., None]; c = c*(1-k)+b*k
         s = shapely.distance(CU, shapely.points(X, Y)); k = np.clip(1-s/6, 0, 1)[..., None]; r = .5+.5*np.sin(d/20*TAU); c = c*(1-k)+ramp(np.clip(.25+.55*r+.2*n3, 0, 1), [(0, '#4a3322'), (1, '#7d5a3a')])*k
+        k = (1-sm((d-366)/12))[..., None]*.94; c = c*(1-k)+ramp(np.clip(.5+.45*n2+.3*n3, 0, 1), [(0, '#5a5138'), (.6, '#7d7256'), (.86, '#6f7a4a'), (1, '#5f7d42')])*k   # tierra y algo de musgo entre las losas de la plaza
         m = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/15, 0, 1)[..., None]*.8; c = c*(1-m)+lin('#8f7752')*m
         for q, R, cc, w in [(ANO, 270, '#26332f', 130), (NAVE, 210, '#4a4340', 120), (GAB, 120, '#7d6548', 90)]: k = (1-sm((np.hypot(X-q[0], Y-q[1])+n2*46-R+w/2)/w))[..., None]*.92; c = c*(1-k)+lin(cc)*(1+.25*n3[..., None])*k
         return c
     suelo(cf); Q = unary_union([*[h.buffer(8) for h in M.hoyos], CAM.buffer(4), CU, Point(*ANO).buffer(215), Point(*NAVE).buffer(190), Point(*GAB).buffer(110), circle(C, C, 376, 90)]); A_ = sbox(0, 0, 3200, 3200)
-    R1, R2 = irreg(circle(C, C, 1290, 100), -95, 75, 5, 74), irreg(circle(C, C, 1235, 100), -80, 85, 6, 92); briznas(A_.intersection(R1).difference(Q), .08, ('#58a03f', '#93d057', '#478c3a')); briznas(A_.difference(R2).difference(Q), .06, ('#3f7f6a', '#7fc08a', '#7a6aa6'), (5, 13))
+    R1, R2 = irreg(circle(C, C, 1290, 100), -95, 75, 5, 74), None; R2 = R1.buffer(-46); briznas(A_.intersection(R1).difference(Q), .08, ('#58a03f', '#93d057', '#478c3a')); briznas(A_.difference(R2).difference(Q), .06, ('#3f7f6a', '#7fc08a', '#7a6aa6'), (5, 13))
     seed(9); L_ = Q.buffer(10); shapely.prepare(L_)
     for x, y in dispersa(A_.difference(Q.buffer(24)), 130, 70, 8): flores(x, y, RNG.randint(7, 15), 20, RNG.choice([['#ff8fc0', '#ffd0e4'], ['#b58cff', '#e2d2ff'], ['#7fe0ff', '#d8f7ff'], ['#ffd35c', '#fff0b8'], ['#ffffff', '#ffe9f3']]), libre=L_)
 # ---------------------------------------------------------------- piezas: copas de árboles de otro mundo y aspas del molino

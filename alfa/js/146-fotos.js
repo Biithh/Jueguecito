@@ -14,8 +14,9 @@ let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
   const D = FT_DATA[curBiome], F = FT[curBiome]; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
   for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
-  if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls();
+  if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
+function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
 function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); } }
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
@@ -50,8 +51,8 @@ function ftPoza(g, W, t, low) {
 const ftTest = document.createElement('canvas').getContext('2d');
 const ftIn2D = (g, W, x, y) => ftTest.isPointInPath(W.path, x, y);
 // ---------------------------------------------------------------- luces y copas
-function ftLights(L, glows, cx, cy) { const t = game.t; for (const [x, y, r, rgb, fl] of FT_DATA[curBiome].luz) if (cdSee(x, y, r)) { const f = 1 - fl * (0.5 + 0.5 * Math.sin(t * 9 + x * 0.13) * Math.sin(t * 5.3 + y * 0.07)); L(x, y, r * 2 * f, 0.9); if (glows) { ctx.globalAlpha = 0.24 * f; ctx.drawImage(cdSoft(rgb), x - cx - r, y - cy - r, r * 2, r * 2); } } }
-const FT_COPA = { v: ['ciudadela-piezas', s => [130 + s * 260, 130]], r: ['ciudadela-piezas', s => [130 + s * 260, 390]], n: ['ciudadela-piezas', () => [910, 390]], o: ['ciudadela-piezas', () => [910, 130]] };   // hoja y centro de cada copa (radio 100 en una celda de 256)
+function ftLights(L, glows, cx, cy) { const t = game.t; for (const [x, y, r, rgb, fl] of FT_DATA[curBiome].luz) if (cdSee(x, y, r)) { const f = 1 - fl * (0.5 + 0.5 * Math.sin(t * 9 + x * 0.13) * Math.sin(t * 5.3 + y * 0.07)); L(x, y, r * 2 * f, 0.9); if (glows) { ctx.globalAlpha = 0.19 * f; ctx.drawImage(cdSoft(rgb), x - cx - r, y - cy - r, r * 2, r * 2); } } }
+const FT_COPA = { v: ['ciudadela-piezas', s => [130 + s * 260, 130]], r: ['ciudadela-piezas', s => [130 + s * 260, 390]], n: ['nieve-piezas', s => [130 + (s % 2) * 260, 130]], o: ['ciudadela-piezas', () => [910, 130]] };   // hoja y centro de cada copa (radio 100 en una celda de 256)
 function ftPiece(g, name, sx, sy, sw, sh, x, y, k = 1, rot = 0) { const im = artGet(name); if (!im) return; const K = im.naturalWidth / 1040; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(k, k); g.drawImage(im, (sx - sw / 2) * K, (sy - sh / 2) * K, sw * K, sh * K, -sw / 2, -sh / 2, sw, sh); g.restore(); }   // hojas de piezas: 1040 px de ancho a escala 1
 function ftAir(cx, cy) {
   const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome]; g.save(); g.translate(-cx, -cy);
@@ -516,7 +517,7 @@ function cpPeli(g, t, n, [X, Y, W, H]) {
 {
   const HOJA = 'camping-piezas', CEL = i => [65 + i * 130, 65], W = (g, i, w, t, k, bob = 1, sd = 0) => ftWalker(g, HOJA, ...CEL(i), 130, w, t, k, bob, sd);   // 0-2 campistas, 3 monitora, 4 malvavisco, 5 arquera, 6 mapache, 7 pato
   const PAS = [[0, 30, [[930, 1130], [990, 1340], [1130, 1500], [1330, 1560]]], [1, 34, [[1050, 1700], [800, 1650], [660, 1640], [640, 1800], [560, 1930]]], [2, 27, [[1180, 2100], [960, 2300], [800, 2430]]], [3, 24, [[1240, 600], [1180, 620], [1420, 520], [1700, 440], [2000, 380]]], [1, 28, [[2120, 1880], [2330, 2020], [2470, 2120]]], [0, 32, [[1590, 2060], [1640, 2300], [1580, 2500]]], [2, 22, [[1610, 2980], [1600, 2880]]], [1, 25, [[1850, 1310], [1780, 1180], [1700, 1090], [1650, 1130]]]];
-  const MAP = [[[420, 700], [520, 760], [600, 850]], [[2900, 2620], [2960, 2720], [2930, 2780]], [[1000, 2800], [1100, 2860], [1090, 2940]]], PERRO = [[1180, 1000], [1060, 960], [1020, 840], [1110, 740], [1230, 700]];
+  const MAP = [[[380, 730], [450, 830], [520, 930]], [[2900, 2620], [2960, 2720], [2930, 2780]], [[1000, 2800], [1100, 2860], [1090, 2940]]], PERRO = [[1180, 1000], [1060, 960], [1020, 840], [1110, 740], [1230, 700]];
   const MAL = [[1540, 1632, 0.8], [1668, 1642, 2.5], [1662, 1758, -2.3], [642, 2494, 1.55]], CAN = [[2300, 1330, 300, 100, 0, 0.05], [2090, 800, 130, 60, 1, -0.07], [2700, 940, 130, 40, 1, 0.08]];
   const canPos = (c, t) => { const a = t * c[5] + c[0]; return [c[0] + Math.cos(a) * c[2] * 0.5, c[1] + Math.sin(a) * c[3] * 0.5, Math.atan2(Math.cos(a) * c[3] * Math.sign(c[5]), -Math.sin(a) * c[2] * Math.sign(c[5]))]; };
   const estela = (g, x, y, a, s, t) => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = '#eafffb'; g.lineWidth = 2; for (let k = 0; k < 4; k++) { const f = (t * 0.5 + k / 4) % 1; g.globalAlpha = 0.5 * (1 - f); for (const q of [-1, 1]) { g.beginPath(); g.moveTo(s * (0.7 - f * 2.2), q * s * (0.12 + f * 0.5)); g.quadraticCurveTo(s * (0.45 - f * 2.2), q * s * (0.2 + f * 0.55), s * (0.1 - f * 2.2), q * s * (0.2 + f * 0.75)); g.stroke(); } } g.restore(); g.globalAlpha = 1; };
@@ -534,6 +535,7 @@ function cpPeli(g, t, n, [X, Y, W, H]) {
       if (!low && cdSee(2300, 1000, 700)) for (let i = 0; i < 4; i++) { const c = t * 0.13 + srnd(i, 1211), f = c % 1, n = Math.floor(c) * 4 + i; if (f > 0.16) continue; const u = f / 0.16, x = 2040 + srnd(n, 1212) * 620, y = 860 + srnd(n, 1213) * 420, a = srnd(n, 1214) * TAU; if ((x - 2560) ** 2 + (y - 1150) ** 2 < 32000) continue; if (u < 0.6) { const v = u / 0.6; cdFish(g, x + Math.cos(a) * (v - 0.5) * 70, y + Math.sin(a) * (v - 0.5) * 70 - Math.sin(Math.PI * v) * 26, a, 1.1 + Math.sin(Math.PI * v) * 0.3, '#cfd9e4', '#8aa4bc', Math.sin(t * 20)); } g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.globalAlpha = 0.7 * (1 - u); g.beginPath(); g.arc(x + Math.cos(a) * 35, y + Math.sin(a) * 35, 6 + u * 34, 0, TAU); g.stroke(); g.globalAlpha = 1; }   // truchas que saltan
     },
     air(g, t, low) {
+      if (cdSee(1600, 3020, 200)) { const im = artGet('camping'), K = im ? im.naturalWidth / 3200 : 0, dn = !me.dead && Math.abs(me.x - 1600) < 170 && me.y > 2970 && me.y < 3075; this._al = (this._al === undefined ? 1 : this._al) + ((dn ? 0.45 : 1) - (this._al === undefined ? 1 : this._al)) * 0.12; g.globalAlpha = this._al; if (K) for (const [x, y, w, h] of [[1450, 2986, 302, 21], [1471, 3006, 258, 51]]) g.drawImage(im, x * K, y * K, w * K, h * K, x, y, w, h); g.globalAlpha = 1; }   // el letrero de la entrada queda por encima de quien pasa
       ftSmoke(g, 768, 745, t, '225,222,222', 0.9, 0.2); ftSmoke(g, 800, 950, t, '210,205,200', 0.5, 0.6); ftSmoke(g, 1600, 1662, t, '200,195,195', 0.9, 0.4); ftSmoke(g, 640, 2540, t, '205,200,200', 0.5, 0.1); [[513, 1190], [340, 1480], [348, 1802], [505, 2090]].forEach(([x, y], i) => ftSmoke(g, x, y, t, '222,220,224', 0.6, i * 0.23)); if (low) return;
       g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const f = (t * 0.35 + srnd(i, 1221)) % 1, a = srnd(i, 1222) * TAU; g.globalAlpha = 1 - f; const x = 1600 + Math.cos(a + f * 2) * (10 + f * 46) + f * 24, y = 1692 + Math.sin(a + f * 2) * (8 + f * 30) - f * 90; g.drawImage(cdSoft('255,170,80'), x - 5, y - 5, 10, 10); } g.restore();   // pavesas de la hoguera
       ftDrift(g, 22, 1231, 24, 20, (x, y, i) => { const f = Math.sin(t * 2.2 + i * 1.3); g.save(); g.globalAlpha = 0.9; g.translate(x, y); g.rotate(t * 0.8 + i); g.fillStyle = ['#8fbf4a', '#c8d65a', '#b98a3c'][i % 3]; g.beginPath(); g.moveTo(-5, 0); g.quadraticCurveTo(0, -3.4 * Math.abs(f) - 0.8, 5, 0); g.quadraticCurveTo(0, 3.4 * Math.abs(f) + 0.8, -5, 0); g.fill(); g.restore(); });
@@ -877,6 +879,7 @@ let shTren = () => {};
   const VEC = [[0, 30, [[1500, 1470], [1700, 1470], [1720, 1720], [1490, 1730]]], [1, 24, [[1500, 1660], [1130, 1660], [1100, 1820]]], [2, 26, [[1620, 1760], [1640, 2180], [1600, 2460]]], [3, 20, [[1130, 2110], [1340, 2110], [1360, 1900]]]];
   const GAN = [[0, 12, [[2060, 2120], [2140, 2180], [2060, 2230]]], [0, 10, [[2150, 2220], [2030, 2200], [2110, 2100]]], [1, 14, [[1930, 2160], [2010, 2170], [2150, 2140]]], [2, 9, [[1850, 1960], [1880, 2030], [1830, 2020]]], [3, 20, [[1150, 1540], [1260, 1560], [1200, 1600], [1130, 1580]]], [3, 18, [[2080, 1560], [2180, 1540], [2140, 1610]]], [4, 46, [[1700, 2080], [1880, 2420], [1720, 2600], [1500, 2420]]], [2, 9, [[1380, 1010], [1460, 1020], [1420, 960]]], [0, 11, [[2000, 2480], [2090, 2540], [1960, 2560]]]];
   FT.cubos = {
+    ini: [1600, 1770],
     bg: '#5f9e3a', solo: true,
     copa: { v: [HOJA, s => C4(s)], p: [HOJA, s => C4(3 + s)], n: cp(6), r: cp(7), a: cp(8), c: cp(9) },
     gen() { for (const [x, y, r, k] of FT_DATA.cubos.liq || []) props.push({ kind: k ? 'lavapool' : 'water', x, y, v: 0, s: r / 64 }); },

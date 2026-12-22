@@ -372,6 +372,7 @@ function drawHeldTrail(s, x, y, f) {
   const own = s.o || P, col = s.tc || HELD_W[own.c.id] || '#fff', cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1;
   const R1 = s.range * 0.9, R0 = Math.max(own.r * 1.3, s.range * 0.35), fade = Math.min(1, (1 - f) * 1.8);
   if (to - from < 0.02) return;
+  if (efTajo(ctx, x, y, R1 * 1.04, cur, to - from, s.flip > 0 ? 1 : -1, f, col === '#fff' || col === '#ffffff' ? '#a9cdf0' : col, fade)) { if (f < 0.5) glowDot(x + Math.cos(cur) * R1, y + Math.sin(cur) * R1, 10, col, 1 - f * 2); return; }
   ctx.save(); ctx.globalAlpha = fade;
   const g = ctx.createRadialGradient(x, y, R0, x, y, R1); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, col + '55'); g.addColorStop(1, col + 'cc');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R1, from, to); ctx.arc(x, y, R0, to, from, true); ctx.closePath(); ctx.fill();   // barrido del arma

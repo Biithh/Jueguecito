@@ -52,7 +52,7 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     },
     // ---------------------------------------------------------------- 2 · vikinga
     vikinga: {
-      bg: '#4a5f3a', wA: [[800, 470], [800, 540], [1010, 620], [1080, 740], [1190, 774], [1410, 774]], wB: [[600, 420], [660, 520], [540, 620], [430, 700]], wC: [[560, 1330], [690, 1250], [790, 1130], [800, 1050]],
+      bg: '#4a5f3a', copa: { n: ['nieve-piezas', v => [130 + (v % 2) * 260, 130]] }, wA: [[800, 470], [800, 540], [1010, 620], [1080, 740], [1190, 774], [1410, 774]], wB: [[600, 420], [660, 520], [540, 620], [430, 700]], wC: [[560, 1330], [690, 1250], [790, 1130], [800, 1050]],
       ground(g, t, low) {
         anda(g, t, 'vikinga', this.wA, 44); anda(g, t, 'vikinga', this.wB, 34, 0.6, 1, 9); anda(g, t, 'vikinga', this.wC, 36, 0.62, 1, 23); quieto(g, t, 'vikinga', 1040, 575, 0.6, -Math.PI / 2, 0.12); picotea(g, t, 'oveja', 930, 1180, [90, 90], 0.62, 4, 641); quieto(g, t, 'cuervo', 480, 1220, 0.5, 0.8);
         if (cdSee(1040, 536, 60) && t % 1.1 < 0.25) { const f = (t % 1.1) / 0.25; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const a = srnd(i, Math.floor(t / 1.1)) * TAU; g.globalAlpha = 1 - f; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(1040 + Math.cos(a) * f * 34, 530 + Math.sin(a) * f * 26, 1.8, 0, TAU); g.fill(); } g.restore(); }   // chispas del yunque

@@ -120,4 +120,47 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 192, 192), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 96, 96, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+// ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
+const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
+let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
+function efArma(g, n, x, y, largo, rot, alto = 1) {   // pieza de `largo` píxeles con su sombra en el suelo; false si la hoja aún no está
+  if (!artGet('fx-armas')) return false; if (efUlt) efUlt._ef3 = 1; const i = EF_ARMA[n], k = largo / 108; if (alto && OPT.fx !== 'bajo') { const s = largo * 0.42; g.save(); g.globalAlpha *= 0.34; g.translate(x + 5 * alto, y + 9 * alto); g.rotate(rot); g.scale(1, i > 6 && i !== 10 && i !== 11 && i !== 14 ? 0.9 : 0.42); g.drawImage(cdSoft('0,0,0'), -s, -s, s * 2, s * 2); g.restore(); }
+  ftPiece(g, 'fx-armas', 65 + (i % 8) * 130, 65 + (i >> 3) * 130, 130, 130, x, y, k, rot); return true;
+}
+const EF_CHORRO = { red: '#ff3d2e', ink: '#2f6bff', pink: '#ff5fb4', green: '#3fe06a', gold: '#ffc21f', purple: '#a855ff' };
+function efTira(g, im, sy, sh, W, len, H, off, y0 = 0, x0 = 0, fin = 0) {   // tira de plasma que casa consigo misma y corre a lo largo del chorro; `fin`: largo en el que se ensancha
+  const P = H * 4; for (let x = -(((off % P) + P) % P); x < len; x += P) { const a = Math.max(0, x), b = Math.min(len, x + P); if (b - a < 0.5) continue; if (a >= fin) { g.drawImage(im, (a - x) / P * W, sy, (b - a) / P * W, sh, x0 + a, y0 - H / 2, b - a + 0.4, H); continue; }
+    for (let u = a; u < b;) { const v = Math.min(b, u < fin ? u + Math.max(6, fin / 12) : b), h = u < fin ? H * (0.12 + 0.88 * u / fin) : H; g.drawImage(im, (u - x) / P * W, sy, Math.max(1, (v - u) / P * W), sh, x0 + u, y0 - h / 2, v - u + 0.4, h); u = v; } }
+}
+function efChorro(g, ox, oy, ang, len, w, al, col, fin = 0) {   // rayo continuo: halo, cuerpo de plasma teñido, corazón blanco, boca y remate
+  const T = efHoja('fx-plasma', col, 512, 256), im = artGet('fx-plasma'); if (!T || !im || !(len > 2)) return false; const low = OPT.fx === 'bajo', t = game.t, H = Math.max(7, w * 2.5 * al * (1 + 0.06 * Math.sin(t * 45))), n = im.naturalWidth, q = efHoja('fx-halo', col, 64, 64);
+  g.save(); g.translate(ox, oy); g.rotate(ang); g.lineCap = 'butt'; if (q) { g.globalAlpha = 0.5 * Math.min(1, al); g.drawImage(q, 32, 0, 1, 64, fin * 0.5, -H * 1.25, len - fin * 0.5, H * 2.5); g.drawImage(q, 32, 0, 32, 64, len, -H * 1.25, H * 0.9, H * 2.5); }
+  g.globalAlpha = Math.min(1, al * 1.1); efTira(g, T, 0, 128, 512, len, H, -t * 900, 0, 0, fin); g.globalCompositeOperation = 'lighter'; if (!low) { g.globalAlpha = 0.45 * al; efTira(g, T, 0, 128, 512, len, H * 1.32, -t * 1500 - 90, 0, 0, fin); }
+  g.globalAlpha = Math.min(1, al); efTira(g, im, n / 4, n / 4, n, len, H * 0.92, -t * 1250, 0, 0, fin); g.restore();
+  const b = Math.max(5, w * (fin ? 0.4 : 0.85)) * al; efBola(g, ox, oy, b, col, Math.min(1, al), t * 2); const X = ox + Math.cos(ang) * len, Y = oy + Math.sin(ang) * len; efBola(g, X, Y, Math.max(6, w * 1.05) * al, col, 0.9 * Math.min(1, al), -t * 3);
+  if (!low) for (let i = 0; i < 2; i++) { const u = (t * 3.2 + i * 0.5) % 1; efOnda(g, X, Y, w * (0.8 + 1.7 * u), u, col, (1 - u) * 0.8 * al, true); } g.globalAlpha = 1; return true;
+}
+function efBola(g, x, y, r, col, al = 1, rot = 0, sd = 0) {   // esfera de energía que hierve por dentro
+  const T = efHoja('fx-bola', col, 512, 256), im = artGet('fx-bola'); if (!T || !im) return false; const k = Math.floor(game.t * 15 + sd * 8) & 7, s = r * 1.3, n = im.naturalWidth / 4, q = efHoja('fx-halo', col, 64, 64), h = r * 2.7; g.save(); g.translate(x, y); if (q) { g.globalAlpha = al * 0.6; g.drawImage(q, -h, -h, h * 2, h * 2); }
+  g.rotate(rot); g.globalAlpha = al; g.drawImage(T, (k & 3) * 128, (k >> 2) * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(im, (k & 3) * n, (2 + (k >> 2)) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); return true;
+}
+function efProy(g, b, x, y, a, r, col, cola = 1) {   // bola de energía en vuelo, con cola de plasma detrás
+  const T = efHoja('fx-plasma', col, 512, 256); if (!T) return false; b._ef3 = 2; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2901);
+  if (cola && OPT.fx !== 'bajo') { const L = r * 4.2 * cola, P = r * 9, o = (((game.t * 700 + b._efk * 400) % P) + P) % P; g.save(); g.translate(x, y); g.rotate(a + Math.PI); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const u = i / 6, h = r * 2.5 * (1 - u * 0.85), sx = ((o + u * L) % P) / P * 440; g.globalAlpha = 0.85 * (1 - u) * (1 - u * 0.3); g.drawImage(T, sx, 0, 72, 128, u * L, -h / 2, L / 6 + 0.5, h); } g.restore(); }
+  return efBola(g, x, y, r, col, 1, game.t * 5 + b._efk * 6, b._efk);
+}
+const EF_ARCO = [40, 80, 120, 165, 215, 280, 350].map(v => v * Math.PI / 180);
+function efTajo(g, x, y, R, cur, barrido, dir, f, col, al = 1) {   // estela del arma: el filo va en `cur` y la cola se deshace detrás
+  const T = efHoja('fx-tajo', col, 512, 896), im = artGet('fx-tajo'); if (!T || !im) return false; let i = 0; while (i < 6 && EF_ARCO[i] < barrido * 0.88) i++; const j = f < 0.42 ? 0 : Math.min(3, 1 + Math.floor((f - 0.42) / 0.2)), s = R / 0.955, n = im.naturalWidth / 4;
+  g.save(); g.translate(x, y); g.rotate(cur); g.scale(1, dir < 0 ? -1 : 1); g.globalAlpha = al; g.drawImage(T, j * 128, i * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.95; g.drawImage(im, j * n, (i + 7) * n, n, n, -s, -s, s * 2, s * 2); if (OPT.fx !== 'bajo') { g.globalAlpha = al * 0.4; g.drawImage(T, j * 128, i * 128, 128, 128, -s * 1.03, -s * 1.03, s * 2.06, s * 2.06); } g.restore(); return true;
+}
+function efZarpa(g, x, y, r, a0, a1, w, col, al, luz = '#ffffff') {   // arañazo: media luna que se afila en las dos puntas
+  const N = 14, p = new Path2D(), q = new Path2D(); for (const [P, k] of [[p, 1], [q, 0.45]]) { for (let i = 0; i <= N; i++) { const u = i / N, a = a0 + (a1 - a0) * u, h = r + w * k * Math.sin(Math.PI * Math.pow(u, 0.8)); P[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * h, y + Math.sin(a) * h); } for (let i = N; i >= 0; i--) { const u = i / N, a = a0 + (a1 - a0) * u, h = r - w * k * 0.7 * Math.sin(Math.PI * Math.pow(u, 0.8)); P.lineTo(x + Math.cos(a) * h, y + Math.sin(a) * h); } P.closePath(); }
+  g.save(); g.lineJoin = 'round'; g.globalAlpha = al * 0.35; g.strokeStyle = col; g.lineWidth = w * 1.6; g.stroke(p); g.globalAlpha = al; g.fillStyle = col; g.fill(p); g.fillStyle = luz; g.fill(q); g.restore();
+}
+function efLuna(g, x, y, a, r, col, esp = 1, al = 1) {   // onda cortante en vuelo: filo blanco, cuerpo de color y vetas que se quedan atrás
+  if (efUlt) efUlt._ef3 = 2; const t = game.t; g.save(); g.translate(x, y); g.rotate(a); const s = 1.2, X = Math.cos(s) * r, Y = Math.sin(s) * r, G = g.createRadialGradient(0, 0, r * (0.72 - 0.3 * esp), 0, 0, r); G.addColorStop(0, col + '18'); G.addColorStop(0.5, col + '88'); G.addColorStop(0.86, col); G.addColorStop(1, '#ffffff'); const q = efHoja('fx-halo', col, 64, 64); if (q) { g.globalAlpha = al * 0.55; g.drawImage(q, r * 0.35 - r * 1.1, -r * 1.5, r * 2.2, r * 3); }
+  if (OPT.fx !== 'bajo') { g.lineCap = 'round'; g.strokeStyle = col; for (let i = 0; i < 7; i++) { const b = (i - 3) * 0.33, u = (t * 4 + srnd(i, 2911)) % 1, l = r * (0.5 + 0.9 * srnd(i, 2912)); g.globalAlpha = al * 0.6 * (1 - u); g.lineWidth = 1 + 1.6 * srnd(i, 2913); const px = Math.cos(b) * r * (0.75 - u * 0.4), py = Math.sin(b) * r; g.beginPath(); g.moveTo(px, py); g.lineTo(px - l, py * 0.94); g.stroke(); } }
+  g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(0, 0, r, -s, s); g.quadraticCurveTo(r * (1.12 - 0.42 * esp), 0, X, -Y); g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffffff'; g.globalAlpha = al * 0.9; g.lineWidth = Math.max(1.2, r * 0.07); g.beginPath(); g.arc(0, 0, r * 0.985, -s * 0.86, s * 0.86); g.stroke(); g.restore(); g.globalAlpha = 1;
+}
