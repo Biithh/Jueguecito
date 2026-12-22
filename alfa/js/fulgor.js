@@ -1116,6 +1116,11 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
            ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.14;ctx.drawImage(im,X*1.12*z,Y*1.12*z,Q*1.12*z,R*1.12*z);
            star(xx,yy,.05/w,edge,alpha*.6,angle+t*2);continue
          }
+         if(!closed&&!basic){   // trazos abiertos: un cometa de luz que recorre el camino y se apaga, no un garabato quieto
+           const cab=len*(drift*.55+.6*t),cola=min(1.1,len*.42);ctx.lineCap='round';
+           for(let k=0;k<6;k++){const l=cola*(1-k*.155);ctx.setLineDash([l,len+9]);ctx.lineDashOffset=-(cab-l);ctx.globalAlpha=alpha*(.10+.045*k);ctx.lineWidth=lw*(k<1?9:4.6-k*.62);ctx.strokeStyle=k<4?gd:gw;ctx.stroke(line)}
+           ctx.setLineDash([]);ctx.lineDashOffset=0;continue
+         }
          if(!few){ctx.globalAlpha=alpha*.10;ctx.lineWidth=lw*(basic?8:15);ctx.strokeStyle=gd;ctx.stroke(line)}
          ctx.globalAlpha=alpha*.24;ctx.lineWidth=lw*(basic?4:7);ctx.strokeStyle=gd;ctx.stroke(line);
          ctx.globalAlpha=alpha*.8;ctx.lineWidth=lw*(basic?1.7:closed?2:3);ctx.stroke(line);
