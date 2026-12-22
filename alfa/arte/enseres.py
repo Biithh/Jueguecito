@@ -156,9 +156,20 @@ def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): 
     b = [(X(u), cen(u)-math.cos(math.pi*q)*max(.6, an(u)), 9+abs(math.sin(math.pi*q))**.72*(40+30*(1-u))) for u, q in [(.05, .30), (.12, .17), (.25, .17), (.40, .17), (.50, .20), (.57, .32), (.60, .5), (.57, .68), (.50, .80), (.40, .83), (.25, .83), (.12, .83), (.05, .70), (.035, .5), (.05, .30)]]; T(b, 5.2, '#f0404a', gloss(), n=12)
     for s in (-1, 1): E(X(.665)+0, cen(.66)+s*17, 74, 19, 14, 9, '#ff3b46', gloss(), rot=s*.5, n=24)   # lazo
     E(X(.665), cen(.66), 78, 8, 8, 8, '#ffd35c', gloss(), n=20)
+def bulbo():   # cápsula voladora con forma de bulbo: gajos dorados con costillas, tres patas con zapata, ojos de buey encendidos y collar de hojas
+    for k in range(3): a = k*TAU/3+.5; T([(math.cos(a)*50, math.sin(a)*50, 40), (math.cos(a)*92, math.sin(a)*92, 34), (math.cos(a)*108, math.sin(a)*108, 6)], 5, '#6b6f7c', acero(), n=12); B(gloss(), True).add(tr(cyl(14, 7, 24, 3), math.cos(a)*108, math.sin(a)*108, 0), '#c8402c')
+    for k in range(12): a = k*TAU/12; c = '#f2a526' if k % 2 else '#fbbf45'; T([(math.cos(a)*q*82*1.0, math.sin(a)*q*82, 30+92*math.sqrt(max(0, 1-q*q))) for q in np.linspace(.12, 1, 14)], 12, c, gloss(), 23, 18)
+    B(cloth()).add(tr(lathe([(74, 24), (84, 34), (78, 60), (54, 96), (20, 112), (0, 114)], 48), 0, 0, 0), '#c8741a'); B(acero(), True).add(tr(torus(83, 5, 60, 12), 0, 0, 38), '#d8dce6')
+    for k in range(6): a = k*TAU/6+.26; x, y = math.cos(a)*64, math.sin(a)*64; B(acero(), True).add(tr(torus(9, 2.6, 26, 10), x, y, 92), '#e6e9f0'); E(x, y, 90, 8, 8, 5, '#bff4ff', glow(2.2), n=20)
+    for k in range(7): a = k*TAU/7+.1; T([(math.cos(a)*8, math.sin(a)*8, 122), (math.cos(a+.12)*26, math.sin(a+.12)*26, 134), (math.cos(a+.3)*43, math.sin(a+.3)*43, 126)], 8, '#58b83c' if k % 2 else '#7cd652', cloth(), 1.5, 12)
+    E(0, 0, 126, 13, 13, 12, '#ffd23f', gloss(), n=30)
+def helice():   # flor-hélice de cuatro pétalos rojos con buje
+    for k in range(4): a = k*TAU/4; E(math.cos(a)*62, math.sin(a)*62, 12, 46, 21, 6, '#e8372f', gloss(), rot=a+.12, n=34); T([(math.cos(a)*14, math.sin(a)*14, 17), (math.cos(a+.05)*96, math.sin(a+.05)*96, 16)], 2.4, '#ff8a6a', gloss(), .8, 8)
+    B(gloss(), True).add(tr(cyl(17, 22, 32, 6), 0, 0, 4), '#ffd23f'); E(0, 0, 26, 8, 8, 6, '#fff3b0', gloss(), n=20)
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
+    elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

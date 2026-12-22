@@ -63,6 +63,10 @@ function drawJdOnion(o, x, y) {
   const g = ctx, f = o.t / o.life, inn = rkOut(Math.min(1, o.t / 0.35)), out = f > 0.75 ? (f - 0.75) / 0.25 : 0, hgt = (1 - inn) * 160 + out * 200, al = 1 - out;
   g.save(); g.globalAlpha = 0.3 * al; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, 60 * (0.6 + inn * 0.4), 30, 0, 0, TAU); g.fill();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al * (f > 0.15 && f < 0.75 ? 1 : 0.3); g.drawImage(rkGlowSpr('253,224,71'), x - 110, y - 110, 220, 220); g.restore();   // luz que baja de la nave
+  const bu = artGet('fx-bulbo'); if (bu) {   // vista desde arriba: baja de la cámara girando, se queda flotando y vuelve a subir
+    const n = bu.naturalHeight, e = (1 - inn) + out, k = 0.62 * (1 + e * 1.1), X = x, Y = y - 74 + 3 * Math.sin(o.t * 6), s = 128 * k; g.save(); g.globalAlpha = 0.45 * al * inn; g.drawImage(cdSoft('0,0,0'), X - s * 0.9 + 22, Y - s * 0.8 + 40, s * 2, s * 1.8);
+    g.globalAlpha = al * Math.min(1, o.t / 0.12); g.translate(X, Y); g.rotate(0.5 * e + Math.sin(o.t * 2.4) * 0.08); g.drawImage(bu, 0, 0, n, n, -s, -s, s * 2, s * 2); g.translate(3, 5); for (const [v, q] of OPT.fx === 'bajo' ? [[0, 1]] : [[0, 1], [0.16, 0.45], [0.32, 0.25]]) { g.save(); g.rotate(o.t * 17 - v); g.globalAlpha *= q; g.drawImage(bu, n, 0, n, n, -s * 0.92, -s * 0.92, s * 1.84, s * 1.84); g.restore(); } g.restore(); return;
+  }
   const oy = y - 70 - hgt; g.save(); g.globalAlpha = al;
   g.strokeStyle = '#57534e'; g.lineWidth = 4; for (const s of [-1, 0, 1]) { g.beginPath(); g.moveTo(x + s * 22, oy + 18); g.lineTo(x + s * 48, oy + 62); g.stroke(); }   // patas
   const gr = g.createRadialGradient(x - 14, oy - 16, 4, x, oy, 46); gr.addColorStop(0, '#fef3c7'); gr.addColorStop(0.4, '#f59e0b'); gr.addColorStop(1, '#9a3412'); g.fillStyle = gr; g.strokeStyle = '#431407'; g.lineWidth = 3;

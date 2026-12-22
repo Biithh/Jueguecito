@@ -439,7 +439,7 @@ function glUltGround(m, x, y) {   // en el suelo: zona marcada, símbolo y sombr
   } else if (m.glHam2) {
     const T = m.t, q = Math.min(1, T / 0.6);
     g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 2; i++) { const qq = clamp((T - i * 0.12) / 0.55, 0, 1); if (qq <= 0 || qq >= 1) continue; g.globalAlpha = (1 - qq) * 0.85; g.strokeStyle = `rgb(${i ? GL_G : GL_W})`; g.lineWidth = 10 * (1 - qq) + 2; g.beginPath(); g.arc(x, y, 40 + 300 * rkOut(qq), 0, TAU); g.stroke(); }
+    for (let i = 0; i < 2; i++) { const qq = clamp((T - i * 0.12) / 0.55, 0, 1); if (qq <= 0 || qq >= 1) continue; if (efOnda(g, x, y, 40 + 300 * rkOut(qq), 0.1 + qq * 0.85, i ? '#22e07a' : '#a8ffd0', Math.min(1, (1 - qq) * 1.6), true)) continue; g.globalAlpha = (1 - qq) * 0.85; g.strokeStyle = `rgb(${i ? GL_G : GL_W})`; g.lineWidth = 10 * (1 - qq) + 2; g.beginPath(); g.arc(x, y, 40 + 300 * rkOut(qq), 0, TAU); g.stroke(); }
     g.globalAlpha = 0.35 * (1 - T / m.life); g.drawImage(rkGlowSpr(GL_G), x - 230, y - 230, 460, 460);
     const sa = Math.pow(1 - T / m.life, 2); g.globalAlpha = 0.5 * sa; g.drawImage(rkGlowSpr(GL_G), x - 120, y - 120, 240, 240); glSymbol(g, x, y, 70 * (0.85 + 0.15 * rkOut(q)), 0.45 * sa);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
