@@ -133,7 +133,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -217,4 +217,19 @@ function efPintura(g, x, y, r, col, seed, al, nace) {   // salpicón de pintura 
   for (const [i, s0, d] of [[0, 1.5, 1], [0, 1.5, 0], [1, 1.22, 0], [2, 0.92, 0]]) { const q = (k + i) % 4, s = r * s0 * z; g.save(); if (d) g.translate(2, 4); g.rotate(seed * 3 + i * 2.1); g.globalAlpha = al * (d ? 0.35 : 1); g.drawImage(d ? N : W, (q % 2) * 192, (q >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.5; for (let i = 0; i < 3; i++) { const a = -2.3 + i * 0.5, d = r * (0.34 + 0.14 * srnd(k + i, 77)); g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a + 1.57); g.drawImage(cdSoft('255,255,255'), -r * 0.16, -r * 0.05, r * 0.32, r * 0.1); g.restore(); }
   g.restore(); return true;
+}
+
+function efAgua(g, x, y, R, al, t, k = 1) {   // anillo de agua de radio R que gira: dos capas a distinta velocidad para que la corriente no se repita
+  const im = artGet('fx-agua'); if (!im) return false; const s = R / 0.76 * (1 + 0.012 * Math.sin(t * 5)); g.save(); g.translate(x, y); g.globalAlpha = al * 0.3; g.drawImage(efHoja('fx-agua', '#04141f', 512, 512), -s + 3, -s + 6, s * 2, s * 2);
+  g.save(); g.rotate(t * 2.1 * k); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); if (OPT.fx !== 'bajo') { g.rotate(2 + t * 3.4 * k); g.globalAlpha = al * 0.55; const q = s * 0.97; g.drawImage(im, -q, -q, q * 2, q * 2); } g.restore(); return true;
+}
+
+function efPiedra(g, x, y, s, seed, rot, al = 1, tinte) {   // canto rodado modelado de radio s, con su sombra
+  if (!artGet(EF_TZ)) return false; const X = [198, 271, 340, 478][Math.abs(Math.floor(seed)) & 3], k = s / 20; g.save(); g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 1.1, y - s * 0.8, s * 2.7, s * 2.6); g.globalAlpha = al; efTrozo(g, X, 320, 62, x, y, k, rot); g.restore(); return true;
+}
+
+function efAro(g, x, y, R, al, t, giro = 1) {   // aro de fuego de radio R: funde los cuatro momentos de la hoja mientras gira
+  const im = artGet('fx-aro'); if (!im) return false; const n = im.naturalWidth / 2, s = R / 0.70, f = t * 11, a = Math.floor(f) & 3, b = (a + 1) & 3, m = f % 1, low = OPT.fx === 'bajo'; g.save(); g.translate(x, y); if (giro < 0) g.scale(1, -1); g.rotate(t * 1.7);
+  const pon = (k, o, q, z) => { g.save(); g.rotate(z); g.globalAlpha = al * o; g.drawImage(im, (k & 1) * n, (k >> 1) * n, n, n, -s * q, -s * q, s * 2 * q, s * 2 * q); g.restore(); };
+  pon(a, 1, 1, 0); if (!low) { pon(b, m, 1, 0.12); g.globalCompositeOperation = 'lighter'; pon((a + 2) & 3, 0.4, 1.05, 2.3 - t * 0.6); g.globalAlpha = al * 0.22; const h = R * 1.45; g.drawImage(cdSoft('255,120,30'), -h, -h, h * 2, h * 2); } g.restore(); return true;
 }

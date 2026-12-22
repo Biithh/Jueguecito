@@ -97,6 +97,22 @@ def llama(w=128, h=160, F=12):   # lengua de fuego en bucle, base abajo en el ce
         for j, (a, b, e) in enumerate(((.0, .20, .42), (.26, .60, .75), (.58, .98, 1.0))):
             al = ss(a, b, q)*(1-ss(.72, 1.02, H*(1+.5*j)))*(1 if j else .96); L = np.clip((.74+.30*ss(.0, .5, q)-.10*hs+.06*n2) if j == 0 else 1+0*n2, 0, 1)**2.2; im = foto((L*al)[..., None]*np.ones(3), al).resize((w, h), Image.LANCZOS); hoja.paste(im, ((i % 4)*w, (i//4+j*3)*h))
     return hoja
+def agua(n=640):   # anillo de agua que gira: lomo redondeado con hebras de corriente, cresta de espuma por fuera, salpicaduras y brillos. Radio medio = 0,76 de la mitad
+    X, Y, _, _ = plano(n, .3, .5, .2); r = np.hypot(X, Y); th = np.arctan2(Y, X); C, S = np.cos(th), np.sin(th); T = lambda e, z, k=0: toma(A, C*e+k, S*e+k*.6, np.full_like(X, z)+(r-.76)*z*4)
+    tw = th+ (r-.76)*2.2; C2, S2 = np.cos(tw), np.sin(tw); H = toma(B_, C2*1.1+(r-.76)*3.2, S2*1.1+(r-.76)*3.2, np.full_like(X, .37)); G = toma(A, C2*1.7+3+(r-.76)*6, S2*1.7+1, (r-.76)*7.)
+    c = .76+.018*np.sin(th*3+1)+.012*np.sin(th*7+2); w = .105+.022*T(.8, .2)+.012*np.sin(th*5); d = (r-c)/w; fr = d+.42*T(1.6, .5, 2)*(d > 0)+.20*H*np.abs(d); al = 1-ss(.80, 1.0, np.abs(fr)); h = np.sqrt(np.clip(1-np.clip(np.abs(fr), 0, 1)**2, 0, 1))*(1+.10*H)+.10*G*al
+    rg = np.random.default_rng(9)
+    for k in range(120): an = rg.uniform(0, 6.283); rr = .76+rg.choice([-1, 1, 1])*rg.uniform(.11, .20); q = rg.uniform(.004, .012); D = np.hypot(X-np.cos(an)*rr, Y-np.sin(an)*rr)/q; m = D < 1; h = np.where(m, np.sqrt(np.clip(1-D*D, 0, 1))*.5, h); al = np.maximum(al, (1-ss(.75, 1, D))*.95)
+    gy, gx = np.gradient(h, 2/n); q = np.sqrt(1+(gx*gx+gy*gy)*.012); lz = np.clip(((gx+gy)*.055+.70)/q, 0, 1.25); base = np.interp(lz, [.1, .45, .75, 1.0, 1.2], [0, 1, 2, 3, 4]); pal = [lin(c_) for c_ in ('#04395e', '#0b6fae', '#27a5e0', '#86dcfb', '#ffffff')]; col = np.stack([np.interp(base, range(5), [p_[k] for p_ in pal]) for k in range(3)], -1)
+    esp = np.clip(ss(.30, .95, fr)*ss(-.35, .55, H+.55*T(2.2, .8, 5)), 0, 1)*.95+ss(.62, .95, G)*.35*al+ss(1.02, 1.16, lz)*.8; esp = np.clip(esp, 0, 1)[..., None]; col = col*(1-esp)+lin('#f4fcff')*esp
+    a_ = al*np.clip(.72+.28*np.abs(fr)+esp[..., 0]*.3, 0, 1); return foto(col*a_[..., None], a_).resize((512, 512), Image.LANCZOS)
+def aro(n=560, F=4):   # aro de fuego: base encendida y lenguas peinadas hacia fuera y en el sentido del giro (cuatro momentos, 2×2). Radio de la base = 0,68 de la mitad
+    hoja = Image.new('RGBA', (768, 768)); X, Y, _, _ = plano(n, .3, .5, .2); r = np.hypot(X, Y); th = np.arctan2(Y, X)
+    for i in range(F):
+        z = i*.23; u = (r-.68)/.27; tw = th-np.clip(u, -.4, 1.2)*.42+z*.35; C, S = np.cos(tw), np.sin(tw); N1 = toma(A, C*1.25+3, S*1.25+u*.10, np.full_like(X, z)); N2 = toma(B_, C*2.1+1, S*2.1, u*.55-z*2); N3 = toma(B_, C*4.2+2, S*4.2+5, u*.9-z*3)
+        alto = np.clip(.56+.30*N1+.10*N2, .16, 1.0); q = np.where(u > 0, u/alto, -u/.30); den = 1-q+.34*N2*np.clip(q, 0, 1)+.20*N3*np.clip(q*1.3, 0, 1); den = np.clip(den, 0, 1.2)*(1-ss(.93, .995, r)); T = np.clip(den*(.92+.14*N3), 0, 1.1)
+        al = ss(.05, .42, den); col = calor(np.clip(.16+.86*T**1.05, 0, 1)); hoja.paste(foto(col*al[..., None], al*np.clip(.35+T, 0, 1)).resize((384, 384), Image.LANCZOS), ((i % 2)*384, (i//2)*384))
+    return hoja
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

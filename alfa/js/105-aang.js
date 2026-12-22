@@ -24,6 +24,7 @@ function aaRockPath(g, x, y, s, seed, rot) {   // roca irregular de 7 lados
   g.closePath();
 }
 function aaRock(g, x, y, s, seed, rot, al) {   // roca con volumen: sombra, cara y brillo arriba a la izquierda
+  if (efPiedra(g, x, y, s, seed, rot, al)) return;
   g.globalAlpha = 0.35 * al; g.fillStyle = '#000'; aaRockPath(g, x + s * 0.35, y + s * 0.45, s, seed, rot); g.fill();
   g.globalAlpha = al; g.fillStyle = '#8a6a43'; aaRockPath(g, x, y, s, seed, rot); g.fill(); g.strokeStyle = '#3b2a17'; g.lineWidth = 1.3; g.stroke();
   g.fillStyle = '#b08a5a'; aaRockPath(g, x - s * 0.18, y - s * 0.2, s * 0.6, seed + 3, rot); g.fill();
@@ -267,10 +268,10 @@ function aaAir(Q, cx, cy) {
   const age = m.L - m.t, inn = rkOut(Math.min(1, age / 0.5)), out = m.t > 0 ? 1 : Math.max(0, (m.t + 0.8) / 0.8), k = inn * out, R = aaUltR(Q);
   g.save(); g.lineCap = 'round';
   // aro de fuego en el borde (donde golpea)
-  g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 26; i++) {
-    const a = i / 26 * TAU + t * 1.6, fx = x + Math.cos(a) * R * inn, fy = y + Math.sin(a) * R * inn, fl = 0.5 + 0.5 * Math.sin(t * 25 + i * 1.7);
-    g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'fuego', fx, fy, 46 + 9 * fl, a + 0.75, t + i * 0.37, 0.9 * k, i % 2); g.globalCompositeOperation = 'lighter'; if (ok) continue;
+  const aro = efAro(g, x, y, R * inn, k, t); g.globalCompositeOperation = 'lighter';
+  if (!aro) for (let i = 0; i < 34; i++) {
+    const a = i / 34 * TAU + t * 1.6, fx = x + Math.cos(a) * R * inn, fy = y + Math.sin(a) * R * inn, fl = 0.5 + 0.5 * Math.sin(t * 25 + i * 1.7);
+    g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'fuego', fx, fy, 74 + 16 * fl * (1 + i % 3 * 0.3), a - 1.05 + 0.3 * (i % 2), t + i * 0.37, 0.9 * k, i % 2); g.globalCompositeOperation = 'lighter'; if (ok) continue;
     g.globalAlpha = 0.75 * k; g.fillStyle = '#ea580c'; aaFlame(g, fx, fy, 7, a + 0.6, fl); g.fill();
     g.globalAlpha = 0.85 * k; g.fillStyle = '#fde047'; aaFlame(g, fx, fy, 3.4, a + 0.6, fl); g.fill();
   }
@@ -280,14 +281,14 @@ function aaAir(Q, cx, cy) {
   g.globalAlpha = 1;
   // anillo de agua que ondula, con espuma
   g.globalCompositeOperation = 'lighter';
-  const WR = R * 0.5 * inn;
-  for (let pass = 0; pass < 2; pass++) {
+  const WR = R * 0.5 * inn; g.globalCompositeOperation = 'source-over'; const agua = efAgua(g, x, y, WR, 0.95 * k, t); g.globalCompositeOperation = 'lighter';
+  if (!agua) for (let pass = 0; pass < 2; pass++) {
     g.beginPath();
     for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, rr = WR + Math.sin(a * 6 + t * 7) * 2.2 + Math.sin(a * 2 - t * 3) * 1.5; const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); }
     g.globalAlpha = (pass ? 0.9 : 0.5) * k; g.strokeStyle = pass ? '#7dd3fc' : '#0369a1'; g.lineWidth = pass ? 3 : 14; g.stroke();
   }
   g.globalAlpha = 0.9 * k; g.fillStyle = '#ffffff';
-  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * 2.2; g.beginPath(); g.arc(x + Math.cos(a) * WR, y + Math.sin(a) * WR, 1.8, 0, TAU); g.fill(); }
+  if (!agua) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * 2.2; g.beginPath(); g.arc(x + Math.cos(a) * WR, y + Math.sin(a) * WR, 1.8, 0, TAU); g.fill(); }
   // esfera de aire alrededor de Aang
   g.globalAlpha = 0.16 * k; g.drawImage(rkGlowSpr('226,240,255'), x - 46, y - 46, 92, 92);
   g.strokeStyle = '#ffffff';
@@ -314,13 +315,13 @@ aiReg('aa', {
       for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2.5; g.globalAlpha = 0.85 * (1 - f) * LO; g.lineWidth = 6 * (1 - f) + 1.5; g.beginPath(); g.arc(x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, R * 0.22, a + 1, a + 3.6); g.stroke(); }
       g.globalAlpha = 0.25 * (1 - f) * LO; g.lineWidth = 16 * (1 - f); g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
     } else if (k === 'aawave') {   // ola de agua: anillo grueso con cresta blanca
-      const p = rkOut(f), R = o.R * p; g.lineCap = 'round';
+      const p = rkOut(f), R = o.R * p; g.lineCap = 'round'; if (R < 4 || efAgua(g, x, y, R, Math.min(1, (1 - f) * 1.8) * LO, game.t, 1.4)) return;
       g.globalAlpha = 0.55 * (1 - f) * LO; g.strokeStyle = '#0369a1'; g.lineWidth = 18 * (1 - f) + 4; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f) * LO; g.strokeStyle = '#38bdf8'; g.lineWidth = 8 * (1 - f) + 2; g.stroke();
       g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath();
       for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, rr = R + 6 + Math.sin(a * 9 + f * 10) * 3; const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
     } else if (k === 'aafring') {   // aro de fuego que se abre
-      const p = rkOut(f), R = o.R * p; g.globalCompositeOperation = 'lighter';
+      const p = rkOut(f), R = o.R * p; if (R < 4 || efAro(g, x, y, R, Math.min(1, (1 - f) * 1.8) * LO, game.t)) return; g.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + f, fl = 0.5 + 0.5 * Math.sin(game.t * 30 + i); g.globalCompositeOperation = 'source-over'; const ok = efLengua(g, 'fuego', x + Math.cos(a) * R, y + Math.sin(a) * R, 54 * (1 - f * 0.4), a, game.t + i * 0.37, (1 - f) * LO, i % 2); g.globalCompositeOperation = 'lighter'; if (ok) continue; g.globalAlpha = 0.85 * (1 - f) * LO; g.fillStyle = '#ea580c'; aaFlame(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 7 * (1 - f * 0.5), a, fl); g.fill(); g.fillStyle = '#fde047'; aaFlame(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 3.4 * (1 - f * 0.5), a, fl); g.fill(); }
     } else if (k === 'aaheal') {   // cruz de curación que sube
       if (o.t < (o.d || 0)) return; const ff = Math.min(1, (o.t - (o.d || 0)) / o.life * 1.2), yy = y - rkOut(ff) * 26;
