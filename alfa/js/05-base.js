@@ -1,20 +1,20 @@
 'use strict';
 // =============================================================== la base (lobby): zonas para elegir personaje, probarlo, elegir mapa, invitar y jugar
-const ARENA = { x: 1690, y: 505, w: 590, h: 590 }, AR_DX = ARENA.x - 990, AR_DY = ARENA.y - 290;   // zona de pruebas: a la derecha de la base, abierta por la izquierda (mira al centro)
+const ARENA = { x: 1960, y: 560, w: 590, h: 590 }, AR_DX = ARENA.x - 990, AR_DY = ARENA.y - 290;   // zona de pruebas: a la derecha de la base, abierta por la izquierda (mira al centro)
 const LOBBY = {
-  start: { x: 800, y: 230, name: '¡A la batalla!', col: '#f97316' },
-  chars: { x: 330, y: 480, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
-  train: { x: 1985, y: 775, name: 'Zona de pruebas', col: '#4ade80' },
-  ult: { x: 2190, y: 1030, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
-  maps: { x: 330, y: 1150, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
-  net: { x: 1200, y: 420, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
-  chamber: { x: 1410, y: 400 },   // cápsula del teletransportador (se entra por la puerta)
-  opts: { x: 800, y: 1420, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
-  ach: { x: 500, y: 1420, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
-  perks: { x: 1810, y: 1015, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
-  syn: { x: 180, y: 820, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
-  gacha: { x: 1240, y: 1250, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
-  hielo: { x: 1720, y: 1360, name: 'Reino Helado', col: '#7dd3fc', e: 'derretir el Reino Helado' },   // modo incremental (130-deshielo.js)
+  start: { x: 1040, y: 232, name: '¡A la batalla!', col: '#f97316' },
+  chars: { x: 300, y: 312, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
+  train: { x: 2255, y: 830, name: 'Zona de pruebas', col: '#4ade80' },
+  ult: { x: 2460, y: 1075, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
+  maps: { x: 228, y: 860, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
+  net: { x: 1500, y: 300, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
+  chamber: { x: 1700, y: 300 },   // cápsula del teletransportador (se entra por la puerta)
+  opts: { x: 660, y: 1478, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
+  ach: { x: 1040, y: 1470, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
+  perks: { x: 2070, y: 1065, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
+  syn: { x: 300, y: 1400, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
+  gacha: { x: 1470, y: 1440, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
+  hielo: { x: 2170, y: 1430, name: 'Reino Helado', col: '#7dd3fc', e: 'derretir el Reino Helado' },   // modo incremental (130-deshielo.js)
 };
 let lobbyPanel = null, lobbyAnim = null;
 function spawnDummies() {
@@ -25,7 +25,7 @@ function spawnDummies() {
   allies = allies.filter(a => !a.dummyAlly);
   for (const [x0, y0] of [[1230, 740], [1370, 740]]) { const x = x0 + AR_DX, y = y0 + AR_DY; allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null }); }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 75 * 75) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
@@ -166,7 +166,7 @@ function lobbyUpdate(dt) {
       me.x = M.x; me.y = M.y; game.flash = Math.max(game.flash, A.t * 0.8);
       if (Math.random() < 0.8) particles.push({ x: M.x + rand(-30, 30), y: M.y + rand(-50, 50), vx: 0, vy: -rand(100, 300), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#e9d5ff' : '#c084fc', size: 5 });
       if (A.t > 0.7) { lobbyAnim = null; game.flash = 1; guestJoin(lastCharIdx); net.waitMsg = 'Entrando en la base de tu amigo…'; return; }
-    } else if (A.phase === 'fail') { if (A.t > 0.6) { me.y = M.y + 120; lobbyAnim = null; } }
+    } else if (A.phase === 'fail') { if (A.t > 0.6) { me.y = M.y + 74; lobbyAnim = null; } }
     else if (A.phase === 'arrive') { if (A.t > 0.6) lobbyAnim = null; }
   }
   // portal de batalla: el anfitrión (o tú jugando solo) entra y empieza la partida en el mapa elegido
@@ -180,48 +180,25 @@ function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   if (A.phase === 'fail') return Math.max(0, 1 - A.t / 0.4);
   return 0;
 }
-function drawLobbyFloor(cx, cy) {   // lo que se mueve en el suelo de la base; lo fijo va pre-dibujado en cdFloor (134-ciudadela.js)
-  ctx.save(); ctx.translate(-cx, -cy);
-  cdGround(); lbRoads();
-  { const S = LOBBY.start; ctx.fillStyle = '#ffe9c9'; for (let k = 0; k < 4; k++) { const f = (game.t * 0.3 + k / 4) % 1, y = 545 - f * (545 - S.y - 145); ctx.globalAlpha = 0.9 * Math.sin(f * Math.PI); ctx.beginPath(); ctx.moveTo(800, y - 14); ctx.lineTo(818, y + 8); ctx.lineTo(800, y + 1); ctx.lineTo(782, y + 8); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; }   // flechas hacia el portal
-  cdHubFx();
-  for (const k in CD_R) lbPad(LOBBY[k], CD_R[k], k);
-  ctx.restore();
-}
-function drawArenaSand() {   // arena de pruebas (se dibuja una vez dentro de cdFloor)
-  // arena de pruebas: todo el suelo de arena rastrillada
-  ctx.save(); ctx.translate(AR_DX, AR_DY);
-  { const ax = 990, ay = 290 + 18, aw = 590 - 18, ah = 590 - 36;
-    const sg = ctx.createLinearGradient(0, ay, 0, ay + ah); sg.addColorStop(0, '#e0b45e'); sg.addColorStop(1, '#c99a45'); ctx.fillStyle = sg; ctx.fillRect(ax, ay, aw, ah);
-    ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
-    let sd = 99; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 700; i++) { ctx.fillStyle = rn() < 0.5 ? 'rgba(120,80,30,.22)' : 'rgba(255,240,200,.25)'; ctx.fillRect(ax + rn() * aw, ay + rn() * ah, 2, 2); }
-    ctx.strokeStyle = 'rgba(140,95,40,.25)'; ctx.lineWidth = 2; for (let k = 0; k < 18; k++) { ctx.beginPath(); ctx.arc(1285, 390, 80 + k * 34, 0.1, Math.PI - 0.1); ctx.stroke(); }
-    // carriles de tiro de los muñecos que disparan y zona de aliados
-    ctx.fillStyle = 'rgba(239,68,68,.10)'; ctx.fillRect(ax, 524, aw, 32); ctx.fillRect(ax, 614, aw, 32); ctx.strokeStyle = 'rgba(185,28,28,.35)'; ctx.setLineDash([14, 10]); ctx.strokeRect(ax, 524, aw, 32); ctx.strokeRect(ax, 614, aw, 32); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(59,130,246,.12)'; rrect(1160, 690, 280, 100, 16); ctx.fill(); ctx.strokeStyle = 'rgba(37,99,235,.4)'; ctx.stroke();
-    ctx.fillStyle = 'rgba(90,60,20,.55)'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('MUÑECOS QUIETOS', 1285, 335); ctx.fillText('LÍNEAS DE TIRO (te disparan)', 1285, 598); ctx.fillText('ALIADOS PARA CURAR', 1300, 808);   // marcas del rastrillo
-    for (let i = 0; i < 9; i++) { const x = ax + rn() * aw, y = ay + 120 + rn() * (ah - 140); ctx.fillStyle = 'rgba(110,70,25,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 5, 3, rn() * 3, 0, TAU); ctx.fill(); }   // huellas
-    ctx.restore();
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); }
-  ctx.restore();
-}
+function drawLobbyFloor(cx, cy) { ctx.save(); ctx.translate(-cx, -cy); cdGround(); ctx.restore(); ctx.globalAlpha = 1; }   // lo que se mueve en el suelo de la base; el decorado es una foto (134-ciudadela.js)
 const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡', 'Reino Helado': '❄' };
-function stationLabel(x, y, text, col, sub) {   // placa oscura con icono, nombre y para qué sirve
-  const ic = ST_ICON[text] || ''; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.font = 'bold 17px Segoe UI, sans-serif'; const w1 = ctx.measureText((ic ? ic + '  ' : '') + text).width; ctx.font = 'bold 12px Segoe UI, sans-serif'; const w2 = sub ? ctx.measureText(sub).width : 0;
-  const w = Math.max(w1, w2) + 26, h = sub ? 46 : 30, bx = x - w / 2, by = y - 21;
-  ctx.fillStyle = 'rgba(10,14,20,.86)'; rrect(bx, by, w, h, 10); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = 'rgba(10,14,20,.86)'; ctx.beginPath(); ctx.moveTo(x - 8, by + h - 1); ctx.lineTo(x, by + h + 9); ctx.lineTo(x + 8, by + h - 1); ctx.fill();
-  ctx.font = 'bold 17px "Segoe UI Emoji", Segoe UI, sans-serif'; ctx.fillStyle = col; ctx.fillText((ic ? ic + '  ' : '') + text, x, y);
-  if (sub) { ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.fillText(sub, x, y + 17); }
+function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y discreta; al acercarte crece y cuenta para qué sirve
+  const g = ctx, ic = ST_ICON[text] || '✦', d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 0, n0 = clamp((300 - d) / 80, 0, 1), n = n0 * n0 * (3 - 2 * n0), fs = 13 + 3.5 * n, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif'; g.save(); g.textBaseline = 'middle';
+  g.font = 'bold ' + fs + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0, r = 11 + 4 * n, tx = r * 2 + 8, w = tx + Math.max(w1, w2 * n) + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4;
+  g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = 0.82 + 0.16 * n; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
+  g.globalAlpha = 0.5 + 0.5 * n; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = 1;
+  const cy = by + h / 2; g.fillStyle = shade(col, -0.45); g.beginPath(); g.arc(bx + r, cy, r - 3, 0, TAU); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = 'bold ' + (10.5 + 3 * n) + F; g.fillText(ic, bx + r, cy + 1);
+  g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.font = 'bold ' + fs + F; g.fillText(text, bx + tx, cy + 1 - (sub ? 8 * n : 0)); if (sub && n > 0.4) { g.globalAlpha = (n - 0.4) / 0.6; g.fillStyle = '#c9c0e2'; g.font = '600 12' + F; g.fillText(sub, bx + tx, cy + 10); }
+  g.restore();
 }
 // ---------- guía de la base: chapas en el borde de la pantalla que señalan cada sitio, aviso de «pulsa E» y tutorial
 const GUIDE = [['start', '⚔ Batalla'], ['chars', '👤 Personajes'], ['maps', '🗺 Mapas'], ['train', '🎯 Pruebas'], ['net', '🖥 Amigos']];
+const EDGE_CH = []; let EDGE_T = -1;
 function edgeChip(wx, wy, label, col, big) {
   const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 165 : 90; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
-  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), px = cx2 + Math.cos(a) * k, py = Math.max(top, cy2 + Math.sin(a) * k);
+  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py = Math.max(top, cy2 + Math.sin(a) * k); let px = kx;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20, h = big ? 30 : 24; ctx.textAlign = 'center';
+  if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); }   // si dos señales caen en el mismo sitio, se ponen en fila
   ctx.fillStyle = big ? col : 'rgba(10,14,20,.82)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = big ? '#0b0e12' : col; ctx.fillText(label, px, py + (big ? 5 : 4));
   const ax = px + Math.cos(a) * (w / 2 + 12), ay = py + Math.sin(a) * (h / 2 + 12); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ax + Math.cos(a) * 9, ay + Math.sin(a) * 9); ctx.lineTo(ax + Math.cos(a + 2.4) * 8, ay + Math.sin(a + 2.4) * 8); ctx.lineTo(ax + Math.cos(a - 2.4) * 8, ay + Math.sin(a - 2.4) * 8); ctx.fill();
@@ -262,92 +239,21 @@ function drawLobbyGuide() {
   }
   ctx.textAlign = 'left';
 }
-function drawLobby(cx, cy) {
-  const t = game.t;
-  // portal de batalla
-  { const S = LOBBY.start, x = S.x - cx, y = S.y - cy, mapName = state === 'netguest' ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name;
-    cdPortal(x, y, lbNear('start'));
-    cdLabel(x, y - 152, S.name, S.col, mapName ? (state !== 'netguest' && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (state !== 'netguest' && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (state === 'netguest' ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
-  }
-  // vestuario: holograma del personaje
-  { const S = LOBBY.chars, x = S.x - cx, y = S.y - cy;
-    cdVest(x, y);
-    cdLabel(x, y - 140, S.name, S.col, 'Cambia de personaje'); }
-  // arena de pruebas: entradas rojas, estandarte y el pedestal que da la ulti
-  { const S = LOBBY.train;
-    { const U = LOBBY.ult, x = U.x - cx, y = U.y - cy, full = me && me.ult >= 1;   // pedestal de la ulti
-      cdPedestal(x, y, full);
-      cdLabel(x, y - 72, 'Da ulti', '#d8b4fe', full ? 'Ya la tienes: pulsa Q' : ''); }
-    cdLabel(S.x - cx, ARENA.y - 26 - cy, S.name, S.col, 'Muñecos, disparos y aliados para probar'); }
-  // mesa de mapas: globo holográfico
-  { const S = LOBBY.maps, x = S.x - cx, y = S.y - cy;
-    cdMapa(x, y);
-    const mn = state === 'netguest' ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name;
-    cdLabel(x, y - 122, S.name, S.col, mn); }
-  // teletransportador: ordenador conectado con cables a la cápsula
-  { const S = LOBBY.net, C = LOBBY.chamber, px = S.x - cx, py = S.y - cy, x = C.x - cx, y = C.y - cy, df = doorFrac(), busy = lobbyAnim && (lobbyAnim.phase === 'wait' || lobbyAnim.phase === 'tp');
-    // sombra de los dos aparatos
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(px + 4, py + 58, 46, 12, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 6, y + 104, 96, 18, 0, 0, TAU); ctx.fill();
-    // cables (con una luz que viaja cuando está conectando)
-    const cab = [[-30, 0], [0, 6], [26, 10]];
-    for (const [dy0, dy1] of cab) {
-      const x0 = px + 34, y0 = py + dy0 * 0.5, x1 = x - 86, y1 = y + dy1 + dy0 * 0.4;
-      ctx.strokeStyle = '#111827'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + 40, y0 + 40, x1 - 40, y1 + 40, x1, y1); ctx.stroke();
-      ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = 3; ctx.stroke();
-      if (busy || (net.role === 'host' && net.code)) { const f = (t * (busy ? 1.6 : 0.5) + dy0 * 0.01 + 1) % 1, it = 1 - f, bx = it ** 3 * x0 + 3 * it * it * f * (x0 + 40) + 3 * it * f * f * (x1 - 40) + f ** 3 * x1, by = it ** 3 * y0 + 3 * it * it * f * (y0 + 40) + 3 * it * f * f * (y1 + 40) + f ** 3 * y1; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(216,180,254,.9)'; circle(bx, by, 4); ctx.fill(); ctx.restore(); }
-    }
-    // ordenador: torre con pantalla y teclado
-    const tg = ctx.createLinearGradient(px - 36, 0, px + 36, 0); tg.addColorStop(0, '#374151'); tg.addColorStop(1, '#1f2937');
-    ctx.fillStyle = tg; ctx.fillRect(px - 34, py - 62, 68, 112); ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 2.5; ctx.strokeRect(px - 34, py - 62, 68, 112);
-    ctx.fillStyle = '#0b1020'; ctx.fillRect(px - 27, py - 55, 54, 50); ctx.strokeStyle = '#6d28d9'; ctx.lineWidth = 1.5; ctx.strokeRect(px - 27, py - 55, 54, 50);
-    ctx.fillStyle = '#a78bfa'; for (let k = 0; k < 7; k++) { if (Math.sin(t * 3 + k * 1.7) > -0.2) ctx.fillRect(px - 22 + (k * 13) % 44, py - 50 + (k * 7) % 22, 3, 3); }   // lucecitas
-    ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const scr = busy ? 'CONECTANDO' : net.role === 'host' && net.code ? net.code : state === 'netguest' ? 'EN LÍNEA' : 'LISTO';
-    ctx.fillText(scr, px, py - 18);
-    ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.moveTo(px - 26, py + 40); ctx.lineTo(px + 26, py + 40); ctx.lineTo(px + 30, py + 18); ctx.lineTo(px - 22, py + 14); ctx.closePath(); ctx.fill();   // teclado
-    ctx.fillStyle = '#4b5563'; for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 7; c2++) ctx.fillRect(px - 20 + c2 * 6.5 + r * 1.5, py + 18 + r * 7, 4.5, 4);
-    ctx.fillStyle = net.role === 'host' && net.code ? '#4ade80' : busy ? '#facc15' : '#ef4444'; circle(px + 26, py - 2, 2.5); ctx.fill();
-    // cápsula: carcasa redondeada con la puerta en medio
-    const W2 = 172, H2 = 200, x0 = x - 86, y0 = y - 100;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(192,132,252,${0.12 + 0.08 * Math.sin(t * 4) + (busy ? 0.15 : 0)})`; ctx.beginPath(); ctx.ellipse(x, y, 130, 140, 0, 0, TAU); ctx.fill(); ctx.restore();
-    ctx.beginPath(); ctx.moveTo(x0, y0 + 20); ctx.quadraticCurveTo(x0, y0, x0 + 20, y0); ctx.lineTo(x0 + W2 - 70, y0); ctx.quadraticCurveTo(x0 + W2, y0, x0 + W2, y0 + 70); ctx.lineTo(x0 + W2, y0 + H2 - 60); ctx.quadraticCurveTo(x0 + W2, y0 + H2, x0 + W2 - 70, y0 + H2); ctx.lineTo(x0 + 20, y0 + H2); ctx.quadraticCurveTo(x0, y0 + H2, x0, y0 + H2 - 20); ctx.closePath();
-    const cg = ctx.createLinearGradient(x0, 0, x0 + W2, 0); cg.addColorStop(0, '#4b5563'); cg.addColorStop(0.5, '#9ca3af'); cg.addColorStop(1, '#374151');
-    ctx.fillStyle = cg; ctx.fill(); ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.strokeStyle = 'rgba(31,41,55,.5)'; ctx.lineWidth = 1.5; for (const yy of [y0 + 26, y0 + H2 - 26]) { ctx.beginPath(); ctx.moveTo(x0 + 10, yy); ctx.lineTo(x0 + W2 - 22, yy); ctx.stroke(); }
-    for (let k = 0; k < 5; k++) { ctx.fillStyle = Math.sin(t * 5 + k) > 0 ? '#c084fc' : '#4c1d95'; circle(x0 + 26 + k * 24, y0 + 13, 3.5); ctx.fill(); }
-    // hueco de la puerta
-    const dx0 = x - 36, dy0 = y - 64, dw = 72, dh = 128;
-    ctx.fillStyle = '#0f0a1f'; ctx.fillRect(dx0, dy0, dw, dh);
-    ctx.save(); ctx.beginPath(); ctx.rect(dx0, dy0, dw, dh); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 4; k++) { const f = (t * 0.6 + k / 4) % 1; ctx.strokeStyle = `rgba(216,180,254,${0.55 * (1 - f)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, dw * 0.5 * f, dh * 0.5 * f, 0, 0, TAU); ctx.stroke(); }
-    ctx.restore();
-    if (df > 0) {   // la puerta se cierra deslizándose desde los dos lados
-      const half = dw / 2 * Math.min(1, df);
-      for (const side of [0, 1]) { const xx = side ? dx0 + dw - half : dx0; const pg = ctx.createLinearGradient(xx, 0, xx + half, 0); pg.addColorStop(0, '#6d28d9'); pg.addColorStop(1, '#4c1d95'); ctx.fillStyle = pg; ctx.fillRect(xx, dy0, half, dh); ctx.fillStyle = 'rgba(233,213,255,.35)'; ctx.fillRect(side ? xx : xx + half - 3, dy0, 3, dh); }
-    }
-    ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 3; ctx.strokeRect(dx0, dy0, dw, dh);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(dx0 - 6, dy0 + dh, dw + 12, 8);   // escalón
-    cdLabel((px + x) / 2, y0 - 22, 'Teletransportador', S.col, state === 'netguest' ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base'); }
-  // ajustes
-  { const S = LOBBY.opts, x = S.x - cx, y = S.y - cy; cdAjustes(x, y, lbNear('opts'));
-    cdLabel(x, y - 112, S.name, S.col, ''); }
-  { const S = LOBBY.ach, x = S.x - cx, y = S.y - cy, n = achCount();   // vitrina: mueble de madera con trofeos que se van llenando
-    cdVitrina(x, y, n / ACH.length);
-    cdLabel(x, y - 126, S.name, S.col, `${n}/${ACH.length} logros`); }
-  { const S = LOBBY.gacha, x = S.x - cx, y = S.y - cy;   // la máquina del gachapón
-    drawGachaMachine(x, y - 30, 0.85, Math.sin(t * 1.5) * 0.3, 0, t); cdLabel(x, y - 145, S.name, S.col, `Consigue personajes · 💎 ${getFrags()}`); }
-  { const S = LOBBY.hielo, x = S.x - cx, y = S.y - cy;   // Reino Helado: bloque de hielo con el castillo dentro y la cerilla (130-deshielo.js)
-    if (x > -200 && y > -200 && x < VW + 200 && y < VH + 200) { const p = dhStationDraw(x, y, t); cdLabel(x, y - 112, S.name, S.col, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje'); } }
-  { const S = LOBBY.syn, x = S.x - cx, y = S.y - cy;   // tablón de sinergias: un corcho con fotos unidas por hilos
-    cdTablon(x, y);
-    cdLabel(x, y - 92, S.name, S.col, 'Qué personajes combinan'); }
-  { const S = LOBBY.perks, x = S.x - cx, y = S.y - cy;   // banco de mejoras: una mesa con cartas brillantes
-    cdBanco(x, y);
-    cdLabel(x, y - 78, S.name, S.col, 'Prueba las mejoras'); }
+function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y su placa
+  const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col) => cdLabel(L[k].x - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
+  const mapName = guest ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name, full = me && me.ult >= 1, nAch = achCount();
+  ctx.save(); ctx.translate(-cx, -cy);
+  cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y, nAch / ACH.length);
+  cdGacha(L.gacha.x, L.gacha.y, lbNear('gacha')); cdTele(A && (A.phase === 'wait' || A.phase === 'tp'), doorFrac()); cdPedestal(L.ult.x, L.ult.y, full); cdBanco(L.perks.x, L.perks.y);
+  ctx.restore(); ctx.globalAlpha = 1;
+  lab('start', -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
+  lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
+  cdLabel(1600 - cx, 196 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
+  lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', -60, 'Prueba las mejoras');
+  lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · 💎 ${getFrags()}`); lab('syn', -88, 'Qué personajes combinan');
+  const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)
-  if (me && !lobbyAnim && !lobbyPanel) {
-    if (state === 'netguest' && d2(me.x, me.y, LOBBY.start.x, LOBBY.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }
-  }
+  if (me && !A && !lobbyPanel && guest && d2(me.x, me.y, L.start.x, L.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }
 }
 // muñeco de pruebas: poste de madera con una diana de paja, vida y daño por segundo
 function drawDummy(e, x, y) {
@@ -743,8 +649,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !ne
 
 // =============================================================== utilidades de juego
 function updateCam(dt) {
-  const tx = VW >= WORLD.w ? (WORLD.w - VW) / 2 : clamp(P.x - VW / 2, 0, WORLD.w - VW);
-  const ty = VH >= WORLD.h ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, 0, WORLD.h - VH);
+  const mg = curBiome === 'base' ? 170 : 0;   // en la base la cámara asoma por encima de la muralla: se ve el mar de nubes
+  const tx = VW >= WORLD.w + mg * 2 ? (WORLD.w - VW) / 2 : clamp(P.x - VW / 2, -mg, WORLD.w + mg - VW);
+  const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, -mg, WORLD.h + mg - VH);
   if (!dt) { cam.x = tx; cam.y = ty; return; }
   const k = 1 - Math.exp(-dt * 12);      // la cámara sigue al jugador con suavidad
   const lean = curBiome === 'barco' && game ? (game.tilt || 0) * 130 : 0;   // con el barco inclinado, la cámara cae hacia ese lado

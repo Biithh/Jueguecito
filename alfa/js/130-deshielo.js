@@ -1237,25 +1237,9 @@ function dhNoMoney() { dhSnd('crack'); const e = $('dhGotas'); e.classList.remov
 { const q = $('dhQty'); if (q) q.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; DHX.qty = b.dataset.q === 'max' ? 'max' : +b.dataset.q; for (const x of q.children) x.classList.toggle('on', x === b); dhShopUpdate(); }); }
 { const b = $('dhBack'); if (b) b.addEventListener('click', dhLeave); }
 { const b = $('dhDone'); if (b) b.addEventListener('click', () => { if (DHX.on && DHS && DHS.done) dhEndCard(); }); }
-function dhStationDraw(x, y, t) {
+function dhStationPct() {   // cuánto llevas derretido (para la placa de la estación de la base)
   if (DH_STP === null) { try { const s = JSON.parse(store('asedio_hielo') || 'null'); DH_STP = s && s.v === 3 ? (s.done ? 1 : s.pct || 0) : 0; if (s && s.world && !DHS) dhSetWorld(s.world); } catch (e) { DH_STP = 0; } }
-  if (!DH_CASTLE_SPR) { DH_CASTLE_SPR = dhCv(340, 240); dhCastleDraw(DH_CASTLE_SPR.getContext('2d'), 170, 120); }
-  const c = ctx; c.save();
-  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x - 66, y - 40, 140, 96, 16); c.fill();
-  const g = c.createLinearGradient(x - 70, y - 50, x + 70, y + 50); g.addColorStop(0, '#e9f7ff'); g.addColorStop(0.5, '#a7dcf6'); g.addColorStop(1, '#5fa8d8'); c.fillStyle = g; c.beginPath(); c.roundRect(x - 72, y - 48, 144, 96, 16); c.fill(); c.strokeStyle = '#2b5f93'; c.lineWidth = 3; c.stroke();
-  c.globalAlpha = 0.55; c.drawImage(DH_CASTLE_SPR, x - 62, y - 44, 124, 88); c.globalAlpha = 1;
-  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 62, y - 30); c.lineTo(x - 50, y - 40); c.stroke();
-  c.strokeStyle = 'rgba(40,100,160,.6)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 30, y + 48); c.lineTo(x + 22, y + 26); c.lineTo(x + 34, y + 12); c.stroke();
-  const p = DHS ? (DHS.done ? 1 : DHS.pct || 0) : DH_STP;
-  // un martillo que pica el bloque una y otra vez, con trocitos de hielo
-  const sw = Math.max(0, Math.sin(t * 3.2)), hit = Math.sin(t * 3.2) < 0 ? 0 : 1;
-  c.save(); c.translate(x + 40, y - 30); c.rotate(-0.35 - sw * 0.7); c.translate(0, -22);
-  c.fillStyle = '#6b3f1d'; c.beginPath(); c.roundRect(-2.5, -4, 5, 30, 2); c.fill(); c.strokeStyle = '#3b2210'; c.lineWidth = 1.5; c.stroke();
-  const hg = c.createLinearGradient(-14, -14, 14, -2); hg.addColorStop(0, '#e2e8f0'); hg.addColorStop(1, '#64748b'); c.fillStyle = hg; c.beginPath(); c.roundRect(-14, -14, 28, 12, 3); c.fill(); c.strokeStyle = '#1e293b'; c.lineWidth = 2; c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(-11, -12, 22, 3); c.restore();
-  if (sw < 0.08 && hit) for (let k = 0; k < 4; k++) { const a = -1.6 + k * 0.5 + Math.sin(t * 7 + k) * 0.2, f = (t * 3.2 / Math.PI) % 1; c.fillStyle = k % 2 ? '#f0f9ff' : '#9fd3f2'; c.fillRect(x + 22 + Math.cos(a) * 14 * (1 + f), y - 28 + Math.sin(a) * 14 * (1 + f), 4, 3); }
-  c.restore();
-  return p;
+  return DHS ? (DHS.done ? 1 : DHS.pct || 0) : DH_STP;
 }
 
 

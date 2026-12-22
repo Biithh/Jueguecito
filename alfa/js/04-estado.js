@@ -143,7 +143,7 @@ function newGame(idx, lobby, inspect) {
   curBiome = lobby ? 'base' : inspect || (daily ? daily.map : OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
   curEra = 'oficina'; setWorldSize();
   const c = CHARS[idx];
-  P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
+  P = me = lobby ? makePlayer(c, 1040, 1015) : makePlayer(c, WORLD.w / 2, WORLD.h / 2);
   P.autoAim = autoAimOn;
   initPlayerExtras(P);
   players = [P];

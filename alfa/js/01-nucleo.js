@@ -25,6 +25,8 @@ const TAU = Math.PI * 2;
 const IMG_FILES = ['lich-cara'];   // solo se piden las que estén aquí (como sonidos/lista.js): una que falte daría un error 404
 const IMGS = {};
 function imgGet(name) { if (!IMG_FILES.includes(name)) return null; let im = IMGS[name]; if (!im) { im = IMGS[name] = new Image(); im.onerror = () => { im.bad = true; }; im.src = 'img/' + name + '.png'; } return im.complete && !im.bad && im.naturalWidth ? im : null; }
+const ARTS = {};
+function artGet(name) { let im = ARTS[name]; if (!im) { im = ARTS[name] = new Image(); im.onerror = () => { im.bad = true; }; im.src = 'img/arte/' + name + '.webp'; if (im.decode) im.decode().then(() => { im.ok = true; }, () => { im.ok = !im.bad && im.naturalWidth > 0; }); else im.onload = () => { im.ok = true; }; } return im.ok ? im : null; }   // decorados renderizados (arte/*.py): se piden al usarlos por primera vez; mientras llegan devuelve null
 const FRETS = ['#22c55e', '#ef4444', '#facc15', '#3b82f6', '#f97316'];
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

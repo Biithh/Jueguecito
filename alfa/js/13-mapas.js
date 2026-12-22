@@ -335,7 +335,6 @@ const LAYOUTS = {
 };
 LAYOUTS.base = K => {   // decorado de la base: el aspecto está en 134-ciudadela.js; aquí solo lo que choca
   for (const [x, y, r] of cdSolids()) props.push({ kind: 'cdsol', x, y, v: 0, s: r });
-  for (const [x, y] of [[1032, 334], [1062, 334], [1032, 364], [1538, 334], [1508, 334], [1538, 364]]) props.push({ kind: 'crate', x: x + AR_DX, y: y + AR_DY, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
 };
 // salas de distintas épocas separadas por paredes con puertas
 function genRooms() {
@@ -393,9 +392,7 @@ function genProps() {
   if (BB.sanctum) genSanctum();
   if (BB.claro) genClaro();
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
-  if (curBiome === 'base') {   // muros de la arena de pruebas (la entrada es todo el lado de abajo)
-    const T = 18, A = ARENA; mapWalls.push({ x: A.x, y: A.y, w: A.w, h: T, arena: true }, { x: A.x + A.w - T, y: A.y, w: T, h: A.h, arena: true }, { x: A.x, y: A.y + A.h - T, w: A.w, h: T, arena: true });   // abierta por la izquierda
-  }
+  if (curBiome === 'base') for (const [x, y, w, h] of cdWalls()) mapWalls.push({ x, y, w, h, inv: true });   // murallas, setos, casas y muebles de la base (la foto ya los pinta)
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
   const laid = LAYOUTS[BB.tva ? 'era_' + curEra : curBiome];
   if (laid) { const K = layoutKit(); laid(K); if (BB.tva && ERA_EXTRA[curEra]) ERA_EXTRA[curEra](K); }

@@ -31,8 +31,8 @@ const BIOMES = {
                 dark: 0.08, mote: 'none', noBoulders: true, props: { pipe: 22, qblock: 35, brick: 42, hill: 16, mushhouse: 10, flowers: 32 }, rock: ['#a16207', '#92400e', '#b45309'] },
   estrella:   { name: 'Estación de combate', grade: 'rgba(80,120,200,.35)', base: '#1d2127', patches: ['40,44,52', '28,30,36'], grass: ['rgba(90,100,110,.1)', 'rgba(70,80,90,.1)'], pebble: ['#2a2f37', '#333a44'], cracks: 'rgba(0,0,0,.4)',
                 dark: 0.3, mote: 'none', metal: true, trench: true, noBoulders: true, props: { console: 29, turret: 22, fighter: 13, vent: 54, shipcrate: 26 }, rock: ['#4b5563', '#374151', '#6b7280'] },
-  base:       { sizeW: 2300, name: 'Tu base', base: '#2b2f37', patches: ['60,66,78', '44,48,58'], grass: ['rgba(120,130,150,.1)', 'rgba(90,100,120,.1)'], pebble: ['#353b46', '#3d4452'], cracks: 'rgba(0,0,0,.25)',
-                dark: 0.12, mote: 'dust', metal: true, size: 1600, noBoulders: true, props: {}, rock: ['#4b5563', '#374151', '#6b7280'] },
+  base:       { sizeW: 2600, name: 'Tu base', base: '#2b2f37', patches: ['60,66,78', '44,48,58'], grass: ['rgba(120,130,150,.1)', 'rgba(90,100,120,.1)'], pebble: ['#353b46', '#3d4452'], cracks: 'rgba(0,0,0,.25)',
+                dark: 0, mote: 'dust', size: 1700, noBoulders: true, props: {}, rock: ['#4b5563', '#374151', '#6b7280'] },
   helado:     { sizeW: 2400, size: 1720, name: 'Reino Helado', base: '#3f7d34', patches: ['86,150,64', '45,98,40'], grass: ['rgba(120,190,90,.2)', 'rgba(60,120,50,.2)'], pebble: ['#9ca3af', '#6b7280'], cracks: 'rgba(0,0,0,.2)',
                 dark: 0, mote: 'none', noBoulders: true, props: {}, rock: ['#9ca3af', '#6b7280', '#d1d5db'] },   // modo incremental (130-deshielo.js): el suelo lo dibuja dhFloor
   tren:       { name: 'Tren en marcha', grade: 'rgba(255,200,140,.25)', base: '#3b342c', patches: ['70,62,52', '50,44,36'], grass: ['rgba(90,80,60,.25)', 'rgba(70,60,50,.25)'], pebble: ['#4a4238', '#57504a'], cracks: 'rgba(0,0,0,.3)',
