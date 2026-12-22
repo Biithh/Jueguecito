@@ -17,9 +17,7 @@ function bzGhost(g, x, y, a, s, al, rgb) {
   g.restore(); g.globalAlpha = 1;
 }
 function bzZig(g, x0, y0, x1, y1, seed, amp) {   // zigzag de rayo repetible
-  const n = 7, nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1; g.beginPath(); g.moveTo(x0, y0);
-  for (let i = 1; i < n; i++) { const f = i / n, v = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453, o = ((v - Math.floor(v)) - 0.5) * 2 * amp; g.lineTo(x0 + (x1 - x0) * f + nx / L * o, y0 + (y1 - y0) * f + ny / L * o); }
-  g.lineTo(x1, y1);
+  const P = efRayoPts(x0, y0, x1, y1, seed, amp * 2); g.lineJoin = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
 }
 
 // ---------------------------------------------------------------- golpes: puños con rayos, patada en torbellino

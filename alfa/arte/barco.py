@@ -8,7 +8,7 @@ def hw(y, m=0): return (AA+m)*math.sqrt(max(0, 1-((y-CY)/(BB+m))**2))
 CUB = eli(4); PROA = Polygon([(CX+s*a, b) for s, L in ((1, [(330, 470), (210, 300), (90, 160), (22, 78)]), (-1, [(22, 78), (90, 160), (210, 300), (330, 470)])) for a, b in L]).buffer(12); POPA = rrect(CX-262, 2800, CX+262, 3052, 30); CASCO = unary_union([eli(34), PROA, POPA]).buffer(20).buffer(-20); shapely.prepare(CASCO)
 def olas(X, Y):   # mar gruesa: crestas afiladas en dos rumbos, aplastadas junto al casco, y el embudo del remolino
     w = 6*fnoise(X, Y, .0022, 3); a = np.sin(X*.0105+Y*.0165+w); b = np.sin(X*-.013+Y*.0215+w*1.4+2); c = np.sin(X*.034+Y*.027+w*3); h = 21*(1-np.abs(a))**1.7+12*(1-np.abs(b))**1.6+4*c+5*fnoise(X, Y, .02, 9)
-    d = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); k = np.clip(1-d/330, 0, 1); return MAR+h*(1-k**.6)-95*k**2+13*k*(1-k)*4*np.sin(q*3+d*.036)
+    d = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); k = np.clip(1-d/330, 0, 1); s = q+d*.0125+.35*fnoise(X, Y, .012, 21, 3); m = k*(1-k)*4; return MAR+h*(1-k**.6)-95*k**2+m*(7*np.sin(s*3)+5*np.sin(s*8+1)+3.4*np.sin(s*17+2+fnoise(X, Y, .03, 5))+3*fnoise(X, Y, .05, 13, 3))
 mundo(3200, olas); M.sol = dict(sun=2.25, elev=44, az=-128, warm=(.7, .82, 1), sky=(.34, .46, .72), skyk=.85, soft=3)
 MAD = ['#8f6238', '#a06f42', '#7f5530', '#ab7a4a', '#94683c']; OSC = '#4a2f1c'; LAT = '#d8a83a'
 def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r

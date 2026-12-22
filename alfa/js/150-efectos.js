@@ -19,6 +19,16 @@ function efOnda(g, x, y, R, u, col, al, low) {   // frente de choque de radio R 
   const W = efHoja('fx-onda', col, 768, 384), i = Math.min(7, Math.floor(u * 8)), s = R / 0.9; if (!W) return false; const n = 192, ox = (i % 4) * n, oy = (i >> 2) * n;
   g.globalAlpha = al; g.drawImage(W, ox, oy, n, n, x - s, y - s, s * 2, s * 2); if (!low && R < 700) { const im = artGet('fx-onda'), m = im.naturalWidth / 4; g.globalAlpha = al * 0.42; g.drawImage(im, (i % 4) * m, (i >> 2) * m, m, m, x - s, y - s, s * 2, s * 2); } return true;
 }
+function efCresta(g, x, y, w, rot, al, i = 0) {   // cresta de ola que rompe hacia arriba (girada rot): w de ancho
+  const im = artGet('fx-espuma'); if (!im) return; g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.drawImage(im, (i % 4) * 256, 0, 256, 158, -w / 2, -w * 0.16, w, w * 0.617); g.restore();
+}
+function efFranja(g, P, h, mov, al, lado = 1) {   // espuma pegada a un borde: P son puntos [x, y, k] (k: cuánto queda en ese tramo); lado 1 u -1 dice hacia dónde se deshace, mov la hace correr
+  const im = artGet('fx-espuma'); if (!im) return; let s = ((mov % 1024) + 1024) % 1024;
+  for (let i = 1; i < P.length; i++) { const [x0, y0, k0 = 1] = P[i - 1], [x1, y1, k1 = 1] = P[i], L = Math.hypot(x1 - x0, y1 - y0), k = (k0 + k1) / 2, w = Math.min(120, L + 0.4); if (s + w > 1024) s -= 1024 - w > 0 ? s : 0; if (k > 0.02 && L) { g.save(); g.translate(x0, y0); g.rotate(Math.atan2(y1 - y0, x1 - x0)); g.scale(1, lado); g.globalAlpha = al * Math.min(1, k * 1.4); g.drawImage(im, s, 161, w, 94, 0, 0, L + 0.4, h * (0.35 + 0.65 * k)); g.restore(); } s += L; }
+}
+function efEstela(g, x, y, a, L, t, al = 0.8) {   // estela de quien nada o navega: proa que rompe y dos brazos de espuma que se abren (x, y: la proa; a: rumbo)
+  for (const q of [-1, 1]) { const P = []; for (let i = 0; i <= 6; i++) { const u = i / 6, d = u * L, b = q * (L * 0.05 + d * 0.36 + Math.sin(t * 2.4 - u * 5 + q) * u * 3); P.push([x - Math.cos(a) * d - Math.sin(a) * b, y - Math.sin(a) * d + Math.cos(a) * b, (1 - u) ** 0.8]); } efFranja(g, P, L * 0.2, t * -46 + q * 200, al, q); }
+}
 function efRings(g, cx, cy) {
   const low = OPT.fx === 'bajo'; for (const r of rings) {
     const u = clamp(r.t / r.life, 0, 1); if (!r._ef) { r._ef = 1; if (Math.abs(r.life - EF_BOOM) < 0.004 && efB.length < (low ? 14 : 44)) { const E = { x: r.x, y: r.y, R: r.max, t0: game.t, col: r.color, k: srnd(Math.round(r.x * 3 + r.y * 7), 2801) }; efB.push(E); if (!low) { efS.push(E); if (efS.length > 26) efS.shift(); } } }
@@ -138,7 +148,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -339,6 +349,17 @@ function efCono(g, x, y, h, w0, w1, rgb, al, t) {   // haz de luz que sube desde
   for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1 + 0.12 * Math.sin(t * 1.7 + i * 2.1), tx = u * w1, bx = u * w0, L = h * (0.75 + 0.35 * srnd(i, 3151)), w = (3 + 7 * srnd(i, 3152)) * (0.7 + 0.3 * Math.sin(t * 6 + i * 1.9)); g.save(); g.translate(bx, 0); g.rotate(Math.atan2(tx - bx, h)); g.globalAlpha = al * (0.10 + 0.16 * srnd(i, 3153)); g.drawImage(im, -w, -L, w * 2, L * 1.25); g.globalAlpha *= 0.8; g.drawImage(bl, -w * 0.3, -L * 0.72, w * 0.6, L * 0.8); g.restore(); }
   for (let i = 0; i < n; i++) { const u = (t * (0.5 + 0.5 * srnd(i, 3154)) + srnd(i, 3155)) % 1, q = srnd(i, 3156) * 2 - 1, X = q * (w1 + (w0 - w1) * u) + Math.sin(t * 5 + i) * 3, s = 1.5 + 2.5 * srnd(i, 3157); g.globalAlpha = al * Math.sin(u * Math.PI); g.drawImage(bl, X - s, -h * (1 - u) - s, s * 2, s * 2); }
   g.restore();
+}
+function efRayoPts(x0, y0, x1, y1, k, amp, n) {   // recorrido de un rayo por octavas: curva amplia, quiebros y nervio fino (nunca zigzag de sierra). Igual para la misma semilla k
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, P = [[x0, y0]]; n = n || clamp(Math.round(L / (OPT.fx === 'bajo' ? 20 : 11)), 3, 40); amp = Math.min(amp || L * 0.16, L * 0.4); k = Math.round(k * 97);
+  const o = (f, z, s) => { const q = f * z, i = Math.floor(q), w = q - i; return srnd(i + 1, s) * (1 - w) + srnd(i + 2, s) * w - 0.5; };
+  for (let i = 1; i < n; i++) { const f = i / n, j = Math.sin(Math.PI * f) ** 0.55 * amp * (o(f, 3, k) * 1.9 + o(f, 8, k + 31) * 0.84 + o(f, n * 0.72, k + 77) * 0.48) * 0.7; P.push([x0 + dx * f - dy / L * j, y0 + dy * f + dx / L * j]); } P.push([x1, y1]); return P;
+}
+function efRelamp(g, x0, y0, x1, y1, rgb, k, al, w = 4, amp, ramas = 3) {   // relámpago entre dos puntos: halo, cuerpo que se afila y alma blanca, con ramas que nacen en los quiebros
+  const P = efRayoPts(x0, y0, x1, y1, k, amp), L = Math.hypot(x1 - x0, y1 - y0), h = Math.atan2(y1 - y0, x1 - x0), was = g.globalCompositeOperation, low = OPT.fx === 'bajo'; g.globalCompositeOperation = 'lighter'; g.lineJoin = g.lineCap = 'round';
+  const tr = (Q, z, a) => { g.beginPath(); Q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = `rgb(${rgb})`; if (!low) { g.globalAlpha = al * a * 0.1; g.lineWidth = z * 4.6; g.stroke(); } g.globalAlpha = al * a * 0.24; g.lineWidth = z * 2.3; g.stroke(); g.globalAlpha = al * a * 0.8; g.lineWidth = z; g.stroke(); g.strokeStyle = '#fff'; g.globalAlpha = al * a; g.lineWidth = z * 0.45; g.stroke(); };
+  tr(P, w, 1); if (!low) for (let i = 0; i < ramas; i++) { const p = P[1 + Math.floor(srnd(i + 3, Math.round(k * 97) + 5) * (P.length - 2))] || P[0], a = h + (i % 2 ? 1 : -1) * (0.4 + srnd(i, 61) * 0.7), l = L * (0.12 + 0.16 * srnd(i + 1, Math.round(k * 97) + 9)); tr(efRayoPts(p[0], p[1], p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l, k + i * 3.7 + 1, l * 0.3), w * 0.42, 0.8); }
+  g.globalAlpha = 1; g.globalCompositeOperation = was;
 }
 function efRayito(g, x0, y0, x1, y1, rgb, t) {   // tirón de energía entre dos puntos: hilo que tiembla con halo
   const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); if (d < 6) return; const n = Math.max(4, Math.min(14, Math.round(d / 14))), P2 = []; for (let i = 0; i <= n; i++) { const u = i / n, o = Math.sin(u * Math.PI) * (Math.sin(u * 13 - t * 19) * 5 + Math.sin(u * 29 + t * 31) * 2.5); P2.push([x0 + dx * u - dy / d * o, y0 + dy * u + dx / d * o]); }

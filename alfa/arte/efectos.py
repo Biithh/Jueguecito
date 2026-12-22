@@ -121,6 +121,20 @@ def portal(n=640):   # remolino espeso: brazos en relieve que caen hacia un cent
     e = .82+.030*np.sin(th*5+1)+.022*np.sin(th*9+2)+.016*np.sin(th*14+4)+.012*w1; d = (r-e)/.085; lab = np.sqrt(np.clip(1-d*d, 0, 1)); al = 1-ss(.88, 1.0, d); h = np.where(np.abs(d) < 1, np.maximum(h*.6, lab*1.15), h)
     gy, gx = np.gradient(np.clip(h, -1.5, 2.2), 2/n); lz = np.clip(.52+(gx+gy)*.05, 0, 1.25); v = np.clip(.14+.46*h+.42*(lz-.5)+.62*(1-ss(.0, .42, r)), 0, 1); pal = [lin(c_) for c_ in ('#0d2a08', '#256414', '#4fae1c', '#9fe834', '#e9ffa0', '#ffffff')]; col = np.stack([np.interp(v*5, range(6), [p_[k] for p_ in pal]) for k in range(3)], -1)
     bri = (ss(.93, 1.12, lz)*.8)[..., None]; col = col*(1-bri)+lin('#fbffe0')*bri; return foto(col*al[..., None], al).resize((512, 512), Image.LANCZOS)
+def celdas(x, y, paso, sd, W=None):   # paredes entre pompas: 1 en la pared, 0 en el centro de cada celda (W: ancho con el que casa por los lados)
+    from scipy.spatial import cKDTree
+    rg = np.random.default_rng(sd); w, h = W or float(x.max()+paso*2), float(y.max()+paso*2); P = np.stack([rg.uniform(0, w, int(w*(h+paso*2)/paso**2)), rg.uniform(-paso, h, int(w*(h+paso*2)/paso**2))], 1)
+    Q = np.concatenate([P, P+[w, 0], P-[w, 0]]) if W else P; d, _ = cKDTree(Q).query(np.stack([x.ravel(), y.ravel()], 1), k=2); return np.exp(-((d[:, 1]-d[:, 0])/paso/.16)).reshape(x.shape)
+def encaje(den, x, y, sd, W=None, k=1):   # espuma de mar: maciza donde den vale 1 y calada en pompas cada vez más finas según baja
+    g, f = celdas(x, y, 30*k, sd, W), celdas(x, y, 12*k, sd+1, W); a = np.clip(den*1.5-.62, 0, 1)+np.clip(den*1.7, 0, 1)*g**(1.9-1.3*den)+np.clip(den*1.4-.18, 0, 1)*.7*f**(1.7-den); return np.clip(a, 0, 1)*ss(0, .16, den)
+def espuma():   # arriba, cuatro crestas de ola (256×160, rompen hacia arriba); abajo, franja de 1024×96 que casa por los lados: borde pegado al casco en y=0
+    hoja = Image.new('RGBA', (1024, 256))
+    for i in range(4):
+        y, x = np.mgrid[0:160, 0:256].astype(np.float32); u = (x-128)/118; n = toma(A, x/256*.9+i*.31, y/256*.9+.2, np.full_like(x, .1+i*.2)); m = toma(B_, x/256*2.2+i*.17, y/256*1.2, np.full_like(x, .5+i*.1)); yc = 26+44*np.abs(u)**(1.7+.2*i)+7*n+9*np.sin(u*2.4+i*1.9); an = np.clip(1-u*u, 0, 1)**.7
+        d = (y-yc)/(20+58*an*(1+.35*m)); den = np.where(d < 0, 1+d*7, (1-np.clip(d, 0, 1))**1.35)*ss(0, .5, an)*(1+.2*n); den = np.clip(den, 0, 1); wx, wy = x+9*n+i*300, y*(1-.12*an)+7*m; a = encaje(den, wx-wx.min(), wy-wy.min(), 700+i*5)
+        lom = np.clip(1-np.abs(d-.06)/.16, 0, 1); c = .80+.20*lom-.10*np.clip(d, 0, 1); col = np.stack([c*.90, c*.98, c], -1); hoja.paste(foto(col*a[..., None], a*(.72+.28*den)), (i*256, 0))
+    y, x = np.mgrid[0:96, 0:1024].astype(np.float32); q = x/1024*2*np.pi; n = toma(A, np.cos(q)*.42+.5, np.sin(q)*.42+.5, y/256); m = toma(B_, np.cos(q)*1.3+.5, np.sin(q)*1.3+.5, y/200); an = 46+22*n+13*m; den = np.clip(1-y/np.clip(an+14, 26, 94), 0, 1)**.7*(1-ss(70, 95, y))*np.clip(.60+.10*n+.09*m, .38, .86)*ss(-1, 5, y)
+    a = encaje(den, x+3*np.sin(q*5), y+5*n+8, 790, 1024); c = .84+.16*den; hoja.paste(foto(np.stack([c*.9, c*.98, c], -1)*a[..., None], a*(.6+.4*den)), (0, 160)); return hoja
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

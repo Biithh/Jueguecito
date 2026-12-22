@@ -334,21 +334,21 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  function oval(x,y,r,h,rot,c,w,o,start=0,end=T){
    ctx.beginPath();ctx.ellipse(x,y,abs(r),abs(h),rot,start,end);pen(c,w,o)
  }
+ // Rayo por octavas: una curva amplia, quiebros medianos y nervio fino. Con un único sorteo por punto salía un zigzag de sierra.
  function bolt(x,y,u,v,k,c,o,m=10,b=0){
-   const dx=u-x,dy=v-y,L=hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,P=[x,y];
-   const twigs=few?0:min(4,m>>2);
-   for(let i=1;i<=m;i++){
-     const f=i/m,j=i===m?0:(seed(i+k)-.5)*b*(.55+.9*sin(PI*f)),lx=P[P.length-2],ly=P[P.length-1];
-     const X=x+dx*f+nx*j,Y=y+dy*f+ny*j,q=(seed(i*7+k)-.5)*(L/m)*.55;
-     P.push((lx+X)*.5+nx*q,(ly+Y)*.5+ny*q,X,Y)
+   const dx=u-x,dy=v-y,L=hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,P=[x,y],n=clamp(Math.round(L/(few?20:11)),4,few?16:42),A=min(b||L*.12,L*.42);
+   const oct=(f,z,s)=>{const q=f*z,i=Math.floor(q),w=q-i;return (seed(i+s)*(1-w)+seed(i+1+s)*w-.5)};
+   for(let i=1;i<=n;i++){
+     const f=i/n,e=i===n?0:sin(PI*f)**.55*A,j=e*(oct(f,3,k+3)*.95+oct(f,8,k*3+17)*.42+oct(f,n*.72,k*7+41)*.24);
+     P.push(x+dx*f+nx*j,y+dy*f+ny*j)
    }
    ctx.save();ctx.lineJoin=ctx.lineCap='round';
-   path(P);pen(c,13,o*.1);pen(c,6,o*.22);pen(c,2.8,o*.8);pen(white,1.15,o);
-   for(let i=0;i<twigs;i++){
-     const s=(2+Math.floor(seed(k+i*13)*(m-3)))*4,h=Math.atan2(dy,dx)+(i%2?1:-1)*(.5+seed(k+i)*.6),l=L*(.1+.12*seed(k+i+5));
-     const X=P[s],Y=P[s+1];if(X===undefined)continue;
-     path([X,Y,X+cos(h+.4)*l*.4,Y+sin(h+.4)*l*.4,X+cos(h-.1)*l*.7,Y+sin(h-.1)*l*.7,X+cos(h+.2)*l,Y+sin(h+.2)*l]);
-     pen(c,3.4,o*.2);pen(c,1.5,o*.7);pen(white,.6,o*.9)
+   path(P);pen(c,15,o*.09);pen(c,7.5,o*.2);pen(c,3.6,o*.75);
+   const mid=(n>>1)*2;path(P.slice(0,mid+2));pen(white,2,o);path(P.slice(mid));pen(white,1.3,o);
+   for(let i=0,N=few?1:min(7,2+(n>>3));i<N;i++){
+     const s=1+Math.floor(seed(k+i*13)*(n-2));let X=P[s*2],Y=P[s*2+1],h=Math.atan2(dy,dx)+(i%2?1:-1)*(.45+seed(k+i)*.7),l=L*(.05+.1*seed(k+i+5));const Q=[X,Y];
+     for(let q=0;q<5;q++){h+=(seed(k*3+i*11+q)-.5)*1.3;X+=cos(h)*l*.4;Y+=sin(h)*l*.4;l*=.86;Q.push(X,Y)}
+     path(Q);pen(c,4,o*.16);pen(c,1.7,o*.6);pen(white,.7,o*.85)
    }
    ctx.restore()
  }
