@@ -42,7 +42,7 @@ function tdHammerTick() {
 // ---------------------------------------------------------------- rayos de Thor
 function tdStrike(x, y) {
   rkGlow(x, y, 120, 0.25, TD_B); rkGlow(x, y, 50, 0.12, TD_W); rkRing(x, y, 10, 110, 0.3, 5, TD_L, 0); rkSparks(x, y, 8, 320, TD_L);
-  for (let k = 0; k < 2; k++) { const a = Math.random() * TAU, L = rand(50, 90); bolts.push({ pts: jagged(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, 5), t: 0, life: 0.18 }); }   // ramas por el suelo
+  for (let k = 0; k < 2; k++) { const a = Math.random() * TAU, L = rand(50, 90); bolts.push({ w: P?.c?.id, pts: jagged(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, 5), t: 0, life: 0.18 }); }   // ramas por el suelo
   kfx({ k: 'tdscorch', x, y, r: rand(26, 36), life: 3, rot: Math.random() * TAU, seed: Math.random() * 9 });
   tdFlash = Math.max(tdFlash, 0.55); game.shake = Math.max(game.shake, 4);
 }

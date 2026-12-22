@@ -40,7 +40,7 @@ function volley(n,d,spread=TAU,angle=P.angle){for(let j=0;j<n;j++)dart(angle+(j-
 function seek(count,d,strong=false){
  const list=inRange(630).sort((a,b)=>strong?b.hp-a.hp:d2(a.x,a.y,P.x,P.y)-d2(b.x,b.y,P.x,P.y));
  for(const e of list.slice(0,count)){
-  bolts.push({pts:[{x:P.x,y:P.y},{x:(e.x+P.x)/2+rand(-32,32),y:(e.y+P.y)/2+rand(-32,32)},{x:e.x,y:e.y}],t:0,life:.24});
+  bolts.push({w: P?.c?.id, pts:[{x:P.x,y:P.y},{x:(e.x+P.x)/2+rand(-32,32),y:(e.y+P.y)/2+rand(-32,32)},{x:e.x,y:e.y}],t:0,life:.24});
   hit(e,d)
  }
 }

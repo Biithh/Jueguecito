@@ -23,7 +23,7 @@ function useUlt() {
   P.ult = 0; P.ultReadyShown = false;
   if (!P.ultGo) {   // el gesto de la ulti empieza ya; el efecto sale en el momento del golpe
     voiceFor('u');
-    const alt0 = P.evoUlt && EVO[P.c.id] && EVO[P.c.id].ult && EVO[P.c.id].ult[3] && P.ultAlt === 1, w = alt0 ? 0 : startAnim(animSpec(P.c.id, 1));
+    const alt0 = P.evoUlt && EVO[P.c.id] && EVO[P.c.id].ult && EVO[P.c.id].ult[3] && P.ultAlt === 1, w = alt0 ? 0 : startAnim(animSpec(P.c.id, 1)); if (!alt0 && P.anim && w) P.anim.n = 1;
     if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + ultCutName().toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
   }
   if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
@@ -347,7 +347,7 @@ function useUlt() {
         const list = enemies.filter(e => !e.dead && onScreen(e, -10));
         const e = list.length ? list[Math.floor(Math.random() * list.length)] : null;
         const x = e ? e.x : P.x + rand(-VW / 2.5, VW / 2.5), y = e ? e.y : P.y + rand(-VH / 2.5, VH / 2.5);
-        bolts.push({ pts: [{ x: x + 40, y: y - 160 }, { x, y }], t: 0, life: 0.15, needle: true }); esNeedleDrop(x, y);
+        bolts.push({ w: P?.c?.id, pts: [{ x: x + 40, y: y - 160 }, { x, y }], t: 0, life: 0.15, needle: true }); esNeedleDrop(x, y);
         explosionAt(x, y, 40, 55, '#f8fafc', true);
         if (P.poison) for (const o of enemies) if (!o.dead && d2(o.x, o.y, x, y) < 70 * 70) applyDot(o, 12, 4, '#a3e635');
       });
@@ -452,7 +452,7 @@ function lightningAt(x, y, base) {
     const f = i / steps;
     pts.push({ x: i === steps ? x : px + (x - px) * f + rand(-22, 22), y: py + (y - py) * f });
   }
-  bolts.push({ pts, t: 0, life: 0.22 });
+  bolts.push({ w: P?.c?.id, pts, t: 0, life: 0.22 });
   rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd' });
   if (P && P.c && P.c.id === 'tronador') tdStrike(x, y);   // los rayos de Thor caen con más fuerza (82-thor.js)
   for (const e of enemies) {
@@ -645,7 +645,7 @@ function updateAbilities(dt) {
         const flash = u.id === 'flurry' && Math.random() < 0.4;
         const hl = coneHit(range, TAU, (P.c.id === 'titan' ? 30 : 20) * P.wDmg * (flash ? 2.5 : 1), 12, true);
         if (P.c.id === 'caballerito') for (const e of hl) e.flash = Math.min(e.flash || 0, 0.03);   // el ciclón golpea muy seguido: destello corto para que no se queden blancos
-        if (flash) { bolts.push({ pts: [{ x: P.x + rand(-60, 60), y: P.y + rand(-60, 60) }, { x: P.x + rand(-60, 60), y: P.y + rand(-60, 60) }], t: 0, life: 0.2, dark: true }); }
+        if (flash) { bolts.push({ w: P?.c?.id, pts: [{ x: P.x + rand(-60, 60), y: P.y + rand(-60, 60) }, { x: P.x + rand(-60, 60), y: P.y + rand(-60, 60) }], t: 0, life: 0.2, dark: true }); }
         slashes.push({ x: P.x, y: P.y, ang: u.rot, arc: 2.6, range, t: 0, life: 0.16, style: P.c.id === 'caballerito' ? 'sword' : 'claw', flip: 1, follow: true });
         sfx(P.c.id === 'caballerito' ? 'sword' : 'claw');
       }
@@ -686,7 +686,7 @@ function updateAbilities(dt) {
     const w = P.windup; w.t -= dt;
     const fx = P.x + Math.cos(P.angle) * 24, fy = P.y + Math.sin(P.angle) * 24;
     if (w.kind === 'arrow') { const a = Math.random() * TAU; particles.push({ x: fx + Math.cos(a) * 30, y: fy + Math.sin(a) * 30, vx: -Math.cos(a) * 120, vy: -Math.sin(a) * 120, t: 0, life: 0.25, color: Math.random() < 0.5 ? '#f97316' : '#111', size: 4 }); }
-    else if (w.kind === 'prodigio') { game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4); if (P.c.id === 'prodigio' && Math.random() < 0.9) { const a = Math.random() * TAU, r = rand(14, 34); bolts.push({ pts: [{ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r }, { x: P.x + Math.cos(a + 0.5) * (r + 18) + rand(-8, 8), y: P.y + Math.sin(a + 0.5) * (r + 18) + rand(-8, 8) }, { x: P.x + Math.cos(a + 0.9) * (r + 30), y: P.y + Math.sin(a + 0.9) * (r + 30) }], t: 0, life: 0.12, color: Math.random() < 0.7 ? '#4ade80' : '#facc15' }); } }
+    else if (w.kind === 'prodigio') { game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4); if (P.c.id === 'prodigio' && Math.random() < 0.9) { const a = Math.random() * TAU, r = rand(14, 34); bolts.push({ w: P?.c?.id, pts: [{ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r }, { x: P.x + Math.cos(a + 0.5) * (r + 18) + rand(-8, 8), y: P.y + Math.sin(a + 0.5) * (r + 18) + rand(-8, 8) }, { x: P.x + Math.cos(a + 0.9) * (r + 30), y: P.y + Math.sin(a + 0.9) * (r + 30) }], t: 0, life: 0.12, color: Math.random() < 0.7 ? '#4ade80' : '#facc15' }); } }
     else if (Math.random() < 0.8) { const a = Math.random() * TAU, r = rand(150, 300); particles.push({ x: P.x + Math.cos(a) * r, y: P.y - 90 + Math.sin(a) * r, vx: -Math.cos(a) * r * 1.5, vy: -Math.sin(a) * r * 1.5, t: 0, life: 0.6, color: '#7dd3fc', size: 4 }); }
     if (w.t <= 0) {
       P.windup = null;

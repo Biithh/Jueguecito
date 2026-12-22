@@ -13,7 +13,9 @@ function kfxTick() {
   const dt = Math.min(0.05, now - kfxLast); kfxLast = now; if (dt <= 0) return;
   for (let i = KFX.length - 1; i >= 0; i--) { const o = KFX[i]; o.t += dt; if (o.t >= o.life) { KFX[i] = KFX[KFX.length - 1]; KFX.pop(); } }
 }
-function kjDustSpr() { return rkSpr('kjdust', 96, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(120,113,108,.8)'); gr.addColorStop(0.6, 'rgba(87,83,78,.35)'); gr.addColorStop(1, 'rgba(68,64,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
+function kjDustSpr() { return rkSpr('kjdust', 96, (g, S) => {   // polvareda: bultos de tierra clara con la luz arriba a la izquierda (antes era una mancha gris oscura que ensuciaba los rayos)
+  const m = (x, y, r, c, o) => { const gr = g.createRadialGradient(S * x, S * y, 0, S * x, S * y, S * r); gr.addColorStop(0, `rgba(${c},${o})`); gr.addColorStop(.55, `rgba(${c},${o * .55})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, S, S); };
+  m(.52, .54, .46, '120,99,80', .55); for (const [x, y, r] of [[.36, .46, .26], [.64, .44, .27], [.44, .66, .25], [.66, .65, .24]]) m(x, y, r, '176,154,126', .5); for (const [x, y, r] of [[.34, .38, .17], [.58, .34, .18], [.42, .58, .15]]) m(x, y, r, '232,214,188', .5); }); }
 function kjDust(x, y, r, life, vx, vy) { rfx({ k: 'kjdust', x, y, r, life, vx: vx || rand(-20, 20), vy: vy || rand(-20, 20), drag: 0.12 }); }
 
 // ---------------------------------------------------------------- dibujo de lo que queda en el suelo y del hongo
@@ -115,15 +117,7 @@ function kjChargeFx(Q, cx, cy) {   // mientras carga: chispas en las placas, par
 function kjBeamFx(Q, b, cx, cy, w, fade, pal) {   // encima del rayo: espiral, destello de la boca, suelo fundido e impacto
   const g = ctx, [c1, c2] = kjPalRGB(pal), e = b.eye || 14, ox = Q.x + Math.cos(b.ang) * e, oy = Q.y + Math.sin(b.ang) * e, L = b.len || 0;
   const ex = ox + Math.cos(b.ang) * L, ey = oy + Math.sin(b.ang) * L, ux = Math.cos(b.ang), uy = Math.sin(b.ang), px = -uy, py = ux, t = game.t;
-  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  for (const s of [1, -1]) {   // dos hebras en espiral que envuelven el rayo
-    g.globalAlpha = 0.75 * fade; g.strokeStyle = s > 0 ? `rgb(${c2})` : `rgb(${c1})`; g.lineWidth = 2.6; g.beginPath();
-    for (let d = 0; d <= Math.min(L, 1400); d += 10) { const o = Math.sin(d * 0.05 - t * 28 + (s > 0 ? 0 : Math.PI)) * w * 0.62, X = ox + ux * d + px * o - cx, Y = oy + uy * d + py * o - cy; d ? g.lineTo(X, Y) : g.moveTo(X, Y); }
-    g.stroke();
-  }
-  const mr = w * 1.6 + Math.sin(t * 50) * 4; g.globalAlpha = fade; g.drawImage(rkGlowSpr(c1), ox - cx - mr, oy - cy - mr, mr * 2, mr * 2);
-  const ir = w * 2.4 + Math.sin(t * 37) * 6; g.globalAlpha = fade; g.drawImage(rkGlowSpr(c1), ex - cx - ir, ey - cy - ir, ir * 2, ir * 2); g.drawImage(rkGlowSpr('255,255,255'), ex - cx - ir * 0.4, ey - cy - ir * 0.4, ir * 0.8, ir * 0.8);
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  // el rayo entero lo dibuja rayos.js (atomico); aquí solo el suelo fundido, los golpes y la punta
   // sucesos por tiempo: suelo fundido y explosiones en la punta
   if (!Q._kjB || Q._kjB.b !== b) Q._kjB = { b, melt: 0, boom: 0 };
   const st = Q._kjB;

@@ -20,7 +20,7 @@ function shot(x,y,a,d,h=1){bulletOut(x,y,a,625,d*P.wDmg,{color:P.c.color,r:6,hit
 function arc(e){return Math.cos(Math.atan2(e.y-P.y,e.x-P.x)-P.angle)>.34}
 function lightning(x,y,e,d){
  const pts=[{x,y}];for(let j=1;j<6;j++)pts.push({x:x+(e.x-x)*j/6+rand(-12,12),y:y+(e.y-y)*j/6+rand(-12,12)});
- pts.push({x:e.x,y:e.y});bolts.push({pts,t:0,life:.22});damageEnemy(e,d*P.wDmg)
+ pts.push({x:e.x,y:e.y});bolts.push({w: P?.c?.id, pts,t:0,life:.22});damageEnemy(e,d*P.wDmg)
 }
 function shoot(i){
  if(P.fireCd>0)return false;

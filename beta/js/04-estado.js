@@ -97,7 +97,7 @@ function sproutBullet(x, y, a, speed, dmg, extra) {
 function applySprout(e, kind, x, y) {
   if (kind === 'fuego') applyDot(e, 8 * P.wDmg, 4, '#f97316');
   else if (kind === 'agua') e.slow = Math.max(e.slow, 2);
-  else if (kind === 'electrico') { stun(e, 0.8); bolts.push({ pts: [{ x: e.x - 8, y: e.y - 14 }, { x: e.x + 5, y: e.y - 2 }, { x: e.x - 3, y: e.y + 10 }], t: 0, life: 0.15 }); }
+  else if (kind === 'electrico') { stun(e, 0.8); bolts.push({ w: P?.c?.id, pts: [{ x: e.x - 8, y: e.y - 14 }, { x: e.x + 5, y: e.y - 2 }, { x: e.x - 3, y: e.y + 10 }], t: 0, life: 0.15 }); }
   else if (kind === 'veneno') zones.push({ type: 'puddle', x, y, r: 55, t: 0, life: 4, tick: 0, dps: 18 * P.wDmg });
   else if (kind === 'hielo') { e.slow = Math.max(e.slow, 3); stun(e, 0.4); }
   else if (kind === 'volador' && e.type !== 'jefe') { const a = Math.atan2(e.y - P.y, e.x - P.x); e.carry = { t: 0.9, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 }; }

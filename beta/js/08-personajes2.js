@@ -384,7 +384,7 @@ function updateCharExtras(dt) {
     if (P.thorT <= 0) {
       P.thorT = 0.07; const L = rayClip(P.x, P.y, P.angle, 560), ux = Math.cos(P.angle), uy = Math.sin(P.angle), sx = P.x + ux * 20, sy = P.y + uy * 20, ex = P.x + ux * L, ey = P.y + uy * L;
       for (const e of enemies) { if (e.dead) continue; const t = clamp(((e.x - sx) * ux + (e.y - sy) * uy), 0, L), px = sx + ux * t, py = sy + uy * t; if (d2(e.x, e.y, px, py) < (30 + e.r) ** 2) { damageEnemy(e, 9 * P.wDmg); if (Math.random() < 0.08) stun(e, 0.3); } }
-      for (let k = 0; k < 2; k++) bolts.push({ pts: jagged(sx, sy, ex, ey, 12), t: 0, life: 0.08 });
+      for (let k = 0; k < 2; k++) bolts.push({ w: P?.c?.id, pts: jagged(sx, sy, ex, ey, 12), t: 0, life: 0.08 });
       if (Math.random() < 0.4) sfx('zap');
     }
   }

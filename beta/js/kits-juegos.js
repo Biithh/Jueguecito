@@ -44,7 +44,7 @@
       ['ws3', 'Gafas', 'El salto se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }], ['ws4', 'Luna', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Horizonte lunar', 'La barrera también te cura 10 por segundo.', () => { P.wnB = true; }],
     tick(dt) { if (P.nvRage > 0) { P.nvRage -= dt; P.abCd = Math.min(P.abCd, 0.5); P._wnT = (P._wnT || 0) - dt; if (P._wnT <= 0 && P.fireCd > 0) { P._wnT = 0.45; cone(130, 1.4, 40, { kb: 90 }); } } if (P.wnB && mine('dome').some(z => d2(z.x, z.y, P.x, P.y) < z.r * z.r)) heal(10 * dt); },
-    anims: ['slam', 'plant', 'roar'] });
+    anims: ['slam', 'roar', 'plant'] });
 
   def({ id: 'kiriko', name: 'Kiriko', role: 'apoyo', rare: 'epico', color: '#38bdf8', body: '#f8fafc', hp: 110, speed: 260, dmg: 16, rate: 2.6, weapon: 'Kunais',
     desc: 'Pasiva «Ofuda»: cada 3 s lanzas 3 talismanes que vuelan solos a curar al aliado más herido (10 cada uno). Los kunais a la cabeza hacen el triple (15 %).',
@@ -60,7 +60,7 @@
       ['kr3', 'Ninja', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['kr4', 'Rápida', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }]],
     leg: ['Espíritu del zorro', 'Los talismanes salen cada 1,5 s.', () => { P.krFast = true; }],
     tick(dt) { P._krT = (P._krT || 0) + dt; if (P._krT > (P.krFast ? 1.5 : 3)) { P._krT = 0; const Q = players.filter(q => !q.dead).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (Q && Q.hp < Q.maxHp) { Q.hp = Math.min(Q.maxHp, Q.hp + 3 * (P.krOf || 10)); burst(Q.x, Q.y, '#fde68a', 6, 120, 2); } } },
-    anims: ['throw', 'vanish', 'call'] });
+    anims: ['throw', 'call', 'vanish'] });
 
   def({ id: 'junkrat', name: 'Junkrat', role: 'dano', rare: 'epico', color: '#facc15', body: '#78350f', hp: 115, speed: 245, dmg: 24, rate: 1.6, range: 520, weapon: 'Lanzagranadas',
     desc: 'Pasiva «Caos total»: las granadas rebotan y estallan. Cada 5.ª granada es una gorda (el doble de daño y de radio).',
@@ -75,7 +75,7 @@
       ['jr3', 'Pata de palo', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }], ['jr4', 'Roadhog', 'La mina se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
     leg: ['Rey de la chatarra', 'Al morir sueltas 8 granadas… y vuelves a la vida una vez con la mitad.', () => { P.ktLife = 1; }],
     onRevive() { P.hp = P.maxHp * 0.5; ringShots(8, { f: 'orb', d: 0, c: '#facc15', r: 7, sp: 400, life: 0.6, boom: 80, bd: 50 }); say('¡Jajajaja!', '#facc15'); },
-    anims: ['throw', 'plant', 'call'] });
+    anims: ['throw', 'call', 'plant'] });
 
   // ================================================ Arcane
   const JX_P = B({ t: 'shot', o: { f: 'bullet', c: '#ec4899', sp: 1300, r: 3 }, spread: 0.1, snd: 'rifle' });
@@ -146,7 +146,7 @@
     leg: ['Rey Koopa', 'Siempre tienes −20 % de daño recibido.', () => { P.armor += 0.2; }],
     tick(dt) { if (P.nvFury > 0) P.nvFury -= dt; if (P.bwH > 0) { P.bwH -= dt; heal(6 * dt); } },
     onHurt(d) { const e = near(P.x, P.y, 1, 120)[0]; if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x), df = Math.abs(((a - P.angle + Math.PI * 3) % TAU) - Math.PI); if (df > 2) heal(d * 0.4); } },
-    anims: ['slam', 'cast', 'roar'] });
+    anims: ['slam', 'power', 'roar'] });
 
   def({ id: 'dk', name: 'Donkey Kong', role: 'tanque', rare: 'epico', color: '#dc2626', body: '#7c4a2d', hp: 195, speed: 245, melee: true, reach: 84, dmg: 21, rate: 2.2, weapon: 'Puños',
     desc: 'Pasiva «Puñetazo gigante»: el brazo da vueltas solo mientras peleas (barra de carga). La habilidad lo suelta: con la carga llena es un puñetazo brutal. Los enemigos sueltan plátanos que curan.',
@@ -163,7 +163,7 @@
     leg: ['Rey de la jungla', 'Con 10 vueltas, cada puñetazo normal también suelta la onda.', () => { P.dkLeg = true; }],
     onKill() { if (Math.random() < 0.25) heal(10 * (P.dkBan || 1)); },
     tick() { if (P.dkLeg && has(10) && P.fireCd > 0.38 / P.rateMult) beam(P.angle, 260, 30, 40, { kb: 30 }, '#facc15', 0.2); },
-    anims: ['punch', 'throw', 'slam'] });
+    anims: ['punch', 'slam', 'throw'] });
 
   // ================================================ Pokémon
   def({ id: 'pikachu', name: 'Pikachu', role: 'dano', rare: 'legendario', color: '#facc15', body: '#facc15', hp: 95, speed: 285, dmg: 12, rate: 3.6, weapon: 'Impactrueno',
@@ -223,7 +223,7 @@
     sec: ['Planeo', 7, 'Planeas con los brazos abiertos atravesando a todos (60).', () => dash(280, 60, { kb: 30 }, '#dc2626', 30)],
     ult: ['Esmeralda Maestra', 'Clavas la Esmeralda Maestra en el suelo 8 s: cura 10/s a los aliados de cerca y lanza rayos verdes a los enemigos (60 cada 0,5 s).', () => {
       say('¡La Esmeralda Maestra!', '#4ade80', 22); const x = P.x, y = P.y; zone('field', x, y, 200, 8, { heal: 10, col: '#22c55e', sym: '◆' });
-      rep(16, 0.5, () => { const e = near(x, y, 1, 260)[0]; if (e) { hurt(e, 60, { stun: 0.2 }); bolts.push({ pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.15 }); } }); }],
+      rep(16, 0.5, () => { const e = near(x, y, 1, 260)[0]; if (e) { hurt(e, 60, { stun: 0.2 }); bolts.push({ w: P?.c?.id, pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.15 }); } }); }],
     abEvo: ['Taladro de garras', 'Al salir, 6 piedras salen volando (30).', () => after(0.95, () => ringShots(6, { f: 'rock', d: 30, c: '#a16207', r: 6, sp: 600 }))],
     ultEvo: ['Súper Knuckles', 'Durante la esmeralda, +30 % de daño.', () => buff(8, true)],
     perks: [['kn1', 'Equidna', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }], ['kn2', 'Pinchos', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
@@ -245,7 +245,7 @@
     leg: ['Súper Tails', 'Te acompañan 4 Flickies que disparan solos.', () => { P.tlFl = true; }],
     onHurt(d) { if (d > 5 && game.t - (P._tlT || 0) > 1.5) { P._tlT = game.t; cure(P.tlR || 10, 220); pop(P.x, P.y, '◯ ◯ ◯', '#fde047'); } },
     tick(dt) { if (P.tlFl) { P._tlF = (P._tlF || 0) - dt; if (P._tlF <= 0) { P._tlF = 0.8; const e = near(P.x, P.y, 1, 380)[0]; if (e) shot(angTo(e), { f: 'bolt', d: 15, c: '#fde047', sp: 1000, r: 4 }); } } },
-    anims: ['throw', 'spin', 'call'] });
+    anims: ['throw', 'call', 'spin'] });
 
   def({ id: 'spyro', name: 'Spyro', role: 'dano', rare: 'epico', color: '#a855f7', body: '#7e22ce', hp: 125, speed: 265, dmg: 9, rate: 8, range: 260, weapon: 'Fuego',
     desc: 'Pasiva «Gemas»: los enemigos sueltan gemas al caer; con 100, Sparx se pone dorado y te protege (bloquea el siguiente golpe cada 5 s).',
@@ -305,7 +305,7 @@
     onHurt() { P._jmT = game.t; },
     tick(dt) { if (P.nvSpartan > 0) P.nvSpartan -= dt; if (game.t - (P._jmT || -9) > (P.jmFast ? 2 : 3)) { const mx = P.jmMax || 60; if ((P.extraHp || 0) < mx) { if ((P.extraHp || 0) < 1) pop(P.x, P.y, '▮▮▮', '#38bdf8'); shieldUp(40 * dt, mx); } }
       const full = !!(P.jmLeg && (P.extraHp || 0) >= (P.jmMax || 60) - 1); if (full !== !!P._jmF) { P.wDmg *= full ? 1.25 : 1 / 1.25; P._jmF = full; } },
-    anims: ['throw', 'slam', 'charge'] });
+    anims: ['throw', 'charge', 'slam'] });
 
   def({ id: 'lara', name: 'Lara Croft', role: 'dano', rare: 'epico', color: '#78350f', body: '#0f766e', hp: 110, speed: 265, dmg: 8, rate: 7, range: 520, weapon: 'Pistolas dobles',
     desc: 'Pasiva «Instinto de superviviente»: los enemigos con poca vida brillan (marcados) y reciben un 25 % más. Disparas con las dos pistolas.',

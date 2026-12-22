@@ -91,7 +91,7 @@
     leg: ['Knull', 'La Biomasa llega a 60.', () => { P.veK = true; }],
     tick(dt) { if (P.nvRage > 0) P.nvRage -= dt; if (P.veK) P.ktMax = 60; const b = Math.floor(P.ktM || 0); if (b !== (P._veB || 0)) { const r = (1 + 0.01 * b) / (1 + 0.01 * (P._veB || 0)); P.wDmg *= r; P.maxHp = Math.round(P.maxHp * r); P._veB = b; } },
     onKill() { if (Math.random() < 0.15) gain(1, P.veK ? 60 : 30); },
-    anims: ['lunge', 'force', 'roar'] });
+    anims: ['lunge', 'roar', 'force'] });
 
   // Rocket y Groot: Rocket dispara; Groot protege. La chatarra de las bajas construye armas
   def({ id: 'rocket', name: 'Rocket y Groot', role: 'apoyo', rare: 'epico', color: '#ea580c', body: '#7c4a2d', hp: 140, speed: 240, dmg: 8, rate: 9, range: 560, weapon: 'Cañón enorme',
@@ -230,7 +230,7 @@
     leg: ['Diosa de la guerra', 'La onda de la Fuerza llena estalla sola cada vez que se llena.', () => { P.wwAuto = true; }],
     onHurt(d) { gain(d * 0.5); },
     tick(dt) { if (P.wwH > 0) { P.wwH -= dt; heal(10 * dt); } if (P.wwAuto && has(100)) { P.ktM = 0; blast(P.x, P.y, 220, 290, { kb: 70 }, '#facc15'); pop(P.x, P.y, '¡Amazona!', '#facc15'); } },
-    anims: ['force', 'throw', 'slam'] });
+    anims: ['force', 'slam', 'throw'] });
 
   // Flash: la Fuerza de la Velocidad se carga corriendo
   def({ id: 'flash', name: 'Flash', role: 'dano', rare: 'legendario', color: '#facc15', body: '#dc2626', hp: 105, speed: 330, melee: true, reach: 72, dmg: 8, rate: 9, weapon: 'Puños a supervelocidad',

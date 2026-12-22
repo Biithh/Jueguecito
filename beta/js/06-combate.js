@@ -182,7 +182,7 @@ function blackFlash(hit, dmg) {
   for (let k = 0; k < 4; k++) {
     const pts = []; let px = x, py = y; const a0 = Math.random() * TAU;
     for (let i = 0; i < 6; i++) { pts.push({ x: px, y: py }); px += Math.cos(a0 + rand(-0.7, 0.7)) * 18; py += Math.sin(a0 + rand(-0.7, 0.7)) * 18; }
-    bolts.push({ pts, t: 0, life: 0.3, dark: true });
+    bolts.push({ w: P?.c?.id, pts, t: 0, life: 0.3, dark: true });
   }
   bxBlackFlashFx(hit);
   if (!(P.c.id === 'hermano' && P.bestFriend)) addText(P.x, P.y - 40, '¡DESTELLO OSCURO!', '#ef4444', 18, true, 0.8);   // en «Mejor amigo» basta el 黒閃

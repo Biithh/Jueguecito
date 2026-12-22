@@ -88,7 +88,7 @@
       ['sh3', 'Fiona', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['sh4', 'Ciénaga', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Rey de Muy Muy Lejano', 'Tienes 5 capas.', () => { P.shMax = 125; }],
     tick(dt) { P._shT = (P._shT || 0) + dt; if (P._shT > (P.shFast ? 4 : 6)) { P._shT = 0; if ((P.extraHp || 0) < (P.shMax || 75)) shieldUp(25, P.shMax || 75); } },
-    anims: ['lunge', 'call', 'roar'] });
+    anims: ['lunge', 'roar', 'call'] });
 
   // Po: la paz interior y la llave del dedo Wuxi
   def({ id: 'po', name: 'Po', role: 'tanque', rare: 'epico', color: '#f8fafc', body: '#78350f', hp: 185, speed: 245, melee: true, reach: 80, dmg: 16, rate: 3, weapon: 'Kung fu',
@@ -124,7 +124,7 @@
     leg: ['Experimento perfecto', 'La destrucción se llena el doble.', () => { P.ktGain = 2; }],
     onKill() { gain(1, 20); },
     tick(dt) { if (P.nvArms > 0) P.nvArms -= dt; if (P.nvMad > 0) P.nvMad -= dt; if (has(20)) { P.ktM = 0; P.nvMad = 6; buff(6, true, true); say('¡Grrr!', '#3b82f6'); } },
-    anims: ['castp', 'lunge', 'call'] });
+    anims: ['castp', 'lunge', 'spin'] });
 
   // Buzz Lightyear
   def({ id: 'buzz', name: 'Buzz Lightyear', role: 'dano', rare: 'epico', color: '#22c55e', body: '#f8fafc', hp: 130, speed: 250, dmg: 15, rate: 3.2, range: 640, weapon: 'Láser de muñeca',
@@ -143,7 +143,7 @@
     leg: ['Zurg', 'Te levantas dos veces.', () => { P.bzLives = 2; }],
     onRevive() { P.hp = P.maxHp * 0.4; say('¡No soy un juguete!', '#22c55e'); if ((P.bzLives || 1) > 1) { P.bzLives--; P.ktLife = 1; } },
     tick() { if (!P._bzI) { P._bzI = 1; P.ktLife = 1; } },
-    anims: ['vanish', 'punch', 'power'] });
+    anims: ['vanish', 'cast', 'punch'] });
 
   // Zuko: fuego con la respiración y el honor
   def({ id: 'zuko', name: 'Zuko', role: 'dano', rare: 'epico', color: '#f97316', body: '#991b1b', hp: 125, speed: 260, melee: true, reach: 90, dmg: 15, rate: 3.2, weapon: 'Espadas dao y fuego',
@@ -341,7 +341,7 @@
     leg: ['Vuelvo a ti', 'Una vez, al morir, vuelves como Gandalf el Blanco con toda la vida.', () => { P.ktLife = 1; }],
     onRevive() { P.hp = P.maxHp; say('Gandalf el Blanco', '#f8fafc', 22); game.flash = 0.4; },
     tick() { for (const Q of players) { if (Q === P || Q.dead) continue; const near2 = d2(Q.x, Q.y, P.x, P.y) < 260 * 260, m = P.gdN || 1.15; if (near2 !== !!Q._gdB) { Q.wDmg *= near2 ? m : 1 / m; Q._gdB = near2; } } },
-    anims: ['castp', 'lunge', 'slam'] });
+    anims: ['castp', 'plant', 'slam'] });
 
   // John Wick: el gun-fu
   def({ id: 'wick', name: 'John Wick', role: 'dano', rare: 'legendario', color: '#111827', body: '#111827', hp: 120, speed: 260, dmg: 18, rate: 3.4, range: 560, weapon: 'Pistola',
@@ -444,7 +444,7 @@
       ['kg3', 'Furioso', 'La Furia se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }], ['kg4', 'Piel dura', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }]],
     leg: ['Rey de los monstruos', 'La Furia empieza llena.', () => { P.ktM = 100; }],
     onHurt(d) { gain(d * 0.6); },
-    anims: ['roar', 'slam', 'charge'] });
+    anims: ['roar', 'slam', 'slam'] });
 
   // King Ghidorah: tres cabezas, tres rayos
   def({ id: 'ghidorah', name: 'King Ghidorah', role: 'dano', rare: 'legendario', color: '#eab308', body: '#a16207', hp: 200, speed: 230, r: 20, dmg: 9, rate: 6, range: 520, weapon: 'Rayos de gravedad',

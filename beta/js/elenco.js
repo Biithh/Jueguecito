@@ -347,7 +347,7 @@ const NV = (() => {
       KitVistas.impacto(e,b.kv,b.color);
       if (b.nvfx) status(e, b.nvfx, b.dmg / Math.max(P.wDmg, 0.01));
       if (b.nvboom) KitVistas.contexto(b.kv||"",blast,[b.x, b.y, b.nvboom, b.nvbd || b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx, b.color, true]);
-      if (b.nvchain > 0) { let from = e; const skip = [e].concat(b.hit || []); for (let k = 0; k < b.nvchain; k++) { const nx = nearestEnemy(from.x, from.y, 260, skip); if (!nx) break; skip.push(nx); bolts.push({gold:(b.o||P).c.id==='ghidorah',pts:jagged(from.x,from.y,nx.x,nx.y,6),t:0,life:.2}); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); from = nx; } }
+      if (b.nvchain > 0) { let from = e; const skip = [e].concat(b.hit || []); for (let k = 0; k < b.nvchain; k++) { const nx = nearestEnemy(from.x, from.y, 260, skip); if (!nx) break; skip.push(nx); bolts.push({w: P?.c?.id, gold:(b.o||P).c.id==='ghidorah',pts:jagged(from.x,from.y,nx.x,nx.y,6),t:0,life:.2}); hurt(nx, b.dmg / Math.max(P.wDmg, 0.01) * 0.6, b.nvfx); from = nx; } }
       if (b.nvz) b.nvz(b, e);
       if (fxOn()) { skImpact(b.x,b.y,.6,rgb(b.color),0); }
     },
@@ -431,6 +431,7 @@ const NV = (() => {
   function ray(z,f){
     const g=ctx,L=z.len||0,w=z.r,c=z.col,t=z.t;
     g.rotate(z.a||0);g.globalAlpha*=z.beamDps?1:1-f*f;
+    if(Rayos.zone(z,f))return;
     if(signatures[z.nvId]?.ray?.(z,f))return;
     g.globalCompositeOperation='lighter';
     const trail=z.k==='trail',b=w*(1-.45*f);

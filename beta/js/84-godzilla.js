@@ -658,12 +658,7 @@ function gzBeamFx(Q, b, cx, cy, w, fade) {
   if (GZ_X[gzOf(Q)] && GZ_X[gzOf(Q)].beam) { GZ_X[gzOf(Q)].beam(Q, b, cx, cy, w, fade); return; }
   const st = gzOf(Q), g = ctx, e = b.eye || 14, ox = Q.x + Math.cos(b.ang) * e - cx, oy = Q.y + Math.sin(b.ang) * e - cy, L = b.len || 0, ux = Math.cos(b.ang), uy = Math.sin(b.ang), px = -uy, py = ux, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  if (st === 'mv') {   // King of the Monsters: pulsos de energía que recorren el rayo y corona de rayos en la boca
-    const fire = Q.redMode > 0, c1 = fire ? GZ_FIRE : GZ_BLUE, c2 = fire ? GZ_GOLD : GZ_ICE;
-    for (let k = 0; k < 9; k++) { const d = (t * 1600 + k * L / 9) % Math.max(1, L), s2 = w * (0.9 + 0.3 * Math.sin(k * 2.1 + t * 30)); g.globalAlpha = fade * 0.9; g.drawImage(rkGlowSpr(c2), ox + ux * d - s2, oy + uy * d - s2, s2 * 2, s2 * 2); }
-    for (let k = 0; k < 10; k++) { const a = b.ang + (k - 4.5) * 0.18 + Math.sin(t * 40 + k) * 0.05, l = w * (1.3 + 0.6 * Math.sin(t * 25 + k * 1.7)); g.globalAlpha = fade * 0.7; g.strokeStyle = `rgb(${c1})`; g.lineWidth = 2; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(a) * l, oy + Math.sin(a) * l); g.stroke(); }
-    g.globalAlpha = fade * 0.5; g.strokeStyle = `rgb(${c2})`; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, w * (1.1 + 0.25 * Math.sin(t * 22)), 0, TAU); g.stroke();
-  } else if (st === 'm1') {   // Minus One: rayo blanco y grueso, ondas de presión que avanzan y cono de choque desde la boca
+  if (st === 'm1') {   // Minus One: rayo blanco y grueso, ondas de presión que avanzan y cono de choque desde la boca
     g.globalAlpha = fade * 0.85; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.55; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();
     for (let k = 0; k < 6; k++) { const p2 = (t * 1.6 + k / 6) % 1, d = p2 * L, R2 = w * (0.8 + p2 * 0.9); g.globalAlpha = fade * (1 - p2) * 0.85; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(ox + ux * d, oy + uy * d, R2 * 0.35, R2, b.ang, -Math.PI / 2, Math.PI / 2); g.stroke(); }
     for (const sd of [-1, 1]) { g.globalAlpha = fade * 0.45; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * Math.min(L, 260) + px * sd * w * 2.2, oy + uy * Math.min(L, 260) + py * sd * w * 2.2); g.stroke(); }

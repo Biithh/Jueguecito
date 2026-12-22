@@ -239,11 +239,7 @@ aiReg('fr', {
     } else if (k === 'frbeam') {   // Zoltraak concentrado: círculo grande y rayo gordo
       const ux = Math.cos(o.a), uy = Math.sin(o.a), p = rkOut(Math.min(1, f * 5)), L = o.L * p, w = f < 0.2 ? 22 : 22 * (1 - (f - 0.2) / 0.8);
       g.save(); g.translate(x, y); g.rotate(o.a); g.scale(0.35, 1); frCircle(g, 0, 0, 40 * rkBack(Math.min(1, f * 6)), f * 4, 1 - f * 0.7); frCircle(g, -14, 0, 26 * rkBack(Math.min(1, f * 6)), -f * 5, 0.8 * (1 - f), FR_C, true); g.restore();
-      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = w * 2.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ux * L, y + uy * L); g.stroke();
-      g.globalAlpha = 0.8 * (1 - f * 0.6); g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = w; g.stroke(); g.globalAlpha = 0.9 * (1 - f * 0.6); g.strokeStyle = '#e0f2fe'; g.lineWidth = w * 0.7; g.stroke();
-      g.globalAlpha = 1 - f; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.4; g.stroke();
-      Fulgor.beam(x,y,o.a,L,w,1-f,'#55ccff','frieren');
+      g.save(); g.translate(x, y); g.rotate(o.a); Rayos.pinta('zoltraak', L, w * .8, game.t, Math.min(1, (1 - f) * 1.8)); g.restore(); g.globalCompositeOperation = 'lighter';   // rayos.js
       if (L>0)       for (let i = 0; i < 4; i++) { const d = ((game.t * 900 + i * 140) % L); g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x + ux * d, y + uy * d, w * 0.75, o.a - 1.2, o.a + 1.2); g.stroke(); }   // anillos que corren por el rayo
     }
   },

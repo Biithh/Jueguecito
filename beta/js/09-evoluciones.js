@@ -806,7 +806,7 @@ function opticBounce() {
   let x = vsPts[0].x, y = vsPts[0].y, e = nearestEnemy(P.x + Math.cos(P.angle) * 150, P.y + Math.sin(P.angle) * 150, 500);
   for (let i = 0; i < n && e; i++) {
     hit.push(e);
-    bolts.push({ pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.25, red: true });
+    bolts.push({ w: P?.c?.id, pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.25, red: true });
     damageEnemy(e, 40 * P.wDmg); vsPts.push({ x: e.x, y: e.y });
     x = e.x; y = e.y;
     e = nearestEnemy(x, y, 320, hit);
@@ -903,10 +903,10 @@ function omniAttack() {
     case 'chispa': {   // descarga eléctrica continua: un rayo que salta de enemigo en enemigo mientras mantienes el clic
       P.fireCd = 1 / (12 * P.rateMult); const reach = 330 * big; let src = { x: P.x + Math.cos(P.angle) * 16, y: P.y + Math.sin(P.angle) * 16 }, hit = new Set();
       let tgt = null, bd = 1e18; for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = dx * dx + dy * dy; if (d < (reach + e.r) ** 2 && Math.abs(angDiff(Math.atan2(dy, dx), P.angle)) < 0.55 && d < bd && !losBlocked(P.x, P.y, e.x, e.y)) { bd = d; tgt = e; } }
-      if (!tgt) { const L = rayClip(P.x, P.y, P.angle, 200 * big); bolts.push({ pts: jagged(src.x, src.y, P.x + Math.cos(P.angle) * L, P.y + Math.sin(P.angle) * L, 7), t: 0, life: 0.08 }); }
+      if (!tgt) { const L = rayClip(P.x, P.y, P.angle, 200 * big); bolts.push({ w: P?.c?.id, pts: jagged(src.x, src.y, P.x + Math.cos(P.angle) * L, P.y + Math.sin(P.angle) * L, 7), t: 0, life: 0.08 }); }
       for (let k = 0; tgt && k < (ult ? 6 : 4); k++) {
         hit.add(tgt); damageEnemy(tgt, 6.5 * dm); tgt.slow = Math.max(tgt.slow || 0, 0.3); if (Math.random() < 0.06) stun(tgt, 0.25);
-        bolts.push({ pts: jagged(src.x, src.y, tgt.x, tgt.y, 7), t: 0, life: 0.08 }); omChispaFx(src.x, src.y, tgt.x, tgt.y);
+        bolts.push({ w: P?.c?.id, pts: jagged(src.x, src.y, tgt.x, tgt.y, 7), t: 0, life: 0.08 }); omChispaFx(src.x, src.y, tgt.x, tgt.y);
         src = tgt; let nx = null, nd = (160 * big) ** 2; for (const e of enemies) { if (e.dead || hit.has(e)) continue; const d = d2(e.x, e.y, src.x, src.y); if (d < nd) { nd = d; nx = e; } } tgt = nx;
       }
       if (Math.random() < 0.25) sfx('zap'); P.recoil = 0.3; break; }
@@ -1042,7 +1042,7 @@ function updateWar(dt) {
       if (e.dead || e.dummy && false || d2(e.x, e.y, P.x, P.y) > R * R || n >= 10) continue;
       n++; damageEnemy(e, 26 * P.wDmg); stun(e, 0.15);
       const pts = []; for (let i = 0; i <= 6; i++) { const f = i / 6; pts.push({ x: P.x + (e.x - P.x) * f + (i && i < 6 ? rand(-14, 14) : 0), y: P.y + (e.y - P.y) * f + (i && i < 6 ? rand(-14, 14) : 0) }); }
-      bolts.push({ pts, t: 0, life: 0.18 });
+      bolts.push({ w: P?.c?.id, pts, t: 0, life: 0.18 });
     }
     if (n) sfx('zap');
   }
@@ -1127,30 +1127,16 @@ function protonBeam() {
   return true;
 }
 // rayo de protones: corriente naranja que se retuerce con rayos azules alrededor
-function drawProton(x, y, ang, len, w, t) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  const wave = (k, amp, ph) => { ctx.beginPath(); for (let d = 0; d <= len; d += 8) { const a = Math.min(1, d / 40); ctx.lineTo(d, Math.sin(d * k + t * 30 + ph) * amp * a); } ctx.stroke(); };
-  ctx.strokeStyle = 'rgba(249,115,22,.35)'; ctx.lineWidth = w * 1.6; wave(0.03, w * 0.25, 0);
-  ctx.strokeStyle = 'rgba(251,146,60,.85)'; ctx.lineWidth = w * 0.7; wave(0.045, w * 0.35, 1);
-  ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = Math.max(2, w * 0.25); wave(0.06, w * 0.3, 2);
-  ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 2;
-  for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let d = 0; d <= len; d += 14) ctx.lineTo(d, (Math.random() - 0.5) * w * 1.4); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(254,243,199,.8)'; ctx.beginPath(); ctx.arc(len, 0, w * 0.7 + Math.random() * 4, 0, TAU); ctx.fill();
-  ctx.restore();
+function drawProton(x, y, ang, len, w, t) {   // el dibujo está en rayos.js
+  const c = Math.cos(ang), s = Math.sin(ang), n = Math.max(6, Math.ceil(len / 12)), pts = [];
+  for (let i = 0; i <= n; i++) pts.push([x + c * len * i / n, y + s * len * i / n, -s, c]);
+  Rayos.proton(pts, w, t);
 }
 // rayo curvo (curva de Bézier) con la misma pinta que el recto
 function drawProtonCurve(x0, y0, x1, y1, x2, y2, w, t) {
-  const N = 40, pts = [];
-  for (let i = 0; i <= N; i++) { const u = i / N, a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; const tx = 2 * (1 - u) * (x1 - x0) + 2 * u * (x2 - x1), ty = 2 * (1 - u) * (y1 - y0) + 2 * u * (y2 - y1), tl = Math.hypot(tx, ty) || 1; pts.push([a * x0 + b * x1 + c * x2, a * y0 + b * y1 + c * y2, -ty / tl, tx / tl, u]); }
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const wave = (k, amp, ph) => { ctx.beginPath(); for (const [px, py, nx, ny, u] of pts) { const o2 = Math.sin(u * 60 * k * 10 + t * 30 + ph) * amp * Math.min(1, u * 8); ctx.lineTo(px + nx * o2, py + ny * o2); } ctx.stroke(); };
-  ctx.strokeStyle = 'rgba(249,115,22,.35)'; ctx.lineWidth = w * 1.6; wave(0.03, w * 0.25, 0);
-  ctx.strokeStyle = 'rgba(251,146,60,.85)'; ctx.lineWidth = w * 0.7; wave(0.045, w * 0.35, 1);
-  ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = Math.max(2, w * 0.25); wave(0.06, w * 0.3, 2);
-  ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 2;
-  for (let k = 0; k < 2; k++) { ctx.beginPath(); for (const [px, py, nx, ny] of pts) { const o2 = (Math.random() - 0.5) * w * 1.4; ctx.lineTo(px + nx * o2, py + ny * o2); } ctx.stroke(); }
-  ctx.fillStyle = 'rgba(254,243,199,.8)'; ctx.beginPath(); ctx.arc(x2, y2, w * 0.7 + Math.random() * 4, 0, TAU); ctx.fill();
-  ctx.restore();
+  const N = Math.max(12, Math.ceil(Math.hypot(x2 - x0, y2 - y0) / 11)), pts = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; const tx = 2 * (1 - u) * (x1 - x0) + 2 * u * (x2 - x1), ty = 2 * (1 - u) * (y1 - y0) + 2 * u * (y2 - y1), tl = Math.hypot(tx, ty) || 1; pts.push([a * x0 + b * x1 + c * x2, a * y0 + b * y1 + c * y2, -ty / tl, tx / tl]); }
+  Rayos.proton(pts, w, t);
 }
 // ---- Hermano: palmadas que cambian el sitio
 function clapSwap(tx, ty) {

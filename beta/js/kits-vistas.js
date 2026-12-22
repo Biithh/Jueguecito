@@ -33,7 +33,11 @@ const KitVistas=(()=>{
  function shard(x,y,l,w,c){fill(c,x-l,y,x,y-w,x+l,y,x,y+w);line(W,1,x-l*.5,y,x+l*.82,y)}
  // El objeto viaja sin dibujar una segunda mano encima del avatar.
  function manos(q,id){}
+ // Primero la postura del rayo (posturas.js), luego el agarre del arma, el gesto propio del kit y, si no tiene, el gesto común
  function pose(q,id,s){
+   return Posturas.rayo(q,id,s)||poseKit(q,id,s)||(Bocas.pose(q,id,-s)?undefined:Posturas.gesto(q,id,s))
+ }
+ function poseKit(q,id,s){
    const grip=Bocas.pose(q,id,s);if(grip)return grip;
    if(!q||!q.kvHasta||reloj()>q.kvHasta)return;
    const k=q.kvGesto,p=sat((q.kvHasta-reloj())/q.kvDur);
@@ -89,6 +93,8 @@ const KitVistas=(()=>{
    ribbon(r*(.8+.2*f),-a/2,a,12,c,.84);ribbon(r*.88,-a/2,a,3,W,.9)
  };
  const heroIds=new Set(),gameIds=new Set(),cineIds=new Set();
+ // técnicas que ya son un rayo con su propio dibujo (rayos.js): sin adornos encima de las manos ni de la boca
+ const SOLORAYO=new Set(['genos1','mando1','korra1','ace1','harry1','itachi1','gumball3','gohan1','gohan2','cell3','bowser2','nyan1','yorha1','dk1','gon1','jinx2','trunks3']);
  function registrar(id,palette,times,...moves){
    meters[id]=NV.defs.find(d=>d.id===id)?.meter;book[id]=moves;colors[id]=palette;dur[id]=times;
    const variant=id==='nvlokit', a=variant?SKD.nvlokit:AIX[id];
@@ -115,7 +121,7 @@ const KitVistas=(()=>{
        if(id==='mikasa'&&i===1&&ammo<1)return result;
 
        const life=times[i],gestoT=gameIds.has(id)||cineIds.has(id)?Math.min(.85,life):life;P.kvHasta=reloj()+gestoT;P.kvDur=gestoT;P.kvGesto=i;
-       if(k==='magneto3'||k==='leon3'||i===0&&(Bocas.custom.has(id)||Bocas.ports[id]?.type==='barrel'))return result;
+       if(SOLORAYO.has(k)||k==='magneto3'||k==='leon3'||i===0&&(Bocas.custom.has(id)||Bocas.ports[id]?.type==='barrel'))return result;
        const z=visual('kvInicio',x,y,64,life,palette[i],ang);
        z.kv=k;if(heroIds.has(id)||gameIds.has(id)||cineIds.has(id))z.carga=ammo;z.v=id==='todoroki'?+!!P.tdS:v||0;z.dx=P.x-x;z.dy=P.y-y;
        if(!z.dx&&!z.dy)z.follow=true;
@@ -184,7 +190,9 @@ const KitVistas=(()=>{
  function cut(x,y,a,r,c,w=7){at(x,y,a,()=>{shard(0,0,r,w,c);spark(r*.45,0,w*1.6,W,.9,.4)})}
  function ribs(r,c,t){for(let j of [-1,1])for(let i=0;i<5;i++){const x=(i-2)*r*.35;path(c,.83,5,x-8,20*j,x-16,j*r*.85,x+8,j*r,x+19,j*r*.76);path(W,.7,1,x-16,j*r*.85,x+8,j*r)}}
  function eye(r,t,c=R){dot(0,0,r,K);dot(0,0,r*.87,c);dot(0,0,r*.21,K);wheel(3,t,()=>{dot(r*.58,0,r*.16,K);fill(K,r*.48,0,r*.81,-r*.4,r*.72,0)})}
- function fist(x,y,r,c){if(r>.05)Escena.fist(x,y,0,r,c)}
+ // Golpe de puño: el puño ya es el de la ficha (posturas.js); aquí solo va el aire que empuja, sin manos postizas
+ function fist(x,y,r,c){if(r<=.05)return;const g=ctx;g.save();g.translate(x,y);const luna=(k,col,a)=>{g.beginPath();g.ellipse(-r*.45,0,r*1.35*k,r*1.25*k,0,-1.05,1.05);g.ellipse(-r*.95,0,r*1.42*k,r*1.08*k,0,.93,-.93,true);g.closePath();const o=g.globalAlpha;g.globalAlpha=o*a;g.fillStyle=col;g.fill();g.globalAlpha=o};
+  luna(1.12,c,.85);luna(.94,W,.92);for(let j of [-1,0,1])line(j?W:c,Math.max(1,r*.13),-r*(j?1.7:2.1),j*r*.62,-r*(j?.55:.3),j*r*.5);g.restore()}
  function volley(n,r,c,f){for(let j=0;j<n;j++){const h=(f*3+j*.37)%1;ctx.save();ctx.globalAlpha*=sin(h*PI);fist(28+r*h,(j%2?1:-1)*(11+j*4),10+j,c);ctx.restore()}}
  function spiral(n,r,t,c){wheel(n,t,()=>{ctx.beginPath();for(let j=1;j<=24;j++){const a=j/10;ctx.lineTo(cos(a)*r*j/24,sin(a)*r*j/24)}NV.paint.ink(c,.8,3)})}
  function seal(r,t,c,n=6){ring(r,c,2);ring(.81*r,c,1);wheel(n,t,()=>{line(c,2,r,0,r*cos(T*2/n),r*sin(T*2/n));dot(r,0,3,W)})}
@@ -244,7 +252,7 @@ const KitVistas=(()=>{
  (z,f,t)=>{for(let i=0;i<5;i++)at(i*60,i%2?14:-14,0,()=>arc(18*f,-2,2,W,.8,3))},
  (z,f,t)=>{boot(92,t*17,I);wheel(4,t*12,()=>flame(88,0,19,I))});
  registrar('ace',[F,F,G,F],[.2,.54,1.2,1.6],
- (z,f)=>flame(28,-9,10,F),(z,f)=>{flame(42,0,27,F);fist(44,0,19,Y)},
+ (z,f)=>flame(28,-9,10,F),(z,f)=>{flame(42,0,24,F)},
  (z,f,t)=>wheel(9,t,i=>ball(34+42*f,0,3+2*sin(t*8+i),G)),(z,f,t)=>{orbit(5,38+25*f,t*5,F);rays(13,54,t,Y)});
  registrar('megumi',[V,V,I,V],[.21,.79,.53,1.3],
  (z,f)=>{oval(25,0,19,10,K);dot(31,0,5,V)},
@@ -315,7 +323,7 @@ const KitVistas=(()=>{
  (z,f)=>{for(let j of [-1,1])flame(44,14*j,21,I)},(z,f)=>{volley(6,98,F,f);bolt(18,49,f,Y)});
  registrar('gon',[G,Y,I,Y],[.22,.55,.47,1.06],
  (z,f)=>{line(W,1,15,12,80,-13+26*f,112,0);dot(112,0,4,R)},
- (z,f,t)=>{if(!z.v){halo(64,0,28,Y,.36);Escena.fist(64,0,0,18,'#ffb869')}else if(z.v===1){seal(38,t,G,5);ball(29,0,18,Y)}else for(let j of [-1,1])cut(61,0,j*(1-f)*.5,50,I)},
+ (z,f,t)=>{if(!z.v){halo(64,0,28,Y,.36);fist(64,0,20,Y)}else if(z.v===1){seal(38,t,G,5);ball(29,0,18,Y)}else for(let j of [-1,1])cut(61,0,j*(1-f)*.5,50,I)},
  (z,f)=>{line(W,2,18,-15,49,9*sin(f*8));dot(49,9*sin(f*8),6,R)},
  (z,f,t)=>{rays(14,86,-t,Y);fill(K,-12,-14,-102,0,-12,14);fist(45,0,24,G)});
  registrar('killua',[I,I,W,I],[.15,.44,.38,1.5],
@@ -1228,7 +1236,7 @@ const KitVistas=(()=>{
  (z,f)=>{spark(39,-12,16,oro,1-f);shard(14+f*10,8+11*f,4,2,Y)},
  (z,f,t)=>at(21,11,0,()=>orbit(3,14*f,t*12,I)),
  (z,f)=>at(0,0,-1+1.4*sat(f*3),()=>{line(acero,6,12,0,78,0);line(negro,27,73,-25,73,25);line(V,9,82,-23,82,23);spark(81,0,30,I,1-f)}),
- (z,f,t)=>{if(t<1)at(37,-9,0,()=>{poligono(4,23-18*t,.78,R,2);dot(0,0,6*t,R)});else spark(37,0,36,W,1-f)});
+ (z,f,t)=>{if(t<1)at(42,-23,0,()=>{poligono(4,23-18*t,.78,R,2);dot(0,0,6*t,R)});else spark(44,-23,36,W,1-f)});
  juego('lara',[Y,F,acero,oro],[.15,.42,.4,.65],
  (z,f)=>{spark(32,z.lado*14,15,Y,1-f);line(oro,2,10,z.lado*17,4,z.lado*(17+12*f))},
  (z,f)=>{arcoTenso(f,tierra);flame(33,0,11,F)},
@@ -1352,7 +1360,7 @@ const KitVistas=(()=>{
  }
  function lineaCine(x,y,a,len,w){
    if(key==='mando1'&&len===200&&w===30){vis('kvBeskar',x,y,30,.3,I,a);return}
-   if(key!=='jack1'&&key!=='harry3'&&key!=='gumball3')return;
+   if(key!=='jack1'&&key!=='harry3')return;
    const z=vis('kvLinea',x,y,w,.33,key==='jack1'?W:I,a);z.len=len;z.kv=key
  }
  NV.art.kvBeskar=(g,z,f)=>{g.rotate(z.a);shard(100,0,100,6,acero);lightning(200,13,z.t,I)};
@@ -1857,7 +1865,7 @@ const KitVistas=(()=>{
  cine('kong',[tierra,cobre,I,tierra],[.24,.62,.48,.96],
  (z,f)=>{fist(37+36*f,11*z.lado,20,negro);if(z.carga>=100)arc(91,-.76,.76,I,.96,4);for(let i=0;i<4;i++)line(cobre,2,32+i*4,-12,40+i*4,11)},
  (z,f,t)=>{for(let j of [-1,1]){fist(10,j*(16+14*sin(t*21+j)**2),14,tierra);arc(260*f,-.62+j*1.6,.62+j*1.6,cobre,.81,4)}},
- (z,f,t)=>at(0,0,f*1.6-.8,()=>{line(tierra,7,14,0,93,0);fill(azul,72,-12,105,-32,123,0,104,27,73,9);line(I,3,104,-28,118,0,104,22);if(z.carga>=100)lightning(113,8,t,I)}),
+ (z,f,t)=>{const a=-1+2*sat(f*1.7),c=z.carga>=100?I:cobre;arc(104,-1,a,c,.75*(1-f),22);arc(112,-1,a,W,.9*(1-f),4);if(z.carga>=100)at(0,0,a,()=>lightning(118,8,t,I))},
  (z,f,t)=>{vueloObjeto(z,sat(t/.6),()=>oval(0,0,38,29,K,.5));if(t<.6)target(z,()=>{ring(240,cobre,2);ring(240*(1-t/.6),Y,2)})});
  cine('ghidorah',[Y,Y,oro,Y],[.19,.43,.89,1.13],
  (z,f,t)=>{for(let i=-1;i<=1;i++)at(14,18*i,i*.2,()=>lightning(22,4,t+i,Y))},

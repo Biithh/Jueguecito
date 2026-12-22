@@ -483,7 +483,7 @@ const Fulgor=(()=>{
    const pad=(z.r||0)+abs(z.len||0)+180;
    if(x < -pad||y < -pad||x>VW+pad||y>VH+pad)return;
    const id=z.nvId,t=z.t,r=z.r,o=sat((1-f)*3.2),c=valid(z.col)?z.col:'#82baff';
-   if(z.k==='beam'){beam(x,y,z.a,z.len,r,o,c,id);return}
+   if(z.k==='beam'){if(!Rayos.has(z))beam(x,y,z.a,z.len,r,o,c,id);return}
    if(z.k==='trail'&&z.len>8&&Number.isFinite(z.a)){
      const L=z.len;
      at(x,y,z.a);ctx.globalCompositeOperation='lighter';

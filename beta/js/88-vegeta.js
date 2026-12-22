@@ -114,18 +114,6 @@ function vgBeamFx(Q, b, cx, cy, w, fade) {
   const g = ctx, a = b.ang, ca = Math.cos(a), sa = Math.sin(a), L = b.len || 0, eye = b.eye || 14, x = Q.x - cx + ca * eye, y = Q.y - cy + sa * eye, t = game.t, rgb = vgBeamRgb(b), big = b.pal !== 'purple';
   const taper = d => Math.min(1, d / (b.taper || 110));
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  // dos hebras de energía que giran en espiral alrededor del rayo
-  for (let sIdx = 0; sIdx < 2; sIdx++) {
-    g.strokeStyle = sIdx ? '#fff' : `rgb(${rgb})`; g.lineWidth = big ? 4 : 2.5; g.globalAlpha = (sIdx ? 0.55 : 0.8) * fade; g.beginPath();
-    for (let k = 0; k <= 48; k++) { const d = L * k / 48, o = Math.sin(d * 0.022 - t * 28 + sIdx * Math.PI) * w * 0.62 * taper(d); k ? g.lineTo(x + ca * d - sa * o, y + sa * d + ca * o) : g.moveTo(x, y); }
-    g.stroke();
-  }
-  // anillos de energía que corren hacia delante
-  for (let i = 0; i < 5; i++) { const d = (t * 1500 + i * 260) % 1300; if (d > L || d < 30) continue; const R = w * 0.75 * taper(d); g.globalAlpha = 0.6 * fade; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x + ca * d, y + sa * d, R * 0.32, R, a, 0, TAU); g.stroke(); }
-  // en las manos: bola de luz y onda que late
-  const pulse = 0.85 + 0.15 * Math.sin(t * 40);
-  g.globalAlpha = 0.7 * fade; g.drawImage(rkGlowSpr(rgb), x - w * 0.8 * pulse, y - w * 0.8 * pulse, w * 1.6 * pulse, w * 1.6 * pulse);
-  const ph = (t * 3) % 1; g.globalAlpha = (1 - ph) * 0.6 * fade; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, w * (0.4 + ph) * 0.5, w * (0.6 + ph * 1.8), a, 0, TAU); g.stroke();
   // punta: donde el rayo choca, estalla en luz
   if (L < (b.maxLen || 1200) - 5 && L > 40) { const ex = x + ca * L, ey = y + sa * L; g.globalAlpha = 0.9 * fade; g.drawImage(rkGlowSpr(rgb), ex - w * 2, ey - w * 2, w * 4, w * 4); g.drawImage(rkGlowSpr(VG_WHITE), ex - w * 0.8, ey - w * 0.8, w * 1.6, w * 1.6); }
   g.restore(); g.globalAlpha = 1;

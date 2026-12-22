@@ -14,6 +14,14 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Puesta en marcha de las propuestas votadas (22-12-2026)
+Votos del usuario: 108 «sí» y 7 «no» (Kai, Cole y Medusa se quedan igual; Pepinillo Rick como variante; otra C para Rigby y Mordecai; fuera Alicia).
+- [x] **Rayos y relámpagos**: cada uno con su dibujo y saliendo del sitio exacto (ojos, visor, boca abierta, palmas, hacha, varita). Manos propias por debajo del pelo. Ulti de Cíclope rehecha. Ace sin el puño de dibujo. Shrek monta a Dragona. Probado: 268 personajes y 49 variantes sin errores en alto y bajo; en línea dos parejas; rendimiento igual que antes.
+- [ ] Explosiones de cada tipo, marcas del suelo y textos
+- [ ] Habilidades nuevas de los personajes clásicos
+- [ ] Dioses y Reaper rehechos, Alicia fuera
+- [ ] Efectos de las 44 ultis y habilidades flojas
+
 ## Beta · Propuestas de habilidades (22-12-2026, pedidas por el usuario)
 Repasados los 268 personajes: **`PROPUESTAS-HABILIDADES.md`** (14 rehacer, 54 cambiar una habilidad, 44 mejorar efectos, 156 dejar igual, y 3 arreglos generales). **No hay nada hecho**: espera a que el usuario elija.
 - El usuario marca sí / no y notas en https://claude.ai/artifact/1rmzaJQkBVJHR3nsZatcHp (se leen con `ArtifactData`, colección `votos`, un documento por `id`: `{v: 'si'|'no'|'', nota}`; los generales son `g-zonas`, `g-explosion` y `g-textos`).

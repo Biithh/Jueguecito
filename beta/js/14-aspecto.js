@@ -1208,6 +1208,7 @@ function drawSpearShape(x, y, rot, sc) {   // aguja blanca de Espina
 }
 
 function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
+  if (palette !== 'ink' && Rayos.breath(P?.c?.id, ox, oy, ang, len, w, intensity, palette)) return;   // cada rayo con su dibujo (rayos.js)
   Fulgor.beam(ox,oy,ang,len,w,intensity,palette,P?.c?.id);
   const ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
   const wob = 1 + 0.1 * Math.sin(game.t * 45);
@@ -1243,7 +1244,7 @@ function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
   if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
-  const x = P.x - cx, y = P.y - cy, a = P.c.id==='visor' && Number.isFinite(P.breath?.ang) ? P.breath.ang : P.angle, c = P.c;
+  const x = P.x - cx, y = P.y - cy, a = Posturas.ang(P), c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
   if (P.orga > 0 && c.id === 'gunter') { drawOrgalorg(x, y, game.t, P); return; }
@@ -2709,6 +2710,7 @@ function drawPlayerOver(cx, cy) {
   }
   if (P === players[0]) drawHealBeams(cx, cy);
   drawPlayer(cx, cy);
+  Rayos.ojos(P, cx, cy);   // rayos de los ojos, encima de la cabeza (rayos.js)
   if (P !== me) drawMateTag(cx, cy);
   if (P.ghost) {   // fantasma de tinta
     const gh = P.ghost, x = gh.x - cx, y = gh.y - cy + Math.sin(game.t * 5) * 4;
@@ -2772,7 +2774,7 @@ function drawPlayerOver(cx, cy) {
     ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 6; circle(x, y, P.r + 14); ctx.stroke();
     ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
   }
-  if (P.kiCharge) {   // cargando la onda de energía
+  if (P.kiCharge && P.c.id !== 'guerrero') {   // cargando la onda de energía (la de Goku, entre sus manos: drawBeamHands)
     const f = P.kiCharge.t / 3, x = P.x - cx + Math.cos(P.angle) * 22, y = P.y - cy + Math.sin(P.angle) * 22;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.5; ctx.fillStyle = '#38bdf8'; circle(x, y, 8 + f * 18); ctx.fill();

@@ -593,7 +593,7 @@
     perks: [['kl1', 'Familia Zoldyck', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['kl2', 'Inmune al veneno', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }],
       ['kl3', 'Yo-yós', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }], ['kl4', 'Choco Robots', 'Los Voltios se llenan un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
     leg: ['Alluka', 'Una vez por partida, al morir te curas entera.', () => { P.klAl = true; P.ktLife = 1; }],
-    tick(dt) { if (P.klG > 0) { P.klG -= dt; P.abCd = Math.min(P.abCd, 0.4); } if (inF('godspeed')) { P._klT = (P._klT || 0) - dt; if (P._klT <= 0) { const e = near(P.x, P.y, 1, 130)[0]; if (e) { P._klT = 0.25; hurt(e, 60, { stun: 0.2 }); bolts.push({ pts: [{ x: P.x, y: P.y }, { x: e.x, y: e.y }], t: 0, life: 0.15 }); } } }
+    tick(dt) { if (P.klG > 0) { P.klG -= dt; P.abCd = Math.min(P.abCd, 0.4); } if (inF('godspeed')) { P._klT = (P._klT || 0) - dt; if (P._klT <= 0) { const e = near(P.x, P.y, 1, 130)[0]; if (e) { P._klT = 0.25; hurt(e, 60, { stun: 0.2 }); bolts.push({ w: P?.c?.id, pts: [{ x: P.x, y: P.y }, { x: e.x, y: e.y }], t: 0, life: 0.15 }); } } }
       },
     onRevive() { if (P.klAl) { P.hp = P.maxHp; say('¡Onii-chan!', '#f9a8d4'); } },
     anims: ['castp', 'vanish', 'charge'] });

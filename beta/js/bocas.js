@@ -101,7 +101,7 @@ const Bocas=(()=>{
    return {x:p.x*side,y:p.y+(q.moving?.5*sin(game.t*12):0)}
  }
  function point(q,p,side=1){
-   const {x,y}=local(q,p,side),s=scale(q),a=q.angle;
+   const {x,y}=local(q,p,side),s=scale(q),a=Posturas.ang(q);
    return {x:q.x+(y*cos(a)+x*sin(a))*s,y:q.y+(y*sin(a)-x*cos(a))*s}
  }
  function emit(q,b,p,side){
@@ -328,5 +328,7 @@ const Bocas=(()=>{
    ctx.globalAlpha=1;ctx.strokeStyle=laser?'#ffb398':pulse?'#9cf8ff':'#ffe6a9';ctx.lineWidth=laser?2.75:1.75;ctx.stroke();
    ctx.restore();return true
  }
- return {profile,ports,custom,fixed,pose,point,bind,beam,ray,touch,stop,paint,vader,projectile,launching}
+ // punto cualquiera de la ficha (lado, delante) en coordenadas del mundo
+ const en=(q,x,y)=>point(q,{x,y},1);
+ return {profile,ports,custom,fixed,pose,point,en,bind,beam,ray,touch,stop,paint,vader,projectile,launching}
 })();

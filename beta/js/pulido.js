@@ -57,7 +57,7 @@ const Pulido=(()=>{
   if(world!==game){world=game;booms=[];shards=[];puffs=[];glints=[];zaps=[];alive=new Map();mobs=new WeakMap();bodies=new WeakMap()}
   low=OPT.fx==='bajo';few=low||!!autoFew||OPT.fx!=='alto'||MOBILE;
   for(const r of rings)if(r.boom&&!seen.has(r)){seen.add(r);boom(r.x,r.y,r.max,r.color)}
-  if(!low)for(const b of bolts)if(!seen.has(b)){seen.add(b);const p=b.pts&&b.pts[b.pts.length-1];if(p&&!b.needle&&zaps.length<12)zaps.push({x:p.x,y:p.y,t:now(),life:.46,c:b.gold?'#ffb305':b.red||b.dark?'#ef4444':'#6db4ff',s:floor(p.x*3+p.y)%991})}
+  if(!low)for(const b of bolts)if(!seen.has(b)){seen.add(b);const p=b.pts&&b.pts[b.pts.length-1];if(p&&!b.needle&&zaps.length<12)zaps.push({x:p.x,y:p.y,t:now(),life:.46,c:b.gold?'#ffb305':b.red||b.dark?'#ef4444':Rayos.Z[b.w]?.c||'#6db4ff',n:Rayos.Z[b.w]?.n,s:floor(p.x*3+p.y)%991})}
   if(state==='netguest'&&!low){   // el invitado no ejecuta killEnemy: ve morir a los que desaparecen con poca vida
    const live=new Set(enemies);
    for(const [e,p] of alive)if(!live.has(e)&&p<.45)die(e);
@@ -182,7 +182,7 @@ const Pulido=(()=>{
    stamp('burn','#0b0710',x,y,34,.6*(1-f*f),28);ctx.save();ctx.globalCompositeOperation='lighter';stamp('glow',z.c,x,y,86*(1-f*.4),.75*(1-f)**1.5,62);ctx.lineCap=ctx.lineJoin='round';
    const k=floor(f*11);ctx.beginPath();
    for(let i=0;i<(few?3:6);i++){const a=i*T/6+sd(z.s+i)+k*.21,l=(24+40*sd(z.s+i*3))*(.4+f);ctx.moveTo(x+cos(a)*8,y+sin(a)*6);for(let j=1;j<=4;j++){const d=8+l*j/4,w=(sd(z.s+i*9+j+k*5)-.5)*.6;ctx.lineTo(x+cos(a+w)*d,y+sin(a+w)*d*.8)}}
-   ctx.globalAlpha=(1-f)*.75;ctx.strokeStyle=z.c;ctx.lineWidth=4.5;ctx.stroke();ctx.globalAlpha=1-f;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()
+   ctx.globalAlpha=1-f*.8;ctx.strokeStyle=z.c;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1-f;ctx.strokeStyle=z.n||'#fff';ctx.lineWidth=1.3;ctx.stroke();ctx.restore()
   }
   zaps=zaps.filter(z=>now()-z.t<z.life);ctx.globalAlpha=1
  }
@@ -284,6 +284,7 @@ const Pulido=(()=>{
  function boltsDraw(cx,cy){
   ctx.save();ctx.lineJoin=ctx.lineCap='round';
   for(const b of bolts){
+   if(Rayos.bolt(b,cx,cy))continue;
    const o=max(0,1-b.t/b.life)*(floor(b.t*42)%3===1?.6:1),A=b.pts;if(!A||A.length<2)continue;
    const col=b.gold?'#ffb305':b.red?'#ef4444':b.needle?'#f04b5b':b.dark?'#dc2626':'#6db4ff',e=A[A.length-1];
    const line=()=>{ctx.beginPath();A.forEach((p,i)=>i?ctx.lineTo(p.x-cx,p.y-cy):ctx.moveTo(p.x-cx,p.y-cy))};

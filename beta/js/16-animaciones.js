@@ -44,7 +44,7 @@ function startAnim(spec) {
 function animSpec(id, slot) { if (P && P.c && P.c.skin) { const d = SKD[P.c.skin]; return d && d.anims ? d.anims[slot] : null; } if (id === 'boxeador' && slot === 0 && P && P.curse > 0) return null; const a = ANIMS[id]; return a ? a[slot] : null; }
 // usa el gesto y lanza el efecto en el momento del golpe
 function withAnim(slot, fn) {
-  const w = startAnim(animSpec(P.c.id, slot));
+  const w = startAnim(animSpec(P.c.id, slot)); if (P.anim) P.anim.n = slot;
   if (w < 0.05) { fn(); return; }
   P.animLock = Math.max(P.animLock || 0, w); const Q = P;
   later(w, () => { if (Q.dead || state !== 'playing') return; fn(); });
@@ -134,9 +134,12 @@ function musicNote(x, y, s, col, a) { ctx.save(); ctx.globalAlpha *= a; ctx.fill
 function drawAnimFx(Q, x, y, layer) {
   if(['visor','leon','cazadora','tirano','gon','magneto','megumi','piccolo','freezer','marceline','tronador','infinito','shangchi','madeline','buzz','allmight','ghidorah','hanzo'].includes(Q.c.id)||Q.anim?.k==='throw')return;
   const A = Q.anim; if (!A) return;
+  if (A.n !== undefined && Rayos.de(Q.c.id, A.n)) { if (layer === 'over') Rayos.carga(Q, x, y); return; }   // si lo que viene es un rayo, la energía se junta donde va a salir
   if((A.k==='force'||A.k==='punch'||A.k==='call')&&Q.kvHasta>=game.t)return;
   const c = Q.c, p = animP(Q), h = A.h, F = animPh(p, h), a = Q.angle, r = c.r * VIS_SCALE * (Q.titan > 0 ? 2.1 : Q.lssj > 0 ? 1.4 : 1), col = c.color, skin = animSkin(c), suit = animSuit(c), t = game.t;
   const pre = F.pre, post = F.post, hit = F.hit;
+  // Las manos de cast, force, charge… son las de la propia ficha (posturas.js), siempre por debajo de la cabeza: aquí solo van los efectos.
+  const propias = Posturas.propias(Q), nada = () => {}, brazo = propias ? nada : animArm, palma = propias ? nada : drawPalm, puno = propias ? nada : drawFist;
   ctx.save();
   if (layer === 'under') {
     switch (A.k) {
@@ -161,7 +164,7 @@ function drawAnimFx(Q, x, y, layer) {
       else { hx = r * 1.4; hy = r * 0.25; }
       const tr = !hit && pre > 0.4 && pre < 0.85 ? Math.sin(t * 80) * 2.2 : 0, shake = hit && post < 0.25 ? Math.sin(t * 90) * 3 : 0;
       if (!hit && pre > 0.85) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = r * 0.5; ctx.lineCap = 'round'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.3, s * r * 2.9); ctx.quadraticCurveTo(hx - r * 0.2, s * (hy + r * 0.9), hx, s * hy); ctx.stroke(); } }   // estela del golpe
-      for (const s of [-1, 1]) { animArm(0, s * sh, hx + shake, s * (hy + tr), r * 0.55, suit, skin); drawPalm(hx + shake, s * (hy + tr), hit ? s * -0.1 : s * (1.3 * (1 - pre)), big, skin); }
+      for (const s of [-1, 1]) { brazo(0, s * sh, hx + shake, s * (hy + tr), r * 0.55, suit, skin); palma(hx + shake, s * (hy + tr), hit ? s * -0.1 : s * (1.3 * (1 - pre)), big, skin); }
       if (hit) { const k = post; impactBurst(r * 1.9, 0, r * (1.2 + k * 2.4), 1 - k * 1.1, '#fef9c3', 16); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowDot(r * 1.8, 0, r * (2 + k * 3), '#ffffff', (1 - k) * 0.8); ctx.restore();
         ctx.strokeStyle = 'rgba(255,255,255,' + (1 - k) + ')'; for (let j = 0; j < 4; j++) { ctx.lineWidth = (6 - j) * (1 - k) + 1; const R = r * (2 + k * 9 + j * 1.6); ctx.beginPath(); ctx.arc(0, 0, R, -0.8, 0.8); ctx.stroke(); }
         ctx.lineWidth = 2.5; for (let j = -4; j <= 4; j++) { ctx.beginPath(); ctx.moveTo(r * 2.4 + k * r * 4, j * r * 0.3); ctx.lineTo(r * 3.6 + k * r * 7, j * r * 0.6); ctx.stroke(); } }
@@ -174,9 +177,9 @@ function drawAnimFx(Q, x, y, layer) {
       if (!hit && pre > 0.75) { ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = r * 0.9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-L * 0.5, hy); ctx.lineTo(tip, hy); ctx.stroke(); }
       const dir = tip >= 0 ? 1 : -1, len = Math.max(6, Math.abs(tip));
       ctx.save(); ctx.translate(0, hy); if (dir < 0) ctx.scale(-1, 1);
-      if (W === 'hammer') { hrect(0, -3.5, len, 7, '#78350f', '#451a03', 1.2, 2); ctx.save(); ctx.translate(len, 0); ctx.scale(big, big); const hd = r * 0.7; hrect(-hd * 0.45, -hd * 0.8, hd * 0.9, hd * 1.6, '#9ca3af', '#1f2937', 2.2, 4); hrect(-hd * 0.4, -hd * 0.8, hd * 0.22, hd * 1.6, '#fbbf24'); hrect(hd * 0.25, -hd * 0.65, hd * 0.15, hd * 1.3, 'rgba(255,255,255,.4)'); ctx.restore(); drawFist(r * 0.25, 0, 0, r * 0.32, skin); }
-      else if (W === 'pan') { ctx.save(); ctx.translate(len * .75 + r * .6 * big, 0); ctx.scale(big, big); Propios.pan(r * .72); ctx.restore(); drawFist(r * .25, 0, 0, r * .3, skin); }
-      else { drawFist(len * 0.9, 0, 0, r * 0.6 * big, skin); }
+      if (W === 'hammer') { hrect(0, -3.5, len, 7, '#78350f', '#451a03', 1.2, 2); ctx.save(); ctx.translate(len, 0); ctx.scale(big, big); const hd = r * 0.7; hrect(-hd * 0.45, -hd * 0.8, hd * 0.9, hd * 1.6, '#9ca3af', '#1f2937', 2.2, 4); hrect(-hd * 0.4, -hd * 0.8, hd * 0.22, hd * 1.6, '#fbbf24'); hrect(hd * 0.25, -hd * 0.65, hd * 0.15, hd * 1.3, 'rgba(255,255,255,.4)'); ctx.restore(); puno(r * 0.25, 0, 0, r * 0.32, skin); }
+      else if (W === 'pan') { ctx.save(); ctx.translate(len * .75 + r * .6 * big, 0); ctx.scale(big, big); Propios.pan(r * .72); ctx.restore(); puno(r * .25, 0, 0, r * .3, skin); }
+      else { puno(len * 0.9, 0, 0, r * 0.6 * big, skin); }
       ctx.restore();
       if (hit) impactBurst(L + r * 0.4, hy, r * (1 + post * 1.8), 1 - post * 1.2, '#fde68a', 14);
       break; }
@@ -184,32 +187,32 @@ function drawAnimFx(Q, x, y, layer) {
       for (let j = 0; j < 10; j++) { const aa = j * TAU / 10, d = r * (1 + post * 2.5); ctx.fillStyle = j % 2 ? '#a8a29e' : '#78716c'; circle(Math.cos(aa) * d, Math.sin(aa) * d * 0.6 - Math.sin(post * Math.PI) * r * 1.2, 3.5 * (1 - post) + 1); ctx.fill(); } } break;
     case 'cast': {   // manos delante; brillan al máximo justo en el golpe
       const k = hit ? 1 - post : pre;
-      for (const s of [-1, 1]) { const hx = r * (0.9 + 0.4 * easeOut(Math.min(1, p * 3))), hy = s * r * 0.5; animArm(0, s * sh, hx, hy, r * 0.42, suit, skin); drawPalm(hx, hy, -s * 0.3, r * 0.45, skin); glowDot(hx + r * 0.3, hy, r * 0.9 * k, col, k); }
+      for (const s of [-1, 1]) { const hx = r * (0.9 + 0.4 * easeOut(Math.min(1, p * 3))), hy = s * r * 0.5; brazo(0, s * sh, hx, hy, r * 0.42, suit, skin); palma(hx, hy, -s * 0.3, r * 0.45, skin); glowDot(hx + r * 0.3, hy, r * 0.9 * k, col, k); }
       if (!hit) for (let j = 0; j < 10; j++) { const aa = j * TAU / 10 + t * 4, d = r * (2.6 - pre * 2.2); ctx.fillStyle = col; circle(r * 1.3 + Math.cos(aa) * d, Math.sin(aa) * d, 2.2); ctx.fill(); }
       else { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.globalAlpha = 1 - post; ctx.lineWidth = 3; circle(r * 1.4, 0, r * (0.5 + post * 2)); ctx.stroke(); }
       break; }
     case 'castp': {   // solo los brazos hacia delante, sin efectos
       const k = hit ? 1 - post * 0.6 : easeOut(pre);
-      for (const s of [-1, 1]) { const hx = r * (0.7 + 0.6 * k), hy = s * r * 0.45; animArm(0, s * sh, hx, hy, r * 0.42, suit, skin); drawPalm(hx, hy, -s * 0.3, r * 0.45, skin); }
+      for (const s of [-1, 1]) { const hx = r * (0.7 + 0.6 * k), hy = s * r * 0.45; brazo(0, s * sh, hx, hy, r * 0.42, suit, skin); palma(hx, hy, -s * 0.3, r * 0.45, skin); }
       break; }
     case 'summon': {   // manos hacia el suelo y el círculo se enciende en el golpe
-      for (const s of [-1, 1]) { const hx = r * 1.1, hy = s * r * 0.75; animArm(0, s * sh, hx, hy, r * 0.42, suit, skin); drawPalm(hx, hy, s * 0.5, r * 0.45, skin); }
+      for (const s of [-1, 1]) { const hx = r * 1.1, hy = s * r * 0.75; brazo(0, s * sh, hx, hy, r * 0.42, suit, skin); palma(hx, hy, s * 0.5, r * 0.45, skin); }
       if (hit) { ctx.rotate(-a); for (let j = 0; j < 6; j++) { const aa = j * TAU / 6 + t, d = r * 2.4; glowDot(Math.cos(aa) * d, Math.sin(aa) * d * 0.62, r * 0.6, col, 1 - post); } }
       break; }
     case 'call': {   // brazos arriba, las manos se encienden y suelta la energía en el golpe
       const up = easeOut(Math.min(1, pre)), k = hit ? 1 - post : pre;
-      for (const s of [-1, 1]) { const hx = r * 0.25, hy = s * r * (1.2 - 0.6 * up); animArm(0, s * sh, hx, hy, r * 0.42, suit, skin); drawPalm(hx, hy, 0, r * (0.4 + 0.14 * up), skin); glowDot(hx, hy, r * 0.8 * k, col, k); }
+      for (const s of [-1, 1]) { const hx = r * 0.25, hy = s * r * (1.2 - 0.6 * up); brazo(0, s * sh, hx, hy, r * 0.42, suit, skin); palma(hx, hy, 0, r * (0.4 + 0.14 * up), skin); glowDot(hx, hy, r * 0.8 * k, col, k); }
       if (hit) { ctx.rotate(-a); for (let j = 0; j < 10; j++) { const aa = j * TAU / 10, d = r * (0.6 + post * 2.2); ctx.fillStyle = col; ctx.globalAlpha = 1 - post; circle(Math.cos(aa) * d, Math.sin(aa) * d * 0.6 - post * r * 2, 2.5); ctx.fill(); } }
       break; }
     case 'charge': {   // manos juntas delante, la bola crece y en el golpe se suelta
       const R = r * (0.25 + 0.75 * easeOut(pre)) * (hit ? 1 - post : 1), hx = hit ? r * (1.0 + 0.5 * Math.min(1, post * 4)) : r * 1.0;
-      for (const s of [-1, 1]) { animArm(0, s * sh, hx, s * r * 0.45, r * 0.42, suit, skin); drawPalm(hx, s * r * 0.45, -s * 0.9, r * 0.42, skin); }
+      for (const s of [-1, 1]) { brazo(0, s * sh, hx, s * r * 0.45, r * 0.42, suit, skin); palma(hx, s * r * 0.45, -s * 0.9, r * 0.42, skin); }
       if (R > 1) { glowDot(hx + r * 0.5, 0, R * 1.8, col, 0.9); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#fff'; circle(hx + r * 0.5, 0, R * 0.45); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
       if (!hit) for (let j = 0; j < 12; j++) { const aa = j * TAU / 12 + t * 3, d = r * (3 - ((t * 2.5 + j * 0.083) % 1) * 2.6); ctx.fillStyle = col; circle(hx + r * 0.5 + Math.cos(aa) * d, Math.sin(aa) * d, 2); ctx.fill(); }
       break; }
     case 'force': {   // un brazo estirado con la mano abierta; en el golpe sale una onda de la palma
       const ext = easeOut(Math.min(1, pre * 1.2)), hx = r * (0.8 + 0.8 * ext), hy = r * 0.35;
-      animArm(0, sh, hx, hy, r * 0.45, suit, skin); drawPalm(hx, hy, 0, r * 0.48, skin);
+      brazo(0, sh, hx, hy, r * 0.45, suit, skin); palma(hx, hy, 0, r * 0.48, skin);
       if (hit) { ctx.strokeStyle = col; for (let j = 0; j < 3; j++) { const kk = post * 1.4 - j * 0.2; if (kk <= 0 || kk >= 1) continue; ctx.globalAlpha = 1 - kk; ctx.lineWidth = 4 * (1 - kk) + 1; ctx.beginPath(); ctx.arc(hx, hy, r * (0.6 + kk * 2.4), -0.8, 0.8); ctx.stroke(); } }
       break; }
     case 'roar': if (hit) { ctx.strokeStyle = col; ctx.lineCap = 'round';   // ondas de sonido desde el golpe
@@ -218,12 +221,12 @@ function drawAnimFx(Q, x, y, layer) {
     case 'throw': {   // el brazo va hacia atrás y suelta justo en el golpe
       const th = hit ? 2.4 * Math.max(0, 1 - post * 4) - 0.2 * Math.min(1, post * 4) : 2.4 * easeOut(pre), L = r * 1.7;
       const hx = Math.cos(th) * L * 0.9, hy = r * 0.5 + Math.sin(th) * L * 0.55;
-      animArm(0, sh, hx, hy, r * 0.45, suit, skin); drawFist(hx, hy, -th * 0.5, r * 0.42, skin);
+      brazo(0, sh, hx, hy, r * 0.45, suit, skin); puno(hx, hy, -th * 0.5, r * 0.42, skin);
       if (hit && post < 0.5) { ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - post * 2)})`; ctx.lineWidth = r * 0.5; ctx.beginPath(); ctx.ellipse(0, r * 0.5, L * 0.9, L * 0.55, 0, Math.max(0, th), 2.4); ctx.stroke(); }
       break; }
     case 'punch': {   // puño atrás y, en el golpe, estirado del todo
       const k = hit ? 1 - Math.max(0, post - 0.4) / 0.6 : -0.3 * pre, L = r * (0.9 + 1.4 * Math.max(0, k));
-      drawFist(L + r * 0.2, r * 0.15, 0, r * 0.62, skin);
+      puno(L + r * 0.2, r * 0.15, 0, r * 0.62, skin);
       if (hit) { impactBurst(L + r * 0.9, r * 0.15, r * (0.7 + post), 1 - post * 1.3, '#fef3c7'); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - post) + ')'; ctx.lineWidth = 2; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(-r * 0.5, j * r * 0.35); ctx.lineTo(-r * 2, j * r * 0.45); ctx.stroke(); } }
       break; }
     case 'lunge': ctx.strokeStyle = `rgba(255,255,255,${0.7 * Math.sin(p * Math.PI)})`; ctx.lineWidth = 2.5; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(-r * 1.1, j * r * 0.4); ctx.lineTo(-r * 2.6, j * r * 0.4); ctx.stroke(); } break;
@@ -235,15 +238,15 @@ function drawAnimFx(Q, x, y, layer) {
         glowDot(0, 0, r * 2.4, col, k); }
       break; }
     case 'snap': {   // guantelete levantado, las gemas se encienden → chasquido en el golpe → destello
-      const hx = r * 0.5, hy = r * 1.05, sz = r * (0.55 + 0.15 * pre);
-      animArm(0, sh, hx, hy, r * 0.45, suit, skin); drawFist(hx, hy, -0.6, sz, skin);
-      ctx.fillStyle = skin; ctx.strokeStyle = shadeColor(skin, -0.45); ctx.lineWidth = 1.5; const fx = hx + sz * 0.9, fy = hy - sz * (hit ? 0.1 : 0.6); ctx.beginPath(); ctx.ellipse(fx, fy, sz * 0.38, sz * 0.18, hit ? 0.2 : -0.8, 0, TAU); ctx.fill(); ctx.stroke();
+      const hx = propias ? r * 0.88 : r * 0.5, hy = propias ? -r * 0.97 : r * 1.05, sz = r * (0.55 + 0.15 * pre);
+      brazo(0, sh, hx, hy, r * 0.45, suit, skin); puno(hx, hy, -0.6, sz, skin);
+      ctx.fillStyle = skin; ctx.strokeStyle = shadeColor(skin, -0.45); ctx.lineWidth = 1.5; const fx = hx + sz * 0.9, fy = hy - sz * (hit ? 0.1 : 0.6); if (!propias) { ctx.beginPath(); ctx.ellipse(fx, fy, sz * 0.38, sz * 0.18, hit ? 0.2 : -0.8, 0, TAU); ctx.fill(); ctx.stroke(); }
       if (hit) { impactBurst(fx + 4, fy, r * (0.5 + post * 1.4), 1 - post, '#fde047', 8); ctx.rotate(-a); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(253,224,71,${1 - post})`; ctx.lineWidth = 3; circle(0, 0, r * (1 + post * 12)); ctx.stroke(); }
       else { ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 6; j++) glowDot(hx + Math.cos(j + t * 3) * sz, hy + Math.sin(j + t * 3) * sz, r * 0.25 * pre, ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#fde047'][j], pre); }
       break; }
     case 'buff': { ctx.rotate(-a); const k = Math.sin(p * Math.PI); ctx.strokeStyle = col; ctx.globalAlpha = k; ctx.lineWidth = 3; circle(0, 0, r * (1.2 + p * 0.8)); ctx.stroke();
       for (let j = 0; j < 8; j++) { const aa = j * TAU / 8, d = r * 1.3; ctx.fillStyle = j % 2 ? '#fff' : col; ctx.save(); ctx.translate(Math.cos(aa) * d, Math.sin(aa) * d * 0.7 - p * r * 2.2); ctx.rotate(t * 3); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); } break; }
-    case 'plant': { const k = hit ? 1 - post : easeOut(pre); animArm(0, sh, r * (0.8 + 0.6 * k), r * 0.4, r * 0.45, suit, skin); drawPalm(r * (0.9 + 0.7 * k), r * 0.4, 0, r * 0.42, skin); break; }
+    case 'plant': { const k = hit ? 1 - post : easeOut(pre); brazo(0, sh, r * (0.8 + 0.6 * k), r * 0.4, r * 0.45, suit, skin); palma(r * (0.9 + 0.7 * k), r * 0.4, 0, r * 0.42, skin); break; }
     case 'slash': { const th = hit ? -1.6 + 3.2 * Math.min(1, 0.45 + post) : -1.6 + 1.45 * pre, L = r * 2.4; ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, 0, r, 0, 0, L); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.8, `rgba(255,255,255,${0.7 * (1 - post)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(0, 0, L, -1.6, th); ctx.arc(0, 0, r * 1.1, th, -1.6, true); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.rotate(th); hrect(r * 0.7, -3, L - r * 0.7, 6, '#e5e7eb', '#374151', 1.2, 2); ctx.restore(); break; }
     case 'notes': ctx.rotate(-a); for (let j = 0; j < 7; j++) { const ph = (p * 1.4 + j * 0.15) % 1, aa = j * 0.9 - 1.2; musicNote(Math.cos(aa) * r * (1.2 + ph * 2), -r * 0.6 - ph * r * 2.5 + Math.sin(aa) * r, 6 + (j % 3) * 2, j % 2 ? col : '#fff', Math.sin(ph * Math.PI)); } break;
@@ -252,34 +255,17 @@ function drawAnimFx(Q, x, y, layer) {
 }
 
 // =============================================================== manos que sostienen el rayo hasta que acaba
+// Los brazos los pone la ficha (posturas.js); aquí, la bola de energía entre las manos.
 const BEAM_HANDS = { guerrero: 'kame', vegeta: 'flash' };
 function drawBeamHands(Q, x, y) {
-  const kind = BEAM_HANDS[Q.c.id]; if (!kind) return;
-  const c = Q.c, r = c.r * VIS_SCALE * (Q.lssj > 0 ? 1.4 : 1), skin = animSkin(c), suit = animSuit(c), t = game.t, sh = r * 0.85, col = c.color;
-  const W = Q.windup && Q.windup.kind === 'sphere' ? Q.windup : null, B = Q.breath, K = Q.kiCharge;
-  if (!W && !B && !K) return;
-  ctx.save(); ctx.translate(x, y);
-  if (W) {   // Genkidama: los dos brazos arriba sujetando la esfera
-    ctx.rotate(Q.angle); for (const s of [-1, 1]) { animArm(0, s * sh, r * 0.2, s * r * 0.55, r * 0.42, suit, skin); drawPalm(r * 0.2, s * r * 0.55, 0, r * 0.5, skin); }
-    ctx.restore(); return;
-  }
-  const charging = K || (B && B.phase === 'charge'), ang = B ? B.ang : Q.angle; ctx.rotate(ang);
-  if (charging) {
-    if (kind === 'kame') {   // manos juntas a un lado de la cadera con la bola creciendo
-      const k = K ? Math.min(1, K.t / 3) : 1 - B.t / B.total, hx = -r * 0.25, hy = r * 1.05;
-      for (const s of [-1, 1]) animArm(0, s * sh, hx + s * r * 0.12, hy, r * 0.42, suit, skin);
-      drawPalm(hx - r * 0.18, hy, Math.PI * 0.5, r * 0.45, skin); drawPalm(hx + r * 0.18, hy, -Math.PI * 0.5, r * 0.45, skin);
-      glowDot(hx, hy, r * (0.5 + k * 0.9), '#38bdf8', 0.95); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#e0f2fe'; circle(hx, hy, r * (0.15 + k * 0.3)); ctx.fill();
-    } else {   // Final Flash: brazos abiertos cargando y se juntan delante
-      const k = B ? 1 - B.t / B.total : 0.5;
-      for (const s of [-1, 1]) { const hx = r * (0.2 + 1.1 * k), hy = s * r * (2.0 - 1.75 * k); animArm(0, s * sh, hx, hy, r * 0.45, suit, skin); drawPalm(hx, hy, 0, r * 0.48, skin); glowDot(hx + r * 0.2, hy, r * (0.6 + k * 0.6), B && B.pal === 'purple' ? '#c084fc' : B && B.pal === 'blue' ? '#38bdf8' : '#fde047', 0.9); }
-    }
-  } else {   // disparando: brazos estirados y palmas hacia delante hasta que acaba el rayo
-    const hx = r * 1.45, sp = kind === 'kame' ? r * 0.2 : r * 0.28;
-    for (const s of [-1, 1]) { animArm(0, s * sh, hx, s * sp, r * 0.45, suit, skin); drawPalm(hx, s * sp, s * 0.15, r * 0.5, skin); }
-    glowDot(hx + r * 0.5, 0, r * (1.2 + 0.15 * Math.sin(t * 40)), kind === 'kame' ? '#38bdf8' : B && B.pal === 'purple' ? '#c084fc' : B && B.pal === 'blue' ? '#38bdf8' : '#fde047', 0.9);
-  }
-  ctx.restore();
+  const kind = BEAM_HANDS[Q.c.id]; if (!kind || (!Q.breath && !Q.kiCharge)) return;
+  const B = Q.breath, K = Q.kiCharge; if (B && B.phase !== 'charge') return;
+  const cx = Q.x - x, cy = Q.y - y, k = K ? Math.min(1, K.t / 3) : 1 - B.t / B.total, t = game.t, r = Q.c.r * VIS_SCALE;
+  const col = kind === 'kame' ? '#38bdf8' : B && B.pal === 'purple' ? '#c084fc' : B && B.pal === 'blue' ? '#38bdf8' : '#fde047';
+  const bola = (p, R) => { const X = p.x - cx, Y = p.y - cy; glowDot(X, Y, R * (2 + 0.12 * Math.sin(t * 37)), col, 0.95); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#fff'; circle(X, Y, R * 0.55); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineCap = 'round'; for (let j = 0; j < 5; j++) { const u = (t * 2.2 + j * 0.2) % 1, aa = j * 2.4 + t * 2, d = R * (3.4 - 2.6 * u); ctx.globalAlpha = Math.sin(u * Math.PI); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(X + Math.cos(aa) * d, Y + Math.sin(aa) * d); ctx.lineTo(X + Math.cos(aa) * d * 0.72, Y + Math.sin(aa) * d * 0.72); ctx.stroke(); } ctx.restore(); };
+  if (kind === 'kame' || (B && B.pal === 'purple')) bola(Bocas.en(Q, kind === 'kame' ? -21 : 21, -4), r * (0.22 + k * 0.42));   // junto a la cadera, entre las dos palmas
+  else for (const s of [-1, 1]) { const m = Posturas.rayo(Q, Q.c.id, s); if (m) bola(Bocas.en(Q, m.x * s, m.y + 4), r * (0.2 + k * 0.3)); }
 }
 // =============================================================== Sonic hecho bola
 function drawSpinBall(x, y, t) {

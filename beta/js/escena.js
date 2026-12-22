@@ -635,23 +635,19 @@ const Escena=(()=>{
    end()
  }
  function breath(q,b,cx,cy,w,fade){
-   const s=gzOf(q),L=b.len,t=game.t,d=b.total-b.t,off=b.eye||14,lo=low();
+   const s=gzOf(q),L=b.len+(s==='earth'&&b.len>1?24:0),t=game.t,d=b.total-b.t,off=b.eye||14,lo=low();
    if(!(L>1)||s==='mv')return;
    const palette={
      m1:['#0059ff','#37bfff','#cceeff'],earth:['#006fbe','#17e2f5','#d1ffff'],
      shin:['#7a0bcb','#ea4aff','#ffe3ff'],ult:['#2636e8','#5daaff','#d9faff'],sg:['#f75818','#ffbd21','#fff6a1']
    }[s];if(!palette)return;
    const [deep,c,light]=palette;
-   at(q.x-cx,q.y-cy,b.ang);ctx.translate(off,0);ctx.globalAlpha*=fade;
+   at(q.x-cx,q.y-cy,b.ang);ctx.translate(off-(s==='earth'?24:0),0);ctx.globalAlpha*=fade;
    const r=(s==='shin'?4:s==='earth'?max(5,w*.38):max(7,w*.48)),n=lo?22:64;
    const band=(x,u)=>r*(s==='m1'?(.55+.75*min(1,x/220)):s==='ult'?(.44+.58*sat((x-120)/41)):(s==='sg'?.6:1));
    // Luz continua en la superficie. La onda recorre el haz sin tapar la silueta.
    const W=r*2.9+14;
-   ctx.save();ctx.globalCompositeOperation='lighter';
-   const air=ctx.createLinearGradient(0,-W,0,W);
-   for(const [u,col] of [[0,deep+'00'],[.25,deep+'45'],[.45,c+'b5'],[.5,c+'bf'],[.55,c+'b5'],[.75,deep+'45'],[1,deep+'00']])air.addColorStop(u,col);
-   ctx.fillStyle=air;ctx.fillRect(0,-W,L,W*2);
-   end();
+   ctx.save();ctx.translate(L*.5+16,0);ctx.scale(L*.53/W,1);glow(0,0,W*1.25,c,.75);end();   // halo ovalado: antes era un rectángulo y se veía el corte junto a la boca
    // Envolvente translúcida y núcleo de plasma.
    for(let j=0;j<3;j++){
      const fill=[deep+'48',c+'89',light][j];
