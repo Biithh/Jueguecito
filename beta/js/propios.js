@@ -55,7 +55,7 @@ const Propios=(()=>{
  // ------------------------------------------------------------------ Topo bajo tierra: lomo de tierra con uñas y hocico, y surco detrás
  const trails=new WeakMap();
  function mound(q,x,y){
-  const t=game.t,ang=q.moving&&(q._px!==undefined)?q._ba:q.angle;let tr=trails.get(q);if(!tr)trails.set(q,tr={p:[],a:q.angle});
+  const t=game.t;let tr=trails.get(q);if(!tr)trails.set(q,tr={p:[],a:q.angle});
   const l=tr.p[tr.p.length-1];if(!l||hypot(l.x-q.x,l.y-q.y)>9){if(l&&hypot(l.x-q.x,l.y-q.y)<90)tr.a+=atan2(sin(atan2(q.y-l.y,q.x-l.x)-tr.a),cos(atan2(q.y-l.y,q.x-l.x)-tr.a))*.6;else tr.p.length=0;tr.p.push({x:q.x,y:q.y,t,a:tr.a});if(tr.p.length>16)tr.p.shift()}
   const cx=q.x-x,cy=q.y-y;ctx.save();ctx.lineJoin=ctx.lineCap='round';
   for(const p of tr.p){const u=(t-p.t)/1.5;if(u>1)continue;const px=p.x-cx,py=p.y-cy,w=13*(1-u*.5);ctx.save();ctx.translate(px,py);ctx.rotate(p.a);ctx.globalAlpha=(1-u)*.85;for(const s of [-1,1]){ctx.fillStyle='#2a160e';ctx.beginPath();ctx.ellipse(0,s*w*.55,8,5.4,0,0,T);ctx.fill();ctx.fillStyle=s>0?'#7a4a2c':'#96603a';ctx.beginPath();ctx.ellipse(0,s*w*.58,6.6,4.1,0,0,T);ctx.fill()}ctx.fillStyle='#2a160e';ctx.beginPath();ctx.ellipse(0,0,8,w*.3,0,0,T);ctx.fill();ctx.restore()}
@@ -129,5 +129,36 @@ const Propios=(()=>{
    ctx.restore()
   }
  }
- return {lobo,topo,mound,yoyo,yoShot,yoSlash,orbit,cord,wake,pan,floor}
+ // ------------------------------------------------------------------ Medusa: el mob convertido en estatua de piedra
+ const statues=new Map();
+ function statue(sp,key){   // el mismo dibujo del mob, en piedra veteada
+  let c=statues.get(key);if(c)return c;const n=sp.cv.width;c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(sp.cv,0,0);
+  g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,n,n);g.globalCompositeOperation='screen';g.fillStyle='#23271f';g.fillRect(0,0,n,n);g.globalCompositeOperation='color-dodge';g.fillStyle='#4a5046';g.fillRect(0,0,n,n);g.globalCompositeOperation='multiply';g.fillStyle='#dfe6d2';g.fillRect(0,0,n,n);
+  g.globalCompositeOperation='source-over';for(let i=0;i<70;i++){g.globalAlpha=.12+.2*sd(i+7);g.fillStyle=i%4===0?'#6fae7c':i%2?'#eef2e2':'#4a5048';g.beginPath();g.arc(sd(i)*n,sd(i+90)*n,n*(.004+.013*sd(i+40)),0,T);g.fill()}
+  g.globalAlpha=.3;g.strokeStyle='#39403a';g.lineWidth=n*.008;for(let i=0;i<7;i++){let x=sd(i+3)*n,y=sd(i+17)*n;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=(sd(i*7+j)-.5)*n*.2;y+=(sd(i*9+j+4)-.5)*n*.2;g.lineTo(x,y)}g.stroke()}
+  g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(sp.cv,0,0);if(statues.size>160)statues.clear();statues.set(key,c);return c
+ }
+ const isStone=e=>e.stoneT>game.t&&(!e.stoneF||e.frozen>0);
+ function stoneBody(e,sp,r,key){   // va dentro del dibujo del mob (ya girado): la piedra avanza desde el lado de Medusa
+  if(!isStone(e))return;const F=e._st||(e._st={t0:game.t,dur:e.stoneF?min(3,e.stoneT-game.t):e.stoneT-game.t,seed:(e.seed||1)*7+(e._id||0),n:0}),f=min(1,(game.t-F.t0)/.28),S=sp.S,c=statue(sp,key);
+  if(f>=1){ctx.drawImage(c,-S/2,-S/2,S,S);return}
+  const X=S/2-f*S;ctx.save();ctx.beginPath();ctx.moveTo(S/2,-S/2);for(let i=0;i<=8;i++)ctx.lineTo(X+(i%2?3:-3),-S/2+S*i/8);ctx.lineTo(S/2,S/2);ctx.clip();ctx.drawImage(c,-S/2,-S/2,S,S);ctx.restore();
+  Pulido.stamp('glow','#7dffb0',X,0,r*1.1,.8*(1-f))
+ }
+ function stone(e,x,y,r){   // encima: base de roca, brillo de piedra pulida, grietas y, al acabar, se hace pedazos. Devuelve true si se encarga del mob
+  const F=e._st;if(!isStone(e)){if(!F)return false;e._st=null;e.stoneT=0;stoneBreak(e.x,e.y,r);return true}
+  if(!F)return true;const u=game.t-F.t0,q=min(1,u/F.dur),left=F.dur-u;
+  if(!F.n&&u>.26){F.n=1;if(!low())icePuff(e.x,e.y,r*2,.5,3,20,'190,205,180')}
+  ctx.save();ctx.translate(x+(left<.3?sin(game.t*85)*1.6:0),y);ctx.lineCap=ctx.lineJoin='round';
+  for(let i=0;i<6;i++){const a=PI*(.08+i*.168)+.12*sd(F.seed+i),z=r*(.13+.1*sd(F.seed+i))*min(1,u*5),d=r*1.16;ctx.fillStyle=K;ctx.beginPath();ctx.arc(cos(a)*d,sin(a)*d*.95+r*.12,z+1.3,0,T);ctx.fill();ctx.fillStyle=i%3?'#8d9789':'#a9b3a2';ctx.beginPath();ctx.arc(cos(a)*d-z*.12,sin(a)*d*.95+r*.12-z*.14,z*.88,0,T);ctx.fill()}
+  const cr=min(1,max(0,(q-.45)/.5));if(cr>0)for(const [w,c] of [[2.8,'#20261f'],[1,'#8dffb8']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.globalAlpha=w>2?.85:.55+.4*sin(game.t*14);ctx.beginPath();for(let i=0;i<5;i++){const a=sd(F.seed+i*3)*T,L=r*(1+.3*sd(i))*min(1,max(0,cr*1.5-i*.12));if(L<=0)continue;const b=a+(sd(F.seed+i)-.5)*.9;ctx.moveTo(0,0);ctx.lineTo(cos(b)*L*.5,sin(b)*L*.5);ctx.lineTo(cos(a)*L,sin(a)*L)}ctx.stroke()}
+  ctx.restore();return true
+ }
+ const ROCK=[['#aeb8a6','#4c554b'],['#8d9789','#363d36'],['#c7d0bd','#5e685c']];
+ function stoneBreak(x,y,r){
+  const n=IFX.length;iceShards(x,y,8,{sp0:90,sp1:250,vz0:160,vz1:360,s0:r*.2,s1:r*.42,r0:r*.6});iceShards(x,y,8,{sp0:110,sp1:300,vz0:120,vz1:280,s0:2.2,s1:4.4});
+  for(let i=max(0,n-1);i<IFX.length;i++){const o=IFX[i];if(o.t===0&&o.k==='shard'){o.c1=ROCK[i%3][0];o.c2=ROCK[i%3][1]}}
+  burst(x,y,'#b9c4ae',7,150,4);if(game.t-(stoneBreak.t||0)>.08){stoneBreak.t=game.t;sfx('slam')}
+ }
+ return {lobo,topo,mound,yoyo,yoShot,yoSlash,orbit,cord,wake,pan,floor,isStone,stoneBody,stone}
 })();

@@ -20,6 +20,18 @@ Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` 
 - **Comprobado**: los 138 personajes y sus skins con ataque, habilidad, C y ulti sin errores; jefes en partida; online anfitrión + invitado; efectos en «bajo»; pantalla de móvil simulada.
 - **Sin comprobar**: rendimiento en un ordenador con tarjeta gráfica y en un móvil de verdad (medido solo en un navegador sin gráfica).
 
+## Beta · Repaso visual (22-12-2026, pedido por el usuario)
+Solo en `beta/`, solo dibujo (daños, recargas e `id` iguales). Detalle de los archivos en `CLAUDE.md`, «Beta 2.0».
+- [x] **Combate común** (`pulido.js`, `fulgor.js`): golpes, números, muertes, apariciones, balas enemigas, luces y trazos de las firmas.
+- [x] **Mobs y jefes** (`horda.js`, `colosos.js`): 19 mobs y 9 jefes redibujados y animados; bestiario con sus dibujos nuevos.
+- [x] **Fichas de todos** (`arsenal.js`): armas, capas con vuelo, piernas, volumen y sombra de contacto.
+- [x] **Explosiones gigantes** (`pulido.js`, `boomAir`): las de más de 120 de radio son un frente de fuego que se abre; antes eran burbujas enormes que tapaban a los mobs.
+- [x] **Medusa**: los mobs petrificados son estatuas de piedra que se agrietan y revientan (antes salían cubos de hielo).
+- [x] **Personajes propios** (`propios.js`): Lobo y Topo rehechos; efectos de Giro, Chef, Lobo y Topo.
+- **Comprobado**: los 268 con ataque, habilidad, C y ulti sin errores, en efectos altos y bajos; los 10 jefes en partida; vestuario en ordenador y en tamaño de móvil. Online simulado en local (anfitrión + invitado, 3 parejas) sin errores y con los mismos dibujos en los dos. Tiempo por fotograma con 80 mobs, ulti y explosiones en un navegador sin gráfica: 44,5 → 48,7 ms en «alto» (+9 %) y 23,5 → 23,8 ms en «bajo».
+- **Sin comprobar**: ordenador con tarjeta gráfica, móvil de verdad y online por internet con dos ordenadores.
+- **No hecho**: las caras de los personajes conocidos no se han redibujado una a una (son las de ChatGPT, que gustan); reciben las mejoras comunes.
+
 ## Beta · Kits nuevos del Elenco (16-12-2026)
 - Pedido: «cámbiales las habilidades, básicos y mejoras a cosas que sean más referencias… haz como si no tuvieran nada». Se rehacen los 112 desde cero con técnicas de su serie y una mecánica propia cada uno (barra, forma, marcas, contador…). Motor `beta/js/kits.js` (`KT`).
 - [x] Anime (36) — `kits-anime.js`. Ejemplos: Gohan (Ira → forma Bestia, Masenko, Makankosappo), Freezer (sube de forma con las bajas hasta Golden), Kakashi (la C copia la última técnica), Itachi (marcas de cuervo que revienta el Tsukuyomi), Nobara (clavos + Resonancia), Zenitsu (dormido carga truenos para el Hekireki), All Might (el Poder se gasta solo), Saitama (Puñetazo serio), Jin-Woo (almas → «¡Levántate!»), Gon (Jajanken piedra/papel/tijera).

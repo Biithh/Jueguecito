@@ -48,7 +48,7 @@ function shoot(i){
 }
 function ability(i){
  const {x,y}=P,t=H.aim(400);
- if(i===0){for(const e of near(x,y,385).filter(arc)){e.frozen=e.type==='jefe'?.65:3;stun(e,e.frozen);damageEnemy(e,65*P.wDmg)}P.gaze=game.t}
+ if(i===0){for(const e of near(x,y,385).filter(arc)){e.frozen=e.type==='jefe'?.65:3;e.stoneF=true;e.stoneT=game.t+3.2;stun(e,e.frozen);damageEnemy(e,65*P.wDmg)}P.gaze=game.t}
  if(i===1){heal(Math.min(32,near(x,y,225).length*4));pulse(x,y,225,47)}
  if(i===2){P.shield=2;P.bSpd=4}
  if(i===3){P.shield=1.6;P.bSpd=2;pulse(x,y,195,80,.7)}
@@ -67,7 +67,7 @@ function second(i){
 }
 function ult(i){
  const {x,y}=P;P.mythTimer=[2,5,2,7,6,8][i];P.mythBeat=0;P.mythN=0;
- if(!i){pulse(x,y,455,110,3);later(1.3,()=>pulse(x,y,455,130))}
+ if(!i){for(const e of near(x,y,455)){e.stoneF=false;e.stoneT=game.t+1.3}pulse(x,y,455,110,3);later(1.3,()=>pulse(x,y,455,130))}
  if(i===1){P.shield=5;for(const e of near(x,y,430))damageEnemy(e,(e.hp<e.maxHp*.45?360:155)*P.wDmg);pulse(x,y,430,10)}
  if(i===2){healAround(x,y,600,45,null);ebullets.length=0}
 }

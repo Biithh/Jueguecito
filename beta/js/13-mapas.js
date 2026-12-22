@@ -2213,6 +2213,7 @@ function drawEnemyRaw(e, cx, cy) {
   const sp = enemySprite(e.type, r, false, fr), fl = Pulido.flash(e);
   if (e.golden) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.fillStyle = '#facc15'; circle(0, 0, r); ctx.fill(); ctx.restore(); }
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
+  if (e.stoneT) Propios.stoneBody(e, sp, r, e.type + Math.round(r) + '|' + fr);   // petrificado por Medusa
   if (fl > 0) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(e.type, r, true, fr).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
   ctx.restore();
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; circle(x, y, r + 3); ctx.stroke(); }
@@ -2233,7 +2234,8 @@ function drawEnemyRaw(e, cx, cy) {
   }
   if (e.frost > 0 && !(e.frozen > 0)) { ctx.fillStyle = '#a5f3fc'; for (let k = 0; k < e.frost; k++) { circle(x - 8 + k * 4, y + r + 6, 1.8); ctx.fill(); } }
   if (e.fcold > 0 || e._fcN) drawFcold(e, x, y, r);   // cargas de «Frío acumulado»
-  if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);   // cubo de hielo: se forma, se agrieta y estalla
+  if (e.stoneT && Propios.stone(e, x, y, r)) ;   // estatua de Medusa: base de roca, grietas y pedazos (propios.js)
+  else if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);   // cubo de hielo: se forma, se agrieta y estalla
   if (e.type === 'kamikaze') {   // chispa de la mecha
     const fx = x - Math.cos(ang) * r * 1.5, fy = y - Math.sin(ang) * r * 1.5;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = Math.floor(game.t * 14) % 2 ? '#fde047' : '#f97316'; circle(fx, fy, 3 + Math.random() * 2); ctx.fill(); ctx.restore();

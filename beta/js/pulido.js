@@ -198,14 +198,15 @@ const Pulido=(()=>{
   for(const b of booms){
    const u=now()-b.t,f=u/b.life;if(f<0||f>=1)continue;
    const x=b.x-cx,y=b.y-cy,R=b.R;if(!inside(x,y,R+60))continue;
-   const m=ramp(b.c),n=min(few?7:12,round(5+R/18)),out=1-exp(-5.2*f),B=[],C=[];
+   // Las enormes (ultis) no son una bola gigante: son un frente de fuego con bolas pequeñas que se abre y deja ver el centro.
+   const g=sat((R-120)/150),rb=R*(1-.5*g),m=ramp(b.c),n=round(min(few?7:12,round(5+R/18))*(1+(few?.2:.4)*g)),out=1-exp(-(5.2+2.6*g)*f),B=[],C=[];
    // humo blando detrás: crece, sube un poco y se disuelve
-   if(f>.12){const h=sat((f-.12)/.88);for(let i=0;i<(few?4:9);i++){const s=sd(b.s+i*4.7+21),a=i*2.4+b.s,d=R*(.2+.5*out)*(.45+.75*s);stamp('glow',i%3?m.smoke:m.smokeL,x+cos(a)*d+h*6,y+sin(a)*d-h*R*.16,R*(.34+.3*h+.12*s),.8*sin(PI*sat(h*.86+.12))**1.3)}}
+   if(f>.12){const h=sat((f-.12)/.88);for(let i=0;i<(few?4:9-round(4*g));i++){const s=sd(b.s+i*4.7+21),a=i*2.4+b.s,d=R*(.2+.5*out)*(.45+.75*s);stamp('glow',i%3?m.smoke:m.smokeL,x+cos(a)*d+h*6,y+sin(a)*d-h*R*.16,rb*(.34+.3*h+.12*s),(.8-.35*g)*sin(PI*sat(h*.86+.12))**1.3)}}
    // corona exterior: se abre y se vuelve humo; interior: bola caliente que se consume antes
-   for(let i=0;i<n;i++){const s=sd(b.s+i*7.3),q=sd(b.s+i*3.9+50),a=i*T/n+s*.7,d=R*(.2+.56*out)*(.78+.34*q);
-    lobes(B,x+cos(a)*d,y+sin(a)*d-f*R*.1,R*(.17+.1*s)*sat(f*10)*(1-sat((f-.2-.14*q)/(.42+.14*s))**1.5),a+s*3,s)}
-   if(f<.46)for(let i=0;i<max(4,n>>1);i++){const s=sd(b.s+i*5.7+9),a=i*2.4+s,d=R*.3*out*(.5+s);C.push([x+cos(a)*d,y+sin(a)*d,R*(.2+.1*s)*sat(f*13)*(1-sat((f-.1)/.36))])}
-   const heat=f<.16?0:f<.36?1:2;
+   for(let i=0;i<n;i++){const s=sd(b.s+i*7.3),q=sd(b.s+i*3.9+50),a=i*T/n+s*.7,d=R*(.2+.56*out+.14*g*out)*(.78+.1*g+.34*q*(1-.3*g));
+    lobes(B,x+cos(a)*d,y+sin(a)*d-f*rb*.1,rb*(.17+.1*s)*sat(f*10)*(1-sat((f-.2-.14*q+.1*g)/(.42+.14*s-.08*g))**1.5),a+s*3,s)}
+   if(f<.46-.2*g)for(let i=0;i<max(4,n>>1);i++){const s=sd(b.s+i*5.7+9),a=i*2.4+s,d=R*.3*out*(.5+s);C.push([x+cos(a)*d,y+sin(a)*d,rb*(.2+.1*s)*sat(f*13)*(1-sat((f-.1+.05*g)/(.36-.17*g)))])}
+   const heat=f<.16-.05*g?0:f<.36-.06*g?1:2;
    cloud(B,INK,[m.mid,m.deep,m.smoke][heat],[m.light,m.mid,m.smokeL][heat],heat===0?m.hot:heat===1?m.light:null,.96);
    if(C.length)cloud(C,m.deep,m.mid,m.light,m.hot,1);
    // cascotes con sombra
@@ -216,7 +217,7 @@ const Pulido=(()=>{
     ctx.fillStyle=m.smokeL;ctx.beginPath();ctx.moveTo(-w*.7,w*.3);ctx.lineTo(-w*.2,-w*.8);ctx.lineTo(w*.6,-w*.2);ctx.closePath();ctx.fill();ctx.restore()
    }
    ctx.globalCompositeOperation='lighter';
-   if(f<.22){const k=1-f/.22;stamp('glow',m.light,x,y,R*(.75+f*2),k*.95);spikes(x,y,R*(.8+f*2.4),few?5:9,b.s,m.hot,k)}
+   if(f<.22){const k=1-f/.22;stamp('glow',m.light,x,y,R*(.75+f*2)*(1-.25*g),k*(.95-.4*g));spikes(x,y,R*(.8+f*2.4),few?5:9,b.s,m.hot,k)}
    ctx.lineCap='round';
    for(let i=0;i<(few?6:min(22,8+R/14));i++){   // ascuas que frenan
     const s=sd(b.s+i*2.9+3),a=sd(b.s+i*8.1)*T,v=1-exp(-4*f),d=R*(.2+1.25*v)*(.45+.75*s),l=R*.34*(1-f)**2*(.4+s),q=sat((1-f)*1.6);
