@@ -26,7 +26,9 @@ function mbBillSpr() {
   for (const x of [9, 39]) { g.fillStyle = '#bbf7d0'; g.beginPath(); g.arc(x, 12, 2.5, 0, TAU); g.fill(); }
   MB_BILL = c; return c;
 }
-function mbBill(g, x, y, s, rot, flip) { const c = mbBillSpr(); g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s * (flip == null ? 1 : flip)); g.drawImage(c, -24, -12); g.restore(); }
+function mbBill(g, x, y, s, rot, flip) {
+  const im = artGet('fx-billete'); if (im) { const i = flip == null ? 0 : Math.round(Math.acos(clamp(flip, -1, 1)) / TAU * 8) + (Math.abs(Math.floor(rot * 3)) % 2 && Math.abs(flip) < 0.7 ? 4 : 0), w = im.naturalWidth / 4, h = im.naturalHeight / 2; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s * 1.12, s * 1.12); g.drawImage(im, (i % 4) * w, ((i >> 2) % 2) * h, w, h, -26.8, -15.5, 53.7, 31); g.restore(); return; }   // papel combado que da la vuelta (arte/enseres.py billete)
+  const c = mbBillSpr(); g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s * (flip == null ? 1 : flip)); g.drawImage(c, -24, -12); g.restore(); }
 
 // ---------------------------------------------------------------- ficha
 HEROES.mrbeast = { head: SKIN.claro, suit: '#2563eb', line: '#172554', fist: SKIN.claro,
@@ -161,7 +163,8 @@ function mbTick(dt) {
 }
 
 // ---------------------------------------------------------------- dibujo
-function mbCheque(g, x, y, s, al) {   // cheque gigante visto desde arriba
+function mbCheque(g, x, y, s, al, som) {   // cheque gigante visto desde arriba
+  const im = artGet('fx-cheque'); if (im) { const so = efHoja('fx-cheque', '#000000', 256, 124), W = 214 * s, H = W * 248 / 512; g.save(); if (so) { g.globalAlpha = al * 0.34; g.drawImage(so, x - W / 2 + 7 + (som || 0) * 0.3, y - H / 2 + 11 + (som || 0), W, H); } g.globalAlpha = al; g.drawImage(im, x - W / 2, y - H / 2, W, H); g.restore(); return; }
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-92, -36, 196, 84);
   g.fillStyle = '#f8fafc'; g.strokeStyle = '#1e3a8a'; g.lineWidth = 3; g.fillRect(-98, -44, 196, 84); g.strokeRect(-98, -44, 196, 84);
@@ -216,7 +219,7 @@ function mbAir(Q, cx, cy) {
     const x = Q.mbUX - cx, y = Q.mbUY - cy, el = MB_ULT - Q.mbUlt, R = MB_UR * (Q.mbEvoUlt ? 1.2 : 1);
     if (el < 1.5) {   // el cheque gigante cae del cielo, rebota y se va
       const fall = Math.min(1, el / 0.35), s = 2 - 0.7 * rkBack(fall), al = el > 1.2 ? (1.5 - el) / 0.3 : 1;
-      mbCheque(g, x, y - 10 - (1 - fall) * 160, s, al);
+      mbCheque(g, x, y - 10 - (1 - fall) * 160, s, al, (1 - fall) * 160);
       if (el > 0.35 && el < 0.6) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.6 - el) / 0.25; g.drawImage(rkGlowSpr('250,204,21'), x - 160, y - 200, 320, 260); g.restore(); }
     }
     if (el > 0.7) {   // lluvia de billetes dentro del radio (determinista: igual en todas las pantallas)

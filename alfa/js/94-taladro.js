@@ -8,8 +8,11 @@ const TL_G = '74,222,128', TL_G2 = '187,247,208', TL_OR = '251,146,60';
 // ---------------------------------------------------------------- dibujo de un taladro metálico (eje +x, base en x0)
 // L: largo, W: ancho de la base, spin: giro (desplaza las estrías), glow 0-1: energía espiral verde alrededor
 function tlDrill(g, x0, L, W, spin, glow) {
-  const hw = W / 2;
+  const hw = W / 2, im = artGet('fx-taladro');
   g.save();
+  if (im) {   // cono de acero modelado (arte/enseres.py taladro): seis fotogramas de media vuelta que casan
+    const K = im.naturalWidth / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = L / 400, sy = hw / 84; g.drawImage(im, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, x0 - 33 * sx, -110 * sy, 440 * sx, 220 * sy);
+  } else {
   g.beginPath(); g.moveTo(x0, -hw); g.lineTo(x0 + L, 0); g.lineTo(x0, hw); g.closePath();
   const gr = g.createLinearGradient(0, -hw, 0, hw); gr.addColorStop(0, '#f8fafc'); gr.addColorStop(0.28, '#cbd5e1'); gr.addColorStop(0.62, '#64748b'); gr.addColorStop(1, '#1e293b');
   g.fillStyle = gr; g.fill();
@@ -23,12 +26,13 @@ function tlDrill(g, x0, L, W, spin, glow) {
   g.restore();
   g.strokeStyle = '#0f172a'; g.lineWidth = Math.max(1.2, W * 0.05); g.beginPath(); g.moveTo(x0, -hw); g.lineTo(x0 + L, 0); g.lineTo(x0, hw); g.stroke();
   g.fillStyle = '#7f1d1d'; g.strokeStyle = '#1c0606'; g.lineWidth = Math.max(1, W * 0.04); g.beginPath(); g.ellipse(x0, 0, Math.max(2, W * 0.12), hw * 1.05, 0, 0, TAU); g.fill(); g.stroke();   // collar rojo
-  g.fillStyle = '#fbbf24'; g.beginPath(); g.ellipse(x0, 0, Math.max(1, W * 0.05), hw * 0.6, 0, 0, TAU); g.fill();
+  g.fillStyle = '#fbbf24'; g.beginPath(); g.ellipse(x0, 0, Math.max(1, W * 0.05), hw * 0.6, 0, 0, TAU); g.fill(); }
   if (glow > 0) {   // dos hebras de energía espiral que envuelven el taladro
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     for (const ph of [0, Math.PI]) for (const [lw, col, al] of [[Math.max(3, W * 0.14), `rgb(${TL_G})`, 0.45], [Math.max(1, W * 0.045), '#f0fdf4', 0.9]]) {
       g.strokeStyle = col; g.globalAlpha = al * glow; g.lineWidth = lw; g.beginPath();
-      for (let i = 0; i <= 26; i++) { const u = i / 26, y = Math.sin(u * 7 - spin * 1.3 + ph) * hw * (1 - u) * 1.15; g.lineTo(x0 + u * L, y); }
+      if (im) { g.globalAlpha *= 0.6; g.lineWidth *= 0.62; let on = false; for (let i = 0; i <= 60; i++) { const u = i / 60, q = u * 11 - spin * 1.3 + ph, y = Math.sin(q) * hw * (1 - u) * 1.12; if (Math.cos(q) < -0.15) { on = false; continue; } on ? g.lineTo(x0 + u * L, y) : g.moveTo(x0 + u * L, y); on = true; } }   // solo la mitad que pasa por delante
+      else for (let i = 0; i <= 26; i++) { const u = i / 26, y = Math.sin(u * 7 - spin * 1.3 + ph) * hw * (1 - u) * 1.15; g.lineTo(x0 + u * L, y); }
       g.stroke();
     }
   }
@@ -129,11 +133,11 @@ function tlGigaDraw(Q, x, y) {
   g.save(); g.translate(x, y); g.rotate(Q.angle);
   g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(14, -Wd / 2 + 10); g.lineTo(Ld + 12, 10); g.lineTo(14, Wd / 2 + 10); g.closePath(); g.fill();   // sombra
   g.globalCompositeOperation = 'lighter';   // halo espiral alrededor
-  g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(TL_G), -Wd * 0.3, -Wd * 0.9, Ld + Wd * 0.6, Wd * 1.8);
+  g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(TL_G), -Wd * 0.3, -Wd * 1.1, Ld + Wd * 0.6, Wd * 2.2);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   tlDrill(g, 10, Ld, Wd, spin, 1);
   g.globalCompositeOperation = 'lighter';   // aros de energía que viajan hacia la punta
-  for (let k = 0; k < 4; k++) { const u = ((game.t * 1.4 + k / 4) % 1), xx = 10 + Ld * u, hw = Wd / 2 * (1 - u) + 4; g.strokeStyle = `rgba(${TL_G},${0.7 * (1 - u)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(xx, 0, Math.max(1, hw * 0.22), hw, 0, 0, TAU); g.stroke(); }
+  for (let k = 0; k < 3; k++) { const u = ((game.t * 1.4 + k / 3) % 1), xx = 10 + Ld * u, hw = (Wd / 2 * (1 - u) + 6) * 1.25; g.save(); g.translate(xx, 0); g.scale(0.32, 1); efOnda(g, 0, 0, hw, 0.35 + u * 0.4, `rgb(${TL_G})`, 0.55 * (1 - u), true); g.restore(); }
   const fl = 0.75 + 0.25 * Math.sin(game.t * 40);   // la punta al rojo verde
   g.drawImage(rkGlowSpr(TL_G2), Ld - 40 * fl, -40 * fl, 80 * fl, 80 * fl);
   g.fillStyle = '#fff'; g.save(); g.translate(Ld + 8, 0); g.rotate(game.t * 9); for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -2.5); g.lineTo(18 * fl, 0); g.lineTo(0, 2.5); g.closePath(); g.fill(); } g.restore();
