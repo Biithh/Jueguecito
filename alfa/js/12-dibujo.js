@@ -630,13 +630,8 @@ function drawNewMapFloor(cx, cy) {
   ctx.save(); ctx.translate(-cx, -cy);
   if (curBiome === 'coliseo') {
     const C2 = COLI;
-    ctx.fillStyle = '#5b4a3a'; ctx.fillRect(cx, cy, VW, VH);   // gradas (fuera)
-    for (let r = C2.R + 60; r < C2.R + 900; r += 70) { ctx.strokeStyle = r % 140 ? '#7a6550' : '#6b5744'; ctx.lineWidth = 60; ctx.beginPath(); ctx.arc(C2.x, C2.y, r, 0, TAU); ctx.stroke(); }
     const cheer = game.cheer > 0 ? 6 : 1.5;   // el público
     for (let ring = 0; ring < 10; ring++) { const r = C2.R + 90 + ring * 70, n = Math.floor(r / 18); for (let k = 0; k < n; k++) { const a = k * TAU / n + ring * 0.3, x = C2.x + Math.cos(a) * r, y = C2.y + Math.sin(a) * r; if (x < cx - 20 || x > cx + VW + 20 || y < cy - 20 || y > cy + VH + 20) continue; const h = Math.sin(k * 12.9898 + ring * 78.233) * 43758.5453; const fr = h - Math.floor(h); ctx.fillStyle = ['#fcd9b6', '#e0b48a', '#c68642', '#8d5524'][Math.floor(fr * 4)]; ctx.beginPath(); ctx.arc(x, y + Math.sin(game.t * cheer + k) * 2, 6, 0, TAU); ctx.fill(); ctx.fillStyle = ['#b91c1c', '#f8fafc', '#a16207', '#1e3a8a', '#065f46'][Math.floor(fr * 50) % 5]; ctx.beginPath(); ctx.arc(x - Math.cos(a) * 6, y - Math.sin(a) * 6, 6, 0, TAU); ctx.fill(); } }
-    ctx.fillStyle = '#c9a66b'; ctx.beginPath(); ctx.arc(C2.x, C2.y, C2.R, 0, TAU); ctx.fill();   // arena
-    ctx.strokeStyle = 'rgba(120,90,50,.18)'; ctx.lineWidth = 3; for (let r = 100; r < C2.R; r += 70) { ctx.beginPath(); ctx.arc(C2.x, C2.y, r, 0, TAU); ctx.stroke(); }   // rastrillado
-    ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 40; ctx.beginPath(); ctx.arc(C2.x, C2.y, C2.R + 20, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(C2.x, C2.y, C2.R, 0, TAU); ctx.stroke();   // muro
     for (let g = 0; g < 4; g++) { const a = g * Math.PI / 2 + Math.PI / 4, x = C2.x + Math.cos(a) * (C2.R + 20), y = C2.y + Math.sin(a) * (C2.R + 20); ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#1c1917'; ctx.fillRect(-30, -90, 60, 180); ctx.strokeStyle = '#57534e'; ctx.lineWidth = 4; for (let k = -75; k <= 75; k += 25) { ctx.beginPath(); ctx.moveTo(-28, k); ctx.lineTo(28, k); ctx.stroke(); } ctx.restore(); }   // puertas con reja
     for (const tr of game.ctraps || []) {   // trampillas
       const x = tr.x, y = tr.y; ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 52, y - 52, 104, 104); ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 3; ctx.strokeRect(x - 52, y - 52, 104, 104); ctx.fillStyle = '#3f2a14'; for (let k = -40; k < 52; k += 20) ctx.fillRect(x - 52, y + k, 104, 3);
@@ -645,21 +640,7 @@ function drawNewMapFloor(cx, cy) {
     }
   }
   if (curBiome === 'shibuya') {
-    const C2 = { x: 1600, y: 1600 };
-    ctx.fillStyle = '#2a2c31'; ctx.fillRect(cx, cy, VW, VH);
-    ctx.fillStyle = '#4b4e56'; for (const [x0, y0, w, h] of [[0, 540, 3200, 50], [0, 1250, 3200, 40], [0, 1910, 3200, 40], [0, 2620, 3200, 50], [960, 0, 40, 3200], [2180, 0, 40, 3200]]) ctx.fillRect(x0, y0, w, h);   // aceras
-    ctx.fillStyle = 'rgba(248,250,252,.85)';   // el gran cruce: pasos de cebra en todas direcciones y en diagonal
-    for (let k = -380; k <= 380; k += 40) { ctx.fillRect(C2.x + k, C2.y - 470, 22, 120); ctx.fillRect(C2.x + k, C2.y + 350, 22, 120); ctx.fillRect(C2.x - 470, C2.y + k, 120, 22); ctx.fillRect(C2.x + 350, C2.y + k, 120, 22); }
-    for (const sgn of [-1, 1]) { ctx.save(); ctx.translate(C2.x, C2.y); ctx.rotate(sgn * Math.PI / 4); for (let k = -300; k <= 300; k += 40) ctx.fillRect(-60, k, 120, 22); ctx.restore(); }
-    // la vía elevada
-    ctx.fillStyle = '#3f3f46'; ctx.fillRect(cx, SHIB_TRACK.y0 - 20, VW, SHIB_TRACK.y1 - SHIB_TRACK.y0 + 40); ctx.fillStyle = '#18181b'; for (let x = Math.floor(cx / 40) * 40; x < cx + VW; x += 40) ctx.fillRect(x, SHIB_TRACK.y0 + 10, 14, SHIB_TRACK.y1 - SHIB_TRACK.y0 - 20); ctx.fillStyle = '#9ca3af'; ctx.fillRect(cx, SHIB_TRACK.y0 + 30, VW, 4); ctx.fillRect(cx, SHIB_TRACK.y1 - 34, VW, 4);
     const J = game.jr; if (J && J.warn > 0) { ctx.fillStyle = `rgba(239,68,68,${0.25 + 0.25 * Math.sin(game.t * 20)})`; ctx.fillRect(cx, SHIB_TRACK.y0, VW, SHIB_TRACK.y1 - SHIB_TRACK.y0); }
-    // estatua del perro fiel junto al cruce
-    ctx.fillStyle = '#57534e'; ctx.fillRect(C2.x - 560, C2.y - 600, 70, 70); ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(C2.x - 525, C2.y - 565, 22, 14, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(C2.x - 505, C2.y - 572, 9, 0, TAU); ctx.fill();
-  }
-  if (curBiome === 'super') {
-    ctx.fillStyle = '#e7e5e4'; ctx.fillRect(cx, cy, VW, VH); ctx.fillStyle = 'rgba(0,0,0,.05)'; for (let x = Math.floor(cx / 80) * 80; x < cx + VW; x += 80) for (let y = Math.floor(cy / 80) * 80; y < cy + VH; y += 80) if (((x + y) / 80) % 2 === 0) ctx.fillRect(x, y, 80, 80);   // baldosas
-    for (let i = 0; i < 8; i++) { const x = 360 + i * 330 + 35; ctx.fillStyle = '#1d4ed8'; ctx.fillRect(x - 40, 1430, 80, 44); ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), x, 1462); }   // carteles de pasillo
   }
   if (curBiome === 'ooo') drawOooDecor(cx, cy, 0);
   if (curBiome === 'ooo') {   // franjas de cada reino, fundidas entre sí
@@ -674,31 +655,12 @@ function drawNewMapFloor(cx, cy) {
   }
   if (curBiome === 'ooo') drawOooDecor(cx, cy, 1);
   if (curBiome === 'sanctum') {   // campos de colores en pétalos alrededor del palacio, como desde el aire
-    const S = SANC, pal = ['#ec4899', '#38bdf8', '#f8fafc', '#fb7185', '#4ade80', '#f472b6', '#22d3ee', '#be185d'];
-    for (let ring = 3; ring >= 0; ring--) { const r0 = 380 + ring * 300, r1 = r0 + 280, n = 8 + ring * 4; for (let k = 0; k < n; k++) { const a0 = k * TAU / n + ring * 0.2, a1 = a0 + TAU / n * 0.9; ctx.fillStyle = pal[(k * 3 + ring * 5) % pal.length]; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(S.x, S.y, r1, a0, a1); ctx.arc(S.x, S.y, r0, a1, a0, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 6; ctx.stroke(); } }
-    ctx.fillStyle = '#d6d3d1'; circle(S.x, S.y, 370); ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = 'rgba(120,113,108,.35)'; ctx.lineWidth = 2; for (let r = 80; r < 370; r += 60) { circle(S.x, S.y, r); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(214,211,209,.9)'; ctx.lineWidth = 44; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; ctx.beginPath(); ctx.moveTo(S.x + Math.cos(a) * 360, S.y + Math.sin(a) * 360); ctx.lineTo(S.x + Math.cos(a) * 1600, S.y + Math.sin(a) * 1600); ctx.stroke(); }
+    const S = SANC;
     const sh = ctx.createRadialGradient(S.x, S.y, S.dome * 0.5, S.x, S.y, S.dome); sh.addColorStop(0, 'rgba(125,211,252,0)'); sh.addColorStop(1, `rgba(125,211,252,${0.1 + (game.ecl || 0) * 0.3})`); ctx.fillStyle = sh; circle(S.x, S.y, S.dome); ctx.fill(); ctx.strokeStyle = `rgba(186,230,253,${0.4 + (game.ecl || 0) * 0.5})`; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = game.t * 20; ctx.stroke(); ctx.setLineDash([]);
   }
-  if (curBiome === 'claro') {   // el Claro: hierba en el centro; fuera, losas de piedra
-    const c = WORLD.w / 2, G = GLADE; const gg = ctx.createRadialGradient(c, c, 100, c, c, G * 1.3); gg.addColorStop(0, '#6fae5a'); gg.addColorStop(1, '#3f7a3c'); ctx.fillStyle = gg; ctx.fillRect(c - G, c - G, G * 2, G * 2);
-    ctx.fillStyle = 'rgba(160,120,60,.5)'; ctx.fillRect(c - 60, c - G, 120, G * 2); ctx.fillRect(c - G, c - 60, G * 2, 120);
-    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2; for (let x2 = Math.floor(cx / 150) * 150; x2 < cx + VW; x2 += 150) { if (x2 > c - G && x2 < c + G) continue; ctx.beginPath(); ctx.moveTo(x2, cy); ctx.lineTo(x2, cy + VH); ctx.stroke(); }
-  }
-  if (curBiome === 'jurasico') {
-    ctx.strokeStyle = '#8b6b43'; ctx.lineWidth = 90; ctx.lineCap = 'round'; ctx.lineJoin = 'round';   // caminos de tierra
-    ctx.beginPath(); ctx.moveTo(1600, 1400); ctx.lineTo(1600, 2000); ctx.lineTo(2500, 2400); ctx.lineTo(2500, 1100); ctx.lineTo(JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h + 60); ctx.moveTo(1600, 2000); ctx.lineTo(800, 2200); ctx.lineTo(JP.rap.x + JP.rap.w / 2, JP.rap.y - 60); ctx.moveTo(1600, 1400); ctx.lineTo(700, 900); ctx.stroke();
-    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 8; ctx.setLineDash([20, 26]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
-    for (const pen of [JP.rex, JP.rap]) { ctx.fillStyle = 'rgba(20,40,16,.35)'; ctx.fillRect(pen.x, pen.y, pen.w, pen.h); }
-    ctx.fillStyle = 'rgba(253,224,71,.9)'; ctx.font = 'bold 26px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PELIGRO · T-REX', JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h + 110); ctx.fillText('RAPTORES', JP.rap.x + JP.rap.w / 2, JP.rap.y - 100);
-  }
   if (curBiome === 'namek') {
-    ctx.fillStyle = '#1d6b5c'; ctx.fillRect(cx, cy, VW, VH);
-    ctx.strokeStyle = 'rgba(167,243,208,.18)'; ctx.lineWidth = 3; for (let y = Math.floor(cy / 70) * 70; y < cy + VH; y += 70) { ctx.beginPath(); for (let x = cx; x < cx + VW + 40; x += 40) ctx.lineTo(x, y + Math.sin(x * 0.015 + game.t * 1.5 + y) * 8); ctx.stroke(); }
-    for (const q of NAMEK_ISL) { if (q.x + q.r < cx || q.x - q.r > cx + VW || q.y + q.r < cy || q.y - q.r > cy + VH) continue;
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(q.x + 10, q.y + 16, q.r, q.r * 0.95, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#d9c38a'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill();   // orilla
-      ctx.fillStyle = '#5fbf6a'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r - 18, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(40,120,60,.35)'; for (let k = 0; k < 12; k++) { const a = k * 2.4 + (q.seed || 0), rr = (q.r - 40) * ((k * 0.37) % 1); ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr, 18, 0, TAU); ctx.fill(); } }
+    ctx.lineWidth = 2.5; const t = game.t; for (const q of NAMEK_ISL) { if (q.x + q.r + 70 < cx || q.x - q.r - 70 > cx + VW || q.y + q.r + 70 < cy || q.y - q.r - 70 > cy + VH) continue; for (let k = 0; k < 3; k++) { const f = (t * 0.22 + k / 3 + (q.seed || 0)) % 1; ctx.strokeStyle = `rgba(225,255,240,${0.55 * Math.sin(f * Math.PI)})`; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i * TAU / 60; const r = q.r + 52 * (1 - f) + 5 * Math.sin(a * 7 + t + (q.seed || 0)); ctx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } ctx.stroke(); } }   // olas que llegan a la orilla
+    if (OPT.fx !== 'bajo') suCells({ x0: cx, y0: cy, x1: cx + VW, y1: cy + VH }, 110, 20, (x, y, h) => { if (onIsland(x, y, -30)) return; const s = Math.sin(t * (0.8 + h(3)) + h(4) * 9); if (s < 0) return; ctx.strokeStyle = `rgba(210,255,235,${0.4 * s})`; ctx.beginPath(); ctx.moveTo(x - 16 * s, y); ctx.quadraticCurveTo(x, y - 6, x + 16 * s, y); ctx.stroke(); });
   }
   ctx.restore();
 }

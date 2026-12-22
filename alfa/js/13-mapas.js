@@ -1216,29 +1216,11 @@ function drawMapWalls(cx, cy) {
       for (let k = 0; k <= L; k += 80) { const px = horiz ? x + k : x + w.w / 2, py = horiz ? y + w.h / 2 : y + k; hrect(px - 7, py - 7, 14, 14, '#4b5563', '#111827', 1.5, 2); if (on && Math.random() < 0.05) { ctx.fillStyle = '#fde047'; circle(px + rand(-6, 6), py + rand(-6, 6), 2.5); ctx.fill(); } }
       continue;
     }
+    if (!w.visitor && suWall(w, x, y)) continue;   // azoteas y muebles pre-dibujados (135-suelos.js)
     if (w.visitor) {   // centro de visitantes: tejado de paja con el letrero
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 12, y + 16, w.w, w.h); ctx.fillStyle = '#a16207'; ctx.fillRect(x, y, w.w, w.h); ctx.fillStyle = '#ca8a04'; for (let k = 0; k < w.w; k += 30) ctx.fillRect(x + k, y, 14, w.h);
-      ctx.fillStyle = '#78350f'; ctx.fillRect(x, y + w.h / 2 - 6, w.w, 12); hrect(x + w.w / 2 - 130, y + w.h + 6, 260, 40, '#111827', '#facc15', 3, 6);
+      suWall(w, x, y); hrect(x + w.w / 2 - 130, y + w.h + 6, 260, 40, '#111827', '#facc15', 3, 6);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 18px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PARQUE JURÁSICO', x + w.w / 2, y + w.h + 32); continue;
     }
-    if (w.bld) {   // edificio de Shibuya visto desde arriba: azotea con neones de colores
-      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x + 10, y + 14, w.w, w.h);
-      ctx.fillStyle = '#1f2937'; ctx.fillRect(x, y, w.w, w.h); ctx.fillStyle = '#273244'; ctx.fillRect(x + 12, y + 12, w.w - 24, w.h - 24);
-      let sd = w.seed || 1; const rn = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-      for (let k = 0; k < 5; k++) { const bx = x + 30 + rn() * (w.w - 120), by = y + 30 + rn() * (w.h - 100); ctx.fillStyle = '#334155'; ctx.fillRect(bx, by, 60 + rn() * 40, 40 + rn() * 30); }   // máquinas de la azotea
-      const neon = ['#f472b6', '#22d3ee', '#a3e635', '#facc15', '#c084fc'];
-      for (let k = 0; k < 3; k++) { const col = neon[Math.floor(rn() * neon.length)], nx = x + 20 + rn() * (w.w - 160), ny = k % 2 ? y + w.h - 22 : y + 6; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = col; ctx.globalAlpha = 0.35 + 0.25 * Math.sin(game.t * 4 + k + w.seed); ctx.fillRect(nx - 6, ny - 6, 140, 28); ctx.globalAlpha = 1; ctx.fillRect(nx, ny, 128, 14); ctx.restore(); }   // carteles de neón
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w.w, w.h);
-      continue;
-    }
-    if (w.shelf) {   // estantería del súper: productos de colores desde arriba
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 6, y + 8, w.w, w.h); ctx.fillStyle = '#9ca3af'; ctx.fillRect(x, y, w.w, w.h);
-      let sd = w.seed || 1; const rn = () => (sd = (sd * 9301 + 49297) % 233280) / 233280; const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#f8fafc', '#facc15', '#ec4899'];
-      for (let yy = y + 6; yy < y + w.h - 10; yy += 18) { for (const side of [0, 1]) { const col = cols[Math.floor(rn() * cols.length)]; ctx.fillStyle = col; ctx.fillRect(x + 5 + side * (w.w / 2), yy, w.w / 2 - 10, 14); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + 5 + side * (w.w / 2), yy, w.w / 2 - 10, 3); } }
-      ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h); continue;
-    }
-    if (w.freezer) { ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x, y, w.w, w.h); ctx.fillStyle = 'rgba(56,189,248,.4)'; for (let k = x; k < x + w.w; k += 120) ctx.fillRect(k + 4, y + 6, 112, w.h - 12); ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w.w, w.h); continue; }   // congeladores
-    if (w.checkout) { ctx.fillStyle = '#374151'; ctx.fillRect(x, y, w.w, w.h); for (let k = x + 40; k < x + w.w; k += 150) { ctx.fillStyle = '#111827'; ctx.fillRect(k, y + 8, 90, w.h - 16); ctx.fillStyle = '#22c55e'; ctx.fillRect(k + 70, y + 12, 12, 10); } continue; }   // cajas
     if (w.train) {   // carrocería del tren bala: azul con franja blanca; los costados tienen ventanas por las que se ve pasar el paisaje
       ctx.fillStyle = '#1d4ed8'; ctx.fillRect(x, y, w.w, w.h);
       if (w.train === 'side') {
@@ -1630,18 +1612,19 @@ function drawMotes(cx, cy) {
 }
 
 function drawGround(cx, cy) {
-  if (!groundPatterns[curBiome]) makeGround();
-  const groundPattern = groundPatterns[curBiome];
   ctx.fillStyle = '#07090c';
   ctx.fillRect(0, 0, VW, VH);
+  const det = suFloor(cx, cy);   // suelo con detalle de 135-suelos.js, si el mapa lo tiene
+  if (!det && !groundPatterns[curBiome]) makeGround();
+  const groundPattern = groundPatterns[curBiome];
   ctx.save();
   ctx.translate(-cx, -cy);
-  ctx.fillStyle = groundPattern;
+  ctx.fillStyle = groundPattern || '#000';
   const x0 = Math.max(0, cx), y0 = Math.max(0, cy);
-  ctx.fillRect(x0, y0, Math.min(WORLD.w, cx + VW) - x0, Math.min(WORLD.h, cy + VH) - y0);
-  groundBlobs(cx, cy);
+  if (!det) { ctx.fillRect(x0, y0, Math.min(WORLD.w, cx + VW) - x0, Math.min(WORLD.h, cy + VH) - y0); groundBlobs(cx, cy); }
   if (mapRooms) for (const rm of mapRooms) {   // suelo de cada sala según su época
     if (rm.x > cx + VW || rm.y > cy + VH || rm.x + rm.w < cx || rm.y + rm.h < cy) continue;
+    if (rm.era === 'oficina') { suOffice(rm, cx, cy); continue; }
     const E = ERAS[rm.era], x1 = Math.max(0, rm.x), y1 = Math.max(0, rm.y), x2 = Math.min(WORLD.w, rm.x + rm.w), y2 = Math.min(WORLD.h, rm.y + rm.h);
     ctx.fillStyle = E.floor; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
     ctx.fillStyle = E.tile; ctx.globalAlpha = rm.era === 'futuro' ? 0.6 : 0.35;
@@ -1664,9 +1647,9 @@ function drawGround(cx, cy) {
     ctx.beginPath(); ctx.arc(x + Math.cos(d.rot) * d.r * 1.2, y + Math.sin(d.rot) * d.r * 0.9, d.r * 0.25, 0, TAU); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = det ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,.025)'; ctx.lineWidth = 1;
   ctx.beginPath();
-  const gs = 80;
+  const gs = det ? 1e5 : 80;
   for (let x = Math.ceil(Math.max(0, cx) / gs) * gs; x <= Math.min(WORLD.w, cx + VW); x += gs) { ctx.moveTo(x - cx + 0.5, Math.max(0, -cy)); ctx.lineTo(x - cx + 0.5, Math.min(VH, WORLD.h - cy)); }
   for (let y = Math.ceil(Math.max(0, cy) / gs) * gs; y <= Math.min(WORLD.h, cy + VH); y += gs) { ctx.moveTo(Math.max(0, -cx), y - cy + 0.5); ctx.lineTo(Math.min(VW, WORLD.w - cx), y - cy + 0.5); }
   ctx.stroke();
