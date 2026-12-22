@@ -13,8 +13,9 @@ void main() {
   vec4 b1 = B(v, 1.6 * q), b2 = B(v, 3.6 * q); vec3 k = c.rgb / c.a, w = b2.rgb / max(b2.a, .01); float y = dot(k, vec3(.3, .55, .15)), yw = dot(w, vec3(.3, .55, .15)), li = smoothstep(.10, .34, yw - y) * smoothstep(.42, .12, y);
   k = mix(k, w * .50, li * .7); k = pow(max(k, 0.), vec3(2.2)); k += .003;
   vec3 L = normalize(vec3(-.60, -.66, .72)); float d = max(dot(N, L), 0.), s = pow(max(dot(N, normalize(L + vec3(0, 0, 1))), 0.), 34.), sky = .5 + .5 * N.z, bo = pow(1. - N.z, 2.);
+  float piel = smoothstep(.02, .16, k.r - k.g) * smoothstep(.0, .10, k.g - k.b) * smoothstep(.22, .5, k.g);   // la piel deja pasar la luz: la cara no se apaga al mirar hacia la sombra
   float ao = 1. - .42 * smoothstep(.0, .20, yw - Y(b1) / max(b1.a, .01)) - .34 * (1. - smoothstep(.45, 1., b2.a));
-  vec3 r = k * (vec3(1.86, 1.70, 1.40) * d + vec3(.40, .42, .54) * sky) * ao + vec3(1., .95, .85) * s * (.05 + .42 * dot(k, vec3(.33))) + k * vec3(.5, .6, 1.) * bo * .35 * max(0., -N.x - N.y);
+  vec3 r = k * (vec3(1.86, 1.70, 1.40) * d + vec3(.40, .42, .54) * sky + vec3(.62, .56, .52) * max(dot(N, vec3(.52, .52, .68)), 0.) * (.55 + .8 * piel)) * ao + vec3(1., .95, .85) * s * (.05 + .42 * dot(k, vec3(.33))) + k * vec3(.5, .6, 1.) * bo * .35 * max(0., -N.x - N.y);
   r = r * 1.02 / (1. + .16 * r); r = pow(r, vec3(1. / 2.2)); float f = smoothstep(.55, .95, c.a); o = vec4(mix(c.rgb, r * c.a, f), c.a);
 }`;
 function voInicia() {

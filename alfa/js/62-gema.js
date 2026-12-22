@@ -71,9 +71,13 @@ function drawGmBubbleBody(x, y, R, t, amp, al, sidX, sidY) {   // película de j
   g.fillStyle = gr; g.fill(); g.lineWidth = Math.max(2, R * 0.03); g.strokeStyle = 'rgba(251,207,232,.9)'; g.stroke();
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';   // reflejos irisados que giran por el borde
   for (let i = 0; i < 3; i++) { const a0 = t * (0.7 + i * 0.25) * (i % 2 ? -1 : 1) + i * 2.1 + (sidX || 0); g.strokeStyle = `rgba(${GM_IRIS[i]},.55)`; g.lineWidth = Math.max(2, R * 0.025); g.beginPath(); g.arc(x, y, R * 0.965, a0, a0 + 0.9); g.stroke(); }
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x - R * 0.42, y - R * 0.5, R * 0.24, R * 0.08, -0.65, 0, TAU); g.fill();   // brillo grande
-  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - R * 0.12, y - R * 0.66, R * 0.035 + 1, 0, TAU); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x + R * 0.5, y + R * 0.52, R * 0.16, R * 0.05, -0.75, 0, TAU); g.fill();   // reflejo de abajo
+  const luna = (a0, a1, r1, gr0, al1) => {   // reflejo de ventana: media luna que sigue la curva de la esfera y se funde en las puntas
+    const n = 18, am = (a0 + a1) / 2, L = g.createLinearGradient(x + Math.cos(am) * R * r1, y + Math.sin(am) * R * r1, x + Math.cos(am) * R * (r1 - gr0), y + Math.sin(am) * R * (r1 - gr0));
+    L.addColorStop(0, `rgba(255,255,255,${al1})`); L.addColorStop(1, 'rgba(255,240,250,0)'); g.fillStyle = L; g.beginPath();
+    for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, r = R * (r1 + 0.012 * Math.sin(a * 5 + t * 3)); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    for (let i = n; i >= 0; i--) { const u = i / n, a = a0 + (a1 - a0) * u, r = R * (r1 - gr0 * Math.sin(Math.PI * u)); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); };
+  luna(-2.98, -1.78, 0.91, 0.15, 0.7); luna(-1.66, -1.42, 0.91, 0.045, 0.6); luna(0.4, 1.2, 0.91, 0.08, 0.35);
+  if (OPT.fx !== 'bajo' && R > 60) for (let i = 0; i < 5; i++) { const a = t * 0.22 * (i % 2 ? 1 : -1) + i * 1.31 + (sidY || 0), d = R * (0.72 + 0.1 * Math.sin(t * 0.6 + i)), s = R * 0.42; g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a + Math.PI / 2); g.globalAlpha = al * 0.16; g.drawImage(cdSoft(GM_IRIS[i % 3]), -s, -s * 0.36, s * 2, s * 0.72); g.restore(); }   // aguas de jabón que resbalan por la película
   g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 4; i++) { const a = (sidY || 0) + i * 1.7 + t * 0.4, tw = Math.max(0, Math.sin(t * 3 + i * 2.3)); if (tw > 0.1) gmTwinkle(g, x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, 2 + tw * R * 0.035); }   // destellos
   g.restore();
 }
