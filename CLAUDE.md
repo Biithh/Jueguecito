@@ -337,6 +337,14 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 ### Alfa (`alfa/`, 22-12-2026)
 - `alfa/` es otra **copia aparte y completa** del juego principal (raíz, 22-12-2026: `index.html`, `css/`, `js/`, `img/`, `sonidos/`) para **AdrianJM**, amigo del usuario, que quiere hacer sus propios cambios. Es independiente: lo que se cambie ahí no toca la raíz ni `beta/`, y al revés. Comparte el guardado (`asedio_*`) por estar en la misma web. Se juega en `alfa/index.html` (`/Jueguecito/alfa/` en Pages).
 - La invitación de colaborador no se pudo mandar desde el entorno de Claude (la API de colaboradores está bloqueada): la manda el usuario en *Settings → Collaborators*.
+- **Gran repaso visual del 22-12-2026 (Claude, a petición de AdrianJM)**: solo aspecto, sin tocar daños, recargas ni `id`. Archivos nuevos, todos antes de `fulgor.js` y `15-online.js`:
+  - `131-vida.js` (`vd`): movimiento vivo (inclinación, pasos, respiración, parpadeo `vdBlink`, capas y pelo con inercia en `g.V`).
+  - `132-fichas.js` (`fn`), `133-fichas2.js` (`fq`), `139-fichas3.js` (`fk`) y `140-fichas4.js` (`fx4`): fichas rehechas. Envuelven o sustituyen `HEROES[id]`. Ayudantes: `fnHair` (pelo por mechones, pre-dibujado), `fnEyes`, `fnMouth`, `fnArms` (mangas), `fnCape`, `fqDome`, `fkBot` (cuerpo común de las IA), `fkStraw`. Campos nuevos de `HEROES`: `pad(g, s)` (hombro), `hs` (tamaño de la cabeza), `head`, `fist`.
+  - **Manos ocupadas**: `HAND_BUSY` (`14-aspecto.js`) y `fnBusy(pl)` (`132-fichas.js`) hacen que la ficha no dibuje la mano que ya dibuja un gesto, un rayo o un puñetazo. Si añades un gesto con manos en `ANIMS`, apúntalo en `FN_BUSY`.
+  - `134-ciudadela.js` (`cd`): la base entera (jardín, foso, plaza, estaciones, árboles, placas `cdLabel`). Lo que choca está en `cdSolids()` (`props` de tipo `cdsol`). Los caminos siguen sin cruzarse.
+  - `135-suelos.js`, `138-suelos2.js` y `141-suelos3.js` (`su`, `tr`): `SU[mapa](g, B)` pinta el suelo por trozos de 512 px que se guardan (`suFloor` lo llama `drawGround`); `suWall` para tejados y estanterías; `trLand`, `trTrack` y `trWagon` son el paisaje, las vías y los vagones del tren.
+  - `136-mobs.js` (`fo`: enemigos con `foeDraw` y balas enemigas con `foShot`) y `137-jefes.js` (`bo`: jefes con `boDraw`).
+  - Al chocar de frente con un tronco o una estación, el jugador resbala por un lado (`_mdx`, `_sl` en `pushOutSolids`).
 
 ### Cómo se ejecuta, se prueba y se publica
 - **Ejecutar**: abrir `index.html` en el navegador (funciona con `file://`) o servir la carpeta

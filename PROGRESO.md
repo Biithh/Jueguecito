@@ -14,6 +14,12 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Alfa · Gran repaso visual (22-12-2026, pedido por AdrianJM)
+Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` a `141` (ver `CLAUDE.md`, «Alfa»).
+- **Hecho**: movimiento vivo de los 138 personajes; más de 100 fichas y 6 skins rehechas; manos sin duplicar; brazo en los puñetazos; Kamehameha sin brazo cruzado; base entera nueva; suelo con detalle en 24 mapas; enemigos, balas enemigas y jefes redibujados; la base ya no deja atascado al jugador.
+- **Comprobado**: los 138 personajes y sus skins con ataque, habilidad, C y ulti sin errores; jefes en partida; online anfitrión + invitado; efectos en «bajo»; pantalla de móvil simulada.
+- **Sin comprobar**: rendimiento en un ordenador con tarjeta gráfica y en un móvil de verdad (medido solo en un navegador sin gráfica).
+
 ## Beta · Kits nuevos del Elenco (16-12-2026)
 - Pedido: «cámbiales las habilidades, básicos y mejoras a cosas que sean más referencias… haz como si no tuvieran nada». Se rehacen los 112 desde cero con técnicas de su serie y una mecánica propia cada uno (barra, forma, marcas, contador…). Motor `beta/js/kits.js` (`KT`).
 - [x] Anime (36) — `kits-anime.js`. Ejemplos: Gohan (Ira → forma Bestia, Masenko, Makankosappo), Freezer (sube de forma con las bajas hasta Golden), Kakashi (la C copia la última técnica), Itachi (marcas de cuervo que revienta el Tsukuyomi), Nobara (clavos + Resonancia), Zenitsu (dormido carga truenos para el Hekireki), All Might (el Poder se gasta solo), Saitama (Puñetazo serio), Jin-Woo (almas → «¡Levántate!»), Gon (Jajanken piedra/papel/tijera).
