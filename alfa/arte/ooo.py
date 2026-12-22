@@ -213,26 +213,22 @@ ARB_D = [(1270, 1235, 58), (880, 712, 58), (700, 1096, 56), (505, 1128, 58), (26
 PK = [(1600, 175, 300, 330), (1330, 120, 220, 220), (1880, 110, 235, 240), (1130, 60, 190, 160), (2090, 50, 200, 165), (1455, 330, 120, 95), (1770, 335, 125, 100), (120, 60, 210, 170), (360, 20, 170, 120), (3090, 70, 220, 180), (2830, 15, 170, 125)]
 tri = lambda t: np.abs((t/TAU*2) % 2-1)   # onda triangular 0…1: aristas limpias
 PAT = unary_union([Point(1600, 338).buffer(104), Polygon([(1556, 338), (1644, 338), (1662, 560), (1538, 560)])]).buffer(-12).buffer(12)   # patio de cristal tallado en el glaciar, abierto al sur
-def mont0(X, Y):   # picos de roca y hielo: cresterías que se ramifican y barrancos entre ellas
-    H = np.full(np.shape(X), -30.); wx, wy = 26*fnoise(X, Y, .009, 44, 2), 26*fnoise(X, Y, .009, 45, 2)
+def picos(X, Y):   # cumbres con aristas que bajan hasta el llano y se bifurcan: devuelve altura y lo cerca que se está de la cima (0…1)
+    H = np.full(np.shape(X), -30.); C = np.zeros(np.shape(X)); n0 = fnoise(X, Y, .012, 44, 3)
     for i, (x, y, r, h) in enumerate(PK):
-        dx, dy = X-x+wx*.6, Y-y+wy*.6; d = np.hypot(dx, dy); a = np.arctan2(dy, dx); q = r*(.86+.2*tri(a*5+i*1.7)+.07*tri(a*11+i)); t = 1-d/q; H = np.maximum(H, .74*h*np.where(t > 0, t**1.12, t*.3)*(1+.34*(tri(a*5+i*1.7+.35*np.sin(d*.02+i))-.5)*np.clip(1.2-t, 0, 1)))
-    f = np.clip((H-10)/80, 0, 1); cr = lambda e, sd, k: 1-k*np.abs(fnoise(X+wx, Y+wy, e, sd, 2)); return H+9+f*(26*cr(.0085, 41, 2.2)+7*cr(.026, 43, 2.2)+2*cr(.07, 46, 2)-14)
+        R = random.Random(i*7+3); n = 6 if r > 180 else 5; an = np.sort([k*TAU/n+R.uniform(-.3, .3)+i for k in range(n)]) % TAU; an.sort(); lar = [R.uniform(.82, 1.08) for _ in an]
+        dx, dy = X-x, Y-y; d = np.hypot(dx, dy); a = (np.arctan2(dy, dx)+.22*n0+.05*np.sin(d*.035+i)) % TAU; e = np.concatenate([[an[-1]-TAU], an, [an[0]+TAU]]); l = np.array([lar[-1], *lar, lar[0]]); k = np.clip(np.searchsorted(e, a)-1, 0, n); u = (a-e[k])/(e[k+1]-e[k]); L = l[k]*(1-u)+l[k+1]*u
+        s1 = np.abs(u*2-1); s2 = np.abs((u*2 % 1)*2-1); s3 = np.abs((u*6 % 1)*2-1); f = np.clip(d/r, 0, 1); q = r*L*(1.1-.3*(1-s1**.8)*np.clip(f*2.4, .3, 1)+.1*(s2-.5)*np.clip(f*3-.6, 0, 1)+.12*n0); t = 1-d/q
+        H_ = .8*h*np.where(t > 0, t**1.32, t*.25)+7*(s3-.5)*np.clip(f*3-.4, 0, 1)*np.clip(t*4, 0, 1); C = np.where(H_ > H, np.clip(t, 0, 1)*(.8+.2*h/330)+.16*(s1-.5), C); H = np.maximum(H, H_)
+    return H+(5*fnoise(X, Y, .035, 46, 3)+2.5*fnoise(X, Y, .1, 47, 2))*np.clip((H-4)/40, 0, 1), C
+mont0 = lambda X, Y: picos(X, Y)[0]
 def mont(X, Y):   # la montaña con el patio excavado y sus paredes de hielo
     d = shapely.distance(PAT, shapely.points(X, Y)); return np.minimum(mont0(X, Y), np.where(d <= 0, -14, 2+d*3.4+4*np.sin(d*.4)*(d < 40)))
-def nieva(m):   # la nieve la decide el material punto a punto: se queda donde la pendiente es suave y al pie, y deja la roca helada en las paredes
-    n, L = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; viejo = b.inputs['Base Color'].links[0].from_socket; g = n.new('ShaderNodeNewGeometry'); s1, s2 = n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], s1.inputs[0]); L.new(g.outputs['Position'], s2.inputs[0])
-    t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 5; t.inputs['Detail'].default_value = 6; L.new(g.outputs['Position'], t.inputs['Vector'])
-    def op(o, a, c): q = n.new('ShaderNodeMath'); q.operation = o; [L.new(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate((a, c))]; return q.outputs[0]
-    pie = op('MULTIPLY', op('SUBTRACT', .34, s2.outputs[2]), 2.2); f = op('ADD', op('ADD', s1.outputs[2], op('MULTIPLY', op('SUBTRACT', t.outputs[0], .5), .5)), op('MAXIMUM', pie, 0.)); f = op('ADD', f, op('MULTIPLY', s1.outputs[1], .16))
-    r = n.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; r.inputs['From Min'].default_value = .56; r.inputs['From Max'].default_value = .66; L.new(f, r.inputs[0]); x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(r.outputs[0], x.inputs[0]); c = [q for q in x.inputs if q.type == 'RGBA']; L.new(viejo, c[0]); c[1].default_value = (*lin('#d3e0f0'), 1); L.new([q for q in x.outputs if q.type == 'RGBA'][0], b.inputs['Base Color'])
-    L.new(op('ADD', op('MULTIPLY', r.outputs[0], .45), .34), b.inputs['Roughness'])
 def helado_():
     def cf(X, Y, Z):
-        n1, n2 = fnoise(X, Y, .016, 31, 3), fnoise(X, Y, .05, 33, 2); h = lambda a, b: mont0(X+a, Y+b); gx, gy = (h(3, 0)-h(-3, 0))/6, (h(0, 3)-h(0, -3))/6; pend = np.hypot(gx, gy)
-        t = np.clip(.42+n1*.45+.25*n2+.16*np.sin(Z*.23+n1*4), 0, 1); c = ramp(t, [(0, '#2f639f'), (.35, '#4f8ac8'), (.7, '#7db4e6'), (1, '#b3d6f4')])   # hielo con vetas
-        return c
-    NV = mat('nieve', .7, noise=.04, ao=.3); hielo = mat('hielo', .5, noise=.05, nscale=3, bump=.3, bscale=9, ao=.7); nieva(hielo)
+        C = picos(X, Y)[1]; n1, n2, n3 = fnoise(X, Y, .02, 31, 3), fnoise(X, Y, .07, 33, 2), fnoise(X, Y, .19, 34, 2); c = ramp(np.clip(.45+n1*.5+.35*n2+.3*n3+.14*np.sin(Z*.21+n1*3), 0, 1), [(0, '#4a6aa4'), (.35, '#6388c0'), (.7, '#8bb0de'), (1, '#b4d0ee')])   # roca helada con estratos
+        k = np.clip(np.maximum((C+.2*n1+.14*n2+.08*n3-.34)*6, (26-Z+14*n2+10*n1)*.09), 0, 1)[..., None]; return c*(1-k)+lin('#d2dff0')*k   # nieve en las cumbres y al pie
+    NV = mat('nieve', .7, noise=.04, ao=.3); hielo = mat('hielo', .5, noise=.05, nscale=3, bump=.3, bscale=9, ao=.7)
     terrain(940, -90, 2300, 560, 3, mont, cf, hielo, smooth=True, mask=lambda X, Y: mont0(X, Y) > -3)
     for a, b in ((-90, 620), (2600, 3300)): terrain(a, -90, b, 300, 3.5, mont0, cf, hielo, smooth=True, mask=lambda X, Y: mont0(X, Y) > -3)
     M0 = lambda x, y: float(mont0(np.array([float(x)]), np.array([float(y)]))[0]); HZ = lambda x, y: float(mont(np.array([float(x)]), np.array([float(y)]))[0])
