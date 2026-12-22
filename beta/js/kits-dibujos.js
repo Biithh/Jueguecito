@@ -35,7 +35,7 @@
       ['mc3', 'Sombrilla', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }], ['mc4', 'Glotona', 'El rojo se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
     leg: ['Reina de la Nocheósfera', 'Con el Rojo lleno, te curas 3 por segundo y pegas un 25 % más.', () => { P.mcLeg = true; }],
     tick(dt) { if (P.mcLeg && has(100)) { heal(3 * dt); if (!P._mcL) { P._mcL = 1; P.wDmg *= 1.25; } } else if (P._mcL) { P._mcL = 0; P.wDmg /= 1.25; } },
-    anims: ['call', 'vanish', 'power'] });
+    anims: ['call', 'power@0.7', 'power'] });
 
   // Patricio: debajo de su roca; ¡Wumbo!
   def({ id: 'patricio', name: 'Patricio', role: 'tanque', rare: 'raro', color: '#f9a8d4', body: '#16a34a', hp: 200, speed: 220, melee: true, reach: 78, dmg: 19, rate: 2, weapon: 'Puños',
@@ -232,7 +232,7 @@
       ['bl3', 'Sueños', 'El trato dura 14 s.', 1, () => { P.ktFormMul = 1.4; }], ['bl4', 'Ojo que todo lo ve', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }]],
     leg: ['Señor del caos', 'El trato no te quita vida.', () => { P.blFree = true; }],
     tick(dt) { if (P.blTr > 0) { P.blTr -= dt; if (P.evoAb && P.fireCd > 0 && !P._blS) { P._blS = 1; shot(P.angle + 0.15, { f: 'bolt', d: P.c.dmg, c: '#38bdf8', sp: 1100, r: 5, homing: 2 }); } if (!(P.fireCd > 0)) P._blS = 0; } if (P.blH > 0) { P.blH -= dt; heal(5 * dt); } if (P.blFree && P.blTr > 9.9) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.15); },
-    anims: ['call', 'force', 'power'] });
+    anims: ['call', 'power@0.6', 'power'] });
 
   // Perry el Ornitorrinco: los -inadores del Dr. Doofenshmirtz
   const INA = ['Achicador', 'Congelador', 'Imantador', 'Explosionador'];
@@ -358,7 +358,7 @@
     leg: ['Concentración absoluta', 'El doble toque remata al +120 %.', () => { P.wDmg *= 1.2; }],
     onKill() { if (P.wkCoin && Math.random() < 0.1) heal(15); },
     tick() { const low = hpf() < 0.35; if (low !== !!P._wkL) { P.wDmg *= low ? 1.4 : 1 / 1.4; P._wkL = low; if (low) say('Mataron a mi perro.', '#e5e7eb'); } },
-    anims: ['punch', 'lunge', 'power'] });
+    anims: ['punch', 'buff@0.35', 'power'] });
 
   // Terminator (gancho P.nvT800 en 10-enemigos.js)
   def({ id: 'terminator', name: 'Terminator', role: 'tanque', rare: 'legendario', color: '#ef4444', body: '#111827', hp: 205, speed: 220, dmg: 9, rate: 8, range: 520, weapon: 'Minigun',
@@ -463,7 +463,7 @@
     leg: ['Desde las estrellas', 'Las cabezas vuelven a crecer dos veces.', () => { P.ghLives = 2; }],
     onRevive() { P.hp = P.maxHp * 0.5; say('La cabeza vuelve a crecer', '#facc15', 18); if ((P.ghLives || 1) > 1) { P.ghLives--; P.ktLife = 1; } },
     tick(dt) { if (!P._ghI) { P._ghI = 1; P.ktLife = 1; } if (P.ghH > 0) { P.ghH -= dt; heal(8 * dt); } },
-    anims: ['cast', 'roar', 'power'] });
+    anims: ['cast', 'power@0.6', 'power'] });
 
   // Mothra: la reina de los monstruos
   def({ id: 'mothra', name: 'Mothra', role: 'apoyo', rare: 'legendario', color: '#fb923c', body: '#facc15', hp: 160, speed: 250, r: 20, dmg: 12, rate: 3, range: 520, weapon: 'Polvo de escamas',

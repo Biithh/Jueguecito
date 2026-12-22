@@ -117,7 +117,7 @@
       ['bu3', 'Glotón', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['bu4', 'Bee', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }]],
     leg: ['Super Buu', 'Absorbes: cada Caramelo da +3 % de daño hasta que lanzas la ulti.', () => { P.buSuper = true; }],
     tick() { if (P.buSuper) { const k = Math.floor(P.ktM || 0); if (k !== P._buK) { P.wDmg *= (1 + 0.03 * k) / (1 + 0.03 * (P._buK || 0)); P._buK = k; } } },
-    anims: ['call', 'lunge', 'roar'] });
+    anims: ['call', 'power@0.6', 'roar'] });
 
   // ================================================ Naruto
   // Sasuke: el Sharingan copia; el Mangekyō desbloquea Amaterasu
@@ -216,7 +216,7 @@
     perks: [['zo1', 'Wado Ichimonji', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['zo2', 'Perdido', 'Moverte da +10 % de velocidad.', 1, () => { P.speed *= 1.1; }],
       ['zo3', 'Pesas de 1 tonelada', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }], ['zo4', 'Kokuto Yoru', 'El tercer golpe del combo hace ×2,5.', 1, () => { P.wDmg *= 1.1; }]],
     leg: ['Haki del Rey', 'El tercer golpe aturde a todos los de alrededor 0,8 s.', () => { P.zoKing = true; }],
-    anims: ['lunge', 'spin', 'power'] });
+    anims: ['lunge', 'power@0.8', 'power'] });
 
   // Sanji: patadas de fuego; la Diable Jambe calienta la pierna con las patadas
   def({ id: 'sanji', name: 'Sanji', role: 'dano', rare: 'epico', color: '#f5d76e', body: '#1f2937', hp: 125, speed: 262, melee: true, reach: 95, dmg: 15, rate: 3.2, weapon: 'Patadas',
@@ -235,7 +235,7 @@
     leg: ['Germa 66', 'Con la pierna ardiendo eres un 25 % más resistente.', () => { P.sjGerma = true; }],
     tick() { if (!inF() && has(100)) { P.ktM = 0; form('jambe', 8, { dmg: true, aura: ['flame', '#f97316'] }); say('Diable Jambe', '#fb923c'); if (P.sjGerma) guard(1); } },
     onKill(e) { if (Math.random() < (P.foodChance || 0)) heal(15); },
-    anims: [null, 'vanish', null] });
+    anims: [null, 'power@0.45', null] });
 
   // Ace: Mera Mera; sus llamas dejan suelo ardiendo
   def({ id: 'ace', name: 'Ace', role: 'dano', rare: 'epico', color: '#f97316', body: '#1f2937', hp: 120, speed: 250, dmg: 13, rate: 3.2, weapon: 'Puños de fuego',
@@ -276,7 +276,7 @@
     perks: [['mg1', 'Clan Zenin', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mg2', 'Señas rápidas', 'Invocar se recarga un 18 % antes.', 2, () => { P.abCdMult *= 0.82; }],
       ['mg3', 'Escuela técnica', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }], ['mg4', 'Sombras largas', 'Los shikigami duran más (el dominio también).', 1, () => { P.wDmg *= 1.08; }]],
     leg: ['Mahoraga se adapta', 'Recibir daño del mismo tipo seguido te hace inmune poco a poco: −30 % de daño recibido.', () => { P.armor += 0.3; }],
-    anims: ['call', null, 'power'] });
+    anims: ['call', 'cast@0.7', 'power'] });
 
   // Nobara: Resonancia — los clavos clavados se activan con un martillazo a la muñeca de paja
   def({ id: 'nobara', name: 'Nobara', role: 'dano', rare: 'epico', color: '#c2703d', body: '#1e293b', hp: 115, speed: 250, dmg: 13, rate: 2.8, weapon: 'Martillo y clavos',
@@ -294,7 +294,7 @@
     perks: [['nb1', 'Muñeca de paja', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['nb2', 'Más clavos', 'Lanzas un clavo más.', 1, () => { P.extraProj += 1; }],
       ['nb3', 'Ida a Tokio', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['nb4', 'Martillazo', 'Resonancia se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
     leg: ['Resonancia a ciegas', 'Cada clavo hace 60 en vez de 40.', () => { P.wDmg *= 1.25; }],
-    anims: ['slam', 'throw', 'punch'] });
+    anims: ['slam', 'slam@0.6', 'punch'] });
 
   // Yuta: Rika y el habla maldita copiada de Inumaki
   def({ id: 'yuta', name: 'Yuta', role: 'dano', rare: 'legendario', color: '#e2e8f0', body: '#f1f5f9', hp: 130, speed: 250, melee: true, reach: 100, dmg: 16, rate: 2.8, weapon: 'Katana',
@@ -330,7 +330,7 @@
       ['tj3', 'Apostador', '+10 % de crítico.', 2, () => { P.critChance += 0.1; }], ['tj4', 'Gusano maldito', 'El arsenal se recarga un 20 % antes.', 1, () => { P.cdMult *= 0.85; }]],
     leg: ['Fushiguro', 'El sigilo llega en 1 s y la emboscada hace ×4.', () => { P.tjFast = true; }],
     tick(dt) { P._tjIdle = (P._tjIdle || 0) + dt; if (P._tjIdle > (P.tjFast ? 1 : 2) && !P._tjAmb) { P._tjAmb = 1; P.stealth = Math.max(P.stealth || 0, 0.3); } if (P._tjAmb) P.stealth = Math.max(P.stealth || 0, 0.2); },
-    anims: ['throw', 'spin', 'lunge'] });
+    anims: ['throw', 'vanish', 'lunge'] });
 
   // Maki: sin energía maldita también, pero con armas malditas: cambia de arma
   def({ id: 'maki', name: 'Maki', role: 'tanque', rare: 'epico', color: '#16a34a', body: '#1e293b', hp: 150, speed: 252, melee: true, reach: 150, dmg: 16, rate: 2.6, weapon: 'Naginata',
@@ -405,7 +405,7 @@
     perks: [['in1', 'Criado por jabalíes', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['in2', 'Flexible', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }],
       ['in3', 'Espadas mellladas', 'Los desgarros llegan a +80 %.', 1, () => { P.wDmg *= 1.1; }], ['in4', 'Tenpura', 'Regeneras 1 de vida por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Bestia', '+15 % de cadencia y de daño.', () => { P.rateMult *= 1.15; P.wDmg *= 1.15; }],
-    anims: ['claw', 'howl', 'spin'] });
+    anims: ['slash', 'roar@0.4', 'spin'] });
 
   // Nezuko: demonio que protege; su sangre arde
   def({ id: 'nezuko', name: 'Nezuko', role: 'apoyo', rare: 'epico', color: '#f9a8d4', body: '#7c2d12', hp: 140, speed: 260, melee: true, reach: 85, dmg: 15, rate: 3, weapon: 'Patadas',
@@ -503,7 +503,7 @@
     leg: ['Más fuerte de la humanidad', 'Los cortes a los grandes hacen +80 %.', () => { P.wDmg *= 1.2; }],
     onKill() { if (P.evoAb) gain(30); },
     tick() { if (!P._lvI) { P._lvI = 1; P.ktM = 100; } },
-    anims: ['lunge', 'spin', 'vanish'] });
+    anims: ['lunge', 'throw@0.25', 'vanish'] });
 
   def({ id: 'mikasa', name: 'Mikasa', role: 'dano', rare: 'epico', color: '#b91c1c', body: '#78350f', hp: 125, speed: 270, melee: true, reach: 90, dmg: 14, rate: 3.4, weapon: 'Espadas y lanzas relámpago',
     desc: 'Pasiva «Ackerman»: cuando un aliado (o tú) está por debajo de la mitad de vida, despiertas: +25 % de daño y velocidad. Llevas 4 lanzas relámpago.',
@@ -553,7 +553,7 @@
     perks: [['gn1', 'Piezas del Dr. Kuseno', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['gn2', 'Refrigeración', 'El núcleo se calienta un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }],
       ['gn3', 'Discípulo', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }], ['gn4', 'Blindaje', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }]],
     leg: ['Modelo de combate', 'Las balas de fuego estallan en pequeño (25).', () => { P.gnBoom = true; P.wDmg *= 1.1; }],
-    anims: ['cast', 'lunge', 'charge'] });
+    anims: ['cast', 'charge@0.5', 'charge'] });
 
   // ================================================ Hunter x Hunter
   // Gon: Piedra, Papel, Tijera. Cargar el Nen
@@ -596,7 +596,7 @@
     tick(dt) { if (P.klG > 0) { P.klG -= dt; P.abCd = Math.min(P.abCd, 0.4); } if (inF('godspeed')) { P._klT = (P._klT || 0) - dt; if (P._klT <= 0) { const e = near(P.x, P.y, 1, 130)[0]; if (e) { P._klT = 0.25; hurt(e, 60, { stun: 0.2 }); bolts.push({ w: P?.c?.id, pts: [{ x: P.x, y: P.y }, { x: e.x, y: e.y }], t: 0, life: 0.15 }); } } }
       },
     onRevive() { if (P.klAl) { P.hp = P.maxHp; say('¡Onii-chan!', '#f9a8d4'); } },
-    anims: ['castp', 'vanish', 'charge'] });
+    anims: ['castp', 'power@0.5', 'charge'] });
 
   // ================================================ JoJo
   // Giorno: Gold Experience da vida; Requiem devuelve todo a cero

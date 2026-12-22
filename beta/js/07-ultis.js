@@ -389,8 +389,7 @@ function useUlt() {
   } else if (id === 'tronador') {
     P.ultBuff = { id: 'storm', t: 6, acc: 0 };
   } else if (id === 'armadura') {
-    P.breath = { phase: 'fire', t: 3, total: 3, ang: P.angle, tick: 0, len: 0 };
-    sfx('beam', 3);
+    P.breath = { phase: 'charge', t: 1.1, total: 1.1, fireT: 3, ang: P.angle, tick: 0, len: 0 };   // el reactor se carga y luego dispara
   } else if (id === 'elastico') {
     P.windup = { t: 0.7, total: 0.7, kind: 'prodigio', range: 470, arc: 0.7, dmg: 650 };
   } else if (id === 'motosierra') {
@@ -559,7 +558,7 @@ function updateAbilities(dt) {
       if (!b.chargeSnd && P.c.id!=='kaiju') { b.chargeSnd = true; sfx('charge', b.t); }
       b.ang = P.angle;
       const prog = 1 - b.t / b.total;
-      if (prog > 0.55 && P.c.id !== 'kaiju') {        // la boca absorbe energía (cada Godzilla lo hace a su manera en 84-godzilla.js)
+      if (prog > 0.55 && P.c.id !== 'kaiju' && P.c.id !== 'armadura') {        // la boca absorbe energía (cada Godzilla lo hace a su manera en 84-godzilla.js)
         const mx = P.x + Math.cos(P.angle) * (P.r + 3), my = P.y + Math.sin(P.angle) * (P.r + 3);
         for (let i = 0; i < 3; i++) {
           const a = P.angle + rand(-0.9, 0.9), r = rand(28, 60);

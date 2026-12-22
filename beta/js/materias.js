@@ -131,7 +131,7 @@ const Materias = (() => {
   V.llamarada = {
     p(z) { if (!P.fireBreath) { z.life = min(z.life, z.t + .28); return; } z.a = P.angle; z.x = P.x + cos(P.angle) * (P.r + 6); z.y = P.y + sin(P.angle) * (P.r + 6); if (z.t - (z.br || 0) > .16) { z.br = z.t; const d = 70 + Math.random() * 140, a = P.angle + (Math.random() - .5) * .5; zona('rescoldo', P.x + cos(a) * d, P.y + sin(a) * d, 26 + Math.random() * 16, 2.6); } },
     a(z, t) {
-      const g = ctx, L = z.r, q = sat(t / .14) * fuera(t, z.life, .28), n = pocos() ? 16 : 34, B = []; if (q <= 0) return; g.rotate(z.a);
+      const g = ctx, L = z.r, q = sat(t / .14) * fuera(t, z.life, .28), n = pocos() ? 16 : 34, B = []; if (q <= 0) return; g.rotate(z.a); Soplos.recorta(z.x, z.y, z.a, .62, L);
       luz(L * .45, 0, L * .85, '255,120,30', .55 * q);
       for (let i = 0; i < n; i++) { const c = t * 2.6 + i / n, u = c % 1, m = floor(c) * 5 + i; if (c < i / n + u * .4) continue; const s = sd(m * 3.3), b = (s - .5) * .62, d = 6 + L * .96 * u ** .82, r = (5 + 25 * u ** .8) * (1 - .55 * sat((u - .72) / .28)) * (.75 + .5 * sd(m)), y = d * Math.tan(b) + 7 * sin(u * 7 + m) * u; B.push([d, y, r, b + .55 * sin(m + t * 9), r * (1.35 + 1.15 * sd(m * 7)) * (.75 + .5 * u), u]); }
       B.sort((a, b) => b[5] - a[5]);

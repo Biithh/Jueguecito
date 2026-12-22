@@ -36,6 +36,7 @@ const Posturas = (() => {
     snap: (s, a, d, h) => s < 0 ? null : mez({ x: 15.7, y: 10, a: 0 }, { x: 15.5, y: 14, a: .25, k: 1.35 }, h ? 1 - sua(d * 1.6 - .6) : sua(a * 1.6)),
     roar: (s, a, d, h) => mez({ x: 15.5, y: 8, a: 0 }, { x: 20, y: 1, a: .7, k: 1.1 }, h ? 1 - sua(d * 1.5 - .5) : sua(a)),
     power: (s, a, d, h) => h ? mez({ x: 20.5, y: 1, a: .8, k: 1.1 }, { x: 15.5, y: 8, a: 0, k: 1 }, sua(d * 1.5 - .5)) : mez({ x: 15.5, y: 8, a: 0 }, { x: 9, y: 13, a: -.7 }, sua(a * 1.3)),
+    cruz: (s, a, d, h) => h ? mez({ x: 21, y: 4, a: .8, k: 1.2 }, { x: 15.5, y: 8, a: 0, k: 1 }, sua(d * 1.5 - .5)) : mez({ x: 15.5, y: 8, a: 0 }, { x: -7, y: 14 + s * 1.5, a: -.9, k: 1.1 }, sua(a * 1.8)),   // ¡Wakanda por siempre!: los brazos cruzados sobre el pecho y se abren
     buff: (s, a, d, h) => mez({ x: 15.5, y: 8, a: 0 }, { x: 11, y: 13, a: -.5 }, sin(PI * (h ? .5 + d / 2 : a / 2))),
   };
 

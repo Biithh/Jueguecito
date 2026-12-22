@@ -638,16 +638,7 @@ function drawGodzillaAir(cx, cy) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       for (const [w, a2, c] of [[9, 0.35, GZ_PURP], [3, 0.9, '245,208,254'], [1.2, 1, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); }
       g.globalAlpha = al; g.drawImage(rkGlowSpr(GZ_PURP), ex - 14, ey - 14, 28, 28); g.restore();
-    } else if (o.k === 'gzmacro') {   // macroexplosión: destello, cúpula azul blanca, onda de choque y anillo de humo negro
-      const R = o.R, fl = Math.max(0, 1 - f * 6), dome = Math.min(1, f * 4) * (f < 0.5 ? 1 : Math.max(0, 1 - (f - 0.5) / 0.3)), wave = R * 1.6 * rkOut(Math.min(1, f / 0.55)), smoke = Math.min(1, f * 2.5) * (f > 0.6 ? (1 - f) / 0.4 : 1);
-      g.save();
-      g.globalAlpha = 0.75 * smoke; g.drawImage(rkSmokeSpr(), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);   // hongo visto desde arriba: humo negro
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = dome; g.drawImage(rkGlowSpr(GZ_BLUE), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8); g.drawImage(rkGlowSpr(GZ_W), x - R * 0.45, y - R * 0.45, R * 0.9, R * 0.9);
-      g.globalAlpha = fl; g.drawImage(rkGlowSpr(GZ_W), x - R * 1.6, y - R * 1.6, R * 3.2, R * 3.2);
-      Escena.fallout(x,y,R,f);
-      const wa = f < 0.55 ? 1 : 1 - (f - 0.55) / 0.45; g.globalAlpha = 0.8 * wa; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 10; g.beginPath(); g.arc(x, y, wave, 0, TAU); g.stroke(); g.globalAlpha = 0.4 * wa; g.lineWidth = 34; g.stroke();
-      g.restore();
+    } else if (o.k === 'gzmacro') { Titanes.macro(g, x, y, o.R, f);   // macroexplosión (titanes.js)
     }
   }
   g.globalAlpha = 1;

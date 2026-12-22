@@ -2612,15 +2612,12 @@ function drawPlayerUnder(cx, cy) {
     const fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
     const pal = b.pal || (P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'blue');
     const off=b.eye||14,wall=Escena.contact(P.x+Math.cos(b.ang)*off,P.y+Math.sin(b.ang)*off,b.ang,b.len,w*.75,cx,cy);
-    const variant=P.c.id==='kaiju'&&!b.sk&&!b.twin&&gzOf(P)!=='mv';
-    if(variant)Escena.breath(P,b,cx,cy,w,fade);
+    if(P.c.id==='kaiju'&&!b.sk&&!b.twin)Titanes.rayo(P,b,cx,cy,w,fade);   // uno distinto por película (titanes.js)
     else if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)
-    else if (P.c.id === 'kaiju' && b.shin) gzShinBeam(P, b, cx, cy, fade);   // Shin: rayo fino y limpio (84-godzilla.js)
     else if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
     if (P.c.id === 'kaiju' && !b.twin && !b.shin && gzOf(P)==='mv') kjBeamFx(P, b, cx, cy, w, fade, pal);
-    if (P.c.id === 'kaiju' && !b.twin && !b.shin && !variant) gzBeamFx(P, b, cx, cy, w, fade);   // rayo propio de cada Godzilla (84-godzilla.js)
     if (P.c.id === 'mechakaiju' && !b.twin && !b.sk) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
@@ -2660,33 +2657,9 @@ function drawPlayerOver(cx, cy) {
     for (let k = 0; k < 5; k++) { const a = P.angle + (P.feast > 0 ? k * TAU / 5 + game.t : (k - 2) * 0.22), r0 = R * (1 - ((game.t * 2 + k * 0.2) % 1)); ctx.beginPath(); ctx.arc(x, y, r0, a - 0.15, a + 0.15); ctx.stroke(); }
     ctx.restore();
   }
-  if ((P.c.id === 'glacial' || P.iceBreath > 0) && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // chorro de hielo (y el aliento helado de Paragón)
-    const range = P.iceBreath > 0 ? 260 : P.c.range * P.rangeMult * (P.blizzard > 0 ? 1.4 : 1), x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const [k, col] of [[1, 'rgba(29,78,216,.3)'], [0.75, 'rgba(56,189,248,.4)'], [0.45, 'rgba(240,249,255,.55)']]) {
-      const L = range * k * (0.94 + 0.06 * Math.sin(game.t * 30 + k * 7)), hw = 0.38 * k; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y);
-      for (let i = 0; i <= 8; i++) { const a = P.angle - hw + (2 * hw) * i / 8, rr = L * (0.88 + 0.12 * Math.sin(game.t * 22 + i * 2.1)); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-      ctx.closePath(); ctx.fill(); }
-    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.3;
-    for (let k = 0; k < 5; k++) { const f = (game.t * 2.2 + k / 5) % 1, a = P.angle + Math.sin(k * 7.3) * 0.3, px = x + Math.cos(a) * range * f, py = y + Math.sin(a) * range * f, s2 = 3 + f * 3; ctx.beginPath(); for (let j = 0; j < 3; j++) { const b = j * Math.PI / 3 + game.t * 4; ctx.moveTo(px - Math.cos(b) * s2, py - Math.sin(b) * s2); ctx.lineTo(px + Math.cos(b) * s2, py + Math.sin(b) * s2); } ctx.stroke(); }   // copos
-    ctx.restore();
-  }
-  if (P.c.id === 'glacial' && P.blizzard > 0 && !P.dead) {   // ventisca alrededor
-    const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.fillStyle = 'rgba(186,230,253,.1)'; circle(x, y, 360); ctx.fill(); ctx.strokeStyle = 'rgba(224,242,254,.35)'; ctx.lineWidth = 2; ctx.setLineDash([12, 10]); ctx.lineDashOffset = game.t * 60; circle(x, y, 360); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 60; k++) { const a = k * 2.4 + game.t * (1.5 + (k % 3) * 0.4), rr = 40 + ((k * 53) % 320); circle(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.5 + (k % 3)); ctx.fill(); } ctx.restore();
-  }
-  if (P.c.id === 'demonio' && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // cono de llamas del lanzallamas
-    const blue = P.blueFire || ultBuff('hell'), range = P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1);
-    const x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const [k, col] of [[1, blue ? 'rgba(37,99,235,.35)' : 'rgba(220,38,38,.35)'], [0.75, blue ? 'rgba(96,165,250,.45)' : 'rgba(249,115,22,.5)'], [0.45, blue ? 'rgba(224,242,254,.6)' : 'rgba(253,224,71,.6)']]) {
-      const L = range * k * (0.92 + 0.08 * Math.sin(game.t * 40 + k * 7)), hw = 0.36 * k;
-      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y);
-      for (let i = 0; i <= 8; i++) { const a = P.angle - hw + (2 * hw) * i / 8, rr = L * (0.85 + 0.15 * Math.sin(game.t * 30 + i * 2.1)); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  }
+  if (!P.dead && P.c.id === 'glacial') { if (P.blizzard > 0) Soplos.ventisca(P, 360, cx, cy); Soplos.chorro(P, 'hielo', P.c.range * P.rangeMult * (P.blizzard > 0 ? 1.4 : 1), 0.4, P.r + 7, cx, cy); }   // chorro de hielo y ventisca (soplos.js)
+  if (!P.dead && P.c.id === 'paragon') Soplos.chorro(P, 'soplo', 260, 0.4, P.r - 2, cx, cy);   // aliento helado de Superman
+  if (!P.dead && P.c.id === 'demonio') Soplos.chorro(P, P.blueFire || ultBuff('hell') ? 'azul' : 'fuego', P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1), 0.38, P.r + 4, cx, cy);   // lanzallamas
   if (P.emote) drawEmoteBubble(P.x - cx, P.y - cy - P.r - 46, P.emote);
   if (P.inkBeam) {
     const b = P.inkBeam, fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);

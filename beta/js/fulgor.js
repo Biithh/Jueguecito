@@ -233,32 +233,6 @@ const Fulgor=(()=>{
      for(let i=0;i<6;i++)ray(0,(i-2.5)*2,PI,29+sin(t*12+i)*6,2.1,colors[i],.8)
    }
  }
- function titanBreath(q,b,t){
-   const c=b.shin?tinta.p:tinta.a,h=b.shin?tinta.h:tinta.i;
-   at(q.x,q.y,b.ang);ctx.translate(b.eye||14,0);
-   if(b.phase==='fire'&&b.len>1){
-     const L=b.len,w=b.shin?13:33,o=sat(b.t*4);
-     for(let j=0;j<(few?3:6);j++){
-       const k=frac(t*1.8+j/6),x=L*k,r=w*(.6+sin(PI*k)*1.25);
-       oval(x,0,r*.3,r,0,c,6,o*.72,-2.36,2.36);
-       oval(x,0,r*.3,r,0,white,1.6,o*.87,-2.36,2.36);
-       if(j<3)bolt(x,r*.94,min(L,x+116),-r,j+Math.floor(t*28),h,.64*o,13,39)
-     }
-     for(const side of [-1,1]){
-       ctx.beginPath();ctx.moveTo(0,0);
-       for(let i=0;i<=62;i++){
-         const k=i/62;ctx.lineTo(L*k,side*w*(.78+.48*sin(k*27-t*17)+.25*sin(k*62-t*35))*sat(k*17))
-       }
-       pen(c,9,.32*o);pen(h,2,.81*o)
-     }
-     for(let j=0;j<(few?10:29);j++){
-       const k=frac(j*.38+t*seed(j+1)*2.3),x=k*L;
-       ray(x,(j%2?1:-1)*w*(.96+seed(j*2)*1.5),PI,min(x,18+92*seed(j)),1.9,c,o*(1-k))
-     }
-     star(L,0,88,h,o,t*2);glow(L,0,132,c,o)
-   }
-   ctx.restore()
- }
  function gravityWell(z,t,o){
    const domain=z.kind==='void',r=z.r;
    if(r<5)return;
@@ -293,7 +267,6 @@ const Fulgor=(()=>{
    let flames=false;
    for(const q of players) {
      if(q.dead||!q.c)continue;
-     if(q.c.id==='kaiju'&&gzOf(q)==='mv'&&q.breath&&!q.breath.blocked&&Number.isFinite(q.breath.ang))titanBreath(q,q.breath,t);
      if(q.c.id==='sasuke'){
 
        flames=true

@@ -431,7 +431,7 @@ const Rayos = (() => {
   }
   const VUELAN = new Set(['hiken', 'serio', 'indra', 'hechizo', 'katon', 'enma', 'ola', 'marea', 'nen', 'veloz', 'mazazo', 'psique', 'rengoku9']);   // avanzan ellos solos
   // Punto de la ficha del que sale cada rayo: [lado, hacia delante] en unidades de dibujo (el cañón, la varita, la muñeca, la boca…). Sin apuntar: las dos manos.
-  const SALE = { shrek: [0, 62], jefemaestro: [16.6, 29], harry: [17, 31], jinx: [17, 34], mando: [-15, 15], kong: [15, 21], stitch: [16.6, 22], trunks: [9, 17], mothra: [0, 15], nyan: [0, 13], bill: [0, 15], buzz: [17, 9], dk: [0, 20], saitama: [0, 20], marea: [0, 0] };
+  const SALE = { armadura: [0, 15], shrek: [0, 62], jefemaestro: [16.6, 29], harry: [17, 31], jinx: [17, 34], mando: [-15, 15], kong: [15, 21], stitch: [16.6, 22], trunks: [9, 17], mothra: [0, 15], nyan: [0, 13], bill: [0, 15], buzz: [17, 9], dk: [0, 20], saitama: [0, 20], marea: [0, 0] };
   const QUIETOS = new Set(['marea', 'psique', 'succion', 'engano', 'caos', 'juguete', 'enma', 'serio']), origen = new WeakMap();
   function sale(z, k) {   // dónde empieza el rayo, en local (el contexto ya está en z y girado z.a)
     if (QUIETOS.has(k)) return [0, 0];
@@ -473,11 +473,16 @@ const Rayos = (() => {
     for (const c of C) { const w = c.o > .05 ? Escena.contact(c.x, c.y, c.a, c.L, c.h * 1.2, cx, cy) : null; ctx.save(); ctx.translate(c.x - cx, c.y - cy); ctx.rotate(c.a); pinta(c.k, c.L, c.h, c.t, c.o, c.d); ctx.restore(); Escena.finish(w, COL[c.k] || c.d.z?.col || '#ffd9a0'); }
   }
   // energía que se junta donde va a salir el rayo mientras el personaje toma impulso
-  const COL = { masenko: '#ffd21c', kame: '#2f9bff', kamecell: '#3fa0ff', incinera: '#ff8a14', amor: '#ff5fb8', frio: '#6fb6ff', agua: '#4ac3ff', vaatu: '#ff8a3c', auraesfera: '#3a8cff', spartan: '#ff3030', cipher: '#ffd21c', aliento: '#ff8a1c', lanzallamas: '#4aa8ff', hechizo: '#ff5040', mothra: '#fff0a0', nicole: '#8fd0ff', zas: '#ff5fd0', pod: '#fff0b0' };
+  const COL = { unirrayo: '#8fe6ff', masenko: '#ffd21c', kame: '#2f9bff', kamecell: '#3fa0ff', incinera: '#ff8a14', amor: '#ff5fb8', frio: '#6fb6ff', agua: '#4ac3ff', vaatu: '#ff8a3c', auraesfera: '#3a8cff', spartan: '#ff3030', cipher: '#ffd21c', aliento: '#ff8a1c', lanzallamas: '#4aa8ff', hechizo: '#ff5040', mothra: '#fff0a0', nicole: '#8fd0ff', zas: '#ff5fd0', pod: '#fff0b0' };
   function carga(q, x, y) {
     const E = Posturas.rayoDe(q); if (!E || !E.c || !COL[E.k]) return; const id = q.c.id, p = Bocas.en(q, ...(CARAZ.has(E.k) && CARA[id] || (E.k === 'kame' || E.k === 'kamecell' || E.k === 'auraesfera' ? [-21, -4] : SALE[id] || [0, 23]))), c = COL[E.k], r = 3 + 8 * E.p, t = game.t, g = ctx;
     g.save(); g.translate(p.x - q.x + x, p.y - q.y + y); luz(); A = 1; brillo(0, 0, r * 3.4, c, .9); disco(0, 0, r * (.75 + .1 * sin(t * 50)), W, .95);
     for (let i = 0; i < (few() ? 4 : 9); i++) { const v = sd(i * 1.7) + t * 2.6, u = frac(v), a = sd(i * 5 + floor(v)) * T, d = r + 30 * (1 - u); g.beginPath(); g.moveTo(cos(a) * d, sin(a) * d); g.lineTo(cos(a) * (d + 9 * u + 2), sin(a) * (d + 9 * u + 2)); traza(i % 3 ? c : W, 2, u); }
+    if (E.k === 'unirrayo') {   // el reactor: haz de luz que se abre hacia delante, hilos desde los guanteletes y arcos por la armadura
+      const p2 = E.p * E.p, a = (Posturas.ang(q)), L = 26 + 84 * p2, W0 = 5, W1 = 9 + 25 * p2; g.save(); g.rotate(a); A = 1; const G = g.createLinearGradient(0, 0, L, 0); G.addColorStop(0, 'rgba(190,240,255,' + (.5 * E.p) + ')'); G.addColorStop(1, 'rgba(90,190,255,0)'); g.globalAlpha = .75 + .25 * sin(t * 61); g.fillStyle = G; g.beginPath(); g.moveTo(0, -W0); g.lineTo(L, -W1); g.lineTo(L, W1); g.lineTo(0, W0); g.fill(); g.restore();
+      for (const s of [-1, 1]) { const m = Bocas.en(q, 18 * s, 0), X = m.x - p.x, Y = m.y - p.y; g.beginPath(); g.moveTo(X, Y); for (let i = 1; i < 6; i++) { const u = i / 6, j = (sd(i * 7 + s + floor(t * 30)) - .5) * 9; g.lineTo(X * (1 - u) + j, Y * (1 - u) + j * .6); } g.lineTo(0, 0); traza(c, 3.4 * E.p, .5); traza(W, 1.3, .9 * E.p); }
+      brillo(0, 0, 12 + 30 * p2, W, .55 + .45 * p2); g.globalAlpha = p2; g.fillStyle = W; g.beginPath(); for (let i = 0; i < 4; i++) { const b = i * PI / 2 + a, l = (i % 2 ? 13 : 30) * (.6 + .5 * p2); g.moveTo(cos(b) * l, sin(b) * l); g.lineTo(cos(b + PI / 2) * 1.6, sin(b + PI / 2) * 1.6); g.lineTo(cos(b - PI / 2) * 1.6, sin(b - PI / 2) * 1.6); } g.fill();
+    }
     g.restore(); g.globalAlpha = 1;
   }
   function has(z) { return z.k === 'beam' && (!!receta(z) || lazo(z)); }

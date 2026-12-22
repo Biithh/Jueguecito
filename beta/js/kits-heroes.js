@@ -23,7 +23,7 @@
     leg: ['Ancestros', 'Al llenarse la energía, el traje suelta un pulso solo.', () => { P.bpAuto = true; }],
     onHurt(d) { gain(d * 1.2); },
     tick() { if (inF('wakanda')) P.ktM = 100; else if (P.bpAuto && has(100)) { P.ktM = 0; blast(P.x, P.y, 240, 310, { kb: 90, stun: 0.8 }, '#a78bfa'); pop(P.x, P.y, '¡Pulso!', '#c4b5fd'); } },
-    anims: ['slam', 'lunge', null] });
+    anims: ['slam', 'cruz', null] });
 
   // Bruja Escarlata: el caos se acumula en los enemigos y estalla
   def({ id: 'bruja', name: 'Bruja Escarlata', role: 'dano', rare: 'legendario', color: '#ef4444', body: '#7f1d1d', hp: 110, speed: 245, dmg: 9, rate: 6, range: 420, weapon: 'Magia del caos',
@@ -91,7 +91,7 @@
     leg: ['Knull', 'La Biomasa llega a 60.', () => { P.veK = true; }],
     tick(dt) { if (P.nvRage > 0) P.nvRage -= dt; if (P.veK) P.ktMax = 60; const b = Math.floor(P.ktM || 0); if (b !== (P._veB || 0)) { const r = (1 + 0.01 * b) / (1 + 0.01 * (P._veB || 0)); P.wDmg *= r; P.maxHp = Math.round(P.maxHp * r); P._veB = b; } },
     onKill() { if (Math.random() < 0.15) gain(1, P.veK ? 60 : 30); },
-    anims: ['lunge', 'roar', 'force'] });
+    anims: ['lunge', 'power@0.6', 'force'] });
 
   // Rocket y Groot: Rocket dispara; Groot protege. La chatarra de las bajas construye armas
   def({ id: 'rocket', name: 'Rocket y Groot', role: 'apoyo', rare: 'epico', color: '#ea580c', body: '#7c4a2d', hp: 140, speed: 240, dmg: 8, rate: 9, range: 560, weapon: 'Cañón enorme',
@@ -190,7 +190,7 @@
       ['mn3', 'Jake', '+10 % de crítico.', 2, () => { P.critChance += 0.1; }], ['mn4', 'Capa', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }]],
     leg: ['Puño de Khonshu', 'Al cambiar de personalidad, sueltas un destello lunar (100 alrededor).', () => { P.mnFlash = true; }],
     tick(dt) { P._mkT = (P._mkT || 0) + dt; if (P._mkT > 12) { P._mkT = 0; P.nvMk = ((P.nvMk || 0) + 1) % 3; pop(P.x, P.y, MKN[P.nvMk], '#f8fafc'); if (P.mnFlash) blast(P.x, P.y, 160, 100, { stun: 0.5 }, '#f8fafc'); } },
-    anims: ['slam', null, 'power'] });
+    anims: ['slam', 'call@0.6', 'power'] });
 
   // Omni-Man: viltrumita; cuanto más rápido vuela, más fuerte golpea
   def({ id: 'omniman', name: 'Omni-Man', role: 'tanque', rare: 'legendario', color: '#dc2626', body: '#f8fafc', hp: 190, speed: 265, melee: true, reach: 80, dmg: 22, rate: 2.2, weapon: 'Puños',

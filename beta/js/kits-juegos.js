@@ -229,7 +229,7 @@
     perks: [['kn1', 'Equidna', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }], ['kn2', 'Pinchos', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
       ['kn3', 'Isla Ángel', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }], ['kn4', 'Combo', 'El Megapuño sale cada 4 golpes.', 1, () => { P.wDmg *= 1.08; }]],
     leg: ['Guardián', 'La Esmeralda cura 20/s.', () => { P.knLeg = true; }],
-    anims: ['vanish', 'lunge', 'plant'] });
+    anims: ['vanish', 'slam@0.45', 'plant'] });
 
   def({ id: 'tails', name: 'Tails', role: 'apoyo', rare: 'epico', color: '#fbbf24', body: '#f59e0b', hp: 110, speed: 270, dmg: 10, rate: 4, weapon: 'Cañón de energía',
     desc: 'Pasiva «Dos colas»: vuelas girando las colas; al recibir daño sueltas anillos que te curan a ti y a los aliados que los recogen (10).',
@@ -286,7 +286,7 @@
       ['rc3', 'Tienda de Gadgetron', 'Necesitas 18 tornillos.', 1, () => { P.rcNeed = 18; }], ['rc4', 'Armadura', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }]],
     leg: ['Nivel Omega', 'Empiezas con la rueda al nivel 5.', () => { P.rcL = 4; }],
     onKill() { gain(3, 25); if (P.ktM >= (P.rcNeed || 25)) { P.ktM = 0; if ((P.rcL || 0) < 4) { P.rcL = (P.rcL || 0) + 1; say('¡Arma mejorada!', '#fde047'); } } },
-    anims: ['throw', null, 'power'] });
+    anims: ['throw', 'charge@0.5', 'power'] });
 
   // ================================================ Otros
   def({ id: 'jefemaestro', name: 'Jefe Maestro', role: 'tanque', rare: 'legendario', color: '#facc15', body: '#4d7c0f', hp: 180, speed: 240, dmg: 9, rate: 8, range: 600, weapon: 'Fusil de asalto',
@@ -337,7 +337,7 @@
       ['gt3', 'Mutaciones', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['gt4', 'Sardinilla', 'Las Señales se recargan un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
     leg: ['Ciri', 'Al usar la Señal, te teletransportas a tu lado una sombra de Ciri que corta (60).', () => { P.gtCiri = true; }],
     tick() { if (P.gtCiri && P._gtS !== P.gtS) { P._gtS = P.gtS; const e = near(P.x, P.y, 1, 300)[0]; if (e) hurt(e, 60); } },
-    anims: ['cast', 'vanish', 'power'] });
+    anims: ['cast', 'buff@0.4', 'power'] });
 
   // Dante: el medidor de estilo (D → SSS) sube variando los ataques y baja si te pegan
   const RK = ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS'];
@@ -377,7 +377,7 @@
       ['cl3', 'Mercenario', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['cl4', 'Tifa', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Recuerdos de Zack', 'El Límite empieza lleno al empezar cada oleada.', () => { P.nvLimit = 100; }],
     onHurt(d) { P.nvLimit = Math.min(100, (P.nvLimit || 0) + d * 1.5 * (P.clG || 1)); },
-    anims: ['lunge', 'vanish', null] });
+    anims: ['lunge', 'power@0.6', null] });
 
   def({ id: 'sefirot', name: 'Sefirot', role: 'dano', rare: 'legendario', color: '#e5e7eb', body: '#111827', hp: 135, speed: 255, melee: true, reach: 140, dmg: 19, rate: 2.2, weapon: 'Masamune',
     desc: 'Pasiva «Ala única»: con menos de la mitad de vida te sale el ala negra: +30 % de velocidad y la Masamune corta en ondas. «Nunca seré un recuerdo.»',
@@ -408,7 +408,7 @@
     ultEvo: ['Kikōshō', 'Al terminar, una cúpula de energía azul (120 alrededor).', () => after(1.3, () => blast(P.x, P.y, 160, 120, { kb: 50 }, '#60a5fa'))],
     perks: [['cn1', 'Interpol', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['cn2', 'Piernas de acero', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }],
       ['cn3', 'Moños', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['cn4', 'Combo', 'La barra se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
-    leg: ['La mujer más fuerte del mundo', 'Las patadas tienen un 20 % de crítico.', () => { P.critChance += 0.2; }], anims: ['lunge', 'spin', 'power'] });
+    leg: ['La mujer más fuerte del mundo', 'Las patadas tienen un 20 % de crítico.', () => { P.critChance += 0.2; }], anims: ['lunge', 'charge@0.35', 'power'] });
 
   def({ id: 'raiden', name: 'Raiden', role: 'dano', rare: 'legendario', color: '#60a5fa', body: '#f8fafc', hp: 125, speed: 255, dmg: 13, rate: 3, weapon: 'Rayos',
     desc: 'Pasiva «Dios del trueno»: los rayos dejan cargas eléctricas en los enemigos (hasta 4). El Torpedo volador y la ulti descargan todas: 30 por carga.',
@@ -422,7 +422,7 @@
     ultEvo: ['Raiden oscuro', 'Los rayos caen rojos y queman (20/s).', () => after(0.5, () => { for (const e of foes(P.x, P.y, 700)) status(e, { burn: 20, bt: 3, bc: '#ef4444' }); })],
     perks: [['rd1', 'Earthrealm', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['rd2', 'Sombrero', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }],
       ['rd3', 'Cargas', 'Cada carga hace 45.', 1, () => { P.wDmg *= 1.1; }], ['rd4', 'Torpedo', 'El torpedo se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
-    leg: ['Dios ascendido', 'Los rayos saltan a otro enemigo.', () => { P.extraProj += 1; }], anims: ['lunge', 'vanish', 'power'] });
+    leg: ['Dios ascendido', 'Los rayos saltan a otro enemigo.', () => { P.extraProj += 1; }], anims: ['lunge', 'call@0.7', 'power'] });
 
   def({ id: 'ezio', name: 'Ezio', role: 'dano', rare: 'epico', color: '#dc2626', body: '#f8fafc', hp: 115, speed: 270, melee: true, reach: 64, dmg: 22, rate: 2.6, weapon: 'Hoja oculta',
     desc: 'Pasiva «Hoja oculta»: mata al instante a los mobs normales con menos del 30 % de vida. Tras la bomba de humo, el primer golpe es un asesinato (mata por debajo del 70 %).',
@@ -435,7 +435,7 @@
     ultEvo: ['Mentor', 'Los asesinos también lanzan bombas de humo.', () => { for (const e of strong(P.x, P.y, 4, 700)) stun(e, 1.5); }],
     perks: [['ez1', 'Auditore', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['ez2', 'Doble hoja', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }],
       ['ez3', 'Parkour', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['ez4', 'Florencia', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }]],
-    leg: ['Requiescat in pace', 'La hoja oculta mata por debajo del 45 %.', () => { P.wDmg *= 1.15; }], anims: ['vanish', 'lunge', null] });
+    leg: ['Requiescat in pace', 'La hoja oculta mata por debajo del 45 %.', () => { P.wDmg *= 1.15; }], anims: ['vanish', 'call@0.45', null] });
 
   def({ id: 'yorha', name: '2B', role: 'dano', rare: 'legendario', color: '#f8fafc', body: '#111827', hp: 120, speed: 265, melee: true, reach: 100, dmg: 16, rate: 3, weapon: 'Espadas y Pod',
     desc: 'Pasiva «Pod 042»: tu Pod flota a tu lado y dispara solo al enemigo más cercano. Esquivar justo cuando te van a dar ralentiza el tiempo.',
@@ -451,7 +451,7 @@
       ['yb3', 'Androide', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }], ['yb4', 'Chip de esquiva', 'La esquiva se recarga un 25 % antes.', 1, () => { P.cdMult *= 0.75; }]],
     leg: ['Modo berserker', '+30 % de daño, −15 % de vida máxima.', () => { P.wDmg *= 1.3; P.maxHp = Math.round(P.maxHp * 0.85); P.hp = Math.min(P.hp, P.maxHp); }],
     tick(dt) { P._ybT = (P._ybT || 0) - dt; if (P._ybT <= 0) { P._ybT = P.ybPod || 0.6; const e = near(P.x, P.y, 1, 420)[0]; if (e) shot(angTo(e), { f: 'bullet', d: 6, c: '#f8fafc', sp: 1300, r: 3 }); } },
-    anims: ['castp', 'vanish', 'power'] });
+    anims: ['castp', 'call@0.35', 'power'] });
 
   def({ id: 'jett', name: 'Jett', role: 'dano', rare: 'epico', color: '#bae6fd', body: '#1e3a8a', hp: 100, speed: 285, dmg: 22, rate: 2, range: 560, weapon: 'Kunais de viento',
     desc: 'Pasiva «Deriva»: las ráfagas de viento te llevan; cuando saltas o te deslizas, te mueves un 20 % más rápido 2 s.',
@@ -545,5 +545,5 @@
     leg: ['Hades', 'Las bendiciones son el doble de fuertes (+20 % de daño).', () => { P.wDmg *= 1.2; }],
     onRevive() { P.hp = P.maxHp * 0.5; say('Rebeldía de la muerte', '#ef4444'); },
     onKill() { gain(1, P.zgNeed || 15); if (P.ktM >= (P.zgNeed || 15)) { P.ktM = 0; let b; do b = Math.floor(Math.random() * 5); while (b === P.nvBoon); P.nvBoon = b; say('Bendición de ' + ZG[b], ZC[b], 18); aura(1.5, 'glow', ZC[b]); } },
-    anims: ['throw', 'lunge', 'power'] });
+    anims: ['throw', 'call@0.45', 'power'] });
 })();

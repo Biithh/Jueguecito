@@ -685,8 +685,7 @@ function shootIce() {
   const range = c.range * P.rangeMult * (storm ? 1.4 : 1), arc = 0.8;
   const hit = coneHit(range, arc, c.dmg * P.wDmg, c.knock, false);
   for (const e of hit) chillEnemy(e, storm ? 14 : 7);
-  const hx = P.x + Math.cos(P.angle) * (P.r + 4), hy = P.y + Math.sin(P.angle) * (P.r + 4);
-  for (let k = 0; k < 5; k++) { const aa = P.angle + rand(-arc / 2, arc / 2), sp = rand(0.55, 1) * range * 2.3; particles.push({ x: hx, y: hy, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: 0.42, size: rand(4, 9), color: Math.random() < 0.5 ? '#bae6fd' : Math.random() < 0.5 ? '#f0f9ff' : '#38bdf8' }); }
+  Soplos.escarcha(range, arc / 2);
   stats.shots++; P.recoil = 0.4; sfx('frost');
   return true;
 }

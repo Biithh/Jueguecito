@@ -2,21 +2,21 @@
 // =============================================================== animaciones de acción (habilidad, ulti y 2ª habilidad)
 // Cada personaje hace un gesto al usar su habilidad o su ulti: una palmada, un martillazo, un pisotón, conjurar...
 // [habilidad (clic derecho), ulti (Q), 2ª habilidad (C)]. null = sin gesto (lo hace con su arma o ya tiene su propia animación).
-// Con '!' el gesto es solo visual (la habilidad ya tiene su propia preparación); sin '!', el efecto sale en el momento del golpe.
+// 'gesto@0.7': segundos de preparación antes del golpe. Con '!' el gesto es solo visual (la habilidad ya tiene su propia preparación); sin '!', el efecto sale en el momento del golpe.
 const ANIMS = {
   recluta: ['plant', null, 'throw'], escopetera: [null, null, null], mago: ['cast', 'call', 'cast'], kaiju: [null, 'power', 'spin'], rockera: ['notes', 'notes', 'plant'],
   mono: [null, 'throw', 'throw'], sombra: [null, 'power', 'throw'], tinta: [null, null, null], centella: [null, 'spin', null], caballerito: ['castp', 'spin', 'stomp'],
-  espina: ['throw', null, null], chef: ['slam', 'plant', 'throw'], forjadora: [null, 'force', 'force'], titan: [null, null, null], jardinero: ['notes', 'notes', 'throw'],
+  espina: ['throw', 'call@0.4', null], chef: ['slam', 'plant', 'throw'], forjadora: [null, 'force', 'force'], titan: [null, null, null], jardinero: ['notes', 'notes', 'throw'],
   cazador: [null, 'roar', 'throw'], acechador: ['vanish', 'roar', 'lunge'], guerrero: [null, null, 'vanish'], prodigio: ['punch', null, 'force!'], boxeador: ['punch', 'power', 'punch'],
   explorador: ['spin', null, null], shinobi: ['cast', 'power', 'charge'], tronador: [null, 'call', null], armadura: [null, null, null], elastico: [null, null, null],
   motosierra: [null, 'roar', null], cadena: ['throw', null, null], escarcha: ['cast', 'power', 'slam!'], hechicero: ['cast', 'cast', 'cast'], mercenario: [null, null, null],
   velocista: [null, null, 'throw'], paladin: [null, 'slam', null], tahur: [null, null, 'throw'], pilota: [null, null, null], mancha: [null, null, 'throw'],
-  tirano: ['throw', 'force', 'force'], lobo: ['roar', 'power', null], demonio: ['summon', 'power', 'call!'], topo: [null, null, 'plant'], paragon: [null, null, null],
+  tirano: ['throw', 'force', 'force'], lobo: ['roar', 'power', null], demonio: ['summon', 'power', 'call!'], topo: [null, 'slam@0.45', 'plant'], paragon: [null, null, null],
   aracnido: [null, 'force', 'force'], psiquico: ['cast', 'power', 'cast'], embaucador: ['roar', 'power', 'lunge'], cibernetico: ['buff', 'power', 'force'], visor: [null, null, null],
-  triplet: [null, 'power', null], cientifico: [null, null, null], voltio: [null, null, null], giro: [null, null, 'throw'], saltarin: [null, 'power', null],
+  triplet: [null, 'power', null], cientifico: [null, null, null], voltio: [null, null, null], giro: [null, 'power@0.35', 'throw'], saltarin: [null, 'power', null],
   gloton: [null, null, null], cazadora: [null, null, null], segador: ['spin', 'power', 'throw'], anima: [null, 'power', null], infinito: ['force', 'cast', 'force'],
-  respiro: [null, null, null], capitan: [null, 'power', 'throw'], verdugo: [null, 'roar', null], huesos: ['force', 'force', 'force'], karateka: [null, 'charge', null],
-  minero: [null, 'plant', null], taladro: [null, null, 'throw'], caos: ['vanish', 'power', 'force!'], come: [null, 'power', null], remolino: ['throw', null, null],
+  respiro: [null, 'power@0.5', null], capitan: [null, 'power', 'throw'], verdugo: [null, 'roar', null], huesos: ['force', 'force', 'force'], karateka: [null, 'charge', null],
+  minero: [null, 'plant', null], taladro: [null, null, 'throw'], caos: ['vanish', 'power', 'force!'], come: [null, 'power', null], remolino: ['throw', 'buff@0.25', null],
   espartano: ['throw', 'roar', null], hermano: [null, 'power', null], cazaespectros: ['throw', null, 'call!'], coloso: ['stomp', 'power', null], conejo: [null, null, 'plant!'],
   aventurero: [null, null, null], perrito: [null, 'power', 'slam'], gema: ['buff', 'buff', null], arrendajo: [null, 'roar', 'force!'], mapache: [null, null, 'throw!'],
   omni: ['buff', 'power', null], garras: [null, 'roar', null], rayo: [null, null, null], esponja: [null, 'roar', null], verde: [null, 'clap', 'throw'],
@@ -26,18 +26,19 @@ const ANIMS = {
   bola: [null, 'plant', null], estrella: ['throw', 'roar', 'call!'], golem: ['stomp', 'power', 'power!'], mechakaiju: [null, null, null], glacial: [null, 'cast', null],
   subaru: [null, 'cast', 'force'], enten: ['buff', 'power', null], doraemon: [null, 'power', null], claude: [null, null, null], chatgpt: [null, null, null], grok: [null, null, null], gemini: [null, null, null], copilot: [null, null, null], perplexity: [null, null, null], metaai: [null, null, null], duo: ['roar', 'power', null],
   vegeta: ['force', null, null], mecamaru: [null, null, 'cast!'], broly: [null, 'power', 'roar'], balatro: ['throw', 'throw', null], madeline: [null, null, null],
-  miku: ['spin', 'notes', 'notes'], peacemaker: ['roar', null, null], kai: ['slash', null, 'throw'], cole: ['slam', null, 'throw'], jay: [null, null, null], zane: ['spin', null, 'call!'],
+  miku: ['spin', 'notes', 'notes'], peacemaker: ['roar', 'call@0.4', null], kai: ['slash', 'buff@0.25', 'throw'], cole: ['slam', 'buff@0.25', 'throw'], jay: [null, 'buff@0.25', null], zane: ['spin', 'buff@0.25', 'call!'],
   reyhielo: ['force', 'call', 'cast'], gunter: [null, 'power', null], lich: ['force', 'force', null], tron: [null, null, 'throw'], dio: ['throw', 'power', 'roar'], josuke: ['force', 'power', 'throw'], aang: ['force', 'power', null], frieren: ['cast', 'power', 'force'], gambito: ['force', 'power', 'throw'], gatobotas: ['throw','call','spin'], deepseek: ['cast', 'throw', 'force'], siri: ['notes', 'clap', 'call'], alexa: ['plant', 'snap', 'spin'], piccolo: ['power!', 'cast', 'throw'], bakugo: ['force', 'power', 'throw'], mrbeast: ['throw', 'call', 'throw'], doom: ['force', 'cast', 'throw'], joker: ['power!', 'power', 'throw'], genji: [null, 'power', null], shangchi: ['throw', 'power', 'spin'],
 };
 // duración del gesto y segundo exacto del golpe
 const KIND = { castp: [0.55, 0.22], clap: [0.85, 0.5], slam: [0.85, 0.45], stomp: [0.7, 0.36], punch: [0.45, 0.12], throw: [0.45, 0.2], slash: [0.4, 0.14], force: [0.6, 0.2], cast: [0.7, 0.3], call: [0.8, 0.4],
-  charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35] };
+  charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35], cruz: [1.0, 0.65] };
 const SLAM_W = { paladin: 'hammer', chef: 'pan', cole: 'fist', perrito: 'fist' };
 const HAND_OV = { thanos: '#d4a017' };   // la mano del guantelete
 // arranca el gesto y devuelve los segundos que faltan para el golpe (0 = el efecto va ya)
 function startAnim(spec) {
   if (!P || !spec) return 0;
-  const vis = spec.endsWith('!'), k = vis ? spec.slice(0, -1) : spec, K = KIND[k]; if (!K) return 0;
+  const vis = spec.endsWith('!'), [k, hs] = (vis ? spec.slice(0, -1) : spec).split('@'); let K = KIND[k]; if (!K) return 0;
+  if (hs) K = [+hs + Math.max(0.25, K[0] - K[1]), +hs];   // 'power@0.7': el mismo gesto con su preparación medida
   P.anim = { k, s: game.t, d: K[0], h: K[1] / K[0] };
   return vis ? 0 : K[1];
 }
@@ -136,7 +137,24 @@ function drawHammer(len, head, col) {   // martillo apuntando a +x (el mango sal
 function drawPan(len, head) { hrect(0, -3, len, 6, '#1f2937', '#000', 1, 2); hcirc(len + head * 0.7, 0, head, '#374151', '#111827', 2.5); hcirc(len + head * 0.7, 0, head * 0.75, '#4b5563'); hcirc(len + head * 0.5, -head * 0.3, head * 0.2, 'rgba(255,255,255,.3)'); }
 function musicNote(x, y, s, col, a) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, s * 0.55, s * 0.4, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + s * 0.5, y); ctx.lineTo(x + s * 0.5, y - s * 1.6); ctx.quadraticCurveTo(x + s * 1.1, y - s * 1.2, x + s * 1.0, y - s * 0.7); ctx.stroke(); ctx.restore(); }
 // ---------- efectos de cada gesto: 'under' se pinta debajo del personaje y 'over' encima. Todo gira alrededor del momento del golpe (h).
+// Antes de una ulti con preparación larga el suelo se nota: luz de su color que crece, piedrecitas que se levantan y chispas que suben
+function impulso(Q, x, y, layer) {
+  const A = Q.anim, B = Q.breath, br = B && B.phase === 'charge' && Q.c.id === 'armadura'; if (!br && !(A && A.n === 1 && A.h * A.d >= 0.33 && A.k !== 'vanish')) return;
+  const u = br ? 1 - B.t / B.total : (game.t - A.s) / (A.h * A.d); if (u < 0 || u > 1.18) return;
+  const g = ctx, p = Math.min(1, u), out = u > 1 ? 1 - (u - 1) / 0.18 : 1, r = Q.c.r * VIS_SCALE, col = Q.c.color, t = game.t, few = OPT.fx === 'bajo';
+  g.save(); g.translate(x, y + r * 0.35);
+  if (layer === 'under') { g.scale(1, 0.66); glowDot(0, 0, r * (1.5 + 2.6 * p), col, (0.25 + 0.5 * p) * out); glowDot(0, 0, r * (0.9 + 1.2 * p), '#ffffff', 0.32 * p * out); }
+  const n = few ? 6 : 12;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.399 + 0.5, back = Math.sin(a) < 0; if (back !== (layer === 'under')) continue;
+    const d = r * (1.25 + 1.15 * ((i * 0.618) % 1)), z = Math.max(0, p * 1.35 - 0.12 * (i % 4)), h = z * z * r * (0.7 + 0.8 * ((i * 0.37) % 1)) * out + Math.sin(t * 34 + i) * p * 0.9, X = Math.cos(a) * d, Y = Math.sin(a) * d * 0.66, s = 1.7 + 1.9 * ((i * 0.73) % 1);
+    if (z > 0) { g.globalAlpha = 0.35 * out; g.fillStyle = '#05040a'; g.beginPath(); g.ellipse(X, Y, s * 1.2, s * 0.6, 0, 0, TAU); g.fill(); g.globalAlpha = Math.min(1, z * 4) * out; g.fillStyle = '#6d6672'; g.strokeStyle = '#1a1620'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < 5; k++) { const b = k * TAU / 5 + i + t * 2 * p, R = s * (k % 2 ? 1 : 0.72); g.lineTo(X + Math.cos(b) * R, Y - h + Math.sin(b) * R); } g.closePath(); g.fill(); g.stroke(); }
+    const v = (t * 1.5 + i * 0.381) % 1, L = r * (0.35 + 0.5 * p); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(v * Math.PI) * p * 0.9 * out; g.strokeStyle = i % 3 ? col : '#ffffff'; g.lineWidth = 1.7; g.lineCap = 'round'; g.beginPath(); g.moveTo(X * 0.8, Y * 0.8 - v * r * 2.2); g.lineTo(X * 0.8, Y * 0.8 - v * r * 2.2 - L); g.stroke(); g.globalCompositeOperation = 'source-over';
+  }
+  g.restore(); g.globalAlpha = 1;
+}
 function drawAnimFx(Q, x, y, layer) {
+  impulso(Q, x, y, layer); if (layer === 'over' && Q.breath && Q.breath.phase === 'charge' && Q.c.id === 'armadura' && !Q.c.skin) Rayos.carga(Q, x, y);
   if(['visor','leon','cazadora','tirano','gon','magneto','megumi','piccolo','freezer','marceline','tronador','infinito','shangchi','madeline','buzz','allmight','ghidorah','hanzo'].includes(Q.c.id)||Q.anim?.k==='throw')return;
   const A = Q.anim; if (!A) return;
   if (A.n !== undefined && Rayos.de(Q.c.id, A.n)) { if (layer === 'over') Rayos.carga(Q, x, y); return; }   // si lo que viene es un rayo, la energía se junta donde va a salir

@@ -25,15 +25,15 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [x] Omni-Man (y otras ultis que van a por alguien): si el enemigo está detrás de un muro no llegan y pegan al aire.
 **Sistemas**
 - [x] Rayos anchos: que se corten por tiras contra las paredes, no enteros.
-- [ ] Explosiones menos de dibujos animados, con el estilo del juego.
-- [ ] Puñetazos con los puños de cada uno (Vi: sus guanteletes, no puños rosas).
-- [ ] Los que saltan, que salten de verdad (Kong…).
-- [ ] Ultis con preparación antes de soltarlas (Iron Man carga el Unirrayo).
-- [ ] Alientos en cono (Aliento helado y parecidos) mejores.
+- [x] Explosiones menos de dibujos animados, con el estilo del juego: humo y fuego con volumen en pocos tonos (`volumen.js`).
+- [x] Puñetazos con el brazo de la propia ficha (`Posturas.golpe`).
+- [x] Los que saltan, saltan de verdad (`KT.leap`).
+- [x] Ultis con preparación (`gesto@segundos` en `ANIMS`, `impulso` en `16-animaciones.js`); Iron Man carga el reactor 1,1 s.
+- [x] Alientos en cono (`soplos.js`): Superman, Sub-Zero y Demonio; Scorpion se corta con los muros.
 - [ ] Proyectiles de los básicos y habilidades: únicos y mejor dibujados.
 - [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan.
 **Personajes**
-- [ ] Godzilla: cada aliento atómico distinto y fiel a su película (el anterior le gustaba más).
+- [x] Godzilla: seis alientos distintos (`titanes.js`) y macroexplosión de Minus One.
 - [ ] David Martínez: el Sandevistan cambia toda la pantalla.
 - [ ] Hollow Knight: ulti (o mejora) con la forma del vacío.
 - [x] Bowser: aliento de fuego al clic derecho y lo del clic derecho a la C.

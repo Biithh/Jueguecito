@@ -395,7 +395,7 @@ function updateCharExtras(dt) {
   if (P.c.id === 'glacial') glacialTick(dt);
   if (game.lobby && game.t - (P.lobbyHurtT || -9) > 4 && P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.15 * dt);
   newCharsTick(dt);
-  if (P.iceBreath > 0) { P.iceBreath -= dt; P.flameT = game.t; P.ibT = (P.ibT || 0) - dt; if (P.ibT <= 0) { P.ibT = 0.1; for (const e of coneHit(260, 0.8, 4 * P.wDmg, 2, false)) chillEnemy(e, 16); } }
+  if (P.iceBreath > 0) { P.iceBreath -= dt; P.flameT = game.t; P.ibT = (P.ibT || 0) - dt; Soplos.escarcha(260, 0.4); if (P.ibT <= 0) { P.ibT = 0.1; for (const e of coneHit(260, 0.8, 4 * P.wDmg, 2, false)) chillEnemy(e, 16); } }
   if (P.c.id === 'subaru') { if (P.parryT > 0) P.parryT -= dt; if (P.rbdCd > 0) P.rbdCd -= dt;
     for (const z of zones) if (z.o === P && z.type === 'shamak') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.5; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < z.r * z.r) { stun(e, 0.6); damageEnemy(e, 10 * P.wDmg, true); } } } }
   if (P.c.id === 'enten') { if (P.entenBoost > 0) P.entenBoost -= dt; if (P.mirror > 0) P.mirror -= dt;
