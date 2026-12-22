@@ -6,6 +6,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
     font-family:"Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none}
+  #avisoRaton{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:40;width:min(560px,92vw);display:grid;gap:8px;padding:14px 18px;border-radius:14px;background:rgba(14,18,32,.96);border:1px solid #fbbf24;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#e8ecf1;font-size:14px;line-height:1.45}#avisoRaton[hidden]{display:none}#avisoRaton>b{color:#fde68a;font-size:16px}#avisoRaton .btn{justify-self:end;padding:7px 18px}
   canvas#c{display:block;width:100vw;height:100vh;cursor:none;touch-action:none}
   #touchUI{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}
   #touchUI.on{display:block}

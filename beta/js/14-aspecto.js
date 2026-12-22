@@ -2609,7 +2609,7 @@ function drawPlayerUnder(cx, cy) {
     const b = P.breath, w = beamWidthNow() * (b.wide || 1);
     const fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
     const pal = b.pal || (P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'blue');
-    const off=b.eye||14,wall=Escena.contact(P.x+Math.cos(b.ang)*off,P.y+Math.sin(b.ang)*off,b.ang,b.len,w,cx,cy);
+    const off=b.eye||14,wall=Escena.contact(P.x+Math.cos(b.ang)*off,P.y+Math.sin(b.ang)*off,b.ang,b.len,w*.75,cx,cy);
     const variant=P.c.id==='kaiju'&&!b.sk&&!b.twin&&gzOf(P)!=='mv';
     if(variant)Escena.breath(P,b,cx,cy,w,fade);
     else if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)

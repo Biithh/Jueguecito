@@ -14,6 +14,45 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Lo que pidió el usuario tras probar la copia de escritorio (22-12-2026)
+**Fallos**
+- [x] Clic derecho mantenido: el ratón se queda quieto hasta soltarlo. Son los gestos del ratón de Edge u Opera (en Chromium con eventos reales el juego responde bien): la web lo detecta y explica cómo quitarlos; en el .exe no existen. **Falta que el usuario lo confirme en su equipo.**
+- [ ] Va a tirones; los rayos (Broly) sobre todo. La próxima copia, en **.exe**. Hecho: nitidez y efectos que se ajustan solos (`nitidezAuto`) y ajuste «Nitidez». Falta aligerar las técnicas más caras y el .exe.
+- [x] El ácido del Alien daña donde no se ve ácido.
+- [x] Pac-Man tiene pies que se mueven: fuera.
+- [x] Bill Cipher mira siempre hacia arriba: que mire hacia delante.
+- [x] Los bots de la base se salen de los muros y no vuelven.
+- [x] Omni-Man (y otras ultis que van a por alguien): si el enemigo está detrás de un muro no llegan y pegan al aire.
+**Sistemas**
+- [x] Rayos anchos: que se corten por tiras contra las paredes, no enteros.
+- [ ] Explosiones menos de dibujos animados, con el estilo del juego.
+- [ ] Puñetazos con los puños de cada uno (Vi: sus guanteletes, no puños rosas).
+- [ ] Los que saltan, que salten de verdad (Kong…).
+- [ ] Ultis con preparación antes de soltarlas (Iron Man carga el Unirrayo).
+- [ ] Alientos en cono (Aliento helado y parecidos) mejores.
+- [ ] Proyectiles de los básicos y habilidades: únicos y mejor dibujados.
+- [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan.
+**Personajes**
+- [ ] Godzilla: cada aliento atómico distinto y fiel a su película (el anterior le gustaba más).
+- [ ] David Martínez: el Sandevistan cambia toda la pantalla.
+- [ ] Hollow Knight: ulti (o mejora) con la forma del vacío.
+- [x] Bowser: aliento de fuego al clic derecho y lo del clic derecho a la C.
+- [ ] Deku (ulti Detroit Smash) y All Might (puñetazos).
+- [ ] Finn: la espada de hierba lo envuelve al lanzar la ulti; el proyectil, un corte más grande.
+- [ ] Desdentao: ulti con las escamas azules encendidas.
+- [ ] Piccolo: Makankosappo se carga todo lo que quieras, más daño cuanto más cargas, se cancela si te pegan.
+- [ ] Mob: mejor en general y el 100 % como en la serie.
+- [ ] El Lich: la bomba.
+- [ ] Gambito: aprovechar la energía cinética (lo que toca explota).
+- [ ] Gohan Bestia: gesto del básico y ulti nueva.
+- [ ] Toji: ataque básico que se entienda.
+- [ ] Loki, Dios de las Historias: rehacer efectos.
+- [ ] Samurai Jack y Flash: ulti nueva.
+- [ ] Marceline: el murciélago gigante (encargo a ChatGPT).
+**Para el usuario**
+- [ ] Lista de variantes y personajes nuevos con sus habilidades, lista para pasar a ChatGPT (Hulk anciano, Ultron…).
+- [ ] Con la lista cerrada: conectarse al ordenador del usuario, abrir su ChatGPT y encargarle los dibujos (permiso dado por él el 22-12-2026).
+
 ## Beta · Puesta en marcha de las propuestas votadas (22-12-2026)
 Votos del usuario: 108 «sí» y 7 «no» (Kai, Cole y Medusa se quedan igual; Pepinillo Rick como variante; otra C para Rigby y Mordecai; fuera Alicia).
 - [x] **Rayos y relámpagos**: cada uno con su dibujo y saliendo del sitio exacto (ojos, visor, boca abierta, palmas, hacha, varita). Manos propias por debajo del pelo. Ulti de Cíclope rehecha. Ace sin el puño de dibujo. Shrek monta a Dragona. Probado: 268 personajes y 49 variantes sin errores en alto y bajo; en línea dos parejas; rendimiento igual que antes.

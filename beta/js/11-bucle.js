@@ -540,7 +540,7 @@ function updateOwnedZones(dt, Q) {
     if (z.tick <= 0) {
       z.tick = 0.25;
       for (const e of enemies) {
-        if (e.dead || d2(e.x, e.y, z.x, z.y) > (z.r + e.r) ** 2) continue;
+        if (e.dead || d2(e.x, e.y, z.x, z.y) > (z.acid ? z.r + e.r * .35 : z.r + e.r) ** 2) continue;   // el ácido solo quema a quien lo pisa
         if (z.type === 'bubble' || z.type === 'scorch' || z.type === 'hellgate' || z.type === 'rift' || z.type === 'domain' || z.type === 'blue') continue;
         if (z.type === 'paint') { e.slow = Math.max(e.slow, 0.5); if (P.paintDps) damageEnemy(e, P.paintDps * 0.25); continue; }
         if (z.type === 'ice') { e.slow = Math.max(e.slow, 0.6); continue; }
@@ -589,9 +589,10 @@ function enemyStep(e, dt) {
     if (!(e.frozen > 0) && !(e.stun > 0) && game.t - (e.pushT || -9) > 0.7 && hd > 0.5) {   // vuelve andando a su sitio
       const k = Math.min(1, dt * 3.2); e.x += (e.home[0] - e.x) * k; e.y += (e.home[1] - e.y) * k;
     }
+    if (game.lobby) { const m = e.r + 16; e.x = clamp(e.x, ARENA.x + m, ARENA.x + ARENA.w - m); e.y = clamp(e.y, ARENA.y + m, ARENA.y + ARENA.h - m); }   // nada los saca de la zona de pruebas: si no, se quedaban detrás del muro
     e.homeD = Math.hypot(e.x - e.home[0], e.y - e.home[1]);
     if (game.arena) keepInArena(e, game.arena);
-    pushOutSolids(e);
+    if (hd < 60 || game.t - (e.pushT || -9) < 3) pushOutSolids(e);   // si algo le corta el paso a su sitio, a los 3 s lo cruza
     if (game.t - (e.hitT || -9) > 2.5) e.hp = e.maxHp;
     if (e.shooter !== undefined && !(e.frozen > 0) && !(e.stun > 0)) { e.shootCd -= dt; if (e.shootCd <= 0) { e.shootCd = 1.1; enemyShot(e.x + Math.cos(e.shooter) * 24, e.y + Math.sin(e.shooter) * 24, e.shooter, 300, 8, 7, '#f87171'); ebullets[ebullets.length - 1].life = (ARENA.w - 70) / 300; } }
     return;

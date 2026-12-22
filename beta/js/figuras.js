@@ -1136,7 +1136,7 @@ const Figuras=(()=>{
    if(o.superForm){A=gold;B=cream}
    o={...o,soft:!o.a6&&!alloy.has(id)&&!['drone','car','metal','mech','block','wood'].includes(kind)&&!o.trueForm};
    if(o.soft&&id==='paragon')A='#c93238';
-   o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t);back(kind,id,A,B,o,t);
+   o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone'&&id!=='come')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t);back(kind,id,A,B,o,t);
    if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));
    if(id==='aura'){ln('M-18 5 Q0 26 18 5',ink,4);ln('M-18 5 Q0 26 18 5',gold,2);ball(0,15,2.6,gold)}
    if(id==='miku')tr('M-4 6L4 6L2 17L0 20L-3 17Z',B);

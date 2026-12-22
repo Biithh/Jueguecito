@@ -419,7 +419,7 @@ const Rayos = (() => {
   }
   // receta del hueco n de ANIMS (0 habilidad, 1 ulti, 2 C), para la postura y la energía mientras coge impulso
   const HUECO = { gohan: ['masenko', , 'kame'], cell: [, 'kamecell'], trunks: [, 'espada'], itachi: ['katon'], ace: ['hiken'], rengoku: [, 'rengoku9', 'ola'], gumball: [, 'nicole'], genos: ['incinera'], saitama: [, 'serio'], gon: ['nen'], wonder: [, 'diana'], jinx: [, , 'zas'], mewtwo: [, 'psique'],
-    jefemaestro: [, 'spartan'], yorha: ['pod'], bowser: [, , 'aliento'], mando: ['lanzallamas'], zuko: [, , 'frio'], korra: ['agua'], harry: ['hechizo'], dk: ['mazazo'], kong: [, , 'hueco'], mothra: [, 'mothra'], nyan: ['pixel'], buzz: [, 'juguete'] };
+    jefemaestro: [, 'spartan'], yorha: ['pod'], bowser: ['aliento'], mando: ['lanzallamas'], zuko: [, , 'frio'], korra: ['agua'], harry: ['hechizo'], dk: ['mazazo'], kong: [, , 'hueco'], mothra: [, 'mothra'], nyan: ['pixel'], buzz: [, 'juguete'] };
   const de = (id, n) => HUECO[id]?.[n] || null;
   const lazo = z => z.r <= 6 && z.nvId !== 'buzz' && z.nvId !== 'bruja' && z.nvId !== 'loki' && z.nvId !== 'jefemaestro';   // cuerdas, cadenas e hilos: no llevan brillo de rayo
   // medio ancho al salir, en px: visor, reactor, palmas juntas, cañón…
@@ -458,7 +458,7 @@ const Rayos = (() => {
   function claseBreath(id, pal) { if (id === 'vegeta') return pal === 'purple' ? 'galick' : pal === 'blue' ? 'ssjazul' : 'final'; return AL[id]; }
   function drawn(id, pal) { return !!claseBreath(id, pal); }
   // Los que salen de la cara (visor, pupilas, boca, ojo de Bill) se pintan encima de la cabeza (ojos()), justo desde ese punto de la ficha: [lado, hacia delante]
-  const CARA = { visor: [0, 7.4], paragon: [6, 9.2], coloso: [5, 1.4], lich: [4.2, 1], mecamaru: [4.1, 1], broly: [0, 13.4], bowser: [0, 19], itachi: [0, 13], bill: [0, 3] }; let cola = [];
+  const CARA = { visor: [0, 7.4], paragon: [6, 9.2], coloso: [5, 1.4], lich: [4.2, 1], mecamaru: [4.1, 1], broly: [0, 13.4], bowser: [0, 19], itachi: [0, 13], bill: [0, 8] }; let cola = [];
   const CARAZ = new Set(['aliento', 'katon', 'cipher']);
   function breath(id, x, y, a, L, w, o, pal) {
     const k = claseBreath(id, pal); if (!k || !(L > 2)) return false; const c = CARA[id];
@@ -470,7 +470,7 @@ const Rayos = (() => {
   }
   function ojos(q, cx, cy) {
     if (!cola.length) return; const C = cola.filter(c => c.q === q); if (!C.length) return; cola = cola.filter(c => c.q !== q);
-    for (const c of C) { ctx.save(); ctx.translate(c.x - cx, c.y - cy); ctx.rotate(c.a); pinta(c.k, c.L, c.h, c.t, c.o, c.d); ctx.restore(); }
+    for (const c of C) { const w = c.o > .05 ? Escena.contact(c.x, c.y, c.a, c.L, c.h * 1.2, cx, cy) : null; ctx.save(); ctx.translate(c.x - cx, c.y - cy); ctx.rotate(c.a); pinta(c.k, c.L, c.h, c.t, c.o, c.d); ctx.restore(); Escena.finish(w, COL[c.k] || c.d.z?.col || '#ffd9a0'); }
   }
   // energía que se junta donde va a salir el rayo mientras el personaje toma impulso
   const COL = { masenko: '#ffd21c', kame: '#2f9bff', kamecell: '#3fa0ff', incinera: '#ff8a14', amor: '#ff5fb8', frio: '#6fb6ff', agua: '#4ac3ff', vaatu: '#ff8a3c', auraesfera: '#3a8cff', spartan: '#ff3030', cipher: '#ffd21c', aliento: '#ff8a1c', lanzallamas: '#4aa8ff', hechizo: '#ff5040', mothra: '#fff0a0', nicole: '#8fd0ff', zas: '#ff5fd0', pod: '#fff0b0' };

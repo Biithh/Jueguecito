@@ -552,11 +552,11 @@ function showGameOver(quit) {
   showOverlay('over');
 }
 function openOptions() {
-  $('optVol').value = OPT.vol; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
+  $('optVol').value = OPT.vol; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto';
   openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
-for (const [id, key, num] of [['optVol', 'vol', true], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
+for (const [id, key, num] of [['optVol', 'vol', true], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false], ['optRes', 'res', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
@@ -655,7 +655,15 @@ function autoFire(on) {
     if (P && P.c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t + Math.min(0.05, (performance.now() - game.stamp) / 1000); }
   } else mouse.down = false;
 }
-cv.addEventListener('mousemove', e => { mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM; if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; if (mouse.down && !(e.buttons & 1) && state !== 'netguest') mouse.down = false; } });   // si se perdió el «soltar» (menú contextual, cambio de ventana), el botón real manda
+// Edge y Opera usan el botón derecho mantenido para sus «gestos del ratón»: se quedan con el puntero y la página no se entera de nada hasta que lo
+// sueltas. Desde una web no se puede apagar. Se nota porque el primer aviso tras pulsar llega tarde y con el puntero ya lejos: entonces se explica.
+const gesto = { t: 0, x: 0, y: 0, n: 0 };
+function gestoMira(e) {
+  if (!gesto.t) return; const s = performance.now() - gesto.t, d = Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y); gesto.t = 0;
+  if (s < 220 || d < 70 || ++gesto.n < 2 || store('asedio_gestos') === '1') return;
+  store('asedio_gestos', '1'); const v = $('avisoRaton'); v.hidden = false; $('avisoRatonOk').onclick = () => { v.hidden = true; }; setTimeout(() => { v.hidden = true; }, 25000);
+}
+cv.addEventListener('mousemove', e => { gestoMira(e); mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM; if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; if (mouse.down && !(e.buttons & 1) && state !== 'netguest') mouse.down = false; } });   // si se perdió el «soltar» (menú contextual, cambio de ventana), el botón real manda
 cv.addEventListener('mousedown', e => {
   mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM;
   if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; }
@@ -666,11 +674,12 @@ cv.addEventListener('mousedown', e => {
     mouse.down = true; mouse.tap = 0.25;
     if (P.c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t + Math.min(0.05, (performance.now() - game.stamp) / 1000); }
   } else if (e.button === 2) {
+    gesto.t = performance.now(); gesto.x = e.clientX; gesto.y = e.clientY;
     if (!P.autoAim) P.angle = Math.atan2(mouse.y + cam.y - P.y, mouse.x + cam.x - P.x);
     useAbility();
   }
 });
-window.addEventListener('mouseup', e => { if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
+window.addEventListener('mouseup', e => { gestoMira(e); if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
 window.addEventListener('contextmenu', e => { if (e.target === cv || state === 'playing') e.preventDefault(); });   // sin menú del navegador mientras juegas (se comía el «soltar» del clic izquierdo)
 window.addEventListener('blur', () => { closeEmoteWheel(false); toolWheel = null; keys.clear(); mouse.down = false; if (!netOn()) pauseGame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !netOn()) pauseGame(); });

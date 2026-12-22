@@ -2,13 +2,14 @@
 
 // =============================================================== utilidades
 const cv = document.getElementById('c');
-const mainCtx = cv.getContext('2d');
+const mainCtx = cv.getContext('2d', { alpha: false });   // el lienzo no es transparente: el navegador lo junta con la página más deprisa
 let ctx = mainCtx;
 let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
 // móvil: pantalla táctil sin ratón → joystick, apuntado y disparo automáticos, y la cámara un poco más alejada
 let MOBILE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let NITIDEZ = 1;   // parte de los píxeles de la pantalla que se dibujan: baja sola si el equipo no llega (nitidezAuto, 15-online.js) o la fija el ajuste «Nitidez»
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, 2) * NITIDEZ;
   ZOOM = MOBILE ? Math.max(0.5, Math.min(1, Math.min(window.innerWidth, window.innerHeight) / 620)) : 1;
   VW = window.innerWidth / ZOOM; VH = window.innerHeight / ZOOM;
   if (typeof dhPanelW === 'function') VW -= dhPanelW() / ZOOM;   // Reino Helado: la tienda ocupa la derecha (130-deshielo.js)
@@ -337,7 +338,11 @@ function sfx(type, arg) {
 }
 
 // =============================================================== opciones guardadas
-const OPT = Object.assign({ vol: 70, shake: 1, nums: 'all', diff: 'normal', dark: 1, map: 'bosque', fx: 'alto' }, (() => { try { return JSON.parse(store('asedio_opciones') || '{}'); } catch (e) { return {}; } })());
+const OPT = Object.assign({ vol: 70, shake: 1, nums: 'all', diff: 'normal', dark: 1, map: 'bosque', fx: 'alto', res: 'auto' }, (() => { try { return JSON.parse(store('asedio_opciones') || '{}'); } catch (e) { return {}; } })());
+// los efectos pueden bajar solos un rato si el equipo no llega (nitidezAuto): OPT.fx dice lo que se dibuja ahora y fxReal lo que eligió el jugador, que es lo que se guarda
+let fxAuto = null, fxReal = OPT.fx;
+Object.defineProperty(OPT, 'fx', { enumerable: true, get: () => fxAuto || fxReal, set: v => { fxReal = v; } });
+Object.defineProperty(OPT, 'toJSON', { value: () => ({ ...OPT, fx: fxReal }) });
 function saveOpt() { store('asedio_opciones', JSON.stringify(OPT)); }
 const DIFF = { facil: { hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { hp: 1, dmg: 1, coins: 1 }, dificil: { hp: 1.35, dmg: 1.3, coins: 1.5 } };
 

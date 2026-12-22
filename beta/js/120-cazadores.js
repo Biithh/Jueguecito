@@ -215,6 +215,10 @@ function xnUltFx() {
   rkGlow(P.x, P.y, 220, 0.3, XN_G); rkRing(P.x, P.y, 20, 200, 0.5, 6, XN_G, 0); rfx({ k: 'xnhiss', x: P.x, y: P.y, a: P.angle, life: 0.6 });
   game.shake = Math.max(game.shake, 8);
 }
+function xnSangre(R) {   // «Sangre corrosiva»: la salpicadura se ve entera, hasta donde quema
+  for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + rand(-.15, .15), d = R * (i % 2 ? rand(.72, .98) : rand(.3, .62)); if (!obstacleAt(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d)) rfx({ k: 'xnsplash', x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d, life: rand(.55, .9), s: rand(.9, 1.35) }); }
+  rkRing(P.x, P.y, 14, R, .28, 5, XN_G, 0);
+}
 function xnAcid(z, x, y, fade) { Materias.acido(z, x, y, fade); }   // charco de ácido (materias.js)
 
 aiReg('yt', {

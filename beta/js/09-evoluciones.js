@@ -1151,6 +1151,7 @@ function swapWith(e) {
   const ox = P.x, oy = P.y;
   P.x = clamp(e.x, P.r, WORLD.w - P.r); P.y = clamp(e.y, P.r, WORLD.h - P.r);
   if (e.type !== 'jefe') { e.x = ox; e.y = oy; stun(e, 1); }
+  if (!sitioLibre(P.x, P.y, P.r * .6) || !pfReachable(P.x, P.y)) { const s = junto({ x: P.x, y: P.y, type: 'jefe' }, 24); if (s) { P.x = s[0]; P.y = s[1]; } }   // si estaba metido en un hueco, sales al lado libre
   pushOutSolids(P);
   aoMarkClap(P, ox, oy); aoMarkSwap(P, ox, oy);   // Boogie Woogie: lo dibuja 93-todo.js
   for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, P.x, P.y) < 110 * 110) stun(o, 0.6);

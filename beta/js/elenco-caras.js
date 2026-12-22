@@ -1461,7 +1461,7 @@
   palette4.jett=['#1e3a8a','#bae6fd'];
   F('jett', 'suit knife 1e3a8a bae6fd'); F('jett', null, {body:body4}); R('jett',portrait4);
   // Tanda 5. Las dos siluetas completas tambien se usan en el selector.
-  function portrait5({id,q,face,p:P,line:L,oval:E,dot:D,mirror:M,grad:G,K,W,Au:Y,grin}){
+  function portrait5({id,q,o={},face,p:P,line:L,oval:E,dot:D,mirror:M,grad:G,K,W,Au:Y,grin}){
     const dark=G('#43475c','#090c18'),ice=G('#fff','#99aecb'),gold=G('#ffed75','#e99413'),red=G('#ff5241','#ac0923'),oak=G('#b96f3a','#542924'),blue=G('#64c9ff','#1854b6');
     const hi=(d,v='#94a4c0',w=.94)=>L(d,v,w);
     const lips=(v='#9d433a')=>L('M-3.5 11 Q0 12.5 3.8 10.6',v,1.35);
@@ -1565,7 +1565,16 @@
       P('M-14 8 L-17 -10 L-9 -16 L7 -16 L16 -10 L14 8 L10 -4 L0 -1 L-11 -4Z',K);
       M(()=>{P('M2 5 L12 1 L9 7 L4 7Z',W,K,.7);D(6.3,4.9,1.42,K);L('M2 3 L11 0',K,1.78)});
       L('M0 5 L-2 9 H1 M-4 12 H4',K,.96);break;
-    case 'bill':
+    case 'bill':   // inclinado hacia delante: el ojo se va al borde y mira al frente, no al techo
+      if(o.frontal){
+        P('M-5 -11 L-6 -22 Q0 -24.5 6 -22 L5 -11Z',K);E(0,-22,6,2.1,'#2b2831',K,1);hi('M-4 -20 L-3.4 -14','#514b55');
+        P('M0 -14 L19 13 Q0 17.5 -19 13Z',gold,K,1.61);P('M-19 13 Q0 17.5 19 13 L17.6 16.4 Q0 20.6 -17.6 16.4Z','#b06a12',K,1.2);
+        L('M-5 -7 H5 M-8 -3 H8 M-12.6 4 H-10 M10 4 H12.6 M-15 8.4 H-9.6 M9.6 8.4 H15 M-2 -11 V-7 M3 -7 V-3 M-4 -7 V-3','#b57b23',.69);L('M-7 -11.4 Q0 -8.6 7 -11.4',K,2.7);
+        P('M-10 5.4 Q0 -3.6 10 5.4 Q0 15.4 -10 5.4Z',W,K,1.33);E(0,8.2,1.75,4.1,K,null);D(-.7,6,.6,W);
+        P('M-10 5.4 Q0 -3.6 10 5.4 Q0 .9 -10 5.4Z',G('#ffd94a','#d18a12'),K,1);
+        M(()=>L('M3.4 .6 L5 -2.4 M6.9 2.7 L9.6 .6 M3.6 10.8 L4.6 13 M7 8.6 L9.2 10.4',K,1));L('M0 .2 V-3.2',K,1.07);
+        P('M-6 14.6 L0 17.4 L6 14.6 V21.4 L0 18.8 L-6 21.4Z',K);break
+      }
       P('M0 -17 L19 15 H-19Z',gold,K,1.61);
       L('M-12 5 H12 M-14 9 H14 M-16 12 H16 M-10 5 V9 M9 5 V9 M-13 9 V12 M13 9 V12 M-8 12 V15 M8 12 V15','#b57b23',.69);
       P('M-9 0 Q0 -9 9 0 Q0 10 -9 0Z',W,K,1.33);E(0,0,1.58,4.24,K,null);
@@ -1608,7 +1617,7 @@
       if(q.blTr>0)M(()=>D(24,0,5,'#38bcff66',null));
       ctx.translate(0,1.5*Math.sin(3*t));
       M(s=>{bar('M12 5 Q27 15 24 0',K,1.6);D(24,0,2.4,K);L('M22 0 L21 -4 M24 0 L25 -5 M25 0 L28 -2',K,1.51);
-        at(7,13,1,s*.16*walk,()=>L('M0 0 L1 8 L5 9',K,2.66))});
+        at(8,11,1,s*.16*walk,()=>L('M0 0 L2 9 L6 10',K,2.66))});
       head(0,0,1);return
     }
     if(is('patricio')){

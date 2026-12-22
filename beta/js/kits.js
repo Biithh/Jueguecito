@@ -41,8 +41,7 @@ const KT = (() => {
   }
   // salta junto a un mob
   function hop(e, back) {
-    const a = Math.atan2(P.y - e.y, P.x - e.x), x = e.x + Math.cos(a) * (back || 30), y = e.y + Math.sin(a) * (back || 30);
-    if (!obstacleAt(x, y)) { P.x = clamp(x, P.r, WORLD.w - P.r); P.y = clamp(y, P.r, WORLD.h - P.r); }
+    const s = junto(e, back || 30); if (s) { P.x = s[0]; P.y = s[1]; }
     P.angle = Math.atan2(e.y - P.y, e.x - P.x); P.hurtCd = Math.max(P.hurtCd || 0, 0.3);
     if (NV.fxOn()) { burst(P.x, P.y, P.c.color, 8, 160, 3); }
   }

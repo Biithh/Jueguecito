@@ -145,7 +145,7 @@ function pzAmbush() {
   sfx('throw');
   later(0.2, () => withPlayer(Q, () => {
     const d = Math.hypot(e.x - sx, e.y - sy) || 1, ux = (e.x - sx) / d, uy = (e.y - sy) / d;
-    P.x = e.x - ux * (e.r + P.r + 4); P.y = e.y - uy * (e.r + P.r + 4); pushOutWalls(P); P.angle = Math.atan2(uy, ux);
+    P.x = e.x - ux * (e.r + P.r + 4); P.y = e.y - uy * (e.r + P.r + 4); pushOutWalls(P); asienta(e); P.angle = Math.atan2(uy, ux);
     if (!e.dead) { onHit(e, 95 * P.wDmg, ux, uy, 30); stun(e, 1); }
     rkSparks(e.x, e.y, 10, 340, PZ_R); rkGlow(e.x, e.y, 50, 0.18, PZ_R);
     rfx({ k: 'pzword', x: e.x, y: e.y - 40, w: '¡CRÍTICO!', life: 0.8, seed: 5 });

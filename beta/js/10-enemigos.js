@@ -164,7 +164,7 @@ function hurt(dmg) {
   if (P.c.id === 'remolino' && P.masks > 0) { P.masks--; P.hurtCd = 1; addText(P.x, P.y - 34, '¡La máscara te protege!', '#fde047', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fde047' }); sfx('wall'); return; }
   if (P.acidBlood > 0) {   // sangre corrosiva: salpica ácido a los cercanos
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 120 * 120) { damageEnemy(e, 25 * P.acidBlood * P.wDmg); applyDot(e, 10 * P.acidBlood, 3, '#a3e635'); }
-    burst(P.x, P.y, '#a3e635', 10, 180, 3);
+    burst(P.x, P.y, '#a3e635', 10, 180, 3); xnSangre(120);
   }
   let d = Math.max(1, Math.round(dmg - P.armor));
   if (P.c.id === 'pilota' && P.mechOn) {   // el blindaje del mecha recibe el golpe

@@ -84,14 +84,16 @@ const NV = (() => {
     }
     return out;
   }
+  // rayo con anchura: cada franja se para en su pared
+  function lineRay(x, y, a, len, w, d, fx) { KitVistas.lineaCine(x, y, a, len, w); const out = []; for (const e of enemies) if (alive(e) && rayToca(x, y, a, len, w, e)) { hurt(e, d, fx, x, y); out.push(e); } return out; }
   function wallLen(x, y, a, len) { let L = len; for (let s = 16; s <= len; s += 16) if (obstacleAt(x + Math.cos(a) * s, y + Math.sin(a) * s)) { L = s - 8; break; } return Math.max(20, L); }
   // rayo que se ve (zona sincronizada) y hace daño al momento
   function beam(a, len, w, d, fx, c, life, x, y) {
     const gun=x===undefined&&y===undefined&&Bocas.beam(a);
     if(gun){x=gun.x;y=gun.y;a=gun.a}
     x = x === undefined ? P.x : x; y = y === undefined ? P.y : y;
-    const L = wallLen(x, y, a, len);
-    const hit = lineHit(x, y, a, L, w, d, fx);
+    const L = Math.max(20, rayAncho(x, y, a, len, w));
+    const hit = lineRay(x, y, a, L, w, d, fx);
     zone('beam', x, y, w, life || 0.35, { a, len: L, col: c || col() });
     if (fxOn()) for (const e of hit) skImpact(e.x, e.y, 0.7, rgb(c || col()), 3);
     return hit;
@@ -293,7 +295,7 @@ const NV = (() => {
       }
       if (z.kick > 0) z.kick = Math.max(0, z.kick - dt * 6);
       if (z.boomAt !== undefined && !z.boomed && z.t >= z.boomAt) { z.boomed = true; KitVistas.contexto(z.kv||'',blast,[z.x,z.y,z.boomR||z.r,z.boomD||50,z.boomFx||null,z.col]); if (z.onBoom) KitVistas.contexto(z.kv||"",()=>z.onBoom(z),[]); }
-      if (z.beamDps && z.k === 'beam') { z.bt2 = (z.bt2 || 0) - dt; if (z.bt2 <= 0) { z.bt2 = 0.2; if (z.follow2) { z.x = P.x; z.y = P.y; z.a = P.angle; z.len = wallLen(P.x, P.y, P.angle, z.max || 520); } lineHit(z.x, z.y, z.a, z.len, z.r, z.beamDps * 0.2, z.bfx); } }
+      if (z.beamDps && z.k === 'beam') { z.bt2 = (z.bt2 || 0) - dt; if (z.bt2 <= 0) { z.bt2 = 0.2; if (z.follow2) { z.x = P.x; z.y = P.y; z.a = P.angle; z.len = Math.max(20, rayAncho(P.x, P.y, P.angle, z.max || 520, z.r)); } lineRay(z.x, z.y, z.a, z.len, z.r, z.beamDps * 0.2, z.bfx); } }
       if (z.grow) { z.r0 = z.r0 || z.r; z.r = z.r0 + (z.grow - z.r0) * Math.min(1, z.t / Math.max(0.1, z.life * 0.6)); }
       if (z.taunt) for (const e of foes(z.x, z.y, 280)) { if (big(e) || e.stun > 0) continue; const dx = z.x - e.x, dy = z.y - e.y, dd = Math.hypot(dx, dy) || 1; if (dd > z.r + e.r) { const s = Math.min(dd, (e.speed || 80) * 0.6 * dt); e.x += dx / dd * s; e.y += dy / dd * s; } }
       if (z.blockFoes && z.k === 'wall') { const L = (z.len || 120) / 2, ux = Math.cos(z.a + Math.PI / 2), uy = Math.sin(z.a + Math.PI / 2), nx = Math.cos(z.a), ny = Math.sin(z.a);
@@ -562,5 +564,5 @@ const NV = (() => {
     }
     g.globalAlpha = 1;
   }
-  return { paint, attach, steps, def, defs, basic, hurt, status, blast, cone, lineHit, beam, dash, blink, shot, fan, ringShots, zone, mine, aura, buff, guard, cure, clearShots, pullAll, pushAll, rep, after, say, pop, rain, foes, near, strong, big, rgb, art, slash, tickAll, wallLen, fxOn };
+  return { paint, attach, steps, def, defs, basic, hurt, status, blast, cone, lineHit, lineRay, beam, dash, blink, shot, fan, ringShots, zone, mine, aura, buff, guard, cure, clearShots, pullAll, pushAll, rep, after, say, pop, rain, foes, near, strong, big, rgb, art, slash, tickAll, wallLen, fxOn };
 })();

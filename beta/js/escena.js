@@ -80,30 +80,24 @@ const Escena=(()=>{
  // Perfil del obstáculo bajo distintas secciones del haz.
  function contact(ox,oy,a,L,w,cx,cy){
    if(!(L>5&&w>0))return null;
-   const dx=cos(a),dy=sin(a),hit=(u,v)=>obstacleAt(ox+u*dx-v*dy,oy+u*dy+v*dx);
-   const h=min(95,max(12,w*1.3)),range=min(114,h*1.7);
-   let found=false;
-   for(const v of [0,-.55*h,.55*h])for(let u=-12;u<=16;u+=4)if(hit(L+u,v))found=true;
+   const dx=cos(a),dy=sin(a);
+   const h=min(95,max(12,w*1.3)),range=min(114,h*1.7),FAR=L+range;
+   // cada franja del rayo busca su pared; si ninguna choca, no hay nada que recortar
+   const edge=[],N=low()?10:20;let found=false;
+   for(let j=0;j<=N;j++){const v=h*(j*2/N-1),u=rayFranja(ox,oy,a,FAR,v);if(u<FAR)found=true;edge.push([u,v])}
    if(!found)return null;
-   const edge=[],N=low()?8:20;
-   for(let j=0;j<=N;j++){
-     const v=h*(j*2/N-1);let u=max(0,L-range),limit=L+range;
-     for(;u<limit;u+=5)if(hit(u,v))break;
-     if(u<limit){let lo=max(0,u-5);for(let k=0;k<5;k++){const m=(lo+u)/2;if(hit(m,v))u=m;else lo=m}}
-     edge.push([u,v])
-   }
    const x=ox-cx,y=oy-cy;
    ctx.save();ctx.beginPath();
    const pt=(u,v)=>ctx.lineTo(x+dx*u-dy*v,y+dy*u+dx*v);
-   pt(-5000,-5000);pt(edge[0][0],-5000);for(const [u,v] of edge)pt(u,v);pt(edge[N][0],5000);pt(-5000,5000);ctx.closePath();ctx.clip();
-   return {x,y,a,h,L,edge,N,range}
+   pt(-5000,-5000);pt(edge[0][0],-5000);for(let j=0;j<=N;j++){const [u,v]=edge[j],q=edge[j+1];pt(u,v);if(q&&abs(q[0]-u)>h*.6){const m=(v+q[1])/2;pt(u,m);pt(q[0],m)}}pt(edge[N][0],5000);pt(-5000,5000);ctx.closePath();ctx.clip();
+   return {x,y,a,h,L,edge,N,range,FAR}
  }
  function finish(hit,c){
    if(!hit)return;
-   const {x,y,a,h,L,edge,N,range}=hit;
+   const {x,y,a,h,L,edge,N,range,FAR}=hit;
    at(x,y,a);
    for(let j=1;j<=N;j++){
-     const [u,v]=edge[j],[p,q]=edge[j-1];if(abs(u-L)>=range||abs(p-u)>h*.6)continue;
+     const [u,v]=edge[j],[p,q]=edge[j-1];if(u>=FAR||p>=FAR||abs(p-u)>h*.6)continue;
      ctx.globalAlpha=sat(1-abs(v)/h);
      if(u>L){line(c,3*h/N,L-9,v,u,v);if(abs(v)<h*.23)line(pale,3*h/N,L-9,v,u,v)}
      line(c,7,p,q,u,v);line(pale,2,p,q,u,v);

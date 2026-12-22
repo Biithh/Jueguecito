@@ -69,7 +69,7 @@ function bmFlow() {
     if (e.dead) return;
     const sx = P.x, sy = P.y, d = Math.hypot(e.x - sx, e.y - sy) || 1, ux = (e.x - sx) / d, uy = (e.y - sy) / d;
     rfx({ k: 'bmghost', x: sx, y: sy, a: Math.atan2(uy, ux), life: 0.4 });
-    P.x = e.x - ux * (e.r + P.r + 2); P.y = e.y - uy * (e.r + P.r + 2); pushOutWalls(P); P.angle = Math.atan2(uy, ux);
+    P.x = e.x - ux * (e.r + P.r + 2); P.y = e.y - uy * (e.r + P.r + 2); pushOutWalls(P); asienta(e); P.angle = Math.atan2(uy, ux);
     const last = i === seq.length - 1;
     onHit(e, last ? dmg * 2 : dmg, ux, uy, last ? 80 : 35); stun(e, last ? 1.5 : 0.8);
     rkSparks(e.x, e.y, last ? 10 : 6, 320, '226,232,240', Math.atan2(uy, ux), 0.8); rkGlow(e.x, e.y, last ? 54 : 34, 0.12, BM_W);

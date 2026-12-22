@@ -472,14 +472,10 @@ function bomb() {
 
 // daño del rayo atómico sobre todo lo que toca
 function beamDamage(ox, oy, ang, len, width, dmg, eatBullets) {
-  len = rayClip(ox, oy, ang, len);   // los rayos se paran en las paredes
-  const cs = Math.cos(ang), sn = Math.sin(ang);
+  const cs = Math.cos(ang), sn = Math.sin(ang);   // cada franja del rayo se para en su pared (rayToca, 12-dibujo.js)
   for (const e of enemies) {
     if (e.dead) continue;
-    const dx = e.x - ox, dy = e.y - oy;
-    const along = dx * cs + dy * sn;
-    if (along < -e.r || along > len + e.r) continue;
-    if (Math.abs(dx * sn - dy * cs) < width / 2 + e.r) {
+    if (rayToca(ox, oy, ang, len, width / 2, e)) {
       damageEnemy(e, dmg);
       if (e.type !== 'jefe') { e.x += cs * 6; e.y += sn * 6; }
     }
@@ -487,7 +483,7 @@ function beamDamage(ox, oy, ang, len, width, dmg, eatBullets) {
   if (eatBullets) {
     for (const b of ebullets) {
       const dx = b.x - ox, dy = b.y - oy, along = dx * cs + dy * sn;
-      if (along > 0 && along < len && Math.abs(dx * sn - dy * cs) < width / 2 + b.r) b.dead = true;
+      if (along > 0 && along < len && Math.abs(dx * sn - dy * cs) < width / 2 + b.r && rayFranja(ox, oy, ang, len, clamp(dy * cs - dx * sn, -width / 2, width / 2)) >= along) b.dead = true;
     }
   }
 }
@@ -584,7 +580,7 @@ function updateAbilities(dt) {
     } else {
       if(!b.boomed){const turn = 1.4 * dt;       if (!b.fixed) b.ang += clamp(angDiff(P.angle, b.ang), -turn, turn);}
       const fullLength=Math.min(b.maxLen||950,b.len+dt*(b.maxLen?7000:4000));
-      const endLen=rayClip(P.x+Math.cos(b.ang)*(b.eye||14),P.y+Math.sin(b.ang)*(b.eye||14),b.ang,fullLength);
+      const endLen=rayAncho(P.x+Math.cos(b.ang)*(b.eye||14),P.y+Math.sin(b.ang)*(b.eye||14),b.ang,fullLength,beamWidthNow()*(b.wide||1)/2);
       b.blocked=endLen<fullLength;
       b.len=b.boomed?Math.min(b.len,endLen):endLen;
       if (P.tailBeam || b.tail) {
@@ -768,7 +764,7 @@ function updateAbilities(dt) {
     const b = P.inkBeam;
     b.t -= dt;
     b.len = Math.min(900, b.len + dt * 3500);
-    b.len = rayClip(P.x, P.y, b.ang, b.len);
+    b.len = rayAncho(P.x, P.y, b.ang, b.len, 21);
     b.ang += clamp(angDiff(P.angle, b.ang), -2 * dt, 2 * dt);
     b.tick -= dt;
     if (b.tick <= 0) { b.tick = 0.15; beamDamage(P.x, P.y, b.ang, b.len, 42, 240 * P.wDmg * 0.15, true); }

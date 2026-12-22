@@ -100,7 +100,7 @@ const Materias = (() => {
   // ================================================================ ácido: charco que borbotea, humea y se come el suelo
   function acido(z, x, y, al) {
     const g = ctx, t = z.t, R = z.r, S = (z.seed || floor(z.r * 3.7)) % 97, few = pocos(), k = sal(t / .45), v = al === undefined ? 1 : al; g.save(); g.translate(x, y); g.lineJoin = g.lineCap = 'round';
-    const orilla = (m, a) => R * k * (.91 + .022 * sin(a * 3 + S) + .036 * sin(a * 5 - S * 2) + .034 * sin(a * 9 + S * 3) + .012 * sin(a * 7 + t * 2)) + m, N = few ? 22 : 34;
+    const orilla = (m, a) => R * k * (1 + .022 * sin(a * 3 + S) + .036 * sin(a * 5 - S * 2) + .034 * sin(a * 9 + S * 3) + .012 * sin(a * 7 + t * 2)) + m, N = few ? 22 : 34;
     g.globalAlpha = v * .5; borde(g, N, (i, a) => orilla(9 + 5 * sd(i + S), a)); g.fillStyle = '#0a0d05'; g.fill();                 // suelo quemado alrededor
     g.globalAlpha = v * .95; borde(g, N, (i, a) => orilla(1, a)); g.fillStyle = '#12210a'; g.fill();                              // pared del hueco
     g.globalAlpha = v * .92; borde(g, N, (i, a) => orilla(-6, a)); g.fillStyle = '#2f5a0c'; g.fill();

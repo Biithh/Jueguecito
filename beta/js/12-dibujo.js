@@ -213,6 +213,30 @@ function rayClip(x, y, ang, len) {
   }
   return len;
 }
+// Rayos anchos: cada franja choca por su cuenta. La parte que tiene un muro delante se para y la que lo tiene libre sigue.
+function rayFranja(x, y, ang, len, v) { return rayClip(x - Math.sin(ang) * v, y + Math.cos(ang) * v, ang, len); }   // v = desplazamiento de lado
+function rayAncho(x, y, ang, len, h) {   // lo más lejos que llega alguna franja (h = medio ancho)
+  let m = rayClip(x, y, ang, len); const n = Math.min(6, Math.ceil(h / 9));
+  for (let i = 1; i <= n && m < len; i++) { const v = h * .92 * i / n; m = Math.max(m, rayFranja(x, y, ang, len, v), rayFranja(x, y, ang, len, -v)); }
+  return m;
+}
+function rayToca(x, y, ang, len, h, e) {   // ¿llega el rayo hasta este enemigo por alguna de las franjas que lo cubren?
+  const dx = e.x - x, dy = e.y - y, cs = Math.cos(ang), sn = Math.sin(ang), u = dx * cs + dy * sn, v = dy * cs - dx * sn;
+  if (u < -e.r || u > len + e.r || Math.abs(v) >= h + e.r) return false;
+  for (const k of [0, -.7, .7]) if (rayFranja(x, y, ang, len, clamp(v + k * e.r, -h, h)) >= u - e.r) return true;
+  return false;
+}
+// Sitio libre pegado a un enemigo para saltar hasta él. Prueba primero el lado por el que llegas y luego da la vuelta a su alrededor.
+// Si está metido donde nadie puede entrar, se le saca a él al hueco libre más cercano: así el golpe siempre llega.
+const sitioLibre = (x, y, r) => x > r && y > r && x < WORLD.w - r && y < WORLD.h - r && !obstacleAt(x, y) && !wallHit(x, y, r * .8) && !solids.some(s => s.solid >= 9 && d2(s.x, s.y, x, y) < (s.solid + r * .7) ** 2);
+function junto(e, sep) {
+  const a0 = Math.atan2(P.y - e.y, P.x - e.x), prueba = (x, y, d) => { for (let i = 0; i < 16; i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * TAU / 16, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (sitioLibre(X, Y, P.r) && pfReachable(X, Y)) return [X, Y]; } return null; };
+  for (const d of [sep, sep + 14, sep + 30]) { const s = prueba(e.x, e.y, d); if (s) return s; }
+  for (let d = sep + 50; d < 520; d += 26) { const s = prueba(e.x, e.y, d); if (!s) continue; if (e.type !== 'jefe' && !e.dummy) { const a = Math.atan2(e.y - s[1], e.x - s[0]); e.x = s[0] + Math.cos(a) * sep; e.y = s[1] + Math.sin(a) * sep; if (obstacleAt(e.x, e.y)) { e.x = s[0] - Math.cos(a) * sep; e.y = s[1] - Math.sin(a) * sep; } } return s; }
+  return null;
+}
+// tras plantarte junto a un enemigo: si has caído dentro de un muro o donde no se puede andar, sales al lado libre
+function asienta(e, sep) { if (sitioLibre(P.x, P.y, P.r * .8) && pfReachable(P.x, P.y)) return; const s = junto(e, sep || e.r + P.r + 4); if (s) { P.x = s[0]; P.y = s[1]; } }
 function wallHit(x, y, r) {
   for (const w of wallsNear(x, y)) if (!w.nocol && x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r) return true;
   return false;

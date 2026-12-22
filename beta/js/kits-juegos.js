@@ -134,19 +134,19 @@
   def({ id: 'bowser', name: 'Bowser', role: 'tanque', rare: 'legendario', color: '#f97316', body: '#15803d', hp: 210, speed: 220, melee: true, reach: 88, dmg: 22, rate: 2, weapon: 'Garras y fuego',
     desc: 'Pasiva «Rey de los Koopa»: el caparazón con pinchos te protege por detrás (−40 % de daño cuando te pegan por la espalda) y los zarpazos queman.',
     atk: { t: 'melee', c: '#f97316', look: 'fire', arc: 1.4, combo: 3, fx: { burn: 10, bt: 2 } },
-    ab: ['Bomba de Bowser', 7, 'Saltas y caes de culo con el caparazón (140 en área, aturde).', () => { blink(260, '#f97316'); after(0.15, () => { blast(P.x, P.y, 170, 140, { stun: 0.8, kb: 40 }, '#f97316'); game.shake = Math.max(game.shake, 10); }); sfx('slam'); }],
-    sec: ['Aliento de fuego', 9, 'Un chorro de fuego delante durante 2 s (60/s y quema).', () => { zone('beam', P.x, P.y, 50, 2, { follow: true, follow2: true, a: P.angle, len: 260, beamDps: 60, col: '#f97316' }); sfx('flame'); }],
+    ab: ['Aliento de fuego', 9, 'Un chorro de fuego delante durante 2 s (60/s y quema).', () => { zone('beam', P.x, P.y, 50, 2, { follow: true, follow2: true, a: P.angle, len: 260, beamDps: 60, col: '#f97316' }); sfx('flame'); }],
+    sec: ['Bomba de Bowser', 7, 'Saltas y caes de culo con el caparazón (140 en área, aturde).', () => { blink(260, '#f97316'); after(0.15, () => { blast(P.x, P.y, 170, 140, { stun: 0.8, kb: 40 }, '#f97316'); game.shake = Math.max(game.shake, 10); }); sfx('slam'); }],
     ult: ['Bowser Furia', 'Te conviertes en el kaiju de Bowser\'s Fury 10 s: enorme, −40 % de daño, cada paso hace temblar el suelo (50 alrededor) y escupes bolas de fuego gigantes.', () => {
       P.nvFury = 10; form('furia', 10, { dmg: true, aura: ['flame', '#f97316'] }); P.armor += 0.4; say('¡GRAAAAH!', '#f97316', 28); sfx('roar');
       rep(10, 1, () => { blast(P.x, P.y, 160, 50, { kb: 30 }, '#f97316', true); shot(P.angle, { f: 'fire', d: 90, c: '#f97316', r: 16, sp: 520, boom: 120, bd: 60 }); }); after(10, () => { P.armor -= 0.4; }); }],
-    abEvo: ['Bowsy', 'Caes con 6 bolas de fuego alrededor (30).', () => after(0.2, () => ringShots(6, { f: 'fire', d: 30, c: '#f97316', r: 8, sp: 500 }))],
+    abEvo: ['Bowsy', 'Al acabar el aliento salen 6 bolas de fuego alrededor (30).', () => after(1.9, () => ringShots(6, { f: 'fire', d: 30, c: '#f97316', r: 8, sp: 500 }))],
     ultEvo: ['Gatófero', 'La furia te cura 6 por segundo.', () => { P.bwH = 10; }],
     perks: [['bw5', 'Caparazón', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }], ['bw6', 'Peach', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
-      ['bw7', 'Fuego', 'Quemas el doble.', 1, () => { P.wDmg *= 1.08; }], ['bw8', 'Bowser Jr.', 'La bomba se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
+      ['bw7', 'Fuego', 'Quemas el doble.', 1, () => { P.wDmg *= 1.08; }], ['bw8', 'Bowser Jr.', 'El aliento se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
     leg: ['Rey Koopa', 'Siempre tienes −20 % de daño recibido.', () => { P.armor += 0.2; }],
     tick(dt) { if (P.nvFury > 0) P.nvFury -= dt; if (P.bwH > 0) { P.bwH -= dt; heal(6 * dt); } },
     onHurt(d) { const e = near(P.x, P.y, 1, 120)[0]; if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x), df = Math.abs(((a - P.angle + Math.PI * 3) % TAU) - Math.PI); if (df > 2) heal(d * 0.4); } },
-    anims: ['slam', 'power', 'roar'] });
+    anims: ['roar', 'power', 'slam'] });
 
   def({ id: 'dk', name: 'Donkey Kong', role: 'tanque', rare: 'epico', color: '#dc2626', body: '#7c4a2d', hp: 195, speed: 245, melee: true, reach: 84, dmg: 21, rate: 2.2, weapon: 'Puños',
     desc: 'Pasiva «Puñetazo gigante»: el brazo da vueltas solo mientras peleas (barra de carga). La habilidad lo suelta: con la carga llena es un puñetazo brutal. Los enemigos sueltan plátanos que curan.',

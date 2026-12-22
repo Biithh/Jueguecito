@@ -95,7 +95,7 @@ const KitVistas=(()=>{
  };
  const heroIds=new Set(),gameIds=new Set(),cineIds=new Set();
  // técnicas que ya son un rayo con su propio dibujo (rayos.js): sin adornos encima de las manos ni de la boca
- const SOLORAYO=new Set(['genos1','mando1','korra1','ace1','harry1','itachi1','gumball3','gohan1','gohan2','cell3','bowser2','nyan1','yorha1','dk1','gon1','jinx2','trunks3']);
+ const SOLORAYO=new Set(['genos1','mando1','korra1','ace1','harry1','itachi1','gumball3','gohan1','gohan2','cell3','bowser1','nyan1','yorha1','dk1','gon1','jinx2','trunks3']);
  function registrar(id,palette,times,...moves){
    meters[id]=NV.defs.find(d=>d.id===id)?.meter;book[id]=moves;colors[id]=palette;dur[id]=times;
    const variant=id==='nvlokit', a=variant?SKD.nvlokit:AIX[id];
@@ -1187,10 +1187,10 @@ const KitVistas=(()=>{
  (z,f,t)=>{const a=(Math.floor(t/.2)%2?1:-1)*1.4;at(0,0,a,()=>{line(G,4,17,0,60,0);ring(21+z.carga,G,1);spark(60,0,17,Y,1)})},
  (z,f,t)=>{for(let i=0;i<6;i++)dot(25+f*16,13*sin(t*10+i),3+i*.55,G)},
  (z,f,t)=>{ring(700*f,W,2,.48);for(let j of [-1,1])path(G,.45,2,30,0,160,50*j);spark(30,0,45,W,1-f)});
- juego('bowser',[F,oro,F,R],[.24,.5,.61,1.28],
+ juego('bowser',[F,oro,F,R],[.24,.61,.5,1.28],
  (z,f)=>{for(let j of [-1,0,1])at(0,0,j*.21+f-.5,()=>{flame((z.alcance||90)*.74,0,12,F);cut(53,0,0,29,W,2)})},
- (z,f)=>target(z,()=>wheel(8,0,()=>{const r=170*f;fill(oro,r,-8,r+13,0,r,8)})),
  (z,f,t)=>{for(let j of [-1,1])at(24,10*j,0,()=>flame(7,0,11+4*sin(19*t),F))},
+ (z,f)=>target(z,()=>wheel(8,0,()=>{const r=170*f;fill(oro,r,-8,r+13,0,r,8)})),
  (z,f,t)=>{poligono(8,63*f,t,K,8);wheel(8,t,()=>{flame(48+12*f,0,16,F);shard(40,0,17,6,K)})});
  juego('dk',[oro,Y,tierra,oro],[.23,.48,.32,2.4],
  (z,f)=>{fist(25+(z.alcance||90)*.49*f,14*z.lado,z.combo?17:24,tierra);arc(70,-.47,.47,Y,.68,2)},

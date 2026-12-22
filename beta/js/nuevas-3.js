@@ -138,7 +138,7 @@
     const p = H.aim(420), e = NV.strong(p.x, p.y, 1, 170)[0] || cerca(1, 420)[0]; if (!e) { addText(P.x, P.y - 46, '¿Hay alguien?', '#e7c08a', 15, true, .8); P.secCd = 1; return; }
     const a = atan2(P.y - e.y, P.x - e.x), z = zona('puerta', e.x, e.y, e.r, 1.75, { mv: 1, a, cola: .4 }, e); [.18, .52, .86].forEach((t, i) => luego(t, () => { z.kick = 1; sfx('tun'); if (!e.dead) da(e, 8, { kb: 0, stun: .6 }); tiembla(3 + i * 2); }));
     luego(1.12, () => {
-      const b = z.a + PI, x = z.x + cos(b) * (z.r + 34), y = z.y + sin(b) * (z.r + 34); zona('apareceT', P.x, P.y, 30, .5); P.x = clamp(x, P.r, WORLD.w - P.r); P.y = clamp(y, P.r, WORLD.h - P.r); P.angle = atan2(z.y - P.y, z.x - P.x); P.nuAlt = max(P.nuAlt || 0, .45); P.recoil = 1; zona('batazo', z.x, z.y, 95, .8, { a: P.angle });
+      const b = z.a + PI, x = z.x + cos(b) * (z.r + 34), y = z.y + sin(b) * (z.r + 34); zona('apareceT', P.x, P.y, 30, .5); P.x = clamp(x, P.r, WORLD.w - P.r); P.y = clamp(y, P.r, WORLD.h - P.r); asienta(z, z.r + 34); P.angle = atan2(z.y - P.y, z.x - P.x); P.nuAlt = max(P.nuAlt || 0, .45); P.recoil = 1; zona('batazo', z.x, z.y, 95, .8, { a: P.angle });
       slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 2.6, range: 92, t: 0, life: .22, style: 'bat', flip: 1, follow: true }); if (!e.dead) da(e, 120, { kb: 440, stun: 1 }); for (const m of vivos(z.x, z.y, 95)) if (m !== e) da(m, 60, { kb: 240 }); tiembla(14); sfx('kick'); sfx('punch'); sfx('boom');
     });
   };
@@ -162,10 +162,10 @@
 
   // ================================================================ Samus: Rayo de hielo
   C.cazadora = () => {
-    const a = P.angle, L = rayClip(P.x, P.y, a, 520), s = NV.lineHit(P.x, P.y, a, L, 22, 45, { kb: 0, freeze: 2.4 }); zona('rayohielo', P.x, P.y, 20, .55, { a, len: L }); P.recoil = 1; sfx('hielo'); sfx('laser'); tiembla(4);
+    const a = P.angle, L = rayAncho(P.x, P.y, a, 520, 20), s = NV.lineRay(P.x, P.y, a, L, 22, 45, { kb: 0, freeze: 2.4 }); zona('rayohielo', P.x, P.y, 20, .55, { a, len: L }); P.recoil = 1; sfx('hielo'); sfx('laser'); tiembla(4);
     const L2 = enemies.filter(e => { if (e.dead) return false; const dx = e.x - P.x, dy = e.y - P.y, u = dx * cos(a) + dy * sin(a), v = -dx * sin(a) + dy * cos(a); return u > 0 && u < L + e.r && abs(v) < 22 + e.r; }); for (const e of L2) { const z = zona('bloque', e.x, e.y, e.r, 2.5, { mv: 1, cola: .05 }, e); luego(.06, () => { z.hp = e.hp; }); }
   };
-  V.rayohielo = { a(z, t, f) {
+  V.rayohielo = { rayo: 22, rcol: '#bff0ff', a(z, t, f) {
     const g = ctx, L = z.len, q = 1 - sua((t - .18) / .37), u = sal(t / .07); g.rotate(z.a); const X = 20 + (L - 20) * u; add(() => { trazo([20, 0, X, 0], 26 * q + .1, 'rgba(70,190,255,.4)'); }); trazo([20, 0, X, 0], 9 * q + .1, '#e8fbff');
     for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 26; i++) { const x = 20 + (X - 20) * i / 26; p.push(x, s * sin(x * .06 - t * 30) * 13 * q); } trazo(p, 3.4 * q + .1, '#7fdcff'); } for (let i = 0; i < 12; i++) { const x = 24 + (X - 24) * sd(i + z.seed), y = (sd(i * 5) - .5) * 44 * (1 + f); lugar(x, y, i + t * 3, 1 - f, () => { for (let j = 0; j < 3; j++) { g.rotate(PI / 3); trazo([-6, 0, 6, 0], 1.6, '#dff7ff'); } }); } luz(X, 0, 46 * q, '150,230,255', 1);
   } };

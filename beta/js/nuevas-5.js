@@ -28,7 +28,7 @@
 
   // ================================================================ The Aura Farmer: −1000 de aura
   C.aura = () => {
-    const e = NV.strong(P.x, P.y, 1, 460)[0]; if (!e) { P.secCd = 1.5; return; } const a = atan2(P.y - e.y, P.x - e.x), x0 = P.x, y0 = P.y; P.x = clamp(e.x + cos(a) * (e.r + 30), P.r, WORLD.w - P.r); P.y = clamp(e.y + sin(a) * (e.r + 30), P.r, WORLD.h - P.r); P.angle = a + PI; zona('pasoaura', x0, y0, 20, .5, { a: atan2(P.y - y0, P.x - x0), len: hypot(P.x - x0, P.y - y0) });
+    const e = NV.strong(P.x, P.y, 1, 460)[0]; if (!e) { P.secCd = 1.5; return; } const a = atan2(P.y - e.y, P.x - e.x), x0 = P.x, y0 = P.y; P.x = clamp(e.x + cos(a) * (e.r + 30), P.r, WORLD.w - P.r); P.y = clamp(e.y + sin(a) * (e.r + 30), P.r, WORLD.h - P.r); asienta(e, e.r + 30); P.angle = a + PI; zona('pasoaura', x0, y0, 20, .5, { a: atan2(P.y - y0, P.x - x0), len: hypot(P.x - x0, P.y - y0) });
     P.anim = { k: 'buff', s: game.t, d: .7, h: .2 }; zona('robaaura', e.x, e.y, e.r, 3, { a, mv: 1, len: e.r + 30, cola: .3, esc: 1 }, e); sfx('dark'); luego(.18, () => { if (e.dead) return; da(e, 60, { kb: 0, stun: grande(e) ? .8 : 2.4, weak: 3 }); sfx('campana'); }); luego(.7, () => { if (!e.dead) da(e, 60, { kb: 0 }); P.aura = min(100, (P.aura || 0) + 25); H.buff('Dmg', 3); });
   };
   V.pasoaura = { a(z, t, f) { for (let i = 0; i < 4; i++) { ctx.globalAlpha = (1 - f) * .3; drawAvatar(P.c, cos(z.a) * z.len * i / 4, sin(z.a) * z.len * i / 4, z.a, { t: 1, noShadow: true }); } ctx.globalAlpha = 1; } };

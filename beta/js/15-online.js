@@ -758,8 +758,26 @@ function drawJoystick() {
   ctx.globalAlpha = 0.8; ctx.fillStyle = '#e2e8f0'; circle(joy.x, joy.y, 28); ctx.fill(); ctx.restore();
 }
 let panelN = 0;
+// Si la pantalla no llega a su ritmo se dibujan menos píxeles (el tamaño no cambia) y, si eso no basta o no es el freno, menos partículas. Cuando sobra
+// tiempo vuelve todo a lo de siempre. Si nada ayuda (el freno es otro, o la pantalla va a 30), se deja como estaba y no se vuelve a probar en un rato.
+const NZ = { i: 0, m: 1 / 60, espera: 2, bien: 0, tarda: 15, sube: -99, antes: 0, ultimo: 0, mal: 0, t: 0 }, NZ_NIVEL = [[1, 0], [.84, 0], [.7, 0], [.7, 1], [1, 1]], NZ_FIJA = { alta: 1, media: .7, baja: .55 }, NZ_VUELVE = [0, 0, 1, 2, 0];
+function nitidezPon(v, fx) { fxAuto = fx ? 'bajo' : null; v = Math.max(v, Math.min(1, .7 / Math.min(window.devicePixelRatio || 1, 2))); if (v !== NITIDEZ) { NITIDEZ = v; resize(); } }
+function nitidezNivel(i) { NZ.ultimo = NZ.m; NZ.i = i; NZ.espera = 1.2; NZ.bien = 0; nitidezPon(...NZ_NIVEL[i]); }
+function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
+  if (OPT.res && OPT.res !== 'auto') { NZ.i = 0; nitidezPon(NZ_FIJA[OPT.res] || 1, 0); return; }
+  if (s > .25 || !(game && (state === 'playing' || state === 'netguest')) || (game.lobby && lobbyPanel)) return;
+  NZ.t += s; NZ.m += (s - NZ.m) * Math.min(.3, s * 3.2); NZ.espera -= s;
+  if (NZ.espera > 0) return;
+  if (NZ.m > .0215) {
+    NZ.bien = 0; if ((NZ.mal += s) < .9) return;   // un tirón suelto no cuenta
+    const sirve = NZ.m < NZ.ultimo * .95; NZ.mal = 0;
+    if (!NZ.i) { NZ.antes = NZ.m; if (NZ.t - NZ.sube < 8) NZ.tarda = Math.min(240, NZ.tarda * 2.5); nitidezNivel(1); }
+    else if (NZ.i < 3) nitidezNivel(sirve ? NZ.i + 1 : 4);
+    else if (NZ.m > NZ.antes * .93) { nitidezNivel(0); NZ.espera = 90; }
+  } else if ((NZ.mal = 0, NZ.m < .0178) && NZ.i) { NZ.bien += s; if (NZ.bien > NZ.tarda) { NZ.sube = NZ.t; nitidezNivel(NZ_VUELVE[NZ.i]); } } else NZ.bien = 0;
+}
 function frame(now, manual) {
-  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); if (!manual) nitidezAuto((now - lastT) / 1000);
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)
   if (!manual && (state === 'playing' || state === 'netguest')) { frameAvg = frameAvg * 0.97 + dt * 0.03; if (frameAvg > 0.026) autoFew = true; else if (frameAvg < 0.019) autoFew = false; }

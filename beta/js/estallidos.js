@@ -215,7 +215,7 @@ const Estallidos = (() => {
   pon('ki', 'guerrero boxeador psiquico embaucador karateka taladro caos hermano aura vegeta broly piccolo gohan freezer cell trunks yuta gon hanzo lucario chunli po3 eleven prodigio anima josuke');
   pon('acido', 'acechador cientifico jardinero widow shrek2 homer jokerdc1 lich');
   pon('rayo', 'tronador jay blaster cazaespectros zeus atlas_6 sasuke kakashi zenitsu killua tormenta flash winston2 winston3 pikachu raiden ghidorah wonder3 mrmiles');
-  pon('roca', 'titan paladin topo verde golem cole medusa madara omniman winston1 dk knuckles toph kong bowser1 patricio3 terminator shrek1 po1 mz74 mzmv');
+  pon('roca', 'titan paladin topo verde golem cole medusa madara omniman winston1 dk knuckles toph kong bowser2 patricio3 terminator shrek1 po1 mz74 mzmv');
   pon('comic', 'mono tinta saltarin elastico remolino conejo perrito arrendajo triplet doraemon jinx patricio perry gumball harley1 po luigi lfg2 lfg3 lfg4 lfg5 mqbum');
   pon('sombra', 'caballerito tirano segador subaru anubis megumi jinwoo ichigo3 marceline sombra0 impostor ghostface');
   pon('pixel', 'minero come nyan');
