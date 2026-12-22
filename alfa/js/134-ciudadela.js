@@ -360,7 +360,7 @@ function cdLuces(g, amb, L) {   // mapa de luces: la noche se pinta aparte, en p
   for (const [x, y, r, col, a] of L) if (a > 0.01 && cdSee(x, y, r)) { q.globalAlpha = Math.min(1, a); q.drawImage(cdSoft(col), x - r, y - r, r * 2, r * 2); }
   g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, w, h, cam.x, cam.y, w * K, h * K);
 }
-const cdFarolillos = t => [0, 1, 2, 3, 4, 5].map(i => { const a = t * 0.035 + i * 1.05, s = i % 2 ? 1 : -1; return [2230 + s * (78 + 46 * Math.sin(a * 1.3 + i)) + (s > 0 ? 12 : 0), 300 + 62 * Math.sin(a + i * 1.9)]; });
+const cdFarolillos = t => [0, 1, 2, 3, 4, 5].map(i => { const a = t * 0.05 + i * 2.1, s = i % 2 ? 1 : -1, b = (i >> 1) - 1; return [2230 + s * (100 - Math.abs(b) * 16 + 20 * Math.sin(a * 1.3)) + (s > 0 ? 8 : 0) + b * (s > 0 ? -10 : 14), 304 + b * 47 + 9 * Math.sin(a)]; });   // tres a cada lado del puente, cada uno en su franja: no se pisan ni tocan la barandilla
 let CD_LOTO = null;
 function cdLoto(k) {   // farolillo de papel en forma de loto, visto desde arriba (tres colores): pétalos translúcidos, más claros hacia la vela
   if (!CD_LOTO) CD_LOTO = [['255,138,150', '255,214,190'], ['255,166,84', '255,232,170'], ['226,150,255', '255,220,246']].map(([a, b]) => { const c = document.createElement('canvas'); c.width = c.height = 132; const g = c.getContext('2d'); g.translate(66, 66); g.scale(2, 2);
