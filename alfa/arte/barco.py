@@ -26,7 +26,7 @@ def tabla(reg, z, cols, an=21, L=(150, 290), h=5):   # entablado con juntas cala
 def mar_():
     def cf(X, Y, Z):
         h = np.clip((Z-MAR+6)/42, 0, 1); n = fnoise(X, Y, .03, 5); C = ramp(np.clip(h+n*.12, 0, 1), [(0, '#07202f'), (.35, '#0f3f55'), (.62, '#1f6a7c'), (.84, '#5fa8b2'), (1, '#dff2f4')]); d = shapely.distance(CASCO, shapely.points(X, Y)); f = np.clip(1-d/(34+26*fnoise(X, Y, .02, 7)), 0, 1)
-        r = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); f = np.maximum(f, np.clip(np.sin(q*3+r*.036)*1.4-.45, 0, 1)*np.clip(1-r/320, 0, 1)**.5*(r > 46)); w = lin('#e4f4f6'); return C*(1-f[:, None])+w*f[:, None]
+        r = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); f = np.maximum(f, np.clip((np.clip(np.sin(q*3+r*.036)*1.4-.45, 0, 1)*(.55+1.5*fnoise(X, Y, .03, 41, 4))+.7*np.clip(np.sin(q*5+r*.075+2*fnoise(X, Y, .012, 42))*2.4-1.5, 0, 1)*(.5+1.2*fnoise(X, Y, .05, 43, 3)))*np.clip(1-r/330, 0, 1)**.6*(r > 46), 0, .92)); w = lin('#e4f4f6'); return C*(1-f[..., None])+w*f[..., None]
     suelo(cf, 6, mat('marejada', .16, noise=.05, nscale=5, bump=.55, bscale=26, ao=.15, coat=.8))
     for x, y in ((250, 1240), (690, 1300), (180, 1560), (2540, 1500), (3010, 1700), (2480, 1900), (2620, 280), (3000, 420), (760, 2760), (330, 2840), (2300, 3080), (700, 170)):   # arrecifes
         n = RNG.randint(4, 7)
@@ -123,7 +123,7 @@ def cubierta():
     for k in range(10):   # ropa tendida entre el trinquete y la borda
         x = 1690+k*27; c = [['#f4ecdc', '#c8323a'], ['#f4ecdc', '#2f5a9a'], ['#e8c050', '#e8c050']][k % 3]; [B(cloth()).add(tr(cbox(21, 5, 5, .6), x, 838+j*5, 58-j*4), c[j % 2]) for j in range(6)] if k % 4 != 3 else None
     B(cloth(), True).add(tube([(1630, 836, 62), (1800, 836, 58), (1965, 836, 60)], 1.4, 6), '#d8c8a0')
-    for i in range(26): x, y = RNG.uniform(1080, 2120), RNG.uniform(780, 2500); r = irreg(Point(x, y).buffer(RNG.uniform(14, 40)), -7, 8, i, 13, 4).intersection(eli(-14)); slab(r, 5.4, 6.4, '#17303c', mat('charco', .02, noise=0, ao=0, coat=1), .1)
+    for i in range(17): x, y = RNG.uniform(1080, 2120), RNG.uniform(780, 2500); r = irreg(Point(x, y).buffer(RNG.uniform(14, 40)), -7, 8, i, 13, 4).intersection(eli(-14)); slab(r, 5.4, 6.4, '#1c120a', glass('#1c120a', .03), .1)
     for i in range(9):   # estrellas de mar y algas que trajo la ola
         a = RNG.uniform(0, TAU); y = RNG.uniform(900, 2400); s = RNG.choice((-1, 1)); x = CX+s*(hw(y)-RNG.uniform(90, 170)); B(cloth()).add(tr(prism(star(0, 0, 15, 6, 5).buffer(1.6), 0, 4, 1.6), x, y, 6, rot=a), pick(['#f0803a', '#e85a6a', '#d8a050'])) if i % 2 else [B(leaf(), True).add(tube(cur([(x, y, 7), (x+RNG.uniform(-22, 22), y+RNG.uniform(-14, 14), 9), (x+RNG.uniform(-44, 44), y+RNG.uniform(-26, 26), 6.6)]), 2.4, 6, 1), '#2f6a4a') for _ in range(5)]
     for y in (1090, 1700, 2180):

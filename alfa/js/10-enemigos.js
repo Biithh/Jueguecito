@@ -382,6 +382,10 @@ function spawnPos(side) {
       alt = alt || { x, y };
     }
   }
+  if (typeof pfOn !== 'undefined' && pfOn && Q) for (let k = 0; k < 60; k++) {   // todo el borde de la pantalla está cerrado: un sitio con camino, fuera de la vista
+    const a = Math.random() * TAU, r = Math.hypot(V.w, V.h) / 2 + m + k * 9, x = Q.x + Math.cos(a) * r, y = Q.y + Math.sin(a) * r;
+    if (x > 30 && x < WORLD.w - 30 && y > 30 && y < WORLD.h - 30 && !(mapWalls.length && wallHit(x, y, 24)) && pfReachable(x, y)) return { x, y };
+  }
   if (alt) return alt;
   return Math.random() < 0.5
     ? { x: Math.random() < 0.5 ? 30 : WORLD.w - 30, y: rand(30, WORLD.h - 30) }

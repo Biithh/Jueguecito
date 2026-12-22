@@ -12,19 +12,42 @@ def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
 CAM_ = [[(1600, 1420), (1590, 1200), (1610, 900), (1600, 700)], [(1450, 1500), (1240, 1370), (1000, 1100), (850, 860)], [(1750, 1500), (1980, 1330), (2240, 1060), (2420, 830)], [(1420, 1620), (1180, 1640), (860, 1560), (640, 1530)], [(1780, 1620), (2020, 1650), (2380, 1600), (2640, 1560)], [(1460, 1730), (1240, 1900), (980, 2120), (820, 2270), (735, 2345)], [(1740, 1730), (1960, 1920), (2160, 2110), (2330, 2270)], [(1600, 1780), (1610, 1980), (1600, 2160), (1600, 2700), (1600, 3230)]]
 SEND = [suave(LineString(c)) for c in CAM_]; SEN = unary_union([s.buffer(34) for s in SEND]); shapely.prepare(SEN)
 TUB = [(1130, 420), (2060, 380), (300, 1090), (2940, 1050), (1020, 1890), (2210, 1420), (300, 2060), (2960, 2050), (1020, 2900), (2240, 2760), (1330, 1160), (1880, 2060)]
-BLO = [(1500, 560, 0), (1550, 560, 1), (1600, 560, 0), (1650, 560, 1), (1700, 560, 0), (1600, 440, 1), (640, 2420, 1), (1240, 1500, 1), (1290, 1500, 0), (1340, 1500, 1), (1900, 1440, 1), (1950, 1440, 0), (2000, 1440, 1), (1330, 1960, 1), (1870, 1890, 1), (900, 330, 1), (2300, 340, 1), (2900, 1250, 1), (300, 1800, 1), (1290, 2620, 1), (1340, 2620, 0), (1390, 2620, 1), (1810, 2620, 1), (1860, 2620, 0), (1910, 2620, 1), (980, 1330, 1), (2200, 1880, 1), (2950, 2300, 1), (330, 2860, 1), (2300, 2960, 1)]
-def capucha(x, y, z, r, c, sd=1, h=.62, pintas='#fff8ea', n=9, borde='#f3e2c0'):   # sombrero de seta: cúpula abollada, labio por debajo y lunares de tamaños distintos
-    m = mat('seta', .42, noise=.09, nscale=4, bump=.12, bscale=14, coat=.35, ao=.5); R = random.Random(sd); p1, p2 = R.uniform(0, 6), R.uniform(0, 6); nA, nR = 60, 14; f = lambda a: r*(1+.028*math.sin(3*a+p1)+.02*math.sin(5*a+p2)); V, C_ = [], []
-    for j in range(nR+1):
-        q = j/nR*math.pi/2
-        for i in range(nA): a = i*TAU/nA; rr = f(a)*math.sin(q+.02 if j == 0 else q); V.append((x+math.cos(a)*rr, y+math.sin(a)*rr, z+r*h*math.cos(q)**.8)); C_.append(lin(c)*(1.14-.42*(j/nR)**2.2))
-    F = [[j*nA+i, (j+1)*nA+i, (j+1)*nA+(i+1) % nA, j*nA+(i+1) % nA] for j in range(nR) for i in range(nA)]; B(m, True).add((np.array(V), F), np.array(C_)); B(m, True).add(tr(torus(r*.97, r*.055, 60, 8), x, y, z), borde)
-    P_ = [(0, 0, .21)]+[(R.uniform(-.16, .16)+i*TAU/6+sd, R.uniform(.5, .62), R.uniform(.12, .19)) for i in range(6)]+[(R.uniform(-.1, .1)+i*TAU/n+sd*.7, R.uniform(.84, .92), R.uniform(.07, .13)) for i in range(n)]
-    for a, d, s in P_:
-        V = []; F = []; k = 20; cs, sn = math.cos(a), math.sin(a)
-        for j, t in enumerate((0, .5, .86, 1.0)):
-            for i in range(k): b = i*TAU/k; u = s*r*t*(1+.035*math.sin(2*b+a)); px, py = cs*d*r+math.cos(b)*u, sn*d*r+math.sin(b)*u; dd = min(.995, math.hypot(px, py)/r); V.append((x+px, y+py, z+r*h*(1-dd*dd)**.4+(1.8 if t < .9 else -.6)))
-        F = [[j*k+i, (j+1)*k+i, (j+1)*k+(i+1) % k, j*k+(i+1) % k] for j in range(3) for i in range(k)]; B(m, True).add((np.array(V), F), pintas)
+BLO = [(1500, 560, 0), (1550, 560, 1), (1600, 560, 0), (1650, 560, 1), (1700, 560, 0), (1600, 440, 1), (640, 2420, 1), (1240, 1500, 1), (1290, 1500, 0), (1340, 1500, 1), (1900, 1440, 1), (1950, 1440, 0), (2000, 1440, 1), (1330, 1960, 1), (1870, 1890, 1), (900, 330, 1), (2300, 340, 1), (2900, 1250, 1), (300, 1800, 1), (1290, 2620, 1), (1340, 2620, 0), (1390, 2620, 1), (1810, 2620, 1), (1860, 2620, 0), (1910, 2620, 1), (905, 1235, 1), (2200, 1880, 1), (2950, 2300, 1), (330, 2860, 1), (2300, 2960, 1)]
+def capucha(x, y, z, r, c, sd=1, h=.62, pintas='#fff8ea', n=9, borde=None, forma=None):   # sombrero de seta. Formas: 0 cúpula, 1 plana con ombligo, 2 cónica con pico torcido, 3 vieja con mordiscos y láminas a la vista
+    R = random.Random(sd); fo = (sd % 4 if r > 40 else 0) if forma is None else forma; m = mat('seta', .5, noise=.16, nscale=5, bump=.3, bscale=12, coat=.22, ao=.6); p1, p2 = R.uniform(0, 6), R.uniform(0, 6); nA, nR = 84, 20; H = r*h*(1, .62, 1.75, .8)[fo]; co = lin(c); os = lin(mix(c, '#2a0c10', .5)); mord = [(R.uniform(0, TAU), R.uniform(.1, .2), R.uniform(.16, .3)) for _ in range(3)] if fo == 3 else []
+    def f(a):
+        k = 1+.034*math.sin(3*a+p1)+.024*math.sin(5*a+p2)+.012*math.sin(11*a+p1*2)
+        for b, w, d in mord: q = abs((a-b+math.pi) % TAU-math.pi)/w; k -= d*max(0, 1-q)**.7 if q < 1 else 0
+        return r*k
+    def alt(t, a=0):   # altura del sombrero a una distancia t (0 centro, 1 borde)
+        t = min(1, max(0, t)); q = (1-t*t)**.5
+        if fo == 1: return H*(q**.7*.9+.34*math.exp(-(t/.2)**2)-.2*math.exp(-((t-.42)/.17)**2))
+        if fo == 2: return H*((1-t)**.85*.72+q*.28)
+        return H*q**.8
+    lx, ly = (r*.2*math.cos(p1), r*.2*math.sin(p1)) if fo == 2 else (0, 0); des = lambda t: (1-t)**2; V, C_ = [], []
+    for k in range(nR+1):
+        t = math.sin(k/nR*math.pi/2) if fo != 2 else k/nR
+        for i in range(nA):
+            a = i*TAU/nA; rr = f(a)*t; est = 1+.09*math.sin(a*23+p1)*math.sin(a*7+p2)*t; q = t**3; V.append((x+math.cos(a)*rr+lx*des(t), y+math.sin(a)*rr+ly*des(t), z+alt(t, a))); mu = max(0, math.sin(a*2+p2)*.6+math.sin(a*5+p1)*.4-.35)*max(0, 1-abs(t-.8)/.26) if r > 40 else 0; col = (co*(1.16-.12*t)*(1-q*.72)+os*q*.72)*est; C_.append(col*(1-min(.85, mu*1.6))+lin('#5f8a34')*min(.85, mu*1.6))
+    F = [[k*nA+i, (k+1)*nA+i, (k+1)*nA+(i+1) % nA, k*nA+(i+1) % nA] for k in range(nR) for i in range(nA)]; B(m, True).add((np.array(V), F), np.array(C_)); lab = [(x+math.cos(a)*f(a)*.985, y+math.sin(a)*f(a)*.985, z) for a in np.linspace(0, TAU, 73)]; B(m, True).add(tube(lab, r*.045, 8), borde or mix(c, '#3a1410', .42))
+    if fo == 3 and r > 40: B(m, True).add(tr(cyl(r*.8, 2, 40, .4), x, y, z-5), '#d8bf92'); [B(m).add(tube([(x+math.cos(a)*r*.3, y+math.sin(a)*r*.3, z-1), (x+math.cos(a)*r*.93, y+math.sin(a)*r*.93, z-1)], 1.3, 4), '#a8865a') for a in np.linspace(0, TAU, 60)]
+    P_ = [(R.uniform(0, 6), R.uniform(0, .08), R.uniform(.15, .23))]+[(R.uniform(-.3, .3)+i*TAU/6+sd, R.uniform(.44, .66), R.uniform(.08, .2)) for i in range(6)]+[(R.uniform(-.16, .16)+i*TAU/n+sd*.7, R.uniform(.82, .92), R.uniform(.05, .11)) for i in range(n)]; P_ = P_[(1 if fo == 2 else 0):]
+    for a, d, sz in P_:   # verrugas en relieve, abombadas y de contorno irregular
+        if any(abs((a-b+math.pi) % TAU-math.pi) < w+.12 for b, w, _ in mord) and d > .6: continue
+        V = []; k = 18; cs, sn = math.cos(a), math.sin(a); al = r*sz*(.42 if r > 24 else .2); e1, e2 = R.uniform(0, 6), R.uniform(.05, .13)
+        for t in (0, .45, .78, .96, 1.04):
+            for i in range(k): b = i*TAU/k; u = sz*r*t*(1+e2*math.sin(2*b+e1)+e2*.6*math.sin(3*b+a)); px, py = cs*d*r+math.cos(b)*u, sn*d*r+math.sin(b)*u; dd = min(.997, math.hypot(px, py)/r); V.append((x+px+lx*des(dd), y+py+ly*des(dd), z+alt(dd)+(al*max(0, 1-t*t)**.6 if t <= 1 else -1.4)))
+        F = [[q*k+i, (q+1)*k+i, (q+1)*k+(i+1) % k, q*k+(i+1) % k] for q in range(4) for i in range(k)]; B(m, True).add((np.array(V), F), pintas)
+def cono(x, y, z, r, H, c, sd=1):   # tejado cónico de tejas redondas con bola dorada
+    seed(sd); n = max(5, int(H/11)); B(stone(), True).add(tr(lathe([(r, 0), (.6, H)], 30), x, y, z-2), mix(c, '#000000', .5))
+    n = max(7, int(math.hypot(r, H)/9)); an = math.atan2(H, r)
+    for k in range(n):   # hileras de tejas planas de punta redonda, cada una montada sobre la de abajo
+        t = k/n; R_ = r*(1-t)+2; q = max(7, int(TAU*R_/9.5)); w = TAU*R_/q; L = 15; te = Polygon([(-L/2, -w*.47), (L*.22, -w*.47), (L*.44, -w*.3), (L/2, 0), (L*.44, w*.3), (L*.22, w*.47), (-L/2, w*.47)])
+        for i in range(q): a = (i+.5*(k % 2))*TAU/q; B(stone()).add(tr(tr(prism(te, 0, 2.8, .7), tilt=('Y', an)), x+math.cos(a)*(R_-3), y+math.sin(a)*(R_-3), z+H*t+3, rot=a), mix(c, ['#000000', '#ffffff'][RNG.random() < .45], RNG.uniform(.01, .13)))
+    B(gold(), True).add(tr(ball(max(4, r*.12), 14), x, y, z+H+2), '#ffcf5a')
+def bandera(x, y, z, a, L, c, c2='#ffd23f'):   # gallardete largo que ondea al viento
+    B(metal(), True).add(tube([(x, y, z), (x, y, z+30)], 1.6, 8), '#c8a050'); m = 16; ca, sa = math.cos(a), math.sin(a)
+    for w0, w1, col, dz in ((-9, 9, c, 0), (-2.6, 2.6, c2, .8)): V = [(x+ca*u*L-sa*((w0 if q == 0 else w1)*(1-u*.8)+math.sin(u*7)*5*u), y+sa*u*L+ca*((w0 if q == 0 else w1)*(1-u*.8)+math.sin(u*7)*5*u), z+27+math.sin(u*9)*2+dz) for u in np.linspace(0, 1, m) for q in (0, 1)]; B(cloth(), True).add((np.array(V), [[2*i, 2*i+1, 2*i+3, 2*i+2] for i in range(m-1)]), col)
 def casita(x, y, r, rot, c, sd=1):   # casa seta: tallo rechoncho, porche, ventanas redondas, chimenea torcida y jardincillo vallado
     z = gz(x, y); h = r*.72
     def en():
@@ -70,24 +93,36 @@ def plaza():   # plaza de salida: estrella de mosaico, anillo de baldosas y part
         for q in polys(g):
             if q.area > 1500: curb(q, 7, gz(x, y)-2, 12, CREMA); flowerbed(q.buffer(-8), gz(x, y)+4, [['#ff5a4a', '#ffd84a'], ['#ff8fc0', '#fff'], ['#8ab8ff', '#fff'], ['#ffb03a', '#fff2a0']][i], dens=.02); solmasa(q, 16)
     [poste(*pol(x, y, a, 214), 64) for a in (.32, 1.95, 3.5, 5.2)]
-def castillo():   # castillo: patio con foso redondo, seis torres con sombrero de seta, torreón central con estrella, vidriera y puente de honor
-    x, y = CAS; an = Point(x, y).buffer(330, 40).difference(Point(x, y).buffer(262, 40)); PU = math.atan2(1600-y, 1600-x); ux, uy = math.cos(PU), math.sin(PU); br = LineString([(x+ux*200, y+uy*200), (x+ux*380, y+uy*380)]).buffer(48); lago(an, water('foso', '#1668a8', '#6fd0f0', '#f0fcff', scale=2.4), 'agua', orilla=None, corte=20, prof=30, puentes=br)
-    for r0, r1 in ((330, 348), (246, 262)): ringstones(x, y, r0, r1, int(r1/7), -4, 12, CREMA, b=3)
-    puente(x+ux*352, y+uy*352, x+ux*240, y+uy*240, 84, ('#e8c88c', '#dcb878', '#f2d8a2')); z = 2; cobbles(circle(x, y, 244, 80), 40, z-2, 6, ['#f6e2c8', '#ecd2b2', '#fdeeda', '#e2c4a2'], gap=3)
+def castillo():   # castillo sobre su foso: seis lienzos con adarve y almenas, puerta con rastrillo abierto, patio de armas al que se entra y torre del homenaje al fondo
+    x, y = CAS; an = Point(x, y).buffer(352, 40).difference(Point(x, y).buffer(288, 40)); PU = math.atan2(1600-y, 1600-x); ux, uy = math.cos(PU), math.sin(PU); br = LineString([(x+ux*230, y+uy*230), (x+ux*400, y+uy*400)]).buffer(54); lago(an, water('foso', '#145f9c', '#4fb4dc', '#a4e4f8', scale=3.2), 'agua', orilla=None, corte=20, prof=30, puentes=br)
+    for r0, r1 in ((352, 370), (272, 288)): ringstones(x, y, r0, r1, int(r1/7), -4, 12, CREMA, b=3)
+    puente(x+ux*374, y+uy*374, x+ux*262, y+uy*262, 96, ('#b98a54', '#a87a46', '#c89a62')); z = 2; cobbles(circle(x, y, 270, 80), 34, z-2, 6, ['#c9a98c', '#bd9c80', '#d4b698', '#b08e74'], gap=3)
+    MU = ['#e6c6a8', '#dcb898', '#efd2b6', '#d2ac8c']; TE = ['#2f6ac0', '#c8382f']; W = 236; ap = W*math.cos(math.pi/6); P6 = [pol(0, 0, math.pi/6+i*TAU/6, W) for i in range(6)]
+    def lienzo(p, q, hueco=0):
+        L = math.hypot(q[0]-p[0], q[1]-p[1]); t = math.atan2(q[1]-p[1], q[0]-p[0]); c = ((p[0]+q[0])/2, (p[1]+q[1])/2); g = lambda u, v: (c[0]+math.cos(t)*u-math.sin(t)*v, c[1]+math.sin(t)*u+math.cos(t)*v)
+        for u0, u1 in (((-L/2, -hueco), (hueco, L/2)) if hueco else ((-L/2, L/2),)):
+            um = (u0+u1)/2; l = u1-u0; B(stone()).add(tr(cbox(l, 38, 78, 2), *g(um, 0), 0, rot=t), '#c9a68a'); k = max(1, int(l/21)); [B(stone()).add(tr(cbox(l/k-1.4, 11.6, 3.4, 1), *g(u0+(e+.5)*l/k, (f-1)*12.4), 78, rot=t), pick(MU, .05)) for e in range(k) for f in range(3)]
+            k = max(1, int(l/27)); [B(stone()).add(tr(cbox(17, 9, 17, 2.4), *g(u0+(e+.5)*l/k, s_*18.5), 76, rot=t), pick(['#f6dfc6', '#ecd0b2'], .04)) for e in range(k) for s_ in (-1, 1)]
+            for e in range(int(l/20)+1): xx, yy = g(u0+min(l, e*20), 0); wx, wy = x+math.cos(PU)*xx-math.sin(PU)*yy, y+math.sin(PU)*xx+math.cos(PU)*yy; sol(wx, wy, 21)
+    def torre_(px, py, r, h, c, sd, H=1.5): B(stone(), True).add(tr(lathe([(r, 0), (r*.92, 18), (r*.9, h), (r*1.08, h+10), (r*1.08, h+18)], 34), px, py), '#e2c2a4'); [B(stone()).add(tr(cbox(11, 9, 12, 2), *[a_+b_ for a_, b_ in zip((px, py), pol(0, 0, a, r*1.0))], h+16, rot=a), '#f6dfc6') for a in np.linspace(0, TAU, int(r/2.7)+1)[:-1]]; cono(px, py, h+18, r*.86, r*H, c, sd)
     def en():
-        w = 150; m = stone()
-        for i in range(6):   # lienzos entre torres
-            a, b = i*TAU/6, (i+1)*TAU/6; p, q = pol(0, 0, a, w), pol(0, 0, b, w); L = math.hypot(q[0]-p[0], q[1]-p[1]); c = ((p[0]+q[0])/2, (p[1]+q[1])/2); t = math.atan2(q[1]-p[1], q[0]-p[0]); B(m).add(tr(cbox(L-26, 30, 92, 3), *c, 0, rot=t), '#fff0e4'); [B(m).add(tr(cbox(12, 8, 13, 2), c[0]+math.cos(t)*(k*20-50)-math.sin(t)*s*12, c[1]+math.sin(t)*(k*20-50)+math.cos(t)*s*12, 92, rot=t), '#ffe0d4') for k in range(6) for s in (-1, 1)]; B(cloth()).add(tr(cbox(L-40, 12, 3, 1), *c, 91, rot=t), '#e88aa0')
-        for i in range(6): p = pol(0, 0, i*TAU/6, w); B(m, True).add(tr(lathe([(34, 0), (31, 20), (30, 118), (37, 126), (37, 136)], 34), *p), '#fff4ea'); capucha(*p, 134, 47, ['#e0382f', '#e85a8a'][i % 2], i+2, h=.8); B(gold(), True).add(tr(ball(6, 12), *p, 174), '#ffcf5a')
-        B(m, True).add(lathe([(92, 0), (88, 30), (84, 150), (96, 162), (96, 174)], 60), '#fff4ea'); [B(m).add(tr(cbox(16, 11, 15, 2), *pol(0, 0, a, 91), 172, rot=a), '#ffe0d4') for a in np.linspace(0, TAU, 21)[:-1]]; capucha(0, 0, 176, 78, '#e0382f', 11, h=.7, n=12); st = Polygon([pol(0, 0, i*math.pi/5, 27 if i % 2 == 0 else 13) for i in range(10)]).buffer(-2).buffer(4); B(gold()).add(prism(st, 232, 240, 3), '#ffd23f')
-        for a in (.52, -.52+TAU, 2.6, 3.68): p = pol(0, 0, a, 104); B(m, True).add(tr(lathe([(17, 60), (17, 140), (21, 146)], 22), *p), '#ffe8dc'); capucha(*p, 146, 26, '#f0a03a', int(a*7), h=.95, n=5)
-        d = w*math.cos(math.pi/6); B(m, True).add(tr(cbox(54, 78, 108, 6), d+4, 0), '#fff0e4'); capucha(d+4, 0, 106, 52, '#f0a03a', 21, h=.6); B(wood()).add(tr(cbox(8, 46, 60, 3), d+32, 0), '#8a4a2a'); B(cloth()).add(tr(cbox(96, 44, 2, .6), d+74, 0, 3), '#d8344a'); [B(gold()).add(tr(cbox(96, 3, 2.6, .6), d+74, s*20, 3), '#ffcf5a') for s in (-1, 1)]
-    old = M.hf; grupo(en, x, y, 4, PU, 1.24)
-    for i in range(6): p = pol(x, y, PU+i*TAU/6, 186); sol(*p, 46)
-    sol(x, y, 182)
-    for s in (-1, 1): p = (x+ux*236-uy*s*66, y+uy*236+ux*s*66); poste(*p, 70, '#ffd08a')
-    for i in range(10):
-        a = PU+.55+(i+.5)*(TAU-1.1)/10; p = pol(x, y, a, 226); B(leaf(), True, 'sombra').add(tr(ball(10, 10), *p, 14), '#1f5a2a'); bush(*p, 14, 4, cols=('#1f5a2a', '#2f7a34', '#4fa045', '#9fd868'), leafs=4, dens=.13, flowers=(['#ff8fb0', '#fff'], .06)); sol(*p, 12)
+        for i in range(6): lienzo(P6[i], P6[(i+1) % 6], 58 if i == 5 else 0)
+        for i, p in enumerate(P6): torre_(*p, 41, 104, TE[i % 2], 31+i); bandera(*p, 104+18+61, -PU+.5+.12*i, 74, TE[(i+1) % 2])
+        for s_ in (-1, 1): torre_(ap+4, s_*76, 27, 96, TE[1], 51+s_, 1.35)
+        B(stone()).add(tr(cbox(34, 116, 26, 3), ap+2, 0, 74), '#e6c6a8'); [B(stone()).add(tr(cbox(9, 15, 14, 2), ap+2+s_*14, q*24, 99), '#f6dfc6') for s_ in (-1, 1) for q in (-2, -1, 0, 1, 2)]; [B(metal(), True).add(tube([(ap+20, q, 60), (ap+22, q, 78)], 2.6, 8), '#4a4650') for q in range(-44, 45, 11)]; [B(cloth()).add(tr(cbox(3, 24, 1, .3), ap+22, q, 70), '#c8382f') for q in ()]
+        B(cloth()).add(tr(cbox(196, 46, 2, .6), 112, 0, 3), '#b82c3a'); [B(gold()).add(tr(cbox(196, 3, 2.6, .6), 112, s_*20, 3), '#ffcf5a') for s_ in (-1, 1)]
+        X = -96; B(stone(), True).add(tr(lathe([(94, 0), (88, 24), (84, 132), (95, 144), (95, 156)], 60), X, 0), '#e8caae'); [B(stone()).add(tr(cbox(15, 12, 16, 2.4), X+math.cos(a)*89, math.sin(a)*89, 154, rot=a), '#f6dfc6') for a in np.linspace(0, TAU, 21)[:-1]]; capucha(X, 0, 156, 74, '#d8342c', 12, h=.72, n=12, forma=0); st = Polygon([pol(X, 0, k*math.pi/5, 25 if k % 2 == 0 else 12) for k in range(10)]).buffer(-2).buffer(4); B(gold()).add(prism(st, 208, 218, 3), '#ffd23f')
+        for a in (-.95, .95): p = (X+math.cos(a)*100, math.sin(a)*100); torre_(*p, 24, 128, TE[0], 61+int(a*3), 1.5)
+        [B(stone()).add(tr(cbox(16, 62-k*6, 8+k*5, 2), X+128-k*14, 0), '#f0d8bc') for k in range(3)]; [B(cloth()).add(tr(cbox(2.4, 26, 62, .6), X+90, s_*34, 60), TE[0]) for s_ in (-1, 1)]
+    grupo(en, x, y, 4, PU); g = lambda u, v: (x+math.cos(PU)*u-math.sin(PU)*v, y+math.sin(PU)*u+math.cos(PU)*v)
+    for p in P6: sol(*g(*p), 42)
+    [sol(*g(ap+4, s_*76), 28) for s_ in (-1, 1)]; sol(*g(-96, 0), 96); [sol(*g(-96+math.cos(a)*100, math.sin(a)*100), 25) for a in (-.95, .95)]
+    # patio de armas: dianas, balas de heno, armero y dos parterres
+    for s_ in (-1, 1):
+        p = g(58, s_*122); q = irreg(Point(*p).buffer(30), -4, 5, 71+s_, 20); curb(q, 6, 2, 11, CREMA); flowerbed(q.buffer(-7), 7, [['#ff5a4a', '#ffd84a'], ['#ff8fc0', '#fff']][s_ > 0], dens=.03); sol(*p, 30)
+    for u, v in ((-20, 142), (6, 158)): p = g(u, v); B(leaf(), True).add(tr(tr(cyl(15, 30, 20, 3), tilt=('X', 1.57)), p[0], p[1]+15, 15), '#e0b850'); sol(*p, 17)
+    p = g(-10, -148); grupo(lambda: (B(wood()).add(tr(cbox(66, 12, 26, 2), 0, 0), '#8a5a34'), [B(metal(), True).add(tube([(-26+k*13, -8, 8), (-26+k*13, 5, 52)], 1.7, 8), '#c8ced6') for k in range(5)], [B(metal(), True).add(tr(ball(3.6, 8), -26+k*13, 5, 53), '#e8ecf2') for k in range(5)]), *p, 2, PU); sol(*p, 22)
+    for s_ in (-1, 1): p = g(300, s_*70); poste(*p, 70, '#ffd08a'); p = g(150, s_*58); B(stone(), True).add(tr(lathe([(11, 0), (8, 8), (8, 34), (14, 42)], 16), *p, 2), '#a8866a'); B(glow(4), True).add(tr(ball(6, 10), *p, 46), '#ffb04a'); sol(*p, 13); DATA['fuego'].append([round(p[0]), round(p[1]), 11])
     luz(x, y, 420, '255,220,190', .1)
 def aldea():
     x, y = ALD; ringstones(x, y, 100, 120, 28, 0, 9, CREMA, b=3); cobbles(circle(x, y, 98, 60), 34, 0, 6, ['#f2d8a2', '#e8c88c', '#f8e6bc'], gap=3)
@@ -100,7 +135,7 @@ def laguito():   # lago del islote con palmeral de setas, embarcadero y barca
     for i in range(34): p = h.exterior.interpolate(RNG.random(), normalized=True); r = RNG.uniform(11, 24); a0 = RNG.uniform(0, 6); px, py = p.x+RNG.uniform(-12, 12), p.y+RNG.uniform(-12, 12); B(leaf(), True).add((np.array([(px, py, -6)]+[(px+math.cos(a0+.3+k*(TAU-.5)/20)*r, py+math.sin(a0+.3+k*(TAU-.5)/20)*r, -4.6) for k in range(21)]), [[0, k+1, k+2] for k in range(20)]), pick(['#4fae5a', '#6fc86c', '#3f9a4a'])); i % 4 == 0 and flower(px, py, -2, 9, '#ffb0cf', n=9)
     for i in range(120): p = g.buffer(RNG.uniform(3, 18)).exterior.interpolate(RNG.random(), normalized=True); SEN.buffer(20).contains(p) or matas([p.x]*2, [p.y]*2, RNG.uniform(12, 22), HOJ, k=9, alto=1.5)
 def fortaleza():   # fortaleza de lava: anillo de roca negra, foso ardiente, torreón de ladrillo con pinchos y puente de cadenas
-    x, y = FOR; an = irreg(Point(x, y).buffer(272, 30), -9, 9, 61, 60).difference(irreg(Point(x, y).buffer(188, 30), -9, 9, 62, 50)); PU = math.atan2(830-y, 2420-x); u = (math.cos(PU), math.sin(PU)); br = LineString([(x+u[0]*120, y+u[1]*120), (x+u[0]*330, y+u[1]*330)]).buffer(42); lago(an, lava('lavar', 2.2, 5), 'lava', orilla=None, corte=20, prof=30, puentes=br, z=-6)
+    x, y = FOR; an = irreg(Point(x, y).buffer(272, 30), -9, 9, 61, 60).difference(irreg(Point(x, y).buffer(188, 30), -9, 9, 62, 50)); PU = math.atan2(830-y, 2420-x); u = (math.cos(PU), math.sin(PU)); br = LineString([(x+u[0]*120, y+u[1]*120), (x+u[0]*330, y+u[1]*330)]).buffer(42); lago(an, lava('lavar', 1.7, 2.1, '#1a0806', '#d8480e', '#ffb03a'), 'lava', orilla=None, corte=20, prof=30, puentes=br, z=-6)
     for i in range(66): a = i*TAU/66; [B(stone()).add(tr(rock(RNG.uniform(11, 22), .8), *pol(x, y, a+RNG.uniform(-.03, .03), R), -2), pick(['#4a4446', '#3a3438', '#5c5456', '#6a5f60'])) for R in (280, 182) if not br.buffer(8).contains(Point(*pol(x, y, a, R)))]
     puente(x+u[0]*292, y+u[1]*292, x+u[0]*170, y+u[1]*170, 74, ('#6a5a58', '#5a4c4c', '#786864')); z = 2; cobbles(circle(x, y, 172, 60), 38, z-2, 6, ['#6a5f60', '#5a5052', '#7a6e6c', '#4c4446'], gap=3); NE = ['#4c4a58', '#3f3d4a', '#5a5868']
     def en():
@@ -111,10 +146,20 @@ def fortaleza():   # fortaleza de lava: anillo de roca negra, foso ardiente, tor
         B(metal()).add(tr(cbox(12, 44, 58, 4), 96, 0), '#2a2830'); [B(metal(), True).add(tube([(103, q, 4), (103, q, 54)], 2, 6), '#8a8690') for q in (-15, -5, 5, 15)]
     grupo(en, x, y, 4, PU); sol(x, y, 108)
     for a in (PU+.9, PU-.9, PU+2.4, PU-2.4): p = pol(x, y, a, 146); B(stone(), True).add(tr(lathe([(13, 0), (9, 8), (9, 34), (15, 42)], 16), *p, 2), '#3f3d4a'); B(glow(4), True).add(tr(ball(7, 10), *p, 46), '#ff8a2a'); sol(*p, 14); DATA['fuego'].append([round(p[0]), round(p[1]), 12])
-    luz(x, y, 420, '255,120,50', .25)
+    luz(x, y, 420, '255,120,50', .25); g = lambda u, v: (x+math.cos(PU)*u-math.sin(PU)*v, y+math.sin(PU)*u+math.cos(PU)*v); hie = lambda: mat('hierro', .45, metal=.7, noise=.2, nscale=6, bump=.2, bscale=20, ao=.6)
+    for k in range(6):   # pilares de basalto en el borde con cadenas colgando de uno a otro
+        a = PU+.5+k*(TAU-1)/5; p = pol(x, y, a, 176); B(stone(), True).add(tr(lathe([(17, 0), (13, 10), (13, 56), (18, 62), (18, 68), (7, 82)], 8), *p, 0), '#4c4654'); sol(*p, 16)
+        if k < 5: b = PU+.5+(k+1)*(TAU-1)/5; [B(hie(), True).add(tr(torus(5, 1.7, 12, 6), *pol(x, y, a+(b-a)*t, 176+10*math.sin(math.pi*t)), 64-30*math.sin(math.pi*t), rot=a+(b-a)*t+(1.57 if e % 2 else 0), tilt=('X', .9 if e % 2 else .2)), '#8a8690') for e, t in enumerate(np.linspace(.05, .95, 25))]
+    for u, v, q in ((-30, 138, 17), (22, -140, 15)): p = g(u, v); B(hie(), True).add(tr(ball(q, 18), *p, q), '#3a3642'); [B(hie(), True).add(tr(tr(lathe([(4, 0), (.3, 13)], 8), tilt=('Y', b_)), p[0]+math.cos(a)*q*math.sin(b_)*.9, p[1]+math.sin(a)*q*math.sin(b_)*.9, q+q*math.cos(b_)*.9, rot=a), '#b8b2bc') for b_ in (.5, 1.2) for a in np.linspace(0, TAU, 7)[:-1]]; sol(*p, q+3)
+    for u, v in ((130, 60), (134, -56)): p = g(u, v); B(bone() if 'bone' in globals() else stone(), True).add(tr(ball(8, 12), *p, 7), '#e8dcc4'); [B(stone(), True).add(tube([(p[0]-14, p[1]+10+k*5, 3), (p[0]+12, p[1]+14+k*4, 3)], 2, 6), '#e0d2b8') for k in range(2)]
+    for k in range(26): a, q = RNG.uniform(0, TAU), RNG.uniform(200, 262); p = pol(x, y, a, q); br.buffer(16).contains(Point(*p)) or B(stone(), True).add(tr(rock(RNG.uniform(8, 19), .35, .3), *p, -7), pick(['#2a1c1a', '#382420', '#231614']))
 def colinas():   # colinas redondas en terrazas con ojos de flor y un molino de viento de tela
     for x, y, r, n in [(2840, 1500, 170, 4), (1180, 640, 96, 3), (2050, 640, 88, 3), (330, 330, 84, 3), (2930, 2900, 92, 3), (240, 2680, 80, 3), (2920, 330, 90, 3)]:
-        for k in range(n): q = irreg(Point(x-k*4, y-k*4).buffer(r*(1-k*.24)), -5, 6, int(x+k), 40); z = k*20; B(stone()).add(prism(q, z-14, z+15, 7), pick(['#c89a5a', '#b98a4c'], .05)); slab(q.buffer(3), z+13, z+21, ['#5fae48', '#74c254', '#8fd45e', '#a8e06a'][k], grass() if 'grass' in globals() else soil(), b=5); [matas([p.x]*2, [p.y]*2, 9, ['#4fa045', '#8fce5c', '#b8e878'], k=6, alto=1) for p in [q.exterior.interpolate(i/22, normalized=True) for i in range(0)]]
+        for k in range(n):   # cada terraza: talud de tierra y piedra y manto de hierba con flores en el borde
+            q = irreg(Point(x-k*7*math.cos(x), y-k*7*math.sin(y)).buffer(r*(1-k*.25)), -r*.09, r*.09, int(x+k*7), 26); z = k*20; B(stone()).add(prism(q, z-14, z+15, 5), pick(['#a87c4a', '#9a6e40', '#b88a56'], .05)); b_ = q.exterior; [B(stone(), True).add(tr(rock(RNG.uniform(5, 11), .8), *b_.interpolate(t).coords[0], z-2), pick(PIED)) for t in np.arange(0, b_.length, 24) if RNG.random() < .6]; lawn(q.buffer(3), z+15, .11, [('#3a7f34', '#6fb84a', '#2f6e2c'), ('#46903a', '#7fc854', '#3a7f34'), ('#52a040', '#92d85e', '#46903a'), ('#5fae48', '#a4e26a', '#52a040')][k], (6, 13))
+            for t in np.arange(RNG.uniform(0, 30), b_.length, 34): px, py = q.buffer(-9).exterior.interpolate(t).coords[0] if not q.buffer(-9).is_empty and q.buffer(-9).geom_type == 'Polygon' else (x, y); RNG.random() < .62 and [flower(px+RNG.gauss(0, 6), py+RNG.gauss(0, 6), z+24, RNG.uniform(5, 8), RNG.choice(['#fff', '#ffd84a', '#ff8fc0', '#ff6a5a']), n=5) for _ in range(3)]
+        if n < 4: bush(x+r*.12, y-r*.1, r*.26, n*20-4, cols=('#1f5a2a', '#2f7a34', '#5fae48', '#b8e878'), leafs=4.6, dens=.12, flowers=(['#fff', '#ffd84a'], .05))
+        [B(stone()).add(tr(cbox(26-e*2, 13, 9, 2.4), x+math.cos(2.2)*(r+8-e*12), y+math.sin(2.2)*(r+8-e*12), e*10-4, rot=2.2+1.57), pick(CREMA)) for e in range(n*2-1)]
         sol(x, y, r+2)
     x, y = 2826, 1486; z = 80; B(stone(), True).add(tr(lathe([(44, 0), (36, 60), (31, 96), (35, 102)], 36), x, y, z), '#fff4ea'); capucha(x, y, z+102, 45, '#3f8fd8', 8, h=.85); DATA['molino'] = [[x, y+44]]
 def tuberias():   # tuberías de latón verde: boca ancha con remaches, reflejo y hueco negro
@@ -151,16 +196,35 @@ def setal():   # corros de setitas y flores sueltas
     B(wood(), True).add(tr(cyl(26, 16, 26, 2), x-8, y, 0), '#7a5030'); B(wood(), True).add(tr(cyl(22, 1, 26, .3), x-8, y, 16), '#d8b078'); [B(wood(), True).add(tr(torus(q, .7, 26, 5), x-8, y, 17), '#a87a48') for q in (6, 11, 16)]; [B(glow(3), True).add(tr(ball(2.4, 8), x+math.cos(k*2.4)*(24+k*3), y+math.sin(k*2.4)*(24+k*2.6), 14+k % 4*5), '#c8f4ff') for k in range(12)]; luz(x, y, 170, '170,220,255', .2); sol(x-8, y, 26)
     for x, y in dispersa(sbox(80, 80, 3120, 3120).difference(LIB), 40, 210, 77):
         for i in range(RNG.randint(3, 6)): r = RNG.uniform(7, 15); px, py = x+RNG.gauss(0, 24), y+RNG.gauss(0, 20); B(stone(), True).add(tr(cyl(r*.36, r*.9, 12, 1), px, py, gz(px, py)-1), '#f4e6c8'); capucha(px, py, gz(px, py)+r*.8, r, RNG.choice([ROJ, '#f0a03a', '#a05ac8', '#3f8fd8', '#e85a8a']), i, n=4)
-LIB = unary_union([Point(*PLA).buffer(290), Point(*JAR).buffer(300), Point(1375, 2905).buffer(180), Point(1900, 2860).buffer(215), PISR.buffer(64), SEN.buffer(16), Point(548, 1526).buffer(128), Point(*CAS).buffer(380), Point(*ALD).buffer(440), Point(LAG[0]+20, LAG[1]+40).buffer(330), Point(*FOR).buffer(320), Point(2840, 1500).buffer(200), sbox(1140, 2370, 2040, 2530)]+[Point(a, b).buffer(r) for a, b, r in [(1180, 640, 116), (2050, 640, 108), (330, 330, 104), (2930, 2900, 112), (240, 2680, 100), (2920, 330, 110)]]+[Point(a, b).buffer(66) for a, b in TUB]+[Point(a, b).buffer(52) for a, b, _ in BLO])
+LIB = unary_union([Point(*PLA).buffer(290), Point(*JAR).buffer(300), Point(1375, 2905).buffer(180), Point(1900, 2860).buffer(215), PISR.buffer(64), SEN.buffer(16), Point(548, 1526).buffer(128), Point(*CAS).buffer(400), Point(*ALD).buffer(440), Point(LAG[0]+20, LAG[1]+40).buffer(330), Point(*FOR).buffer(320), Point(2840, 1500).buffer(200), sbox(1140, 2370, 2040, 2530)]+[Point(a, b).buffer(r) for a, b, r in [(1180, 640, 116), (2050, 640, 108), (330, 330, 104), (2930, 2900, 112), (240, 2680, 100), (2920, 330, 110)]]+[Point(a, b).buffer(66) for a, b in TUB]+[Point(a, b).buffer(52) for a, b, _ in BLO])
 def arbolado():
     reg = sbox(40, 40, 3160, 3160).difference(LIB)
-    for i, (x, y) in enumerate(dispersa(Point(*BOS).buffer(330).intersection(reg), 17, 118, 21, 90)): copa(x, y, RNG.uniform(64, 104), 's' if i % 3 else 't', i % 2, trunk='#e8d8b8')
-    for i, (x, y) in enumerate(dispersa(reg.difference(Point(*BOS).buffer(330)), 118, 108, 23, 60)): k = RNG.choice('bbbbbpst'); copa(x, y, RNG.uniform(52, 84), k, i % 2)
+    for i, (x, y) in enumerate(dispersa(Point(*BOS).buffer(330).intersection(reg), 17, 118, 21, 90)): copa(x, y, RNG.uniform(64, 104), 'st'[i % 2], (i//2) % 2, trunk='#e8d8b8')
+    for i, (x, y) in enumerate(dispersa(sbox(40, 40, 3160, 3160).difference(LIB.buffer(38)).difference(Point(*BOS).buffer(330)), 118, 108, 23, 60)): k = RNG.choice('bbbbbpst'); copa(x, y, RNG.uniform(52, 84), k, i % 2)
     for x, y in dispersa(reg, 250, 58, 25):
         k = RNG.random(); z = gz(x, y)
         if k < .3: r = RNG.uniform(20, 34); bush(x, y, r, z, cols=('#1f5a2a', '#2f7a34', '#4fa045', '#9fd868'), leafs=4.6, dens=.1, flowers=([RNG.choice(['#ff8fb0', '#ffd84a', '#fff'])], .04)); sol(x, y, r*.75)
         elif k < .75: c = RNG.choice([['#ff5a4a', '#ff8a6a'], ['#ffd84a', '#fff2a0'], ['#fff', '#ffe0ec'], ['#8ab8ff', '#c8dcff'], ['#ff8fc0', '#ffc8e0']]); [flower(x+RNG.gauss(0, 20), y+RNG.gauss(0, 15), z+9, RNG.uniform(7, 11), RNG.choice(c), n=5) for _ in range(7)]; matas(x+NR.normal(0, 18, 7), y+NR.normal(0, 14, 7), 13, HOJ, k=8)
         else: n = RNG.randint(4, 8); matas(x+NR.normal(0, 22, n), y+NR.normal(0, 16, n), RNG.uniform(14, 24), HOJ, k=11, alto=1.1)
+def prados():   # vallas, madrigueras, cestas, carteles, colmenas y senderitos de losas entre los radios
+    reg = sbox(120, 120, 3080, 3080).difference(LIB.buffer(26)); shapely.prepare(reg); lib = lambda x, y, r: reg.contains(Point(x, y).buffer(r)) and all(math.hypot(x-a, y-b) > q+r+6 for a, b, q in DATA['sol']) and all(math.hypot(x-c[0], y-c[1]) > c[2]*.8+r for c in DATA['copa']); n = [0]*6; seed(505)
+    for x, y in dispersa(reg, 170, 96, 91, 60):
+        k = RNG.randrange(6)
+        if n[k] > 13 or not lib(x, y, 40): continue
+        z = gz(x, y); n[k] += 1; a = RNG.uniform(0, TAU)
+        if k == 0:   # tramo de valla blanca con enredadera
+            for e in range(4): p = (x+math.cos(a)*(e*26-39), y+math.sin(a)*(e*26-39)); B(wood()).add(tr(cbox(6, 6, 22, 1.6), *p, z), '#fff6e4'); e < 3 and [B(wood()).add(tr(cbox(26, 3, 4, .8), p[0]+math.cos(a)*13, p[1]+math.sin(a)*13, z+q, rot=a), '#f6ead0') for q in (7, 15)]
+            solcaja(x, y, 86, 10, a); [flower(x+math.cos(a)*q-math.sin(a)*8, y+math.sin(a)*q+math.cos(a)*8, z+9, 7, pick(['#ff8fc0', '#ffd84a']), n=5) for q in range(-36, 40, 15)]
+        elif k == 1:   # madriguera
+            B(soil(), True).add(tr((ball(1, 20)[0]*np.array([30, 25, 13]), ball(1, 20)[1]), x, y, z, rot=a), '#8a6238'); B(soil(), True).add(tr((ball(1, 18)[0]*np.array([13, 14, 5]), ball(1, 18)[1]), x+math.cos(a)*13, y+math.sin(a)*13, z+9, rot=a), '#1c1008'); [B(stone(), True).add(tr(rock(RNG.uniform(3, 6), .7), x+math.cos(a+q)*31, y+math.sin(a+q)*27, z), '#a9824e') for q in np.linspace(-1.2, 1.2, 7)]; sol(x, y, 24)
+        elif k == 2:   # cesta con setas
+            B(wood(), True).add(tr(lathe([(15, 0), (20, 18), (22, 20), (18, 20), (15, 5), (.4, 5)], 26), x, y, z), '#b98a4c'); [B(wood(), True).add(tr(torus(q, 1, 26, 6), x, y, z+w), '#8a6234') for q, w in ((17, 6), (19, 13))]; [capucha(x+math.cos(q)*8, y+math.sin(q)*8, z+16, 7.6, c, int(q*5), n=4) for q, c in ((0, ROJ), (2.1, '#d88a34'), (4.2, '#3f8fd8'))]; B(wood(), True).add(tube([(x-20*math.cos(a), y-20*math.sin(a), z+19), (x, y, z+40), (x+20*math.cos(a), y+20*math.sin(a), z+19)], 1.8, 8), '#8a6234'); sol(x, y, 20)
+        elif k == 3:   # cartel con flecha
+            B(wood()).add(tr(cbox(7, 7, 50, 1.6), x, y, z), '#8a5a34'); B(wood()).add(tr(prism(Polygon([(-30, -10), (20, -10), (36, 0), (20, 10), (-30, 10)]), 0, 5, 1.4), x, y, z+48, rot=a), '#c9924e'); capucha(x-math.cos(a)*14, y-math.sin(a)*14, z+53, 7, ROJ, 3, n=4); sol(x, y, 9)
+        elif k == 4:   # colmena sobre tocón
+            B(wood(), True).add(tr(cyl(20, 14, 22, 2), x, y, z), '#7a5030'); [B(leaf(), True).add(tr(torus(15-q*q*.7, 4.6, 26, 8), x, y, z+18+q*7), ['#e8b83c', '#d8a42c'][q % 2]) for q in range(4)]; B(leaf(), True).add(tr(ball(8, 12), x, y, z+42), '#e8b83c'); sol(x, y, 21); DATA.setdefault('colmena', []).append([round(x), round(y)])
+        else:   # tronco con setitas
+            B(wood(), True).add(tr(tube([(-36, 0, 12), (36, 0, 12)], 13, 16), x, y, z, rot=a), '#7a5432'); [B(wood(), True).add(tr(tr(cyl(11.6, 1.4, 18, .4), tilt=('Y', s_*1.57)), x+math.cos(a)*36.5*s_, y+math.sin(a)*36.5*s_, z+12, rot=a), '#d8b078') for s_ in (-1, 1)]; [capucha(x+math.cos(a)*q-math.sin(a)*w, y+math.sin(a)*q+math.cos(a)*w, z+25, u, c, int(q+50), n=4) for q, w, u, c in ((-20, 3, 8, '#e85a8a'), (-6, -4, 6, '#e85a8a'), (14, 5, 9, '#f0a03a'))]; solcaja(x, y, 78, 26, a)
 def suelo_():
     CAM = unary_union(M.CAM+[Point(*PLA).buffer(182), Point(*ALD).buffer(118), Point(*JAR).buffer(172)]); shapely.prepare(CAM)
     def cf(X, Y, Z):
@@ -168,13 +232,13 @@ def suelo_():
         for p, R, cc, w in [(FOR, 330, '#5a4a44', 130), (BOS, 300, '#3f7a44', 160)]: k = (1-sm((np.hypot(X-p[0], Y-p[1])+n2*46-R+w/2)/w))[..., None]*.85; c = c*(1-k)+lin(cc)*(1+.25*n3[..., None])*k
         d = shapely.distance(PISR, shapely.points(X, Y)); k = (np.clip(1-(d+n2*16)/30, 0, 1)*.8)[..., None]; c = c*(1-k)+lin('#b08a54')*(1+.2*n3[..., None])*k
         m = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/18+n3*.3, 0, 1)[..., None]*.9; return c*(1-m)+lin('#c8a468')*(1.05+.2*n3[..., None])*m
-    suelo(cf); Q = unary_union([*[h.buffer(9) for h in M.hoyos], CAM.buffer(2), PISR.buffer(15), Point(*CAS).buffer(350), Point(*FOR).buffer(290)]); A_ = sbox(0, 0, 3200, 3200); u = 118
+    suelo(cf); Q = unary_union([*[h.buffer(9) for h in M.hoyos], CAM.buffer(2), PISR.buffer(15), Point(*CAS).buffer(372), Point(*FOR).buffer(290)]); A_ = sbox(0, 0, 3200, 3200); u = 118
     briznas(A_.difference(Q), .075, ('#3f8a34', '#8fd058', '#357a2e'), H=(5, 10)); L_ = Q.buffer(10); shapely.prepare(L_); X, Y = NR.uniform(0, 3200, 9000), NR.uniform(0, 3200, 9000); k = libre(L_, X, Y) & (fnoise(X, Y, .005, 8) > .1); matas(X[k], Y[k], 6, ['#fff8e0', '#ffe070', '#ffc0d8'], k=4, alto=.5)
 # ---------------------------------------------------------------- piezas
 def piezas(out):
     import gente as g
-    for v, c in enumerate([ROJ, '#e85a8a']): capucha(130+v*260, 130, 0, 100, c, 5+v, n=12)
-    for v, c in enumerate(['#8a5ac8', '#f0a03a']): capucha(130+v*260, 390, 0, 100, c, 9+v, n=11)
+    for v, (c, f) in enumerate([(ROJ, 0), ('#c8506a', 1)]): capucha(130+v*260, 130, 0, 100, c, 5+v, n=12, forma=f)
+    for v, (c, f) in enumerate([('#7a50b8', 2), ('#d88a34', 3)]): capucha(130+v*260, 390, 0, 100, c, 9+v, n=11, forma=f)
     for v in range(2): seed(300+v); bush(650+v*260, 130, 100, 0, cols=[('#1d6a2c', '#35903a', '#62ba4c', '#b0e474'), ('#23703a', '#3f9c4c', '#74c65c', '#c4ec80')][v], blobs=crown(100, v+14, 9), leafs=6.4, dens=.15, flowers=(['#ff4a3a', '#ff7a5a'], .012) if v else None)
     seed(310); bush(650, 390, 100, 0, cols=('#c8588a', '#e884ae', '#ffb4d0', '#fff0f6'), blobs=crown(100, 31, 10), leafs=6.4, dens=.15); bush(910, 390, 100, 0, cols=('#c8588a', '#e884ae', '#ffb4d0', '#fff0f6'), blobs=crown(100, 35, 10), leafs=6.4, dens=.15)
     def pala(c):   # bastidor de madera con la lona remetida entre los travesaños
@@ -200,4 +264,4 @@ def piezas(out):
     seed(750); grupo(tortuga, 800, 800, 0, 0, 1.6)
     def nube(): [B(cloth(), True).add(tr(ball(r, 20), a, b, z), '#ffffff') for a, b, z, r in [(0, 0, 14, 30), (-34, 6, 10, 23), (34, 4, 10, 24), (-14, -20, 10, 22), (18, -20, 10, 21), (-56, 2, 6, 14), (56, 0, 6, 15), (10, 20, 8, 20), (-22, 20, 7, 17)]]
     grupo(nube, 940, 800); shoot(out, 0, 0, 1040, 860, 1.4, 40, alpha=True)
-if __name__ == '__main__': DATA['tub'] = [list(q) for q in TUB]; DATA['blo'] = [list(q) for q in BLO]; DATA['pista'] = [[round(a), round(b)] for a, b in [PIS.interpolate(i*PIS.length/72).coords[0] for i in range(72)]]; correr('reino', [circuito, senderos, plaza, castillo, aldea, laguito, fortaleza, colinas, tuberias, meta, jardin, setal, arbolado, suelo_], {'piezas': piezas})
+if __name__ == '__main__': DATA['tub'] = [list(q) for q in TUB]; DATA['blo'] = [list(q) for q in BLO]; DATA['pista'] = [[round(a), round(b)] for a, b in [PIS.interpolate(i*PIS.length/72).coords[0] for i in range(72)]]; correr('reino', [circuito, senderos, plaza, castillo, aldea, laguito, fortaleza, colinas, tuberias, meta, jardin, setal, arbolado, prados, suelo_], {'piezas': piezas})

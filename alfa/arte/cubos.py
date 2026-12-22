@@ -30,7 +30,7 @@ TIP[fnoise(XC, YC, .005, 12) > .22] = 'prado'
 Z_ = lambda q, k: TIP.__setitem__(q, k)
 DES = (dist(2700, 2560)+ru2*120 < 760); Z_(DES, 'arena'); OTO = (dist(420, 2640)+ru2*110 < 640) & ~DES; Z_(OTO, 'otono'); ROS = (dist(400, 1420)+ru2*90 < 430); Z_(ROS, 'rosa')
 mo = np.clip(1-dist(2650, 480)/900, 0, 1)*13+ru*2.6+ru2*1.6-1.6; MON = (mo > 1.2) & (YC < 1180) & (XC > 1640); NIV[MON] = np.minimum(mo[MON].astype(int), 11); Z_(MON, 'roca'); Z_(MON & (NIV >= 6), 'nieve'); Z_(MON & (NIV < 3), 'hierba')
-VOL = (520, 470); vo = np.clip(1-dist(*VOL)/520, 0, 1)*13+ru2*1.6; VO = vo > 1.3; NIV[VO] = np.minimum(vo[VO].astype(int), 9); Z_(VO, 'basalto'); Z_((dist(*VOL)+ru2*80 < 620) & ~VO, 'ceniza')
+VOL = (520, 470); vo = np.clip(1-dist(*VOL)/520, 0, 1)*13+ru2*1.6; VO = (vo > 1.3) & (dist(*VOL) < 640); NIV[VO] = np.minimum(vo[VO].astype(int), 9); Z_(VO, 'basalto'); Z_((dist(*VOL)+ru2*80 < 620) & ~VO, 'ceniza')
 LAV = dist(*VOL) < 118; NIV[LAV] = 6
 for x, y in ((300, 1000), (1300, 260), (1900, 2300), (1250, 2850), (2200, 1500), (560, 2050), (2960, 1560), (1720, 2960)):   # lomas pisables, de un escalón
     q = (dist(x, y)+ru2*60 < 210) & (NIV == 0); NIV[q] = 1; q = (dist(x+10, y-10)+ru2*50 < 105) & (NIV == 1); NIV[q] = 2
@@ -38,15 +38,15 @@ CAU = lambda y: [(520, 640), (640, 640)]
 COL = (dist(600, 740) < 44) | ((np.abs(XC-(600+(YC-740)*.42)) < 44) & (YC > 560) & (YC < 1060)); COL &= dist(*VOL) > 118   # colada que baja hasta la poza
 LPO = dist(700, 1090)+ru2*30 < 108; RIO = (np.abs(XC-rio_(YC)) < 62) & (YC > 1230); LAG = dist(1130, 1230)+ru2*60 < 210; OAS = dist(2640, 2210)+ru2*40 < 150; CASC = (np.abs(XC-2000-(YC-600)*-.35) < 44) & (YC > 330) & (YC < 1010); LA2 = dist(1840, 1060)+ru2*40 < 150
 ARR = (np.abs(YC-(1130+40*np.sin(XC*.006))) < 42) & (XC > 1200) & (XC < 1800)
-LAVA = LAV | COL | LPO; AGUA = (RIO | LAG | OAS | LA2 | ARR | CASC) & ~LAVA; Z_(((dist(1130, 1230)+ru2*60 < 270) | (np.abs(XC-rio_(YC)) < 104) & (YC > 1230) | (dist(1840, 1060)+ru2*40 < 205)) & (NIV < 3) & (TIP != 'arena'), 'arena')
+LAVA = LAV | COL | LPO; CASITA = (np.abs(XC-1230) < 130) & (np.abs(YC-1450) < 100); AGUA = (RIO | LAG | OAS | LA2 | ARR | CASC) & ~LAVA & ~CASITA; Z_(((dist(1130, 1230)+ru2*60 < 270) | (np.abs(XC-rio_(YC)) < 104) & (YC > 1230) | (dist(1840, 1060)+ru2*40 < 205)) & (NIV < 3) & (TIP != 'arena'), 'arena')
 NIV[(AGUA & ~CASC)] = -1; NIV[LPO] = -1; NIV[COL & ~LPO] = np.maximum(NIV[COL & ~LPO]-1, 0)
 def ruta(P_, w, k):
     q = shapely.distance(LineString(P_), shapely.points(XC, YC)) < w; q &= ~LAVA & (NIV < 3); Z_(q & ~AGUA, k); NIV[q & ~AGUA] = np.minimum(NIV[q & ~AGUA], 0); return q & AGUA
 PUE = ruta([(1600, 1600), (1000, 1660), (420, 1620)], 34, 'senda') | ruta([(1600, 1600), (1640, 2200), (1560, 3190)], 34, 'senda') | ruta([(1600, 1600), (2300, 1660), (2660, 2000), (2690, 2560)], 34, 'senda') | ruta([(1600, 1600), (1570, 900), (1500, 20)], 34, 'senda') | ruta([(420, 1620), (380, 2200), (430, 2700), (1560, 2750)], 34, 'senda') | ruta([(1570, 900), (1980, 1230), (2380, 1150)], 34, 'senda')
 q = np.maximum(abs(XC-1600), abs(YC-1600)) < 280; NIV[q] = 0; Z_(q, 'adoquin'); PLZ = q
 TEM = (np.abs(XC-2720) < 260) & (np.abs(YC-2620) < 260); NIV[TEM] = 0; Z_(TEM, 'arena')
-CLARO_ = [(1600, 1600, 330), (2720, 2620, 300), (1240, 1950, 170), (1980, 1900, 160), (1970, 1360, 140), (1230, 1420, 110)]
-for x, y, r in CLARO_[2:5]: NIV[(dist(x, y) < r) & (NIV > 0) & (NIV < 3)] = 0
+CLARO_ = [(1600, 1600, 330), (2720, 2620, 300), (1215, 2020, 190), (1980, 1900, 160), (1970, 1360, 140), (1230, 1440, 130), (1370, 2560, 140), (2040, 2160, 200)]; CORR = (np.abs(XC-2040) < 180) & (np.abs(YC-2160) < 130); NIV[CORR] = 0; Z_(CORR, 'prado'); NIV[CASITA] = 0; Z_(CASITA, 'prado'); q = (dist(1215, 2020) < 190) & ~AGUA; NIV[q] = 0
+for x, y, r in CLARO_[2:]: NIV[(dist(x, y) < r) & (NIV > 0) & (NIV < 3)] = 0
 ZT = NIV*ZH*1.
 def hc(x, y): i, j = int(np.clip(x//U, 0, N-1)), int(np.clip(y//U, 0, N-1)); return ZT[i, j]
 def terreno_():
@@ -105,7 +105,7 @@ def terreno_():
             if 0 <= j+dj < N and not PUE[i, j+dj] and AGUA[i, j+dj]: bloque(x, y+dj*17, 16, 40, 5, 5, 'tronco'); bloque(x, y+dj*17, 4, 6, 6, 14, 'tronco')
 # ---------------------------------------------------------------- vegetación y construcciones
 def libre_(x, y, r=0): i, j = int(x//U), int(y//U); return 1 <= i < N-1 and 1 <= j < N-1 and not (AGUA | LAVA | PUE)[i-1:i+2, j-1:j+2].any() and abs(NIV[i-1:i+2, j-1:j+2]-NIV[i, j]).max() == 0 and NIV[i, j] < 3 and TIP[i, j] not in ('senda', 'adoquin', 'huerta') and all(math.hypot(x-a, y-b) > c+r for a, b, c in CLARO_)
-def tronco_(x, y, h=70): z = hc(x, y); bloque(x, y, z, 30, 30, h, 'tronco', '#c49a62'); sol(x, y, 19)
+def tronco_(x, y, h=70): z = hc(x, y); bloque(x, y, z, 30, 30, h, 'tronco'); [B(glow(e)).add(tr(cbox(w, w, .6+k*.3, .1), x, y, z+h), c) for k, (w, e, c) in enumerate(((30, .16, '#6a4a2c'), (22, .4, '#c49a62'), (12, .3, '#a8804c'), (6, .4, '#d8b078')))]; sol(x, y, 19)   # la copa le quita la luz: el corte lleva un poco propia
 def copab(x, y, z, k, R, sd, tag=None):   # copa de cubos: capas recortadas en diamante con bloques sueltos
     seed(sd); q = 26
     for lv, (r, zz) in enumerate(((R, 0), (R, 1), (R-1, 2), (R-2, 3))):
@@ -149,14 +149,14 @@ def casab(x, y, nx, ny, tj, muro='yeso', puerta=1, chim=True):   # casa de bloqu
     s = puerta; bloque(x, y+s*(d/2+8), 0, 34, 16, 8, 'adoquin'); bloque(x, y+s*(d/2+16), 58, 46, 22, 5, tj); [B(glow(2.6)).add(tr(cbox(22, 10, 2, .4), x+a*w*.3, y+s*(d/2+13), 1), '#ffd488') for a in ()]; luz(x, y+s*(d/2+26), 110, '255,205,130', .1); [(bloque(x+a*w*.32, y+s*(d/2+7), 20, 30, 10, 9, 'tronco'), [bloque(x+a*w*.32-10+e*5, y+s*(d/2+7), 29, 5, 6, 6, RNG.choice(['#e8383a', '#ffd83a', '#ff8ac0', '#4f8a3a'])) for e in range(5)]) for a in (-1, 1)]
     wall(x-w/2-2, y-d/2-2, w+4, d+4)
 def aldea():
-    seed(5); casab(1180, 1340, 4, 3, 'teja'); casab(2010, 1340, 4, 4, 'tejaz', 'ladrillo'); casab(2030, 1900, 5, 3, 'tejam'); casab(1960, 1610, 2, 2, 'tejav', 'tabla', chim=False) if False else None
+    seed(5); casab(1220, 1440, 4, 3, 'teja'); casab(2010, 1340, 4, 4, 'tejaz', 'ladrillo'); casab(2030, 1900, 5, 3, 'tejam'); casab(1960, 1610, 2, 2, 'tejav', 'tabla', chim=False) if False else None
     # fuente: pilón de adoquín con columna y agua que rebosa
     x, y = 1600, 1600; ag = mat('aguab', .05, noise=.02, ao=.25, coat=1); PH = np.array([lin(c) for c in ('#5fc0d8', '#74cfe2', '#50b0ca', '#e8fcff')]); [bloque(x+a*70, y, 0, 20, 160, 26, 'roca', 'adoquin') or bloque(x, y+a*70, 0, 120, 20, 26, 'roca', 'adoquin') for a in (-1, 1)]; cara((x-60, y-60, 18), (120, 0, 0), (0, 120, 0), PH[NR.choice(4, 576, p=[.4, .3, .2, .1])], 24, 24, ag); bloque(x, y, 0, 40, 40, 56, 'roca', 'roca'); cara((x-15, y-15, 58), (30, 0, 0), (0, 30, 0), PH[NR.choice(4, 36, p=[.3, .3, .1, .3])], 6, 6, ag); [bloque(x+a*18, y+b*18, 56, 10, 10, 10, 'oro') for a in (-1, 1) for b in (-1, 1)]; wall(x-82, y-82, 164, 164)
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): farolb(1600+a*230, 1600+b*230); [bloque(1600+a*230+q*a*-44, 1600+b*262, 0, 40, 26, 16, 'roca2', '#5a3a20') for q in (0, 1)]; [bloque(1600+a*230+q*a*-44+e*10-12, 1600+b*262+f*9, 16, 8, 8, RNG.choice((8, 12)), RNG.choice(['#e8383a', '#ffd83a', '#ff8ac0', '#ffffff', '#4f8a3a'])) for q in (0, 1) for e in range(4) for f in (-1, 0, 1)]
     for x, y, c in ((1420, 1560, '#d8403a'), (1420, 1690, '#3f7fd0'), (1780, 1500, '#e8a82a')):   # puestos con toldo de lana a rayas
         bloque(x, y, 0, 80, 46, 24, 'tabla'); [bloque(x-32+e*13, y+16, 24, 11, 11, 9, RNG.choice(['#e8383a', '#f29a2a', '#7ac04a', '#ffd83a', '#a05ac8'])) for e in range(6)]; [bloque(x-36+e*12, y-6, 72, 12, 48, 5, [c, 'lana'][e % 2]) for e in range(7)]; [bloque(x+a*38, y+b*22-4, 0, 6, 6, 72, 'tronco') for a in (-1, 1) for b in (-1, 1)]; wall(x-42, y-30, 84, 56)
     # huerta con surcos, acequia y espantapájaros
-    X, Y = 1240, 1950
+    X, Y = 1215, 2020
     for r in range(4):
         for c in range(6):
             x, y = X-140+c*44+20, Y-120+r*56+20; bloque(x, y, 0, 44, 40, 7, 'huerta'); k = (r+c//3) % 4

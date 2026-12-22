@@ -6,9 +6,10 @@
 // - Cada mob mira si ir en línea recta le vale (la distancia andando es casi la recta); si no, sigue la ruta hacia el
 //   punto más lejano de la ruta que ve sin obstáculos (así no va en zigzag de casilla en casilla).
 // Solo lo usa el anfitrión (es quien mueve a los mobs).
+let pfPar = null, pfParS = null, pfParN = -1;
 let PF_C = 32;                   // tamaño de casilla
 const PF_INF = 0x3fffffff, PF_CUT = 2600;   // distancia andando máxima que se calcula
-let pfW = 0, pfH = 0, pfBlk = null, pfDoor = null, pfDist = null, pfHeap = null, pfSig = '', pfBlkT = -9, pfT = -9, pfKey = '', pfOn = false;
+let pfW = 0, pfH = 0, pfBlk = null, pfDoor = null, pfJus = null, pfDist = null, pfHeap = null, pfSig = '', pfBlkT = -9, pfT = -9, pfKey = '', pfOn = false;
 
 function pfSignature() {
   let s = 0; for (const b of blockList) s += b.x * 3 + b.y * 7;
@@ -17,8 +18,8 @@ function pfSignature() {
 function pfBuildBlocked() {
   pfW = Math.ceil(WORLD.w / PF_C); pfH = Math.ceil(WORLD.h / PF_C);
   const n = pfW * pfH;
-  if (!pfBlk || pfBlk.length !== n) { pfBlk = new Uint8Array(n); pfDoor = new Uint8Array(n); pfDist = new Int32Array(n); pfHeap = new Int32Array(n * 8 + 16); }
-  else { pfBlk.fill(0); pfDoor.fill(0); }
+  if (!pfBlk || pfBlk.length !== n) { pfBlk = new Uint8Array(n); pfDoor = new Uint8Array(n); pfJus = new Uint8Array(n); pfDist = new Int32Array(n); pfHeap = new Int32Array(n * 8 + 16); }
+  else { pfBlk.fill(0); pfDoor.fill(0); pfJus.fill(0); }
   const mark = (x0, y0, x1, y1, test, arr) => {   // marca las casillas cuyo centro cae dentro de la caja (y pasa el test)
     const i0 = Math.max(0, Math.floor(x0 / PF_C - 0.5)), i1 = Math.min(pfW - 1, Math.ceil(x1 / PF_C - 0.5));
     const j0 = Math.max(0, Math.floor(y0 / PF_C - 0.5)), j1 = Math.min(pfH - 1, Math.ceil(y1 / PF_C - 0.5));
@@ -31,9 +32,16 @@ function pfBuildBlocked() {
   for (const w of mapWalls) if (!w.nocol && !w.door) mark(w.x - M, w.y - M, w.x + w.w + M, w.y + w.h + M);
   // las puertas cerradas no son pared para la ruta: son un paso caro (el mob va hasta la puerta y la aporrea)
   for (const w of mapWalls) if (w.door) mark(w.x - M, w.y - M, w.x + w.w + M, w.y + w.h + M, null, pfDoor);
-  for (const s of solids) {
+  for (const s of solids) { const J = s.solid + 15; if (s.solid >= 17) mark(s.x - J, s.y - J, s.x + J, s.y + J, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < J * J, pfJus);   // casillas muy justas: se puede, pero mejor por otro lado
     const R = s.solid * 0.85 + 12; if (R < 26) continue;   // los sólidos muy pequeños se rodean solos al empujarlos
     mark(s.x - R, s.y - R, s.x + R, s.y + R, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < R * R);
+  }
+  if (pfPar && pfParS === solids && pfParN === solids.length && pfPar.length === n) { for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1; }
+  else {   // dos obstáculos con un hueco por el que no cabe un cuerpo (una valla de postes, dos rocas juntas) son una pared: se tapa la línea que los une
+    pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; const L = solids.filter(s => s.solid > 3).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
+    for (let i = 0; i < L.length; i++) { const a = L[i]; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.x - a.x > a.solid + mx + 28) break; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1 || d - a.solid - b.solid > 27) continue; const l2 = d * d;
+      mark(Math.min(a.x, b.x) - 17, Math.min(a.y, b.y) - 17, Math.max(a.x, b.x) + 17, Math.max(a.y, b.y) + 17, (x, y) => { const f = clamp(((x - a.x) * dx + (y - a.y) * dy) / l2, 0, 1); return (a.x + dx * f - x) ** 2 + (a.y + dy * f - y) ** 2 < 272; }, pfPar); } }
+    for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1;
   }
   for (const b of blockList) mark(b.x - 20 - 12, b.y - 20 - 12, b.x + 20 + 12, b.y + 20 + 12);
   pfOn = pfBlk.indexOf(1) >= 0;
@@ -55,7 +63,7 @@ function pfBuildDist(srcs, cut) {
     if (dv > cut) break;   // más lejos de esto no hace falta: esos mobs aún están muy lejos
     const x = k % W, y = (k - x) / W;
     const L = x > 0 && !B[k - 1], R = x < W - 1 && !B[k + 1], U = y > 0 && !B[k - W], Dn = y < H - 1 && !B[k + W];
-    const rel = (q, c) => { const nv = dv + c + (pfDoor[q] ? 500 : 0); if (nv < D[q]) { D[q] = nv; push(q, nv); } };
+    const rel = (q, c) => { const nv = dv + c + (pfDoor[q] ? 500 : 0) + (pfJus[q] ? 45 : 0) + (pfPen.size ? pfPen.get(q) || 0 : 0); if (nv < D[q]) { D[q] = nv; push(q, nv); } };
     if (L) rel(k - 1, 10); if (R) rel(k + 1, 10); if (U) rel(k - W, 10); if (Dn) rel(k + W, 10);
     if (L && U && !B[k - W - 1]) rel(k - W - 1, 14); if (R && U && !B[k - W + 1]) rel(k - W + 1, 14);   // diagonal solo si no corta una esquina
     if (L && Dn && !B[k + W - 1]) rel(k + W - 1, 14); if (R && Dn && !B[k + W + 1]) rel(k + W + 1, 14);
@@ -79,9 +87,21 @@ function pfUpdate() {
 // ¿hay camino andando desde aquí hasta algún jugador? (si no hay mapa de rutas, todo vale)
 function pfReachable(x, y) {
   if (!pfOn || !pfDist || !pfDist.length) return true;
-  const k = pfCell(x, y), W = pfW;
-  for (const q of [k, k - 1, k + 1, k - W, k + W]) if (q >= 0 && q < pfDist.length && pfDist[q] < PF_INF) return true;
+  const k = pfCell(x, y), W = pfW; if (pfDist[k] < PF_INF) return true;
+  for (const q of [k - 1, k + 1, k - W, k + W]) if (q >= 0 && q < pfDist.length && pfDist[q] < PF_INF && !losBlocked(x, y, (q % W + 0.5) * PF_C, (Math.floor(q / W) + 0.5) * PF_C)) return true;   // la vecina vale solo si no hay pared en medio
   return false;
+}
+// Atascos: si un mob lleva unos segundos empujando sin avanzar, su casilla se encarece para todos (la ruta busca otro paso) y él da un rodeo corto hacia un lado
+const pfPen = new Map(); let pfPenT = 0;
+function pfDetour(e, dt, d, sp) {
+  if (e.uT > 0) { e.uT -= dt; return [e.uX, e.uY]; }
+  if (d < 170 || sp < 20 || e.type === 'murcielago' || e.type === 'fantasma' || (e.t.ranged && d < e.t.ranged.far + 40)) { e.uC = 0; return null; }
+  e.uC = (e.uC || 0) + dt; if (e.uC < 1.6) { if (e.uC <= dt * 1.5) { e.uPX = e.x; e.uPY = e.y; } return null; }
+  e.uC = 0; if (Math.hypot(e.x - e.uPX, e.y - e.uPY) > 16) { e.uN = 0; return null; }
+  if (pfW) { if (game.t - pfPenT > 25 || game.t < pfPenT) { pfPen.clear(); pfPenT = game.t; } const k = pfCell(e.x + (P.x - e.x) / d * 24, e.y + (P.y - e.y) / d * 24); pfPen.set(k, Math.min(900, (pfPen.get(k) || 0) + 220)); }
+  e.uN = (e.uN || 0) + 1; const a0 = Math.atan2(P.y - e.y, P.x - e.x), sg = (e.uN & 1 ? 1 : -1) * (e.detS || 1);
+  for (const k of [1.4, -1.4, 2, -2, 2.7, -2.7, 3.14]) { const a = a0 + k * sg, x = e.x + Math.cos(a) * 46, y = e.y + Math.sin(a) * 46; if (losBlocked(e.x, e.y, x, y) || solids.some(o => o.solid && Math.hypot(o.x - x, o.y - y) < o.solid * 0.85 + e.r * 0.7)) continue; e.uX = Math.cos(a); e.uY = Math.sin(a); e.uT = Math.min(1.6, (50 + 30 * e.uN) / sp); e.pfT = 0; e.pfK = -1; return [e.uX, e.uY]; }
+  return null;
 }
 function pfCell(x, y) { return clamp(Math.floor(y / PF_C), 0, pfH - 1) * pfW + clamp(Math.floor(x / PF_C), 0, pfW - 1); }
 // ¿se puede ir en línea recta de (x1,y1) a (x2,y2) sin pasar por casillas tapadas? (ignora el primer tramo: el mob

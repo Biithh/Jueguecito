@@ -48,8 +48,9 @@ def suelo_():   # baldosas grandes pulidas con franja de color por zonas, sender
                 for p in polys(q): p.area > 30 and B(m or bal()).add(prism(p, -6, z, .6), jit(cols[int(round(a/t)+round(b/t)) % len(cols)], .035))
     PAS = [sbox(x+122, a+6, x+278, b-46 if b < 1500 else b-6) if b < 1500 else sbox(x+122, a+46, x+278, b-6) for x in PAS_[:7] for a, b in TR]
     losas(Z.difference(unary_union([BUL, CAF, FLO, CAJ, HOR]+PAS)), 60, ['#d8ccb6', '#cdbfa6'])
-    TI = [['#d9a08c', '#e3b39f'], ['#9dbd9c', '#aecbab'], ['#dcbb7c', '#e6c98f'], ['#93b0c9', '#a6c0d5']]
-    for k, g in enumerate(PAS): c = TI[(k//2+k % 2) % 4]; losas(g.buffer(-8), 39, c); slab(g.difference(g.buffer(-8)), -6, .6, mix(c[0], '#3a2c24', .35), bal(), .4)   # alfombra de baldosa de color en cada pasillo; losas(BUL, 50, ['#c9ae82', '#b99b6c']); losas(HOR, 30, ['#e8dcc6', '#b8452f']); losas(CAJ, 60, ['#aebac4', '#a0adb8']); losas(FLO, 50, ['#a9c39c', '#9ab68c'])
+    TI = [['#d3ab98', '#dcb9a7'], ['#abbfa4', '#b9cbb1'], ['#d8bd8a', '#e0c99b'], ['#a3b6c4', '#b2c3ce']]
+    for k, g in enumerate(PAS): c = TI[(k//2+k % 2) % 4]; losas(g.buffer(-8), 39, c); slab(g.difference(g.buffer(-8)), -6, .6, mix(c[0], '#3a2c24', .35), bal(), .4)
+    losas(BUL, 50, ['#c9ae82', '#b99b6c']); losas(HOR, 30, ['#e8dcc6', '#b8452f']); losas(CAJ, 60, ['#aebac4', '#a0adb8']); losas(FLO, 50, ['#a9c39c', '#9ab68c'])
     for k in range(46): B(wood()).add(tr(cbox(432, 20, 5, .8), 3010, 431+k*21, -5), pick(['#b9804a', '#a87240', '#c98f58', '#9c683a'], .06))
     V = lambda r, c, z=1: slab(r, -1, z, c, lac(), .3)
     for y in (1412, 1788): V(sbox(-20, y-5, 3220, y+5), '#2f9a5a'); V(sbox(-20, y-11+(22 if y < 1500 else -4), 3220, y-7+(22 if y < 1500 else -4)), '#f0a82a')
@@ -58,8 +59,6 @@ def suelo_():   # baldosas grandes pulidas con franja de color por zonas, sender
         x = PAS_[i]+200
         for y, s, j in ((1352, -1, 0), (1850, 1, 1)): c = ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(i+j) % 4]; V(Point(x, y).buffer(36), c); V(Polygon([(x-15, y+s*-2), (x, y+s*18), (x+15, y+s*-2), (x+5, y+s*-2), (x+5, y-s*16), (x-5, y-s*16), (x-5, y+s*-2)]), '#ffffff', 2)
     for x, y in ((1600, 1600),): [V(Point(x, y).buffer(r).difference(Point(x, y).buffer(r-9)), c) for r, c in ((150, '#2f9a5a'), (132, '#f0a82a'))]; [V(Polygon([pol(x, y, a-.2, 118), pol(x, y, a, 126), pol(x, y, a+.2, 118), pol(x, y, a, 40)]), c, 1.4) for a, c in zip(np.linspace(0, TAU, 13)[:-1], ['#2f9a5a', '#f0a82a', '#e2453a']*4)]; V(Point(x, y).buffer(38), '#2f9a5a', 2); words('AHORRA', x, y, 15, 2, 1, '#ffffff', NEG)
-    for i, x in enumerate(PAS_[:7]):   # luces de techo reflejadas en el pulido
-        for y in (560, 760, 960, 1160, 1980, 2180, 2380, 2600): B(mat('brillo', .3, noise=0, ao=0, emit=.12)).add(tr(cbox(16, 92, .4, .1), x+200, y, .1), '#fffdf4')
 def cartel(txt, x, y, w, c, z=108, s=30): B(lac()).add(tr(cbox(w, 34, 10, 4), x, y, z), c); B(gold()).add(tr(cbox(w-10, 26, 1, .3), x, y, z+9.6), mix(c, '#ffffff', .12)); words(txt, x, y+1, s, z+10.4, 3, '#fffdf4', NEG); [B(metal(), True).add(tr(cyl(1.6, z, 8, .2), x+q*(w/2-14), y), '#8a9098') for q in (-1, 1)]
 def fondo():   # el frente fresco: obradores detrás y mostradores con cristal delante
     B(lac()).add(tr(cbox(3240, 26, 120, 3), 1600, 6), '#c8ccd0'); slab(sbox(0, 18, 3200, 190), 0, 1.4, '#d8d4ca', bal()); wall(0, 0, 3200, 246)
@@ -187,7 +186,8 @@ def cajas_():   # líneas de caja con cinta, pantalla y separadores; en medio, l
     B(lac(), True).add(tr(cbox(230, 60, 42, 6), 2020, 2990), '#2f9a5a'); B(lac()).add(tr(cbox(238, 68, 5, 2), 2020, 2990, 42), '#f4f6f4'); words('INFORMACIÓN', 2020, 3008, 21, 47, 1, '#2f9a5a', NEG); solcaja(2020, 2990, 230, 60); B(lac()).add(tr(cbox(26, 6, 18, 1), 1960, 2982, 47), '#20262c'); pot(2100, 2984, 10, ['#ffd84a', '#fff'], 47)
 def detalles():   # charco con cartel amarillo, cajas a medio colocar, palé, globos caídos, escalera
     for x, y in ((890, 700), (2210, 2480)): q = irreg(Point(x, y).buffer(34), -9, 12, int(x), 18); slab(q, -1, .8, '#bfe0ee', mat('charco', .02, noise=0, coat=1, ao=0), .2); B(plas()).add(tr(tr(cbox(22, 4, 34, 1), tilt=('X', .35)), x+40, y-10), '#ffd21f'); B(plas()).add(tr(tr(cbox(22, 4, 34, 1), tilt=('X', -.35)), x+40, y+12), '#ffd21f'); words('!', x+40, y-2, 20, 32, .6, '#20242a', NEG); sol(x+40, y, 13)
-    for x, y in ((560, 1130), (1550, 2060), (1890, 1000), (2550, 700), (1220, 2560)):
+    # palés pegados a la estantería: el carril de los carros queda libre
+    for x, y in ((521, 1130), (1511, 2060), (1841, 1000), (2501, 700), (1181, 2560)):
         B(wood()).add(tr(cbox(78, 62, 9, 1), x-50, y), '#a9753f'); [B(cloth()).add(tr(cbox(24, 26, RNG.uniform(16, 22), 1), x-74+a*25, y-14+b*28, 9+c*20, rot=RNG.uniform(-.07, .07)), pick(['#c99a62', '#b8864e', '#d8ae78'])) for a in range(3) for b in range(2) for c in range(2) if c == 0 or RNG.random() < .55]; solcaja(x-50, y, 78, 62)
     for x, y in ((1240, 860), (2860-300, 2200)): [B(metal(), True).add(tube([(x+s*13, y-26, 0), (x+s*9, y, 78)], 2, 6), '#e8b030') for s in (-1, 1)]; [B(metal(), True).add(tube([(x+s*13, y+26, 0), (x+s*9, y, 78)], 2, 6), '#8a9098') for s in (-1, 1)]; [B(metal()).add(tr(cbox(24-k*1.6, 7, 2, .5), x, y-24+k*5, 6+k*15), '#c8ced4') for k in range(5)]; sol(x, y, 20)
 # ---------------------------------------------------------------- piezas

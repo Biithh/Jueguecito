@@ -117,6 +117,20 @@ def sur():   # franja sur: tiendas bajas, aparcabicis, y cierre del mapa
     for x0, cols in ((200, 'a'), (2220, 'b')):
         patio(x0, 2880, x0+780, 3120, GR); K = [('#7a4a5a', '#ff4fa0', 'FLORES'), ('#4a6a7a', '#3fe0ff', 'CÓMICS'), ('#7a6a3a', '#ffb43c', 'DULCES')] if cols == 'a' else [('#4a5a8a', '#8f6bff', 'CINE'), ('#5a7a5a', '#59ff9c', 'TÉ'), ('#8a4a3a', '#ff5a4a', 'JUGUETES')]
         for i, (c, f, n) in enumerate(K): a = x0+12+i*256; edif(a, 2892, a+244, 3108, 86, c, franja=f, toldos='n:'+['c9483b', '2f7a8a', 'c98a2e'][i], cosas=[(cartel, .5, .72, n, f, 25, 0, 4), [(claraboya, .3, .26, 70, 44), (terraza, .3, .3), (huerto, .3, .28, 80, 60)][i], (aire, .82, .24)])
+def plaza_musica():   # plaza de conciertos al sur: pista de luces y escenario con batería, teclado y altavoces
+    x, y = 1600, 2850; slab(circle(x, y, 142, 90), -3, 5, '#2a2c3e', metal(), 2); B(glow(4), True).add(tr(torus(140, 2.4, 90, 8), x, y, 5), '#ff4fa0'); q = circle(x, y, 132, 80)
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            b = sbox(x+i*26-12, y+j*26-12, x+i*26+12, y+j*26+12); q.contains(b) and slab(b, 4, 7, mix(NEO[(i*2+j*3) % 6], '#1a1c2c', .45), glow(1.1), .8)
+    L_(x, y, 260, '255,110,200', .08); X, Y = 1600, 3085; B(wood()).add(tr(cbox(340, 130, 30, 4), X, Y), '#5a3a4a'); [B(wood()).add(tr(cbox(328, 11, 3, .8), X, Y-54+k*12, 29.5), pick(['#8a5a52', '#7a4e48', '#96655a'])) for k in range(10)]; solcaja(X, Y, 340, 130); [B(glow(5)).add(tr(cbox(332, 4, 5, 1), X, Y-66, 18), '#3fe0ff')]
+    grupo(lambda: (B(gloss(), True).add(tr(cyl(20, 26, 30, 2), 0, 0), '#e0302e'), B(cloth(), True).add(tr(cyl(17, 1.4, 30, .4), 0, 0, 26), '#f6f2ea'), [(B(gloss(), True).add(tr(cyl(11, 16, 24, 2), a, b, 12), '#e0302e'), B(cloth(), True).add(tr(cyl(9.4, 1.2, 24, .3), a, b, 28), '#f6f2ea')) for a, b in ((-30, -6), (30, -6), (-14, -26), (14, -26))], [B(gold(), True).add(tr(cyl(14, 1.4, 28, .5), a, b, 38), '#f2c040') for a, b in ((-42, 16), (42, 16), (-38, -30), (38, -30))], B(cloth(), True).add(tr(cyl(11, 20, 20, 3), 0, 34), '#20222c')), X, Y+8, 32)
+    grupo(lambda: (B(metal()).add(tr(cbox(92, 26, 8, 3), 0, 0, 26), '#1c1e2c'), B(gloss()).add(tr(cbox(84, 13, 2, .4), 0, -5, 34), '#f6f2ea'), [B(gloss()).add(tr(cbox(3, 8, 2, .4), -37+k*6, -2, 36), '#14161f') for k in range(13) if k % 7 not in (2, 6)], [B(glow(5), True).add(tr(ball(1.8, 8), -36+k*9, 8, 35), NEO[k % 6]) for k in range(9)]), X-108, Y-14, 32, .18)
+    grupo(lambda: (B(gloss()).add(prism(star(0, 0, 27, 15, 5), 18, 24, 2), '#ffb43c'), B(wood()).add(tr(cbox(7, 66, 4, 1), 0, -48, 20), '#6a4028'), B(wood()).add(tr(cbox(12, 16, 4, 1), 0, -86, 20), '#2a1a14'), [B(metal(), True).add(tube([(a, -82, 25), (a, 10, 25)], .5, 4), '#e8ecf6') for a in (-2, 0, 2)]), X+106, Y+14, 32, .7)
+    for s in (-1, 1):
+        px = X+s*196; B(metal()).add(tr(cbox(46, 66, 92, 4), px, Y), '#1c1e2c'); [B(cloth(), True).add(tr(cyl(13, 2, 28, .6), px, Y+k*26, 92), '#3a3e52') for k in (-.62, .62)]; [B(glow(3), True).add(tr(torus(14, 1.2, 30, 6), px, Y+k*26, 94), '#ff4fa0') for k in (-.62, .62)]; solcaja(px, Y, 46, 66); L_(px, Y-60, 120, '255,90,170', .08)
+        B(metal(), True).add(tube([(X+s*172, Y-74, 0), (X+s*172, Y-74, 128)], 4, 10), '#8f9bab'); sol(X+s*172, Y-74, 7); banco(x+s*196, y, s*math.pi/2); alcorque(x+s*188, y-128, 44, 'c', 3+s); alcorque(x+s*188, y+116, 40, 'c', 5+s)
+    B(metal(), True).add(tube([(X-172, Y-74, 128), (X+172, Y-74, 128)], 4, 10), '#8f9bab')
+    for k in range(6): px = X-140+k*56; B(metal(), True).add(tr(cyl(8, 14, 18, 2), px, Y-74, 118), '#2a2c3a'); B(glow(6), True).add(tr(ball(5, 12), px, Y-66, 126), NEO[k]); lamp(px, Y-50, 100, NEO[k], 5, 10)
 def metro_():   # bocas de metro con escalera iluminada
     for x in (500, 2700):
         y = 1600; slab(rrect(x-150, y-92, x+150, y+112, 26), -12, -1, '#4a4e62', stone(), 1); curb(rrect(x-150, y-92, x+150, y+112, 26), 10, -10, 8, ['#9096ac', '#a0a6bc'], L=40, b=2); ashlar(rrect(x-138, y-80, x+138, y+100, 20), 28, 28, 28, -2, 4, ['#7a7f96', '#70758c', '#858aa2'], gap=1.6, b=.8)
@@ -157,4 +171,4 @@ def piezas(out):
     def gato(): c = '#f0a04a'; e = g.elip; e(0, 0, 8, 13, 7.4, 7, c, m=cloth()); e(14, 0, 12, 7, 6.6, 6, c, m=cloth()); [e(13, s*4.6, 17, 2.4, 2.2, 3, c, m=cloth()) for s in (-1, 1)]; e(3, 0, 13.4, 6, 4, 2, '#fff4e0', m=cloth()); B(cloth(), True).add(tube(cur([(-11, 0, 9), (-20, 4, 11), (-27, -2, 14)]), 2.2, 8, 1.6), c)
     grupo(gato, 65, 370, 0, 0, 1.8); shoot(out, 0, 0, 1040, 430, 1.4, 40, alpha=True)
 DATA['senal'] = []; DATA['pant'] = []; DATA['peat'] = []
-if __name__ == '__main__': correr('shibuya', [calles, paseo, aceras, via, bloque_no, bloque_ne, bloque_so, bloque_se, centrales, sur, metro_, calle_viva], {'piezas': piezas})
+if __name__ == '__main__': correr('shibuya', [calles, paseo, aceras, via, bloque_no, bloque_ne, bloque_so, bloque_se, centrales, sur, plaza_musica, metro_, calle_viva], {'piezas': piezas})
