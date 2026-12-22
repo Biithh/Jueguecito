@@ -2288,9 +2288,7 @@ function render() {
       ctx.restore();
       continue;
     }
-    ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r + 5); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
-    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.stroke();
+    foShot(b, x, y);   // 136-mobs.js
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerUnder(cx, cy));
   // brotes del Jardinero corriendo por el suelo (63-jardinero.js)

@@ -144,8 +144,8 @@ function bestiaryAdd(e) {
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
 function bestiaryIcon(k) {   // dibujito del enemigo o del jefe
-  const cv = document.createElement('canvas'); cv.width = cv.height = 72; const g = cv.getContext('2d');
-  try { withCtx(g, () => { const boss = k.startsWith('jefe:'), type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 26 : Math.min(24, T.r * 1.2), hp: 1, maxHp: 1, wob: 0, seed: 1, look: 0.4, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0 };
+  const cv = document.createElement('canvas'); cv.width = cv.height = 144; const g = cv.getContext('2d'); g.scale(2, 2);
+  try { withCtx(g, () => { const boss = k.startsWith('jefe:'), type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 33 / ({ dragon: 2.15, gusano: 1.9, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.4, torre: 1.45, bestia: 1.75 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: 0.4, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0 };
     if (boss) drawBoss(e, 36, 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { g.fillStyle = '#64748b'; g.beginPath(); g.arc(36, 36, 20, 0, TAU); g.fill(); }
   return cv.toDataURL();
 }

@@ -644,14 +644,8 @@ function drawNewMapFloor(cx, cy) {
   }
   if (curBiome === 'ooo') drawOooDecor(cx, cy, 0);
   if (curBiome === 'ooo') {   // franjas de cada reino, fundidas entre sí
-    const COL = { hielo: ['#e0f2fe', '#bae6fd'], dulce: ['#fbcfe8', '#f9a8d4'], prado: ['#86d67a', '#5fae52'], tumba: ['#3b2f52', '#241b36'], fuego: ['#7c2d12', '#b91c1c'] };
-    for (const [k, a, b] of OOO_Z) { if (b < cy || a > cy + VH) continue; const g2 = ctx.createLinearGradient(0, a, 0, b); g2.addColorStop(0, COL[k][0]); g2.addColorStop(1, COL[k][1]); ctx.fillStyle = g2; ctx.fillRect(cx, a, VW, b - a); }
-    for (let i = 1; i < OOO_Z.length; i++) { const y = OOO_Z[i][1], A = COL[OOO_Z[i - 1][0]][1], g2 = ctx.createLinearGradient(0, y - 10, 0, y + 90); g2.addColorStop(0, A); g2.addColorStop(1, A + '00'); ctx.fillStyle = g2; ctx.fillRect(cx, y - 10, VW, 100); ctx.fillStyle = A; for (let x2 = Math.floor(cx / 120) * 120; x2 < cx + VW + 120; x2 += 120) { ctx.beginPath(); ctx.arc(x2, y, 70, 0, Math.PI); ctx.fill(); } }
-    // camino amarillo que cruza todos los reinos, río de lava y nubes de algodón rosa
-    ctx.strokeStyle = 'rgba(253,224,71,.55)'; ctx.lineWidth = 60; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(1600, 460); ctx.bezierCurveTo(1300, 700, 1900, 1200, 1600, 1500); ctx.bezierCurveTo(1300, 1800, 1000, 1900, 1100, 2300); ctx.bezierCurveTo(1200, 2600, 1500, 2600, 1600, 2800); ctx.stroke();
+    // el suelo de cada reino y el camino amarillo están en 138-suelos2.js (SU.ooo); aquí, solo el río de lava
     ctx.strokeStyle = '#f97316'; ctx.lineWidth = 50; ctx.beginPath(); for (let x2 = cx - 60; x2 < cx + VW + 60; x2 += 60) ctx.lineTo(x2, 3040 + Math.sin(x2 * 0.006 + game.t * 0.6) * 40); ctx.stroke(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 16; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 26; i++) { const x2 = (i * 547) % 3200, y2 = 680 + (i * 211) % 600; if (x2 < cx - 80 || x2 > cx + VW + 80 || y2 < cy - 60 || y2 > cy + VH + 60) continue; for (const [dx, r] of [[-24, 22], [0, 30], [26, 22]]) { ctx.beginPath(); ctx.arc(x2 + dx, y2, r, 0, TAU); ctx.fill(); } }
-    ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 60; i++) { const x2 = (i * 389) % 3200, y2 = (i * 173) % 620; if (x2 < cx || x2 > cx + VW || y2 < cy || y2 > cy + VH) continue; ctx.beginPath(); ctx.arc(x2, y2, 3 + (i % 3), 0, TAU); ctx.fill(); }
   }
   if (curBiome === 'ooo') drawOooDecor(cx, cy, 1);
   if (curBiome === 'sanctum') {   // campos de colores en pétalos alrededor del palacio, como desde el aire
@@ -808,9 +802,7 @@ function drawMapFloor(cx, cy) {
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.save(); ctx.translate(16 + tilt * 40, 24); hull(); ctx.fill(); ctx.restore();
     hull(); ctx.fillStyle = '#3f2a14'; ctx.fill(); ctx.lineWidth = 30; ctx.strokeStyle = '#5b3a1a'; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = '#2a1a0c'; ctx.stroke();
     ctx.save(); hull(); ctx.clip();
-    ctx.fillStyle = '#86603a'; ctx.fillRect(-A2 - 40, -B2 - 220, A2 * 2 + 80, B2 * 2 + 240);
-    ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let x = -A2; x < A2; x += 34) ctx.fillRect(x, -B2 - 220, 2, B2 * 2 + 240);   // tablones a lo largo
-    for (let x = -A2, c2 = 0; x < A2; x += 34, c2++) for (let y = -B2 - 220 + (c2 % 3) * 110; y < B2; y += 330) ctx.fillRect(x, y, 34, 2);
+    ctx.fillStyle = suDeck(); ctx.fillRect(-A2 - 40, -B2 - 220, A2 * 2 + 80, B2 * 2 + 240);   // tablones con veta (138-suelos2.js)
     ctx.fillStyle = 'rgba(147,197,253,.12)'; for (let k = 0; k < 30; k++) { const px = ((k * 137) % (A2 * 2)) - A2, py = ((k * 211) % (B2 * 2)) - B2; ctx.beginPath(); ctx.ellipse(px, py, 8, 26, 0, 0, TAU); ctx.fill(); }   // charcos
     // luz y sombra según la inclinación; el agua se acumula en el lado bajo
     if (Math.abs(tilt) > 0.02) {

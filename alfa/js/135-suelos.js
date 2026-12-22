@@ -5,11 +5,12 @@
 // suFloor(cx, cy) lo llama drawGround. suWall(w, x, y): tejados y estanterías pre-dibujados (drawMapWalls). Prefijo: su
 const SU = {}, SU_CK = 512, SU_CACHE = new Map(), SU_WC = new Map(); let suKey = null, suIsl = null;
 const SU_INDOOR = new Set(['super', 'laberinto', 'nave', 'estrella', 'hogwarts', 'agencia', 'cristal', 'shibuya', 'cementerio', 'ciudad']);   // aquí no entran los rayos de sol (drawAtmosphere): interiores o de noche
+const SU_M = 4;   // los trozos se solapan 4 px: sin costuras con la cámara en posiciones no enteras
 function suFloor(cx, cy) {
   const paint = SU[curBiome]; if (!paint) return false;
-  const K = OPT.fx === 'bajo' ? 0.6 : 1, key = curBiome + K; if (suKey !== key || suIsl !== NAMEK_ISL) { SU_CACHE.clear(); suKey = key; suIsl = NAMEK_ISL; }
+  const K = OPT.fx === 'bajo' ? 0.625 : 1, key = curBiome + K; if (suKey !== key || suIsl !== NAMEK_ISL) { SU_CACHE.clear(); suKey = key; suIsl = NAMEK_ISL; }
   const i0 = Math.max(0, Math.floor(cx / SU_CK)), j0 = Math.max(0, Math.floor(cy / SU_CK)), i1 = Math.min(Math.ceil(WORLD.w / SU_CK) - 1, Math.floor((cx + VW) / SU_CK)), j1 = Math.min(Math.ceil(WORLD.h / SU_CK) - 1, Math.floor((cy + VH) / SU_CK));
-  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) ctx.drawImage(suChunk(i, j, K, paint), i * SU_CK - cx, j * SU_CK - cy, SU_CK + 0.6, SU_CK + 0.6);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) ctx.drawImage(suChunk(i, j, K, paint), i * SU_CK - SU_M - cx, j * SU_CK - SU_M - cy, SU_CK + SU_M * 2, SU_CK + SU_M * 2);
   { const ex = WORLD.w - cx, ey = WORLD.h - cy; ctx.fillStyle = '#07090c'; if (ex < VW) ctx.fillRect(ex, 0, VW - ex, VH); if (ey < VH) ctx.fillRect(0, ey, VW, VH - ey); }   // fuera del mapa
   if (SU_CACHE.size < 60) suAhead(cx, cy, i0, j0, i1, j1, K, paint);
   return true;
@@ -17,7 +18,7 @@ function suFloor(cx, cy) {
 function suChunk(i, j, K, paint) {
   const k = i + ',' + j; let c = SU_CACHE.get(k); if (c) return c;
   if (SU_CACHE.size > 70) SU_CACHE.delete(SU_CACHE.keys().next().value);
-  c = document.createElement('canvas'); c.width = c.height = Math.ceil(SU_CK * K); const g = c.getContext('2d'); g.scale(K, K); g.translate(-i * SU_CK, -j * SU_CK); paint(g, { x0: i * SU_CK, y0: j * SU_CK, x1: (i + 1) * SU_CK, y1: (j + 1) * SU_CK }); SU_CACHE.set(k, c); return c;
+  c = document.createElement('canvas'); c.width = c.height = (SU_CK + SU_M * 2) * K; const g = c.getContext('2d'); g.scale(K, K); g.translate(SU_M - i * SU_CK, SU_M - j * SU_CK); paint(g, { x0: i * SU_CK - SU_M, y0: j * SU_CK - SU_M, x1: (i + 1) * SU_CK + SU_M, y1: (j + 1) * SU_CK + SU_M }); SU_CACHE.set(k, c); return c;
 }
 let suT = 0;
 function suAhead(cx, cy, i0, j0, i1, j1, K, paint) {   // prepara de uno en uno los trozos del borde, para que no se note al llegar

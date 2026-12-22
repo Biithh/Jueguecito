@@ -2193,17 +2193,17 @@ function drawEnemy(e, cx, cy) {
   drawEnemyRaw(e, cx, cy);
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;
   const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;
-  volume(x, y, e.r * 0.98, false);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = e.flash > 0 ? '#ffffff' : '#fb7185'; ctx.globalAlpha = e.flash > 0 ? 0.9 : 0.35; ctx.lineWidth = e.flash > 0 ? 3 : 1.6; ctx.beginPath(); ctx.arc(x, y, e.r * 0.98, 0.25, 1.75); ctx.stroke(); ctx.restore();   // luz de contorno rojiza (enemigo); blanca al recibir un golpe
+  const fo = !!FO[foKey(e)]; if (!fo) volume(x, y, e.r * 0.98, false);
+  if (!fo) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = e.flash > 0 ? '#ffffff' : '#fb7185'; ctx.globalAlpha = e.flash > 0 ? 0.9 : 0.35; ctx.lineWidth = e.flash > 0 ? 3 : 1.6; ctx.beginPath(); ctx.arc(x, y, e.r * 0.98, 0.25, 1.75); ctx.stroke(); ctx.restore(); }   // luz de contorno rojiza (enemigo); blanca al recibir un golpe
   const r = e.r, ty = e.type;
   if (e.haste > 0) { ctx.strokeStyle = 'rgba(244,114,182,.7)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - r - 4 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.lineTo(x - r - 12 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.stroke(); } }
-  if (e.skeleton) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
-  if (ty === 'blindado') { hrect(x - r * 0.7, y - r * 0.2, r * 1.4, r * 0.4, '#0f172a', null, 0, 2); ctx.fillStyle = '#f87171'; ctx.fillRect(x - r * 0.5, y - r * 0.08, r, r * 0.16);
+  if (e.skeleton && !fo) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
+  if (ty === 'blindado') { if (!fo) { hrect(x - r * 0.7, y - r * 0.2, r * 1.4, r * 0.4, '#0f172a', null, 0, 2); ctx.fillStyle = '#f87171'; ctx.fillRect(x - r * 0.5, y - r * 0.08, r, r * 0.16); }
     if (e.guard > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(148,163,184,.25)'; circle(x, y, r + 9); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.setLineDash([10, 5]); ctx.lineDashOffset = game.t * 30; circle(x, y, r + 9); ctx.stroke(); ctx.setLineDash([]); } }
-  else if (ty === 'saltador') { for (const s2 of [-1, 1]) { hell(x - r * 0.5, y + s2 * r * 0.9, r * 0.55, r * 0.25, s2 * 0.5, '#15803d', '#052e16', 1.5); hcirc(x + r * 0.45, y + s2 * r * 0.4, r * 0.28, '#fef9c3', '#052e16', 1); hcirc(x + r * 0.5, y + s2 * r * 0.4, r * 0.12, '#111'); } }
-  else if (ty === 'nigromante') { hpoly([[x - r, y + r * 0.7], [x, y - r * 1.35], [x + r, y + r * 0.7]], 'rgba(46,16,101,.9)', '#a78bfa', 1.5); for (const s2 of [-1, 1]) hcirc(x + s2 * r * 0.3, y, 2.5, '#a3e635'); if (e.cast > 0) { ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; circle(x, y, r + 6 + (0.5 - e.cast) * 40); ctx.stroke(); } }
-  else if (ty === 'mortero') { hcirc(x, y, r * 0.6, '#1c1917', '#57534e', 2.5); hcirc(x, y, r * 0.3, e.sT < 0.5 ? '#f97316' : '#000'); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; hrect(x + Math.cos(a) * r - 3, y + Math.sin(a) * r - 3, 6, 6, '#57534e'); } }
-  else if (ty === 'tambor') { hcirc(x, y, r * 0.75, '#fce7f3', '#831843', 2.5); const b = e.beat > 0 ? e.beat / 0.3 : 0; hcirc(x, y, r * 0.3 + b * 4, '#db2777'); if (b > 0) { ctx.strokeStyle = `rgba(244,114,182,${b})`; ctx.lineWidth = 3; circle(x, y, r + (1 - b) * 200); ctx.stroke(); } }
+  else if (ty === 'saltador' && !fo) { for (const s2 of [-1, 1]) { hell(x - r * 0.5, y + s2 * r * 0.9, r * 0.55, r * 0.25, s2 * 0.5, '#15803d', '#052e16', 1.5); hcirc(x + r * 0.45, y + s2 * r * 0.4, r * 0.28, '#fef9c3', '#052e16', 1); hcirc(x + r * 0.5, y + s2 * r * 0.4, r * 0.12, '#111'); } }
+  else if (ty === 'nigromante') { if (e.cast > 0) { ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; circle(x, y, r + 6 + (0.5 - e.cast) * 40); ctx.stroke(); } }
+  else if (ty === 'mortero' && !fo) { hcirc(x, y, r * 0.6, '#1c1917', '#57534e', 2.5); hcirc(x, y, r * 0.3, e.sT < 0.5 ? '#f97316' : '#000'); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; hrect(x + Math.cos(a) * r - 3, y + Math.sin(a) * r - 3, 6, 6, '#57534e'); } }
+  else if (ty === 'tambor') { const b = e.beat > 0 ? e.beat / 0.3 : 0; if (b > 0) { ctx.strokeStyle = `rgba(244,114,182,${b})`; ctx.lineWidth = 3; circle(x, y, r + (1 - b) * 200); ctx.stroke(); } }
 }
 function drawEnemyRaw(e, cx, cy) {
   const x = e.x - cx, y = e.y - cy;
@@ -2220,7 +2220,7 @@ function drawEnemyRaw(e, cx, cy) {
     if (e.stun > 0 && !(e.frozen > 0)) drawStars(x, y - r - 8);
     return;
   }
-  if (e.type !== 'fantasma' && e.type !== 'jefe') { ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.arc(x, y, r + 2.4, 0, TAU); ctx.fill(); }   // halo oscuro: separa al enemigo del suelo
+  if (e.type !== 'fantasma' && e.type !== 'jefe' && !FO[e.type]) { ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.arc(x, y, r + 2.4, 0, TAU); ctx.fill(); }   // halo oscuro: separa al enemigo del suelo
   if (e.type === 'jefe') {
     drawBoss(e, x, y, e.flash > 0 ? '#ffffff' : e.t.color);
     if (e.stun > 0) drawStars(x, y - e.r - 8);
@@ -2238,8 +2238,10 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.dot) { ctx.globalAlpha *= 0.4 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.globalAlpha = e.type === 'fantasma' ? (e.ghostly ? 0.22 : 0.9) : 1; }
   if (e.type === 'escupidor' && e.shootT < 0.35 && !(e.stun > 0)) { ctx.fillStyle = 'rgba(190,242,100,.35)'; circle(x, y, r + 9); ctx.fill(); }
   if (e.type === 'kamikaze' && e.fuse !== undefined && Math.floor(e.fuse * 20) % 2) { ctx.fillStyle = 'rgba(239,68,68,.5)'; circle(x, y, r + 10); ctx.fill(); }
+  if (e.golden) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.fillStyle = '#facc15'; circle(x, y, r * 1.35); ctx.fill(); ctx.restore(); }
+  const fo = foeDraw(e, x, y, ang);   // dibujo nuevo (136-mobs.js); lo de abajo queda para los tipos que no lo tengan
   // alas y patas animadas
-  if (e.type === 'murcielago') {
+  if (fo) { /* ya está */ } else if (e.type === 'murcielago') {
     const flap = Math.sin(e.wob * 3);
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
     ctx.fillStyle = e.flash > 0 ? '#fff' : '#4c1d95'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 1.5;
@@ -2259,18 +2261,18 @@ function drawEnemyRaw(e, cx, cy) {
     ctx.restore();
   }
   // cuerpo (sprite con volumen) con un poco de rebote al andar
+  if (!fo) {
   const squash = e.type === 'babosa' || e.type === 'babosita' ? 0.1 : 0.04;
   ctx.save(); ctx.translate(x, y);
   if (e.type !== 'fantasma') ctx.rotate(ang);
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
   const sp = enemySprite(e.type, r, e.flash > 0);
-  if (e.golden) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.fillStyle = '#facc15'; circle(0, 0, r); ctx.fill(); ctx.restore(); }
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
-  ctx.restore();
+  ctx.restore(); }
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; circle(x, y, r + 3); ctx.stroke(); }
-  if (e.griever) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
-  if (e.raptor) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
-  if (e.lion) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
+  if (e.griever && !fo) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
+  if (e.raptor && !fo) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
+  if (e.lion && !fo) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
   if (e.frameT > 0) pjFramed(e, x, y, r);   // congelado dentro de un fotograma (39-proyector.js)
   else if (e.frames) pjPips(e, x, y, r);
 
@@ -2288,7 +2290,7 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);   // cubo de hielo: se forma, se agrieta y estalla
   // ojos
   const style = EYES[e.type] || 'normal';
-  if (e.flash <= 0 && style !== 'none') {
+  if (!fo && e.flash <= 0 && style !== 'none') {
     const cs = Math.cos(ang), sn = Math.sin(ang), px = -sn, py = cs;
     if (style === 'glow') {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = e.type === 'golem' ? '#fb923c' : '#fde047';
@@ -2330,6 +2332,7 @@ function drawStars(x, y) {
 }
 function drawBoss(e, x, y, fill) {
   drawBossPhaseFx(e, x, y);
+  if (boDraw(e, x, y)) return;   // dibujo nuevo (137-jefes.js)
   if (NEW_BOSS_DRAW[e.kind]) { NEW_BOSS_DRAW[e.kind](e, x, y); return; }
   if (e.kind && e.kind !== 'guardian') { drawBossKind(e, x, y); return; }
   const t = game.t, phase2 = e.hp < e.maxHp * 0.5;
