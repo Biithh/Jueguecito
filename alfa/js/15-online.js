@@ -599,7 +599,7 @@ function guestPredict(dt) {
   if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
   if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
   const len = Math.hypot(mx, my); if (len) { mx /= len; my /= len; }
-  me.moving = len > 0;
+  me.moving = len > 0; me._mdx = mx; me._mdy = my;
   const sp = moveSpeed();
   me.x = clamp(me.x + mx * sp * dt, me.r, WORLD.w - me.r); me.y = clamp(me.y + my * sp * dt, me.r, WORLD.h - me.r);
   if (game.arena) keepInArena(me, game.arena);

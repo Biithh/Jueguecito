@@ -344,10 +344,8 @@ function drawLobby(cx, cy) {
   { const S = LOBBY.perks, x = S.x - cx, y = S.y - cy;   // banco de mejoras: una mesa con cartas brillantes
     cdBanco(x, y);
     cdLabel(x, y - 78, S.name, S.col, 'Prueba las mejoras'); }
-  // aviso "E" junto a la zona más cercana
+  // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)
   if (me && !lobbyAnim && !lobbyPanel) {
-    const st = stationNear(me);
-    if (st) { const S = LOBBY[st]; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `E: ${S.e}`; ctx.strokeText(tx, me.x - cx, me.y - cy - 34); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, me.x - cx, me.y - cy - 34); }
     if (state === 'netguest' && d2(me.x, me.y, LOBBY.start.x, LOBBY.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }
   }
 }

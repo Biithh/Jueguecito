@@ -761,12 +761,10 @@ function mapEvents(dt) {
 function drawMapFloor(cx, cy) {
   if (curBiome === 'tren') {
     ctx.save(); ctx.translate(-cx, -cy);
-    const SPD = 1800, off = (game.t * SPD) % 3200;
+    const SPD = 1800, off = (game.t * SPD) % 1600;
     // paisaje que pasa hacia abajo a toda velocidad (se ve por las ventanas)
-    ctx.fillStyle = '#4d7c34'; ctx.fillRect(cx, cy, VW, VH);
-    for (let k = 0; k < 70; k++) { const x = (k * 977) % 3200, y = (k * 613 + off) % 3200; if (x < cx - 80 || x > cx + VW + 80) continue; for (const yy of [y - 3200, y, y + 3200]) { if (yy < cy - 120 || yy > cy + VH + 120) continue; if (k % 5 === 0) { ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(x, yy, 30 + (k % 3) * 10, 0, TAU); ctx.fill(); ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(x - 6, yy - 6, 20, 0, TAU); ctx.fill(); } else { ctx.fillStyle = k % 3 ? 'rgba(30,60,20,.45)' : 'rgba(150,180,80,.35)'; ctx.fillRect(x, yy, 12 + (k % 4) * 8, 80 + (k % 3) * 50); } } }
-    const so = (game.t * SPD) % 50;
-    for (const [xa, xb] of [[TRAIN.x0 - 110, TRAIN.x1 + 110], [TRAIN.x1 + 250, TRAIN.x1 + 460]]) { ctx.fillStyle = '#6b6259'; ctx.fillRect(xa, cy, xb - xa, VH); ctx.fillStyle = '#4a3a2a'; for (let y = Math.floor(cy / 50) * 50 - 50 + so; y < cy + VH; y += 50) ctx.fillRect(xa + 10, y, xb - xa - 20, 12); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(xa + 40, cy, 4, VH); ctx.fillRect(xb - 44, cy, 4, VH); }
+    trLand(cx, cy, off); const so = (game.t * SPD) % 200;   // campos y vías: 141-suelos3.js
+    for (const [xa, xb] of [[TRAIN.x0 - 110, TRAIN.x1 + 110], [TRAIN.x1 + 250, TRAIN.x1 + 460]]) trTrack(xa, xb, cy, so);
     const x0 = TRAIN.x0, x1 = TRAIN.x1, Wd = x1 - x0, cx2 = (x0 + x1) / 2, top = TRAIN.y0 + 120;
     // morro del tren bala (azul) por delante de la cabina
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.moveTo(x0 + 10, top + 8); ctx.quadraticCurveTo(x0 + 30, top - 260, cx2 + 10, top - 330); ctx.quadraticCurveTo(x1 - 10, top - 260, x1 + 10, top + 8); ctx.closePath(); ctx.fill();
@@ -778,11 +776,7 @@ function drawMapFloor(cx, cy) {
     // suelo de cada vagón por dentro
     for (const w of TRAIN_W) {
       const y = Math.max(w.y0, top), h = w.y1 - y; if (y > cy + VH || w.y1 < cy) continue;
-      const floorCol = w.k === 'cafeteria' ? '#57534e' : w.k === 'equipaje' ? '#44403c' : w.k === 'loco' ? '#1e293b' : '#334155';
-      ctx.fillStyle = floorCol; ctx.fillRect(x0, y, Wd, h);
-      if (w.k === 'cafeteria') { ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let ty = y; ty < y + h; ty += 40) for (let tx = x0 + ((ty / 40) % 2) * 40; tx < x1; tx += 80) ctx.fillRect(tx, ty, 40, 40); }   // baldosas
-      else if (w.k !== 'loco' && w.k !== 'equipaje') { ctx.fillStyle = '#1e3a8a'; ctx.fillRect(cx2 - 140, y, 280, h); ctx.fillStyle = 'rgba(147,197,253,.15)'; for (let ty = y + 10; ty < y + h; ty += 30) ctx.fillRect(cx2 - 4, ty, 8, 14); }   // moqueta del pasillo
-      ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(x0, y, Wd, 3);
+      trWagon(w.k, x0, y, Wd, h);
     }
     for (let i = 0; i < TRAIN_W.length - 1; i++) { const y = TRAIN_W[i].y1; if (y > cy + VH || y + TRAIN.gap < cy) continue; ctx.fillStyle = '#111827'; ctx.fillRect(cx2 - 95, y, 190, TRAIN.gap); ctx.fillStyle = '#374151'; for (let k = 0; k < TRAIN.gap; k += 7) ctx.fillRect(cx2 - 95, y + k, 190, 3); }   // pasarela entre vagones
     ctx.restore();

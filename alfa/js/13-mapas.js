@@ -371,7 +371,10 @@ function pushOutSolids(o) {
   }
   for (const s of solids) {
     const dx = o.x - s.x, dy = o.y - s.y, min = s.solid + o.r, dd = dx * dx + dy * dy;
-    if (dd < min * min) { const d = Math.sqrt(dd) || 1; o.x = s.x + dx / d * min; o.y = s.y + dy / d * min; }
+    if (dd < min * min) {
+      const d = Math.sqrt(dd) || 1, ux = dx / d, uy = dy / d, pen = Math.min(4, min - d); o.x = s.x + ux * min; o.y = s.y + uy * min;
+      if (o.c && o.moving && o._mdx !== undefined) { const h = -(ux * o._mdx + uy * o._mdy); if (h > 0.9) { if (o._slT === undefined || Math.abs(game.t - o._slT) > 0.25) o._sl = (-uy * o._mdx + ux * o._mdy) >= 0 ? 1 : -1; o._slT = game.t; const t = o._sl; o.x -= uy * t * pen * 0.9; o.y += ux * t * pen * 0.9; } }   // de frente contra un tronco: resbala por un lado en vez de quedarse clavado
+    }
   }
 }
 function genProps() {
@@ -778,7 +781,11 @@ function drawProp2(kind, v, g, o, rnd, shadow) {
       return true;
     }
     case 'ajisa': {   // árbol de Namek: tronco fino y copa redonda azulada
-      shadow(34, 30, 10, 14); C(o, o, 6, '#5b4636'); C(o, o, 40, '#3b82f6', '#1e3a8a', 2); C(o - 10, o - 10, 22, '#60a5fa'); C(o - 16, o - 16, 8, 'rgba(255,255,255,.35)');
+      shadow(36, 32, 11, 15); C(o, o, 41, '#17386f'); C(o, o, 39, '#2f6fd6');
+      for (let k = 0; k < 9; k++) { const a = k * TAU / 9 + v, r = k % 3 ? 27 : 23; C(o + Math.cos(a) * r, o + Math.sin(a) * r, 12, '#3a7fe6'); }
+      for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + v * 2 + 0.4; C(o - 4 + Math.cos(a) * 14, o - 5 + Math.sin(a) * 14, 10, '#5b9cf3'); }
+      C(o - 7, o - 9, 11, '#86baf9'); g.strokeStyle = 'rgba(14,40,96,.4)'; g.lineWidth = 1.4; for (let k = 0; k < 14; k++) { const a = k * 2.4 + v, r = 9 + (k % 5) * 6; g.beginPath(); g.arc(o + Math.cos(a) * r, o + Math.sin(a) * r, 4.5, a, a + 1.9); g.stroke(); }
+      g.fillStyle = 'rgba(225,242,255,.75)'; for (let k = 0; k < 9; k++) { const a = 3.4 + k * 0.25, r = 16 + (k * 7 % 17); g.beginPath(); g.ellipse(o + Math.cos(a) * r, o + Math.sin(a) * r, 2.4, 1.4, a, 0, TAU); g.fill(); }
       return true;
     }
     case 'nhouse': {   // casa namekiana: cúpula blanca con ventanas redondas
@@ -1323,7 +1330,7 @@ function drawMapWalls(cx, cy) {
 }
 function drawProps(cx, cy) {
   for (const p of props) {
-    if (p.onWall || p.kind === 'cdsol') continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
+    if (p.onWall || p.kind === 'cdsol' || curBiome === 'pantano' && (p.kind === 'puddle' || p.kind === 'lily')) continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
     if (x < -S || y < -S || x > VW + S || y > VH + S) continue;
     if (p.rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.drawImage(sp.cv, -S / 2, -S / 2, S, S); ctx.restore(); }
