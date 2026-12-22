@@ -333,14 +333,8 @@ const LAYOUTS = {
     for (const [x, y] of [[350, 300], [1200, 350], [400, 1250], [1250, 1200]]) { K.put('crater', x, y, { safe: 0, s: rand(1, 1.4) }); K.ring('rubble', x, y, 90, 4, { safe: 0 }); }
   },
 };
-LAYOUTS.base = K => {   // decorado de la base
-  K.safe = 0;
-  for (const [x, y] of [[90, 90], [1510, 90], [90, 1510], [1510, 1510], [90, 800], [2210, 90], [2210, 1510]]) K.put('plant', x, y, { s: 1.3 });
-  for (let x = 160; x < 2160; x += 180) { if (Math.abs(x - 800) < 200) continue; K.put('lamp', x, 70, {}); K.put('lamp', x, 1530, {}); }
-  for (const [x, y] of [[130, 300], [160, 330], [130, 360], [1600, 1450], [1630, 1480]]) K.put('shipcrate', x, y, { s: 0.9 });
-  K.put('cabinet', 520, 430, {}); K.put('cabinet', 546, 430, {}); K.put('cooler', 140, 1300, {});
-  K.put('banner', 640, 160, { v: 0 }); K.put('banner', 960, 160, { v: 1 });
-  K.put('mtable', 330, 1130, { s: 0.9 });
+LAYOUTS.base = K => {   // decorado de la base: el aspecto está en 134-ciudadela.js; aquí solo lo que choca
+  for (const [x, y, r] of cdSolids()) props.push({ kind: 'cdsol', x, y, v: 0, s: r });
   for (const [x, y] of [[1032, 334], [1062, 334], [1032, 364], [1538, 334], [1508, 334], [1538, 364]]) props.push({ kind: 'crate', x: x + AR_DX, y: y + AR_DY, v: 0, s: 1.15, rot: 0 });   // montones de cajas de la arena
 };
 // salas de distintas épocas separadas por paredes con puertas
@@ -441,7 +435,7 @@ function genProps() {
   solids = props.filter(o => o.solid);
   buildSolidGrid();
 }
-const PROP_SOLID = { crate: 12, desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
+const PROP_SOLID = { cdsol: 1, crate: 12, desk: 22, cabinet: 14, cooler: 10, plant: 10, mtable: 34, firepit: 18, obelisk: 22, well: 24, cart: 24, hay: 16, longhouse: 72, saloon: 80, barrel: 11, igloo: 44, hut: 28, castle: 110, swordped: 18, ruin: 16, harvester: 46, wormbones: 0, tent: 26, tower: 38, crookhouse: 58, scarecrow: 8, pipe: 26, qblock: 17, brick: 17, mushhouse: 44, flagpole: 8,
   console: 15, egg: 12, cryo: 22, shipcrate: 21, fighter: 40, turret: 26, cubetree: 14, cubestone: 32, mast: 24, cannon: 16, helm: 16, coal: 22, bookshelf: 20, ltable: 22, acunit: 26, container: 40, chimney: 14, tseat: 18, counter: 22, ctable: 22, luggage: 18, cabdesk: 30, candytree: 12, ajisa: 14, nhouse: 46, column: 22, scar: 28, slamp: 6 };
 const BIG_S = { desk: 96, cabinet: 64, cooler: 64, plant: 64, mtable: 128, firepit: 96, fence: 96, obelisk: 96, well: 96, cart: 96, hay: 64, longhouse: 224, saloon: 224, barrel: 64, crater: 128, igloo: 128, hut: 96, goo: 96, stripe: 160, castle: 288, cobble: 64, swordped: 128, ruin: 96, bigmush: 64, harvester: 128, wormbones: 192, spice: 64, tent: 96, tower: 128, pumpkin: 64, crookhouse: 160, spiralhill: 400, scarecrow: 64,
   pipe: 96, qblock: 64, brick: 64, hill: 192, mushhouse: 128, flagpole: 160, console: 64, egg: 64, cryo: 96, shipcrate: 64, pipes: 96, fighter: 128, turret: 96, vent: 64,
@@ -1347,7 +1341,7 @@ function drawMapWalls(cx, cy) {
 }
 function drawProps(cx, cy) {
   for (const p of props) {
-    if (p.onWall) continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
+    if (p.onWall || p.kind === 'cdsol') continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
     if (x < -S || y < -S || x > VW + S || y > VH + S) continue;
     if (p.rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.drawImage(sp.cv, -S / 2, -S / 2, S, S); ctx.restore(); }

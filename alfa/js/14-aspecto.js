@@ -2131,12 +2131,14 @@ function render() {
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
   else {
+  if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (134-ciudadela.js)
+  else {
   drawGround(cx, cy);
   drawMapFloor(cx, cy);
   drawNewMapFloor(cx, cy);
   drawBiomeDecor(cx, cy);
   drawAmbientGround(cx, cy);
-  if (curBiome === 'base') { lbFloor(cx, cy); drawLobbyFloor(cx, cy); }
+  }
   drawProps(cx, cy);
   }
   if (curBiome === 'laberinto') drawBackroomsLights(cx, cy);   // fluorescentes del techo (13-mapas.js)
@@ -2321,6 +2323,7 @@ function render() {
     if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
+  if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)
   drawHazards(cx, cy, true);
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti

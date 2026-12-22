@@ -180,28 +180,15 @@ function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   if (A.phase === 'fail') return Math.max(0, 1 - A.t / 0.4);
   return 0;
 }
-function drawLobbyFloor(cx, cy) {
+function drawLobbyFloor(cx, cy) {   // lo que se mueve en el suelo de la base; lo fijo va pre-dibujado en cdFloor (134-ciudadela.js)
   ctx.save(); ctx.translate(-cx, -cy);
-  lbUnder();   // luz de color bajo cada estación (38-base.js)
-  // alfombra central y caminos hacia cada zona
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const roads = () => { for (const k of ['start', 'chars', 'syn', 'maps', 'ach', 'opts', 'gacha', 'net', 'hielo']) { ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(LOBBY[k].x, LOBBY[k].y); ctx.stroke(); }   // un camino recto a cada zona, sin cruces
-    ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(ARENA.x + 40, 800); ctx.stroke(); };   // y uno recto a la entrada de la zona de pruebas
-  lbRoads(roads);   // caminos de piedra con luces y pulsos (38-base.js)
-  // camino a la batalla: flechas naranjas que se mueven hacia el portal
-  { const S = LOBBY.start; ctx.strokeStyle = 'rgba(249,115,22,.5)'; ctx.lineWidth = 62; ctx.beginPath(); ctx.moveTo(800, 800); ctx.lineTo(S.x, S.y); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,237,213,.9)'; for (let k = 0; k < 6; k++) { const f = ((game.t * 0.35 + k / 6) % 1), y = 700 - f * (700 - S.y - 90); ctx.globalAlpha = Math.sin(f * Math.PI); ctx.beginPath(); ctx.moveTo(800, y - 14); ctx.lineTo(820, y + 10); ctx.lineTo(800, y + 2); ctx.lineTo(780, y + 10); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; }
-  ctx.strokeStyle = 'rgba(148,163,184,.0)'; ctx.lineWidth = 70;
-  ctx.fillStyle = '#11151c'; ctx.beginPath(); ctx.ellipse(800, 807, 178, 127, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.ellipse(800, 800, 170, 120, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(250,204,21,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(800, 800, 145, 98, 0, 0, TAU); ctx.stroke();
-  ctx.fillStyle = 'rgba(250,204,21,.85)'; ctx.font = 'bold 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASEDIO', 800, 800);
-  lbHub();
-  for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ach', 'syn', 'gacha', 'hielo']) {   // cada sitio, sobre una plataforma de su color
-    const s2 = LOBBY[k], R = k === 'net' ? 100 : k === 'start' ? 135 : k === 'syn' || k === 'ach' ? 95 : k === 'gacha' || k === 'hielo' ? 115 : 125;
-    ctx.fillStyle = '#11151c'; ctx.beginPath(); ctx.arc(s2.x, s2.y + 6, R + 8, 0, TAU); ctx.fill();
-    const pg = ctx.createRadialGradient(s2.x, s2.y, R * 0.2, s2.x, s2.y, R); pg.addColorStop(0, s2.col + '66'); pg.addColorStop(1, s2.col + '2e'); ctx.fillStyle = '#2a3140'; ctx.beginPath(); ctx.arc(s2.x, s2.y, R, 0, TAU); ctx.fill(); ctx.fillStyle = pg; ctx.fill();
-    ctx.strokeStyle = s2.col; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = s2.col + '88'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(s2.x, s2.y, R - 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); lbPad(s2, R, k); }
+  cdGround(); lbRoads();
+  { const S = LOBBY.start; ctx.fillStyle = '#ffe9c9'; for (let k = 0; k < 4; k++) { const f = (game.t * 0.3 + k / 4) % 1, y = 545 - f * (545 - S.y - 145); ctx.globalAlpha = 0.9 * Math.sin(f * Math.PI); ctx.beginPath(); ctx.moveTo(800, y - 14); ctx.lineTo(818, y + 8); ctx.lineTo(800, y + 1); ctx.lineTo(782, y + 8); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; }   // flechas hacia el portal
+  cdHubFx();
+  for (const k in CD_R) lbPad(LOBBY[k], CD_R[k], k);
+  ctx.restore();
+}
+function drawArenaSand() {   // arena de pruebas (se dibuja una vez dentro de cdFloor)
   // arena de pruebas: todo el suelo de arena rastrillada
   ctx.save(); ctx.translate(AR_DX, AR_DY);
   { const ax = 990, ay = 290 + 18, aw = 590 - 18, ah = 590 - 36;
@@ -217,7 +204,6 @@ function drawLobbyFloor(cx, cy) {
     for (let i = 0; i < 9; i++) { const x = ax + rn() * aw, y = ay + 120 + rn() * (ah - 140); ctx.fillStyle = 'rgba(110,70,25,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 5, 3, rn() * 3, 0, TAU); ctx.fill(); }   // huellas
     ctx.restore();
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(ax, ay, aw, 10); }
-  ctx.restore();
   ctx.restore();
 }
 const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡', 'Reino Helado': '❄' };
@@ -264,7 +250,8 @@ function drawLobbyGuide() {
     ctx.fillStyle = '#f8fafc'; rrect(x + 8, y + 7, 30, 26, 7); ctx.fill(); ctx.fillStyle = '#0b0e12'; ctx.textAlign = 'center'; ctx.fillText('E', x + 23, y + 26); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 50, y + 26);
   }
   const target = tuto && TUTO[tuto.i] ? TUTO[tuto.i].st : null;
-  for (const [k, label] of GUIDE) if (k !== target) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false);
+  const enArena = ARENA.x < cam.x + VW - 120 && ARENA.x + ARENA.w > cam.x + 120 && ARENA.y < cam.y + VH - 60 && ARENA.y + ARENA.h > cam.y + 140;   // si ya se ve la arena, su chapa sobra (tapaba el Banco de mejoras)
+  for (const [k, label] of GUIDE) if (k !== target && !(k === 'train' && enArena)) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false);
   if (tuto) {
     const C = TUTO[tuto.i], w = Math.min(VW - 40, 620), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -279,37 +266,24 @@ function drawLobby(cx, cy) {
   const t = game.t;
   // portal de batalla
   { const S = LOBBY.start, x = S.x - cx, y = S.y - cy, mapName = state === 'netguest' ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(x, y, 10, x, y, 110); g.addColorStop(0, 'rgba(255,237,213,.9)'); g.addColorStop(0.4, 'rgba(249,115,22,.55)'); g.addColorStop(1, 'rgba(249,115,22,0)'); ctx.fillStyle = g; circle(x, y, 110); ctx.fill();
-    ctx.lineWidth = 5; for (let k = 0; k < 3; k++) { const a0 = t * (2 + k) + k * 2; ctx.strokeStyle = k % 2 ? '#fde68a' : '#f97316'; ctx.beginPath(); ctx.arc(x, y, 45 + k * 10, a0, a0 + 4); ctx.stroke(); }
-    ctx.restore();
-    ctx.fillStyle = '#44403c'; ctx.fillRect(x - 80, y - 75, 16, 120); ctx.fillRect(x + 64, y - 75, 16, 120); ctx.fillRect(x - 80, y - 85, 160, 18);
-    stationLabel(x, y - 100, S.name, S.col, mapName ? (state !== 'netguest' && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (state !== 'netguest' && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (state === 'netguest' ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
+    cdPortal(x, y, lbNear('start'));
+    cdLabel(x, y - 152, S.name, S.col, mapName ? (state !== 'netguest' && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (state !== 'netguest' && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (state === 'netguest' ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
   }
   // vestuario: holograma del personaje
   { const S = LOBBY.chars, x = S.x - cx, y = S.y - cy;
-    ctx.fillStyle = '#1f2937'; circle(x, y, 46); ctx.fill(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; circle(x, y, 46); ctx.stroke();
-    ctx.save(); ctx.globalAlpha = 0.55 + 0.15 * Math.sin(t * 3); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(250,204,21,.25)'; circle(x, y, 40); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.globalAlpha = 0.85; drawAvatar(me.c, x, y - 4, t * 1.5, { t, scale: 1.6, noShadow: true }); ctx.restore();
-    for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.3, c = CHARS[(k * 11 + 3) % CHARS.length]; ctx.save(); ctx.globalAlpha = 0.5; drawAvatar(c, x + Math.cos(a) * 85, y + Math.sin(a) * 85, a + Math.PI, { t, scale: 0.8, noShadow: true }); ctx.restore(); }
-    stationLabel(x, y - 105, S.name, S.col, 'Cambia de personaje'); }
+    cdVest(x, y);
+    cdLabel(x, y - 140, S.name, S.col, 'Cambia de personaje'); }
   // arena de pruebas: entradas rojas, estandarte y el pedestal que da la ulti
   { const S = LOBBY.train;
     { const U = LOBBY.ult, x = U.x - cx, y = U.y - cy, full = me && me.ult >= 1;   // pedestal de la ulti
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 16, 30, 10, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#f5f5f4'; ctx.beginPath(); ctx.ellipse(x, y + 8, 28, 13, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#e7e5e4'; ctx.fillRect(x - 16, y - 8, 32, 16); ctx.beginPath(); ctx.ellipse(x, y - 8, 16, 7, 0, 0, TAU); ctx.fill(); ctx.stroke();
-      const bob = Math.sin(t * 3) * 4; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(x, y - 30 + bob, 2, x, y - 30 + bob, 32); gg.addColorStop(0, 'rgba(233,213,255,.9)'); gg.addColorStop(1, 'rgba(168,85,247,0)'); ctx.fillStyle = gg; circle(x, y - 30 + bob, 32); ctx.fill(); ctx.restore();
-      ctx.fillStyle = '#a855f7'; circle(x, y - 30 + bob, 12); ctx.fill(); ctx.fillStyle = '#e9d5ff'; circle(x - 4, y - 34 + bob, 4); ctx.fill();
-      stationLabel(x, y - 58, 'Da ulti', '#d8b4fe', full ? 'Ya la tienes: pulsa Q' : ''); }
-    stationLabel(S.x - cx, ARENA.y - 26 - cy, S.name, S.col, 'Muñecos, disparos y aliados para probar'); }
+      cdPedestal(x, y, full);
+      cdLabel(x, y - 72, 'Da ulti', '#d8b4fe', full ? 'Ya la tienes: pulsa Q' : ''); }
+    cdLabel(S.x - cx, ARENA.y - 26 - cy, S.name, S.col, 'Muñecos, disparos y aliados para probar'); }
   // mesa de mapas: globo holográfico
   { const S = LOBBY.maps, x = S.x - cx, y = S.y - cy;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(56,189,248,.7)'; ctx.lineWidth = 1.5;
-    for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(x, y - 10, 26 * Math.abs(Math.cos(t + k * 0.6)), 26, 0, 0, TAU); ctx.stroke(); }
-    ctx.beginPath(); ctx.ellipse(x, y - 10, 26, 8, 0, 0, TAU); ctx.stroke(); ctx.restore();
+    cdMapa(x, y);
     const mn = state === 'netguest' ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name;
-    stationLabel(x, y - 85, S.name, S.col, mn); }
+    cdLabel(x, y - 122, S.name, S.col, mn); }
   // teletransportador: ordenador conectado con cables a la cápsula
   { const S = LOBBY.net, C = LOBBY.chamber, px = S.x - cx, py = S.y - cy, x = C.x - cx, y = C.y - cy, df = doorFrac(), busy = lobbyAnim && (lobbyAnim.phase === 'wait' || lobbyAnim.phase === 'tp');
     // sombra de los dos aparatos
@@ -353,33 +327,23 @@ function drawLobby(cx, cy) {
     }
     ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 3; ctx.strokeRect(dx0, dy0, dw, dh);
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(dx0 - 6, dy0 + dh, dw + 12, 8);   // escalón
-    stationLabel((px + x) / 2, y0 - 22, 'Teletransportador', S.col, state === 'netguest' ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base'); }
+    cdLabel((px + x) / 2, y0 - 22, 'Teletransportador', S.col, state === 'netguest' ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base'); }
   // ajustes
-  { const S = LOBBY.opts, x = S.x - cx, y = S.y - cy; ctx.fillStyle = '#374151'; ctx.fillRect(x - 24, y - 16, 48, 32); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2; ctx.strokeRect(x - 24, y - 16, 48, 32);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(t); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; for (let k = 0; k < 8; k++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(11, 0); ctx.stroke(); } circle(0, 0, 6); ctx.stroke(); ctx.restore();
-    stationLabel(x, y - 32, S.name, S.col, ''); }
+  { const S = LOBBY.opts, x = S.x - cx, y = S.y - cy; cdAjustes(x, y, lbNear('opts'));
+    cdLabel(x, y - 112, S.name, S.col, ''); }
   { const S = LOBBY.ach, x = S.x - cx, y = S.y - cy, n = achCount();   // vitrina: mueble de madera con trofeos que se van llenando
-    ctx.fillStyle = 'rgba(250,204,21,.08)'; circle(x, y, 120); ctx.fill();
-    ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 70, y - 40, 140, 72); ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 3; ctx.strokeRect(x - 70, y - 40, 140, 72);
-    ctx.fillStyle = 'rgba(186,230,253,.18)'; ctx.fillRect(x - 64, y - 34, 128, 60); ctx.fillStyle = '#3f2a14'; ctx.fillRect(x - 64, y - 6, 128, 3);
-    const slots = 12, got = Math.round(slots * n / ACH.length);
-    for (let k = 0; k < slots; k++) { const tx = x - 55 + (k % 6) * 22, ty = y - 18 + Math.floor(k / 6) * 28; if (k < got) { ctx.fillStyle = k % 3 === 0 ? '#facc15' : k % 3 === 1 ? '#e5e7eb' : '#d97706'; ctx.beginPath(); ctx.moveTo(tx - 6, ty - 8); ctx.lineTo(tx + 6, ty - 8); ctx.lineTo(tx + 3, ty); ctx.lineTo(tx - 3, ty); ctx.closePath(); ctx.fill(); ctx.fillRect(tx - 1.5, ty, 3, 5); ctx.fillRect(tx - 5, ty + 5, 10, 3); } else { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(tx - 5, ty + 5, 10, 3); } }
-    stationLabel(x, y - 56, S.name, S.col, `${n}/${ACH.length} logros`); }
+    cdVitrina(x, y, n / ACH.length);
+    cdLabel(x, y - 126, S.name, S.col, `${n}/${ACH.length} logros`); }
   { const S = LOBBY.gacha, x = S.x - cx, y = S.y - cy;   // la máquina del gachapón
-    drawGachaMachine(x, y - 30, 0.85, Math.sin(t * 1.5) * 0.3, 0, t); stationLabel(x, y - 145, S.name, S.col, `Consigue personajes · 💎 ${getFrags()}`); }
+    drawGachaMachine(x, y - 30, 0.85, Math.sin(t * 1.5) * 0.3, 0, t); cdLabel(x, y - 145, S.name, S.col, `Consigue personajes · 💎 ${getFrags()}`); }
   { const S = LOBBY.hielo, x = S.x - cx, y = S.y - cy;   // Reino Helado: bloque de hielo con el castillo dentro y la cerilla (130-deshielo.js)
-    if (x > -200 && y > -200 && x < VW + 200 && y < VH + 200) { const p = dhStationDraw(x, y, t); stationLabel(x, y - 112, S.name, S.col, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje'); } }
+    if (x > -200 && y > -200 && x < VW + 200 && y < VH + 200) { const p = dhStationDraw(x, y, t); cdLabel(x, y - 112, S.name, S.col, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje'); } }
   { const S = LOBBY.syn, x = S.x - cx, y = S.y - cy;   // tablón de sinergias: un corcho con fotos unidas por hilos
-    ctx.fillStyle = 'rgba(253,230,138,.08)'; circle(x, y, 110); ctx.fill();
-    ctx.fillStyle = '#5b3a1a'; ctx.fillRect(x - 54, y - 34, 108, 68); ctx.fillStyle = '#b45309'; ctx.fillRect(x - 48, y - 28, 96, 56);
-    const pins = [[-30, -12], [0, 10], [28, -14], [-12, 16], [32, 14]]; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5; ctx.beginPath(); pins.forEach(([px, py], i) => i ? ctx.lineTo(x + px, y + py) : ctx.moveTo(x + px, y + py)); ctx.stroke();
-    pins.forEach(([px, py], i) => { ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + px - 8, y + py - 9, 16, 18); ctx.fillStyle = CHARS[(i * 17) % CHARS.length].color; ctx.fillRect(x + px - 6, y + py - 7, 12, 10); ctx.fillStyle = '#ef4444'; circle(x + px, y + py - 9, 2.5); ctx.fill(); });
-    stationLabel(x, y - 50, S.name, S.col, 'Qué personajes combinan'); }
+    cdTablon(x, y);
+    cdLabel(x, y - 92, S.name, S.col, 'Qué personajes combinan'); }
   { const S = LOBBY.perks, x = S.x - cx, y = S.y - cy;   // banco de mejoras: una mesa con cartas brillantes
-    ctx.fillStyle = 'rgba(74,222,128,.1)'; circle(x, y, 70); ctx.fill();
-    ctx.fillStyle = '#374151'; ctx.fillRect(x - 40, y - 22, 80, 44); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.strokeRect(x - 40, y - 22, 80, 44);
-    for (let k = 0; k < 3; k++) { const cxx = x - 24 + k * 24, bob = Math.sin(t * 3 + k) * 3; ctx.fillStyle = ['#c084fc', '#facc15', '#60a5fa'][k]; ctx.fillRect(cxx - 8, y - 14 + bob, 16, 22); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(cxx - 5, y - 10 + bob, 10, 3); }
-    stationLabel(x, y - 40, S.name, S.col, 'Prueba las mejoras'); }
+    cdBanco(x, y);
+    cdLabel(x, y - 78, S.name, S.col, 'Prueba las mejoras'); }
   // aviso "E" junto a la zona más cercana
   if (me && !lobbyAnim && !lobbyPanel) {
     const st = stationNear(me);
