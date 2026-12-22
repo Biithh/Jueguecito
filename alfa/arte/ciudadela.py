@@ -3,13 +3,13 @@ Todo en píxeles del juego. Las posiciones de estaciones, árboles, setos y faro
 import sys; from kit import *; import kit
 W, H, M = 2600, 1700, 300; CX, CY = 1040, 860
 RUNA = '/usr/share/fonts/truetype/freefont/FreeMono.ttf'; FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
-ST = {'start': (1040, 232), 'chars': (300, 312), 'maps': (228, 860), 'syn': (300, 1400), 'opts': (660, 1478), 'ach': (1040, 1470), 'gacha': (1470, 1440), 'net': (1500, 300), 'chamber': (1700, 300), 'hielo': (2170, 1430), 'ult': (2460, 1075), 'perks': (2070, 1065)}
+ST = {'start': (1040, 232), 'chars': (240, 250), 'maps': (228, 860), 'syn': (262, 1478), 'opts': (660, 1478), 'ach': (1040, 1470), 'gacha': (1470, 1494), 'net': (1500, 264), 'chamber': (1700, 264), 'hielo': (2170, 1430), 'ult': (2460, 1075), 'perks': (2070, 1065)}
 A = (1960, 560, 2550, 1150)   # arena
 SAND = ['#cdb892', '#c2ac86', '#d8c49e', '#b9a37e', '#d1bb98']; LIGHT = ['#e6d9bd', '#dccdae', '#efe4cb']; DARK = ['#8c8294', '#7f7689', '#9a90a1']; ROOF = ('#c4583f', '#b34a35', '#d26c4c', '#a5412f'); BLUE = ('#3a67c4', '#3159ad', '#4f7fdb', '#2a4d99'); PURP = ('#6d4fb8', '#5d42a3', '#8266cf', '#503890')
 TREES = [(1575, 540, 98, 'v', 1), (505, 1180, 98, 'v', 2), (790, 470, 56, 'r', 3), (440, 660, 56, 'r', 4), (1290, 470, 56, 'r', 5), (1640, 660, 56, 'r', 6), (790, 1250, 56, 'r', 7), (440, 1060, 56, 'r', 8), (1640, 1060, 56, 'r', 9), (1290, 1250, 56, 'r', 10),
-         (1860, 150, 66, 'r', 11), (2060, 470, 72, 'v', 12), (2480, 150, 78, 'r', 13), (2490, 420, 64, 'v', 14), (1900, 420, 46, 'v', 15), (1880, 1270, 60, 'v', 16), (1790, 1560, 58, 'n', 17), (2510, 1290, 58, 'n', 18), (2500, 1560, 66, 'n', 19), (1960, 1590, 50, 'n', 20), (118, 1130, 50, 'v', 21), (118, 590, 50, 'v', 22), (480, 1580, 44, 'v', 23), (1260, 1560, 50, 'v', 24)]
+         (1860, 150, 66, 'r', 11), (2060, 470, 72, 'v', 12), (2480, 150, 78, 'r', 13), (2490, 420, 64, 'v', 14), (1900, 420, 46, 'v', 15), (1880, 1270, 60, 'v', 16), (1790, 1560, 58, 'n', 17), (2510, 1290, 58, 'n', 18), (2500, 1560, 66, 'n', 19), (1960, 1590, 50, 'n', 20), (104, 1130, 46, 'v', 21), (118, 590, 50, 'v', 22), (480, 1580, 44, 'v', 23), (1260, 1560, 50, 'v', 24)]
 PAL = {'v': ('#23512c', '#357f3b', '#63ad48', '#b3dc6c'), 'r': ('#8a3560', '#cb6394', '#f3a3c6', '#ffe0ec'), 'n': ('#2a5a55', '#4b8a86', '#a5cfd0', '#f4fbff')}
-LAMPS = [(890, 400), (1190, 400), (890, 585), (1190, 585), (905, 1135), (1175, 1135), (905, 1330), (1175, 1330), (330, 745), (330, 975), (560, 742), (560, 978), (1520, 742), (1520, 978), (1760, 742), (1760, 978), (420, 180), (660, 200), (1370, 190), (1860, 640), (1860, 1090), (420, 1530), (850, 1560), (1620, 1560), (1960, 1290), (170, 480), (170, 1240)]
+LAMPS = [(890, 400), (1190, 400), (890, 585), (1190, 585), (905, 1135), (1175, 1135), (905, 1330), (1175, 1330), (322, 690), (322, 1030), (560, 742), (560, 978), (1520, 742), (1520, 978), (1760, 742), (1760, 978), (420, 180), (660, 200), (1370, 190), (1860, 640), (1860, 1090), (420, 1530), (850, 1560), (1620, 1560), (1960, 1290), (170, 480), (170, 1240)]
 HEDGES = []   # (x0,y0,x1,y1): también chocan
 WALLT = 56
 C0 = circle(CX, CY, 300, 96)
@@ -36,13 +36,13 @@ def main():
         ring = rr.buffer(d, quad_segs=16).exterior; n = 300; P = []
         for i in range(n): t = i/n; p = ring.interpolate(t, normalized=True); c = (p.x-W/2, p.y-H/2); L = math.hypot(*c); w = amp*(math.sin(t*TAU*9+sd)+.7*math.sin(t*TAU*17+sd*2)+.5*math.sin(t*TAU*31+sd*3)+.3*math.sin(t*TAU*53+sd)); P.append((p.x+c[0]/L*w, p.y+c[1]/L*w))
         return Polygon(P).buffer(0)
-    isl = blobrim(92, 11, 1)
-    for d, amp, z0, z1, c in [(178, 18, -900, -640, '#7f93b5'), (158, 17, -700, -430, '#7b84a0'), (138, 15, -500, -240, '#82798a'), (118, 13, -300, -90, '#8d7d78')]: slab(blobrim(d, amp, d*.1), z0, z1, c, stone(), b=14)
+    isl = blobrim(68, 9, 1)
+    for d, amp, z0, z1, c in [(128, 13, -900, -640, '#7f93b5'), (114, 12, -700, -430, '#7b84a0'), (100, 11, -500, -240, '#82798a'), (86, 10, -300, -90, '#8d7d78')]: slab(blobrim(d, amp, d*.1), z0, z1, c, stone(), b=14)
     for i in range(420):
-        t = i/420; e = blobrim if False else None; p = rr.buffer(92+RNG.uniform(6, 74)).exterior.interpolate(t, normalized=True); d = rr.distance(p); B(stone()).add(tr(rock(RNG.uniform(16, 38), .9), p.x, p.y, -20-(d-92)*5.2), mix(lin('#94836f'), lin('#7c8bb0'), min(1, max(0, (d-96)/70)))*RNG.uniform(.85, 1.1))
+        t = i/420; e = blobrim if False else None; p = rr.buffer(68+RNG.uniform(5, 52)).exterior.interpolate(t, normalized=True); d = rr.distance(p); B(stone()).add(tr(rock(RNG.uniform(16, 38), .9), p.x, p.y, -20-(d-68)*7), mix(lin('#94836f'), lin('#7c8bb0'), min(1, max(0, (d-72)/48)))*RNG.uniform(.85, 1.1))
     lawn(isl.difference(rr.buffer(-30)), -12, dens=.08, cols=('#69ac45', '#93cc5c', '#559a3f'), base='#4a7c34'); slab(isl, -90, -18, '#6e5a44', soil(), b=8)
     for i in range(150):
-        p = rr.buffer(RNG.uniform(34, 84)).exterior.interpolate(RNG.random(), normalized=True); bush(p.x, p.y, RNG.uniform(9, 22), -14, leafs=5, dens=.09, flowers=((['#ffd35c', '#fff'], .1) if i % 4 == 0 else None))
+        p = rr.buffer(RNG.uniform(30, 60)).exterior.interpolate(RNG.random(), normalized=True); bush(p.x, p.y, RNG.uniform(8, 17), -14, leafs=5, dens=.09, flowers=((['#ffd35c', '#fff'], .1) if i % 4 == 0 else None))
     # ---------------- murallas y torres
     rc = [(20, 20), (W-20, 20), (W-20, H-20), (20, H-20), (20, 20)]; rampart(rc, 74, 92)
     for i, (x, y) in enumerate(rc[:4]): tower(x, y, 78, 150, (BLUE, BLUE, BLUE, BLUE)[i], rh=105)
@@ -59,7 +59,7 @@ def main():
     lawnW = court.intersection(unary_union([sbox(56, 56, 210, H-56), sbox(56, 56, 1810, 150), sbox(56, H-150, 1840, H-56)])).difference(apse.buffer(8)).difference(sbox(860, 0, 1220, 400)).difference(sbox(880, 1300, 1200, H)).difference(rrect(500, 1370, 830, H, 10)).difference(circle(*ST['gacha'], 170)).difference(sbox(1330, 40, 1800, 420)).buffer(-14).buffer(14)
     pave = court.difference(unary_union(gard)).difference(smoothr).difference(lawnW).difference(sbox(A[0]-16, A[1]-16, W, A[3]+16)).difference(C0)
     slab(court.buffer(30), -40, -11, '#6f6554', soil(), b=1); slab(pave.buffer(2), -12, -4.5, '#a6957a', stone(), b=1)
-    seed(11); special = unary_union([circle(*ST['start'], 176), circle(*ST['chars'], 140), rrect(ST['maps'][0]-140, ST['maps'][1]-140, ST['maps'][0]+130, ST['maps'][1]+140, 30), rrect(ST['syn'][0]-150, ST['syn'][1]-120, ST['syn'][0]+140, ST['syn'][1]+120, 16), rrect(515, 1385, 805, 1640, 8), rrect(ST['ach'][0]-150, 1370, ST['ach'][0]+150, 1640, 8), circle(*ST['gacha'], 140), rrect(1400, 205, 1800, 395, 24)])
+    seed(11); special = unary_union([circle(*ST['start'], 176), circle(*ST['chars'], 140), rrect(ST['maps'][0]-140, ST['maps'][1]-140, ST['maps'][0]+130, ST['maps'][1]+140, 30), rrect(ST['syn'][0]-150, ST['syn'][1]-120, ST['syn'][0]+140, ST['syn'][1]+120, 16), rrect(515, 1385, 805, 1640, 8), rrect(ST['ach'][0]-150, 1370, ST['ach'][0]+150, 1640, 8), circle(*ST['gacha'], 140), rrect(1400, 169, 1800, 352, 24)])
     aveN = sbox(CX-62, 330, CX+62, CY-296); border = pave.difference(pave.buffer(-15)); bands = unary_union([sbox(360, CY-66, CX-312, CY-52), sbox(360, CY+52, CX-312, CY+66), sbox(CX+312, CY-66, 1925, CY-52), sbox(CX+312, CY+52, 1925, CY+66), sbox(CX-60, CY+312, CX-46, 1362), sbox(CX+46, CY+312, CX+60, 1362)]); body = pave.buffer(-15).difference(special.buffer(6)).difference(aveN.buffer(8)).difference(bands)
     for q_ in polys(bands): ashlar(q_, 14, 26, 40, -6, 6, DARK, ang=0 if q_.bounds[2]-q_.bounds[0] > 30 else math.pi/2)
     cobbles(body, 43, -6, 6, SAND, gap=3, b=2.4, k=.07); ashlar(aveN.buffer(8), 24, 30, 50, -6, 6, DARK, ang=0)
@@ -127,7 +127,7 @@ def main():
     shelf(x-20, y+112, 230, math.pi); shelf(x-146, y-6, 170, -math.pi/2); 
     for i, (px, py) in enumerate([(x-60, y-70), (x+40, y-72), (x+104, y+2)]): stool(px, py)
     # ---------------- ajustes: taller y fragua
-    seed(71); x, y = ST['opts']; ashlar(rrect(515, 1385, 805, 1640, 8), 17, 28, 36, -4, 7, ['#a35c44', '#94503b', '#b36a50', '#874734'], gap=2, b=1.6); gable(520, 1590, 800, 1650, 62, 34, ('#5b6b86', '#4f5e78', '#6a7b97'), ridge='#3f4c62', walls='#b9a98a')
+    seed(71); x, y = ST['opts']; ashlar(rrect(515, 1385, 805, 1640, 8), 17, 28, 36, -4, 7, ['#a35c44', '#94503b', '#b36a50', '#874734'], gap=2, b=1.6); gable(520, 1590, 800, 1630, 62, 30, ('#5b6b86', '#4f5e78', '#6a7b97'), ridge='#3f4c62', walls='#b9a98a')
     slab(circle(x, y, 74), -4, 9, '#3a404c', metal()); B(metal(), True).add(tr(lathe([(76, 0), (76, 12), (71, 14), (69, 9)], 56, False), x, y), '#8a93a3')
     for i in range(12): a = i*TAU/12; B(gold()).add(tr(cyl(3.2, 4, 6, 1), x+math.cos(a)*72, y+math.sin(a)*72, 11), '#d9a441')
     table(x-104, y+44, 46, 120, 26, '#8a5a30'); tools(x-104, y+44); barrel(x+112, y+78); barrel(x+122, y+48, 12, 28); crate(x+112, y-60, 32, .2); anvil(x+104, y+4); forge(x+6, y+118)
@@ -136,9 +136,9 @@ def main():
     for r, h in [(62, 10), (50, 20), (38, 32)]: B(stone(), True).add(tr(cyl(r, h, 48, 3), x, y), '#f0e6d2')
     cup(x, y, 30, '#f2bf3e', 32); ringstones(x, y, 98, 124, 20, -2, 14, LIGHT, b=3, a0=-.35, a1=math.pi+.35)
     for i in range(12): a = -.22+i*(math.pi+.44)/11; B(gloss()).add(tr(cyl(9.5, 4, 24, 1), x+math.cos(a)*111, y+math.sin(a)*111, 12), '#7c2230')
-    slab(rrect(x-132, 1602, x+132, 1642, 4), 0, 92, '#e6dac0', stone(), b=4); 
+    slab(rrect(x-132, 1602, x+132, 1626, 4), 0, 92, '#e6dac0', stone(), b=4); 
     for i in range(6): B(stone(), True).add(tr(cyl(11, 96, 20, 3), x-115+i*46, 1597), '#f4ecda')
-    gable(x-140, 1590, x+140, 1650, 98, 26, ROOF)
+    gable(x-140, 1588, x+140, 1630, 98, 24, ROOF)
     # ---------------- gachapón: carpa de feria
     seed(91); x, y = ST['gacha']; pas = ['#f7a8c4', '#fbe6d2', '#a9d8e6', '#fbe6d2']
     for r0, r1, n in [(112, 138, 32), (86, 112, 24), (40, 86, 16)]: 
@@ -152,7 +152,7 @@ def main():
     for i in range(46): a = i*2.39996; d = 31*math.sqrt(i/46); c = ['#ff5d7a', '#ffc93c', '#4fb3ff', '#6bd06b', '#b68cff', '#ff9a4a'][i*7 % 6]; q = 6.4; zz = 101+(1-(d/31)**2)*12; B(gloss(), True).add(tr(ball(q, 14), x+math.cos(a)*d, y+math.sin(a)*d, zz), c); B(gloss(), True).add(tr(lathe([(q*1.04, -.8), (q*1.04, .8)], 14, False), x+math.cos(a)*d, y+math.sin(a)*d, zz), '#fff')
     B(glass(), True).add(tr(lathe([(40, 0), (39, 12), (34, 24), (24, 33), (10, 38), (1, 39)], 48), x, y, 112), '#ffffff')
     # ---------------- teletransportador: círculo arcano con su consola
-    seed(101); R = rrect(1400, 205, 1800, 395, 24); hexfloor(R.buffer(-5), 19, ['#4b4668', '#433e5e', '#555075']); x, y = ST['chamber']; ringstones(x, y, 60, 84, 18, 0, 13, ['#6d6590', '#7c74a0'], b=3); slab(circle(x, y, 60), -2, 6, '#1a1433', gloss()); B(metal(), True).add(tr(lathe([(61, 8), (61, 15), (56, 17), (53, 14), (53, 6)], 64, False), x, y), '#b9a7e8')
+    seed(101); R = rrect(1400, 169, 1800, 352, 24); hexfloor(R.buffer(-5), 19, ['#4b4668', '#433e5e', '#555075']); x, y = ST['chamber']; ringstones(x, y, 60, 84, 18, 0, 13, ['#6d6590', '#7c74a0'], b=3); slab(circle(x, y, 60), -2, 6, '#1a1433', gloss()); B(metal(), True).add(tr(lathe([(61, 8), (61, 15), (56, 17), (53, 14), (53, 6)], 64, False), x, y), '#b9a7e8')
     for i in range(18): a = i*TAU/18+.17; B(glow(6)).add(tr(cbox(7, 2.4, 1.6, .5), x+math.cos(a)*72, y+math.sin(a)*72, 13, rot=a), '#b77dff')
     for i in range(3): a = i*TAU/3-math.pi/2; px, py = x+math.cos(a)*100, y+math.sin(a)*100; B(metal()).add(tr(lathe([(17, 0), (17, 8), (11, 12), (8, 60), (12, 64), (12, 70), (4, 74)], 8), px, py), '#5b5480'); B(glow(9), True).add(tr(ball(6.5, 14), px, py, 80), '#c89bff'); lamp(px, py, 90, '#b070ff', 5)
     x, y = ST['net']; console(x, y); 
@@ -250,7 +250,7 @@ def sandy(ar):
     for yy in (540, 630):   # carriles de tiro pintados con cal
         for s in (-18, 18):
             for u in np.arange(1008, 1560, 26): B(cloth()).add(tr(cbox(15, 3.4, 1.4, .4), u+dx, yy+s+dy, -1.6), '#c9483b')
-    for t_, xx, yy, c in [('MUÑECOS', 1285, 332, '#9a6a30'), ('LÍNEA DE TIRO', 1285, 585, '#b0402f'), ('CURAS', 1300, 812, '#2f6fae')]: words(t_, xx+dx, yy+dy, 25, -1.2, 1.4, c, FONT, sp=1.25)
+    for t_, xx, yy, c in [('MUÑECOS', 1285, 452, '#8a5420'), ('LÍNEA DE TIRO', 1285, 585, '#a02f20'), ('CURAS', 1300, 812, '#1f5590')]: words(t_, xx+dx, yy+dy, 25, -1.2, 1.4, c, FONT, sp=1.25)
     zone = rrect(1160+dx, 690+dy, 1440+dx, 790+dy, 16); slab(zone.difference(zone.buffer(-4)), -4, 1.6, '#4f8fd0', cloth(), b=.3)
     for cx_ in (1230+dx, 1370+dx):
         for a in (0, math.pi/2): B(cloth()).add(tr(cbox(26, 8, 1.4, .3), cx_, 740+dy, .2, rot=a), '#f4f4f0')
@@ -286,7 +286,8 @@ def steps(region):
     slab(region, -8, -1, '#6a8a45', soil()) ; cobbles(region, 34, -3, 6, ['#b9b4a6', '#a9a396', '#c7c2b4'], gap=6, b=3)
 def snow(g, x, y):   # nieve con ventisqueros, lago helado y corona de cristales
     g0 = g; g = unary_union([g]+[circle(1858+RNG.uniform(-34, 30), RNG.uniform(1200, 1630), RNG.uniform(16, 44), 24) for _ in range(20)]+[circle(RNG.uniform(1900, 2520), 1180, RNG.uniform(8, 20), 24) for _ in range(14)]).buffer(12).buffer(-12).intersection(sbox(0, 1158, W-52, H-52)); x0, y0, x1, y1 = g.bounds; n = 4; nx, ny = int((x1-x0)/n)+2, int((y1-y0)/n)+2; X, Y = np.meshgrid(x0+np.arange(nx)*n, y0+np.arange(ny)*n); lake = Polygon([(x+math.cos(t)*(108+9*math.sin(t*3)+5*math.sin(t*7)), y+math.sin(t)*(104+8*math.sin(t*4+1))) for t in np.linspace(0, TAU, 90, endpoint=False)])
-    dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(g.exterior, shapely.points(X, Y)); Z = (wob(X, Y, .016, 2)*5+wob(X, Y, .04, 5)*2+7)*np.clip(dl/40, 0, 1)*np.clip(de/40, .1, 1)+2-9*np.clip(1-de/9, 0, 1)**2+5*np.exp(-((dl-16)/9)**2); m = shapely.contains_xy(g, X, Y) & (dl > 0); F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1) if m[j, i] and m[j, i+1] and m[j+1, i] and m[j+1, i+1]]
+    dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(g.exterior, shapely.points(X, Y)); Z = (wob(X, Y, .016, 2)*5+wob(X, Y, .04, 5)*2+7)*np.clip(dl/40, 0, 1)*np.clip(de/40, .1, 1)+2-9*np.clip(1-de/9, 0, 1)**2+5*np.exp(-((dl-16)/9)**2); m = shapely.contains_xy(g, X, Y) & (dl > 0)
+    from scipy.ndimage import binary_dilation; ex = binary_dilation(m, np.ones((3, 3))) & ~shapely.contains_xy(g, X, Y); q_ = shapely.line_interpolate_point(g.exterior, shapely.line_locate_point(g.exterior, shapely.points(X[ex], Y[ex]))); X[ex] = shapely.get_x(q_); Y[ex] = shapely.get_y(q_); Z[ex] = -8; m |= ex; F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1) if m[j, i] and m[j, i+1] and m[j+1, i] and m[j+1, i+1]]
     slab(g0.difference(lake), -14, -4, '#c9d8ea', soil()); B(mat('nieve', .7, noise=.05, ao=.3, bump=.25, bscale=40), True).add((np.c_[X.ravel(), Y.ravel(), Z.ravel()], F), '#d3e0f0')
     slab(lake.buffer(4), -20, -3, '#4f9fc8', gloss()); 
     for k, (d, c) in enumerate([(q*5, mix('#c9ecf9', '#5fb0d8', q/9)) for q in range(10)]): slab(lake.buffer(-d), -3, -1+k*.12, c, gloss(), b=.1)

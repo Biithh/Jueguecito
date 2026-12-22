@@ -3,17 +3,17 @@
 const ARENA = { x: 1960, y: 560, w: 590, h: 590 }, AR_DX = ARENA.x - 990, AR_DY = ARENA.y - 290;   // zona de pruebas: a la derecha de la base, abierta por la izquierda (mira al centro)
 const LOBBY = {
   start: { x: 1040, y: 232, name: '¡A la batalla!', col: '#f97316' },
-  chars: { x: 300, y: 312, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
+  chars: { x: 240, y: 250, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
   train: { x: 2255, y: 830, name: 'Zona de pruebas', col: '#4ade80' },
   ult: { x: 2460, y: 1075, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
   maps: { x: 228, y: 860, name: 'Mesa de mapas', col: '#38bdf8', e: 'elegir mapa' },
-  net: { x: 1500, y: 300, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
-  chamber: { x: 1700, y: 300 },   // cápsula del teletransportador (se entra por la puerta)
+  net: { x: 1500, y: 264, name: 'Ordenador', col: '#c084fc', e: 'jugar con amigos' },
+  chamber: { x: 1700, y: 264 },   // cápsula del teletransportador (se entra por la puerta)
   opts: { x: 660, y: 1478, name: 'Ajustes', col: '#94a3b8', e: 'opciones' },
   ach: { x: 1040, y: 1470, name: 'Vitrina de logros', col: '#facc15', e: 'ver los logros' },
   perks: { x: 2070, y: 1065, name: 'Banco de mejoras', col: '#4ade80', e: 'probar mejoras' },
-  syn: { x: 300, y: 1400, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
-  gacha: { x: 1470, y: 1440, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
+  syn: { x: 262, y: 1478, name: 'Tablón de sinergias', col: '#fde68a', e: 'ver sinergias' },
+  gacha: { x: 1470, y: 1494, name: 'Gachapón', col: '#f472b6', e: 'conseguir personajes' },
   hielo: { x: 2170, y: 1430, name: 'Reino Helado', col: '#7dd3fc', e: 'derretir el Reino Helado' },   // modo incremental (130-deshielo.js)
 };
 let lobbyPanel = null, lobbyAnim = null;
@@ -166,12 +166,16 @@ function lobbyUpdate(dt) {
       me.x = M.x; me.y = M.y; game.flash = Math.max(game.flash, A.t * 0.8);
       if (Math.random() < 0.8) particles.push({ x: M.x + rand(-30, 30), y: M.y + rand(-50, 50), vx: 0, vy: -rand(100, 300), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#e9d5ff' : '#c084fc', size: 5 });
       if (A.t > 0.7) { lobbyAnim = null; game.flash = 1; guestJoin(lastCharIdx); net.waitMsg = 'Entrando en la base de tu amigo…'; return; }
+    } else if (A.phase === 'war') {   // el remolino te traga: giras hacia el centro mientras encoges y todo se vuelve luz
+      const S = LOBBY.start, f = Math.min(1, A.t / 0.55), k = 1 - f * f, a = Math.atan2(A.sy - S.y, A.sx - S.x) - f * f * 5, d = Math.hypot(A.sx - S.x, A.sy - S.y) * k; me.x = S.x + Math.cos(a) * d; me.y = S.y + Math.sin(a) * d; me.angle = a - 1.8; me.vx = me.vy = 0; game.flash = Math.max(game.flash, Math.max(0, f - 0.45) * 1.5);
+      if (Math.random() < 0.9) { const q = Math.random() * TAU, R = 60 + Math.random() * 30; particles.push({ x: S.x + Math.cos(q) * R, y: S.y + Math.sin(q) * R, vx: -Math.cos(q) * 170 - Math.sin(q) * 110, vy: -Math.sin(q) * 170 + Math.cos(q) * 110, t: 0, life: 0.38, color: Math.random() < 0.5 ? '#ffd27a' : '#ff8a35', size: 4 }); }
+      if (f >= 1) { lobbyAnim = null; newGame(lastCharIdx); game.flash = 1; return; }
     } else if (A.phase === 'fail') { if (A.t > 0.6) { me.y = M.y + 74; lobbyAnim = null; } }
     else if (A.phase === 'arrive') { if (A.t > 0.6) lobbyAnim = null; }
   }
   // portal de batalla: el anfitrión (o tú jugando solo) entra y empieza la partida en el mapa elegido
   const S = LOBBY.start;
-  if (!lobbyAnim && net.role !== 'guest' && me && !me.dead && d2(me.x, me.y, S.x, S.y) < 55 * 55) { sfx('ult'); newGame(lastCharIdx); }
+  if (!lobbyAnim && net.role !== 'guest' && me && !me.dead && d2(me.x, me.y, S.x, S.y) < 55 * 55) { lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; sfx('ult'); sfx('magic'); }
 }
 function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   const A = lobbyAnim; if (!A) return 0;
@@ -182,13 +186,17 @@ function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
 }
 function drawLobbyFloor(cx, cy) { ctx.save(); ctx.translate(-cx, -cy); cdGround(); ctx.restore(); ctx.globalAlpha = 1; }   // lo que se mueve en el suelo de la base; el decorado es una foto (134-ciudadela.js)
 const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡', 'Reino Helado': '❄' };
-function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y discreta; al acercarte crece y cuenta para qué sirve
-  const g = ctx, ic = ST_ICON[text] || '✦', d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 0, n0 = clamp((300 - d) / 80, 0, 1), n = n0 * n0 * (3 - 2 * n0), fs = 13 + 3.5 * n, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif'; g.save(); g.textBaseline = 'middle';
-  g.font = 'bold ' + fs + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0, r = 11 + 4 * n, tx = r * 2 + 8, w = tx + Math.max(w1, w2 * n) + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4;
-  g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = 0.82 + 0.16 * n; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
-  g.globalAlpha = 0.5 + 0.5 * n; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = 1;
+const ST_OPEN = {}, ST_SEEN = [];   // cuánto está abierta cada placa (0-1) y qué placas se ven ahora mismo
+function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y discreta; al acercarte se abre y cuenta para qué sirve
+  const g = ctx, ic = ST_ICON[text] || '✦', d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
+  const dt = clamp(game.t - o.t, 0, 0.1); o.t = game.t; o.on = d < (o.on ? 275 : 225); o.n = clamp(o.n + (o.on ? dt : -dt) * 5, 0, 1); const n = o.n * o.n * (3 - 2 * o.n); ST_SEEN.push(text);
+  g.save(); g.textBaseline = 'middle'; g.font = 'bold 14.5' + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0;
+  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4;
+  const cover = me && Math.abs(me.x - cam.x - x) < w / 2 + 14 && Math.abs(me.y - cam.y - y) < h / 2 + 26; o.a += ((cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9); const A = o.a;   // si te tapa, se aclara
+  g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = (0.84 + 0.14 * n) * A; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
+  g.globalAlpha = (0.5 + 0.5 * n) * A; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = A;
   const cy = by + h / 2; g.fillStyle = shade(col, -0.45); g.beginPath(); g.arc(bx + r, cy, r - 3, 0, TAU); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = 'bold ' + (10.5 + 3 * n) + F; g.fillText(ic, bx + r, cy + 1);
-  g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.font = 'bold ' + fs + F; g.fillText(text, bx + tx, cy + 1 - (sub ? 8 * n : 0)); if (sub && n > 0.4) { g.globalAlpha = (n - 0.4) / 0.6; g.fillStyle = '#c9c0e2'; g.font = '600 12' + F; g.fillText(sub, bx + tx, cy + 10); }
+  rrect(bx, by, w, h, r); g.clip(); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.font = 'bold 14.5' + F; g.fillText(text, bx + tx, cy + 1 - (sub ? 8 * n : 0)); if (sub && n > 0) { g.globalAlpha = n * n * A; g.fillStyle = '#c9c0e2'; g.font = '600 12' + F; g.fillText(sub, bx + tx, cy + 10 + 10 * (1 - n)); }
   g.restore();
 }
 // ---------- guía de la base: chapas en el borde de la pantalla que señalan cada sitio, aviso de «pulsa E» y tutorial
@@ -216,6 +224,7 @@ let tuto = null;
 function tutoStart() { store('asedio_tuto', ''); tuto = { i: 0, x0: me ? me.x : 0, y0: me ? me.y : 0, shots0: stats ? stats.shots : 0, ab0: stats ? stats.abilities : 0, ult0: stats ? stats.ults : 0, flash: 0 }; }
 function tutoEnd() { tuto = null; store('asedio_tuto', '1'); }
 function tutoCheck() { if (!tuto || !me || !TUTO[tuto.i]) return; if (TUTO[tuto.i].ok(tuto)) { tuto.i++; tuto.flash = 1; tuto.x0 = me.x; tuto.y0 = me.y; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; sfx('ready'); if (tuto.i >= TUTO.length) tutoEnd(); } }
+let guiaA = 0;
 function drawLobbyGuide() {
   tutoCheck();   // también con un panel abierto (así cuenta abrir «Personajes»)
   if (lobbyPanel || lobbyAnim || !me) return;
@@ -228,7 +237,9 @@ function drawLobbyGuide() {
   }
   const target = tuto && TUTO[tuto.i] ? TUTO[tuto.i].st : null;
   const enArena = ARENA.x < cam.x + VW - 120 && ARENA.x + ARENA.w > cam.x + 120 && ARENA.y < cam.y + VH - 60 && ARENA.y + ARENA.h > cam.y + 40;   // si ya se ve la arena, su chapa sobra (tapaba el Banco de mejoras)
-  for (const [k, label] of GUIDE) if (k !== target && !(k === 'train' && enArena)) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false);
+  const guia = GUIDE.filter(([k]) => k !== target && !(k === 'train' && enArena) && !(k !== 'net' && cdSee(LOBBY[k].x, LOBBY[k].y, 0)) && !(k === 'net' && cdSee(1600, 264, 0))).sort((a, b) => d2(LOBBY[a[0]].x, LOBBY[a[0]].y, me.x, me.y) - d2(LOBBY[b[0]].x, LOBBY[b[0]].y, me.x, me.y)).slice(0, tuto ? 5 : 3);
+  guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.62) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
+  ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false); ctx.restore();
   if (tuto) {
     const C = TUTO[tuto.i], w = Math.min(VW - 40, 620), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -248,7 +259,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   ctx.restore(); ctx.globalAlpha = 1;
   lab('start', -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
-  cdLabel(1600 - cx, 196 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
+  cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
   lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', -60, 'Prueba las mejoras');
   lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · 💎 ${getFrags()}`); lab('syn', -88, 'Qué personajes combinan');
   const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
@@ -263,17 +274,19 @@ function drawDummy(e, x, y) {
   if (e._dl) { while (e._dl.length && now - e._dl[0][0] > 3) e._dl.shift(); }
   const dps = e._dl && e._dl.length ? e._dl.reduce((a, q) => a + q[1], 0) / 3 : 0;
   const sh = e.flash > 0 ? Math.sin(now * 80) * 3 : 0, tilt = e.flash > 0 ? Math.sin(now * 60) * 0.08 : 0;
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 24, 20, 6, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#5b3a1e'; ctx.fillRect(x - 3, y - 4, 6, 30);   // poste
-  ctx.save(); ctx.translate(x + sh, y - 10); ctx.rotate(tilt);
-  ctx.fillStyle = '#78350f'; ctx.fillRect(-24, -12, 48, 5);   // brazos
-  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-15, -20, 30, 36, 6); else ctx.rect(-15, -20, 30, 36);   // saco
-  ctx.fillStyle = e.flash > 0 ? '#ffffff' : '#ece4d4'; ctx.fill(); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.strokeStyle = 'rgba(120,113,108,.5)'; ctx.lineWidth = 1; for (let k = -14; k < 16; k += 7) { ctx.beginPath(); ctx.moveTo(-15, k); ctx.lineTo(15, k + 1); ctx.stroke(); }
-  ctx.fillStyle = '#ece4d4'; ctx.beginPath(); ctx.arc(0, -27, 9, 0, TAU); ctx.fill(); ctx.stroke();   // cabeza
-  ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-8, -18); ctx.lineTo(8, -18); ctx.stroke();   // cuerda
-  for (const [r, c] of [[9, '#dc2626'], [6, '#f8fafc'], [3, '#dc2626']]) { ctx.fillStyle = c; circle(0, -1, r); ctx.fill(); }   // diana roja
-  ctx.restore();
+  const S = rkSpr('muneco' + (e.shooter !== undefined ? 's' : ''), 120, (g, Z) => {   // espantapájaros de entrenamiento visto desde arriba: travesaño, hombros de saco, peto con diana y sombrero de paja
+    const c = Z / 2; g.translate(c, c); let sd = 7; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, shd = (x0, y0, x1, y1, a, b2) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, a); q.addColorStop(1, b2); return q; };
+    g.fillStyle = shd(0, -5, 0, 5, '#b07a42', '#6b4322'); g.strokeStyle = '#3a2413'; g.lineWidth = 2; cdRR(g, -46, -4.5, 92, 9, 3); g.fill(); g.stroke(); g.strokeStyle = 'rgba(58,36,19,.45)'; g.lineWidth = 1; for (const v of [-1.6, 1.4]) { g.beginPath(); g.moveTo(-44, v); g.lineTo(44, v + 0.6); g.stroke(); }
+    for (const q of [-1, 1]) for (let i = 0; i < 16; i++) { const a = (rn() - 0.5) * 1.3 + (q < 0 ? Math.PI : 0), l = 8 + rn() * 9; g.strokeStyle = ['#f0cf6a', '#d9ad45', '#b98a2e'][i % 3]; g.lineWidth = 1.8; g.beginPath(); g.moveTo(q * 36, (rn() - 0.5) * 7); g.lineTo(q * 36 + Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
+    const sk = g.createRadialGradient(-9, -10, 3, 0, 0, 34); sk.addColorStop(0, '#f3e2bd'); sk.addColorStop(0.55, '#d8bd8a'); sk.addColorStop(1, '#9d7b48'); g.fillStyle = sk; g.strokeStyle = '#4a321a'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-33, -8); g.bezierCurveTo(-24, -19, 24, -19, 33, -8); g.bezierCurveTo(38, 0, 37, 8, 31, 11); g.bezierCurveTo(16, 21, -16, 21, -31, 11); g.bezierCurveTo(-37, 8, -38, 0, -33, -8); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(94,64,28,.5)'; g.lineWidth = 1.1; for (let i = -28; i < 30; i += 5) { g.beginPath(); g.moveTo(i, -13); g.quadraticCurveTo(i + 2, 0, i, 13); g.stroke(); } g.strokeStyle = '#7b4a22'; g.lineWidth = 3; for (const q of [-25, 25]) { g.beginPath(); g.moveTo(q, -13); g.lineTo(q * 0.92, 14); g.stroke(); }
+    g.fillStyle = e.shooter !== undefined ? '#3f6ea8' : '#b5332f'; g.strokeStyle = '#3a1512'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-14, 10); g.quadraticCurveTo(0, 18, 14, 10); g.lineTo(18, 25); g.lineTo(6, 20); g.lineTo(-3, 27); g.lineTo(-10, 20); g.lineTo(-19, 23); g.closePath(); g.fill(); g.stroke();   // pañuelo
+    for (let i = 0; i < 60; i++) { const a = i / 60 * TAU + rn() * 0.08, l = 22 + rn() * 5; g.strokeStyle = ['#e9c65c', '#c99a35', '#f5dd8a', '#a87a26'][i % 4]; g.lineWidth = 2.4; g.beginPath(); g.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }   // ala del sombrero
+    g.strokeStyle = 'rgba(122,84,24,.55)'; g.lineWidth = 1.2; for (const q of [13, 17, 21]) { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); }
+    const cp = g.createRadialGradient(-4, -5, 1, 0, 0, 12); cp.addColorStop(0, '#fbe9a4'); cp.addColorStop(0.7, '#d9ad45'); cp.addColorStop(1, '#94691f'); g.fillStyle = cp; g.strokeStyle = e.shooter !== undefined ? '#2c4f80' : '#8f2422'; g.lineWidth = 3.4; g.beginPath(); g.arc(0, 0, 10.5, 0, TAU); g.fill(); g.stroke(); });
+  { const g = ctx, sw = Math.sin(now * 1.3 + x) * 0.03; g.save(); g.fillStyle = 'rgba(28,16,6,.3)'; g.beginPath(); g.ellipse(x + 9, y + 11, 34, 17, 0, 0, TAU); g.fill();
+    if (e.shooter !== undefined) { g.save(); g.translate(x, y); g.rotate(e.shooter); const k = clamp(1 - (e.shootCd || 0) / 0.35, 0, 1); g.fillStyle = '#5b4a3a'; g.strokeStyle = '#21180f'; g.lineWidth = 2; cdRR(g, 16 - k * 4, -6, 22, 12, 3); g.fill(); g.stroke(); g.fillStyle = '#e2a63f'; g.fillRect(31 - k * 4, -7, 5, 14); g.restore(); }   // cañoncito de madera
+    g.translate(x + sh, y); g.rotate(sw + tilt + (e.shooter !== undefined ? e.shooter - Math.PI / 2 : 0)); g.drawImage(S, -60, -60, 120, 120); if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.65; g.drawImage(S, -60, -60, 120, 120); } g.restore(); }
   const w = 50, f = Math.max(0, e.hp / e.maxHp); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, y - 54, w, 6); ctx.fillStyle = '#4ade80'; ctx.fillRect(x - w / 2, y - 54, w * f, 6);
   if (dps > 0) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `${Math.round(dps)} de daño/s`; ctx.strokeText(tx, x, y - 62); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, x, y - 62); }
 }
@@ -649,7 +662,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !ne
 
 // =============================================================== utilidades de juego
 function updateCam(dt) {
-  const mg = curBiome === 'base' ? 170 : 0;   // en la base la cámara asoma por encima de la muralla: se ve el mar de nubes
+  const mg = curBiome === 'base' ? 250 : 0;   // en la base la cámara asoma por encima de la muralla: se ve el mar de nubes
   const tx = VW >= WORLD.w + mg * 2 ? (WORLD.w - VW) / 2 : clamp(P.x - VW / 2, -mg, WORLD.w + mg - VW);
   const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, -mg, WORLD.h + mg - VH);
   if (!dt) { cam.x = tx; cam.y = ty; return; }

@@ -1,0 +1,165 @@
+"""Piezas comunes de los mapas de exterior: relieve, agua, caminos, vegetación, casas y muebles que se apoyan en el terreno.
+Cada mapa hace `from mapa import *`, define su relieve con `mundo(ancho, hf)` y termina con `correr('nombre', [funciones…], suelo)`."""
+from kit import *
+import kit
+class M: W = 3200; H = 3200; hf = None; hoyos = []; hondo = 44; CAM = []; sol = {}
+def mundo(W, hf, H=None): M.W, M.H, M.hf = W, H or W, hf
+def sm(t): t = np.clip(t, 0, 1); return t*t*(3-2*t)
+def gz(x, y): return float(M.hf(np.array([float(x)]), np.array([float(y)]))[0])
+def P(x, y): return x, y, gz(x, y)
+def suave(L, k=14):   # curva suave por los puntos (Catmull-Rom)
+    p = np.array(L.coords if hasattr(L, 'coords') else L, float); p = np.vstack([2*p[0]-p[1], p, 2*p[-1]-p[-2]]); o = []
+    for i in range(1, len(p)-2):
+        for t in np.linspace(0, 1, k, endpoint=False): o.append(.5*((2*p[i])+(-p[i-1]+p[i+1])*t+(2*p[i-1]-5*p[i]+4*p[i+1]-p[i+2])*t*t+(-p[i-1]+3*p[i]-3*p[i+1]+p[i+2])*t**3))
+    return LineString(o+[p[-2]])
+def irreg(p, a, b, sd, paso=34, r=9):   # contorno natural: cada punto se desplaza entre a y b hacia fuera
+    c = np.array(p.exterior.segmentize(paso).coords[:-1]); q = np.array(p.centroid.coords[0]); d = np.roll(c, -1, 0)-np.roll(c, 1, 0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); n = np.c_[d[:, 1], -d[:, 0]]; n *= np.sign(np.sum(n*(c-q), 1))[:, None]; R = random.Random(sd); o = np.array([R.uniform(a, b) for _ in c]); o = (o+np.roll(o, 1)*.6+np.roll(o, -1)*.6)/2.2; return Polygon(c+n*o[:, None]).buffer(-r).buffer(r*2).buffer(-r)
+def sector(x, y, r0, r1, a0, a1, n=40): t = np.linspace(a0, a1, n); return Polygon([(x+math.cos(a)*r1, y+math.sin(a)*r1) for a in t]+[(x+math.cos(a)*r0, y+math.sin(a)*r0) for a in t[::-1]])
+def hoyo(r): M.hoyos.append(r); shapely.prepare(r)
+def suelo(cf, step=5, m=None):   # el terreno entero, hundido donde hay agua
+    def hf(X, Y):
+        h = M.hf(X, Y)
+        for r in M.hoyos: h = np.where(shapely.contains_xy(r, X, Y), -M.hondo, h)
+        return h
+    terrain(-20, -20, M.W+20, M.H+20, step, hf, cf, m or mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35), smooth=True)
+def briznas(reg, dens, c, H=(5, 11), w=2.5):   # hierba: c = (oscuro, claro, contraste)
+    X, Y = pts_in(reg, int(reg.area*dens)); n = len(X); z = M.hf(X, Y); h = NR.uniform(*H, n)*(1+.25*wob(X, Y, .02, 1)); a = NR.uniform(0, TAU, n); lean = NR.uniform(.35, 1, n)*h; w = w*NR.uniform(.7, 1.3, n); ca, sa = np.cos(a), np.sin(a); V = np.empty((n, 3, 3)); V[:, 0] = np.c_[X-sa*w, Y+ca*w, z]; V[:, 1] = np.c_[X+sa*w, Y-ca*w, z]; V[:, 2] = np.c_[X+ca*lean, Y+sa*lean, z+h]
+    c = [lin(q) for q in c]; t = np.clip(.5+.77*fnoise(X, Y, .005, 71)+NR.normal(0, .2, n), 0, 1)[:, None]; C = c[0]*(1-t)+c[1]*t; C = np.where((NR.random(n) < .22)[:, None], c[2], C)*NR.uniform(.85, 1.15, n)[:, None]; C3 = np.repeat(C, 3, 0); C3[0::3] *= .7; C3[1::3] *= .7; nz = np.repeat(np.c_[ca*.35, sa*.35, np.ones(n)], 3, 0); nz /= np.linalg.norm(nz, axis=1, keepdims=True); B(leaf(), True).add((V.reshape(-1, 3), np.arange(3*n), np.full(n, 3)), C3, normals=nz)
+def matas(X, Y, s, verdes, petalos=None, k=9, kp=6, alto=1):   # miles de plantas a la vez: k hojas y kp pétalos por planta
+    X, Y = np.asarray(X, float), np.asarray(Y, float); n = len(X); z = M.hf(X, Y); s = np.broadcast_to(s, n)*NR.uniform(.8, 1.2, n)
+    for m, cols, h0, h1, L, W2, up in [(k, verdes, 0, .55, 1.0, .3, .3)]+([(kp, petalos, .6, .85, .62, .3, .75)] if petalos else []):
+        q = np.repeat(np.arange(n), m); a = NR.uniform(0, TAU, n*m); S = s[q]; ca, sa = np.cos(a), np.sin(a); d = NR.uniform(0, .45, n*m)*S; x0, y0 = X[q]+ca*d, Y[q]+sa*d; zz = z[q]+S*alto*(h0+NR.uniform(0, h1-h0+.2, n*m)); ln = S*L*NR.uniform(.7, 1.1, n*m); w = ln*W2; V = np.empty((n*m, 4, 3))
+        V[:, 0] = np.c_[x0, y0, zz]; V[:, 1] = np.c_[x0+ca*ln*.55-sa*w, y0+sa*ln*.55+ca*w, zz+ln*.32]; V[:, 2] = np.c_[x0+ca*ln, y0+sa*ln, zz+ln*.18]; V[:, 3] = np.c_[x0+ca*ln*.55+sa*w, y0+sa*ln*.55-ca*w, zz+ln*.32]
+        pal = np.array([lin(c) for c in cols]); C = pal[NR.integers(0, len(pal), n*m)]*NR.uniform(.86, 1.14, n*m)[:, None]; N = np.repeat(np.c_[ca*(1-up), sa*(1-up), np.ones(n*m)], 4, 0); N /= np.linalg.norm(N, axis=1, keepdims=True); I = np.arange(4*n*m).reshape(-1, 4)[:, ::-1].ravel(); B(leaf(), True).add((V.reshape(-1, 3), I, np.full(n*m, 4)), np.repeat(C, 4, 0), normals=N)
+def flores(x, y, n, R, cols, s=(4, 6), libre=None):
+    for _ in range(n):
+        a, b = x+RNG.gauss(0, R), y+RNG.gauss(0, R*.75)
+        if libre is None or not libre.contains(Point(a, b)): flower(a, b, gz(a, b)+7, RNG.uniform(*s), RNG.choice(cols))
+def rocas(lista, cols, choca=True, k=.75):
+    for x, y, s in lista: B(stone()).add(tr(rock(s, k), x, y, gz(x, y)+s*.22, rot=RNG.uniform(0, 6)), pick(cols, .09)); sol(x, y, s*.95) if choca and s > 11 else None
+def libre(reg, X, Y): return ~shapely.contains_xy(reg, X, Y)
+def camino(L, w, cols, rows=5, z=3, kk=.1, Lx=26, borde=None, falta=0, fuera=None, corte=None, piedra=(7, 10), sep=34):   # calzada de ladrillo o losa que sigue la curva; `fuera`: región que no pisa (así un ramal muere en el borde del camino principal), `corte`: región sin piedras de borde
+    n = int(L.length/Lx); wr = w/rows; M.CAM.append(L.buffer(w/2+5))
+    for r in range(rows):
+        d = -w/2+wr*(r+.5)
+        for i in range(n):
+            if RNG.random() < falta: continue
+            a, b = (i+(r % 2)*.5)*Lx+1.2, (i+1+(r % 2)*.5)*Lx-1.2
+            if b > L.length: continue
+            q = []
+            for t in (a, b): p, p2 = L.interpolate(t-1 if t+1 > L.length else t), L.interpolate(min(t+1, L.length)); p0 = L.interpolate(t); ux, uy = p2.x-p.x, p2.y-p.y; l = math.hypot(ux, uy) or 1; q.append((p0.x, p0.y, -uy/l, ux/l))
+            k = wr/2-1.1; m = Polygon([(q[0][0]+q[0][2]*(d-k), q[0][1]+q[0][3]*(d-k)), (q[1][0]+q[1][2]*(d-k), q[1][1]+q[1][3]*(d-k)), (q[1][0]+q[1][2]*(d+k), q[1][1]+q[1][3]*(d+k)), (q[0][0]+q[0][2]*(d+k), q[0][1]+q[0][3]*(d+k))])
+            if not m.is_valid or m.area < 20: continue
+            if fuera is not None:
+                m = m.difference(fuera)
+                if m.is_empty or m.geom_type != 'Polygon' or m.area < 40: continue
+            zz = gz(m.centroid.x, m.centroid.y)+z+RNG.uniform(-.8, .8); B(stone()).add(prism(m, zz-7, zz, 1.6), pick(cols, kk))
+    if borde:
+        for sd in (-1, 1):
+            e = L.parallel_offset(w/2+5, 'left' if sd > 0 else 'right'); e = e if e.geom_type == 'LineString' else max(e.geoms, key=lambda g: g.length)
+            for i in range(int(e.length/sep)):
+                p = e.interpolate((i+.5)*sep+RNG.uniform(-5, 5))
+                if (fuera is None or not fuera.buffer(5).contains(p)) and (corte is None or not corte.contains(p)): B(stone()).add(tr(rock(RNG.uniform(*piedra), .38), p.x, p.y, gz(p.x, p.y), rot=RNG.uniform(0, 6)), pick(borde, .1))
+def lago(reg, m, tipo, z=-9, orilla=None, corte=17, dentro=None, prof=26, puentes=None, s=(6, 13)):   # agua con orilla de piedras; corta el paso salvo si corte=0
+    hoyo(reg); pool(reg.buffer(5), z, m, prof); q = reg.buffer(-8); q = q.difference(puentes) if puentes is not None else q; poza(q, tipo)
+    for r in polys(reg):
+        for ring in (r.exterior, *r.interiors):
+            for i in range(int(ring.length/20) if orilla else 0):
+                p = ring.interpolate(i*20+RNG.uniform(-5, 5))
+                if puentes is None or not puentes.contains(p): B(stone()).add(tr(rock(RNG.uniform(*s), .6), p.x, p.y, gz(p.x, p.y)-3), pick(orilla, .08))
+        if corte:
+            k = -corte+2; g = r.buffer(k)
+            while not g.is_empty:
+                for h in polys(g):
+                    for ring in (h.exterior, *h.interiors):
+                        for c in ring.segmentize(corte*1.8).coords:
+                            if puentes is None or not puentes.buffer(corte-4).contains(Point(c[:2])): DATA['agua'].append([round(c[0]), round(c[1]), corte])
+                k -= corte*1.5; g = r.buffer(k)
+def puente(xa, ya, xb, yb, w=58, cols=('#c08a4e', '#ad7a42', '#cf9a5c'), z=0):
+    a = math.atan2(yb-ya, xb-xa); L = math.hypot(xb-xa, yb-ya); n = int(L/11); c, s_ = math.cos(a), math.sin(a)
+    def en():
+        for i in range(n): t = (i+.5)/n; B(wood()).add(tr(cbox(10, w, 6, 1.6), L*t, 0, 1+9*math.sin(t*math.pi)), pick(list(cols)))
+        for s in (-1, 1): B(wood(), True).add(tube([(L*t, s*(w/2-2), 18+10*math.sin(t*math.pi)) for t in np.linspace(0, 1, 9)], 3.4, 8), '#8a5a2b'); [B(wood()).add(tr(cbox(6, 6, 24, 1.5), L*t, s*(w/2-2), 3), '#7a4d24') for t in (0, .33, .67, 1)]
+    grupo(en, xa, ya, z, a)
+    for s in (-1, 1):
+        for q in np.linspace(0, L, max(3, int(L/22))): DATA['agua'].append([round(xa+c*q-s_*s*(w/2+3)), round(ya+s_*q+c*s*(w/2+3)), 9])
+def valla(P_, hueco=None, cols=('#a9753f', '#94642f'), palos=('#b98448', '#a6733a')):
+    L = LineString(P_); n = int(L.length/30); cerca = lambda p: hueco and math.hypot(p.x-hueco[0], p.y-hueco[1]) < (hueco[2] if len(hueco) > 2 else 26)
+    for i in range(n+1):
+        p = L.interpolate(min(i*30, L.length)); z = gz(p.x, p.y)
+        if cerca(p): continue
+        B(wood()).add(tr(cbox(6.5, 6.5, 24, 1.6), p.x, p.y, z), pick(list(cols))); sol(p.x, p.y, 9)
+        if i < n:
+            q = L.interpolate(min((i+1)*30, L.length))
+            if cerca(q): continue
+            for h in (10, 19): B(wood(), True).add(tube([(p.x, p.y, z+h+RNG.uniform(-1, 1)), (q.x, q.y, z+h+RNG.uniform(-1, 1))], 2.4, 6), pick(list(palos)))
+            sol((p.x+q.x)/2, (p.y+q.y)/2, 9)
+def pozo(x, y):
+    z = gz(x, y); ringstones(x, y, 17, 29, 12, z-2, 20, ['#b3b0a4', '#9f9c90', '#c4c1b4'], b=3); B(water('pozo', '#0b3a4c', '#1f6f86', '#9fe0ea')).add(tr((np.array([(math.cos(i*TAU/20)*18, math.sin(i*TAU/20)*18, 6) for i in range(20)]), [list(range(20))]), x, y, z), '#333333'); [B(wood()).add(tr(cbox(5, 5, 46, 1), x+s*25, y, z), '#7a4d24') for s in (-1, 1)]; B(wood(), True).add(tube([(x-27, y, z+40), (x+27, y, z+40)], 3.4, 8), '#a9753f'); B(wood()).add(tr(cyl(7, 11, 12), x+3, y, z+20), '#a9753f'); sol(x, y, 31)
+def solcaja(x, y, w, d, rot=0, m=2):   # caja girada hecha de círculos, para lo que no va recto
+    r = min(w, d)/2+m; L = max(w, d)/2-min(w, d)/2; n = max(1, math.ceil(L*2/(r*.9))) if L > 2 else 0; a = rot+(0 if w >= d else math.pi/2)
+    for i in range(n+1): q = (-L+2*L*i/n) if n else 0; sol(x+math.cos(a)*q, y+math.sin(a)*q, r)
+def solmasa(reg, r=26, salvo=None):   # colisión de una masa irregular: círculos por dentro de su contorno y relleno
+    for p in polys(reg.buffer(-r*.8)):
+        for ring in (p.exterior, *p.interiors):
+            for c in ring.segmentize(r*1.2).coords:
+                if salvo is None or not salvo.contains(Point(c[:2])): sol(c[0], c[1], r)
+        q = p.buffer(-r*2.2); x0, y0, x1, y1 = q.bounds if not q.is_empty else (0, 0, 0, 0)
+        for x in np.arange(x0, x1+1, r*3.2):
+            for y in np.arange(y0, y1+1, r*3.2):
+                if not q.is_empty and q.contains(Point(x, y)) and (salvo is None or not salvo.contains(Point(x, y))): sol(x, y, r*2)
+def casa(x, y, w, d, rot=0, tejado=('#c8553d', '#b84a36', '#d66a4a', '#a84032'), muro='#e9dcc0', z=44, h=34, over=9, tile=12, ridge='#7c3528', chimenea=True):
+    def en():
+        gable(-w/2, -d/2, w/2, d/2, z, h, cols=tejado, over=over, tile=tile, ridge=ridge, walls=muro)
+        if chimenea: s = 1 if w >= d else 0; cx, cy = (w*.3, d*.18) if s else (w*.18, d*.3); B(stone()).add(tr(cbox(15, 15, z+h+12, 2), cx, cy), '#a78f7c'); B(stone()).add(tr(cbox(19, 19, 5, 1.5), cx, cy, z+h+12), '#8d7868'); B(soil()).add(tr(cbox(9, 9, 1, .2), cx, cy, z+h+17), '#1c1512')
+    grupo(en, x, y, gz(x, y), rot); solcaja(x, y, w+4, d+4, rot)
+def tienda(x, y, w, d, rot, c1, c2='#e9dcc0', h=46):   # tienda de campaña de lona a dos aguas, con costuras, vientos y entrada
+    def en():
+        n = 9; V, F, C = [], [], []
+        for s in (-1, 1):
+            b = len(V)
+            for i in range(n):
+                t = i/(n-1)-.5
+                for j in range(7): q = j/6; V.append((t*w*(1+.05*q), s*d/2*q**.92, h*(1-q)-5*math.sin(q*math.pi)*(1+.4*math.cos(t*TAU*4)))); C.append(lin(c1 if i % 3 != 1 else c2)*(.92+.16*(i % 2)))
+            for i in range(n-1):
+                for j in range(6): a = b+i*7+j; f = [a, a+1, a+8, a+7]; F.append(f if s < 0 else f[::-1])
+        B(cloth(), True).add((np.array(V), F), np.array(C)); B(wood(), True).add(tube([(-w/2-10, 0, h+2), (w/2+10, 0, h+2)], 2.2, 6), '#6b4526')
+        for sx in (-1, 1):
+            for s in (-1, 1): B(cloth(), True).add(tube([(sx*w*.46, s*d*.44, 6), (sx*w*.6, s*d*.74, 0)], .9, 4), '#d8cbb0'); B(wood()).add(tr(cbox(4, 4, 6), sx*w*.6, s*d*.74), '#6b4526')
+    grupo(en, x, y, gz(x, y), rot); solcaja(x, y, w*.92, d*.86, rot, 0)
+def fogata(x, y, r=17, col='255,150,60'):
+    z = gz(x, y); [B(stone()).add(tr(rock(r*.42, .8), x+math.cos(i*TAU/9)*r, y+math.sin(i*TAU/9)*r, z+2), pick(['#8c8780', '#6f6a64'])) for i in range(9)]; B(soil()).add(tr(cyl(r*.8, 2, 16, .5), x, y, z), '#1d1512')
+    for i in range(5): a = i*TAU/5+.4; B(wood(), True).add(tube([(x+math.cos(a)*r*.75, y+math.sin(a)*r*.75, z+3), (x-math.cos(a)*r*.12, y-math.sin(a)*r*.12, z+11)], r*.17, 7), pick(['#5a3a20', '#6d4726']))
+    B(glow(5), True).add(tr(ball(r*.34, 10), x, y, z+4), '#ff8a2a'); lamp(x, y, z+32, '#ff9a48', 9, 12); sol(x, y, r+3); luz(x, y, 200, col, .3); DATA['fuego'].append([round(x), round(y), round(r*.8)])
+def poste(x, y, h=58, col='#ffd08a', rgb='255,205,130', r=90, metalc='#3a3d45'):   # farola: poste con farolillo y tapa
+    lantern(x, y, h, col); sol(x, y, 7); luz(x, y, r, rgb, .15)
+def guirnalda(x0, y0, x1, y1, z=52, cols=('#ffd98a', '#ff9ad0', '#8fe8ff'), n=9, caida=14):   # ristra de bombillas entre dos postes
+    pts = [(x0+(x1-x0)*t, y0+(y1-y0)*t, z-caida*math.sin(t*math.pi)) for t in np.linspace(0, 1, n+2)]; B(cloth(), True).add(tube(pts, .8, 4), '#3a3340')
+    for i, p in enumerate(pts[1:-1]): B(glow(7), True).add(tr(ball(3.4, 8), p[0], p[1], p[2]-3), cols[i % len(cols)])
+def puesto(x, y, w=84, d=46, rot=0, cols=('#c9483b', '#f5ead2'), genero=('#ff8a3a', '#ffd23f', '#7cc354', '#c3547c')):   # puesto de mercado: toldo a rayas y cajas de fruta
+    def en():
+        B(wood()).add(tr(cbox(w, 20, 22, 2), 0, d*.42), '#a9753f'); n = 10
+        for i in range(n):
+            a, b = -w/2+w*i/n, -w/2+w*(i+1)/n; V = [(a, -d*.5, 58), (b, -d*.5, 58), (b, d*.16, 46), (a, d*.16, 46), ((a+b)/2, d*.24, 40)]; B(cloth()).add((np.array(V), [[3, 2, 1, 0], [3, 4, 2]]), cols[i % 2])
+        for i in range(4):
+            cx = -w/2+w*(i+.5)/4; B(wood()).add(tr(cbox(w/4-3, 16, 5, 1), cx, d*.43, 22), '#8a5a2b')
+            for _ in range(9): B(gloss(), True).add(tr(ball(3.4, 8), cx+RNG.uniform(-w/10, w/10), d*.43+RNG.uniform(-5, 5), 29+RNG.uniform(0, 2)), pick([genero[i % len(genero)]], .12))
+    grupo(en, x, y, gz(x, y), rot); solcaja(x-math.sin(rot)*0, y, w, d, rot)
+def caja(x, y, s=30, r=0): crate(x, y, s, r, gz(x, y)); sol(x, y, s*.56)
+def barril(x, y, r=14): barrel(x, y, r, 32, gz(x, y)); sol(x, y, r)
+def copa(x, y, r, kind, v=0, tronco=True, trunk='#6b4a30'): z = gz(x, y); tree(x, y, r, v+1, trunk) if tronco else None; DATA['copa'].append([round(x), round(y), round(r), kind, v]); sol(x, y, max(9, r*.17))
+def dispersa(reg, n, sep, sd=1, tries=30):   # puntos repartidos sin amontonarse
+    R = random.Random(sd); x0, y0, x1, y1 = reg.bounds; o = []; shapely.prepare(reg)
+    for _ in range(n*tries):
+        if len(o) >= n: break
+        x, y = R.uniform(x0, x1), R.uniform(y0, y1)
+        if reg.contains(Point(x, y)) and all((x-a)**2+(y-b)**2 > sep*sep for a, b in o): o.append((x, y))
+    return o
+def luzsol(**k): d = dict(sun=3.35, elev=47, az=-128, warm=(1, .88, .72), sky=(.5, .62, .88), skyk=.86, soft=2.4); d.update(M.sol); d.update(k); start(**d)
+def correr(nombre, partes, extra=None, hide=()):   # python <mapa>.py salida.png [escala] [muestras] [x0,y0,x1,y1] · python <mapa>.py salida.png <pieza>
+    a = sys.argv[1:]; out = a[0]
+    if len(a) > 1 and extra and a[1] in extra: luzsol(); return extra[a[1]](out)
+    full = [0, 0, M.W, M.H]; k = float(a[1]) if len(a) > 1 else .3; sp = int(a[2]) if len(a) > 2 else 12; box = [int(q) for q in a[3].split(',')] if len(a) > 3 else full; t = time.time(); luzsol()
+    for i, f in enumerate(partes): seed(400+i); f(); print(f.__name__, round(time.time()-t), flush=True)
+    if box == full: datos(nombre)
+    shoot(out, *box, k, sp, hide=hide)

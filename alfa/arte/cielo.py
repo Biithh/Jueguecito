@@ -20,3 +20,9 @@ im=np.zeros((M,M,4));
 for i in range(3): im[...,i]=np.interp(f,[s[0] for s in st],[s[1][i] for s in st])
 im[...,3]=np.clip((1-r)*M/2/3,0,1)*255
 Image.fromarray(im.astype('uint8')).save(out+'/remolino.webp',quality=88)
+# red de luz del agua (cáusticas) en mosaico: solo el brillo, el juego la mueve en dos capas
+Q=512; y,x=np.meshgrid(np.arange(Q)/Q*2*np.pi,np.arange(Q)/Q*2*np.pi,indexing='ij'); px,py=x-250.,y-250.; ix,iy=px.copy(),py.copy(); c=np.ones((Q,Q)); T=23.7
+for n in range(5):
+    t=T*(1-3.5/(n+1)); ix,iy=px+np.cos(t-ix)+np.sin(t+iy),py+np.sin(t-iy)+np.cos(t+ix); c+=1/np.hypot(px/(np.sin(ix+t)/.005),py/(np.cos(iy+t)/.005))
+c=1.17-(c/5)**1.4; k=np.clip(np.abs(c)**8,0,1); k=np.clip(k*1.15,0,1)
+Image.fromarray(np.dstack([np.full((Q,Q,3),255.),k*255]).astype('uint8')).save(out+'/causticas.webp',quality=70)

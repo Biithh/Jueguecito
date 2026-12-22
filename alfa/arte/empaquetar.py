@@ -1,0 +1,22 @@
+"""Pasa las fotos al juego: python empaquetar.py mapa foto.png [calidad]  →  img/arte/mapa.webp (entera), -m (móvil), -s (carga y miniatura) y js/145-mapas-datos.js con las colisiones y luces."""
+import sys, json, os, glob
+from concurrent.futures import ThreadPoolExecutor
+A = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(A, '..', 'img', 'arte')
+def foto(name, png, q=84):
+    from PIL import Image; Image.MAX_IMAGE_PIXELS = None; im = Image.open(png).convert('RGB')
+    def go(a): s, w, c = a; (im if w >= im.width else im.resize((w, round(im.height*w/im.width)), Image.LANCZOS)).save(os.path.join(OUT, name+s+'.webp'), 'WEBP', quality=c, method=5)
+    with ThreadPoolExecutor(3) as e: list(e.map(go, [('', 99999, q), ('-m', 2048, 82), ('-s', 480, 72)]))
+def tapar(D, W=3200, c=16, R=17):   # huecos cerrados a los que no se llega andando: se rellenan para que no aparezca nada dentro
+    import numpy as np; from scipy.ndimage import label
+    n = W//c; Y, X = np.mgrid[0:n, 0:n]*c+c/2; lib = np.ones((n, n), bool)
+    for x, y, r in D['sol']+D['agua']: q = r+R; i0, i1, j0, j1 = [int(max(0, min(n, v))) for v in ((y-q)//c, (y+q)//c+1, (x-q)//c, (x+q)//c+1)]; lib[i0:i1, j0:j1] &= np.hypot(X[i0:i1, j0:j1]-x, Y[i0:i1, j0:j1]-y) > q
+    for x, y, w, h in D['wall']: lib &= ~((X > x-R) & (X < x+w+R) & (Y > y-R) & (Y < y+h+R))
+    L, k = label(lib); t = np.bincount(L.ravel()); t[0] = 0; m = (L > 0) & (L != t.argmax()); D['tapa'] = []
+    while m.any(): i, j = np.argwhere(m)[0]; x, y = int(X[i, j]), int(Y[i, j]); D['tapa'].append([x, y, 12]); m &= np.hypot(X-x, Y-y) > 12+R-3
+    D['agua'] = D['agua']+D.pop('tapa'); return D
+def datos():
+    D = {os.path.basename(f)[:-5]: tapar(json.load(open(f))) for f in sorted(glob.glob(os.path.join(A, 'datos', '*.json'))) if os.path.exists(os.path.join(OUT, os.path.basename(f)[:-5]+'.webp'))}   # solo los mapas que ya tienen foto
+    open(os.path.join(A, '..', 'js', '145-mapas-datos.js'), 'w').write("'use strict';\n// Generado por arte/empaquetar.py: qué choca (sol, wall), qué corta el paso pero deja pasar los disparos (agua), copas, luces y fuegos de cada mapa-foto.\nconst FT_DATA = {\n"+',\n'.join('  '+k+': '+json.dumps(v, separators=(',', ':'), ensure_ascii=False) for k, v in D.items())+'\n};\n')
+if __name__ == '__main__':
+    if len(sys.argv) > 2: foto(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 84)
+    datos()

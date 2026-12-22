@@ -193,7 +193,7 @@ function buildSolidGrid() {
 }
 function solidAt(x, y) {   // ¿hay un tronco, roca, edificio... en este punto?
   const l = solidGrid.get(Math.floor(x / SG) * 4096 + Math.floor(y / SG)); if (!l) return false;
-  for (const o of l) if ((x - o.x) ** 2 + (y - o.y) ** 2 < (o.solid * 0.85) ** 2) return true;
+  for (const o of l) if (!o.low && (x - o.x) ** 2 + (y - o.y) ** 2 < (o.solid * 0.85) ** 2) return true;   // `low`: agua, lava o foso; no se cruza, pero los disparos pasan por encima
   return false;
 }
 function worldBlockAt(x, y) { for (const z of blockList) if (z.world && Math.abs(x - z.x) < 20 && Math.abs(y - z.y) < 20) return true; return false; }

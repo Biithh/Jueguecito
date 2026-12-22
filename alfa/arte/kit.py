@@ -244,6 +244,7 @@ def flower(x, y, z, s, col, mid='#ffd84a', n=5):
 def tree(x, y, r, sd=1, trunk='#6b4a30', shadow_only=True, h=None, **k):   # tronco en el suelo; la copa va a una capa aparte (se dibuja por encima del jugador) y aquí solo deja su sombra
     h = h or r*.9; B(wood(), True).add(tr(lathe([(r*.2, 0), (r*.13, 8), (r*.1, h)], 10), x, y), trunk)
     for i in range(5): a = i*TAU/5+sd; B(wood(), True).add(tube([(x+math.cos(a)*r*.08, y+math.sin(a)*r*.08, 9), (x+math.cos(a)*r*.22, y+math.sin(a)*r*.22, 3), (x+math.cos(a)*r*.34, y+math.sin(a)*r*.34, -2)], r*.05, 6, r*.02), trunk)
+    for q, c in [(.098, '#c79a63'), (.07, '#a87a46'), (.045, '#cfa56c'), (.02, '#9a6c3c')]: B(wood()).add(tr(cyl(r*q, .8, 14, .2), x, y, h+(.1-q)*8), c)
     if shadow_only:
         for bx, by, bz, br in crown(r, sd): B(leaf(), True, 'sombra').add(tr(ball(br*.93, 12), x+bx, y+by, h+bz), '#305020')
 
@@ -290,13 +291,13 @@ def barrel(x, y, r=15, h=34, z=0, col='#9a6535', lid=True):
 def pot(x, y, r, cols=None, z=0, clay='#b8623c', green=None):
     B(stone(), True).add(tr(lathe([(r*.7, 0), (r, r*.9), (r*1.12, r*.95), (r*1.12, r*1.15), (r*.9, r*1.15), (r*.88, r*.9)], 24), x, y, z), clay); bush(x, y, r*.98, z+r*.75, cols=green or ('#28592c', '#3f8038', '#69a848', '#a6d66c'), leafs=4, dens=.12, flowers=(cols, .3) if cols else None)
 def lantern(x, y, h=62, col='#ffc46b', e=7):   # farola de hierro: base, poste y farolillo de luz
-    B(stone()).add(tr(cyl(10, 9, 8, 2.5), x, y), '#8d8577'); B(metal(), True).add(tr(cyl(3, h, 10, 1), x, y), '#3a3d45'); B(metal()).add(tr(cyl(9.5, 3, 6, 1), x, y, h), '#3a3d45'); B(glow(9), True).add(tr(cyl(7, 11, 6, 2), x, y, h+3), col)
-    for i in range(6): a = i*TAU/6; B(metal()).add(tr(cbox(1.8, 1.8, 14), x+math.cos(a)*8, y+math.sin(a)*8, h+2), '#2b2d33')
-    B(metal()).add(tr(lathe([(4.5, 0), (3, 5), (1, 7)], 6), x, y, h+15), '#4a4e58'); lamp(x, y, h+26, col, e)
+    B(stone()).add(tr(cyl(10, 9, 8, 2.5), x, y), '#8d8577'); B(metal(), True).add(tr(cyl(3, h, 10, 1), x, y), '#3a3d45'); B(metal()).add(tr(cyl(11, 3, 8, 1), x, y, h), '#3a3d45'); B(glow(5), True).add(tr(lathe([(8.5, 0), (10.5, 9), (9.5, 11)], 8), x, y, h+3), col)
+    for i in range(6): a = i*TAU/6; B(metal()).add(tr(cbox(1.8, 1.8, 14), x+math.cos(a)*10.4, y+math.sin(a)*10.4, h+2), '#2b2d33')
+    B(metal()).add(tr(lathe([(8.4, 0), (8, 2), (4, 8), (3.6, 10)], 8), x, y, h+14), '#4b5160'); B(gold(), True).add(tr(lathe([(3.8, 0), (3.4, 2.5), (1.4, 5), (2.2, 7), (.3, 9)], 12), x, y, h+24), '#d9a441'); lamp(x, y, h+26, col, e)
 def brazier(x, y, r=17, h=30, col='#ff8a2a', e=16):
     B(stone()).add(tr(lathe([(r*.9, 0), (r*.55, h*.4), (r*.6, h*.6), (r, h), (r*1.05, h+3), (r*.84, h+3), (r*.78, h-3)], 8), x, y), '#4b4a55'); B(glow(5)).add(tr(cyl(r*.8, 2, 16, .5), x, y, h-4), '#ff5a14')
-    for i in range(9): a = i*2.4; d = r*.62*math.sqrt(i/9); B(glow(9) if i % 2 else soil()).add(tr(rock(r*.24), x+math.cos(a)*d, y+math.sin(a)*d, h), '#ffb14a' if i % 2 else '#1c1310')
-    lamp(x, y, h+26, col, e)
+    for i in range(9): a = i*2.4; d = r*.62*math.sqrt(i/9); B(glow(3) if i % 3 else glow(1)).add(tr(rock(r*.26), x+math.cos(a)*d, y+math.sin(a)*d, h-2), ['#8a2a10', '#ff7a1c', '#ffa23a'][i % 3])
+    lamp(x, y, h+26, col, e); DATA['fuego'].append([round(x), round(y), round(r)])
 def letters(txt, x, y, r, a0, size, z, h, m, col, font=None, step=None, flip=False, emit=0):   # letras de bulto en corro
     f = bpy.data.fonts.load(font) if font else None
     for i, ch in enumerate(txt):
@@ -381,16 +382,26 @@ def lava(name='lava', scale=1.6, k=7, crust='#2a0c08', hot='#ff7a18', core='#ffe
     m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; b = n['Principled BSDF']; geo = n.new('ShaderNodeNewGeometry'); warp = n.new('ShaderNodeTexNoise'); warp.inputs['Scale'].default_value = .9; warp.inputs['Detail'].default_value = 4; L.new(geo.outputs['Position'], warp.inputs['Vector']); ad = n.new('ShaderNodeVectorMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = (1.3, 1.3, .5); L.new(warp.outputs['Color'], ad.inputs[0]); L.new(geo.outputs['Position'], ad.inputs[2])
     v = n.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = scale; L.new(ad.outputs[0], v.inputs['Vector']); r = n.new('ShaderNodeValToRGB'); L.new(v.outputs['Distance'], r.inputs[0]); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (*lin(core), 1); e[1].position = .5; e[1].color = (*lin(crust), 1); q = e.new(.09); q.color = (*lin(hot), 1); q = e.new(.26); q.color = (*lin('#a8240c'), 1)
     L.new(r.outputs[0], b.inputs['Base Color']); L.new(r.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = k; b.inputs['Roughness'].default_value = .5; MATS[name] = m; return m
-DATA = dict(sol=[], wall=[], copa=[], luz=[], agua=[])   # lo que el juego necesita saber: [x,y,r] que chocan, cajas [x,y,w,h], copas [x,y,r,tipo,variante], luces [x,y,r,'rgb',parpadeo]
+DATA = dict(sol=[], wall=[], copa=[], luz=[], agua=[], fuego=[], poza=[])   # lo que el juego necesita saber: [x,y,r] que chocan, cajas [x,y,w,h], copas [x,y,r,tipo,variante], luces [x,y,r,'rgb',parpadeo]
 def sol(x, y, r): DATA['sol'].append([round(x), round(y), round(r)])
 def wall(x, y, w, h): DATA['wall'].append([round(x), round(y), round(w), round(h)])
 def luz(x, y, r, rgb, fl=.2): DATA['luz'].append([round(x), round(y), round(r), rgb, fl])
+def poza(region, k, tol=2.5):   # superficie de agua, chocolate o lava: el juego mueve encima sus reflejos. Anillos orientados (los huecos al revés)
+    from shapely.geometry.polygon import orient
+    for p in polys(region.simplify(tol)):
+        if p.area > 700: q = orient(p); DATA['poza'].append([k]+[[round(v) for c in r.coords[:-1] for v in c[:2]] for r in (q.exterior, *q.interiors)])
 def arbol(x, y, r, kind='v', sd=1, **k): tree(x, y, r, sd); DATA['copa'].append([round(x), round(y), round(r), kind, sd % 3]); sol(x, y, max(9, r*.17))
 def solpath(P, r, paso=None):   # cadena de círculos a lo largo de una línea
     l = LineString(P); n = max(1, round(l.length/(paso or r*1.3)))
     for i in range(n+1): p = l.interpolate(i/n, normalized=True); sol(p.x, p.y, r)
-def datos(name):
-    import json; d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'datos'); os.makedirs(d, exist_ok=True); json.dump(DATA, open(os.path.join(d, name+'.json'), 'w'), separators=(',', ':'))
+def datos(name, solo=False):
+    import json
+    for q in ('sol', 'agua'):   # fuera los círculos que ya tapa otro
+        K = []
+        for a in sorted(DATA[q], key=lambda a: -a[2]):
+            if not any(math.hypot(a[0]-b[0], a[1]-b[1]) < b[2]*(.62 if q == 'agua' else .35) and math.hypot(a[0]-b[0], a[1]-b[1])+a[2] < b[2]*1.75 for b in K): K.append(a)
+        DATA[q] = K
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'datos'); os.makedirs(d, exist_ok=True); json.dump(DATA, open(os.path.join(d, name+'.json'), 'w'), separators=(',', ':'))
 def swirl(r, h, lobes=7, twist=1.1, n=56, m=18, p=.75, amp=.13):   # merengue de manga pastelera
     V, F = [], []
     for j in range(m):
@@ -403,3 +414,7 @@ def torus(R, r, n=40, k=14, sq=1):
     return np.array(V), [[i*k+j, ((i+1) % n)*k+j, ((i+1) % n)*k+(j+1) % k, i*k+(j+1) % k] for i in range(n) for j in range(k)]
 def striped(path, r, c1, c2, turns=.06, n=14):   # barra de caramelo a rayas en espiral
     L = LineString(path); m = max(8, int(L.length/3)); P = [L.interpolate(i/(m-1), normalized=True) for i in range(m)]; P = [(p.x, p.y, p.z) for p in P]; g = tube(P, r, n); V = g[0]; i = np.repeat(np.arange(m), n); a = np.tile(np.arange(n)/n, m); s = ((i*3*turns/2+a) % 1) < .5; C = np.where(s[:, None], lin(c1), lin(c2)); B(gloss(), True, 'raya').add(g, C)
+def grupo(fn, x=0, y=0, z=0, rot=0, s=1):   # construye algo en el origen y lo coloca girado: sirve para casas y muebles en ángulo
+    old = {k: (len(b.V)) for k, b in BS.items()}; fn(); c, q = math.cos(rot), math.sin(rot); R = np.array([[c, q, 0], [-q, c, 0], [0, 0, 1]])
+    for k, b in BS.items():
+        for i in range(old.get(k, 0), len(b.V)): b.V[i] = (b.V[i]*s) @ R+np.array([x, y, z]); b.Nr[i] = b.Nr[i] @ R

@@ -1221,6 +1221,7 @@ function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
 
 function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
+  if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
@@ -2135,6 +2136,7 @@ function render() {
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
   else {
   if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (134-ciudadela.js)
+  else if (ftOn()) ftFloor(cx, cy);   // mapa modelado en 3D (146-fotos.js)
   else {
   drawGround(cx, cy);
   drawMapFloor(cx, cy);
@@ -2806,19 +2808,24 @@ function drawMateTag(cx, cy) {
   ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(playerName(P), x, y - r - 22);
 }
-let atmoCv = null;
+let atmoCv = null, atmoRays = null;
 function drawAtmosphere() {   // viñeta suave y rayos de luz por encima del escenario
-  if (!atmoCv || atmoCv.width !== Math.ceil(VW) || atmoCv.height !== Math.ceil(VH)) {
-    atmoCv = document.createElement('canvas'); atmoCv.width = Math.ceil(VW); atmoCv.height = Math.ceil(VH); const g = atmoCv.getContext('2d');
-    const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.42, VW / 2, VH / 2, Math.max(VW, VH) * 0.78); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(2,6,10,.55)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
+  const W = Math.ceil(VW), H = Math.ceil(VH);
+  if (!atmoCv || atmoCv.width !== W || atmoCv.height !== H) {
+    atmoCv = document.createElement('canvas'); atmoCv.width = W; atmoCv.height = H; const g = atmoCv.getContext('2d');
+    const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.5, VW / 2, VH / 2, Math.max(VW, VH) * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.5, 'rgba(2,6,14,.1)'); v.addColorStop(1, 'rgba(2,6,14,.44)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
+    // rayos de sol: cada haz son muchas franjas finas superpuestas (borde difuminado), a un cuarto de tamaño. Se pintan 4,5 veces más fuertes y se rebajan al componer: con alfas de milésimas el redondeo a 8 bits dejaba una trama de puntos
+    atmoRays = document.createElement('canvas'); atmoRays.width = Math.ceil(VW / 4); atmoRays.height = Math.ceil(VH / 4); const r = atmoRays.getContext('2d'); r.scale(0.25, 0.25); r.globalCompositeOperation = 'lighter';
+    for (const [fx, w, al] of [[0.84, 0.2, 0.1], [0.6, 0.12, 0.07], [1.03, 0.1, 0.06]]) for (let k = 0; k < 14; k++) {
+      const h = VW * w * (k + 1) / 28, x0 = VW * fx, q = r.createLinearGradient(x0, 0, x0 - VW * 0.42, VH); q.addColorStop(0, `rgba(255,240,205,${(al / 14 * 1.9 * 4.5).toFixed(4)})`); q.addColorStop(0.55, `rgba(255,240,205,${(al / 14 * 4.5).toFixed(4)})`); q.addColorStop(1, 'rgba(255,240,205,0)'); r.fillStyle = q;
+      r.beginPath(); r.moveTo(x0 - h, -10); r.lineTo(x0 + h, -10); r.lineTo(x0 + h * 1.5 - VW * 0.5, VH + 10); r.lineTo(x0 - h * 1.5 - VW * 0.5, VH + 10); r.closePath(); r.fill();
+    }
   }
   const B = BIOMES[curBiome];
   if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && !SU_INDOOR.has(curBiome) && OPT.fx !== 'bajo' && curBiome !== 'barco' && !((game.night || 0) > 0.1 && (curBiome === 'camping' || curBiome === 'claro'))) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const [fx, w, ph] of [[0.78, 0.11, 0], [0.55, 0.06, 2], [0.95, 0.05, 4]]) { const x0 = VW * fx, al = 0.07 + 0.03 * Math.sin(game.t * 0.5 + ph), q = ctx.createLinearGradient(x0, 0, x0 - VW * 0.4, VH); q.addColorStop(0, `rgba(255,240,200,${al})`); q.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + VW * w, -10); ctx.lineTo(x0 + VW * w - VW * 0.48, VH + 10); ctx.lineTo(x0 - VW * 0.56, VH + 10); ctx.closePath(); ctx.fill(); }
-    ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.75 + 0.25 * Math.sin(game.t * 0.4)) / 4.5; ctx.drawImage(atmoRays, Math.sin(game.t * 0.11) * VW * 0.02, 0, VW, VH); ctx.restore();
   }
-  ctx.drawImage(atmoCv, 0, 0);
+  ctx.drawImage(atmoCv, 0, 0, VW, VH);
 }
 function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h); }
 function bar(x, y, w, h, f, color, bg) {

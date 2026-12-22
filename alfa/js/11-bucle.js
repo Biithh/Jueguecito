@@ -89,7 +89,7 @@ function update(dt) {
     if (game.arena && d2(b.x, b.y, game.arena.x, game.arena.y) > (game.arena.r + 20) ** 2) { b.dead = true; continue; }
     let blocked = false;
     for (const w of walls) if (segDist(b.x, b.y, w).d < b.r + 8) { blocked = true; break; }
-    for (const so of solids) if (d2(b.x, b.y, so.x, so.y) < so.solid * so.solid) { blocked = true; break; }
+    if (ftOn()) blocked = blocked || solidAt(b.x, b.y); else for (const so of solids) if (d2(b.x, b.y, so.x, so.y) < so.solid * so.solid) { blocked = true; break; }
     if (!blocked && mapWalls.length && wallHit(b.x, b.y, b.r * 0.5)) blocked = true;
     if (!blocked) for (const Q of players) if (!Q.dead && Q.barrier > 0) { const bd = Math.hypot(b.x - Q.x, b.y - Q.y); if (bd < 85 && bd > 25 && Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)) < 0.95) { blocked = true; Q.barrierHp -= b.dmg; } }
     if (!blocked) for (const z of blockList) if (Math.abs(b.x - z.x) < 20 + b.r && Math.abs(b.y - z.y) < 20 + b.r) { blocked = true; z.hp -= b.dmg; break; }

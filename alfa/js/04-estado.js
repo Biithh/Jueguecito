@@ -549,6 +549,7 @@ function mapThumb(k) {
   if (MAP_THUMBS[k]) return MAP_THUMBS[k];
   const S = 150, c = document.createElement('canvas'); c.width = S * 2; c.height = S * 2; const g = c.getContext('2d'); g.scale(2, 2);
   if (k === 'aleatorio') { g.fillStyle = '#1f2937'; g.fillRect(0, 0, S, S); g.fillStyle = '#e5e7eb'; g.font = 'bold 80px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', S / 2, S / 2 + 4); return (MAP_THUMBS[k] = c); }
+  if (ftOn(k)) { ftThumb(k, g, S); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(1, 1, S - 2, S - 2); return (MAP_THUMBS[k] = c); }
   const save = { props, mapWalls, mapRooms, mapDoors, baseWalls, solids, curBiome, w: WORLD.w, h: WORLD.h, curEra };
   try {
     curBiome = k; genProps();
@@ -583,7 +584,7 @@ function buildMapButtons() {
   for (const k of BIOME_KEYS) {
     const b = document.createElement('button');
     b.className = 'mapbtn';
-    const th = mapThumb(k), cv2 = document.createElement('canvas'); cv2.width = th.width; cv2.height = th.height; cv2.getContext('2d').drawImage(th, 0, 0);
+    const th = mapThumb(k), cv2 = document.createElement('canvas'); cv2.width = th.width; cv2.height = th.height; if (ftOn(k)) ftThumb(k, cv2.getContext('2d'), th.width); else cv2.getContext('2d').drawImage(th, 0, 0);
     b.appendChild(cv2); const lb = document.createElement('span'); lb.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name; b.appendChild(lb);
     if (OPT.map === k) b.classList.add('sel');
     b.addEventListener('click', () => { OPT.map = k; saveOpt(); buildMapButtons(); if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección

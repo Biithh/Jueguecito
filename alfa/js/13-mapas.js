@@ -379,6 +379,7 @@ function pushOutSolids(o) {
 function genProps() {
   setWorldSize();
   props = []; mapWalls = []; mapRooms = null; mapDoors = []; baseWalls = [];
+  if (ftOn()) { ftGen(); return; }   // mapa modelado en 3D: las colisiones vienen con la foto (146-fotos.js)
   const BB = BIOMES[curBiome] || BIOMES.bosque;
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
@@ -424,7 +425,7 @@ function genProps() {
     props.push({ kind: 'boulder', x, y, v: Math.floor(Math.random() * 3), s, solid: 44 * s });
     made++;
   }
-  props = props.filter(o => o.kind === 'crate' && curBiome === 'base' || o.onWall || !wallHit(o.x, o.y, 30));
+  props = props.filter(o => o.kind === 'cdsol' || o.kind === 'crate' && curBiome === 'base' || o.onWall || !wallHit(o.x, o.y, 30));
   if (curBiome === 'reino') { const pipes = props.filter(o => o.kind === 'pipe'); pipes.forEach((o, i) => { o.pair = pipes[(i % 2 ? i - 1 : i + 1) % pipes.length]; }); }
   for (const o of props) if (o.kind === 'tree' || o.kind === 'pine' || o.kind === 'deadtree') o.solid = 13 * o.s; else if (o.kind === 'cactus') o.solid = 15 * o.s;   // troncos y cactus también chocan
     else if (PROP_SOLID[o.kind]) o.solid = PROP_SOLID[o.kind] * o.s;
@@ -1337,6 +1338,7 @@ function drawProps(cx, cy) {
   }
 }
 function drawCanopies(cx, cy) {
+  if (ftOn()) { ftAir(cx, cy); return; }
   for (const p of props) {
     if (p.kind !== 'tree' && p.kind !== 'pine' && p.kind !== 'cubetree') continue;
     const sp = propSprite(p.kind === 'pine' ? 'pinecanopy' : p.kind === 'cubetree' ? 'cubecanopy' : 'canopy', p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy - 12;
@@ -1387,8 +1389,10 @@ function drawLighting(cx, cy) {
     const fl = 1 - lp[2] * (0.5 + 0.5 * Math.sin(game.t * 9 + p.x * 0.13) * Math.sin(game.t * 5.3 + p.y * 0.07));
     L(p.x, p.y, lp[0] * 2 * fl, 0.9); glows.push([sx, sy, lp[0] * fl, lp[1]]);
   }
+  if (ftOn()) ftLights(L, null, cx, cy);
   lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over';
   ctx.drawImage(lightCv, 0, 0, VW, VH);
+  if (ftOn()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ftLights(() => {}, true, cx, cy); ctx.restore(); }
   if (glows.length) {   // halo de color de esas luces
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [x, y, r, col] of glows) { const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},.32)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
