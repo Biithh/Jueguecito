@@ -1055,10 +1055,12 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    const D=150,pad=.16,[x0,y0,x1,y1]=S.env,bw=x1-x0+pad*2,bh=y1-y0+pad*2,W=Math.ceil(bw*D),H=Math.ceil(bh*D),nw=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';return [c,g]};
    const [m,mg]=nw(W,H);mg.setTransform(D,0,0,D,(pad-x0)*D,(pad-y0)*D);mg.fillStyle='#fff';mg.fill(S.line);
    const suave=(d)=>{let [a,ag]=nw(Math.ceil(W/2),Math.ceil(H/2));ag.drawImage(m,0,0,a.width,a.height);for(let f=4;f<=d;f*=2){const [b,bg]=nw(Math.ceil(W/f),Math.ceil(H/f));bg.drawImage(a,0,0,b.width,b.height);a=b}while(a.width<W/2){const [b,bg]=nw(a.width*2,a.height*2);bg.drawImage(a,0,0,b.width,b.height);a=b}return a};
-   const B1=suave(8),B2=suave(16),[c,g]=nw(W,H),n=hot.naturalWidth/512,x=(v*170+S.x*90+400)%200;
+   const redondo=(b)=>{const [r,rg]=nw(W,H);rg.drawImage(b,0,0,W,H);rg.drawImage(b,0,0,W,H);   // al desenfocar, las esquinas pierden más que los lados: quedan redondas
+     rg.globalCompositeOperation='destination-out';for(let i=0;i<26;i++){const a=srnd(i+v*40+S.x*9,3301)*T,d=.55+.5*srnd(i,3302+v),X=(pad-x0+(x0+x1)/2+Math.cos(a)*(x1-x0)/2*d)*D,Y=(pad-y0+(y0+y1)/2+Math.sin(a)*(y1-y0)/2*d)*D,s=(.05+.1*srnd(i,3303+v))*D;rg.globalAlpha=.5;rg.drawImage(cdSoft('0,0,0'),X-s*2,Y-s*.8,s*4,s*1.6)}return r};
+   const B2=suave(16),B1=redondo(B2),[c,g]=nw(W,H),n=hot.naturalWidth/512,x=(v*170+S.x*90+400)%200;
    const capa=(im,sx,sy,sw,sh,al,masks)=>{const [l,lg]=nw(W,H);lg.drawImage(im,sx,sy,sw,sh,0,0,W,H);lg.globalAlpha=.55;lg.drawImage(im,sx+60*n*(im===hot?1:1/n),sy,sw,sh,0,H*-.35,W,H*1.6);lg.globalAlpha=1;lg.globalCompositeOperation='destination-in';for(const b of masks)lg.drawImage(b,0,0,W,H);
-     const G=central?lg.createRadialGradient((pad-x0)*D,(pad-y0)*D,.06*D,(pad-x0)*D,(pad-y0)*D,1.1*D):lg.createLinearGradient(pad*D,0,W-pad*D,0);G.addColorStop(0,'rgba(0,0,0,.05)');G.addColorStop(.4,'rgba(0,0,0,.75)');G.addColorStop(1,'#000');lg.fillStyle=G;lg.fillRect(0,0,W,H);g.globalAlpha=al;g.drawImage(l,0,0)};
-   capa(T0,x,26,250,76,.85,[B1]);g.globalCompositeOperation='lighter';capa(T0,(x+90)%200,34,250,60,.35,[m,B2]);if(white)capa(hot,x*n,(128+34)*n,250*n,60*n,.34,[B2,B2,B2,B1]);
+     const G=central?lg.createRadialGradient((pad-x0)*D,(pad-y0)*D,.06*D,(pad-x0)*D,(pad-y0)*D,1.1*D):lg.createLinearGradient(pad*D,0,W-pad*D,0);G.addColorStop(0,'rgba(0,0,0,.05)');G.addColorStop(.4,'rgba(0,0,0,.75)');G.addColorStop(.78,'#000');G.addColorStop(1,'rgba(0,0,0,.25)');lg.fillStyle=G;lg.fillRect(0,0,W,H);g.globalAlpha=al;g.drawImage(l,0,0)};
+   capa(T0,x,26,250,76,.85,[B1]);g.globalCompositeOperation='lighter';capa(T0,(x+90)%200,34,250,60,.35,[B1,B2]);if(white)capa(hot,x*n,(128+34)*n,250*n,60*n,.34,[B2,B2,B2,B1]);
    q=[c,x0-pad,y0-pad,bw,bh];if(M.size>12)M.clear();M.set(k,q);return q
  }
  function drawInk(e,f,opacity){
