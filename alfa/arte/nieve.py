@@ -200,18 +200,24 @@ def suelo_():
         for i in range(int(P_.length/19)): p, q = P_.interpolate(i*19), P_.interpolate(i*19+1); a = math.atan2(q.y-p.y, q.x-p.x); s = 1 if i % 2 else -1; e = 52 if P_ in (CAL['e'], CAL['w'], CAL['sw']) else 0; px, py = p.x-math.sin(a)*(s*7+e), p.y+math.cos(a)*(s*7+e); B(NV(), True).add(tr((ball(1, 10)[0]*np.array([7, 3.6, 1.2]), ball(1, 10)[1]), px, py, gz(px, py)+.4, rot=a), '#93aacb')
 # ---------------------------------------------------------------- piezas
 def elip(x, y, z, a, b, c, col, m=None, rot=0): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z, rot=rot), col)
-def pino(cx, cy, R, sd):   # abeto nevado desde arriba: pisos de ramas anchas con el borde dentado y la nieve posada encima, comida por los lados
-    seed(sd); hue = ['#1f4d3c', '#28604a', '#347257', '#1a4234']
-    for k in range(8):
-        r = R*(1-k/8.4); n = 15-k; z = k*19; o = RNG.uniform(0, 1)
+def pino(cx, cy, R, sd, hue=('#17432f', '#1f5238', '#123626', '#4f8f6a'), nev=.8):   # abeto nevado desde arriba: pisos de ramas con sus ramitas de aguja y la nieve posada en montoncitos sobre cada una
+    seed(sd); V, F, C_ = [], [], []; c1 = lin(hue[3])
+    for k in range(9):
+        r = R*(1-k/9.4); n = 14-k; z = k*21; o = RNG.uniform(0, 1)
         for i in range(n):
-            a = (i+o)*TAU/n+RNG.uniform(-.07, .07); L = r*RNG.uniform(.88, 1.06); w = L*.2+5; m = 9; top, nie = [], []
+            a = (i+o)*TAU/n+RNG.uniform(-.1, .1); L = r*RNG.uniform(.82, 1.08); c0 = jit(RNG.choice(hue[:3]), .16); m = max(6, int(L/6)); cv = RNG.uniform(-.16, .16); pt = lambda t: (math.cos(a+cv*t)*L*t, math.sin(a+cv*t)*L*t, z+14-30*t*t); B(leaf(), True).add(tr(tube([pt(q/6) for q in range(7)], 2.4, 5, .8), cx, cy), c0*.6); nv = RNG.random() < nev
             for j in range(m+1):
-                t = j/m; q = w*math.sin(math.pi*min(1, t*.8+.16))**.8*(1.0 if j % 2 else .7)*(1.05-t*.55); zz = 15-26*t*t; top.append((L*t, q, zz)); nie.append((L*(.12+t*.76), q*(.62+.16*math.sin(j*2.1+i)), zz+3+2.4*math.sin(math.pi*t)))
-            for P_, c, mt in ((top, pick(hue, .1), leaf()), (nie, pick(['#eaf1fb', '#dfe9f7', '#f6f9ff'], .02), NV())):
-                if mt is not leaf() and RNG.random() < .2: continue
-                V = [(x, -y, z_) for x, y, z_ in P_]+[(x, 0, z_+3.4) for x, y, z_ in P_]+P_; F = [[q*(m+1)+j, q*(m+1)+j+1, (q+1)*(m+1)+j+1, (q+1)*(m+1)+j] for q in range(2) for j in range(m)]; B(mt, True).add(tr((np.array(V, float), F), cx, cy, z, rot=a), c)
-    monton(cx, cy, 11, 150, .8)
+                t = .08+.92*j/m; x_, y_, z_ = pt(t); w = (L*.34*math.sin(math.pi*min(1, t*.78+.2))**.7+3)*RNG.uniform(.82, 1.12)
+                for s in ((-1, 1) if j < m else (0,)):
+                    for e in range(3):
+                        q = a+cv*t+s*(1.0-.35*t+(e-1)*.2); l = w*(1-.16*abs(e-1)); ca, sa = math.cos(q), math.sin(q); h = 1.7; b = len(V)
+                        V += [(cx+x_-sa*h*.5, cy+y_+ca*h*.5, z_), (cx+x_+ca*l*.55-sa*h, cy+y_+sa*l*.55+ca*h, z_+2.2), (cx+x_+ca*l, cy+y_+sa*l, z_-4), (cx+x_+ca*l*.55+sa*h, cy+y_+sa*l*.55-ca*h, z_+.6), (cx+x_+sa*h*.5, cy+y_-ca*h*.5, z_)]; F.append([b+4, b+3, b+2, b+1, b])
+                        u = np.clip(t*.55+k*.045+RNG.uniform(-.1, .1), 0, 1); C_ += [mix(c0*.75, c1, u*g) for g in (.25, .6, 1, .6, .25)]
+                if nv and .12 < t < .93:   # nieve sobre la rama: montoncito con dedos que se meten entre las ramitas
+                    g_ = 1.15-.75*abs(t-.5); B(NV(), True).add(tr((ball(1, 9)[0]*np.array([L/m*.86+2, (w*.30+2)*g_, 3.4]), ball(1, 9)[1]), cx+x_, cy+y_, z_+3, rot=a+cv*t), pick(['#f4f8ff', '#e6eefa', '#fbfdff'], .02))
+                    for s in (-1, 1):
+                        if RNG.random() < .7: q = a+cv*t+s*(1.0-.35*t); l = w*RNG.uniform(.34, .72); B(NV(), True).add(tr((ball(1, 7)[0]*np.array([l*.44, 2.3, 2.4]), ball(1, 7)[1]), cx+x_+math.cos(q)*l*.6, cy+y_+math.sin(q)*l*.6, z_+2.8, rot=q), pick(['#eef4ff', '#dfe9f7'], .02))
+    B(leaf()).add((np.array(V, float), F), np.array(C_)); monton(cx, cy, 10, 176, .8)
 def lobo(): c = '#8f97a6'; elip(-2, 0, 13, 17, 7.6, 8, c); elip(6, 0, 15, 9, 8.6, 9, '#a9b0bd'); elip(17, 0, 19, 7.6, 6.2, 5.8, c); elip(24, 0, 17, 5.4, 3, 2.8, '#d8dde6'); elip(28.8, 0, 17.6, 1.7, 1.8, 1.5, '#1d1a1a'); [elip(q, s*5, 5, 2.6, 2.4, 5.4, '#7d8593') for q in (-11, 8) for s in (-1, 1)]; [B(cloth()).add(tr(lathe([(3.4, 0), (.4, 8)], 5), 13.5, q*4.6, 23), '#6b7280') for q in (-1, 1)]; [B(glow(2), True).add(tr(ball(1.2, 8), 21, q*3.2, 21), '#ffd35c') for q in (-1, 1)]; [elip(-19-i*5, math.sin(i)*2, 14-i, 6-i*.9, 4.6-i*.6, 4, c if i < 3 else '#d8dde6') for i in range(4)]
 def guardia(): # centinela con capa de piel negra, yelmo y lanza
     [elip(4, q*4.6, 2, 6, 3, 2.2, '#2b2f3a') for q in (-1, 1)]; B(cloth(), True).add(lathe([(12, 0), (11, 11), (7, 22), (4, 26)], 22), '#39404f'); B(cloth(), True).add(tr(lathe([(15, 0), (12, 12), (7, 22)], 22, False), -4, 0, 3), '#1d2230'); rr = random.Random(4); [elip(-3+math.cos(a)*9.4, math.sin(a)*11, 23+rr.uniform(-1, 1), 4.6, 3.8, 3.2, pick(['#5b5148', '#6d6257', '#4a4038'])) for a in np.linspace(0, TAU, 15)[:-1]]; elip(2.4, 0, 30, 6.4, 6.2, 6, '#e0b48e'); B(metal(), True).add(tr(lathe([(8, 0), (8, 3), (7, 7), (3, 10.6), (.5, 13)], 24), 0, 0, 30), '#aab6c6'); [elip(10, q*9, 17, 3, 2.8, 2.8, '#2b2f3a') for q in (-1, 1)]; B(wood(), True).add(tube([(-16, 10, 17), (34, 10, 18)], 1.4, 7), '#7a5638'); B(metal()).add(tr((np.array([(0, -2.8, 0), (13, 0, 0), (0, 2.8, 0), (2, 0, 2.4)]), [[0, 1, 3], [1, 2, 3], [2, 0, 3]]), 33, 10, 18), '#e8eef7')
