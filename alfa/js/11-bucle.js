@@ -615,8 +615,9 @@ function enemyStep(e, dt) {
     const sp = e.speed * (e.haste > 0 ? 1.45 : 1) * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1) * fcoldSpeed(e);
     e.slow -= dt;
     if (e.chill > 0) { e.chillT = (e.chillT || 0) - dt; if (e.chillT <= 0) e.chill = Math.max(0, e.chill - 20 * dt); }
-    const rg = e.t.ranged;
-    if (rg) {
+    const rg = e.t.ranged, rod = pfDetour(e, dt, d, sp);
+    if (rod) { e.x += rod[0] * sp * dt; e.y += rod[1] * sp * dt; }
+    else if (rg) {
       let dir = d > rg.far ? 1 : d < rg.near ? -1 : 0;
       const pw = dir >= 0 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
       if (pw) { const wx = pw[0] - e.x, wy = pw[1] - e.y, wd = Math.hypot(wx, wy) || 1; e.x += wx / wd * sp * dt; e.y += wy / wd * sp * dt; dir = 2; }

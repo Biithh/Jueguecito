@@ -63,8 +63,10 @@ def water(name='agua', deep='#0c5a78', shallow='#3fb7c4', foam='#d8fbff', scale=
     warp = n.new('ShaderNodeTexNoise'); warp.inputs['Scale'].default_value = 1.6; L.new(geo.outputs['Position'], warp.inputs['Vector']); ad = n.new('ShaderNodeVectorMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = (.5, .5, .5); L.new(warp.outputs['Color'], ad.inputs[0]); L.new(geo.outputs['Position'], ad.inputs[2])
     v = n.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = scale; L.new(ad.outputs[0], v.inputs['Vector'])
     ln = n.new('ShaderNodeMapRange'); ln.inputs[1].default_value = 0; ln.inputs[2].default_value = .09; ln.inputs[3].default_value = .5; ln.inputs[4].default_value = 0; L.new(v.outputs['Distance'], ln.inputs[0])
+    # la espuma no es una red igual por todas partes: manda cerca de la orilla y a manchas; en lo hondo casi no hay
+    zn = n.new('ShaderNodeTexNoise'); zn.inputs['Scale'].default_value = .85; zn.inputs['Detail'].default_value = 3; L.new(geo.outputs['Position'], zn.inputs['Vector']); zr = n.new('ShaderNodeMapRange'); [setattr(zr.inputs[i], 'default_value', q) for i, q in ((1, .4), (2, .62), (3, .1), (4, 1))]; L.new(zn.outputs['Fac'], zr.inputs[0]); mu = n.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L.new(ln.outputs[0], mu.inputs[0]); L.new(zr.outputs[0], mu.inputs[1])
     c1 = n.new('ShaderNodeMix'); c1.data_type = 'RGBA'; c1.inputs[6].default_value = (*lin(deep), 1); c1.inputs[7].default_value = (*lin(shallow), 1); sep = n.new('ShaderNodeSeparateColor'); L.new(at.outputs['Color'], sep.inputs[0]); L.new(sep.outputs[0], c1.inputs[0])
-    c2 = n.new('ShaderNodeMix'); c2.data_type = 'RGBA'; c2.inputs[7].default_value = (*lin(foam), 1); L.new(c1.outputs[2], c2.inputs[6]); L.new(ln.outputs[0], c2.inputs[0]); L.new(c2.outputs[2], b.inputs['Base Color'])
+    c2 = n.new('ShaderNodeMix'); c2.data_type = 'RGBA'; c2.inputs[7].default_value = (*lin(foam), 1); L.new(c1.outputs[2], c2.inputs[6]); L.new(mu.outputs[0], c2.inputs[0]); L.new(c2.outputs[2], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = rough; w = n.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 5; L.new(geo.outputs['Position'], w.inputs['Vector']); bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = wave; bp.inputs['Distance'].default_value = .05; L.new(w.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     MATS[name] = m; return m
 def glass(tint='#dff4ff', rough=.02):
@@ -250,7 +252,7 @@ def flower(x, y, z, s, col, mid='#ffd84a', n=5):
 def tree(x, y, r, sd=1, trunk='#6b4a30', shadow_only=True, h=None, **k):   # tronco en el suelo; la copa va a una capa aparte (se dibuja por encima del jugador) y aquí solo deja su sombra
     h = h or r*.9; B(wood(), True).add(tr(lathe([(r*.2, 0), (r*.13, 8), (r*.1, h)], 10), x, y), trunk)
     for i in range(5): a = i*TAU/5+sd; B(wood(), True).add(tube([(x+math.cos(a)*r*.08, y+math.sin(a)*r*.08, 9), (x+math.cos(a)*r*.22, y+math.sin(a)*r*.22, 3), (x+math.cos(a)*r*.34, y+math.sin(a)*r*.34, -2)], r*.05, 6, r*.02), trunk)
-    for q, c in [(.098, '#c79a63'), (.07, '#a87a46'), (.045, '#cfa56c'), (.02, '#9a6c3c')]: B(wood()).add(tr(cyl(r*q, .8, 14, .2), x, y, h+(.1-q)*8), c)
+    for q, c in [(.098, '#c79a63'), (.07, '#a87a46'), (.045, '#cfa56c'), (.02, '#9a6c3c')]: B(glow(.32)).add(tr(cyl(r*q, .8, 14, .2), x, y, h+(.1-q)*8), c)   # la copa le quita toda la luz: el corte lleva una pizca propia
     if shadow_only:
         for bx, by, bz, br in crown(r, sd): B(leaf(), True, 'sombra').add(tr(ball(br*.93, 12), x+bx, y+by, h+bz), '#305020')
 

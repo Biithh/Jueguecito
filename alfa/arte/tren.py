@@ -16,11 +16,13 @@ def tarima(x0, y0, x1, y1, cols, an=17, espiga=False, z=0):
             y = y0-RNG.uniform(0, 90)
             while y < y1: e = y+RNG.uniform(70, 150); a, b = max(y0, y+.6), min(y1, e-.6); b-a > 4 and B(wood()).add(tr(cbox(min(an, x1-x)-1, b-a, 4, .8), x+min(an, x1-x)/2, (a+b)/2, z), pick(cols, .06)); y = e
     else:
-        R = sbox(x0, y0, x1, y1); s = 46; w = 15
-        for i in range(int((x1-x0)/w/1.414)+14):
-            for j in range(int((y1-y0)/(s*1.414))+12):
-                for q in (0, 1):
-                    u, v = (i-8)*w+q*0, (j-6)*s*2+i*w+q*s; p = sbox(u, v, u+w-1, v+s-1) if q == 0 else sbox(u, v-0, u+s-1, v+w-1); p = shapely.affinity.translate(shapely.affinity.rotate(p, 45, origin=(0, 0)), (x0+x1)/2, y0-60); p = p.intersection(R)
+        R = sbox(x0, y0, x1, y1); s = 45; w = 15; D = max(x1-x0, y1-y0)*1.5; n = int(D/w); m = int(D/s)
+        for i in range(-n, n):
+            for j in range(-m, m):   # espiga de verdad: cada pareja se repite en (w,w) y (s,-s)
+                u, v = i*w+j*s, i*w-j*s
+                if abs(u) > D or abs(v) > D: continue
+                for p in (sbox(u+.5, v+.5, u+w-.5, v+s-.5), sbox(u+w+.5, v+.5, u+w+s-.5, v+w-.5)):
+                    p = shapely.affinity.translate(shapely.affinity.rotate(p, 45, origin=(0, 0)), (x0+x1)/2, (y0+y1)/2).intersection(R)
                     if p.area > 30: [B(wood()).add(prism(g, z-2, z+4, .8), pick(cols, .06)) for g in polys(p)]
 def alfombra(x0, y0, x1, y1, c, c2=LAT, z=4): rug(rrect(x0, y0, x1, y1, 8), z, c, c2); n = int((y1-y0)/46); [slab(star((x0+x1)/2, y0+(i+.5)*(y1-y0)/n, 9, 4, 4), z+2.4, z+3, c2, cloth(), .2) for i in range(n)]
 def lampara(x, y, z=30, c='#ffc878', r=9, fl=.08): B(gold(), True).add(tr(lathe([(7, 0), (3, 2), (2, z-6)], 16), x, y, 4), LAT); B(glow(3.4), True).add(tr(lathe([(r*1.3, 0), (r, 9), (r*.6, 12), (.4, 12.4)], 22), x, y, z), c); luz(x, y, 130, '255,205,130', fl); lamp(x, y, z+28, c, 6, 7)
@@ -136,7 +138,7 @@ def mirador(k=8):   # cola: salón mirador con ventanal curvo, telescopio y gran
     B(gold(), True).add(tr(lathe([(17, 0), (6, 3), (4, 30)], 20), CX, y1-46, 6), LAT); B(gold(), True).add(tube([(CX, y1-80, 34), (CX, y1-46, 40), (CX, y1-8, 50)], 7, 16, 11), LAT); sol(CX, y1-44, 22)
     Q = Polygon([(X0-14, y1+4), (X0+20, y1+44), (X0+150, y1+82), (CX, y1+94), (X1-150, y1+82), (X1-20, y1+44), (X1+14, y1+4)]); slab(Q, -46, 6, '#5a1f2e', gloss(), 5); slab(Q.buffer(-10), 5, 9, '#3a2418', wood(), 1); [B(gold(), True).add(tube([(p[0], p[1], 6), (p[0], p[1], 32)], 2, 7), LAT) for p in [Q.buffer(-5).exterior.interpolate(t).coords[0] for t in np.linspace(0, Q.buffer(-5).exterior.length, 46)] if p[1] > y1+12]; g = [p for p in Q.buffer(-5).exterior.coords if p[1] > y1+10]; B(gold(), True).add(tube(sorted([(a, b, 33) for a, b in g]), 2.8, 8), LAT)
     for s in (-1, 1): B(glow(8), True).add(tr(ball(10, 18), CX+s*250, y1+52, 14), '#ff3a3a'); luz(CX+s*250, y1+52, 110, '255,60,60', .1); lampara(CX+s*312, y0+40, 34); maceta(CX+s*318, y0+100, 14); butaca(CX+s*226, y0+50, 0 if s < 0 else math.pi, '#2f6a5a', 60)
-    slab(star(CX, y0+64, 34, 14, 8), 4, 5, LAT, gold(), .3)
+    slab(star(CX, y0+64, 34, 14, 8), 4, 5, "#e8bc4c", cloth(), .3)
 def todos(): locomotora(); fuelles(); salon(1); clasico(2); cafeteria(); biblioteca(); equipaje(); literas(); invernadero(); mirador(); DATA['abierto'] = 1
 # ---------------------------------------------------------------- paisaje que se repite cada T
 T = 1600
@@ -149,7 +151,7 @@ def per(X, Y, f, sd, n=4):   # ruido suave periódico en Y
 def paisaje(out):
     seed(77); hf = lambda X, Y: 10*per(X, Y, .008, 3)*np.clip((np.abs(X-1600)-520)/200, 0, 1)-60*np.clip(1-np.abs(X-rio(Y))/118, 0, 1)**.6
     def cf(X, Y, Z):
-        n = per(X, Y, .02, 5); C = ramp(np.clip(.5+n*.35+NR.uniform(-.1, .1, len(X)), 0, 1), [(0, '#4a5a22'), (.45, '#6f7c2c'), (.75, '#96943a'), (1, '#b8a248')]); d = np.abs(X-rio(Y)); C = np.where((d < 128)[:, None], lin('#b89a68'), C); C = np.where((d < 100)[:, None], lin('#2a4a4e'), C); p = np.clip(1-np.abs(np.abs(X-1600)-420)/70, 0, 1); C = C*(1-p[:, None]*.6)+lin('#7a6a4a')*p[:, None]*.6; return C*(.9+.2*NR.random((len(X), 1)))
+        n = per(X, Y, .02, 5); C = ramp(np.clip(.5+n*.35+NR.uniform(-.1, .1, np.shape(X)), 0, 1), [(0, '#4a5a22'), (.45, '#6f7c2c'), (.75, '#96943a'), (1, '#b8a248')]); d = np.abs(X-rio(Y)); C = np.where((d < 128)[..., None], lin('#b89a68'), C); C = np.where((d < 100)[..., None], lin('#2a4a4e'), C); p = np.clip(1-np.abs(np.abs(X-1600)-420)/70, 0, 1); C = C*(1-p[..., None]*.6)+lin('#7a6a4a')*p[..., None]*.6; return C*(.9+.2*NR.random((*np.shape(X), 1)))
     terrain(-20, -100, 3220, T+100, 7, hf, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35)); YY = np.linspace(-100, T+100, 90); R = Polygon([(rio(y)-112, y) for y in YY]+[(rio(y)+112, y) for y in YY[::-1]]); slab(R, -26, -22, '#2f7a86', mat('rioo', .05, noise=.1, nscale=5, bump=.5, bscale=22, ao=0, coat=1), .2)
     def rep(f):   # coloca y repite en los bordes para que la costura no se vea
         return lambda x, y, *a: [f(x, y+q, *a) for q in (-T, 0, T) if -170 < y+q < T+170]
@@ -192,4 +194,4 @@ def piezas(out):
     grupo(ge.nina, 845, 70, 0, 0, 1.6); grupo(ge.gato, 975, 70, 0, 0, 1.6)
     def poste(): B(metal(), True).add(tr(cyl(9, 90, 16, 1), 0, 0), '#4a525c'); B(metal(), True).add(tube([(0, 0, 84), (150, 0, 92)], 4, 10, 3), '#5a626c'); B(metal(), True).add(tube([(0, 0, 60), (90, 0, 88)], 2.6, 8), '#5a626c'); [B(gloss(), True).add(tr(cyl(5, 10, 12, 1), q, 0, 90), '#a8c8b8') for q in (110, 146)]; B(stone()).add(tr(cbox(40, 40, 10, 3), 0, 0), '#8a857c')
     grupo(poste, 60, 200); shoot(out, 0, 0, 1040, 260, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('tren', [todos], {'piezas': piezas, 'paisaje': paisaje}, alpha=True)
+if __name__ == '__main__': DATA['caja'] = [1150, -60, 2050, 3200]; correr('tren', [todos], {'piezas': piezas, 'paisaje': paisaje}, alpha=True)

@@ -1276,7 +1276,7 @@ function drawMapWalls(cx, cy) {
     else { ctx.fillRect(x, y, w.w, 4); ctx.fillRect(x, y, 4, w.h); }
     ctx.strokeStyle = maze ? '#8c7b3a' : '#3b2814'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
   }
-  if (curBiome === 'hogwarts') for (const o of props) {   // cuadros y estandartes colgados en la cara de los muros
+  if (curBiome === 'hogwarts' && !ftOn()) for (const o of props) {   // cuadros y estandartes colgados en la cara de los muros
     if (!o.onWall) continue; const x = o.x - cx, y = o.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
     if (o.kind === 'painting') {
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x - 15, y - 9, 32, 22);
@@ -1291,7 +1291,7 @@ function drawMapWalls(cx, cy) {
       ctx.fillStyle = em; circle(x, y, 4); ctx.fill();
     }
   }
-  for (const d of mapDoors) {   // puertas de la nave
+  if (!(ftOn() && FT[curBiome].solo)) for (const d of mapDoors) {   // puertas de la nave
     const x = d.x - cx, y = d.y - cy;
     if (x > VW || y > VH || x + d.w < 0 || y + d.h < 0) continue;
     const horiz = d.w > d.h;

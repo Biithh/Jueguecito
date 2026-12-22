@@ -40,7 +40,7 @@ const BIOMES = {
   barco:      { name: 'Barco en la tormenta', grade: 'rgba(60,90,140,.45)', base: '#0b2233', patches: ['16,50,74', '10,34,52'], grass: ['rgba(30,70,100,.3)', 'rgba(20,50,80,.3)'], pebble: ['#123247', '#0f2a3d'], cracks: 'rgba(0,0,0,.2)',
                 dark: 0.55, mote: 'rain', boat: true, noBoulders: true, props: {}, rock: ['#57534e', '#44403c', '#78716c'] },
   hogwarts:   { name: 'Colegio de magia', grade: 'rgba(255,190,110,.3)', base: '#3a3631', patches: ['70,64,58', '52,48,44'], grass: ['rgba(90,84,76,.2)', 'rgba(60,56,50,.2)'], pebble: ['#45403a', '#4f4943'], cracks: 'rgba(0,0,0,.35)',
-                dark: 0.5, mote: 'dust', castle: true, size: 4000, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+                dark: 0.36, mote: 'dust', castle: true, size: 3200, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
   ooo:        { name: 'La Tierra de Ooo', grade: 'rgba(255,200,230,.18)', base: '#6fbf5a', patches: ['120,200,100', '90,170,80'], grass: ['rgba(60,140,60,.25)', 'rgba(90,170,80,.25)'], pebble: ['#7fc96a', '#5fae52'], cracks: 'rgba(0,0,0,.08)',
                 dark: 0.05, mote: 'none', ooo: true, noBoulders: true, props: {}, rock: ['#a8a29e', '#78716c', '#d6d3d1'] },
   sanctum:    { name: 'Sanctum (Los 100)', grade: 'rgba(255,140,180,.2)', base: '#3f7a4a', patches: ['70,140,80', '50,110,66'], grass: ['rgba(120,190,110,.3)', 'rgba(80,150,90,.3)'], pebble: ['#4f8a58', '#427a4c'], cracks: 'rgba(0,0,0,.12)',
@@ -408,24 +408,32 @@ function campingEvents(dt) {
   }
   game.night = clamp((game.night || 0) + (game.isNight ? 1 : -1) * dt * 0.35, 0, 1);
 }
-let nightCv = null;
+let nightCv = null, hazCv = {};
+function hazLuz(rgb) {   // haz de linterna ya difuminado (se calcula una vez): nace ancho, se abre y se apaga por los bordes
+  if (hazCv[rgb]) return hazCv[rgb]; const N = 280, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = N; c.height = N; const I = g.createImageData(N, N), D = I.data, [r, gg, b] = rgb.split(',').map(Number);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / N, y = (j / N - 0.5), a = Math.abs(Math.atan2(y, x + 0.045)), d = Math.hypot(x, y), u = clamp((0.74 - a) / 0.58, 0, 1), v = clamp((1 - d) / 0.42, 0, 1), k = i * 4 + j * N * 4; D[k] = r; D[k + 1] = gg; D[k + 2] = b; D[k + 3] = 255 * u * u * (3 - 2 * u) * v * v * (3 - 2 * v); }
+  g.putImageData(I, 0, 0); return hazCv[rgb] = c;
+}
 function drawNight(cx, cy) {
   const n = (game.night || 0) * (curBiome === 'claro' ? 0.8 : 1); if ((curBiome !== 'camping' && curBiome !== 'claro') || n <= 0.01) return;
   if (!nightCv) nightCv = document.createElement('canvas');
   const w = Math.ceil(VW), h = Math.ceil(VH); if (nightCv.width !== w || nightCv.height !== h) { nightCv.width = w; nightCv.height = h; }
   const g = nightCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(3,5,14,${0.96 * n})`; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
-  for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, L = 540, a = Q.angle, hw = 0.5;
-    const cg = g.createRadialGradient(x, y, 20, x, y, L); cg.addColorStop(0, 'rgba(0,0,0,1)'); cg.addColorStop(0.7, 'rgba(0,0,0,.85)'); cg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = cg; for (let k = 0; k < 7; k++) { const w = hw + 0.07 - k * 0.028; g.globalAlpha = 0.24 + k * 0.07; g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - w, a + w); g.closePath(); g.fill(); } g.globalAlpha = 1;   // haz de la linterna, con el borde difuminado
+  for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, L = 540, a = Q.angle;
+    g.save(); g.translate(x, y); g.rotate(a); g.drawImage(hazLuz('255,240,200'), 0, -L * 0.54, L * 1.08, L * 1.08); g.restore();   // haz de la linterna
     const sg = g.createRadialGradient(x, y, 10, x, y, 85); sg.addColorStop(0, 'rgba(0,0,0,.9)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(x, y, 85, 0, TAU); g.fill(); }
-  if (ftOn()) for (const [x, y, r, , fl] of FT_DATA[curBiome].luz) { if (!cdSee(x, y, r)) continue; const f = 1 - fl * 0.3 * (0.5 + 0.5 * Math.sin(game.t * 9 + x)), R = r * f, X = x - cx, Y = y - cy, fg = g.createRadialGradient(X, Y, 6, X, Y, R); fg.addColorStop(0, 'rgba(0,0,0,.95)'); fg.addColorStop(0.5, 'rgba(0,0,0,.55)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill(); }   // farolillos, hogueras y ventanas del mapa modelado
+  if (ftOn()) { const S = cdSoft('0,0,0'); for (const [x, y, r, , fl] of FT_DATA[curBiome].luz) { const R = r * 1.55 * (1 - fl * 0.3 * (0.5 + 0.5 * Math.sin(game.t * 9 + x))); if (!cdSee(x, y, R)) continue; g.globalAlpha = 0.9; g.drawImage(S, x - cx - R, y - cy - R, R * 2, R * 2); g.globalAlpha = 0.8; g.drawImage(S, x - cx - R * 0.6, y - cy - R * 0.6, R * 1.2, R * 1.2); }   // farolillos, hogueras y ventanas del mapa modelado
+    for (const [x, y, a, w, l] of FT_DATA[curBiome].ven || []) if (cdSee(x, y, l * 2)) { g.globalAlpha = 0.85; g.save(); g.translate(x - cx, y - cy); g.rotate(a); g.drawImage(hazLuz('255,240,200'), -l * 0.1, -l * 0.9, l * 1.8, l * 1.8); g.restore(); } g.globalAlpha = 1; }
   for (const o of props) { if (o.kind !== 'firepit') continue; const x = o.x - cx, y = o.y - cy; if (x < -200 || y < -200 || x > VW + 200 || y > VH + 200) continue; const R = 150 + Math.sin(game.t * 9 + o.x) * 8, fg = g.createRadialGradient(x, y, 10, x, y, R); fg.addColorStop(0, 'rgba(0,0,0,.95)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }
   ctx.drawImage(nightCv, 0, 0, VW, VH);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';   // luz cálida de la linterna
-  for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, lg = ctx.createRadialGradient(x, y, 10, x, y, 480); lg.addColorStop(0, `rgba(255,236,170,${0.16 * n})`); lg.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 480, Q.angle - 0.5, Q.angle + 0.5); ctx.closePath(); ctx.fill(); }
+  for (const Q of players) { if (Q.dead) continue; ctx.save(); ctx.translate(Q.x - cx, Q.y - cy); ctx.rotate(Q.angle); ctx.globalAlpha = 0.2 * n; ctx.drawImage(hazLuz('255,226,150'), 0, -270, 540, 540); ctx.restore(); }
+  if (ftOn()) { for (const [x, y, r, rgb, fl] of FT_DATA[curBiome].luz) if (cdSee(x, y, r)) { const f = 1 - fl * 0.4 * (0.5 + 0.5 * Math.sin(game.t * 9 + x)), R = r * 1.15 * f; ctx.globalAlpha = 0.24 * n * f; ctx.drawImage(cdSoft(rgb), x - cx - R, y - cy - R, R * 2, R * 2); }   // el color cálido de cada farol
+    for (const [x, y, a, w, l] of FT_DATA[curBiome].ven || []) if (cdSee(x, y, l + 40)) { ctx.save(); ctx.translate(x - cx, y - cy); ctx.rotate(a); ctx.globalAlpha = 0.34 * n; ctx.drawImage(hazLuz('255,160,64'), -l * 0.1, -l * 0.9, l * 1.8, l * 1.8); ctx.globalAlpha = n; ctx.fillStyle = '#ffd890'; ctx.fillRect(-2, -w * 0.36, 4, w * 0.72); ctx.restore(); } }   // la luz que se escapa por las ventanas
   ctx.restore();
   if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-  ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙 Noche · apunta con el ratón para alumbrar', VW / 2, 92); ctx.textAlign = 'left';
+  ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙 Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
 }
 // el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
 function drawShipTilt() {
@@ -900,7 +908,7 @@ function drawMapSky(cx, cy) {
     for (let k = 0; k < 90; k++) { const x = ((k * 97 + game.t * 300) % (VW + 100)) - 50, y = ((k * 53 + game.t * 900) % (VH + 60)) - 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 22); ctx.stroke(); }
     ctx.restore();
   }
-  if (curBiome === 'hogwarts') {   // velas flotantes
+  if (curBiome === 'hogwarts' && !ftOn()) {   // velas flotantes
     ctx.save();
     for (let gx = Math.floor(cx / 260) * 260; gx < cx + VW + 260; gx += 260) for (let gy = Math.floor(cy / 260) * 260; gy < cy + VH + 260; gy += 260) {
       const h = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453, fr = h - Math.floor(h); if (fr < 0.45) continue;
