@@ -2087,6 +2087,7 @@ function drawWall(w, cx, cy) {
     }
     ctx.restore(); return;
   }
+  if (w.ice) { Nuevas.muroHielo(w, cx, cy); ctx.restore(); return; }   // Escarcha (nuevas-6.js)
   if (w.jn) { Nuevas.barricada(w, cx, cy); ctx.restore(); return; }   // construcción de Fortnite (nuevas-3.js)
   ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 18;
   ctx.beginPath(); ctx.moveTo(w.x1 - cx, w.y1 - cy); ctx.lineTo(w.x2 - cx, w.y2 - cy); ctx.stroke();

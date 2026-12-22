@@ -9,7 +9,7 @@
 const Nuevas = (() => {
   const { sin, cos, PI, min, max, abs, hypot, atan2, floor, pow } = Math, T = PI * 2;
   const sat = x => x < 0 ? 0 : x > 1 ? 1 : x, sua = x => { x = sat(x); return x * x * (3 - 2 * x); }, sal = x => 1 - pow(1 - sat(x), 3), sd = n => { const v = sin(n * 12.9898 + 4.137) * 43758.5453; return v - floor(v); };
-  const V = {}, J = {}, S = {}, C = {}, ancla = new WeakMap(), MUDO = new Set(['anima', 'hermano', 'rayo', 'omni', 'impostor', 'elastico', 'armadura', 'mercenario']) /* ya sacan su propio rótulo */, pocos = () => OPT.fx === 'bajo';
+  const V = {}, J = {}, S = {}, C = {}, FIG = {} /* fichas de skins propias: FIG[skin](c, o, t), mirando a +Y */, ancla = new WeakMap(), MUDO = new Set(['anima', 'hermano', 'rayo', 'omni', 'impostor', 'elastico', 'armadura', 'mercenario', 'conejo', 'arrendajo', 'mapache', 'aura', 'visor']) /* ya sacan su propio rótulo */, pocos = () => OPT.fx === 'bajo';
   const aparece = (t, l, a, b) => min(sat(t / (a || .15)), sat((l - t) / (b || .25)));
   // ------------------------------------------------------------------ zonas y estados
   function zona(k, x, y, r, life, o, e) {
@@ -109,7 +109,7 @@ const Nuevas = (() => {
   // qué le pasa al dibujo de este mob: null, o { tapa, esc, alto }
   function delMob(e) { if (!lista.length) return null; for (const z of lista) { const m = ancla.get(z); if (m ? m === e : z.o === undefined && !z.suelto && d2(z.x, z.y, e.x, e.y) < 90) return z; } return null; }
   const boom = (x, y, r, d, mat, c) => explosionAt(x, y, d * P.wDmg, r, c || P.c.color, false, mat === undefined ? undefined : Estallidos.LISTA.indexOf(mat));
-  return { V, J, S, C, MUDO, boom, siempre, zona, mob, ancla, paso, estado, fin, tick, en, mueve, lleva, anda, grande, vivos, da, cerca, delante, luego, veces, tiembla, arrastra, pose, devuelve, kit, lugar, luz, humo, sombra, trazo, cinta, curva, chispazo, vuelan, chispas, polvo, grietas, onda, letras, onoma, estrella, ficha, personaje, tenida, aire, cuerpo, bajo, sobre, nuevo, delMob, pocos, aparece, sat, sua, sal, sd, T };
+  return { V, J, S, C, FIG, MUDO, boom, siempre, zona, mob, ancla, paso, estado, fin, tick, en, mueve, lleva, anda, grande, vivos, da, cerca, delante, luego, veces, tiembla, arrastra, pose, devuelve, kit, lugar, luz, humo, sombra, trazo, cinta, curva, chispazo, vuelan, chispas, polvo, grietas, onda, letras, onoma, estrella, ficha, personaje, tenida, aire, cuerpo, bajo, sobre, nuevo, delMob, pocos, aparece, sat, sua, sal, sd, T };
 })();
 // ------------------------------------------------------------------ sonidos propios de estas técnicas
 Object.assign(SFX_EXTRA, {

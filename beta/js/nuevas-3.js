@@ -115,6 +115,7 @@
 
   // ================================================================ Thor: Vuelo de Mjolnir
   function mjolnir(k) { const g = ctx, { O, L } = kit('#b9c4d6', '#5b677c'); g.save(); g.scale(k, k); O('M-20 -2.4L4 -2.4L4 2.4L-20 2.4Z', '#6b4423', '#1d1006', 1.4); L('M-16 -2.4L-14 2.4M-11 -2.4L-9 2.4M-6 -2.4L-4 2.4', '#c89b5a', 1.2, .9); O('M3 -12L17 -12L20 -9L20 9L17 12L3 12L0 9L0 -9Z', '#aeb9cb', '#1a2130', 1.8); O('M3 -12L17 -12L20 -9L0 -9Z', '#e6edf7', null); O('M0 9L20 9L17 12L3 12Z', '#67738a', null); L('M10 -7L10 7M6 0L14 0', '#eaf4ff', 1.3, .7); g.restore(); }
+  Nuevas.mjolnir = mjolnir;
   C.tronador = () => { estado('vuelom', 1.05); P.nuDado = new Set(); P.nuAc = 0; P.nuA = P.angle; P.nuAlt = 1.1; sfx('whoosh'); luego(.45, () => { sfx('dash'); sfx('zap'); }); };
   J.vuelom = {
     mueve(dt, mx, my, t) { if (t < .45) { anda(mx * P.c.speed * .5 * dt, my * P.c.speed * .5 * dt); P.nuA = P.angle; return; } const d = atan2(sin(P.angle - P.nuA), cos(P.angle - P.nuA)); P.nuA += clamp(d, -3 * dt, 3 * dt); const v = 900; anda(cos(P.nuA) * v * dt, sin(P.nuA) * v * dt); P.angle = P.nuA; },

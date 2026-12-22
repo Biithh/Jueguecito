@@ -411,7 +411,7 @@ const Figuras=(()=>{
     if((o.pl?.armaFuera||0)<(s>0?1:2)){ball(0,3,6,'#65be4b');ball(-2,1,2,cream,null)}
     return
   }
-  if(o.pl?.armaFuera>0 && KitVistas.objeto(id))return;
+  if(o.pl?.armaFuera>0 && KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0)return;
   if(s<0&&!['twin','twinblade','saw','cannon','missile'].includes(item))return;
   ctx.rotate(-.16+(o.swinging?.45:0));
   if(Arsenal.hold(item,id,A,B,o,swing))return;
@@ -1114,7 +1114,9 @@ const Figuras=(()=>{
   if(!o.noShadow)el(x+2,y+c.r*.52,c.r*1.12,c.r*.62,'rgba(2,7,19,.35)',null);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang-Math.PI/2);ctx.lineJoin=ctx.lineCap='round';
   if(o.blink)ctx.globalAlpha*=.8;
-  if(id==='tirano'&&!c.skin){
+  if(Nuevas.FIG[c.skin]){
+   ctx.scale(sz,sz);Nuevas.FIG[c.skin](c,o,t)   // skins con ficha propia (nuevas-4.js)
+  }else if(id==='tirano'&&!c.skin){
    ctx.scale(sz,sz);Bocas.vader(o)
   }else if(id==='kaiju'){
    ctx.scale(sz,sz);reptile(c,o,ang)

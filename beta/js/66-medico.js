@@ -28,6 +28,7 @@ function drawMdBeam(Q, T, sx, sy, tx, ty) {
 
 // ---------------------------------------------------------------- Supercarga: brillo metálico en el médico y su paciente
 function mdUberShine(Q, cx, cy) {
+  if (Nuevas.supercarga) return Nuevas.supercarga(Q, cx, cy);   // nuevas-5.js
   const g = ctx, x = Q.x - cx, y = Q.y - cy, R = Q.r + 3, sw = ((game.t * 1.3) % 1) * 2 - 1;
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter';
   g.fillStyle = 'rgba(253,230,138,.12)'; g.fillRect(x - R, y - R, R * 2, R * 2);
