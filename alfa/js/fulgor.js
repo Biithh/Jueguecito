@@ -1063,7 +1063,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  function lengua(S,col,white,central,v){
    const k=col+v,M=S.tile||(S.tile=new Map());let q=M.get(k);if(q)return q;
    const T0=efHoja('fx-plasma',col,512,256),hot=artGet('fx-plasma');if(!T0||!hot)return null;
-   const D=150,pad=.16,[x0,y0,x1,y1]=S.env,bw=x1-x0+pad*2,bh=y1-y0+pad*2,W=Math.ceil(bw*D),H=Math.ceil(bh*D),nw=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';return [c,g]};
+   const D=MOBILE?96:150,pad=.16,[x0,y0,x1,y1]=S.env,bw=x1-x0+pad*2,bh=y1-y0+pad*2,W=Math.ceil(bw*D),H=Math.ceil(bh*D),nw=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';return [c,g]};
    const [m,mg]=nw(W,H);mg.setTransform(D,0,0,D,(pad-x0)*D,(pad-y0)*D);mg.fillStyle='#fff';mg.fill(S.line);
    const suave=(d)=>{let [a,ag]=nw(Math.ceil(W/2),Math.ceil(H/2));ag.drawImage(m,0,0,a.width,a.height);for(let f=4;f<=d;f*=2){const [b,bg]=nw(Math.ceil(W/f),Math.ceil(H/f));bg.drawImage(a,0,0,b.width,b.height);a=b}while(a.width<W/2){const [b,bg]=nw(a.width*2,a.height*2);bg.drawImage(a,0,0,b.width,b.height);a=b}return a};
    const redondo=(b)=>{const [r,rg]=nw(W,H);rg.drawImage(b,0,0,W,H);rg.drawImage(b,0,0,W,H);   // al desenfocar, las esquinas pierden más que los lados: quedan redondas
@@ -1119,7 +1119,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
          if(drift<1)ctx.setLineDash([max(.001,drift*len),20]);
          const g=ink2(central,c),gd=dark?ink2(central,edge):g,gw=ink2(central,white);
          ctx.globalCompositeOperation='source-over';
-         const TX=closed&&!basic&&!few?lengua(paths[p],dark?'#3a2560':palido(c),!dark&&palido(c)===c,central,Math.floor(game.t*11+i*1.7+p)%3):null;
+         const TX=closed&&!basic?lengua(paths[p],dark?'#3a2560':palido(c),!dark&&palido(c)===c,central,few?0:Math.floor(game.t*11+i*1.7+p)%3):null;
          if(closed&&!TX){ctx.globalAlpha=alpha*(dark?.7:.55);ctx.fillStyle=g;ctx.fill(line)}
          ctx.globalCompositeOperation='lighter';
          if(TX){   // lengua de plasma con la silueta de la técnica: respira y no tiene bordes duros

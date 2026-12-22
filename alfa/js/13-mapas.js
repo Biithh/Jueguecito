@@ -1971,11 +1971,7 @@ function drawZone(z, cx, cy) {
   } else if (z.type === 'gtrap') {   // trampa de fantasmas: caja con dos tapas y luz que sube
     const open = Math.min(1, Math.max(0, (z.t - 0.4) / 0.3)), fade2 = Math.min(1, (z.life - z.t) * 3);
     if (open > 0) {
-      ctx.globalAlpha = fade2 * 0.35; ctx.strokeStyle = '#a5f3fc'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); circle(x, y, z.r); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade2;
-      const g = ctx.createLinearGradient(0, y, 0, y - 120); g.addColorStop(0, 'rgba(165,243,252,.75)'); g.addColorStop(1, 'rgba(165,243,252,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.lineTo(x - 50, y - 120); ctx.lineTo(x + 50, y - 120); ctx.lineTo(x + 16, y); ctx.closePath(); ctx.fill();
-      for (let k = 0; k < 3; k++) { const a = z.t * 6 + k * 2.1, rr = z.r * (0.3 + ((z.t * 0.8 + k * 0.33) % 1) * 0.7); ctx.strokeStyle = 'rgba(240,171,252,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rr, a, a + 1.5); ctx.stroke(); }
+      efSorbo(ctx, x, y, z.r, z.t, 0, TAU, '120,220,255'); efAura(ctx, x, y, z.r, '#7fe9ff', fade2 * open * 0.45, z.t, z.seed || 1); efCono(ctx, x, y - 4, 135 * open, 15, 58, '110,215,255', fade2 * 0.6, z.t);   // 150-efectos.js: aire que entra, borde y haz de luz en hebras
       ctx.globalCompositeOperation = 'source-over';
     }
     ctx.globalAlpha = fade2;

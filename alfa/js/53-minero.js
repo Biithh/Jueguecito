@@ -26,9 +26,9 @@ function mnBlockBreak(z) { const c = MN_MAT[z.mat] || MN_MAT[1]; mnCubes(z.x, z.
 function mnCracks(z) {   // grietas en 5 fases, hechas de píxeles negros como al picar un bloque
   const dmg = 1 - Math.max(0, z.hp) / z.maxHp; if (dmg < 0.08) return; const stage = Math.min(5, Math.ceil(dmg * 5)), g = ctx;
   let sd = Math.floor((z.seed || 1) * 977); const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
-  g.fillStyle = 'rgba(0,0,0,.7)';
-  for (let k = 0; k < stage * 2; k++) { let px = Math.floor(rnd() * 4) - 2, py = Math.floor(rnd() * 4) - 2; const dx = rnd() < 0.5 ? 1 : -1, dy = rnd() < 0.5 ? 1 : -1; for (let j = 0; j < 2 + stage; j++) { g.fillRect(px * 5 - 2.5, py * 5 - 2.5, 5, 2.5); if (rnd() < 0.5) px += dx; else py += dy; if (Math.abs(px) > 3 || Math.abs(py) > 3) break; } }
-  if (stage >= 4) { g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(-20, -20, 40, 40); }
+  // cada grieta nace en el centro y avanza a escalones de 3 px; por dentro, sombra; en el canto de abajo, un filo de luz
+  const q = 3, C = []; for (let k = 0; k < stage + 2; k++) { let px = 0, py = 0; const an = (k + rnd() * 0.7) / (stage + 2) * TAU, L = 3 + stage * 1.4 + rnd() * 3; for (let j = 0; j < L; j++) { const d = an + (rnd() - 0.5) * 2.2; if (Math.abs(Math.cos(d)) > Math.abs(Math.sin(d))) px += Math.sign(Math.cos(d)); else py += Math.sign(Math.sin(d)); if (Math.abs(px) > 5 || Math.abs(py) > 5) break; C.push([px, py, j]); } }
+  g.fillStyle = 'rgba(255,255,255,.28)'; for (const [a, b] of C) g.fillRect(a * q - q / 2 + 1, b * q - q / 2 + 1, q, q); g.fillStyle = '#17110b'; for (const [a, b] of C) g.fillRect(a * q - q / 2, b * q - q / 2, q, q);
 }
 // ---------------------------------------------------------------- experiencia y pico nuevo
 function mnXp(e, Q) { const n = e.type === 'jefe' ? 12 : e.elite ? 5 : 2; for (let i = 0; i < n; i++) rfx({ k: 'mnxp', x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), vx: rand(-120, 120), vy: rand(-120, 120), life: rand(0.9, 1.3), o: Q, s: rand(3, 5), ph: Math.random() * TAU }); }

@@ -34,19 +34,19 @@ function gbPackFx(Q, cx, cy) {   // mochila de protones: luces que suben como un
 function gbTrapFx(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, endT = z.life - t;
   if (!z._gb) { z._gb = 1; kjDust(z.x, z.y, 18, 0.5); rkRing(z.x, z.y, 6, 40, 0.25, 3, '226,232,240', 0); }
-  if (t > 0.4 && z._gb === 1) { z._gb = 2; rkGlow(z.x, z.y, 80, 0.3, '165,243,252'); rkRing(z.x, z.y, 10, z.r, 0.4, 5, '165,243,252', 0); }
+  if (t > 0.4 && z._gb === 1) { z._gb = 2; rkGlow(z.x, z.y, 44, 0.25, '165,243,252'); rkRing(z.x, z.y, 10, z.r, 0.4, 5, '165,243,252', 0); }
   if (endT < 0.3 && z._gb === 2) { z._gb = 3; rkGlow(z.x, z.y, 90, 0.3, '255,255,255'); for (let i = 0; i < 6; i++) rkSmoke(z.x + rand(-10, 10), z.y + rand(-10, 10), 16, 0.8, 40); rkSparks(z.x, z.y, 8, 200, '165,243,252'); game.shake = Math.max(game.shake, 3); }
   if (t > 0.5 && endT > 0.3 && Math.random() < 0.5) {   // remolino: espectros/luces que caen dentro de la trampa
     const a = Math.random() * TAU, d = z.r * rand(0.6, 1); rfx({ k: 'gbwisp', x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, sx: z.x + Math.cos(a) * d, sy: z.y + Math.sin(a) * d, tx: z.x, ty: z.y, life: 0.5, ph: Math.random() * TAU });
   }
-  if (t > 0.5 && endT > 0.3) for (const e of enemies) { if (e.dead || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > z.r * z.r) continue; g.globalAlpha = 0.5; g.strokeStyle = 'rgb(165,243,252)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.lineDashOffset = -game.t * 50; g.beginPath(); g.moveTo(e.x - cx, e.y - cy); g.lineTo(x, y); g.stroke(); g.setLineDash([]); }
+  if (t > 0.5 && endT > 0.3) for (const e of enemies) { if (e.dead || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > z.r * z.r) continue; efRayito(g, e.x - cx, e.y - cy, x, y, '165,243,252', game.t); }
   g.globalAlpha = 1;
 }
 // trampa extra (C): misma trampa, dibujada aquí (zona evoz con fx 'gbtrap')
 function drawGbTrap2(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, open = Math.min(1, z.t / 0.25), fade = Math.min(1, (z.life - z.t) * 3);
-  g.globalAlpha = 0.3 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -z.t * 30; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * open * fade; const lg = g.createLinearGradient(x, y, x, y - 120); lg.addColorStop(0, 'rgba(253,224,71,.8)'); lg.addColorStop(1, 'rgba(253,224,71,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x - 50, y - 120); g.lineTo(x + 50, y - 120); g.lineTo(x + 14, y); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over';
+  efAura(g, x, y, z.r, '#ffd23f', fade * 0.7, z.t, z.seed || 1); efCono(g, x, y - 4, 135 * open, 13, 56, '255,214,90', fade, z.t);
+  if (efEnser(g, open > 0.4 ? 'trampaAb' : 'trampa', x, y, 56)) { g.globalAlpha = 1; gbTrapFx(z, cx, cy); return; }
   g.globalAlpha = fade; g.fillStyle = '#27272a'; g.fillRect(x - 16, y - 6, 32, 14); g.strokeStyle = '#a1a1aa'; g.lineWidth = 1.5; g.strokeRect(x - 16, y - 6, 32, 14); g.fillStyle = '#fbbf24'; g.fillRect(x - 3, y + 2, 6, 3);
   g.fillStyle = '#52525b'; g.fillRect(x - 16 - open * 6, y - 8, 15, 4); g.fillRect(x + 1 + open * 6, y - 8, 15, 4);   // tapas abiertas
   gbTrapFx(z, cx, cy);
