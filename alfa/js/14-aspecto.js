@@ -25,7 +25,8 @@ function heyes(r, o, col, size, fwd, gap) {
     if (bl > 0.6) hcirc(r * (fwd || 0.5) + 0.6, s * r * (gap || 0.32) - 0.8, (size || 2.6) * 0.35, 'rgba(255,255,255,.85)');
   }
 }
-function hhand(x, y, col, line, sz) { hcirc(x, y, sz || 4, col, line || 'rgba(0,0,0,.55)', 1.2); }
+let HAND_BUSY = 0;   // manos que ya dibuja el gesto o el rayo (0 ninguna, 1 la derecha, -1 la izquierda, 2 las dos): lo pone drawHero con fnBusy (132-fichas.js)
+function hhand(x, y, col, line, sz) { if (HAND_BUSY === 2 || (HAND_BUSY && HAND_BUSY * y > 0)) return; hcirc(x, y, sz || 4, col, line || 'rgba(0,0,0,.55)', 1.2); }
 
 const HEROES = {
   recluta: { head: SKIN.medio, suit: '#4d7c0f', line: '#1a2e05',
@@ -842,12 +843,13 @@ function drawHero(c, x, y, a, o) {
   for (const s of [-1, 1]) { const q = 1 + breath * 0.035; hell(-3 - stp * s * r * 0.17 * V.m, s * r * (0.9 + breath * 0.018), r * 0.48 * q, r * 0.4 * q, 0, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.suit, H.line, 2); if (H.pad && !hurt) H.pad(g, s); }
   ctx.restore();
   ctx.save(); ctx.translate(-Math.abs(stp) * 0.7 * V.m + breath * 0.5, stp * 1.1 * V.m);   // las manos acompañan el paso
+  HAND_BUSY = fnBusy(o.pl);
   if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
   }
-  ctx.restore(); ctx.restore();
+  HAND_BUSY = 0; ctx.restore(); ctx.restore();
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
   const hs = H.hs || 1, rh = r * hs;   // H.hs < 1: cabeza algo más pequeña para que se vean el traje y los hombros
   hcirc(x, y, rh, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.head);
@@ -1694,6 +1696,7 @@ function drawSlash(s, cx, cy) {
     const own = s.o || P, prog = Math.min(1, f * 2.4), r = s.range * (0.3 + 0.7 * prog), sz = own ? Math.max(7, own.r * 0.62) * (own.giant > 0 ? 1.6 : 1) : 9;
     const px = x + Math.cos(s.ang) * r, py = y + Math.sin(s.ang) * r, fc = own ? fistColor(own.c) : '#fcd9b6';
     ctx.globalAlpha = Math.min(1, (1 - f) * 2);
+    if (own && own.c && r > own.r * 1.5) { const hs = (s.flip || 1) * own.r * 0.8 * (own.giant > 0 ? 1.6 : 1); animArm(x - Math.sin(s.ang) * hs, y + Math.cos(s.ang) * hs, px - Math.cos(s.ang) * sz * 0.7, py - Math.sin(s.ang) * sz * 0.7, sz * 0.8, animSuit(own.c), fc); }   // el brazo que une el hombro con el puño
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
     for (const k of [-1, 0, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.7, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.7; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * (sz * 3.5) + ox, py - Math.sin(s.ang) * (sz * 3.5) + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.4 + ox, py - Math.sin(s.ang) * sz * 1.4 + oy); ctx.stroke(); }
     drawFist(px, py, s.ang, sz, fc);

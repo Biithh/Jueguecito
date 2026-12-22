@@ -274,8 +274,8 @@ function drawBeamHands(Q, x, y) {
   const charging = K || (B && B.phase === 'charge'), ang = B ? B.ang : Q.angle; ctx.rotate(ang);
   if (charging) {
     if (kind === 'kame') {   // manos juntas a un lado de la cadera con la bola creciendo
-      const k = K ? Math.min(1, K.t / 3) : 1 - B.t / B.total, hx = -r * 0.25, hy = r * 1.05;
-      for (const s of [-1, 1]) animArm(0, s * sh, hx + s * r * 0.12, hy, r * 0.42, suit, skin);
+      const k = K ? Math.min(1, K.t / 3) : 1 - B.t / B.total, hx = r * 0.62, hy = r * 1.02;   // el brazo contrario pasa por delante de la cara, no por encima del pelo
+      for (const s of [-1, 1]) { const ex = s < 0 ? r * 1.75 : -r * 0.1, ey = s < 0 ? -r * 0.75 : r * 1.35, tx = hx + r * 0.1; ctx.lineCap = 'round'; for (const [w, col, q] of [[r * 0.46, 'rgba(0,0,0,.55)', 1], [r * 0.34, skin, 1], [r * 0.38, suit, 0.45]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); for (let j = 0; j <= 8; j++) { const u = q * j / 8, v = 1 - u; ctx.lineTo(v * v * r * 0.1 + 2 * u * v * ex + u * u * tx, v * v * s * sh + 2 * u * v * ey + u * u * hy); } ctx.stroke(); } ctx.lineCap = 'butt'; }
       drawPalm(hx - r * 0.18, hy, Math.PI * 0.5, r * 0.45, skin); drawPalm(hx + r * 0.18, hy, -Math.PI * 0.5, r * 0.45, skin);
       glowDot(hx, hy, r * (0.5 + k * 0.9), '#38bdf8', 0.95); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#e0f2fe'; circle(hx, hy, r * (0.15 + k * 0.3)); ctx.fill();
     } else {   // Final Flash: brazos abiertos cargando y se juntan delante

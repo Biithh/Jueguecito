@@ -51,10 +51,20 @@ function fnEyes(g, E) {
   }
 }
 function fnMouth(g, w, curve, col) { const r = g.r; ctx.strokeStyle = col || '#7c2d12'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.89, -w * r); ctx.quadraticCurveTo(r * (0.89 + curve), 0, r * 0.89, w * r); ctx.stroke(); ctx.lineCap = 'butt'; }
+// ¿qué manos está dibujando ya el gesto (16-animaciones.js) o el rayo? Esas no se repiten en la ficha
+const FN_BUSY = { clap: 2, cast: 2, castp: 2, summon: 2, call: 2, charge: 2, force: 1, throw: 1, punch: 1, snap: 1, plant: 1, slam: 1 };
+function fnBusy(pl) {
+  if (!pl || !pl.c) return 0;
+  if (BEAM_HANDS[pl.c.id] && (pl.breath || pl.kiCharge || (pl.windup && pl.windup.kind === 'sphere'))) return 2;
+  if (pl.anim && FN_BUSY[pl.anim.k]) return FN_BUSY[pl.anim.k];
+  if (pl.c.kind === 'melee') for (let i = slashes.length - 1; i >= 0; i--) { const s = slashes[i]; if (s.style === 'punch' && s.o === pl && s.t < s.life * 0.8) return s.flip < 0 ? -1 : 1; }   // el puño que está fuera
+  return 0;
+}
 // brazos con manga y mano; el puño del lado que pega sale disparado con el golpe
 function fnArms(g, A) {
   const r = g.r, V = g.V || VD_0, sw = V.pl ? V.tw : g.swing || 1, k = V.pl ? V.k : 0;
   for (const s of A.only ? [A.only] : [-1, 1]) {
+    if (HAND_BUSY === 2 || HAND_BUSY === s) continue;
     const q = A.punch && s === sw ? k : 0, x = r * ((A.x || 0.78) + q * 1.15) - (A.gun ? g.rc * 4 : 0), y = s * r * ((A.y || 0.72) - q * 0.42), x0 = -r * 0.05, y0 = s * r * 0.85, mx = x0 + (x - x0) * 0.55, my = y0 + (y - y0) * 0.55;
     ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = r * 0.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
     ctx.strokeStyle = A.skin; ctx.lineWidth = r * 0.36; ctx.stroke(); ctx.strokeStyle = A.sleeve; ctx.lineWidth = r * 0.4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(mx, my); ctx.stroke();
@@ -110,15 +120,15 @@ HEROES.shinobi = { head: SKIN.claro, suit: '#f97316', line: '#2a1306', fist: SKI
 
 // ---------------------------------------------------------------- Jotaro: gorra rota que se funde con el pelo, gabardina con cadena dorada
 const FN_JOTA = { cap: 0, back: [[100, 0.6, 112, 1.22, 0.6, 0.1], [126, 0.6, 138, 1.36, 0.6, -0.1], [152, 0.6, 162, 1.3, 0.62, 0.1], [180, 0.6, 184, 1.42, 0.64, 0], [208, 0.6, 206, 1.28, 0.62, -0.1], [234, 0.6, 230, 1.36, 0.6, 0.1], [260, 0.6, 252, 1.2, 0.6, -0.1]] };
-HEROES.anima = { head: SKIN.claro, suit: '#20264a', line: '#05060d', fist: SKIN.claro,
-  back(g) { const r = g.r; fnCape(g, { len: 1.82, w: 1.18, col: '#20264a', dark: '#0e1228', light: '#454f86', line: '#05060d' }); },
+HEROES.anima = { head: SKIN.claro, suit: '#2f3b7a', line: '#0b0e22', fist: SKIN.claro,
+  back(g) { const r = g.r; fnCape(g, { len: 1.82, w: 1.18, col: '#2f3b7a', dark: '#1a2150', light: '#6f7fce', line: '#0b0e22' }); },
   pad(g, s) { const r = g.r; hell(-r * 0.1, s * r * 0.98, r * 0.3, r * 0.15, 0, 'rgba(148,163,230,.25)'); },
-  weapon(g) { const r = g.r; fnArms(g, { skin: SKIN.claro, sleeve: '#20264a', cuff: '#0e1228', punch: true }); ctx.strokeStyle = '#5c3b06'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 1.0); ctx.quadraticCurveTo(r * 0.95, r * 1.05, r * 0.95, r * 0.25); ctx.stroke(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([3, 1.6]); ctx.stroke(); ctx.setLineDash([]); },   // cadena del cuello
+  weapon(g) { const r = g.r; fnArms(g, { skin: SKIN.claro, sleeve: '#2f3b7a', cuff: '#d6a21a', punch: true }); ctx.strokeStyle = '#5c3b06'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 1.0); ctx.quadraticCurveTo(r * 0.95, r * 1.05, r * 0.95, r * 0.25); ctx.stroke(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([3, 1.6]); ctx.stroke(); ctx.setLineDash([]); },   // cadena del cuello
   top(g) { const r = g.r; fnHair(g, 'jota', FN_JOTA, FN_BLACK);
-    hcirc(-r * 0.12, 0, r * 0.84, '#262d55', '#05060d', 1.4);   // copa de la gorra
+    hcirc(-r * 0.12, 0, r * 0.84, '#35428a', '#0b0e22', 1.4);   // copa de la gorra
     ctx.strokeStyle = '#0e1228'; ctx.lineWidth = 1.1; for (const v of [-0.45, 0, 0.45]) { ctx.beginPath(); ctx.moveTo(-r * 0.12, 0); ctx.quadraticCurveTo(-r * 0.5, v * r * 0.9, -r * 0.88, v * r * 1.1); ctx.stroke(); }
     ctx.fillStyle = 'rgba(148,163,230,.4)'; ctx.beginPath(); ctx.ellipse(-r * 0.42, -r * 0.4, r * 0.3, r * 0.13, -0.7, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(r * 0.38, -r * 0.84); ctx.quadraticCurveTo(r * 1.02, -r * 0.5, r * 1.0, 0); ctx.quadraticCurveTo(r * 1.02, r * 0.5, r * 0.38, r * 0.84); ctx.quadraticCurveTo(r * 0.62, 0, r * 0.38, -r * 0.84); ctx.fillStyle = '#171c38'; ctx.fill(); ctx.strokeStyle = '#05060d'; ctx.lineWidth = 1.2; ctx.stroke();   // visera
+    ctx.beginPath(); ctx.moveTo(r * 0.38, -r * 0.84); ctx.quadraticCurveTo(r * 1.02, -r * 0.5, r * 1.0, 0); ctx.quadraticCurveTo(r * 1.02, r * 0.5, r * 0.38, r * 0.84); ctx.quadraticCurveTo(r * 0.62, 0, r * 0.38, -r * 0.84); ctx.fillStyle = '#222b5e'; ctx.fill(); ctx.strokeStyle = '#0b0e22'; ctx.lineWidth = 1.2; ctx.stroke();   // visera
     hrect(r * 0.3, -r * 0.24, r * 0.24, r * 0.48, '#facc15', '#6b4205', 1, 2); hcirc(r * 0.42, 0, r * 0.09, '#fff3ad', '#a16207', 0.8); hcirc(r * 0.3, -r * 0.52, r * 0.12, '#facc15', '#6b4205', 1); },
   face(g) { const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.7; for (const s of [-1, 1]) ctx.drawImage(rkGlowSpr('94,234,212'), r * 0.88 - 4, s * r * 0.3 - 4, 8, 8); ctx.restore(); for (const s of [-1, 1]) { hell(r * 0.9, s * r * 0.3, r * 0.07, r * 0.13, 0, '#ccfbf1', '#0f3d3a', 0.7); } } };   // la mirada bajo la visera
 
@@ -161,21 +171,21 @@ HEROES.vegeta = { head: SKIN.claro, suit: '#1f3fa8', line: '#0a1540', fist: '#f8
 // ---------------------------------------------------------------- Subaru: pelo corto peinado hacia atrás y chándal blanco, negro y naranja
 const FN_SUBA = { cap: [-0.12, 0.9, 58], back: [[92, 0.7, 98, 1.16, 0.4, 0.1], [112, 0.7, 118, 1.24, 0.42, 0.1], [134, 0.7, 138, 1.3, 0.42, 0.08], [156, 0.7, 160, 1.32, 0.42, 0.05], [180, 0.7, 182, 1.35, 0.42, 0], [204, 0.7, 202, 1.32, 0.42, -0.05], [226, 0.7, 222, 1.3, 0.42, -0.08], [248, 0.7, 243, 1.24, 0.42, -0.1], [268, 0.7, 262, 1.16, 0.4, -0.1]],
   front: [[50, 0.55, 40, 0.8, 0.3, 0.2], [20, 0.42, 14, 0.64, 0.3, 0.2], [-14, 0.42, -8, 0.62, 0.3, -0.2], [-48, 0.55, -36, 0.8, 0.3, -0.2]] };
-HEROES.subaru = { head: SKIN.claro, suit: '#23262f', line: '#07080b', fist: SKIN.claro,
+HEROES.subaru = { head: SKIN.claro, suit: '#30343f', line: '#e8701a', fist: SKIN.claro,
   back(g) { const r = g.r; ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.85); ctx.quadraticCurveTo(-r * 1.4, -r * 0.75, -r * 1.32, 0); ctx.quadraticCurveTo(-r * 1.4, r * 0.75, -r * 0.2, r * 0.85); ctx.closePath(); ctx.fillStyle = '#e8ebf0'; ctx.fill(); ctx.strokeStyle = '#07080b'; ctx.lineWidth = 1.4; ctx.stroke(); hrect(-r * 1.3, -r * 0.1, r * 0.5, r * 0.2, '#f97316'); },   // cuello del chándal
   pad(g, s) { const r = g.r; ctx.strokeStyle = '#f97316'; ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(-r * 0.46, s * r * 1.0); ctx.lineTo(r * 0.24, s * r * 1.02); ctx.stroke(); ctx.strokeStyle = '#e8ebf0'; ctx.lineWidth = r * 0.07; ctx.beginPath(); ctx.moveTo(-r * 0.4, s * r * 1.14); ctx.lineTo(r * 0.18, s * r * 1.15); ctx.stroke(); },
-  weapon(g) { fnArms(g, { skin: SKIN.claro, sleeve: '#23262f', cuff: '#f97316', punch: true }); },
-  top(g) { fnHair(g, 'suba', FN_SUBA, FN_BLACK); },
+  weapon(g) { fnArms(g, { skin: SKIN.claro, sleeve: '#3a3f4c', cuff: '#f97316', punch: true }); },
+  top(g) { fnHair(g, 'suba', FN_SUBA, ['#2b3040', '#141722', '#7d8aac', '#07080b']); },
   face(g) { fnEyes(g, { col: '#5b4630', size: 0.95, angry: 0.12, bw: 1.8 }); fnMouth(g, 0.18, 0.05); } };
 
 // ---------------------------------------------------------------- Chihiro (Kagurabachi): abrigo negro, cicatriz y Enten
 const FN_CHIH = { cap: [-0.1, 0.95, 54], back: [[98, 0.6, 112, 1.18, 0.56, -0.12], [126, 0.6, 140, 1.26, 0.58, 0.1], [156, 0.6, 164, 1.32, 0.6, -0.08], [186, 0.6, 188, 1.28, 0.6, 0.08], [216, 0.6, 212, 1.3, 0.58, -0.1], [246, 0.6, 236, 1.2, 0.56, 0.12]],
   front: [[56, 0.66, 38, 1.0, 0.4, -0.2], [26, 0.3, 24, 0.86, 0.32, 0.15], [0, 0.25, 6, 0.74, 0.34, 0.2], [-28, 0.3, -14, 0.84, 0.34, -0.2], [-56, 0.66, -40, 1.0, 0.4, 0.2]] };
-HEROES.enten = { head: '#f4dcc6', suit: '#1a1d27', line: '#04050a', fist: '#f4dcc6',
-  back(g) { const r = g.r; fnCape(g, { len: 1.66, w: 1.10, col: '#1a1d27', dark: '#090b11', light: '#454c63', line: '#04050a', paint(L) {   // pez dorado bordado
+HEROES.enten = { head: '#f4dcc6', suit: '#2a2f40', line: '#d0862a', fist: '#f4dcc6',
+  back(g) { const r = g.r; fnCape(g, { len: 1.66, w: 1.10, col: '#2a2f40', dark: '#141722', light: '#66708f', line: '#c0392b', paint(L) {   // pez dorado bordado
     ctx.save(); ctx.translate(-L * 0.72, 0); ctx.rotate(Math.sin(g.t * 2) * 0.12); ctx.fillStyle = '#e5512f'; ctx.beginPath(); ctx.ellipse(r * 0.08, 0, r * 0.26, r * 0.13, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-r * 0.14, 0); ctx.quadraticCurveTo(-r * 0.36, -r * 0.3, -r * 0.5, -r * 0.16); ctx.lineTo(-r * 0.34, 0); ctx.lineTo(-r * 0.5, r * 0.16); ctx.quadraticCurveTo(-r * 0.36, r * 0.3, -r * 0.14, 0); ctx.fill(); ctx.fillStyle = '#fbbf24'; ctx.fillRect(r * 0.05, -r * 0.05, r * 0.14, r * 0.05); ctx.restore(); } }); },
-  weapon(g) { const r = g.r; if (!g.o.swinging) { ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(0.4); fnKatana(33, { blade: '#e2e8f0', edge: '#ffffff', guard: '#d6a21a', grip: '#14161d', wrap: '#e5512f' }); ctx.restore(); } fnArms(g, { skin: '#f4dcc6', sleeve: '#1a1d27', cuff: '#090b11' }); },
-  top(g) { fnHair(g, 'chih', FN_CHIH, ['#171a26', '#080a10', '#4e5a7c', '#030408']); },
+  weapon(g) { const r = g.r; if (!g.o.swinging) { ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(0.4); fnKatana(33, { blade: '#e2e8f0', edge: '#ffffff', guard: '#d6a21a', grip: '#14161d', wrap: '#e5512f' }); ctx.restore(); } fnArms(g, { skin: '#f4dcc6', sleeve: '#2a2f40', cuff: '#c0392b' }); },
+  top(g) { fnHair(g, 'chih', FN_CHIH, ['#262b3d', '#10131d', '#7483ad', '#05060b']); },
   face(g) { const r = g.r; fnEyes(g, { col: '#c2342b', angry: 0.09, brow: '#080a10' }); ctx.strokeStyle = 'rgba(150,60,50,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 0.62); ctx.lineTo(r * 0.92, -r * 0.2); ctx.stroke(); } };
 
 // ---------------------------------------------------------------- Dio: melena dorada, diadema con corazón, chaqueta amarilla y El Mundo detrás
@@ -274,11 +284,11 @@ function ultBuffSafe(Q) { return zones.some(z => z.type === 'domain' && z.o === 
 // ---------------------------------------------------------------- Mob: tazón negro brillante, uniforme con botones dorados y poder psíquico
 const FN_MOB = { cap: [-0.08, 0.99, 47], front: [[47, 0.95, 26, 0.86, 0.3, 0], [-47, 0.95, -26, 0.86, 0.3, 0], [20, 0.4, 13, 0.72, 0.6, 0], [-20, 0.4, -13, 0.72, 0.6, 0]], hi: [[150, 0.62, 260, 0.66], [160, 0.5, 236, 0.52]] };
 const FN_MOB2 = { cap: [-0.1, 0.94, 60], back: [[92, 0.6, 92, 1.5, 0.5, 0.1], [116, 0.6, 118, 1.7, 0.5, -0.1], [140, 0.6, 142, 1.62, 0.5, 0.1], [164, 0.6, 166, 1.85, 0.52, -0.1], [190, 0.6, 190, 1.75, 0.52, 0.1], [214, 0.6, 214, 1.85, 0.52, -0.1], [238, 0.6, 238, 1.62, 0.5, 0.1], [264, 0.6, 264, 1.5, 0.5, -0.1]], front: [[40, 0.4, 44, 0.82, 0.4, 0.2], [0, 0.3, 4, 0.66, 0.4, 0.2], [-40, 0.4, -36, 0.82, 0.4, -0.2]] };
-HEROES.psiquico = { head: SKIN.claro, suit: '#232634', line: '#06070c', fist: SKIN.claro,
-  back(g) { const r = g.r; hell(-r * 0.4, 0, r * 0.82, r * 0.98, 0, '#1a1c28', '#06070c', 1.5); ctx.strokeStyle = '#474d68'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.6, 0); ctx.lineTo(-r * 1.18, 0); ctx.stroke(); },
+HEROES.psiquico = { head: SKIN.claro, suit: '#363c58', line: '#7c86b8', fist: SKIN.claro,
+  back(g) { const r = g.r; hell(-r * 0.4, 0, r * 0.82, r * 0.98, 0, '#2b3048', '#0a0c16', 1.5); ctx.strokeStyle = '#7c86b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.6, 0); ctx.lineTo(-r * 1.18, 0); ctx.stroke(); },
   pad(g, s) { hcirc(g.r * 0.22, s * g.r * 0.92, g.r * 0.08, '#facc15', '#6b4205', 0.8); },
-  weapon(g) { const r = g.r; fnArms(g, { skin: SKIN.claro, sleeve: '#232634', gun: true }); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const a = g.t * 2.4 + k * TAU / 3, R = r * 0.26; ctx.globalAlpha = 0.85; ctx.drawImage(rkGlowSpr(['192,132,252', '56,189,248', '244,114,182'][k]), r * 1.25 + Math.cos(a) * r * 0.26 - R, Math.sin(a) * r * 0.34 - R, R * 2, R * 2); } ctx.restore(); },
-  top(g) { const on = g.o.pl && g.o.pl.r100 > 0; fnHair(g, on ? 'mob2' : 'mob', on ? FN_MOB2 : FN_MOB, on ? ['#2a2140', '#120c20', '#f0abfc', '#06040c'] : ['#15171f', '#08090d', '#78839f', '#020305']); },
+  weapon(g) { const r = g.r; fnArms(g, { skin: SKIN.claro, sleeve: '#363c58', cuff: '#7c86b8', gun: true }); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const a = g.t * 2.4 + k * TAU / 3, R = r * 0.26; ctx.globalAlpha = 0.85; ctx.drawImage(rkGlowSpr(['192,132,252', '56,189,248', '244,114,182'][k]), r * 1.25 + Math.cos(a) * r * 0.26 - R, Math.sin(a) * r * 0.34 - R, R * 2, R * 2); } ctx.restore(); },
+  top(g) { const on = g.o.pl && g.o.pl.r100 > 0; fnHair(g, on ? 'mob2' : 'mob', on ? FN_MOB2 : FN_MOB, on ? ['#2a2140', '#120c20', '#f0abfc', '#06040c'] : ['#23273a', '#10131d', '#9aa6cc', '#05060b']); },
   face(g) { const on = g.o.pl && g.o.pl.r100 > 0; fnEyes(g, { col: on ? '#f0abfc' : '#14161d', pupil: on ? '#ffffff' : '#0b0d10', fwd: 0.74, size: 0.88, angry: on ? 0.12 : 0, brow: on ? '#120c20' : null }); fnMouth(g, 0.09, 0); } };
 
 // ---------------------------------------------------------------- Steven: melena de rizos y camiseta rosa con la estrella amarilla
@@ -295,7 +305,7 @@ const FN_ITAD = { cap: [-0.12, 0.9, 58], back: [[96, 0.65, 100, 1.26, 0.46, 0.12
 HEROES.boxeador = { head: SKIN.claro, suit: '#1d2338', line: '#06080f', fist: SKIN.claro,
   back(g) { const r = g.r; ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.9); ctx.quadraticCurveTo(-r * 1.5, -r * 0.95, -r * 1.55, 0); ctx.quadraticCurveTo(-r * 1.5, r * 0.95, -r * 0.2, r * 0.9); ctx.closePath(); ctx.fillStyle = '#c0262e'; ctx.fill(); ctx.strokeStyle = '#3f0a0e'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = '#7f151c'; ctx.lineWidth = 1.6; for (const q of [0.55, 0.9]) { ctx.beginPath(); ctx.moveTo(-r * 0.8, -r * q * 0.8); ctx.quadraticCurveTo(-r * 1.45, 0, -r * 0.8, r * q * 0.8); ctx.stroke(); } ctx.strokeStyle = 'rgba(255,170,170,.5)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-r * 0.7, -r * 0.84); ctx.quadraticCurveTo(-r * 1.36, -r * 0.76, -r * 1.42, -r * 0.2); ctx.stroke(); },   // capucha
   weapon(g) { const cu = g.o.curse; fnArms(g, { skin: SKIN.claro, sleeve: '#1d2338', cuff: cu ? '#0b0d10' : null, punch: true }); if (cu) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.15 * Math.sin(g.t * 9); for (const s of [-1, 1]) ctx.drawImage(rkGlowSpr('59,130,246'), g.r * 0.78 - g.r * 0.6, s * g.r * 0.72 - g.r * 0.6, g.r * 1.2, g.r * 1.2); ctx.restore(); },
-  top(g) { fnHair(g, 'itad', FN_ITAD, g.o.curse ? ['#e07a92', '#3a1118', '#ffd0dc', '#1c0509'] : ['#f29bb0', '#a8485f', '#ffe3ea', '#4a1522']); },
+  top(g) { fnHair(g, 'itad', FN_ITAD, g.o.curse ? ['#c9405c', '#14060a', '#ff9db0', '#ff2d3c'] : ['#f29bb0', '#a8485f', '#ffe3ea', '#4a1522']); },
   face(g) { const r = g.r, cu = g.o.curse; fnEyes(g, { col: cu ? '#dc2626' : '#8a5a2b', angry: cu ? 0.12 : 0.07, brow: cu ? '#3a1118' : '#a8485f', size: 0.98 });
     if (cu) { ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 1.4; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.8, s * r * 0.2); ctx.quadraticCurveTo(r * 0.86, s * r * 0.4, r * 0.72, s * r * 0.58); ctx.moveTo(r * 0.36, s * r * 0.12); ctx.lineTo(r * 0.46, s * r * 0.02); ctx.stroke(); hell(r * 0.8, s * r * 0.44, r * 0.045, r * 0.08, 0, '#dc2626', '#0b0d10', 0.7); } fnMouth(g, 0.2, 0.09, '#3f0a0e'); } else fnMouth(g, 0.14, 0.06); } };
 
