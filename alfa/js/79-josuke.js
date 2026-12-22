@@ -150,6 +150,11 @@ function drawJosukeAir(cx, cy) {
       const e = o.e; if (!e) continue; const ex = (e.dead ? o.x : e.x) - cx, ey = (e.dead ? o.y : e.y) - cy; if (!e.dead) { o.x = e.x; o.y = e.y; }
       const R = o.r * 1.45, form = Math.min(1, f / 0.06), crumble = f > 0.88 ? (f - 0.88) / 0.12 : 0;
       g.save(); g.translate(ex, ey); g.globalAlpha = (1 - crumble); g.scale(0.6 + form * 0.4, 0.6 + form * 0.4);
+      if (artGet('fx-trozos')) {   // caparazón de cantos: siete alrededor y uno grande encima; al romperse se abren
+        const sd = Math.round(o.seed * 40), op = crumble * R * 0.7 + (1 - form) * R * 1.4; for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + o.seed, d = R * 0.62 + op; efPiedra(g, Math.cos(a) * d, Math.sin(a) * d, R * (0.42 + 0.12 * srnd(sd + i, 3041)), sd + i, a * 2, 1 - crumble); }
+        efPiedra(g, op * 0.4, -op * 0.5, R * 0.66, sd + 8, o.seed, 1 - crumble); if (f < 0.14) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f / 0.14; const q = R * 1.7; g.drawImage(cdSoft(JS_L), -q, -q, q * 2, q * 2); }
+        g.restore(); if (crumble > 0 && !o.cr) { o.cr = 1; if (typeof hkRocks === 'function') hkRocks(o.x, o.y, 6, 140); } continue;
+      }
       g.beginPath(); for (let i = 0; i < 9; i++) { const t = i * TAU / 9, rr = R * (0.82 + 0.18 * Math.sin(o.seed * 3 + i * 2.7)); g.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } g.closePath();
       const gr = g.createLinearGradient(-R, -R, R, R); gr.addColorStop(0, '#a8a29e'); gr.addColorStop(1, '#57534e'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#292524'; g.lineWidth = 2; g.stroke();
       g.strokeStyle = 'rgba(41,37,36,.8)'; g.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const t = o.seed + i * 2.1; g.beginPath(); g.moveTo(Math.cos(t) * R * 0.2, Math.sin(t) * R * 0.2); g.lineTo(Math.cos(t + 0.3) * R * 0.6, Math.sin(t + 0.3) * R * 0.6); g.lineTo(Math.cos(t) * R * 0.85, Math.sin(t) * R * 0.85); g.stroke(); }

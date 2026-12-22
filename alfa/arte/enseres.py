@@ -161,6 +161,21 @@ def bolido():   # meteorito: corteza de placas de roca casi juntas sobre un núc
     for i in range(46):
         z = 1-(i+.5)/46*1.15; r = math.sqrt(max(0, 1-z*z)); a = i*2.39996+RNG.uniform(-.1, .1); x, y = r*math.cos(a), r*math.sin(a); s = RNG.uniform(24, 31)
         B(mat('piedra', .85, noise=.28, nscale=2.6, bump=.6, bscale=16, ao=.7)).add(tr(rock(s, .55), x*97, y*97, z*97, rot=a, tilt=('Y', math.acos(max(-1, min(1, z))))), pick(['#3a2c26', '#4a3830', '#5e483c', '#2c211d'], .06))
+def anillo():   # anillo de hierro forjado: canal central, cuerdas en los bordes y ocho sellos remachados
+    H = lambda k, c: B(acero(), True).add(tr(torus(*k, 72, 16), 0, 0, 12), c); H((100, 15), '#46566c'); H((112, 5), '#8fa6c0'); H((88, 5), '#7a90aa')
+    for i in range(72): a = i*TAU/72; E(math.cos(a)*112, math.sin(a)*112, 16, 5, 2.6, 3, '#a9bfd6', acero(), n=10, rot=a+.7)
+    B(mat('vena', .25, emit=2.2), True).add(tr(torus(100, 2.6, 72, 8), 0, 0, 27), '#4fc3ff')
+    for i in range(8): a = i*TAU/8; x, y = math.cos(a)*100, math.sin(a)*100; B(gold(), True).add(tr(cyl(10, 8, 24, 2.4), x, y, 22), '#c79a3e'); B(acero()).add(tr(cbox(8, 8, 5, 1.2), x, y, 29, rot=a+math.pi/4), '#2c394c')
+def corazon():   # corazón de esmalte rojo con filete de oro, antifaz blanco encima y una daga que lo atraviesa
+    h = np.array([(16*math.sin(t)**3*6.3, -(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))*6.3) for t in np.linspace(0, TAU, 120, endpoint=False)]); g = Polygon(h).buffer(0); n, K = len(h), 26
+    slab(g.buffer(11), 0, 10, '#e0ab4a', gold(), 4); slab(g.buffer(4), 9, 13, '#4a1a10', cloth(), 1); [E(*g.buffer(7.5).exterior.interpolate(k/44, normalized=True).coords[0], 11, 2.6, 2.6, 2.6, '#ffe2a0', gold(), n=10) for k in range(44)]
+    V = [(x*math.cos(u), y*math.cos(u)+4*math.sin(u), 11+46*math.sin(u)) for u in np.linspace(0, math.pi/2-.02, K) for x, y in h]; F = [[k*n+q, k*n+(q+1) % n, (k+1)*n+(q+1) % n, (k+1)*n+q] for k in range(K-1) for q in range(n)]+[list(range((K-1)*n, K*n))]
+    B(mat('esmalte', .16, noise=.05, nscale=1.4, coat=1, ao=.3), True).add((np.array(V), F), '#d3121f'); D = 2.25; q = lambda p, z0, z1, c, m, b: P(p, z0, z1, c, m, b, rot=D)
+    q([(-7, 0), (-7, 88), (0, 122), (7, 88), (7, 0)], 64, 70, '#b9c6d6', acero(), 2.8); q([(-1.6, 4), (-1.6, 86), (1.6, 86), (1.6, 4)], 69, 70.6, '#5d6b80', acero(), .3); q([(-30, -5), (-24, -9), (24, -9), (30, -5), (22, 5), (-22, 5)], 62, 74, '#e0ab4a', gold(), 3.4); q([(-6, -56), (6, -56), (5, -6), (-5, -6)], 62, 73, '#2c2030', cloth(), 3)
+    [q([(-7, -14-k*9), (7, -17-k*9), (7, -20-k*9), (-7, -17-k*9)], 71, 75, '#c8963c', gold(), 1) for k in range(5)]; a = D-math.pi/2; E(math.cos(a)*62, math.sin(a)*62, 68, 10, 10, 9, '#e0ab4a', gold(), n=24); E(math.cos(a)*62, math.sin(a)*62, 76, 5, 5, 4, '#e02838', mat('gema', .08, noise=.08, coat=.9, emit=.15, ao=.3), n=16)
+    e = suave(Polygon([(-80, -20), (-62, -34), (-32, -31), (0, -17), (32, -31), (62, -34), (80, -20), (66, 8), (36, 20), (13, 10), (0, -1), (-13, 10), (-36, 20), (-66, 8)]).buffer(6).buffer(-6)) if 'suave' in globals() else Polygon([(-80, -20), (-62, -34), (-32, -31), (0, -17), (32, -31), (62, -34), (80, -20), (66, 8), (36, 20), (13, 10), (0, -1), (-13, 10), (-36, 20), (-66, 8)]).buffer(9, 24).buffer(-9, 24).buffer(-5, 24).buffer(5, 24)
+    o = unary_union([shapely.affinity.rotate(shapely.affinity.scale(circle(s*37, -8, 1, 40), 19, 9), s*14) for s in (-1, 1)]); slab(e.buffer(2.6).difference(o.buffer(-2.4)), 72, 78, '#2a141c', cloth(), 1); slab(e.difference(o.buffer(1)), 77, 88, '#d9d2c8', mat('laca', .3, noise=.05, coat=.6), 5)
+    slab(e.buffer(-6).difference(o.buffer(5)).difference(e.buffer(-7.6)), 86, 88.6, '#c8963c', gold(), .4)
 def bulbo():   # cápsula voladora con forma de bulbo: gajos dorados con costillas, tres patas con zapata, ojos de buey encendidos y collar de hojas
     for k in range(3): a = k*TAU/3+.5; T([(math.cos(a)*50, math.sin(a)*50, 40), (math.cos(a)*92, math.sin(a)*92, 34), (math.cos(a)*108, math.sin(a)*108, 6)], 5, '#6b6f7c', acero(), n=12); B(gloss(), True).add(tr(cyl(14, 7, 24, 3), math.cos(a)*108, math.sin(a)*108, 0), '#c8402c')
     for k in range(12): a = k*TAU/12; c = '#f2a526' if k % 2 else '#fbbf45'; T([(math.cos(a)*q*82*1.0, math.sin(a)*q*82, 30+92*math.sqrt(max(0, 1-q*q))) for q in np.linspace(.12, 1, 14)], 12, c, gloss(), 23, 18)
@@ -176,6 +191,8 @@ if __name__ == '__main__':
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
+    elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp
+    elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

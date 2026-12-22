@@ -2473,6 +2473,7 @@ function render() {
   drawLighting(cx, cy);
   drawMapSky(cx, cy);
   drawAmbientAir(cx, cy);
+  efPantallas(ctx);   // carteles a pantalla completa: por encima de copas y nubes
   if (curBiome === 'laberinto') { ctx.fillStyle = 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH); }
   if (curBiome === 'nave' && game.t % 14 < 4) { ctx.fillStyle = `rgba(220,38,38,${0.08 + 0.07 * Math.sin(game.t * 7)})`; ctx.fillRect(0, 0, VW, VH); }   // luz amarillenta de fluorescentes
   drawMotes(cx, cy);

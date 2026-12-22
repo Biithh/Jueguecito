@@ -192,7 +192,7 @@ function pzAir(Q, cx, cy) {
   if (Q.pzHook > 0 && Q.pzHX !== undefined) {   // cable del gancho
     g.save(); g.strokeStyle = '#d1d5db'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); const f = 1 - Q.pzHook / 0.3; g.lineTo(x + (Q.pzHX - Q.x) * Math.min(1, f * 2), y + (Q.pzHY - Q.y) * Math.min(1, f * 2)); g.stroke(); g.restore();
   }
-  if (Q.pzAoa > 0 && Q === me) pzAoaScreen(g, PZ_AOA - Q.pzAoa, Q, cx, cy);
+  if (Q.pzAoa > 0 && Q === me) { const el = PZ_AOA - Q.pzAoa; pzAoaWorld(g, el, Q, cx, cy); efPantalla(g => pzAoaScreen(g, el)); }
   else if (Q.pzAoa > 0) pzAoaWorld(g, PZ_AOA - Q.pzAoa, Q, cx, cy);
 }
 function pzAoaWorld(g, el, Q, cx, cy) {   // la nube de pelea sobre los enemigos (la ven todos)
@@ -210,9 +210,8 @@ function pzAoaWorld(g, el, Q, cx, cy) {   // la nube de pelea sobre los enemigos
     g.restore();
   }
 }
-function pzAoaScreen(g, el, Q, cx, cy) {
+function pzAoaScreen(g, el) {
   // 1) barrido rojo con el rótulo
-  pzAoaWorld(g, el, Q, cx, cy);
   if (el < 0.55) {
     const f = el / 0.55, k = f < 0.2 ? f / 0.2 : f > 0.8 ? (1 - f) / 0.2 : 1;
     g.save(); g.globalAlpha = 0.55 * k; g.fillStyle = `rgb(${PZ_R})`; g.beginPath(); g.moveTo(0, VH * 0.3); g.lineTo(VW, VH * 0.18); g.lineTo(VW, VH * 0.62); g.lineTo(0, VH * 0.74); g.closePath(); g.fill();
@@ -225,15 +224,13 @@ function pzAoaScreen(g, el, Q, cx, cy) {
     const f = (el - 1.6) / (PZ_AOA - 1.6), k = f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1;
     g.save(); g.globalAlpha = k;
     const cxs = VW * 0.5, cys = VH * 0.55, RR = Math.hypot(VW, VH);   // rayos rojos y negros desde el centro
-    for (let i = 0; i < 18; i++) { const a0 = i * TAU / 18 + f * 0.4; g.fillStyle = i % 2 ? 'rgba(0,0,0,.9)' : `rgba(${PZ_R},.9)`; g.beginPath(); g.moveTo(cxs, cys); g.arc(cxs, cys, RR, a0, a0 + TAU / 18); g.closePath(); g.fill(); }
+    const tono = (a, b) => { const G = g.createRadialGradient(cxs, cys, 0, cxs, cys, RR); G.addColorStop(0, a); G.addColorStop(1, b); return G; }, negro = tono('rgba(34,6,10,.96)', 'rgba(2,2,4,.96)'), rojo = tono('rgba(255,46,52,.96)', 'rgba(150,0,14,.96)');
+    for (let i = 0; i < 18; i++) { const a0 = i * TAU / 18 + f * 0.4; g.fillStyle = i % 2 ? negro : rojo; g.beginPath(); g.moveTo(cxs, cys); g.arc(cxs, cys, RR, a0, a0 + TAU / 18); g.closePath(); g.fill(); }
+    g.fillStyle = 'rgba(0,0,0,.13)'; const pt = Math.max(12, RR / 70); for (let i = 0; i * pt < VW + pt; i++) for (let q = 0; q * pt < VH + pt; q++) { const px = (i + (q % 2) * 0.5) * pt, py = q * pt, rr = pt * 0.42 * clamp(Math.hypot(px - cxs, py - cys) / RR * 1.5 - 0.25, 0, 1); if (rr > 0.6) { g.beginPath(); g.arc(px, py, rr, 0, TAU); g.fill(); } }   // trama de imprenta que crece hacia los bordes
     g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(0, VH * 0.08); g.lineTo(VW, VH * 0.02); g.lineTo(VW, VH * 0.3); g.lineTo(0, VH * 0.36); g.closePath(); g.fill();   // franja blanca del rótulo
-    // silueta de Joker (cabeza rizada, gabardina y faldones) con el borde blanco
-    const S = Math.min(VW, VH) / 520 * (1 + 0.05 * f);
-    g.save(); g.translate(cxs + VW * 0.18, cys + 40 * S); g.rotate(-0.08); g.scale(S, S);
-    const body = () => { g.beginPath(); g.moveTo(-40, -40); g.lineTo(40, -40); g.lineTo(55, 60); g.lineTo(85, 150); g.lineTo(10, 92); g.lineTo(-10, 92); g.lineTo(-85, 150); g.lineTo(-55, 60); g.closePath(); g.moveTo(34, -70); g.arc(0, -70, 34, 0, TAU); for (let i = 0; i < 9; i++) { const a = -Math.PI + i * 0.4; g.moveTo(Math.cos(a) * 30 + 12, -70 + Math.sin(a) * 30); g.arc(Math.cos(a) * 30, -70 + Math.sin(a) * 30, 12, 0, TAU); } };
-    body(); g.strokeStyle = '#fff'; g.lineWidth = 7; g.stroke(); g.fillStyle = '#000'; g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-22, -74); g.lineTo(22, -74); g.lineTo(26, -64); g.lineTo(-26, -64); g.closePath(); g.fill();   // antifaz
-    g.fillStyle = `rgb(${PZ_R})`; for (const s2 of [-1, 1]) { g.beginPath(); g.ellipse(s2 * 50, 70, 9, 7, 0, 0, TAU); g.fill(); }   // guantes rojos
+    const S = Math.min(VW, VH) * (0.27 + 0.03 * Math.sin(f * 26) * (1 - f)) * rkBack(Math.min(1, f * 6)), hc = artGet('fx-corazon');   // el botín: un corazón con antifaz y la daga clavada, que late
+    g.save(); g.translate(cxs, cys + VH * 0.09); g.rotate(-0.1 + 0.03 * Math.sin(f * 9));
+    if (hc) { g.save(); g.globalAlpha = k * 0.55; g.drawImage(cdSoft('0,0,0'), -S * 1.1 + 14, -S * 1.05 + 22, S * 2.2, S * 2.2); g.restore(); g.drawImage(hc, -S, -S, S * 2, S * 2); }
     g.restore();
     pzRansom(g, 'TE ROBAREMOS', VW / 2, VH * 0.13, Math.min(40, VW / 16), 2);
     pzRansom(g, 'EL CORAZÓN', VW / 2, VH * 0.13 + Math.min(46, VW / 14), Math.min(40, VW / 16), 7);

@@ -669,7 +669,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    }else if(id==='shangchi'){
      for(let i=0;i<10;i++){
        const b=i*T/10+t*3,l=r*(.35+.51*sin(f*PI)),x=cos(b)*l,y=sin(b)*l;
-       oval(x,y,10,19,b,i%2?c:h,5,o);oval(x,y,10,19,b,white,1.4,o)
+       for(let m=1;m<6;m++)glow(cos(b-m*.075)*l,sin(b-m*.075)*l,15-m*2,i%2?c:h,o*(.6-m*.1))
      }
    }else if(id==='nyan'||id==='caos'){
      const colors=['#ff2954','#ff853f','#ffe92e','#71ff21','#23dfff','#bd67ff'];
