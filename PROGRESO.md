@@ -14,6 +14,11 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Propuestas de habilidades (22-12-2026, pedidas por el usuario)
+Repasados los 268 personajes: **`PROPUESTAS-HABILIDADES.md`** (14 rehacer, 54 cambiar una habilidad, 44 mejorar efectos, 156 dejar igual, y 3 arreglos generales). **No hay nada hecho**: espera a que el usuario elija.
+- El usuario marca sí / no y notas en https://claude.ai/artifact/1rmzaJQkBVJHR3nsZatcHp (se leen con `ArtifactData`, colección `votos`, un documento por `id`: `{v: 'si'|'no'|'', nota}`; los generales son `g-zonas`, `g-explosion` y `g-textos`).
+- **Fallo encontrado, sin arreglar**: la ulti de Subaru (zona `shamak`) hace daño y aturde, pero no se dibuja, ni en la beta ni en el juego principal.
+
 ## Beta · Base nueva (22-12-2026, pedida por el usuario)
 La ciudadela de la alfa, pasada a `beta/` y optimizada (`beta/js/ciudadela.js`, ver `CLAUDE.md`).
 - **Medido** (1280×720, sin tarjeta gráfica, ms por fotograma, día / noche): alfa 131 / 178; beta nueva 23 / 29; base anterior de la beta 25 / 22.

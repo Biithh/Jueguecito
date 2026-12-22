@@ -1,0 +1,289 @@
+# Propuestas de habilidades — beta (22-12-2026)
+
+> Pedido por el usuario: repasar los 268 personajes y decir qué cambiaría en cada uno, o si está bien como está. **Son propuestas: no hay nada hecho.** El usuario elige en la página «Propuestas para Asedio» (sí / no / nota) o por el chat. Daños y recargas se quedan igual. Las skins no están repasadas aparte.
+
+## Arreglos para muchos a la vez
+
+- **Zonas y bombas que son círculos transparentes.** Muchos de los 112 nuevos marcan el suelo con aros de color: Moon Knight, Homer, Harley, Tails, Lara Croft, Mikasa, Fern, Ace… Cambiaría ese aro común por marcas propias (sombra del objeto que cae, grieta, sello, mancha). Un solo arreglo mejora a decenas de personajes.
+- **La misma explosión pintada de otro color.** Link, Tracer, Deadpool, Crash, Rick, Inkling, Eren o Doom Slayer usan la misma bola de trozos en azul, rojo o verde. Haría varias explosiones de verdad según el material: fuego, plasma, tinta, cristal, energía y ácido.
+- **Descripciones que ya no cuadran.** Algunos textos son de cuando tenían nombres inventados: Sonic sale como «una liebre», Superman con «capa azul», Hollow Knight con «penacho rojo» y los aliens de Ben 10 con otros nombres.
+
+## Rehacer entero (14)
+
+- **1.º** **Anubis** (`anubis`) · Todo: Hoy son sellos y escudos. A: «Pesar el corazón», una balanza compara el corazón del enemigo con la pluma y, si pesa más, Ammit lo devora. C: «Vendas», momifica y arrastra. Q: «Juicio de Osiris», balanza gigante sobre toda la zona. Pasiva: cada muerte deja un corazón.
+- **1.º** **Alicia** (`alicia`) · Todo: A: «Bébeme / Cómeme», te encoges (intocable) o creces (aplastas), por turnos. C: «Gato de Cheshire», desapareces y tu sonrisa se queda distrayendo. Q: «¡Que le corten la cabeza!», la Reina manda una fila de naipes soldado. La hora del té pasa a pasiva.
+- **1.º** **Sun Wukong** (`wukong`) · Todo: A: subirse a la Nube Voladora y dirigirla. C: «¡Crece!», el bastón cruza la pantalla y luego se dobla. Q: se sopla unos pelos y nacen monos de verdad que pelean con bastón. Pasiva: el bastón crece con cada muerte.
+- **1.º** **Zeus** (`zeus`) · Todo: A: «Rayo maestro», lanza un rayo que se clava y sigue atrayendo relámpagos. C: «Metamorfosis», toro que embiste (o águila si apuntas lejos). Q: el cielo se cierra y una mano gigante tira los rayos.
+- **1.º** **Orfeo** (`orfeo`) · Todo: C: «No mires atrás», Eurídice te sigue 5 s; si no apuntas hacia ella, estalla en luz que cura y daña; si miras, se desvanece. Q: baja al Hades tocando y las almas salen del suelo bailando a su compás. La canción de cuna se queda. Sería una mecánica única.
+- **1.º** **Atenea** (`atlas_0`) · Todo: A: «Lechuza», vuela sobre los enemigos y muestra su punto débil (críticos). C: «Égida», escudo frontal con la cabeza de Medusa que petrifica a quien te ataca de cara. Q: «Falange», una línea de hoplitas avanza con los escudos juntos. Hoy A y C hacen lo mismo: un escudo.
+- **1.º** **Poseidón** (`atlas_1`) · Todo: A: «Golpe sísmico», clava el tridente, la tierra se parte y sale agua. C: «Hipocampos», caballos de espuma en estampida. Q: una ola de verdad que cruza toda la pantalla con su cresta. Pasiva: los mojados son arrastrados.
+- **1.º** **Hades** (`atlas_2`) · Todo: A: «Cerbero», las tres cabezas salen del suelo y muerden a tres enemigos. C: «Yelmo de las sombras», invisible y con golpe garantizado. Q: se abre la puerta del Inframundo y las manos arrastran a todos. Pasiva: cada muerte es una moneda para Caronte; con diez, te devuelve a la vida una vez.
+- **1.º** **Artemisa** (`atlas_3`) · Todo: Pasiva: las fases de la luna: la cuarta flecha es luna llena. A: «Jauría», sus perros corren tras la presa marcada. C: «Cierva sagrada», aparece, te lleva y deja flores que curan. Q: «Orión», se hace de noche y las estrellas de la constelación caen como flechas.
+- **1.º** **Ra** (`atlas_4`) · Todo: Pasiva: el sol cambia de mañana a mediodía y a ocaso, y con él el ataque. A: «Ojo de Ra», un ojo que vuela y quema lo que mira. C: «Barca solar», cruzas la pantalla. Q: la batalla contra Apofis: una serpiente gigante de sombra ataca a tus enemigos hasta que el sol la quema.
+- **1.º** **Bastet** (`atlas_5`) · Todo: Pasiva: nueve vidas de verdad (pequeñas segundas oportunidades). A: «Paso de gata», caes siempre de pie detrás del enemigo. C: «Sistro», su música atrae a gatos que arañan. Q: «Sejmet», se transforma en la leona de la guerra.
+- **1.º** **Odín** (`atlas_6`) · Todo: Básico: Gungnir vuela y siempre vuelve. A: «Huginn y Muninn», un cuervo golpea y el otro repite tu último ataque. C: «Sleipnir», carga con el caballo de ocho patas. Q: «Valhalla», se abre el arcoíris y los guerreros caídos cargan contigo.
+- **1.º** **Freyja** (`atlas_7`) · Todo: A: «Brísingamen», el collar hechiza a los enemigos y luchan por ti. C: «Carro de gatos», dos gatos gigantes tiran de su carro. Q: «Valquirias», bajan y levantan a los enemigos caídos como guerreros dorados.
+- 2.º **Reaper** (`segador`) · Todo: Se llama Reaper y tiene la voz del de Overwatch, pero lucha con guadaña y almas. Propongo hacerlo fiel: dos escopetas que tira al vaciarlas, Forma espectral, Paso entre las sombras y «Flor de la muerte». La cosecha de almas se queda como pasiva. Otra opción: dejar el kit y llamarlo «Segador».
+
+## Cambiar una habilidad (54)
+
+- **1.º** **Sonic** (`centella`) · C: El Spin dash es casi lo mismo que la Embestida cargada. → «Estela de anillos»: lanza una fila de anillos y la recorre a la velocidad de la luz; cada anillo recogido te salva de un golpe, como en sus juegos. Corregir también el texto: dice que es «una liebre».
+- **1.º** **Invencible** (`titan`) · C: «Serie de puñetazos normales» es una técnica de Saitama, que ya está en el juego. → «A rastras»: agarra al enemigo de delante y lo arrastra volando por el suelo, dejando un surco, mientras lo usa para golpear a los demás.
+- **1.º** **Deku** (`prodigio`) · C: El Smash de aire repite el ataque básico y la habilidad. → «Látigo Negro»: hebras negras que salen de los brazos, atrapan a varios enemigos y los traen de un tirón. Le da algo que no es otro puñetazo.
+- **1.º** **Naruto** (`shinobi`) · Q: La ulti y el Rasengan de la C son la misma esfera. → «Modo Kurama»: 10 s con el manto de chakra naranja, las nueve colas barren alrededor y termina con una Bijūdama. El Rasengan se queda en la C.
+- **1.º** **Iron Man** (`armadura`) · C: El Unirrayo de la C y la ulti son el mismo rayo del pecho. → «Legión de Hierro»: dos armaduras de su casa llegan volando, disparan 8 s y se despiden.
+- **1.º** **Luffy** (`elastico`) · C: La Gatling repite la Ráfaga elástica. → «Globo de goma»: se infla como un globo; las balas y los enemigos rebotan contra su barriga y salen disparados.
+- **1.º** **Deadpool** (`mercenario`) · C + Q: La granada es genérica y la ulti no se ve: se cura y no pasa nada en pantalla. C → «Cuarta pared»: arranca un trozo de la interfaz (su barra de vida, un cartel) y lo tira contra los enemigos. Ulti: que se vea cómo se rehace a trozos, con sus comentarios.
+- **1.º** **Jotaro** (`anima`) · C: «¡ORA ORA!» y «Ráfaga» son la misma habilidad. → «Star Finger»: Star Platinum estira los dedos y atraviesa a todos en línea recta en un instante.
+- **1.º** **Aoi Todo** (`hermano`) · C: «Intercambio» es otra Palmada. → «Doble palmada»: intercambia las balas enemigas con los enemigos cercanos y se disparan entre ellos. En la serie puede cambiar cualquier cosa con energía maldita.
+- **1.º** **Ben 10** (`omni`) · C: La Lluvia de diamantes sale aunque no seas Diamante. → Que la C dependa del alien: cada uno de los diez, su propia técnica. También usar los nombres oficiales de los aliens.
+- **1.º** **Rayo McQueen** (`rayo`) · C: Un derrape que casi no se ve. → «Parada en boxes»: Guido te cambia las cuatro ruedas en un segundo: te cura y las ruedas viejas salen rodando contra los enemigos. ¡Pit stop!
+- **1.º** **Impostor** (`impostor`) · C: Apagar las luces repite la ulti. → «Reunión de emergencia»: pulsa el botón rojo, los enemigos se sientan y votan: el más votado sale expulsado al espacio con su cartel de «No era el Impostor».
+- **1.º** **Jay** (`jay`) · C: Habilidad y C son los mismos rayos. → «Caza Storm»: pasa con su avión azul soltando descargas en línea.
+- **1.º** **Medusa** (`medusa`) · C + Q: Lo de convertir en estatuas ya funciona. C («Muda», casi invisible) → «Nido de serpientes»: su pelo se estira y muerde a todos los de alrededor. Ulti: que ella se eleve, los ojos llenen la pantalla y las estatuas revienten en bloques.
+- 2.º **Jonesy** (`recluta`) · C: Granada (la que tiene todo el mundo) → «Granada de onda de choque»: el cristal morado de Fortnite estalla y lanza por los aires a los enemigos y también a ti, sin hacerte daño: sirve para pegar y para escapar. Además, que la Barricada se construya por piezas (madera, piedra, metal).
+- 2.º **Escopetera** (`escopetera`) · C: El cartucho de dragón repite la ulti. → «Doble cañón al suelo»: dispara los dos cañones a sus pies, sale despedida hacia atrás y tumba a los que la rodeaban. Le da escape a alguien que lucha tan cerca.
+- 2.º **Mago** (`mago`) · C: Bola de fuego: varios personajes tienen una igual. → «Hechizo oveja»: convierte 3 s a los tres enemigos más cercanos en ovejas que balan y no atacan; al volver, estallan en lana.
+- 2.º **Link** (`explorador`) · Q: Un abanico de 15 flechas es poco para la ulti de Link. → «Golpe de la Trifuerza»: una flecha de luz encierra al más fuerte entre dos triángulos dorados y Link remata con una ráfaga de tajos; los de alrededor reciben la onda. Las skins de BotW y TotK se quedan igual.
+- 2.º **Thor** (`tronador`) · C: «Llamar al rayo» es una ulti en pequeño. → «Vuelo de Mjolnir»: hace girar el martillo por la correa (para las balas) y sale volando agarrado a él, dejando un rastro de rayos.
+- 2.º **Tung Tung Tung Sahur** (`triplet`) · C: El batazo ya es su ataque. → «Tres avisos»: llama a la puerta de un enemigo (tun, tun, tun); a la tercera aparece detrás de él con el bate. Es justo la historia del meme.
+- 2.º **Rick** (`cientifico`) · C: Tres cohetes sin gracia. → «¡Soy Pepinillo Rick!»: 5 s convertido en pepinillo con su armadura de ratas: pequeñísimo, rápido, con cuchillas y láser.
+- 2.º **Kirby** (`gloton`) · C: Un espadazo fijo no pega con alguien que copia poderes. → «Escupir estrella»: lo que lleva en la boca sale convertido en estrella; cuanto más tragado, más grande.
+- 2.º **Samus** (`cazadora`) · C: El Supermisil repite la Lluvia de misiles. → «Rayo de hielo»: congela al enemigo y, si le das otra vez, revienta en pedazos que dañan alrededor.
+- 2.º **Ryu** (`karateka`) · C: El Puño del dragón ya sale de su habilidad al moverse. → «Carga Denjin»: respira medio segundo y el siguiente Hadouken sale eléctrico, atraviesa y aturde.
+- 2.º **Shadow** (`caos`) · C: Parar el tiempo repite el Control del caos. → «Poder de Doom»: un tentáculo negro sale de su espalda, atrapa a un enemigo y lo lanza contra los demás (de Shadow Generations).
+- 2.º **Pac-Man** (`come`) · C: Una cereza que cura no se nota. → «Túnel»: sale por un lado de la pantalla y aparece por el otro mordiendo todo lo que hay en medio, como en el laberinto.
+- 2.º **Crash** (`remolino`) · C: La Nitro y la TNT son la misma caja. → «Bazuca de frutas Wumpa»: ráfaga de frutas que rebotan y revientan en zumo, como en Crash 3.
+- 2.º **Cazafantasmas** (`cazaespectros`) · C: La Trampa extra repite la habilidad. → «Ecto-1»: el coche cruza la pantalla con la sirena puesta, atropella y salpica ectoplasma.
+- 2.º **Bugs Bunny** (`conejo`) · C: Aturdir sin más es poco para él. → «¡Temporada de patos!»: clava un cartel a un enemigo y todos los demás van a por ese, como con el pato Lucas y Elmer.
+- 2.º **Finn** (`aventurero`) · C + Q: Una cura sin gracia. C → «BMO»: saca a BMO de la mochila y su pantalla lanza píxeles a los enemigos mientras cura un poco. Y la espada de hierba de la ulti se ve muy pequeña: que crezca y brote por el suelo.
+- 2.º **Mordecai** (`arrendajo`) · C: Un pelotazo cualquiera. → «Benson»: sale el jefe, se pone rojo y grita «¡A trabajar o estáis despedidos!»: los enemigos se quedan paralizados.
+- 2.º **Rigby** (`mapache`) · C: Más puñetazos iguales a los suyos. → «¡Mi madre!»: aparece Musculitos con su chiste y cae en plancha sobre los enemigos.
+- 2.º **Bob Esponja** (`esponja`) · C: La Pompa gigante repite la ulti. → «Cazamedusas»: atrapa medusas con la red y las suelta: persiguen a los enemigos y les dan calambre.
+- 2.º **Desdentao** (`furia`) · C: Más plasma, igual que el ataque. → «Camuflaje del rayo»: se calienta las escamas y se vuelve invisible; al salir suelta una descarga (como en la tercera película).
+- 2.º **The Aura Farmer** (`aura`) · C: Tres ondas sin personalidad. → «−1000 de aura»: posa al lado del enemigo más fuerte y le roba el aura: él encoge avergonzado y tú brillas más.
+- 2.º **Johnny Joestar** (`tusk`) · C: La uña perforante es su básico repetido. → «Slow Dancer»: monta en su caballo 4 s; galopando, las uñas salen con la rotación dorada, como en el manga.
+- 2.º **Médico** (`medico`) · C + Q: C → «Arquímedes»: su paloma sale volando, picotea a los enemigos y vuelve con vida para ti. Y la Supercarga casi no se ve: brillo metálico fuerte y electricidad entre los dos.
+- 2.º **Capitán América** (`estrella`) · C: El grito repite parte de la ulti. → «Digno»: Mjolnir llega volando y durante 5 s pega con martillo y escudo, con rayos (Endgame).
+- 2.º **Sub-Zero** (`glacial`) · C: Otra lanza de hielo. → «Deslizamiento»: se tira por el suelo helado, tumba al primero y deja una pista donde los enemigos resbalan. Es su golpe más famoso.
+- 2.º **Peacemaker** (`peacemaker`) · C: Habilidad y C son el mismo Sonic Boom. → «Casco antigravedad»: otro de los cascos de la serie: los enemigos flotan 1,5 s y caen de golpe. Si te gustan los dos Sonic Boom, se queda como está.
+- 2.º **Kai** (`kai`) · C: Otra bola de fuego. → «Moto de cuchillas»: Kai monta su moto roja y pasa rajando con las cuchillas laterales encendidas.
+- 2.º **Cole** (`cole`) · C: Otra roca. → «Rocky»: su dragón de tierra asoma del suelo, muerde al más fuerte y vuelve a enterrarse.
+- 2.º **Zane** (`zane`) · C: El shuriken grande repite la lluvia. → «Halcón»: su halcón robot vuela en círculos, marca enemigos y los que marca se congelan el doble de rápido.
+- 3.º **Chainsaw Man** (`motosierra`) · C: La sierra que va y vuelve la hacen muchos. → «Cadenas»: lanza las cadenas de los brazos, engancha a un enemigo y se lanza hacia él con las sierras por delante.
+- 3.º **Escarcha** (`escarcha`) · C: El Muro de hielo es un círculo y no hace de muro. → Un muro de verdad: una pared de bloques que corta el paso, para balas y se agrieta hasta romperse.
+- 3.º **Lobo** (`lobo`) · C: El Mordisco ya está en su ataque básico. → «Rastro de sangre»: huele al enemigo más herido, corre a cuatro patas hacia él y, si lo caza, el siguiente queda marcado.
+- 3.º **Demonio** (`demonio`) · C: Otra bola de fuego. → «Contrato»: pone un sello rojo a un enemigo; cuando cae, su alma te cura y te enfría las manos.
+- 3.º **Cíclope** (`visor`) · C: El Rayo doble es el ataque básico más grande. → «Persiana»: abre el visor de lado a lado y barre 120° con una línea de fuerza que corta a todos.
+- 3.º **Steven** (`gema`) · C: Curarse no enseña nada. → «León»: su león rosa ruge, abre un portal y te lleva donde apuntas; al llegar cura lo mismo que ahora y empuja.
+- 3.º **Speed Blaster** (`blaster`) · C: Un disparo no encaja con alguien que vive de los combos. → «Gastar combo»: consume todos los golpes acumulados en una patada cuya fuerza depende del número. Si es de una serie concreta, dime cuál y lo hago fiel.
+- 3.º **Wrecking Ball** (`bola`) · C: En Overwatch el garfio no trae enemigos: se clava y tú giras a su alrededor. → Engancharse y dar vueltas en bola arrasando el círculo.
+- 3.º **Gólem** (`golem`) · C: Hulk, Cole y él tiran la misma roca. → «Elixir»: gasta una gota morada y cae del cielo una tropa de Clash Royale detrás de él (esqueletos o duendes) que lucha unos segundos.
+- 3.º **Mechamaru** (`mecamaru`) · C: El rayo de los ojos es como su cañón. → «Dominio simple»: rompe una cápsula y levanta una pequeña cúpula que anula las balas y estalla, como contra Mahito.
+- 3.º **Doraemon** (`doraemon`) · C: «Invento al azar» es la ulti en pequeño. → «Linterna reductora»: fija; encoge a los enemigos 5 s y puedes pisarlos.
+
+## Mejorar los efectos (44)
+
+- **1.º** **Goku** (`guerrero`) · Q: La Esfera colosal se ve como una bola blanca lisa. Es la Genkidama: hilos de energía que llegan desde toda la pantalla, superficie con remolinos azules, el suelo temblando y una explosión que ilumina el mapa.
+- **1.º** **Tracer** (`velocista`) · Q: Rebobinar es muy fiel, pero apenas se ve. Que recorra hacia atrás su propio camino con una estela azul, copias de cada instante y un reloj que gira al revés. La Bomba de pulso, pegada al enemigo y con su pitido.
+- **1.º** **Tanjiro** (`respiro`) · Q: El Dragón de agua se ve como un rastro de puntitos. Tiene que ser un dragón: cabeza, bigotes y cuerpo de agua con el dibujo de olas japonesas, enroscándose por donde pasas.
+- **1.º** **Subaru** (`subaru`) · Q: Fallo que he encontrado: la niebla de Shamak hace daño y aturde, pero NO SE DIBUJA (tampoco en el juego principal). Hay que hacerla: humo negro y morado denso con las manos de la bruja asomando.
+- **1.º** **Yuta** (`yuta`) · Q: Rika es más pequeña que un zombi. Tiene que ser enorme, detrás de Yuta, con sus garras, y el rayo de amor llenar la pantalla.
+- **1.º** **Ichigo** (`ichigo`) · Q: Mugetsu es «la oscuridad que lo cubre todo» y hoy se ve un anillo con pinchos. Pantalla en negro, una ola negra que cruza y el silencio después.
+- **1.º** **Ghost Rider** (`ghostrider`) · Q: La Mirada de penitencia son cuatro rayas amarillas. Cuencas de fuego enormes, la pantalla ardiendo por los bordes y cada pecado saliendo del enemigo como un alma.
+- **1.º** **Moon Knight** (`moonknight`) · Q: El eclipse se tapa con decenas de círculos blancos que no dejan ver nada. Noche, luna negra con su corona y columnas de luz finas.
+- **1.º** **Jinx** (`jinx`) · Q: El Supermegacohete estalla encima de ella si hay un enemigo cerca, y ni se ve. Que suba, cruce el mapa con su cara de tiburón y su sombra, y caiga sobre el más herido.
+- **1.º** **Vi** (`vi`) · Q: No se ve el golpe: Vi se mueve y ya. Que lo levante, salten los dos y lo estampe con grietas y vapor de los guanteletes.
+- **1.º** **Sefirot** (`sefirot`) · Q: La Supernova se queda en un tinte naranja y dos planetitas. El cometa atraviesa los planetas en fila y el sol crece hasta tragarse la pantalla.
+- **1.º** **Homer Simpson** (`homer`) · Q: Del Cerdo Araña solo se ven círculos rosas. Que se vea a Plopper andando por el techo, con sus huellas, y cayendo de culo.
+- **1.º** **Harry Potter** (`harry`) · Q: El Patronus casi no se ve: queda un círculo blanco. Un ciervo grande de luz plateada galopando y dejando niebla brillante.
+- 2.º **Alien** (`acechador`) · Q: La ulti es una mancha verde plana con el borde recortado. Haría ácido de verdad: borbotea, humea, se come el suelo dejando huecos y salpica al pisarlo.
+- 2.º **Scorpion** (`cadena`) · Q: El Aliento de fuego se ve como chispas sueltas. Que se quite la máscara, se vea la calavera y salga una llamarada densa que deja el suelo ardiendo.
+- 2.º **Inkling** (`mancha`) · C: El Globo de pintura estalla con la misma bola de trozos que una granada. Tiene que ser una salpicadura de pintura que pinte el suelo.
+- 2.º **Topo** (`topo`) · Q: El Terremoto se queda en un aro fino. Que se abran grietas de verdad, salgan montículos por donde pasa la onda y salten piedras.
+- 2.º **Mario** (`saltarin`) · Q: En la Superestrella Mario casi no cambia. Que parpadee en arcoíris, deje copias de colores y los enemigos salgan volando con su «100, 200, 400…» y su sonido.
+- 2.º **Sanji** (`sanji`) · Q: El kit es perfecto, pero las patadas de Ifrit Jambe se ven como flechas azules. Que sea su pierna ardiendo en azul la que barre.
+- 2.º **Ace** (`ace`) · C + Q: Las luciérnagas son círculos con un rombo dentro y Entei es un anillo naranja casi vacío. Luciérnagas de verdad y un sol de fuego macizo que cae.
+- 2.º **Nobara** (`nobara`) · Q: El Destello oscuro dura un parpadeo y se queda en rayitas. Destello negro con borde rojo, pausa del golpe y los clavos reventando uno a uno.
+- 2.º **Rengoku** (`rengoku`) · Q: El Purgatorio es una banda naranja con flechas. Falta el tigre de fuego: cabeza rugiendo por delante y el cuerpo de llamas detrás.
+- 2.º **Mikasa** (`mikasa`) · A + Q: Las lanzas relámpago estallan como círculos amarillos transparentes. Que se vea la lanza clavada, la mecha y una explosión de verdad.
+- 2.º **Fern** (`fern`) · Q: Los 60 Zoltraak son círculos rosas transparentes. Que se vean los rayos cayendo desde los círculos mágicos del cielo.
+- 2.º **Rocket y Groot** (`rocket`) · Q: Dice que Groot se hace enorme y casi no crece. Que ocupe media pantalla, con Rocket al hombro y brazos de ramas que barren.
+- 2.º **Harley Quinn** (`harley`) · Q: Las bombas de confeti son círculos rosas transparentes. Bombas pintadas con mecha y un estallido de confeti; las hienas, más visibles.
+- 2.º **Widowmaker** (`widow`) · Q: La Visión infrarroja solo tiñe de rosa. Que los enemigos brillen en rojo, también detrás de las paredes, y el punto débil quede señalado.
+- 2.º **Kiriko** (`kiriko`) · Q: El zorro pasa en un instante y quedan unas rayas azules. Un kitsune de luz grande que corre y va levantando las puertas torii.
+- 2.º **Tails** (`tails`) · Q: El avión es pequeño y las bombas son círculos. Que se vea el Tornado grande con su sombra y las bombas cayendo.
+- 2.º **Lara Croft** (`lara`) · Q: La trampa de la tumba son círculos. Losas que se hunden, rocas con sombra y la bola gigante rodando de lado a lado.
+- 2.º **Shrek** (`shrek`) · Q: El rugido se ve genial, pero Dragona no aparece. Que cruce la pantalla volando y su sombra lo cubra todo mientras echa fuego.
+- 2.º **Korra** (`korra`) · Q: El Estado Avatar se queda en cuatro trocitos girando. Ojos blancos, la luz de Raava en el pecho y los cuatro elementos en anillos grandes (distinto del de Aang).
+- 2.º **Gandalf** (`gandalf`) · Q: «¡No puedes pasar!» parece una escalera amarilla. Grieta enorme en el suelo, el puente desmoronándose y el bastón encendido.
+- 3.º **Spider-Man** (`aracnido`) · C: La Bomba de telaraña se ve como un círculo gris. Dibujarla como una telaraña que se abre y se pega al suelo y a los enemigos.
+- 3.º **David Martínez** (`cibernetico`) · Q: La Sobrecarga se distingue poco del Implante. Que se note que pierde el control: más copias, la pantalla rompiéndose y el aviso de ciberpsicosis cada vez más fuerte.
+- 3.º **Lobezno** (`garras`) · C: El «lanzamiento rápido» es una jugada famosa de los X-Men, pero no se ve quién te lanza. Que aparezca Coloso, te agarre y te tire.
+- 3.º **Genos** (`genos`) · Q: Los puñetazos de ametralladora se ven pequeños. Brazos-pistón que se estiran, vapor y casquillos de fuego.
+- 3.º **Giorno** (`giorno`) · Q: Requiem anula el daño, pero casi no se nota. El suelo se agrieta, el ataque enemigo retrocede como una película al revés.
+- 3.º **Sung Jin-Woo** (`jinwoo`) · Q: El ejército de sombras se ve pequeño. Igris y Beru, más grandes que los soldados, saliendo de un charco de sombra enorme.
+- 3.º **Cyborg** (`cyborg`) · Q: Conexión total se nota poco. Interfaz roja sobre toda la pantalla, blancos fijados uno a uno y la estela de los 12 misiles.
+- 3.º **Jefe Maestro** (`jefemaestro`) · Q: El Láser spartan es una línea fina. Punto rojo que apunta, zumbido y un haz ancho que funde el suelo.
+- 3.º **Papyrus** (`papyrus`) · Q: El ataque especial promete una valla gigante y se ve poca cosa. Huesos enormes que cruzan la pantalla y el perro que se lleva el hueso.
+- 3.º **Gumball** (`gumball`) · Q: Nicole arrasa la línea pero no se la ve. Que salga ella, enorme y furiosa.
+- 3.º **Siri** (`siri`) · A + Q: Todo son aros finos. Usar la onda de colores de Siri, que se deforme con cada nota y llene el coro.
+
+## Dejar igual (156)
+
+- **Godzilla** (`kaiju`): Sus seis estilos tienen cada uno su aliento, su ulti y su dibujo. No tocaría nada.
+- **Rockera** (`rockera`): El ritmo, el amplificador y el concierto funcionan juntos y se ven muy bien.
+- **Mono dardero** (`mono`): Sencillo a propósito, fiel a Bloons, y ya tiene cuatro skins con kit propio.
+- **Batman** (`sombra`): Rehecho hace poco: combo de los Arkham, batgancho y Batwing. Está muy bien.
+- **Cuphead** (`tinta`): Cambiar de disparo, parry y Super Art: es Cuphead. Nada que cambiar.
+- **Hollow Knight** (`caballerito`): Alma vengativa, Abismo descendente y Danza de espadas: fiel y espectacular. Solo corregir el texto, que habla de «armadura y penacho rojo».
+- **Hornet** (`espina`): Seda, trampas y agujas: su kit es suyo y se entiende.
+- **Chef** (`chef`): Personaje propio con identidad clara; el mantel de cuadros de la ulti es de lo mejor del juego.
+- **Linterna Verde** (`forjadora`): Crear ocho objetos distintos es justo lo que hace un Linterna Verde.
+- **Olimar** (`jardinero`): Los ocho brotes con rasgos propios son una mecánica única.
+- **Depredador** (`cazador`): Red, disco, camuflaje y visión térmica: completo.
+- **Itadori** (`boxeador`): Destello oscuro, Puño divergente y Sukuna en la ulti: perfecto como está.
+- **Doctor Strange** (`hechicero`): Portales, látigo y tiempo detenido. Ficha y efectos rehechos hace poco.
+- **Reinhardt** (`paladin`): Escudo, Carga y Golpe sísmico: uno de los mejores del juego.
+- **Hakari** (`tahur`): Su pachinko es único y el dominio se ve genial.
+- **D.Va** (`pilota`): MEKA, matriz, autodestrucción y luchar a pie. Completo.
+- **Darth Vader** (`tirano`): Sable lanzado, empuje y ahogar a distancia: Darth Vader.
+- **Superman** (`paragon`): Ficha y efectos rehechos hace poco. Solo corregir el texto: dice «capa azul» y es roja.
+- **Mob** (`psiquico`): El medidor de emoción es muy Mob.
+- **Reigen** (`embaucador`): Divertido y único. No lo tocaría.
+- **Mega Man** (`voltio`): Rehecho a fondo, con armas y carga como en sus juegos.
+- **Giro** (`giro`): Personaje propio con un arma clara y bien animada.
+- **Gojo** (`infinito`): De los mejores del juego en todo.
+- **Eren** (`capitan`): Los ganchos y el Titán funcionan de maravilla.
+- **Doom Slayer** (`verdugo`): Superescopeta, motosierra y BFG. Nada que añadir.
+- **Sans** (`huesos`): Una de las mejores ultis del juego.
+- **Steve** (`minero`): Construir, TNT y obsidiana: es Minecraft.
+- **Gurren Lagann** (`taladro`): El Giga Drill Break está a la altura.
+- **Kratos** (`espartano`): Hacha que vuelve, Espadas del caos y Furia. Muy fiel.
+- **Gigante de Hierro** (`coloso`): Pasar de amable a máquina de guerra lo define muy bien.
+- **Jake** (`perrito`): Brazo largo, martillo y perro gigante: claro y divertido.
+- **Hulk** (`verde`): Gran salto, roca, palmada y enfado: es Hulk.
+- **Lord Verity** (`sonrisa`): La Forma verdadera impresiona y los súbditos son suyos.
+- **Gyro Zeppeli** (`gyro`): Bolas de acero, escaneo y Ball Breaker. Muy fiel.
+- **Naoya** (`proyector`): La mecánica de los fotogramas es única en el juego.
+- **Isaac** (`isaac`): Los objetos que cambian las lágrimas y la pierna de mamá: perfecto.
+- **Thanos** (`thanos`): Buscar las gemas por los mapas es de lo mejor del juego.
+- **Mercy** (`angel`): Sanadora completa y con la mejor luz de todos los apoyos.
+- **Ingeniero** (`ingeniero`): Construir por turnos y subir torretas: es el de TF2.
+- **Lúcio** (`ritmo`): Canciones, pared y barrera de sonido. Bien.
+- **Brigitte** (`escudera`): Buen apoyo de primera línea, claro y fiel.
+- **Mechagodzilla** (`mechakaiju`): Dos versiones con kit completo.
+- **Chihiro** (`enten`): Peces, olas y espejo carmesí: identidad fortísima.
+- **Claude** (`claude`): Está muy trabajado y cada herramienta se entiende.
+- **ChatGPT** (`chatgpt`): Alucinaciones, imagen y modo voz: bien pensado.
+- **Grok** (`grok`): Publicación viral y Colossus: claro y con gracia.
+- **Gemini** (`gemini`): La constelación es una de las ultis más bonitas.
+- **Copilot** (`copilot`): Clippy y el avión: divertidísimo.
+- **Perplexity** (`perplexity`): Citas, fuentes e informe: muy bien llevado.
+- **Meta AI** (`metaai`): El Metaverso y las gafas funcionan.
+- **Duo** (`duo`): Duo furioso es genial tal cual.
+- **Vegeta** (`vegeta`): Big Bang, Galick Ho y Final Flash: sus tres técnicas de siempre.
+- **Broly** (`broly`): La transformación es brutal en el buen sentido.
+- **Jimbo** (`balatro`): Las manos de póker con fichas × multi son únicas.
+- **Madeline** (`madeline`): Impulso, pluma y Badeline: es Celeste.
+- **Hatsune Miku** (`miku`): El concierto es precioso.
+- **Rey Hielo** (`reyhielo`): Es la referencia de calidad. No se toca.
+- **Gunter** (`gunter`): El huevo, el resbalón y ORGALORG: redondo.
+- **El Lich** (`lich`): La Bomba del Champiñón impresiona.
+- **Tron** (`tron`): La moto con su pared de luz es única.
+- **Dio** (`dio`): Cuchillos, WRYYY y apisonadora. Perfecto.
+- **Josuke** (`josuke`): Restaurar a los enemigos dentro de la roca es una idea buenísima.
+- **Aang** (`aang`): Los cuatro elementos y el Estado Avatar: muy bien.
+- **Frieren** (`frieren`): Zoltraak, defensa y campo de flores: precioso.
+- **Gambito** (`gambito`): Cartas, bastón y Royal Flush: nada que cambiar.
+- **Shang-Chi** (`shangchi`): Los anillos que salen del brazo y vuelven son de lo mejor.
+- **Genji** (`genji`): Desviar, golpe veloz y Hoja de dragón: es Genji.
+- **Joker** (`joker`): La ulti con las letras recortadas es de diez.
+- **Doctor Doom** (`doom`): Tecnología y magia, bien repartidas.
+- **MrBeast** (`mrbeast`): El reto del círculo es una gran idea.
+- **Bakugo** (`bakugo`): AP Shot, aturdidora y Howitzer: completo.
+- **Piccolo** (`piccolo`): Makankosappo, brazo elástico y Hellzone Grenade: perfecto.
+- **Gohan Bestia** (`gohan`): Padre e hijo y el Makankosappo contra Cell Max: justo lo que pedías.
+- **Freezer** (`freezer`): Va cambiando de forma y la Supernova se lee bien.
+- **Cell** (`cell`): Absorber, barrera y autodestrucción: es Cell.
+- **Trunks del futuro** (`trunks`): Burning Attack, los cortes a Freezer y la Espada de la esperanza.
+- **Majin Buu** (`buu`): Convertir en caramelo y comérselo: único.
+- **Sasuke** (`sasuke`): Aspas del Sharingan, Amaterasu y Susanoo. De los mejores nuevos.
+- **Kakashi** (`kakashi`): Copiar tu última técnica es una gran mecánica.
+- **Itachi** (`itachi`): Los cuervos que marcan y el Tsukuyomi encajan muy bien.
+- **Madara** (`madara`): Susanoo por fases y meteoritos: espectacular.
+- **Zoro** (`zoro`): Oni Giri y Asura se ven con mucha fuerza.
+- **Megumi** (`megumi`): Los shikigami y el dominio de sombras funcionan muy bien.
+- **Toji** (`toji`): Golpear a los más fuertes sin aviso es muy Toji.
+- **Maki** (`maki`): Cambiar de arma y despertar como contra los Zenin: bien.
+- **Zenitsu** (`zenitsu`): Dormirse para cargar pasos de rayo: único y se ve genial.
+- **Inosuke** (`inosuke`): Desgarros y peonza de cuchillas. Bien.
+- **Nezuko** (`nezuko`): Sangre rosa que explota y forma despierta: muy ella.
+- **Todoroki** (`todoroki`): Hielo y fuego que se combinan: se entiende y se ve bien.
+- **All Might** (`allmight`): Los Smash tienen la fuerza que deben.
+- **Levi** (`levi`): El gas, los ganchos y los diez cortes: fiel.
+- **Saitama** (`saitama`): Aburrirse hasta el Puñetazo serio: genial.
+- **Gon** (`gon`): Piedra, papel o tijera y Gon adulto. Perfecto.
+- **Killua** (`killua`): Voltios y Godspeed: rápido y claro.
+- **Joseph Joestar** (`joseph`): Predecir el golpe y la huida con bombas: divertidísimo.
+- **Power** (`power`): Pagar con sangre para pegar más: buena mecánica.
+- **Yor** (`yor`): Encargos y asesinato nocturno: elegante.
+- **Black Panther** (`pantera`): Guardar energía en el traje y soltarla: muy bien.
+- **Bruja Escarlata** (`bruja`): Las marcas de caos y Westview funcionan.
+- **Loki** (`loki`): Ilusiones, variantes y cetro; y tiene skin propia.
+- **Venom** (`venom`): Comerse a los débiles y crecer: es Venom.
+- **Tormenta** (`tormenta`): Mojar a los enemigos para que el rayo haga el doble: gran idea.
+- **Magneto** (`magneto`): Guardar balas y dejar caer el Golden Gate: tremendo.
+- **Omni-Man** (`omniman`): El tren y «¡Piensa, Mark!»: brutal.
+- **Wonder Woman** (`wonder`): Brazaletes, lazo y Golpe de Dios. Completo.
+- **Flash** (`flash`): Correr para cargar el golpe es justo Flash.
+- **Aquaman** (`aquaman`): Tiburones y Karathen: muy vistoso.
+- **El Joker** (`jokerdc`): Gas de la risa, dientes y regalos: tiene su humor.
+- **Hanzo** (`hanzo`): Los dragones quedaron muy bien.
+- **Winston** (`winston`): Tesla, barrera y furia primigenia. Fiel.
+- **Junkrat** (`junkrat`): Trampas, minas y la rueda. Bien.
+- **Luigi** (`luigi`): La Succionaentes con su depósito y Gooigi: muy bien.
+- **Bowser** (`bowser`): Bowser Furia impresiona.
+- **Donkey Kong** (`dk`): Cargar vueltas y las palmadas al suelo: divertido.
+- **Pikachu** (`pikachu`): Mejillas cargadas y Gigavoltio: se ve potente.
+- **Lucario** (`lucario`): Más fuerte cuanta menos vida: fiel al aura.
+- **Mewtwo** (`mewtwo`): Psicoataque y confusión: bien.
+- **Knuckles** (`knuckles`): Excavar, planear y la Esmeralda Maestra. Completo.
+- **Spyro** (`spyro`): Los tres alientos y Sparx: es Spyro.
+- **Ratchet y Clank** (`ratchet`): La rueda de armas y el R.Y.N.O.: muy bien.
+- **Geralt de Rivia** (`geralt`): Las cinco señales y la danza: muy completo.
+- **Dante** (`dante`): Subir el estilo variando ataques: es Devil May Cry.
+- **Cloud** (`cloud`): Límite y Omnislash: fiel.
+- **Chun-Li** (`chunli`): Patadas y Super bien llevadas.
+- **Raiden** (`raiden`): Cargas eléctricas que estallan al rematar: muy bien.
+- **Ezio** (`ezio`): Hoja oculta y la Hermandad: perfecto.
+- **2B** (`yorha`): El Pod y la esquiva perfecta: es NieR.
+- **Jett** (`jett`): Cinco kunais que se recargan al matar: fiel a Valorant.
+- **Leon Kennedy** (`leon`): Tiro, patada y lanzacohetes: es Resident Evil 4.
+- **Freddy Fazbear** (`freddy`): La energía que se agota y el apagón: buenísima idea.
+- **Zagreus** (`zagreus`): Las bendiciones de cada dios cambian todo. Gran kit.
+- **Marceline** (`marceline`): Comerse el rojo y el murciélago gigante: precioso.
+- **Patricio** (`patricio`): Wumbo y la roca: muy Patricio.
+- **Po** (`po`): Barriga, bollos y ¡Skadoosh! Perfecto.
+- **Stitch** (`stitch`): Cuatro pistolas y Ohana: tiene mucha gracia.
+- **Buzz Lightyear** (`buzz`): Vuelo, kárate y láser. Bien.
+- **Zuko** (`zuko`): El Agni Kai con su anillo de fuego es genial.
+- **Toph** (`toph`): Ver con los pies y doblar metal: muy ella.
+- **Samurái Jack** (`jack`): El corte que cae un momento después es muy bueno.
+- **Bill Cipher** (`bill`): Raromagedón es una locura en el buen sentido.
+- **Perry el Ornitorrinco** (`perry`): Los -inadores al azar: divertidísimo.
+- **Yoda** (`yoda`): El ala-X que sale del pantano: genial.
+- **Mandaloriano y Grogu** (`mando`): Beskar, Grogu y Silbadores. Fiel.
+- **John Wick** (`wick`): Judo, lápiz y gun-fu. Perfecto.
+- **Terminator** (`terminator`): El endoesqueleto que no muere: muy bien.
+- **Neo** (`neo`): El código verde y parar las balas: es Matrix.
+- **Eleven** (`eleven`): La Fuerza, los gofres y la puerta: muy fiel.
+- **Ghostface** (`ghostface`): La llamada que marca víctimas es una gran idea.
+- **King Kong** (`kong`): Furia, hacha y gran salto. Bien.
+- **King Ghidorah** (`ghidorah`): Las tres cabezas y la tormenta: enorme.
+- **Mothra** (`mothra`): El sacrificio que cura a todos: precioso.
+- **Skibidi Toilet** (`skibidi`): Es exactamente lo que tiene que ser.
+- **Nyan Cat** (`nyan`): El anillo de arcoíris es muy bonito.
+- **DeepSeek** (`deepseek`): Sonar, presión y ballena: buena identidad.
+- **Alexa** (`alexa`): Perímetro y puertas giratorias: ideas propias.
+- **Gato con Botas** (`gatobotas`): El saco y el engaño del ogro vienen del cuento. Muy bien.
