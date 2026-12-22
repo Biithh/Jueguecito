@@ -2605,9 +2605,7 @@ function drawPlayerUnder(cx, cy) {
     }
   }
   if (P.overflow > 0 && P.c.id !== 'embaucador') {   // aura del Psíquico desbordado (la de Reigen la dibuja 42-embaucador.js)
-    const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 12); ctx.fillStyle = '#a855f7'; circle(x, y, 200); ctx.fill();
-    ctx.globalAlpha = 0.8; ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 3; circle(x, y, 200 - (game.t * 120) % 60); ctx.stroke(); ctx.restore();
+    psyDomo(ctx, P, P.x - cx, P.y - cy, 200);   // 150-efectos.js
   }
   if (P.choke) {   // agarre oscuro: zona que tira hacia el centro y rayos rojos desde la mano
     const ch = P.choke, x = ch.x - cx, y = ch.y - cy, f = 1 - ch.t / ch.total;
