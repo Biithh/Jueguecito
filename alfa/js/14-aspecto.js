@@ -2672,8 +2672,8 @@ function drawPlayerOver(cx, cy) {
   }
   if ((P.inhale || P.feast > 0) && !P.dead) {   // viento que entra en la boca
     const x = P.x - cx, y = P.y - cy, R = P.feast > 0 ? 260 : 200;
-    ctx.save(); ctx.strokeStyle = 'rgba(236,252,203,.45)'; ctx.lineWidth = 2;
-    for (let k = 0; k < 5; k++) { const a = P.angle + (P.feast > 0 ? k * TAU / 5 + game.t : (k - 2) * 0.22), r0 = R * (1 - ((game.t * 2 + k * 0.2) % 1)); ctx.beginPath(); ctx.arc(x, y, r0, a - 0.15, a + 0.15); ctx.stroke(); }
+    ctx.save(); if (!efSorbo(ctx, x, y, R, game.t, P.angle, P.feast > 0 ? TAU : 1.3)) { ctx.strokeStyle = 'rgba(236,252,203,.45)'; ctx.lineWidth = 2; }
+    if (!artGet('fx-humo')) for (let k = 0; k < 5; k++) { const a = P.angle + (P.feast > 0 ? k * TAU / 5 + game.t : (k - 2) * 0.22), r0 = R * (1 - ((game.t * 2 + k * 0.2) % 1)); ctx.beginPath(); ctx.arc(x, y, r0, a - 0.15, a + 0.15); ctx.stroke(); }
     ctx.restore();
   }
   if ((P.c.id === 'glacial' || P.iceBreath > 0) && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // chorro de hielo (y el aliento helado de Paragón)

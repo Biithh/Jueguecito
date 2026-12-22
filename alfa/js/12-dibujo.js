@@ -554,7 +554,8 @@ function drawMazeFog(cx, cy) {
   if (!fogCv) fogCv = document.createElement('canvas'); const w = Math.ceil(VW), h = Math.ceil(VH); if (fogCv.width !== w || fogCv.height !== h) { fogCv.width = w; fogCv.height = h; }
   const g = fogCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(6,8,10,.94)'; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
-  for (const Q of players) { if (Q.dead) continue; const R = 1000, pts = visPoly(Q.x, Q.y, R), gr = g.createRadialGradient(Q.x - cx, Q.y - cy, R * 0.55, Q.x - cx, Q.y - cy, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  for (const Q of players) { if (Q.dead) continue; const R = 1000, inW = mapWalls.some(w => Q.x > w.x && Q.x < w.x + w.w && Q.y > w.y && Q.y < w.y + w.h); if (!inW || !Q._fogP) Q._fogP = [Q.x, Q.y]; const pts = visPoly(Q._fogP[0], Q._fogP[1], R), hl = g.createRadialGradient(Q.x - cx, Q.y - cy, 20, Q.x - cx, Q.y - cy, 120); hl.addColorStop(0, 'rgba(0,0,0,.85)'); hl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hl; g.fillRect(Q.x - cx - 120, Q.y - cy - 120, 240, 240);   // en una embestida que roza el muro se mira desde el último sitio libre
+    const gr = g.createRadialGradient(Q.x - cx, Q.y - cy, R * 0.55, Q.x - cx, Q.y - cy, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x - cx, y - cy) : g.moveTo(x - cx, y - cy)); g.closePath(); g.fill(); }
   ctx.drawImage(fogCv, 0, 0, VW, VH);
 }

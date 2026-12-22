@@ -176,6 +176,12 @@ def corazon():   # corazón de esmalte rojo con filete de oro, antifaz blanco en
     e = suave(Polygon([(-80, -20), (-62, -34), (-32, -31), (0, -17), (32, -31), (62, -34), (80, -20), (66, 8), (36, 20), (13, 10), (0, -1), (-13, 10), (-36, 20), (-66, 8)]).buffer(6).buffer(-6)) if 'suave' in globals() else Polygon([(-80, -20), (-62, -34), (-32, -31), (0, -17), (32, -31), (62, -34), (80, -20), (66, 8), (36, 20), (13, 10), (0, -1), (-13, 10), (-36, 20), (-66, 8)]).buffer(9, 24).buffer(-9, 24).buffer(-5, 24).buffer(5, 24)
     o = unary_union([shapely.affinity.rotate(shapely.affinity.scale(circle(s*37, -8, 1, 40), 19, 9), s*14) for s in (-1, 1)]); slab(e.buffer(2.6).difference(o.buffer(-2.4)), 72, 78, '#2a141c', cloth(), 1); slab(e.difference(o.buffer(1)), 77, 88, '#d9d2c8', mat('laca', .3, noise=.05, coat=.6), 5)
     slab(e.buffer(-6).difference(o.buffer(5)).difference(e.buffer(-7.6)), 86, 88.6, '#c8963c', gold(), .4)
+def aguja(L, r, n=6, k=.3): a = np.arange(n)*TAU/n+.3; V = np.concatenate([np.c_[np.cos(a)*r*.7, np.sin(a)*r*.7, np.zeros(n)], np.c_[np.cos(a)*r, np.sin(a)*r, np.full(n, L*(1-k))], [[r*.1, r*.05, L]]]); return V, [[i, (i+1) % n, n+(i+1) % n, n+i] for i in range(n)]+[[n+i, n+(i+1) % n, 2*n] for i in range(n)]
+def drusa(i):   # penacho de cristales de hielo que sale hacia +x: agujas grandes al centro, pequeñas a los lados y escarcha en el pie
+    seed(300+i); C = ['#2f86d6', '#58aeea', '#8fd3f8', '#c8efff', '#3f9ae2']; ice = lambda: mat('hielo', .07, noise=.16, nscale=2.4, bump=.16, bscale=9, coat=1, ao=.35)
+    for q in range(13):
+        u = (q-6)/6; g = u*.62+RNG.uniform(-.07, .07); L = (205-120*abs(u)**1.1)*RNG.uniform(.8, 1.08); r = (22-10*abs(u))*RNG.uniform(.75, 1.1); B(ice()).add(tr(aguja(L, r, 6, RNG.uniform(.22, .42)), -100+RNG.uniform(-4, 14), u*20, 6+RNG.uniform(0, 14), rot=g+math.pi/2, tilt=('X', RNG.uniform(1.18, 1.42))), jit(C[(q*2+i) % 5], .05))
+    [B(ice()).add(tr(aguja(RNG.uniform(22, 46), RNG.uniform(6, 10)), -92+RNG.uniform(-12, 40), RNG.uniform(-34, 34), 14, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.2, .9))), pick(['#e4f8ff', '#b8e6fb', '#7cc6f2'], .04)) for _ in range(12)]
 def bulbo():   # cápsula voladora con forma de bulbo: gajos dorados con costillas, tres patas con zapata, ojos de buey encendidos y collar de hojas
     for k in range(3): a = k*TAU/3+.5; T([(math.cos(a)*50, math.sin(a)*50, 40), (math.cos(a)*92, math.sin(a)*92, 34), (math.cos(a)*108, math.sin(a)*108, 6)], 5, '#6b6f7c', acero(), n=12); B(gloss(), True).add(tr(cyl(14, 7, 24, 3), math.cos(a)*108, math.sin(a)*108, 0), '#c8402c')
     for k in range(12): a = k*TAU/12; c = '#f2a526' if k % 2 else '#fbbf45'; T([(math.cos(a)*q*82*1.0, math.sin(a)*q*82, 30+92*math.sqrt(max(0, 1-q*q))) for q in np.linspace(.12, 1, 14)], 12, c, gloss(), 23, 18)
@@ -193,6 +199,7 @@ if __name__ == '__main__':
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
+    elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

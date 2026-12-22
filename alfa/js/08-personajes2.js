@@ -932,8 +932,13 @@ function thanosTick(dt) {
 function drawStones(cx, cy) {   // gemas en el mapa con su rayo de luz, y flechas en el borde de la pantalla
   if (me && me.c.id === 'thanos' && game.stoneMap && !game.lobby) {   // dónde está cada gema que falta
     const miss = Object.keys(STONES).filter(k => !(me.stones || []).includes(k));
-    ctx.save(); ctx.textAlign = 'right'; ctx.font = 'bold 12px Segoe UI, sans-serif';
-    miss.forEach((k, i) => { const here = game.stoneMap[k] === curBiome; ctx.fillStyle = STONES[k].col; ctx.fillText(`◆ ${STONES[k].name}: ${here ? '¡en este mapa!' : BIOMES[game.stoneMap[k]].name}`, VW - 16, 150 + i * 16); });
+    ctx.save(); ctx.font = '600 12px Segoe UI, sans-serif'; ctx.textBaseline = 'middle';
+    if (miss.length) {   // ficha de vidrio oscuro: una gema tallada por fila
+      const tx = miss.map(k => game.stoneMap[k] === curBiome ? '¡En este mapa!' : BIOMES[game.stoneMap[k]].name), nw = Math.max(...miss.map(k => ctx.measureText(STONES[k].name).width)), w = nw + 54 + Math.max(...tx.map(s => ctx.measureText(s).width)), h = miss.length * 19 + 14, X = VW - 12 - w, Y = 140;
+      ctx.beginPath(); ctx.roundRect(X, Y, w, h, 10); const G = ctx.createLinearGradient(0, Y, 0, Y + h); G.addColorStop(0, 'rgba(30,24,44,.80)'); G.addColorStop(1, 'rgba(14,11,24,.80)'); ctx.fillStyle = G; ctx.fill(); ctx.strokeStyle = 'rgba(212,175,95,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+      miss.forEach((k, i) => { const y = Y + 16.5 + i * 19, c = STONES[k].col, here = game.stoneMap[k] === curBiome, x = X + 16; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 5.5, y - 1.5); ctx.lineTo(x, y + 7); ctx.lineTo(x - 5.5, y - 1.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x, y - 1.5); ctx.lineTo(x - 5.5, y - 1.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.moveTo(x, y + 7); ctx.lineTo(x + 5.5, y - 1.5); ctx.lineTo(x, y - 1.5); ctx.closePath(); ctx.fill();
+        ctx.textAlign = 'left'; ctx.fillStyle = '#f5efe2'; ctx.fillText(STONES[k].name, X + 28, y); ctx.textAlign = 'right'; ctx.fillStyle = here ? '#fde68a' : 'rgba(226,220,238,.72)'; ctx.fillText(tx[i], VW - 24, y); });
+    }
     ctx.restore();
   }
   for (const st of worldStones) {

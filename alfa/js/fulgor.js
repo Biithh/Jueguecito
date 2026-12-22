@@ -371,6 +371,8 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    ctx.beginPath();for(let i=6;i<=N;i++)edge(i,0);for(let i=N;i>=6;i--)edge(i,.3);fill(hw||white,.85*o)
  }
  function piece(k,x,y,L,rot,o,i=0){   // hielo y piedra modelados en Blender (img/arte/fx-trozos.webp)
+   if(k==='drusa'){   // penacho de cristales (arte/enseres.py, hoja hielo): cuatro celdas de 260x160
+     const H=artGet('fx-hielo');if(H){const q=H.naturalWidth/520,z=L/200,was=ctx.globalCompositeOperation;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(o);if(i%2)ctx.scale(1,-1);ctx.drawImage(H,(i&1)*260*q,(i>>1&1)*160*q,260*q,160*q,-130*z,-80*z,260*z,160*z);ctx.restore();ctx.globalCompositeOperation=was;return true}k='hielo'}
    const im=artGet('fx-trozos');if(!im)return false;
    const q=im.naturalWidth/1040,[sx,sy,s,b]=k==='roca'?[[200,60],[270,50],[340,46],[410,36],[480,60]].map(v=>[v[0],320,v[1],v[1]*.8])[i%5]:k==='corona'?[395,130,230,190]:[[685,320,66,54],[745,320,60,46],[805,320,54,42]][i%3],z=L/b;
    const was=ctx.globalCompositeOperation;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(o);
@@ -476,7 +478,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        b=(id==='todoroki'?PI*(i/16+.5):i*T/(ult?16:9)+k);
        t=sat(f*2.6-seed(i+k)*.75);l=r*(.24+seed(i+8)*.31)*t;
        w=l*.21;at(0,0,b);ctx.translate(v*(.42+.17*seed(i)),0);
-       if(piece(i%6?'hielo':'corona',l*(i%6?.42:.2),0,l*(i%6?1.25:1),0,o*1.7)){if(i%2===0)star(l,0,8,frost,o*t,-b);ctx.restore();continue}
+       if(piece(i%6?(id==='reyhielo'?'hielo':'drusa'):'corona',l*(i%6?.42:.2),0,l*(i%6?1.25:1),0,o*(id==='reyhielo'?1.7:2.6),i)){if(i%2===0)star(l,0,8,frost,o*t,-b);ctx.restore();continue}
        path([-w,0,l*.22,-w,l,0,l*.38,w]);fill(frost,.83*o);ctx.closePath();pen('#c2ffff',1,o);
        path([-w,0,l*.22,-w,l,0]);fill(white,.72*o);
        path([0,0,l*.34,w*.43,l,0]);fill('#195bea',.54*o);

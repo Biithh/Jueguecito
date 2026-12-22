@@ -15,7 +15,7 @@ const SQ_WHIP_T = 0.42, SQ_ULT_T = 3.4;
 
 // ---------------------------------------------------------------- un anillo visto desde arriba (hierro con energía azul)
 function sqRing(g, R, glow, rot) {
-  if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow); g.drawImage(rkGlowSpr(SQ_B), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.restore(); }
+  if (glow > 0 && !artGet('fx-anillo')) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow); g.drawImage(rkGlowSpr(SQ_B), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.restore(); }
   const im = artGet('fx-anillo'); if (im) {   // anillo de hierro forjado (arte/enseres.py) y su vena de luz
     const s = R * 1.28; if (R > 14 && OPT.fx !== 'bajo') { const q = g.globalAlpha; g.globalAlpha = q * 0.4; g.filter = 'none'; g.drawImage(im, -s + R * 0.12, -s + R * 0.2, s * 2, s * 2); g.globalAlpha = q; } g.save(); g.rotate(rot || 0); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
     if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * 0.85; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = Math.max(1, R * 0.09); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.globalAlpha *= 0.3; g.lineWidth = R * 0.34; g.stroke(); g.restore(); } return;
