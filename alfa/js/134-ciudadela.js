@@ -7,7 +7,7 @@
 
 const CD = { x: 1040, y: 860, m: 300, k: 0 };   // centro de la plaza y margen de la foto alrededor del mundo
 const CD_TREES = [[1575, 540, 98, 'v', 1], [505, 1180, 98, 'v', 2], [790, 470, 56, 'r', 3], [440, 660, 56, 'r', 4], [1290, 470, 56, 'r', 5], [1640, 660, 56, 'r', 6], [790, 1250, 56, 'r', 7], [440, 1060, 56, 'r', 8], [1640, 1060, 56, 'r', 9], [1290, 1250, 56, 'r', 10],
-  [1860, 150, 66, 'r', 11], [2060, 470, 72, 'v', 12], [2480, 150, 78, 'r', 13], [2490, 420, 64, 'v', 14], [1900, 420, 46, 'v', 15], [1880, 1270, 60, 'v', 16], [1790, 1560, 58, 'n', 17], [2510, 1290, 58, 'n', 18], [2500, 1560, 66, 'n', 19], [1960, 1590, 50, 'n', 20], [104, 1130, 46, 'v', 21], [118, 590, 50, 'v', 22], [480, 1580, 44, 'v', 23], [1260, 1560, 50, 'v', 24]];
+  [1860, 150, 66, 'r', 11], [2060, 470, 72, 'v', 12], [2480, 150, 78, 'r', 13], [2490, 420, 64, 'v', 14], [1900, 420, 46, 'v', 15], [1880, 1270, 56, 'n', 16], [1790, 1560, 58, 'n', 17], [2510, 1290, 58, 'n', 18], [2500, 1560, 66, 'n', 19], [1960, 1590, 50, 'n', 20], [104, 1130, 46, 'v', 21], [118, 590, 50, 'v', 22], [480, 1580, 44, 'v', 23], [1260, 1560, 50, 'v', 24]];
 const CD_LAMPS = [[890, 400], [1190, 400], [890, 585], [1190, 585], [905, 1135], [1175, 1135], [905, 1330], [1175, 1330], [322, 690], [322, 1030], [560, 742], [560, 978], [1520, 742], [1520, 978], [1760, 742], [1760, 978], [420, 180], [660, 200], [1370, 190], [1860, 640], [1860, 1090], [420, 1530], [850, 1560], [1620, 1560], [1960, 1290], [170, 480], [170, 1240]];
 const CD_HEDGES = [[[380,412],[380,486]],[[380,594],[380,720],[451,720]],[[559,720],[698,720],[709,694],[733,654],[761,617],[783,594]],[[882,486],[882,412],[559,412]],[[451,412],[380,412]],[[380,1000],[380,1126]],[[380,1234],[380,1308],[451,1308]],[[559,1308],[882,1308],[882,1234]],[[783,1126],[761,1103],[733,1066],[709,1026],[698,1000],[559,1000]],[[451,1000],[380,1000]],[[1297,594],[1319,617],[1347,654],[1371,694],[1382,720],[1521,720]],[[1629,720],[1700,720],[1700,594]],[[1700,486],[1700,412],[1629,412]],[[1521,412],[1198,412],[1198,486]],[[1198,1234],[1198,1308],[1521,1308]],[[1629,1308],[1700,1308],[1700,1234]],[[1700,1126],[1700,1000],[1629,1000]],[[1521,1000],[1382,1000],[1371,1026],[1347,1066],[1319,1103],[1297,1126]]];
 const CD_FIRES = [0, 1, 2, 3].flatMap(i => (i < 2 ? [i ? 1 : -1] : [-1, 1]).map(q => { const a = i * TAU / 4 + TAU / 8 + q * 0.32; return [1040 + Math.cos(a) * 158, 232 + Math.sin(a) * 158]; }));
@@ -30,13 +30,15 @@ function cdSolids() {   // [x, y, radio]
   for (const [x, y] of [[862, 330], [1218, 330], [1610, 1330], [905, 1365], [1175, 1365], [384, 800], [384, 920], [1880, 742], [1880, 978], [740, 160], [460, 172]]) S.push([x, y, 13]);   // macetas
   for (const [x, y, r] of [[730, 120, 17], [762, 128, 14], [1300, 100, 16], [880, 1600, 16], [850, 1612, 13], [1640, 1610, 17], [790, 110, 14], [1290, 132, 14], [1610, 1600, 14], [1605, 1628, 14], [835, 330, 6], [1245, 330, 6]]) S.push([x, y, r]);
   for (const [x, y] of [[2016, 604], [2050, 602], [2014, 640], [2506, 604], [2472, 602], [2508, 640]]) S.push([x, y, 18]);   // cajas de la arena
+  S.push([630, 640, 52], [1460, 636, 46], [1534, 1056, 9], [1534, 1112, 9]);   // reloj de sol, conejo de seto y macetas
+  S.push([1992, 1112, 14], [2524, 1118, 14]);
   for (const [x, y, r] of [[20, 20, 82], [2580, 20, 82], [2580, 1680, 82], [20, 1680, 82]]) S.push([x, y, r]);   // torres de las esquinas
   return S;
 }
 function cdWalls() {   // cajas invisibles [x, y, ancho, alto]
   const W = WORLD.w, H = WORLD.h, B = [[0, 0, W, 58], [0, H - 58, W, 58], [0, 0, 58, H], [W - 58, 0, 58, H], [470, 58, 230, 84], [1330, 58, 70, 92], [1440, 58, 320, 82], [520, 1590, 280, 60], [896, 1590, 288, 60],
     [1960, 556, 590, 22], [1960, 1132, 590, 22], [2532, 560, 18, 590],
-    [78, 710, 58, 300], [143, 732, 130, 20], [143, 968, 130, 20], [180, 1428, 164, 100], [127, 1578, 230, 22], [104, 1387, 24, 170], [533, 1463, 46, 118], [622, 1574, 88, 44], [1465, 220, 70, 90], [2016, 1036, 108, 58], [2226, 580, 112, 16], [2108, 584, 100, 24], [2360, 584, 42, 24]];
+    [78, 710, 58, 300], [143, 732, 130, 20], [143, 968, 130, 20], [180, 1428, 164, 100], [127, 1578, 230, 22], [104, 1387, 24, 170], [533, 1463, 46, 118], [622, 1574, 88, 44], [1465, 220, 70, 90], [2016, 1036, 108, 58], [2226, 580, 112, 16], [2108, 584, 100, 24], [2360, 584, 42, 24], [1398, 1042, 124, 84], [557, 1009, 146, 146], [516, 172, 82, 50]];
   for (const [x, y, v] of [[1935, 660, 1], [1935, 1060, 1], [1360, 770], [1500, 770], [1360, 950], [1500, 950], [580, 770], [440, 770], [580, 950], [440, 950]].map(([x, y, v]) => v ? [x, y, 1] : [x + 70, y + (y < 860 ? 12 : -12), 0])) B.push(v ? [x - 12, y - 36, 24, 72] : [x - 36, y - 11, 72, 22]);   // bancos
   for (const P of CD_HEDGES) for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i]; if (ax === bx || ay === by) B.push([Math.min(ax, bx) - 9, Math.min(ay, by) - 9, Math.abs(ax - bx) + 18, Math.abs(ay - by) + 18]); }
   return B;
@@ -48,22 +50,23 @@ const cdSee = (x, y, m) => x > cam.x - m && y > cam.y - m && x < cam.x + VW + m 
 const cdLow = () => OPT.fx === 'bajo';
 let cdPat = null, cdIn = 0;
 // lo que flota alrededor (hoja `aire`, arte/aire.py): islotes y globo por detrás de la ciudadela, con paralaje
-const CD_ISLOTES = [[570, 200, 340, 400, -300, 330, 0.62, 0.8], [850, 200, 340, 400, 2960, 760, 0.74, 0.82], [570, 200, 340, 400, 2840, 1960, 0.5, 0.7], [850, 200, 340, 400, 560, 2010, 0.6, 0.76], [850, 200, 340, 400, 1700, -330, 0.5, 0.72], [570, 200, 340, 400, 420, -300, 0.44, 0.68]];
+const CD_ISLOTES = [[555, 200, 304, 400, -390, 330, 0.62, 0.8], [863, 200, 286, 400, 2960, 760, 0.74, 0.82], [555, 200, 304, 400, 2840, 1960, 0.5, 0.7], [863, 200, 286, 400, 560, 2010, 0.6, 0.76], [863, 200, 286, 400, 1700, -330, 0.5, 0.72], [555, 200, 304, 400, 420, -300, 0.44, 0.68]];
 const cdAire = (g, u, v, w, h, x, y, k, a) => { const im = artGet('aire'); if (!im) return; const K = im.naturalWidth / 1040; g.save(); g.translate(x, y); if (a) g.rotate(a); g.drawImage(im, (u - w / 2) * K, (v - h / 2) * K, w * K, h * K, -w / 2 * k, -h / 2 * k, w * k, h * k); g.restore(); };
 function cdCielo(g, cx, cy, t) {
   if (cx > 10 && cy > 10 && cx + VW < WORLD.w - 10 && cy + VH < WORLD.h - 10) return; const mx = cx + VW / 2, my = cy + VH / 2;
-  CD_ISLOTES.forEach(([u, v, w, h, x, y, k, par], i) => { const X = (x - mx) * par + VW / 2 + Math.sin(t * 0.17 + i * 2) * 6, Y = (y - my) * par + VH / 2 + Math.sin(t * 0.5 + i * 1.7) * 5, R = 200 * k; if (X < -R || Y < -R || X > VW + R || Y > VH + R) return; cdAire(g, u, v, w, h, X, Y, k); if (u === 570) cdAspas(g, X - 4 * k, Y - 12 * k, k, t * 0.7 + i); });
+  CD_ISLOTES.forEach(([u, v, w, h, x, y, k, par], i) => { const X = (x - mx) * par + VW / 2 + Math.sin(t * 0.17 + i * 2) * 6, Y = (y - my) * par + VH / 2 + Math.sin(t * 0.5 + i * 1.7) * 5, R = 200 * k; if (X < -R || Y < -R || X > VW + R || Y > VH + R) return; cdAire(g, u, v, w, h, X, Y, k); if (u === 555) cdAspas(g, X + 11 * k, Y - 12 * k, k, t * 0.7 + i); });
   { const c = (t * 7) % 3600, X = c - 400 - cx * 0.86, Y = 1790 + Math.sin(t * 0.13) * 30 - cy * 0.86; if (X > -90 && X < VW + 90 && Y > -120 && Y < VH + 120) cdAire(g, 470, 590, 220, 240, X, Y, 0.62); }   // globo que cruza despacio bajo la muralla sur
   const X = -206 - cx + Math.sin(t * 0.31) * 7, Y = 1090 - cy + Math.sin(t * 0.43) * 9, a = Math.sin(t * 0.23) * 0.03; if (X < -140 || Y < -260 || Y > VH + 260) return;   // dirigible amarrado al torreón oeste
   g.strokeStyle = '#6b4a2c'; g.lineWidth = 2.4; for (const [dx, dy, tx, ty] of [[36, -170, -18, 1044], [40, 60, -18, 1078]]) { const x0 = X + dx, y0 = Y + dy, x1 = tx - cx, y1 = ty - cy; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 16, x1, y1); g.stroke(); }
   g.save(); g.translate(X, Y); g.rotate(a); cdAire(g, 180, 390, 360, 780, 0, 0, 0.6); for (const q of [-1, 1]) { g.globalAlpha = 0.16; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(q * 74.4, 44, 20, 0, TAU); g.fill(); for (let j = 0; j < 3; j++) { g.globalAlpha = [0.95, 0.4, 0.2][j]; cdAire(g, 640, 560, 84, 84, q * 74.4, 44, 0.55, (t * 7 - j * 0.35) * q); } } g.globalAlpha = 1; g.restore();
 }
 function cdAspas(g, x, y, k, a) { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); for (let i = 0; i < 4; i++) { g.rotate(TAU / 4); g.fillStyle = '#7a4d24'; g.fillRect(4, -2, 62, 4); g.fillStyle = 'rgba(255,248,232,.95)'; g.fillRect(16, 2, 50, 15); g.strokeStyle = '#a9713a'; g.lineWidth = 1.5; g.strokeRect(16, 2, 50, 15); g.beginPath(); g.moveTo(33, 2); g.lineTo(33, 17); g.moveTo(50, 2); g.lineTo(50, 17); g.stroke(); } g.fillStyle = '#ffd166'; g.beginPath(); g.arc(0, 0, 6, 0, TAU); g.fill(); g.restore(); }
-function cdCascada(g, t) {   // el salto de agua del este: hilos que aceleran al caer, bruma abajo y un arcoíris tenue
-  if (!cdSee(2720, 300, 170)) return; const low = cdLow(); g.save(); g.lineCap = 'round';
-  for (let i = 0; i < (low ? 16 : 44); i++) { const f = (t * (0.55 + srnd(i, 91) * 0.35) + srnd(i, 92)) % 1, u = srnd(i, 93) * 2 - 1, q = f * f, x = 2664 + 98 * (1 - (1 - f) ** 1.5), L = 7 + 20 * f * (1 - f * 0.5); g.globalAlpha = 0.75 * Math.sin(Math.PI * Math.min(1, f * 1.15)); g.strokeStyle = i % 3 ? '#ffffff' : '#bfeeff'; g.lineWidth = 1.4 + srnd(i, 94) * 2; g.beginPath(); g.moveTo(x, 300 + u * (20 + 17 * q)); g.lineTo(x + L, 300 + u * (21 + 19 * q)); g.stroke(); }
-  for (let i = 0; i < (low ? 5 : 13); i++) { const f = (t * 0.28 + i / 13) % 1, a = srnd(i, 95) * TAU, r = 16 + f * 40; g.globalAlpha = 0.5 * Math.sin(Math.PI * f); g.drawImage(cdSoft('244,251,255'), 2766 + Math.cos(a) * 20 + f * 26 - r, 300 + Math.sin(a) * 34 - r, r * 2, r * 2); }
-  if (!low) { g.globalCompositeOperation = 'lighter'; g.lineWidth = 3.4; ['255,90,90', '255,190,80', '250,250,120', '110,240,140', '100,190,255', '190,130,255'].forEach((c, i) => { g.globalAlpha = 0.16 + 0.05 * Math.sin(t * 0.8); g.strokeStyle = `rgb(${c})`; g.beginPath(); g.arc(2752, 316, 78 - i * 3.4, -2.5, -0.7); g.stroke(); }); }
+function cdCascada(g, t) {   // el salto de agua del este: cortina de hilos que aceleran y se deshacen en bruma antes de llegar a las nubes, con un arcoíris
+  if (!cdSee(2740, 300, 190)) return; const low = cdLow(), X = f => 2662 + 128 * (1 - (1 - f) ** 1.35), W = f => 21 + 9 * f + 11 * f * f; g.save(); g.lineCap = 'round';
+  for (let i = 0; i < (low ? 22 : 84); i++) { const v = 0.95 + srnd(i, 91) * 0.6, f = (t * v + srnd(i, 92)) % 1, u = srnd(i, 93) * 2 - 1, q = f * f * 0.55 + f * 0.45, e = Math.min(1, q + 0.05 + 0.13 * q), al = Math.min(1, f * 7) * (1 - q) ** 0.8; g.globalAlpha = (i % 4 ? 0.62 : 0.85) * al; g.strokeStyle = i % 3 ? '#ffffff' : '#a9e6fb'; g.lineWidth = 1 + srnd(i, 94) * 2.1 + q; g.beginPath(); g.moveTo(X(q), 300 + u * W(q)); g.lineTo(X(e), 300 + u * W(e) + Math.sin(t * 5 + i) * q * 2); g.stroke(); }
+  if (!low) for (let i = 0; i < 26; i++) { const f = (t * (0.8 + srnd(i, 96) * 0.5) + srnd(i, 97)) % 1, s = i % 2 ? 1 : -1; g.globalAlpha = 0.9 * (1 - f); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(f * 0.8) + srnd(i, 98) * 8, 300 + s * (W(f) + 2 + f * 16 * srnd(i, 99)), 2.1 * (1 - f * 0.6), 0, TAU); g.fill(); }   // gotas que se escapan por los lados
+  for (let i = 0; i < (low ? 6 : 20); i++) { const f = (t * 0.24 + i / 20) % 1, a = srnd(i, 95) * TAU, z = 20 + f * 48; g.globalAlpha = 0.62 * Math.sin(Math.PI * f); g.drawImage(cdSoft('244,251,255'), 2770 + Math.cos(a) * 22 + f * 34 - z, 300 + Math.sin(a) * 34 - z, z * 2, z * 2); }
+  if (!low) { g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt'; g.lineWidth = 3.8; const k0 = 0.2 + 0.06 * Math.sin(t * 0.8); ['255,90,90', '255,190,80', '250,250,120', '110,240,140', '100,190,255', '190,130,255'].forEach((c, i) => { g.strokeStyle = `rgb(${c})`; for (let j = 0; j < 16; j++) { const a = -2.7 + j * 0.135; g.globalAlpha = k0 * Math.sin(Math.PI * (j + 0.5) / 16) ** 1.4; g.beginPath(); g.arc(2752, 322, 82 - i * 3.5, a, a + 0.137); g.stroke(); } }); }
   g.restore(); g.globalAlpha = 1;
 }
 function cdFloor(cx, cy) {
@@ -97,7 +100,8 @@ function cdWater(g, path, x0, y0, w, h, t, al = 1, rgb, p2) {   // red de luz de
   g.restore();
 }
 const CD_LILY = [[2130, 260, 17], [2160, 285, 13], [2330, 350, 18], [2362, 330, 13], [2310, 240, 15], [2110, 330, 12]];
-const cdPondPath = g => { for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU; g.lineTo(2230 + Math.cos(t) * (203 + 18 * Math.sin(t * 3 + 1) + 10 * Math.sin(t * 5)), 300 + Math.sin(t) * (116 + 12 * Math.sin(t * 2) + 8 * Math.sin(t * 4 + 2))); } g.closePath(); g.moveTo(2424, 288); g.lineTo(2450, 291); g.lineTo(2520, 280); g.lineTo(2534, 280); g.lineTo(2534, 320); g.lineTo(2520, 320); g.lineTo(2450, 332); g.lineTo(2424, 328); g.closePath(); for (const [x, y, r] of CD_LILY) { g.moveTo(x + r, y); g.arc(x, y, r, TAU, 0, true); } g.moveTo(2286, 170); g.lineTo(2241, 425); g.lineTo(2189, 425); g.lineTo(2234, 170); g.closePath(); };   // la orilla, con huecos para los nenúfares y el puente
+const cdPondPath = g => { for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU; g.lineTo(2230 + Math.cos(t) * (203 + 18 * Math.sin(t * 3 + 1) + 10 * Math.sin(t * 5)), 300 + Math.sin(t) * (116 + 12 * Math.sin(t * 2) + 8 * Math.sin(t * 4 + 2))); } g.closePath(); g.moveTo(2424, 288); g.lineTo(2450, 291); g.lineTo(2520, 280); g.lineTo(2534, 280); g.lineTo(2534, 320); g.lineTo(2520, 320); g.lineTo(2450, 332); g.lineTo(2424, 328); g.closePath(); for (const [x, y, r] of CD_LILY) { g.moveTo(x + r, y); g.arc(x, y, r, TAU, 0, true); } };   // la orilla, con huecos para los nenúfares
+const cdPuente = g => { g.beginPath(); g.rect(1900, 60, 760, 500); g.moveTo(2300, 158); g.lineTo(2253, 437); g.lineTo(2176, 437); g.lineTo(2222, 158); g.closePath(); g.clip('evenodd'); };   // todo menos el puente: el agua y las carpas pasan por debajo
 const cdCanalPath = g => { for (const a of [0, 1, 2, 3]) { const R = 294, q = 274, c = a * TAU / 4, o = [Math.asin(104 / R), Math.acos(122 / R)], i = [Math.asin(104 / q), Math.acos(122 / q)], A = a % 2 ? [TAU / 4 - o[1], TAU / 4 - o[0], TAU / 4 - i[1], TAU / 4 - i[0]] : [o[0], o[1], i[0], i[1]]; g.moveTo(CD.x + Math.cos(c + A[0]) * R, CD.y + Math.sin(c + A[0]) * R); g.arc(CD.x, CD.y, R, c + A[0], c + A[1]); g.arc(CD.x, CD.y, q, c + A[3], c + A[2], true); g.closePath(); } };
 function cdGround() {
   const g = ctx, t = game.t, low = cdLow(); ftPreload(OPT.map);   // la foto del mapa elegido se va cargando mientras estás en la base
@@ -106,7 +110,7 @@ function cdGround() {
     g.lineCap = 'round'; for (let i = 0; i < (low ? 12 : 40); i++) { const r = 274 + srnd(i, 1) * 20, a = srnd(i, 2) * TAU + t * (0.05 + srnd(i, 3) * 0.05), L = 0.03 + srnd(i, 4) * 0.07; if (!cdInCanal(CD.x + Math.cos(a) * r, CD.y + Math.sin(a) * r) || !cdInCanal(CD.x + Math.cos(a + L) * r, CD.y + Math.sin(a + L) * r)) continue; g.globalAlpha = 0.2 + 0.5 * Math.max(0, Math.sin(t * 1.6 + i * 2.1)); g.strokeStyle = '#e4fbff'; g.lineWidth = 1.8; g.beginPath(); g.arc(CD.x, CD.y, r, a, a + L); g.stroke(); }
     g.lineCap = 'butt'; g.globalAlpha = 1;
     g.save(); g.globalCompositeOperation = 'lighter';   // un destello recorre el aro de latón y la rosa respira
-    for (let k = 0; k < 14; k++) { g.globalAlpha = 0.3 * (1 - k / 14); g.strokeStyle = '#ffe7a0'; g.lineWidth = 9; g.beginPath(); g.arc(CD.x, CD.y, 153.5, t * 0.5 - k * 0.05 - 0.05, t * 0.5 - k * 0.05); g.stroke(); }
+    for (let k = 0; k < 24; k++) { g.globalAlpha = 0.34 * Math.sin(Math.PI * (k + 0.5) / 24) ** 2; g.strokeStyle = '#ffe7a0'; g.lineWidth = 9; g.beginPath(); g.arc(CD.x, CD.y, 153.5, t * 0.5 - k * 0.05 - 0.05, t * 0.5 - k * 0.05); g.stroke(); }
     g.globalAlpha = 0.16 + 0.08 * Math.sin(t * 1.6); g.drawImage(cdSoft('190,150,255'), CD.x - 150, CD.y - 150, 300, 300);
     if (!low) for (let i = 0; i < 9; i++) { const f = (t * 0.23 + srnd(i, 31)) % 1, n = Math.floor(t * 0.23 + srnd(i, 31)), a = srnd(n + i * 7, 32) * TAU, d = 20 + srnd(n + i * 7, 33) * 118, s = Math.sin(Math.PI * f); g.globalAlpha = s; g.fillStyle = '#fff6d6'; avStar(g, CD.x + Math.cos(a) * d, CD.y + Math.sin(a) * d, 6 * s, 0.3); g.fill(); }
     g.restore();
@@ -119,11 +123,12 @@ function cdGround() {
   }
   cdCascada(g, t);
   if (cdSee(2230, 300, 240)) {   // estanque: carpas, ondas y destellos
-    g.save(); g.beginPath(); cdPondPath(g); g.clip();
+    g.save(); cdPuente(g); g.save(); g.beginPath(); cdPondPath(g); g.clip();
     for (let i = 0; i < 6; i++) { const sp = (0.16 + srnd(i, 51) * 0.12) * (i % 2 ? -1 : 1), a = t * sp + i * 1.7, ra = 70 + srnd(i, 52) * 95, rb = 34 + srnd(i, 53) * 50, x = 2230 + Math.cos(a) * ra, y = 300 + Math.sin(a) * rb; cdFish(g, x, y, Math.atan2(Math.cos(a) * rb * sp, -Math.sin(a) * ra * sp), 1.05 + srnd(i, 54) * 0.35, ['#ff7a2e', '#fff3e2', '#ffb02e', '#f4442e', '#fffaf0', '#ff8f4a'][i], ['#fff3e2', '#ff6a2a', '#fff', '#fff3e2', '#2b2b35', '#fff'][i], Math.sin(t * 7 + i * 2)); }
-    g.restore(); cdWater(g, cdPondPath, 1995, 160, 470, 280, t);
+    g.restore(); cdWater(g, cdPondPath, 1995, 160, 470, 280, t); g.restore();
     g.strokeStyle = '#dcf9ff'; for (let i = 0; i < 7; i++) { const f = (t * 0.22 + srnd(i, 5)) % 1, px = 2230 + (srnd(i, 6) - 0.5) * 240, py = 300 + (srnd(i, 7) - 0.5) * 120; if (Math.abs(px - 2237) < 60) continue; g.globalAlpha = 0.4 * Math.sin(Math.PI * f); g.lineWidth = 1.6; g.beginPath(); g.arc(px, py, 4 + f * 24, 0, TAU); g.stroke(); } g.globalAlpha = 1;
   }
+  cdVecinos(g, t, low);
   { const n = lbNear('start');   // la alfombra guía hacia el portal: los rombos se encienden uno tras otro
     if (cdSee(1040, 500, 140)) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const f = Math.max(0, Math.sin(t * 2.6 + i * 0.75)); g.globalAlpha = 0.8 * f * f; g.drawImage(cdSoft('255,214,110'), 1040 - 30, 440 + i * 36 - 24, 60, 48); } g.restore(); }
     cdPortal(1040, 232, n); }
@@ -133,11 +138,13 @@ function cdGround() {
 function cdPortal(x, y, near) {   // remolino de fuego dentro del estrado: dos capas que giran, ascuas que se traga y runas que laten
   if (!cdSee(x, y, 200)) return; const t = game.t, g = ctx, V = artGet('remolino'); g.save(); g.beginPath(); g.arc(x, y, 71, 0, TAU); g.clip();
   if (V) { g.save(); g.translate(x, y); g.rotate(-t * 0.9); g.drawImage(V, -74, -74, 148, 148); g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 + 0.25 * near; g.translate(x, y); g.rotate(-t * 1.7); g.drawImage(V, -52, -52, 104, 104); g.restore(); }
+  const [T3, forma] = cdTema(); g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = 0.82; g.fillStyle = `rgb(${T3})`; g.fillRect(x - 74, y - 74, 148, 148); g.restore();   // el remolino toma el color del mapa elegido
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 + 0.2 * Math.sin(t * 5); g.drawImage(cdSoft('255,222,150'), x - 46, y - 46, 92, 92);
   for (let k = 0; k < 18; k++) { const f = (t * 0.6 + k * 0.137) % 1, a = k * 2.4 - f * 5.5, r = 70 * (1 - f); g.globalAlpha = f; g.drawImage(rkGlowSpr('255,232,180'), x + Math.cos(a) * r - 5, y + Math.sin(a) * r - 5, 10, 10); }
   g.restore(); g.save();
   const sh = g.createRadialGradient(x, y, 50, x, y, 72); sh.addColorStop(0, 'rgba(20,4,2,0)'); sh.addColorStop(1, 'rgba(20,4,2,.75)'); g.fillStyle = sh; g.beginPath(); g.arc(x, y, 72, 0, TAU); g.fill();   // el pozo tiene hondura
-  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + TAU / 32, on = Math.max(0, Math.sin(t * 2.4 - i * TAU / 16)); g.globalAlpha = (0.12 + 0.75 * on * on) * (0.7 + 0.5 * near); g.drawImage(cdSoft('255,130,40'), x + Math.cos(a) * 94 - 24, y + Math.sin(a) * 94 - 24, 48, 48); }
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + TAU / 32, on = Math.max(0, Math.sin(t * 2.4 - i * TAU / 16)); g.globalAlpha = (0.12 + 0.75 * on * on) * (0.7 + 0.5 * near); g.drawImage(cdSoft(T3), x + Math.cos(a) * 94 - 24, y + Math.sin(a) * 94 - 24, 48, 48); }
+  if (!cdLow()) cdEscapa(g, x, y, t, forma, T3); cdOnda(g, t, T3);
   for (const [i, [bx, by]] of CD_FIRES.entries()) cdFire(g, bx, by, t + i * 0.37);
   if (near > 0) { g.globalAlpha = 0.55 * near; g.strokeStyle = '#ffdca0'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 77 + Math.sin(t * 6) * 2, 0, TAU); g.stroke(); }
   g.restore();
@@ -148,9 +155,13 @@ function cdGull(g, x, y, h, t, k) {   // vista desde arriba: alas largas en M co
     for (const q of [-1, 1]) { g.save(); g.scale(1, q * sp); g.fillStyle = sh ? '#0a1430' : '#eef2f8'; g.beginPath(); g.moveTo(5, 1); g.quadraticCurveTo(10 + sw, 12, 8 + sw, 19); g.quadraticCurveTo(3 + sw, 31, -9 - sw, 43); g.quadraticCurveTo(-6, 29, -3, 20); g.quadraticCurveTo(-5, 10, -6, 1); g.closePath(); g.fill(); if (!sh) { g.fillStyle = '#b9c4d6'; g.beginPath(); g.moveTo(-4, 3); g.quadraticCurveTo(-1, 14, -1, 20); g.quadraticCurveTo(-4, 31, -8.4 - sw, 41); g.quadraticCurveTo(-6, 29, -3, 20); g.quadraticCurveTo(-5, 10, -6, 1); g.fill(); g.fillStyle = '#2b3140'; g.beginPath(); g.moveTo(-9 - sw, 43); g.quadraticCurveTo(-3, 37, -1.6 + sw * 0.4, 33); g.lineTo(-5.6, 33); g.closePath(); g.fill(); } g.restore(); }
     g.fillStyle = sh ? '#0a1430' : '#ffffff'; g.beginPath(); g.moveTo(-8, -1.6); g.lineTo(-16, -4.6); g.quadraticCurveTo(-14.4, 0, -16, 4.6); g.lineTo(-8, 1.6); g.fill(); g.beginPath(); g.moveTo(13, 0); g.bezierCurveTo(11, -4, 2, -4.6, -10, -1.2); g.lineTo(-10, 1.2); g.bezierCurveTo(2, 4.6, 11, 4, 13, 0); g.fill(); if (!sh) { g.fillStyle = '#ffa928'; g.beginPath(); g.moveTo(12, -1.4); g.lineTo(17.4, 0); g.lineTo(12, 1.4); g.fill(); g.fillStyle = '#1c2230'; g.fillRect(9.2, -2.9, 1.3, 1.3); g.fillRect(9.2, 1.6, 1.3, 1.3); } g.restore(); }
 }
-function cdFire(g, x, y, t) {   // llama de brasero vista desde arriba: lenguas que nacen en el centro y se deshacen
-  for (let k = 0; k < 7; k++) { const f = (t * 1.25 + k / 7) % 1, a = k * 2.2 + t * 0.6, w = 1 - f, R = 5 + 10 * w, d = 2 + f * 11; g.globalAlpha = 0.85 * w; g.drawImage(cdSoft(f < 0.3 ? '255,238,170' : f < 0.6 ? '255,170,60' : '255,90,25'), x + Math.cos(a) * d - R, y + Math.sin(a) * d - R - f * 8, R * 2, R * 2); }
-  g.globalAlpha = 0.32 + 0.08 * Math.sin(t * 13); g.drawImage(cdSoft('255,140,50'), x - 60, y - 60, 120, 120);
+function cdFire(g, x, y, t) {   // llama vista desde arriba: lenguas de tres colores que suben, se doblan y sueltan chispas
+  const op = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.26 + 0.05 * Math.sin(t * 11) * Math.sin(t * 4.3); g.drawImage(cdSoft('255,120,36'), x - 46, y - 50, 92, 92); g.globalCompositeOperation = 'source-over';
+  for (const [col, k, al] of [['#e2380f', 1, 0.86], ['#ff8a1c', 0.74, 0.92], ['#ffd24a', 0.46, 0.95], ['#fff6cf', 0.22, 0.95]]) { g.fillStyle = col; g.globalAlpha = al; g.beginPath();
+    for (let i = 0; i < 6; i++) { const f = (t * 1.5 + i * 0.37) % 1, bx = x + (i - 2.5) * 3.3 * k, by = y + 5 - Math.abs(i - 2.5) * 1.5, h = (12 + 9 * Math.sin(t * 7.3 + i * 2.4) + 9 * Math.sin(Math.PI * f) - Math.abs(i - 2.5) * 2.4) * k + 5 * k, w = (4.6 + Math.sin(t * 5 + i)) * (0.35 + 0.65 * k), sw = Math.sin(t * 6 + i * 1.7) * 5 * k; g.moveTo(bx - w, by); g.bezierCurveTo(bx - w * 1.25, by - h * 0.45, bx - w * 0.2 + sw * 0.4, by - h * 0.62, bx + sw, by - h); g.bezierCurveTo(bx + w * 0.7 + sw * 0.4, by - h * 0.55, bx + w * 1.25, by - h * 0.35, bx + w, by); g.quadraticCurveTo(bx, by + w * 0.8, bx - w, by); }
+    g.fill(); }
+  g.fillStyle = '#ffc861'; for (let i = 0; i < 4; i++) { const f = (t * 0.8 + i * 0.27) % 1; g.globalAlpha = 1 - f; g.beginPath(); g.arc(x + Math.sin(t * 3 + i * 2.6) * (3 + f * 8), y - 10 - f * 30, 1.4 * (1 - f * 0.5), 0, TAU); g.fill(); }
+  g.globalAlpha = 1; g.globalCompositeOperation = op;
 }
 // ---------------------------------------------------------------- estaciones (coordenadas de mundo)
 function cdVest(x, y) {   // rotonda: seis personajes expuestos que van cambiando y el tuyo en el centro
@@ -218,7 +229,7 @@ function cdPedestal(x, y, full) {   // orbe de la ulti: esfera de energía con c
 // ---------------------------------------------------------------- por encima de los personajes
 function cdAir(cx, cy) {
   if (!me) return; const g = ctx, t = game.t, low = cdLow(); g.save(); g.translate(-cx, -cy);
-  g.globalCompositeOperation = 'lighter'; for (const [i, [x, y]] of CD_LAMPS.entries()) if (cdSee(x, y, 90)) { const f = 0.8 + 0.12 * Math.sin(t * 6 + i * 1.9) * Math.sin(t * 2.7 + i); g.globalAlpha = 0.28 * f; g.drawImage(cdSoft('255,190,100'), x - 80, y - 80, 160, 160); g.globalAlpha = 0.9 * f; g.drawImage(cdSoft('255,232,180'), x - 15, y - 15, 30, 30); } g.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'lighter'; for (const [i, [x, y]] of CD_LAMPS.entries()) if (cdSee(x, y, 90)) { const f = 0.8 + 0.12 * Math.sin(t * 6 + i * 1.9) * Math.sin(t * 2.7 + i); g.globalAlpha = 0.28 * f; g.drawImage(cdSoft('255,190,100'), x - 80, y - 80, 160, 160); g.globalAlpha = 0.34 * f; g.drawImage(cdSoft('255,170,80'), x - 17, y - 17, 34, 34); } g.globalCompositeOperation = 'source-over';
   for (const [i, T] of CD_TREES.entries()) { const [x, y, r, k, s] = T; if (!cdSee(x, y, r + 40)) continue; const d = Math.hypot(me.x - x, me.y - y), to = d < r * 0.95 + 8 ? 0.34 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * 0.12; g.globalAlpha = T.al; const w = 1 + 0.01 * Math.sin(t * 1.1 + i); cdPiece(g, 130 + (k === 'n' ? 3 : s % 3) * 260, k === 'v' ? 130 : 390, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.6, y + Math.cos(t * 0.7 + i) * 1.8, r / 100 * w); }   // copas con vaivén; se aclaran si estás debajo
   g.globalAlpha = 1;
   if (!low) {
@@ -232,11 +243,66 @@ function cdAir(cx, cy) {
       for (let k = 0; k < 3; k++) { const px = X - dir * k * 46, py = y0 + (k === 1 ? 38 : k === 2 ? -30 : 0) + Math.sin(t * 0.5 + b + k * 0.6) * 36; if (cdSee(px, py, 110)) cdGull(g, px, py, (dir > 0 ? 0 : Math.PI) + Math.cos(t * 0.5 + b + k * 0.6) * 0.16 * dir, t, k + b * 3); }
     }
   }
+  if (!low) cdNoche(g, t);
   g.restore(); g.globalAlpha = 1;
-  for (const L of CD_LABELS) stationLabel(...L); CD_LABELS.length = 0;   // las placas, por encima de los árboles
+  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
 }
 const CD_LABELS = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
   if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; CD_LABELS.push([x, y, text, col, sub]);
 }
 function lbNear(k) { const s = LOBBY[k]; return me && !game.inspect ? Math.max(0, 1 - Math.hypot(me.x - s.x, me.y - s.y) / 260) : 0; }
+// ---------------------------------------------------------------- los vecinos (hoja `gente`, arte/gente.py): pasean, trabajan y se giran a saludarte
+const CD_GENTE = i => [65 + (i % 8) * 130, 65 + (i >> 3) * 130];   // 0 jardinera, 1 herrero, 2 guardia, 3 lectora, 4 niña del globo, 5 mercader, 6 trovador, 7 gato, 8 gato negro, 9 perro, 10 aprendiz de maga
+const CD_PASEOS = [[0, 20, 0.36, [[575, 540], [700, 540], [860, 540]]], [5, 26, 0.38, [[380, 862], [600, 850], [770, 862], [842, 962], [930, 1056], [1040, 1092], [1040, 1335]]], [2, 24, 0.37, [[560, 1680], [1050, 1680], [1610, 1680]]], [2, 22, 0.37, [[1310, 20], [1560, 20], [1820, 20]]],
+  [7, 30, 0.3, [[20, 738], [20, 860], [20, 985]]], [8, 24, 0.3, [[930, 20], [1040, 20], [1150, 20]]], [10, 21, 0.37, [[1330, 312], [1330, 356], [1500, 362], [1720, 362]]]];
+function cdVecino(g, i, x, y, a, k, t) { k *= i > 6 && i < 10 ? 1.3 : 1.5; const q = 30 * k / 0.5, [u, v] = CD_GENTE(i); g.globalAlpha = 0.5; g.drawImage(cdSoft('10,10,26'), x + 4 - q, y + 5 - q * 0.85, q * 2, q * 1.8); g.globalAlpha = 1; ftPiece(g, 'gente', u, v, 130, 130, x, y, k * (1 + 0.012 * Math.sin(t * 2 + i)), a); }
+const CD_MIRA = {};
+function cdQuieto(g, i, id, x, y, a0, k, t) {   // los que no andan te siguen con la mirada si te acercas
+  if (!cdSee(x, y, 70)) return; const cerca = me && !me.dead && d2(me.x, me.y, x, y) < 95 * 95, to = cerca ? Math.atan2(me.y - y, me.x - x) : a0, o = CD_MIRA[id] === undefined ? a0 : CD_MIRA[id], d = Math.atan2(Math.sin(to - o), Math.cos(to - o)); CD_MIRA[id] = o + d * 0.09; cdVecino(g, i, x, y, CD_MIRA[id] + Math.sin(t * 1.1 + id) * 0.05, k, t);
+}
+function cdVecinos(g, t, low) {
+  for (const [n, [i, sp, k, P]] of CD_PASEOS.entries()) { const W = ftWalk(P, t + n * 13, sp); if (!cdSee(W[0], W[1], 70)) continue; const s = W[3] ? Math.sin(t * 8.5 + n) : 0; cdVecino(g, i, W[0], W[1] - Math.abs(s) * 1.4, W[2] + s * 0.09, k * (1 + 0.012 * Math.abs(s)), t);
+    if (i === 0 && !low) for (let j = 0; j < 9; j++) { const f = (t * 1.5 + j / 9) % 1, c = Math.cos(W[2]), z = Math.sin(W[2]), d = 23 + f * 13, u = (srnd(j, 701) - 0.5) * 11 * (0.4 + f); g.globalAlpha = 0.85 * (1 - f); g.fillStyle = '#d8f6ff'; g.beginPath(); g.arc(W[0] + c * d - z * u, W[1] + z * d + c * u, 1.5, 0, TAU); g.fill(); } g.globalAlpha = 1; }   // va regando
+  { const A = t * 0.1, P = (a, r) => [CD.x + Math.cos(a) * r, CD.y + Math.sin(a) * r], [x, y] = P(A, 238), s = Math.sin(t * 9); if (cdSee(x, y, 90)) { cdVecino(g, 4, x, y - Math.abs(s) * 2, A + Math.PI / 2 + s * 0.1, 0.36, t); const [px, py] = P(A - 0.21 + 0.03 * Math.sin(t * 0.9), 240 + 10 * Math.sin(t * 0.7)); cdVecino(g, 9, px, py - Math.abs(Math.sin(t * 12)) * 1.6, A + Math.PI / 2 + Math.sin(t * 12) * 0.1, 0.32, t); } }   // la niña del globo da vueltas a la plaza y el perro va detrás
+  cdQuieto(g, 2, 0, 866, 296, Math.PI / 2, 0.38, t); cdQuieto(g, 2, 1, 1214, 296, Math.PI / 2, 0.38, t); cdQuieto(g, 3, 2, 1430, 786, Math.PI / 2, 0.37, t); cdQuieto(g, 6, 3, 1478, 1180, Math.PI, 0.38, t);
+  if (cdSee(1478, 1180, 90) && !low) for (let i = 0; i < 4; i++) { const f = (t * 0.32 + i / 4) % 1, x = 1462 + Math.sin(f * 7 + i * 2) * 13 - f * 16, y = 1160 - f * 52; g.globalAlpha = Math.sin(Math.PI * f); g.fillStyle = ['#ffe08a', '#ff9cc4', '#a8e6ff', '#c9a4ff'][i]; g.font = 'bold 17px serif'; g.textAlign = 'center'; g.strokeStyle = 'rgba(40,20,60,.7)'; g.lineWidth = 2.4; g.strokeText(i % 2 ? '♪' : '♫', x, y); g.fillText(i % 2 ? '♪' : '♫', x, y); } g.globalAlpha = 1;   // la música del trovador
+  if (cdSee(764, 1455, 80)) {   // el herrero: levanta el martillo, golpea el yunque y saltan chispas
+    const u = (t * 0.85) % 1, h = u < 0.7 ? Math.sin(u / 0.7 * Math.PI / 2) : 1 - (u - 0.7) / 0.12, z = clamp(h, 0, 1); cdVecino(g, 1, 764 + 17, 1442 - z * 3, Math.PI / 2 - 0.35 * z + 0.12, 0.38 * (1 + 0.05 * z), t);
+    if (u > 0.82 && !low) { const f = (u - 0.82) / 0.18, n = Math.floor(t * 0.85); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(cdSoft('255,190,90'), 764 - 26, 1482 - 26, 52, 52); for (let i = 0; i < 12; i++) { const a = srnd(i + n * 3, 711) * TAU, d = f * (16 + srnd(i, 712) * 26); g.fillStyle = i % 2 ? '#ffd98a' : '#fff6da'; g.beginPath(); g.arc(764 + Math.cos(a) * d, 1482 + Math.sin(a) * d, 1.8 * (1 - f * 0.6), 0, TAU); g.fill(); } g.restore(); } }
+}
+// ---------------------------------------------------------------- el portal toma el color del mapa elegido y suelta cosas suyas
+const CD_TEMAS = { bosque: ['110,225,110', 'hoja'], desierto: ['255,186,84', 'arena'], nieve: ['150,218,255', 'copo'], cementerio: ['255,130,40', 'brasa'], volcan: ['255,96,30', 'brasa'], ciudad: ['120,175,255', 'chispa'], pantano: ['160,220,90', 'burbuja'], cristal: ['200,130,255', 'cristal'], laberinto: ['245,220,110', 'chispa'], agencia: ['255,160,80', 'chispa'], nave: ['90,230,220', 'burbuja'],
+  reino: ['120,225,100', 'moneda'], estrella: ['130,175,255', 'estrella'], cubos: ['120,220,120', 'cubo'], tren: ['235,185,125', 'arena'], barco: ['95,165,240', 'burbuja'], hogwarts: ['255,205,110', 'estrella'], ooo: ['255,130,195', 'dulce'], sanctum: ['120,255,190', 'hoja'], claro: ['150,210,150', 'hoja'], camping: ['255,180,100', 'brasa'], jurasico: ['130,210,90', 'hoja'], coliseo: ['255,205,120', 'arena'], shibuya: ['255,90,195', 'chispa'], super: ['255,100,100', 'dulce'], namek: ['110,240,190', 'burbuja'] };
+function cdTema() {
+  const k = state === 'netguest' ? net.hostMap || 'aleatorio' : OPT.map; if (CD.mapa !== k) { if (CD.mapa !== undefined) CD.ondaT = game.t; CD.mapa = k; }
+  if (k === 'aleatorio' || !k) { const h = game.t * 0.35, c = i => 150 + 105 * Math.sin(h + i * 2.1) | 0, q = v => v - v % 15; return [`${q(c(0))},${q(c(1))},${q(c(2))}`, 'estrella']; } return CD_TEMAS[k] || ['255,150,60', 'brasa'];
+}
+function cdEscapa(g, x, y, t, k, rgb) {
+  g.save(); for (let i = 0; i < 16; i++) { const f = (t * 0.17 + i / 16) % 1, a = i * 2.39996 + f * 1.9, d = 40 + f * 122, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d - Math.sin(Math.PI * f) * 14, s = (0.6 + srnd(i, 721) * 0.7) * Math.min(1, f * 5); g.globalAlpha = Math.sin(Math.PI * Math.min(1, f * 1.05)) * 0.95; g.globalCompositeOperation = 'source-over'; g.save(); g.translate(X, Y); g.rotate(t * (i % 2 ? 1.4 : -1.1) + i); g.scale(s, s);
+    if (k === 'hoja') { g.fillStyle = ['#7ed957', '#4fae3f', '#b6e25a'][i % 3]; g.beginPath(); g.moveTo(-9, 0); g.quadraticCurveTo(0, -7, 9, 0); g.quadraticCurveTo(0, 7, -9, 0); g.fill(); g.strokeStyle = 'rgba(20,60,20,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-7, 0); g.lineTo(8, 0); g.stroke(); }
+    else if (k === 'copo') { g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.lineCap = 'round'; for (let j = 0; j < 3; j++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(-8, 0); g.lineTo(8, 0); g.moveTo(5, -3); g.lineTo(7.5, 0); g.lineTo(5, 3); g.moveTo(-5, -3); g.lineTo(-7.5, 0); g.lineTo(-5, 3); g.stroke(); } }
+    else if (k === 'dulce') { const c = ['#ff5d8f', '#7fd8ff', '#ffd35c'][i % 3]; g.fillStyle = c; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-13, -5); g.lineTo(-12, 5); g.closePath(); g.moveTo(6, 0); g.lineTo(13, -5); g.lineTo(12, 5); g.closePath(); g.fill(); g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 0, 4, 0.4, 4.6); g.stroke(); }
+    else if (k === 'moneda') { g.scale(Math.abs(Math.cos(t * 4 + i)) * 0.85 + 0.15, 1); hcirc(0, 0, 8, '#ffcf3a', '#a86a12', 2); g.fillStyle = '#fff2ad'; g.fillRect(-1.6, -4.5, 3.2, 9); }
+    else if (k === 'cristal') { hpoly([[11, 0], [0, -5], [0, 0]], '#f6e6ff'); hpoly([[-9, 0], [0, -5], [0, 0]], '#d8a8ff'); hpoly([[11, 0], [0, 5], [0, 0]], '#a86af0'); hpoly([[-9, 0], [0, 5], [0, 0]], '#7a3fd0'); }
+    else if (k === 'burbuja') { g.fillStyle = `rgba(${rgb},.3)`; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 8, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-3, -3, 1.9, 0, TAU); g.fill(); }
+    else if (k === 'cubo') { g.fillStyle = ['#79c05a', '#8a5a35', '#9aa3ad'][i % 3]; g.fillRect(-6, -6, 12, 12); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-6, -6, 12, 3); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-6, 3, 12, 3); }
+    else if (k === 'estrella') { g.fillStyle = '#fff3c0'; avStar(g, 0, 0, 9, 0); g.fill(); }
+    else { g.globalCompositeOperation = 'lighter'; const z = k === 'arena' ? 6 : 11; g.drawImage(cdSoft(rgb), -z, -z, z * 2, z * 2); g.drawImage(cdSoft('255,250,225'), -z * 0.4, -z * 0.4, z * 0.8, z * 0.8); }
+    g.restore(); } g.restore();
+}
+function cdOnda(g, t, rgb) {   // al elegir mapa, una bola de luz sale de la mesa, cruza la plaza y enciende el portal
+  const u = (t - (CD.ondaT === undefined ? -99 : CD.ondaT)) / 2.2; if (u < 0 || u > 1.5) return; const L1 = 812, T = L1 + 628, at = v => { const d = clamp(v, 0, 1) * T; return d < L1 ? [228 + d, 860] : [1040, 860 - (d - L1)]; }; g.save(); g.globalCompositeOperation = 'lighter';
+  if (u < 1.12) for (let i = 0; i < 26; i++) { const v = u - i * 0.013; if (v < 0 || v > 1) continue; const [x, y] = at(v), z = 46 * (1 - i / 26) + 8; g.globalAlpha = 0.8 * (1 - i / 26); g.drawImage(cdSoft(rgb), x - z, y - z, z * 2, z * 2); if (i < 4) g.drawImage(cdSoft('255,255,240'), x - z * 0.4, y - z * 0.4, z * 0.8, z * 0.8); }
+  if (u > 1) { const f = (u - 1) / 0.5; g.globalAlpha = 1 - f; const z = 90 + f * 170; g.drawImage(cdSoft(rgb), 1040 - z, 232 - z, z * 2, z * 2); for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + TAU / 32 - Math.PI / 2; if (i / 16 > f * 1.6) continue; g.globalAlpha = (1 - f) * 0.9; g.drawImage(cdSoft('255,250,220'), 1040 + Math.cos(a) * 94 - 30, 232 + Math.sin(a) * 94 - 30, 60, 60); } } g.restore();
+}
+// ---------------------------------------------------------------- pasa el día: mañana, ocaso, noche con faroles y luciérnagas, y amanecer (8 minutos; solo colorea)
+function cdHora(t) { const u = (t / 480) % 1, s = (a, b) => { const q = clamp((u - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }; return [s(0.5, 0.64) - s(0.88, 0.99), Math.max(0, 1 - Math.abs(u - 0.53) / 0.1, 1 - Math.abs(u - 0.93) / 0.07)]; }   // [noche, ocaso]
+function cdNoche(g, t) {
+  const [n, o] = cdHora(t); if (n < 0.01 && o < 0.01) return; const m = (a, b, c) => Math.round(255 - (255 - a) * n - (255 - b) * o * (1 - n * 0.7) * c); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.fillStyle = `rgb(${m(134, 255, 1)},${m(145, 206, 1)},${m(210, 160, 1)})`; g.fillRect(cam.x, cam.y, VW, VH); g.globalCompositeOperation = 'lighter';
+  if (n > 0.01) { for (const [i, [x, y]] of CD_LAMPS.entries()) { const e = clamp(n * 3 - Math.hypot(x - CD.x, y - CD.y) / 900, 0, 1); if (e <= 0 || !cdSee(x, y, 150)) continue; const f = 0.9 + 0.1 * Math.sin(t * 6 + i * 1.9); g.globalAlpha = 0.5 * e * f; g.drawImage(cdSoft('255,176,84'), x - 140, y - 140, 280, 280); g.globalAlpha = 0.85 * e; g.drawImage(cdSoft('255,226,160'), x - 20, y - 20, 40, 40); }   // se encienden en cadena desde la plaza
+    for (const [x, y, r, c] of [[1040, 232, 260, cdTema()[0]], [1700, 264, 200, '170,110,255'], [1470, 1494, 200, '255,150,170'], [666, 1590, 150, '255,120,50'], [2170, 1430, 240, '110,200,255'], [2460, 1075, 130, '190,120,255'], [585, 150, 120, '255,190,110'], [1365, 158, 90, '255,190,110']]) if (cdSee(x, y, r)) { g.globalAlpha = 0.42 * n; g.drawImage(cdSoft(c), x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 34; i++) { const [bx, by, w, h] = i < 18 ? [2230, 300, 330, 210] : [[505, 540], [1575, 540], [505, 1180], [1575, 1180]][i % 4].concat([330, 260]), x = bx + (srnd(i, 731) - 0.5) * w + Math.sin(t * 0.5 + i * 2) * 26, y = by + (srnd(i, 732) - 0.5) * h + Math.cos(t * 0.42 + i) * 20, a = Math.max(0, Math.sin(t * 1.6 + i * 2.3)) * n; if (a <= 0 || !cdSee(x, y, 20)) continue; g.globalAlpha = a; g.drawImage(cdSoft('214,255,120'), x - 10, y - 10, 20, 20); g.drawImage(cdSoft('255,255,230'), x - 3, y - 3, 6, 6); }   // luciérnagas
+    const q = t % 11, k = Math.floor(t / 11); if (q < 0.9 && n > 0.6) { const f = q / 0.9, x0 = cam.x + srnd(k, 741) * VW, y0 = cam.y + srnd(k, 742) * VH * 0.5, a = 0.5 + srnd(k, 743) * 0.5; if (x0 < 0 || y0 < 0 || x0 > WORLD.w || y0 > WORLD.h) for (let i = 0; i < 14; i++) { const d = f * 330 - i * 9, z = 5 * (1 - i / 14) + 1; if (d < 0) continue; g.globalAlpha = Math.sin(Math.PI * f) * (1 - i / 14); g.drawImage(cdSoft('235,245,255'), x0 + Math.cos(a) * d - z, y0 + Math.sin(a) * d - z, z * 2, z * 2); } } }   // estrella fugaz, solo sobre el vacío
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}

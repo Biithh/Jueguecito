@@ -729,6 +729,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   const anyOverlay = document.querySelector('.overlay.show');
   ui.classList.toggle('on', MOBILE && playing && !anyOverlay && !lobbyPanel);
   if (!MOBILE || !playing || !me) return;
+  for (const id of ['tbAb', 'tbUlt']) $(id).classList.toggle('off', !!game.lobby && HUD_BASE.v > 0.9);   // en la base solo hacen falta en la zona de pruebas
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
   if (!me.autoAim) me.autoAim = true;

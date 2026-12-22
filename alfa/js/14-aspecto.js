@@ -3004,11 +3004,16 @@ function drawHud() {
 
   }
   drawPortalArrow();
-  if (MOBILE) { ctx.save(); ctx.translate(-70, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
-  else drawWeaponBox();
-  drawUpgradeRow();
-  drawAbilityBox();
-  drawUltBar();
+  const baja = hudBase();   // en la base, los paneles de combate se guardan por abajo y salen al acercarte a la zona de pruebas o al atacar
+  if (baja < 0.99) {
+    ctx.save(); ctx.translate(0, baja * 150);
+    if (MOBILE) { ctx.save(); ctx.translate(-70 + baja * 340, -(VH - 92) + 120 - baja * 150); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+    else drawWeaponBox();
+    drawUpgradeRow();
+    drawAbilityBox();
+    drawUltBar();
+    ctx.restore();
+  }
   // tus compañeros en el modo online
   const mates = players.filter(q => q !== P);
   mates.forEach((mate, i) => {
@@ -3052,6 +3057,12 @@ function drawHud() {
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }
   else if (game.mode && game.mode !== 'normal' && MODES[game.mode] && !game.lobby) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, 84); }
+}
+const HUD_BASE = { v: 0, t: -9 };
+function hudBase() {
+  if (!game.lobby) { HUD_BASE.v = 0; return 0; }
+  if (mouse.down || P.abCd > 0 || (me && me.x > 1840 && me.y > 640 && me.y < 1180)) HUD_BASE.t = game.t;
+  const q = game.t - HUD_BASE.t >= 0 && game.t - HUD_BASE.t < 3 ? 0 : 1; HUD_BASE.v += clamp(q - HUD_BASE.v, -0.07, 0.05); return HUD_BASE.v * HUD_BASE.v * (3 - 2 * HUD_BASE.v);
 }
 function drawWeaponBox() {
   const c = P.c, ax = VW - 20, ay = VH - 22;
@@ -3151,7 +3162,7 @@ function drawAbilityBox() {
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
   ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
-  let st = 'Clic derecho o Espacio';
+  let st = MOBILE ? 'Toca «Habilidad»' : 'Clic derecho o Espacio';
   if (P.breath) st = P.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntarlo';
   else if (P.solo) st = `¡Solo! ${P.solo.t.toFixed(1)} s`;
   else if (P.boost > 0) st = `¡Turbo! ${P.boost.toFixed(1)} s`;
@@ -3169,6 +3180,7 @@ function drawAbilityBox() {
   else if (c.id === 'tahur' && P.slotSpin) st = '¡Girando los rodillos!';
   else if (c.id === 'pilota' && left <= 0) st = P.mechOn ? 'Vuela hacia delante arrollando' : 'Voltereta rápida';
   else if (left > 0) st = 'Recargando habilidad…';
+  if (MOBILE) st = st.replace(/clic derecho/i, 'Habilidad').replace('Mueve el ratón para apuntarlo', 'Mueve el dedo para apuntarlo');
   ctx.fillText(st, x + 76, y + 50);
 }
 function drawUltBar() {

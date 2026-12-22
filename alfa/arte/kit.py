@@ -128,6 +128,11 @@ def lathe(prof, n=32, cap=True):   # perfil [(r, z)…] de abajo arriba
 def cyl(r, h, n=24, b=1.5): return lathe([(r, 0), (r, h-b), (r-b*.3, h-b*.3), (r-b, h)], n)
 def ball(r, n=16, half=False): m = 8; return lathe([(r*math.cos(a), r*math.sin(a)) for a in np.linspace(0 if half else -1.45, 1.45, m)], n)
 def prism(poly, z0, z1, b=2):   # polígono (shapely o lista) extruido con el canto superior achaflanado
+    if getattr(poly, 'interiors', None) and len(poly.interiors):   # con agujeros: tapa triangulada y un canto por cada contorno
+        V, F, k = [], [], 0
+        for t in shapely.constrained_delaunay_triangles(poly).geoms: c = np.array(t.exterior.coords[:-1]); u, w = c[1]-c[0], c[2]-c[0]; c = c if u[0]*w[1]-u[1]*w[0] > 0 else c[::-1]; V.append(np.c_[c, np.full(3, z1)]); F.append([k, k+1, k+2]); k += 3
+        for r in (shapely.geometry.polygon.orient(poly, 1).exterior, *shapely.geometry.polygon.orient(poly, 1).interiors): c = np.array(r.coords[:-1]); n = len(c); V.append(np.concatenate([np.c_[c, np.full(n, z0)], np.c_[c, np.full(n, z1)]])); F += [[k+i, k+(i+1) % n, k+n+(i+1) % n, k+n+i] for i in range(n)]; k += 2*n
+        return np.concatenate(V), F
     P = np.array(poly.exterior.coords[:-1] if hasattr(poly, 'exterior') else poly, float); a = np.sum(P[:, 0]*np.roll(P[:, 1], -1)-np.roll(P[:, 0], -1)*P[:, 1])
     if a < 0: P = P[::-1]
     n = len(P); e = np.roll(P, -1, 0)-P; e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-6); nn = np.stack([-e[:, 1], e[:, 0]], 1); m = nn+np.roll(nn, 1, 0); m /= np.maximum((m**2).sum(1, keepdims=True), .6); Q = P+m*2*b/1.0*.5*2/2
@@ -415,6 +420,15 @@ def torus(R, r, n=40, k=14, sq=1):
     return np.array(V), [[i*k+j, ((i+1) % n)*k+j, ((i+1) % n)*k+(j+1) % k, i*k+(j+1) % k] for i in range(n) for j in range(k)]
 def striped(path, r, c1, c2, turns=.06, n=14):   # barra de caramelo a rayas en espiral
     L = LineString(path); m = max(8, int(L.length/3)); P = [L.interpolate(i/(m-1), normalized=True) for i in range(m)]; P = [(p.x, p.y, p.z) for p in P]; g = tube(P, r, n); V = g[0]; i = np.repeat(np.arange(m), n); a = np.tile(np.arange(n)/n, m); s = ((i*3*turns/2+a) % 1) < .5; C = np.where(s[:, None], lin(c1), lin(c2)); B(gloss(), True, 'raya').add(g, C)
+def cur(P, k=2):   # redondea una línea quebrada (codos, colas)
+    P = [np.array(p, float) for p in P]
+    for _ in range(k): P = [P[0]]+[q for a, b in zip(P[:-1], P[1:]) for q in (a*.75+b*.25, a*.25+b*.75)]+[P[-1]]
+    return [tuple(p) for p in P]
+def tubo(P, *a, **k): return tube(cur(P), *a, **k)
+def inclina(fn, x, y, z, a, s=1):   # como `grupo`, pero tumba la pieza: con a > 0 lo de arriba se vence hacia abajo de la pantalla
+    old = {k: (len(b.V)) for k, b in BS.items()}; fn(); c, q = math.cos(a), math.sin(a); R = np.array([[1, 0, 0], [0, c, -q], [0, q, c]])
+    for k, b in BS.items():
+        for i in range(old.get(k, 0), len(b.V)): b.V[i] = (b.V[i]*s) @ R+np.array([x, y, z]); b.Nr[i] = b.Nr[i] @ R
 def grupo(fn, x=0, y=0, z=0, rot=0, s=1):   # construye algo en el origen y lo coloca girado: sirve para casas y muebles en ángulo
     old = {k: (len(b.V)) for k, b in BS.items()}; fn(); c, q = math.cos(rot), math.sin(rot); R = np.array([[c, q, 0], [-q, c, 0], [0, 0, 1]])
     for k, b in BS.items():

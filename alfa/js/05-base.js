@@ -191,7 +191,7 @@ function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y d
   const g = ctx, ic = ST_ICON[text] || '✦', d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
   const dt = clamp(game.t - o.t, 0, 0.1); o.t = game.t; o.on = d < (o.on ? 275 : 225); o.n = clamp(o.n + (o.on ? dt : -dt) * 5, 0, 1); const n = o.n * o.n * (3 - 2 * o.n); ST_SEEN.push(text);
   g.save(); g.textBaseline = 'middle'; g.font = 'bold 14.5' + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0;
-  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4;
+  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4; LB_PLACAS.push([x, y - 4, w, h]);
   const cover = me && Math.abs(me.x - cam.x - x) < w / 2 + 14 && Math.abs(me.y - cam.y - y) < h / 2 + 26; o.a += ((cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9); const A = o.a;   // si te tapa, se aclara
   g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = (0.84 + 0.14 * n) * A; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
   g.globalAlpha = (0.5 + 0.5 * n) * A; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = A;
@@ -202,13 +202,15 @@ function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y d
 // ---------- guía de la base: chapas en el borde de la pantalla que señalan cada sitio, aviso de «pulsa E» y tutorial
 const GUIDE = [['start', '⚔ Batalla'], ['chars', '👤 Personajes'], ['maps', '🗺 Mapas'], ['train', '🎯 Pruebas'], ['net', '🖥 Amigos']];
 const EDGE_CH = []; let EDGE_T = -1;
+const LB_PLACAS = [];   // placas de estación pintadas en este fotograma: [x, y, ancho, alto]
 function edgeChip(wx, wy, label, col, big) {
   const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 165 : 90; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
   const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py = Math.max(top, cy2 + Math.sin(a) * k); let px = kx;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20, h = big ? 30 : 24; ctx.textAlign = 'center';
   if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); }   // si dos señales caen en el mismo sitio, se ponen en fila
-  ctx.fillStyle = big ? col : 'rgba(10,14,20,.82)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = big ? '#0b0e12' : col; ctx.fillText(label, px, py + (big ? 5 : 4));
+  if (!big && LB_PLACAS.some(o => Math.abs(o[0] - px) < (o[2] + w) / 2 + 6 && Math.abs(o[1] - py) < (o[3] + h) / 2 + 6)) return true;   // no se monta sobre la placa de una estación
+  ctx.fillStyle = big ? col : 'rgba(24,20,40,.94)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = big ? '#0b0e12' : '#fff'; ctx.fillText(label, px, py + (big ? 5 : 4));
   const ax = px + Math.cos(a) * (w / 2 + 12), ay = py + Math.sin(a) * (h / 2 + 12); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ax + Math.cos(a) * 9, ay + Math.sin(a) * 9); ctx.lineTo(ax + Math.cos(a + 2.4) * 8, ay + Math.sin(a + 2.4) * 8); ctx.lineTo(ax + Math.cos(a - 2.4) * 8, ay + Math.sin(a - 2.4) * 8); ctx.fill();
   return true;
 }
@@ -238,7 +240,7 @@ function drawLobbyGuide() {
   const target = tuto && TUTO[tuto.i] ? TUTO[tuto.i].st : null;
   const enArena = ARENA.x < cam.x + VW - 120 && ARENA.x + ARENA.w > cam.x + 120 && ARENA.y < cam.y + VH - 60 && ARENA.y + ARENA.h > cam.y + 40;   // si ya se ve la arena, su chapa sobra (tapaba el Banco de mejoras)
   const guia = GUIDE.filter(([k]) => k !== target && !(k === 'train' && enArena) && !(k !== 'net' && cdSee(LOBBY[k].x, LOBBY[k].y, 0)) && !(k === 'net' && cdSee(1600, 264, 0))).sort((a, b) => d2(LOBBY[a[0]].x, LOBBY[a[0]].y, me.x, me.y) - d2(LOBBY[b[0]].x, LOBBY[b[0]].y, me.x, me.y)).slice(0, tuto ? 5 : 3);
-  guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.62) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
+  guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.92) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
   ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false); ctx.restore();
   if (tuto) {
     const C = TUTO[tuto.i], w = Math.min(VW - 40, 620), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);

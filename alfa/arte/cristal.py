@@ -1,0 +1,199 @@
+"""Cueva de cristal (3200×3200): geoda gigante abierta en el centro, mina de los enanos con su vía, lago de luz con río y puentes, bosque de setas luminosas, dragón de cristal dormido
+sobre su tesoro y observatorio de prismas. Diseño propio. python cristal.py salida.png [escala] [muestras] [caja] · … piezas"""
+from mapa import *
+C = (1600, 1580); MIN = (2520, 640); LAG = (700, 720); DRA = (2560, 2520); SET = (680, 2540); PRI = (1620, 2720)
+SITIOS = [(*C, 400), (*MIN, 440), (*LAG, 420), (*DRA, 440), (*SET, 430), (*PRI, 300)]
+def hf(X, Y):
+    k = np.ones(np.shape(X))
+    for x, y, r in SITIOS: k = np.minimum(k, .15+.85*sm((np.hypot(X-x, Y-y)-r*.85)/(r*.4)))
+    return (20*fnoise(X, Y, .0032, 51, 3)+4*fnoise(X, Y, .02, 52, 3))*k
+mundo(3200, hf); M.sol = dict(sun=2.6, elev=50, az=-128, warm=(.95, .88, 1), sky=(.44, .46, .78), skyk=.82, soft=4)
+MOR = ['#a55cf0', '#b978ff', '#8b46dc', '#d29bff']; CIA = ['#3fd6e8', '#6be8f5', '#28b0cf', '#a5f7ff']; ROS = ['#ff6fc0', '#ff94d2', '#e04da4', '#ffbce4']; VER = ['#4fe8a0', '#83f5bf', '#2fc484', '#b8ffdc']; AMB = ['#ffb84a', '#ffd07a', '#e8982a', '#ffe6ae']
+RO = ['#6b6478', '#5b5468', '#7d7488', '#4d4660']; LUZ = {id(MOR): ('#b06cff', '176,108,255'), id(CIA): ('#5ae6ff', '90,230,255'), id(ROS): ('#ff7ac8', '255,122,200'), id(VER): ('#5affb0', '90,255,176'), id(AMB): ('#ffb84a', '255,184,74')}
+def cris(): return mat('cris', .13, noise=.1, nscale=3, ao=.3, emit=.32, coat=.7)
+def punta(L, r, n=6, k=.22): return lathe([(r*.86, -4), (r, L*.1), (r*.9, L*(1-k)), (r*.12, L)], n)
+def cristal(x, y, z, L, r, a, inc, c): B(cris()).add(tr(punta(L, r, 6, RNG.uniform(.2, .34)), x, y, z, rot=a+math.pi/2, tilt=('X', inc)), pick(c, .09))   # inc: cuánto se tumba hacia a
+def druza(x, y, R, c, n=9, choca=True, foco=True):   # racimo: uno alto en medio y los demás abiertos en abanico
+    z = gz(x, y); cristal(x, y, z, R*1.5, R*.3, RNG.uniform(0, 6), .12, c)
+    for i in range(n): a = i*TAU/n+RNG.uniform(-.25, .25); d = R*RNG.uniform(.16, .34); inc = RNG.uniform(.5, 1.12); cristal(x+math.cos(a)*d, y+math.sin(a)*d, z, R*RNG.uniform(.6, 1.12), R*RNG.uniform(.12, .22), a, inc, c)
+    rocas([(x+math.cos(a)*R*.62, y+math.sin(a)*R*.62, R*RNG.uniform(.14, .26)) for a in np.linspace(0, TAU, 8)[:-1]], RO, False); h, rgb = LUZ[id(c)]
+    if foco: lamp(x, y+R*.5, z+R*1.2, h, R*.13, R*.2)
+    luz(x, y, R*3.4, rgb, .2); sol(x, y, R*.72) if choca else None
+CAL = {k: suave(LineString(v)) for k, v in dict(ne=[(1840, 1340), (1960, 1160), (2140, 980), (2280, 800)], no=[(1350, 1370), (1250, 1180), (1130, 1010), (1020, 900)], se=[(1860, 1830), (2000, 1990), (2150, 2160), (2260, 2280)], so=[(1340, 1810), (1200, 1960), (1060, 2130), (930, 2290)], s=[(1605, 1945), (1580, 2180), (1610, 2420), (1620, 2490)], e=[(2000, 1560), (2280, 1520), (2560, 1560), (2860, 1520), (3140, 1540)], n=[(1590, 1215), (1610, 980), (1560, 700), (1600, 420)]).items()}
+RIO = suave(LineString([(420, 1060), (300, 1300), (380, 1560), (560, 1760), (470, 2000), (260, 2180)])).buffer(46)
+VIA = suave(LineString([(2660, 860), (2760, 1080), (2700, 1300), (2480, 1420), (2360, 1640), (2460, 1880), (2640, 2060), (2680, 2200)]))
+def caminos(): [camino(CAL[k], 74, ['#7d70a6', '#6f6396', '#8d80b6', '#64598a'], 4, z=2, Lx=31, falta=.15, borde=RO, kk=.1, sep=46) for k in CAL]
+def via():   # traviesas y raíles de la mina
+    L = VIA.length; n = int(L/21)
+    for i in range(n+1): p = VIA.interpolate(i*21); q = VIA.interpolate(min(L, i*21+3)); a = math.atan2(q.y-p.y, q.x-p.x) if i < n else a; B(wood()).add(tr(cbox(9, 60, 6, 1.5), p.x, p.y, gz(p.x, p.y)-1, rot=a+RNG.uniform(-.05, .05)), pick(['#7a5a48', '#6a4c3e', '#8a6853']))
+    for s in (-1, 1): g = VIA.offset_curve(s*18); P_ = [(x, y, gz(x, y)+8) for x, y in g.segmentize(16).coords]; B(metal(), True).add(tube(P_, 2.6, 7), '#b9bdd0')
+    M.CAM.append(VIA.buffer(36))
+def geoda():   # la gran geoda partida: corteza de roca, banda de ágata y dientes de cristal alrededor del corazón
+    x, y = C; [ringstones(x, y, r0, r1, n, gz(x, y)-3, 7, c, off=o) for r0, r1, n, o, c in ((262, 292, 58, 0, ['#8d80b6', '#7d70a6']), (296, 330, 54, .5, ['#6f6396', '#64598a', '#7d70a6']), (334, 370, 60, .2, ['#5a4f7c', '#67598c']))]
+    z = gz(x, y); corte = lambda a: any(abs((a-g+math.pi) % TAU-math.pi) < .27 for g in (-math.pi/2, math.pi/2, 0, math.pi))
+    for i in range(150):
+        a = i*TAU/150
+        if corte(a): continue
+        for d, s in ((232, 21), (214, 15)): dd = d+RNG.uniform(-7, 7); B(stone()).add(tr(rock(s*RNG.uniform(.8, 1.25), .95), x+math.cos(a)*dd, y+math.sin(a)*dd, z+3, rot=RNG.uniform(0, 6)), pick(RO, .1))
+        if i % 3 == 0: sol(x+math.cos(a)*222, y+math.sin(a)*222, 26)
+    for r0, r1, c in ((196, 204, '#f2e6ff'), (187, 196, '#7f5ac8'), (180, 187, '#e8b8ff'), (172, 180, '#5a3aa0')):
+        for g in (0, 1, 2, 3): a0 = g*math.pi/2+.28; slab(sector(x, y, r0, r1, a0, a0+math.pi/2-.56, 30), z-2, z+16-(204-r1)*.22, c, gloss(), 1.4)
+    for i in range(170):
+        a = i*TAU/170
+        if corte(a): continue
+        c = MOR if (i//21) % 2 else ROS; r = RNG.uniform(140, 176); cristal(x+math.cos(a)*176, y+math.sin(a)*176, z+2, RNG.uniform(24, 66), RNG.uniform(5, 10.5), a+math.pi+RNG.uniform(-.3, .3), RNG.uniform(.75, 1.25), c)
+    cobbles(circle(x, y, 138), 28, z-3, 5, ['#6a5896', '#7a66aa', '#5b4b84'], gap=2.4); ringstones(x, y, 64, 78, 20, z, 12, ['#e8b8ff', '#c79aff'], m=gloss())
+    B(glow(1.4)).add(tr(cyl(62, 3, 40, .5), x, y, z+2), '#7a3fd0'); h = z+6
+    for L, r, a, inc, c in [(168, 27, 0, .05, CIA), (112, 18, .4, .42, MOR), (104, 17, 1.7, .5, ROS), (116, 18, 2.9, .46, CIA), (98, 16, 4.1, .52, MOR), (108, 17, 5.2, .44, ROS), (62, 11, 1, .8, CIA), (66, 11, 2.3, .82, MOR), (60, 11, 3.5, .8, ROS), (64, 11, 4.7, .84, CIA), (58, 10, 5.8, .8, MOR)]: cristal(x+math.cos(a)*(18 if inc > .1 else 0), y+math.sin(a)*(18 if inc > .1 else 0), h, L, r, a, inc, c)
+    lamp(x, y+70, z+120, '#a8c8ff', 26, 26); lamp(x-90, y-60, 90, '#c07aff', 12, 16); lamp(x+100, y-40, 90, '#ff8ad0', 10, 16); luz(x, y, 330, '176,120,255', .22); sol(x, y, 78); [candil(x+math.cos(a)*312, y+math.sin(a)*312) for a in (.5, 1.07, 2.07, 2.64, 3.64, 4.21, 5.21, 5.78)]
+def candil(x, y):   # poste de mina con farol de cristal
+    z = gz(x, y); B(wood(), True).add(tube([(x, y, z), (x, y, z+50)], 3.6, 8), '#6a4c3e'); B(wood(), True).add(tube([(x, y, z+48), (x+15, y+9, z+46)], 2.4, 7), '#7a5a48'); B(metal()).add(tr(lathe([(7, 0), (5.4, 5), (1, 8)], 6), x+16, y+10, z+38), '#3a3550'); B(glow(5)).add(tr(lathe([(4.6, 0), (5.6, 5), (4.6, 10)], 6), x+16, y+10, z+29), '#ffd07a'); B(stone()).add(tr(rock(8, .5), x, y, z), pick(RO)); lamp(x+16, y+15, z+32, '#ffb85a', 4, 5); luz(x+16, y+12, 125, '255,190,100', .2); sol(x, y, 8)
+def gemas(x, y, R, n, cols, h=.4):   # montón de tesoro
+    z = gz(x, y)
+    for i in range(n): a = RNG.uniform(0, TAU); d = R*math.sqrt(RNG.random()); s = RNG.uniform(3.4, 7.5); zz = z+(R-d)*h; B(cris()).add(tr(lathe([(.2, -s*.7), (s, 0), (s*.6, s*.5)], 6), x+math.cos(a)*d, y+math.sin(a)*d, zz+s*.5, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(-.6, .6))), pick(RNG.choice(cols), .08))
+def mina():
+    x, y = MIN; z = gz(x, y)
+    # boca de la mina con entibado, junto a la pared norte
+    for i in range(26): a = math.pi+i*math.pi/25; B(stone()).add(tr(rock(RNG.uniform(34, 58), .95), x+120+math.cos(a)*150, y-240+math.sin(a)*96, z+16, rot=RNG.uniform(0, 6)), pick(RO, .08)); sol(x+120+math.cos(a)*150, y-240+math.sin(a)*96, 44)
+    B(soil()).add(prism(irreg(Point(x+120, y-262).buffer(96), -10, 10, 4), z-2, z+2, .3), '#0c0914'); wall(x+30, y-350, 180, 110)
+    for i in range(4): yy = y-296+i*34; [B(wood()).add(tr(cbox(15, 15, 62, 2), x+120+s*52, yy, z), pick(['#8a6448', '#7a583f'])) for s in (-1, 1)]; B(wood()).add(tr(cbox(132, 15, 13, 2), x+120, yy, z+62), pick(['#9a7252', '#8a6448']))
+    lamp(x+120, y-180, 44, '#ffb85a', 9, 8); luz(x+120, y-180, 190, '255,180,90', .25)
+    for a, b, w, d, r, c in [(-250, -150, 96, 84, .3, '#c9a27a'), (-280, 60, 92, 80, -.15, '#a88ac2'), (-120, -260, 88, 78, .1, '#8ab0b8')]: tienda(x+a, y+b, w, d, r, c)
+    fogata(x-150, y-40); [B(wood(), True).add(tube([(x-150+math.cos(a)*56-math.sin(a)*24, y-40+math.sin(a)*52+math.cos(a)*24, z+8), (x-150+math.cos(a)*56+math.sin(a)*24, y-40+math.sin(a)*52-math.cos(a)*24, z+8)], 8, 10), '#7a583f') for a in (.6, 2.4, 4.3)]
+    # torno con noria de cubos y cinta de cribado
+    X, Y = x+30, y+60; ringstones(X, Y, 44, 62, 16, z, 16, RO); B(soil()).add(tr(cyl(44, 2, 32, .3), X, Y, z+3), '#0c0914'); [B(wood()).add(tr(cbox(14, 14, 74, 2), X+s*62, Y, z), '#8a6448') for s in (-1, 1)]; B(wood(), True).add(tube([(X-74, Y, z+72), (X+74, Y, z+72)], 8, 12), '#7a583f'); [B(cloth(), True).add(tr(tr(torus(9.4, 1.7, 20, 6), 0, 0, 0, tilt=('Y', math.pi/2)), X-15+i*3.4, Y, z+72), '#d9bf8f') for i in range(10)]; barrel(X+4, Y, 14, 24, z+22); sol(X, Y, 62); [sol(X+s*62, Y, 12) for s in (-1, 1)]
+    for a, b, R, cs in [(200, 60, 50, [CIA, MOR]), (230, -60, 36, [ROS]), (-30, 190, 38, [AMB, VER])]: gemas(x+a, y+b, R, int(R*6), cs); luz(x+a, y+b, R*2.6, LUZ[id(cs[0])][1], .2); sol(x+a, y+b, R*.8)
+    def carro(lleno): B(metal()).add(tr(cbox(54, 36, 6, 2), 0, 0, 10), '#4a4460'); slab(rrect(-31, -22, 31, 22, 5).difference(rrect(-26, -17, 26, 17, 4)), 14, 36, '#8d6a5a', metal()); [B(metal(), True).add(tr(tr(torus(7, 2.6, 20, 8), 0, 0, 0, tilt=('X', math.pi/2)), a, s*20, 9), '#33304a') for a in (-17, 17) for s in (-1, 1)]; [B(cris()).add(tr(lathe([(.2, -4), (6, 0), (3.6, 3)], 6), RNG.uniform(-21, 21), RNG.uniform(-12, 12), 30+RNG.uniform(0, 7), rot=RNG.uniform(0, 6)), pick(lleno)) for _ in range(34)]
+    mina.carro = carro; grupo(lambda: carro(CIA), x+190, y+190, gz(x+190, y+190), .4); sol(x+190, y+190, 34)
+    [caja(x+a, y+b, 32, r) for a, b, r in [(-60, -170, .2), (-20, -160, -.1), (-42, -140, .5), (-330, -60, .3), (260, 130, .1)]]; [barril(x+a, y+b, 15) for a, b in [(-80, 130), (-110, 150), (280, 20), (10, -120)]]; [candil(x+a, y+b) for a, b in [(-190, 130), (110, -60), (-330, -240), (120, 200), (290, -160), (-200, -180)]]
+    for a, b, r in [(-60, 60, .4), (90, 150, 2.2), (-190, -100, 1.2)]: xx, yy = x+a, y+b; c, s = math.cos(r), math.sin(r); B(wood(), True).add(tube([(xx, yy, z+4), (xx+c*40, yy+s*40, z+5)], 2.4, 8), '#9a7252'); B(metal(), True).add(tubo([(xx+c*36+s*16, yy+s*36-c*16, z+4), (xx+c*42, yy+s*42, z+7), (xx+c*36-s*16, yy+s*36+c*16, z+4)], 3, 8, 1), '#c9cde0')
+def laguna():
+    x, y = LAG; g = irreg(unary_union([Point(x, y).buffer(250), Point(x-170, y+170).buffer(150), Point(x+130, y-130).buffer(150)]).buffer(-40).buffer(40), -18, 24, 14, 60); isla = irreg(Point(x-10, y-10).buffer(74), -5, 8, 6, 24); laguna.g = unary_union([g, RIO]); r = laguna.g.difference(isla)
+    P_ = [LineString([(x+70, y+30), (x+262, y+120)]).buffer(34),  ]; pu = unary_union([P_[0], sbox(200, 1270, 440, 1350), sbox(400, 1950, 600, 2030)]); agua = water('laguna', '#0b3f7a', '#3fd8ea', '#d0ffff', scale=2, wave=.3); lago(r, agua, 'agua', orilla=RO, corte=20, puentes=pu, prof=60, s=(8, 18)); laguna.r = r
+    puente(x+52, y+20, x+272, y+126, 56, ('#8a6ab0', '#7a5aa0', '#9a7ac2')); puente(205, 1312, 432, 1312, 60, ('#8a6ab0', '#7a5aa0', '#9a7ac2')); puente(384, 1990, 616, 1990, 60, ('#8a6ab0', '#7a5aa0', '#9a7ac2'))
+    druza(x-10, y-24, 46, CIA, 10); [B(cris()).add(tr(lathe([(.4, 0), (s, 2), (s*.8, 5), (.4, 6)], 7), x+a, y+b, -6), pick(CIA)) for a, b, s in [(130, -190, 10), (-190, 30, 12), (-60, 200, 9), (180, -60, 8)]]
+    for _ in range(70):   # nenúfares de luz
+        p = Point(x+RNG.uniform(-340, 320), y+RNG.uniform(-300, 330))
+        if not r.buffer(-26).contains(p) or pu.distance(p) < 30: continue
+        q = RNG.uniform(8, 17); a0 = RNG.uniform(0, 6); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(a0+t)*q, math.sin(a0+t)*q) for t in np.linspace(.3, TAU-.3, 16)], 0, 1.6, .4), p.x, p.y, -7), pick(['#3f8aa0', '#4fa890', '#5a78c0']))
+        if RNG.random() < .4: flower(p.x+2, p.y, -4, 8, RNG.choice(['#ffb8ec', '#e0c8ff']), '#fff2a0'); luz(p.x, p.y, 50, '255,190,240', .3)
+    lamp(x, y, 90, '#4fdcf0', 26, 40); lamp(x-150, y+180, 80, '#4fdcf0', 14, 30); luz(x, y, 380, '80,220,240', .12); [druza(x+a, y+b, R, c, 7) for a, b, R, c in [(-300, -210, 44, MOR), (300, -230, 38, CIA), (330, 60, 30, ROS), (-330, 330, 34, VER), (90, 300, 28, MOR)]]
+    [B(stone(), True).add(tr(lathe([(R, -6), (R*.7, R*.6), (R*.4, R*1.5), (R*.14, R*2.6), (.3, R*3)], 12), x+a, y+b, gz(x+a, y+b)), pick(RO)) for a, b, R in [(-250, -290, 26), (-220, -320, 18), (210, -320, 24), (360, -120, 20)]]
+def dragon():   # dragón de cristal dormido, enroscado sobre un montón de oro y gemas
+    x, y = DRA; z = gz(x, y); g = irreg(Point(x, y).buffer(228), -14, 20, 8, 34); [ringstones(x, y, r0, r1, n, z-3, 6, ['#6a5896', '#7a66aa', '#5b4b84'], off=o) for r0, r1, n, o in ((250, 284, 50, 0), (288, 326, 56, .5))]
+    H = lambda X, Y: 46*np.clip(1-(np.hypot(X-x, Y-y)/225)**2, 0, 1)+z+3*fnoise(X, Y, .05, 3, 2); terrain(x-240, y-240, x+240, y+240, 7, H, lambda X, Y, Z: ramp(np.clip(.5+.5*fnoise(X, Y, .09, 5, 2), 0, 1), [(0, '#c98a1e'), (.5, '#f0bc3a'), (1, '#ffe08a')]), gold(), mask=lambda X, Y: shapely.contains_xy(g, X, Y))
+    for i in range(1500): a = RNG.uniform(0, TAU); d = 236*math.sqrt(RNG.random()); X, Y = x+math.cos(a)*d, y+math.sin(a)*d; zz = float(H(np.array([X]), np.array([Y]))[0]); B(gold()).add(tr(cyl(RNG.uniform(4, 6), 1.8, 12, .5), X, Y, zz, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(-.7, .7))), pick(['#ffd35c', '#f0b83a', '#ffe79a'])) if i % 5 else B(cris()).add(tr(lathe([(.2, -4), (6, 0), (3.6, 3)], 6), X, Y, zz+3, rot=RNG.uniform(0, 6)), pick(RNG.choice([MOR, CIA, ROS, VER])))
+    esc = mat('escama', .22, noise=.16, nscale=9, coat=.7, bump=.35, bscale=60, emit=.1); n = 90; P_, R_ = [], []
+    for i in range(n): t = i/(n-1); a = .5+t*TAU*1.32; r = 84+58*math.sin(t*math.pi*.9)+t*34; P_.append((x+math.cos(a)*r*1.04, y+math.sin(a)*r*.98, z+56+10*math.sin(t*9)-t*26)); R_.append(9+37*math.sin(min(1, (t*1.02+.02))**.8*math.pi)**.75 if t < .97 else 3)
+    P_ = P_[::-1]; R_ = [max(3, r) for r in R_[::-1]]   # la cola queda fuera y el cuello dentro
+    V, F = [], []; m = 22
+    for i, (px, py, pz) in enumerate(P_):
+        q0, q1 = P_[max(0, i-1)], P_[min(n-1, i+1)]; d = np.array([q1[0]-q0[0], q1[1]-q0[1]]); d = d/np.linalg.norm(d); nx, ny = -d[1], d[0]
+        for j in range(m): b = j*TAU/m; V.append((px+nx*math.cos(b)*R_[i], py+ny*math.cos(b)*R_[i], pz+math.sin(b)*R_[i]*.9))
+    F = [[i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j][::-1] for i in range(n-1) for j in range(m)]; B(esc, True).add((np.array(V), F), '#7a54d8')
+    for i in range(2, n-3):   # cresta de cristales y filas de escamas claras
+        px, py, pz = P_[i]; q1 = P_[i+1]; a = math.atan2(q1[1]-py, q1[0]-px); r = R_[i]
+        if i % 2 == 0: B(cris()).add(tr(punta(8+r*.7, 2.4+r*.13, 5, .5), px, py, pz+r*.82, rot=a-math.pi/2, tilt=('X', .55)), pick(CIA, .06))
+        for s in (-1, 1): B(esc).add(tr(cbox(r*.3+3, r*.3+2, 3, 1.2), px-math.sin(a)*s*r*.52, py+math.cos(a)*s*r*.52, pz+r*.74, rot=a+.78), pick(['#a583f2', '#9270ea', '#b79bff']))
+    # cabeza apoyada, con cuernos, párpados cerrados y ollares
+    hx, hy, hz = P_[-1]; ha = math.atan2(P_[-1][1]-P_[-4][1], P_[-1][0]-P_[-4][0])
+    def cab(): q = ball(1, 22); [B(esc, True).add(tr((q[0]*np.array(s), q[1]), *p), c) for s, p, c in [((34, 26, 20), (14, 0, 0), '#7a54d8'), ((26, 17, 13), (44, 0, -4), '#8a64e6'), ((9, 8, 5), (18, 15, 13), '#a583f2'), ((9, 8, 5), (18, -15, 13), '#a583f2')]]; [B(cris(), True).add(tubo([(0, s*14, 12), (-22, s*26, 24), (-46, s*30, 22), (-62, s*22, 28)], 7, 10, 1.4), '#8ff0ff') for s in (-1, 1)]; [B(gloss(), True).add(tubo([(12, s*21, 11), (19, s*22.6, 13), (27, s*19, 10)], 1.6, 6), '#2b1a5a') for s in (-1, 1)]; [B(soil(), True).add(tr(ball(2.6, 8), 65, s*6, 3), '#2b1a5a') for s in (-1, 1)]; [B(cris()).add(tr(punta(15-i*2, 3, 5, .5), 2+i*11, 0, 18-i*2, rot=-math.pi/2, tilt=('X', .5)), '#8ff0ff') for i in range(3)]
+    grupo(cab, hx, hy, hz+12, ha)
+    i = int(n*.52); wx, wy, wz = P_[i]; wa = math.atan2(P_[i+1][1]-wy, P_[i+1][0]-wx)   # alas plegadas
+    mem = mat('membrana', .5, noise=.12, trans=.5, emit=.12)
+    def ala(s):
+        H_ = (0, s*22, 34); T = [(-128, s*44, 22), (-118, s*78, 14), (-92, s*102, 10), (-54, s*108, 10)]; K = (34, s*66, 48); B(esc, True).add(tubo([H_, (22, s*46, 50), K], 8, 10, 6), '#9270ea')
+        for q in T: B(esc, True).add(tubo([K, ((K[0]+q[0])/2, (K[1]+q[1])/2, 46), q], 4.6, 8, 1.6), '#a583f2')
+        Q = [H_]+T
+        for a_, b_ in zip(Q[:-1], Q[1:]):
+            V = []; k = 9
+            for u in np.linspace(0, 1, k):
+                for v in np.linspace(0, 1, k): e = np.array(a_)*(1-v)+np.array(b_)*v; e = e*(1-.12*math.sin(v*math.pi)*1)+np.array(K)*.12*math.sin(v*math.pi); p = np.array(K)*(1-u)+e*u; V.append((p[0], p[1], p[2]+6*math.sin(u*math.pi)-3*math.sin(v*math.pi)))
+            f = [[i_*k+j, i_*k+j+1, (i_+1)*k+j+1, (i_+1)*k+j] for i_ in range(k-1) for j in range(k-1)]; B(mem, True).add((np.array(V), f if s < 0 else [q[::-1] for q in f]), '#c04fd0')
+    grupo(lambda: [ala(-1), ala(1)], wx, wy, wz, wa); lamp(x, y+30, 190, '#ffcf7a', 26, 40); lamp(x-120, y+160, 90, '#b06cff', 12, 20); luz(x, y, 330, '255,200,110', .14); sol(x, y, 214)
+    for a in np.linspace(0, TAU, 9)[:-1]+.4: xx, yy = x+math.cos(a)*350, y+math.sin(a)*338; [B(stone()).add(tr(cyl(24-(k == 0)*-6, 17, 10, 2), xx, yy, gz(xx, yy)+k*17-2), pick(RO)) for k in range(RNG.choice([1, 2, 4]))]; druza(xx, yy-2, 20, RNG.choice([MOR, CIA]), 5, False, False) if RNG.random() < .4 else None; sol(xx, yy, 30)
+def setal():
+    x, y = SET; pal = [('#5a3fd0', '#8ff0ff'), ('#1f9ab0', '#d8ffb8'), ('#c03f9a', '#ffd8f4')]
+    for i, (a, b, r) in enumerate([(-20, -30, 0), (-230, -130, 96), (190, -170, 88), (-140, 180, 104), (210, 130, 98), (30, 290, 74), (-320, 60, 72), (0, -290, 70), (340, -30, 66)]):
+        if r: gigante(x+a, y+b, r, 'h' if i % 2 else 'g', i % 2)
+    r0 = 132; [ringstones(x, y, r_, r_+q, n, gz(x, y)-3, 6, ['#6a5896', '#5b4b84', '#7a66aa'], off=o) for r_, q, n, o in ((96, 34, 24, 0), (62, 32, 16, .5))]
+    for i in range(18): a = i*TAU/18; setita(x+math.cos(a)*148, y+math.sin(a)*142, RNG.uniform(11, 17), pal[i % 3])   # corro de hadas
+    B(stone()).add(tr(lathe([(54, 0), (50, 10), (40, 14)], 9), x, y, gz(x, y)), '#8d80b6'); druza(x, y, 34, VER, 8)
+    for _ in range(120):
+        a = RNG.uniform(0, TAU); d = RNG.uniform(175, 430); X, Y = x+math.cos(a)*d, y+math.sin(a)*d*.95
+        if CAL['so'].distance(Point(X, Y)) > 56 and RIO.distance(Point(X, Y)) > 24: setita(X, Y, RNG.uniform(6, 15), RNG.choice(pal))
+def gigante(x, y, r, kind, v): z = gz(x, y); B(gloss(), True).add(tr(lathe([(r*.3, -3), (r*.2, 14), (r*.16, 40), (r*.2, 60)], 18), x, y, z), '#cdbde8'); tree(x, y, r, v+1, '#cdbde8'); DATA['copa'].append([round(x), round(y), round(r), kind, v]); sol(x, y, r*.24); h = ('#6be8f5', '107,232,245') if kind == 'h' else ('#ff94d2', '255,148,210'); lamp(x, y+r*.35, 34, h[0], 9, 14); luz(x, y, r*2, h[1], .22)
+PRF = [(0, .6), (.18, .585), (.38, .53), (.58, .43), (.76, .29), (.9, .14), (.985, .02), (1, -.05), (.95, -.1)]
+def alto(q): return np.interp(q, [a for a, _ in PRF[:8]], [b for _, b in PRF[:8]])
+def sombrero(r, c1, c2, c3, sd, n=220, k=46):   # sombrero de seta visto desde arriba: piel satinada con vetas, borde ondulado más claro y laminillas que asoman
+    R = random.Random(sd); f = [R.uniform(0, TAU) for _ in range(6)]; q = np.concatenate([np.linspace(0, .985, k), [1, .95]]); a = np.linspace(0, TAU, n, endpoint=False); Q, A = np.meshgrid(q, a, indexing='ij'); w = 1+Q**3*(.045*np.sin(A*5+f[0])+.03*np.sin(A*8+f[1])+.012*np.sin(A*23+f[2]))
+    h = np.concatenate([alto(q[:-2]), [-.05, -.1]])[:, None]+Q**4*(.03*np.sin(A*8+f[1])+.012*np.sin(A*23+f[2]))+.012*np.sin(A*3+f[3]+Q*6)*Q; X, Y = np.cos(A)*Q*r*w, np.sin(A)*Q*r*w; vet = .5+.5*np.sin(A*46+3*np.sin(A*7+f[4])+4*fnoise(X, Y, .05, sd, 2)); m = fnoise(X, Y, .03, sd+5, 3)
+    t = np.clip((1-Q)**.8*1.05+.16*m, 0, 1)[..., None]; C = lin(c1)*(1-t)+lin(c2)*t; C = C*(1-.24*(vet*np.clip((Q-.3)/.5, 0, 1))[..., None]); b = np.clip((Q-.9)/.09, 0, 1)[..., None]; C = C*(1-b*.8)+lin(c3)*b*.8
+    V = np.stack([X, Y, h*r], -1).reshape(-1, 3); K = k+2; I = np.arange((K-1)*n).reshape(K-1, n); F = np.stack([I, I+n, np.roll(I, -1, 1)+n, np.roll(I, -1, 1)], -1).reshape(-1); B(mat('piel', .34, noise=.06, coat=.35, ao=.45, bump=.25, bscale=40, emit=.1), True).add((V, F, np.full((K-1)*n, 4)), C.reshape(-1, 3))
+def motas(r, c, sd):   # verrugas claras de contorno irregular, grandes arriba y pequeñas hacia el borde
+    R = random.Random(sd)
+    for i in range(44):
+        a = i*2.39996+R.uniform(-.25, .25); q = .1+.8*math.sqrt(i/44); s = r*(.095-.066*q)*R.uniform(.55, 1.4); h = float(alto(q))*r; n = 22; f = [R.uniform(0, TAU) for _ in range(3)]; V, x, y = [], math.cos(a)*q*r, math.sin(a)*q*r; sl = np.interp(q, [0, .5, 1], [0, .5, 1.5])
+        for rr, hh in [(1, -.12), (.92, .16), (.66, .32), (.3, .4), (.02, .42)]: V += [(x+math.cos(b)*s*rr*(1+.16*math.sin(b*3+f[0])+.1*math.sin(b*5+f[1])), y+math.sin(b)*s*rr*(1+.16*math.sin(b*3+f[0])+.1*math.sin(b*5+f[1])), h+hh*s-(math.cos(b)*math.cos(a)+math.sin(b)*math.sin(a))*s*rr*sl) for b in np.linspace(0, TAU, n, endpoint=False)]
+        B(mat('verruga', .6, noise=.14, nscale=8, bump=.5, bscale=40, emit=.55), True).add((np.array(V), [[k*n+j, k*n+(j+1) % n, (k+1)*n+(j+1) % n, (k+1)*n+j] for k in range(4) for j in range(n)]), c)
+def setita(x, y, r, p): z = gz(x, y); B(gloss(), True).add(tr(lathe([(r*.34, 0), (r*.26, r*1.1)], 9), x, y, z), '#cdbde8'); B(gloss(), True).add(tr(lathe([(r, 0), (r*.9, r*.36), (r*.52, r*.68), (.4, r*.8)], 18), x, y, z+r), p[0]); [B(glow(1.6), True).add(tr(ball(r*.13, 7), x+math.cos(a)*r*.58, y+math.sin(a)*r*.58, z+r*1.6), p[1]) for a in np.linspace(0, TAU, 6)[:-1]+r]; luz(x, y, r*5, '150,215,255', .25); sol(x, y, r*.6)
+def prismas():   # observatorio: un rayo de luz que cae del techo y rebota en cuatro prismas hasta hacerse arcoíris
+    x, y = PRI; z = gz(x, y); [ringstones(x, y, r0, r1, n, z-3, 7+k, c, off=o) for k, (r0, r1, n, o, c) in enumerate(((0, 60, 9, 0, ['#d8ccf5', '#c4b5ea']), (62, 100, 20, .5, ['#8d80b6', '#7d70a6']), (103, 142, 28, 0, ['#6f6396', '#7d70a6']), (145, 190, 34, .5, ['#64598a', '#6f6396'])))]
+    slab(circle(x, y, 152).difference(circle(x, y, 146)), z, z+9, '#f0c552', gold(), 1); B(gold()).add(prism(star(x, y, 58, 24, 8), z+3, z+7, 1), '#f0c552'); q = 0
+    for i, a in enumerate((-.75, .75, 2.4, 3.88)): xx, yy = x+math.cos(a)*122, y+math.sin(a)*122; B(stone()).add(tr(cyl(25, 16, 8, 3), xx, yy, z+4), '#8d80b6'); B(gold()).add(tr(torus(19, 2.4, 28, 8), xx, yy, z+21), '#f0c552'); B(cris()).add(tr(lathe([(.4, 0), (15, 22), (14, 34), (.4, 58)], 6), xx, yy, z+20, rot=a), [CIA, ROS, AMB, VER][i][1]); lamp(xx, yy+18, z+60, LUZ[id([CIA, ROS, AMB, VER][i])][0], 6, 8); sol(xx, yy, 26)
+    B(gold()).add(tr(lathe([(20, 0), (15, 5), (8, 9), (6, 22), (11, 30)], 20), x, y, z+7), '#e8b84a'); B(cris()).add(tr(lathe([(.4, 0), (20, 24), (18, 40), (.4, 66)], 8), x, y, z+34), '#f2f6ff'); lamp(x, y+20, 150, '#f4f0ff', 20, 14); luz(x, y, 250, '220,215,255', .12); sol(x, y, 24); [candil(x+a, y+b) for a, b in [(-200, -130), (200, -130), (-200, 130), (200, 130)]]
+CRE = [[(1180, 330), (1290, 470), (1330, 640)], [(1900, 260), (1860, 460), (1960, 640)], [(980, 1180), (860, 1330), (880, 1500)], [(1160, 2560), (1240, 2720), (1200, 2920)], [(2060, 2600), (2010, 2780), (2100, 2960)], [(3000, 960), (2960, 1180), (3040, 1340)], [(2900, 1740), (2960, 1900), (2860, 2040)], [(120, 1720), (200, 1860), (140, 2060)], [(1960, 1700), (2140, 1780), (2230, 1900)]]
+def crestas():   # paredes de roca que parten la cueva en salas, con cristales incrustados
+    for P_ in CRE:
+        L = suave(LineString(P_)); n = int(L.length/15); c = RNG.choice([MOR, CIA, ROS])
+        for i in range(n+1):
+            p = L.interpolate(i*15); q = i/n; w = math.sin(math.pi*min(1, max(0, .08+q*.84)))**.5
+            for j in range(3): s = RNG.uniform(17, 33)*w+6; B(stone()).add(tr(rock(s, 1.15), p.x+RNG.uniform(-22, 22)*w, p.y+RNG.uniform(-22, 22)*w, gz(p.x, p.y)+j*17*w, rot=RNG.uniform(0, 6)), pick(RO, .12))
+            if RNG.random() < .3: cristal(p.x, p.y, gz(p.x, p.y)+34*w, RNG.uniform(20, 46), RNG.uniform(4, 8), RNG.uniform(0, 6), RNG.uniform(.3, .9), c)
+            sol(p.x, p.y, 30*w+8) if i % 2 == 0 else None
+        m = L.interpolate(.5, normalized=True); druza(m.x, m.y+44, 30, c, 7)
+def resto():
+    pr = unary_union([Point(a, b).buffer(r*.93) for a, b, r in SITIOS]+[L.buffer(64) for L in CAL.values()]+[VIA.buffer(64), RIO.buffer(50)]+[LineString(P_).buffer(70) for P_ in CRE]); reg = sbox(70, 70, 3130, 3130).difference(pr); Q = [MOR, CIA, ROS, VER, AMB]
+    for i, (x, y) in enumerate(dispersa(reg, 66, 170, 4, 60)): druza(x, y, RNG.uniform(26, 50), RNG.choice([MOR, MOR, CIA, CIA, ROS, VER, AMB]), RNG.randint(6, 9), True, i % 2 == 0)
+    for x, y in dispersa(reg, 90, 96, 6, 40): R = RNG.uniform(18, 38); B(stone(), True).add(tr(lathe([(R*1.25, -6), (R*.9, R*.3), (R*.55, R*1.1), (R*.22, R*2), (.3, R*2.5)], 11), x, y, gz(x, y)), pick(RO, .1)); sol(x, y, R*.85)   # estalagmitas
+    pal = [('#5a3fd0', '#8ff0ff'), ('#1f9ab0', '#d8ffb8'), ('#c03f9a', '#ffd8f4')]
+    for x, y in dispersa(reg, 170, 58, 8, 30):
+        if RNG.random() < .5: rocas([(x+RNG.uniform(-14, 14), y+RNG.uniform(-14, 14), RNG.uniform(6, 20)) for _ in range(3)], RO)
+        else: [setita(x+RNG.uniform(-18, 18), y+RNG.uniform(-18, 18), RNG.uniform(6, 13), RNG.choice(pal)) for _ in range(2)]
+    borde = sbox(-30, -30, 3230, 3230).difference(irreg(sbox(34, 34, 3166, 3166).buffer(0), -26, 12, 3, 60))
+    for _ in range(1500):
+        s = RNG.randrange(4); t = RNG.uniform(0, 3200); d = RNG.uniform(-10, 34); x, y = [(t, d), (t, 3200-d), (d, t), (3200-d, t)][s]; R = RNG.uniform(18, 44); B(stone()).add(tr(rock(R, 1), x, y, 6+(34-d)*.6, rot=RNG.uniform(0, 6)), pick(RO, .1))
+    for i in range(90): t = RNG.uniform(60, 3140); d = 44; x, y = [(t, d), (t, 3200-d), (d, t), (3200-d, t)][i % 4]; druza(x, y, RNG.uniform(16, 32), RNG.choice(Q), 6, True, i % 4 == 0)
+def suelo_():
+    CAM = unary_union(M.CAM); shapely.prepare(CAM)
+    def cf(X, Y, Z):
+        n1, n2, n3 = fnoise(X, Y, .004, 1), fnoise(X, Y, .018, 2), fnoise(X, Y, .08, 3, 2); t = np.clip(.5+.3*n1+.25*n2+.12*n3, 0, 1); c = ramp(t, [(0, '#231f33'), (.35, '#363048'), (.65, '#4a4260'), (1, '#6a5f7c')])
+        for x, y, r, col in [(*LAG, 400, '#2c5470'), (*SET, 420, '#2c5450'), (*MIN, 360, '#6b5248'), (*DRA, 320, '#6a4c4a'), (*C, 420, '#4a3a6e'), (2900, 1560, 330, '#4a3f5c'), (1560, 420, 330, '#3a4a66')]: p = (1-sm((np.hypot(X-x, Y-y)+n2*50-r)/120))[..., None]*.65; c = c*(1-p)+lin(col)*(1+.25*n3[..., None])*p
+        v = np.abs(fnoise(X+40*n2, Y+40*n1, .0075, 9, 2)); w = np.clip(1-v/.028, 0, 1)[..., None]**1.6; c = c*(1-w*.75)+lin('#b06cff')*w*.75   # vetas de mineral
+        m = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/22+n3*.4, 0, 1)[..., None]*.5; return c*(1-m)+lin('#3a3058')*m
+    suelo(cf, 6, mat('caverna', .72, noise=.26, nscale=3, bump=.9, bscale=11, ao=.8, spec=.5)); seed(9); g = laguna.g.buffer(14)
+    for _ in range(9000):   # esquirlas y musgo que brilla
+        px, py = RNG.uniform(10, 3190), RNG.uniform(10, 3190); q = Point(px, py)
+        if CAM.contains(q) or g.contains(q): continue
+        k = RNG.random(); z = gz(px, py)
+        if k < .3: B(cris()).add(tr(punta(RNG.uniform(5, 15), RNG.uniform(1.6, 3.4), 5, .4), px, py, z, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.2, 1))), pick(RNG.choice([MOR, CIA, ROS])))
+        elif k < .75: B(stone()).add(tr(rock(RNG.uniform(1.6, 5), .6), px, py, z), pick(RO, .12))
+        else: matas(np.array([px]), np.array([py]), RNG.uniform(5, 10), ['#3f7a90', '#4a9a92', '#5a5ab0'], k=7)
+# ---------------------------------------------------------------- piezas
+def elip(x, y, z, a, b, c, col, m=None): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z), col)
+def enano(c1='#c0503a', barba='#e8d8c0'): [elip(4, q*5, 2, 6, 3.6, 2.6, '#3a2a24') for q in (-1, 1)]; elip(0, 0, 13, 11, 13.4, 11, c1); [B(cloth(), True).add(tubo([(0, q*12, 18), (8, q*15, 15), (15, q*9, 14)], 4.6, 9, 3.6), c1) for q in (-1, 1)]; elip(3, 0, 25, 8, 8, 7, '#e8b48f'); [elip(9.5, q*3.4, 20, 4.6, 4, 6, barba) for q in (-1, 0, 1)]; elip(11, 0, 25, 2.4, 2.4, 2.2, '#d99a78'); B(metal(), True).add(tr(lathe([(10.6, 0), (10.4, 1.6), (8.4, 2.6), (7.6, 7), (4, 10), (.4, 11)], 26), .4, 0, 28), '#f0b83a'); B(glow(4), True).add(tr(ball(2.6, 10), 8.6, 0, 33), '#fff0b0'); B(wood(), True).add(tube([(14, -12, 13), (17, 17, 15)], 1.7, 8), '#8a6448'); B(metal(), True).add(tubo([(9, 18, 15), (17, 17.6, 17), (26, 15, 15)], 2.5, 8, .8), '#c9cde0')
+def polilla():
+    elip(0, 0, 9, 11, 4, 4, '#e8dcff'); elip(9, 0, 10, 4.4, 4, 4, '#c9b4f5'); mem = mat('ala', .5, noise=.1, emit=.5)
+    for q in (-1, 1):
+        for P_, c1, c2, zz in [([(5, 3), (13, 13), (20, 25), (16, 34), (4, 34), (-3, 23), (-3, 8)], '#5ab4f0', '#d8f6ff', 11), ([(-1, 3), (0, 15), (-7, 25), (-18, 25), (-25, 15), (-19, 6), (-8, 3)], '#8a5ae8', '#e6d0ff', 10)]:
+            for k, (e, c) in enumerate([(0, c1), (-2.2, c2), (-4.4, c1)]):
+                g = Polygon(P_).buffer(-4).buffer(4).buffer(e); B(mem, True).add(prism([(x, y*q) for x, y in g.exterior.coords[:-1]], zz+k*.5, zz+.6+k*.5, .2), c)
+        B(glow(1.4), True).add(tr(cyl(4.2, .6, 18, .2), 10, q*24, 13.2), '#fff0ff'); B(cloth(), True).add(tr(cyl(2, .7, 14, .2), 10, q*24, 13.6), '#3a2a6a'); B(cloth(), True).add(tubo([(12, q*2, 12), (18, q*5, 14), (22, q*10, 13)], .8, 5), '#e8dcff')
+def golem(): rr = lambda s, x, y, z, c='#5a4f7c': B(stone()).add(tr(rock(s, .9), x, y, z, rot=RNG.uniform(0, 6)), jit(c, .08)); rr(21, 0, 0, 20); [rr(12, 4, q*22, 22) for q in (-1, 1)]; [rr(9, 14, q*25, 14, '#67598c') for q in (-1, 1)]; rr(11, 9, 0, 34, '#67598c'); [B(glow(4), True).add(tr(ball(2, 8), 18, q*4, 38), '#7df0ff') for q in (-1, 1)]; [B(cris()).add(tr(punta(L, r, 6, .3), x, y, 30, rot=a+math.pi/2, tilt=('X', i)), pick(CIA)) for x, y, L, r, a, i in [(-8, 0, 26, 5, 3.1, .5), (-10, 9, 20, 4, 2.4, .7), (-10, -9, 20, 4, 3.9, .7), (-2, 17, 16, 3.6, 1.6, .7), (-2, -17, 16, 3.6, 4.7, .7)]]
+def ajolote(): c = '#ffb0d8'; B(gloss(), True).add(tubo([(-34, 4, 5), (-22, -3, 6), (-8, 0, 8), (6, 0, 9)], 4, 12, 9), c); elip(-20, 0, 7, 16, 2.4, 8, '#ff94c8', gloss()); elip(14, 0, 10, 11, 12, 8, c, gloss()); [B(gloss(), True).add(tubo([(8, q*10, 11), (4, q*(17+k*2), 14), (-4+k*7, q*(23+k), 12)], 2, 7, .7), '#ff4f9a') for q in (-1, 1) for k in range(3)]; [elip(18, q*7.4, 15, 2, 2, 2, '#1a1530', gloss()) for q in (-1, 1)]; [B(gloss(), True).add(tubo([(a, q*7, 5), (a+3, q*14, 3), (a+7, q*17, 2)], 2.4, 7, 1.4), c) for a in (4, -10) for q in (-1, 1)]
+def piezas(out):
+    for i, (c1, c2, c, r) in enumerate([('#8f1f6e', '#ff7ac4', '#ffd6f0', 1), ('#5a2396', '#c070ff', '#ffe6b0', 2), ('#0f4f86', '#3fd0dc', '#d8fff0', 3), ('#2c2a9a', '#7a86ff', '#a8f4ff', 4)]): seed(500+i); grupo(lambda: [sombrero(110, c1, c2, c, r), motas(108, c, r)], 130+i*260, 130)
+    for i, (f, k) in enumerate([(lambda: mina_carro(), 1.15), (enano, 2.0), (lambda: enano('#3f7ab0', '#c0622a'), 2.0), (polilla, 1.5), (golem, 1.55), (ajolote, 1.5)]): seed(700+i); grupo(f, 65+i*130+[0, -6, -6, 0, 0, 6][i], 325, 0, 0, k)
+    shoot(out, 0, 0, 1040, 390, 1.4, 40, alpha=True)
+def mina_carro(): B(metal()).add(tr(cbox(54, 36, 6, 2), 0, 0, 10), '#4a4460'); slab(rrect(-31, -22, 31, 22, 5).difference(rrect(-27, -18, 27, 18, 4)), 14, 36, '#a8745a', metal()); [B(metal()).add(tr(cbox(4, 46, 24, 1), a, 0, 13), '#6b5a66') for a in (-20, 20)]; [B(cris()).add(tr(lathe([(.2, -4), (6, 0), (3.6, 3)], 6), RNG.uniform(-21, 21), RNG.uniform(-12, 12), 30+RNG.uniform(0, 7), rot=RNG.uniform(0, 6)), pick(RNG.choice([MOR, CIA, ROS]))) for _ in range(38)]
+if __name__ == '__main__': correr('cristal', [caminos, via, geoda, mina, laguna, dragon, setal, prismas, crestas, resto, suelo_], {'piezas': piezas})
