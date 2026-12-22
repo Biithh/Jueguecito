@@ -20,6 +20,14 @@ Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` 
 - **Comprobado**: los 138 personajes y sus skins con ataque, habilidad, C y ulti sin errores; jefes en partida; online anfitrión + invitado; efectos en «bajo»; pantalla de móvil simulada.
 - **Sin comprobar**: rendimiento en un ordenador con tarjeta gráfica y en un móvil de verdad (medido solo en un navegador sin gráfica).
 
+## Alfa · Mapas y base en 3D (22-12-2026, pedido por AdrianJM)
+Base y mapas modelados en Blender y fotografiados desde arriba (`alfa/arte/`, `alfa/img/arte/`, `js/145` a `149`; ver `CLAUDE.md`). Un agente evaluador los puntúa y se corrigen hasta que pasan.
+- **Con foto definitiva**: base, Tierra de Ooo, Sanctum, camping, y las épocas oficina, prehistoria, vikinga y medieval de la Agencia. Notas del evaluador: base 9,5; Sanctum 9,0; Ooo 8,7; camping 8,5 (antes de la foto definitiva).
+- **Jugables con foto de borrador**, a falta de la definitiva: Reino Champiñón, escuela de magia, estación espacial, carguero, Shibuya, supermercado, barco, tren, Namek, Jurásico y las otras épocas.
+- **En camino**: El Claro y el laberinto amarillo (muros al azar por piezas), cubos, Coliseo, ciudad, bosque, nieve, desierto, cementerio, cristal y pantano.
+- **Después**: habilidades, animaciones y personajes al mismo nivel.
+- **Sin comprobar**: tarjeta gráfica y móvil de verdad; varios jugadores con las puertas de época.
+
 ## Beta · Repaso visual (22-12-2026, pedido por el usuario)
 Solo en `beta/`, solo dibujo (daños, recargas e `id` iguales). Detalle de los archivos en `CLAUDE.md`, «Beta 2.0».
 - [x] **Combate común** (`pulido.js`, `fulgor.js`): golpes, números, muertes, apariciones, balas enemigas, luces y trazos de las firmas.
@@ -31,6 +39,7 @@ Solo en `beta/`, solo dibujo (daños, recargas e `id` iguales). Detalle de los a
 - **Comprobado**: los 268 con ataque, habilidad, C y ulti sin errores, en efectos altos y bajos; los 10 jefes en partida; vestuario en ordenador y en tamaño de móvil. Online simulado en local (anfitrión + invitado, 3 parejas) sin errores y con los mismos dibujos en los dos. Tiempo por fotograma con 80 mobs, ulti y explosiones en un navegador sin gráfica: 44,5 → 48,7 ms en «alto» (+9 %) y 23,5 → 23,8 ms en «bajo».
 - **Sin comprobar**: ordenador con tarjeta gráfica, móvil de verdad y online por internet con dos ordenadores.
 - **No hecho**: las caras de los personajes conocidos no se han redibujado una a una (son las de ChatGPT, que gustan); reciben las mejoras comunes.
+
 
 ## Beta · Kits nuevos del Elenco (16-12-2026)
 - Pedido: «cámbiales las habilidades, básicos y mejoras a cosas que sean más referencias… haz como si no tuvieran nada». Se rehacen los 112 desde cero con técnicas de su serie y una mecánica propia cada uno (barra, forma, marcas, contador…). Motor `beta/js/kits.js` (`KT`).

@@ -1,0 +1,65 @@
+"""Efectos de combate calculados en volumen (humo y fuego de verdad, vistos desde arriba): cada fotograma es un cubo de densidad y temperatura que se atraviesa con la luz del juego (arriba a la izquierda).
+python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 128) · fx-onda.webp (4×2 de 256) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 salpicaduras)
+Solo numpy y Pillow; js/150-efectos.js los usa."""
+import sys, numpy as np
+from PIL import Image
+def ruido(N, beta, sd):   # ruido fractal en 3D que casa por los bordes
+    r = np.random.default_rng(sd); f = [np.fft.fftfreq(N)*N]*2+[np.fft.rfftfreq(N)*N]; k = np.sqrt(sum(a**2 for a in np.meshgrid(*f, indexing='ij'))); k[0, 0, 0] = 1; q = np.fft.irfftn(np.fft.rfftn(r.normal(size=(N, N, N)))*k**(-beta/2)*(k < N*.2)*(k > 2.2), s=(N, N, N)); q -= q.mean(); return (q/q.std()).astype(np.float32)
+def toma(V, x, y, z):   # lectura suave del cubo de ruido
+    N = V.shape[0]; o = 0; c = [np.asarray(a)*N % N for a in (x, y, z)]; i = [np.floor(a).astype(np.int32) for a in c]; f = [(a-b).astype(np.float32) for a, b in zip(c, i)]
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1): o = o+V[(i[0]+dx) % N, (i[1]+dy) % N, (i[2]+dz) % N]*(f[0] if dx else 1-f[0])*(f[1] if dy else 1-f[1])*(f[2] if dz else 1-f[2])
+    return o
+def ss(a, b, x): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
+def lin(h): return (np.array([int(h[i:i+2], 16) for i in (1, 3, 5)])/255)**2.2
+RAMPA = [(0, '#1a0604'), (.25, '#8a1c06'), (.45, '#f2560c'), (.65, '#ffa526'), (.85, '#ffe58a'), (1, '#fffdf0')]
+def calor(t): return np.stack([np.interp(t, [a for a, _ in RAMPA], [lin(c)[k] for _, c in RAMPA]) for k in range(3)], -1)
+A, B_ = ruido(96, 4.4, 5), ruido(96, 3.6, 9)
+def malla(n, m): g = np.linspace(-1, 1, n, dtype=np.float32); z = np.linspace(.62, -.3, m, dtype=np.float32); return np.meshgrid(g, g, z, indexing='ij')   # filas = y, columnas = x, z de arriba abajo
+def luces(D, k):   # cuánta luz llega a cada punto: del cielo (desde arriba) y del sol (desde arriba a la izquierda)
+    dz = np.cumsum(D, 2)-D; s = np.zeros_like(D); q = np.zeros_like(D[:, :, 0])
+    for j in range(D.shape[2]): q = np.roll(np.roll(q, 1, 0), 1, 1); q[0] = 0; q[:, 0] = 0; s[:, :, j] = q; q = q+D[:, :, j]
+    return np.exp(-dz*k*.5), np.exp(-s*k*1.15)
+def funde(D, C, k):   # mezcla de delante atrás: color ya multiplicado por su opacidad
+    a = 1-np.exp(-D*k); T = np.cumprod(1-a, 2); T = np.concatenate([np.ones_like(T[:, :, :1]), T[:, :, :-1]], 2); w = a*T; return (w[..., None]*C).sum(2), w.sum(2)
+def foto(rgb, al): al = np.clip(al, 0, 1); c = np.clip(rgb/np.maximum(al, 1e-4)[..., None], 0, 1)**(1/2.2); return Image.fromarray((np.dstack([c, al])*255+.5).astype(np.uint8), 'RGBA')
+def estallido(u, X, Y, Z, sd):   # bola que se abre, se deshace en volutas y se vacía por dentro
+    R = .15+.53*(1-(1-u)**2.8); r = np.sqrt(X*X+Y*Y+(Z*1.25)**2); e = 1/(.55+.75*R)*.42; n1 = toma(A, X*e+sd*.13, Y*e+sd*.29, Z*e-u*.12); n2 = toma(B_, X*e*2.3+.4, Y*e*2.3+sd*.11, Z*e*2.3-u*.2); f = R*(1+.17*n1+.075*n2)-r
+    D = ss(0, .09+.16*u, f)*(1-ss(.1, .75, u)*ss(.28*R, .02, r)*.8)*np.clip(1+.5*n2-ss(.45, 1, u)*(1.1+.8*n1), 0, 1.6); return D, f, n1, n2, r, R
+def fuego(n=192, m=60, F=16):
+    X, Y = None, None; hoja = Image.new('RGBA', (n*4, n*4)); Yg, Xg, Z = malla(n, m)
+    for i in range(F):
+        u = (i+.35)/F; D, f, n1, n2, r, R = estallido(u, Xg, Yg, Z, 1); T = np.clip(1.42-u*1.75+.26*n1+.2*n2+(.42-r/R)*.8, 0, 1); cie, so = luces(D, 15/m*2.2); hum = lin('#3a302a')*.5*cie[..., None]+lin('#8c7a68')*1.05*so[..., None]; bri = ss(.05, .4, T)[..., None]
+        C = hum*(1-bri)*(1-.35*(1-u))+calor(T)*(1.15+1.6*T[..., None])*bri; rgb, al = funde(D, C, 26/m*2.2); al = al*(1-ss(.72, 1, u)); rgb = rgb*(1-ss(.72, 1, u)); hoja.paste(foto(1-np.exp(-1.35*rgb), al), ((i % 4)*n, (i//4)*n))
+    return hoja
+def energia(n=128, m=44, F=16):   # arriba 4×4 del cuerpo en gris; abajo 4×4 del núcleo
+    hoja = Image.new('RGBA', (n*4, n*8)); Yg, Xg, Z = malla(n, m)
+    for i in range(F):
+        u = (i+.35)/F; D, f, n1, n2, r, R = estallido(u, Xg, Yg, Z, 4); hilo = np.exp(-(n2/.3)**2)*.6+np.exp(-(n1/.16)**2)*.6; D = D*(.10+1.5*hilo)*(1-.35*u); cie, so = luces(D, 7/m*2.2); L = (.42+.5*so+.25*hilo)[..., None]*np.ones(3); q = 1-ss(.5, 1, u); rgb, al = funde(D, L, 15/m*2.2); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
+        c = np.clip(1.3-u*2.1+.3*n1-(r/R)*.95, 0, 1)*D+hilo*D*np.clip(.9-u*1.1, 0, 1)*.7; a = 1-np.exp(-c.sum(2)*6/m*2.2); hoja.paste(foto(np.ones((n, n, 3))*a[..., None], a), ((i % 4)*n, n*4+(i//4)*n))
+    return hoja
+def humo(n=128, m=44, F=8):   # bocanada clara; el juego la tiñe multiplicando
+    hoja = Image.new('RGBA', (n*4, n*2)); Yg, Xg, Z = malla(n, m)
+    for i in range(F): u = (i+.4)/F; D, f, n1, n2, r, R = estallido(.25+u*.62, Xg, Yg, Z, 7); cie, so = luces(D, 13/m*2.2); C = (.26*cie+.70*so+.03)[..., None]*np.ones(3); rgb, al = funde(D*.8, C, 15/m*2.2); q = 1-ss(.4, 1, u); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
+    return hoja
+def onda(n=256, F=8):   # frente de choque: canto vivo por fuera, volutas arrastradas por dentro y vetas radiales. Radio del frente = 0,9 de la celda
+    hoja = Image.new('RGBA', (n*4, n*2)); g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y)/.9; a = np.arctan2(Y, X); ca, sa = np.cos(a), np.sin(a)
+    for i in range(F):
+        u = (i+.5)/F; borde = 1+.016*toma(A, ca*.5+.2, sa*.5+.6, np.full_like(X, .1+u*.05)); g_ = .34*(1-u)+.10; d = (borde-r)/g_; vet = toma(B_, ca*1.3+.1, sa*1.3+.3, r*.22-u*.2); vol = toma(A, ca*.8+r*.35, sa*.8+.5, r*.6-u*.4); cola = np.clip(1-d, 0, 1)**2*(d > 0); q = cola*np.clip(.62+.38*vet+.3*vol-u*.35, 0, 1.2)+np.exp(-((r-borde+.012)/(.014+.008*(1-u)))**2)*(.95-.45*u)*np.clip(.8+.35*vet, .2, 1.2); al = np.clip(q*(1-ss(.55, 1, u)*.6), 0, 1)
+        hoja.paste(foto(np.ones((n, n, 3))*al[..., None], al), ((i % 4)*n, (i//4)*n))
+    return hoja
+def halo(n=128): g = np.linspace(-1, 1, n); r = np.hypot(*np.meshgrid(g, g)); a = np.clip(1-r, 0, 1)**2*(1+.6*r); return foto(np.ones((n, n, 3))*a[..., None], a)
+def plano(n, z, e, sd): g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); return X, Y, toma(A, X*e+sd, Y*e+sd*.7, np.full_like(X, z)), toma(B_, X*e*2+sd*.3, Y*e*2+sd, np.full_like(X, z))
+def quemado(n=256):   # hollín con vetas hacia fuera y ascuas apagadas en el centro
+    X, Y, a, b = plano(n, .3, .5, .2); r = np.hypot(X, Y); t = np.arctan2(Y, X); vet = toma(B_, np.cos(t)*1.1+.3, np.sin(t)*1.1+.6, r*.12); d = np.clip(1.05-r*(1.12+.22*vet)+.10*a, 0, 1); al = ss(0, .55, d)*np.clip(.74+.12*b+.2*d, 0, .92); c = lin('#0c0806')+(lin('#3a2a20')-lin('#0c0806'))*ss(.1, .9, .5+.4*b)[..., None]*.7; return foto(c*al[..., None], al)
+def mancha(n=128):   # cuatro salpicaduras brillantes; el juego las tiñe
+    hoja = Image.new('RGBA', (n*2, n*2))
+    for i in range(4):
+        X, Y, a, b = plano(n, .1+i*.21, .42, i*.37); rg = np.random.default_rng(40+i); f = .40*(1+.34*a+.12*b)-np.hypot(X, Y)
+        for _ in range(9): an, d, q = rg.uniform(0, 6.28), rg.uniform(.42, .84), rg.uniform(.02, .09); f = np.maximum(f, q-np.hypot(X-np.cos(an)*d, Y-np.sin(an)*d)*(1+.1*a))
+        al = ss(0, .035, f); h = ss(0, .16, f); gy, gx = np.gradient(h); luz_ = np.clip(.62-(gx+gy)*5, .25, 1.6); esp = ss(1.0, 1.5, luz_); c = np.clip(luz_*.75, 0, 1)+esp*.5; hoja.paste(foto(np.clip(c, 0, 1)[..., None]*np.ones(3)*al[..., None], al*.94), ((i % 2)*n, (i//2)*n))
+    return hoja
+if __name__ == '__main__':
+    d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
+    for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

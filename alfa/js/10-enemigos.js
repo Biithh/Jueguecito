@@ -232,8 +232,11 @@ function spawnTvaDoor() {
   const eras = Object.keys(ERAS).filter(k => k !== curEra);
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
-  let x = 0, y = 0;
-  for (let k = 0; k < 60; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); if (live.every(Q => Math.hypot(Q.x - x, Q.y - y) > 380) && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2)) break; }
+  // sitio libre de verdad: ni en un objeto, ni dentro de un edificio, ni en un hueco al que no se llega
+  const libre = (x, y) => !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2) && !(mapWalls.length && wallHit(x, y, 58)) && pfReachable(x, y) && pfReachable(x, y + 56);
+  let x = 0, y = 0, ok = false;
+  for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
+  for (let r = 220; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del gran reloj
   game.portal = { x, y, t: 0, life: 1e4, to: out ? opts[Math.floor(Math.random() * opts.length)] : 'agencia', era: eras[Math.floor(Math.random() * eras.length)], tva: 1 };
   sfx('magic');
 }
@@ -702,26 +705,7 @@ function drawHazards(cx, cy, top) {
     const x = h.x - cx, y = h.y - cy, f = Math.min(1, h.t / h.life);
     if (x < -h.r - 60 || y < -h.r - 400 || x > VW + h.r + 60 || y > VH + h.r + 60) continue;
     ctx.save();
-    if (!top) {
-      if (h.kind === 'mortar' || h.kind === 'glob' || h.kind === 'shadow') {   // aviso en el suelo que se va llenando
-        const col = h.kind === 'glob' ? '163,230,53' : h.kind === 'shadow' ? '0,0,0' : '239,68,68';
-        ctx.fillStyle = `rgba(${col},${h.kind === 'shadow' ? 0.15 + f * 0.35 : 0.12})`; circle(x, y, h.r); ctx.fill();
-        if (h.kind !== 'shadow') { ctx.fillStyle = `rgba(${col},.3)`; circle(x, y, h.r * f); ctx.fill(); }
-        ctx.strokeStyle = `rgba(${h.kind === 'shadow' ? '239,68,68' : col},.85)`; ctx.lineWidth = 2.5; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -game.t * 40; circle(x, y, h.r); ctx.stroke(); ctx.setLineDash([]);
-      } else if (h.kind === 'acid' || h.kind === 'fire') {
-        const fa = Math.min(1, (h.life - h.t) * 1.5, h.t * 5), acid = h.kind === 'acid';
-        ctx.globalAlpha = 0.55 * fa; ctx.fillStyle = acid ? '#65a30d' : '#c2410c'; ctx.beginPath(); ctx.ellipse(x, y, h.r, h.r * 0.8, 0, 0, TAU); ctx.fill();
-        ctx.globalAlpha = 0.8 * fa;
-        for (let i = 0; i < 6; i++) { const a = i * 1.7 + h.t * (acid ? 1 : 3), rr = h.r * (0.2 + (i % 3) * 0.25); ctx.fillStyle = acid ? '#bef264' : (i % 2 ? '#fde047' : '#f97316'); circle(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, acid ? 4 + (i % 3) * 2 : 5 + Math.sin(game.t * 12 + i) * 2.5); ctx.fill(); }
-      } else if (h.kind === 'quake') {
-        ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 14 * (1 - f) + 3; circle(x, y, h.r); ctx.stroke();
-        ctx.strokeStyle = '#78716c'; ctx.lineWidth = 3; circle(x, y, Math.max(0, h.r - 12)); ctx.stroke();
-      }
-    } else if (h.kind === 'mortar' || h.kind === 'glob') {   // el proyectil cayendo
-      const hh = (1 - f) * 420;
-      if (h.kind === 'glob') { const sx = h.sx - cx, sy = h.sy - cy, px = sx + (x - sx) * f, py = sy + (y - sy) * f - Math.sin(f * Math.PI) * 220; ctx.fillStyle = '#a3e635'; circle(px, py, 11); ctx.fill(); ctx.fillStyle = '#ecfccb'; circle(px - 3, py - 3, 3.5); ctx.fill(); }
-      else { ctx.fillStyle = '#292524'; circle(x + (1 - f) * 120, y - hh, 12); ctx.fill(); ctx.fillStyle = '#f97316'; circle(x + (1 - f) * 120 - 3, y - hh - 3, 4); ctx.fill(); }
-    }
+    efPeligro(ctx, h, x, y, f, top, cx, cy);   // avisos, charcos, ondas de tierra y proyectiles: 150-efectos.js
     ctx.restore();
   }
 }
