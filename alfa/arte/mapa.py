@@ -156,11 +156,11 @@ def dispersa(reg, n, sep, sd=1, tries=30):   # puntos repartidos sin amontonarse
         if reg.contains(Point(x, y)) and all((x-a)**2+(y-b)**2 > sep*sep for a, b in o): o.append((x, y))
     return o
 def luzsol(**k): d = dict(sun=3.35, elev=47, az=-128, warm=(1, .88, .72), sky=(.5, .62, .88), skyk=.86, soft=2.4); d.update(M.sol); d.update(k); start(**d)
-def correr(nombre, partes, extra=None, hide=()):   # python <mapa>.py salida.png [escala] [muestras] [x0,y0,x1,y1] · python <mapa>.py salida.png <pieza>
+def correr(nombre, partes, extra=None, hide=(), alpha=False):   # python <mapa>.py salida.png [escala] [muestras] [x0,y0,x1,y1] · python <mapa>.py salida.png <pieza>
     a = sys.argv[1:]; out = a[0]
     if len(a) > 1 and extra and a[1] in extra: luzsol(); return extra[a[1]](out)
     full = [0, 0, M.W, M.H]; k = float(a[1]) if len(a) > 1 else .3; sp = int(a[2]) if len(a) > 2 else 12; box = [int(q) for q in a[3].split(',')] if len(a) > 3 else full; t = time.time(); luzsol()
     for i, f in enumerate(partes): seed(400+i); f(); print(f.__name__, round(time.time()-t), flush=True)
     if box == full: datos(nombre)
     if os.environ.get('SOLO_DATOS'): return   # solo colisiones y luces, sin foto
-    shoot(out, *box, k, sp, hide=hide)
+    shoot(out, *box, k, sp, hide=hide, alpha=alpha)

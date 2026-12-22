@@ -3,7 +3,7 @@ cafetería, floristería y juguetería a la derecha, cajas con cinta y entrada c
 python super.py salida.png [escala] [muestras] [caja] · … piezas"""
 from mapa import *
 import gente as ge
-mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=2.1, elev=62, az=-120, warm=(1, .95, .87), sky=(.8, .88, 1), skyk=1.25, soft=11)
+mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=1.75, elev=54, az=-126, warm=(1, .9, .74), sky=(.78, .84, 1), skyk=.62, soft=8)
 PAS_ = [360+i*330 for i in range(8)]; TR = [(420, 1380), (1820, 2780)]; NEG = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
 def bal(): return mat('baldosa', .16, noise=.05, nscale=2, coat=.7, ao=.35)
@@ -46,7 +46,10 @@ def suelo_():   # baldosas grandes pulidas con franja de color por zonas, sender
             for b in np.arange(math.floor(y0/t)*t, y1, t):
                 q = sbox(a+.7, b+.7, a+t-.7, b+t-.7); q = q if reg.contains(q) else q.intersection(reg)
                 for p in polys(q): p.area > 30 and B(m or bal()).add(prism(p, -6, z, .6), jit(cols[int(round(a/t)+round(b/t)) % len(cols)], .035))
-    losas(Z.difference(unary_union([BUL, CAF, FLO, CAJ, HOR])), 60, ['#efece4', '#e8e4da']); losas(BUL, 50, ['#dcd2bc', '#cfc3a8']); losas(HOR, 30, ['#f6f2e8', '#c8553d']); losas(CAJ, 60, ['#d6dce0', '#cbd2d8']); losas(FLO, 50, ['#cfdcc8', '#c2d2ba'])
+    PAS = [sbox(x+122, a+6, x+278, b-46 if b < 1500 else b-6) if b < 1500 else sbox(x+122, a+46, x+278, b-6) for x in PAS_[:7] for a, b in TR]
+    losas(Z.difference(unary_union([BUL, CAF, FLO, CAJ, HOR]+PAS)), 60, ['#d8ccb6', '#cdbfa6'])
+    TI = [['#d9a08c', '#e3b39f'], ['#9dbd9c', '#aecbab'], ['#dcbb7c', '#e6c98f'], ['#93b0c9', '#a6c0d5']]
+    for k, g in enumerate(PAS): c = TI[(k//2+k % 2) % 4]; losas(g.buffer(-8), 39, c); slab(g.difference(g.buffer(-8)), -6, .6, mix(c[0], '#3a2c24', .35), bal(), .4)   # alfombra de baldosa de color en cada pasillo; losas(BUL, 50, ['#c9ae82', '#b99b6c']); losas(HOR, 30, ['#e8dcc6', '#b8452f']); losas(CAJ, 60, ['#aebac4', '#a0adb8']); losas(FLO, 50, ['#a9c39c', '#9ab68c'])
     for k in range(46): B(wood()).add(tr(cbox(432, 20, 5, .8), 3010, 431+k*21, -5), pick(['#b9804a', '#a87240', '#c98f58', '#9c683a'], .06))
     V = lambda r, c, z=1: slab(r, -1, z, c, lac(), .3)
     for y in (1412, 1788): V(sbox(-20, y-5, 3220, y+5), '#2f9a5a'); V(sbox(-20, y-11+(22 if y < 1500 else -4), 3220, y-7+(22 if y < 1500 else -4)), '#f0a82a')
@@ -56,7 +59,7 @@ def suelo_():   # baldosas grandes pulidas con franja de color por zonas, sender
         for y, s, j in ((1352, -1, 0), (1850, 1, 1)): c = ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(i+j) % 4]; V(Point(x, y).buffer(36), c); V(Polygon([(x-15, y+s*-2), (x, y+s*18), (x+15, y+s*-2), (x+5, y+s*-2), (x+5, y-s*16), (x-5, y-s*16), (x-5, y+s*-2)]), '#ffffff', 2)
     for x, y in ((1600, 1600),): [V(Point(x, y).buffer(r).difference(Point(x, y).buffer(r-9)), c) for r, c in ((150, '#2f9a5a'), (132, '#f0a82a'))]; [V(Polygon([pol(x, y, a-.2, 118), pol(x, y, a, 126), pol(x, y, a+.2, 118), pol(x, y, a, 40)]), c, 1.4) for a, c in zip(np.linspace(0, TAU, 13)[:-1], ['#2f9a5a', '#f0a82a', '#e2453a']*4)]; V(Point(x, y).buffer(38), '#2f9a5a', 2); words('AHORRA', x, y, 15, 2, 1, '#ffffff', NEG)
     for i, x in enumerate(PAS_[:7]):   # luces de techo reflejadas en el pulido
-        for y in (560, 760, 960, 1160, 1980, 2180, 2380, 2600): B(mat('brillo', .3, noise=0, ao=0, emit=.24)).add(tr(cbox(16, 92, .4, .1), x+200, y, .1), '#fffdf4')
+        for y in (560, 760, 960, 1160, 1980, 2180, 2380, 2600): B(mat('brillo', .3, noise=0, ao=0, emit=.12)).add(tr(cbox(16, 92, .4, .1), x+200, y, .1), '#fffdf4')
 def cartel(txt, x, y, w, c, z=108, s=30): B(lac()).add(tr(cbox(w, 34, 10, 4), x, y, z), c); B(gold()).add(tr(cbox(w-10, 26, 1, .3), x, y, z+9.6), mix(c, '#ffffff', .12)); words(txt, x, y+1, s, z+10.4, 3, '#fffdf4', NEG); [B(metal(), True).add(tr(cyl(1.6, z, 8, .2), x+q*(w/2-14), y), '#8a9098') for q in (-1, 1)]
 def fondo():   # el frente fresco: obradores detrás y mostradores con cristal delante
     B(lac()).add(tr(cbox(3240, 26, 120, 3), 1600, 6), '#c8ccd0'); slab(sbox(0, 18, 3200, 190), 0, 1.4, '#d8d4ca', bal()); wall(0, 0, 3200, 246)

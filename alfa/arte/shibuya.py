@@ -30,11 +30,18 @@ def calles():
         for x in np.arange(x0+20, x1, 40): [B(m).add(tr(cbox(40, 3.4, 1, .2), x, 1600+q, -6), '#e0ac3c') for q in (-4, 4)]; int(x/40) % 2 and [B(m).add(tr(cbox(32, 3.6, 1, .2), x, 1600+q, -6), TW) for q in (-100, 100)]
     for x, y, w, h in ((1030, 1700, 14, 180), (2170, 1500, 14, 180)): B(m).add(tr(cbox(w, h, 1, .3), x, y, -6), TW)
     for cx in (1175, 2025):
-        for y0, y1 in ((520, 1210), (1990, 3200)):
+        for y0, y1 in ((1990, 3200),):
             for y in np.arange(y0, y1, 40): B(m).add(tr(cbox(3.6, 26, 1, .2), cx, y+20, -6), TW) if int(y/40) % 2 else None
-        for y in (640, 2440): zebra(cx, y, 0, 230, 64)
-        jp('止まれ', cx-54, 720, 40, -6, TW, 0, .15, 1); jp('止まれ', cx+54, 2360, 40, -6, TW, 0, .15, 1)
+        zebra(cx, 2440, 0, 230, 64); jp('止まれ', cx+54, 2360, 40, -6, TW, 0, .15, 1)
     for x, y in ((700, 1520), (2500, 1690), (1230, 2700), (1960, 900), (1500, 1500), (1720, 1730)): B(metal(), True).add(tr(cyl(13, 1.6, 26, .4), x, y, -6), '#434a5c'); B(metal(), True).add(tr(torus(13, 1.4, 28, 6), x, y, -5), '#6d7690'); B(metal(), True).add(tr(torus(6, 1.2, 20, 6), x, y, -4.6), '#6d7690')
+def paseo():   # las dos calles del norte son peatonales: adoquín en espiga con cinta de luz, arco de entrada y puestos
+    for cx, c, cc, n in ((1175, '#ff5ab0', '255,100,190', 'ひかり通り'), (2025, '#3fe0ff', '80,220,255', 'ゲーム街')):
+        r = sbox(cx-113, 484, cx+113, 1212); ashlar(r, 24, 46, 46, -7, 5, ['#6e5a72', '#7c6880', '#625066', '#88748c'] if cx < 1600 else ['#566a80', '#627890', '#4c5e74', '#6e849c'], gap=1.8, b=1)
+        for s in (-1, 1): slab(sbox(cx+s*84-3, 500, cx+s*84+3, 1200), -2, -.4, c, glow(2.6), .3)
+        for y in (560, 700, 840, 980, 1120): B(stone(), True).add(tr(cyl(30, 1.6, 40, .4), cx, y, -2), '#d8d0e0'); B(glow(1.4), True).add(tr(torus(25, 1.6, 40, 6), cx, y, -.4), c); jp('光楽夢星音'[(y-560)//140] if cx < 1600 else '遊力技勝王'[(y-560)//140], cx, y, 30, 0, '#4a3a5a', 0, 0, 1); L_(cx, y, 150, cc, .06)
+        for s in (-1, 1): B(metal(), True).add(tr(cyl(6, 96, 18, 1), cx+s*118, 1206), '#e8ecf6'); sol(cx+s*118, 1206, 8)
+        B(metal()).add(tr(cbox(262, 26, 12, 4), cx, 1206, 92), '#1c1e2c'); B(glow(4)).add(tr(cbox(252, 3, 3, .6), cx, 1217, 103), c); B(glow(4)).add(tr(cbox(252, 3, 3, .6), cx, 1195, 103), c); jp(n, cx, 1207, 24, 104, '#ffffff', 0, 5)
+        for y in (620, 770, 910, 1050): P_ = [(cx-116+232*t, y, 104-16*math.sin(math.pi*t)) for t in np.linspace(0, 1, 13)]; B(metal(), True).add(tube(P_, .8, 4), '#20222c'); [B(glow(6), True).add(tr(ball(3.2, 8), a, b, z-3), NEO[i % 6]) for i, (a, b, z) in enumerate(P_)]
 def aceras():
     slab(ACERA.buffer(-2), -14, -1, '#2c2f40', stone(), .4); curb(ACERA.buffer(-1), 11, -10, 11, ['#9096ac', '#8288a0', '#a0a6bc'], L=46, b=2.4)
     BLQ = unary_union([sbox(200, 620, 980, 1240), sbox(2220, 620, 3000, 1240), sbox(200, 1960, 980, 2600), sbox(2220, 1960, 3000, 2600), sbox(1360, 620, 1840, 980), sbox(1360, 2240, 1840, 2600), sbox(200, 2880, 980, 3120), sbox(2220, 2880, 3000, 3120)])
@@ -150,4 +157,4 @@ def piezas(out):
     def gato(): c = '#f0a04a'; e = g.elip; e(0, 0, 8, 13, 7.4, 7, c, m=cloth()); e(14, 0, 12, 7, 6.6, 6, c, m=cloth()); [e(13, s*4.6, 17, 2.4, 2.2, 3, c, m=cloth()) for s in (-1, 1)]; e(3, 0, 13.4, 6, 4, 2, '#fff4e0', m=cloth()); B(cloth(), True).add(tube(cur([(-11, 0, 9), (-20, 4, 11), (-27, -2, 14)]), 2.2, 8, 1.6), c)
     grupo(gato, 65, 370, 0, 0, 1.8); shoot(out, 0, 0, 1040, 430, 1.4, 40, alpha=True)
 DATA['senal'] = []; DATA['pant'] = []; DATA['peat'] = []
-if __name__ == '__main__': correr('shibuya', [calles, aceras, via, bloque_no, bloque_ne, bloque_so, bloque_se, centrales, sur, metro_, calle_viva], {'piezas': piezas})
+if __name__ == '__main__': correr('shibuya', [calles, paseo, aceras, via, bloque_no, bloque_ne, bloque_so, bloque_se, centrales, sur, metro_, calle_viva], {'piezas': piezas})

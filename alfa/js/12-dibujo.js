@@ -643,7 +643,7 @@ function drawNewMapFloor(cx, cy) {
     }
   }
   if (curBiome === 'shibuya') {
-    const J = game.jr; if (J && J.warn > 0) { ctx.fillStyle = `rgba(239,68,68,${0.25 + 0.25 * Math.sin(game.t * 20)})`; ctx.fillRect(cx, SHIB_TRACK.y0, VW, SHIB_TRACK.y1 - SHIB_TRACK.y0); }
+    const J = game.jr; if (J && J.warn > 0 && !ftOn()) { ctx.fillStyle = `rgba(239,68,68,${0.25 + 0.25 * Math.sin(game.t * 20)})`; ctx.fillRect(cx, SHIB_TRACK.y0, VW, SHIB_TRACK.y1 - SHIB_TRACK.y0); }
   }
   if (curBiome === 'ooo') drawOooDecor(cx, cy, 0);
   if (curBiome === 'ooo') {   // franjas de cada reino, fundidas entre sí
@@ -666,7 +666,7 @@ function drawNewMapSky(cx, cy) {
   if (curBiome === 'sanctum' && !ftOn() && game.ecl > 0.01) { const e = game.ecl; ctx.save(); ctx.fillStyle = `rgba(190,18,60,${0.3 * e})`; ctx.fillRect(0, 0, VW, VH); const sx = VW - 150, sy = 120; ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(sx, sy, 20, sx, sy, 130); g2.addColorStop(0, `rgba(254,202,202,${e})`); g2.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g2; circle(sx, sy, 130); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(15,5,10,${e})`; circle(sx + (1 - e) * 60, sy, 44); ctx.fill(); ctx.restore(); }
   drawShipTilt(); drawNight(cx, cy);
   drawTrex(cx, cy);
-  if (curBiome === 'shibuya') { const J = game.jr; if (J && J.warn <= 0) {   // el tren pasando por la vía elevada
+  if (curBiome === 'shibuya' && ftOn()) shTren(ctx, cx, cy); else if (curBiome === 'shibuya') { const J = game.jr; if (J && J.warn <= 0) {   // el tren pasando por la vía elevada
     const xa = J.dir > 0 ? J.x - 1400 : J.x; ctx.save(); ctx.translate(-cx, -cy);
     for (let k = 0; k < 7; k++) { const x = xa + k * 200; ctx.fillStyle = '#d1d5db'; ctx.fillRect(x, SHIB_TRACK.y0 + 8, 190, SHIB_TRACK.y1 - SHIB_TRACK.y0 - 16); ctx.fillStyle = '#16a34a'; ctx.fillRect(x, SHIB_TRACK.y0 + 8, 190, 14); ctx.fillRect(x, SHIB_TRACK.y1 - 22, 190, 14); ctx.fillStyle = '#9ca3af'; for (let j = x + 20; j < x + 180; j += 40) ctx.fillRect(j, SHIB_TRACK.y0 + 40, 20, 60); }
     ctx.restore(); } }
@@ -864,18 +864,18 @@ function drawMapSky(cx, cy) {
   }
   if (curBiome === 'tren') {
     ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;
-    for (let k = 0; k < 18; k++) { const y = ((k * 263 + game.t * 1900) % (VH + 300)) - 150, x = (k * 151) % VW; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 90); ctx.stroke(); }   // viento
+    if (!ftOn()) for (let k = 0; k < 18; k++) { const y = ((k * 263 + game.t * 1900) % (VH + 300)) - 150, x = (k * 151) % VW; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 90); ctx.stroke(); }   // viento
     const po = (game.t * 1600) % 700;   // postes de la catenaria que pasan a los lados con el cable por encima
-    for (let wy = Math.floor(cy / 700) * 700 - 700 + po; wy < cy + VH + 700; wy += 700) { const y = wy - cy; for (const px of [TRAIN.x0 - 150, TRAIN.x1 + 150]) { const x = px - cx; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 6, y + 8, 14, 14); ctx.fillStyle = '#9ca3af'; ctx.fillRect(x - 7, y - 7, 14, 14); } }
+    if (!ftOn()) for (let wy = Math.floor(cy / 700) * 700 - 700 + po; wy < cy + VH + 700; wy += 700) { const y = wy - cy; for (const px of [TRAIN.x0 - 150, TRAIN.x1 + 150]) { const x = px - cx; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 6, y + 8, 14, 14); ctx.fillStyle = '#9ca3af'; ctx.fillRect(x - 7, y - 7, 14, 14); } }
 
     if (game.tunnel > 0) {
       const a = Math.min(1, game.tunnel, (6 - game.tunnel) * 2) * 0.92;
       drawDarkness(a, players.filter(Q => !Q.dead).map(Q => [Q.x - cx, Q.y - cy]), 210);
-      ctx.fillStyle = 'rgba(253,224,71,.6)'; for (let k = 0; k < 6; k++) { const y = ((k * 330 + game.t * 1400) % (VH + 200)) - 100; ctx.fillRect(TRAIN.x0 - 200 - cx, y, 6, 30); ctx.fillRect(TRAIN.x1 + 194 - cx, y, 6, 30); }   // luces del túnel
+      ctx.fillStyle = 'rgba(253,224,71,.6)'; if (!ftOn()) for (let k = 0; k < 6; k++) { const y = ((k * 330 + game.t * 1400) % (VH + 200)) - 100; ctx.fillRect(TRAIN.x0 - 200 - cx, y, 6, 30); ctx.fillRect(TRAIN.x1 + 194 - cx, y, 6, 30); }   // luces del túnel
     }
     ctx.restore();
   }
-  if (curBiome === 'barco') {   // velas, cofa y bandera: cuanto más altas, más se desplazan hacia el lado al que se inclina el barco
+  if (curBiome === 'barco' && !ftOn()) {   // velas, cofa y bandera: cuanto más altas, más se desplazan hacia el lado al que se inclina el barco
     const tilt = game.tilt || 0;
     for (const o of props) {
       if (o.kind !== 'mast') continue;

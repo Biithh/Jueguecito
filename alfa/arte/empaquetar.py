@@ -2,11 +2,13 @@
 import sys, json, os, glob
 from concurrent.futures import ThreadPoolExecutor
 A = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(A, '..', 'img', 'arte')
-def foto(name, png, q=84):
-    from PIL import Image; Image.MAX_IMAGE_PIXELS = None; im = Image.open(png).convert('RGB')
+def foto(name, png, q=84, techo=0):   # techo: comprime los blancos (p. ej. 0.88) para que las luces del juego no los quemen
+    from PIL import Image; Image.MAX_IMAGE_PIXELS = None; im = Image.open(png); im = im if im.mode == 'RGBA' and im.getextrema()[3][0] < 255 else im.convert('RGB')
+    if techo: im = im.point([round(255*(v if v < .66 else .66+(v-.66)/.34*(techo-.66))) for v in [i/255 for i in range(256)]]*3+(list(range(256)) if im.mode == 'RGBA' else []))
     def go(a): s, w, c = a; (im if w >= im.width else im.resize((w, round(im.height*w/im.width)), Image.LANCZOS)).save(os.path.join(OUT, name+s+'.webp'), 'WEBP', quality=c, method=5)
     with ThreadPoolExecutor(3) as e: list(e.map(go, [('', 99999, q), ('-m', 2048, 82), ('-s', 480, 72)]))
 def tapar(D, W=3200, c=8, R=17):   # huecos cerrados a los que no se llega andando: se rellenan para que no aparezca nada dentro
+    if D.get('abierto'): return D   # mapas cuyo exterior no es suelo (el tren)
     import numpy as np; from scipy.ndimage import label
     n = W//c; Y, X = np.mgrid[0:n, 0:n]*c+c/2; lib = np.ones((n, n), bool)
     for x, y, r in D['sol']+D['agua']: q = r+R; i0, i1, j0, j1 = [int(max(0, min(n, v))) for v in ((y-q)//c, (y+q)//c+1, (x-q)//c, (x+q)//c+1)]; lib[i0:i1, j0:j1] &= np.hypot(X[i0:i1, j0:j1]-x, Y[i0:i1, j0:j1]-y) > q
@@ -18,5 +20,5 @@ def datos():
     D = {os.path.basename(f)[:-5]: tapar(json.load(open(f))) for f in sorted(glob.glob(os.path.join(A, 'datos', '*.json'))) if os.path.exists(os.path.join(OUT, os.path.basename(f)[:-5]+'.webp'))}   # solo los mapas que ya tienen foto
     open(os.path.join(A, '..', 'js', '145-mapas-datos.js'), 'w').write("'use strict';\n// Generado por arte/empaquetar.py: qué choca (sol, wall), qué corta el paso pero deja pasar los disparos (agua), copas, luces y fuegos de cada mapa-foto.\nconst FT_DATA = {\n"+',\n'.join('  '+k+': '+json.dumps(v, separators=(',', ':'), ensure_ascii=False) for k, v in D.items())+'\n};\n')
 if __name__ == '__main__':
-    if len(sys.argv) > 2: foto(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 84)
+    if len(sys.argv) > 2: foto(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 84, float(sys.argv[4]) if len(sys.argv) > 4 else 0)
     datos()

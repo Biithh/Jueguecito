@@ -23,7 +23,7 @@ def capucha(x, y, z, r, c, sd=1, h=.62, pintas='#fff8ea', n=9, borde='#f3e2c0'):
     for a, d, s in P_:
         V = []; F = []; k = 20; cs, sn = math.cos(a), math.sin(a)
         for j, t in enumerate((0, .5, .86, 1.0)):
-            for i in range(k): b = i*TAU/k; u = s*r*t*(1+.08*math.sin(3*b+a)); px, py = cs*d*r+math.cos(b)*u, sn*d*r+math.sin(b)*u; dd = min(.995, math.hypot(px, py)/r); V.append((x+px, y+py, z+r*h*(1-dd*dd)**.4+(1.8 if t < .9 else -.6)))
+            for i in range(k): b = i*TAU/k; u = s*r*t*(1+.035*math.sin(2*b+a)); px, py = cs*d*r+math.cos(b)*u, sn*d*r+math.sin(b)*u; dd = min(.995, math.hypot(px, py)/r); V.append((x+px, y+py, z+r*h*(1-dd*dd)**.4+(1.8 if t < .9 else -.6)))
         F = [[j*k+i, (j+1)*k+i, (j+1)*k+(i+1) % k, j*k+(i+1) % k] for j in range(3) for i in range(k)]; B(m, True).add((np.array(V), F), pintas)
 def casita(x, y, r, rot, c, sd=1):   # casa seta: tallo rechoncho, porche, ventanas redondas, chimenea torcida y jardincillo vallado
     z = gz(x, y); h = r*.72
@@ -92,7 +92,7 @@ def castillo():   # castillo: patio con foso redondo, seis torres con sombrero d
 def aldea():
     x, y = ALD; ringstones(x, y, 100, 120, 28, 0, 9, CREMA, b=3); cobbles(circle(x, y, 98, 60), 34, 0, 6, ['#f2d8a2', '#e8c88c', '#f8e6bc'], gap=3)
     for i, (a, c) in enumerate(zip([.35, 1.35, 2.35, 3.4, 4.35], ['#e0382f', '#3f8fd8', '#4fae4a', '#f0a03a', '#a05ac8'])): px, py = pol(x, y, a, 292); casita(px, py, [74, 66, 78, 68, 72][i], a+math.pi, c, i+1); camino(LineString([pol(x, y, a, 122), pol(x, y, a, 186)]), 40, ['#f0dcae', '#e6cc98', '#f8e8c4'], 3, z=2, Lx=26)
-    puesto(x+158, y-190, 92, 50, .5, ('#e0382f', '#fff6e4'), ('#ffd23f', '#e8573a', '#7ac35a', '#ff8fb0')); poste(x+126, y-50, 62); poste(x-60, y+140, 62); guirnalda(x-150, y-92, x+30, y-168, 60, ('#ffd84a', '#ff7a9a', '#8fe0ff'), 12)
+    puesto(x+176, y-232, 92, 50, .5, ('#e0382f', '#fff6e4'), ('#ffd23f', '#e8573a', '#7ac35a', '#ff8fb0')); poste(x+126, y-50, 62); poste(x-60, y+140, 62); guirnalda(x-150, y-92, x+30, y-168, 60, ('#ffd84a', '#ff7a9a', '#8fe0ff'), 12)
 def laguito():   # lago del islote con palmeral de setas, embarcadero y barca
     x, y = LAG; g = irreg(unary_union([Point(x, y).buffer(230), Point(x+170, y+80).buffer(150), Point(x-130, y+120).buffer(150)]).buffer(-60).buffer(60), -18, 20, 41, 56); isl = irreg(Point(x-30, y+10).buffer(74), -8, 8, 42, 30); lago(g.difference(isl), water('lagr', '#1a78b8', '#74dcf0', '#f2fdff', scale=2.2), 'agua', orilla=PIED, corte=24, prof=52, s=(9, 20)); solmasa(isl, 24)
     for a, b, r, c in [(-40, 0, 46, ROJ), (12, 34, 30, '#f0a03a'), (-4, -34, 26, '#a05ac8')]: B(stone(), True).add(tr(cyl(r*.3, r, 18, 3), x+a, y+b, gz(x+a, y+b)), '#f4e6c8'); capucha(x+a, y+b, r, r, c, int(r))
@@ -177,7 +177,10 @@ def piezas(out):
     for v, c in enumerate(['#8a5ac8', '#f0a03a']): capucha(130+v*260, 390, 0, 100, c, 9+v, n=11)
     for v in range(2): seed(300+v); bush(650+v*260, 130, 100, 0, cols=[('#1d6a2c', '#35903a', '#62ba4c', '#b0e474'), ('#23703a', '#3f9c4c', '#74c65c', '#c4ec80')][v], blobs=crown(100, v+14, 9), leafs=6.4, dens=.15, flowers=(['#ff4a3a', '#ff7a5a'], .012) if v else None)
     seed(310); bush(650, 390, 100, 0, cols=('#c8588a', '#e884ae', '#ffb4d0', '#fff0f6'), blobs=crown(100, 31, 10), leafs=6.4, dens=.15); bush(910, 390, 100, 0, cols=('#c8588a', '#e884ae', '#ffb4d0', '#fff0f6'), blobs=crown(100, 35, 10), leafs=6.4, dens=.15)
-    def aspas(): [B(wood(), True).add(tr(tube([(0, 0, 10), (112, 0, 10)], 3.4, 8), rot=i*TAU/4), '#8a5a34') for i in range(4)]; [B(cloth()).add(tr(cbox(84, 30, 2, .6), 66*math.cos(i*TAU/4)-16*math.sin(i*TAU/4), 66*math.sin(i*TAU/4)+16*math.cos(i*TAU/4), 9, rot=i*TAU/4), ['#e0382f', '#fff6e4'][i % 2]) for i in range(4)]; capucha(0, 0, 10, 14, '#ffd23f', 3, n=4)
+    def pala(c):   # bastidor de madera con la lona remetida entre los travesaños
+        for k in range(4): B(cloth(), True).add(tube([(28+k*22, 5, 9), (28+k*22, 18, 6.4), (28+k*22, 33, 9)], .8, 5), c); V = [(20+k*22+u*2.75, 4+v*5, 8.6-3.4*math.sin(u/8*math.pi)*math.sin(v/6*math.pi)) for v in range(7) for u in range(9)]; B(cloth(), True).add((np.array(V), [[v*9+u, v*9+u+1, (v+1)*9+u+1, (v+1)*9+u] for v in range(6) for u in range(8)]), c)
+        [B(wood()).add(tr(cbox(4, 34, 4, 1), 19.5+k*22, 18, 8), '#9a643c') for k in range(5)]; B(wood()).add(tr(cbox(92, 4, 4, 1), 63.5, 35, 8), '#9a643c')
+    def aspas(): [B(wood(), True).add(tr(tube([(0, 0, 10), (112, 0, 10)], 3.4, 8), rot=i*TAU/4), '#8a5a34') for i in range(4)]; [grupo(lambda c=['#e0382f', '#f6ead0'][i % 2]: pala(c), 0, 0, 0, i*TAU/4) for i in range(4)]; capucha(0, 0, 10, 14, '#ffd23f', 3, n=4)
     grupo(aspas, 130, 650)
     def bloque(uso):   # bloque sorpresa: caja dorada con remaches y una interrogación en relieve; usado, caja de madera hueca
         B(gloss()).add(cbox(56, 56, 48, 7), '#f2a92a' if not uso else '#8a6240'); B(gloss()).add(tr(cbox(44, 44, 3, 1.4), 0, 0, 47), '#ffcb48' if not uso else '#a47a52'); [B(gloss(), True).add(tr(ball(3, 9), a*21, b*21, 48), '#fff0b0' if not uso else '#5a3f28') for a in (-1, 1) for b in (-1, 1)]; None if uso else words('?', 0, 1, 46, 50, 5, '#fffaf0', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')

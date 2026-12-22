@@ -239,16 +239,8 @@ def ciervo():   # ciervo lunar: pelaje azul noche, lunares y cornamenta de luz; 
     for q in (-1, 1): [B(mat('asta', .5, emit=.9), True).add(tube(P, r, 8, .5), '#9ff2ff') for P, r in (([(26, q*2.4, 43), (19, q*9, 52), (20, q*17, 60), (28, q*22, 66)], 1.7), ([(19.4, q*10, 53), (9, q*13, 60)], 1.2), ([(20, q*16, 59), (10, q*22, 66)], 1.1), ([(23, q*19, 62), (33, q*17, 68)], 1))]
 def piezas(out):
     # cuatro especies con silueta propia: glicinia (muchos racimos), helecho gigante, cerezo en flor y acacia de copas sueltas
-    for v in range(2):   # glicinia: copa frondosa salpicada de flor, con racimos cortos y gruesos que asoman por el borde y entre las hojas
-        seed(300+v); X0, Y0 = 130, 130+v*260; bush(X0, Y0, 84, 34, cols=('#2f4f38', '#4f7a4a', '#7fae62', '#bcdc92'), blobs=crown(84, v+4, 8), leafs=6, dens=.095, flowers=(['#a67be0', '#c9a6f4', '#e9d8ff', '#8450c4'], .2))
-        def racimo(a, r0, L_, z0, w):   # cuentas apretadas que se afinan y aclaran hacia la punta
-            cv = RNG.uniform(-.3, .3)
-            for k in range(9):
-                t = k/8; R_ = r0+L_*t; q = a+cv*t*t*.5; h = z0-26*t*t; ww = w*(1-t)**.55+1.6
-                for u in range(7 if t < .7 else 4): e = u*TAU/7+k*.7; c = mix(mix('#6a38aa', '#9a68d8', RNG.random()), mix('#cfaaf6', '#f6eaff', RNG.random()), min(1, t*.7+.3*(math.sin(e) > .2))); B(cloth(), True).add(tr(ball(3.9-1.5*t, 6), X0+math.cos(q)*R_-math.sin(q)*math.cos(e)*ww*.7, Y0+math.sin(q)*R_+math.cos(q)*math.cos(e)*ww*.7, h+math.sin(e)*ww*.5), c)
-        a = v*1.3
-        while a < v*1.3+TAU-.12: racimo(a, RNG.uniform(64, 76), RNG.uniform(24, 40), RNG.uniform(44, 60), RNG.uniform(9, 13)); a += RNG.uniform(.2, .42)
-        for i in range(9): a = i*2.4+v; d = 16+i*4.6; racimo(a, d, RNG.uniform(17, 25), 104-d*.45, RNG.uniform(8, 11))
+    for v in range(2):   # glicinia: cascada de flor malva con la hoja nueva asomando
+        seed(300+v); bush(130, 130+v*260, 100, 0, cols=('#4a2f8a', '#7d58c4', '#b08cec', '#eadcff'), blobs=crown(100, v+4, 10), leafs=5.6, dens=.13, flowers=(['#8fc06a', '#c4e29a', '#f6eeff', '#6f9f58'], .13))
     for v in range(2):
         seed(306+v); X0, Y0 = 390, 130+v*260
         for ring, (nf, Lf, z0) in enumerate([(13, 118, 40), (9, 88, 58), (6, 54, 74)]):
@@ -262,12 +254,8 @@ def piezas(out):
                 B(glow(1.8), True).add(tr(ball(2.1, 8), *P_[-1]), '#a8fff0') if i % 2 == 0 else None
         for i in range(7): a = i*TAU/7; B(leaf(), True).add(tr(tube([(math.cos(a)*3, math.sin(a)*3, 80), (math.cos(a)*9, math.sin(a)*9, 96), (math.cos(a)*5, math.sin(a)*5, 101)], 2.4, 7, 2.9), X0, Y0), '#7fe0c0')
     for v in range(2): seed(312+v); bush(650, 130+v*260, 100, 0, cols=('#7a2456', '#b34682', '#e27cae', '#ffb9d6'), blobs=crown(100, v+8, lob=7), leafs=6.4, dens=.1, flowers=(['#ffd3e6', '#fff', '#ff9ccb'], .16))
-    for v in range(2):   # acacia: mantos planos de hoja a varias alturas que se pisan unos a otros, con claros pequeños donde asoma la rama
-        seed(318+v); X0, Y0 = 910, 130+v*260; Q = []
-        for i in range(13): a = i*2.39996+v*1.9; d = 80*math.sqrt((i+.35)/13)*RNG.uniform(.9, 1.08); Q.append((math.cos(a)*d, math.sin(a)*d, 88-d*.5+RNG.uniform(-9, 9), RNG.uniform(29, 41)-d*.07, a+RNG.uniform(.9, 2.2)))
-        for a, b, z, r, q in Q:
-            B(wood(), True).add(tube([(X0, Y0, 0), (X0+a*.35, Y0+b*.35, z*.6), (X0+a, Y0+b, z)], 6.5, 8, 2.6), '#7d5548'); bb = [(0, 0, 0, r*.62)]+[(math.cos(q)*o*r, math.sin(q)*o*r, -3, r*g_) for o, g_ in ((-.62, .46), (.58, .5), (-1.0, .27), (.98, .3))]+[(math.cos(q+1.57)*o*r, math.sin(q+1.57)*o*r, -4, r*g_) for o, g_ in ((-.42, .4), (.46, .36))]
-            bush(X0+a, Y0+b, r, z, cols=('#a86a1c', '#e8a02e', '#ffcf58', '#fff2b0'), blobs=bb, leafs=3.8, dens=.26, squash=.26)
+    for v in range(2):   # acacia dorada: copa ancha y achatada, de hoja grande
+        seed(318+v); bush(910, 130+v*260, 102, 0, cols=('#a8641c', '#e09a2c', '#fbcd52', '#fff3b4'), blobs=crown(102, v+15, 11), leafs=6.8, dens=.1, squash=.62, flowers=(['#fffbe0', '#ffe27a'], .1))
     seed(340); bush(130, 650, 100, 0, cols=('#b58fa8', '#e2c3d6', '#f8e6f0', '#ffffff'), blobs=crown(100, 31), leafs=7, dens=.08)
     for v in range(2):   # conífera de cristal: pisos de agujas que brillan en la punta
         seed(360+v); X0 = 130+v*260

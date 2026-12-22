@@ -1329,6 +1329,7 @@ function drawMapWalls(cx, cy) {
   }
 }
 function drawProps(cx, cy) {
+  if (ftOn() && FT[curBiome].solo) return;   // los objetos de estos mapas los pinta su foto o su hoja de piezas
   for (const p of props) {
     if (p.onWall || p.kind === 'cdsol' || curBiome === 'pantano' && (p.kind === 'puddle' || p.kind === 'lily')) continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
