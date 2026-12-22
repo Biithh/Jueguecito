@@ -176,19 +176,10 @@ function jySwingFx(s, x, y, f) {   // chispazo que recorre el arco de los nuncha
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue; rkSparks(e.x, e.y, 4, 260, JY_Y, s.ang, 1); rfx({ k: 'jycrackle', x: e.x, y: e.y, e, life: 0.4 }); }
 }
 function jyElemTick(Q, R) { if (Math.random() < 0.5) { const a = Math.random() * TAU, d = rand(R * 0.7, 110); rkBolt(Q.x + Math.cos(a) * R * 0.5, Q.y + Math.sin(a) * R * 0.5, Q.x + Math.cos(a + rand(-0.4, 0.4)) * d, Q.y + Math.sin(a + rand(-0.4, 0.4)) * d, 0.12, Math.random() < 0.5 ? JY_Y : JY_W); } }
-function jyArcPts(o) {   // zigzag con semilla fija (no tiembla de forma distinta en cada fotograma)
-  let s = Math.floor(o.seed * 1000); const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  const dx = o.tx - o.x, dy = o.ty - o.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(4, Math.round(L / 22)), pts = [];
-  for (let i = 0; i <= n; i++) { const q = i / n, off = (i === 0 || i === n) ? 0 : (rnd() - 0.5) * Math.min(40, L * 0.25); pts.push([o.x + dx * q + nx * off, o.y + dy * q + ny * off]); }
-  return pts;
-}
 function jyDrawAir(g, o, cx, cy, f) {
   if (o.k === 'jyarc') {
-    const pts = jyArcPts(o), al = f < 0.15 ? 1 : 1 - (f - 0.15) / 0.85, flick = Math.floor(o.t * 40) % 2 ? 1 : 0.6;
-    g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
-    for (const [w, col, a] of [[9, JY_B, 0.35], [4, JY_B, 0.8], [1.8, JY_W, 1]]) { g.globalAlpha = a * al * flick; g.strokeStyle = `rgb(${col})`; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] - cx, p[1] - cy) : g.moveTo(p[0] - cx, p[1] - cy)); g.stroke(); }
-    if (pts.length > 3) { const p = pts[Math.floor(pts.length / 2)]; g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${JY_Y})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p[0] - cx, p[1] - cy); g.lineTo(p[0] - cx + (o.seed % 2 ? 18 : -18), p[1] - cy + 14); g.stroke(); }   // ramita amarilla
-    g.globalCompositeOperation = 'source-over';
+    const al = f < 0.15 ? 1 : 1 - (f - 0.15) / 0.85, k = o.seed + Math.floor(o.t * 24) * 0.7;
+    efRelamp(g, o.x - cx, o.y - cy, o.tx - cx, o.ty - cy, JY_B, k, al, 5, 0, 4); if (OPT.fx !== 'bajo') efRelamp(g, o.x - cx, o.y - cy, o.tx - cx, o.ty - cy, JY_Y, k + 5, al * 0.6, 2, 0, 2);
   } else if (o.k === 'jyhit') {
     const x = o.x - cx, y = o.y - cy; if (!o.done) { o.done = 1; rkSparks(o.x, o.y, 6, 280, JY_Y); kfx({ k: 'jyburn', x: o.x, y: o.y, r: rand(14, 20), life: 1.6, seed: Math.random() * 9 }); }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); g.drawImage(rkGlowSpr(JY_B), x - 40, y - 40, 80, 80); g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = `rgb(${JY_W})`; g.lineWidth = 3 * (1 - f) + 0.5; efCirc(g, x, y, 20 + f * 100); g.globalCompositeOperation = 'source-over';

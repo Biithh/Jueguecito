@@ -46,7 +46,7 @@ function rkSmoke(x, y, r, life, vz) { rfx({ k: 'smoke', x, y, r, life, z: 0, vz:
 function rkChunk(x, y, a, sp, col) { rfx({ k: 'chunk', x, y, z: 6, vz: rand(160, 340), g: 900, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.4, life: rand(0.9, 1.4), col, rot: Math.random() * TAU, vr: rand(-12, 12), w: rand(4, 8), h: rand(3, 6) }); }
 function rkConfetti(x, y, n) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rand(60, 220); rfx({ k: 'conf', x, y, z: 30, vz: rand(220, 420), g: 520, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.3, life: rand(1.1, 1.8), col: FRETS[i % 5], rot: Math.random() * TAU, vr: rand(-14, 14) }); } }
 function rkBolt(x0, y0, x1, y1, life, rgb) {   // chispazo eléctrico (forma fija al crearlo)
-  const pts = [[x0, y0]], n = 7; for (let i = 1; i < n; i++) { const f = i / n, nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1, o = rand(-0.18, 0.18) * Math.hypot(x1 - x0, y1 - y0); pts.push([x0 + (x1 - x0) * f + nx / L * o, y0 + (y1 - y0) * f + ny / L * o]); } pts.push([x1, y1]);
+  const pts = efRayoPts(x0, y0, x1, y1, Math.random() * 90, Math.hypot(x1 - x0, y1 - y0) * 0.3, 8);
   rfx({ k: 'bolt', pts, life, rgb });
 }
 

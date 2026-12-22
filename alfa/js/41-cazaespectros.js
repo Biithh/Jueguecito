@@ -58,6 +58,8 @@ function gbCrossFx(Q, cx, cy) {
   if (on && !st.cross) { st.cross = true; rkGlow(Q.x, Q.y, 160, 0.4, GB_OR); rkRing(Q.x, Q.y, 20, 240, 0.6, 10, GB_OR, 8); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * 110, Q.y + Math.sin(a) * 110, 0.3, i % 2 ? GB_BLUE : GB_OR); } addText(Q.x, Q.y - 62, '¡NO CRUCÉIS LOS RAYOS!', '#fca5a5', 15, true, 1.2); game.shake = Math.max(game.shake, 8); }
   if (!on && st.cross) { st.cross = false; for (let i = 0; i < 6; i++) rkSmoke(Q.x + rand(-14, 14), Q.y + rand(-14, 14), 18, 0.9, 40); }
   if (!on) return;
+  const ent = Math.min(1, (4 - Q.crossT) * 3, Q.crossT * 2), low = OPT.fx === 'bajo'; efAura(g, x, y, 118, '#ff9a2e', ent * 0.8, game.t, 5);
+  for (let k = 0; k < (low ? 2 : 4); k++) { const a = game.t * (k % 2 ? -2.3 : 1.9) + k * 1.57, R = 92 + 14 * Math.sin(game.t * 5 + k), b = a + 2.3; efRelamp(g, x + Math.cos(a) * R, y + Math.sin(a) * R, x + Math.cos(b) * R, y + Math.sin(b) * R, k % 2 ? GB_BLUE : GB_OR, k * 9 + Math.floor(game.t * 18) * 0.7, ent * 0.85, 4, 46, 2); }   // los dos haces, trenzados a su alrededor mientras dura
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 20); g.drawImage(rkGlowSpr(GB_OR), x - 70, y - 70, 140, 140); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.5) { const a = Math.random() * TAU; rkBolt(Q.x + Math.cos(a) * 14, Q.y + Math.sin(a) * 14, Q.x + Math.cos(a) * rand(40, 70), Q.y + Math.sin(a) * rand(40, 70), 0.08, Math.random() < 0.5 ? GB_BLUE : GB_OR); }
 }

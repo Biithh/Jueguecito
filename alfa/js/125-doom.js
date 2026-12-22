@@ -12,15 +12,8 @@
 const DD_G = '34,197,94', DD_GL = '134,239,172', DD_W = '240,253,244', DD_ULT = 3.6, DD_UR = 300, DD_FLD = 2.5;
 
 function ddHash(n) { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); }
-// rayo en zigzag entre dos puntos (se mueve solo cada 1/30 s: no tiembla a lo loco)
-function ddBolt(g, x0, y0, x1, y1, sd, amp, w, al) {
-  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(3, Math.round(L / 14)), fr = Math.floor(game.t * 30);
-  g.beginPath(); g.moveTo(x0, y0);
-  for (let i = 1; i < n; i++) { const q = i / n, o = (ddHash(sd * 7.1 + i * 3.3 + fr * 0.71) - 0.5) * 2 * amp * Math.sin(q * Math.PI); g.lineTo(x0 + dx * q + nx * o, y0 + dy * q + ny * o); }
-  g.lineTo(x1, y1);
-  g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${DD_G})`; g.lineWidth = w * 2.6; g.stroke();
-  g.globalAlpha = al; g.strokeStyle = `rgb(${DD_W})`; g.lineWidth = w; g.stroke();
-}
+// rayo místico entre dos puntos (cambia de forma 22 veces por segundo)
+function ddBolt(g, x0, y0, x1, y1, sd, amp, w, al) { efRelamp(g, x0, y0, x1, y1, DD_G, sd * 7.1 + Math.floor(game.t * 22) * 0.71, al, w * 1.6, amp * 1.4, w > 2 ? 4 : 1); }
 
 // ---------------------------------------------------------------- ficha
 function ddRivets(x, y, rr, n, a0, a1) { for (let k = 0; k < n; k++) { const a = a0 + (a1 - a0) * k / (n - 1); hcirc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 0.9, '#d1d5db'); } }

@@ -439,9 +439,7 @@ function explosionAt(x, y, base, radius, color, quiet) {
   if (!quiet) { game.shake = Math.max(game.shake, radius > 110 ? 8 : 3); sfx('boom'); }
 }
 function jagged(x0, y0, x1, y1, n) {   // puntos de un rayo en zigzag entre dos puntos
-  const pts = [], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, px = -dy / L, py = dx / L, amp = Math.min(16, L * 0.12);
-  for (let i = 0; i <= n; i++) { const f = i / n, w = i && i < n ? rand(-amp, amp) : 0; pts.push({ x: x0 + dx * f + px * w, y: y0 + dy * f + py * w }); }
-  return pts;
+  return efRayoPts(x0, y0, x1, y1, Math.random() * 90, Math.min(38, Math.hypot(x1 - x0, y1 - y0) * 0.26), n).map(p => ({ x: p[0], y: p[1] }));
 }
 function lightningAt(x, y, base) {
   stats.bolts++;
