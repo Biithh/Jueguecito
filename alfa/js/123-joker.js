@@ -270,9 +270,7 @@ aiReg('pz', {
   ground(o, f, x, y, g) {
     if (o.k === 'pzsig') {   // sello de la maldición en el suelo
       g.save(); g.translate(x, y); g.rotate(o.rot + f * 0.6); const al = f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9;
-      g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 2;
-      g.beginPath(); g.arc(0, 0, o.R, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, o.R * 0.75, 0, TAU); g.stroke();
-      g.beginPath(); for (let i = 0; i <= 5; i++) { const a = i * TAU * 2 / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * o.R * 0.75, Math.sin(a) * o.R * 0.75); } g.stroke();
+      efSello(g, 0, 0, o.R, 0, 0.9 * al, PZ_R, Math.min(1, f * 6), o.rot * 10);
       g.restore();
     }
   },

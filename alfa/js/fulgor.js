@@ -28,7 +28,7 @@ tronador A AV AWV
 armadura K U HU
 elastico K W KW
 motosierra I N BI
-cadena J BO BV
+cadena X BO BV
 escarcha C CH CW
 hechicero OG J TG
 mercenario X E DW
@@ -171,7 +171,7 @@ zoro I N IX
 sanji B K BA
 ace B S BO
 megumi Y D YN
-nobara J I AX
+nobara K I AX
 yuta W F YO
 toji X N IK
 maki I X VE
@@ -182,7 +182,7 @@ nezuko B P BF
 todoroki C B CB
 allmight K V NK
 ichigo I Y YX
-levi J N IN
+levi X N IN
 mikasa A U AI
 saitama K E KW
 genos BU K BK
@@ -1052,6 +1052,10 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    else{g=ctx.createLinearGradient(0,0,1.75,0);g.addColorStop(0,c+'00');g.addColorStop(.28,c+'50');g.addColorStop(.7,c+'d8');g.addColorStop(1,c)}
    if(inks.size>160)inks.clear();inks.set(k,g);return g
  }
+ function palido(c){   // los colores casi blancos se quedan sin volumen: acero azulado o el mismo tono más hondo
+   if(!valid(c))return efTono(c);const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),m=min(...v),M=max(...v);if(m<150)return c;if(M-m<45)return '#8fa8dc';
+   return '#'+v.map(q=>Math.round(M-(M-q)*Math.min(3,130/(M-m))).toString(16).padStart(2,'0')).join('')
+ }
  function bulto(P){   // caja de la forma en sus unidades
    const X=P.map(q=>q[0]),Y=P.map(q=>q[1]);return [min(...X),min(...Y),max(...X),max(...Y)]
  }
@@ -1115,12 +1119,12 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
          if(drift<1)ctx.setLineDash([max(.001,drift*len),20]);
          const g=ink2(central,c),gd=dark?ink2(central,edge):g,gw=ink2(central,white);
          ctx.globalCompositeOperation='source-over';
-         const TX=closed&&!basic&&!few?lengua(paths[p],dark?'#3a2560':efTono(c),!dark,central,Math.floor(game.t*11+i*1.7+p)%3):null;
+         const TX=closed&&!basic&&!few?lengua(paths[p],dark?'#3a2560':palido(c),!dark,central,Math.floor(game.t*11+i*1.7+p)%3):null;
          if(closed&&!TX){ctx.globalAlpha=alpha*(dark?.7:.55);ctx.fillStyle=g;ctx.fill(line)}
          ctx.globalCompositeOperation='lighter';
          if(TX){   // lengua de plasma con la silueta de la técnica: respira y no tiene bordes duros
-           const [im,X,Y,Q,R]=TX,z=1+.05*sin(game.t*13+i*2);ctx.globalAlpha=alpha;if(dark)ctx.globalCompositeOperation='source-over';ctx.drawImage(im,X*z,Y*z,Q*z,R*z);
-           ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*.14;ctx.drawImage(im,X*1.12*z,Y*1.12*z,Q*1.12*z,R*1.12*z);
+           const [im,X,Y,Q,R]=TX,z=1+.05*sin(game.t*13+i*2);ctx.globalAlpha=alpha*.86;ctx.globalCompositeOperation='source-over';ctx.drawImage(im,X*z,Y*z,Q*z,R*z);   // cuerpo con su color: sumando luz se quemaba a blanco sobre suelo claro
+           ctx.globalCompositeOperation='lighter';if(!dark){ctx.globalAlpha=alpha*.3;ctx.drawImage(im,X*z,Y*z,Q*z,R*z)}ctx.globalAlpha=alpha*.12;ctx.drawImage(im,X*1.12*z,Y*1.12*z,Q*1.12*z,R*1.12*z);
            star(xx,yy,.05/w,edge,alpha*.6,angle+t*2);continue
          }
          if(!closed&&!basic){   // trazos abiertos: un cometa de luz que recorre el camino y se apaga, no un garabato quieto

@@ -2046,13 +2046,7 @@ function drawZone(z, cx, cy) {
     drawRickPortal(z, x, y);
   } else if (z.type === 'hellgate') {   // círculo infernal: anillos rojos con una estrella que gira
     const op = Math.min(1, z.t * 3, (z.life - z.t) * 2);
-    ctx.globalAlpha = 0.35 * op; ctx.fillStyle = '#450a0a'; circle(x, y, z.r); ctx.fill();
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = op;
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; circle(x, y, z.r); ctx.stroke(); ctx.lineWidth = 1.5; circle(x, y, z.r * 0.82); ctx.stroke();
-    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.beginPath();
-    for (let i = 0; i <= 5; i++) { const a = z.t * 1.2 + i * TAU * 2 / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(a) * z.r * 0.8, y + Math.sin(a) * z.r * 0.8); }
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(239,68,68,.25)'; circle(x, y, z.r * (0.3 + 0.1 * Math.sin(z.t * 8))); ctx.fill();
+    efInfierno(ctx, x, y, z.r, z.t, op, z.x + z.y);   // 150-efectos.js
   } else if (z.type === 'paint') {   // mancha de pintura irregular en el suelo
     const fa = Math.min(1, (z.life - z.t) * 1.2, z.t * 8);
     if (efPintura(ctx, x, y, z.r * 0.8, z.color || '#22d3ee', z.seed, Math.min(1, (z.life - z.t) * 1.2) * 0.94, Math.min(1, z.t * 6))) { ctx.restore(); return; }
