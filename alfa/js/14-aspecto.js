@@ -1190,6 +1190,7 @@ function drawSpearShape(x, y, rot, sc) {   // aguja blanca de Espina
 
 function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
   Fulgor.beam(ox,oy,ang,len,w,intensity,palette,P?.c?.id);
+  if (efChorro(ctx, ox, oy, ang, len, w, intensity, EF_CHORRO[palette] || '#4a9bff', taper || 0)) return;   // 150-efectos.js; lo de abajo solo mientras carga la hoja
   const ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
   const wob = 1 + 0.1 * Math.sin(game.t * 45);
   const pal = palette === 'red'
@@ -1583,9 +1584,10 @@ function drawSlash(s, cx, cy) {
     const a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease;
     const own = s.o || P, id = own ? own.c.id : '';
     // estela del barrido
+    if (!efTajo(ctx, x, y, s.range * 0.98, cur, (a1 - a0) * ease, s.flip > 0 ? 1 : -1, f, s.green ? '#4ade80' : s.style === 'saw' ? '#fb923c' : '#7cc8ff', Math.min(1, (1 - f) * 1.8))) {
     ctx.globalAlpha = (1 - f) * 0.55; ctx.lineCap = 'round';
     ctx.strokeStyle = s.green ? '#86efac' : s.style === 'saw' ? '#fdba74' : '#e0f2fe'; ctx.lineWidth = s.style === 'saw' ? 10 : 14;
-    ctx.beginPath(); if (s.flip > 0) ctx.arc(x, y, s.range * 0.78, a0, cur); else ctx.arc(x, y, s.range * 0.78, cur, a1); ctx.stroke();
+    ctx.beginPath(); if (s.flip > 0) ctx.arc(x, y, s.range * 0.78, a0, cur); else ctx.arc(x, y, s.range * 0.78, cur, a1); ctx.stroke(); }
     ctx.globalAlpha = Math.min(1, (1 - f) * 2);
     // la espada (o martillo) girando
     ctx.save(); ctx.translate(x, y); ctx.rotate(cur);
@@ -1637,6 +1639,9 @@ function drawSlash(s, cx, cy) {
     }
     ctx.restore();
   } else if (s.style === 'claw' || s.style === 'sword') {
+    const pg = Math.min(1, f * 3), z0 = s.ang - s.arc / 2, z1 = s.ang + s.arc / 2, zc = s.flip > 0 ? z0 + (z1 - z0) * pg : z1 - (z1 - z0) * pg;
+    if (s.style === 'sword' && efTajo(ctx, x, y, s.range * 0.97, zc, (z1 - z0) * pg, s.flip > 0 ? 1 : -1, f, '#9fc4e8', Math.min(1, (1 - f) * 1.8))) { ctx.restore(); return; }
+    if (s.style === 'claw') { const al = Math.min(1, (1 - f) * 1.7), u = Math.max(0, f - 0.4) * 0.7, A = s.flip > 0 ? z0 + (z1 - z0) * u : z1 - (z1 - z0) * u; for (let k = 0; k < 3; k++) efZarpa(ctx, x, y, s.range * (0.58 + k * 0.17), A + (zc - A) * 0.04 * (k - 1), zc, s.range * 0.035 * (1.3 - Math.abs(k - 1) * 0.3), '#6fc6ff', al); ctx.restore(); return; }
     ctx.globalAlpha = 1 - f;
     ctx.lineCap = 'round';
     const layers = s.style === 'sword' ? 2 : 3;
@@ -1651,14 +1656,20 @@ function drawSlash(s, cx, cy) {
     }
   } else if (s.style === 'saber') {   // espada de plasma: arco rojo brillante con el centro blanco
     const prog = Math.min(1, f * 2.6), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * prog : a1 - (a1 - a0) * prog;
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    for (const [w, col] of [[16, 'rgba(220,38,38,.35)'], [8, 'rgba(248,113,113,.8)'], [3, '#fff']]) {
+    const hecho = efTajo(ctx, x, y, s.range * 0.98, cur, (a1 - a0) * prog, s.flip > 0 ? 1 : -1, f, '#ff2f2f', Math.min(1, (1 - f) * 1.8)); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    if (!hecho) for (const [w, col] of [[16, 'rgba(220,38,38,.35)'], [8, 'rgba(248,113,113,.8)'], [3, '#fff']]) {
       ctx.globalAlpha = 1 - f; ctx.strokeStyle = col; ctx.lineWidth = w;
       ctx.beginPath(); if (s.flip > 0) ctx.arc(x, y, s.range * 0.8, a0, cur); else ctx.arc(x, y, s.range * 0.8, cur, a1); ctx.stroke();
     }
     ctx.globalAlpha = 1 - f * 0.5;
     for (const [w, col] of [[9, 'rgba(239,68,68,.6)'], [3, '#fee2e2']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x + Math.cos(cur) * 18, y + Math.sin(cur) * 18); ctx.lineTo(x + Math.cos(cur) * s.range, y + Math.sin(cur) * s.range); ctx.stroke(); }
   } else if (s.style === 'dirt') {   // zarpazo del topo: anillo de tierra y arañazos alrededor
+    if (artGet(EF_TZ)) {   // el suelo salta en pedazos: polvo, terrones que vuelan con su sombra y arañazos
+      const al = Math.min(1, (1 - f) * 1.8), sd = Math.round((s.ang + 9) * 97); efOnda(ctx, x, y, s.range * (0.4 + 0.6 * f), f * 0.8, '#b98a4e', al * 0.9, true);
+      for (let k = 0; k < 14; k++) { const a = srnd(k, sd) * TAU, u = Math.min(1, f * 1.5), r = s.range * (0.35 + 0.75 * srnd(k, sd + 1)) * (1 - (1 - u) * (1 - u)), z = Math.sin(Math.PI * u) * (14 + 18 * srnd(k, sd + 2)), P2 = EF_PIEDRA[2 + k % 4], X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r, h = 7 - z * 0.08; ctx.globalAlpha = al * 0.4; ctx.drawImage(cdSoft('0,0,0'), X + z * 0.3 - h, Y + z * 0.5 - h, h * 2, h * 2); ctx.globalAlpha = al; efTrozo(ctx, P2[0], P2[1], P2[2], X, Y, (0.22 + 0.2 * srnd(k, sd + 3)) * (1 + z * 0.012), k + f * 6 * (k % 2 ? 1 : -1)); }
+      for (let k = 0; k < 3; k++) { const a = s.ang + k * TAU / 3 + f * 1.4 * s.flip; for (const q of [0.62, 0.76, 0.9]) efZarpa(ctx, x, y, s.range * q * (0.8 + 0.2 * Math.min(1, f * 3)), a, a + 0.95, s.range * 0.026, '#e0b878', al * 0.9, '#fff6df'); }
+      ctx.restore(); return;
+    }
     ctx.globalAlpha = 1 - f;
     ctx.strokeStyle = 'rgba(161,98,7,.55)'; ctx.lineWidth = 10 * (1 - f) + 2; circle(x, y, s.range * (0.45 + f * 0.55)); ctx.stroke();
     ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
@@ -1703,6 +1714,7 @@ function drawSlash(s, cx, cy) {
     drawFist(px, py, s.ang, sz, fc);
     if (prog >= 1 && f < 0.7) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * (1.2 + f * 2), 1 - f / 0.7);
   } else if (s.style === 'cursed') {
+    { const pg = Math.min(1, f * 3), z0 = s.ang - s.arc / 2, z1 = s.ang + s.arc / 2, zc = s.flip > 0 ? z0 + (z1 - z0) * pg : z1 - (z1 - z0) * pg, al = Math.min(1, (1 - f) * 1.8); if (efTajo(ctx, x, y, s.range * 0.98, zc, (z1 - z0) * pg, s.flip > 0 ? 1 : -1, f, '#ef2438', al)) { for (const [k, w] of [[0.84, 0.04], [0.7, 0.025]]) efZarpa(ctx, x, y, s.range * k, s.flip > 0 ? z0 : z1, zc, s.range * w, '#7a0616', al, '#0c0206'); ctx.restore(); return; } }
     ctx.globalAlpha = 1 - f; ctx.lineCap = 'round';
     for (let k = 0; k < 2; k++) {
       ctx.strokeStyle = k ? '#111' : '#ef4444'; ctx.lineWidth = k ? 2 : 5;
@@ -1714,6 +1726,7 @@ function drawSlash(s, cx, cy) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, s.range);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, s.color || '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, s.range * Math.min(1, f * 3), s.ang - s.arc / 2, s.ang + s.arc / 2); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip(); for (const k of [0, 0.22, 0.44]) { const u = f * 1.5 - k; if (u > 0.02 && u < 1) efOnda(ctx, x, y, s.range * u, u * 0.8, s.color || '#ffffff', (1 - f) * 0.95, true); } ctx.restore();   // frentes de choque dentro del cono
   } else if (s.style === 'pan') {
     drawCfPan(s, x, y, f); ctx.restore(); return;   // sartén del Chef (61-chef.js)
     ctx.globalAlpha = 1 - f;
@@ -1737,11 +1750,12 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
-  Fulgor.shot(b,x,y,a);
+  Fulgor.shot(b,x,y,a); efUlt = b;
   if (AIB[b.style] && AIB[b.style].draw) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js) y de los personajes de AIX (96-ias.js)
   switch (b.style) {
     case 'note': if (P && P.c.id === 'ritmo') drawLucioShot(b, x, y); else drawNoteFx(b, x, y); break;
     case 'orb':
+      if (efProy(ctx, b, x, y, a, b.r * 1.15, b.color, 0.8)) break;
       ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r * 1.8); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
       ctx.fillStyle = '#fff'; circle(x - b.r * 0.25, y - b.r * 0.25, b.r * 0.45); ctx.fill(); break;
@@ -1770,6 +1784,7 @@ function drawBullet(b, cx, cy) {
       break;
     }
     case 'spike': {
+      if (efArma(ctx, 'erizo', x, y, b.r * 3.1, b.rot)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       ctx.fillStyle = '#d6d3d1';
       ctx.beginPath();
@@ -1782,6 +1797,7 @@ function drawBullet(b, cx, cy) {
       break;
     }
     case 'dart':
+      if (efArma(ctx, 'dardo', x, y, 32, a)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-13, -3.5); ctx.lineTo(-11, 0); ctx.lineTo(-13, 3.5); ctx.closePath(); ctx.fill();
@@ -1795,6 +1811,7 @@ function drawBullet(b, cx, cy) {
     case 'knife':
       if (P && P.c.id === 'dio') { drawDiKnife(b, x, y); break; }
       if (P && P.c.id === 'chef') { drawCfKnife(b, x, y); break; }   // cuchillos de Dio (59-dio.js)
+      if (efArma(ctx, 'cuchillo', x, y, 30, b.rot)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       ctx.fillStyle = '#3f2a14'; ctx.fillRect(-9, -2, 6, 4);
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-3, -3); ctx.lineTo(10, -0.5); ctx.lineTo(-3, 2.5); ctx.closePath(); ctx.fill();
@@ -1817,6 +1834,7 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
+      if (efProy(ctx, b, x, y, a, b.r * 1.2, b.color)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -1830,6 +1848,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x - R * 0.35, y - R * 0.4, R * 0.22, R * 0.12, -0.6, 0, TAU); ctx.fill(); ctx.restore(); break;
     }
     case 'nplasma': {
+      if (efProy(ctx, b, x, y, a, b.r * 1.15, '#8b5cf6')) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (let k = 1; k <= 4; k++) { ctx.fillStyle = `rgba(139,92,246,${0.3 - k * 0.06})`; circle(x - Math.cos(a) * k * 7, y - Math.sin(a) * k * 7, b.r * (1 - k * 0.12)); ctx.fill(); }
       const g = ctx.createRadialGradient(x, y, 1, x, y, b.r * 1.6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#c4b5fd'); g.addColorStop(0.7, 'rgba(96,165,250,.7)'); g.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = g; circle(x, y, b.r * 1.6); ctx.fill();
@@ -1843,6 +1862,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
     }
     case 'carrot': {
+      if (efArma(ctx, 'zanahoria', x, y, 30, a + Math.sin(game.t * 20 + b.x) * 0.2)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.sin(game.t * 20 + b.x) * 0.3);
       ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-8, -4.5); ctx.lineTo(-8, 4.5); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1; for (const k of [-3, 1, 5]) { ctx.beginPath(); ctx.moveTo(k, -3 + k * 0.1); ctx.lineTo(k - 2, 0); ctx.stroke(); }
@@ -1863,7 +1883,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'axe': drawAxeShape(x, y, b.rot || 0); break;
     case 'water': {   // ola cortante (agua o fuego)
-      const fire = b.color !== '#38bdf8';
+      const fire = b.color !== '#38bdf8'; if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.7, y - Math.sin(a) * b.r * 0.7, a, b.r * 1.7, fire ? '#ff7a1c' : '#2ba8f5'); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
       for (let k = 0; k < 4; k++) { ctx.strokeStyle = fire ? `rgba(251,146,60,${0.6 - k * 0.13})` : `rgba(56,189,248,${0.6 - k * 0.13})`; ctx.lineWidth = 7 - k; ctx.beginPath(); ctx.arc(-b.r - k * 8, Math.sin(game.t * 20 + k) * 2, b.r * (1.7 - k * 0.1), -1.0, 1.0); ctx.stroke(); }
       ctx.strokeStyle = fire ? '#fef3c7' : '#f0f9ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-b.r, 0, b.r * 1.7, -0.9, 0.9); ctx.stroke();
@@ -1873,6 +1893,7 @@ function drawBullet(b, cx, cy) {
     case 'snbeam': break;   // el rayo lo dibuja la calavera (103-sans.js)
     case 'rock': {   // roca de verdad: piedra irregular que gira
       if (P && (P.c.id === 'verde' || P.c.id === 'golem')) { drawHkBoulder(b, x, y); break; }   // 69-verde.js
+      if (artGet(EF_TZ)) { b._ef3 = 2; const [sx, sy, sz] = EF_PIEDRA[Math.floor((b.seed || 0) * 7 + b.r) % 2]; ctx.save(); ctx.globalAlpha = 0.4; ctx.drawImage(cdSoft('0,0,0'), x + 6 - b.r * 1.1, y + 11 - b.r * 0.9, b.r * 2.2, b.r * 1.8); ctx.restore(); efTrozo(ctx, sx, sy, sz, x, y, b.r * 1.1 / (sz === 60 ? 26 : 20), game.t * 8 + (b.seed || 0)); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 8 + (b.seed || 0)); const R = b.r;
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(4, R * 0.7, R, R * 0.4, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#78716c'; ctx.strokeStyle = '#44403c'; ctx.lineWidth = 2; ctx.beginPath();
@@ -1888,7 +1909,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'jsglass': drawJsGlass(b, x, y, a); break;   // Bala restaurada de Josuke
     case 'cbwave': drawCbWave(b, x, y, a); break;
-    case 'ibomb': { ctx.fillStyle = '#111827'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fde047'; circle(x + b.r * 0.6, y - b.r * 0.8, 2 + Math.random() * 1.5); ctx.fill(); break; }
+    case 'ibomb': { if (efArma(ctx, 'bomba', x, y, b.r * 3.5, a + game.t * 6)) break; ctx.fillStyle = '#111827'; circle(x, y, b.r); ctx.fill(); ctx.fillStyle = '#fde047'; circle(x + b.r * 0.6, y - b.r * 0.8, 2 + Math.random() * 1.5); ctx.fill(); break; }
     case 'tnail': {   // uña que gira como una bala (dorada en la rotación)
       if (P && P.c.id === 'tusk') { drawTkNail(b, x, y, a); break; }   // 90-tusk.js
       const R = b.r * (b.gold ? 1.3 : 1.6), sp = game.t * 60;
@@ -1910,6 +1931,7 @@ function drawBullet(b, cx, cy) {
     case 'hadou': {   // bola de energía (la grande, sin sumar luz para que se vea azul y no blanca)
       if (P && P.c.id === 'vegeta') { drawVgBigBang(b, x, y, a); break; }
       if (b.blEraser) { blEraserDraw(b, x, y, a); break; }   // Eraser Cannon de Broly (50-broly.js)   // Big Bang Attack (88-vegeta.js)
+      if (efProy(ctx, b, x, y, a, b.r * 1.08, b.color === '#a855f7' ? '#a855f7' : b.r > 30 ? '#2f74f5' : '#4a9bff', b.r > 30 ? 0.7 : 1)) break;
       ctx.save(); ctx.globalCompositeOperation = b.r > 30 ? 'source-over' : 'lighter';
       const dark = b.color === '#a855f7', c1 = dark ? 'rgba(168,85,247,' : 'rgba(96,165,250,';
       for (let k = 1; k <= 4; k++) { ctx.fillStyle = c1 + (0.25 - k * 0.05) + ')'; circle(x - Math.cos(a) * k * b.r * 0.7, y - Math.sin(a) * k * b.r * 0.7, b.r * (1 - k * 0.12)); ctx.fill(); }
@@ -1921,6 +1943,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'air':   // onda de aire: media luna brillante con estela
+      if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.8, y - Math.sin(a) * b.r * 0.8, a, b.r * 1.75, '#2dd4bf', 0.8, 0.95); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round';
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(45,212,191,.28)'; ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r * 2, -1.1, 1.1); ctx.arc(-b.r * 1.8, 0, b.r * 1.7, 1.0, -1.0, true); ctx.closePath(); ctx.fill();
@@ -1929,12 +1952,14 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r * 1.75, -0.9, 0.9); ctx.stroke();
       ctx.restore(); break;
     case 'cut':
+      if (artGet('fx-halo')) { const X = x - Math.cos(a) * b.r * 0.6, Y = y - Math.sin(a) * b.r * 0.6; efLuna(ctx, X, Y, a, b.r * 1.4, '#ef2438', 0.7); efZarpa(ctx, X, Y, b.r * 1.28, a - 1, a + 1, b.r * 0.12, '#12030a', 1, '#12030a'); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(239,68,68,.9)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r * 1.3, -1.1, 1.1); ctx.stroke();
       ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r * 1.3, -0.9, 0.9); ctx.stroke();
       ctx.restore(); break;
     case 'kunai':
+      if (efArma(ctx, 'kunai', x, y, 32, a)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.fillStyle = '#1f2937'; ctx.fillRect(-10, -1.5, 8, 3); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1.5; circle(-12, 0, 2.5); ctx.stroke();
       ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(-2, -3.5); ctx.lineTo(10, 0); ctx.lineTo(-2, 3.5); ctx.closePath(); ctx.fill();
@@ -1944,6 +1969,7 @@ function drawBullet(b, cx, cy) {
       if (b.mk) { drawMkMissile(b, x, y, a); break; }
       if (irOwn(b)) { drawIrMissile(b, x, y, a); break; }   // micromisil de Armadura
       if (P && P.c.id === 'forjadora') { drawGlMissile(b, x, y); break; }   // misil de luz (43-forjadora.js)
+      if (artGet('fx-armas')) { const q = efHoja('fx-halo', b.color || '#4ade80', 64, 64); if (q) { ctx.globalAlpha = 0.8; ctx.drawImage(q, x - 20, y - 20, 40, 40); ctx.globalAlpha = 1; } if (efT.size) efLlama(ctx, x - Math.cos(a) * 17, y - Math.sin(a) * 17, 11, game.t * 2 + b.x * 0.01, a); efArma(ctx, 'misil', x, y, 36, a); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = b.color || '#4ade80'; circle(-10, 0, 8); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -1951,6 +1977,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = shadeColor(b.color || '#4ade80', -0.6); ctx.lineWidth = 1.5; ctx.stroke();
       ctx.restore(); break;
     case 'firearrow':
+      if (artGet('fx-armas') && artGet('fx-fuego')) { for (let k = 2; k >= 0; k--) efLlama(ctx, x + Math.cos(a) * (12 - k * 15), y + Math.sin(a) * (12 - k * 15), 17 - k * 4, game.t * 1.6 + k * 0.4, a + k); efArma(ctx, 'flecha', x, y, 40, a); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.5; ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.ellipse(-14, 0, 26, 9, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(14, 0); ctx.stroke();
@@ -1959,13 +1986,15 @@ function drawBullet(b, cx, cy) {
     case 'hammer': drawTdHammer(b, x, y); break;   // Mjolnir (82-thor.js)
     case 'arrowp': case 'chain':
       if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
+      if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, 36, a)) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.strokeStyle = b.style === 'chain' ? '#9ca3af' : '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.fillStyle = b.style === 'chain' ? '#ef4444' : '#e5e7eb'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(3, -4.5); ctx.lineTo(3, 4.5); ctx.closePath(); ctx.fill();
-      ctx.restore();
+      ctx.restore(); }
       if (b.style === 'chain' && P) { ctx.strokeStyle = 'rgba(156,163,175,.8)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x), P.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
       break;
     case 'sphere':
+      if (efProy(ctx, b, x, y, a, b.r, '#9b7bff', 0.6)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#a78bfa'; circle(x, y, b.r * 1.3); ctx.fill();
       ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ede9fe'; ctx.lineWidth = 3;
@@ -1975,12 +2004,14 @@ function drawBullet(b, cx, cy) {
     case 'ice':
       if (P && P.c.id === 'zane') { drawZnShuriken(b, x, y); break; }   // shuriken de Zane (56-ninjago.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      if (artGet(EF_TZ)) { b._ef3 = 1; ctx.restore(); const q = efHoja('fx-halo', '#5cc8ff', 64, 64), h = b.r * 2.6; if (q) { ctx.globalAlpha = 0.7; ctx.drawImage(q, x - h, y - h, h * 2, h * 2); ctx.globalAlpha = 1; } efTrozo(ctx, 660, 320, 62, x, y, b.r * 3.1 / 52, a); break; }
       ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(b.r * 1.6, 0); ctx.lineTo(0, -b.r * 0.6); ctx.lineTo(-b.r * 1.2, 0); ctx.lineTo(0, b.r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore(); break;
     case 'rune': drawHcRune(b, x, y); break;   // runas y látigo del Hechicero (64-hechicero.js)
     case 'starwave': case 'swordbeam':
       if (b.style === 'swordbeam' && (b.o || P) && (b.o || P).c.id === 'enten') { etBeamDraw(b, x, y, a); break; }   // tajo con pez (92-enten.js)
+      if (artGet('fx-halo') && /^#[0-9a-f]{6}$/i.test(b.color)) { efLuna(ctx, x - Math.cos(a) * b.r * 0.6, y - Math.sin(a) * b.r * 0.6, a, b.r * 1.08, b.color, b.style === 'starwave' ? 1 : 0.8); if (b.style === 'starwave') { ctx.fillStyle = '#fef9c3'; for (let k = -1; k <= 1; k++) { ctx.save(); ctx.translate(x + Math.cos(a + k * 0.7) * b.r * 0.4, y + Math.sin(a + k * 0.7) * b.r * 0.4); avStar(ctx, 0, 0, 5, game.t * 6 + k); ctx.fill(); ctx.restore(); } } break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.85; ctx.strokeStyle = b.color; ctx.lineWidth = b.style === 'starwave' ? 6 : 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(-b.r * 0.6, 0, b.r, -1.1, 1.1); ctx.stroke();
@@ -1999,6 +2030,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'mech': {   // proyectil del cañón del mecha
+      if (efProy(ctx, b, x, y, a, b.r * 1.2, '#ff8a2a', 1.3)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = 'rgba(251,146,60,.6)'; ctx.lineWidth = b.r * 2; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 22, y - Math.sin(a) * 22); ctx.lineTo(x, y); ctx.stroke();

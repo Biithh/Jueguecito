@@ -1,5 +1,5 @@
 """Efectos de combate calculados en volumen (humo y fuego de verdad, vistos desde arriba): cada fotograma es un cubo de densidad y temperatura que se atraviesa con la luz del juego (arriba a la izquierda).
-python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 128) · fx-onda.webp (4×2 de 256) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 salpicaduras)
+python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 128) · fx-onda.webp (4×2 de 256) · fx-plasma (chorro), fx-bola, fx-tajo (cuerpo arriba y corazón debajo) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 salpicaduras)
 Solo numpy y Pillow; js/150-efectos.js los usa."""
 import sys, numpy as np
 from PIL import Image
@@ -60,6 +60,30 @@ def mancha(n=128):   # cuatro salpicaduras brillantes; el juego las tiñe
         for _ in range(9): an, d, q = rg.uniform(0, 6.28), rg.uniform(.42, .84), rg.uniform(.02, .09); f = np.maximum(f, q-np.hypot(X-np.cos(an)*d, Y-np.sin(an)*d)*(1+.1*a))
         al = ss(0, .035, f); h = ss(0, .16, f); gy, gx = np.gradient(h); luz_ = np.clip(.62-(gx+gy)*5, .25, 1.6); esp = ss(1.0, 1.5, luz_); c = np.clip(luz_*.75, 0, 1)+esp*.5; hoja.paste(foto(np.clip(c, 0, 1)[..., None]*np.ones(3)*al[..., None], al*.94), ((i % 2)*n, (i//2)*n))
     return hoja
+def dos(n_, m_, cuerpo, nucleo, cols):   # hoja con el cuerpo en gris (lo tiñe el juego) y, debajo, el corazón blanco
+    F = len(cuerpo); fil = (F+cols-1)//cols; hoja = Image.new('RGBA', (n_*cols, m_*fil*2))
+    for i in range(F):
+        c, a = cuerpo[i]; hoja.paste(foto(np.clip(c, 0, 1.2)[..., None]*np.ones(3)*a[..., None], a), ((i % cols)*n_, (i//cols)*m_)); b = np.clip(nucleo[i], 0, 1); hoja.paste(foto(np.ones(b.shape+(3,))*b[..., None], b), ((i % cols)*n_, (fil+i//cols)*m_))
+    return hoja
+def plasma(n=512, m=128):   # chorro de energía que casa por los lados: hebras estiradas y borde deshilachado
+    x = np.arange(n, dtype=np.float32)/n; y = np.linspace(-1, 1, m, dtype=np.float32); Y, X = np.meshgrid(y, x, indexing='ij'); z = np.zeros_like(X); a = toma(A, X, Y*.35+.3, z+.2); b = toma(B_, X*2, Y*.9+.1, z+.6); c = toma(B_, X, Y*1.7+.45, z+.35)
+    w = .60+.17*a+.07*b; r = np.abs(Y+.05*a)/w; al = (1-ss(.55, 1.12, r))*np.clip(.62+.5*np.exp(-(c/.32)**2)+.16*b, 0, 1); h = .55+.65*np.exp(-(c/.30)**2)+.25*(1-r); w2 = .27+.085*a+.05*b; nu = (1-ss(.5, 1.25, np.abs(Y+.09*c+.03*a)/w2))+.55*np.exp(-(c/.13)**2)*(1-ss(.5, .95, r)); return dos(n, m, [(h, al)], [nu], 1)
+def bola(n=128, F=8):   # esfera de energía que hierve; en bucle
+    g = np.linspace(-1.12, 1.12, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y); C_, N_ = [], []
+    for i in range(F):
+        t = i/F*2*np.pi; Z = np.sqrt(np.clip(1-r*r, 0, 1)); ca, sa = np.cos(t)*.07, np.sin(t)*.07; e = .24; n1 = toma(A, X*e+ca, Y*e+sa, Z*e+.2); n2 = toma(A, X*e*1.7+n1*.05-sa, Y*e*1.7+ca, Z*e*1.7+.5); R = 1+.05*n1; al = 1-ss(.80, 1.02, r/R); hilo = .55*np.exp(-(n2/.55)**2)+.9*np.exp(-(n1/.20)**2); bor = ss(.45, .95, r)*(1-ss(.93, 1.04, r/R))
+        C_.append((.42+.45*hilo+.55*bor+.18*(-X-Y), al*np.clip(.72+.3*hilo+.3*bor, 0, 1))); N_.append((np.clip(1.25-r*1.75+.25*n1, 0, 1)**1.4+hilo*.55*(1-ss(.5, .98, r))+bor*.35)*al)
+    return dos(n, n, C_, N_, 4)
+ARCOS = [40, 80, 120, 165, 215, 280, 350]
+def tajo(n=192):   # medias lunas de siete anchos (filas) y cuatro momentos (columnas); el filo está en el ángulo 0 y la cola queda atrás
+    g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y); an = np.degrees(np.arctan2(Y, X)); C_, N_ = [], []
+    for arco in ARCOS:
+        th = np.where(an > 6, an-360, an); s = 1+th/arco; q = np.clip(s, 0, 1)
+        for j in range(4):
+            u = j/4; ca, sa = np.cos(np.radians(an)), np.sin(np.radians(an)); fib = toma(B_, ca*.22+.4, sa*.22+.4, r*2.1+.1); gro = toma(A, ca*.5+.1, sa*.5+.2, r*.5); fue = .955+.008*gro; ta = .06+.56*q**.8*(1-.62*np.clip((q-.74)/.26, 0, 1)**2); d = (fue-r)/ta
+            dentro = ss(0, .05, d)*(1-ss(.25, 1.0, d+.22*fib))*ss(.0, .03, s)*(1-ss(1.0, 1.016, s)); bor = np.exp(-np.clip(d, 0, 9)*4.2); com = np.clip(1.15-ss(0, .55, u*1.25-.95*q+.45+.30*fib+.18*gro)*1.0, 0, 1) if j else 1
+            C_.append((.5+.5*bor+.3*np.exp(-(fib/.3)**2), dentro*com*np.clip(.35+.75*q+.35*bor, 0, 1)*(1-.12*j))); N_.append(dentro*com*(bor*1.1*q**.8+.5*np.exp(-(fib/.16)**2)*q**1.6*(1-ss(.3, .8, d)))*(1-.2*j))
+    return dos(n, n, C_, N_, 4)
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

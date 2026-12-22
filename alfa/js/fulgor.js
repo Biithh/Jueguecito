@@ -1417,8 +1417,9 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    }
    ctx.rotate(a);
    const l=min(100,max(18,speed*.053+r*2));
+   if(b._ef3){if(b._ef3===1)ray(0,0,PI,l*.9,r*.16,h,.6)}else{
    ray(0,0,PI,l,r*.91,c,.53);ray(0,0,PI,l*.84,r*.34,h,.88);
-   glow(0,0,r*3.9,c,.74);
+   glow(0,0,r*3.9,c,.74)}
    if(!few&&r>4)for(let j=0;j<4;j++){
      const v=frac(time*4+.26*j);
      ray(-l*v,(j%2?1:-1)*r*(.73+v),PI,9,r*.13,h,.76*(1-v))
