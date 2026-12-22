@@ -74,10 +74,7 @@ function drawPaladinGround(cx, cy) {
     for (let i = 0; i < 7; i++) {   // grietas que corren hacia delante con ramas; dentro, magma que se enfría
       const pts = []; let b = o.a + (i / 6 - 0.5) * 2.0, px = x, py = y; const L = o.R * (0.75 + srnd(o.seed, i) * 0.3) * grow;
       for (let k = 0; k <= 10; k++) { pts.push([px, py]); b += (srnd(o.seed, i * 20 + k) - 0.5) * 0.28; px += Math.cos(b) * L / 10; py += Math.sin(b) * L / 10; }
-      const seg = (w, col, ox) => { g.strokeStyle = col; for (let k = 0; k < pts.length - 1; k++) { g.lineWidth = Math.max(0.6, w * (1 - k / pts.length * 0.8)); g.beginPath(); g.moveTo(pts[k][0] + ox, pts[k][1] + ox); g.lineTo(pts[k + 1][0] + ox, pts[k + 1][1] + ox); g.stroke(); } };   // se estrecha al alejarse
-      g.globalAlpha = al * 0.4; seg(2, 'rgba(255,235,200,.7)', 3);   // borde iluminado (relieve)
-      g.globalAlpha = al * 0.9; seg(12 - (i % 3) * 2, '#0c0a09', 0);
-      if (heat > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * heat; seg(6, `rgb(${PL_FIRE})`, 0); seg(2.2, '#fde68a', 0); g.globalCompositeOperation = 'source-over'; }
+      efFisura(g, pts, 15 - (i % 3) * 3, al, i * 31, PL_FIRE, heat);
     }
     if (heat > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * heat * al; g.drawImage(rkGlowSpr(PL_FIRE), x - 70, y - 70, 140, 140); }
     g.restore();

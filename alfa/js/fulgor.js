@@ -531,12 +531,14 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        ctx.restore()
      }break;
    case 'H':
-     for(let i=0;i<12;i++){
-       b=T*i/12+theta*.19;l=v*.8;at(l*cos(b),l*sin(b),b);
-       w=l*.244;ctx.beginPath();
-       for(let u=0;u<=6;u++)ctx.lineTo(w*cos(u*T/6),w*sin(u*T/6));
-       fill(c,o*.17);pen(h,1.6,o*.94);
-       path([-w*.5,-w*.87,w*.5,-w*.87,w,0]);pen(c,4,o);ctx.restore()
+     // la onda enciende las celdas de una rejilla de vidrio al pasar y las va apagando por detrás
+     w=r*.155;l=few?3:5;
+     for(let q=-l;q<=l;q++)for(let m=max(-l,-q-l);m<=min(l,-q+l);m++){
+       x=w*1.5*1.06*q;y=w*1.732*1.06*(m+q/2);t=hypot(x,y);if(t<w*1.2)continue;
+       z=(v*1.02-t)/(r*.42);const g=(z<0?max(0,1+z*4):max(0,1-z))*(.55+.45*seed(q*7+m*13+k+40));if(g<.04)continue;
+       at(x,y,0);const u=w*(.7+.3*g);ctx.beginPath();for(let n=0;n<6;n++)ctx.lineTo(u*cos(n*T/6),u*sin(n*T/6));ctx.closePath();
+       const G=ctx.createLinearGradient(-u,-u,u,u);G.addColorStop(0,h);G.addColorStop(.45,c);G.addColorStop(1,'rgba(0,0,0,0)');
+       fill(G,o*g*.62);pen(h,2.4*g,o*g*.8);path([-u,0,-u*.5,-u*.866,u*.5,-u*.866]);pen(white,1.5*g,o*g*.75);ctx.restore()
      }break;
    case 'I':
    case 'X': // cortes sucesivos con línea blanca y sombra de tinta

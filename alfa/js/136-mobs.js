@@ -11,7 +11,7 @@ function foSprite(k, r, f, a, flash) {
   const im = artGet('mob-' + k), R = Math.max(6, Math.round(r)), key = k + '|' + R + '|' + f + a + (flash ? 1 : 0) + (im ? 'm' : ''); let c = FO_CACHE.get(key); if (c) return c;
   if (FO_CACHE.size > 900) FO_CACHE.clear();
   const S = Math.ceil(R * FO_S * 2), Z = 2, t = document.createElement('canvas'); t.width = t.height = S * Z; const q = t.getContext('2d'); q.scale(Z, Z); q.translate(S / 2, S / 2); q.scale(R, R); q.lineJoin = q.lineCap = 'round'; if (im) { const h = FO_3D[k] || 1.7, n = im.naturalWidth / 8; q.imageSmoothingQuality = 'high'; q.drawImage(im, f * n, a * n, n, n, -h, -h, h * 2, h * 2); } else FO[k](q, f / FO_N, Math.sin(f / FO_N * TAU), a);
-  if (flash) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,255,255,.88)'; q.fillRect(0, 0, S * Z, S * Z); }
+  if (flash) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,244,232,.5)'; q.fillRect(0, 0, S * Z, S * Z); q.globalCompositeOperation = 'overlay'; q.fillStyle = 'rgba(255,255,255,.35)'; q.drawImage(t, 0, 0); }
   c = document.createElement('canvas'); c.width = c.height = S * Z; const g = c.getContext('2d'); g.shadowColor = 'rgba(255,96,84,.95)'; g.shadowBlur = 11; g.drawImage(t, 0, 0); g.shadowColor = 'rgba(20,4,4,.95)'; g.shadowBlur = 4; g.drawImage(t, 0, 0); g.shadowBlur = 0; g.shadowColor = 'transparent'; g.drawImage(t, 0, 0); FO_CACHE.set(key, c); return c;
 }
 function foeDraw(e, x, y, ang) {
