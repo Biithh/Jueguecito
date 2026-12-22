@@ -11,6 +11,9 @@ function rkSpr(key, size, paint) { if (RKS[key]) return RKS[key]; const c = docu
 function rkGlowSpr(rgb) {   // destello suave de un color (para luz aditiva)
   return rkSpr('g' + rgb, 128, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, `rgba(${rgb},.85)`); gr.addColorStop(0.55, `rgba(${rgb},.25)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, S, S); });
 }
+function rkGlowBig(rgb) {   // el de los fogonazos grandes: más hueco en el centro, para que se siga viendo a quien lo lanza, y con el color en la corona
+  return rkSpr('gg' + rgb, 128, (g, S) => { const c = S / 2, w = rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.45)).join(','), q = g.createRadialGradient(c, c, 0, c, c, c); for (const [f, a, k] of [[0, 0.42, w], [0.14, 0.5, w], [0.3, 0.62, w], [0.45, 0.42, rgb], [0.7, 0.14, rgb], [1, 0, rgb]]) q.addColorStop(f, `rgba(${k},${a})`); g.fillStyle = q; g.fillRect(0, 0, S, S); });
+}
 function rkSmokeSpr() { return rkSpr('smoke', 96, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(60,52,72,.75)'); gr.addColorStop(0.6, 'rgba(40,34,52,.35)'); gr.addColorStop(1, 'rgba(30,26,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 function rkPoolSpr() { return rkSpr('pool', 256, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 const rkHex = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
@@ -32,7 +35,9 @@ function rfxTick() {
     if (o.rot !== undefined) o.rot += (o.vr || 0) * dt;
   }
 }
-const rkGlow = (x, y, r, life, rgb) => rfx({ k: 'glow', x, y, r, life, rgb });
+function rkGlow(x, y, r, life, rgb) {   // los fogonazos grandes que nacen en el mismo sitio se reparten la luz: sumados quemaban la pantalla a blanco
+  let n = 0; if (r > 60) for (const o of RFX) if (o.k === 'glow' && o.r > 60 && o.t < o.life * 0.6 && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 70) n++; return rfx({ k: 'glow', x, y, r, life, rgb, al: r > 60 ? 0.85 / (1 + n * 0.8) : 1 });
+}
 const rkHexM = new Map(), rkTono = c => { let h = rkHexM.get(c); if (!h) { h = c[0] === '#' ? c : '#' + c.split(',').slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(+v / 24) * 24)).toString(16).padStart(2, '0')).join(''); if (rkHexM.size > 300) rkHexM.clear(); h = efTono(h); rkHexM.set(c, h); } return h; };   // «r,g,b» → «#rrggbb», redondeado para compartir hojas teñidas
 const rkRing = (x, y, r0, r1, life, w, rgb, wav) => rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU });
 function rkSparks(x, y, n, sp, rgb, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = sp * rand(0.5, 1.2); rfx({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.25, 0.5), rgb, len: rand(6, 12) }); } }
@@ -98,8 +103,8 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.globalCompositeOperation = 'source-over'; continue;
     }
     if (o.k === 'glow') {
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.pow(1 - f, 1.6); const r = o.r * (0.6 + 0.4 * rkOut(f * 2));
-      g.drawImage(rkGlowSpr(o.rgb), x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.pow(1 - f, 1.6) * (o.al || 1); const r = o.r * (0.6 + 0.4 * rkOut(f * 2));
+      g.drawImage((o.r > 60 ? rkGlowBig : rkGlowSpr)(o.rgb), x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'spark') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.4 * (1 - f) + 0.6; g.lineCap = 'round';
       const L = Math.hypot(o.vx, o.vy) || 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - o.vx / L * o.len, y - o.vy / L * o.len); g.stroke(); g.globalCompositeOperation = 'source-over';
