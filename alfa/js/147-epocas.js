@@ -1,4 +1,5 @@
 'use strict';
+let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
 // =============================================================== Agencia del tiempo: nueve épocas modeladas en 3D
 // Cada época es una foto propia (`arte/agencia.py` → img/arte/era_<época>.webp) con el mismo gran reloj en el centro hecho a la manera de su tiempo.
 // Aquí van las agujas, que se aceleran cuando hay una puerta temporal abierta, y los habitantes (`arte/epocas.py` → epocas.webp). El mapa sigue siendo `agencia`; `ftNom` (146) elige la foto. Prefijo: ep
@@ -22,6 +23,7 @@
     if (roto && t % 3.1 < 0.35) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const a = srnd(k, Math.floor(t / 3.1)) * TAU, d = (t % 3.1) * 130 * (0.4 + srnd(k, 71)); g.globalAlpha = 1 - (t % 3.1) / 0.35; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(800 + Math.cos(a) * d, 800 + Math.sin(a) * d, 2, 0, TAU); g.fill(); } g.restore(); }
   };
   const motas = (g, n, sd, sp, wind, col, r, al) => ftDrift(g, n, sd, sp, wind, (x, y, i) => { g.globalAlpha = al * (0.55 + 0.45 * Math.sin(game.t * 2 + i)); g.fillStyle = typeof col === 'string' ? col : col[i % col.length]; g.beginPath(); g.arc(x, y, r * (0.6 + srnd(i, sd + 7) * 0.8), 0, TAU); g.fill(); });
+  epKit = { anda, quieto, picotea, planea, motas };
   const EP = {
     // ---------------------------------------------------------------- 0 · oficina: archivos, cápsulas por el tubo neumático y agentes con prisa
     oficina: {

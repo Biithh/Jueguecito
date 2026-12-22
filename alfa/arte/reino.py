@@ -2,7 +2,7 @@
 tuberías que se comunican y bloques sorpresa (estos dos los lleva el juego). Diseño propio.
 python reino.py salida.png [escala] [muestras] [caja] · … piezas"""
 from mapa import *
-def hf(X, Y): return (7*fnoise(X, Y, .003, 25)+2*fnoise(X, Y, .012, 26))*np.clip((shapely.distance(PISR, shapely.points(X, Y))-20)/90, 0, 1)
+def hf(X, Y): return (7*fnoise(X, Y, .003, 25)+2*fnoise(X, Y, .012, 26))*np.clip((shapely.distance(PISR, shapely.points(X, Y))-20)/90, 0, 1)*np.clip((np.hypot(X-1600, Y-500)-190)/110, 0, 1)
 mundo(3200, hf); M.sol = dict(sun=4.1, elev=49, az=-126, warm=(1, .93, .78), skyk=1.05)
 PLA = (1600, 1600); CAS = (2560, 2480); ALD = (640, 2420); LAG = (640, 640); FOR = (2600, 620); BOS = (400, 1520); MOL = (2830, 1540); JAR = (1600, 500); MET = (1600, 2330)
 CREMA = ['#f6ead0', '#ecdcbc', '#fdf4e0']; ROJ = '#e0382f'; PIED = ['#a9a294', '#918a7c', '#c0baac', '#7f796c']; HOJ = ['#2f7a34', '#4fa045', '#8fce5c']; LAD = ['#c8703a', '#b85f2e', '#d68248', '#a9552a']
@@ -175,8 +175,15 @@ def meta():   # gradas del circuito, boxes y podio
             for q in range(11): B(cloth()).add(tr(tr(cbox(21, 62, 3, 1), tilt=('X', -.16)), -105+q*21, 42, 96), '#e0382f' if q % 2 else '#fff6e4')
         grupo(en, x, y, gz(x, y), r); solcaja(x, y+14, 232, 108, r)
     x, y = 1742, 2420; z = gz(x, y)
+def fuente(x, y):   # fuente de tres copas en forma de seta vuelta, con peces dorados que escupen agua y una estrella en lo alto (los chorros los pone el juego)
+    B(stone(), True).add(tr(lathe([(86, 0), (86, 14), (89, 18), (89, 25), (74, 25), (72, 20), (72, 7), (.3, 7)], 64), x, y), '#f0e2c4'); [B(gloss()).add(tr(cbox(12, 5, 9, 1), *pol(x, y, a, 86.5), 4, rot=a+math.pi/2), c) for i, a in enumerate(np.arange(28)*TAU/28) for c in [['#e0382f', '#3f8fd8', '#ffd23f', '#4fae5a'][i % 4]]]
+    B(water('fuen', '#1f8ac8', '#7fe2f4', '#f4feff', scale=5)).add(tr(prism(circle(0, 0, 73, 60), 15, 17), x, y), '#fff'); sol(x, y, 84)
+    for rr, z, c in ((46, 34, '#e0382f'), (28, 58, '#3f8fd8'), (14, 78, '#ffd23f')):
+        B(stone(), True).add(tr(cyl(rr*.3, 26, 24, 2), x, y, z-22), '#f6ead0'); B(gloss(), True).add(tr(lathe([(rr*.3, 0), (rr*.8, 4), (rr, 12), (rr*1.03, 16), (rr*.92, 16), (rr*.86, 11), (.3, 9)], 44), x, y, z), c); B(water('fuen')).add(tr(prism(circle(0, 0, rr*.89, 40), 12.4, 14), x, y, z), '#fff'); [B(gloss(), True).add(tr((ball(1, 12)[0]*np.array([rr*.09, rr*.09, 1.2]), ball(1, 12)[1]), *pol(x, y, a, rr*.97), z+15.6), '#fff8ea') for a in np.arange(12)*TAU/12]
+    st = Polygon([pol(x, y, -math.pi/2+i*math.pi/5, 11 if i % 2 == 0 else 5) for i in range(10)]).buffer(1.4); B(gold()).add(prism(st, 95, 100, 2), '#ffd23f')
+    for a in np.arange(4)*TAU/4+math.pi/4: px, py = pol(x, y, a, 62); B(gold(), True).add(tr((ball(1, 16)[0]*np.array([12, 6.4, 7]), ball(1, 16)[1]), px, py, 21, rot=a+math.pi), '#ffb63a'); B(gold()).add(tr(prism([(0, 0), (11, -8), (8, 0), (11, 8)], 0, 3, .6), *pol(px, py, a, 9), 21, rot=a), '#ff9a2a')
 def jardin():   # jardín del norte: plazoleta con reloj de flores; al sur, estanque de nenúfares y la merienda con la tarta gigante
-    x, y = JAR; ringstones(x, y, 156, 174, 38, 0, 9, CREMA, b=3, a0=math.pi/2+.24, a1=math.pi/2+TAU-.24); cobbles(circle(x, y, 154, 60), 34, 0, 6, ['#f2d8a2', '#e8c88c', '#f8e6bc', '#dcb878'], gap=3)
+    x, y = JAR; ringstones(x, y, 156, 174, 38, 0, 9, CREMA, b=3, a0=math.pi/2+.24, a1=math.pi/2+TAU-.24); cobbles(circle(x, y, 154, 60), 34, 0, 6, ['#f2d8a2', '#e8c88c', '#f8e6bc', '#dcb878'], gap=3); fuente(x, y)
     for i in range(6):
         a = i*TAU/6+math.pi/6; g = Polygon([pol(x, y, a+t, 282) for t in np.linspace(-.36, .36, 18)]+[pol(x, y, a+t, 214) for t in np.linspace(.36, -.36, 18)]).buffer(6)
         if SEN.buffer(14).intersects(g): continue
