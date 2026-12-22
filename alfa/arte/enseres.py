@@ -50,7 +50,17 @@ def cereza(): [E(x, y, 26, 26, 26, 25, '#d81c2c', gloss(), n=36) for x, y in ((-
 def huevo(): E(0, 0, 38, 34, 44, 36, '#fdf4d0', gloss(), n=44); seed(4); [E(math.cos(t)*r, math.sin(t)*r*1.2, 38+34*math.sqrt(max(0, 1-(r/36)**2)), 3.4, 3.4, 1.6, '#b8d8a0', cloth(), n=9) for t, r in ((RNG.uniform(0, 6.2), RNG.uniform(3, 27)) for _ in range(22))]
 def calabaza():
     [E(math.cos(t)*21, math.sin(t)*21, 28, 26, 19, 27, jit('#ec7a1c', .05), gloss(), rot=t) for t in np.arange(9)*TAU/9]; T([(0, 0, 50), (4, -2, 62), (14, -7, 68)], 6, '#5a7a2c', wood(), 4.6, 10); T([(6, 2, 56), (26, 12, 60), (40, 4, 54), (48, 16, 48)], 1.7, '#5a9a34', leaf(), n=7); [E(x, y, 58, 14, 11, 2.4, '#5aa83a', leaf(), rot=r) for x, y, r in ((-14, -8, .4), (10, 16, 1.4))]
-TODAS = [lambda: barricada(0), lambda: barricada(1), lambda: barricada(2), mina, tnt, yunque, lambda: grupo(bomba, 0, 0, 0, 0, .82), lambda: trampa(0), lambda: trampa(1), tripode, lambda: torreta(1), lambda: torreta(2), lambda: torreta(3), dispensador, teleport, robot]+[(lambda i=i: bloque(i)) for i in range(5)]+[artefacto, cereza, huevo, calabaza]
+def cono(x, y, r):   # altavoz: aro atornillado, membrana hundida y tapa del centro
+    B(gloss(), True).add(tr(torus(r*.93, r*.12, 40, 10), x, y, 27), '#15131a'); B(cloth(), True).add(tr(lathe([(0, 27), (r*.3, 27), (r*.42, 28), (r*.6, 27.6), (r*.74, 30.5), (r*.86, 28), (r*.9, 26)], 40), x, y, 0), '#5d556e'); E(x, y, 27, r*.34, r*.34, r*.3, '#a79fb8', gloss(), n=24)
+    for k in range(6): a = k*TAU/6+.3; E(x+math.cos(a)*r*.95, y+math.sin(a)*r*.95, 28.4, 1.5, 1.5, 1.2, '#d8d4e0', acero(), n=8)
+def mueble(w, h):   # caja forrada con ribete dorado y cantoneras de metal
+    B(cloth()).add(tr(cbox(w, h, 26, 5), 0, 0, 0), '#3b3348'); a, b = w/2-6, h/2-6
+    for s in (-1, 1): B(gloss()).add(tr(cbox(a*2+2, 2.4, 2, .8), 0, s*b, 25.6), '#e8b83a'); B(gloss()).add(tr(cbox(2.4, b*2+2, 2, .8), s*a, 0, 25.6), '#e8b83a')
+    for s in (-1, 1):
+        for q in (-1, 1): B(acero(), True).add(tr(cbox(15, 15, 5, 2.4), s*(w/2-6), q*(h/2-6), 24), '#c8ccd8'); E(s*(w/2-6), q*(h/2-6), 29.4, 2, 2, 1.4, '#8a90a0', acero(), n=10)
+def ampli(): mueble(96, 96); [cono(s*21, q*19-6, 18) for s in (-1, 1) for q in (-1, 1)]; B(gloss()).add(tr(cbox(76, 11, 4, 1), 0, 37, 25), '#e8b83a'); [B(gloss(), True).add(tr(cyl(3.2, 4, 14, 1), x, 37, 29), c) for x, c in ((-28, '#f4f4f8'), (-17, '#f4f4f8'), (-6, '#f4f4f8'), (5, '#ff4a90'), (28, '#ff3a3a'))]
+def torre_(): mueble(76, 118); [cono(s*17, q*31+2, 15) for s in (-1, 1) for q in (-1, 0, 1)]; T([(-14, -52, 27), (-14, -56, 36), (14, -56, 36), (14, -52, 27)], 2.2, '#c8ccd8', acero(), n=8)
+TODAS = [lambda: barricada(0), lambda: barricada(1), lambda: barricada(2), mina, tnt, yunque, lambda: grupo(bomba, 0, 0, 0, 0, .82), lambda: trampa(0), lambda: trampa(1), tripode, lambda: torreta(1), lambda: torreta(2), lambda: torreta(3), dispensador, teleport, robot]+[(lambda i=i: bloque(i)) for i in range(5)]+[artefacto, cereza, huevo, calabaza, ampli, torre_]
 def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
@@ -95,8 +105,42 @@ def placa():   # charco helado: placas de hielo quebradas (celdas de Voronoi) co
             q = g.centroid; d = math.hypot(q.x, q.y)/200; h = RNG.uniform(0, 4); B(hi).add(prism(list(g.exterior.coords)[:-1], 2, 9+h, 2.2), jit(mix(RNG.choice(['#3f9ad8', '#58b0e6', '#4aa4e0']), '#c8ecfc', min(1, max(0, d*1.05-.15+RNG.uniform(-.14, .14)))), .03))
     for k in range(84):
         t = k*TAU/84+RNG.uniform(-.05, .05); r = ra(t)-RNG.uniform(2, 18); l = RNG.uniform(14, 46); B(hi).add(tr(lathe([(RNG.uniform(5, 9), 0), (RNG.uniform(4, 8), l*.55), (0, l)], 6), math.cos(t)*r, math.sin(t)*r, 5, rot=t+math.pi/2+RNG.uniform(-.3, .3), tilt=('X', RNG.uniform(.6, 1.2))), jit(RNG.choice(['#c4ecff', '#8cd4f8', '#e8f8ff', '#6cbcec']), .04))
+def seda():   # telaraña de seda tensada: radios anudados al suelo, espiral que cuelga entre ellos y gotas de rocío
+    seed(47); m = mat('seda', .32, coat=.6, ao=.2); N = 13; A_ = [k*TAU/N+RNG.uniform(-.09, .09) for k in range(N)]; R_ = [RNG.uniform(218, 244) for _ in A_]; w = '#f4f8ff'
+    for a, r in zip(A_, R_): T([(math.cos(a)*q*r, math.sin(a)*q*r, 26*(1-q)**1.4+2) for q in np.linspace(0, 1, 9)], 1.9, w, m, .7, 6); [T([(math.cos(a)*r*.93, math.sin(a)*r*.93, 4), (math.cos(a+s*.05)*(r+9), math.sin(a+s*.05)*(r+9), 1)], 1.1, w, m, .5, 5) for s in (-1, 1)]; E(math.cos(a)*r*.95, math.sin(a)*r*.95, 3, 5.4, 4.2, 3.2, w, m, rot=a, n=14)
+    for j, q in enumerate(np.linspace(.09, .9, 13)):
+        for k in range(N):
+            a, b = A_[k], A_[(k+1) % N]+(TAU if k == N-1 else 0); u = q+.062*k/N; v = q+.062*(k+1)/N; p0 = np.array([math.cos(a)*u*R_[k], math.sin(a)*u*R_[k]]); p1 = np.array([math.cos(b)*v*R_[(k+1) % N], math.sin(b)*v*R_[(k+1) % N]])
+            if RNG.random() < .05: continue
+            L = [tuple((p0*(1-s)+p1*s)*(1-.13*math.sin(s*math.pi)))+(26*(1-q)**1.4+2.4-1.5*math.sin(s*math.pi),) for s in np.linspace(0, 1, 7)]; T(L, 1.15, w, m, n=5)
+            if RNG.random() < .3: c = L[RNG.randrange(2, 5)]; E(*c, 3, 3, 2.8, '#cfe8ff', gloss(), n=12)
+    E(0, 0, 28, 8, 8, 4, w, m, n=20)
+def grieta():   # suelo reventado por un golpe: cráter hundido, losas levantadas hacia fuera, cascotes y grietas que se afilan
+    from shapely.ops import voronoi_diagram
+    from shapely.geometry import MultiPoint
+    seed(53); pi = stone(); os_ = cloth(); rad = lambda a: 150*(1+.10*math.sin(a*3+1)+.08*math.sin(a*7+2)+.05*math.sin(a*13)); borde = [(math.cos(a)*rad(a), math.sin(a)*rad(a)) for a in np.linspace(0, TAU, 100)[:-1]]; base = Polygon(borde); B(os_).add(prism(borde, 0, 1.2, .4), '#17110d')
+    for k in range(17):   # grietas largas: cuñas oscuras quebradas
+        a = k*TAU/17+RNG.uniform(-.13, .13); L = RNG.uniform(190, 244); w = RNG.uniform(5, 10); P = []; y = 0
+        for s in range(9): r = 110+(L-110)*s/8; y += RNG.uniform(-7, 7); P.append((r, y, w*(1-s/8)**.8+.3))
+        q = [(math.cos(a)*r-math.sin(a)*(v+u), math.sin(a)*r+math.cos(a)*(v+u)) for r, v, u in P]+[(math.cos(a)*r-math.sin(a)*(v-u), math.sin(a)*r+math.cos(a)*(v-u)) for r, v, u in P[::-1]]
+        slab(Polygon(q).buffer(0), 0, 1, '#1d1510', os_, .3)
+    for k in range(5): f = 1-k*.17; B(os_).add(prism([(math.cos(a)*rad(a+k)*f*.86, math.sin(a)*rad(a+k)*f*.86) for a in np.linspace(0, TAU, 60)[:-1]], 1+k*.3, 1.4+k*.3, .2), mix('#2a1e16', '#5d4634', k/4))   # tierra al descubierto
+    pt = []
+    for n, r0 in ((9, 62), (13, 98), (17, 136)):
+        for k in range(n): a = (k+RNG.uniform(-.34, .34))*TAU/n+r0; r = r0+RNG.uniform(-15, 15); pt.append((math.cos(a)*r, math.sin(a)*r))
+    pt += [(math.cos(k*1.05)*28, math.sin(k*1.05)*28+RNG.uniform(-3, 3)) for k in range(6)]
+    for c in voronoi_diagram(MultiPoint(pt), envelope=base).geoms:
+        for g in polys(c.buffer(0).intersection(base)):
+            q = g.centroid; r = math.hypot(q.x, q.y); d = r/155
+            if g.area < 160 or d < .27 or RNG.random() < .10: continue
+            g = shapely.affinity.scale(g, *(RNG.uniform(.84, .97),)*2); a = math.atan2(q.y, q.x); P = list(g.convex_hull.exterior.coords)[:-1]; P = [(x-q.x, y-q.y) for x, y in P]; an = RNG.uniform(.22, .62)*(1.25-d*.45); gi = RNG.uniform(-.16, .16); col = jit(mix('#6a5c50', RNG.choice(['#a89a8c', '#8c8074', '#bcae9e', '#988a7a']), min(1, .2+d*.9)), .06); e = RNG.uniform(9, 15)
+            v, f = prism(P, -e, 0, 2.2)[:2]; v = np.array(v, float); c1, s1 = math.cos(gi), math.sin(gi); v[:, :2] = np.stack([v[:, 0]*c1-v[:, 1]*s1, v[:, 0]*s1+v[:, 1]*c1], 1); ca, sa = math.cos(a), math.sin(a); u = v[:, 0]*ca+v[:, 1]*sa; w = -v[:, 0]*sa+v[:, 1]*ca; z = v[:, 2]; u2 = u*math.cos(an)+z*math.sin(an); z2 = -u*math.sin(an)+z*math.cos(an); m = 1+.05*RNG.random()   # se levantan por dentro, como pétalos
+            B(pi).add((np.stack([q.x*m+u2*ca-w*sa, q.y*m+u2*sa+w*ca, z2-z2.min()*.55+3], 1), f), col)
+    for k in range(46): a = RNG.uniform(0, TAU); r = 48*math.sqrt(RNG.random()); s = RNG.uniform(3, 12); B(pi).add(tr(rock(s, .55, k+90), math.cos(a)*r, math.sin(a)*r, 2, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#7c6a5a', '#5f4c3c', '#94867a']), .07))
+    for k in range(70): a = RNG.uniform(0, TAU); r = RNG.uniform(120, 228)*RNG.uniform(.85, 1); s = RNG.uniform(2.5, 9)*(1.25-r/300); B(pi).add(tr(rock(s, .3, k), math.cos(a)*r, math.sin(a)*r, 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#a2968a', '#7c7066', '#5f5248']), .06))
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
+    elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
-    else: grupo({'mantel': mantel, 'placa': placa}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp
+    else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

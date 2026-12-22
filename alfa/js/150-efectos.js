@@ -133,7 +133,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -207,4 +207,14 @@ function efTornado(g, x, y, r, t, al) {   // tornado visto desde arriba: polvo q
   for (let j = 0; j < (low ? 2 : 5); j++) efTajo(g, x, y, r * (0.34 + 0.16 * j), t * (8 - j) + j * 2.1, 4.4, 1, 0.2, '#e9e2cf', al * 0.5);
   if (!low) for (let i = 0; i < 11; i++) { const a = t * (3 + 2 * srnd(i, 2961)) + i * 1.9, d = r * (0.4 + 0.55 * srnd(i, 2962)); g.globalAlpha = al; if (i % 3) efTrozo(g, 740 + (i % 5) * 62, 440, 62, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.42, a * 2); else { const q = EF_PIEDRA[i % 6]; efTrozo(g, q[0], q[1], q[2], x + Math.cos(a) * d, y + Math.sin(a) * d, 0.32, a * 2); } }
   g.globalAlpha = al * 0.55; g.drawImage(cdSoft('40,32,24'), x - r * 0.16, y - r * 0.16, r * 0.32, r * 0.32); g.restore(); return true;
+}
+
+function efGrieta(g, x, y, R, al, rot = 0, nace = 1) {   // suelo reventado: R es hasta donde llegan las grietas; las losas ocupan el 60 %
+  const im = artGet('fx-grieta'); if (!im) return false; const s = R * 1.05 * (nace < 1 ? 0.72 + 0.28 * rkBack(nace) : 1); g.save(); g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); return true;
+}
+function efPintura(g, x, y, r, col, seed, al, nace) {   // salpicón de pintura con cuerpo: dos manchas giradas, sombra en el borde y brillos húmedos
+  const W = efHoja('fx-mancha', col, 384, 384); if (!W) return false; const N = efHoja('fx-mancha', '#06121a', 384, 384), z = nace < 1 ? 0.45 + 0.55 * rkBack(nace) : 1, k = Math.floor(Math.abs(seed) * 7); g.save(); g.translate(x, y);
+  for (const [i, s0, d] of [[0, 1.5, 1], [0, 1.5, 0], [1, 1.22, 0], [2, 0.92, 0]]) { const q = (k + i) % 4, s = r * s0 * z; g.save(); if (d) g.translate(2, 4); g.rotate(seed * 3 + i * 2.1); g.globalAlpha = al * (d ? 0.35 : 1); g.drawImage(d ? N : W, (q % 2) * 192, (q >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); g.restore(); }
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.5; for (let i = 0; i < 3; i++) { const a = -2.3 + i * 0.5, d = r * (0.34 + 0.14 * srnd(k + i, 77)); g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a + 1.57); g.drawImage(cdSoft('255,255,255'), -r * 0.16, -r * 0.05, r * 0.32, r * 0.1); g.restore(); }
+  g.restore(); return true;
 }

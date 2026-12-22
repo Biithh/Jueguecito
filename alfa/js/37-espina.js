@@ -17,11 +17,16 @@ function drawSilkTrap(z, cx, cy) {
   if (endT < 0.4 && !z._esEnd) { z._esEnd = true; esFibers(z.x, z.y, 14); rkRing(z.x, z.y, R * 0.5, R * 1.1, 0.35, 3, ES_SILK, 0); }
   const weave = rkOut(Math.min(1, t / 0.5)), fade = Math.min(1, endT / 0.4), N = 9;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.18 * fade; g.drawImage(rkGlowSpr(ES_SILK), x - R, y - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  const seda = artGet('fx-seda'); if (seda) {   // tela modelada: se teje de dentro afuera, tiembla cuando alguien cae y la luz la recorre
+    const D = R * 2.12, W = Math.max(0.02, weave), q = 1 + (enemies.some(e => !e.dead && (e.x - z.x) ** 2 + (e.y - z.y) ** 2 < R * R) ? Math.sin(t * 34) * 0.006 : 0); g.save(); g.translate(x, y); g.rotate(seed); g.scale(q, q);
+    g.beginPath(); g.arc(0, 0, D * 0.53 * W, 0, TAU); g.clip(); g.globalAlpha = 0.4 * fade; g.drawImage(efHoja('fx-seda', '#0a1424', 512, 512), -D / 2 + 3, -D / 2 + 5, D, D); g.globalAlpha = fade; g.drawImage(seda, -D / 2, -D / 2, D, D); g.restore();
+    g.globalAlpha = 1; } else {
   g.strokeStyle = 'rgba(15,23,42,.55)'; g.lineWidth = 3.2; for (let i = 0; i < N; i++) { const a = i / N * TAU + 0.2; g.beginPath(); g.moveTo(x + 1.5, y + 2); g.lineTo(x + 1.5 + Math.cos(a) * R * weave, y + 2 + Math.sin(a) * R * weave); g.stroke(); }   // sombra de los hilos
   g.strokeStyle = `rgba(${ES_SILK},${0.95 * fade})`; g.lineWidth = 1.7;
   for (let i = 0; i < N; i++) { const a = i / N * TAU + 0.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * R * weave, y + Math.sin(a) * R * weave); g.stroke(); }   // radios
   for (let r = 0.25; r <= 1.0; r += 0.18) { if (r > weave) break; g.beginPath(); for (let i = 0; i <= N; i++) { const a = i / N * TAU + 0.2, rr = R * r * (0.92 + 0.08 * Math.sin(i * 3 + t * 2)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.stroke(); }   // espiral
   g.globalCompositeOperation = 'lighter'; const sh = (t * 0.8) % 1; g.globalAlpha = 0.6 * fade; g.strokeStyle = `rgb(${ES_SILK})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * sh * weave, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';   // brillo que recorre la tela
+  }
   for (let i = 0; i < N; i++) { if (t < 0.35) break; const a = i / N * TAU + 0.2, d = R * (0.4 + 0.5 * srnd(seed, i)), nx = x + Math.cos(a) * d, ny = y + Math.sin(a) * d; g.globalAlpha = 0.35 * fade; g.fillStyle = '#000'; g.beginPath(); g.ellipse(nx + 2, ny + 3, 4, 1.5, 0, 0, TAU); g.fill(); g.globalAlpha = fade; g.save(); g.translate(nx, ny); g.rotate(-Math.PI / 2 + (srnd(seed, i + 9) - 0.5) * 0.6); esNeedle(g, 1.2); g.restore(); }   // agujas clavadas
   for (const e of enemies) { if (e.dead || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > R * R) continue; const ex = e.x - cx, ey = e.y - cy; g.globalAlpha = 0.8 * fade; g.strokeStyle = `rgb(${ES_SILK})`; g.lineWidth = 1.2; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(ex, ey, e.r + 2, e.r * 0.45, k * 1.05 + t, 0, TAU); g.stroke(); } }   // enredados
   g.globalAlpha = 1;

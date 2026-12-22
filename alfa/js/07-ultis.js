@@ -83,7 +83,7 @@ function useUlt() {
     H.say('¡VENGADORES, UNIDOS!', '#93c5fd'); return;
   }
   if (id === 'golem') {
-    explosionAt(P.x, P.y, 250 * P.wDmg, 260, '#a8a29e', true); goBurst(P);   // 73-golem.js
+    explosionAt(P.x, P.y, 250 * P.wDmg, 260, '#8a6a48', true); goBurst(P);   // 73-golem.js
     zones.push({ type: 'cracks', x: P.x, y: P.y, r: 260, t: 0, life: 6, ang: Math.random() * TAU, seed: Math.random() * 100 });
     H.clones(2 + (P.moreGolems || 0), 20); for (const a of allies) if (a.clone && a.c === P.c) { a.golemita = true; a.hp = a.maxHp = 150 + P.level * 15; }
     game.shake = 25; return;

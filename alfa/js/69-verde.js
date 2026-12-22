@@ -123,7 +123,7 @@ function drawVerdeGround(cx, cy) {
   for (const o of KFX) {
     if (o.k !== 'hkcrater' && o.k !== 'hkcone' && o.k !== 'hkstep') continue;
     const f = o.t / o.life, al = Math.min(1, o.t / 0.06) * (f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1), x = o.x - cx, y = o.y - cy;
-    if (o.k === 'hkcrater') { const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
+    if (o.k === 'hkcrater') { if (artGet('fx-grieta')) { if (!zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40)) efGrieta(g, x, y, o.r * 1.1, al, o.rot, Math.min(1, o.t / 0.14)); continue; } const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
     else if (o.k === 'hkcone') { const grow = rkOut(Math.min(1, o.t / 0.35)), S = o.R * 2.1; g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.a); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, o.R * grow * 1.05, -0.85, 0.85); g.closePath(); g.clip(); g.drawImage(hkConeSpr(), -S / 2, -S / 2, S, S); g.restore(); }
     else if (o.k === 'hkstep') { g.save(); g.globalAlpha = al * 0.8; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -14, -14, 28, 28); g.restore(); }
   }

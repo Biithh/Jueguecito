@@ -33,6 +33,7 @@ function rfxTick() {
   }
 }
 const rkGlow = (x, y, r, life, rgb) => rfx({ k: 'glow', x, y, r, life, rgb });
+const rkHexM = new Map(), rkTono = c => { let h = rkHexM.get(c); if (!h) { h = c[0] === '#' ? c : '#' + c.split(',').slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(+v / 24) * 24)).toString(16).padStart(2, '0')).join(''); if (rkHexM.size > 300) rkHexM.clear(); h = efTono(h); rkHexM.set(c, h); } return h; };   // «r,g,b» → «#rrggbb», redondeado para compartir hojas teñidas
 const rkRing = (x, y, r0, r1, life, w, rgb, wav) => rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU });
 function rkSparks(x, y, n, sp, rgb, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = sp * rand(0.5, 1.2); rfx({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.25, 0.5), rgb, len: rand(6, 12) }); } }
 function rkNote(x, y, a, sp, rgb, z) { rfx({ k: 'note', x, y, z: z || 10, vz: rand(30, 70), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.15, life: rand(0.7, 1.1), rgb, rot: rand(-0.4, 0.4), vr: rand(-2, 2), two: Math.random() < 0.4, s: rand(1.15, 1.45) }); }
@@ -69,6 +70,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
     if (layer === 0) {
       if (o.k === 'ring') {
         const r = o.r0 + (o.r1 - o.r0) * rkOut(f); g.globalCompositeOperation = 'lighter';
+        if (r > 14 && typeof efOnda === 'function' && efOnda(g, x, y, r, 0.12 + f * 0.88, rkTono(o.rgb), Math.min(1, (1 - f) * (0.45 + o.w * 0.09)), true)) { g.globalCompositeOperation = 'source-over'; continue; }   // frente de energía con flecos, no un aro liso
         for (let pass = 0; pass < 2; pass++) {
           g.globalAlpha = (1 - f) * (pass ? 0.95 : 0.35); g.strokeStyle = pass ? `rgba(255,255,255,.9)` : `rgb(${o.rgb})`; g.lineWidth = (pass ? 0.35 : 1) * o.w * (1 - f * 0.6);
           g.beginPath();
@@ -240,6 +242,7 @@ function drawAmpZone(z, cx, cy) {
   const shake = dying ? rand(-2.5, 2.5) : 0, S = 35 * (1 + pump * 0.05), bx = x + z.ax + shake, by = y + z.ay - zf + shake;
   g.globalAlpha = 0.45 * (1 - zf / 300); g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(x + z.ax + 6, y + z.ay + 8, S * 1.25 * (1 - zf / 500), S * 0.8 * (1 - zf / 500), 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   g.save(); g.translate(bx, by); g.scale(sq, 2 - sq);
+  const alta = artGet('fx-altavoz'); if (alta) { const q = alta.naturalHeight, d = S * 2.72; g.drawImage(alta, 0, 0, q, q, -d / 2, -d / 2, d, d); rkConos(g, [[-21, -25], [21, -25], [-21, 13], [21, 13]], 18, d / 130, pump); } else {
   const rr = (x0, y0, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, r); else g.rect(x0, y0, w, h); };
   g.fillStyle = '#0b0910'; rr(-S - 3, -S - 3, S * 2 + 6, S * 2 + 6, 7); g.fill();
   const cab = g.createLinearGradient(-S, -S, S, S); cab.addColorStop(0, '#3a3242'); cab.addColorStop(0.5, '#221d29'); cab.addColorStop(1, '#141118'); g.fillStyle = cab; rr(-S, -S, S * 2, S * 2, 5); g.fill();
@@ -251,13 +254,19 @@ function drawAmpZone(z, cx, cy) {
     g.fillStyle = pump > 0.5 ? `rgb(${RK_PINK})` : '#5b5166'; g.beginPath(); g.arc(sx, sy, r * 0.28, 0, TAU); g.fill();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(sx - r * 0.1, sy - r * 0.12, r * 0.1, 0, TAU); g.fill();
   }
-  g.fillStyle = '#e9d5ff'; g.font = '900 8px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ROCK', 0, 0.5);
+  g.fillStyle = '#e9d5ff'; g.font = '900 8px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ROCK', 0, 0.5); }
   g.restore();
   if (pump > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = pump * 0.55 * fadeOut; g.drawImage(rkGlowSpr(RK_PINK), bx - 60, by - 60, 120, 120); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- 4) ULTI «Concierto final»: escenario, focos, láseres, pirotecnia
+function rkConos(g, P, r, k, pump, col) {   // los conos empujan aire: la tapa se enciende y sale un halo con cada golpe
+  if (pump < 0.04) return; g.save(); g.globalCompositeOperation = 'lighter';
+  for (const [i, [x, y]] of P.entries()) { const R = r * k * (0.5 + pump * 0.75); const im = col ? cdSoft(rkRgb(col(i))) : rkGlowSpr(RK_PINK); g.save(); g.globalAlpha *= Math.min(1, pump * 1.1); g.drawImage(im, x * k - R, y * k - R, R * 2, R * 2); g.restore(); }
+  g.restore();
+}
+const rkRgb = h => h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',') : h;
 function rkConcertState(Q) {   // devuelve el estado visual del concierto de un jugador (se crea al detectar que empieza)
   const on = Q.ultBuff && Q.ultBuff.id === 'concert';
   if (on && !Q._rkCon) {
@@ -298,9 +307,10 @@ function drawConcertGround(Q, cx, cy) {
     g.globalAlpha = 0.5 * k * appear; g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(sx + 8, sy + 10, 34, 46, 0, 0, TAU); g.fill();
     g.globalAlpha = k; g.strokeStyle = '#1a1520'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + sx) / 2, y + 40, sx, sy - zf + 30); g.stroke();
     g.save(); g.translate(sx, sy - zf); const sc = 1 + pump * 0.06; g.scale(sc, sc);
+    const alta = artGet('fx-altavoz'); if (alta) { const q = alta.naturalHeight, d = 104; g.drawImage(alta, q, 0, q, q, -d / 2, -d / 2, d, d); rkConos(g, [[-17, -29], [17, -29], [-17, 2], [17, 2], [-17, 33], [17, 33]], 15, d / 130, pump, i => FRETS[(beatN + i) % 5]); } else {
     g.fillStyle = '#0b0910'; g.fillRect(-30, -42, 60, 84); const cab = g.createLinearGradient(-28, -40, 28, 40); cab.addColorStop(0, '#3a3242'); cab.addColorStop(1, '#141118'); g.fillStyle = cab; g.fillRect(-27, -39, 54, 78);
     g.strokeStyle = '#b8860b'; g.lineWidth = 1.4; g.strokeRect(-25, -37, 50, 74);
-    for (let i = 0; i < 6; i++) { const ox = (i % 2 ? 12 : -12), oy = -24 + Math.floor(i / 2) * 24, r = 10 * (1 + pump * 0.18); g.fillStyle = '#17131c'; g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.fill(); g.fillStyle = pump > 0.4 ? FRETS[(beatN + i) % 5] : '#4b4356'; g.beginPath(); g.arc(ox, oy, r * 0.35, 0, TAU); g.fill(); }
+    for (let i = 0; i < 6; i++) { const ox = (i % 2 ? 12 : -12), oy = -24 + Math.floor(i / 2) * 24, r = 10 * (1 + pump * 0.18); g.fillStyle = '#17131c'; g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.fill(); g.fillStyle = pump > 0.4 ? FRETS[(beatN + i) % 5] : '#4b4356'; g.beginPath(); g.arc(ox, oy, r * 0.35, 0, TAU); g.fill(); } }
     g.restore();
     if (appear >= 1 && !st['l' + side]) { st['l' + side] = true; rkRing(wx, wy, 20, 120, 0.4, 7, RK_VIO, 0); for (let i = 0; i < 5; i++) rkSmoke(wx + rand(-30, 30), wy + rand(-30, 40), 24, 0.8, 15); }
     if (pump > 0.6 && Math.random() < 0.5) rkRing(wx, wy, 30, 70, 0.3, 3, RK_PINK, 2);

@@ -1705,6 +1705,7 @@ function drawZone(z, cx, cy) {
   if (z.type === 'evoz' && z.fx === 'gbtrap') { drawGbTrap2(z, cx, cy); return; }
   if (z.type === 'evoz' && z.fx === 'pjframe') { drawPjBig(z, cx, cy); return; }
   if (z.type === 'spikes') { drawSilkTrap(z, cx, cy); return; }
+  if (z.type === 'cracks' && artGet('fx-grieta')) { efGrieta(ctx, z.x - cx, z.y - cy, z.r * 1.08, Math.min(1, (z.life - z.t) * 1.4), z.ang || 0, Math.min(1, z.t * 7)); return; }
   if (z.type === 'tornado' && z.fx === 'sonic') { drawSonicTornado(z, cx, cy); return; }
   ctx.save();
   if (z.type === 'smoke' && (!z.o || z.o.c.id === 'sombra') && P && players.some(q => q.c.id === 'sombra')) { drawBatSmoke(z, cx, cy); return; }
@@ -2042,6 +2043,7 @@ function drawZone(z, cx, cy) {
     ctx.fillStyle = 'rgba(239,68,68,.25)'; circle(x, y, z.r * (0.3 + 0.1 * Math.sin(z.t * 8))); ctx.fill();
   } else if (z.type === 'paint') {   // mancha de pintura irregular en el suelo
     const fa = Math.min(1, (z.life - z.t) * 1.2, z.t * 8);
+    if (efPintura(ctx, x, y, z.r * 0.8, z.color || '#22d3ee', z.seed, Math.min(1, (z.life - z.t) * 1.2) * 0.94, Math.min(1, z.t * 6))) { ctx.restore(); return; }
     ctx.globalAlpha = 0.62 * fa; ctx.fillStyle = z.color || '#22d3ee';
     ctx.beginPath(); circle(x, y, z.r * 0.78); ctx.fill();
     for (let i = 0; i < 6; i++) { const aa = z.seed + i * 1.13, rr = z.r * (0.55 + 0.12 * Math.sin(z.seed * 3 + i)); circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.85, z.r * (0.22 + 0.1 * Math.cos(z.seed + i * 2))); ctx.fill(); }
