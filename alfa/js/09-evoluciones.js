@@ -917,6 +917,7 @@ function drawOmni(c, x, y, a, o) {
     ctx.restore(); return;
   }
   if (o.ultimate) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, r + 10, 'rgba(74,222,128,.25)'); ctx.restore(); }
+  if (!al && HEROES.ben10) { ctx.restore(); drawHero(BEN10_C, x, y, a, o); return; }   // el chico (133-fichas2.js)
   if (!al) {   // el chico: pelo castaño, camiseta verde y el reloj
     for (const s2 of [-1, 1]) hell(-3, s2 * r * 0.9, r * 0.48, r * 0.4, 0, '#16a34a', '#14532d', 2);
     hrect(-r * 0.2, -r * 1.1, r * 0.25, r * 2.2, '#111827');
