@@ -22,7 +22,7 @@ const H = {
     const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 650 * 650).sort(() => Math.random() - 0.5).slice(0, n);
     while (list.length < n) { const a = Math.random() * TAU, d = rand(80, 350); list.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d }); }
     const base = dmg * P.wDmg;
-    list.forEach((e, i) => { const x = e.x, y = e.y; markers.push({ x, y, t: 0, life: 0.6 + i * 0.1, r: R, color: col, coin: false }); later(0.6 + i * 0.1, () => explosionAt(x, y, base, R, col)); });
+    list.forEach((e, i) => { const x = e.x, y = e.y; markers.push({ x, y, t: 0, life: 0.6 + i * 0.1, r: R, color: col, coin: false, mat: 1 + Estallidos.mia() }); later(0.6 + i * 0.1, () => explosionAt(x, y, base, R, col)); });
   },
   bolts(n, dmg) { const l = enemies.filter(e => !e.dead).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, n); for (const e of l) lightningAt(e.x, e.y, dmg * P.wDmg / 1.5); },
   pull(p, R, st) {
@@ -854,16 +854,16 @@ function gainMask() {
 }
 // ---- Omnichico: reloj con 9 alienígenas
 const ALIENS = [
-  { id: 'llama', name: 'Llamarada', col: '#f97316', sp: 1, def: 1 },
+  { id: 'llama', name: 'Fuego', col: '#f97316', sp: 1, def: 1 },
   { id: 'diamante', name: 'Diamante', col: '#22c55e', sp: 0.95, def: 0.7 },
-  { id: 'turbo', name: 'Turbo', col: '#1e3a8a', sp: 1.9, def: 1 },
+  { id: 'turbo', name: 'XLR8', col: '#1e3a8a', sp: 1.9, def: 1 },
   { id: 'cuatro', name: 'Cuatrobrazos', col: '#dc2626', sp: 0.9, def: 0.6, sc: 1.35 },
-  { id: 'espectro', name: 'Espectro', col: '#e5e7eb', sp: 1.05, def: 0.5 },
-  { id: 'enredadera', name: 'Enredadera', col: '#65a30d', sp: 1, def: 0.9 },
-  { id: 'fiera', name: 'Fiera', col: '#ea580c', sp: 1.3, def: 0.9 },
-  { id: 'circuito', name: 'Circuito', col: '#16a34a', sp: 1, def: 1 },
-  { id: 'minusculo', name: 'Minúsculo', col: '#9ca3af', sp: 1.4, def: 1, dodge: 0.4, sc: 0.6 },
-  { id: 'chispa', name: 'Chispa', col: '#0f172a', sp: 1.1, def: 0.95 },
+  { id: 'espectro', name: 'Fantasmático', col: '#e5e7eb', sp: 1.05, def: 0.5 },
+  { id: 'enredadera', name: 'Wildvine', col: '#65a30d', sp: 1, def: 0.9 },
+  { id: 'fiera', name: 'Bestia', col: '#ea580c', sp: 1.3, def: 0.9 },
+  { id: 'circuito', name: 'Ultra T', col: '#16a34a', sp: 1, def: 1 },
+  { id: 'minusculo', name: 'Materia Gris', col: '#9ca3af', sp: 1.4, def: 1, dodge: 0.4, sc: 0.6 },
+  { id: 'chispa', name: 'Feedback', col: '#0f172a', sp: 1.1, def: 0.95 },
 ];
 function omniTransform() {
   if (P.alienX) { addText(P.x, P.y - 40, 'Alien X no se puede quitar', '#e2e8f0', 13, true, 0.8); P.abCd = 0.4; return; }

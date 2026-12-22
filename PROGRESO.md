@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Beta · Puesta en marcha de las propuestas votadas (22-12-2026)
 Votos del usuario: 108 «sí» y 7 «no» (Kai, Cole y Medusa se quedan igual; Pepinillo Rick como variante; otra C para Rigby y Mordecai; fuera Alicia).
 - [x] **Rayos y relámpagos**: cada uno con su dibujo y saliendo del sitio exacto (ojos, visor, boca abierta, palmas, hacha, varita). Manos propias por debajo del pelo. Ulti de Cíclope rehecha. Ace sin el puño de dibujo. Shrek monta a Dragona. Probado: 268 personajes y 49 variantes sin errores en alto y bajo; en línea dos parejas; rendimiento igual que antes.
-- [ ] Explosiones de cada tipo, marcas del suelo y textos
+- [x] **Explosiones, marcas del suelo y textos**: 24 clases de explosión con su suelo y su aviso (`beta/js/estallidos.js`), textos y nombres de técnicas corregidos. Probado: personajes y 49 variantes sin errores, en línea sin errores.
 - [ ] Habilidades nuevas de los personajes clásicos
 - [ ] Dioses y Reaper rehechos, Alicia fuera
 - [ ] Efectos de las 44 ultis y habilidades flojas

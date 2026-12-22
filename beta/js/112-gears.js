@@ -333,7 +333,7 @@ AIB.skculv = {   // Culverin: puño negro de haki con brazo que se curva detrás
 };
 
 // ================================================================ registro
-skBase('elastico', 'Luffy', 'El de siempre: brazos de goma, Ráfaga elástica y Puño gigante.');
+skBase('elastico', 'Luffy', 'El de siempre: brazos de goma, Gomu Gomu no Gatling y Gigant Pistol.');
 const LF_PERK_CORE = [
   { id: 'brazos', name: 'Brazos largos', max: 2, desc: '+30 % de alcance.', apply: () => { P.reachMult += 0.3; } },
   { id: 'hierro', name: 'Puño de hierro', max: 3, desc: '+30 % de daño.', apply: () => { P.wDmg += 0.3; } } ];

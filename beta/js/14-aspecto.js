@@ -2245,11 +2245,8 @@ function render() {
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
-    if (m.pillar || m.glHam || m.glHam2) continue;   // el martillo de la Forjadora lo dibuja 43-forjadora.js
-    if (m.coin || m.paintdrop || m.mechcall) {   // marca en el suelo donde caerá algo
-      ctx.globalAlpha = 0.35 + 0.4 * f; ctx.strokeStyle = m.color; ctx.lineWidth = 2.5; circle(x, y, m.r * (1.2 - f * 0.4)); ctx.stroke();
-      ctx.globalAlpha = 0.15; ctx.fillStyle = m.color; ctx.fill(); ctx.globalAlpha = 1; continue;
-    }
+    if (m.pillar || m.glHam || m.glHam2 || m.omCos || m.omBang || m.vgBoom) continue;   // el martillo de la Forjadora lo dibuja 43-forjadora.js
+    if (m.coin || m.paintdrop || m.mechcall) { Estallidos.marcador(m, x, y, f); continue; }   // marca en el suelo donde caerá algo
     if (m.mechbomb) {   // zona de la autodestrucción
       const blink = Math.floor(m.t * (4 + f * 14)) % 2;
       ctx.globalAlpha = 0.12 + 0.12 * blink; ctx.fillStyle = '#ef4444'; circle(x, y, m.r); ctx.fill();
@@ -2286,10 +2283,7 @@ function render() {
       ctx.restore(); continue;
     }
     if (m.rift) { jnDrawRift(m, x, y, f); continue; }   // grieta de Fortnite (85-jonesy.js)
-    ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(m.t * 12)); ctx.strokeStyle = m.color; ctx.lineWidth = 3;
-    circle(x, y, m.r * (1 - f * 0.3)); ctx.stroke();
-    ctx.globalAlpha = 0.12; ctx.fillStyle = m.color; ctx.fill();
-    ctx.globalAlpha = 1;
+    Estallidos.marcador(m, x, y, f);
   }
   for (const it of items) drawItem(it, cx, cy);
   const darkGarden=Escena.domain();

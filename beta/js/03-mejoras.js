@@ -109,7 +109,7 @@ const PERKS = {
   ],
   guerrero: [
     { id: 'rafaga', name: 'Ráfaga ki', max: 2, desc: 'Lanzas 1 bola de energía más.', apply: () => { P.extraProj += 1; } },
-    { id: 'onda', name: 'Onda definitiva', max: 2, desc: 'La onda de energía dura 1 s más y hace +30 % de daño.', apply: () => { P.beamExtra += 1; P.beamDmg += 0.3; } },
+    { id: 'onda', name: 'Kamehameha largo', max: 2, desc: 'El Kamehameha dura 1 s más y hace +30 % de daño.', apply: () => { P.beamExtra += 1; P.beamDmg += 0.3; } },
     { id: 'ki', name: 'Ki concentrado', max: 3, desc: '+25 % de daño de las bolas de energía.', apply: () => { P.wDmg += 0.25; } },
   ],
   prodigio: [

@@ -160,7 +160,7 @@ function useUlt() {
     sfx('jackpot');   // el estallido y el corro de llamas los dibuja 77-caballaura.js
   } else if (id === 'furia') {
     const a = P.angle;
-    for (let i = 0; i < 9; i++) { const x = P.x + Math.cos(a) * (80 + i * 70), y = P.y + Math.sin(a) * (80 + i * 70); markers.push({ x, y, t: 0, life: 0.5 + i * 0.12, r: 70, color: '#a78bfa', coin: false }); later(0.5 + i * 0.12, () => { explosionAt(x, y, 160 * P.wDmg, 110, '#a78bfa'); }); }
+    for (let i = 0; i < 9; i++) { const x = P.x + Math.cos(a) * (80 + i * 70), y = P.y + Math.sin(a) * (80 + i * 70); markers.push({ x, y, t: 0, life: 0.5 + i * 0.12, r: 70, color: '#a78bfa', coin: false, mat: 1 + Estallidos.mia() }); later(0.5 + i * 0.12, () => { explosionAt(x, y, 160 * P.wDmg, 110, '#a78bfa'); }); }
     P.flyF = Math.max(P.flyF || 0, 1.6); sfx('whistle');
   } else if (id === 'coloso') {
     P.war = 12 * (P.warLong || 1) + (synHas(P, 'superman') ? 4 : 0); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
@@ -303,7 +303,7 @@ function useUlt() {
     P.ultBuff = { id: 'dragon', t: 6 };
     P.reloading = false; P.ammo = magSize();
   } else if (id === 'mago') {
-    markers.push({ x: m.x, y: m.y, t: 0, life: 1.1, r: 260, color: '#f97316', meteor: true });
+    markers.push({ x: m.x, y: m.y, t: 0, life: 1.1, r: 260, color: '#f97316', meteor: true, mat: 1 + Estallidos.mia() });
     sfx('meteor');
     later(1.1, () => {
       explosionAt(m.x, m.y, 350, 260, '#f97316');
@@ -430,9 +430,9 @@ function useUlt() {
   }
 }
 
-function explosionAt(x, y, base, radius, color, quiet) {
+function explosionAt(x, y, base, radius, color, quiet, materia) {   // materia: número de Estallidos (sin él, la del personaje)
   radius = radius || 95;
-  rings.push({ x, y, r: 0, max: radius, t: 0, life: 0.32, color: color || '#fb923c', boom: 1 });   // la explosión la dibuja pulido.js
+  rings.push({ x, y, r: 0, max: radius, t: 0, life: 0.32, color: color || '#fb923c', boom: 1 + (materia ?? Estallidos.mia()) });   // la explosión la dibuja pulido.js
   burst(x, y, color || '#fb923c', Math.min(30, 8 + radius / 10), radius * 2.2, 3);
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (radius + e.r) * (radius + e.r)) damageEnemy(e, base);

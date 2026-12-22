@@ -51,8 +51,9 @@ const NV = (() => {
     const hit = foes(x, y, r);
     for (const e of hit) hurt(e, d, fx, x, y);
     const onda=visual('nvBlast',x,y,r,.48,c);onda.kv=KitVistas.clave();if(onda.kv)onda.a=P.angle;
-    rings.push({ x, y, r: 0, max: r, t: 0, life: 0.38, color: c });
-    if (fxOn()) { rkGlow(x, y, r * 0.9, 0.3, rgb(c)); rkRing(x, y, r * 0.2, r * 1.05, 0.42, 5, rgb(c), 0); }
+    // el estallido lo dibuja estallidos.js con la materia del personaje; con efectos en «bajo» queda la onda de siempre
+    onda.mat=1;rings.push({ x, y, r: 0, max: r, t: 0, life: 0.38, color: c, boom: 1 + Estallidos.mia() });
+    if (fxOn()) rkGlow(x, y, r * 0.9, 0.3, rgb(c));
     burst(x, y, c, Math.min(26, 8 + r / 9), r * 2.2, 3);
     if (!quiet) { game.shake = Math.max(game.shake, r > 140 ? 9 : 4); sfx(r > 140 ? 'boom' : 'hit'); }
     return hit;
@@ -416,6 +417,7 @@ const NV = (() => {
   }
   art.nvBlast=(g,z,f)=>{
     KitVistas.estallido(z,f);
+    if(z.mat&&!Pulido.quieto)return;
     const r=z.r,t=1-(1-f)**3,c=z.col;
     halo(0,0,r*(.5+t),c,.9*(1-f)**2);
     spark(0,0,r*.66,'#fff',sat(1-4*f),.25);
@@ -451,12 +453,10 @@ const NV = (() => {
   function pool(z,f){
     const g=ctx,c=z.col,t=z.t,mark=z.k==='mark',r=mark?(z.boomR||z.r):z.r;
     const charge=sat(t/(z.boomAt||z.life)),entry=sat(t/.19);
-    halo(0,0,r*1.045,c,.35,true);
-    oval(0,0,r,r,c,.1);arc(r,0,TAU,c,.5,1.4);
-    arc(r,-PI/2,-PI/2+TAU*(mark?charge:entry),mark?'#fff':c,.91,mark?2.8:2);
-    if(fxOn())for(let j=0;j<12;j++){
-      const p=(j*.618+t*.7)%1,u=j*2.4+t*.55+z.seed,d=r*(.99-.23*p);
-      oval(d*cos(u),d*sin(u),1+3*p,1.3,j%3?c:'#fff',sin(p*PI),0,u+PI/2);
+    if(fxOn()&&!Pulido.quieto)Estallidos.marca(z,r,mark?charge:entry,mark);   // el borde y el fondo, con la materia del personaje (estallidos.js)
+    else{
+      halo(0,0,r*1.045,c,.35,true);oval(0,0,r,r,c,.1);arc(r,0,TAU,c,.5,1.4);
+      arc(r,-PI/2,-PI/2+TAU*(mark?charge:entry),mark?'#fff':c,.91,mark?2.8:2);
     }
     if(signatures[z.nvId]?.pool?.(z,f,r,charge))return;
     if(mark){

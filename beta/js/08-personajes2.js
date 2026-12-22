@@ -129,7 +129,7 @@ function coinRain() {   // ulti: fichas doradas que caen y explotan
     const list = enemies.filter(e => !e.dead && onScreen(e, -10));
     const e = list.length ? list[Math.floor(Math.random() * list.length)] : null;
     const x = e ? e.x + rand(-10, 10) : P.x + rand(-VW / 2.6, VW / 2.6), y = e ? e.y + rand(-10, 10) : P.y + rand(-VH / 2.6, VH / 2.6);
-    markers.push({ x, y, t: 0, life: 0.35, r: 40, color: '#facc15', coin: true });
+    markers.push({ x, y, t: 0, life: 0.35, r: 40, color: '#facc15', coin: true, mat: 1 + Estallidos.mia() });
     later(0.35, () => { explosionAt(x, y, 60 * P.wDmg, 75, '#facc15', true); sfx('coin'); });
   });
 }
@@ -165,7 +165,7 @@ function mechSelfDestruct() {
 }
 function mechCall() {
   P.mechDrop = { t: 1, total: 1 };
-  markers.push({ x: P.x, y: P.y, t: 0, life: 1, r: 120, color: '#ec4899', mechcall: true, follow: true });
+  markers.push({ x: P.x, y: P.y, t: 0, life: 1, r: 120, color: '#ec4899', mechcall: true, follow: true, mat: 1 + Estallidos.mia() });
   cutin('¡LLAMAR AL MECHA!', '');
   sfx('meteor');
 }
@@ -293,7 +293,7 @@ function updateCharExtras(dt) {
     P.ball -= dt; P.bombT -= dt;
     if (P.bombT <= 0) {
       P.bombT = 0.4; const bx = P.x, by = P.y, pw = P.bombPow || 1;
-      markers.push({ x: bx, y: by, t: 0, life: 0.6, r: 14, color: '#f472b6', coin: false });
+      markers.push({ x: bx, y: by, t: 0, life: 0.6, r: 14, color: '#f472b6', coin: false, mat: 1 + Estallidos.mia() });
       later(0.6, () => { explosionAt(bx, by, 40 * P.wDmg * pw, 70 * (0.8 + pw * 0.2), '#f472b6', true); sfx('boom'); });
     }
     if (P.ball <= 0) { P.ball = 0; P.r = P.c.r; }
@@ -960,7 +960,7 @@ function gyroAbility() {
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { damageEnemy(e, 38 * P.wDmg); stun(e, 0.6 * (P.spinStun || 1)); }
     for (let j = 0; j < 2; j++) rings.push({ x, y, r: 0, max: R - j * 18, t: 0, life: 0.45, color: j ? '#bbf7d0' : '#4ade80' }); game.shake = Math.max(game.shake, 4); sfx('boom');
   });
-  markers.push({ x, y, t: 0, life: 0.15, r: 30, color: '#4ade80', coin: false }); sfx('throw');
+  markers.push({ x, y, t: 0, life: 0.15, r: 30, color: '#4ade80', coin: false, mat: 1 + Estallidos.mia() }); sfx('throw');
 }
 function gyroUlt() {
   bulletOut(P.x + Math.cos(P.angle) * 30, P.y + Math.sin(P.angle) * 30, P.angle, 240, 140 * P.wDmg, { life: 4, hitsLeft: 9999, r: 42, color: '#facc15', knock: 50, style: 'bbreak', slow: 3, spinHit: 1, endBoom: { r: 220, dmg: 260 } });

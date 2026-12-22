@@ -89,7 +89,7 @@ function killEnemy(e) {
     killChime(Math.min(game.streak, 14));
     if (game.streak >= 5 && game.streak % 5 === 0) { addText(e.x, e.y - e.r - 26, `×${game.streak}`, game.streak >= 20 ? '#f472b6' : game.streak >= 10 ? '#fb923c' : '#fde047', 15 + Math.min(10, game.streak / 3), true, 0.9); game.shake = Math.max(game.shake, 2); }
   }
-  if (game.mode) { if (rule('explosivos') && e.type !== 'jefe') explosionAt(e.x, e.y, 30 + game.wave * 4, 85, '#f97316', true); if (rule('vampiro')) for (const Q of players) if (!Q.dead) Q.hp = Math.min(Q.maxHp, Q.hp + 1); }
+  if (game.mode) { if (rule('explosivos') && e.type !== 'jefe') explosionAt(e.x, e.y, 30 + game.wave * 4, 85, '#f97316', true, 0); if (rule('vampiro')) for (const Q of players) if (!Q.dead) Q.hp = Math.min(Q.maxHp, Q.hp + 1); }
   const boss = e.type === 'jefe';
   // la ulti se carga eliminando enemigos
   // cada ulti cuesta más que la anterior: 45, 61, 76, 92... enemigos
@@ -129,7 +129,7 @@ function killEnemy(e) {
     if (e.golden) { stats.goldBonus = (stats.goldBonus || 0) + 5; for (let k = 0; k < 3; k++) gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: 4, pull: false }); }
     else if (e.elite) for (let k = 0; k < 3; k++) gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: e.t.xp + 1, pull: false });
     if (e.type === 'babosa') for (const s of [-1, 1]) spawnEnemy('babosita', { x: e.x + s * 12, y: e.y + rand(-8, 8) });
-    if (e.type === 'kamikaze' && !e.boomed) { e.boomed = true; explosionAt(e.x, e.y, 25, 80, '#f97316', true); }
+    if (e.type === 'kamikaze' && !e.boomed) { e.boomed = true; explosionAt(e.x, e.y, 25, 80, '#f97316', true, 0); }
     const chance = e.elite ? 0.3 : e.type === 'tanque' || e.type === 'golem' ? 0.08 : 0.012;
     if (Math.random() < chance) {
       const list = Object.entries(ITEMS).filter(([k]) => k !== 'cofre' && k !== 'comida').map(([k, v]) => ({ k, w: v.w }));

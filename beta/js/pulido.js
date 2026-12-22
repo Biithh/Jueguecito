@@ -54,9 +54,10 @@ const Pulido=(()=>{
 
  // ------------------------------------------------------------------ comienzo del fotograma
  function begin(){
+  Estallidos.nuevo();
   if(world!==game){world=game;booms=[];shards=[];puffs=[];glints=[];zaps=[];alive=new Map();mobs=new WeakMap();bodies=new WeakMap()}
   low=OPT.fx==='bajo';few=low||!!autoFew||OPT.fx!=='alto'||MOBILE;
-  for(const r of rings)if(r.boom&&!seen.has(r)){seen.add(r);boom(r.x,r.y,r.max,r.color)}
+  for(const r of rings)if(r.boom&&!seen.has(r)){seen.add(r);boom(r.x,r.y,r.max,r.color,r.boom-1)}
   if(!low)for(const b of bolts)if(!seen.has(b)){seen.add(b);const p=b.pts&&b.pts[b.pts.length-1];if(p&&!b.needle&&zaps.length<12)zaps.push({x:p.x,y:p.y,t:now(),life:.46,c:b.gold?'#ffb305':b.red||b.dark?'#ef4444':Rayos.Z[b.w]?.c||'#6db4ff',n:Rayos.Z[b.w]?.n,s:floor(p.x*3+p.y)%991})}
   if(state==='netguest'&&!low){   // el invitado no ejecuta killEnemy: ve morir a los que desaparecen con poca vida
    const live=new Set(enemies);
@@ -162,10 +163,10 @@ const Pulido=(()=>{
   if(r<.5)return;
   B.push([x,y,r],[x+cos(a)*r*.8,y+sin(a)*r*.8,r*(.55+.2*s)],[x+cos(a+2.2)*r*.75,y+sin(a+2.2)*r*.75,r*(.7-.22*s)])
  }
- function boom(x,y,R,c){
+ function boom(x,y,R,c,m){
   if(low||!(R>=22))return;
   if(booms.length>=(few?9:18)){const i=booms.findIndex(b=>now()-b.t>b.life);if(i<0)return;booms.splice(i,1)}
-  R=min(R,420);booms.push({x,y,R,c:c||'#fb923c',t:now(),life:.52+min(.4,R/520),s:floor(x*1.7+y*.9)%997})
+  R=min(R,420);booms.push({x,y,R,c:c||'#fb923c',m:m||0,t:now(),life:(m?.6:.52)+min(.4,R/520),s:floor(x*1.7+y*.9)%997})
  }
  function boomFloor(cx,cy){
   for(let i=booms.length-1;i>=0;i--){
@@ -173,6 +174,7 @@ const Pulido=(()=>{
    if(u>b.life+1.7||u<-3){booms.splice(i,1);continue}
    if(u<0)continue;
    const x=b.x-cx,y=b.y-cy;if(!inside(x,y,b.R+60))continue;
+   if(b.m){ctx.save();ctx.translate(x,y);Estallidos.suelo(b,u);ctx.restore();continue}
    stamp('burn','#0b0710',x,y,b.R*.78,.6*sat(u*14)*(1-sat((u-b.life*.6)/(1.7))),b.R*.7);
    const f=u/b.life;
    if(f<1){ctx.globalCompositeOperation='lighter';stamp('glow',ramp(b.c).mid,x,y,b.R*(1.7+.5*f),.62*(1-f)**2);ctx.globalCompositeOperation='source-over'}
@@ -198,6 +200,7 @@ const Pulido=(()=>{
   for(const b of booms){
    const u=now()-b.t,f=u/b.life;if(f<0||f>=1)continue;
    const x=b.x-cx,y=b.y-cy,R=b.R;if(!inside(x,y,R+60))continue;
+   if(b.m){ctx.save();ctx.translate(x,y);Estallidos.aire(b,u,f);ctx.restore();continue}   // cada materia con su dibujo (estallidos.js)
    // Las enormes (ultis) no son una bola gigante: son un frente de fuego con bolas pequeñas que se abre y deja ver el centro.
    const g=sat((R-120)/150),rb=R*(1-.5*g),m=ramp(b.c),n=round(min(few?7:12,round(5+R/18))*(1+(few?.2:.4)*g)),out=1-exp(-(5.2+2.6*g)*f),B=[],C=[];
    // humo blando detrás: crece, sube un poco y se disuelve
@@ -270,7 +273,7 @@ const Pulido=(()=>{
  }
  function ringsDraw(cx,cy){
   for(const r of rings){
-   const f=max(0,1-r.t/r.life),x=r.x-cx,y=r.y-cy;if(r.r<1||!inside(x,y,r.r+20))continue;
+   const f=max(0,1-r.t/r.life),x=r.x-cx,y=r.y-cy;if(r.r<1||!inside(x,y,r.r+20)||r.boom>1&&!low)continue;
    if(r.r>900){ctx.globalAlpha=f*.8;ctx.strokeStyle=r.color;ctx.lineWidth=3+7*f;ctx.beginPath();ctx.arc(x,y,r.r,0,T);ctx.stroke();continue}
    const R=r.r/.945;
    stamp('wave',r.color,x,y,R,f*.95);
@@ -427,6 +430,6 @@ const Pulido=(()=>{
   }
   ctx.globalAlpha=1
  }
- return {gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,
-  get quieto(){return low}}
+ return {gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,lobes,mix,
+  get quieto(){return low},get cuantos(){let n=0;for(const b of booms)if(now()-b.t<b.life)n++;return n}}
 })();
