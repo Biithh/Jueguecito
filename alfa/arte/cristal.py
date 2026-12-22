@@ -75,7 +75,7 @@ def laguna():
     for _ in range(70):   # nenúfares de luz
         p = Point(x+RNG.uniform(-340, 320), y+RNG.uniform(-300, 330))
         if not r.buffer(-26).contains(p) or pu.distance(p) < 30: continue
-        q = RNG.uniform(8, 17); a0 = RNG.uniform(0, 6); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(a0+t)*q, math.sin(a0+t)*q) for t in np.linspace(.3, TAU-.3, 16)], 0, 1.6, .4), p.x, p.y, -7), pick(['#3f8aa0', '#4fa890', '#5a78c0']))
+        q = RNG.uniform(8, 17); a0 = RNG.uniform(0, 6); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(a0+t)*q, math.sin(a0+t)*q) for t in np.linspace(.3, TAU-.3, 16)], 0, 1.6, .4), p.x, p.y, -7.6+.17*(_ % 9)), pick(['#3f8aa0', '#4fa890', '#5a78c0']))
         if RNG.random() < .4: flower(p.x+2, p.y, -4, 8, RNG.choice(['#ffb8ec', '#e0c8ff']), '#fff2a0'); luz(p.x, p.y, 50, '255,190,240', .3)
     lamp(x, y, 90, '#4fdcf0', 26, 40); lamp(x-150, y+180, 80, '#4fdcf0', 14, 30); luz(x, y, 380, '80,220,240', .12); [druza(x+a, y+b, R, c, 7) for a, b, R, c in [(-300, -210, 44, MOR), (300, -230, 38, CIA), (330, 60, 30, ROS), (-330, 330, 34, VER), (90, 300, 28, MOR)]]
     [B(stone(), True).add(tr(lathe([(R, -6), (R*.7, R*.6), (R*.4, R*1.5), (R*.14, R*2.6), (.3, R*3)], 12), x+a, y+b, gz(x+a, y+b)), pick(RO)) for a, b, R in [(-250, -290, 26), (-220, -320, 18), (210, -320, 24), (360, -120, 20)]]

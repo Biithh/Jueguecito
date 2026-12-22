@@ -22,10 +22,10 @@ Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` 
 
 ## Alfa · Mapas y base en 3D (22-12-2026, pedido por AdrianJM)
 Base y mapas modelados en Blender y fotografiados desde arriba (`alfa/arte/`, `alfa/img/arte/`, `js/145` a `149`; ver `CLAUDE.md`). Un agente evaluador los puntúa y se corrigen hasta que pasan.
-- **Con foto definitiva**: base, Tierra de Ooo, Sanctum, camping, ciudad, bosque, nieve, desierto, pueblo de Halloween, y las épocas oficina, prehistoria, vikinga y medieval de la Agencia. Notas del evaluador: base 9,5; Sanctum 9,0; Ooo 8,7; camping 8,5 (antes de la foto definitiva).
+- **Con foto definitiva**: base, Tierra de Ooo, Sanctum, camping, ciudad, bosque, nieve, desierto, pueblo de Halloween, cueva de cristal, y las épocas oficina, prehistoria, vikinga y medieval de la Agencia. Notas del evaluador: base 9,5; Sanctum 9,0; Ooo 8,7; camping 8,5 (antes de la foto definitiva).
 - **Jugables con foto de borrador**, a falta de la definitiva: Reino Champiñón, escuela de magia, estación espacial, carguero, Shibuya, supermercado, barco, tren, Namek, Jurásico y las otras épocas.
 - **Coliseo**: foto definitiva puesta (22-12-2026).
-- **En camino**: cristal y pantano.
+- **En camino**: pantano.
 - **Combate al mismo nivel (en curso)**: 22 enemigos y 10 jefes modelados en 3D; los 138 personajes iluminados como figuras; explosiones, plasma, humo, llamas, hielo, puños y objetos de habilidad en volumen; ultis sin garabatos. Habilidades de los 138 vistas una a una; aros lisos sustituidos por ondas de energía, grietas y cascotes con volumen, círculos mágicos encendidos y enemigo congelado en un bloque de hielo tallado. Falta repasar algunas ultis sueltas.
 - **Sin comprobar**: tarjeta gráfica y móvil de verdad; varios jugadores con las puertas de época.
 
