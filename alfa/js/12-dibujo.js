@@ -628,7 +628,7 @@ function newMapsEvents(dt) {
 }
 function drawNewMapFloor(cx, cy) {
   ctx.save(); ctx.translate(-cx, -cy);
-  if (curBiome === 'coliseo') {
+  if (curBiome === 'coliseo' && !ftOn()) {
     const C2 = COLI;
     const cheer = game.cheer > 0 ? 6 : 1.5;   // el público
     for (let ring = 0; ring < 10; ring++) { const r = C2.R + 90 + ring * 70, n = Math.floor(r / 18); for (let k = 0; k < n; k++) { const a = k * TAU / n + ring * 0.3, x = C2.x + Math.cos(a) * r, y = C2.y + Math.sin(a) * r; if (x < cx - 20 || x > cx + VW + 20 || y < cy - 20 || y > cy + VH + 20) continue; const h = Math.sin(k * 12.9898 + ring * 78.233) * 43758.5453; const fr = h - Math.floor(h); ctx.fillStyle = ['#fcd9b6', '#e0b48a', '#c68642', '#8d5524'][Math.floor(fr * 4)]; ctx.beginPath(); ctx.arc(x, y + Math.sin(game.t * cheer + k) * 2, 6, 0, TAU); ctx.fill(); ctx.fillStyle = ['#b91c1c', '#f8fafc', '#a16207', '#1e3a8a', '#065f46'][Math.floor(fr * 50) % 5]; ctx.beginPath(); ctx.arc(x - Math.cos(a) * 6, y - Math.sin(a) * 6, 6, 0, TAU); ctx.fill(); } }
@@ -660,7 +660,7 @@ function drawNewMapFloor(cx, cy) {
 }
 function drawNewMapSky(cx, cy) {
   drawMazeFog(cx, cy);
-  if (curBiome === 'sanctum' && game.ecl > 0.01) { const e = game.ecl; ctx.save(); ctx.fillStyle = `rgba(190,18,60,${0.3 * e})`; ctx.fillRect(0, 0, VW, VH); const sx = VW - 150, sy = 120; ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(sx, sy, 20, sx, sy, 130); g2.addColorStop(0, `rgba(254,202,202,${e})`); g2.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g2; circle(sx, sy, 130); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(15,5,10,${e})`; circle(sx + (1 - e) * 60, sy, 44); ctx.fill(); ctx.restore(); }
+  if (curBiome === 'sanctum' && !ftOn() && game.ecl > 0.01) { const e = game.ecl; ctx.save(); ctx.fillStyle = `rgba(190,18,60,${0.3 * e})`; ctx.fillRect(0, 0, VW, VH); const sx = VW - 150, sy = 120; ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(sx, sy, 20, sx, sy, 130); g2.addColorStop(0, `rgba(254,202,202,${e})`); g2.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g2; circle(sx, sy, 130); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(15,5,10,${e})`; circle(sx + (1 - e) * 60, sy, 44); ctx.fill(); ctx.restore(); }
   drawShipTilt(); drawNight(cx, cy);
   drawTrex(cx, cy);
   if (curBiome === 'shibuya') { const J = game.jr; if (J && J.warn <= 0) {   // el tren pasando por la vía elevada

@@ -293,3 +293,6 @@ body.dh-mob #dhCard{right:0}
 .dh-next{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);font-size:13.5px;line-height:1.5}
 
 @media (pointer:coarse){.kb{display:none}}
+
+#touchUI{transition:opacity .25s}
+body.cine #touchUI{opacity:0;pointer-events:none}

@@ -162,4 +162,5 @@ def correr(nombre, partes, extra=None, hide=()):   # python <mapa>.py salida.png
     full = [0, 0, M.W, M.H]; k = float(a[1]) if len(a) > 1 else .3; sp = int(a[2]) if len(a) > 2 else 12; box = [int(q) for q in a[3].split(',')] if len(a) > 3 else full; t = time.time(); luzsol()
     for i, f in enumerate(partes): seed(400+i); f(); print(f.__name__, round(time.time()-t), flush=True)
     if box == full: datos(nombre)
+    if os.environ.get('SOLO_DATOS'): return   # solo colisiones y luces, sin foto
     shoot(out, *box, k, sp, hide=hide)

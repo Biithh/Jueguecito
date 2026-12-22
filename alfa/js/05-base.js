@@ -259,7 +259,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y);
   cdGacha(L.gacha.x, L.gacha.y, lbNear('gacha')); cdTele(A && (A.phase === 'wait' || A.phase === 'tp'), doorFrac()); cdPedestal(L.ult.x, L.ult.y, full); cdBanco(L.perks.x, L.perks.y);
   ctx.restore(); ctx.globalAlpha = 1;
-  lab('start', -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
+  lab('start', me && L.start.y - 112 - cy < 112 && L.start.y + 170 - cy < VH - 150 ? 158 : -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
   lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
@@ -309,8 +309,8 @@ function drawLobbyHud() {
   ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8';
   ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60);
   drawLobbyGuide();
-  ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`${getCoins()} monedas`, VW - 20, 40);
-  const best = parseFloat(store('asedio_mejor') || '0'); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }
+  const best = parseFloat(store('asedio_mejor') || '0'), mon = `${getCoins()} monedas`; ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; { const w = Math.max(ctx.measureText(mon).width, best > 0 ? 142 : 0) + 28; panel(VW - w - 6, 18, w, best > 0 ? 50 : 34); }
+  ctx.fillStyle = '#facc15'; ctx.fillText(mon, VW - 20, 40); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }
   ctx.textAlign = 'left';
 }
 // ---------- subir de nivel (en el modo online, la partida espera a que los dos jugadores elijan)
