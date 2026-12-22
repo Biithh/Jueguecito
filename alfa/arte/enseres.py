@@ -51,6 +51,52 @@ def huevo(): E(0, 0, 38, 34, 44, 36, '#fdf4d0', gloss(), n=44); seed(4); [E(math
 def calabaza():
     [E(math.cos(t)*21, math.sin(t)*21, 28, 26, 19, 27, jit('#ec7a1c', .05), gloss(), rot=t) for t in np.arange(9)*TAU/9]; T([(0, 0, 50), (4, -2, 62), (14, -7, 68)], 6, '#5a7a2c', wood(), 4.6, 10); T([(6, 2, 56), (26, 12, 60), (40, 4, 54), (48, 16, 48)], 1.7, '#5a9a34', leaf(), n=7); [E(x, y, 58, 14, 11, 2.4, '#5aa83a', leaf(), rot=r) for x, y, r in ((-14, -8, .4), (10, 16, 1.4))]
 TODAS = [lambda: barricada(0), lambda: barricada(1), lambda: barricada(2), mina, tnt, yunque, lambda: grupo(bomba, 0, 0, 0, 0, .82), lambda: trampa(0), lambda: trampa(1), tripode, lambda: torreta(1), lambda: torreta(2), lambda: torreta(3), dispensador, teleport, robot]+[(lambda i=i: bloque(i)) for i in range(5)]+[artefacto, cereza, huevo, calabaza]
+def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
+    m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
+    for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
+    T([(-44, 50, 40), (0, 68, 52), (40, 56, 50), (58, 36, 40)], 17, w, m, 14, 20); [E(-4, -45+i*30, 60, 22, 17, 16, w, m, n=24) for i in range(4)]; E(-46, 50, 40, 20, 17, 17, w, m, n=24)
+def tela_onda(X, Y, R):   # altura del mantel: arrugas largas y vuelo en el borde
+    r = np.hypot(X, Y)/R; a = np.arctan2(Y, X); return 6+3.2*np.sin(X*.035+Y*.02)*np.sin(Y*.03-X*.012)+(r**6)*10*np.sin(a*13+1.2*np.sin(a*3))
+def mantel():   # mesa de picnic servida: mantel de cuadros con pliegues, platos con comida, cubiertos y copas
+    R = 236; N = 150; th = np.linspace(0, TAU, 241)[:-1]; B1 = B(cloth()); q = 30
+    def pt(x, y): return (x, y, float(tela_onda(x, y, R)))
+    P0 = []
+    for i in range(-9, 9):
+        for j in range(-9, 9):
+            c = Polygon([(i*q, j*q), (i*q+q, j*q), (i*q+q, j*q+q), (i*q, j*q+q)]).intersection(Polygon([(math.cos(t)*R*(1+.022*math.sin(t*13+1.2*math.sin(t*3))), math.sin(t)*R*(1+.022*math.sin(t*13+1.2*math.sin(t*3)))) for t in th]))
+            for g in polys(c):
+                if g.area < 2: continue
+                K = 5; V = []; F = []
+                for u in range(K):
+                    for v in range(K):
+                        s = Polygon([(i*q+u*q/K, j*q+v*q/K), (i*q+(u+1)*q/K, j*q+v*q/K), (i*q+(u+1)*q/K, j*q+(v+1)*q/K), (i*q+u*q/K, j*q+(v+1)*q/K)]).intersection(g)
+                        for h in polys(s):
+                            if h.area > .3: co = list(h.exterior.coords)[:-1]; F.append(tuple(range(len(V), len(V)+len(co)))[::1 if h.exterior.is_ccw else -1]); V += [pt(*p[:2]) for p in co]
+                if V: P0.append(((V, F), '#d8322c' if (i+j) & 1 else '#fff4ea'))
+    [B1.add(m, c) for m, c in P0]; T([pt(math.cos(t)*R*(1+.022*math.sin(t*13+1.2*math.sin(t*3))), math.sin(t)*R*(1+.022*math.sin(t*13+1.2*math.sin(t*3)))) for t in np.linspace(0, TAU, 160)], 3.2, '#fff4ea', cloth(), n=8); seed(9)
+    def plato(x, y, r, f): B(gloss(), True).add(tr(lathe([(0, 0), (r*.7, 0), (r, 5), (r*.98, 6.4), (r*.7, 2.4), (0, 2.2)], 44), x, y, 12), '#f4f6fa'); B(gloss(), True).add(tr(torus(r*.9, .9, 44, 6), x, y, 17), '#5a86c8'); grupo(f, x, y, 14, RNG.uniform(0, 6))
+    def pollo(): E(0, 0, 12, 22, 16, 13, '#c8762a', gloss()); [(E(14, s*13, 10, 12, 7, 7, '#b8641e', gloss(), rot=s*.6), T([(22, s*18, 9), (32, s*22, 9)], 2.6, '#fff0d8', cloth(), n=8), E(33, s*22.4, 9, 4, 4.6, 3.6, '#fff0d8', cloth())) for s in (-1, 1)]; [E(math.cos(t)*25, math.sin(t)*22, 4, 6, 6, 5, RNG.choice(['#e8b83a', '#e88a2a', '#5aa83a']), gloss()) for t in np.arange(9)*TAU/9+2]
+    def tarta(): cil(0, 0, 0, 20, 13, '#f0c890', cloth(), 2, 40); cil(0, 0, 12, 20.6, 4, '#ff9ac0', gloss(), 1.6, 40); [E(math.cos(t)*14, math.sin(t)*14, 18, 4.4, 4.4, 4, '#fffaf0', cloth()) for t in np.arange(8)*TAU/8]; [E(math.cos(t)*14, math.sin(t)*14, 22, 2.8, 2.8, 2.8, '#d81c2c', gloss()) for t in np.arange(8)*TAU/8]
+    def ensalada(): [E(RNG.uniform(-15, 15), RNG.uniform(-15, 15), 4+RNG.uniform(0, 6), 9, 7, 2.6, jit('#6ab83a', .12), leaf(), rot=RNG.uniform(0, 6)) for _ in range(26)]; [E(RNG.uniform(-14, 14), RNG.uniform(-14, 14), 11, 4.4, 4.4, 4, '#e8382c', gloss()) for _ in range(7)]; [E(RNG.uniform(-12, 12), RNG.uniform(-12, 12), 12, 5, 4, 1.6, '#fff4d8', cloth()) for _ in range(5)]
+    def pan(): [(E(x, y, 6, 17, 9, 8, jit('#d89a4a', .05), cloth(), rot=r), [T([(x+q*6-3, y-5, 12), (x+q*6+3, y+5, 12)], 1.1, '#f4d8a0', cloth(), n=5) for q in (-1, 0, 1)]) for x, y, r in ((-6, -9, .2), (4, 8, -.3))]
+    def sopa(): cil(0, 0, 0, 22, 8, '#e87a2a', gloss(), 1, 40); T([(math.cos(t)*t*2.2, math.sin(t)*t*2.2, 8.6) for t in np.linspace(.5, 6, 20)], 1.2, '#fff4d8', gloss(), n=6); [E(RNG.uniform(-13, 13), RNG.uniform(-13, 13), 8.6, 2.6, 1.6, .8, '#4a9a34', leaf()) for _ in range(7)]
+    plato(0, 0, 44, lambda: escala_(pollo, 1.5)); [plato(math.cos(t)*138, math.sin(t)*138, 33, f) for t, f in zip(np.arange(5)*TAU/5+.3, (tarta, ensalada, pan, sopa, tarta))]
+    for t in np.arange(5)*TAU/5+.3: [T([(math.cos(t+s*.33)*160, math.sin(t+s*.33)*160, 14), (math.cos(t+s*.33)*116, math.sin(t+s*.33)*116, 14)], 1.7, '#dfe6ee', acero(), n=8) for s in (-1, 1)]; E(math.cos(t+.33)*110, math.sin(t+.33)*110, 14, 7, 4.6, 2, '#dfe6ee', acero(), rot=t); x, y = math.cos(t+.63)*150, math.sin(t+.63)*150; B(gloss(), True).add(tr(lathe([(0, 0), (9, 1), (2, 3), (2, 14), (9, 20), (10, 30), (8.6, 30), (7.6, 21), (0, 19)], 26), x, y, 12), '#e4eef6'); cil(x, y, 36, 8.4, 1, '#a01c3a', gloss(), .3, 26)
+def escala_(f, k): grupo(f, 0, 0, 0, 0, k)
+def placa():   # charco helado: placas de hielo quebradas (celdas de Voronoi) con canto biselado, grietas nevadas y agujas de cristal en el borde
+    from shapely.ops import voronoi_diagram
+    from shapely.geometry import MultiPoint
+    seed(31); th = np.linspace(0, TAU, 90)[:-1]; ra = lambda t: 200*(1+.04*math.sin(t*5+1)+.03*math.sin(t*9+2)); hi = mat('hielo', .10, noise=.16, nscale=3, coat=1, ao=.35); nv = cloth(); base = Polygon([(math.cos(t)*ra(t), math.sin(t)*ra(t)) for t in th])
+    B(nv).add(prism(list(base.exterior.coords)[:-1], 0, 6, 3), '#d8f0fc'); pt = []
+    for k in range(120): r = 205*((k+.5)/120)**.62; a = k*2.39996; pt.append((math.cos(a)*r+RNG.uniform(-9, 9), math.sin(a)*r+RNG.uniform(-9, 9)))
+    for c in voronoi_diagram(MultiPoint(pt), envelope=base).geoms:
+        for g in polys(c.intersection(base).buffer(-1.5)):
+            if g.area < 40: continue
+            q = g.centroid; d = math.hypot(q.x, q.y)/200; h = RNG.uniform(0, 4); B(hi).add(prism(list(g.exterior.coords)[:-1], 2, 9+h, 2.2), jit(mix(RNG.choice(['#3f9ad8', '#58b0e6', '#4aa4e0']), '#c8ecfc', min(1, max(0, d*1.05-.15+RNG.uniform(-.14, .14)))), .03))
+    for k in range(84):
+        t = k*TAU/84+RNG.uniform(-.05, .05); r = ra(t)-RNG.uniform(2, 18); l = RNG.uniform(14, 46); B(hi).add(tr(lathe([(RNG.uniform(5, 9), 0), (RNG.uniform(4, 8), l*.55), (0, l)], 6), math.cos(t)*r, math.sin(t)*r, 5, rot=t+math.pi/2+RNG.uniform(-.3, .3), tilt=('X', RNG.uniform(.6, 1.2))), jit(RNG.choice(['#c4ecff', '#8cd4f8', '#e8f8ff', '#6cbcec']), .04))
 if __name__ == '__main__':
-    start(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]
-    shoot(sys.argv[1], 0, 0, 1040, 520, float(sys.argv[2]) if len(sys.argv) > 2 else 1, 24, alpha=True, expo=-.1, look='High Contrast')
+    esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
+    if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
+    elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
+    else: grupo({'mantel': mantel, 'placa': placa}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

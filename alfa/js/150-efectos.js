@@ -8,6 +8,9 @@ function efHoja(name, col, w, h) {   // copia de una hoja blanca teñida de un c
   c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, im.naturalWidth, Math.min(im.naturalHeight, im.naturalWidth * h / w), 0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, im.naturalWidth, Math.min(im.naturalHeight, im.naturalWidth * h / w), 0, 0, w, h);
   efT.set(k, c); if (efT.size > 40) efT.delete(efT.keys().next().value); return c;
 }
+const efTn = new Map(); function efTono(col) {   // el blanco puro no tiene volumen: se tiñe de acero claro para que se vean las volutas
+  let v = efTn.get(col); if (v) return v; const [r, g, b] = efRGB(col).split(',').map(Number); v = Math.min(r, g, b) > 205 ? '#9fb2e2' : col; efTn.set(col, v); if (efTn.size > 200) efTn.clear(); return v;
+}
 const efCal = new Map(); function efCalido(col) {   // ¿es un color de fuego? Entonces arde de verdad; si no, estalla en energía de su color
   let v = efCal.get(col); if (v !== undefined) return v; const g = ftTest; g.fillStyle = '#000'; g.fillStyle = col; const s = g.fillStyle; let r = 0, q = 0, b = 0; if (s[0] === '#') { r = parseInt(s.slice(1, 3), 16); q = parseInt(s.slice(3, 5), 16); b = parseInt(s.slice(5, 7), 16); } else [r, q, b] = s.match(/[\d.]+/g).map(Number);
   v = r > 170 && q > 50 && q < r * 0.86 && b < q * 0.72; efCal.set(col, v); if (efCal.size > 200) efCal.clear(); return v;
@@ -26,10 +29,10 @@ function efRings(g, cx, cy) {
 }
 function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que su onda y se apagan en humo
   for (let i = efB.length - 1; i >= 0; i--) { const E = efB[i], cal = efCalido(E.col), L = (cal ? 0.78 : 0.56) + Math.min(0.3, E.R / 900), u = (game.t - E.t0) / L; if (u >= 1 || u < 0) { efB.splice(i, 1); continue; } const x = E.x - cx, y = E.y - cy, s = E.R * 1.28; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue;
-    const im = cal ? artGet('fx-fuego') : efHoja('fx-energia', E.col, 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
+    const im = cal ? artGet('fx-fuego') : efHoja('fx-energia', efTono(E.col), 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
     const pon = (I, N, k, al, oy = 0) => { if (k > 15 || al <= 0) return; g.globalAlpha = al; g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); };
     pon(im, n, a, 1); pon(im, n, a + 1, m);   // funde un fotograma con el siguiente
-    if (!cal) { const w = artGet('fx-energia'); if (w) { const N = w.naturalWidth / 4; g.globalCompositeOperation = 'lighter'; pon(w, N, a, 0.9, N * 4); } }
+    if (!cal) { const w = artGet('fx-energia'); if (w) { const N = w.naturalWidth / 4; g.globalCompositeOperation = 'lighter'; pon(w, N, a, efTono(E.col) === E.col ? 0.75 : 0.5, N * 4); } }
     g.restore(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
@@ -73,7 +76,7 @@ function efHumareda(g, x, y, z, fade) {   // cortina de humo: bocanadas con volu
 }
 function efHielo(g, x, y, z) {   // placa de hielo que brota del golpe, destella y se resquebraja al irse
   if (!artGet(EF_TZ)) return false; const u = Math.min(1, z.t * 5), k = z.r / 118 * (0.3 + 0.7 * u * (2 - u)) * (u < 1 ? 1 : 1), fin = clamp((z.life - z.t) * 1.4, 0, 1), rot = srnd(Math.round(z.x + z.y), 2911) * TAU;
-  g.globalAlpha = 0.28 * fin; g.drawImage(cdSoft('120,210,255'), x - z.r * 1.5, y - z.r * 1.5, z.r * 3, z.r * 3); g.globalAlpha = 0.86 * fin; efTrozo(g, 130, 130, 256, x, y, k, rot); if (OPT.fx === 'bajo') return true;
+  g.globalAlpha = 0.28 * fin; g.drawImage(cdSoft('120,210,255'), x - z.r * 1.5, y - z.r * 1.5, z.r * 3, z.r * 3); g.globalAlpha = 0.86 * fin; { const im = artGet('fx-placa'); if (im) { const s = 142 * k; g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); } else efTrozo(g, 130, 130, 256, x, y, k, rot); } if (OPT.fx === 'bajo') return true;
   g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) { const f = (z.t * 0.8 + srnd(i, 2912)) % 1, a = srnd(i, 2913) * TAU, d = z.r * Math.sqrt(srnd(i, 2914)) * 0.88, s = 5 * Math.sin(Math.PI * f), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.globalAlpha = 0.85 * fin * Math.sin(Math.PI * f); g.fillRect(X - s, Y - 0.6, s * 2, 1.2); g.fillRect(X - 0.6, Y - s, 1.2, s * 2); }
   for (let i = 0; i < 5; i++) { const a = z.t * 0.2 + i * 1.26, d = z.r * 0.5; g.globalAlpha = 0.09 * fin; g.drawImage(cdSoft('200,240,255'), x + Math.cos(a) * d - z.r * 0.6, y + Math.sin(a) * d - z.r * 0.4, z.r * 1.2, z.r * 0.8); }
   return true;
@@ -121,7 +124,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -173,7 +176,7 @@ function efEnser(g, n, x, y, largo, rot = 0, sombra = 1) {   // objeto de `largo
 }
 function efBarricada(g, x1, y1, x2, y2) {   // parapeto de sacos, tablones y estacas, por tramos
   const L = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), n = Math.max(1, Math.round(L / 46)), k = L / n / 98; if (!artGet('fx-enseres')) return false;
-  if (OPT.fx !== 'bajo') { g.save(); g.globalAlpha *= 0.4; g.translate(x1, y1); g.rotate(a); g.drawImage(cdSoft('0,0,0'), 32, 0, 1, 64, 0, -16, L, 46); g.restore(); }
+  if (OPT.fx !== 'bajo') { const a0 = g.globalAlpha, q = cdSoft('0,0,0'); g.globalAlpha = a0 * 0.3; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; g.drawImage(q, x1 + (x2 - x1) * u - 38, y1 + (y2 - y1) * u - 30, 84, 80); } g.globalAlpha = a0; }
   for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; ftPiece(g, 'fx-enseres', 65 + (i * 2 + Math.round(x1)) % 3 * 130, 65, 130, 130, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, k * 1.04, a); } return true;
 }
 const efRgb = new Map(); function efRGB(c) { let v = efRgb.get(c); if (v) return v; const g = ftTest; g.fillStyle = '#ffffff'; g.fillStyle = c; const s = g.fillStyle; v = s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)).join(',') : s.match(/[\d.]+/g).slice(0, 3).join(','); efRgb.set(c, v); if (efRgb.size > 300) efRgb.clear(); return v; }

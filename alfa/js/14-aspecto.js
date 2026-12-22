@@ -879,6 +879,7 @@ function drawAvatar(c, x, y, a, o) {
     ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
     if (o.moving && o.pl && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
   }
+  if (!(o.pl && o.pl.megaMech > 0) && !(o.big && !big) && voFicha(x, y, c.r * (o.scale || 1), () => drawAvatarRaw(c, x, y, a, o))) return;   // figura con volumen (151-volumen.js)
   drawAvatarRaw(c, x, y, a, o);
   if (big && !(o.pl && (o.pl.megaMech > 0))) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
@@ -1368,6 +1369,7 @@ function drawGem(g, cx, cy) {
 }
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
 function drawFist(x, y, ang, sz, col) {
+  { const T = efHoja('fx-puno', efTono(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(2, 3, sz * 1.05, sz * 0.95, 0, 0, TAU); ctx.fill();
@@ -2161,7 +2163,7 @@ function drawBullet(b, cx, cy) {
 }
 
 function render() {
-  Fulgor.begin();
+  VO.n = 0; Fulgor.begin();
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
@@ -2742,8 +2744,9 @@ function drawPlayerOver(cx, cy) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (w.kind === 'sphere') {
       const r = 15 + f * 60;
+      if (efBola(ctx, x, y - 90 - f * 30, r, '#38bdf8', 1, game.t * 1.5)) { for (let k = 0; k < (OPT.fx === 'bajo' ? 4 : 12); k++) { const u = (game.t * 1.1 + srnd(k, 2971)) % 1, a = srnd(k, 2972) * TAU, d = r + (1 - u) * 130, s = 3 + 4 * u; ctx.globalAlpha = Math.sin(Math.PI * u); ctx.drawImage(cdSoft('170,230,255'), x + Math.cos(a) * d - s, y - 90 - f * 30 + Math.sin(a) * d - s, s * 2, s * 2); } } else {
       ctx.globalAlpha = 0.45; ctx.fillStyle = '#38bdf8'; circle(x, y - 90 - f * 30, r * 1.4); ctx.fill();
-      ctx.globalAlpha = 0.9; ctx.fillStyle = '#bae6fd'; circle(x, y - 90 - f * 30, r); ctx.fill();
+      ctx.globalAlpha = 0.9; ctx.fillStyle = '#bae6fd'; circle(x, y - 90 - f * 30, r); ctx.fill(); }
     } else if (w.kind === 'arrow') {   // flecha de fuego formándose
       ctx.globalAlpha = 0.5 + f * 0.5; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3 + f * 3;
       ctx.beginPath(); ctx.moveTo(x - Math.cos(P.angle) * 10, y - Math.sin(P.angle) * 10); ctx.lineTo(x + Math.cos(P.angle) * (14 + f * 26), y + Math.sin(P.angle) * (14 + f * 26)); ctx.stroke();
@@ -2772,9 +2775,10 @@ function drawPlayerOver(cx, cy) {
   if (P.kiCharge) {   // cargando la onda de energía
     const f = P.kiCharge.t / 3, x = P.x - cx + Math.cos(P.angle) * 22, y = P.y - cy + Math.sin(P.angle) * 22;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (efBola(ctx, x, y, 9 + f * 17, '#38bdf8', 1, game.t * 3)) { ctx.restore(); } else {
     ctx.globalAlpha = 0.5; ctx.fillStyle = '#38bdf8'; circle(x, y, 8 + f * 18); ctx.fill();
     ctx.globalAlpha = 1; ctx.fillStyle = '#e0f2fe'; circle(x, y, 4 + f * 8); ctx.fill();
-    ctx.restore();
+    ctx.restore(); }
   }
   if (P.spinCharge) {   // barra de carga de Centella
     const f = P.spinCharge.t / 6, x = P.x - cx, y = P.y - cy;
