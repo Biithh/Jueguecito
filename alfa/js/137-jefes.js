@@ -12,11 +12,44 @@ function boDraw(e, x, y) {
   if (k === 'coloso' && e.air > 0) { const a = e.air; ctx.fillStyle = `rgba(0,0,0,${0.25 + 0.25 * (1 - a)})`; ctx.beginPath(); ctx.ellipse(x, y + 10, r * (1 - a * 0.3), r * 0.5 * (1 - a * 0.3), 0, 0, TAU); ctx.fill(); y -= a * 140; sc = 1 + a * 0.35; }
   if (k === 'rey' && e.appear > 0) { const a = e.appear / 1.2; ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 4; circle(x, y, r * (1.6 - a * 0.4)); ctx.stroke(); ctx.restore(); }
   const A = r * (1.75 + 0.08 * Math.sin(t * 4)); ctx.save(); ctx.globalAlpha = (p2 ? 0.75 : 0.5) + 0.1 * Math.sin(t * 5); ctx.drawImage(cdSoft(p2 ? '239,68,68' : BO_AURA[k]), x - A, y - A, A * 2, A * 2); ctx.restore();
-  const paint = g => { g.save(); if (!BO_FIX.has(k)) g.rotate(look); g.scale(r * sc, r * sc); g.lineJoin = g.lineCap = 'round'; const w = foLW; foLW = 0.075; f(g, e, t, p2, look); foLW = w; g.restore(); };
+  const paint = g => { g.save(); if (!BO_FIX.has(k)) g.rotate(look); g.scale(r * sc, r * sc); g.lineJoin = g.lineCap = 'round'; const w = foLW; foLW = 0.075; if (!bo3D(g, k, e, t, p2, look)) f(g, e, t, p2, look); foLW = w; g.restore(); };
   if (fl) { const S = Math.ceil(r * 5.4); if (!boCv) boCv = document.createElement('canvas'); if (boCv.width !== S * 2) boCv.width = boCv.height = S * 2; const g = boCv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); g.save(); g.translate(S / 2, S / 2); paint(g); g.restore(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, S, S); ctx.drawImage(boCv, x - S / 2, y - S / 2, S, S); }
   else { ctx.save(); ctx.translate(x, y); paint(ctx); ctx.restore(); }
   if (e.dot) { ctx.globalAlpha = 0.3; ctx.strokeStyle = e.dot.color; ctx.lineWidth = 6; circle(x, y, r + 10); ctx.stroke(); ctx.globalAlpha = 1; }
   return true;
+}
+// ---------------------------------------------------------------- en 3D: hojas de arte/jefes.py (img/arte/jefe-*.webp). Mientras no llegan, vale el dibujo de siempre.
+const BO_3D = { bestia: [2.15, 1.1], ojo: [2.2, 0.42], reina: [2.35, 2.1], coloso: [1.75, 0.5], dragon: [2.85, 1.1], rey: [2.1, 0.42], glaciar: [1.9, 0.5] };   // semiancho de la celda en radios y vueltas por segundo
+function boPz(g, i, x, y, k, rot) {   // pieza suelta: celdas de 3,6 radios, ocho por fila
+  const im = artGet('jefe-piezas'); if (!im) return false; const n = im.naturalWidth / 8, h = 1.8 * k; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.drawImage(im, (i % 8) * n, (i >> 3) * n, n, n, -h, -h, h * 2, h * 2); g.restore(); return true;
+}
+function bo3D(g, k, e, t, p2, look) {
+  const D = BO_3D[k]; if (!D && !artGet('jefe-piezas')) return false;
+  if (D) {
+    const im = artGet('jefe-' + k); if (!im) return false; const n = im.naturalWidth / 12, i = Math.floor((((t * D[1] * (k === 'bestia' && e.st === 'charge' ? 2.6 : 1)) % 1) + 1) % 1 * 12), h = D[0];
+    if (k === 'rey') for (let q = 0; q < 6; q++) { const a = t * 1.5 + q * TAU / 6, x = Math.cos(a) * 1.5, y = Math.sin(a) * 1.5; boGlow(g, x, y, 0.42, p2 ? '244,63,94' : '168,85,247'); for (let j = 1; j < 6; j++) { const b = a - j * 0.12; boGlow(g, Math.cos(b) * 1.5, Math.sin(b) * (1.5 + 0.02 * Math.sin(t * 9 + j)), 0.24 - j * 0.03, p2 ? '244,120,150' : '200,150,255', 0.8 - j * 0.13); } foE(g, x, y, 0.1, 0.115, a, foG(g, x - 0.03, y - 0.03, 0.12, '#ffffff', '#f1e6ff', '#b79be0')); for (const d of [-1, 1]) foE(g, x + d * 0.04, y, 0.026, 0.036, 0, '#2a0a4a'); }   // almas en pena
+    g.drawImage(im, i * n, p2 ? n : 0, n, n, -h, -h, h * 2, h * 2);
+    if (k === 'ojo') { const fire = e.lz && e.lz.phase === 'fire'; boIris(g, 0, 0, 0.72, look, p2 || fire ? ['#ffd0a0', '#e11d2a', '#4c0510'] : ['#ff9ab0', '#d01848', '#4c0519'], p2); foE(g, -0.22, -0.3, 0.17, 0.1, -0.7, 'rgba(255,255,255,.55)'); if (e.lz) boGlow(g, Math.cos(look) * 0.34, Math.sin(look) * 0.34, fire ? 0.95 : 0.6, '255,90,110', 0.9); const bl = Math.max(0, Math.sin(t * 0.9) * 12 - 11.2); if (bl > 0 && !e.lz) { g.save(); g.beginPath(); g.arc(0, 0, 0.84, 0, TAU); g.clip(); g.rotate(look); g.fillStyle = foG(g, 0, 0, 0.9, '#d42a56', '#a8153c', '#5c0a20'); g.fillRect(-1, -1, 2, bl * 1.1); g.fillRect(-1, 1 - bl * 1.1, 2, bl * 1.1); g.restore(); } }
+    else if (k === 'bestia') { if (e.st === 'aim' || e.st === 'charge' || p2) for (const d of [-1, 1]) for (let q = 0; q < 4; q++) { const f = (t * 1.6 + q / 4) % 1; boGlow(g, 1.4 + f * 0.8, d * (0.14 + f * 0.34), 0.12 + f * 0.3, '255,240,225', 0.7 * (1 - f)); } }   // resoplidos
+    else if (k === 'dragon') { if (e.breath > 0) { boGlow(g, 1.8, 0, 0.9, '255,140,30'); boGlow(g, 1.75, 0, 0.45, '255,240,170'); } }
+    else if (k === 'coloso') boGlow(g, 0.1, 0, 1.0, p2 ? '255,90,20' : '255,170,60', 0.22 + 0.12 * Math.sin(t * 4));
+    else if (k === 'glaciar') { boGlow(g, -0.12, 0, 0.8 + 0.08 * Math.sin(t * 4), p2 ? '255,120,160' : '120,235,255', 0.6); for (let q = 0; q < 6; q++) { const a = t * 0.8 + q * TAU / 6, w = 1.62 + 0.08 * Math.sin(t * 2 + q); boGlow(g, Math.cos(a) * w, Math.sin(a) * w, 0.2, '170,235,255', 0.7); boPz(g, p2 ? 6 : 5, Math.cos(a) * w, Math.sin(a) * w, 0.55, a + Math.PI / 2 + t); } }
+    return true;
+  }
+  if (k === 'guardian') {
+    boPz(g, 0, 0, 0, 1, -t * 0.25); boPz(g, 1, 0, 0, 1, t * (p2 ? 0.9 : 0.4)); boPz(g, 2, 0, 0, 1, 0); boPz(g, p2 ? 4 : 3, 0, 0, 1, -t * 0.5); boGlow(g, 0, 0, 0.98, p2 ? '244,63,94' : '255,214,120', 0.16 + 0.08 * Math.sin(t * 3));
+    boIris(g, 0, 0, 0.5, look, p2 ? ['#ff9a80', '#dc2626', '#4a0808'] : ['#ffd08a', '#b4601c', '#3a1804'], p2); foE(g, -0.15, -0.2, 0.11, 0.07, -0.7, 'rgba(255,255,255,.6)');
+    for (let q = 0; q < 4; q++) { const a = q * TAU / 4 + t * 0.7, w = 1.62 + 0.05 * Math.sin(t * 3 + q); boGlow(g, Math.cos(a) * w, Math.sin(a) * w, 0.36, p2 ? '244,63,94' : '167,139,250', 0.9); boPz(g, p2 ? 6 : 5, Math.cos(a) * w, Math.sin(a) * w, 0.85, a + Math.PI / 2 + Math.sin(t * 2 + q) * 0.3); } return true;
+  }
+  if (k === 'torre') {
+    const col = p2 ? '232,121,249' : '129,140,248'; boPz(g, 7, 0, 0, 1, 0); for (let q = 0; q < 8; q++) { const a = q * TAU / 8 + 0.2; boGlow(g, Math.cos(a) * 0.665, Math.sin(a) * 0.665, 0.17, col, 0.5 + 0.4 * Math.sin(t * 3 + q * 2)); }
+    boPz(g, p2 ? 9 : 8, 0, 0, 1, e.spin || 0); boGlow(g, 0, 0, 0.62 + 0.05 * Math.sin(t * 8), col, 0.45); boIris(g, 0, 0, 0.26, look, p2 ? ['#ffb0f0', '#c026d3', '#3b0845'] : ['#a5b4fc', '#4338ca', '#120c4a']); foE(g, -0.08, -0.1, 0.06, 0.04, -0.7, 'rgba(255,255,255,.7)'); return true;
+  }
+  if (k === 'gusano') {
+    for (let q = 6; q >= 1; q--) { const y = Math.sin(t * 4 + q * 0.9) * 0.13 * Math.min(2, q * 0.6); boPz(g, 10 + (q & 1), -0.62 * q, y, 1 - q * 0.085, Math.cos(t * 4 + q * 0.9) * 0.1); }
+    boPz(g, 12, 0, 0, 1, 0); const b = 1 + 0.05 * Math.sin(t * 5); boPz(g, 15, 0, 0, b, t * 0.8); boPz(g, 14, 0, 0, b, -t * 0.6); boPz(g, 13, 0, 0, b, t * 0.5); if (p2) boGlow(g, 0, 0, 0.6, '163,230,53', 0.6); return true;
+  }
+  return false;
 }
 const boGlow = (g, x, y, r, rgb, a) => { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a === undefined ? 1 : a; g.drawImage(cdSoft(rgb), x - r, y - r, r * 2, r * 2); g.restore(); };
 const boIris = (g, x, y, r, look, c, slit) => { const cs = Math.cos(look), sn = Math.sin(look), ix = x + cs * r * 0.36, iy = y + sn * r * 0.36; foE(g, ix, iy, r * 0.52, r * 0.52, 0, foG(g, ix, iy, r * 0.55, c[0], c[1], c[2]), '#120c0a', r * 0.07); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = r * 0.025; g.beginPath(); for (let k = 0; k < 18; k++) { const a = k * TAU / 18; g.moveTo(ix + Math.cos(a) * r * 0.25, iy + Math.sin(a) * r * 0.25); g.lineTo(ix + Math.cos(a) * r * 0.46, iy + Math.sin(a) * r * 0.46); } g.stroke(); foE(g, ix + cs * r * 0.06, iy + sn * r * 0.06, r * (slit ? 0.1 : 0.24), r * (slit ? 0.36 : 0.24), look, '#07040a'); foE(g, ix - r * 0.18, iy - r * 0.2, r * 0.1, r * 0.08, -0.5, 'rgba(255,255,255,.95)'); };
