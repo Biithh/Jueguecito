@@ -2316,7 +2316,7 @@ function render() {
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 14, 22, 9, 0, 0, TAU); ctx.fill();
       hrect(x - 4, y - 4, 8, 22, '#7c5a2e', '#3f2a14', 1.5, 2); hcirc(x, y - 6, 18, '#3b82f6', '#1e3a8a', 2.5); hcirc(x, y - 6, 12, '#dbeafe'); hrect(x - 2.5, y - 14, 5, 16, '#ef4444'); hrect(x - 8, y - 8.5, 16, 5, '#ef4444'); volume(x, y - 6, 18, false);
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
-      ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Aliado', x, y + 34); continue;
+      ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(16,20,44,.85)'; ctx.lineWidth = 3; ctx.strokeText('Aliado', x, y + 34); ctx.fillText('Aliado', x, y + 34); continue;
     }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; circle(x, y, al.r + 8); ctx.stroke(); ctx.globalAlpha = 1;
     drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });

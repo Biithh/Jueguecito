@@ -205,9 +205,9 @@ const EDGE_CH = []; let EDGE_T = -1;
 const LB_PLACAS = [];   // placas de estación pintadas en este fotograma: [x, y, ancho, alto]
 function edgeChip(wx, wy, label, col, big) {
   const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 165 : 90; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
-  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py = Math.max(top, cy2 + Math.sin(a) * k); let px = kx;
+  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20, h = big ? 30 : 24; ctx.textAlign = 'center';
-  if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); }   // si dos señales caen en el mismo sitio, se ponen en fila
+  if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; }   // si dos señales caen en el mismo sitio, se ponen en fila
   if (!big && LB_PLACAS.some(o => Math.abs(o[0] - px) < (o[2] + w) / 2 + 6 && Math.abs(o[1] - py) < (o[3] + h) / 2 + 6)) return true;   // no se monta sobre la placa de una estación
   ctx.fillStyle = big ? col : 'rgba(24,20,40,.94)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = big ? '#0b0e12' : '#fff'; ctx.fillText(label, px, py + (big ? 5 : 4));
@@ -229,7 +229,7 @@ function tutoCheck() { if (!tuto || !me || !TUTO[tuto.i]) return; if (TUTO[tuto.
 let guiaA = 0;
 function drawLobbyGuide() {
   tutoCheck();   // también con un panel abierto (así cuenta abrir «Personajes»)
-  if (lobbyPanel || lobbyAnim || !me) return;
+  if (lobbyPanel || lobbyAnim || !me || cdCineOn()) return;
   if (tuto === null && store('asedio_tuto') !== '1' && state !== 'netguest') tutoStart();
   const st = stationNear(me);
   if (st && LOBBY[st].e) {   // aviso grande de lo que hace la E
@@ -301,6 +301,7 @@ function drawInspectHud() {
   ctx.textAlign = 'left';
 }
 function drawLobbyHud() {
+  if (cdCineOn()) return;   // mientras la luz va al portal, sin carteles
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
   panel(VW / 2 - 210, 18, 420, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
