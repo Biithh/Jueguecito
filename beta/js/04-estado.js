@@ -155,7 +155,7 @@ function newGame(idx, lobby, inspect) {
            shake: 0, flash: 0, deathT: 0, arena: null, bossCount: 0, boss: null,
            stamp: performance.now(), beatFlash: 0, lobby: !!lobby, inspect: !!inspect };
   if (inspect) { game.phase = 'rest'; game.phaseT = 1e9; banner(BIOMES[curBiome].name, 'Modo inspección · Tab: siguiente mapa · Esc: volver a la base'); }
-  if (lobby) { P.x=800;P.y=668;game.banner = 0; game.phase = 'rest'; game.phaseT = 1e9; spawnDummies(); }
+  if (lobby) { P.x = 1040; P.y = 1000; game.banner = 0; game.phase = 'rest'; game.phaseT = 1e9; spawnDummies(); }
   else if (tuto) tutoEnd();   // al entrar en batalla el tutorial se da por hecho
   if (!lobby && !inspect) startMode(daily);
   if (inspect) achFlag('inspector');

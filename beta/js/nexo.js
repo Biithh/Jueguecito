@@ -91,26 +91,6 @@ window.nexo=(()=>{
      e.stopImmediatePropagation();openPanel(e.code==='KeyV'?'menu':'mapsPanel')
    }
  },true);
- function portal(){
-   ctx.save();ctx.translate(800,800);
-   for(let j=0;j<6;j++){
-     const a=game.t*.22+j*TAU/6;
-     const c=CHARS.find(q=>q.id===Taller.ids[j*4])||CHARS[0];
-     ctx.save();ctx.translate(211*Math.cos(a),154*Math.sin(a));
-     ctx.fillStyle='#0a1429';ctx.strokeStyle=c.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.fill();ctx.stroke();
-     drawAvatar(c,0,0,Math.PI/2,{scale:13/c.r,t:game.t});ctx.restore()
-   }ctx.scale(1,.7);
-   ctx.strokeStyle='#75edff';ctx.lineWidth=2;ctx.setLineDash([12,10]);
-   for(let j=0;j<2;j++){ctx.lineDashOffset=game.t*(j?25:-25);ctx.beginPath();ctx.arc(0,0,124+j*33,0,TAU);ctx.stroke()}
-   ctx.restore();
-   for(const k of ['chars','maps','net','gacha']){
-    const s=LOBBY[k],a=Math.atan2(s.y-800,s.x-800);
-    ctx.save();ctx.translate(800,800);
-ctx.rotate(a);ctx.lineWidth=4;ctx.strokeStyle=s.col;
-    for(let i=0;i<3;i++){const x=210+((i*53+game.t*60)%159);ctx.beginPath();ctx.moveTo(x,-9);ctx.lineTo(x+10,0);ctx.lineTo(x,9);ctx.stroke()}
-    ctx.restore()
-   }
- }
  function hud(){
    if(!me||game.lobby||game.inspect||dhOn()||state!=='playing'||VW<780||VH<490)return;
    ctx.save();ctx.translate(VW-83,158+Math.min(3,players.length-1)*52);
@@ -198,5 +178,5 @@ ctx.rotate(a);ctx.lineWidth=4;ctx.strokeStyle=s.col;
    return false
  }
  filter();
- return {retry,portal,hud,step,detail,filter,reward}
+ return {retry,hud,step,detail,filter,reward}
 })();

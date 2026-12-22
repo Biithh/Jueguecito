@@ -611,7 +611,7 @@ function guestPredict(dt) {
   if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1;
   if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
   const len = Math.hypot(mx, my); if (len) { mx /= len; my /= len; }
-  me.moving = len > 0;
+  me.moving = len > 0; me._mdx = mx; me._mdy = my;
   const sp = moveSpeed();
   me.x = clamp(me.x + mx * sp * dt, me.r, WORLD.w - me.r); me.y = clamp(me.y + my * sp * dt, me.r, WORLD.h - me.r);
   if (game.arena) keepInArena(me, game.arena);
@@ -757,6 +757,7 @@ function drawJoystick() {
   ctx.fillStyle = 'rgba(255,255,255,.12)'; circle(joy.ox, joy.oy, 70); ctx.fill();
   ctx.globalAlpha = 0.8; ctx.fillStyle = '#e2e8f0'; circle(joy.x, joy.y, 28); ctx.fill(); ctx.restore();
 }
+let panelN = 0;
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
   lastT = now;
@@ -772,7 +773,7 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) { render(); drawJoystick(); } else renderMenuBg(dt);
+    if (P) { if (manual || !(game && game.lobby && lobbyPanel) || !(panelN++ % 4)) { render(); drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
   } catch (err) {
     console.error(err);
   }

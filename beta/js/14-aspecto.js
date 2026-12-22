@@ -1241,6 +1241,7 @@ function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
 
 function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
+  if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = P.c.id==='visor' && Number.isFinite(P.breath?.ang) ? P.breath.ang : P.angle, c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
@@ -2149,6 +2150,7 @@ function render() {
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
+  else if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (ciudadela.js)
   else {
   drawGround(cx, cy);
   drawMapFloor(cx, cy);
@@ -2157,12 +2159,11 @@ function render() {
   drawAmbientGround(cx, cy);
   Entornos.floor(cx,cy);
   Mitos.floor(cx,cy);Retos.ground(cx,cy);if(game.trial?.i===0)Retos.marker(cx,cy);
-  if (curBiome === 'base') { Observatorio.floor(cx,cy); }
   drawProps(cx, cy);
   }
   if (curBiome === 'laberinto') drawBackroomsLights(cx, cy);   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
-  if (curBiome === 'base') { Observatorio.stations(cx,cy); lbAir(cx, cy); }
+  if (curBiome === 'base') drawLobby(cx, cy); else if (CD.viva) cdSoltar();   // al salir de la base se suelta su foto
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
@@ -2338,6 +2339,7 @@ function render() {
     if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.look === 'skeleton' ? 'Esqueleto' : al.look === 'snowman' ? 'Muñeco de nieve' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
+  if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles, noche y placas (ciudadela.js)
   drawHazards(cx, cy, true);
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
   // Mantén visible la cara local durante destellos y partículas. El suelo,
@@ -2841,11 +2843,13 @@ function bar(x, y, w, h, f, color, bg) {
 }
 function panel(x, y, w, h) { ctx.fillStyle = 'rgba(7,15,30,.89)'; rrect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.5; ctx.stroke(); }
 
+let hudCine = false;
 function drawHud() {
   if (state === 'netguest' && game.waiting) {   // esperando a entrar en la base o la partida del amigo
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
+  const cine = !!game.lobby && cdCineOn(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)

@@ -14,6 +14,12 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Base nueva (22-12-2026, pedida por el usuario)
+La ciudadela de la alfa, pasada a `beta/` y optimizada (`beta/js/ciudadela.js`, ver `CLAUDE.md`).
+- **Medido** (1280×720, sin tarjeta gráfica, ms por fotograma, día / noche): alfa 131 / 178; beta nueva 23 / 29; base anterior de la beta 25 / 22.
+- **Comprobado**: todas las estaciones alcanzables y usables, portal de batalla y vuelta, memoria liberada al salir, modo de prueba, «bajo», móvil simulado, online (visita a la base y partida), 33 mapas y 268 personajes sin errores en alto y en bajo.
+- **Sin comprobar**: ordenador con tarjeta gráfica y móvil de verdad.
+
 ## Alfa · Gran repaso visual (22-12-2026, pedido por AdrianJM)
 Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` a `144` (ver `CLAUDE.md`, «Alfa»).
 - **Hecho**: movimiento vivo de los 138 personajes; 104 de las 138 fichas y varias skins rehechas; manos sin duplicar; brazo en los puñetazos; Kamehameha sin brazo cruzado; base entera nueva; suelo con detalle en 23 mapas y en el tren; enemigos, balas enemigas y jefes redibujados; la base ya no deja atascado al jugador.

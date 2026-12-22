@@ -202,7 +202,7 @@
    <h1>${c.name}</h1><p class="aOrigin">${saga[current]||Atlas.source(c.atlas)}</p>
    <div class="aTags"><b>${ROLES.find(q=>q[0]===roleOf(c.id))[1]}</b><span>${c.weapon}</span><span>${c.hp} PV</span></div>
    <p class="aDesc"><b>${c.ult.name}</b>　${c.ult.desc}</p>
-   <div class="aRow"><button class="bright" data-a="trial">${open?'Jugar retos':'Probar en el Nexo'}　→</button><button data-a="menu">Vestuario · ${CHARS.length}</button><button data-a="map">Mapas</button></div></article></div>
+   <div class="aRow"><button class="bright" data-a="trial">${open?'Jugar retos':'Probar en la base'}　→</button><button data-a="menu">Vestuario · ${CHARS.length}</button><button data-a="map">Mapas</button></div></article></div>
    <footer><div class="chapters"></div><div class="aList"></div><div class="aBottom"><label><input type="checkbox"> Omitir portada</label><span>←　→　 Cambiar personaje　 ·　 Esc　Nexo</span></div></footer></main>`;
    const find=k=>home.querySelector('[data-a='+k+']');
    btn(find('base'),()=>home.close());

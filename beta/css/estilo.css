@@ -291,3 +291,4 @@ body.dh-mob #dhCard{right:0}
 .dh-tro span{display:inline-block;margin:2px 4px;background:rgba(253,224,71,.1);border:1px solid rgba(253,224,71,.35);border-radius:8px;padding:2px 7px}
 .dh-tro small{color:#cbd5e1}
 .dh-next{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);font-size:13.5px;line-height:1.5}
+body.cine #touchUI{opacity:0;pointer-events:none}

@@ -176,7 +176,7 @@ function updatePlayer(dt, prevT) {
   if (P.c.id === 'tron' && P.cycle > 0) { if (P.cycAng === undefined) P.cycAng = P.angle; P.cycAng += clamp(angDiff(P.angle, P.cycAng), -7 * dt, 7 * dt); mx = Math.cos(P.cycAng); my = Math.sin(P.cycAng); } else { P.cycAng = undefined; P.cycLast = null; }   // la moto de luz va sola hacia el ratón
   const len = Math.hypot(mx, my);
   if (len > 0) { mx /= len; my /= len; }
-  P.moving = len > 0;
+  P.moving = len > 0; P._mdx = mx; P._mdy = my;
   if(P.flightBuzz){Escena.step(P,dt)}else if (P.c.id === 'forjadora' && P.boost > 0 && !P.dash) {   // el coche avanza solo; giras con el ratón
     P.carAng += clamp(angDiff(P.angle, P.carAng), -3.5 * dt, 3.5 * dt);
     P.x = clamp(P.x + Math.cos(P.carAng) * 470 * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + Math.sin(P.carAng) * 470 * dt, P.r, WORLD.h - P.r);
