@@ -2264,11 +2264,7 @@ function render() {
       const h = (1 - f) * 360;
       ctx.globalAlpha = 0.25; ctx.fillStyle = m.color; circle(x, y, m.r * (0.3 + f * 0.7)); ctx.fill(); ctx.globalAlpha = 1;
       if (m.sphere) {
-        const r = 30 + f * 70;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.5; ctx.fillStyle = '#38bdf8'; circle(x, y - h, r * 1.4); ctx.fill();
-        ctx.globalAlpha = 0.9; ctx.fillStyle = '#bae6fd'; circle(x, y - h, r); ctx.fill();
-        ctx.restore();
+        Materias.esfera(x, y - h, 75 + f * 25, game.t);   // materias.js
       } else {
         ctx.save(); ctx.translate(x, y - h); ctx.globalAlpha = 0.9;
         ctx.fillStyle = '#4ade80'; ctx.fillRect(-60, -38, 120, 60); ctx.fillRect(-10, -150, 20, 120);
@@ -2733,9 +2729,7 @@ function drawPlayerOver(cx, cy) {
     const w = P.windup, f = 1 - w.t / w.total, x = P.x - cx, y = P.y - cy;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (w.kind === 'sphere') {
-      const r = 15 + f * 60;
-      ctx.globalAlpha = 0.45; ctx.fillStyle = '#38bdf8'; circle(x, y - 90 - f * 30, r * 1.4); ctx.fill();
-      ctx.globalAlpha = 0.9; ctx.fillStyle = '#bae6fd'; circle(x, y - 90 - f * 30, r); ctx.fill();
+      const r = 15 + f * 60, yy = y - 90 - f * 30; Materias.acude(x, yy, r, game.t, 0.9); Materias.esfera(x, yy, r, game.t);   // materias.js
     } else if (w.kind === 'arrow') {   // flecha de fuego formándose
       ctx.globalAlpha = 0.5 + f * 0.5; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3 + f * 3;
       ctx.beginPath(); ctx.moveTo(x - Math.cos(P.angle) * 10, y - Math.sin(P.angle) * 10); ctx.lineTo(x + Math.cos(P.angle) * (14 + f * 26), y + Math.sin(P.angle) * (14 + f * 26)); ctx.stroke();

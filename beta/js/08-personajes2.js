@@ -537,8 +537,7 @@ function updateCharExtras(dt) {
         qk.acc = 0.5;
         const R = 300;
         for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 40 * P.wDmg); stun(e, 0.6); }
-        rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: '#a16207' });
-        for (let k = 0; k < 10; k++) { const a = Math.random() * TAU, r = rand(40, R); particles.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: 0, vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#78350f' : '#57534e', size: rand(6, 11) }); }
+        Materias.sacudida(P.x, P.y, R);   // suelo que se rompe en placas (materias.js)
         game.shake = Math.max(game.shake, 10); sfx('dig');
       }
       if (qk.t <= 0) P.quake = null;

@@ -133,7 +133,7 @@ const EVO = {
   paragon: { sec: ['Soplido helado', 7, 'Soplas y congelas a todos en la zona donde apuntas.', () => { H.zone(H.aim(250), 160, 20, 4, '#bae6fd', 2); zones[zones.length - 1].fx = 'pgfrost'; }],
     ab: ['Visión triple', 'La visión térmica dispara 3 rayos.', () => H.volley(3, 60, '#ef4444', 'laser', 0.3, 1600, { hitsLeft: 6 })],
     ult: ['Puño de acero', 'El vuelo supersónico acaba con un puñetazo que revienta la zona donde apuntas.', () => H.boom(H.aim(450), 250, 350, '#60a5fa')] },
-  aracnido: { sec: ['Bomba de telaraña', 6, 'Una telaraña donde apuntas que deja pegados a los enemigos.', () => H.zone(H.aim(300), 130, 10, 5, '#f8fafc', 3)],
+  aracnido: { sec: ['Bomba de telaraña', 6, 'Una telaraña donde apuntas que deja pegados a los enemigos.', () => { const p = H.aim(300); Nuevas.zona('telarana', p.x, p.y, 130, 5, { dps: 10 * P.wDmg, slow: 3, col: '#f8fafc', x0: P.x, y0: P.y }); }],
     ab: ['Sentido arácnido', 'Al balancearte, 1,2 s sin recibir daño.', () => H.shield(1.2)],
     ult: ['Universo arácnido', 'Llegan 3 arácnidos de otros universos durante 10 s.', () => H.clones(3, 10, P.c.skin ? ['aracnido', null] : ['mrmiles', null])] },
   cibernetico: { sec: ['Hackeo rápido', 6, 'Cortocircuitas a los 4 enemigos más cercanos.', () => { cyHackFx(P); H.bolts(4, 50); }],

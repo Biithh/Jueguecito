@@ -59,7 +59,7 @@ function useUlt() {
   if (id === 'miku') { const L = (10 + (P.concertLong || 0)) * (P.mikuLeg ? 2 : 1); zones.push({ type: 'concert', x: P.x, y: P.y, r: 380, t: 0, life: L, tick: 0, follow: true }); return; }
   if (id === 'peacemaker') { zones.push({ type: 'eagly', x: P.x, y: P.y, r: 30, t: 0, life: 12 * (P.eaglyLeg ? 2 : 1), cd: 0, tx: P.x, ty: P.y }); H.say('¡Eagly!', '#fde68a'); pmEaglyCast(P); return; }
   if (id === 'kai' || id === 'cole' || id === 'jay' || id === 'zane') { spinjitzu(id); return; }
-  if (id === 'subaru') { const k = P.shamakPow || 1; zones.push({ type: 'shamak', x: P.x, y: P.y, r: 320 * k, t: 0, life: 7 + (k - 1) * 6.7, tick: 0 }); sfx('smoke'); return; }
+  if (id === 'subaru') { const k = P.shamakPow || 1; zones.push({ type: 'shamak', x: P.x, y: P.y, r: 320 * k, t: 0, life: 7 + (k - 1) * 6.7, tick: 0 }); Nuevas.zona('niebla', P.x, P.y, 320 * k, 7 + (k - 1) * 6.7); sfx('smoke'); return; }
   if (id === 'enten') { P.mirror = 8; return; }   /* el anillo de espejos lo dibuja 92-enten.js */
   if (id === 'glacial') { P.blizzard = 8; P.overheat = false; P.heat = 0; game.flash = 0.2; rings.push({ x: P.x, y: P.y, r: 0, max: 360, t: 0, life: 0.6, color: '#bae6fd' }); return; }
   if (id === 'ingeniero') {
@@ -374,7 +374,7 @@ function useUlt() {
     P.ultBuff = { id: 'hunt', t: 12 }; P.huntCombo = 0; P.stealth = Math.max(P.stealth || 0, 12); P.thermal = 12; sfx('magic');
   } else if (id === 'acechador') {
     for (const e of enemies) if (!e.dead && onScreen(e, 40)) applyDot(e, 30, 6, '#a3e635');
-    zones.push({ type: 'rad', acid: true, x: P.x, y: P.y, r: 180, t: 0, life: 8, tick: 0, dps: 30, follow: true });
+    zones.push({ type: 'rad', acid: true, x: P.x, y: P.y, r: 180, t: 0, life: 8, tick: 0, dps: 30, seed: Math.floor(Math.random() * 97) });   // el charco se queda donde cae (pedido por el usuario)
     xnUltFx();
   } else if (id === 'prodigio') {
     P.windup = { t: 0.9, total: 0.9, kind: 'prodigio' };
@@ -396,7 +396,7 @@ function useUlt() {
   } else if (id === 'motosierra') {
     P.ultBuff = { id: 'frenzy2', t: 8 };
   } else if (id === 'cadena') {
-    P.fireBreath = { t: 3, tick: 0 };
+    P.fireBreath = { t: 3, tick: 0 }; Nuevas.zona('llamarada', P.x, P.y, 230, 3.4, { mv: 1 });
   } else if (id === 'escarcha') {
     game.flash = 0.25;
     for (const e of enemies) if (!e.dead && onScreen(e, 40)) { stun(e, 4); Pulsos.freeze(e); damageEnemy(e, 60 * P.wDmg); }
@@ -686,7 +686,7 @@ function updateAbilities(dt) {
     const fx = P.x + Math.cos(P.angle) * 24, fy = P.y + Math.sin(P.angle) * 24;
     if (w.kind === 'arrow') { const a = Math.random() * TAU; particles.push({ x: fx + Math.cos(a) * 30, y: fy + Math.sin(a) * 30, vx: -Math.cos(a) * 120, vy: -Math.sin(a) * 120, t: 0, life: 0.25, color: Math.random() < 0.5 ? '#f97316' : '#111', size: 4 }); }
     else if (w.kind === 'prodigio') { game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4); if (P.c.id === 'prodigio' && Math.random() < 0.9) { const a = Math.random() * TAU, r = rand(14, 34); bolts.push({ w: P?.c?.id, pts: [{ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r }, { x: P.x + Math.cos(a + 0.5) * (r + 18) + rand(-8, 8), y: P.y + Math.sin(a + 0.5) * (r + 18) + rand(-8, 8) }, { x: P.x + Math.cos(a + 0.9) * (r + 30), y: P.y + Math.sin(a + 0.9) * (r + 30) }], t: 0, life: 0.12, color: Math.random() < 0.7 ? '#4ade80' : '#facc15' }); } }
-    else if (Math.random() < 0.8) { const a = Math.random() * TAU, r = rand(150, 300); particles.push({ x: P.x + Math.cos(a) * r, y: P.y - 90 + Math.sin(a) * r, vx: -Math.cos(a) * r * 1.5, vy: -Math.sin(a) * r * 1.5, t: 0, life: 0.6, color: '#7dd3fc', size: 4 }); }
+    else if (w.kind !== 'sphere' && Math.random() < 0.8) { const a = Math.random() * TAU, r = rand(150, 300); particles.push({ x: P.x + Math.cos(a) * r, y: P.y - 90 + Math.sin(a) * r, vx: -Math.cos(a) * r * 1.5, vy: -Math.sin(a) * r * 1.5, t: 0, life: 0.6, color: '#7dd3fc', size: 4 }); }
     if (w.t <= 0) {
       P.windup = null;
       if (w.kind === 'sphere') {
@@ -789,8 +789,6 @@ function updateAbilities(dt) {
   }
   if (P.fireBreath) {   // aliento de fuego
     const fb = P.fireBreath; fb.t -= dt; fb.tick -= dt;
-    const mx2 = P.x + Math.cos(P.angle) * (P.r + 4), my2 = P.y + Math.sin(P.angle) * (P.r + 4);
-    for (let k = 0; k < 5; k++) { const aa = P.angle + rand(-0.32, 0.32), sp2 = rand(380, 620); particles.push({ x: mx2, y: my2, vx: Math.cos(aa) * sp2, vy: Math.sin(aa) * sp2, t: 0, life: 0.42, color: Math.random() < 0.5 ? '#f97316' : '#fde047', size: 9 }); }
     if (fb.tick <= 0) { fb.tick = 0.12; coneHit(230, 0.7, 16 * P.wDmg, 6, false, undefined, { burn: 12 * P.burnMult, dotT: 3 }); }
     if (fb.t <= 0) P.fireBreath = null;
   }

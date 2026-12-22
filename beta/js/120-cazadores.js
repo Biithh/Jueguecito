@@ -215,29 +215,7 @@ function xnUltFx() {
   rkGlow(P.x, P.y, 220, 0.3, XN_G); rkRing(P.x, P.y, 20, 200, 0.5, 6, XN_G, 0); rfx({ k: 'xnhiss', x: P.x, y: P.y, a: P.angle, life: 0.6 });
   game.shake = Math.max(game.shake, 8);
 }
-function xnAcid(z, x, y, fade) {   // charco de ácido que burbujea, humea y se come el suelo
-  const g = ctx, R = z.r * Math.min(1, z.t * 3), N = 22; g.save();
-  g.beginPath(); for (let i = 0; i <= N; i++) { const aa = i * TAU / N, rr = R * (0.9 + 0.07 * Math.sin(aa * 3 + z.t * 1.5) + 0.05 * Math.sin(aa * 7 - z.t * 2)); i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + rr, y); } g.closePath();
-  g.globalAlpha = 0.5 * fade; g.fillStyle = '#1a2e05'; g.fill(); g.globalAlpha = 0.85 * fade; g.strokeStyle = `rgb(${XN_G})`; g.lineWidth = 2.2; g.stroke();
-  g.globalAlpha = 0.22 * fade; g.fillStyle = `rgb(${XN_G})`; circle(x, y, R * 0.7); g.fill();
-  for (let i = 0; i < 6; i++) {   // agujeros que el ácido abre en el suelo
-    const aa = i * 2.4, rr = R * (0.25 + (i % 3) * 0.22), hx = x + Math.cos(aa) * rr, hy = y + Math.sin(aa) * rr;
-    g.globalAlpha = 0.75 * fade; g.fillStyle = '#050805'; g.beginPath(); g.ellipse(hx, hy, 6 + (i % 2) * 3, 4 + (i % 3), aa, 0, TAU); g.fill(); g.strokeStyle = '#d9f99d'; g.lineWidth = 1; g.stroke();
-  }
-  g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 14; i++) {   // burbujas que crecen y revientan
-    const ph = (z.t * (0.9 + (i % 4) * 0.2) + i * 0.37) % 1, aa = i * 2.7 + Math.floor(z.t + i * 0.37) * 1.3, rr = R * (0.15 + ((i * 7) % 10) / 12);
-    const bx = x + Math.cos(aa) * rr, by = y + Math.sin(aa) * rr;
-    if (ph < 0.8) { g.globalAlpha = 0.7 * fade; g.strokeStyle = '#ecfccb'; g.lineWidth = 1; circle(bx, by, 1.5 + ph * 5); g.stroke(); }
-    else { g.globalAlpha = (1 - ph) * 4 * fade; g.drawImage(rkGlowSpr(XN_G), bx - 9, by - 9, 18, 18); }
-  }
-  g.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 7; i++) {   // humo que sube
-    const ph = (z.t * 0.6 + i / 7) % 1, aa = i * 2.1, rr = R * 0.6, sx = x + Math.cos(aa) * rr + Math.sin(ph * 6 + i) * 6, sy = y + Math.sin(aa) * rr - ph * 46;
-    g.globalAlpha = 0.28 * Math.sin(ph * Math.PI) * fade; g.fillStyle = '#c7d2b5'; circle(sx, sy, 6 + ph * 10); g.fill();
-  }
-  g.restore();
-}
+function xnAcid(z, x, y, fade) { Materias.acido(z, x, y, fade); }   // charco de ácido (materias.js)
 
 aiReg('yt', {
   air(o, f, x, y, g) {
