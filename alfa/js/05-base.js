@@ -256,7 +256,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col) => cdLabel(L[k].x - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
   const mapName = guest ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name, full = me && me.ult >= 1, nAch = achCount();
   ctx.save(); ctx.translate(-cx, -cy);
-  cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y, nAch / ACH.length);
+  cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y);
   cdGacha(L.gacha.x, L.gacha.y, lbNear('gacha')); cdTele(A && (A.phase === 'wait' || A.phase === 'tp'), doorFrac()); cdPedestal(L.ult.x, L.ult.y, full); cdBanco(L.perks.x, L.perks.y);
   ctx.restore(); ctx.globalAlpha = 1;
   lab('start', -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');

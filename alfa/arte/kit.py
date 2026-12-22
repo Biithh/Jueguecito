@@ -140,7 +140,7 @@ def prism(poly, z0, z1, b=2):   # polígono (shapely o lista) extruido con el ca
 def slab(region, z0, z1, col, m=None, b=2, tag=''):   # losa de una región entera (con agujeros: solo tapa plana + cantos)
     m = m or stone()
     for p in polys(region):
-        if not p.interiors: B(m, tag=tag).add(prism(p, z0, z1, b), col); continue
+        if not p.interiors and (p.area > .7*p.convex_hull.area or len(p.exterior.coords) < 14): B(m, tag=tag).add(prism(p, z0, z1, b), col); continue   # lo muy cóncavo se triangula: como una sola cara, el hueco se rellenaba
         tri = [t for t in shapely.constrained_delaunay_triangles(p).geoms]
         for t in tri: c = np.array(t.exterior.coords[:-1]); u, w = c[1]-c[0], c[2]-c[0]; a = u[0]*w[1]-u[1]*w[0]; c = c if a > 0 else c[::-1]; B(m, tag=tag).add((np.c_[c, np.full(3, z1)], [[0, 1, 2]]), col)
         for r in [p.exterior, *p.interiors]: c = np.array(r.coords[:-1]); n = len(c); B(m, tag=tag).add((np.concatenate([np.c_[c, np.full(n, z0)], np.c_[c, np.full(n, z1)]]), [[i, (i+1) % n, n+(i+1) % n, n+i] for i in range(n)]), col)

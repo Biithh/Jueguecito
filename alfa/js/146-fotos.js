@@ -163,7 +163,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
       GEN.forEach(([k, P], i) => ftWalker(g, 'gente', 65 + (k % 8) * 130, 65 + (k >> 3) * 130, 130, ftWalk(P, t + i * 7, k > 6 ? 40 : 26), t, k > 6 ? 0.4 : 0.52, 1, i));   // vecinos del refugio
       CIE.forEach((P, i) => ftWalker(g, HOJA, 650, 650, 250, ftWalk(P, t + i * 7, 30), t, 0.36, 0.5, i));   // ciervos lunares
       const e = game.ecl || 0, S = SANC, pul = 0.5 + 0.5 * Math.sin(t * (2 + e * 4));
-      if (cdSee(S.x, S.y, S.dome + 40)) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.2 + 0.08 * pul + e * 0.6; g.drawImage(shieldSpr(), S.x - 380, S.y - 380);
+      if (cdSee(S.x, S.y, S.dome + 40)) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.05 + 0.04 * pul + e * 0.5; g.drawImage(shieldSpr(), S.x - 380, S.y - 380);
         for (let i = 0; i < 8; i++) { const [x, y] = PIL[i], a = Math.atan2(y - C, x - C), f = (t * 0.35 + i / 8) % 1; g.globalAlpha = (0.35 + 0.65 * e) * (0.7 + 0.3 * pul); const r = 26 + 10 * pul; g.drawImage(cdSoft('140,235,255'), x - r, y - r, r * 2, r * 2); g.strokeStyle = 'rgba(190,245,255,.9)'; g.lineWidth = 2 + e * 2; g.globalAlpha = (0.25 + 0.6 * e) * Math.sin(Math.PI * f); g.beginPath(); g.arc(C, C, S.dome, a + f * TAU / 8, a + f * TAU / 8 + 0.22); g.stroke(); }   // pilones y chispa que recorre el borde de uno a otro
         g.restore(); }
       if (e > 0.01) { g.save(); g.globalAlpha = 0.85 * e; g.lineWidth = 3; g.strokeStyle = '#c9f6ff'; circle(S.x, S.y, S.dome); g.stroke(); g.restore(); }

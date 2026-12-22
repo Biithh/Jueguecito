@@ -20,6 +20,7 @@ def plaza():
             a0, a1 = i*TAU/n, (i+1)*TAU/n; m = sector(C, C, r0+1.4, r1-1.4, a0+1.4/r1, a1-1.4/r1, 4)
             if not pie.intersects(m) and not med.buffer(20).intersects(m.centroid): B(stone()).add(prism(m.difference(med.buffer(6)) if m.intersects(med.buffer(6)) else m, -6, 1+RNG.uniform(-.6, .6), 2), pick(c, .08)) if m.difference(med.buffer(6)).geom_type == 'Polygon' else None
     cobbles(circle(C, C, 189).difference(med.buffer(8)).difference(pie), 36, -6, 6, ST_, gap=3); cobbles(circle(C, C, 366, 96).intersection(pie.buffer(46)).difference(pie), 30, -6, 5, ST_, gap=3)
+    lawn(circle(C, C, 338, 96).difference(med.buffer(4)).difference(pie), -5, dens=.16, H=(3, 7), W=2, cols=('#4f8f3e', '#7cc04e', '#3c7a36'))   # hierba entre las losas y alrededor del medallón
     x, y = luna; ringstones(x, y, 128, 150, 30, -4, 9, ['#efe6d4', '#e2d6c0'], b=2.5); B(gold()).add(tr(lathe([(128, -4), (128, 4), (125, 6), (119, 6), (117, 4), (117, -2)], 96, False), x, y), '#e8b84a'); slab(circle(x, y, 118, 96), -6, 2, '#1d1f52', gloss(), b=.5)
     for i in range(70): a, d = RNG.uniform(0, TAU), 112*math.sqrt(RNG.random()); B(glow(3)).add(tr(prism(star(0, 0, RNG.uniform(1.4, 3.2), 1, 4), 0, .6, .1), x+math.cos(a)*d, y+math.sin(a)*d, 2.2), '#cfe0ff')
     for sx, sy, R, c1, c2, n in [(-20, -8, 40, '#ffc94a', '#f49a2c', 16), (54, 34, 21, '#ff6a4a', '#d23a3a', 12)]:   # los dos soles
