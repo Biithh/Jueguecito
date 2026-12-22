@@ -1,0 +1,99 @@
+'use strict';
+// =============================================================== Minero (Steve, Minecraft): pico, bloques, arco y TNT
+// Estética: todo son cubos y píxeles. Trozos cúbicos del material al romper, chispas de crítico (estrellitas grises),
+// barrido blanco del pico, orbes de experiencia verde-amarillos que vuelan hacia él, grietas por fases en los bloques,
+// TNT que parpadea en blanco y explosiones de humo cúbico. Solo visual (motor RFX y marcas KFX).
+
+const MN_MAT = [['#8b5a2b', '#6b4423', '#4f9a2f'], ['#9ca3af', '#6b7280', '#d1d5db'], ['#e5e7eb', '#9ca3af', '#fff'], ['#1e1b4b', '#4c1d95', '#7c3aed'], ['#3f3f46', '#18181b', '#71717a']];   // igual que el dibujo de los bloques (13-mapas.js)
+function mnCubes(x, y, n, cols, sp, a0, spread, big) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = (sp || 160) * rand(0.4, 1.1); rfx({ k: 'mncube', x: x + rand(-6, 6), y: y + rand(-6, 6), z: rand(4, 14), vz: rand(90, 220), g: 800, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.35, life: rand(0.6, 1.1), s: (big ? rand(3, 5) : rand(2, 3.5)), col: cols[i % cols.length] }); } }
+function mnCrit(x, y, n, a0) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 + rand(-1.2, 1.2), v = rand(60, 180); rfx({ k: 'mncrit', x, y, z: rand(6, 18), vz: rand(40, 120), g: 260, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.2, life: rand(0.4, 0.7), dark: Math.random() < 0.4 }); } }
+
+// ---------------------------------------------------------------- pico: barrido blanco, crítico y trozos del mob
+function mnSwingFx(s) {
+  if (s._mn) return; s._mn = true; const own = s.o || P;
+  rfx({ k: 'mnsweep', x: s.x, y: s.y, a: s.ang, R: s.range * 0.8, flip: s.flip || 1, life: 0.22, o: own });
+  for (const e of enemies) {
+    if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue;
+    mnCrit(e.x, e.y - e.r * 0.3, 5, s.ang); mnCubes(e.x, e.y, 3, [e.color || '#ef4444', '#7f1d1d'], 140, s.ang, 0.9);
+    const tr = MN_MAT[own && own.tier || 0] || MN_MAT[0]; rkSparks(e.x, e.y, 2, 200, '255,255,255', s.ang, 0.6);
+    if ((own && own.tier || 0) >= 3) rkGlow(e.x, e.y, 30, 0.12, own.tier >= 4 ? '167,139,250' : '103,232,249');   // pico encantado: brillo morado / diamante
+    void tr;
+  }
+}
+// ---------------------------------------------------------------- bloques
+function mnPlace(x, y, mat) { const c = MN_MAT[mat] || MN_MAT[1]; rfx({ k: 'mnpop', x, y, life: 0.25 }); mnCubes(x, y + 16, 4, c, 70, -Math.PI / 2, 1.4); kjDust(x, y + 14, 14, 0.4); }
+function mnBlockBreak(z) { const c = MN_MAT[z.mat] || MN_MAT[1]; mnCubes(z.x, z.y, 14, c, 200, undefined, 0, true); kjDust(z.x, z.y, 20, 0.5); rkRing(z.x, z.y, 6, 34, 0.2, 3, '255,255,255', 0); }
+function mnCracks(z) {   // grietas en 5 fases, hechas de píxeles negros como al picar un bloque
+  const dmg = 1 - Math.max(0, z.hp) / z.maxHp; if (dmg < 0.08) return; const stage = Math.min(5, Math.ceil(dmg * 5)), g = ctx;
+  let sd = Math.floor((z.seed || 1) * 977); const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+  g.fillStyle = 'rgba(0,0,0,.7)';
+  for (let k = 0; k < stage * 2; k++) { let px = Math.floor(rnd() * 4) - 2, py = Math.floor(rnd() * 4) - 2; const dx = rnd() < 0.5 ? 1 : -1, dy = rnd() < 0.5 ? 1 : -1; for (let j = 0; j < 2 + stage; j++) { g.fillRect(px * 5 - 2.5, py * 5 - 2.5, 5, 2.5); if (rnd() < 0.5) px += dx; else py += dy; if (Math.abs(px) > 3 || Math.abs(py) > 3) break; } }
+  if (stage >= 4) { g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(-20, -20, 40, 40); }
+}
+// ---------------------------------------------------------------- experiencia y pico nuevo
+function mnXp(e, Q) { const n = e.type === 'jefe' ? 12 : e.elite ? 5 : 2; for (let i = 0; i < n; i++) rfx({ k: 'mnxp', x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), vx: rand(-120, 120), vy: rand(-120, 120), life: rand(0.9, 1.3), o: Q, s: rand(3, 5), ph: Math.random() * TAU }); }
+function mnTierFx(Q, nt) { const tr = TIERS[nt] || TIERS[0], c = [tr.col, shade(tr.col, -0.35), shade(tr.col, 0.35)]; rkGlow(Q.x, Q.y, 140, 0.4, rkHex(tr.col)); rkRing(Q.x, Q.y, 10, 110, 0.5, 6, rkHex(tr.col), 0); mnCubes(Q.x, Q.y, 16, c, 220, undefined, 0, true); rfx({ k: 'mntoast', x: Q.x, y: Q.y, life: 2.2, n: tr.n, col: tr.col, o: Q }); game.shake = Math.max(game.shake, 4); }
+// ---------------------------------------------------------------- TNT (ulti) y fortaleza
+function drawMcTnt(z, x, y) {   // TNT encendida: salta al aparecer, parpadea en blanco cada vez más rápido
+  const g = ctx, t = z.t, left = z.life - t, hop = t < 0.35 ? Math.sin(t / 0.35 * Math.PI) * 14 : 0, sw = left < 0.5 ? 1 + (0.5 - left) * 0.5 : 1, h = 16 * sw;
+  g.globalAlpha = 0.35; g.fillStyle = '#000'; g.fillRect(x - h + 4, y - h + 6, h * 2, h * 2); g.globalAlpha = 1;
+  const yy = y - hop;
+  g.fillStyle = '#b91c1c'; g.fillRect(x - h, yy - h, h * 2, h * 2);
+  g.fillStyle = '#dc2626'; for (let i = 0; i < 4; i++) g.fillRect(x - h + i * h / 2, yy - h, h / 4, h * 2);   // rayas de la caja
+  g.fillStyle = '#e5e7eb'; g.fillRect(x - h, yy - h * 0.3, h * 2, h * 0.6); g.fillStyle = '#111'; g.font = `900 ${Math.round(9 * sw)}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TNT', x, yy + 0.5); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#57534e'; g.fillRect(x - 3, yy - 3 - h * 0.65, 6, 6);   // mecha en la cara de arriba
+  g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.strokeRect(x - h, yy - h, h * 2, h * 2);
+  const fl = Math.sin(t * (left < 0.6 ? 40 : 14)) > 0.2; if (fl) { g.fillStyle = 'rgba(255,255,255,.65)'; g.fillRect(x - h, yy - h, h * 2, h * 2); }
+  if (Math.random() < 0.6) rfx({ k: 'mnsmoke', x: x + (z.x - x) + rand(-2, 2), y: z.y - hop - h * 0.65, z: 0, vz: 40, life: 0.5, s: rand(2, 4), light: true });
+}
+function mnBoom(z) {   // explosión de Minecraft: bolas de humo cúbicas grises y blancas, destello y cráter de bloques
+  const R = 120 * (0.7 + 0.3 * (z.pow || 1));
+  rkGlow(z.x, z.y, R * 1.3, 0.25, '255,255,255'); rkGlow(z.x, z.y, R, 0.35, '251,146,60');
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 8 : 16); i++) { const a = Math.random() * TAU, d = rand(0, R * 0.8); rfx({ k: 'mnsmoke', x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, z: 0, vz: rand(10, 40), life: rand(0.5, 0.9), s: rand(8, 16), vx: Math.cos(a) * 40, vy: Math.sin(a) * 40 }); }
+  mnCubes(z.x, z.y, 14, ['#57534e', '#78716c', '#4f9a2f', '#6b4423'], 300, undefined, 0, true);
+  kfx({ k: 'mncrater', x: z.x, y: z.y, r: R * 0.55, life: 4, seed: Math.random() * 50 });
+}
+function mnFortFx(Q) {   // la fortaleza se levanta: anillo de polvo y cubos en el borde del cuadrado
+  const gx = Math.floor(Q.x / 40) * 40 + 20, gy = Math.floor(Q.y / 40) * 40 + 20;
+  for (let i = -4; i <= 4; i++) for (const [px, py] of [[i, -4], [i, 4], [-4, i], [4, i]]) { const o = rfx({ k: 'mnpop', x: gx + px * 40, y: gy + py * 40, life: 0.3 }); o.t = -Math.hypot(px, py) * 0.025; }
+  kjDust(Q.x, Q.y, 60, 0.6); rkRing(Q.x, Q.y, 20, 230, 0.5, 6, '255,255,255', 0); game.shake = Math.max(game.shake, 6);
+}
+
+// ---------------------------------------------------------------- capas
+function drawMineroGround(cx, cy) {
+  const g = ctx;
+  for (const o of KFX) if (o.k === 'mncrater') {   // cráter de bloques arrancados
+    const f = o.t / o.life, k = 1 - f * f, x = o.x - cx, y = o.y - cy; let sd = Math.floor(o.seed * 1000); const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+    g.globalAlpha = 0.55 * k; for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * o.r; g.fillStyle = i % 3 ? '#1c1917' : '#44403c'; g.fillRect(Math.floor((x + Math.cos(a) * d) / 8) * 8 - 4, Math.floor((y + Math.sin(a) * d) / 8) * 8 - 4, 10, 10); }
+  }
+  g.globalAlpha = 1;
+}
+function drawMineroAir(cx, cy) {
+  const g = ctx;
+  for (const o of RFX) {
+    if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 110) continue;   // solo las 'mn…'
+    const f = o.t / o.life;
+    if (o.k === 'mncube') { const x = o.x - cx, y = o.y - cy - o.z, s = o.s; g.globalAlpha = 0.3 * (1 - f); g.fillStyle = '#000'; g.fillRect(o.x - cx - s, o.y - cy - s * 0.4, s * 2, s * 0.8); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.col; g.fillRect(Math.round(x - s), Math.round(y - s), s * 2, s * 2); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(Math.round(x - s), Math.round(y + s * 0.3), s * 2, s * 0.7); }
+    else if (o.k === 'mncrit') { const x = o.x - cx, y = o.y - cy - o.z, s = 2.5 * (1 - f * 0.5); g.globalAlpha = 1 - f; g.fillStyle = o.dark ? '#57534e' : '#e7e5e4'; g.fillRect(x - s * 1.5, y - s * 0.5, s * 3, s); g.fillRect(x - s * 0.5, y - s * 1.5, s, s * 3); }
+    else if (o.k === 'mnsweep') {   // barrido: media luna blanca hecha de bloques de píxeles
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), al = 1 - f, n = 9;
+      g.globalAlpha = 0.85 * al;
+      for (let i = 0; i < n; i++) { const q = i / (n - 1); if (q > p) break; const a = o.a + (q - 0.5) * 1.6 * o.flip, r = o.R * (0.85 + 0.15 * Math.sin(q * Math.PI)), sz = 7 * Math.sin(q * Math.PI) + 3; g.fillStyle = i % 2 ? '#f5f5f4' : '#d6d3d1'; g.fillRect(Math.round(x + Math.cos(a) * r - sz / 2), Math.round(y + Math.sin(a) * r - sz / 2), sz, sz); g.fillStyle = 'rgba(120,113,108,.8)'; g.fillRect(Math.round(x + Math.cos(a) * (r - sz) - 2), Math.round(y + Math.sin(a) * (r - sz) - 2), 4, 4); }
+    }
+    else if (o.k === 'mnpop') { const x = o.x - cx, y = o.y - cy, s = 20 * (1 + f * 0.4); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - s, y - s, s * 2, s * 2); }
+    else if (o.k === 'mnsmoke') { const x = o.x - cx, y = o.y - cy - o.z, s = o.s * (1 + f * 0.6); g.globalAlpha = (o.light ? 0.6 : 0.85) * (1 - f); g.fillStyle = f < 0.15 && !o.light ? '#fff' : (o.light ? '#a8a29e' : (f < 0.4 ? '#d6d3d1' : '#78716c')); g.fillRect(Math.round(x - s), Math.round(y - s), s * 2, s * 2); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(Math.round(x - s), Math.round(y + s * 0.4), s * 2, s * 0.6); }
+    else if (o.k === 'mnxp') {   // orbe de experiencia: se esparce, flota y vuela hacia el minero
+      const Q = o.o; if (Q && !Q.dead && o.t > 0.35) { const dx = Q.x - o.x, dy = Q.y - o.y, d = Math.hypot(dx, dy) || 1, sp = 300 + o.t * 500; o.vx = dx / d * sp; o.vy = dy / d * sp; if (d < 14) { o.t = o.life; rkGlow(Q.x, Q.y, 20, 0.12, '190,242,100'); continue; } }
+      const x = o.x - cx, y = o.y - cy - Math.sin(o.t * 8 + o.ph) * 3, s = o.s * (0.9 + 0.2 * Math.sin(o.t * 20 + o.ph)), c = Math.sin(o.t * 10 + o.ph) > 0;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7; g.drawImage(rkGlowSpr(c ? '190,242,100' : '250,204,21'), x - s * 3, y - s * 3, s * 6, s * 6); g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1; g.fillStyle = c ? '#a3e635' : '#facc15'; g.fillRect(Math.round(x - s), Math.round(y - s), s * 2, s * 2); g.fillStyle = '#fefce8'; g.fillRect(Math.round(x - s * 0.4), Math.round(y - s * 0.4), s * 0.8, s * 0.8);
+    }
+    else if (o.k === 'mntoast') {   // aviso de «¡Logro!» con el pico nuevo, sobre el minero
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 62, sc = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1, w = 132, h = 30;
+      g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al; g.fillStyle = '#1c1917'; g.fillRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4); g.fillStyle = '#44403c'; g.fillRect(-w / 2, -h / 2, w, h); g.fillStyle = '#292524'; g.fillRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6);
+      g.fillStyle = o.col; for (let i = 0; i < 5; i++) g.fillRect(-w / 2 + 8 + i * 3, -6 + Math.abs(i - 2) * 3 - 3, 3, 3); g.fillStyle = '#8b5a2b'; for (let i = 0; i < 4; i++) g.fillRect(-w / 2 + 14 + i * 2, -2 + i * 3, 3, 3);
+      g.font = '700 9px monospace'; g.textAlign = 'left'; g.fillStyle = '#facc15'; g.fillText('¡Logro conseguido!', -w / 2 + 30, -3); g.fillStyle = '#fff'; g.fillText('Pico de ' + o.n, -w / 2 + 30, 9); g.restore();
+    }
+  }
+  g.globalAlpha = 1;
+}

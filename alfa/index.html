@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Asedio</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touchUI">
+  <div class="tb" id="tbAb" data-k="Space">Habi-<br>lidad</div>
+  <div class="tb" id="tbUlt" data-k="KeyQ">ULTI</div>
+  <div class="tb off" id="tbSec" data-k="KeyC">C</div>
+  <div class="tb" id="tbUse" data-k="KeyE">Usar</div>
+  <div class="tb off" id="tbLvl" data-k="KeyV">⬆</div>
+  <div class="tb" id="tbPause" data-k="Escape">❚❚</div>
+  <div class="tb" id="tbAtk" data-k="DhAtk">⚔</div>
+  <div class="tb" id="tbShop" data-k="DhShop">🛒</div>
+  <div class="tb" id="tbMenu" data-k="DhMenu">❚❚</div>
+</div>
+
+<!-- modo incremental «Derretir el Reino Helado» (js/130-deshielo.js) -->
+<div id="dhShop">
+  <div class="dh-top"><button class="btn" id="dhBack">← Base</button><div id="dhGotas"></div></div>
+  <div id="dhDone">🌷 ¡Reino derretido!</div>
+  <div class="dh-h">PERSONAJE <small>con quién rompes el hielo</small></div>
+  <div id="dhChar"></div>
+  <div class="dh-h">MEJORAS <small>de tu personaje</small></div>
+  <div id="dhUps"></div>
+  <div class="dh-h">AYUDANTES <span id="dhQty"><button data-q="1">×1</button><button data-q="10">×10</button><button data-q="max">Máx</button></span></div>
+  <div id="dhHelpers"></div>
+</div>
+<div id="dhCard"></div>
+<div class="overlay" id="menu">
+  <div class="title" id="menuTitle">VESTUARIO</div>
+  <div class="subtitle">Elige con quién vas a jugar (Esc para cerrar)</div>
+  <div class="menubar">
+    <div class="coins" id="coinsText">0 monedas</div>
+    <button class="btn" id="btnOptions">Opciones</button>
+    <button class="btn primary" id="btnMenuClose">Cerrar</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="detail" id="detail"></div>
+  <div class="help">
+    Moverse: <b>W</b><b>A</b><b>S</b><b>D</b> · Apuntar: ratón · Atacar: mantén <b>clic izquierdo</b>
+    · Habilidad: <b>clic derecho</b> o <b>Espacio</b> · Ulti: <b>Q</b> (se carga eliminando enemigos; cada una cuesta un poco más) · Segunda habilidad: <b>C</b> (si la desbloqueas con una evolución)<br>
+    Recargar: <b>R</b> · Pausa: <b>Esc</b> · Sonido: <b>M</b> · Autoapuntado (para touchpad): <b>P</b>, y se dispara con <b>L</b> · Reacciones: mantén <b>F</b>
+  </div>
+  <div class="best" id="bestText"></div>
+</div>
+
+<div class="overlay" id="mapsPanel">
+  <h2 style="color:#38bdf8">Mesa de mapas</h2>
+  <div class="subtitle">Elige el modo de juego y dónde vais a jugar (Esc para cerrar)</div>
+  <div class="modes" id="modeButtons"></div>
+  <div class="modeDesc" id="modeDesc"></div>
+  <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
+  <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
+  <button class="btn primary" id="btnMapsClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="synPanel">
+  <h2 style="color:#fde68a">Sinergias</h2>
+  <div class="subtitle">Personajes que juntos (cerca uno del otro) ganan algo especial · haz clic en uno para jugar con él</div>
+  <div class="synlist" id="synList"></div>
+  <button class="btn primary" id="btnSynClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="perkPanel">
+  <h2 style="color:#4ade80">Banco de mejoras</h2>
+  <div class="subtitle" id="perkSub">Prueba las mejoras de tu personaje: haz clic para ponértela (cada una hasta su máximo)</div>
+  <div class="achs" id="perkList"></div>
+  <div style="display:flex;gap:10px"><button class="btn" id="btnPerkReset">Quitar todas las mejoras</button><button class="btn primary" id="btnPerkClose">Cerrar</button></div>
+</div>
+
+<div class="overlay" id="gachaPanel">
+  <h2 style="color:#f472b6">Gachapón</h2>
+  <div class="tabs"><button class="tab on" id="gTabPull">🎰 Tirar</button><button class="tab" id="gTabShop">💎 Canjear fragmentos</button></div>
+  <div class="subtitle" id="gachaInfo"></div>
+  <div id="gachaPullBox">
+    <canvas id="gachaCv" width="760" height="380"></canvas>
+    <button class="btn" id="gachaReveal" style="display:none">✨ Revelar todo</button>
+    <div class="gbtns"><button class="btn primary gbtn" id="gacha1"></button><button class="btn primary gbtn" id="gacha5"></button><button class="btn primary gbtn" id="gacha10"></button></div>
+    <div class="grates" id="gachaRates"></div>
+  </div>
+  <div class="gshop" id="gachaShop" style="display:none"></div>
+  <div class="gmsg" id="gachaMsg"></div>
+  <button class="btn" id="btnGachaClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="achPanel">
+  <h2 style="color:#facc15">Vitrina de logros</h2>
+  <div class="tabs"><button class="tab on" id="tabAch">🏆 Logros</button><button class="tab" id="tabBest">📖 Bestiario</button></div>
+  <div class="subtitle" id="achSub"></div>
+  <div class="achs" id="achList"></div>
+  <button class="btn primary" id="btnAchClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="netPanel">
+  <h2 style="color:#c084fc">Teletransportador</h2>
+  <div class="subtitle" id="netPanelSub">Juega con amigos (hasta 4)</div>
+  <div class="online" id="netHostBox">
+    <b style="width:100%">Invitar a amigos a tu base</b>
+    <button class="btn" id="btnHost">Generar código</button>
+    <div id="netCodeBig" style="font-size:40px;font-weight:900;letter-spacing:10px;color:#e9d5ff;min-width:200px"></div>
+  </div>
+  <div class="online" id="netJoinBox">
+    <b style="width:100%">Ir a la base de un amigo</b>
+    <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off">
+    <button class="btn primary" id="btnJoin">Teletransportarme</button>
+  </div>
+  <div class="online" id="netLeaveBox" style="display:none">
+    <b style="width:100%">Estás en la base de un amigo</b>
+    <button class="btn" id="btnLeave">Volver a mi base</button>
+  </div>
+  <div id="netStatus" style="max-width:820px;color:var(--muted)">Genera un código y pásaselo a tus amigos, o escribe el de un amigo para ir a su base.</div>
+  <button class="btn" id="btnNetClose">Cerrar</button>
+</div>
+
+<div class="overlay" id="levelup">
+  <h2 id="luTitle">¡Nivel 2!</h2>
+  <div class="subtitle" id="luSub">Elige una mejora (clic o teclas 1, 2, 3)</div>
+  <div class="cards" id="upCards"></div>
+</div>
+
+<div class="overlay" id="forge">
+  <h2 style="color:#4ade80">Crear objeto</h2>
+  <div class="subtitle">Elige qué crearás con el clic derecho (Esc para cerrar)</div>
+  <div class="cards" id="forgeCards"></div>
+  <div class="help" id="forgeDesc" style="min-height:48px;font-size:16px;color:#e8ecf1"></div>
+</div>
+
+<div class="overlay" id="options">
+  <h2>Opciones</h2>
+  <div class="opts">
+    <label>Volumen de los efectos <input type="range" id="optVol" min="0" max="100"></label>
+    <label>Voces de los personajes <select id="optVoices"><option value="1">Sí</option><option value="0">No</option></select></label>
+    <label>Temblor de pantalla <select id="optShake"><option value="1">Sí</option><option value="0">No</option></select></label>
+    <label>Números de daño <select id="optNums"><option value="all">Todos</option><option value="crit">Solo críticos</option><option value="none">Ninguno</option></select></label>
+    <label>Dificultad <select id="optDiff"><option value="facil">Fácil (×0,7 monedas)</option><option value="normal">Normal</option><option value="dificil">Difícil (×1,5 monedas)</option></select></label>
+    <label>Efectos (partículas) <select id="optFx"><option value="alto">Todos</option><option value="bajo">Reducidos (va más fluido)</option></select></label>
+    <label>Oscuridad del mapa <select id="optDark"><option value="1">Normal</option><option value="0.5">Suave</option><option value="0">Sin oscuridad</option></select></label>
+  </div>
+  <div class="btns" style="margin-top:6px">
+    <button class="btn" id="btnExport">⬇ Exportar mi partida</button>
+    <button class="btn" id="btnImport">⬆ Importar partida</button>
+    <button class="btn" id="btnTuto">🎓 Repetir tutorial</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="help" id="saveMsg" style="min-height:20px">Guarda tus monedas, personajes y logros en un archivo para llevarlos a otro navegador u ordenador.</div>
+  <button class="btn primary" id="btnOptBack">Volver</button>
+</div>
+
+<div class="overlay" id="pause">
+  <h2>Pausa</h2>
+  <div class="uplist" id="pauseList"></div>
+  <div class="btns">
+    <button class="btn primary" id="btnResume">Continuar (Esc)</button>
+    <button class="btn" id="btnQuit">Rendirse y volver a la base</button>
+  </div>
+</div>
+
+<div class="overlay" id="over">
+  <h2 id="overTitle">Has caído</h2>
+  <div class="new-record" id="recordText"></div>
+  <div class="stats" id="overStats"></div>
+  <div class="uplist" id="overList"></div>
+  <div class="btns">
+    <button class="btn primary" id="btnAgain">Jugar otra vez (Enter)</button>
+    <button class="btn" id="btnMenu">Volver a la base (Esc)</button>
+  </div>
+</div>
+
+<script src="js/01-nucleo.js"></script>
+<script src="js/02-personajes.js"></script>
+<script src="js/03-mejoras.js"></script>
+<script src="js/04-estado.js"></script>
+<script src="js/05-base.js"></script>
+<script src="js/06-combate.js"></script>
+<script src="js/07-ultis.js"></script>
+<script src="js/08-personajes2.js"></script>
+<script src="js/09-evoluciones.js"></script>
+<script src="js/10-enemigos.js"></script>
+<script src="js/11-bucle.js"></script>
+<script src="js/12-dibujo.js"></script>
+<script src="js/13-mapas.js"></script>
+<script src="js/14-aspecto.js"></script>
+<script src="js/16-animaciones.js"></script>
+<script src="js/17-monumentos.js"></script>
+<script src="js/18-jefes.js"></script>
+<script src="sonidos/lista.js"></script>
+<script src="js/19-voces.js"></script>
+<script src="js/20-gacha.js"></script>
+<script src="js/22-reyhielo.js"></script>
+<script src="js/23-laboratorio.js"></script>
+<script src="js/24-rockera.js"></script>
+<script src="js/25-kaiju.js"></script>
+<script src="js/26-mechakaiju.js"></script>
+<script src="js/27-aventurero.js"></script>
+<script src="js/28-perrito.js"></script>
+<script src="js/29-gunter.js"></script>
+<script src="js/30-lich.js"></script>
+<script src="js/31-arrendajo.js"></script>
+<script src="js/32-mapache.js"></script>
+<script src="js/33-sombra.js"></script>
+<script src="js/34-tinta.js"></script>
+<script src="js/35-centella.js"></script>
+<script src="js/36-caballerito.js"></script>
+<script src="js/37-espina.js"></script>
+<script src="js/38-base.js"></script>
+<script src="js/39-proyector.js"></script>
+<script src="js/40-visor.js"></script>
+<script src="js/41-cazaespectros.js"></script>
+<script src="js/42-embaucador.js"></script>
+<script src="js/43-forjadora.js"></script>
+<script src="js/44-coloso.js"></script>
+<script src="js/45-boxeador.js"></script>
+<script src="js/46-prodigio.js"></script>
+<script src="js/47-ritmo.js"></script>
+<script src="js/48-escudera.js"></script>
+<script src="js/49-paragon.js"></script>
+<script src="js/50-broly.js"></script>
+<script src="js/51-duo.js"></script>
+<script src="js/52-cientifico.js"></script>
+<script src="js/53-minero.js"></script>
+<script src="js/54-claude.js"></script>
+<script src="js/55-chatgpt.js"></script>
+<script src="js/56-ninjago.js"></script>
+<script src="js/57-miku.js"></script>
+<script src="js/58-espartano.js"></script>
+<script src="js/59-dio.js"></script>
+<script src="js/60-doraemon.js"></script>
+<script src="js/61-chef.js"></script>
+<script src="js/62-gema.js"></script>
+<script src="js/63-jardinero.js"></script>
+<script src="js/64-hechicero.js"></script>
+<script src="js/65-angel.js"></script>
+<script src="js/66-medico.js"></script>
+<script src="js/67-ingeniero.js"></script>
+<script src="js/68-mecamaru.js"></script>
+<script src="js/69-verde.js"></script>
+<script src="js/70-paladin.js"></script>
+<script src="js/71-garras.js"></script>
+<script src="js/72-motosierra.js"></script>
+<script src="js/73-golem.js"></script>
+<script src="js/74-estrella.js"></script>
+<script src="js/75-bola.js"></script>
+<script src="js/76-thanos.js"></script>
+<script src="js/77-caballaura.js"></script>
+<script src="js/78-verity.js"></script>
+<script src="js/79-josuke.js"></script>
+<script src="js/80-gojo.js"></script>
+<script src="js/81-david.js"></script>
+<script src="js/82-thor.js"></script>
+<script src="js/83-ironman.js"></script>
+<script src="js/84-godzilla.js"></script>
+<script src="js/85-jonesy.js"></script>
+<script src="js/86-madeline.js"></script>
+<script src="js/87-peacemaker.js"></script>
+<script src="js/88-vegeta.js"></script>
+<script src="js/89-omni.js"></script>
+<script src="js/90-tusk.js"></script>
+<script src="js/91-blaster.js"></script>
+<script src="js/92-enten.js"></script>
+<script src="js/93-todo.js"></script>
+<script src="js/94-taladro.js"></script>
+<script src="js/95-invencible.js"></script>
+<script src="js/96-ias.js"></script>
+<script src="js/97-grok.js"></script>
+<script src="js/98-gemini.js"></script>
+<script src="js/99-copilot.js"></script>
+<script src="js/100-perplexity.js"></script>
+<script src="js/101-metaai.js"></script>
+<script src="js/102-rutas.js"></script>
+<script src="js/103-sans.js"></script>
+  <script src="js/104-voltio.js"></script>
+<script src="js/105-aang.js"></script>
+<script src="js/106-frieren.js"></script>
+<script src="js/107-mono.js"></script>
+<script src="js/108-skins.js"></script>
+<script src="js/109-mecha.js"></script>
+<script src="js/110-godzillas.js"></script>
+<script src="js/111-monos.js"></script>
+<script src="js/112-gears.js"></script>
+<script src="js/113-armaduras.js"></script>
+<script src="js/114-spacegodzilla.js"></script>
+<script src="js/115-link.js"></script>
+<script src="js/116-miles.js"></script>
+<script src="js/117-dva.js"></script>
+<script src="js/118-hakari.js"></script>
+<script src="js/119-gambito.js"></script>
+<script src="js/120-cazadores.js"></script>
+<script src="js/121-shangchi.js"></script>
+<script src="js/122-genji.js"></script>
+<script src="js/123-joker.js"></script>
+<script src="js/124-batman.js"></script>
+<script src="js/125-doom.js"></script>
+<script src="js/126-mrbeast.js"></script>
+<script src="js/127-bakugo.js"></script>
+<script src="js/128-piccolo.js"></script>
+<script src="js/129-rotulos.js"></script>
+<script src="js/130-deshielo.js"></script>
+<script src="js/fulgor.js"></script>
+<script src="js/15-online.js"></script>
+</body>
+</html>

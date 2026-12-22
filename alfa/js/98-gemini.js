@@ -1,0 +1,179 @@
+'use strict';
+// =============================================================== Gemini (Google): chispas gemelas, destellos, Nano Banana y la Constelación de Géminis
+// Estética de la marca: el destello de cuatro puntas con lados cóncavos y el degradado azul → morado → rosa. «Géminis»
+// son los gemelos, así que todo va de dos en dos: el disparo son dos chispas (azul y rosa) que se trenzan, el destello
+// deja una gemela y la ulti dibuja la constelación sobre los mobs y la hace estallar por sus líneas. La C es la «Nano
+// Banana» (el apodo de su modelo de imágenes): un plátano que estalla en píxeles. La ulti sale de un campo sincronizado
+// (Q.gnConst, con las estrellas en campos planos) para que los invitados la vean. Prefijo `gn`.
+const GN_B = '66,133,244', GN_V = '155,114,203', GN_P = '217,101,112', GN_W = '238,242,255';
+function gnStar(g, x, y, R, rot) {   // destello de 4 puntas con los lados cóncavos (el logo)
+  const c = R * 0.13; g.save(); g.translate(x, y); g.rotate(rot || 0); g.beginPath(); g.moveTo(0, -R);
+  g.quadraticCurveTo(c, -c, R, 0); g.quadraticCurveTo(c, c, 0, R); g.quadraticCurveTo(-c, c, -R, 0); g.quadraticCurveTo(-c, -c, 0, -R); g.closePath(); g.restore();
+}
+function gnGrad(g, x, y, R) { const gr = g.createLinearGradient(x - R, y + R, x + R, y - R); gr.addColorStop(0, `rgb(${GN_B})`); gr.addColorStop(0.55, `rgb(${GN_V})`); gr.addColorStop(1, `rgb(${GN_P})`); return gr; }
+
+// ---------------------------------------------------------------- ficha: moneda azul noche con el destello en degradado
+HEROES.gemini = { head: '#0b1020', suit: '#0b1020', line: '#9b72cb', fist: '#4285f4',
+  weapon(g) { hhand(9, -g.r * 0.7, '#4285f4', '#1e3a8a'); hhand(9, g.r * 0.7, '#d96570', '#7f1d1d'); },
+  top(g) {
+    const r = g.r; hcirc(0, 0, r * 0.92, '#0b1020', '#9b72cb', 1.5); hell(-r * 0.3, -r * 0.34, r * 0.42, r * 0.22, -0.6, 'rgba(255,255,255,.1)');
+    const R = r * 0.74 * (1 + 0.05 * Math.sin(g.t * 3)); gnStar(ctx, 0, 0, R, 0); ctx.fillStyle = gnGrad(ctx, 0, 0, R); ctx.fill();
+    gnStar(ctx, -R * 0.12, -R * 0.12, R * 0.32, 0); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();   // brillo
+  },
+  face() { } };
+
+// ---------------------------------------------------------------- básico: dos chispas que se trenzan
+AIB.gemtw = {
+  draw(b, x, y, a) {
+    const g = ctx, s = (b.r || 6), ph = game.t * 22 + (b._gn || (b._gn = Math.random() * 6)), nx = -Math.sin(a), ny = Math.cos(a), o = Math.sin(ph) * s * 1.5;
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 1; i <= 3; i++) { const d = i * s * 1.7, o2 = Math.sin(ph - i * 0.9) * s * 1.5; g.globalAlpha = 0.4 - i * 0.1;
+      g.drawImage(rkGlowSpr(GN_B), x - Math.cos(a) * d + nx * o2 - s * 1.4, y - Math.sin(a) * d + ny * o2 - s * 1.4, s * 2.8, s * 2.8);
+      g.drawImage(rkGlowSpr(GN_P), x - Math.cos(a) * d - nx * o2 - s * 1.4, y - Math.sin(a) * d - ny * o2 - s * 1.4, s * 2.8, s * 2.8); }
+    g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(GN_V), x - s * 3, y - s * 3, s * 6, s * 6); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    for (const [sg, col] of [[1, '#6ea8ff'], [-1, '#f19aa5']]) { gnStar(g, x + nx * o * sg, y + ny * o * sg, s * 1.5, ph * 0.2); g.fillStyle = col; g.fill(); gnStar(g, x + nx * o * sg, y + ny * o * sg, s * 0.6, ph * 0.2); g.fillStyle = '#fff'; g.fill(); }
+  },
+  hit(b, e) {
+    rfx({ k: 'gnspark', x: e.x, y: e.y, life: 0.32, R: e.r + 14, rot: Math.random() }); rkGlow(e.x, e.y, 32, 0.12, GN_V);
+    const a = Math.atan2(b.vy, b.vx); rkSparks(e.x, e.y, 2, 220, GN_B, a, 1); rkSparks(e.x, e.y, 2, 220, GN_P, a, 1);
+  },
+};
+
+// ---------------------------------------------------------------- habilidad: Destello (teletransporte que estalla en los dos extremos)
+function gnBlast(x, y, R, dmg) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) damageEnemy(e, dmg); rfx({ k: 'gnflash', x, y, life: 0.5, R }); rkRing(x, y, 10, R, 0.35, 4, GN_V, 0); rkGlow(x, y, R, 0.25, GN_B); rkSparks(x, y, 6, 280, GN_P); }
+function gnAbility() {
+  const sx = P.x, sy = P.y, R = 110 * (P.gnBig || 1), dmg = 45 * P.wDmg;
+  gnBlast(sx, sy, R, dmg); H.tele(300, '#9b72cb');
+  rfx({ k: 'gntrail', x: sx, y: sy, tx: P.x, ty: P.y, life: 0.5 }); gnBlast(P.x, P.y, R, dmg); game.shake = Math.max(game.shake, 4);
+}
+function gnTwin() {   // evolución «Gemelos»: deja una gemela que estalla al segundo
+  const x = P.x, y = P.y, Q = P, R = 120 * (P.gnBig || 1); rfx({ k: 'gnmine', x, y, life: 1 });
+  later(1, () => withPlayer(Q, () => { gnBlast(x, y, R, 70 * Q.wDmg); game.shake = Math.max(game.shake, 5); }));
+}
+
+// ---------------------------------------------------------------- C: Nano Banana
+function gnBanana() {
+  const a = P.angle; bulletOut(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, 520, 80 * P.wDmg, { style: 'gnbanana', r: 10, life: 0.8, hitsLeft: 1, color: '#facc15', knock: 20, boom: { r: 140, k: 1 } });
+  rfx({ k: 'gnprompt', x: P.x, y: P.y, o: P, life: 0.9 }); sfx('throw');
+}
+AIB.gnbanana = {
+  draw(b, x, y, a) {
+    const g = ctx; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr('250,204,21'), x - 24, y - 24, 48, 48); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.save(); g.translate(x, y); g.rotate(game.t * 12); g.lineCap = 'round';
+    g.strokeStyle = '#713f12'; g.lineWidth = 9; g.beginPath(); g.arc(0, 4, 11, -2.6, -0.5); g.stroke();
+    g.strokeStyle = '#facc15'; g.lineWidth = 6.5; g.stroke(); g.strokeStyle = '#fef08a'; g.lineWidth = 2; g.beginPath(); g.arc(0, 4, 9.5, -2.3, -0.9); g.stroke();
+    g.fillStyle = '#422006'; g.beginPath(); g.arc(Math.cos(-2.6) * 11, 4 + Math.sin(-2.6) * 11, 2, 0, TAU); g.arc(Math.cos(-0.5) * 11, 4 + Math.sin(-0.5) * 11, 2, 0, TAU); g.fill(); g.restore();
+    if (Math.random() < 0.5) rfx({ k: 'gntw', x: b.x + rand(-6, 6), y: b.y + rand(-6, 6), life: 0.4, s: rand(3, 5) });
+  },
+  hit(b, e) {   // la imagen «generada» estalla en píxeles de colores
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const px = e.x - 45 + i * 30 + 15, py = e.y - 45 + j * 30 + 15, a = Math.atan2(py - e.y, px - e.x); rfx({ k: 'gnpix', x: px, y: py, vx: Math.cos(a) * rand(160, 300), vy: Math.sin(a) * rand(160, 300), drag: 0.1, life: rand(0.5, 0.8), vr: rand(-8, 8), c: (i + j) % 4 }); }
+    rfx({ k: 'gnspark', x: e.x, y: e.y, life: 0.5, R: 120, rot: 0 }); rkGlow(e.x, e.y, 150, 0.3, '250,204,21'); game.shake = Math.max(game.shake, 7);
+  },
+};
+
+// ---------------------------------------------------------------- ulti: Constelación de Géminis
+function gnUlt() {
+  const n = P.gnLeg ? 12 : 7, tg = aiNearest(P.x, P.y, n, 650), pts = tg.map(e => ({ x: e.x, y: e.y }));
+  while (pts.length < n) { const a = Math.random() * TAU, d = rand(120, 380); pts.push({ x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d }); }
+  const cx = pts.reduce((s, p) => s + p.x, 0) / n, cy = pts.reduce((s, p) => s + p.y, 0) / n;
+  pts.sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));   // en corro para que las líneas no se crucen
+  const c = { t: 0, L: P.gnDeep ? 3.8 : 3.2, n, cx, cy, id: Math.round(game.t * 1000) % 100000, done: 0, deep: P.gnDeep ? 1 : 0 };
+  pts.forEach((p, i) => { c['x' + i] = Math.round(p.x); c['y' + i] = Math.round(p.y); });
+  P.gnConst = c; game.shake = Math.max(game.shake, 4);
+}
+function gnDetonate(c, mult) {
+  const dmg = 120 * P.wDmg * (P.gnLeg ? 1.5 : 1) * mult, hit = new Set();
+  for (let i = 0; i < c.n; i++) {
+    const ax = c['x' + i], ay = c['y' + i], j = (i + 1) % c.n, bx = c['x' + j], by = c['y' + j], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+    for (const e of enemies) { if (e.dead || hit.has(e)) continue; const f = clamp(((e.x - ax) * dx + (e.y - ay) * dy) / L2, 0, 1); if (d2(e.x, e.y, ax + dx * f, ay + dy * f) < (34 + e.r) ** 2) { hit.add(e); damageEnemy(e, dmg); } }
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, ax, ay) < (90 + e.r) ** 2) damageEnemy(e, 60 * P.wDmg * mult);
+  }
+  game.shake = Math.max(game.shake, 12);
+}
+function gnTick(dt) {
+  const c = P.gnConst; if (!c || c.t > c.L) return; c.t += dt;
+  if (!c.done && c.t >= 1.8) { c.done = 1; gnDetonate(c, 1); }
+  if (c.deep && c.done === 1 && c.t >= 2.6) { c.done = 2; gnDetonate(c, 0.6); }
+}
+function gnStarsDraw(c, cx, cy, g, t) {   // estrellas y líneas de la constelación
+  const T = c.t, fade = T > c.L - 0.6 ? Math.max(0, (c.L - T) / 0.6) : 1, det = T >= 1.8 ? Math.max(0, 1 - (T - 1.8) / 0.5) : 0, det2 = c.deep && T >= 2.6 ? Math.max(0, 1 - (T - 2.6) / 0.5) : 0, boom = Math.max(det, det2);
+  g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < c.n; i++) {   // líneas que se van dibujando de estrella en estrella
+    const p = clamp((T - 0.8 - i * (0.8 / c.n)) / (0.8 / c.n), 0, 1); if (p <= 0) continue;
+    const ax = c['x' + i] - cx, ay = c['y' + i] - cy, j = (i + 1) % c.n, bx = ax + (c['x' + j] - cx - ax) * p, by = ay + (c['y' + j] - cy - ay) * p;
+    g.globalAlpha = (0.35 + boom * 0.6) * fade; g.strokeStyle = `rgb(${i % 2 ? GN_P : GN_B})`; g.lineWidth = 7 + boom * 14; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+    g.globalAlpha = (0.85) * fade; g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 1.6 + boom * 4; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+    if (p >= 1 && T < 1.8) { const u = ((t * 1.6 + i * 0.3) % 1); g.globalAlpha = 0.9 * fade; g.drawImage(rkGlowSpr(GN_W), ax + (bx - ax) * u - 6, ay + (by - ay) * u - 6, 12, 12); }   // la energía corre por la línea
+  }
+  for (let i = 0; i < c.n; i++) {   // estrellas que aparecen una a una
+    const a0 = 0.15 + i * 0.08; if (T < a0) continue; const q = Math.min(1, (T - a0) / 0.25), x = c['x' + i] - cx, y = c['y' + i] - cy, tw = 0.85 + 0.15 * Math.sin(t * 9 + i * 2), R = (14 + boom * 20) * rkBack(q) * tw;
+    g.globalAlpha = 0.7 * fade; g.drawImage(rkGlowSpr(i % 2 ? GN_P : GN_B), x - R * 2.4, y - R * 2.4, R * 4.8, R * 4.8);
+    g.globalAlpha = fade; gnStar(g, x, y, R, 0); g.fillStyle = `rgb(${GN_W})`; g.fill(); gnStar(g, x, y, R * 0.55, 0.785); g.fillStyle = 'rgba(255,255,255,.6)'; g.fill();
+  }
+  g.restore();
+}
+function gnGround(Q, cx, cy) {   // cielo nocturno sobre la zona: velo oscuro con estrellas de fondo que titilan
+  const c = Q.gnConst; if (!c || c.t > c.L) return;
+  const g = ctx, t = game.t, T = c.t, al = Math.min(1, T / 0.3) * (T > c.L - 0.6 ? Math.max(0, (c.L - T) / 0.6) : 1), X = c.cx - cx, Y = c.cy - cy, R = 560;
+  g.globalAlpha = 0.45 * al; g.drawImage(gnVeilSpr(), X - R, Y - R, R * 2, R * 2);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 40; i++) { const h = Math.sin(i * 91.7 + c.id) * 43758.5, v = h - Math.floor(h), h2 = Math.sin(i * 37.1 + c.id * 1.3) * 24634.6, w = h2 - Math.floor(h2), a = v * TAU, d = Math.sqrt(w) * R * 0.85, tw = 0.5 + 0.5 * Math.sin(t * (2 + v * 4) + i);
+    g.globalAlpha = 0.55 * al * tw; g.fillStyle = i % 3 ? `rgb(${GN_W})` : `rgb(${GN_V})`; g.fillRect(X + Math.cos(a) * d - 1, Y + Math.sin(a) * d - 1, 2, 2); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+let gnVeil = null;
+function gnVeilSpr() {   // velo pre-dibujado (degradado radial oscuro azulado)
+  if (gnVeil) return gnVeil; const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(10,12,40,1)'); gr.addColorStop(0.7, 'rgba(14,16,52,.85)'); gr.addColorStop(1, 'rgba(14,16,52,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); return (gnVeil = cv);
+}
+function gnAir(Q, cx, cy) {
+  const c = Q.gnConst, st = Q._gn || (Q._gn = {}); if (!c || c.t > c.L) return;
+  const g = ctx; gnStarsDraw(c, cx, cy, g, game.t);
+  if (st.id !== c.id) { st.id = c.id; st.det = 0; rkGlow(Q.x, Q.y, 140, 0.4, GN_V); rfx({ k: 'gnspark', x: Q.x, y: Q.y, life: 0.6, R: 160, rot: 0 }); }
+  const fire = n => {   // estallido de la constelación (en todos los clientes)
+    for (let i = 0; i < c.n; i++) { const x = c['x' + i], y = c['y' + i]; rfx({ k: 'gnspark', x, y, life: 0.55, R: 90, rot: i }); rkRing(x, y, 10, 90, 0.4, 4, i % 2 ? GN_P : GN_B, 0); rkSparks(x, y, 5, 300, GN_W); }
+    rfx({ k: 'gnbig', x: c.cx, y: c.cy, life: 1.1 }); rkGlow(c.cx, c.cy, 320, 0.45 * n, GN_V);
+  };
+  if (st.det < 1 && c.t >= 1.8) { st.det = 1; fire(1); }
+  if (c.deep && st.det < 2 && c.t >= 2.6) { st.det = 2; fire(0.6); }
+}
+
+// ---------------------------------------------------------------- efectos sueltos (RFX)
+aiReg('gn', {
+  air(o, f, x, y, g) {
+    const k = o.k;
+    if (k === 'gnspark') {   // destello de 4 puntas que se abre y gira
+      const R = o.R * rkOut(f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(GN_V), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
+      g.globalAlpha = 0.5 * (1 - f); gnStar(g, x, y, R, o.rot + f * 0.8); g.fillStyle = gnGrad(g, x, y, R); g.fill(); g.globalAlpha = 0.8 * (1 - f); gnStar(g, x, y, R * 0.4, o.rot + 0.785 - f * 0.8); g.fillStyle = `rgb(${GN_W})`; g.fill();
+      g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 1.5; gnStar(g, x, y, R, o.rot + f * 0.8); g.stroke();
+    } else if (k === 'gnflash') {   // destello del teletransporte: estrella en degradado enorme
+      const R = o.R * (0.3 + rkOut(f) * 0.9); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); gnStar(g, x, y, R, f * 1.2); g.fillStyle = gnGrad(g, x, y, R); g.fill();
+      g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 2; g.stroke();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - f); gnStar(g, x, y, R * 0.3, -f * 1.2); g.fillStyle = `rgb(${GN_W})`; g.fill();
+    } else if (k === 'gntrail') {   // estela de destellitos entre la salida y la llegada
+      g.globalCompositeOperation = 'lighter'; const tx = o.tx - o.x + x, ty = o.ty - o.y + y;
+      for (let i = 0; i <= 8; i++) { const u = i / 8, s = (6 + 6 * Math.sin(u * Math.PI)) * (1 - f); g.globalAlpha = 0.9 * (1 - f); gnStar(g, x + (tx - x) * u, y + (ty - y) * u, s, f * 3 + i); g.fillStyle = `rgb(${i % 2 ? GN_P : GN_B})`; g.fill(); }
+    } else if (k === 'gnmine') {   // la gemela que espera y estalla
+      const R = 14 + 6 * Math.sin(f * 30) * f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(GN_P), x - R * 2.5, y - R * 2.5, R * 5, R * 5);
+      g.globalAlpha = 1; gnStar(g, x, y, R, f * 6); g.fillStyle = gnGrad(g, x, y, R); g.fill();
+      g.strokeStyle = `rgba(${GN_P},${0.6 * f})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 120 * (1 - f) + 20, 0, TAU); g.stroke();
+    } else if (k === 'gntw') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; gnStar(g, x, y, o.s * (1 - f * 0.5), f * 3); g.fillStyle = '#fef08a'; g.fill(); }
+    else if (k === 'gnpix') {   // píxeles de la imagen generada
+      g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 11 * (1 - f * 0.4); g.fillStyle = ['#facc15', `rgb(${GN_B})`, `rgb(${GN_V})`, `rgb(${GN_P})`][o.c]; g.fillRect(-s, -s, s * 2, s * 2);
+      g.strokeStyle = '#0b1020'; g.lineWidth = 1.5; g.strokeRect(-s, -s, s * 2, s * 2); g.restore();
+    } else if (k === 'gnprompt') {   // cajita de «prompt» sobre Gemini
+      const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y - 46, sc = rkBack(Math.min(1, f * 5)), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, txt = 'Un plátano que explota'.slice(0, Math.ceil(f * 40));
+      g.save(); g.translate(px, py); g.scale(sc, sc); g.globalAlpha = al; g.font = '700 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillStyle = '#0b1020'; aiRR(g, -64, -10, 128, 20, 10); g.fill(); g.strokeStyle = gnGrad(g, 0, 0, 64); g.lineWidth = 1.6; g.stroke();
+      gnStar(g, -54, 0, 5, 0); g.fillStyle = gnGrad(g, -54, 0, 5); g.fill(); g.fillStyle = '#e2e8f0'; g.fillText(txt, -45, 0.5); g.textBaseline = 'alphabetic'; g.restore();
+    } else if (k === 'gnbig') {   // el destello gigante en el centro de la constelación
+      const R = 70 + rkOut(f) * 170; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f); gnStar(g, x, y, R, f * 0.9); g.fillStyle = gnGrad(g, x, y, R); g.fill();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); gnStar(g, x, y, R * 0.4, -f); g.fillStyle = `rgb(${GN_W})`; g.fill();
+    }
+  },
+});
+
+AIX.gemini = {
+  ab: gnAbility, sec: gnBanana, abEvo: gnTwin, ultEvo() { P.gnDeep = true; }, ult: gnUlt, tick: gnTick, ground: gnGround, air: gnAir,
+  bar() { const c = P.gnConst; return c && c.t <= c.L ? [1 - c.t / c.L, '#9b72cb', c.t < 1.8 ? 'Dibujando la constelación…' : '¡Constelación de Géminis!'] : [1, '#4285f4', 'Gemelos: chispas azul y rosa']; },
+};

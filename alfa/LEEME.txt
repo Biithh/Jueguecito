@@ -1,0 +1,7 @@
+ASEDIO · ALFA
+=============
+Versión independiente del juego para AdrianJM.
+Es una copia completa del juego principal (raíz del repositorio) del 22-12-2026.
+Aquí se pueden hacer cambios sin tocar el juego principal ni la beta.
+Se juega abriendo alfa/index.html o en https://biithh.github.io/Jueguecito/alfa/
+Comparte el guardado (claves asedio_*) con el juego principal y la beta, porque está en la misma web.

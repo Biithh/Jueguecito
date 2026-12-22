@@ -1,0 +1,106 @@
+'use strict';
+// =============================================================== Gunter: botellas, huevo, deslizarse y ORGALORG
+// Estética: pingüino travieso que rompe botellas (cristal verde, líquido, charcos brillantes) y, por dentro, una
+// entidad cósmica (estrellas violetas y doradas). Solo visual (motor RFX y marcas KFX).
+
+const GU_GLASS = ['#bbf7d0', '#86efac', '#4ade80', '#dcfce7'], GU_GRN = '134,239,172', GU_VIO = '192,132,252', GU_GOLD = '250,204,21';
+
+function guShards(x, y, n, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = rand(90, 230); rfx({ k: 'gushard', x, y, z: rand(4, 14), vz: rand(120, 300), g: 900, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.5, life: rand(0.6, 1.0), rot: Math.random() * TAU, vr: rand(-16, 16), col: GU_GLASS[i % 4], s: rand(5, 9) }); } }
+function guDrops(x, y, n, a0, spread, sp) { for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = (sp || 160) * rand(0.5, 1.2); rfx({ k: 'gudrop', x, y, z: 6, vz: rand(60, 180), g: 700, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.3, life: rand(0.4, 0.7) }); } }
+
+// ---------------------------------------------------------------- 1) BOTELLAS: el cristal estalla
+function guBottleHit(b, e) {
+  const x = b.x, y = b.y, a = Math.atan2(b.vy, b.vx);
+  rkGlow(x, y, 34, 0.15, '220,252,231'); rkRing(x, y, 4, 34, 0.22, 3, GU_GRN, 0);
+  guShards(x, y, 10, a, 1.4); guDrops(x, y, 8, a, 1.6);
+  kfx({ k: 'gupud', x: x + Math.cos(a) * 8, y: y + Math.sin(a) * 8, r: rand(22, 30), life: 2.4, seed: Math.random() * 9 });
+}
+function guGlassSplash(e) { guShards(e.x, e.y, 5); }   // pasiva: los cristales salpican a los de alrededor
+
+// ---------------------------------------------------------------- 2) HUEVO: se tambalea, se agrieta y revienta
+function drawGuEgg(z, cx, cy) {
+  const g = ctx, x = z.x - cx, y = z.y - cy, f = z.t / z.life, wob = Math.sin(z.t * (20 + f * 30)) * 0.25 * f, sc = 1.7 * (0.6 + 0.4 * rkBack(Math.min(1, z.t / 0.15)));
+  if (!z._gu && z.life - z.t < 0.05) { z._gu = true; for (let i = 0; i < 8; i++) rfx({ k: 'gushell', x: z.x, y: z.y, z: 8, vz: rand(150, 260), g: 800, vx: rand(-110, 110), vy: rand(-110, 110), drag: 0.4, life: rand(0.6, 0.9), rot: Math.random() * TAU, vr: rand(-12, 12) }); rkGlow(z.x, z.y, 50, 0.25, '254,243,199'); avStars(z.x, z.y, 4, 110); kjDust(z.x, z.y, 16, 0.5); }
+  g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 12, 17, 7, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+  g.save(); g.translate(x, y + 6); g.rotate(wob); g.scale(sc, sc);
+  const eg = g.createRadialGradient(-4, -10, 1, 0, -6, 15); eg.addColorStop(0, '#fffbeb'); eg.addColorStop(1, '#fde68a'); g.fillStyle = eg; g.strokeStyle = '#78350f'; g.lineWidth = 1.6;
+  g.beginPath(); g.ellipse(0, -6, 10, 13, 0, 0, TAU); g.fill(); g.stroke();
+  if (f > 0.35) { g.strokeStyle = '#78350f'; g.lineWidth = 1.4; g.beginPath(); const k = Math.min(1, (f - 0.35) / 0.5); g.moveTo(-9, -6); for (let i = 1; i <= 6; i++) g.lineTo(-9 + i * 3 * k, -6 + (i % 2 ? -3 : 2)); g.stroke(); }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- 3) DESLIZARSE de barriga
+function guSlideFx(Q, cx, cy) {
+  const dt = game.t - Q.guSlide; if (!(dt >= 0 && dt < 0.9)) return;
+  const st = Q._gu || (Q._gu = {}), active = !!Q.dash;
+  if (st.slide !== Q.guSlide) { st.slide = Q.guSlide; st.last = null; guDrops(Q.x, Q.y, 8, undefined, 0, 120); rkRing(Q.x, Q.y, 8, 50, 0.3, 4, '186,230,253', 0); }
+  if (active) {
+    const a = Math.atan2(Q.dash.vy, Q.dash.vx);
+    if (st.last && game.t - st.lt > 0.03) kfx({ k: 'guslick', x1: st.last[0], y1: st.last[1], x2: Q.x, y2: Q.y, life: 1.6 });
+    if (!st.last || game.t - st.lt > 0.03) { st.last = [Q.x, Q.y]; st.lt = game.t; }
+    if (Math.random() < 0.7) for (const k of [-1, 1]) guDrops(Q.x - Math.sin(a) * k * 12, Q.y + Math.cos(a) * k * 12, 1, a + Math.PI + k * 1.2, 0.3, 140);
+    for (const e of enemies) { if (e.dead || e._guS === Q.guSlide) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < (Q.r + e.r + 8) ** 2) { e._guS = Q.guSlide; jkPow(e.x, e.y, 24, 0.22); avStars(e.x, e.y, 3, 120); } }
+    const g = ctx, x = Q.x - cx, y = Q.y - cy; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const off = (i - 1.5) * 8, bx = x - Math.cos(a) * (22 + i * 5) - Math.sin(a) * off, by = y - Math.sin(a) * (22 + i * 5) + Math.cos(a) * off; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - Math.cos(a) * 24, by - Math.sin(a) * 24); g.stroke(); }
+  } else st.last = null;
+}
+
+// ---------------------------------------------------------------- 4) ORGALORG: transformación cósmica y aura de estrellas
+function guOrgaFx(Q, cx, cy, lay) {
+  const st = Q._gu || (Q._gu = {}), on = Q.orga > 0, g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
+  if (lay === 0) {
+    if (on && !st.orga) {   // despertar: estrellas que caen hacia él, destello violeta y dorado, onda y grietas
+      st.orga = { t0: t }; rkGlow(Q.x, Q.y, 220, 0.5, GU_VIO); rkGlow(Q.x, Q.y, 120, 0.35, GU_GOLD); rkRing(Q.x, Q.y, 20, 320, 0.7, 12, GU_VIO, 8); rkRing(Q.x, Q.y, 10, 200, 0.5, 5, GU_GOLD, 0);
+      kjCracks(Q.x, Q.y, 40, 180, 12, 2.5, GU_VIO); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * rand(90, 160), Q.y + Math.sin(a) * rand(90, 160), 0.35, i % 2 ? GU_VIO : GU_GOLD); }
+      for (let i = 0; i < 18; i++) rfx({ k: 'gustar', x: Q.x, y: Q.y, life: rand(0.8, 1.4), a: Math.random() * TAU, d0: rand(160, 260), in: true, s: rand(3, 6) });
+    }
+    if (!on && st.orga) { st.orga = null; rkGlow(Q.x, Q.y, 120, 0.4, GU_VIO); jkCloud(Q.x, Q.y, 50, 0.5); for (let i = 0; i < 10; i++) rfx({ k: 'gustar', x: Q.x, y: Q.y, life: rand(0.6, 1), a: Math.random() * TAU, d0: rand(20, 40), out: true, s: rand(3, 5) }); }
+    if (!on) return;
+    const k = Math.min(1, (t - st.orga.t0) / 0.6) * Math.min(1, Q.orga / 0.6);
+    g.globalAlpha = 0.45 * k; g.drawImage(rkSpr('gucosmos', 256, (q, S) => { const gr = q.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(46,16,101,.9)'); gr.addColorStop(0.6, 'rgba(30,10,60,.5)'); gr.addColorStop(1, 'rgba(20,6,40,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), x - 150, y - 150, 300, 300);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 26; i++) {   // estrellas del cosmos que giran a su alrededor (repetibles)
+      const a = srnd(i, 1) * TAU + t * (0.2 + srnd(i, 2) * 0.4), d = 40 + srnd(i, 3) * 110, tw = 0.5 + 0.5 * Math.sin(t * (3 + srnd(i, 4) * 5) + i), s = 1.5 + srnd(i, 5) * 2.5;
+      g.globalAlpha = tw * k; g.fillStyle = i % 4 ? '#e9d5ff' : '#fde68a'; avStar(g, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, s * 1.6, t); g.fill();
+    }
+    g.globalAlpha = (0.35 + 0.1 * Math.sin(t * 4)) * k; g.drawImage(rkGlowSpr(GU_VIO), x - 110, y - 110, 220, 220);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+}
+
+// ---------------------------------------------------------------- capas
+function drawGunterGround(cx, cy) {
+  const g = ctx;
+  for (const o of KFX) {
+    if (o.k === 'gupud') {   // charco verde que brilla y se seca
+      const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.2)); g.globalAlpha = 0.6 * (1 - f);
+      g.fillStyle = '#16a34a'; g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * TAU, rr = r * (0.75 + 0.25 * Math.sin(a * 3 + o.seed)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill();
+      g.globalAlpha = 0.6 * (1 - f); g.fillStyle = '#dcfce7'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.2, r * 0.25, r * 0.1, -0.4, 0, TAU); g.fill();
+    } else if (o.k === 'guslick') {   // estela mojada del deslizamiento, con brillo
+      const f = o.t / o.life; g.lineCap = 'round'; g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = '#0c4a6e'; g.lineWidth = 22; g.beginPath(); g.moveTo(o.x1 - cx, o.y1 - cy); g.lineTo(o.x2 - cx, o.y2 - cy); g.stroke();
+      g.globalAlpha = 0.5 * (1 - f) * (0.6 + 0.4 * Math.sin(game.t * 6 + o.x1 * 0.05)); g.strokeStyle = '#bae6fd'; g.lineWidth = 3; g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  for (const Q of players) { if (Q.dead || Q.c.id !== 'gunter') continue; guOrgaFx(Q, cx, cy, 0); if (Q.guSlide !== undefined) guSlideFx(Q, cx, cy); }
+}
+function drawGunterAir(cx, cy) {
+  const g = ctx;
+  for (const o of RFX) {
+    if (o.k !== 'gushard' && o.k !== 'gudrop' && o.k !== 'gushell' && o.k !== 'gustar') continue;
+    const f = o.t / o.life;
+    if (o.k === 'gustar') {   // estrellas que caen hacia él (o salen al volver a ser pingüino)
+      const Q = players[0], p = o.in ? rkOut(f) : 1 - rkOut(f), d = o.in ? o.d0 * (1 - p) : o.d0 + 120 * (1 - p), x = o.x - cx + Math.cos(o.a) * d, y = o.y - cy + Math.sin(o.a) * d;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f); g.fillStyle = '#f5d0fe'; avStar(g, x, y, o.s * 1.6, game.t * 4); g.fill(); g.globalCompositeOperation = 'source-over'; continue;
+    }
+    const x = o.x - cx, y = o.y - cy - o.z, a = Math.min(1, (1 - f) * 4);
+    if (o.z > 2) { g.globalAlpha = 0.25 * a; g.fillStyle = '#000'; g.beginPath(); g.ellipse(o.x - cx, o.y - cy, 3, 1.5, 0, 0, TAU); g.fill(); }
+    g.globalAlpha = a;
+    if (o.k === 'gudrop') { g.fillStyle = '#4ade80'; g.beginPath(); g.arc(x, y, 2.4, 0, TAU); g.fill(); g.fillStyle = '#dcfce7'; g.fillRect(x - 0.8, y - 1.2, 1, 1); continue; }
+    g.save(); g.translate(x, y); g.rotate(o.rot);
+    if (o.k === 'gushard') { g.fillStyle = o.col; g.strokeStyle = '#14532d'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(-o.s * 0.6, -o.s * 0.35); g.lineTo(-o.s * 0.4, o.s * 0.4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-1, -1, 2, 1); }
+    else { g.fillStyle = '#fef3c7'; g.strokeStyle = '#78350f'; g.lineWidth = 1; g.beginPath(); g.moveTo(5, 0); g.lineTo(0, -4); g.lineTo(-4, -1); g.lineTo(-2, 4); g.closePath(); g.fill(); g.stroke(); }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}

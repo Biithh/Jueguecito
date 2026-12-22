@@ -1,0 +1,81 @@
+'use strict';
+// =============================================================== Armadura (Iron Man, Marvel): efectos rehechos
+// Repulsores: destello en la palma, anillo de choque al disparar y un rayo de luz azul con núcleo blanco; al chocar,
+// aro y chispas. Micromisiles: misiles rojos y dorados con llama, estela de humo y explosión con bola de fuego.
+// Unirrayo (ulti): el reactor del pecho se carga, destello en forma de lente en el origen, aros de calor que recorren
+// el rayo, chispas y suelo quemado donde da. Ficha: reactor del pecho que brilla. Solo visual.
+
+const IR_C = '125,211,252', IR_W = '255,255,255', IR_O = '251,146,60', IR_F = '253,224,71';
+const irOwn = b => b.o && b.o.c && b.o.c.id === 'armadura';
+
+// ---------------------------------------------------------------- repulsores
+function drawIrRepulsor(b, x, y, a) {
+  const g = ctx, L = 22, ca = Math.cos(a), sa = Math.sin(a);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  g.globalAlpha = 0.45; g.strokeStyle = `rgb(${IR_C})`; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ca * L, y - sa * L); g.stroke();
+  g.globalAlpha = 1; g.strokeStyle = '#e0f2fe'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x - ca * L * 0.7, y - sa * L * 0.7); g.stroke();
+  g.drawImage(rkGlowSpr(IR_C), x - 12, y - 12, 24, 24);
+  g.restore();
+}
+const IR_TRACK = [];
+function irShotsTick() {
+  for (const b of bullets) if ((b.style === 'plasma' || b.style === 'missile') && !b._ir && irOwn(b)) {
+    b._ir = 1; IR_TRACK.push(b); const a = Math.atan2(b.vy, b.vx);
+    if (b.style === 'plasma') { rfx({ k: 'irpalm', x: b.x, y: b.y, a, life: 0.14 }); rkGlow(b.x, b.y, 22, 0.1, IR_C); }
+    else rkGlow(b.x, b.y, 18, 0.12, IR_O);
+  }
+  for (let i = IR_TRACK.length - 1; i >= 0; i--) {
+    const b = IR_TRACK[i];
+    if (!b.dead && bullets.includes(b)) { if (b.style === 'missile' && Math.random() < 0.8) rfx({ k: 'irsmoke', x: b.x - b.vx * 0.012, y: b.y - b.vy * 0.012, life: rand(0.5, 0.8), s: rand(5, 8) }); continue; }
+    IR_TRACK.splice(i, 1);
+    if (b.style === 'plasma') { if (b.life > 0.03) { rkRing(b.x, b.y, 3, 22, 0.18, 2, IR_C, 0); rkSparks(b.x, b.y, 3, 200, IR_C, Math.atan2(b.vy, b.vx) + Math.PI, 0.9); } }
+    else { rkGlow(b.x, b.y, 70, 0.25, IR_O); rkGlow(b.x, b.y, 30, 0.12, IR_F); rkRing(b.x, b.y, 8, 62, 0.3, 5, IR_O, 0); rkSparks(b.x, b.y, 6, 260, IR_F); for (let k = 0; k < 3; k++) rfx({ k: 'irsmoke', x: b.x + rand(-10, 10), y: b.y + rand(-10, 10), life: rand(0.7, 1.1), s: rand(7, 11), dark: 1 }); game.shake = Math.max(game.shake, 3); }
+  }
+  if (IR_TRACK.length > 80) IR_TRACK.length = 0;
+}
+function drawIrMissile(b, x, y, a) {
+  const g = ctx;
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.globalCompositeOperation = 'lighter'; const fl = 0.8 + Math.random() * 0.4; g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(IR_O), -18 * fl, -6, 14 * fl, 12); g.fillStyle = '#fef3c7'; g.beginPath(); g.moveTo(-6, -2); g.lineTo(-6 - 9 * fl, 0); g.lineTo(-6, 2); g.closePath(); g.fill();   // llama
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#b91c1c'; g.strokeStyle = '#450a0a'; g.lineWidth = 1; g.beginPath(); g.moveTo(8, 0); g.lineTo(4, -2.6); g.lineTo(-6, -2.6); g.lineTo(-6, 2.6); g.lineTo(4, 2.6); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#facc15'; g.fillRect(2, -2.6, 2, 5.2); g.fillStyle = '#fde68a'; g.beginPath(); g.moveTo(8, 0); g.lineTo(5, -1.6); g.lineTo(5, 1.6); g.closePath(); g.fill();
+  g.restore();
+}
+
+// ---------------------------------------------------------------- unirrayo
+function irBeamFx(Q, b, cx, cy, w, fade) {
+  const g = ctx, ox = Q.x - cx + Math.cos(b.ang) * (b.eye || 14), oy = Q.y - cy + Math.sin(b.ang) * (b.eye || 14), ex = ox + Math.cos(b.ang) * b.len, ey = oy + Math.sin(b.ang) * b.len, t = game.t;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = fade; g.drawImage(rkGlowSpr(IR_C), ox - w * 2.2, oy - w * 2.2, w * 4.4, w * 4.4);
+  g.translate(ox, oy); g.rotate(b.ang + Math.PI / 2); g.globalAlpha = fade * 0.7; g.fillStyle = '#e0f2fe'; g.beginPath(); g.ellipse(0, 0, w * 2.4, 2.2, 0, 0, TAU); g.fill(); g.restore();   // destello en forma de lente
+  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#e0f2fe';
+  for (let k = 0; k < 5; k++) { const p = (t * 1.8 + k / 5) % 1, px = ox + (ex - ox) * p, py = oy + (ey - oy) * p; g.globalAlpha = fade * (1 - p) * 0.8; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, w * 0.5 * (0.6 + p * 0.6), w * 0.9 * (0.6 + p * 0.6), b.ang, 0, TAU); g.stroke(); }   // aros de calor que recorren el rayo
+  g.globalAlpha = fade; g.drawImage(rkGlowSpr(IR_W), ex - w * 1.4, ey - w * 1.4, w * 2.8, w * 2.8);
+  g.restore();
+  if (Math.random() < 0.6) rkSparks(ex + cx, ey + cy, 2, 300, IR_F);
+  if (Math.random() < 0.35) kfx({ k: 'irburn', x: ex + cx + rand(-w * 0.4, w * 0.4), y: ey + cy + rand(-w * 0.4, w * 0.4), r: w * rand(0.4, 0.7), life: 2.5 });
+}
+
+// ---------------------------------------------------------------- capas
+function drawIronGround(cx, cy) {
+  irShotsTick();
+  const g = ctx;
+  for (const o of KFX) { if (o.k !== 'irburn') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.45 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.6 - f * 1.2); g.drawImage(rkGlowSpr(IR_O), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }   // suelo quemado por el unirrayo
+}
+function drawIronAir(cx, cy) {
+  const g = ctx;
+  for (const o of RFX) {
+    if (o.t < 0 || o.k.charCodeAt(0) !== 105 || o.k.charCodeAt(1) !== 114) continue;   // solo las 'ir…'
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (o.k === 'irpalm') { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.beginPath(); g.ellipse(4, 0, 3 + f * 6, 7 + f * 10, 0, 0, TAU); g.stroke(); g.restore(); }   // anillo de choque del repulsor
+    else if (o.k === 'irsmoke') { g.save(); g.globalAlpha = (1 - f) * (o.dark ? 0.55 : 0.4); const s = o.s * (1 + f * 1.5); g.drawImage(o.dark ? rkSmokeSpr() : hkDustSpr(), x - s, y - s, s * 2, s * 2); g.restore(); }
+  }
+  g.globalAlpha = 1;
+}
+Object.assign(HEROES.armadura, {
+  weapon(g) {   // guanteletes rojos con la palma encendida (más al disparar) y reactor del pecho
+    const r = g.r, b = g.rc * 4;
+    for (const s of [-1, 1]) { hhand(12 - b, s * r * 0.65, '#b91c1c', '#facc15', 4.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + g.rc * 0.4; ctx.drawImage(rkGlowSpr(IR_C), 16 - b - 6 - g.rc * 4, s * r * 0.65 - 6 - g.rc * 4, 12 + g.rc * 8, 12 + g.rc * 8); ctx.restore(); }
+    for (const s of [-1, 1]) hell(-3, s * r * 0.9, r * 0.42, r * 0.3, 0, '#facc15', '#a16207', 1);   // hombreras doradas
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fire = g.o.pl && g.o.pl.breath && g.o.pl.c.id === 'armadura'; ctx.globalAlpha = fire ? 1 : 0.75 + 0.2 * Math.sin(g.t * 4); ctx.drawImage(rkGlowSpr(IR_C), r * 1.05 - 7, -7, 14, 14); ctx.restore(); hcirc(r * 1.05, 0, 2.6, '#e0f2fe', '#0e7490', 0.8);   // reactor
+  } });
