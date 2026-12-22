@@ -11,6 +11,23 @@ function muSuelo(g, cx, cy, hoja, S, elige) {   // baldosas de 208 px que casan 
 function muSombras(g, L, dx, dy, col) {   // una sola mancha con la sombra de todos los muros a la vez: así no se oscurece donde se cruzan
   g.beginPath(); for (const w of L) { const x = w.x, y = w.y, X = x + w.w, Y = y + w.h; g.moveTo(x, y); g.lineTo(X, y); g.lineTo(X + dx, y + dy); g.lineTo(X + dx, Y + dy); g.lineTo(x + dx, Y + dy); g.lineTo(x, Y); g.closePath(); } g.fillStyle = col; g.fill('nonzero');
 }
+function muAbre(min = 9000) {   // las paredes al azar a veces se tapan las puertas unas a otras: se abre un hueco entre cada dos zonas incomunicadas
+  const G = 16, M = 22, W = Math.ceil(WORLD.w / G), H = Math.ceil(WORLD.h / G), Z = new Int32Array(W * H), area = [0], pa = [0], D = 120;
+  for (const w of mapWalls) for (let j = Math.max(0, Math.floor((w.y - M) / G)); j < H && j * G < w.y + w.h + M; j++) for (let i = Math.max(0, Math.floor((w.x - M) / G)); i < W && i * G < w.x + w.w + M; i++) { const x = i * G + G / 2, y = j * G + G / 2; if (x > w.x - M && x < w.x + w.w + M && y > w.y - M && y < w.y + w.h + M) Z[j * W + i] = -1; }
+  for (let s = 0; s < Z.length; s++) { if (Z[s]) continue; const id = area.length, q = [s]; let n = 0; Z[s] = id; while (q.length) { const c = q.pop(), i = c % W; n++; if (i && !Z[c - 1]) { Z[c - 1] = id; q.push(c - 1); } if (i < W - 1 && !Z[c + 1]) { Z[c + 1] = id; q.push(c + 1); } if (c >= W && !Z[c - W]) { Z[c - W] = id; q.push(c - W); } if (c + W < Z.length && !Z[c + W]) { Z[c + W] = id; q.push(c + W); } } area.push(n * G * G); pa.push(id); }
+  const raiz = i => { while (pa[i] !== i) i = pa[i] = pa[pa[i]]; return i; }, en = (x, y) => x < 0 || y < 0 || x >= WORLD.w || y >= WORLD.h ? -1 : Z[Math.floor(y / G) * W + Math.floor(x / G)], out = [];
+  const cola = mapWalls.slice(); for (let k = 0; k < cola.length; k++) {
+    const w = cola[k], hz = w.w > w.h, L = hz ? w.w : w.h, a = hz ? w.x : w.y, c = hz ? w.y + w.h / 2 : w.x + w.w / 2, e = (hz ? w.h : w.w) / 2 + M + 12; let corte = null;
+    if (L > 60) for (let u = a + 20; u < a + L - 20 && corte === null; u += 16) {
+      const p = hz ? en(u, c - e) : en(c - e, u), q = hz ? en(u, c + e) : en(c + e, u); if (p < 1 || q < 1 || area[p] < min || area[q] < min || raiz(p) === raiz(q)) continue;
+      if (mapWalls.some(o => o !== w && (hz ? u > o.x - 20 && u < o.x + o.w + 20 && o.y < c + e && o.y + o.h > c - e : u > o.y - 20 && u < o.y + o.h + 20 && o.x < c + e && o.x + o.w > c - e))) continue;
+      corte = u; pa[raiz(p)] = raiz(q);
+    }
+    if (corte === null) { out.push(w); continue; }
+    const c0 = Math.max(a, corte - D / 2), c1 = Math.min(a + L, corte + D / 2); if (c0 - a > 8) cola.push(hz ? { ...w, w: c0 - a } : { ...w, h: c0 - a }); if (a + L - c1 > 8) cola.push(hz ? { ...w, x: c1, w: a + L - c1 } : { ...w, y: c1, h: a + L - c1 });
+  }
+  mapWalls = out;
+}
 const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x + w.w > cam.x - m && w.y + w.h > cam.y - m;
 { // --------------------------------------------------------------- El Claro
   const HOJA = 'claro-piezas', C = 2400, PO = 200; let nudos = null, nudosDe = null;
@@ -61,7 +78,7 @@ const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x 
   const HOJA = 'laberinto-piezas', MU = [[130, 66, 40], [50, 50, 17], [146, 90, 38], [130, 84, 36], [54, 60, 18], [90, 90, 15], [90, 90, 32], [100, 90, 36], [90, 80, 32], [60, 70, 12], [60, 60, 19], [50, 50, 17]];   // ancho y alto de la celda y radio que choca
   FT.laberinto = {
     bg: '#a8964c', azar: true, sinfoto: true,
-    gen() {   // muebles abandonados: los reparte quien crea la partida y viajan con el resto del mapa
+    gen() {   muAbre();   // y luego, los muebles abandonados: los reparte quien crea la partida y viajan con el resto del mapa
       for (let k = 0, n = 0; k < 2600 && n < 420; k++) { const x = rand(90, WORLD.w - 90), y = rand(90, WORLD.h - 90), v = Math.floor(Math.random() * 12), r = MU[v][2]; if (Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) < 230 || wallHit(x, y, r + 44) || props.some(o => Math.hypot(o.x - x, o.y - y) < 150)) continue; props.push({ kind: 'lbmue', x, y, v, s: 1, solid: r, rot: v === 0 || v === 2 || v === 3 || v === 6 ? 0 : rand(-0.6, 0.6) }); n++; }
     },
     bajo(g, cx, cy) { muSuelo(g, cx, cy, 'laberinto-moqueta', 208, (a, b) => a < 0.72 ? [0, 1, 3, 5, 8, 10, 14][Math.floor(b * 7)] : Math.floor(b * 15)); },

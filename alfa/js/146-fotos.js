@@ -14,8 +14,9 @@ let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
   const D = FT_DATA[curBiome], F = FT[curBiome]; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
   for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
-  if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls();
+  if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
+function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
 function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); } }
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
@@ -878,6 +879,7 @@ let shTren = () => {};
   const VEC = [[0, 30, [[1500, 1470], [1700, 1470], [1720, 1720], [1490, 1730]]], [1, 24, [[1500, 1660], [1130, 1660], [1100, 1820]]], [2, 26, [[1620, 1760], [1640, 2180], [1600, 2460]]], [3, 20, [[1130, 2110], [1340, 2110], [1360, 1900]]]];
   const GAN = [[0, 12, [[2060, 2120], [2140, 2180], [2060, 2230]]], [0, 10, [[2150, 2220], [2030, 2200], [2110, 2100]]], [1, 14, [[1930, 2160], [2010, 2170], [2150, 2140]]], [2, 9, [[1850, 1960], [1880, 2030], [1830, 2020]]], [3, 20, [[1150, 1540], [1260, 1560], [1200, 1600], [1130, 1580]]], [3, 18, [[2080, 1560], [2180, 1540], [2140, 1610]]], [4, 46, [[1700, 2080], [1880, 2420], [1720, 2600], [1500, 2420]]], [2, 9, [[1380, 1010], [1460, 1020], [1420, 960]]], [0, 11, [[2000, 2480], [2090, 2540], [1960, 2560]]]];
   FT.cubos = {
+    ini: [1600, 1770],
     bg: '#5f9e3a', solo: true,
     copa: { v: [HOJA, s => C4(s)], p: [HOJA, s => C4(3 + s)], n: cp(6), r: cp(7), a: cp(8), c: cp(9) },
     gen() { for (const [x, y, r, k] of FT_DATA.cubos.liq || []) props.push({ kind: k ? 'lavapool' : 'water', x, y, v: 0, s: r / 64 }); },
