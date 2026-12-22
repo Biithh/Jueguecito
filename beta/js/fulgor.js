@@ -390,8 +390,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(last.get(e)>game.t)return;
    last.set(e,game.t+(few?.16:.085));
    if(impacts.length>=(few?18:48))impacts.shift();
-   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,life:crit?.43:.31})
+   const A=Math.atan2(e.y-q.y,e.x-q.x);
+   impacts.push({t:game.t,x:e.x-cos(A)*e.r*.62,y:e.y-sin(A)*e.r*.62,a:A,R:e.r,r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,life:crit?.43:.31})
  }
+ const floorSeed=x=>Math.floor(x)%97;
  function begin(){
    quota=0;light=0;sync();
    few=!!autoFew||OPT.fx!=='alto'||MOBILE;
@@ -994,35 +996,49 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    scripts.set(id,slots.map(instruction=>instruction.split('|').map(code=>{
      const mode=code[0],n=Number(code[1]),col=tinta[code[2]],text=code.slice(3);
      const central='+:^%!$'.includes(mode),paths=text.split('/').map(str=>{
+       // Cada trazo se guarda como puntos equidistantes con su normal: así se pinta como una pincelada de grosor variable.
        const closed=str.endsWith('z'),points=str.match(/\d\d|[qc]/g);
-       const line=new Path2D();let x,y,len=0,px,py;
-       function pt(){
-         const num=points.shift();
-         const pair=[(Number(num[0])-(central?5:0))*.2,(Number(num[1])-5)*.2];
-         if(px!==undefined)len+=hypot(pair[0]-px,pair[1]-py);
-         [px,py]=pair;return pair
-       }
-       [x,y]=pt();line.moveTo(x,y);
+       const pt=()=>{const m=points.shift();return [(Number(m[0])-(central?5:0))*.2,(Number(m[1])-5)*.2]};
+       let raw=[pt()],curve=false;
        while(points.length){
-         if(points[0]==='q'){points.shift();const p=pt();[x,y]=pt();line.quadraticCurveTo(...p,x,y)}
-         else if(points[0]==='c'){points.shift();const p=pt(),u=pt();[x,y]=pt();line.bezierCurveTo(...p,...u,x,y)}
-         else{
-           const [u,v]=pt();
-           if(points.length&&!isNaN(+points[0])&&'@~&/><$'.includes(mode)){
-             const xx=(Number(points[0][0])-(central?5:0))*.2,yy=(Number(points[0][1])-5)*.2;
-             line.quadraticCurveTo(u,v,(u+xx)*.5,(v+yy)*.5)
-           }else line.lineTo(u,v);
-           x=u;y=v
-         }
+         const a=raw[raw.length-1];
+         if(points[0]==='q'){points.shift();curve=true;const p=pt(),b=pt();for(let i=1;i<=9;i++){const t=i/9,u=1-t;raw.push([0,1].map(k=>u*u*a[k]+2*u*t*p[k]+t*t*b[k]))}}
+         else if(points[0]==='c'){points.shift();curve=true;const p=pt(),q=pt(),b=pt();for(let i=1;i<=12;i++){const t=i/12,u=1-t;raw.push([0,1].map(k=>u*u*u*a[k]+3*u*u*t*p[k]+3*u*t*t*q[k]+t*t*t*b[k]))}}
+         else raw.push(pt())
        }
-       if(closed)line.closePath();
-       return {line,closed,len,x,y}
+       if(!curve)for(let k=0;k<2;k++){   // esquinas redondeadas: gesto de pincel, no polígono
+         const m=[],n=raw.length;if(!closed)m.push(raw[0]);
+         for(let i=0;i<(closed?n:n-1);i++){const a=raw[i],b=raw[(i+1)%n];m.push([a[0]*.78+b[0]*.22,a[1]*.78+b[1]*.22],[a[0]*.22+b[0]*.78,a[1]*.22+b[1]*.78])}
+         if(!closed)m.push(raw[n-1]);raw=m
+       }
+       if(closed)raw.push(raw[0].slice());
+       const acc=[0];for(let i=1;i<raw.length;i++)acc.push(acc[i-1]+hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]));
+       const len=acc[acc.length-1]||.01,N=max(12,min(40,Math.round(len*13))),pts=[];
+       for(let i=0,k=1;i<=N;i++){const d=len*i/N;while(k<raw.length-1&&acc[k]<d)k++;const g=(d-acc[k-1])/((acc[k]-acc[k-1])||1);pts.push([0,1].map(m=>raw[k-1][m]+(raw[k][m]-raw[k-1][m])*g))}
+       for(let i=0;i<=N;i++){
+         const a=pts[i?i-1:closed?N-1:0],b=pts[i<N?i+1:closed?1:N],dx=b[0]-a[0],dy=b[1]-a[1],l=hypot(dx,dy)||1;
+         pts[i][2]=-dy/l;pts[i][3]=dx/l
+       }
+       const line=new Path2D();pts.forEach((p,i)=>i?line.lineTo(p[0],p[1]):line.moveTo(p[0],p[1]));if(closed)line.closePath();
+       const [x,y]=pts[N];
+       const mid=[0,1].map(k=>pts.reduce((v,p)=>v+p[k],0)/pts.length);
+       return {line,closed,len,pts,mid}
      });
      return {mode,n,col,paths}
    })))
  }
  // Las siluetas de lanzamiento se omiten cuando se superponen a la técnica.
  const cleanCast=new Set('rockera explorador forjadora pilota mancha caballerito come motosierra cientifico giro glacial doom subaru cell power flash toph moonknight raiden aquaman medusa geralt harry neo mothra'.split(' '));
+ // Pincelada: fina en la cola, gruesa cerca de la punta. a y z son posiciones 0..1 a lo largo del trazo.
+ function brush(pts,closed,a,z,w,c,o){
+   const N=pts.length-1,i0=Math.max(0,Math.ceil(a*N)),i1=Math.floor(z*N),n=i1-i0;
+   if(n<1||o<.01)return;
+   ctx.globalAlpha=sat(o);ctx.fillStyle=c;ctx.beginPath();
+   const put=(i,s)=>{const k=(i-i0)/n,p=pts[closed?i%N:i],h=w*(.06+k**.8*(1-k)**.42*1.6)*s;ctx.lineTo(p[0]+p[2]*h,p[1]+p[3]*h)};
+   for(let i=i0;i<=i1;i++)put(i,.5);
+   for(let i=i1;i>=i0;i--)put(i,-.5);
+   ctx.fill()
+ }
  function drawInk(e,f,opacity){
    if(e.s===2&&cleanCast.has(e.id))return;
    const parts=scripts.get(e.id)?.[e.s===3?0:e.s+1];
@@ -1062,27 +1078,31 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        if(mode==='@'||mode==='&')ctx.transform(1,shrink*.33,.1,1,0,0);
        if(sym&&i%2)ctx.scale(mode==='='?1:-1,mode==='='?-1:1);
        ctx.scale(w*r,b*r);ctx.lineJoin='round';ctx.lineCap='round';
-       const lw=scale/(r*max(.31,w));
+       const W=(basic?4.4:ult?11.5:7.4)*scale/(r*max(.31,(w+b)*.5));
+       const head=1-(1-sat(t*2.3))**3,tail=sat((t-.2)/.8)**1.35;
        for(let p=0;p<paths.length;p++){
-         const {line,closed,len,x:xx,y:yy}=paths[p],alpha=fade*(p?.81:1);
-         const drift=1-(1-sat(t*2.85))**2;
-         if(drift<1)ctx.setLineDash([max(.001,drift*len),20]);
-         ctx.globalCompositeOperation='source-over';
-         if(closed){ctx.globalAlpha=alpha*(dark?.8:.25);ctx.fillStyle=c;ctx.fill(line)}
-         ctx.globalAlpha=alpha*.38;ctx.lineWidth=lw*(basic?3.3:5.1);ctx.strokeStyle=dark?edge:ink;ctx.stroke(line);
-         ctx.globalAlpha=alpha*.83;ctx.lineWidth=lw*(basic?2.15:3.3);ctx.strokeStyle=c;ctx.stroke(line);
-         ctx.globalCompositeOperation='lighter';
-         if(!few&&!dark){ctx.globalAlpha=alpha*.23;ctx.lineWidth=lw*(basic?6:9);ctx.stroke(line)}
-         ctx.setLineDash([]);
-         if(!dark){
-           ctx.strokeStyle=white;ctx.globalAlpha=alpha*.92;ctx.lineWidth=lw*1.12;
-           ctx.setLineDash([.18+len*.14,len+4]);ctx.lineDashOffset=-len*(drift*.51+.49*t)+.12;ctx.stroke(line);ctx.setLineDash([]);ctx.lineDashOffset=0;
-           if(!few&&p===0&&!sym&&count<7){
-             ctx.save();ctx.globalAlpha=alpha*.49;ctx.scale(1.05,1.05);ctx.lineWidth=lw*.78;
-             ctx.strokeStyle=c;ctx.stroke(line);ctx.restore()
+         const {line,closed,pts,mid}=paths[p],alpha=fade*(p?.84:1);
+         if(closed){   // silueta con cuerpo: masa de color, corazón claro que se encoge y borde fino
+           const [mx,my]=mid,k=sat((1-t)*1.5)*sat(t*9),z=.72-.5*t;
+           ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha*(dark?.82:.55)*k;ctx.fillStyle=c;ctx.fill(line);
+           if(!dark){
+             ctx.globalCompositeOperation='lighter';ctx.save();ctx.translate(mx,my);ctx.scale(z,z);ctx.translate(-mx,-my);
+             ctx.globalAlpha=alpha*.55*k;ctx.fillStyle=e.p[1];ctx.fill(line);
+             if(t<.45){ctx.translate(mx,my);ctx.scale(.55,.55);ctx.translate(-mx,-my);ctx.globalAlpha=alpha*(1-t/.45)*.9;ctx.fillStyle=white;ctx.fill(line)}
+             ctx.restore()
            }
          }
-         if(!p&&!few&&count<9&&!basic&&drift>.96)star(xx,yy,.056/w,edge,alpha*.85,angle+t*2)
+         const K=closed?.56:1;
+         const runs=closed?[[0,.56],[.5,1.06]]:[[0,1]];
+         ctx.globalCompositeOperation='source-over';
+         for(const [a,z] of runs)brush(pts,closed,a+(z-a)*tail,a+(z-a)*head,W*K*1.5,dark?edge:ink,alpha*(dark?.75:.42));
+         for(const [a,z] of runs)brush(pts,closed,a+(z-a)*tail,a+(z-a)*head,W*K,c,alpha*.95);
+         ctx.globalCompositeOperation='lighter';
+         if(!few&&!dark)for(const [a,z] of runs)brush(pts,closed,a+(z-a)*tail,a+(z-a)*head,W*2.7,c,alpha*.2);
+         if(!dark)for(const [a,z] of runs){
+           const q=a+(z-a)*(tail+(head-tail)*.3),e2=a+(z-a)*head;if(!closed||t<.4)brush(pts,closed,q,e2,W*K*.42,white,alpha);
+           if(!few&&!basic&&t<.6){const m=pts[Math.round(e2*(pts.length-1))%pts.length];star(m[0],m[1],W*1.9,edge,alpha*(1-t/.6),angle+t*3)}
+         }
        }
        ctx.restore()
      }
@@ -1346,9 +1366,11 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      if(f>=1||f<0){impacts.splice(i,1);continue}
      const [c,h]=e.p,o=(1-f)**1.35,r=e.r;
      at(e.x-cx,e.y-cy,e.a);
-     if(!few||e.crit)oval(0,0,r*(.4+f)*.7,r*(.4+f),0,h,2,o*.76);
-     sparks(r*1.85,f,c,h,o,few?5:e.crit?18:10,Math.floor(e.x),4.8);
-     star(0,0,r*1.21*o,e.crit?'#ffad17':c,o,.61);
+     // chispas que atraviesan al mob en la dirección del golpe y media luna de choque
+     sparks(r*2.1,f,c,h,o,few?4:e.crit?16:8,Math.floor(e.x),1.5);
+     if(!few||e.crit)oval(r*f*.5,0,r*(.35+f*.7),r*(.5+f),0,h,2.4*(1-f)+.6,o*.7,-1.1,1.1);
+     glow(0,0,r*.95,c,o*.42);
+     if(f<.5){ctx.globalCompositeOperation='source-over';Pulido.pow(0,0,min(17,r*.5)*(.65+f*1.1),e.t*9,e.crit?'#ffa21a':c,h,1-f*2,floorSeed(e.x));ctx.globalCompositeOperation='lighter'}
      if(e.crit)ray(-r*1.5*o,0,0,r*3.4*o,3,h,o);
      ctx.restore()
    }

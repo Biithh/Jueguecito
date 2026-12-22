@@ -886,14 +886,16 @@ function drawAvatar(c, x, y, a, o) {
     const t = o.t || 0; o.scale *= o.moving ? 1 + 0.035 * Math.sin(t * 14) : 1 + 0.018 * Math.sin(t * 2.6);
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
     ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
-    if (o.moving && o.pl && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
   }
-  if(!Figuras.draw(c,x,y,a,o)){
+  const posed=big&&sceneQ&&Pulido.body(sceneQ,x,y);   // inercia y zancada (pulido.js)
+  const figura=Figuras.draw(c,x,y,a,o);   // las figuras nuevas ya traen su luz: el volumen redondo las dejaba bajo un cristal
+  if(!figura){
    drawAvatarRaw(c,x,y,a,o);
    if(o.frontal)Retratos.finish(c,x,y,a,o)
   }
+  if(posed)ctx.restore();
   if(sceneQ)Escena.shape(sceneQ,x,y,a,true);
-  if (big && !(o.pl && (o.pl.megaMech > 0))) {
+  if (big && !figura && !(o.pl && (o.pl.megaMech > 0))) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0.25, 1.75); ctx.stroke();   // luz de contorno de su color
     ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R * 0.92, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke(); ctx.restore();
@@ -2167,8 +2169,9 @@ function drawBullet(b, cx, cy) {
 
 function render() {
   Fulgor.begin();
+  Pulido.begin();
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
-  const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
+  const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
   else {
@@ -2313,28 +2316,20 @@ function render() {
   }
   for (const it of items) drawItem(it, cx, cy);
   const darkGarden=Escena.domain();
+  Pulido.floorLight(cx,cy);
+  Pulido.steps(cx,cy);
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
   for (const e of enemies) drawEnemy(e, cx, cy);
+  Pulido.drawShards(cx, cy);
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
   for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy));
   for (const b of ebullets) {
     const x = b.x - cx, y = b.y - cy;
     if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;
-    if (b.arrow) {
-      const a = Math.atan2(b.vy, b.vx);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-      ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(6, 0); ctx.stroke();
-      ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3.5); ctx.lineTo(4, 3.5); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fca5a5'; ctx.fillRect(-15, -3, 4, 6);
-      ctx.restore();
-      continue;
-    }
-    ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r + 5); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
-    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.stroke();
+    Pulido.ebullet(b, x, y);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerUnder(cx, cy));
   // brotes del Jardinero corriendo por el suelo (63-jardinero.js)
@@ -2482,32 +2477,11 @@ function render() {
   }
   // partículas y ondas con brillo (mezcla aditiva)
   ctx.globalCompositeOperation = 'lighter';
-  for (const p of particles) {
-    const f = 1 - p.t / p.life;
-    ctx.globalAlpha = Math.max(0, f);
-    ctx.fillStyle = p.color;
-    const s = p.size * (0.6 + 0.4 * f);
-    if (s > 5) { circle(p.x - cx, p.y - cy, s / 2); ctx.fill(); } else ctx.fillRect(p.x - cx - s / 2, p.y - cy - s / 2, s, s);
-  }
-  for (const r of rings) {
-    const f = Math.max(0, 1 - r.t / r.life);
-    ctx.globalAlpha = f;
-    ctx.strokeStyle = r.color; ctx.lineWidth = 3 + 5 * f;
-    circle(r.x - cx, r.y - cy, r.r); ctx.stroke();
-    ctx.globalAlpha = f * 0.16; ctx.fillStyle = r.color; ctx.fill();
-  }
+  Pulido.particles(cx, cy); Pulido.rings(cx, cy);   // chispas con estela y ondas con cuerpo (pulido.js)
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
-  for (const b of bolts) {
-    const al = Math.max(0, 1 - b.t / b.life);
-    const layers=b.gold?[[13,'rgba(250,158,5,'+al*.39+')'],[5,'rgba(255,215,16,'+al+')'],[1.8,'rgba(255,255,194,'+al+')']]:b.red ? [[9, 'rgba(239,68,68,' + al * 0.6 + ')'], [3, 'rgba(254,226,226,' + al + ')']] : b.needle ? [[6, 'rgba(239,68,68,' + al * 0.45 + ')'], [2, 'rgba(255,255,255,' + al + ')']]
-      : b.dark ? [[8, 'rgba(220,38,38,' + al * 0.7 + ')'], [3.5, 'rgba(0,0,0,' + al + ')']]
-      : [[11, 'rgba(147,197,253,' + al * 0.45 + ')'], [3.5, 'rgba(255,255,255,' + al + ')']];
-    for (const [w, col] of layers) {
-      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round';
-      ctx.beginPath(); b.pts.forEach((p, i) => i ? ctx.lineTo(p.x - cx, p.y - cy) : ctx.moveTo(p.x - cx, p.y - cy)); ctx.stroke();
-    }
-  }
+  Pulido.boomAir(cx, cy);
+  Pulido.bolts(cx, cy);
   Fulgor.over(cx,cy);
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
@@ -2541,22 +2515,14 @@ function render() {
   drawConcertSky(cx, cy);
   if (curBiome === 'helado') dhAir(cx, cy);   // efectos del Reino Helado (130-deshielo.js)
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
-  ctx.textAlign = 'center';
-  for (const t of texts) {
-    ctx.globalAlpha = Math.max(0, 1 - t.t / t.life);
-    const pop = 1 + 0.55 * Math.max(0, 1 - t.t / 0.12);   // los números "saltan" al aparecer
-    ctx.font = `${t.bold ? '900' : '800'} ${Math.round(t.size * 1.2 * pop)}px Segoe UI, sans-serif`;
-    ctx.lineWidth = 4.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.85)';
-    ctx.strokeText(t.txt, t.x - cx, t.y - cy);
-    ctx.fillStyle = t.color; ctx.fillText(t.txt, t.x - cx, t.y - cy);
-  }
+  Pulido.texts(cx, cy);
   ctx.globalAlpha = 1;
   if (P.hurtFlash > 0) {
     const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);
     g.addColorStop(0, 'rgba(220,38,38,0)'); g.addColorStop(1, `rgba(220,38,38,${P.hurtFlash * 1.4})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
-  if (game.flash > 0) { ctx.globalAlpha = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  if (game.flash > 0) Pulido.flare(cx, cy);   // fogonazo: sube la luz sin volver gris la pantalla (pulido.js)
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();

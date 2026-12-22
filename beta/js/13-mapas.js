@@ -2220,11 +2220,16 @@ const EYES = { zombi: 'normal', corredor: 'normal', tanque: 'normal', babosa: 'n
 
 function drawEnemy(e, cx, cy) {
   if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
+  const posed = Pulido.pose(e, e.x - cx, e.y - cy);   // se aplasta al recibir un golpe (pulido.js)
+  drawEnemyBody(e, cx, cy);
+  if (posed) ctx.restore();
+}
+function drawEnemyBody(e, cx, cy) {
   drawEnemyRaw(e, cx, cy);
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;
   const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;
   volume(x, y, e.r * 0.98, false);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = e.flash > 0 ? '#ffffff' : '#fb7185'; ctx.globalAlpha = e.flash > 0 ? 0.9 : 0.35; ctx.lineWidth = e.flash > 0 ? 3 : 1.6; ctx.beginPath(); ctx.arc(x, y, e.r * 0.98, 0.25, 1.75); ctx.stroke(); ctx.restore();   // luz de contorno rojiza (enemigo); blanca al recibir un golpe
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#fb7185'; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, e.r * 0.98, 0.25, 1.75); ctx.stroke(); ctx.restore();   // luz de contorno rojiza (enemigo); blanca al recibir un golpe
   const r = e.r, ty = e.type;
   if (e.haste > 0) { ctx.strokeStyle = 'rgba(244,114,182,.7)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - r - 4 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.lineTo(x - r - 12 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.stroke(); } }
   if (e.skeleton) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
@@ -2292,9 +2297,10 @@ function drawEnemyRaw(e, cx, cy) {
   ctx.save(); ctx.translate(x, y);
   ctx.rotate(e.type==='fantasma'?Math.PI/2:ang);
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
-  const sp = enemySprite(e.type, r, e.flash > 0);
+  const sp = enemySprite(e.type, r, false), fl = Pulido.flash(e);
   if (e.golden) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.fillStyle = '#facc15'; circle(0, 0, r); ctx.fill(); ctx.restore(); }
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
+  if (fl > 0) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(e.type, r, true).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
   ctx.restore();
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; circle(x, y, r + 3); ctx.stroke(); }
   if (e.griever) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas

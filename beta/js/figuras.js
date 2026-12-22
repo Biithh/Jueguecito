@@ -1092,6 +1092,7 @@ const Figuras=(()=>{
   if(c.variant===1){tr('M-15 -7L-17 -17L-7 -12L0 -21L8 -12L17 -17L15 -7Q0 -11 -15 -7Z',gold);star(0,-14,4,A)}
   if(c.variant===2){pair(()=>tr('M8 -5L18 -17L16 4L12 9Z',B));star(0,-7,7,A)}
  }
+ const sat01=v=>v<0?0:v>1?1:v;
  function draw(c,x,y,ang,o){
   const id=c.id;
   if(Taller.original||(o.frontal&&!bespoke[id]&&id!=='kaiju'&&!extra.has(id))||!designs.has(id)||o.hallu||FIEL_TODO.has(id)||FIEL_CUERPO.has(id))return false;
@@ -1102,7 +1103,7 @@ const Figuras=(()=>{
   const t=o.t||0,sz=(o.scale||1)*c.r/16;
   if(!o.noShadow)el(x+2,y+c.r*.52,c.r*1.12,c.r*.62,'rgba(2,7,19,.35)',null);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang-Math.PI/2);ctx.lineJoin=ctx.lineCap='round';
-  if(o.blink)ctx.globalAlpha*=.56;
+  if(o.blink)ctx.globalAlpha*=.8;
   if(id==='tirano'&&!c.skin){
    ctx.scale(sz,sz);Bocas.vader(o)
   }else if(id==='kaiju'){
@@ -1145,7 +1146,7 @@ const Figuras=(()=>{
   }
   Bocas.paint(c,o,A,B);
   if(o.pl)KitVistas.manos(o.pl,id);
-  if(o.hurtFlash>0)ball(0,0,16,'#ffe8e982',null);
+  if(o.hurtFlash>0){ctx.globalAlpha*=sat01(o.hurtFlash*3);ball(0,0,15,'#ff5a5a66',null)}
   ctx.restore();return true
  }
  // Invocaciones con aspecto propio (esqueletos del Lich, muñeco de nieve del Rey Hielo). Frente local +Y.

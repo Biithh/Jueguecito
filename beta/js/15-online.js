@@ -398,7 +398,7 @@ function netSnapshot(g, F) {
     mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1)]),
     hz: hazards.filter(h => near(h, 400)).map(h => pack(h)),
     pa, bs,
-    ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
+    ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2), q.boom ? 1 : 0]),
     bl: newOnly(F.bl, o => near(o.pts[o.pts.length - 1]), q => ({ pts: q.pts.map(p => [r1(p.x), r1(p.y)]), life: q.life, dark: q.dark ? 1 : 0, needle: q.needle ? 1 : 0, red: q.red ? 1 : 0 })),
     tx,
     sl: newOnly(F.sl, o => near(o, 200), q => Object.assign(pack(q), { oi: oi(q) })),
@@ -573,7 +573,7 @@ function netApply(sn) {
   sn.pa.forEach((q, i) => { if (!fewFx || i % 2 === 0) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] }); });
   if (particles.length > 1200) particles.splice(0, particles.length - 1200);
   if (sn.bs) for (const q of sn.bs) burstLocal(q[0], q[1], q[2], q[3], q[4], q[5]);
-  for (const q of sn.ri) rings.push({ x: q[0], y: q[1], r: 0, max: q[2], color: q[3], life: q[4], t: q[5] });
+  for (const q of sn.ri) rings.push({ x: q[0], y: q[1], r: 0, max: q[2], color: q[3], life: q[4], t: q[5], boom: q[6] });
   for (const q of sn.bl) bolts.push({ pts: q.pts.map(p2 => ({ x: p2[0], y: p2[1] })), t: 0, life: q.life, dark: !!q.dark, needle: !!q.needle, red: !!q.red });
   for (const q of sn.tx) addText(q[0], q[1], q[2], q[3], q[4], !!q[5], q[6]);
   for (const q of sn.sl) slashes.push(Object.assign(q, { o: ownerOf(q) }));

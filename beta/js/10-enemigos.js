@@ -66,7 +66,7 @@ function damageEnemy(e, base, fixed) {
   if (e.dummy) { e.hitT = game.t; if (e.hp < 1) e.hp = 1; }
   if (crit) stats.crits++;
   if (d > stats.maxHit) stats.maxHit = d;
-  if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) addText(e.x + rand(-8, 8), e.y - e.r - 4, Math.round(d) + (crit ? '!' : ''), crit ? '#facc15' : '#ffffff', crit ? 19 : 13, crit);
+  if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) Pulido.num(e, d, crit);
   if (game.mode && rule('cristal') && !fixed) { e.hp -= d; }   // cristal: todo hace el doble
   if (e.hp > 0 && P.execute && e.type !== 'jefe' && !e.dummy && !e.elite && e.hp < e.maxHp * P.execute) { e.hp = 0; addText(e.x, e.y - e.r - 14, '¡Ejecutado!', '#f87171', 12, true, 0.6); }
   if (e.hp <= 0) killEnemy(e);
@@ -77,6 +77,7 @@ function killEnemy(e) {
   if (e.dead) return;
   if (e.dummy) { e.hp = 1; e.hitT = game.t; return; }   // los muñecos no mueren
   e.dead = true;
+  Pulido.die(e);   // se parte en trozos (pulido.js)
   stats.kills++;
   if (typeof KT !== 'undefined') KT.onKill(e);   // kits.js: «al matar» de los personajes del Elenco
   bestiaryAdd(e);
