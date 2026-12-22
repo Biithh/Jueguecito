@@ -845,6 +845,7 @@ function drawHero(c, x, y, a, o) {
   }
   for (const s of [-1, 1]) hell(-3 + (o.moving ? Math.sin(g.t * 13) * s * 1.5 : 0), s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : gold ? '#facc15' : H.suit, H.line, 2);   // hombros
   if (c.kind === 'strum') { ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
+  else if (o.pl && Posturas.cuerpo(o.pl, c, H)) ;   // puñetazo con su propio brazo (posturas.js)
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
@@ -881,7 +882,8 @@ function drawAvatar(c, x, y, a, o) {
     Escena.shape(sceneQ,x,y,a,false)
   }
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
-  if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
+  if (big && o.pl && o.pl.jump) o.scale = (o.scale || 1) * VIS_SCALE;   // en el aire la sombra ya está en el suelo
+  else if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
   if (big) {   // respira en reposo y se estira un poco al andar
     const t = o.t || 0; o.scale *= o.moving ? 1 + 0.035 * Math.sin(t * 14) : 1 + 0.018 * Math.sin(t * 2.6);
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
@@ -1319,11 +1321,10 @@ function drawPlayer(cx, cy) {
     ctx.restore();
   }
   if (P.jump && c.id === 'verde') { hkJumpDraw(P, x, y, c, a); return; }   // Gran salto de la Bestia verde (69-verde.js)
-  if (P.jump) {   // Saltarín en el aire: sombra en el suelo y el personaje arriba
-    const f = 1 - P.jump.t / P.jump.total, h = Math.sin(f * Math.PI) * 90;
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 6, 14 - h * 0.05, 7 - h * 0.025, 0, 0, TAU); ctx.fill();
-    drawAvatar(c, x, y - h, a, { t: game.t, recoil: P.recoil, scale: 1 + h / 300 });
-    return;
+  if (P.jump) {   // en el aire: sombra en el suelo; la altura la pone animBody (16-animaciones.js)
+    const f = 1 - P.jump.t / P.jump.total, H = P.jump.h || 90, h = Math.sin(f * Math.PI) * H, u = h / H, w = c.r * Escena.size(c, P);
+    ctx.save(); ctx.globalAlpha *= 0.42 - 0.2 * u; ctx.fillStyle = '#07050f'; ctx.beginPath(); ctx.ellipse(x, y + 6, w * (1.15 - 0.45 * u), w * (0.58 - 0.24 * u), 0, 0, TAU); ctx.fill(); ctx.restore();   // la sombra se queda en el suelo y encoge
+    ctx.save(); ctx.globalAlpha *= f < 0.5 ? 0.5 * (1 - f * 2) : 0.55 * (f * 2 - 1); ctx.strokeStyle = '#fff6e0'; ctx.lineCap = 'round'; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = -2; i <= 2; i++) { const X = x + i * w * 0.42, L = w * (1.1 - 0.2 * Math.abs(i)), Y = f < 0.5 ? y - h + w * 0.9 : y - h - w * 0.9 - L; ctx.moveTo(X, Y); ctx.lineTo(X, Y + L); } ctx.stroke(); ctx.restore();
   }
   if (c.id === 'bola' && P.hball > 0) { drawWbBall(P, x, y); return; }   // Bola Demoledora rodando (75-bola.js)
   if (P.ball > 0) {   // Cazadora en esfera
@@ -1707,6 +1708,7 @@ function drawSlash(s, cx, cy) {
   } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
     const own = s.o || P, prog = Math.min(1, f * 2.4), r = s.range * (0.3 + 0.7 * prog), sz = own ? Math.max(7, own.r * 0.62) * (own.giant > 0 ? 1.6 : 1) : 9;
     const px = x + Math.cos(s.ang) * r, py = y + Math.sin(s.ang) * r, fc = own ? fistColor(own.c) : '#fcd9b6';
+    if (Posturas.aire(s, x, y, own.c.color)) { if (prog >= 1 && f < 0.7) impactStar(px, py, sz * (1.1 + f * 1.6), 1 - f / 0.7); ctx.restore(); return; }   // el puño es el de la ficha
     ctx.globalAlpha = Math.min(1, (1 - f) * 2);
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
     for (const k of [-1, 0, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.7, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.7; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * (sz * 3.5) + ox, py - Math.sin(s.ang) * (sz * 3.5) + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.4 + ox, py - Math.sin(s.ang) * sz * 1.4 + oy); ctx.stroke(); }

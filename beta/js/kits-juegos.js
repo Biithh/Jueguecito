@@ -2,7 +2,7 @@
 // =============================================================== Kits del Elenco · videojuegos (16-12-2026)
 (() => {
   const { hurt, status, blast, cone, lineHit, beam, dash, blink, shot, fan, ringShots, zone, mine, aura, buff, guard, cure, clearShots, pullAll, pushAll, rep, after, say, pop, rain, foes, near, strong, big } = NV;
-  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo } = KT;
+  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, leap, pet, aimAt, angTo, hpf, heal, combo } = KT;
   const B = NV.basic;
   const shieldUp = (n, max) => { P.extraHp = Math.min(max || n, (P.extraHp || 0) + n); };
 
@@ -34,17 +34,17 @@
   def({ id: 'winston', name: 'Winston', role: 'tanque', rare: 'epico', color: '#60a5fa', body: '#94a3b8', hp: 190, speed: 245, dmg: 6, rate: 10, range: 200, weapon: 'Cañón de tesla',
     desc: 'Pasiva «Científico»: el cañón de tesla salta a todos los enemigos de delante a la vez. Cae desde los saltos con una onda.',
     atk: { t: 'shot', o: { f: 'bolt', c: '#93c5fd', sp: 1600, r: 4, life: 0.14, chain: 3 }, n: 3, cone: 0.7, snd: 'zap' },
-    ab: ['Propulsor de salto', 6, 'Saltas a donde apuntas y caes con un golpe que empuja (90).', () => { blink(340, '#60a5fa'); after(0.1, () => { blast(P.x, P.y, 150, 90, { kb: 60 }, '#60a5fa'); game.shake = Math.max(game.shake, 7); }); sfx('slam'); }],
+    ab: ['Propulsor de salto', 6, 'Saltas a donde apuntas y caes con un golpe que empuja (90).', () => { leap(340, () => { blast(P.x, P.y, 150, 90, { kb: 60 }, '#60a5fa'); game.shake = Math.max(game.shake, 7); sfx('slam'); }, { t: 0.42 }); }],
     sec: ['Barrera', 12, 'Una burbuja que se come las balas 5 s.', () => zone('dome', P.x, P.y, 120, 5, { eat: 1, col: '#60a5fa' })],
     ult: ['Furia primigenia', '«¡Raaaah!» 10 s convertido en bestia: te curas entero, tus golpes mandan a todos lejos (40 en cono) y el salto no se recarga.', () => {
       P.nvRage = 10; P.hp = P.maxHp; form('furia', 10, { spd: true, aura: ['flame', '#60a5fa'] }); say('¡RAAAAH!', '#60a5fa', 26); sfx('roar'); }],
-    abEvo: ['Salto lunar', 'Caes con una onda eléctrica (40 y aturde).', () => after(0.12, () => blast(P.x, P.y, 170, 40, { stun: 0.6 }, '#93c5fd'))],
+    abEvo: ['Salto lunar', 'Caes con una onda eléctrica (40 y aturde).', () => after(0.45, () => blast(P.x, P.y, 170, 40, { stun: 0.6 }, '#93c5fd'))],
     ultEvo: ['¡Mantequilla de cacahuete!', 'Al acabar la furia te quedas con un escudo de 80.', () => after(10, () => shieldUp(80, 80))],
     perks: [['ws1', 'Gorila', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }], ['ws2', 'Tesla', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
       ['ws3', 'Gafas', 'El salto se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }], ['ws4', 'Luna', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Horizonte lunar', 'La barrera también te cura 10 por segundo.', () => { P.wnB = true; }],
     tick(dt) { if (P.nvRage > 0) { P.nvRage -= dt; P.abCd = Math.min(P.abCd, 0.5); P._wnT = (P._wnT || 0) - dt; if (P._wnT <= 0 && P.fireCd > 0) { P._wnT = 0.45; cone(130, 1.4, 40, { kb: 90 }); } } if (P.wnB && mine('dome').some(z => d2(z.x, z.y, P.x, P.y) < z.r * z.r)) heal(10 * dt); },
-    anims: ['slam', 'roar', 'plant'] });
+    anims: [null, 'roar', 'plant'] });
 
   def({ id: 'kiriko', name: 'Kiriko', role: 'apoyo', rare: 'epico', color: '#38bdf8', body: '#f8fafc', hp: 110, speed: 260, dmg: 16, rate: 2.6, weapon: 'Kunais',
     desc: 'Pasiva «Ofuda»: cada 3 s lanzas 3 talismanes que vuelan solos a curar al aliado más herido (10 cada uno). Los kunais a la cabeza hacen el triple (15 %).',
@@ -135,7 +135,7 @@
     desc: 'Pasiva «Rey de los Koopa»: el caparazón con pinchos te protege por detrás (−40 % de daño cuando te pegan por la espalda) y los zarpazos queman.',
     atk: { t: 'melee', c: '#f97316', look: 'fire', arc: 1.4, combo: 3, fx: { burn: 10, bt: 2 } },
     ab: ['Aliento de fuego', 9, 'Un chorro de fuego delante durante 2 s (60/s y quema).', () => { zone('beam', P.x, P.y, 50, 2, { follow: true, follow2: true, a: P.angle, len: 260, beamDps: 60, col: '#f97316' }); sfx('flame'); }],
-    sec: ['Bomba de Bowser', 7, 'Saltas y caes de culo con el caparazón (140 en área, aturde).', () => { blink(260, '#f97316'); after(0.15, () => { blast(P.x, P.y, 170, 140, { stun: 0.8, kb: 40 }, '#f97316'); game.shake = Math.max(game.shake, 10); }); sfx('slam'); }],
+    sec: ['Bomba de Bowser', 7, 'Saltas y caes de culo con el caparazón (140 en área, aturde).', () => { leap(260, () => { blast(P.x, P.y, 170, 140, { stun: 0.8, kb: 40 }, '#f97316'); game.shake = Math.max(game.shake, 10); sfx('slam'); }, { h: 130 }); }],
     ult: ['Bowser Furia', 'Te conviertes en el kaiju de Bowser\'s Fury 10 s: enorme, −40 % de daño, cada paso hace temblar el suelo (50 alrededor) y escupes bolas de fuego gigantes.', () => {
       P.nvFury = 10; form('furia', 10, { dmg: true, aura: ['flame', '#f97316'] }); P.armor += 0.4; say('¡GRAAAAH!', '#f97316', 28); sfx('roar');
       rep(10, 1, () => { blast(P.x, P.y, 160, 50, { kb: 30 }, '#f97316', true); shot(P.angle, { f: 'fire', d: 90, c: '#f97316', r: 16, sp: 520, boom: 120, bd: 60 }); }); after(10, () => { P.armor -= 0.4; }); }],
@@ -146,7 +146,7 @@
     leg: ['Rey Koopa', 'Siempre tienes −20 % de daño recibido.', () => { P.armor += 0.2; }],
     tick(dt) { if (P.nvFury > 0) P.nvFury -= dt; if (P.bwH > 0) { P.bwH -= dt; heal(6 * dt); } },
     onHurt(d) { const e = near(P.x, P.y, 1, 120)[0]; if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x), df = Math.abs(((a - P.angle + Math.PI * 3) % TAU) - Math.PI); if (df > 2) heal(d * 0.4); } },
-    anims: ['roar', 'power', 'slam'] });
+    anims: ['roar', 'power', null] });
 
   def({ id: 'dk', name: 'Donkey Kong', role: 'tanque', rare: 'epico', color: '#dc2626', body: '#7c4a2d', hp: 195, speed: 245, melee: true, reach: 84, dmg: 21, rate: 2.2, weapon: 'Puños',
     desc: 'Pasiva «Puñetazo gigante»: el brazo da vueltas solo mientras peleas (barra de carga). La habilidad lo suelta: con la carga llena es un puñetazo brutal. Los enemigos sueltan plátanos que curan.',
@@ -366,7 +366,7 @@
     atk: { t: 'melee', c: '#93c5fd', look: 'heavy', arc: 1.5, combo: 3, on: h => { P.nvLimit = Math.min(100, (P.nvLimit || 0) + h.length * 2); } },
     bar: () => [(P.nvLimit || 0) / 100, (P.nvLimit || 0) >= 100 ? '#38bdf8' : '#facc15', 'Límite ' + Math.floor(P.nvLimit || 0)],
     ab: ['Tajo cruzado', 6, 'Tres tajos que dibujan el símbolo 凶 (3 × 60). Con el Límite lleno, el doble.', () => { const m = (P.nvLimit || 0) >= 100 ? 2 : 1; rep(3, 0.12, k => cone(140, 1, 60 * m, { kb: 20, stun: 0.2 }, P.angle + (k - 1) * 0.5)); pop(P.x, P.y, '凶', '#facc15', 22); sfx('sword'); }],
-    sec: ['Braver', 8, 'Saltas y caes con la espada (140 en área).', () => { const p = aimAt(220); blink(220, '#facc15'); after(0.15, () => blast(P.x, P.y, 120, 140, { kb: 40, stun: 0.6 }, '#93c5fd')); }],
+    sec: ['Braver', 8, 'Saltas y caes con la espada (140 en área).', () => { leap(220, () => blast(P.x, P.y, 120, 140, { kb: 40, stun: 0.6 }, '#93c5fd'), { h: 115 }); }],
     ult: ['Omnislash', 'Te lanzas de enemigo en enemigo con 15 tajos (50 cada uno) y un último golpe desde el aire (200). Con el Límite lleno, +50 % y se gasta.', () => {
       const m = (P.nvLimit || 0) >= 100 ? 1.5 : 1; if (m > 1) P.nvLimit = 0; say(m > 1 ? 'Omnislash ver. 5' : 'Omnislash', '#93c5fd', 24);
       rep(15, 0.1, () => { const e = near(P.x, P.y, 3, 400)[Math.floor(Math.random() * 3)]; if (e) { hop(e); hurt(e, 50 * m, { stun: 0.3 }); } });
@@ -377,7 +377,7 @@
       ['cl3', 'Mercenario', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['cl4', 'Tifa', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Recuerdos de Zack', 'El Límite empieza lleno al empezar cada oleada.', () => { P.nvLimit = 100; }],
     onHurt(d) { P.nvLimit = Math.min(100, (P.nvLimit || 0) + d * 1.5 * (P.clG || 1)); },
-    anims: ['lunge', 'vanish', 'power'] });
+    anims: ['lunge', 'vanish', null] });
 
   def({ id: 'sefirot', name: 'Sefirot', role: 'dano', rare: 'legendario', color: '#e5e7eb', body: '#111827', hp: 135, speed: 255, melee: true, reach: 140, dmg: 19, rate: 2.2, weapon: 'Masamune',
     desc: 'Pasiva «Ala única»: con menos de la mitad de vida te sale el ala negra: +30 % de velocidad y la Masamune corta en ondas. «Nunca seré un recuerdo.»',
@@ -428,14 +428,14 @@
     desc: 'Pasiva «Hoja oculta»: mata al instante a los mobs normales con menos del 30 % de vida. Tras la bomba de humo, el primer golpe es un asesinato (mata por debajo del 70 %).',
     atk: { t: 'melee', c: '#e5e7eb', look: 'cut', arc: 0.9, combo: 3, fx: { exec: 0.3 }, on: h => { if (P._ezA && h[0]) { P._ezA = 0; hurt(h[0], P.c.dmg * 2, { exec: 0.7 }); pop(h[0].x, h[0].y, '¡Asesinado!', '#dc2626'); } } },
     ab: ['Bomba de humo', 9, 'Tiras la bomba: los de alrededor quedan ciegos 2 s, te vuelves invisible y el siguiente golpe asesina.', () => { zone('field', P.x, P.y, 140, 2.5, { col: '#94a3b8' }); for (const e of foes(P.x, P.y, 140)) stun(e, 2); P.stealth = Math.max(P.stealth || 0, 2); P._ezA = 1; sfx('smoke'); }],
-    sec: ['Salto de fe', 10, 'Saltas desde lo alto donde apuntas y caes sobre los enemigos con las dos hojas (130).', () => { blink(380, '#f8fafc'); after(0.15, () => blast(P.x, P.y, 100, 130, { exec: 0.3, stun: 0.5 }, '#f8fafc')); }],
+    sec: ['Salto de fe', 10, 'Saltas desde lo alto donde apuntas y caes sobre los enemigos con las dos hojas (130).', () => { leap(380, () => blast(P.x, P.y, 100, 130, { exec: 0.3, stun: 0.5 }, '#f8fafc'), { h: 165 }); }],
     ult: ['La Hermandad', '«Nada es verdad, todo está permitido.» Llamas a 4 asesinos de la Hermandad que caen sobre los más fuertes y pelean a tu lado 10 s.', () => {
       say('Nada es verdad, todo está permitido.', '#f8fafc', 18); for (const e of strong(P.x, P.y, 4, 700)) hurt(e, 90, { exec: 0.3 }); pet('assassin', 4, 10, { bite: 34, seek: 360 }); }],
     abEvo: ['Ballesta', 'Al lanzar el humo disparas 3 dardos venenosos (30).', () => fan(3, 0.5, { f: 'arrow', d: 30, c: '#22c55e', sp: 1000, r: 4, fx: { poison: 10 } })],
     ultEvo: ['Mentor', 'Los asesinos también lanzan bombas de humo.', () => { for (const e of strong(P.x, P.y, 4, 700)) stun(e, 1.5); }],
     perks: [['ez1', 'Auditore', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['ez2', 'Doble hoja', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }],
       ['ez3', 'Parkour', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['ez4', 'Florencia', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }]],
-    leg: ['Requiescat in pace', 'La hoja oculta mata por debajo del 45 %.', () => { P.wDmg *= 1.15; }], anims: ['vanish', 'lunge', 'call'] });
+    leg: ['Requiescat in pace', 'La hoja oculta mata por debajo del 45 %.', () => { P.wDmg *= 1.15; }], anims: ['vanish', 'lunge', null] });
 
   def({ id: 'yorha', name: '2B', role: 'dano', rare: 'legendario', color: '#f8fafc', body: '#111827', hp: 120, speed: 265, melee: true, reach: 100, dmg: 16, rate: 3, weapon: 'Espadas y Pod',
     desc: 'Pasiva «Pod 042»: tu Pod flota a tu lado y dispara solo al enemigo más cercano. Esquivar justo cuando te van a dar ralentiza el tiempo.',

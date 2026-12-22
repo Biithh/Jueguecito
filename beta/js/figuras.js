@@ -519,7 +519,8 @@ const Figuras=(()=>{
   stone(0,0,1.7,-.3);
   pair(s=>{
    crystal(7,-7,.67,.4,'#bc5bef');stone(13,-4,.99,s*.23);
-   at(15,9+(s===o.swing?r*6:0),1,0,()=>{
+   const pm=o.pl?Posturas.golpe(o.pl,'golem',s):null;if(pm?.y>16)for(let i=0;i<3;i++)stone(13+(pm.x-13)*i/3,1+(pm.y-8)*i/3,.62,i*.8+s);
+   at(pm?pm.x:15,pm?pm.y:9+(s===o.swing?r*6:0),pm?.k||1,0,()=>{
     stone(0,0,.94,-.44);for(let i=-1;i<=1;i++)stone(i*3.9,5-Math.abs(i),.31,i*.16)
    })
   });
@@ -536,7 +537,8 @@ const Figuras=(()=>{
   ball(0,0,15,night());
   pair(s=>{
    el(13,-3,6.8,8,steel());ln('M10 -8Q15 -11 18 -5',white,.85);
-   at(15,6+(s===o.swing?5*r:0),1,0,()=>{
+   const pm=o.pl?Posturas.golpe(o.pl,'coloso',s):null;if(pm?.y>16)Posturas.brazo(pm,13,'#667889',true);
+   at(pm?pm.x:15,pm?pm.y-5:6+(s===o.swing?5*r:0),pm?.k||1,0,()=>{
     el(0,0,5,7,night());ln('M-4 -3Q0 -1 4 -3M-4 0Q0 2 4 0','#9fafbd',.85);fist(0,6,steel(),1.18)
    });el(11,-1,2.5,4.4,'#48566a')
   });

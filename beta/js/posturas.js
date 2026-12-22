@@ -54,7 +54,34 @@ const Posturas = (() => {
     const A = q.anim; if (!A || !GESTO[A.k]) return null; const p = (reloj() - A.s) / A.d; if (p < 0 || p >= 1) return null;
     return GESTO[A.k](s, p < A.h ? p / A.h : 1, p < A.h ? 0 : (p - A.h) / max(.01, 1 - A.h), p >= A.h);
   }
-  const mano = (q, id, s) => rayo(q, id, s) || gesto(q, id, s);
+  // ------------------------------------------------------------------ puñetazos: el brazo de la ficha se estira hasta el golpe y vuelve (el otro se queda en guardia)
+  // Lo apunta visto() al ver un tajo nuevo de tipo puñetazo en `slashes` (también en el invitado). No pegan con sus manos: los que pegan con su stand, el coche y las alas.
+  const AJENO = new Set('anima josuke dio rayo arrendajo'.split(' ')), vistos = new WeakSet();
+  const suyo = q => q && !Taller.original && !AJENO.has(q.c.id) && !q.titan && !(q.alien >= 0 && q.c.id === 'omni') && !(q.c.id === 'sukuna') && !Bocas.fixed.has(q.c.id);
+  function visto() {
+    if (typeof game === 'undefined' || !game) return;
+    for (const s of slashes) { if (vistos.has(s)) continue; vistos.add(s); const q = s.o || P; if (!(s.style === 'punch' || Escena.isPunch(s) && s.style === 'nv') || !suyo(q)) continue; const t = reloj() - (s.t || 0), a = q._jab, gap = a ? t - a.t : 1; if (a && gap < .05) { s._jab = a; continue; } s._jab = q._jab = { t, f: s.flip === undefined ? -(a?.f || 1) : s.flip > 0 ? 1 : -1, r: s.range, fin: !!s.fin, d: max(.15, min(.32, gap * .96)) }; }
+  }
+  function fuerza(q) { const J = q && q._jab; if (!J) return 0; const u = (reloj() - J.t) / J.d; return u < 0 || u >= 1 ? 0 : u < .14 ? .45 + .55 * sat(u / .14) : u < .4 ? 1 : 1 - sua((u - .4) / .6); }
+  const largoGolpe = q => max(11, min(25, q._jab.r * .62 / Bocas.scale(q) - 7));
+  function golpe(q, id, s) { const e = fuerza(q); if (!e) return null; const J = q._jab, k = J.fin ? 1.5 : 1.28; return s === J.f ? mez({ x: 15, y: 8, a: 0, k: 1 }, { x: 4.5, y: 9 + largoGolpe(q), a: .04, k }, e) : mez({ x: 15.5, y: 8, a: 0 }, { x: 16.5, y: 2.5, a: .25 }, e); }
+  const avance = q => fuerza(q) * (q._jab?.fin ? 12 : 8);   // el cuerpo acompaña
+  // fichas originales (Superman, Naoya): los dos brazos vistos desde arriba, x hacia delante
+  function cuerpo(q, c, H) { if (!fuerza(q) || !suyo(q)) return false; const k = c.r / 16; for (const s of [-1, 1]) { const m = golpe(q, c.id, s); animArm(-1, -s * c.r * .92, m.y * k - 3, -m.x * s * k, c.r * .44, H.suit, H.suit); drawFist(m.y * k + 1, -m.x * s * k, 0, c.r * .3 * (m.k || 1), H.fist || fistColor(c)); } return true; }
+  // punta del puño en el mundo (para el aire que levanta)
+  const punta = q => { const m = golpe(q, q.c.id, q._jab.f) || { x: 15, y: 8 }, p = Bocas.en(q, m.x * q._jab.f, m.y + 6), a = ang(q), d = avance(q); return { x: p.x + cos(a) * d, y: p.y + sin(a) * d }; };
+  // brazo de las fichas del Elenco: del hombro (x0) a la mano cuando está lejos
+  function brazo(m, x0, c, ancho) { if (!m) return; const dx = m.x - x0, dy = m.y - 1, L = Math.hypot(dx, dy); if (L < 13) return; const g = ctx, w = ancho ? 10 : 7.6; g.save(); g.lineCap = 'round'; for (const [v, col] of [[w + 2.6, '#111827'], [w, c]]) { g.strokeStyle = col; g.lineWidth = v; g.beginPath(); g.moveTo(x0 - 1, 1); g.quadraticCurveTo(x0 + 1, 1 + dy * .45, m.x, m.y - 4); g.stroke(); } g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0 + w * .16, 4); g.quadraticCurveTo(x0 + 1 + w * .2, 1 + dy * .45, m.x + w * .2, m.y - 6); g.stroke(); g.restore(); }
+  // el aire del golpe: estelas pegadas al brazo y un frente curvo que sigue hasta el alcance real. Devuelve false si el puño no es de la ficha
+  function aire(s, x, y, col) {
+    const J = s._jab, q = s.o || P; if (!J || !q._jab || !suyo(q)) return false; const g = ctx, f = sat(s.t / s.life), p = punta(q), ox = p.x - q.x, oy = p.y - q.y, z = J.fin ? 1.35 : 1, w = max(7, q.c.r * .55) * z, L0 = ox * cos(s.ang) + oy * sin(s.ang), v0 = -ox * sin(s.ang) + oy * cos(s.ang), L = L0 + (max(L0 + 6, s.range * .92) - L0) * (1 - (1 - f) ** 2.6), o = 1 - f;
+    g.save(); g.translate(x, y); g.rotate(s.ang); g.globalAlpha *= sat(o * 1.7); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); for (const j of [-1, 0, 1]) { const u = v0 + j * w * .85, a = L0 - (j ? 14 : 20) * z - 8 * f, b = L0 - 4 + 10 * f; g.moveTo(a, u); g.lineTo(b, u - 1.6 * o); g.lineTo(b, u + 1.6 * o); } g.fill();
+    g.globalCompositeOperation = 'lighter'; const R = w * (1.5 + f * 1.5); for (const [m, c, k] of [[1, col, .75], [.55, '#ffffff', .9]]) { g.globalAlpha = sat(o * 1.5) * k; g.fillStyle = c; g.beginPath(); g.ellipse(L - R * .72, v0 * (1 - f), R, R * 1.02, 0, -1.1, 1.1); g.ellipse(L - R * (.72 + .34 * m * o + .05), v0 * (1 - f), R * (1 + .06 * m), R * 1.02, 0, 1.1, -1.1, true); g.fill(); }
+    g.restore(); return true;
+  }
+  // en el aire: brazos arriba al subir y los dos puños por delante al caer
+  function salto(q, s) { const J = q && q.jump; if (!J) return null; const f = 1 - J.t / J.total; return f < .62 ? mez({ x: 15, y: 8, a: 0, k: 1 }, { x: 18, y: -7, a: .7, k: 1.2 }, sua(f * 3)) : mez({ x: 18, y: -7, a: .7, k: 1.2 }, { x: 7, y: 19, a: -.15, k: 1.35 }, sua((f - .62) / .3)); }
+  const mano = (q, id, s) => rayo(q, id, s) || salto(q, s) || golpe(q, id, s) || gesto(q, id, s);
   // ¿pone la ficha sus propias manos en los gestos?
   const propias = q => !Taller.original && !q?.titan && q?.c?.id !== 'chef';
   // Hacia dónde mira el dibujo: mientras dura un rayo mantenido, la cabeza sigue al rayo y no al ratón
@@ -85,5 +112,5 @@ const Posturas = (() => {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = .75 + .2 * sin(t * 33); g.fillStyle = c; g.beginPath(); g.ellipse(0, H * .3, W * .85 * k, H * .8 * k, 0, 0, PI * 2); g.fill(); g.restore();
     forma(1); g.strokeStyle = '#1a0a12'; g.lineWidth = 1.35; g.lineJoin = 'round'; g.stroke(); g.restore();
   }
-  return { mano, rayo, gesto, propias, ang, boca, abierta, remate, dedos, dosDedos, llama, rayoDe, BOCA };
+  return { mano, rayo, gesto, golpe, salto, visto, avance, brazo, aire, cuerpo, punta, propias, ang, boca, abierta, remate, dedos, dosDedos, llama, rayoDe, BOCA };
 })();

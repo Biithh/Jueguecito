@@ -3,7 +3,7 @@
 // Cada personaje con una mecánica propia sacada de su serie (barra, forma, marcas…). Motor: elenco.js (NV) + kits.js (KT).
 (() => {
   const { hurt, status, blast, cone, lineHit, beam, dash, blink, shot, fan, ringShots, zone, mine, aura, buff, guard, cure, clearShots, pullAll, pushAll, rep, after, say, pop, rain, foes, near, strong, big } = NV;
-  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo } = KT;
+  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, leap, pet, aimAt, angTo, hpf, heal, combo } = KT;
   const B = NV.basic;
 
   // ================================================ Dragon Ball
@@ -87,8 +87,8 @@
     atk: { t: 'melee', c: '#c4b5fd', look: 'cut', arc: 1.7, combo: 3, finMul: 1.8, on: (h, fin) => { gain(h.length * 2); if (fin) shot(P.angle, { f: 'blade', d: 40, c: '#c4b5fd', r: 8, sp: 700, pierce: 6, life: 0.6 }); } },
     ab: ['Burning Attack', 8, 'Haces los gestos con las manos y lanzas la bola de fuego que estalla (140 en 120).', () => { say('¡Burning Attack!', '#fb923c'); after(0.3, () => shot(P.angle, { f: 'fire', d: 140, c: '#fb923c', r: 11, sp: 620, boom: 120, bd: 90 })); }],
     sec: ['Cortes contra Freezer', 9, 'Saltas sobre el enemigo y lo cortas en pedazos en el aire: 6 tajos rápidos (25 cada uno) y una onda final (60).', () => {
-      const e = near(P.x, P.y, 1, 300)[0]; if (!e) return; hop(e); rep(6, 0.06, k => { cone(110, TAU, 25, { stun: 0.2 }); slashes.push({ x: P.x, y: P.y, ang: k * 1.1, arc: 1.4, range: 100, t: 0, life: 0.18, style: 'nv', look: 'cut', col: '#c4b5fd', flip: k % 2 ? 1 : -1, follow: true }); });
-      after(0.42, () => blast(P.x, P.y, 140, 60, { kb: 20 }, '#c4b5fd')); }],
+      const e = near(P.x, P.y, 1, 300)[0]; if (!e) return; leap(e, () => { rep(6, 0.06, k => { cone(110, TAU, 25, { stun: 0.2 }); slashes.push({ x: P.x, y: P.y, ang: k * 1.1, arc: 1.4, range: 100, t: 0, life: 0.18, style: 'nv', look: 'cut', col: '#c4b5fd', flip: k % 2 ? 1 : -1, follow: true }); });
+      after(0.42, () => blast(P.x, P.y, 140, 60, { kb: 20 }, '#c4b5fd')); }, { t: 0.26 }); }],
     ult: ['Espada de la esperanza', 'Reúnes la energía de toda la Tierra en la espada: una hoja de luz gigante que cae en línea (320) y corta a todos. Más daño cuanta más Esperanza (hasta ×1,5).', () => {
       const m = 1 + (P.ktM || 0) / 200; P.ktM = 0; say('¡Espada de la esperanza!', '#93c5fd', 24); zone('beam', P.x, P.y, 50, 0.9, { a: P.angle, len: 820, col: '#93c5fd' });
       after(0.5, () => { lineHit(P.x, P.y, P.angle, 820, 60, 320 * m, { kb: 30 }); game.shake = Math.max(game.shake, 14); game.flash = 0.3; sfx('saber'); }); }],
@@ -97,7 +97,7 @@
     perks: [['tr1', 'Entrenado por Gohan', '+15 % de daño de la espada.', 2, () => { P.wDmg *= 1.15; }], ['tr2', 'Espada de Tapion', '+15 % de alcance.', 2, () => { P.reachMult *= 1.15; }],
       ['tr3', 'Superviviente', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }], ['tr4', 'Bulma', 'La Esperanza se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
     leg: ['Súper saiyan Rage', 'El 3.er tajo del combo dispara 3 ondas en abanico.', () => { P.extraProj += 2; }],
-    anims: ['cast', 'lunge', 'power'] });
+    anims: ['cast', 'lunge', null] });
 
   // Majin Buu: lo que convierte en caramelo, se lo come
   def({ id: 'buu', name: 'Majin Buu', role: 'tanque', rare: 'epico', color: '#f9a8d4', body: '#7e22ce', hp: 200, speed: 210, dmg: 12, rate: 2.6, weapon: 'Chicle de ki',
@@ -223,19 +223,19 @@
     desc: 'Pasiva «Diable Jambe»: las patadas calientan la pierna. Al llegar a 100, la pierna arde 8 s: las patadas queman. Además, como buen cocinero, al matar a veces suelta comida que cura.',
     meter: { max: 100, c: '#f97316', name: 'Calor' },
     atk: { t: 'melee', c: '#fde68a', look: 'kick', arc: 1.3, combo: 4, on: (h) => { gain(h.length * 4); if (inF('jambe')) for (const e of h) status(e, { burn: 15, bt: 2 }); } },
-    ab: ['Collier Shoot', 7, 'Una patada voladora al cuello: saltas al enemigo y lo mandas lejos (130).', () => { const e = near(P.x, P.y, 1, 320)[0]; if (!e) return; hop(e); hurt(e, 130, { kb: 80, stun: 0.5 }); say('Collier!', '#fde68a'); sfx('kick'); }],
-    sec: ['Sky Walk', 9, 'Caminas por el aire: saltas a donde apuntas sin que te toquen y caes de una patada (90 alrededor).', () => { blink(320, '#fde68a'); guard(0.6); after(0.1, () => blast(P.x, P.y, 130, 90, { kb: 30 }, '#fde68a')); }],
+    ab: ['Collier Shoot', 7, 'Una patada voladora al cuello: saltas al enemigo y lo mandas lejos (130).', () => { const e = near(P.x, P.y, 1, 320)[0]; if (!e) return; leap(e, () => { hurt(e, 130, { kb: 80, stun: 0.5 }); say('Collier!', '#fde68a'); sfx('kick'); }, { t: 0.24, h: 40 }); }],
+    sec: ['Sky Walk', 9, 'Caminas por el aire: saltas a donde apuntas sin que te toquen y caes de una patada (90 alrededor).', () => { leap(320, () => blast(P.x, P.y, 130, 90, { kb: 30 }, '#fde68a')); }],
     ult: ['Ifrit Jambe', 'La pierna arde en azul: 8 patadas giratorias de fuego (60 cada una) que queman (25/s).', () => {
       form('jambe', 8, { dmg: true, aura: ['flame', '#3b82f6'] }); say('Ifrit Jambe', '#60a5fa', 24);
       rep(8, 0.2, k => { cone(180, TAU, 60, { burn: 25, bt: 3, kb: 15 }); slashes.push({ x: P.x, y: P.y, ang: k * 0.8, arc: 2.5, range: 170, t: 0, life: 0.2, style: 'nv', look: 'fire', col: '#3b82f6', flip: 1, follow: true }); }); }],
-    abEvo: ['Concassé', 'Tras el Collier, caes en picado sobre el mismo sitio (80 en área).', () => after(0.3, () => blast(P.x, P.y, 120, 80, { stun: 0.4 }, '#f97316'))],
+    abEvo: ['Concassé', 'Tras el Collier, caes en picado sobre el mismo sitio (80 en área).', () => after(0.3, () => leap(0, () => blast(P.x, P.y, 120, 80, { stun: 0.4 }, '#f97316'), { h: 120 }))],
     ultEvo: ['Raid Suit', 'El Germa te hace invisible 2 s al acabar.', () => after(1.7, () => { P.stealth = Math.max(P.stealth || 0, 2); })],
     perks: [['sj1', 'Cocinero del Baratie', 'Al matar, 20 % de dejar comida (cura 15).', 2, () => { P.foodChance = (P.foodChance || 0) + 0.2; }], ['sj2', 'Pierna negra', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
       ['sj3', '¡Nami-swan!', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['sj4', 'Fuego del infierno', 'El Calor sube el doble de rápido.', 1, () => { P.ktGain = 2; }]],
     leg: ['Germa 66', 'Con la pierna ardiendo eres un 25 % más resistente.', () => { P.sjGerma = true; }],
     tick() { if (!inF() && has(100)) { P.ktM = 0; form('jambe', 8, { dmg: true, aura: ['flame', '#f97316'] }); say('Diable Jambe', '#fb923c'); if (P.sjGerma) guard(1); } },
     onKill(e) { if (Math.random() < (P.foodChance || 0)) heal(15); },
-    anims: ['lunge', 'vanish', 'spin'] });
+    anims: [null, 'vanish', null] });
 
   // Ace: Mera Mera; sus llamas dejan suelo ardiendo
   def({ id: 'ace', name: 'Ace', role: 'dano', rare: 'epico', color: '#f97316', body: '#1f2937', hp: 120, speed: 250, dmg: 13, rate: 3.2, weapon: 'Puños de fuego',
@@ -451,7 +451,7 @@
     meter: { max: 100, c: '#facc15', name: 'Poder', regen: -1.5 },
     atk: { t: 'melee', c: '#facc15', look: 'punch', arc: 1.2, combo: 3, on: h => gain(h.length * 4) },
     ab: ['Texas Smash', 6, 'Un puñetazo que abre una ráfaga de aire en cono (130).', () => { Escena.smash(false,130);say('TEXAS SMASH!', '#facc15'); }],
-    sec: ['¡Ya estoy aquí!', 12, 'Llegas de un salto donde apuntas riéndote (100 alrededor) y curas 25 a los aliados.', () => { blink(360, '#facc15'); after(0.1, () => { blast(P.x, P.y, 160, 100, { kb: 40 }, '#facc15'); cure(25, 220); say('¡YA ESTOY AQUÍ!', '#facc15', 20); }); }],
+    sec: ['¡Ya estoy aquí!', 12, 'Llegas de un salto donde apuntas riéndote (100 alrededor) y curas 25 a los aliados.', () => { leap(360, () => { blast(P.x, P.y, 160, 100, { kb: 40 }, '#facc15'); cure(25, 220); say('¡YA ESTOY AQUÍ!', '#facc15', 20); }, { h: 150 }); }],
     ult: ['United States of Smash', 'Concentras todo el Poder en un puñetazo al frente. El cono de presión empuja y aturde (hasta 450).', () => {
       const m=.6+(P.ktM||0)/250;P.ktM=0;P.smashPrep=game.t; say('UNITED STATES OF SMASH!', '#facc15',24);
       after(.8,()=>Escena.smash(true,450*m))}],
@@ -461,7 +461,7 @@
       ['am3', 'Músculos', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }], ['am4', 'Nana', 'Texas Smash se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
     leg: ['Edad de oro', 'El Poder no baja.', () => { P.amGold = true; }],
     tick(dt) { if (!P._amI) { P._amI = 1; P.ktM = 100; } if (P.amGold) gain(1.5 * dt); else if (P.amSlow) gain(0.75 * dt); const weak = (P.ktM || 0) <= 0; if (weak !== !!P._amW) { P.wDmg *= weak ? 0.7 : 1 / 0.7; P._amW = weak; if (weak) pop(P.x, P.y, '*cof*', '#94a3b8'); } },
-    anims: ['punch', 'vanish', 'charge'] });
+    anims: ['punch', 'vanish', null] });
 
   // ================================================ Bleach
   def({ id: 'ichigo', name: 'Ichigo', role: 'dano', rare: 'legendario', color: '#fb923c', body: '#111827', hp: 140, speed: 250, melee: true, reach: 115, dmg: 20, rate: 2.1, weapon: 'Zangetsu',
@@ -529,7 +529,7 @@
     meter: { max: 100, c: '#ef4444', name: 'Seriedad' },
     atk: { t: 'melee', c: '#fde68a', look: 'punch', arc: 1.1, combo: 4, fx: { exec: 0.4 }, on: h => { for (const e of h) { if (big(e) || e.maxHp > 300) gain(4); else if (P.saBald && !e.dead) hurt(e, 0, { exec: 0.6 }); } } },
     ab: ['Puñetazos normales consecutivos', 7, 'Una lluvia de puñetazos delante (12 × 20) tan rápida que solo se ven puños.', () => { rep(12, 0.05, () => cone(110, 1, 20, { kb: 5 })); sfx('punch'); }],
-    sec: ['Salto normal', 9, 'Saltas a donde apuntas y caes rompiendo el suelo (80 alrededor).', () => { blink(400, '#facc15'); after(0.1, () => blast(P.x, P.y, 150, 80, { stun: 0.5 }, '#fde68a')); }],
+    sec: ['Salto normal', 9, 'Saltas a donde apuntas y caes rompiendo el suelo (80 alrededor).', () => { leap(400, () => blast(P.x, P.y, 150, 80, { stun: 0.5 }, '#fde68a'), { h: 170 }); }],
     ult: ['Puñetazo serio', '«Serie de puñetazos serios: Puñetazo serio.» Gastas la Seriedad: un golpe que parte las nubes en línea (450, ×1 a ×3 según la Seriedad).', () => {
       const m = 1 + 2 * (P.ktM || 0) / 100; P.ktM = 0; say('Puñetazo serio.', '#fde68a', 26);
       after(0.6, () => { lineHit(P.x, P.y, P.angle, 1200, 90, 450 * m, { kb: 200 }); zone('beam', P.x, P.y, 130, 1.2, { a: P.angle, len: 1200, col: '#fde68a' }); game.shake = 25; game.flash = 0.6; sfx('nuke'); }); }],
@@ -538,7 +538,7 @@
     perks: [['sa1', '100 flexiones', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['sa2', '100 abdominales', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }],
       ['sa3', '10 km corriendo', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['sa4', 'Rebajas del súper', 'La Seriedad sube el doble.', 1, () => { P.ktGain = 2; }]],
     leg: ['Calvo con capa', 'Los puñetazos matan de un golpe a los mobs por debajo del 60 %.', () => { P.saBald = true; }],
-    anims: ['punch', 'vanish', 'charge'] });
+    anims: ['punch', 'vanish', null] });
 
   def({ id: 'genos', name: 'Genos', role: 'dano', rare: 'epico', color: '#fb923c', body: '#374151', hp: 125, speed: 250, dmg: 14, rate: 3, weapon: 'Cañones incendiarios',
     desc: 'Pasiva «Núcleo de cyborg»: disparar calienta el núcleo. A 100 se sobrecalienta: el siguiente disparo es un cañón incendiario enorme y luego te enfrías.',
@@ -673,7 +673,7 @@
     desc: 'Pasiva «Princesa Espina»: matar te da «Encargos». Con 3 encargos, el siguiente golpe es un asesinato (mata a los mobs no jefe con menos del 60 %).',
     meter: { max: 3, c: '#e11d48', name: 'Encargos' },
     atk: { t: 'shot', o: { f: 'knife', c: '#facc15', sp: 1000, r: 5, pierce: 1, z: (b, e) => { if (has(P.yoF ? 2 : 3) && !big(e)) { P.ktM = 0; hurt(e, 0, { exec: 0.6 }); pop(e.x, e.y, '¡Asesinada!', '#e11d48'); } } }, n: 2, cone: 0.1, snd: 'knife' },
-    ab: ['Patada de la espina', 6, 'Una patada voladora al cuello del más cercano (140, lo manda lejos).', () => { const e = near(P.x, P.y, 1, 300)[0]; if (!e) return; hop(e); hurt(e, 140, { kb: 90, stun: 0.5 }); sfx('kick'); }],
+    ab: ['Patada de la espina', 6, 'Una patada voladora al cuello del más cercano (140, lo manda lejos).', () => { const e = near(P.x, P.y, 1, 300)[0]; if (!e) return; leap(e, () => { hurt(e, 140, { kb: 90, stun: 0.5 }); sfx('kick'); }, { t: 0.24, h: 40 }); }],
     sec: ['Baile de rosas', 10, 'Giras con las agujas: 12 agujas alrededor (35 cada una).', () => { ringShots(12, { f: 'knife', d: 35, c: '#e11d48', r: 5, sp: 800 }); }],
     ult: ['Asesinato nocturno', 'Te escondes 1 s y asesinas a los 5 más fuertes uno detrás de otro (200 cada uno, mata si tienen menos del 40 %).', () => {
       P.stealth = Math.max(P.stealth || 0, 1); say('Con su permiso…', '#e11d48', 20); strong(P.x, P.y, 5, 700).forEach((e, i) => after(0.8 + i * 0.15, () => { if (e.dead) return; hop(e); hurt(e, 200, { exec: 0.4, kb: 30 }); })); }],
@@ -683,7 +683,7 @@
       ['yo3', 'Funcionaria', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['yo4', 'Más agujas', 'Lanzas una aguja más.', 1, () => { P.extraProj += 1; }]],
     leg: ['Familia Forger', 'Con 2 encargos ya puedes asesinar.', () => { P.ktMax = 2; P.yoF = true; }],
     onKill() { gain(1, P.yoF ? 2 : 3); },
-    anims: ['lunge', 'spin', 'vanish'] });
+    anims: [null, 'spin', 'vanish'] });
 
   // Fern: Zoltraak — magia que mata a los demonios. Cuanto más rápido, mejor
   def({ id: 'fern', name: 'Fern', role: 'dano', rare: 'epico', color: '#7e22ce', body: '#111827', hp: 110, speed: 245, dmg: 8, rate: 6, weapon: 'Bastón mágico',

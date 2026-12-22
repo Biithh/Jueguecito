@@ -2,7 +2,7 @@
 // =============================================================== Kits del Elenco · Marvel y DC (16-12-2026)
 (() => {
   const { hurt, status, blast, cone, lineHit, beam, dash, blink, shot, fan, ringShots, zone, mine, aura, buff, guard, cure, clearShots, pullAll, pushAll, rep, after, say, pop, rain, foes, near, strong, big } = NV;
-  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal } = KT;
+  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, leap, pet, aimAt, angTo, hpf, heal } = KT;
   const B = NV.basic;
 
   // Black Panther: el traje de vibranio absorbe la energía cinética y la suelta
@@ -12,7 +12,7 @@
     atk: { t: 'melee', c: '#c4b5fd', look: 'cut', arc: 1.4, combo: 3, on: h => gain(h.length * 2.5) },
     ab: ['Pulso cinético', 6, 'El traje se ilumina de morado y suelta la energía guardada en una onda (60 + 2,5 por punto de energía).', () => {
       const k = P.ktM || 0; P.ktM = 0; blast(P.x, P.y, 140 + k, 60 + k * 2.5, { kb: 30 + k * 0.6, stun: k > 60 ? 0.8 : 0.3 }, '#a78bfa'); if (k > 60) game.shake = Math.max(game.shake, 10); sfx('boom'); }],
-    sec: ['Salto de la pantera', 8, 'Saltas sobre el enemigo más cercano a donde apuntas y le clavas las garras (120).', () => { const p = aimAt(380), e = near(p.x, p.y, 1, 200)[0]; if (!e) { blink(300, '#a78bfa'); return; } hop(e); hurt(e, 120, { kb: 30, stun: 0.5 }); gain(15); sfx('claw'); }],
+    sec: ['Salto de la pantera', 8, 'Saltas sobre el enemigo más cercano a donde apuntas y le clavas las garras (120).', () => { const p = aimAt(380), e = near(p.x, p.y, 1, 200)[0]; if (!e) { leap(300, () => {}); return; } leap(e, () => { hurt(e, 120, { kb: 30, stun: 0.5 }); gain(15); sfx('claw'); }, { t: 0.32 }); }],
     ult: ['¡Wakanda por siempre!', 'Cruzas los brazos: 8 s con el traje cargado al máximo (la energía no se gasta) y saltas sobre los 6 más fuertes uno tras otro (110 cada uno + un pulso).', () => {
       say('¡WAKANDA POR SIEMPRE!', '#c4b5fd', 22); form('wakanda', 8, { dmg: true, spd: true, aura: ['spark', '#a78bfa'] }); P.ktM = 100;
       strong(P.x, P.y, 6, 700).forEach((e, i) => after(0.2 + i * 0.2, () => { if (e.dead) return; hop(e); hurt(e, 110, { kb: 20 }); blast(P.x, P.y, 90, 40, null, '#a78bfa', true); })); }],
@@ -23,7 +23,7 @@
     leg: ['Ancestros', 'Al llenarse la energía, el traje suelta un pulso solo.', () => { P.bpAuto = true; }],
     onHurt(d) { gain(d * 1.2); },
     tick() { if (inF('wakanda')) P.ktM = 100; else if (P.bpAuto && has(100)) { P.ktM = 0; blast(P.x, P.y, 240, 310, { kb: 90, stun: 0.8 }, '#a78bfa'); pop(P.x, P.y, '¡Pulso!', '#c4b5fd'); } },
-    anims: ['slam', 'lunge', 'power'] });
+    anims: ['slam', 'lunge', null] });
 
   // Bruja Escarlata: el caos se acumula en los enemigos y estalla
   def({ id: 'bruja', name: 'Bruja Escarlata', role: 'dano', rare: 'legendario', color: '#ef4444', body: '#7f1d1d', hp: 110, speed: 245, dmg: 9, rate: 6, range: 420, weapon: 'Magia del caos',

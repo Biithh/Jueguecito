@@ -54,7 +54,7 @@ const Pulido=(()=>{
 
  // ------------------------------------------------------------------ comienzo del fotograma
  function begin(){
-  Estallidos.nuevo();
+  Estallidos.nuevo();Posturas.visto();
   if(world!==game){world=game;booms=[];shards=[];puffs=[];glints=[];zaps=[];alive=new Map();mobs=new WeakMap();bodies=new WeakMap()}
   low=OPT.fx==='bajo';few=low||!!autoFew||OPT.fx!=='alto'||MOBILE;
   for(const r of rings)if(r.boom&&!seen.has(r)){seen.add(r);boom(r.x,r.y,r.max,r.color,r.boom-1)}
@@ -191,32 +191,24 @@ const Pulido=(()=>{
  function boomAir(cx,cy){
   for(const p of puffs){
    const f=(now()-p.t)/p.life;if(f<0||f>=1)continue;
-   const x=p.x-cx,y=p.y-cy,m=ramp(p.c),n=few?3:5,B=[];
-   for(let i=0;i<n;i++){const s=sd(p.s+i*3.1),a=i*T/n+s,d=p.r*(.2+.8*(1-exp(-4.5*f)))*(.7+.5*s);lobes(B,x+cos(a)*d,y+sin(a)*d-f*6,p.r*(.3+.14*s)*sat(f*9)*(1-sat((f-.12)/.7)**1.6),a+s*4,s)}
-   stamp('glow',m.smokeL,x,y-f*8,p.r*(1.1+f),.5*sin(PI*f));
-   cloud(B,INK,f<.24?m.light:m.mid,f<.24?m.hot:m.light,null,.95)
+   const x=p.x-cx,y=p.y-cy,m=ramp(p.c);
+   stamp('glow',m.smokeL,x,y-f*8,p.r*(1.1+f),.4*sin(PI*f));
+   Volumen.pon('polvo',Volumen.humo(m.smoke,mix(m.smoke,m.smokeL,.6),mix(m.smokeL,m.light,.35),m),.12+f*.84,x,y-f*5,p.r*1.05,p.s,1)
   }
   puffs=puffs.filter(p=>now()-p.t<p.life);
   for(const b of booms){
    const u=now()-b.t,f=u/b.life;if(f<0||f>=1)continue;
    const x=b.x-cx,y=b.y-cy,R=b.R;if(!inside(x,y,R+60))continue;
    if(b.m){ctx.save();ctx.translate(x,y);Estallidos.aire(b,u,f);ctx.restore();continue}   // cada materia con su dibujo (estallidos.js)
-   // Las enormes (ultis) no son una bola gigante: son un frente de fuego con bolas pequeñas que se abre y deja ver el centro.
-   const g=sat((R-120)/150),rb=R*(1-.5*g),m=ramp(b.c),n=round(min(few?7:12,round(5+R/18))*(1+(few?.2:.4)*g)),out=1-exp(-(5.2+2.6*g)*f),B=[],C=[];
-   // humo blando detrás: crece, sube un poco y se disuelve
-   if(f>.12){const h=sat((f-.12)/.88);for(let i=0;i<(few?4:9-round(4*g));i++){const s=sd(b.s+i*4.7+21),a=i*2.4+b.s,d=R*(.2+.5*out)*(.45+.75*s);stamp('glow',i%3?m.smoke:m.smokeL,x+cos(a)*d+h*6,y+sin(a)*d-h*R*.16,rb*(.34+.3*h+.12*s),(.8-.35*g)*sin(PI*sat(h*.86+.12))**1.3)}}
-   // corona exterior: se abre y se vuelve humo; interior: bola caliente que se consume antes
-   for(let i=0;i<n;i++){const s=sd(b.s+i*7.3),q=sd(b.s+i*3.9+50),a=i*T/n+s*.7,d=R*(.2+.56*out+.14*g*out)*(.78+.1*g+.34*q*(1-.3*g));
-    lobes(B,x+cos(a)*d,y+sin(a)*d-f*rb*.1,rb*(.17+.1*s)*sat(f*10)*(1-sat((f-.2-.14*q+.1*g)/(.42+.14*s-.08*g))**1.5),a+s*3,s)}
-   if(f<.46-.2*g)for(let i=0;i<max(4,n>>1);i++){const s=sd(b.s+i*5.7+9),a=i*2.4+s,d=R*.3*out*(.5+s);C.push([x+cos(a)*d,y+sin(a)*d,rb*(.2+.1*s)*sat(f*13)*(1-sat((f-.1+.05*g)/(.36-.17*g)))])}
-   const heat=f<.16-.05*g?0:f<.36-.06*g?1:2;
-   cloud(B,INK,[m.mid,m.deep,m.smoke][heat],[m.light,m.mid,m.smokeL][heat],heat===0?m.hot:heat===1?m.light:null,.96);
-   if(C.length)cloud(C,m.deep,m.mid,m.light,m.hot,1);
+   // Las enormes (ultis) llevan además un anillo de humo y brasas que corre por el suelo: la bola no crece con ellas, así se ve lo que hay debajo.
+   const g=sat((R-120)/150),rb=R*(1-.42*g),m=ramp(b.c),to=Volumen.fuego(m);
+   if(g>0)Volumen.pon('polvo',to,f*.94,x,y,R*1.12,b.s,.95*g);
+   Volumen.pon('bola',to,.04+f*.94,x,y-f*rb*.1,rb*1.12,b.s*1.7,1);
    // cascotes con sombra
    if(!few&&R>50)for(let i=0;i<6;i++){
     const s=sd(b.s+i*11.3),a=i*T/6+s*2,d=R*(.3+1.05*(1-exp(-3.4*f)))*(.65+.5*s),z=sin(PI*sat(f*1.15))*R*.36*(.5+s),w=2.6+s*3.6,q=1-sat((f-.75)*4),px=x+cos(a)*d,py=y+sin(a)*d;
     ctx.globalAlpha=.35*q;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(px,py+4,w*1.2,w*.6,0,0,T);ctx.fill();
-    ctx.globalAlpha=q;ctx.save();ctx.translate(px,py-z);ctx.rotate(a+f*13*(s-.5));ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(-w-1.5,w*.6);ctx.lineTo(-w*.3,-w-1.5);ctx.lineTo(w+1.5,-w*.2);ctx.lineTo(w*.5,w+1.2);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=q;ctx.save();ctx.translate(px,py-z);ctx.rotate(a+f*13*(s-.5));ctx.fillStyle=m.smoke;ctx.beginPath();ctx.moveTo(-w-.6,w*.6);ctx.lineTo(-w*.3,-w-.6);ctx.lineTo(w+.6,-w*.2);ctx.lineTo(w*.5,w+.6);ctx.closePath();ctx.fill();
     ctx.fillStyle=m.smokeL;ctx.beginPath();ctx.moveTo(-w*.7,w*.3);ctx.lineTo(-w*.2,-w*.8);ctx.lineTo(w*.6,-w*.2);ctx.closePath();ctx.fill();ctx.restore()
    }
    ctx.globalCompositeOperation='lighter';
@@ -245,7 +237,7 @@ const Pulido=(()=>{
  // Estrella de impacto con contorno: se lee sobre cualquier fondo sin tapar al mob.
  function pow(x,y,r,a,c,h,o,s){
   const star=(k,col)=>{ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<14;i++){const b=a+i*PI/7,l=r*k*(i%2?.4:.78+.34*sd(s+i));ctx.lineTo(x+cos(b)*l,y+sin(b)*l)}ctx.closePath();ctx.fill()};
-  ctx.globalAlpha=sat(o);star(1.22,INK);star(1,c);star(.62,h)
+  ctx.globalAlpha=sat(o);ctx.globalAlpha=sat(o)*.8;star(1.14,mix(c,'#3a1220',.5));ctx.globalAlpha=sat(o);star(1,c);star(.62,h)
  }
 
  // ------------------------------------------------------------------ luz en el suelo

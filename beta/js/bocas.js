@@ -330,5 +330,5 @@ const Bocas=(()=>{
  }
  // punto cualquiera de la ficha (lado, delante) en coordenadas del mundo
  const en=(q,x,y)=>point(q,{x,y},1);
- return {profile,ports,custom,fixed,pose,point,en,bind,beam,ray,touch,stop,paint,vader,projectile,launching}
+ return {scale,profile,ports,custom,fixed,pose,point,en,bind,beam,ray,touch,stop,paint,vader,projectile,launching}
 })();

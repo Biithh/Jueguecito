@@ -2,7 +2,7 @@
 // =============================================================== Kits del Elenco · dibujos, películas, series e internet (16-12-2026)
 (() => {
   const { hurt, status, blast, cone, lineHit, beam, dash, blink, shot, fan, ringShots, zone, mine, aura, buff, guard, cure, clearShots, pullAll, pushAll, rep, after, say, pop, rain, foes, near, strong, big } = NV;
-  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo, bolt } = KT;
+  const { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, leap, pet, aimAt, angTo, hpf, heal, combo, bolt } = KT;
   const B = NV.basic;
   const shieldUp = (n, max) => { P.extraHp = Math.min(max || n, (P.extraHp || 0) + n); };
 
@@ -77,7 +77,7 @@
   def({ id: 'shrek', name: 'Shrek', role: 'tanque', rare: 'epico', color: '#84cc16', body: '#78350f', hp: 205, speed: 230, melee: true, reach: 84, dmg: 21, rate: 2.2, weapon: 'Puños de ogro',
     desc: 'Pasiva «Los ogros son como cebollas»: tienes 3 capas de escudo (25 cada una) que vuelven solas, una cada 6 s.',
     atk: { t: 'melee', c: '#84cc16', look: 'punch', arc: 1.3, combo: 3 },
-    ab: ['Lucha libre', 7, 'Como en el torneo de Lord Farquaad: saltas sobre el enemigo más cercano y lo estampas con un placaje (150 + 60 alrededor).', () => { const e = near(P.x, P.y, 1, 320)[0]; if (!e) return; hop(e); hurt(e, 150, { stun: 1 }); blast(P.x, P.y, 120, 60, { kb: 40 }, '#84cc16'); sfx('slam'); }],
+    ab: ['Lucha libre', 7, 'Como en el torneo de Lord Farquaad: saltas sobre el enemigo más cercano y lo estampas con un placaje (150 + 60 alrededor).', () => { const e = near(P.x, P.y, 1, 320)[0]; if (!e) return; leap(e, () => { hurt(e, 150, { stun: 1 }); blast(P.x, P.y, 120, 60, { kb: 40 }, '#84cc16'); sfx('slam'); }, { h: 95 }); }],
     sec: ['¡Burro!', 12, 'Llega Burro hablando sin parar: atrae a los enemigos (los provoca) y da coces 8 s.', () => { pet('donkey', 1, 8, { bite: 30, taunt: 1, r: 16 }); say('¡Burro!', '#94a3b8'); }],
     ult: ['¡ESTA ES MI CIÉNAGA!', 'Ruges con la boca abierta: todos los enemigos de alrededor salen volando y se quedan aturdidos (150), y Dragona baja a echar fuego (220 en línea).', () => {
       say('¡¡ESTA ES MI CIÉNAGA!!', '#84cc16', 24); blast(P.x, P.y, 300, 150, { kb: 140, stun: 1.5 }, '#84cc16'); game.shake = 16; sfx('roar');
@@ -88,7 +88,7 @@
       ['sh3', 'Fiona', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['sh4', 'Ciénaga', 'Regeneras 1 por segundo.', 2, () => { P.regen += 1; }]],
     leg: ['Rey de Muy Muy Lejano', 'Tienes 5 capas.', () => { P.shMax = 125; }],
     tick(dt) { P._shT = (P._shT || 0) + dt; if (P._shT > (P.shFast ? 4 : 6)) { P._shT = 0; if ((P.extraHp || 0) < (P.shMax || 75)) shieldUp(25, P.shMax || 75); } },
-    anims: ['lunge', 'roar', 'call'] });
+    anims: [null, 'roar', 'call'] });
 
   // Po: la paz interior y la llave del dedo Wuxi
   def({ id: 'po', name: 'Po', role: 'tanque', rare: 'epico', color: '#f8fafc', body: '#78350f', hp: 185, speed: 245, melee: true, reach: 80, dmg: 16, rate: 3, weapon: 'Kung fu',
@@ -206,7 +206,7 @@
     meter: { max: 100, c: '#f8fafc', name: 'Concentración' },
     atk: { t: 'melee', c: '#f8fafc', look: 'cut', arc: 1.3, combo: 3, on: h => { const k = P.ktM || 0; if (k > 10 && h.length) { for (const e of h) hurt(e, P.c.dmg * 2 * k / 100); P.ktM = 0; if (k > 60) pop(P.x, P.y, '斬', '#f8fafc', 20); } for (const e of h) if (e.type === 'jefe') hurt(e, P.c.dmg * 0.4); } },
     ab: ['Corte del samurái', 6, 'Desenvainas y cruzas en un instante: atraviesas en línea (150); los cortados caen un momento después.', () => { const x = P.x, y = P.y, a = P.angle; dash(300, 0, null, '#f8fafc', 30); after(0.35, () => lineHit(x, y, a, 300, 40, 150, { stun: 0.5 })); sfx('sword'); }],
-    sec: ['Salto gigante', 8, 'Saltas muy alto y caes con la katana (110 en área).', () => { blink(360, '#f8fafc'); after(0.2, () => blast(P.x, P.y, 120, 110, { kb: 40 }, '#f8fafc')); }],
+    sec: ['Salto gigante', 8, 'Saltas muy alto y caes con la katana (110 en área).', () => { leap(360, () => blast(P.x, P.y, 120, 110, { kb: 40 }, '#f8fafc'), { h: 170 }); }],
     ult: ['Volver al pasado', 'Todo se para (la pantalla se divide en paneles): 3 s en los que cortas a los 8 enemigos más cercanos (120 cada uno) que caen todos a la vez al final.', () => {
       say('¡Aku!', '#f8fafc', 24); const L = near(P.x, P.y, 8, 500); timeStop(3, 500, '#111827');
       L.forEach((e, i) => after(i * 0.25, () => { if (!e.dead) hop(e); })); after(3, () => { for (const e of L) if (!e.dead) hurt(e, 120, { kb: 30 }); game.flash = 0.3; }); }],
@@ -216,7 +216,7 @@
       ['jk7', 'Gi blanco', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }], ['jk8', 'Viajero', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }]],
     leg: ['Espada del pasado', 'La concentración llena hace el cuádruple.', () => { P.wDmg *= 1.2; }],
     tick(dt) { if (!P.moving && !(P.fireCd > 0)) gain(40 * dt); },
-    anims: ['lunge', 'vanish', 'power'] });
+    anims: ['lunge', 'vanish', null] });
 
   // Bill Cipher: ¡hagamos un trato!
   def({ id: 'bill', name: 'Bill Cipher', role: 'dano', rare: 'legendario', color: '#facc15', body: '#facc15', hp: 105, speed: 260, dmg: 13, rate: 3.2, weapon: 'Rayos del ojo',
@@ -437,14 +437,14 @@
     ab: ['Golpes en el pecho', 8, 'Te golpeas el pecho rugiendo: los enemigos huyen aturdidos (60) y ganas 30 de Furia.', () => { blast(P.x, P.y, 260, 60, { stun: 1.2, kb: 40 }, '#a16207'); gain(30); say('¡ROAAAR!', '#a16207', 22); sfx('roar'); }],
     sec: ['Hacha del Hueco', 8, 'Barres con el hacha (130 en cono). Con la Furia llena, suelta un rayo azul en línea (200).', () => { cone(170, 1.6, 130, { kb: 60 }); if (spend(100)) beam(P.angle, 600, 40, 200, { kb: 40 }, '#38bdf8', 0.6); }],
     ult: ['Salto del rey', 'Saltas muy lejos y caes con los dos puños (380 en 240) y el suelo se agrieta.', () => {
-      say('¡KONG!', '#a16207', 26); const p = aimAt(380); guard(0.8); after(0.6, () => { P.x = p.x; P.y = p.y; blast(P.x, P.y, 240, 380, { kb: 100, stun: 1 }, '#a16207'); game.shake = 22; sfx('slam'); }); }],
+      say('¡KONG!', '#a16207', 26); leap(380, () => { blast(P.x, P.y, 240, 380, { kb: 100, stun: 1 }, '#a16207'); game.shake = 22; sfx('slam'); }, { t: 0.62, h: 190 }); }],
     abEvo: ['Guantelete B.E.A.S.T.', 'El rugido también hace 60 más con el guantelete.', () => blast(P.x, P.y, 160, 60, null, '#94a3b8', true)],
     ultEvo: ['Mini Kong', 'Llega Suko, el mini Kong, a pelear (8 s).', () => pet('bat', 1, 8, { bite: 30, c: '#a16207' })],
     perks: [['kg1', 'Titán', '+50 de vida máxima.', 2, () => { P.maxHp += 50; P.hp += 50; }], ['kg2', 'Puños', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
       ['kg3', 'Furioso', 'La Furia se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }], ['kg4', 'Piel dura', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }]],
     leg: ['Rey de los monstruos', 'La Furia empieza llena.', () => { P.ktM = 100; }],
     onHurt(d) { gain(d * 0.6); },
-    anims: ['roar', 'slam', 'slam'] });
+    anims: ['roar', null, 'slam'] });
 
   // King Ghidorah: tres cabezas, tres rayos
   def({ id: 'ghidorah', name: 'King Ghidorah', role: 'dano', rare: 'legendario', color: '#eab308', body: '#a16207', hp: 200, speed: 230, r: 20, dmg: 9, rate: 6, range: 520, weapon: 'Rayos de gravedad',

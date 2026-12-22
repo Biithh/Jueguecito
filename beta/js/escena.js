@@ -127,6 +127,7 @@ const Escena=(()=>{
  // Un solo puño, igual que el básico de All Might. El último golpe de la serie
  // tiene mayor tamaño. Las líneas se quedan detrás de los nudillos.
  function jab(s,x,y){
+   if(Posturas.aire(s,x,y,s.col||(s.o||P).c.color))return;   // el puño es el de la propia ficha
    const f=sat(s.t/s.life),p=1-(1-sat(f*2.7))**3,fin=s.fin;
    const titan=s.style==='titanPunch',adult=s.style==='nenPunch';
    const glove=titan?'#d57c60':adult?'#f7b466':({vi:'#ec5790',saitama:'#ff3339',knuckles:pale,dk:'#efa355',shrek:'#99b125',patricio:'#ff9993',po:'#443839',winston:'#a99e98',genos:'#efd69b',lucario:'#274d90',korra:'#8bdcff'}[s.nvId]||'#f1b58d');

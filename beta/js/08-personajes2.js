@@ -275,7 +275,8 @@ function updateCharExtras(dt) {
   if (P.jump) {   // Saltarín en el aire
     const j = P.jump; j.t -= dt;
     const f = 1 - j.t / j.total; P.x = j.sx + (j.tx - j.sx) * f; P.y = j.sy + (j.ty - j.sy) * f;
-    if (j.t <= 0) {
+    if (j.t <= 0 && j.g) { P.jump = null; const f = P._leap; P._leap = null; burst(P.x, P.y, '#cdbfa6', 12, 230, 4); game.shake = Math.max(game.shake, 5); if (f) f(); }   // salto de los kits (KT.leap)
+    else if (j.t <= 0) {
       P.jump = null; const hulk = P.c.id === 'verde', R = P.bigJump ? 200 : hulk ? 215 : 115;
       for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, (hulk ? 110 : 60) * P.wDmg); stun(e, hulk ? 1.3 : 0.8); }
       if (hulk) game.shake = Math.max(game.shake, 18);

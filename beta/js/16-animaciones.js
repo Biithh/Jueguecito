@@ -61,6 +61,11 @@ function animP(Q) { const A = Q.anim; return A ? clamp((game.t - A.s) / A.d, 0, 
 function animPh(p, h) { return p < h ? { pre: h > 0 ? p / h : 1, post: 0, hit: false } : { pre: 1, post: h < 1 ? (p - h) / (1 - h) : 1, hit: true }; }
 // cómo se mueve el cuerpo: dx (hacia delante), lift (hacia arriba), sc (tamaño), rot (giro), alpha
 function animBody(Q) {
+  if (Q.jump) { const h = Math.sin((1 - Q.jump.t / Q.jump.total) * Math.PI) * (Q.jump.h || 90); return { dx: 0, lift: h, sc: 1 + h / 230, rot: 0, alpha: 1 }; }   // salto
+  const g = Posturas.avance(Q), R = animBodyA(Q); if (!g) return R;
+  if (R) { R.dx += g; return R; } return { dx: g, lift: 0, sc: 1, rot: 0, alpha: 1 };
+}
+function animBodyA(Q) {
   const A = Q.anim; if (!A) return null;
   const p = animP(Q), h = A.h, F = animPh(p, h), R = { dx: 0, lift: 0, sc: 1, rot: 0, alpha: 1 }, back = 1 - F.post;
   switch (A.k) {

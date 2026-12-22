@@ -455,7 +455,8 @@ function updateOwnedZones(dt, Q) {
     if (z.type === 'ragestorm') rageStormUpdate(z, dt);   // ulti del Rey Hielo
     if (z.type === 'evoz') {   // zona de una evolución: daña (y frena o inmoviliza) a los que están dentro
       if (z.fx === 'nn') Nuevas.paso(z, dt);   // técnicas nuevas (nuevas.js)
-      if (z.follow) { z.x = P.x; z.y = P.y; }
+      if (z.follow && z.kv && P.jump && P.jump.g) z.follow = false;   // el adorno del lanzamiento se queda donde despegaste
+    if (z.follow) { z.x = P.x; z.y = P.y; }
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && (z.art==='dragons'&&z.dragonSpeed?Escena.inWyrm(z,e):d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2)) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
     }
@@ -525,6 +526,7 @@ function updateOwnedZones(dt, Q) {
       if (z.spawnT <= 0) { z.spawnT = 0.6; z.left--; spawnImp(z.x + rand(-20, 20), z.y + rand(-20, 20)); }
     }
     if (z.type === 'scorch' && Math.random() < dt * 14 * Math.max(0, 1 - z.t / z.life)) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * z.r * 0.9; particles.push({ x: z.x + Math.cos(a) * r, y: z.y + Math.sin(a) * r * 0.75, vx: rand(-10, 10), vy: rand(-70, -30), t: 0, life: rand(0.5, 1), color: Math.random() < 0.6 ? '#f97316' : '#fde047', size: rand(2, 4) }); }
+    if (z.follow && z.kv && P.jump && P.jump.g) z.follow = false;   // el adorno del lanzamiento se queda donde despegaste
     if (z.follow) { z.x = P.x; z.y = P.y; }
     if (z.vx) { z.x += z.vx * dt; z.y += z.vy * dt; }
     if (z.type === 'tornado') {

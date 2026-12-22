@@ -45,6 +45,18 @@ const KT = (() => {
     P.angle = Math.atan2(e.y - P.y, e.x - P.x); P.hurtCd = Math.max(P.hurtCd || 0, 0.3);
     if (NV.fxOn()) { burst(P.x, P.y, P.c.color, 8, 160, 3); }
   }
+  // salto de verdad: despega, se ve por el aire y todo pasa al caer. adonde: distancia máxima hacia el ratón, o un enemigo; o: {t segundos, h altura, sep}
+  function leap(adonde, fn, o) {
+    o = o || {}; const e = typeof adonde === 'object' ? adonde : null; let x = P.x, y = P.y;
+    if (e) { const s = junto(e, o.sep || 30); if (s) [x, y] = s; }
+    else { const p = aimAt(adonde); for (let k = 1; k > 0; k -= 0.08) { const X = P.x + (p.x - P.x) * k, Y = P.y + (p.y - P.y) * k; if (sitioLibre(X, Y, P.r) && pfReachable(X, Y)) { x = X; y = Y; break; } } }
+    const D = Math.hypot(x - P.x, y - P.y), t = o.t || Math.max(0.3, Math.min(0.5, 0.26 + D / 1500));
+    if (D > 4) P.angle = Math.atan2(y - P.y, x - P.x);
+    P.hurtCd = Math.max(P.hurtCd || 0, t + 0.25); burst(P.x, P.y, '#cdbfa6', 9, 190, 4);
+    P._leap = KitVistas.diferir(() => { if (e && !e.dead && d2(e.x, e.y, P.x, P.y) < 220 * 220) hop(e, o.sep); fn(); });
+    P.jump = { t, total: t, sx: P.x, sy: P.y, tx: x, ty: y, h: o.h || 55 + D * 0.12, g: 1 };
+    return t;
+  }
   // mascotas: n criaturas que muerden (art de elenco-caras.js)
   function pet(art, n, life, o) {
     o = o || {}; const out = [];
@@ -97,5 +109,5 @@ const KT = (() => {
       if (f && d2(Q.x, Q.y, e.x, e.y) < 900 * 900) asP(Q, () => f(e));
     }
   }
-  return { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, pet, aimAt, angTo, hpf, heal, combo, onKill, ONK, bolt };
+  return { def, gain, has, spend, form, inF, mark, marks, unmark, timeStop, grab, hop, leap, pet, aimAt, angTo, hpf, heal, combo, onKill, ONK, bolt };
 })();
