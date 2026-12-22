@@ -115,8 +115,14 @@ def criogenia():
     for x in (430, 830):   # tanque de nitrógeno con escarcha
         B(pint(), True).add(tr(lathe([(56, 0), (56, 40), (46, 58), (16, 66)], 44), x, 405), '#e4ebf0'); slab(circle(x, 405, 57, 60).difference(circle(x, 405, 50, 60)), 30, 34, '#5ab0d0', pint(), .6); B(metal(), True).add(tr(torus(14, 4, 26, 8), x, 405, 66), '#c8382a'); words('N₂', x, 405, 26, 67, .8, '#3a6a8a', NEG); sol(x, 405, 56); cano([(x, 350), (x, 300), (x-60, 300)], 7, '#5ab0d0', 14, 60)
     B(pint()).add(tr(cbox(150, 74, 30, 6), 630, 405), '#c4ccd8'); B(glow(1.2)).add(tr(cbox(126, 50, 1, .2), 630, 405, 30), '#0e3a4c'); [B(glow(4)).add(tr(cbox(8, 5+abs(math.sin(k*1.7))*26, .6, .1), 578+k*13, 405, 31), CIAN if k != 7 else ROJ) for k in range(9)]; solcaja(630, 405, 150, 74); luz(630, 405, 180, '90,220,255', .1)
-    for k in range(120):   # escarcha: placas finas y rotas, más densas junto a los tanques
-        x, y = RNG.choice([pol(RNG.choice([430, 830]), 405, RNG.uniform(0, TAU), RNG.uniform(60, 170)), (RNG.uniform(110, 1130), RNG.choice([RNG.uniform(262, 300), RNG.uniform(520, 560)]))]); q = irreg(circle(x, y, RNG.uniform(5, 26), 14), -9, 9, k, 9).intersection(IN['crio']); q.geom_type == 'Polygon' and slab(q, .4, 1+k*.004, mix('#eef6fa', '#a8c4d2', RNG.uniform(0, .6)), mat('escarcha', .5, noise=.2, bump=.6, bscale=30, coat=.4), .2)
+    for k in range(120):   # (se conserva el sorteo para que el resto del mapa no se mueva)
+        x, y = RNG.choice([pol(RNG.choice([430, 830]), 405, RNG.uniform(0, TAU), RNG.uniform(60, 170)), (RNG.uniform(110, 1130), RNG.choice([RNG.uniform(262, 300), RNG.uniform(520, 560)]))]); q = irreg(circle(x, y, RNG.uniform(5, 26), 14), -9, 9, k, 9).intersection(IN['crio']); RNG.uniform(0, .6) if q.geom_type == 'Polygon' else None
+    F_ = random.Random(77); es = mat('escarcha', .5, noise=.2, bump=.6, bscale=30, coat=.4)   # escarcha: miles de agujitas de hielo, espesas junto a los tanques y ralas al alejarse
+    for k in range(5200):
+        if k % 5 < 3: a, d = F_.uniform(0, TAU), 52+abs(F_.gauss(0, 46)); cx = F_.choice([430, 830]); d *= 1+.28*math.sin(a*3+cx)+.16*math.sin(a*7); x, y = cx+math.cos(a)*d, 405+math.sin(a)*d
+        else: x, y = F_.uniform(100, 1130), F_.choice([258+abs(F_.gauss(0, 15)), 548-abs(F_.gauss(0, 15))]); x += 14*math.sin(y*.2)
+        if not IN['crio'].contains(Point(x, y)): continue
+        r = F_.uniform(1.1, 3.6); a = F_.uniform(0, TAU); B(es).add(prism([(x+math.cos(a)*r*1.7, y+math.sin(a)*r*1.7), (x+math.cos(a+2)*r*.8, y+math.sin(a+2)*r*.8), (x-math.cos(a)*r*1.3, y-math.sin(a)*r*1.3), (x+math.cos(a-2)*r*.8, y+math.sin(a-2)*r*.8)], .2, .7+.0002*k, .05), mix('#f4fafd', '#b9d4e2', F_.uniform(0, .7)))
     mancha(980, 560, 40, '#3aa080', 9); [lamp(x, 400, 170, '#bfe8ff', 18, 16) for x in (230, 630, 1030)]; [luz(x, 400, 320, '170,226,255', .04) for x in (230, 630, 1030)]
 def enfermeria():
     for i, x in enumerate((2160, 2330, 2500)):   # camas con biombo

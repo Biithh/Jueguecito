@@ -80,13 +80,12 @@ function ivFlightDraw(Q, cx, cy) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - up) * 0.6; g.drawImage(rkGlowSpr(IV_Y), x - 14, y - up * 300, 28, up * 300 + 20); g.restore();
   }
   const mx = (Q.aimX || Q.x) - cx, my = (Q.aimY || Q.y) - cy, k = Math.min(1, el / 0.8), last = f.t < 1.2 ? 1 - f.t / 1.2 : 0;
-  g.save();
-  g.fillStyle = `rgba(0,0,0,${0.25 + last * 0.25})`; g.beginPath(); g.ellipse(mx, my, 30 + last * 30, 14 + last * 14, 0, 0, TAU); g.fill();   // la sombra de Mark, que crece al acercarse la caída
-  g.translate(mx, my); g.rotate(t * 0.6);
-  g.strokeStyle = `rgba(${IV_Y},${0.55 * k})`; g.lineWidth = 3; g.setLineDash([22, 14]); efCirc(g, 0, 0, 250); g.setLineDash([]);
-  g.strokeStyle = `rgba(${IV_B},${0.8 * k})`; g.lineWidth = 2; const rr = 60 - (t * 40 % 40); efCirc(g, 0, 0, rr);
-  g.rotate(-t * 1.2); g.strokeStyle = `rgba(${IV_W},${0.9 * k})`; g.lineWidth = 2.5;
-  for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(18, 0); g.lineTo(40, 0); g.stroke(); }
+  const ang = Math.sin(t * 0.9) * 0.5 - 0.6, sB = (1.7 + last * 1.6) * k, bx = mx - 34 * (1 - last), by = my + 46 * (1 - last), so = rkSpr('ivsombra', 160, (q, N) => {   // silueta de alguien en pleno vuelo: puño por delante, capa y piernas juntas, difuminada
+    q.translate(N / 2, N / 2); q.fillStyle = '#05070d'; q.strokeStyle = '#05070d'; q.lineCap = 'round'; for (let h = 5; h >= 0; h--) { const e = h * 2; q.globalAlpha = h ? 0.13 : 0.6; q.beginPath(); q.ellipse(0, 0, 19 + e, 11 + e, 0, 0, TAU); q.fill(); q.beginPath(); q.arc(20, 0, 8 + e, 0, TAU); q.fill(); q.lineWidth = 7 + e * 2; q.beginPath(); q.moveTo(8, -9); q.lineTo(48, -7); q.moveTo(6, 9); q.lineTo(-4, 19); q.lineTo(-20, 16); q.moveTo(-14, -4); q.lineTo(-46, -5); q.moveTo(-14, 4); q.lineTo(-44, 6); q.stroke(); } });
+  g.save(); g.globalAlpha = (0.8 + last * 0.2) * k; g.translate(bx, by); g.rotate(ang); g.scale(sB, sB); g.drawImage(so, -80, -80); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; const u = (t * 0.75) % 1; efOnda(g, mx, my, 250 * (1 - u * 0.72), 0.75 - u * 0.6, '#ffd34a', Math.sin(Math.PI * u) * (0.35 + last * 0.4) * k, true);   // el aire se comprime hacia el punto de caída
+  g.translate(mx, my); for (let m = 0; m < 24; m++) { const a = m / 24 * TAU + t * 0.25, on = 0.5 + 0.5 * Math.sin(t * 7 - m * 0.8), r1 = 250, L = m % 2 ? 15 : 26, w = m % 2 ? 0.02 : 0.034; g.globalAlpha = (0.35 + 0.5 * on + last * 0.15) * k; g.fillStyle = m % 2 ? '#ffb52e' : '#ffe48a'; g.beginPath(); g.moveTo(Math.cos(a - w) * r1, Math.sin(a - w) * r1); g.lineTo(Math.cos(a) * (r1 - 4), Math.sin(a) * (r1 - 4)); g.lineTo(Math.cos(a + w) * r1, Math.sin(a + w) * r1); g.lineTo(Math.cos(a) * (r1 - L), Math.sin(a) * (r1 - L)); g.closePath(); g.fill(); }   // puntas que marcan el alcance y apuntan adentro
+  for (let m = 0; m < 4; m++) { const a = m * TAU / 4 - t * 1.1, d = 17 + 9 * (1 - last) + 3 * Math.sin(t * 8); g.globalAlpha = 0.95 * k; g.save(); g.rotate(a); g.fillStyle = '#5cb8ff'; g.beginPath(); g.moveTo(d, 0); g.lineTo(d + 26, -6); g.lineTo(d + 20, 0); g.lineTo(d + 26, 6); g.closePath(); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(d + 2, 0); g.lineTo(d + 19, -2.4); g.lineTo(d + 16, 0); g.lineTo(d + 19, 2.4); g.closePath(); g.fill(); g.restore(); }
   g.restore();
   g.save(); g.font = '900 14px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Q para caer · ${f.t.toFixed(1)} s`; g.strokeText(tx, mx, my - 34); g.fillStyle = '#fde68a'; g.fillText(tx, mx, my - 34); g.restore();
 }

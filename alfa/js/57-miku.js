@@ -9,20 +9,19 @@ const MU_T = '57,197,187', MU_P = '244,114,182', MU_W = '236,254,255';
 
 // ---------------------------------------------------------------- puerro giratorio (habilidad)
 function muLeek(g, len, w) {   // puerro visto desde arriba: tallo blanco y hojas verdes abiertas en la punta
-  g.fillStyle = '#f0fdf4'; g.strokeStyle = '#14532d'; g.lineWidth = 1.5; dyRR(g, 0, -w / 2, len * 0.6, w, w / 2); g.fill(); g.stroke();
-  g.fillStyle = '#bbf7d0'; g.fillRect(len * 0.45, -w / 2 + 1, len * 0.15, w - 2);
-  for (const s2 of [-1, 0, 1]) { g.fillStyle = s2 ? '#22c55e' : '#16a34a'; g.beginPath(); g.moveTo(len * 0.55, -w * 0.3); g.quadraticCurveTo(len * 0.8, s2 * w * 0.9, len, s2 * w * 1.1); g.quadraticCurveTo(len * 0.8, s2 * w * 0.4 + w * 0.3, len * 0.55, w * 0.3); g.closePath(); g.fill(); g.stroke(); }
+  g.lineJoin = 'round'; g.strokeStyle = '#123f24'; g.lineWidth = 1.6;
+  for (const [s2, L, c0, c1] of [[-1.25, 0.96, '#0f7a3a', '#0a5228'], [1.25, 0.98, '#0f7a3a', '#0a5228'], [-0.55, 1.04, '#22a94f', '#12763a'], [0.6, 1, '#22a94f', '#12763a'], [0.02, 1.06, '#4fd06e', '#1d9447']]) { const G = g.createLinearGradient(len * 0.5, 0, len, 0); G.addColorStop(0, '#c9f2c4'); G.addColorStop(0.3, c0); G.addColorStop(1, c1); g.fillStyle = G; g.beginPath(); g.moveTo(len * 0.5, -w * 0.34); g.bezierCurveTo(len * 0.66, s2 * w * 0.7 - w * 0.45, len * 0.85, s2 * w * 1.1 - w * 0.3, len * L, s2 * w * 1.35); g.bezierCurveTo(len * 0.85, s2 * w * 1.1 + w * 0.32, len * 0.66, s2 * w * 0.7 + w * 0.45, len * 0.5, w * 0.34); g.closePath(); g.fill(); g.stroke(); g.save(); g.strokeStyle = 'rgba(220,255,214,.55)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(len * 0.56, 0); g.quadraticCurveTo(len * 0.76, s2 * w * 0.85, len * (L - 0.04), s2 * w * 1.3); g.stroke(); g.restore(); }   // hojas en abanico con su nervio
+  { const G = g.createLinearGradient(0, -w / 2, 0, w / 2); G.addColorStop(0, '#ffffff'); G.addColorStop(0.55, '#eef7e6'); G.addColorStop(1, '#a9c79a'); g.fillStyle = G; dyRR(g, 0, -w / 2, len * 0.6, w, w / 2); g.fill(); g.stroke(); const V = g.createLinearGradient(len * 0.3, 0, len * 0.6, 0); V.addColorStop(0, 'rgba(120,205,110,0)'); V.addColorStop(1, 'rgba(80,185,90,.85)'); g.fillStyle = V; g.fillRect(len * 0.3, -w / 2 + 1, len * 0.3 - 1, w - 2); g.strokeStyle = 'rgba(70,130,80,.45)'; g.lineWidth = 0.8; for (const q of [-0.2, 0.08, 0.3]) { g.beginPath(); g.moveTo(len * 0.05, q * w); g.lineTo(len * 0.58, q * w * 1.1); g.stroke(); } }
   g.strokeStyle = '#a3a3a3'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-2, -w * 0.3 + i * w * 0.2); g.lineTo(-6, -w * 0.4 + i * w * 0.25); g.stroke(); }   // raicitas
 }
 function drawLeekSpin(z, x, y) {
   const g = ctx, f = z.t / z.life, R = z.r, rot = f * TAU * 2.2 - Math.PI / 2, al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
   if (!z._mu) { z._mu = 1; rkGlow(z.x, z.y, R, 0.3, MU_T); rkRing(z.x, z.y, 10, R, 0.4, 6, MU_T, 4); for (let i = 0; i < 8; i++) rfx({ k: 'muleaf', x: z.x, y: z.y, vx: Math.cos(i * 0.8) * rand(150, 300), vy: Math.sin(i * 0.8) * rand(150, 300), drag: 0.1, life: rand(0.6, 1), rot: Math.random() * TAU, vr: rand(-10, 10) }); for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (R + e.r) ** 2) { rfx({ k: 'mustar', x: e.x, y: e.y, life: 0.6 }); rkSparks(e.x, e.y, 4, 220, '74,222,128'); } game.shake = Math.max(game.shake, 4); }
   // estela del giro: abanico verde que sigue al puerro
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.18 * al; g.fillStyle = 'rgb(74,222,128)'; g.beginPath(); g.arc(x, y, R, rot - 1.1, rot); g.arc(x, y, R * 0.55, rot, rot - 1.1, true); g.closePath(); g.fill();   // barrido verde solo en la punta
+  g.globalCompositeOperation = 'lighter'; efTajo(g, x, y, R * 1.02, rot, 1.9, 1, 0.1, '#4ade80', al * 0.9); efTajo(g, x, y, R * 0.72, rot - 0.12, 1.5, 1, 0.2, '#5ff2e0', al * 0.55);   // aire cortado por el puerro
   g.globalCompositeOperation = 'source-over';
   for (let c = 3; c >= 1; c--) { g.save(); g.translate(x, y); g.rotate(rot - c * 0.22); g.globalAlpha = al * (0.42 - c * 0.11); muLeek(g, R * 0.95, 13); g.restore(); }   // copias del puerro que giran detrás
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.8 * al; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * 0.97, rot - 1.2, rot); g.stroke(); g.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'source-over';
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; muLeek(g, R * 0.95, 13); g.restore(); g.globalAlpha = 1;
   if (Math.random() < 0.5) { const a = rot + rand(-0.3, 0); rfx({ k: 'munote', x: z.x + Math.cos(a) * R * 0.8, y: z.y + Math.sin(a) * R * 0.8, life: 0.7, s: Math.random() < 0.5 ? '♪' : '♫', pink: Math.random() < 0.5 }); }
 }
