@@ -4,7 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 A = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(A, '..', 'img', 'arte')
 def foto(name, png, q=84, techo=0):   # techo: comprime los blancos (p. ej. 0.88) para que las luces del juego no los quemen
     from PIL import Image; Image.MAX_IMAGE_PIXELS = None; im = Image.open(png); im = im if im.mode == 'RGBA' and im.getextrema()[3][0] < 255 else im.convert('RGB')
-    if techo: im = im.point([round(255*(v if v < .66 else .66+(v-.66)/.34*(techo-.66))) for v in [i/255 for i in range(256)]]*3+(list(range(256)) if im.mode == 'RGBA' else []))
+    if techo:   # se baja el píxel entero según su canal más alto: canal a canal, la arena y la piedra clara se volvían verdosas
+        import numpy as np; px = np.asarray(im); m = np.arange(256)/255; k = np.where(m < .66, 1, (.66+(m-.66)/.34*(techo-.66))/np.maximum(m, .01)).astype(np.float32)[px[..., :3].max(-1)]; r = px.copy()
+        for c in range(3): r[..., c] = np.clip(px[..., c]*k+.5, 0, 255).astype(np.uint8)
+        im = Image.fromarray(r, im.mode)
     def go(a): s, w, c = a; (im if w >= im.width else im.resize((w, round(im.height*w/im.width)), Image.LANCZOS)).save(os.path.join(OUT, name+s+'.webp'), 'WEBP', quality=c, method=5)
     with ThreadPoolExecutor(3) as e: list(e.map(go, [('', 99999, q), ('-m', 2048, 82), ('-s', 480, 72)]))
 def tapar(D, W=0, c=8, R=17):   # huecos cerrados a los que no se llega andando: se rellenan para que no aparezca nada dentro
