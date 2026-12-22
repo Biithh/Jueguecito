@@ -59,11 +59,11 @@ const Estallidos = (() => {
   SUELO.llamas = (u, v, k) => { Pulido.stamp('burn', '#0b0710', 0, 0, R * .85, .7 * v, R * .78); luz(); grietas(q(9, 5), R * .8, C.mid, 2, v ** 3, k); brillo(0, 0, R * 1.2, C.mid, .5 * v ** 3); };
   // ------------------------------------------------------------------ el estallido (f 0-1)
   const AIRE = {
-    plasma(u, f) {   // bola de luz lisa que se hincha, con brazos por dentro y gotas de plasma que salen como cometas
-      const t = 1 - exp(-6 * f), rr = R * (.22 + .74 * t), o = 1 - sat((f - .34) / .5), h = 1 - sat(f / .6); luz(); brillo(0, 0, R * (1.1 + t), C.mid, .8 * o); tinta();
-      const piel = k => suave(18, (i, a) => rr * k * (1 + .05 * sin(a * 4 + u * 22 + S) + .035 * sin(a * 7 - u * 31))); piel(1); rel(C.deep, .34 * o); luz(); piel(.94); tra(C.mid, R * .26 * (1 - f) + 3, .55 * o); piel(.98); tra(C.mid, R * .1 * (1 - f) + 2, o); tra(C.light, R * .035 * (1 - f) + 1, o); brillo(0, 0, R * .95 * h, C.light, 1); tinta();
-      if (h > 0) { suave(14, (i, a) => R * .56 * h ** .7 * (1 + .1 * sin(a * 3 - u * 26))); rel(C.mid, .96); suave(14, (i, a) => R * .43 * h ** .7 * (1 + .1 * sin(a * 4 + u * 30))); rel(C.light, 1); suave(12, () => R * .29 * h ** .7); rel(W, 1); }
-      ctx.beginPath(); for (let i = 0; i < q(8, 5); i++) { const a = i * T / 8 + u * 5 + S, d = rr * .93; ctx.moveTo(cos(a) * d * .35, sin(a) * d * .35); ctx.quadraticCurveTo(cos(a + .5) * d * .75, sin(a + .5) * d * .75, cos(a + .32) * d, sin(a + .32) * d); } tra(C.light, 3 * (1 - f) + .5, o); for (let i = 0; i < q(11, 6); i++) { const p = salto(i, f, 1.15), r = U * (.05 + .05 * p.s) * (1 - f * .8); gota(p.x, p.y, r + 1.6, p.a, r * 5 * (1 - f) + r); rel(C.deep, p.q); gota(p.x, p.y, r, p.a, r * 4.4 * (1 - f) + r); rel(C.mid, p.q); disco(p.x, p.y, r * .55, W, p.q); }
+    plasma(u, f) {   // energía que revienta en jirones: volutas con volumen, arcos que corren por el borde y gotas como cometas
+      const o = 1 - sat((f - .4) / .5), k = 1 - exp(-7 * f); luz(); brillo(0, 0, R * (1 + .5 * k), C.mid, .85 * o); tinta(); Volumen.pon('energia', Volumen.humo(C.deep, C.mid, C.light, C), .03 + f * .95, 0, 0, R * 1.04, S, 1);
+      luz(); if (f < .3) { const h = 1 - f / .3; brillo(0, 0, R * (.5 + .5 * h), W, h); tinta(); estrella(5, R * (.5 + .6 * k) * h, .3, S, 0, 0); rel(W, h); luz(); }
+      for (let i = 0; i < q(6, 3); i++) { const v = floor(u * 26) + i * 7, a = i * T / 6 + sd(v) * 1.2, r = R * (.5 + .45 * k), b = a + .5 + .7 * sd(v + 2); ctx.beginPath(); for (let j = 0; j <= 6; j++) { const w = a + (b - a) * j / 6, z = r * (1 + (j % 6 ? .2 * (sd(v + j * 3) - .5) : 0)); ctx.lineTo(cos(w) * z, sin(w) * z); } tra(C.mid, 5 * (1 - f), .5 * o); tra(W, 1.8 * (1 - f) + .3, o); } tinta();
+      for (let i = 0; i < q(11, 6); i++) { const p = salto(i, f, .75), r = U * (.03 + .035 * p.s) * (1 - f * .8), d = R * .55 * k, x = p.x + cos(p.a) * d, y = p.y + sin(p.a) * d; gota(x, y, r + 1.4, p.a, r * 6 * (1 - f) + r); rel(C.deep, p.q); gota(x, y, r, p.a, r * 5.4 * (1 - f) + r); rel(C.light, p.q); }
     },
     tinta(u, f) {   // salpicadura de pintura: chorros gordos con brillo y goterones que saltan
       Volumen.pon('liquido', Volumen.liquido(C), .03 + f * .9, 0, 0, R * 1.02, S, 1);

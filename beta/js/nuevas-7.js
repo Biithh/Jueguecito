@@ -7,6 +7,7 @@
   const add = fn => { const g = ctx, m = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; fn(g); g.globalCompositeOperation = m; };
   const MX = 90, plena = (z, fn) => { const g = ctx; g.save(); g.translate(cam.x - z.x, cam.y - z.y); fn(g); g.restore(); };   // coordenadas de la pantalla
   const cubre = (g, c, al, modo) => { g.save(); if (modo) g.globalCompositeOperation = modo; g.globalAlpha *= al; g.fillStyle = c; g.fillRect(-MX, -MX, VW + MX * 2, VH + MX * 2); g.restore(); };
+  Object.assign(F, { plena, cubre, add });
   const ritmo = (z, dt, c) => { z.tick -= dt; if (z.tick > 0) return false; z.tick += c; return true; };
 
   // El dueño de la zona sigue a todo color por encima de un filtro de pantalla: antes(Q) debajo de su ficha y luego(Q) por encima

@@ -285,7 +285,7 @@ function meleeSwing() {
     return true;
   }
   const cursed = false, big = (c.id === 'perrito' && P.giant > 0 ? 2 : 1) * (c.id === 'aventurero' && P.grass > 0 ? 2 : 1);
-  const range = c.reach * P.reachMult * big * (cursed ? 1.7 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
+  const range = c.reach * P.reachMult * big * (cursed ? 1.7 : 1) * (P.nuK === 'vacio' ? 1.35 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
   const merc = c.id === 'mercenario';
   const hits = coneHit(range, arc, c.dmg * P.wDmg * (cursed ? 1.2 : 1) * (merc ? 2.6 : 1) * (big > 1 ? (c.id === 'perrito' ? 2.5 : 1.6) : 1), c.knock, false, undefined,
     P.poison ? { poison: true } : c.id === 'cadena' ? { burn: 10 * P.burnMult, dotT: 3 } : null);
@@ -320,7 +320,7 @@ function meleeSwing() {
   if (c.id === 'motosierra') msCut(hits);   // 72-motosierra.js
   if (c.id === 'golem') goPunch(hits);   // 73-golem.js
   if (c.id === 'estrella') cqPunch(hits);   // 74-estrella.js
-  if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
+  if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 28, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'avcorte', burn: P.demonSword ? 10 : 0 });
   stats.shots++;
   sfx(c.sound);
   return true;
@@ -727,8 +727,8 @@ function abilityBody() {
     sfx('beam', P.breath.total);
   } else if (id === 'psiquico') {
     const R = 280 * (P.tkBig || 1);
-    for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.carry = { t: 0.55, vx: Math.cos(P.angle) * 750, vy: Math.sin(P.angle) * 750 }; damageEnemy(e, 30 * P.wDmg * (P.tkBig || 1)); burst(e.x, e.y, '#c084fc', 5, 120, 3); }
-    rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#c084fc' });
+    for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.carry = { t: 0.55, vx: Math.cos(P.angle) * 750, vy: Math.sin(P.angle) * 750 }; damageEnemy(e, 30 * P.wDmg * (P.tkBig || 1)); Nuevas.zona('psigrip', e.x, e.y, e.r + 9, 0.62, {}, e); }
+    Nuevas.zona('telek', P.x, P.y, R, 0.75, { a: P.angle }); game.shake = Math.max(game.shake, 7);
     addEmo(10); sfx('magic');
   } else if (id === 'embaucador') {
     const R = 300, dur = 4 * (P.confuseLong || 1);

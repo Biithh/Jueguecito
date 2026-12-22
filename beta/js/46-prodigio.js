@@ -41,29 +41,14 @@ function drawDekuSlash(s, x, y, f) {
 function dkFlickFx(Q) { dkWord(Q.x, Q.y - 50, '¡DELAWARE SMASH!', false); dkSparkAround(Q, 5, 20); rkGlow(Q.x + Math.cos(Q.angle) * 20, Q.y + Math.sin(Q.angle) * 20, 50, 0.2, DK_G); rkRing(Q.x, Q.y, 10, 70, 0.3, 4, DK_L, 0); }
 
 // ---------------------------------------------------------------- Golpe definitivo (ulti): carga con rayos y golpe con todo el cuerpo
-function dkUltFx(Q, cx, cy) {
-  const W = Q.windup && Q.windup.kind === 'prodigio' ? Q.windup : null, st = Q._dk || (Q._dk = {}), g = ctx, x = Q.x - cx, y = Q.y - cy;
-  if (W) {
-    const p = 1 - W.t / W.total; if (!st.w) { st.w = true; dkWord(Q.x, Q.y - 60, 'ONE FOR ALL… 100 %', false); }
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + p * 0.6; g.drawImage(rkGlowSpr(DK_G), x - 40 - p * 50, y - 40 - p * 50, 80 + p * 100, 80 + p * 100); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    if (Math.random() < 0.4 + p * 0.6) dkSparkAround(Q, 2, 20 + p * 40);
-    if (Math.random() < p * 0.5) kjDust(Q.x + rand(-80, 80), Q.y + rand(-80, 80), 14, 0.4, (Q.x - (Q.x + rand(-80, 80))) * 2, 0);
-    game.shake = Math.max(game.shake, p * 4);
-  } else if (st.w) { st.w = false; }
-}
-function dkSmashZone(z) {   // al nacer la zona del golpe definitivo
-  if (z._dk2) return; z._dk2 = true; const a = z.ang !== undefined ? z.ang : (P ? P.angle : 0);
-  dkWord(z.x + Math.cos(a) * 120, z.y + Math.sin(a) * 120 - 60, '¡UNITED STATES OF SMASH!', true);
-  rkGlow(z.x, z.y, 200, 0.4, DK_G); rkRing(z.x, z.y, 20, (z.range || 300) * 1.2, 0.7, 14, DK_L, 8);
-  for (let i = 0; i < 24; i++) { const b = a + rand(-0.9, 0.9), d = rand(40, z.range || 300); kjDust(z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, 28, 1, Math.cos(b) * 380, Math.sin(b) * 380); }
-  for (let i = 0; i < 16; i++) rkChunk(z.x + Math.cos(a) * 80, z.y + Math.sin(a) * 80, a + rand(-0.7, 0.7), rand(250, 450), '#57534e');
-  kjCracks(z.x, z.y, 20, (z.range || 300) * 0.8, 12, 2.5, DK_G); game.shake = Math.max(game.shake, 16);
+function dkUltFx(Q) {   // el dibujo de la carga y del golpe está en nuevas-8.js
+  const W = Q.windup && Q.windup.kind === 'prodigio' ? Q.windup : null, st = Q._dk || (Q._dk = {});
+  if (W) { if (!st.w) { st.w = true; dkWord(Q.x, Q.y - 60, 'One For All… 100 %', false); } } else if (st.w) st.w = false;
 }
 
 // ---------------------------------------------------------------- capas
 function drawDekuGround(cx, cy) {
-  for (const z of zones) if (z.type === 'dekuSmash') dkSmashZone(z);
-  for (const Q of players) if (!Q.dead && Q.c.id === 'prodigio') { dkCowl(Q); dkUltFx(Q, cx, cy); }
+  for (const Q of players) if (!Q.dead && Q.c.id === 'prodigio') { dkCowl(Q); dkUltFx(Q); }
 }
 function drawDekuAir(cx, cy) {
   const g = ctx;

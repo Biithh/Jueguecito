@@ -89,47 +89,7 @@ function lichBomb() {
     heal(Math.min(P.maxHp * 0.5, n * 3)); game.flash = 0.6; game.shake = 26; sfx('nuke');
   });
 }
-function lcPuffSpr() { return rkSpr('lcpuff', 128, (g, S) => { const gr = g.createRadialGradient(S * 0.42, S * 0.4, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(190,255,200,1)'); gr.addColorStop(0.55, 'rgba(74,222,128,.95)'); gr.addColorStop(0.85, 'rgba(21,128,61,.9)'); gr.addColorStop(1, 'rgba(20,83,45,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
-function lcFace(g, x, y, s, a, al) {   // cara que grita dentro de la nube: cuencas y boca dentada oscuras
-  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.fillStyle = '#052e16'; g.strokeStyle = 'rgba(220,252,231,.75)'; g.lineWidth = 1.5; g.lineJoin = 'round';
-  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * s * 0.15, -s * 0.35); g.lineTo(k * s * 0.55, -s * 0.5); g.lineTo(k * s * 0.5, -s * 0.12); g.closePath(); g.fill(); g.stroke(); }
-  g.beginPath(); g.moveTo(-s * 0.5, s * 0.05); for (let i = 0; i <= 6; i++) g.lineTo(-s * 0.5 + i * s / 6, s * 0.05 + (i % 2 ? s * 0.18 : 0)); g.lineTo(s * 0.4, s * 0.45); g.lineTo(0, s * 0.62); g.lineTo(-s * 0.4, s * 0.45); g.closePath(); g.fill(); g.stroke();
-  g.restore(); g.globalAlpha = 1;
-}
-function drawLichBomb(z, cx, cy) {
-  const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, R = z.r, land = t - LC_BOMB_FALL, out = Math.min(1, (z.life - t) / 2);
-  let sd = z.seed; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
-  if (land < 0) {   // la bomba cae: sombra que crece, aviso de alcance y la bomba con aletas que se acerca al suelo
-    const f = t / LC_BOMB_FALL, p = f * f;
-    g.globalAlpha = 0.35 + 0.35 * f; g.strokeStyle = `rgb(${LC_G})`; g.lineWidth = 3; g.setLineDash([16, 12]); g.lineDashOffset = -t * 80; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
-    g.globalAlpha = 0.12 + 0.2 * f; g.fillStyle = `rgb(${LC_G})`; g.beginPath(); g.arc(x, y, R * f, 0, TAU); g.fill();
-    g.globalAlpha = 0.5 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 10, y + 10, 30 * (0.3 + 0.7 * f), 18 * (0.3 + 0.7 * f), 0.5, 0, TAU); g.fill();
-    const sc = 1 + (1 - p) * 1.6, by = y - (1 - p) * 320; g.save(); g.translate(x, by); g.scale(sc, sc); g.rotate(0.5 + Math.sin(t * 9) * 0.04); g.globalAlpha = 1;
-    hell(0, 0, 30, 15, 0, '#3f3f46', '#0c0a09', 2); hell(-6, -5, 16, 5, 0, 'rgba(255,255,255,.18)'); hrect(18, -16, 10, 32, '#27272a', '#0c0a09', 1.5, 2); g.fillStyle = '#52525b'; g.fillRect(20, -3, 14, 6);   // cuerpo, aletas
-    g.fillStyle = `rgb(${LC_G})`; g.fillRect(-8, -15, 5, 30); g.fillStyle = '#facc15'; g.beginPath(); g.moveTo(-14, -6); g.lineTo(-20, 0); g.lineTo(-14, 6); g.closePath(); g.fill();   // banda verde y punta
-    g.restore(); if (f > 0.85) game.shake = Math.max(game.shake, 3);
-    return;
-  }
-  if (!z._boom) { z._boom = 1; rkGlow(z.x, z.y, R * 1.2, 0.5, '255,255,255'); rkGlow(z.x, z.y, R, 0.9, LC_G); rkRing(z.x, z.y, 20, R * 1.3, 0.9, 22, '240,253,244', 6); rkRing(z.x, z.y, 20, R, 0.7, 10, LC_G, 12);
-    kjCracks(z.x, z.y, 40, R * 0.9, 16, 5, LC_G); rkRing(z.x, z.y, R, Math.max(VW, VH) * 1.2, 1.3, 7, LC_G, 0); kfx({ k: 'lccrater', x: z.x, y: z.y, r: R * 0.55, life: 5.5 }); for (let i = 0; i < 26; i++) rkChunk(z.x, z.y, Math.random() * TAU, rand(250, 520), i % 2 ? '#44403c' : '#14532d'); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kjDust(z.x + Math.cos(a) * R * 0.45, z.y + Math.sin(a) * R * 0.45, 60, 1.4, Math.cos(a) * 220, Math.sin(a) * 220); } }
-  const grow = rkOut(Math.min(1, land / 1.3)), k = out * Math.min(1, land / 0.15);
-  { const vg = g.createRadialGradient(x, y, R * 0.3, x, y, Math.max(VW, VH)); vg.addColorStop(0, 'rgba(2,20,10,0)'); vg.addColorStop(1, `rgba(2,20,10,${0.65 * k})`); g.fillStyle = vg; g.fillRect(0, 0, VW, VH); }   // el mundo se oscurece alrededor
-  if (Math.random() < 0.6 * k) rfx({ k: 'lcash', x: z.x + rand(-R * 1.6, R * 1.6), y: z.y + rand(-R * 1.4, R * 0.6), vx: rand(-15, 15), vy: rand(20, 50), life: rand(1.5, 2.5), s: rand(1.5, 3), hot: Math.random() < 0.4 });   // ceniza y brasas que caen  if (land < 0.25) { g.globalAlpha = 1 - land / 0.25; g.fillStyle = '#f0fdf4'; g.fillRect(0, 0, VW, VH); }   // destello blanco
-  // anillo de condensación en el suelo (la «falda» del hongo) que se abre
-  g.globalAlpha = 0.6 * k; g.strokeStyle = `rgb(${LC_PALE})`; g.lineWidth = 14 * (1 - grow * 0.5); g.beginPath(); g.ellipse(x, y, R * 0.9 * grow, R * 0.55 * grow, 0, 0, TAU); g.stroke();
-  // columna: va del suelo a la copa (que sube un poco: se ve un hongo, no un disco)
-  const capY = y - 90 * grow, capR = R * 0.5 * grow;
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k; g.drawImage(rkGlowSpr(LC_G2), x - capR * 1.6, capY - capR * 1.6, capR * 3.2, capR * 3.2); g.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 7; i++) { const q = i / 6, py = y + (capY - y) * q, pr = (34 + 18 * Math.sin(land * 3 + i)) * grow; g.globalAlpha = 0.9 * k; g.drawImage(lcPuffSpr(), x - pr + Math.sin(land * 2 + i) * 6, py - pr, pr * 2, pr * 2); }
-  // copa: nubes que hierven en espiral y caras que gritan
-  const N = OPT.fx === 'bajo' ? 12 : 22;
-  for (let i = 0; i < N; i++) { const a = rnd() * TAU + land * 0.25, d = Math.sqrt(rnd()) * capR * 0.9, pr = capR * (0.28 + rnd() * 0.22) * (1 + 0.08 * Math.sin(land * 4 + i)); g.globalAlpha = 0.72 * k; g.drawImage(lcPuffSpr(), x + Math.cos(a) * d - pr, capY + Math.sin(a) * d * 0.8 - pr, pr * 2, pr * 2); }
-  for (let i = 0; i < 7; i++) { const a = (i === 0 ? 0 : (i - 1) / 6 * TAU) + land * 0.3, d = i === 0 ? 0 : capR * 0.6, s = capR * (i === 0 ? 0.42 : 0.3); lcFace(g, x + Math.cos(a) * d, capY + Math.sin(a) * d * 0.8, s * (0.9 + 0.1 * Math.sin(land * 6 + i)), Math.sin(land + i) * 0.3, 0.8 * k); }
-  g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${LC_PALE})`; g.lineWidth = 3; g.beginPath(); g.ellipse(x, capY, capR * 1.02, capR * 0.82, 0, 0, TAU); g.stroke();   // borde iluminado de la copa
-  if (Math.random() < 0.12 * k) { const a = Math.random() * TAU, d = rand(0.2, 0.8) * capR; rkBolt(z.x + Math.cos(a) * d, z.y - 90 * grow + Math.sin(a) * d * 0.8, z.x + Math.cos(a + rand(-0.8, 0.8)) * capR * 0.9, z.y - 90 * grow + Math.sin(a + rand(-0.8, 0.8)) * capR * 0.7, 0.15, LC_PALE); }   // relámpagos dentro del hongo
-  if (Math.random() < 0.5 * k) { const a = Math.random() * TAU; lcSoul(z.x + Math.cos(a) * capR * 0.6, z.y - 90 * grow + Math.sin(a) * capR * 0.5, z.x + Math.cos(a) * capR * 1.4, z.y - 90 * grow + Math.sin(a) * capR - 60, 1.2); }
-  g.globalAlpha = 1;
-}
+function drawLichBomb(z, cx, cy) { const g = ctx; g.save(); g.translate(z.x - cx, z.y - cy); g.lineCap = g.lineJoin = 'round'; try { Nuevas.F.bomba(z, LC_BOMB_FALL); } finally { g.restore(); } }   // nuevas-8.js
 
 // ---------------------------------------------------------------- capas
 function drawLichGround(cx, cy) {

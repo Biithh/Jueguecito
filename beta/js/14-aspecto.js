@@ -1567,6 +1567,7 @@ function drawWeapFx(fx, s, x, y, f) {
 function drawSlash(s, cx, cy) {
   if(s.style==='batClaw'){Escena.claw(s,s.x-cx,s.y-cy);return}
   if(Escena.isPunch(s)){Escena.jab(s,s.x-cx,s.y-cy);return}
+  if(Nuevas.F.tajo(s,s.x-cx,s.y-cy))return;   // hierba de Finn y garras del vacío (nuevas-8.js)
   if(s.style!=='punch')Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
@@ -2596,11 +2597,6 @@ function drawPlayerUnder(cx, cy) {
     circle(ax, ay, 7); ctx.stroke();
     }
   }
-  if (P.overflow > 0 && P.c.id !== 'embaucador') {   // aura del Psíquico desbordado (la de Reigen la dibuja 42-embaucador.js)
-    const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 12); ctx.fillStyle = '#a855f7'; circle(x, y, 200); ctx.fill();
-    ctx.globalAlpha = 0.8; ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 3; circle(x, y, 200 - (game.t * 120) % 60); ctx.stroke(); ctx.restore();
-  }
   if (P.choke) {   // agarre oscuro: zona que tira hacia el centro y rayos rojos desde la mano
     const ch = P.choke, x = ch.x - cx, y = ch.y - cy, f = 1 - ch.t / ch.total;
     ctx.save(); ctx.globalAlpha = 0.25 + f * 0.25; ctx.fillStyle = '#450a0a'; circle(x, y, ch.r); ctx.fill();
@@ -2723,7 +2719,7 @@ function drawPlayerOver(cx, cy) {
     if (w.kind === 'prodigio' && P.c.id === 'elastico') {   // infla el puño gigante echándolo hacia atrás
       const pull = 14 + f * 30, sh = rand(-2, 2) * f, fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
       drawFist(fx, fy, P.angle, P.r * (0.9 + f * 3.4), fistColor(P.c));
-    } else if (w.kind === 'prodigio') {   // echa el puño hacia atrás antes del golpe
+    } else if (w.kind === 'prodigio' && P.c.id !== 'prodigio') {   // echa el puño hacia atrás antes del golpe
       const pull = 10 + f * 16, sh = rand(-1.5, 1.5) * f;
       const fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
       ctx.fillStyle = P.c.body || P.c.color; circle(fx, fy, 9 + f * 3); ctx.fill();
@@ -2731,7 +2727,7 @@ function drawPlayerOver(cx, cy) {
       ctx.strokeStyle = 'rgba(45,212,191,' + (0.3 + f * 0.6) + ')'; ctx.lineWidth = 2;
       for (let k = 0; k < 4; k++) { const aa = P.angle + Math.PI + (k - 1.5) * 0.4; ctx.beginPath(); ctx.moveTo(fx + Math.cos(aa) * 14, fy + Math.sin(aa) * 14); ctx.lineTo(fx + Math.cos(aa) * (20 + f * 14), fy + Math.sin(aa) * (20 + f * 14)); ctx.stroke(); }
     }
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
+    if (P.c.id !== 'prodigio') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); }
   }
   if (P.forgeHold && P.forgeHold.t > 0.12) glHoldFx(P, P.x - cx, P.y - cy);   // manteniendo para abrir el menú de objetos
   if (false) {

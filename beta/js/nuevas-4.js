@@ -164,7 +164,7 @@
   };
   // hierba que brota alrededor mientras dura la espada de hierba, y la espada larga en la mano
   S.aventurero = (Q, t) => {
-    if (!(Q.grass > 0)) return; const k = min(1, Q.grass / .5), g = ctx; g.save(); g.rotate(Q.angle); const L = 92 * k, p = []; for (let i = 0; i <= 12; i++) { const u = i / 12; p.push(12 + L * u, -14 + sin(u * 5 - t * 4) * 3.4 * u); }
+    if (!(Q.grass > 0)) return; const k = min(1, Q.grass / .5) * Nuevas.F.brote(Q), g = ctx; if (k < .04) return; g.save(); g.rotate(Q.angle); const L = 92 * k, p = []; for (let i = 0; i <= 12; i++) { const u = i / 12; p.push(12 + L * u, -14 + sin(u * 5 - t * 4) * 3.4 * u); }
     luz(12 + L * .5, -14, 62, '80,235,110', .45); cinta(p, u => 15 * (1 - u) ** .6 + .4, '#39b54a', '#0d3a17', 2); cinta(p, u => 5.4 * (1 - u) + .3, '#a6f28e'); for (let i = 2; i < 11; i += 2) { const s = i % 4 ? 1 : -1, x = p[i * 2], y = p[i * 2 + 1]; lugar(x, y, s * .85 + sin(t * 5 + i) * .12, 1, () => poli([0, -2.4, 13, 0, 0, 2.4], '#5bd957', '#0d3a17', 1.2)); } g.restore();
   };
 

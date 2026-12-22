@@ -159,9 +159,7 @@ function useUlt() {
     P.auraInf = 10; P.aura = 100; cutin('¡AURA INFINITA!', ''); game.flash = 0.2;
     sfx('jackpot');   // el estallido y el corro de llamas los dibuja 77-caballaura.js
   } else if (id === 'furia') {
-    const a = P.angle;
-    for (let i = 0; i < 9; i++) { const x = P.x + Math.cos(a) * (80 + i * 70), y = P.y + Math.sin(a) * (80 + i * 70); markers.push({ x, y, t: 0, life: 0.5 + i * 0.12, r: 70, color: '#a78bfa', coin: false, mat: 1 + Estallidos.mia() }); later(0.5 + i * 0.12, () => { explosionAt(x, y, 160 * P.wDmg, 110, '#a78bfa'); }); }
-    P.flyF = Math.max(P.flyF || 0, 1.6); sfx('whistle');
+    Nuevas.F.alfa();   // modo Alfa (nuevas-8.js)
   } else if (id === 'coloso') {
     P.war = 12 * (P.warLong || 1) + (synHas(P, 'superman') ? 4 : 0); P.warT = 0; P.warM = 0; P.warZ = 0; P.hp = P.maxHp;
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.8, color: '#ef4444' }); game.shake = 20; game.flash = 0.3; sfx('nuke');
@@ -172,7 +170,7 @@ function useUlt() {
     if (!list.length) zones.push({ type: 'anvil', x: P.x + Math.cos(P.angle) * 150, y: P.y + Math.sin(P.angle) * 150, r: 40, t: 0, life: 1.3, tick: 0 });
     sfx('whistle');
   } else if (id === 'aventurero') {
-    P.grass = 8; sfx('magic');
+    Nuevas.F.hierba();   // nuevas-8.js
   } else if (id === 'perrito') {
     P.giant = 10; sfx('punch'); rings.push({ x: P.x, y: P.y, r: 0, max: 180, t: 0, life: 0.5, color: '#f59e0b' });
   } else if (id === 'gema') {
@@ -339,7 +337,7 @@ function useUlt() {
   } else if (id === 'centella') {
     zones.push({ type: 'tornado', x: P.x, y: P.y, r: 175, t: 0, life: 6, tick: 0, dps: 60, follow: true, fx: 'sonic' });
   } else if (id === 'caballerito') {
-    P.ultBuff = { id: 'blades', t: 5, acc: 0, rot: 0 };
+    Nuevas.F.vacio();   // Señor de las Sombras (nuevas-8.js)
   } else if (id === 'espina') {
     P.esRain = game.t;
     for (let i = 0; i < 40; i++) {
@@ -377,7 +375,7 @@ function useUlt() {
     zones.push({ type: 'rad', acid: true, x: P.x, y: P.y, r: 180, t: 0, life: 8, tick: 0, dps: 30, seed: Math.floor(Math.random() * 97) });   // el charco se queda donde cae (pedido por el usuario)
     xnUltFx();
   } else if (id === 'prodigio') {
-    P.windup = { t: 0.9, total: 0.9, kind: 'prodigio' };
+    P.windup = { t: 0.9, total: 0.9, kind: 'prodigio' }; Nuevas.zona('dekucarga', P.x, P.y, 90, 0.95, { sigue: 1, mv: 1 }); sfx('charge');
   } else if (id === 'boxeador') {
     P.curse = 30; P.domainUsed = false;
     burst(P.x, P.y, '#111', 30, 260, 5);
@@ -680,7 +678,7 @@ function updateAbilities(dt) {
     const w = P.windup; w.t -= dt;
     const fx = P.x + Math.cos(P.angle) * 24, fy = P.y + Math.sin(P.angle) * 24;
     if (w.kind === 'arrow') { const a = Math.random() * TAU; particles.push({ x: fx + Math.cos(a) * 30, y: fy + Math.sin(a) * 30, vx: -Math.cos(a) * 120, vy: -Math.sin(a) * 120, t: 0, life: 0.25, color: Math.random() < 0.5 ? '#f97316' : '#111', size: 4 }); }
-    else if (w.kind === 'prodigio') { game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4); if (P.c.id === 'prodigio' && Math.random() < 0.9) { const a = Math.random() * TAU, r = rand(14, 34); bolts.push({ w: P?.c?.id, pts: [{ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r }, { x: P.x + Math.cos(a + 0.5) * (r + 18) + rand(-8, 8), y: P.y + Math.sin(a + 0.5) * (r + 18) + rand(-8, 8) }, { x: P.x + Math.cos(a + 0.9) * (r + 30), y: P.y + Math.sin(a + 0.9) * (r + 30) }], t: 0, life: 0.12, color: Math.random() < 0.7 ? '#4ade80' : '#facc15' }); } }
+    else if (w.kind === 'prodigio') { game.shake = Math.max(game.shake, 2 + (1 - w.t / w.total) * 4); }
     else if (w.kind !== 'sphere' && Math.random() < 0.8) { const a = Math.random() * TAU, r = rand(150, 300); particles.push({ x: P.x + Math.cos(a) * r, y: P.y - 90 + Math.sin(a) * r, vx: -Math.cos(a) * r * 1.5, vy: -Math.sin(a) * r * 1.5, t: 0, life: 0.6, color: '#7dd3fc', size: 4 }); }
     if (w.t <= 0) {
       P.windup = null;
@@ -695,11 +693,13 @@ function updateAbilities(dt) {
       } else {
         const range = w.range || 620, arc = w.arc || 1.0;
         coneHit(range, arc, (w.dmg || 700) * P.wDmg, 160, false);
+        if (P.c.id === 'prodigio') Nuevas.F.smash(range, arc);   // nuevas-8.js
+        else {
         slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.5, style: 'shock', color: P.c.color });
-        if (P.c.id === 'prodigio') { zones.push({ type: 'dekuSmash', x: P.x, y: P.y, r: range, range, arc, ang: P.angle, t: 0, life: 0.7 }); rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.5, color: '#4ade80' }, { x: P.x, y: P.y, r: 0, max: 180, t: 0, life: 0.4, color: '#facc15' }); for (let k = 0; k < 40; k++) { const aa = P.angle + rand(-arc / 2, arc / 2), sp = rand(300, 900); particles.push({ x: P.x, y: P.y, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: 0.6, color: ['#4ade80', '#facc15', '#ffffff', '#ef4444'][k % 4], size: 5 }); } game.shake = 34; game.flash = 0.35; }
         if (P.c.id === 'elastico') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range, t: 0, life: 0.7, style: 'stretch', flip: 1, follow: true, big: 4.5 });   // puño gigante de goma
         else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range: 90, t: 0, life: 0.25, style: 'punch', flip: 1, follow: true });
         game.shake = 24; game.flash = 0.15; sfx('punch'); sfx('boom');
+        }
       }
     }
   }

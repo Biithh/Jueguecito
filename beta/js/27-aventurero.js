@@ -88,16 +88,11 @@ function avBagFx(Q, cx, cy) {
 function avGrassFx(Q, cx, cy) {
   const st = Q._av || (Q._av = {}), on = Q.grass > 0, g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
   if (on && !st.grass) {   // al despertar la espada: lianas que salen del brazo y estallido de hojas
-    st.grass = { t0: t, tuft: 0 }; avLeaves(Q.x, Q.y, 24, 220); rkRing(Q.x, Q.y, 10, 140, 0.5, 7, AV_GREEN, 5); rkGlow(Q.x, Q.y, 110, 0.35, AV_GREEN);
-    game.shake = Math.max(game.shake, 4);
+    st.grass = { t0: t, tuft: 0 }; rkGlow(Q.x, Q.y, 80, 0.3, AV_GREEN);   // los tallos que le envuelven: nuevas-8.js
   }
   if (!on && st.grass) { avLeaves(Q.x, Q.y, 12, 120); st.grass = null; }
   if (!on) return;
   const k = Math.min(1, (t - st.grass.t0) / 0.3) * Math.min(1, Q.grass / 0.5);
-  if (t - st.grass.t0 < 0.7) {   // 7 lianas que se estiran y vuelven
-    const p = (t - st.grass.t0) / 0.7, ext = Math.sin(Math.PI * p) * 110; g.lineCap = 'round';
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3; g.strokeStyle = i % 2 ? '#15803d' : '#22c55e'; g.lineWidth = 5 - p * 3; g.beginPath(); g.moveTo(x, y); for (let j = 1; j <= 8; j++) { const d = ext * j / 8, w = Math.sin(j * 1.3 + t * 10 + i) * 8 * (j / 8); g.lineTo(x + Math.cos(a) * d - Math.sin(a) * w, y + Math.sin(a) * d + Math.cos(a) * w); } g.stroke(); }
-  }
   // aura de hojas que giran alrededor
   for (let i = 0; i < 7; i++) { const a = t * 2.2 + i * TAU / 7, r = 36 + 5 * Math.sin(t * 3 + i), lx = x + Math.cos(a) * r, ly = y + Math.sin(a) * r * 0.85 - 6; g.save(); g.translate(lx, ly); g.rotate(a + Math.PI / 2); g.globalAlpha = 0.9 * k; g.fillStyle = AV_LEAF[i % 4]; avLeafShape(g, 7.5); g.fill(); g.strokeStyle = '#14532d'; g.lineWidth = 1; g.stroke(); g.restore(); }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * k; g.drawImage(rkGlowSpr(AV_GREEN), x - 45, y - 45, 90, 90); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;

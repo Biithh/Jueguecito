@@ -84,7 +84,8 @@ const Posturas = (() => {
   function salto(q, s) { const J = q && q.jump; if (!J) return null; const f = 1 - J.t / J.total; return f < .62 ? mez({ x: 15, y: 8, a: 0, k: 1 }, { x: 18, y: -7, a: .7, k: 1.2 }, sua(f * 3)) : mez({ x: 18, y: -7, a: .7, k: 1.2 }, { x: 7, y: 19, a: -.15, k: 1.35 }, sua((f - .62) / .3)); }
   // quien tira ki con las manos: sale la palma que dispara y la otra se recoge (se turnan)
   function disparo(q, s) { if (!q || !q.nvSide || !(q.recoil > .04) || Bocas.fixed.has(q.c.id)) return null; const e = sua(q.recoil * 1.4); return s === -q.nvSide ? mez({ x: 15, y: 8, a: 0 }, { x: 5.5, y: 20.5, a: -.05, o: 1, k: 1.12 }, e) : mez({ x: 15.5, y: 8, a: 0 }, { x: 17.5, y: -2, a: .5 }, e); }
-  const mano = (q, id, s) => rayo(q, id, s) || salto(q, s) || golpe(q, id, s) || gesto(q, id, s) || disparo(q, s);
+  function resorte(q, id, s) { const W = q?.windup; if (id !== 'prodigio' || !W) return null; const p = sua((1 - W.t / W.total) * 3), v = Math.sin(reloj() * 60) * .7 * p; return s < 0 ? mez({ x: 15, y: 8, a: 0, k: 1 }, { x: 18 + v, y: -9 + v, a: .5, k: 1.35 }, p) : mez({ x: 15, y: 8, a: 0, k: 1 }, { x: 9, y: 17, a: -.1, k: 1 }, p); }
+  const mano = (q, id, s) => resorte(q, id, s) || rayo(q, id, s) || salto(q, s) || golpe(q, id, s) || gesto(q, id, s) || disparo(q, s);
   // ¿pone la ficha sus propias manos en los gestos?
   const propias = q => !Taller.original && !q?.titan && q?.c?.id !== 'chef';
   // Hacia dónde mira el dibujo: mientras dura un rayo mantenido, la cabeza sigue al rayo y no al ratón

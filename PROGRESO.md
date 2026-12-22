@@ -35,14 +35,14 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 **Personajes**
 - [x] Godzilla: seis alientos distintos (`titanes.js`) y macroexplosión de Minus One.
 - [x] David Martínez: el Sandevistan cambia toda la pantalla.
-- [ ] Hollow Knight: ulti (o mejora) con la forma del vacío.
+- [x] Hollow Knight: ulti (o mejora) con la forma del vacío.
 - [x] Bowser: aliento de fuego al clic derecho y lo del clic derecho a la C.
-- [ ] Deku (ulti Detroit Smash) y All Might (puñetazos).
-- [ ] Finn: la espada de hierba lo envuelve al lanzar la ulti; el proyectil, un corte más grande.
-- [ ] Desdentao: ulti con las escamas azules encendidas.
+- [x] Deku (ulti Detroit Smash) y All Might (puñetazos).
+- [x] Finn: la espada de hierba lo envuelve al lanzar la ulti; el proyectil, un corte más grande.
+- [x] Desdentao: ulti con las escamas azules encendidas.
 - [x] Piccolo: Makankosappo se carga todo lo que quieras, más daño cuanto más cargas, se cancela si te pegan.
-- [ ] Mob: mejor en general y el 100 % como en la serie.
-- [ ] El Lich: la bomba.
+- [x] Mob: mejor en general y el 100 % como en la serie.
+- [x] El Lich: la bomba.
 - [x] Gambito: aprovechar la energía cinética (lo que toca explota).
 - [x] Gohan Bestia: gesto del básico y ulti nueva.
 - [x] Toji: ataque básico que se entienda.

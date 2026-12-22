@@ -72,7 +72,7 @@ const EVO = {
     ult: ['Súper forma dorada', 'Te vuelves dorado 10 s con las 7 esmeraldas: invencible, mucho más rápido, +50 % de daño y arrollas todo lo que tocas.', () => { P.superForm = 10; H.shield(10); H.buff('Spd', 10); H.buff('Dmg', 10); H.zone(P, 70, 120, 10, '#fde047', 0, true); H.nova(200, 80, '#fde047', 1); cutin('¡SÚPER FORMA!', 'Las 7 esmeraldas'); }, 'alt'] },
   caballerito: { sec: ['Abismo descendente', 7, 'Caes con fuerza: una onda oscura que daña y aturde.', () => chDiveCast()],
     ab: ['Alma sombría', 'El alma vengativa sale con un tajo de sombra que atraviesa todo.', () => H.volley(1, 90, '#1e293b', 'swordbeam', 0, 800, { hitsLeft: 99, r: 14 })],
-    ult: ['Arte del aguijón', 'La danza de espadas suelta 12 tajos en todas direcciones.', () => H.ring(12, 45, '#f8fafc', 'swordbeam')] },
+    ult: ['Arte del aguijón', 'Al cubrirte el vacío salen 12 tajos en todas direcciones.', () => H.ring(12, 45, '#f8fafc', 'swordbeam')] },
   espina: { sec: ['Hilo de seda', 6, 'Tiras de un hilo que atrae a los enemigos cercanos y los ata.', () => { H.pull(P, 260, 0.8); P.esPull = { t: game.t }; }],
     ab: ['Campo de pinchos', 'La trampa deja un campo de pinchos a tu alrededor.', () => H.zone(P, 130, 40, 4, '#34d399', 0.5)],
     ult: ['Aguja gigante', 'La lluvia de agujas termina con una aguja enorme que lo atraviesa todo.', () => H.volley(1, 300, '#34d399', 'spike', 0, 900, { hitsLeft: 99, r: 14 })] },
@@ -782,11 +782,8 @@ function psyBurst(dur) {
   P.emo = 0; P.overflow = dur;
   const R = 420 * (P.emoBig || 1);
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 250 * P.wDmg);
-  rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.8, color: '#e9d5ff' });
-  rings.push({ x: P.x, y: P.y, r: 0, max: R * 0.7, t: 0, life: 0.6, color: '#a855f7' });
-  burst(P.x, P.y, '#c084fc', 60, 600, 6);
-  game.shake = 22; game.flash = Math.max(game.flash, 0.3);
-  cutin('¡100 %!', 'La emoción se desborda');
+  Nuevas.zona('mob100', P.x, P.y, R, dur + 0.3, { sigue: 1, mv: 1 });   // nuevas-8.js
+  game.shake = 24;
   sfx('nuke');
 }
 // Visor con la legendaria: rayo continuo mientras se mantiene el clic
