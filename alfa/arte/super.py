@@ -202,5 +202,5 @@ def vagon(c): B(wood()).add(tr(cbox(20, 13, 8, 2), 0, 0, 3), c); [B(gloss(), Tru
 def piezas(out):
     for i, a in enumerate([('#e2705a', '#fff', '#5b3a22', '#e6b48c', 3), ('#4a7ac8', '#ffd76a', '#2b1c18', '#a8714a', 0), ('#7a5ac0', '#fff', '#c8c4bc', '#f0c8a4', 2), ('#e0a03a', '#5a3a2a', '#1c1410', '#7a5236', 1)]): seed(800+i); grupo(lambda: cliente(*a), 60+(i % 4)*200, 75, 0, 0, 1.6)
     for i, f in enumerate([reponedor, pescadero, ge.nina, ge.gato, robot, lambda: carrito(False), lambda: carrito(True, '#2f9a5a')]): seed(820+i); grupo(f, 65+i*130, 225, 0, 0, 1.6)
-    grupo(loco, 840, 60, 0, 0, 1.6); grupo(lambda: vagon('#4fae4a'), 840, 110, 0, 0, 1.6); grupo(lambda: vagon('#f0a82a'), 900, 110, 0, 0, 1.6); shoot(out, 0, 0, 940, 300, 1.4, 40, alpha=True)
+    grupo(loco, 840, 60, 0, 0, 1.6); grupo(lambda: vagon('#4fae4a'), 840, 110, 0, 0, 1.6); grupo(lambda: vagon('#f0a82a'), 900, 110, 0, 0, 1.6); shoot(out, 0, 0, 1040, 300, 1.4, 40, alpha=True)
 if __name__ == '__main__': correr('super', [suelo_, estanteria, fondo, neveras, plaza, cafeteria, floristeria, cajas_, detalles], {'piezas': piezas})

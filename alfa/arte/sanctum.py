@@ -267,7 +267,7 @@ def piezas(out):
         for i in range(13): a = i*2.39996+v*1.9; d = 80*math.sqrt((i+.35)/13)*RNG.uniform(.9, 1.08); Q.append((math.cos(a)*d, math.sin(a)*d, 88-d*.5+RNG.uniform(-9, 9), RNG.uniform(29, 41)-d*.07, a+RNG.uniform(.9, 2.2)))
         for a, b, z, r, q in Q:
             B(wood(), True).add(tube([(X0, Y0, 0), (X0+a*.35, Y0+b*.35, z*.6), (X0+a, Y0+b, z)], 6.5, 8, 2.6), '#7d5548'); bb = [(0, 0, 0, r*.62)]+[(math.cos(q)*o*r, math.sin(q)*o*r, -3, r*g_) for o, g_ in ((-.62, .46), (.58, .5), (-1.0, .27), (.98, .3))]+[(math.cos(q+1.57)*o*r, math.sin(q+1.57)*o*r, -4, r*g_) for o, g_ in ((-.42, .4), (.46, .36))]
-            bush(X0+a, Y0+b, r, z, cols=('#8a4a10', '#cf7f1c', '#fab83a', '#ffe68a'), blobs=bb, leafs=3.8, dens=.26, squash=.26)
+            bush(X0+a, Y0+b, r, z, cols=('#a86a1c', '#e8a02e', '#ffcf58', '#fff2b0'), blobs=bb, leafs=3.8, dens=.26, squash=.26)
     seed(340); bush(130, 650, 100, 0, cols=('#b58fa8', '#e2c3d6', '#f8e6f0', '#ffffff'), blobs=crown(100, 31), leafs=7, dens=.08)
     for v in range(2):   # conífera de cristal: pisos de agujas que brillan en la punta
         seed(360+v); X0 = 130+v*260

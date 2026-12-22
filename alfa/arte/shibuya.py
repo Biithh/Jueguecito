@@ -1,0 +1,153 @@
+"""Shibuya (3200×3200): el gran cruce de noche, recién llovido. Paso de peatones en todas direcciones, rascacielos con pantallas, vía del tren con pasos a nivel y andén, callejón de farolillos,
+santuario entre edificios, máquinas expendedoras, bocas de metro y el perro de bronce que espera. Marcas y diseños propios. python shibuya.py salida.png [escala] [muestras] [caja] · … piezas"""
+from mapa import *
+import ciudad as cu
+from ciudad import edif, cartel, farola, semaforo, aire, tanque, solar, caseta, claraboya, huerto, terraza, tender, antena, parabolica, helipuerto, piscina, vinilo, banco, papelera, alcorque, L_, rgb, asfalto, patio, guir
+mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=1.75, elev=48, az=-128, warm=(.66, .74, 1), sky=(.4, .34, .8), skyk=.85, soft=3)
+JP = '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'; NEO = ['#ff4fa0', '#3fe0ff', '#ffb43c', '#8f6bff', '#59ff9c', '#ff5a4a']; TW = '#e8ecf6'
+# calzadas: avenida horizontal, dos verticales que rodean los edificios centrales y el cruce abierto en medio
+CALLE = unary_union([sbox(-20, 1400, 3220, 1800), sbox(1060, 470, 1290, 3220), sbox(1910, 470, 2140, 3220), sbox(1060, 1240, 2140, 1960)]); CALLE = CALLE.buffer(-40).buffer(40).buffer(30).buffer(-30); VIA = sbox(-20, 318, 3220, 482)
+ACERA = sbox(0, 482, 3200, 3200).difference(CALLE); GR = ['#5a5e74', '#50546a', '#666a82', '#4a4e62']
+def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
+def rot_(x, y, a, u, v): return x+math.cos(a)*u-math.sin(a)*v, y+math.sin(a)*u+math.cos(a)*v
+def jp(t, x, y, s, z, c, rot=0, e=5, h=3): words(t, x, y, s, z, h, c, JP, rot=rot, emit=e)
+def calles():
+    slab(CALLE.buffer(4), -12, -6, '#2f3344', asfalto(), .2); m = mat('pintura', .55, noise=.25, nscale=6)
+    for i in range(80): x, y = RNG.uniform(0, 3200), RNG.uniform(480, 3200); r = irreg(Point(x, y).buffer(RNG.uniform(18, 54)), -8, 9, i, 14, 4).intersection(CALLE.buffer(-6)); slab(r, -7, -5.7, '#0b1020', mat('charco', .02, noise=0, ao=0, coat=1), .1) if r.area > 200 else None
+    def zebra(x, y, a, L, w=78, paso=26):   # franjas perpendiculares al paso: L largo del cruce, w ancho
+        n = int(L/paso)
+        for i in range(n):
+            u = (i-(n-1)/2)*paso; p = rot_(x, y, a, u, 0)
+            if CALLE.buffer(-4).contains(Point(p)): B(m).add(tr(cbox(paso*.52, w, 1, .3), *p, -6, rot=a), jit(TW, .06))
+    for x, y, a, L in ((1600, 1300, 0, 1000), (1600, 1900, 0, 1000), (1130, 1600, math.pi/2, 560), (2070, 1600, math.pi/2, 560)): zebra(x, y, a, L)
+    d = math.atan2(520, 860); X_ = []
+    for s in (-1, 1): L = 830; [X_.append((rot_(1600, 1600, s*d, (i-15.5)*26, 0), s*d)) for i in range(32)]
+    for k, (p, a) in enumerate(X_):   # las dos diagonales; en el centro solo manda una
+        if k >= 32 and abs(p[0]-1600) < 78: continue
+        if abs(p[1]-1600) > 235: continue
+        B(m).add(tr(cbox(13.5, 96, 1, .3), *p, -6, rot=a), jit(TW, .06))
+    for x0, x1 in ((0, 1040), (2160, 3200)):   # avenida: doble línea central, carriles y línea de parada
+        for x in np.arange(x0+20, x1, 40): [B(m).add(tr(cbox(40, 3.4, 1, .2), x, 1600+q, -6), '#e0ac3c') for q in (-4, 4)]; int(x/40) % 2 and [B(m).add(tr(cbox(32, 3.6, 1, .2), x, 1600+q, -6), TW) for q in (-100, 100)]
+    for x, y, w, h in ((1030, 1700, 14, 180), (2170, 1500, 14, 180)): B(m).add(tr(cbox(w, h, 1, .3), x, y, -6), TW)
+    for cx in (1175, 2025):
+        for y0, y1 in ((520, 1210), (1990, 3200)):
+            for y in np.arange(y0, y1, 40): B(m).add(tr(cbox(3.6, 26, 1, .2), cx, y+20, -6), TW) if int(y/40) % 2 else None
+        for y in (640, 2440): zebra(cx, y, 0, 230, 64)
+        jp('止まれ', cx-54, 720, 40, -6, TW, 0, .15, 1); jp('止まれ', cx+54, 2360, 40, -6, TW, 0, .15, 1)
+    for x, y in ((700, 1520), (2500, 1690), (1230, 2700), (1960, 900), (1500, 1500), (1720, 1730)): B(metal(), True).add(tr(cyl(13, 1.6, 26, .4), x, y, -6), '#434a5c'); B(metal(), True).add(tr(torus(13, 1.4, 28, 6), x, y, -5), '#6d7690'); B(metal(), True).add(tr(torus(6, 1.2, 20, 6), x, y, -4.6), '#6d7690')
+def aceras():
+    slab(ACERA.buffer(-2), -14, -1, '#2c2f40', stone(), .4); curb(ACERA.buffer(-1), 11, -10, 11, ['#9096ac', '#8288a0', '#a0a6bc'], L=46, b=2.4)
+    BLQ = unary_union([sbox(200, 620, 980, 1240), sbox(2220, 620, 3000, 1240), sbox(200, 1960, 980, 2600), sbox(2220, 1960, 3000, 2600), sbox(1360, 620, 1840, 980), sbox(1360, 2240, 1840, 2600), sbox(200, 2880, 980, 3120), sbox(2220, 2880, 3000, 3120)])
+    ani = ACERA.buffer(-13); ashlar(ani.difference(BLQ.buffer(-10)), 30, 30, 30, -3, 4.2, GR, gap=1.8, b=1); [slab(g.intersection(ACERA.buffer(-20)), 1, 2.2, '#c8a53a', stone(), .3) for g in [ACERA.buffer(-26).difference(ACERA.buffer(-36)).difference(BLQ.buffer(20)).difference(sbox(0, 0, 3200, 500))]]   # línea guía amarilla para invidentes
+def via():   # vía con balasto, traviesas y raíles; pasos a nivel en las dos calles; andén al norte
+    slab(sbox(-20, 318, 3220, 482), -14, -6, '#2a2624', soil(), .3); N = 5200; X, Y = NR.uniform(0, 3200, N), NR.uniform(322, 478, N)
+    for i in range(2600): B(stone(), True).add(tr(rock(RNG.uniform(3, 6), .7), X[i], Y[i], -6), pick(['#6a6460', '#575250', '#7c7570', '#4a4644'])) if not any(a < X[i] < b for a, b in ((1050, 1300), (1900, 2150))) else None
+    for x in np.arange(10, 3200, 32): [B(wood()).add(tr(cbox(13, 62, 5, 1), x, y, -5), pick(['#5b4436', '#4e3a2e', '#684e3e'])) for y in (362, 438)] if not any(a < x < b for a, b in ((1050, 1300), (1900, 2150))) else None
+    for y in (362, 438): [B(metal()).add(tr(cbox(3200, 3.6, 7, .8), 1600, y+q, -1), '#c4ccda') for q in (-22, 22)]
+    for cx in (1175, 2025):   # paso a nivel: tablero de goma, bandas y señales
+        for a, b in ((322, 338), (343, 381), (387, 413), (419, 457), (462, 478)): B(wood()).add(tr(cbox(240, b-a-1, 7, 1), cx, (a+b)/2, -5), '#4a4d5c')
+        for s, y in ((-1, 312), (1, 490)): [B(mat('pintura', .55)).add(tr(cbox(12, 11, 1.2, .2), cx-114+k*12, y, 0), ['#f2c230', '#20222c'][k % 2]) for k in range(20)]
+        for x, y in ((cx-134, 500), (cx+134, 300)): B(metal(), True).add(tr(cyl(3.4, 74, 14, .6), x, y), '#e0e4ee'); [B(metal()).add(tr(cbox(44, 8, 3, .8), x, y, 74, rot=q), ['#f2c230', '#f2c230'][0]) for q in (-.6, .6)]; [B(glow(4), True).add(tr(ball(5.4, 14), x+q, y+14, 60), '#ff3040') for q in (-12, 12)]; L_(x, y+10, 90, '255,60,70', .5); sol(x, y, 8); DATA['senal'].append([x, y+14])
+    A = sbox(-20, 120, 3220, 312).difference(unary_union([sbox(1050, 300, 1300, 320), sbox(1900, 300, 2150, 320)])); slab(A, -14, 6, '#50556a', stone(), 1.5); ashlar(sbox(0, 122, 3200, 296), 36, 36, 36, 5, 3, ['#7a7f96', '#70758c', '#858aa2'], gap=1.4, b=.6); slab(sbox(0, 288, 3200, 299), 7, 9.4, '#f2c230', stone(), .4)
+    for x in np.arange(6, 3200, 12): B(stone(), True).add(tr(ball(2, 6), x, 293.5, 9), '#ffdc6a')
+    slab(sbox(0, 303, 3200, 309), 7, 8.6, '#e8ecf6', stone(), .3); wall(0, -10, 3200, 126)
+    for i, x0 in enumerate(range(20, 3200, 400)):   # cubierta de la estación: chapa ondulada, claraboyas y reloj
+        B(metal()).add(tr(cbox(376, 116, 56, 2), x0+188, 58), '#3d4a66'); [B(metal(), True).add(tube([(x0+6+k*13, 4, 58), (x0+6+k*13, 118, 56)], 2.8, 6), ['#5a6a8c', '#52617f'][k % 2]) for k in range(29)]; [B(glow(1.3)).add(tr(cbox(64, 34, 3, .8), x0+90+k*98, 56, 59), '#ffe2a8') for k in range(3)]; [L_(x0+90+k*98, 130, 120, '255,220,160', .03) for k in range(3)]; lamp(x0+188, 170, 70, '#ffd9a0', 22, 14)
+    jp('渋谷駅', 1600, 150, 46, 10, '#ffffff', 0, 3); B(gloss()).add(tr(cbox(190, 60, 3, 1), 1600, 150, 7), '#2f8a4a')
+    for x in (300, 720, 1420, 1780, 2480, 2900): banco(x, 176); B(gloss()).add(tr(cbox(110, 7, 26, 1), x, 138, 22), ['#ff4fa0', '#3fe0ff', '#ffb43c'][x % 3]); L_(x, 160, 90, '255,190,220', .08)
+    for x in (520, 1120, 2100, 2700): expende(x, 146, 0)
+def expende(x, y, a, c=None):   # máquina expendedora con latas iluminadas
+    c = c or RNG.choice(['#e8384a', '#f4f6fb', '#2f7ad8']); B(gloss()).add(tr(cbox(44, 28, 58, 3), x, y, 0, rot=a), c); B(glow(3)).add(tr(cbox(38, 6, 40, 1), *rot_(x, y, a, 0, 13), 14, rot=a), '#eaf8ff'); [B(gloss(), True).add(tr(cyl(2.4, 6, 10, .5), *rot_(x, y, a, -14+k*5.6, 18), 40, rot=a), NEO[k % 6]) for k in range(6)]; B(gloss()).add(tr(cbox(36, 20, 1.6, .4), x, y, 58, rot=a), mix(c, '#ffffff', .25)); L_(*rot_(x, y, a, 0, 30), 105, '215,240,255', .05); lamp(*rot_(x, y, a, 0, 34), 26, '#d8f0ff', 6, 6); solcaja(x, y, 44, 28, a)
+def pantalla(x, y, w, d, z, i):   # pantalla gigante inclinada en la azotea; el juego anima el anuncio encima
+    B(metal()).add(tr(cbox(w+16, d+16, 12, 3), x, y, z), '#1a1c28'); B(glow(1.2)).add(tr(cbox(w, d, 2, .4), x, y, z+11), '#141a38'); [B(metal(), True).add(tube([(x+s*w*.42, y-d/2-26, z-8), (x+s*w*.42, y-d/2, z+8)], 2.4, 8), '#5a6272') for s in (-1, 1)]; DATA['pant'].append([round(x), round(y), w, d, i]); L_(x, y+d/2+60, 230, ['255,110,190', '90,220,255', '255,190,90', '170,130,255'][i % 4], .16)
+def farolillo(x, y, z, c='#ff4a3a', r=10): B(glow(2.6), True).add(tr(lathe([(r*.3, 0), (r*.86, r*.4), (r, r*.95), (r*.86, r*1.5), (r*.3, r*1.9)], 18), x, y, z), c); [B(gold(), True).add(tr(cyl(r*.36, 1.8, 10, .3), x, y, z+q), '#20222c') for q in (-1.4, r*1.9)]
+def bloque_no():   # moda y música: tienda redonda, discos, piscina
+    patio(200, 620, 980, 1240, GR); edif(212, 632, 470, 880, 150, '#4a4f7a', franja='#ff4fa0', toldos='o:e0485a', cosas=[(helipuerto, .5, .52, 76), (aire, .1, .1), (antena, .92, .9), (aire, .9, .1)]); edif(560, 632, 968, 850, 130, '#6a4a70', franja='#3fe0ff', cosas=[(tanque, .1, .24), (aire, .9, .2), (aire, .9, .5)]); pantalla(740, 735, 230, 130, 142, 0)
+    edif(212, 964, 470, 1228, 110, '#7a5a4a', toldos='s:c9483b', cosas=[(terraza, .3, .26), (claraboya, .74, .26, 70, 44), (cartel, .5, .72, 'KARAOKE', '#ffb43c', 28, 0, 4)]); edif(560, 940, 968, 1228, 160, '#3f5a7a', franja='#8f6bff', toldos='e:7a4fa8', cosas=[(vinilo, .22, .4, 62), (solar, .62, .22), (solar, .86, .22), (caseta, .9, .82)]); pantalla(800, 1120, 190, 96, 172, 1)
+    calleja(515, 632, 1228, 0)
+def calleja(x, y0, y1, k):   # callejón de farolillos entre edificios: cables, cajas, barras con taburetes
+    r = sbox(x-42, y0, x+42, y1); cobbles(r, 22, -1, 5, ['#4a4458', '#565066', '#403b4e'], 2, 1); n = int((y1-y0)/74)
+    for i in range(n):
+        y = y0+40+i*74; P_ = [(x-44+88*t, y, 92-10*math.sin(math.pi*t)) for t in np.linspace(0, 1, 7)]; B(metal(), True).add(tube(P_, .8, 4), '#20222c'); [farolillo(x+q, y, 62, ['#ff4a3a', '#ffb060'][(i+j) % 2]) for j, q in enumerate((-22, 6, 30))]; L_(x, y, 110, '255,130,80', .12); lamp(x, y, 50, '#ff9060', 7, 8)
+        s = -1 if i % 2 else 1; B(wood()).add(tr(cbox(12, 50, 26, 2), x+s*34, y+34), '#8a5636'); B(cloth()).add(tr(cbox(3, 54, 13, 1), x+s*39, y+34, 34), ['#c9383a', '#2f4a8a'][i % 2]); [B(wood(), True).add(tr(cyl(6, 15, 14, 1), x+s*20, y+20+q*14), '#c5404a') for q in range(3)]; [B(gloss(), True).add(tr(cyl(4, 3, 14, .6), x+s*33, y+20+q*14, 26), '#f4ecd8') for q in range(3)]; wall(x+(28 if s > 0 else -42), y+8, 14, 52)
+    jp('横丁', x, y0+12, 26, 98, '#fff0d0', 0, 5); B(wood()).add(tr(cbox(92, 30, 6, 2), x, y0+14, 90), '#7a2a24'); jp('横丁', x, y1-14, 26, 98, '#fff0d0', 0, 5); B(wood()).add(tr(cbox(92, 30, 6, 2), x, y1-12, 90), '#7a2a24')
+def bloque_ne():   # electrónica y juegos
+    patio(2220, 620, 3000, 1240, ['#5e566e', '#544c64', '#6a627a']); edif(2232, 632, 2560, 900, 170, '#33507a', franja='#3fe0ff', toldos='o:2f7a8a', cosas=[(piscina, .3, .36, 130, 84), (terraza, .78, .3), (cartel, .5, .82, 'HOTEL LUNA', '#3fe0ff', 26, 0, 4)]); edif(2650, 632, 2988, 830, 120, '#7a3f5a', franja='#ffb43c', toldos='e:c98a2e', cosas=[(aire, .1, .2), (aire, .1, .5), (parabolica, .9, .2)]); pantalla(2830, 725, 220, 112, 132, 2)
+    edif(2232, 990, 2560, 1228, 130, '#5a4a8a', franja='#59ff9c', toldos='s:4a8a5a', cosas=[(cu.mando, .24, .42), (solar, .64, .24), (tanque, .9, .24), (cartel, .68, .74, 'ARCADE', '#59ff9c', 30, 0, 4)]); edif(2650, 920, 2988, 1228, 150, '#4a5a6a', toldos='s:c9483b', cosas=[(huerto, .2, .24, 90, 70), (huerto, .52, .24, 80, 70), (claraboya, .82, .24, 70, 50), (cu.rosquilla, .3, .7, 60), (caseta, .86, .76)])
+    calleja(2605, 632, 1228, 1)
+def bloque_so():   # santuario escondido entre edificios
+    patio(200, 1960, 980, 2600, ['#6a6660', '#5e5a56', '#76726a']); edif(212, 1972, 440, 2290, 140, '#5a4a6a', franja='#8f6bff', toldos='n:7a4fa8', cosas=[(cartel, .5, .16, 'LIBROS', '#8f6bff', 26, 0, 4), (terraza, .4, .5), (tanque, .8, .82), (aire, .2, .84)]); edif(212, 2370, 440, 2588, 100, '#7a5a4a', toldos='e:c98a2e', cosas=[(huerto, .3, .3, 80, 60), (tender, .72, .3), (caseta, .3, .78), (parabolica, .8, .76)])
+    x, y = 720, 2300; g = irreg(sbox(490, 2010, 968, 2588), -5, 3, 7, 30, 5); slab(g, -4, 3, '#3c4a34', soil(), 1); lawn(g.difference(sbox(690, 1980, 750, 2600)).difference(Point(x, y).buffer(120)), 5, .06, H=(4, 9)); camino(LineString([(720, 1968), (720, 2230)]), 58, ['#a8a49a', '#98948a', '#b8b4a8'], 3, z=4, Lx=30)
+    for i, yy in enumerate((2000, 2050, 2100)):   # tres arcos bermellón en fila
+        [B(gloss(), True).add(tr(cyl(6.4, 74, 18, 1), x+s*44, yy), '#e0402c') for s in (-1, 1)]; [B(stone(), True).add(tr(cyl(9, 9, 18, 1.4), x+s*44, yy), '#24222a') for s in (-1, 1)]; B(gloss()).add(tr(cbox(126, 13, 8, 2), x, yy, 74), '#e0402c'); B(gloss()).add(tr(cbox(136, 9, 5, 1.6), x, yy, 82), '#24222a'); [sol(x+s*44, yy, 9) for s in (-1, 1)]; L_(x, yy, 90, '255,150,90', .06)
+    B(stone()).add(tr(cbox(196, 156, 14, 3), x, 2330), '#8a867c'); casa(x, 2330, 150, 116, 0, ('#3a5a5e', '#46686c', '#324e52', '#527a7c'), '#e8d8b8', 46, 32, 16, 13, '#d8a83a', False); [farolillo(x+s*62, 2250, 40, '#fff0c0', 12) for s in (-1, 1)]; L_(x, 2250, 190, '255,220,150', .1); wall(x-86, 2264, 172, 132); lamp(x, 2246, 40, '#ffd090', 12, 10)
+    for px, py in ((590, 2090), (850, 2110), (600, 2480), (860, 2490), (900, 2300), (545, 2290)): copa(px, py, RNG.uniform(62, 78), 'c', RNG.randint(0, 1))
+    for s in (-1, 1): B(stone()).add(tr(cbox(22, 22, 22, 2), x+s*96, 2210), '#8a867c'); B(stone(), True).add(tr(ball(10, 14), x+s*96, 2210, 32), '#b8b4a8'); sol(x+s*96, 2210, 15)
+    lago(Point(840, 2400).buffer(48), 1, 'agua', z=-2, orilla=['#8a867c', '#9a968a', '#76726a'], corte=17, prof=20) if False else None
+    [rocas([(px, py, RNG.uniform(10, 18))], ['#7a766e', '#8a867c']) for px, py in ((520, 2180), (930, 2200), (520, 2400), (780, 2550))]
+def bloque_se():   # comida: sushi, ramen y grandes almacenes
+    patio(2220, 1960, 3000, 2600, GR); edif(2232, 1972, 2530, 2230, 150, '#7a4a4a', franja='#ff5a4a', toldos='n:c9483b', cosas=[(sushi, .5, .42), (aire, .1, .86), (aire, .9, .86)]); edif(2620, 1972, 2988, 2200, 120, '#3f6a6a', franja='#59ff9c', cosas=[(tanque, .92, .8), (aire, .08, .2)]); pantalla(2790, 2080, 230, 124, 132, 3)
+    edif(2232, 2320, 2530, 2588, 120, '#6a5a3a', toldos='s:c98a2e', cosas=[(ramen, .34, .42), (cartel, .74, .5, 'RAMEN', '#ffb43c', 26, math.pi/2, 4), (caseta, .3, .86)]); edif(2620, 2290, 2988, 2588, 160, '#4a4a7a', franja='#ff4fa0', toldos='e:e0485a', cosas=[(helipuerto, .28, .46, 74), (claraboya, .74, .26, 90, 54), (cartel, .74, .7, 'MODA', '#ff4fa0', 30, 0, 4), (antena, .94, .92)]); calleja(2575, 1972, 2588, 2)
+def sushi(x, y):   # bandeja de sushi gigante
+    B(wood()).add(tr(cbox(210, 118, 8, 3), x, y), '#8a5a36'); [B(wood()).add(tr(cbox(8, 104, 10, 2), x+s*70, y, -4), '#6a4228') for s in (-1, 1)]
+    for i, (c, e) in enumerate([('#ff7a50', '#ffd0b0'), ('#e8404a', '#ff9aa0'), ('#ffb43c', '#fff0c0')]): px = x-68+i*52; B(cloth()).add(tr(cbox(34, 78, 20, 9), px, y, 8), '#fbf6ea'); B(gloss()).add(tr(cbox(40, 88, 12, 5), px, y, 25), c); [B(gloss()).add(tr(cbox(34, 2.6, 1, .3), px, y-30+k*13, 36.6, rot=.32), e) for k in range(5)]
+    for k in range(4): px, py = x+76+(k % 2)*0, y-39+k*26; B(leaf(), True).add(tr(cyl(12.4, 20, 26, 1), px, py, 8), '#1c3a2a'); B(cloth(), True).add(tr(cyl(10, 1.4, 24, .4), px, py, 28), '#fbf6ea'); B(gloss(), True).add(tr(cyl(4.6, 1.4, 12, .4), px, py, 29), ['#ff7a50', '#6ac04a', '#ffd23f', '#e8404a'][k])
+def ramen(x, y, r=62):   # cuenco gigante de fideos
+    B(gloss(), True).add(tr(lathe([(r*.5, 0), (r*.96, 18), (r, 27), (r*.93, 27), (r*.88, 18)], 52), x, y), '#c8302e'); B(gloss(), True).add(tr(cyl(r*.9, 2, 48, .4), x, y, 19), '#d88a3a')
+    for k in range(17): a = RNG.uniform(0, TAU); q = RNG.uniform(.2, .6)*r; B(cloth(), True).add(tube([(x-6+math.cos(a+t)*q*(1+.1*math.sin(t*3)), y+math.sin(a+t)*q*.8, 21+k*.35+math.sin(t*2)*1.6) for t in np.linspace(0, 3.4, 16)], 1.9, 6), pick(['#f4d88a', '#ffe6a4', '#e8c670']))
+    for a in (2.4, 3.5): px, py = pol(x, y, a, r*.58); B(cloth(), True).add(tr((ball(1, 18)[0]*np.array([15, 11, 7]), ball(1, 18)[1]), px, py, 27), '#fff8ea'); B(gloss(), True).add(tr((ball(1, 14)[0]*np.array([7, 6, 4]), ball(1, 14)[1]), px, py, 32), '#ff9a2a')
+    px, py = pol(x, y, .7, r*.56); B(cloth(), True).add(tr(cyl(14, 4, 26, 1), px, py, 26), '#fff4ec'); B(cloth(), True).add(tube([(px+math.cos(t)*t*1.7, py+math.sin(t)*t*1.7, 31) for t in np.linspace(.4, 5.6, 22)], 1.5, 6), '#ff6a9a'); [B(leaf(), True).add(tr(torus(3, 1.1, 10, 5), *pol(x, y, RNG.uniform(0, TAU), RNG.uniform(6, r*.7)), 27), '#5ab04a') for _ in range(15)]; B(leaf()).add(tr(cbox(26, 34, 2, .6), *pol(x, y, -.8, r*.72), 30, rot=.7, tilt=('X', .3)), '#17301f'); [B(wood(), True).add(tube([(x-r*1.0, y+r*.5+q, 33), (x+r*1.05, y+r*.2+q*2.4, 31)], 2, 7), '#a8332a') for q in (0, 6)]
+def centrales():   # los dos edificios de proa entre las calles
+    A = Polygon([(1372, 632), (1828, 632), (1828, 868), (1740, 968), (1460, 968), (1372, 868)]); C_ = Polygon([(1460, 2252), (1740, 2252), (1828, 2352), (1828, 2588), (1372, 2588), (1372, 2352)])
+    for q, col, fr in ((A, '#46507a', '#ff4fa0'), (C_, '#5a4470', '#3fe0ff')):
+        slab(q, 0, 170, col, stone(), 1); slab(q.buffer(5, join_style=2).difference(q.buffer(-9, join_style=2)), 165, 179, '#8b92a6', stone(), 2); slab(q.buffer(6, join_style=2).difference(q.buffer(3, join_style=2)), 176, 181, fr, glow(5), .4); ashlar(q.buffer(-9), 34, 34, 48, 169, 3, [mix(lin(col), lin('#2a2f3c'), k) for k in (.35, .45, .55)], gap=1.6, b=.8)
+        x0, y0, x1, y1 = q.bounds; [wall(x0+e, yy, x1-x0-2*e, 24) for yy in np.arange(y0, y1, 24) for e in [max(0, (yy+24-868)*.88) if q is A and yy > 850 else max(0, (2352-yy)*.88) if q is C_ and yy < 2352 else 0]]; [L_(px, py, 150, rgb(fr), .08) for px, py in list(q.exterior.coords)[:-1]]
+    pantalla(1600, 880, 230, 120, 182, 1); pantalla(1600, 2350, 240, 130, 182, 0); grupo(lambda: helipuerto(0, 0, 74), 1470, 740, 170); cartel(1690, 710, '109', '#ff4fa0', 54, 0, 176) if False else cartel(1690, 720, 'S-8', '#ff4fa0', 50, 0, 176); grupo(lambda: aire(0, 0), 1790, 800, 170); grupo(lambda: tanque(0, 0), 1410, 850, 170)
+    grupo(lambda: gato_neon(), 1600, 2496, 172); [grupo(lambda: solar(0, 0), x, 2500, 170) for x in (1420, 1780)]
+def gato_neon():   # gato de la suerte gigante dorado, tumbado de cara al cielo
+    w, r, g_ = '#f6f2ea', '#e0302e', gloss(); E = lambda x, y, z, a, b, c, col, m=None: B(m or g_, True).add(tr((ball(1, 24)[0]*np.array([a, b, c]), ball(1, 24)[1]), x, y, z), col); E(0, 24, 10, 46, 44, 24, w); E(0, -26, 16, 40, 33, 26, w); [E(s*26, -54, 16, 13, 14, 12, w) for s in (-1, 1)]; [E(s*26, -53, 24, 7, 8, 7, '#ff9ab0') for s in (-1, 1)]; B(cloth(), True).add(tr(torus(34, 4.6, 40, 10), 0, 2, 20), r); E(0, 10, 34, 9, 9, 8, '#f2c040', gold()); [E(s*14, -28, 40, 5, 6.4, 3, '#17181f') for s in (-1, 1)]; E(0, -18, 42, 3.6, 2.6, 2.4, '#ff7a90'); [B(metal(), True).add(tube([(s*12, -16+k*5, 41), (s*36, -20+k*9, 33)], .8, 5), '#3a3a44') for s in (-1, 1) for k in range(3)]; E(48, -6, 26, 13, 28, 12, w); E(48, -30, 28, 14, 13, 12, w); E(0, 34, 32, 21, 27, 6, '#f2c040', gold()); [E(s*27, 62, 14, 15, 12, 12, w) for s in (-1, 1)]; [B(glow(5), True).add(tr(torus(76, 2.2, 60, 8), 0, 4, 4), '#ffb43c')]
+def sur():   # franja sur: tiendas bajas, aparcabicis, y cierre del mapa
+    for x0, cols in ((200, 'a'), (2220, 'b')):
+        patio(x0, 2880, x0+780, 3120, GR); K = [('#7a4a5a', '#ff4fa0', 'FLORES'), ('#4a6a7a', '#3fe0ff', 'CÓMICS'), ('#7a6a3a', '#ffb43c', 'DULCES')] if cols == 'a' else [('#4a5a8a', '#8f6bff', 'CINE'), ('#5a7a5a', '#59ff9c', 'TÉ'), ('#8a4a3a', '#ff5a4a', 'JUGUETES')]
+        for i, (c, f, n) in enumerate(K): a = x0+12+i*256; edif(a, 2892, a+244, 3108, 86, c, franja=f, toldos='n:'+['c9483b', '2f7a8a', 'c98a2e'][i], cosas=[(cartel, .5, .72, n, f, 25, 0, 4), [(claraboya, .3, .26, 70, 44), (terraza, .3, .3), (huerto, .3, .28, 80, 60)][i], (aire, .82, .24)])
+def metro_():   # bocas de metro con escalera iluminada
+    for x in (500, 2700):
+        y = 1600; slab(rrect(x-150, y-92, x+150, y+112, 26), -12, -1, '#4a4e62', stone(), 1); curb(rrect(x-150, y-92, x+150, y+112, 26), 10, -10, 8, ['#9096ac', '#a0a6bc'], L=40, b=2); ashlar(rrect(x-138, y-80, x+138, y+100, 20), 28, 28, 28, -2, 4, ['#7a7f96', '#70758c', '#858aa2'], gap=1.6, b=.8)
+        for k in range(8): B(stone()).add(tr(cbox(96, 9, 12, .8), x, y+30-k*9, -8-k*3), mix('#b8bed0', '#2a2c3a', k/9)); B(glow(1.6)).add(tr(cbox(96, 1.6, 1, .2), x, y+34-k*9, 4-k*3), '#ffd98a')
+        B(soil()).add(tr(cbox(100, 24, 1, .1), x, y-46, 2), '#07080e'); [B(metal()).add(tr(cbox(7, 92, 26, 2), x+s*54, y-8), '#2f8a4a') for s in (-1, 1)]; B(metal()).add(tr(cbox(116, 8, 30, 2), x, y-56), '#2f8a4a'); B(glass('#bfe8ff')).add(tr(cbox(112, 36, 3, 1), x, y-40, 52), '#bfe8ff'); B(glow(4), True).add(tr(cyl(17, 5, 32, 1), x+84, y-46, 40), '#2fb85a'); B(metal(), True).add(tr(cyl(2.6, 40, 10, .4), x+84, y-46), '#3a3d45'); words('M', x+84, y-46, 26, 46, 2, '#ffffff', emit=5); lamp(x, y-10, 30, '#ffe0a0', 16, 8); L_(x, y+10, 170, '255,220,150', .05); L_(x+84, y-46, 90, '90,255,140', .1); sol(x+84, y-46, 7); wall(x-58, y-62, 7, 90); wall(x+51, y-62, 7, 90); wall(x-58, y-62, 116, 22)
+        alcorque(x-112, y+62, 30, 'c', 1) if False else None; banco(x-104, y-10, math.pi/2)
+def calle_viva():
+    for x, y, a in ((330, 1385, math.pi/2), (760, 1385, math.pi/2), (2440, 1385, math.pi/2), (2880, 1385, math.pi/2), (330, 1815, -math.pi/2), (820, 1815, -math.pi/2), (2380, 1815, -math.pi/2), (2880, 1815, -math.pi/2), (1044, 900, 0), (2156, 900, math.pi), (1044, 2300, 0), (2156, 2300, math.pi), (1044, 2780, 0), (2156, 2780, math.pi), (1306, 1100, math.pi), (1894, 1100, 0), (1306, 2120, math.pi), (1894, 2120, 0)): farola(x, y, a)
+    for x, y, a in ((1036, 1216, .8), (2164, 1216, 2.3), (1036, 1984, -.8), (2164, 1984, -2.3)): semaforo(x, y, a); DATA['peat'].append([x, y])
+    for i, (x, y) in enumerate(((130, 700), (130, 960), (130, 1200), (3070, 700), (3070, 960), (3070, 1200), (130, 2060), (130, 2320), (130, 2540), (3070, 2060), (3070, 2320), (3070, 2540), (420, 2740), (760, 2740), (2440, 2740), (2780, 2740), (1600, 1060), (1600, 2150))): alcorque(x, y, 58 if i < 16 else 44, 'c', i)
+    for x, y, a in ((180, 1330, 0), (900, 1330, 0), (2300, 1330, 0), (2960, 1330, 0), (180, 1880, math.pi), (2960, 1880, math.pi), (1390, 1040, 0), (1810, 1040, 0), (1420, 2170, math.pi), (1780, 2170, math.pi), (600, 2820, 0), (2600, 2820, 0), (90, 2820, 0)): expende(x, y, a)
+    for x, y in ((560, 1330), (2600, 1330), (560, 1880), (2560, 1880), (1600, 990), (340, 2820), (2900, 2820)): banco(x, y); papelera(x+58, y)
+    # el perro de bronce que espera, sobre su pedestal, con flores
+    x, y = 860, 1890; ringstones(x, y, 44, 58, 18, -1, 7, ['#9a968c', '#8a867c', '#aaa69a'], b=2); flowerbed(circle(x, y, 43, 30).difference(circle(x, y, 26, 24)), 5, [['#ff8fc0', '#fff', '#ffd84a']], dens=.03) if False else [flower(*pol(x, y, i*TAU/22, 35+(i % 2)*5), 9, 6, ['#ff8fc0', '#ffffff', '#ffd84a'][i % 3]) for i in range(22)]; B(stone()).add(tr(cbox(44, 44, 28, 4), x, y), '#7a7670'); b_ = metal(); D = lambda a, b, z, p, q, r, rot=0: B(b_, True).add(tr((ball(1, 20)[0]*np.array([p, q, r]), ball(1, 20)[1]), x+a, y+b, 28+z, rot=rot), '#c08a4a'); D(0, -4, 12, 12, 17, 14); D(0, 12, 22, 10, 10, 11); D(0, 22, 21, 5, 8, 5); [D(s*8, 8, 32, 3.4, 5, 6) for s in (-1, 1)]; [D(s*8, 12, 4, 4, 5, 8) for s in (-1, 1)]; D(11, -18, 12, 6, 6, 5); [D(s*10, -12, 5, 6, 9, 6) for s in (-1, 1)]; B(cloth(), True).add(tr(torus(10, 2.6, 24, 8), x, y+8, 42), '#d8323a'); sol(x, y, 46); lamp(x, y+50, 50, '#ffe0b0', 8, 8); L_(x, y, 130, '255,220,170', .04)
+    for x, y in ((700, 1330), (2760, 1330), (2380, 1880)):   # aparcabicis
+        for k in range(6): px = x-60+k*22; B(metal(), True).add(tube([(px, y-16, 0), (px, y-16, 16), (px, y+16, 16), (px, y+16, 0)], 1.6, 6), '#9aa2b4'); k % 3 != 2 and ([B(soil(), True).add(tr(torus(9, 1.3, 22, 6), px+6, y+s*16, 10, tilt=('Y', math.pi/2)), '#14161c') for s in (-1, 1)], B(metal(), True).add(tube([(px+6, y-16, 10), (px+6, y-2, 20), (px+6, y+12, 21), (px+6, y+16, 10)], 1.5, 6), NEO[k]), B(cloth(), True).add(tr(ball(3.6, 8), px+6, y-4, 24), '#20222c'), B(metal(), True).add(tube([(px-2, y+12, 25), (px+14, y+12, 25)], 1.2, 6), '#d8dce8'))
+        solcaja(x-4, y, 140, 34)
+    for x, y, a, c in ((640, 1880, 0, '#c9383a'), (2720, 1880, 0, '#2f4a8a')):   # carrito de takoyaki
+        puesto(x, y, 88, 48, math.pi, (c, '#f5ead2')); farolillo(x-40, y+26, 44); farolillo(x+40, y+26, 44); L_(x, y+20, 130, '255,170,100', .1); lamp(x, y+40, 40, '#ffb070', 8, 8)
+# ---------------------------------------------------------------- piezas
+def piezas(out):
+    import gente as g; P_ = '#e6b48c'
+    def peaton(c1, c2, pelo, piel, mel, extra): g.cuerpo(c1, c2); g.cabeza(piel, pelo, mel); [g.brazo(s, [(4, s*13, 15)], c1, piel) for s in (-1, 1)]; extra()
+    def mochila(c): return lambda: (B(cloth()).add(tr(cbox(11, 18, 18, 5), -11, 0, 8), c), B(cloth()).add(tr(cbox(3, 12, 9, 2), -17, 0, 9), mix(c, '#ffffff', .25)))
+    def bolsas(): [B(cloth()).add(tr(cbox(12, 6, 13, 1), 5, s*17, 2), c) for s, c in ((-1, '#ff8fc0'), (1, '#3fe0ff'))]
+    def cascos(): B(plas_(), True).add(tube([(0, -9, 33), (0, -6, 41), (0, 6, 41), (0, 9, 33)], 1.6, 8), '#ff4fa0'); [B(plas_(), True).add(tr(ball(3.6, 12), 0, s*9.4, 32), '#ff4fa0') for s in (-1, 1)]
+    def plas_(): return gloss()
+    def paraguas(c1, c2): n = 8; V = [(0, 0, 62)]+[(math.cos(i*TAU/n)*27, math.sin(i*TAU/n)*27, 48) for i in range(n)]+[(math.cos((i+.5)*TAU/n)*23, math.sin((i+.5)*TAU/n)*23, 48) for i in range(n)]; g.cuerpo('#4a4a6a', '#2f3548'); g.cabeza(); [B(cloth()).add((np.array([V[0], V[1+i], V[1+n+i], V[1+(i+1) % n]]), [[0, 1, 2], [0, 2, 3]]), c1 if i % 2 else c2) for i in range(n)]; B(metal(), True).add(tr(ball(1.8, 8), 0, 0, 63), '#f0c040')
+    PE = [lambda: peaton('#2f3a5a', '#ffffff', '#1c1a22', P_, 0, lambda: B(leaf()).add(tr(cbox(18, 6, 13, 2), 4, 17, 2), '#6a4226')), lambda: peaton('#e8708a', '#fff0f4', '#5a2f22', P_, 3, bolsas), lambda: peaton('#3fa0a0', '#ffd84a', '#20202a', '#c98d63', 1, mochila('#ff8a3a')), lambda: peaton('#8f6bd8', '#1c1c28', '#ff7ab8', '#f0c8a4', 3, cascos), lambda: paraguas('#e0383a', '#f4ecd8'), lambda: paraguas('#9adcf0', '#e8f8ff'), lambda: peaton('#f0b83c', '#3a3a4a', '#3a2418', '#8a5a3c', 0, mochila('#3a5ab8')), lambda: peaton('#26304a', '#d8323a', '#1c1a22', P_, 2, mochila('#7a2f3a'))]
+    for i, f in enumerate(PE): seed(700+i); grupo(f, 65+i*130, 70, 0, 0, 1.6)
+    def tren(cab):   # vagón: techo plateado con aires y franja verde; la cabina lleva morro
+        q = rrect(-99, -52, 99, 52, 5) if not cab else unary_union([rrect(-99, -52, 60, 52, 5), Polygon([(50, -52), (78, -49), (95, -34), (99, 0), (95, 34), (78, 49), (50, 52)])]); m = metal(); B(m).add(prism(q, 4, 44, 5), '#c4cad6'); B(gloss()).add(prism(q.buffer(.8), 14, 22, 1), '#2fae5a'); B(gloss()).add(prism(q.buffer(.6), 24, 35, 1), '#1c2a44'); B(m).add(prism(q.buffer(-7), 43, 47, 2), '#aab2c0'); [B(m).add(tr(cbox(178 if not cab else 142, 1.6, 1.6, .4), 0 if not cab else -18, v, 46), '#8d95a5') for v in (-34, -22, 22, 34)]
+        for u in (-62, -4, 50) if not cab else (-62, 0): B(m).add(tr(cbox(40, 50, 9, 3), u, 0, 46), '#98a0b0'); [B(soil(), True).add(tr(cyl(9, 1, 20, .2), u+s*0, s*12, 55), '#2a2f3a') for s in (-1, 1)]; [B(m).add(tr(tr(cbox(15, 3, 1, .2), rot=k*TAU/6), u, s*12, 55.6), '#c8ceda') for s in (-1, 1) for k in range(3)]
+        for u in np.linspace(-78, 78 if not cab else 40, 6 if not cab else 5): [B(glow(3)).add(tr(cbox(17, 1.6, 9, .3), u, s*52, 24), '#fff0c0') for s in (-1, 1)]
+        if cab: B(gloss()).add(prism(Polygon([(66, -44), (80, -42), (90, -28), (93, 0), (90, 28), (80, 42), (66, 44)]), 40, 46, 2), '#16233c'); [B(glow(10), True).add(tr(ball(4.4, 12), 91, s*32, 18), '#fff6d8') for s in (-1, 1)]
+    grupo(lambda: tren(False), 120, 230); grupo(lambda: tren(True), 340, 230)
+    for i, (c, t) in enumerate((('#59c878', 'taxi'), ('#e8ecf4', 'turismo'), ('#ff7ab0', 'mini'), ('#3a78c8', 'furgo'))): grupo(lambda: cu.coche(c, t), 530+i*140, 230, 0, 0, .98)
+    def gato(): c = '#f0a04a'; e = g.elip; e(0, 0, 8, 13, 7.4, 7, c, m=cloth()); e(14, 0, 12, 7, 6.6, 6, c, m=cloth()); [e(13, s*4.6, 17, 2.4, 2.2, 3, c, m=cloth()) for s in (-1, 1)]; e(3, 0, 13.4, 6, 4, 2, '#fff4e0', m=cloth()); B(cloth(), True).add(tube(cur([(-11, 0, 9), (-20, 4, 11), (-27, -2, 14)]), 2.2, 8, 1.6), c)
+    grupo(gato, 65, 370, 0, 0, 1.8); shoot(out, 0, 0, 1040, 430, 1.4, 40, alpha=True)
+DATA['senal'] = []; DATA['pant'] = []; DATA['peat'] = []
+if __name__ == '__main__': correr('shibuya', [calles, aceras, via, bloque_no, bloque_ne, bloque_so, bloque_se, centrales, sur, metro_, calle_viva], {'piezas': piezas})

@@ -259,7 +259,7 @@ def pino(cx, cy, R, sd, hue):   # abeto desde arriba: nueve pisos de ramas, cada
     B(leaf()).add((np.array(V, float), F), np.array(C_))
 def copas(out):
     for v, H in enumerate([('#143d26', '#1a4a2c', '#103322', '#5f9a48'), ('#174333', '#1d523c', '#123629', '#62a077')]): pino(130+v*260, 130, 104, 41+v, H)
-    pino(650, 130, 98, 47, ('#26501f', '#305f28', '#1e431c', '#93b84e')); shoot(out, 0, 0, 780, 260, 1.4, 48, alpha=True)
+    pino(650, 130, 98, 47, ('#26501f', '#305f28', '#1e431c', '#93b84e')); shoot(out, 0, 0, 1040, 260, 1.4, 48, alpha=True)
 def piezas(out):
     import gente as g
     def campista(cam, gorra, pelo, moch, mel=0): g.cuerpo(cam, '#6a5a3c', .84, False); g.cabeza(pelo=pelo, melena=mel); B(cloth(), True).add(tr(lathe([(8.4, 0), (8.2, 4), (5, 7.4), (.4, 8)], 24), 0, 0, 32), gorra); B(cloth(), True).add(tr((ball(1, 16)[0]*np.array([6, 6.4, 1.4]), ball(1, 16)[1]), 8, 0, 33), gorra); B(cloth()).add(tr(cbox(11, 17, 17, 4), -12, 0, 9), moch); B(cloth(), True).add(tr(tr(tube([(-9, 0, 0), (9, 0, 0)], 3.6, 10), rot=math.pi/2), -12, 0, 28), '#efe0b8')
