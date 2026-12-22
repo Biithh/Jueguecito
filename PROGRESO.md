@@ -15,8 +15,8 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 ## Alfa · Gran repaso visual (22-12-2026, pedido por AdrianJM)
-Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` a `141` (ver `CLAUDE.md`, «Alfa»).
-- **Hecho**: movimiento vivo de los 138 personajes; más de 100 fichas y 6 skins rehechas; manos sin duplicar; brazo en los puñetazos; Kamehameha sin brazo cruzado; base entera nueva; suelo con detalle en 24 mapas; enemigos, balas enemigas y jefes redibujados; la base ya no deja atascado al jugador.
+Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` a `142` (ver `CLAUDE.md`, «Alfa»).
+- **Hecho**: movimiento vivo de los 138 personajes; 101 de las 138 fichas y varias skins rehechas; manos sin duplicar; brazo en los puñetazos; Kamehameha sin brazo cruzado; base entera nueva; suelo con detalle en 20 mapas y en el tren; enemigos, balas enemigas y jefes redibujados; la base ya no deja atascado al jugador.
 - **Comprobado**: los 138 personajes y sus skins con ataque, habilidad, C y ulti sin errores; jefes en partida; online anfitrión + invitado; efectos en «bajo»; pantalla de móvil simulada.
 - **Sin comprobar**: rendimiento en un ordenador con tarjeta gráfica y en un móvil de verdad (medido solo en un navegador sin gráfica).
 
