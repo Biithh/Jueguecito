@@ -20,8 +20,10 @@ Votos del usuario: 108 «sí» y 7 «no» (Kai, Cole y Medusa se quedan igual; P
 - [x] **Explosiones, marcas del suelo y textos**: 24 clases de explosión con su suelo y su aviso (`beta/js/estallidos.js`), textos y nombres de técnicas corregidos. Probado: personajes y 49 variantes sin errores, en línea sin errores.
 - [x] **Habilidades nuevas de los personajes clásicos** (`beta/js/nuevas*.js`). Probado: sin errores en alto; en línea dos parejas.
 - [x] **Doce dioses rehechos y Alicia fuera** (`beta/js/dioses*.js`): Anubis, Sun Wukong, Zeus, Orfeo, Atenea, Poseidón, Hades, Artemisa, Ra, Bastet, Odín y Freyja, cada uno con su mito. Probado: 267 personajes y 47 variantes sin errores en alto (los dioses también en bajo); en línea tres parejas; la ulti más pesada (Maremoto) 83-90 ms por fotograma frente a 76-81 de la del Rey Hielo.
+- [x] **Sentry y The Void** (del zip de ChatGPT que trajo el usuario; `beta/js/sentry*.js`). Dibujo sin cambios, kit y efectos pasados al motor. Probado: 268 personajes sin errores, en línea, móvil y vestuario; pico de la ulti 77 ms (Rey Hielo 95-98), Supernova 80-90 ms. Daño: básico 51/s a un enemigo (otros legendarios 40-61).
+- [ ] Cenit / Nadir: hecho y probado, sin cargar. Falta que el usuario diga si lo quiere.
 - [ ] Reaper: sin cambiar. No se copia el de Overwatch; falta decidir si se le da un kit propio.
-- [ ] Efectos de las 44 ultis y habilidades flojas
+- [ ] Efectos de las 44 ultis y habilidades flojas: hechos 6 (Topo, Subaru, Alien, Scorpion, Goku y la C de Spider-Man). Siguen Moon Knight, Fern, Siri, Tracer, Ace, Widowmaker y Tanjiro.
 
 ## Beta · Propuestas de habilidades (22-12-2026, pedidas por el usuario)
 Repasados los 268 personajes: **`PROPUESTAS-HABILIDADES.md`** (14 rehacer, 54 cambiar una habilidad, 44 mejorar efectos, 156 dejar igual, y 3 arreglos generales). **No hay nada hecho**: espera a que el usuario elija.

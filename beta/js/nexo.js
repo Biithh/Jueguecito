@@ -119,12 +119,12 @@ window.nexo=(()=>{
    const cd=t=>t>0?Math.ceil(t)+' s':'Lista';
    const w=Math.min(151,Math.floor((VW-614)/3)),h=VH-45;
    const form=Escena.mode(me),secLeft=form?Escena.cd(me):me.secCd,data=Pulsos.kit(me.c),sec=form||me.evoSec||['paragon','thanos','espina'].includes(me.c.id);
-   if(form)data[2]=form;
+   if(form){data[2]=form;if(form.ab)data[0]={...data[0],name:form.ab}}
    [['ESPACIO',cd(me.abCd)],['Q',Math.min(100,Math.floor(me.ult*100))+'%'],['C',sec?cd(secLeft):'Evolución']].forEach(([key,val],i)=>{
      const x=VW/2+(i-1)*w, left=x-w/2+4, a=data[i];
      if(!a)return;
      panel(left,h-30,w-8,58);
-     Pulsos.glyph(ctx,me.c,i,left+19,h-9,10);
+     Pulsos.glyph(ctx,me.c,i,left+19,h-9,10,(form?.iconos||AIX[me.c.id]?.iconos)?.[i]);
      ctx.textAlign='left';ctx.fillStyle='#b9eaff';ctx.font='800 10px system-ui';ctx.fillText(key,left+36,h-9,42);
      ctx.textAlign='right';ctx.fillStyle='white';ctx.font='bold 11px system-ui';ctx.fillText(val,left+w-20,h-9,w-84);
      ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillText(a.name,x,h+10,w-21);

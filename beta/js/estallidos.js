@@ -223,7 +223,7 @@ const Estallidos = (() => {
   pon('sonido', 'rockera centella ritmo miku peacemaker orfeo freddy alexa paragon kong1 shrek3 patricio2 skibidi1');
   pon('agua', 'respiro esponja atlas_1 aquaman skibidi deepseek korra');
   pon('viento', 'shinobi giro tusk gyro wukong atlas_5 allmight saitama jett yoda aang sanji spyro2');
-  pon('luz', 'angel escudera estrella shangchi atlas_0 atlas_3 atlas_7 giorno joseph moonknight wonder kiriko gandalf mothra');
+  pon('luz', 'angel escudera estrella shangchi atlas_0 atlas_3 atlas_7 giorno joseph moonknight wonder kiriko gandalf mothra sentry');
   pon('confeti', 'tahur balatro mrbeast duo metaai mapache harley jokerdc gloton sonrisa');
   pon('metralla', 'recluta sombra armadura mercenario ingeniero bola coloso mechakaiju mikasa rocket magneto junkrat tails ezio leon wick mando2 wswm wshb mqsni mqnin skbbeyond');
   pon('dato', 'cibernetico proyector claude chatgpt copilot perplexity tron yorha neo loki3');

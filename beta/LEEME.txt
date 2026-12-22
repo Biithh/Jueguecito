@@ -4,7 +4,7 @@ Extrae la carpeta completa y abre index.html en un navegador de escritorio.
 La copia contiene solo la beta. El juego anterior se queda intacto.
 El navegador puede utilizar el mismo guardado local. Si quieres una prueba independiente, usa otro perfil.
 
-HABILIDADES.html permite consultar 267 personajes, filtrar los 32 con una C temporal y ver los cambios destacados. Puedes buscar también por el nombre del ataque. Los enlaces a fuentes externas son opcionales. La guía y el juego se abren en local.
+HABILIDADES.html permite consultar 268 personajes, filtrar los 33 con una C temporal y ver los cambios destacados. Puedes buscar también por el nombre del ataque. Los enlaces a fuentes externas son opcionales. La guía y el juego se abren en local.
 ANIMACIONES.html abre el visor que ya incluye la beta. Para comprobar impactos, daño, vuelo y transformaciones utiliza una partida o el entrenamiento.
 Asedio-Disenos.png compara las figuras de partida con cuatro propuestas renderizadas por separado. Estas propuestas no sustituyen los diseños de la beta.
 
