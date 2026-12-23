@@ -1464,6 +1464,12 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    if(!enabled()||!P?.c||!(s.range>0&&s.arc>0&&Number.isFinite(s.ang))||f>=1||f<0||++light>32)return;
    const [c,h]=palette(P),r=min(s.range,320),dir=s.flip===-1?-1:1,span=min(T,s.arc)*dir,u=sat(f*2.85),v=sat((f-.25)/.75);
    const a=s.ang-span*.5+span*v,l=span*(u-v),o=sat(1.42-f*1.56);
+   if(s.style==='punch'||s.style==='kick'||s.style==='stretch'){   // un puñetazo no barre un arco: empuja el aire hacia delante
+     at(x,y,s.ang);ctx.globalCompositeOperation='lighter';const q=r*(.2+.5*u)*(s.style==='stretch'?1-v:1),z=1-f;
+     ray(q,0,PI,r*.55*z,min(9,r*.09),c,.36*o);ray(q,0,PI,r*.42*z,r*.045,h,.8*o);
+     if(!few)for(const k of [-1,1]){ray(q*.86,k*min(16,r*.17),PI,r*.34*z,1.8,h,.5*o)}
+     ctx.restore();return
+   }
    at(x,y,0);ctx.globalCompositeOperation='lighter';
    ribbon(a,r*.96,l,min(14,r*.13),c,o);
    if(!few)ribbon(a,r*.84,l,3,h,.61*o);
