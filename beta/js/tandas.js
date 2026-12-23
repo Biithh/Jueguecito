@@ -52,6 +52,29 @@ const TA = (() => {
   const disco = (x, y, r, c, b, w) => { const g = ctx; g.beginPath(); g.arc(x, y, max(.01, r), 0, T); if (c) { g.fillStyle = c; g.fill(); } if (b) { g.strokeStyle = b; g.lineWidth = w || 1.4; g.stroke(); } };
   const elip = (x, y, a, b, c, o, w, r) => { const g = ctx; g.beginPath(); g.ellipse(x, y, max(.01, a), max(.01, b), r || 0, 0, T); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.strokeStyle = o; g.lineWidth = w || 1.4; g.stroke(); } };
   const caja = (x, y, w, h, r, c, o, l) => { const g = ctx; g.beginPath(); g.roundRect(x, y, w, h, r); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.strokeStyle = o; g.lineWidth = l || 1.6; g.stroke(); } };
+  // ------------------------------------------------------------------ montar o conducir: avanza solo y gira hacia el ratón. q: { v, g giro, r, d, cada, fx, ade, zig, al(e), paso(dt), fin() }
+  const dif = (a, b) => atan2(sin(a - b), cos(a - b));
+  J.tamonta = {
+    mueve(dt, mx, my, t) { const g = P.moG * dt, d = dif(P.angle, P.moA); P.moA += max(-g, min(g, d)); const a = P.moA + (P.moZ || 0) * sin(t * 13); anda(cos(a) * P.moV * dt, sin(a) * P.moV * dt); P.angle = a; },
+    p(dt) { const q = P._mo; if (!q) return; q.t += dt; sinDaño(.15); const k = q.ade || 0; if (q.d) for (const e of vivos(P.x + cos(P.moA) * k, P.y + sin(P.moA) * k, q.r)) if (una(q, e, q.cada || .8)) { da(e, q.d, q.fx); if (q.al) q.al(e); } if (q.paso) q.paso(dt); },
+    fin() { const q = P._mo; P._mo = null; if (q && q.fin) q.fin(); }
+  };
+  function monta(s, q) { estado('tamonta', s, { moA: P.angle, moV: q.v, moG: q.g || 3.4, moZ: q.zig || 0 }); P._mo = Object.assign({ t: 0 }, q); }
+  // criatura que va a por el enemigo más cercano (o vuelve con él si no hay). Devuelve a quién está tocando
+  function caza(z, dt, v, R, sep) {
+    let e = z._e; if (!e || e.dead || e.charm > 0 || hypot(e.x - z.x, e.y - z.y) > R * 1.5) e = z._e = cerca(1, R, z.x, z.y)[0];
+    const x = e ? e.x : P.x - 50 * cos(z.seed), y = e ? e.y : P.y - 50 * sin(z.seed), d = hypot(x - z.x, y - z.y), a = atan2(y - z.y, x - z.x), lim = e ? z.r + e.r + (sep || 0) : 26; if (d > 6) z.a += dif(a, z.a) * min(1, dt * 11);
+    z.v = d > lim ? 1 : 0; if (d > lim) { const q = min(d - lim, v * dt); z.x += cos(a) * q; z.y += sin(a) * q; } return e && d <= lim + 10 ? e : null;
+  }
+  const muerde = (z, dt, e, cada, d, fx) => { z.tick -= dt; if (e && z.tick <= 0) { z.tick = cada; z.kick = 1; da(e, d, fx, z.x, z.y); return true; } return false; };
+  const dispara = (o, lx, ly) => { const n = 1 + (P.extraProj || 0); for (let i = 0; i < n; i++) { const [x, y] = punto(lx || 0, ly ?? 8); NV.shot(P.angle + (i - (n - 1) / 2) * .14, Object.assign({ d: P.c.dmg, x, y }, o)); } };
+  const cura = (z, dt, n, R) => { z.cu = (z.cu || 0) - dt; if (z.cu <= 0) { z.cu = .5; for (const Q of players) if (!Q.dead && hypot(Q.x - z.x, Q.y - z.y) < R) withPlayer(Q, () => KT.heal(n / 2)); } };
+  const comeBalas = (x, y, R) => { const n = ebullets.length; ebullets = ebullets.filter(b => (b.x - x) ** 2 + (b.y - y) ** 2 > R * R); return n - ebullets.length; };
+  const asusta = (e, s) => { if (!grande(e)) e.scared = max(e.scared || 0, s); };
+  const veloz = v => { if (P._vz !== v) { P.speed *= v / (P._vz || 1); P._vz = v; } };
+  const ojo = (x, y, r, px, py, c) => { disco(x, y, r, '#fff', N, 1.5); disco(x + (px ?? r * .35), y + (py || 0), r * .42, c || N); };
+  // coche visto desde arriba, mirando a +X
+  function coche(c, d, o) { o = o || {}; for (const s of [-1, 1]) for (const x of [-22, 20]) caja(x - 7, s * 19 - 4, 14, 8, 2.5, '#15131c'); caja(-37, -19, 74, 38, 11, c, N, 2.6); rueda([[12, -15], [32, -12], [35, 0], [32, 12], [12, 15]], d); caja(-20, -15, 32, 30, 6, d, N, 1.6); rueda([[6, -13], [14, -15], [14, 15], [6, 13]], '#8fd2ff', N, 1.4); caja(-22, -12, 5, 24, 2, '#6fb4e0'); if (o.raya) for (const s of [-1, 1]) caja(-36, s * 5 - 2.6, 70, 5.2, 1, o.raya); if (o.cruz) { caja(-9, -2.6, 14, 5.2, 1, o.cruz); caja(-4.6, -7, 5.2, 14, 1, o.cruz); } for (const s of [-1, 1]) { elip(35, s * 11, 3, 4, '#fff6c8', N, 1); caja(-38, s * 11 - 3, 4, 6, 1, '#ff3a3a'); } }
   // sonidos comunes de las tandas
   for (const [k, fn] of Object.entries({
     jump: a => { tone(a, 'square', 260, 620, .13, .035, 0, 2200); noiseBurst(a, .08, .05, 'bandpass', 1200); }, powerup: a => { [523, 659, 784, 1047].forEach((f, i) => tone(a, 'triangle', f, f, .1, .05, i * .06)); },
@@ -69,5 +92,5 @@ const TA = (() => {
     rueda(P1.concat(P2), '#0a0710', '#2c2430', 3); const m = q => P1.concat(P2).map(([x, y]) => [x, y * q]); if (c) { rueda(m(.62), c[0]); rueda(m(.36), c[1]); rueda(m(.14), c[2]); if (luzc) for (let i = 1; i < 5; i++) Nuevas.luz(L * i / 5, 0, w * 3.4, luzc, .5 * k); }
     for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, x = L * (i + .5) / n, a = s * (.7 + .8 * sdd(S + i * 9)), l = w * (1 + 1.6 * sdd(S + i * 11)) * k; Nuevas.trazo([x, s * w * .5 * k, x + Math.cos(a) * l, s * w * .5 * k + Math.sin(a) * l], 2.2, '#140f18', .8); }
   }
-  return { fogata, zanja, N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
+  return { fogata, zanja, N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja, monta, caza, muerde, dispara, cura, comeBalas, asusta, veloz, ojo, coche, dif };
 })();

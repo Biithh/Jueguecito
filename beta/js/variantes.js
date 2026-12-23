@@ -12,7 +12,7 @@ const Variantes = (() => {
   Object.assign(KIND, { vab: [.5, .16], vce: [.6, .2], vul: [1, .34], vca: [.6, .3], vgo: [.34, .1] });
   const pulso = u => u <= 0 || u >= 1 ? 0 : u < .3 ? sua(u / .3) : 1 - sua((u - .42) / .58);
   // mano del arma (1 derecha, -1 izquierda): el arma no cambia de lado entre golpe y golpe. Los que no están aquí pegan con las dos manos
-  const MANO = { vreythor: -1, vvasto: -1, vfixit: -1 }; for (const k of 'vmadara6 vodyssey vmegax vdarkages vherobrine vspringtrap vfionna vjackviejo vanakin vt1000 duende raven beerus meruem hisoka pain alucard guts edward makima escanor rimuru sailormoon zero snake chell sekiro metaknight yasuo heavy spy'.split(' ')) MANO[k] = 1;
+  const MANO = { vreythor: -1, vvasto: -1, vfixit: -1 }; for (const k of 'vmadara6 vodyssey vmegax vdarkages vherobrine vspringtrap vfionna vjackviejo vanakin vt1000 duende raven beerus meruem hisoka pain alucard guts edward makima escanor rimuru sailormoon zero snake chell sekiro metaknight yasuo heavy spy morty pines chicle tomjerry optimus maul eva01 eva nightcrawler stan kyle cartman kenny butters'.split(' ')) MANO[k] = 1;
   // puño: sale de golpe, aguanta y vuelve (las armas llevan el suyo, pulso)
   const puñada = u => u <= 0 || u >= 1 ? 0 : u < .1 ? .55 + 4.5 * u : u < .42 ? 1 : 1 - sua((u - .42) / .58);
   const mano = Q => MANO[(Q || P).c.id] || (Q || P).swing || 1;   // de qué lado sale el golpe o el disparo
