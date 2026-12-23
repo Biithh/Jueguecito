@@ -648,6 +648,14 @@ function efBotin(g, it, x, y, col) {   // objeto del suelo: la pieza modelada (a
   const b = (t * 0.45) % 1; if (!low && b < 0.2) { const q = Math.sin(b / 0.2 * Math.PI) * z * 0.5; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + b * 3, d = i % 2 ? q * 0.13 : q; g.lineTo(-z * 0.38 + Math.cos(a) * d, -z * 0.42 + Math.sin(a) * d); } g.fill(); }
   g.restore(); return true;
 }
+function efMoneda(g, x, y, s, giro, al = 1) {   // moneda modelada que voltea en el aire: el canto se ve cuando se pone de perfil
+  const im = artGet('fx-botin'); if (!im) return false; const K = im.naturalHeight || im.height, c = Math.cos(giro), w = Math.max(0.1, Math.abs(c)), e = s * 0.2 * Math.sqrt(1 - c * c) * (Math.sin(giro * 2) < 0 ? -1 : 1); g.save(); g.globalAlpha *= al; g.translate(x, y); g.fillStyle = '#9a5a0a'; g.beginPath(); g.ellipse(e, 0, s * 0.84 * w + 0.8, s * 0.84, 0, 0, TAU); g.fill(); if (Math.abs(e) > 0.4) { g.fillStyle = '#d98f1c'; g.fillRect(Math.min(0, e), -s * 0.82, Math.abs(e), s * 1.64); } g.scale(w, 1); g.drawImage(im, 7 * K, 0, K, K, -s, -s, s * 2, s * 2);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.8 * Math.max(0, w - 0.75) * 4 * (0.5 + 0.5 * Math.sin(giro * 0.5)); g.drawImage(cdSoft('255,244,190'), -s * 0.7, -s * 0.8, s, s); g.restore(); return true;
+}
+function efGoton(g, x, y, r, col) {   // gota gorda de pintura que cae: cuerpo con volumen, cola que se estira y brillo húmedo
+  const c = efEstHoja('goton' + col, 128, (q, H) => { const G = q.createRadialGradient(-H * 0.2, H * 0.02, H * 0.04, 0, H * 0.3, H * 0.66); G.addColorStop(0, shade(col, 0.5)); G.addColorStop(0.4, col); G.addColorStop(1, shade(col, -0.5)); q.fillStyle = G; q.beginPath(); q.moveTo(0, -H * 0.95); q.bezierCurveTo(H * 0.12, -H * 0.4, H * 0.58, -H * 0.1, H * 0.56, H * 0.34); q.bezierCurveTo(H * 0.54, H * 0.98, -H * 0.54, H * 0.98, -H * 0.56, H * 0.34); q.bezierCurveTo(-H * 0.58, -H * 0.1, -H * 0.12, -H * 0.4, 0, -H * 0.95); q.fill(); q.fillStyle = 'rgba(255,255,255,.8)'; q.beginPath(); q.ellipse(-H * 0.24, H * 0.16, H * 0.09, H * 0.2, 0.35, 0, TAU); q.fill(); });
+  g.drawImage(c, x - r, y - r * 1.25, r * 2, r * 2.5);
+}
 let efPompaCv = null;
 function efPompa(g, x, y, r, al, sd) {   // pompa de jabón: película irisada, casi hueca en el centro, con el reflejo de una ventana y otro abajo
   if (!efPompaCv) { const S = 160, H = S / 2, R = H - 4, c = efPompaCv = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'); q.beginPath(); q.arc(H, H, R, 0, TAU); q.clip();

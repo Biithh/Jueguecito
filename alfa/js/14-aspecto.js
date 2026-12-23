@@ -2476,13 +2476,12 @@ function render() {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) drawFirePillar(x, y, f, m.r);
     else if (m.coin) {
-      const h = (1 - f) * 260, sq = Math.abs(Math.cos(m.t * 18));
+      const h = (1 - f) * 260, sq = Math.abs(Math.cos(m.t * 18)); if (efMoneda(ctx, x, y - h, 14, m.t * 14 + (m.x + m.y) * 0.1)) continue;
       ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(x, y - h, 10 * sq + 1.5, 10, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(x, y - h, 8 * sq + 1, 8, 0, 0, TAU); ctx.fill();
     } else if (m.paintdrop) {
       const h = (1 - f) * 300;
-      ctx.fillStyle = m.color; ctx.beginPath(); ctx.ellipse(x, y - h, 9, 13, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.6)'; circle(x - 3, y - h - 4, 3); ctx.fill();
+      efGoton(ctx, x, y - h, 13, m.color);
     } else if (m.mechbomb) {
       asP(m.o || P, () => drawAvatar(CHARS.find(q => q.id === 'pilota'), x, y, m.ang, { t: game.t, mech: true, hurtFlash: Math.floor(m.t * (4 + f * 14)) % 2 }));
       ctx.font = '900 22px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
