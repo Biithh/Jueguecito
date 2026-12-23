@@ -24,7 +24,7 @@ const Variantes = (() => {
   function def(d) {
     const limpia = q => q.replace(/<\/?b>/g, ''); d.ab[2] = limpia(d.ab[2]); d.sec[2] = limpia(d.sec[2]); d.ult[1] = limpia(d.ult[1]);   // en el vestuario la negrita parte la línea
     const c = KT.def(d); if (!c) return;
-    Figuras.add(d.id, null, { body(o, t) { Fichas[d.id](ctx, t, gesto(o, t, d)); } });
+    Figuras.add(d.id, null, { body(o, t) { const r = gesto(o, t, d); if (!r.tam) return Fichas[d.id](ctx, t, r); ctx.save(); ctx.scale(r.tam, r.tam); Fichas[d.id](ctx, t, r); ctx.restore(); } });
     if (d.de) { const b = CHARS.find(q => q.id === d.de); c.de = d.de; PERS[d.id] = c; if (!SKINS[d.de]) skBase(d.de, b.name, b.desc); skAdd(d.de, { id: d.id, name: d.short || d.name, desc: d.lema || '', pers: c }); }
     return c;
   }

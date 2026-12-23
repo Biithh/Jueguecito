@@ -539,6 +539,7 @@ function updateOwnedZones(dt, Q) {
     }
     // Los dragones ya aplican su daño con la silueta larga, una sola vez por intervalo.
     if(z.art==='dragons'&&z.dragonSpeed)continue;
+    if (z.fx === 'nn' && !Nuevas.antiguas.has(z.k)) continue;   // llevan su propio reloj
     z.tick -= dt;
     if (z.tick <= 0) {
       z.tick = 0.25;
