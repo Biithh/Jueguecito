@@ -2,7 +2,7 @@
 // ASEDIO · Fulgor. Sólo lectura sobre la simulación. Todo el estado vive aquí.
 // La dirección artística se expresa por personaje, con tres partituras (derecho, C, Q).
 const Fulgor=(()=>{
- const art=new Map(`recluta H E OP
+ const art=new Map(`recluta K E OP
 escopetera K B BK
 mago GS B VE
 kaiju UA IE BEW
@@ -53,7 +53,7 @@ voltio I K AU
 giro N E UN
 saltarin E F DS
 gloton N I DF
-cazadora H BK KV
+cazadora W BK KV
 segador I Y YO
 anima K X TO
 infinito N W OS
@@ -69,7 +69,7 @@ come W D PD
 remolino E B NE
 espartano C IB BE
 hermano W P SW
-cazaespectros H O AU
+cazaespectros A O AU
 coloso E U HV
 conejo O F EV
 aventurero K D IF
@@ -91,10 +91,10 @@ blaster K A KP
 proyector P Z ZT
 impostor O Y PA
 isaac E R YE
-thanos G D DSP
+thanos W D DSP
 angel L D LV
 medico I X HW
-ingeniero H K HP
+ingeniero K W HP
 ritmo M U MW
 escudera H J LW
 bola N J HE
@@ -113,7 +113,7 @@ perplexity G M GS
 metaai D H OP
 duo F P BV
 vegeta W U AU
-mecamaru H X VA
+mecamaru A X VA
 broly K U AVE
 balatro Z D ZS
 madeline K L PX
@@ -136,13 +136,13 @@ gambito I Z ZX
 shangchi J G GU
 genji I X IU
 joker Y X XI
-doom H K GV
-mrbeast G D ZD
+doom G K AV
+mrbeast P D ZD
 bakugo B W NBE
 piccolo U K SV
 deepseek R W NR
 siri T G MS
-alexa H G OG
+alexa W D OG
 gatobotas J I OY
 medusa C N CE
 anubis G Y VG
