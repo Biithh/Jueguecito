@@ -425,7 +425,7 @@ function useUlt() {
 
 function explosionAt(x, y, base, radius, color, quiet, materia) {   // materia: número de Estallidos (sin él, la del personaje)
   radius = radius || 95;
-  rings.push({ x, y, r: 0, max: radius, t: 0, life: 0.32, color: color || '#fb923c', boom: 1 + (materia ?? Estallidos.mia()) });   // la explosión la dibuja pulido.js
+  rings.push({ x, y, r: 0, max: radius, t: 0, life: 0.32, color: color || '#fb923c', boom: materia === 0 ? 1 : Estallidos.num(materia ?? Estallidos.mia()) });   // la explosión la dibuja pulido.js
   burst(x, y, color || '#fb923c', Math.min(30, 8 + radius / 10), radius * 2.2, 3);
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (radius + e.r) * (radius + e.r)) damageEnemy(e, base);

@@ -52,7 +52,7 @@ const NV = (() => {
     for (const e of hit) hurt(e, d, fx, x, y);
     const onda=visual('nvBlast',x,y,r,.48,c);onda.kv=KitVistas.clave();if(onda.kv)onda.a=P.angle;
     // el estallido lo dibuja estallidos.js con la materia del personaje; con efectos en «bajo» queda la onda de siempre
-    onda.mat=1;rings.push({ x, y, r: 0, max: r, t: 0, life: 0.38, color: c, boom: 1 + Estallidos.mia() });
+    onda.mat=1;rings.push({ x, y, r: 0, max: r, t: 0, life: 0.38, color: c, boom: Estallidos.num(Estallidos.mia()) });
     if (fxOn()) rkGlow(x, y, r * 0.9, 0.3, rgb(c));
     burst(x, y, c, Math.min(26, 8 + r / 9), r * 2.2, 3);
     if (!quiet) { game.shake = Math.max(game.shake, r > 140 ? 9 : 4); sfx(r > 140 ? 'boom' : 'hit'); }

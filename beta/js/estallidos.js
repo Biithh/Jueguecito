@@ -239,5 +239,8 @@ const Estallidos = (() => {
   function prepara(b) { pocos = OPT.fx !== 'alto' || MOBILE; R = b.R; U = min(R, 150); S = b.s; C = paleta(b.c, LISTA[b.m]); K = min(1, 3.4 / max(1, Pulido.cuantos)); }
   function suelo(b, u) { const f = SUELO[LISTA[b.m]]; if (!f) return; prepara(b); const v = 1 - sat((u - b.life * .55) / (b.life * .45 + 1.5)); if (v <= 0) return; A = 1; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; f(u, v, sale(u * 8)); ctx.restore(); }
   function aire(b, u, f) { const g = AIRE[LISTA[b.m]]; if (!g) return; prepara(b); A = 1; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; g(u, f); ctx.restore(); }
-  return { LISTA, DE, de, mia, marca, marcador, nuevo, suelo, aire };
+  // el sello del personaje, encima de su materia (sellos.js)
+  function sello(b, f) { if (!b.q) return; prepara(b); ctx.save(); Sellos.dibuja(b.q, f, R, S, C, pocos || Pulido.cuantos > 5); ctx.restore(); }
+  const num = m => 1 + m + 40 * (m >= 0 ? Sellos.quien() : 0);   // lo que se guarda en rings[].boom
+  return { LISTA, DE, de, mia, num, sello, marca, marcador, nuevo, suelo, aire };
 })();

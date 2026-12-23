@@ -166,7 +166,7 @@ const Pulido=(()=>{
  function boom(x,y,R,c,m){
   if(low||!(R>=22))return;
   if(booms.length>=(few?9:18)){const i=booms.findIndex(b=>now()-b.t>b.life);if(i<0)return;booms.splice(i,1)}
-  R=min(R,420);booms.push({x,y,R,c:c||'#fb923c',m:m||0,t:now(),life:(m?.6:.52)+min(.4,R/520),s:floor(x*1.7+y*.9)%997})
+  R=min(R,420);booms.push({x,y,R,c:c||'#fb923c',m:(m||0)%40,q:floor((m||0)/40),t:now(),life:(m%40?.6:.52)+min(.4,R/520),s:floor(x*1.7+y*.9)%997})
  }
  function boomFloor(cx,cy){
   for(let i=booms.length-1;i>=0;i--){
@@ -220,6 +220,7 @@ const Pulido=(()=>{
    }
    ctx.globalCompositeOperation='source-over'
   }
+  for(const b of booms){const f=(now()-b.t)/b.life;if(!b.q||f<0||f>=1||!inside(b.x-cx,b.y-cy,b.R+60))continue;ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(b.x-cx,b.y-cy);Estallidos.sello(b,f);ctx.restore()}   // lo que salta de la explosión de cada personaje (sellos.js)
   for(const g of glints){   // jefe derrotado: haces de luz que giran
    const f=(now()-g.t)/g.life;if(f<0||f>=1)continue;
    const x=g.x-cx,y=g.y-cy,o=sin(PI*f);ctx.globalCompositeOperation='lighter';

@@ -7,7 +7,7 @@
 const KJ_BLUE = '96,165,250', KJ_ICE = '191,219,254', KJ_RED = '248,113,113', KJ_PINK = '244,114,182', KJ_RAD = '163,230,53';
 const kjPalRGB = pal => pal === 'red' ? [KJ_RED, '254,202,202'] : pal === 'pink' ? [KJ_PINK, '252,231,243'] : pal === 'purple' ? ['192,132,252', '243,232,255'] : [KJ_BLUE, KJ_ICE];
 const KFX = []; let kfxLast = -1;
-function kfx(o) { if (KFX.length >= (OPT.fx === 'bajo' ? 90 : 200)) KFX.shift(); o.t = 0; KFX.push(o); return o; }
+function kfx(o) { const u = Surcos.nueva(o); if (u) return u; if (KFX.length >= (OPT.fx === 'bajo' ? 90 : 200)) KFX.shift(); o.t = 0; KFX.push(o); return o; }
 function kfxTick() {
   const now = game.t; if (kfxLast < 0 || now < kfxLast - 0.5) { kfxLast = now; if (now < 0.1) KFX.length = 0; return; }
   const dt = Math.min(0.05, now - kfxLast); kfxLast = now; if (dt <= 0) return;
@@ -31,12 +31,8 @@ function drawKfx(cx, cy, layer) {
         g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#a8a29e'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * Math.max(0, 1 - f * 1.8); g.strokeStyle = `rgb(${o.rgb || KJ_BLUE})`; g.lineWidth = 2.4; g.stroke(); g.globalCompositeOperation = 'source-over';
       }
-    } else if (layer === 0 && o.k === 'melt') {   // suelo fundido por el rayo: brilla, se enfría y queda quemado
-      const x1 = o.x1 - cx, y1 = o.y1 - cy, x2 = o.x2 - cx, y2 = o.y2 - cy; g.lineCap = 'round';
-      g.globalAlpha = 0.16 * (1 - f); g.strokeStyle = '#120a06'; g.lineWidth = o.w * 0.8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-      const hot = Math.max(0, 1 - f * 2.2);
-      if (hot > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22 * hot; g.strokeStyle = 'rgb(255,140,60)'; g.lineWidth = o.w * 0.55; g.stroke(); g.globalAlpha = 0.5 * hot; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = o.w * 0.2; g.stroke(); g.globalCompositeOperation = 'source-over'; }
-    } else if (layer === 0 && o.k === 'crack') {   // grietas radiales (coletazo y explosión)
+    } else if (layer === 0 && (o.k === 'surco' || o.k === 'ascua')) Surcos.dibuja(o, cx, cy);
+    else if (layer === 0 && o.k === 'crack') {   // grietas radiales (coletazo y explosión)
       const x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.2));
       g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#0c0a09'; g.lineWidth = 2.2; g.lineCap = 'round';
       for (const c of o.c) { g.beginPath(); g.moveTo(x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0); let px = x + Math.cos(c[0]) * o.r0, py = y + Math.sin(c[0]) * o.r0; for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; px = x + Math.cos(c[0] + s[1]) * d; py = y + Math.sin(c[0] + s[1]) * d; g.lineTo(px, py); } g.stroke(); }
