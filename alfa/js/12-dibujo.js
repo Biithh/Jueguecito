@@ -854,8 +854,9 @@ function drawDomainVision(cx, cy) {   // dentro de un dominio no se ve lo de fue
     if (inside && z.r > 40) {
       if (!darkCv) darkCv = document.createElement('canvas');
       const w = Math.ceil(VW), h = Math.ceil(VH); if (darkCv.width !== w || darkCv.height !== h) { darkCv.width = w; darkCv.height = h; }
-      const g = darkCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.globalAlpha = op; g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.fillStyle = rim; g.globalAlpha = op * 0.25; for (let k = 0; k < 60; k++) { const sx = (k * 197 + z.seed * 50) % w, sy = (k * 131) % h; g.fillRect(sx, sy, 2, 2); }
+      const g = darkCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); const cr = z.sealed ? 1 : clamp((z.r / z.R - 0.2) / 0.75, 0, 1), vel = op * (0.3 + 0.7 * cr * cr); g.globalAlpha = vel; g.fillStyle = bg; g.fillRect(0, 0, w, h);   // mientras se infla, el mundo se oscurece poco a poco en vez de apagarse de golpe
+      { const H = z.r + 300, q = g.createRadialGradient(x, y, z.r * 0.96, x, y, H), [a, b, c] = efRGB(rim).split(',').map(Number); q.addColorStop(0, `rgba(${a},${b},${c},.6)`); q.addColorStop(0.18, `rgba(${a},${b},${c},.24)`); q.addColorStop(0.5, `rgba(${a},${b},${c},.07)`); q.addColorStop(1, `rgba(${a},${b},${c},0)`); g.globalAlpha = op; g.fillStyle = q; g.fillRect(0, 0, w, h); }   // resplandor que rebosa del borde
+      g.fillStyle = rim; g.globalAlpha = vel * 0.25; for (let k = 0; k < 60; k++) { const sx = (k * 197 + z.seed * 50) % w, sy = (k * 131) % h; g.fillRect(sx, sy, 2, 2); }
       g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.fill();
       ctx.drawImage(darkCv, 0, 0, VW, VH);
     } else if (!inside) {   // desde fuera: una esfera opaca

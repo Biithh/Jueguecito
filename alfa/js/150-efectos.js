@@ -47,7 +47,10 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
     }
     const im = cal ? artGet('fx-fuego') : efHoja('fx-energia', efTono(E.col), 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
     const pon = (I, N, k, al, oy = 0) => { if (k > 15 || al <= 0) return; g.globalAlpha = al * (E.R > 190 && u > 0.55 ? 1 - (u - 0.55) * 1.7 : 1); g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); };
-    pon(im, n, a, 1); pon(im, n, a + 1, m);   // funde un fotograma con el siguiente
+    const chico = !cal && E.R <= 90, q0 = efTono(E.col); if (chico) { const H = efHoja('fx-energia', shade(q0, -0.42), 512, 512); if (H) { g.save(); g.scale(1.12, 1.12); pon(H, H.width / 4, Math.min(15, a + 2), 0.75 * (1 - u)); g.restore(); } }   // reventón pequeño: borde oscuro, cuerpo de color y corazón encendido
+    pon(im, n, a, chico ? 0.9 * (1 - u * u) : 1); pon(im, n, a + 1, chico ? m * 0.9 * (1 - u * u) : m);   // funde un fotograma con el siguiente
+    if (chico && u < 0.75) { const k = 1 - u / 0.75, e = 1 - Math.pow(1 - u, 3), hl = E.R * (0.34 + 0.5 * k); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(cdSoft('255,255,255'), -hl, -hl, hl * 2, hl * 2); g.fillStyle = '#ffffff'; const N = OPT.fx === 'bajo' ? 5 : 9;
+      for (let j = 0; j < N; j++) { const an = j * TAU / N + E.k * 9 + srnd(j, 4201) * 0.5, L1 = E.R * (0.35 + 0.8 * e * (0.6 + 0.4 * srnd(j, 4202))), L0 = L1 * (0.25 + 0.6 * e), w = E.R * 0.05 * k, c = Math.cos(an), z = Math.sin(an), M = (L0 + L1) / 2; g.beginPath(); g.moveTo(c * L0, z * L0); g.lineTo(c * M - z * w, z * M + c * w); g.lineTo(c * L1, z * L1); g.lineTo(c * M + z * w, z * M - c * w); g.fill(); } g.restore(); }
     if (!cal) { const w = artGet('fx-energia'); if (w) { const N = w.naturalWidth / 4; g.globalCompositeOperation = 'lighter'; pon(w, N, a, efTono(E.col) === E.col ? 0.75 : 0.5, N * 4); } }
     g.restore(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
