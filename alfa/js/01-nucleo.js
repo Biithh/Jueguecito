@@ -1,4 +1,8 @@
 'use strict';
+// Las luces se suman «en trama»: cuantas más se juntan, más se acercan al blanco sin llegar a quemarlo, y debajo se sigue viendo al personaje.
+// Quien necesite la suma de siempre (llamas pequeñas sobre fondo oscuro) puede pedir 'suma'.
+{ const P2 = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(P2, 'globalCompositeOperation');
+  if (d && d.set) Object.defineProperty(P2, 'globalCompositeOperation', { configurable: true, enumerable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v === 'lighter' ? 'screen' : v === 'suma' ? 'lighter' : v); } }); }
 
 // =============================================================== utilidades
 const cv = document.getElementById('c');
