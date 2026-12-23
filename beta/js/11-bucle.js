@@ -457,8 +457,9 @@ function updateOwnedZones(dt, Q) {
       if (z.fx === 'nn') Nuevas.paso(z, dt);   // técnicas nuevas (nuevas.js)
       if (z.follow && z.kv && P.jump && P.jump.g) z.follow = false;   // el adorno del lanzamiento se queda donde despegaste
     if (z.follow) { z.x = P.x; z.y = P.y; }
-      z.tick -= dt;
-      if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && (z.art==='dragons'&&z.dragonSpeed?Escena.inWyrm(z,e):d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2)) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
+      const suyo = z.fx === 'nn' && !Nuevas.antiguas.has(z.k);   // variantes, tandas y ultis rehechas llevan su propio reloj (las de antes conservan el suyo, que corre el doble)
+      if (!suyo) z.tick -= dt;
+      if (!suyo && z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && (z.art==='dragons'&&z.dragonSpeed?Escena.inWyrm(z,e):d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2)) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
     }
     if (z.type === 'thole') {   // agujero de Tusk: se arrastra por el suelo hasta un enemigo y lo perfora
       if (!z.tgt || z.tgt.dead) z.tgt = nearestEnemy(z.x, z.y, 500);

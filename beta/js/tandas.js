@@ -57,5 +57,11 @@ const TA = (() => {
     jump: a => { tone(a, 'square', 260, 620, .13, .035, 0, 2200); noiseBurst(a, .08, .05, 'bandpass', 1200); }, powerup: a => { [523, 659, 784, 1047].forEach((f, i) => tone(a, 'triangle', f, f, .1, .05, i * .06)); },
     warp: a => { tone(a, 'sine', 900, 180, .22, .06); noiseBurst(a, .2, .07, 'bandpass', 700); }, trap: a => { noiseBurst(a, .09, .16, 'lowpass', 900); tone(a, 'square', 240, 110, .09, .05, 0, 1300); }
   })) if (!SFX_EXTRA[k]) SFX_EXTRA[k] = fn;
-  return { N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
+  // fuego en el suelo: una sola masa de llamas que se funden. cols: [borde, oscuro, vivo, claro]
+  function fogata(R, S, t, k, cols, luzc) {
+    const g = ctx, n = Nuevas.pocos() ? 5 : 8; Pulido.stamp('burn', '#0c0808', 0, 0, R * 1.5, .75 * k, R * 1.35); g.globalAlpha = 1; Nuevas.luz(0, 0, R * 1.9, luzc, .45 * k);
+    for (let j = 0; j < 4; j++) { const m = [1.16, 1, .68, .36][j]; g.globalAlpha = k; g.fillStyle = cols[j]; g.beginPath(); g.ellipse(0, R * .12, R * .6 * m * k, R * .4 * m * k, 0, 0, Math.PI * 2); for (let i = 0; i < n; i++) { const a = i * 2.4 + S, d = R * .58 * Math.sqrt(Nuevas.sd(S + i * 3)), w = .72 + .28 * Math.sin(t * 12 + i * 2.3), r = R * (.24 + .13 * Nuevas.sd(S + i)) * k * m; Materias.lengua(g, Math.cos(a) * d, Math.sin(a) * d * .8 + 3, r, -Math.PI / 2 + .34 * Math.sin(t * 6 + i * 2), r * (1.7 + 1.3 * w)); } g.fill(); }
+    g.globalAlpha = 1;
+  }
+  return { fogata, N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
 })();

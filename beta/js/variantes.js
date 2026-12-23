@@ -6,6 +6,7 @@
 //   ficha() afina los gestos r = { mueve, golpe, lado, ab, c, ulti, carga, forma, sinArma, largo… } con el estado del jugador q (null en los menús).
 // Los gestos salen de P.anim (vab, vce, vul, vca, vgo) y de Q.vaT / Q.vaD (último golpe y lo que dura). Todo viaja al invitado.
 // Los kits están en variantes-1.js … variantes-3.js; las técnicas son zonas V y estados J de Nuevas.
+Nuevas.antiguas = new Set(Object.keys(Nuevas.V));   // zonas anteriores: 11-bucle.js les sigue descontando el reloj
 const Variantes = (() => {
   const { V, zona, vivos, da, luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar } = Nuevas, { sin, cos, PI, min, max, hypot, atan2, floor } = Math, PERS = {};
   Object.assign(KIND, { vab: [.5, .16], vce: [.6, .2], vul: [1, .34], vca: [.6, .3], vgo: [.34, .1] });
