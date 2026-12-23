@@ -90,8 +90,13 @@ function drawCrazyDiamond(x, y, a, al, sc, sw, rush, punch, ult) {
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.45; g.drawImage(rkGlowSpr(JS_P), -r * 2.6, -r * 2.6, r * 5.2, r * 5.2); g.globalCompositeOperation = 'source-over';
   g.globalAlpha = al * 0.88;
   if (rush) {   // muchísimos puños a la vez (imágenes que se repiten)
-    for (let i = 0; i < 9; i++) { const ph = Math.floor(t * 30) + i * 7, d = 14 + ((ph * 37) % 100) / 100 * 32, s2 = (((ph * 53) % 100) / 100 - 0.5) * 2;
-      g.globalAlpha = al * (0.35 + ((ph * 17) % 10) / 20); g.strokeStyle = '#d58ae0'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, s2 * 8); g.lineTo(d, s2 * 14); g.stroke(); jsFist(g, d + 3, s2 * 14); }
+    const n = OPT.fx === 'bajo' ? 8 : 15;   // cada puño sale disparado, deja su estela y estalla en la punta
+    for (let i = 0; i < n; i++) {
+      const v = t * 6.4 + i / n * 3.7, c = Math.floor(v), q = v - c, k = c * 17 + i * 5, s2 = (srnd(k, 3101) - 0.5) * 2, far = 44 + srnd(k, 3102) * 40, e = rkOut(Math.min(1, q * 1.6)), d = 10 + (far - 10) * e, a2 = s2 * 0.62, hx = Math.cos(a2) * d, hy = Math.sin(a2) * d + s2 * 4, o = q < 0.62 ? Math.min(1, q * 7) : 1 - (q - 0.62) / 0.38;
+      g.globalAlpha = al * o * 0.42; g.fillStyle = i % 2 ? '#e6a8f0' : '#a9b8ff'; g.beginPath(); g.moveTo(4, s2 * 7); g.quadraticCurveTo(hx * 0.5 - hy * 0.1, hy * 0.5 - 5 - 2 * o, hx, hy - 6.5); g.lineTo(hx, hy + 6.5); g.quadraticCurveTo(hx * 0.5 + hy * 0.1, hy * 0.5 + 5 + 2 * o, 4, s2 * 7); g.fill();
+      g.globalAlpha = al * o; g.save(); g.translate(hx, hy); g.rotate(a2 * 0.7); g.scale(1.22, 1.22); jsFist(g, 0, 0); g.restore();
+      if (q > 0.42 && q < 0.85) { const w = (q - 0.42) / 0.43, X = hx + Math.cos(a2) * 15, Y = hy + Math.sin(a2) * 15, z = 9 + 15 * w; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (1 - w); g.drawImage(rkGlowSpr(JS_P), X - z * 1.3, Y - z * 1.3, z * 2.6, z * 2.6); g.fillStyle = '#fff'; g.beginPath(); for (let m = 0; m < 10; m++) { const b = m * TAU / 10 + k, R = m % 2 ? z * 0.25 : z * (0.7 + 0.4 * srnd(k + m, 3103)); g.lineTo(X + Math.cos(b) * R, Y + Math.sin(b) * R); } g.closePath(); g.fill(); g.restore(); }
+    }
     g.globalAlpha = al * 0.88;
   } else {
     for (const s of [-1, 1]) { const ext = s === sw ? punch * 22 : 0, hx = 9 + ext, hy = s * r * (0.8 - punch * 0.3 * (s === sw)); g.strokeStyle = '#2b3a67'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-2, s * r * 0.95); g.lineTo(hx, hy); g.stroke(); g.strokeStyle = '#d58ae0'; g.lineWidth = 4.5; g.stroke(); jsFist(g, hx + 3, hy); }

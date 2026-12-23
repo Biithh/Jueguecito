@@ -36,10 +36,11 @@ function rfxTick() {
   }
 }
 function rkGlow(x, y, r, life, rgb) {   // los fogonazos grandes que nacen en el mismo sitio se reparten la luz: sumados quemaban la pantalla a blanco
-  let n = 0; if (r > 60) for (const o of RFX) if (o.k === 'glow' && o.r > 60 && o.t < o.life * 0.6 && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 70) n++; return rfx({ k: 'glow', x, y, r, life, rgb, al: r > 60 ? 0.85 / (1 + n * 0.8) : 1 });
+  let n = 0; if (r > 60) for (const o of RFX) if (o.k === 'glow' && o.r > 60 && o.t < o.life * 0.6 && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 70) n++; return rfx({ k: 'glow', x, y, r, life, rgb, al: (r > 60 ? 0.85 / (1 + n * 0.8) : 1) * (r > 60 && rkPalido(rgb) ? 0.42 : 1) });
 }
 const rkHexM = new Map(), rkTono = c => { let h = rkHexM.get(c); if (!h) { h = c[0] === '#' ? c : '#' + c.split(',').slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(+v / 24) * 24)).toString(16).padStart(2, '0')).join(''); if (rkHexM.size > 300) rkHexM.clear(); h = efTono(h); rkHexM.set(c, h); } return h; };   // «r,g,b» → «#rrggbb», redondeado para compartir hojas teñidas
-const rkRing = (x, y, r0, r1, life, w, rgb, wav) => rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU });
+const rkPalido = rgb => Math.min(...String(rgb).split(',').slice(0, 3).map(Number)) > 195;   // casi blanco: en grande y sumando luz quema la imagen
+const rkRing = (x, y, r0, r1, life, w, rgb, wav) => { let n = 0; if (r1 > 70) for (const o of RFX) if (o.k === 'ring' && o.r1 > 70 && o.t < o.life * 0.5 && Math.abs(o.x - x) < 40 && Math.abs(o.y - y) < 40) n++; return rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU, al: (r1 > 70 && rkPalido(rgb) ? 0.5 : 1) / (1 + n * 0.45) }); };
 function rkSparks(x, y, n, sp, rgb, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = sp * rand(0.5, 1.2); rfx({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.25, 0.5), rgb, len: rand(6, 12) }); } }
 function rkNote(x, y, a, sp, rgb, z) { rfx({ k: 'note', x, y, z: z || 10, vz: rand(30, 70), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.15, life: rand(0.7, 1.1), rgb, rot: rand(-0.4, 0.4), vr: rand(-2, 2), two: Math.random() < 0.4, s: rand(1.15, 1.45) }); }
 function rkSmoke(x, y, r, life, vz) { rfx({ k: 'smoke', x, y, r, life, z: 0, vz: vz || 20, vx: rand(-15, 15), vy: rand(-15, 15), drag: 0.5 }); }
@@ -75,7 +76,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
     if (layer === 0) {
       if (o.k === 'ring') {
         const r = o.r0 + (o.r1 - o.r0) * rkOut(f); g.globalCompositeOperation = 'lighter';
-        if (r > 14 && typeof efOnda === 'function' && efOnda(g, x, y, r, 0.12 + f * 0.88, rkTono(o.rgb), Math.min(1, (1 - f) * (0.45 + o.w * 0.09)), true)) { g.globalCompositeOperation = 'source-over'; continue; }   // frente de energía con flecos, no un aro liso
+        if (r > 14 && typeof efOnda === 'function' && efOnda(g, x, y, r, 0.12 + f * 0.88, rkTono(o.rgb), Math.min(1, (1 - f) * (0.45 + o.w * 0.09)) * (o.al || 1), true)) { g.globalCompositeOperation = 'source-over'; continue; }   // frente de energía con flecos, no un aro liso
         for (let pass = 0; pass < 2; pass++) {
           g.globalAlpha = (1 - f) * (pass ? 0.95 : 0.35); g.strokeStyle = pass ? `rgba(255,255,255,.9)` : `rgb(${o.rgb})`; g.lineWidth = (pass ? 0.35 : 1) * o.w * (1 - f * 0.6);
           g.beginPath();
@@ -209,10 +210,11 @@ function drawSoloAura(Q, cx, cy, lay) {   // alrededor de la rockera mientras du
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(RK_PINK), x - 95, y - 95, 190, 190);
     const R = 58 + 6 * rkBack(Math.min(1, (game.t - st.t0) / 0.4)) * (on ? 1 : 0) + beat * 3, rot = t * 1.6;
     g.globalAlpha = 0.75 * k; g.lineWidth = 1.2; g.strokeStyle = `rgb(${RK_PINK})`;
-    for (let i = 0; i < 5; i++) { const r = R + (i - 2) * 4.2; g.beginPath(); g.arc(x, y, r, rot, rot + TAU * 0.78 * k); g.stroke(); }
+    { const L = TAU * 0.78 * k, n = 72, low = OPT.fx === 'bajo'; if (!low) { g.save(); g.lineCap = 'round'; g.globalAlpha = 0.13 * k; g.lineWidth = 30; g.beginPath(); g.arc(x, y, R, rot, rot + L); g.stroke(); g.restore(); }   // banda de luz bajo el pentagrama
+      for (let i = 0; i < 5; i++) { const am = (0.5 + beat * 2.4) * (low ? 0 : 1), P = []; for (let j = 0; j <= n; j++) { const u = j / n, a = rot + L * u, r = R + (i - 2) * 5.4 + Math.sin(u * 34 + t * 26 + i * 1.9) * am * Math.sin(u * Math.PI); P.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } g.fillStyle = `rgb(${RK_FRET_RGB[i]})`; g.globalAlpha = 0.55 * k; g.fill(efTrazo(P, 3.4, i)); g.fillStyle = '#fff'; g.globalAlpha = 0.4 * k; g.fill(efTrazo(P, 1.1, i)); } }   // cinco cuerdas de colores que vibran con el compás
     g.globalCompositeOperation = 'source-over';
     // notas que viajan por el pentagrama
-    for (let i = 0; i < 5; i++) { const a = rot + TAU * 0.78 * k * ((i + 0.5) / 5), r = R + ((i * 3) % 5 - 2) * 4.2; g.save(); g.translate(x + Math.cos(a) * r, y + Math.sin(a) * r); g.rotate(a + Math.PI / 2); rkNoteShape(0.62, i === 2, RK_FRET_RGB[i], k); g.restore(); }
+    for (let i = 0; i < 5; i++) { const a = rot + TAU * 0.78 * k * ((i + 0.5) / 5), r = R + ((i * 3) % 5 - 2) * 5.4; g.save(); g.translate(x + Math.cos(a) * r, y + Math.sin(a) * r); g.rotate(a + Math.PI / 2); rkNoteShape(0.86, i === 2, RK_FRET_RGB[i], k); g.restore(); }
     // clave de sol al principio del pentagrama
     g.save(); g.translate(x + Math.cos(rot) * R, y + Math.sin(rot) * R); g.rotate(rot + Math.PI / 2); g.globalAlpha = k; g.fillStyle = '#fff'; g.font = '900 22px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('𝄞', 0, 0); g.restore();
   } else if (on && Math.random() < 0.25) rkSparks(Q.x + Math.cos(Q.angle) * 30, Q.y + Math.sin(Q.angle) * 30, 1, 120, RK_FRET_RGB[(t * 8 | 0) % 5]);
