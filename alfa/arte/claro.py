@@ -1,5 +1,5 @@
 """El Claro: la pradera amurallada del centro (1480×1480 de un mundo de 4800) y las piezas con las que el juego levanta los muros aleatorios del laberinto (js/149-muros.js).
-Diseño propio. python claro.py salida.png [escala] [muestras] · … piezas (muros, puertas y restos) · … losas (suelo del laberinto)"""
+Diseño propio. python claro.py salida.png [escala] [muestras] · … piezas (muros, puertas y restos) · … losas (suelo del laberinto) · … restos (escenas de los pasillos)"""
 from mapa import *
 import gente as ge
 W = 1480; C = W/2; G = 620; D = 130; OX = 2400-C   # esquina de la foto en el mundo
@@ -121,4 +121,44 @@ def losas(out):   # quince baldosas de 208×208 que casan entre sí, a escala 1 
         if i in (1, 6, 9, 13): X, Y = NR.normal(x0+104, 24, 80), NR.normal(y0+104, 24, 80); matas(X, Y, 7, ['#4a7a38', '#6aa04c', '#3a6430'], ['#ffffff', '#ffe07a'] if i in (6, 13) else None, 7, 5)
         if i in (4, 12): [B(leaf()).add(tr(prism([(a*k, b*k) for a, b in HJ], 0, .7, .2), RNG.gauss(x0+104, 44), RNG.gauss(y0+104, 44), 1.1+RNG.uniform(0, 1.6), rot=RNG.uniform(0, 6)), pick(['#a8783a', '#8a5a2a', '#b8923e', '#76803a'])) for _ in range(46) for k in [RNG.uniform(.6, 1.05)]]
     shoot(out, 0, 0, 1040, 624, 1.4, 32)
-if __name__ == '__main__': correr('claro', [pradera, murallas, hoguera, poblado, huerta, corral, torre, arboleda, mover], {'piezas': piezas, 'losas': losas}, alpha=True)
+def restos(out):   # ocho escenas de 260×260 que se encuentran por los pasillos
+    M.hf = lambda X, Y: np.zeros(np.shape(X)); O = lambda i: (130+(i % 4)*260, 130+(i//4)*260)
+    seed(1301); x, y = O(0)   # campamento abandonado: saco de dormir, hoguera fría, cazo y cantimplora
+    B(cloth()).add(tr(prism(rrect(-24, -58, 24, 58, 18), 0, 9, 5), x-46, y+6, 0, rot=.2), '#8a4a3a'); B(cloth()).add(tr(prism(rrect(-20, -34, 20, 54, 14), 8, 13, 4), x-46, y+8, 0, rot=.2), '#b06a4a'); B(cloth()).add(tr(prism(rrect(-17, -11, 17, 11, 7), 8, 17, 6), x-36, y-42, 0, rot=.2), '#e8dcc0'); [B(cloth(), True).add(tr(tube([(-20, v, 14), (20, v, 14)], 1, 6), x-46, y+8, 0, rot=.2), '#e0a878') for v in (-10, 12, 34)]
+    for k in range(9): c = pol(x+40, y+6, k*TAU/9+.2, 25); B(stone()).add(tr(rock(9.5, .7), *c, 3, rot=k), pick(HOR))
+    slab(irreg(circle(x+40, y+6, 20, 24), -3, 5, 4, 12), 0, 2, '#1c1a18', soil(), .5); [B(wood(), True).add(tube([(*pol(x+40, y+6, a, 18), 4), (*pol(x+40, y+6, a+2.9, 15), 8)], 3.6, 8, 2.6), c) for a, c in ((.3, '#2c241e'), (1.6, '#3a2c22'), (2.6, '#241e1a'))]
+    B(metal(), True).add(tr(lathe([(12, 0), (13, 10), (11, 10), (10, 2), (0, 2)], 22, False), x+52, y-48), '#7c848a'); B(metal(), True).add(tube([(x+64, y-46, 9), (x+86, y-38, 7)], 1.8, 8), '#5a6066'); B(cloth(), True).add(tr(tr(lathe([(0, 0), (9, 1), (10, 4), (10, 20), (5, 26), (4, 31), (0, 31)], 20), tilt=('X', 1.5)), x+8, y+64, 9, rot=.7), '#4a7a5a')
+    seed(1302); x, y = O(1)   # poste con cesto de fuego: la llama la pone el juego
+    B(stone()).add(tr(cbox(46, 46, 10, 4), x, y), '#7c837c'); B(stone()).add(tr(cbox(32, 32, 10, 3), x, y, 10), '#939a92'); B(wood(), True).add(tr(cyl(6, 34, 12), x, y, 18), '#5a3c24')
+    B(metal(), True).add(tr(lathe([(8, 0), (20, 12), (22, 22), (19.5, 22), (17, 12), (0, 6)], 28, False), x, y, 48), '#4a4440'); [B(metal(), True).add(tube([(*pol(x, y, a, 9), 48), (*pol(x, y, a, 22), 60), (*pol(x, y, a, 23), 76)], 1.7, 6), '#5c544c') for a in np.arange(8)*TAU/8]; [B(glow(3), True).add(tr(rock(6, .8), *pol(x, y, a, r), 60, rot=a), '#ff7a2a') for a, r in ((0, 0), (.6, 9), (2.1, 9), (3.5, 10), (5, 9))]
+    [B(cloth()).add(tr(prism([(-3, 0), (3, 0), (4, 30), (0, 26), (-4, 30)], 1, 2.4, .3), *pol(x, y, a, 25), 0, rot=a-math.pi/2+.1), '#b8423a') for a in (.7, 2.6, 4.4)]
+    seed(1303); x, y = O(2)   # raíces que levantan el suelo, con setas que brillan
+    for k in range(9):
+        a = -1.25+k*2.5/8+RNG.uniform(-.1, .1); P = [(x-88, y+(k-4)*5, 13)]; u = a
+        for j in range(5): u += RNG.uniform(-.45, .45); q = P[-1]; P.append((*pol(q[0], q[1], u, RNG.uniform(24, 40)), 11-j*1.9+RNG.uniform(-2, 2)))
+        B(wood(), True).add(tube(cur(P, 3), 8, 10, 1), pick(['#6a4e34', '#5a4028', '#7a5c3e']))
+    for k in range(15): a, r = RNG.uniform(-1.1, 1.1), RNG.uniform(30, 160); X, Y = pol(x-88, y, a, r); s = RNG.uniform(4, 9); B(cloth(), True).add(tr(cyl(s*.3, s*1.4, 10), X, Y, 3), '#e6f4f0'); B(glow(1.6), True).add(tr((ball(1, 18, True)[0]*np.array([s, s, s*.6]), ball(1, 18, True)[1]), X, Y, 3+s*1.3), RNG.choice(['#4fd8d0', '#6ae8c0', '#58b8f0'])); [B(cloth(), True).add(tr(ball(s*.16, 8), *pol(X, Y, q, s*.5), 3+s*1.75), '#eafffa') for q in (.5, 2.6, 4.6)]
+    matas(NR.normal(x, 34, 90), NR.normal(y, 34, 90), 6, ['#3f7a4a', '#5a9a58', '#2c5c3c'], None, 6)
+    seed(1304); x, y = O(3)   # un corredor que no llegó: huesos, cuerda enrollada y cuchillo
+    B(cloth()).add(tr(prism([(-30, -26), (26, -30), (34, 20), (4, 40), (-34, 24)], 0, 3, 2), x-6, y+4), '#4a5a4c'); [B(cloth(), True).add(tube(cur([(x-26+k*9, y-16+abs(k-3)*1.4, 4), (x-24+k*9, y, 14), (x-26+k*9, y+16-abs(k-3)*1.4, 4)]), 2.1, 8), '#e4dcc4') for k in range(7)]; B(cloth(), True).add(tube([(x-34, y, 11), (x+36, y, 11)], 3, 8), '#ece4cc'); el(x+52, y-3, 11, 13, 10.5, 10, '#f0e8d4'); [el(x+58, y-3+s*4.4, 16, 3.4, 3, 2.6, '#241e1a') for s in (-1, 1)]
+    for p in (((x+14, y+18), (x+32, y+42), (x+58, y+50)), ((x+14, y-18), (x+40, y-38), (x+30, y-66)), ((x-36, y+7), (x-68, y+18), (x-96, y+6)), ((x-36, y-7), (x-66, y-20), (x-98, y-22))): [B(cloth(), True).add(tube([(*p[i], 4), (*p[i+1], 4)], 2.6, 8), '#e4dcc4') for i in (0, 1)]; [el(*q, 4, 4, 4, 3.6, '#ece4cc') for q in p]
+    B(cloth(), True).add(tube(cur([(x-50+math.cos(a)*(14+a*.35), y+66+math.sin(a)*(14+a*.35), 3+a*.35) for a in np.linspace(0, 19, 70)], 1), 2.6, 8), '#c8a468'); B(metal()).add(tr(prism([(0, -3.6), (30, -3), (40, 0), (30, 3), (0, 3.6)], 1, 3, .8), x+40, y+74, 0, rot=-.5), '#d4dade'); B(wood()).add(tr(cbox(20, 7, 5, 2), x+31, y+79, 0, rot=-.5), '#4a2e1c')
+    seed(1305); x, y = O(4)   # zarpazo de algo enorme: surcos en la losa, cascotes y una púa de acero
+    for k in range(4):
+        P = [(x-86+u*172, y-48+k*30+math.sin(u*3.1)*-22+k*3) for u in np.linspace(.04*k, 1-.05*(3-k), 16)]; W_ = [9*math.sin(math.pi*min(1, .06+u*.97))**.6 for u in np.linspace(0, 1, 16)]
+        g = unary_union([LineString(P[i:i+2]).buffer(W_[i]*.62) for i in range(15)]); slab(unary_union([g.buffer(1.2)]+[Polygon([(q[0]+RNG.uniform(-9, 9), q[1]+RNG.uniform(-9, 9)) for _ in range(5)]).convex_hull for q in P[1:-1] for _ in range(2)]), .1, 1.6, '#b4b9b0', horm(), .6); slab(g, 1.8, 2.2, '#14181a', soil(), .1)
+    [B(stone()).add(tr(rock(RNG.uniform(3, 10), .7), x+RNG.uniform(-84, 92), y+RNG.uniform(-66, 74), 3, rot=RNG.uniform(0, 6)), pick(HOR)) for _ in range(26)]; B(metal(), True).add(tube(cur([(x+52, y+62, 3), (x+78, y+34, 24), (x+84, y+2, 16)]), 8, 12, .7), '#aab4bc'); B(metal(), True).add(tr(cyl(11, 9, 14), x+50, y+64), '#6a3a28')
+    seed(1306); x, y = O(5)   # rosal silvestre que se ha comido el paso
+    for k in range(11): a = k*TAU/11; P = [(x, y, 3), (*pol(x, y, a, 34), 20+RNG.uniform(-5, 8)), (*pol(x, y, a+RNG.uniform(-.5, .5), RNG.uniform(60, 84)), 3)]; B(leaf(), True).add(tube(cur(P), 2.8, 8, 1), '#56482c')
+    h0 = M.hf; M.hf = lambda a, b: np.clip(22-np.hypot(a-x, b-y)*.26, 1, 22); matas(NR.normal(x, 32, 420), NR.normal(y, 32, 420), 9, ['#2f6a34', '#3f8240', '#64a452', '#24502c'], None, 6, alto=.8); M.hf = h0
+    for k in range(17):
+        X, Y = pol(x, y, RNG.uniform(0, TAU), RNG.uniform(6, 62)); z = 26-math.hypot(X-x, Y-y)*.22; s = RNG.uniform(6, 9.5); c = RNG.choice(['#e8486a', '#f07a94', '#ffd0dc', '#c82a4c'])
+        for ring_, (m, rr, zz) in enumerate(((6, .75, 0), (5, .45, 2), (3, .2, 3.6))): [B(leaf(), True).add(tr((ball(1, 12)[0]*np.array([s*(.56-ring_*.1), s*(.48-ring_*.09), 2]), ball(1, 12)[1]), *pol(X, Y, q*TAU/m+ring_*.5, s*rr), z+zz, rot=q*TAU/m+ring_*.5), jit(c, .08)) for q in range(m)]
+    seed(1307); x, y = O(6)   # andamio caído: escalera, tablones, cubo de tiza y una flecha pintada en el suelo
+    slab(unary_union([irreg(LineString(p).buffer(4.6), -2.6, 1.6, i, 7, 1) for i, p in enumerate((((x-92, y+70), (x-30, y+64), (x+10, y+66)), ((x-16, y+44), (x-2, y+56), (x+12, y+67)), ((x+12, y+65), (x-4, y+80), (x-20, y+90))))]), .1, .5, '#d8d4c6', mat('tiza', .95, noise=.7, nscale=12, ao=0), .1)
+    def esc(): [B(wood(), True).add(tube([(-88, s*19, 6), (88, s*19, 9)], 4, 8), '#8a6238') for s in (-1, 1)]; [B(wood(), True).add(tube([(u, -21, 8), (u, 21, 8)], 3, 8), '#a87a4a') for u in range(-76, 85, 19) if u != 0]; [B(cloth(), True).add(tr(torus(5, 1.8, 14, 6), u, s*19, 8), '#d8c08a') for u in (-76, 76) for s in (-1, 1)]
+    grupo(esc, x, y-26, 0, -.24); [B(wood()).add(tr(cbox(96-k*20, 13, 5, 1.5), x+30-k*14, y+20+k*17, k*3, rot=.3-k*.5), pick(['#7a5a3a', '#94704a'])) for k in range(2)]; B(metal(), True).add(tr(lathe([(10, 0), (13, 20), (11.4, 20), (9, 3), (0, 3)], 24, False), x+72, y+60), '#8a949a'); B(cloth(), True).add(tr(ball(9, 12), x+72, y+60, 11), '#f2eee0')
+    seed(1308); x, y = O(7)   # rejilla de desagüe con luz verdosa que sube de abajo
+    B(horm()).add(prism(sbox(x-62, y-62, x+62, y+62).difference(sbox(x-46, y-46, x+46, y+46)), 0, 7, 3), '#8d938c'); slab(sbox(x-47, y-47, x+47, y+47), .1, .8, '#1f6a50', mat('hondo', .4, noise=.5, nscale=2, ao=0, emit=.9), .1); [B(metal(), True).add(tube([(x-47, y+u, 5), (x+47, y+u, 5)], 3, 8), '#5a4a40') for u in range(-39, 40, 13)]; [B(metal(), True).add(tube([(x+u, y-47, 4), (x+u, y+47, 4)], 2.2, 8), '#4a3c34') for u in (-24, 0, 24)]; [B(metal(), True).add(tr(cyl(4, 4, 8), x+a*54, y+b*54, 6), '#a07048') for a in (-1, 1) for b in (-1, 1)]; hiedra(x-74, y-70, x-40, y+30, 7, 120, 8); hiedra(x+20, y+46, x+74, y+74, 7, 90, 8)
+    shoot(out, 0, 0, 1040, 520, 1.4, 48, alpha=True)
+if __name__ == '__main__': correr('claro', [pradera, murallas, hoguera, poblado, huerta, corral, torre, arboleda, mover], {'piezas': piezas, 'losas': losas, 'restos': restos}, alpha=True)
