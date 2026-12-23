@@ -1360,9 +1360,9 @@ function drawPlayer(cx, cy) {
   drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
-    ctx.strokeStyle = P.dash ? (P.c.id === 'escopetera' ? '#fdba74' : P.c.color) : '#60a5fa'; ctx.lineWidth = 3;
-    ctx.globalAlpha = P.shield > 0 && P.shield < 1.5 && Math.floor(P.shield * 8) % 2 ? 0.3 : 0.9;
-    efCirc(ctx, x, y, P.r + 9); ctx.globalAlpha = 1;
+    if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
+    else efBurbuja(ctx, x, y, P.r + 14, '#60a5fa', P.shield < 1.5 ? 0.6 + 0.35 * Math.sin(P.shield * 25) : 0.95, game.t);
+    ctx.globalAlpha = 1;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
   if (c.id === 'pilota' && P.mechOn) {   // barra del blindaje sobre el mecha
