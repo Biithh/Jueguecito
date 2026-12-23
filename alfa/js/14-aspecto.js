@@ -1303,14 +1303,10 @@ function drawPlayer(cx, cy) {
   }
   ctx.fillStyle = 'rgba(0,0,0,.4)';
   ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
-  if (P.fury > 0) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 12); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 10); ctx.fill(); ctx.globalAlpha = 1; }
-  if (P.aura > 0 && c.id !== 'aura') { ctx.globalAlpha = 0.18 + 0.08 * Math.sin(game.t * 5); ctx.fillStyle = '#4ade80'; circle(x, y, P.r + 7); ctx.fill(); ctx.globalAlpha = 1; }
+  if (P.fury > 0) efPoder(ctx, x, y, P.r + 7, 'oro', Math.min(1, P.fury * 1.5), game.t);
+  if (P.aura > 0 && c.id !== 'aura') efAura(ctx, x, y, P.r + 13, '#4ade80', 0.75, game.t);
   if ((P.boost > 0 && c.id !== 'forjadora') || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
-    ctx.strokeStyle = P.boost > 0 ? 'rgba(250,204,21,.7)' : 'rgba(250,204,21,.3)'; ctx.lineWidth = 2;
-    for (let i = -1; i <= 1; i++) {
-      const bx = x - Math.cos(a) * 0 + Math.cos(a + Math.PI / 2) * i * 7;
-      ctx.beginPath(); ctx.moveTo(bx, y + Math.sin(a + Math.PI / 2) * i * 7); ctx.lineTo(bx - 26, y + Math.sin(a + Math.PI / 2) * i * 7); ctx.stroke();
-    }
+    efPrisa(ctx, P, x, y, P.boost > 0 ? 1 : 0.5);
   }
   let lit = 0, mouth = 0;
   if (P.breath) {
@@ -1321,15 +1317,12 @@ function drawPlayer(cx, cy) {
   const thrown = (c.kind === 'boomer' || c.id === 'tirano' || c.id === 'giro' || c.id === 'estrella') && bullets.some(b => b.boomer && b.o === P);
   if (P.transform > 0) {   // aura dorada de la transformación
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 14); ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    for (let i = 0; i < 14; i++) { const aa = i * TAU / 14, rr = i % 2 ? P.r + 10 : P.r + 22 + Math.sin(game.t * 20 + i) * 4; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr - 4); }
-    ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.restore(); efPoder(ctx, x, y, P.r + 12, 'oro', Math.min(1, P.transform * 2), game.t * 1.3);
   }
   if (P.jackpot > 0) {   // jackpot: brillo dorado y fichas girando
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.3 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 14); ctx.fill();
-    ctx.globalAlpha = 0.9; for (let k = 0; k < 5; k++) { const aa = game.t * 3 + k * TAU / 5; ctx.fillStyle = k % 2 ? '#fde047' : '#fef9c3'; ctx.beginPath(); ctx.ellipse(x + Math.cos(aa) * (P.r + 18), y + Math.sin(aa) * (P.r + 18), 5 * Math.abs(Math.cos(game.t * 5 + k)) + 1, 5, 0, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 0.6 + 0.2 * Math.sin(game.t * 10); { const s = P.r * 3.4; ctx.drawImage(cdSoft('255,196,60'), x - s, y - s, s * 2, s * 2); }
+    ctx.globalCompositeOperation = 'source-over'; for (let k = 0; k < 6; k++) { const aa = game.t * 2.6 + k * TAU / 6, d = P.r + 17 + 3 * Math.sin(game.t * 4 + k * 2); efMoneda(ctx, x + Math.cos(aa) * d, y + Math.sin(aa) * d, 7, game.t * 5 + k); }
     ctx.restore();
   }
   if (P.jump && c.id === 'verde') { hkJumpDraw(P, x, y, c, a); return; }   // Gran salto de la Bestia verde (69-verde.js)
@@ -1342,11 +1335,9 @@ function drawPlayer(cx, cy) {
   if (c.id === 'bola' && P.hball > 0) { drawWbBall(P, x, y); return; }   // Bola Demoledora rodando (75-bola.js)
   if (P.ball > 0) {   // Cazadora en esfera
     ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 14);
-    ctx.fillStyle = '#3b0764'; circle(0, 0, 9); ctx.fill(); ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#67e8f9'; ctx.fillRect(-9, -2, 18, 4); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(103,232,249,.35)'; circle(0, 0, 13); ctx.fill();
-    ctx.restore(); return;
+    ctx.restore(); efEsfera(ctx, x, y, 11, game.t * 14); return;
   }
-  if (P.star > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = `hsl(${(game.t * 600) % 360},90%,60%)`; circle(x, y, P.r + 12); ctx.fill(); ctx.restore(); }
+  if (P.star > 0) efIris(ctx, x, y, P.r + 15, Math.min(1, P.star * 2), game.t);
   if (P.mechDrop) {   // el mecha cayendo del cielo
     const f = 1 - P.mechDrop.t / P.mechDrop.total;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 14 + f * 16, 6 + f * 7, 0, 0, TAU); ctx.fill();
@@ -1369,9 +1360,9 @@ function drawPlayer(cx, cy) {
   drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
-    ctx.strokeStyle = P.dash ? (P.c.id === 'escopetera' ? '#fdba74' : P.c.color) : '#60a5fa'; ctx.lineWidth = 3;
-    ctx.globalAlpha = P.shield > 0 && P.shield < 1.5 && Math.floor(P.shield * 8) % 2 ? 0.3 : 0.9;
-    efCirc(ctx, x, y, P.r + 9); ctx.globalAlpha = 1;
+    if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
+    else efBurbuja(ctx, x, y, P.r + 14, '#60a5fa', P.shield < 1.5 ? 0.6 + 0.35 * Math.sin(P.shield * 25) : 0.95, game.t);
+    ctx.globalAlpha = 1;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
   if (c.id === 'pilota' && P.mechOn) {   // barra del blindaje sobre el mecha

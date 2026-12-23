@@ -54,8 +54,7 @@ function hqJackpotAura(Q, r, t) {
   ctx.save();
   for (let i = 0; i < 7; i++) {
     const ph = (t * 0.9 + i / 7) % 1, a = i * 2.4 + Math.floor(t * 0.9 + i / 7) * 1.7, d = r * (0.7 + ph * 1.5), s = r * (0.35 + ph * 0.6);
-    ctx.globalAlpha = 0.32 * Math.sin(ph * Math.PI); ctx.fillStyle = '#f1f5f9';
-    ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, s, 0, TAU); ctx.fill();
+    efBocanada(ctx, Math.cos(a) * d, Math.sin(a) * d, s * 1.5, ph, '#f1f5f9', 0.55, i);
   }
   ctx.restore();
 }

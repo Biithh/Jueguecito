@@ -406,7 +406,7 @@ function useUlt() {
     P.fury = Math.max(P.fury, 8); P.timeStop = 8;
     rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH), t: 0, life: 1, color: '#e879f9' });
   } else if (id === 'mercenario') {
-    heal(P.maxHp); P.fury = Math.max(P.fury, 6);
+    heal(P.maxHp); P.fury = Math.max(P.fury, 6); rfx({ k: 'recompone', x: P.x, y: P.y, q: P, life: 1.15, a: rand(0, TAU) });
   } else if (id === 'espadachin') {
     for (let k = -1; k <= 1; k++) later((k + 1) * 0.2, () => bulletOut(P.x, P.y, P.angle + k * 0.25, 650, 90 * P.wDmg, { life: 1.2, hitsLeft: 999, r: 30, color: '#fde047', knock: 20, style: 'starwave' }));
   } else if (id === 'velocista') {

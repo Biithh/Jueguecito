@@ -57,7 +57,7 @@ function drawGarrasGround(cx, cy) {
     const on = Q.berserkW > 0;
     if (on && !Q._gwB) { Q._gwB = game.t; gwFrenzyStart(Q); }
     if (!on && Q._gwB) { Q._gwB = 0; rkRing(Q.x, Q.y, 40, 10, 0.4, 4, GW_RED, 0); }
-    if (on) { const x = Q.x - cx, y = Q.y - cy, R = Q.r * (2.6 + 0.4 * Math.sin(game.t * 14)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr(GW_RED), x - R, y - R, R * 2, R * 2); g.restore(); }
+    if (on) efPoder(g, Q.x - cx, Q.y - cy, Q.r + 10, 'sangre', Math.min(1, Q.berserkW * 1.5), game.t);
     if (Q.hp < Q.maxHp && Math.random() < (on ? 0.35 : 0.08)) rfx({ k: 'gwheal', x: Q.x + rand(-Q.r, Q.r), y: Q.y + rand(-Q.r, Q.r), life: 0.5 });   // factor curativo
   }
 }

@@ -68,7 +68,10 @@ function drawGmBubbleBody(x, y, R, t, amp, al, sidX, sidY) {   // película de j
   const g = ctx;
   g.save(); g.globalAlpha = al; gmBubblePath(g, x, y, R, t, amp);
   const gr = g.createRadialGradient(x - R * 0.3, y - R * 0.35, R * 0.05, x, y, R * 1.02); gr.addColorStop(0, 'rgba(253,242,248,.16)'); gr.addColorStop(0.7, 'rgba(244,114,182,.06)'); gr.addColorStop(0.92, 'rgba(236,72,153,.22)'); gr.addColorStop(1, 'rgba(251,207,232,.55)');
-  g.fillStyle = gr; g.fill(); g.lineWidth = Math.max(2, R * 0.03); g.strokeStyle = 'rgba(251,207,232,.9)'; g.stroke();
+  g.fillStyle = gr; g.fill();
+  const peli = rkSpr('gmpelicula', 512, (q, N) => { q.translate(N / 2, N / 2); const C = q.createConicGradient(0.6, 0, 0), T = ['255,150,205', '255,214,170', '190,240,255', '214,180,255', '255,120,190', '255,230,240', '170,225,255', '255,150,205']; T.forEach((c, i) => C.addColorStop(i / 7, `rgb(${c})`)); q.fillStyle = C; q.beginPath(); q.arc(0, 0, N / 2, 0, TAU); q.fill(); q.globalCompositeOperation = 'destination-in'; const G = q.createRadialGradient(0, 0, N * 0.2, 0, 0, N / 2); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(0.62, 'rgba(0,0,0,.1)'); G.addColorStop(0.86, 'rgba(0,0,0,.34)'); G.addColorStop(0.955, 'rgba(0,0,0,.85)'); G.addColorStop(0.985, 'rgba(0,0,0,1)'); G.addColorStop(1, 'rgba(0,0,0,.0)'); q.fillStyle = G; q.fillRect(-N / 2, -N / 2, N, N); });   // película irisada: más densa hacia el canto, como una pompa de verdad
+  g.save(); g.clip(); g.translate(x, y); g.rotate(t * 0.35); g.globalAlpha = al * 0.8; g.drawImage(peli, -R * 1.01, -R * 1.01, R * 2.02, R * 2.02); g.globalCompositeOperation = 'lighter'; g.rotate(-t * 0.8); g.globalAlpha = al * 0.35; g.drawImage(peli, -R * 1.01, -R * 1.01, R * 2.02, R * 2.02); g.restore();
+  { const L = g.createLinearGradient(x - R * 0.7, y - R * 0.7, x + R * 0.7, y + R * 0.7); L.addColorStop(0, 'rgba(255,255,255,.95)'); L.addColorStop(0.45, 'rgba(255,190,225,.45)'); L.addColorStop(1, 'rgba(160,30,100,.6)'); g.strokeStyle = L; g.lineWidth = clamp(R * 0.012, 1.4, 2.6); g.stroke(); }   // canto fino, encendido por la luz y oscuro en la sombra
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';   // reflejos irisados que giran por el borde
   for (let i = 0; i < 3; i++) { const a0 = t * (0.7 + i * 0.25) * (i % 2 ? -1 : 1) + i * 2.1 + (sidX || 0); g.strokeStyle = `rgba(${GM_IRIS[i]},.55)`; g.lineWidth = Math.max(2, R * 0.025); g.beginPath(); g.arc(x, y, R * 0.965, a0, a0 + 0.9); g.stroke(); }
   const luna = (a0, a1, r1, gr0, al1) => {   // reflejo de ventana: media luna que sigue la curva de la esfera y se funde en las puntas
@@ -83,7 +86,7 @@ function drawGmBubbleBody(x, y, R, t, amp, al, sidX, sidY) {   // película de j
 }
 function drawGmDents(x0, y0, R, cx, cy, al) {   // la burbuja se aboya y brilla donde empuja a un mob
   const g = ctx; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  for (const e of enemies) { if (e.dead) continue; const dx = e.x - x0, dy = e.y - y0, d = Math.hypot(dx, dy); if (d > R + e.r + 8 || d < R - e.r - 8) continue; const a = Math.atan2(dy, dx), k = 1 - Math.abs(d - R - e.r * 0.5) / (e.r + 10), w = (e.r + 8) / R; g.globalAlpha = al * clamp(k, 0.2, 1); g.strokeStyle = 'rgba(253,242,248,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(x0 - cx, y0 - cy, R - 2, a - w, a + w); g.stroke(); g.drawImage(rkGlowSpr(GM_PINK), e.x - cx - Math.cos(a) * e.r - 16, e.y - cy - Math.sin(a) * e.r - 16, 32, 32); }
+  for (const e of enemies) { if (e.dead) continue; const dx = e.x - x0, dy = e.y - y0, d = Math.hypot(dx, dy); if (d > R + e.r + 8 || d < R - e.r - 8) continue; const a = Math.atan2(dy, dx), k = 1 - Math.abs(d - R - e.r * 0.5) / (e.r + 10), w = (e.r + 8) / R; g.globalAlpha = al * clamp(k, 0.2, 1); efArco(g, x0 - cx, y0 - cy, R + 2, 0.35, '#ff9ccf', al * clamp(k, 0.2, 1) * 0.9, a, w * 3); g.drawImage(rkGlowSpr(GM_PINK), e.x - cx - Math.cos(a) * e.r - 16, e.y - cy - Math.sin(a) * e.r - 16, 32, 32); }
   g.restore();
 }
 function gmPop(x, y, R, big) {

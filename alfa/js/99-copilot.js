@@ -128,6 +128,7 @@ function cpUlt() {
   if (P.cpAgent) cpClippyStart(6 + (P.cpClipLong || 0));
 }
 function cpPlaneDraw(g, x, y, a, sc, shadow) {   // avión visto desde arriba: alas en flecha, motores y la franja de colores
+  if (shadow ? efVehSombra(g, 0, x, y, 82 * sc, a, 0.34) : efVehiculo(g, 0, x, y, 82 * sc, a)) return;
   g.save(); g.translate(x, y); g.rotate(a); g.scale(sc, sc);
   const body = shadow ? 'rgba(0,0,0,.35)' : '#e5e7eb', wing = shadow ? 'rgba(0,0,0,.35)' : '#cbd5e1', line = shadow ? 'transparent' : '#475569';
   g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = line;
@@ -151,7 +152,7 @@ function cpAir(Q, cx, cy) {
   if (st.id !== ap.id) { st.id = ap.id; st.b = {}; rfx({ k: 'cpcall', x: Q.x, y: Q.y, o: Q, life: 1.8 }); healFxRing(Q); }
   for (let i = 0; i < ap.nb; i++) {   // bombas cayendo y su estallido (en todos los clientes)
     const p = cpBomb(ap, i), dt = ap.t - p.tt; if (dt < 0) continue;
-    if (dt < 0.35) { const q = dt / 0.35, s = 1.6 - q * 0.8; g.save(); g.translate(p.x - cx, p.y - cy - (1 - q) * 60); g.rotate(ap.a); g.scale(s, s); g.fillStyle = '#334155'; aiRR(g, -8, -4, 16, 8, 4); g.fill(); g.fillStyle = `rgb(${CP_T})`; g.fillRect(-9, -5, 3, 10); g.restore();
+    if (dt < 0.35) { const q = dt / 0.35, s = 1.6 - q * 0.8; g.save(); g.translate(p.x - cx, p.y - cy - (1 - q) * 60); g.rotate(ap.a); g.scale(s, s); if (!efVehiculo(g, 2, 0, 0, 24, 0)) { g.fillStyle = '#334155'; aiRR(g, -8, -4, 16, 8, 4); g.fill(); g.fillStyle = `rgb(${CP_T})`; g.fillRect(-9, -5, 3, 10); } g.restore();
       g.globalAlpha = 0.4 * q; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x - cx, p.y - cy, 10 * q, 6 * q, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
     else if (!st.b[i]) { st.b[i] = 1; rkGlow(p.x, p.y, 130, 0.3, CP_Y); rkRing(p.x, p.y, 10, 120, 0.4, 5, CP_T, 0); rkSparks(p.x, p.y, 8, 320, i % 2 ? CP_P : CP_B); kjCracks(p.x, p.y, 14, 70, 6, 2.5); kjDust(p.x, p.y, 50, 0.9, 0, 0); kfx({ k: 'crater', x: p.x, y: p.y, r: 34, life: 3 }); }
   }

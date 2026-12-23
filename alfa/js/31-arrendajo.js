@@ -30,6 +30,7 @@ function drawGolfCart(Q, cx, cy) {
   }
   // el carrito visto desde arriba: sombra, ruedas, carrocería blanca, asientos, techo verde claro
   g.save(); g.translate(x, y); g.rotate(a); g.scale(1.55, 1.55); g.globalAlpha = fadeOut;
+  { const tb = r ? 0.35 * Math.sin(game.t * 47) : 0; if (efVehSombra(g, 1, 2, 4, 36, 0, 0.4) && efVehiculo(g, 1, tb, tb * 0.6, 36, 0.012 * Math.sin(game.t * 31))) { g.restore(); g.globalAlpha = 1; return; } }
   g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-26, -15, 56, 34);
   g.fillStyle = '#111827'; for (const [wx, wy] of [[-16, -15], [16, -15], [-16, 15], [16, 15]]) { g.fillRect(wx - 6, wy - 3, 12, 6); }
   const rr = (x0, y0, w, h, ra) => { g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, ra); else g.rect(x0, y0, w, h); };
