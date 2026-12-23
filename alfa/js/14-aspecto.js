@@ -1688,15 +1688,15 @@ function drawSlash(s, cx, cy) {
     ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
     for (let k = 0; k < 6; k++) { const a = s.ang + k * TAU / 6 + f * 2 * s.flip, r0 = s.range * 0.35, r1 = s.range * (0.65 + f * 0.3); ctx.beginPath(); ctx.arc(x, y, (r0 + r1) / 2, a, a + 0.5); ctx.stroke(); }
     ctx.fillStyle = '#78350f'; for (let k = 0; k < 10; k++) { const a = k * 0.63 + s.ang, r = s.range * (0.5 + f * 0.5); circle(x + Math.cos(a) * r, y + Math.sin(a) * r, 3.5 * (1 - f) + 1); ctx.fill(); }
-  } else if (s.style === 'bite') {   // mordisco: dos filas de colmillos que se cierran
-    const close = Math.min(1, f * 3), gap = 14 * (1 - close) + 2, d = s.range * 0.75;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(s.ang); ctx.globalAlpha = 1 - f * 0.7;
-    for (const sg of [-1, 1]) {
-      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(d, 0, gap + 10, sg > 0 ? 0.3 : Math.PI + 0.3, sg > 0 ? Math.PI - 0.3 : TAU - 0.3); ctx.stroke();
-      for (let k = -2; k <= 2; k++) { const tx = d + k * 5; ctx.beginPath(); ctx.moveTo(tx - 2.5, sg * (gap + 6)); ctx.lineTo(tx, sg * gap); ctx.lineTo(tx + 2.5, sg * (gap + 6)); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    }
-    if (close >= 1) { ctx.globalAlpha = (1 - f) * 0.7; ctx.fillStyle = '#dc2626'; for (let k = 0; k < 4; k++) circle(d + rand(-8, 8), rand(-6, 6), 2); ctx.fill(); }
+  } else if (s.style === 'bite') {   // mordisco: dos quijadas que se abren y se cierran de golpe, con colmillos curvos que encajan entre sí
+    const z = clamp(s.range / 62, 0.85, 1.7), op = f < 0.22 ? f / 0.22 : Math.max(0, 1 - ((f - 0.22) / 0.2) ** 2), gap = (3 + 25 * op) * z, d = s.range * 0.66, al = f > 0.6 ? (1 - f) / 0.4 : 1, w = 27 * z;
+    ctx.save(); ctx.translate(x + Math.cos(s.ang) * d, y + Math.sin(s.ang) * d); ctx.rotate(s.ang); ctx.lineJoin = 'round';
+    for (const sg of [-1, 1]) { ctx.save(); ctx.scale(1, sg); ctx.globalAlpha = al;
+      const q = ctx.createLinearGradient(0, gap - 2, 0, gap + 15 * z); q.addColorStop(0, '#e0525c'); q.addColorStop(0.55, '#96202e'); q.addColorStop(1, 'rgba(60,8,16,0)'); ctx.fillStyle = q;
+      ctx.beginPath(); ctx.moveTo(-w, gap + 9 * z); ctx.quadraticCurveTo(-w * 0.5, gap + 1.5 * z, 0, gap + 2 * z); ctx.quadraticCurveTo(w * 0.9, gap + 1.5 * z, w * 1.25, gap + 6 * z); ctx.quadraticCurveTo(w * 1.3, gap + 14 * z, w * 0.6, gap + 14 * z); ctx.quadraticCurveTo(-w * 0.4, gap + 17 * z, -w, gap + 9 * z); ctx.fill();
+      for (let k = 0; k < 6; k++) { const u = k / 5, tx = (-0.7 + 1.78 * u) * w + sg * 1.6 * z, L = (k === 4 ? 17 : k === 2 ? 11.5 : 8.5) * z, b = (k === 4 ? 4 : 3) * z, ty = gap + 4.5 * z; ctx.fillStyle = '#fbf4e2'; ctx.strokeStyle = '#4a1019'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(tx - b, ty); ctx.quadraticCurveTo(tx - b * 0.7, ty - L * 0.5, tx - b * 0.9, ty - L); ctx.quadraticCurveTo(tx + b * 0.9, ty - L * 0.55, tx + b, ty); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(150,96,60,.3)'; ctx.fillRect(tx - b, ty - 2 * z, b * 2, 2 * z); }
+      ctx.restore(); }
+    if (f > 0.4) { const u = (f - 0.4) / 0.6; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - u) * 0.9; for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.3 + srnd(k, 4121) * 0.5, r0 = (9 + u * 26) * z, r1 = r0 + (13 * (1 - u) + 3) * z * (0.6 + srnd(k, 4122)); ctx.strokeStyle = k % 2 ? '#ffd9c8' : '#ff6b5e'; ctx.lineWidth = 2.4 * (1 - u) * z; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0 * 0.8); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.8); ctx.stroke(); } }
     ctx.restore();
   } else if (s.style === 'kick') {   // patada giratoria: una pierna con su pie que da la vuelta
     const ang = s.ang + f * TAU, L = s.range, k = 1 - f * 0.3;

@@ -186,10 +186,7 @@ aiReg('dm', {
       g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeText('¡POP!', 0, 0); g.fillStyle = '#ffffff'; g.fillText('¡POP!', 0, 0); g.restore();
     } else if (k === 'dmdartfx') { g.globalAlpha = 1 - f; g.save(); g.translate(x, y); g.rotate(o.a); dmDart(g, -10, 0, 1); g.restore(); }
     else if (k === 'dmspkfx') { g.globalAlpha = 1 - f; dmSpikeBall(g, x, y, 5, o.rot || 0, false); }
-    else if (k === 'dmx3') {
-      const sc = rkBack(Math.min(1, f * 5)); g.globalAlpha = f < 0.75 ? 1 : 1 - (f - 0.75) / 0.25; g.save(); g.translate(x, y - f * 10); g.scale(sc, sc);
-      g.fillStyle = '#facc15'; g.strokeStyle = '#78350f'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill(); g.stroke();
-      g.font = '900 13px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#78350f'; g.fillText('×3', 0, 1); g.restore();
+    else if (k === 'dmx3') {   // ya lo cuentan los tres dardos que le rondan (drawGestos)
     } else if (k === 'dmshine') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, rr = i % 2 ? 1 : 4; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
   },
 });
