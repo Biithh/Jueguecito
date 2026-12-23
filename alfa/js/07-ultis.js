@@ -411,7 +411,7 @@ function useUlt() {
     for (let k = -1; k <= 1; k++) later((k + 1) * 0.2, () => bulletOut(P.x, P.y, P.angle + k * 0.25, 650, 90 * P.wDmg, { life: 1.2, hitsLeft: 999, r: 30, color: '#fde047', knock: 20, style: 'starwave' }));
   } else if (id === 'velocista') {
     const h = P.hist[0] || { x: P.x, y: P.y, hp: P.hp };
-    ghosts.push({ line: true, x: P.x, y: P.y, x2: h.x, y2: h.y, t: 0, life: 0.6 });
+    ghosts.push({ line: true, o: P, x: P.x, y: P.y, x2: h.x, y2: h.y, t: 0, life: 0.6 });
     for (let k = 0; k < 8; k++) { const f = k / 8; ghosts.push({ x: P.x + (h.x - P.x) * f, y: P.y + (h.y - P.y) * f, a: P.angle, t: 0, life: 0.6 }); }
     P.x = h.x; P.y = h.y; P.hp = Math.max(P.hp, h.hp); P.hurtCd = 0.5;
   } else if (id === 'paladin') {

@@ -643,7 +643,7 @@ function abilityBody() {
     if (game.arena) keepInArena(P, game.arena);
     pushOutSolids(P);
     for (let k = 0; k < 5; k++) { const f = k / 5; ghosts.push({ x: x0 + (P.x - x0) * f, y: y0 + (P.y - y0) * f, a: P.angle, t: 0, life: 0.35 + f * 0.15 }); }
-    ghosts.push({ line: true, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.4 });
+    ghosts.push({ line: true, o: P, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.4 });
     P.hurtCd = Math.max(P.hurtCd, 0.2);
     if (P.blinkBomb) later(0.4, () => explosionAt(x0, y0, 60 * P.wDmg, 110, '#84cc16'));
     sfx('dash');
@@ -666,7 +666,7 @@ function abilityBody() {
   } else if (id === 'caos') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 420) / d, x0 = P.x, y0 = P.y;
     P.x = clamp(P.x + dx * k2, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy * k2, P.r, WORLD.h - P.r); pushOutSolids(P);
-    ghosts.push({ line: true, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.3 });
+    ghosts.push({ line: true, o: P, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.3 });
     rings.push({ x: x0, y: y0, r: 0, max: 70, t: 0, life: 0.35, color: '#fde047' }); rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.35, color: '#facc15' });
     P.chaosSlow = 2 + (P.chaosLong || 0); P.hurtCd = Math.max(P.hurtCd, 0.4);
     addText(P.x, P.y - 44, '¡Control del caos!', '#fde047', 16, true, 0.8); sfx('magic');

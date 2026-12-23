@@ -1290,7 +1290,7 @@ function chainsaw() {
   if (!best) { addText(P.x, P.y - 40, 'Nadie a tiro', '#94a3b8', 13, true, 0.7); P.abCd = 0.5; return; }
   const dx = best.x - P.x, dy = best.y - P.y, d = Math.hypot(dx, dy) || 1, x0 = P.x, y0 = P.y;
   P.x = clamp(best.x - dx / d * (best.r + P.r + 4), P.r, WORLD.w - P.r); P.y = clamp(best.y - dy / d * (best.r + P.r + 4), P.r, WORLD.h - P.r);
-  ghosts.push({ line: true, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.35 });
+  ghosts.push({ line: true, o: P, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.35 });
   if (best.type === 'jefe') damageEnemy(best, 450 * P.wDmg); else killEnemy(best);
   for (let k = 0; k < 24; k++) { const a = Math.random() * TAU, sp = rand(80, 320); particles.push({ x: best.x, y: best.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.6, color: k % 3 ? '#b91c1c' : '#fbbf24', size: rand(3, 7) }); }
   addText(best.x, best.y - 30, '¡RAAAH!', '#ef4444', 20, true, 0.8);
