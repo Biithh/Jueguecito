@@ -243,11 +243,11 @@ function drawLobbyGuide() {
   guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.92) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
   ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false); ctx.restore();
   if (tuto) {
-    const C = TUTO[tuto.i], w = Math.min(VW - 40, 620), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
+    const C = TUTO[tuto.i], tx = MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t; ctx.font = 'bold 17px Segoe UI, sans-serif'; const wt = ctx.measureText(tx).width, w = Math.min(VW - 40, Math.max(620, wt + 48)), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`TUTORIAL · paso ${tuto.i + 1} de ${TUTO.length}`, x + 16, y + 22);
     ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('T: saltar tutorial', x + w - 16, y + 22);
-    ctx.textAlign = 'center'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t, VW / 2, y + 47);
+    ctx.textAlign = 'center'; ctx.font = `bold ${Math.min(17, 17 * (w - 28) / wt).toFixed(1)}px Segoe UI, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText(tx, VW / 2, y + 47);
     if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, '➤ AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(185, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
   }
   ctx.textAlign = 'left';
@@ -255,7 +255,7 @@ function drawLobbyGuide() {
 function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y su placa
   const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col) => cdLabel(L[k].x - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
   const mapName = guest ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name, full = me && me.ult >= 1, nAch = achCount();
-  ctx.save(); ctx.translate(-cx, -cy);
+  ctx.save(); ctx.translate(-cx, -cy); cdGuia(ctx, game.t);
   cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y);
   cdGacha(L.gacha.x, L.gacha.y, lbNear('gacha')); cdTele(A && (A.phase === 'wait' || A.phase === 'tp'), doorFrac()); cdPedestal(L.ult.x, L.ult.y, full); cdBanco(L.perks.x, L.perks.y);
   ctx.restore(); ctx.globalAlpha = 1;

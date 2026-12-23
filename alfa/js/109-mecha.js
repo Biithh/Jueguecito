@@ -127,6 +127,12 @@ function mz74Ult() {
   });
   game.flash = Math.max(game.flash, 0.15);
 }
+function mzArco(g, at, L, seg, w, al, [x0, y0, x1, y1], s) {   // haz arcoíris continuo: los colores se funden y corren hacia delante, con halo, cuerpo y alma blanca
+  if (!(L > 2)) return; const R = [[255, 70, 84], [255, 158, 44], [255, 232, 74], [84, 240, 128], [70, 178, 255], [172, 104, 255]], N = Math.min(40, Math.max(4, Math.ceil(L / 26))), q = g.createLinearGradient(x0, y0, x1, y1);
+  for (let i = 0; i <= N; i++) { const v = (((i / N * L / 34 - game.t * 9 + s) % 6) + 6) % 6, a = R[Math.floor(v)], b = R[(Math.floor(v) + 1) % 6], k = v % 1; q.addColorStop(i / N, `rgb(${a.map((c, n) => Math.round(c + (b[n] - c) * k)).join(',')})`); }
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); for (let d = 0; ; d = Math.min(L, d + seg)) { const [x, y] = at(d); d ? g.lineTo(x, y) : g.moveTo(x, y); if (d >= L) break; } g.strokeStyle = q;
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.16; g.lineWidth = w * 2.3; g.stroke(); g.globalAlpha = al * 0.32; g.lineWidth = w * 1.5; g.stroke(); g.globalAlpha = al * 0.95; g.lineWidth = w * 0.8; g.stroke(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, w * 0.2); g.stroke(); g.restore();
+}
 function mzBeam74(Q, b, cx, cy, w, fade) {   // láser naranja del pecho + dos haces arcoíris de los ojos que se cruzan al final
   const g = ctx, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = b.len || 0, t = game.t;
   const ox = Q.x - cx + ux * Q.r * 0.3, oy = Q.y - cy + uy * Q.r * 0.3, ex = ox + ux * L, ey = oy + uy * L;
@@ -139,11 +145,7 @@ function mzBeam74(Q, b, cx, cy, w, fade) {   // láser naranja del pecho + dos h
   for (const s of [-1, 1]) {
     const sx = Q.x - cx + ux * Q.r * 0.75 + px * s * Q.r * 0.3, sy = Q.y - cy + uy * Q.r * 0.75 + py * s * Q.r * 0.3, seg = 18, n = Math.max(1, Math.ceil(L / seg));
     const at = d => { const off = (1 - Math.min(1, d / 120)) * s * Q.r * 0.3 + Math.sin(d * 0.03 - t * 14) * w * 0.75 * s * Math.min(1, d / 120); return [ox + ux * d + px * off, oy + uy * d + py * off]; };
-    for (let i = 0; i < n; i++) {   // se trenzan alrededor del láser del pecho
-      const [x0, y0] = at(i * seg), [x1, y1] = at(Math.min(L, (i + 1) * seg)), col = MZ_RAINBOW[((i - Math.floor(t * 22)) % 6 + 6) % 6];
-      g.globalCompositeOperation = 'lighter'; g.strokeStyle = col; g.globalAlpha = fade * 0.3; g.lineWidth = w * 0.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade; g.lineWidth = w * 0.16; g.stroke();
-    }
+    mzArco(g, at, L, seg, w * 0.44, fade, [ox, oy, ex, ey], s);   // se trenzan alrededor del láser del pecho
     g.globalCompositeOperation = 'lighter';
     g.globalAlpha = fade; g.drawImage(rkGlowSpr(MZ_AMB), sx - 12, sy - 12, 24, 24);
   }
@@ -346,7 +348,7 @@ aiReg('mz', {
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       for (const s of [-1, 1]) {
         const sx = x + px * s * 6, sy = y + py * s * 6, n = Math.max(1, Math.ceil(L / 20));
-        for (let i = 0; i < n; i++) { const f0 = i / n, f1 = (i + 1) / n; g.strokeStyle = MZ_RAINBOW[((i - Math.floor(game.t * 24)) % 6 + 6) % 6]; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.45; g.lineWidth = w * 2.2; g.beginPath(); g.moveTo(sx + ux * L * f0, sy + uy * L * f0); g.lineTo(sx + ux * L * f1, sy + uy * L * f1); g.stroke(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1 - f; g.lineWidth = w * 0.55; g.stroke(); }
+        mzArco(g, d => { const q = Math.sin(d * 0.05 - game.t * 30 + s) * 1.6; return [sx + ux * d + px * q, sy + uy * d + py * q]; }, L, 20, w * 1.1, 1 - f, [sx, sy, sx + ux * L, sy + uy * L], s);
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(MZ_W), sx + ux * L - 22, sy + uy * L - 22, 44, 44);
         g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_AMB), sx - 12, sy - 12, 24, 24);
       }

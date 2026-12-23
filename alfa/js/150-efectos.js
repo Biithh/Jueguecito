@@ -40,13 +40,13 @@ function efRings(g, cx, cy) {
 }
 function efTerroso(c) { if (typeof c !== 'string' || c[0] !== '#' || c.length < 7) return false; const [r, v, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r < 185 && r >= v && v >= b && r - b > 8 && r - b < 90; }   // marrones y piedras: levantan tierra
 function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que su onda y se apagan en humo
-  for (let i = efB.length - 1; i >= 0; i--) { const E = efB[i], cal = efCalido(E.col), L = (cal ? 0.78 : 0.56) + Math.min(0.3, E.R / 900), u = (game.t - E.t0) / L; if (u >= 1 || u < 0) { efB.splice(i, 1); continue; } const x = E.x - cx, y = E.y - cy, s = E.R * 1.28; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue;
+  for (let i = efB.length - 1; i >= 0; i--) { const E = efB[i], cal = efCalido(E.col), L = (cal ? 0.78 : 0.56) + Math.min(0.3, E.R / 900), u = (game.t - E.t0) / L; if (u >= 1 || u < 0) { efB.splice(i, 1); continue; } const x = E.x - cx, y = E.y - cy, s = E.R * (cal || E.R > 90 ? 1.28 : 1.02); if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue;
     if (!cal && efTerroso(E.col)) {   // reventón de tierra: polvo que se hincha hacia fuera y cascotes, no una bola de energía
       const N = OPT.fx === 'bajo' ? 6 : 13; for (let k = 0; k < N; k++) { const a = k * 2.39996 + E.k * 6, q = 0.35 + 0.65 * srnd(k, 4111), v = clamp(u * 1.15 - 0.12 * (1 - q), 0, 1); if (v <= 0) continue; const d = E.R * (0.12 + 0.72 * q * (1 - Math.pow(1 - v, 3))); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d - 10 * v, E.R * (0.2 + 0.26 * v), v, k % 3 ? null : E.col, 0.6 * Math.min(1, v * 9) * (1 - v * v), k * 1.3 + E.k * 4); }
       g.globalAlpha = 1; continue;
     }
     const im = cal ? artGet('fx-fuego') : efHoja('fx-energia', efTono(E.col), 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
-    const pon = (I, N, k, al, oy = 0) => { if (k > 15 || al <= 0) return; g.globalAlpha = al; g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); };
+    const pon = (I, N, k, al, oy = 0) => { if (k > 15 || al <= 0) return; g.globalAlpha = al * (E.R > 190 && u > 0.55 ? 1 - (u - 0.55) * 1.7 : 1); g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); };
     pon(im, n, a, 1); pon(im, n, a + 1, m);   // funde un fotograma con el siguiente
     if (!cal) { const w = artGet('fx-energia'); if (w) { const N = w.naturalWidth / 4; g.globalCompositeOperation = 'lighter'; pon(w, N, a, efTono(E.col) === E.col ? 0.75 : 0.5, N * 4); } }
     g.restore(); }
@@ -541,6 +541,7 @@ function drawGestos(cx, cy) {   // gesto al cambiar de arma: dos tajos cruzados,
     else if (o.g === 'pistolas') for (const s of [1, -1]) { const px = x + Math.cos(a) * 22 - Math.sin(a) * s * 13, py = y + Math.sin(a) * 22 + Math.cos(a) * s * 13; efTajo(g, px, py, 21, a + s * u * 13, 4.6, s, 0.1 + u * 0.8, '#d7dee9', al * 0.8); if (u > 0.55) efBoca(g, px + Math.cos(a) * 8, py + Math.sin(a) * 8, a + s * 0.12, '253,186,60', (u - 0.55) / 0.45, 46); }
     else for (let i = -1; i < 2; i++) { const p = Math.min(1, u * 2.6), e = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2, b = a + i * 0.42 * e, d = 20 + 30 * e + (u > 0.72 ? (u - 0.72) * 260 : 0); efArma(g, 'dardo', x + Math.cos(b) * d, y + Math.sin(b) * d, 34, b); }
     g.globalAlpha = 1; }
+  for (const Q of players) if (!Q.dead && Q.c && Q.c.id === 'mono' && Q.tripleT > 0) { const x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.tripleT * 2); if (!cdSee(Q.x, Q.y, 80)) continue; for (let i = 0; i < 3; i++) { const a = game.t * 3.4 + i * TAU / 3, d = 38 + 3 * Math.sin(game.t * 6 + i * 2); g.globalAlpha = 0.95 * k; efArma(g, 'dardo', x + Math.cos(a) * d, y + Math.sin(a) * d * 0.94, 25, a + 1.75); } g.globalAlpha = 1; }   // con el triple dardo puesto, los tres de repuesto le rondan
 }
 function drawPresas(cx, cy) {   // enemigo arponeado: la cadena lo trae a tirones y luego le queda enrollada mientras está aturdido
   const g = ctx; for (const o of RFX) if (o.k === 'presa') { const Q = o.q, e = o.e, u = Math.min(1, o.t / 0.26), v = 1 - (1 - u) ** 2, tx = o.x + (e.x - o.x) * v, ty = o.y + (e.y - o.y) * v; if (u < 1) efCadena(g, Q.x - cx, Q.y - cy, tx - cx, ty - cy, 9, game.t, 0.3 + 0.6 * u, 1);
