@@ -430,7 +430,7 @@ function glUltGround(m, x, y) {   // en el suelo: zona marcada, símbolo y sombr
     const T = m.t, p = Math.min(1, T / 0.35), z = glUltZ(T), R = m.r;
     g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.12 + 0.18 * (T / 0.9); g.drawImage(rkGlowSpr(GL_G), x - R, y - R, R * 2, R * 2);
-    g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2.5; g.globalAlpha = 0.85; g.setLineDash([18, 10]); g.lineDashOffset = -T * 80; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * p); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2.5; g.globalAlpha = 0.95 * p; efAlcance(g, x, y, R * rkOut(p), 2); g.beginPath(); g.arc(x, y, R * rkOut(p), 0, TAU);
     g.lineWidth = 8; g.globalAlpha = 0.25; g.strokeStyle = `rgb(${GL_G})`; g.stroke();
     g.globalCompositeOperation = 'source-over';
     glSymbol(g, x, y, 60 * rkOut(p), 0.25 + 0.25 * (T / 0.9));
