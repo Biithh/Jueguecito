@@ -18,7 +18,12 @@ function foeDraw(e, x, y, ang) {
   const k = foKey(e); if (!FO[k]) return false; const fast = k === 'murcielago' ? 1.6 : k === 'arana' || k === 'raptor' || k === 'corredor' ? 1.3 : k === 'tanque' || k === 'golem' ? 0.7 : 1;
   const still = e.stun > 0 || e.frozen > 0, f = still ? 0 : ((Math.floor(((e.wob || 0) * fast / TAU + (e.x0s || 0)) * FO_N) % FO_N) + FO_N) % FO_N, atk = !still && (e.shootT < 0.4 || e.cast > 0 || e.beat > 0 || (k === 'mortero' && e.sT < 0.6)) ? 1 : 0;
   const c = foSprite(k, e.r, f, atk, e.flash > 0), w = c.width / 2 * e.r / Math.max(6, Math.round(e.r)) * (e.r < 20 ? 1.18 : 1.06);   // los pequeños se ven algo mayores que su cuerpo real, como los personajes
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (e.flash > 0) ctx.scale(1.08, 0.94); ctx.drawImage(c, -w / 2, -w / 2, w, w); ctx.restore(); return true;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (e.flash > 0) ctx.scale(1.08, 0.94);
+  if (curBiome === 'cementerio' && game.mode !== 'base') {   // noche morada: claro de luna alrededor y un punto más de luz en el cuerpo, para que no se pierdan en lo oscuro
+    const al = ctx.globalAlpha, q = w * 0.62; ctx.globalAlpha = al * 0.62; ctx.drawImage(cdSoft('176,196,255'), -q, -q, q * 2, q * 2); ctx.globalAlpha = al; ctx.drawImage(c, -w / 2, -w / 2, w, w);
+    if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * 0.42; ctx.drawImage(c, -w / 2, -w / 2, w, w); } ctx.restore(); return true;
+  }
+  ctx.drawImage(c, -w / 2, -w / 2, w, w); ctx.restore(); return true;
 }
 // ---------------------------------------------------------------- piezas (unidades de radio)
 const foE = (g, x, y, a, b, rot, fill, st, lw) => { g.beginPath(); g.ellipse(x, y, a, b, rot || 0, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (st) { g.strokeStyle = st; g.lineWidth = lw || 0.1; g.stroke(); } };

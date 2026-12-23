@@ -39,10 +39,15 @@ def teleport():
     cil(0, 0, 0, 58, 10, '#4a4440', b=3, n=48); ringstones(0, 0, 40, 56, 12, 9, 5, ['#6a6258', '#5a524a'], 0, 2, 1.4, m=acero()); B(gold(), True).add(tr(torus(38, 3, 50, 9), 0, 0, 13), '#ffb02a'); cil(0, 0, 9, 35, 3, '#2a2420', gloss(), n=48); [T([(math.cos(t+q)*r, math.sin(t+q)*r, 13) for q, r in ((0, 32), (.5, 26), (1.0, 17), (1.6, 6))], 2.4, '#ffc84a', glow(3), 1, 7) for t in np.arange(4)*TAU/4]; [E(math.cos(t)*48, math.sin(t)*48, 15, 3, 3, 2.4, '#ffd86a', glow(3), n=10) for t in np.arange(6)*TAU/6]
 def robot():
     caja(-6, 0, 10, 46, 62, 30, '#7a8a9e', gloss(), 8); E(-2, 0, 44, 21, 21, 18, '#a8b8ca', gloss()); caja(14, 0, 42, 10, 24, 9, '#1a2230', gloss(), 2); caja(17, 0, 45, 6, 16, 4, '#ff3a2a', glow(4), 1); [(tubx(4, 52, s*34, 26, 7, '#5a687a'), E(54, s*34, 26, 9, 9, 9, '#7ae0ff', glow(2.6)), E(0, s*32, 34, 13, 12, 11, '#c8d4e2', gloss())) for s in (-1, 1)]; [caja(-30, s*13, 14, 12, 14, 22, '#4a5668', b=2) for s in (-1, 1)]
-def bloque(i):   # cubo hecho de dados: la cara de arriba en relieve
-    C = [['#6fc040', '#5aa632', '#84d450', '#4c8f2a'], ['#a4abb6', '#8c94a0', '#b8bec8', '#7a828e'], ['#eef0f4', '#d4d8e0', '#ffffff', '#c0c6d0'], ['#2c2468', '#3c2f8a', '#1e1848', '#5a34b0'], ['#4a4a54', '#383842', '#5c5c68', '#2a2a32']][i]; m = [pelo_(), roca(), acero(), cris_(), roca()][i]; seed(60+i); caja(0, 0, 0, 104, 104, 84, ['#7a5230', C[1], C[1], C[1], C[1]][i], soil() if i == 0 else m, 2)
+def bloque(i): grupo(lambda: bloque_(i), 0, 0, 0, 0, .86)
+def bloque_(i):   # cubo hecho de dados: la cara de arriba en relieve
+    C = [['#5f9a3e', '#4d8433', '#74ae4c', '#3f702b'], ['#a4abb6', '#8c94a0', '#b8bec8', '#7a828e'], ['#eef0f4', '#d4d8e0', '#ffffff', '#c0c6d0'], ['#2c2468', '#3c2f8a', '#1e1848', '#5a34b0'], ['#4a4a54', '#383842', '#5c5c68', '#2a2a32']][i]; m = [pelo_(), roca(), acero(), cris_(), roca()][i]; seed(60+i); caja(0, 0, 0, 104, 104, 84, ['#7a5230', C[1], C[1], C[1], C[1]][i], soil() if i == 0 else m, 2)
     for x in range(8):
         for y in range(8): B(m).add(tr(cbox(12.6, 12.6, 14+RNG.choice([0, 2, 4, 6]), 1), -45.5+x*13, -45.5+y*13, 78), jit(RNG.choice(C), .05))
+    D_ = [['#7a5232', '#64422a', '#8c6340'], C[:3], C[1:], C[:3], C[1:]][i]
+    for h_, r_ in ((52, 57.5), (39, 60), (26, 62), (13, 63.5), (0, 64.5)):   # flancos escalonados: por el pie asoma la cara de los lados y se nota que es un cubo
+        for q in range(8):
+            for s in (-1, 1): u = -45.5+q*13*1.0; c1, c2 = jit(RNG.choice(D_), .06), jit(RNG.choice(D_), .06); B(m).add(tr(cbox(14.7, 9, 12.6, 1), u*1.12, s*(r_-4), h_), c1); B(m).add(tr(cbox(9, 14.7, 12.6, 1), s*(r_-4), u*1.12, h_), c2)
     if i == 3: [caja(-45.5+RNG.randrange(8)*13, -45.5+RNG.randrange(8)*13, 92, 8, 8, 5, '#b86aff', glow(2.4), 1) for _ in range(5)]
 def cris_(): return mat('obsid', .12, noise=.1, nscale=3, coat=1, ao=.4)
 def artefacto(): caja(0, 0, 0, 96, 96, 20, '#e07a50', gloss(), 9); caja(0, 0, 18, 82, 82, 6, '#fff6ea', gloss(), 6); [T([(0, 0, 26), (math.cos(t)*14, math.sin(t)*14, 27), (math.cos(t)*30, math.sin(t)*30, 26)], 5, '#e07a50', gloss(), 3, 10) for t in np.arange(8)*TAU/8]
