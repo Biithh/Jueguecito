@@ -19,7 +19,7 @@ const TA = (() => {
   }
   const pega = (k, o) => { o = o || {}; return () => { if (P.nuK && !o.libre) return false; const s = o.t || .27; if (!ritmo(s, o.r && o.r())) return false; const n = o.k ? o.k() : 1, R = alcance(P.c.reach) * (o.R ? o.R() : 1); zona(k, P.x, P.y, R, s, { sigue: 1, v: P.swing, n: o.n ? o.n() : 1 }); const h = golpea(R, o.arco || 2, P.c.dmg * n, typeof o.fx === 'function' ? o.fx() : o.fx || { kb: 14 }); sfx(P.c.sound); if (o.al) o.al(h, R); return true; }; };
   function puño(k, c, o) {
-    o = o || {}; V[k] = { a(z, t, f) { const g = ctx, s = z.v < 0 ? -1 : 1, R = z.r, u = sal(f * 2.7), q = 1 - sua((f - .42) / .58), m = (o.m || 1) * (z.n || 1); g.rotate(z.a); for (const [w, col, b] of [[30, c[0], N], [19, c[1]], [7, c[2] || '#fff']]) cinta([14, 13 * s, R * .5, 9 * s, R * .84 * u, 0], v => w * m * v * q + .6, col, b, 2); lugar(R * .84, 0, 0, 1, () => { luz(0, 0, 48 * m, tono(o.luz || c[1]), .75 * q); if (o.x) o.x(z, t, f, q, m); else clava(0, 0, 40 * m, f * 1.15, c[2] || '#fff', z.seed); }); } };
+    o = o || {}; V[k] = { a(z, t, f) { const m = (o.m || 1) * (z.n || 1); Variantes.puñetazo(z, t, f, c, m, q => { luz(0, 0, 44 * m, tono(o.luz || c[1]), .6 * q); if (o.x) o.x(z, t, f, q, m); }); } };
   }
   // ------------------------------------------------------------------ embestida
   const FX = new WeakMap();

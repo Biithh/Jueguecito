@@ -47,7 +47,7 @@
   try{
    g.lineCap=g.lineJoin='round';
    const paso=o.mueve&&!o.retrato?sin(8*t):0,l=o.lado===-1?-1:1;
-   const p={t,l,paso,h:clamp(o.golpe),a:clamp(o.ab),c:clamp(o.c),u:clamp(o.ulti),q:clamp(o.carga),
+   const p={t,l,paso,h:clamp(o.golpe)*(o.largo||1),a:clamp(o.ab),c:clamp(o.c),u:clamp(o.ulti),q:clamp(o.carga),
     ref:o.forma==='alternativa',libre:o.sinArma,forma:o.forma};
    g.translate(.66*paso,o.retrato?0:.46*sin(3*t)+.85*paso*paso);
    g.rotate(.056*paso-.087*l*p.h);

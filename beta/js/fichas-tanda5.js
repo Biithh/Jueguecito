@@ -47,7 +47,7 @@
   try{
    g.lineCap=g.lineJoin='round';
    const paso=o.mueve&&!o.retrato?sin(8*t):0,l=o.lado===-1?-1:o.lado===1?1:ladoBase;
-   const p={t,l,paso,h:clamp(o.golpe),a:clamp(o.ab),c:clamp(o.c),u:clamp(o.ulti),q:clamp(o.carga),
+   const p={t,l,paso,h:clamp(o.golpe)*(o.largo||1),a:clamp(o.ab),c:clamp(o.c),u:clamp(o.ulti),q:clamp(o.carga),
     ref:o.forma==='alternativa',libre:o.sinArma,forma:o.forma};
    g.translate(.66*paso,o.retrato?0:.46*sin(3*t)+.85*paso*paso);
    g.rotate(.056*paso-.087*l*p.h);
@@ -213,20 +213,28 @@
       y=alto?-23+3*fase+46*p.a+16*p.u:23+22*h+2*fase+10*p.c,
       cx=alto?45:50,cy=alto?-46:-10;
   if(p.ref){x*=.81;y*=.76;cx*=.7;cy*=.67}
-  let px=8,py=-8,a=0;
-  for(let j=1;j<=13;j++){
-   let f=j/13,r=1-f,bx=alto?17:47,by=alto?-45:25,
-    nx=8*r*r*r+3*bx*r*r*f+3*cx*r*f*f+x*f*f*f,
-    ny=-8*r*r*r+3*(alto?by:-18)*r*r*f+3*(alto?cy:by)*r*f*f+y*f*f*f;
+  let px=8,py=-8,a=0,m=octo.tent&&octo.tent[(alto?2:0)+(s>0?0:1)],k=m?m.k:0,c1x=alto?17:47,c1y=alto?-45:-18,c2x=cx,c2y=alto?cy:25;
+  const v=(d,h)=>d+(h-d)*k;
+  if(k>0){x=v(x,s*m.x);y=v(y,m.y);c1x=v(c1x,m.cx!==undefined?s*m.cx:24);c1y=v(c1y,m.cy??(alto?-26:-14));c2x=v(c2x,s*m.x*.74+15);c2y=v(c2y,m.y*.74)}
+  const n=Math.max(13,Math.min(34,Math.round(Math.hypot(x,y)/5.4)));
+  g.save();if(octo.tg)g.rotate(s*octo.tg);
+  for(let j=1;j<=n;j++){
+   let f=j/n,r=1-f,
+    nx=8*r*r*r+3*c1x*r*r*f+3*c2x*r*f*f+x*f*f*f,
+    ny=-8*r*r*r+3*c1y*r*r*f+3*c2y*r*f*f+y*f*f*f;
    a=Math.atan2(px-nx,ny-py);
    bar(px,py,nx,ny,6.2,'#686981');
    line(px-.95,py-1,nx-.95,ny-1,'#c7c9e0',3.65);
    at(nx,ny,1,a,()=>{raya(0,0,6.7,'#38384e',1.57);raya(-1,-1,2.6,W,.85)});
    px=nx;py=ny
   }
-  at(x,y,.95,alto?.82-.65*p.a:.28+.25*h,()=>pinza(alto?.65+p.c*.32:1-h*.9))
+  const giro=alto?.82-.65*p.a:.28+.25*h;
+  at(x,y,.95+.2*k,giro+Math.atan2(Math.sin(a-giro),Math.cos(a-giro))*Math.min(1,k*1.6),()=>pinza(v(alto?.65+p.c*.32:1-h*.9,m?m.ab??.1:0)));
+  g.restore()
  }
- F.octopus=ficha(p=>{
+ F.octopus=(ctx,t,o={})=>{octo=o;octopus(ctx,t,o)};
+ let octo={};
+ const octopus=ficha(p=>{
   const guantes=['#f5c13a','#ac631b','#fff5a2'];
   pair(s=>tentaculo(p,s,1));
   capa(p,25,22,'#89502f','#492827','#d38b4e');oval(0,2,20,20,'#4ba74b');

@@ -95,7 +95,7 @@ const Bocas=(()=>{
    return {x:p.x,y:id==='buzz'?10:id==='hanzo'?8:9,a:id==='hanzo'?1.16:0}
  }
  function scale(q){
-   return q.c.r/16*VIS_SCALE*Escena.size(q.c,q)*(q.moving?1+.035*sin(game.t*14):1+.018*sin(game.t*2.6))
+   return q.c.r/16*VIS_SCALE*Estilo.esc(q.c)*Escena.size(q.c,q)*(q.moving?1+.035*sin(game.t*14):1+.018*sin(game.t*2.6))
  }
  function local(q,p,side){
    return {x:p.x*side,y:p.y+(q.moving?.5*sin(game.t*12):0)}

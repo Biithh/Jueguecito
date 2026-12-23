@@ -11,7 +11,7 @@
 
   // ============================================================== HOMELANDER
   const HO = ['#7a0410', '#ff2a2a', '#fff1e0'], sangre = (n, s, t, life, sp, a, ab) => vuelan(n, s, t, life, sp, (i, x, y, u) => { ctx.globalAlpha = 1 - u * u; elip(x, y, 7 * (1 - u) + 1.4, 4.6 * (1 - u) + 1, i % 3 ? '#b3101e' : '#7a0812', N, .8, i); }, a, ab);
-  puño('hopuno', ['#1c2f7a', '#e8c25a', '#fff8e0'], { m: 1.05, luz: '#e8c25a', x(z, t, f, q, m) { clava(0, 0, 42, f * 1.1, '#fff', z.seed); sangre(8, z.seed, t, z.life, 330, 0, .9); } });
+  puño('hopuno', ['#1c2f7a', '#e8c25a', '#fff8e0'], { m: 1.05, luz: '#e8c25a', x(z, t, f, q, m) { sangre(8, z.seed, t, z.life, 330, 0, .9); } });
   V.homancha = { s(z, t, f) { ctx.globalAlpha = .75 * sat((1 - f) * 3); for (let i = 0; i < 6; i++) { const a = z.a + (sd(z.seed + i) - .5) * 1.3, d = 34 * sd(z.seed + i * 3); elip(cos(a) * d, sin(a) * d, 12 - i * 1.5, 7 - i, '#5e0a14', null, 0, a); } } };
   const ojos = (L, k, t, w) => { for (const s of [-1, 1]) { const p = [4, 5.4 * s, L * .3, 4.6 * s, L, 1.6 * s]; cinta(p, u => w * 1.7 * k, HO[0], N, 1.8); cinta(p, u => w * k * (1 + .12 * sin(u * 40 - t * 60)), HO[1]); cinta(p, u => w * .38 * k, HO[2]); } };
   TA.rayo('holaser', 21, 1, (z, t, q) => { luz(4, 0, 50, '255,50,40', .9 * q); ojos(z.len, q, t, 8); luz(z.len, 0, 74, '255,80,40', .9 * q); lugar(z.len, 0, 0, 1, () => { estrella(24 + 6 * sin(t * 50), 9, 7, '#ffb060', N, 1.6, t * 9); estrella(12, 5, 7, '#fff', null, 0, -t * 9); chispas(6, floor(t * 12), (t * 12 % 1) * .16, .18, 420, '#ffb060', PI, 1.2); }); }, HO, 17, { L: 640, fx: { burn: 7, kb: 10 }, t: 2 });
@@ -41,7 +41,7 @@
 
   // ============================================================== DARKSEID
   const DK = ['#5a0610', '#ff3a1e', '#ffe0b0'];
-  puño('dkpuno', ['#3a4654', '#8a98a8', '#e8eef4'], { m: 1.35, luz: '#ff5a3a', x(z, t, f, q) { clava(0, 0, 50, f * 1.1, '#fff', z.seed); vuelan(7, z.seed, t, z.life, 260, (i, x, y, u) => lugar(x, y, t * 6 + i, 1 - u, () => rueda([[-6, -4], [4, -6], [7, 2], [-2, 6]], i % 2 ? '#6d7a88' : '#4a5462', N, 1.4))); } });
+  puño('dkpuno', ['#3a4654', '#8a98a8', '#e8eef4'], { m: 1.35, luz: '#ff5a3a', x(z, t, f, q) { vuelan(9, z.seed, t, z.life, 260, (i, x, y, u) => lugar(x, y, t * 6 + i, 1 - u, () => rueda([[-6, -4], [4, -6], [7, 2], [-2, 6]], i % 2 ? '#6d7a88' : '#4a5462', N, 1.4))); } });
   V.dkgolpe = { s(z, t, f) { grietas(z.r, z.seed, 1 - f * .5, '#120d16', 1 - f); } };
   // rayo omega: cabeza que avanza girando en ángulos rectos
   V.dkomega = {
@@ -109,7 +109,7 @@
     id: 'raven', name: 'Raven', role: 'dano', rare: 'legendario', color: '#8a5cff', body: '#2a1c5c', hp: 125, speed: 240, dmg: 19, rate: 2.8, range: 600, weapon: 'Cuervos de sombra', sound: 'ravcuervo',
     desc: 'La hija de un demonio que intenta no enfadarse. Sus <b>cuervos de sombra</b> buscan a los enemigos solos. Cuando se le ven cuatro ojos ya es tarde.',
     ficha(r, q) { if (q && q.ktF === 'trigon') r.forma = 'alternativa'; },
-    atk() { if (P.nuK || !ritmo(.24)) return false; const m = inF('trigon') ? 2 : 1, n = m + (P.extraProj || 0), [x, y] = punto(15 * P.swing, 24); for (let i = 0; i < n; i++) NV.shot(P.angle + (i - (n - 1) / 2) * .24, { f: 'ravcuervo', d: P.c.dmg * (m > 1 ? .72 : 1), c: RA[1], sp: 620, r: 13, life: 1.05, kb: 12, homing: 6, pierce: 1 }); sfx('ravcuervo'); return true; },
+    atk() { if (P.nuK || !ritmo(.24)) return false; const m = inF('trigon') ? 2 : 1, n = m + (P.extraProj || 0), [x, y] = punto(15 * Variantes.mano(), 24); for (let i = 0; i < n; i++) NV.shot(P.angle + (i - (n - 1) / 2) * .24, { f: 'ravcuervo', d: P.c.dmg * (m > 1 ? .72 : 1), c: RA[1], sp: 620, r: 13, life: 1.05, kb: 12, homing: 6, pierce: 1 }); sfx('ravcuervo'); return true; },
     ab: ['Azarath Metrion Zinthos', 7, 'Levanta del suelo cinco cosas (una roca, una farola, un coche…) y las lanza una detrás de otra: 54 en zona cada una.', () => { const n = P.evoAb ? 8 : 5; for (let i = 0; i < n; i++) { const a = P.angle + PI + (i - n / 2) * .8; zona('ravcosa', P.x + cos(a) * 130, P.y + sin(a) * 130, 30, 4, { mv: 1, v: i }); } dice('Azarath Metrion Zinthos', RA[2], 15); sfx('ravmagia'); }],
     sec: ['Atravesar la sombra', 6, 'Se hunde en un charco negro y sale donde apuntas en forma de cuervo: 62 en la salida y en la llegada, y se cura 12.', () => { const a = aimAt(430); zona('ravpuerta', P.x, P.y, 100, .7); sfx('ravgran'); H.tele(hypot(a.x - P.x, a.y - P.y)); zona('ravpuerta', P.x, P.y, 100, .8); sinDaño(.7); heal(12); }],
     ult: ['Hija de Trigon', 'Se le abren los cuatro ojos: durante 9 s lanza cuervos de dos en dos y un <b>cuervo de sombra gigante</b> picotea por ella cada 0,7 s: 104 en zona.', () => { const s = P.evoUlt ? 12 : 9; form('trigon', s, { dmg: 1.1, spd: 1.1, rate: 1 }); zona('ravgran', P.x, P.y, 420, s, { sigue: 1, a: P.angle }); for (const e of vivos(P.x, P.y, 200)) da(e, 80, { kb: 90, stun: .8 }); zona('ravcrac', P.x, P.y, 200, .6); tiembla(11); sfx('ravgran'); sfx('ravmagia'); }],

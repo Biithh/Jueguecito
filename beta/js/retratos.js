@@ -6,19 +6,21 @@ const Retratos=(()=>{
  const ids=CHARS.filter(c=>!antiguos.has(c.id)).map(c=>c.id);
  const special=new Set(['kaiju','tahur','pilota','mancha','minero','come','omni','rayo','esponja']);
  const extraHeads={};
- const paths=new Map(),K='#0d1122',W='#fffbec',Au='#ffcd4c',H='#fadaac',R='#ff424e',B='#54ddff',G='#62ffb5',V='#b192fc';
+ const paths=new Map(),K='#110e1b',W='#fffbec',Au='#ffcd4c',H='#fadaac',R='#ff424e',B='#54ddff',G='#62ffb5',V='#b192fc';
  const metal='#879bb9';
  function head({c,o,t,r}){
  if(Taller.original||antiguos.has(c.id)||FIEL_TODO.has(c.id)||o.hallu||c.skin&&SKD[c.skin]?.c?.hero&&c.skin!=='mz74')return false;
  let view=Mirada.get(c,o);const id=c.id,g=ctx,C=c.color,q=o.pl||{},t0=t||0;
  if(id==='omni'&&(o.alien>=0||o.alienX)||id==='kaiju'&&gzOf(o.pl)!=='mv'||id==='bola'&&o.sawOn||id==='capitan'&&o.titan||id==='gunter'&&o.orga||id==='sonrisa'&&o.trueForm||id==='mecamaru'&&o.mech||id==='gloton'&&o.inhale)return false;
  g.save();g.rotate(-Math.PI/2);g.scale(r/16,r/16);g.lineCap='round';g.lineJoin='round';
- const grad=(a,b)=>{const gr=g.createLinearGradient(-7,-12,6,14);gr.addColorStop(0,a);gr.addColorStop(1,b);return gr};
- function p(d,f,e=K,l=1.15){let a=paths.get(d);if(!a){a=new Path2D(d);paths.set(d,a)}if(view)a=view.path(d);if(f){g.fillStyle=f;g.fill(a)}if(e){g.lineWidth=l;g.strokeStyle=e;g.stroke(a)}}
+ const grad=(a,b)=>Estilo.tinta(a,b);
+ function p(d,f,e=K,l=1.15){let a=paths.get(d);if(!a){a=new Path2D(d);paths.set(d,a)}if(view)a=view.path(d);if(f)Estilo.llena(g,a,f,d);if(e){g.lineWidth=l;g.strokeStyle=e;g.stroke(a)}}
  const line=(d,e=K,l=1)=>p(d,null,e,l);
- function oval(x,y,rx,ry,f,e=K,l=1.15,rot=0){g.beginPath();const shape=view?view.oval(g,x,y,rx,ry,rot):g.ellipse(x,y,rx,ry,rot,0,TAU);if(f){g.fillStyle=f;shape?g.fill(shape):g.fill()}if(e){g.lineWidth=l;g.strokeStyle=e;shape?g.stroke(shape):g.stroke()}}
+ function oval(x,y,rx,ry,f,e=K,l=1.15,rot=0){g.beginPath();const shape=view?view.oval(g,x,y,rx,ry,rot):g.ellipse(x,y,rx,ry,rot,0,TAU);if(f){if(shape)Estilo.llena(g,shape,f);else if(Estilo.es(f))ovalo(x,y,rx,ry,rot,f);else{g.fillStyle=f;g.fill()}}if(e){g.lineWidth=l;g.strokeStyle=e;shape?g.stroke(shape):g.stroke()}}
+ // óvalo por facetas: el de Mirada también (ya desplazado)
+ function ovalo(x,y,rx,ry,rot,f){const q=view?{ellipse(...a){this.a=a}}:null;if(q)view.oval(q,x,y,rx,ry,rot);const [X,Y,U,V,A]=q?.a||[x,y,rx,ry,rot];Estilo.llenaOval(g,X,Y,U,V,A,f);g.beginPath();g.ellipse(X,Y,U,V,A,0,TAU)}
  const dot=(x,y,n,f,e=null,l)=>oval(x,y,n,n,f,e,l);
- const rect=(x,y,a,b,f)=>{g.fillStyle=f;if(view&&id!=='minero')g.fill(view.path('M'+x+' '+y+'H'+(x+a)+'V'+(y+b)+'H'+x+'Z'));else g.fillRect(x,y,a,b)};
+ const rect=(x,y,a,b,f)=>{g.fillStyle=Estilo.color(f);if(view&&id!=='minero')g.fill(view.path('M'+x+' '+y+'H'+(x+a)+'V'+(y+b)+'H'+x+'Z'));else g.fillRect(x,y,a,b)};
  function mirror(fn){g.save();fn(1);g.restore();g.save();g.scale(-1,1);fn(-1);g.restore()}
  function polar(n,fn,a=0){const prev=view;view=null;g.save();g.rotate(a);for(let i=0;i<n;i++){fn(i);g.rotate(TAU/n)}g.restore();view=prev}
  function face(a='#ffdeae',b='#e69868'){dot(0,0,16.3,grad(a,b),K,1.48)}

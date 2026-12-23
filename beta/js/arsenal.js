@@ -6,7 +6,7 @@ const Arsenal=(()=>{
  const mix=Horda.mixc,hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#8899aa';
  const wood='#a8683a',woodD='#5e3322';
  // superficie con volumen: luz en el centro y borde hundido
- const lit=(a,b,x,y,r)=>{const g=ctx.createRadialGradient(x,y,r*.08,x,y,r);g.addColorStop(0,mix(hex(a),'#ffffff',.26));g.addColorStop(.45,a);g.addColorStop(1,b);return g};
+ const lit=(a,b)=>Estilo.tinta(a,b);
  // vara con canto iluminado
  const rod=(y0,y1,w,c)=>{ln(`M0 ${y0}V${y1}`,ink,w+2.2);ln(`M0 ${y0}V${y1}`,c,w);ln(`M${-w*.22} ${y0+.6}V${y1-.6}`,'#ffffff66',w*.3)};
  const wrap=(y0,y1,c)=>{for(let y=y0;y<y1;y+=2.4)ln(`M-1.5 ${y}L1.5 ${y+1.5}`,c,.9)};

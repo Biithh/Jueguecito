@@ -200,7 +200,7 @@
 
   // ============================================================== AKUMA
   const KU = ['#3a0f8a', '#9a5cff', '#f2e6ff'], KR = ['#a81408', '#ff5a2e', '#ffe3b0'];
-  puño('kupuno', KR, { m: 1, luz: '#ff5a2e', x(z, t, f, q, m) { clava(0, 0, 46, f * 1.15, KR[2], z.seed); frente(34 * sal(f * 2), 6 * q + .6, 14, z.seed, .5, KU[1], N, 1.2); } });
+  puño('kupuno', KR, { m: 1, luz: '#ff5a2e', x(z, t, f, q, m) { chispas(8, z.seed, t, z.life, 260, KU[1], 0, 1.1); } });
   bala('kuhado', (b, r, t) => { luz(0, 0, 80, '154,92,255', .8); for (let i = 0; i < 5; i++) { const s = (i - 2) * .34; cinta(curva(-6, s * 26, -34, s * 34, -70 - 12 * sin(t * 30 + i * 2), s * 16, 6), u => 17 * (1 - u) + .6, i % 2 ? KU[1] : KU[0], N, 1.6); } charco(22, 3, t * 15, KU[1], N, 2.4); charco(15, 5, t * 17, '#d3b0ff'); disco(3, 0, 7, '#fff'); });
   V.kumanos = { a(z, t, f) { const k = 1 - f; ctx.rotate(z.a); frente(z.r * sal(f * 2), 10 * k + 1, 20, z.seed, .5, KU[1], N, 1.4); clava(0, 0, 60, f, '#fff', z.seed); } };
   // se desliza de pie, dejando sombras

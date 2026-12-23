@@ -11,10 +11,15 @@ const Variantes = (() => {
   const { V, zona, vivos, da, luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar } = Nuevas, { sin, cos, PI, min, max, hypot, atan2, floor } = Math, PERS = {};
   Object.assign(KIND, { vab: [.5, .16], vce: [.6, .2], vul: [1, .34], vca: [.6, .3], vgo: [.34, .1] });
   const pulso = u => u <= 0 || u >= 1 ? 0 : u < .3 ? sua(u / .3) : 1 - sua((u - .42) / .58);
+  // mano del arma (1 derecha, -1 izquierda): el arma no cambia de lado entre golpe y golpe. Los que no están aquí pegan con las dos manos
+  const MANO = { vreythor: -1, vvasto: -1, vfixit: -1 }; for (const k of 'vmadara6 vodyssey vmegax vdarkages vherobrine vspringtrap vfionna vjackviejo vanakin vt1000 duende raven beerus meruem hisoka pain alucard guts edward makima escanor rimuru sailormoon zero snake chell sekiro metaknight yasuo heavy spy'.split(' ')) MANO[k] = 1;
+  // puño: sale de golpe, aguanta y vuelve (las armas llevan el suyo, pulso)
+  const puñada = u => u <= 0 || u >= 1 ? 0 : u < .1 ? .55 + 4.5 * u : u < .42 ? 1 : 1 - sua((u - .42) / .58);
+  const mano = Q => MANO[(Q || P).c.id] || (Q || P).swing || 1;   // de qué lado sale el golpe o el disparo
   function gesto(o, t, d) {
-    const q = o.pl && o.pl.c ? o.pl : null, r = { retrato: !q, mueve: o.moving ? 1 : 0, lado: q && q.swing < 0 ? -1 : 1, golpe: 0, ab: 0, c: 0, ulti: 0, carga: 0 };
+    const q = o.pl && o.pl.c ? o.pl : null, r = { retrato: !q, mueve: o.moving ? 1 : 0, lado: MANO[d.id] || (q && q.swing < 0 ? -1 : 1), golpe: 0, ab: 0, c: 0, ulti: 0, carga: 0 };
     if (q) {
-      r.golpe = pulso((game.t - (q.vaT ?? -9)) / (q.vaD || .26));
+      const G = d.melee && !MANO[d.id], u = (game.t - (q.vaT ?? -9)) / (q.vaD || .26); r.golpe = (G ? puñada(u) : pulso(u)) * min(1, (q.vaD || .26) / .17); if (G) r.largo = 1.75;   // en ráfaga el retroceso es pequeño: no tiembla el personaje
       const A = q.anim, k = A && { vab: 'ab', vce: 'c', vul: 'ulti', vca: 'carga', vgo: 'golpe' }[A.k];
       if (k) { const p = (game.t - A.s) / A.d, h = min(.9, A.h || .1); if (p > 0 && p < 1) r[k] = max(r[k], p < h ? sua(p / h) : 1 - sua((p - h - .55 * (1 - h)) / (.45 * (1 - h)))); }
     }
@@ -24,7 +29,7 @@ const Variantes = (() => {
   function def(d) {
     const limpia = q => q.replace(/<\/?b>/g, ''); d.ab[2] = limpia(d.ab[2]); d.sec[2] = limpia(d.sec[2]); d.ult[1] = limpia(d.ult[1]);   // en el vestuario la negrita parte la línea
     const c = KT.def(d); if (!c) return;
-    Figuras.add(d.id, null, { body(o, t) { const r = gesto(o, t, d); if (!r.tam) return Fichas[d.id](ctx, t, r); ctx.save(); ctx.scale(r.tam, r.tam); Fichas[d.id](ctx, t, r); ctx.restore(); } });
+    Estilo.NUEVOS.add(d.id); Figuras.add(d.id, null, { body(o, t) { const r = gesto(o, t, d), av = r.golpe * (d.melee ? MANO[d.id] ? 3 : 8 : 0); if (!r.tam && !av) return Fichas[d.id](ctx, t, r); ctx.save(); if (av) ctx.translate(0, av); if (r.tam) ctx.scale(r.tam, r.tam); Fichas[d.id](ctx, t, r); ctx.restore(); } });
     if (d.de) { const b = CHARS.find(q => q.id === d.de); c.de = d.de; PERS[d.id] = c; if (!SKINS[d.de]) skBase(d.de, b.name, b.desc); skAdd(d.de, { id: d.id, name: d.short || d.name, desc: d.lema || '', pers: c }); }
     return c;
   }
@@ -57,6 +62,15 @@ const Variantes = (() => {
   function charco(r, s, t, c, borde, bw, al) { const g = ctx, n = 22, p = []; for (let i = 0; i < n; i++) { const a = T * i / n, d = r * (.86 + .1 * sin(a * 3 + s + t * 1.3) + .07 * sin(a * 5 - t * 1.7 + s * 2) + (i % 2 ? .13 * sd(s + i) : -.07) * (al ?? 1)); p.push([cos(a) * d, sin(a) * d]); } const m = (i, j) => [(p[i][0] + p[j][0]) / 2, (p[i][1] + p[j][1]) / 2]; g.beginPath(); const q = m(n - 1, 0); g.moveTo(q[0], q[1]); for (let i = 0; i < n; i++) { const e = m(i, (i + 1) % n); g.quadraticCurveTo(p[i][0], p[i][1], e[0], e[1]); } g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (borde) { g.strokeStyle = borde; g.lineWidth = bw || 2; g.stroke(); } }
   // golpe que se nota: destello corto de puntas afiladas
   function clava(x, y, r, f, c, s) { if (f >= 1) return; const g = ctx; g.save(); g.translate(x, y); g.rotate(s || 0); const k = 1 - f; Nuevas.estrella(r * (.55 + .6 * sal(f)), r * .2 * k, 6, c); Nuevas.estrella(r * (.35 + .4 * sal(f)), r * .16 * k, 6, '#ffffff'); g.restore(); }
+  // puñetazo: el puño es el de la ficha; aquí va el aire que empuja. Rayas de velocidad a los lados y un frente curvo que viaja hasta el enemigo
+  // c = [oscuro, color, claro]; m: tamaño; llega(q): lo que pasa donde pega (ya colocado allí, mirando hacia +X)
+  function puñetazo(z, t, f, c, m, llega) {
+    const g = ctx, s = z.v < 0 ? -1 : 1, R = z.r, u = sal(f * 1.9), o = 1 - f, x0 = min(R * .6, 47), x1 = max(x0 + 14, R * .9), X = x0 + (x1 - x0) * u, y0 = -8 * s, Y = y0 * (1 - u), H = 15 * m * (.8 + .75 * u); g.save(); g.rotate(z.a);
+    g.save(); g.globalAlpha *= sat(o * 1.7) * .8; g.fillStyle = c[2]; g.beginPath(); for (let i = -2; i <= 2; i++) { const y = y0 + i * 6.2 * m, a = x0 - (24 - 5 * Math.abs(i)) * m - 14 * f, b = x0 + 4 - 6 * Math.abs(i) + 16 * f; g.moveTo(a, y); g.lineTo(b, y - 1.5 * o); g.lineTo(b, y + 1.5 * o); } g.fill(); g.restore();   // rayas junto al brazo
+    g.save(); g.translate(X, Y); g.globalAlpha *= sat(o * 1.5); g.save(); g.translate(-H * .8, 0); luna(H + 1.4, -1.12, 1.12, 9.6 * m * o + 1, '#120a1466'); luna(H, -1.08, 1.08, 7.6 * m * o + .5, c[1]); luna(H - .3, -.86, .86, 3.6 * m * o + .3, c[2]); g.restore();
+    if (m > 1.25) { g.save(); g.globalAlpha *= .7; g.translate(-15 * m, -Y * .4); luna(H * .9, -.95, .95, 3.4 * m * o + .3, c[1]); g.restore(); }   // los más fuertes empujan una segunda ola de aire
+    g.globalAlpha = 1; if (llega) { g.save(); llega(o); g.restore(); } g.restore(); g.restore();
+  }
   const sprites = new Map();
   function hoja(k, w, h, fn) { let c = sprites.get(k); if (!c) { c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2); g.lineCap = g.lineJoin = 'round'; withCtx(g, () => fn(g)); if (sprites.size > 60) sprites.delete(sprites.keys().next().value); sprites.set(k, c); } return c; }   // dibujo guardado al doble de tamaño
   const pinta = (c, x, y, a, k) => { const g = ctx; g.save(); g.translate(x, y); g.rotate(a); g.scale(k / 2, k / 2); g.drawImage(c, -c.width / 2, -c.height / 2); g.restore(); };
@@ -72,6 +86,6 @@ const Variantes = (() => {
   const estalla = (R, f, s, t, cols) => { const g = ctx, u = sal(f * 1.7), k = 1 - sua((f - .35) / .65), n = pocos() ? 13 : 24, a0 = g.globalAlpha; g.globalAlpha = a0 * k; luz(0, 0, R * 1.2, cols[4], .85 * k); for (const [m, c, o] of [[1.18, cols[0], cols[5]], [.8, cols[1]], [.4, cols[2]]]) for (let i = 0; i < n; i++) { const a = T * (i + .9 * sd(s + i)) / n, q = sd(s + i * 3), l = R * u * (.62 + .5 * q * q + .12 * q), b = a + (sd(s + i * 7) - .5) * .5 + .1 * sin(t * 7 + i); cinta([cos(a) * l * .42, sin(a) * l * .42, cos(a) * l * .74, sin(a) * l * .74, cos(b) * l, sin(b) * l], v => R * (.07 + .09 * sd(s + i * 11)) * m * k * (1 - v) * (.5 + 1.3 * sin(PI * min(1, v + .15))) + .4, c, o, 1.6); } frente(R * u * .62, R * .13 * k + 2, 34, s, .7, cols[1], cols[5], 1.8); frente(R * u * .57, R * .06 * k + 1, 34, s + 3, .6, cols[2]); if (f < .3) mancha(0, 0, R * .3 * (1 - f / .3), s, t, .7, [cols[1], cols[2], cols[3]]); g.globalAlpha = a0; };
   const quieto = () => true;   // J.mueve de quien no puede andar
   // punto del mundo de un sitio de la ficha: lx a su izquierda (+X del dibujo), ly hacia delante
-  const punto = (lx, ly, Q) => { Q = Q || P; const c = cos(Q.angle) * VIS_SCALE, s = sin(Q.angle) * VIS_SCALE; return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
-  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto, aura, estalla };
+  const punto = (lx, ly, Q) => { Q = Q || P; const k = VIS_SCALE * Estilo.esc(Q.c), c = cos(Q.angle) * k, s = sin(Q.angle) * k; return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
+  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto, aura, estalla, mano, puñetazo };
 })();

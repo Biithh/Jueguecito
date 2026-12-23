@@ -44,7 +44,7 @@
 
   // ============================================================== STEVEN ROSA
   const SR = ['#8c0f56', '#ff5fb0', '#ffd6ec'], hexa = (r, c, b, w) => rueda([...Array(6)].map((_, i) => [cos(PI / 3 * i) * r, sin(PI / 3 * i) * r]), c, b, w);
-  puño('srpuño', SR, { x(z, t, f, q, m) { ctx.save(); ctx.globalAlpha = q; ctx.scale(.55, 1); hexa(20 + 30 * sal(f * 1.6), 'rgba(255,95,176,.28)', N, 5); hexa(20 + 30 * sal(f * 1.6), null, SR[1], 3); ctx.restore(); clava(0, 0, 40, f * 1.1, SR[2], z.seed); } });
+  puño('srpuño', SR, { x(z, t, f, q, m) { ctx.save(); ctx.globalAlpha = q; ctx.scale(.55, 1); hexa(20 + 30 * sal(f * 1.6), 'rgba(255,95,176,.28)', N, 5); hexa(20 + 30 * sal(f * 1.6), null, SR[1], 3); ctx.restore(); } });
   // pinchos de escudo que brotan en abanico
   V.srpincho = { p(z) { if (z.v || z.t < .07) return; z.v = 1; for (const e of vivos(z.x, z.y, z.r)) if (!(e._srT > game.t)) { e._srT = game.t + .4; da(e, 74, { stun: .7, kb: 26 }); } }, a(z, t, f) { const k = sal(t / .11) * sua((z.life - t) / .2), g = ctx; luz(0, 0, z.r * 1.4, '255,95,176', .5 * k); for (let i = 0; i < 5; i++) { const a = -PI / 2 + (i - 2) * .42 + (sd(z.seed + i) - .5) * .2, L = (62 - 9 * abs(i - 2)) * k, x = (i - 2) * 11, w = 9; const X = x + cos(a) * L, Y = sin(a) * L + 10; rueda([[x - w, 12], [X, Y], [x + w, 12], [x, 18]], SR[1], N, 2.4); rueda([[x - w * .6, 11], [X, Y], [x, 14]], SR[2]); trazo([x + w * .3, 12, X, Y], 1.6, SR[0], .8); } } };
   // cúpula de tiempo lento
