@@ -139,17 +139,23 @@ function gnAir(Q, cx, cy) {
 }
 
 // ---------------------------------------------------------------- efectos sueltos (RFX)
+let gnGemaCv = null;
+function gnGema(g, x, y, R, rot, al) {   // la estrella de cuatro puntas tallada como un cristal: facetas de luz y sombra, corazón encendido y puntas que se deshacen
+  if (!gnGemaCv) { const S = 256, H = S / 2, c = gnGemaCv = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'); q.save(); q.translate(H, H); gnStar(q, 0, 0, H - 6, 0); q.clip(); q.translate(-H, -H); q.fillStyle = gnGrad(q, H, H, H); q.fillRect(0, 0, S, S); q.translate(H, H);
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8, b = a + TAU / 8, claro = [0.42, 0, 0.12, 0, 0.3, 0.08, 0.5, 0.16][i]; q.beginPath(); q.moveTo(0, 0); q.lineTo(Math.cos(a) * H * 1.5, Math.sin(a) * H * 1.5); q.lineTo(Math.cos(b) * H * 1.5, Math.sin(b) * H * 1.5); q.closePath(); q.fillStyle = claro ? `rgba(255,255,255,${claro})` : 'rgba(28,16,90,.38)'; q.fill(); }
+    let G = q.createRadialGradient(0, 0, 0, 0, 0, H * 0.5); G.addColorStop(0, 'rgba(255,255,255,1)'); G.addColorStop(0.35, 'rgba(236,230,255,.7)'); G.addColorStop(1, 'rgba(210,200,255,0)'); q.fillStyle = G; q.fillRect(-H, -H, S, S); q.restore();
+    q.globalCompositeOperation = 'destination-in'; G = q.createRadialGradient(H, H, H * 0.35, H, H, H); G.addColorStop(0, 'rgba(0,0,0,1)'); G.addColorStop(1, 'rgba(0,0,0,.12)'); q.fillStyle = G; q.fillRect(0, 0, S, S); }
+  if (al <= 0) return; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; g.translate(x, y); g.rotate(rot); g.drawImage(gnGemaCv, -R, -R, R * 2, R * 2); g.restore();
+}
 aiReg('gn', {
   air(o, f, x, y, g) {
     const k = o.k;
     if (k === 'gnspark') {   // destello de 4 puntas que se abre y gira
       const R = o.R * rkOut(f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(GN_V), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
-      g.globalAlpha = 0.5 * (1 - f); gnStar(g, x, y, R, o.rot + f * 0.8); g.fillStyle = gnGrad(g, x, y, R); g.fill(); g.globalAlpha = 0.8 * (1 - f); gnStar(g, x, y, R * 0.4, o.rot + 0.785 - f * 0.8); g.fillStyle = `rgb(${GN_W})`; g.fill();
-      g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 1.5; gnStar(g, x, y, R, o.rot + f * 0.8); g.stroke();
+      gnGema(g, x, y, R, o.rot + f * 0.8, 0.85 * (1 - f)); gnGema(g, x, y, R * 0.4, o.rot + 0.785 - f * 0.8, 1 - f);
     } else if (k === 'gnflash') {   // destello del teletransporte: estrella en degradado enorme
-      const R = o.R * (0.3 + rkOut(f) * 0.9); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); gnStar(g, x, y, R, f * 1.2); g.fillStyle = gnGrad(g, x, y, R); g.fill();
-      g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 2; g.stroke();
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - f); gnStar(g, x, y, R * 0.3, -f * 1.2); g.fillStyle = `rgb(${GN_W})`; g.fill();
+      const R = o.R * (0.3 + rkOut(f) * 0.9); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); g.drawImage(rkGlowSpr(GN_V), x - R, y - R, R * 2, R * 2);
+      gnGema(g, x, y, R * 1.05, f * 1.2, 0.9 * Math.pow(1 - f, 1.4)); gnGema(g, x, y, R * 0.42, 0.785 - f * 1.6, 1 - f); if (OPT.fx !== 'bajo') for (let i = 0; i < 9; i++) { const a = i * 2.39996 + o.x, d = R * (0.35 + 0.75 * srnd(i, 5101)) * (0.5 + 0.6 * f); gnGema(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.05 + 0.09 * srnd(i, 5102)) * (1 - f * 0.5), a, 1 - f); }
     } else if (k === 'gntrail') {   // estela de destellitos entre la salida y la llegada
       g.globalCompositeOperation = 'lighter'; const tx = o.tx - o.x + x, ty = o.ty - o.y + y;
       for (let i = 0; i <= 8; i++) { const u = i / 8, s = (6 + 6 * Math.sin(u * Math.PI)) * (1 - f); g.globalAlpha = 0.9 * (1 - f); gnStar(g, x + (tx - x) * u, y + (ty - y) * u, s, f * 3 + i); g.fillStyle = `rgb(${i % 2 ? GN_P : GN_B})`; g.fill(); }
