@@ -382,7 +382,8 @@ function buildModeButtons() {
     b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx('pickup'); });
     wrap.appendChild(b);
   }
-  const ms = MAP_SYN.filter(q => q.map === OPT.map); $('modeDesc').innerHTML = (curMode === 'diario' ? dailyText() : MODES[curMode].desc) + (ms.length && curMode !== 'diario' ? `<br><span style="color:#fde68a">⚡ Sinergias en este mapa: ${ms.map(q => `<b>${CHARS.find(c => c.id === q.char).name}</b> (${q.name}: ${q.desc.toLowerCase()})`).join(' · ')}</span>` : '');
+  const M = MODES[curMode], az = curMode === 'diario', ms = az ? [] : MAP_SYN.filter(q => q.map === OPT.map); $('modeDesc').innerHTML = `<div class="mm"><b style="color:${curMode === 'normal' ? '#ffd676' : M.col}">${M.name}</b>${az ? dailyText() : M.desc}</div>` + ms.map(q => { const c = CHARS.find(c => c.id === q.char); return `<div class="ms"><canvas width="120" height="120" data-cara="${c.id}"></canvas><div><em>Sinergia en este mapa</em><b>${c.name} · ${q.name}</b>${q.desc}</div></div>`; }).join('');
+  $('modeDesc').querySelectorAll('[data-cara]').forEach(k => k.getContext('2d').drawImage(hudCara(CHARS.find(c => c.id === k.dataset.cara), 120, 1), 0, 0)); $('mapaNom').textContent = az ? 'Desafío diario' : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name; mapaVivo();
   $('mapButtons').style.opacity = curMode === 'diario' ? 0.35 : 1; $('mapButtons').style.pointerEvents = curMode === 'diario' ? 'none' : '';
 }
 function startMode(daily) {
@@ -581,14 +582,23 @@ function buildMapButtons() {
   buildModeButtons();
   const wrap = $('mapButtons'); wrap.innerHTML = '';
   for (const k of BIOME_KEYS) {
-    const b = document.createElement('button');
-    b.className = 'mapbtn';
-    const th = mapThumb(k), cv2 = document.createElement('canvas'); cv2.width = th.width; cv2.height = th.height; if (ftOn(k)) ftThumb(k, cv2.getContext('2d'), th.width); else cv2.getContext('2d').drawImage(th, 0, 0);
-    b.appendChild(cv2); const lb = document.createElement('span'); lb.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name; b.appendChild(lb);
-    if (OPT.map === k) b.classList.add('sel');
-    b.addEventListener('click', () => { OPT.map = k; saveOpt(); buildMapButtons(); if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección
+    const b = document.createElement('button'), cv2 = document.createElement('canvas'), lb = document.createElement('span'); b.className = 'mapbtn' + (OPT.map === k ? ' sel' : ''); cv2.width = cv2.height = 300; mapaMini(k, cv2.getContext('2d'), 300);
+    lb.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name; b.append(cv2, lb);
+    b.addEventListener('click', () => { const y = wrap.scrollTop; OPT.map = k; saveOpt(); buildMapButtons(); wrap.scrollTop = y; if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección
     wrap.appendChild(b);
   }
+}
+function mapaMini(k, g, S) {   // miniatura: la foto del mapa; «al azar» es un mosaico de nueve con una interrogación
+  if (k !== 'aleatorio') { if (ftOn(k)) ftThumb(k, g, S); else g.drawImage(mapThumb(k), 0, 0, S, S); return; }
+  const L = ['reino', 'nieve', 'ciudad', 'namek', 'hogwarts', 'desierto', 'cristal', 'sanctum', 'ooo'], s = S / 3, pinta = () => { L.forEach((m, i) => { const im = ARTS[m + '-s']; if (im && im.ok) g.drawImage(im, im.naturalWidth * 0.22, im.naturalWidth * 0.22, im.naturalWidth * 0.5, im.naturalWidth * 0.5, (i % 3) * s, Math.floor(i / 3) * s, s, s); }); g.fillStyle = 'rgba(8,10,24,.42)'; g.fillRect(0, 0, S, S); g.font = `900 italic ${S * 0.66}px "Segoe UI", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = S * 0.06; g.strokeStyle = '#2a1204'; g.strokeText('?', S / 2, S * 0.42); const G = g.createLinearGradient(0, S * 0.14, 0, S * 0.68); G.addColorStop(0, '#fff'); G.addColorStop(0.5, '#ffd45e'); G.addColorStop(1, '#ff8a1f'); g.fillStyle = G; g.fillText('?', S / 2, S * 0.42); };
+  for (const m of L) artGet(m + '-s'); pinta(); for (const m of L) { const im = ARTS[m + '-s']; if (!im.ok) im.addEventListener('load', () => setTimeout(pinta, 60), { once: true }); }
+}
+let mapaRaf = 0;
+function mapaVivo() {   // vista grande del mapa elegido: un vuelo lento por encima de la foto; «al azar» y el desafío van pasando de uno a otro
+  cancelAnimationFrame(mapaRaf); const cv = $('mapaCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, az = OPT.map === 'aleatorio' || curMode === 'diario', t0 = performance.now(), L = az ? MAP_KEYS.filter(ftOn) : [OPT.map]; let last = 0;
+  const foto = (k, t, al) => { const im = (!az && !MOBILE && artGet(ftNom(k) + '-m')) || artGet(ftNom(k) + '-s'); if (!im) return; const N = im.naturalWidth, C = FT_DATA[k].caja ? im.naturalHeight : N, z = 0.62 - 0.05 * Math.cos(t * 0.21), w = N * z, h = Math.min(C, w * H / W), x = (N - w) * (0.5 + 0.42 * Math.sin(t * 0.17)), y = (C - h) * (0.5 + 0.42 * Math.sin(t * 0.13 + 1)); g.globalAlpha = al; g.drawImage(im, x, y, w, h, 0, 0, W, H); };
+  const paso = now => { if (!$('mapsPanel').classList.contains('show')) return; mapaRaf = requestAnimationFrame(paso); if (now - last < 30) return; last = now; const t = (now - t0) / 1000, i = Math.floor(t / 1.6), f = (t / 1.6) % 1; g.globalAlpha = 1; g.imageSmoothingQuality = 'high'; g.fillStyle = '#0c1018'; g.fillRect(0, 0, W, H); if (!ftOn(L[0])) { g.drawImage(mapThumb(L[0]), 0, -(W - H) / 2, W, W); return; }
+    foto(L[(i * 7) % L.length], t, 1); if (az && f > 0.75) foto(L[((i + 1) * 7) % L.length], t, (f - 0.75) * 4); g.globalAlpha = 1; const G = g.createLinearGradient(0, H * 0.62, 0, H); G.addColorStop(0, 'rgba(6,8,16,0)'); G.addColorStop(1, 'rgba(6,8,16,.88)'); g.fillStyle = G; g.fillRect(0, 0, W, H); }; mapaRaf = requestAnimationFrame(paso);
 }
 function showDetail(i) {
   menuSel = i;

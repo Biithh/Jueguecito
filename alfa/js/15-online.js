@@ -753,6 +753,7 @@ function drawJoystick() {
   ctx.fillStyle = 'rgba(0,0,0,.35)'; circle(joy.x, joy.y + 4, 29); ctx.fill(); G = ctx.createRadialGradient(joy.x - 9, joy.y - 11, 3, joy.x, joy.y, 30); G.addColorStop(0, '#ffffff'); G.addColorStop(0.45, '#c9d3e4'); G.addColorStop(1, '#6d7a92'); ctx.fillStyle = G; circle(joy.x, joy.y, 28); ctx.fill(); ctx.strokeStyle = 'rgba(12,16,28,.6)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
 }
 function frame(now, manual) {
+  if (!manual && portadaOn && game && game.t > 0.06) { lastT = now; requestAnimationFrame(frame); return; }   // la base espera debajo de la portada (152-portada.js)
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)

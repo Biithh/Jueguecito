@@ -550,6 +550,36 @@ def gacha_maq():   # máquina de cápsulas vista de cara: base esmaltada, aro de
     B(laton()).add(prism(rr_(26, 13, 4, 45, 131), 28, 40, 2), '#ffd676'); B(cloth()).add(prism(rr_(16, 3.4, 1.4, 45, 131), 38, 40.6, .3), '#1a1008')
     for s in (-1, 1): [E(s*(80+j*2.9), 38+j*26, 30, 3.8, 3.8, 3.6, '#fff0c0', glow(2.2), n=12) for j in range(4)]
     B(laton(), True).add(tr(lathe([(0, 0), (22, 0), (25, 6), (18, 12)], 40), 0, -137, 6), '#ffc24a'); P([(-26, -133), (26, -133), (18, -146), (-18, -146)], 4, 22, '#ffc24a', laton(), 4); B(laton()).add(tr(prism(star(0, 0, 18, 9, 5).buffer(1.2, 6), 0, 9, 2.6), 0, -156, 10), '#ffe06a')
+def bisel(poly, z0, z1, b, h, col, m):   # extruye cualquier forma, con huecos y entrantes, y le talla un bisel de ancho b y alto h (prism se lía con lo muy cóncavo)
+    for p in polys(poly):
+        p = shapely.geometry.polygon.orient(p, 1); den = p.buffer(-b, join_style=2, mitre_limit=3); V, F, k = [], [], 0
+        def tapa(g, zf):
+            nonlocal k
+            for q in polys(g):
+                for t in shapely.constrained_delaunay_triangles(q).geoms: c = np.array(t.exterior.coords[:-1]); u, w = c[1]-c[0], c[2]-c[0]; c = c if u[0]*w[1]-u[1]*w[0] > 0 else c[::-1]; V.append(np.c_[c, zf(c)]); F.append([k, k+1, k+2]); k += 3
+        tapa(den, lambda c: np.full(3, z1)); borde = p.boundary; tapa(p.difference(den), lambda c: np.array([z1-h if borde.distance(Point(q)) < b*.3 else z1 for q in c]))
+        for r in (p.exterior, *p.interiors): c = np.array(r.coords[:-1]); n = len(c); V.append(np.concatenate([np.c_[c, np.full(n, z0)], np.c_[c, np.full(n, z1-h)]])); F += [[k+i, k+(i+1) % n, k+n+(i+1) % n, k+n+i] for i in range(n)]; k += 2*n
+        B(m).add((np.concatenate(V), F), col)
+def logo():   # rótulo de la portada (900×300 visto de cara): letras de oro macizo sobre placa de esmalte, con una espada que las cruza por detrás y un escudo
+    LE = [(132, [(0, 80), (38, -80), (94, -80), (132, 80), (88, 80), (81, 46), (51, 46), (44, 80)], [(57, 14), (66, -36), (75, 14)]),
+        (118, [(118, -80), (20, -80), (0, -58), (0, -6), (18, 16), (76, 16), (76, 44), (8, 44), (-4, 80), (98, 80), (118, 58), (118, 4), (100, -18), (42, -18), (42, -44), (106, -44)], None),
+        (108, [(0, -80), (108, -80), (98, -44), (42, -44), (42, -18), (90, -18), (82, 16), (42, 16), (42, 44), (100, 44), (110, 80), (0, 80)], None),
+        (124, [(0, -80), (76, -80), (124, -40), (124, 40), (76, 80), (0, 80)], [(42, -42), (62, -42), (82, -24), (82, 24), (62, 42), (42, 42)]), (62, None, None),
+        (136, [(44, -80), (92, -80), (136, -42), (136, 42), (92, 80), (44, 80), (0, 42), (0, -42)], [(58, -42), (78, -42), (94, -24), (94, 24), (78, 42), (58, 42), (42, 24), (42, -24)])]
+    x, L, xe = 0, [], 0
+    for w, o, h in LE:
+        if o: q = Polygon(o) if h is None else Polygon(o).difference(Polygon(h)); L.append(affinity.translate(q, x, 0).buffer(-2).buffer(2, 4))
+        else: xe = x+w/2
+        x += w+15
+    m = (x-15)/2; L = [affinity.skew(affinity.translate(q, -m, 0), xs=7, origin=(0, 0)) for q in L]; g = L[0]
+    for q in L[1:]: g = g.union(q)
+    f = g.buffer(16, 6).union(affinity.skew(sbox(xe-m-34, -70, xe-m+34, 70), xs=7, origin=(0, 0))); f = f.buffer(4).buffer(-4); f = Polygon(f.exterior) if f.geom_type == 'Polygon' else f
+    bisel(f, 0, 14, 4, 4, '#34175a', gloss()); bisel(f.difference(f.buffer(-7)), 2, 22, 2.2, 3, '#d8912e', laton())
+    for q in L: bisel(q.buffer(5, 5), 10, 27, 3, 4, '#a01838', gloss()); bisel(q, 20, 50, 10, 12, '#ffc84a', laton())
+    def espada():   # la I
+        B(metal()).add(prism(Polygon([(-15, 62), (-15, -96), (0, -136), (15, -96), (15, 62)]), 24, 52, 13), '#e6eefa'); B(laton()).add(prism(Polygon([(-44, 50), (-36, 66), (0, 62), (36, 66), (44, 50), (34, 82), (0, 78), (-34, 82)]).buffer(3, 6), 26, 60, 7), '#ffc84a')
+        T([(0, 78, 42), (0, 98, 42), (0, 118, 42)], 10, '#6a1a2a', cloth(), n=16); [T([(-9.6, 84+k*8, 42), (0, 86+k*8, 53), (9.6, 84+k*8, 42)], 1.8, '#ffc84a', laton(), n=8) for k in range(4)]; E(0, 128, 42, 15, 15, 14, '#ffc84a', laton()); E(0, 128, 55, 7, 7, 5, '#ff3a4e', gloss()); E(0, 66, 58, 8, 8, 6, '#38b6ff', gloss())
+    a = math.radians(7); grupo(espada, xe-m, 0, 0, -a, 1)
 def gacha_manivela(): B(metal(), True).add(tr(cbox(9, 40, 7, 2.5), 0, -17, 4), '#d8dee8'); cil(0, 0, 0, 10, 13, '#ffc24a', laton(), 3); E(0, -38, 12, 11, 11, 10, '#e2223c', gloss(), n=34)
 def capsula(m):   # media cápsula (m -1 la de arriba, neutra para teñirla; 1 la de abajo, blanca) y el canto por dentro
     a = np.linspace(0, math.pi, 40) + (math.pi if m < 0 else 0); n = 20; b = np.linspace(0, math.pi/2, n); A, Q = np.meshgrid(a, b); V = np.stack([np.cos(A)*np.cos(Q)*52, np.sin(A)*np.cos(Q)*52, np.sin(Q)*52], -1).reshape(-1, 3); i = np.arange((n-1)*40).reshape(n-1, 40)[:, :-1]; F = np.stack([i, i+1, i+41, i+40], -1).reshape(-1, 4)
@@ -583,6 +613,7 @@ if __name__ == '__main__':
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
     elif hoja == 'iconos': [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS)]; shoot(sys.argv[1], 0, 0, 1024, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
+    elif hoja == 'logo': grupo(logo, 450, 160); shoot(sys.argv[1], 0, 0, 900, 320, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # logo.webp: rótulo de la portada
     elif hoja == 'sala': gacha_sala(); shoot(sys.argv[1], 0, 0, 760, 380, esc, 48, expo=-.35, look='Medium High Contrast')   # gacha-sala.webp
     elif hoja == 'maquina': grupo(gacha_maq, 110, 190); grupo(gacha_manivela, 270, 70); [grupo(lambda m=m: capsula(m), 290, 200+k*110) for k, m in enumerate((-1, 1))]; shoot(sys.argv[1], 0, 0, 360, 380, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # gacha-maquina.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp

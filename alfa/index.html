@@ -51,13 +51,15 @@
 </div>
 
 <div class="overlay" id="mapsPanel">
-  <h2 style="color:#38bdf8">Mesa de mapas</h2>
-  <div class="subtitle">Elige el modo de juego y dónde vais a jugar<span class="kb"> (Esc para cerrar)</span></div>
+  <h2>Mesa de mapas</h2>
   <div class="modes" id="modeButtons"></div>
-  <div class="modeDesc" id="modeDesc"></div>
-  <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
-  <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
-  <button class="btn primary" id="btnMapsClose">Cerrar</button>
+  <div class="maps" id="mapButtons"></div>
+  <div class="mficha">
+    <div class="mfoto"><canvas id="mapaCv" width="760" height="560"></canvas><b id="mapaNom"></b></div>
+    <div class="modeDesc" id="modeDesc"></div>
+    <button class="btn" id="btnInspect">Pasear por este mapa, sin enemigos</button>
+    <button class="btn primary" id="btnMapsClose">Listo</button>
+  </div>
 </div>
 
 <div class="overlay" id="synPanel">
@@ -332,6 +334,7 @@
 <script src="js/149-muros.js"></script>
 <script src="js/150-efectos.js"></script>
 <script src="js/151-volumen.js"></script>
+<script src="js/152-portada.js"></script>
 <script src="js/fulgor.js"></script>
 <script src="js/15-online.js"></script>
 </body>
