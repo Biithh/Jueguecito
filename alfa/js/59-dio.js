@@ -78,6 +78,13 @@ function diTimeTop(cx, cy) {   // se llama después del filtro gris: Dio, El Mun
     ctx.font = '900 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#1c1917'; const lab = Q.za > 1 ? `${Math.ceil(el)} s` : 'Toki wa ugokidasu…'; ctx.globalAlpha = k; ctx.strokeText(lab, x, y - 30); ctx.fillStyle = '#fde047'; ctx.fillText(lab, x, y - 30); ctx.globalAlpha = 1;
     if (Math.random() < 0.06) diKana(Q.x + rand(-150, 150), Q.y + rand(-120, 80), rand(24, 32), 'ゴ', '#d8b4fe', 1.3, -15);
   }
+  for (const Q of players) {   // quien para el tiempo sin ser Dio (Jotaro) también conserva su color, con su espíritu y la cuenta atrás en morado
+    if (Q.dead || Q.c.id === 'dio' || !(Q.tstop > 0) || Q.za > 0) continue; const x = Q.x - cx, y = Q.y - cy, L = 4 * (Q.stopLong || 1), el = Math.max(0, L - Q.tstop), k = Math.min(1, el / 0.3) * Math.min(1, Q.tstop / 0.3);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * k; ctx.drawImage(rkGlowSpr('168,85,247'), x - 62, y - 62, 124, 124); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    for (const s of slashes) if ((s.o || P) === Q) asP(Q, () => drawSlash(s, cx, cy)); drawAvatar(Q.c, x, y, Q.angle, { pl: Q, big: true, t }); if (Q.c.id === 'anima') ayStar(Q, cx, cy);
+    efMandala(ctx, x, y - 66, 27, 0, 0.9 * k, '196,150,255', 'esfera'); efAguja(ctx, x, y - 66, 13, 2, -Math.PI / 3, '196,150,255', 0.9 * k); efAguja(ctx, x, y - 66, 19, 1.6, -Math.PI / 2 + clamp(el / L, 0, 1) * TAU, '255,255,255', 0.9 * k);
+    ctx.font = '900 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a1030'; const lab = Q.tstop > 0.7 ? `${Math.ceil(Q.tstop)} s` : 'El tiempo vuelve a moverse'; ctx.globalAlpha = k; ctx.strokeText(lab, x, y - 30); ctx.fillStyle = '#e2ccff'; ctx.fillText(lab, x, y - 30); ctx.globalAlpha = 1;
+  }
   for (const Q of players) { const st = Q._di; if (st && st.za && !(Q.za > 0)) { st.za = 0; rfx({ k: 'diresume', x: Q.x, y: Q.y, life: 0.5 }); } }   // el tiempo vuelve
 }
 

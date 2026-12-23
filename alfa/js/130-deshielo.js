@@ -913,10 +913,28 @@ function dhTick(dt) {
 }
 
 // ---------------------------------------------------------------- dibujo: suelo y hielo (en vez del suelo del mapa)
+// Fin del mundo: en vez de un corte recto, una cresta de bloques del propio material que se amontonan y se pierden en la oscuridad (solo asoma en el móvil)
+const DH_LADO = k => [[DHW - 54, -90, 254, DHH + 180], [-200, -90, 254, DHH + 180], [-200, DHH - 54, DHW + 400, 144], [-200, -90, DHW + 400, 144]][k];
+let DH_BORDES = [];
+function dhBorde(k) {
+  if (DH_BORDES.w !== DHX.bw) { DH_BORDES = []; DH_BORDES.w = DHX.bw; } if (DH_BORDES[k]) return DH_BORDES[k];
+  const [bx, by, bw, bh] = DH_LADO(k), cv = DH_BORDES[k] = dhCv(bw, bh), g = cv.getContext('2d'), ver = k < 2, L = ver ? bh : bw, D = ver ? bw : bh, S = 74, F = ver ? 4 : 2; g.translate(-bx, -by); g.lineJoin = 'round';
+  g.fillStyle = '#05060f'; g.fillRect(bx + (k === 0 ? 54 : 0), by + (k === 2 ? 54 : 0), bw - (ver ? 54 : 0), bh - (ver ? 0 : 54));
+  for (let f = F - 1; f >= 0; f--) for (let i = -1; i < L / S + 1; i++) {   // de fuera hacia dentro: los de dentro montan sobre los de fuera
+    const n = i * 7 + f * 131 + k * 997, u = (i + 0.5 + (f % 2) * 0.5) * S + (srnd(n, 3101) - 0.5) * 26, d = 54 + 14 + f * 50 + (srnd(n, 3102) - 0.5) * 20, x = k === 0 ? bx + d : k === 1 ? bx + bw - d : bx + u, y = ver ? by + u : k === 2 ? by + d : by + bh - d, R = 43 + srnd(n, 3103) * 12, m = 6 + Math.floor(srnd(n, 3104) * 3), pt = [];
+    for (let q = 0; q < m; q++) { const a = (q + srnd(n * 9 + q, 3105) * 0.55) * TAU / m, r = R * (0.82 + 0.25 * srnd(n * 9 + q, 3106)); pt.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
+    const tr = (ox, oy, z) => { g.beginPath(); pt.forEach(([a, b], q) => { const X = x + (a - x) * z + ox, Y = y + (b - y) * z + oy; q ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }, os = Math.min(0.86, 0.1 + f * (ver ? 0.23 : 0.42));
+    g.fillStyle = 'rgba(3,4,14,.42)'; tr(9, 13, 1.04); g.fill();
+    g.fillStyle = dhPatron(((srnd(n, 3107) - 0.5) * 900) + (k === 0 ? 900 : k === 1 ? -900 : 0), (srnd(n, 3108) - 0.5) * 500 + (k === 2 ? 700 : k === 3 ? -700 : 0)); tr(0, 0, 1); g.fill(); g.fillStyle = 'rgba(5,6,20,.5)'; g.fill();   // costado
+    g.save(); tr(0, 0, 1); g.clip(); g.fillStyle = dhPatron((srnd(n, 3109) - 0.5) * 900 + (k === 0 ? 900 : k === 1 ? -900 : 0), (srnd(n, 3110) - 0.5) * 500 + (k === 2 ? 700 : k === 3 ? -700 : 0)); tr(-4, -6, 0.86); g.fill(); g.strokeStyle = 'rgba(255,255,255,.32)'; g.lineWidth = 1.6; g.stroke(); g.restore();   // cara de arriba con el canto a la luz
+    g.fillStyle = `rgba(6,7,22,${os})`; tr(0, 0, 1.01); g.fill(); g.strokeStyle = 'rgba(4,5,16,.75)'; g.lineWidth = 2; tr(0, 0, 1); g.stroke();
+  }
+  return cv;
+}
 function dhFloor(cx, cy) {
   const c = ctx, t = DHX.t, x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy)), w = Math.min(DHW - x0, Math.ceil(VW) + 2), h = Math.min(DHH - y0, Math.ceil(VH) + 2);
   c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
-  dhFotoTick(); if (DH_FOTO && (cx < 0 || cy < 0 || cx + VW > DHW || cy + VH > DHH)) { for (const [bx, by, bw, bh, ox, oy] of [[DHW, -200, 400, DHH + 400, 700, 0], [-400, -200, 400, DHH + 400, -700, 0], [0, DHH, DHW, 300, 0, 500], [0, -300, DHW, 300, 0, -500]]) { if (bx - cx > VW || bx + bw < cx || by - cy > VH || by + bh < cy) continue; c.save(); c.translate(-cx, -cy); c.fillStyle = dhPatron(ox, oy); c.fillRect(bx, by, bw, bh); c.fillStyle = 'rgba(8,10,28,.55)'; c.fillRect(bx, by, bw, bh); c.restore(); } }
+  dhFotoTick();
   if (w > 0 && h > 0) c.drawImage(DH_MEADOW, x0 * DH_K, y0 * DH_K, w * DH_K, h * DH_K, x0 - cx, y0 - cy, w, h);
   if (DHS.done) dhSpring(cx, cy, t);
   // el castillo (se derrumba al ganar)
@@ -927,6 +945,7 @@ function dhFloor(cx, cy) {
   for (const T of DH_TILES) { const vis = T.x < cx + VW && T.x + DH_TS > cx && T.y < cy + VH && T.y + DH_TS > cy; if (!vis) continue; if (T.dirty && budget > 0) { dhTileDraw(T); budget--; } c.drawImage(T.cv, T.x - cx, T.y - cy, DH_TS, DH_TS); }
   if (budget > 0) for (const T of DH_TILES) { if (T.dirty && budget-- > 0) dhTileDraw(T); }
   DHX.tdirty = 0;
+  if (DH_FOTO && (cx < 0 || cy < 0 || cx + VW > DHW || cy + VH > DHH)) for (let k = 0; k < 4; k++) { const [bx, by, bw, bh] = DH_LADO(k); if (bx - cx > VW || bx + bw < cx || by - cy > VH || by + bh < cy) continue; const im = dhBorde(k); c.drawImage(im, bx - cx, by - cy, bw, bh); }
   // bloques especiales: el núcleo late y la veta de oro destella
   c.save(); c.globalCompositeOperation = 'lighter';
   for (const id of DH_SPC) { const ch = DH_C[id]; if (!ch.alive || !ch.sp) continue; const x = ch.x - cx, y = ch.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue;

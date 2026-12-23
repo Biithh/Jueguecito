@@ -321,8 +321,16 @@ function efBola(g, x, y, r, col, al = 1, rot = 0, sd = 0) {   // esfera de energ
   const T = efHoja('fx-bola', col, 512, 256), im = artGet('fx-bola'); if (!T || !im) return false; const k = Math.floor(game.t * 15 + sd * 8) & 7, s = r * 1.3, n = im.naturalWidth / 4, q = efHoja('fx-halo', col, 64, 64), h = r * 2.7; g.save(); g.translate(x, y); if (q) { g.globalAlpha = al * 0.6; g.drawImage(q, -h, -h, h * 2, h * 2); }
   g.rotate(rot); g.globalAlpha = al; g.drawImage(T, (k & 3) * 128, (k >> 2) * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(im, (k & 3) * n, (2 + (k >> 2)) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
+const efBrN = { t: -1, n: 0, c: 0 };
 function efBrasa(g, b, x, y) {   // fuego lanzado por un enemigo: lenguas que se quedan atrás, corazón al rojo y un borde oscuro para que se lea sobre cualquier suelo
   const sd = (b._id || 0) % 97, a = Math.atan2(b.vy, b.vx), t = game.t, r = b.r, c = Math.cos(a), s = Math.sin(a), low = OPT.fx === 'bajo'; if (!efLlamas(...EF_LL.fuego)) return false;
+  if (efBrN.t !== t) { efBrN.n = efBrN.c; efBrN.c = 0; efBrN.t = t; } efBrN.c++;
+  if (b._bf === undefined) b._bf = t; const im = efBrN.n > 9 && !low && artGet('fx-fuego');
+  if (im) {   // chorro (el aliento del Dragón): cada bala es una bocanada que nace blanca y se abre en llamas, y juntas se funden en un solo fuego
+    const n = im.naturalWidth / 4, u = Math.min(1, (t - b._bf) / 0.55), F = 3 + u * 4.6 + 0.4 * Math.sin(t * 17 + sd), k = Math.floor(F), S = r * (2.6 + 1.5 * u), ro = sd * 2.4 + t * (sd % 2 ? 3 : -3); g.save(); g.globalAlpha = 0.4; g.drawImage(cdSoft('90,16,0'), x - r * 3, y - r * 3, r * 6, r * 6);
+    g.globalAlpha = 0.92; efCuadro(g, im, n, k, x, y, S, ro, sd % 3 ? 1 : -1); g.globalAlpha = 0.92 * (F - k); efCuadro(g, im, n, k + 1, x, y, S, ro, sd % 3 ? 1 : -1);
+    if (sd % 3 === 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4; g.drawImage(cdSoft('255,170,60'), x - r * 3, y - r * 3, r * 6, r * 6); } g.restore(); return true;
+  }
   g.save(); g.globalAlpha = 0.5; g.drawImage(cdSoft('60,10,0'), x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); g.restore();
   for (const [w, l, o] of low ? [[0, 5, 1]] : [[0.42, 4.2, 0.8], [-0.42, 4.4, 0.8], [0, 5.6, 1]]) efLengua(g, 'fuego', x + c * r * 0.9, y + s * r * 0.9, r * l * (0.9 + 0.14 * Math.sin(t * 21 + sd + w * 9)), a + Math.PI + w, t + sd * 0.13 + w, o, sd % 2 ^ (w > 0 ? 1 : 0));
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.drawImage(cdSoft('255,170,50'), x - r * 1.5, y - r * 1.5, r * 3, r * 3); g.globalAlpha = 0.95; g.drawImage(cdSoft('255,250,214'), x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7); g.restore(); return true;

@@ -403,7 +403,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(events.length>=36)events.splice(max(0,events.findIndex(e=>e.s===3)),1);
    events.push({q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
  }
- const MOJA={tinta:'#28408f',mancha:'#17131f'};   // quien pega con líquido no saca chispas: salpica
+ const MOJA={tinta:'#28408f',mancha:'#19c3e0'};   // quien pega con líquido no saca chispas: salpica
  function hit(q,e,d,crit){
    if(!enabled()||!q?.c||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
    sync();
