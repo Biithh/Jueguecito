@@ -53,8 +53,7 @@ function gjBlue(z, x, y) {
   for (const [c, m, v, a] of [[GJ_B, 235, 4, 0.55], ['191,219,254', 150, 6.5, 0.5]]) { g.save(); g.translate(x, y); g.rotate(-t * v); g.globalAlpha = op * a * pull; g.drawImage(efEspiral(c, 4), -m, -m, m * 2, m * 2); g.restore(); }   // brazos que se enroscan hacia dentro
   for (let k = 0; k < 3; k++) { const p = 1 - ((t * 1.3 + k / 3) % 1); g.globalAlpha = op * (1 - p) * 0.5; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 1.5; efCirc(g, x, y, core + p * 260); }   // ondas que se cierran
   g.globalAlpha = op * 0.9; g.drawImage(rkGlowSpr(GJ_B), x - core * 4, y - core * 4, core * 8, core * 8);
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = op; g.fillStyle = '#020617'; g.beginPath(); g.arc(x, y, core, 0, TAU); g.fill();   // centro negro
-  g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#dbeafe'; g.lineWidth = 3; g.stroke(); g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 7; g.globalAlpha = op * 0.6; g.stroke();   // horizonte brillante
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = op; efBola(g, x, y, core * 1.5, '#1f5cff', op, -t * 5, 3); g.globalAlpha = op * 0.8; g.drawImage(cdSoft('2,4,40'), x - core * 0.9, y - core * 0.9, core * 1.8, core * 1.8);   // la esfera azul, con el centro hondo
   g.restore();
   if (OPT.fx !== 'bajo' && Math.random() < 0.7) { const a = Math.random() * TAU, d = rand(150, 260); rfx({ k: 'gjsuck', x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, tx: z.x, ty: z.y, life: rand(0.35, 0.6), a }); }
   if (!z._gjEnd && t >= z.life - 0.08) { z._gjEnd = 1; rkGlow(z.x, z.y, 160, 0.3, GJ_B); rkRing(z.x, z.y, 10, 140, 0.4, 8, GJ_B, 0); rkRing(z.x, z.y, 10, 100, 0.3, 3, GJ_W, 0); rkSparks(z.x, z.y, 12, 380, '191,219,254'); }   // implosión
