@@ -136,7 +136,7 @@ function cdGround() {
     g.strokeStyle = '#dcf9ff'; for (let i = 0; i < 7; i++) { const f = (t * 0.22 + srnd(i, 5)) % 1, px = 2230 + (srnd(i, 6) - 0.5) * 240, py = 300 + (srnd(i, 7) - 0.5) * 120; if (Math.abs(px - 2237) < 60) continue; g.globalAlpha = 0.4 * Math.sin(Math.PI * f); g.lineWidth = 1.6; g.beginPath(); g.arc(px, py, 4 + f * 24, 0, TAU); g.stroke(); } g.globalAlpha = 1;
   }
   for (const [i, [x, y]] of CD_BRASEROS.entries()) if (cdSee(x, y, 70)) cdFire(g, x, y + 4, t + i * 1.3 + 5);   // braseros de las torres
-  cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); cdVisitas(g, t);
+  cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); ftPalomas(g, t, low, CD_PALOMAS, CD_PAL); cdVisitas(g, t);
   { const n = lbNear('start');   // la alfombra guía hacia el portal: los rombos se encienden uno tras otro
     if (cdSee(1040, 500, 140)) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const f = Math.max(0, Math.sin(t * 2.6 + i * 0.75)); g.globalAlpha = 0.8 * f * f; g.drawImage(cdSoft('255,214,110'), 1040 - 30, 440 + i * 36 - 24, 60, 48); } g.restore(); }
     cdPortal(1040, 232, n); }
@@ -270,7 +270,7 @@ function cdAir(cx, cy) {
   g.restore(); g.globalAlpha = 1;
   LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
 }
-const CD_LABELS = [];
+const CD_LABELS = [], CD_PALOMAS = [[640, 862], [1430, 905], [1040, 1390], [1806, 980], [300, 1240]], CD_PAL = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
   if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
 }

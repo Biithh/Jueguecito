@@ -320,6 +320,14 @@ def snow(g, x, y):   # nieve con ventisqueros, lago helado y corona de cristales
     dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(g.exterior, shapely.points(X, Y)); Z = (wob(X, Y, .016, 2)*5+wob(X, Y, .04, 5)*2+7)*np.clip(dl/40, 0, 1)*np.clip(de/40, .1, 1)+2-9*np.clip(1-de/9, 0, 1)**2+5*np.exp(-((dl-16)/9)**2); m = shapely.contains_xy(g, X, Y) & (dl > 0)
     from scipy.ndimage import binary_dilation; ex = binary_dilation(m, np.ones((3, 3))) & ~shapely.contains_xy(g, X, Y); q_ = shapely.line_interpolate_point(g.exterior, shapely.line_locate_point(g.exterior, shapely.points(X[ex], Y[ex]))); X[ex] = shapely.get_x(q_); Y[ex] = shapely.get_y(q_); Z[ex] = -8; m |= ex; F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1) if m[j, i] and m[j, i+1] and m[j+1, i] and m[j+1, i+1]]
     slab(g0.difference(lake), -14, -4, '#c9d8ea', soil()); B(mat('nieve', .7, noise=.05, ao=.3, bump=.25, bscale=40), True).add((np.c_[X.ravel(), Y.ravel(), Z.ravel()], F), '#b4c8e4')
+    # la escarcha avanza por las losas: lengüetas finas, montoncitos y agujas que salen del borde de la nieve y se van perdiendo
+    seed(977); fr = mat('escarcha', .5, noise=.1, nscale=5, coat=.4, ao=.3); bo = [p for p in (g.exterior.interpolate(d) for d in np.arange(0, g.exterior.length, 9)) if (p.x < 1905 and p.y < 1640) or (p.y < 1192 and p.x < 2540)]
+    for p in bo:
+        izq = p.x < 1905 and p.y > 1195; a0 = math.pi if izq else -math.pi/2
+        if RNG.random() < .62:   # rama de escarcha con sus barbas
+            L = RNG.uniform(14, 62 if izq else 26); a = a0+RNG.uniform(-.7, .7); q = [(p.x+math.cos(a)*L*u+math.sin(u*5+p.y)*2, p.y+math.sin(a)*L*u+math.cos(u*4+p.x)*2) for u in np.linspace(-.1, 1, 9)]
+            for (x_, y_), (x2, y2), u in zip(q, q[1:], np.linspace(0, 1, 8)): slab(LineString([(x_, y_), (x2, y2)]).buffer(2.6*(1-u)+.5), 1, 2.4, '#dcebfa', fr, .3); [slab(LineString([(x_, y_), (x_+math.cos(a+s*.9)*L*.2*(1-u*.6), y_+math.sin(a+s*.9)*L*.2*(1-u*.6))]).buffer(.9*(1-u)+.35), 1, 2, '#e8f3ff', fr, .2) for s in (-1, 1)]
+        if RNG.random() < .34: r = RNG.uniform(3, 11); d = RNG.uniform(6, 66 if izq else 24); a = a0+RNG.uniform(-.5, .5); B(mat('nieve', .7), True).add(tr((ball(1, 14)[0]*np.array([r, r*.8, r*.3]), ball(1, 14)[1]), p.x+math.cos(a)*d, p.y+math.sin(a)*d, 1, rot=a), '#d4e2f4')
     slab(lake.buffer(4), -20, -3, '#4f9fc8', gloss()); 
     for k, (d, c) in enumerate([(q*5, mix('#a6d8ee', '#1f6fb0', (q/9)**.8)) for q in range(10)]): slab(lake.buffer(-d), -3, -1+k*.12, c, gloss(), b=.1)
     for i in range(20):   # grietas blancas del hielo

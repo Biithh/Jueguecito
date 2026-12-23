@@ -378,7 +378,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
   const AJO = [[[480, 860], [560, 990], [720, 960], [860, 1000]], [[820, 520], [930, 600], [900, 660], [960, 520]], [[330, 1180], [300, 1290], [330, 1440], [400, 1560]], [[560, 1740], [545, 1860], [490, 1960], [380, 2070]]];
   const LUZ = [['176,108,255', '90,230,255'], ['255,122,200', '176,108,255'], ['90,255,176', '90,230,255']];
   FT.cristal = {
-    bg: '#231f33', copa: { h: [HOJA, s => [650 + s * 260, 130]], g: [HOJA, s => [130 + s * 260, 130]] },
+    ini: [1600, 1705], bg: '#231f33', copa: { h: [HOJA, s => [650 + s * 260, 130]], g: [HOJA, s => [130 + s * 260, 130]] },
     ground(g, t, low) {
       AJO.forEach((P, i) => { const w = ftWalk(P, t + i * 7, 22); if (!cdSee(w[0], w[1], 60)) return; g.globalAlpha = 0.86; ftPiece(g, HOJA, ...CEL(5), 130, 130, w[0], w[1], 0.44, w[2] + Math.sin(t * 5 + i) * 0.13); g.globalAlpha = 1; });   // ajolotes en el lago y el río
       GOL.forEach((P, i) => W(g, 4, ftWalk(P, t + i * 14, 15), t * 0.5, 0.72, 0.5, i)); MIN.forEach(([k, P], i) => W(g, k, ftWalk(P, t + i * 6, 26), t, 0.42, 1, i));
@@ -434,6 +434,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
   };
 }
 
+let ftPalomas = () => {};   // bandadas que picotean y echan a volar cuando alguien se acerca (ciudad y base)
 // =============================================================== Ciudad: tráfico con semáforos, vecinos con paraguas, palomas y helicóptero
 {
   const HOJA = 'ciudad-piezas', CEL = i => [65 + i * 130, 325], VIAS = [], S = { t: 0, m: null, pal: [] };   // 0-1 paraguas, 2 reparto en bici, 3 oficinista, 4 saxofonista, 5 policía, 6 paloma, 7 moto
@@ -453,16 +454,16 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
     if (!low) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; for (const q of [-13, 13]) g.drawImage(cdSoft('255,232,178'), L - 22, q - 34, 176, 68); if (c.f) { g.globalAlpha = 0.8; for (const q of [-15, 15]) g.drawImage(cdSoft('255,40,40'), -L - 22, q - 18, 36, 36); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     if (c.k === 5) ftPiece(g, HOJA, ...CEL(7), 130, 130, 0, 0, 0.62, 0); else ftPiece(g, HOJA, 104 + c.k * 208, 455, 208, 130, 0, 0, 1, 0); g.restore();
   };
-  const palomas = (g, t, low) => PAL.forEach(([x, y], j) => {
-    if (!cdSee(x, y, 420)) return; const o = S.pal[j] || (S.pal[j] = { v: -99 }); if (t - o.v > 7 && players.concat(enemies).some(q => !q.dead && Math.abs(q.x - x) < 85 && Math.abs(q.y - y) < 85)) o.v = t; const u = t - o.v;
+  ftPalomas = (g, t, low, PAL, pal, HOJA = 'ciudad-piezas', C6 = [845, 325]) => PAL.forEach(([x, y], j) => {
+    if (!cdSee(x, y, 420)) return; const o = pal[j] || (pal[j] = { v: -99 }); if (t - o.v > 7 && (state === 'lobby' ? players : players.concat(enemies)).some(q => !q.dead && Math.abs(q.x - x) < 85 && Math.abs(q.y - y) < 85)) o.v = t; const u = t - o.v;
     for (let i = 0; i < (low ? 3 : 7); i++) { const a = srnd(i + j * 9, 1211) * TAU, d = 12 + srnd(i + j * 9, 1212) * 42, bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d, va = a + srnd(i, 1213) - 0.5; let X = bx, Y = by, z = 0, r = a + Math.sin(t * 0.5 + i) * 0.8, k = 0.36; if (u < 6.4) { const f = u < 3.2 ? u / 3.2 : (6.4 - u) / 3.2, e = f * (2 - f); X += Math.cos(va) * e * 380; Y += Math.sin(va) * e * 380; z = e * 46; r = u < 3.2 ? va : va + Math.PI; k = 0.36 + e * 0.2; } else { const h = Math.sin(t * 5 + i * 2.4) > 0.5 ? 1.6 : 0; X += Math.cos(r) * h; Y += Math.sin(r) * h; }
-      g.globalAlpha = 0.35; g.fillStyle = '#050812'; g.beginPath(); g.ellipse(X + 4 + z * 0.8, Y + 5 + z, 9, 6, r, 0, TAU); g.fill(); g.globalAlpha = 1; if (z > 1) { const w = Math.abs(Math.sin(t * 22 + i)); g.save(); g.translate(X, Y); g.rotate(r); g.fillStyle = '#aab2c6'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(5, 0); g.quadraticCurveTo(3, s * 13 * w, -4, s * 19 * w); g.quadraticCurveTo(-7, s * 8 * w, -6, 0); g.fill(); } g.restore(); } ftPiece(g, HOJA, ...CEL(6), 130, 130, X, Y, k, r); } });
+      g.globalAlpha = 0.35; g.fillStyle = '#050812'; g.beginPath(); g.ellipse(X + 4 + z * 0.8, Y + 5 + z, 9, 6, r, 0, TAU); g.fill(); g.globalAlpha = 1; if (z > 1) { const w = Math.abs(Math.sin(t * 22 + i)); g.save(); g.translate(X, Y); g.rotate(r); g.fillStyle = '#aab2c6'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(5, 0); g.quadraticCurveTo(3, s * 13 * w, -4, s * 19 * w); g.quadraticCurveTo(-7, s * 8 * w, -6, 0); g.fill(); } g.restore(); } ftPiece(g, HOJA, ...C6, 130, 130, X, Y, k, r); } });
   FT.ciudad = {
     ini: [1600, 1830], bg: '#2a2f3f', copa: { c: [HOJA, s => [130 + (s % 2) * 260, 130]], v: [HOJA, s => [650 + (s % 2) * 260, 130]] },
     ground(g, t, low) {
       trafico(t); for (let i = 0; i < (low ? 10 : 46); i++) { const f = (t * 1.3 + srnd(i, 1221)) % 1, n = Math.floor(t * 1.3 + srnd(i, 1221)), x = cam.x + srnd(n * 3 + i, 1222) * VW, y = cam.y + srnd(n * 3 + i, 1223) * VH; g.globalAlpha = 0.4 * (1 - f); g.strokeStyle = '#cfe0ff'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, 2 + f * 9, 1.6 + f * 7, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;   // la llovizna repica en el suelo
       if (cdSee(1600, 1600, 150)) { g.fillStyle = '#eafcff'; for (let i = 0; i < (low ? 12 : 36); i++) { const f = (t * 0.9 + srnd(i, 1231)) % 1, a = i * 2.39996, d = 5 + f * (30 + srnd(i, 1232) * 34), z = Math.sin(Math.PI * f); g.globalAlpha = 0.9 - f * 0.5; g.beginPath(); g.arc(1621 + Math.cos(a) * d, 1590 + Math.sin(a) * d - z * 12, 1.5 + z * 2, 0, TAU); g.fill(); } g.globalAlpha = 1; }   // el chorro de la ballena
-      palomas(g, t, low); RUTAS.forEach(([k, v, P], i) => ftWalker(g, HOJA, ...CEL(k), 130, ftWalk(P, t + i * 11, v), t, k === 2 ? 0.62 : 0.5, 1, i));
+      ftPalomas(g, t, low, PAL, S.pal); RUTAS.forEach(([k, v, P], i) => ftWalker(g, HOJA, ...CEL(k), 130, ftWalk(P, t + i * 11, v), t, k === 2 ? 0.62 : 0.5, 1, i));
       if (cdSee(1080, 330, 110)) { ftWalker(g, HOJA, ...CEL(4), 130, [1130, 320, 0.5 + Math.sin(t * 1.4) * 0.14, 0], t, 0.52, 1, 3); if (!low) for (let i = 0; i < 4; i++) { const f = (t * 0.35 + i / 4) % 1; g.globalAlpha = Math.sin(Math.PI * f); g.fillStyle = ['#ffe08a', '#ff9cc4', '#a8e6ff', '#c9a4ff'][i]; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.strokeStyle = 'rgba(20,16,50,.8)'; g.lineWidth = 2.6; const x = 1152 + Math.sin(f * 7 + i * 2) * 14, y = 322 - f * 56; g.strokeText(i % 2 ? '♪' : '♫', x, y); g.fillText(i % 2 ? '♪' : '♫', x, y); } g.globalAlpha = 1; }
       for (const c of S.c) vehiculo(g, c, low);
       if (!low) { g.save(); g.globalCompositeOperation = 'lighter'; const q = t * 6 % 2 < 1; for (const y of [2074, 2154]) for (const s of [-1, 1]) { g.globalAlpha = (s > 0) === q ? 0.85 : 0.1; const c = s > 0 ? '255,50,60' : '70,130,255', z = 46; if (cdSee(2675, y, 80)) g.drawImage(cdSoft(c), 2675 - z, y + s * 9 - z, z * 2, z * 2); }
