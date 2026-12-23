@@ -68,10 +68,6 @@
 #tiles .fresh{background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--tone) 22%,transparent),transparent 75%),#111d30;border-color:#536881;order:-1}
 #tiles .fresh:before{content:'✦';position:absolute;top:4px;left:8px;color:var(--tone)}
 #mapsPanel.show{background:radial-gradient(ellipse at top,#172942f5,#080d19f9);padding-top:22px}
-#mapsPanel .mapbtn{border-radius:14px;background:#101b30;border-color:#25344b;position:relative;transition:.18s}
-#mapsPanel .mapbtn:hover,#mapsPanel .mapbtn.sel{border-color:#6bdeff;background:#193856;transform:translateY(-2px)}
-#mapsPanel .mapbtn.nuevo{order:-1;color:#9be9ff}
-#mapsPanel .mapbtn.nuevo:after{content:'MITOS';position:absolute;left:9px;top:9px;background:#0d162aee;color:#7ff6ee;letter-spacing:1px;padding:4px 6px;border-radius:5px;font:800 10px system-ui}
 #olympus{background:linear-gradient(110deg,#5b35b8,#2665b8);color:white}
 #detail .nxrow progress{order:5}
 #detail #btnPlay{margin-top:0;width:100%;padding:10px;font-size:15px}

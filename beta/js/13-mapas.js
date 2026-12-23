@@ -377,6 +377,7 @@ function pushOutSolids(o) {
 function genProps() {
   setWorldSize();
   props = []; mapWalls = []; mapRooms = null; mapDoors = []; baseWalls = [];
+  if (ftOn() && !FT[curBiome].azar) { ftGen(); return; }   // mapa fotografiado: las colisiones vienen con la foto (146-fotos.js)
   const BB = BIOMES[curBiome] || BIOMES.bosque;
   if (BB.maze) genMaze();
   if (BB.ship) genShip();
@@ -389,6 +390,7 @@ function genProps() {
   if (BB.ooo) genOoo();
   if (BB.sanctum) genSanctum();
   if (BB.claro) genClaro();
+  if (ftOn()) { ftGen(); return; }   // muros al azar con piezas modeladas (149-muros.js)
   if (BB.icewall) mapWalls.push({ x: 0, y: 0, w: WORLD.w, h: 420, ice: true });
   if (curBiome === 'base') for (const [x, y, w, h] of cdWalls()) mapWalls.push({ x, y, w, h, inv: true });   // murallas, setos, casas y muebles de la base (la foto ya los pinta)
   if (BB.tva) mapRooms = [{ x: 0, y: 0, w: WORLD.w, h: WORLD.h, era: curEra }];   // agencia: un solo espacio pequeño de la época actual
@@ -1175,6 +1177,7 @@ function drawBackroomsLights(cx, cy) {
 }
 function drawMapWalls(cx, cy) {
   if (!mapWalls.length) return;
+  if (ftOn() && FT[curBiome].muros) { FT[curBiome].muros(ctx, cx, cy); return; }
   const maze = curBiome === 'laberinto', ship = curBiome === 'nave';
   for (const w of mapWalls) {
     const x = w.x - cx, y = w.y - cy, mg = w.lm ? 440 : 0;   // los monumentos se dibujan más altos que su base
@@ -1207,6 +1210,7 @@ function drawMapWalls(cx, cy) {
       if (!w.gate) { ctx.fillStyle = 'rgba(60,120,60,.55)'; for (let k = 20; k < (horiz ? w.w : w.h); k += 90) { const ix = horiz ? x + k : x + (k % 2 ? 4 : w.w - 14), iy = horiz ? y + ((k / 90 | 0) % 2 ? 2 : w.h - 12) : y + k; ctx.beginPath(); ctx.ellipse(ix, iy, 16, 9, 0.4, 0, TAU); ctx.fill(); } }
       ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w.w, w.h); ctx.restore(); continue;
     }
+    if (w.fence && ftOn()) { jpValla(ctx, w, x, y); continue; }
     if (w.fence) {   // valla eléctrica: postes y cables (con chispas si hay corriente)
       const on = game.power !== 0, horiz = w.w > w.h, L = horiz ? w.w : w.h;
       ctx.strokeStyle = on ? 'rgba(253,224,71,.25)' : 'rgba(0,0,0,0)'; ctx.lineWidth = 14; if (on) { ctx.beginPath(); if (horiz) { ctx.moveTo(x, y + w.h / 2); ctx.lineTo(x + w.w, y + w.h / 2); } else { ctx.moveTo(x + w.w / 2, y); ctx.lineTo(x + w.w / 2, y + w.h); } ctx.stroke(); }
@@ -1285,7 +1289,7 @@ function drawMapWalls(cx, cy) {
     else { ctx.fillRect(x, y, w.w, 4); ctx.fillRect(x, y, 4, w.h); }
     ctx.strokeStyle = maze ? '#8c7b3a' : '#3b2814'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w.w, w.h);
   }
-  if (curBiome === 'hogwarts') for (const o of props) {   // cuadros y estandartes colgados en la cara de los muros
+  if (curBiome === 'hogwarts' && !ftOn()) for (const o of props) {   // cuadros y estandartes colgados en la cara de los muros
     if (!o.onWall) continue; const x = o.x - cx, y = o.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
     if (o.kind === 'painting') {
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x - 15, y - 9, 32, 22);
@@ -1300,7 +1304,7 @@ function drawMapWalls(cx, cy) {
       ctx.fillStyle = em; circle(x, y, 4); ctx.fill();
     }
   }
-  for (const d of mapDoors) {   // puertas de la nave
+  if (!(ftOn() && FT[curBiome].solo)) for (const d of mapDoors) {   // puertas de la nave
     const x = d.x - cx, y = d.y - cy;
     if (x > VW || y > VH || x + d.w < 0 || y + d.h < 0) continue;
     const horiz = d.w > d.h;
@@ -1338,6 +1342,7 @@ function drawMapWalls(cx, cy) {
   }
 }
 function drawProps(cx, cy) {
+  if (ftOn() && FT[curBiome].solo) return;   // los objetos de estos mapas los pinta su foto o su hoja de piezas
   for (const p of props) {
     if (p.onWall || p.kind === 'cdsol') continue;   // cuadros y estandartes colgados: se dibujan en la cara del muro
     const sp = propSprite(p.kind, p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy;
@@ -1348,6 +1353,7 @@ function drawProps(cx, cy) {
   }
 }
 function drawCanopies(cx, cy) {
+  if (ftOn()) { ftAir(cx, cy); return; }
   for (const p of props) {
     if (p.kind !== 'tree' && p.kind !== 'pine' && p.kind !== 'cubetree') continue;
     const sp = propSprite(p.kind === 'pine' ? 'pinecanopy' : p.kind === 'cubetree' ? 'cubecanopy' : 'canopy', p.v), S = sp.S * p.s, x = p.x - cx, y = p.y - cy - 12;
@@ -1398,28 +1404,31 @@ function drawLighting(cx, cy) {
     const fl = 1 - lp[2] * (0.5 + 0.5 * Math.sin(game.t * 9 + p.x * 0.13) * Math.sin(game.t * 5.3 + p.y * 0.07));
     L(p.x, p.y, lp[0] * 2 * fl, 0.9); glows.push([sx, sy, lp[0] * fl, lp[1]]);
   }
+  if (ftOn()) ftLights(L, null, cx, cy);
   lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over'; lctx.drawImage(bordes(W, H), 0, 0);
   ctx.drawImage(lightCv, 0, 0, VW, VH);
+  if (ftOn()) { const q = []; for (const [x, y, r, rgb, fl] of FT_DATA[curBiome].luz) if (cdSee(x, y, r)) q.push([x - cx, y - cy, r, rgb, 0.19 * (1 - fl * (0.5 + 0.5 * Math.sin(game.t * 9 + x * 0.13) * Math.sin(game.t * 5.3 + y * 0.07)))]); if (q.length) haloLuces(q, true); }   // en las fotos el brillo ya está: solo un velo del color de cada luz
   if (glows.length) haloLuces(glows);
   const grade = (BIOMES[curBiome] || {}).grade;   // tono de color del mapa (el del suelo guardado ya va en la baldosa)
   if (grade && !Suelo.tono(curBiome) && OPT.fx !== 'bajo' && !autoFew) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = grade; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
 }
 // halo de color de esas luces: el brillo de cada color se dibuja una vez y, si hay muchas, se suman en un lienzo pequeño y se copian de golpe
 const HALO = { spr: {}, cv: null };
-function haloLuces(L) {
+function haloLuces(L, foto) {
   const spr = col => { if (HALO.spr[col]) return HALO.spr[col]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; const q = g.createRadialGradient(48, 48, 0, 48, 48, 48); q.addColorStop(0, `rgba(${col},.32)`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(0, 0, 96, 96); return HALO.spr[col] = c; };
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  if (L.length < 4) { for (const [x, y, r, col] of L) ctx.drawImage(spr(col), x - r, y - r, r * 2, r * 2); ctx.restore(); return; }
-  const K = 4, W = Math.ceil(VW / K), H = Math.ceil(VH / K); let c = HALO.cv; if (!c || c.width !== W || c.height !== H) { c = HALO.cv = document.createElement('canvas'); c.width = W; c.height = H; }
+  const pon = (g, K) => { for (const [x, y, r, col, al] of L) { if (foto) g.globalAlpha = al; g.drawImage(foto ? cdSoft(col) : spr(col), (x - r) / K, (y - r) / K, r * 2 / K, r * 2 / K); } g.globalAlpha = 1; };
+  ctx.save(); ctx.globalCompositeOperation = foto ? 'screen' : 'lighter';
+  if (L.length < 4) { pon(ctx, 1); ctx.restore(); return; }
+  const K = foto ? 6 : 4, W = Math.ceil(VW / K), H = Math.ceil(VH / K); let c = HALO.cv; if (!c || c.width !== W || c.height !== H) { c = HALO.cv = document.createElement('canvas'); c.width = W; c.height = H; }
   const g = c.getContext('2d'); let x0 = VW, y0 = VH, x1 = 0, y1 = 0; for (const [x, y, r] of L) { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); }
   x0 = Math.max(0, Math.floor(x0 / K)); y0 = Math.max(0, Math.floor(y0 / K)); x1 = Math.min(W, Math.ceil(x1 / K)); y1 = Math.min(H, Math.ceil(y1 / K));
-  if (x1 > x0 && y1 > y0) { g.globalCompositeOperation = 'source-over'; g.clearRect(x0, y0, x1 - x0, y1 - y0); g.globalCompositeOperation = 'lighter'; for (const [x, y, r, col] of L) g.drawImage(spr(col), (x - r) / K, (y - r) / K, r * 2 / K, r * 2 / K); ctx.drawImage(c, x0, y0, x1 - x0, y1 - y0, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K); }
+  if (x1 > x0 && y1 > y0) { g.globalCompositeOperation = 'source-over'; g.clearRect(x0, y0, x1 - x0, y1 - y0); g.globalCompositeOperation = foto ? 'screen' : 'lighter'; pon(g, K); ctx.drawImage(c, x0, y0, x1 - x0, y1 - y0, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K); }
   ctx.restore();
 }
 // los bordes oscuros de la pantalla: van en el mismo lienzo que la oscuridad, así solo se copia una capa a pantalla completa y no tres
 let bordeCv = null, bordeQ = '';
 function bordes(W, H) {
-  const arte = Entornos.themes[curBiome] && !Taller.original && OPT.fx !== 'bajo', k = W + 'x' + H + (arte ? 'a' : ''); if (k === bordeQ) return bordeCv;
+  const arte = Entornos.themes[curBiome] && !ftOn() && !Taller.original && OPT.fx !== 'bajo', k = W + 'x' + H + (arte ? 'a' : ''); if (k === bordeQ) return bordeCv;
   bordeQ = k; bordeCv = document.createElement('canvas'); bordeCv.width = W; bordeCv.height = H; const g = bordeCv.getContext('2d');
   const pon = (r0, r1, c0, c1) => { const v = g.createRadialGradient(W / 2, H / 2, r0, W / 2, H / 2, r1); v.addColorStop(0, c0); v.addColorStop(1, c1); g.fillStyle = v; g.fillRect(0, 0, W, H); };
   if (arte) pon(H * .28, Math.hypot(W, H) * .56, '#00000000', '#0408207c');
@@ -1500,7 +1509,8 @@ function drawAmbientGround(cx, cy) {
 // cosas que vuelan: mariposas, murciélagos, hojas, monedas, remolinos de arena...
 function drawAmbientAir(cx, cy) {
   const t = game.t, B = curBiome;
-  if (OPT.fx === 'bajo') return;
+  if (OPT.fx === 'bajo' || ftOn()) return;   // los mapas con foto llevan su propia vida en `FT[mapa].air`
+ 
   ctx.save(); ctx.translate(-cx, -cy);
   forCells(cx, cy, 500, 120, (x, y, r) => {
     if (B === 'bosque') {

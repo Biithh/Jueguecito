@@ -93,7 +93,7 @@ function update(dt) {
     if (game.arena && d2(b.x, b.y, game.arena.x, game.arena.y) > (game.arena.r + 20) ** 2) { b.dead = true; continue; }
     let blocked = false;
     for (const w of walls) if (segDist(b.x, b.y, w).d < b.r + 8) { blocked = true; break; }
-    for (const so of solids) if (d2(b.x, b.y, so.x, so.y) < so.solid * so.solid) { blocked = true; break; }
+    if (ftOn()) blocked = blocked || solidAt(b.x, b.y); else for (const so of solids) if (d2(b.x, b.y, so.x, so.y) < so.solid * so.solid) { blocked = true; break; }
     if (!blocked && mapWalls.length && wallHit(b.x, b.y, b.r * 0.5)) blocked = true;
     if (!blocked) for (const Q of players) if (!Q.dead && Q.barrier > 0) { const bd = Math.hypot(b.x - Q.x, b.y - Q.y); if (bd < 85 && bd > 25 && Math.abs(angDiff(Math.atan2(b.y - Q.y, b.x - Q.x), Q.angle)) < 0.95) { blocked = true; Q.barrierHp -= b.dmg; } }
     if (!blocked) for (const z of blockList) if (Math.abs(b.x - z.x) < 20 + b.r && Math.abs(b.y - z.y) < 20 + b.r) { blocked = true; z.hp -= b.dmg; break; }
@@ -648,8 +648,9 @@ function enemyStep(e, dt) {
     const sp = e.speed * (e.haste > 0 ? 1.45 : 1) * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1) * fcoldSpeed(e);
     e.slow -= dt;
     if (e.chill > 0) { e.chillT = (e.chillT || 0) - dt; if (e.chillT <= 0) e.chill = Math.max(0, e.chill - 20 * dt); }
-    const rg = e.t.ranged;
-    if (rg) {
+    const rg = e.t.ranged, rod = pfDetour(e, dt, d, sp);
+    if (rod) { e.x += rod[0] * sp * dt; e.y += rod[1] * sp * dt; }
+    else if (rg) {
       let dir = d > rg.far ? 1 : d < rg.near ? -1 : 0;
       const pw = dir >= 0 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
       if (pw) { const wx = pw[0] - e.x, wy = pw[1] - e.y, wd = Math.hypot(wx, wy) || 1; e.x += wx / wd * sp * dt; e.y += wy / wd * sp * dt; dir = 2; }

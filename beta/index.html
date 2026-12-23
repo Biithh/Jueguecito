@@ -51,13 +51,16 @@
 </div>
 
 <div class="overlay" id="mapsPanel">
-  <h2 style="color:#38bdf8">Mesa de mapas</h2>
-  <div class="subtitle">Elige el modo de juego y dónde vais a jugar (Esc para cerrar)</div>
+  <h2>Mesa de mapas</h2>
   <div class="modes" id="modeButtons"></div>
-  <div class="modeDesc" id="modeDesc"></div>
-  <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
-  <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
-  <button class="btn primary" id="btnMapsClose">Cerrar</button>
+  <div class="maps" id="mapButtons"></div>
+  <div class="mficha">
+    <div class="mfoto"><canvas id="mapaCv" width="760" height="560"></canvas><b id="mapaNom"></b></div>
+    <div class="modeDesc" id="modeDesc"></div>
+    <div class="mextra" id="mapExtra"></div>
+    <button class="btn" id="btnInspect">Pasear por este mapa, sin enemigos</button>
+    <button class="btn primary" id="btnMapsClose">Listo</button>
+  </div>
 </div>
 
 <div class="overlay" id="synPanel">
@@ -352,6 +355,13 @@
 <script src="js/kits-vistas.js"></script>
 <script src="js/entornos.js"></script>
 <script src="js/suelos.js"></script>
+<script src="js/mapas-ayudas.js"></script>
+<script src="js/145-mapas-datos.js"></script>
+<script src="js/146-fotos.js"></script>
+<script src="js/147-epocas.js"></script>
+<script src="js/148-nave.js"></script>
+<script src="js/149-muros.js"></script>
+<script src="js/154-huellas.js"></script>
 <script src="js/escena.js"></script>
 <script src="js/pulido.js"></script>
 <script src="js/volumen-datos.js"></script>

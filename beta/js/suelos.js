@@ -11,8 +11,8 @@ const Suelo = (() => {
   // mapas cuya capa artística va encima de ese suelo propio: sus baldosas son transparentes
   const ENCIMA = new Set(['coliseo', 'shibuya']);
   // el tono de color del mapa se hornea con el suelo, salvo donde otro suelo lo tapa (ahí se pone a toda la pantalla, como siempre)
-  const MEDIO = new Set(['ooo', 'claro', 'sanctum', 'jurasico', 'base', 'helado']), tono = b => !TAPADO.has(b) && !MEDIO.has(b) && !!(BIOMES[b] && BIOMES[b].grade);
-  let hojas = new Map(), libres = [], quien = '', salas = null, pat = null, cual = 0;
+  const MEDIO = new Set(['ooo', 'claro', 'sanctum', 'jurasico', 'base', 'helado']), tono = b => ftOn(b) ? !FT[b].bajo && !!BIOMES[b].grade : !TAPADO.has(b) && !MEDIO.has(b) && !!(BIOMES[b] && BIOMES[b].grade);
+  let hojas = new Map(), libres = [], quien = '', salas = null, pat = null, cual = 0, nitida = 0;
   const soltar = () => { for (const h of hojas.values()) h.c.width = 0; for (const c of libres) c.width = 0; hojas = new Map(); libres = []; quien = ''; };
   function hornea(k, i, j, s) {
     const lado = Math.ceil(T * s) + B, h = hojas.get(k) || { c: libres.pop() || document.createElement('canvas') }, c = h.c;
@@ -22,23 +22,26 @@ const Suelo = (() => {
     VW = VH = v; sueloParte = 1;
     try {
       withCtx(g, () => {
+        if (ftOn()) ftFoto(ctx, x, y, v, v);   // mapa fotografiado: el trozo de foto que toca, ya al tamaño de la pantalla
+        else {
         if (!TAPADO.has(curBiome)) { drawGround(x, y); drawBiomeDecor(x, y); }
-        Entornos.floor(x, y, v, v); Mitos.floor(x, y); if (tono(curBiome)) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = BIOMES[curBiome].grade; ctx.fillRect(0, 0, v, v); }
+        Entornos.floor(x, y, v, v); Mitos.floor(x, y); }
+        if (tono(curBiome)) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = BIOMES[curBiome].grade; ctx.fillRect(0, 0, v, v); }
       });
     } finally { VW = vw; VH = vh; sueloParte = 0; g.restore(); }
-    h.s = s; h.i = i; h.j = j; h.u = cual; hojas.set(k, h); return h;
+    h.s = s; h.i = i; h.j = j; h.q = nitida; h.u = cual; hojas.set(k, h); return h;
   }
   function pinta(cx, cy) {
-    const m = ctx.getTransform(), s = m.a, f = curBiome + (curBiome === 'agencia' ? curEra : '') + WORLD.w + (Taller.original ? 'o' : '');
-    if (f !== quien || salas !== mapRooms || pat !== groundPatterns[curBiome]) { for (const h of hojas.values()) libres.push(h.c); hojas.clear(); if (!groundPatterns[curBiome]) makeGround(); quien = f; salas = mapRooms; pat = groundPatterns[curBiome]; }
-    cual++;
+    const m = ctx.getTransform(), s = m.a, ft = ftOn(), f = curBiome + (curBiome === 'agencia' ? curEra : '') + WORLD.w + (Taller.original ? 'o' : '');
+    if (f !== quien || salas !== mapRooms || pat !== groundPatterns[curBiome]) { for (const h of hojas.values()) libres.push(h.c); hojas.clear(); if (!ft && !groundPatterns[curBiome]) makeGround(); quien = f; salas = mapRooms; pat = groundPatterns[curBiome]; }
+    cual++; nitida = ft ? ftNitida() : 0;   // mientras llega la foto se pinta con la miniatura, y las baldosas se van cambiando de una en una
     const n = Math.ceil(WORLD.w / T), q = Math.ceil(WORLD.h / T), i0 = Math.floor(cx / T), i1 = Math.floor((cx + VW) / T), j0 = Math.floor(cy / T), j1 = Math.floor((cy + VH) / T);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-    if (!ENCIMA.has(curBiome) && (i0 < 0 || j0 < 0 || i1 >= n || j1 >= q)) { ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+    if (!(ft ? FT[curBiome].bajo : ENCIMA.has(curBiome)) && (i0 < 0 || j0 < 0 || i1 >= n || j1 >= q)) { ctx.fillStyle = ft ? FT[curBiome].bg || BIOMES[curBiome].base : '#07090c'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
     let rehechas = 0;
     for (let i = Math.max(0, i0); i <= Math.min(n - 1, i1); i++) for (let j = Math.max(0, j0); j <= Math.min(q - 1, j1); j++) {
       const k = i * 1000 + j; let h = hojas.get(k);
-      if (!h || (h.s !== s && rehechas++ < 1)) h = hornea(k, i, j, s);   // si solo ha cambiado la nitidez, la vieja vale estirada hasta que le toque
+      if (!h || ((h.s !== s || h.q !== nitida) && rehechas++ < 1)) h = hornea(k, i, j, s);   // si solo ha cambiado la nitidez, la vieja vale estirada hasta que le toque
       h.u = cual; const x = Math.round((i * T - cx) * s + m.e), y = Math.round((j * T - cy) * s + m.f);
       if (h.s === s) ctx.drawImage(h.c, x, y); else ctx.drawImage(h.c, x, y, h.c.width * s / h.s, h.c.height * s / h.s);
     }

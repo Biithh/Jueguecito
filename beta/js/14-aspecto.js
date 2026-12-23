@@ -2166,6 +2166,7 @@ function render() {
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
   else if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (ciudadela.js)
+  else if (ftOn()) { ftFloor(cx, cy); drawProps(cx, cy); }   // mapa fotografiado (146-fotos.js)
   else {
   if (!Suelo.TAPADO.has(curBiome)) Suelo.pinta(cx, cy);   // el suelo, guardado por baldosas (suelos.js)
   drawMapFloor(cx, cy);
@@ -2178,7 +2179,7 @@ function render() {
   sueloParte = 2; Mitos.floor(cx, cy); sueloParte = 0; Retos.ground(cx,cy);if(game.trial?.i===0)Retos.marker(cx,cy);
   drawProps(cx, cy);
   }
-  if (curBiome === 'laberinto') drawBackroomsLights(cx, cy);   // fluorescentes del techo (13-mapas.js)
+  if (curBiome === 'laberinto') (ftOn() && muLuces ? muLuces(ctx, cx, cy) : drawBackroomsLights(cx, cy));   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); if (Suelo.n) Suelo.soltar(); } else if (CD.viva) cdSoltar();   // al salir de la base se suelta su foto
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
@@ -2470,7 +2471,7 @@ function render() {
   drawLighting(cx, cy);
   if(darkGarden<1){
     ctx.save();ctx.globalAlpha*=1-darkGarden;
-    Entornos.sky(cx,cy);drawMapSky(cx,cy);drawAmbientAir(cx,cy);
+    if(!ftOn())Entornos.sky(cx,cy);drawMapSky(cx,cy);drawAmbientAir(cx,cy);
     ctx.restore()
   }
   if(game.trial?.i!==0)Retos.marker(cx,cy);
@@ -2784,13 +2785,19 @@ function drawMateTag(cx, cy) {
   ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(playerName(P), x, y - r - 22);
 }
-function drawAtmosphere() {   // rayos de luz por encima del escenario (los bordes oscuros van con la luz: bordes(), en 13-mapas.js)
-  const B = BIOMES[curBiome];
-  if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && OPT.fx !== 'bajo' && curBiome !== 'barco' && !((game.night || 0) > 0.1 && (curBiome === 'camping' || curBiome === 'claro'))) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const [fx, w, ph] of [[0.78, 0.11, 0], [0.55, 0.06, 2], [0.95, 0.05, 4]]) { const x0 = VW * fx, al = 0.07 + 0.03 * Math.sin(game.t * 0.5 + ph), q = ctx.createLinearGradient(x0, 0, x0 - VW * 0.4, VH); q.addColorStop(0, `rgba(255,240,200,${al})`); q.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + VW * w, -10); ctx.lineTo(x0 + VW * w - VW * 0.48, VH + 10); ctx.lineTo(x0 - VW * 0.56, VH + 10); ctx.closePath(); ctx.fill(); }
-    ctx.restore();
+let rayosCv = null;
+const SIN_SOL = new Set(['super', 'laberinto', 'nave', 'estrella', 'hogwarts', 'agencia', 'cristal', 'shibuya', 'cementerio', 'ciudad', 'barco', 'duat', 'nautilus', 'atlantida', 'bifrost']);   // interiores, de noche o bajo el agua: aquí no entran rayos de sol
+function drawAtmosphere() {   // rayos de sol por encima del escenario (los bordes oscuros van con la luz: bordes(), en 13-mapas.js)
+  const B = BIOMES[curBiome]; if (!B || game.lobby || (B.dark || 0) >= 0.6 || mapRooms || SIN_SOL.has(curBiome) || OPT.fx === 'bajo' || ((game.night || 0) > 0.1 && (curBiome === 'camping' || curBiome === 'claro'))) return;
+  const W = Math.ceil(VW / 4), H = Math.ceil(VH / 4);
+  if (!rayosCv || rayosCv.width !== W || rayosCv.height !== H) {   // cada haz son muchas franjas finas superpuestas, así el borde se deshace; se guardan 4,5 veces más fuertes para que no se note la trama
+    rayosCv = document.createElement('canvas'); rayosCv.width = W; rayosCv.height = H; const r = rayosCv.getContext('2d'); r.scale(0.25, 0.25); r.globalCompositeOperation = 'lighter';
+    for (const [fx, w, al] of [[0.84, 0.2, 0.1], [0.6, 0.12, 0.07], [1.03, 0.1, 0.06]]) for (let k = 0; k < 14; k++) {
+      const h = VW * w * (k + 1) / 28, x0 = VW * fx, q = r.createLinearGradient(x0, 0, x0 - VW * 0.42, VH); q.addColorStop(0, `rgba(255,240,205,${(al / 14 * 1.9 * 4.5).toFixed(4)})`); q.addColorStop(0.55, `rgba(255,240,205,${(al / 14 * 4.5).toFixed(4)})`); q.addColorStop(1, 'rgba(255,240,205,0)'); r.fillStyle = q;
+      r.beginPath(); r.moveTo(x0 - h, -10); r.lineTo(x0 + h, -10); r.lineTo(x0 + h * 1.5 - VW * 0.5, VH + 10); r.lineTo(x0 - h * 1.5 - VW * 0.5, VH + 10); r.closePath(); r.fill();
+    }
   }
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = (0.75 + 0.25 * Math.sin(game.t * 0.4)) / 4.5; ctx.drawImage(rayosCv, Math.sin(game.t * 0.11) * VW * 0.02, 0, VW, VH); ctx.restore();
 }
 function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h); }
 function bar(x, y, w, h, f, color, bg) {

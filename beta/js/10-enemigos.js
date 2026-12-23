@@ -240,8 +240,11 @@ function spawnTvaDoor() {
   const eras = Object.keys(ERAS).filter(k => k !== curEra);
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
-  let x = 0, y = 0;
-  for (let k = 0; k < 60; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); if (live.every(Q => Math.hypot(Q.x - x, Q.y - y) > 380) && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2)) break; }
+  // sitio libre de verdad: ni en un objeto, ni dentro de un edificio, ni en un hueco al que no se llega
+  const libre = (x, y) => !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2) && !(mapWalls.length && wallHit(x, y, 58)) && pfReachable(x, y) && pfReachable(x, y + 56);
+  let x = 0, y = 0, ok = false;
+  for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
+  for (let r = 220; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del centro
   game.portal = { x, y, t: 0, life: 1e4, to: out ? opts[Math.floor(Math.random() * opts.length)] : 'agencia', era: eras[Math.floor(Math.random() * eras.length)], tva: 1 };
   sfx('magic');
 }
@@ -270,7 +273,7 @@ function travelTo(to) {
   players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); });
   for (const al of allies) { al.x = WORLD.w / 2 + rand(-60, 60); al.y = WORLD.h / 2 + rand(-60, 60); }
   for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
-  updateCam();
+  if (ftOn()) ftInicio(); updateCam();
   for (const Q of players) if (Q.view) { Q.view.x = Q.x - Q.view.w / 2; Q.view.y = Q.y - Q.view.h / 2; }
   game.flash = 0.5; game.shake = 10;
   rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 0, max: 260, t: 0, life: 0.7, color: '#e9d5ff' });
@@ -279,9 +282,10 @@ function travelTo(to) {
   sfx('magic'); sfx('ult');
   if (net.role === 'host' && players.length > 1) netSend(propsMsg(true));
 }
+const wallPack = w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor', 'lm', 'stone', 'inv', 'cave', 'inner', 'big', 'nocol']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; };   // muro con su aspecto (edificio, estantería…) para mandarlo a los invitados
 function propsMsg(travel) {
-  const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, wh: WORLD.h, p: props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
-    w: (mapDoors.length ? baseWalls : mapWalls).map(w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor', 'lm', 'stone', 'inv', 'cave', 'inner', 'big', 'nocol']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; }), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
+  const m = { k: 'props', b: curBiome, er: curEra, ws: WORLD.w, wh: WORLD.h, ft: ftOn() && !FT[curBiome].azar ? 1 : undefined, p: ftOn() && !FT[curBiome].azar ? [] : props.map(o => [o.kind, Math.round(o.x), Math.round(o.y), o.v, +o.s.toFixed(2), o.solid ? +o.solid.toFixed(1) : 0, o.rot ? +o.rot.toFixed(2) : 0]),
+    w: (mapDoors.length ? baseWalls : mapWalls).map(wallPack), rm: mapRooms, isl: curBiome === 'namek' ? NAMEK_ISL : undefined, dr: mapDoors.map(d => [d.x, d.y, d.w, d.h, d.open ? 1 : 0]) };
   if (travel) m.travel = 1;
   return m;
 }
@@ -389,6 +393,10 @@ function spawnPos(side) {
       alt = alt || { x, y };
     }
   }
+  if (typeof pfOn !== 'undefined' && pfOn && Q) for (let k = 0; k < 60; k++) {   // todo el borde de la pantalla está cerrado: un sitio con camino, fuera de la vista
+    const a = Math.random() * TAU, r = Math.hypot(V.w, V.h) / 2 + m + k * 9, x = Q.x + Math.cos(a) * r, y = Q.y + Math.sin(a) * r;
+    if (x > 30 && x < WORLD.w - 30 && y > 30 && y < WORLD.h - 30 && !(mapWalls.length && wallHit(x, y, 24)) && pfReachable(x, y)) return { x, y };
+  }
   if (alt) return alt;
   return Math.random() < 0.5
     ? { x: Math.random() < 0.5 ? 30 : WORLD.w - 30, y: rand(30, WORLD.h - 30) }
@@ -471,24 +479,40 @@ function nextWave() {
   if (game.wave % BOSS_EVERY === 0) startBoss();
   else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, `Enemigos: vida x${sc.hp.toFixed(1)} · daño x${sc.dmg.toFixed(1)}`); }
 }
+// mapas fotografiados: los edificios se ven aunque se quiten sus muros, así que la arena busca el sitio más despejado cerca de los jugadores
+function estorba(x, y, r) { if (wallHit(x, y, r)) return true; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const l = solidGrid.get(Math.floor((x + a) / SG) * 4096 + Math.floor((y + b) / SG)); if (l) for (const o of l) if ((x - o.x) ** 2 + (y - o.y) ** 2 < (o.solid + r) ** 2) return true; } return false; }   // muro, sólido o agua a menos de r
+function arenaClaro(px, py, R) {
+  let mejor = [px, py], nota = 1e9;
+  for (let i = 0; i < 60; i++) {
+    const a = i * 2.4, d = 26 * Math.sqrt(i) * 5.2, x = clamp(px + Math.cos(a) * d, R + 40, WORLD.w - R - 40), y = clamp(py + Math.sin(a) * d, R + 40, WORLD.h - R - 40); let n = 0;
+    for (let k = 1; k <= 60; k++) { const b = k * 2.4, r = R * 0.95 * Math.sqrt(k / 60), u = x + Math.cos(b) * r, v = y + Math.sin(b) * r; if (estorba(u, v, 20)) n++; else if (pfOn && !pfReachable(u, v)) n += 0.8; }
+    n += Math.hypot(x - px, y - py) / 140; if (n < nota) { nota = n; mejor = [x, y]; }
+  }
+  return mejor;
+}
 function startBoss() {
   game.phase = 'boss';
   let vx = WORLD.w / 2 - P.x, vy = WORLD.h / 2 - P.y;
   const l = Math.hypot(vx, vy);
   if (l < 1) { const a = Math.random() * TAU; vx = Math.cos(a); vy = Math.sin(a); } else { vx /= l; vy /= l; }
   const R = 470;
-  const cx = clamp(P.x + vx * 260, R + 40, WORLD.w - R - 40), cy = clamp(P.y + vy * 260, R + 40, WORLD.h - R - 40);
+  let cx = clamp(P.x + vx * 260, R + 40, WORLD.w - R - 40), cy = clamp(P.y + vy * 260, R + 40, WORLD.h - R - 40);
+  if (ftOn()) [cx, cy] = arenaClaro(cx, cy, R);
   for (const e of enemies) { if (!e.dead) { burst(e.x, e.y, '#6b7280', 5, 120, 3); e.dead = true; } }
   enemies = []; ebullets = []; walls = new OA(); hazards = [];
   for (const Q of players) {    // todos los jugadores entran en la arena
     const dd = Math.hypot(Q.x - cx, Q.y - cy);
     if (dd > R - 60 || dd < 200) {
       const a = dd > 1 ? Math.atan2(Q.y - cy, Q.x - cx) : Math.random() * TAU;
-      Q.x = cx + Math.cos(a) * 280; Q.y = cy + Math.sin(a) * 280;
+      for (let k = 0; k < 80; k++) {   // en su lado del círculo y en sitio libre (y, si se puede, con camino hasta él)
+        const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.16, r = 280 + (k % 3 - 1) * 60, x = cx + Math.cos(b) * r, y = cy + Math.sin(b) * r;
+        if (k && (estorba(x, y, Q.r + 4) || k < 60 && pfOn && !pfReachable(x, y))) continue;
+        if (!k && ftOn()) continue; Q.x = x; Q.y = y; break;
+      }
     }
   }
   game.arena = { x: cx, y: cy, r: 1100, target: R };
-  if (mapWalls.length) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(w => [w.x, w.y, w.w, w.h]) }); }
+  if (mapWalls.length && !ftOn()) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(wallPack) }); }
   const bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
