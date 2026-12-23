@@ -321,6 +321,12 @@ function efBola(g, x, y, r, col, al = 1, rot = 0, sd = 0) {   // esfera de energ
   const T = efHoja('fx-bola', col, 512, 256), im = artGet('fx-bola'); if (!T || !im) return false; const k = Math.floor(game.t * 15 + sd * 8) & 7, s = r * 1.3, n = im.naturalWidth / 4, q = efHoja('fx-halo', col, 64, 64), h = r * 2.7; g.save(); g.translate(x, y); if (q) { g.globalAlpha = al * 0.6; g.drawImage(q, -h, -h, h * 2, h * 2); }
   g.rotate(rot); g.globalAlpha = al; g.drawImage(T, (k & 3) * 128, (k >> 2) * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(im, (k & 3) * n, (2 + (k >> 2)) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
+function efBrasa(g, b, x, y) {   // fuego lanzado por un enemigo: lenguas que se quedan atrás, corazón al rojo y un borde oscuro para que se lea sobre cualquier suelo
+  const sd = (b._id || 0) % 97, a = Math.atan2(b.vy, b.vx), t = game.t, r = b.r, c = Math.cos(a), s = Math.sin(a), low = OPT.fx === 'bajo'; if (!efLlamas(...EF_LL.fuego)) return false;
+  g.save(); g.globalAlpha = 0.5; g.drawImage(cdSoft('60,10,0'), x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); g.restore();
+  for (const [w, l, o] of low ? [[0, 5, 1]] : [[0.42, 4.2, 0.8], [-0.42, 4.4, 0.8], [0, 5.6, 1]]) efLengua(g, 'fuego', x + c * r * 0.9, y + s * r * 0.9, r * l * (0.9 + 0.14 * Math.sin(t * 21 + sd + w * 9)), a + Math.PI + w, t + sd * 0.13 + w, o, sd % 2 ^ (w > 0 ? 1 : 0));
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.drawImage(cdSoft('255,170,50'), x - r * 1.5, y - r * 1.5, r * 3, r * 3); g.globalAlpha = 0.95; g.drawImage(cdSoft('255,250,214'), x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7); g.restore(); return true;
+}
 function efProy(g, b, x, y, a, r, col, cola = 1) {   // bola de energía en vuelo, con cola de plasma detrás
   const T = efHoja('fx-plasma', col, 512, 256); if (!T) return false; b._ef3 = 2; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2901);
   if (cola && OPT.fx !== 'bajo') { const L = r * 4.2 * cola, P = r * 9, o = (((game.t * 700 + b._efk * 400) % P) + P) % P; g.save(); g.translate(x, y); g.rotate(a + Math.PI); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const u = i / 6, h = r * 2.5 * (1 - u * 0.85), sx = ((o + u * L) % P) / P * 440; g.globalAlpha = 0.85 * (1 - u) * (1 - u * 0.3); g.drawImage(T, sx, 0, 72, 128, u * L, -h / 2, L / 6 + 0.5, h); } g.restore(); }

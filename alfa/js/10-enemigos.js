@@ -464,7 +464,7 @@ function startEvent() {
 }
 function banner(text, sub) { game.bannerText = text; game.bannerSub = sub || ''; game.banner = 2.6; game.bannerWho = ''; }   // avisos del juego; los de personaje son cutin() (129-rotulos.js)
 function startRest(len, text) {
-  game.phase = 'rest';
+  game.phase = 'rest'; nextBoss();
   game.phaseT = len;
   banner(text || 'Descanso', `La oleada ${game.wave + 1} llega en ${len} s`);
   spawnItemNear();
@@ -475,7 +475,11 @@ function nextWave() {
   for (const Q of players) { Q.hurtWave = false; if (Q.holyMantle) Q.mantle = 1; }
   game.wave++;
   if (game.wave % BOSS_EVERY === 0) startBoss();
-  else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, sc.hp > 1.04 ? `Vienen más duros: +${Math.round((sc.hp - 1) * 100)} % de vida${sc.dmg > 1.04 ? ` y +${Math.round((sc.dmg - 1) * 100)} % de daño` : ''}` : ''); }
+  else { if ((game.wave + 1) % BOSS_EVERY === 0) nextBoss(); const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, sc.hp > 1.04 ? `Vienen más duros: +${Math.round((sc.hp - 1) * 100)} % de vida${sc.dmg > 1.04 ? ` y +${Math.round((sc.dmg - 1) * 100)} % de daño` : ''}` : ''); }
+}
+function nextBoss() {   // el jefe que toca; se decide antes para que su dibujo ya esté cargado cuando aparezca
+  if (!game.bk || game.bkN !== game.bossCount) { game.bkN = game.bossCount; game.bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)]; }
+  artGet('jefe-piezas'); if (BO_3D[game.bk.kind]) artGet('jefe-' + game.bk.kind); return game.bk;
 }
 function startBoss() {
   game.phase = 'boss';
@@ -495,7 +499,7 @@ function startBoss() {
   }
   game.arena = { x: cx, y: cy, r: 1100, target: R };
   if (mapWalls.length) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(wallPack) }); }
-  const bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
+  const bk = nextBoss();
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
   boss.hp = boss.maxHp = boss.maxHp * bk.hp * (1 + 0.6 * (players.length - 1));

@@ -166,6 +166,7 @@ function foBala(m, R, t, id, a) {   // el proyectil modelado, centrado en el ori
   return false;
 }
 function foShot(b, x, y) {
+  if ((b.color === '#fb923c' || b.color === '#f97316') && efBrasa(ctx, b, x, y)) return;   // aliento y fuego: llamas de verdad
   const mt = FO_MAT[b.color];
   const k = b.color + '|' + Math.round(b.r) + (mt ? 'm' : ''); let c = FO_SH.get(k);
   if (!c) { if (FO_SH.size > 80) FO_SH.clear(); const R = Math.round(b.r), W = R * 9, H = R * 5; c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2); g.translate(W - R * 2.5, H / 2); const col = b.color, q = g.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 2.4); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.5; g.fillStyle = q; g.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
