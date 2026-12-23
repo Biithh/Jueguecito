@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Beta · Lo que pidió el usuario tras probar la copia de escritorio (22-12-2026)
 **Fallos**
 - [x] Clic derecho mantenido: el ratón se queda quieto hasta soltarlo. Son los gestos del ratón de Edge u Opera (en Chromium con eventos reales el juego responde bien): la web lo detecta y explica cómo quitarlos; en el .exe no existen. **Falta que el usuario lo confirme en su equipo.**
-- [ ] Va a tirones; los rayos (Broly) sobre todo. La próxima copia, en **.exe**. Hecho: nitidez y efectos que se ajustan solos (`nitidezAuto`) y ajuste «Nitidez». Falta aligerar las técnicas más caras y el .exe.
+- [ ] Va a tirones; los rayos (Broly) sobre todo. La próxima copia, en **.exe**. Hecho: nitidez y efectos que se ajustan solos (`nitidezAuto`) y ajuste «Nitidez». Hecho también (23-12-2026): el suelo guardado por baldosas (`suelos.js`), que era lo que más pesaba en todos los mapas (la mitad de coste). Falta probarlo en su ordenador con el .exe.
 - [x] El ácido del Alien daña donde no se ve ácido.
 - [x] Pac-Man tiene pies que se mueven: fuera.
 - [x] Bill Cipher mira siempre hacia arriba: que mire hacia delante.
@@ -31,7 +31,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [x] Ultis con preparación (`gesto@segundos` en `ANIMS`, `impulso` en `16-animaciones.js`); Iron Man carga el reactor 1,1 s.
 - [x] Alientos en cono (`soplos.js`): Superman, Sub-Zero y Demonio; Scorpion se corta con los muros.
 - [x] Proyectiles de los básicos y habilidades: cada uno con su estela y su cabeza (`proyectiles.js`; fuera la cola de luz común de `Fulgor.shot`).
-- [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan. Vistas las 268 (23-12-2026). **Por rehacer el dibujo**: Tanjiro (dragón de agua), los cuatro Spinjitzu, Moon Knight, Fern, Korra, Aquaman (Karathen), Freddy, Harry (ciervo), Mewtwo, Homer (Cerdo Araña), Tormenta, Knuckles (que se vea la Esmeralda), Madara (meteoritos), Cell (que se hinche), Freezer (Supernova) e Itachi (Tsukuyomi). **No se nota nada al lanzarla**: Escopetera, Mono, Tracer, Doom Slayer, Maki, Jett y Nezuko.
+- [x] Repaso de todas las ultis (26 rehechas el 23-12-2026 en `nuevas-9.js` y `nuevas-10.js`): que peguen con el personaje y se entiendan. Vistas las 268 (23-12-2026). **Por rehacer el dibujo**: Tanjiro (dragón de agua), los cuatro Spinjitzu, Moon Knight, Fern, Korra, Aquaman (Karathen), Freddy, Harry (ciervo), Mewtwo, Homer (Cerdo Araña), Tormenta, Knuckles (que se vea la Esmeralda), Madara (meteoritos), Cell (que se hinche), Freezer (Supernova) e Itachi (Tsukuyomi). **No se nota nada al lanzarla**: Escopetera, Mono, Tracer, Doom Slayer, Maki, Jett y Nezuko.
 **Personajes**
 - [x] Godzilla: seis alientos distintos (`titanes.js`) y macroexplosión de Minus One.
 - [x] David Martínez: el Sandevistan cambia toda la pantalla.

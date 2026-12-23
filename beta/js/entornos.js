@@ -3,7 +3,7 @@
 const Entornos=(()=>{
  const themes={shibuya:'#f367cc',bosque:'#acd878',cristal:'#af80ff',nieve:'#bde4ff',coliseo:'#ffc067',namek:'#38f3dc',cementerio:'#ee9e48',nave:'#24c5de'};
  function floor(cx,cy,VW=window.innerWidth/ZOOM,VH=window.innerHeight/ZOOM,mini=false){
- const m=curBiome,g=ctx,t=game?.t||0,low=mini||OPT.fx==='bajo';
+ const m=curBiome,g=ctx,t=game?.t||0,fijo=sueloParte===1,low=mini||(OPT.fx==='bajo'&&!fijo);
  if(Taller.original||!themes[m])return;
  const view=(x,y,r)=>x+r>=cx&&x-r<cx+VW&&y+r>=cy&&y-r<cy+VH;
  const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -44,6 +44,7 @@ const Entornos=(()=>{
   const c=colors[Math.floor(r()*4)];x+=r()*170;y+=r()*150;
   glow(c+'42',x,y,190);
   for(let i=0;i<18;i++)rect(c+'30',x+Math.sin(i*8)*23,y+i*4,r()*65,2);
+  if(fijo)return;
   const a=(t*1.4+r())%1;g.save();g.translate(x,y);g.scale(1,.4);ring('#8fdeff55',0,0,a*21);g.restore()
  })
  }else if(m==='coliseo'){
@@ -148,17 +149,17 @@ const Entornos=(()=>{
     for(let n=0;n<6;n++)dot(['#258551bb','#5db954aa','#188966b0'][n%3],vx+Math.sin(n)*8,vy+Math.cos(n)*8,3,12,n+ph);
     dot('#ffdc78',vx,vy,2)
    }
-   if(!low)for(let j=0;j<14;j++){let sx=xx+r()*150,sy=yy+r()*140+Math.cos(t+ph+j)*8;dot('#fcff9566',sx,sy,4);dot('#fffebe',sx,sy,1.5)}
+   if(!low&&!fijo)for(let j=0;j<14;j++){let sx=xx+r()*150,sy=yy+r()*140+Math.cos(t+ph+j)*8;dot('#fcff9566',sx,sy,4);dot('#fffebe',sx,sy,1.5)}
   }else{
    glow('#793bbb54',xx,yy,185);
    for(let j=0;j<3;j++){
     const vx=xx+Math.sin(j*2.7)*24,vy=yy+Math.cos(j*2.7)*22;
-    glow('#fa730679',vx,vy,68);rect('#734b39',vx-4,vy-6,9,16);rect('#ffd989',vx-4,vy-7,8,12);dot('#ff9100',vx,vy-12,5,9+Math.sin(t*7+x),.24);dot('#fffbbe',vx,vy-9,2,5);
+    glow('#fa730679',vx,vy,68);rect('#734b39',vx-4,vy-6,9,16);rect('#ffd989',vx-4,vy-7,8,12);if(!fijo){dot('#ff9100',vx,vy-12,5,9+Math.sin(t*7+x),.24);dot('#fffbbe',vx,vy-9,2,5)}
    }
    for(let j=0;j<16;j++)dot('#e68e3a9a',xx+r()*135,yy+r()*135,6,2,r()*3);
   }
  });
- if(!woods){
+ if(!woods&&!fijo){
   local(1600,1600,t*.025,()=>{
    for(const r of [233,242,276])ring('#d49aff88',0,0,r,2);
    for(let j=0;j<12;j++)local(0,0,j*TAU/12,()=>{draw([-95,210,0,126,95,210],null,'#af5fff77',2);dot('#db85ff',0,258,4);draw([-10,258,0,247,10,258,0,269,-10,258],null,'#dd9bff99',1.5)})
@@ -171,8 +172,6 @@ const Entornos=(()=>{
  if(Taller.original||OPT.fx==='bajo'||!themes[curBiome])return;
  const g=ctx,t=game.t,c=themes[curBiome],m=curBiome;
  g.save();
- const v=g.createRadialGradient(VW/2,VH/2,VH*.28,VW/2,VH/2,Math.hypot(VH,VW)*.56);
- v.addColorStop(0,'#00000000');v.addColorStop(1,'#0408207c');g.fillStyle=v;g.fillRect(0,0,VW,VH);
  if(m==='bosque'||m==='cristal'||m==='cementerio'){
   for(let i=-1;i<6;i++){
    const x=i*396-(cx*.26)%396+28*Math.sin(t*.3+i);

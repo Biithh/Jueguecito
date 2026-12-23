@@ -5,6 +5,7 @@ const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d', { alpha: false });   // el lienzo no es transparente: el navegador lo junta con la página más deprisa
 let ctx = mainCtx;
 let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
+let sueloParte = 0;   // qué mitad del suelo se está pintando (suelos.js): 0 todo, 1 solo lo fijo, 2 solo lo que se mueve
 // móvil: pantalla táctil sin ratón → joystick, apuntado y disparo automáticos, y la cámara un poco más alejada
 let MOBILE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let NITIDEZ = 1;   // parte de los píxeles de la pantalla que se dibujan: baja sola si el equipo no llega (nitidezAuto, 15-online.js) o la fija el ajuste «Nitidez»

@@ -152,8 +152,17 @@ function floor(cx,cy){
  ctx.save();ctx.translate(-cx,-cy);ctx.beginPath();ctx.rect(0,0,WORLD.w,WORLD.h);ctx.clip();
  ctx.lineWidth=2;ctx.strokeStyle=col+'26';
  const disk=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke()};
+ const fijo=sueloParte===1,vivo=sueloParte===2;
  if(i>=4)sueloAtlas(ctx,i,t,cx,cy,VW,VH);
- else for(let x=Math.floor(cx/160)*160;x<cx+VW+160;x+=160)
+ else if(vivo&&i===3){   // ondas y burbujas del agua, cada color en un solo trazo
+ const a=new Path2D(),b=new Path2D();
+ for(let x=Math.floor(cx/160)*160;x<cx+VW+160;x+=160)for(let y=Math.floor(cy/160)*160;y<cy+VH+160;y+=160){
+  for(let k=0;k<3;k++){const px=x+80+Math.sin(k+x+t)*8,r=40+k*18;a.moveTo(px+r,y+80);a.arc(px,y+80,r,0,TAU)}
+  const px=x+63+12*Math.sin(t+y),py=y+140-(t*19+Math.abs(x+y))%140;b.moveTo(px+5,py);b.arc(px,py,5,0,TAU)
+ }
+ ctx.stroke(a);ctx.strokeStyle=col+'62';ctx.stroke(b)
+ }
+ else if(!vivo&&!(fijo&&i===3))for(let x=Math.floor(cx/160)*160;x<cx+VW+160;x+=160)
  for(let y=Math.floor(cy/160)*160;y<cy+VH+160;y+=160){
  ctx.save();ctx.translate(x,y);
  if(i===0){ctx.strokeRect(4,4,152,152);ctx.strokeRect(13,13,134,134);disk(0,0,14);ctx.fillStyle='#bcd9ff14';ctx.fillRect(22,22,116,116)}
@@ -162,7 +171,7 @@ function floor(cx,cy){
  if(i===3){for(let k=0;k<3;k++)disk(80+Math.sin(k+x+t)*8,80,40+k*18);ctx.strokeStyle=col+'62';disk(63+12*Math.sin(t+y),140-(t*19+Math.abs(x+y))%140,5)}
  ctx.restore()
  }
- for(let x=320;x<3200;x+=640)for(let y=320;y<3200;y+=640){
+ if(!fijo)for(let x=320;x<3200;x+=640)for(let y=320;y<3200;y+=640){
  if(x<cx-120||x>cx+VW+120||y<cy-120||y>cy+VH+120)continue;
  ctx.save();ctx.translate(x,y);const gr=ctx.createRadialGradient(0,0,1,0,0,110);gr.addColorStop(0,col+'66');gr.addColorStop(1,col+'00');ctx.fillStyle=gr;ctx.fillRect(-110,-110,220,220);
  ctx.strokeStyle=col;disk(0,0,69);ctx.setLineDash([12,8]);ctx.lineDashOffset=-t*22;disk(0,0,78);

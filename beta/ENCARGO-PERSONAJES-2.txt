@@ -1,0 +1,218 @@
+ENCARGO 2 PARA CHATGPT — Más personajes y variantes de Asedio (beta)
+(23-12-2026)
+
+Igual que en las tandas 1 a 7: TÚ SOLO DIBUJAS EL PERSONAJE. Las habilidades, los efectos, las invocaciones, los sonidos y
+meterlo en el juego los hago yo (Claude). Las siete tandas entraron sin tocar ni una línea de tus fichas: sigue así.
+
+============================================================ QUÉ ENTREGAR (por tanda, un zip con dos archivos)
+1) fichas-tandaN.js, con el mismo formato de siempre: Fichas.ID = (ctx, segundos, opciones). Centro (0,0), frente hacia +Y,
+   cabeza de unos 16 de radio, Canvas 2D sin librerías, nada de Math.random ni shadowBlur ni filter, Path2D guardados.
+   opciones: mueve · golpe 0-1 y lado 1/-1 (ataque básico con esa mano) · ab 0-1 (clic derecho) · c 0-1 · ulti 0-1 · carga 0-1 ·
+   forma ('' o el nombre que pone cada uno abajo) · sinArma (la ha lanzado y no la lleva).
+2) visor.html, como los que ya haces.
+
+REGLAS QUE NO CAMBIAN
+- Visto SIEMPRE desde arriba. Que se reconozca a 60 píxeles sin leer el nombre: mira imágenes de referencia de cada uno.
+- Contorno oscuro (#110e1b), dos o tres tonos por material, luz arriba a la izquierda.
+- Cada pose (ab, c, ulti, golpe) tiene que verse DISTINTA de estar quieto: mueven las manos, el arma o el cuerpo de la ficha.
+- Si pone «dos cuerpos» o «forma», es otro dibujo entero, no el mismo con otro color.
+- Haz las tandas EN ORDEN y de una en una. Mejor 8 muy buenos que 20 parecidos.
+
+«Poses» es lo que tienes que dibujar tú. «Juega así» es para que entiendas al personaje: eso lo programo yo.
+
+============================================================ TANDA 8 · SIGUE IGUAL QUE EN EL PRIMER ENCARGO (14)
+Morty, Dipper y Mabel, Princesa Chicle, Aku, Coraje, Tom y Jerry, Optimus Prime, Darth Maul, Jack Sparrow, Jason, Pennywise,
+Indiana Jones, Jack Skellington y WALL-E. Sus descripciones están en ENCARGO-PERSONAJES.txt.
+
+============================================================ TANDA 9 · LOS QUE SE QUEDARON SIN DIBUJAR (9)
+Estaban en las tandas 3, 4, 6 y 7 pero no venían en los zips. La descripción completa está en el primer encargo.
+* EREN, TITÁN FUNDADOR (vfundador): pelo largo, vendas, torso desnudo. forma 'titan': esqueleto enorme de costillas con la cabeza colgando.
+* TANJIRO, REY DE LOS DEMONIOS (vtanjirorey): ojos rojos rasgados, marca de llama en media cara, pelo suelto, tentáculos con bocas en la espalda.
+* LINK, DEIDAD FIERA (vdeidad): pelo blanco, cara pintada, túnica clara y armadura, espada de doble hoja en hélice.
+* KONG, NUEVO IMPERIO (vkongb): King Kong con el guante mecánico amarillo y gris en el brazo derecho, barba y hacha. forma 'suko': Suko en la mano.
+* AIZEN (aizen): pelo castaño hacia atrás con un mechón, abrigo blanco de Hueco Mundo, katana. forma 'mariposa': alas blancas con ojos.
+* ROY MUSTANG (mustang): uniforme militar azul, guantes blancos con el círculo rojo. La pose ab es el chasquido de dedos.
+* TRAFALGAR LAW (law): gorro blanco con manchas, abrigo negro con plumas, katana larguísima con pompón, tatuajes en los dedos.
+* BARBABLANCA (barbablanca): enorme, bigote blanco en media luna, pañuelo, abrigo blanco a los hombros, alabarda.
+* MALENIA (malenia): casco dorado con alas que tapa los ojos, melena roja larga, brazo derecho dorado con la espada. forma 'diosa': alas de mariposas.
+
+============================================================ TANDA 10 · LOS QUE HA PEDIDO EL DUEÑO DEL JUEGO (11)
+* EVA-01 (eva01, de Evangelion): robot morado y verde, cuerno en la frente, pilones en los hombros, cable enchufado a la espalda.
+  Poses: golpe = cuchillada; ab = brazos en cruz (Campo AT); c = apunta el fusil enorme; forma 'berserk' = mandíbula abierta, a cuatro patas.
+  Juega así: va enchufado a un cable; si se aleja, le quedan 60 s de batería. Básico: cuchillo progresivo. Clic: Campo AT (muro de octógonos
+  naranjas que para todo). C: Fusil de positrones. Ulti: Berserk (se suelta, ruge y despedaza a los que tiene cerca; se cura al devorar).
+* EVA (eva, la de WALL-E): huevo blanco brillante que flota, visor negro con ojos azules ovalados, brazos como aletas.
+  Poses: golpe = brazo convertido en cañón; ab = brazos pegados y volando; c = compuerta del pecho abierta con la plantita.
+  Juega así: Básico: cañón de plasma. Clic: Vuelo supersónico. C: Directiva (guarda la planta y cura). Ulti: Baile en el espacio (viene WALL-E con el
+  extintor y dan vueltas juntos curando y disparando).
+* PROFESOR X (profesorx): calvo, traje oscuro, silla de ruedas dorada con la X vista desde arriba.
+  Poses: golpe y ab = dos dedos en la sien; ulti = casco de Cerebro puesto; la silla no anda: flota y se inclina.
+  Juega así: Básico: golpe mental (rebota de cabeza en cabeza). Clic: Control mental (un enemigo pelea para ti). C: ¡A mí, mis X-Men! (aparece uno al azar:
+  Cíclope, Tormenta, Lobezno…). Ulti: Cerebro (sala azul con las siluetas de todos los enemigos del mapa, y los apaga de uno en uno).
+* ROGUE (rogue): melena castaña rizada con mechón blanco, traje verde y amarillo, cazadora marrón, guantes amarillos.
+  Poses: golpe = puñetazo volando; ab = mano sin guante; forma 'robado' = los ojos y el puño con el color del poder que lleva.
+  Juega así: Clic: Absorber (toca a un enemigo y se queda con lo que hace: disparar, embestir, explotar…). C: Vuelo. Ulti: Todos a la vez (usa seguidos
+  los poderes de sus compañeros: rayo óptico, piel de acero, garras y teletransporte).
+* NIGHTCRAWLER (nightcrawler): piel azul, ojos amarillos, orejas de punta, cola larga con flecha, traje rojo y negro, manos de tres dedos.
+  Poses: golpe = estocada; c = un segundo sable en la cola; ulti = tres sables; la cola siempre se mueve.
+  Juega así: Básico: esgrima. Clic: ¡BAMF! (se teletransporta y deja humo morado de azufre que quema). C: Pasajero (se lleva a un enemigo y lo suelta
+  desde arriba). Ulti: Tormenta de BAMF (aparece y desaparece junto a todos).
+* ANT-MAN (antman): casco plateado con ojos rojos, traje rojo y negro. Tres tamaños: el dibujo lo escalo yo.
+  Poses: golpe = gancho; ab = se encoge en cuclillas; c = lanza un disco; forma 'gigante' = el mismo pero más ancho, visto desde más arriba.
+  Juega así: Clic: Encogerse (pasa entre los pies y el siguiente golpe manda volando). C: Disco Pym (un camión de juguete que crece al caer). Ulti: Hombre
+  gigante. Pasiva: a veces llega Antony, la hormiga con alas.
+* STAN (stan): cabeza grande y redonda de South Park, gorro azul con borde y pompón rojos, chaqueta marrón, manoplas rojas.
+  Poses: forma 'heroe' = Herramientas, su superhéroe: gafas de obra, cinturón con herramientas, taladros en las manos.
+  Juega así: Básico: bolas de nieve. Clic: Balonazo. C: Sparky (su perro). Ulti: Herramientas (sierras, martillos y taladros).
+* KYLE (kyle): ushanka verde, chaqueta naranja con cuello verde, manoplas verdes.
+  Poses: ab = patada a balón parado; forma 'heroe' = Cometa Humana, con la cometa a la espalda.
+  Juega así: Básico: palo de hockey. Clic: ¡Patea al bebé! (su hermano Ike sale rodando y rebota). C: Discurso («hoy he aprendido algo»: cura al equipo).
+  Ulti: Cometa Humana (vuela y lanza rayos por los ojos).
+* CARTMAN (cartman): el más ancho, gorro turquesa con pompón amarillo, chaqueta roja, manoplas amarillas.
+  Poses: golpe = porra de policía; ab = sobre el triciclo; forma 'heroe' = El Mapache: orejas, antifaz, garras y capa.
+  Juega así: Básico: porra. Clic: Triciclo («¡respetad mi autoridad!»). C: Snacks (come, se cura y engorda: más vida y más lento). Ulti: El Mapache, montado
+  en Cthulhu.
+* KENNY (kenny): parka naranja cerrada, solo se le ven los ojos por el agujero redondo de la capucha.
+  Poses: forma 'heroe' = Mysterion: capucha morada con un «?», capa y calzoncillos verdes; forma 'angel' = con alas y aureola.
+  Juega así: Pasiva: cuando muere vuelve a aparecer («¡Han matado a Kenny!») con una explosión distinta cada vez. Básico: tirachinas. Clic: Ratas. C: Princesa
+  Kenny (monta un unicornio de arcoíris). Ulti: Mysterion.
+* BUTTERS (butters): mechón rubio, chaqueta turquesa, frota los nudillos cuando está quieto.
+  Poses: quieto = se frota las manos; forma 'heroe' = Profesor Caos: casco de papel de plata, capa verde y guantes.
+  Juega así: Básico: martillo de juguete. Clic: Estrella ninja. C: ¡Estás castigado! (se esconde y se cura). Ulti: Profesor Caos (cada pocos segundos pasa algo
+  distinto: rayos, hámsters, papel de plata que devuelve disparos).
+
+============================================================ TANDA 11 · MARVEL Y DC (10)
+* FÉNIX (fenix): Jean Grey pelirroja, traje verde y dorado con el pájaro. forma 'oscura' = traje rojo, ojos de fuego y alas de llamas.
+  Juega así: levanta cosas con la mente y cada baja llena el fuego; al llenarse se vuelve Fénix Oscura. Ulti: el pájaro de fuego cruza el mapa.
+* LOS 4 FANTÁSTICOS (cuatrof): CUATRO dibujos: forma '' = Mr. Fantástico, 'invisible' = Sue, 'antorcha' = Johnny en llamas, 'cosa' = Ben de rocas naranjas.
+  Juega así: el clic cambia de uno a otro, cada uno con su golpe. Ulti: los cuatro a la vez en el Fantasticar.
+* PUNISHER (punisher): calavera blanca enorme en el chaleco negro, dos correas de munición. Poses: ab = lanzagranadas; ulti = ametralladora pesada.
+  Juega así: tres armas que se vacían una tras otra. C: Mina. Ulti: Sin perdón (una ráfaga que no para mientras acierte).
+* BLADE (blade): gafas de sol, abrigo negro largo de cuero, espada a la espalda. Poses: golpe = tajo; ab = lanza el glaive (sinArma).
+  Juega así: muerde a los que están a punto de morir y se cura. Clic: Glaive que vuelve. C: Estaca. Ulti: Sed (de noche, ojos rojos).
+* MYSTERIO (mysterio): pecera de cristal con humo verde dentro, capa morada con broches de ojo, traje de escamas verdes.
+  Juega así: nada de lo que se ve es verdad: copias suyas, drones escondidos. Ulti: Ilusión (los enemigos ven un Mysterio gigante y pegan al aire).
+* HELA (hela): casco negro con cuernos en abanico, traje negro y verde. forma 'suelta' = melena negra sin el casco.
+  Juega así: Básico: espadas negras que saca de la nada. C: Fenris (el lobo gigante). Ulti: Diosa de la muerte (el suelo se llena de espadas).
+* NIGHTWING (nightwing): antifaz, traje negro con el pájaro azul de brazo a brazo, dos bastones eléctricos.
+  Juega así: acrobacias: cada golpe sin que te toquen sube el combo. Clic: Voltereta. C: Bastones juntos en vara. Ulti: Dúo dinámico (viene Batman).
+* SHAZAM (shazam): dos cuerpos: '' = traje rojo con el rayo dorado y capa blanca; 'nino' = Billy, sudadera roja con capucha.
+  Juega así: grita ¡SHAZAM! y le cae un rayo que daña alrededor y lo cambia de niño (rápido y escurridizo) a héroe (fuerte). Ulti: seis rayos.
+* HIEDRA VENENOSA (hiedra): melena roja con hojas, piel verdosa, traje de hojas; enredaderas a los pies.
+  Juega así: planta flores en el suelo: unas muerden, otras curan. Clic: Beso (el enemigo la defiende). Ulti: Jardín del Edén (el mapa se llena de selva).
+* DOCTOR MANHATTAN (manhattan): azul que brilla, calvo, átomo de hidrógeno en la frente. Poses: ulti = varios de él, sentado en el aire.
+  Juega así: vive el tiempo a la vez: su golpe cae donde el enemigo VA a estar. Clic: Desmontar (separa al enemigo en piezas). C: Marte. Ulti: Tres a la vez.
+
+============================================================ TANDA 12 · ANIME, PRIMERA PARTE (12)
+* MIGHT GUY (guy, Naruto): mono verde, chaleco, cejas gordas, casco de pelo. forma 'puertas' = piel roja, vapor rojo, pelo hacia arriba.
+  Juega así: abre las puertas de una en una: más daño y más velocidad, pero se quema la vida. Ulti: Octava puerta, Guy Nocturno (una patada con dragón rojo).
+* MINATO (minato): rubio de punta, capa blanca con llamas rojas, kunái de tres puntas. Poses: ab = lanza el kunái; ulti = Rasengan en la mano.
+  Juega así: deja kunáis marcados y salta entre ellos. Ulti: Destello amarillo (aparece en todos los kunáis a la vez).
+* GAARA (gaara): pelirrojo, ojeras negras, 愛 en la frente, calabaza de arena a la espalda.
+  Juega así: la arena para sola los golpes. Clic: Ataúd de arena. C: Nube de arena. Ulti: Shukaku (mapache gigante de arena).
+* KAIDO (kaido, One Piece): cuernos, barba, abrigo morado, garrote con pinchos. forma 'dragon' = dragón azul larguísimo.
+  Juega así: Básico: garrote. Clic: Aliento de fuego. C: Trago (se emborracha y pega más raro). Ulti: Forma de dragón.
+* DOFLAMINGO (doflamingo): gafas finas moradas, abrigo de plumas rosas, dedos en garra con hilos.
+  Juega así: hilos: corta, columpia y maneja a los enemigos como marionetas. Ulti: Jaula de pájaro (hilos que se van cerrando).
+* KIRA (kira, JoJo): rubio, traje morado, corbata de calaveras. forma 'stand' = Killer Queen, el gato rosa, detrás.
+  Juega así: lo que toca es una bomba y la explota con el pulgar. C: Sheer Heart Attack (tanquecito que persigue). Ulti: Bites the Dust (el tiempo vuelve atrás).
+* DIAVOLO (diavolo): pelo rosa con manchas, ropa de red; King Crimson, stand rojo con cara en la frente.
+  Juega así: borra el tiempo: nadie recuerda esos segundos, y todos aparecen donde iban a estar. Ulti: Epitafio + golpe a través del pecho.
+* TATSUMAKI (tatsumaki, One Punch Man): bajita, pelo verde rizado, vestido negro, flota.
+  Juega así: levanta trozos de suelo y enemigos. C: Aplastar. Ulti: Tornado del terror (arranca un trozo del mapa y lo deja caer).
+* GAROU (garou): pelo blanco de punta. forma 'monstruo' = piel oscura de roca y ojos amarillos; forma 'cosmico' = estrellas dentro del cuerpo.
+  Juega así: aprende el golpe del último que le pegó y se lo devuelve. Dos transformaciones. Ulti: Puño del dios de la caza.
+* REZE (reze, Chainsaw Man): pelo morado, gargantilla con anilla de granada. forma 'bomba' = cabeza de torpedo y falda de mechas.
+  Juega así: se quita la anilla para transformarse; explota para moverse. C: Dedos bomba. Ulti: Última cita (fuegos artificiales).
+* MOMO Y OKARUN (dandadan, Dandadan): Momo con pendientes y aura de manos rojas; Okarun con gafas. forma 'turbo' = Okarun con boca de Turbo Abuela y pelo blanco.
+  Juega así: cambias entre los dos; juntos pegan más. Ulti: Turbo Abuela (carrera por todo el mapa).
+* KAFKA (kafka, Kaiju n.º 8): forma 'humano' = uniforme táctico; '' = kaiju n.º 8, placas de hueso y líneas azules que brillan.
+  Juega así: un puñetazo que hace desaparecer lo que tiene delante, y luego se enfría. Ulti: Pelea en serio (100 % de fuerza liberada).
+
+============================================================ TANDA 13 · ANIME, SEGUNDA PARTE (12)
+* KENSHIRO (kenshiro, El Puño de la Estrella del Norte): chaleco de cuero, cejas gordas, siete cicatrices en el pecho.
+  Juega así: cada golpe toca un punto; tres segundos después… «ya estás muerto» y estalla. Ulti: ¡ATATATATA! (cien puñetazos).
+* SEIYA (seiya, Saint Seiya): armadura blanca y roja de Pegaso. forma 'sagitario' = armadura dorada con alas y arco.
+  Juega así: Básico: Meteoros. C: cuantas más veces cae, más fuerte se levanta. Ulti: Armadura de Sagitario y flecha dorada.
+* SHIN-CHAN (shinchan): cabeza grande con cejas negras, camiseta roja, pantalón amarillo.
+  Juega así: los enemigos se avergüenzan y se paran. Clic: Baile del culito. C: Chocobis. Ulti: Ultrahéroe (con Nevado).
+* OLIVER ATOM (oliver, Oliver y Benji): equipación blanca y azul con el 10, balón siempre en los pies.
+  Juega así: solo tiene un balón: rebota y hay que recuperarlo. Clic: Pared con Tom. Ulti: Catapulta infernal, con el campo que no se acaba nunca.
+* YUGI (yugi, Yu-Gi-Oh!): pelo de punta negro, rojo y rubio, Puzle del Milenio, disco de duelo en el brazo.
+  Juega así: roba cartas: Mago Oscuro, Kuriboh, trampas. Ulti: Exodia (junta las cinco piezas) o Slifer.
+* LIGHT Y RYUK (light, Death Note): Light con traje y cuaderno; Ryuk detrás, alas negras de plumas y ojos amarillos.
+  Juega así: apunta el nombre de un enemigo: a los 5 s le da un infarto. C: Trato por los ojos (la mitad de la vida por ver nombres). Ulti: Hojas y hojas.
+* NATSU (natsu, Fairy Tail): pelo rosa de punta, bufanda blanca de escamas, chaleco. forma 'dragon' = rayos y fuego.
+  Juega así: se come el fuego del suelo para curarse. Clic: Rugido del dragón. Ulti: Modo dragón del rayo y del fuego.
+* ASTA (asta, Black Clover): pelo ceniza, capa negra, espadón negro más grande que él. forma 'demonio' = medio cuerpo negro con un ala.
+  Juega así: antimagia: corta las balas y las manda de vuelta. Ulti: Unión con el demonio.
+* MEGUMIN (megumin, KonoSuba): sombrero de bruja, parche, capa roja y negra, bastón.
+  Juega así: solo una cosa: ¡EXPLOSIÓN! Se carga 10 s recitando, arrasa todo… y se queda tirada en el suelo hasta que la recogen.
+* KURAPIKA (kurapika, Hunter x Hunter): rubio, ropa azul y dorada, cadenas en la mano. forma 'ojos' = ojos rojos.
+  Juega así: cinco cadenas, una por dedo: curar, atar, juzgar, robar y buscar. Ulti: Ojos escarlata.
+* NETERO (netero): viejo con moño y barba, chándal con corazón; estatua dorada de cien brazos detrás. forma 'cero' = consumido.
+  Juega así: reza (instantáneo) y cae una mano dorada distinta según hacia dónde apuntes. Ulti: Mano cero (y si muere, la rosa).
+* BYAKUYA (byakuya, Bleach): pelo negro con horquillas blancas, bufanda, haori blanco. sinArma cuando la espada se vuelve pétalos.
+  Juega así: Senbonzakura: mil pétalos rosas que cortan y que tú guías con el ratón. Ulti: Bankai (filas de espadas que se deshacen).
+
+============================================================ TANDA 14 · VIDEOJUEGOS (16)
+* CAPITÁN FALCON (falcon): casco rojo con halcón, traje azul, bufanda amarilla. Ulti: FALCON… PUNCH, y el Blue Falcon.
+* RAYMAN (rayman): sin brazos ni piernas (manos y pies sueltos flotando), nariz grande, tupé rubio, pañuelo rojo. Sus puños vuelan y vuelven (sinArma).
+* GORDON FREEMAN (freeman): traje naranja con la lambda, gafas, palanca. Clic: Pistola antigravedad (coge lo que sea y lo dispara). Ulti: Headcrabs… contra ellos.
+* BIG DADDY (bigdaddy, BioShock): escafandra redonda con ventanas que brillan, taladro en el brazo. Lleva a la Hermanita: si le pegan, se enfurece.
+* DOVAHKIIN (dovahkiin, Skyrim): casco de hierro con cuernos, pieles. Clic: ¡FUS RO DAH! (tres palabras, cada una más fuerte). Ulti: llama a Odahviing.
+* PYRAMID HEAD (pyramid, Silent Hill): pirámide de metal oxidado, delantal, cuchillo gigante que arrastra. Ulti: el Otro Mundo (sirena, óxido y oscuridad).
+* HUGGY WUGGY (huggy): azul, peludo, brazos larguísimos, sonrisa llena de dientes. Abraza y no suelta. Ulti: sale de los conductos.
+* EL CORDERO (cordero, Cult of the Lamb): corderito blanco con corona roja de un ojo y capa roja. Convierte enemigos caídos en seguidores. Ulti: Sermón.
+* EL GANSO (ganso, Untitled Goose Game): ganso blanco. ¡HONK! asusta; roba las armas de los enemigos y las esconde. Ulti: el pueblo entero lo persigue.
+* UNDYNE (undyne, Undertale): armadura, pelo rojo en coleta, parche, lanzas azules. forma 'inmortal'. Pone a los enemigos el alma verde: no se pueden mover.
+* SPAMTON (spamton, Deltarune): muñeco de nariz larga y gafas rosa y amarilla. Todo son ofertas: [[GRAN GANGA]]. forma 'neo' = con alas y cables.
+* PEACH (peach): corona, vestido rosa, sombrilla. Clic: Toad delante de escudo. C: Flotar. Ulti: Durmiente (todos dormidos y melocotones que curan).
+* YOSHI (yoshi): verde con silla roja. Se traga enemigos y los pone como huevos que luego lanza. Ulti: alas y huevo gigante.
+* WARIO (wario): gorra amarilla con W, bigote en zigzag, mono morado. Moto, ajo y pedo que se carga con el tiempo. Ulti: Wario-Man.
+* SIGMA (sigma, Overwatch): flota descalzo, placas en la espalda, esferas negras. Clic: Masa gravitatoria. Ulti: Flujo (todos arriba… y abajo).
+* MONTAPUERCOS (montapuercos, Clash Royale): cresta, barba, martillo, encima de un cerdo. Salta muros. Ulti: ¡MONTAPUERCOOOS! (estampida).
+
+============================================================ TANDA 15 · DIBUJOS, CINE E INTERNET (18)
+* BENDER (bender, Futurama): robot gris cilíndrico, antena, puro. Se separa: brazos y cabeza van solos. Ulti: Dios Bender / borracho de más.
+* PETER GRIFFIN (peter, Padre de Familia): gafas, camisa blanca, pantalón verde, barriga. Ulti: Pelea con el Pollo Gigante (atraviesan el mapa a puñetazos).
+* SHAGGY Y SCOOBY (shaggy): perilla, camiseta verde; Scooby al lado. forma 'instinto' = aura (el meme). Come Scooby-galletas para subir de poder, «al 0,1 %».
+* DANNY PHANTOM (danny): pelo blanco, traje negro con la D. forma 'humano'. Se vuelve invisible, atraviesa cosas y guarda enemigos en el termo.
+* POPEYE (popeye): marinero, pipa, antebrazos gigantes con ancla. forma 'espinacas' = brazos como yunques. Al comerse la lata cambia todo.
+* ASTÉRIX Y OBÉLIX (asterix): el pequeño con casco de alas y el gordo de rayas con un menhir. Clic: Menhir. Ulti: ¡Estos romanos están locos! (cascos volando).
+* EL COYOTE (coyote): flaco, marrón, hocico largo. Todo es marca ACME y la mitad falla. Pasa el Correcaminos y arrastra a los enemigos. Ulti: Cohete.
+* LAS SUPERNENAS (supernenas): las tres: Pétalo (rosa), Burbuja (azul), Cactus (verde), flotando en triángulo. forma 'petalo', 'burbuja' o 'cactus' = quién va delante.
+* LA MUERTE (muerte, El Gato con Botas): lobo blanco con capucha gris, ojos rojos y dos hoces. Silba… y aparece. Marca nueve vidas y las va quitando.
+* GRU Y LOS MINIONS (gru): calvo, nariz larga, bufanda de rayas. Ejército de minions con tareas. Clic: Rayo congelante. Ulti: Robar la luna.
+* LOS PINGÜINOS DE MADAGASCAR (pinguinos): los cuatro en formación. Skipper manda, Rico escupe objetos, Kowalski analiza, Cabo cura. Ulti: Operación secreta.
+* EL GENIO (genio, Aladdín): azul, sin piernas (cola de humo), pendiente. Tres deseos: elige uno cada vez. Ulti: ¡Poder cósmico! …espacio chiquitín.
+* ELSA (elsa): trenza rubia, vestido de hielo con cola. Camina haciendo hielo. C: Olaf. Ulti: Suéltalo (levanta el castillo). Que no se parezca al Rey Hielo.
+* LA MÁSCARA (lamascara): cara verde, traje amarillo, sombrero con pluma. Dibujo animado puro: saca mazos y bombas de los bolsillos. Ulti: ¡Chispeante! (tornado).
+* FREDDY KRUEGER (krueger): jersey de rayas rojo y verde, sombrero, guante de cuchillas, cara quemada. Duerme a los enemigos y pega más en el sueño.
+* MARTY Y DOC (marty): chaleco rojo; Doc con bata y pelo blanco. Clic: Aeropatín. Ulti: DeLorean a 88 millas por hora (rastro de fuego y vuelve del pasado).
+* VOLDEMORT (voldemort): calvo, sin nariz, túnica negra. Siete Horrocruxes = siete vidas pequeñas. C: Nagini. Ulti: Avada Kedavra (uno, y muere).
+* GENERAL GRIEVOUS (grievous): cyborg blanco, capa, cuatro brazos con cuatro sables. forma 'cuatro' = brazos abiertos girando. Ulti: ¡Una colección excelente!
+
+============================================================ TANDA 16 · VARIANTES NUEVAS (18)
+* GOKU SÚPER SAIYAN 4 (vgoku4, Goku): melena negra larga, pelo rojo por el torso, cola, pantalón amarillo. Kamehameha x10 y Puño del dragón.
+* MAJIN VEGETA (vmajin, Vegeta): M en la frente, rubio, rayos. Cuanto menos vida, más fuerte; Ulti: Explosión final (se sacrifica y queda a 1).
+* FREEZER NEGRO (vfreezern, Freezer): negro y plateado. Un solo dedo. Ulti: el golpe que tumba a dos de una vez.
+* GOHAN NIÑO (vgohan2, Gohan): traje morado, pelo rubio de punta, brazo roto. Ulti: Kamehameha a una mano con Goku detrás.
+* VERGIL (vvergil, Dante): pelo blanco hacia atrás, abrigo azul, katana Yamato. Cortes que salen después. Ulti: Corte del juicio final.
+* NOOB SAIBOT (vnoob, Sub-Zero): ninja negro entero. Su sombra pelea sola y se puede lanzar. Ulti: la sombra lo parte por un portal.
+* LA VASIJA PURA (vvasija, Hollow Knight): alto, máscara de cuernos largos, capa blanca, aguijón largo; se clava a sí mismo. Ulti: Vacío.
+* MUGMAN (vmugman, Cuphead): taza azul con pajita. Disparo cargado, invisible. Ulti: los dos hermanos a la vez.
+* SIMON PETRIKOV (vsimon, Rey Hielo): gafas redondas, traje viejo, corona en la mano. Cada vez que se la pone pega más y se le va la cabeza. forma 'corona'.
+* GANDALF EL BLANCO (vgblanco, Gandalf): túnica y bastón blancos. A caballo de Sombragrís. Ulti: Luz al amanecer del quinto día.
+* LUIGI CAZAFANTASMAS (vpoltergust, Luigi): aspiradora a la espalda y linterna. Aspira enemigos y los estampa. C: Gomiluigi.
+* BOWSER FURIOSO (vbowserf, Bowser): negro con grietas de lava, melena de fuego. Llueve fuego. Ulti: tamaño gigante.
+* SONIC.EXE (vexe, Sonic): ojos negros con pupilas rojas que lloran. «He venido a jugar.» Apaga la pantalla y sale detrás de cada uno.
+* LOKI COCODRILO (vcroki, Loki): un cocodrilo con el casco de cuernos. Muerde. Y ya está. Ulti: todos los Lokis contra Alioth.
+* THANOS GUERRERO (vthanosg, Thanos): armadura dorada y casco, espada de doble hoja. Lanza la espada. Ulti: ¡Lluvia de fuego! (su nave dispara).
+* KILLMONGER (vkillmonger, Black Panther): traje negro y dorado, rastas, lanza corta y fusil. Marca de cicatriz por cada baja: más daño.
+* SPIDER-MAN NOIR (vnoir, Spider-Man): blanco y negro, gabardina, sombrero y gafas redondas. Todo lo que toca pierde el color. Dos pistolas.
+* DOODLEBOB (vdoodle, Bob Esponja): garabato a lápiz sobre papel. Borra enemigos con la goma y dibuja otros. «¡Me jojen!»
+
+============================================================ RECUENTO
+Tanda 8: 14 · Tanda 9: 9 · Tanda 10: 11 · Tanda 11: 10 · Tanda 12: 12 · Tanda 13: 12 · Tanda 14: 16 · Tanda 15: 18 · Tanda 16: 18 = 120
+No hace falta hacerlas todas: el dueño puede tachar los que no le gusten antes de pasártelo.

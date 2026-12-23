@@ -1398,15 +1398,32 @@ function drawLighting(cx, cy) {
     const fl = 1 - lp[2] * (0.5 + 0.5 * Math.sin(game.t * 9 + p.x * 0.13) * Math.sin(game.t * 5.3 + p.y * 0.07));
     L(p.x, p.y, lp[0] * 2 * fl, 0.9); glows.push([sx, sy, lp[0] * fl, lp[1]]);
   }
-  lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over';
+  lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over'; lctx.drawImage(bordes(W, H), 0, 0);
   ctx.drawImage(lightCv, 0, 0, VW, VH);
-  if (glows.length) {   // halo de color de esas luces
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const [x, y, r, col] of glows) { const gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},.32)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
-    ctx.restore();
-  }
-  const grade = (BIOMES[curBiome] || {}).grade;   // tono de color del mapa
-  if (grade && OPT.fx !== 'bajo' && !autoFew) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = grade; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+  if (glows.length) haloLuces(glows);
+  const grade = (BIOMES[curBiome] || {}).grade;   // tono de color del mapa (el del suelo guardado ya va en la baldosa)
+  if (grade && !Suelo.tono(curBiome) && OPT.fx !== 'bajo' && !autoFew) { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = grade; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+}
+// halo de color de esas luces: el brillo de cada color se dibuja una vez y, si hay muchas, se suman en un lienzo pequeño y se copian de golpe
+const HALO = { spr: {}, cv: null };
+function haloLuces(L) {
+  const spr = col => { if (HALO.spr[col]) return HALO.spr[col]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; const q = g.createRadialGradient(48, 48, 0, 48, 48, 48); q.addColorStop(0, `rgba(${col},.32)`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(0, 0, 96, 96); return HALO.spr[col] = c; };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (L.length < 4) { for (const [x, y, r, col] of L) ctx.drawImage(spr(col), x - r, y - r, r * 2, r * 2); ctx.restore(); return; }
+  const K = 4, W = Math.ceil(VW / K), H = Math.ceil(VH / K); let c = HALO.cv; if (!c || c.width !== W || c.height !== H) { c = HALO.cv = document.createElement('canvas'); c.width = W; c.height = H; }
+  const g = c.getContext('2d'); let x0 = VW, y0 = VH, x1 = 0, y1 = 0; for (const [x, y, r] of L) { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); }
+  x0 = Math.max(0, Math.floor(x0 / K)); y0 = Math.max(0, Math.floor(y0 / K)); x1 = Math.min(W, Math.ceil(x1 / K)); y1 = Math.min(H, Math.ceil(y1 / K));
+  if (x1 > x0 && y1 > y0) { g.globalCompositeOperation = 'source-over'; g.clearRect(x0, y0, x1 - x0, y1 - y0); g.globalCompositeOperation = 'lighter'; for (const [x, y, r, col] of L) g.drawImage(spr(col), (x - r) / K, (y - r) / K, r * 2 / K, r * 2 / K); ctx.drawImage(c, x0, y0, x1 - x0, y1 - y0, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K); }
+  ctx.restore();
+}
+// los bordes oscuros de la pantalla: van en el mismo lienzo que la oscuridad, así solo se copia una capa a pantalla completa y no tres
+let bordeCv = null, bordeQ = '';
+function bordes(W, H) {
+  const arte = Entornos.themes[curBiome] && !Taller.original && OPT.fx !== 'bajo', k = W + 'x' + H + (arte ? 'a' : ''); if (k === bordeQ) return bordeCv;
+  bordeQ = k; bordeCv = document.createElement('canvas'); bordeCv.width = W; bordeCv.height = H; const g = bordeCv.getContext('2d');
+  const pon = (r0, r1, c0, c1) => { const v = g.createRadialGradient(W / 2, H / 2, r0, W / 2, H / 2, r1); v.addColorStop(0, c0); v.addColorStop(1, c1); g.fillStyle = v; g.fillRect(0, 0, W, H); };
+  if (arte) pon(H * .28, Math.hypot(W, H) * .56, '#00000000', '#0408207c');
+  pon(Math.min(W, H) * .42, Math.max(W, H) * .78, 'rgba(0,0,0,0)', 'rgba(2,6,10,.55)'); return bordeCv;
 }
 // =============================================================== ambiente vivo de los mapas
 // todo se calcula a partir de la posición y del tiempo, así se ve igual en todos los equipos sin enviar nada
@@ -1418,8 +1435,8 @@ function forCells(cx, cy, C, pad, fn) {
 }
 // manchas grandes en el suelo para que no se note la repetición
 function groundBlobs(cx, cy) {
-  const B = BIOMES[curBiome] || BIOMES.bosque; if (!B.patches || curBiome === 'agencia' || OPT.fx === 'bajo') return;
-  forCells(cx, cy, 700, 500, (x, y, r) => {
+  const B = BIOMES[curBiome] || BIOMES.bosque; if (!B.patches || curBiome === 'agencia' || (OPT.fx === 'bajo' && sueloParte !== 1)) return;
+  forCells(cx, cy, 700, sueloParte === 1 ? 900 : 500, (x, y, r) => {
     for (let k = 0; k < 2; k++) {
       const px = x + r() * 700, py = y + r() * 700, rr = 220 + r() * 300, col = r() < 0.5 ? B.patches[0] : B.patches[1], al = 0.18 + r() * 0.2;
       const g = ctx.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`);
@@ -1438,7 +1455,7 @@ function groundBlobs(cx, cy) {
       ctx.fillStyle = 'rgba(80,70,100,.45)'; let px = x + r() * 600, py = y + r() * 600, a = r() * TAU;
       for (let s2 = 0; s2 < 12; s2++) { ctx.beginPath(); ctx.ellipse(px, py, 16, 11, a, 0, TAU); ctx.fill(); a += (r() - 0.5) * 0.5; px += Math.cos(a) * 34; py += Math.sin(a) * 34; }
     }
-    if (curBiome === 'estrella' && r() < 0.7) {   // líneas de luz del suelo
+    if (curBiome === 'estrella' && sueloParte !== 1 && r() < 0.7) {   // líneas de luz del suelo
       const px = x + r() * 700, py = y + r() * 700, hz = r() < 0.5, L = 200 + r() * 300, pulse = 0.25 + 0.2 * Math.sin(game.t * 3 + px);
       ctx.fillStyle = `rgba(96,165,250,${pulse})`; if (hz) ctx.fillRect(px, py, L, 4); else ctx.fillRect(px, py, 4, L);
     }
@@ -1652,15 +1669,7 @@ function drawGround(cx, cy) {
     ctx.globalAlpha = 1;
   }
   ctx.restore();
-  // manchas de los enemigos caídos
-  for (const d of decals) {
-    const x = d.x - cx, y = d.y - cy;
-    if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
-    ctx.globalAlpha = 0.45 * (1 - d.t / 30);
-    ctx.fillStyle = d.color;
-    ctx.beginPath(); ctx.ellipse(x, y, d.r, d.r * 0.65, d.rot, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + Math.cos(d.rot) * d.r * 1.2, y + Math.sin(d.rot) * d.r * 0.9, d.r * 0.25, 0, TAU); ctx.fill();
-  }
+  if (sueloParte !== 1) drawDecals(cx, cy);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1670,6 +1679,18 @@ function drawGround(cx, cy) {
   ctx.stroke();
   ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.globalAlpha = 0.55;
   ctx.strokeRect(-cx, -cy, WORLD.w, WORLD.h);
+  ctx.globalAlpha = 1;
+}
+// manchas de los enemigos caídos
+function drawDecals(cx, cy) {
+  for (const d of decals) {
+    const x = d.x - cx, y = d.y - cy;
+    if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
+    ctx.globalAlpha = 0.45 * (1 - d.t / 30);
+    ctx.fillStyle = d.color;
+    ctx.beginPath(); ctx.ellipse(x, y, d.r, d.r * 0.65, d.rot, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + Math.cos(d.rot) * d.r * 1.2, y + Math.sin(d.rot) * d.r * 0.9, d.r * 0.25, 0, TAU); ctx.fill();
+  }
   ctx.globalAlpha = 1;
 }
 function drawArena(cx, cy) {

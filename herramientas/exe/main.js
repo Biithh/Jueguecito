@@ -1,0 +1,19 @@
+// Asedio para Windows: una ventana propia con el juego dentro (sin barra de direcciones, sin gestos del ratón y sin menú contextual)
+const { app, BrowserWindow, Menu, powerSaveBlocker } = require('electron'), path = require('path'), fs = require('fs');
+app.setName('Asedio'); app.setPath('userData', path.join(app.getPath('appData'), 'Asedio'));   // la partida se guarda aquí y no se pierde al cambiar de copia
+if (!app.requestSingleInstanceLock()) app.quit();
+for (const [k, v] of [['ignore-gpu-blocklist'], ['enable-gpu-rasterization'], ['enable-zero-copy'], ['force_high_performance_gpu'], ['autoplay-policy', 'no-user-gesture-required'], ['disable-features', 'OverscrollHistoryNavigation,TouchpadOverscrollHistoryNavigation']]) app.commandLine.appendSwitch(k, v);
+let w = null; const sitio = () => path.join(app.getPath('userData'), 'ventana.json');
+function abre() {
+  Menu.setApplicationMenu(null); let v = {}; try { v = JSON.parse(fs.readFileSync(sitio(), 'utf8')); } catch (e) {}
+  w = new BrowserWindow({ width: v.w || 1280, height: v.h || 760, minWidth: 640, minHeight: 420, backgroundColor: '#070b14', title: 'Asedio', show: false, autoHideMenuBar: true, webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false } });
+  if (v.max !== false) w.maximize(); if (v.full) w.setFullScreen(true);
+  w.once('ready-to-show', () => w.show());
+  w.webContents.on('before-input-event', (e, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11') { w.setFullScreen(!w.isFullScreen()); e.preventDefault(); } else if (i.key === 'F12') { w.webContents.toggleDevTools(); e.preventDefault(); } else if (i.alt && (i.key === 'ArrowLeft' || i.key === 'ArrowRight')) e.preventDefault(); });
+  w.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('file:')) e.preventDefault(); }); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  w.on('close', () => { try { const [a, b] = w.getNormalBounds ? [w.getNormalBounds().width, w.getNormalBounds().height] : w.getSize(); fs.writeFileSync(sitio(), JSON.stringify({ w: a, h: b, max: w.isMaximized(), full: w.isFullScreen() })); } catch (e) {} });
+  w.on('page-title-updated', e => e.preventDefault()); w.loadFile(path.join(__dirname, 'juego.html'));
+}
+app.whenReady().then(() => { powerSaveBlocker.start('prevent-display-sleep'); abre(); });
+app.on('second-instance', () => { if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
+app.on('window-all-closed', () => app.quit());
