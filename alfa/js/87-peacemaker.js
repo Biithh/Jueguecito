@@ -55,7 +55,7 @@ function pmSonicFx(Q, range, arc, a) {
   for (let i = 0; i < nW; i++) rfx({ k: 'pmwave', x: hx, y: hy, a, arc, range, d: i * 0.05, life: 0.42 + i * 0.05 });
   // nube de vapor del estampido (la del avión al romper la barrera del sonido): corona blanca pegada al casco
   const nV = full ? 22 : 11;
-  for (let i = 0; i < nV; i++) { const aa = a + (full ? i / nV * TAU : (i / (nV - 1) - 0.5) * arc * 0.9), r = Q.r + 18 + rand(-3, 3); rfx({ k: 'pmvap', x: Q.x + Math.cos(aa) * r, y: Q.y + Math.sin(aa) * r, vx: Math.cos(aa) * rand(60, 110), vy: Math.sin(aa) * rand(60, 110), drag: 0.02, life: rand(0.55, 0.8), s: rand(12, 18) }); }
+  for (let i = 0; i < nV; i++) { const aa = a + (full ? i / nV * TAU : (i / (nV - 1) - 0.5) * arc * 0.9), r = Q.r + 18 + rand(-3, 3); rfx({ k: 'pmvap', x: Q.x + Math.cos(aa) * r, y: Q.y + Math.sin(aa) * r, vx: Math.cos(aa) * rand(150, 420), vy: Math.sin(aa) * rand(150, 420), drag: 0.05, life: rand(0.7, 1.05), s: rand(12, 21) }); }
   // rayas de velocidad que salen disparadas por el cono
   const nS = full ? 22 : 12;
   for (let i = 0; i < nS; i++) rfx({ k: 'pmstreak', x: Q.x, y: Q.y, a: a + (full ? Math.random() * TAU : rand(-arc / 2, arc / 2)), range, d: rand(0, 0.08), life: rand(0.26, 0.36), L: rand(30, 60) });
@@ -151,7 +151,7 @@ function drawPmAir(cx, cy) {
       const s = 1 - f * 0.5; g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f;
       g.drawImage(rkGlowSpr(PM_GOLD), -16 * s, -16 * s, 32 * s, 32 * s); g.fillStyle = '#fff7cc'; g.beginPath(); g.moveTo(0, -3); g.lineTo(22 * s, 0); g.lineTo(0, 3); g.lineTo(-4, 0); g.closePath(); g.fill();
       g.beginPath(); g.moveTo(2, 0); g.lineTo(8 * s, -9 * s); g.lineTo(5, 0); g.lineTo(8 * s, 9 * s); g.closePath(); g.fill(); g.restore();
-    } else if (o.k === 'pmsmoke') { const r = o.s * (0.6 + f); g.globalAlpha = 0.4 * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2); }
+    } else if (o.k === 'pmsmoke') { const r = o.s * (0.6 + f); efBocanada(g, x, y, r * 0.8, f, '#c9c5cf', 0.5, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
     else if (o.k === 'pmcase') { g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 4); g.fillStyle = '#eab308'; g.fillRect(-2.5, -1.2, 5, 2.4); g.fillStyle = '#fef08a'; g.fillRect(-2.5, -1.2, 5, 0.9); g.restore(); }
     else if (o.k === 'pmspark') { const s = o.s * (0.5 + f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff7cc'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 3; i++) { const a = o.a + Math.PI + (i - 1) * 0.6; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); }
     else if (o.k === 'pmbit') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = o.red ? (f < 0.4 ? '#fff' : `rgb(${PM_RED})`) : (f < 0.4 ? '#fff' : `rgb(${PM_GOLD})`); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
@@ -169,8 +169,7 @@ function drawPmAir(cx, cy) {
     else if (o.k === 'pmstar') { g.save(); g.translate(x, y); g.rotate(f * 6); const s = 6 * (1 - f * 0.5); g.globalAlpha = 1 - f * f; g.fillStyle = `rgb(${o.col})`; g.strokeStyle = 'rgba(15,23,42,.8)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.42 : s, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
     else if (o.k === 'pmword') { const s = rkBack(Math.min(1, f * 4)) * (o.big ? 1.6 : 1); g.save(); g.translate(x, y - f * 14); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1e3a8a'; g.strokeText(o.w, 0, 0); g.fillStyle = '#fff'; g.fillText(o.w, 0, 0); g.restore(); }
     else if (o.k === 'pmvap') {   // nube de vapor del estampido: blanca, se abre y se deshace
-      const r = o.s * (0.7 + f * 1.1); g.globalAlpha = 0.75 * (1 - f) * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2);
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * (1 - f); g.drawImage(rkGlowSpr('240,249,255'), x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6);
+      efBocanada(g, x, y, o.s * (0.7 + f * 1.3), f, '#f2f8ff', 0.8 * Math.min(1, o.t * 14), o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs);
     }
     else if (o.k === 'pmstreak') {   // raya de velocidad que sale disparada
       if (o.t < o.d) continue; const p = rkOut((o.t - o.d) / (o.life - o.d)), d1 = 26 + (o.range - 26) * p, d0 = Math.max(20, d1 - o.L), ca = Math.cos(o.a), sa = Math.sin(o.a);

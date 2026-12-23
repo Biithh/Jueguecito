@@ -60,7 +60,7 @@ function drawPgAir(cx, cy) {
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'pgcone') { const s = (o.big ? 46 : 22) * (0.5 + rkOut(f)); g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = o.big ? 3 : 2; g.beginPath(); g.ellipse(0, 0, s * 0.35, s, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); g.restore(); }
-    else if (o.k === 'pgmist') { const r = o.r * (0.6 + f * 0.8); g.globalAlpha = 0.5 * (1 - f); g.drawImage(rkSmokeSpr(), o.x - cx - r, o.y - cy - r, r * 2, r * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.drawImage(rkGlowSpr(PG_MIST), o.x - cx - r * 0.6, o.y - cy - r * 0.6, r * 1.2, r * 1.2); g.globalCompositeOperation = 'source-over'; }
+    else if (o.k === 'pgmist') { const r = o.r * (0.6 + f * 0.8); efBocanada(g, o.x - cx, o.y - cy, r * 0.9, f, '#8f86a8', 0.5, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.drawImage(rkGlowSpr(PG_MIST), o.x - cx - r * 0.6, o.y - cy - r * 0.6, r * 1.2, r * 1.2); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'pgcape') { g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a + Math.PI); g.globalAlpha = 0.7 * (1 - f); g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(14 + f * 10, -6, 22 + f * 16, Math.sin(o.t * 30) * 4); g.quadraticCurveTo(14 + f * 10, 6, 0, 9); g.closePath(); g.fill(); g.restore(); }
   }
   g.globalAlpha = 1;

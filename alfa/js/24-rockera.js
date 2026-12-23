@@ -115,7 +115,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.6; g.drawImage(rkGlowSpr(o.rgb), -16 * o.s, -20 * o.s, 32 * o.s, 32 * o.s); g.globalCompositeOperation = 'source-over';
       rkNoteShape(o.s * (0.85 + 0.25 * rkBack(f * 4)), o.two, o.rgb, a); g.restore();
     } else if (o.k === 'smoke') {
-      g.globalAlpha = 0.85 * (1 - f); const r = o.r * (0.6 + f * 0.9); g.drawImage(rkSmokeSpr(), x - r, y - o.z - r, r * 2, r * 2);
+      efBocanada(g, x, y - o.z, o.r * (0.5 + f * 0.75), f, '#7d7688', 0.85, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs);
     } else if (o.k === 'chunk') {
       if (efCasco(g, x, y - o.z, (o.w + o.h) * 0.62, o, Math.min(1, (1 - f) * 3))) continue;   // 150-efectos.js: piedra o metal con volumen
       g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.col; g.strokeStyle = '#05030a'; g.lineWidth = 1.2;

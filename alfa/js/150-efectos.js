@@ -480,3 +480,16 @@ function efImpacto(g, x, y, a, col, u, R, sd, crit) {   // golpe recibido (arte/
   g.save(); g.translate(x, y); g.rotate(a); if (sd & 4) g.scale(1, -1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95 * (1 - u * 0.5); g.drawImage(c, j * 128, v * 256, 128, 128, -W * 0.44, -W / 2, W, W);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = crit ? 0.95 : 0.7; g.drawImage(im, j * n, (v * 2 + 1) * n, n, n, -W * 0.44, -W / 2, W, W); g.restore(); return true;
 }
+
+function efBocanada(g, x, y, r, u, col, al, sd) {   // voluta de humo o polvo con volumen: nace apretada, se hincha girando y se deshace (col: color de la voluta, o null para el polvo del suelo de cada mapa)
+  if (al <= 0.01 || r < 0.5) return; if (!col) { const T = EF_TIERRA[game.mode === 'base' ? 'base' : curBiome]; col = T ? T[0] : '#b9b2a6'; } const ch = r < 44, c = ch ? efHumoSuave(col) : efHoja('fx-humo', col, 512, 256), q = ch ? 48 : 128; if (!c) { g.globalAlpha = al * 0.6; g.drawImage(kjDustSpr(), x - r, y - r, r * 2, r * 2); return; }
+  const j = clamp(Math.floor(u * 6.5) + 1, 0, 6), a = sd * 2.4 + u * (sd % 2 < 1 ? 0.7 : -0.7), W = r * 2.5, ca = Math.cos(a), sa = Math.sin(a), op = g.globalCompositeOperation; g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al);
+  g.transform(ca, sa, -sa, ca, x, y); g.drawImage(c, (j & 3) * q, (j >> 2) * q, q, q, -W / 2, -W / 2, W, W); g.transform(ca, -sa, sa, ca, -x * ca - y * sa, x * sa - y * ca); g.globalCompositeOperation = op;
+}
+
+const efHS = new Map();
+function efHumoSuave(col) {   // la hoja de humo a tamaño pequeño y sin grano, para volutas menudas
+  let c = efHS.get(col); if (c) return c; const im = efHoja('fx-humo', col, 512, 256); if (!im) return null; c = document.createElement('canvas'); c.width = 192; c.height = 96; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  for (const [dx, dy, a] of [[0, 0, 1], [1.1, 0, 0.5], [-1.1, 0, 0.33], [0, 1.1, 0.25], [0, -1.1, 0.2]]) { g.globalAlpha = a; for (let i = 0; i < 8; i++) { const x = (i & 3) * 48, y = (i >> 2) * 48; g.save(); g.beginPath(); g.rect(x, y, 48, 48); g.clip(); g.drawImage(im, (i & 3) * 128, (i >> 2) * 128, 128, 128, x + dx, y + dy, 48, 48); g.restore(); } }
+  if (efHS.size > 40) efHS.delete(efHS.keys().next().value); efHS.set(col, c); return c;
+}

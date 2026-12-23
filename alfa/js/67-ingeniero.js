@@ -11,12 +11,15 @@ function enPop(z) { return z.t < EN_BP ? 0 : rkBack(Math.min(1, (z.t - EN_BP) / 
 // ---------------------------------------------------------------- plano holográfico antes de desplegarse
 function drawEnBlueprint(z, x, y, cx, cy) {
   const g = ctx, f = z.t / EN_BP, sc = z.mini ? 0.7 : 1, R = (z.kind === 'disp' ? 22 : z.kind === 'tele' ? 26 : 22) * sc;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 + 0.2 * Math.sin(z.t * 40);
-  g.fillStyle = `rgb(${EN_BLUE})`; g.beginPath(); g.arc(x, y, R * 1.3, 0, TAU); g.fill();
-  g.globalAlpha = 0.85; g.strokeStyle = `rgb(${EN_BLUE})`; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+  // caja de herramientas que se abre en el suelo: papel azul de plano con cuadrícula, doblado por las esquinas, que se despliega
+  const ab = rkBack(Math.min(1, f * 2.2)), W = R * 1.55 * ab, H = R * 1.2, pl = [[x - W, y - H * 0.94], [x + W * 0.98, y - H], [x + W, y + H * 0.95], [x - W * 0.97, y + H]]; g.save(); g.globalAlpha = 0.28; g.fillStyle = '#000'; g.beginPath(); pl.forEach(q => g.lineTo(q[0] + 3, q[1] + 4)); g.fill();
+  g.globalAlpha = 0.95; const pg = g.createLinearGradient(x - W, y - H, x + W, y + H); pg.addColorStop(0, '#2f6fb5'); pg.addColorStop(0.49, '#245a9b'); pg.addColorStop(0.51, '#1d4d88'); pg.addColorStop(1, '#2a64a8'); g.fillStyle = pg; g.beginPath(); pl.forEach(q => g.lineTo(q[0], q[1])); g.closePath(); g.fill();
+  g.strokeStyle = '#dcebff'; g.lineWidth = 0.6; g.globalAlpha = 0.28; g.beginPath(); for (let k = -4; k <= 4; k++) { g.moveTo(x + k * W / 4.6, y - H * 0.93); g.lineTo(x + k * W / 4.6, y + H * 0.93); if (Math.abs(k) < 4) { g.moveTo(x - W * 0.95, y + k * H / 3.7); g.lineTo(x + W * 0.95, y + k * H / 3.7); } } g.stroke();
+  g.globalAlpha = 0.9; g.lineWidth = 1.2; g.strokeRect(x - W * 0.93, y - H * 0.9, W * 1.86, H * 1.8);
+  g.globalAlpha = 0.95; g.strokeStyle = '#eef6ff'; g.lineWidth = 1.5; g.setLineDash([4, 3]);
   if (z.kind === 'disp') g.strokeRect(x - 16, y - 20, 32, 40); else if (z.kind === 'tele') { efCirc(g, x, y, 24); if (z.x2 !== undefined) { efCirc(g, z.x2 - cx, z.y2 - cy, 24); } }
   else { efCirc(g, x, y, 11 * sc); g.strokeRect(x - 8 * sc, y - 8 * sc, 30 * sc, 16 * sc); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 20 * sc, y + Math.sin(a) * 20 * sc); g.stroke(); } }
-  g.setLineDash([]); const sy = y - R * 1.3 + f * R * 2.6; g.globalAlpha = 0.9; g.lineWidth = 2; g.beginPath(); g.moveTo(x - R * 1.2, sy); g.lineTo(x + R * 1.2, sy); g.stroke();   // línea que escanea
+  g.setLineDash([]);
   g.restore();
 }
 
@@ -26,7 +29,7 @@ function drawIngenieroAir(cx, cy) {
   for (const z of zones) {
     if (!enIsEng(z)) continue;
     const x = z.x - cx, y = z.y - cy;
-    if (z.t >= EN_BP && !z._en) { z._en = 1; rkSparks(z.x, z.y, 8, 240, EN_ORANGE); rkRing(z.x, z.y, 6, 50, 0.3, 3, EN_ORANGE, 0); rfx({ k: 'enclank', x: z.x, y: z.y - 26, life: 0.5 }); if (z.kind === 'tele') rkSparks(z.x2, z.y2, 6, 200, EN_ORANGE); }
+    if (z.t >= EN_BP && !z._en) { z._en = 1; rkSparks(z.x, z.y, 8, 240, EN_ORANGE); for (let k = 0; k < 7; k++) kjDust(z.x + Math.cos(k * 0.9) * 14, z.y + Math.sin(k * 0.9) * 12, rand(9, 14), rand(0.45, 0.7), Math.cos(k * 0.9) * 90, Math.sin(k * 0.9) * 80); rfx({ k: 'enclank', x: z.x, y: z.y - 26, life: 0.5 }); if (z.kind === 'tele') rkSparks(z.x2, z.y2, 6, 200, EN_ORANGE); }
     if (z.t < EN_BP) continue;
     if (z.kind === 'sentry') {
       if (z._lv !== undefined && z.lvl > z._lv) { rkSparks(z.x, z.y, 12, 260, EN_ORANGE); rkRing(z.x, z.y, 8, 60, 0.4, 4, EN_ORANGE, 0); rfx({ k: 'enlvl', x: z.x, y: z.y - 30, n: z.lvl, life: 0.9 }); }

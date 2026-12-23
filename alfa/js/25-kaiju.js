@@ -206,7 +206,7 @@ function drawKaijuGround(cx, cy) {
 }
 function drawKaijuAir(cx, cy) {
   const g = ctx;
-  for (const o of RFX) if (o.k === 'kjdust') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.1); g.globalAlpha = 0.8 * (1 - f); g.drawImage(kjDustSpr(), o.x - cx - r, o.y - cy - r, r * 2, r * 2); }
+  for (const o of RFX) if (o.k === 'kjdust') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.1); efBocanada(g, o.x - cx, o.y - cy, r * 0.85, f, null, 0.72, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
   g.globalAlpha = 1;
   drawKfx(cx, cy, 1);
 }

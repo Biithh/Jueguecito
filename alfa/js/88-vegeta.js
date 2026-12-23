@@ -176,7 +176,7 @@ function drawVgAir(cx, cy) {
     else if (o.k === 'vgpop') { const r = o.r * (0.4 + rkOut(f)); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5 * (1 - f) + 0.5; efCirc(g, x, y, r); g.fillStyle = '#fff'; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.arc(x, y, r * 0.35 * (1 - f), 0, TAU); g.fill(); }
     else if (o.k === 'vgpalm') { g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.fillStyle = '#fffbeb'; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, L = i % 2 ? 8 : 14; g.moveTo(0, 0); g.lineTo(Math.cos(a - 0.2) * 3, Math.sin(a - 0.2) * 3); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.lineTo(Math.cos(a + 0.2) * 3, Math.sin(a + 0.2) * 3); } g.fill(); g.restore(); }
     else if (o.k === 'vgin') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy, qx = o.x + (o.tx - o.x) * Math.max(0, p - 0.25) - cx, qy = o.y + (o.ty - o.y) * Math.max(0, p - 0.25) - cy; g.globalAlpha = 0.8 * (1 - f * 0.5); g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(px, py); g.stroke(); g.fillStyle = '#fff'; g.fillRect(px - 1, py - 1, 2, 2); }
-    else if (o.k === 'vgsmoke') { g.globalCompositeOperation = 'source-over'; const r = o.s * (0.6 + f); g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2); }
+    else if (o.k === 'vgsmoke') { g.globalCompositeOperation = 'source-over'; const r = o.s * (0.6 + f); efBocanada(g, x, y, r * 0.9, f, '#8b8494', 0.55, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
