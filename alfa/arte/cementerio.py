@@ -71,12 +71,12 @@ def lapida(x, y, k, r=0):
         if k < 3: q = ball(1, 18); B(soil(), True).add(tr((q[0]*np.array([17, 28, 5]), q[1]), 0, 36, 0), '#3b2f3a')
     grupo(en, x, y, z, r); sol(x, y, 17); sol(x, y+26, 14) if k == 3 else None
 def reja(P_, hueco=None, sd=0):   # verja de hierro con lanzas y pilares
-    L = LineString(P_); n = int(L.length/11)
+    L = LineString(P_); n = int(L.length/11); dz = (P_[0][0]*.37+P_[0][1]*.21) % 1.7   # dos verjas que comparten esquina no pueden quedar a la misma altura exacta: saldría negra
     for i in range(n+1):
         p = L.interpolate(i*L.length/n)
         if hueco and any(math.hypot(p.x-hx, p.y-hy) < hr for hx, hy, hr in hueco): continue
         z = gz(p.x, p.y)
-        if i % 10 == 0: B(stone()).add(tr(cbox(20, 20, 46, 3), p.x, p.y, z-2), pick(PI)); B(stone()).add(tr(cbox(25, 25, 6, 2), p.x, p.y, z+44), pick(PI)); B(stone(), True).add(tr(ball(6, 12), p.x, p.y, z+54), pick(PI))
+        if i % 10 == 0: B(stone()).add(tr(cbox(20, 20, 46, 3), p.x, p.y, z-2), pick(PI)); B(stone()).add(tr(cbox(25, 25, 6, 2), p.x, p.y, z+44+dz), pick(PI)); B(stone(), True).add(tr(ball(6, 12), p.x, p.y, z+54+dz), pick(PI))
         else: B(gloss(), True).add(tube([(p.x, p.y, z), (p.x, p.y, z+36)], 2, 6), '#8d93bd'); B(gold()).add(tr(lathe([(3.6, 0), (.3, 11)], 6), p.x, p.y, z+36), '#e0b85a')
         if i < n:
             q = L.interpolate((i+1)*L.length/n)

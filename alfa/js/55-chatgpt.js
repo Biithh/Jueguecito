@@ -105,7 +105,7 @@ function drawGptAir(cx, cy) {
       g.fillStyle = `rgb(${GT_T})`; g.fillRect(x - S / 2, y + S / 2 + 6, S * p, 4); g.font = '700 9px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#e2e8f0'; g.fillText(p < 1 ? 'Creando imagen…' : '¡Imagen creada!', x, y - S / 2 - 9);
       if (f > 0.9 && !o.done) { o.done = true; gtImageBoom(o.x, o.y); }
     }
-    else if (o.k === 'gttile') { g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 16 * (1 - f * 0.4); g.fillStyle = (o.i + o.j) % 3 === 0 ? `rgb(${GT_M})` : (o.i + o.j) % 3 === 1 ? `rgb(${GT_B})` : '#fbbf24'; g.fillRect(-s, -s, s * 2, s * 2); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.strokeRect(-s, -s, s * 2, s * 2); g.restore(); }
+    else if (o.k === 'gttile') { g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 16 * (1 - f * 0.4); efTesela(g, s, (o.i + o.j) % 3 === 0 ? `rgb(${GT_M})` : (o.i + o.j) % 3 === 1 ? `rgb(${GT_B})` : '#fbbf24'); g.restore(); }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   for (const Q of players) if (!Q.dead && Q.c.id === 'chatgpt') gtVoiceAir(Q, cx, cy);

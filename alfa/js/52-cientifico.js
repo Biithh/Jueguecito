@@ -100,7 +100,7 @@ function drawCkAir(cx, cy) {
       if (R > 1) { g.fillStyle = '#3f6212'; ckBlob(g, x, y, R * 1.08, o.t * 3, 20, 0.06); g.fill(); g.drawImage(ckCoreSpr(), x - R, y - R, R * 2, R * 2); g.strokeStyle = `rgb(${CK_L})`; g.lineWidth = 2; ckBlob(g, x, y, R, o.t * 3, 20, 0.06); g.stroke(); }
     } else if (o.k === 'ckdebris') {   // escombro que cae en espiral hacia la dimensión
       const p = f * f, d = o.d0 * (1 - p), a = o.a + p * 3, x = o.cx0 + Math.cos(a) * d - cx, y = o.cy0 + Math.sin(a) * d - cy;
-      g.save(); g.translate(x, y); g.rotate(o.rot + f * 10); g.globalAlpha = Math.min(1, f * 5, (1 - f) * 4); const s = o.s * (1 - p * 0.7); g.fillStyle = o.col; g.fillRect(-s, -s * 0.7, s * 2, s * 1.4); g.strokeStyle = `rgba(${CK_L},.7)`; g.lineWidth = 1; g.strokeRect(-s, -s * 0.7, s * 2, s * 1.4); g.restore();
+      g.save(); g.translate(x, y); g.rotate(o.rot + f * 10); g.globalAlpha = Math.min(1, f * 5, (1 - f) * 4); const s = o.s * (1 - p * 0.7); efCasco(g, 0, 0, s * 1.2, o._c || (o._c = { col: o.col, rot: 0, w: o.s, h: o.d0 }), g.globalAlpha); g.restore();
     }
   }
   g.globalAlpha = 1;

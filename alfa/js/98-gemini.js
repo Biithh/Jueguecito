@@ -159,8 +159,7 @@ aiReg('gn', {
       g.strokeStyle = `rgba(${GN_P},${0.6 * f})`; g.lineWidth = 2; efCirc(g, x, y, 120 * (1 - f) + 20);
     } else if (k === 'gntw') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; gnStar(g, x, y, o.s * (1 - f * 0.5), f * 3); g.fillStyle = '#fef08a'; g.fill(); }
     else if (k === 'gnpix') {   // píxeles de la imagen generada
-      g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 11 * (1 - f * 0.4); g.fillStyle = ['#facc15', `rgb(${GN_B})`, `rgb(${GN_V})`, `rgb(${GN_P})`][o.c]; g.fillRect(-s, -s, s * 2, s * 2);
-      g.strokeStyle = '#0b1020'; g.lineWidth = 1.5; g.strokeRect(-s, -s, s * 2, s * 2); g.restore();
+      g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 11 * (1 - f * 0.4); efTesela(g, s, ['#facc15', `rgb(${GN_B})`, `rgb(${GN_V})`, `rgb(${GN_P})`][o.c]); g.restore();
     } else if (k === 'gnprompt') {   // cajita de «prompt» sobre Gemini
       const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y - 46, sc = rkBack(Math.min(1, f * 5)), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, txt = 'Un plátano que explota'.slice(0, Math.ceil(f * 40));
       g.save(); g.translate(px, py); g.scale(sc, sc); g.globalAlpha = al; g.font = '700 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';

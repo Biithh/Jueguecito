@@ -2,7 +2,7 @@
 python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 256) · fx-onda.webp (4×2 de 256) · fx-plasma (chorro), fx-bola, fx-tajo (cuerpo arriba y corazón debajo) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 de 192, charcos salpicados)
 Solo numpy y Pillow; js/150-efectos.js los usa."""
 import sys, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 def ruido(N, beta, sd):   # ruido fractal en 3D que casa por los bordes
     r = np.random.default_rng(sd); f = [np.fft.fftfreq(N)*N]*2+[np.fft.rfftfreq(N)*N]; k = np.sqrt(sum(a**2 for a in np.meshgrid(*f, indexing='ij'))); k[0, 0, 0] = 1; q = np.fft.irfftn(np.fft.rfftn(r.normal(size=(N, N, N)))*k**(-beta/2)*(k < N*.2)*(k > 2.2), s=(N, N, N)); q -= q.mean(); return (q/q.std()).astype(np.float32)
 def toma(V, x, y, z):   # lectura suave del cubo de ruido
@@ -49,6 +49,33 @@ def humo(n=256, m=56, F=8):   # bocanada clara: racimo de volutas redondas que s
         for a, d, z, s in K: rr = .225*s*(.85+.5*u); q = np.sqrt((X+nx*w*2-np.cos(a)*d*ab)**2+(Y+ny*w*2-np.sin(a)*d*ab)**2+(Z+nz*w*1.5-z*.8)**2)/rr; D = np.maximum(D, np.clip(1.28-q, 0, 1))
         f = toma(B_, X*.9+.2, Y*.9+.5, Z*.9+.03*i)*.6+toma(B_, X*1.9+.6, Y*1.9, Z*1.9)*.25; D = ss(.0, .7, D+f*np.minimum(1, D*2.4)*(.10+.12*u)-.03-ss(.35, 1, u)*(.30+.22*f)); r = np.hypot(X, Y); D *= 1-ss(.8, .97, r)
         cie, so = luces(D, 17/m*2.2); C = np.minimum(1, .46*cie+1.25*so+.05)[..., None]*np.ones(3); rgb, al = funde(D**1.35*.8, C, (9-4.5*u)/m*2.2); q = 1-ss(.5, 1.02, u); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
+    return hoja
+def hojas(n=64, q=5):   # hojas y pétalos que lleva el viento: ocho formas (haya, arce, roble, sauce, pétalo de rosa, de cerezo, ginkgo, helecho); arriba el haz, abajo el envés, más pálido. Punta hacia +x; el juego las tiñe
+    N = n*q; g = np.linspace(-1, 1, N); X, Y = np.meshgrid(g, g); hoja = Image.new('RGBA', (n*8, n*2)); th = np.linspace(0, 2*np.pi, 400, endpoint=False); R = np.random.default_rng(5)
+    def pinta(P): im = Image.new('L', (N, N)); ImageDraw.Draw(im).polygon([((x+1)*N/2, (y+1)*N/2) for x, y in P], fill=255); return im
+    def husillo(L, W, p, dx=0, dien=0): u = np.linspace(0, 1, 90); w = W*np.sin(np.pi*u**p)**.9*(1+dien*(np.arange(90) % 9)/9); x = -L+2*L*u+dx; return np.r_[np.c_[x, w], np.c_[x, -w][::-1]]
+    def lobulos(V): r = np.interp(np.abs((th+np.pi) % (2*np.pi)-np.pi), [a for a, _ in V], [b for _, b in V]); return np.c_[np.cos(th)*r-.12, np.sin(th)*r]
+    F = [husillo(.82, .46, .8, .04, .10), lobulos([(0, .98), (.12, .62), (.2, .66), (.38, .40), (.62, .66), (.80, .86), (.94, .60), (1.1, .62), (1.32, .36), (1.75, .62), (1.98, .60), (2.25, .30), (2.8, .24), (3.15, .10)]), None, husillo(.92, .19, .9), None, None, None, None]
+    u = np.linspace(0, 1, 160); w = (.12+.36*np.sin(np.pi*u**.75))*(.74+.26*np.cos(u*2*np.pi*4.5)); x = -.82+1.68*u; F[2] = np.r_[np.c_[x, w*np.clip((1-u)*9, 0, 1)**.5], np.c_[x, -w*np.clip((1-u)*9, 0, 1)**.5][::-1]]
+    r = .30+.52*np.abs(np.cos(th/2))**.8; F[4] = np.c_[np.cos(th)*r-.12, np.sin(th)*r*1.12]; r = np.where(np.abs((th+np.pi) % (2*np.pi)-np.pi) < .16, .70+1.0*np.abs((th+np.pi) % (2*np.pi)-np.pi), .28+.58*np.abs(np.cos(th/2))**1.1); F[5] = np.c_[np.cos(th)*r-.06, np.sin(th)*r*.92]
+    a = np.linspace(-1.15, 1.15, 120); r = 1.22*(1-.05*np.cos(a*22))*(1-.22*np.exp(-(a/.07)**2)); F[6] = np.r_[[[-.62, 0]], np.c_[-.62+np.cos(a)*r, np.sin(a)*r*.86]]
+    for k in range(8):
+        im = pinta(F[k]) if F[k] is not None else Image.new('L', (N, N))
+        if k == 7:
+            for i in range(9): x0 = -.7+i*.17; L = .42*np.sin(np.pi*(.18+.8*(i+.5)/10)); [im.paste(255, (0, 0), pinta(np.c_[x0+c*np.cos(s*1.05)-d*np.sin(s*1.05), c*np.sin(s*1.05)+d*np.cos(s*1.05)])) for s in (-1, 1) for c, d in [(lambda v: ((v[:, 0]+1)*L*.6, v[:, 1]*.6))(husillo(1, .15, .9))]]
+        dr = ImageDraw.Draw(im)
+        if k not in (4, 5): dr.line([((-.98+1)*N/2, N/2+N*.012), ({1: -.2, 7: .82}.get(k, -.55)*N/2+N/2, N/2)], fill=255, width=int(N*(.024 if k != 7 else .018)))
+        A = np.asarray(im)/255.; D = np.asarray(im.filter(ImageFilter.GaussianBlur(N*.035)))/255.; borde = ss(.45, 1, D)
+        nerv = np.exp(-(Y/.028)**2); f = {1: 5, 6: 0}.get(k, 9); lat = np.zeros_like(X)
+        if k in (0, 2, 3): lat = np.exp(-((np.mod(X*4.2-np.abs(Y)*3.4, 1)-.5)/.10)**2)*.6
+        if k == 1: lat = sum(np.exp(-((X+.12)*np.sin(b)-Y*np.cos(b))**2/.0011)*((X+.12)*np.cos(b)+Y*np.sin(b) > 0) for b in (.8, -.8, 1.75, -1.75))*.8
+        if k == 6: q_ = np.arctan2(Y, X+.62); nerv = 0*X; lat = (.5+.5*np.cos(q_*46))*.35
+        if k in (4, 5): q_ = np.arctan2(Y, X+.95); nerv = 0*X; lat = (.5+.5*np.cos(q_*40))*.16*ss(1.2, .2, np.hypot(X+.8, Y))
+        if k == 7: lat = 0*X
+        for cara in (0, 1):
+            H = (.20*Y**2+.10*np.sin(X*2.6+k)+.07*np.sin(Y*5+X*3+k*2))*(-1 if cara else 1)+(.05*borde)+(nerv*.035+lat*.018)*(1 if cara else -1); gy, gx = np.gradient(H, 2/N); nz = 1/np.sqrt(1+gx**2+gy**2); luz = np.clip((gx*.52+gy*.52+.68)*nz, 0, 1.3)
+            c = np.clip(.30+.62*luz-.20*(1-borde)+(nerv*.16+lat*.10)*(.6 if cara else 1)+.05*(X*.5+.5), 0, 1); C = np.repeat(c[..., None], 3, 2); C = C*.72+.27 if cara else C
+            I = Image.fromarray((np.dstack([np.clip(C, 0, 1), A])*255+.5).astype(np.uint8), 'RGBA'); P = np.asarray(I).astype(np.float32); al = P[..., 3:]/255; P = P[..., :3]*al; s = lambda M: M.reshape(n, q, n, q, -1).mean((1, 3)); al2 = s(al); hoja.paste(Image.fromarray(np.dstack([s(P)/np.maximum(al2, 1e-3), al2*255]).clip(0, 255).astype(np.uint8), 'RGBA'), (k*n, cara*n))
     return hoja
 def onda(n=256, F=8):   # frente de choque: canto vivo por fuera, volutas arrastradas por dentro y vetas radiales. Radio del frente = 0,9 de la celda
     hoja = Image.new('RGBA', (n*4, n*2)); g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y)/.9; a = np.arctan2(Y, X); ca, sa = np.cos(a), np.sin(a)
