@@ -141,7 +141,7 @@ function killEnemy(e) {
 }
 function kamikazeBoom(e) {
   e.boomed = true;
-  rings.push({ x: e.x, y: e.y, r: 0, max: 85, t: 0, life: 0.35, color: '#f97316' });
+  rings.push({ x: e.x, y: e.y, r: 0, max: 85, t: 0, life: EF_BOOM, color: '#f97316' });
   burst(e.x, e.y, '#fb923c', 18, 260, 4);
   for (const Q of alivePlayers()) if (d2(Q.x, Q.y, e.x, e.y) < (85 + Q.r) ** 2) withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) { agresor = e; hurt(e.t.boomDmg * e.dmgScale); agresor = null; } });
   for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, e.x, e.y) < 85 * 85) damageEnemy(o, 30);

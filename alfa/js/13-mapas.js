@@ -2270,8 +2270,7 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.elite) efElite(ctx, x, y, r, esd);   // corona de élite (150-efectos.js)
   if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, false);
   if (e.slow > 0 && !(e.frozen > 0)) efPringue(ctx, x, y, r, esd);
-  if (e.type === 'escupidor' && e.shootT < 0.35 && !(e.stun > 0)) { ctx.fillStyle = 'rgba(190,242,100,.35)'; circle(x, y, r + 9); ctx.fill(); }
-  if (e.type === 'kamikaze' && e.fuse !== undefined && Math.floor(e.fuse * 20) % 2) { ctx.fillStyle = 'rgba(239,68,68,.5)'; circle(x, y, r + 10); ctx.fill(); }
+  const mecha = e.type === 'kamikaze' && e.fuse !== undefined ? clamp(1 - e.fuse / 0.45, 0, 1) : -1; if (mecha >= 0) { ctx.save(); efPonAviso(ctx, x, y, 85, 1 - mecha, '255,96,40', game.t * 2); ctx.restore(); }   // a punto de estallar: el alcance del estallido (85) marcado en el suelo
   if (e.golden) efDorado(ctx, x, y, r);
   const fo = foeDraw(e, x, y, ang);   // dibujo nuevo (136-mobs.js); lo de abajo queda para los tipos que no lo tengan
   // alas y patas animadas
@@ -2303,6 +2302,8 @@ function drawEnemyRaw(e, cx, cy) {
   const sp = enemySprite(e.type, r, e.flash > 0);
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   ctx.restore(); }
+  if (e.type === 'escupidor' && e.shootT < 0.45 && !(e.stun > 0) && !(e.frozen > 0)) { const k = clamp(1 - e.shootT / 0.45, 0, 1), d = r * (0.95 + 0.25 * k); efBola(ctx, x + Math.cos(ang) * d, y + Math.sin(ang) * d, 2.5 + 6 * k, '#a3e635', 0.35 + 0.65 * k, game.t * 5 + esd, esd); ctx.globalAlpha = 1; }   // se le llena la boca de ácido
+  if (mecha >= 0) { const k = 0.5 + 0.5 * Math.sin(mecha * mecha * 34), q = r * (1.5 + 0.9 * mecha); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.35 + 0.65 * mecha) * (0.35 + 0.65 * k); ctx.drawImage(cdSoft('255,90,40'), x - q, y - q, q * 2, q * 2); ctx.globalAlpha *= 0.9; const w = q * 0.55; ctx.drawImage(cdSoft('255,236,190'), x - w, y - w, w * 2, w * 2); ctx.restore(); }
   if (e.slow > 0) efLento(ctx, x, y, r, esd);
   if (e.griever && !fo) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
   if (e.raptor && !fo) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
