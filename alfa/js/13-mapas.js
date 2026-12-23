@@ -1363,13 +1363,13 @@ const LIGHT = (() => {
 let lightCv = null, lctx = null;
 const GLOWY = { orb: 1, ki: 1, plasma: 1, fire: 1, missile: 1, firearrow: 1, soul: 1, note: 1, fist: 1, cut: 1, tracer: 0.5 };
 function drawLighting(cx, cy) {
-  const W = Math.ceil(VW / 2), H = Math.ceil(VH / 2);
+  const W = Math.ceil(VW / 5) + 1, H = Math.ceil(VH / 5) + 1;   // a un quinto: todo son manchas suaves y así cuesta seis veces menos
   if (!lightCv || lightCv.width !== W || lightCv.height !== H) { lightCv = document.createElement('canvas'); lightCv.width = W; lightCv.height = H; lctx = lightCv.getContext('2d'); }
   lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1;
   lctx.clearRect(0, 0, W, H);
   lctx.fillStyle = `rgba(8,12,28,${(BIOMES[curBiome] || BIOMES.bosque).dark * OPT.dark})`; lctx.fillRect(0, 0, W, H);
   lctx.globalCompositeOperation = 'destination-out';
-  const L = (x, y, r, a) => { const sx = (x - cx) / 2, sy = (y - cy) / 2, rr = r / 2; if (sx < -rr || sy < -rr || sx > W + rr || sy > H + rr) return; lctx.globalAlpha = a === undefined ? 1 : a; lctx.drawImage(LIGHT, sx - rr, sy - rr, rr * 2, rr * 2); };
+  const L = (x, y, r, a) => { const sx = (x - cx) / 5, sy = (y - cy) / 5, rr = r / 5; if (sx < -rr || sy < -rr || sx > W + rr || sy > H + rr) return; lctx.globalAlpha = a === undefined ? 1 : a; lctx.drawImage(LIGHT, sx - rr, sy - rr, rr * 2, rr * 2); };
   L(P.x, P.y, 420, 1);
   let n = 0;
   for (const b of bullets) { const k = GLOWY[b.style]; if (k && n++ < 90) L(b.x, b.y, 90, 0.55 * k); }
@@ -1395,7 +1395,7 @@ function drawLighting(cx, cy) {
   }
   if (ftOn()) ftLights(L, null, cx, cy);
   lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(lightCv, 0, 0, VW, VH);
+  ctx.drawImage(lightCv, 0, 0, W * 5, H * 5);
   if (ftOn()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ftLights(() => {}, true, cx, cy); ctx.restore(); }
   if (glows.length) {   // halo de color de esas luces
     ctx.save(); ctx.globalCompositeOperation = 'lighter';

@@ -71,13 +71,16 @@ function cdCascada(g, t) {   // el salto de agua del este: cortina de hilos que 
   if (!low) { g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt'; g.lineWidth = 3.8; const k0 = (0.2 + 0.06 * Math.sin(t * 0.8)) * (1 - cdHora(t)[0]); ['255,90,90', '255,190,80', '250,250,120', '110,240,140', '100,190,255', '190,130,255'].forEach((c, i) => { g.strokeStyle = `rgb(${c})`; for (let j = 0; j < 16; j++) { const a = -2.7 + j * 0.135; g.globalAlpha = k0 * Math.sin(Math.PI * (j + 0.5) / 16) ** 1.4; g.beginPath(); g.arc(2752, 322, 82 - i * 3.5, a, a + 0.137); g.stroke(); } }); }
   g.restore(); g.globalAlpha = 1;
 }
+function cdNubes(g, cx, cy, t) {   // mar de nubes: dos capas a distinta velocidad, y solo en la franja que asoma por fuera de la isla (pintar entero lo que luego tapa la foto era lo más caro de la base)
+  const m = cdIn < 1 ? 1e4 : 12, x0 = clamp(m - cx, 0, VW), y0 = clamp(m - cy, 0, VH), x1 = clamp(WORLD.w - 12 - cx, x0, VW), y1 = clamp(WORLD.h - 12 - cy, y0, VH), R = [];
+  if (y0 > 0) R.push([0, 0, VW, y0]); if (y1 < VH) R.push([0, y1, VW, VH - y1]); if (x0 > 0) R.push([0, y0, x0, y1 - y0]); if (x1 < VW) R.push([x1, y0, VW - x1, y1 - y0]);
+  if (!R.length) return; g.fillStyle = '#7fa3d8'; for (const [x, y, w, h] of R) g.fillRect(x, y, w, h);
+  const n = artGet('nubes'); if (n && !cdPat) cdPat = g.createPattern(n, 'repeat'); if (!cdPat) return;
+  for (const [s, par, v, al] of cdLow() ? [[1.5, 0.6, 9, 1]] : [[2.3, 0.4, 6, 0.6], [1.25, 0.68, 15, 0.95]]) { const ox = -cx * par - t * v, oy = -cy * par - t * v * 0.35; g.save(); g.globalAlpha = al; g.translate(ox, oy); g.scale(s, s); g.fillStyle = cdPat; for (const [x, y, w, h] of R) g.fillRect((x - ox) / s, (y - oy) / s, w / s, h / s); g.restore(); }
+}
 function cdFloor(cx, cy) {
   const g = ctx, big = artGet(MOBILE ? 'ciudadela-m' : 'ciudadela'), img = big || artGet('ciudadela-s'), t = game.t;
-  if (cx < 10 || cy < 10 || cx + VW > WORLD.w - 10 || cy + VH > WORLD.h - 10 || !img) {   // mar de nubes: dos capas que se mueven a distinta velocidad
-    g.fillStyle = '#7fa3d8'; g.fillRect(0, 0, VW, VH);
-    const n = artGet('nubes'); if (n && !cdPat) cdPat = g.createPattern(n, 'repeat');
-    if (cdPat) for (const [s, par, v, al] of cdLow() ? [[1.5, 0.6, 9, 1]] : [[2.3, 0.4, 6, 0.6], [1.25, 0.68, 15, 0.95]]) { const ox = -cx * par - t * v, oy = -cy * par - t * v * 0.35; g.save(); g.globalAlpha = al; g.translate(ox, oy); g.scale(s, s); g.fillStyle = cdPat; g.fillRect(-ox / s, -oy / s, VW / s, VH / s); g.restore(); }
-  }
+  if (!img) { g.fillStyle = '#7fa3d8'; g.fillRect(0, 0, VW, VH); } else cdNubes(g, cx, cy, t);
   cdCielo(g, cx, cy, t); if (!img) { cdIn = 0; return; }
   const K = img.naturalWidth / (WORLD.w + CD.m * 2), sx = Math.max(0, (cx + CD.m) * K), sy = Math.max(0, (cy + CD.m) * K), x0 = sx / K - CD.m, y0 = sy / K - CD.m, sw = Math.min(img.naturalWidth - sx, (cx + VW - x0) * K), sh = Math.min(img.naturalHeight - sy, (cy + VH - y0) * K);
   if (sw > 0 && sh > 0) { cdIn = Math.min(1, cdIn + 0.06); g.globalAlpha = cdIn; g.drawImage(img, sx, sy, sw, sh, x0 - cx, y0 - cy, sw / K, sh / K); g.globalAlpha = 1; }
@@ -182,11 +185,18 @@ function cdFire(g, x, y, t) {   // llama vista desde arriba con su resplandor y 
   g.globalAlpha = 1; g.globalCompositeOperation = op;
 }
 // ---------------------------------------------------------------- estaciones (coordenadas de mundo)
+const CD_FICHAS = new Map(); let cdFt = 0;   // fichas de adorno de la base: su dibujo se guarda y se renueva a turnos (uno de cada tres fotogramas), que esculpirlas todas cada vez cuesta más que el resto del patio
+function cdFicha(clave, c, x, y, a, o) {
+  const z = Math.min(3, DPR * ZOOM), R = 74 * Math.max(0.6, o.scale || 1), k = clave + (o.scale > 0.7 ? '' : 'p'); let F = CD_FICHAS.get(k); const n = Math.ceil(R * 2 * z), hoy = Math.floor(game.t * 60);
+  if (!F || F.c !== c || Math.abs(F.n - n) > 6) { if (CD_FICHAS.size > 24) CD_FICHAS.clear(); F = { cv: document.createElement('canvas'), c, n, t: -9, i: cdFt++ % 3 }; F.cv.width = F.cv.height = n; F.g = F.cv.getContext('2d'); CD_FICHAS.set(k, F); }
+  if (hoy - F.t > 2 || hoy < F.t || (hoy !== F.t && hoy % 3 === F.i)) { F.t = hoy; const g = F.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, F.n, F.n); g.setTransform(F.n / (R * 2), 0, 0, F.n / (R * 2), F.n / 2, F.n / 2); withCtx(g, () => drawAvatar(c, 0, 0, a, o)); }
+  ctx.drawImage(F.cv, x - R, y - R, R * 2, R * 2);
+}
 function cdVest(x, y) {   // rotonda: seis personajes expuestos que van cambiando y el tuyo en el centro
   if (!cdSee(x, y, 200)) return; const t = game.t, g = ctx, f = (t / 9) % 1, sc = Math.min(1, f * 14, (1 - f) * 14), lp = Math.floor(t / 9);
-  for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.52, px = x + Math.cos(a) * 97, py = y + Math.sin(a) * 97, c = CHARS[(k * 11 + 3 + lp * 7) % CHARS.length]; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * sc; g.drawImage(cdSoft(rkHex(c.color)), px - 34, py - 34, 68, 68); g.restore(); if (sc > 0.05) drawAvatar(c, px, py, a + Math.PI, { t, scale: 0.78 * sc, noShadow: true, preview: true }); }
+  for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.52, px = x + Math.cos(a) * 97, py = y + Math.sin(a) * 97, c = CHARS[(k * 11 + 3 + lp * 7) % CHARS.length]; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * sc; g.drawImage(cdSoft(rkHex(c.color)), px - 34, py - 34, 68, 68); g.restore(); if (sc > 0.05) cdFicha('v' + k, c, px, py, a + Math.PI, { t, scale: 0.78 * sc, noShadow: true, preview: true }); }
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 + 0.12 * Math.sin(t * 2.4); g.drawImage(cdSoft('255,222,130'), x - 56, y - 56, 112, 112); g.strokeStyle = '#ffeeb0'; g.lineWidth = 2; for (let k = 0; k < 2; k++) { const q = (t * 0.5 + k / 2) % 1; g.globalAlpha = 0.8 * (1 - q); g.beginPath(); g.arc(x, y, 14 + q * 18, 0, TAU); g.stroke(); } g.restore();
-  drawAvatar(me.c, x, y, t * 0.9, { t, scale: 1.4, noShadow: true, preview: true });
+  cdFicha('yo', me.c, x, y, t * 0.9, { t, scale: 1.4, noShadow: true, preview: true });
 }
 function cdMapa(x, y) {   // sobre el mundo en relieve: nubes que pasan, barrido de luz y chinchetas
   if (!cdSee(x, y, 120)) return; const t = game.t, g = ctx; g.save(); g.beginPath(); g.arc(x, y, 55, 0, TAU); g.clip();
@@ -324,7 +334,7 @@ function cdVisitas(g, t) {
     const v = cdVisita(n, W[0], W[1], t); if (!v.c) continue; const cerca = me && !me.dead && d2(me.x, me.y, W[0], W[1]) < 105 * 105; if (cerca && !v.near) v.h = t; v.near = cerca;
     const to = cerca ? Math.atan2(me.y - W[1], me.x - W[0]) : W[2] + (W[3] ? 0 : Math.sin(t * 0.7 + n) * 0.16); if (v.a === null) v.a = to; v.a += Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)) * 0.12; const hop = t - v.h < 0.7 && v.h ? Math.abs(Math.sin((t - v.h) / 0.7 * TAU)) * 11 : 0, X = W[0], Y = W[1] - hop;
     if (cdHora(t)[0] > 0.3) CD.luces.push([X, Y, 105, '214,216,240', cdHora(t)[0] * 0.7]);
-    drawAvatar(v.c, X, Y, v.a, { t: t + n * 3, moving: W[3], scale: 1.05 + hop * 0.006 });
+    cdFicha('n' + n, v.c, X, Y, v.a, { t: t + n * 3, moving: W[3], scale: 1.05 + hop * 0.006 });
     const e = t - v.h; if (v.h && e < 1.5) { const q = Math.min(1, e * 6), z = 7 * q * (1 + 0.1 * Math.sin(e * 14)); g.save(); g.globalAlpha = clamp((1.5 - e) * 3, 0, 1); g.translate(X, W[1] - 46 - e * 9); g.fillStyle = '#ff5d86'; g.strokeStyle = '#5a1230'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, z); g.bezierCurveTo(-z * 1.9, -z * 0.3, -z * 0.9, -z * 1.5, 0, -z * 0.45); g.bezierCurveTo(z * 0.9, -z * 1.5, z * 1.9, -z * 0.3, 0, z); g.stroke(); g.fill(); g.restore(); } }
   { const e = t % 7.2, i = Math.floor(t / 3.6) % 2, [x, y] = i ? [806, 214] : [858, 222]; if (cdSee(x, y, 60) && CD_VIS[2] && CD_VIS[2].c && CD_VIS[3] && CD_VIS[3].c && e % 3.6 < 2.2) { const u = e % 3.6, q = Math.min(1, u * 5, (2.2 - u) * 5); g.save(); g.translate(x, y - 44); g.scale(q, q); g.fillStyle = '#fffdf4'; g.strokeStyle = '#4a3a5c'; g.lineWidth = 2; rrect(-17, -12, 34, 19, 9); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-3, 6); g.lineTo(0, 13); g.lineTo(5, 6); g.fill(); g.stroke(); g.fillStyle = '#fffdf4'; g.fillRect(-3, 3, 9, 4); g.fillStyle = '#6a5a80'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(-8 + k * 8, -2.5 - 2.4 * Math.max(0, Math.sin(u * 9 - k * 0.9)), 2.2, 0, TAU); g.fill(); } g.restore(); } }   // dos que charlan: bocadillos por turnos
   g.globalAlpha = 1;
@@ -376,10 +386,11 @@ function cdFiesta(g, t, low) {   // fuegos artificiales sobre el mar de nubes: d
 function cdHora(t) { const u = (t / 480) % 1, s = (a, b) => { const q = clamp((u - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }; return [s(0.5, 0.64) - s(0.88, 0.99), Math.max(0, 1 - Math.abs(u - 0.53) / 0.1, 1 - Math.abs(u - 0.93) / 0.07)]; }   // [noche, ocaso]
 const CD_BRASEROS = [[2590, 474], [480, 1693]];
 function cdLuces(g, amb, L) {   // mapa de luces: la noche se pinta aparte, en pequeño; cada luz devuelve el color a lo que alumbra y todo se multiplica sobre la escena
-  const K = 6, w = Math.ceil(VW / K) + 1, h = Math.ceil(VH / K) + 1; let c = CD.lm; if (!c) c = CD.lm = document.createElement('canvas'); if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
-  const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = amb; q.fillRect(0, 0, w, h); q.setTransform(1 / K, 0, 0, 1 / K, -cam.x / K, -cam.y / K); q.globalCompositeOperation = 'lighter';
-  for (const [x, y, r, col, a] of L) if (a > 0.01 && cdSee(x, y, r)) { q.globalAlpha = Math.min(1, a); q.drawImage(cdSoft(col), x - r, y - r, r * 2, r * 2); }
-  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, w, h, cam.x, cam.y, w * K, h * K);
+  const K = 6, M = 54, w = Math.ceil((VW + M * 2) / K) + 1, h = Math.ceil((VH + M * 2) / K) + 1; let c = CD.lm; if (!c) c = CD.lm = document.createElement('canvas'); if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); c.f = -9; }
+  const hoy = Math.floor(game.t * 60); if (c.zw !== w || c.zh !== h || hoy < c.f || hoy - c.f > 2 || c.cn !== amb || Math.abs(cam.x - c.x) > M - 8 || Math.abs(cam.y - c.y) > M - 8) {   // se rehace uno de cada tres fotogramas, con margen para que la cámara se mueva sobre él
+    c.f = hoy; c.zw = w; c.zh = h; c.cn = amb; c.x = cam.x; c.y = cam.y; const q = c.getContext('2d'), X = c.x - M, Y = c.y - M; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = amb; q.fillRect(0, 0, w, h); q.setTransform(1 / K, 0, 0, 1 / K, -X / K, -Y / K); q.globalCompositeOperation = 'lighter';
+    for (const [x, y, r, col, a] of L) if (a > 0.01 && cdSee(x, y, r + M)) { q.globalAlpha = Math.min(1, a); q.drawImage(cdSoft(col), x - r, y - r, r * 2, r * 2); } }
+  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, w, h, c.x - M, c.y - M, w * K, h * K);
 }
 const cdFarolillos = t => [0, 1, 2, 3, 4, 5].map(i => { const a = t * 0.05 + i * 2.1, s = i % 2 ? 1 : -1, b = (i >> 1) - 1; return [2230 + s * (100 - Math.abs(b) * 16 + 20 * Math.sin(a * 1.3)) + (s > 0 ? 8 : 0) + b * (s > 0 ? -10 : 14), 304 + b * 47 + 9 * Math.sin(a)]; });   // tres a cada lado del puente, cada uno en su franja: no se pisan ni tocan la barandilla
 let CD_LOTO = null;
