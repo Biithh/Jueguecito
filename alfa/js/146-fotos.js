@@ -325,7 +325,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
     copa: { p: [HOJA, s => [130 + s * 260, 130]] },
     ground(g, t, low) {
       if (cdSee(1600, 1560, 130)) { g.strokeStyle = '#effdff'; for (let k = 0; k < 4; k++) { const f = (t * 0.55 + k / 4) % 1; g.globalAlpha = 0.6 * (1 - f); g.lineWidth = 2; g.beginPath(); g.arc(1600, 1560, 30 + f * 26, 0, TAU); g.stroke(); } if (!low) for (let k = 0; k < 24; k++) { const f = (t * 1.1 + srnd(k, 871)) % 1, a = k * 2.39996, d = 8 + f * (30 + srnd(k, 872) * 14); g.globalAlpha = 0.95 - f * 0.4; g.fillStyle = '#f4feff'; g.beginPath(); g.arc(1600 + Math.cos(a) * d, 1560 + Math.sin(a) * d, 1.6 + Math.sin(f * Math.PI) * 1.8, 0, TAU); g.fill(); } g.globalAlpha = 1; }   // la fuente del zoco
-      for (let i = 0; i < 4; i++) { const w = ftWalk(CAR, t - i * 2.1 + 60, 34); W(g, 0, w, t * 0.55, 0.78, 0.35, i * 1.3); } NOM.forEach(([k, P], i) => W(g, k, ftWalk(P, t + i * 6, 24), t, 0.46, 1, i));   // la caravana y los nómadas
+      for (let i = 0; i < 4; i++) { const w = ftWalk(CAR, t - i * 3.7 + 60, 34); W(g, 0, w, t * 0.55, 1.42, 0.35, i * 1.3); } NOM.forEach(([k, P], i) => W(g, k, ftWalk(P, t + i * 6, 24), t, 0.46, 1, i));   // la caravana y los nómadas
       LAG.forEach((P, i) => { const u = t * 0.9 + i * 3, w = ftWalk(P, Math.floor(u) + Math.min(1, (u % 1) * 2.4) + i * 5, 52); W(g, 1, [w[0], w[1], w[2] + Math.sin(t * 20) * ((u % 1) < 0.42 ? 0.08 : 0), false], t, 0.42, 0, i); });   // lagartos: carrera corta y parón
       ESC.forEach((P, i) => W(g, 2, ftWalk(P, t + i * 6, 16), t * 1.6, 0.42, 0.4, i));
       if (cdSee(2560, 2720, 330)) {   // la madriguera respira: los dientes laten y la arena cae hacia dentro

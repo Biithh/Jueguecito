@@ -960,9 +960,18 @@ function clawSwipe() {
   return true;
 }
 // ---- Rayo: coche de carreras
+function ryChampion(t) {   // modo campeón (ulti): escapes en llamas, halo dorado, estela de tricolores y chispas del asfalto; en coordenadas del coche (mira a +x)
+  const g = ctx, low = OPT.fx === 'bajo'; g.save();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.12 * Math.sin(t * 9); g.drawImage(rkGlowSpr('250,204,21'), -62, -50, 118, 100); g.globalAlpha = 0.4; g.drawImage(rkGlowSpr('255,110,30'), -112, -42, 110, 84);
+  if (!low) for (let i = 0; i < 5; i++) { const y = -13 + i * 6.5, L = 74 + 22 * Math.sin(t * 13 + i * 2.1), gr = g.createLinearGradient(-20, 0, -20 - L, 0), c = ['255,214,70', '255,120,40', '255,240,200', '255,120,40', '255,214,70'][i]; gr.addColorStop(0, `rgba(${c},.6)`); gr.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.moveTo(-20, y - 2.2); g.quadraticCurveTo(-20 - L * 0.5, y - 1.6, -20 - L, y + 2 * Math.sin(t * 8 + i)); g.quadraticCurveTo(-20 - L * 0.5, y + 1.6, -20, y + 2.2); g.fill(); }
+  g.globalCompositeOperation = 'source-over';
+  for (const s of [-1, 1]) for (let k = 0; k < (low ? 1 : 2); k++) efLengua(g, 'fuego', -25 + k * 4, s * (9 - k * 3), (k ? 40 : 62) + 9 * Math.sin(t * 21 + s * 2 + k), Math.PI + s * (0.1 + 0.05 * Math.sin(t * 15 + k)), t * 1.3 + s * 0.4 + k * 0.7, 0.95, s > 0);
+  if (!low) for (let i = 0; i < 14; i++) { const f = (t * 2.6 + srnd(i, 61)) % 1, n = Math.floor(t * 2.6 + srnd(i, 61)) + i * 7, s = i % 2 ? 1 : -1, x = -14 - f * (40 + srnd(n, 62) * 50), y = s * (14 + f * (6 + srnd(n, 63) * 16)); g.globalAlpha = 1 - f; g.strokeStyle = i % 3 ? '#ffd166' : '#fff3c4'; g.lineWidth = 1.6 * (1 - f) + 0.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7 * (1 - f) + 2, y - s * 2 * (1 - f)); g.stroke(); }
+  g.restore();
+}
 function drawCar(c, x, y, a, o) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  if (o.champ) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hell(-6, 0, 34, 20, 0, 'rgba(250,204,21,.3)'); ctx.restore(); }
+  if (o.champ) ryChampion(o.t || 0);
   for (const [wx, wy] of [[-14, -15], [12, -15], [-14, 11], [12, 11]]) hrect(wx, wy, 10, 5, '#111827', '#374151', 1, 2);
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-24, -13, 48, 26, 9); else ctx.rect(-24, -13, 48, 26); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : '#dc2626'; ctx.fill(); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.stroke();
   hrect(-28, -12, 6, 24, '#991b1b', '#450a0a', 1, 2);   // alerón

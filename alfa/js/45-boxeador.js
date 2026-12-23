@@ -26,7 +26,7 @@ function bxBlackFlashFx(hit) {
   rkGlow(x, y, 90, 0.2, BX_RED); rkRing(x, y, 10, 110, 0.35, 10, BX_RED, 6); rkRing(x, y, 6, 60, 0.2, 4, '255,255,255', 0);
   rfx({ k: 'bxwarp', x, y, life: 0.35 }); rfx({ k: 'bxkanji', x, y: y - 46, life: 0.9 }); rfx({ k: 'bxdark', life: 0.18 });
   for (let i = 0; i < 6; i++) rkChunk(x, y, a + rand(-0.8, 0.8), rand(150, 300), '#1c1917');
-  kjCracks(x, y, 10, 70, 7, 1.2, BX_RED);
+  later(0.1, () => kjCracks(x, y, 10, 70, 7, 1.2, BX_RED));
 }
 // puño divergente (C): golpe y explosión de energía maldita azul con retraso
 function bxDivergentFx(t) {
