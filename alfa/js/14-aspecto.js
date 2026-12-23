@@ -2714,7 +2714,7 @@ function drawPlayerOver(cx, cy) {
   if (P.emote) drawEmoteBubble(P.x - cx, P.y - cy - P.r - 46, P.emote);
   if (P.inkBeam) {
     const b = P.inkBeam, fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
-    drawBeam(P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, 'ink');
+    if (!efTintero(ctx, P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade)) drawBeam(P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, 'ink');
   }
   if (P === players[0]) drawHealBeams(cx, cy);
   drawPlayer(cx, cy);

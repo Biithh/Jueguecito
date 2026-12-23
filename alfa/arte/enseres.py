@@ -576,13 +576,19 @@ def musica(doble):   # nota suelta en blanco (el juego la tiñe)
     if doble: cab(-26, 34); cab(20, 26); T([(-12, 28, 17), (-12, -34, 17)], 4.4, w, m); T([(34, 20, 17), (34, -42, 17)], 4.4, w, m); P([(-16, -30), (38, -46), (38, -28), (-16, -12)][::-1][::-1], 9, 25, w, m, 4)
     else: cab(-10, 34); T([(4, 28, 17), (4, -44, 17)], 4.6, w, m); P([(0, -48), (8, -48), (14, -30), (30, -16), (32, 2), (24, 16), (24, 0), (16, -10), (0, -16)], 9, 24, w, m, 4)
 HORNET = [ho_hilo, ho_trampa, ho_cuchilla, ho_puas, ho_esporas, ho_gancho, ho_canto, ho_rosario]
-def espectro(f):   # fantasma de sábana visto desde arriba, mirando a +x: cabeza redonda, dos mangas cortas y la tela que ondea hacia atrás; f, fase del vuelo
-    n, m = 160, 44; a = np.arange(n)*TAU/n; at = np.clip(-np.cos(a), 0, 1)**1.4; lado = np.exp(-((np.abs(np.arctan2(np.sin(a), np.cos(a)))-1.15)/.24)**2)
-    R = 27+27*at+11*lado+(2+6*at)*np.sin(a*9+f*TAU)*np.clip(at*2, 0, 1); t = np.linspace(0, 1, m); q = np.clip(t*1.25-.2, 0, 1)[:, None]**1.2; r = (30*(1-q)+R[None]*q)*t[:, None]; X, Y = r*np.cos(a), r*np.sin(a)*(1-.1*at)
-    d = np.hypot(X-5, Y); Z = 34*np.exp(-(d/21)**2.6)+17*(1-t[:, None]**2.4)+4*t[:, None]*np.sin(a*9+f*TAU)*(at+.25)+3.4*np.sin(X*.2+f*TAU)*np.clip((-X-10)/30, 0, 1)
-    V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n); j = np.roll(i, -1, 1); B(mat('sabana', .55, noise=.05, nscale=5, ao=.9, coat=.25), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#eef0f6')
-    for s in (-1, 1): E(21, s*9.5, 33, 8.6, 5.4, 9, '#0b0a10', gloss(), s*.12); E(24.5, s*8.4-1.6, 41, 1.9, 1.5, 1.4, '#ffffff', glow(2))
-    B(laton(), True).add(tr(torus(15.5, 2.5, 48, 12), -3, 0, 60+2*math.sin(f*TAU)), '#ffc83a')
+def espectro(f):   # fantasma visto desde arriba, mirando a +x: cabezota redonda con carita, dos bracitos y una cola larga que culebrea y acaba en jirones; f, fase del vuelo
+    m = mat('sabana', .42, noise=.05, nscale=5, ao=.7, coat=.45, trans=.2); F = f*TAU
+    def cinta(P0, L, w, z, fase, k=9.0, am=8, a0=math.pi, col='#f4f5fb'):   # cuerpo que se afila: sección ovalada barrida a lo largo de una línea que ondea
+        n, q = 40, 70; u = np.linspace(0, 1, q); ox = P0[0]+math.cos(a0)*u*L; oy = P0[1]+math.sin(a0)*u*L; d = am*np.sin(u*k*.62-F+fase)*u**1.2; ox += -math.sin(a0)*d; oy += math.cos(a0)*d; W_ = w(u); b = np.arange(n)*TAU/n
+        tx, ty = np.gradient(ox), np.gradient(oy); h = np.hypot(tx, ty); nx, ny = -ty/h, tx/h
+        V = np.stack([np.repeat(ox, n)+np.outer(nx*W_, np.cos(b)).ravel(), np.repeat(oy, n)+np.outer(ny*W_, np.cos(b)).ravel(), np.repeat(z(u), n)+np.outer(W_*.86, np.sin(b)).ravel()], 1); i = np.arange((q-1)*n).reshape(q-1, n); j = np.roll(i, -1, 1); B(m, True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), col)
+    cuerpo = lambda u: np.where(u < .3, 26*np.sqrt(np.clip(1-((.3-u)/.3)**2, 0, 1)), 26*(1-np.clip((u-.3)/.7, 0, 1))**.85)+.15
+    cinta((41, 0), 98, cuerpo, lambda u: 30-u*10, 0, am=11)
+    for s in (-1, 1): cinta((-12, s*9), 36, lambda u: 8*(1-u)**.8+.2, lambda u: 24-u*8, s*.8-.4, am=6, a0=math.pi-s*.12)
+    for s in (-1, 1): cinta((14, s*19), 24, lambda u: np.where(u > .72, 7.2*np.sqrt(np.clip(1-((u-.72)/.28)**2, 0, 1)), 5.8+1.4*u/.72)+.05, lambda u: 27-u*4, s, am=3, a0=s*(1.02+.16*math.sin(F)), k=5)
+    for s in (-1, 1): E(24.5, s*9.2, 48, 8.4, 5.2, 7, '#0b0a10', gloss(), s*.1); E(27.6, s*9.2-1.8, 54.4, 2.3, 1.8, 1.2, '#ffffff', glow(2)); E(17, s*17.4, 43, 3.6, 3.4, 3, '#ffb3c4', cloth())
+    T([(34.5, -4, 45.5), (36.4, 0, 44.4), (34.5, 4, 45.5)], 1.5, '#0b0a10', gloss())
+    B(laton(), True).add(tr(torus(12.5, 2.3, 48, 12), 3+math.sin(F), 0, 66+2*math.sin(F)), '#ffc83a')
 def gota_(f):   # disparo de tinta hacia +x, en blanco: cabeza gorda y lustrosa, cola que se retuerce y se rompe en gotas
     n, m = 60, 24; u = np.linspace(0, 1, 90); cx = 34-u*66; w = np.where(u < .3, 17*np.sqrt(np.clip(1-((.3-u)/.3)**2, 0, 1)), 17*(.5+.5*np.cos(np.clip((u-.3)/.7, 0, 1)*math.pi))**.8)+.9*u; cy = 5.5*np.sin(u*7.5-f*TAU)*u**1.3; w = w*(1+.09*np.sin(u*15-f*TAU))
     b = np.arange(n)*TAU/n; V = np.stack([np.repeat(cx, n), np.repeat(cy, n)+np.outer(w, np.cos(b)).ravel(), 14+np.outer(w*.8, np.sin(b)).ravel()], 1); i = np.arange(89*n).reshape(89, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')

@@ -112,10 +112,8 @@ function drawTintaAir(cx, cy) {
 }
 function tnBeamBubbles(Q, cx, cy) {
   const S = Q.tnSuper, g = ctx; if (!S || S.k !== 0) return;
-  if (Q.inkBeam) {   // chorro: borde de burbujas que giran y salpicaduras en la punta
+  if (Q.inkBeam) {   // chorro: salpicaduras en la punta (el caudal lo dibuja efTintero)
       const b = Q.inkBeam, L = b.len || 0, ux = Math.cos(b.ang), uy = Math.sin(b.ang), ox = Q.x + ux * 16, oy = Q.y + uy * 16;
-      const B = efEstHoja('tnburb', 56, (q, H) => { const G = q.createRadialGradient(-H * 0.32, -H * 0.36, 1, 0, 0, H * 0.94); G.addColorStop(0, '#ffffff'); G.addColorStop(0.5, '#e8e6f2'); G.addColorStop(0.8, '#a9a4c4'); G.addColorStop(0.9, '#1b1923'); G.addColorStop(1, '#0a0a0a'); q.fillStyle = G; q.beginPath(); q.arc(0, 0, H * 0.94, 0, TAU); q.fill(); q.fillStyle = '#fff'; q.beginPath(); q.ellipse(-H * 0.34, -H * 0.4, H * 0.2, H * 0.12, -0.7, 0, TAU); q.fill(); });
-      for (let i = 0; i < 26; i++) { const d = (i * 37 + game.t * 600) % Math.min(L, 950), s = i % 2 ? 1 : -1, bx = ox + ux * d - uy * s * 22, by = oy + uy * d + ux * s * 22, r = 4 + (i % 3) * 2; g.drawImage(B, bx - cx - r, by - cy - r, r * 2, r * 2); }
       if (Math.random() < 0.5) { const ex = ox + ux * L, ey = oy + uy * L; for (let i = 0; i < 2; i++) rfx({ k: 'tndrop', x: ex, y: ey, z: 6, vz: rand(100, 200), g: 600, vx: rand(-140, 140), vy: rand(-140, 140), drag: 0.3, life: 0.5, col: i ? '#0a0a0a' : '#f5f5f4' }); }
     }
 }
