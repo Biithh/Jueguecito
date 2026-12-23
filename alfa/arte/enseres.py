@@ -185,6 +185,19 @@ def billete(i):   # ocho posturas de una vuelta sobre el eje largo, con el papel
     def forma(x, y):
         z = 7*np.sin(x*.045+i*.8)+.004*y*y*(1 if i % 2 else -1)+.0016*x*x-2; return x*.985, y*math.cos(f)-z*math.sin(f), y*math.sin(f)+z*math.cos(f)
     papel(dib_billete(math.cos(f) < 0), 118, 52, forma, 40, 240)
+def dib_panuelo():   # pañuelo del tiempo: cuadros rojos y azules, ribete y un reloj en cada cuadro
+    im, d, F = tinta(720, 720, '#c22b32')
+    for i in range(6):
+        for j in range(6):
+            x, y = i*120, j*120; az = (i+j) % 2; d.rectangle((x, y, x+120, y+120), fill='#2a4fb0' if az else '#c4303a'); d.rectangle((x+7, y+7, x+113, y+113), outline='#3d66cc' if az else '#dc5a5a', width=3); cx, cy = x+60, y+60; d.ellipse((cx-32, cy-32, cx+32, cy+32), fill='#f4ead0', outline='#e0b04a', width=6)
+            for k in range(12): a = k*TAU/12; d.line((cx+math.cos(a)*20, cy+math.sin(a)*20, cx+math.cos(a)*25, cy+math.sin(a)*25), fill='#54422c', width=2)
+            for a, l, w in ((i*1.3+j*.7, 13, 5), (i*2.1-j*1.9, 20, 3)): d.line((cx, cy, cx+math.cos(a)*l, cy+math.sin(a)*l), fill='#3a2a50', width=w)
+    d.rectangle((0, 0, 719, 719), outline='#e6bc5a', width=13); return im
+def panuelo(vuelo):   # tela con caída: en el aire ondea entera; posada, hace dunas suaves y se le levantan los picos
+    def forma(x, y):
+        r = np.hypot(x, y)/120; b = np.exp(-((x-y*.35+18)/20)**2)*9+np.exp(-((x*.3+y-42)/17)**2)*8+np.exp(-((x*.8+y*.6+66)/15)**2)*7; onda = 9*np.sin(x*.055+y*.03+.6)+6*np.sin(y*.07-x*.025+2)+3*np.sin((x+y)*.12)
+        z = (onda*1.7+b*.5) if vuelo else onda*.42+b+7*np.maximum(0, r-1.05)**1.5*np.sin(np.arctan2(y, x)*5+1); k = 1-.05*np.abs(np.sin(x*.03+y*.05))*(1.5 if vuelo else .7); s = 5*np.sin(y*.05+x*.02)*(1.6 if vuelo else .8); return x*k+s, y*k+4.5*np.sin(x*.045)*(1.6 if vuelo else .8), z
+    papel(dib_panuelo(), 214, 214, forma, 24, 540)
 def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): puntera lustrosa, escote ribeteado, plantilla de cuero y lazo
     U = np.r_[np.linspace(0, .06, 16)**1, np.linspace(.065, .92, 90), np.linspace(.93, 1, 16)]
     an = lambda u: 58*min(1, (1-(1-min(1, u/.13))**2)**.5)*(1-.30*math.exp(-((u-.36)/.15)**2))*(1+.34*math.exp(-((u-.70)/.17)**2))*(max(0, 1-max(0, (u-.72)/.28)**2.6)**.5)
@@ -295,6 +308,7 @@ if __name__ == '__main__':
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
     elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
+    elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp

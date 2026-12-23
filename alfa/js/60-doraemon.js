@@ -144,7 +144,11 @@ function drawDoraAir(cx, cy) {
       if (Math.random() < 0.2) rfx({ k: 'drspark', x: Q.x + rand(-40, 40), y: Q.y + rand(-40, 40), life: 0.5, vy: -30 });
     }
     else if (o.k === 'drcloth') {   // pañuelo del tiempo: baja ondeando, cubre la zona y se va
-      const down = Math.min(1, f / 0.32), S = 105 * (0.4 + 0.6 * rkOut(down)), z = (1 - down) * 120, al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.save(); g.translate(x, y - z); g.rotate(o.rot + Math.sin(o.t * 6) * 0.1 * (1 - down)); g.globalAlpha = al * 0.55;
+      const down = Math.min(1, f / 0.32), S = 105 * (0.4 + 0.6 * rkOut(down)), z = (1 - down) * 120, al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.save(); g.translate(x, y - z); g.rotate(o.rot + Math.sin(o.t * 6) * 0.1 * (1 - down)); { const im = artGet('fx-panuelo'); if (im) {   // tela modelada (arte/enseres.py panuelo): ondea al bajar y se posa con pliegues
+        const so = efHoja('fx-panuelo', '#000000', 520, 260), w = im.naturalWidth / 2, q = S * 1.24, m = clamp((down - 0.7) / 0.3, 0, 1), P = (k, a2) => { if (a2 > 0.01) { g.globalAlpha = a2; g.drawImage(im, k * w, 0, w, im.naturalHeight, -q, -q, q * 2, q * 2); } }; if (so) { g.save(); g.rotate(-o.rot); g.translate(4 + z * 0.35, 7 + z * 1.05); g.rotate(o.rot); g.globalAlpha = al * 0.34; g.drawImage(so, 0, 0, 260, 260, -q, -q, q * 2, q * 2); g.restore(); }
+        const fl = 1 + 0.05 * Math.sin(o.t * 17) * (1 - m); g.scale(fl, 2 - fl); P(0, al * (1 - m)); P(1, al * (m > 0 ? Math.max(m, 0.001) : 0)); g.restore(); g.globalAlpha = 1; if (down >= 1 && !o.done) { o.done = 1; rkGlow(o.x, o.y, 140, 0.3, '168,85,247'); kjDust(o.x, o.y, 50, 0.7); } continue;
+      } }
+      g.globalAlpha = al * 0.55;
       const n = 6, c = S * 2 / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? '#dc2626' : '#2563eb'; const w = Math.sin(o.t * 8 + i + j) * 3 * (1 - down * 0.7); g.fillRect(-S + i * c, -S + j * c + w, c + 0.5, c + 0.5); } g.strokeStyle = '#111827'; g.lineWidth = 2; g.strokeRect(-S, -S, S * 2, S * 2); g.restore(); g.globalAlpha = 1;
       if (down >= 1 && !o.done) { o.done = 1; rkGlow(o.x, o.y, 140, 0.3, '168,85,247'); kjDust(o.x, o.y, 50, 0.7); }
     }

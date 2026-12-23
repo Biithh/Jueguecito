@@ -897,6 +897,7 @@ function heal(n) {
 }
 function addText(x, y, txt, color, size, bold, life) {
   if (texts.length > 170) texts.shift();
+  if (/[a-zñáéíóú]{3}/i.test(txt)) for (const o of texts) if (o.t > 0.12 && Math.abs(o.x - x) < 110 && Math.abs(o.y - y) < 40 && /[a-zñáéíóú]{3}/i.test(o.txt)) o.life = Math.min(o.life, o.t + 0.1);   // un rótulo nuevo en el mismo sitio retira al anterior: antes se pisaban
   texts.push({ x, y, txt: String(txt), color, size: size || 13, bold: !!bold, t: 0, life: life || 0.8 });
 }
 function burst(x, y, color, n, speed, size) {
