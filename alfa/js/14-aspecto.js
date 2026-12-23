@@ -2057,6 +2057,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'psy': {
       if (P && P.c.id === 'embaucador') { drawRgPsy(b, x, y); break; }
+      if (efBola(ctx, x, y, b.r * 1.6, '#a855f7', 1, a, b.x * 0.01)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(168,85,247,.35)'; circle(x, y, b.r * 2); ctx.fill(); ctx.fillStyle = '#e9d5ff'; circle(x, y, b.r * 0.8); ctx.fill();
       ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.4, game.t * 8, game.t * 8 + 4); ctx.stroke();
@@ -2658,6 +2659,7 @@ function drawPlayerOver(cx, cy) {
   }
   if ((P.c.id === 'glacial' || P.iceBreath > 0) && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // chorro de hielo (y el aliento helado de Paragón)
     const range = P.iceBreath > 0 ? 260 : P.c.range * P.rangeMult * (P.blizzard > 0 ? 1.4 : 1), x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);
+    if (!efLanza(ctx, x, y, P.angle, range, 0.38, 'hielo', game.t)) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [k, col] of [[1, 'rgba(29,78,216,.3)'], [0.75, 'rgba(56,189,248,.4)'], [0.45, 'rgba(240,249,255,.55)']]) {
       const L = range * k * (0.94 + 0.06 * Math.sin(game.t * 30 + k * 7)), hw = 0.38 * k; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y);
@@ -2666,6 +2668,7 @@ function drawPlayerOver(cx, cy) {
     ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.3;
     for (let k = 0; k < 5; k++) { const f = (game.t * 2.2 + k / 5) % 1, a = P.angle + Math.sin(k * 7.3) * 0.3, px = x + Math.cos(a) * range * f, py = y + Math.sin(a) * range * f, s2 = 3 + f * 3; ctx.beginPath(); for (let j = 0; j < 3; j++) { const b = j * Math.PI / 3 + game.t * 4; ctx.moveTo(px - Math.cos(b) * s2, py - Math.sin(b) * s2); ctx.lineTo(px + Math.cos(b) * s2, py + Math.sin(b) * s2); } ctx.stroke(); }   // copos
     ctx.restore();
+    }
   }
   if (P.c.id === 'glacial' && P.blizzard > 0 && !P.dead) {   // ventisca alrededor
     const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.fillStyle = 'rgba(186,230,253,.1)'; circle(x, y, 360); ctx.fill(); ctx.strokeStyle = 'rgba(224,242,254,.35)'; ctx.lineWidth = 2; ctx.setLineDash([12, 10]); ctx.lineDashOffset = game.t * 60; efCirc(ctx, x, y, 360); ctx.setLineDash([]);
@@ -2674,6 +2677,7 @@ function drawPlayerOver(cx, cy) {
   if (P.c.id === 'demonio' && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // cono de llamas del lanzallamas
     const blue = P.blueFire || ultBuff('hell'), range = P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1);
     const x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);
+    if (!efLanza(ctx, x, y, P.angle, range, 0.36, blue ? 'azul' : 'fuego', game.t)) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [k, col] of [[1, blue ? 'rgba(37,99,235,.35)' : 'rgba(220,38,38,.35)'], [0.75, blue ? 'rgba(96,165,250,.45)' : 'rgba(249,115,22,.5)'], [0.45, blue ? 'rgba(224,242,254,.6)' : 'rgba(253,224,71,.6)']]) {
       const L = range * k * (0.92 + 0.08 * Math.sin(game.t * 40 + k * 7)), hw = 0.36 * k;
@@ -2682,6 +2686,7 @@ function drawPlayerOver(cx, cy) {
       ctx.closePath(); ctx.fill();
     }
     ctx.restore();
+    }
   }
   if (P.emote) drawEmoteBubble(P.x - cx, P.y - cy - P.r - 46, P.emote);
   if (P.inkBeam) {
