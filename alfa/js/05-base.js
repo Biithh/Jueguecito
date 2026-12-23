@@ -638,7 +638,7 @@ window.addEventListener('keydown', e => {
       return;
     }
     // con los números se elige personaje; para jugar (o comprarlo) hay que pulsar el botón o Enter
-    if (num !== undefined && !e.repeat && num < CHARS.length) { showDetail(num); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (num !== undefined && !e.repeat && num < CHARS.length) { showDetail(num); }
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   } else if (state === 'gameover') {
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) newGame(lastCharIdx);

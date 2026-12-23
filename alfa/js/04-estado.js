@@ -593,22 +593,27 @@ function buildMapButtons() {
 function showDetail(i) {
   menuSel = i;
   const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
-  document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i); t.style.borderColor = k === i ? c.color : ''; });
-  const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'];
-  $('detail').style.borderColor = c.color;
-  const rl = ROLES.find(q => q[0] === roleOf(c.id));
-  $('detail').innerHTML = `<h3 style="color:${c.color}">${c.name} <small>${c.weapon} · <span style="color:${rl[2]}">${rl[1]}</span></small></h3>
-    <div><div class="dd">${c.desc}</div>
-      ${c.passive ? `<div class="ab"><b style="color:${c.color}">Pasiva · ${c.passive.name}</b>${c.passive.desc}</div>` : ''}
-      ${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}
-      <div class="ab"><b style="color:${c.color}">Clic derecho · ${c.ability.name}</b>${c.ability.desc}</div>
-      <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
-    <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}
-      ${isUnlocked(c.id) ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name} (Enter)</button>`
-        : `<button class="btn play" id="btnPlay" disabled style="opacity:.7;cursor:default;border-color:${RARITY[charRarity(c.id)].col}">Consíguelo en el gachapón · <span style="color:${RARITY[charRarity(c.id)].col}">${RARITY[charRarity(c.id)].name}</span> (o ${RARITY[charRarity(c.id)].cost} 💎)</button>`}</div>`;
+  document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i);  });
+  const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'], icn = ['heart', 'boot', 'burst', 'reach'], tac = typeof MOBILE !== 'undefined' && MOBILE;
+  const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = RARITY[charRarity(c.id)], libre = isUnlocked(c.id), ab = (s, tit, nom, desc) => `<div class="ab"><canvas width="132" height="132" data-ic="${s}"></canvas><div><em>${tit}</em><b>${nom}</b>${desc}</div></div>`; D.style.borderColor = ''; D.style.setProperty('--c', c.color); D.scrollTop = 0;
+  D.innerHTML = `<div class="dv"><div class="dh"><canvas id="detalleCara" width="440" height="440"></canvas><div><h3>${c.name}</h3><div class="dw">${c.weapon}</div><div class="dr">${iconHtml({ tanque: 'shield', dano: 'sword', apoyo: 'heartplus' }[rl[0]], rl[2])}<span style="color:${rl[2]}">${{ tanque: 'Tanque', dano: 'Ataque', apoyo: 'Apoyo' }[rl[0]]}</span>${R ? `<span class="rz" style="--r:${R.col}">${R.name}</span>` : ''}</div>
+      <div class="dbs">${c.bars.map((b, k) => `<div class="bar-row">${iconHtml(icn[k], cols[k])}<span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}</div></div></div>
+      <div class="dd">${c.desc}</div>
+      ${ab(0, tac ? 'Habilidad' : 'Clic derecho', c.ability.name, c.ability.desc)}${ab(2, tac ? 'Ulti' : 'Ulti · Q', c.ult.name, c.ult.desc)}
+      ${c.passive ? `<div class="ab pas"><div><em>Pasiva</em><b>${c.passive.name}</b>${c.passive.desc}</div></div>` : ''}${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}</div>
+    ${libre ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name}<span class="kb"> (Enter)</span></button>` : `<button class="btn play" id="btnPlay" disabled>Sale en el gachapón${R ? ` · o por ${iconHtml('gem', '#c084fc')}${R.cost}` : ''}</button>`}`;
+  D.querySelectorAll('[data-ic]').forEach(k => { try { k.getContext('2d').drawImage(Fulgor.icono({ c, id: 'ficha', upgrades: {} }, +k.dataset.ic), 0, 0); } catch (e) { } }); detalleVivo(c);
   $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
   if (c.id === 'kaiju') gzStyleBind();
   if (SKINS[c.id]) skStyleBind(c.id);
+}
+let detRaf = 0, detMx = 0, detMy = 0; addEventListener('pointermove', e => { detMx = e.clientX; detMy = e.clientY; });
+function detalleVivo(c) {   // el elegido, en grande y vivo: respira, se balancea y mira hacia el ratón
+  cancelAnimationFrame(detRaf); const cv = $('detalleCara'), g = cv.getContext('2d'), N = 440, [, , R] = AV_CAJA[c.id] || [0, 0, 26], s = clamp(N * 0.41 / R, 4.6, 7.4); let a = 0.5, last = 0;
+  const paso = now => { if (!cv.isConnected || !$('menu').classList.contains('show')) return; detRaf = requestAnimationFrame(paso); if (now - last < 30) return; last = now; const q = cv.getBoundingClientRect(), dx = detMx - q.left - q.width / 2, dy = detMy - q.top - q.height / 2, ob = detMx || detMy ? Math.atan2(dy, dx) : 0.5; a += angDiff(ob, a) * 0.12; const t = now / 1000;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N, N); g.save(); g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 3, 0, TAU); g.clip(); const G = g.createRadialGradient(N / 2, N * 0.42, 10, N / 2, N / 2, N * 0.52); G.addColorStop(0, shade(c.color, 0.12)); G.addColorStop(0.55, shade(c.color, -0.5)); G.addColorStop(1, '#080b14'); g.fillStyle = G; g.fillRect(0, 0, N, N);
+    g.globalAlpha = 0.1; g.fillStyle = '#fff'; for (let k = 0; k < 12; k++) { const b = k * TAU / 12 + t * 0.08; g.beginPath(); g.moveTo(N / 2, N / 2); g.arc(N / 2, N / 2, N / 2, b, b + 0.24); g.fill(); } g.globalAlpha = 1; g.drawImage(cdSoft('0,0,8'), N * 0.2, N * 0.3, N * 0.62, N * 0.6);
+    const z = s * (1 + 0.012 * Math.sin(t * 2.2)); withCtx(g, () => { ctx.save(); try { drawAvatar(c, N / 2, N / 2 + Math.sin(t * 2.2) * 3, a, { t, scale: z }); } catch (e) { } ctx.restore(); }); g.restore(); }; detRaf = requestAnimationFrame(paso);
 }
 // categorías del vestuario
 const ROLES = [['tanque', 'Tanques y defensa', '#60a5fa'], ['dano', 'Ataque y daño', '#f87171'], ['apoyo', 'Apoyo y sanadores', '#4ade80']];
@@ -625,8 +630,8 @@ function buildMenu() {
     const el = document.createElement('button'); el.dataset.i = i;
     const locked = !isUnlocked(c.id);
     el.className = 'tile' + (locked ? ' locked' : ''); el.style.setProperty('--c', c.color);
-    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="192" height="192"></canvas><span class="tn${c.name.length > 11 ? ' largo' : ''}" style="color:${c.color}">${c.name}</span><span class="tw${locked ? ' rar' : ''}"${locked ? ` style="color:${RARITY[charRarity(c.id)].col}"` : ''}>${locked ? RARITY[charRarity(c.id)].name : c.weapon}</span>`;
-    // al hacer clic solo se elige: para jugar o comprar hay que bajar al botón de la ficha
+    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="192" height="192"></canvas><span class="tn${c.name.length > 11 ? ' largo' : ''}" style="color:color-mix(in srgb,${c.color} 70%,#fff)">${c.name}</span><span class="tw${locked ? ' rar' : ''}"${locked ? ` style="color:${RARITY[charRarity(c.id)].col}"` : ''}>${locked ? RARITY[charRarity(c.id)].name : c.weapon}</span>`;
+    // al hacer clic solo se elige: el botón de jugar está en la ficha de al lado
     el.addEventListener('click', () => { showDetail(i); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     wrap.appendChild(el);
     const pc = el.querySelector('canvas').getContext('2d');
