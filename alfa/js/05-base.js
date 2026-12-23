@@ -566,7 +566,7 @@ function showGameOver(quit) {
   const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => Math.round(v).toLocaleString('es-ES')]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
   fichaHtml('over'); $('over').classList.toggle('record', record);
   $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
-  $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0])).map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
+  $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
   $('overList').innerHTML = upgradesHtml(); iconPinta($('overList'));
   showOverlay('over');

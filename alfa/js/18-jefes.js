@@ -140,7 +140,7 @@ function bestiaryAdd(e) {
   if (game.lobby || e.dummy || e.minion || e.ally) return;
   const k = e.type === 'jefe' ? 'jefe:' + (e.kind || 'guardian') : e.type; if (!BESTIARY[k]) return;
   const B = bestiaryGet(); B[k] = (B[k] || 0) + 1; store('asedio_bestia', JSON.stringify(B));
-  if (B[k] === 1) achToasts.push({ best: bestiaryName(k), t: 3.2 });
+  if (B[k] === 1) { const cv = document.createElement('canvas'); bestiaryIcon(k, cv); achToasts.push({ best: bestiaryName(k), t: 3.2, cv }); }
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
 function bestiaryIcon(k, cv, oculto) {   // retrato del enemigo o del jefe en su lienzo (nada de toDataURL: con las hojas modeladas falla si el juego se abre desde un archivo); sin descubrir, solo la silueta

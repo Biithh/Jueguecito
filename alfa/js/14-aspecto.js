@@ -2373,6 +2373,7 @@ function render() {
     else { ctx.globalAlpha = fa * 0.45; drawAvatar((gh.o || P).c, gh.x - cx, gh.y - cy, gh.a, { t: game.t }); ctx.globalAlpha = 1; }
   }
   // aliados de la Grieta
+  const rot = [];   // sitios ya ocupados por una barra: si dos aliados se juntan, la segunda sube
   for (const al of allies) {
     const x = al.x - cx, y = al.y - cy;
     if (al.dummyAlly) {   // muñeco aliado: poste azul con una cruz, y su vida encima
@@ -2384,7 +2385,8 @@ function render() {
     }
     efAura(ctx, x, y, al.r + 13, al.imp ? '#ff4a42' : '#b06cff', 0.75 + 0.2 * Math.sin(game.t * 4), game.t);
     drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
-    efVidaAliado(ctx, x, y - al.r - 16, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : '#a95cff', al.imp ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
+    let ry = y - al.r - 16; for (let k = 0; k < 6 && rot.some(q => Math.abs(q[0] - x) < 74 && Math.abs(q[1] - ry) < 21); k++) ry -= 21; rot.push([x, ry]);
+    efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : '#a95cff', al.imp ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)
