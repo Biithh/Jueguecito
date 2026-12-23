@@ -180,3 +180,36 @@ function mpNubes(g, t, n, vel, al, sd, sombra = '14,28,60') {
     },
   };
 }
+{
+  const HOJA = 'nautilus-piezas', TRIP = [[0, 24, [[820, 1100], [820, 1620], [1010, 1880]]], [0, 22, [[1330, 1200], [1900, 1180], [2060, 1120]]], [0, 23, [[2740, 1080], [2760, 1500], [2740, 2060]]], [0, 21, [[2330, 1980], [2300, 2420], [2560, 2420]]], [0, 20, [[2420, 1150], [2600, 1200], [2560, 900]]], [1, 17, [[430, 1500], [520, 1600], [430, 1720]]], [1, 16, [[1060, 1060], [780, 1100], [1000, 900]]], [1, 18, [[1330, 1600], [1430, 1820], [1580, 1860]]], [1, 17, [[1800, 2420], [1760, 2700], [1560, 2540]]]];
+  const ENG = [[760, 780, 74, 1], [1130, 2420, 84, 1], [720, 2420, 60, -1]], TAN = [[1640, 2260, 92], [1930, 2190, 74], [1700, 2600, 78], [2310, 1826, 42], [2480, 1826, 42]];
+  FT.nautilus = {
+    bg: '#062a3c', solo: true, copa: { k: [HOJA, s => mpCel(6 + s % 2)] },
+    bajo(g, cx, cy, t, low) {   // el abismo: el submarino navega y todo pasa hacia atrás
+      g.save(); const q = g.createLinearGradient(0, 0, VW * 0.4, VH); q.addColorStop(0, '#0d5470'); q.addColorStop(0.55, '#083c56'); q.addColorStop(1, '#04202f'); g.fillStyle = q; g.fillRect(0, 0, VW, VH);
+      const pasa = (i, s, f, v, m) => { const W = VW + m * 2, H = VH + m * 2; return [((srnd(i, s) * W - cx * f - t * v) % W + W) % W - m, ((srnd(i, s + 1) * H * 1.7 - cy * f) % H + H) % H - m]; };
+      for (let i = 0; i < 9; i++) { const [x, y] = pasa(i, 1301, 0.3, 14, 420), r = 240 + 170 * srnd(i, 1303); g.globalAlpha = 0.34; g.drawImage(cdSoft(['30,130,150', '4,24,40', '50,90,170'][i % 3]), x - r, y - r * 0.7, r * 2, r * 1.4); }
+      const cosa = (cel, i, s, f, v, k, al, giro) => { const [x, y] = pasa(i, s, f, v, 150); g.globalAlpha = al; ftPiece(g, HOJA, ...mpCel(cel), 256, 256, x, y + 12 * Math.sin(t * 0.8 + i), k * (1 + 0.04 * Math.sin(t * 4 + i)), giro + 0.12 * Math.sin(t * 1.3 + i * 2)); };
+      for (let i = 0; i < (low ? 5 : 14); i++) cosa(2 + i % 2, i, 1311, 0.45, 40 + i * 4, 0.2, 0.5, Math.PI); for (let i = 0; i < (low ? 2 : 6); i++) cosa(9, i, 1321, 0.6, 18, 0.34 + 0.2 * srnd(i, 1323), 0.8, t * 0.1 + i); for (let i = 0; i < 2; i++) cosa(8, i, 1331, 0.7, 30, 0.7, 0.9, Math.PI); for (let i = 0; i < 2; i++) cosa(4, i, 1341, 0.8, -36, 0.8, 0.95, 0); if (!low) for (let i = 0; i < 3; i++) cosa(10, i, 1351, 0.8, -90, 0.5, 0.9, 0);
+      for (let i = 0; i < (low ? 14 : 40); i++) { const [x, y] = pasa(i, 1361, 0.9, 70 + 50 * srnd(i, 1363), 20), r = 1.5 + 4 * srnd(i, 1364); g.globalAlpha = 0.5; g.strokeStyle = '#a8ecf4'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalAlpha = 0.7; g.fillStyle = '#fff'; g.fillRect(x - r * 0.5, y - r * 0.5, 1.2, 1.2); }
+      g.restore();
+    },
+    ground(g, t, low) {
+      const D = FT_DATA.nautilus;
+      for (const [x, y, r, s] of ENG) if (cdSee(x, y, r + 20)) { g.globalAlpha = 0.45; g.drawImage(cdSoft('4,8,12'), x - r * 1.1 + 6, y - r * 1.1 + 9, r * 2.3, r * 2.3); g.globalAlpha = 1; ftPiece(g, HOJA, ...mpCel(5), 256, 256, x, y, r / 101, s * t * 40 / r); }
+      g.save(); g.globalCompositeOperation = 'screen'; for (const [x, y] of [[940, 1300], [940, 1900]]) if (cdSee(x, y, 330)) for (let i = 0; i < (low ? 3 : 8); i++) { const u = (t * 0.25 + srnd(i, 1371)) % 1, X = x - 220 + 440 * srnd(i, y), Y = y - 100 + 200 * srnd(i, y + 1), r = 34 + 50 * u; g.globalAlpha = 0.34 * Math.sin(Math.PI * u); g.drawImage(cdSoft('255,130,50'), X - r, Y - r, r * 2, r * 2); }   // el fuego respira bajo las rejillas
+      for (const [i, y] of [1500, 1700].entries()) if (cdSee(1130, y, 160)) { const k = 0.6 + 0.25 * Math.sin(t * 11 + i) + 0.15 * Math.sin(t * 23); g.globalAlpha = 0.6 * k; g.drawImage(cdSoft('255,140,50'), 1040, y - 70, 150, 140); } g.restore(); g.globalAlpha = 1;
+      { const x = 1840, y = 1590; if (cdSee(x, y, 200)) { g.save(); g.beginPath(); g.arc(x, y, 150, 0, TAU); g.clip(); g.lineCap = 'round'; for (let i = 0; i < 4; i++) { const u = (t * 0.22 + i / 4) % 1, r = 62 + 92 * u; g.globalAlpha = 0.4 * Math.sin(Math.PI * u); g.strokeStyle = '#d8fffa'; g.lineWidth = 3 * (1 - u) + 0.8; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + i; g.beginPath(); g.ellipse(x, y, r, r * 0.97, a, 0, 0.8 + 0.2 * Math.sin(t + k)); g.stroke(); } } g.restore(); g.globalAlpha = 1; } }
+      for (const [j, [x, y, r]] of TAN.entries()) if (cdSee(x, y, r + 20)) for (let i = 0; i < (r > 50 ? 5 : 2); i++) { const a = t * (0.5 + 0.12 * i) * (i % 2 ? 1 : -1) + i * 1.7 + j, d = r * (0.34 + 0.1 * (i % 4)); g.globalAlpha = 0.95; ftPiece(g, HOJA, ...mpCel(2 + (i + j) % 2), 256, 256, x + Math.cos(a) * d, y + Math.sin(a) * d, r / 480, a + (i % 2 ? 1 : -1) * Math.PI / 2 + 0.2 * Math.sin(t * 7 + i)); } g.globalAlpha = 1;
+      for (const [i, [q, v, P]] of TRIP.entries()) ftWalker(g, HOJA, ...mpCel(q), 250, ftWalk(P, t + i * 5, v), t, q ? 0.46 : 0.42, q ? 0.4 : 1.1, i);
+      for (const [i, [x, y]] of D.piston.entries()) { const k = (t * 0.7 + i * 0.5) % 1; if (cdSee(x, y, 120)) { ftSmoke(g, x + 14, y, t + i * 3, '226,236,240', 0.7, i * 0.3); if (k < 0.14) { g.globalAlpha = 1 - k / 0.14; g.drawImage(cdSoft('255,255,255'), x - 30, y - 30, 60, 60); g.globalAlpha = 1; } } }
+      for (const [i, [x, y]] of [[820, 660], [1090, 690], [730, 2560], [820, 2580]].entries()) if ((t * 0.3 + i * 0.27) % 1 < 0.5) ftSmoke(g, x, y, t, '226,236,240', 0.6, i * 0.2);
+    },
+    air(g, t, low) {
+      const [ox, oy] = FT_DATA.nautilus.organo; if (cdSee(ox, oy, 420)) { g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 25; i++) { const u = i - 12, k = Math.max(0, Math.sin(t * 2.2 - Math.abs(u) * 0.5 + srnd(Math.floor(t * 1.4), 1381) * 6)) ** 6; g.globalAlpha = 0.75 * k; g.drawImage(cdSoft('255,226,140'), ox + u * 27 - 20, oy - 54, 40, 40); }   // el órgano toca solo: los tubos se encienden por turnos
+        for (let i = 0; i < (low ? 4 : 10); i++) { const u = (t * 0.16 + srnd(i, 1391)) % 1; g.globalAlpha = Math.sin(Math.PI * u) * 0.9; const x = ox - 300 + 600 * srnd(i, 1392) + 24 * Math.sin(t + i), y = oy + 30 + 260 * u; g.drawImage(cdSoft('255,214,120'), x - 7, y - 7, 14, 14); g.fillStyle = '#ffe9a8'; g.beginPath(); g.ellipse(x, y, 4.4, 3.2, -0.4, 0, TAU); g.fill(); g.fillRect(x + 3, y - 14, 1.6, 14); if (i % 2) { g.beginPath(); g.moveTo(x + 4.4, y - 14); g.quadraticCurveTo(x + 11, y - 11, x + 8, y - 5); g.quadraticCurveTo(x + 9, y - 9, x + 4.4, y - 10); g.fill(); } } g.restore(); g.globalAlpha = 1; }
+      ftDrift(g, low ? 8 : 20, 1401, 6, 5, (x, y, i) => { g.globalAlpha = 0.4; const s = 3 + i % 3; g.drawImage(cdSoft('255,226,170'), x - s, y - s, s * 2, s * 2); });
+      if (!low) { ftFog(g, t, 500, 500, 1220, 2800, '214,226,232', 0.12, 7, 1411); } g.globalAlpha = 1;
+    },
+  };
+}
