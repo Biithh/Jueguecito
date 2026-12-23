@@ -209,15 +209,15 @@ const Estallidos = (() => {
   // ------------------------------------------------------------------ quién revienta en qué. id sola = todo lo suyo; id + 1/2/3 = habilidad / C / ulti (solo los del Elenco)
   const DE = {};
   const pon = (m, ids) => { for (const i of ids.split(' ')) DE[i] = LISTA.indexOf(m); };
-  pon('fuego', 'vdarkages daredevil duende');
-  pon('plasma', 'vmegax vmechaghi vision homelander surfer zero ultron v2099 cazador forjadora pilota velocista voltio cazadora verdugo furia mecamaru visor gambito huesos rayo0 pantera cyborg jefemaestro ratchet stitch buzz vi papyrus siri lkbotw mqsup');
+  pon('fuego', 'skellington vdarkages daredevil duende');
+  pon('plasma', 'maul vmegax vmechaghi vision homelander surfer zero ultron v2099 cazador forjadora pilota velocista voltio cazadora verdugo furia mecamaru visor gambito huesos rayo0 pantera cyborg jefemaestro ratchet stitch buzz vi papyrus siri lkbotw mqsup');
   pon('tinta', 'vcaliz alucard1 spawn1 vcarnage vsimbionte mancha medico isaac enten venom power buu');
   pon('cristal', 'escarcha gema glacial madeline zane reyhielo todoroki1 kaijusg espartano');
   pon('ki', 'vsupersonic vegetto beerus1 meruem hisoka1 akaza akuma ganondorf vgokuui vblack vultraego guerrero boxeador psiquico embaucador karateka taladro caos hermano aura vegeta broly piccolo gohan freezer cell trunks yuta gon hanzo lucario chunli po3 eleven prodigio anima josuke');
   pon('acido', 'morty acechador cientifico jardinero widow shrek2 homer jokerdc1 lich');
   pon('rayo', 'vcapidigno vreythor vreverse tronador jay blaster cazaespectros zeus atlas_6 sasuke kakashi zenitsu killua tormenta flash winston2 winston3 pikachu raiden ghidorah wonder3 mrmiles');
   pon('roca', 'pines pain edward vmaestro titan paladin topo verde golem cole medusa madara omniman winston1 dk knuckles toph kong bowser2 patricio3 terminator shrek1 po1 mz74 mzmv');
-  pon('comic', 'chicle agallas vodyssey heavy3 vgwen mono tinta saltarin elastico remolino conejo perrito arrendajo triplet doraemon jinx patricio perry gumball harley1 po luigi lfg2 lfg3 lfg4 lfg5 mqbum aracnido');
+  pon('comic', 'tomjerry chicle agallas vodyssey heavy3 vgwen mono tinta saltarin elastico remolino conejo perrito arrendajo triplet doraemon jinx patricio perry gumball harley1 po luigi lfg2 lfg3 lfg4 lfg5 mqbum aracnido');
   pon('sombra', 'aku vspringtrap vherobrine raven alucard gengar bayonetta vmadara6 vvasto vdekuoscuro vbatmanrie caballerito tirano segador subaru anubis megumi jinwoo ichigo3 marceline sombra0 impostor ghostface');
   pon('pixel', 'minero come nyan');
   pon('vapor', 'capitan chef');
@@ -226,7 +226,7 @@ const Estallidos = (() => {
   pon('viento', 'yasuo shinobi giro tusk gyro wukong atlas_5 allmight saitama jett yoda aang sanji spyro2 aventurero');
   pon('luz', 'vstevenrosa sailormoon zenyatta zero3 metaknight vdiocielo angel escudera estrella shangchi atlas_0 atlas_3 atlas_7 giorno joseph moonknight wonder kiriko gandalf mothra sentry');
   pon('confeti', 'hisoka tahur balatro mrbeast duo metaai mapache harley jokerdc gloton sonrisa');
-  pon('metralla', 'octopus snake heavy spy vt1000 vfixit vmark1 recluta sombra armadura mercenario ingeniero bola coloso mechakaiju mikasa rocket magneto junkrat tails ezio leon wick mando2 wswm wshb mqsni mqnin skbbeyond');
+  pon('metralla', 'optimus walle octopus snake heavy spy vt1000 vfixit vmark1 recluta sombra armadura mercenario ingeniero bola coloso mechakaiju mikasa rocket magneto junkrat tails ezio leon wick mando2 wswm wshb mqsni mqnin skbbeyond');
   pon('dato', 'chell cibernetico proyector claude chatgpt copilot perplexity tron yorha neo loki3');
   pon('magia', 'vstrange mago hechicero frieren doom fern bruja loki geralt bill harry nvlokit');
   pon('cosmos', 'darkseid beerus vdoomdios infinito omni thanos grok gemini gunter mewtwo sefirot');
