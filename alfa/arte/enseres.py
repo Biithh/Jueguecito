@@ -188,10 +188,10 @@ def brazo():   # fila de arriba, manga con pliegues y puño; fila de abajo, ante
     grupo(lambda: odre([(-124, 0, 26), (-80, 0, 27), (-40, 0, 28), (20, 0, 26), (80, 0, 25), (124, 0, 25)], [22, 23.5, 24, 20.5, 17, 18], m=44, n=110), 128, 96)
 def mazos():   # cuatro celdas de 128: cabeza del martillo cohete, su mango, sartén de hierro y su mango
     def cab():
-        caja(0, 0, 0, 68, 100, 40, '#a9b2c2', acero(), 7)
-        for s in (-1, 1): caja(0, s*48, 0, 80, 24, 47, '#d8a63a', gold(), 5); [remache(q*30, s*50, 47, 4.4, '#fff0c0') for q in (-1, 1)]
-        caja(0, 0, 36, 46, 58, 10, '#5c6678', acero(), 3); cil(0, 0, 44, 15, 8, '#d8a63a', gold(), 2); E(0, 0, 52, 9.5, 9.5, 6, '#ffb040', glow(2.2), n=24)
-        [caja(-37, q*15, 14, 9, 7, 12, '#2c3240', acero(), 1.5) for q in (-1, 0, 1)]
+        caja(0, 0, 0, 68, 100, 40, '#c2ccd8', acero(), 7)
+        for s in (-1, 1): caja(0, s*48, 0, 80, 24, 47, '#ffc83a', gloss(), 5); [remache(q*30, s*50, 47, 4.4, '#fff0c0') for q in (-1, 1)]
+        caja(0, 0, 36, 46, 58, 10, '#6c7a8c', acero(), 3); cil(0, 0, 44, 15, 8, '#ffc83a', gloss(), 2); E(0, 0, 52, 9.5, 9.5, 6, '#48c0ff', glow(2.4), n=24)
+        caja(-38, 0, 8, 12, 50, 22, '#3c4654', acero(), 2); [E(-44, q*15, 19, 3.5, 5, 6, '#7ad4ff', glow(2.6), n=16) for q in (-1, 0, 1)]
     def man(a, b, n):
         T([(-60, 0, 14), (0, 0, 14), (60, 0, 14)], 9, a, b, 9, 20); [T([(x, -10, 14), (x+5, 0, 24), (x+10, 10, 14)], 2.6, n, cloth(), 2.6, 8) for x in range(-54, 8, 9)]
         E(-60, 0, 14, 12, 12, 11, '#d8a63a', gold(), n=20); E(30, 0, 14, 4, 11.5, 11.5, '#d8a63a', gold(), n=20)

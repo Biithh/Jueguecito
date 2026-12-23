@@ -1635,10 +1635,11 @@ function drawSlash(s, cx, cy) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(cur);
     const L = s.range * 0.95;
     if (id === 'paladin') {   // el martillo-cohete del cruzado: mango largo, cabeza enorme con bordes dorados y propulsor
+      if (efMazo(ctx, 0, L - 14, 50)) { for (const q of [-1, 0, 1]) efLengua(ctx, 'azul', L - 36, q * 7, 26 + 8 * Math.sin(game.t * 40 + q * 2), Math.PI, game.t + q, 0.9); } else {
       ctx.fillStyle = '#334155'; ctx.fillRect(8, -3.5, L - 26, 7); ctx.fillStyle = '#ca8a04'; for (let k = 20; k < L - 30; k += 18) ctx.fillRect(k, -3.5, 4, 7);
       const hx = L - 30, hw = 34, hh = 46; ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.fillRect(hx, -hh / 2, hw, hh); ctx.strokeRect(hx, -hh / 2, hw, hh);
       ctx.fillStyle = '#94a3b8'; ctx.fillRect(hx + 4, -hh / 2 + 4, hw - 8, hh - 8); ctx.fillStyle = '#ca8a04'; ctx.fillRect(hx, -hh / 2, hw, 5); ctx.fillRect(hx, hh / 2 - 5, hw, 5); ctx.fillRect(hx + hw / 2 - 3, -hh / 2, 6, hh);
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(hx - 8, -9, 8, 18); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(56,189,248,.8)'; ctx.beginPath(); ctx.moveTo(hx - 8, -7); ctx.lineTo(hx - 24 - Math.random() * 8, 0); ctx.lineTo(hx - 8, 7); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(hx - 8, -9, 8, 18); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(56,189,248,.8)'; ctx.beginPath(); ctx.moveTo(hx - 8, -7); ctx.lineTo(hx - 24 - Math.random() * 8, 0); ctx.lineTo(hx - 8, 7); ctx.closePath(); ctx.fill(); ctx.restore(); }
     } else if (id === 'aventurero' || id === 'explorador') {   // espada dorada de Finn / espada maestra
       const gold = id === 'aventurero', grass = gold && own.grass > 0;
       ctx.fillStyle = grass ? '#4ade80' : gold ? '#facc15' : '#e2e8f0'; ctx.strokeStyle = grass ? '#166534' : gold ? '#a16207' : '#475569'; ctx.lineWidth = 1.2;
