@@ -37,7 +37,7 @@ function drawPgFrost(z, cx, cy) {
   g.globalAlpha = 0.35 * k; g.drawImage(rkSpr('pgfrost', 128, (q, S) => { const gr = q.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(240,249,255,.9)'); gr.addColorStop(0.7, 'rgba(186,230,253,.5)'); gr.addColorStop(1, 'rgba(186,230,253,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), x - R, y - R, R * 2, R * 2);
   g.strokeStyle = `rgba(${PG_MIST},${0.8 * k})`; g.lineWidth = 1.2;   // cristales de escarcha que crecen (ramas finas)
   for (let i = 0; i < 12; i++) { const a = srnd(z.x, i) * TAU, d = R * (0.2 + 0.7 * srnd(z.y, i)), L = 10 + 14 * Math.min(1, t / 0.6), bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d; g.beginPath(); for (let j = 0; j < 3; j++) { const b = a + j * Math.PI / 3; g.moveTo(bx - Math.cos(b) * L, by - Math.sin(b) * L); g.lineTo(bx + Math.cos(b) * L, by + Math.sin(b) * L); } g.stroke(); }
-  for (let i = 0; i < 6; i++) { const a = t * 0.4 + i * TAU / 6, r = R * (0.5 + 0.3 * Math.sin(t + i)); g.globalAlpha = 0.4 * k; g.drawImage(rkSmokeSpr(), x + Math.cos(a) * r - 24, y + Math.sin(a) * r - 24, 48, 48); }
+  for (let i = 0; i < 6; i++) { const a = t * 0.4 + i * TAU / 6, r = R * (0.5 + 0.3 * Math.sin(t + i)); g.globalAlpha = 0.4 * k; efVol(g, '#4a4352', x + Math.cos(a) * r - 24, y + Math.sin(a) * r - 24, 48, 48); }
   g.globalAlpha = 1;
 }
 

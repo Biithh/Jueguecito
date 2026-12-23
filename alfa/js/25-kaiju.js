@@ -65,14 +65,14 @@ function drawNuke(o, cx, cy) {
   for (let i = 0; i < N; i++) {
     const a = i / N * TAU + t * 0.35 + Math.sin(i * 2.7) * 0.15, rr = ringR * (0.92 + 0.12 * Math.sin(i * 1.9)), s = 34 + 14 * Math.sin(i * 3.1) + ringR * 0.1;
     const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
-    g.globalAlpha = 0.85 * al; g.drawImage(kjDustSpr(), px - s, py - s, s * 2, s * 2);
+    g.globalAlpha = 0.42 * al; efVol(g, B ? '#4a5a78' : '#5c4640', px - s, py - s, s * 2, s * 2);
     if (t < 1.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al * (1 - t / 1.4); g.drawImage(rkGlowSpr(B ? '147,197,253' : '255,120,40'), px - s * 0.6 - Math.cos(a) * 10, py - s * 0.6 - Math.sin(a) * 10, s * 1.2, s * 1.2); g.globalCompositeOperation = 'source-over'; }
   }
   // columna y sombrero del hongo: sube (y - z) y deja su sombra en el centro
   const z = 30 + 130 * rkOut(Math.min(1, t / 1.8)), capR = 55 + 85 * rkOut(Math.min(1, t / 1.4)), ca = Math.min(1, t / 0.4) * (1 - Math.max(0, (f - 0.5) / 0.5));
   g.globalAlpha = 0.35 * ca; g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(x + 10, y + 6, capR, capR * 0.7, 0, 0, TAU); g.fill();
-  for (let i = 0; i < 5; i++) { const q = i / 5, s = 18 + q * 6; g.globalAlpha = 0.7 * ca; g.drawImage(kjDustSpr(), x - s + Math.sin(t * 2 + i) * 3, y - z * q - s, s * 2, s * 2); }
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 0.6, s = capR * 0.55; g.globalAlpha = 0.9 * ca; g.drawImage(kjDustSpr(), x + Math.cos(a) * capR * 0.55 - s, y - z + Math.sin(a) * capR * 0.4 - s, s * 2, s * 2); }
+  for (let i = 0; i < 5; i++) { const q = i / 5, s = 18 + q * 6; g.globalAlpha = 0.6 * ca; efVol(g, B ? '#5a6a88' : '#6a4c42', x - s + Math.sin(t * 2 + i) * 3, y - z * q - s, s * 2, s * 2); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 0.6, s = capR * 0.55; g.globalAlpha = 0.72 * ca; efVol(g, i % 3 ? (B ? '#6a7c9c' : '#7a564a') : (B ? '#8fa6c8' : '#a8745a'), x + Math.cos(a) * capR * 0.55 - s, y - z + Math.sin(a) * capR * 0.4 - s, s * 2, s * 2); }
   if (t < 2.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * (1 - t / 2.4) * ca; g.drawImage(rkGlowSpr(B ? '191,219,254' : '255,140,60'), x - capR, y - z - capR * 0.8, capR * 2, capR * 1.6); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1;
 }

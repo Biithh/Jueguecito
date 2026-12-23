@@ -99,7 +99,7 @@ function vgBoomAir(m, cx, cy) {   // cúpula de luz que crece y se deshace en hu
   }
   const sw = rkOut(Math.min(1, f * 2.2)); if (sw < 1) efOnda(g, x, y, R * (0.4 + 1.0 * sw), sw, m.blue ? '#7dd3fc' : '#9cc4ff', 1 - sw, OPT.fx === 'bajo');   // onda de choque
   g.globalCompositeOperation = 'source-over';
-  if (f > 0.25) { const p = (f - 0.25) / 0.75, n = 12; for (let i = 0; i < n; i++) { const a = i * TAU / n + vgH(i, m.seed) * 0.4, rr = R * (0.55 + 0.4 * p), s = R * (0.28 + 0.2 * p); g.globalAlpha = 0.5 * (1 - p); g.drawImage(rkSmokeSpr(), x + Math.cos(a) * rr - s, y + Math.sin(a) * rr - s - p * 20, s * 2, s * 2); } }   // anillo de humo
+  if (f > 0.25) { const p = (f - 0.25) / 0.75, n = 12; for (let i = 0; i < n; i++) { const a = i * TAU / n + vgH(i, m.seed) * 0.4, rr = R * (0.55 + 0.4 * p), s = R * (0.28 + 0.2 * p); g.globalAlpha = 0.5 * (1 - p); efVol(g, '#4a4352', x + Math.cos(a) * rr - s, y + Math.sin(a) * rr - s - p * 20, s * 2, s * 2); } }   // anillo de humo
   g.restore(); g.globalAlpha = 1;
 }
 

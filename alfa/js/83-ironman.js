@@ -68,7 +68,7 @@ function drawIronAir(cx, cy) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 105 || o.k.charCodeAt(1) !== 114) continue;   // solo las 'ir…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'irpalm') { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.beginPath(); g.ellipse(4, 0, 3 + f * 6, 7 + f * 10, 0, 0, TAU); g.stroke(); g.restore(); }   // anillo de choque del repulsor
-    else if (o.k === 'irsmoke') { g.save(); g.globalAlpha = (1 - f) * (o.dark ? 0.55 : 0.4); const s = o.s * (1 + f * 1.5); g.drawImage(o.dark ? rkSmokeSpr() : hkDustSpr(), x - s, y - s, s * 2, s * 2); g.restore(); }
+    else if (o.k === 'irsmoke') { g.save(); g.globalAlpha = (1 - f) * (o.dark ? 0.55 : 0.4); const s = o.s * (1 + f * 1.5); efVol(g, o.dark ? '#4a4352' : null, x - s, y - s, s * 2, s * 2); g.restore(); }
   }
   g.globalAlpha = 1;
 }

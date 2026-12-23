@@ -506,6 +506,10 @@ function efBocanada(g, x, y, r, u, col, al, sd) {   // voluta de humo o polvo co
   g.transform(ca, sa, -sa, ca, x, y); g.drawImage(c, (j & 3) * q, (j >> 2) * q, q, q, -W / 2, -W / 2, W, W); g.transform(ca, -sa, sa, ca, -x * ca - y * sa, x * sa - y * ca); g.globalCompositeOperation = op;
 }
 
+let efVT = -1, efVN = 0;
+function efVol(g, col, x, y, w, h) {   // bocanada en el hueco x, y, w, h con la opacidad que ya tenga el lienzo; cada una del mismo fotograma sale con otro dibujo y otro giro
+  if (efVT !== game.t) { efVT = game.t; efVN = 0; } const n = efVN++, al = g.globalAlpha; efBocanada(g, x + w / 2, y + h / 2, w * 0.46, 0.3 + (n * 0.37 % 1) * 0.36 + 0.05 * Math.sin(game.t * 1.3 + n), col, Math.min(1, al * 1.15), n * 1.7 + game.t * 0.12); g.globalAlpha = al;
+}
 const efHS = new Map();
 function efHumoSuave(col) {   // la hoja de humo a tamaño pequeño y sin grano, para volutas menudas
   let c = efHS.get(col); if (c) return c; const im = efHoja('fx-humo', col, 512, 256); if (!im) return null; c = document.createElement('canvas'); c.width = 192; c.height = 96; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';

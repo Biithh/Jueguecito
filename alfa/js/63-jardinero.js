@@ -79,7 +79,7 @@ function drawJdOnion(o, x, y) {
 function drawJdShroom(z, cx, cy) {   // seta venenosa: sombrero morado con motas, esporas y nube
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, inn = rkBack(Math.min(1, t / 0.35)), k = Math.min(1, (z.life - t) / 0.5), R = z.r;
   if (!z._jd) { z._jd = 1; rkRing(z.x, z.y, 10, R, 0.5, 4, '192,132,252', 0); rkGlow(z.x, z.y, 80, 0.3, '168,85,247'); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; rfx({ k: 'jdspore', x: z.x, y: z.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, drag: 0.05, life: 0.9 }); } for (let i = 0; i < 4; i++) rkChunk(z.x, z.y, Math.random() * TAU, 90, '#78350f'); }
-  g.save(); g.globalAlpha = 0.32 * k; g.drawImage(rkSmokeSpr(), x - R, y - R, R * 2, R * 2);
+  g.save(); g.globalAlpha = 0.32 * k; efVol(g, '#4a4352', x - R, y - R, R * 2, R * 2);
   for (let i = 0; i < 9; i++) { const a = i * 2.4 + t * 0.4, u = (t * 0.35 + i * 0.11) % 1, d = R * (0.2 + 0.8 * u); const rr = 20 + u * 30; g.globalAlpha = 0.85 * k * Math.sin(u * Math.PI); g.drawImage(rkGlowSpr('147,51,234'), x + Math.cos(a) * d - rr, y + Math.sin(a) * d - rr, rr * 2, rr * 2); }   // nube que se extiende hasta el borde
   g.globalAlpha = 0.5 * k; g.strokeStyle = '#c084fc'; g.setLineDash([6, 8]); g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, t * 0.3, t * 0.3 + TAU); g.stroke(); g.setLineDash([]);
   g.globalAlpha = k; const s = 26 * inn * (1 + 0.04 * Math.sin(t * 5));
