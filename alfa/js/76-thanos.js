@@ -34,6 +34,7 @@ function thSnapFx(n) {
   rkGlow(x, y, 300, 0.5, TH_GOLD); rkGlow(x, y, 120, 0.25, '255,255,255'); rkRing(x, y, 10, Math.max(VW, VH), 1.2, 12, TH_GOLD, 0); rkRing(x, y, 10, 400, 0.6, 4, '255,255,255', 0);
   const order = ['poder', 'espacio', 'realidad', 'alma', 'tiempo', 'mente'];
   for (let i = 0; i < 6; i++) if (n > i) rkRing(x, y, 20 + i * 10, 260 + i * 40, 0.7 + i * 0.08, 3, thRgb(STONES[order[i]].col), 0);
+  rfx({ k: 'thcorona', x, y, o: P, st: (P.stones || []).slice(), life: 2.2 });
   game.shake = Math.max(game.shake, n >= 6 ? 14 : 8);
 }
 function thDust(e) {   // el mob se deshace en ceniza que se lleva el viento
@@ -47,6 +48,11 @@ function drawThanosAir(cx, cy) {
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 116 || o.k.charCodeAt(1) !== 104) continue;   // solo las 'th…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (o.k === 'thcorona') {   // las seis piedras salen del guantelete y giran sobre él; las que faltan son huecos apagados
+      const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, ab = rkBack(Math.min(1, o.t / 0.35)), cae = clamp((f - 0.78) / 0.22, 0, 1), R = 86 * ab * (1 - cae * cae), al = 1 - cae * 0.6, ord = ['poder', 'espacio', 'realidad', 'alma', 'tiempo', 'mente'], P6 = [];
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * TAU / 6 + o.t * 1.5 + cae * 3, v = o.st.includes(ord[i]), px = qx + Math.cos(a) * R, py = qy + Math.sin(a) * R * 0.94 - 8; P6.push([px, py, v]); if (v) { const c = thRgb(STONES[ord[i]].col), s = 34 + 6 * Math.sin(o.t * 9 + i); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * al; g.drawImage(rkGlowSpr(c), px - s, py - s, s * 2, s * 2); if (OPT.fx !== 'bajo') { g.globalAlpha = 0.65 * al; efRelamp(g, qx, qy, px, py, c, i * 7 + Math.floor(o.t * 14), 0.65 * al, 2.4); } g.restore(); } else { g.save(); g.globalAlpha = 0.35 * al; g.drawImage(cdSoft('0,0,0'), px - 16, py - 12, 34, 34); g.restore(); } efGema(g, ord[i], px, py, v ? 32 : 24, v ? al : 0.34 * al, a * 0.5); }
+      g.globalAlpha = 1; continue;
+    }
     if (o.k === 'thash') { if (o.t < o.dl) continue; const ff = (o.t - o.dl) / (o.life - o.dl); g.save(); g.globalAlpha = Math.min(1, (1 - ff) * 2); g.fillStyle = o.c; g.translate(x + (o.t - o.dl) * 25, y); g.rotate(o.rot + o.t * 3); g.fillRect(-o.s / 2, -o.s * 0.35, o.s, o.s * 0.7); g.restore(); }
     else if (o.k === 'thfade') { g.save(); g.globalAlpha = 0.85 * (1 - f); g.fillStyle = '#44403c'; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, d = o.r * 0.5 * (1 + f); g.beginPath(); g.arc(x + Math.cos(a) * d * 0.6 + f * 20, y + Math.sin(a) * d * 0.6, o.r * 0.5 * (1 - f), 0, TAU); g.fill(); } g.restore(); }   // la silueta se desmorona
     else if (o.k === 'thbolt') { const L = o.L * rkOut(f * 2); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); for (let i = 1; i <= 5; i++) { const q = i / 5; g.lineTo(x + Math.cos(o.a) * L * q + rand(-6, 6), y + Math.sin(o.a) * L * q + rand(-6, 6)); } g.stroke(); g.restore(); }

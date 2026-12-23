@@ -88,7 +88,7 @@ const efLs = new Map(); function efLlamas(c1, c2, c3) {   // hoja de doce llamas
   [c1, c2, c3].forEach((col, j) => { const q = document.createElement('canvas'); q.width = W; q.height = H; const e = q.getContext('2d'); e.drawImage(im, 0, j * h, n, h, 0, 0, W, H); e.globalCompositeOperation = 'multiply'; e.fillStyle = col; e.fillRect(0, 0, W, H); e.globalCompositeOperation = 'destination-in'; e.drawImage(im, 0, j * h, n, h, 0, 0, W, H); g.drawImage(q, 0, 0); });
   efLs.set(k, c); if (efLs.size > 24) efLs.delete(efLs.keys().next().value); return c;
 }
-const EF_LL = { fuego: ['#f4570c', '#ffb52e', '#fff6d8'], verde: ['#1fb455', '#86f2a4', '#f0fff2'], azul: ['#1c84f0', '#8ad4ff', '#f4fcff'], morado: ['#8a2be2', '#d49bff', '#fff4ff'], broly: ['#3fc21a', '#c6ff5a', '#fffff0'], oro: ['#f0a010', '#ffe45a', '#fffdf0'], fantasma: ['#5a6cf0', '#c4d0ff', '#ffffff'] };
+const EF_LL = { maldito: ['#1a050c', '#b3122a', '#ff8f7a'], fuego: ['#f4570c', '#ffb52e', '#fff6d8'], verde: ['#1fb455', '#86f2a4', '#f0fff2'], azul: ['#1c84f0', '#8ad4ff', '#f4fcff'], morado: ['#8a2be2', '#d49bff', '#fff4ff'], broly: ['#3fc21a', '#c6ff5a', '#fffff0'], oro: ['#f0a010', '#ffe45a', '#fffdf0'], fantasma: ['#5a6cf0', '#c4d0ff', '#ffffff'] };
 function efLengua(g, tono, x, y, s, a, t, al, esp) {   // llama con la base en (x, y), de largo s, que apunta hacia a; devuelve false si la hoja aún no está
   const p = EF_LL[tono] || EF_LL.fuego, im = efLlamas(p[0], p[1], p[2]); if (!im) return false; const k = ((Math.floor(t * 17) % 12) + 12) % 12, h = s * 1.2, w = h * 0.8; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); if (esp) g.scale(-1, 1); g.globalAlpha = al; g.drawImage(im, (k % 4) * 128, (k >> 2) * 160, 128, 160, -w / 2, -h * 0.93, w, h); g.restore(); return true;
 }
@@ -148,7 +148,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -402,4 +402,31 @@ function efPeonza(g, x, y, R, t, al, gran) {   // alguien que gira a toda veloci
   for (const [k, q, v, c, o] of [[0, 1, 21, '#ff9a3c', 0.85], [1, 0.8, 27, '#ffd9a0', 0.8], [2, 0.58, 34, '#ff7a1f', 0.75], [3, 1.06, 17, '#fff0d8', 0.45]]) { if (!gran && k === 3) continue; for (let m = 0; m < 2; m++) efTajo(g, x, y - (gran ? k * 2 : 0), R * q * (1 + 0.04 * Math.sin(t * 9 + k)), t * v + m * Math.PI + k * 1.3, 2.3, 1, 0.12, c, al * o * 0.72); }
   if (gran) for (let i = 0; i < 12; i++) { const a = t * (9 + srnd(i, 3201) * 7) + i * 1.9, d = R * (0.5 + srnd(i, 3202) * 0.75), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (i % 3 === 0) efPiedra(g, X, Y, 3 + srnd(i, 3203) * 4, i, a * 2, al * 0.9); else { g.save(); g.globalAlpha = al * 0.9; g.translate(X, Y); g.rotate(a * 1.7 + i); g.fillStyle = ['#6f9a3a', '#4f7a2e', '#a8893c'][i % 3]; g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(0, -4, 6, 0); g.quadraticCurveTo(0, 4, -6, 0); g.fill(); g.restore(); } }
   g.restore();
+}
+
+// ---------------------------------------------------------------- naipes y gemas modelados (arte/enseres.py naipes, gemas)
+const EF_PALO = ['♥', '♦', '♣', '♠'], EF_RANGO = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }, EF_GEMAS = ['poder', 'espacio', 'realidad', 'mente', 'tiempo', 'alma'];
+function efNaipe(g, c, x, y, h, rot, flip = 1, al = 1, z = 0) {   // carta de alto h: c es 0-4 (10 J Q K A de corazones), 5 el dorso o { r, s } con cualquier valor; flip de -1 a 1 la voltea, z la separa del suelo
+  const im = artGet('fx-naipes'); if (!im) return false; const w = im.naturalWidth / 7, k = h / 166, any = typeof c === 'object', i = flip < 0 ? 5 : any ? 6 : c, so = OPT.fx === 'bajo' ? null : cdSoft('0,0,0');
+  g.save(); if (so) { g.save(); g.globalAlpha *= al * 0.5 / (1 + z * 0.012); g.translate(x + 3 + z * 0.35, y + 5 + z); g.rotate(rot); g.drawImage(so, -h * 0.5, -h * 0.66, h, h * 1.32); g.restore(); }
+  g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.scale(k * Math.max(0.06, Math.abs(flip)), k); g.drawImage(im, i * w, 0, w, im.naturalHeight, -65, -90, 130, 180);
+  if (any && flip > 0) { const q = EF_RANGO[c.r] || String(c.r), u = EF_PALO[c.s]; g.fillStyle = c.s < 2 ? '#c3202f' : '#232038'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 74px system-ui, sans-serif'; g.fillText(u, 0, 4); for (let j = 0; j < 2; j++) { g.font = '900 28px system-ui, sans-serif'; g.fillText(q, -43, -62); g.font = '400 26px system-ui, sans-serif'; g.fillText(u, -43, -36); g.rotate(Math.PI); } }
+  g.restore(); return true;
+}
+function efGema(g, k, x, y, d, al, rot = 0, viva = 1) {   // piedra tallada de diámetro d; sin viva queda el hueco apagado
+  const im = viva ? artGet('fx-gemas') : efHoja('fx-gemas', '#1b1626', 624, 104), i = EF_GEMAS.indexOf(k); if (!im || i < 0) return false; const w = (im.naturalWidth || im.width) / 6, h = im.naturalHeight || im.height, s = d * 0.55;
+  g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha *= al; g.drawImage(im, i * w, 0, w, h, -s, -s, s * 2, s * 2); g.restore(); return true;
+}
+function naMano(h, x, y, royal) {   // mano jugada: la escalera real clava cinco cartas gigantes alrededor; una mano normal cae en abanico donde golpea
+  const n = royal ? 5 : h.length; for (let i = 0; i < n; i++) { const a = royal ? -Math.PI / 2 + i * TAU / 5 : (i - (n - 1) / 2) * 0.2, o = rfx({ k: 'naipe', c: royal ? i : h[i], i, x: P.x, y: P.y, tx: royal ? x + Math.cos(a) * 185 : x + Math.sin(a) * 120, ty: royal ? y + Math.sin(a) * 165 : y - Math.cos(a) * 100 + 92, h: royal ? 132 : 62, a: royal ? Math.sin(a * 1.7) * 0.32 : a, n, royal, life: royal ? 4.6 : 1.7 }); if (o) o.t = -i * (royal ? 0.07 : 0.035); }
+}
+function drawNaipes(cx, cy, aire) {
+  const g = ctx; for (const o of RFX) {
+    if (o.k !== 'naipe' || o.t < 0) continue; const R = o.royal, T0 = R ? 0.24 : 0, T1 = R ? 0.2 : 0.22, u = clamp((o.t - T0) / T1, 0, 1), suelo = u >= 1; if (suelo === !!aire) continue; const al = clamp((o.life - o.t) / 0.7, 0, 1);
+    if (!suelo) { const b = (o.i - (o.n - 1) / 2) * 0.3, s = Math.min(1, o.t / 0.12), fx = o.x + Math.sin(b) * 95 * (R ? s : 0.2), fy = o.y - 62 * (R ? s : 0.5) + (1 - Math.cos(b)) * 80, q = u * u, z = 46 * Math.sin(Math.PI * Math.sqrt(u)) + 8; efNaipe(g, o.c, fx + (o.tx - fx) * q - cx, fy + (o.ty - fy) * q - cy - z, o.h * (R ? 0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, u * 1.1) / 2) : 0.8 + 0.4 * Math.sin(Math.PI * u)), b + (o.a - b) * u, R ? 1 : Math.cos((1 - u) * Math.PI), s, z); continue; }
+    if (!o.golpe) { o.golpe = 1; if (R) { kfx({ k: 'hkcrater', x: o.tx, y: o.ty, r: 74, life: 5, v: o.i % 4, rot: o.i * 1.3 }); rkGlow(o.tx, o.ty, 105, 0.3, o.i % 2 ? '96,165,250' : '248,113,113'); game.shake = Math.max(game.shake, 8); } kjDust(o.tx, o.ty, R ? 46 : 22, R ? 0.7 : 0.4); }
+    const v = o.t - T0 - T1, bote = 1 + 0.12 * Math.exp(-v * 9) * Math.cos(v * 30); if (R) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (0.3 + 0.12 * Math.sin(o.t * 5 + o.i)); g.drawImage(rkGlowSpr(o.i % 2 ? '96,165,250' : '248,113,113'), o.tx - cx - 92, o.ty - cy - 112, 184, 224); g.restore(); }
+    efNaipe(g, o.c, o.tx - cx, o.ty - cy, o.h * bote, o.a, 1, al, 2);
+  }
+  g.globalAlpha = 1;
 }

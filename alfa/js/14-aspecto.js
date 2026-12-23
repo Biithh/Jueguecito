@@ -2200,7 +2200,6 @@ function render() {
   drawRgGround(cx, cy);   // Embaucador: confundidos, Reigen al 100 %
   drawGlGround(cx, cy);   // Forjadora: jaula, símbolo estampado
   drawColosoGround(cx, cy);   // Coloso: máquina de guerra
-  drawBoxGround(cx, cy);   // Boxeador: forma maldita
   drawDekuGround(cx, cy);   // Prodigio: Full Cowl, carga del golpe definitivo
   drawLucioGround(cx, cy);   // Lúcio: ecualizador de la canción
   drawBrGround(cx, cy);   // Brigitte: escudo, aura de reagrupar
@@ -2223,6 +2222,8 @@ function render() {
   drawMedicoGround(cx, cy);   // Médico: charco de la jeringa explosiva
   drawMecamaruGround(cx, cy);   // Mechamaru: sombra del robot gigante
   drawVerdeGround(cx, cy);   // Bestia verde: cráteres, cicatriz del aplauso, aura del enfado
+  drawNaipes(cx, cy, 0);   // Balatro: cartas clavadas en el suelo
+  drawBoxGround(cx, cy);   // Boxeador: forma maldita
   drawPaladinGround(cx, cy);   // Paladín: grietas de magma, carga
   drawGarrasGround(cx, cy);   // Garras: aura del Frenesí, embestida
   drawMotosierraGround(cx, cy);   // Motosierra: aura del Frenesí
@@ -2430,6 +2431,7 @@ function render() {
   drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
+  drawNaipes(cx, cy, 1);
   drawThanosAir(cx, cy);   // Thanos: poderes de las gemas, ceniza del chasquido
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo

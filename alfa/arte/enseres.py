@@ -198,6 +198,42 @@ def panuelo(vuelo):   # tela con caída: en el aire ondea entera; posada, hace d
         r = np.hypot(x, y)/120; b = np.exp(-((x-y*.35+18)/20)**2)*9+np.exp(-((x*.3+y-42)/17)**2)*8+np.exp(-((x*.8+y*.6+66)/15)**2)*7; onda = 9*np.sin(x*.055+y*.03+.6)+6*np.sin(y*.07-x*.025+2)+3*np.sin((x+y)*.12)
         z = (onda*1.7+b*.5) if vuelo else onda*.42+b+7*np.maximum(0, r-1.05)**1.5*np.sin(np.arctan2(y, x)*5+1); k = 1-.05*np.abs(np.sin(x*.03+y*.05))*(1.5 if vuelo else .7); s = 5*np.sin(y*.05+x*.02)*(1.6 if vuelo else .8); return x*k+s, y*k+4.5*np.sin(x*.045)*(1.6 if vuelo else .8), z
     papel(dib_panuelo(), 214, 214, forma, 24, 540)
+def palo(d, x, y, s, k, col):   # corazón, rombo, trébol o pica con polígonos lisos
+    a = np.linspace(0, TAU, 60)
+    if k == 'h': d.polygon([(x+s*.062*16*math.sin(q)**3, y-s*.062*(13*math.cos(q)-5*math.cos(2*q)-2*math.cos(3*q)-math.cos(4*q))) for q in a], fill=col)
+    else: d.polygon([(x, y-s), (x+s*.72, y), (x, y+s), (x-s*.72, y)], fill=col)
+def dib_naipe(r):   # naipe propio de 260×360: índices en dos esquinas y un emblema (copa, flor, corona, sol) en vez de figura
+    im, d, F = tinta(520, 720, '#f6efdf'); R, O, N = '#c3202f', '#d19a2c', '#232038'
+    if r == 'dorso':
+        d.rectangle((0, 0, 519, 719), fill='#f1e8d6'); d.rounded_rectangle((26, 26, 494, 694), 26, fill='#8f1f2f'); d.rounded_rectangle((44, 44, 476, 676), 18, outline='#e7b956', width=6)
+        for i in range(-12, 24): d.line((44+i*42, 44, 44+i*42+632, 676), fill='#a93444', width=5); d.line((44+i*42, 676, 44+i*42+632, 44), fill='#a93444', width=5)
+        d.rectangle((0, 0, 519, 26), fill='#f1e8d6'); d.rectangle((0, 694, 519, 719), fill='#f1e8d6'); d.rectangle((0, 0, 26, 719), fill='#f1e8d6'); d.rectangle((494, 0, 519, 719), fill='#f1e8d6'); d.rounded_rectangle((44, 44, 476, 676), 18, outline='#e7b956', width=6)
+        d.ellipse((150, 250, 370, 470), fill='#5e1220', outline='#e7b956', width=8); palo(d, 260, 356, 78, 'h', '#e7b956'); return im
+    d.rounded_rectangle((12, 12, 508, 708), 30, outline='#cdbf9f', width=5)
+    if r == '': return im
+    def mitad(q):
+        q.text((66, 84), r, font=F(104 if r != '10' else 84), fill=R, anchor='mm'); palo(q, 66, 176, 40, 'h', R)
+    mitad(d); im2 = im.rotate(180); im.paste(im2.crop((280, 420, 520, 720)), (280, 420)); d.rounded_rectangle((12, 12, 508, 708), 30, outline='#cdbf9f', width=5)
+    if r == 'A': [d.line((260, 360, 260+math.cos(i*TAU/24)*(190 if i % 2 else 158), 360+math.sin(i*TAU/24)*(190 if i % 2 else 158)), fill=O, width=9) for i in range(24)]; d.ellipse((130, 230, 390, 490), fill='#f6efdf'); palo(d, 260, 372, 122, 'h', '#8e1322'); palo(d, 260, 362, 116, 'h', R); d.ellipse((190, 292, 232, 322), fill='#f3a0a4')
+    elif r == '10': [palo(d, x, y, 40, 'h', R) for x in (190, 330) for y in (170, 290, 410, 530)]; [palo(d, 260, y, 40, 'h', R) for y in (230, 470)]
+    else:
+        d.rounded_rectangle((128, 130, 392, 590), 18, fill='#fdf8ea', outline=O, width=7)
+        if r == 'K': d.polygon([(168, 400), (152, 262), (212, 322), (260, 226), (308, 322), (368, 262), (352, 400)], fill=O, outline=N, width=6); d.rectangle((168, 400, 352, 442), fill=R, outline=N, width=6); [d.ellipse((x-14, y-14, x+14, y+14), fill='#f7d774', outline=N, width=4) for x, y in ((152, 258), (260, 222), (368, 258))]; [palo(d, x, 421, 14, 'd', '#fff2c8') for x in (205, 260, 315)]
+        if r == 'Q': [d.ellipse((260+math.cos(i*TAU/7)*62-46, 330+math.sin(i*TAU/7)*62-46, 260+math.cos(i*TAU/7)*62+46, 330+math.sin(i*TAU/7)*62+46), fill=R, outline='#7c1020', width=5) for i in range(7)]; d.ellipse((222, 292, 298, 368), fill='#f2c04a', outline=N, width=5); d.line((260, 440, 260, 560), fill='#2f7a45', width=13); d.polygon([(260, 520), (330, 470), (322, 520)], fill='#3c9656'); d.polygon([(260, 545), (190, 500), (200, 550)], fill='#3c9656')
+        if r == 'J': d.polygon([(178, 250), (342, 250), (342, 390), (260, 492), (178, 390)], fill='#2d4f9c', outline=N, width=7); d.polygon([(260, 250), (342, 250), (342, 390), (260, 492)], fill='#3f68c2'); d.line((180, 520, 340, 210), fill='#e6e2d6', width=18); d.line((176, 456, 236, 488), fill=O, width=15); palo(d, 260, 352, 34, 'h', '#f7d774')
+    return im
+def naipe(r, i):   # cartulina de cantos redondos, algo combada
+    seed(80+i); b, c = RNG.uniform(5, 11), RNG.uniform(-.05, .05); 
+    def m(x, y): ax, ay = np.maximum(np.abs(x)-50, 0), np.maximum(np.abs(y)-73, 0); k = np.minimum(1, 10/np.maximum(np.hypot(ax, ay), 1e-6)); x, y = np.sign(x)*(np.minimum(np.abs(x), 50)+ax*k), np.sign(y)*(np.minimum(np.abs(y), 73)+ay*k); return x*.985, y, 5+b*(x/60)**2+c*y+3*np.maximum(0, (y+x*.6)/90)**2
+    papel(dib_naipe(r), 120, 166, m, 6, 260)
+GEMA = (('#8b2fe0', '#d9a8ff'), ('#1d62ee', '#a9d2ff'), ('#dc1f2f', '#ffb0a8'), ('#f3b90f', '#fff0a0'), ('#12a94c', '#a6ffc4'), ('#f2690f', '#ffd0a0'))
+def piedra_(i):   # gema tallada: corona de facetas, mesa plana y una luz dentro
+    n = 8; c, l = GEMA[i]; L = [(44, 0), (47, 7), (39, 20), (25, 28)]; a = np.arange(n)*TAU/n; V = [(math.cos(q+(k % 2)*TAU/n/2)*r*.92, math.sin(q+(k % 2)*TAU/n/2)*r, z) for k, (r, z) in enumerate(L) for q in a]; M = mat('tallada%d' % i, .07, noise=0, ao=.2, coat=1, emit=.12)
+    for k in range(3):
+        for j in range(n):
+            o = (k % 2); A, B0, C, D = k*n+j, k*n+(j+1) % n, (k+1)*n+(j-1+o) % n, (k+1)*n+(j+o) % n; u = .5+.5*math.sin(j*2.4+k*1.7)
+            B(M).add((np.array([V[A], V[B0], V[D]]), [(0, 1, 2)]), mix(c, l, .3*u)); B(M).add((np.array([V[A], V[D], V[C]]), [(0, 1, 2)]), mix(c, l, .1*(1-u)))
+    B(M).add((np.array(V[3*n:]), [tuple(range(n))]), mix(c, l, .28)); E(-9, -9, 28.4, 9, 5, .5, '#ffffff', glow(1.4), n=16, rot=.7)
 def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): puntera lustrosa, escote ribeteado, plantilla de cuero y lazo
     U = np.r_[np.linspace(0, .06, 16)**1, np.linspace(.065, .92, 90), np.linspace(.93, 1, 16)]
     an = lambda u: 58*min(1, (1-(1-min(1, u/.13))**2)**.5)*(1-.30*math.exp(-((u-.36)/.15)**2))*(1+.34*math.exp(-((u-.70)/.17)**2))*(max(0, 1-max(0, (u-.72)/.28)**2.6)**.5)
@@ -308,6 +344,8 @@ if __name__ == '__main__':
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
     elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
+    elif hoja == 'naipes': [grupo(lambda r=r, i=i: naipe(r, i), 65+i*130, 90) for i, r in enumerate(['10', 'J', 'Q', 'K', 'A', 'dorso', ''])]; shoot(sys.argv[1], 0, 0, 910, 180, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-naipes.webp
+    elif hoja == 'gemas': [grupo(lambda i=i: piedra_(i), 52+i*104, 52) for i in range(6)]; shoot(sys.argv[1], 0, 0, 624, 104, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-gemas.webp
     elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
