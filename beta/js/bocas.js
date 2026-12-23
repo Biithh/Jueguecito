@@ -320,13 +320,7 @@ const Bocas=(()=>{
      path('M-5 3L-5 8L0 18L5 8L5 3Z','#899556');line('M-4 6H4','#f2bf57',2);line('M-3 8L0 15','#dae2a4',1);ctx.restore();return true
    }
    if(b.srcX===undefined||!['tracer','optic','nvbullet'].includes(b.style))return false;
-   const laser=b.style==='optic',pulse=id==='velocista';
-   const len=min(laser?61:pulse?24:17,hypot(b.x-b.srcX,b.y-b.srcY));
-   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
-   ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(0,0);
-   ctx.strokeStyle=laser?'#fb1231':pulse?'#28cfff':b.color;ctx.globalAlpha*=.48;ctx.lineWidth=laser?7:4;ctx.stroke();
-   ctx.globalAlpha=1;ctx.strokeStyle=laser?'#ffb398':pulse?'#9cf8ff':'#ffe6a9';ctx.lineWidth=laser?2.75:1.75;ctx.stroke();
-   ctx.restore();return true
+   return Proyectiles.traza(b,x,y,a,hypot(b.x-b.srcX,b.y-b.srcY),id)
  }
  // punto cualquiera de la ficha (lado, delante) en coordenadas del mundo
  const en=(q,x,y)=>point(q,{x,y},1);

@@ -340,10 +340,6 @@ const NV = (() => {
   function register(k){ AIB['nv' + k] = {
     draw(b, x, y) {
       const g = ctx; g.save(); g.translate(x, y); g.rotate(Math.atan2(b.vy, b.vx)); if (b.sz && b.sz !== 1) g.scale(b.sz, b.sz);
-      if (fxOn() && b.r<80 && k !== 'pixel' && k !== 'towerPulse' && k !== 'tailsTurret') {
-        halo(0,0,b.r*2.7,b.color,.45);
-        path(b.color,.4,0,-b.r*4.4,0,0,-b.r*.75,0,b.r*.75);
-      }
       if(!KitVistas.bala(b,k))shapes[k](b, g); g.restore();
     },
     hit(b, e) {

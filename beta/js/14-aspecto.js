@@ -1764,8 +1764,9 @@ function drawBullet(b, cx, cy) {
   if((b.o||P)?.c.id==='ghidorah'&&b.style==='nvbolt'){
     ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI);Escena.thunder(71,6,game.t+x*.001,.64);ctx.restore();return
   }
-  Fulgor.shot(b,x,y,a);
-  if(Tecnicas.shot(b,x,y,a))return;
+  Proyectiles.dibuja(b, x, y, a, () => cabezaBala(b, x, y, a));   // estela y cabeza de cada personaje (proyectiles.js)
+}
+function cabezaBala(b, x, y, a) {
   if(b.frost&&!Taller.original){
     ctx.save();ctx.translate(x,y);ctx.rotate(a);
     const f=b.r/5;ctx.scale(f,f);

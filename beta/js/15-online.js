@@ -336,7 +336,7 @@ function playerDelta(Q, full, g) {
   return d;
 }
 const EN_FULL = ['gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
-const BU_FULL = ['srcX','srcY','leRocket','kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
+const BU_FULL = ['bas', 'srcX','srcY','leRocket','kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)

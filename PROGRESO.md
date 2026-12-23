@@ -30,7 +30,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [x] Los que saltan, saltan de verdad (`KT.leap`).
 - [x] Ultis con preparación (`gesto@segundos` en `ANIMS`, `impulso` en `16-animaciones.js`); Iron Man carga el reactor 1,1 s.
 - [x] Alientos en cono (`soplos.js`): Superman, Sub-Zero y Demonio; Scorpion se corta con los muros.
-- [ ] Proyectiles de los básicos y habilidades: únicos y mejor dibujados.
+- [x] Proyectiles de los básicos y habilidades: cada uno con su estela y su cabeza (`proyectiles.js`; fuera la cola de luz común de `Fulgor.shot`).
 - [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan.
 **Personajes**
 - [x] Godzilla: seis alientos distintos (`titanes.js`) y macroexplosión de Minus One.
