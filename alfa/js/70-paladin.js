@@ -90,9 +90,9 @@ function drawPaladinAir(cx, cy) {
     if (o.k === 'plswing') {   // estela del martillo: metal caliente con varias copias de la cabeza
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.8)), a0 = o.a - o.sw * 1.3, a1 = a0 + o.sw * 2.6 * p, R = o.R * 0.82;
       g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
-      for (const [w, al, c] of [[30, 0.18, PL_FIRE], [14, 0.4, PL_GOLD], [4, 0.9, PL_W]]) { g.globalAlpha = al * (1 - f); g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(qx, qy, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); }
+      const tj = efTajo(g, qx, qy, R + 14, a1, Math.abs(a1 - a0), o.sw < 0 ? -1 : 1, Math.min(0.95, f), '#ff9a3c', 0.95 * (1 - f)); g.globalCompositeOperation = 'lighter'; if (!tj && !artGet('fx-tajo')) for (const [w, al, c] of [[30, 0.18, PL_FIRE], [14, 0.4, PL_GOLD], [4, 0.9, PL_W]]) { g.globalAlpha = al * (1 - f); g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(qx, qy, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); }
       g.globalCompositeOperation = 'source-over';
-      for (let k = 3; k >= 1; k--) { const b = a1 - o.sw * k * 0.22, hx = qx + Math.cos(b) * R, hy = qy + Math.sin(b) * R; g.globalAlpha = (0.35 - k * 0.08) * (1 - f); g.save(); g.translate(hx, hy); g.rotate(b); hrect(-10, -13, 20, 26, '#9ca3af', '#374151', 1.5, 3); g.restore(); }   // copias de la cabeza del martillo
+      for (let k = 3; k >= 1; k--) { const b = a1 - o.sw * k * 0.22, hx = qx + Math.cos(b) * R, hy = qy + Math.sin(b) * R; g.globalAlpha = (0.35 - k * 0.08) * (1 - f); g.save(); g.translate(hx, hy); g.rotate(b); const M = artGet('fx-mazos'); if (M) g.drawImage(M, 0, 0, 192, 192, -17, -17, 34, 34); else hrect(-10, -13, 20, 26, '#9ca3af', '#374151', 1.5, 3); g.restore(); }   // copias de la cabeza del martillo
       g.restore();
     }
     else if (o.k === 'plflame') { const s = o.s * (1 - f * 0.5); if (efLengua(g, 'fuego', x, y, s * 2.6, Math.atan2(o.vy || -1, o.vx || 0), o.t + o.s, 1 - f, o.s % 1 > 0.5)) continue; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(f < 0.4 ? '253,224,71' : PL_FIRE), x - s, y - s, s * 2, s * 2); g.restore(); }

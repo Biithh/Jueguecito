@@ -186,6 +186,21 @@ def brazo():   # fila de arriba, manga con pliegues y puño; fila de abajo, ante
     f = lambda L, q: sum(h*math.exp(-((L-x-9*k*math.cos(q))/5.2)**2)*(.6+.4*math.cos(q*1.0+x)) for x, h, k in G)
     grupo(lambda: (odre([(-124, 0, 26), (-60, 0, 26), (20, 0, 26), (106, 0, 26)], [25, 24.5, 22.5, 21], f, m=48, n=170), [E(x, 0, 26, 5.5, 25, 22.5, '#ffffff', cloth(), n=36) for x in (92, 98, 104)]), 128, 32)
     grupo(lambda: odre([(-124, 0, 26), (-80, 0, 27), (-40, 0, 28), (20, 0, 26), (80, 0, 25), (124, 0, 25)], [22, 23.5, 24, 20.5, 17, 18], m=44, n=110), 128, 96)
+def mazos():   # cuatro celdas de 128: cabeza del martillo cohete, su mango, sartén de hierro y su mango
+    def cab():
+        caja(0, 0, 0, 68, 100, 40, '#a9b2c2', acero(), 7)
+        for s in (-1, 1): caja(0, s*48, 0, 80, 24, 47, '#d8a63a', gold(), 5); [remache(q*30, s*50, 47, 4.4, '#fff0c0') for q in (-1, 1)]
+        caja(0, 0, 36, 46, 58, 10, '#5c6678', acero(), 3); cil(0, 0, 44, 15, 8, '#d8a63a', gold(), 2); E(0, 0, 52, 9.5, 9.5, 6, '#ffb040', glow(2.2), n=24)
+        [caja(-37, q*15, 14, 9, 7, 12, '#2c3240', acero(), 1.5) for q in (-1, 0, 1)]
+    def man(a, b, n):
+        T([(-60, 0, 14), (0, 0, 14), (60, 0, 14)], 9, a, b, 9, 20); [T([(x, -10, 14), (x+5, 0, 24), (x+10, 10, 14)], 2.6, n, cloth(), 2.6, 8) for x in range(-54, 8, 9)]
+        E(-60, 0, 14, 12, 12, 11, '#d8a63a', gold(), n=20); E(30, 0, 14, 4, 11.5, 11.5, '#d8a63a', gold(), n=20)
+    def sar():
+        cil(0, 0, 0, 58, 16, '#3c4250', acero(), 5, 64); torus_ = [(math.cos(k*TAU/60)*52, math.sin(k*TAU/60)*52, 17) for k in range(61)]; T(torus_, 6.5, '#6a7282', acero(), 6.5, 14)
+        cil(0, 0, 14, 45, 3.4, '#23272f', mat('hierro', .34, metal=.5, noise=.12, nscale=.6, coat=.5, ao=.4), 1.5, 56); E(-15, -17, 17, 15, 9, 1.6, '#4a5262', gloss(), rot=-.7, n=24)
+        E(-58, 0, 12, 10, 13, 9, '#6a7282', acero(), n=20); [remache(-52, s*7, 22, 3, '#c8d0dc') for s in (-1, 1)]
+    grupo(cab, 64, 64); grupo(lambda: man('#7a4a28', wood(), '#3a2416'), 192, 64); grupo(sar, 320, 64)
+    grupo(lambda: (T([(-60, 0, 13), (-20, 0, 13), (60, 0, 13)], 8, '#3a404c', acero(), 6.5, 18), T([(-56, 0, 14), (-30, 0, 14), (0, 0, 14)], 11, '#8a5630', wood(), 9.5, 18), [remache(x, 0, 24, 3, '#e0d0a0') for x in (-46, -12)]), 448, 64)
 def tela_onda(X, Y, R):   # altura del mantel: arrugas largas y vuelo en el borde
     r = np.hypot(X, Y)/R; a = np.arctan2(Y, X); return 6+3.2*np.sin(X*.035+Y*.02)*np.sin(Y*.03-X*.012)+(r**6)*10*np.sin(a*13+1.2*np.sin(a*3))
 def mantel():   # mesa de picnic servida: mantel de cuadros con pliegues, platos con comida, cubiertos y copas
@@ -745,5 +760,6 @@ if __name__ == '__main__':
     elif hoja == 'maquina': grupo(gacha_maq, 110, 190); grupo(gacha_manivela, 270, 70); [grupo(lambda m=m: capsula(m), 290, 200+k*110) for k, m in enumerate((-1, 1))]; shoot(sys.argv[1], 0, 0, 360, 380, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # gacha-maquina.webp
     elif hoja == 'palma': grupo(palma, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 40, alpha=True, expo=-.35)   # fx-palma.webp
     elif hoja == 'brazo': brazo(); shoot(sys.argv[1], 0, 0, 256, 128, esc, 40, alpha=True, expo=-.35)   # fx-brazo.webp
+    elif hoja == 'mazos': mazos(); shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=-.2)   # fx-mazos.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp
