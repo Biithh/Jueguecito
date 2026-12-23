@@ -81,7 +81,7 @@ def dulce():
         B(gl, True).add((np.array(V), np.array(Fq)), ['#f9a8c8', '#fff0f4', '#ffd0a0'][n_ % 3])
     for j in range(H//80+1):
         for i in range(W//80+1):
-            q = sbox(i*80+2, j*80+2, i*80+78, j*80+78).difference(fu); zo = float(wob(np.array([i*80.]), np.array([j*80.]), .0021, 4)[0])+RNG.gauss(0, .05); c = pick(['#d9b48a', '#e6c8a0', '#cfa678'] if zo > .33 else ['#b8606c', '#c8707a', '#a85460'] if zo < -.36 else ['#6a3a1c', '#5c3016', '#74441f', '#7d4a24'], .05); mo = RNG.random() < .035
+            q = sbox(i*80+2, j*80+2, i*80+78, j*80+78).difference(fu); zo = float(wob(np.array([i*80.]), np.array([j*80.]), .0021, 4)[0])+RNG.gauss(0, .11); c = pick(['#d9b48a', '#e6c8a0', '#cfa678'] if zo > .36 else ['#a8764a', '#b4845a'] if zo > .24 else ['#b8606c', '#c8707a', '#a85460'] if zo < -.38 else ['#8c4a48', '#96524c'] if zo < -.27 else ['#6a3a1c', '#5c3016', '#74441f', '#7d4a24'], .05); mo = RNG.random() < .035
             for g in polys(q):
                 if g.area < 5700: slab(g, -10, 0, c, choc(), 0); continue   # onza mordida por un charco: cóncava, hay que triangularla
                 B(choc()).add(prism(g, -10, 0, 5), c)
@@ -145,14 +145,35 @@ def sombras():
         else: rocas([(x+RNG.gauss(0, 14), y+RNG.gauss(0, 14), RNG.uniform(9, 19)) for _ in range(3)], ['#4a4660', '#383450', '#5a5674']); matas(x+NR.uniform(-26, 26, 14), y+NR.uniform(-26, 26, 14), 10, ['#2a5a4a', '#3a7a5a', '#4a3a7a'], k=7)
 def deshielo():
     PT = ['#8494a8', '#6c7c90', '#9caabc', '#596a80']; ag = charcos(12, water('deshielo', '#0c5f7c', '#7ad8e4', '#ffffff', scale=2.1), 'agua', ['#dcecf4', '#b8d0de', '#98b0c0'], sd=11); fu = ag.buffer(6); shapely.prepare(fu); cam = pasos((IX, IY), (CX, CY+205), ['#8c9cb0', '#a2b0c2', '#78889c'], 9, 34).buffer(30)
-    nv = lambda X, Y: np.clip(.5+.9*fnoise(X, Y, .0052, 6), 0, 1); suelo(lambda X, Y, Z: ramp(nv(X, Y)+NR.normal(0, .02, np.shape(X)), [(0, '#4c5a48'), (.4, '#6a7560'), (.66, '#8c9a98'), (.72, '#cfdde8'), (1, '#e4eef5')])); hie = TODO.difference(fu).difference(cam); shapely.prepare(hie)
+    nv = lambda X, Y: np.clip(.5+.9*fnoise(X, Y, .0052, 6), 0, 1); PI = []   # huellas: x, y, giro, largo, ancho
+    for (x0, y0), a0, giro, n_, tipo in (((180, 330), .5, .012, 42, 0), ((1390, 250), .25, -.016, 40, 0), ((2140, 560), 1.9, .01, 44, 1), ((900, 1120), 1.2, .02, 40, 1), ((1330, 1180), .7, -.012, 38, 0), ((250, 1180), .9, .016, 40, 2), ((1700, 200), .1, .014, 46, 2), ((2060, 1480), 3.4, .01, 40, 0), ((560, 1290), 1.8, -.02, 36, 1), ((1960, 700), 2.4, .015, 44, 2)):   # 0 botas, 1 zorro (patas en hilera), 2 ave
+        x, y, a_ = x0, y0, a0
+        for i in range(n_):
+            a_ += giro+.05*math.sin(i*.4); q = (15, 10, 8)[tipo]; x += math.cos(a_)*q; y += math.sin(a_)*q; s_ = 1 if i % 2 else -1; d_ = (5.5, 2, 3)[tipo]; X_, Y_ = x-math.sin(a_)*d_*s_, y+math.cos(a_)*d_*s_
+            if float(nv(np.array([X_]), np.array([Y_]))[0]) < .73 or shapely.contains_xy(fu.buffer(10), X_, Y_): continue
+            PI += [[(X_, Y_, a_, 6.6, 3.5)], [(X_, Y_, a_, 3, 2.6)], [(X_+math.cos(a_+e)*2.6, Y_+math.sin(a_+e)*2.6, a_+e, 3.2, .95) for e in (-.6, 0, .6)]][tipo]
+    from scipy.spatial import cKDTree
+    KT = cKDTree(np.array([q[:2] for q in PI])); PA = np.array(PI)
+    def pisada(X, Y):   # 1 dentro de la huella, negativo en el reborde que levanta la nieve
+        d_, j = KT.query(np.stack([np.ravel(X), np.ravel(Y)], 1), distance_upper_bound=12); ok = np.isfinite(d_); v = np.zeros(d_.shape); q = PA[j[ok]]; dx, dy = np.ravel(X)[ok]-q[:, 0], np.ravel(Y)[ok]-q[:, 1]; c_, s_ = np.cos(q[:, 2]), np.sin(q[:, 2])
+        e = np.hypot((dx*c_+dy*s_)/q[:, 3], (-dx*s_+dy*c_)/q[:, 4]); v[ok] = np.clip(1.5-e*1.1, 0, 1)-.35*np.exp(-((e-1.7)/.35)**2); return v.reshape(np.shape(X))
+    def ventisca(X, Y):   # la nieve posada: lomos que alarga el viento, ondas finas y las pisadas
+        k = sm((nv(X, Y)-.665)/.1); u, v = X*.86+Y*.5, -X*.5+Y*.86; lomo = fnoise(u*.42, v, .017, 9, 3); on = np.sin(v*.2+5*fnoise(X, Y, .011, 3, 2))*np.clip(.5+1.4*fnoise(X, Y, .008, 12, 2), 0, 1); return k*(7+13*lomo+2.1*on)
+    M.hf = ventisca; hs = lambda X, Y: ventisca(X, Y)-3.2*pisada(X, Y)
+    def tono(X, Y, Z):
+        C = ramp(nv(X, Y)+NR.normal(0, .02, np.shape(X)), [(0, '#4c5a48'), (.4, '#6a7560'), (.66, '#8c9a98'), (.72, '#c6d6e4'), (1, '#d8e5ef')]); p_ = np.clip(pisada(X, Y), 0, 1)[..., None]*.6; h_ = np.clip((8-ventisca(X, Y))/12, 0, 1)[..., None]*sm((nv(X, Y)-.7)/.08)[..., None]*.42; b_ = lin('#7fa6cc'); C = C.reshape(*np.shape(X), 3); C = C*(1-h_)+b_*h_; return C*(1-p_)+b_*.8*p_
+    def hf_(X, Y):
+        h = hs(X, Y)
+        for r in M.hoyos: h = np.where(shapely.contains_xy(r, X, Y), -M.hondo, h)
+        return h
+    terrain(-20, -20, W+20, H+20, 1.7, hf_, tono, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35), smooth=True); hie = TODO.difference(fu).difference(cam); shapely.prepare(hie)
     n = 15000; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(hie, X, Y) & (nv(X, Y) < .64); matas(X[o], Y[o], NR.uniform(5, 10, o.sum()), ['#5a7a4a', '#7c9a58', '#a4b070'], ['#d8e8ff', '#ffffff', '#ffd8ec'], k=6, kp=5, alto=1.3)
     for i, (x, y) in enumerate(dispersa(hie.buffer(-34), 120, 104, 7)):
-        k = i % 4
-        if k == 0: rocas([(x+RNG.gauss(0, 14), y+RNG.gauss(0, 14), RNG.uniform(9, 24)) for _ in range(3)], PT); el(x, y, 12, 15, 12, 7, '#ffffff', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2))
-        elif k == 1: [B(mat('hielot', .1, noise=.16, coat=.8, ao=.35)).add(tr(aguja(RNG.uniform(20, 44), RNG.uniform(5, 10)), x+RNG.gauss(0, 10), y+RNG.gauss(0, 10), -3, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.1, .7))), pick(['#bfeefa', '#7cd0e4', '#e8fbff'])) for _ in range(7)]
-        elif k == 2: bush(x, y, RNG.uniform(16, 26), -4, cols=('#2a5a4a', '#3a7a5e', '#6aa888', '#f2fbff'), leafs=4.4)
-        else: B(stone(), True).add(tr(cyl(24, 7, 32, 2), x, y, 0), pick(PT)); B(stone(), True).add(tr(torus(17, 2, 36, 7), x, y, 7), '#b4c2d2'); B(glow(1.5)).add(prism(star(x, y, 12, 4.6, 6), 6.6, 8.4, .6), '#6ae0f4')   # losa del templo con copo
+        k = i % 4; g0 = gz(x, y)
+        if k == 0: rocas([(x+RNG.gauss(0, 14), y+RNG.gauss(0, 14), RNG.uniform(9, 24)) for _ in range(3)], PT); el(x, y, g0+12, 15, 12, 7, '#ffffff', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2))
+        elif k == 1: [B(mat('hielot', .1, noise=.16, coat=.8, ao=.35)).add(tr(aguja(RNG.uniform(20, 44), RNG.uniform(5, 10)), x+RNG.gauss(0, 10), y+RNG.gauss(0, 10), g0-4, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.1, .7))), pick(['#bfeefa', '#7cd0e4', '#e8fbff'])) for _ in range(7)]
+        elif k == 2: bush(x, y, RNG.uniform(16, 26), g0-4, cols=('#2a5a4a', '#3a7a5e', '#6aa888', '#f2fbff'), leafs=4.4)
+        else: B(stone(), True).add(tr(cyl(24, 7+g0+1, 32, 2), x, y, 0), pick(PT)); B(stone(), True).add(tr(torus(17, 2, 36, 7), x, y, g0+8), '#b4c2d2'); B(glow(1.5)).add(prism(star(x, y, 12, 4.6, 6), g0+7.6, g0+9.4, .6), '#6ae0f4')   # losa del templo con copo
 # ---------------------------------------------------------------- los castillos (340×240, centro en 170,120)
 def aguja_torre(x, y, r, h, muro, tejado, borde, m, nieve=None, cola=1.7, pin=None):   # torre redonda con almenas y chapitel de ocho caras
     B(m, True).add(tr(lathe([(r*1.08, 0), (r, 6), (r*.96, h-8), (r*1.16, h), (r*1.16, h+7)], 28), x, y), muro); [B(m).add(tr(cbox(r*.3, r*.22, 7, 1), *pol(x, y, a, r*1.04), h+7, rot=a+1.57), borde) for a in np.linspace(0, TAU, 13)[:-1]]
