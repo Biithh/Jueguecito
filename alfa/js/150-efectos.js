@@ -1,6 +1,7 @@
 'use strict';
 // =============================================================== Efectos de combate en volumen: explosiones, ondas de choque y chispas
 // Las hojas salen de arte/efectos.py (humo y fuego calculados en 3D). Solo dibuja: no toca daños ni posiciones. Las usan `rings`, `particles` y `explosionAt`, o sea, casi todas las habilidades. Prefijo: ef
+const EF_JABON = '#bfe9fe';   // color reservado a las pompas: su reventón moja en vez de quemar
 const EF_BOOM = 0.33;   // vida de la onda que deja explosionAt: así el invitado en línea también sabe que ahí ha estallado algo
 const efT = new Map(), efB = [], efS = [];   // tintes guardados, estallidos y quemaduras del suelo
 function efHoja(name, col, w, h) {   // copia de una hoja blanca teñida de un color (sin leer píxeles: funciona también abriendo el archivo suelto)
@@ -42,6 +43,11 @@ function efRings(g, cx, cy) {
 function efTerroso(c) { if (typeof c !== 'string' || c[0] !== '#' || c.length < 7) return false; const [r, v, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r < 185 && r >= v && v >= b && r - b > 8 && r - b < 90; }   // marrones y piedras: levantan tierra
 function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que su onda y se apagan en humo
   for (let i = efB.length - 1; i >= 0; i--) { const E = efB[i], cal = efCalido(E.col), L = (cal ? 0.78 : 0.56) + Math.min(0.3, E.R / 900), u = (game.t - E.t0) / L; if (u >= 1 || u < 0) { efB.splice(i, 1); continue; } const x = E.x - cx, y = E.y - cy, s = E.R * (E.R > 130 ? 1.28 : cal || E.R > 90 ? 1.1 : 1.02) * (E.seg ? 0.72 : 1); if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue;
+    if (E.col === EF_JABON) {   // pompa que revienta: la película se abre en gotas y salen pompitas, sin humo ni fuego
+      const v = 1 - Math.pow(1 - u, 3), N = OPT.fx === 'bajo' ? 8 : 18; g.save(); g.translate(x, y); g.fillStyle = '#f2fbff'; g.globalAlpha = 1 - u * u;
+      for (let k = 0; k < N; k++) { const a = k * TAU / N + E.k * 6 + srnd(k, 4301) * 0.3, d = E.R * (0.3 + 0.75 * v * (0.6 + 0.4 * srnd(k, 4302))), l = E.R * 0.2 * (1 - u) + 2, w = Math.max(0.8, E.R * 0.035 * (1 - u * 0.6)); g.save(); g.rotate(a); g.beginPath(); g.moveTo(d - l, 0); g.quadraticCurveTo(d, -w * 1.6, d + w, 0); g.quadraticCurveTo(d, w * 1.6, d - l, 0); g.fill(); g.restore(); }
+      for (let k = 0; k < N / 3; k++) { const a = k * 2.39996 + E.k * 9, d = E.R * 0.8 * v * (0.4 + 0.6 * srnd(k, 4303)); if (u < 0.6 + 0.35 * srnd(k, 4304)) efPompa(g, Math.cos(a) * d, Math.sin(a) * d - 14 * u, E.R * (0.09 + 0.1 * srnd(k, 4305)), 1, k + E.k); } g.restore(); g.globalAlpha = 1; continue;
+    }
     if (!cal && efTerroso(E.col)) {   // reventón de tierra: polvo que se hincha hacia fuera y cascotes, no una bola de energía
       const N = OPT.fx === 'bajo' ? 6 : 13; for (let k = 0; k < N; k++) { const a = k * 2.39996 + E.k * 6, q = 0.35 + 0.65 * srnd(k, 4111), v = clamp(u * 1.15 - 0.12 * (1 - q), 0, 1); if (v <= 0) continue; const d = E.R * (0.12 + 0.72 * q * (1 - Math.pow(1 - v, 3))); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d - 10 * v, E.R * (0.2 + 0.26 * v), v, k % 3 ? null : E.col, 0.6 * Math.min(1, v * 9) * (1 - v * v), k * 1.3 + E.k * 4); }
       g.globalAlpha = 1; continue;
@@ -58,7 +64,9 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra en unos segundos
-  for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efCrater(g, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
+  for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; if (E.col === EF_JABON) {   // suelo mojado con espumita, no quemado
+      const k = Math.min(1, u * 30) * (1 - u); g.fillStyle = '#16323c'; g.globalAlpha = 0.3 * k; efVelo(g, x, y, E.R * 0.55, E.k * TAU); g.globalAlpha = 1; for (let j = 0; j < 8; j++) { const a = j * 2.39996 + E.k * 5, d = E.R * 0.5 * Math.sqrt(srnd(j, 4311)); if (u < 0.35 + 0.6 * srnd(j, 4312)) efPompa(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + 3.4 * srnd(j, 4313), 0.9 * k, j); } continue; }
+    const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efCrater(g, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalAlpha = 1;
 }
 const efP = new Map();
@@ -567,7 +575,18 @@ function efCadena(g, x0, y0, x1, y1, w, t, tens = 1, al = 1) {   // cadena de es
 function efEspadin(g, x0, L, w, run) {   // espada de motosierra modelada, hacia +x desde x0: largo L y grueso w sin contar los dientes; `run` hace correr la cadena
   const im = artGet('fx-sierra'); if (!im) return false; const j = ((Math.floor(run / 4) % 4) + 4) % 4, k = L / 298, h = 64 * w / 30; g.drawImage(im, 0, j * 64, 320, 64, x0 - 8 * k, -h / 2, 320 * k, h); return true;
 }
-function drawGestos(cx, cy) {   // gesto al cambiar de arma: dos tajos cruzados, dos pistolas que giran y chisporrotean, o tres dardos que se abren en abanico
+let efPompaCv = null;
+function efPompa(g, x, y, r, al, sd) {   // pompa de jabón: película irisada, casi hueca en el centro, con el reflejo de una ventana y otro abajo
+  if (!efPompaCv) { const S = 160, H = S / 2, R = H - 4, c = efPompaCv = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'); q.beginPath(); q.arc(H, H, R, 0, TAU); q.clip();
+    let G = q.createRadialGradient(H, H, R * 0.3, H, H, R); G.addColorStop(0, 'rgba(214,244,255,.05)'); G.addColorStop(0.7, 'rgba(190,232,255,.16)'); G.addColorStop(0.9, 'rgba(200,236,255,.5)'); G.addColorStop(1, 'rgba(255,255,255,.85)'); q.fillStyle = G; q.fillRect(0, 0, S, S);
+    q.lineWidth = 11; const I = ['255,150,205', '255,214,140', '150,255,214', '140,190,255', '212,160,255', '255,150,205']; for (let i = 0; i < 60; i++) { const u = i / 60 * 5, k = Math.floor(u), f = u - k, A = I[k].split(','), B = I[k + 1].split(','); q.strokeStyle = `rgba(${A.map((v, j) => Math.round(+v + (B[j] - v) * f)).join(',')},.5)`; q.beginPath(); q.arc(H, H, R - 7, i / 60 * TAU, (i + 1.3) / 60 * TAU); q.stroke(); }
+    q.save(); q.translate(H - R * 0.42, H - R * 0.44); q.rotate(-0.75); q.scale(1, 0.6); G = q.createRadialGradient(0, 0, 0, 0, 0, R * 0.34); G.addColorStop(0, 'rgba(255,255,255,1)'); G.addColorStop(0.5, 'rgba(255,255,255,.75)'); G.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = G; q.fillRect(-R, -R, R * 2, R * 2); q.restore();
+    q.lineCap = 'round'; q.lineWidth = 5; q.strokeStyle = 'rgba(255,255,255,.6)'; q.beginPath(); q.arc(H, H, R * 0.76, 0.35, 1.15); q.stroke(); }
+  const t = game.t * 5 + sd * 7, w = 1 + 0.06 * Math.sin(t); g.save(); g.globalAlpha *= al * 0.22; g.drawImage(cdSoft('10,30,60'), x - r + r * 0.35, y - r * 0.7 + r * 0.8, r * 2, r * 1.4); g.restore(); g.save(); g.globalAlpha *= al; g.translate(x, y); g.rotate(Math.sin(t * 0.3) * 0.3); g.scale(w, 2 - w); g.drawImage(efPompaCv, -r, -r, r * 2, r * 2); g.restore(); return true;
+}
+function drawGestos(cx, cy) {
+  for (const o of RFX) if (o.k === 'pompa') { const u = o.t / o.life, r = o.s * Math.min(1, 0.4 + u * 4), x = o.x - cx, y = o.y - cy; if (u < 0.86) efPompa(ctx, x, y, r, 1, o.sd); else { const f = (u - 0.86) / 0.14; ctx.save(); ctx.strokeStyle = '#eaf8ff'; ctx.lineCap = 'round'; ctx.lineWidth = 1.6 * (1 - f) + 0.3; ctx.globalAlpha = 1 - f; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + o.sd; ctx.moveTo(x + Math.cos(a) * r * (0.8 + f * 0.5), y + Math.sin(a) * r * (0.8 + f * 0.5)); ctx.lineTo(x + Math.cos(a) * r * (1 + f * 0.9), y + Math.sin(a) * r * (1 + f * 0.9)); } ctx.stroke(); ctx.restore(); } }   // pompas: flotan y revientan en gotitas
+   // gesto al cambiar de arma: dos tajos cruzados, dos pistolas que giran y chisporrotean, o tres dardos que se abren en abanico
   const g = ctx; for (const o of RFX) if (o.k === 'gesto' && !o.q.dead) { const Q = o.q, x = Q.x - cx, y = Q.y - cy, u = o.t / o.life, a = Q.angle || 0, al = Math.min(1, (1 - u) * 3);
     if (o.g === 'katanas') for (const s of [1, -1]) { const v = clamp((u - (s < 0 ? 0.16 : 0)) / 0.8, 0, 1), k = 1 - (1 - Math.min(1, v * 2.2)) ** 3; if (v > 0 && v < 1) efTajo(g, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 74, a + s * (-1.25 + 2.5 * k), 2.3 * k + 0.2, s, v, '#ff5a4a', Math.min(1, (1 - v) * 2.4)); }
     if (o.g === 'katanas' && u < 0.8) { g.save(); g.globalCompositeOperation = 'lighter'; for (const s of [1, -1]) { const v = clamp((u - (s < 0 ? 0.12 : 0)) / 0.5, 0, 1); if (v <= 0 || v >= 1) continue; const e = 1 - (1 - v) ** 3, b = a + s * 0.8, L = 118 * Math.sin(Math.PI * Math.min(1, v * 0.9 + 0.1)), px = x + Math.cos(a) * 30, py = y + Math.sin(a) * 30; g.save(); g.translate(px, py); g.rotate(b); g.globalAlpha = 1 - v * v; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-L * (0.4 + 0.6 * e), 0); g.quadraticCurveTo(0, -3.4 * (1 - v) - 1, L, 0); g.quadraticCurveTo(0, 3.4 * (1 - v) + 1, -L * (0.4 + 0.6 * e), 0); g.fill(); g.drawImage(cdSoft('190,215,255'), -L, -9, L * 2, 18); g.translate(L * (2 * e - 1), 0); avStar(g, 0, 0, 15 * (1 - v), game.t * 3); g.fill(); g.restore(); } g.restore(); }   // desenvaine: dos destellos de acero que se cruzan y una chispa que corre por el filo

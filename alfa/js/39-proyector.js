@@ -56,7 +56,8 @@ function drawPframe(z, cx, cy) {
 function pjRunFx(Q, cx, cy) {
   const st = Q._pj || (Q._pj = {});
   if (Q.projPlan) {   // planeando: tira de película que une los fotogramas
-    const pts = Q.projPlan.pts, g = ctx; if (pts.length > 1 && pjCinta(g, pts.map(p => [p.x - cx, p.y - cy]), 19, 0.92, -game.t * 90)) pjBobina(g, pts[0].x - cx, pts[0].y - cy, 17, -game.t * 5, 1); else if (pts.length > 1) { g.strokeStyle = 'rgba(15,23,42,.7)'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x - cx, p.y - cy) : g.moveTo(p.x - cx, p.y - cy)); g.stroke(); g.strokeStyle = 'rgba(226,232,240,.8)'; g.lineWidth = 2; g.setLineDash([4, 6]); g.lineDashOffset = -game.t * 60; g.stroke(); g.setLineDash([]); }
+    const pts = Q.projPlan.pts, g = ctx; if (pts.length > 1) { g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgb(255,176,72)'; for (const [w, o] of [[52, 0.1], [38, 0.16]]) { g.lineWidth = w; g.globalAlpha = o * (0.8 + 0.2 * Math.sin(game.t * 38)); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x - cx, p.y - cy) : g.moveTo(p.x - cx, p.y - cy)); g.stroke(); } g.restore(); }   // luz cálida del proyector que atraviesa la cinta y tiembla
+    if (pts.length > 1 && pjCinta(g, pts.map(p => [p.x - cx, p.y - cy]), 32, 0.96, -game.t * 210)) pjBobina(g, pts[0].x - cx, pts[0].y - cy, 23, -game.t * 5, 1); else if (pts.length > 1) { g.strokeStyle = 'rgba(15,23,42,.7)'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x - cx, p.y - cy) : g.moveTo(p.x - cx, p.y - cy)); g.stroke(); g.strokeStyle = 'rgba(226,232,240,.8)'; g.lineWidth = 2; g.setLineDash([4, 6]); g.lineDashOffset = -game.t * 60; g.stroke(); g.setLineDash([]); }
   }
   if (Q.projRun) {
     if (!st.run) { st.run = true; st.n = 0; rkGlow(Q.x, Q.y, 60, 0.2, PJ_GOLD); rfx({ k: 'pjshutter', x: Q.x, y: Q.y, life: 0.3, r: 34, open: true }); }

@@ -9,12 +9,21 @@ const BZ_BLUE = '56,189,248', BZ_ICE = '186,230,253', BZ_W = '255,255,255', BZ_P
 const bzTier = c => c >= 100 ? BZ_GOLD : c >= 50 ? BZ_PURP : c >= 25 ? '125,211,252' : BZ_BLUE;
 
 // silueta residual del corredor (casco negro con visor azul), vista desde arriba
-function bzGhost(g, x, y, a, s, al, rgb) {
-  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al;
-  g.fillStyle = `rgba(${rgb},.55)`; g.beginPath(); g.arc(0, 0, 15 * s, 0, TAU); g.fill();
-  g.fillStyle = 'rgba(15,23,42,.7)'; g.beginPath(); g.arc(0, 0, 11 * s, 0, TAU); g.fill();
-  g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.arc(0, 0, 10 * s, -0.8, 0.8); g.lineTo(3 * s, 0); g.closePath(); g.fill();
-  g.restore(); g.globalAlpha = 1;
+const bzSil = new Map();
+function bzGhost(g, x, y, a, s, al, rgb) {   // el propio corredor hecho de luz: conserva su volumen, con el canto encendido y un arrastre corto detrás
+  let c = bzSil.get(rgb);
+  if (!c) {
+    const S = 168, nu = () => { const k = document.createElement('canvas'); k.width = k.height = S; return k; }, av = nu(), q0 = av.getContext('2d'); q0.scale(2, 2);
+    withCtx(q0, () => drawAvatar(charById('blaster'), 42, 42, 0, { t: game.t, scale: VIS_SCALE, noShadow: true, moving: true }));
+    c = nu(); const q = c.getContext('2d'); q.drawImage(av, 0, 0);
+    q.globalCompositeOperation = 'color'; q.fillStyle = `rgb(${rgb})`; q.fillRect(0, 0, S, S);
+    q.globalCompositeOperation = 'screen'; q.globalAlpha = 0.34; q.fillRect(0, 0, S, S); q.globalAlpha = 1;
+    const bo = nu(), b = bo.getContext('2d'); b.fillStyle = '#eaf8ff'; b.fillRect(0, 0, S, S); b.globalCompositeOperation = 'destination-in'; b.drawImage(av, 0, 0); b.globalCompositeOperation = 'destination-out'; b.drawImage(av, 4, 4, S - 8, S - 8);   // canto
+    q.globalAlpha = 0.8; q.drawImage(bo, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(av, 0, 0); bzSil.set(rgb, c);
+  }
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+  if (OPT.fx !== 'bajo') { g.globalAlpha = al * 0.2; g.drawImage(c, -42 - 17, -40, 84, 80); }
+  g.globalAlpha = al; g.drawImage(c, -42, -42, 84, 84); g.restore(); g.globalAlpha = 1;
 }
 function bzZig(g, x0, y0, x1, y1, seed, amp) {   // zigzag de rayo repetible
   const P = efRayoPts(x0, y0, x1, y1, seed, amp * 2); g.lineJoin = 'round'; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
@@ -57,7 +66,7 @@ function bzBlitzFx(pts) {   // pts = [[x,y], …] del recorrido
   for (let i = 1; i < pts.length; i++) {
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], d = i * 0.035;
     rfx({ k: 'bzline', x: x0, y: y0, x1, y1, life: 0.35 + d, d, seed: Math.random() * 100 });
-    for (let k = 1; k <= 2; k++) { const f = k / 3; rfx({ k: 'bzghost', x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, a: Math.atan2(y1 - y0, x1 - x0), life: 0.4 + d, d }); }
+    const n = clamp(Math.round(Math.hypot(x1 - x0, y1 - y0) / 62) - 1, 1, 4); for (let k = 1; k <= n; k++) { const f = k / (n + 1); rfx({ k: 'bzghost', x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, a: Math.atan2(y1 - y0, x1 - x0), life: 0.4 + d, d }); }
     rfx({ k: 'bzhit', x: x1, y: y1, life: 0.3 + d, d });
   }
 }
@@ -115,9 +124,9 @@ function drawBzAir(cx, cy) {
     g.globalCompositeOperation = 'lighter';
     if (o.k === 'bzmote') { g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(o.rgb), x - 5, y - 5, 10, 10); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
     else if (o.k === 'bzline') { const x1 = o.x1 - cx, y1 = o.y1 - cy; g.lineCap = 'round'; g.globalAlpha = (1 - f) * 0.5; g.strokeStyle = `rgb(${BZ_BLUE})`; g.lineWidth = 7; bzZig(g, x, y, x1, y1, o.seed + Math.floor(o.t * 30), 10); g.stroke(); g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
-    else if (o.k === 'bzghost') { g.globalCompositeOperation = 'source-over'; bzGhost(g, x, y, o.a, 1, 0.6 * (1 - f), BZ_BLUE); }
+    else if (o.k === 'bzghost') { g.globalCompositeOperation = 'source-over'; bzGhost(g, x, y, o.a, 1, 0.85 * (1 - f) * (1 - f * 0.4), BZ_BLUE); }
     else if (o.k === 'bzhit') { const p = rkOut(f); g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(BZ_ICE), x - 24, y - 24, 48, 48); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.3, r0 = 6 + p * 10, r1 = 14 + p * 22; g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); } g.stroke(); }
-    else if (o.k === 'bzfinal') { const p = rkOut(f), R = 40 + 300 * p; g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 10 * (1 - f) + 2; efCirc(g, x, y, R); g.strokeStyle = '#fff'; g.lineWidth = 2; efCirc(g, x, y, R * 0.8); }
+    else if (o.k === 'bzfinal') { const p = rkOut(f), R = 40 + 300 * p; const hx = '#' + o.rgb.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''); efOnda(g, x, y, R, f, hx, 1 - f, OPT.fx === 'bajo'); efOnda(g, x, y, R * 0.7, Math.min(0.99, f * 1.2), '#eaf7ff', (1 - f) * 0.7, OPT.fx === 'bajo'); }
     else if (o.k === 'bzword') { g.globalCompositeOperation = 'source-over'; const s = rkBack(Math.min(1, f * 4)); g.save(); g.translate(x, y - f * 16); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = 'italic 900 20px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#020617'; g.strokeText(o.w, 0, 0); g.fillStyle = '#7dd3fc'; g.fillText(o.w, 0, 0); g.restore(); }
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;

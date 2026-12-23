@@ -1874,6 +1874,7 @@ function drawBullet(b, cx, cy) {
     case 'tire': { ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 10 + b.x); ctx.fillStyle = '#78716c'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc((k - 1) * 3, (k % 2) * 3 - 1, b.r * 0.6, 0, TAU); ctx.fill(); } ctx.restore(); break; }
     case 'bubble': {
       const R = b.r * (b.gbub ? 1 : 1);
+      if (efPompa(ctx, x, y, R * 1.08, 1, b.x * 0.01)) break;
       ctx.save(); const g = ctx.createRadialGradient(x - R * 0.3, y - R * 0.3, R * 0.1, x, y, R); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.7, 'rgba(186,230,253,.18)'); g.addColorStop(1, 'rgba(244,114,182,.45)');
       ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.strokeStyle = 'rgba(224,242,254,.9)'; ctx.lineWidth = 1.5; efCirc(ctx, x, y, R);
       ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(x - R * 0.35, y - R * 0.4, R * 0.22, R * 0.12, -0.6, 0, TAU); ctx.fill(); ctx.restore(); break;
