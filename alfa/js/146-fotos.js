@@ -66,6 +66,7 @@ function ftNoria(g, x, y, k, rot, t, w) {   // rueda de molino modelada: 6 fotog
   g.restore(); g.globalAlpha = 1;
 }
 let ftAirT = 0;
+const hayDebajo = (x, y, w, h) => { for (const e of enemies) if (!e.dead && Math.abs(e.x - x) < w + e.r * 0.4 && Math.abs(e.y - y) < h + e.r * 0.4) return true; return false; };   // ¿tapa algún enemigo esta pieza alta? entonces se aclara
 const domTapa = (x, y, r) => zones.some(z => ((z.type === 'domain' && z.hp > 0) || z.type === 'concert') && z.t < z.life && d2(z.x, z.y, x, y) < (z.r + r * 0.6) ** 2);   // dentro de un dominio o de un escenario no asoman las copas del mapa
 function ftAir(cx, cy) {
   const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome], paso = 1 - Math.exp(-clamp(t - (ftAirT || 0), 0, 0.2) * 17); ftAirT = t; g.save(); g.translate(-cx, -cy);   // las copas se abren en unas décimas en cuanto hay alguien debajo, y se cierran más despacio
@@ -855,11 +856,11 @@ let shTren = () => {};
     },
     air(g, t, low) {
       const tl = game.tilt || 0;
-      for (const [i, [x, y, a, k, s]] of TE.entries()) { if (!cdSee(x, y, 300)) continue; const w = Math.sin(t * 0.8 + i * 1.7), z = s * (1 + 0.05 * Math.sin(t * 1.1 + i)); g.globalAlpha = 0.4; g.drawImage(cdSoft('2,8,16'), x - 130, y - 90, 330, 230); g.globalAlpha = me.x > x - 140 && me.x < x + 190 && Math.abs(me.y - y) < 130 ? 0.45 : 1; ftPiece(g, HOJA, 140 + k * 280, 290, 278, 270, x + w * 10, y, z, a + w * 0.09 + Math.sin(t * 2.3 + i) * 0.02); } g.globalAlpha = 1;
+      for (const [i, [x, y, a, k, s]] of TE.entries()) { if (!cdSee(x, y, 300)) continue; const w = Math.sin(t * 0.8 + i * 1.7), z = s * (1 + 0.05 * Math.sin(t * 1.1 + i)); g.globalAlpha = 0.4; g.drawImage(cdSoft('2,8,16'), x - 130, y - 90, 330, 230); g.globalAlpha = me.x > x - 140 && me.x < x + 190 && Math.abs(me.y - y) < 130 || hayDebajo(x + 25, y, 130, 100) ? 0.45 : 1; ftPiece(g, HOJA, 140 + k * 280, 290, 278, 270, x + w * 10, y, z, a + w * 0.09 + Math.sin(t * 2.3 + i) * 0.02); } g.globalAlpha = 1;
       if (!low) for (let i = 0; i < 7; i++) {   // rociones que saltan la borda
         const c = t * 0.42 + srnd(i, 1921), f = c % 1, n = Math.floor(c) * 9 + i, y = 420 + srnd(n, 1922) * 2300, s = srnd(n, 1923) < 0.5 ? -1 : 1, h = 1 - ((y - 1600) / 1380) ** 2; if (f > 0.55) continue; const u = f / 0.55, x = 1600 + s * 618 * Math.sqrt(Math.max(0, h)); if (!cdSee(x, y, 160)) continue; for (let j = 0; j < 16; j++) { const d = u * (40 + srnd(j + n, 1924) * 90), q = (srnd(j + n, 1925) - 0.5) * 2.2, X = x - s * d * Math.cos(q), Y = y + d * Math.sin(q) - Math.sin(Math.PI * u) * 34, r = (1 - u * 0.6) * (3 + srnd(j, 1926) * 8); g.globalAlpha = 0.75 * (1 - u); g.drawImage(cdSoft('236,248,252'), X - r, Y - r, r * 2, r * 2); } }
       for (const [x, y, main, [sx, sy, sw, sh], k] of VEL) {   // cuanto más alta, más se vence la vela con el barco
-        if (!cdSee(x, y, 560)) continue; const X = x + tl * 52, r = tl * 0.035 + Math.sin(t * 0.9 + y) * 0.006, over = !me.dead && Math.abs(me.x - X) < sw * k * 0.5 && me.y > y - 165 && me.y < y + 45; const B = VEL.al || (VEL.al = {}); B[y] = (B[y] === undefined ? 1 : B[y]) + ((over ? 0.24 : 0.94) - (B[y] === undefined ? 1 : B[y])) * 0.1;
+        if (!cdSee(x, y, 560)) continue; const X = x + tl * 52, r = tl * 0.035 + Math.sin(t * 0.9 + y) * 0.006, over = !me.dead && Math.abs(me.x - X) < sw * k * 0.5 && me.y > y - 165 && me.y < y + 45; const B = VEL.al || (VEL.al = {}); B[y] = (B[y] === undefined ? 1 : B[y]) + ((over ? 0.24 : hayDebajo(X, y - 60, sw * k * 0.46, 100) ? 0.4 : 0.94) - (B[y] === undefined ? 1 : B[y])) * 0.1;
         g.globalAlpha = 0.32 * B[y]; g.save(); g.translate(X + 46, y + 40); g.scale(sw * k / 128, 1.5); g.drawImage(cdSoft('6,8,20'), -64, -64, 128, 128); g.restore();
         g.globalAlpha = B[y]; g.save(); g.translate(X, y); g.rotate(r); g.scale(k, k * (1 + 0.05 * Math.sin(t * 1.9 + y))); ftPiece(g, HOJA, sx, sy, sw, sh, 0, 0, 1, 0); g.restore();
         if (main) { const xt = x + tl * 74; g.globalAlpha = Math.max(0.4, B[y]); ftPiece(g, HOJA, 975, 65, 110, 110, xt, y + 6, 0.8, 0); ftPiece(g, HOJA, ...PE(3), 130, 130, xt, y + 4, 0.5, Math.sin(t * 0.4) * 2.4 - 1.5);   // vigía en la cofa
