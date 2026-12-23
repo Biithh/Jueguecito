@@ -17,7 +17,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## Beta · Lo que pidió el usuario tras probar la copia de escritorio (22-12-2026)
 **Fallos**
 - [x] Clic derecho mantenido: el ratón se queda quieto hasta soltarlo. Son los gestos del ratón de Edge u Opera (en Chromium con eventos reales el juego responde bien): la web lo detecta y explica cómo quitarlos; en el .exe no existen. **Falta que el usuario lo confirme en su equipo.**
-- [ ] Va a tirones; los rayos (Broly) sobre todo. La próxima copia, en **.exe**. Hecho: nitidez y efectos que se ajustan solos (`nitidezAuto`) y ajuste «Nitidez». Hecho también (23-12-2026): el suelo guardado por baldosas (`suelos.js`), que era lo que más pesaba en todos los mapas (la mitad de coste). Falta probarlo en su ordenador con el .exe.
+- [x] Va a tirones; los rayos (Broly) sobre todo. La próxima copia, en **.exe** (entregada el 23-12-2026 con los 305 personajes; comprobado que arranca con el mismo Electron en Linux, no en un Windows de verdad; sin firma digital). Falta que el usuario diga si aún va a tirones. Hecho: nitidez y efectos que se ajustan solos (`nitidezAuto`) y ajuste «Nitidez». Hecho también (23-12-2026): el suelo guardado por baldosas (`suelos.js`), que era lo que más pesaba en todos los mapas (la mitad de coste). Falta probarlo en su ordenador con el .exe.
 - [x] El ácido del Alien daña donde no se ve ácido.
 - [x] Pac-Man tiene pies que se mueven: fuera.
 - [x] Bill Cipher mira siempre hacia arriba: que mire hacia delante.
