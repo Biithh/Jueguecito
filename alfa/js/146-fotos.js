@@ -28,6 +28,7 @@ function ftFloor(cx, cy) {
   if (big) { g.globalAlpha = ftIn; put(big); g.globalAlpha = 1; }
   efSuelo(g, cx, cy); for (const d of decals) { const x = d.x - cx, y = d.y - cy; if (x > -60 && y > -60 && x < VW + 60 && y < VH + 60) efMancha(g, d, x, y); } g.globalAlpha = 1;   // quemaduras y salpicaduras (150-efectos.js)
   g.save(); g.translate(-cx, -cy);
+  hlPisadas(g);
   for (const W of FT_DATA[curBiome].poza || []) ftPoza(g, W, t, low);
   for (const [x, y, r] of FT_DATA[curBiome].fuego) if (cdSee(x, y, 90)) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(r / 11, r / 11); cdFire(g, 0, 0, t + x); g.restore(); }
   if (F.ground) F.ground(g, t, low);
