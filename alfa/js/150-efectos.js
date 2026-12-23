@@ -17,6 +17,7 @@ const efCal = new Map(); function efCalido(col) {   // ¿es un color de fuego? E
 }
 function efOnda(g, x, y, R, u, col, al, low) {   // frente de choque de radio R en el instante u (0-1)
   const W = efHoja('fx-onda', col, 768, 384), i = Math.min(7, Math.floor(u * 8)), s = R / 0.9; if (!W) return false; const n = 192, ox = (i % 4) * n, oy = (i >> 2) * n;
+  if (R > 70 && rkPalido(efRGB(col))) { al *= 0.5; low = true; }   // un frente grande casi blanco quemaba la imagen
   g.globalAlpha = al; g.drawImage(W, ox, oy, n, n, x - s, y - s, s * 2, s * 2); if (!low && R < 700) { const im = artGet('fx-onda'), m = im.naturalWidth / 4; g.globalAlpha = al * 0.42; g.drawImage(im, (i % 4) * m, (i >> 2) * m, m, m, x - s, y - s, s * 2, s * 2); } return true;
 }
 function efCresta(g, x, y, w, rot, al, i = 0) {   // cresta de ola que rompe hacia arriba (girada rot): w de ancho

@@ -10,6 +10,8 @@ def foto(name, png, q=84, techo=0):   # techo: comprime los blancos (p. ej. 0.88
         im = Image.fromarray(r, im.mode)
     def go(a): s, w, c = a; (im if w >= im.width else im.resize((w, round(im.height*w/im.width)), Image.LANCZOS)).save(os.path.join(OUT, name+s+'.webp'), 'WEBP', quality=c, method=5)
     with ThreadPoolExecutor(3) as e: list(e.map(go, [('', 99999, q), ('-m', 2048, 82), ('-s', 480, 72)]))
+RINCON = {'jurasico': [[1316, 1130, 22]]}   # esquinas entre un muro y un poste donde se quedaban clavados los enemigos: se redondean
+def rincon(D, n): D['sol'] = D['sol']+[q for q in RINCON.get(n, []) if q not in D['sol']]; return D
 def tapar(D, W=0, c=8, R=17, nom='', vez=0):   # huecos cerrados a los que no se llega andando: se rellenan para que no aparezca nada dentro
     W = W or D.get('W', 3200); F = []; [F.append(f) for f in D.get('fuego', []) if all(abs(f[0]-g[0])+abs(f[1]-g[1]) > 6 for g in F)]; D['fuego'] = F   # un fuego por brasero
     if D.get('abierto'): return D   # mapas cuyo exterior no es suelo (el tren)
@@ -34,7 +36,7 @@ def tapar(D, W=0, c=8, R=17, nom='', vez=0):   # huecos cerrados a los que no se
     while m.any(): q = np.where(m, hol, 0); i, j = np.unravel_index(q.argmax(), q.shape); r = int(max(12, min(400, q[i, j]-R-c))); x, y = int(X[i, j]), int(Y[i, j]); D['tapa'].append([x, y, r]); m &= np.hypot(X-x, Y-y) > r+R-3
     D['agua'] = D['agua']+D.pop('tapa'); return D
 def datos():
-    D = {os.path.basename(f)[:-5]: tapar(json.load(open(f)), nom=os.path.basename(f)[:-5]) for f in sorted(glob.glob(os.path.join(A, 'datos', '*.json'))) if os.path.exists(os.path.join(OUT, os.path.basename(f)[:-5]+'.webp'))}   # solo los mapas que ya tienen foto
+    D = {os.path.basename(f)[:-5]: tapar(rincon(json.load(open(f)), os.path.basename(f)[:-5]), nom=os.path.basename(f)[:-5]) for f in sorted(glob.glob(os.path.join(A, 'datos', '*.json'))) if os.path.exists(os.path.join(OUT, os.path.basename(f)[:-5]+'.webp'))}   # solo los mapas que ya tienen foto
     open(os.path.join(A, '..', 'js', '145-mapas-datos.js'), 'w').write("'use strict';\n// Generado por arte/empaquetar.py: qué choca (sol, wall), qué corta el paso pero deja pasar los disparos (agua), copas, luces y fuegos de cada mapa-foto.\nconst FT_DATA = {\n"+',\n'.join('  '+k+': '+json.dumps(v, separators=(',', ':'), ensure_ascii=False) for k, v in D.items())+'\n};\n')
 if __name__ == '__main__':
     if len(sys.argv) > 2: foto(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 84, float(sys.argv[4]) if len(sys.argv) > 4 else 0)
