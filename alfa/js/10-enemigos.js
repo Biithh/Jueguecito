@@ -21,7 +21,7 @@ function onHit(e, base, dx, dy, knock, extra) {
       if (extra.style === 'hadou' && P.c.id === 'vegeta') { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', true); rings.splice(n, 1); vgBigBangBoom(extra.x, extra.y, extra.boom.r, P.ssjBlue); }   // Big Bang (88-vegeta.js)
       else if (extra.blEraser) { explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#4ade80', true); blEraserBoom(extra.x, extra.y, extra.boom.r); }   // Eraser Cannon (50-broly.js)
       else if (P.c.id === 'omni' && P.alienX) { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts); rings.splice(n, 1); omPop(extra.x, extra.y, extra.boom.r); }   // láser de Alien X (89-omni.js)
-      else explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts);
+      else explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.boom.col || extra.color || '#fde047', !extra.boom.cuts);
       if (extra.boom.pillar) firePillar(extra.x, extra.y);
       if (extra.boom.cuts) {   // estallido lleno de cortes
         for (let k = 0; k < 9; k++) slashes.push({ x: extra.x + rand(-40, 40), y: extra.y + rand(-40, 40), ang: Math.random() * TAU, arc: 1.4, range: rand(60, extra.boom.r), t: 0, life: 0.35, style: 'cursed', flip: k % 2 ? 1 : -1 });

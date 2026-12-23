@@ -49,7 +49,7 @@ function drawAngelGround(cx, cy) {
   for (const Q of players) {
     if (Q.c.id !== 'angel') continue;
     const on = Q.valk > 0 && !Q.dead;
-    if (on && !Q._agV) { Q._agV = game.t; rkGlow(Q.x, Q.y, 320, 0.6, AG_GOLD); rkRing(Q.x, Q.y, 20, 700, 0.8, 10, AG_GOLD, 0); agFeathers(Q.x, Q.y, 24, 320); game.shake = Math.max(game.shake, 8); for (const R of players) if (!R.dead) rfx({ k: 'agpillar', x: R.x, y: R.y, o: R, life: 1.3, s: R === Q ? 1.2 : 1 }); }
+    if (on && !Q._agV) { Q._agV = game.t; rkGlow(Q.x, Q.y, 170, 0.45, AG_WHITE); rkRing(Q.x, Q.y, 20, 700, 0.8, 10, AG_GOLD, 0); agFeathers(Q.x, Q.y, 24, 320); game.shake = Math.max(game.shake, 8); for (const R of players) if (!R.dead) rfx({ k: 'agpillar', x: R.x, y: R.y, o: R, life: 1.3, s: R === Q ? 1.2 : 1 }); }
     if (!on && Q._agV) { Q._agV = 0; agFeathers(Q.x, Q.y, 10, 160); }
     if (!on) continue;
     const age = game.t - Q._agV, k = Math.min(1, age * 3, Q.valk * 1.5), x = Q.x - cx, y = Q.y - cy;

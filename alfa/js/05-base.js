@@ -863,7 +863,7 @@ function drawHealBeams(cx, cy) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const aa = k * TAU / 7 + game.t * 2, fl = 0.8 + 0.3 * Math.sin(game.t * 12 + k * 2); ctx.fillStyle = `rgba(${col},.22)`; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa - 0.4) * Q.r, y + Math.sin(aa - 0.4) * Q.r); ctx.lineTo(x + Math.cos(aa) * R * fl, y + Math.sin(aa) * R * fl); ctx.lineTo(x + Math.cos(aa + 0.4) * Q.r, y + Math.sin(aa + 0.4) * Q.r); ctx.fill(); }
       ctx.fillStyle = `rgba(${col},.15)`; circle(x, y, Q.r * 1.5); ctx.fill(); ctx.restore();
       if (Q.r100 > 0) { ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('100 %', x, y - Q.r * 2.3); } }
-    if (Q.c.id === 'subaru' && Q.parryT > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalAlpha = 0.6; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); circle(x, y, Q.r + 10 + Math.sin(game.t * 20) * 2); ctx.stroke(); ctx.restore(); }
+    if (Q.c.id === 'subaru' && Q.parryT > 0) { const x = Q.x - cx, y = Q.y - cy; efReloj(ctx, x, y, Q.r + 26, clamp(Q.parryT / (1 + (Q.parryLong || 0)), 0, 1), game.t); }
     if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 6); ctx.fillStyle = '#fbbf24'; circle(x, y, Q.r + 14); ctx.fill(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; circle(x, y, 400); ctx.stroke(); ctx.restore(); }
   }
   for (const Q of players) {

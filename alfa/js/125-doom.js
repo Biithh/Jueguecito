@@ -79,7 +79,8 @@ function ddShoot() {
   P.fireCd = 1 / (P.c.fireRate * P.rateMult);
   P.ddHand = -(P.ddHand || 1);
   const a = P.angle, hx = P.x + Math.cos(a) * 16 - Math.sin(a) * P.ddHand * 10, hy = P.y + Math.sin(a) * 16 + Math.cos(a) * P.ddHand * 10;
-  bulletOut(hx, hy, a, 980, P.c.dmg * P.wDmg, { life: 0.7, r: 6, color: '#4ade80', knock: 5, style: 'ddbolt', sd: Math.random() * 99, hitsLeft: P.ddLeg ? 2 : 1 });
+  const dr = bulletOut(hx, hy, a, 980, P.c.dmg * P.wDmg, { life: 0.7, r: 6, color: '#4ade80', knock: 5, style: 'ddbolt', sd: Math.random() * 99, hitsLeft: P.ddLeg ? 2 : 1 });
+  rfx({ k: 'ddray', x: hx, y: hy, b: dr, life: 0.2, sd: Math.random() * 99 });
   rkGlow(hx, hy, 30, 0.1, DD_G); rkSparks(hx, hy, 3, 180, DD_GL, a, 0.6); P.recoil = 1; sfx('zap'); stats.shots++;
   return true;
 }
@@ -185,7 +186,11 @@ function ddCircleSpr() {
 // ---------------------------------------------------------------- dibujo
 aiReg('dd', {
   air(o, f, x, y, g) {
-    if (o.k === 'ddarc') {   // chispazo que rodea al mob alcanzado
+    if (o.k === 'ddray') {   // descarga que une el guante con el rayo en vuelo
+      const ox = x, oy = y, bx = o.b.x - (o.x - x), by = o.b.y - (o.y - y), q = 1 - f, D = Math.hypot(bx - ox, by - oy); if (D < 12) return; const n = Math.floor(game.t * 26);
+      g.save(); g.globalCompositeOperation = 'lighter'; ddBolt(g, ox, oy, bx, by, o.sd + n, Math.min(15, D * 0.08), 3.4 * q + 0.5, q); ddBolt(g, ox, oy, ox + (bx - ox) * 0.8, oy + (by - oy) * 0.8, o.sd + n + 31, Math.min(24, D * 0.14), 1.3, q * 0.8);
+      g.globalAlpha = q; g.drawImage(rkGlowSpr(DD_G), ox - 26, oy - 26, 52, 52); g.drawImage(rkGlowSpr(DD_W), ox - 9, oy - 9, 18, 18); g.restore();
+    } else if (o.k === 'ddarc') {   // chispazo que rodea al mob alcanzado
       g.save(); g.globalCompositeOperation = 'lighter'; const al = 1 - f;
       for (let k = 0; k < 2; k++) { const a0 = ddHash(o.sd + k) * TAU, a1 = a0 + 1.6; ddBolt(g, x + Math.cos(a0) * o.r, y + Math.sin(a0) * o.r, x + Math.cos(a1) * o.r, y + Math.sin(a1) * o.r, o.sd + k * 5, 4, 1.2, al); }
       g.restore();

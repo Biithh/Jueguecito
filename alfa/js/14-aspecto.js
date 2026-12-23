@@ -1463,7 +1463,7 @@ function drawWeapFx(fx, s, x, y, f) {
   if (fx === 'lvclaw') return lvClawSlash(s, x, y, f, R, fl);   // Lord Sonrisa (78-verity.js)
   if (fx === 'kaiju') {   // zarpazo enorme: tres surcos gruesos con brillo naranja
     ctx.globalAlpha = 1 - f;
-    for (let k = 0; k < 3; k++) { const r = R * (0.55 + k * 0.17); ctx.globalCompositeOperation = 'lighter'; arcPath(r, 11, 'rgba(96,165,250,.42)'); ctx.globalCompositeOperation = 'source-over'; arcPath(r, 4.5, k === 1 ? '#eff6ff' : '#93c5fd'); }
+    for (let k = 0; k < 3; k++) { const r = R * (0.55 + k * 0.17), f0 = fl > 0 ? a0 : cur, f1 = fl > 0 ? cur : a1; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(80,150,255,.55)'; efSurco(ctx, x, y, r, f0, f1, 24, 5230 + k); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = k === 1 ? '#f4f9ff' : '#b9dcff'; efSurco(ctx, x, y, r, f0, f1, 10, 5240 + k); }
     kjClawFx(s, x, y, f, R);
     return true;
   }

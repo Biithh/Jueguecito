@@ -87,7 +87,7 @@ AIB.dmdart = {
   draw(b, x, y, a) {
     const g = ctx; g.save(); g.translate(x, y); g.rotate(a);
     g.globalAlpha = 0.3; g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-40, 0); g.lineTo(-16, 0); g.stroke(); g.globalAlpha = 0.15; g.lineWidth = 5; g.stroke();   // estela de velocidad
-    g.globalAlpha = 1; dmDart(g, -16, 0, 1.4);
+    g.globalAlpha = 1; g.save(); g.globalAlpha = 0.28; g.translate(3, 6); g.fillStyle = '#000'; g.beginPath(); g.ellipse(2, 0, 21, 3, 0, 0, TAU); g.fill(); g.restore(); g.save(); g.lineCap = 'round'; g.strokeStyle = '#2a0f08'; g.lineWidth = 7; g.beginPath(); g.moveTo(-18, 0); g.lineTo(10, 0); g.stroke(); g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-18, 0); g.lineTo(-30, -9); g.lineTo(-12, -2); g.moveTo(-18, 0); g.lineTo(-30, 9); g.lineTo(-12, 2); g.stroke(); g.restore(); dmDart(g, -18, 0, 2.2);
     g.restore();
   },
   hit(b, e) {

@@ -24,10 +24,10 @@ function drawKfx(cx, cy, layer) {
     if (layer === 0 && o.k === 'scar') {   // surcos de las garras en el asfalto
       const x = o.x - cx, y = o.y - cy; g.lineCap = 'round';
       for (let k = 0; k < 3; k++) {
-        const r = o.R * (0.55 + k * 0.17), a0 = o.ang - o.arc * 0.42, a1 = o.ang + o.arc * 0.42;
-        g.globalAlpha = 0.75 * (1 - f); g.strokeStyle = '#0c0a09'; g.lineWidth = 7 - k * 1.5; g.beginPath(); g.arc(x + 1.5, y + 2, r, a0, a1); g.stroke();
-        g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#a8a29e'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
-        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * Math.max(0, 1 - f * 1.8); g.strokeStyle = `rgb(${o.rgb || KJ_BLUE})`; g.lineWidth = 2.4; g.stroke(); g.globalCompositeOperation = 'source-over';
+        const r = o.R * (0.55 + k * 0.17), q = o.arc * (0.4 - 0.05 * Math.abs(k - 1)), a0 = o.ang - q, a1 = o.ang + q, w = Math.min(17, o.R * 0.12) * (k === 1 ? 1.15 : 0.9), al = Math.min(1, (1 - f) * 1.7), sd = 5200 + k * 7;
+        g.globalAlpha = 0.5 * al; g.fillStyle = '#e9d3a8'; efSurco(g, x - 1.5, y - 2, r, a0, a1, w * 1.25, sd + 3);   // tierra levantada en el canto
+        g.globalAlpha = 0.85 * al; g.fillStyle = '#1a120c'; efSurco(g, x + 1, y + 1.5, r, a0, a1, w, sd);
+        if (f < 0.5) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f * 2); g.fillStyle = `rgb(${o.rgb || KJ_BLUE})`; efSurco(g, x, y, r, a0, a1, w * 0.45, sd + 1); g.globalCompositeOperation = 'source-over'; }
       }
     } else if (layer === 0 && o.k === 'melt') {   // suelo fundido por el rayo: brilla, se enfría y queda quemado
       const x1 = o.x1 - cx, y1 = o.y1 - cy, x2 = o.x2 - cx, y2 = o.y2 - cy; g.lineCap = 'round';
@@ -80,7 +80,7 @@ function drawNuke(o, cx, cy) {
 // ---------------------------------------------------------------- 1) ZARPAZO (lo llama drawWeapFx al dibujar el golpe)
 function kjClawFx(s, x, y, f, R) {
   if (s._kj) return; s._kj = true;
-  kfx({ k: 'scar', x: s.x, y: s.y, ang: s.ang, arc: s.arc, R, life: 1.3 });
+  kfx({ k: 'scar', x: s.x, y: s.y, ang: s.ang, arc: s.arc, R, life: 0.6 });
   const mx = s.x + Math.cos(s.ang) * R * 0.72, my = s.y + Math.sin(s.ang) * R * 0.72;
   rkGlow(mx, my, 70, 0.2, KJ_BLUE); for (let k = 0; k < 3; k++) { const a = s.ang + (k - 1) * s.arc * 0.3; rkSparks(s.x + Math.cos(a) * R * 0.8, s.y + Math.sin(a) * R * 0.8, 3, 260, KJ_ICE, a, 0.4); }
   let n = 0;
