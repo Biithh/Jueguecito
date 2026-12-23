@@ -2617,7 +2617,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
   - IA: DeepSeek, Siri, Alexa.
   - Rechazados (no añadir): Tralalero Tralala, Bombardiro Crocodilo, Ballerina Cappuccina, Brr Brr Patapim, Chill Guy, Mistral, Miércoles.
 
-## Beta · fichas de todos con un solo estilo (23-12-2026)
-- Redibujados los cuerpos de los 327 personajes imitando las fichas de ChatGPT: cara con mandíbula, hombros y antebrazos en planos, pecho con su ropa y emblema, puños sin dedos y tamaño propio de cada uno. Rehechos aparte: Gigante de Hierro, Knuckles, Señorita Cáliz, Sonic y Shadow, Zenyatta, Heavy, Megumi y los Godzilla.
-- Probado: 327 con ataque, habilidad, C y ulti sin errores; online (5 personajes), móvil, efectos en «bajo» y vestuario.
-- Pendiente de que el usuario dé el visto bueno. Por dibujar: tanda 9, cuatro de la 8 y las 11-16.
+## Beta · fichas (23-12-2026)
+- Los 327 personajes conservan el dibujo de ChatGPT con la cara al frente, sin barriga, puños sin dedos y su propio tamaño. El intento de redibujar los cuerpos se descartó (no le gustó al usuario).
+- Por dibujar: tanda 9, cuatro de la 8 (Jack Sparrow, Jason, Pennywise e Indiana Jones) y las 11-16.
+
+## Beta · mapas, cápsula, base y minijuegos (23-12-2026)
+- Hecho: 25 mapas de la alfa y mesa de mapas; cápsula de batalla; base nueva (isla de multiversos con grietas); 7 minijuegos; Monte Olimpo modelado en 3D con sus santuarios.
+- Probado: base de día, de noche, en móvil, con efectos en «bajo» y en línea; todas las estaciones y minijuegos alcanzables a pie; los 7 minijuegos en ordenador y móvil; Olimpo con oleadas y sus 20 santuarios alcanzables.
+- Falta: modelar Duat, Maravillas, Atlántida, Bifröst, Nautilus y Oz (siguen con el suelo dibujado a mano).
+- Sin probar: el sonido de los minijuegos de oído y el rendimiento en un ordenador real.

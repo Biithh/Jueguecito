@@ -155,8 +155,14 @@ def seta():   # praderas de cuadros, tuberías y bloques
     def bandera(): B(gloss()).add(tr(cbox(26, 26, 22, 2), 0, 0, 0), '#c08a5a'); B(metal(), True).add(tube([(0, 0, 20), (0, 0, 118)], 3, 10), '#8fdc6a'); B(gold(), True).add(tr(ball(7, 16), 0, 0, 122), '#ffd23a'); B(cloth()).add(tr(prism(Polygon([(0, 0), (-44, -17), (0, -34)]), 0, 2, .4), 0, 0, 0, tilt=('X', math.pi/2)), '#f5f7f2') if False else B(cloth()).add((np.array([(-2, 1, 112), (-2, 1, 76), (-46, 3, 94)]), [[0, 1, 2], [2, 1, 0]]), '#35b34a')
     inclina(bandera, 694, 700, 5, -.75, .95); sol(694, 700, 15)
     [bush(a, b, r_, 5, leafs=5, dens=.09, cols=('#2f7a3a', '#4fae46', '#8fd65a', '#c9f08a')) or sol(a, b, r_*.9) for a, b, r_ in ((816, 450, 16), (838, 456, 14), (470, 690, 15), (490, 694, 12), (566, 446, 13))]; [orientado(tubo_verde, 784, 676, 5, 0, .8), sol(784, 676, 25)]; DATA['tubo'].append([784, 676, .8]); DATA['moneda'] = [[683+i*30, 530] for i in range(5)]+[[470+i*30, 620] for i in range(3)]
+def al_borde(p, hf, d=5):   # el relieve de una losa llega justo a su contorno: los puntos que caen fuera se arriman al borde (si no, sale en escalones)
+    e = p.buffer(-4); shapely.prepare(e); L = e.boundary
+    def f(X, Y):
+        k = ~shapely.contains_xy(e, X, Y) & shapely.contains_xy(e.buffer(d), X, Y); q = shapely.get_coordinates(shapely.shortest_line(shapely.points(X[k], Y[k]), L))[1::2]; X[k], Y[k] = q[:, 0], q[:, 1]
+        return hf(X, Y)
+    return f, lambda X, Y: shapely.contains_xy(e.buffer(.4), X, Y)
 def bikini():   # fondo del mar: piña, cabeza de piedra y roca
-    p = losa('bikini', '#d9c088', mat('arena3', .95, noise=.14), borde='#5fe6ff'); terrain(1110, 370, 1750, 830, 3, lambda X, Y: 5+1.5*np.sin(X*.13+3*fnoise(X, Y, .01, 5, 2)+Y*.05)+2*fnoise(X, Y, .03, 6, 2), lambda X, Y, Z_: mix('#d8c07f', '#f3e6b4', .5)*(1+.05*(Z_-5)[..., None]), mat('arena3', .95, noise=.14), mask=lambda X, Y: shapely.contains_xy(p.buffer(-4), X, Y))
+    p = losa('bikini', '#d9c088', mat('arena3', .95, noise=.14), borde='#5fe6ff'); hb, mb = al_borde(p, lambda X, Y: 5+1.5*np.sin(X*.13+3*fnoise(X, Y, .01, 5, 2)+Y*.05)+2*fnoise(X, Y, .03, 6, 2)); terrain(1110, 370, 1750, 830, 3, hb, lambda X, Y, Z_: mix('#d8c07f', '#f3e6b4', .5)*(1+.05*(Z_-5)[..., None]), mat('arena3', .95, noise=.14), mask=mb)
     ro = LineString([(1150, 700), (1330, 650), (1480, 664), (1722, 650)]).buffer(24).intersection(p.buffer(-3)); slab(ro, 6, 8.6, '#6f7f8f', mat('asfalto', .9, noise=.2, nscale=8, bump=.5, bscale=60), b=.6); [slab(LineString([(a, b), (a+24, b+c)]).buffer(1.6), 8, 9.4, '#f4f1d8', gloss(), b=.2) for a, b, c in ((1370, 652, 1), (1430, 658, 2), (1490, 663, -1), (1550, 660, -2), (1610, 656, -2))]
     inclina(casa_pina, 1575, 584, 5, -.72, .98); sol(1575, 566, 48); sol(1575, 530, 44); inclina(moai, 1452, 588, 5, -.85, .92); sol(1452, 578, 34); sol(1452, 548, 32); orientado(roca_estrella, 1352, 506, 5, .2, 1.05, r=36)
     [grupo(lambda c=c, n=n, r_=r_: coral(c, n, r_), a, b, 5) or sol(a, b, r_*.6) for a, b, c, n, r_ in ((1656, 474, '#ff6f8f', 7, 24), (1668, 596, '#b46bff', 6, 20), (1236, 470, '#ff9a4a', 6, 20), (1300, 462, '#ff6f8f', 5, 15), (1510, 458, '#5fd0a8', 6, 16), (1640, 700, '#ff9a4a', 5, 16))]
@@ -170,7 +176,7 @@ def rosquilla_():   # barrio de dibujos: rosquilla gigante, coche rosa, sofá y 
 def desierto():   # dos soles, un foso con dientes y un deslizador
     fx, fy = 1575, 1180; p = losa('desierto', '#c99a5a', mat('arena4', .95, noise=.14), borde='#ffb04a', foso=circle(1575, 1180, 88, 40)); slab(circle(fx, fy, 92, 40), -96, -72, '#3a1512', mat('carne', .4, coat=.6), b=2)
     def hf(X, Y): d = np.hypot(X-fx, (Y-fy)*1.08); return 5+2*np.sin((X*.8+Y*.45)*.1+3*fnoise(X, Y, .008, 5, 2))+2*fnoise(X, Y, .02, 6, 2)+9*np.exp(-((d-86)/14)**2)-62*np.clip(1-d/78, 0, 1)**.8
-    terrain(1110, 890, 1750, 1330, 3, hf, lambda X, Y, Z_: mix('#cf9f5e', '#f0cd92', .5)*np.clip(1+.03*(Z_-6), .35, 1.15)[..., None], mat('arena4', .95, noise=.14), mask=lambda X, Y: shapely.contains_xy(p.buffer(-4), X, Y) & (np.hypot(X-fx, (Y-fy)*1.08) > 26))
+    hb, mb = al_borde(p, hf); terrain(1110, 890, 1750, 1330, 3, hb, lambda X, Y, Z_: mix('#cf9f5e', '#f0cd92', .5)*np.clip(1+.03*(Z_-6), .35, 1.15)[..., None], mat('arena4', .95, noise=.14), mask=lambda X, Y: mb(X, Y) & (np.hypot(X-fx, (Y-fy)*1.08) > 26))
     for r, n, z, l in ((62, 20, -14, 20), (46, 16, -28, 17), (33, 12, -40, 14)):
         for i in range(n): a = i*TAU/n+r; B(mat('hueso', .5), True).add(tube(cur([(fx+math.cos(a)*r, fy+math.sin(a)*r*.93, z+7), (fx+math.cos(a)*(r-l*.5), fy+math.sin(a)*(r-l*.5)*.93, z+13), (fx+math.cos(a)*(r-l), fy+math.sin(a)*(r-l)*.93, z+8)]), 3, 7, .5), '#f3ead2')
     slab(circle(fx, fy, 36, 40), -70, -52, '#5a1f1c', mat('carne', .4, coat=.6), b=5); cil(18, 4, fx, fy, -52, '#170607'); sol(fx, fy, 70)
