@@ -86,10 +86,9 @@ Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` 
 
 ## Alfa · Mapas y base en 3D (22-12-2026, pedido por AdrianJM)
 Base y mapas modelados en Blender y fotografiados desde arriba (`alfa/arte/`, `alfa/img/arte/`, `js/145` a `149`; ver `CLAUDE.md`). Un agente evaluador los puntúa y se corrigen hasta que pasan.
-- **Con foto definitiva (23-12-2026)**: base, Tierra de Ooo, Sanctum, camping, ciudad, bosque, nieve, desierto, pueblo de Halloween (con tren fantasma), cueva de cristal, pantano, Reino Champiñón, escuela de magia, isla jurásica, Shibuya, El Claro, Coliseo y las épocas de la Agencia.
-- **Últimas notas del evaluador (ronda 17, 23-12-2026)**: portada 9,5; base 9,4 en ordenador y 9,2 en móvil; interfaz 9,3 y 8,8; camping y Reino Champiñón 9,4; Halloween y Jurásico 9,3; estación espacial, pantano y tren 9,2; barco 8,7; escenarios del Reino Helado entre 9,0 y 9,2 y sus jefes 7,4; jefes normales 8,8; efectos 9,2.
-- **Corregido después de esa ronda (sin nueva nota todavía)**: velas del Barco que tapaban enemigos, avisos rojos y prisiones de color de los jefes del Reino Helado, rótulo de cada reino, cámara y paneles de móvil, jefe precargado, cartel de fase, camino del Tren, jardín nuevo de la estación, rótulo de la plaza del Jurásico, cuello del gigante de la laguna, impactos de tinta, Miku y sus hologramas, ficha del vestuario.
-- **En camino**: foto con la luz nueva de cubos, desierto, nieve y Sanctum; suelos nuevos del Glaciar (nieve con relieve y huellas) y de Dulce. Namek y Ciudad ya la tienen.
+- **Con foto definitiva y luz nueva (23-12-2026)**: base y todos los mapas en 3D.
+- **Últimas notas del evaluador (ronda 18, 23-12-2026)**: portada 9,5; base 9,5 en ordenador y 9,2 en móvil; interfaz 9,3 y 9,2; vitrina, bestiario y avisos 9,2; Ciudad 9,5; Estación, Tren y Jurásico 9,4; Barco 9,3; Cubos 9,1; Nave 8,8; reinos del Reino Helado entre 9,2 y 9,3 (9,0 en móvil) y sus jefes 8,6; jefes normales 9,2; efectos 9,4.
+- **Corregido después de esa ronda (sin nueva nota todavía)**: grúa y árbol de la Nave, coches, nubes y copas que tapaban enemigos; bloques del Mundo de cubos en su suelo; huellas en nieve y arena; avisos de los jefes del reino, cresta en el fin del mundo y textos enteros de la tienda; aliento del Dragón, Gran Gusano bajo tierra, cartel de jefe que sube y bestiario modelado; Jotaro en color al parar el tiempo; pintura del Inkling; entrada a la base por el centro de la rosa de los vientos; flecha de «hay más» en el vestuario.
 - **Interfaz y habilidades (23-12-2026)**: marcador rehecho, básicos con peso, ultis con cuerpo de color, dominios que se tragan el mundo poco a poco.
 - **Rendimiento**: iluminar a cada personaje cuesta la mitad o menos (base: de 82 a 52 ms por fotograma sin tarjeta gráfica, con la máquina ocupada).
 - **Combate al mismo nivel (en curso)**: 22 enemigos y 10 jefes modelados en 3D; los 138 personajes iluminados como figuras; explosiones, plasma, humo, llamas, hielo, puños y objetos de habilidad en volumen; ultis sin garabatos. Habilidades de los 138 vistas una a una; aros lisos sustituidos por ondas de energía, grietas y cascotes con volumen, círculos mágicos encendidos y enemigo congelado en un bloque de hielo tallado. Falta repasar algunas ultis sueltas.
@@ -2505,7 +2504,7 @@ actuales sacadas del juego; debajo, dibujos animados, pixel art 16 bits, tinta y
 - Un commit por apartado.
 
 ## Propuestas de equilibrio (no aplicadas)
-_(ninguna todavía)_
+- **Reino Helado (alfa)**: 1 s sin poder volver a ser atrapado después de «¡Libre!»; ahora el jefe puede encerrarte otra vez al momento.
 
 ## Propuesta: modo incremental «Derretir el Reino Helado» (12-12-2026, solo maqueta)
 - Género «tarea absurda gigante» (limpiar la luna, secar el mar con una pajita…): un glaciar cubre el mapa y se empieza con una cerilla (0,001 gotas por clic).
