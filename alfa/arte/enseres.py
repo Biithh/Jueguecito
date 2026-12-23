@@ -386,6 +386,22 @@ def espadin(f):   # espada de motosierra hacia +x (0…300): guía de acero con 
 def eslabones():   # tramo de cadena hacia +x que se repite cada 80: eslabón plano y eslabón de canto
     for k in range(-1, 5):
         x = k*80; slab(rrect(x-27, -15, x+27, 15, 15).difference(rrect(x-17.5, -6, x+17.5, 6, 6)), 9, 17, '#9aa3b1', acero(), 3.2); T([(x+20, 0, 13), (x+27, 0, 22), (x+53, 0, 22), (x+60, 0, 13)], 5, '#c2cad6', acero(), n=14)
+def monticulo(f):   # tierra removida que avanza hacia +x: lomo de terrones cuarteado, garras que asoman y migas que ruedan (f, fase del empuje; None = agujero con su corona)
+    so = mat('tierrat', .97, noise=.3, nscale=4, bump=.9, bscale=26, ao=.8); C = ['#7a4e2c', '#8c5c34', '#69421f', '#9a6a3e', '#5a3820']; seed(41)
+    if f is None:
+        B(cloth(), True).add(cyl(25, 1.4, 40, .2), '#0a0502'); B(so, True).add(lathe([(17, 1.2), (21, 2), (26, 9), (32, 15), (37, 11), (41, 2)], 60), '#3c2412')
+        for i in range(150): a = RNG.uniform(0, TAU); r = RNG.triangular(24, 54, 34); s = RNG.uniform(3.4, 8.5)*(1-abs(r-33)/34); B(so, True).add(tr(rock(max(1.8, s), .75), math.cos(a)*r, math.sin(a)*r, max(1, 14-abs(r-32)*.9)), jit(pick(C), .06))
+        for i in range(34): a = RNG.uniform(0, TAU); r = RNG.uniform(46, 62); B(so, True).add(tr(rock(RNG.uniform(1.2, 3), .8), math.cos(a)*r, math.sin(a)*r, 1), pick(C))
+        return
+    B(so, True).add(tr((ball(1, 40)[0]*np.array([41, 33, 25]), ball(1, 40)[1]), -2, 0, 0), '#5a3820')
+    for i in range(150):
+        u = RNG.uniform(-1, 1); w = RNG.uniform(-1, 1); p = RNG.uniform(0, 1)
+        if u*u+w*w > 1: continue
+        h = 25*math.sqrt(max(0, 1-u*u-w*w)); k = math.sin((f+p)*TAU); s = RNG.uniform(5, 10.5)*(1.12-.4*(u*u+w*w)); B(so, True).add(tr(rock(s, .72), -2+u*40+k*1.6, w*32, h*.94+k*2.2-2), jit(pick(C), .07))
+    for i in range(20): q = (RNG.random()+f) % 1; s = RNG.choice([-1, 1]); a = s*RNG.uniform(.5, 2.7); B(so, True).add(tr(rock(RNG.uniform(1.6, 3.8), .8), math.cos(a)*(38+q*18), math.sin(a)*(30+q*17), 2+6*math.sin(math.pi*q)), pick(C))
+    for s in (-1, 1):   # garras rosadas apartando la tierra
+        k = 5*math.sin((f+(0 if s > 0 else .5))*TAU); E(36+k, s*17, 9, 9, 7, 6, '#e8a0a8', gloss()); [T([(42+k, s*17+q*4.4, 10), (49+k, s*17+q*5.6, 9), (54+k, s*17+q*6, 4)], 1.9, '#f4ead4', gloss()) for q in (-1, 0, 1)]
+    E(40, 0, 13, 6.5, 6, 5.5, '#3a2618', cloth()); E(46, 0, 14, 3.6, 3.4, 3.2, '#ff8fa4', gloss())
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -398,6 +414,7 @@ if __name__ == '__main__':
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
+    elif hoja == 'topo': [grupo(lambda f=f: monticulo(f), 64+i*128, 64) for i, f in enumerate((0, .33, .66, None))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-topo.webp
     elif hoja == 'cine': pelicula(); shoot(sys.argv[1], 0, 0, 512, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cine.webp
     elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp

@@ -1238,6 +1238,11 @@ function drawPlayer(cx, cy) {
   }
   if (P.spin > 0 && SPIN_EL[c.id]) { drawSpinjitzu(P, c, x, y); return; }   // Spinjitzu: tornado del elemento (56-ninjago.js)
   if (P.flight) { ivFlightDraw(P, P.x - x, P.y - y); return; }   // Titán en el aire: sombra y mira donde caerá (95-invencible.js)
+  if (P.burrow && artGet('fx-topo')) {   // Topo bajo tierra: lomo de terrones que avanza, con las garras apartando la tierra
+    const v = P.moving ? 11 : 2.4; topoPieza(ctx, Math.floor(game.t * v) % 3, x, y + Math.sin(game.t * v * 2) * 0.8, P._topoA = (P._topoA ?? a) + Math.atan2(Math.sin(a - (P._topoA ?? a)), Math.cos(a - (P._topoA ?? a))) * 0.25, 78 + Math.sin(game.t * v * 2) * 1.6, 1);
+    if (P.moving && state === 'playing' && !(P._topoT > game.t)) { P._topoT = game.t + 0.07; const q = a + Math.PI + rand(-0.9, 0.9); rfx({ k: 'chunk', x: P.x + Math.cos(q) * 20, y: P.y + Math.sin(q) * 16, z: 6, vz: rand(90, 190), g: 700, vx: Math.cos(q) * rand(40, 110), vy: Math.sin(q) * rand(40, 110), drag: 0.4, life: rand(0.5, 0.8), col: Math.random() < 0.5 ? '#7a4e2c' : '#5a3820', rot: Math.random() * TAU, vr: rand(-9, 9), w: rand(3, 6), h: rand(2, 5) }); if (Math.random() < 0.4) kjDust(P.x - Math.cos(a) * 26, P.y - Math.sin(a) * 26, 15, 0.6); }
+    return;
+  }
   if (P.burrow) {   // Topo bajo tierra: un montículo de tierra que se mueve
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, 24, 12, 0, 0, TAU); ctx.fill();
@@ -3228,9 +3233,11 @@ function drawCrosshair() {
   }
   if (P.c.kind === 'strum') {
     const bl = beatLen(), ph = (game.t % bl) / bl;
-    ctx.strokeStyle = game.beatFlash > 0 ? '#facc15' : 'rgba(244,114,182,.9)'; ctx.lineWidth = game.beatFlash > 0 ? 4 : 2;
-    efCirc(ctx, x, y, 14 + 34 * (1 - ph));
-    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; efCirc(ctx, x, y, 14);
+    const R = 14 + 34 * (1 - ph), gol = game.beatFlash > 0;   // cuatro púas que se cierran al compás sobre la mira; en el golpe se encienden en oro
+    ctx.save(); ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; efZarpa(ctx, x, y, gol ? 19 : R, a - 0.42, a + 0.42, gol ? 3.4 : 1.5 + ph * 1.3, gol ? '#ffd84a' : '#f472b6', gol ? 1 : 0.35 + ph * 0.6); }
+    if (gol) { const im = cdSoft('255,216,90'); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, game.beatFlash * 6) * 0.6; ctx.drawImage(im, x - 40, y - 40, 80, 80); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; efCirc(ctx, x, y, 14); ctx.restore();
   }
 }
 

@@ -1409,6 +1409,8 @@ function moleAttack() {
 function moleHole(big) {
   if (decals.length > 220) decals.shift();
   decals.push({ x: P.x, y: P.y, r: big ? 34 : 24, color: '#1c1208', t: 0, rot: Math.random() * TAU });
+  for (let k = 0; k < (big ? 26 : 18); k++) { const a = Math.random() * TAU; rkChunk(P.x + Math.cos(a) * 14, P.y + Math.sin(a) * 14, a, rand(60, big ? 260 : 170), ['#7a4e2c', '#8c5c34', '#5a3820'][k % 3]); }
+  for (let k = 0; k < 6; k++) kjDust(P.x + Math.cos(k * 1.05) * 22, P.y + Math.sin(k * 1.05) * 22, big ? 40 : 28, 0.8, Math.cos(k * 1.05) * 60, Math.sin(k * 1.05) * 60);
   for (let k = 0; k < (big ? 26 : 14); k++) { const a = Math.random() * TAU, sp = rand(100, big ? 360 : 220); particles.push({ x: P.x, y: P.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.35, 0.7), color: ['#78350f', '#a16207', '#57534e'][k % 3], size: rand(4, 9) }); }
 }
 function moleDig() {

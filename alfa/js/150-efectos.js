@@ -59,6 +59,7 @@ function efChispas(g, cx, cy) {   // chispas: trazos que siguen su velocidad, co
 }
 const EF_OSC = /^#(1c1917|1f2937|1e293b|292524|1c1208)$/;
 function efMancha(g, d, x, y) {
+  if (d.color === '#1c1208' && topoPieza(g, 3, x, y, d.rot, d.r * 3.1 * Math.min(1, 0.4 + d.t * 6), Math.min(1, (30 - d.t) / 5))) return true;   // agujero del topo
   if (EF_OSC.test(d.color) && d.r >= 30 && artGet('fx-grieta')) { efGrieta(g, x, y, d.r * 1.25, 0.9 * clamp(1 - (d.t - 7) / 6, 0, 1), d.rot + d.x, Math.min(1, d.t * 5 + 0.2)); return; }   // golpe grande de color carbón: suelo reventado, no una mancha
    // salpicadura brillante del enemigo caído, que se abre de golpe y se va secando
   const W = efHoja('fx-mancha', d.color, 384, 384); if (!W) return false; const k = Math.abs(Math.round(d.x * 7 + d.y * 3)) % 4, a = Math.min(1, d.t * 7), s = d.r * 2.1 * (0.55 + 0.45 * a * (2 - a)); g.save(); g.globalAlpha = 0.62 * (1 - d.t / 30); g.translate(x, y); g.rotate(d.rot); g.drawImage(W, (k % 2) * 192, (k >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); g.restore(); return true;
@@ -149,7 +150,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces', 'boca', 'impacto', 'sierra', 'cine']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces', 'boca', 'impacto', 'sierra', 'cine', 'topo']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -495,6 +496,10 @@ function efImpacto(g, x, y, a, col, u, R, sd, crit) {   // golpe recibido (arte/
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = crit ? 0.95 : 0.7; g.drawImage(im, j * n, (v * 2 + 1) * n, n, n, -W * 0.44, -W / 2, W, W); g.restore(); return true;
 }
 
+function topoPieza(g, i, x, y, a, w, al) {   // tierra del topo (arte/enseres.py topo): 0-2 lomo de terrones que avanza hacia a, 3 agujero
+  const im = artGet('fx-topo'); if (!im) return false; const c = (im.naturalWidth || im.width) / 4;
+  g.save(); g.globalAlpha = al; g.translate(x, y); if (i < 3) { g.fillStyle = 'rgba(20,12,4,.34)'; g.beginPath(); g.ellipse(5, 8, w * 0.36, w * 0.28, a, 0, TAU); g.fill(); } g.rotate(a); g.drawImage(im, i * c, 0, c, c, -w / 2, -w / 2, w, w); g.restore(); return true;
+}
 function efBocanada(g, x, y, r, u, col, al, sd) {   // voluta de humo o polvo con volumen: nace apretada, se hincha girando y se deshace (col: color de la voluta, o null para el polvo del suelo de cada mapa)
   if (al <= 0.01 || r < 0.5) return; if (!col) { const T = EF_TIERRA[game.mode === 'base' ? 'base' : curBiome]; col = T ? T[0] : '#b9b2a6'; } const ch = r < 44, c = ch ? efHumoSuave(col) : efHoja('fx-humo', col, 512, 256), q = ch ? 48 : 128; if (!c) { g.globalAlpha = al * 0.6; g.drawImage(kjDustSpr(), x - r, y - r, r * 2, r * 2); return; }
   const j = clamp(Math.floor(u * 6.5) + 1, 0, 6), a = sd * 2.4 + u * (sd % 2 < 1 ? 0.7 : -0.7), W = r * 2.5, ca = Math.cos(a), sa = Math.sin(a), op = g.globalCompositeOperation; g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al);
