@@ -114,7 +114,7 @@ const NV = (() => {
   // proyectiles: estilo de dibujo en AIB ('nv' + forma) y efecto al tocar
   function shot(a, o) {
     o = o || {};
-    const sp = o.sp || 760, x = P.x + Math.cos(a) * 18, y = P.y + Math.sin(a) * 18;
+    const sp = o.sp || 760, x = (o.x ?? P.x) + Math.cos(a) * 18, y = (o.y ?? P.y) + Math.sin(a) * 18;
     return bulletOut(x, y, a, sp, (o.d || P.c.dmg) * P.wDmg, {
       kv: KitVistas.clave() || (P.c.id==='jett'?'jett3':P.c.id==='yorha'?'yorha4':P.c.id==='ratchet'?'ratchet1':P.c.id==='tails'?'tails1':['po','neo','bill','mothra'].includes(P.c.id)?P.c.id+'0':''), kvAzul:P.c.id==='papyrus'?+(!P.ppB||o.c==='#3b82f6'):undefined, style: 'nv' + (o.f || 'orb'), color: o.c || col(), c2: o.c2 || '#ffffff', r: o.r || 6, life: o.life || 0.9,
       hitsLeft: (o.pierce || 1) + (P.pierce || 0), knock: o.kb === undefined ? 5 : o.kb, rot: a,

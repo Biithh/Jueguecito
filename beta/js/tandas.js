@@ -63,5 +63,11 @@ const TA = (() => {
     for (let j = 0; j < 4; j++) { const m = [1.16, 1, .68, .36][j]; g.globalAlpha = k; g.fillStyle = cols[j]; g.beginPath(); g.ellipse(0, R * .12, R * .6 * m * k, R * .4 * m * k, 0, 0, Math.PI * 2); for (let i = 0; i < n; i++) { const a = i * 2.4 + S, d = R * .58 * Math.sqrt(Nuevas.sd(S + i * 3)), w = .72 + .28 * Math.sin(t * 12 + i * 2.3), r = R * (.24 + .13 * Nuevas.sd(S + i)) * k * m; Materias.lengua(g, Math.cos(a) * d, Math.sin(a) * d * .8 + 3, r, -Math.PI / 2 + .34 * Math.sin(t * 6 + i * 2), r * (1.7 + 1.3 * w)); } g.fill(); }
     g.globalAlpha = 1;
   }
-  return { fogata, N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
+  // zanja recta en el suelo hacia +X: bordes rotos, fondo oscuro y luz dentro. k: 0-1 lo abierta que está
+  function zanja(L, w, S, k, c, luzc) {
+    const n = max(6, floor(L / 42)), P1 = [], P2 = [], sdd = Nuevas.sd; for (let i = 0; i <= n; i++) { const u = i / n, h = w * k * (sin(PI * min(1, .12 + u * .95)) * .7 + .3 * sdd(S + i)), x = L * u + (sdd(S + i * 7) - .5) * 14; P1.push([x, -h]); P2.unshift([x + 8 * (sdd(S + i * 5) - .5), h * (.7 + .6 * sdd(S + i * 3))]); }
+    rueda(P1.concat(P2), '#0a0710', '#2c2430', 3); const m = q => P1.concat(P2).map(([x, y]) => [x, y * q]); if (c) { rueda(m(.62), c[0]); rueda(m(.36), c[1]); rueda(m(.14), c[2]); if (luzc) for (let i = 1; i < 5; i++) Nuevas.luz(L * i / 5, 0, w * 3.4, luzc, .5 * k); }
+    for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, x = L * (i + .5) / n, a = s * (.7 + .8 * sdd(S + i * 9)), l = w * (1 + 1.6 * sdd(S + i * 11)) * k; Nuevas.trazo([x, s * w * .5 * k, x + Math.cos(a) * l, s * w * .5 * k + Math.sin(a) * l], 2.2, '#140f18', .8); }
+  }
+  return { fogata, zanja, N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
 })();
