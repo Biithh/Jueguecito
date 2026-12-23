@@ -308,7 +308,7 @@ function drawLobbyHud() {
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
   const now = performance.now(); if (now - lobbyHud.v > 1500) lobbyHud.t0 = now; lobbyHud.v = now;   // al llegar se lee entero; a los pocos segundos se recoge en una píldora para no tapar la plaza. En el tutorial no sale: ese cartel ya dice qué hacer
   if (!tuto) {
-    const k = 1 - clamp((now - lobbyHud.t0 - 7000) / 450, 0, 1), e = k * k * (3 - 2 * k), nom = state === 'netguest' ? 'Base de tu amigo' : 'Tu base'; ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; const w0 = ctx.measureText(nom).width + 36, w = w0 + (420 - w0) * e;
+    const k = 1 - clamp((now - lobbyHud.t0 - 3200) / 450, 0, 1), e = k * k * (3 - 2 * k), nom = state === 'netguest' ? 'Base de tu amigo' : 'Tu base'; ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; const w0 = ctx.measureText(nom).width + 36, w = w0 + (420 - w0) * e;
     panel(VW / 2 - w / 2, 18, w, 28 + 22 * e); ctx.fillStyle = '#fff'; ctx.font = `bold ${15 + 5 * e}px Segoe UI, sans-serif`; ctx.fillText(nom, VW / 2, 37.5 + 4.5 * e);
     if (e > 0.6) { ctx.save(); ctx.globalAlpha *= (e - 0.6) / 0.4; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60); ctx.restore(); }
   }
