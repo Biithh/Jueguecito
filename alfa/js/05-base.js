@@ -206,8 +206,8 @@ const GUIDE = [['start', 'Batalla', 2], ['chars', 'Personajes', 1], ['maps', 'Ma
 const EDGE_CH = []; let EDGE_T = -1;
 const LB_PLACAS = [];   // placas de estación pintadas en este fotograma: [x, y, ancho, alto]
 function edgeChip(wx, wy, label, col, big, ico = -1) {
-  const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 105 : 76; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
-  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
+  const x = wx - cam.x, y = wy - cam.y, m = 70, sube = tuto || state === 'netguest' ? 0 : lobbyHud.k || 0, top = tuto ? 105 : 76 - 38 * sube; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
+  const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - (a < 0 ? 100 - 62 * sube : 100)) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20 + (ico < 0 ? 0 : 19), h = big ? 30 : 24; ctx.textAlign = 'center';
   if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; }   // si dos señales caen en el mismo sitio, se ponen en fila
   if (!big && LB_PLACAS.some(o => Math.abs(o[0] - px) < (o[2] + w) / 2 + 6 && Math.abs(o[1] - py) < (o[3] + h) / 2 + 6)) return true;   // no se monta sobre la placa de una estación
@@ -310,14 +310,15 @@ function drawInspectHud() {
   ctx.fillText(`Sin enemigos y a toda velocidad · Tab: siguiente mapa (Mayús+Tab: anterior) · Esc: volver a la base · (${Math.round(P.x)}, ${Math.round(P.y)})`, VW / 2, 60);
   ctx.textAlign = 'left';
 }
-const lobbyHud = { v: -9e9, t0: 0 };
+const lobbyHud = { v: -9e9, t0: 0, k: 0 };   // k: 1 cuando el cartel de arriba ya se ha ido
 function drawLobbyHud() {
   if (cdCineOn()) return;   // mientras la luz va al portal, sin carteles
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
   const now = performance.now(); if (now - lobbyHud.v > 1500) lobbyHud.t0 = now; lobbyHud.v = now;   // al llegar se lee entero; a los pocos segundos se recoge en una píldora para no tapar la plaza. En el tutorial no sale: ese cartel ya dice qué hacer
   if (!tuto) {
-    const k = 1 - clamp((now - lobbyHud.t0 - 3200) / 450, 0, 1), e = k * k * (3 - 2 * k), nom = state === 'netguest' ? 'Base de tu amigo' : 'Tu base'; ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; const w0 = ctx.measureText(nom).width + 36, w = w0 + (420 - w0) * e;
-    panel(VW / 2 - w / 2, 18, w, 28 + 22 * e); ctx.fillStyle = '#fff'; ctx.font = `bold ${15 + 5 * e}px Segoe UI, sans-serif`; ctx.fillText(nom, VW / 2, 37.5 + 4.5 * e);
+    const k = 1 - clamp((now - lobbyHud.t0 - 3200) / 450, 0, 1), e = k * k * (3 - 2 * k), nom = state === 'netguest' ? 'Base de tu amigo' : 'Tu base'; ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; const w0 = ctx.measureText(nom).width + 36, w = w0 + (420 - w0) * e, va = state === 'netguest' ? 1 : clamp((lobbyHud.t0 + 5200 - now) / 500, 0, 1); lobbyHud.k = 1 - va;   // en la tuya, la píldora también se va: las señales suben a su sitio y el rótulo de la plaza queda libre
+    if (va > 0) { ctx.save(); ctx.globalAlpha *= va;
+    panel(VW / 2 - w / 2, 18, w, 28 + 22 * e); ctx.fillStyle = '#fff'; ctx.font = `bold ${15 + 5 * e}px Segoe UI, sans-serif`; ctx.fillText(nom, VW / 2, 37.5 + 4.5 * e); ctx.restore(); }
     if (e > 0.6) { ctx.save(); ctx.globalAlpha *= (e - 0.6) / 0.4; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60); ctx.restore(); }
   }
   drawLobbyGuide();
