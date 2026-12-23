@@ -2845,9 +2845,26 @@ function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRec
 function bar(x, y, w, h, f, color, bg) {
   ctx.fillStyle = bg || 'rgba(0,0,0,.65)'; rrect(x, y, w, h, h / 2); ctx.fill();
   const fw = Math.max(0, (w - 4) * clamp(f, 0, 1));
-  if (fw > 1) { ctx.fillStyle = color; rrect(x + 2, y + 2, fw, h - 4, (h - 4) / 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.22)'; rrect(x + 3, y + 2.5, Math.max(0, fw - 2), (h - 4) * 0.4, (h - 4) / 4); ctx.fill(); }
+  if (fw > 1) {   // relleno con volumen: luz por arriba, sombra por abajo, brillo fino y la punta encendida
+    ctx.fillStyle = color; rrect(x + 2, y + 2, fw, h - 4, (h - 4) / 2); ctx.fill(); ctx.fillStyle = hudVert(y, h, 'b'); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.34)'; rrect(x + 5, y + 3.2, Math.max(0, fw - 6), Math.max(1, (h - 4) * 0.2), (h - 4) / 4); ctx.fill();
+    if (fw > h && f < 0.995) { ctx.fillStyle = 'rgba(255,255,255,.5)'; rrect(x + fw - 1.5, y + 4.5, 2, h - 9, 1); ctx.fill(); }
+  }
 }
-function panel(x, y, w, h) { ctx.fillStyle = 'rgba(12,16,22,.74)'; rrect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+const HUD_GR = new Map();
+function hudVert(y, h, k) {   // degradado vertical guardado por altura y sitio: 'b' barra, 'p' cristal de panel, 'f' filo de panel
+  const id = k + Math.round(y * 2) + '_' + h; let g = HUD_GR.get(id); if (g) return g; if (HUD_GR.size > 160) HUD_GR.clear(); g = ctx.createLinearGradient(0, y, 0, y + h);
+  for (const [q, c] of k === 'b' ? [[0, 'rgba(255,255,255,.26)'], [0.45, 'rgba(255,255,255,0)'], [0.55, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.4)']] : k === 'p' ? [[0, 'rgba(30,38,52,.84)'], [0.5, 'rgba(15,20,29,.8)'], [1, 'rgba(8,11,17,.86)']] : [[0, 'rgba(214,228,255,.34)'], [0.35, 'rgba(214,228,255,.1)'], [1, 'rgba(214,228,255,.05)']]) g.addColorStop(q, c);
+  HUD_GR.set(id, g); return g;
+}
+function panel(x, y, w, h) {   // cristal oscuro con sombra debajo y el filo de arriba iluminado
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; rrect(x - 1, y + 2, w + 2, h + 1.5, 12); ctx.fill();
+  ctx.fillStyle = hudVert(y, h, 'p'); rrect(x, y, w, h, 11); ctx.fill(); ctx.strokeStyle = hudVert(y, h, 'f'); ctx.lineWidth = 1.2; rrect(x + 0.6, y + 0.6, w - 1.2, h - 1.2, 10.5); ctx.stroke();
+}
+function hudTecla(x, y, s, tx, on) {   // tecla de teclado con relieve
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; rrect(x, y + 2, s, s, 5); ctx.fill(); ctx.fillStyle = on ? '#fff6d6' : '#cfd7e3'; rrect(x, y, s, s - 1, 5); ctx.fill(); ctx.fillStyle = on ? '#ffffff' : '#eef2f8'; rrect(x + 2, y + 1.2, s - 4, s - 5.5, 4); ctx.fill();
+  ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#1b2230'; ctx.fillText(tx, x + s / 2, y + s / 2 + 3);
+}
 
 let hudCine = false;
 function drawHud() {
@@ -2862,9 +2879,13 @@ function drawHud() {
   if (!dhm) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
   panel(hx - 6, hy - 6, 252, 66);
-  bar(hx, hy, 240, 22, P.hp / P.maxHp, P.hp / P.maxHp < 0.3 ? '#ef4444' : '#22c55e');
+  const hf = clamp(P.hp / P.maxHp, 0, 1), hb = hf < 0.3 ? '#ef4444' : hf < 0.55 ? '#eab308' : '#22c55e'; if (!(P._hpR >= hf)) P._hpR = hf; else P._hpR = Math.max(hf, P._hpR - (P._hpR - hf) * 0.045 - 0.0006);
+  bar(hx, hy, 240, 22, P._hpR, P._hpR > hf + 0.004 ? '#ffe3b0' : hb); if (P._hpR > hf + 0.004) bar(hx, hy, 240, 22, hf, hb, 'rgba(0,0,0,0)');   // lo perdido se queda un instante en claro
+  if (P.maxHp < 5000) { ctx.fillStyle = 'rgba(0,0,0,.28)'; const st = P.maxHp > 1200 ? 250 : P.maxHp > 500 ? 100 : 25; for (let v = st; v < P.maxHp; v += st) ctx.fillRect(hx + 2 + 236 * v / P.maxHp, hy + 4, 1.2, v % (st * 4) ? 7 : 14); }
+  if (hf < 0.3) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(game.t * 7); ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 2; rrect(hx - 1, hy - 1, 242, 24, 12); ctx.stroke(); ctx.globalAlpha = 1; }
   if (P.extraHp > 0) { ctx.fillStyle = 'rgba(163,230,53,.85)'; ctx.fillRect(hx + 2, hy + 2, 236 * Math.min(1, P.extraHp / P.maxHp), 6); }   // salud adicional (barra amarillo-verde encima)
   ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.strokeText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), hx + 120, hy + 16);
   ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), hx + 120, hy + 16);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
   ctx.fillText(`Nivel ${P.level}`, hx, hy + 44);
@@ -3082,8 +3103,8 @@ function hudBase() {
 }
 function drawWeaponBox() {
   const c = P.c, ax = VW - 20, ay = VH - 22;
-  panel(VW - 250, VH - 92, 236, 80);
-  ctx.textAlign = 'left'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
+  panel(VW - 250, VH - 99, 236, 87);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#a3adba'; ctx.font = '12px Segoe UI, sans-serif';
   const line2 = (big, small, col) => {
     ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = col || c.color; ctx.fillText(big, VW - 238, ay - 30);
     ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; ctx.fillText(small, VW - 238, ay - 8);
@@ -3096,9 +3117,9 @@ function drawWeaponBox() {
     ctx.textAlign = 'right';
     ctx.font = 'bold 34px Segoe UI, sans-serif';
     ctx.fillStyle = P.reloading ? '#8e98a6' : P.ammo <= Math.ceil(ms * 0.2) ? '#f87171' : '#fff';
-    ctx.fillText(P.reloading ? '--' : String(P.ammo), ax - 62, ay - 30);
-    ctx.font = 'bold 18px Segoe UI, sans-serif'; ctx.fillStyle = '#8e98a6';
-    ctx.fillText(`/ ${ms}`, ax, ay - 30);
+    const colN = ctx.fillStyle; ctx.font = 'bold 18px Segoe UI, sans-serif'; ctx.fillStyle = '#a3adba'; const wm = ctx.measureText(`/ ${ms}`).width;
+    ctx.fillText(`/ ${ms}`, VW - 26, ay - 30);
+    ctx.font = 'bold 34px Segoe UI, sans-serif'; ctx.fillStyle = colN; ctx.fillText(P.reloading ? '--' : String(P.ammo), VW - 34 - wm, ay - 30);
     if (P.reloading) {
       bar(VW - 238, ay - 18, 212, 16, 1 - P.reloadT / P.reloadTotal, '#facc15');
       ctx.fillStyle = '#111'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
@@ -3106,8 +3127,10 @@ function drawWeaponBox() {
     } else {
       const shown = Math.min(ms, 40), w = 212 / shown;
       for (let i = 0; i < shown; i++) {
-        ctx.fillStyle = i < Math.round(P.ammo / ms * shown) ? '#fde68a' : '#2c3440';
-        ctx.fillRect(VW - 238 + i * w, ay - 18, Math.max(2, w - 2), 14);
+        const on = i < Math.round(P.ammo / ms * shown), bx = VW - 238 + i * w, bw = Math.min(9, Math.max(2, w - 2)), py = ay - 18;   // cada bala: vaina de latón con su punta de cobre
+        ctx.fillStyle = on ? '#e8b94a' : '#2c3440'; ctx.fillRect(bx, py + 5, bw, 10);
+        ctx.fillStyle = on ? '#d9764a' : '#353e4b'; ctx.beginPath(); ctx.moveTo(bx, py + 5); ctx.quadraticCurveTo(bx + bw * 0.1, py - 1, bx + bw / 2, py - 1.5); ctx.quadraticCurveTo(bx + bw * 0.9, py - 1, bx + bw, py + 5); ctx.fill();
+        if (on) { ctx.fillStyle = 'rgba(255,248,214,.75)'; ctx.fillRect(bx + bw * 0.18, py + 5, Math.max(0.8, bw * 0.22), 8.4); ctx.fillStyle = 'rgba(90,55,10,.55)'; ctx.fillRect(bx, py + 13, bw, 1); }
       }
     }
   } else if (c.id === 'tinta') {
@@ -3159,18 +3182,21 @@ function drawAbilityBox() {
   const c = P.c, x = 10, y = VH - 92, w = 250, h = 80;
   panel(x, y, w, h);
   const cxx = x + 40, cyy = y + 40, r = 26;
-  const total = abilityCd(), left = P.abCd;
-  ctx.fillStyle = '#0b0e12'; circle(cxx, cyy, r); ctx.fill();
+  const total = abilityCd() || 1, left = P.abCd;
+  ctx.fillStyle = '#05070a'; circle(cxx, cyy, r + 2); ctx.fill(); ctx.fillStyle = '#141a24'; circle(cxx, cyy, r); ctx.fill();
   const busy = P.breath || P.solo || P.dash || P.boost > 0 || P.rush || P.spinCharge || P.tripleT > 0 || P.submerged || P.slotSpin;
   if (left <= 0 && !busy) {
-    ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 6);
-    ctx.fillStyle = c.color; circle(cxx, cyy, r - 3); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c.color; circle(cxx, cyy, r - 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = c.color; for (let k = 0; k < 2; k++) { const u = (game.t * 0.7 + k / 2) % 1; ctx.globalAlpha = 0.5 * (1 - u) * (1 - u); circle(cxx, cyy, r + u * 7); ctx.stroke(); } ctx.globalAlpha = 1;   // lista: late hacia fuera
   } else {
-    ctx.fillStyle = c.color; ctx.globalAlpha = 0.5;
-    ctx.beginPath(); ctx.moveTo(cxx, cyy); ctx.arc(cxx, cyy, r - 3, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - left / total)); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
+    const a1 = -Math.PI / 2 + TAU * clamp(1 - left / total, 0, 1); ctx.fillStyle = c.color; ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(cxx, cyy); ctx.arc(cxx, cyy, r - 2, -Math.PI / 2, a1); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    if (left > 0) { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxx + Math.cos(a1) * 8, cyy + Math.sin(a1) * 8); ctx.lineTo(cxx + Math.cos(a1) * (r - 2), cyy + Math.sin(a1) * (r - 2)); ctx.stroke(); }
   }
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `bold ${busy ? 11 : 15}px Segoe UI, sans-serif`;
+  ctx.fillStyle = hudVert(cyy - r + 2, r * 2 - 4, 'b'); circle(cxx, cyy, r - 2); ctx.fill();   // botón abombado
+  ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(cxx, cyy - r * 0.5, r * 0.6, r * 0.26, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.2; circle(cxx, cyy, r + 0.6); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `bold ${busy ? 11 : left > 0 ? 16 : 13}px Segoe UI, sans-serif`;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
   const label = left > 0 && !busy ? Math.ceil(left) + ' s' : busy ? 'ACTIVA' : 'LISTA';
   ctx.strokeText(label, cxx, cyy + 5); ctx.fillText(label, cxx, cyy + 5);
@@ -3204,12 +3230,16 @@ function drawUltBar() {
   panel(x, y, w, h);
   const ready = P.ult >= 1;
   bar(x + 4, y + 4, w - 8, h - 8, P.ult, ready ? c.color : 'rgba(148,163,184,.55)', '#0b0e12');
-  if (ready) { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(game.t * 8); ctx.fillStyle = '#fff'; ctx.fillRect(x + 6, y + 6, w - 12, h - 12); ctx.globalAlpha = 1; }
+  if (ready) {   // cargada: un destello recorre la barra y el filo late en su color
+    ctx.save(); rrect(x + 6, y + 6, w - 12, h - 12, 9); ctx.clip(); const q = (game.t * 0.55 % 1) * (w + 120) - 60; ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.moveTo(x + q, y); ctx.lineTo(x + q + 30, y); ctx.lineTo(x + q + 14, y + h); ctx.lineTo(x + q - 16, y + h); ctx.fill(); ctx.restore();
+    ctx.globalAlpha = 0.55 + 0.35 * Math.sin(game.t * 5); ctx.strokeStyle = c.color; ctx.lineWidth = 2; rrect(x - 1, y - 1, w + 2, h + 2, 12); ctx.stroke(); ctx.globalAlpha = 1;
+  }
   ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif';
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)';
   const un = c.id === 'pilota' && !P.mechOn ? 'Llamar al mecha' : hasAltUlt(P) ? (P.ultAlt === 1 ? EVO[c.id].ult[0] : c.ult.name) + ' ⇄' : c.ult.name;
-  const txt = ready ? `¡Pulsa Q! · ${un}` : `Q · ${un} · ${Math.floor(P.ult * 100)} %`;
-  ctx.strokeText(txt, x + w / 2, y + 20); ctx.fillStyle = '#fff'; ctx.fillText(txt, x + w / 2, y + 20);
+  const txt = ready ? `¡${un}!` : `${un} · ${Math.floor(P.ult * 100)} %`, mx = x + w / 2 + (MOBILE ? 0 : 12);
+  ctx.strokeText(txt, mx, y + 20, w - 50); ctx.fillStyle = '#fff'; ctx.fillText(txt, mx, y + 20, w - 50);
+  if (!MOBILE) { hudTecla(x + 7, y + 5 + (ready ? Math.max(0, Math.sin(game.t * 6)) * 1.6 : 0), 20, 'Q', ready); ctx.font = 'bold 12px Segoe UI, sans-serif'; }
   if (c.id === 'espina') {   // herramienta elegida (tecla C; mantén C para la rueda)
     const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, sy = y - 30, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;
     panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#ef4444' : 'rgba(239,68,68,.45)', '#0b0e12');
