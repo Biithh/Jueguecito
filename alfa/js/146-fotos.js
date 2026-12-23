@@ -361,6 +361,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
     let d = 1e9; for (let i = 0; i < 5; i++) { const q = en(s0 - i * 76); d = Math.min(d, Math.hypot(q[0] - FER.x, q[1] - FER.y)); } const k = clamp(1.5 - d / 130, 0, 1); if (k > 0 && !low) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k * (0.7 + 0.3 * Math.sin(t * 19)); for (const q of [-1, 1]) g.drawImage(cdSoft('110,255,140'), 3092 + q * 32 - 44, 2461 - 44, 88, 88); g.restore(); }   // le arden los ojos cuando se lo traga
   };
   FT.cementerio = {
+    ini: [1600, 1790],
     bg: '#2b3a3f', copa: { c: [HOJA, s => [130 + s * 260, 130]], m: [HOJA, s => [650 + s * 260, 130]] },
     ground(g, t, low) {
       VEC.forEach(([k, P], i) => W(g, k, ftWalk(P, t + i * 7, 27), t, 0.42, 1, i)); tren(g, t, low);
