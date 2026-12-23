@@ -54,7 +54,10 @@ function ivWatch(Q, dt) {
     game.shake = Math.max(game.shake, 4);
   }
   if (dash) { st.dg = (st.dg || 0) - dt; if (st.dg <= 0) { st.dg = 0.03; rfx({ k: 'ivghost', x: Q.x, y: Q.y, a: st.da, life: 0.25, r: Q.r }); } }
-  if (!dash && st.dash) { st.dash = 0; rkRing(Q.x, Q.y, Q.r, 70, 0.3, 4, IV_Y, 0); rkGlow(Q.x, Q.y, 50, 0.2, IV_W); }
+  if (!dash && st.dash) {   // frena clavando los pies: cráter pequeño, losas, piedras y polvo hacia delante
+    st.dash = 0; rkGlow(Q.x, Q.y, 70, 0.22, IV_W); rfx({ k: 'pisada', x: Q.x, y: Q.y, a: st.da || 0, r: 92, life: 1.5 }); game.shake = Math.max(game.shake, 7);
+    for (let i = 0; i < 9; i++) { const a = (st.da || 0) + rand(-1.1, 1.1); kjDust(Q.x, Q.y, rand(16, 28), rand(0.5, 0.9), Math.cos(a) * rand(120, 300), Math.sin(a) * rand(120, 300)); } for (let i = 0; i < 7; i++) rkChunk(Q.x, Q.y, (st.da || 0) + rand(-1.3, 1.3), rand(140, 300), i % 2 ? '#57534e' : '#a8a29e');
+  }
   if (Q.flight && !st.fly) {   // despega: estampido hacia arriba, polvo en corro y un anillo de vapor
     st.fly = 1; st.fx = Q.x; st.fy = Q.y; st.ft = game.t;
     rfx({ k: 'ivlift', x: Q.x, y: Q.y, life: 0.8 }); for (let k = 0; k < 2; k++) rkRing(Q.x, Q.y, 14, 110 + k * 60, 0.45 + k * 0.1, 6 - k * 2, IV_W, 4);

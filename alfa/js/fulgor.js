@@ -66,7 +66,7 @@ minero P K PE
 taladro N I NU
 caos O T AO
 come W D PD
-remolino E B NE
+remolino F B NE
 espartano C IB BE
 hermano W P SW
 cazaespectros A O AU
@@ -90,7 +90,7 @@ gyro N H UN
 blaster K A KP
 proyector P Z ZT
 impostor O Y PA
-isaac E R YE
+isaac D R YE
 thanos W D DSP
 angel L D LV
 medico I X HW

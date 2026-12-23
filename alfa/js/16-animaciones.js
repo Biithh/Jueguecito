@@ -115,24 +115,18 @@ function animArm(x0, y0, x1, y1, w, suit, skin) {   // brazo: manga del traje y 
   ctx.strokeStyle = skin; ctx.lineWidth = w * 0.82; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x1, y1); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = w * 0.25; ctx.beginPath(); ctx.moveTo(x0, y0 - w * 0.2); ctx.lineTo(x1, y1 - w * 0.2); ctx.stroke();
 }
-function impactBurst(x, y, R, a, col, n) {   // estrella de impacto
-  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= Math.min(1, a);
-  ctx.fillStyle = col || '#fff'; ctx.beginPath(); n = n || 12;
-  for (let k = 0; k < n * 2; k++) { const aa = k * Math.PI / n, rr = k % 2 ? R * 0.42 : R * (0.85 + 0.15 * Math.sin(k * 7.3)); ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); }
-  ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; circle(x, y, R * 0.35); ctx.fill(); ctx.restore();
+function impactBurst(x, y, R, a, col, n) {   // estallido del golpe, con lenguas y chispas (arte/efectos.py impacto)
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= Math.min(1, a); if (!efImpacto(ctx, x - R * 0.35, y, 0, col || '#fde68a', clamp(1 - a, 0, 0.98), R * 1.5, n | 0)) { ctx.fillStyle = col || '#fff'; circle(x, y, R * 0.5); ctx.fill(); } ctx.restore();
 }
-function dustRing(x, y, R, a, col) {
-  if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a;
-  for (let k = 0; k < 14; k++) { const aa = k * TAU / 14 + R * 0.01, rr = R * (0.85 + 0.15 * Math.sin(k * 5.1)); ctx.fillStyle = k % 2 ? (col || '#d6d3d1') : shadeColor(col || '#d6d3d1', -0.2); circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.55, 6 + R * 0.06 * (1 + Math.sin(k * 3.7) * 0.4)); ctx.fill(); }
-  ctx.restore();
+function dustRing(x, y, R, a, col) {   // corro de polvo del suelo que sale rodando
+  if (a <= 0) return; ctx.save(); const n = OPT.fx === 'bajo' ? 7 : 13; for (let k = 0; k < n; k++) { const aa = k * TAU / n + srnd(k, 4101) * 0.35, rr = R * (0.8 + 0.35 * srnd(k, 4102)); efBocanada(ctx, x + Math.cos(aa) * rr, y + Math.sin(aa) * rr, 11 + R * 0.13 * (0.7 + 0.6 * srnd(k, 4103)), clamp(1 - a, 0.05, 0.98), col || null, Math.min(1, a * 1.1), k); } ctx.restore();
 }
 function glowDot(x, y, R, col, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a == null ? 1 : a; const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.restore(); }
-function runeCircle(x, y, R, col, rot, a) {   // círculo mágico en el suelo
-  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(1, 0.62); ctx.globalCompositeOperation = 'lighter';
-  ctx.strokeStyle = col; ctx.lineWidth = 3; efCirc(ctx, 0, 0, R); ctx.lineWidth = 1.5; efCirc(ctx, 0, 0, R * 0.8);
-  ctx.rotate(rot); ctx.beginPath(); for (let k = 0; k <= 6; k++) { const aa = k * TAU / 6 * 2; ctx.lineTo(Math.cos(aa) * R * 0.8, Math.sin(aa) * R * 0.8); } ctx.stroke();
-  ctx.fillStyle = col; for (let k = 0; k < 12; k++) { const aa = k * TAU / 12; ctx.save(); ctx.translate(Math.cos(aa) * R * 0.9, Math.sin(aa) * R * 0.9); ctx.rotate(aa); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); }
-  ctx.restore();
+function runeCircle(x, y, R, col, rot, a) {   // sello que se graba en el suelo mientras conjura
+  if (a <= 0 || R < 4) return; const c = efRGB(col); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * a; ctx.drawImage(cdSoft(c), x - R * 1.35, y - R * 1.35, R * 2.7, R * 2.7); ctx.restore(); ctx.save(); efSello(ctx, x, y, R, rot * 0.25, Math.min(1, a * 1.2), c, Math.min(1, a * 1.5)); ctx.restore();
+}
+function animRayas(x, L, w, al) {   // rayas de velocidad afiladas detrás del cuerpo
+  if (al <= 0) return; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.fillStyle = '#ffffff'; for (let j = -2; j <= 2; j++) { const l = L * (0.6 + 0.5 * srnd(j + 5, 4161)), y = j * w; ctx.beginPath(); ctx.moveTo(x, y - 1.5); ctx.quadraticCurveTo(x - l * 0.4, y - 0.8, x - l, y); ctx.quadraticCurveTo(x - l * 0.4, y + 0.8, x, y + 1.5); ctx.fill(); } ctx.restore();
 }
 function drawHammer(len, head, col) {   // martillo apuntando a +x (el mango sale del origen)
   hrect(0, -3, len, 6, '#78350f', '#451a03', 1.2, 2);
@@ -150,13 +144,12 @@ function drawAnimFx(Q, x, y, layer) {
   if (layer === 'under') {
     switch (A.k) {
       case 'cast': case 'summon': runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), col, t * 2, Math.sin(p * Math.PI)); break;
-      case 'power': if (hit) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.globalAlpha = 1 - post; ctx.lineWidth = 6 * (1 - post) + 1; ctx.beginPath(); ctx.ellipse(x, y + 6, r * (1.2 + post * 4), r * (0.7 + post * 2.3), 0, 0, TAU); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; dustRing(x, y + 8, r * (1.2 + post * 2.4), (1 - post) * 0.8); } break;
+      case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true); ctx.globalAlpha = 1; } break;
       case 'stomp': case 'slam': if (hit) { const fx = A.k === 'slam' ? x + Math.cos(a) * r * 2.6 : x, fy = A.k === 'slam' ? y + Math.sin(a) * r * 2.6 : y + 6;
-          dustRing(fx, fy, r * (1 + post * 3), (1 - post) * 0.9); ctx.strokeStyle = 'rgba(40,30,20,.7)'; ctx.lineWidth = 3; ctx.globalAlpha = 1 - post * 0.6;
-          for (let j = 0; j < 7; j++) { const aa = j * TAU / 7 + 0.4 + (A.k === 'slam' ? a : 0), L = r * (1.2 + 1.8 * easeOut(Math.min(1, post * 3))); ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(aa) * L * 0.5 + Math.sin(j * 9) * 6, fy + Math.sin(aa) * L * 0.3); ctx.lineTo(fx + Math.cos(aa) * L, fy + Math.sin(aa) * L * 0.6); ctx.stroke(); } }
-        else if (A.k === 'stomp') { const up = Math.sin(pre * Math.PI * 0.85); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y + 8, r * (1.1 - up * 0.35), r * (0.5 - up * 0.15), 0, 0, TAU); ctx.fill(); }
+          efGrieta(ctx, fx, fy, r * 2.7, Math.min(1, (1 - post) * 2.6), a, Math.min(1, post * 5)); dustRing(fx, fy, r * (1 + post * 2.6), (1 - post) * 0.9); }
+        else if (A.k === 'stomp') { const up = Math.sin(pre * Math.PI * 0.85); ctx.globalAlpha = 0.5 - up * 0.12; const s = r * (1.25 + up * 0.35); ctx.drawImage(cdSoft('0,0,0'), x + up * 10 - s, y + 4 + up * 16 - s, s * 2, s * 2); ctx.globalAlpha = 1; }
         break;
-      case 'vanish': for (let k = 0; k < 9; k++) { const aa = k * TAU / 9 + k, rr = r * (0.6 + p * 1.6); ctx.globalAlpha = (1 - p) * 0.8; ctx.fillStyle = k % 2 ? '#6b7280' : '#9ca3af'; circle(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.7, r * (0.55 + p * 0.5)); ctx.fill(); } break;
+      case 'vanish': for (let k = 0; k < 9; k++) { const aa = k * TAU / 9 + k, rr = r * (0.6 + p * 1.6); ctx.globalAlpha = (1 - p) * 0.8; efBocanada(ctx, x + Math.cos(aa) * rr, y + Math.sin(aa) * rr, r * (0.65 + p * 0.6), p, k % 2 ? '#7d8698' : '#a3abba', (1 - p) * 0.95, k); } break;
       case 'plant': if (hit) dustRing(x + Math.cos(a) * r * 1.6, y + Math.sin(a) * r * 1.6, r * (0.5 + post * 1.2), (1 - post)); break;
     }
     ctx.restore(); return;
@@ -172,8 +165,7 @@ function drawAnimFx(Q, x, y, layer) {
       if (!hit && pre > 0.85) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = r * 0.5; ctx.lineCap = 'round'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.3, s * r * 2.9); ctx.quadraticCurveTo(hx - r * 0.2, s * (hy + r * 0.9), hx, s * hy); ctx.stroke(); } }   // estela del golpe
       for (const s of [-1, 1]) { animArm(0, s * sh, hx + shake, s * (hy + tr), r * 0.55, suit, skin); drawPalm(hx + shake, s * (hy + tr), hit ? s * -0.1 : s * (1.3 * (1 - pre)), big, skin); }
       if (hit) { const k = post; impactBurst(r * 1.9, 0, r * (1.2 + k * 2.4), 1 - k * 1.1, '#fef9c3', 16); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowDot(r * 1.8, 0, r * (2 + k * 3), '#ffffff', (1 - k) * 0.8); ctx.restore();
-        ctx.strokeStyle = 'rgba(255,255,255,' + (1 - k) + ')'; for (let j = 0; j < 4; j++) { ctx.lineWidth = (6 - j) * (1 - k) + 1; const R = r * (2 + k * 9 + j * 1.6); ctx.beginPath(); ctx.arc(0, 0, R, -0.8, 0.8); ctx.stroke(); }
-        ctx.lineWidth = 2.5; for (let j = -4; j <= 4; j++) { ctx.beginPath(); ctx.moveTo(r * 2.4 + k * r * 4, j * r * 0.3); ctx.lineTo(r * 3.6 + k * r * 7, j * r * 0.6); ctx.stroke(); } }
+        for (let j = 0; j < 3; j++) { const kk = k * 1.25 - j * 0.12; if (kk > 0 && kk < 1) efArco(ctx, 0, 0, r * (2 + kk * 10), kk, '#e8f0ff', (1 - kk) * 0.9, 0, 1.7); } }
       break; }
     case 'slam': {   // arma levantada por encima de la cabeza (más cerca de la cámara, más grande) → cae delante en el golpe → impacto
       const W = SLAM_W[c.id] || 'fist'; let u;
@@ -189,13 +181,13 @@ function drawAnimFx(Q, x, y, layer) {
       ctx.restore();
       if (hit) impactBurst(L + r * 0.4, hy, r * (1 + post * 1.8), 1 - post * 1.2, '#fde68a', 14);
       break; }
-    case 'stomp': if (hit) { ctx.rotate(-a); ctx.strokeStyle = `rgba(255,255,255,${1 - post})`; ctx.lineWidth = 5 * (1 - post) + 1; ctx.beginPath(); ctx.ellipse(0, 6, r * (1.2 + post * 4), r * (0.7 + post * 2.4), 0, 0, TAU); ctx.stroke();
-      for (let j = 0; j < 10; j++) { const aa = j * TAU / 10, d = r * (1 + post * 2.5); ctx.fillStyle = j % 2 ? '#a8a29e' : '#78716c'; circle(Math.cos(aa) * d, Math.sin(aa) * d * 0.6 - Math.sin(post * Math.PI) * r * 1.2, 3.5 * (1 - post) + 1); ctx.fill(); } } break;
+    case 'stomp': if (hit) { ctx.rotate(-a); efOnda(ctx, 0, 0, r * (1.2 + easeOut(post) * 4), post * 0.95, '#d8c7a6', (1 - post) * 0.8, true); ctx.globalAlpha = 1;
+      for (let j = 0; j < 9; j++) { const aa = j * TAU / 9 + srnd(j, 4111), d = r * (1 + post * (1.8 + 1.4 * srnd(j, 4112))), z = Math.sin(post * Math.PI) * r * 0.8; efPiedra(ctx, Math.cos(aa) * d, Math.sin(aa) * d - z, (3 + 3 * srnd(j, 4113)) * (1 + z * 0.02) * Math.min(1, (1 - post) * 3), j, aa + post * 6, Math.min(1, (1 - post) * 3)); } } break;
     case 'cast': {   // manos delante; brillan al máximo justo en el golpe
       const k = hit ? 1 - post : pre;
       for (const s of [-1, 1]) { const hx = r * (0.9 + 0.4 * easeOut(Math.min(1, p * 3))), hy = s * r * 0.5; animArm(0, s * sh, hx, hy, r * 0.42, suit, skin); drawPalm(hx, hy, -s * 0.3, r * 0.45, skin); glowDot(hx + r * 0.3, hy, r * 0.9 * k, col, k); }
-      if (!hit) for (let j = 0; j < 10; j++) { const aa = j * TAU / 10 + t * 4, d = r * (2.6 - pre * 2.2); ctx.fillStyle = col; circle(r * 1.3 + Math.cos(aa) * d, Math.sin(aa) * d, 2.2); ctx.fill(); }
-      else { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.globalAlpha = 1 - post; ctx.lineWidth = 3; efCirc(ctx, r * 1.4, 0, r * (0.5 + post * 2)); }
+      if (!hit) for (let j = 0; j < 10; j++) { const aa = j * TAU / 10 + t * 4, d = r * (2.6 - pre * 2.2); const q = 4 + 5 * srnd(j, 4121); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, pre * 3); ctx.drawImage(cdSoft(efRGB(col)), r * 1.3 + Math.cos(aa) * d - q, Math.sin(aa) * d - q, q * 2, q * 2); }
+      else { ctx.globalCompositeOperation = 'lighter'; efOnda(ctx, r * 1.4, 0, r * (0.5 + easeOut(post) * 2.2), post * 0.95, col, 1 - post, true); ctx.globalAlpha = 1; }
       break; }
     case 'castp': {   // solo los brazos hacia delante, sin efectos
       const k = hit ? 1 - post * 0.6 : easeOut(pre);
@@ -208,22 +200,21 @@ function drawAnimFx(Q, x, y, layer) {
     case 'call': {   // brazos arriba, las manos se encienden y suelta la energía en el golpe
       const up = easeOut(Math.min(1, pre)), k = hit ? 1 - post : pre;
       for (const s of [-1, 1]) { const hx = r * 0.25, hy = s * r * (1.2 - 0.6 * up); animArm(0, s * sh, hx, hy, r * 0.42, suit, skin); drawPalm(hx, hy, 0, r * (0.4 + 0.14 * up), skin); glowDot(hx, hy, r * 0.8 * k, col, k); }
-      if (hit) { ctx.rotate(-a); for (let j = 0; j < 10; j++) { const aa = j * TAU / 10, d = r * (0.6 + post * 2.2); ctx.fillStyle = col; ctx.globalAlpha = 1 - post; circle(Math.cos(aa) * d, Math.sin(aa) * d * 0.6 - post * r * 2, 2.5); ctx.fill(); } }
+      if (hit) { ctx.rotate(-a); for (let j = 0; j < 10; j++) { const aa = j * TAU / 10, d = r * (0.6 + post * 2.2); const q = 5 + 5 * srnd(j, 4131); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - post; ctx.drawImage(cdSoft(efRGB(col)), Math.cos(aa) * d - q, Math.sin(aa) * d - post * r * 1.4 - q, q * 2, q * 2); } }
       break; }
     case 'charge': {   // manos juntas delante, la bola crece y en el golpe se suelta
       const R = r * (0.25 + 0.75 * easeOut(pre)) * (hit ? 1 - post : 1), hx = hit ? r * (1.0 + 0.5 * Math.min(1, post * 4)) : r * 1.0;
       for (const s of [-1, 1]) { animArm(0, s * sh, hx, s * r * 0.45, r * 0.42, suit, skin); drawPalm(hx, s * r * 0.45, -s * 0.9, r * 0.42, skin); }
-      if (R > 1) { glowDot(hx + r * 0.5, 0, R * 1.8, col, 0.9); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#fff'; circle(hx + r * 0.5, 0, R * 0.45); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-      if (!hit) for (let j = 0; j < 12; j++) { const aa = j * TAU / 12 + t * 3, d = r * (3 - ((t * 2.5 + j * 0.083) % 1) * 2.6); ctx.fillStyle = col; circle(hx + r * 0.5 + Math.cos(aa) * d, Math.sin(aa) * d, 2); ctx.fill(); }
+      if (R > 1 && !efBola(ctx, hx + r * 0.5, 0, R * 0.85, col, 1, t * 2)) { glowDot(hx + r * 0.5, 0, R * 1.8, col, 0.9); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#fff'; circle(hx + r * 0.5, 0, R * 0.45); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+      if (!hit) for (let j = 0; j < 12; j++) { const aa = j * TAU / 12 + t * 3, d = r * (3 - ((t * 2.5 + j * 0.083) % 1) * 2.6); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, (3 * r - d) / r); ctx.drawImage(cdSoft(efRGB(col)), hx + r * 0.5 + Math.cos(aa) * d - 7, Math.sin(aa) * d - 7, 14, 14); }
       break; }
     case 'force': {   // un brazo estirado con la mano abierta; en el golpe sale una onda de la palma
       const ext = easeOut(Math.min(1, pre * 1.2)), hx = r * (0.8 + 0.8 * ext), hy = r * 0.35;
       animArm(0, sh, hx, hy, r * 0.45, suit, skin); drawPalm(hx, hy, 0, r * 0.48, skin);
-      if (hit) { ctx.strokeStyle = col; for (let j = 0; j < 3; j++) { const kk = post * 1.4 - j * 0.2; if (kk <= 0 || kk >= 1) continue; ctx.globalAlpha = 1 - kk; ctx.lineWidth = 4 * (1 - kk) + 1; ctx.beginPath(); ctx.arc(hx, hy, r * (0.6 + kk * 2.4), -0.8, 0.8); ctx.stroke(); } }
+      if (hit) { ctx.strokeStyle = col; for (let j = 0; j < 3; j++) { const kk = post * 1.4 - j * 0.2; if (kk <= 0 || kk >= 1) continue; efArco(ctx, hx, hy, r * (0.6 + kk * 2.8), kk, col, 1 - kk, 0, 1.6); } ctx.globalAlpha = 1; }
       break; }
     case 'roar': if (hit) { ctx.strokeStyle = col; ctx.lineCap = 'round';   // ondas de sonido desde el golpe
-      for (let j = 0; j < 4; j++) { const kk = post * 1.6 - j * 0.22; if (kk <= 0 || kk >= 1) continue; ctx.globalAlpha = 1 - kk; ctx.lineWidth = 6 * (1 - kk) + 2; ctx.beginPath(); ctx.arc(r * 0.6, 0, r * (1 + kk * 6), -0.65, 0.65); ctx.stroke(); }
-      ctx.globalAlpha = 1 - post; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(r * 1.3, j * r * 0.3); ctx.lineTo(r * (2 + post * 3), j * r * 0.6); ctx.stroke(); } } break;
+      for (let j = 0; j < 4; j++) { const kk = post * 1.6 - j * 0.22; if (kk <= 0 || kk >= 1) continue; efArco(ctx, r * 0.6, 0, r * (1 + kk * 6.4), kk, col, (1 - kk) * 0.95, 0, 1.3); } ctx.globalAlpha = 1; } break;
     case 'throw': {   // el brazo va hacia atrás y suelta justo en el golpe
       const th = hit ? 2.4 * Math.max(0, 1 - post * 4) - 0.2 * Math.min(1, post * 4) : 2.4 * easeOut(pre), L = r * 1.7;
       const hx = Math.cos(th) * L * 0.9, hy = r * 0.5 + Math.sin(th) * L * 0.55;
@@ -233,28 +224,27 @@ function drawAnimFx(Q, x, y, layer) {
     case 'punch': {   // puño atrás y, en el golpe, estirado del todo
       const k = hit ? 1 - Math.max(0, post - 0.4) / 0.6 : -0.3 * pre, L = r * (0.9 + 1.4 * Math.max(0, k));
       animArm(0, r * 0.5, L, r * 0.15, r * 0.55, suit, skin); drawFist(L + r * 0.2, r * 0.15, 0, r * 0.62, skin);
-      if (hit) { impactBurst(L + r * 0.9, r * 0.15, r * (0.7 + post), 1 - post * 1.3, '#fef3c7'); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - post) + ')'; ctx.lineWidth = 2; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(-r * 0.5, j * r * 0.35); ctx.lineTo(-r * 2, j * r * 0.45); ctx.stroke(); } }
+      if (hit) { impactBurst(L + r * 0.9, r * 0.15, r * (0.7 + post), 1 - post * 1.3, '#fef3c7'); animRayas(-r * 0.5, r * 1.7, r * 0.38, (1 - post) * 0.8); }
       break; }
-    case 'lunge': ctx.strokeStyle = `rgba(255,255,255,${0.7 * Math.sin(p * Math.PI)})`; ctx.lineWidth = 2.5; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(-r * 1.1, j * r * 0.4); ctx.lineTo(-r * 2.6, j * r * 0.4); ctx.stroke(); } break;
-    case 'spin': ctx.rotate(-a); ctx.strokeStyle = col; ctx.lineCap = 'round'; for (let j = 0; j < 3; j++) { ctx.globalAlpha = (1 - p) * (0.8 - j * 0.2); ctx.lineWidth = 7 - j * 2; ctx.beginPath(); ctx.arc(0, 0, r * (1.6 + j * 0.35), a + p * TAU * 1.2 - 1.8 + j * 2, a + p * TAU * 1.2 + j * 2); ctx.stroke(); } break;
+    case 'lunge': animRayas(-r * 1.0, r * 2, r * 0.42, 0.85 * Math.sin(p * Math.PI)); break;
+    case 'spin': ctx.rotate(-a); for (let j = 0; j < 3; j++) efTajo(ctx, 0, 0, r * (2.5 - j * 0.45), a + p * TAU * 1.2 + j * 2.1, 2, 1, p * 0.9, col, (1 - p) * (0.95 - j * 0.2)); break;
     case 'power': {   // se encoge cogiendo fuerza y estalla justo en el golpe
       ctx.rotate(-a);
-      if (!hit) for (let j = 0; j < 14; j++) { const aa = j * TAU / 14 + t * 2, d = r * (3.2 - pre * 2); ctx.fillStyle = col; circle(Math.cos(aa) * d, Math.sin(aa) * d, 2.5); ctx.fill(); }
-      else { const k = 1 - post; ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 12; j++) { const aa = j * TAU / 12 + 0.2, L = r * (2 + 4 * post); ctx.globalAlpha = k * 0.7; const g = ctx.createLinearGradient(0, 0, Math.cos(aa) * L, Math.sin(aa) * L); g.addColorStop(0, '#fff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa - 0.09) * L, Math.sin(aa - 0.09) * L); ctx.lineTo(Math.cos(aa + 0.09) * L, Math.sin(aa + 0.09) * L); ctx.closePath(); ctx.fill(); }
+      if (!hit) for (let j = 0; j < 14; j++) { const aa = j * TAU / 14 + t * 2, d = r * (3.2 - pre * 2); const q = 5 + 5 * srnd(j, 4141); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, pre * 3); ctx.drawImage(cdSoft(efRGB(col)), Math.cos(aa) * d - q, Math.sin(aa) * d - q, q * 2, q * 2); }
+      else { const k = 1 - post; ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 12; j++) { const aa = j * TAU / 12 + srnd(j, 4142) * 0.5, L = r * (1.4 + 4 * post) * (0.6 + 0.7 * srnd(j, 4143)); ctx.globalAlpha = k * 0.7; const g = ctx.createLinearGradient(0, 0, Math.cos(aa) * L, Math.sin(aa) * L); g.addColorStop(0, '#fff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa - 0.09) * L, Math.sin(aa - 0.09) * L); ctx.lineTo(Math.cos(aa + 0.09) * L, Math.sin(aa + 0.09) * L); ctx.closePath(); ctx.fill(); }
         glowDot(0, 0, r * 2.4, col, k); }
       break; }
     case 'snap': {   // guantelete levantado, las gemas se encienden → chasquido en el golpe → destello
       const hx = r * 0.5, hy = r * 1.05, sz = r * (0.55 + 0.15 * pre);
       animArm(0, sh, hx, hy, r * 0.45, suit, skin); drawFist(hx, hy, -0.6, sz, skin);
       ctx.fillStyle = skin; ctx.strokeStyle = shadeColor(skin, -0.45); ctx.lineWidth = 1.5; const fx = hx + sz * 0.9, fy = hy - sz * (hit ? 0.1 : 0.6); ctx.beginPath(); ctx.ellipse(fx, fy, sz * 0.38, sz * 0.18, hit ? 0.2 : -0.8, 0, TAU); ctx.fill(); ctx.stroke();
-      if (hit) { impactBurst(fx + 4, fy, r * (0.5 + post * 1.4), 1 - post, '#fde047', 8); ctx.rotate(-a); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(253,224,71,${1 - post})`; ctx.lineWidth = 3; efCirc(ctx, 0, 0, r * (1 + post * 12)); }
+      if (hit) { impactBurst(fx + 4, fy, r * (0.5 + post * 1.4), 1 - post, '#fde047', 8); ctx.rotate(-a); ctx.globalCompositeOperation = 'lighter'; efOnda(ctx, 0, 0, r * (1 + easeOut(post) * 12), post * 0.95, '#fde047', 1 - post, true); }
       else { ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 6; j++) glowDot(hx + Math.cos(j + t * 3) * sz, hy + Math.sin(j + t * 3) * sz, r * 0.25 * pre, ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#fde047'][j], pre); }
       break; }
-    case 'buff': { ctx.rotate(-a); const k = Math.sin(p * Math.PI); ctx.strokeStyle = col; ctx.globalAlpha = k; ctx.lineWidth = 3; efCirc(ctx, 0, 0, r * (1.2 + p * 0.8));
-      for (let j = 0; j < 8; j++) { const aa = j * TAU / 8, d = r * 1.3; ctx.fillStyle = j % 2 ? '#fff' : col; ctx.save(); ctx.translate(Math.cos(aa) * d, Math.sin(aa) * d * 0.7 - p * r * 2.2); ctx.rotate(t * 3); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); } break; }
+    case 'buff': { ctx.rotate(-a); const k = Math.sin(p * Math.PI); efAura(ctx, 0, 0, r * (1.5 + p * 0.6), col, k, t);
+      ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 9; j++) { const aa = j * TAU / 9 + srnd(j, 4151), d = r * (1 + 0.5 * srnd(j, 4152)), u = (p * 1.3 + srnd(j, 4153) * 0.5) % 1, q = 6 + 5 * srnd(j, 4154); ctx.globalAlpha = k * Math.sin(Math.PI * u); ctx.drawImage(cdSoft(efRGB(col)), Math.cos(aa) * d - q, Math.sin(aa) * d - u * r * 1.8 - q, q * 2, q * 2); ctx.fillStyle = '#fff'; avStar(ctx, Math.cos(aa) * d, Math.sin(aa) * d - u * r * 1.8, q * 0.6, 0.2); ctx.fill(); } break; }
     case 'plant': { const k = hit ? 1 - post : easeOut(pre); animArm(0, sh, r * (0.8 + 0.6 * k), r * 0.4, r * 0.45, suit, skin); drawPalm(r * (0.9 + 0.7 * k), r * 0.4, 0, r * 0.42, skin); break; }
-    case 'slash': { const th = hit ? -1.6 + 3.2 * Math.min(1, 0.45 + post) : -1.6 + 1.45 * pre, L = r * 2.4; ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, 0, r, 0, 0, L); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.8, `rgba(255,255,255,${0.7 * (1 - post)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, L, -1.6, th); ctx.arc(0, 0, r * 1.1, th, -1.6, true); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.rotate(th); hrect(r * 0.7, -3, L - r * 0.7, 6, '#e5e7eb', '#374151', 1.2, 2); ctx.restore(); break; }
+    case 'slash': { const th = hit ? -1.6 + 3.2 * Math.min(1, 0.45 + post) : -1.6 + 1.45 * pre, L = r * 2.4; efTajo(ctx, 0, 0, L * 1.1, th, Math.max(0.2, th + 1.6), 1, Math.min(0.95, post), '#e8f0ff', 0.9 * (1 - post)); ctx.globalAlpha = 1; ctx.save(); ctx.rotate(th); hrect(r * 0.7, -3, L - r * 0.7, 6, '#e5e7eb', '#374151', 1.2, 2); ctx.restore(); break; }
     case 'notes': ctx.rotate(-a); for (let j = 0; j < 7; j++) { const ph = (p * 1.4 + j * 0.15) % 1, aa = j * 0.9 - 1.2; musicNote(Math.cos(aa) * r * (1.2 + ph * 2), -r * 0.6 - ph * r * 2.5 + Math.sin(aa) * r, 6 + (j % 3) * 2, j % 2 ? col : '#fff', Math.sin(ph * Math.PI)); } break;
   }
   ctx.restore();
