@@ -257,7 +257,7 @@ aiReg('bb', {
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'bbscorch') { g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.55 * (1 - f * f); g.fillStyle = '#0a0a0a'; sbBatPath(g, 30, 0); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f) * (1 - f); g.strokeStyle = `rgb(${BB_R})`; g.lineWidth = 1.5; g.stroke(); g.restore(); }
+    if (o.k === 'bbscorch') { efMarca(g, x, y, 34, f, BB_R, o.a, 0); g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.55 * (1 - f * f); g.fillStyle = '#0a0a0a'; sbBatPath(g, 30, 0); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f) * (1 - f); g.strokeStyle = `rgb(${BB_R})`; g.lineWidth = 1.5; g.stroke(); g.restore(); }
     if (o.k === 'bbtrail') { const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y); g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = `rgb(${BB_R})`; g.lineWidth = 10 * (1 - f); g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.restore(); }
   },
 });

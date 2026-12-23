@@ -403,7 +403,7 @@ aiReg('lk', {
     else if (k === 'lkdrop') { g.globalAlpha = 1 - f; hcirc(x, y - (o.z || 0), 2.2, '#93c5fd', '#1d4ed8', 0.6); }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'lkscorch') { g.save(); g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.4, y - o.r * 1.4, o.r * 2.8, o.r * 2.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.6 - f * 1.6); g.drawImage(rkGlowSpr(o.blue ? LKC.sh : o.fire ? LKC.or : LKC.gd), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
+    if (o.k === 'lkscorch') efMarca(g, x, y, o.r, f, o.blue ? LKC.sh : o.fire ? LKC.or : LKC.gd, (o.x * 7 + o.y) % 6);
     else if (o.k === 'lkcrack') { g.save(); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#1c1917'; g.lineWidth = 2; g.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + skHash(i, o.seed), L = o.r * (0.5 + skHash(i + 1, o.seed) * 0.6); g.beginPath(); g.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); g.lineTo(x + Math.cos(a) * L * 0.55 + Math.sin(a) * 3, y + Math.sin(a) * L * 0.55 - Math.cos(a) * 3); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } g.restore(); }
   },
 });

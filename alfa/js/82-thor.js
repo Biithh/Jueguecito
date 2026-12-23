@@ -52,7 +52,7 @@ function drawThorGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) {   // quemaduras de los rayos con grietas que se apagan
     if (o.k !== 'tdscorch') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy, al = f < 0.7 ? 1 : (1 - f) / 0.3;
-    g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = 0.5 * al; g.drawImage(lvDarkSpr(), -o.r * 1.4, -o.r * 1.4, o.r * 2.8, o.r * 2.8);
+    efMarca(g, x, y, o.r, f, TD_L, o.rot); g.save(); g.translate(x, y); g.rotate(o.rot);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * Math.max(0, 1 - f * 2.2); g.strokeStyle = `rgb(${TD_L})`; g.lineWidth = 1.5;
     for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + o.seed; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a + 0.2) * o.r * 0.5, Math.sin(a + 0.2) * o.r * 0.5); g.lineTo(Math.cos(a) * o.r, Math.sin(a) * o.r); g.stroke(); }
     g.restore();

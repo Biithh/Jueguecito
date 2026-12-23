@@ -361,7 +361,7 @@ aiReg('sg', {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.45 - f * 0.8); g.drawImage(rkGlowSpr(SG_V), x - o.r * 0.7, y - o.r * 0.7, o.r * 1.4, o.r * 1.4);
       g.restore();
     }
-    else if (o.k === 'sgscorch') { g.save(); g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.4, y - o.r * 1.4, o.r * 2.8, o.r * 2.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.6 - f * 1.5); g.drawImage(rkGlowSpr(SG_G), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
+    else if (o.k === 'sgscorch') efMarca(g, x, y, o.r, f, SG_G, (o.x * 7 + o.y) % 6);
   },
 });
 

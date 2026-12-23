@@ -229,7 +229,7 @@ aiReg('gq', {
       if (!o.earth) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * (1 - f); g.drawImage(rkGlowSpr(GQ_RED), x - o.r * 0.6, y - o.r * 0.6, o.r * 1.2, o.r * 1.2); }
       g.restore();
     }
-    else if (o.k === 'gqscorch') { g.save(); g.globalAlpha = 0.55 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.4, y - o.r * 1.4, o.r * 2.8, o.r * 2.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.6 - f * 1.5); g.drawImage(rkGlowSpr(o.blue ? GQ_CYAN : GQ_RED), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
+    else if (o.k === 'gqscorch') efMarca(g, x, y, o.r, f, o.blue ? GQ_CYAN : GQ_RED, (o.x * 7 + o.y) % 6);
   },
 });
 

@@ -226,7 +226,7 @@ aiReg('dd', {
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'ddscorch') { const s = o.s || 1; g.save(); g.globalAlpha = 0.5 * (1 - f * f); g.drawImage(rkGlowSpr('0,0,0'), x - 34 * s, y - 34 * s, 68 * s, 68 * s); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f) * (1 - f); g.drawImage(rkGlowSpr(DD_G), x - 20 * s, y - 20 * s, 40 * s, 40 * s); g.restore(); }
+    if (o.k === 'ddscorch') efMarca(g, x, y, 32 * (o.s || 1), f, DD_G, (o.x * 7 + o.y) % 6);
   },
 });
 function ddAir(Q, cx, cy) {

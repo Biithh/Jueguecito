@@ -2269,7 +2269,7 @@ function drawEnemyRaw(e, cx, cy) {
   const esd = e._sd || (e._sd = 1 + srnd(Math.round(e.maxHp + r * 7 + (e.wob || 0) * 50), 5320) * 6);   // para que no vayan todos al mismo compás
   if (e.elite) efElite(ctx, x, y, r, esd);   // corona de élite (150-efectos.js)
   if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, false);
-  if (e.slow > 0 && !(e.frozen > 0)) efCharco(ctx, x, y, r, esd);
+  if (e.slow > 0 && !(e.frozen > 0)) efPringue(ctx, x, y, r, esd);
   if (e.type === 'escupidor' && e.shootT < 0.35 && !(e.stun > 0)) { ctx.fillStyle = 'rgba(190,242,100,.35)'; circle(x, y, r + 9); ctx.fill(); }
   if (e.type === 'kamikaze' && e.fuse !== undefined && Math.floor(e.fuse * 20) % 2) { ctx.fillStyle = 'rgba(239,68,68,.5)'; circle(x, y, r + 10); ctx.fill(); }
   if (e.golden) efDorado(ctx, x, y, r);

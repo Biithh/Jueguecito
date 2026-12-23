@@ -62,7 +62,7 @@ function mdSaw(Q, hits) {
 function mdUberStart(Q, T) { rkGlow(Q.x, Q.y, 240, 0.4, MD_GOLD); rkRing(Q.x, Q.y, 10, 220, 0.45, 8, MD_GOLD, 0); rkRing(Q.x, Q.y, 6, 160, 0.35, 3, '255,255,255', 0); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * 200, Q.y + Math.sin(a) * 200, 0.25, MD_GOLD); } if (T && T !== Q) rkRing(T.x, T.y, 6, 80, 0.4, 5, MD_GOLD, 0); }
 
 // ---------------------------------------------------------------- capas
-function drawMedicoGround(cx, cy) { const g = ctx; for (const o of KFX) if (o.k === 'mdsplat') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f); g.globalAlpha = 0.45 * k; g.fillStyle = '#0284c7'; ckBlob(g, o.x - cx, o.y - cy, o.r * 0.7, o.seed, 18, 0.2); g.fill(); g.globalAlpha = 0.35 * k; g.fillStyle = '#7dd3fc'; ckBlob(g, o.x - cx - 6, o.y - cy - 6, o.r * 0.35, o.seed + 3, 12, 0.2); g.fill(); } g.globalAlpha = 1; }
+function drawMedicoGround(cx, cy) { for (const o of KFX) if (o.k === 'mdsplat') { const f = o.t / o.life; efSalpicon(ctx, o.x - cx, o.y - cy, o.r * (0.6 + 0.4 * Math.min(1, o.t / 0.12)), '#38b6f2', 0.85 * Math.min(1, o.t / 0.08) * (1 - f * f), o.seed); } }
 function drawMedicoAir(cx, cy) {
   const g = ctx;
   for (const Q of players) if (Q.c.id === 'medico' && Q.uber > 0 && !Q.dead) { mdUberShine(Q, cx, cy); const T = Q.beamIdx >= 0 ? players.find(o => o.idx === Q.beamIdx) : null; if (T && !T.dead && T !== Q) mdUberShine(T, cx, cy); }
@@ -71,7 +71,7 @@ function drawMedicoAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'mdcross') { const yy = y - f * 30; const s = (o.s || 8) * rkBack(Math.min(1, f * 5)); mdCruz(g, x + Math.sin(f * 7 + o.x) * 3, yy, s, Math.min(1, (1 - f) * 2.6), Math.sin(f * 6 + o.x) * 0.16, o.gold); g.globalAlpha = 1; }
     else if (o.k === 'mdvida') { const Q = o.o; if (!Q) continue; g.save(); g.globalCompositeOperation = 'lighter'; const X = Q.x - cx, Y = Q.y - cy, L = Math.hypot(X - x, Y - y) || 1, nx = -(Y - y) / L, ny = (X - x) / L, en = u => { const e = u * u * (3 - 2 * u), b = Math.sin(e * Math.PI) * o.h; return [x + (X - x) * e + nx * b, y + (Y - y) * e + ny * b]; }; for (let i = 6; i >= 0; i--) { const u = f - i * 0.05; if (u < 0) continue; const p = en(u), s = o.s * (1 - i * 0.12) * (i ? 1.5 : 2.4); g.globalAlpha = (i ? 0.5 * (1 - i / 7) : 1) * Math.min(1, (1 - f) * 5); g.drawImage(cdSoft(i ? '255,70,80' : '255,214,205'), p[0] - s, p[1] - s, s * 2, s * 2); } g.restore(); }
-    else if (o.k === 'mddrop') { g.globalAlpha = Math.min(1, (1 - f) * 2.5); g.fillStyle = `rgb(${MD_BLUE})`; g.beginPath(); g.arc(x, y - o.z, o.s, 0, TAU); g.fill(); }
+    else if (o.k === 'mddrop') { g.globalAlpha = Math.min(1, (1 - f) * 2.5); const s = o.s * 1.5; g.fillStyle = '#1688cc'; g.beginPath(); g.arc(x, y - o.z, s, 0, TAU); g.fill(); g.fillStyle = `rgb(${MD_BLUE})`; g.beginPath(); g.arc(x - s * 0.15, y - o.z - s * 0.15, s * 0.76, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * 0.35, y - o.z - s * 0.4, s * 0.26, 0, TAU); g.fill(); }
     else if (o.k === 'mdglass') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = 'rgba(226,232,240,.9)'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(4, -1); g.lineTo(0, 3); g.closePath(); g.fill(); g.restore(); }
     else if (o.k === 'mdsaw') {   // la sierra barre el arco: dientes que giran
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), a = o.a - 0.8 + 1.6 * p, R = 62, px = qx + Math.cos(a) * R, py = qy + Math.sin(a) * R;

@@ -647,7 +647,18 @@ function efMiedo(g, x, y, r, a) {   // asustado: el propio bicho (ya teñido de 
   const t = game.t, s = r * 0.3, sx = Math.sin(t * 46) * 1.2; g.save(); g.translate(x + sx, y); g.rotate(a); for (const d of [-1, 1]) { g.fillStyle = '#0b1450'; g.beginPath(); g.ellipse(r * 0.62, d * r * 0.36, s * 1.12, s * 1.28, 0, 0, TAU); g.fill(); g.fillStyle = '#fffdf2'; g.beginPath(); g.ellipse(r * 0.62, d * r * 0.36, s * 0.96, s * 1.1, 0, 0, TAU); g.fill(); g.fillStyle = '#10122a'; g.beginPath(); g.arc(r * 0.7 + Math.sin(t * 9) * s * 0.18, d * r * 0.34, s * 0.34, 0, TAU); g.fill(); } g.restore();
   g.fillStyle = '#c9ebff'; for (let i = 0; i < 3; i++) { const u = (t * 1.6 + i / 3) % 1, b = -Math.PI / 2 + (i - 1) * 0.8, d = r * (1.1 + 0.7 * u), z = r * 0.17 * (1 - u); g.save(); g.globalAlpha = 1 - u; g.translate(x + Math.cos(b) * d, y + Math.sin(b) * d); g.rotate(b); g.beginPath(); g.moveTo(z * 2.4, 0); g.quadraticCurveTo(0, z * 1.3, -z, 0); g.quadraticCurveTo(0, -z * 1.3, z * 2.4, 0); g.fill(); g.restore(); }
 }
-function efCharco(g, x, y, r, sd) {   // ralentizado: pisa un charco viscoso que se le pega a los pies
+function efMarca(g, x, y, r, f, col, sd = 0, grieta = 1) {   // quemadura en el suelo: hollín modelado, losas rotas y una brasa del color del ataque que se apaga; f va de 0 a 1
+  const im = artGet('fx-quemado'), k = Math.min(1, f * 12) * Math.min(1, (1 - f) * 2.4), s = r * 1.25; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.85 * k;
+  if (im) { g.save(); g.translate(x, y); g.rotate(sd * 2.7); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); } else g.drawImage(cdSoft('8,6,8'), x - s, y - s, s * 2, s * 2);
+  if (grieta && r > 14) { g.globalAlpha = 1; efGrieta(g, x, y, r * 0.95, 0.9 * k, sd, Math.min(1, f * 14)); }
+  if (col) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.75 - f * 1.5); g.drawImage(cdSoft(col), x - r, y - r, r * 2, r * 2); } g.restore();
+}
+function efSalpicon(g, x, y, r, col, al, sd) {   // mancha de líquido en el suelo, con su sombra y un brillo húmedo
+  const W = efHoja('fx-mancha', col, 384, 384); if (!W) return; const N = efHoja('fx-mancha', '#06121a', 384, 384), q = Math.floor(Math.abs(sd) * 7) % 4; g.save(); g.translate(x, y); g.rotate(sd * 3);
+  g.globalAlpha = al * 0.4; g.drawImage(N, (q % 2) * 192, (q >> 1) * 192, 192, 192, -r * 1.42, -r * 1.42, r * 2.84, r * 2.84); g.globalAlpha = al; g.drawImage(W, (q % 2) * 192, (q >> 1) * 192, 192, 192, -r * 1.35, -r * 1.35, r * 2.7, r * 2.7); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.6; g.translate(x - r * 0.3, y - r * 0.34); g.rotate(-0.7); g.drawImage(cdSoft('255,255,255'), -r * 0.3, -r * 0.1, r * 0.6, r * 0.2); g.restore();
+}
+function efPringue(g, x, y, r, sd) {   // ralentizado: pisa un charco viscoso que se le pega a los pies
   const c = efEstHoja('charco', 160, (q, H) => { const b = k => { q.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * TAU / 48, d = H * k * (0.82 + 0.1 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 5 + 2)); q.lineTo(Math.cos(a) * d, Math.sin(a) * d * 0.78); } q.closePath(); }; q.fillStyle = 'rgba(8,30,62,.75)'; b(1.08); q.fill(); const G = q.createRadialGradient(-H * 0.2, -H * 0.25, H * 0.1, 0, 0, H); G.addColorStop(0, '#a8e6ff'); G.addColorStop(0.45, '#3a9fdc'); G.addColorStop(1, '#135a94'); q.fillStyle = G; b(0.98); q.fill(); q.strokeStyle = 'rgba(232,250,255,.85)'; q.lineWidth = 3.5; q.lineCap = 'round'; q.beginPath(); q.ellipse(-H * 0.12, -H * 0.08, H * 0.6, H * 0.42, 0, 3.4, 4.9); q.stroke(); });
   const p = 1 + 0.05 * Math.sin(game.t * 3 + sd), s = r * 1.62; g.save(); g.globalAlpha = 0.8; g.drawImage(c, x - s * p, y + r * 0.25 - s / p, s * 2 * p, s * 2 / p); g.restore();
 }
