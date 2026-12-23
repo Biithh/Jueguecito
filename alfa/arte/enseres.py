@@ -402,6 +402,12 @@ def monticulo(f):   # tierra removida que avanza hacia +x: lomo de terrones cuar
     for s in (-1, 1):   # garras rosadas apartando la tierra
         k = 5*math.sin((f+(0 if s > 0 else .5))*TAU); E(36+k, s*17, 9, 9, 7, 6, '#e8a0a8', gloss()); [T([(42+k, s*17+q*4.4, 10), (49+k, s*17+q*5.6, 9), (54+k, s*17+q*6, 4)], 1.9, '#f4ead4', gloss()) for q in (-1, 0, 1)]
     E(40, 0, 13, 6.5, 6, 5.5, '#3a2618', cloth()); E(46, 0, 14, 3.6, 3.4, 3.2, '#ff8fa4', gloss())
+def buceo(f):   # charco de tinta vivo, en blanco (el juego lo tiñe): lomo brillante, lóbulos que respiran, onda de proa hacia +x y gotas sueltas
+    n, m = 120, 26; a = np.arange(n)*TAU/n; R = 40*(1+.09*np.sin(a*3+f*TAU)+.07*np.sin(a*5-f*TAU*2+1)+.05*np.sin(a*8+f*TAU))*(1+.13*np.cos(a)); t = np.linspace(0, 1, m)
+    r = R[None]*np.sin(t*math.pi/2)[:, None]; X, Y = r*np.cos(a), r*np.sin(a)*.86; d = np.hypot(X-6, Y); Z = 11*np.sqrt(np.clip(1-(r/R[None])**2.6, 0, 1))+2.6*np.sin(d*.34-f*TAU)*np.clip(1-r/R[None], 0, 1)+7*np.exp(-((X-14)**2+(Y*.8)**2)/150)
+    V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')
+    seed(7)
+    for k in range(9): q = (RNG.random()+f) % 1; b = math.pi+RNG.uniform(-1.3, 1.3); u = 44+q*14; s = 4.6*(1-q)+1; E(math.cos(b)*u, math.sin(b)*u*.86, s*.4, s*1.25, s, s*.8, '#b8b8b8', gloss(), b)
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -415,6 +421,7 @@ if __name__ == '__main__':
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
     elif hoja == 'topo': [grupo(lambda f=f: monticulo(f), 64+i*128, 64) for i, f in enumerate((0, .33, .66, None))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-topo.webp
+    elif hoja == 'buceo': [grupo(lambda f=f: buceo(f), 64+i*128, 64) for i, f in enumerate((0, .25, .5, .75))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=-.5, look='High Contrast')   # fx-buceo.webp
     elif hoja == 'cine': pelicula(); shoot(sys.argv[1], 0, 0, 512, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cine.webp
     elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp

@@ -1253,6 +1253,14 @@ function drawPlayer(cx, cy) {
     ctx.restore();
     return;
   }
+  if (P.submerged && artGet('fx-buceo')) {   // Mancha buceando: charco vivo que respira y empuja una onda por delante (arte/enseres.py buceo)
+    const T = efHoja('fx-buceo', c.color, 512, 128), im = artGet('fx-buceo'), w = 74, q = game.t * (P.moving ? 9 : 3), i = Math.floor(q) % 4, f = q % 1, cw = im.naturalWidth / 4;
+    if (T) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(4,20,30,.3)'; ctx.beginPath(); ctx.ellipse(3, 5, 25, 21, 0, 0, TAU); ctx.fill(); ctx.rotate(a);
+      for (const [k, al] of [[i, 1], [(i + 1) % 4, f]]) { ctx.globalAlpha = al; ctx.drawImage(T, k * 128, 0, 128, 128, -w / 2, -w / 2, w, w); }
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28; ctx.drawImage(im, i * cw, 0, cw, cw, -w / 2, -w / 2, w, w); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      const pes = Math.sin(game.t * 1.7) > 0.985 ? 0.15 : 1; for (const s of [-1, 1]) { ctx.fillStyle = '#083344'; ctx.beginPath(); ctx.ellipse(9, s * 6.4, 5, 5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#f8fdff'; ctx.beginPath(); ctx.ellipse(9.4, s * 6.4, 4 * pes, 4, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.ellipse(10.8, s * 6.2, 2 * pes, 2.2, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(11.4, s * 6.2 - 0.8, 0.7, 0, TAU); ctx.fill(); }
+      ctx.restore(); return; }
+  }
   if (P.submerged) {   // Mancha buceando: solo se ve una mancha que se mueve y sus ojos
     ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = c.color;
     ctx.beginPath(); for (let i = 0; i < 10; i++) { const aa = i * TAU / 10, rr = 17 + Math.sin(game.t * 9 + i * 1.7) * 3; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr * 0.75); } ctx.closePath(); ctx.fill();
