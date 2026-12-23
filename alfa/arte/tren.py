@@ -165,7 +165,8 @@ def paisaje(out):
     for x in (CX-440, CX+440): B(metal()).add(tr(cbox(5, T+200, 9, 1), x, T/2, 0), '#c4ccda')
     CO = [('#7a2f14', '#b84f1c', '#e8842c', '#ffc05a'), ('#8a4a12', '#cc8420', '#f0b838', '#ffe88a'), ('#5a1f1a', '#94302a', '#cc4a3a', '#f08a5a'), ('#33501f', '#53742a', '#7f9a3a', '#bcc860')]
     def arb(x, y, r, c, sd): seed(sd); B(wood(), True).add(tr(cyl(r*.13, 40, 10, 1), x, y), '#5a3f2a'); bush(x, y, r, 34, cols=c, blobs=crown(r, sd, 8), leafs=7.6, dens=.055)
-    def pino(x, y, r, sd): [B(leaf()).add(tr(lathe([(r*(1-k*.17), 0), (r*(.52-k*.1), 20), (.4, 30)], 11), x, y, 10+k*17, rot=k*.7+sd), ['#1f4a34', '#275a3c', '#2f6a44', '#3f7f50', '#54945c'][k]) for k in range(5)]
+    from camping import pino as abeto
+    def pino(x, y, r, sd): B(wood(), True).add(tr(cyl(r*.13, 40, 10, 1), x, y), '#4a3324'); abeto(x, y, r*1.08, 300+sd, [('#1f4a34', '#275a3c', '#17392a', '#6fa85c'), ('#2a4a22', '#365c2c', '#1f3a1c', '#98b850'), ('#1c4640', '#265a50', '#153832', '#6aa890')][sd % 3])
     A, P2 = rep(arb), rep(pino); PT = []
     def libre_(x, y, r): return abs(x-CX) > 500+r and abs(x-rio(y)) > 128+r*.7 and abs(x-carre(y)) > 46+r*.7 and not any(q[0]-r*.8 < x < q[2]+r*.8 and any(q[1]-r*.8 < y+w < q[3]+r*.8 for w in (-T, 0, T)) for q in ZON) and all(min(math.hypot(x-a, y-b+w) for w in (-T, 0, T)) > (r+c)*.82 for a, b, c in PT)
     ZON = [(2140, 120, 2520, 560), (2740, 640, 3180, 1180), (640, 900, 1040, 1420), (2150, 1130, 2500, 1500)]; i = 0
@@ -183,7 +184,7 @@ def paisaje(out):
     for i in range(11): x, y = RNG.uniform(2900, 3150), RNG.uniform(1060, 1150); el(x, y, 13, 15, 11, 11, '#f4eee0'); el(x+14, y+2, 16, 6, 5, 5, '#3a3230')
     [B(leaf(), True).add(tr(lathe([(3, 0), (17, 7), (20, 16), (13, 25), (3, 28)], 14), x, y), pick(['#e8762a', '#f0903a', '#d8621c'])) for x, y in [(2170+(i % 7)*48+RNG.uniform(-8, 8), 1160+(i//7)*62+RNG.uniform(-8, 8)) for i in range(38)]]; [flower(RNG.uniform(2160, 2490), RNG.uniform(1140, 1490), 5, 13, pick(['#4a7a2a', '#5f8f34']), '#6a9a3a') for _ in range(130)]
     for i in range(30): y = RNG.uniform(0, T); s = RNG.choice((-1, 1)); rep(lambda x, y, r: B(stone(), True).add(tr(rock(r, .8), x, y, -22), '#8a8478'))(rio(y)+s*RNG.uniform(84, 124), y, RNG.uniform(10, 24))
-    shoot(out, 0, 0, 3200, T, .75, 24)
+    shoot(out, 0, 0, 3200, T, 1, 20)
 def piezas(out):
     def pas(c1, c2, piel, pelo, mel, extra=None, fal=True): ge.cuerpo(c1, c2, 1, fal); ge.cabeza(piel, pelo, mel); [ge.brazo(s, [(8, s*13, 18), (15, s*9, 18)], c1, piel) for s in (-1, 1)]; extra and extra()
     def gorra(c, v): B(cloth(), True).add(tr(lathe([(8.8, 0), (10.4, 5), (10, 8), (.4, 9)], 26), 0, 0, 33), c); B(gold(), True).add(tr(torus(9, 1, 28, 6), 0, 0, 35), LAT); B(gloss(), True).add(tr((ball(1, 16)[0]*np.array([6, 8, 1.4]), ball(1, 16)[1]), 8, 0, 34), v)

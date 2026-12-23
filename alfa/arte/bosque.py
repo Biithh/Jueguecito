@@ -42,7 +42,7 @@ def santuario():   # tres anillos de losas, canal seco con raíces, columnas y e
         if k == 2: columna(px, py, 26); columna(px+math.cos(a+.9)*48, py+math.sin(a+.9)*48, 0, 15, a+.9)
         else: columna(px, py, 96 if k == 0 else RNG.uniform(34, 58))
     for a0, a1 in [(TAU*.5/12, TAU*1.5/12), (TAU*7.5/12, TAU*8.5/12-.26)]:   # dintel que aún aguanta
-        for t in np.linspace(a0+.06, a1-.06, 5): B(stone()).add(tr(cbox(32, 30, 15, 3), x+math.cos(t)*285, y+math.sin(t)*285, 113, rot=t), pick(PIED))
+        for j, t in enumerate(np.linspace(a0+.06, a1-.06, 5)): B(stone()).add(tr(cbox(32, 30, 15, 3), x+math.cos(t)*285, y+math.sin(t)*285, 113+[0, 1.1, .5, 1.6, .2][j], rot=t), pick(PIED))
     for r_, z0, h in [(50, 4, 8), (38, 12, 8), (27, 20, 9)]: B(stone()).add(tr(lathe([(r_, 0), (r_, h-2), (r_-3, h)], 8), x, y, z0, rot=math.pi/8), pick(['#b9bcab', '#a5a897', '#c9ccba'], .03))
     B(stone()).add(tr(rock(17, .75, .28), x, y, 34), '#8f9486'); B(metal(), True).add(tube([(x-1, y+1, 38), (x+6, y-9, 66)], 3.4, 6), '#eaf2ff'); B(gold(), True).add(tube([(x-4, y-14, 66), (x+18, y-4, 66)], 2.8, 8), '#ffd166'); B(wood(), True).add(tube([(x+6, y-9, 66), (x+11, y-16, 82)], 2.6, 8), '#28508f'); B(gloss(), True).add(tr(ball(4.6, 14), x+12, y-18, 85), '#4fd2ff'); lamp(x, y+6, 96, '#8fd8ff', 8, 8); luz(x, y, 240, '150,205,255', .12); sol(x, y, 30)
     for i in range(9):   # raíces que han roto el anillo

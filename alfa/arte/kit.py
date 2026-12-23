@@ -353,7 +353,10 @@ def shoot(out, x0, y0, x1, y1, k=1, samples=48, alpha=False, expo=0, look='Mediu
         vis = cl.name == only if only else cl.name not in hide
         for q in cl.objects: q.visible_camera = vis
     for q in s.collection.objects:
-        if q.type == 'MESH': q.visible_camera = not only and '_sombra_' not in q.name
+        if q.type == 'MESH':
+            q.visible_camera = not only and '_sombra_' not in q.name
+            if '_sombra_' in q.name: q.visible_diffuse = False   # la copa que luego dibuja el juego tapa el sol, pero deja pasar la luz del cielo: debajo queda sombra, no un agujero negro
+    if s.world: s.world.cycles.sampling_method = 'NONE'
     r = s.render; r.engine = 'CYCLES'; cy = s.cycles; cy.samples = samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 5; cy.diffuse_bounces = 3; cy.glossy_bounces = 2; cy.transparent_max_bounces = 6; cy.caustics_reflective = False; cy.caustics_refractive = False; cy.sample_clamp_indirect = 4
     r.resolution_x, r.resolution_y, r.resolution_percentage = round(w*k), round(h*k), 100; r.film_transparent = alpha or bool(only); r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA' if r.film_transparent else 'RGB'; r.filter_size = 1.3
     s.view_settings.view_transform = 'Standard'; s.view_settings.exposure = expo
