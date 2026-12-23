@@ -143,21 +143,24 @@ const Arsenal=(()=>{
    ctx.lineCap='round';ctx.strokeStyle=ink;ctx.lineWidth=7.4;ctx.beginPath();ctx.moveTo(6.2,-4);ctx.lineTo(6.6,y);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=5.2;ctx.stroke();
    const w=3.8+lift*.5,h=5.6+lift*.6;el(6.8,y+1.6,w,h,lit(boot,'#0a0816',6,y+3,7),ink,1.2);ln(`M5 ${y+4.4}Q6.8 ${y+6.2} 8.6 ${y+4.4}`,'#ffffff40',.9)})
  }
- // Tela: el dobladillo ondea y la capa se alarga al correr. Pliegues en cuña, de los hombros al borde.
- function cape(kindName,fabric,o,t,trim){
-  const g=o.pl?Pulido.gait(o.pl):o.moving?1:0,bat=kindName==='bat',N=bat?6:10,W=(bat?25:17.5)*(1-g*.07),L=(bat?28:25.5)+g*4,amp=.7+g*1.5;
-  const hem=[];for(let i=0;i<=N;i++){const u=i/N*2-1,wv=sin(t*(3.4+g*4.6)-i*.95)*amp;hem.push([u*W+wv*.5,-L+(bat?(i%2?8:0)-Math.abs(u)*2:Math.pow(Math.abs(u),2.6)*9)+wv*(1-Math.abs(u)*.5)])}
-  const a=hem[0],z=hem[N];
-  const path=()=>{ctx.beginPath();ctx.moveTo(-13,4);ctx.bezierCurveTo(-18,-4,-15.5,-10,a[0],a[1]);
-   for(let i=1;i<=N;i++){const p=hem[i-1],q=hem[i];if(bat)ctx.quadraticCurveTo((p[0]+q[0])/2,(p[1]+q[1])/2+2,q[0],q[1]);else{const n=hem[min(N,i+1)];ctx.quadraticCurveTo(q[0],q[1],i<N?(q[0]+n[0])/2:q[0],i<N?(q[1]+n[1])/2:q[1])}}
-   ctx.bezierCurveTo(15.5,-10,18,-4,13,4);ctx.closePath()};
-  const f=hex(fabric),gr=ctx.createLinearGradient(0,0,0,-L-2);gr.addColorStop(0,mix(f,'#0b0920',.5));gr.addColorStop(.5,f);gr.addColorStop(.86,mix(f,'#ffffff',.12));gr.addColorStop(1,mix(f,'#0b0920',.1));
-  path();ctx.fillStyle=gr;ctx.fill();ctx.save();ctx.clip();
-  for(let i=1;i<N;i+=bat?1:2){const h=hem[i],n=hem[min(N,i+1)],x=h[0]*.38,d=1.1+.5*sin(i*2.1);   // cuña de sombra y, a su lado, el lomo iluminado
-   ctx.fillStyle='#0b09203d';ctx.beginPath();ctx.moveTo(x,-3);ctx.quadraticCurveTo(h[0]*.7,-L*.5,h[0]-d,h[1]-3);ctx.lineTo(n[0]*.96,n[1]-3);ctx.quadraticCurveTo(h[0]*.74,-L*.5,x,-3);ctx.fill();
-   ctx.strokeStyle='#ffffff24';ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h[0]*.55,-L*.42);ctx.quadraticCurveTo(h[0]*.76,-L*.7,h[0]-d,h[1]+2.6);ctx.stroke()}
-  if(trim){path();ctx.strokeStyle=mix(trim,'#5a2e10',.25);ctx.lineWidth=5.4;ctx.stroke();path();ctx.strokeStyle=trim;ctx.lineWidth=3.8;ctx.stroke()}
-  ctx.restore();path();ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.stroke()
+ // Capa: cae de los hombros hacia atrás, se abre hacia el borde y ondea; al correr se alarga.
+ // tipo: 'bat' (borde en picos), 'faldon' (abrigo: dos faldones con la abertura en medio) o capa normal.
+ function cape(kindName,fabric,o,t,trim,k=1){
+  const g=o.pl?Pulido.gait(o.pl):o.moving?1:0,bat=kindName==='bat',fal=kindName==='faldon',N=bat?6:fal?4:6;
+  const W=(bat?25:fal?15.5:22)*(1-g*.07)*k,L=((bat?28:fal?21.5:28)+g*4.5)*k,amp=.6+g*1.5,X=fal?11:11.5;
+  const f=hex(fabric),osc=mix(f,'#0b0920',.4),luz=mix(f,'#ffffff',.22);
+  const hem=[];for(let i=0;i<=N;i++){const v=i/N*2-1,a=sin(t*(3.1+g*4.4)-i*1.05)*amp;hem.push([v*W+a*.5,-L+(bat?(i%2?7.5:0)-Math.abs(v)*2:Math.abs(v)**2.6*5.5-(i%2?0:1.1))+a])}
+  const borde=(a,b)=>{for(let i=a+1;i<=b;i++){const p=hem[i-1],q=hem[i];if(bat)ctx.quadraticCurveTo((p[0]+q[0])/2,(p[1]+q[1])/2+2.6,q[0],q[1]);else ctx.bezierCurveTo(p[0]+(q[0]-p[0])*.4,p[1]+.2,q[0]-(q[0]-p[0])*.4,q[1]+.2,q[0],q[1])}};
+  // trozo de tela entre dos puntos del borde; n: dónde nace arriba
+  const tela=(a,b,na,nb,rec=0)=>{const p=hem[a],q=hem[b];ctx.beginPath();ctx.moveTo(na,3);ctx.bezierCurveTo(na*1.16,-L*.3,p[0]*.94,-L*.6,p[0],p[1]);borde(a,b);ctx.bezierCurveTo(q[0]*.94,-L*.6,nb*1.16,-L*.3,nb,3);ctx.closePath()};
+  // pliegue: cuña de sombra que nace en el hombro y se ensancha hasta el borde
+  const cuña=(v,an,c,y0=-6)=>{const x=v*W*.98,y=-L+Math.abs(v)**2.6*5.5+1.2;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(v*X*1.02,y0);ctx.quadraticCurveTo(v*(X+W)*.52,-L*.55,x-an,y-3);ctx.lineTo(x+an,y-3);ctx.quadraticCurveTo(v*(X+W)*.52+an*.5,-L*.55,v*X*1.02+.6,y0);ctx.fill()};
+  const raya=(v,c)=>{const x=v*W*.97;ctx.strokeStyle=c;ctx.lineWidth=1.35;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(v*(X*.55+W*.45),-L*.5);ctx.quadraticCurveTo(v*(X*.3+W*.7),-L*.72,x,-L+Math.abs(v)**2.6*5.5+4.4);ctx.stroke()};
+  const pinta=(a,b,na,nb,pl)=>{
+   ctx.lineJoin='round';tela(a,b,na,nb);ctx.fillStyle=f;ctx.fill();ctx.save();ctx.clip();pl();
+   if(trim){tela(a,b,na,nb);ctx.strokeStyle=trim;ctx.lineWidth=5.6;ctx.stroke()}ctx.restore();tela(a,b,na,nb);ctx.strokeStyle=ink;ctx.lineWidth=1.45;ctx.stroke()};
+  if(fal){pinta(0,2,-X,-.9,()=>{cuña(-.18,2.6,osc);raya(-.72,luz)});pinta(2,4,.9,X,()=>{cuña(.86,3.4,osc);cuña(.14,1.5,osc);raya(.42,luz)});return}
+  pinta(0,N,-X,X,()=>{cuña(-.5,2.2,osc);cuña(.1,2.9,osc);cuña(.86,5,osc);raya(-.78,luz);raya(-.2,luz);raya(.46,luz)})
  }
- return {hold,legs,cape,lit,mix,hex,kind,swords,arms,guns}
+ return {hold,legs,cape,halo,lit,mix,hex,kind,swords,arms,guns}
 })();

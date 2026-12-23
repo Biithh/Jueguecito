@@ -147,7 +147,7 @@ const Figuras=(()=>{
   aang: 'robe wind ef7e2b ffd146',
   frieren: 'robe staff ede8dc d59928',
   gambito: 'coat card 804330 f760c7',
-  shangchi: 'gi rings 9d1425 66c4ff',
+  shangchi: 'suit rings a81c2c f0c04a',
   genji: 'plate star 808c93 7ffd3c',
   joker: 'cloak knife 211c32 f52a42',
   doom: 'cape blast 0d7041 c8d6e5',
@@ -211,16 +211,14 @@ const Figuras=(()=>{
   ctx.save();ctx.rotate(wind*.036);
   if(cloak){
    const long=['cloak','robe','cape','bat'].includes(kind);
-   if(!long)ctx.scale(.93,.85);
    const fabric=id==='espina'?'#d51b39':id==='caballerito'?'#434660':id==='respiro'?'#299165':A;
    const trim=['frieren','hechicero','reyhielo','sonrisa','mago'].includes(id)?gold:null;
-   Arsenal.cape(kind,fabric,o,t,trim);
-   if(kind==='check')for(let j=-2;j<2;j++)for(let n=0;n<3;n++)hrect(j*8,-23+n*6,8,6,(j+n)%2?ink:fabric);
-   if(id==='piccolo'||id==='frieren')pair(()=>el(13,-9,7,9,'#fffae9',ink,1.1,.42));
+   Arsenal.cape(long||kind==='check'?kind:'faldon',fabric,o,t,trim);
+   if(kind==='check')for(let j=0;j<5;j++)for(let n=0;n<3;n++)if((j+n)%2)tr(`M${-15+j*6} ${-23+n*5.4}h6v5.4h-6Z`,'#0b2a26cc',null);
   }
   if(kind==='wing')pair(()=>{ctx.rotate(wind*.05);tr('M7 0Q16 -6 33 -21Q33 -11 26 -6Q33 -10 32 -7Q26 2 14 4Z',A);ln('M13 -1Q23 -5 28 -12',B,1.4)});
   const shirt=bare.has(id)?f:A;
-  el(0,-5,16,13,Arsenal.lit(shirt,Arsenal.mix(Arsenal.hex(shirt),'#0b0920',.5),0,-7,17),ink,1.4);ln('M-12 -11Q-8 -16.4 0 -17','#ffffff4d',1.3);
+  el(0,cloak?0:-5,cloak?15:16,cloak?12.6:13,Arsenal.lit(shirt,Arsenal.mix(Arsenal.hex(shirt),'#0b0920',.5),0,-7,17),ink,1.4);if(!cloak)ln('M-12 -11Q-8 -16.4 0 -17','#ffffff4d',1.3);
   if(id==='espartano'){ln('M-12 0L8 -15','#713e31',4);ln('M-14 -7L0 -16','#9d2b26',2)}
   if(gi&&!bare.has(id)){
    el(0,-12,16,8,A);
@@ -257,17 +255,31 @@ const Figuras=(()=>{
  const puñera=(id,B,kind)=>id in PUÑERA?PUÑERA[id]:['robe','coat','gi','vest','plate','runner','tunic','check','school','dress','show'].includes(kind)?B:null;
  // manos con guante de su color
  const GUANTE={doom:'#a8b2c2',tronador:'#ffca9b',titan:'#1d6ac0',estrella:'#d8323f',garras:'#2f55b8',visor:'#fdca30',forjadora:'#f4f6fb',escopetera:'#3a2a26',ingeniero:'#e8b04a',cazaespectros:'#3a3330',joker:'#e0283c',jardinero:'#e8c89a',medico:'#d8453c',segador:'#2a2638',gambito:'#c98a6a',angel:'#f0a83a',mercenario:'#20192b',blaster:'#f92639',verdugo:'#55643a',cazadora:'#f58d19',genji:'#a8b2c2',tron:'#1d2a48',escudera:'#c9ccd6',armadura:'#c41e34',wshb:'#a81c2c'};
+ // Samus: el cañón es el propio antebrazo, sale del hombro y acaba en la boca (bocas.js: 16, 30)
+ function canonSamus(o){
+  const q=o.pl,r=q&&typeof game!=='undefined'&&game?Math.max(0,1-(game.t-(q.portR??-9))/.12)*2.6:0,G=(a,b)=>Estilo.tinta(a,b);
+  ctx.translate(16.4,-r);ctx.lineJoin=ctx.lineCap='round';
+  tr('M-5.4 -1L-6 6H6L5.4 -1Z','#c96a10',ink,1.3);
+  tr('M-6.2 9L-5.6 24.5H5.6L6.2 9Z',G('#2f9e74','#0f4d3c'),ink,1.4);
+  ln('M-3.6 11.5L-3.2 22','#a9f5cf',1.5);ln('M2.4 11V22.5','#0f4d3c',1.1);
+  tr('M-7.6 4.4Q0 7 7.6 4.4L7 10.6Q0 13 -7 10.6Z',G('#4fc795','#1c6e53'),ink,1.3);ln('M-5.6 7.2Q-3 8.3 -.4 8.4','#d6ffe9',1.2);
+  tr('M-6.8 23.4Q0 25.6 6.8 23.4L6.2 29Q0 31.2 -6.2 29Z',G('#4fc795','#1c6e53'),ink,1.3);
+  el(0,29,4.3,1.7,'#08231c',ink,.9);el(0,29,2.7,.95,'#8dffc4',null);
+  ctx.translate(-.6,r-.6);ctx.scale(1.16,1.16);Equipo.H.esfera(Estilo.tonos('#f58d19'),Estilo.tonos('#51e790'))
+ }
  function sleeve(kind,item,s,A,B,o,t,id){
+  if(id==='cazadora'&&s>0&&!soloMano){canonSamus(o);return false}
   const fur=paws[id],skin=tones[id]||fur||'#ffca9b',strong=bare.has(id);
   const wrapped=covered.has(id)||kind==='ninja';
   const hand=GUANTE[o.look||id]?GUANTE[o.look||id]:id==='prodigio'?cream:id==='aracnido'&&o.look?ink:mitts.has(id)?cream:id==='aracnido'?(o.look?ink:'#e4363d'):wrapped?A:skin;
   const punch=['fist','power','gems','claw','hoof'].includes(item);
   const swing=o.recoil||0;
-  const pm=o.pl&&!Bocas.fixed.has(id)?Posturas.mano(o.pl,id,s):null,sx=strong?16.7:fur?13.5:15.7;let giro=0,largo=0;
+  if(id==='shangchi')Equipo.aros(Math.max(0,5-Math.floor(((o.pl?.armaFuera||0)+(s>0?1:0))/2)));
+  const cojo=soloMano||arma(item,id,s,o),pm=postura(id,s,o,cojo),sx=strong?16.7:fur?13.5:15.7;let giro=0,largo=0;
   ctx.translate(sx,pm?-1:(s>0?-.3:-2.3)+Math.sin(t*4+s)*.6);
   if(pm){giro=Math.atan2(sx-pm.x,pm.y+1);largo=Math.hypot(pm.x-sx,pm.y+1);ctx.rotate(giro)}
   else{ctx.rotate(-.16+(swing*.35*(o.swing===s?1:-.1)));if(o.moving)ctx.translate(0,Math.sin(t*12)*s*2.7)}
-  if(o.look==='lfg4'&&o.big){
+  if(o.look==='lfg4'&&o.big&&!soloMano){
    el(0,0,6.6,8.2,'#b72532',ink,1.3);
    el(1,3,6.4,8,'#2d1f32','#f65259',.85);
    ln('M-3 -3L1 0L-1 3L5 5','#fa5956',1.14);
@@ -278,6 +290,10 @@ const Figuras=(()=>{
   }
   const sleeveless=strong||id==='elastico'||id==='karateka'||id==='guerrero'||id==='aang';
   const dx=pm?0:4.2,dy=pm?largo:(fur?13.4:16)+(punch?5:-2)*swing+Math.sin(t*3)*.65;   // la mano, delante del hombro
+  if(soloMano){   // solo colocarse en la mano: ahí se dibuja el arma, por debajo del brazo y del puño
+   if(pm){ctx.translate(0,largo);ctx.rotate(-giro+(pm.a||0));if(pm.k)ctx.scale(pm.k,pm.k)}else{ctx.translate(dx,dy);ctx.rotate(.1)}
+   return true
+  }
   if(!(fur&&(id==='gunter'||id==='arrendajo')))Estilo.brazo(0,.5,dx,dy-1,strong?10.2:fur?7:7.8,fur||sleeveless?skin:id==='miku'?ink:id==='paragon'?'#275daa':A,puñera(id,B,kind));
   if(Equipo.tiene()&&!fur){}else if(fur){
    if(id==='gunter'||id==='arrendajo'){tr('M-3 -6Q11 -4 4 14Q-2 9 -3 -6Z',fur);if(id==='arrendajo')ln('M0 2L5 4M0 5L4 7',ink,1.6);if(s<0||id==='arrendajo')return false}
@@ -314,7 +330,7 @@ const Figuras=(()=>{
    if(pm)return false;   // en postura de rayo la energía ya la pone el rayo
    if(swing>.08||o.pl?.overflow>0||o.pl?.abCd>0&&o.pl.abCd>o.pl.c.ability.cd-.48){
     const glow=item==='ki'||item==='ice'?cyan:item==='fire'?red:B;
-    ball(0,4,5,glow,null);star(0,4,5.6,white)
+    Arsenal.halo(0,4,9,glow,.7)
    }return false
   }
   return !['fist','gems','claw','none','glove'].includes(item)
@@ -367,7 +383,11 @@ const Figuras=(()=>{
   const steel=['mech','plate','metal'].includes(kind),drape=kind==='robe'||kind==='show'||kind==='horse';
   const power=item==='fist'||item==='power'||item==='claw'||item==='gems';
   const swing=o.recoil||0;
-  if(o.soft||alloy.has(id)&&Equipo.tiene()){if(!sleeve(kind,item,s,A,B,o,t,id))return}else{
+  if(o.soft||alloy.has(id)&&Equipo.tiene()){
+   const cojo=arma(item,id,s,o);
+   if(cojo){ctx.save();soloMano=true;const ok=sleeve(kind,item,s,A,B,o,t,id);soloMano=false;if(ok){ctx.translate(id==='gunter'?-5:0,id==='gunter'?-6:METE[item]||0);empuna(item,id,A,B,o,swing,t)}ctx.restore()}
+   if(!sleeve(kind,item,s,A,B,o,t,id)||cojo)return
+  }else{
   const pm=o.pl&&!Bocas.fixed.has(id)?Posturas.mano(o.pl,id,s):null;
   if(pm){ctx.translate(pm.x-1,pm.y-9);ctx.rotate((pm.a||0)*.6);if(pm.k)ctx.scale(pm.k,pm.k)}else{ctx.translate(14,s===1?-.7:-2.7);ctx.rotate(-.13+.05*Math.sin(t*4)+.48*swing*(o.swing===s?1:-.1));
   if(o.moving)ctx.translate(0,Math.sin(t*12)*s*2.7);}
@@ -396,7 +416,7 @@ const Figuras=(()=>{
    if(item==='hoof')ln('M-3 -1V2 Q0 6 4 2 V-1',gold,1.6)
   }else ball(0,1,4,hand,ink,1.3);
   }
-  if(item==='rings')for(let n=0;n<5-Math.floor(((o.pl?.armaFuera||0)+(s>0?1:0))/2);n++)hrect(-4,-10+n*2.25,9,1.8,s<0?cyan:gold,ink,.4,.6);
+  if(item==='rings')return;   // los aros van en el antebrazo (equipo.js)
   if(item==='gems'){ball(0,1,4,gold);for(let n=0;n<4;n++)ball(-3+n*2,0,1,[red,cyan,'#a737ff','#42fb68'][n],null)}
   if(item==='power'||item==='blast'||item==='ki'||item==='psi'||item==='runes'||item==='ice'||item==='void'||item==='flame'||item==='fire'||item==='wind'||item==='ring'||item==='spark'||item==='web'){
    const col=item==='ice'?cyan:item==='void'?(s>0?red:'#4988ff'):item==='ki'?cyan:B;
@@ -409,8 +429,24 @@ const Figuras=(()=>{
     if((o.pl?.armaFuera||0)<(s>0?1:2)){ball(0,3,6,'#65be4b');ball(-2,1,2,cream,null)}
     return
   }
-  if(o.pl?.armaFuera>0 && KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0||o.pl?.nuSin>game?.t)return;   // nuSin: el arma la dibuja su técnica (dioses.js)
-  if(s<0&&!['twin','twinblade','saw','cannon','missile'].includes(item))return;
+  if(sinArma(id,s,o)||s<0&&!DOS.has(item))return;
+  ctx.save();empuna(item,id,A,B,o,swing,t);ctx.restore();
+  if(AGARRA.has(item)&&!o.soft)ball(0,1,4.4,id==='triplet'?'#c98a4a':tones[id]||'#e0a37e',ink,1.3)
+ }
+ // --- armas en la mano: se dibujan ANTES que el brazo y el puño, que se cierran encima del mango
+ const AGARRA=new Set('blade sword knife needle twinblade nail plasma pen staff spear trident hammer maul axe scythe pick bat wrench cane rod bow card frame cash guitar mic chain book star saw drill dart bone rifle gun pistol twin cannon missile salt bottle syringe portal sound paint proton harp grenade bud'.split(' '));
+ const DOS=new Set(['twin','twinblade','saw','cannon','missile']);
+ // cuánto se adelanta el arma en la mano para que se vea la guarda, la boca o la cabeza por delante del puño
+ const METE={blade:2.6,sword:2.6,knife:3,needle:2.6,twinblade:2.6,nail:2.6,plasma:3,pen:4,staff:1,spear:0,trident:0,hammer:-1,axe:0,scythe:0,pick:0,bat:4,wrench:1,cane:0,rod:0,bow:0,card:4,frame:4,cash:4,mic:1,chain:2,book:3,star:6,saw:4,drill:4,dart:3,bone:3,rifle:5,gun:5,pistol:4,twin:4,cannon:1,missile:3,bottle:3,salt:3,grenade:4,bud:3,portal:5,sound:5,paint:5,proton:5,syringe:5,harp:4};
+ let soloMano=false;
+ const sinArma=(id,s,o)=>o.pl?.armaFuera>0&&KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0||o.pl?.nuSin>game?.t;   // nuSin: el arma la dibuja su técnica (dioses.js)
+ const arma=(item,id,s,o)=>AGARRA.has(item)&&(s>0||DOS.has(item))&&!sinArma(id,s,o);
+ function postura(id,s,o,cojo){
+  if(Bocas.fixed.has(id)&&!o.look)return Bocas.agarre(id,s,o.pl);
+  if(!o.pl)return null;
+  const p=Posturas.mano(o.pl,id,s);return p&&cojo&&(p.o||p.d)?{...p,o:0,d:0}:p   // con el arma en la mano no se abre la palma
+ }
+ function empuna(item,id,A,B,o,swing,t){
   ctx.rotate(-.16+(o.swinging?.45:0));
   if(Arsenal.hold(item,id,A,B,o,swing))return;
   switch(item){
@@ -1137,6 +1173,7 @@ const Figuras=(()=>{
    o={...o,soft:!o.a6&&!alloy.has(id)&&!['drone','car','metal','mech','block','wood'].includes(kind)&&!o.trueForm};
    if(o.soft&&id==='paragon')A='#c93238';
    o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone'&&id!=='come')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t);if(id==='paragon'&&!c.skin&&!o.flat){ctx.save();ctx.rotate(Math.PI/2);pgCape({r:15,o,t});ctx.restore()}else back(kind,id,A,B,o,t);
+   if(o.soft||alloy.has(id))Bocas.arma(c,o,A,B);
    if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));
    if(id==='aura'){ln('M-18 5 Q0 26 18 5',ink,4);ln('M-18 5 Q0 26 18 5',gold,2);ball(0,15,2.6,gold)}
    if(id==='miku')tr('M-4 6L4 6L2 17L0 20L-3 17Z',B);

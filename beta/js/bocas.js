@@ -275,17 +275,32 @@ const Bocas=(()=>{
      else line('M-3 -10H-1M-3 -8H-1','#8997a8',.8)
    }
  }
+ const brazoCanon=new Set(['cazadora']);   // el arma ES el antebrazo: la dibuja figuras.js
+ // distancia de la boca al puño que agarra el arma
+ const mango={scar:21,shotgun:21,super:21,smg:17,pistol:14,pulse:14,twin:14,device:16,air:16,leon:14,launcher:20};
+ const lados=p=>p.mode==='single'||p.mode==='double'?[1]:[-1,1];
+ const perfil=(c,q)=>q?.c?profile(q):ports[c.id];
+ // dónde va la mano que lleva el arma (null: esa mano está libre)
+ function agarre(id,s,q){
+   const p=q?.c?profile(q):ports[id];if(!p||!fixed.has(id)||brazoCanon.has(id)||p.type==='saber'||p.type==='eye'||!lados(p).includes(s))return null;
+   const r=q&&typeof game!=='undefined'&&game?max(0,1-(game.t-((s>0?q.portR:q.portL)??-9))/.09)*2.4:0;   // retroceso
+   return {x:p.x,y:p.y-(mango[p.type]||12)-r,a:0}
+ }
+ // el arma, antes que el brazo y el puño (Figuras.draw)
+ function arma(c,o,A,B){
+   const q=o.pl,p=perfil(c,q);if(!p||c.skin||p.type==='saber'||p.type==='eye'||!fixed.has(c.id)||brazoCanon.has(c.id))return;
+   for(const side of lados(p)){const h=agarre(c.id,side,q);ctx.save();ctx.translate(p.x*side,p.y+(h?h.y-p.y+(mango[p.type]||12):0));weapon(p.type,p.y,A,B);ctx.restore()}
+ }
  function paint(c,o,A,B){
-   const q=o.pl,p=q?.c?profile(q):ports[c.id];
+   const q=o.pl,p=perfil(c,q);
    if(!p||c.skin||p.type==='saber'||p.type==='eye')return;
-   const showGun=fixed.has(c.id)||c.id==='leon';
-   if(!showGun&&!muzzle.has(p.type))return;
-   for(const side of p.mode==='single'||p.mode==='double'?[1]:[-1,1]){
+   if(!fixed.has(c.id)&&c.id!=='leon'&&!muzzle.has(p.type))return;
+   for(const side of lados(p)){
      ctx.save();ctx.translate(p.x*side,p.y);
-     if(showGun){
-       if(c.id==='leon'&&q&&game&&q.leParry>game.t&&side<0){
+     if(c.id==='leon'){
+       if(q&&game&&q.leParry>game.t&&side<0){
          path('M-2 -17H2L2 -2L0 5L-2 -1Z',steel);line('M-4 -9H4',K,2)
-       }else weapon(p.type,p.y,A,B)
+       }else{weapon(p.type,p.y,A,B);ctx.translate(0,-(mango[p.type]||14));Estilo.puno('#2a2430',5);ctx.translate(0,mango[p.type]||14)}
      }
      if(q&&game&&o.big){
        const age=game.t-(p.mode==='double'?max(q.portL??-1,q.portR??-1):side>0?q.portR:q.portL);
@@ -324,5 +339,5 @@ const Bocas=(()=>{
  }
  // punto cualquiera de la ficha (lado, delante) en coordenadas del mundo
  const en=(q,x,y)=>point(q,{x,y},1);
- return {scale,profile,ports,custom,fixed,pose,point,en,bind,beam,ray,touch,stop,paint,vader,projectile,launching}
+ return {scale,profile,ports,custom,fixed,brazoCanon,agarre,arma,pose,point,en,bind,beam,ray,touch,stop,paint,vader,projectile,launching}
 })();

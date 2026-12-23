@@ -12,47 +12,48 @@ const Equipo = (() => {
   // bola del hombro con sus tres tonos
   const bola = ([m, b, h], r = 8.3) => { E(0, 0, r, r * .96, m, K, 1.3); P('M-3 7.2Q6.5 7.6 7.6 -1.6L4.4 .8L3 4.8Z', b, null); L('M-6.2 1Q-6 -4.8 -.6 -6.2', h, 1.35); };
   // ------------------------------------------------------------------ hombros. a, b: tonos [medio, sombra, luz] de sus dos colores; f: piel
+  // Limpios: la forma de su ropa, un plano de sombra, un brillo y como mucho un ribete. Nada de dibujitos encima.
+  const canto = (d, c, w = 1.5) => { L(d, K, w + 1.5); L(d, c, w); };
+  let nAros = 5;   // anillos que le quedan a Shang-Chi en ese brazo
   const H = {
-    piel(a, b, f) { bola(f); L('M-1.4 -5.4Q4.6 -2.4 2.6 4.8M-4.6 5.6Q0 3.2 3.4 5.4', f[1], 1.1); },
-    gi(a, b, f) { bola(f); P('M-8.6 5.6L-9.6 -4L-4 -9.4L6.6 -8.2L10 -1.6L6.6 -2.6L6 1L2 -.6L.8 3.4L-2.6 1.8L-4 6.6Z', a[0]); P('M6.6 -8.2L10 -1.6L6.6 -2.6L6 1L2 -.6L4.4 -4.4Z', a[1], null); L('M-7.4 1.4L-7.2 -3.4L-3.4 -7', a[2], 1.2); },
-    tirante(a, b, f) { bola(f); P('M-8.4 4.6L-8.8 -4L-4.8 -8.2L-1.6 -7.8L-3.4 -1.4L-4 6.6Z', a[0]); L('M-7 1L-6.6 -4', a[2], 1.1); L('M2 -5Q5 -1.6 3 4.6', f[1], 1); },
-    manga(a) { bola(a); L('M-5 3.6Q0 1 5.6 2.6M-3.4 6.2Q1 3.8 5 5.6M1 -6.4L2.4 -2.6', a[1], 1.15); },
-    corta(a, b, f) { E(0, 1.4, 7.4, 7.4, f[0], K, 1.2); bola(a); P('M-8 2.8Q0 8 8 2.4L7 6.2Q0 10.6 -7 6.4Z', b[0]); L('M-6 5.2Q-2 7.4 1 7.4', b[2], .95); },
-    chaqueta(a, b) { bola(a, 8.6); P('M1.4 -8.2Q8.8 -4.6 6.4 6.4L3.4 7Q5.4 -2.4 -.8 -7.4Z', b[0], K, .9); L('M-5 4.4Q-1.6 2 2.4 3.4', a[1], 1.15); },
-    capucha(a, b) { bola(a, 8.6); L('M-7.4 2.6Q-3 6.4 4 5.4', b[0], 1.9); L('M-4.4 -2.6Q0 -1 4.8 -3.6', a[1], 1.1); },
-    placa(a, b) {   // hombrera de tres láminas con canto
-      P('M-8.4 6.4L-9.2 -3.2L-3.6 -9.4L5.2 -8.4L9.6 -1.6L7.8 6.4L0 8.8Z', a[0], K, 1.35); P('M5.2 -8.4L9.6 -1.6L7.8 6.4L1.4 8.3L4 -.6Z', a[1], null); P('M-7.6 -2.6L-3.2 -7.8L1.6 -7.3L-2.4 -4L-4.6 .6L-7.4 2.6Z', a[2], null);
-      L('M-8 2.8L-.4 4.8L8.2 1.8', K, 2.7); L('M-8 2.8L-.4 4.8L8.2 1.8', b[0], 1.3); },
-    laminas(a, b) { for (let i = 2; i >= 0; i--) { const y = i * 4.4 - 5; P(`M-8.6 ${y - 2}L0 ${y - 4.4}L8.8 ${y - 1.6}L8.4 ${y + 3.6}L0 ${y + 5.4}L-8.2 ${y + 3.2}Z`, i % 2 ? a[0] : a[0], K, 1.1); P(`M3 ${y - 3.4}L8.8 ${y - 1.6}L8.4 ${y + 3.6}L2.6 ${y + 4.7}Z`, a[1], null); L(`M-7.2 ${y + 1.8}L0 ${y + 3.8}L7 ${y + 2}`, b[0], 1.05); } },
-    esfera(a, b) { E(.6, 0, 9.2, 8.8, a[0], K, 1.35); P('M-3 8Q8 8.2 9.2 -2L5 .8L3.4 5.4Z', a[1], null); P('M-7 .6Q-7.4 -6.6 .6 -7.4L-2.6 -4.2L-4.6 .4Z', a[2], null); L('M-7.4 4.2Q0 9.4 8.4 3.6', b[0], 1.7); },
-    pua(a, b) { P('M-2 -6L4 -17L6.4 -6ZM4 -4L15.4 -8.6L9 2Z', b[0], K, 1.1); P('M4 -17L6.4 -6L2.8 -6ZM15.4 -8.6L9 2L7.4 -1.6Z', b[1], null); H.placa(a, b); },
+    piel(a, b, f) { bola(f); L('M-4.6 5.6Q0 3.4 3.6 5.4', f[1], 1.05); },
+    gi(a, b, f) { bola(f); P('M-9 4.4Q-10.4 -6.6 -1.6 -9.6Q7.4 -9.4 9 -2.2Q3.4 -5 -1 -1.4Q-3.8 1.4 -3.6 6.2Q-7 7 -9 4.4Z', a[0]); L('M-7.2 1.6Q-7.6 -5 -1.8 -7.4', a[2], 1.25); },
+    tirante(a, b, f) { bola(f); P('M-8.6 4.8Q-10 -4.4 -3.2 -8.6L-.8 -7.8Q-4.6 -2 -4 6.4Z', a[0]); L('M-7.2 1.4Q-7.2 -3.6 -4.2 -6.4', a[2], 1.1); },
+    manga(a) { bola(a); L('M-4.4 5.6Q.6 3.4 4.8 5.2', a[1], 1.15); },
+    corta(a, b, f) { E(0, 1.4, 7.4, 7.4, f[0], K, 1.2); bola(a); canto('M-7.6 4Q0 8.8 7.6 3.6', b[0], 1.6); },
+    chaqueta(a, b) { bola(a, 8.6); L('M4.6 -6.6Q8 -1.6 5.6 5.8', b[0], 1.55); L('M-4.6 5.4Q0 3.2 3.6 5', a[1], 1.1); },
+    capucha(a, b) { bola(a, 8.6); L('M-7 3.8Q-1 7.4 6 4.6', b[0], 1.6); },
+    placa(a, b) { P('M-8.8 5.6Q-10.6 -7 -1.4 -9.6Q8.8 -9.6 9.6 1Q9.8 4.2 8.4 6.2Q0 10 -8.8 5.6Z', a[0], K, 1.35); P('M5.4 -7.8Q9.6 -4 9.4 2Q9.4 4.4 8.2 6Q5.2 7.6 2 7.7Q6.6 2 5.4 -7.8Z', a[1], null); L('M-7 1Q-7.4 -5.4 -1.4 -7.4', a[2], 1.7); canto('M-8 3.6Q.2 7.6 8.6 3.4', b[0], 1.5); },
+    laminas(a, b) { for (const y of [3.2, -2.6]) { P(`M-8.8 ${y + 2.6}Q-9.6 ${y - 5} 0 ${y - 6}Q9.4 ${y - 5} 8.8 ${y + 2.6}Q0 ${y + 6.4} -8.8 ${y + 2.6}Z`, a[0], K, 1.2); P(`M5 ${y - 4.8}Q9.4 ${y - 2.6} 8.6 ${y + 2.4}Q6 ${y + 3.8} 3 ${y + 4.2}Q6.4 ${y} 5 ${y - 4.8}Z`, a[1], null); L(`M-7.2 ${y + 1.6}Q0 ${y + 4.6} 7 ${y + 1.6}`, b[0], 1.15); } L('M-6 -3.4Q-4.6 -6.6 -.6 -7', a[2], 1.3); },
+    esfera(a, b) { E(.6, 0, 9.2, 8.8, a[0], K, 1.35); P('M-3 8Q8 8.2 9.2 -2L5 .8L3.4 5.4Z', a[1], null); P('M-7 .6Q-7.4 -6.6 .6 -7.4L-2.6 -4.2L-4.6 .4Z', a[2], null); L('M-7.4 4.2Q0 9.4 8.4 3.6', b[0], 1.5); },
+    pua(a, b) { P('M-2.6 -6.6L2.6 -17L6 -6ZM4.4 -4.4L15 -8L9 2Z', b[0], K, 1.1); P('M2.6 -17L6 -6L2.2 -6ZM15 -8L9 2L7.4 -1.6Z', b[1], null); H.placa(a, b); },
     pelo(a, b) { bola(b, 7.6); P('M-10 4.6L-8.6 1L-11 -2.4L-7.8 -4.4L-8 -9L-3.6 -7.8L-1 -11L1.8 -7.8L6.4 -9.4L6.4 -5L10.4 -3L7.6 .2L9.4 4L5 3.4L2.2 6L-.8 2.8L-4.4 6.2L-6 3Z', a[0], K, 1.2); P('M7.6 .2L9.4 4L5 3.4L2.2 6L-.8 2.8L2.4 .4L6.4 -5L10.4 -3Z', a[1], null); L('M-7 -.6L-5.4 -4.4M-2.4 -4L-1 -7.4M2 -2L4 -5.4', a[2], 1.1); },
-    capa(a, b) { P('M-9 8L-10.4 -4L-5 -10.4L6.6 -9L9.8 -1.4L7.4 6.6L1.4 4.4L-3.4 8.6Z', a[0], K, 1.3); P('M6.6 -9L9.8 -1.4L7.4 6.6L3.6 5.2L4.6 -2.2Z', a[1], null); L('M-7.4 3.6L-7.2 -3.6L-3.6 -7.6M-1 5.4L.6 -1.4', a[2], 1.2); E(-3.2, -5.6, 2.8, 2.8, b[0], K, 1); E(-3.8, -6.2, 1.1, 1.1, W, null); },
-    kimono(a, b) { P('M-9.6 7.4L-9 -5L-2.6 -9.8L6.4 -7.6L10.6 5.6L2 9.8Z', a[0], K, 1.3); P('M6.4 -7.6L10.6 5.6L2 9.8L3.6 .4Z', a[1], null); L('M-7 3.6L-6.4 -4L-2.4 -7', a[2], 1.25); L('M-8.8 5.2L1.8 7.4L9.8 3.6', K, 3.1); L('M-8.8 5.2L1.8 7.4L9.8 3.6', b[0], 1.7); },
-    robot(a, b) { P('M-8.6 5L-8.8 -5L-3 -9L6 -8.4L9.4 -3L8.6 5.6L2.6 8.6L-4 8Z', a[0], K, 1.35); P('M6 -8.4L9.4 -3L8.6 5.6L2.6 8.6L4.6 -1Z', a[1], null); P('M-7.4 -4.4L-2.6 -7.6L2 -7.2L-3.4 -3L-6.8 1.6Z', a[2], null); L('M-7.6 3.4L-1.2 1L4 2.4', a[1], 1); E(3.2, -2.4, 2.4, 2.4, K, null); E(3.2, -2.4, 1.6, 1.6, b[0], null); E(2.7, -2.9, .6, .6, W, null); },
+    capa(a) { P('M-9.4 7Q-11.4 -6.4 -2 -10Q8.6 -10.2 9.8 -.4Q9.8 4 8 7.6Q3.4 4.4 -1 6.2Q-5 8.4 -9.4 7Z', a[0], K, 1.3); P('M5.6 -8.4Q9.8 -5 9.6 .4Q9.6 4 8 7.4Q5.8 5.6 3.4 5.4Q7 -1 5.6 -8.4Z', a[1], null); L('M-7.6 3Q-7.8 -5.2 -2 -7.8', a[2], 1.4); L('M-.6 5Q1.6 -.6 .6 -5', a[1], 1.05); },
+    kimono(a) { P('M-9.2 8.6Q-10.4 -6.6 -1.6 -9.6Q7.4 -10 9.6 8.6Z', a[0], K, 1.3); P('M4.6 -8.2Q8.4 -4.4 9.4 8.4H3.4Q5.8 0 4.6 -8.2Z', a[1], null); L('M-7.2 5Q-7.4 -4.6 -1.6 -7.4', a[2], 1.35); },
+    robot(a, b) { H.esfera(a, b); E(2.8, -1.6, 2.2, 2.2, b[0], K, .9); },
     estrella(a, b) { bola(a, 8.6); P('M-.6 -6L1 -1.8L5.4 -1.6L2 1.2L3.2 5.6L-.6 3L-4.4 5.6L-3.2 1.2L-6.6 -1.6L-2.2 -1.8Z', b[0], K, .75); },
-    escamas(a) { bola(a, 8.6); for (const [x, y] of [[-4, -3], [1, -4.6], [5, -1.4], [-1.6, 1], [3, 3], [-5, 3.4], [0, 6]]) L(`M${x - 2} ${y - 1}Q${x} ${y + 2.6} ${x + 2} ${y - 1}`, a[1], 1); },
+    escamas(a) { bola(a, 8.6); L('M-5.4 3.4Q-3.4 6.4 -1 4Q1 6.6 3.4 3.6', a[1], 1.1); },
     pluma(a, b) { for (let i = 2; i >= 0; i--) { const y = i * 4.6 - 6; P(`M-9 ${y}L-3 ${y - 4}L6 ${y - 3}L10 ${y + 2}L6.4 ${y + 4.4}L4 ${y + 8}L1 ${y + 4.6}L-2 ${y + 8}L-4.4 ${y + 4.4}L-8 ${y + 6}Z`, i === 1 ? b[0] : a[0], K, 1); } L('M-6 -5L-2 -7.6', a[2], 1.2); },
     hueso(a, b) { P('M-8.6 4L-9.4 -4.6L-3 -8.8L6.6 -7.4L9.2 0L5.4 5.6L2.8 2.6L.4 7.4L-2.4 3.4L-5.4 7Z', a[0], K, 1.25); P('M6.6 -7.4L9.2 0L5.4 5.6L2.8 2.6L4.4 -2.4Z', a[1], null); E(-2.6, -2.6, 1.9, 2.2, b[0], null); E(3.4, -2.2, 1.7, 2, b[0], null); },
-    nube(a, b) { H.manga(a); P('M-6.4 2.4Q-8 -.8 -4.6 -1.6Q-3.8 -5.6 -.2 -4Q3.4 -5.6 4 -1.6Q7.4 -.6 5.4 2.4Q1.6 1.2 -.4 3Q-3.2 1 -6.4 2.4Z', b[0], W, .95); },
+    nube(a, b) { H.kimono(a); P('M-6.4 2.4Q-8 -.8 -4.6 -1.6Q-3.8 -5.6 -.2 -4Q3.4 -5.6 4 -1.6Q7.4 -.6 5.4 2.4Q1.6 1.2 -.4 3Q-3.2 1 -6.4 2.4Z', b[0], W, .95); },
     rayas(a, b) { bola(a, 8.4); P('M-8 -1.4Q0 2.6 8.2 -2.2L8 .8Q0 5.2 -7.8 1.6Z', b[0], null); L('M-7.4 -4.6Q0 -1.6 6.6 -5.4', b[0], 1.5); },
-    llama(a, b) { H.manga(a); P('M-7.4 5.6L-6.8 -1L-4.6 1.4L-3 -4.6L-.4 .4L2.4 -6L3.6 0L6.4 -2.4L7 4.4Q0 9 -7.4 5.6Z', b[0], K, .8); L('M-4.4 4.6L-2.8 .6M1 4.8L2 -.6', b[2], 1.1); },
-    dragon(a, b) { H.placa(a, b); L('M-6 -.4Q-3 -6 1 -3.4Q5 -1 1.4 1.2Q-1.6 2 -1 -.6', b[0], 1.25); },
+    llama(a) { H.kimono(a); },
   };
   // ------------------------------------------------------------------ antebrazos: la muñeca está en (0,0) y el codo hacia arriba (-Y)
   const A = {
-    puño(a) { P('M-6.2 -1.4L-6.8 -5.6L6.6 -5.2L5.8 -1.2Z', a[0], K, 1.05); P('M2.6 -5.3L6.6 -5.2L5.8 -1.2L2.4 -1.3Z', a[1], null); L('M-5.2 -4L-.4 -3.9', a[2], 1.1); },
-    guante(a, b) { P('M-5.8 .4L-7.4 -9.4L-2.4 -8L2 -11L7.2 -9L5.8 .4Z', a[0], K, 1.2); P('M2 -11L7.2 -9L5.8 .4L1.8 .4Z', a[1], null); L('M-5.4 -7.2L-4.6 -1.6', a[2], 1.3); L('M-6.4 -8L-2.4 -6.4L2 -9.2L6.4 -7.6', b[0], 1.35); },
-    vendas(a, b) { P('M-5.6 0L-6 -9.4L5.8 -9.4L5.6 0Z', a[0], K, 1.1); P('M2.2 -9.4H5.8L5.6 0H2.4Z', a[1], null); L('M-5.8 -7.4L5.6 -5M-5.7 -4.4L5.6 -2', b[0], 1.05); L('M-5 -8L1 -6.8M-5 -5L1 -3.8', a[2], .85); },
-    brazal(a, b) { P('M-5.8 -1L-7.2 -9.4L0 -11.6L7 -9.4L5.8 -1L0 .6Z', a[0], K, 1.25); P('M0 -11.6L7 -9.4L5.8 -1L0 .6L2 -5Z', a[1], null); L('M-5.6 -8L-4.6 -2.6', a[2], 1.4); L('M-6.8 -8.4L0 -10.4L6.6 -8.4M-5.6 -1.8L0 -.4L5.6 -1.8', b[0], 1.2); P('M0 -8L2.2 -5.2L0 -2.4L-2.2 -5.2Z', b[0], K, .7); },
-    placas(a, b) { for (const y of [-6.4, -1.8]) { P(`M-6.6 ${y - 3.6}L0 ${y - 5}L6.8 ${y - 3.6}L6 ${y + 1.6}L0 ${y + 3}L-5.8 ${y + 1.6}Z`, a[0], K, 1.1); P(`M1 ${y - 4.8}L6.8 ${y - 3.6}L6 ${y + 1.6}L1 ${y + 2.8}Z`, a[1], null); L(`M-5 ${y - 2.4}L-1 ${y - 3.4}`, a[2], 1.15); } L('M-6 -10L0 -11.4L6.2 -10', b[0], 1.3); },
-    muñequera(a, b) { P('M-5.8 -1.4L-6.2 -7L6 -7L5.6 -1.4Z', a[0], K, 1.1); P('M2.6 -7H6L5.6 -1.4H2.6Z', a[1], null); L('M-5.8 -4.2H5.6', b[0], 1.35); L('M-5 -5.8H-.6', a[2], 1); },
+    puño(a) { P('M-6.2 -.8Q-7 -3.4 -6.6 -5.6Q0 -4 6.6 -5.6Q7 -3.4 6.2 -.8Q0 .8 -6.2 -.8Z', a[0], K, 1.05); L('M-5.2 -3.8Q-3 -3 -.6 -2.9', a[2], 1.05); },
+    guante(a, b) { P('M-5.8 .6Q-6.4 -5 -7.6 -9.4Q0 -7 7.6 -9.4Q6.4 -5 5.8 .6Z', a[0], K, 1.2); P('M2.6 -8.2Q5.4 -8.6 7.6 -9.4Q6.4 -5 5.8 .6H2.2Q3.4 -4 2.6 -8.2Z', a[1], null); L('M-5.6 -6.8Q-5 -4 -4.6 -1.4', a[2], 1.25); L('M-6.8 -8Q0 -5.8 6.8 -8', b[0], 1.5); },
+    vendas(a, b) { P('M-5.6 0L-6 -9.4L5.8 -9.4L5.6 0Z', a[0], K, 1.1); P('M2.2 -9.4H5.8L5.6 0H2.4Z', a[1], null); L('M-5.8 -7L5.6 -5.2M-5.7 -3.6L5.6 -1.8', b[0], 1.05); },
+    brazal(a, b) { P('M-5.8 .4Q-6.2 -5 -6.8 -9.8Q0 -8 6.8 -9.8Q6.2 -5 5.8 .4Q0 1.8 -5.8 .4Z', a[0], K, 1.2); P('M2.8 -8.8Q5 -9.2 6.8 -9.8Q6.2 -5 5.8 .4Q4.4 .9 2.6 1Q3.6 -4 2.8 -8.8Z', a[1], null); L('M-5 -7Q-4.6 -4 -4.4 -2', a[2], 1.35); L('M-6.2 -8.4Q0 -6.6 6.2 -8.4M-5.4 -1.2Q0 .2 5.4 -1.2', b[0], 1.15); },
+    placas(a, b) { for (const y of [-6.4, -1.8]) { P(`M-6.4 ${y - 3.4}Q0 ${y - 2} 6.4 ${y - 3.4}L5.8 ${y + 1.8}Q0 ${y + 3.4} -5.8 ${y + 1.8}Z`, a[0], K, 1.1); P(`M2.4 ${y - 2.8}Q4.6 ${y - 3} 6.4 ${y - 3.4}L5.8 ${y + 1.8}Q4 ${y + 2.5} 2 ${y + 2.6}Z`, a[1], null); L(`M-5 ${y - 1.4}L-4.7 ${y + .6}`, a[2], 1.2); } L('M-6 -9.4Q0 -8 6 -9.4', b[0], 1.35); },
+    muñequera(a, b) { P('M-5.8 -1Q-6.4 -4 -6.2 -7Q0 -5.4 6.2 -7Q6.4 -4 5.8 -1Q0 .6 -5.8 -1Z', a[0], K, 1.1); L('M-5.8 -3.8Q0 -2.2 5.8 -3.8', b[0], 1.25); },
     pulsera(a) { L('M-5.6 -3.4Q0 -1.6 5.6 -3.4', K, 4); L('M-5.6 -3.4Q0 -1.6 5.6 -3.4', a[0], 2.1); L('M-4.8 -3.6Q-2.6 -2.9 -1 -2.8', a[2], 1); },
     pulseras(a, b) { for (const [y, c] of [[-6.6, b], [-3, a]]) { L(`M-5.6 ${y}Q0 ${y + 1.8} 5.6 ${y}`, K, 3.7); L(`M-5.6 ${y}Q0 ${y + 1.8} 5.6 ${y}`, c[0], 1.9); } },
-    manga(a, b) { P('M-7.8 -.6L-6.6 -9.6L6.4 -9.6L8 -.6Q0 3 -7.8 -.6Z', a[0], K, 1.2); P('M2.6 -9.6H6.4L8 -.6Q5 1 2.8 1.2Z', a[1], null); L('M-5.8 -7.6L-6.2 -2.8', a[2], 1.25); L('M-7.4 -1.6Q0 1.8 7.6 -1.6', b[0], 1.7); },
-    ancha(a, b) { P('M-9.6 1L-7 -10L6.6 -10L10 1Q0 6 -9.6 1Z', a[0], K, 1.25); P('M2.4 -10H6.6L10 1Q6 3.4 3 3.7Z', a[1], null); L('M-6.4 -8L-7.6 -1.2', a[2], 1.3); L('M-9 .2Q0 4.6 9.4 .2', b[0], 1.8); },
+    manga(a, b) { P('M-7.4 -.4L-6.4 -9.6Q0 -8.4 6.4 -9.6L7.4 -.4Q0 2.4 -7.4 -.4Z', a[0], K, 1.2); P('M3 -9Q4.8 -9.2 6.4 -9.6L7.4 -.4Q5.4 .6 2.8 1Q3.8 -4 3 -9Z', a[1], null); L('M-5.8 -7Q-6 -4.6 -6.1 -3', a[2], 1.2); L('M-7 -1.4Q0 1.2 7 -1.4', b[0], 1.5); },
+    ancha(a, b) { P('M-9.4 1L-6.8 -12Q0 -11 6.8 -12L9.4 1Q0 4.6 -9.4 1Z', a[0], K, 1.25); P('M3.2 -11.5Q5.2 -11.6 6.8 -12L9.4 1Q6.8 2.2 3.6 2.6Q5 -5 3.2 -11.5Z', a[1], null); L('M-6.2 -9Q-7 -5.4 -7.4 -2.4', a[2], 1.25); L('M-8.9 -.2Q0 3.2 8.9 -.2', b[0], 1.7); },
+    aros(a) { for (let i = 0; i < nAros; i++) { const y = -1.4 - i * 2.75; L(`M-6 ${y}Q0 ${y + 2} 6 ${y}`, K, 3.5); L(`M-6 ${y}Q0 ${y + 2} 6 ${y}`, a[0], 2); L(`M-5 ${y - .1}Q-3 ${y + .7} -1.2 ${y + .9}`, a[2], .8); } },
     reloj(a, b) { L('M-5.6 -4Q0 -2.2 5.6 -4', K, 4.6); L('M-5.6 -4Q0 -2.2 5.6 -4', a[0], 2.7); E(0, -3.4, 3.2, 3.2, b[0], K, 1); E(-.8, -4.2, 1, 1, W, null); },
-    tubo(a, b) { P('M-5.8 0L-6 -10L6 -10L5.8 0Z', a[0], K, 1.2); P('M2.4 -10H6L5.8 0H2.6Z', a[1], null); L('M-5.8 -7.4H5.8M-5.8 -4.8H5.8M-5.8 -2.2H5.8', a[1], 1); L('M-4.2 -9V-1', a[2], 1.1); L('M-6 -9.6H6', b[0], 1.5); },
+    tubo(a, b) { P('M-5.8 .4L-6.2 -10Q0 -8.6 6.2 -10L5.8 .4Q0 1.8 -5.8 .4Z', a[0], K, 1.2); P('M2.8 -9.2Q4.6 -9.5 6.2 -10L5.8 .4Q4.4 .9 2.6 1Z', a[1], null); L('M-4.6 -7.4L-4.4 -2', a[2], 1.15); L('M-5.8 -8.6Q0 -7.2 5.8 -8.6', b[0], 1.5); L('M-5.7 -3Q0 -1.6 5.7 -3', a[1], 1.05); },
     granada(a, b) { P('M-7.8 1L-9 -8.4L-4 -12.4L5 -12L9 -7.8L7.6 1.4Z', a[0], K, 1.3); P('M5 -12L9 -7.8L7.6 1.4L2.4 1.2L4 -6Z', a[1], null); L('M-7 -7L-5.8 -1M-8.4 -6L8.4 -5.4M-8 -1.6L8 -1.2M0 -12V1', a[1], .95); L('M-6.8 -8.2L-3.4 -11', a[2], 1.3); P('M-3 -13.4H3.4V-10.6H-3Z', b[0], K, .9); },
     tatuaje(a) { L('M-4 -9L-2.4 -6L-4 -3.4M1 -9.4L2.6 -6.4L.8 -3', a[0], 1.5); },
     codera(a, b) { P('M-5.6 -12L0 -14L5.8 -12L4.8 -7L0 -5.4L-4.8 -7Z', a[0], K, 1.05); L('M-3.4 -11.2L0 -12.2', a[2], 1.1); L('M-5.6 -3Q0 -1.4 5.6 -3', K, 3.6); L('M-5.6 -3Q0 -1.4 5.6 -3', b[0], 1.9); },
@@ -148,10 +149,10 @@ itachi nube:171a26:dc2626 ancha:171a26:dc2626
 ghostface capa:15171f:3a3f52 ancha:15171f:3a3f52
 forjadora chaqueta:0a8a52:86ffb8 guante:f4f6fb:86ffb8
 titan chaqueta:f0d23a:1d6ac0 guante:1d6ac0:f0d23a
-aracnido escamas:d8283c guante:d8283c:7a1424
+aracnido manga:d8283c guante:d8283c:7a1424
 visor chaqueta:2450c0:fdca30 guante:fdca30:c98a1a
 garras pua:f4ca2b:2f55b8 guante:2f55b8:f4ca2b
-estrella estrella:1d55b0:ffffff guante:d8323f:ffffff
+estrella manga:1d55b0 guante:d8323f:ffffff
 tron chaqueta:15203a:3df5fe placas:15203a:3df5fe
 atlas_5 pelo:3a3666:282645 brazal:3a3666:57ffdd
 sanji manga:1f2536 puño:3b6ad8
@@ -161,7 +162,7 @@ allmight chaqueta:2450c0:f4f6fb guante:f4f6fb:e0283c
 giorno manga:e884b8 puño:facc15
 power manga:f4f6fb puño:f4f6fb
 pantera placa:1b1d2a:a78bfa brazal:1b1d2a:c9ccd6
-venom escamas:1a1d2c guante:1a1d2c:8a94b4
+venom manga:1a1d2c guante:1a1d2c:8a94b4
 flash chaqueta:d8283c:facc15 guante:f0b81e:fff0a0
 jokerdc chaqueta:7e2ec8:22c55e guante:5a2a9a:c084fc
 widow manga:5a2a9a brazal:3a2a5a:ff5a8a
@@ -177,7 +178,7 @@ impostor esfera:d72639:94eafa guante:d72639:8a1424
 madeline chaqueta:527fc3:ef3863 puño:3a5a98
 verdugo pua:5f7a38:c9ccd6 brazal:4a5a30:ff8334
 blaster placa:1d52b8:f92639 guante:f92639:ffd263
-thanos dragon:4a3690:f4cb52 brazal:f4cb52:c0862a
+thanos placa:4a3690:f4cb52 brazal:f4cb52:c0862a
 escudera placa:c9ccd6:f8cd51 brazal:a8522a:f8cd51
 vegeta manga:1b3fcd guante:fcfcff:c9d4ea
 genji robot:9aa5b5:7ffd3c tubo:808c93:7ffd3c
@@ -185,17 +186,17 @@ madara laminas:a81f28:f0c4a0 guante:23202f:a81f28
 wonder piel brazal:c9d4ea:facc15
 aquaman escamas:f08a28 brazal:1f8a4a:facc15
 papyrus hueso:f8fafc:3a3040 guante:e0283c:ff8a94
-zuko dragon:a02430:f0c04a brazal:7a1c24:f0c04a
+zuko placa:a02430:f0c04a brazal:7a1c24:f0c04a
 guerrero corta:f0661e:155ddf muñequera:155ddf:4a8aff
 karateka gi:fbf8e7:c42d3b guante:c42d3b:7a1424
 hermano piel muñequera:f0b03a:7a4a22
 verde piel -
 broly piel brazal:3b3a4a:8bfa43
-shangchi dragon:a81c2c:f0c04a brazal:3fb8f0:dff4ff
-wukong dragon:b92c26:f6c334 brazal:f6c334:b92c26
+shangchi chaqueta:a81c2c:f0c04a aros:f0b93a:fff0b0
+wukong placa:b92c26:f6c334 brazal:f6c334:b92c26
 gohan piel muñequera:d8283c:ff8a94
 zoro gi:f4f1e8:16a34a vendas:2f7a4a:1c4a2a
-hanzo dragon:475569:60a5fa brazal:8a6a3a:60a5fa
+hanzo gi:475569:60a5fa brazal:8a6a3a:60a5fa
 luigi manga:2fae4a puño:2fae4a
 chunli kimono:2f62d0:facc15 pua:8a90a4
 zagreus hueso:e8c46a:a02430 brazal:a02430:e8c46a
@@ -235,7 +236,7 @@ buzz esfera:f4f6fb:8a4ad0 tubo:f4f6fb:5fd84a
 demonio pua:8c172c:ff8234 brazal:3a1420:ff8234
 angel pluma:f6ecdf:ffd64d guante:f0a83a:ffffff
 atlas_7 pluma:e0963a:ffd576 brazal:ffd576:3fd8c8
-cell escamas:7ab81e brazal:2a3a28:b8f05a
+cell manga:7ab81e brazal:2a3a28:b8f05a
 psiquico manga:1d1f36 puño:1d1f36
 embaucador manga:7a8494 puño:f4f6fb
 anima capa:1f2148:ffd453 puño:1f2148
@@ -267,9 +268,11 @@ duende -
   const tiene = () => !!yo;
   function dibuja(L0, w) {   // dentro de la matriz del brazo: hombro en (0,0), mano en (0,L0)
     if (!yo) return; const g = ctx, k = w / 9.4; g.save(); g.lineCap = g.lineJoin = 'round';
-    const a = yo[1]; if (a && A[a[0]] && L0 > 8) { g.save(); g.translate(0, L0 - 1); g.scale(k, k); A[a[0]](col(a[1]), col(a[2] ?? a[1])); g.restore(); }
-    const h = yo[0]; if (h && H[h[0]]) { g.scale(k * 1.04, k * 1.04); H[h[0]](col(h[1]), col(h[2] ?? h[1]), Estilo.tonos(tinte || '#ffca9b')); }
+    const a = yo[1], ante = () => { if (a && A[a[0]] && L0 > 8) { g.save(); g.translate(0, L0 - 1); g.scale(k, k); A[a[0]](col(a[1]), col(a[2] ?? a[1])); g.restore(); } }, h = yo[0], aros = a && a[0] === 'aros';
+    if (!aros) ante();
+    if (h && H[h[0]]) { g.save(); g.scale(k * 1.04, k * 1.04); H[h[0]](col(h[1]), col(h[2] ?? h[1]), Estilo.tonos(tinte || '#ffca9b')); g.restore(); }
+    if (aros) ante();   // los anillos de Shang-Chi, por encima de la manga
     g.restore();
   }
-  return { H, A, DE, pon, quien, tiene, dibuja, ROPA };
+  return { H, A, DE, pon, quien, tiene, dibuja, ROPA, aros: n => { nAros = n; } };
 })();
