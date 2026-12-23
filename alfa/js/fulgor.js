@@ -616,9 +616,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        b=i*2.4+theta;l=v*(.46+.68*seed(k+i));
        at(cos(b)*l,sin(b)*l,kind==='Z'?b+f*4:0);w=4+8*seed(k+i+3);
        if(kind==='P'){
-         ctx.globalAlpha=o*.68;ctx.fillStyle=i%2?c:h;ctx.fillRect(-w,0,w*(id==='neo'?.45:2),id==='neo'?w*3:w*.6)
+         if(id==='neo'){ctx.globalAlpha=o*.68;ctx.fillStyle=i%2?c:h;ctx.fillRect(-w,0,w*.45,w*3)}else{const q=cdSoft(efRGB(i%2?c:h));ctx.globalAlpha=Math.min(1,o*1.1);ctx.drawImage(q,-w*2.6,-w*.5,w*5.2,w);ctx.drawImage(q,-w*1.2,-w*.16,w*2.4,w*.32)}   // vetas de luz afiladas
        }else{
-         ctx.globalCompositeOperation='source-over';path([-8,-13,8,-13,8,13,-8,13,-8,-13]);fill(ink,o*.87);pen(c,2,o);
+         ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;if(id!=='proyector'&&efNaipe(ctx,i%3?5:i%5,0,0,34,0,Math.cos(b*2+f*7),Math.min(1,o*1.2),7)){ctx.restore();continue}   // naipes modelados que voltean
+         path([-8,-13,8,-13,8,13,-8,13,-8,-13]);fill(ink,o*.87);pen(c,2,o);
          path([0,-8,5,0,0,8,-5,0]);fill(h,o)
        }ctx.restore()
      }break;
