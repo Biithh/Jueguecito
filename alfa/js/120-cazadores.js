@@ -120,14 +120,15 @@ function ytDraw(Q, x, y, a) {
     const dp = (game.t * 1.3) % 1; g.globalAlpha = 0.6 * (1 - dp); g.fillStyle = `rgb(${XN_G})`; circle(x + ca * Q.r * 0.9, y + sa * Q.r * 0.9 + dp * 8, 1.6); g.fill();
     g.restore();
   }
-  if (id === 'cazador' && (Q.shoulder > 0 || Q.thermal > 0)) {   // mira roja sobre la presa más cercana
+  if (id === 'cazador' && (Q.shoulder > 0 || Q.thermal > 0) && !(Q === me && Q.thermal > 0)) ytFija(Q, x, y);   // con la visión térmica propia la pinta drawThermal, por encima del filtro
+}
+function ytFija(Q, x, y) {   // mira roja sobre la presa más cercana
+  const g = ctx;
     const e = nearestEnemy(Q.x, Q.y, 600); if (e) {
-      const cx = x + (e.x - Q.x), cy = y + (e.y - Q.y), R = e.r + 9, rot = game.t * 2;
-      g.save(); g.strokeStyle = '#ef4444'; g.lineWidth = 1.6; g.globalAlpha = 0.85;
-      for (let k = 0; k < 4; k++) { const aa = rot + k * Math.PI / 2; g.beginPath(); g.arc(cx, cy, R, aa - 0.35, aa + 0.35); g.stroke(); g.beginPath(); g.moveTo(cx + Math.cos(aa) * (R - 4), cy + Math.sin(aa) * (R - 4)); g.lineTo(cx + Math.cos(aa) * (R + 4), cy + Math.sin(aa) * (R + 4)); g.stroke(); }
-      g.fillStyle = '#ef4444'; circle(cx, cy, 1.8); g.fill(); g.restore();
+      const cx = x + (e.x - Q.x), cy = y + (e.y - Q.y), t = game.t; if (Q._ytE !== e) { Q._ytE = e; Q._ytT = t; } const u = Math.min(1, (t - Q._ytT) / 0.28), R = (e.r + 13) * (1 + 0.9 * (1 - u) * (1 - u));   // al cambiar de presa la mira llega abierta y se cierra
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const s0 = [x + Math.cos(Q.angle + 1.2) * Q.r * 0.9, y + Math.sin(Q.angle + 1.2) * Q.r * 0.9]; for (const [w, c, a] of [[5, '#ff1f2e', 0.16], [1.5, '#ff6a5c', 0.55]]) { g.globalAlpha = a * u * (0.8 + 0.2 * Math.sin(t * 31)); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...s0); g.lineTo(cx, cy); g.stroke(); }
+      g.globalCompositeOperation = 'source-over'; efMira(g, cx, cy, R, t * 1.1 + (1 - u) * 2, 0.5 + 0.5 * u); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * TAU / 3 + (1 - u) * 1.5, d = 4.2 + 8 * (1 - u); g.globalAlpha = 1; g.drawImage(cdSoft('255,40,50'), cx + Math.cos(a) * d - 6, cy + Math.sin(a) * d - 6, 12, 12); g.fillStyle = '#ffd9d0'; circle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1.3); g.fill(); } g.restore();
     }
-  }
 }
 
 // ---------------------------------------------------------------- la red

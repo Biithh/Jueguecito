@@ -71,7 +71,7 @@ function drawNuke(o, cx, cy) {
   }
   // columna y sombrero del hongo: sube (y - z) y deja su sombra en el centro
   const z = 30 + 130 * rkOut(Math.min(1, t / 1.8)), capR = 55 + 85 * rkOut(Math.min(1, t / 1.4)), ca = Math.min(1, t / 0.4) * (1 - Math.max(0, (f - 0.5) / 0.5));
-  g.globalAlpha = 0.35 * ca; g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(x + 10, y + 6, capR, capR * 0.7, 0, 0, TAU); g.fill();
+  g.globalAlpha = 0.5 * ca; g.drawImage(cdSoft('5,3,10'), x + 10 - capR * 1.3, y + 6 - capR * 0.95, capR * 2.6, capR * 1.9);
   for (let i = 0; i < 5; i++) { const q = i / 5, s = 18 + q * 6; g.globalAlpha = 0.6 * ca; efVol(g, B ? '#5a6a88' : '#6a4c42', x - s + Math.sin(t * 2 + i) * 3, y - z * q - s, s * 2, s * 2); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 0.6, s = capR * 0.55; g.globalAlpha = 0.72 * ca; efVol(g, i % 3 ? (B ? '#6a7c9c' : '#7a564a') : (B ? '#8fa6c8' : '#a8745a'), x + Math.cos(a) * capR * 0.55 - s, y - z + Math.sin(a) * capR * 0.4 - s, s * 2, s * 2); }
   if (t < 2.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * (1 - t / 2.4) * ca; g.drawImage(rkGlowSpr(B ? '191,219,254' : '255,140,60'), x - capR, y - z - capR * 0.8, capR * 2, capR * 1.6); g.globalCompositeOperation = 'source-over'; }

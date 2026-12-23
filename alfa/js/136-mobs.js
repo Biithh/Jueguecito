@@ -18,10 +18,17 @@ function foSprite(k, r, f, a, flash, T = 0) {
   if (flash) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,206,176,.3)'; q.fillRect(0, 0, S * Z, S * Z); q.globalCompositeOperation = 'overlay'; q.fillStyle = 'rgba(255,255,255,.35)'; q.drawImage(t, 0, 0); }
   c = document.createElement('canvas'); c.width = c.height = S * Z; const g = c.getContext('2d'); g.shadowColor = 'rgba(255,96,84,.95)'; g.shadowBlur = 11; g.drawImage(t, 0, 0); g.shadowColor = 'rgba(20,4,4,.95)'; g.shadowBlur = 4; g.drawImage(t, 0, 0); g.shadowBlur = 0; g.shadowColor = 'transparent'; g.drawImage(t, 0, 0); FO_CACHE.set(key, c); return c;
 }
+const FO_CALOR = new WeakMap();
+function foCalor(c) {   // la silueta del enemigo vista por su calor: núcleo casi blanco, cuerpo naranja y bordes violeta, con los volúmenes del modelo
+  let h = FO_CALOR.get(c); if (h) return h; const n = c.width; h = document.createElement('canvas'); h.width = h.height = n; const q = h.getContext('2d'), G = q.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n * 0.4);
+  for (const [o, k] of [[0, '#fffbe0'], [0.2, '#ffe45c'], [0.42, '#ff9a1f'], [0.66, '#f0304a'], [0.86, '#a01fb4'], [1, '#4a28d8']]) G.addColorStop(o, k); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = G; q.fillRect(0, 0, n, n); q.globalCompositeOperation = 'luminosity'; q.globalAlpha = 0.42; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.drawImage(c, 0, 0); FO_CALOR.set(c, h); return h;
+}
+let foVeCalor = 0;   // >0: foeDraw pinta la versión térmica (la usa drawThermal)
 function foeDraw(e, x, y, ang) {
   const k = foKey(e); if (!FO[k]) return false; const fast = k === 'murcielago' ? 1.6 : k === 'arana' || k === 'raptor' || k === 'corredor' ? 1.3 : k === 'tanque' || k === 'golem' ? 0.7 : 1;
   const still = e.stun > 0 || e.frozen > 0, f = still ? 0 : ((Math.floor(((e.wob || 0) * fast / TAU + (e.x0s || 0)) * FO_N) % FO_N) + FO_N) % FO_N, atk = !still && (e.shootT < 0.4 || e.cast > 0 || e.beat > 0 || (k === 'mortero' && e.sT < 0.6)) ? 1 : 0;
   const sus = e.scared > 0 && !dyAnyAngry(), c = foSprite(k, e.r, f, atk, e.flash > 0, e.golden ? 1 : sus ? e.scared < 2 && Math.floor(game.t * 6) % 2 ? 3 : 2 : 0), w = c.width / 2 * e.r / Math.max(6, Math.round(e.r)) * (e.r < 20 ? 1.18 : 1.06);   // los pequeños se ven algo mayores que su cuerpo real, como los personajes
+  if (!foVeCalor) e._fa = ang; else { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.drawImage(foCalor(c), -w / 2, -w / 2, w, w); ctx.restore(); return true; }
   ctx.save(); ctx.translate(x + (sus ? Math.sin(game.t * 46 + e.r) * 1.5 : 0), y + (sus ? Math.cos(game.t * 39) : 0)); ctx.rotate(ang); if (e.flash > 0) ctx.scale(1.08, 0.94);
   if (curBiome === 'cementerio' && game.mode !== 'base') {   // noche morada: claro de luna alrededor y un punto más de luz en el cuerpo, para que no se pierdan en lo oscuro
     const al = ctx.globalAlpha, q = w * 0.62; ctx.globalAlpha = al * 0.62; ctx.drawImage(cdSoft('176,196,255'), -q, -q, q * 2, q * 2); ctx.globalAlpha = al; ctx.drawImage(c, -w / 2, -w / 2, w, w);
