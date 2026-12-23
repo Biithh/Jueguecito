@@ -2530,6 +2530,7 @@ function drawItem(it, cx, cy) {
   const left = it.life - it.t;
   if (left < 5 && Math.floor(left * 6) % 2 === 0) return;
   const def = ITEMS[it.key];
+  if (efBotin(ctx, it, x, it.y - cy, def.color)) return;   // objeto modelado (150-efectos.js)
   const pulse = 0.5 + 0.5 * Math.sin(it.t * 4);
   ctx.globalAlpha = 0.25 + pulse * 0.2;
   ctx.fillStyle = def.color; circle(x, y, 22 + pulse * 4); ctx.fill();

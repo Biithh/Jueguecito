@@ -1389,14 +1389,25 @@ function drawPlayer(cx, cy) {
     ctx.fillText(`${P.ammo} balas · R`, x, y + 36);
   }
 }
+const GEMA_T = [['#38b6ff', '40,170,255', 0], ['#35d978', '60,230,130', 1], ['#ff4d5e', '255,80,96', 2]];
+function gemaHoja(n) {   // joya tallada vista desde arriba, dibujada una vez: mesa, corona y facetas con la luz arriba a la izquierda
+  return efEstHoja('gema' + n, 112, (q, H) => {
+    const col = GEMA_T[n][0], L = [6, 8, 8][n], e = [0.72, 0.8, 1][n], R = H * 0.86, V = (k, d = 0) => Array.from({ length: L }, (_, i) => { const a = (i + 0.5 + d) * TAU / L; return [Math.cos(a) * R * k * e, Math.sin(a) * R * k]; }), F = (P, c) => { q.fillStyle = c; q.beginPath(); P.forEach(p => q.lineTo(p[0], p[1])); q.closePath(); q.fill(); };
+    const A = V(1), B = V(0.72, 0.5), C = V(0.5), luz = (x, y) => { const l = Math.hypot(x, y) || 1; return -(x * 0.55 + y * 0.83) / l; }, tono = (k, s = 0) => shade(col, clamp(k * 0.62 + s, -0.72, 0.85));
+    F(V(1.1), shade(col, -0.78)); for (let i = 0; i < L; i++) { const a = A[i], b = A[(i + 1) % L], c = B[i], p = B[(i + L - 1) % L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; F([a, b, c], tono(luz(m[0], m[1]), -0.06)); F([a, c, C[i]], tono(luz(a[0] + c[0], a[1] + c[1]), 0.12)); F([a, C[i], p], tono(luz(a[0] + p[0], a[1] + p[1]), 0.02)); F([c, C[(i + 1) % L], C[i]], tono(luz(c[0], c[1]), 0.24)); }
+    const G = q.createLinearGradient(-R * 0.4, -R * 0.5, R * 0.4, R * 0.5); G.addColorStop(0, shade(col, 0.78)); G.addColorStop(0.42, shade(col, 0.25)); G.addColorStop(0.58, shade(col, -0.12)); G.addColorStop(1, shade(col, 0.45)); q.fillStyle = G; q.beginPath(); C.forEach(p => q.lineTo(p[0], p[1])); q.closePath(); q.fill();
+    q.strokeStyle = 'rgba(255,255,255,.55)'; q.lineWidth = 1.6; q.stroke(); q.fillStyle = 'rgba(255,255,255,.95)'; q.beginPath(); q.ellipse(-R * 0.26 * e, -R * 0.36, R * 0.17, R * 0.07, -0.6, 0, TAU); q.fill();
+  });
+}
 function drawGem(g, cx, cy) {
   const x = g.x - cx, y = g.y - cy;
-  if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) return;
-  const s = g.v >= 5 ? 8 : g.v >= 2 ? 7 : 5;
-  ctx.fillStyle = g.v >= 5 ? '#f87171' : g.v >= 2 ? '#4ade80' : '#38bdf8';
-  ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.7, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.7, y); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.6)';
-  ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.35, y - s * 0.2); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
+  if (x < -30 || y < -30 || x > VW + 30 || y > VH + 30) return;
+  const n = g.v >= 5 ? 2 : g.v >= 2 ? 1 : 0, s = [7, 8.5, 10.5][n], rgb = GEMA_T[n][1], low = OPT.fx === 'bajo', sd = g._js || (g._js = 1 + srnd(Math.round(g.x * 3 + g.y * 5), 5401) * 6), t = game.t + sd, c = gemaHoja(n), k = g._jn === undefined ? (g._jn = game.t, 0) : Math.min(1, (game.t - g._jn) * 4), al = 3 + 2.2 * Math.sin(t * 2.6), z = s * (k < 1 ? 0.3 + 0.7 * rkBack(k) : 1);
+  if (g._jx !== undefined && g.pull && !low) { const vx = g._jx - x - cx, vy = g._jy - y - cy, L = Math.hypot(vx, vy); if (L > 1.5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 1; i < 7; i++) { const d = z * (1.1 - i * 0.13); ctx.globalAlpha = 0.6 - i * 0.085; ctx.drawImage(cdSoft(rgb), x + vx / L * i * 6 - d, y + vy / L * i * 6 - al - d, d * 2, d * 2); } ctx.restore(); } }
+  if (g._jt !== game.t) { g._jt = game.t; g._jx = g._ju; g._jy = g._jv; g._ju = g.x; g._jv = g.y; }
+  if (!low) { ctx.globalAlpha = 0.42; ctx.drawImage(cdSoft('6,8,18'), x - z * 0.9 + 1.5, y - z * 0.55 + 3, z * 2.1, z * 1.5); ctx.globalAlpha = 0.34 + 0.1 * Math.sin(t * 3); ctx.drawImage(cdSoft(rgb), x - z * 1.9, y - z * 1.5 + 2, z * 3.8, z * 3.2); ctx.globalAlpha = 1; }
+  ctx.save(); ctx.translate(x, y - al); ctx.rotate(Math.sin(t * 1.3) * 0.32); ctx.drawImage(c, -z, -z, z * 2, z * 2); ctx.restore();
+  const u = (t * 0.55) % 1; if (!low && u < 0.22) { const q = Math.sin(u / 0.22 * Math.PI) * z * 0.95, X = x - z * 0.3, Y = y - al - z * 0.4; ctx.fillStyle = '#fff'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + u * 2, d = i % 2 ? q * 0.14 : q; ctx.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); } ctx.fill(); }   // destello que salta de una faceta
 }
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
 function drawFist(x, y, ang, sz, col) {

@@ -67,6 +67,34 @@ def mueble(w, h):   # caja forrada con ribete dorado y cantoneras de metal
 def ampli(): mueble(96, 96); [cono(s*21, q*19-6, 18) for s in (-1, 1) for q in (-1, 1)]; B(gloss()).add(tr(cbox(76, 11, 4, 1), 0, 37, 25), '#e8b83a'); [B(gloss(), True).add(tr(cyl(3.2, 4, 14, 1), x, 37, 29), c) for x, c in ((-28, '#f4f4f8'), (-17, '#f4f4f8'), (-6, '#f4f4f8'), (5, '#ff4a90'), (28, '#ff3a3a'))]
 def torre_(): mueble(76, 118); [cono(s*17, q*31+2, 15) for s in (-1, 1) for q in (-1, 0, 1)]; T([(-14, -52, 27), (-14, -56, 36), (14, -56, 36), (14, -52, 27)], 2.2, '#c8ccd8', acero(), n=8)
 TODAS = [lambda: barricada(0), lambda: barricada(1), lambda: barricada(2), mina, tnt, yunque, lambda: grupo(bomba, 0, 0, 0, 0, .82), lambda: trampa(0), lambda: trampa(1), tripode, lambda: torreta(1), lambda: torreta(2), lambda: torreta(3), dispensador, teleport, robot]+[(lambda i=i: bloque(i)) for i in range(5)]+[artefacto, cereza, huevo, calabaza, ampli, torre_]
+def botiquin():   # maletín de primeros auxilios
+    caja(0, 4, 0, 96, 74, 24, '#c8ccd4', gloss(), 9); caja(0, 4, 20, 90, 68, 10, '#fbfbf8', gloss(), 8); caja(0, 4, 29, 17, 48, 4.4, '#e0202c', gloss(), 2.4); caja(0, 4, 29.2, 48, 17, 4.4, '#e0202c', gloss(), 2.4)
+    T([(-20, -33, 16), (-18, -47, 18), (0, -50, 19), (18, -47, 18), (20, -33, 16)], 4.6, '#3a4250', gloss(), n=18); [caja(s*30, -35, 12, 13, 7, 12, '#e8b83a', gold(), 1.6) for s in (-1, 1)]
+    for s in (-1, 1): [(caja(s*41, 4+q*27, 22, 13, 13, 9, '#aeb6c2', acero(), 3), remache(s*42, 4+q*28, 31.4, 2, '#e8ecf4')) for q in (-1, 1)]
+def iman():   # herradura con las puntas de acero hacia arriba
+    A = np.linspace(0, math.pi, 26); U_ = [(math.cos(a)*44, 8+math.sin(a)*42) for a in A]+[(-44, -18), (-18, -18)]+[(math.cos(a)*18, 8+math.sin(a)*17) for a in A[::-1]]+[(18, -18), (44, -18)]
+    P(U_, 0, 24, '#d8202c', gloss(), 5); [P([(s*17.4, -18), (s*44.6, -18), (s*44.6, -44), (s*17.4, -44)][::s], 0, 24.6, '#dfe6f0', acero(), 4) for s in (-1, 1)]
+    T([(math.cos(a)*36, 8+math.sin(a)*34, 23.5) for a in np.linspace(.6, 2.5, 18)], 2.2, '#ff8a84', gloss(), .8, 8); [caja(s*31, -19, 1, 28.5, 3.4, 24.6, '#7a0e18', gloss(), .8) for s in (-1, 1)]
+def estrella_(R, r, n=5): return [(math.sin(i*math.pi/n)*(r if i % 2 else R), -math.cos(i*math.pi/n)*(r if i % 2 else R)) for i in range(2*n)]
+def estrellon():   # estrella de furia: maciza, con un rayo encendido encima
+    P(estrella_(60, 33)[::-1], 0, 14, '#e07a10', gloss(), 4); P(estrella_(52, 27)[::-1], 12, 25, '#ffb81a', gloss(), 6); P([(6, -30), (-17, 4), (-3, 4), (-8, 28), (17, -7), (3, -7)][::-1], 24, 31, '#fff3a0', glow(3.2), 1.2)
+def escudo_():   # escudo de caballero tumbado
+    H = lambda k: [(-42*k, -40*k), (-22*k, -45*k), (0, -49*k), (22*k, -45*k), (42*k, -40*k), (43*k, -8*k), (36*k, 18*k), (22*k, 38*k), (0, 54*k), (-22*k, 38*k), (-36*k, 18*k), (-43*k, -8*k)]
+    P(H(1.04), 0, 12, '#c4ccd8', acero(), 4); P(H(.84), 10, 17, '#2464e0', gloss(), 3); P([(-6, -42), (6, -42), (6, 42), (0, 46), (-6, 42)], 16, 21, '#ffc02a', gloss(), 1.8); P([(-34, -13), (34, -13), (34, -1), (-34, -1)], 16, 21, '#ffc02a', gloss(), 1.8)
+    B(gloss(), True).add(tr(lathe([(0, 13), (8, 11), (14, 5), (16, 0)], 30), 0, -7, 20), '#ffd050'); [remache(x*.94, y*.94, 12.4, 2.6, '#f4f8ff') for x, y in H(1.0)[::2]]
+def cofre_():   # cofre abierto rebosando oro
+    seed(31); [caja(0, -6+j*11, 0, 100, 10.4, 24, jit('#9a5c26', .08), wood(), 1.4) for j in range(5)]; caja(0, 16, 17, 86, 40, 8, '#3a1e0c', wood(), 1)
+    [caja(0, -47+j*9.4, 20+j*3.4, 100, 9.8, 8, jit('#b06c2e', .08), wood(), 1.6) for j in range(4)]; [caja(s*40, -33, 25, 11, 40, 9, '#e8b83a', gold(), 2) for s in (-1, 1)]
+    for s in (-1, 1): caja(s*47, 16, 2, 8, 56, 27, '#e8b83a', gold(), 2.4); caja(0, 16+s*25, 2, 100, 7, 27, '#c8882a', gold(), 2)
+    for i in range(54):
+        x, y = RNG.uniform(-38, 38), RNG.uniform(0, 32); z = 24+16*max(0, 1-(x/42)**2-((y-16)/22)**2)+RNG.uniform(0, 3); B(gold(), True).add(tr(cyl(7.4, 2.4, 18, .7), x, y, z, tilt=(RNG.choice('XY'), RNG.uniform(-.6, .6))), jit('#ffcf3a', .06))
+    [E(x, y, 43, 6, 6, 5, c, gloss(), n=6) for x, y, c in ((-15, 9, '#ff2f4a'), (13, 20, '#2fc8ff'), (24, 8, '#3ae07a'))]; caja(0, 43, 14, 18, 8, 14, '#f4d060', gold(), 2.4); cil(0, 47, 18, 3, 6, '#2a1608')
+def muslo():   # muslo asado con su hueso
+    seed(12); T([(12, -14, 20), (30, -32, 20), (44, -46, 20)], 7.6, '#f6ecd8', cloth(), 6.4, 16); [E(x, y, 20, 9, 9, 8.6, '#fdf6e6', cloth(), n=18) for x, y in ((50, -44), (42, -53))]
+    E(-14, 14, 24, 40, 32, 25, '#a8501a', gloss(), rot=-.78, n=44); E(8, -9, 22, 21, 17, 17, '#b85e22', gloss(), rot=-.78, n=30); E(-20, 12, 34, 27, 20, 17, '#c8702a', gloss(), rot=-.78, n=36)
+    [T([(-38+i*13, 6+i*10-14, 44-abs(i-1)*3), (-28+i*13, 12+i*10-14, 47-abs(i-1)*3), (-18+i*13, 22+i*10-14, 44-abs(i-1)*3)], 1.8, '#5e260a', cloth(), n=8) for i in range(3)]; [E(-44+i*20, 40-abs(i-1)*4+i*3, 4, 18, 11, 5, jit('#5aa83a', .1), leaf(), rot=i*.6+.4) for i in range(3)]
+def moneda_():   # moneda grande con estrella en relieve y canto estriado
+    cil(0, 0, 0, 50, 9, '#d8860e', gloss(), 1.6, 56); [caja(math.cos(a)*50, math.sin(a)*50, .6, 4, 3.4, 8, '#e09a22', gloss(), .8, a) for a in np.arange(40)*TAU/40]; B(gloss(), True).add(tr(torus(43, 4, 56, 10), 0, 0, 9), '#ffc62e'); cil(0, 0, 8, 40, 2, '#f7a416', gloss(), .8, 56); P(estrella_(31, 14)[::-1], 9, 16, '#ffd84a', gloss(), 3)
 def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
@@ -456,5 +484,6 @@ if __name__ == '__main__':
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'bomba': grupo(bombarda, 122, 70); shoot(sys.argv[1], 0, 0, 260, 140, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-bomba.webp
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
+    elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp
