@@ -41,6 +41,9 @@ function pfBuildBlocked() {
     pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; const L = solids.filter(s => s.solid > 3).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
     for (let i = 0; i < L.length; i++) { const a = L[i]; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.x - a.x > a.solid + mx + 28) break; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1 || d - a.solid - b.solid > 27) continue; const l2 = d * d;
       mark(Math.min(a.x, b.x) - 17, Math.min(a.y, b.y) - 17, Math.max(a.x, b.x) + 17, Math.max(a.y, b.y) + 17, (x, y) => { const f = clamp(((x - a.x) * dx + (y - a.y) * dy) / l2, 0, 1); return (a.x + dx * f - x) ** 2 + (a.y + dy * f - y) ** 2 < 272; }, pfPar); } }
+    for (const w of mapWalls) if (!w.nocol && !w.door) for (const s of L) {   // lo mismo entre una pared y un obstáculo pegado a ella
+      const qx = clamp(s.x, w.x, w.x + w.w), qy = clamp(s.y, w.y, w.y + w.h), dx = s.x - qx, dy = s.y - qy, d = Math.hypot(dx, dy); if (d - s.solid > 27 || d - s.solid < 2) continue;
+      mark(Math.min(qx, s.x) - 17, Math.min(qy, s.y) - 17, Math.max(qx, s.x) + 17, Math.max(qy, s.y) + 17, (x, y) => { const f = clamp(((x - qx) * dx + (y - qy) * dy) / (d * d), 0, 1); return (qx + dx * f - x) ** 2 + (qy + dy * f - y) ** 2 < 272; }, pfPar); }
     for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1;
   }
   for (const b of blockList) mark(b.x - 20 - 12, b.y - 20 - 12, b.x + 20 + 12, b.y + 20 + 12);

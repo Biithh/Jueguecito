@@ -272,6 +272,11 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)
   if (me && !A && !lobbyPanel && guest && d2(me.x, me.y, L.start.x, L.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }
 }
+// muñeco de pruebas modelado en 3D (arte/munecos.py): 0 espantapájaros, 1 tirador, 2 paciente en camilla; `k` es la escala, `luz` el destello del golpe y `atras` el retroceso del cañón
+function drawMuneco(x, y, i, k, rot, luz, atras) {
+  const im = artGet('fx-munecos'); if (!im) return false; const g = ctx, c = im.naturalHeight, s = 75 * k; g.save(); g.globalAlpha *= 0.42; g.drawImage(cdSoft('24,14,4'), x - s * (i === 2 ? 0.62 : 0.8) + 9, y - s * (i === 2 ? 0.95 : 0.55) + 11, s * (i === 2 ? 1.24 : 1.6), s * (i === 2 ? 1.9 : 1.1)); g.restore();
+  g.save(); g.translate(x, y); g.rotate(rot); g.translate(0, -(atras || 0)); g.imageSmoothingQuality = 'high'; g.drawImage(im, i * c, 0, c, c, -s, -s, s * 2, s * 2); if (luz > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = luz; g.drawImage(im, i * c, 0, c, c, -s, -s, s * 2, s * 2); } g.restore(); return true;
+}
 // muñeco de pruebas: poste de madera con una diana de paja, vida y daño por segundo
 function drawDummy(e, x, y) {
   const now = game.t;
@@ -280,7 +285,8 @@ function drawDummy(e, x, y) {
   if (e._dl) { while (e._dl.length && now - e._dl[0][0] > 3) e._dl.shift(); }
   const dps = e._dl && e._dl.length ? e._dl.reduce((a, q) => a + q[1], 0) / 3 : 0;
   const sh = e.flash > 0 ? Math.sin(now * 80) * 3 : 0, tilt = e.flash > 0 ? Math.sin(now * 60) * 0.08 : 0;
-  const S = rkSpr('muneco' + (e.shooter !== undefined ? 's' : ''), 120, (g, Z) => {   // espantapájaros de entrenamiento visto desde arriba: travesaño, hombros de saco, peto con diana y sombrero de paja
+  const foto = drawMuneco(x + sh, y, e.shooter !== undefined ? 1 : 0, 0.8, Math.sin(now * 1.3 + x) * 0.03 + tilt + (e.shooter !== undefined ? e.shooter - Math.PI / 2 : 0), e.flash > 0 ? 0.65 : 0, e.shooter !== undefined ? 6 * clamp(1 - (e.shootCd || 0) / 0.35, 0, 1) : 0);
+  const S = foto ? null : rkSpr('muneco' + (e.shooter !== undefined ? 's' : ''), 120, (g, Z) => {   // espantapájaros de entrenamiento visto desde arriba: travesaño, hombros de saco, peto con diana y sombrero de paja
     const c = Z / 2; g.translate(c, c); let sd = 7; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, shd = (x0, y0, x1, y1, a, b2) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, a); q.addColorStop(1, b2); return q; };
     g.fillStyle = shd(0, -5, 0, 5, '#b07a42', '#6b4322'); g.strokeStyle = '#3a2413'; g.lineWidth = 2; cdRR(g, -46, -4.5, 92, 9, 3); g.fill(); g.stroke(); g.strokeStyle = 'rgba(58,36,19,.45)'; g.lineWidth = 1; for (const v of [-1.6, 1.4]) { g.beginPath(); g.moveTo(-44, v); g.lineTo(44, v + 0.6); g.stroke(); }
     for (const q of [-1, 1]) for (let i = 0; i < 16; i++) { const a = (rn() - 0.5) * 1.3 + (q < 0 ? Math.PI : 0), l = 8 + rn() * 9; g.strokeStyle = ['#f0cf6a', '#d9ad45', '#b98a2e'][i % 3]; g.lineWidth = 1.8; g.beginPath(); g.moveTo(q * 36, (rn() - 0.5) * 7); g.lineTo(q * 36 + Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
@@ -290,10 +296,10 @@ function drawDummy(e, x, y) {
     for (let i = 0; i < 60; i++) { const a = i / 60 * TAU + rn() * 0.08, l = 22 + rn() * 5; g.strokeStyle = ['#e9c65c', '#c99a35', '#f5dd8a', '#a87a26'][i % 4]; g.lineWidth = 2.4; g.beginPath(); g.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }   // ala del sombrero
     g.strokeStyle = 'rgba(122,84,24,.55)'; g.lineWidth = 1.2; for (const q of [13, 17, 21]) { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); }
     const cp = g.createRadialGradient(-4, -5, 1, 0, 0, 12); cp.addColorStop(0, '#fbe9a4'); cp.addColorStop(0.7, '#d9ad45'); cp.addColorStop(1, '#94691f'); g.fillStyle = cp; g.strokeStyle = e.shooter !== undefined ? '#2c4f80' : '#8f2422'; g.lineWidth = 3.4; g.beginPath(); g.arc(0, 0, 10.5, 0, TAU); g.fill(); g.stroke(); });
-  { const g = ctx, sw = Math.sin(now * 1.3 + x) * 0.03; g.save(); g.fillStyle = 'rgba(28,16,6,.3)'; g.beginPath(); g.ellipse(x + 9, y + 11, 34, 17, 0, 0, TAU); g.fill();
+  if (!foto) { const g = ctx, sw = Math.sin(now * 1.3 + x) * 0.03; g.save(); g.fillStyle = 'rgba(28,16,6,.3)'; g.beginPath(); g.ellipse(x + 9, y + 11, 34, 17, 0, 0, TAU); g.fill();
     if (e.shooter !== undefined) { g.save(); g.translate(x, y); g.rotate(e.shooter); const k = clamp(1 - (e.shootCd || 0) / 0.35, 0, 1); g.fillStyle = '#5b4a3a'; g.strokeStyle = '#21180f'; g.lineWidth = 2; cdRR(g, 16 - k * 4, -6, 22, 12, 3); g.fill(); g.stroke(); g.fillStyle = '#e2a63f'; g.fillRect(31 - k * 4, -7, 5, 14); g.restore(); }   // cañoncito de madera
     g.translate(x + sh, y); g.rotate(sw + tilt + (e.shooter !== undefined ? e.shooter - Math.PI / 2 : 0)); g.drawImage(S, -60, -60, 120, 120); if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.65; g.drawImage(S, -60, -60, 120, 120); } g.restore(); }
-  const w = 50, f = Math.max(0, e.hp / e.maxHp); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, y - 54, w, 6); ctx.fillStyle = '#4ade80'; ctx.fillRect(x - w / 2, y - 54, w * f, 6);
+  const f = Math.max(0, e.hp / e.maxHp); efVidaAliado(ctx, x, y - 51, 50, f, '#4ade80', '');
   if (dps > 0) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `${Math.round(dps)} de daño/s`; ctx.strokeText(tx, x, y - 62); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, x, y - 62); }
 }
 function drawInspectHud() {

@@ -2378,6 +2378,7 @@ function render() {
     const x = al.x - cx, y = al.y - cy;
     if (al.dummyAlly) {   // muñeco aliado: poste azul con una cruz, y su vida encima
       if (al.home) { al.x = al.home[0]; al.y = al.home[1]; }
+      if (drawMuneco(x, y + 2, 2, 0.72, 0, 0)) { efVidaAliado(ctx, x, y - 50, 44, al.hp / al.maxHp, al.hp / al.maxHp < 0.6 ? '#facc15' : '#4ade80', 'Aliado'); continue; }
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 14, 22, 9, 0, 0, TAU); ctx.fill();
       hrect(x - 4, y - 4, 8, 22, '#7c5a2e', '#3f2a14', 1.5, 2); hcirc(x, y - 6, 18, '#3b82f6', '#1e3a8a', 2.5); hcirc(x, y - 6, 12, '#dbeafe'); hrect(x - 2.5, y - 14, 5, 16, '#ef4444'); hrect(x - 8, y - 8.5, 16, 5, '#ef4444'); volume(x, y - 6, 18, false);
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
