@@ -52,6 +52,8 @@ const Variantes = (() => {
   const zigzag = (x0, y0, x1, y1, n, amp, s) => { const p = [x0, y0], d = hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d; for (let i = 1; i < n; i++) { const u = i / n, k = (sd(s + i * 3.7) - .5) * 2 * amp; p.push(x0 + (x1 - x0) * u + nx * k, y0 + (y1 - y0) * u + ny * k); } p.push(x1, y1); return p; };
   // mancha viva vista desde arriba: capas de dentro afuera; col = colores de fuera a dentro; dedos: lo que asoman las lenguas (0-1)
   function mancha(x, y, r, s, t, dedos, col) { const g = ctx, n = 28; col.forEach((c, k) => { const e = [1.12, 1, .74, .46, .24][k + (col.length < 5 ? 1 : 0)] || .2; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) { const a = T * i / n, d = r * e * (.8 + .12 * sin(a * 3 + s + t * 5) + .08 * sin(a * 7 - t * 9 + s) + dedos * (i % 4 === 0 ? .62 + .3 * sd(s + i % n) : i % 4 === 2 ? -.12 : .06)); g.lineTo(x + cos(a) * d, y + sin(a) * d); } g.closePath(); g.fill(); }); }
+  // charco de borde redondeado que respira: lobulos grandes y goterones. Deja el camino puesto (para recortar o vaciar)
+  function charco(r, s, t, c, borde, bw, al) { const g = ctx, n = 22, p = []; for (let i = 0; i < n; i++) { const a = T * i / n, d = r * (.86 + .1 * sin(a * 3 + s + t * 1.3) + .07 * sin(a * 5 - t * 1.7 + s * 2) + (i % 2 ? .13 * sd(s + i) : -.07) * (al ?? 1)); p.push([cos(a) * d, sin(a) * d]); } const m = (i, j) => [(p[i][0] + p[j][0]) / 2, (p[i][1] + p[j][1]) / 2]; g.beginPath(); const q = m(n - 1, 0); g.moveTo(q[0], q[1]); for (let i = 0; i < n; i++) { const e = m(i, (i + 1) % n); g.quadraticCurveTo(p[i][0], p[i][1], e[0], e[1]); } g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (borde) { g.strokeStyle = borde; g.lineWidth = bw || 2; g.stroke(); } }
   // golpe que se nota: destello corto de puntas afiladas
   function clava(x, y, r, f, c, s) { if (f >= 1) return; const g = ctx; g.save(); g.translate(x, y); g.rotate(s || 0); const k = 1 - f; Nuevas.estrella(r * (.55 + .6 * sal(f)), r * .2 * k, 6, c); Nuevas.estrella(r * (.35 + .4 * sal(f)), r * .16 * k, 6, '#ffffff'); g.restore(); }
   const sprites = new Map();
@@ -66,5 +68,5 @@ const Variantes = (() => {
   const quieto = () => true;   // J.mueve de quien no puede andar
   // punto del mundo de un sitio de la ficha: lx a su izquierda (+X del dibujo), ly hacia delante
   const punto = (lx, ly, Q) => { Q = Q || P; const c = cos(Q.angle) * VIS_SCALE, s = sin(Q.angle) * VIS_SCALE; return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
-  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto };
+  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto };
 })();
