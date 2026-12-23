@@ -45,7 +45,7 @@ HEROES.joker = { head: '#f5d0b0', suit: '#111111', line: '#000000', fist: '#b91c
   },
   weapon(g) {
     const Q = g.o.pl, r = g.r, sw = Q && Q.pzSw > 0 ? 1 - Q.pzSw / 0.18 : 1, side = Q && Q.pzSide ? Q.pzSide : 1, gun = Q && Q.pzGun > 0;
-    if (gun) { hrect(8, r * 0.3, 16, 5, '#1f2937', '#000', 1, 1.5); hrect(9, r * 0.3 + 4, 4, 5, '#111'); hhand(10, r * 0.5, `rgb(${PZ_R})`, '#000', 4); hhand(4, -r * 0.6, `rgb(${PZ_R})`, '#000', 4); return; }
+    if (gun) { if (!hArma('revolver', 17, r * 0.42, 27)) { hrect(8, r * 0.3, 16, 5, '#1f2937', '#000', 1, 1.5); hrect(9, r * 0.3 + 4, 4, 5, '#111'); } hhand(10, r * 0.5, `rgb(${PZ_R})`, '#000', 4); hhand(4, -r * 0.6, `rgb(${PZ_R})`, '#000', 4); return; }
     ctx.save(); ctx.translate(11, r * 0.55); ctx.rotate(side * (-0.9 + 1.8 * rkOut(sw)) * (Q && Q.pzSw > 0 ? 1 : 0.2));
     hrect(-3, -1.5, 6, 3, '#111827'); hpoly([[3, -2.2], [17, -0.6], [19, 0.4], [3, 2.2]], '#e5e7eb', '#1f2937', 0.8);   // cuchillo
     ctx.restore();

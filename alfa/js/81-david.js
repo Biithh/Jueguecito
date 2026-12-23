@@ -93,7 +93,7 @@ HEROES.cibernetico = { head: SKIN.medio, suit: '#f5c518', line: '#111827', fist:
   weapon(g) {
     const r = g.r, b = g.rc * 3;
     for (const s of [-1, 1]) { hell(-2, s * r * 0.95, r * 0.5, r * 0.4, 0, '#f5c518', '#111827', 1.6); hrect(-r * 0.4, s * r * 0.95 - (s > 0 ? 0 : 2.4), r * 0.55, 2.4, '#111827'); }   // hombros de la chaqueta con franja negra
-    hrect(8 - b, 2, 22, 6, '#374151', '#111', 1, 1); hrect(14 - b, 8, 4, 6, '#1f2937'); hrect(24 - b, 3, 5, 4, '#111827'); hhand(10 - b, 6, SKIN.medio); hhand(22 - b, 4, SKIN.medio);   // subfusil
+    if (!hArma('subfusil', 22 - b, 5, 36)) { hrect(8 - b, 2, 22, 6, '#374151', '#111', 1, 1); hrect(14 - b, 8, 4, 6, '#1f2937'); hrect(24 - b, 3, 5, 4, '#111827'); } hhand(10 - b, 6, SKIN.medio); hhand(22 - b, 4, SKIN.medio);   // subfusil
   },
   top(g) {
     const r = g.r, on = g.o.sande;
