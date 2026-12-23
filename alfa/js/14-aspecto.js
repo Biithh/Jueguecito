@@ -2509,8 +2509,8 @@ function render() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   if (game.flash > 0) {   // fogonazo: sube la exposición sin tapar la escena con un velo lechoso
-    const q = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fff6dc'; if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = q * 0.85; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.globalAlpha = q * (q > 0.9 ? 0.6 : 0.24); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
+    const q = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fff6dc'; if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = q * 0.6; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalAlpha = q * (q > 0.9 ? 0.45 : 0.15); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
   }
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);

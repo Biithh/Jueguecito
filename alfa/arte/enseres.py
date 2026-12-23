@@ -144,18 +144,23 @@ def grieta():   # suelo reventado por un golpe: cráter hundido, losas levantada
             B(pi).add((np.stack([q.x*m+u2*ca-w*sa, q.y*m+u2*sa+w*ca, z2-z2.min()*.55+3], 1), f), col)
     for k in range(46): a = RNG.uniform(0, TAU); r = 48*math.sqrt(RNG.random()); s = RNG.uniform(3, 12); B(pi).add(tr(rock(s, .55, k+90), math.cos(a)*r, math.sin(a)*r, 2, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#7c6a5a', '#5f4c3c', '#94867a']), .07))
     for k in range(70): a = RNG.uniform(0, TAU); r = RNG.uniform(120, 228)*RNG.uniform(.85, 1); s = RNG.uniform(2.5, 9)*(1.25-r/300); B(pi).add(tr(rock(s, .3, k), math.cos(a)*r, math.sin(a)*r, 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#a2968a', '#7c7066', '#5f5248']), .06))
-def fisura(n, dx=1024):   # franja de suelo rajado (1024×128, la grieta corre por y=0): hueco hondo, losas que se levantan a los dos lados, tierra y cascotes. El juego la dobla y la afila siguiendo cada grieta
-    seed(60+n); pi = stone(); os_ = cloth(); ej = lambda x: 5*math.sin(x*.021+n)+3*math.sin(x*.057+n*2); an = lambda x, s: 12+3.5*math.sin(x*.043+s*2+n)+2.5*math.sin(x*.11+s)
-    xs = np.arange(-6, dx+7, 9); up = [(x, ej(x)-an(x, -1)*RNG.uniform(.8, 1.25)) for x in xs]; dn = [(x, ej(x)+an(x, 1)*RNG.uniform(.8, 1.25)) for x in xs]
-    slab(Polygon([(x, y-9) for x, y in up]+[(x, y+9) for x, y in dn[::-1]]).buffer(0), 0, 1, '#4a3626', os_, .2); slab(Polygon(up+dn[::-1]).buffer(0), 1, 2, '#1c110b', os_, .2); slab(Polygon([(x, y+6) for x, y in up]+[(x, y-6) for x, y in dn[::-1]]).buffer(0), 2, 2.6, '#090504', os_, .2)
-    for s in (-1, 1):
-        x = -10
-        while x < dx+6:
-            w = RNG.uniform(18, 50); d = RNG.uniform(11, 29); x0, x1 = x+1.6, x+w-1.6; y0 = lambda q: s*(an(q, s)+1)+ej(q); P = [(x0, y0(x0)), (x1, y0(x1)), (x1-RNG.uniform(0, 9), y0(x1)+s*d*RNG.uniform(.7, 1.1)), ((x0+x1)/2+RNG.uniform(-6, 6), y0(x0)+s*d*RNG.uniform(1, 1.3)), (x0+RNG.uniform(0, 9), y0(x0)+s*d*RNG.uniform(.6, 1))]; x += w
-            if RNG.random() < .10: continue
-            P = P if s > 0 else P[::-1]; cx, cy = np.mean([p[0] for p in P]), np.mean([p[1] for p in P]); v, fc = prism([(a-cx, b-cy) for a, b in P], -10, 0, 1.8)[:2]; v = np.array(v, float); g = RNG.uniform(.25, .62); a2 = RNG.uniform(-.14, .14); u = v[:, 1]*s; z = v[:, 2]; u2 = u*math.cos(g)+z*math.sin(g); z2 = -u*math.sin(g)+z*math.cos(g)+v[:, 0]*a2
-            B(pi).add((np.stack([cx+v[:, 0], cy+s*u2, z2-z2.min()*.6+3], 1), fc), jit(RNG.choice(['#8f8172', '#a2968a', '#7c6e60', '#b3a596']), .07))
-        for k in range(120): q = RNG.uniform(0, dx); r = abs(RNG.gauss(0, 13)); z = RNG.uniform(1.6, 5)*(1-r/60 if r < 45 else .3); B(pi).add(tr(rock(max(1, z), .5, k), q, ej(q)+s*(an(q, s)+16+r), 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#8c7c6c', '#6a5a4a', '#a2968a']), .08))
+def fisura(n, dx=1024):   # franja de suelo rajado (1024×128, la grieta corre por y=0): hueco hondo y, a los dos lados, placas de tierra anchas que encajan entre sí, más levantadas cuanto más cerca del borde. El juego la dobla y la afila siguiendo cada grieta
+    from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
+    seed(60+n); ti = mat('tierrapl', .95, noise=.22, nscale=3, bump=.6, bscale=20); os_ = cloth(); ej = lambda x: 6*math.sin(x*.0245+n)+3*math.sin(x*.0613+n*2); an = lambda x, s: 11+4*math.sin(x*.043+s*2+n)+3*math.sin(x*.0982+s)
+    xs = np.arange(-6, dx+7, 6); up = [(x, ej(x)-an(x, -1)-RNG.uniform(0, 2.5)) for x in xs]; dn = [(x, ej(x)+an(x, 1)+RNG.uniform(0, 2.5)) for x in xs]
+    hueco = Polygon(up+dn[::-1]).buffer(0); slab(hueco.buffer(5), 0, .6, '#3a2818', os_, .2); slab(hueco.buffer(-1), 1, 1.6, '#180e08', os_, .2); slab(hueco.buffer(-6), 2, 2.4, '#060302', os_, .2)
+    pts = [(x+RNG.uniform(-9, 9), s*(20+k*17)+ej(x)+RNG.uniform(-5, 5)) for s in (-1, 1) for k in range(3) for x in np.arange(-20+k*9, dx+20, 27+k*3)]
+    banda = Polygon([(x, ej(x)-46-6*math.sin(x*.07+n)-RNG.uniform(0, 7)) for x in xs]+[(x, ej(x)+46+6*math.sin(x*.06)+RNG.uniform(0, 7)) for x in xs[::-1]]).buffer(0).difference(hueco)
+    for c in voronoi_diagram(MultiPoint(pts)).geoms:
+        for q in polys(c.intersection(banda)):
+            if q.area < 60: continue
+            cx, cy = q.centroid.x, q.centroid.y; d = abs(cy-ej(cx)); 
+            if d > 40 and RNG.random() < .55: continue
+            q = q.buffer(-1.1, join_style=2)
+            if q.is_empty or q.geom_type != 'Polygon': continue
+            h = max(1.2, 13*(1-d/52)**1.3)+RNG.uniform(0, 1.4); s = 1 if cy > ej(cx) else -1; g = .30*(1-d/60)*RNG.uniform(.5, 1.2); a2 = RNG.uniform(-.09, .09); v, fc = prism([(a-cx, b-cy) for a, b in q.exterior.coords[:-1]], -8, 0, 1.2)[:2]; v = np.array(v, float)
+            B(ti).add((np.stack([cx+v[:, 0], cy+v[:, 1], np.maximum(.1, v[:, 2]+h-v[:, 1]*s*g+v[:, 0]*a2)], 1), fc), jit(RNG.choice(['#a89a88', '#9c8e7c', '#b3a694', '#a29381']), .05))
+    for k in range(150): x = RNG.uniform(0, dx); s = RNG.choice((-1, 1)); r = 24+abs(RNG.gauss(0, 15)); B(ti).add(tr(rock(RNG.uniform(1.2, 3.6), .5, k), x, ej(x)+s*r, 1 if r > 44 else 7, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#8c7c6c', '#7a6a5a', '#a2968a']), .08))
 def papel(img, w, h, forma, z0=0, nx=0):   # hoja de papel pintada con PIL y curvada: cada vértice toma el color del dibujo. forma(x, y) -> (x, y, z)
     a = np.asarray(img.convert('RGB'), float)/255; a = np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4); H, W = a.shape[:2]; nx = nx or W; ny = max(2, round(nx*h/w)); u, v = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny)); x, y, z = forma((u-.5)*w, (v-.5)*h)
     C = a[np.clip((v*(H-1)).round().astype(int), 0, H-1), np.clip((u*(W-1)).round().astype(int), 0, W-1)].reshape(-1, 3); V = np.stack([x, y, z+z0], -1).reshape(-1, 3); i = np.arange((ny-1)*nx).reshape(ny-1, nx)[:, :-1]; B(mat('papel', .72, noise=.05, nscale=4, ao=.7, trans=.15), True).add((V, np.stack([i, i+1, i+nx+1, i+nx], -1).reshape(-1, 4)), C)

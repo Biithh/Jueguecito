@@ -28,10 +28,10 @@ function hkConeSpr() {   // suelo arrancado por el aplauso (cono hacia +x)
   return rkSpr('hkcone', 512, (g, S) => {
     let s = 7; const rn = () => ((s = (s * 9301 + 49297) % 233280) / 233280), c = S / 2; g.lineCap = 'round';
     for (let i = 0; i < 26; i++) { const b = (rn() - 0.5) * 1.35, d = S * (0.03 + rn() * 0.36), q = S * (0.03 + rn() * 0.05), x = c + Math.cos(b) * d, y = c + Math.sin(b) * d, gr = g.createRadialGradient(x, y, 0, x, y, q * 1.6); gr.addColorStop(0, 'rgba(38,26,16,.34)'); gr.addColorStop(1, 'rgba(38,26,16,0)'); g.fillStyle = gr; g.fillRect(x - q * 2, y - q * 2, q * 4, q * 4); }   // tierra removida, sin borde
-    for (let i = 0; i < 10; i++) {
-      let a = (i / 9 - 0.5) * 1.4 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.19 + rn() * 0.2);
-      for (let k = 0; k < 8; k++) { a += (rn() - 0.5) * 0.7; x += Math.cos(a) * L / 8; y += Math.sin(a) * L / 8; pts.push([x, y]); }
-      efFisura(g, pts, 9 - (i % 4) * 1.4, 0.95, i * 17);
+    for (let i = 0; i < 6; i++) {
+      let a = (i / 5 - 0.5) * 1.35 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.19 + rn() * 0.2);
+      for (let k = 0; k < 8; k++) { a += (rn() - 0.5) * 0.5; x += Math.cos(a) * L / 8; y += Math.sin(a) * L / 8; pts.push([x, y]); }
+      efFisura(g, pts, 11 - (i % 3) * 2, 0.97, i * 17);
     }
   });
 }
