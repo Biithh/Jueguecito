@@ -942,3 +942,27 @@ function efPlenilunio(g, x, y, t, q) {   // la luna llena del Lobo: sale enorme 
   if (!low) for (let i = 0; i < 12; i++) { const c = t * 0.4 + i / 12, u = c % 1, n = Math.floor(c) * 13 + i, a = srnd(n, 3401) * TAU, d = R * (0.35 + 0.75 * srnd(n, 3402)), z = 2.4 + srnd(n, 3403) * 3; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * Math.sin(Math.PI * u) * fin; g.drawImage(cdSoft('222,220,255'), x + Math.cos(a) * d - z, y + Math.sin(a) * d - u * 26 - z, z * 2, z * 2); }
   g.restore(); g.globalAlpha = 1;
 }
+
+function efTelarana(g, x, y, z, al) {   // telaraña gigante tejida de una vez y guardada: radios de dos cabos, espiral que cuelga entre radio y radio, anclajes desiguales y gotas de rocío
+  const c = efEstHoja('telarana', 1280, (q, H) => {
+    const n = 19, A = [], D = []; for (let i = 0; i < n; i++) { A.push((i + 0.55 * (srnd(i, 3501) - 0.5)) * TAU / n); D.push(H * (0.86 + 0.11 * srnd(i, 3502))); }
+    const T = new Path2D(), V = new Path2D(), F = new Path2D(), gotas = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, a = A[i], b = A[j] + (j ? 0 : TAU), m = (a + b) / 2, co = Math.cos(a), si = Math.sin(a), w = (srnd(i, 3503) - 0.5) * H * 0.03;
+      T.moveTo(0, 0); T.quadraticCurveTo(co * D[i] * 0.5 - si * w, si * D[i] * 0.5 + co * w, co * D[i], si * D[i]);
+      for (const s of [-1, 1]) { F.moveTo(co * D[i] * 0.93, si * D[i] * 0.93); F.lineTo(Math.cos(a + s * 0.035) * D[i] * 1.02, Math.sin(a + s * 0.035) * D[i] * 1.02); }
+      for (let k = 0; k < 17; k++) {   // cada vuelta se separa más y cae hacia el centro
+        if (k > 2 && srnd(i * 31 + k, 3504) < 0.07) continue; const u = 0.05 + 0.87 * ((k + i / n) / 17) ** 1.12, v = 0.05 + 0.87 * ((k + (i + 1) / n) / 17) ** 1.12, r0 = D[i] * u, r1 = D[j] * v, rm = (r0 + r1) / 2 * (0.86 - 0.05 * srnd(i * 7 + k, 3505)), P = k % 4 === 3 ? T : V;
+        P.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); P.quadraticCurveTo(Math.cos(m) * rm, Math.sin(m) * rm, Math.cos(b) * r1, Math.sin(b) * r1);
+        if (srnd(i * 17 + k, 3506) < 0.34) { const h = 0.25 + 0.5 * srnd(i + k * 5, 3507), p = a + (b - a) * h, r = (r0 * (1 - h) ** 2 + 2 * h * (1 - h) * rm + r1 * h * h) * 0.995; gotas.push([Math.cos(p) * r, Math.sin(p) * r, 1.8 + 2.4 * srnd(i * 3 + k, 3508)]); }
+      }
+    }
+    q.lineCap = 'round'; q.save(); q.translate(4, 7); q.globalAlpha = 0.3; q.strokeStyle = '#0b1020'; q.lineWidth = 5; q.stroke(T); q.lineWidth = 3.4; q.stroke(V); q.stroke(F); q.restore();
+    q.globalAlpha = 0.9; q.strokeStyle = '#c3cfe2'; q.lineWidth = 2.3; q.stroke(V); q.lineWidth = 4.4; q.stroke(T); q.lineWidth = 2.6; q.stroke(F); q.globalAlpha = 1; q.strokeStyle = '#ffffff'; q.lineWidth = 1.1; q.stroke(V); q.lineWidth = 2; q.stroke(T);
+    const N = q.createRadialGradient(0, 0, 0, 0, 0, H * 0.11); N.addColorStop(0, 'rgba(255,255,255,.95)'); N.addColorStop(0.35, 'rgba(232,240,252,.6)'); N.addColorStop(1, 'rgba(220,230,248,0)'); q.fillStyle = N; q.beginPath(); q.arc(0, 0, H * 0.11, 0, TAU); q.fill();
+    for (const [a, b, r] of gotas) { q.fillStyle = 'rgba(176,198,228,.9)'; q.beginPath(); q.arc(a, b, r, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(a - r * 0.3, b - r * 0.35, r * 0.5, 0, TAU); q.fill(); }
+  });
+  const p = efEstHoja('pegote', 160, (q, H) => efTela(q, 0, 0, H * 0.8, 0, 1)), t = z.t, u = clamp(t / 0.42, 0, 1), ab = 1 - (1 - u) ** 3, R = z.r * 1.04 * (0.55 + 0.45 * ab) * (1 + 0.035 * Math.exp(-t * 5) * Math.sin(t * 34));
+  g.save(); g.globalAlpha = al * (1 - 0.18 * clamp(t - 0.8, 0, 1)); if (u < 1) { g.beginPath(); g.arc(x, y, z.r * 1.1 * ab, 0, TAU); g.clip(); } g.translate(x, y); g.rotate(0.09 + (1 - ab) * -0.5); g.drawImage(c, -R, -R, R * 2, R * 2); g.restore();
+  g.save(); g.globalAlpha = al * clamp((t - 0.1) * 5, 0, 1); let n = 0; for (const e of enemies) { const dx = e.x - z.x, dy = e.y - z.y; if (e.dead || dx * dx + dy * dy > z.r * z.r || ++n > 40) continue; const s = (e.r + 13) * (1 + 0.05 * Math.sin(t * 21 + n)); g.drawImage(p, x + dx - s, y + dy - s, s * 2, s * 2); } g.restore();   // cada enemigo, pegado a su grumo
+}
