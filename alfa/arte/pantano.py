@@ -10,7 +10,7 @@ def hf(X, Y):
 mundo(3200, hf); M.sol = dict(sun=3.0, elev=44, az=-128, warm=(1, .9, .66), sky=(.5, .68, .72), skyk=.8, soft=4)
 MAD = ['#7a5a40', '#6a4c36', '#8a684a', '#5c4230']; PIE = ['#7d8a78', '#6c7a68', '#8d9a86', '#5e6b5c']; MUS = ['#4f7a34', '#6b9a3f', '#3a6030', '#9ab84a']; SAL = ('#1f4a26', '#3f7a34', '#7aa848', '#c0d070')
 def cap(P_, w): return suave(LineString(P_)).buffer(w)
-CAL = {k: suave(LineString(v)) for k, v in dict(ne=[(2166, 1424), (2196, 1290), (2250, 1130), (2400, 980)], no=[(1080, 1580), (1062, 1420), (1010, 1210), (840, 960)], so=[(1080, 1584), (1050, 1760), (1020, 1980), (850, 2230)], se=[(1602, 2030), (1760, 2086), (2060, 2100), (2370, 2220)], s=[(1600, 2010), (1560, 2200), (1590, 2380), (1560, 2650)], n=[(1600, 1090), (1640, 880), (1590, 620), (1620, 330), (1590, 120), (1600, -30)]).items()}
+CAL = {k: suave(LineString(v)) for k, v in dict(ne=[(2166, 1424), (2196, 1290), (2250, 1130), (2400, 980)], no=[(1080, 1580), (1062, 1420), (1010, 1210), (840, 960)], so=[(1080, 1584), (1050, 1760), (1020, 1980), (850, 2230)], se=[(1602, 1948), (1740, 2062), (2060, 2100), (2360, 2206), (2492, 2300), (2540, 2420), (2510, 2540), (2420, 2556)], s=[(1600, 1928), (1560, 2200), (1590, 2380), (1560, 2650)], n=[(1600, 1192), (1640, 880), (1590, 620), (1620, 330), (1590, 120), (1600, -30)]).items()}
 ORO = unary_union(list(CAL.values()))
 def charca(x, y, r, sd, a=1): R = random.Random(sd); return irreg(shapely.affinity.scale(unary_union([Point(x, y).buffer(r)]+[Point(x+math.cos(q)*r*.7, y+math.sin(q)*r*.6).buffer(r*R.uniform(.4, .66)) for q in (R.uniform(0, 2), R.uniform(2, 4), R.uniform(4, 6))]).buffer(-20).buffer(20), a, 1/a), -14, 22, sd, 54)
 CH = [charca(1600, 1560, 330, 3, 1.05), charca(640, 700, 250, 5, 1.1), charca(2520, 720, 270, 7), charca(1120, 640, 110, 8), charca(2080, 520, 110, 9, 1.2), charca(330, 1560, 170, 10, .8), charca(2880, 1560, 170, 11, .8), charca(1160, 2500, 120, 13), charca(2060, 2760, 130, 14, 1.2), charca(330, 2920, 120, 15), charca(2960, 2960, 120, 16), charca(2960, 280, 110, 17), charca(240, 260, 110, 18)]
@@ -27,7 +27,7 @@ def pasarela(x0, y0, x1, y1, w=54, z=8):   # tablas sobre pilotes, con cuerdas y
 PAS = []
 def aguas():
     x, y = C; isla = irreg(Point(x, y).buffer(150), -8, 12, 3, 30); aguas.isla = isla
-    T = [(x, y-560, x, y-128), (x, y+128, x, y+470), (x-520, y+20, x-128, y+20), (x+128, y-20, x+300, y-20), (x+300, y-20, x+560, y-130), (BAR[0]+10, BAR[1]+10, BAR[0]+210, BAR[1]+230), (TEM[0]-250, TEM[1]+260, TEM[0]-96, TEM[1]+96), (2380, 1880, 2620, 1800), (2520, 2170, 2790, 2170), (2540, 2720, 2790, 2690)]
+    T = [(x, y-385, x, y-128), (x, y+128, x, y+385), (x-520, y+20, x-128, y+20), (x+128, y-20, x+300, y-20), (x+300, y-20, x+560, y-130), (BAR[0]+10, BAR[1]+10, BAR[0]+210, BAR[1]+230), (TEM[0]-250, TEM[1]+260, TEM[0]-96, TEM[1]+96), (2380, 1880, 2620, 1800), (2520, 2170, 2790, 2170), (2540, 2720, 2790, 2690)]
     PAS.extend(pasarela(*t) for t in T); pu = unary_union(PAS+[Point(BAR).buffer(66), Point(TEM).buffer(152), isla, Point(x+300, y-20).buffer(40)])
     B(wood()).add(tr(cyl(42, 7, 9, 2), x+300, y-20, 5), '#7a5a40'); g = unary_union(CH+[RIO, ENL]).difference(isla).difference(Point(TEM).buffer(140)).intersection(sbox(-20, -20, 3220, 3220)); aguas.g = g; w = water('pantano', '#12382c', '#4f8a56', '#cfe6a0', scale=1.5, wave=.28)
     lago(g, w, 'agua', orilla=['#5a5f48', '#4c523e', '#6b6f54'], corte=20, puentes=pu, prof=70, s=(7, 16)); L = g.buffer(-20); n = 0
@@ -80,16 +80,18 @@ def aldea():
     for a, b, w, d, r, c in P_: casita(a, b, w, d, r, c)
     for (ax, ay), (bx, by) in [((x-250, y-140), (x-130, y-60)), ((x+235, y-165), (x+130, y-64)), ((x-240, y+150), (x-128, y+62)), ((x+215, y+140), (x+122, y+66))]: PAS.append(pasarela(ax, ay, bx, by, 44, 6))
     [poste(x+a, y+b, 50) for a, b in [(-38, -300), (38, 300), (-330, 60), (90, -128), (-96, 120), (330, -62)]]; [guirnalda(x+a, y+b, x+c, y+d, 60, cols=('#ffd98a', '#9affc0', '#ffb06a'), n=12) for a, b, c, d in [(-205, -150, 200, -170), (-200, 175, 180, 165), (-215, -140, -205, 165)]]
-    for a, b, r, c in [(130, 330, .5, '#8a4f3a'), (-300, -330, 2.2, '#4f6f8a'), (-150, 296, -.4, '#7a8a4a'), (290, 60, 1.2, '#8a6a3a')]: barca(x+a, y+b, r, c)
+    for a, b, r, c in [(112, 262, .5, '#8a4f3a'), (-300, -330, 2.2, '#4f6f8a'), (-138, 250, -.4, '#7a8a4a'), (262, 62, 1.2, '#8a6a3a')]: barca(x+a, y+b, r, c)
     [barril(x+a, y+b, 13) for a, b in [(96, 40), (106, -30), (-104, -40)]]; [caja(x+a, y+b, 26, .3) for a, b in [(-106, 52), (70, 104)]]
 def barca(x, y, rot, c, rota=False, z=-8, s=1):   # barca de tablas con remos y red
+    agua_ = unary_union(CH+[RIO, ENL]).contains(shapely.affinity.rotate(sbox(x-50, y-18, x+50, y+18), rot, use_radians=True)); z = -3 if agua_ else gz(x, y)+2   # a flote o varada en la orilla, nunca hundida en la hierba
     def en():
         V, F = [], []; n = 15
         for i in range(n): t = i/(n-1)*2-1; w = 24*(1-abs(t)**2.6)+1.5; e = 9*abs(t)**2; V += [(t*62, -w, 17+e), (t*60, -w*.62, 4+e*.6), (t*60, w*.62, 4+e*.6), (t*62, w, 17+e)]
         for i in range(n-1): a = i*4; F += [[a, a+4, a+5, a+1], [a+1, a+5, a+6, a+2], [a+2, a+6, a+7, a+3]]
         B(wood(), True).add((np.array(V), F), c); B(wood(), True).add((np.array(V)*[1, 1.04, 1]-[0, 0, 1], [f[::-1] for f in F]), c); [B(wood(), True).add(tubo([(t*62, s_*(24*(1-abs(t)**2.6)+1.5), 18+9*t*t) for t in np.linspace(-1, 1, 15)], 2.3, 7), mix(c, lin('#ffffff'), .25)) for s_ in (-1, 1)]
         [B(wood()).add(tr(cbox(9, 38, 3, 1), a, 0, 12), '#b89468') for a in ((-24, 20) if not rota else (20,))]; [B(wood(), True).add(tubo([(a*8, s_*8, 17), (a*8+16, s_*36, 15)], 1.6, 7), '#c9a472') for a, s_ in ((1, 1), (1, -1)) if not rota]; [B(wood()).add(tr(cbox(10, 5, 1.6, .5), 26, s_*42, 13, rot=s_*1.05), '#c9a472') for s_ in (1, -1) if not rota]
-        if rota: B(soil()).add(tr(prism(irreg(Point(-20, 2).buffer(15), -5, 5, 4, 8), 0, 1, .2), 0, 0, 6.4), '#1c2a20'); [bush(a, b, 9, 10, cols=SAL, leafs=4) for a, b in [(-34, 8), (8, -12), (34, 4)]]
+        [B(wood()).add(tr(cbox(RNG.uniform(62, 92), 7.4, 2, .7), RNG.uniform(-5, 5), k*8, 6.4), mix(c, lin('#c8a878'), .28+.12*(k % 2))) for k in (-1, 0, 1)]   # tablas del fondo
+        if rota: B(soil()).add(tr(prism(irreg(Point(-20, 2).buffer(15), -5, 5, 4, 8), 0, 1, .2), 0, 0, 9), '#1c2a20'); [bush(a, b, 9, 10, cols=SAL, leafs=4) for a, b in [(-34, 8), (8, -12), (34, 4)]]
     grupo(en, x, y, z, rot, s); solcaja(x, y, 118*s, 46*s, rot, 1) if z > -5 else None
 def templo():   # templo hundido: escalinata cuadrada, serpiente de piedra enroscada y llama verde
     x, y = TEM; z = -10
@@ -127,7 +129,7 @@ def molino():   # molino de agua junto al río
     for k in range(5): m = sbox(X-70, Y-60, X+70, Y+60); ashlar(m.difference(m.buffer(-16, join_style=2)), 16, 24, 38, k*13, 12.4, PIE)
     gable(X-70, Y-60, X+70, Y+60, 64, 46, cols=('#9a5a3a', '#8a4e32', '#ac6a48', '#7a4229'), over=10, tile=13, ridge='#5c3020', walls='#8d9a86'); B(wood()).add(tr(cbox(30, 4, 40, 2), X, Y+62, 2), '#5c4230'); [B(glow(3)).add(tr(cbox(16, 3, 16, 1), X+s*42, Y+61, 24), '#ffc05a') for s in (-1, 1)]; wall(X-74, Y-64, 148, 128); lamp(X, Y+96, 50, '#ffbe6a', 6, 6); luz(X, Y+92, 150, '255,195,110', .2); molino.rueda = (x+18, y-20)
     B(wood(), True).add(tube([(X+66, y-20, 30), (x+66, y-20, 30)], 7, 10), '#5c4230'); [B(wood()).add(tr(cbox(12, 12, 40, 2), x+62, y-20+s*0, -8), '#6a4c36') for s in (0,)]
-    [B(cloth(), True).add(tr((lambda g: (g[0]*np.array([1.3, .9, .7]), g[1]))(ball(13, 14)), X+a, Y+b, gz(X, Y)+8), pick(['#d9c8a0', '#c9b68c'])) for a, b in [(-60, 92), (-34, 98), (-50, 112), (70, 96)]]; [sol(X+a, Y+b, 15) for a, b in [(-48, 100), (70, 96)]]; rocas([(X-120, Y+60, 20), (X-140, Y-50, 26)], PIE)
+    [B(cloth(), True).add(tr((lambda g: (g[0]*np.array([1.3, .9, .7]), g[1]))(ball(13, 14)), X+a, Y+b, gz(X, Y)+8), pick(['#d9c8a0', '#c9b68c'])) for a, b in [(-60, 92), (-34, 98), (-50, 112), (-72, 108)]]; [sol(X+a, Y+b, 15) for a, b in [(-48, 100)]]; rocas([(X-282, Y+40, 20), (X-292, Y+66, 13), (X-40, Y-92, 24)], PIE)
     for j in range(4):   # arrozales en terraza
         for i in range(2): a, b = X-250+i*96+(j % 2)*10, Y-60+j*78; R = rrect(a, b, a+84, b+64, 12); curb(R.buffer(7), 8, 0, 8, ['#7a6a44', '#8a7850'], L=18); slab(R, 0, 3, '#5f8f7a', gloss(), .4); gx, gy = np.meshgrid(np.linspace(a+10, a+74, 8), np.linspace(b+10, b+54, 6)); matas(gx.ravel()+NR.normal(0, 1.4, 48), gy.ravel()+NR.normal(0, 1.4, 48), 8, ['#8fc24a', '#a8d45c', '#6fa83f'], k=8, alto=1.7)
 def sauces():
@@ -137,9 +139,9 @@ def sauces():
 def banco(x, y, a): grupo(lambda: ([B(wood()).add(tr(cbox(66, 7, 3, 1), 0, q*8, 13), pick(MAD)) for q in (-1, 0, 1)], [B(stone()).add(tr(cbox(8, 22, 13, 2), s*24, 0, 0), '#7d8a78') for s in (-1, 1)]), x, y, gz(x, y), a); solcaja(x, y, 66, 22, a, 0)
 def caminos(): [camino(CAL[k], 72, ['#a08a5c', '#93805a', '#b09a6a', '#86744c'] if k in 'n s' else PIE, 4, z=2, Lx=32, falta=.2, borde=['#6c7a68', '#7a6f50'], kk=.12, sep=40, fuera=unary_union(PAS)) for k in CAL]
 def arboles():
-    g = aguas.g; pr = unary_union([Point(a, b).buffer(r*.93) for a, b, r in SITIOS]+[ORO.buffer(66), g.buffer(20)]); reg = sbox(50, 50, 3150, 3150).difference(pr)
+    g = aguas.g; pr = unary_union([Point(a, b).buffer(r*.93) for a, b, r in SITIOS]+[ORO.buffer(66), g.buffer(20), sbox(1500, 1040, 1700, 1300)]); reg = sbox(50, 50, 3150, 3150).difference(pr)
     for i, (x, y) in enumerate(dispersa(reg, 118, 128, 4, 60)): copa(x, y, RNG.uniform(62, 104), 's' if RNG.random() < .4 else 'v', i % 2, trunk='#5c4a38'); [raiz(x, y, RNG.uniform(0, 6), RNG.uniform(40, 80), 6, 14) for _ in range(5)]
-    R2 = sbox(20, 20, 3180, 3180).difference(unary_union([Point(a, b).buffer(r*.82) for a, b, r in SITIOS]+[ORO.buffer(46), g.buffer(16)]))
+    R2 = sbox(20, 20, 3180, 3180).difference(unary_union([Point(a, b).buffer(r*.82) for a, b, r in SITIOS]+[ORO.buffer(46), g.buffer(16), sbox(2120, 2340, 2640, 2740)]))
     for x, y in dispersa(R2, 300, 60, 6):
         k = RNG.random()
         if k < .22: rocas([(x, y, RNG.uniform(10, 24))], PIE)

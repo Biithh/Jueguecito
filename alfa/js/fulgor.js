@@ -1481,7 +1481,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    if(!tr.length||time-p.t>.012)tr.unshift({x:b.x,y:b.y,t:time});
    if(tr.length>10)tr.pop();
    at(x,y,0);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-   if(!few&&(b.boomer||b.homing||r>=6)&&tr.length>2){
+   if(!few&&b._ef3!==3&&(b.boomer||b.homing||r>=6)&&tr.length>2){
      for(let i=1;i<tr.length;i++){
        const u=tr[i-1],v=tr[i],k=sat(1-(time-v.t)*6.8);
        path([u.x-b.x,u.y-b.y,v.x-b.x,v.y-b.y]);pen(c,r*1.41*k,k*.45);pen(h,r*.42*k,k*.84)
@@ -1492,7 +1492,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    if(b._ef3){if(b._ef3===1)ray(0,0,PI,l*.9,r*.16,h,.6)}else{
    ray(0,0,PI,l,r*.91,c,.53);ray(0,0,PI,l*.84,r*.34,h,.88);
    glow(0,0,r*3.9,c,.74)}
-   if(!few&&r>4)for(let j=0;j<4;j++){
+   if(!few&&b._ef3!==3&&r>4)for(let j=0;j<4;j++){
      const v=frac(time*4+.26*j);
      ray(-l*v,(j%2?1:-1)*r*(.73+v),PI,9,r*.13,h,.76*(1-v))
    }

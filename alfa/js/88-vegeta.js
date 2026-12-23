@@ -36,8 +36,7 @@ function vgAuraSparks(Q, rgb, k, bolts) {   // chispas que suben y chispazos el√
 function drawVgKi(b, x, y, a) {
   const g = ctx, r = b.r, c = Math.cos(a), s = Math.sin(a), t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter';
-  for (let k = 1; k <= 4; k++) { g.globalAlpha = 0.32 - k * 0.06; g.drawImage(rkGlowSpr(VG_GOLD), x - c * k * r * 1.3 - r * (2.4 - k * 0.3), y - s * k * r * 1.3 - r * (2.4 - k * 0.3), r * (4.8 - k * 0.6), r * (4.8 - k * 0.6)); }
-  g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(VG_GOLD), x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
+  g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(VG_GOLD), x - r * 2, y - r * 2, r * 4, r * 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;   // la cola y los anillos los pone efCola
   efBola(g, x, y, r * 1.25, '#ffd23f', 1, t * 9, b.x | 0);
   g.restore();
 }
