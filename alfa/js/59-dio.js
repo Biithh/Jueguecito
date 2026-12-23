@@ -64,11 +64,7 @@ function drawZaWave(z, x, y, f) {   // la esfera que para el tiempo: crece invir
   g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 7; efCirc(g, x, y, R); g.globalAlpha = 1;
 }
 function diClock(g, x, y, R, frac, al, t) {   // reloj que se para (la aguja tiembla y se queda quieta)
-  g.save(); g.globalAlpha = al; g.translate(x, y);
-  g.strokeStyle = `rgba(${DI_G},.85)`; g.lineWidth = 3; efCirc(g, 0, 0, R); g.lineWidth = 1.5; efCirc(g, 0, 0, R * 0.9);
-  for (let i = 0; i < 12; i++) { const a = i * TAU / 12, L = i % 3 ? 0.08 : 0.16; g.beginPath(); g.moveTo(Math.cos(a) * R * (0.9 - L), Math.sin(a) * R * (0.9 - L)); g.lineTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88); g.stroke(); }
-  g.strokeStyle = `rgba(${DI_W},.9)`; g.lineWidth = 3; const ah = -Math.PI / 2 + frac * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(ah) * R * 0.7, Math.sin(ah) * R * 0.7); g.stroke();
-  g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-Math.PI / 3) * R * 0.45, Math.sin(-Math.PI / 3) * R * 0.45); g.stroke(); g.restore(); g.globalAlpha = 1;
+  efMandala(g, x, y, R * 1.1, 0, al, DI_G, 'esfera'); efAguja(g, x, y, R * 0.5, R * 0.075, -Math.PI / 3, DI_G, al); efAguja(g, x, y, R * 0.78, R * 0.055, -Math.PI / 2 + frac * TAU, DI_W, al);
 }
 function diTimeTop(cx, cy) {   // se llama después del filtro gris: Dio, El Mundo y lo suyo siguen en color
   const t = game.t;

@@ -519,22 +519,8 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      }break;
    case 'G': // sello geométrico de doble giro
      if(v>1){efMandala(ctx,0,0,v*1.02,theta,o,efRGB(c),'corona');efMandala(ctx,0,0,v*.8,-theta*1.4,o,efRGB(c),r%2<1?'estrella':'cuadros')}break;
-   case 'T':
-     for(let i=0;i<2;i++){
-       at(0,0,(i?1:-1)*theta);
-       l=v*(i?.69:.96);oval(0,0,l,l,0,c,3,o*.85);oval(0,0,l-4,l-4,0,h,1,o);
-       j=kind==='T'?12:6;
-       for(let u=0;u<j;u++){
-         ctx.rotate(T/j);
-         if(kind==='G'){
-           path([l,0,-.5*l,.866*l]);pen(h,1.35,o*.66);
-           path([l+10,0,l,5,l-11,0,l,-5,l+10,0]);pen(c,2,o);
-           if(!i)star(l,0,7,h,o)
-         }else{path([l,0,l-(u%3?7:16),0]);pen(h,u%3?2:4,o)}
-       }
-       if(kind==='T'){ctx.rotate((i?4:-11)*d);ray(0,0,0,l,4,h,o)}
-       ctx.restore()
-     }break;
+   case 'T': // esfera de reloj: el aro y los números quedan quietos, las manecillas corren hacia atrás
+     if(v>1){const q=efRGB(c),w=efRGB(h);efMandala(ctx,0,0,v,theta*.25,o,q,'esfera');efAguja(ctx,0,0,v*.46,v*.05,-d*4-PI/2,q,o);efAguja(ctx,0,0,v*.7,v*.036,-d*13-PI/2,w,o)}break;
    case 'H':
      // la onda enciende las celdas de una rejilla de vidrio al pasar y las va apagando por detrás
      w=r*.155;l=few?3:5;

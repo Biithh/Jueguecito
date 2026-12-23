@@ -564,21 +564,26 @@ function efEncendido(c, col) {   // convierte un dibujo de líneas ya hecho en u
   g.globalAlpha = 1; g.drawImage(m, 0, 0); return o;
 }
 const EF_MAND = new Map();
-function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro)
+function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro) | esfera (reloj)
   if (R < 1 || al <= 0) return; const peq = R < 44, id = rgb + tipo + peq; let s = EF_MAND.get(id);
   if (!s) {
     const S = peq ? 160 : 512, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), m = S * 0.44, k = peq ? 0.03 : 0.0125, cl = rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.72)).join(','), L = w => { q.lineWidth = m * k * w; }, aro = r => { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke(); };
     q.translate(S / 2, S / 2); q.strokeStyle = q.fillStyle = `rgb(${cl})`; q.lineCap = q.lineJoin = 'round';
     if (tipo !== 'nucleo') {
       L(2.6); aro(m); L(1); aro(m * 0.955); L(1.8); aro(m * 0.8);
-      const n = peq ? 12 : 28; for (let i = 0; i < n; i++) {   // banda de runas: cada una con su asta y dos trazos
+      const n = peq ? (tipo === 'esfera' ? 0 : 12) : 28; for (let i = 0; i < n; i++) {   // banda de runas: cada una con su asta y dos trazos
         q.save(); q.rotate(i / n * TAU); q.translate(m * 0.878, 0); q.rotate(Math.PI / 2); L(1.25); const u = m * (peq ? 0.06 : 0.042), a = srnd(i, 4211), b = srnd(i, 4212);
         if (i % 7 === 0 && !peq) { q.beginPath(); q.moveTo(0, -u * 1.25); q.lineTo(u * 0.9, 0); q.lineTo(0, u * 1.25); q.lineTo(-u * 0.9, 0); q.closePath(); q.fill(); } else { q.beginPath(); q.moveTo(-u * 0.4, u); q.lineTo(-u * 0.4, -u); q.lineTo(u * 0.55, -u * (0.2 + 0.7 * a)); if (b > 0.35) { q.moveTo(-u * 0.4, u * 0.1); q.lineTo(u * 0.55, u * (0.2 + 0.7 * b)); } if (a > 0.6) { q.moveTo(u * 0.55, -u); q.lineTo(u * 0.55, -u * 0.5); } q.stroke(); }
         q.restore();
       }
       if (!peq) for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, r = m * (i % 6 ? 0.775 : 0.745); L(i % 6 ? 0.7 : 1.4); q.beginPath(); q.moveTo(Math.cos(a) * r, Math.sin(a) * r); q.lineTo(Math.cos(a) * m * 0.8, Math.sin(a) * m * 0.8); q.stroke(); }
     }
-    if (tipo !== 'corona') {
+    if (tipo === 'esfera' && peq) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; L(i % 3 ? 1.4 : 2.6); q.beginPath(); q.moveTo(Math.cos(a) * m * (i % 3 ? 0.68 : 0.58), Math.sin(a) * m * (i % 3 ? 0.68 : 0.58)); q.lineTo(Math.cos(a) * m * 0.76, Math.sin(a) * m * 0.76); q.stroke(); }
+    } else if (tipo === 'esfera') {   // esfera de reloj: numerales romanos hechos de trazos, minutero y un engranaje dentro
+      const ROM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+      for (let i = 0; i < 12; i++) { q.save(); q.rotate(i / 12 * TAU); q.translate(0, -m * 0.61); const u = m * 0.062; let w = 0; const T = [...ROM[i]]; for (const h of T) w += h === 'I' ? u * 0.62 : u * 1.35; let x0 = -w / 2; for (const h of T) { L(h === 'I' ? 1.9 : 1.6); q.beginPath(); if (h === 'I') { x0 += u * 0.31; q.moveTo(x0, -u); q.lineTo(x0, u); x0 += u * 0.31; } else { x0 += u * 0.67; if (h === 'V') { q.moveTo(x0 - u * 0.5, -u); q.lineTo(x0, u); q.lineTo(x0 + u * 0.5, -u); } else { q.moveTo(x0 - u * 0.5, -u); q.lineTo(x0 + u * 0.5, u); q.moveTo(x0 + u * 0.5, -u); q.lineTo(x0 - u * 0.5, u); } x0 += u * 0.67; } q.stroke(); } q.restore(); }
+      L(1.4); aro(m * 0.47); q.beginPath(); for (let i = 0; i < 20; i++) for (const [d, r] of [[0.12, 0.33], [0.24, 0.385], [0.62, 0.385], [0.74, 0.33]]) { const a = (i + d) / 20 * TAU; q.lineTo(Math.cos(a) * m * r, Math.sin(a) * m * r); } q.closePath(); q.stroke(); L(1); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; q.beginPath(); q.moveTo(Math.cos(a) * m * 0.1, Math.sin(a) * m * 0.1); q.lineTo(Math.cos(a) * m * 0.31, Math.sin(a) * m * 0.31); q.stroke(); } aro(m * 0.09);
+    } else if (tipo !== 'corona') {
       const v = tipo === 'estrella' ? 3 : 4, r = m * 0.72; L(1.9);
       for (let j = 0; j < 2; j++) { q.beginPath(); for (let i = 0; i < v; i++) { const a = (i + j / 2) / v * TAU; q.lineTo(Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); q.stroke(); }
       if (!peq) { L(0.8); for (let j = 0; j < 2; j++) { q.beginPath(); for (let i = 0; i < v; i++) { const a = (i + j / 2) / v * TAU; q.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88); } q.closePath(); q.stroke(); } }
@@ -594,6 +599,10 @@ function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo 
     o.globalAlpha = 1; o.drawImage(c, 0, 0);
   }
   const L = R / 0.44; g.save(); g.translate(x, y); g.rotate(rot); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al); g.drawImage(s, -L / 2, -L / 2, L, L); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.35; g.drawImage(s, -L / 2, -L / 2, L, L); g.restore();
+}
+function efAguja(g, x, y, L, ancho, ang, rgb, al) {   // manecilla de reloj forjada: hoja con vientre, contrapeso y filo de luz
+  if (al <= 0) return; g.save(); g.translate(x, y); g.rotate(ang); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al); const h = () => { g.beginPath(); g.moveTo(-L * 0.2, 0); g.quadraticCurveTo(-L * 0.12, -ancho, 0, -ancho * 0.55); g.lineTo(L * 0.5, -ancho * 0.4); g.quadraticCurveTo(L * 0.66, -ancho * 1.15, L * 0.78, -ancho * 0.25); g.lineTo(L, 0); g.lineTo(L * 0.78, ancho * 0.25); g.quadraticCurveTo(L * 0.66, ancho * 1.15, L * 0.5, ancho * 0.4); g.lineTo(0, ancho * 0.55); g.quadraticCurveTo(-L * 0.12, ancho, -L * 0.2, 0); g.closePath(); }, v = rgb.split(',').map(Number);
+  g.translate(2, 3); h(); g.fillStyle = 'rgba(6,8,18,.4)'; g.fill(); g.translate(-2, -3); h(); const q = g.createLinearGradient(0, -ancho, 0, ancho); q.addColorStop(0, `rgb(${v.map(c => Math.round(c + (255 - c) * 0.7)).join(',')})`); q.addColorStop(0.5, `rgb(${rgb})`); q.addColorStop(1, `rgb(${v.map(c => Math.round(c * 0.35)).join(',')})`); g.fillStyle = q; g.fill(); g.lineWidth = Math.max(1, ancho * 0.16); g.strokeStyle = `rgb(${v.map(c => Math.round(c * 0.25)).join(',')})`; g.stroke(); g.restore();
 }
 function efArco(g, x, y, R, u, col, al, a, arc) {   // trozo de frente de choque: abierto en abanico y con las puntas deshechas en vez de cortadas a cuchillo
   if (arc >= TAU - 0.05) return efOnda(g, x, y, R, u, col, al); let ok = false; for (let i = 0; i < 4; i++) { const h = arc * (0.5 + 0.07 * i - 0.12), L = R * 1.3; g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - h, a + h); g.closePath(); g.clip(); ok = efOnda(g, x, y, R, u, col, al * 0.36, i > 0) || ok; g.restore(); } return ok;
