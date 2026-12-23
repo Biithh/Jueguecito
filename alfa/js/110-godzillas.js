@@ -196,7 +196,7 @@ aiReg('gq', {
     }
     else if (k === 'gqwave') {   // ola de polvo rojo: frente denso de motas y neblina detrás
       const q = Math.min(1, f / 0.65), R = o.R * (q * 0.75 + rkOut(q) * 0.25), al = f < 0.65 ? 1 : 1 - (f - 0.65) / 0.35;
-      g.save(); g.globalAlpha = 0.22 * al; g.fillStyle = '#7f1d1d'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+      g.save(); g.globalAlpha = 0.22 * al; g.fillStyle = '#7f1d1d'; efVelo(g, x, y, R);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = 26; efCirc(g, x, y, Math.max(1, R - 10));
       g.globalAlpha = 0.9 * al; g.strokeStyle = '#ffb38a'; g.lineWidth = 3; g.stroke();
       g.globalCompositeOperation = 'source-over'; const n = OPT.fx === 'bajo' ? 50 : 110;
@@ -215,7 +215,7 @@ aiReg('gq', {
     else if (k === 'gqzap') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f7ff'; g.lineWidth = 2; efCirc(g, x, y, 6 + f * 14); g.restore(); }
     else if (k === 'gqemp') {   // pulso electromagnético: anillo dentado eléctrico que avanza y neblina azul
       const q = Math.min(1, f / 0.72), R = o.R * (q * 0.7 + rkOut(q) * 0.3), al = f < 0.72 ? 1 : 1 - (f - 0.72) / 0.28;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.fillStyle = `rgb(${GQ_CYAN})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.fillStyle = `rgb(${GQ_CYAN})`; efVelo(g, x, y, R);
       for (const [lw, c, aa] of [[16, GQ_CYAN, 0.35], [4, '224,247,255', 0.9]]) { g.globalAlpha = aa * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = lw; g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU, r = R + (Math.random() - 0.5) * 14; i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
       g.lineWidth = 1.5; g.strokeStyle = '#e0f7ff'; g.globalAlpha = al;
       for (let i = 0; i < 10; i++) { const aa = i / 10 * TAU + game.t * 0.7 + skHash(i, 2), r0 = R, r1 = R - 40 - Math.random() * 50; g.beginPath(); g.moveTo(x + Math.cos(aa) * r0, y + Math.sin(aa) * r0); for (let k = 1; k <= 4; k++) { const rr = r0 + (r1 - r0) * k / 4, ja = aa + (Math.random() - 0.5) * 0.08; g.lineTo(x + Math.cos(ja) * rr, y + Math.sin(ja) * rr); } g.stroke(); }

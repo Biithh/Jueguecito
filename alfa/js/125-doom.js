@@ -230,7 +230,7 @@ function ddAir(Q, cx, cy) {
     const T = Q.ddFldT || DD_FLD, k0 = Math.min(1, (T - Q.ddFld) / 0.15, Q.ddFld / 0.2 + 0.3), R = 54 * (0.7 + 0.3 * k0);
     g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.3 * k0; g.drawImage(rkGlowSpr(DD_G), x - R * 1.4, y - R * 1.4, R * 2.8, R * 2.8);
-    g.globalAlpha = 0.12 * k0; g.fillStyle = `rgb(${DD_G})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    g.globalAlpha = 0.12 * k0; g.fillStyle = `rgb(${DD_G})`; efVelo(g, x, y, R);
     efBurbuja(g, x, y, R, '#2fe07a', 0.8 * k0, game.t); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${DD_GL})`;
     for (const [rr, sp, n] of [[R * 0.86, 1.6, 12], [R * 0.7, -2.3, 8]]) {
       g.globalAlpha = 0.7 * k0; g.lineWidth = 1.4; efCirc(g, x, y, rr);
@@ -250,7 +250,7 @@ function ddGround(Q, cx, cy) {
   const g = ctx, x = Q.ddUX - cx, y = Q.ddUY - cy, el = DD_ULT - Q.ddUlt, R = DD_UR * (Q.ddEvoUlt ? 1.2 : 1);
   const p = Math.min(1, el / 0.45), fade = Math.min(1, Q.ddUlt / 0.25), spr = ddCircleSpr();
   g.save();
-  g.globalAlpha = 0.35 * fade; g.fillStyle = '#021a0c'; g.beginPath(); g.arc(x, y, R * p, 0, TAU); g.fill();   // el suelo se oscurece dentro del círculo
+  g.globalAlpha = 0.35 * fade; g.fillStyle = '#021a0c'; efVelo(g, x, y, R * p);   // el suelo se oscurece dentro del círculo
   g.globalCompositeOperation = 'lighter';
   g.translate(x, y); g.rotate(el * 0.35); const s = R * (0.6 + 0.4 * rkOut(p)) / (spr.width / 2 - 6);
   g.globalAlpha = (0.5 + 0.2 * Math.sin(game.t * 6)) * fade * p; g.drawImage(spr, -spr.width / 2 * s, -spr.height / 2 * s, spr.width * s, spr.height * s);

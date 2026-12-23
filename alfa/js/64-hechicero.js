@@ -43,7 +43,7 @@ function hcHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 30 + b
 function drawHcPortal(z, x, y) {
   const g = ctx, op = rkBack(Math.min(1, z.t / 0.3)), cl = Math.min(1, (z.life - z.t) / 0.4), R = (z.r + 6) * op * (0.3 + 0.7 * cl), t = z.t;
   if (R < 1) return;
-  g.save(); g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();   // dentro, el otro lado
+  g.save(); g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; efVelo(g, x, y, R);   // dentro, el otro lado
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; efCirc(g, x, y, R);   // halo del borde
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, a, a + 0.18); g.stroke(); }   // segundo aro que gira al revés

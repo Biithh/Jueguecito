@@ -153,8 +153,8 @@ function frGround(Q, cx, cy) {
   if (!st.fend && f.t <= 0) { st.fend = 1; for (let i = 0; i < 30; i++) { const a = rand(0, TAU), d = rand(0, f.R); frPetal(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, rand(-40, 40), rand(-40, 40)); } }
   const age = f.L - f.t, out = f.t > 0 ? 1 : Math.max(0, (f.t + 1) / 1), x = f.x - cx, y = f.y - cy, R = f.R, grow = Math.min(1, age / 1.2);
   g.save();
-  g.globalAlpha = 0.28 * out * grow; g.fillStyle = '#14532d'; g.beginPath(); g.arc(x, y, R * grow, 0, TAU); g.fill();   // hierba
-  g.globalAlpha = 0.12 * out * grow; g.fillStyle = '#86efac'; g.beginPath(); g.arc(x, y, R * grow * 0.7, 0, TAU); g.fill();
+  g.globalAlpha = 0.28 * out * grow; g.fillStyle = '#14532d'; efVelo(g, x, y, R * grow);   // hierba
+  g.globalAlpha = 0.12 * out * grow; g.fillStyle = '#86efac'; efVelo(g, x, y, R * grow * 0.7);
   const N = OPT.fx === 'bajo' ? 80 : 170;
   for (let i = 0; i < N; i++) {   // las flores brotan desde el centro hacia fuera y se mecen
     const d = Math.sqrt(frHash(i, f.id)) * R * 0.97, a = frHash(i + 500, f.id) * TAU, born = d / R * 1.2, k = Math.max(0, Math.min(1, (age - born) / 0.35));

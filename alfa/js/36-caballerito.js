@@ -212,7 +212,7 @@ function chCycGround(Q, cx, cy) {
   if (!on) return;
   const t = game.t - st.dance.t0, k = Math.min(1, t / 0.3, Q.ultBuff.t / 0.35), R = 130 * (Q.reachMult || 1);
   g.save();
-  g.globalAlpha = 0.42 * k; g.fillStyle = '#05050a'; g.beginPath(); g.arc(x, y, R * 0.98, 0, TAU); g.fill();   // remolino de vacío
+  g.globalAlpha = 0.42 * k; g.fillStyle = '#05050a'; efVelo(g, x, y, R * 0.98);   // remolino de vacío
   g.lineCap = 'round';
   for (let arm = 0; arm < 5; arm++) {
     g.beginPath();
@@ -268,7 +268,7 @@ function drawCabGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) {   // cráter del abismo: grietas blancas que se apagan
     if (o.k !== 'chcrater') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    g.globalAlpha = 0.45 * (1 - f); g.fillStyle = '#05050a'; g.beginPath(); g.arc(x, y, o.R, 0, TAU); g.fill();
+    g.globalAlpha = 0.45 * (1 - f); g.fillStyle = '#05050a'; efVelo(g, x, y, o.R);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f) * (1 - f); g.drawImage(rkGlowSpr(CH_BLUE), x - o.R, y - o.R, o.R * 2, o.R * 2);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }

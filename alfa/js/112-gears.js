@@ -293,7 +293,7 @@ aiReg('lf', {
     else if (k === 'lfrub') {   // suelo de goma: ondas que se estiran y rebotan
       const al = 1 - f; g.save(); g.strokeStyle = '#f8fafc'; g.lineCap = 'round';
       for (let i = 0; i < 4; i++) { const p = (f * 2 + i / 4) % 1, R = o.R * p, w = Math.sin(f * 20 + i) * 6; g.globalAlpha = al * (1 - p) * 0.9; g.lineWidth = 4 * (1 - p) + 1; g.beginPath(); for (let j = 0; j <= 36; j++) { const a = j / 36 * TAU, r = R + Math.sin(a * 6 + f * 30) * w; j ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
-      g.globalAlpha = al * 0.15; g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(x, y, o.R, 0, TAU); g.fill(); g.restore();
+      g.globalAlpha = al * 0.15; g.fillStyle = '#f8fafc'; efVelo(g, x, y, o.R); g.restore();
     }
     else if (k === 'lfhop') {   // el mob bota: sombra en el suelo que se separa
       const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y, h = Math.abs(Math.sin(f * Math.PI * 3)) * (1 - f) * 18;

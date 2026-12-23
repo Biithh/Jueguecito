@@ -41,7 +41,7 @@ function drawMikuConcert(z, cx, cy) {
     g.globalAlpha = 0.2 * beat * beat * k; g.drawImage(tar, -q, -q, q * 2, q * 2); if (OPT.fx !== 'bajo') { g.beginPath(); g.arc(0, 0, R * (0.12 + beatP * 0.9), 0, TAU); g.arc(0, 0, R * Math.max(0.01, beatP * 0.9 - 0.12), 0, TAU, true); g.clip(); g.globalAlpha = 0.5 * (1 - beatP) * k; g.drawImage(tar, -q, -q, q * 2, q * 2); } g.restore(); }
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
   if (!tar) {
-  g.globalAlpha = 0.45 * k; g.fillStyle = '#04141a'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  g.globalAlpha = 0.45 * k; g.fillStyle = '#04141a'; efVelo(g, x, y, R);
   const S = 34, wave = beatP * R * 1.2;
   const base = new Path2D(), lits = [];   // las apagadas en un solo trazo; solo las de la onda, una a una
   for (let gx = -R; gx <= R; gx += S * 1.5) for (let gy = -R; gy <= R; gy += S * 0.866) {

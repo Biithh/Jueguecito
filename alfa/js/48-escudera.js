@@ -62,7 +62,7 @@ function brRallyFx(Q, cx, cy, lay) {
 // ---------------------------------------------------------------- capas
 function brHealArea(z, cx, cy) {   // al pegar: el círculo donde cura «Inspiración» (radio real, 300)
   const g = ctx, f = z.t / z.life, x = z.x - cx, y = z.y - cy, R = z.r, k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85;
-  g.globalAlpha = 0.1 * k; g.fillStyle = `rgb(${BR_HEAL})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  g.globalAlpha = 0.1 * k; g.fillStyle = `rgb(${BR_HEAL})`; efVelo(g, x, y, R);
   g.globalAlpha = 0.75 * k; g.strokeStyle = `rgb(${BR_GOLD})`; g.lineWidth = 3; g.setLineDash([18, 10]); g.lineDashOffset = -game.t * 60; efCirc(g, x, y, R); g.setLineDash([]);
   g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${BR_HEAL})`; g.lineWidth = 2; efCirc(g, x, y, R * (0.2 + 0.8 * rkOut(f)));   // onda que se expande hasta el borde
   g.globalAlpha = 1;

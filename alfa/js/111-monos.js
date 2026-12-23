@@ -385,7 +385,7 @@ aiReg('mq', {
     }
     else if (k === 'mqanni') {   // aniquilación: disco blanco, anillo hexagonal y rayos
       const R = o.R * rkOut(Math.min(1, f * 2)), al = 1 - f;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.fillStyle = `rgb(${MQ_LAS})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.fillStyle = `rgb(${MQ_LAS})`; efVelo(g, x, y, R);
       g.globalAlpha = al; g.strokeStyle = '#fff1f2'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * TAU + f; i ? g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R) : g.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } g.stroke();
       g.strokeStyle = `rgb(${MQ_LAS})`; g.lineWidth = 6; efCirc(g, x, y, R * 0.9);
       for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.globalAlpha = al * 0.7; g.lineWidth = 2; g.strokeStyle = '#ffffff'; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.2, y + Math.sin(a) * R * 0.2); g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.stroke(); }

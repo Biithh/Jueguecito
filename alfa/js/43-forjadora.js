@@ -253,7 +253,7 @@ function glBubbleDraw(z, cx, cy) {
   const gone = clamp((0.3 - left) / 0.3, 0, 1), al = 1 - gone;
   g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.22 * al; g.drawImage(rkGlowSpr(GL_G), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
-  g.globalAlpha = 0.16 * al; g.fillStyle = `rgb(${GL_G})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  g.globalAlpha = 0.16 * al; g.fillStyle = `rgb(${GL_G})`; efVelo(g, x, y, R);
   for (let i = 1; i <= 3; i++) { const rr = R * (1 - i * 0.2), oy = -i * R * 0.05; g.globalAlpha = 0.18 * al; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x - i * R * 0.04, y + oy, rr, rr * 0.96, 0, 0, TAU); g.stroke(); }   // curvas de la cúpula
   const band = (game.t * 0.6) % 1; g.globalAlpha = 0.28 * al * Math.sin(band * Math.PI); g.lineWidth = 6; g.strokeStyle = `rgb(${GL_W})`; efCirc(g, x, y, R * band);   // pulso que recorre la cúpula
   const ph = Math.min(1, el / 0.3); g.lineWidth = 7; g.globalAlpha = 0.4 * al; g.strokeStyle = `rgb(${GL_G})`; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * ph); g.stroke();

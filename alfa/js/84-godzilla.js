@@ -542,7 +542,7 @@ function drawGodzillaGround(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, R = o.R * Math.min(1, o.t / .9), al = f < 0.75 ? 1 : 1 - (f - 0.75) / 0.25;
     Fulgor.corona(x,y,R,o.t,al,false);
     g.save(); g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 0.35 * al; g.fillStyle = 'rgba(251,146,60,.25)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    g.globalAlpha = 0.14 * al; g.fillStyle = '#fb923c'; efVelo(g, x, y, R);
     for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; efCirc(g, x, y, R); }
     for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.3 * al / k; g.strokeStyle = `rgb(${GZ_FIRE})`; g.lineWidth = 3; efCirc(g, x, y, Math.max(0, R - k * 34)); }   // ondas que la siguen
     g.restore();
