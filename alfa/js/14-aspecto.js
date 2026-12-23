@@ -1460,9 +1460,9 @@ function drawWeapFx(fx, s, x, y, f) {
     }
     return true;
   }
-  if (fx === 'wolf') {   // lobo: cuatro arañazos finos y curvos, grises, muy rápidos
-    ctx.globalAlpha = 1 - f;
-    for (let k = 0; k < 4; k++) { const r = R * (0.52 + k * 0.13), a = (k - 1.5) * 0.08; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.translate(-x, -y); arcPath(r, 3, '#e5e7eb'); arcPath(r, 7, 'rgba(100,116,139,.3)'); ctx.restore(); }
+  if (fx === 'wolf') {   // lobo: zarpazo de cuatro garras paralelas; la de dentro muerde más hondo y cada una llega un instante después
+    const an = s.ang;
+    for (let k = 0; k < 4; k++) { const q = clamp(f * 2.6 - k * 0.12, 0, 1), d = (k - 1.6) * R * 0.17, r = R * (0.62 - Math.abs(k - 1.4) * 0.05), h = 0.86 - Math.abs(k - 1.4) * 0.12, a0 = an - h * fl, a1 = an + (-h + 2 * h * (1 - (1 - q) * (1 - q))) * fl; if (q > 0.04) efZarpa(ctx, x + Math.cos(an) * d, y + Math.sin(an) * d, r, Math.min(a0, a1), Math.max(a0, a1), 7.5 - Math.abs(k - 1.4), '#7c8ea8', Math.min(1, (1 - f) * 2), '#f8fbff'); }
     return true;
   }
   if (fx === 'yoyo') {   // dos yoyós de acero que salen con su cuerda siguiendo el barrido

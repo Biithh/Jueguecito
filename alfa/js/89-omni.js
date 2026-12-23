@@ -62,6 +62,16 @@ function omAura(Q, cx, cy, layer) {
 }
 
 // ---------------------------------------------------------------- golpes cuerpo a cuerpo de cada alien
+function omPuno(g, x0, y0, x1, y1, w, piel, manga, bor) {   // brazo que golpea: manga con volumen, puño de tela y los cuatro nudillos cerrados
+  const a = Math.atan2(y1 - y0, x1 - x0), LT = Math.hypot(x1 - x0, y1 - y0), c0 = Math.max(0, LT - w * 3.6), L = LT - c0; g.save(); g.translate(x0, y0); g.rotate(a);
+  if (c0 > 4) { const e = g.createLinearGradient(0, 0, c0 + w, 0); e.addColorStop(0, 'rgba(255,255,255,0)'); e.addColorStop(1, 'rgba(255,255,255,.5)'); g.fillStyle = e; for (const [v, h] of [[-0.42, 0.1], [0.05, 0.16], [0.4, 0.08]]) g.fillRect(c0 * 0.15, (v - h / 2) * w, c0 * 0.85 + w, h * w); } g.translate(c0, 0);   // el puño sale disparado: detrás queda aire, no un brazo de goma
+  const m = (c, k, w0, w1, oy) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, oy - w0); g.quadraticCurveTo(L * 0.45, oy - w0 * 1.15, L * k, oy - w1); g.lineTo(L * k, oy + w1); g.quadraticCurveTo(L * 0.45, oy + w0 * 1.15, 0, oy + w0); g.closePath(); g.fill(); };
+  m(bor, 1, w * 0.62, w * 0.56, 0); m(manga, 0.98, w * 0.46, w * 0.42, 0); g.globalAlpha *= 0.35; m('#ffffff', 0.96, w * 0.13, w * 0.1, -w * 0.2); g.globalAlpha /= 0.35;
+  const h = w * 0.86; g.fillStyle = bor; g.fillRect(L - w * 0.34, -w * 0.6, w * 0.34, w * 1.2); g.fillStyle = manga; g.fillRect(L - w * 0.26, -w * 0.5, w * 0.2, w);
+  g.fillStyle = bor; g.beginPath(); g.ellipse(L + h * 0.62, 0, h * 0.98, h * 0.9, 0, 0, TAU); g.fill(); const q = g.createLinearGradient(0, -h, 0, h); q.addColorStop(0, piel[0]); q.addColorStop(1, piel[1]); g.fillStyle = q; g.beginPath(); g.ellipse(L + h * 0.6, 0, h * 0.8, h * 0.72, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 4; i++) { const v = (i - 1.5) * h * 0.38; g.fillStyle = bor; g.beginPath(); g.ellipse(L + h * 1.22, v, h * 0.36, h * 0.24, 0, 0, TAU); g.fill(); g.fillStyle = q; g.beginPath(); g.ellipse(L + h * 1.2, v, h * 0.27, h * 0.16, 0, 0, TAU); g.fill(); }
+  g.fillStyle = bor; g.beginPath(); g.ellipse(L + h * 0.62, h * 0.52, h * 0.5, h * 0.25, -0.25, 0, TAU); g.fill(); g.fillStyle = piel[1]; g.beginPath(); g.ellipse(L + h * 0.6, h * 0.5, h * 0.4, h * 0.15, -0.25, 0, TAU); g.fill(); g.restore();
+}
 function omSlashFx(s, x, y, f) {
   const g = ctx, fx = s.fx, R = s.range, fl = s.flip || 1, a = s.ang, ca = Math.cos(a), sa = Math.sin(a);
   if (!s._om) { s._om = 1; const hx = s.x + ca * R * 0.85, hy = s.y + sa * R * 0.85;   // al empezar: polvo, chispas o cascotes según el alien
@@ -79,8 +89,7 @@ function omSlashFx(s, x, y, f) {
   } else if (fx === 'quad') {   // Cuatrobrazos: cuatro puños rojos con guantes y onda que levanta el suelo
     g.translate(x, y); g.rotate(a); const ext = f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7;
     for (const [oy, d] of [[-24, 0.82], [-8, 1], [8, 1], [24, 0.82]]) { const L = R * 0.8 * d * ext + 12;
-      g.strokeStyle = '#7f1d1d'; g.lineWidth = 10; g.beginPath(); g.moveTo(6, oy * 0.55); g.lineTo(L, oy); g.stroke(); g.strokeStyle = '#dc2626'; g.lineWidth = 7; g.stroke();
-      hcirc(L + 4, oy, 7.5, '#ef4444', '#450a0a', 1.5); hcirc(L + 2, oy - 2, 2.5, 'rgba(255,255,255,.45)'); }
+      omPuno(g, 6, oy * 0.55, L, oy, 13, ['#f87171', '#b91c1c'], '#dc2626', '#3f0a0a'); }
     if (f > 0.22) { const q = (f - 0.22) / 0.78; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * 0.8; g.strokeStyle = '#fde68a'; g.lineWidth = 4 * (1 - q) + 1; g.beginPath(); g.arc(R * 0.6, 0, 18 + q * R * 0.6, -0.9, 0.9); g.stroke();
       g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); g.arc(R * 0.6, 0, 8 + q * R * 0.4, -1.1, 1.1); g.stroke();
       if (q < 0.35) { g.globalAlpha = 1 - q / 0.35; g.drawImage(rkGlowSpr('254,240,138'), R * 0.85 - 28, -28, 56, 56); } }
@@ -101,7 +110,7 @@ function omSlashFx(s, x, y, f) {
       g.globalAlpha = al; g.strokeStyle = '#7c2d12'; g.lineWidth = 7; g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo((ox + px) / 2 + 6, (oy + py) / 2, px, py); g.stroke(); g.strokeStyle = '#fb923c'; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = '#fff7ed'; g.lineWidth = 1.5; g.stroke(); }
   } else {   // Minúsculo o el chico: puñetazo rápido con estrella pequeña
     g.translate(x, y); g.rotate(a); const ext = f < 0.35 ? f / 0.35 : 1 - (f - 0.35) / 0.65, L = R * 0.8 * ext + 8, oy = 6 * fl, tiny = fx === undefined && (s.o || P).alien === 8;
-    const skin = tiny ? '#d1d5db' : SKIN.claro; g.strokeStyle = tiny ? '#6b7280' : '#15803d'; g.lineWidth = tiny ? 4 : 6; g.beginPath(); g.moveTo(5, oy); g.lineTo(L, oy * 0.4); g.stroke(); hcirc(L + 2, oy * 0.4, tiny ? 4 : 5.5, skin, '#1f2937', 1.2);
+    const skin = tiny ? '#d1d5db' : SKIN.claro; omPuno(g, 5, oy, L, oy * 0.4, tiny ? 7 : 11, [skin, tiny ? '#8b939f' : '#d99a72'], tiny ? '#6b7280' : '#1f9d4c', '#10231a');
     if (f > 0.25 && f < 0.6) { const q = (f - 0.25) / 0.35; impactStar(R * 0.85, oy * 0.4, (tiny ? 8 : 12) * (0.6 + q * 0.6), 1 - q); }
   }
   g.restore();
