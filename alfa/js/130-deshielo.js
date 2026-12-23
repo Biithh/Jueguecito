@@ -125,7 +125,7 @@ for (const W of DH_WORLDS) W.the = (W.name === 'Nocheósfera' ? 'la ' : 'el ') +
 let DHV = DH_WORLDS[0];   // el reino en el que se juega ahora
 function dhSetWorld(w) {
   w = clamp(w | 0, 0, DH_WORLDS.length - 1); const ch = DHV !== DH_WORLDS[w] || DHX.bw !== w; DHV = DH_WORLDS[w]; DHX.bw = w;
-  Object.assign(DH_START, DHV.start); Object.assign(DH_CASTLE, DHV.castle);
+  Object.assign(DH_START, DHV.start); Object.assign(DH_CASTLE, DHV.castle); DHV.ice.drop.forEach((c, i) => document.documentElement.style.setProperty('--dh' + i, c));
   if (ch) { DHX.built = false; DH_TILES = []; DH_CASTLE_SPR = null; DH_MINI = null; }
 }
 
@@ -1115,6 +1115,7 @@ function dhHud() {   // centro y derecha
   if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(cxm, VH * 0.62); c.scale(s, s); c.strokeText('¡Pulsa para soltarte!', 0, 0); c.fillStyle = dhTrapCol(); c.fillText('¡Pulsa para soltarte!', 0, 0); c.restore(); }
   // rótulo del reino al llegar
   if (DHX.wPop) { const f = DHX.wPop.t / 3.6, a = f < 0.12 ? f / 0.12 : f > 0.8 ? (1 - f) / 0.2 : 1, s = 1 + Math.max(0, 0.12 - f) * 2; c.save(); c.globalAlpha = a; c.translate(cxm, VH * 0.34); c.scale(s, s); c.textAlign = 'center'; c.lineJoin = 'round';
+    { const G = c.createLinearGradient(-430, 0, 430, 0); G.addColorStop(0, 'rgba(8,11,22,0)'); G.addColorStop(0.24, 'rgba(8,11,22,.8)'); G.addColorStop(0.76, 'rgba(8,11,22,.8)'); G.addColorStop(1, 'rgba(8,11,22,0)'); const y1 = dhTro() ? 70 : 46; c.fillStyle = G; c.fillRect(-430, -66, 860, y1 + 66); const L = c.createLinearGradient(-380, 0, 380, 0); L.addColorStop(0, 'rgba(255,255,255,0)'); L.addColorStop(0.5, DH_WT[DHS.world] || '#fff'); L.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = L; c.fillRect(-380, -67, 760, 2); c.fillRect(-380, y1 - 1, 760, 2); }   // banda oscura: el título se lee sobre cualquier hielo
     c.font = '800 15px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.strokeStyle = '#0b1220'; c.lineWidth = 4; const n = `Reino ${DHS.world + 1} de ${DH_WORLDS.length}`; c.strokeText(n, 0, -44); c.fillText(n, 0, -44);
     c.font = '900 46px Segoe UI, sans-serif'; c.lineWidth = 9; c.strokeText(DHV.name, 0, 0); c.fillStyle = DH_WT[DHS.world] || '#fff'; c.fillText(DHV.name, 0, 0); dhIcon(c, DHV.icon, 0, -92, 72);
     c.font = '700 16px Segoe UI, sans-serif'; c.lineWidth = 4; c.strokeText(DHV.intro[1], 0, 30); c.fillStyle = '#fff'; c.fillText(DHV.intro[1], 0, 30);
@@ -1215,7 +1216,7 @@ function dhEndCard() {
 }
 
 // ---------------------------------------------------------------- tienda (HTML)
-const DH_DROP_SVG = '<svg class="dh-drop" viewBox="-9 -11 18 21"><defs><linearGradient id="dhdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f6ff"/><stop offset="1" stop-color="#3b9ee0"/></linearGradient></defs><path d="M0 -10 C6 -2 8 3 0 8 C-8 3 -6 -2 0 -10Z" fill="url(#dhdg)" stroke="#7cc4f5" stroke-width=".9"/><path d="M-3.4 .6C-3.6-1.6-2-3.8-.6-6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/></svg>';
+const DH_DROP_SVG = '<svg class="dh-drop" viewBox="-9 -11 18 21"><defs><linearGradient id="dhdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--dh0,#e0f6ff)"/><stop offset="1" style="stop-color:var(--dh1,#3b9ee0)"/></linearGradient></defs><path d="M0 -10 C6 -2 8 3 0 8 C-8 3 -6 -2 0 -10Z" fill="url(#dhdg)" stroke="#7cc4f5" stroke-width=".9"/><path d="M-3.4 .6C-3.6-1.6-2-3.8-.6-6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/></svg>';
 function dhSet(el, k, v) { if (el['_' + k] !== v) { el['_' + k] = v; el[k] = v; } }
 function dhItem(parent, onClick) {
   const b = document.createElement('button'); dhSet(b, 'className', 'dh-it');

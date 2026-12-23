@@ -10,11 +10,12 @@ const luCol = Q => Q && Q.song === 1 ? LU_Y : LU_G;
 // ---------------------------------------------------------------- disparos: bolitas sónicas con anillos
 function drawLucioShot(b, x, y) {
   const g = ctx, rgb = luCol(P), sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, t = game.t;
-  g.globalCompositeOperation = 'lighter';
+  b._ef3 = 2; g.globalCompositeOperation = 'lighter';
   for (let i = 3; i >= 1; i--) { g.globalAlpha = 0.15 * (4 - i); g.drawImage(rkGlowSpr(rgb), x - ux * i * 8 - 9, y - uy * i * 8 - 9, 18, 18); }
   g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(rgb), x - 14, y - 14, 28, 28); g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.4, 0, TAU); g.fill();
-  g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.5; for (let i = 0; i < 2; i++) { const p = (t * 4 + i * 0.5) % 1; g.globalAlpha = 1 - p; g.beginPath(); g.arc(x, y, 4 + p * 9, Math.atan2(uy, ux) - 1, Math.atan2(uy, ux) + 1); g.stroke(); }
+  const a = Math.atan2(uy, ux), col = `rgb(${rgb})`;   // ondas de altavoz que empujan la nota, con su filo oscuro para que se lean al sol
+  g.save(); g.translate(x, y); g.rotate(a); g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const q = (t * 3.2 + i / 3) % 1, X = 18 - q * 40, R = 10 + 12 * q, al = Math.sin(Math.PI * Math.min(1, q + 0.12)); for (const [c, w, k] of [['#24380a', 4.6, 0.5], [col, 2.8, 0.95], ['#fbffe8', 1, 0.8]]) { g.globalAlpha = al * k; g.strokeStyle = c; g.lineWidth = w * (1 - q * 0.45); g.beginPath(); g.arc(X - R * 0.55, 0, R, -0.95, 0.95); g.stroke(); } }
+  g.restore(); g.globalAlpha = 1; if (b._nt === undefined) b._nt = srnd(Math.round(b.x * 3 + b.y * 5), 471); efNota(g, x, y, 14, rgb === LU_Y ? '#facc15' : '#a3e635', b._nt > 0.5, Math.sin(t * 9 + b._nt * 9) * 0.22);
   g.globalAlpha = 1;
 }
 function luHit(b, e) { rkRing(e.x, e.y, 6, 32, 0.22, 3, luCol(P), 3); rkGlow(e.x, e.y, 26, 0.12, luCol(P)); }

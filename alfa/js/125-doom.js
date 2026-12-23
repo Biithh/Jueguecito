@@ -66,8 +66,7 @@ AIB.ddbolt = {
     g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(DD_G), x - 20, y - 20, 40, 40);
     ddBolt(g, x - ux * L, y - uy * L, x, y, b.sd || 1, 6, 2.3, 1);
     ddBolt(g, x - ux * L * 0.7, y - uy * L * 0.7, x, y, (b.sd || 1) + 9, 8, 1, 0.6);
-    g.globalAlpha = 1; g.drawImage(rkGlowSpr(DD_W), x - 7, y - 7, 14, 14);
-    g.restore();
+    g.restore(); efProy(g, b, x, y, Math.atan2(uy, ux), 8.5, '#22c55e', 0.9);   // la descarga la guía una bola de magia verde
   },
   hit(b, e) {
     rkSparks(e.x, e.y, 5, 260, DD_GL, Math.atan2(b.vy, b.vx), 1.2); rkGlow(e.x, e.y, 34, 0.14, DD_G);
@@ -188,7 +187,7 @@ aiReg('dd', {
   air(o, f, x, y, g) {
     if (o.k === 'ddray') {   // descarga que une el guante con el rayo en vuelo
       const ox = x, oy = y, bx = o.b.x - (o.x - x), by = o.b.y - (o.y - y), q = 1 - f, D = Math.hypot(bx - ox, by - oy); if (D < 12) return; const n = Math.floor(game.t * 26);
-      g.save(); g.globalCompositeOperation = 'lighter'; ddBolt(g, ox, oy, bx, by, o.sd + n, Math.min(15, D * 0.08), 3.4 * q + 0.5, q); ddBolt(g, ox, oy, ox + (bx - ox) * 0.8, oy + (by - oy) * 0.8, o.sd + n + 31, Math.min(24, D * 0.14), 1.3, q * 0.8);
+      g.save(); g.globalCompositeOperation = 'lighter'; ddBolt(g, ox, oy, bx, by, o.sd + n, Math.min(15, D * 0.08), 4.6 * q + 0.8, Math.min(1, q * 1.5)); ddBolt(g, ox, oy, ox + (bx - ox) * 0.8, oy + (by - oy) * 0.8, o.sd + n + 31, Math.min(24, D * 0.14), 1.3, q * 0.8);
       g.globalAlpha = q; g.drawImage(rkGlowSpr(DD_G), ox - 26, oy - 26, 52, 52); g.drawImage(rkGlowSpr(DD_W), ox - 9, oy - 9, 18, 18); g.restore();
     } else if (o.k === 'ddarc') {   // chispazo que rodea al mob alcanzado
       g.save(); g.globalCompositeOperation = 'lighter'; const al = 1 - f;
