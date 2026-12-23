@@ -113,7 +113,7 @@ function giveLobbyUlt(Q) {   // el pedestal de la arena llena la ulti
   if (!Q || Q.dead || d2(Q.x, Q.y, LOBBY.ult.x, LOBBY.ult.y) > 90 * 90) return;
   Q.ult = 1; Q.ultReadyShown = true;
   rings.push({ x: LOBBY.ult.x, y: LOBBY.ult.y, r: 0, max: 90, t: 0, life: 0.5, color: '#c084fc' });
-  asP(Q, () => { addText(Q.x, Q.y - 44, '¡Ulti cargada! Pulsa Q', '#e9d5ff', 17, true, 1.2); burst(Q.x, Q.y, '#c084fc', 16, 200, 4); });
+  asP(Q, () => { addText(Q.x, Q.y - 44, MOBILE ? '¡Ulti cargada!' : '¡Ulti cargada! Pulsa Q', '#e9d5ff', 17, true, 1.2); burst(Q.x, Q.y, '#c084fc', 16, 200, 4); });
   sfx('jackpot');
 }
 function lobbyInteract() {
@@ -266,7 +266,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   lab('start', me && L.start.y - 112 - cy < 112 && L.start.y + 170 - cy < VH - 150 ? 158 : -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
-  lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
+  lab('ult', -64, full ? (MOBILE ? 'Ya la tienes: toca «Ulti»' : 'Ya la tienes: pulsa Q') : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
   lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${getFrags()} gemas`); lab('syn', -88, 'Qué personajes combinan');
   const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)

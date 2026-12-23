@@ -12,7 +12,7 @@
 // Usa RFX (24-rockera.js), KFX y los efectos de 25-kaiju.js (zarpazo, rayo, coletazo, hongo).
 
 const GZ_STYLES = [
-  ['mv', 'Godzilla', 'MonsterVerse: ágil, combo de zarpazos que acaba en una cruz. Ulti: explosión atómica y modo fuego; pulsa Q otra vez para el pulso nuclear.'],
+  ['mv', 'Godzilla', 'MonsterVerse: ágil, combo de zarpazos que acaba en una cruz. Ulti: explosión atómica y modo fuego; vuelve a lanzarla para el pulso nuclear.'],
   ['shin', 'Shin Godzilla', 'Evoluciona durante la partida: se arrastra (cabezazos), se pone de pie (escupe sangre), se vuelve casi indestructible (aliento y rayos dorsales) y, si aguantas muchísimo, suelta mini Godzillas. Ulti en las dos primeras formas: erupción de branquias.'],
   ['m1', 'Godzilla −1.0', 'Muerde en vez de arañar y se regenera muchísimo. Su aliento estalla en una macroexplosión, pero luego pasa 20 s sin regenerar y con la cara quemada. Ulti: regeneración celular.'],
 ];

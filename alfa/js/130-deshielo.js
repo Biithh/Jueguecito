@@ -1270,7 +1270,7 @@ function dhShopBuild() {
 }
 function dhUpText(u) {
   const L = dhUp(u.id);
-  if (u.id === 'fuerza') return `Rompes ×1,5 · ahora ×${dhFmt(dhStr() / DHV.K)}`;
+  if (u.id === 'fuerza') { const v = dhStr() / DHV.K; return `Rompes ×1,5 · ahora ×${v < 10 ? String(+v.toFixed(2)).replace('.', ',') : dhFmt(v)}`; };
   if (u.id === 'rapidez') return `Atacas más rápido · +${L * 7} %`;
   return `Habilidades y ulti antes · −${Math.round((1 - Math.pow(0.94, L)) * 100)} %`;
 }
