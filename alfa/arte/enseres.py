@@ -77,7 +77,13 @@ def iman():   # herradura con las puntas de acero hacia arriba
     T([(math.cos(a)*36, 8+math.sin(a)*34, 23.5) for a in np.linspace(.6, 2.5, 18)], 2.2, '#ff8a84', gloss(), .8, 8); [caja(s*31, -19, 1, 28.5, 3.4, 24.6, '#7a0e18', gloss(), .8) for s in (-1, 1)]
 def estrella_(R, r, n=5): return [(math.sin(i*math.pi/n)*(r if i % 2 else R), -math.cos(i*math.pi/n)*(r if i % 2 else R)) for i in range(2*n)]
 def estrellon():   # estrella de furia: maciza, con un rayo encendido encima
-    P(estrella_(60, 33)[::-1], 0, 14, '#e07a10', gloss(), 4); P(estrella_(52, 27)[::-1], 12, 25, '#ffb81a', gloss(), 6); P([(6, -30), (-17, 4), (-3, 4), (-8, 28), (17, -7), (3, -7)][::-1], 24, 31, '#fff3a0', glow(3.2), 1.2)
+    from shapely.geometry import Polygon as Pg
+    R = lambda a, b, k: list(Pg(estrella_(a, b)).buffer(-3).buffer(3+k, quad_segs=6).exterior.coords)[:-1]
+    P(R(49, 26, 7), 0, 16, '#f29a16', gloss(), 5)
+    e = estrella_(47, 23); V = [(0, 0, 34)]+[(x, y, 15) for x, y in e]; F = [(0, 1+i, 1+(i+1) % 10) for i in range(10)]   # diez facetas que suben al centro
+    n = [np.cross(np.subtract(V[b], V[a]), np.subtract(V[c], V[a]))[2] for a, b, c in F]; F = [f if k > 0 else f[::-1] for f, k in zip(F, n)]
+    B(gloss()).add((np.array(V, float), F), '#ffc62e')
+    P([(7, -31), (-18, 5), (-3.5, 5), (-9, 30), (18, -8), (3.5, -8)][::-1], 22, 37, '#fff6c0', glow(2.2), 1.6)
 def escudo_():   # escudo de caballero tumbado
     H = lambda k: [(-42*k, -40*k), (-22*k, -45*k), (0, -49*k), (22*k, -45*k), (42*k, -40*k), (43*k, -8*k), (36*k, 18*k), (22*k, 38*k), (0, 54*k), (-22*k, 38*k), (-36*k, 18*k), (-43*k, -8*k)]
     P(H(1.04), 0, 12, '#c4ccd8', acero(), 4); P(H(.84), 10, 17, '#2464e0', gloss(), 3); P([(-6, -42), (6, -42), (6, 42), (0, 46), (-6, 42)], 16, 21, '#ffc02a', gloss(), 1.8); P([(-34, -13), (34, -13), (34, -1), (-34, -1)], 16, 21, '#ffc02a', gloss(), 1.8)
