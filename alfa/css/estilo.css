@@ -459,3 +459,23 @@ body.paseo #tbPause{top:calc(48px + env(safe-area-inset-top));width:36px;height:
 #gachaPullBox{display:flex;flex-direction:column;align-items:center}
 @media (max-height:760px){#gachaPanel{gap:9px;padding:12px 16px}#gachaPanel h2{font-size:34px}#gachaCv{width:min(760px,94vw,96vh)}#gachaPanel .gmsg:empty{display:none}}
 @media (max-height:520px){#gachaPanel{display:none;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto 1fr auto;column-gap:14px;align-items:center;justify-items:center;padding:8px 14px}#gachaPanel.show{display:grid}#gachaPanel>*{margin:0!important}#gachaPanel h2{grid-column:1;grid-row:1;font-size:26px}#gachaPanel .tabs{grid-column:2;grid-row:1}#gachaPanel>.btn:last-child{grid-column:3;grid-row:1;position:static;padding:7px 16px;font-size:14px}#gachaInfo{grid-column:1/-1;grid-row:2;font-size:13px}#gachaPullBox{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:auto auto;column-gap:18px;align-items:center}#gachaPullBox[style*="none"]{display:none}#gachaCv{width:min(64vw,calc((100vh - 112px)*2));grid-column:1;grid-row:1/3}#gachaPullBox .gbtns{grid-column:2;grid-row:1;flex-direction:column;margin:0;gap:9px}#gachaRates{grid-column:2;grid-row:2;max-width:170px;font-size:10.5px;line-height:1.35}#gachaShop{grid-column:1/-1;grid-row:3;max-height:calc(100vh - 96px)}#gachaMsg{grid-column:1/-1;grid-row:4}#gachaReveal{grid-column:1;grid-row:2;align-self:end;margin:0 auto 10px}}
+
+/* --- tarjetas del Reino Helado: título de gala, retratos y datos en fichas --- */
+.dh-cardin{border:0;border-radius:20px;background:radial-gradient(120% 70% at 50% 0,rgba(125,211,252,.2),transparent 70%),linear-gradient(180deg,#14233c,#0a1220 80%);box-shadow:inset 0 0 0 1.5px rgba(148,205,255,.55),0 0 0 5px rgba(6,9,16,.85),0 0 0 6.5px rgba(148,205,255,.28),0 24px 60px rgba(0,0,0,.65)}
+.dh-cardin h3{display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px;font-weight:900;font-style:italic;color:#e6f4ff}
+.dh-paper{background:linear-gradient(180deg,#f8edd5,#ead7ae);box-shadow:inset 0 0 0 1.5px #a16207,0 18px 44px rgba(0,0,0,.55)}.dh-paper h3{color:#7c2d12}
+.dh-gala{max-width:min(600px,92vw)}
+.dh-gala h3{font-size:34px;line-height:1.1}
+.dh-gala h3 span{padding:0 8px 2px 2px;background:linear-gradient(180deg,#fff 18%,#ffe9a8 48%,#ffb52e 53%,#ff8a1f 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a1a04) drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+.dh-caras{display:flex;align-items:center;gap:16px;text-align:left;margin:2px 0 12px}
+.dh-cara{width:92px;height:92px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 36%,#33537f,#0d1626 74%);box-shadow:0 0 0 2.5px #0a0d15,0 0 0 5px #97a2b6,0 0 0 6.5px #2b3242,0 0 24px -2px rgba(125,211,252,.7)}
+.dh-cara.malo{filter:saturate(.7) brightness(.86);transform:rotate(-9deg)}
+.dh-lema{flex:1;min-width:0;line-height:1.4}.dh-lema b{display:block;font-size:19px;font-weight:900;color:#fff}.dh-lema span{font-size:13.5px;color:#cbd5e1}
+.dh-datos{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 12px}
+.dh-dato{flex:1 1 84px;padding:7px 6px 6px;border-radius:11px;background:rgba(6,12,24,.6);box-shadow:inset 0 0 0 1px rgba(148,205,255,.2)}
+.dh-dato b{display:block;font-size:19px;font-weight:900;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.dh-dato small{font-size:11.5px;color:#9fb3cc}
+.dh-dato.oro{box-shadow:inset 0 0 0 1px rgba(255,200,80,.5)}.dh-dato.oro b{color:#ffd76a}
+.dh-gala .dh-worlds{flex-wrap:nowrap}.dh-gala .dh-w{flex:1;min-width:0}
+.dh-gala .dh-next{display:flex;align-items:center;gap:12px;text-align:left}.dh-premio .dhi{width:56px;height:56px}
+@media (max-height:520px){.dh-gala{max-width:min(760px,96vw)!important}.dh-gala h3{font-size:21px}.dh-caras{gap:13px;margin:0 0 5px;padding:6px 8px}.dh-cara{width:54px;height:54px}.dh-lema b{font-size:14.5px}.dh-lema span{font-size:11.5px}.dh-datos{gap:5px;margin-bottom:7px;flex-wrap:nowrap}.dh-dato{padding:3px 4px;flex:1 1 0}.dh-dato b{font-size:14px}.dh-dato small{font-size:9.5px;white-space:nowrap}.dh-gala .dh-worlds{margin:0 0 7px}.dh-premio .dhi{width:38px;height:38px}}
+@media (max-width:520px){.dh-gala h3{font-size:25px}.dh-datos .dh-dato{flex-basis:30%}.dh-gala .dh-w b{font-size:10.5px}.dh-wa{display:none}.dh-gala .dh-worlds{gap:4px}}

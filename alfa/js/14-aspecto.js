@@ -3097,7 +3097,7 @@ function drawHud() {
   const baja = hudBase();   // en la base, los paneles de combate se guardan por abajo y salen al acercarte a la zona de pruebas o al atacar
   if (baja < 0.99) {
     ctx.save(); ctx.translate(0, baja * 150);
-    if (MOBILE) { ctx.save(); ctx.translate(-70 + baja * 340, -(VH - 92) + 120 - baja * 150); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+    if (MOBILE) { ctx.save(); ctx.translate(260 - VW, 7); drawWeaponBox(); ctx.restore(); }   // en móvil, abajo a la izquierda: la técnica y la ulti ya están en sus botones
     else drawWeaponBox();
     drawUpgradeRow();
     drawAbilityBox();
@@ -3173,7 +3173,7 @@ function drawWeaponBox() {
       }
     }
   } else if (c.id === 'tinta') {
-    ctx.fillText('Disparo · clic derecho para cambiar', VW - 238, ay - 58);
+    ctx.fillText(MOBILE ? 'Disparo · Habilidad cambia' : 'Disparo · clic derecho para cambiar', VW - 238, ay - 58);
     const s = INK_SHOTS[P.shotIdx];
     line2(s.name, '', s.color);
     INK_SHOTS.forEach((sh, i) => {
@@ -3218,7 +3218,7 @@ function drawWeaponBox() {
   }
 }
 function drawAbilityBox() {
-  const c = P.c, x = 10, y = VH - 92, w = 250, h = 80;
+  const c = P.c, x = 10, y = VH - 92, w = 250, h = 80; if (MOBILE) { const q = abilityTxt(P.abCd); if (!q || /^(Recargando|Toca)/.test(q)) return; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'left'; const n = ctx.measureText(q).width + 22; panel(258, VH - 38, n, 26); ctx.fillStyle = c.color; ctx.fillText(q, 269, VH - 20); return; }   // en móvil solo se cuenta lo que el botón no dice
   panel(x, y, w, h);
   const cxx = x + 40, cyy = y + 40, r = 26;
   const total = abilityCd() || 1, left = P.abCd;
@@ -3240,6 +3240,10 @@ function drawAbilityBox() {
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
   ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
+  ctx.fillText(abilityTxt(left), x + 76, y + 50);
+}
+function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
+  const c = P.c;
   let st = MOBILE ? 'Toca «Habilidad»' : 'Clic derecho o Espacio';
   if (P.breath) st = P.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntarlo';
   else if (P.solo) st = `¡Solo! ${P.solo.t.toFixed(1)} s`;
@@ -3259,7 +3263,7 @@ function drawAbilityBox() {
   else if (c.id === 'pilota' && left <= 0) st = P.mechOn ? 'Vuela hacia delante arrollando' : 'Voltereta rápida';
   else if (left > 0) st = 'Recargando habilidad…';
   if (MOBILE) st = st.replace(/clic derecho/i, 'Habilidad').replace('Mueve el ratón para apuntarlo', 'Mueve el dedo para apuntarlo');
-  ctx.fillText(st, x + 76, y + 50);
+  return st;
 }
 function drawUltBar() {
   const c = P.c, x = 10, y = VH - 128, w = 250, h = 30;

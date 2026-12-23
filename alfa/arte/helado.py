@@ -57,20 +57,36 @@ def charcos(n, m, tipo, orilla, r=(26, 62), sd=5, lago_=(178, 26)):   # lago don
 def pasos(A, B_, cols, sd, w=26, m=None):   # sendero de losas sueltas entre dos puntos, un poco torcido
     q = random.Random(sd); n = max(3, int(math.hypot(B_[0]-A[0], B_[1]-A[1])/46)); L = suave(LineString([(A[0]+(B_[0]-A[0])*i/n+q.gauss(0, 26)*(0 < i < n), A[1]+(B_[1]-A[1])*i/n+q.gauss(0, 26)*(0 < i < n)) for i in range(n+1)]))
     for i in range(int(L.length/50)):
-        p = L.interpolate(i*50); s = q.choice((-1, 1))*9; a = q.uniform(0, 6); B(m or stone()).add(tr(prism(irreg(Point(0, 0).buffer(w*q.uniform(.5, .66)), -3, 3, i+sd, 14, 3), -4, 4, 1.8), p.x+q.gauss(0, 4), p.y+s, gz(p.x, p.y), rot=a), pick(cols))
+        p = L.interpolate(i*50); s = q.choice((-1, 1))*9; a = q.uniform(0, 6); B(m or stone()).add(tr(prism(irreg(Point(0, 0).buffer(w*q.uniform(.5, .66)), -3, 3, i+sd, 14, 3).simplify(.7), -4, 7, 2.2), p.x+q.gauss(0, 4), p.y+s, gz(p.x, p.y), rot=a), pick(cols))
     return L
 def prado():
-    PIED = ['#a9a294', '#918a7c', '#c0baac', '#7f796c']; ag = charcos(13, water('charco', '#1c6a94', '#6cc4de', '#eafaff', scale=2.2), 'agua', PIED); seco = TODO.difference(ag.buffer(6)); cam = pasos((IX, IY), (CX, CY+205), ['#c8bfa8', '#b4aa92', '#d8d0ba'], 4).buffer(12); suelo(lambda X, Y, Z: ramp(.5+.5*wob(X, Y, .006, 3)+NR.normal(0, .08, np.shape(X)), [(0, '#38702f'), (.5, '#4c8a3a'), (1, '#6aa84a')])); 
-    briznas(seco.difference(cam), .11, ('#3c7a32', '#6fae4a', '#2a5f28'), (6, 13)); n = 12000; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(seco, X, Y) & (wob(X, Y, .011, 5) > .15); matas(X[o], Y[o], NR.uniform(5, 11, o.sum()), HOJ_ := ['#2f7a34', '#4fa045', '#8fce5c'], ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'], k=5, kp=6, alto=1.2)
+    PIED = ['#a9a294', '#918a7c', '#c0baac', '#7f796c']; ag = charcos(13, water('charco', '#1c6a94', '#6cc4de', '#eafaff', scale=2.2), 'agua', PIED); seco = TODO.difference(ag.buffer(6)); L_ = pasos((IX, IY), (CX, CY+205), ['#c8bfa8', '#b4aa92', '#d8d0ba'], 4); cam = L_.buffer(9); shapely.prepare(L_)
+    def tierra(X, Y): return np.clip((27+10*wob(X, Y, .05, 7)-shapely.distance(L_, shapely.points(X, Y)))/11, 0, 1)
+    def cs(X, Y, Z): h = ramp(.5+.5*wob(X, Y, .006, 3)+NR.normal(0, .08, np.shape(X)), [(0, '#38702f'), (.5, '#4c8a3a'), (1, '#6aa84a')]); k = tierra(X, Y)[..., None]; return h*(1-k)+ramp(.5+.4*wob(X, Y, .03, 9)+NR.normal(0, .12, np.shape(X)), [(0, '#54402a'), (.5, '#6e5638'), (1, '#8a6f4c')])*k
+    suelo(cs, 4); 
+    bor = irreg(L_.buffer(24), -7, 7, 77, 16, 4); briznas(seco.difference(bor), .11, ('#3c7a32', '#6fae4a', '#2a5f28'), (6, 13)); briznas(bor.difference(L_.buffer(8)), .035, ('#3c7a32', '#7fb653', '#2a5f28'), (5, 10)); n = 12000; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(seco.difference(bor), X, Y) & (wob(X, Y, .011, 5) > .15); matas(X[o], Y[o], NR.uniform(5, 11, o.sum()), HOJ_ := ['#2f7a34', '#4fa045', '#8fce5c'], ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'], k=5, kp=6, alto=1.2)
     for x, y in dispersa(seco.buffer(-30).difference(cam), 74, 120, 6): k = RNG.random(); (rocas([(x, y, RNG.uniform(8, 22))], PIED) if k < .5 else bush(x, y, RNG.uniform(16, 30), -4, cols=('#1f5a2a', '#2f7a34', '#5fae48', '#b8e878'), leafs=4.6, flowers=(['#fff', '#ffd84a', '#ff9ac8'], .06)) if k < .85 else [(B(stone(), True).add(tr(cyl(r*.36, r*.9, 12, 1), x+a, y+b, 0), '#f4e6c8'), B(gloss(), True).add(tr(ball(r, 18, True), x+a, y+b, r*.8), '#e0483f'), [el(x+a+math.cos(q)*r*.55, y+b+math.sin(q)*r*.55, r*1.52, r*.17, r*.17, r*.12, '#fff6ea', n=8) for q in range(5)]) for a, b, r in ((0, 0, 13), (20, 9, 8), (-13, 15, 7))])
     [flores(x, y, 34, 46, ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'], libre=seco) for x, y in dispersa(seco.buffer(-40), 40, 190, 8)]
 def dulce():
     COLS = ['#f472b6', '#fde047', '#60a5fa', '#4ade80', '#ffffff', '#fb923c']; ag = charcos(10, water('sirope', '#8c0f34', '#f0587e', '#ffd8e4', scale=1.5, wave=.2), 'agua', ['#f8c0d8', '#fff0f6', '#f490b8'], sd=8); choc = lambda: mat('choco', .34, noise=.14, nscale=2, bump=.1, bscale=14, coat=.35, ao=.6)
-    slab(TODO.difference(ag.buffer(-6)), -14, -6, '#5a2e16', choc(), 1); shapely.prepare(ag); fu = ag.buffer(4); shapely.prepare(fu)
+    slab(TODO.difference(ag), -14, -6, '#5a2e16', choc(), 0); shapely.prepare(ag); fu = ag.buffer(4); shapely.prepare(fu)
+    # glaseado que rebosa de cada charco y cae sobre las onzas: anillo de goterones con el canto redondo
+    gl = mat('glasa', .22, noise=.05, nscale=3, coat=.9, ao=.5, trans=.15)
+    for n_, u in enumerate(polys(ag)):
+        cx_, cy_ = u.centroid.x, u.centroid.y; R_ = math.sqrt(u.area/math.pi); a_ = np.arange(140)*TAU/140; bo = [u.exterior.interpolate(k/140, normalized=True) for k in range(140)]; V, Fq = [], []; m_ = 12
+        for k, p_ in enumerate(bo):
+            dx, dy = p_.x-cx_, p_.y-cy_; l = math.hypot(dx, dy) or 1; q_ = math.atan2(dy, dx); s_ = q_+.22*math.sin(q_*3+n_); g_ = 12+R_*.05+7*max(0, math.sin(s_*6+n_))**1.6*(1+.5*math.sin(q_*2+n_*3))+2.5*math.sin(q_*4+n_*2)
+            for j_ in range(m_): e = j_/(m_-1); d_ = -9+(g_+13)*e; V.append((p_.x+dx/l*d_, p_.y+dy/l*d_, -8+17*math.sin(math.pi*min(1, e*1.02))**.55))
+        for k in range(140): Fq += [[k*m_+j_, k*m_+j_+1, ((k+1) % 140)*m_+j_+1, ((k+1) % 140)*m_+j_] for j_ in range(m_-1)]
+        B(gl, True).add((np.array(V), np.array(Fq)), ['#f9a8c8', '#fff0f4', '#ffd0a0'][n_ % 3])
     for j in range(H//80+1):
         for i in range(W//80+1):
-            q = sbox(i*80+2, j*80+2, i*80+78, j*80+78).difference(fu); c = pick(['#6a3a1c', '#5c3016', '#74441f'], .05)
-            for g in polys(q): g.area > 200 and (B(choc()).add(prism(g, -10, 0, 5), c), [B(choc()).add(prism(u, -1, 3.4, 3), c*1.12) for u in polys(g.buffer(-14))])
+            q = sbox(i*80+2, j*80+2, i*80+78, j*80+78).difference(fu); zo = float(wob(np.array([i*80.]), np.array([j*80.]), .0021, 4)[0])+RNG.gauss(0, .05); c = pick(['#d9b48a', '#e6c8a0', '#cfa678'] if zo > .33 else ['#b8606c', '#c8707a', '#a85460'] if zo < -.36 else ['#6a3a1c', '#5c3016', '#74441f', '#7d4a24'], .05); mo = RNG.random() < .035
+            for g in polys(q):
+                if g.area < 5700: slab(g, -10, 0, c, choc(), 0); continue   # onza mordida por un charco: cóncava, hay que triangularla
+                B(choc()).add(prism(g, -10, 0, 5), c)
+                if mo: slab(irreg(Point(i*80+40, j*80+40).buffer(24), -7, 7, i+j*50, 9, 3).simplify(1), 0, 1.6, c*.62, choc(), 0); [B(choc(), True).add(tr(rock(RNG.uniform(3, 7), .7), i*80+40+RNG.gauss(0, 16), j*80+40+RNG.gauss(0, 16), 2), c*1.1) for _ in range(9)]; continue   # onza rota, con las migas dentro
+                B(choc()).add(prism(sbox(i*80+16, j*80+16, i*80+64, j*80+64), -1, 3.4, 3), c*1.12)
     n = 5200; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n)
     for x, y in zip(X, Y): (shapely.contains_xy(fu, x, y) or wob(np.array([x]), np.array([y]), .008, 2)[0] < -.2) or B(gloss(), True).add(tr(tube([(-3.4, 0, 0), (3.4, 0, 0)], 1.25, 6), x, y, 4, rot=RNG.uniform(0, 3)), RNG.choice(COLS))
     lib = TODO.buffer(-50).difference(fu.buffer(26))

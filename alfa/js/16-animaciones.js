@@ -342,12 +342,13 @@ function drawThermal(cx, cy) {
   const k = Math.min(1, P.thermal * 2, (12 - P.thermal) * 4);
   ctx.save(); ctx.globalAlpha = 0.55 * k; ctx.fillStyle = '#0b1e5c'; ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(0, 0, VW, VH);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.18 * k; ctx.fillStyle = '#1d4ed8'; ctx.fillRect(0, 0, VW, VH);
-  ctx.globalCompositeOperation = 'lighter';
-  for (const e of enemies) { if (e.dead) continue; const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue; const R = e.r * 1.9;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(255,255,220,.95)'); g.addColorStop(0.3, 'rgba(250,204,21,.85)'); g.addColorStop(0.6, 'rgba(239,68,68,.7)'); g.addColorStop(1, 'rgba(124,58,237,0)'); ctx.globalAlpha = k; ctx.fillStyle = g; circle(x, y, R); ctx.fill(); }
-  for (const q of players) { if (q.dead || q === P) continue; const x = q.x - cx, y = q.y - cy, g = ctx.createRadialGradient(x, y, 0, x, y, 30); g.addColorStop(0, 'rgba(250,204,21,.8)'); g.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g; circle(x, y, 30); ctx.fill(); }
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.5 * k; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; const mx = VW / 2, my = VH / 2;   // visor del casco: anillo con cuatro muescas
-  for (let j = 0; j < 4; j++) { const a = j * Math.PI / 2 + game.t * 0.8; ctx.beginPath(); ctx.arc(mx, my, 30, a + 0.25, a + Math.PI / 2 - 0.25); ctx.stroke(); ctx.beginPath(); ctx.moveTo(mx + Math.cos(a) * 24, my + Math.sin(a) * 24); ctx.lineTo(mx + Math.cos(a) * 36, my + Math.sin(a) * 36); ctx.stroke(); }
+  // cada enemigo, por su calor: aureola y su propia silueta (136-mobs.js); los que no tienen modelo, mancha de calor
+  for (const e of enemies) { if (e.dead) continue; const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue; const R = e.r * 2.1; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.55 + 0.1 * Math.sin(game.t * 5 + e.r)) * k; ctx.drawImage(cdSoft('236,52,96'), x - R, y - R, R * 2, R * 2); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = k; foVeCalor = 1; const ok = !e.boss && foeDraw(e, x, y, e._fa === undefined ? Math.atan2(P.y - e.y, P.x - e.x) : e._fa); foVeCalor = 0; if (!ok) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75 * k; ctx.drawImage(cdSoft('255,120,30'), x - R * 0.8, y - R * 0.8, R * 1.6, R * 1.6); ctx.globalAlpha = 0.6 * k; ctx.drawImage(cdSoft('255,240,170'), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); ctx.globalCompositeOperation = 'source-over'; } }
+  ctx.globalCompositeOperation = 'lighter'; for (const q of players) { if (q.dead) continue; const x = q.x - cx, y = q.y - cy, R = q === P ? 46 : 34; ctx.globalAlpha = (q === P ? 0.5 : 0.8) * k; ctx.drawImage(cdSoft(q === P ? '70,190,255' : '250,204,21'), x - R, y - R, R * 2, R * 2); }
+  ctx.globalCompositeOperation = 'source-over';
+  if (OPT.fx !== 'bajo') { ctx.globalAlpha = 0.07 * k; ctx.fillStyle = '#9fc4ff'; const o = (game.t * 24) % 6; for (let y = o - 6; y < VH; y += 6) ctx.fillRect(0, y, VW, 1.5); ctx.globalAlpha = 0.16 * k; const b = (game.t * 170) % (VH + 160) - 160; ctx.drawImage(cdSoft('90,150,255'), -VW * 0.5, b, VW * 2, 160); }   // barrido del visor
+  ctx.globalAlpha = 1; if (P === me) ytFija(P, P.x - cx, P.y - cy);
   ctx.restore();
 }
 
