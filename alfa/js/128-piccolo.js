@@ -247,7 +247,7 @@ function pcGround(Q, cx, cy) {
   if (!(Q.pcUlt > 0)) return;
   const el = PC_ULT - Q.pcUlt; if (el < 0.5 || el > 1.7) return;
   const g = ctx, x = Q.pcUX - cx, y = Q.pcUY - cy, R = PC_UR * (Q.pcEvoUlt ? 1.2 : 1) + 50, p = Math.min(1, (el - 0.5) / 0.4);
-  g.save(); efAura(g, x, y, R, '#ffc21f', p, game.t);
+  g.save(); efAura(g, x, y, R, '#ffc21f', p * 0.62, game.t);
   g.restore();
 }
 

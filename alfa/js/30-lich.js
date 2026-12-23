@@ -120,7 +120,7 @@ function drawLichBomb(z, cx, cy) {
     g.restore(); if (f > 0.85) game.shake = Math.max(game.shake, 3);
     return;
   }
-  if (!z._boom) { z._boom = 1; rkGlow(z.x, z.y, R * 1.2, 0.5, '255,255,255'); rkGlow(z.x, z.y, R, 0.9, LC_G); rkRing(z.x, z.y, 20, R * 1.3, 0.9, 22, '240,253,244', 6); rkRing(z.x, z.y, 20, R, 0.7, 10, LC_G, 12);
+  if (!z._boom) { z._boom = 1; rkGlow(z.x, z.y, R * 0.8, 0.34, '225,255,232'); rkGlow(z.x, z.y, R, 0.9, LC_G); rkRing(z.x, z.y, 20, R * 1.3, 0.9, 14, '150,240,175', 6); rkRing(z.x, z.y, 20, R, 0.7, 10, LC_G, 12);
     kjCracks(z.x, z.y, 40, R * 0.9, 16, 5, LC_G); rkRing(z.x, z.y, R, Math.max(VW, VH) * 1.2, 1.3, 7, LC_G, 0); kfx({ k: 'lccrater', x: z.x, y: z.y, r: R * 0.55, life: 5.5 }); for (let i = 0; i < 26; i++) rkChunk(z.x, z.y, Math.random() * TAU, rand(250, 520), i % 2 ? '#44403c' : '#14532d'); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; kjDust(z.x + Math.cos(a) * R * 0.45, z.y + Math.sin(a) * R * 0.45, 60, 1.4, Math.cos(a) * 220, Math.sin(a) * 220); } }
   const grow = rkOut(Math.min(1, land / 1.3)), k = out * Math.min(1, land / 0.15);
   { const vg = g.createRadialGradient(x, y, R * 0.3, x, y, Math.max(VW, VH)); vg.addColorStop(0, 'rgba(2,20,10,0)'); vg.addColorStop(1, `rgba(2,20,10,${0.65 * k})`); g.fillStyle = vg; g.fillRect(0, 0, VW, VH); }   // el mundo se oscurece alrededor

@@ -67,7 +67,7 @@ function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra
   for (const o of RFX) if (o.k === 'pisada') { const u = o.t / o.life; efGrieta(g, o.x - cx, o.y - cy, o.r, Math.min(1, (1 - u) * 2.5), o.a, Math.min(1, o.t * 9)); }
   for (const Q of players) if (Q.flyF > 0 && !Q.dead) furiaVuelo(g, Q, cx, cy);
   for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; if (E.col === EF_JABON) {   // suelo mojado con espumita, no quemado
-      const k = Math.min(1, u * 30) * (1 - u); g.fillStyle = '#16323c'; g.globalAlpha = 0.3 * k; efVelo(g, x, y, E.R * 0.55, E.k * TAU); g.globalAlpha = 1; for (let j = 0; j < 8; j++) { const a = j * 2.39996 + E.k * 5, d = E.R * 0.5 * Math.sqrt(srnd(j, 4311)); if (u < 0.35 + 0.6 * srnd(j, 4312)) efPompa(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + 3.4 * srnd(j, 4313), 0.9 * k, j); } continue; }
+      const k = Math.min(1, u * 30) * (1 - u); g.fillStyle = '#8fdcf0'; g.globalAlpha = 0.22 * k; efVelo(g, x, y, E.R * 0.55, E.k * TAU); g.globalAlpha = 1; for (let j = 0; j < 8; j++) { const a = j * 2.39996 + E.k * 5, d = E.R * 0.5 * Math.sqrt(srnd(j, 4311)); if (u < 0.35 + 0.6 * srnd(j, 4312)) efPompa(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + 3.4 * srnd(j, 4313), 0.9 * k, j); } continue; }
     const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efCrater(g, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalAlpha = 1;
 }
@@ -696,7 +696,7 @@ function furiaVuelo(g, Q, cx, cy) {
   g.save(); g.globalAlpha = 0.42 * k; g.translate(x + 20, y + 30); g.rotate(a); g.drawImage(cdSoft('4,2,14'), -44, -54, 88, 108); g.restore();
   const n = H.p.length; if (n < 3 || Math.hypot(H.p[0][0] - Q.x, H.p[0][1] - Q.y) < 14) return; g.save(); g.globalCompositeOperation = 'lighter';
   for (const [lado, w, col, al] of [[0, 34, '110,60,235', 0.5], [0, 15, '196,165,255', 0.85], [-46, 5, '205,225,255', 0.5], [46, 5, '205,225,255', 0.5]]) { const A = [], B = []; for (let i = 0; i < n; i++) { const q = H.p[i], u = (i + 1) / n, s = Math.sin(t * 9 - i * 0.7) * 5 * (1 - u) * (lado ? 0.4 : 1), nx = -Math.sin(q[2]), ny = Math.cos(q[2]), h = w * 0.5 * u * u, X = q[0] - cx + nx * (lado + s), Y = q[1] - cy + ny * (lado + s); A.push([X + nx * h, Y + ny * h]); B.push([X - nx * h, Y - ny * h]); }
-    g.globalAlpha = al * k; g.fillStyle = `rgb(${col})`; g.beginPath(); A.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); for (let i = n - 1; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.closePath(); g.fill(); }
+    g.globalAlpha = al * k; g.fillStyle = `rgb(${col})`; const F = low ? A : efCurva(A, 9), D = low ? B : efCurva(B, 9); g.beginPath(); F.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); for (let i = D.length - 1; i >= 0; i--) g.lineTo(D[i][0], D[i][1]); g.closePath(); g.fill(); }
   if (!low) for (let i = 0; i < n; i += 3) { const q = H.p[i], u = i / n, r = 12 * (1 - u) + 5, d = (srnd(Math.floor(q[3] * 60), 4201) - 0.5) * 40; g.globalAlpha = 0.7 * u * k; g.drawImage(cdSoft('170,120,255'), q[0] - cx - Math.sin(q[2]) * d - r, q[1] - cy + Math.cos(q[2]) * d - r, r * 2, r * 2); } g.restore();
 }
 function drawGestos(cx, cy) {

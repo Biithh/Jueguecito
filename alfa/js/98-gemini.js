@@ -172,8 +172,7 @@ aiReg('gn', {
       g.fillStyle = '#0b1020'; aiRR(g, -64, -10, 128, 20, 10); g.fill(); g.strokeStyle = gnGrad(g, 0, 0, 64); g.lineWidth = 1.6; g.stroke();
       gnStar(g, -54, 0, 5, 0); g.fillStyle = gnGrad(g, -54, 0, 5); g.fill(); g.fillStyle = '#e2e8f0'; g.fillText(txt, -45, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'gnbig') {   // el destello gigante en el centro de la constelación
-      const R = 70 + rkOut(f) * 170; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f); gnStar(g, x, y, R, f * 0.9); g.fillStyle = gnGrad(g, x, y, R); g.fill();
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); gnStar(g, x, y, R * 0.4, -f); g.fillStyle = `rgb(${GN_W})`; g.fill();
+      const R = 60 + rkOut(f) * 180; for (let i = 0; i < 4; i++) { gnStar(g, x, y, R * (1 - i * 0.17), f * 0.5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (i ? 0.45 : 1) * (1 - f) ** 1.5; g.strokeStyle = ['#8fb4ff', '#b79bff', '#f0a3c8', '#ffffff'][i]; g.lineWidth = (7 - i * 1.5) * (1 - f) + 0.6; g.stroke(); } if (f < 0.5) gnGema(g, x, y, R * 0.42 * (1 - f), f * 1.4, 1 - f * 2);
     }
   },
 });
