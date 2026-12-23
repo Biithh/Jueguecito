@@ -90,6 +90,17 @@ const Estilo = (() => {
     g.restore();
   }
   // tamaño de cada ficha: los del Elenco (cuerpos de elenco-caras.js) van algo encogidos en su dibujo y se igualan aquí con el resto
+  // proporción de la cabeza: 1 solo para los que son cabezones de verdad (dibujos, bolas, niños); los adultos .8 y los gigantes menos.
+  // La cabeza se encoge hacia delante: la barbilla se queda donde estaba y por detrás asoman los hombros y la espalda.
+  const TESTA = {}, testar = (k, ids) => { for (const i of ids.split(' ')) TESTA[i] = k; };
+  testar(1, 'mono tinta centella caballerito chef jardinero saltarin gloton remolino conejo perrito gema esponja come rayo triplet topo bola gunter duo impostor isaac metaai claude chatgpt grok gemini copilot perplexity deepseek siri alexa huesos minero mancha caos doraemon psiquico vsupersonic vodyssey vcaliz vfionna metaknight gengar dipper mabel morty agallas tomjerry walle eva stan kyle cartman kenny butters skellington vherobrine');
+  testar(.66, 'coloso verde thanos broly golem bestia vfixit vmark1 darkseid escanor heavy eva01 optimus vdarkages');
+  testar(.72, 'paladin paragon cole espartano demonio lobo guts akuma ganondorf spawn duende vvasto vheroe charizard vsimbionte vreythor');
+  testar(.9, 'aventurero arrendajo mapache omni aang frieren miku madeline rimuru vstevenrosa sailormoon chicle vmegax zero voltio papyrus luigi homer po toph freddy eleven mikasa_ jinx harry');
+  testar(1, 'pikachu tails spyro stitch gumball yoda perry patricio bill skibidi nyan ghidorah mothra lucario');
+  testar(.7, 'kong dk allmight omniman venom jefemaestro cyborg vmaestro vkratosgr winston terminator'); testar(.78, 'bowser');
+  const testa = id => TESTA[id] ?? .8;
+  function cabeza(id, fn, eje) { const k = testa(id); if (k === 1) return fn(); const d = (1 - k) * 15; ctx.save(); eje === 'y' ? ctx.translate(0, d) : ctx.translate(d, 0); ctx.scale(k, k); try { return fn(); } finally { ctx.restore(); } }
   const NUEVOS = new Set(), ELENCO = new Set(), ESC = { darkseid: .79, heavy: .78, ganondorf: .84, escanor: .83, guts: .86, akuma: .85, chell: .86, yasuo: .88 }, esc = c => ESC[c.id] ?? (NUEVOS.has(c.id) ? .92 : ELENCO.has(c.id) ? 1.1 : 1.01);
-  return { NUEVOS, ELENCO, ESC, esc, K, mix, tinta, es, color, tonos, llena, llenaOval, puno, brazo, caja, Tinta };
+  return { testar, testa, cabeza, NUEVOS, ELENCO, ESC, esc, K, mix, tinta, es, color, tonos, llena, llenaOval, puno, brazo, caja, Tinta };
 })();

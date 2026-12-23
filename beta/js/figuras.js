@@ -188,6 +188,19 @@ const Figuras=(()=>{
  const mitts=new Set('centella caos saltarin vegeta conejo doraemon tinta sonrisa'.split(' '));
  const covered=new Set('caballerito espina sombra mercenario garras aracnido visor estrella titan forjadora cadena escarcha glacial jay kai zane cole joker sombra lich segador'.split(' '));
  const cloaks=new Set('robe cloak cape coat tunic check dress show bat'.split(' '));
+ // Lo que se ve de la espalda por detrás de la cabeza: músculo a quien va sin camisa y costuras (o su emblema) a los demás.
+ function lomo(id,kind,c,B){
+  const os=Estilo.mix(c,'#0b0920',.38),cl=Estilo.mix(c,'#ffffff',.26);
+  if(bare.has(id)){
+   ln('M0 -17V-3',os,1.9);
+   pair(()=>{ln('M1.8 -5Q2 -12.6 9.6 -14.4M4.6 -3Q6 -9.6 13 -10.4',os,1.5);ln('M3.6 -13.6Q5.6 -15.6 8.4 -16',cl,1.3)});
+   return
+  }
+  ln('M0 -17.4V-4',os,1.1);pair(()=>ln('M2 -8.6Q8 -9.4 13.6 -12.6',os,1.1));
+  if(id==='estrella'){star(0,-12.6,3.9,white);return}
+  if(id==='aracnido'){pair(()=>ln('M.6 -13L4.4 -16.4M.8 -12.4L5.6 -13.4M.8 -11.6L5.4 -10M.6 -11L3.8 -7.6','#e02a3a',1));el(0,-12,1.5,2.6,'#e02a3a',ink,.6);return}
+  if(kind!=='gi')pair(()=>ln('M4 -15.8Q8.6 -15.6 11.6 -13.8',B,1.3))
+ }
  function cloth(kind,id,A,B,o,t){
   const wind=Math.sin(t*4)*(o.moving?3:1),fur=paws[id],f=tones[id]||fur||'#ffcb9c';
   const gi=kind==='gi',cloak=cloaks.has(kind);
@@ -219,6 +232,7 @@ const Figuras=(()=>{
   if(kind==='wing')pair(()=>{ctx.rotate(wind*.05);tr('M7 0Q16 -6 33 -21Q33 -11 26 -6Q33 -10 32 -7Q26 2 14 4Z',A);ln('M13 -1Q23 -5 28 -12',B,1.4)});
   const shirt=bare.has(id)?f:A;
   el(0,cloak?0:-5,cloak?15:16,cloak?12.6:13,Arsenal.lit(shirt,Arsenal.mix(Arsenal.hex(shirt),'#0b0920',.5),0,-7,17),ink,1.4);if(!cloak)ln('M-12 -11Q-8 -16.4 0 -17','#ffffff4d',1.3);
+  if(!cloak)lomo(id,kind,shirt,B);
   if(id==='espartano'){ln('M-12 0L8 -15','#713e31',4);ln('M-14 -7L0 -16','#9d2b26',2)}
   if(gi&&!bare.has(id)){
    el(0,-12,16,8,A);
@@ -514,7 +528,7 @@ const Figuras=(()=>{
    case 'wing':case 'bow':tr('M-8 0L0 6L8 0L4 6L0 9L-4 6Z',item==='wing'?ink:gold);break;
    case 'saw':case 'drill':tr('M-5 1L0 20L5 1Z','#8d9cb3');ln('M-4 2L4 5L-2 8L2 11',cream,1.45);break;
    case 'dart':case 'fang':case 'carrot':case 'bolt':tr('M-3 3L0 14L3 3Z',item==='carrot'?'#ff8b21':gold);break;
-   default:if(!power&&item!=='none')star(0,4,5,B)
+   default:if(!['fist','power','claw','gems','none'].includes(item))star(0,4,5,B)
   }
  }
  // Fichas específicas. Frente local +Y. Solo se cachean trazados constantes.
@@ -581,12 +595,14 @@ const Figuras=(()=>{
     el(0,0,5,7,night());ln('M-4 -3Q0 -1 4 -3M-4 0Q0 2 4 0','#9fafbd',.85);fist(0,6,steel(),1.18)
    });el(11,-1,2.5,4.4,'#48566a')
   });
+  el(0,-3,14,12,steel());ln('M-9 -11Q0 -14 9 -11M-11 -6H-6M11 -6H6',ink,1);pair(()=>ball(8,-9,1,'#48566a',ink,.6));   // espalda de planchas remachadas
+  ctx.save();ctx.translate(0,5);ctx.scale(.7,.7);
   tr('M-11 1C-14 -20 14 -20 11 1L9 8Q0 14 -9 8Z',enamel('#b1c0c9','#667889','#323e52'));
   ln('M-9 -5Q-6 -12 1 -11','#d4e4ef',1.1);ln('M0 -13V-5','#425369',.7);
   tr('M-9 5Q0 8 9 5L8 11Q0 15 -8 11Z',steel());
   ln('M-6 8Q0 11 6 8',ink,1);
   pair(()=>{ball(4.85,.75,4.38,'#273345',ink,.8);ball(4.85,.75,3.55,'#fff5b4','#b1c5cb',.7);ball(4.35,.2,2.72,'#fffef1',null);ball(7,9,.65,ink,null)});
-  tr('M0 -2L2 5L-2 5Z','#9fafbe',ink,.65)
+  tr('M0 -2L2 5L-2 5Z','#9fafbe',ink,.65);ctx.restore()
  }
  function saw(t){
   tr('M-2.5 -1H2.5V14A2.5 2.5 0 0 1 -2.5 14Z',steel(),ink,1.5);
@@ -1190,14 +1206,15 @@ const Figuras=(()=>{
    if(id==='miku')h=.86;
    if(o.soft)h=paws[id]?1.01:id==='aura'||id==='psiquico'||id==='sonrisa'?.94:kind==='gi'?.845:.895;
    if(o.soft&&!paws[id])ctx.translate(0,1.3);
-   if(o.soft){ball(.4,-.6,16.4*h,'rgba(9,6,24,.2)',null);ball(.2,-.2,17.6*h-1,'rgba(9,6,24,.16)',null)}
    ctx.scale(h,h);
+   Estilo.cabeza(c.skin||id,()=>{
+   if(o.soft){ball(.4,-.6,16.6,'rgba(9,6,24,.2)',null);ball(.2,-.2,17,'rgba(9,6,24,.16)',null)}
    if(!custom(c,o,t,A,B)){
     ctx.save();ctx.rotate(Math.PI/2);
     const v={c:c.skin?{...c,skin:''}:c,o,t,r:16,rc:o.recoil||0,swing:o.swing||1};
     if(!Retratos.head(v)&&!Taller.head(v))ball(0,0,16,A);
     ctx.restore();skin(c,o,t,A,B)
-   }
+   }},'y');
    ctx.restore()
   }
   Equipo.quien(null);

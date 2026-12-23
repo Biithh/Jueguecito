@@ -109,7 +109,7 @@ const Posturas = (() => {
   const CONBOCA = new Set(['broly', 'aliento', 'katon']);
   function abierta(q, id) { if (!BOCA[id]) return 0; const R = rayoDe(q); if (R && CONBOCA.has(R.k)) return R.c ? (R.k === 'katon' ? 0 : sua(R.p * 1.4 - .3)) : 1; const A = q.anim; if (A?.k === 'roar') return sin(PI * sat((reloj() - A.s) / A.d)); return 0; }
   function boca(q, id) {
-    const k = abierta(q, id); if (k < .05) return; const [y, w, h, c] = BOCA[id], g = ctx, W = w * (.72 + .28 * k), H = h * k, t = reloj(); g.save(); g.translate(0, y);
+    const k = abierta(q, id); if (k < .05) return; const [y, w, h, c] = BOCA[id], g = ctx, W = w * (.72 + .28 * k), H = h * k, t = reloj(); g.save(); { const z = id === 'kaiju' ? 1 : Estilo.testa(id); g.translate(0, (1 - z) * 13); g.scale(z, z); } g.translate(0, y);
     const forma = m => { g.beginPath(); g.moveTo(-W * m, -H * .45 * m); g.quadraticCurveTo(0, -H * 1.05 * m, W * m, -H * .45 * m); g.quadraticCurveTo(W * 1.02 * m, H * 1.05 * m, 0, H * 1.12 * m); g.quadraticCurveTo(-W * 1.02 * m, H * 1.05 * m, -W * m, -H * .45 * m); g.closePath(); };
     forma(1); g.fillStyle = '#3a0710'; g.fill(); g.save(); g.clip(); g.fillStyle = '#d2434f'; g.beginPath(); g.ellipse(0, H * .95, W * .62, H * .62, 0, 0, PI * 2); g.fill();
     g.fillStyle = '#fff8e4'; g.fillRect(-W, -H * 1.1, W * 2, H * .62); g.strokeStyle = 'rgba(60,20,30,.6)'; g.lineWidth = .5; g.beginPath(); for (let i = -2; i <= 2; i++) { g.moveTo(i * W * .34, -H); g.lineTo(i * W * .34, -H * .45); } g.stroke();

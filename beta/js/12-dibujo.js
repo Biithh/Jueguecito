@@ -929,7 +929,7 @@ function drawMapSky(cx, cy) {
   drawSupermarketCarts(cx, cy);
   drawNewMapSky(cx, cy);
   drawDomainVision(cx, cy);
-  if (game && !game.lobby) for (const Q of players) if (!Q.dead && Q.syn && Q.syn.size) { ctx.save(); ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 5); ctx.fillStyle = '#fde68a'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('⚡', Q.x - cx + Q.r + 6, Q.y - cy - Q.r - 6); ctx.fillText('⚡', Q.x - cx + Q.r + 6, Q.y - cy - Q.r - 6); ctx.restore(); }   // sinergia activa
+  if (game && !game.lobby) for (const Q of players) if (!Q.dead && Q.syn && Q.syn.size) { ctx.save(); ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 5); ctx.fillStyle = '#fde68a'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('⚡', Q.x - cx + Q.r * (Q.c.id === 'kaiju' ? 1.5 : 1) + 6, Q.y - cy - Q.r * (Q.c.id === 'kaiju' ? 1.6 : 1) - 6); ctx.fillText('⚡', Q.x - cx + Q.r * (Q.c.id === 'kaiju' ? 1.5 : 1) + 6, Q.y - cy - Q.r * (Q.c.id === 'kaiju' ? 1.6 : 1) - 6); ctx.restore(); }   // sinergia activa
   drawStones(cx, cy);
   drawTurrets(cx, cy);
   if (me && me.sabotage > 0) {   // apagón del sabotaje: solo ves cerca, con la luz roja de emergencia

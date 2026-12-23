@@ -2355,9 +2355,9 @@ function render() {
     (me.breath||me.overflow>0||me.auraInf>0||me.trueForm>0||game.flash>0||Pulsos.visible(me));
   if(libre){
     ctx.save();ctx.beginPath();ctx.rect(-120,-120,VW+240,VH+240);
-    const d=me.c.id==='kaiju'?me.r*.53:me.r*.16;
-    ctx.moveTo(me.x-cx+Math.cos(me.angle)*d+me.r,me.y-cy+Math.sin(me.angle)*d);
-    ctx.arc(me.x-cx+Math.cos(me.angle)*d,me.y-cy+Math.sin(me.angle)*d,me.r*(me.c.id==='kaiju'?.73:1.04),0,TAU);
+    const kz=me.c.id==='kaiju',kt=kz?.47:Estilo.testa(me.c.skin||me.c.id),d=me.r*(kz?.64:.16+(1-kt)*.94),kr=me.r*(kz?.47:1.04*kt);   // el hueco sigue a la cabeza y mide lo que ella
+    ctx.moveTo(me.x-cx+Math.cos(me.angle)*d+kr,me.y-cy+Math.sin(me.angle)*d);
+    ctx.arc(me.x-cx+Math.cos(me.angle)*d,me.y-cy+Math.sin(me.angle)*d,kr,0,TAU);
     ctx.clip('evenodd')
   }
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti

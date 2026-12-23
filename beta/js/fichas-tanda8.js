@@ -10,6 +10,7 @@
        sin=Math.sin,cos=Math.cos,pi=Math.PI,cache=new Map(),tau=pi*2;
  let g;
  const clamp=x=>Math.min(1,Math.max(0,+x||0));
+ const cab=(id,x,y,k,a,fn,ky)=>at(x,y,k,a,()=>Estilo.cabeza(id,fn,'y'),ky);
  function at(x,y,k,a,fn,ky=k){
   g.save();g.translate(x,y);if(a)g.rotate(a);g.scale(k,ky);fn();g.restore()
  }
@@ -122,7 +123,7 @@
     if(con)portal();puno(pal,!con&&(p.a+p.c>.24))
    })
   });
-  at(0,-3,1,.11*sin(12*p.t)*p.c+.12*p.a,()=>{
+  cab('morty',0,-3,1,.11*sin(12*p.t)*p.c+.12*p.a,()=>{
    dot(0,-3,18.33,'#71391b');T('M-16 -8Q-12 -20 1 -19','#aa6733',1.89);
    pair(()=>{dot(15,4,3.54,pal[0]);T('M16 3L17 4','#b17557',.8)});
    oval(0,2,15.92,16.3,pal[0]);
@@ -209,7 +210,7 @@
  }
  F.mabel=ficha(p=>{
   const piel=['#ffceb2','#cb845d','#fff0d9'];
-  at(0,-7,1+.08*p.u,.09*sin(p.t*3)+.12*p.paso,()=>{
+  cab('mabel',0,-7,1+.08*p.u,.09*sin(p.t*3)+.12*p.paso,()=>{
    P('M-17 16Q-26 10 -23 -2Q-26 -14 -15 -17Q-10 -23 0 -20.6Q10 -23 15 -17Q26 -14 23 -2Q26 10 17 16Z','#74371f');
    T('M-20 9Q-22 0 -19 -8M20 9Q22 0 19 -8','#ad6034',2)
   });
@@ -253,7 +254,7 @@
     }
    })
   });
-  at(0,-2,1,-.15*p.a+.09*p.c,()=>{
+  cab('chicle',0,-2,1,-.15*p.a+.09*p.c,()=>{
    craneo(guante[0],guante[1]||'#e58bbd');
    pair(()=>{dot(6.4,7.6,1.7,K,null);dot(5.9,7,.55,W,null);oval(10,10.6,2.4,1.2,'#ff7fca',null)});
    T('M-3.4 11.4Q0 14.6 3.4 11.4',K,1.3);
@@ -290,7 +291,7 @@
     T('M1 -3L10 -11L6 -18M6 0L20 -8L16 -15','#653749',1.13)
    })
   });
-  at(0,1,1+.08*p.c,.03*sin(5*p.t),()=>{
+  cab('aku',0,1,1+.08*p.c,.03*sin(5*p.t),()=>{
    P('M-3 10Q-5 18 -11 20L-6 20Q-11 28 1 36Q-4 26 5 25L3 29Q11 26 6 14Z',r);
    brillo('M1 17L2 22L-5 27L-2 20Z','#ff692d');
    P('M-11 2L-18 6L-30 6L-13 0ZM11 2L18 6L30 6L13 0Z',negro);
@@ -312,7 +313,7 @@
  // Agallas. La boca se alarga por debajo del hocico al gritar.
  F.agallas=ficha(p=>{
   const pink='#eea4b9',lg='#ffccda',cafe='#aa5a2a',susto=Math.max(p.a,p.ref||p.forma==='grito'?1:0),pelo=p.c>.47;
-  at(0,0,1,.058*susto*sin(27*p.t),()=>{
+  cab('agallas',0,0,1,.058*susto*sin(27*p.t),()=>{
    at(9,-10,1,.37*sin(6*p.t),()=>P('M-5 0L0 -10L-2 -16L4 -15L8 -21L8 -14L13 -12L7 -10L6 -5L2 -6Z',pink));
    oval(0,-6,16.9,17,pink);
    oval(10,-14,4.1,5.3,K,null);dot(-5,-19,2.8,K,null);
@@ -411,7 +412,7 @@
   const gris='#8e99a5',carrera=p.a,salto=sin(pi*carrera),plano=p.ref||p.forma==='plano';
   let jx,jy;
   const entrega=sin(pi*Math.min(1,p.u/.99));
-  at(0,-carrera*4,plano?1.14:1,0,()=>{
+  cab('tomjerry',0,-carrera*4,plano?1.14:1,0,()=>{
    at(0,-6,1,.25*sin(5*p.t)+.18*p.paso,()=>{
     P('M5 0Q15 -32 -11 -31L-30 -27L-34 -32Q-35 -19 -20 -21Q11 -30 -5 0Z',gris);
     P('M-20 -21Q-35 -19 -34 -32L-30 -27L-18 -30L-22 -26L-18 -25Z',W)
@@ -503,7 +504,7 @@
     knuckles(navy,'#121932','#5171a9');raya(0,1,6,'#4779ba',1.31)
    })
   });
-  at(0,-10,.98,.045*p.paso,()=>{
+  cab('optimus',0,-10,.98,.045*p.paso,()=>{
    P('M-12 -8L-6 -14H6L12 -8V6L7 13L0 15L-7 13L-12 6Z',navy);
    P('M-4 -15H4L5 -3L0 1L-5 -3Z','#254683');T('M-2 -13V-3M2 -13V-3',steel,1.23);
    pair(()=>{
@@ -550,7 +551,7 @@
     if(!con&&p.c>.12)at(0,0,1.22,0,()=>palma(...gris));else knuckles(...gris)
    })
   });
-  at(0,-3,1,.1*p.l*p.h,()=>{
+  cab('maul',0,-3,1,.1*p.l*p.h,()=>{
    craneo('#d3232b','#8e1420');
    P('M0 -16.2Q-2 -8 -3.4 -4L0 2L3.4 -4Q2 -8 0 -16.2Z','#17121a',null);
    pair(()=>{
@@ -600,7 +601,7 @@
   // Pajarita con cabeza de murciélago.
   P('M-5 10L-2 13H2L5 10L4 17L0 19L-5 17Z',K);
   pair(()=>line(1,16,3,15,W,.92));
-  at(0,-8,1,.16*sin(2*p.t)+.21*p.a-.21*p.c,()=>{
+  cab('skellington',0,-8,1,.16*sin(2*p.t)+.21*p.a-.21*p.c,()=>{
    P('M-17 1Q-18 -16 -2 -17Q16 -18 17 -2Q19 11 8 15Q-7 21 -15 10Z',hueso);
    brillo('M-14 -5Q-10 -17 4 -14L-5 -11Z',W);sombra('M11 -10Q23 9 2 16L10 10Q16 3 11 -10Z');
    pair(()=>{
@@ -652,7 +653,7 @@
    pinza(x,y,p.u+p.a+z)
   });
   bar(0,-13,0,-2,6,'#805541');acero(0,-3,3.32);
-  at(0,-9+9*p.h,1+.1*p.h,.095*sin(p.t*2)+.18*p.a-.2*p.u,()=>{
+  cab('walle',0,-9+9*p.h,1+.1*p.h,.095*sin(p.t*2)+.18*p.a-.2*p.u,()=>{
    pair(()=>{
     at(1,0,1,.13+.07*sin(p.t*3)-.22*p.h,()=>{
      P('M-1 -7L4 -15L15 -13L20 -6L19 4L13 7L3 6Z','#79533a');raya(11,-10,11,'#bc885f',2.61);
