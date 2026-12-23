@@ -2271,15 +2271,12 @@ function render() {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar || m.glHam || m.glHam2) continue;   // el martillo de la Forjadora lo dibuja 43-forjadora.js
     if (m.coin || m.paintdrop || m.mechcall) {   // marca en el suelo donde caerá algo
-      ctx.globalAlpha = 0.35 + 0.4 * f; ctx.strokeStyle = m.color; ctx.lineWidth = 2.5; efCirc(ctx, x, y, m.r * (1.2 - f * 0.4));
-      ctx.globalAlpha = 0.15; ctx.fillStyle = m.color; ctx.fill(); ctx.globalAlpha = 1; continue;
+      const q = m.r * (0.35 + 0.65 * f); ctx.globalAlpha = 0.45 * f; ctx.drawImage(cdSoft('8,6,14'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r * (1.2 - f * 0.4), m.color, 0.35 + 0.55 * f, game.t); ctx.globalAlpha = 1; continue;
     }
     if (m.meteor) { ctx.save(); efAura(ctx, x, y, m.r, '#ff8a2a', 0.35 + 0.65 * f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.15 + 0.5 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
     if (m.mechbomb) {   // zona de la autodestrucción
-      const blink = Math.floor(m.t * (4 + f * 14)) % 2;
-      ctx.globalAlpha = 0.12 + 0.12 * blink; ctx.fillStyle = '#ef4444'; circle(x, y, m.r); ctx.fill();
-      ctx.globalAlpha = 0.8; ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -game.t * 60; efCirc(ctx, x, y, m.r); ctx.setLineDash([]);
-      ctx.globalAlpha = 1; continue;
+      const late = Math.pow(0.5 + 0.5 * Math.cos(m.t * (6 + f * 16) * 2), 2);   // el latido se acelera hasta estallar
+      ctx.save(); efAura(ctx, x, y, m.r, '#ff4a4a', 0.55 + 0.45 * late, game.t); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.10 + 0.34 * late * (0.4 + 0.6 * f); ctx.drawImage(cdSoft('255,60,50'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue;
     }
     if (m.lock) {   // mira de fijación del cañón de hombro
       const tx = (m.target && !m.target.dead ? m.target.x : m.x) - cx, ty = (m.target && !m.target.dead ? m.target.y : m.y) - cy;
@@ -2289,13 +2286,10 @@ function render() {
     }
     if (m.sphere || m.hammer) {   // esfera de energía o martillo cayendo
       const h = (1 - f) * 360;
-      ctx.globalAlpha = 0.25; ctx.fillStyle = m.color; circle(x, y, m.r * (0.3 + f * 0.7)); ctx.fill(); ctx.globalAlpha = 1;
-      if (m.sphere) {
-        const r = 30 + f * 70;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.5; ctx.fillStyle = '#38bdf8'; circle(x, y - h, r * 1.4); ctx.fill();
-        ctx.globalAlpha = 0.9; ctx.fillStyle = '#bae6fd'; circle(x, y - h, r); ctx.fill();
-        ctx.restore();
+      { const q = m.r * (0.3 + f * 0.7); ctx.globalAlpha = 0.2 + 0.4 * f; ctx.drawImage(cdSoft('6,10,24'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r, m.color, 0.35 + 0.6 * f, game.t); ctx.globalAlpha = 1; }
+      if (m.sphere) {   // la esfera baja hacia el suelo dejando una estela
+        const r = 30 + f * 70; ctx.save(); ctx.globalAlpha = 0.5; ctx.drawImage(cdSoft('90,190,255'), x - r * 0.9, y - h - r * 3.4, r * 1.8, r * 4); ctx.restore();
+        if (!efBola(ctx, x, y - h, r * 1.15, '#4cc3ff', 1, m.t * 2, 1)) { ctx.fillStyle = '#bae6fd'; circle(x, y - h, r); ctx.fill(); }
       } else {
         ctx.save(); ctx.translate(x, y - h); ctx.globalAlpha = 0.9;
         ctx.fillStyle = '#4ade80'; ctx.fillRect(-60, -38, 120, 60); ctx.fillRect(-10, -150, 20, 120);
@@ -2311,9 +2305,8 @@ function render() {
       ctx.restore(); continue;
     }
     if (m.rift) { jnDrawRift(m, x, y, f); continue; }   // grieta de Fortnite (85-jonesy.js)
-    ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(m.t * 12)); ctx.strokeStyle = m.color; ctx.lineWidth = 3;
-    efCirc(ctx, x, y, m.r * (1 - f * 0.3));
-    ctx.globalAlpha = 0.12; ctx.fillStyle = m.color; ctx.fill();
+    if (m.r < 24) { const c = cdSoft(efRGB(m.color)), q = m.r * 2; ctx.globalAlpha = 0.7 * (1 - f * 0.4); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(c, x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'source-over'; }
+    else { const q = m.r * (0.3 + 0.7 * f); ctx.globalAlpha = 0.4 * f; ctx.drawImage(cdSoft('10,6,8'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r, m.color, 0.6 + 0.4 * Math.abs(Math.sin(m.t * 12)), game.t); }
     ctx.globalAlpha = 1;
   }
   for (const it of items) drawItem(it, cx, cy);
