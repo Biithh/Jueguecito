@@ -196,8 +196,7 @@ function bkAir(Q, cx, cy) {
 function bkGround(Q, cx, cy) {   // marca del objetivo de la ulti
   if (!(Q.bkUlt > 0) || BK_ULT - Q.bkUlt > 0.78) return;
   const g = ctx, x = Q.bkTX - cx, y = Q.bkTY - cy, p = (BK_ULT - Q.bkUlt) / 0.78;
-  g.save(); g.globalAlpha = 0.7; g.strokeStyle = `rgb(${BK_O})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.lineDashOffset = -game.t * 60;
-  efCirc(g, x, y, 230 * (1.1 - p * 0.3)); g.setLineDash([]);
+  g.save(); g.globalAlpha = 0.7; g.strokeStyle = `rgb(${BK_O})`; g.lineWidth = 3; efAlcance(g, x, y, 230 * (1.1 - p * 0.3), 1.6);
   g.globalAlpha = 0.12 * p; g.fillStyle = `rgb(${BK_O})`; g.beginPath(); g.arc(x, y, 230 * (1.1 - p * 0.3), 0, TAU); g.fill();
   g.globalAlpha = 0.85; g.lineWidth = 2.5; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + game.t * 2; g.beginPath(); g.moveTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); }
   g.restore();

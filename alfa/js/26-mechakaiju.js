@@ -118,7 +118,7 @@ function mkChargeFx(Q, cx, cy) {
   const list = enemies.filter(e => !e.dead).map(e => [e, (e.x - Q.x) ** 2 + (e.y - Q.y) ** 2]).sort((p, q) => p[1] - q[1]).slice(0, 10);
   list.forEach(([e], i) => {
     const p = clamp(prog * 2.4 - i * 0.06, 0, 1); if (p <= 0) return; const ex = e.x - cx, ey = e.y - cy, s = e.r + 9 + (1 - rkOut(p)) * 30, rot = (1 - p) * 1.5;
-    g.globalAlpha = 0.35 * p; g.strokeStyle = `rgb(${MK_RED})`; g.lineWidth = 1; g.setLineDash([6, 5]); g.lineDashOffset = -game.t * 60; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]);
+    g.globalAlpha = 0.35 * p; g.strokeStyle = `rgb(${MK_RED})`; g.lineWidth = 1; efHilo(g, x, y, ex, ey, 2);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * p; g.drawImage(rkGlowSpr(MK_RED), ex - s, ey - s, s * 2, s * 2); g.globalCompositeOperation = 'source-over';
     g.save(); g.translate(ex, ey); g.rotate(rot); g.strokeStyle = p >= 1 ? '#fef2f2' : `rgb(${MK_RED})`; g.lineWidth = 2.6; g.globalAlpha = 1;
     for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(s, s - 9); g.lineTo(s, s); g.lineTo(s - 9, s); g.stroke(); }

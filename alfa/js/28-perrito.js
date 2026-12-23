@@ -95,7 +95,7 @@ function drawJakeAir(cx, cy) {
       const f = o.t / o.life, r = o.r * (0.7 + 0.7 * rkOut(f)); g.globalAlpha = 0.8 * (1 - f) * Math.min(1, o.t / 0.06);
       g.drawImage(rkSpr('jkcloud', 96, (q, S) => { const gr = q.createRadialGradient(S * 0.42, S * 0.4, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,251,235,.95)'); gr.addColorStop(0.55, 'rgba(254,243,199,.7)'); gr.addColorStop(0.85, 'rgba(253,230,138,.25)'); gr.addColorStop(1, 'rgba(253,230,138,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), o.x - cx - r, o.y - cy - r, r * 2, r * 2);
     } else if (o.k === 'jksnap' && o.ox) {   // tirón: líneas de goma desde el mob hasta Jake
-      const f = o.t / o.life, Q = o.ox; g.globalAlpha = 1 - f; g.strokeStyle = JK_Y; g.lineWidth = 4 * (1 - f); g.setLineDash([10, 8]); g.beginPath(); g.moveTo(o.x - cx, o.y - cy); g.lineTo(Q.x - cx, Q.y - cy); g.stroke(); g.setLineDash([]);
+      const f = o.t / o.life, Q = o.ox; g.globalAlpha = 1 - f; g.strokeStyle = JK_Y; g.lineWidth = 4 * (1 - f); efHilo(g, o.x - cx, o.y - cy, Q.x - cx, Q.y - cy, 5);
     }
   }
   g.globalAlpha = 1;

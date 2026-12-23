@@ -164,8 +164,7 @@ function dvAir(o, f, x, y, g) {
     } else if (o.k === 'dvwarn') {   // el MEKA a punto de estallar: anillo rojo que se cierra y conejito que late
       const R = o.R * (1 - f) + 30 * f, beat = 0.5 + 0.5 * Math.sin(o.t * (10 + f * 30));
       g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.35 + 0.35 * beat; g.strokeStyle = '#f43f5e'; g.lineWidth = 3; g.setLineDash([14, 10]); g.lineDashOffset = -o.t * 80;
-      efCirc(g, x, y, R); g.setLineDash([]);
+      g.globalAlpha = 0.35 + 0.35 * beat; g.strokeStyle = '#f43f5e'; g.lineWidth = 3; efAlcance(g, x, y, R, 1.4);
       g.globalAlpha = 0.12 + 0.18 * beat; g.drawImage(rkGlowSpr(DV_P), x - o.R * 0.5, y - o.R * 0.5, o.R, o.R);
       g.globalAlpha = 0.6 + 0.4 * beat; dvBunnyG(g, x, y - 40, 2 + beat * 0.6);
     }

@@ -175,7 +175,7 @@ aiReg('cp', {
       const tx = o.tx - o.x + x, ty = o.ty - o.y + y, a = Math.atan2(ty - y, tx - x), on = f >= 0.47, q = on ? (f - 0.47) / 0.53 : 0;
       g.save(); g.lineCap = 'round';
       if (!on) {
-        const p = Math.min(1, f / 0.3); g.globalAlpha = 0.6; g.strokeStyle = '#94a3b8'; g.lineWidth = 3; g.setLineDash([8, 8]); g.lineDashOffset = -game.t * 40; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (tx - x) * p, y + (ty - y) * p); g.stroke(); g.setLineDash([]);
+        const p = Math.min(1, f / 0.3); g.globalAlpha = 0.6; g.strokeStyle = '#94a3b8'; g.lineWidth = 3; efHilo(g, x, y, x + (tx - x) * p, y + (ty - y) * p, 4);
         g.translate(x, y); g.rotate(a); if (Math.abs(a) > Math.PI / 2) { g.scale(-1, -1); g.translate(-Math.hypot(tx - x, ty - y), 0); }
         g.font = 'italic 600 11px Consolas, monospace'; g.textAlign = 'left'; g.fillStyle = 'rgba(148,163,184,.85)'; g.fillText(o.s.slice(0, Math.ceil(p * o.s.length)), 40, -10);
       } else {

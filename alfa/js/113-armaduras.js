@@ -168,7 +168,7 @@ aiReg('ws', {
     else if (k === 'wspod') {   // cápsula de Verónica que cae del cielo envuelta en llamas
       const t = f * o.life, p = Math.min(1, t / o.t0), sz = o.big ? 34 : 12, h = (1 - p) * (o.big ? 320 : 180), al = t > o.t0 ? 1 - (t - o.t0) / (o.life - o.t0) : 1;
       g.save(); g.globalAlpha = 0.4 * p * al; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, sz * (0.5 + p * 0.7), 0, TAU); g.fill();
-      if (o.big) { g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${WS_HEX})`; g.lineWidth = 2; g.setLineDash([8, 6]); g.lineDashOffset = -game.t * 40; efCirc(g, x, y, 180); g.setLineDash([]); }
+      if (o.big) { g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${WS_HEX})`; g.lineWidth = 2; efAlcance(g, x, y, 180); }
       if (t < o.t0) {
         const py = y - h, s = 1 + (1 - p) * 0.6; g.globalAlpha = 1;
         g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(WS_FIRE), x - sz * 1.6 * s, py - sz * 1.2 * s - sz * 0.8, sz * 3.2 * s, sz * 3.2 * s); g.globalCompositeOperation = 'source-over';   // reentrada en llamas

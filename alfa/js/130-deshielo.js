@@ -939,7 +939,7 @@ function dhFloor(cx, cy) {
   c.restore();
   // avisos de las púas del Rey Hielo
   const Bo_ = DHV.boss; for (const k of DHX.spk) { const x = k.x - cx, y = k.y - cy, f = Math.min(1, k.t / k.T);
-    if (!k.done) { c.save(); c.globalAlpha = 0.3 + 0.4 * f; c.strokeStyle = DHV.boss.kf; c.lineWidth = 2.5; c.setLineDash([8, 6]); c.lineDashOffset = -t * 40; efCirc(c, x, y, k.r); c.setLineDash([]); c.globalAlpha = 0.16 + 0.2 * f; c.fillStyle = DHV.boss.kf; c.beginPath(); c.arc(x, y, k.r * f, 0, TAU); c.fill(); c.restore(); }
+    if (!k.done) { c.save(); c.globalAlpha = 0.3 + 0.4 * f; c.strokeStyle = DHV.boss.kf; c.lineWidth = 2.5; efAlcance(c, x, y, k.r); c.globalAlpha = 0.16 + 0.2 * f; c.fillStyle = DHV.boss.kf; c.beginPath(); c.arc(x, y, k.r * f, 0, TAU); c.fill(); c.restore(); }
     else { const g = Math.min(1, (k.t - k.T) / 0.1), out = Math.max(0, (k.t - k.T - 0.45) / 0.25); c.save(); c.globalAlpha = 1 - out;
       const H = Bo_.shot === 'shard' && artGet('fx-hielo'); if (H) { const n = (H.naturalWidth || H.width) / 520; for (let q = 0; q < 8; q++) { const a = q * TAU / 8 + srnd(q, k.x) * 0.5, L = k.r * (0.8 + srnd(q, k.y) * 0.5) * g; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(H, (q & 1) * 260 * n, (q >> 1 & 1) * 160 * n, 260 * n, 160 * n, -L * 0.1, -L * 0.36, L * 1.15, L * 0.72); c.restore(); } c.restore(); continue; }
       for (let q = 0; q < 9; q++) { const a = q * TAU / 9 + srnd(q, k.x) * 0.5, d = q ? k.r * (0.35 + srnd(q, k.y) * 0.45) : 0, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, hh = (14 + srnd(q, 3) * 10) * g;

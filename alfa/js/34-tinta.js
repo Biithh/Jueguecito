@@ -67,7 +67,7 @@ function tnParryFx(Q, cx, cy) {
   if (st.parry !== Q.tnParry) { st.parry = Q.tnParry; rkGlow(Q.x, Q.y, 90, 0.25, TN_PINK); rkGlow(Q.x, Q.y, 40, 0.12, '255,255,255'); rkRing(Q.x, Q.y, 10, 90, 0.35, 8, TN_PINK, 0); for (let i = 0; i < 8; i++) rfx({ k: 'avstar', x: Q.x, y: Q.y, z: 10, vz: rand(140, 220), g: 500, vx: Math.cos(i / 8 * TAU) * 150, vy: Math.sin(i / 8 * TAU) * 150, drag: 0.4, life: 0.8, rot: 0, vr: 6, s: 6 }); game.shake = Math.max(game.shake, 4); }
   const g = ctx, x = Q.x - cx, y = Q.y - cy, k = 1 - dt;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr(TN_PINK), x - 34, y - 34, 68, 68); g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = k; g.strokeStyle = `rgb(${TN_PINK})`; g.lineWidth = 3; g.setLineDash([6, 6]); g.lineDashOffset = -game.t * 40; efCirc(g, x, y, Q.r + 10); g.setLineDash([]); g.globalAlpha = 1;
+  g.globalAlpha = k; g.strokeStyle = `rgb(${TN_PINK})`; g.lineWidth = 3; efAlcance(g, x, y, Q.r + 10); g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- 4) «SUPER ARTS» (ulti): película antigua + cada variante

@@ -236,7 +236,7 @@ function aaGround(Q, cx, cy) {
     const u = (t * 0.6 + i * 0.1) % 1, rr = R * (0.35 + 0.85 * u), a0 = i * 0.63 - t * 2.5 + u * 1.5;
     g.globalAlpha = 0.28 * k * Math.sin(Math.PI * u); g.strokeStyle = '#d6c7a1'; g.lineWidth = 5 * (1 - u) + 1.5; g.beginPath(); g.arc(x, y, rr, a0, a0 + 0.6); g.stroke();
   }
-  g.globalAlpha = 0.5 * k; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.setLineDash([6, 10]); g.lineDashOffset = t * 60; efCirc(g, x, y, R); g.setLineDash([]);   // hasta dónde llega
+  g.globalAlpha = 0.5 * k; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; efAlcance(g, x, y, R, -0.5);   // hasta dónde llega
   g.restore();
 }
 function aaAvStart(Q) {

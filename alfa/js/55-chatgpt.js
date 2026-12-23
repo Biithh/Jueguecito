@@ -59,7 +59,7 @@ function gtVoiceFx(Q, cx, cy) {
   // barras del ecualizador alrededor (la voz)
   const N = 40; g.lineCap = 'round';
   for (let i = 0; i < N; i++) { const a = i / N * TAU, h = (6 + 18 * Math.abs(Math.sin(t * 7 + i * 1.7) * Math.sin(t * 3.1 + i * 0.6)) + kick * 16) * k, r0 = Q.r + 22; g.strokeStyle = i % 2 ? `rgba(${GT_W},${0.75 * k})` : `rgba(${GT_B},${0.8 * k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * (r0 + h), y + Math.sin(a) * (r0 + h)); g.stroke(); }
-  g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 2; g.setLineDash([6, 10]); g.lineDashOffset = -t * 40; efCirc(g, x, y, R); g.setLineDash([]); g.globalAlpha = 1;   // alcance
+  g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 2; efAlcance(g, x, y, R); g.globalAlpha = 1;   // alcance
 }
 function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que giran por dentro y respiran
   if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);

@@ -135,8 +135,7 @@ function drawAoGround(cx, cy) {
   for (const Q of players) {
     if (Q.dead || !Q.c || Q.c.id !== 'hermano' || !Q.bestFriend) continue;
     const x = Q.x - cx, y = Q.y - cy, t = game.t;   // círculo dorado bajo los pies durante la ulti
-    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${AO_GOLD},.35)`; g.lineWidth = 2; g.setLineDash([6, 8]); g.lineDashOffset = -t * 30;
-    efCirc(g, x, y, Q.r + 20); g.setLineDash([]); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${AO_GOLD},.35)`; g.lineWidth = 2; efAlcance(g, x, y, Q.r + 20, 1); g.restore();
   }
 }
 function drawAoAir(cx, cy) {

@@ -79,7 +79,7 @@ function drawDavidAir(cx, cy) {
       const e = o.e, Q = o.o; if (!e) continue; const ex = e.x - cx, ey = e.y - cy, R = e.r + 8 + (1 - Math.min(1, f * 5)) * 14, al = f > 0.75 ? (1 - f) / 0.25 : 1;
       g.save(); g.globalAlpha = al; g.strokeStyle = `rgb(${CY_G})`; g.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.beginPath(); g.moveTo(ex + sx * R, ey + sy * R * 0.5); g.lineTo(ex + sx * R, ey + sy * R); g.lineTo(ex + sx * R * 0.5, ey + sy * R); g.stroke(); }
-      if (Q && f < 0.5) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.7; g.setLineDash([4, 5]); g.lineDashOffset = -game.t * 120; g.beginPath(); g.moveTo(Q.x - cx, Q.y - cy); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]); g.globalCompositeOperation = 'source-over'; }
+      if (Q && f < 0.5) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.7; efHilo(g, Q.x - cx, Q.y - cy, ex, ey, 3); g.globalCompositeOperation = 'source-over'; }
       if (f > 0.15) { const gl = Math.floor(game.t * 30) % 5 === 0 ? 3 : 0; g.font = '700 10px Consolas, monospace'; g.textAlign = 'center'; g.fillStyle = 'rgba(2,6,23,.85)'; g.fillRect(ex - 32, ey - R - 18, 64, 13); g.fillStyle = `rgb(${CY_G})`; g.fillText('HACKEADO', ex + gl, ey - R - 8); }
       g.restore();
     }

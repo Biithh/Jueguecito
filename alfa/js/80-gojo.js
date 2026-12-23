@@ -99,7 +99,7 @@ function gjVoid(z, x, y) {
   g.save(); g.globalCompositeOperation = 'lighter';   // borde: luz que lo encierra todo
   g.globalAlpha = op * 0.55; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 14; efCirc(g, x, y, R - 4);
   g.globalAlpha = op; g.strokeStyle = '#eff6ff'; g.lineWidth = 2.5; g.stroke();
-  g.globalAlpha = op * 0.6; g.lineWidth = 1.5; g.setLineDash([3, 14]); g.lineDashOffset = -t * 60; efCirc(g, x, y, R + 6); g.setLineDash([]);
+  g.globalAlpha = op * 0.6; g.lineWidth = 1.5; efAlcance(g, x, y, R + 6);
   g.restore();
   if (!z._gjT) { z._gjT = 1; rfx({ k: 'gjkanji', x: z.x, y: z.y, life: 2.2 }); }
   if (z.sealed && !z._gjS) { z._gjS = 1; rkGlow(z.x, z.y, z.R * 0.6, 0.35, GJ_W); }   // al cerrarse: destello blanco

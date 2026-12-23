@@ -81,7 +81,7 @@ function drawJdShroom(z, cx, cy) {   // seta venenosa: sombrero morado con motas
   if (!z._jd) { z._jd = 1; rkRing(z.x, z.y, 10, R, 0.5, 4, '192,132,252', 0); rkGlow(z.x, z.y, 80, 0.3, '168,85,247'); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; rfx({ k: 'jdspore', x: z.x, y: z.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, drag: 0.05, life: 0.9 }); } for (let i = 0; i < 4; i++) rkChunk(z.x, z.y, Math.random() * TAU, 90, '#78350f'); }
   g.save(); g.globalAlpha = 0.32 * k; efVol(g, '#4a4352', x - R, y - R, R * 2, R * 2);
   for (let i = 0; i < 9; i++) { const a = i * 2.4 + t * 0.4, u = (t * 0.35 + i * 0.11) % 1, d = R * (0.2 + 0.8 * u); const rr = 20 + u * 30; g.globalAlpha = 0.85 * k * Math.sin(u * Math.PI); g.drawImage(rkGlowSpr('147,51,234'), x + Math.cos(a) * d - rr, y + Math.sin(a) * d - rr, rr * 2, rr * 2); }   // nube que se extiende hasta el borde
-  g.globalAlpha = 0.5 * k; g.strokeStyle = '#c084fc'; g.setLineDash([6, 8]); g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, t * 0.3, t * 0.3 + TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.5 * k; g.strokeStyle = '#c084fc'; g.lineWidth = 2; efAlcance(g, x, y, R);
   g.globalAlpha = k; const s = 26 * inn * (1 + 0.04 * Math.sin(t * 5));
   g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + 4, y + 5, s, s * 0.8, 0, 0, TAU); g.fill();
   const gr = g.createRadialGradient(x - s * 0.35, y - s * 0.4, 1, x, y, s); gr.addColorStop(0, '#e9d5ff'); gr.addColorStop(0.45, '#9333ea'); gr.addColorStop(1, '#4c1d95'); g.fillStyle = gr; g.strokeStyle = '#2e1065'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); g.stroke();
@@ -129,7 +129,7 @@ function drawJardineroAir(cx, cy) {
     else if (o.k === 'jdthud') { g.save(); g.globalAlpha = 1 - f; g.font = '900 12px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#3b0764'; g.strokeText('¡PUM!', x, y - f * 10); g.fillStyle = '#f3e8ff'; g.fillText('¡PUM!', x, y - f * 10); g.restore(); }
     else if (o.k === 'jdwhistle') {   // aro punteado del silbato que se abre hasta donde llegan los brotes
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = o.R * rkOut(f);
-      g.save(); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fde047'; g.lineWidth = 3; g.setLineDash([3, 9]); g.lineCap = 'round'; g.beginPath(); g.arc(qx, qy, R, game.t * 2, game.t * 2 + TAU); g.stroke(); g.setLineDash([]);
+      g.save(); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fde047'; g.lineWidth = 3; g.lineCap = 'round'; efAlcance(g, qx, qy, R);
       g.globalAlpha = 0.25 * (1 - f); g.fillStyle = '#fde047'; g.beginPath(); g.arc(qx, qy, R, 0, TAU); g.fill(); g.restore();
     }
     else if (o.k === 'jddirt') { g.globalAlpha = 0.7 * (1 - f); g.fillStyle = '#78350f'; g.beginPath(); g.ellipse(x, y + 2, 7 + f * 8, 3 + f * 3, 0, 0, TAU); g.fill(); }

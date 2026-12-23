@@ -89,7 +89,7 @@ function diTimeTop(cx, cy) {   // se llama después del filtro gris: Dio, El Mun
 function drawRoadRoller(z, cx, cy) {   // cae del cielo (sombra que crece) y aplasta; se queda un momento clavada y se va
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, fall = Math.min(1, t / 0.5), land = t - 0.5, W = 150, H = 90, sc = 1 + (1 - fall) * 1.4, al = z.life - t < 0.4 ? (z.life - t) / 0.4 : 1;
   g.globalAlpha = 0.25 + 0.4 * fall; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 8, W * 0.55 * (0.4 + 0.6 * fall), H * 0.5 * (0.4 + 0.6 * fall), 0, 0, TAU); g.fill();
-  if (fall < 1) { g.globalAlpha = 0.6 * fall; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 3; g.setLineDash([12, 8]); efCirc(g, x, y, z.r); g.setLineDash([]); }   // dónde va a caer (alcance real)
+  if (fall < 1) { g.globalAlpha = 0.6 * fall; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 3; efAlcance(g, x, y, z.r); }   // dónde va a caer (alcance real)
   const yy = y - (1 - fall) * 260;
   g.save(); g.translate(x, yy); g.scale(sc, sc); g.globalAlpha = al;
   hrect(-W / 2, -H / 2, W * 0.62, H, '#facc15', '#713f12', 3, 6);   // carrocería

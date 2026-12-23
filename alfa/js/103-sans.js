@@ -125,8 +125,7 @@ function snBeamDraw(z, x, y) {
   const g = ctx, ft = z.t - z.charge, small = z.type === 'snblast', [mx, my] = snMouth(z), sx = mx - z.x + x, sy = my - z.y + y;
   g.save(); g.translate(sx, sy); g.rotate(z.ang);
   if (ft < 0) {   // aviso: línea fina por donde va a pasar el rayo
-    const p = z.t / z.charge; g.globalAlpha = 0.18 + 0.25 * p; g.strokeStyle = `rgb(${SN_W})`; g.lineWidth = 1 + p * 1.5; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 80;
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(small ? 800 : 1000, 0); g.stroke(); g.restore(); return;
+    const p = z.t / z.charge; g.restore(); efCarril(g, sx, sy, z.ang, small ? 800 : 1000, small ? 16 : 34, p, '120,214,255', 0.75); return;
   }
   const W0 = small ? 32 : 64, grow = Math.min(1, ft * 10), shrink = Math.max(0, Math.min(1, (z.life - z.t) / 0.3));
   const w = W0 * grow * (0.35 + 0.65 * shrink) * (1 + 0.09 * Math.sin(game.t * 47 + z.x)), len = small ? Math.min(800, ft * 1600) : 1000, al = Math.min(1, shrink * 1.5);

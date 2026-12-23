@@ -71,7 +71,7 @@ function hkLand(Q) {
 function hkJumpDraw(Q, x, y, c, a) {   // en el aire: sube alto, crece, su sombra se queda en el suelo; anticipación de la caída
   const f = 1 - Q.jump.t / Q.jump.total, h = Math.sin(f * Math.PI) * 170, sc = 1 + h / 230, g = ctx;
   g.save(); g.globalAlpha = 0.25 + 0.3 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 6, 22 + f * 12 - h * 0.04, 11 + f * 6 - h * 0.02, 0, 0, TAU); g.fill();
-  if (f > 0.55) { g.globalAlpha = (f - 0.55) * 1.6; g.strokeStyle = `rgba(${HK_G},.9)`; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.arc(x, y, 215 * (1.2 - f * 0.2), game.t * 3, game.t * 3 + TAU); g.stroke(); g.setLineDash([]); }   // aviso: dónde va a caer
+  if (f > 0.55) { g.globalAlpha = (f - 0.55) * 1.6; g.strokeStyle = `rgba(${HK_G},.9)`; g.lineWidth = 2;  efAlcance(g, x, y, 215 * (1.2 - f * 0.2)); }   // aviso: dónde va a caer
   g.restore();
   if (f < 0.5) for (let k = 0; k < 3; k++) { const ox = rand(-14, 14); g.globalAlpha = 0.35; g.strokeStyle = '#e5e7eb'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + ox, y - h + 20); g.lineTo(x + ox, y - h + 40 + rand(0, 20)); g.stroke(); g.globalAlpha = 1; }   // líneas de velocidad al subir
   drawAvatar(c, x, y - h, a, { pl: Q, t: game.t, recoil: Q.recoil, scale: sc * (1 + (Q.ira || 0) / 500), noShadow: true, swing: Q.swing });

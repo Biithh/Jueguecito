@@ -28,7 +28,7 @@ function drawSpinjitzu(Q, c, x, y) {
   const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 46 * (0.6 + 0.4 * k);
   // sombra, alcance real (110) y surco que gira en el suelo
   g.globalAlpha = 0.3 * K; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + 8, R * 0.95, R * 0.75, 0, 0, TAU); g.fill();
-  g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; g.setLineDash([16, 10]); g.lineDashOffset = -t * 160; efCirc(g, x, y, 110); g.setLineDash([]);
+  g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; efAlcance(g, x, y, 110);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * K; g.drawImage(rkGlowSpr(E.a), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
   // bandas del tornado: de fuera a dentro, cada una más rápida y más clara, un poco más arriba (efecto de cono)
   const hx = q => '#' + q.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), low = OPT.fx === 'bajo', H1 = efHoja('fx-humo', hx(E.a), 512, 256), H2 = efHoja('fx-humo', hx(E.b), 512, 256);

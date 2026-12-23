@@ -141,7 +141,7 @@ function gqEarthGround(Q, cx, cy) {
       for (let i = 0; i < 3; i++) kjDust(fx + rand(-8, 8), fy + rand(-8, 8), 26, 0.8); kfx({ k: 'gqcrack', x: fx, y: fy, life: 1.6, r: 20, seed: Math.random() * 100, earth: 1 });
       if (Q === me) game.shake = Math.max(game.shake, 2.5);
     } }
-  if (Q.gqHeat > 0) { const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.gqHeat); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k * (0.8 + 0.2 * Math.sin(game.t * 8)); g.drawImage(rkGlowSpr(GQ_HOT), x - 130, y - 130, 260, 260); g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${GQ_HOT})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 30; efCirc(g, x, y, 120); g.restore(); }
+  if (Q.gqHeat > 0) { const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.gqHeat); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k * (0.8 + 0.2 * Math.sin(game.t * 8)); g.drawImage(rkGlowSpr(GQ_HOT), x - 130, y - 130, 260, 260); g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${GQ_HOT})`; g.lineWidth = 2; efAlcance(g, x, y, 120); g.restore(); }
 }
 function gqEarthAir(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;

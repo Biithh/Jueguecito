@@ -246,7 +246,7 @@ function bbAirDraw(Q, cx, cy) {
     g.save(); g.globalCompositeOperation = 'lighter'; const a = Q.angle; for (const s of [-1, 1]) { const fx = x - Math.cos(a) * 18 - Math.sin(a) * s * 7, fy = y - Math.sin(a) * 18 + Math.cos(a) * s * 7, L = 14 + 6 * Math.sin(game.t * 40 + s); g.drawImage(rkGlowSpr(BB_R), fx - Math.cos(a) * L - 8, fy - Math.sin(a) * L - 8, 16, 16); } g.restore();
   }
   if (Q.bbCloak > 0) {   // contorno rojo que parpadea al camuflarse
-    g.save(); g.globalAlpha = 0.35 + 0.25 * Math.sin(game.t * 18); g.strokeStyle = `rgb(${BB_RL})`; g.lineWidth = 1.5; g.setLineDash([4, 3]); efCirc(g, x, y, 22); g.setLineDash([]); g.restore();
+    g.save(); g.globalAlpha = 0.35 + 0.25 * Math.sin(game.t * 18); g.strokeStyle = `rgb(${BB_RL})`; g.lineWidth = 1.5; efAlcance(g, x, y, 22); g.restore();
   }
 }
 aiReg('bb', {
