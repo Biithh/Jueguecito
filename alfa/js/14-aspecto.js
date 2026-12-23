@@ -2882,6 +2882,31 @@ function hudTecla(x, y, s, tx, on) {   // tecla de teclado con relieve
   ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#1b2230'; ctx.fillText(tx, x + s / 2, y + s / 2 + 3);
 }
 
+const HUD_CARA = new Map();
+function hudCara(c, N = 132) {   // el personaje en partida, visto desde arriba, recortado en redondo; se repinta cada dos segundos por si aún cargaba su dibujo o cambia de ropa
+  let o = HUD_CARA.get(c), now = performance.now(); if (o && now - o.t < 2000) return o.c; if (HUD_CARA.size > 12) HUD_CARA.clear(); if (!o) HUD_CARA.set(c, o = { c: document.createElement('canvas') }); o.t = now; o.c.width = o.c.height = N; const g = o.c.getContext('2d'), R = N / 2, G = g.createRadialGradient(R, R * 0.8, 4, R, R, R); G.addColorStop(0, shade(c.color, -0.1)); G.addColorStop(0.7, shade(c.color, -0.62)); G.addColorStop(1, '#070a12'); g.beginPath(); g.arc(R, R, R, 0, TAU); g.clip(); g.fillStyle = G; g.fillRect(0, 0, N, N);
+  g.drawImage(cdSoft('0,0,8'), R - 44, R - 26, 88, 84); withCtx(g, () => { ctx.save(); try { drawAvatar(c, R, R + 3, 0.6, { t: 1.3, scale: 2.75 }); } catch (e) { } ctx.restore(); }); return o.c;
+}
+function hudAro(x, y, r) {   // marco de metal de los medallones
+  const G = ctx.createLinearGradient(x - r, y - r, x + r * 0.5, y + r); G.addColorStop(0, '#f4f7ff'); G.addColorStop(0.35, '#8b95a8'); G.addColorStop(0.55, '#4b5366'); G.addColorStop(0.8, '#a9b3c6'); G.addColorStop(1, '#2a3040'); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(4,5,12,.85)'; circle(x, y, r); ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = G; circle(x, y, r + 0.6); ctx.stroke();
+}
+function hudMedalla(x, y, r, c, xp, nivel) {   // retrato con la experiencia alrededor y el nivel en una placa
+  ctx.drawImage(cdSoft('0,0,0'), x - r * 1.3, y - r * 1.2, r * 2.6, r * 2.7); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(hudCara(c), x - r + 3, y - r + 3, r * 2 - 6, r * 2 - 6); hudAro(x, y, r - 1);
+  ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,14,26,.9)'; circle(x, y, r - 5); ctx.stroke(); ctx.strokeStyle = '#4cc9ff'; ctx.beginPath(); ctx.arc(x, y, r - 5, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(xp, 0.001, 1)); ctx.stroke(); ctx.lineCap = 'butt';
+  const t = String(nivel), w = 16 + t.length * 7, py = y + r - 7; ctx.fillStyle = 'rgba(0,0,0,.6)'; rrect(x - w / 2 - 1, py - 8, w + 2, 18, 8); ctx.fill(); ctx.fillStyle = '#f6b62a'; rrect(x - w / 2, py - 8, w, 16, 7); ctx.fill(); ctx.fillStyle = hudVert(py - 8, 16, 'b'); ctx.fill(); ctx.strokeStyle = '#fff0b8'; ctx.lineWidth = 1; rrect(x - w / 2 + 0.5, py - 7.5, w - 1, 15, 6.5); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.font = '900 12px Segoe UI, sans-serif'; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(70,34,0,.9)'; ctx.strokeText(t, x, py + 4.5); ctx.fillStyle = '#fff'; ctx.fillText(t, x, py + 4.5); ctx.textAlign = 'left';
+}
+function hudCartel(tx, sub) {   // cartel de oleada, jefe o aviso: entra de golpe sobre una cinta de sombra con filos y rombos de su color
+  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), y = VH * 0.3 - 12, L = efLetra(tx, col, jefe), z = Math.min((MOBILE ? 34 : 46) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = sub ? 96 : 72, cy = y + (sub ? 13 : 0), x = VW / 2;
+  ctx.save(); ctx.globalAlpha = al; const G = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0), b = efRGB(col); G.addColorStop(0, 'rgba(6,8,18,0)'); G.addColorStop(0.22, 'rgba(6,8,18,.66)'); G.addColorStop(0.78, 'rgba(6,8,18,.66)'); G.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = G; ctx.fillRect(x - W / 2, cy - H / 2, W, H);
+  const F = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0); F.addColorStop(0, `rgba(${b},0)`); F.addColorStop(0.3, `rgba(${b},.95)`); F.addColorStop(0.7, `rgba(${b},.95)`); F.addColorStop(1, `rgba(${b},0)`); ctx.fillStyle = F; for (const s of [-1, 1]) { ctx.fillRect(x - W / 2, cy + s * H / 2 - 1, W, 2); ctx.save(); ctx.translate(x, cy + s * H / 2); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#0a0c16'; ctx.fillRect(-6.5, -6.5, 13, 13); ctx.fillStyle = col; ctx.fillRect(-4.2, -4.2, 8.4, 8.4); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-4.2, -4.2, 4.2, 4.2); ctx.restore(); ctx.fillStyle = F; }
+  if (el < 0.9) { ctx.globalCompositeOperation = 'lighter'; const q = el / 0.9, u = x - W / 2 + W * (0.1 + 0.8 * q); ctx.globalAlpha = al * Math.sin(Math.PI * q); for (const s of [-1, 1]) ctx.drawImage(cdSoft(b), u - 90, cy + s * H / 2 - 7, 180, 14); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; }
+  ctx.save(); ctx.translate(x, y); const e = z * (k < 1 ? 1.7 - 0.7 * rkBack(k) : 1); ctx.globalAlpha = al * Math.min(1, k * 2); ctx.scale(e, e); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(L.c, -L.c.width / 2, -L.c.height / 2 - 1); ctx.restore();
+  if (sub) { ctx.globalAlpha = al * clamp((el - 0.15) / 0.25, 0, 1); ctx.textAlign = 'center'; ctx.font = '600 16px Segoe UI, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,5,12,.8)'; ctx.strokeText(sub, x, y + 40, VW - 60); ctx.fillStyle = '#f2f5fb'; ctx.fillText(sub, x, y + 40, VW - 60); }
+  ctx.restore();
+}
+const HUD_FASE = { k: '', m: 1 };
+const HUD_CARTEL = { tx: '', t: 0, b: 0 };
 let hudCine = false;
 function drawHud() {
   if (state === 'netguest' && game.waiting) {   // esperando a entrar en la base o la partida del amigo
@@ -2894,19 +2919,20 @@ function drawHud() {
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
   if (!dhm) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
-  panel(hx - 6, hy - 6, 252, 66);
+  panel(hx - 6, hy - 6, 252, 66); const vx = hx + 58, vw = 182;
   const hf = clamp(P.hp / P.maxHp, 0, 1), hb = hf < 0.3 ? '#ef4444' : hf < 0.55 ? '#eab308' : '#22c55e'; if (!(P._hpR >= hf)) P._hpR = hf; else P._hpR = Math.max(hf, P._hpR - (P._hpR - hf) * 0.045 - 0.0006);
-  bar(hx, hy, 240, 22, P._hpR, P._hpR > hf + 0.004 ? '#ffe3b0' : hb); if (P._hpR > hf + 0.004) bar(hx, hy, 240, 22, hf, hb, 'rgba(0,0,0,0)');   // lo perdido se queda un instante en claro
-  if (P.maxHp < 5000) { ctx.fillStyle = 'rgba(0,0,0,.28)'; const st = P.maxHp > 1200 ? 250 : P.maxHp > 500 ? 100 : 25; for (let v = st; v < P.maxHp; v += st) ctx.fillRect(hx + 2 + 236 * v / P.maxHp, hy + 4, 1.2, v % (st * 4) ? 7 : 14); }
-  if (hf < 0.3) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(game.t * 7); ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 2; rrect(hx - 1, hy - 1, 242, 24, 12); ctx.stroke(); ctx.globalAlpha = 1; }
-  if (P.extraHp > 0) { ctx.fillStyle = 'rgba(163,230,53,.85)'; ctx.fillRect(hx + 2, hy + 2, 236 * Math.min(1, P.extraHp / P.maxHp), 6); }   // salud adicional (barra amarillo-verde encima)
+  bar(vx, hy, vw, 22, P._hpR, P._hpR > hf + 0.004 ? '#ffe3b0' : hb); if (P._hpR > hf + 0.004) bar(vx, hy, vw, 22, hf, hb, 'rgba(0,0,0,0)');   // lo perdido se queda un instante en claro
+  if (P.maxHp < 5000) { ctx.fillStyle = 'rgba(0,0,0,.28)'; const st = P.maxHp > 1200 ? 250 : P.maxHp > 500 ? 100 : 25; for (let v = st; v < P.maxHp; v += st) ctx.fillRect(vx + 2 + (vw - 4) * v / P.maxHp, hy + 4, 1.2, v % (st * 4) ? 7 : 14); }
+  if (hf < 0.3) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(game.t * 7); ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 2; rrect(vx - 1, hy - 1, vw + 2, 24, 12); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (P.extraHp > 0) { ctx.fillStyle = 'rgba(163,230,53,.85)'; ctx.fillRect(vx + 2, hy + 2, (vw - 4) * Math.min(1, P.extraHp / P.maxHp), 6); }   // salud adicional (barra amarillo-verde encima)
   ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.strokeText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), hx + 120, hy + 16);
-  ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), hx + 120, hy + 16);
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.strokeText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
+  ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
-  ctx.fillText(`Nivel ${P.level}`, hx, hy + 44);
+  ctx.fillText(c.name, vx + 2, hy + 41, vw * 0.5); const nw = Math.min(vw * 0.5, ctx.measureText(c.name).width);
   ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif';
-  ctx.fillText(`${c.name} · ${c.weapon}`, hx + 64, hy + 44);
+  ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
+  hudMedalla(hx + 23, hy + 27, 29, c, P.xp / P.xpNext, P.level);
   }
   let by = dhm ? dhHudTop() : hy + 70;
   if (c.id === 'segador' || c.id === 'gloton') {   // almas del Segador / poder copiado del Glotón
@@ -3028,7 +3054,7 @@ function drawHud() {
   }
   ctx.textAlign = 'center';
   if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
-  panel(VW / 2 - 130, 18, 260, 50);
+  panel(VW / 2 - 130, 18, 260, 60);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   ctx.fillText(fmtTime(game.t), VW / 2, 44);
   ctx.font = '13px Segoe UI, sans-serif';
@@ -3038,8 +3064,9 @@ function drawHud() {
   else if (game.phase === 'lab') { ctx.fillStyle = '#38bdf8'; sub = `🛠️ Laboratorio · ${enemies.filter(e => !e.dead).length} enemigos`; }
   else { ctx.fillStyle = '#c084fc'; sub = `Oleada ${game.wave} · ¡derrota al jefe!`; }
   ctx.fillText(sub, VW / 2, 61);
+  if (game.phase === 'fight' || game.phase === 'rest') { const f = clamp(game.phaseT / (HUD_FASE.k === game.phase + game.wave ? HUD_FASE.m : (HUD_FASE.k = game.phase + game.wave, HUD_FASE.m = Math.max(1, game.phaseT))), 0, 1), rest = game.phase === 'rest'; ctx.fillStyle = 'rgba(255,255,255,.1)'; rrect(VW / 2 - 116, 70, 232, 3, 1.5); ctx.fill(); ctx.fillStyle = rest ? '#4ade80' : '#ffc84a'; rrect(VW / 2 - 116 * f, 70, 232 * f, 3, 1.5); ctx.fill(); }   // lo que queda de oleada: se cierra hacia el centro
   if (game.boss && !game.boss.dead) {
-    const w = Math.min(520, VW - 40), x = VW / 2 - w / 2, y = 76;
+    const w = Math.min(520, VW - 40), x = VW / 2 - w / 2, y = 86;
     panel(x - 4, y - 4, w + 8, 40);
     const bph = bossPhaseOf(game.boss);
     bar(x, y + 14, w, 14, game.boss.hp / game.boss.maxHp, bph === 3 ? '#ef4444' : bph === 2 ? '#f59e0b' : '#a855f7');
@@ -3053,7 +3080,8 @@ function drawHud() {
   ctx.fillText(`${stats.kills}`, VW - 26, 44);
   ctx.fillStyle = '#8e98a6'; ctx.font = '13px Segoe UI, sans-serif';
   ctx.fillText('enemigos eliminados', VW - 26, 61);
-  panel(VW - 170, 72, 156, 24); ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillText(`+${runCoins()} monedas`, VW - 26, 89);
+  { const sx = VW - 40 - Math.max(24, String(stats.kills).length * 12) , sy = 36; ctx.fillStyle = '#f1f4fa'; ctx.beginPath(); ctx.arc(sx, sy, 8.5, Math.PI * 0.86, Math.PI * 2.14); ctx.lineTo(sx + 4.6, sy + 5.4); ctx.lineTo(sx + 4.6, sy + 9); ctx.lineTo(sx - 4.6, sy + 9); ctx.lineTo(sx - 4.6, sy + 5.4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#141a24'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx + s * 3.5, sy + 0.8, 2.5, 2.8, s * 0.2, 0, TAU); ctx.fill(); ctx.fillRect(sx + s * 1.7 - 0.5, sy + 6.2, 1, 3); } ctx.beginPath(); ctx.moveTo(sx, sy + 2.6); ctx.lineTo(sx + 1.3, sy + 5); ctx.lineTo(sx - 1.3, sy + 5); ctx.fill(); }
+  panel(VW - 170, 72, 156, 24); ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillText(`+${runCoins()} monedas`, VW - 26, 89); efMoneda(ctx, VW - 34 - ctx.measureText(`+${runCoins()} monedas`).width - 6, 84, 9, game.t * 1.6);
 
   }
   drawPortalArrow();
@@ -3091,21 +3119,7 @@ function drawHud() {
   }
 
   if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
-  else if (game.banner > 0) {
-    ctx.globalAlpha = Math.min(1, game.banner);
-    ctx.textAlign = 'center'; ctx.font = '900 42px Segoe UI, sans-serif';
-    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-    const by2 = VH * 0.3;
-    ctx.strokeText(game.bannerText, VW / 2, by2);
-    ctx.fillStyle = game.bannerText.includes('JEFE') ? '#c084fc' : game.bannerText.includes('Descanso') || game.bannerText.includes('derrotado') ? '#4ade80' : game.bannerText.startsWith('¡') ? P.c.color : '#fff';
-    ctx.fillText(game.bannerText, VW / 2, by2);
-    if (game.bannerSub) {
-      ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.lineWidth = 4;
-      ctx.strokeText(game.bannerSub, VW / 2, by2 + 30);
-      ctx.fillStyle = '#e8ecf1'; ctx.fillText(game.bannerSub, VW / 2, by2 + 30);
-    }
-    ctx.globalAlpha = 1;
-  }
+  else if (game.banner > 0) hudCartel(game.bannerText, game.bannerSub);
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }
@@ -3178,7 +3192,7 @@ function drawWeaponBox() {
     line2(`Velocidad ${Math.round(P.speed)}`, P.boost > 0 ? '¡Turbo activado!' : 'Eres invencible al girar');
   } else if (c.kind === 'melee') {
     ctx.fillText(`${c.weapon} · cuerpo a cuerpo`, VW - 238, ay - 58);
-    line2(`Alcance ${Math.round(c.reach * P.reachMult)}`, P.aura > 0 ? `Piel radiactiva: ${P.aura} daño/s` : 'Mantén clic para atacar');
+    line2(`Alcance ${Math.round(c.reach * P.reachMult)}`, P.aura > 0 ? `Piel radiactiva: ${P.aura} daño/s` : MOBILE ? 'Ataca solo al acercarte' : 'Mantén clic para atacar');
   } else {
     ctx.fillText(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`, VW - 238, ay - 58);
     const bonus = Math.min(P.comboCap, P.combo * 0.05);
@@ -3202,20 +3216,17 @@ function drawAbilityBox() {
   ctx.fillStyle = '#05070a'; circle(cxx, cyy, r + 2); ctx.fill(); ctx.fillStyle = '#141a24'; circle(cxx, cyy, r); ctx.fill();
   const busy = P.breath || P.solo || P.dash || P.boost > 0 || P.rush || P.spinCharge || P.tripleT > 0 || P.submerged || P.slotSpin;
   if (left <= 0 && !busy) {
-    ctx.fillStyle = c.color; circle(cxx, cyy, r - 2); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = c.color; for (let k = 0; k < 2; k++) { const u = (game.t * 0.7 + k / 2) % 1; ctx.globalAlpha = 0.5 * (1 - u) * (1 - u); circle(cxx, cyy, r + u * 7); ctx.stroke(); } ctx.globalAlpha = 1;   // lista: late hacia fuera
-  } else {
-    const a1 = -Math.PI / 2 + TAU * clamp(1 - left / total, 0, 1); ctx.fillStyle = c.color; ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.moveTo(cxx, cyy); ctx.arc(cxx, cyy, r - 2, -Math.PI / 2, a1); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-    if (left > 0) { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxx + Math.cos(a1) * 8, cyy + Math.sin(a1) * 8); ctx.lineTo(cxx + Math.cos(a1) * (r - 2), cyy + Math.sin(a1) * (r - 2)); ctx.stroke(); }
   }
-  ctx.fillStyle = hudVert(cyy - r + 2, r * 2 - 4, 'b'); circle(cxx, cyy, r - 2); ctx.fill();   // botón abombado
-  ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(cxx, cyy - r * 0.5, r * 0.6, r * 0.26, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.2; circle(cxx, cyy, r + 0.6); ctx.stroke();
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 0), cxx - r - 5, cyy - r - 5, r * 2 + 10, r * 2 + 10);   // el efecto de su habilidad, con marco
+  if (left > 0 || busy) {   // recargando: una sombra lo tapa y se va abriendo como un reloj
+    const a1 = -Math.PI / 2 + TAU * clamp(1 - left / total, 0, 1); if (left > 0) { ctx.fillStyle = 'rgba(4,6,14,.74)'; ctx.beginPath(); ctx.moveTo(cxx, cyy); ctx.arc(cxx, cyy, r + 0.5, a1, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxx, cyy); ctx.lineTo(cxx + Math.cos(a1) * r, cyy + Math.sin(a1) * r); ctx.stroke(); }
+  } else if (total > 0 && P._abZ !== undefined && game.t - P._abZ < 0.45) { const u = (game.t - P._abZ) / 0.45; ctx.globalAlpha = 1 - u; ctx.fillStyle = '#fff'; circle(cxx, cyy, r); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * (1 - u); circle(cxx, cyy, r + u * 20); ctx.stroke(); ctx.globalAlpha = 1; }   // al volver, un fogonazo
+  if (left > 0) P._abL = 1; else if (P._abL) { P._abL = 0; P._abZ = game.t; }
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `bold ${busy ? 11 : left > 0 ? 16 : 13}px Segoe UI, sans-serif`;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
-  const label = left > 0 && !busy ? Math.ceil(left) + ' s' : busy ? 'ACTIVA' : 'LISTA';
-  ctx.strokeText(label, cxx, cyy + 5); ctx.fillText(label, cxx, cyy + 5);
+  const label = left > 0 && !busy ? String(Math.ceil(left)) : busy ? 'ACTIVA' : '';
+  if (label) { if (left > 0 && !busy) ctx.font = '900 22px Segoe UI, sans-serif'; const ly = cyy + (busy ? 4 : 8); ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
   ctx.textAlign = 'left';
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
   ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
@@ -3253,8 +3264,9 @@ function drawUltBar() {
   ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif';
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)';
   const un = c.id === 'pilota' && !P.mechOn ? 'Llamar al mecha' : hasAltUlt(P) ? (P.ultAlt === 1 ? EVO[c.id].ult[0] : c.ult.name) + ' ⇄' : c.ult.name;
-  const txt = ready ? `¡${un}!` : `${un} · ${Math.floor(P.ult * 100)} %`, mx = x + w / 2 + (MOBILE ? 0 : 12);
-  ctx.strokeText(txt, mx, y + 20, w - 50); ctx.fillStyle = '#fff'; ctx.fillText(txt, mx, y + 20, w - 50);
+  const txt = ready ? `¡${un}!` : `${un} · ${Math.floor(P.ult * 100)} %`, mx = x + w / 2 + (MOBILE ? -14 : 0);
+  ctx.strokeText(txt, mx, y + 20, w - 78); ctx.fillStyle = '#fff'; ctx.fillText(txt, mx, y + 20, w - 78);
+  { const ir = 21, ix = x + w - 12, iy = y + h / 2; ctx.imageSmoothingQuality = 'high'; if (ready) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(game.t * 5); ctx.drawImage(cdSoft(efRGB(c.color)), ix - ir * 2, iy - ir * 2, ir * 4, ir * 4); ctx.restore(); } ctx.drawImage(Fulgor.icono(P, 2), ix - ir, iy - ir, ir * 2, ir * 2); if (!ready) { const a1 = -Math.PI / 2 + TAU * P.ult; ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.arc(ix, iy, ir * 0.88, a1, Math.PI * 1.5); ctx.closePath(); ctx.fill(); } }   // el efecto de su ulti: se destapa según se carga
   if (!MOBILE) { hudTecla(x + 7, y + 5 + (ready ? Math.max(0, Math.sin(game.t * 6)) * 1.6 : 0), 20, 'Q', ready); ctx.font = 'bold 12px Segoe UI, sans-serif'; }
   if (c.id === 'espina') {   // herramienta elegida (tecla C; mantén C para la rueda)
     const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, sy = y - 30, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;

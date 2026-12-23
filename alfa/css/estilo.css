@@ -13,6 +13,13 @@
     font:700 13px "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;touch-action:none;-webkit-tap-highlight-color:transparent}
   #touchUI .tb.down{background:rgba(56,189,248,.55);transform:scale(.94)}
   #touchUI .tb.off{display:none}
+  #touchUI .tb span{position:relative;z-index:2;font-size:.86em}
+  #touchUI .tb.ic{border:0;background:none;align-items:flex-end;padding-bottom:0;text-shadow:0 1px 3px #000,0 0 5px #000;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+  #touchUI .tb.ic canvas{position:absolute;inset:0;width:100%;height:100%}
+  #touchUI .tb.ic::before{z-index:1;content:'';position:absolute;inset:6%;border-radius:50%;background:conic-gradient(rgba(4,6,14,0) calc(360deg - var(--cd,0deg)),rgba(4,6,14,.74) 0)}
+  #touchUI .tb.ic.listo::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--col);animation:tbListo 1.4s ease-out infinite}
+  @keyframes tbListo{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.22)}}
+  @media (prefers-reduced-motion:reduce){#touchUI .tb.ic.listo::after{animation:none}}
   #tbAb{width:84px;height:84px;right:calc(26px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));font-size:14px}
   #tbUlt{width:66px;height:66px;right:calc(124px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
   #tbSec{width:58px;height:58px;right:calc(120px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}

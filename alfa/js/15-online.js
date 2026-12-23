@@ -724,6 +724,10 @@ for (const el of document.querySelectorAll('#touchUI .tb')) {   // los botones m
   const up = e => { e.preventDefault(); el.classList.remove('down'); window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code })); };
   el.addEventListener('touchend', up, { passive: false }); el.addEventListener('touchcancel', up, { passive: false });
 }
+function tbIcono(id, s, cd, listo) {   // el botón táctil lleva el efecto de su habilidad; al recargar se tapa y se abre como un reloj
+  const el = $(id); if (el.classList.contains('off')) return; const c = Fulgor.icono(me, s);
+  if (el._u !== c) { el._u = c; let q = el.querySelector('canvas'); if (!q) el.prepend(q = document.createElement('canvas')); q.width = q.height = c.width; q.getContext('2d').drawImage(c, 0, 0); el.style.setProperty('--col', me.c.color); el.classList.add('ic'); } const v = Math.round(clamp(cd, 0, 1) * 60) * 6; if (el._v !== v) { el._v = v; el.style.setProperty('--cd', v + 'deg'); } if (el._l !== listo) { el._l = listo; el.classList.toggle('listo', listo); }
+}
 function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   const ui = $('touchUI'), playing = state === 'playing' || state === 'netguest';
   const anyOverlay = document.querySelector('.overlay.show');
@@ -732,6 +736,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   for (const id of ['tbAb', 'tbUlt']) $(id).classList.toggle('off', !!game.lobby && HUD_BASE.v > 0.9);   // en la base solo hacen falta en la zona de pruebas
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
+  tbIcono('tbAb', 0, me.abCd > 0 ? me.abCd / (withPlayer(me, () => abilityCd()) || 1) : 0, !(me.abCd > 0)); tbIcono('tbUlt', 2, 1 - me.ult, me.ult >= 1); tbIcono('tbSec', 1, me.secCd > 0 ? Math.min(1, me.secCd / 8) : 0, !(me.secCd > 0));
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
   if (P === Q) tg = autoTarget();
@@ -742,9 +747,10 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
 }
 function drawJoystick() {
   if (!MOBILE || !joy.on) return;
-  ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; circle(joy.ox, joy.oy, 70); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; circle(joy.ox, joy.oy, 70); ctx.fill();
-  ctx.globalAlpha = 0.8; ctx.fillStyle = '#e2e8f0'; circle(joy.x, joy.y, 28); ctx.fill(); ctx.restore();
+  ctx.save(); const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); let G = ctx.createRadialGradient(joy.ox, joy.oy, 20, joy.ox, joy.oy, 72); G.addColorStop(0, 'rgba(10,14,24,.12)'); G.addColorStop(1, 'rgba(10,14,24,.5)'); ctx.fillStyle = G; circle(joy.ox, joy.oy, 71); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; circle(joy.ox, joy.oy, 70); ctx.stroke();   // base hundida con cuatro muescas y el pomo abombado
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(joy.ox, joy.oy); ctx.rotate(i * Math.PI / 2); ctx.beginPath(); ctx.moveTo(62, 0); ctx.lineTo(54, -6); ctx.lineTo(54, 6); ctx.fill(); ctx.restore(); }
+  if (d > 12) { ctx.lineCap = 'round'; ctx.strokeStyle = P ? P.c.color : '#7dd3fc'; ctx.lineWidth = 4; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(joy.ox, joy.oy, 70, a - 0.42, a + 0.42); ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; circle(joy.x, joy.y + 4, 29); ctx.fill(); G = ctx.createRadialGradient(joy.x - 9, joy.y - 11, 3, joy.x, joy.y, 30); G.addColorStop(0, '#ffffff'); G.addColorStop(0.45, '#c9d3e4'); G.addColorStop(1, '#6d7a92'); ctx.fillStyle = G; circle(joy.x, joy.y, 28); ctx.fill(); ctx.strokeStyle = 'rgba(12,16,28,.6)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
 }
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
