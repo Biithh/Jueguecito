@@ -24,6 +24,7 @@ void main() {
   float piel = smoothstep(.02, .16, k.r - k.g) * smoothstep(.0, .10, k.g - k.b) * smoothstep(.22, .5, k.g);   // la piel deja pasar la luz: la cara no se apaga al mirar hacia la sombra
   float ao = 1. - .42 * smoothstep(.0, .20, yw - M.b) - .34 * (1. - smoothstep(.45, 1., b2.a));
   vec3 r = k * (vec3(1.86, 1.70, 1.40) * d + vec3(.40, .42, .54) * sky + vec3(.62, .56, .52) * max(dot(N, vec3(.52, .52, .68)), 0.) * (.55 + .8 * piel)) * ao + vec3(1., .95, .85) * s * (.05 + .42 * dot(k, vec3(.33))) + k * vec3(.5, .6, 1.) * bo * .35 * max(0., -N.x - N.y);
+  float kl = dot(k, vec3(.3, .55, .15)), ne = smoothstep(.006, .0115, kl) * (1. - smoothstep(.02, .06, kl)) * (1. - li) * smoothstep(.5, .95, b2.a) * (1. - smoothstep(.004, .02, k.r - k.b)); r += vec3(.30, .38, .62) * ne * (.12 * d * d + .32 * bo * max(0., .3 - N.x - N.y)) + vec3(.8, .9, 1.) * ne * s * .12;   // la tela negra brilla como el terciopelo (los contornos, más negros, se quedan como están): sin esto capa y capucha se funden en una mancha
   r = r * 1.02 / (1. + .16 * r); r = pow(r, vec3(1. / 2.2)); float f = smoothstep(.55, .95, c.a); o = vec4(mix(c.rgb, r * c.a, f), c.a);
 }`;
 function voInicia() {
