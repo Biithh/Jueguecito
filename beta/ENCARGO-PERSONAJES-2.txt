@@ -11,6 +11,16 @@ meterlo en el juego los hago yo (Claude). Las siete tandas entraron sin tocar ni
    forma ('' o el nombre que pone cada uno abajo) · sinArma (la ha lanzado y no la lleva).
 2) visor.html, como los que ya haces.
 
+REGLA NUEVA, LA MÁS IMPORTANTE: MIRANDO AL FRENTE Y DEL TAMAÑO DE LOS DEMÁS
+- La cara mira HACIA DELANTE (+Y, donde apunta el arma), no hacia arriba. El pelo, casco o capucha ocupa los dos tercios de atrás
+  (de y=-18 a y=+2) y es una bola con volumen; la cara solo el tercio de delante: ojos en y=+9, boca en y=+13, barbilla en y=+16.
+  Sin aplastarla: ojos y boca de su tamaño normal. Que no asome pecho, cuello ni corbata por delante de la barbilla.
+- Tamaño: cabeza de 16 de radio (con pelo, hasta 21), hombros como mucho a 24 del centro, manos a unos 26. Solo se pasan de ahí
+  los gigantes, los sombreros, las capas y las armas.
+- Manos redondas y compactas (puño o manopla de 5-6 de radio): sin dedos sueltos, que a 60 píxeles parecen garras.
+- Al andar, los brazos se mueven poco (3-4 unidades) y NUNCA cambian de lado: el arma se queda siempre en la misma mano.
+- Los personajes que ya están bien y sirven de modelo: Vegetto y Homelander (fichas-tanda6.js y fichas-tanda5.js).
+
 REGLAS QUE NO CAMBIAN
 - Visto SIEMPRE desde arriba. Que se reconozca a 60 píxeles sin leer el nombre: mira imágenes de referencia de cada uno.
 - Contorno oscuro (#110e1b), dos o tres tonos por material, luz arriba a la izquierda.
