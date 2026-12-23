@@ -481,9 +481,10 @@ def helice():   # flor-hélice de cuatro pétalos rojos con buje
     for k in range(4): a = k*TAU/4; E(math.cos(a)*62, math.sin(a)*62, 12, 46, 21, 6, '#e8372f', gloss(), rot=a+.12, n=34); T([(math.cos(a)*14, math.sin(a)*14, 17), (math.cos(a+.05)*96, math.sin(a+.05)*96, 16)], 2.4, '#ff8a6a', gloss(), .8, 8)
     B(gloss(), True).add(tr(cyl(17, 22, 32, 6), 0, 0, 4), '#ffd23f'); E(0, 0, 26, 8, 8, 6, '#fff3b0', gloss(), n=20)
 def taladro(f):   # taladro gigante hacia +x (0…400): cono de acero con dos filos en hélice; f de 0 a 1 avanza media vuelta y casa consigo mismo
-    nu, nt = 150, 84; u = np.linspace(0, 1, nu)[:, None]; th = np.linspace(0, TAU, nt, endpoint=False)[None]; p = np.mod(th/TAU*2-(u*1.15)**1.25*6.2+f, 1); h = np.where(p < .72, .70+.30*(p/.72)**1.5, 1-.30*((p-.72)/.28)); r = (84*(1-u)**.93+.6)*np.where(u < .985, h, .8)
+    nu, nt = 190, 100; u = np.linspace(0, 1, nu)[:, None]; pp = np.linspace(0, 2, nt, endpoint=False)[None]; p = np.broadcast_to(np.mod(pp+1e-9, 1), (nu, nt)); th = (pp+(u*1.15)**1.25*6.2-f)*TAU/2; h = np.where(p < .8, .58+.42*(p/.8)**1.9, 1-.42*((p-.8)/.2)**.8); r = (84*(1-u)**.93+.6)*np.where(u < .985, h, .8)
     X = np.broadcast_to(u*400, r.shape); V = np.stack([X, np.cos(th)*r, np.sin(th)*r+90], -1).reshape(-1, 3); i = np.arange((nu-1)*nt).reshape(nu-1, nt); j = np.roll(i, -1, 1); F = np.stack([i, j, j+nt, i+nt], -1).reshape(-1, 4)
-    B(mat('acerot', .27, noise=.16, nscale=3, ao=1.0, coat=.5, bump=.05, bscale=30), True).add((V, F[:, ::-1]), '#b4c0cc')
+    pc = p[:-1].reshape(-1); parte = lambda m: F[m][:, ::-1]; ac = mat('acerot', .3, metal=.35, noise=.16, nscale=3, ao=1.0, coat=.45, bump=.05, bscale=30)
+    B(ac, True).add((V, parte((pc >= .2) & (pc < .7))), '#9dacbf'); B(ac, True).add((V, parte((pc < .2) | (pc >= .86))), '#3c475a'); B(laton(), True).add((V, parte((pc >= .7) & (pc < .86))), '#e8b04a')
     eje = lambda pf, x, c, m: B(m, True).add(tr(lathe(pf, 48), x, 0, 90, tilt=('Y', math.pi/2)), c); eje([(60, 0), (98, 2), (102, 9), (98, 20), (86, 26)], -24, '#8e1f1c', gloss()); eje([(70, 0), (91, 1), (92, 7), (84, 10)], 0, '#c79a3e', gold())
     for k in range(16): a = (k+.5)*TAU/16; E(-14, math.cos(a)*101, 90+math.sin(a)*101, 5, 5, 5, '#f0d080', gold(), n=12)
 def bombarda():   # bomba antigua hacia -x (largo 220): cuerpo remachado de acero verdoso, morro de latón, ventanas con líquido que brilla y cuatro aletas con aro
