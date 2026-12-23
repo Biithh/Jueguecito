@@ -1,6 +1,7 @@
 """Cosas que se colocan o caen durante las habilidades, vistas desde arriba. python enseres.py salida.png → img/arte/fx-enseres.webp (celdas de 130, ocho por fila; el orden es el de EF_ENSER en js/150-efectos.js)"""
 import bichos; bichos.U = 1
 from bichos import *
+from shapely import affinity
 P = lambda pts, z0, z1, col, m, b=1.5, rot=0, **k: B(m).add(tr(prism(pts, 0, z1-z0, b), 0, 0, z0, rot=rot, **k), col)
 def caja(x, y, z, w, d, h, col, m=None, b=1.5, rot=0): B(m or acero()).add(tr(cbox(w, d, h, b), x, y, z, rot=rot), col)
 def cil(x, y, z, r, h, col, m=None, b=1.2, n=28): B(m or acero(), True).add(tr(cyl(r, h, n, b), x, y, z), col)
@@ -143,18 +144,31 @@ def grieta():   # suelo reventado por un golpe: cráter hundido, losas levantada
             B(pi).add((np.stack([q.x*m+u2*ca-w*sa, q.y*m+u2*sa+w*ca, z2-z2.min()*.55+3], 1), f), col)
     for k in range(46): a = RNG.uniform(0, TAU); r = 48*math.sqrt(RNG.random()); s = RNG.uniform(3, 12); B(pi).add(tr(rock(s, .55, k+90), math.cos(a)*r, math.sin(a)*r, 2, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#7c6a5a', '#5f4c3c', '#94867a']), .07))
     for k in range(70): a = RNG.uniform(0, TAU); r = RNG.uniform(120, 228)*RNG.uniform(.85, 1); s = RNG.uniform(2.5, 9)*(1.25-r/300); B(pi).add(tr(rock(s, .3, k), math.cos(a)*r, math.sin(a)*r, 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#a2968a', '#7c7066', '#5f5248']), .06))
-def fisura(n, dx=1024):   # franja de suelo rajado (1024×128, la grieta corre por y=0): hueco hondo, losas que se levantan a los dos lados, tierra y cascotes. El juego la dobla y la afila siguiendo cada grieta
-    seed(60+n); pi = stone(); os_ = cloth(); ej = lambda x: 5*math.sin(x*.021+n)+3*math.sin(x*.057+n*2); an = lambda x, s: 12+3.5*math.sin(x*.043+s*2+n)+2.5*math.sin(x*.11+s)
-    xs = np.arange(-6, dx+7, 9); up = [(x, ej(x)-an(x, -1)*RNG.uniform(.8, 1.25)) for x in xs]; dn = [(x, ej(x)+an(x, 1)*RNG.uniform(.8, 1.25)) for x in xs]
-    slab(Polygon([(x, y-9) for x, y in up]+[(x, y+9) for x, y in dn[::-1]]).buffer(0), 0, 1, '#4a3626', os_, .2); slab(Polygon(up+dn[::-1]).buffer(0), 1, 2, '#1c110b', os_, .2); slab(Polygon([(x, y+6) for x, y in up]+[(x, y-6) for x, y in dn[::-1]]).buffer(0), 2, 2.6, '#090504', os_, .2)
-    for s in (-1, 1):
-        x = -10
-        while x < dx+6:
-            w = RNG.uniform(18, 50); d = RNG.uniform(11, 29); x0, x1 = x+1.6, x+w-1.6; y0 = lambda q: s*(an(q, s)+1)+ej(q); P = [(x0, y0(x0)), (x1, y0(x1)), (x1-RNG.uniform(0, 9), y0(x1)+s*d*RNG.uniform(.7, 1.1)), ((x0+x1)/2+RNG.uniform(-6, 6), y0(x0)+s*d*RNG.uniform(1, 1.3)), (x0+RNG.uniform(0, 9), y0(x0)+s*d*RNG.uniform(.6, 1))]; x += w
-            if RNG.random() < .10: continue
-            P = P if s > 0 else P[::-1]; cx, cy = np.mean([p[0] for p in P]), np.mean([p[1] for p in P]); v, fc = prism([(a-cx, b-cy) for a, b in P], -10, 0, 1.8)[:2]; v = np.array(v, float); g = RNG.uniform(.25, .62); a2 = RNG.uniform(-.14, .14); u = v[:, 1]*s; z = v[:, 2]; u2 = u*math.cos(g)+z*math.sin(g); z2 = -u*math.sin(g)+z*math.cos(g)+v[:, 0]*a2
-            B(pi).add((np.stack([cx+v[:, 0], cy+s*u2, z2-z2.min()*.6+3], 1), fc), jit(RNG.choice(['#8f8172', '#a2968a', '#7c6e60', '#b3a596']), .07))
-        for k in range(120): q = RNG.uniform(0, dx); r = abs(RNG.gauss(0, 13)); z = RNG.uniform(1.6, 5)*(1-r/60 if r < 45 else .3); B(pi).add(tr(rock(max(1, z), .5, k), q, ej(q)+s*(an(q, s)+16+r), 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#8c7c6c', '#6a5a4a', '#a2968a']), .08))
+def fisura(n, dx=1024):   # franja de suelo rajado (1024×128, la grieta corre por y=0): hueco hondo y, a los dos lados, placas de tierra anchas que encajan entre sí, más levantadas cuanto más cerca del borde. El juego la dobla y la afila siguiendo cada grieta
+    from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
+    seed(60+n); ti = mat('tierrapl', .95, noise=.22, nscale=3, bump=.6, bscale=20); os_ = cloth(); ej = lambda x: 6*math.sin(x*.0245+n)+3*math.sin(x*.0613+n*2); an = lambda x, s: 11+4*math.sin(x*.043+s*2+n)+3*math.sin(x*.0982+s)
+    xs = np.arange(-6, dx+7, 6); up = [(x, ej(x)-an(x, -1)-RNG.uniform(0, 2.5)) for x in xs]; dn = [(x, ej(x)+an(x, 1)+RNG.uniform(0, 2.5)) for x in xs]
+    hueco = Polygon(up+dn[::-1]).buffer(0); slab(hueco.buffer(5), 0, .6, '#3a2818', os_, .2); slab(hueco.buffer(-1), 1, 1.6, '#180e08', os_, .2); slab(hueco.buffer(-6), 2, 2.4, '#060302', os_, .2)
+    pts = [(x+RNG.uniform(-9, 9), s*(20+k*17)+ej(x)+RNG.uniform(-5, 5)) for s in (-1, 1) for k in range(3) for x in np.arange(-20+k*9, dx+20, 27+k*3)]
+    banda = Polygon([(x, ej(x)-46-6*math.sin(x*.07+n)-RNG.uniform(0, 7)) for x in xs]+[(x, ej(x)+46+6*math.sin(x*.06)+RNG.uniform(0, 7)) for x in xs[::-1]]).buffer(0).difference(hueco)
+    for c in voronoi_diagram(MultiPoint(pts)).geoms:
+        for q in polys(c.intersection(banda)):
+            if q.area < 60: continue
+            cx, cy = q.centroid.x, q.centroid.y; d = abs(cy-ej(cx)); 
+            if d > 40 and RNG.random() < .55: continue
+            q = q.buffer(-1.1, join_style=2)
+            if q.is_empty or q.geom_type != 'Polygon': continue
+            h = max(1.2, 13*(1-d/52)**1.3)+RNG.uniform(0, 1.4); s = 1 if cy > ej(cx) else -1; g = .30*(1-d/60)*RNG.uniform(.5, 1.2); a2 = RNG.uniform(-.09, .09); v, fc = prism([(a-cx, b-cy) for a, b in q.exterior.coords[:-1]], -8, 0, 1.2)[:2]; v = np.array(v, float)
+            B(ti).add((np.stack([cx+v[:, 0], cy+v[:, 1], np.maximum(.1, v[:, 2]+h-v[:, 1]*s*g+v[:, 0]*a2)], 1), fc), jit(RNG.choice(['#a89a88', '#9c8e7c', '#b3a694', '#a29381']), .05))
+    for k in range(150): x = RNG.uniform(0, dx); s = RNG.choice((-1, 1)); r = 24+abs(RNG.gauss(0, 15)); B(ti).add(tr(rock(RNG.uniform(1.2, 3.6), .5, k), x, ej(x)+s*r, 1 if r > 44 else 7, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#8c7c6c', '#7a6a5a', '#a2968a']), .08))
+def pelicula():   # hoja del celuloide (512×256): arriba, tira que se repite cada 64 px; abajo, un fotograma suelto con la ventana abierta y la bobina
+    ce = mat('celul', .16, noise=.08, nscale=3, ao=.4, coat=.9); em = mat('fotog', .3, noise=.1, nscale=4, ao=.3, emit=.22, coat=.7)
+    per = lambda x0, x1, y, paso, w, h: unary_union([rrect(x-w/2, y-h/2, x+w/2, y+h/2, min(w, h)*.3) for x in np.arange(x0+paso/2, x1, paso)])
+    ti = sbox(-40, 3, 552, 61).difference(unary_union([per(-48, 560, 9.5, 16, 7, 7.4), per(-48, 560, 54.5, 16, 7, 7.4)])); slab(ti, 3, 5, '#1d1713', ce, .5)
+    for i in range(-1, 9): slab(rrect(i*64+3, 17, i*64+61, 47, 4), 5, 5.8, ['#8a6a3e', '#a07c48', '#7a5c38'][i % 3], em, .3); slab(rrect(i*64+3, 17, i*64+61, 47, 4).intersection(Polygon([(i*64, 50), (i*64, 36), (i*64+22, 29), (i*64+44, 37), (i*64+64, 32), (i*64+64, 50)])), 5.8, 6.2, '#4a3420', em, .2); slab(Point(i*64+(16+i*7 % 30), 24).buffer(3.6), 5.8, 6.2, '#e8cf96', em, .2)
+    x, y = 80, 160; H = lambda V: np.stack([V[:, 0], V[:, 1], V[:, 2]+6*((V[:, 0]-x)/70)**2+3*np.sin((V[:, 1]-y)*.03)], 1)   # fotograma: se comba como celuloide de verdad
+    g = rrect(x-76, y-92, x+76, y+92, 5).difference(rrect(x-52, y-80, x+52, y+80, 7)); s_ = [rrect(x+s*64-6, y-92+k*20.4+5, x+s*64+6, y-92+k*20.4+15.6, 3) for s in (-1, 1) for k in range(9)]; slab(g.difference(unary_union(s_)), 4, 7, '#1d1713', ce, .8); slab(rrect(x-55, y-83, x+55, y+83, 8).difference(rrect(x-51, y-79, x+51, y+79, 6)), 7, 8.6, '#c9a45a', gold(), .5)
+    x, y = 250, 160; me = metal(); [slab(Point(x, y).buffer(74, 48).difference(unary_union([Point(x+math.cos(a)*40, y+math.sin(a)*40).buffer(19, 24) for a in np.arange(5)*TAU/5]+[Point(x, y).buffer(6)])), z, z+2.4, '#c4cad6', me, .9) for z in (2, 22)]; B(ce, True).add(tr(torus(46, 1, 60, 6), x, y, 10), '#1d1713'); [B(ce, True).add(tr(torus(r, 1.5, 64, 6), x, y, 14), '#2a201a' if i % 2 else '#4a3826') for i, r in enumerate(np.arange(20, 66, 2.6))]; B(me).add(tr(lathe([(14, 0), (13, 5), (8, 6.5)], 28), x, y, 24), '#9aa2b2'); B(me, True).add(tr(torus(74, 1.8, 72, 8), x, y, 23.5), '#e2e8f0')
 def papel(img, w, h, forma, z0=0, nx=0):   # hoja de papel pintada con PIL y curvada: cada vértice toma el color del dibujo. forma(x, y) -> (x, y, z)
     a = np.asarray(img.convert('RGB'), float)/255; a = np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4); H, W = a.shape[:2]; nx = nx or W; ny = max(2, round(nx*h/w)); u, v = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny)); x, y, z = forma((u-.5)*w, (v-.5)*h)
     C = a[np.clip((v*(H-1)).round().astype(int), 0, H-1), np.clip((u*(W-1)).round().astype(int), 0, W-1)].reshape(-1, 3); V = np.stack([x, y, z+z0], -1).reshape(-1, 3); i = np.arange((ny-1)*nx).reshape(ny-1, nx)[:, :-1]; B(mat('papel', .72, noise=.05, nscale=4, ao=.7, trans=.15), True).add((V, np.stack([i, i+1, i+nx+1, i+nx], -1).reshape(-1, 4)), C)
@@ -185,6 +199,83 @@ def billete(i):   # ocho posturas de una vuelta sobre el eje largo, con el papel
     def forma(x, y):
         z = 7*np.sin(x*.045+i*.8)+.004*y*y*(1 if i % 2 else -1)+.0016*x*x-2; return x*.985, y*math.cos(f)-z*math.sin(f), y*math.sin(f)+z*math.cos(f)
     papel(dib_billete(math.cos(f) < 0), 118, 52, forma, 40, 240)
+def dib_panuelo():   # pañuelo del tiempo: cuadros rojos y azules, ribete y un reloj en cada cuadro
+    im, d, F = tinta(720, 720, '#c22b32')
+    for i in range(6):
+        for j in range(6):
+            x, y = i*120, j*120; az = (i+j) % 2; d.rectangle((x, y, x+120, y+120), fill='#2a4fb0' if az else '#c4303a'); d.rectangle((x+7, y+7, x+113, y+113), outline='#3d66cc' if az else '#dc5a5a', width=3); cx, cy = x+60, y+60; d.ellipse((cx-32, cy-32, cx+32, cy+32), fill='#f4ead0', outline='#e0b04a', width=6)
+            for k in range(12): a = k*TAU/12; d.line((cx+math.cos(a)*20, cy+math.sin(a)*20, cx+math.cos(a)*25, cy+math.sin(a)*25), fill='#54422c', width=2)
+            for a, l, w in ((i*1.3+j*.7, 13, 5), (i*2.1-j*1.9, 20, 3)): d.line((cx, cy, cx+math.cos(a)*l, cy+math.sin(a)*l), fill='#3a2a50', width=w)
+    d.rectangle((0, 0, 719, 719), outline='#e6bc5a', width=13); return im
+def panuelo(vuelo):   # tela con caída: en el aire ondea entera; posada, hace dunas suaves y se le levantan los picos
+    def forma(x, y):
+        r = np.hypot(x, y)/120; b = np.exp(-((x-y*.35+18)/20)**2)*9+np.exp(-((x*.3+y-42)/17)**2)*8+np.exp(-((x*.8+y*.6+66)/15)**2)*7; onda = 9*np.sin(x*.055+y*.03+.6)+6*np.sin(y*.07-x*.025+2)+3*np.sin((x+y)*.12)
+        z = (onda*1.7+b*.5) if vuelo else onda*.42+b+7*np.maximum(0, r-1.05)**1.5*np.sin(np.arctan2(y, x)*5+1); k = 1-.05*np.abs(np.sin(x*.03+y*.05))*(1.5 if vuelo else .7); s = 5*np.sin(y*.05+x*.02)*(1.6 if vuelo else .8); return x*k+s, y*k+4.5*np.sin(x*.045)*(1.6 if vuelo else .8), z
+    papel(dib_panuelo(), 214, 214, forma, 24, 540)
+def palo(d, x, y, s, k, col):   # corazón, rombo, trébol o pica con polígonos lisos
+    a = np.linspace(0, TAU, 60)
+    if k == 'h': d.polygon([(x+s*.062*16*math.sin(q)**3, y-s*.062*(13*math.cos(q)-5*math.cos(2*q)-2*math.cos(3*q)-math.cos(4*q))) for q in a], fill=col)
+    else: d.polygon([(x, y-s), (x+s*.72, y), (x, y+s), (x-s*.72, y)], fill=col)
+def dib_naipe(r):   # naipe propio de 260×360: índices en dos esquinas y un emblema (copa, flor, corona, sol) en vez de figura
+    im, d, F = tinta(520, 720, '#f6efdf'); R, O, N = '#c3202f', '#d19a2c', '#232038'
+    if r == 'dorso':
+        d.rectangle((0, 0, 519, 719), fill='#f1e8d6'); d.rounded_rectangle((26, 26, 494, 694), 26, fill='#8f1f2f'); d.rounded_rectangle((44, 44, 476, 676), 18, outline='#e7b956', width=6)
+        for i in range(-12, 24): d.line((44+i*42, 44, 44+i*42+632, 676), fill='#a93444', width=5); d.line((44+i*42, 676, 44+i*42+632, 44), fill='#a93444', width=5)
+        d.rectangle((0, 0, 519, 26), fill='#f1e8d6'); d.rectangle((0, 694, 519, 719), fill='#f1e8d6'); d.rectangle((0, 0, 26, 719), fill='#f1e8d6'); d.rectangle((494, 0, 519, 719), fill='#f1e8d6'); d.rounded_rectangle((44, 44, 476, 676), 18, outline='#e7b956', width=6)
+        d.ellipse((150, 250, 370, 470), fill='#5e1220', outline='#e7b956', width=8); palo(d, 260, 356, 78, 'h', '#e7b956'); return im
+    d.rounded_rectangle((12, 12, 508, 708), 30, outline='#cdbf9f', width=5)
+    if r == '': return im
+    def mitad(q):
+        q.text((66, 84), r, font=F(104 if r != '10' else 84), fill=R, anchor='mm'); palo(q, 66, 176, 40, 'h', R)
+    mitad(d); im2 = im.rotate(180); im.paste(im2.crop((280, 420, 520, 720)), (280, 420)); d.rounded_rectangle((12, 12, 508, 708), 30, outline='#cdbf9f', width=5)
+    if r == 'A': [d.line((260, 360, 260+math.cos(i*TAU/24)*(190 if i % 2 else 158), 360+math.sin(i*TAU/24)*(190 if i % 2 else 158)), fill=O, width=9) for i in range(24)]; d.ellipse((130, 230, 390, 490), fill='#f6efdf'); palo(d, 260, 372, 122, 'h', '#8e1322'); palo(d, 260, 362, 116, 'h', R); d.ellipse((190, 292, 232, 322), fill='#f3a0a4')
+    elif r == '10': [palo(d, x, y, 40, 'h', R) for x in (190, 330) for y in (170, 290, 410, 530)]; [palo(d, 260, y, 40, 'h', R) for y in (230, 470)]
+    else:
+        d.rounded_rectangle((128, 130, 392, 590), 18, fill='#fdf8ea', outline=O, width=7)
+        if r == 'K': d.polygon([(168, 400), (152, 262), (212, 322), (260, 226), (308, 322), (368, 262), (352, 400)], fill=O, outline=N, width=6); d.rectangle((168, 400, 352, 442), fill=R, outline=N, width=6); [d.ellipse((x-14, y-14, x+14, y+14), fill='#f7d774', outline=N, width=4) for x, y in ((152, 258), (260, 222), (368, 258))]; [palo(d, x, 421, 14, 'd', '#fff2c8') for x in (205, 260, 315)]
+        if r == 'Q': [d.ellipse((260+math.cos(i*TAU/7)*62-46, 330+math.sin(i*TAU/7)*62-46, 260+math.cos(i*TAU/7)*62+46, 330+math.sin(i*TAU/7)*62+46), fill=R, outline='#7c1020', width=5) for i in range(7)]; d.ellipse((222, 292, 298, 368), fill='#f2c04a', outline=N, width=5); d.line((260, 440, 260, 560), fill='#2f7a45', width=13); d.polygon([(260, 520), (330, 470), (322, 520)], fill='#3c9656'); d.polygon([(260, 545), (190, 500), (200, 550)], fill='#3c9656')
+        if r == 'J': d.polygon([(178, 250), (342, 250), (342, 390), (260, 492), (178, 390)], fill='#2d4f9c', outline=N, width=7); d.polygon([(260, 250), (342, 250), (342, 390), (260, 492)], fill='#3f68c2'); d.line((180, 520, 340, 210), fill='#e6e2d6', width=18); d.line((176, 456, 236, 488), fill=O, width=15); palo(d, 260, 352, 34, 'h', '#f7d774')
+    return im
+def naipe(r, i):   # cartulina de cantos redondos, algo combada
+    seed(80+i); b, c = RNG.uniform(5, 11), RNG.uniform(-.05, .05); 
+    def m(x, y): ax, ay = np.maximum(np.abs(x)-50, 0), np.maximum(np.abs(y)-73, 0); k = np.minimum(1, 10/np.maximum(np.hypot(ax, ay), 1e-6)); x, y = np.sign(x)*(np.minimum(np.abs(x), 50)+ax*k), np.sign(y)*(np.minimum(np.abs(y), 73)+ay*k); return x*.985, y, 5+b*(x/60)**2+c*y+3*np.maximum(0, (y+x*.6)/90)**2
+    papel(dib_naipe(r), 120, 166, m, 6, 260)
+GEMA = (('#8b2fe0', '#d9a8ff'), ('#1d62ee', '#a9d2ff'), ('#dc1f2f', '#ffb0a8'), ('#f3b90f', '#fff0a0'), ('#12a94c', '#a6ffc4'), ('#f2690f', '#ffd0a0'))
+def piedra_(i):   # gema tallada: corona de facetas, mesa plana y una luz dentro
+    n = 8; c, l = GEMA[i]; L = [(44, 0), (47, 7), (39, 20), (25, 28)]; a = np.arange(n)*TAU/n; V = [(math.cos(q+(k % 2)*TAU/n/2)*r*.92, math.sin(q+(k % 2)*TAU/n/2)*r, z) for k, (r, z) in enumerate(L) for q in a]; M = mat('tallada%d' % i, .07, noise=0, ao=.2, coat=1, emit=.12)
+    for k in range(3):
+        for j in range(n):
+            o = (k % 2); A, B0, C, D = k*n+j, k*n+(j+1) % n, (k+1)*n+(j-1+o) % n, (k+1)*n+(j+o) % n; u = .5+.5*math.sin(j*2.4+k*1.7)
+            B(M).add((np.array([V[A], V[B0], V[D]]), [(0, 1, 2)]), mix(c, l, .3*u)); B(M).add((np.array([V[A], V[D], V[C]]), [(0, 1, 2)]), mix(c, l, .1*(1-u)))
+    B(M).add((np.array(V[3*n:]), [tuple(range(n))]), mix(c, l, .28)); E(-9, -9, 28.4, 9, 5, .5, '#ffffff', glow(1.4), n=16, rot=.7)
+def sector(r0, r1, a0, a1, n=10): q = np.linspace(a0, a1, n); return Polygon([(math.cos(a)*r1, math.sin(a)*r1) for a in q]+[(math.cos(a)*r0, math.sin(a)*r0) for a in q[::-1]])
+def escenario():   # tarima redonda de concierto: placas oscuras con luz en las juntas, plataforma central con una nota, celosía de aluminio alrededor, focos y torres de altavoces
+    al = mat('alu', .3, metal=.85, noise=.06, nscale=5, ao=.6); neg = mat('tarima', .34, noise=.1, nscale=3, coat=.35, ao=.7); ve, ro = glow(2.6), mat('rosa', .5, noise=0, ao=0, emit=2.4)
+    B(neg, True).add(tr(cyl(290, 10, 96, 3), 0, 0, 0), '#10141f'); B(ve).add(tr(prism(Point(0, 0).buffer(256, 48).difference(Point(0, 0).buffer(60, 48)), 0, 2, .3), 0, 0, 10), '#17c9bd')
+    for k, (r0, r1, n) in enumerate([(66, 122, 12), (126, 188, 18), (192, 252, 24)]):
+        for i in range(n): a0 = i*TAU/n+k*.13; B(neg).add(prism(sector(r0, r1, a0, a0+TAU/n).buffer(-2.1), 10, 17+(i+k) % 2*1.2, 1.6), jit(['#262d42', '#1f2536', '#2c3450'][(i+k) % 3], .05))
+        if k < 2: B(ro, True).add(tr(torus(r1+2, 1.7, 90, 8), 0, 0, 15), '#ff4fb0')
+    B(neg, True).add(tr(cyl(60, 28, 72, 4), 0, 0, 8), '#2b3350'); B(al, True).add(tr(torus(58, 3.4, 72, 10), 0, 0, 35), '#cfd8e6'); B(ve, True).add(tr(torus(51, 1.8, 72, 8), 0, 0, 36), '#35f0dc')
+    nota = unary_union([affinity.rotate(affinity.scale(Point(0, 0).buffer(1), 13, 9.5), -22, origin=(0, 0)).buffer(0), sbox(7.6, -44, 12.4, 0)]); nota = unary_union([affinity.translate(nota, -19, 19), affinity.translate(nota, 17, 12), Polygon([(-11.4, -26), (29.4, -33), (29.4, -21), (-11.4, -14)])]); B(ve).add(prism(affinity.translate(nota, 0, 4), 36, 39, .6), '#9dfff2')
+    for r, z in ((262, 22), (284, 22), (273, 40)): B(al, True).add(tr(torus(r, 3, 120, 8), 0, 0, z), '#c6cfdd')
+    for i in range(48): a, b = i*TAU/48, (i+.5)*TAU/48; u, v = [np.array([math.cos(q), math.sin(q)]) for q in (a, b)]; [T([(*(u*r), 22), (*((u*r+v*273)/2), 31), (*(v*273), 40)], 1.6, '#aab4c6', al, n=6) for r in (262, 284)]; T([(*(u*262), 22), (*((u*262+v*284)/2), 22), (*(v*284), 22)], 1.5, '#8f9ab0', al, n=6)
+    for i in range(16):
+        a = (i+.5)*TAU/16; x, y = math.cos(a)*273, math.sin(a)*273; c = '#ff5cb8' if i % 2 else '#3df2de'
+        B(gloss()).add(tr(cbox(22, 24, 12, 3), x, y, 40, rot=a), '#191c27'); B(gloss(), True).add(tr(cyl(9.4, 8, 24, 2), x-math.cos(a)*3, y-math.sin(a)*3, 50), '#262b3a'); B(ro if i % 2 else ve, True).add(tr(cyl(6.8, 1.6, 20, .4), x-math.cos(a)*3, y-math.sin(a)*3, 57.4), c)
+    for i in range(4): a = math.pi/4+i*math.pi/2; grupo(lambda: (caja(0, 0, 10, 82, 46, 30, '#1a1822', gloss(), 4), caja(0, 0, 38, 78, 42, 3, '#3a3548', gloss(), 1.5), [cono_(q*19, 0, 16, 41) for q in (-1, 1)]), math.cos(a)*222, math.sin(a)*222, 0, a+math.pi/2)
+def cono_(x, y, r, z): B(gloss(), True).add(tr(torus(r*.93, r*.12, 40, 10), x, y, z), '#0f0e14'); B(cloth(), True).add(tr(lathe([(0, 0), (r*.3, 0), (r*.42, 1), (r*.6, .6), (r*.74, 3.5), (r*.86, 1), (r*.9, -1)], 40), x, y, z), '#5d556e'); E(x, y, z, r*.34, r*.34, r*.3, '#a79fb8', gloss(), n=24)
+def fauces(ab):   # boca del gusano saliendo de la arena, vista desde arriba (ab 1 abierta, 0 cerrada): labio de tres valvas, coronas de dientes y garganta honda; alrededor, la arena que levanta
+    R = 118; piel_ = mat('pielg', .55, noise=.25, nscale=3, bump=.5, bscale=20, ao=.8, coat=.2); enc = mat('encia', .22, noise=.12, coat=.6, ao=.5)
+    n, m = 150, 34; a = np.linspace(0, TAU, n, False); s = np.linspace(0, 1, m); A, Q = np.meshgrid(a, s); val = np.abs(np.cos(1.5*A+.4)); g = .30+.50*ab   # val: 0 en la comisura entre valvas
+    r = R*(1.06-(1.06-g-.1*(1-val)*ab)*Q**1.25); z = 8+62*np.sin(np.pi*np.minimum(1, Q*1.08)*.62)**.8+3.2*np.sin(Q*26)*(1-Q)-10*(1-val)**4*(1-Q*.4)+1.5*np.sin(A*17)*Q; V = np.stack([np.cos(A)*r, np.sin(A)*r, z], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(m-1), np.arange(n), indexing='ij'); F = np.stack([i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j], -1).reshape(-1, 4)
+    q = Q.reshape(-1); C = np.where((np.sin(q*26) > .1)[:, None], lin('#b98048'), lin('#94602f'))*(1-q[:, None]**4)+lin('#a8483c')*q[:, None]**4; C = C*(.72+.28*val.reshape(-1)[:, None]**.5); B(piel_, True).add((V, F), C)
+    B(enc, True).add(tr(lathe([(R*g+5, 58), (R*g*.86, 34), (R*g*.62, 4), (R*g*.36, -30), (.5, -50)], 60, False)), '#7c2026'); E(0, 0, -46, R*g*.5, R*g*.5, 6, '#160406', enc)
+    for k, (f, nn, L, zz) in enumerate([(1.0, 27, 30, 62), (.8, 21, 25, 40), (.58, 15, 19, 16)]):
+        B(enc, True).add(tr(torus(R*g*f+3, 5.5-k, 60, 10), 0, 0, zz-5), ['#b8504a', '#963a3a', '#6e2428'][k])
+        for u in range(nn): b = (u+.5*(k % 2))*TAU/nn; c, e = math.cos(b), math.sin(b); r0 = R*g*f+3; T([(c*r0, e*r0, zz-3), (c*(r0-L*.5), e*(r0-L*.5), zz+9), (c*(r0-L), e*(r0-L), zz+4)], 5-k*.8, pick(['#fff1d2', '#f0dcb4'], .05), gloss(), r1=.5, n=8)
+    for u in range(18): b = u*TAU/18+.2; c, e = math.cos(b), math.sin(b); T([(c*R*.93, e*R*.93, 40), (c*R*1.06, e*R*1.06, 46), (c*R*1.2, e*R*1.2, 36)], 6, '#f0dcb4', gloss(), r1=.6, n=8)
+    ar = mat('arena', .95, noise=.25, nscale=5, bump=.5, bscale=26, ao=.8); n2 = 96; a = np.linspace(0, TAU, n2, False); s = np.linspace(0, 1, 12); A, Q = np.meshgrid(a, s); al = 150+13*np.sin(A*5+1)+8*np.sin(A*11+2)+5*np.sin(A*19); r = R*.98+(al-R*.98)*Q; z = 19*np.sin(np.pi*np.clip(Q*.93+.12, 0, 1))**1.2*(1+.35*np.sin(A*9+3)*Q)-2; i, j = np.meshgrid(np.arange(11), np.arange(n2), indexing='ij')
+    B(ar, True).add((np.stack([np.cos(A)*r, np.sin(A)*r, z], -1).reshape(-1, 3), np.stack([i*n2+j, i*n2+(j+1) % n2, (i+1)*n2+(j+1) % n2, (i+1)*n2+j], -1).reshape(-1, 4)), '#d9a663'); seed(9); [B(stone()).add(tr(rock(RNG.uniform(4, 10)), math.cos(b)*d, math.sin(b)*d, 6), pick(['#b98048', '#d9a663', '#8f6236'])) for b, d in [(RNG.uniform(0, TAU), RNG.uniform(128, 158)) for _ in range(26)]]
 def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): puntera lustrosa, escote ribeteado, plantilla de cuero y lazo
     U = np.r_[np.linspace(0, .06, 16)**1, np.linspace(.065, .92, 90), np.linspace(.93, 1, 16)]
     an = lambda u: 58*min(1, (1-(1-min(1, u/.13))**2)**.5)*(1-.30*math.exp(-((u-.36)/.15)**2))*(1+.34*math.exp(-((u-.70)/.17)**2))*(max(0, 1-max(0, (u-.72)/.28)**2.6)**.5)
@@ -282,6 +373,41 @@ def aguila(bat, pleg=0):   # rapaz de cabeza blanca hacia +x: bat de -1 a 1 (ala
     for i in range(90): u = RNG.random(); a = RNG.uniform(-1.15, 1.15); r = 13.6*math.sqrt(max(.05, 1-((u*58-32+6)/34)**2)); pluma(-34+u*56, math.sin(a)*r, 33+math.cos(a)*r*.98, math.pi+RNG.uniform(-.2, .2), 11, 6.4, jit(['#6b4826', '#5a3c20', '#7d5830'][i % 3], .05))
     E(29, 0, 38, 14, 10.5, 10, '#f6f8fa', mat('nieveplu', .9, noise=.05, nscale=9, bump=1.1, bscale=22, streak=(1, 6, 1)), n=30); [pluma(25-abs(a)*2, math.sin(a)*10, 35+math.cos(a)*10, math.pi+a*.22, 15, 7, jit('#eef2f5', .02)) for a in (-1.2, 1.2, -.8, .8, -.4, .4, 0)]
     T([(39, 0, 39), (47, 0, 39), (53, 0, 35), (54, 0, 30)], 4.6, '#f2b01e', gloss(), r1=1.1, n=14); [(E(36, s*7.2, 41, 2.5, 2.2, 2.4, '#f7c948', gloss()), E(37, s*8, 41.6, 1.4, 1.2, 1.4, '#14100a', gloss()), T([(33, s*7.4, 44), (39, s*6.4, 43.4)], 1.1, '#d8dde2', cloth(), n=6)) for s in (-1, 1)]
+def espadin(f):   # espada de motosierra hacia +x (0…300): guía de acero con ranura y tres vaciados, y cadena dentada que corre alrededor (f de 0 a 1 avanza un paso de dos eslabones)
+    G = rrect(-6, -15, 292, 15, 14.8); H = G
+    for x in (70, 132, 194): H = H.difference(rrect(x, -5, x+40, 5, 5))
+    slab(H, 8, 17, '#c3ccd8', acero(), 1.6); slab(G.buffer(-10), 7, 8, '#30343c', metal(), .3); slab(rrect(22, -11.5, 252, -9.6, .9), 17, 17.7, '#e8432e', gloss(), .3); slab(rrect(22, 9.6, 252, 11.5, .9), 17, 17.7, '#e8432e', gloss(), .3)
+    for x in (12, 270): B(acero(), True).add(tr(cyl(5.4, 5, 20, 1.6), x, 0, 17), '#f0f3f8'); slab(rrect(x-3.4, -.8, x+3.4, .8, .4), 22, 22.5, '#3a3f49', metal(), .2)
+    L = G.buffer(3.2).exterior; n = 44; paso = L.length/n
+    for i in range(n):
+        q = (i+f*2)*paso % L.length; a, b = L.interpolate(q), L.interpolate((q+1.5) % L.length); r = math.atan2(b.y-a.y, b.x-a.x); s = -1 if L.is_ccw else 1; k = i % 2
+        B(acero(), True).add(tr(prism([(-6.2, -2.4), (6.2, -2.4), (6.2, 2.4), (-6.2, 2.4)], 0, 7, 1), a.x, a.y, 9, rot=r), '#5c6470' if k else '#828b99'); B(gold(), True).add(tr(cyl(1.5, 2, 10, .5), a.x, a.y, 16), '#d9b25a')
+        if k: B(acero(), True).add(tr(prism([(-6, s*1), (5.6, s*1), (6.4, s*8.6), (2.2, s*6.8), (-4.6, s*4.2)][::1 if s > 0 else -1], 0, 6, 1), a.x, a.y, 10.5, rot=r), '#eef2f8')
+def eslabones():   # tramo de cadena hacia +x que se repite cada 80: eslabón plano y eslabón de canto
+    for k in range(-1, 5):
+        x = k*80; slab(rrect(x-27, -15, x+27, 15, 15).difference(rrect(x-17.5, -6, x+17.5, 6, 6)), 9, 17, '#9aa3b1', acero(), 3.2); T([(x+20, 0, 13), (x+27, 0, 22), (x+53, 0, 22), (x+60, 0, 13)], 5, '#c2cad6', acero(), n=14)
+def monticulo(f):   # tierra removida que avanza hacia +x: lomo de terrones cuarteado, garras que asoman y migas que ruedan (f, fase del empuje; None = agujero con su corona)
+    so = mat('tierrat', .97, noise=.3, nscale=4, bump=.9, bscale=26, ao=.8); C = ['#7a4e2c', '#8c5c34', '#69421f', '#9a6a3e', '#5a3820']; seed(41)
+    if f is None:
+        B(cloth(), True).add(cyl(25, 1.4, 40, .2), '#0a0502'); B(so, True).add(lathe([(17, 1.2), (21, 2), (26, 9), (32, 15), (37, 11), (41, 2)], 60), '#3c2412')
+        for i in range(150): a = RNG.uniform(0, TAU); r = RNG.triangular(24, 54, 34); s = RNG.uniform(3.4, 8.5)*(1-abs(r-33)/34); B(so, True).add(tr(rock(max(1.8, s), .75), math.cos(a)*r, math.sin(a)*r, max(1, 14-abs(r-32)*.9)), jit(pick(C), .06))
+        for i in range(34): a = RNG.uniform(0, TAU); r = RNG.uniform(46, 62); B(so, True).add(tr(rock(RNG.uniform(1.2, 3), .8), math.cos(a)*r, math.sin(a)*r, 1), pick(C))
+        return
+    B(so, True).add(tr((ball(1, 40)[0]*np.array([41, 33, 25]), ball(1, 40)[1]), -2, 0, 0), '#5a3820')
+    for i in range(150):
+        u = RNG.uniform(-1, 1); w = RNG.uniform(-1, 1); p = RNG.uniform(0, 1)
+        if u*u+w*w > 1: continue
+        h = 25*math.sqrt(max(0, 1-u*u-w*w)); k = math.sin((f+p)*TAU); s = RNG.uniform(5, 10.5)*(1.12-.4*(u*u+w*w)); B(so, True).add(tr(rock(s, .72), -2+u*40+k*1.6, w*32, h*.94+k*2.2-2), jit(pick(C), .07))
+    for i in range(20): q = (RNG.random()+f) % 1; s = RNG.choice([-1, 1]); a = s*RNG.uniform(.5, 2.7); B(so, True).add(tr(rock(RNG.uniform(1.6, 3.8), .8), math.cos(a)*(38+q*18), math.sin(a)*(30+q*17), 2+6*math.sin(math.pi*q)), pick(C))
+    for s in (-1, 1):   # garras rosadas apartando la tierra
+        k = 5*math.sin((f+(0 if s > 0 else .5))*TAU); E(36+k, s*17, 9, 9, 7, 6, '#e8a0a8', gloss()); [T([(42+k, s*17+q*4.4, 10), (49+k, s*17+q*5.6, 9), (54+k, s*17+q*6, 4)], 1.9, '#f4ead4', gloss()) for q in (-1, 0, 1)]
+    E(40, 0, 13, 6.5, 6, 5.5, '#3a2618', cloth()); E(46, 0, 14, 3.6, 3.4, 3.2, '#ff8fa4', gloss())
+def buceo(f):   # charco de tinta vivo, en blanco (el juego lo tiñe): lomo brillante, lóbulos que respiran, onda de proa hacia +x y gotas sueltas
+    n, m = 120, 26; a = np.arange(n)*TAU/n; R = 40*(1+.09*np.sin(a*3+f*TAU)+.07*np.sin(a*5-f*TAU*2+1)+.05*np.sin(a*8+f*TAU))*(1+.13*np.cos(a)); t = np.linspace(0, 1, m)
+    r = R[None]*np.sin(t*math.pi/2)[:, None]; X, Y = r*np.cos(a), r*np.sin(a)*.86; d = np.hypot(X-6, Y); Z = 11*np.sqrt(np.clip(1-(r/R[None])**2.6, 0, 1))+2.6*np.sin(d*.34-f*TAU)*np.clip(1-r/R[None], 0, 1)+7*np.exp(-((X-14)**2+(Y*.8)**2)/150)
+    V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')
+    seed(7)
+    for k in range(9): q = (RNG.random()+f) % 1; b = math.pi+RNG.uniform(-1.3, 1.3); u = 44+q*14; s = 4.6*(1-q)+1; E(math.cos(b)*u, math.sin(b)*u*.86, s*.4, s*1.25, s, s*.8, '#b8b8b8', gloss(), b)
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -289,12 +415,21 @@ if __name__ == '__main__':
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp
     elif hoja == 'cubo': [grupo(lambda i=i: cubo(i), 80+i*160, 80) for i in range(4)]; shoot(sys.argv[1], 0, 0, 640, 160, esc, 40, alpha=True, expo=-.1, look='Medium High Contrast'); cubo_alfa(sys.argv[1])   # fx-cubo.webp
+    elif hoja == 'sierra': [grupo(lambda i=i: espadin(i/4), 14, 32+i*64) for i in range(4)]; grupo(eslabones, 0, 288); shoot(sys.argv[1], 0, 0, 320, 320, esc, 40, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-sierra.webp
     elif hoja == 'yoyo': grupo(yoyo, 120, 120); shoot(sys.argv[1], 0, 0, 240, 240, esc, 40, alpha=True, expo=-.35, look='Medium High Contrast')   # fx-yoyo.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
+    elif hoja == 'topo': [grupo(lambda f=f: monticulo(f), 64+i*128, 64) for i, f in enumerate((0, .33, .66, None))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-topo.webp
+    elif hoja == 'buceo': [grupo(lambda f=f: buceo(f), 64+i*128, 64) for i, f in enumerate((0, .25, .5, .75))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=-.5, look='High Contrast')   # fx-buceo.webp
+    elif hoja == 'cine': pelicula(); shoot(sys.argv[1], 0, 0, 512, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cine.webp
     elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
+    elif hoja == 'naipes': [grupo(lambda r=r, i=i: naipe(r, i), 65+i*130, 90) for i, r in enumerate(['10', 'J', 'Q', 'K', 'A', 'dorso', ''])]; shoot(sys.argv[1], 0, 0, 910, 180, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-naipes.webp
+    elif hoja == 'gemas': [grupo(lambda i=i: piedra_(i), 52+i*104, 52) for i in range(6)]; shoot(sys.argv[1], 0, 0, 624, 104, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-gemas.webp
+    elif hoja == 'escenario': escenario(); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
+    elif hoja == 'fauces': [grupo(lambda ab=ab: fauces(ab), 170+i*340, 170) for i, ab in enumerate((1, .5, 0))]; shoot(sys.argv[1], 0, 0, 1020, 340, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-fauces.webp
+    elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp

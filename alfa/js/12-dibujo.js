@@ -549,15 +549,22 @@ function visPoly(ox, oy, R) {
     pts.push([ox + dx * Math.min(R, best + 26), oy + dy * Math.min(R, best + 26)]); }   // un poco dentro del muro, para que se vea su cara
   return pts;
 }
-function drawMazeFog(cx, cy) {
+let fogCv2 = null;
+function drawMazeFog(cx, cy) {   // lo que no ves queda en penumbra azulada: se adivina la traza de los muros, y el borde de lo visible se deshace en vez de cortarse
   if (curBiome !== 'claro' || !me || game.lobby) return;
-  if (!fogCv) fogCv = document.createElement('canvas'); const w = Math.ceil(VW), h = Math.ceil(VH); if (fogCv.width !== w || fogCv.height !== h) { fogCv.width = w; fogCv.height = h; }
-  const g = fogCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(6,8,10,.94)'; g.fillRect(0, 0, w, h);
-  g.globalCompositeOperation = 'destination-out';
-  for (const Q of players) { if (Q.dead) continue; const R = 1000, inW = mapWalls.some(w => Q.x > w.x && Q.x < w.x + w.w && Q.y > w.y && Q.y < w.y + w.h); if (!inW || !Q._fogP) Q._fogP = [Q.x, Q.y]; const pts = visPoly(Q._fogP[0], Q._fogP[1], R), hl = g.createRadialGradient(Q.x - cx, Q.y - cy, 20, Q.x - cx, Q.y - cy, 120); hl.addColorStop(0, 'rgba(0,0,0,.85)'); hl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hl; g.fillRect(Q.x - cx - 120, Q.y - cy - 120, 240, 240);   // en una embestida que roza el muro se mira desde el último sitio libre
-    const gr = g.createRadialGradient(Q.x - cx, Q.y - cy, R * 0.55, Q.x - cx, Q.y - cy, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x - cx, y - cy) : g.moveTo(x - cx, y - cy)); g.closePath(); g.fill(); }
-  ctx.drawImage(fogCv, 0, 0, VW, VH);
+  const K = 0.25, low = OPT.fx === 'bajo', w = Math.ceil(VW * K), h = Math.ceil(VH * K); if (!fogCv) { fogCv = document.createElement('canvas'); fogCv2 = document.createElement('canvas'); }
+  for (const c of [fogCv, fogCv2]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  if (!low && !((game.night || 0) > 0.1)) atmoHaces();   // los haces de sol van por debajo de la penumbra
+  const g = fogCv.getContext('2d'), q = fogCv2.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.setTransform(K, 0, 0, K, -cx * K, -cy * K);
+  for (const Q of players) { if (Q.dead) continue; const R = 1000, inW = mapWalls.some(w => Q.x > w.x && Q.x < w.x + w.w && Q.y > w.y && Q.y < w.y + w.h); if (!inW || !Q._fogP) Q._fogP = [Q.x, Q.y];   // en una embestida que roza el muro se mira desde el último sitio libre
+    const pts = visPoly(Q._fogP[0], Q._fogP[1], R), hl = q.createRadialGradient(Q.x, Q.y, 20, Q.x, Q.y, 130); hl.addColorStop(0, 'rgba(0,0,0,.85)'); hl.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = hl; q.fillRect(Q.x - 130, Q.y - 130, 260, 260);
+    const gr = q.createRadialGradient(Q.x, Q.y, R * 0.5, Q.x, Q.y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    q.fillStyle = q.strokeStyle = gr; q.lineWidth = 34; q.lineJoin = 'round'; q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.fill(); q.stroke(); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(7,11,20,.93)'; g.fillRect(0, 0, w, h);
+  g.setTransform(K, 0, 0, K, -cx * K, -cy * K); for (const m of mapWalls) { if (m.x > cx + VW || m.y > cy + VH || m.x + m.w < cx || m.y + m.h < cy) continue; g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(m.x, m.y, m.w, m.h); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(74,108,156,.13)'; g.fillRect(m.x, m.y, m.w, m.h); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; const N = low ? 6 : 14; g.globalAlpha = 1;   // desenfoque barato: la misma mancha en espiral, cada vez con menos peso
+  for (let i = 0; i < N; i++) { const r = 7.5 * Math.sqrt((i + 0.5) / N), a = i * 2.39996; g.globalAlpha = 1 - Math.pow(0.012, 1 / N); g.drawImage(fogCv2, Math.cos(a) * r, Math.sin(a) * r); }
+  g.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.drawImage(fogCv, 0, 0, VW, VH);
 }
 function claroEvents(dt) {
   if (game.clProps !== props) { game.clProps = props; game.dayT = 45; game.isNight = false; game.night = 0; game.gateF = 0; }

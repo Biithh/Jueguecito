@@ -28,10 +28,10 @@ function hkConeSpr() {   // suelo arrancado por el aplauso (cono hacia +x)
   return rkSpr('hkcone', 512, (g, S) => {
     let s = 7; const rn = () => ((s = (s * 9301 + 49297) % 233280) / 233280), c = S / 2; g.lineCap = 'round';
     for (let i = 0; i < 26; i++) { const b = (rn() - 0.5) * 1.35, d = S * (0.03 + rn() * 0.36), q = S * (0.03 + rn() * 0.05), x = c + Math.cos(b) * d, y = c + Math.sin(b) * d, gr = g.createRadialGradient(x, y, 0, x, y, q * 1.6); gr.addColorStop(0, 'rgba(38,26,16,.34)'); gr.addColorStop(1, 'rgba(38,26,16,0)'); g.fillStyle = gr; g.fillRect(x - q * 2, y - q * 2, q * 4, q * 4); }   // tierra removida, sin borde
-    for (let i = 0; i < 10; i++) {
-      let a = (i / 9 - 0.5) * 1.4 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.19 + rn() * 0.2);
-      for (let k = 0; k < 8; k++) { a += (rn() - 0.5) * 0.7; x += Math.cos(a) * L / 8; y += Math.sin(a) * L / 8; pts.push([x, y]); }
-      efFisura(g, pts, 9 - (i % 4) * 1.4, 0.95, i * 17);
+    for (let i = 0; i < 6; i++) {
+      let a = (i / 5 - 0.5) * 1.35 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.19 + rn() * 0.2);
+      for (let k = 0; k < 8; k++) { a += (rn() - 0.5) * 0.5; x += Math.cos(a) * L / 8; y += Math.sin(a) * L / 8; pts.push([x, y]); }
+      efFisura(g, pts, 11 - (i % 3) * 2, 0.97, i * 17);
     }
   });
 }
@@ -153,7 +153,7 @@ function drawVerdeAir(cx, cy) {
       g.save(); g.globalAlpha = Math.min(1, (1 - f) * 4); g.translate(x, y - o.z); g.rotate(o.rot); g.fillStyle = o.c; g.strokeStyle = '#1c1917'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < 5; k++) { const b = k / 5 * TAU, rr = o.s * (0.65 + 0.35 * Math.sin(k * 2.1 + o.seed)); g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke();
       g.fillStyle = 'rgba(255,245,230,.25)'; g.beginPath(); g.arc(-o.s * 0.25, -o.s * 0.25, o.s * 0.35, 0, TAU); g.fill(); g.restore();
     }
-    else if (o.k === 'hkdust') { const s = o.s * (0.6 + f * 0.9); g.globalAlpha = 0.55 * (1 - f) * Math.min(1, f * 8); g.drawImage(hkDustSpr(), x - s, y - s, s * 2, s * 2); }
+    else if (o.k === 'hkdust') { const s = o.s * (0.6 + f * 0.9); g.globalAlpha = 0.55 * (1 - f) * Math.min(1, f * 8); efVol(g, null, x - s, y - s, s * 2, s * 2); }
     else if (o.k === 'hksteam') { const s = o.s * (0.6 + f); g.globalAlpha = 0.35 * Math.sin(f * Math.PI); g.drawImage(rkGlowSpr('226,232,240'), x - s, y - s, s * 2, s * 2); }
     else if (o.k === 'hkember') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.drawImage(rkGlowSpr(HK_G), x - 5, y - 5, 10, 10); g.restore(); }
     else if (o.k === 'hkstar') {   // estrella de impacto: pinchos blancos con corona verde

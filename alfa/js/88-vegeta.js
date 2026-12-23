@@ -36,8 +36,7 @@ function vgAuraSparks(Q, rgb, k, bolts) {   // chispas que suben y chispazos el√
 function drawVgKi(b, x, y, a) {
   const g = ctx, r = b.r, c = Math.cos(a), s = Math.sin(a), t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter';
-  for (let k = 1; k <= 4; k++) { g.globalAlpha = 0.32 - k * 0.06; g.drawImage(rkGlowSpr(VG_GOLD), x - c * k * r * 1.3 - r * (2.4 - k * 0.3), y - s * k * r * 1.3 - r * (2.4 - k * 0.3), r * (4.8 - k * 0.6), r * (4.8 - k * 0.6)); }
-  g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(VG_GOLD), x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
+  g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(VG_GOLD), x - r * 2, y - r * 2, r * 4, r * 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;   // la cola y los anillos los pone efCola
   efBola(g, x, y, r * 1.25, '#ffd23f', 1, t * 9, b.x | 0);
   g.restore();
 }
@@ -100,7 +99,7 @@ function vgBoomAir(m, cx, cy) {   // c√∫pula de luz que crece y se deshace en hu
   }
   const sw = rkOut(Math.min(1, f * 2.2)); if (sw < 1) efOnda(g, x, y, R * (0.4 + 1.0 * sw), sw, m.blue ? '#7dd3fc' : '#9cc4ff', 1 - sw, OPT.fx === 'bajo');   // onda de choque
   g.globalCompositeOperation = 'source-over';
-  if (f > 0.25) { const p = (f - 0.25) / 0.75, n = 12; for (let i = 0; i < n; i++) { const a = i * TAU / n + vgH(i, m.seed) * 0.4, rr = R * (0.55 + 0.4 * p), s = R * (0.28 + 0.2 * p); g.globalAlpha = 0.5 * (1 - p); g.drawImage(rkSmokeSpr(), x + Math.cos(a) * rr - s, y + Math.sin(a) * rr - s - p * 20, s * 2, s * 2); } }   // anillo de humo
+  if (f > 0.25) { const p = (f - 0.25) / 0.75, n = 12; for (let i = 0; i < n; i++) { const a = i * TAU / n + vgH(i, m.seed) * 0.4, rr = R * (0.55 + 0.4 * p), s = R * (0.28 + 0.2 * p); g.globalAlpha = 0.5 * (1 - p); efVol(g, '#4a4352', x + Math.cos(a) * rr - s, y + Math.sin(a) * rr - s - p * 20, s * 2, s * 2); } }   // anillo de humo
   g.restore(); g.globalAlpha = 1;
 }
 
@@ -176,7 +175,7 @@ function drawVgAir(cx, cy) {
     else if (o.k === 'vgpop') { const r = o.r * (0.4 + rkOut(f)); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5 * (1 - f) + 0.5; efCirc(g, x, y, r); g.fillStyle = '#fff'; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.arc(x, y, r * 0.35 * (1 - f), 0, TAU); g.fill(); }
     else if (o.k === 'vgpalm') { g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.fillStyle = '#fffbeb'; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, L = i % 2 ? 8 : 14; g.moveTo(0, 0); g.lineTo(Math.cos(a - 0.2) * 3, Math.sin(a - 0.2) * 3); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.lineTo(Math.cos(a + 0.2) * 3, Math.sin(a + 0.2) * 3); } g.fill(); g.restore(); }
     else if (o.k === 'vgin') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy, qx = o.x + (o.tx - o.x) * Math.max(0, p - 0.25) - cx, qy = o.y + (o.ty - o.y) * Math.max(0, p - 0.25) - cy; g.globalAlpha = 0.8 * (1 - f * 0.5); g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(px, py); g.stroke(); g.fillStyle = '#fff'; g.fillRect(px - 1, py - 1, 2, 2); }
-    else if (o.k === 'vgsmoke') { g.globalCompositeOperation = 'source-over'; const r = o.s * (0.6 + f); g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2); }
+    else if (o.k === 'vgsmoke') { g.globalCompositeOperation = 'source-over'; const r = o.s * (0.6 + f); efBocanada(g, x, y, r * 0.9, f, '#8b8494', 0.55, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }

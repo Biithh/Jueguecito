@@ -909,7 +909,7 @@ function thanosBeam() {   // la habilidad depende de la gema activa
 function thanosSnap() {
   const n = (P.stones || []).length; thSnapFx(n);
   if (n >= 6) {
-    cutin('*chasquido*', 'Perfectamente equilibrado, como todo debería estar'); game.flash = 0.8; sfx('nuke');
+    cutin('*chasquido*', 'Perfectamente equilibrado, como todo debería estar'); game.flash = 0.3; sfx('nuke');
     for (const e of enemies) {
       if (e.dead || e.dummy) continue;
       if (e.type === 'jefe') { damageEnemy(e, e.maxHp * 0.25, true); continue; }

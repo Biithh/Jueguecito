@@ -1738,7 +1738,8 @@ function drawZone(z, cx, cy) {
     { const c = shrine ? '42,6,8' : z.kind === 'frames' ? '11,10,36' : '11,16,40', G = ctx.createRadialGradient(x, y, 0, x, y, z.r); G.addColorStop(0, `rgba(${c},.42)`); G.addColorStop(0.75, `rgba(${c},.72)`); G.addColorStop(1, `rgba(${c},.9)`); ctx.globalAlpha = op; ctx.fillStyle = G; circle(x, y, z.r); ctx.fill(); }
     if (z.kind === 'frames') {   // dentro: tiras de película de cristal
       ctx.globalAlpha = 0.5 * op; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.5;
-      for (let k = 0; k < 10; k++) { const a = z.seed + k * 0.63 + z.t * 0.2, rr = z.r * (0.25 + (k % 4) * 0.18); ctx.save(); ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); ctx.rotate(a); ctx.fillStyle = 'rgba(186,230,253,.15)'; ctx.fillRect(-18, -24, 36, 48); ctx.strokeRect(-18, -24, 36, 48); ctx.restore(); }
+      if (OPT.fx !== 'bajo' && artGet('fx-cine')) for (let k = 0; k < 9; k++) { const a = z.seed + k * 2.4 + z.t * (0.1 + (k % 3) * 0.05), rr = z.r * (0.26 + (k % 4) * 0.17), q = 0.75 + (k * 0.37 % 1) * 0.6; pjPanel(ctx, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 34 * q, 42 * q, a * 0.7 + Math.sin(z.t * 1.3 + k) * 0.2, 0.8 * op, 0); }   // fotogramas sueltos que flotan y giran despacio
+      else for (let k = 0; k < 10; k++) { const a = z.seed + k * 0.63 + z.t * 0.2, rr = z.r * (0.25 + (k % 4) * 0.18); ctx.save(); ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); ctx.rotate(a); ctx.fillStyle = 'rgba(186,230,253,.15)'; ctx.fillRect(-18, -24, 36, 48); ctx.strokeRect(-18, -24, 36, 48); ctx.restore(); }
     }
     ctx.globalCompositeOperation = 'lighter';
     if (shrine) { ctx.globalAlpha = 0.5 * op; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5; for (let i = 0; i < 14; i++) { const a = z.seed + i * 1.7 + z.t * 0.3, r0 = z.r * (0.2 + (i % 5) * 0.15); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a + 0.4) * (r0 + 40), y + Math.sin(a + 0.4) * (r0 + 40)); ctx.stroke(); } }
@@ -1770,10 +1771,15 @@ function drawZone(z, cx, cy) {
     const tt = z.t - z.delay; if (tt < 0) { ctx.restore(); return; }
     if (!z.bit) {
       const f2 = tt / z.warn, pul = 0.5 + 0.5 * Math.sin(z.t * (6 + f2 * 14));
+      if (efGrieta(ctx, x, y, z.r * (0.45 + 0.75 * f2), 0.35 + 0.6 * f2, (z.seed2 || 0) + Math.sin(z.t * 31) * 0.012 * f2, 1)) {   // la arena se abomba, se raja y tiembla; el borde rojo dice hasta dónde muerde
+        efAura(ctx, x, y, z.r, '#ff4636', 0.75 + 0.25 * pul, z.t * (1 + f2 * 2)); if (OPT.fx !== 'bajo') for (let k = 0; k < 14; k++) { const v = (z.t * 1.3 + srnd(k, 3211)) % 1, a = k * 2.4, d = z.r * (0.2 + 0.7 * srnd(k, 3212)), q = (8 + 12 * v) * (0.5 + f2); ctx.globalAlpha = 0.55 * Math.sin(Math.PI * v) * f2; ctx.drawImage(cdSoft('222,180,120'), x + Math.cos(a) * d - q, y + Math.sin(a) * d - 30 * v - q, q * 2, q * 2); }
+        ctx.globalAlpha = 1; ctx.restore(); return;
+      }
       ctx.fillStyle = `rgba(220,38,38,${0.1 + f2 * 0.2})`; circle(x, y, z.r); ctx.fill();
       ctx.strokeStyle = `rgba(239,68,68,${0.6 + pul * 0.4})`; ctx.lineWidth = 4; efCirc(ctx, x, y, z.r);
       ctx.lineWidth = 2; efCirc(ctx, x, y, z.r * f2);
       ctx.strokeStyle = 'rgba(120,80,30,.5)'; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { const a = k + z.t * 2; ctx.beginPath(); ctx.arc(x, y, z.r * (0.3 + 0.1 * k), a, a + 1); ctx.stroke(); }   // la arena se agrieta
+    } else if (efFauces(ctx, x, y, z.r, tt - z.warn, z.seed2 || 0)) { ctx.restore(); return;
     } else {
       const up = tt - z.warn, s2 = up < 0.25 ? up / 0.25 : up < 0.9 ? 1 : Math.max(0, 1 - (up - 0.9) / 0.5), R = z.r * 1.05 * s2;
       ctx.fillStyle = 'rgba(80,50,20,.6)'; circle(x, y, z.r * 0.9); ctx.fill();   // el agujero

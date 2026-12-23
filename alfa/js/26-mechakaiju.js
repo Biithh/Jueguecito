@@ -160,7 +160,7 @@ function drawMechaGround(cx, cy) {
 function drawMechaAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
-    if (o.k === 'mksmoke') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.4); g.globalAlpha = 0.7 * (1 - f); g.drawImage(kjDustSpr(), o.x - cx - r, o.y - cy - r, r * 2, r * 2); }
+    if (o.k === 'mksmoke') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.4); efBocanada(g, o.x - cx, o.y - cy, r * 0.8, f, '#8a8580', 0.7, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
     else if (o.k === 'mkhex') { const f = o.t / o.life; g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.rot); g.globalAlpha = 1 - f; mkHexPath(g, 0, 0, o.s); g.fillStyle = `rgba(${MK_ICE},.35)`; g.fill(); g.strokeStyle = `rgb(${MK_CYAN})`; g.lineWidth = 1.5; g.stroke(); g.restore(); }
   }
   g.globalAlpha = 1;

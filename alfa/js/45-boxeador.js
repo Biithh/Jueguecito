@@ -26,7 +26,7 @@ function bxBlackFlashFx(hit) {
   rkGlow(x, y, 90, 0.2, BX_RED); rkRing(x, y, 10, 110, 0.35, 10, BX_RED, 6); rkRing(x, y, 6, 60, 0.2, 4, '255,255,255', 0);
   rfx({ k: 'bxwarp', x, y, life: 0.35 }); rfx({ k: 'bxkanji', x, y: y - 46, life: 0.9 }); rfx({ k: 'bxdark', life: 0.18 });
   for (let i = 0; i < 6; i++) rkChunk(x, y, a + rand(-0.8, 0.8), rand(150, 300), '#1c1917');
-  kjCracks(x, y, 10, 70, 7, 1.2, BX_RED);
+  later(0.1, () => kjCracks(x, y, 10, 70, 7, 1.2, BX_RED));
 }
 // puño divergente (C): golpe y explosión de energía maldita azul con retraso
 function bxDivergentFx(t) {
@@ -36,13 +36,13 @@ function bxDivergentFx(t) {
 // forma maldita: marcas de Sukuna, aura roja con llamas negras y cortes que marcan el suelo
 function bxCurseFx(Q, cx, cy, lay) {
   const st = Q._bx || (Q._bx = {}), on = Q.curse > 0, g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
-  if (on && !st.cur) { st.cur = { t0: t }; rkGlow(Q.x, Q.y, 180, 0.4, BX_RED); rkRing(Q.x, Q.y, 20, 260, 0.6, 10, BX_RED, 6); for (let i = 0; i < 10; i++) bxBlackBolt(Q.x, Q.y, i / 10 * TAU, 90); game.shake = Math.max(game.shake, 10); }
+  if (on && !st.cur) { st.cur = { t0: t }; rkGlow(Q.x, Q.y, 180, 0.4, BX_RED); rkRing(Q.x, Q.y, 20, 260, 0.6, 10, BX_RED, 6); for (let i = 0; i < 10; i++) bxBlackBolt(Q.x, Q.y, i / 10 * TAU, 90); game.shake = Math.max(game.shake, 10); kfx({ k: 'hkcrater', x: Q.x, y: Q.y, r: 120, life: 6, v: 1, rot: 0.6 }); kjDust(Q.x, Q.y, 80, 0.8); }
   if (!on && st.cur) { st.cur = null; }
   if (!on) return;
   const k = Math.min(1, (t - st.cur.t0) / 0.4);
   if (lay === 0) {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.3 + 0.1 * Math.sin(t * 7)) * k; g.drawImage(rkGlowSpr(BX_RED), x - 60, y - 60, 120, 120); g.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < 6; i++) { const p = (t * 1.4 + i / 6) % 1, a = i * 2.1 + t, r = Q.r + 4 + p * 10; g.globalAlpha = Math.sin(Math.PI * p) * 0.8 * k; g.fillStyle = '#0b0b0f'; g.beginPath(); g.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r - p * 14, 4, 7, a, 0, TAU); g.fill(); }   // llamas negras
+    { const n = OPT.fx === 'bajo' ? 5 : 9; let ok = true; for (let i = 0; i < n && ok; i++) { const a = i / n * TAU + t * 0.35, r = Q.r * 0.75; ok = efLengua(g, 'maldito', x + Math.cos(a) * r, y + Math.sin(a) * r, 54 + 16 * Math.sin(t * 6 + i * 2.3), a + 0.25 * Math.sin(t * 4 + i), t * 0.9 + i * 0.37, 0.85 * k, i % 2); } }   // llamas malditas: negras con el filo rojo
     g.globalAlpha = 1;
   } else {   // marcas bajo los ojos (líneas negras), por encima de la ficha
     const a = Q.angle; g.strokeStyle = '#0b0b0f'; g.lineWidth = 1.6; g.globalAlpha = k;

@@ -9,6 +9,7 @@ const MS_SPARK = '254,215,170', MS_HOT = '249,115,22', MS_STEEL = '203,213,225';
 
 // ---------------------------------------------------------------- espada de motosierra (dibujo reutilizable, mira hacia +x)
 function msBar(x0, L, w, run, hot) {
+  if (efEspadin(ctx, x0, L, w * 1.25, run)) { if (hot > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hot * 0.6; ctx.drawImage(rkGlowSpr(MS_HOT), x0 + L - 18, -18, 36, 36); ctx.restore(); } return; }
   hrect(x0, -w / 2, L, w, '#9ca3af', '#374151', 1.2, w / 2);   // espada
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0 + 2, -w / 2 + 1.2, L - 6, 1.4);   // brillo
   const off = run % 6; ctx.fillStyle = '#1f2937';
@@ -34,11 +35,9 @@ function msCut(hits) {
 // ---------------------------------------------------------------- Peonza (habilidad)
 function drawMsSpin(Q, cx, cy) {
   const sp = Q.spinSaw, x = Q.x - cx, y = Q.y - cy, SL = 60 * (Q.reachMult || 1), R = Q.r + SL, g = ctx, k = Math.min(1, (2.5 - sp.t) * 6, sp.t * 4);
-  g.save(); g.globalAlpha = 0.18 * k; g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.arc(x, y, Q.r + 4, 0, TAU, true); g.fill();   // disco borroso
-  g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) { const b = sp.rot - i * 0.35; g.globalAlpha = (0.5 - i * 0.14) * k; g.strokeStyle = `rgb(${MS_STEEL})`; g.lineWidth = 10 - i * 2; g.beginPath(); g.arc(x, y, R - 6, b - 0.6, b); g.stroke(); g.beginPath(); g.arc(x, y, R - 6, b + Math.PI - 0.6, b + Math.PI); g.stroke(); }   // estelas de las dos sierras
-  g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${MS_SPARK})`; g.lineWidth = 2; g.setLineDash([3, 9]); g.lineDashOffset = -game.t * 200; efCirc(g, x, y, R + 2); g.setLineDash([]);   // anillo de chispas
-  g.restore();
+  g.save(); g.globalAlpha = 0.5 * k; g.drawImage(cdSoft('20,24,34'), x - R * 1.1 + 4, y - R * 1.1 + 8, R * 2.2, R * 2.2); g.restore();   // sombra del molinete
+  for (const s of [0, Math.PI]) if (!efTajo(g, x, y, R + 5, sp.rot + s, 2.3, 1, 0.2, '#b9c7da', 0.8 * k)) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${MS_STEEL})`; g.globalAlpha = 0.4 * k; g.lineWidth = 9; g.beginPath(); g.arc(x, y, R - 6, sp.rot + s - 0.8, sp.rot + s); g.stroke(); g.restore(); }   // estela de acero de cada espada
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; for (let i = 1; i < 5; i++) for (const s of [0, Math.PI]) { const b = sp.rot + s - i * 0.11; g.globalAlpha = 0.16 * k * (1 - i / 5); g.save(); g.translate(x, y); g.rotate(b); msBar(Q.r - 2, SL, 9, game.t * 120, 0); g.restore(); } g.restore();   // filos fantasma
   for (const s of [0, Math.PI]) { g.save(); g.translate(x, y); g.rotate(sp.rot + s); msBar(Q.r - 2, SL, 9, game.t * 120, 0.4); g.restore(); }
   for (let i = 0; i < 2; i++) { const b = sp.rot + i * Math.PI, px = Q.x + Math.cos(b) * R, py = Q.y + Math.sin(b) * R, tg = b + Math.PI / 2; if (Math.random() < 0.8) rfx({ k: 'msspark', x: px, y: py, vx: Math.cos(tg) * rand(250, 420), vy: Math.sin(tg) * rand(250, 420), drag: 0.02, life: rand(0.15, 0.3) }); }   // chispas tangentes
   if (Math.random() < 0.3) rfx({ k: 'msexh', x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), vx: rand(-30, 30), vy: -30, life: 0.7, s: rand(10, 14) });
@@ -47,7 +46,7 @@ function drawMsSpin(Q, cx, cy) {
 
 // ---------------------------------------------------------------- sierra lanzada (C)
 function drawMsBlade(b, x, y) {
-  const g = ctx, R = b.r * 1.15, rot = game.t * 30;
+  const g = ctx, R = b.r * 1.15, rot = game.t * 30; if (efArma(g, 'sierra', x, y, R * 2.3, rot)) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(MS_SPARK), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6); g.restore(); if (Math.random() < 0.6) { const a = Math.random() * TAU; rfx({ k: 'msspark', x: b.x + Math.cos(a) * R, y: b.y + Math.sin(a) * R, vx: Math.cos(a + 1.57) * 300, vy: Math.sin(a + 1.57) * 300, drag: 0.02, life: 0.2 }); } return; }
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25; g.fillStyle = `rgb(${MS_STEEL})`; g.beginPath(); g.arc(x, y, R * 1.25, 0, TAU); g.fill(); g.restore();
   g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = '#cbd5e1'; g.strokeStyle = '#334155'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, rr = i % 2 ? R * 0.82 : R; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(0, 0, R * 0.62, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(-R * 0.2, -R * 0.2, R * 0.3, Math.PI, Math.PI * 1.6); g.lineTo(0, 0); g.fill();
@@ -87,7 +86,7 @@ function drawMotosierraAir(cx, cy) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 115) continue;   // solo las 'ms…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'msspark') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = o.hot ? `rgb(${MS_HOT})` : f < 0.3 ? '#fff' : `rgb(${MS_SPARK})`; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x - o.vx * 0.035, y - o.vy * 0.035); g.stroke(); g.restore(); }
-    else if (o.k === 'msexh') { const s = o.s * (0.6 + f); g.globalAlpha = (o.dark ? 0.55 : 0.35) * Math.sin(f * Math.PI); g.drawImage(o.dark ? rkSmokeSpr() : rkGlowSpr('203,213,225'), x - s, y - s, s * 2, s * 2); }
+    else if (o.k === 'msexh') { const s = o.s * (0.6 + f); g.globalAlpha = (o.dark ? 0.55 : 0.35) * Math.sin(f * Math.PI); efVol(g, o.dark ? '#4a4352' : '#cbd5e1', x - s, y - s, s * 2, s * 2); }
     else if (o.k === 'msdrop') { g.globalAlpha = 1 - f; g.fillStyle = '#7f1d1d'; g.beginPath(); g.arc(x, y, 2, 0, TAU); g.fill(); }
     else if (o.k === 'msgash') { const e = o.e; if (!e || e.dead) continue; const ex = e.x - cx, ey = e.y - cy, L = e.r * 1.5; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = o.hot ? `rgb(${MS_HOT})` : '#fff'; g.lineWidth = (o.hot ? 4 : 2.5) * (1 - f) + 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex - Math.cos(o.a + 1.57) * L, ey - Math.sin(o.a + 1.57) * L); g.lineTo(ex + Math.cos(o.a + 1.57) * L, ey + Math.sin(o.a + 1.57) * L); g.stroke(); g.restore(); }   // corte blanco sobre el mob
     else if (o.k === 'msrev') { const sc = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.65 ? 1 - (f - 0.65) / 0.35 : 1; g.save(); g.translate(x + (f < 0.5 ? rand(-3, 3) : 0), y - f * 12); g.scale(sc, sc); g.rotate(-0.08); g.globalAlpha = al; g.font = '900 26px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#431407'; g.strokeText('¡BRRRUM!', 0, 0); g.fillStyle = '#fdba74'; g.fillText('¡BRRRUM!', 0, 0); g.textBaseline = 'alphabetic'; g.restore(); }

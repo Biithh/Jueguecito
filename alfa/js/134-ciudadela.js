@@ -6,7 +6,7 @@
 // Las posiciones coinciden con las del guion de Python (si mueves algo, hay que moverlo en los dos sitios). Prefijo: cd
 
 const CD = { x: 1040, y: 860, m: 300, k: 0 };   // centro de la plaza y margen de la foto alrededor del mundo
-const CD_TREES = [[1575, 540, 98, 'v', 1], [505, 1180, 98, 'v', 2], [790, 470, 56, 'r', 3], [440, 660, 56, 'r', 4], [1290, 470, 56, 'r', 5], [1640, 660, 56, 'r', 6], [790, 1250, 56, 'r', 7], [440, 1060, 56, 'r', 8], [1640, 1060, 56, 'r', 9], [1290, 1250, 56, 'r', 10],
+const CD_TREES = [[1575, 540, 98, 'v', 1], [505, 1180, 98, 'v', 2], [790, 470, 56, 'r', 3], [440, 660, 56, 'v', 4], [1290, 470, 56, 'r', 5], [1640, 660, 56, 'r', 6], [790, 1250, 56, 'r', 7], [440, 1060, 56, 'r', 8], [1640, 1060, 56, 'v', 9], [1290, 1250, 56, 'v', 10],
   [1860, 150, 66, 'r', 11], [2060, 470, 72, 'v', 12], [2480, 150, 78, 'r', 13], [2490, 420, 64, 'v', 14], [1900, 420, 46, 'v', 15], [1880, 1270, 56, 'n', 16], [1790, 1560, 58, 'n', 17], [2510, 1290, 58, 'n', 18], [2500, 1560, 66, 'n', 19], [1960, 1590, 50, 'n', 20], [104, 1130, 46, 'v', 21], [118, 590, 50, 'v', 22], [480, 1580, 44, 'v', 23], [1260, 1560, 50, 'v', 24]];
 const CD_LAMPS = [[890, 400], [1190, 400], [890, 585], [1190, 585], [905, 1135], [1175, 1135], [905, 1330], [1175, 1330], [322, 690], [322, 1030], [560, 742], [560, 978], [1520, 742], [1520, 978], [1760, 742], [1760, 978], [420, 180], [660, 200], [1370, 190], [1860, 640], [1860, 1090], [420, 1530], [850, 1560], [1620, 1560], [1960, 1290], [170, 480], [170, 1240]];
 const CD_HEDGES = [[[380,412],[380,486]],[[380,594],[380,720],[451,720]],[[559,720],[698,720],[709,694],[733,654],[761,617],[783,594]],[[882,486],[882,412],[559,412]],[[451,412],[380,412]],[[380,1000],[380,1126]],[[380,1234],[380,1308],[451,1308]],[[559,1308],[882,1308],[882,1234]],[[783,1126],[761,1103],[733,1066],[709,1026],[698,1000],[559,1000]],[[451,1000],[380,1000]],[[1297,594],[1319,617],[1347,654],[1371,694],[1382,720],[1521,720]],[[1629,720],[1700,720],[1700,594]],[[1700,486],[1700,412],[1629,412]],[[1521,412],[1198,412],[1198,486]],[[1198,1234],[1198,1308],[1521,1308]],[[1629,1308],[1700,1308],[1700,1234]],[[1700,1126],[1700,1000],[1629,1000]],[[1521,1000],[1382,1000],[1371,1026],[1347,1066],[1319,1103],[1297,1126]]];
@@ -136,7 +136,7 @@ function cdGround() {
     g.strokeStyle = '#dcf9ff'; for (let i = 0; i < 7; i++) { const f = (t * 0.22 + srnd(i, 5)) % 1, px = 2230 + (srnd(i, 6) - 0.5) * 240, py = 300 + (srnd(i, 7) - 0.5) * 120; if (Math.abs(px - 2237) < 60) continue; g.globalAlpha = 0.4 * Math.sin(Math.PI * f); g.lineWidth = 1.6; g.beginPath(); g.arc(px, py, 4 + f * 24, 0, TAU); g.stroke(); } g.globalAlpha = 1;
   }
   for (const [i, [x, y]] of CD_BRASEROS.entries()) if (cdSee(x, y, 70)) cdFire(g, x, y + 4, t + i * 1.3 + 5);   // braseros de las torres
-  cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); cdVisitas(g, t);
+  cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); ftPalomas(g, t, low, CD_PALOMAS, CD_PAL); cdVisitas(g, t);
   { const n = lbNear('start');   // la alfombra guía hacia el portal: los rombos se encienden uno tras otro
     if (cdSee(1040, 500, 140)) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const f = Math.max(0, Math.sin(t * 2.6 + i * 0.75)); g.globalAlpha = 0.8 * f * f; g.drawImage(cdSoft('255,214,110'), 1040 - 30, 440 + i * 36 - 24, 60, 48); } g.restore(); }
     cdPortal(1040, 232, n); }
@@ -270,7 +270,7 @@ function cdAir(cx, cy) {
   g.restore(); g.globalAlpha = 1;
   LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
 }
-const CD_LABELS = [];
+const CD_LABELS = [], CD_PALOMAS = [[640, 862], [1430, 905], [1040, 1390], [1806, 980], [300, 1240]], CD_PAL = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
   if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
 }

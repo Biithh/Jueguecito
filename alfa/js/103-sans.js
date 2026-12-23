@@ -232,6 +232,7 @@ const q = efHoja('fx-halo', '#58d6ff', 64, 64), im = artGet('fx-quemado');   // 
   }
   for (const o of KFX) {
     if (o.k !== 'sncrack') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (artGet('fx-grieta')) { efGrieta(g, x, y, 40, Math.min(1, (1 - f) * 2.2), o.seed * 1.7 + o.a, Math.min(1, o.t * 9)); continue; }
     if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue;
     g.save(); g.translate(x, y); g.globalAlpha = 0.6 * Math.min(1, (1 - f) * 2); g.strokeStyle = '#0b1120'; g.lineWidth = 2; g.lineCap = 'round';
     g.beginPath(); for (let i = 0; i < 6; i++) { const a = o.a + i * TAU / 6 + Math.sin(o.seed * 9 + i) * 0.4, l = 22 + 10 * Math.abs(Math.sin(o.seed * 5 + i * 3)); g.moveTo(Math.cos(a) * 6, Math.sin(a) * 6); g.lineTo(Math.cos(a + 0.25) * l * 0.55, Math.sin(a + 0.25) * l * 0.55); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); }

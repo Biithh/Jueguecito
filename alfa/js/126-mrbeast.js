@@ -164,7 +164,12 @@ function mbTick(dt) {
 
 // ---------------------------------------------------------------- dibujo
 function mbCheque(g, x, y, s, al, som) {   // cheque gigante visto desde arriba
-  const im = artGet('fx-cheque'); if (im) { const so = efHoja('fx-cheque', '#000000', 256, 124), W = 214 * s, H = W * 248 / 512; g.save(); if (so) { g.globalAlpha = al * 0.34; g.drawImage(so, x - W / 2 + 7 + (som || 0) * 0.3, y - H / 2 + 11 + (som || 0), W, H); } g.globalAlpha = al; g.drawImage(im, x - W / 2, y - H / 2, W, H); g.restore(); return; }
+  const im = artGet('fx-cheque'); if (im) { const so = efHoja('fx-cheque', '#000000', 256, 124), W = 214 * s, H = W * 248 / 512; g.save(); if (so) { g.globalAlpha = al * 0.34; g.drawImage(so, x - W / 2 + 7 + (som || 0) * 0.3, y - H / 2 + 11 + (som || 0), W, H); } g.globalAlpha = al;
+    // papel grande: se comba y ondea al caer, y al posarse solo respira por las esquinas
+    const N = 22, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, amp = (4 + Math.min(1, (som || 0) / 90) * 15) * s, wt = game.t * 7;
+    const F = u => Math.sin(u * 5.2 - wt) * amp * (0.35 + Math.abs(u - 0.5) * 1.3);
+    for (let i = 0; i < N; i++) { const u = i / N, w1 = W / N, y0 = F(u), l = Math.cos(u * 5.2 - wt), sx = x - W / 2 + i * w1; g.save(); g.transform(1, (F(u + 1 / N) - y0) / w1, 0, 1, sx, y - H / 2 + y0); g.drawImage(im, u * iw, 0, iw / N, ih, 0, 0, w1 + 0.6, H); g.fillStyle = l > 0 ? `rgba(255,255,255,${0.2 * l})` : `rgba(20,40,30,${-0.24 * l})`; g.fillRect(0, 0, w1 + 0.1, H); g.restore(); }
+    g.restore(); return; }
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-92, -36, 196, 84);
   g.fillStyle = '#f8fafc'; g.strokeStyle = '#1e3a8a'; g.lineWidth = 3; g.fillRect(-98, -44, 196, 84); g.strokeRect(-98, -44, 196, 84);

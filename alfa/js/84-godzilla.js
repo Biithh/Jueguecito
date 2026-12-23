@@ -568,7 +568,7 @@ function drawGodzillaAir(cx, cy) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 103 || o.k.charCodeAt(1) !== 122 || o.k === 'gzpulse') continue;   // solo las 'gz…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'gzblood') { g.save(); g.globalAlpha = f > 0.6 ? (1 - f) / 0.4 : 1; g.fillStyle = '#991b1b'; g.beginPath(); g.arc(x, y - (o.z || 0), o.s, 0, TAU); g.fill(); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(x - o.s * 0.3, y - (o.z || 0) - o.s * 0.3, o.s * 0.4, 0, TAU); g.fill(); g.restore(); }
-    else if (o.k === 'gzfire') { const s = o.s * (0.6 + f * 1.2); g.save(); if (o.smoke) { g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkSmokeSpr(), x - s, y - s, s * 2, s * 2); } else if (!efLengua(g, 'fuego', x, y, s * 2.4, Math.atan2(o.vy || -1, o.vx || 0), o.t + o.s, 0.95 * (1 - f), o.s % 1 > 0.5)) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - f); g.drawImage(rkGlowSpr(f < 0.4 ? GZ_GOLD : GZ_FIRE), x - s, y - s, s * 2, s * 2); } g.restore(); }
+    else if (o.k === 'gzfire') { const s = o.s * (0.6 + f * 1.2); g.save(); if (o.smoke) { g.globalAlpha = 0.6 * (1 - f); efVol(g, '#4a4352', x - s, y - s, s * 2, s * 2); } else if (!efLengua(g, 'fuego', x, y, s * 2.4, Math.atan2(o.vy || -1, o.vx || 0), o.t + o.s, 0.95 * (1 - f), o.s % 1 > 0.5)) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - f); g.drawImage(rkGlowSpr(f < 0.4 ? GZ_GOLD : GZ_FIRE), x - s, y - s, s * 2, s * 2); } g.restore(); }
     else if (o.k === 'gzember') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(GZ_FIRE), x - 5, y - 5, 10, 10); g.fillStyle = '#fff7ed'; g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6); g.restore(); }
     else if (o.k === 'gzheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bae6fd'; gmTwinkle(g, x, y - f * 12, 3); g.restore(); }
     else if (o.k === 'gzclac') { g.save(); g.globalAlpha = 1 - f; g.font = '900 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0f172a'; g.strokeText('¡CLAC!', x, y - f * 10); g.fillStyle = '#e0f2fe'; g.fillText('¡CLAC!', x, y - f * 10); g.restore(); }
@@ -577,7 +577,7 @@ function drawGodzillaAir(cx, cy) {
       const at = q => { const p = q * q, an = p * 1.1 * (o.sp || 1), c = Math.cos(an), sn = Math.sin(an), k = 1 - p; return [mx + (rx * c - ry * sn) * k, my + (rx * sn + ry * c) * k]; };
       const [x1, y1] = at(f), [x0, y0] = at(Math.max(0, f - 0.1));
       g.save();
-      if (o.dust) { g.globalAlpha = 0.5 * (1 - f * 0.5); g.drawImage(kjDustSpr(), x1 - 6, y1 - 6, 12, 12); }
+      if (o.dust) { g.globalAlpha = 0.5 * (1 - f * 0.5); efVol(g, null, x1 - 6, y1 - 6, 12, 12); }
       else { g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 0.2 + f * 0.8; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = o.w * (1.4 + f); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = o.w * 0.7; g.stroke(); }
       g.restore();
     }
@@ -597,7 +597,7 @@ function drawGodzillaAir(cx, cy) {
       g.restore();
     }
     else if (o.k === 'gzlaser') { const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = f < 0.7 ? 1 : (1 - f) / 0.3; gzThinBeam(g, x, y, ex, ey, al); }
-    else if (o.k === 'gzsteam') { const s2 = o.s * (0.6 + f * 1.3); g.save(); g.globalAlpha = (o.foam ? 0.55 : 0.45) * (1 - f); g.drawImage(hkDustSpr(), x - s2, y - s2, s2 * 2, s2 * 2); if (!o.foam) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * (1 - f); g.drawImage(rkGlowSpr('248,113,113'), x - s2 * 0.6, y - s2 * 0.6, s2 * 1.2, s2 * 1.2); } g.restore(); }
+    else if (o.k === 'gzsteam') { const s2 = o.s * (0.6 + f * 1.3); g.save(); g.globalAlpha = (o.foam ? 0.55 : 0.45) * (1 - f); efVol(g, null, x - s2, y - s2, s2 * 2, s2 * 2); if (!o.foam) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * (1 - f); g.drawImage(rkGlowSpr('248,113,113'), x - s2 * 0.6, y - s2 * 0.6, s2 * 1.2, s2 * 1.2); } g.restore(); }
     else if (o.k === 'gzm1mark') { const p = f, r = 10 + p * 40 + Math.sin(game.t * 60) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + p * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), x - r * 2, y - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalAlpha = 1 - p; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; efCirc(g, x, y, 70 * (1 - p) + r); g.restore(); }   // punto que se hincha antes de estallar
     else if (o.k === 'gzx') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, d = o.R * 0.75; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(qx + Math.cos(o.a) * d, qy + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 3; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-14, sd * -14); g.lineTo(14, sd * 14); g.stroke(); } g.drawImage(rkGlowSpr(GZ_ICE), -22, -22, 44, 44); g.restore(); }   // destello de la cruz
     else if (o.k === 'gzcell') {   // carne que burbujea y crece (regeneración de Minus One)
@@ -613,7 +613,7 @@ function drawGodzillaAir(cx, cy) {
     } else if (o.k === 'gzmacro') {   // macroexplosión: destello, cúpula azul blanca, onda de choque y anillo de humo negro
       const R = o.R, fl = Math.max(0, 1 - f * 6), dome = Math.min(1, f * 4) * (f < 0.5 ? 1 : Math.max(0, 1 - (f - 0.5) / 0.3)), wave = R * 1.6 * rkOut(Math.min(1, f / 0.55)), smoke = Math.min(1, f * 2.5) * (f > 0.6 ? (1 - f) / 0.4 : 1);
       g.save();
-      g.globalAlpha = 0.75 * smoke; g.drawImage(rkSmokeSpr(), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);   // hongo visto desde arriba: humo negro
+      g.globalAlpha = 0.75 * smoke; efVol(g, '#4a4352', x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);   // hongo visto desde arriba: humo negro
       g.globalCompositeOperation = 'lighter';
       g.globalAlpha = dome; g.drawImage(rkGlowSpr(GZ_BLUE), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8); g.drawImage(rkGlowSpr(GZ_W), x - R * 0.45, y - R * 0.45, R * 0.9, R * 0.9);
       g.globalAlpha = fl; g.drawImage(rkGlowSpr(GZ_W), x - R * 1.6, y - R * 1.6, R * 3.2, R * 3.2);

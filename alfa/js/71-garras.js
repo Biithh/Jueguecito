@@ -11,10 +11,11 @@ const GW_STEEL = '226,232,240', GW_RED = '239,68,68', GW_GOLD = '250,204,21';
 function gwMark(x, y, a, len, red, life) { rfx({ k: 'gwmark', x, y, a, len, red: red ? 1 : 0, life: life || 0.4 }); }
 function drawGwMark(o, x, y, f) {
   const g = ctx, draw = Math.min(1, f * 5), al = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4, rgb = o.red ? GW_RED : GW_STEEL, ca = Math.cos(o.a), sa = Math.sin(o.a), px = -sa, py = ca, L = o.len;
-  g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
+  g.save();   // tres surcos que se afilan en las dos puntas: borde oscuro, metal y un hilo de luz; al irse queda la marca
   for (let k = -1; k <= 1; k++) {
-    const ox = px * k * L * 0.22, oy = py * k * L * 0.22, x0 = x + ox - ca * L * 0.5, y0 = y + oy - sa * L * 0.5, x1 = x0 + ca * L * draw, y1 = y0 + sa * L * draw, mx = (x0 + x1) / 2 + px * L * 0.08, my = (y0 + y1) / 2 + py * L * 0.08;
-    for (const [w, a2, c] of [[7, 0.3, rgb], [3, 0.8, rgb], [1.2, 1, '255,255,255']]) { g.globalAlpha = al * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (1 - f * 0.5); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); }
+    const l2 = L * (k ? 0.82 : 1), ox = px * k * L * 0.2 - ca * k * L * 0.05, oy = py * k * L * 0.2 - sa * k * L * 0.05, pt = u => { const v = (u * draw - 0.5) * l2, h = L * 0.13 * (1 - (u * 2 - 1) ** 2); return [x + ox + ca * v + px * h, y + oy + sa * v + py * h]; };
+    const huso = (w, d) => { g.beginPath(); for (let i = 0; i <= 10; i++) { const [X, Y] = pt(i / 10), q = w * Math.sin(Math.PI * Math.pow(i / 10, 0.7)); g[i ? 'lineTo' : 'moveTo'](X + px * (q + d), Y + py * (q + d)); } for (let i = 10; i >= 0; i--) { const [X, Y] = pt(i / 10), q = w * Math.sin(Math.PI * Math.pow(i / 10, 0.7)); g.lineTo(X - px * (q - d), Y - py * (q - d)); } g.closePath(); g.fill(); };
+    g.globalAlpha = al * 0.85; g.fillStyle = o.red ? '#4a0610' : '#3a0d12'; huso(4.4, 0.6); g.globalAlpha = al * (1 - f * 0.7); g.fillStyle = `rgb(${rgb})`; huso(2.5, -0.4); g.globalAlpha = al * Math.max(0, 1 - f * 2.2); g.fillStyle = '#fff'; huso(1.3, -0.6);
   }
   g.restore();
 }
@@ -75,7 +76,7 @@ function drawGarrasAir(cx, cy) {
     else if (o.k === 'gwarc') {   // barrido: abanico de 3 líneas finas siguiendo la mano
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 2)), a0 = o.a - o.sw * 0.8, a1 = a0 + o.sw * 1.6 * p, rgb = o.red ? GW_RED : GW_STEEL;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      for (let k = 0; k < 3; k++) { const R = o.R * (0.72 + k * 0.12); g.globalAlpha = (1 - f) * (0.9 - k * 0.15); g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 3 - k * 0.6; g.beginPath(); g.arc(qx, qy, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); }
+      for (let k = 0; k < 3; k++) { const R = o.R * (0.7 + k * 0.13); efZarpa(g, qx, qy, R, a0 + (a1 - a0) * f * 0.7 + k * 0.05 * o.sw, a1 - k * 0.04 * o.sw, 4.2 - k * 0.5, `rgb(${rgb})`, (1 - f) * (0.85 - k * 0.12)); }
       g.restore();
     }
     else if (o.k === 'gwghost') { g.save(); g.globalAlpha = 0.3 * (1 - f); g.translate(x, y); g.rotate(o.a); g.fillStyle = '#1d4ed8'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-3, s * 17, 10, 8, 0, 0, TAU); g.fill(); } g.fillStyle = '#facc15'; g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.fillStyle = '#111827'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(10, s * 2); g.lineTo(-10, s * 20); g.lineTo(-2, s * 8); g.fill(); } g.restore(); }

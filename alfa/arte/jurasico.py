@@ -9,9 +9,10 @@ REX = (2050, 250, 950, 750); RAP = (220, 2280, 640, 620); VIS = (1330, 1120, 540
 PIED = ['#8f8f7f', '#78796a', '#a5a592', '#69695d']; HOR = ['#b9bcb4', '#a9aca4', '#c6c9c1']; TIERRA = '#8f6b42'; HOJ = ['#2f6a34', '#4f8f42', '#76b354']
 VIA = suave(LineString([(1600, 2870), (1600, 2560), (1640, 2300), (1760, 2160), (2050, 2110), (2130, 1900), (2060, 1500), (2120, 1260), (2330, 1110), (2525, 1090)]))
 VIA2 = suave(LineString([(1640, 2300), (1420, 2200), (1130, 2160), (900, 2110), (700, 2120), (540, 2180)])); CAM_ = {k: suave(LineString(v)) for k, v in dict(
-    plaza=[(1600, 1400), (1600, 1560), (1600, 1800), (1620, 2060), (1640, 2300)], oeste=[(1440, 1650), (1330, 1640), (1150, 1600), (1000, 1560)], avi=[(1330, 1250), (1160, 1160), (1010, 980), (900, 820)], nido=[(1160, 1160), (1230, 980), (1300, 830)], central=[(2050, 2110), (2250, 2300), (2420, 2480), (2500, 2600)], lag=[(2100, 1800), (2190, 1790)], heli=[(2330, 1110), (2560, 1190), (2740, 1170), (2880, 1185)], exc=[(2080, 1300), (1990, 1100), (1880, 900), (1840, 770)], qui=[(1770, 1650), (1830, 1656)]).items()}
+    plaza=[(1600, 1400), (1600, 1560), (1600, 1800), (1620, 2060), (1640, 2300)], oeste=[(1440, 1650), (1330, 1640), (1150, 1600), (1000, 1560)], avi=[(1330, 1250), (1160, 1160), (1010, 980), (900, 820)], nido=[(1160, 1160), (1230, 980), (1296, 830), (1322, 722)], central=[(2050, 2110), (2250, 2300), (2420, 2480), (2500, 2600)], lag=[(2100, 1800), (2190, 1790)], heli=[(2330, 1110), (2560, 1190), (2740, 1170), (2880, 1185)], exc=[(2080, 1300), (1990, 1100), (1880, 900), (1840, 770)], qui=[(1770, 1650), (1830, 1656)]).items()}
 LAGO = irreg(unary_union([Point(2560, 1660).buffer(270), Point(2790, 1860).buffer(230), Point(2420, 1850).buffer(180)]).buffer(-70).buffer(70), -20, 24, 51, 56)
 def caja_r(x, y, w, h): return sbox(x, y, x+w, y+h)
+def pol_(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
 def via():   # calzada de tierra roja con el raíl de los coches por el centro
     for L in (VIA, VIA2):
         M.CAM.append(L.buffer(52)); n = int(L.length/30)
@@ -24,6 +25,11 @@ def via():   # calzada de tierra roja con el raíl de los coches por el centro
             for i in range(int(e.length/46)):
                 p = e.interpolate(i*46+RNG.uniform(0, 14))
                 if min(VIA.distance(p), VIA2.distance(p), *[c.distance(p) for c in CAM_.values()]) > 44 and not caja_r(*RAP).buffer(30).contains(p): B(stone()).add(tr(rock(RNG.uniform(6, 12), .5), p.x, p.y, gz(p.x, p.y)), pick(PIED))
+    for (x, y), a in (((2525, 1090), math.atan2(-20, 195)), ((540, 2180), math.atan2(60, -160))):   # placas giratorias: donde acaba el raíl los coches dan la vuelta
+        z = gz(x, y); M.CAM.append(Point(x, y).buffer(92)); B(stone()).add(tr(cyl(80, 6, 56, 2), x, y, z-5), '#8f8a80'); B(metal()).add(tr(cyl(71, 4, 56, 1), x, y, z), '#6d7580')
+        [B(gloss()).add(prism(Polygon([pol_(x, y, k*TAU/20+q, w) for q, w in ((0, 73), (0, 79), (.16, 79), (.16, 73))]), z+1, z+3.4, .4), '#f2b92c' if k % 2 else '#2c2f36') for k in range(20)]
+        [B(wood()).add(tr(cbox(12, 46, 4, 1), x+math.cos(a)*q, y+math.sin(a)*q, z+4, rot=a), pick(['#7a5636', '#6a4a2e'])) for q in range(-56, 60, 16)]; B(metal()).add(tr(cbox(136, 6, 5, 1), x, y, z+8, rot=a), '#4a4f58'); B(metal(), True).add(tr(cyl(13, 4, 24, 1.4), x, y, z+9), '#b8864a')
+        c_ = (x+math.cos(a)*104, y+math.sin(a)*104); B(stone()).add(tr(cbox(16, 74, 26, 3), *c_, z, rot=a), '#a39c8e'); [B(gloss()).add(tr(cbox(17.4, 9, 27, 2), c_[0]-math.sin(a)*q, c_[1]+math.cos(a)*q, z, rot=a), '#d8402f') for q in (-27, -9, 9, 27)]; [(B(glow(3), True).add(tr(ball(5, 12), c_[0]-math.sin(a)*q, c_[1]+math.cos(a)*q, z+31), '#ff8a5a')) for q in (-31, 31)]; solcaja(*c_, 16, 74, a)
     for L in CAM_.values(): camino(L, 60, ['#b59a72', '#a58a62', '#c4aa82', '#97805a'], 4, z=2, Lx=28, falta=.08, fuera=unary_union([VIA.buffer(38), VIA2.buffer(38), LAGO.buffer(8)]), kk=.12)
 def fronda(X0, Y0, Z0, r, anillos, c1, c2, ancho=.2, sube=34, foliolos=17, grosor=3.2, cae=30):   # corona de hojas pinnadas: helechos y palmeras
     c1, c2 = (lin(c) if isinstance(c, str) else np.array(c) for c in (c1, c2))
@@ -138,7 +144,8 @@ def laguna():
 def pradera():   # pradera de los herbívoros: hierba alta, comedero, rocas y valla baja de troncos
     x, y = PRA; [B(wood()).add(tr(cbox(110, 40, 20, 4), x+a, y+b, gz(x+a, y+b), rot=q), '#8a5a2b') or matas(x+a+NR.uniform(-46, 46, 26), y+b+NR.uniform(-13, 13, 26), 13, HOJ, k=8, alto=2.4) or solcaja(x+a, y+b, 110, 40, q) for a, b, q in [(-60, -210, .1), (200, -150, -.4)]]
     for a, b, s in [(-260, 60, 34), (-230, 100, 22), (250, 190, 30), (30, 250, 24)]: B(stone()).add(tr(rock(s, .8), x+a, y+b, gz(x+a, y+b)+6), pick(PIED)); sol(x+a, y+b, s*.95)
-    p = irreg(Point(x-120, y+230).buffer(74), -10, 10, 17, 26); hoyo(p); B(gloss()).add(prism(p.buffer(6), -14, -9, 1), '#5f4426'); [B(gloss(), True).add(tr(torus(RNG.uniform(8, 18), 1.6, 26, 6), x-120+RNG.uniform(-44, 44), y+230+RNG.uniform(-40, 40), -9), '#7a5a36') for _ in range(6)]
+    p = irreg(Point(x-120, y+230).buffer(74), -10, 10, 17, 26); hoyo(p); B(gloss()).add(prism(p.buffer(6), -14, -9, 1), '#5f4426'); [slab(irreg(Point(x-120+RNG.uniform(-46, 46), y+230+RNG.uniform(-42, 42)).buffer(RNG.uniform(10, 20)), -5, 5, 60+k, 14).intersection(p.buffer(-4)), -10, -7.6, pick(['#6f5232', '#7a5c3a', '#54381f']), soil(), b=1.2) for k in range(9)]   # grumos de barro removido
+    for k in range(9): a, q = k*2.3, 18+k*7; [B(gloss(), True).add(tr((ball(1, 10)[0]*np.array([5.2, 2, 1]), ball(1, 10)[1]), x-120+math.cos(a)*q*.7+math.cos(a+1.6+u)*6, y+230+math.sin(a)*q*.7+math.sin(a+1.6+u)*6, -7.4, rot=a+1.6+u), '#4a3018') for u in (-.6, 0, .6)]   # pisadas de tres dedos
 def central():   # central eléctrica: transformadores, torres con aisladores, caseta y cables
     x, y = CEN; cobbles(sbox(x-250, y-200, x+250, y+210), 46, gz(x, y)+1, 5, HOR, gap=3); z = gz(x, y)+4
     for i in range(3):
@@ -195,12 +202,13 @@ def volcan():   # respiradero en la esquina: cono de roca con lava
     x, y = 1000, 2850; reg = irreg(Point(x, y).buffer(150), -16, 20, 71, 44)
     for k in range(60): a = RNG.uniform(0, TAU); d = RNG.uniform(56, 160); s = RNG.uniform(18, 40)*(1.2-d/300); B(stone()).add(tr(rock(s, .9), x+math.cos(a)*d, y+math.sin(a)*d, gz(x, y)+66*(1-d/170)), pick(['#4a4444', '#5a5250', '#3a3536', '#6a605c']))
     B(lava('lavaj', 2.4, 6), True).add(tr(cyl(62, 40, 40, 2), x, y, gz(x, y)), '#ffffff'); solmasa(reg, 26); poza(Point(x, y).buffer(54), 'lava'); luz(x, y, 300, '255,120,50', .25); lamp(x, y, 110, '#ff7a30', 18, 20)
-LIB = unary_union([caja_r(*REX).buffer(40), caja_r(*RAP).buffer(46), sbox(1240, 1060, 1960, 1560), Point(*AVI).buffer(320), LAGO.buffer(54), Point(*PRA).buffer(330), sbox(2430, 2500, 2970, 2940), Point(*PUE).buffer(330), Point(*NID).buffer(250), Point(*PLA).buffer(230), Point(*HEL).buffer(176), Point(*EXC).buffer(210), Point(*QUI).buffer(130), Point(1000, 2850).buffer(190), sbox(860, 2500, 1060, 2660), Point(2230, 1130).buffer(110), VIA.buffer(82), VIA2.buffer(82)]+[L.buffer(66) for L in CAM_.values()])
+LIB = unary_union([caja_r(*REX).buffer(40), caja_r(*RAP).buffer(46), sbox(1240, 1060, 1960, 1560), Point(*AVI).buffer(320), LAGO.buffer(54), Point(*PRA).buffer(330), sbox(2430, 2500, 2970, 2940), Point(*PUE).buffer(330), Point(*NID).buffer(250), Point(*PLA).buffer(230), Point(*HEL).buffer(176), Point(*EXC).buffer(210), Point(*QUI).buffer(130), Point(1000, 2850).buffer(190), sbox(860, 2500, 1060, 2660), Point(2230, 1130).buffer(110), Point(2525, 1090).buffer(150), Point(540, 2180).buffer(150), VIA.buffer(82), VIA2.buffer(82)]+[L.buffer(66) for L in CAM_.values()])
 def arbolado():
+    RED_ = unary_union([VIA, VIA2, *CAM_.values()])   # los senderos respiran: ninguna copa encima
     reg = sbox(40, 40, 3160, 3160).difference(LIB); rx = caja_r(*REX).buffer(-90).difference(unary_union([Point(2270, 500).buffer(190), Point(2600, 680).buffer(170), Point(2850, 400).buffer(110), sbox(2400, 760, 2650, 1010)]))
-    for i, (x, y) in enumerate(dispersa(reg, 230, 96, 23, 60)+dispersa(rx.difference(sbox(2330, 420, 2780, 900)), 9, 120, 24, 60)): k = RNG.choice('ppjjjhh'); r = RNG.uniform(74, 104) if k == 'j' else RNG.uniform(62, 88); palmera(x, y, r, i % 2) if k == 'p' else copa(x, y, r, k, i % 2, trunk='#6a5236')
+    for i, (x, y) in enumerate([p for p in dispersa(reg, 230, 96, 23, 60) if RED_.distance(Point(p)) > 96]+dispersa(rx.difference(sbox(2330, 420, 2780, 900)), 9, 120, 24, 60)): k = RNG.choice('ppjjjhh'); r = RNG.uniform(74, 104) if k == 'j' else RNG.uniform(62, 88); palmera(x, y, r, i % 2) if k == 'p' else copa(x, y, r, k, i % 2, trunk='#6a5236')
     R2 = sbox(20, 20, 3180, 3180).difference(unary_union([LIB.buffer(-22)])); 
-    for x, y in dispersa(R2, 330, 54, 25)+dispersa(caja_r(*REX).buffer(-40).difference(Point(2270, 500).buffer(150)), 46, 60, 26):
+    for x, y in [p for p in dispersa(R2, 330, 54, 25) if RED_.distance(Point(p)) > 70]+dispersa(caja_r(*REX).buffer(-40).difference(Point(2270, 500).buffer(150)), 46, 60, 26):
         k = RNG.random(); z = gz(x, y)
         if k < .4: helecho(x, y, RNG.uniform(26, 46))
         elif k < .64: n = RNG.randint(4, 9); matas(x+NR.normal(0, 24, n), y+NR.normal(0, 18, n), RNG.uniform(18, 30), HOJ, k=12, alto=1.1)

@@ -584,6 +584,7 @@ function playHand(royal) {
   rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.5, color: '#ef4444' }); rings.push({ x: t.x, y: t.y, r: 0, max: R * 0.7, t: 0, life: 0.4, color: '#3b82f6' });
   for (let k = 0; k < 12; k++) { const a = Math.random() * TAU; particles.push({ x: t.x, y: t.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, t: 0, life: 0.6, color: k % 2 ? '#3b82f6' : '#ef4444', size: 6 }); }
   addText(t.x, t.y - 30, nm, '#fde68a', 22, true, 1.2); addText(t.x, t.y, `${chips} × ${mult}`, '#fff', 18, true, 1.2);
+  naMano(h, t.x, t.y, royal);   // cartas modeladas (150-efectos.js)
   P.hand = []; game.shake = Math.max(game.shake, Math.min(20, mult)); sfx(mult >= 8 ? 'jackpot' : 'card');
 }
 // ---------- Ninjago: Spinjitzu
@@ -959,9 +960,18 @@ function clawSwipe() {
   return true;
 }
 // ---- Rayo: coche de carreras
+function ryChampion(t) {   // modo campeón (ulti): escapes en llamas, halo dorado, estela de tricolores y chispas del asfalto; en coordenadas del coche (mira a +x)
+  const g = ctx, low = OPT.fx === 'bajo'; g.save();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.12 * Math.sin(t * 9); g.drawImage(rkGlowSpr('250,204,21'), -62, -50, 118, 100); g.globalAlpha = 0.4; g.drawImage(rkGlowSpr('255,110,30'), -112, -42, 110, 84);
+  if (!low) for (let i = 0; i < 5; i++) { const y = -13 + i * 6.5, L = 74 + 22 * Math.sin(t * 13 + i * 2.1), gr = g.createLinearGradient(-20, 0, -20 - L, 0), c = ['255,214,70', '255,120,40', '255,240,200', '255,120,40', '255,214,70'][i]; gr.addColorStop(0, `rgba(${c},.6)`); gr.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.moveTo(-20, y - 2.2); g.quadraticCurveTo(-20 - L * 0.5, y - 1.6, -20 - L, y + 2 * Math.sin(t * 8 + i)); g.quadraticCurveTo(-20 - L * 0.5, y + 1.6, -20, y + 2.2); g.fill(); }
+  g.globalCompositeOperation = 'source-over';
+  for (const s of [-1, 1]) for (let k = 0; k < (low ? 1 : 2); k++) efLengua(g, 'fuego', -25 + k * 4, s * (9 - k * 3), (k ? 40 : 62) + 9 * Math.sin(t * 21 + s * 2 + k), Math.PI + s * (0.1 + 0.05 * Math.sin(t * 15 + k)), t * 1.3 + s * 0.4 + k * 0.7, 0.95, s > 0);
+  if (!low) for (let i = 0; i < 14; i++) { const f = (t * 2.6 + srnd(i, 61)) % 1, n = Math.floor(t * 2.6 + srnd(i, 61)) + i * 7, s = i % 2 ? 1 : -1, x = -14 - f * (40 + srnd(n, 62) * 50), y = s * (14 + f * (6 + srnd(n, 63) * 16)); g.globalAlpha = 1 - f; g.strokeStyle = i % 3 ? '#ffd166' : '#fff3c4'; g.lineWidth = 1.6 * (1 - f) + 0.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7 * (1 - f) + 2, y - s * 2 * (1 - f)); g.stroke(); }
+  g.restore();
+}
 function drawCar(c, x, y, a, o) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  if (o.champ) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hell(-6, 0, 34, 20, 0, 'rgba(250,204,21,.3)'); ctx.restore(); }
+  if (o.champ) ryChampion(o.t || 0);
   for (const [wx, wy] of [[-14, -15], [12, -15], [-14, 11], [12, 11]]) hrect(wx, wy, 10, 5, '#111827', '#374151', 1, 2);
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-24, -13, 48, 26, 9); else ctx.rect(-24, -13, 48, 26); ctx.fillStyle = o.hurtFlash > 0 ? '#fca5a5' : '#dc2626'; ctx.fill(); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2; ctx.stroke();
   hrect(-28, -12, 6, 24, '#991b1b', '#450a0a', 1, 2);   // alerón
@@ -1084,12 +1094,12 @@ function mikuBeam() {   // rayo musical continuo: daña a los enemigos y cura a 
   return true;
 }
 function drawMikuBeam(x, y, ang, len, t) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  const wave = (k, amp, ph) => { ctx.beginPath(); for (let d = 0; d <= len; d += 6) { const a = Math.min(1, d / 30); ctx.lineTo(d, Math.sin(d * k - t * 18 + ph) * amp * a); } ctx.stroke(); };
-  ctx.strokeStyle = 'rgba(56,189,248,.28)'; ctx.lineWidth = 26; wave(0.02, 4, 0);
-  ctx.strokeStyle = 'rgba(45,212,191,.85)'; ctx.lineWidth = 5; wave(0.05, 9, 0);
-  ctx.strokeStyle = 'rgba(244,114,182,.75)'; ctx.lineWidth = 3; wave(0.05, 9, Math.PI);
-  ctx.strokeStyle = 'rgba(224,242,254,.95)'; ctx.lineWidth = 2; wave(0.03, 2, 1);
+  // la voz: pentagrama de cinco hebras que vibra como una onda de sonido, se abre al alejarse y se apaga en la punta
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.lineCap = ctx.lineJoin = 'round'; const low = OPT.fx === 'bajo', paso = low ? 12 : 6, env = d => Math.min(1, d / 46) * (1 - Math.max(0, d / len - 0.8) * 2.2);
+  const onda = (d, k) => env(d) * ((k - 2) * (2.2 + 5.2 * Math.min(1, d / 160)) + (6 + 4 * Math.sin(d * 0.011 - t * 7)) * Math.sin(d * 0.047 - t * 19 + k * 0.42) + 2.2 * Math.sin(d * 0.19 - t * 43 + k));
+  ctx.globalCompositeOperation = 'lighter'; const h = cdSoft('45,212,191'), h2 = cdSoft('244,114,182'); for (let d = 6; d < len; d += 26) { const s = 24 + 6 * Math.sin(d * 0.05 - t * 14); ctx.globalAlpha = 0.3 * env(d) + 0.04; ctx.drawImage(Math.sin(d * 0.016 - t * 5) > 0.55 ? h2 : h, d - s, onda(d, 2) - s, s * 2, s * 2); }
+  const G = (a, b) => { const q = ctx.createLinearGradient(0, 0, len, 0); q.addColorStop(0, a); q.addColorStop(0.5, b); q.addColorStop(0.86, a); q.addColorStop(1, 'rgba(45,212,191,0)'); return q; };
+  for (const [op, z, A, B, al] of [['source-over', 3.6, '#0f8f86', '#c43c84', 0.6], ['lighter', 2, '#1fc4b4', '#f0569f', 0.6], ['lighter', 0.7, '#bff7ee', '#ffd0e6', 0.6]]) { ctx.globalCompositeOperation = op; ctx.strokeStyle = G(A, B); ctx.lineWidth = z; ctx.globalAlpha = al; for (let k = 0; k < 5; k++) { ctx.beginPath(); for (let d = 0; d <= len; d += paso) ctx.lineTo(d, onda(d, k)); ctx.stroke(); } } ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let k = 0; k < 6; k++) { const f = ((t * 1.4 + k / 6) % 1), d = f * len; ctx.fillStyle = k % 2 ? '#5eead4' : '#f9a8d4'; ctx.globalAlpha = Math.min(1, (1 - f) * 3); ctx.fillText(k % 3 ? '♪' : '♫', d, Math.sin(d * 0.05 - t * 18) * 9 - 12); }
   ctx.textBaseline = 'alphabetic'; ctx.restore();
@@ -1408,6 +1418,8 @@ function moleAttack() {
 function moleHole(big) {
   if (decals.length > 220) decals.shift();
   decals.push({ x: P.x, y: P.y, r: big ? 34 : 24, color: '#1c1208', t: 0, rot: Math.random() * TAU });
+  for (let k = 0; k < (big ? 26 : 18); k++) { const a = Math.random() * TAU; rkChunk(P.x + Math.cos(a) * 14, P.y + Math.sin(a) * 14, a, rand(60, big ? 260 : 170), ['#7a4e2c', '#8c5c34', '#5a3820'][k % 3]); }
+  for (let k = 0; k < 6; k++) kjDust(P.x + Math.cos(k * 1.05) * 22, P.y + Math.sin(k * 1.05) * 22, big ? 40 : 28, 0.8, Math.cos(k * 1.05) * 60, Math.sin(k * 1.05) * 60);
   for (let k = 0; k < (big ? 26 : 14); k++) { const a = Math.random() * TAU, sp = rand(100, big ? 360 : 220); particles.push({ x: P.x, y: P.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.35, 0.7), color: ['#78350f', '#a16207', '#57534e'][k % 3], size: rand(4, 9) }); }
 }
 function moleDig() {

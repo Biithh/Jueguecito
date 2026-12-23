@@ -37,7 +37,7 @@ function drawPgFrost(z, cx, cy) {
   g.globalAlpha = 0.35 * k; g.drawImage(rkSpr('pgfrost', 128, (q, S) => { const gr = q.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(240,249,255,.9)'); gr.addColorStop(0.7, 'rgba(186,230,253,.5)'); gr.addColorStop(1, 'rgba(186,230,253,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), x - R, y - R, R * 2, R * 2);
   g.strokeStyle = `rgba(${PG_MIST},${0.8 * k})`; g.lineWidth = 1.2;   // cristales de escarcha que crecen (ramas finas)
   for (let i = 0; i < 12; i++) { const a = srnd(z.x, i) * TAU, d = R * (0.2 + 0.7 * srnd(z.y, i)), L = 10 + 14 * Math.min(1, t / 0.6), bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d; g.beginPath(); for (let j = 0; j < 3; j++) { const b = a + j * Math.PI / 3; g.moveTo(bx - Math.cos(b) * L, by - Math.sin(b) * L); g.lineTo(bx + Math.cos(b) * L, by + Math.sin(b) * L); } g.stroke(); }
-  for (let i = 0; i < 6; i++) { const a = t * 0.4 + i * TAU / 6, r = R * (0.5 + 0.3 * Math.sin(t + i)); g.globalAlpha = 0.4 * k; g.drawImage(rkSmokeSpr(), x + Math.cos(a) * r - 24, y + Math.sin(a) * r - 24, 48, 48); }
+  for (let i = 0; i < 6; i++) { const a = t * 0.4 + i * TAU / 6, r = R * (0.5 + 0.3 * Math.sin(t + i)); g.globalAlpha = 0.4 * k; efVol(g, '#4a4352', x + Math.cos(a) * r - 24, y + Math.sin(a) * r - 24, 48, 48); }
   g.globalAlpha = 1;
 }
 
@@ -60,7 +60,7 @@ function drawPgAir(cx, cy) {
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'pgcone') { const s = (o.big ? 46 : 22) * (0.5 + rkOut(f)); g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = o.big ? 3 : 2; g.beginPath(); g.ellipse(0, 0, s * 0.35, s, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); g.restore(); }
-    else if (o.k === 'pgmist') { const r = o.r * (0.6 + f * 0.8); g.globalAlpha = 0.5 * (1 - f); g.drawImage(rkSmokeSpr(), o.x - cx - r, o.y - cy - r, r * 2, r * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.drawImage(rkGlowSpr(PG_MIST), o.x - cx - r * 0.6, o.y - cy - r * 0.6, r * 1.2, r * 1.2); g.globalCompositeOperation = 'source-over'; }
+    else if (o.k === 'pgmist') { const r = o.r * (0.6 + f * 0.8); efBocanada(g, o.x - cx, o.y - cy, r * 0.9, f, '#8f86a8', 0.5, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.drawImage(rkGlowSpr(PG_MIST), o.x - cx - r * 0.6, o.y - cy - r * 0.6, r * 1.2, r * 1.2); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'pgcape') { g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a + Math.PI); g.globalAlpha = 0.7 * (1 - f); g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(14 + f * 10, -6, 22 + f * 16, Math.sin(o.t * 30) * 4); g.quadraticCurveTo(14 + f * 10, 6, 0, 9); g.closePath(); g.fill(); g.restore(); }
   }
   g.globalAlpha = 1;
