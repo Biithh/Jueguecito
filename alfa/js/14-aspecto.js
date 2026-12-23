@@ -2687,6 +2687,10 @@ function drawPlayerOver(cx, cy) {
   if (P.c.id === 'glacial' && P.blizzard > 0 && !P.dead) {   // ventisca alrededor
 glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
   }
+  if (P.fireBreath && !P.dead) {   // aliento de fuego de Scorpion: arranca de golpe y se apaga encogiendo
+    const v = P.fireBreath.t, q = Math.min(1, (3 - v) * 6 + 0.25, v * 4 + 0.2), px = P.x - cx + Math.cos(P.angle) * (P.r + 3), py = P.y - cy + Math.sin(P.angle) * (P.r + 3);
+    efLanza(ctx, px, py, P.angle, 238 * q, 0.37, 'fuego', game.t);
+  }
   if (P.c.id === 'demonio' && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // cono de llamas del lanzallamas
     const blue = P.blueFire || ultBuff('hell'), range = P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1);
     const x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);

@@ -28,7 +28,7 @@ tronador A AV AWV
 armadura K U HU
 elastico K W KW
 motosierra I N BI
-cadena X BO BV
+cadena X BO B
 escarcha C CH CW
 hechicero OG J TG
 mercenario X E DW
