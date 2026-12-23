@@ -1,0 +1,279 @@
+ENCARGO PARA CHATGPT — Personajes y variantes nuevos de Asedio (beta)
+(23-12-2026)
+
+Asedio es un juego de navegador en Canvas 2D, visto SIEMPRE desde arriba. Tú haces TODO LO VISUAL (fichas, formas,
+invocaciones y efectos). El kit, los daños, el online y meterlo en el juego los hago yo (Claude). El zip lleva la beta
+entera para que veas el estilo: mira beta/js/figuras.js, elenco-caras.js y sentry-ficha.js (tu Sentry entró sin tocar nada).
+
+============================================================ CÓMO TRABAJAR
+- Haz las tandas EN ORDEN, UNA CADA VEZ (6 u 8 personajes), y para a enseñarlas. Mejor 6 muy buenas que 40 parecidas.
+- Mira imágenes de referencia de cada uno antes de dibujarlo. Tiene que reconocerse a 60 píxeles, sin leer el nombre.
+- No repitas personajes que ya existen ni cambies nada de la beta: archivos nuevos y ya está.
+
+============================================================ QUÉ ENTREGAR (por tanda)
+1) fichas-tandaN.js, sin librerías, solo Canvas 2D:
+   Fichas.ID = (g, t, o) => {...}
+     Dibuja el personaje entero visto desde arriba, centrado en (0,0) y mirando hacia +Y (abajo). Cabeza de unos 16 de radio.
+     t = segundos (para respirar, ondear la capa o el pelo…).
+     o.mueve (anda) · o.golpe 0-1 y o.lado 1/-1 (ataque básico, con esa mano) · o.ab 0-1 (clic derecho) · o.c 0-1 (la C)
+     o.ulti 0-1 · o.carga 0-1 · o.forma ('' o el nombre de la transformación) · o.sinArma (la ha lanzado) · o.retrato (vestuario)
+     Los gestos mueven las manos DE LA FICHA; nunca manos ni puños sueltos dibujados encima.
+   Cosas.ID_nombre = (g, t, o) => {...}      invocaciones, armas lanzadas, vehículos, monstruos (lo que pone «Aparte»)
+   Efectos.ID = { basico, ab, c, ulti }      cada uno (g, f, t, o): f de 0 a 1 es el momento del efecto; sale de (0,0) hacia +Y.
+     o.r = radio y o.largo = alcance en píxeles, para que el dibujo coincida con la zona que hace daño.
+     Con principio, golpe y final: nada aparece ni desaparece de repente.
+2) visor.html: una página que enseña todas las fichas en todas sus poses, y cada efecto en bucle con un muñeco delante.
+
+============================================================ REGLAS DE ESTILO
+- Vista cenital en todo. Nada de efectos de perfil ni columnas que suben por la pantalla.
+- Contorno oscuro (#110e1b), dos o tres tonos por material, luz arriba a la izquierda.
+- Efectos entre dibujo animado y realista: con volumen y pocos tonos. Ni estrellas de cómic ni humo fotográfico.
+- Cada personaje, su materia y su forma. PROHIBIDO resolver con aros concéntricos, círculos con runas genéricas, manchas
+  transparentes, rayitas al azar o el nombre de la técnica escrito encima.
+- Que se vea a los enemigos: lo que ocupe mucho suelo, translúcido.
+- Rendimiento: sin shadowBlur ni filter, sin degradados nuevos en cada fotograma, Path2D guardados, y nada de Math.random
+  al dibujar (usa una semilla y t, para que en línea se vea igual).
+
+============================================================ TANDA 1 · LO MÁS URGENTE
+* MARCELINE (ya existe, id marceline): SOLO su ulti, «Forma de monstruo». Ahora son unas alas pegadas a la ficha y no
+  se entiende. Quiero el murciélago monstruoso gigante de Hora de Aventuras: cuerpo peludo gris azulado, orejas enormes,
+  hocico con colmillos, ojos rojos, garras, alas de membrana con dedos y su melena negra larga; unas 2,8 veces el tamaño
+  de la ficha. Haz Cosas.marceline_monstruo con: aleteo en bucle, zarpazo con cada ala (o.golpe, o.lado), mordisco, grito
+  (ondas de sonido desde la boca) y la transformación 0-1 (ella se encoge en humo rojo oscuro y se abren las alas).
+
+* HULK MAESTRO (vmaestro, variante de Hulk): el Hulk viejo de «Futuro imperfecto». Calva, barba y melena gris, corona de
+  metal, cicatrices, hombreras y capa de trofeos. Más lento y más bruto.
+  Básico: revés de la mano, uno de cada tres con las dos. Clic: Trofeo (arranca el escudo del Capi o el martillo de la
+  pared y lo lanza). C: Rugido del rey (los débiles se arrodillan). Ulti: Sala de trofeos (cae su trono, él lo parte
+  de un puñetazo y salen volando cascos y escudos en todas direcciones). Aparte: 4 trofeos rotos y el trono.
+
+* ULTRON (ultron, nuevo): robot plateado, boca abierta con luz roja, ojos rojos, placas afiladas.
+  Básico: rayos rojos de las palmas. Clic: Copia de seguridad (deja un dron Ultron; si él muere, revive en el dron).
+  C: Imán (levanta chatarra del suelo y la lanza). Ulti: Era de Ultron (llegan 8 drones volando, forman un círculo y
+  disparan todos al centro). Aparte: dron de Ultron, volando y roto.
+
+* VIEJO LOGAN (vviejologan, variante de Lobezno): barba blanca, gabardina marrón, sombrero de ala ancha.
+  Empieza con las garras escondidas y pega con los puños; cuando baja de vida, salen. Básico: puños / garras. Clic: Arranca
+  el coche (atropello corto con el Spider-Móvil). C: Aguantar (se arrodilla y se cura). Ulti: ¡SNIKT! (se quita el sombrero,
+  todo se oscurece y corta a todos en una sola pasada). Aparte: Spider-Móvil visto desde arriba.
+
+* CARNAGE (vcarnage, variante de Venom): rojo sangre con vetas negras que se mueven, ojos blancos rasgados, dedos que son hojas.
+  Básico: hachas que le salen de los brazos. Clic: Púas (salen del suelo hacia delante). C: Contagio (un enemigo se vuelve
+  rojo y ataca a los demás). Ulti: Matanza máxima (se deshace en un charco del que salen decenas de cuchillas). Aparte: charco.
+
+* KRATOS DE GRECIA (vkratosgr, variante de Kratos): joven, sin barba, piel ceniza con la marca roja, falda espartana.
+  Básico: Espadas del Caos con cadenas al rojo (arcos largos). Clic: Garras de Hades / tirón con las cadenas. C: Cabeza de
+  Medusa (petrifica en cono). Ulti: Ira de los Titanes (magma por las venas y un pisotón que abre el suelo en lava).
+
+* GOKU ULTRA INSTINTO (vgokuui, variante de Goku): pelo plateado, torso descubierto, aura de plata y azul que sube como calor.
+  Pasiva: esquiva solo (deja una silueta fina donde estaba). Básico: golpes que salen sin gesto previo. Clic: Kamehameha
+  deslizándose. C: Paso divino. Ulti: Puño del instinto (silencio, pantalla blanca, un toque… y la onda sale después).
+
+============================================================ TANDA 2 · VARIANTES MARVEL Y DC
+* HULK GRIS, JOE FIXIT (vfixit, Hulk): gris, traje de rayas, sombrero. Básico: metralleta Thompson. Clic: Puñetazo de matón.
+  C: Todo al rojo (ruleta: sale un premio). Ulti: Ajuste de cuentas (llega su coche negro y se lleva por delante a todos).
+* SPIDER-GWEN (vgwen, Spider-Man): capucha blanca y rosa, zapatillas de ballet. Básico: patadas de bailarina. Clic: Balanceo.
+  C: Redoble (batería de telaraña que empuja). Ulti: Solo de batería, con trazos de acuarela de colores como su universo.
+* SPIDER-MAN 2099 (v2099, Spider-Man): azul oscuro, calavera roja, capa de luz. Básico: garras. Clic: Planeo láser.
+  C: Red de energía roja. Ulti: Anomalía (se abren portales hexagonales y sale por cada uno golpeando).
+* SPIDER-MAN TRAJE NEGRO (vsimbionte, Spider-Man): negro con araña blanca grande. Básico: puños con tentáculos. Clic: Látigo.
+  C: Escudo simbionte. Ulti: El traje manda (el simbionte se sale del cuerpo y engulle a los de alrededor).
+* CAPITÁN AMÉRICA DIGNO (vcapidigno, Capitán América): traje roto de Endgame, escudo partido en un brazo y Mjolnir en la otra.
+  Básico: escudo y martillo por turnos. Clic: Mjolnir contra el escudo (onda). C: Rayo canalizado en el escudo. Ulti:
+  Puedo hacer esto todo el día (levanta a Mjolnir, cae un rayo y pega cinco golpes seguidos).
+* REY THOR (vreythor, Thor): viejo, barba blanca, un ojo, brazo del Destructor. Básico: hacha Jarnbjorn. Clic: Fuerza de Odín.
+  C: Cuervos del trueno. Ulti: Necroespada (una espada negra enorme que se deshace en tinta con forma de dragón).
+* IRON MAN MARK I (vmark1, Iron Man): armadura gris de chatarra con tuercas y tubos. Básico: puño de hierro. Clic: Lanzallamas.
+  C: Misil de hombro. Ulti: Escapar de la cueva (vuela mal, va dando tumbos en llamas y se estrella con una gran explosión).
+* STRANGE SUPREMO (vstrange, Doctor Strange): capa negra, ojos hundidos, piel pálida, monstruos absorbidos en la espalda.
+  Básico: magia violeta rota. Clic: Tentáculo absorbido. C: Punto absoluto (rebobina 2 s). Ulti: Todos los monstruos (salen
+  de él un pulpo, un minotauro, un dragón y una polilla, uno por cada lado).
+* DOOM, DIOS EMPERADOR (vdoomdios, Doctor Doom): ropa blanca y dorada, capa blanca. Básico: luz que borra. Clic: Decreto (marca
+  un sitio y nadie puede salir). C: Muralla de Battleworld. Ulti: Mundo de Batalla (el suelo se parte en trozos de mundos).
+* REVERSE FLASH (vreverse, Flash): amarillo, rayo rojo, ojos rojos que vibran. Básico: mano que vibra y atraviesa. Clic: Robar
+  velocidad (el enemigo va lento). C: Fui yo, Barry (cambia de sitio con un enemigo). Ulti: Paradoja (rebobina a los enemigos y
+  repite el golpe tres veces con siluetas rojas).
+* SUPERMAN DE INJUSTICE (vinjustice, Superman): traje negro y rojo, capa oscura, ojos rojos. Básico: puñetazos. Clic: Visión que
+  quema el suelo. C: Régimen (dos soldados). Ulti: Sin piedad (sube al enemigo más fuerte y lo estrella desde el espacio).
+* EL BATMAN QUE RÍE (vbatmanrie, Batman): visera de pinchos de metal, sonrisa del Joker, cuero negro. Básico: hoces. Clic: Cartas
+  venenosas. C: Robins rabiosos con cadenas. Ulti: Universo oscuro (la batseñal se ríe y salen murciélagos con dientes).
+
+============================================================ TANDA 3 · VARIANTES DE ANIME
+* GOKU BLACK ROSÉ (vblack, Goku): gi gris y negro, pelo rosa, pendiente. Básico: hoja de ki rosa en la mano. Clic: Kamehameha rosa.
+  C: Paso del tiempo. Ulti: Guadaña divina (corta el espacio: queda una grieta de la que salen copias suyas).
+* VEGETA ULTRA EGO (vultraego, Vegeta): pelo y aura morados, sin cejas, traje roto. Pasiva: cuanto más daño recibe, más pega.
+  Básico: puños morados. Clic: Hakai (bola que desintegra). C: Provocar. Ulti: Orgullo de destructor (el aura crece con la vida perdida).
+* NARUTO MODO BARYON (vbaryon, Naruto): ojos rojos con cruz, orejas de zorro de pelo, aura naranja y roja con colas de fuego.
+  Pasiva: se gasta su propia vida. Básico: patadas y codazos. Clic: Embestida. C: Colas. Ulti: Fusión (él y Kurama chocan los puños).
+* MADARA DE LOS SEIS CAMINOS (vmadara6, Madara): pelo blanco, cuernos, túnica blanca, 10 esferas negras. Básico: bastón negro.
+  Clic: Esferas de la verdad. C: Limbo (sombra invisible que golpea). Ulti: Tsukuyomi infinito (luna con el ojo rojo y raíces que atan).
+* ICHIGO VASTO LORDE (vvasto, Ichigo): máscara blanca con cuernos largos, pelo naranja larguísimo, agujero en el pecho.
+  Básico: zarpazo. Clic: Sonido (desaparece y aparece). C: Rugido. Ulti: Cero (bola roja y negra entre los cuernos y rayo).
+* DEKU VIGILANTE (vdekuoscuro, Deku): capucha rota, bufanda amarilla hecha jirones, ojos verdes que brillan. Básico: patada. Clic: Látigo
+  negro. C: Cortina de humo. Ulti: Todos para uno contra mí (usa seguidos los poderes de los anteriores: humo, látigo, flotar, golpe).
+* EREN, TITÁN FUNDADOR (vfundador, Eren): pelo largo, vendas. Básico: puño endurecido. Clic: Martillo de guerra (púas del suelo).
+  C: Orden del Fundador (paraliza). Ulti: El Retumbar (fila de titanes colosales vistos desde arriba, con vapor, que cruza el mapa).
+  Aparte: titán colosal desde arriba (cabeza, hombros y pies) y el esqueleto del Fundador.
+* TANJIRO, REY DE LOS DEMONIOS (vtanjirorey, Tanjiro): ojos rojos, marcas de llama, tentáculos con bocas en la espalda.
+  Básico: garras. Clic: Látigos de hueso. C: Regenerarse. Ulti: Conquistar el sol (los tentáculos arrasan alrededor).
+* DIO, AL CIELO (vdiocielo, Dio): traje blanco, stand blanco y dorado. Básico: golpes que cambian la realidad (deja la grieta un segundo).
+  Clic: Sobrescribir (borra las balas). C: Tiempo parado corto. Ulti: La realidad es mía (parte la pantalla en trozos y los recoloca).
+* CHAINSAW MAN, HÉROE DEL INFIERNO (vheroe, Chainsaw Man): negro, cuatro brazos con motosierra, bufanda de tripas. Básico: cuatro cortes.
+  Clic: Cadena que arrastra. C: Tirar del cordón (vuelve a la vida). Ulti: Devorar (se come a un enemigo: su nombre se borra).
+
+============================================================ TANDA 4 · VARIANTES DE JUEGOS, DIBUJOS Y CINE
+* SUPER SONIC (vsupersonic, Sonic): dorado, púas hacia arriba, ojos rojos. Se gasta en anillos. Básico: golpe volando. Clic: Embestida de
+  luz. C: Esmeraldas en órbita. Ulti: Las siete Esmeraldas (sol dorado que cruza el mapa rebotando).
+* MARIO ODYSSEY (vodyssey, Mario): con Cappy de gorra. Básico: lanzar a Cappy, que vuelve. Clic: ¡Captura! (controla a un enemigo 5 s, con
+  bigote y gorra). C: Salto sobre Cappy. Ulti: Power Moon (la nave Odyssey pasa por encima soltando lunas). Aparte: nave y gorra.
+* LINK, DEIDAD FIERA (vdeidad, Link): pelo blanco, cara pintada, espada en hélice. Básico: tajo que lanza un disco de luz. Clic: Máscara Goron
+  (rueda). C: Máscara Zora (cuchillas de agua). Ulti: La luna (cae la luna de Majora con su cara y él la parte en dos).
+* MEGA MAN X (vmegax, Mega Man): armadura azul angulosa con gema roja. Básico: X-Buster de tres cargas. Clic: Deslizarse por el suelo.
+  C: Armadura (cada vez una pieza). Ulti: Shoryuken + Hadouken secretos.
+* DOOM SLAYER, LA EDAD OSCURA (vdarkages, Doom Slayer): capa de piel, armadura medieval. Básico: Trituradora de cráneos. Clic: Escudo sierra
+  (lo lanza y rebota). C: Mayal. Ulti: Dragón mecánico (pasa volando y quema una franja). Aparte: dragón y escudo.
+* HEROBRINE (vherobrine, Steve): Steve con los ojos blancos. Básico: pico de fuego. Clic: Aparecer detrás. C: Túnel de antorchas rojas.
+  Ulti: Mundo maldito (se hace de noche, cruces de arena y tótem de oro con fuego que atrae rayos). Todo a cubos.
+* CÁLIZ, LA SEÑORITA CÁLIZ (vcaliz, Cuphead): cabeza de cáliz dorado. Básico: disparo en estrella. Clic: Doble salto. C: Voltereta que devuelve.
+  Ulti: Baile final, con película antigua.
+* SPRINGTRAP (vspringtrap, Freddy): conejo amarillo verdoso, roto, con cables y ojos plateados. Básico: hacha. Clic: Engañar con sonido
+  (los enemigos van al ruido). C: Ventilación. Ulti: Siempre vuelvo (se cierra el traje, arde y sale otra vez entre las llamas).
+* FIONNA Y CAKE (vfionna, Finn): gorro de conejo, pelo rubio, espada de cristal; Cake es una gata blanca y marrón. Básico: espadazo. Clic: Cake
+  gigante. C: Cola de Cake. Ulti: Entre mundos (portales a otras versiones que salen a pegar). Aparte: Cake normal y gigante.
+* STEVEN ROSA (vstevenrosa, Steven): chaqueta rosa, cuerpo rosa que brilla cuando se enfada. Básico: puños con escudo. Clic: Pinchos rosas de
+  escudo. C: Tiempo lento. Ulti: Monstruo (se vuelve el monstruo rosa gigante y al final lo abrazan). Aparte: monstruo.
+* JACK, 50 AÑOS DESPUÉS (vjackviejo, Samurái Jack): barba, pelo largo, armadura con pinchos y su moto. Básico: lanza eléctrica. Clic: Moto
+  con cuchillas. C: Pistola. Ulti: Recuperar la espada (medita, todo blanco, y corta con la espada mágica). Aparte: moto.
+* ANAKIN (vanakin, Darth Vader): pelo castaño, túnica oscura, sable azul, guante. Básico: combo rápido. Clic: Salto Djem So. C: Ahsoka lanza sus
+  sables. Ulti: Caer al lado oscuro (los ojos se ponen amarillos, el sable rojo y el suelo de lava de Mustafar).
+* T-1000 (vt1000, Terminator): policía que se vuelve metal líquido. Básico: brazo espada. Clic: Copiar a un enemigo (dejan de atacarlo).
+  C: Deshacerse en charco y pasar por debajo. Ulti: Dieciséis formas (el metal ataca con ganchos, hojas y brazos).
+* KONG, NUEVO IMPERIO (vkongb, King Kong): guante mecánico B.E.A.S.T. y hacha. Básico: guantazo eléctrico. Clic: Agarrar a Suko (el pequeño) y
+  usarlo de porra. C: Hacha. Ulti: Gravedad cero (todo flota y él salta de roca en roca). Aparte: Suko.
+* MECHA-KING GHIDORAH (vmechaghi, King Ghidorah): cabeza central de metal, alas de paneles. Básico: tres rayos. Clic: Garra con cable. C: Escudo de
+  gravedad. Ulti: Máquina capturadora (pinzas y cables eléctricos que sujetan a todos).
+
+============================================================ TANDA 5 · NUEVOS DE MARVEL, DC Y CÓMIC
+* VISIÓN (vision): rojo y verde, capa amarilla, gema en la frente. Básico: rayo de la gema. Clic: Cambiar densidad (atraviesa o pesa).
+  C: Mano a través del enemigo. Ulti: Gema de la mente (rayo solar que corta en círculo).
+* DUENDE VERDE (duende): máscara verde, ropa morada, sobre el deslizador. Básico: bombas calabaza que se ríen. Clic: Pasada con el deslizador.
+  C: Murciélagos cuchilla. Ulti: Lluvia de calabazas y el deslizador en picado. Aparte: deslizador y calabaza.
+* DOCTOR OCTOPUS (octopus): gafas, traje verde, cuatro tentáculos de metal que caminan por él. Básico: pinza de un tentáculo. Clic: Agarrar y lanzar.
+  C: Escudo de brazos. Ulti: El sol en la palma de mi mano (reactor de fusión que atrae todo).
+* DAREDEVIL (daredevil): rojo, cuernos, bastones. Básico: bastones que rebotan. Clic: Gancho. C: Radar (ondas rojas que enseñan los puntos débiles).
+  Ulti: El pasillo (oscuridad roja y pelea seguida contra todos). 
+* SILVER SURFER (surfer): plateado brillante, sobre la tabla. Básico: energía cósmica. Clic: Pasar surfeando. C: Lanzar la tabla. Ulti: Heraldo (tapa el
+  cielo la mano de Galactus y coge a los enemigos). Aparte: tabla y mano de Galactus.
+* HOMELANDER (homelander): capa de bandera, hombreras de águila. Básico: puñetazos. Clic: Láser de los ojos. C: Pose para la foto (cura). Ulti: Puedo hacer
+  lo que quiera (barre todo el mapa con el láser).
+* DARKSEID (darkseid): piel de piedra gris, traje azul, ojos rojos. Básico: puño de piedra. Clic: Rayo Omega (gira en ángulos rectos persiguiendo).
+  C: Parademonios. Ulti: Ecuación de la antivida (los enemigos se arrodillan y luchan para él). Aparte: parademonio.
+* RAVEN (raven): capucha azul oscura con pico, piel gris, gema en la frente. Básico: cuervos de sombra. Clic: Azarath Metrion Zinthos (levanta cosas).
+  C: Atravesar la sombra. Ulti: Hija de Trigon (cuatro ojos rojos y un cuervo de sombra gigante).
+* SPAWN (spawn): máscara blanca y negra, capa roja enorme viva, cadenas. Básico: cadenas. Clic: Capa que corta. C: Fuego verde del infierno.
+  Ulti: Nueve, nueve, nueve, nueve (contador de poder que baja mientras la capa y las cadenas llenan el suelo).
+
+============================================================ TANDA 6 · NUEVOS DE ANIME
+* VEGETTO (vegetto): gi azul y naranja, pendientes. Se junta 60 s. Básico: espada de ki. Clic: Final Kamehameha. C: Caramelo (convierte en caramelo).
+  Ulti: Espada espiritual (hoja enorme que gira y abre el suelo).
+* BEERUS (beerus): gato morado, orejas, collar egipcio. Básico: golpecitos con el dedo. Clic: Hakai. C: Siesta (se cura; si lo despiertan, estalla).
+  Ulti: Esfera de la destrucción (sol naranja que baja despacio).
+* MERUEM (meruem): verde, casco, cola con aguijón. Pasiva: al matar crece. Básico: cola. Clic: Comer nen. C: Gungi (tablero: mueve una ficha y el enemigo
+  se mueve). Ulti: Rey hormiga (alas y rayo de fotones).
+* HISOKA (hisoka): pelo rojo hacia arriba, lágrima y estrella en la cara. Básico: cartas. Clic: Bungee Gum (chicle rosa que une a dos enemigos y los choca).
+  C: Textura engañosa. Ulti: ¡La función! (el escenario se llena de chicle y todos salen disparados al centro).
+* PAIN (pain): pelo naranja, piercings, capa negra con nubes rojas. Básico: varillas negras. Clic: Bansho Ten'in (atrae). C: Camino Asura (misiles).
+  Ulti: Shinra Tensei (silencio, y un círculo que lo aplasta todo contra el suelo).
+* AIZEN (aizen): pelo hacia atrás, abrigo blanco, sin gafas. Básico: tajo que ya había dado. Clic: Kyoka Suigetsu (los enemigos ven copias). C: Ataúd negro.
+  Ulti: Hipnosis total (se rompe como un espejo y todos estaban atacándose entre ellos).
+* ALUCARD (alucard): abrigo y sombrero rojos, gafas naranjas, dos pistolas. Básico: Casull y Jackal. Clic: Sabueso negro. C: Niebla de murciélagos.
+  Ulti: Nivel cero (río de sangre con caballos y soldados).
+* GUTS (guts): capa negra, un ojo, espada más grande que él. Básico: tajos lentos enormes. Clic: Cañón del brazo. C: Ballesta. Ulti: Armadura del
+  berserker (casco de lobo, ojos rojos, no puede parar).
+* EDWARD ELRIC (edward): trenza rubia, abrigo rojo, brazo de acero. Básico: brazo cuchilla. Clic: Palmada (puño de piedra que sale del suelo). C: Muro.
+  Ulti: La Puerta de la Verdad (se abre y las manos negras arrastran). Aparte: la puerta.
+* ROY MUSTANG (mustang): uniforme azul, guantes blancos con círculo. Básico: chasquido y explosión lejos. Clic: Línea de fuego. C: Cegar.
+  Ulti: Quemar todo el aire. Si le ha caído agua, los chasquidos fallan.
+* MAKIMA (makima): camisa blanca, corbata, trenza pelirroja, ojos con anillos. Básico: dedo «bang». Clic: Cadena de control. C: Perros. Ulti: Contrato (aplasta
+  desde lejos con las manos juntas; el daño que recibe se lo lleva otro).
+* ESCANOR (escanor): flaco con gafas de noche, gigante al mediodía. Pasiva: crece con el tiempo de la oleada. Básico: hacha Rhitta. Clic: Sol cruel
+  (mini sol). C: ¿Y quién ha decidido eso? Ulti: El Único (un minuto… aquí 6 s, un solo tajo con la mano). Dos cuerpos.
+* TRAFALGAR LAW (law): gorro blanco con manchas, espada larga. Básico: tajo a distancia. Clic: ROOM (cúpula azul: dentro puede cambiar cosas de sitio).
+  C: Shambles. Ulti: Gamma Knife. Los enemigos cortados se separan en trozos sin sangre.
+* BARBABLANCA (barbablanca): bigote en media luna, abrigo blanco, alabarda. Básico: alabarda. Clic: Puño que rompe el aire (el aire se agrieta como cristal).
+  C: Hijos míos. Ulti: Inclinar el mar (el mapa se tuerce y dos olas chocan).
+* AKAZA (akaza): pelo rosa, tatuajes azules. Básico: puñetazos en ráfaga. Clic: Brújula (copo de nieve en el suelo que marca a los enemigos). C: Regenerarse.
+  Ulti: Aniquilación, tipo hoja verde.
+* RIMURU (rimuru): slime azul / chico de pelo azul. Básico: chorro de agua. Clic: Depredador (se come y copia). C: Forma slime. Ulti: Rey Demonio
+  (Megiddo: gotas de agua que son lentes de rayos de sol). Dos cuerpos.
+* SAILOR MOON (sailormoon): dos moños y coletas larguísimas, traje marinero. Básico: tiara. Clic: Cetro lunar. C: Antifaz lanza rosas. Ulti: Cristal de
+  plata (transformación con cintas y luz).
+
+============================================================ TANDA 7 · NUEVOS DE VIDEOJUEGOS
+* ZERO (zero): rojo, melena rubia larga, sable verde. Básico: tres tajos. Clic: Tajo subiendo. C: Doble carga. Ulti: Messenio (golpe al suelo, rayos que caen).
+* GANONDORF (ganondorf): pelo rojo, armadura, dos espadas. Básico: tajos. Clic: Puño del brujo (carga morada). C: Tenis de energía. Ulti: Bestia Ganon.
+  Aparte: jabalí Ganon.
+* BAYONETTA (bayonetta): gafas, moño alto, traje negro, pistolas en manos y tacones. Básico: disparos y patadas. Clic: Tiempo brujo (al esquivar).
+  C: Tortura. Ulti: Gomorra (dragón de pelo que sale del suelo y muerde). Aparte: dragón.
+* SOLID SNAKE (snake): bandana, traje gris. Básico: pistola con silenciador. Clic: Caja de cartón (se esconde; si anda, solo se ve la caja). C: C4.
+  Ulti: Metal Gear Rex. Los enemigos ponen «!». Aparte: caja y Rex.
+* CHELL Y GLADOS (chell): mono naranja, pistola de portales. Básico: bolas de energía. Clic: Portal azul y naranja (entran balas y enemigos). C: Cubo de
+  compañía. Ulti: GLaDOS (baja del techo con cohetes y gas). Aparte: cubo, torreta y GLaDOS.
+* AKUMA (akuma): pelo rojo de punta, collar de cuentas, gi oscuro. Básico: golpes. Clic: Gohadouken doble. C: Teletransporte de lado. Ulti: Demonio furioso
+  (pantalla negra, golpes que no se ven y el kanji 天 en la espalda).
+* SEKIRO (sekiro): bufanda, brazo de hueso, katana. Pasiva: parar justo a tiempo llena la barra. Básico: katana. Clic: Parada con chispas. C: Brazo prótesis
+  (hacha, petardos, shuriken). Ulti: Golpe mortal, con el kanji 死 al morir y volver.
+* MALENIA (malenia): casco alado de oro, melena roja, brazo y pierna doradas. Básico: espada larga. Clic: Se cura al golpear. C: Paso. Ulti: Danza de las aves
+  acuáticas y flor escarlata de podredumbre.
+* CHARIZARD (charizard): naranja, alas, cola con llama. Básico: garra. Clic: Lanzallamas. C: Vuelo. Ulti: Mega X (negro y azul) / Mega Y.
+* GENGAR (gengar): sombra morada con sonrisa. Básico: Bola sombra. Clic: Meterse en la sombra de un enemigo. C: Hipnosis. Ulti: Gigamax (boca enorme en el
+  suelo que se traga a los que pisan).
+* META KNIGHT (metaknight): bola con máscara de plata y capa de murciélago. Básico: espada Galaxia. Clic: Tornado. C: Capa. Ulti: Oscuridad Galaxia.
+  Aparte: nave Halberd.
+* YASUO (yasuo): coleta, hombrera, katana. Básico: tajo. Clic: Tempestad de acero (a la tercera, tornado). C: Muro de viento. Ulti: Último aliento (los que
+  están en el aire).
+* ZENYATTA (zenyatta): robot que levita sentado, nueve orbes. Básico: orbes. Clic: Discordia. C: Armonía. Ulti: Trascendencia (oro y muchos brazos).
+* HEAVY (heavy): grandote, chaleco, ametralladora Sasha. Básico: ametralladora que tarda en arrancar. Clic: Bocadillo (cura). C: Puños ¡POW! Ulti: ¡ESTÁ CARGADA!
+  (el Médico detrás con la carga).
+* SPY (spy): traje de raya, pasamontañas. Básico: revólver. Clic: Puñalada por la espalda. C: Disfraz de un enemigo. Ulti: Capa y zapador (chispas en las
+  máquinas y desaparece en humo de cigarro).
+
+============================================================ TANDA 8 · NUEVOS DE DIBUJOS, CINE E INTERNET
+* MORTY (morty): camiseta amarilla, cara de susto. Básico: pistola de portales a tirones. Clic: Mr. Meeseeks (aparece, ayuda y hace «puf»). C: ¡Ay, madre!
+  (corre sin control). Ulti: Morty malvado (parche y ejército de Mortys). Aparte: Meeseeks.
+* DIPPER Y MABEL (pines): gorra con el pino y jersey de colores, juntos. Básico: linterna / gancho. Clic: Diario 3 (sale un bicho distinto). C: Pato, el
+  cerdito. Ulti: Gigante misterioso (la Cabaña con brazos y piernas). Aparte: Pato y la Cabaña.
+* PRINCESA CHICLE (chicle): rosa, corona, bata de laboratorio. Básico: bolas de chicle. Clic: Guardia Banana. C: Ciencia (frasco al azar). Ulti: Guardián de la
+  goma. Aparte: guardia banana y guardián gigante.
+* AKU (aku): sombra negra con cejas de fuego y cuernos. Básico: rayos de los ojos. Clic: Cambiar de forma (escorpión, águila, pulpo). C: Escarabajos.
+  Ulti: Lanzar al futuro (portal del tiempo que se lleva a los enemigos). Aparte: las tres formas.
+* CORAJE (coraje): perro rosa con un ojo malo. Pasiva: cuanto más miedo, más rápido. Básico: mordisco. Clic: Grito con la mandíbula hasta el suelo.
+  C: Disfraz. Ulti: Muriel, ¡aguanta! (la mecedora de Muriel y la escopeta de Justo).
+* TOM Y JERRY (tomjerry): el gato y el ratón persiguiéndose. Básico: Tom pega con sartén. Clic: Jerry pasa y Tom arrasa detrás. C: Trampa con queso.
+  Ulti: Dinamita que se pasan. Tom se aplasta, se pone plano y con forma de lo que le pega. Aparte: Jerry.
+* OPTIMUS PRIME (optimus): robot rojo y azul / camión. Básico: cañón de iones. Clic: Transformarse en camión y atropellar. C: Hacha de energía. Ulti: ¡Autobots,
+  avanzad! (Matriz de liderazgo). Aparte: camión.
+* DARTH MAUL (maul): rojo y negro, cuernos, sable doble. Básico: sable doble girando. Clic: Salto. C: Empujón. Ulti: Duelo de los destinos (barreras de láser rojo
+  que se abren y se cierran).
+* JACK SPARROW (sparrow): rastas, sombrero, pañuelo rojo. Básico: sable. Clic: Correr haciendo eses (esquiva). C: Ron. Ulti: ¡Suelten al Kraken! / la Perla Negra
+  dispara desde el borde. Aparte: Perla Negra.
+* JASON (jason): máscara de hockey, machete. Pasiva: no corre nunca, pero siempre llega. Básico: machete. Clic: Aparecer detrás del que huye. C: Niebla del lago.
+  Ulti: Viernes 13 (noche, y va uno a uno).
+* PENNYWISE (pennywise): payaso, globo rojo. Básico: mordisco. Clic: Globo rojo (el que lo sigue, cae). C: Tu miedo (toma la forma de otro enemigo). Ulti: Luces
+  de la muerte (se abre la cabeza y todos flotan). Aparte: forma de araña.
+* INDIANA JONES (indiana): sombrero, látigo, cazadora. Básico: látigo. Clic: Balanceo con el látigo. C: Cambiar el ídolo por un saco de arena (trampa). Ulti: La
+  bola de piedra (rueda detrás de él). Aparte: bola.
+* JACK SKELLINGTON (skellington): esqueleto alto, traje de rayas, pajarita de murciélago. Básico: calabazas de fuego. Clic: Zero, el perro fantasma. C: Espantar.
+  Ulti: Trineo de Santa Atroz (regalos que muerden). Aparte: Zero y el trineo.
+* WALL-E (walle): cubo amarillo oxidado con ojos de prismáticos y orugas. Básico: láser de los ojos. Clic: Hacer un cubo de basura (muro o proyectil). C: Extintor
+  para volar. Ulti: EVA (blanca, dispara un cañón enorme y se dan la mano). Aparte: EVA y cubo.
+
+============================================================ TANDA 9 · IDEAS DEL DUEÑO DEL JUEGO
+(Rellenar aquí. Con esto basta por cada una:)
+* NOMBRE — nuevo o variante de quién · cómo es · básico · clic derecho · C · ulti · qué se transforma o invoca.
+*
+*
+*
+
+============================================================ RECUENTO
+Tanda 1: 6 y Marceline · Tanda 2: 12 · Tanda 3: 10 · Tanda 4: 15 · Tanda 5: 9 · Tanda 6: 17 · Tanda 7: 15 · Tanda 8: 14

@@ -31,7 +31,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [x] Ultis con preparación (`gesto@segundos` en `ANIMS`, `impulso` en `16-animaciones.js`); Iron Man carga el reactor 1,1 s.
 - [x] Alientos en cono (`soplos.js`): Superman, Sub-Zero y Demonio; Scorpion se corta con los muros.
 - [x] Proyectiles de los básicos y habilidades: cada uno con su estela y su cabeza (`proyectiles.js`; fuera la cola de luz común de `Fulgor.shot`).
-- [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan.
+- [ ] Repaso de todas las ultis: que peguen con el personaje y se entiendan. Vistas las 268 (23-12-2026). **Por rehacer el dibujo**: Tanjiro (dragón de agua), los cuatro Spinjitzu, Moon Knight, Fern, Korra, Aquaman (Karathen), Freddy, Harry (ciervo), Mewtwo, Homer (Cerdo Araña), Tormenta, Knuckles (que se vea la Esmeralda), Madara (meteoritos), Cell (que se hinche), Freezer (Supernova) e Itachi (Tsukuyomi). **No se nota nada al lanzarla**: Escopetera, Mono, Tracer, Doom Slayer, Maki, Jett y Nezuko.
 **Personajes**
 - [x] Godzilla: seis alientos distintos (`titanes.js`) y macroexplosión de Minus One.
 - [x] David Martínez: el Sandevistan cambia toda la pantalla.
@@ -50,7 +50,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [x] Samurai Jack y Flash: ulti nueva.
 - [ ] Marceline: el murciélago gigante (encargo a ChatGPT).
 **Para el usuario**
-- [ ] Lista de variantes y personajes nuevos con sus habilidades, lista para pasar a ChatGPT (Hulk anciano, Ultron…).
+- [x] Lista de variantes y personajes nuevos con sus habilidades, lista para pasar a ChatGPT: `beta/ENCARGO-PERSONAJES.txt` (42 variantes, 56 nuevos y la ulti de Marceline, en 8 tandas). ChatGPT entrega `fichas-tandaN.js` con `Fichas`, `Cosas` y `Efectos`; el kit lo hace Claude. El usuario añadirá sus ideas en la tanda 9.
 - [ ] Con la lista cerrada: conectarse al ordenador del usuario, abrir su ChatGPT y encargarle los dibujos (permiso dado por él el 22-12-2026).
 
 ## Beta · Puesta en marcha de las propuestas votadas (22-12-2026)
