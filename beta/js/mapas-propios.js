@@ -136,3 +136,47 @@ function mpNubes(g, t, n, vel, al, sd, sombra = '14,28,60') {
     },
   };
 }
+{
+  const HOJA = 'bifrost-piezas', AND = [[1, 22, [[1500, 1660], [1900, 1180], [2300, 950]]], [1, 20, [[500, 1000], [620, 930], [860, 1090]]], [1, 20, [[2600, 640], [2520, 520], [2620, 400]]], [2, 17, [[560, 2760], [620, 2540], [540, 2480]]], [2, 15, [[330, 2700], [360, 2900], [300, 2960]]], [3, 19, [[1500, 2520], [1540, 2640], [1440, 2720]]], [3, 17, [[1600, 2860], [1720, 2840], [1640, 2780]]], [8, 13, [[2440, 2480], [2560, 2500], [2700, 2470]]], [8, 12, [[2480, 2820], [2700, 2860], [2800, 2660]]], [9, 14, [[380, 600], [300, 760], [420, 780]]], [9, 13, [[1280, 2740], [1220, 2830], [1380, 2800]]]];
+  const AR_COL = ['255,150,170', '255,214,150', '255,250,200', '180,255,210', '170,230,255', '180,190,255', '226,180,255'];
+  const enVia = (P, u) => { const q = Math.max(0, Math.min(0.9999, u)) * (P.length - 1), i = Math.floor(q), f = q - i, a = P[i], b = P[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
+  let NEB = null;
+  function nebulosa() {   // espacio pintado una vez: nubes de color y polvo de estrellas; se mueve más despacio que el mapa
+    if (NEB) return NEB; const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.fillStyle = '#0c0a26'; g.fillRect(0, 0, S, S);
+    const pon = (x, y, r, col, al) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (x + dx + r < 0 || x + dx - r > S || y + dy + r < 0 || y + dy - r > S) continue; g.globalAlpha = al; g.drawImage(cdSoft(col), x + dx - r, y + dy - r, r * 2, r * 2); } };
+    g.globalCompositeOperation = 'screen'; for (let i = 0; i < 90; i++) { const a = i / 90 * TAU, k = srnd(i, 1201), x = S / 2 + Math.cos(a * 1.0) * 330 + (srnd(i, 1202) - 0.5) * 260, y = S / 2 + Math.sin(a * 2.0) * 260 + (srnd(i, 1203) - 0.5) * 260; pon(x, y, 60 + k * 130, ['74,40,150', '30,80,170', '150,40,130', '20,120,140', '90,60,190'][i % 5], 0.26 + 0.2 * srnd(i, 1204)); }
+    for (let i = 0; i < 900; i++) { const x = srnd(i, 1211) * S, y = srnd(i, 1212) * S, k = srnd(i, 1213) ** 5; g.globalAlpha = 0.35 + 0.6 * srnd(i, 1214); g.fillStyle = ['#ffffff', '#cfe4ff', '#ffe6c4', '#e6ccff'][i % 4]; g.beginPath(); g.arc(x, y, 0.5 + k * 1.5, 0, TAU); g.fill(); if (k > 0.4) pon(x, y, 9 + 14 * k, '190,215,255', 0.7); }
+    g.globalAlpha = 1; return NEB = c;
+  }
+  FT.bifrost = {
+    bg: '#0c0a26', solo: true, copa: { o: [HOJA, s => mpCel(6 + s % 2)] },
+    bajo(g, cx, cy, t, low) {
+      const N = nebulosa(), S = 1300, x0 = -(((cx * 0.22 + t * 3) % S) + S) % S, y0 = -(((cy * 0.22) % S) + S) % S; g.save(); g.globalAlpha = 1; for (let x = x0; x < VW; x += S) for (let y = y0; y < VH; y += S) g.drawImage(N, x, y, S + 1, S + 1);
+      const M = (px, py, r, f, a, b, an) => { const x = px - cx * f, y = py - cy * f; if (x < -r * 2 || y < -r * 2 || x > VW + r * 2 || y > VH + r * 2) return; const q = g.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.1, x, y, r); q.addColorStop(0, a); q.addColorStop(0.62, b); q.addColorStop(1, '#0a0820'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalAlpha = 0.4; g.drawImage(cdSoft(an), x - r * 1.5, y - r * 1.5, r * 3, r * 3); g.globalAlpha = 1; };
+      M(820, 760, 120, 0.4, '#ffd9a8', '#b0587a', '255,170,190'); M(1500, 560, 64, 0.34, '#c8f4ff', '#3a78b8', '140,210,255');   // mundos lejanos
+      if (!low) for (let i = 0; i < 26; i++) { const f = 0.5 + 0.25 * srnd(i, 1221), x = ((srnd(i, 1222) * 2400 - cx * f) % (VW + 200) + VW + 200) % (VW + 200) - 100, y = ((srnd(i, 1223) * 2400 - cy * f) % (VH + 200) + VH + 200) % (VH + 200) - 100, k = 0.5 + 0.5 * Math.sin(t * (1 + srnd(i, 1224)) + i); g.globalAlpha = 0.35 + 0.6 * k; g.drawImage(cdSoft('220,235,255'), x - 7, y - 7, 14, 14); g.fillStyle = '#fff'; g.fillRect(x - 0.7, y - 5 * k, 1.4, 10 * k); g.fillRect(x - 5 * k, y - 0.7, 10 * k, 1.4); }
+      { const u = (t * 0.09) % 1, n = Math.floor(t * 0.09); if (u < 0.12) { const x = srnd(n, 1231) * VW, y = srnd(n, 1232) * VH * 0.6, d = u / 0.12 * 520; g.globalAlpha = Math.sin(u / 0.12 * Math.PI); g.lineCap = 'round'; for (const [w, L] of [[3, 60], [1.4, 160]]) { g.strokeStyle = '#eaf4ff'; g.lineWidth = w; g.beginPath(); g.moveTo(x + d, y + d * 0.42); g.lineTo(x + d - L, y + (d - L) * 0.42); g.stroke(); } } }
+      g.restore();
+    },
+    ground(g, t, low) {
+      const D = FT_DATA.bifrost;
+      g.save(); g.globalCompositeOperation = 'screen'; for (const [n, [w, P]] of D.arco.entries()) {   // la luz corre por el arcoíris, cada color a su paso
+        let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); const m = Math.round(L / (low ? 300 : 130)); for (let i = 0; i < m; i++) { const u = (t * 90 / L * (0.8 + 0.5 * srnd(i, n + 1241)) + srnd(i, n + 1242)) % 1, c = Math.floor(srnd(i, n + 1243) * 7), [x, y, a] = enVia(P, u), o = (c - 3) * w / 7, X = x - Math.sin(a) * o, Y = y + Math.cos(a) * o; if (!cdSee(X, Y, 60)) continue; g.save(); g.translate(X, Y); g.rotate(a); g.globalAlpha = 0.85 * Math.sin(Math.PI * u) ** 0.4; g.drawImage(cdSoft(AR_COL[c]), -46, -w / 11, 92, w / 5.5); g.globalAlpha *= 0.9; g.drawImage(cdSoft('255,255,255'), 14, -5, 26, 10); g.restore(); } }
+      const [ox, oy] = D.orbe; if (cdSee(ox, oy, 300)) { const k = 0.5 + 0.5 * Math.sin(t * 1.7); g.globalAlpha = 0.45 + 0.3 * k; g.drawImage(cdSoft('140,215,255'), ox - 130, oy - 130, 260, 260); }
+      const [ax, ay] = D.arbol; if (cdSee(ax, ay, 420)) for (let i = 0; i < (low ? 8 : 22); i++) { const u = (t * 0.13 + srnd(i, 1251)) % 1, a = i * 2.4 + u * 1.2, d = 330 * (1 - u) + 20; g.globalAlpha = Math.sin(Math.PI * u) * 0.85; g.drawImage(cdSoft('130,255,190'), ax + Math.cos(a) * d - 8, ay + Math.sin(a) * d - 8, 16, 16); }   // savia de luz que sube por las raíces
+      g.restore(); g.globalAlpha = 1;
+      for (const [i, [q, v, P]] of AND.entries()) ftWalker(g, HOJA, ...mpCel(q), 250, ftWalk(P, t + i * 6, v), t, [0, 0.46, 0.4, 0.44, 0, 0, 0, 0, 0.62, 0.42][q], 1.1, i);
+      { const P = [[2380, 1500], [2480, 1450], [2560, 1420], [2680, 1450], [2760, 1540], [2740, 1660], [2620, 1740], [2470, 1700]], u = t * 0.9 % 8, i = Math.floor(u), f = Math.min(1, (u - i) * 1.7), a = P[i], b = P[(i + 1) % 8]; ftWalker(g, HOJA, ...mpCel(5), 250, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0]), f < 1], t * 2, 0.3, 3, 2); }   // la ardilla mensajera no para
+      { const u = (t * 0.075) % 1.7; if (u < 1) { const via = D.arco[0][1], [x, y, a] = enVia(via, 1 - u), k = Math.sin(t * 16); if (cdSee(x, y, 200)) { g.globalAlpha = Math.min(1, u * 12, (1 - u) * 12); g.save(); g.globalAlpha *= 0.4; g.drawImage(cdSoft('10,8,30'), x - 60 + 12, y - 40 + 18, 130, 90); g.restore(); if (!low) for (let i = 1; i < 6; i++) { g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha *= 0.5 * (1 - i / 6); g.drawImage(cdSoft(AR_COL[i]), x + Math.cos(a) * i * 26 - 34, y + Math.sin(a) * i * 26 - 34, 68, 68); g.restore(); } ftPiece(g, HOJA, ...mpCel(10), 256, 256, x, y, 0.62 + 0.012 * k, a + Math.PI + 0.025 * Math.sin(t * 8)); g.globalAlpha = 1; } } }   // el caballo de ocho patas galopa por la calzada
+      for (const [i, [x, y]] of D.humo.entries()) ftSmoke(g, x, y, t + i, '60,46,58', 0.9, i * 0.4);
+    },
+    air(g, t, low) {
+      const [bx, by] = FT_DATA.bifrost.boca, T = t % 11; if (T < 2.6 && cdSee(bx + 200, by - 200, 700)) {   // cada tanto se abre el puente y dispara su haz al vacío
+        const k = Math.min(1, T * 2.4) * Math.min(1, (2.6 - T) * 2); g.save(); g.translate(bx, by); g.rotate(-Math.PI / 4); g.globalCompositeOperation = 'screen'; for (let c = 0; c < 7; c++) { const o = (c - 3) * 11 * k; g.globalAlpha = 0.8 * k; g.drawImage(cdSoft(AR_COL[c]), -60, o - 15, 1100 * Math.min(1, T * 1.8), 30 + 7 * Math.sin(t * 18 + c * 2)); } g.globalAlpha = k; g.drawImage(cdSoft('255,255,255'), -70, -70, 140, 140); g.drawImage(cdSoft('255,255,255'), -40, -13, 900 * Math.min(1, T * 1.8), 26); g.restore(); g.globalAlpha = 1; }
+      for (let i = 0; i < 3; i++) mpVuela(g, HOJA, mpCel(0), ...mpOcho(t, [900, 2200, 1500][i], [1300, 900, 2200][i], 620, 330, 0.09, i * 2), 0.62, t, i, 90, 5);
+      for (let i = 0; i < (low ? 2 : 6); i++) mpVuela(g, HOJA, mpCel(4), ...mpOcho(t, 500 + srnd(i, 1261) * 2200, 500 + srnd(i, 1262) * 2200, 300 + srnd(i, 1263) * 200, 170, 0.15, i), 0.34, t, i, 60, 9);
+      ftDrift(g, low ? 10 : 24, 1271, 9, 18, (x, y, i) => { g.globalAlpha = 0.7; const s = 5 + (i % 4) * 2; g.drawImage(cdSoft(AR_COL[i % 7]), x - s, y - s, s * 2, s * 2); });
+      if (!low) ftFog(g, t, 2140, 2240, 3060, 3040, '236,248,255', 0.24, 8, 1281); g.globalAlpha = 1;
+    },
+  };
+}

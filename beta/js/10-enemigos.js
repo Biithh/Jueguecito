@@ -756,9 +756,12 @@ function spawnItemNear(kindKey, x, y) {
   let key = kindKey;
   if (!key) key = pickWeighted(Object.entries(ITEMS).map(([k, v]) => ({ k, w: v.w }))).k;
   if (x === undefined) {
-    const a = Math.random() * TAU, r = rand(220, 420);
-    x = clamp(P.x + Math.cos(a) * r, 60, WORLD.w - 60);
-    y = clamp(P.y + Math.sin(a) * r, 60, WORLD.h - 60);
+    for (let i = 0; i < 16; i++) {   // en suelo pisable: ni en el vacío, ni en el agua, ni dentro de una casa
+      const a = Math.random() * TAU, r = rand(220, 420) * (i < 10 ? 1 : 0.6);
+      x = clamp(P.x + Math.cos(a) * r, 60, WORLD.w - 60);
+      y = clamp(P.y + Math.sin(a) * r, 60, WORLD.h - 60);
+      if (!solidAt(x, y) && pfReachable(x, y)) break;
+    }
   }
   items.push({ key, x, y, t: 0, life: key === 'comida' ? 12 : 35, bob: Math.random() * 6 });
 }
