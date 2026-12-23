@@ -25,7 +25,7 @@ function spawnDummies() {
   allies = allies.filter(a => !a.dummyAlly);
   for (const [x0, y0] of [[1230, 740], [1370, 740]]) { const x = x0 + AR_DX, y = y0 + AR_DY; allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null }); }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } for (const k of MJ.K) { const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < s2.r * s2.r && q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
@@ -67,6 +67,7 @@ function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu()
     if (taps.length >= 7) { taps = []; askDevPassword(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
 function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
 function lobbyPanelKey(e, num) {
+  if (lobbyPanel === 'mjPanel') { MJ.tecla(e); return; }
   if (e.code === 'Escape') { closePanel(); return; }
   if (lobbyPanel === 'menu') {
     konami.push(e.code); if (konami.length > 11) konami.shift();
@@ -122,6 +123,7 @@ function lobbyInteract() {
   const st = stationNear(me);
   if (!st) return;
   if (st === 'start') { if (state === 'netguest') addText(me.x, me.y - 40, 'La lanza el anfitrión: caerás con él', '#94a3b8', 14, true, 1.4); else if (net.role !== 'guest') lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; }
+  else if (LOBBY[st].mj) MJ.abre(LOBBY[st].mj);
   else if (st === 'chars') openPanel('menu');
   else if (st === 'maps') { if (state === 'netguest') addText(me.x, me.y - 40, 'El mapa lo elige el anfitrión', '#94a3b8', 14, true, 1); else openPanel('mapsPanel'); }
   else if (st === 'net') openPanel('netPanel');
@@ -265,7 +267,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (ciudadela.js) y su 
   lab('start', me && L.start.y - 112 - cy < 112 && L.start.y + 170 - cy < VH - 150 ? 158 : -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · súbete para empezar') : '');
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
-  lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
+  lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras'); for (const k of MJ.K) { const j = MJ.J[LOBBY[k].mj], r = MJ.rec(j.id, j.ops ? store('asedio_mj_' + j.id + '_op') || j.ops[0][0] : null); lab(k, j.dy || -58, r ? 'Récord: ' + j.pon(r) : 'Minijuego'); }
   lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · 💎 ${getFrags()}`); lab('syn', -88, 'Qué personajes combinan');
   const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)

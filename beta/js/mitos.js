@@ -148,6 +148,7 @@ worlds.forEach(([key,name,base,col,bonus,props],i)=>{
 });
 function floor(cx,cy){
  const i=BIOMES[curBiome]?.mi;if(i==null)return;
+ if(FT[curBiome]){if(sueloParte===2){ctx.save();ctx.translate(-cx,-cy);mpAltares(ctx,game.t);ctx.restore()}return}   // mapa modelado: solo la luz de los santuarios
  const [,name,base,col,bonus]=worlds[i],t=game.t;
  ctx.save();ctx.translate(-cx,-cy);ctx.beginPath();ctx.rect(0,0,WORLD.w,WORLD.h);ctx.clip();
  ctx.lineWidth=2;ctx.strokeStyle=col+'26';
@@ -182,7 +183,7 @@ function floor(cx,cy){
 function mapTick(){
  const i=BIOMES[curBiome]?.mi;if(i==null||game.inspect||game.phase==='boss')return;
  for(const q of players){
- if(q.dead||q.nextGlyph>game.t||Math.hypot(q.x%640-320,q.y%640-320)>69)continue;
+ if(q.dead||q.nextGlyph>game.t||(FT_DATA[curBiome]?.altar?!FT_DATA[curBiome].altar.some(a=>Math.hypot(q.x-a[0],q.y-a[1])<69):Math.hypot(q.x%640-320,q.y%640-320)>69))continue;
  q.nextGlyph=game.t+14;
  if(i===4)q.bDmg=Math.max(q.bDmg||0,5);
  if(i===5){q.abCd=0;q.secCd=0}

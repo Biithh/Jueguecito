@@ -17,7 +17,7 @@ def datos(name, solo=False):   # como el de la alfa, pero en beta/arte/datos
 mapa.datos = datos
 def pol(r, a, x=C, y=C): return x+math.cos(rd(a))*r, y+math.sin(rd(a))*r
 def el(x, y, z, a, b, c, col, m=None, rot=0): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z, rot=rot), col)
-def nubemat(): return mat('nube', 1, noise=.04, nscale=2, ao=.25, trans=.35)
+def nubemat(): return mat('nube', 1, noise=.04, nscale=2, ao=.18, trans=.35, emit=.16)
 def cristal(c='#9fe8ff', k=1.2): return mat('crist%g' % k, .12, noise=.12, nscale=6, ao=.25, emit=k, coat=1)
 def ondas(X, Y, s, sd): return 1-np.abs(fnoise(X, Y, s, sd, 4))*1.7   # lomos redondeados con valles finos: nubes, coral blando
 # ---------------------------------------------------------------- símbolos de los santuarios (caben en un círculo de 24)
@@ -25,7 +25,7 @@ def simbolo(k):
     if k == 'rayo': return Polygon([(4, -24), (-13, 4), (-2, 4), (-6, 24), (14, -6), (3, -6), (10, -24)])
     if k == 'ankh': return unary_union([Polygon([(math.cos(a)*9, -12+math.sin(a)*11) for a in np.linspace(0, TAU, 32)]).difference(Polygon([(math.cos(a)*4, -12+math.sin(a)*6) for a in np.linspace(0, TAU, 24)])), Polygon([(-3, -4), (3, -4), (5, 24), (-5, 24)]), Polygon([(-16, -4), (16, -4), (17, 4), (-17, 4)])])
     if k == 'corazon': return Polygon([(16*math.sin(t)**3*1.35, -(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))*1.35-1) for t in np.linspace(0, TAU, 60)[:-1]])
-    if k == 'tridente': return unary_union([sbox(-2.6, -8, 2.6, 25), Polygon([(0, -26), (6, -15), (2.6, -15), (2.6, -6), (-2.6, -6), (-2.6, -15), (-6, -15)]), *[Polygon([(s*2, 2), (s*12, 0), (s*14, -10), (s*10.6, -9), (s*17, -23), (s*20, -8), (s*18, 4), (s*10, 8), (s*2, 8)]) for s in (-1, 1)], sbox(-8, 14, 8, 18)])
+    if k == 'tridente': return unary_union([sbox(-2.6, -8, 2.6, 25), Polygon([(0, -26), (6, -15), (2.6, -15), (2.6, -6), (-2.6, -6), (-2.6, -15), (-6, -15)]), *[Polygon([(s*2, 2), (s*12, 0), (s*14, -10), (s*10.6, -9), (s*17, -23), (s*20, -8), (s*18, 4), (s*10, 8), (s*2, 8)]) for s in (-1, 1)]])
     if k == 'runa': return unary_union([LineString([(-11, 24), (-11, -24)]).buffer(3.2, cap_style=3), LineString([(-11, -21), (10, -9), (-9, 3)]).buffer(3, join_style=2), LineString([(-6, 3), (12, 23)]).buffer(3, cap_style=3)])
     if k == 'engrane': return Polygon([(math.cos(a)*(24 if (i//3) % 2 else 18), math.sin(a)*(24 if (i//3) % 2 else 18)) for i, a in enumerate(np.linspace(0, TAU, 61)[:-1])]).difference(circle(0, 0, 9, 24))
     if k == 'casa': return unary_union([Polygon([(0, -24), (24, -3), (18, 3), (0, -13), (-18, 3), (-24, -3)]), Polygon([(-14, 2), (0, -10), (14, 2), (14, 22), (-14, 22)])]).difference(sbox(-4.5, 8, 4.5, 23))
@@ -107,9 +107,9 @@ def acantilado(isla, cols, n=6, paso=17, alto=42, sd=1, rocas_=.9, cresta=None):
         for k in range(4):
             e = p.buffer(4+k*paso*1.3).exterior; m_ = int(e.length/(30+k*8)*rocas_)
             for i in range(m_): q = e.interpolate((i+RNG.random())/m_, normalized=True); s = RNG.uniform(12, 25)+k*3; B(stone()).add(tr(rock(s, .8), q.x+RNG.uniform(-6, 6), q.y+RNG.uniform(-6, 6), -8-k*alto*.9, rot=RNG.uniform(0, 6)), mix(pick(cols if not cresta or k else cresta, .1), '#1c2436', k*.1))
-def nubes(x0, y0, x1, y1, z=-330, alto=95, s=.0052, sd=4, claro='#ffffff', sombra='#8fb2dc', step=9, hueco=None):   # mar de nubes
+def nubes(x0, y0, x1, y1, z=-330, alto=95, s=.0052, sd=4, claro='#ffffff', sombra='#b4cdec', step=9, hueco=None):   # mar de nubes
     def hf(X, Y): h = ondas(X, Y, s, sd); h2 = ondas(X, Y, s*2.6, sd+3); return z+alto*(h*.72+h2*.34*np.clip(h+.3, 0, 1))+18*fnoise(X, Y, s*.4, sd+9, 2)
-    terrain(x0, y0, x1, y1, step, hf, lambda X, Y, Z: ramp(np.clip((Z-z+alto*.15)/(alto*1.05), 0, 1), [(0, sombra), (.45, mix_hex(sombra, claro, .55)), (1, claro)]), nubemat(), smooth=True, tag='nubes')
+    terrain(x0, y0, x1, y1, step, hf, lambda X, Y, Z: ramp(np.clip((Z-z+alto*.15)/(alto*1.05), 0, 1), [(0, sombra), (.36, mix_hex(sombra, claro, .62)), (1, claro)]), nubemat(), smooth=True, tag='nubes')
 def mix_hex(a, b, t): h = lambda c: [int(c[i:i+2], 16) for i in (1, 3, 5)]; return '#%02x%02x%02x' % tuple(round(p*(1-t)+q*t) for p, q in zip(h(a), h(b)))
 def cascada(x, y, a, w, L=190, col='#bfeaf6'):   # caída de agua por el borde, vista desde arriba: lengua que se estira y se deshace
     n = 14; V, F, K = [], [], []; ux, uy = math.cos(a), math.sin(a)

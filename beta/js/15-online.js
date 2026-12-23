@@ -790,7 +790,7 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) { if (manual || !(game && game.lobby && lobbyPanel) || !(panelN++ % 4)) { render(); drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
+    if (P) { if (manual || !(game && game.lobby && lobbyPanel) || (lobbyPanel !== 'mjPanel' && !(panelN++ % 4))) { render(); drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
   } catch (err) {
     console.error(err);
   }

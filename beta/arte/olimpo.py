@@ -124,7 +124,7 @@ def teatro():
     for s in (-1, 1):   # máscaras de la comedia y la tragedia
         px, py = pol(86, f+180+s*34, x, y); M_ = gloss(); B(M_, True).add(tr(lathe([(17, 0), (17, 3), (13, 7), (5, 9), (.4, 9.4)], 30), px, py, 3), '#f3ead6'); [slab(circle(px+q*6, py-4, 3, 14), 9, 12.6, '#241a1a', M_, b=.3) for q in (-1, 1)]; slab(LineString([(px-7, py+(5 if s > 0 else 9)), (px, py+(9 if s > 0 else 5)), (px+7, py+(5 if s > 0 else 9))]).buffer(1.8), 9, 13, '#241a1a', M_, b=.3)
 def vinedo():
-    x, y = VIN; altar(x+190, y+10, *RAYO)
+    x, y = VIN; altar(x+300, y+10, *RAYO)
     for i in range(6):   # hileras de vides en espaldera
         yy = y-214+i*62+(40 if i > 2 else -16); L = [(x-190, yy), (x+(120 if i in (2, 3) else 220), yy)]; solpath(L, 10, 13)
         for t in np.arange(L[0][0], L[1][0]+1, 62): B(wood()).add(tr(cbox(6, 6, 44, 1), t, yy, gz(t, yy)), '#8a5a34')
@@ -136,6 +136,8 @@ def senderos():
     LO = ['#e4dac6', '#d8cdb6', '#eee6d6', '#cbbfa6']; fu = unary_union([circle(C, C, 338), sbox(C-330, 300, C+330, 912), PIS.buffer(14), circle(*TOL, 198), circle(*SOL, 152), circle(*EST, 10), *[circle(*a, 84) for a in DATA['altar']], *PIST])
     for l in R_.values(): camino(l, 74, LO, 5, fuera=fu, borde=['#b8b0a4', '#a49c92', '#cbc3b6'], corte=fu.buffer(8), falta=.02)
     for l in ANI: camino(l, 50, LO, 3, fuera=unary_union([fu, *[q.buffer(42) for q in R_.values()]]), borde=['#b8b0a4', '#a49c92'], corte=fu.buffer(8), falta=.1)
+def praderas():   # santuarios sueltos entre la hierba, para que haya uno cerca en todo el mapa
+    for x, y in [(1010, 1290), (2120, 1330), (1010, 1920), (2130, 1870), (2790, 1090), (430, 1060), (2730, 2110), (1330, 2850), (430, 2020), (1090, 420), (2090, 420)]: altar(x, y, *RAYO, dz=2); seed(int(x+y)); [columna(*pol(118, a, x, y), 11, RNG.uniform(30, 62)) if RNG.random() < .5 else rota(*pol(118, a, x, y), 11, RNG.uniform(16, 30), rot=RNG.uniform(0, 6), trozos=1) for a in (45, 225)]
 def verde():
     pr = unary_union([Point(a, b).buffer(r) for a, b, r in SITIOS]+[EST_.buffer(40) for EST_ in PIST]+[CAM_.buffer(34)]+[circle(*a, 110) for a in DATA['altar']]); reg = ISLA.buffer(-60).difference(pr); K = 0
     for i, (x, y) in enumerate(dispersa(reg, 74, 104, 3, 60)):
@@ -162,4 +164,4 @@ def suelo_():
     Q = unary_union([*[h.buffer(9) for h in M.hoyos], CAM.buffer(2), circle(*FRA, 280), circle(*TOL, 198), circle(*TEA, 122), *[p.buffer(14) for p in PIST], *[circle(*a, 84) for a in DATA['altar']]]); T_ = sector(*TEA, 118, 330, rd(52), rd(212)); Q = unary_union([Q, T_]); shapely.prepare(Q)
     G = ISLA.buffer(-26).difference(Q); briznas(G, .07, ('#4c8f3f', '#a2cf68', '#3a7a38')); briznas(INN[0].buffer(-4), .12, ('#4c8f3f', '#8ac658', '#3a7a38'), H=(4, 7))
     for x, y in dispersa(G.buffer(-10), 210, 56, 8): flores(x, y, RNG.randint(6, 13), 19, RNG.choice([['#ffffff', '#fff3c4'], ['#9fb8ff', '#d5e0ff'], ['#ffd35c', '#fff0b8'], ['#ff9cc0', '#ffd8e6'], ['#fff', '#ffe9f2']]), libre=Q)
-if __name__ == '__main__': correr('olimpo', [nubes_, roca_, agora, gran_templo, tolo, carro_solar, estanque_tridente, fragua, estadio, teatro, vinedo, senderos, verde, suelo_])
+if __name__ == '__main__': correr('olimpo', [nubes_, roca_, agora, gran_templo, tolo, carro_solar, estanque_tridente, fragua, estadio, teatro, vinedo, senderos, praderas, verde, suelo_])
