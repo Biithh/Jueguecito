@@ -216,7 +216,7 @@ const Estallidos = (() => {
   pon('ki', 'rogue vsupersonic vegetto beerus1 meruem hisoka1 akaza akuma ganondorf vgokuui vblack vultraego guerrero boxeador psiquico embaucador karateka taladro caos hermano aura vegeta broly piccolo gohan freezer cell trunks yuta gon hanzo lucario chunli po3 eleven prodigio anima josuke');
   pon('acido', 'morty acechador cientifico jardinero widow shrek2 homer jokerdc1 lich');
   pon('rayo', 'kyle vcapidigno vreythor vreverse tronador jay blaster cazaespectros zeus atlas_6 sasuke kakashi zenitsu killua tormenta flash winston2 winston3 pikachu raiden ghidorah wonder3 mrmiles');
-  pon('roca', 'cartman antman pines pain edward vmaestro titan paladin topo verde golem cole medusa madara omniman winston1 dk knuckles toph kong bowser2 patricio3 terminator shrek1 po1 mz74 mzmv');
+  pon('roca', 'cartman antman dipper pain edward vmaestro titan paladin topo verde golem cole medusa madara omniman winston1 dk knuckles toph kong bowser2 patricio3 terminator shrek1 po1 mz74 mzmv');
   pon('comic', 'stan kenny butters tomjerry chicle agallas vodyssey heavy3 vgwen mono tinta saltarin elastico remolino conejo perrito arrendajo triplet doraemon jinx patricio perry gumball harley1 po luigi lfg2 lfg3 lfg4 lfg5 mqbum aracnido');
   pon('sombra', 'nightcrawler aku vspringtrap vherobrine raven alucard gengar bayonetta vmadara6 vvasto vdekuoscuro vbatmanrie caballerito tirano segador subaru anubis megumi jinwoo ichigo3 marceline sombra0 impostor ghostface');
   pon('pixel', 'minero come nyan');
@@ -225,7 +225,7 @@ const Estallidos = (() => {
   pon('agua', 'rimuru respiro esponja atlas_1 aquaman skibidi deepseek korra');
   pon('viento', 'yasuo shinobi giro tusk gyro wukong atlas_5 allmight saitama jett yoda aang sanji spyro2 aventurero');
   pon('luz', 'profesorx vstevenrosa sailormoon zenyatta zero3 metaknight vdiocielo angel escudera estrella shangchi atlas_0 atlas_3 atlas_7 giorno joseph moonknight wonder kiriko gandalf mothra sentry');
-  pon('confeti', 'hisoka tahur balatro mrbeast duo metaai mapache harley jokerdc gloton sonrisa');
+  pon('confeti', 'mabel hisoka tahur balatro mrbeast duo metaai mapache harley jokerdc gloton sonrisa');
   pon('metralla', 'optimus walle octopus snake heavy spy vt1000 vfixit vmark1 recluta sombra armadura mercenario ingeniero bola coloso mechakaiju mikasa rocket magneto junkrat tails ezio leon wick mando2 wswm wshb mqsni mqnin skbbeyond');
   pon('dato', 'chell cibernetico proyector claude chatgpt copilot perplexity tron yorha neo loki3');
   pon('magia', 'vstrange mago hechicero frieren doom fern bruja loki geralt bill harry nvlokit');

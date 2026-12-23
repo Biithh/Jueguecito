@@ -1706,9 +1706,11 @@
         L('M0 7 V27','#36eb61',5.38);L('M0 7 V27','#dbffbc',2.51);break
       }
     }
-    const mano=s=>{const h=KitVistas.pose(q,id,s),x=wide?17:tiny?13.7:15;return {h,mx:h?.x??(x+3.6),my:h?.y??((is('stitch')?14:12.5)+s*walk*2.4+rc*2),k:h?.k??1,a:h?.a??(is('mando','leon','marceline')?-.1:-.21-rc*.3)}};
-    const lleva=s=>is('zuko','stitch')||s>0&&(is('jack','mando','freddy','zagreus','marceline','yoda')||is('papyrus','homer')&&!q.armaFuera);
-    M(s=>{const {h,mx,my,k,a}=mano(s);if(!h?.d)at(mx,my,k,a,()=>{ctx.translate(0,is('stitch','mando')?5:is('homer')?6:is('freddy')?2:is('papyrus')?4:is('yoda')?2.4:is('marceline')?-1:2.6);gear(s)})});
+    const bajo=is('marceline')&&!KitVistas.pose(q,id,1)&&!KitVistas.pose(q,id,-1);   // en reposo, el hacha-bajo cruzado por delante
+    const mano=s=>{const h=bajo?(s>0?{x:15,y:15.8,a:.5,k:.78}:{x:2.4+rc*2,y:18.4+rc*4,a:-.75,k:.84}):KitVistas.pose(q,id,s),x=wide?17:tiny?13.7:15;return {h,mx:h?.x??(x+3.6),my:h?.y??((is('stitch')?14:12.5)+s*walk*2.4+rc*2),k:h?.k??1,a:h?.a??(is('mando','leon','marceline')?-.1:-.21-rc*.3)}};
+    const lleva=s=>is('zuko','stitch')||s>0&&(is('jack','mando','freddy','zagreus','yoda')||is('marceline')&&!bajo||is('papyrus','homer')&&!q.armaFuera);
+    if(bajo)at(-11.5,20.6+.35*Math.sin(3*t)+rc,1.16,1.38-.07*rc,()=>{ctx.translate(0,-11);gear(1)});
+    M(s=>{const {h,mx,my,k,a}=mano(s);if(!bajo&&!h?.d)at(mx,my,k,a,()=>{ctx.translate(0,is('stitch','mando')?5:is('homer')?6:is('freddy')?2:is('papyrus')?4:is('yoda')?2.4:is('marceline')?-1:2.6);gear(s)})});
     M(s=>{
       const x=wide?17:tiny?13.7:15;
       const arm=is('shrek')?'#efdeb7':is('po')?dark:is('toph','korra','zagreus')?flesh:is('yoda')?'#b18c60':is('mando')?steel:is('homer','jack','papyrus','buzz')?W:is('perry','stitch','marceline','freddy')?skin:cloth;

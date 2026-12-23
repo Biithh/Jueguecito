@@ -429,7 +429,7 @@ const Figuras=(()=>{
     if((o.pl?.armaFuera||0)<(s>0?1:2)){ball(0,3,6,'#65be4b');ball(-2,1,2,cream,null)}
     return
   }
-  if(sinArma(id,s,o)||s<0&&!DOS.has(item))return;
+  if(sinArma(id,s,o)||s<0&&!DOS.has(item)||cruzada(id,o))return;
   ctx.save();empuna(item,id,A,B,o,swing,t);ctx.restore();
   if(AGARRA.has(item)&&!o.soft)ball(0,1,4.4,id==='triplet'?'#c98a4a':tones[id]||'#e0a37e',ink,1.3)
  }
@@ -440,8 +440,14 @@ const Figuras=(()=>{
  const METE={blade:2.6,sword:2.6,knife:3,needle:2.6,twinblade:2.6,nail:2.6,plasma:3,pen:4,staff:1,spear:0,trident:0,hammer:-1,axe:0,scythe:0,pick:0,bat:4,wrench:1,cane:0,rod:0,bow:0,card:4,frame:4,cash:4,mic:1,chain:2,book:3,star:6,saw:4,drill:4,dart:3,bone:3,rifle:5,gun:5,pistol:4,twin:4,cannon:1,missile:3,bottle:3,salt:3,grenade:4,bud:3,portal:5,sound:5,paint:5,proton:5,syringe:5,harp:4};
  let soloMano=false;
  const sinArma=(id,s,o)=>o.pl?.armaFuera>0&&KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0||o.pl?.nuSin>game?.t;   // nuSin: el arma la dibuja su técnica (dioses.js)
- const arma=(item,id,s,o)=>AGARRA.has(item)&&(s>0||DOS.has(item))&&!sinArma(id,s,o);
+ const arma=(item,id,s,o)=>AGARRA.has(item)&&!cruzada(id,o)&&(s>0||DOS.has(item))&&!sinArma(id,s,o);
+ // la guitarra va cruzada por delante: el cuerpo a su derecha, el mástil hacia su izquierda; una mano en los trastes y la otra rasgueando
+ const cruzada=(id,o)=>id==='rockera'&&!o.look;
+ function guitarra(id,A,B,o,t){
+  const rc=o.recoil||0;ctx.save();ctx.translate(-10.5,21.4+.35*Math.sin(t*3)+rc*.8);ctx.rotate(-1.78-.07*rc-.22);ctx.scale(1.24,1.24);Arsenal.hold('guitar',id,A,B,o,0);ctx.restore()
+ }
  function postura(id,s,o,cojo){
+  if(cruzada(id,o)){const rc=o.recoil||0,q=o.pl?Posturas.mano(o.pl,id,s):null;if(q&&(q.y<8||q.o))return q;return s>0?{x:14.4-1.6*rc,y:16.2,a:.55,k:.74}:{x:3.6+1.4*rc,y:18.6+5*rc*Math.sin(rc*6),a:-.75,k:.8}}
   if(Bocas.fixed.has(id)&&!o.look)return Bocas.agarre(id,s,o.pl);
   if(!o.pl)return null;
   const p=Posturas.mano(o.pl,id,s);return p&&cojo&&(p.o||p.d)?{...p,o:0,d:0}:p   // con el arma en la mano no se abre la palma
@@ -1072,7 +1078,7 @@ const Figuras=(()=>{
  const bespoke={
   gatobotas:qbGato,
   deepseek:dsAvatar,siri:siAvatar,alexa:aeAvatar,
-  golem:granite,mechakaiju:cyberDragon,pilota:pilot,paladin:crusader,
+  golem:granite,mechakaiju:(o,t,r,c)=>Kaijus.mecha(o,t,r,c),pilota:pilot,paladin:crusader,
   motosierra:denji,bola:hamster,taladro:spiral,coloso:iron,cazador:hunter,
   acechador:xeno,escarcha:frost,tahur:gambler,aura:stallion,lich:lichKing,
   mecamaru:puppet,voltio:blueBomber
@@ -1154,7 +1160,7 @@ const Figuras=(()=>{
   }else if(id==='tirano'&&!c.skin){
    ctx.scale(sz,sz);Bocas.vader(o)
   }else if(id==='kaiju'){
-   ctx.scale(sz,sz);reptile(c,o,ang)
+   ctx.scale(sz,sz);Kaijus.goji(c,o,ang)
   }else if(bespoke[id]){
    const fit=o.noShadow&&!o.big&&o.roll===undefined?({paladin:.93,mechakaiju:.86,acechador:.92,voltio:1.02}[id]||1):1;
    ctx.scale(sz*fit,sz*fit);
@@ -1174,6 +1180,7 @@ const Figuras=(()=>{
    if(o.soft&&id==='paragon')A='#c93238';
    o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone'&&id!=='come')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t);if(id==='paragon'&&!c.skin&&!o.flat){ctx.save();ctx.rotate(Math.PI/2);pgCape({r:15,o,t});ctx.restore()}else back(kind,id,A,B,o,t);
    if(o.soft||alloy.has(id))Bocas.arma(c,o,A,B);
+   if(cruzada(id,o))guitarra(id,A,B,o,t);
    if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));
    if(id==='aura'){ln('M-18 5 Q0 26 18 5',ink,4);ln('M-18 5 Q0 26 18 5',gold,2);ball(0,15,2.6,gold)}
    if(id==='miku')tr('M-4 6L4 6L2 17L0 20L-3 17Z',B);

@@ -35,7 +35,7 @@ const Sellos = (() => {
   const pon = (p, l) => { for (const e of l.split(' ')) { const [i, A, B] = e.split(':'), m = i.match(/^(.*)\+([sgucrl])$/) || [0, i, 's']; DE[m[1]] = { p, f: m[2], A: A && '#' + A, B: B && '#' + B }; } };
   // ---------------------------------------------------------------- lo que salta de cada uno
   pon('casquillo', 'recluta+s:e0a83a:a86a1c escopetera+r:d8342a:e8b84a verdugo+s:5f7a3a:c9d48a leon+s:c9a24a:7a5a1c wick+r:e8c44a:1a1a1e mercenario+g:e02a2a:1c1c20 heavy+l:e8b030:8a5a10');
-  pon('estrella', 'mago+g:b06bff:ffe27a saltarin+s:ffd23e:fff3a0 gloton+u:ff9ac8:fff0a0 estrella+c:e8ecf4:d8342a sailormoon+g:ffd23e:ff8ab8 patricio+s:ff8a7a:ffd0b0 angel+u:ffe27a:ffffff vstevenrosa+c:ff8ac8:ffe0f0 vcapidigno+r:4a8ae0:ffffff loki+g:3aa04a:ffd23e homelander+r:e8c030:fff nvlokit+c:ffd23e:9aff7a pines+u:ffd23e:3a8ae0 butters+c:7ae0ff:fff');
+  pon('estrella', 'mago+g:b06bff:ffe27a saltarin+s:ffd23e:fff3a0 gloton+u:ff9ac8:fff0a0 estrella+c:e8ecf4:d8342a sailormoon+g:ffd23e:ff8ab8 patricio+s:ff8a7a:ffd0b0 angel+u:ffe27a:ffffff vstevenrosa+c:ff8ac8:ffe0f0 vcapidigno+r:4a8ae0:ffffff loki+g:3aa04a:ffd23e homelander+r:e8c030:fff nvlokit+c:ffd23e:9aff7a dipper+u:ffd23e:3a8ae0 butters+c:7ae0ff:fff');
   pon('escama', 'kaiju+s:3a5a78:7fd0ff vmechaghi+r:d8b040:e8f0f8 charizard+s:ff8a2a:ffd27a acechador+l:2a3a2a:9cff5a furia+u:2a2a3a:7a8aff ghidorah+c:e8b830:fff0a0 bowser+s:ffb02a:3aa04a spyro+g:8a4ad8:ffd23e medusa_forma2+g:d8a030:fff0b0 kaijumv+s:3a5a78:7fd0ff kaijum1+c:5a6a7a:bfe8ff');
   pon('disco', 'rockera+s:1a1a22:ff4d9a ritmo+g:4ade80:ffd23e');
   pon('nota', 'miku+u:38e0d0:ff5aa0 orfeo+u:ffe27a:fff orfeo_forma2+c:ff8ac0:fff');
