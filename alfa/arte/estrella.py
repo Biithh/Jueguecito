@@ -124,6 +124,7 @@ def detalles():
         grupo(lambda: (B(acero(), True).add(tr(lathe([(32, 0), (32, 12), (24, 20), (23, 34), (12, 42)], 14), 0, 0), '#6c788a'), [B(metal(), True).add(tube([(6, s*8, 30), (52, s*8, 32)], 4.4, 10), '#39424f') for s in (-1, 1)], B(glow(5), True).add(tr(ball(4, 10), -6, 0, 42), ROJ)), x, y, 0, b); sol(x, y, 32)
     [B(glow(6), True).add(tr(ball(6, 10), *CUB.buffer(-12).exterior.interpolate(t).coords[0], 26), [CIAN, ROJ][int(t//150) % 2]) for t in np.arange(0, CUB.exterior.length, 150)]
     for k in range(16):   # bancos de luz del pasillo circular
+        if k in (13, 14): continue   # pisarían el borde de la plataforma 3
         a = k*TAU/16+TAU/32; x, y = pol(C, C, a, 868); B(acero(), True).add(tr(lathe([(17, 0), (17, 6), (9, 10), (9, 52), (15, 56), (15, 60)], 10), x, y), '#8f9bab'); B(glow(6), True).add(tr(lathe([(10, 0), (8, 8), (.4, 11)], 14), x, y, 60), '#fff0d0'); sol(x, y, 17); luz(x, y, 170, '255,235,200', .06)
     P_ = PISO.difference(circle(C, C, 910)).buffer(-30)
     for _ in range(16):   # tuberías del suelo con válvula
