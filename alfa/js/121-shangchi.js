@@ -18,7 +18,7 @@ function sqRing(g, R, glow, rot) {
   if (glow > 0 && !artGet('fx-anillo')) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow); g.drawImage(rkGlowSpr(SQ_B), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.restore(); }
   const im = artGet('fx-anillo'); if (im) {   // anillo de hierro forjado (arte/enseres.py) y su vena de luz
     const s = R * 1.28; if (R > 14 && OPT.fx !== 'bajo') { const q = g.globalAlpha; g.globalAlpha = q * 0.4; g.filter = 'none'; g.drawImage(im, -s + R * 0.12, -s + R * 0.2, s * 2, s * 2); g.globalAlpha = q; } g.save(); g.rotate(rot || 0); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
-    if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * 0.85; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = Math.max(1, R * 0.09); efCirc(g, 0, 0, R); g.globalAlpha *= 0.3; g.lineWidth = R * 0.34; g.stroke(); g.restore(); } return;
+    if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * 0.5; const h = R * 2.1; g.drawImage(rkGlowSpr(SQ_B), -h, -h, h * 2, h * 2); g.restore(); } return;
   }
   const w = Math.max(1.6, R * 0.34);
   g.lineWidth = w + 2; g.strokeStyle = '#0b1220'; efCirc(g, 0, 0, R);   // contorno
@@ -220,10 +220,9 @@ function sqAir(Q, cx, cy) {
     g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.35 * up * (back ? 0 : 1); g.drawImage(rkGlowSpr(SQ_B), x - 120, y - 120, 240, 240);
     // mandala: líneas entre los anillos que quedan
-    g.strokeStyle = `rgba(${SQ_BL},.5)`; g.lineWidth = 1.4; g.beginPath();
-    for (let k = gone; k < 10; k++) { const [px, py] = sqUltPos(Q, k, el); const [qx, qy] = sqUltPos(Q, (k + 3) % 10, el); if ((k + 3) % 10 >= gone) { g.moveTo(px - cx, py - cy); g.lineTo(qx - cx, qy - cy); } }
-    g.stroke(); g.restore();
-    if (!back) for (let k = gone; k < 10; k++) { const [px, py] = sqUltPos(Q, k, el); g.save(); g.translate(px - cx, py - cy - 10 * up); sqRing(g, 9 + 7 * up, 0.5 + 0.2 * Math.sin(game.t * 10 + k), game.t * 8 + k); g.restore(); }
+    if (OPT.fx !== 'bajo') for (let k = gone; k < 10; k++) { const q = (k + 3) % 10; if (q < gone) continue; const [px, py] = sqUltPos(Q, k, el), [qx, qy] = sqUltPos(Q, q, el); efRelamp(g, px - cx, py - cy - 10 * up, qx - cx, qy - cy - 10 * up, SQ_B, k * 7 + Math.floor(game.t * 14) * 0.7, 0.5 * up, 2.2, 14, 0); }
+    g.restore();
+    if (!back) for (let k = gone; k < 10; k++) { const [px, py] = sqUltPos(Q, k, el); g.save(); g.translate(px - cx, py - cy - 10 * up); sqRing(g, 11 + 11 * up, 0.5 + 0.2 * Math.sin(game.t * 10 + k), game.t * 8 + k); g.restore(); }
     if (back) {   // vuelven todos al brazo en espiral
       const f = Math.min(1, (el - (SQ_ULT_T - 0.45)) / 0.35);
       for (let k = 0; k < 10; k++) { const a = k * TAU / 10 + f * 4, rr = 180 * (1 - rkOut(f)); g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); sqRing(g, 10, 1, game.t * 20); g.restore(); }
@@ -235,7 +234,7 @@ aiReg('sq', {
   air(o, f, x, y, g) {
     if (o.k === 'sqfly') {   // anillo gigante que sube en arco y cae sobre su blanco (con su sombra en el suelo)
       const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), p = f * f, px = x + (x1 - x) * p, py = y + (y1 - y) * p, z = Math.sin(Math.PI * Math.min(1, f)) * 70 * (1 - f * 0.4);
-      const R = 14 + 18 * f;
+      const R = 18 + 24 * f;
       g.save(); g.globalAlpha = 0.35; g.fillStyle = '#020617'; g.beginPath(); g.ellipse(px, py, R * 0.9, R * 0.45, 0, 0, TAU); g.fill(); g.restore();
       g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${SQ_B})`; g.lineCap = 'round'; g.globalAlpha = 0.5; g.lineWidth = 9;
       g.beginPath(); for (let i = 0; i <= 8; i++) { const q = Math.max(0, p - 0.3 + i / 8 * 0.3), qq = Math.sqrt(q * 1) ; void qq; const zz = Math.sin(Math.PI * Math.min(1, Math.sqrt(q))) * 70; const lx = x + (x1 - x) * q, ly = y + (y1 - y) * q - zz; i ? g.lineTo(lx, ly) : g.moveTo(lx, ly); } g.stroke(); g.restore();
@@ -251,12 +250,9 @@ aiReg('sq', {
   ground(o, f, x, y, g) {
     if (o.k === 'sqmark') {   // aro quemado en el suelo con grietas que brillan en azul y se apagan
       const al = f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9;
-      g.save(); g.translate(x, y); g.rotate(o.rot);
-      g.globalAlpha = 0.55 * al; g.strokeStyle = '#020617'; g.lineWidth = 9; efCirc(g, 0, 0, o.R);
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (0.7 - f * 0.4); g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 3; g.stroke();
-      g.lineWidth = 1.6; g.beginPath();
-      for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + 0.3, r0 = o.R * 1.05, r1 = o.R * (1.5 + (k % 3) * 0.2); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + 0.12) * (r0 + r1) / 2, Math.sin(a + 0.12) * (r0 + r1) / 2); g.lineTo(Math.cos(a - 0.05) * r1, Math.sin(a - 0.05) * r1); }
-      g.stroke(); g.restore();
+      g.globalAlpha = al; efCrater(g, x, y, o.R / 88, o.rot);   // losas hundidas por el anillo, con la energía azul asomando por las juntas
+      g.save(); g.translate(x, y); g.rotate(o.rot); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (0.6 - f * 0.4); g.drawImage(rkGlowSpr(SQ_B), -o.R * 1.3, -o.R * 1.3, o.R * 2.6, o.R * 2.6); g.restore();
+      if (f < 0.7) for (let k = 0; k < (OPT.fx === 'bajo' ? 2 : 5); k++) { const a = o.rot + k * TAU / 5 + 0.3; efRelamp(g, x + Math.cos(a) * o.R * 0.5, y + Math.sin(a) * o.R * 0.5, x + Math.cos(a) * o.R * 1.6, y + Math.sin(a) * o.R * 1.6, SQ_B, k * 5 + Math.floor(game.t * 16) + o.rot, (0.7 - f) * 1.3, 2.6, 0, 1); }
     } else if (o.k === 'sqarc') {   // surco del látigo en el suelo
       const al = 1 - f;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 3;

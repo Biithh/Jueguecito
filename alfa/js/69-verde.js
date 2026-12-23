@@ -27,11 +27,11 @@ function hkCraterSpr(v) {   // cráter con grietas en relieve (4 variantes)
 function hkConeSpr() {   // suelo arrancado por el aplauso (cono hacia +x)
   return rkSpr('hkcone', 512, (g, S) => {
     let s = 7; const rn = () => ((s = (s * 9301 + 49297) % 233280) / 233280), c = S / 2; g.lineCap = 'round';
-    let gr = g.createRadialGradient(c, c, 0, c, c, S / 2); gr.addColorStop(0, 'rgba(15,12,9,.55)'); gr.addColorStop(0.6, 'rgba(25,20,16,.25)'); gr.addColorStop(1, 'rgba(25,20,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);   // suelo removido
+    for (let i = 0; i < 26; i++) { const b = (rn() - 0.5) * 1.35, d = S * (0.03 + rn() * 0.36), q = S * (0.03 + rn() * 0.05), x = c + Math.cos(b) * d, y = c + Math.sin(b) * d, gr = g.createRadialGradient(x, y, 0, x, y, q * 1.6); gr.addColorStop(0, 'rgba(38,26,16,.34)'); gr.addColorStop(1, 'rgba(38,26,16,0)'); g.fillStyle = gr; g.fillRect(x - q * 2, y - q * 2, q * 4, q * 4); }   // tierra removida, sin borde
     for (let i = 0; i < 10; i++) {
-      let a = (i / 9 - 0.5) * 1.4 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.22 + rn() * 0.25);
+      let a = (i / 9 - 0.5) * 1.4 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.19 + rn() * 0.2);
       for (let k = 0; k < 8; k++) { a += (rn() - 0.5) * 0.7; x += Math.cos(a) * L / 8; y += Math.sin(a) * L / 8; pts.push([x, y]); }
-      efFisura(g, pts, 11 - (i % 4) * 2, 0.95, i * 17);
+      efFisura(g, pts, 9 - (i % 4) * 1.4, 0.95, i * 17);
     }
   });
 }
@@ -123,7 +123,7 @@ function drawVerdeGround(cx, cy) {
     if (o.k !== 'hkcrater' && o.k !== 'hkcone' && o.k !== 'hkstep') continue;
     const f = o.t / o.life, al = Math.min(1, o.t / 0.06) * (f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1), x = o.x - cx, y = o.y - cy;
     if (o.k === 'hkcrater') { if (artGet('fx-grieta')) { if (!zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40)) efGrieta(g, x, y, o.r * 1.1, al, o.rot, Math.min(1, o.t / 0.14)); continue; } const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
-    else if (o.k === 'hkcone') { const grow = rkOut(Math.min(1, o.t / 0.35)), S = o.R * 2.1; g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.a); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, o.R * grow * 1.05, -0.85, 0.85); g.closePath(); g.clip(); g.drawImage(hkConeSpr(), -S / 2, -S / 2, S, S); const lw = OPT.fx === 'bajo' ? 8 : 20; for (let i = 0; i < lw; i++) { const b = (srnd(i, 3031) - 0.5) * 1.5, d = o.R * (0.12 + 0.86 * Math.sqrt(srnd(i, 3032))) * grow; efPiedra(g, Math.cos(b) * d, Math.sin(b) * d, 5 + 12 * srnd(i, 3033) * (1 - d / o.R * 0.5), i, i * 1.7 + grow * 4, 1); } g.restore(); }
+    else if (o.k === 'hkcone') { const grow = rkOut(Math.min(1, o.t / 0.35)), S = o.R * 2.1; g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.a); g.beginPath(); g.arc(0, 0, o.R * grow * 1.05, 0, TAU); g.clip(); g.drawImage(hkConeSpr(), -S / 2, -S / 2, S, S); const lw = OPT.fx === 'bajo' ? 8 : 20; for (let i = 0; i < lw; i++) { const b = (srnd(i, 3031) - 0.5) * 1.5, d = o.R * (0.12 + 0.86 * Math.sqrt(srnd(i, 3032))) * grow; efPiedra(g, Math.cos(b) * d, Math.sin(b) * d, 5 + 12 * srnd(i, 3033) * (1 - d / o.R * 0.5), i, i * 1.7 + grow * 4, 1); } g.restore(); }
     else if (o.k === 'hkstep') { g.save(); g.globalAlpha = al * 0.8; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -14, -14, 28, 28); g.restore(); }
   }
   for (const Q of players) {

@@ -68,7 +68,11 @@ function pmSonicFx(Q, range, arc, a) {
 
 // ---------------------------------------------------------------- Eagly: águila calva vista desde arriba
 // flap: 0 alas plegadas (picado) … 1 extendidas; bat: aleteo -1..1
-function pmEagle(g, x, y, a, s, flap, bat, al) {
+function pmEagle(g, x, y, a, s, flap, bat, al, som) {
+  const im = som ? efHoja('fx-aguila', '#000000', 520, 260) : artGet('fx-aguila');
+  if (im) {   // rapaz modelada pluma a pluma (arte/enseres.py aguila): siete posturas de aleteo y una de picado
+    const i = flap < 0.5 ? 7 : Math.round(Math.acos(clamp(bat, -1, 1)) / TAU * 7), c = (im.naturalWidth || im.width) / 4, w = 116 * s; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.drawImage(im, (i % 4) * c, (i >> 2) * c, c, c, -w * 0.52, -w / 2, w, w); g.restore(); g.globalAlpha = 1; return;
+  }
   g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.globalAlpha = al;
   const span = 12 + 30 * flap * (0.85 + 0.15 * bat), sweep = (1 - flap) * 10 + bat * 3;
   for (const sd of [-1, 1]) {   // alas: cobertoras marrones, plumas primarias como dedos
@@ -119,6 +123,7 @@ function pmEaglyState(z) {   // se llama una vez por fotograma (capa de suelo): 
 }
 function pmEaglyShadow(z, cx, cy) {
   const g = ctx, st = pmEaglyState(z), sx = st.x - cx, sy = st.y - cy, k = 1 / (1 + st.alt / 120), flap = st.diving ? 0.2 : 1;
+  if (artGet('fx-aguila')) { pmEagle(g, sx + 10 + st.alt * 0.25, sy + 14 + st.alt * 0.45, st.a, 1.25 + st.alt / 200, flap, st.diving ? 0 : Math.sin(game.t * 13), 0.34 * st.al * (0.4 + 0.6 * k), true); return; }
   g.save(); g.globalAlpha = 0.32 * st.al * (0.4 + 0.6 * k); g.translate(sx + st.alt * 0.25, sy + st.alt * 0.45); g.rotate(st.a); g.scale(1.1 + st.alt / 200, 1.1 + st.alt / 200); g.fillStyle = '#000';
   g.beginPath(); g.ellipse(-1, 0, 13, 5.5, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(5, 0); g.lineTo(-4, -(12 + 30 * flap)); g.lineTo(-12, -(8 + 26 * flap)); g.lineTo(-6, 0); g.lineTo(-12, 8 + 26 * flap); g.lineTo(-4, 12 + 30 * flap); g.closePath(); g.fill(); g.restore(); g.globalAlpha = 1;
 }

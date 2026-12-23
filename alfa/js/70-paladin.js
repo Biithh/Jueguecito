@@ -69,7 +69,7 @@ function drawPaladinGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) {
     if (o.k !== 'plfissure') continue;
-    const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.35)), heat = Math.max(0, 1 - o.t / 3), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.35)), heat = Math.max(0, 1 - Math.pow(o.t / 5, 1.6)), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
     for (let i = 0; i < 7; i++) {   // grietas que corren hacia delante con ramas; dentro, magma que se enfría
       const pts = []; let b = o.a + (i / 6 - 0.5) * 2.0, px = x, py = y; const L = o.R * (0.75 + srnd(o.seed, i) * 0.3) * grow;

@@ -138,6 +138,48 @@ def grieta():   # suelo reventado por un golpe: cráter hundido, losas levantada
             B(pi).add((np.stack([q.x*m+u2*ca-w*sa, q.y*m+u2*sa+w*ca, z2-z2.min()*.55+3], 1), f), col)
     for k in range(46): a = RNG.uniform(0, TAU); r = 48*math.sqrt(RNG.random()); s = RNG.uniform(3, 12); B(pi).add(tr(rock(s, .55, k+90), math.cos(a)*r, math.sin(a)*r, 2, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#7c6a5a', '#5f4c3c', '#94867a']), .07))
     for k in range(70): a = RNG.uniform(0, TAU); r = RNG.uniform(120, 228)*RNG.uniform(.85, 1); s = RNG.uniform(2.5, 9)*(1.25-r/300); B(pi).add(tr(rock(s, .3, k), math.cos(a)*r, math.sin(a)*r, 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#a2968a', '#7c7066', '#5f5248']), .06))
+def fisura(n, dx=1024):   # franja de suelo rajado (1024×128, la grieta corre por y=0): hueco hondo, losas que se levantan a los dos lados, tierra y cascotes. El juego la dobla y la afila siguiendo cada grieta
+    seed(60+n); pi = stone(); os_ = cloth(); ej = lambda x: 5*math.sin(x*.021+n)+3*math.sin(x*.057+n*2); an = lambda x, s: 12+3.5*math.sin(x*.043+s*2+n)+2.5*math.sin(x*.11+s)
+    xs = np.arange(-6, dx+7, 9); up = [(x, ej(x)-an(x, -1)*RNG.uniform(.8, 1.25)) for x in xs]; dn = [(x, ej(x)+an(x, 1)*RNG.uniform(.8, 1.25)) for x in xs]
+    slab(Polygon([(x, y-9) for x, y in up]+[(x, y+9) for x, y in dn[::-1]]).buffer(0), 0, 1, '#4a3626', os_, .2); slab(Polygon(up+dn[::-1]).buffer(0), 1, 2, '#1c110b', os_, .2); slab(Polygon([(x, y+6) for x, y in up]+[(x, y-6) for x, y in dn[::-1]]).buffer(0), 2, 2.6, '#090504', os_, .2)
+    for s in (-1, 1):
+        x = -10
+        while x < dx+6:
+            w = RNG.uniform(18, 50); d = RNG.uniform(11, 29); x0, x1 = x+1.6, x+w-1.6; y0 = lambda q: s*(an(q, s)+1)+ej(q); P = [(x0, y0(x0)), (x1, y0(x1)), (x1-RNG.uniform(0, 9), y0(x1)+s*d*RNG.uniform(.7, 1.1)), ((x0+x1)/2+RNG.uniform(-6, 6), y0(x0)+s*d*RNG.uniform(1, 1.3)), (x0+RNG.uniform(0, 9), y0(x0)+s*d*RNG.uniform(.6, 1))]; x += w
+            if RNG.random() < .10: continue
+            P = P if s > 0 else P[::-1]; cx, cy = np.mean([p[0] for p in P]), np.mean([p[1] for p in P]); v, fc = prism([(a-cx, b-cy) for a, b in P], -10, 0, 1.8)[:2]; v = np.array(v, float); g = RNG.uniform(.25, .62); a2 = RNG.uniform(-.14, .14); u = v[:, 1]*s; z = v[:, 2]; u2 = u*math.cos(g)+z*math.sin(g); z2 = -u*math.sin(g)+z*math.cos(g)+v[:, 0]*a2
+            B(pi).add((np.stack([cx+v[:, 0], cy+s*u2, z2-z2.min()*.6+3], 1), fc), jit(RNG.choice(['#8f8172', '#a2968a', '#7c6e60', '#b3a596']), .07))
+        for k in range(120): q = RNG.uniform(0, dx); r = abs(RNG.gauss(0, 13)); z = RNG.uniform(1.6, 5)*(1-r/60 if r < 45 else .3); B(pi).add(tr(rock(max(1, z), .5, k), q, ej(q)+s*(an(q, s)+16+r), 1, rot=RNG.uniform(0, 6)), jit(RNG.choice(['#8c7c6c', '#6a5a4a', '#a2968a']), .08))
+def papel(img, w, h, forma, z0=0, nx=0):   # hoja de papel pintada con PIL y curvada: cada vértice toma el color del dibujo. forma(x, y) -> (x, y, z)
+    a = np.asarray(img.convert('RGB'), float)/255; a = np.where(a <= .04045, a/12.92, ((a+.055)/1.055)**2.4); H, W = a.shape[:2]; nx = nx or W; ny = max(2, round(nx*h/w)); u, v = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny)); x, y, z = forma((u-.5)*w, (v-.5)*h)
+    C = a[np.clip((v*(H-1)).round().astype(int), 0, H-1), np.clip((u*(W-1)).round().astype(int), 0, W-1)].reshape(-1, 3); V = np.stack([x, y, z+z0], -1).reshape(-1, 3); i = np.arange((ny-1)*nx).reshape(ny-1, nx)[:, :-1]; B(mat('papel', .72, noise=.05, nscale=4, ao=.7, trans=.15), True).add((V, np.stack([i, i+1, i+nx+1, i+nx], -1).reshape(-1, 4)), C)
+def tinta(W, H, fondo):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new('RGB', (W, H), fondo); return im, ImageDraw.Draw(im), lambda q, n='DejaVuSans-Bold': ImageFont.truetype('/usr/share/fonts/truetype/dejavu/%s.ttf' % n, q)
+def guilloche(d, x, y, r, n, k, col, w=1):   # roseta de seguridad: vueltas de una curva trenzada
+    for j in range(n): d.line([(x+math.cos(a)*r*(.62+.38*math.sin(a*k+j*TAU/n)), y+math.sin(a)*r*(.62+.38*math.sin(a*k+j*TAU/n))) for a in np.linspace(0, TAU, 260)], fill=col, width=w)
+def dib_billete(dorso=False):   # billete propio: orla trenzada, sello con una B, cifras en las esquinas
+    im, d, F = tinta(480, 212, '#a9d08f'); V1, V2, V3 = '#14572c', '#2f8248', '#6cad6c'
+    for j in range(26): d.line([(x, 106+math.sin(x*.03+j*.24)*(88-j*3)) for x in range(0, 481, 3)], fill=V3, width=1)
+    d.rectangle((9, 9, 470, 202), outline=V1, width=7); d.rectangle((20, 20, 459, 191), outline=V2, width=2)
+    for x in range(26, 456, 11): [d.ellipse((x-3, y-3, x+3, y+3), fill=V2) for y in (28, 184)]
+    guilloche(d, 240, 106, 74, 9, 7, V2); d.ellipse((186, 52, 294, 160), fill='#e9f3da', outline=V1, width=5); f = F(74, 'DejaVuSerif-Bold'); d.text((240, 104), '$' if dorso else 'B', font=f, fill=V1, anchor='mm')
+    for x, y in ((68, 58), (412, 58), (68, 154), (412, 154)): guilloche(d, x, y, 34, 5, 5, V2); d.text((x, y), '100', font=F(27), fill='#124a26', anchor='mm', stroke_width=3, stroke_fill='#e4f0d4')
+    d.text((336, 106), 'CIEN', font=F(17), fill=V1, anchor='mm'); d.rectangle((118, 88, 168, 124), fill='#c9a24a', outline=V1, width=2); return im.transpose(1) if dorso else im
+def dib_cheque():   # cheque de gala: cabecera azul, líneas, cifra grande y firma a pluma
+    im, d, F = tinta(1000, 440, '#fbf7ea')
+    for j in range(40): d.line([(x, 250+math.sin(x*.012+j*.2)*(165-j*4)) for x in range(0, 1001, 6)], fill='#dfeaf3', width=2)
+    d.rectangle((0, 0, 1000, 92), fill='#1d6fd8'); d.rectangle((0, 92, 1000, 100), fill='#f3b63a'); d.text((40, 47), 'BEAST BANK', font=F(52), fill='#ffffff', anchor='lm'); d.text((960, 47), 'N.º 000001', font=F(28), fill='#cfe4ff', anchor='rm')
+    d.text((40, 152), 'PÁGUESE A', font=F(24), fill='#50627a', anchor='lm'); d.text((215, 148), 'Todos los de aquí', font=F(48, 'DejaVuSerif-Bold'), fill='#1a2436', anchor='lm'); d.line((205, 180, 960, 180), fill='#8597ad', width=3)
+    d.text((40, 250), 'LA CANTIDAD DE', font=F(24), fill='#50627a', anchor='lm'); d.rounded_rectangle((300, 205, 960, 300), 12, fill='#eaf6e6', outline='#2f8a4a', width=6); d.text((630, 252), '$ 1.000.000', font=F(74), fill='#157a38', anchor='mm')
+    guilloche(d, 120, 356, 60, 8, 6, '#c58b25', 2); d.text((120, 356), 'B', font=F(56, 'DejaVuSerif-Bold'), fill='#a86c12', anchor='mm'); d.line((600, 392, 950, 392), fill='#8597ad', width=3); d.text((950, 412), 'FIRMA', font=F(18), fill='#50627a', anchor='rm')
+    P = [(630, 378), (655, 330), (672, 385), (700, 345), (716, 380), (742, 340), (752, 382), (790, 350), (800, 378), (850, 336), (846, 384), (930, 352)]; Q = [tuple(np.array(P[i])*(1-u)+np.array(P[i+1])*u+np.array([0, 9*math.sin(u*math.pi)*(1 if i % 2 else -1)])) for i in range(len(P)-1) for u in np.linspace(0, 1, 12)]; d.line(Q, fill='#18307c', width=6, joint='curve')
+    d.rectangle((0, 0, 999, 439), outline='#1d6fd8', width=8); return im
+def billete(i):   # ocho posturas de una vuelta sobre el eje largo, con el papel combado y una esquina que se dobla
+    f = i*TAU/8+.22
+    def forma(x, y):
+        z = 7*np.sin(x*.045+i*.8)+.004*y*y*(1 if i % 2 else -1)+.0016*x*x-2; return x*.985, y*math.cos(f)-z*math.sin(f), y*math.sin(f)+z*math.cos(f)
+    papel(dib_billete(math.cos(f) < 0), 118, 52, forma, 40, 240)
 def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): puntera lustrosa, escote ribeteado, plantilla de cuero y lazo
     U = np.r_[np.linspace(0, .06, 16)**1, np.linspace(.065, .92, 90), np.linspace(.93, 1, 16)]
     an = lambda u: 58*min(1, (1-(1-min(1, u/.13))**2)**.5)*(1-.30*math.exp(-((u-.36)/.15)**2))*(1+.34*math.exp(-((u-.70)/.17)**2))*(max(0, 1-max(0, (u-.72)/.28)**2.6)**.5)
@@ -162,10 +204,10 @@ def bolido():   # meteorito: corteza de placas de roca casi juntas sobre un núc
         z = 1-(i+.5)/46*1.15; r = math.sqrt(max(0, 1-z*z)); a = i*2.39996+RNG.uniform(-.1, .1); x, y = r*math.cos(a), r*math.sin(a); s = RNG.uniform(24, 31)
         B(mat('piedra', .85, noise=.28, nscale=2.6, bump=.6, bscale=16, ao=.7)).add(tr(rock(s, .55), x*97, y*97, z*97, rot=a, tilt=('Y', math.acos(max(-1, min(1, z))))), pick(['#3a2c26', '#4a3830', '#5e483c', '#2c211d'], .06))
 def anillo():   # anillo de hierro forjado: canal central, cuerdas en los bordes y ocho sellos remachados
-    H = lambda k, c: B(acero(), True).add(tr(torus(*k, 72, 16), 0, 0, 12), c); H((100, 15), '#46566c'); H((112, 5), '#8fa6c0'); H((88, 5), '#7a90aa')
-    for i in range(72): a = i*TAU/72; E(math.cos(a)*112, math.sin(a)*112, 16, 5, 2.6, 3, '#a9bfd6', acero(), n=10, rot=a+.7)
-    B(mat('vena', .25, emit=2.2), True).add(tr(torus(100, 2.6, 72, 8), 0, 0, 27), '#4fc3ff')
-    for i in range(8): a = i*TAU/8; x, y = math.cos(a)*100, math.sin(a)*100; B(gold(), True).add(tr(cyl(10, 8, 24, 2.4), x, y, 22), '#c79a3e'); B(acero()).add(tr(cbox(8, 8, 5, 1.2), x, y, 29, rot=a+math.pi/4), '#2c394c')
+    H = lambda k, c: B(acero(), True).add(tr(torus(*k, 72, 16), 0, 0, 12), c); H((100, 23), '#7288a2'); H((119, 6.5), '#c3d3e4'); H((81, 6.5), '#aabdd2')
+    for i in range(72): a = i*TAU/72; E(math.cos(a)*119, math.sin(a)*119, 17, 6, 3.2, 3.6, '#dbe6f1', acero(), n=10, rot=a+.7)
+    B(mat('vena', .25, emit=2.2), True).add(tr(torus(100, 3.6, 72, 8), 0, 0, 34), '#4fc3ff')
+    for i in range(8): a = i*TAU/8; x, y = math.cos(a)*100, math.sin(a)*100; B(gold(), True).add(tr(cyl(14, 12, 24, 3), x, y, 27), '#c79a3e'); B(acero()).add(tr(cbox(11, 11, 6, 1.2), x, y, 38, rot=a+math.pi/4), '#2c394c')
 def corazon():   # corazón de esmalte rojo con filete de oro, antifaz blanco encima y una daga que lo atraviesa
     h = np.array([(16*math.sin(t)**3*6.3, -(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))*6.3) for t in np.linspace(0, TAU, 120, endpoint=False)]); g = Polygon(h).buffer(0); n, K = len(h), 26
     slab(g.buffer(11), 0, 10, '#e0ab4a', gold(), 4); slab(g.buffer(4), 9, 13, '#4a1a10', cloth(), 1); [E(*g.buffer(7.5).exterior.interpolate(k/44, normalized=True).coords[0], 11, 2.6, 2.6, 2.6, '#ffe2a0', gold(), n=10) for k in range(44)]
@@ -212,6 +254,29 @@ def bulbo():   # cápsula voladora con forma de bulbo: gajos dorados con costill
 def helice():   # flor-hélice de cuatro pétalos rojos con buje
     for k in range(4): a = k*TAU/4; E(math.cos(a)*62, math.sin(a)*62, 12, 46, 21, 6, '#e8372f', gloss(), rot=a+.12, n=34); T([(math.cos(a)*14, math.sin(a)*14, 17), (math.cos(a+.05)*96, math.sin(a+.05)*96, 16)], 2.4, '#ff8a6a', gloss(), .8, 8)
     B(gloss(), True).add(tr(cyl(17, 22, 32, 6), 0, 0, 4), '#ffd23f'); E(0, 0, 26, 8, 8, 6, '#fff3b0', gloss(), n=20)
+def taladro(f):   # taladro gigante hacia +x (0…400): cono de acero con dos filos en hélice; f de 0 a 1 avanza media vuelta y casa consigo mismo
+    nu, nt = 150, 84; u = np.linspace(0, 1, nu)[:, None]; th = np.linspace(0, TAU, nt, endpoint=False)[None]; p = np.mod(th/TAU*2-(u*1.15)**1.25*6.2+f, 1); h = np.where(p < .72, .70+.30*(p/.72)**1.5, 1-.30*((p-.72)/.28)); r = (84*(1-u)**.93+.6)*np.where(u < .985, h, .8)
+    X = np.broadcast_to(u*400, r.shape); V = np.stack([X, np.cos(th)*r, np.sin(th)*r+90], -1).reshape(-1, 3); i = np.arange((nu-1)*nt).reshape(nu-1, nt); j = np.roll(i, -1, 1); F = np.stack([i, j, j+nt, i+nt], -1).reshape(-1, 4)
+    B(mat('acerot', .27, noise=.16, nscale=3, ao=1.0, coat=.5, bump=.05, bscale=30), True).add((V, F[:, ::-1]), '#b4c0cc')
+    eje = lambda pf, x, c, m: B(m, True).add(tr(lathe(pf, 48), x, 0, 90, tilt=('Y', math.pi/2)), c); eje([(60, 0), (98, 2), (102, 9), (98, 20), (86, 26)], -24, '#8e1f1c', gloss()); eje([(70, 0), (91, 1), (92, 7), (84, 10)], 0, '#c79a3e', gold())
+    for k in range(16): a = (k+.5)*TAU/16; E(-14, math.cos(a)*101, 90+math.sin(a)*101, 5, 5, 5, '#f0d080', gold(), n=12)
+def pluma(x, y, z, a, l, w, col):   # pluma: hoja de punta redonda con raquis, tumbada en la dirección a
+    s = [(0, -.12), (.18, -.42), (.55, -.5), (.86, -.36), (1, 0), (.86, .36), (.55, .5), (.18, .42), (0, .12)]; B(cloth()).add(tr(prism([(q*l, v*w) for q, v in s], 0, 1.1, .4), x, y, z, rot=a), col); T([(x, y, z+1.3), (x+math.cos(a)*l*.5, y+math.sin(a)*l*.5, z+1.6), (x+math.cos(a)*l*.93, y+math.sin(a)*l*.93, z+1.2)], .55, '#cfd6de' if float(np.mean(col)) > .6 else '#a88a60', cloth(), n=5)
+def aguila(bat, pleg=0):   # rapaz de cabeza blanca hacia +x: bat de -1 a 1 (alas abajo o arriba), pleg 1 = picado con las alas recogidas
+    seed(31); an = .55*bat*(1-pleg)+.12; Z = lambda d: 34+d*math.sin(an)*(.6+.4*d/120); K = math.cos(an)*(1-.12*max(0, -bat))
+    for s in (-1, 1):
+        hom, mu, pu = (12, 11), (20-12*pleg, 52-26*pleg), (6-58*pleg, 96-62*pleg); put = lambda q, a, l, w, c, dz: pluma(q[0], s*q[1]*K, Z(q[1])+dz, s*a if s > 0 else -a, l, w, c)
+        for i in range(12): u = i/11; q = (hom[0]+(mu[0]-hom[0])*u-8, hom[1]+(mu[1]-hom[1])*u); put(q, math.pi-.10-.18*u*(1-pleg), 46-5*u, 11, jit('#4a3018', .06), -3+i*.14)
+        for i in range(10): u = i/9; q = (mu[0]+(pu[0]-mu[0])*u*.55-3, mu[1]+(pu[1]-mu[1])*u*.55); put(q, (math.pi-.28)-(1.12*u)*(1-pleg)-.0*pleg, 50+16*math.sin(u*2.4), 10.5, jit('#33200f', .06), -1.4+i*.18)
+        for f_, (l, w, c, n) in enumerate([(25, 10, '#5f4022', 17), (18, 9, '#7a5630', 16), (12, 8, '#94703f', 15)]):
+            for i in range(n):
+                u = i/(n-1); q = (hom[0]+(mu[0]-hom[0])*u*2, hom[1]+(mu[1]-hom[1])*u*2) if u < .5 else (mu[0]+(pu[0]-mu[0])*(u-.5)*1.25, mu[1]+(pu[1]-mu[1])*(u-.5)*1.25); put((q[0]-3+f_*3.4, q[1]), math.pi-.12-(.95*max(0, u-.45))*(1-pleg), l, w, jit(c, .07), 1.5+f_*1.7+i*.05)
+        T([(hom[0]+5, s*hom[1]*K, Z(hom[1])+3), (mu[0]+7, s*mu[1]*K, Z(mu[1])+4), (pu[0]+6, s*pu[1]*.86*K, Z(pu[1])+3)], 4.6, '#8a6438', cloth(), r1=1.6, n=10)
+    [pluma(-30, k*2.6, 27+abs(k)*-.4, math.pi+k*.13, 42-abs(k)*1.6, 11, jit('#f2f5f7', .02)) for k in (-4, 4, -3, 3, -2, 2, -1, 1, 0)]
+    E(-6, 0, 33, 33, 14, 13, '#5a3c20', cloth(), n=30)
+    for i in range(90): u = RNG.random(); a = RNG.uniform(-1.15, 1.15); r = 13.6*math.sqrt(max(.05, 1-((u*58-32+6)/34)**2)); pluma(-34+u*56, math.sin(a)*r, 33+math.cos(a)*r*.98, math.pi+RNG.uniform(-.2, .2), 11, 6.4, jit(['#6b4826', '#5a3c20', '#7d5830'][i % 3], .05))
+    E(29, 0, 38, 14, 10.5, 10, '#f6f8fa', mat('nieveplu', .9, noise=.05, nscale=9, bump=1.1, bscale=22, streak=(1, 6, 1)), n=30); [pluma(25-abs(a)*2, math.sin(a)*10, 35+math.cos(a)*10, math.pi+a*.22, 15, 7, jit('#eef2f5', .02)) for a in (-1.2, 1.2, -.8, .8, -.4, .4, 0)]
+    T([(39, 0, 39), (47, 0, 39), (53, 0, 35), (54, 0, 30)], 4.6, '#f2b01e', gloss(), r1=1.1, n=14); [(E(36, s*7.2, 41, 2.5, 2.2, 2.4, '#f7c948', gloss()), E(37, s*8, 41.6, 1.4, 1.2, 1.4, '#14100a', gloss()), T([(33, s*7.4, 44), (39, s*6.4, 43.4)], 1.1, '#d8dde2', cloth(), n=6)) for s in (-1, 1)]
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -222,6 +287,11 @@ if __name__ == '__main__':
     elif hoja == 'yoyo': grupo(yoyo, 120, 120); shoot(sys.argv[1], 0, 0, 240, 240, esc, 40, alpha=True, expo=-.35, look='Medium High Contrast')   # fx-yoyo.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
+    elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
+    elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
+    elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
+    elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
+    elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

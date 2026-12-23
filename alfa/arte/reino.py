@@ -14,10 +14,10 @@ SEND = [suave(LineString(c)) for c in CAM_]; SEN = unary_union([s.buffer(34) for
 TUB = [(1130, 420), (2060, 380), (300, 1090), (2940, 1050), (1020, 1890), (2210, 1420), (300, 2060), (2960, 2050), (1020, 2900), (2240, 2760), (1330, 1160), (1880, 2060)]
 BLO = [(1500, 560, 0), (1550, 560, 1), (1600, 560, 0), (1650, 560, 1), (1700, 560, 0), (1600, 440, 1), (640, 2420, 1), (1240, 1500, 1), (1290, 1500, 0), (1340, 1500, 1), (1900, 1440, 1), (1950, 1440, 0), (2000, 1440, 1), (1330, 1960, 1), (1870, 1890, 1), (900, 330, 1), (2300, 340, 1), (2900, 1250, 1), (300, 1800, 1), (1290, 2620, 1), (1340, 2620, 0), (1390, 2620, 1), (1810, 2620, 1), (1860, 2620, 0), (1910, 2620, 1), (905, 1235, 1), (2200, 1880, 1), (2950, 2300, 1), (330, 2860, 1), (2300, 2960, 1)]
 def capucha(x, y, z, r, c, sd=1, h=.62, pintas='#fff8ea', n=9, borde=None, forma=None):   # sombrero de seta. Formas: 0 cúpula, 1 plana con ombligo, 2 cónica con pico torcido, 3 vieja con mordiscos y láminas a la vista
-    R = random.Random(sd); fo = (sd % 4 if r > 40 else 0) if forma is None else forma; m = mat('seta', .5, noise=.16, nscale=5, bump=.3, bscale=12, coat=.22, ao=.6); p1, p2 = R.uniform(0, 6), R.uniform(0, 6); nA, nR = 84, 20; H = r*h*(1, .62, 1.75, .8)[fo]; co = lin(c); os = lin(mix(c, '#2a0c10', .5)); mord = [(R.uniform(0, TAU), R.uniform(.1, .2), R.uniform(.16, .3)) for _ in range(3)] if fo == 3 else []
+    R = random.Random(sd); fo = (sd % 4 if r > 40 else 0) if forma is None else forma; m = mat('seta', .5, noise=.16, nscale=5, bump=.3, bscale=12, coat=.22, ao=.6); p1, p2 = R.uniform(0, 6), R.uniform(0, 6); nA, nR = 84, 20; H = r*h*(1, .62, 1.75, .8)[fo]; co = lin(c); os = lin(mix(c, '#2a0c10', .5)); mord = [(R.uniform(0, 1)+_*TAU/3, R.uniform(.16, .3), R.uniform(.16, .3)) for _ in range(3)] if fo == 3 else []
     def f(a):
         k = 1+.034*math.sin(3*a+p1)+.024*math.sin(5*a+p2)+.012*math.sin(11*a+p1*2)
-        for b, w, d in mord: q = abs((a-b+math.pi) % TAU-math.pi)/w; k -= d*max(0, 1-q)**.7 if q < 1 else 0
+        for b, w, d in mord: q = abs((a-b+math.pi) % TAU-math.pi)/w; k -= d*.55*(.5+.5*math.cos(q*math.pi))**.8 if q < 1 else 0
         return r*k
     def alt(t, a=0):   # altura del sombrero a una distancia t (0 centro, 1 borde)
         t = min(1, max(0, t)); q = (1-t*t)**.5
