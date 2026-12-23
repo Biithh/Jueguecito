@@ -2249,10 +2249,10 @@ function drawEnemyRaw(e, cx, cy) {
   const r = e.r;
   ctx.drawImage(SHADOW, x - r * 1.05 + r * 0.3, y + r * 0.35, r * 2.2, r * 1.0);
   if (e.dummy) {   // muñeco: su dibujo y encima los mismos efectos que un enemigo (fuego, lentitud, frío, cubo, aturdido)
-    if (e.dot) { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.restore(); }
+    const esd = 1.7; if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, false);
     drawDummy(e, x, y);
-    if (e.dot) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = e.dot.color; for (let k = 0; k < 5; k++) { const a = game.t * 3 + k * 1.3, fy = ((game.t * 40 + k * 13) % 26); ctx.globalAlpha = 0.7 * (1 - fy / 26); circle(x + Math.cos(a) * r * 0.6, y - fy - 4, 4 - fy / 9); ctx.fill(); } ctx.restore(); }   // llamitas que suben
-    if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; efCirc(ctx, x, y, r + 3); }
+    if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, true);
+    if (e.slow > 0) efLento(ctx, x, y, r, esd);
     if (e.fcold > 0 || e._fcN) drawFcold(e, x, y, r);
     if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);
     if (e.stun > 0 && !(e.frozen > 0)) drawStars(x, y - r - 8);
@@ -2266,17 +2266,12 @@ function drawEnemyRaw(e, cx, cy) {
   }
   const T = nearestPlayer(e.x, e.y) || P, ang = T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
   if (e.type === 'fantasma') ctx.globalAlpha = e.ghostly ? 0.22 : 0.9;
-  if (e.elite) {    // aura dorada de élite
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.25 + 0.12 * Math.sin(game.t * 6); ctx.fillStyle = '#facc15'; circle(x, y, r + 9); ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -game.t * 30; efCirc(ctx, x, y, r + 7); ctx.setLineDash([]);
-  }
-  if (e.charm > 0 && !efEncanto(ctx, x, y, r, e)) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 8); ctx.fillStyle = '#a855f7'; circle(x, y, r + 8); ctx.fill(); ctx.restore(); ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♥', x, y - r - 12); }
-  if (e.dot) { ctx.globalAlpha *= 0.4 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.globalAlpha = e.type === 'fantasma' ? (e.ghostly ? 0.22 : 0.9) : 1; }
+  const esd = e._sd || (e._sd = 1 + srnd(Math.round(e.maxHp + r * 7 + (e.wob || 0) * 50), 5320) * 6);   // para que no vayan todos al mismo compás
+  if (e.elite) efElite(ctx, x, y, r, esd);   // corona de élite (150-efectos.js)
+  if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, false);
   if (e.type === 'escupidor' && e.shootT < 0.35 && !(e.stun > 0)) { ctx.fillStyle = 'rgba(190,242,100,.35)'; circle(x, y, r + 9); ctx.fill(); }
   if (e.type === 'kamikaze' && e.fuse !== undefined && Math.floor(e.fuse * 20) % 2) { ctx.fillStyle = 'rgba(239,68,68,.5)'; circle(x, y, r + 10); ctx.fill(); }
-  if (e.golden) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.fillStyle = '#facc15'; circle(x, y, r * 1.35); ctx.fill(); ctx.restore(); }
+  if (e.golden) efDorado(ctx, x, y, r);
   const fo = foeDraw(e, x, y, ang);   // dibujo nuevo (136-mobs.js); lo de abajo queda para los tipos que no lo tengan
   // alas y patas animadas
   if (fo) { /* ya está */ } else if (e.type === 'murcielago') {
@@ -2307,7 +2302,7 @@ function drawEnemyRaw(e, cx, cy) {
   const sp = enemySprite(e.type, r, e.flash > 0);
   ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   ctx.restore(); }
-  if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; efCirc(ctx, x, y, r + 3); }
+  if (e.slow > 0) efLento(ctx, x, y, r, esd);
   if (e.griever && !fo) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
   if (e.raptor && !fo) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
   if (e.lion && !fo) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
@@ -2315,13 +2310,9 @@ function drawEnemyRaw(e, cx, cy) {
   else if (e.frames) pjPips(e, x, y, r);
 
   if (e.scared > 0 && dyAnyAngry()) drawDuoFear(e, x, y, r);   // aterrado por Duo furioso (51-duo.js)
-  else if (e.scared > 0) {   // asustado: se vuelve azul y tiembla
-    ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = Math.floor(game.t * 6) % 2 && e.scared < 2 ? '#f8fafc' : '#1d4ed8'; circle(x, y, r + 1); ctx.fill();
-    ctx.fillStyle = '#fde68a'; for (const s2 of [-1, 1]) { ctx.fillRect(x + s2 * r * 0.35 - 2, y - r * 0.25, 4, 4); }
-    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 0; k <= 6; k++) ctx.lineTo(x - r * 0.6 + k * r * 0.2, y + r * 0.35 + (k % 2 ? -3 : 0)); ctx.stroke(); ctx.restore();
-  }
+  else if (e.scared > 0) efSusto(ctx, x, y, r, e.scared < 2 && Math.floor(game.t * 6) % 2);   // asustado: se vuelve un fantasma azul que tiembla
   if (e.chill > 0 && !(e.frozen > 0)) {   // se va poniendo azul según lo frío que esté
-    const k = e.chill / 100; ctx.save(); ctx.globalAlpha = 0.15 + 0.5 * k; ctx.fillStyle = '#7dd3fc'; circle(x, y, r + 1); ctx.fill(); ctx.globalAlpha = 0.6 * k; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; efCirc(ctx, x, y, r + 2); ctx.restore();
+    efFrio(ctx, x, y, r, Math.min(1, e.chill / 100), esd);
   }
   if (e.frost > 0 && !(e.frozen > 0)) { ctx.fillStyle = '#a5f3fc'; for (let k = 0; k < e.frost; k++) { circle(x - 8 + k * 4, y + r + 6, 1.8); ctx.fill(); } }
   if (e.fcold > 0 || e._fcN) drawFcold(e, x, y, r);   // cargas de «Frío acumulado»
@@ -2357,17 +2348,16 @@ function drawEnemyRaw(e, cx, cy) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = Math.floor(game.t * 14) % 2 ? '#fde047' : '#f97316'; circle(fx, fy, 3 + Math.random() * 2); ctx.fill(); ctx.restore();
   }
   ctx.globalAlpha = 1;
+  if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, true);
+  if (e.elite) efEliteAire(ctx, x, y, r, esd);
+  if (e.charm > 0) efEncanto(ctx, x, y, r, e);
   if (e.stun > 0) drawStars(x, y - r - 6);
   if (e.hp < e.maxHp) {
     const w = Math.max(20, r * 2), by = y - r - 10;
-    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2 - 1, by - 1, w + 2, 6);
-    ctx.fillStyle = e.elite ? '#facc15' : '#ef4444'; ctx.fillRect(x - w / 2, by, w * Math.max(0, e.hp / e.maxHp), 4);
+    efVida(ctx, x, by, w, e);
   }
 }
-function drawStars(x, y) {
-  ctx.fillStyle = '#fde047';
-  for (let i = 0; i < 3; i++) { const a = game.t * 5 + i * TAU / 3; circle(x + Math.cos(a) * 10, y + Math.sin(a) * 3, 2.5); ctx.fill(); }
-}
+function drawStars(x, y) { efAturde(ctx, x, y); }
 function drawBoss(e, x, y, fill) {
   drawBossPhaseFx(e, x, y);
   if (boDraw(e, x, y)) return;   // dibujo nuevo (137-jefes.js)
