@@ -145,6 +145,17 @@ def boca(w=192, h=128, F=6):   # fogonazo de boca hacia +x (sale de 0,1 · 0,5):
     hoja = Image.new('RGBA', (w*F, h*2))
     for j in range(F): c, a = C_[j]; c = np.clip(c, 0, 1); hoja.paste(foto(np.repeat((c**1.6*a)[..., None], 3, -1), a), (j*w, 0)); a = np.clip(N_[j], 0, 1); hoja.paste(foto(np.repeat(a[..., None], 3, -1), a), (j*w, h))
     return hoja
+def impacto(n=128, F=6):   # golpe recibido, empuja hacia +x: estallido de lenguas gruesas y afiladas, de largo desigual, que se abre, se vacía por dentro y se suelta en gajos. Tres variantes: cada una, fila de cuerpo gris y fila de corazón blanco
+    g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r, an = np.hypot(X, Y), np.arctan2(Y, X); hoja = Image.new('RGBA', (n*F, n*6))
+    for v in range(3):
+        rg = np.random.default_rng(910+v); N = 7+v; L = [(a+rg.uniform(-.22, .22), rg.uniform(.55, .98)*(1 if np.cos(a) > .3 else .8), rg.uniform(.30, .46)) for a in np.arange(N)*2*np.pi/N]
+        for j in range(F):
+            u = j/(F-1); ab = .55+.45*(1-(1-u)**2.4); m = toma(B_, X*1.1+v*.3, Y*1.1+.3, np.full_like(X, .3+u*.3)); e = toma(A, X*.5+.2+v*.4, Y*.5+.6, np.full_like(X, .5+u*.2)); borde = np.zeros_like(X)
+            for a, l, w in L:
+                q = np.abs(np.arctan2(np.sin(an-a+.22*e*r), np.cos(an-a+.22*e*r))); borde = np.maximum(borde, l*ab*np.clip(1-q/w, 0, 1)**1.1)
+            borde = np.maximum(borde, .32*ab); hue = max(0, u-.24)*.86*ab; s = r/(borde+1e-3); d = 1-ss(.86, 1.04, s+.10*m); hh = ss(hue-.05, hue+.07, r+.09*m+.05*e) if j else 1; al = np.clip(d*hh*(1-ss(.86, 1.3, u+.22*m)), 0, 1); c = np.clip(.98-.42*s+.10*m, 0, 1)*(1-.35*u)
+            hoja.paste(foto(np.repeat((c**1.5*al)[..., None], 3, -1), al), (j*n, v*2*n)); k = np.clip(al*np.clip(1.25-1.15*s-.55*u, 0, 1)*1.5, 0, 1); hoja.paste(foto(np.repeat(k[..., None], 3, -1), k), (j*n, (v*2+1)*n))
+    return hoja
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)

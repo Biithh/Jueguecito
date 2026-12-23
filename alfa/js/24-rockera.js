@@ -166,9 +166,8 @@ function drawStrumFx(s, x, y, f) {
   g.globalCompositeOperation = 'lighter';
   // 1. presión del aire: cono que se abre rápido y se desvanece
   const pf = rkOut(f * 2.2), rr = R * (0.2 + 0.85 * pf);
-  const gr = g.createRadialGradient(x, y, R * 0.08, x, y, rr);
-  gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.55, `rgba(${col},${0.10 * (1 - f)})`); gr.addColorStop(0.9, `rgba(${col},${0.32 * (1 - f)})`); gr.addColorStop(1, `rgba(${col},0)`);
-  g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); full ? g.arc(x, y, rr, 0, TAU) : g.arc(x, y, rr, a0, a1); g.closePath(); g.fill();
+  const gs = cdSoft(col), ng = Math.max(3, Math.round(s.arc * 3.2)), sg = R * 0.42 * (0.6 + 0.4 * pf);   // bocanadas de aire a lo ancho del cono: sin bordes rectos
+  for (let i = 0; i <= ng; i++) { const u = i / ng, a = a0 + (a1 - a0) * (0.08 + 0.84 * u), d = rr * (0.74 + 0.06 * Math.sin(i * 2.4 + s._seed)), z = sg * (0.85 + 0.25 * Math.sin(i * 1.7 + s._seed * 2)); g.globalAlpha = 0.34 * (1 - f) * (0.55 + 0.45 * Math.sin(Math.PI * u)); g.drawImage(gs, x + Math.cos(a) * d - z, y + Math.sin(a) * d - z, z * 2, z * 2); } g.globalAlpha = 1;
   // 2. frentes de onda: arcos ondulados (la cuerda vibra) que salen uno tras otro
   const waves = perf ? 4 : 3;
   for (let k = 0; k < waves; k++) {

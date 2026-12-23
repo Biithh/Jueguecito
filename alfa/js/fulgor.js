@@ -1448,6 +1448,9 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      if(f>=1||f<0){impacts.splice(i,1);continue}
      const [c,h]=e.p,o=(1-f)**1.35,r=e.r;
      at(e.x-cx,e.y-cy,e.a);
+     if(efImpacto(ctx,0,0,0,e.crit?'#ffb32e':c,f,r*(e.crit?1.75:1.4),Math.floor(e.x*3+e.y+e.t*50),e.crit)){
+       ctx.globalCompositeOperation='lighter';glow(0,0,r*1.5,c,.3*o);sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?9:4,Math.floor(e.x),1.5);ctx.restore();continue
+     }
      if(!few||e.crit)oval(0,0,r*(.4+f)*.7,r*(.4+f),0,h,2,o*.76);
      sparks(r*1.85,f,c,h,o,few?5:e.crit?18:10,Math.floor(e.x),4.8);
      star(0,0,r*1.21*o,e.crit?'#ffad17':c,o,.61);

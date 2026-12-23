@@ -149,7 +149,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces', 'boca']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces', 'boca', 'impacto']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -473,4 +473,10 @@ function efProton(g, x0, y0, xc, yc, x1, y1, w, t) {   // rayo de protones que s
   for (let k = 0; k < 3; k++) { const P = hebra(k, 1, 0.052); tr(P, '#ff6a12', w * 0.16, 0.45); tr(P, '#ffd08a', w * 0.05, 0.9); }
   tr(hebra(5, 0.45, 0.03), '#fff3d8', w * 0.13, 0.9); if (!low) for (let k = 0; k < 4; k++) { const s = Math.floor(t * 20) + k * 31, u = 0.04 + 0.78 * srnd(s, 3231), A = pt(u, amp(u) * (k % 2 ? 1.1 : -1.1)), B = pt(Math.min(1, u + 34 / L + 0.05), amp(u) * (k % 2 ? -1.3 : 1.3)); efRelamp(g, A[0], A[1], B[0], B[1], '90,170,255', s * 0.7, 0.95, w * 0.13, 9, 1); }
   g.restore(); efBola(g, x0, y0, w * 0.42, '#ff8a22', 0.9, t * 2); efBola(g, x1, y1, w * 0.66, '#ff8a22', 1, -t * 3); g.globalAlpha = 1; return true;
+}
+
+function efImpacto(g, x, y, a, col, u, R, sd, crit) {   // golpe recibido (arte/efectos.py impacto): estallido de lenguas de radio R empujado hacia a, instante u (0-1)
+  const c = efHoja('fx-impacto', efTono(col), 768, 768), im = artGet('fx-impacto'); if (!c || !im || u >= 1) return false; const v = Math.abs(sd | 0) % 3, j = Math.min(5, Math.floor(u * 6)), W = R * 2, n = im.naturalWidth / 6;
+  g.save(); g.translate(x, y); g.rotate(a); if (sd & 4) g.scale(1, -1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95 * (1 - u * 0.5); g.drawImage(c, j * 128, v * 256, 128, 128, -W * 0.44, -W / 2, W, W);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = crit ? 0.95 : 0.7; g.drawImage(im, j * n, (v * 2 + 1) * n, n, n, -W * 0.44, -W / 2, W, W); g.restore(); return true;
 }
