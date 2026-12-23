@@ -464,3 +464,13 @@ function efLanza(g, x, y, a, L, hw, tipo, t) {   // chorro de lanzallamas o de e
   if (!low) for (let i = 0; i < 12; i++) { const u = (t * (1.5 + srnd(i, 3225)) + srnd(i, 3226)) % 1, q = (srnd(i + Math.floor(t * 2) * 13, 3227) * 2 - 1) * hw * 1.1, d = L * u * 1.08, s = (F ? 3 : 4) * (1 - u * 0.6); g.globalAlpha = Math.sin(Math.PI * u); g.drawImage(cdSoft(F ? '255,200,90' : '235,250,255'), Math.cos(q) * d - s, Math.sin(q) * d - s, s * 2, s * 2); }
   g.restore(); return true;
 }
+
+function efProton(g, x0, y0, xc, yc, x1, y1, w, t) {   // rayo de protones que se retuerce: tres hebras naranjas trenzadas alrededor de una curva, venas azules que saltan de una a otra y corazón fino
+  const low = OPT.fx === 'bajo', L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(10, Math.round(L / (low ? 14 : 8))), pt = (u, off) => { const v = 1 - u, x = v * v * x0 + 2 * v * u * xc + u * u * x1, y = v * v * y0 + 2 * v * u * yc + u * u * y1, dx = 2 * v * (xc - x0) + 2 * u * (x1 - xc), dy = 2 * v * (yc - y0) + 2 * u * (y1 - yc), m = Math.hypot(dx, dy) || 1; return [x - dy / m * off, y + dx / m * off]; };
+  const amp = u => w * 0.62 * Math.sin(Math.PI * Math.min(1, u * 1.04 + 0.02)) ** 0.6, hebra = (k, a, f) => { const P = []; for (let i = 0; i <= n; i++) { const u = i / n; P.push(pt(u, amp(u) * a * (Math.sin(u * L * f + k * 2.09 - t * 26) + 0.45 * Math.sin(u * L * f * 2.7 + k * 4 + t * 39) + 0.35 * Math.sin(u * L * 0.31 - t * 61 + k)))); } return P; };
+  const tr = (P, s, z, al) => { g.strokeStyle = s; g.lineWidth = z; g.globalAlpha = al; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  g.save(); g.lineCap = g.lineJoin = 'round'; for (let k = 0; k < 3; k++) { const P = hebra(k, 1, 0.052); tr(P, '#c8380a', w * 0.42, 0.4); tr(P, '#f0620e', w * 0.24, 0.75); } g.globalCompositeOperation = 'lighter'; const gl = cdSoft('255,110,24'); g.globalAlpha = 0.34; for (let i = 0; i <= n; i += 2) { const p = pt(i / n, 0), s = w * (1.5 + 0.25 * Math.sin(i * 1.3 + t * 30)); g.drawImage(gl, p[0] - s, p[1] - s, s * 2, s * 2); }
+  for (let k = 0; k < 3; k++) { const P = hebra(k, 1, 0.052); tr(P, '#ff6a12', w * 0.16, 0.45); tr(P, '#ffd08a', w * 0.05, 0.9); }
+  tr(hebra(5, 0.45, 0.03), '#fff3d8', w * 0.13, 0.9); if (!low) for (let k = 0; k < 4; k++) { const s = Math.floor(t * 20) + k * 31, u = 0.04 + 0.78 * srnd(s, 3231), A = pt(u, amp(u) * (k % 2 ? 1.1 : -1.1)), B = pt(Math.min(1, u + 34 / L + 0.05), amp(u) * (k % 2 ? -1.3 : 1.3)); efRelamp(g, A[0], A[1], B[0], B[1], '90,170,255', s * 0.7, 0.95, w * 0.13, 9, 1); }
+  g.restore(); efBola(g, x0, y0, w * 0.42, '#ff8a22', 0.9, t * 2); efBola(g, x1, y1, w * 0.66, '#ff8a22', 1, -t * 3); g.globalAlpha = 1; return true;
+}

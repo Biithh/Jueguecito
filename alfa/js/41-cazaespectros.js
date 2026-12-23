@@ -14,8 +14,7 @@ function gbBeamFx(Q, cx, cy) {
   const g = ctx, t = game.t;
   if (!Q._gbOn) { Q._gbOn = true; rkGlow(ox, oy, 50, 0.2, GB_OR); }
   g.globalCompositeOperation = 'lighter';
-  const r0 = (cross ? 34 : 18) + Math.sin(t * 50) * 4; g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(GB_OR), ox - cx - r0, oy - cy - r0, r0 * 2, r0 * 2); g.drawImage(rkGlowSpr('255,255,255'), ox - cx - 6, oy - cy - 6, 12, 12);   // boca del lanzaprotones
-  const r1 = (cross ? 60 : 30) + Math.sin(t * 37) * 6; g.drawImage(rkGlowSpr(cross ? '255,255,255' : GB_OR), ex - cx - r1, ey - cy - r1, r1 * 2, r1 * 2); g.globalAlpha = 0.7; g.drawImage(rkGlowSpr(GB_BLUE), ex - cx - r1 * 0.7, ey - cy - r1 * 0.7, r1 * 1.4, r1 * 1.4);
+  const r0 = (cross ? 34 : 18) + Math.sin(t * 50) * 4, r1 = (cross ? 60 : 30) + Math.sin(t * 37) * 6; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr(GB_OR), ox - cx - r0, oy - cy - r0, r0 * 2, r0 * 2); g.drawImage(rkGlowSpr(GB_OR), ex - cx - r1, ey - cy - r1, r1 * 2, r1 * 2); g.globalAlpha = 0.4; g.drawImage(rkGlowSpr(GB_BLUE), ex - cx - r1 * 0.7, ey - cy - r1 * 0.7, r1 * 1.4, r1 * 1.4);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < (cross ? 0.9 : 0.45)) { const b = Math.random() * TAU, L = rand(20, cross ? 70 : 40); rkBolt(ex, ey, ex + Math.cos(b) * L, ey + Math.sin(b) * L, 0.08, Math.random() < 0.5 ? GB_BLUE : GB_OR); }
   if (Math.random() < 0.35) gbSlime(ex, ey, cross ? 3 : 1, a + Math.PI);

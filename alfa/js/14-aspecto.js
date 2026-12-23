@@ -2579,9 +2579,9 @@ function drawPlayerUnder(cx, cy) {
   if (P.c.id === 'anima' && !P.dead) ayStar(P, cx, cy);   // Star Platinum: detrás normalmente, delante cuando pega (143-aliados.js)
   if (P.pbeamT > 0 && !P.dead && P.pLocked && P.pEx !== undefined) {   // enganchado: el rayo sale hacia donde apuntas y se curva hasta el enemigo
     const a0 = P.angle, ox = P.x + Math.cos(a0) * 16, oy = P.y + Math.sin(a0) * 16, d = Math.hypot(P.pEx - ox, P.pEy - oy);
-    drawProtonCurve(ox - cx, oy - cy, ox + Math.cos(a0) * d * 0.55 - cx, oy + Math.sin(a0) * d * 0.55 - cy, P.pEx - cx, P.pEy - cy, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t);
+    efProton(ctx, ox - cx, oy - cy, ox + Math.cos(a0) * d * 0.55 - cx, oy + Math.sin(a0) * d * 0.55 - cy, P.pEx - cx, P.pEy - cy, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t);
   } else if (P.mbeamT > 0 && !P.dead && P.c.id === 'miku') { drawMikuBeam(P.x - cx + Math.cos(P.angle) * 16, P.y - cy + Math.sin(P.angle) * 16, P.angle, mikuLen(), game.t);
-  } else if (P.pbeamT > 0 && !P.dead) { const ang = P.angle; drawProton(P.x - cx + Math.cos(ang) * 16, P.y - cy + Math.sin(ang) * 16, ang, protonLen(), 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
+  } else if (P.pbeamT > 0 && !P.dead) { const ang = P.angle, L = protonLen(), x0 = P.x - cx + Math.cos(ang) * 16, y0 = P.y - cy + Math.sin(ang) * 16, x1 = x0 + Math.cos(ang) * L, y1 = y0 + Math.sin(ang) * L; efProton(ctx, x0, y0, (x0 + x1) / 2, (y0 + y1) / 2, x1, y1, 20 * (P.protonWide || 1) * (P.crossT > 0 ? 3 : 1), game.t); }
   if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;

@@ -1085,12 +1085,12 @@ function mikuBeam() {   // rayo musical continuo: daña a los enemigos y cura a 
   return true;
 }
 function drawMikuBeam(x, y, ang, len, t) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  const wave = (k, amp, ph) => { ctx.beginPath(); for (let d = 0; d <= len; d += 6) { const a = Math.min(1, d / 30); ctx.lineTo(d, Math.sin(d * k - t * 18 + ph) * amp * a); } ctx.stroke(); };
-  ctx.strokeStyle = 'rgba(56,189,248,.28)'; ctx.lineWidth = 26; wave(0.02, 4, 0);
-  ctx.strokeStyle = 'rgba(45,212,191,.85)'; ctx.lineWidth = 5; wave(0.05, 9, 0);
-  ctx.strokeStyle = 'rgba(244,114,182,.75)'; ctx.lineWidth = 3; wave(0.05, 9, Math.PI);
-  ctx.strokeStyle = 'rgba(224,242,254,.95)'; ctx.lineWidth = 2; wave(0.03, 2, 1);
+  // la voz: pentagrama de cinco hebras que vibra como una onda de sonido, se abre al alejarse y se apaga en la punta
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.lineCap = ctx.lineJoin = 'round'; const low = OPT.fx === 'bajo', paso = low ? 12 : 6, env = d => Math.min(1, d / 46) * (1 - Math.max(0, d / len - 0.8) * 2.2);
+  const onda = (d, k) => env(d) * ((k - 2) * (2.2 + 5.2 * Math.min(1, d / 160)) + (6 + 4 * Math.sin(d * 0.011 - t * 7)) * Math.sin(d * 0.047 - t * 19 + k * 0.42) + 2.2 * Math.sin(d * 0.19 - t * 43 + k));
+  ctx.globalCompositeOperation = 'lighter'; const h = cdSoft('45,212,191'), h2 = cdSoft('244,114,182'); for (let d = 6; d < len; d += 26) { const s = 24 + 6 * Math.sin(d * 0.05 - t * 14); ctx.globalAlpha = 0.3 * env(d) + 0.04; ctx.drawImage(Math.sin(d * 0.016 - t * 5) > 0.55 ? h2 : h, d - s, onda(d, 2) - s, s * 2, s * 2); }
+  const G = (a, b) => { const q = ctx.createLinearGradient(0, 0, len, 0); q.addColorStop(0, a); q.addColorStop(0.5, b); q.addColorStop(0.86, a); q.addColorStop(1, 'rgba(45,212,191,0)'); return q; };
+  for (const [op, z, A, B, al] of [['source-over', 3.6, '#0f8f86', '#c43c84', 0.6], ['lighter', 2, '#1fc4b4', '#f0569f', 0.6], ['lighter', 0.7, '#bff7ee', '#ffd0e6', 0.6]]) { ctx.globalCompositeOperation = op; ctx.strokeStyle = G(A, B); ctx.lineWidth = z; ctx.globalAlpha = al; for (let k = 0; k < 5; k++) { ctx.beginPath(); for (let d = 0; d <= len; d += paso) ctx.lineTo(d, onda(d, k)); ctx.stroke(); } } ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let k = 0; k < 6; k++) { const f = ((t * 1.4 + k / 6) % 1), d = f * len; ctx.fillStyle = k % 2 ? '#5eead4' : '#f9a8d4'; ctx.globalAlpha = Math.min(1, (1 - f) * 3); ctx.fillText(k % 3 ? '♪' : '♫', d, Math.sin(d * 0.05 - t * 18) * 9 - 12); }
   ctx.textBaseline = 'alphabetic'; ctx.restore();
