@@ -331,12 +331,12 @@ function buildSynPanel() {
       const i = CHARS.findIndex(c => c.id === id); if (i < 0) return;
       if (k) { const plus = document.createElement('span'); plus.className = 'synplus'; plus.textContent = S.with && k === 1 ? '+ Vengadores' : '+'; icons.appendChild(plus); if (S.with && k === 1) return; }
       const b = document.createElement('button'); b.className = 'synchar' + (isUnlocked(id) ? '' : ' locked'); b.title = isUnlocked(id) ? 'Jugar con ' + CHARS[i].name : 'Bloqueado';
-      b.innerHTML = `<canvas width="96" height="96"></canvas><span style="color:${CHARS[i].color}">${CHARS[i].name}</span>`;
+      b.style.setProperty('--c', CHARS[i].color); b.innerHTML = `<canvas width="136" height="136"></canvas><span style="color:color-mix(in srgb,${CHARS[i].color} 70%,#fff)">${CHARS[i].name}</span>`;
       b.addEventListener('click', () => { if (!isUnlocked(id)) { addText(me.x, me.y - 40, `${CHARS[i].name} está bloqueado (vestuario)`, '#fca5a5', 14, true, 1.2); return; } if (state === 'netguest') { closePanel(); lastCharIdx = i; guestJoin(i); return; } lobbyPick(i); });
       icons.appendChild(b);
-      const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); avCabe(pc, CHARS[i], 24, 24, 44);
+      const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); avCabe(pc, CHARS[i], 34, 34, 60);
     });
-    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>⚡ ${S.name}</b><span>${S.desc}</span>`;
+    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>${S.name}</b><span>${S.desc}</span>`;
     row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
   }
 }
@@ -502,13 +502,13 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
   $('perkSub').textContent = `${Q.c.name}: haz clic para ponerte una mejora (cada una hasta su máximo) y pruébala con los muñecos`;
   $('perkList').innerHTML = items.map((it, i) => {
     if (it.kind === 'perk') {
-      const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? '★ Legendaria' : p.tier === 4 ? '◆ Evolución' : 'De ' + Q.c.name;
+      const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? 'Legendaria' : p.tier === 4 ? 'Evolución' : 'De ' + Q.c.name;
       const bc = p.tier === 3 ? '#facc15' : p.tier === 4 ? '#c084fc' : Q.c.color, head = i === 0 ? `<h3 class="perkhead" style="color:${Q.c.color}">Mejoras únicas de ${Q.c.name}</h3>` : '';
-      return head + `<div class="ach${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};border:2px solid ${bc};box-shadow:0 0 10px ${bc}55${p.tier === 3 ? ';background:linear-gradient(135deg,rgba(250,204,21,.12),rgba(0,0,0,0))' : ''}"><b style="color:${bc}">${p.tier === 3 ? '★ ' : ''}${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div>`;
+      return head + `<div class="ach mjr${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};--b:${bc}">${iconHtml(iconFor(p.name), bc, p.tier === 3, 'pk')}<div><b style="color:color-mix(in srgb,${bc} 75%,#fff)">${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div></div>`;
     }
     const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
-    return head + `<div class="ach${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}"><b>${u.name}</b><span>${u.desc(u.base)}</span><i>General · puesta ${n} veces${okk ? '' : ' (al máximo o no sirve)'}</i></div>`;
-  }).join('');
+    return head + `<div class="ach mjr${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${iconHtml(iconFor(u.name), ICON_COLOR[iconFor(u.name)] || '#facc15', false, 'pk')}<div><b>${u.name}</b><span>${u.desc(u.base)}</span><i>${n ? `Puesta ${n} ${n === 1 ? 'vez' : 'veces'}` : 'General'}${okk ? '' : ' (al máximo o no sirve)'}</i></div></div>`;
+  }).join(''); iconPinta($('perkList'));
   for (const el of $('perkList').querySelectorAll('.ach')) el.addEventListener('click', () => {
     const it = items[+el.dataset.i];
     withPlayer(Q, () => {
@@ -523,8 +523,8 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
 }
 function buildAchPanel() {
   const got = achGot(), n = achCount();
-  $('achSub').textContent = `${n} de ${ACH.length} logros · cada uno da monedas`;
-  $('achList').innerHTML = ACH.map(a => `<div class="ach${got[a.id] ? ' ok' : ''}"><b>${got[a.id] ? '🏆 ' : ''}${a.name}</b><span>${a.desc}</span><i>${got[a.id] ? 'Conseguido · ' : ''}+${a.c} monedas</i></div>`).join('');
+  $('achSub').innerHTML = `<div class="achp"><i style="width:${n / ACH.length * 100}%"></i><b>${n} de ${ACH.length}</b></div>`;
+  $('achList').innerHTML = ACH.slice().sort((a, b) => (got[b.id] ? 1 : 0) - (got[a.id] ? 1 : 0)).map(a => { const k = Math.max(0, CD_TROFEOS.findIndex(q => q.includes(a.id))); return `<div class="ach tro${got[a.id] ? ' ok' : ''}"><i class="trf" style="--x:${(k % 6) * 20}%;--y:${Math.floor(k / 6) * 100}%"></i><div><b>${a.name}</b><span>${a.desc}</span><em>${iconHtml('moneda', '#facc15')}${got[a.id] ? 'Conseguido' : '+' + a.c}</em></div></div>`; }).join('');
 }
 function drawAchToasts(dt) {
   if (!achToasts.length) return;

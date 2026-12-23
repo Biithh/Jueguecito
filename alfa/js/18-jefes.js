@@ -143,17 +143,19 @@ function bestiaryAdd(e) {
   if (B[k] === 1) achToasts.push({ best: bestiaryName(k), t: 3.2 });
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
-function bestiaryIcon(k) {   // dibujito del enemigo o del jefe
-  const cv = document.createElement('canvas'); cv.width = cv.height = 144; const g = cv.getContext('2d'); g.scale(2, 2);
-  try { withCtx(g, () => { const boss = k.startsWith('jefe:'), type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 33 / ({ dragon: 2.15, gusano: 1.9, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.4, torre: 1.45, bestia: 1.75 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: 0.4, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0 };
-    if (boss) drawBoss(e, 36, 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { g.fillStyle = '#64748b'; g.beginPath(); g.arc(36, 36, 20, 0, TAU); g.fill(); }
-  return cv.toDataURL();
+function bestiaryIcon(k, cv, oculto) {   // retrato del enemigo o del jefe en su lienzo (nada de toDataURL: con las hojas modeladas falla si el juego se abre desde un archivo); sin descubrir, solo la silueta
+  const N = cv.width = cv.height = 176, g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = m.height = N; const q = m.getContext('2d'), boss = k.startsWith('jefe:'); q.scale(N / 72, N / 72);
+  try { withCtx(q, () => { const type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 31 / ({ dragon: 2.15, gusano: 1.9, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.4, torre: 1.45, bestia: 1.75 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: 0.4, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0 };
+    if (boss) drawBoss(e, 36, 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { q.fillStyle = '#64748b'; q.beginPath(); q.arc(36, 36, 20, 0, TAU); q.fill(); }
+  const col = boss ? '#e0a020' : '#c2413a', G = g.createRadialGradient(N / 2, N * 0.42, 4, N / 2, N / 2, N * 0.7); G.addColorStop(0, oculto ? '#3a4358' : shade(col, -0.05)); G.addColorStop(1, '#0a0d16'); g.fillStyle = G; g.fillRect(0, 0, N, N); if (!oculto) g.drawImage(cdSoft('0,0,6'), N * 0.14, N * 0.24, N * 0.76, N * 0.72);
+  if (oculto) { q.globalCompositeOperation = 'source-in'; q.fillStyle = '#05070d'; q.fillRect(0, 0, 72, 72); } g.drawImage(m, 0, 0);
 }
 function buildBestiary() {
   const B = bestiaryGet(), keys = Object.keys(BESTIARY), seen = keys.filter(k => B[k]).length;
-  $('achSub').textContent = `${seen} de ${keys.length} enemigos y jefes descubiertos · los que no has derrotado salen ocultos`;
+  $('achSub').textContent = `${seen} de ${keys.length} enemigos y jefes descubiertos`;
   $('achList').innerHTML = keys.map(k => { const got = B[k], boss = k.startsWith('jefe:'), [desc, weak] = BESTIARY[k];
-    return `<div class="ach best${got ? ' ok' : ''}">${got ? `<img src="${bestiaryIcon(k)}" alt="">` : '<div class="bq">?</div>'}<b>${got ? (boss ? '👑 ' : '') + bestiaryName(k) : '???'}</b><span>${got ? desc : 'Aún no lo has derrotado.'}</span>${got ? `<span class="weak">Debilidad: ${weak}</span><i>Eliminados: ${got}</i>` : ''}</div>`; }).join('');
+    return `<div class="ach best${got ? ' ok' : ''}${boss ? ' jefe' : ''}"><canvas data-b="${k}"></canvas><div><b>${got ? bestiaryName(k) : boss ? 'Jefe sin descubrir' : 'Sin descubrir'}</b><span>${got ? desc : 'Aún no lo has derrotado.'}</span>${got ? `<span class="weak">Debilidad: ${weak}</span><i>Eliminados: ${got}</i>` : ''}</div></div>`; }).join('');
+  for (const c of $('achList').querySelectorAll('canvas')) bestiaryIcon(c.dataset.b, c, !B[c.dataset.b]);
 }
 function achTab(which) {
   $('tabAch').classList.toggle('on', which === 'ach'); $('tabBest').classList.toggle('on', which === 'best'); $('achList').classList.toggle('bestgrid', which === 'best');

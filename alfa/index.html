@@ -100,23 +100,25 @@
 </div>
 
 <div class="overlay" id="netPanel">
-  <h2 style="color:#c084fc">Teletransportador</h2>
+  <h2>Teletransportador</h2>
   <div class="subtitle" id="netPanelSub">Juega con amigos (hasta 4)</div>
-  <div class="online" id="netHostBox">
-    <b style="width:100%">Invitar a amigos a tu base</b>
-    <button class="btn" id="btnHost">Generar código</button>
-    <div id="netCodeBig" style="font-size:40px;font-weight:900;letter-spacing:10px;color:#e9d5ff;min-width:200px"></div>
+  <div class="netd">
+    <div class="online" id="netHostBox">
+      <b>Invitar a amigos a tu base</b>
+      <div id="netCodeBig"></div>
+      <button class="btn primary" id="btnHost">Generar código</button>
+    </div>
+    <div class="online" id="netJoinBox">
+      <b>Ir a la base de un amigo</b>
+      <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off">
+      <button class="btn primary" id="btnJoin">Teletransportarme</button>
+    </div>
+    <div class="online" id="netLeaveBox" style="display:none">
+      <b>Estás en la base de un amigo</b>
+      <button class="btn" id="btnLeave">Volver a mi base</button>
+    </div>
   </div>
-  <div class="online" id="netJoinBox">
-    <b style="width:100%">Ir a la base de un amigo</b>
-    <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off">
-    <button class="btn primary" id="btnJoin">Teletransportarme</button>
-  </div>
-  <div class="online" id="netLeaveBox" style="display:none">
-    <b style="width:100%">Estás en la base de un amigo</b>
-    <button class="btn" id="btnLeave">Volver a mi base</button>
-  </div>
-  <div id="netStatus" style="max-width:820px;color:var(--muted)">Genera un código y pásaselo a tus amigos, o escribe el de un amigo para ir a su base.</div>
+  <div id="netStatus">Genera un código y pásaselo a tus amigos, o escribe el de un amigo para ir a su base.</div>
   <button class="btn" id="btnNetClose">Cerrar</button>
 </div>
 
