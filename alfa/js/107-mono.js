@@ -139,7 +139,7 @@ AIB.dmspike = {
 function dmBanana(z, x, y, fade) {
   const g = ctx, age = z.t, k = rkBack(Math.min(1, age / 0.25)), rot = (z.x * 0.013 + z.y * 0.007) % TAU;
   g.save(); g.globalAlpha = 0.18 * fade; g.fillStyle = '#fde047'; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.fill();   // zona resbaladiza
-  g.globalAlpha = 0.45 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 1.5; g.setLineDash([6, 8]); g.lineDashOffset = -age * 20; efCirc(g, x, y, z.r); g.setLineDash([]);
+  g.globalAlpha = 0.45 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 1.5; efAlcance(g, x, y, z.r);
   g.globalAlpha = fade; g.translate(x, y); g.rotate(rot); g.scale(k * 1.3, k * 1.3);
   const ST = [[0.25, 19, 1], [1.75, 15, -1], [3.0, 20, 1], [4.6, 16, -1]];   // cuatro tiras de piel, cada una distinta y doblada
   g.fillStyle = 'rgba(0,0,0,.28)'; for (const [a, L] of ST) { g.beginPath(); g.ellipse(Math.cos(a) * L * 0.5 + 2, Math.sin(a) * L * 0.5 + 3, L * 0.55, 5, a, 0, TAU); g.fill(); }

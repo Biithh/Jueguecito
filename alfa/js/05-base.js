@@ -882,15 +882,15 @@ function drawFusionHints(cx, cy) {   // aviso de que podéis fusionaros
   if (!me || me.dead || me.fusKind || game.lobby || me.fusCd > 0) return; const Q = fusionPartner(me); if (!Q) return; const F = fusionFor(me, Q);
   const x = (me.x + Q.x) / 2 - cx, y = Math.min(me.y, Q.y) - cy - 62, txt = `G los dos: fusión → ${F.name}`; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; const w = ctx.measureText(txt).width + 22;
   ctx.fillStyle = 'rgba(10,14,20,.88)'; rrect(x - w / 2, y - 16, w, 24, 12); ctx.fill(); ctx.strokeStyle = F.col; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.fillText(txt, x, y + 1); ctx.textAlign = 'left';
-  ctx.strokeStyle = F.col; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -game.t * 30; ctx.beginPath(); ctx.moveTo(me.x - cx, me.y - cy); ctx.lineTo(Q.x - cx, Q.y - cy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = F.col; efHilo(ctx, me.x - cx, me.y - cy, Q.x - cx, Q.y - cy, 3);
 }
 function drawHealBeams(cx, cy) {
   drawFusionHints(cx, cy);
   for (const Q of players) {   // auras: canción de Lúcio y reagrupaos de Brigitte
     if (Q.dead) continue;
     if (Q.c.id === 'ritmo') { const R = 280 * (Q.songR || 1) * (Q.amp > 0 ? 1.3 : 1), col = Q.song === 1 ? '250,204,21' : '74,222,128', x = Q.x - cx, y = Q.y - cy;
-      ctx.save(); ctx.strokeStyle = `rgba(${col},.35)`; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.lineDashOffset = -game.t * 40; circle(x, y, R); ctx.stroke(); ctx.setLineDash([]);
-      for (let k = 0; k < 3; k++) { const ph = (game.t * 0.9 + k / 3) % 1; ctx.strokeStyle = `rgba(${col},${0.4 * (1 - ph)})`; ctx.lineWidth = 3; circle(x, y, R * ph); ctx.stroke(); }
+      ctx.save(); ctx.strokeStyle = `rgb(${col})`; ctx.globalAlpha = 0.45; efAlcance(ctx, x, y, R); ctx.globalAlpha = 1;
+      for (let k = 0; k < 3; k++) { const ph = (game.t * 0.9 + k / 3) % 1; efOnda(ctx, x, y, R * ph, ph, `rgb(${col})`, 0.4 * (1 - ph), true); }
       for (const T of players) if (!T.dead && T !== Q && d2(T.x, T.y, Q.x, Q.y) < R * R) { ctx.globalAlpha = 0.9; efNota(ctx, T.x - cx + Math.sin(game.t * 4) * 8, T.y - cy - T.r - 14 - ((game.t * 30) % 14), 7.5, `rgb(${col})`); ctx.globalAlpha = 1; }
       ctx.restore(); }
     // Enten: los peces del Pez dorado y los espejos del Espejo carmesí los dibuja 92-enten.js

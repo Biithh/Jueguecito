@@ -380,7 +380,7 @@ aiReg('mq', {
     else if (k === 'mqtech') {   // anillos tecnológicos que se cierran sobre el súper mono
       const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y, R = o.R * (1 - rkOut(f));
       g.save(); g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 3; i++) { const rr = R * (1 - i * 0.18); if (rr < 4) continue; g.globalAlpha = 0.7 * f; g.strokeStyle = i ? `rgb(${MQ_LAS})` : '#ffffff'; g.lineWidth = 2; g.setLineDash([14, 8]); g.lineDashOffset = game.t * (i % 2 ? 60 : -60); efCirc(g, qx, qy, rr); }
+      for (let i = 0; i < 3; i++) { const rr = R * (1 - i * 0.18); if (rr < 4) continue; g.globalAlpha = 0.7 * f; g.strokeStyle = i ? `rgb(${MQ_LAS})` : '#ffffff'; g.lineWidth = 2; efAlcance(g, qx, qy, rr, -0.5); }
       g.setLineDash([]); g.globalAlpha = f; g.drawImage(rkGlowSpr(MQ_LAS), qx - 30, qy - 30, 60, 60); g.restore();
     }
     else if (k === 'mqanni') {   // aniquilación: disco blanco, anillo hexagonal y rayos

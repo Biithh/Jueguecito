@@ -670,7 +670,7 @@ function drawNewMapFloor(cx, cy) {
   if (curBiome === 'ooo') drawOooDecor(cx, cy, 1);
   if (curBiome === 'sanctum') {   // campos de colores en pétalos alrededor del palacio, como desde el aire
     const S = SANC;
-    const sh = ctx.createRadialGradient(S.x, S.y, S.dome * 0.5, S.x, S.y, S.dome); sh.addColorStop(0, 'rgba(125,211,252,0)'); sh.addColorStop(1, `rgba(125,211,252,${0.1 + (game.ecl || 0) * 0.3})`); ctx.fillStyle = sh; circle(S.x, S.y, S.dome); ctx.fill(); ctx.strokeStyle = `rgba(186,230,253,${0.4 + (game.ecl || 0) * 0.5})`; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = game.t * 20; ctx.stroke(); ctx.setLineDash([]);
+    const sh = ctx.createRadialGradient(S.x, S.y, S.dome * 0.5, S.x, S.y, S.dome); sh.addColorStop(0, 'rgba(125,211,252,0)'); sh.addColorStop(1, `rgba(125,211,252,${0.1 + (game.ecl || 0) * 0.3})`); ctx.fillStyle = sh; circle(S.x, S.y, S.dome); ctx.fill(); ctx.strokeStyle = `rgba(186,230,253,${0.4 + (game.ecl || 0) * 0.5})`; efAlcance(ctx, S.x, S.y, S.dome, 0.25);
   }
   if (curBiome === 'namek' && !ftOn()) {
     ctx.lineWidth = 2.5; const t = game.t; for (const q of NAMEK_ISL) { if (q.x + q.r + 70 < cx || q.x - q.r - 70 > cx + VW || q.y + q.r + 70 < cy || q.y - q.r - 70 > cy + VH) continue; for (let k = 0; k < 3; k++) { const f = (t * 0.22 + k / 3 + (q.seed || 0)) % 1; ctx.strokeStyle = `rgba(225,255,240,${0.55 * Math.sin(f * Math.PI)})`; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i * TAU / 60; const r = q.r + 52 * (1 - f) + 5 * Math.sin(a * 7 + t + (q.seed || 0)); ctx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } ctx.stroke(); } }   // olas que llegan a la orilla

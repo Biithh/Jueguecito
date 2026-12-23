@@ -146,7 +146,7 @@ function drawJosukeAir(cx, cy) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f); g.fillStyle = o.glass ? `rgb(${JS_C})` : o.heal ? 'rgb(187,247,208)' : `rgb(${JS_L})`; jsDiamond(g, x, y, o.s * (1 - f * 0.4), o.rot); g.fillStyle = '#fff'; jsDiamond(g, x, y, o.s * 0.4, o.rot); g.restore();
     } else if (o.k === 'jsfix') {   // Crazy Diamond arregla a un compañero: hilo de luz y corazón
       const P0 = o.o, Q = o.q; if (!P0 || !Q) continue; const px = P0.x - cx, py = P0.y - cy, qx = Q.x - cx, qy = Q.y - cy, al = Math.sin(f * Math.PI);
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.6; g.strokeStyle = `rgb(${JS_L})`; g.lineWidth = 3; g.setLineDash([2, 6]); g.lineDashOffset = -game.t * 60; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); g.setLineDash([]);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.6; g.strokeStyle = `rgb(${JS_L})`; g.lineWidth = 3; efHilo(g, px, py, qx, qy, 4);
       g.globalAlpha = al; g.drawImage(rkGlowSpr(JS_P), qx - 30, qy - 30, 60, 60); g.fillStyle = '#fbcfe8'; jsHeart(g, qx, qy - 30 - f * 12, 6 + al * 3); g.restore();
     } else if (o.k === 'jsdeb') {   // cascote que vuela de vuelta y se pega al mob
       const p = rkOut(f), e = o.e, tx = e && !e.dead ? e.x : o.tx, ty = e && !e.dead ? e.y : o.ty, px = o.x0 + (tx - o.x0) * p - cx, py = o.y0 + (ty - o.y0) * p - cy;

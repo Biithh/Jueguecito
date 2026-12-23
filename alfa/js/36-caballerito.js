@@ -232,8 +232,8 @@ function chCycGround(Q, cx, cy) {
     g.beginPath(); g.arc(px, py, 1.6 + 1.4 * (1 - u), 0, TAU); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgba(${CH_SOUL},.7)`; g.lineWidth = 1.5; g.setLineDash([10, 8]); g.lineDashOffset = -t * 120;   // hasta dónde llega
-  efCirc(g, x, y, R); g.setLineDash([]);
+  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgba(${CH_SOUL},.7)`; g.lineWidth = 1.5;    // hasta dónde llega
+efAlcance(g, x, y, R);
   g.restore();
 }
 function chCycAir(Q, cx, cy) {

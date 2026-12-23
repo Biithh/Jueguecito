@@ -83,7 +83,7 @@ function pxPage(g, x, y, w, h, rot, al, title) {   // hoja del informe: papel cr
 function pxGround(Q, cx, cy) {   // marca de impacto del informe en el suelo mientras cae
   const c = Q.deepRes; if (!c || !c.aim || c.t > c.L) return;
   const g = ctx, q = clamp((c.t - (c.L - 0.5)) / 0.5, 0, 1), R = 200 * (Q.pxLeg ? 1.5 : 1), x = c.rx - cx, y = c.ry - cy;
-  g.globalAlpha = 0.25 + 0.35 * q; g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.lineDashOffset = -game.t * 60; efCirc(g, x, y, R); g.setLineDash([]);
+  g.globalAlpha = 0.25 + 0.35 * q; g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 3; efAlcance(g, x, y, R);
   g.globalAlpha = 0.18 * q; g.fillStyle = '#000'; g.fillRect(x - R * 0.7 * q, y - R * 0.9 * q, R * 1.4 * q, R * 1.8 * q); g.globalAlpha = 1;   // sombra de la hoja que baja
 }
 function pxAir(Q, cx, cy) {
@@ -127,7 +127,7 @@ aiReg('px', {
       const Q = o.o, e = o.e, sx = (Q ? Q.x - o.x : 0) + x, sy = (Q ? Q.y - o.y : 0) + y, tx = (e && !e.dead ? e.x : o.tx) - o.x + x, ty = (e && !e.dead ? e.y : o.ty) - o.y + y, p = Math.min(1, f / 0.4), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const ex = sx + (tx - sx) * p, ey = sy + (ty - sy) * p;
       g.globalAlpha = 0.45 * al; g.strokeStyle = `rgb(${PX_T})`; g.lineWidth = 7; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 1.8; g.setLineDash([6, 4]); g.lineDashOffset = -game.t * 80; g.stroke(); g.setLineDash([]);
+      g.globalAlpha = al; g.strokeStyle = `rgb(${PX_L})`; efHilo(g, sx, sy, ex, ey, 3);
       g.drawImage(rkGlowSpr(PX_L), ex - 10, ey - 10, 20, 20); g.restore();
     } else if (k === 'pxsearch') {   // barra de búsqueda que se escribe sobre Perplexity
       const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y - 48, sc = rkBack(Math.min(1, f * 6)), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1, full = o.s ? '¿Y qué más?' : '¿Dónde están los enemigos?', txt = full.slice(0, Math.ceil(Math.min(1, f * 2.2) * full.length));

@@ -347,7 +347,7 @@ function lkAir(Q, cx, cy) {   // el rayo verde de la Ultramano y el teñido de l
     if (z.ph === 2) continue;   // al lanzarlo ya lo ha soltado
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${LKC.gr})`; g.lineWidth = 9; g.beginPath(); g.moveTo(hx, hy); g.lineTo(x1, y1); g.stroke();
-    g.globalAlpha = 0.9 * k; g.strokeStyle = '#dcfce7'; g.lineWidth = 2; g.setLineDash([6, 5]); g.lineDashOffset = -t * 60; g.stroke(); g.setLineDash([]);
+    g.globalAlpha = 0.9 * k; g.strokeStyle = '#dcfce7'; efHilo(g, hx, hy, x1, y1, 3);
     const L = Math.hypot(x1 - hx, y1 - hy); for (let m = 0; m < 4; m++) { const u = (t * 2 + m / 4) % 1, X = hx + (x1 - hx) * u, Y = hy + (y1 - hy) * u; g.globalAlpha = k; g.drawImage(rkGlowSpr(LKC.gr), X - 5, Y - 5, 10, 10); }
     g.globalAlpha = k; g.drawImage(rkGlowSpr(LKC.gr), hx - 12, hy - 12, 24, 24);
     g.restore();

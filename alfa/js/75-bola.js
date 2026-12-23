@@ -45,7 +45,7 @@ function drawWbMine(z, cx, cy) {
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x0, y0 + 4, 11 * (1 - h / 150), 5 * (1 - h / 150), 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   const x = x0, y = y0 - h;
   if (z.armed && !z._wbA) { z._wbA = 1; hkDust(z.x, z.y, 2, 6, 50, 0.6); rkRing(z.x, z.y, 4, 30, 0.25, 2, WB_STEEL, 0); }
-  if (z.armed) { const bl = Math.sin(z.t * 8) > 0; g.save(); g.globalAlpha = bl ? 0.35 : 0.15; g.strokeStyle = `rgb(${WB_RED})`; g.lineWidth = 1.5; g.setLineDash([4, 5]); g.beginPath(); g.arc(x, y, 30, z.t, z.t + TAU); g.stroke(); g.setLineDash([]); g.restore(); }   // aro de aviso
+  if (z.armed) { const bl = Math.sin(z.t * 8) > 0; g.save(); g.globalAlpha = bl ? 0.35 : 0.15; g.strokeStyle = `rgb(${WB_RED})`; g.lineWidth = 1.5;  efAlcance(g, x, y, 30); g.restore(); }   // aro de aviso
   if (efEnser(g, 'mina', x, y, 34, z.armed ? 0 : z.t * 12, 0)) { if (z.armed && Math.sin(z.t * 8) > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(cdSoft('255,60,50'), x - 13, y - 13, 26, 26); g.restore(); } return; }
   g.save(); g.translate(x, y); g.rotate(z.armed ? 0 : z.t * 12);
   for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; g.strokeStyle = '#1f2937'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); g.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); g.stroke(); hcirc(Math.cos(a) * 14, Math.sin(a) * 14, 2, '#6b7280'); }   // púas
@@ -73,7 +73,7 @@ function drawBolaAir(cx, cy) {
       g.save(); g.strokeStyle = '#334155'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(qx, qy); for (let i = 1; i <= 8; i++) { const q = i / 8; g.lineTo(qx + (hx - qx) * q + Math.sin(q * 12 + o.t * 30) * (1 - p) * 4, qy + (hy - qy) * q); } g.stroke(); g.strokeStyle = '#94a3b8'; g.lineWidth = 1; g.stroke();
       g.translate(hx, hy); g.rotate(a); for (const s of [-1, 1]) { g.strokeStyle = '#1f2937'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(8, s * 8, 14, s * 3); g.stroke(); } hcirc(0, 0, 5, '#64748b', '#0f172a', 1.5); g.restore();
     }
-    else if (o.k === 'wbpull') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${WB_STEEL})`; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(x, y); g.lineTo(o.tx - cx, o.ty - cy); g.stroke(); g.restore(); }
+    else if (o.k === 'wbpull') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${WB_STEEL})`; g.lineWidth = 2; efHilo(g, x, y, o.tx - cx, o.ty - cy, 3); g.restore(); }
   }
   g.globalAlpha = 1;
 }
