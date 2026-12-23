@@ -6,7 +6,15 @@ FT_DATA.laberinto = { wall: [], sol: [], agua: [], luz: [], fuego: [], copa: [],
 let muLuces = null; const muBrillos = [];   // luces de los pasillos del Claro que se adivinan a través de la penumbra (las pinta drawMazeFog)
 function muSuelo(g, cx, cy, hoja, S, elige) {   // baldosas de 208 px que casan entre sí, en la hoja de 5×3
   const im = artGet(hoja); g.fillStyle = FT[curBiome].bg; g.fillRect(0, 0, VW, VH); if (!im) return; const K = im.naturalWidth / 1040;
-  for (let j = Math.floor(cy / S); j * S < cy + VH; j++) for (let i = Math.floor(cx / S); i * S < cx + VW; i++) { const v = elige(srnd(i * 91 + j * 37, 2601), srnd(i * 53 - j * 71, 2602)); g.drawImage(im, (v % 5) * 208 * K, Math.floor(v / 5) * 208 * K, 208 * K, 208 * K, i * S - cx, j * S - cy, S + 0.7, S + 0.7); }
+  for (let j = Math.floor(cy / S); j * S < cy + VH; j++) for (let i = Math.floor(cx / S); i * S < cx + VW; i++) { const v = elige(srnd(i * 91 + j * 37, 2601), srnd(i * 53 - j * 71, 2602)); g.drawImage(im, (v % 5) * 208 * K, Math.floor(v / 5) * 208 * K, 208 * K, 208 * K, i * S - cx, j * S - cy, S + 0.7, S + 0.7); if (hoja === 'claro-losas' && (v === 3 || v === 7 || v === 11)) muCharco(g, (i + 0.5) * S - cx, (j + 0.5) * S - cy, game.t, i * 7 + j * 13); }
+}
+function muCharco(g, x, y, t, n) {   // charco del laberinto: el cielo que asoma entre los muros se refleja y resbala, y del borde cae una gota que lo riza
+  const low = OPT.fx === 'bajo'; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * (0.16 + i * 0.05) + i * 2.1 + n, X = x + Math.cos(a) * 16, Y = y + Math.sin(a * 0.8) * 13, r = 24 - i * 4; g.globalAlpha = 0.34; g.drawImage(cdSoft('150,190,205'), X - r, Y - r * 0.55, r * 2, r * 1.1); }
+  g.globalCompositeOperation = 'source-over'; if (low) { g.restore(); return; }
+  const T = 2.4 + srnd(n, 2611) * 1.6, c = t / T + srnd(n, 2612), k = Math.floor(c), u = (c - k) * T, a = srnd(k + n * 31, 2613) * TAU, d = srnd(k + n * 31, 2614) * 18, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d;
+  if (u < 0.35) { const f = u / 0.35; g.globalAlpha = 0.35 * f; g.drawImage(cdSoft('6,14,16'), X - 5, Y - 4, 10, 8); g.globalAlpha = 0.9; g.fillStyle = '#e4f4f6'; g.beginPath(); g.ellipse(X - (1 - f) * 10, Y - (1 - f * f) * 30, 1.3 + (1 - f) * 1.2, 2.4 + (1 - f) * 1.6, 0, 0, TAU); g.fill(); }
+  else for (let i = 0; i < 3; i++) { const f = (u - 0.35 - i * 0.2) / 1.5; if (f <= 0 || f >= 1) continue; const r = 2 + f * (38 - d) * (1 - i * 0.18), w = 2.4 * (1 - f) + 0.5; g.globalAlpha = 0.5 * (1 - f) * (1 - f); g.lineWidth = w; g.strokeStyle = '#0d1a1c'; g.beginPath(); g.arc(X + w * 0.5, Y + w * 0.6, r, 0, TAU); g.stroke(); g.globalAlpha = 0.85 * (1 - f); g.strokeStyle = '#d6ecf0'; g.beginPath(); g.arc(X, Y, r, Math.PI * 0.85, Math.PI * 1.75); g.stroke(); g.globalAlpha *= 0.4; g.beginPath(); g.arc(X, Y, r, 0, Math.PI * 0.55); g.stroke(); }
+  g.restore();
 }
 function muSombras(g, L, dx, dy, col) {   // una sola mancha con la sombra de todos los muros a la vez: así no se oscurece donde se cruzan
   g.beginPath(); for (const w of L) { const x = w.x, y = w.y, X = x + w.w, Y = y + w.h; g.moveTo(x, y); g.lineTo(X, y); g.lineTo(X + dx, y + dy); g.lineTo(X + dx, Y + dy); g.lineTo(x + dx, Y + dy); g.lineTo(x, Y); g.closePath(); } g.fillStyle = col; g.fill('nonzero');

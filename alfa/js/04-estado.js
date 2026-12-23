@@ -499,7 +499,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
   const Q = me; if (!Q) return;
   const own = Q.perks.map(p => ({ kind: 'perk', p })), gen = UPGRADES.map(u => ({ kind: 'gen', u }));
   const items = own.concat(gen);
-  $('perkSub').textContent = `${Q.c.name}: haz clic para ponerte una mejora (cada una hasta su máximo) y pruébala con los muñecos`;
+  $('perkSub').textContent = `${Q.c.name}: ${matchMedia('(hover: none)').matches ? 'toca' : 'haz clic'} para ponerte una mejora (cada una hasta su máximo) y pruébala con los muñecos`;
   $('perkList').innerHTML = items.map((it, i) => {
     if (it.kind === 'perk') {
       const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? 'Legendaria' : p.tier === 4 ? 'Evolución' : 'De ' + Q.c.name;
