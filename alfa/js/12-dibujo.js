@@ -934,16 +934,18 @@ function drawMapSky(cx, cy) {
 function mapExtras() {
   spawnStones();
   if (curBiome !== 'cubos') return;
+  const SU_ = typeof FT_DATA === 'undefined' ? null : FT_DATA.cubos && FT_DATA.cubos.suelo, casi = (i, j) => SU_ ? (SU_[i] || '')[j] || '.' : 'h';   // qué hay bajo cada casilla de la foto: nada de bloques sobre tejados, agua, lava ni caminos
+  const cabe = (i, j) => casi(i, j) !== '.' && !(mapWalls.length && wallHit(i * 40 + 20, j * 40 + 20, 26));
   asP(me || P, () => {
     for (let c = 0; c < 26; c++) {
-      const cx2 = Math.floor(rand(200, WORLD.w - 200) / 40), cy2 = Math.floor(rand(200, WORLD.h - 200) / 40);
+      let cx2, cy2, k = 0; do { cx2 = Math.floor(rand(200, WORLD.w - 200) / 40); cy2 = Math.floor(rand(200, WORLD.h - 200) / 40); } while (!cabe(cx2, cy2) && ++k < 30);
       if (Math.hypot(cx2 * 40 - WORLD.w / 2, cy2 * 40 - WORLD.h / 2) < 300) continue;
-      const n = 4 + Math.floor(Math.random() * 9), mat = Math.random() < 0.6 ? 0 : 1;
+      const n = 4 + Math.floor(Math.random() * 9), mat = Math.random() < 0.6 ? 0 : 1, pinta = q => q === 'a' ? 2 : q === 'h' ? mat : 1;   // en la arena, arenisca; en la roca y el otoño, piedra
       let x = cx2, y = cy2;
       for (let i = 0; i < n; i++) {
         const gx = x * 40 + 20, gy = y * 40 + 20;
-        if (!zones.some(z => z.type === 'block' && z.x === gx && z.y === gy) && !solids.some(o => d2(o.x, o.y, gx, gy) < (o.solid + 24) ** 2))
-          zones.push({ type: 'block', x: gx, y: gy, r: 20, t: 0, life: 1e9, hp: mat ? 220 : 120, maxHp: mat ? 220 : 120, mat, seed: Math.random() * 6, block: true, world: true });
+        if (cabe(x, y) && !zones.some(z => z.type === 'block' && z.x === gx && z.y === gy) && !solids.some(o => d2(o.x, o.y, gx, gy) < (o.solid + 24) ** 2))
+          zones.push({ type: 'block', x: gx, y: gy, r: 20, t: 0, life: 1e9, hp: mat ? 220 : 120, maxHp: mat ? 220 : 120, mat: pinta(casi(x, y)), seed: Math.random() * 6, block: true, world: true });
         if (Math.random() < 0.5) x += Math.random() < 0.5 ? 1 : -1; else y += Math.random() < 0.5 ? 1 : -1;
       }
     }

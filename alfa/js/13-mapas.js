@@ -1752,7 +1752,7 @@ function drawZone(z, cx, cy) {
     const cols = [['#8b5a2b', '#6b4423', '#4ade80'], ['#9ca3af', '#6b7280'], ['#e5e7eb', '#9ca3af'], ['#1e1b4b', '#4c1d95'], ['#3f3f46', '#18181b']][z.mat] || ['#9ca3af', '#6b7280'];
     const h = 20, pop = Math.min(1, z.t * 8);
     ctx.translate(x, y); ctx.scale(pop, pop);
-    if (efEnser(ctx, 16 + clamp(z.mat || 0, 0, 4), 0, 0, 45, 0, 0.6)) { mnCracks(z); ctx.restore(); return; }
+    if (efEnser(ctx, 16 + clamp(z.mat || 0, 0, 4), 0, 0, 45, 0, 0.6)) { if (z.world && z.mat === 2) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#e6c583'; ctx.fillRect(-20, -20, 40, 40); ctx.restore(); } mnCracks(z); ctx.restore(); return; }
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-h + 4, -h + 5, h * 2, h * 2);
     // vista desde arriba: la cara de arriba (hierba en la tierra) y una franja de la cara de delante para que tenga volumen
     const top = z.mat === 0 ? ['#4f9a2f', '#3f7f24', '#62b33c'] : [cols[0], cols[1], shade(cols[0], 0.15)];
