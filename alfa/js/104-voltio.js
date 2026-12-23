@@ -123,7 +123,7 @@ function vlPlasma(b, x, y, a) {   // cañonazo cargado: bola de plasma con colas
   ctx.restore();
 }
 function vlShotDraw(b, x, y, a) {
-  if (b.big || b.r >= 14) vlPlasma(b, x, y, a); else vlLemon(x, y, a, b.r, b.color || '#fde047');
+  if (b.big || b.r >= 14) { const full = (b.big || (b.r >= 14 ? 1 : 0.6)) >= 1; if (!efProy(ctx, b, x, y, a, b.r * 1.12, full ? '#ffd42e' : '#a6e832', 1.35)) vlPlasma(b, x, y, a); } else vlLemon(x, y, a, b.r, b.color || '#fde047');
 }
 let vlSndT = 0;
 function vlShotHit(b, e) {
@@ -303,11 +303,10 @@ function drawVlGround(cx, cy) {
     if (o.k !== 'vlscorch' && o.k !== 'vlring') continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'vlscorch') {   // quemadura del plasma
-      g.globalAlpha = 0.5 * (1 - f) * Math.min(1, o.t * 10); g.fillStyle = '#0b0f14'; g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.fill();
+      { const q = artGet('fx-quemado'), s = o.r * 1.5; if (q) { if (o._a === undefined) o._a = srnd(Math.round(o.x + o.y * 3), 61) * TAU; g.save(); g.translate(x, y); g.rotate(o._a); g.globalAlpha = 0.6 * Math.min(1, (1 - f) * 1.6) * Math.min(1, o.t * 10); g.drawImage(q, -s, -s, s * 2, s * 2); g.restore(); } }
       if (f < 0.35) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f / 0.35); g.drawImage(rkGlowSpr(VL_O), x - o.r, y - o.r, o.r * 2, o.r * 2); g.globalCompositeOperation = 'source-over'; }
     } else {   // onda en el suelo al soltar un cañonazo
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); g.strokeStyle = `rgb(${VL_Y})`; g.lineWidth = 3 * (1 - f) + 1;
-      g.beginPath(); g.ellipse(x, y, o.r * (0.4 + f * 1.6), o.r * (0.4 + f * 1.6), 0, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';
+      efOnda(g, x, y, o.r * (0.4 + f * 1.8), f, '#ffd42e', 0.9 * (1 - f), OPT.fx === 'bajo');
     }
     g.globalAlpha = 1;
   }
@@ -436,7 +435,7 @@ function drawVlAir(cx, cy) {
       const pul = Math.floor(o.t * 16 + o.ph) % 2, s = o.s * (pul ? 1 : 0.8), al = f > 0.75 ? (1 - f) / 0.25 : 1;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.45; g.drawImage(rkGlowSpr(VL_C), x - s * 2, y - s * 2, s * 4, s * 4);
       g.globalAlpha = al; g.globalCompositeOperation = 'source-over';
-      g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x - s * 0.15, y - s * 0.15, s * 0.55, 0, TAU); g.fill();
+      if (!efBola(g, x, y, s * 1.25, '#38bdf8', al, o.ph, o.ph)) { g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); }
       g.restore();
     } else if (k === 'vlchg') {   // motas que entran en el cañón
       const p = rkOut(f), px = x + (o.tx - o.x) * p, py = y + (o.ty - o.y) * p;

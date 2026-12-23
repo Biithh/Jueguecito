@@ -40,7 +40,7 @@ function vsBeamFx(Q, b, cx, cy, w, fade) {
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 6; i++) {   // ondas de choque que avanzan por el rayo (anillos aplastados)
     const p = (t * 1.8 + i / 6) % 1, d = p * Math.min(L, 1100), x = ox + ux * d - cx, y = oy + uy * d - cy;
-    g.save(); g.translate(x, y); g.rotate(b.ang); g.globalAlpha = fade * (1 - p) * 0.7; g.strokeStyle = `rgb(${VS_PINK})`; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, w * 0.1, w * (0.55 + p * 0.25), 0, 0, TAU); g.stroke(); g.restore();
+    g.save(); g.translate(x, y); g.rotate(b.ang); g.scale(0.26, 1); efOnda(g, 0, 0, w * (0.62 + p * 0.3), 0.25 + p * 0.5, '#ff6a7e', fade * (1 - p), true); g.restore();
   }
   const ir = w * 2.5 + Math.sin(t * 40) * 6; g.globalAlpha = fade; g.drawImage(rkGlowSpr(VS_RED), ox + ux * L - cx - ir, oy + uy * L - cy - ir, ir * 2, ir * 2);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
