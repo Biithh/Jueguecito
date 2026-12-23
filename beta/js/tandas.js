@@ -52,10 +52,10 @@ const TA = (() => {
   const disco = (x, y, r, c, b, w) => { const g = ctx; g.beginPath(); g.arc(x, y, max(.01, r), 0, T); if (c) { g.fillStyle = c; g.fill(); } if (b) { g.strokeStyle = b; g.lineWidth = w || 1.4; g.stroke(); } };
   const elip = (x, y, a, b, c, o, w, r) => { const g = ctx; g.beginPath(); g.ellipse(x, y, max(.01, a), max(.01, b), r || 0, 0, T); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.strokeStyle = o; g.lineWidth = w || 1.4; g.stroke(); } };
   const caja = (x, y, w, h, r, c, o, l) => { const g = ctx; g.beginPath(); g.roundRect(x, y, w, h, r); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.strokeStyle = o; g.lineWidth = l || 1.6; g.stroke(); } };
-  return { N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
   // sonidos comunes de las tandas
   for (const [k, fn] of Object.entries({
     jump: a => { tone(a, 'square', 260, 620, .13, .035, 0, 2200); noiseBurst(a, .08, .05, 'bandpass', 1200); }, powerup: a => { [523, 659, 784, 1047].forEach((f, i) => tone(a, 'triangle', f, f, .1, .05, i * .06)); },
     warp: a => { tone(a, 'sine', 900, 180, .22, .06); noiseBurst(a, .2, .07, 'bandpass', 700); }, trap: a => { noiseBurst(a, .09, .16, 'lowpass', 900); tone(a, 'square', 240, 110, .09, .05, 0, 1300); }
   })) if (!SFX_EXTRA[k]) SFX_EXTRA[k] = fn;
+  return { N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
 })();
