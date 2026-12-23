@@ -3,10 +3,10 @@
 // Cada personaje se dibuja en su propio sistema: +x es hacia donde mira. Primero lo de la espalda, luego hombros y
 // manos con el arma, después la cabeza con volumen y encima pelo, sombrero o casco y la cara.
 const SKIN = { claro: '#fcd9b6', medio: '#e8b88a', moreno: '#a8693f', oscuro: '#6b4226' };
-function hcirc(x, y, r, fill, line, lw) { if (fill && Estilo.es(fill)) { Estilo.llenaOval(ctx, x, y, Math.max(0.1, r), Math.max(0.1, r), 0, fill); fill = null; } ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
-function hell(x, y, rx, ry, rot, fill, line, lw) { if (fill && Estilo.es(fill)) { Estilo.llenaOval(ctx, x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, fill); fill = null; } ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
+function hcirc(x, y, r, fill, line, lw) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
+function hell(x, y, rx, ry, rot, fill, line, lw) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
 function hpoly(pts, fill, line, lw) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
-function hrect(x, y, w, h, fill, line, lw, rad) { if (fill && Estilo.es(fill)) { const q = Math.min(w, h) * .2; ctx.beginPath(); if (rad && ctx.roundRect) ctx.roundRect(x, y, w, h, rad); else ctx.rect(x, y, w, h); ctx.fillStyle = fill.sombra; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = fill.base; ctx.fillRect(x - 1, y - 1, w + 1 - q, h + 1 - q * .8); ctx.restore(); fill = null; } ctx.beginPath(); if (rad && ctx.roundRect) ctx.roundRect(x, y, w, h, rad); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
+function hrect(x, y, w, h, fill, line, lw, rad) { ctx.beginPath(); if (rad && ctx.roundRect) ctx.roundRect(x, y, w, h, rad); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
 // pelo o gorro que tapa la parte de atrás de la cabeza (deja la cara delante)
 function hair(r, col, open, line) { ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.98, open, TAU - open); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = 1.2; ctx.stroke(); } }
 // pelo de pinchos hacia atrás
@@ -2355,9 +2355,9 @@ function render() {
     (me.breath||me.overflow>0||me.auraInf>0||me.trueForm>0||game.flash>0||Pulsos.visible(me));
   if(libre){
     ctx.save();ctx.beginPath();ctx.rect(-120,-120,VW+240,VH+240);
-    const kz=me.c.id==='kaiju',kt=kz?.47:Estilo.testa(me.c.skin||me.c.id),d=me.r*(kz?.64:.16+(1-kt)*.94),kr=me.r*(kz?.47:1.04*kt);   // el hueco sigue a la cabeza y mide lo que ella
-    ctx.moveTo(me.x-cx+Math.cos(me.angle)*d+kr,me.y-cy+Math.sin(me.angle)*d);
-    ctx.arc(me.x-cx+Math.cos(me.angle)*d,me.y-cy+Math.sin(me.angle)*d,kr,0,TAU);
+    const d=me.c.id==='kaiju'?me.r*.53:me.r*.16;
+    ctx.moveTo(me.x-cx+Math.cos(me.angle)*d+me.r,me.y-cy+Math.sin(me.angle)*d);
+    ctx.arc(me.x-cx+Math.cos(me.angle)*d,me.y-cy+Math.sin(me.angle)*d,me.r*(me.c.id==='kaiju'?.73:1.04),0,TAU);
     ctx.clip('evenodd')
   }
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti

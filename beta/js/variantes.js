@@ -7,6 +7,7 @@
 // Los gestos salen de P.anim (vab, vce, vul, vca, vgo) y de Q.vaT / Q.vaD (último golpe y lo que dura). Todo viaja al invitado.
 // Los kits están en variantes-1.js … variantes-3.js; las técnicas son zonas V y estados J de Nuevas.
 Nuevas.antiguas = new Set(Object.keys(Nuevas.V));   // zonas anteriores: 11-bucle.js les sigue descontando el reloj
+Giro.viste();   // la cara al frente y el pecho recogido (giro.js)
 const Variantes = (() => {
   const { V, zona, vivos, da, luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar } = Nuevas, { sin, cos, PI, min, max, hypot, atan2, floor } = Math, PERS = {};
   Object.assign(KIND, { vab: [.5, .16], vce: [.6, .2], vul: [1, .34], vca: [.6, .3], vgo: [.34, .1] });
@@ -86,6 +87,6 @@ const Variantes = (() => {
   const estalla = (R, f, s, t, cols) => { const g = ctx, u = sal(f * 1.7), k = 1 - sua((f - .35) / .65), n = pocos() ? 13 : 24, a0 = g.globalAlpha; g.globalAlpha = a0 * k; luz(0, 0, R * 1.2, cols[4], .85 * k); for (const [m, c, o] of [[1.18, cols[0], cols[5]], [.8, cols[1]], [.4, cols[2]]]) for (let i = 0; i < n; i++) { const a = T * (i + .9 * sd(s + i)) / n, q = sd(s + i * 3), l = R * u * (.62 + .5 * q * q + .12 * q), b = a + (sd(s + i * 7) - .5) * .5 + .1 * sin(t * 7 + i); cinta([cos(a) * l * .42, sin(a) * l * .42, cos(a) * l * .74, sin(a) * l * .74, cos(b) * l, sin(b) * l], v => R * (.07 + .09 * sd(s + i * 11)) * m * k * (1 - v) * (.5 + 1.3 * sin(PI * min(1, v + .15))) + .4, c, o, 1.6); } frente(R * u * .62, R * .13 * k + 2, 34, s, .7, cols[1], cols[5], 1.8); frente(R * u * .57, R * .06 * k + 1, 34, s + 3, .6, cols[2]); if (f < .3) mancha(0, 0, R * .3 * (1 - f / .3), s, t, .7, [cols[1], cols[2], cols[3]]); g.globalAlpha = a0; };
   const quieto = () => true;   // J.mueve de quien no puede andar
   // punto del mundo de un sitio de la ficha: lx a su izquierda (+X del dibujo), ly hacia delante
-  const punto = (lx, ly, Q) => { Q = Q || P; const k = VIS_SCALE * Estilo.esc(Q.c), c = cos(Q.angle) * k, s = sin(Q.angle) * k; lx *= Estilo.ancho(Q.c.id); return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
+  const punto = (lx, ly, Q) => { Q = Q || P; const k = VIS_SCALE * Estilo.esc(Q.c), c = cos(Q.angle) * k, s = sin(Q.angle) * k; return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
   return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto, aura, estalla, mano, puñetazo };
 })();

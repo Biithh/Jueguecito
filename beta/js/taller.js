@@ -5,7 +5,7 @@ const Taller=(()=>{
  const ids='guerrero vegeta infinito boxeador shinobi elastico broly aventurero caballerito espina centella caos madeline huesos tinta cazadora recluta escopetera mago rockera escarcha sombra aracnido armadura'.split(' ');
  const paths=new Map();
  let original=false,alpha4=false;
- const k='#110e1b',w='#fffdf3',gold='#ffd145';
+ const k='#100f21',w='#fffdf3',gold='#ffd145';
  function head({c,o,t,r}){
  if(original&&!alpha4||!ids.includes(c.id)||FIEL_TODO.has(c.id)||c.skin&&SKD[c.skin]?.c?.hero||o.hallu)return false;
  let view=Mirada.get(c,o);const id=c.id,g=ctx;
@@ -13,13 +13,13 @@ const Taller=(()=>{
  const pen=(color,line,size)=>{g.fillStyle=color||k;g.strokeStyle=line||k;g.lineWidth=size||1.1};
  function path(d,col,edge=k,l=1.1){
   if(!paths.has(d))paths.set(d,new Path2D(d));
-  const obj=view?view.path(d):paths.get(d);if(col)Estilo.llena(g,obj,col,d);pen(null,edge,l);if(edge)g.stroke(obj)
+  const obj=view?view.path(d):paths.get(d);pen(col,edge,l);if(col)g.fill(obj);if(edge)g.stroke(obj)
  }
- function oval(x,y,rx,ry,col,edge=k,l=1.1,angle=0){const q={ellipse(...a){this.a=a}},shape=view?view.oval(q,x,y,rx,ry,angle):null,[X,Y,U,V,A]=q.a||[x,y,rx,ry,angle];if(col){if(shape)Estilo.llena(g,shape,col);else Estilo.llenaOval(g,X,Y,U,V,A,col)}if(edge){pen(null,edge,l);if(shape)g.stroke(shape);else{g.beginPath();g.ellipse(X,Y,U,V,A,0,TAU);g.stroke()}}}
- const grad=(a,b)=>Estilo.tinta(a,b);
+ function oval(x,y,rx,ry,col,edge=k,l=1.1,angle=0){pen(col,edge,l);g.beginPath();const shape=view?view.oval(g,x,y,rx,ry,angle):g.ellipse(x,y,rx,ry,angle,0,TAU);if(col)shape?g.fill(shape):g.fill();if(edge)shape?g.stroke(shape):g.stroke()}
+ const grad=(a,b)=>{const q=g.createLinearGradient(-7,-12,6,15);q.addColorStop(0,a);q.addColorStop(1,b);return q};
  const line=(d,col,l)=>path(d,null,col,l);
  function mirror(f){for(const sign of [1,-1]){g.save();g.scale(sign,1);f(sign);g.restore()}}
- const face=(a,b)=>Estilo.testa(id)===1?oval(0,0,16,16,grad(a,b),k,1.65):Estilo.cara(g,grad(a,b),id);
+ const face=(a,b)=>oval(0,0,16,16,grad(a,b),k,1.65);
  const gleam=(col='#ffffff66')=>line('M-13 -6 Q-9 -14 -2 -14',col,1.25);
  const hair=(shape,a,b,light)=>{path(shape,grad(a,b),k,1.4);line('M-10 -7 L-14 -14 L-6 -10 M-5 -12 L-3 -17 L0 -10',light,.8)};
  function eyes(col,ink=k){

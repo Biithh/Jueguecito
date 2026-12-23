@@ -1,7 +1,7 @@
 'use strict';
 // Excepciones que conservan el cuerpo y el arma originales.
 const FIEL_TODO = new Set();
-const FIEL_CUERPO = new Set(['caballerito']);
+const FIEL_CUERPO = new Set('espartano paragon proyector caballerito'.split(' '));
 // Colores de los destellos al lanzar habilidades: los del propio personaje (principal, acento).
 const PULSO_PAL = {
   caballerito: ['#f1f5f9', '#0b0d12'], espina: ['#ef4444', '#f5f5f4'], huesos: ['#60a5fa', '#f8fafc'], infinito: ['#60a5fa', '#c084fc'],
