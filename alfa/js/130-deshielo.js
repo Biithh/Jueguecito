@@ -191,7 +191,7 @@ function dhFotoTick() {
   if (DH_FOTO && DH_FOTO.w === DHX.bw) return; DH_FOTO = null;
   const h = artGet('hielo-' + DHX.bw), s = artGet('suelo-' + DHX.bw), ca = artGet('castillo-' + DHX.bw); if (!h || !s || !ca) return;
   const g = DH_MEADOW.getContext('2d'); g.drawImage(s, 0, 0, DHW, DHH); for (const c of DH_C) if (!c.alive && !c.castle) dhWetStain(g, c);
-  DH_FOTO = { w: DHX.bw, hielo: g.createPattern(h, 'no-repeat'), k: (h.naturalWidth || h.width) / DHW }; DH_CASTLE_SPR = ca; for (const T of DH_TILES) T.dirty = true;
+  DH_FOTO = { w: DHX.bw, hielo: g.createPattern(h, 'no-repeat'), k: (h.naturalWidth || h.width) / DHW }; DH_CASTLE_SPR = ca; for (const T of DH_TILES) T.dirty = true; if (DH_C.length) dhMiniAll();
 }
 function dhPatron(ox, oy, rot) { const P2 = DH_FOTO.hielo; P2.setTransform(new DOMMatrix().translate(ox || 0, oy || 0).rotate((rot || 0) * 57.2958).scale(1 / DH_FOTO.k)); return P2; }
 function dhCv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -962,10 +962,14 @@ function dhWorld(cx, cy) {
   const B = DHX.boss; if (B && B.hp > 0) { c.save(); c.globalAlpha = 0.35; c.fillStyle = '#0b1e33'; c.beginPath(); c.ellipse(B.x - cx, B.y - cy + 8, 42, 16, 0, 0, TAU); c.fill(); c.restore(); }
   for (const h of DHX.hs) dhHelperDraw(h, cx, cy, t);
   // pedazos de hielo: sombra en el suelo y el pedazo a su altura
-  for (const s of DHX.shards) { const x = s.x - cx, y = s.y - cy; if (x < -30 || y < -40 || x > VW + 30 || y > VH + 30) continue; const fa = Math.min(1, s.l / 0.35);
-    c.save(); c.translate(x, y); c.rotate(s.rot); c.globalAlpha = 0.3 * fa; c.fillStyle = '#0b1e33'; c.beginPath(); s.pts.forEach(([px, py], k) => k ? c.lineTo(px * 0.9 + 2, py * 0.9 + 2) : c.moveTo(px * 0.9 + 2, py * 0.9 + 2)); c.closePath(); c.fill(); c.restore();
-    c.save(); c.translate(x, y - s.z); c.rotate(s.rot); c.globalAlpha = fa; c.fillStyle = DH_FOTO && s.ox ? dhPatron(-s.ox, -s.oy) : s.col; c.beginPath(); s.pts.forEach(([px, py], k) => k ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); c.fill();
-    if (s.hl !== null) { c.strokeStyle = s.hl ? 'rgba(255,255,255,.85)' : 'rgba(20,60,110,.65)'; c.lineWidth = 1; c.stroke(); }
+  const lado = (q, k, d) => { c.beginPath(); q.forEach(([px, py], i) => i ? c.lineTo(px * k + d, py * k + d) : c.moveTo(px * k + d, py * k + d)); c.closePath(); };
+  for (const s of DHX.shards) { const x = s.x - cx, y = s.y - cy; if (x < -30 || y < -40 || x > VW + 30 || y > VH + 30) continue; const fa = Math.min(1, s.l / 0.35), fl = s.z > 1 ? Math.cos(s.rot * 1.7 + (s.ox || s.vr)) : 1, k = 0.4 + 0.6 * Math.abs(fl), gr = s.ox ? 5 : 2.4;
+    if (s.ox && !s.j) { s.j = 1; const [o, a, b] = s.pts, R = clamp(Math.sqrt(Math.abs((a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]))) * 0.62, 5, 17), n = 5 + (srnd(s.ox | 0, 70) * 3 | 0), q0 = Math.atan2(b[1] - a[1], b[0] - a[0]); s.pts = Array.from({ length: n }, (_, i) => { const q = q0 + (i + 0.7 * srnd(i + (s.ox | 0), 71)) / n * TAU, m = R * (0.72 + 0.42 * srnd(i + (s.oy | 0), 72)); return [Math.cos(q) * m * 1.15, Math.sin(q) * m * 0.88]; }); }   // cascote de varias caras, no un triángulo
+    c.save(); c.translate(x + 2, y + 2); c.scale(1, k); c.rotate(s.rot); c.globalAlpha = 0.34 * fa; c.fillStyle = '#0b1420'; lado(s.pts, 0.94, 0); c.fill(); c.restore();
+    // canto oscuro, cara y filo de luz: el pedazo tiene grosor y voltea en el aire
+    c.save(); c.translate(x, y - s.z); c.globalAlpha = fa; c.save(); c.translate(0, gr); c.scale(1, k); c.rotate(s.rot); c.fillStyle = s.cd || (s.cd = shade(DHV.ice.chips[1], -0.36)); lado(s.pts, 1, 0); c.fill(); c.translate(0, 0); c.restore();
+    c.scale(1, k); c.rotate(s.rot); c.fillStyle = DH_FOTO && s.ox ? dhPatron(-s.ox, -s.oy) : s.col; lado(s.pts, 1, 0); c.fill(); c.fillStyle = fl < 0 ? (s.cb || (s.cb = `rgba(${efRGB(DHV.ice.chips[1])},.55)`)) : `rgba(255,255,255,${(0.32 * Math.max(0, Math.sin(s.rot * 1.7 + (s.ox || 0) + 0.6))).toFixed(2)})`; c.fill();
+    if (s.hl !== null) { c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.1; c.stroke(); }
     c.restore(); }
 }
 function dhBossDraw(x, y, a, t, k) {   // el jefe del reino (ORGALORG tiene su propio dibujo)
@@ -1048,8 +1052,21 @@ function dhAir(cx, cy) {
 
 // ---------------------------------------------------------------- marcador (HUD)
 let DH_MINI = null;
-function dhMiniCell(c) { if (!DH_MINI) return; const g = DH_MINI.getContext('2d'), i = c.id % DH_GW, j = (c.id / DH_GW) | 0; const M = DHV.ice.mini; g.fillStyle = c.castle ? DHV.cas.mid : c.alive ? (c.sp === 1 ? `rgb(${DHV.ice.bomb})` : c.sp === 2 ? '#fbbf24' : dhCol(dhMix(M[0], M[1], c.rank))) : DHV.floor.mini; g.fillRect(i * 2, j * 2, 2, 2); }
-function dhMiniAll() { DH_MINI = DH_MINI || dhCv(DH_GW * 2, DH_GH * 2); for (const c of DH_C) dhMiniCell(c); }
+const DH_MS = 0.2;   // tamaño del plano respecto al mundo cuando hay fotografía
+function dhMiniPoly(g, c, z = 1) { const q = c.poly; g.moveTo(q[0][0] * DH_MS * z, q[0][1] * DH_MS * z); for (let k = 1; k < q.length; k++) g.lineTo(q[k][0] * DH_MS * z, q[k][1] * DH_MS * z); g.closePath(); }
+function dhMiniCell(c) {
+  if (!DH_MINI) return; const g = DH_MINI.getContext('2d'), M = DHV.ice.mini;
+  if (DH_MINI.foto) { if (c.alive || c.castle) return; g.save(); g.beginPath(); dhMiniPoly(g, c); g.fillStyle = DH_MINI.foto; g.fill(); g.strokeStyle = DH_MINI.foto; g.lineWidth = 1; g.stroke(); g.restore(); return; }
+  const i = c.id % DH_GW, j = (c.id / DH_GW) | 0; g.fillStyle = c.castle ? DHV.cas.mid : c.alive ? (c.sp === 1 ? `rgb(${DHV.ice.bomb})` : c.sp === 2 ? '#fbbf24' : dhCol(dhMix(M[0], M[1], c.rank))) : DHV.floor.mini; g.fillRect(i * 2, j * 2, 2, 2);
+}
+function dhMiniAll() {   // plano del reino: el suelo en pequeño y, encima, el hielo que queda con su sombra
+  const h = DH_FOTO && artGet('hielo-' + DHX.bw), s = DH_FOTO && artGet('suelo-' + DHX.bw);
+  if (!h || !s) { DH_MINI = DH_MINI || dhCv(DH_GW * 2, DH_GH * 2); for (const c of DH_C) dhMiniCell(c); return; }
+  const W = Math.round(DHW * DH_MS), H = Math.round(DHH * DH_MS), su = dhCv(W, H), q = su.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(s, 0, 0, W, H); q.fillStyle = 'rgba(255,255,255,.1)'; q.fillRect(0, 0, W, H);
+  DH_MINI = dhCv(W, H); const g = DH_MINI.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(su, 0, 0); g.save(); g.beginPath(); for (const c of DH_C) if (c.alive && !c.castle) dhMiniPoly(g, c); g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillStyle = `rgb(${DHV.ice.mini[0]})`; g.fill(); g.restore(); g.clip(); g.drawImage(h, 0, 0, W, H); { const M = DHV.ice.mini, G = g.createRadialGradient(DH_START.x * DH_MS, DH_START.y * DH_MS, 20, DH_START.x * DH_MS, DH_START.y * DH_MS, W * 0.8); G.addColorStop(0, `rgba(${M[0]},.55)`); G.addColorStop(1, `rgba(${M[1]},.62)`); g.fillStyle = G; g.fillRect(0, 0, W, H); } g.restore();
+  for (const c of DH_C) if (c.alive && c.sp) { const x = c.x * DH_MS, y = c.y * DH_MS; g.fillStyle = 'rgba(8,12,22,.65)'; g.beginPath(); g.arc(x, y, 3.6, 0, TAU); g.fill(); g.fillStyle = c.sp === 1 ? `rgb(${DHV.ice.bomb})` : '#ffc93a'; g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); }
+  g.drawImage(DH_CASTLE_SPR, (DH_CASTLE.x - 170) * DH_MS, (DH_CASTLE.y - 120) * DH_MS, 340 * DH_MS, 240 * DH_MS); DH_MINI.foto = g.createPattern(su, 'no-repeat');
+}
 function dhDropIcon(c, x, y, s) {
   c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.moveTo(0, -10); c.bezierCurveTo(6, -2, 8, 3, 0, 8); c.bezierCurveTo(-8, 3, -6, -2, 0, -10); c.closePath();
   const D = DHV.ice.drop, g = c.createLinearGradient(-6, -8, 6, 8); g.addColorStop(0, D[0]); g.addColorStop(1, D[1]); c.fillStyle = g; c.fill(); c.strokeStyle = D[2]; c.lineWidth = 1.5; c.stroke();
@@ -1086,10 +1103,10 @@ function dhHud() {   // centro y derecha
   DHX.toasts.forEach((T, i) => { const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, yy = y + 112 + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34;
     panel(cxm - tw / 2, yy - 16, tw, 44); c.fillStyle = T.c; c.fillRect(cxm - tw / 2, yy - 16, 4, 44); if (T.ic) dhIcon(c, T.ic, cxm - tw / 2, yy + 6, 46); c.textAlign = 'center'; c.font = 'bold 16px Segoe UI, sans-serif'; c.fillText(T.t, cxm, yy + 3); c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.fillText(T.sub || '', cxm, yy + 21); c.globalAlpha = 1; });
   // minimapa
-  if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.imageSmoothingEnabled = false; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; const sx = mw / DHW, sy = mh / DHH;
-    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.strokeRect(mx + cam.x * sx, my + cam.y * sy, VW * sx, VH * sy);
-    for (const h of DHX.hs) { c.fillStyle = '#4ade80'; c.fillRect(mx + h.x * sx - 1.5, my + h.y * sy - 1.5, 3, 3); }
-    for (const p of DHX.peng) { c.fillStyle = '#e9d5ff'; c.fillRect(mx + p.x * sx - 1, my + p.y * sy - 1, 2, 2); }
+  if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.save(); c.beginPath(); c.roundRect(mx, my, mw, mh, 7); c.clip(); c.imageSmoothingEnabled = !!DH_MINI.foto; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; c.restore(); const sx = mw / DHW, sy = mh / DHH;
+    { const x0 = Math.max(mx, mx + cam.x * sx), y0 = Math.max(my, my + cam.y * sy), x1 = Math.min(mx + mw, mx + (cam.x + VW) * sx), y1 = Math.min(my + mh, my + (cam.y + VH) * sy); c.lineWidth = 3; c.strokeStyle = 'rgba(8,12,22,.55)'; c.beginPath(); c.roundRect(x0, y0, x1 - x0, y1 - y0, 4); c.stroke(); c.lineWidth = 1.4; c.strokeStyle = '#ffffff'; c.stroke(); }
+    for (const h of DHX.hs) { c.fillStyle = '#4ade80'; c.strokeStyle = 'rgba(4,20,10,.8)'; c.lineWidth = 1; c.beginPath(); c.arc(mx + h.x * sx, my + h.y * sy, 2.2, 0, TAU); c.fill(); c.stroke(); }
+    for (const p of DHX.peng) { c.fillStyle = '#e9d5ff'; c.beginPath(); c.arc(mx + p.x * sx, my + p.y * sy, 1.4, 0, TAU); c.fill(); }
     if (B && B.hp > 0) { c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(mx + B.x * sx, my + B.y * sy, 4, 0, TAU); c.fill(); }
     c.fillStyle = '#fde047'; c.strokeStyle = '#000'; c.beginPath(); c.arc(mx + me.x * sx, my + me.y * sy, 3.5, 0, TAU); c.fill(); c.stroke(); }
   // controles al empezar (abajo, entre los recuadros de habilidad y munición)
@@ -1168,8 +1185,11 @@ function dhTravel() {
 function dhReset() {   // volver a congelarlo todo (desde el primer reino)
   dhGoWorld(0, { char: DHS.char, best: DHS.best || 0 }); DHX.intro = 1; dhSnd('freeze');
 }
+const dhDato = (n, txt, cl) => `<div class="dh-dato${cl ? ' ' + cl : ''}"><b>${n}</b><small>${txt}</small></div>`;
+const dhCaras = (lema, id2) => `<div class="dh-caras"><canvas class="dh-cara" width="208" height="208" data-av="${dhChar().id}"></canvas><div class="dh-lema"><b>${dhChar().name}</b><span>${lema}</span></div>${id2 ? `<canvas class="dh-cara malo" width="208" height="208" data-av="${id2}"></canvas>` : ''}</div>`;
 function dhCard(title, html, btns, cls) {
   const c = $('dhCard'); c.innerHTML = `<div class="dh-cardin${cls ? ' ' + cls : ''}"><h3>${title}</h3><div class="dh-p">${html}</div><div class="dh-btns"></div></div>`; const b = c.querySelector('.dh-btns');
+  for (const q of c.querySelectorAll('canvas[data-av]')) { const g = q.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); dhAvatarIcon(g, charById(q.dataset.av), 52, 55, 2.05); }
   for (const [txt, fn, cl] of btns) { const e = document.createElement('button'); e.className = 'btn' + (cl ? ' ' + cl : ''); e.textContent = txt; e.addEventListener('click', fn); b.appendChild(e); }
   c.classList.add('show'); mouse.down = false; keys.clear(); DHX.atk = false; if (state === 'playing') state = 'dhpause';
 }
@@ -1183,15 +1203,15 @@ function dhPause() {
   const n = DHS.sec.split('').filter(q => q === '1').length;
   const list = Object.keys(DH_SECN).map(k => { const tot = DH_SEC.filter(s => s.type === k).length, got = DH_SEC.filter((s, i) => s.type === k && dhFound(i)).length; return `<span class="dh-sec${got === tot ? ' all' : ''}">${DH_SECN[k]} <b>${got}/${tot}</b></span>`; }).join('');
   const nx = DH_WORLDS[DHS.world + 1], tro = dhTro() ? `<div class="dh-tro">Trofeos: ${DH_WORLDS.slice(0, dhTro()).map(W => `<span title="${W.trophy[1]}">${dhIc(W.trophy[0])} ${W.trophy[1]}</span>`).join('')}<br><small>Fuerza ×${dhFmt(dhTroStr())} para siempre</small></div>` : '';
-  dhCard(`${dhIc(DHV.icon)} ${DHV.name} · pausa`, `${dhWorldStrip()}Liberado: <b>${dhPct(DHS.done ? 1 : dhProg())}</b> · En este reino: <b>${dhTime(DHS.play)}</b> · En total: <b>${dhTime((DHS.tplay || 0) + DHS.play)}</b> · Mejor combo: <b>×${DHS.best || 0}</b>${tro}<div class="dh-secs"><span class="dh-secn">${dhIc('lupa')} Secretos ${n}/${DH_SEC.length}</span>${list}</div><div class="dh-pick-l">${dhIc(DHV.wkI)} ${DHV.wkT}</div>`,
-    [['Seguir', dhCardClose, 'primary'], ...(DHS.done && nx ? [[`Viajar a ${nx.name} ›`, dhTravel, 'primary']] : []), ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]]);
+  dhCard(`${dhIc(DHV.icon)}<span>${DHV.name}</span>`, `${dhCaras(`Partida en pausa · ${DHV.wkT}`)}${dhWorldStrip()}<div class="dh-datos">${dhDato(dhPct(DHS.done ? 1 : dhProg()), 'liberado', 'oro')}${dhDato(dhTime(DHS.play), 'en este reino')}${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en total')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${tro}<div class="dh-secs"><span class="dh-secn">${dhIc('lupa')} Secretos ${n}/${DH_SEC.length}</span>${list}</div>`,
+    [['Seguir', dhCardClose, 'primary'], ...(DHS.done && nx ? [[`Viajar a ${nx.name} ›`, dhTravel, 'primary']] : []), ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]], 'dh-gala');
 }
 function dhEndCard() {
-  const nx = DH_WORLDS[DHS.world + 1], stats = `Tiempo: <b>${dhTime(DHS.play)}</b> · Golpes: <b>${DHS.hits.toLocaleString('es-ES')}</b> · Gotas: <b>${dhFmt(DHS.total)}</b> · Secretos: <b>${DHS.sec.split('').filter(q => q === '1').length}/${DH_SEC.length}</b> · Explosiones: <b>${DHS.booms || 0}</b> · Vetas de oro: <b>${DHS.golds || 0}</b>`;
-  if (nx) dhCard(`${dhIc('tulipan')} ¡Has liberado ${DHV.the}!`, `${DHV.end}<br>${stats}${dhWorldStrip()}<div class="dh-next">Te llevas el trofeo <b>${dhIc(DHV.trophy[0])} ${DHV.trophy[1]}</b>: tu Fuerza ×1,25 para siempre.<br>Siguiente: <b>${dhIc(nx.icon)} ${nx.name}</b> · ${nx.intro[1]}. Empiezas de cero (gotas, mejoras y ayudantes).</div>`,
-    [[`Viajar a ${nx.name} ›`, dhTravel, 'primary'], ['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave]]);
-  else dhCard(dhIc('tulipan') + ' ¡Has derretido todo Ooo!', `${DHV.end}<br>${stats}<br>Tiempo total en los cinco reinos: <b>${dhTime((DHS.tplay || 0) + DHS.play)}</b> · Mejor combo: <b>×${DHS.best || 0}</b>${dhWorldStrip()}`,
-    [['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave, 'primary'], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Vuelves al Reino Helado y se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]]);
+  const nx = DH_WORLDS[DHS.world + 1], stats = `<div class="dh-datos">${dhDato(dhTime(DHS.play), 'de viaje', 'oro')}${dhDato(DHS.hits.toLocaleString('es-ES'), 'bloques rotos')}${dhDato(dhFmt(DHS.total), 'gotas')}${dhDato(DHS.sec.split('').filter(q => q === '1').length + '/' + DH_SEC.length, 'secretos')}${dhDato(DHS.booms || 0, 'explosiones')}${dhDato(DHS.golds || 0, 'vetas de oro')}</div>`;
+  if (nx) dhCard(`${dhIc(DHV.icon)}<span>¡${DHV.name} liberado!</span>`, `${dhCaras(DHV.end, DHV.boss.id)}${stats}${dhWorldStrip()}<div class="dh-next"><span class="dh-premio">${dhIc(DHV.trophy[0])}</span><span>Trofeo: <b>${DHV.trophy[1]}</b>. Tu Fuerza ×1,25 para siempre.<br>Siguiente: <b>${nx.name}</b> · ${nx.intro[1]}. Empiezas de cero (gotas, mejoras y ayudantes).</span></div>`,
+    [[`Viajar a ${nx.name} ›`, dhTravel, 'primary'], ['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave]], 'dh-gala fin');
+  else dhCard(dhIc('tulipan') + '<span>¡Has derretido todo Ooo!</span>', `${dhCaras(DHV.end, DHV.boss.id)}${stats}<div class="dh-datos">${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en los cinco reinos', 'oro')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${dhWorldStrip()}`,
+    [['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave, 'primary'], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Vuelves al Reino Helado y se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]], 'dh-gala fin');
 }
 
 // ---------------------------------------------------------------- tienda (HTML)
