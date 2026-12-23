@@ -584,6 +584,43 @@ def gacha_manivela(): B(metal(), True).add(tr(cbox(9, 40, 7, 2.5), 0, -17, 4), '
 def capsula(m):   # media cápsula (m -1 la de arriba, neutra para teñirla; 1 la de abajo, blanca) y el canto por dentro
     a = np.linspace(0, math.pi, 40) + (math.pi if m < 0 else 0); n = 20; b = np.linspace(0, math.pi/2, n); A, Q = np.meshgrid(a, b); V = np.stack([np.cos(A)*np.cos(Q)*52, np.sin(A)*np.cos(Q)*52, np.sin(Q)*52], -1).reshape(-1, 3); i = np.arange((n-1)*40).reshape(n-1, 40)[:, :-1]; F = np.stack([i, i+1, i+41, i+40], -1).reshape(-1, 4)
     B(mat('plastico', .16, noise=.02, ao=.3, coat=1), True).add((V, F), '#e6e6e6' if m < 0 else '#f7f4ec'); B(mat('plastico', .16, noise=.02, ao=.3, coat=1), True).add(tr(tube([(math.cos(t)*53, 0, math.sin(t)*53) for t in np.linspace(0, math.pi, 24)], 3.4, 10), 0, m*3, 0), '#d2d2d2' if m < 0 else '#e8e2d2')
+def anillo_(r0, r1, n=60): A = np.linspace(0, TAU, n+1); return Polygon([(math.cos(a)*r1, math.sin(a)*r1) for a in A[:-1]], [[(math.cos(a)*r0, math.sin(a)*r0) for a in A[:-1]]] if r0 else [])
+# símbolos de los carteles de la base (hoja «lugares», 4×3 de 128): cápsula, busto, duelo, diana, pedestal, mapa, monitor, portal, engranaje, copa, yunque y eslabones
+def lu_capsula():
+    a = -.5; f = lambda s: [rota([(math.cos(q)*46, math.sin(q)*46-s*3) for q in np.linspace(math.pi if s > 0 else 0, TAU if s > 0 else math.pi, 34)], a)][0]
+    P(f(1), 0, 34, '#ff3f6e', gloss(), 15); P(f(-1), 0, 34, '#f6f1e6', gloss(), 15); P(rota([(-50, -9), (50, -9), (50, 9), (-50, 9)], a), 6, 36, '#ffc02a', gloss(), 3); P(estrella_(17, 8.5)[::-1], 34, 43, '#fff2c0', gloss(), 3); E(-20, -26, 32, 11, 6, 3, '#ffd6e0', gloss(), rot=-.7)
+def lu_busto():
+    P([(-44, 50), (-42, 26), (-26, 12), (26, 12), (42, 26), (44, 50)], 0, 18, '#2f6fd8', gloss(), 8); P([(-13, 10), (13, 10), (0, 34)], 14, 22, '#f4f7ff', gloss(), 2.4); E(0, -20, 14, 29, 30, 20, '#ffcf9e', gloss(), n=40)
+    P([(-31, -20), (-30, -44), (-10, -57), (16, -55), (31, -40), (31, -18), (24, -28), (8, -32), (-14, -27), (-24, -30)], 16, 36, '#6a3a1c', cloth(), 6); [E(s*10, -13, 32, 3.6, 5, 3, '#2a1a14', gloss(), n=14) for s in (-1, 1)]
+def lu_duelo(): [grupo(ic_espada, 0, 4, z, r, .96) for r, z in ((0, 0), (-math.pi/2, 9))]
+def lu_diana():
+    for r, z, c in ((52, 0, '#d8202e'), (41, 6, '#f6f1e6'), (29, 12, '#d8202e'), (17, 18, '#f6f1e6'), (8, 24, '#ffc02a')): P([(math.cos(a)*r, math.sin(a)*r) for a in np.arange(56)*TAU/56], z, z+11, c, gloss(), 2.4)
+    P(rota(flecha_(6, 74, 0, 3.6, 3.7, 10), -.8), 36, 44, '#7a4a24', wood(), 2); [P([(x+math.cos(-.8)*60, y+math.sin(-.8)*60) for x, y in rota([(-6, 0), (4, -11), (16, -11), (8, 0), (16, 11), (4, 11)], -.8)], 38, 46, '#3ad07a', cloth(), 2)]
+def lu_pedestal():
+    P([(-44, 50), (44, 50), (38, 34), (-38, 34)], 0, 16, '#c9b58a', gloss(), 4); P([(-32, 34), (32, 34), (26, 20), (-26, 20)], 4, 18, '#e6d6ac', gloss(), 3.4); F_ = [(2, -58), (22, -30), (30, -6), (22, 14), (0, 20), (-22, 14), (-30, -6), (-18, -24), (-12, -10), (-6, -30)]
+    from shapely.geometry import Polygon as Pg_; suav = lambda p: list(Pg_(p).buffer(-5).buffer(11, 8).buffer(-6, 8).exterior.coords)[:-1]; P(suav(F_), 8, 24, '#7a2ee0', gloss(), 6); P(suav([(x*.62, y*.6+3) for x, y in F_]), 20, 31, '#c98aff', glow(1.4), 4)
+def lu_mapa():
+    for i, x in enumerate((-46, -15, 16)): s = 7 if i % 2 else -7; P([(x, -40+s), (x+31, -40-s), (x+31, 40-s), (x, 40+s)], 0 if i % 2 else 3, 12 if i % 2 else 15, ['#f4e2b4', '#e0c88e'][i % 2], cloth(), 1.4)
+    T([(-34, 24, 17), (-22, 6, 17), (-6, 12, 16), (6, -2, 16), (16, 4, 17)], 2.6, '#c8742a', gloss(), n=20); [P([(24+a, -14+b) for a, b in rota([(-13, -3.4), (13, -3.4), (13, 3.4), (-13, 3.4)], q)], 15, 24, '#e0202e', gloss(), 1.6) for q in (.78, -.78)]; P([(-38, -30), (-18, -34), (-14, -16), (-32, -12)], 13, 18, '#5cae4a', cloth(), 2)
+def lu_monitor():
+    P([(-52, -42), (52, -42), (52, 28), (-52, 28)], 0, 20, '#3a4458', gloss(), 5); P([(-44, -35), (44, -35), (44, 21), (-44, 21)], 18, 23, '#1fb8e8', glow(1.1), 1); P([(-12, 28), (12, 28), (16, 44), (-16, 44)], 0, 12, '#8a94a8', acero(), 2); P([(-30, 42), (30, 42), (34, 52), (-34, 52)], 0, 14, '#c2cad8', acero(), 3)
+    [(E(x, -14, 25, 8, 8, 6, '#ffffff', gloss(), n=24), P([(x-14, 12), (x-10, -1), (x+10, -1), (x+14, 12)], 22, 29, '#ffffff', gloss(), 3)) for x in (-19, 19)]
+def lu_portal():
+    bisel(anillo_(38, 54), 0, 18, 5, 5, '#8a94a8', acero()); [remache(math.cos(a)*46, math.sin(a)*46, 19, 4, '#ffc02a') for a in np.arange(8)*TAU/8]; cil(0, 0, 0, 38, 4, '#2a1060', gloss())
+    for j in range(3): T([(math.cos(j*TAU/3+u*3.6)*36*(1-u), math.sin(j*TAU/3+u*3.6)*36*(1-u), 6+u*9) for u in np.linspace(0, .94, 22)], 6.4, ['#b46aff', '#7a5cff', '#e09aff'][j], glow(1.5), 2.4, 10)
+def lu_engranaje():
+    q = anillo_(17, 41)
+    for a in range(8): q = q.union(Polygon(rota([(36, -10), (55, -7), (55, 7), (36, 10)], a*TAU/8)))
+    bisel(q, 0, 22, 4, 4, '#c2cad8', acero()); bisel(anillo_(20, 32), 20, 27, 2, 2, '#ffb81a', gloss())
+def lu_copa():
+    [T([(s*26, -36, 14), (s*48, -36, 14), (s*48, -12, 14), (s*22, 2, 14)], 5, '#f0a81c', gloss(), n=20) for s in (-1, 1)]; P([(-32, -48), (32, -48), (28, -16), (16, 6), (6, 12), (-6, 12), (-16, 6), (-28, -16)], 0, 32, '#ffc42a', gloss(), 11); P([(-36, -54), (36, -54), (36, -44), (-36, -44)], 2, 34, '#ffdc6a', gloss(), 4)
+    P([(-6, 10), (6, 10), (9, 30), (-9, 30)], 4, 22, '#f0a81c', gloss(), 3); P([(-26, 30), (26, 30), (30, 50), (-30, 50)], 0, 24, '#7a3418', gloss(), 4); P([(x, y-22) for x, y in estrella_(15, 7.5)[::-1]], 30, 38, '#fff2c0', gloss(), 2.4)
+def lu_yunque():
+    P([(-34, 50), (34, 50), (30, 36), (14, 28), (14, 12), (46, 6), (58, -10), (-30, -10), (-32, -2), (-54, -8), (-44, 8), (-14, 14), (-14, 28), (-30, 36)], 0, 22, '#7a86a0', acero(), 5); P([(-30, -14), (58, -14), (58, -6), (-30, -6)], 10, 27, '#a8b4cc', acero(), 3)
+    P([(x+8, y-26) for x, y in rota([(-5, -4), (5, -4), (5, 46), (-5, 46)], -1.1)], 24, 34, '#8a5226', wood(), 3); P([(x+6, y-30) for x, y in rota([(-20, -12), (20, -12), (20, 12), (-20, 12)], -1.1)], 26, 44, '#ffb81a', gloss(), 5)
+def lu_eslabones():
+    for x, y, c, f in ((-17, 9, '#3aa0ff', 3.6), (17, -9, '#ffb81a', .6)): B(gloss(), True).add(tr(tube([(*rota([(math.cos(a)*32, math.sin(a)*21)], -.5)[0], math.sin(a+f)*7) for a in np.linspace(0, TAU, 60)], 8.4, 16), x, y, 16), c)
+LUGARES = [lu_capsula, lu_busto, lu_duelo, lu_diana, lu_pedestal, lu_mapa, lu_monitor, lu_portal, lu_engranaje, lu_copa, lu_yunque, lu_eslabones]
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -612,6 +649,7 @@ if __name__ == '__main__':
     elif hoja == 'bomba': grupo(bombarda, 122, 70); shoot(sys.argv[1], 0, 0, 260, 140, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-bomba.webp
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
+    elif hoja == 'lugares': [grupo(f, 64+(i % 4)*128, 64+(i//4)*128) for i, f in enumerate(LUGARES)]; shoot(sys.argv[1], 0, 0, 512, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-lugares.webp: símbolos de los carteles de la base (ST_ICON en js/05-base.js)
     elif hoja == 'iconos': [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS)]; shoot(sys.argv[1], 0, 0, 1024, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
     elif hoja == 'logo': grupo(logo, 450, 160); shoot(sys.argv[1], 0, 0, 900, 320, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # logo.webp: rótulo de la portada
     elif hoja == 'sala': gacha_sala(); shoot(sys.argv[1], 0, 0, 760, 380, esc, 48, expo=-.35, look='Medium High Contrast')   # gacha-sala.webp

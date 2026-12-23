@@ -2544,7 +2544,7 @@ function render() {
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();
   if (me && me.pendingUps > 0 && !game.lobby && state !== 'levelup') {   // aviso de mejoras guardadas
-    const n = me.pendingUps, txt = `⬆ ${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
+    const n = me.pendingUps, txt = `${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, VW / 2, y + 21); ctx.textAlign = 'left';
   }
   drawHud();
@@ -2980,7 +2980,7 @@ function drawHud() {
     if (AIX[c.id] && AIX[c.id].bar) { const o = AIX[c.id].bar(); f = o[0]; col = o[1]; tx = o[2]; }
     if (skOf(P) && skOf(P).bar) { const o = skOf(P).bar(); f = o[0]; col = o[1]; tx = o[2]; }
     if (c.id === 'chatgpt') { f = P.voice > 0 ? P.voice / 8 : 0; col = '#10a37f'; tx = P.voice > 0 ? `Modo voz ${P.voice.toFixed(1)} s` : 'Escribiendo…'; }
-    if (c.id === 'duo') { f = Math.min(1, (P.streak || 0) / 60); col = P.angryDuo > 0 ? '#ef4444' : '#f97316'; tx = (P.angryDuo > 0 ? `¡FURIOSO! ${P.angryDuo.toFixed(1)} s · ` : '') + `🔥 Racha ${P.streak || 0} · +${Math.round(Math.min(P.streakKeep ? 100 : 60, (P.streak || 0) * (P.streakPow || 1)))} % de daño`; }
+    if (c.id === 'duo') { f = Math.min(1, (P.streak || 0) / 60); col = P.angryDuo > 0 ? '#ef4444' : '#f97316'; tx = (P.angryDuo > 0 ? `¡FURIOSO! ${P.angryDuo.toFixed(1)} s · ` : '') + `Racha ${P.streak || 0} · +${Math.round(Math.min(P.streakKeep ? 100 : 60, (P.streak || 0) * (P.streakPow || 1)))} % de daño`; }
     if (c.id === 'vegeta') { f = P.hp / P.maxHp; col = P.hp < P.maxHp * 0.4 ? '#ef4444' : P.ssjBlue ? '#38bdf8' : '#facc15'; tx = P.hp < P.maxHp * 0.4 ? '¡Orgullo saiyan! Más daño' : P.ssjBlue ? 'Súper saiyan azul' : 'Príncipe de los saiyans'; }
     if (c.id === 'mecamaru') { const n = zones.filter(z => z.o === P && z.robot).length; f = P.megaMech > 0 ? P.megaMech / (12 + (P.megaLong || 0)) : n / (P.robotMax || 2); col = '#94a3b8'; tx = P.megaMech > 0 ? `¡Modo absoluto! ${P.megaMech.toFixed(1)} s` : `Robots: ${n}/${P.robotMax || 2}`; }
     if (c.id === 'broly') { f = (P.rage || 0) / (P.rageMax || 100); col = P.lssj > 0 ? '#4ade80' : '#ef4444'; tx = (P.lssj > 0 ? `¡Legendario! ${P.lssj.toFixed(1)} s · ` : '') + `Furia ${Math.round(P.rage || 0)} · +${Math.round((P.rage || 0) / 2)} % de daño`; }

@@ -604,7 +604,7 @@ function enemyStep(e, dt) {
     if (e.confuse > 0) e.confuse -= dt;
     e.x += Math.cos(e.wob * 0.2) * 30 * dt; e.y += Math.sin(e.wob * 0.17) * 30 * dt;
   }
-  else if (e.type === 'jefe') updateBoss(e, dt);
+  else if (e.type === 'jefe') { agresor = e; updateBoss(e, dt); agresor = null; }
   else {
     let spm = 1;
     if (e.type === 'arana') { e.lungeT -= dt; if (e.lungeT <= 0) { e.lunge = 0.3; e.lungeT = rand(1.8, 2.8); } if (e.lunge > 0) { e.lunge -= dt; spm = 3.2; } }

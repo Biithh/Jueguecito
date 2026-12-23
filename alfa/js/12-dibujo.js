@@ -433,7 +433,7 @@ function drawNight(cx, cy) {
     for (const [x, y, a, w, l] of FT_DATA[curBiome].ven || []) if (cdSee(x, y, l + 40)) { ctx.save(); ctx.translate(x - cx, y - cy); ctx.rotate(a); ctx.globalAlpha = 0.34 * n; ctx.drawImage(hazLuz('255,160,64'), -l * 0.1, -l * 0.9, l * 1.8, l * 1.8); ctx.globalAlpha = n; ctx.fillStyle = '#ffd890'; ctx.fillRect(-2, -w * 0.36, 4, w * 0.72); ctx.restore(); } }   // la luz que se escapa por las ventanas
   ctx.restore();
   if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-  ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌙 Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
+  ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
 }
 // el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
 function drawShipTilt() {
@@ -631,7 +631,7 @@ function newMapsEvents(dt) {
     if (game.phase !== 'boss') {
       game.paT = (game.paT === undefined ? 30 : game.paT) - dt;   // la megafonía anuncia una oferta… y viene una horda a por ella
       if (game.paT <= 0) { game.paT = rand(35, 45); const i = Math.floor(Math.random() * 7), x = 360 + i * 330 + 200, y = Math.random() < 0.5 ? 900 : 2300;
-        banner('📢 Atención, clientes', `¡Oferta en el pasillo ${i + 1}! (cuidado: va todo el mundo)`); sfx('whistle');
+        banner('Atención, clientes', `¡Oferta en el pasillo ${i + 1}! (cuidado: va todo el mundo)`); sfx('whistle');
         for (let k = 0; k < 3; k++) spawnItemNear(k ? 'comida' : 'botiquin', x + rand(-40, 40), y + rand(-150, 150));
         later(2, () => { for (let k = 0; k < 10 + game.wave; k++) spawnEnemy(pickType(game.wave), { x: x + rand(-60, 60), y: y + rand(-300, 300) }); }); }
     }
@@ -874,7 +874,7 @@ function drawMapSky(cx, cy) {
   drawSupermarketCarts(cx, cy);
   drawNewMapSky(cx, cy);
   drawDomainVision(cx, cy);
-  if (game && !game.lobby) for (const Q of players) if (!Q.dead && Q.syn && Q.syn.size) { ctx.save(); ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 5); ctx.fillStyle = '#fde68a'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('⚡', Q.x - cx + Q.r + 6, Q.y - cy - Q.r - 6); ctx.fillText('⚡', Q.x - cx + Q.r + 6, Q.y - cy - Q.r - 6); ctx.restore(); }   // sinergia activa
+  if (game && !game.lobby) for (const Q of players) if (!Q.dead && Q.syn && Q.syn.size) { stSimbolo(ctx, 11, Q.x - cx + Q.r + 9, Q.y - cy - Q.r - 9, 21 + 1.5 * Math.sin(game.t * 4)); }   // eslabones: tiene una sinergia activa
   drawStones(cx, cy);
   drawTurrets(cx, cy);
   if (me && me.sabotage > 0) {   // apagón del sabotaje: solo ves cerca, con la luz roja de emergencia

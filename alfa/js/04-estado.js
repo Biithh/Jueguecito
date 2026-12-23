@@ -297,7 +297,7 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
       }
       for (const id of now) if (!prev.has(id) && !game.lobby) {   // aviso al formarse
         const S = SYNERGIES.find(q => q.id === id) || MAP_SYN.find(q => 'map:' + q.map === id && q.char === Q.c.id);
-        if (S) asP(Q, () => { addText(Q.x, Q.y - 62, '⚡ Sinergia: ' + S.name, '#fde68a', 15, true, 1.6); rings.push({ x: Q.x, y: Q.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fde68a' }); });
+        if (S) asP(Q, () => { addText(Q.x, Q.y - 62, 'Sinergia: ' + S.name, '#fde68a', 15, true, 1.6); rings.push({ x: Q.x, y: Q.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fde68a' }); });
       }
       Q.syn = now; Q.synDmg = dmg; Q.synSpd = spd; Q.synCd = cd;
     }

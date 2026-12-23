@@ -185,32 +185,34 @@ function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   return 0;
 }
 function drawLobbyFloor(cx, cy) { ctx.save(); ctx.translate(-cx, -cy); cdGround(); ctx.restore(); ctx.globalAlpha = 1; }   // lo que se mueve en el suelo de la base; el decorado es una foto (134-ciudadela.js)
-const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡', 'Reino Helado': '❄' };
+const ST_ICON = { 'Gachapón': 0, 'Personajes': 1, '¡A la batalla!': 2, 'Zona de pruebas': 3, 'Pedestal': 4, 'Da ulti': 4, 'Mesa de mapas': 5, 'Ordenador': 6, 'Teletransportador': 7, 'Ajustes': 8, 'Vitrina de logros': 9, 'Banco de mejoras': 10, 'Tablón de sinergias': 11, 'Reino Helado': 12 };
+// símbolo modelado de cada sitio (arte/enseres.py, hoja «lugares»: 4×3; el 12 es el copo de fx-iconos), de lado s y centrado en (x, y)
+function stSimbolo(g, i, x, y, s) { const im = artGet(i === 12 ? 'fx-iconos' : 'fx-lugares'); if (!im) return; const n = (im.naturalWidth || im.width) / (i === 12 ? 8 : 4), c = i === 12 ? 4 : i % 4, f = i === 12 ? 1 : i >> 2; g.imageSmoothingQuality = 'high'; g.drawImage(im, c * n, f * n, n, n, x - s / 2, y - s / 2, s, s); }
 const ST_OPEN = {}, ST_SEEN = [];   // cuánto está abierta cada placa (0-1) y qué placas se ven ahora mismo
 function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y discreta; al acercarte se abre y cuenta para qué sirve
-  const g = ctx, ic = ST_ICON[text] || '✦', d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
+  const g = ctx, ic = ST_ICON[text] ?? 4, d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
   const dt = clamp(game.t - o.t, 0, 0.1); o.t = game.t; o.on = d < (o.on ? 275 : 225); o.n = clamp(o.n + (o.on ? dt : -dt) * 5, 0, 1); const n = o.n * o.n * (3 - 2 * o.n); ST_SEEN.push(text);
   g.save(); g.textBaseline = 'middle'; g.font = 'bold 14.5' + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0;
   const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4; LB_PLACAS.push([x, y - 4, w, h]);
   const cover = me && Math.abs(me.x - cam.x - x) < w / 2 + 14 && Math.abs(me.y - cam.y - y) < h / 2 + 26; o.a += ((cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9); const A = o.a;   // si te tapa, se aclara
   g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = (0.84 + 0.14 * n) * A; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
   g.globalAlpha = (0.5 + 0.5 * n) * A; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = A;
-  const cy = by + h / 2; g.fillStyle = shade(col, -0.45); g.beginPath(); g.arc(bx + r, cy, r - 3, 0, TAU); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = 'bold ' + (10.5 + 3 * n) + F; g.fillText(ic, bx + r, cy + 1);
+  const cy = by + h / 2; g.fillStyle = shade(col, -0.45); g.beginPath(); g.arc(bx + r, cy, r - 3, 0, TAU); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.textAlign = 'center'; stSimbolo(g, ic, bx + r, cy, (r - 2) * 2.35);
   rrect(bx, by, w, h, r); g.clip(); g.textAlign = 'left'; g.fillStyle = '#fff6e0'; g.font = 'bold 14.5' + F; g.fillText(text, bx + tx, cy + 1 - (sub ? 8 * n : 0)); if (sub && n > 0) { g.globalAlpha = n * n * A; g.fillStyle = '#c9c0e2'; g.font = '600 12' + F; g.fillText(sub, bx + tx, cy + 10 + 10 * (1 - n)); }
   g.restore();
 }
 // ---------- guía de la base: chapas en el borde de la pantalla que señalan cada sitio, aviso de «pulsa E» y tutorial
-const GUIDE = [['start', '⚔ Batalla'], ['chars', '👤 Personajes'], ['maps', '🗺 Mapas'], ['train', '🎯 Pruebas'], ['net', '🖥 Amigos']];
+const GUIDE = [['start', 'Batalla', 2], ['chars', 'Personajes', 1], ['maps', 'Mapas', 5], ['train', 'Pruebas', 3], ['net', 'Amigos', 6]];
 const EDGE_CH = []; let EDGE_T = -1;
 const LB_PLACAS = [];   // placas de estación pintadas en este fotograma: [x, y, ancho, alto]
-function edgeChip(wx, wy, label, col, big) {
+function edgeChip(wx, wy, label, col, big, ico = -1) {
   const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 105 : 76; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
   const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
-  ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20, h = big ? 30 : 24; ctx.textAlign = 'center';
+  ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20 + (ico < 0 ? 0 : 19), h = big ? 30 : 24; ctx.textAlign = 'center';
   if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; }   // si dos señales caen en el mismo sitio, se ponen en fila
   if (!big && LB_PLACAS.some(o => Math.abs(o[0] - px) < (o[2] + w) / 2 + 6 && Math.abs(o[1] - py) < (o[3] + h) / 2 + 6)) return true;   // no se monta sobre la placa de una estación
   ctx.fillStyle = big ? col : 'rgba(24,20,40,.94)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = big ? '#0b0e12' : '#fff'; ctx.fillText(label, px, py + (big ? 5 : 4));
+  ctx.fillStyle = big ? '#0b0e12' : '#fff'; ctx.fillText(label, px + (ico < 0 ? 0 : 10), py + (big ? 5 : 4)); if (ico >= 0) stSimbolo(ctx, ico, px - w / 2 + 16, py, 22);
   const ax = px + Math.cos(a) * (w / 2 + 12), ay = py + Math.sin(a) * (h / 2 + 12); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ax + Math.cos(a) * 9, ay + Math.sin(a) * 9); ctx.lineTo(ax + Math.cos(a + 2.4) * 8, ay + Math.sin(a + 2.4) * 8); ctx.lineTo(ax + Math.cos(a - 2.4) * 8, ay + Math.sin(a - 2.4) * 8); ctx.fill();
   return true;
 }
@@ -241,14 +243,14 @@ function drawLobbyGuide() {
   const enArena = ARENA.x < cam.x + VW - 120 && ARENA.x + ARENA.w > cam.x + 120 && ARENA.y < cam.y + VH - 60 && ARENA.y + ARENA.h > cam.y + 40;   // si ya se ve la arena, su chapa sobra (tapaba el Banco de mejoras)
   const guia = GUIDE.filter(([k]) => k !== target && !(k === 'train' && enArena) && !(k !== 'net' && cdSee(LOBBY[k].x, LOBBY[k].y, 0)) && !(k === 'net' && cdSee(1600, 264, 0))).sort((a, b) => d2(LOBBY[a[0]].x, LOBBY[a[0]].y, me.x, me.y) - d2(LOBBY[b[0]].x, LOBBY[b[0]].y, me.x, me.y)).slice(0, tuto ? 5 : 3);
   guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.92) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
-  ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false); ctx.restore();
+  ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label, ico] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false, ico); ctx.restore();
   if (tuto) {
     const C = TUTO[tuto.i], tx = MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t; ctx.font = 'bold 17px Segoe UI, sans-serif'; const wt = ctx.measureText(tx).width, w = Math.min(VW - 40, Math.max(620, wt + 48)), x = VW / 2 - w / 2, y = 18; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`TUTORIAL · paso ${tuto.i + 1} de ${TUTO.length}`, x + 16, y + 22);
     ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('T: saltar tutorial', x + w - 16, y + 22);
     ctx.textAlign = 'center'; ctx.font = `bold ${Math.min(17, 17 * (w - 28) / wt).toFixed(1)}px Segoe UI, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText(tx, VW / 2, y + 47);
-    if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, '➤ AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(125, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
+    if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, 'AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(125, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
   }
   ctx.textAlign = 'left';
 }
@@ -263,8 +265,8 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
   lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
-  lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · 💎 ${getFrags()}`); lab('syn', -88, 'Qué personajes combinan');
-  const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '🌷 ¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
+  lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${getFrags()} gemas`); lab('syn', -88, 'Qué personajes combinan');
+  const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)
   if (me && !A && !lobbyPanel && guest && d2(me.x, me.y, L.start.x, L.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }
 }
@@ -537,7 +539,8 @@ function cuentaHasta(el, v, fmt, ms = 900) {   // las cifras del final suben has
 function resumeGame() { if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
 function showGameOver(quit) {
   state = 'gameover';
-  $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído';
+  $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído'; const G = !quit && P.golpe, gk = G && (G.k.startsWith('jefe:') || ETYPES[G.k]) ? G.k : null;
+  $('overPor').style.display = gk ? '' : 'none'; if (gk) { $('overPor').innerHTML = `<canvas></canvas><span>Te ha derribado <b>${bestiaryName(gk)}</b></span>`; $('overPor').classList.toggle('jefe', gk.startsWith('jefe:')); bestiaryIcon(gk, $('overPor').querySelector('canvas'), false); }
   let earned = 0;
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');

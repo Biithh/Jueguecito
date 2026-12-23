@@ -96,7 +96,7 @@ function killEnemy(e) {
   // cada ulti cuesta más que la anterior: 45, 61, 76, 92... enemigos
   for (const Q of players) if (Q.lichFeed && !Q.dead && d2(Q.x, Q.y, e.x, e.y) < 350 * 350) Q.hp = Math.min(Q.maxHp, Q.hp + 3);
   lcHarvest(e);   // el alma vuela al Lich (30-lich.js)
-  if (P.c.id === 'duo') { P.streak = (P.streak || 0) + 1; if (P.streak % 25 === 0) { addText(P.x, P.y - 50, `🔥 ¡Racha de ${P.streak}!`, '#f97316', 17, true, 1.1); P.streakFreeze = P.streakFreezeMax || 0; } }
+  if (P.c.id === 'duo') { P.streak = (P.streak || 0) + 1; if (P.streak % 25 === 0) { addText(P.x, P.y - 50, `¡Racha de ${P.streak}!`, '#f97316', 17, true, 1.1); P.streakFreeze = P.streakFreezeMax || 0; } }
   if (!ultLocked(P)) P.ult = Math.min(1, P.ult + (boss ? 0.5 : 1 / (ULT_KILLS * (1 + 0.35 * P.ults))) * P.ultMult * (P.c.id === 'embaucador' ? 0.7 : 1) * (P.c.id === 'pilota' && !P.mechOn ? 2.2 * (P.mechCallFast || 1) : 1));
   if (P.c.id === 'psiquico' && !boss) addEmo(0.8);
   if (P.c.id === 'minero') { mnXp(e, P); minerKill(boss, e.elite); }
@@ -143,13 +143,16 @@ function kamikazeBoom(e) {
   e.boomed = true;
   rings.push({ x: e.x, y: e.y, r: 0, max: 85, t: 0, life: 0.35, color: '#f97316' });
   burst(e.x, e.y, '#fb923c', 18, 260, 4);
-  for (const Q of alivePlayers()) if (d2(Q.x, Q.y, e.x, e.y) < (85 + Q.r) ** 2) withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) hurt(e.t.boomDmg * e.dmgScale); });
+  for (const Q of alivePlayers()) if (d2(Q.x, Q.y, e.x, e.y) < (85 + Q.r) ** 2) withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) { agresor = e; hurt(e.t.boomDmg * e.dmgScale); agresor = null; } });
   for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, e.x, e.y) < 85 * 85) damageEnemy(o, 30);
   game.shake = Math.max(game.shake, 6);
   sfx('boom');
   killEnemy(e);
 }
+let agresor = null;   // quién pega ahora mismo cuando no pasa por curAttacker (jefes, estallidos, zonas): solo para contar quién te ha derribado
+function golpeDe() { const e = curAttacker || agresor; return e && e.type ? { k: e.type === 'jefe' ? 'jefe:' + (e.kind || 'guardian') : e.type } : null; }
 function hurt(dmg) {
+  P.golpe = golpeDe();
   if (game.lobby) { dmg = Math.min(dmg, Math.max(0, P.hp - 1)); P.lobbyHurtT = game.t; if (dmg <= 0) return; }
   if (P.mantle > 0) { P.mantle--; P.hurtCd = 1; addText(P.x, P.y - 34, 'Manto sagrado', '#fef9c3', 14, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.35, color: '#fef9c3' }); return; }
   if (P.c.id === 'huesos' && Math.random() < (P.badTime ? 0.7 : 0.5)) { boneDodge(); return; }   // esquiva
@@ -184,7 +187,7 @@ function hurt(dmg) {
   if (P.megaMech > 0 || P.lssj > 0 || P.orga > 0 || P.titan > 0 || P.cycle > 0 || (P.spin > 0 && P.c.id === 'cole')) d = Math.max(1, Math.round(d * 0.5));
   if (P.coleLeg) d = Math.max(1, Math.round(d * 0.65));
   if (P.c.id === 'broly') P.rage = Math.min(P.rageMax || 100, (P.rage || 0) + 8 * (P.rageFast || 1));
-  if (P.c.id === 'duo' && P.streak) { if (P.streakFreeze > 0) { P.streakFreeze--; addText(P.x, P.y - 40, 'Protector de racha', '#58cc02', 13, true, 0.8); } else { const lost = P.streak; P.streak = P.streakKeep ? Math.floor(P.streak / 2) : 0; if (lost >= 5) addText(P.x, P.y - 44, '¡Racha perdida! 💔', '#ef4444', 15, true, 1); } }
+  if (P.c.id === 'duo' && P.streak) { if (P.streakFreeze > 0) { P.streakFreeze--; addText(P.x, P.y - 40, 'Protector de racha', '#58cc02', 13, true, 0.8); } else { const lost = P.streak; P.streak = P.streakKeep ? Math.floor(P.streak / 2) : 0; if (lost >= 5) addText(P.x, P.y - 44, '¡Racha perdida!', '#ef4444', 15, true, 1); } }
   if (P.c.id === 'subaru' && P.hp - d * (rule('cristal') ? 2 : 1) <= 0 && (P.parryT > 0 || (P.autoRbd && !(P.rbdCd > 0)))) { returnByDeath(); return; }
   P.hurtWave = true;
   if (P.extraHp > 0) { const ab = Math.min(P.extraHp, d); P.extraHp -= ab; d -= ab; if (d <= 0) { P.hurtCd = Math.max(P.hurtCd || 0, 0.3); return; } }   // la salud adicional se gasta antes
