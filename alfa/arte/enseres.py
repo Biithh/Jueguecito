@@ -168,6 +168,24 @@ def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
     T([(-44, 50, 40), (0, 68, 52), (40, 56, 50), (58, 36, 40)], 17, w, m, 14, 20); [E(-4, -45+i*30, 60, 22, 17, 16, w, m, n=24) for i in range(4)]; E(-46, 50, 40, 20, 17, 17, w, m, n=24)
+def odre(P_, R_, arr=None, m=36, n=70, asp=.9):   # tubo continuo de punta redonda a punta redonda: P_ eje, R_ radios; arr(u, q) arruga la tela
+    P_ = np.array(P_, float); T_ = np.linspace(0, 1, len(P_)); s = np.linspace(0, 1, n); A = np.stack([np.interp(s, T_, P_[:, k]) for k in range(3)], 1); r = np.interp(s, T_, R_)
+    for _ in range(5): A[1:-1] = (A[:-2]+2*A[1:-1]+A[2:])/4; r[1:-1] = (r[:-2]+2*r[1:-1]+r[2:])/4
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]); V = []
+    for i in range(n):
+        d = min(L[i], L[-1]-L[i]); k = math.sqrt(max(.0004, 1-max(0, 1-d/r[i])**2)); a = A[min(i+1, n-1)]-A[max(i-1, 0)]; a = math.atan2(a[1], a[0])
+        for j in range(m): q = j*TAU/m; R = r[i]*k*(1+(arr(L[i], q) if arr else 0)); V.append((A[i, 0]-math.sin(a)*math.cos(q)*R, A[i, 1]+math.cos(a)*math.cos(q)*R, A[i, 2]+math.sin(q)*R*asp))
+    B(cloth(), True).add((np.array(V), [[i*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m] for i in range(n-1) for j in range(m)]), '#ffffff')
+def palma():   # mano abierta en blanco hacia +x: dorso, cuatro dedos con sus falanges y el pulgar
+    odre([(-88, 0, 26), (-60, 0, 28), (-30, 0, 31), (0, -1, 31), (30, -2, 28)], [30, 33, 43, 50, 44], asp=.62)
+    for y, L, ab in ((-36, 60, -.2), (-13, 74, -.05), (12, 72, .07), (34, 55, .22)):
+        q = np.linspace(0, 1, 9); odre([(-14+math.cos(ab)*(L+30)*k, y+math.sin(ab)*(L+18)*k, 42+7*math.sin(k*2.6)-14*k*k) for k in q], [11, 14.5, 15.4, 13.6, 13.2, 14, 12.8, 12.4, 12])
+    odre([(-50, 34, 30), (-30, 52, 37), (-6, 66, 38), (24, 76, 31)], [19, 18, 15.5, 14])
+def brazo():   # fila de arriba, manga con pliegues y puño; fila de abajo, antebrazo desnudo (blancos: se tiñen aparte)
+    G = [(26, .05, .5), (58, .035, -.7), (92, .06, .4), (104, .045, -.3), (150, .03, .8), (178, .05, -.5), (196, .06, .35), (209, .05, -.2)]   # pliegues: dónde, cuánto y torcidos
+    f = lambda L, q: sum(h*math.exp(-((L-x-9*k*math.cos(q))/5.2)**2)*(.6+.4*math.cos(q*1.0+x)) for x, h, k in G)
+    grupo(lambda: (odre([(-124, 0, 26), (-60, 0, 26), (20, 0, 26), (106, 0, 26)], [25, 24.5, 22.5, 21], f, m=48, n=170), [E(x, 0, 26, 5.5, 25, 22.5, '#ffffff', cloth(), n=36) for x in (92, 98, 104)]), 128, 32)
+    grupo(lambda: odre([(-124, 0, 26), (-80, 0, 27), (-40, 0, 28), (20, 0, 26), (80, 0, 25), (124, 0, 25)], [22, 23.5, 24, 20.5, 17, 18], m=44, n=110), 128, 96)
 def tela_onda(X, Y, R):   # altura del mantel: arrugas largas y vuelo en el borde
     r = np.hypot(X, Y)/R; a = np.arctan2(Y, X); return 6+3.2*np.sin(X*.035+Y*.02)*np.sin(Y*.03-X*.012)+(r**6)*10*np.sin(a*13+1.2*np.sin(a*3))
 def mantel():   # mesa de picnic servida: mantel de cuadros con pliegues, platos con comida, cubiertos y copas
@@ -725,5 +743,7 @@ if __name__ == '__main__':
     elif hoja == 'logo': grupo(logo, 450, 160); shoot(sys.argv[1], 0, 0, 900, 320, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # logo.webp: rótulo de la portada
     elif hoja == 'sala': gacha_sala(); shoot(sys.argv[1], 0, 0, 760, 380, esc, 48, expo=-.35, look='Medium High Contrast')   # gacha-sala.webp
     elif hoja == 'maquina': grupo(gacha_maq, 110, 190); grupo(gacha_manivela, 270, 70); [grupo(lambda m=m: capsula(m), 290, 200+k*110) for k, m in enumerate((-1, 1))]; shoot(sys.argv[1], 0, 0, 360, 380, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # gacha-maquina.webp
+    elif hoja == 'palma': grupo(palma, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 40, alpha=True, expo=-.35)   # fx-palma.webp
+    elif hoja == 'brazo': brazo(); shoot(sys.argv[1], 0, 0, 256, 128, esc, 40, alpha=True, expo=-.35)   # fx-brazo.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

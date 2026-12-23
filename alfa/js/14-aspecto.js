@@ -1411,7 +1411,7 @@ function drawGem(g, cx, cy) {
 }
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
 function drawFist(x, y, ang, sz, col) {
-  { const T = efHoja('fx-puno', efTono(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
+  { const T = efHoja('fx-puno', efPiel(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(2, 3, sz * 1.05, sz * 0.95, 0, 0, TAU); ctx.fill();

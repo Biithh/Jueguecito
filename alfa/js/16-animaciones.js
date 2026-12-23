@@ -33,7 +33,7 @@ const ANIMS = {
 const KIND = { castp: [0.55, 0.22], clap: [0.85, 0.5], slam: [0.85, 0.45], stomp: [0.7, 0.36], punch: [0.45, 0.12], throw: [0.45, 0.2], slash: [0.4, 0.14], force: [0.6, 0.2], cast: [0.7, 0.3], call: [0.8, 0.4],
   charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35] };
 const SLAM_W = { paladin: 'hammer', chef: 'pan', cole: 'fist', perrito: 'fist' };
-const HAND_OV = { thanos: '#d4a017', forjadora: '#111827', giro: '#e8b88a', verdugo: '#4d7c0f', escarcha: '#e0f2fe', espartano: '#dcd3cb', ritmo: '#8d5524', lobo: '#465162', motosierra: '#f8fafc', remolino: '#ffffff', triplet: '#c08140', cazador: '#4d4a30' };   // la mano del guantelete
+const HAND_OV = { kaiju: '#475569', topo: '#e8a79a', come: '#f97316', esponja: '#fde047', thanos: '#d4a017', forjadora: '#111827', giro: '#e8b88a', verdugo: '#4d7c0f', escarcha: '#e0f2fe', espartano: '#dcd3cb', ritmo: '#8d5524', lobo: '#465162', motosierra: '#f8fafc', remolino: '#ffffff', triplet: '#c08140', cazador: '#4d4a30' };   // la mano del guantelete
 // arranca el gesto y devuelve los segundos que faltan para el golpe (0 = el efecto va ya)
 function startAnim(spec) {
   if (!P || !spec) return 0;
@@ -98,6 +98,7 @@ function animSkin(c) {
 }
 function animSuit(c) { const H = HEROES[c.id]; return (H && H.suit) || c.body || c.color; }
 function drawPalm(x, y, ang, sz, col) {   // mano abierta vista desde arriba
+  { const T = efHoja('fx-palma', efPiel(col), 208, 208); if (T) { const s = sz * 1.32; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const N = efHoja('fx-palma', '#0c0810', 208, 208), a0 = ctx.globalAlpha; ctx.save(); ctx.translate(sz * 0.14, sz * 0.28); ctx.rotate(ang); ctx.globalAlpha = a0 * 0.3; ctx.drawImage(N, -s, -s, s * 2, s * 2); ctx.restore(); ctx.rotate(ang); ctx.globalAlpha = a0 * 0.7; const e = s + Math.max(0.8, sz * 0.07); ctx.drawImage(N, -e, -e, e * 2, e * 2); ctx.globalAlpha = a0; } else ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // mano modelada (arte/enseres.py palma)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45);
   ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(3, 4, sz * 1.1, sz * 0.95, 0, 0, TAU); ctx.fill();
@@ -109,6 +110,9 @@ function drawPalm(x, y, ang, sz, col) {   // mano abierta vista desde arriba
   ctx.restore();
 }
 function animArm(x0, y0, x1, y1, w, suit, skin) {   // brazo: manga del traje y antebrazo
+  { const M = efHoja('fx-brazo', efPiel(suit), 256, 128), B = efHoja('fx-brazo', efPiel(skin), 256, 128), N = efHoja('fx-brazo', '#0c0810', 256, 128), L = Math.hypot(x1 - x0, y1 - y0); if (M && B) {   // manga y antebrazo modelados (arte/enseres.py brazo)
+    const h = w * 1.36, a0 = ctx.globalAlpha, pon = (T, f, a, b, e) => ctx.drawImage(T, 0, f * 64, 256, 64, a - e, -h / 2 - e, b - a + e * 2, h + e * 2), m = L * 0.56; ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0)); if (OPT.fx !== 'bajo') { ctx.globalAlpha = a0 * 0.28; ctx.save(); ctx.translate(w * 0.1, w * 0.4); pon(N, 1, -w * 0.3, L + w * 0.2, 0); ctx.restore(); }
+    ctx.globalAlpha = a0 * 0.75; pon(N, 1, L * 0.36, L + w * 0.25, 1.3); pon(N, 0, -w * 0.35, m, 1.3); ctx.globalAlpha = a0; ctx.imageSmoothingQuality = 'high'; pon(B, 1, L * 0.36, L + w * 0.25, 0); pon(M, 0, -w * 0.35, m, 0); ctx.restore(); return; } }
   ctx.lineCap = 'round'; const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = w + 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   ctx.strokeStyle = suit; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(mx, my); ctx.stroke();
