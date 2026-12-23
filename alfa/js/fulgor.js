@@ -743,6 +743,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    m:'#ef1799',n:'#1344ae',o:'#ff822e',p:'#ab41ff',r:'#ff143e',s:'#c4d2ec',
    t:'#38cbcc',u:'#945bff',v:'#6137d6',w:'#fffbea',y:'#ffde36',z:'#080727'
  };
+ const boca=new Map();
  const scripts=new Map();
  for(const row of `recluta =1y2552835485z >1e314181878839z/345484/374787/515458/7377 %1o442647786884636253z/42413120 :1a501232047637295867895642z/5023341556/566378
 escopetera ~5o26439556z =1o21726394745636z #2f13556482955736z +1f591733042242507374z/17433452|~5y1562927486
@@ -1397,8 +1398,9 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      at(e.x,e.y,0);
      if(e.s===3){
        ctx.save();ctx.rotate(e.a);ctx.translate(24,0);
-       star(0,0,r*(1-f)*.56,c,.58*o,e.salt);
-       sparks(44,f,c,h,.79*o,5,e.salt,1.9);ctx.restore()
+       const tiro=boca.has(e.id)?boca.get(e.id):(boca.set(e.id,(CHARS.find(q=>q.id===e.id)||{}).kind!=='melee'),boca.get(e.id)),hoja=artGet('fx-boca');
+       if(!hoja)star(0,0,r*(1-f)*.56,c,.58*o,e.salt);else if(tiro)efBoca(ctx,-3,0,0,c,Math.min(1,f*1.25),60);   // fogonazo con cuerpo; los de cuerpo a cuerpo ya llevan su tajo
+       sparks(44,f,c,h,.6*o,few?2:4,e.salt,1.9);ctx.restore()
      }else{
        const big=e.s===2;
        // Pequeña caída local de luminosidad para recortar las siluetas contra el terreno.
@@ -1418,7 +1420,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        signature(e,f,o*.78);
        sparks(r*1.08,f,c,h,o*.87,few?8:big?34:15,e.salt)
      }
-     drawInk(e,f,o); specialCast(e,f,o);
+     if(e.s!==3||!artGet('fx-boca'))drawInk(e,f,o);specialCast(e,f,o);   // en el básico el dibujo a línea medía 20 px y parecía un garabato
      ctx.restore()
    }
    specials(cx,cy);

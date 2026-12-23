@@ -135,6 +135,16 @@ def espuma():   # arriba, cuatro crestas de ola (256×160, rompen hacia arriba);
         lom = np.clip(1-np.abs(d-.06)/.16, 0, 1); c = .80+.20*lom-.10*np.clip(d, 0, 1); col = np.stack([c*.90, c*.98, c], -1); hoja.paste(foto(col*a[..., None], a*(.72+.28*den)), (i*256, 0))
     y, x = np.mgrid[0:96, 0:1024].astype(np.float32); q = x/1024*2*np.pi; n = toma(A, np.cos(q)*.42+.5, np.sin(q)*.42+.5, y/256); m = toma(B_, np.cos(q)*1.3+.5, np.sin(q)*1.3+.5, y/200); an = 46+22*n+13*m; den = np.clip(1-y/np.clip(an+14, 26, 94), 0, 1)**.7*(1-ss(70, 95, y))*np.clip(.60+.10*n+.09*m, .38, .86)*ss(-1, 5, y)
     a = encaje(den, x+3*np.sin(q*5), y+5*n+8, 790, 1024); c = .84+.16*den; hoja.paste(foto(np.stack([c*.9, c*.98, c], -1)*a[..., None], a*(.6+.4*den)), (0, 160)); return hoja
+def boca(w=192, h=128, F=6):   # fogonazo de boca hacia +x (sale de 0,1 · 0,5): chorro central, dos lenguas a los lados y gas que se abre. Fila de arriba el cuerpo en gris, la de abajo el corazón blanco
+    C_, N_ = [], []; y, x = np.mgrid[0:h, 0:w].astype(np.float32); X, Y = (x-w*.1)/(w*.9), (y-h/2)/(h/2)
+    for j in range(F):
+        u = j/(F-1); av = .5+.5*min(1, u*2.2); n = toma(A, X*.7-u*.35, Y*.55+.4, np.full_like(X, .2+u*.25)); m = toma(B_, X*1.6-u*.8, Y*1.1+.2, np.full_like(X, .6+u*.3)); d = np.zeros_like(X); co = np.zeros_like(X)
+        for an, L, g in ((0, .98, .17), (.62, .58, .11), (-.62, .58, .11), (.27, .80, .085), (-.30, .74, .085)):
+            c, s = np.cos(an), np.sin(an); p, q = (X*c+Y*s*.62)/(L*av), (-X*s+Y*c*.62)+.05*n*X*2; an_ = g*np.clip(p*5, 0, 1)**.7*np.clip(1-p, 0, 1)**.62*(1+.30*n+.10*m); d = np.maximum(d, np.where((p > 0) & (p < 1), 1-ss(.35, 1.05, np.abs(q)/np.maximum(an_, 1e-3)), 0)*(1-.35*p)); co = np.maximum(co, np.where((p > 0) & (p < 1), np.exp(-(q/np.maximum(an_*.42, 1e-3))**2)*np.clip(1-p*1.15, 0, 1), 0))
+        gas = np.exp(-(((X-.12-.2*u)/(.14+.26*u))**2+(Y/(.34+.5*u))**2))*np.clip(.62+.8*n+.3*m, 0, 1)*(1-u)**.5*(.5+.5*u); com = np.clip(1.3-u*.95+(.12+.42*u)*m+.3*n*u-.2*X*u, 0, 1)*(1 if u < .3 else np.clip(1.5-u*1.35, 0, 1)); al = np.clip(np.maximum(d, gas*.75), 0, 1)*com; C_.append((.62+.30*d+.22*np.clip(m, -1, 1), al)); N_.append(co*com*(1-u*.7))
+    hoja = Image.new('RGBA', (w*F, h*2))
+    for j in range(F): c, a = C_[j]; c = np.clip(c, 0, 1); hoja.paste(foto(np.repeat((c**1.6*a)[..., None], 3, -1), a), (j*w, 0)); a = np.clip(N_[j], 0, 1); hoja.paste(foto(np.repeat(a[..., None], 3, -1), a), (j*w, h))
+    return hoja
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)
