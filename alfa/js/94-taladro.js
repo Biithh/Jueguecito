@@ -173,7 +173,7 @@ function drawTlGround(cx, cy) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(game.t * 3);
     g.globalAlpha = 0.25 + k * 0.35 + (Q.giga ? 0.3 : 0); g.drawImage(rkGlowSpr(TL_G), -R, -R, R * 2, R * 2);
     g.strokeStyle = `rgb(${TL_G})`; g.lineWidth = 2; g.lineCap = 'round';
-    for (let arm = 0; arm < 3; arm++) { g.beginPath(); for (let i = 0; i <= 14; i++) { const u = i / 14, a = arm * TAU / 3 + u * 3.4, rr = R * (0.25 + u * 0.75); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); }
+    g.globalAlpha = Math.min(1, 0.45 + k * 0.5 + (Q.giga ? 0.3 : 0)); g.drawImage(efEspiral(TL_G, 3), -R * 1.2, -R * 1.2, R * 2.4, R * 2.4); g.rotate(game.t * 2.4); g.drawImage(efEspiral('240,253,244', 3), -R * 0.8, -R * 0.8, R * 1.6, R * 1.6);
     g.restore();
   }
 }
@@ -187,10 +187,7 @@ function drawTlAir(cx, cy) {
       const R = o.r * (0.4 + rkOut(f) * 0.8);
       g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a0 + f * (o.big ? 5 : 8)); g.lineCap = 'round';
       if (o.big) { g.globalAlpha = 0.5 * (1 - f); g.drawImage(rkGlowSpr(TL_G), -R, -R, R * 2, R * 2); }
-      for (const [lw, col, al] of [[o.big ? 7 : 4, `rgb(${TL_G})`, 0.55], [o.big ? 2.5 : 1.5, '#f0fdf4', 0.95]]) {
-        g.strokeStyle = col; g.lineWidth = lw; g.globalAlpha = al * (1 - f);
-        for (let arm = 0; arm < 3; arm++) { g.beginPath(); for (let i = 0; i <= 16; i++) { const u = i / 16, a = arm * TAU / 3 + u * 3.6, rr = R * u; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); }
-      }
+      for (const [c, m, gi] of [[TL_G, 1.05, 0], ['240,253,244', 0.86, 2 * f]]) { g.save(); g.rotate(gi); g.globalAlpha = 1 - f; g.drawImage(efEspiral(c, 3), -R * m, -R * m, R * m * 2, R * m * 2); if (o.big) g.drawImage(efEspiral(c, 3), -R * m, -R * m, R * m * 2, R * m * 2); g.restore(); }
       g.restore();
     } else if (k === 'tlmote') {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (1 - f) * 2); g.drawImage(rkGlowSpr(TL_G), x - 7, y - 7, 14, 14); g.fillStyle = '#f0fdf4'; g.fillRect(x - 1, y - 1, 2, 2); g.restore();

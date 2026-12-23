@@ -50,10 +50,7 @@ function gjShotsTick() {
 function gjBlue(z, x, y) {
   const g = ctx, t = z.t, op = Math.min(1, t * 4, (z.life - t) * 3), pull = Math.min(1, t * 2.5), core = 20 + 4 * Math.sin(t * 18) + Math.min(1, t * 3) * 6;
   g.save(); g.globalCompositeOperation = 'lighter';
-  for (let k = 0; k < 4; k++) {   // brazos en espiral que se enroscan hacia dentro
-    g.globalAlpha = op * 0.35 * pull; g.strokeStyle = k % 2 ? `rgb(${GJ_B})` : 'rgb(191,219,254)'; g.lineWidth = 3 - k * 0.4; g.beginPath();
-    for (let i = 0; i <= 40; i++) { const f = i / 40, rr = core + f * 220, th = k * TAU / 4 - t * 5 + f * 3.4; i ? g.lineTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr) : g.moveTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr); } g.stroke();
-  }
+  for (const [c, m, v, a] of [[GJ_B, 235, 4, 0.55], ['191,219,254', 150, 6.5, 0.5]]) { g.save(); g.translate(x, y); g.rotate(-t * v); g.globalAlpha = op * a * pull; g.drawImage(efEspiral(c, 4), -m, -m, m * 2, m * 2); g.restore(); }   // brazos que se enroscan hacia dentro
   for (let k = 0; k < 3; k++) { const p = 1 - ((t * 1.3 + k / 3) % 1); g.globalAlpha = op * (1 - p) * 0.5; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 1.5; efCirc(g, x, y, core + p * 260); }   // ondas que se cierran
   g.globalAlpha = op * 0.9; g.drawImage(rkGlowSpr(GJ_B), x - core * 4, y - core * 4, core * 8, core * 8);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = op; g.fillStyle = '#020617'; g.beginPath(); g.arc(x, y, core, 0, TAU); g.fill();   // centro negro
