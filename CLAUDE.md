@@ -435,6 +435,10 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Reino Helado con fotos**: `arte/helado.py` (`hielo N`, `suelo N`, castillos) → `hielo-N.webp`, `suelo-N.webp`, `castillo-N.webp`, y los datos en `arte/datos-helado/`. `dhFotoTick`/`dhGrietas` rompen la foto trozo a trozo; si falta la foto de un reino sale el dibujo de antes.
   - **Copas de árbol en Blender**: material con `visible_diffuse=False` y mundo con `sampling_method='NONE'`, o dejan manchas de color en el suelo. No superponer piezas a la misma altura (salen negras).
   - `noche` en `FT` es una función. Nada de esto decide daños ni azar del combate: todo sale de `game.t` y `srnd`, para que en línea se vea igual.
+  - **Añadido el 23-12-2026 (tarde)**: `efCerco` (borde de zona), `efTintero(g, ox, oy, ang, largo, ancho, al)` (chorro de tinta) y `EF_FOGATA` (fuego del suelo); `efRelamp` pinta primero un cuerpo oscuro de su color para leerse sobre hierba o arena al sol. `foCalor(c)`/`e._fa` (`136-mobs.js`): silueta térmica de los enemigos; `ytFija(Q, x, y)` (`120-cazadores.js`): mira láser, que se dibuja después del filtro térmico.
+  - **Reino Helado**: tarjetas de gala con `dhCaras`, `dhDato` y las clases `dh-gala`/`dh-cara`/`dh-dato`; el plano usa la foto del reino; el color de las gotas viaja al HTML en `--dh0`, `--dh1` y `--dh2` (`dhSetWorld`).
+  - **Interfaz de móvil**: la munición va abajo a la izquierda y la ficha de la habilidad solo sale cuando cuenta algo que su botón no dice (`abilityTxt`). Los logros se pintan en bronce, plata u oro según sus monedas (menos de 80, menos de 200, el resto). `achToasts` admite `cv` (retrato).
+  - **Pegar un recorte en una foto con transparencia** (nave, estación espacial) tiene que conservar el canal alfa: por ahí se ve el espacio. Las piezas cóncavas, con `slab` (triangula) y no en una sola cara, o salen negras.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
 ### Cómo se ejecuta, se prueba y se publica

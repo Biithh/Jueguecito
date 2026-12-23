@@ -2559,8 +2559,7 @@ function drawPlayerUnder(cx, cy) {
   if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) gjBarrier(P, P.x - cx, P.y - cy);   // barrera Infinito (80-gojo.js)
   if (P.giga && !P.dead) tlGigaDraw(P, P.x - cx, P.y - cy);   // Giga Drill Break (94-taladro.js)
   if (P.c.id === 'espartano' && !P.dead && (P.axeState === 'stuck' || P.axeState === 'back')) {
-    ctx.save(); if (P.axeState === 'back') { ctx.strokeStyle = 'rgba(186,230,253,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(P.axeX - cx, P.axeY - cy); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.restore();
+    if (P.axeState === 'back') { const a = Math.atan2(P.axeY - P.y, P.axeX - P.x), ax = P.axeX - cx, ay = P.axeY - cy; ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; const G = ctx.createLinearGradient(0, 0, 130, 0); G.addColorStop(0, 'rgba(150,220,255,.6)'); G.addColorStop(1, 'rgba(150,220,255,0)'); ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(0, -17); ctx.quadraticCurveTo(60, -10, 130, 0); ctx.quadraticCurveTo(60, 10, 0, 17); ctx.fill(); ctx.restore(); }   // estela de escarcha al volver
     drawAxeShape(P.axeX - cx, P.axeY - cy, P.axeState === 'back' ? (P.axeRot || 0) : 0.8);
   }
   if (P.c.id === 'remolino' && !P.dead && (P.masks > 0 || P.aku > 0)) {   // máscaras que flotan a su lado
@@ -2575,13 +2574,13 @@ function drawPlayerUnder(cx, cy) {
   if ((P.spinT > 0 || P.tornado > 0) && !P.dead) efPeonza(ctx, P.x - cx, P.y - cy, P.tornado > 0 ? 74 : (P.c.reach + 6) * P.reachMult, game.t, P.tornado > 0 ? 1 : 0.8, P.tornado > 0);   // torbellino del giro
   // el carrito de golf del Arrendajo se dibuja en 31-arrendajo.js (debajo del jugador)
   if (P.war > 0 && !P.dead) {   // aura roja de la máquina de guerra y radio de las descargas
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(239,68,68,${0.25 + 0.15 * Math.sin(game.t * 10)})`; ctx.lineWidth = 2; ctx.setLineDash([10, 12]); efCirc(ctx, P.x - cx, P.y - cy, 240); ctx.setLineDash([]); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(239,68,68,${0.25 + 0.15 * Math.sin(game.t * 10)})`; ctx.restore(); efAura(ctx, P.x - cx, P.y - cy, 240, '#ef4444', 0.6 + 0.12 * Math.sin(game.t * 10), game.t);
     if (P.wch > 0) {   // carga de los láseres: brillo rojo en los ojos que crece y una mira de dispersión
       const ch = P.wch, ex = P.x - cx + Math.cos(P.angle) * 26, ey = P.y - cy + Math.sin(P.angle) * 26;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, 14 + ch * 30); g.addColorStop(0, ch >= 1 ? 'rgba(255,255,255,.95)' : 'rgba(254,202,202,.9)'); g.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = g; circle(ex, ey, 14 + ch * 30); ctx.fill();
-      const n = 2 + Math.round(ch * 5), spread = 0.05 + ch * 0.22; ctx.strokeStyle = `rgba(248,113,113,${0.15 + ch * 0.3})`; ctx.lineWidth = 1.5; ctx.setLineDash([6, 10]);
-      for (let k = 0; k < n; k++) { const a = P.angle + (k / (n - 1) - 0.5) * spread; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(a) * 420, ey + Math.sin(a) * 420); ctx.stroke(); }
+      const n = 2 + Math.round(ch * 5), spread = 0.05 + ch * 0.22; 
+      for (let k = 0; k < n; k++) efCarril(ctx, ex, ey, P.angle + (k / (n - 1) - 0.5) * spread, 420, 5, ch, '255,90,80', 0.4 + 0.5 * ch);
       ctx.restore();
     }
   }
@@ -2696,8 +2695,7 @@ function drawPlayerOver(cx, cy) {
     }
   }
   if (P.c.id === 'glacial' && P.blizzard > 0 && !P.dead) {   // ventisca alrededor
-    const x = P.x - cx, y = P.y - cy; ctx.save(); ctx.fillStyle = 'rgba(186,230,253,.1)'; circle(x, y, 360); ctx.fill(); ctx.strokeStyle = 'rgba(224,242,254,.35)'; ctx.lineWidth = 2; ctx.setLineDash([12, 10]); ctx.lineDashOffset = game.t * 60; efCirc(ctx, x, y, 360); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 60; k++) { const a = k * 2.4 + game.t * (1.5 + (k % 3) * 0.4), rr = 40 + ((k * 53) % 320); circle(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.5 + (k % 3)); ctx.fill(); } ctx.restore();
+glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
   }
   if (P.c.id === 'demonio' && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // cono de llamas del lanzallamas
     const blue = P.blueFire || ultBuff('hell'), range = P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1);
@@ -3337,4 +3335,12 @@ function renderMenuBg(dt) {
   C.top = g => { if (!T(g)) return t0 && t0(g); const r = g.r; hcirc(0, 0, r * 0.92, '#c2714f', '#5b2a1a', 2); ctx.strokeStyle = 'rgba(91,42,26,.7)'; ctx.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(-r * 0.1, k * r * 0.3); ctx.lineTo(r * 0.5, k * r * 0.22); ctx.stroke(); }
     const w = Math.sin(g.t * 5) * 2; hpoly([[r * 0.25, -r * 0.9], [-r * 1.3, -r * 0.75 + w], [-r * 1.5, w], [-r * 1.3, r * 0.75 + w], [r * 0.25, r * 0.9], [-r * 0.05, 0]], '#1c1917', '#0c0a09', 1.5); };
   C.face = g => { if (!T(g)) return f0 && f0(g); const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s2 of [-1, 1]) { hell(r * 0.55, s2 * r * 0.3, 3.4, 2, 0, 'rgba(74,222,128,.7)'); hell(r * 0.55, s2 * r * 0.3, 1.6, 1, 0, '#dcfce7'); } ctx.restore(); ctx.fillStyle = '#fef3c7'; for (let k = -2; k <= 2; k++) ctx.fillRect(r * 0.8, k * 3 - 1, 3, 2); };
+}
+
+function glVentisca(g, x, y, R, t, al) {   // ventisca de Glacial: niebla helada que gira por capas, ráfagas y copos arrastrados
+  const low = OPT.fx === 'bajo', A = efHoja('fx-humo', '#e4f5ff', 512, 256); efAura(g, x, y, R, '#a9defc', 0.7 * al, t); g.save();
+  if (A) for (let j = 0; j < 3; j++) { const n = low ? 4 : 8 + j * 2, r = R * (0.42 + 0.22 * j), v = 1.5 - j * 0.3; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * v + j * 0.7; g.globalAlpha = al * (0.13 + 0.05 * j) * (0.75 + 0.25 * Math.sin(t * 2 + i * 2.3)); efCuadro(g, A, 128, i % 3, x + Math.cos(a) * r, y + Math.sin(a) * r, R * (0.2 + 0.04 * j), a + 1.4); } }
+  if (!low) for (let j = 0; j < 4; j++) efTajo(g, x, y, R * (0.44 + 0.16 * j), t * (2.9 - j * 0.35) + j * 1.9, 3.6, 1, 0.2, '#dff4ff', al * 0.38);
+  g.lineCap = 'round'; for (let k = 0; k < (low ? 26 : 60); k++) { const v = 1.5 + (k % 3) * 0.4, a = k * 2.4 + t * v, r = 40 + (k * 53) % 310, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (k % 5 === 0) efCopito(g, X, Y, 6 + k % 4, 0.9 * al); else { g.globalAlpha = 0.8 * al; g.strokeStyle = '#fff'; g.lineWidth = 1.3 + (k % 3) * 0.8; g.beginPath(); g.arc(x, y, r, a - 9 * v / r, a); g.stroke(); } }
+  g.restore(); g.globalAlpha = 1;
 }

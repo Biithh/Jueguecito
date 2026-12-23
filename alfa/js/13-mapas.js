@@ -1798,9 +1798,7 @@ function drawZone(z, cx, cy) {
     const cs = Math.cos(z.ang), sn = Math.sin(z.ang), sx = z.x - cx, sy = z.y - cy;
     if (z.t < z.warn) {   // aviso
       const f2 = z.t / z.warn;
-      ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(z.t * (z.type === 'laser' ? 10 : 6)));
-      ctx.strokeStyle = z.type === 'laser' ? '#ef4444' : '#a16207'; ctx.lineWidth = z.type === 'laser' ? 4 : 150 * f2 + 20;
-      ctx.setLineDash(z.type === 'laser' ? [24, 14] : []); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + cs * z.len, sy + sn * z.len); ctx.stroke(); ctx.setLineDash([]);
+      efCarril(ctx, sx, sy, z.ang, z.len, z.type === 'laser' ? 35 : 72, f2, z.type === 'laser' ? '255,60,50' : '226,150,60');
       if (z.type === 'worm') { ctx.globalAlpha = 0.5; ctx.fillStyle = '#d6b37a'; for (let k = 0; k < 30; k++) { const d = Math.random() * z.len; circle(sx + cs * d + rand(-60, 60) * -sn, sy + sn * d + rand(-60, 60) * cs, rand(2, 5)); ctx.fill(); } }
     } else if (z.type === 'laser') {
       const fade2 = Math.min(1, (z.life - z.t) * 3);
@@ -2238,7 +2236,7 @@ function drawEnemy(e, cx, cy) {
   if (e.haste > 0) { ctx.strokeStyle = 'rgba(244,114,182,.7)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - r - 4 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.lineTo(x - r - 12 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.stroke(); } }
   if (e.skeleton && !fo) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
   if (ty === 'blindado') { if (!fo) { hrect(x - r * 0.7, y - r * 0.2, r * 1.4, r * 0.4, '#0f172a', null, 0, 2); ctx.fillStyle = '#f87171'; ctx.fillRect(x - r * 0.5, y - r * 0.08, r, r * 0.16); }
-    if (e.guard > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(148,163,184,.25)'; circle(x, y, r + 9); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.setLineDash([10, 5]); ctx.lineDashOffset = game.t * 30; efCirc(ctx, x, y, r + 9); ctx.setLineDash([]); } }
+    if (e.guard > 0) efBurbuja(ctx, x, y, r + 10, '#c9d6ea', 0.9, game.t * 1.4 + (e.seed || 0) * 7); }
   else if (ty === 'saltador' && !fo) { for (const s2 of [-1, 1]) { hell(x - r * 0.5, y + s2 * r * 0.9, r * 0.55, r * 0.25, s2 * 0.5, '#15803d', '#052e16', 1.5); hcirc(x + r * 0.45, y + s2 * r * 0.4, r * 0.28, '#fef9c3', '#052e16', 1); hcirc(x + r * 0.5, y + s2 * r * 0.4, r * 0.12, '#111'); } }
   else if (ty === 'nigromante') { if (e.cast > 0) { ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; efCirc(ctx, x, y, r + 6 + (0.5 - e.cast) * 40); } }
   else if (ty === 'mortero' && !fo) { hcirc(x, y, r * 0.6, '#1c1917', '#57534e', 2.5); hcirc(x, y, r * 0.3, e.sT < 0.5 ? '#f97316' : '#000'); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; hrect(x + Math.cos(a) * r - 3, y + Math.sin(a) * r - 3, 6, 6, '#57534e'); } }
