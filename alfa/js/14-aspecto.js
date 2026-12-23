@@ -2889,7 +2889,7 @@ function hudMedalla(x, y, r, c, xp, nivel) {   // retrato con la experiencia alr
   ctx.textAlign = 'center'; ctx.font = '900 12px Segoe UI, sans-serif'; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(70,34,0,.9)'; ctx.strokeText(t, x, py + 4.5); ctx.fillStyle = '#fff'; ctx.fillText(t, x, py + 4.5); ctx.textAlign = 'left';
 }
 function hudCartel(tx, sub) {   // cartel de oleada, jefe o aviso: entra de golpe sobre una cinta de sombra con filos y rombos de su color
-  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), y = Math.max(VH * 0.3 - 12, game.boss && !game.boss.dead ? 184 : 0), L = efLetra(tx, col, jefe), z = Math.min((MOBILE ? 34 : 46) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = sub ? 96 : 72, cy = y + (sub ? 13 : 0), x = VW / 2;
+  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), fase = /¡FASE/.test(tx), y = fase ? (MOBILE ? 104 : 136) : Math.max(VH * 0.3 - 12, game.boss && !game.boss.dead ? 184 : 0), L = efLetra(tx, col, jefe), z = Math.min((fase ? 21 : MOBILE ? 34 : 46) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = fase ? 34 : sub ? 96 : 72, cy = y + (sub ? 13 : 0) * (fase ? 0 : 1), x = VW / 2; if (fase) sub = '';   // el cambio de fase, en pequeño bajo la barra del jefe: no tapa la pelea
   ctx.save(); ctx.globalAlpha = al; const G = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0), b = efRGB(col); G.addColorStop(0, 'rgba(6,8,18,0)'); G.addColorStop(0.22, 'rgba(6,8,18,.66)'); G.addColorStop(0.78, 'rgba(6,8,18,.66)'); G.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = G; ctx.fillRect(x - W / 2, cy - H / 2, W, H);
   const F = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0); F.addColorStop(0, `rgba(${b},0)`); F.addColorStop(0.3, `rgba(${b},.95)`); F.addColorStop(0.7, `rgba(${b},.95)`); F.addColorStop(1, `rgba(${b},0)`); ctx.fillStyle = F; for (const s of [-1, 1]) { ctx.fillRect(x - W / 2, cy + s * H / 2 - 1, W, 2); ctx.save(); ctx.translate(x, cy + s * H / 2); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#0a0c16'; ctx.fillRect(-6.5, -6.5, 13, 13); ctx.fillStyle = col; ctx.fillRect(-4.2, -4.2, 8.4, 8.4); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-4.2, -4.2, 4.2, 4.2); ctx.restore(); ctx.fillStyle = F; }
   if (el < 0.9) { ctx.globalCompositeOperation = 'lighter'; const q = el / 0.9, u = x - W / 2 + W * (0.1 + 0.8 * q); ctx.globalAlpha = al * Math.sin(Math.PI * q); for (const s of [-1, 1]) ctx.drawImage(cdSoft(b), u - 90, cy + s * H / 2 - 7, 180, 14); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; }
@@ -3275,15 +3275,18 @@ function drawUltBar() {
     const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, sy = y - 30, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;
     panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#ef4444' : 'rgba(239,68,68,.45)', '#0b0e12');
     const t2 = f >= 1 ? `C · ${T.ic} ${T.n} · mantén C` : `C · ${T.n} · ${Math.ceil(cd)} s`;
-    ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.strokeText(t2, x + w / 2, sy + 17); ctx.fillStyle = '#fff'; ctx.fillText(t2, x + w / 2, sy + 17);
+    ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17);
   }
-  if (c.id === 'paragon') { const sy = y - 30, f = P.secCd > 0 ? 1 - P.secCd / (8 * (P.cdMult || 1)) : 1; panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#bae6fd' : 'rgba(186,230,253,.45)', '#0b0e12'); const t2 = f >= 1 ? 'C · Aliento helado' : `C · Aliento helado · ${Math.ceil(P.secCd)} s`; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.strokeText(t2, x + w / 2, sy + 17); ctx.fillStyle = '#fff'; ctx.fillText(t2, x + w / 2, sy + 17); }
+  if (c.id === 'paragon') { const sy = y - 30, f = P.secCd > 0 ? 1 - P.secCd / (8 * (P.cdMult || 1)) : 1; panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#bae6fd' : 'rgba(186,230,253,.45)', '#0b0e12'); const t2 = f >= 1 ? 'C · Aliento helado' : `C · Aliento helado · ${Math.ceil(P.secCd)} s`; ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17); }
   if (P.evoSec && EVO[c.id] && EVO[c.id].sec && c.id !== 'paragon') {   // segunda habilidad (tecla C)
     const ev = EVO[c.id], sy = y - 30, cd = ev.sec[1] * P.cdMult, f = P.secCd > 0 ? 1 - P.secCd / cd : 1;
     panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#c084fc' : 'rgba(192,132,252,.45)', '#0b0e12');
     const t2 = f >= 1 ? `C · ${ev.sec[0]}` : `C · ${ev.sec[0]} · ${Math.ceil(P.secCd)} s`;
-    ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.strokeText(t2, x + w / 2, sy + 17); ctx.fillStyle = '#fff'; ctx.fillText(t2, x + w / 2, sy + 17);
+    ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17);
   }
+}
+function hudRotulo(s, x, y) {   // texto claro sobre una barra de color: canto oscuro para que se lea
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(10,6,24,.92)'; ctx.strokeText(s, x, y); ctx.fillStyle = '#fff'; ctx.fillText(s, x, y); ctx.restore();
 }
 function drawCrosshair() {
   const x = P.autoAim ? P.aimX - cam.x : mouse.x, y = P.autoAim ? P.aimY - cam.y : mouse.y;

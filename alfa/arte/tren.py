@@ -149,13 +149,15 @@ def per(X, Y, f, sd, n=4):   # ruido suave periódico en Y
     for i in range(n): k = round(f*T/TAU)*(i+1) or 1; s = s+np.sin(X*f*(i+1)*(.8+.3*math.sin(sd+i))+math.cos(sd*2+i)*np.sin(Y*k*TAU/T+sd*i)*2+sd*3+i)*np.cos(Y*(k+i)*TAU/T+i*2+sd)/(i+1)
     return s/2
 def paisaje(out):
-    seed(77); hf = lambda X, Y: 10*per(X, Y, .008, 3)*np.clip((np.abs(X-1600)-520)/200, 0, 1)-60*np.clip(1-np.abs(X-rio(Y))/118, 0, 1)**.6
+    seed(77); hf = lambda X, Y: 10*per(X, Y, .008, 3)*np.clip((np.abs(X-1600)-520)/200, 0, 1)*np.clip((np.abs(X-carre(Y))-30)/90, 0, 1)-60*np.clip(1-np.abs(X-rio(Y))/118, 0, 1)**.6
     def cf(X, Y, Z):
-        n = per(X, Y, .02, 5); C = ramp(np.clip(.5+n*.35+NR.uniform(-.1, .1, np.shape(X)), 0, 1), [(0, '#4a5a22'), (.45, '#6f7c2c'), (.75, '#96943a'), (1, '#b8a248')]); d = np.abs(X-rio(Y)); C = np.where((d < 128)[..., None], lin('#b89a68'), C); C = np.where((d < 100)[..., None], lin('#2a4a4e'), C); p = np.clip(1-np.abs(np.abs(X-1600)-420)/70, 0, 1); C = C*(1-p[..., None]*.6)+lin('#7a6a4a')*p[..., None]*.6; return C*(.9+.2*NR.random((*np.shape(X), 1)))
+        n = per(X, Y, .02, 5); C = ramp(np.clip(.5+n*.35+NR.uniform(-.1, .1, np.shape(X)), 0, 1), [(0, '#4a5a22'), (.45, '#6f7c2c'), (.75, '#96943a'), (1, '#b8a248')]); q = X-carre(Y); e = np.abs(q)+9*per(X, Y, .05, 9); C = lin('#a88c5e')*np.clip((46-e)/14, 0, 1)[..., None]+C*(1-np.clip((46-e)/14, 0, 1)[..., None]); [C := C*(1-.34*np.exp(-((q-s*15)/7)**2)[..., None]) for s in (-1, 1)]; v = (np.exp(-(q/6)**2)*np.clip(.55+per(X, Y, .03, 4), 0, 1))[..., None]; C = C*(1-v*.7)+lin('#7d8a34')*v*.7; d = np.abs(X-rio(Y)); C = np.where((d < 128)[..., None], lin('#b89a68'), C); C = np.where((d < 100)[..., None], lin('#2a4a4e'), C); p = np.clip(1-np.abs(np.abs(X-1600)-420)/70, 0, 1); C = C*(1-p[..., None]*.6)+lin('#7a6a4a')*p[..., None]*.6; return C*(.9+.2*NR.random((*np.shape(X), 1)))
     terrain(-20, -100, 3220, T+100, 7, hf, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35)); YY = np.linspace(-100, T+100, 90); R = Polygon([(rio(y)-112, y) for y in YY]+[(rio(y)+112, y) for y in YY[::-1]]); slab(R, -26, -22, '#2f7a86', mat('rioo', .05, noise=.1, nscale=5, bump=.5, bscale=22, ao=0, coat=1), .2)
     def rep(f):   # coloca y repite en los bordes para que la costura no se vea
         return lambda x, y, *a: [f(x, y+q, *a) for q in (-T, 0, T) if -170 < y+q < T+170]
-    C_ = Polygon([(carre(y)-34, y) for y in YY]+[(carre(y)+34, y) for y in YY[::-1]]); slab(C_, -8, 4, '#a88c5e', soil(), 1); [slab(Polygon([(carre(y)+q-5, y) for y in YY]+[(carre(y)+q+5, y) for y in YY[::-1]]), 2, 4.6, '#8a7048', soil(), .3) for q in (-13, 13)]
+    for _ in range(420):   # el camino de tierra: matojos en los bordes y en la mediana, y piedrecitas
+        y = RNG.uniform(0, T); s = RNG.choice((-1, 0, 1)); x = carre(y)+(s*RNG.uniform(37, 50) if s else RNG.uniform(-4, 4)); z = RNG.uniform(5, 10) if s else 5
+        rep(lambda x, y: B(leaf()).add(tr(cbox(2.4, z, z, .3), x, y, 0, rot=RNG.uniform(0, 3)), pick(['#7d8a34', '#98993c', '#5f7228'])) if RNG.random() < .8 else B(stone(), True).add(tr(rock(4, .7), x, y, -1), '#a89a80'))(x, y)
     slab(sbox(1130, -100, 2070, T+100), -14, -2, '#57504a', soil(), 6); n = 9000; a, b = NR.uniform(1136, 2064, n), NR.uniform(0, T, n); sz = NR.uniform(3.4, 7, n)
     for i in range(n):
         if 1300 < a[i] < 1900: continue

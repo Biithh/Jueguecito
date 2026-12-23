@@ -788,7 +788,7 @@ function dhRevDraw(cx, cy, t) {
 
 // ---------------------------------------------------------------- el Rey Hielo (jefe final)
 function dhBossHpFor() { let hs = 0; DHX.hs.forEach(h => { hs += h.fr ? dhFriendPow() : dhHelpPow(h.i); }); return Math.max(4000 * DHV.K, (90 * dhStr() * 1.3 + hs) * 25 * (1 + 0.25 * dhTro())); }
-function dhBossDir() { const dx = DH_START.x - DH_CASTLE.x, dy = DH_START.y - DH_CASTLE.y, d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; }   // hacia dónde sale del castillo
+function dhBossDir() { const o = me && !me.dead ? me : DH_START, dx = o.x - DH_CASTLE.x, dy = o.y - DH_CASTLE.y, d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; }   // hacia dónde sale del castillo: hacia ti
 function dhBossStart(resume) {
   if (DHX.boss || DHS.done) return;
   if (!resume || !DHS.bossMax) { DHS.boss = 1; DHS.bossMax = DHS.bossHp = dhBossHpFor(); }
@@ -815,12 +815,14 @@ function dhBossTick(dt) {
   if (B.intro > 0) { B.intro -= dt; const k = 10 + (1 - Math.max(0, B.intro) / 3.2) * 150; B.x = DH_CASTLE.x + ux * k; B.y = DH_CASTLE.y + uy * k; if (Math.random() < dt * 30) dhChips(DH_CASTLE.x + rand(-130, 130), DH_CASTLE.y + rand(-70, 70), 1, undefined, 160); game.shake = Math.max(game.shake || 0, 3); return; }
   if (B.hp <= 0) { if (!DHX.win) dhBossWin(); return; }
   const pl = me; if (!pl) return;
-  // flota entre el castillo y tú
-  B.mvA += dt * (0.5 + B.ph * 0.2); const tx = clamp(DH_CASTLE.x + ux * 170 + (pl.x - DH_CASTLE.x) * 0.4 + Math.cos(B.mvA) * 120, 120, DHW - 120), ty = clamp(DH_CASTLE.y + uy * 170 + (pl.y - DH_CASTLE.y) * 0.35 + Math.sin(B.mvA * 1.3) * 60, 120, DHH - 120);
-  B.x += (tx - B.x) * Math.min(1, dt * 1.2); B.y += (ty - B.y) * Math.min(1, dt * 1.2); B.a = Math.atan2(pl.y - B.y, pl.x - B.x);
+  // flota entre el castillo y tú, siempre dentro de la vista
+  B.mvA += dt * (0.5 + B.ph * 0.2); let tx = clamp(DH_CASTLE.x + ux * 170 + (pl.x - DH_CASTLE.x) * 0.4 + Math.cos(B.mvA) * 120, 120, DHW - 120), ty = clamp(DH_CASTLE.y + uy * 170 + (pl.y - DH_CASTLE.y) * 0.35 + Math.sin(B.mvA * 1.3) * 60, 120, DHH - 120);
+  const gx = tx - pl.x, gy = ty - pl.y, gd = Math.hypot(gx, gy); if (gd < 135) { const q = gd > 40 ? Math.atan2(gy, gx) : Math.atan2(-uy, -ux); tx = pl.x + Math.cos(q) * 135; ty = pl.y + Math.sin(q) * 135; }   // no se te sienta encima
+  const vx = clamp(tx, cam.x + 90, cam.x + VW - 90), vy = clamp(ty, cam.y + Math.min(170, VH * 0.4), cam.y + VH - 70);
+  B.x += (vx - B.x) * Math.min(1, dt * 1.2); B.y += (vy - B.y) * Math.min(1, dt * 1.2); B.a = Math.atan2(pl.y - B.y, pl.x - B.x);
   if (Math.random() < dt * 8) dhP(B.x + rand(-30, 30), B.y + rand(-10, 20), rand(-10, 10), rand(10, 30), rand(0.6, 1), 10, 24, 'steam', false, { drag: 1 });
-  B.atkT -= dt;
-  if (B.atkT <= 0) { const k = (B.t * 7 | 0) % 2;
+  B.atkT -= dt; if (B.nk === undefined) B.nk = (B.t * 7 | 0) % 2;   // el ataque se decide antes para poder avisarlo
+  if (B.atkT <= 0) { const k = B.nk; B.nk = undefined;
     if (k === 0) {   // abanico de carámbanos
       B.atkT = 2.6 - B.ph * 0.5; const n = 5 + B.ph * 2, a0 = Math.atan2(pl.y - B.y + 30, pl.x - B.x);
       for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.16; DHX.ishards.push({ x: B.x + Math.cos(a) * 30, y: B.y - 30 + Math.sin(a) * 30, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, a, l: 2.4 }); }
@@ -832,7 +834,7 @@ function dhBossTick(dt) {
     }
   }
   B.frzT -= dt; if (B.frzT <= 0) { B.frzT = 9 - B.ph * 2; const free = DHX.hs.filter(h => h.ice <= 0); if (free.length) { const h = free[Math.random() * free.length | 0]; h.ice = 8; h.cube = 1; DHX.bolts.push({ x: h.x, y: h.y, x0: B.x, y0: B.y - 40, t: 0, T: 0.35, ice: 1, seed: Math.random() * 1e5 | 0 }); dhSnd('freeze'); dhText(h.x, h.y - 40, DHV.boss.trap + ' Acércate para soltarlo', dhTrapCol(), 13, 1.6); } }
-  if (DHX.t > B.say) { B.say = DHX.t + rand(6, 10); const L = DHV.boss.say; dhText(B.x, B.y - 96, L[Math.random() * L.length | 0], '#f1f5f9', 14, 2); }
+  if (DHX.t > B.say) { B.say = DHX.t + rand(6, 10); const L = DHV.boss.say; dhText(B.x, B.y - 96, L[Math.random() * L.length | 0], '#f1f5f9', 14, 2); DHX.texts[DHX.texts.length - 1].f = B; }   // la frase va con el jefe
 }
 function dhHazTick(dt) {   // carámbanos y púas
   const pl = me;
@@ -914,7 +916,8 @@ function dhTick(dt) {
 function dhFloor(cx, cy) {
   const c = ctx, t = DHX.t, x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy)), w = Math.min(DHW - x0, Math.ceil(VW) + 2), h = Math.min(DHH - y0, Math.ceil(VH) + 2);
   c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
-  dhFotoTick(); if (w > 0 && h > 0) c.drawImage(DH_MEADOW, x0 * DH_K, y0 * DH_K, w * DH_K, h * DH_K, x0 - cx, y0 - cy, w, h);
+  dhFotoTick(); if (DH_FOTO && (cx < 0 || cy < 0 || cx + VW > DHW || cy + VH > DHH)) { for (const [bx, by, bw, bh, ox, oy] of [[DHW, -200, 400, DHH + 400, 700, 0], [-400, -200, 400, DHH + 400, -700, 0], [0, DHH, DHW, 300, 0, 500], [0, -300, DHW, 300, 0, -500]]) { if (bx - cx > VW || bx + bw < cx || by - cy > VH || by + bh < cy) continue; c.save(); c.translate(-cx, -cy); c.fillStyle = dhPatron(ox, oy); c.fillRect(bx, by, bw, bh); c.fillStyle = 'rgba(8,10,28,.55)'; c.fillRect(bx, by, bw, bh); c.restore(); } }
+  if (w > 0 && h > 0) c.drawImage(DH_MEADOW, x0 * DH_K, y0 * DH_K, w * DH_K, h * DH_K, x0 - cx, y0 - cy, w, h);
   if (DHS.done) dhSpring(cx, cy, t);
   // el castillo (se derrumba al ganar)
   const W = DHX.win, B = DHX.boss;
@@ -937,11 +940,14 @@ function dhFloor(cx, cy) {
   for (const ch of DHX.hits) { const f = ch.hitT / 0.16; c.globalAlpha = f * 0.55; c.fillStyle = DHV.ice.hit; dhPoly(c, ch.inner, -cx + Math.cos(ch.hitA) * f * 1.5, -cy + Math.sin(ch.hitA) * f * 1.5); c.fill(); }
   for (const F of DHX.flashes) { const f = F.t / F.T, ch = F.c, s = 1 + f * 0.35; c.globalAlpha = (1 - f) * 0.95; c.fillStyle = '#ffffff'; c.beginPath(); ch.poly.forEach(([x, y], k) => { const px = ch.x + (x - ch.x) * s - cx, py = ch.y + (y - ch.y) * s - cy; k ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); c.fill(); }
   c.restore();
+  // abanico: los carriles por donde saldrán los disparos
+  if (B && B.hp > 0 && !(B.intro > 0) && B.nk === 0 && B.atkT < 0.75 && me && !me.dead) { const n = 5 + B.ph * 2, a0 = Math.atan2(me.y - B.y + 30, me.x - B.x), f = 1 - B.atkT / 0.75; for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.16; efCarril(c, B.x - cx + Math.cos(a) * 44, B.y - 30 - cy + Math.sin(a) * 44, a, 420, 8, f, '255,56,48', 0.35 + 0.5 * f); } }
   // avisos de las púas del Rey Hielo
   const Bo_ = DHV.boss; for (const k of DHX.spk) { const x = k.x - cx, y = k.y - cy, f = Math.min(1, k.t / k.T);
-    if (!k.done) { c.save(); c.globalAlpha = 0.3 + 0.4 * f; c.strokeStyle = DHV.boss.kf; c.lineWidth = 2.5; efAlcance(c, x, y, k.r); c.globalAlpha = 0.16 + 0.2 * f; c.fillStyle = DHV.boss.kf; c.beginPath(); c.arc(x, y, k.r * f, 0, TAU); c.fill(); c.restore(); }
+    if (!k.done) { c.drawImage(cdSoft('30,0,0'), x - k.r * 1.25, y - k.r * 1.25, k.r * 2.5, k.r * 2.5); efPonAviso(c, x, y, k.r, f, '255,56,48', t * 0.8 + k.x); }
     else { const g = Math.min(1, (k.t - k.T) / 0.1), out = Math.max(0, (k.t - k.T - 0.45) / 0.25); c.save(); c.globalAlpha = 1 - out;
-      const H = Bo_.shot === 'shard' && artGet('fx-hielo'); if (H) { const n = (H.naturalWidth || H.width) / 520; for (let q = 0; q < 8; q++) { const a = q * TAU / 8 + srnd(q, k.x) * 0.5, L = k.r * (0.8 + srnd(q, k.y) * 0.5) * g; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(H, (q & 1) * 260 * n, (q >> 1 & 1) * 160 * n, 260 * n, 160 * n, -L * 0.1, -L * 0.36, L * 1.15, L * 0.72); c.restore(); } c.restore(); continue; }
+      if (DHX.bw === 2) { for (let q = 0; q < 7; q++) { const a = q * TAU / 7 + srnd(q, k.x), d = q ? k.r * (0.45 + srnd(q, k.y) * 0.4) : 0; efLlama(c, x + Math.cos(a) * d, y + Math.sin(a) * d, k.r * (q ? 0.9 : 1.5) * g, t * 1.7 + q * 0.31, q); } c.restore(); continue; }   // en el Reino de Fuego brota lava ardiendo
+      const H = Bo_.shot === 'shard' ? artGet('fx-hielo') : dhTono('fx-hielo', DHX.bw === 1 ? '#4fd66a' : '#a06bff', 520, 320); if (H) { const n = (H.naturalWidth || H.width) / 520; for (let q = 0; q < 8; q++) { const a = q * TAU / 8 + srnd(q, k.x) * 0.5, L = k.r * (0.8 + srnd(q, k.y) * 0.5) * g; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(H, (q & 1) * 260 * n, (q >> 1 & 1) * 160 * n, 260 * n, 160 * n, -L * 0.1, -L * 0.36, L * 1.15, L * 0.72); c.restore(); } c.restore(); continue; }
       for (let q = 0; q < 9; q++) { const a = q * TAU / 9 + srnd(q, k.x) * 0.5, d = q ? k.r * (0.35 + srnd(q, k.y) * 0.45) : 0, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, hh = (14 + srnd(q, 3) * 10) * g;
         c.fillStyle = 'rgba(10,30,60,.35)'; c.beginPath(); c.moveTo(px - 6, py); c.lineTo(px + hh * 0.5, py + hh * 0.35); c.lineTo(px + 6, py); c.fill();
         c.fillStyle = DHV.boss.kf; c.strokeStyle = DHV.boss.ks; c.lineWidth = 1.3; c.beginPath(); c.moveTo(px - 6, py + 2); c.lineTo(px, py - hh); c.lineTo(px + 6, py + 2); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(px - 4, py + 1); c.lineTo(px, py - hh); c.lineTo(px - 0.5, py + 1); c.fill(); }
@@ -976,8 +982,11 @@ function dhBossDraw(x, y, a, t, k) {   // el jefe del reino (ORGALORG tiene su p
   const Bo = DHV.boss; if (Bo.id === 'orgalorg') { ctx.save(); ctx.translate(x, y + 16); ctx.scale(0.62 * k + 0.1, 0.62 * k + 0.1); drawOrgalorg(0, 0, t, {}); ctx.restore(); return; }
   drawAvatar(charById(Bo.id), x, y, a, { t, scale: Bo.sc * (k < 1 ? 0.8 : 1) });
 }
+const DH_TONO = {}; function dhTono(n, col, w, h) {   // la misma hoja con otro color, sin perder sus luces y sombras
+  const k = n + col; if (DH_TONO[k]) return DH_TONO[k]; const im = artGet(n); if (!im || !im.naturalWidth) return null; const cv = dhCv(w, h), g = cv.getContext('2d'); g.drawImage(im, 0, 0, w, h); g.globalCompositeOperation = 'color'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, w, h); return (DH_TONO[k] = cv);
+}
 function dhCube(c, x, y, r, f) {   // cubo (de hielo, caramelo, obsidiana o sombra) encima de alguien atrapado
-  const im = DHX.bw % 4 === 0 ? artGet('fx-cubo') : efHoja('fx-cubo', DHV.boss.cube[0], 640, 160); if (im) { const n = (im.naturalHeight || im.height), i = Math.abs(Math.round(x * 0.013 + r)) % 4; c.save(); c.globalAlpha = 0.86 * f; c.drawImage(im, i * n, 0, n, n, x - r * 1.45, y - r * 1.45, r * 2.9, r * 2.9); c.restore(); return; }
+  const im = DHX.bw % 4 === 0 ? artGet('fx-cubo') : dhTono('fx-cubo', DHX.bw === 1 ? '#ff5fb0' : DHV.boss.cube[0], 640, 160); if (im) { const n = (im.naturalHeight || im.height), i = Math.abs(Math.round(x * 0.013 + r)) % 4; c.save(); c.globalAlpha = 0.86 * f; c.drawImage(im, i * n, 0, n, n, x - r * 1.45, y - r * 1.45, r * 2.9, r * 2.9); c.restore(); return; }
   c.save(); c.globalAlpha = 0.72 * f; c.fillStyle = DHV.boss.cube[0]; c.strokeStyle = DHV.boss.cube[1]; c.lineWidth = 2; c.beginPath(); c.roundRect(x - r, y - r, r * 2, r * 2, 5); c.fill(); c.stroke();
   c.globalAlpha = 0.85 * f; c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - r + 4, y - r + 10); c.lineTo(x - r + 4, y - r + 4); c.lineTo(x - r + 12, y - r + 4); c.stroke();
   c.strokeStyle = 'rgba(30,80,140,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + r * 0.2, y - r); c.lineTo(x, y - r * 0.2); c.lineTo(x + r * 0.4, y + r * 0.3); c.stroke(); c.restore();
@@ -1028,11 +1037,11 @@ function dhAir(cx, cy) {
   for (const R of DHX.rings) { const k = 1 - R.l / R.L, r = R.r0 + (R.r1 - R.r0) * (1 - (1 - k) * (1 - k)); if (R.c === 'rgba(0,0,0,.35)' || efOnda(c, R.x - cx, R.y - cy, r, Math.min(0.94, k), R.c, (1 - k) * 0.8, dhFew())) continue; c.globalAlpha = (1 - k) * 0.9; c.strokeStyle = R.c; c.lineWidth = R.w * (1 - k * 0.5); efCirc(c, R.x - cx, R.y - cy, r); }
   c.globalAlpha = 1;
   // carámbanos del Rey Hielo
-  { const Bo = DHV.boss; for (const s of DHX.ishards) { c.save(); c.translate(s.x - cx, s.y - cy); c.rotate(s.a); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5;
-    if (Bo.shot === 'orb' && efBola(c, 0, 0, 9, `rgb(${Bo.sg})`, 1, -s.a + t * 2, s.a)) { c.restore(); continue; }
+  { const Bo = DHV.boss; for (const s of DHX.ishards) { c.save(); c.translate(s.x - cx, s.y - cy); c.rotate(s.a); c.globalAlpha = 0.75; c.drawImage(cdSoft('10,4,24'), -30, -26, 60, 52); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5;
+    if (Bo.shot === 'orb') { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; for (let q = 3; q > 0; q--) { c.globalAlpha = 0.5 - q * 0.12; c.drawImage(cdSoft(Bo.sg), -q * 13 - 13, -13 + q, 26, 26 - q * 2); } c.globalAlpha = 1; c.fillStyle = '#0d0618'; c.beginPath(); c.arc(0, 0, 17.5, 0, TAU); c.fill(); if (efBola(c, 0, 0, 15, `rgb(${Bo.sg})`, 1, -s.a + t * 2, s.a)) { c.restore(); continue; } }
     if (Bo.shot === 'orb') { c.globalAlpha = 0.8; c.drawImage(dhGlow(Bo.sg), -24, -24, 48, 48); c.globalAlpha = 0.5; c.drawImage(dhGlow(Bo.sg), -40, -10, 40, 20); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       c.fillStyle = Bo.sf; c.strokeStyle = Bo.ss; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 7, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-2, -2, 2.4, 0, TAU); c.fill(); c.restore(); continue; }
-    c.drawImage(dhGlow(Bo.sg), -18, -12, 36, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; { const H = artGet('fx-hielo'); if (H) { const q = (H.naturalWidth || H.width) / 520; c.drawImage(H, 0, 0, 260 * q, 160 * q, -24, -14, 46, 28); c.restore(); continue; } }
+    c.drawImage(dhGlow(Bo.sg), -34, -22, 68, 44); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; { const H = artGet('fx-hielo'); if (H) { const q = (H.naturalWidth || H.width) / 520; c.drawImage(H, 0, 0, 260 * q, 160 * q, -42, -25, 80, 49); c.restore(); continue; } }
     c.fillStyle = Bo.sf; c.strokeStyle = Bo.ss; c.lineWidth = 1.5; c.beginPath(); c.moveTo(14, 0); c.lineTo(-10, -5); c.lineTo(-6, 0); c.lineTo(-10, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); } }
   // el Rey Hielo
   const B = DHX.boss; if (B && (B.hp > 0 || (DHX.win && DHX.win.t < 0.15))) { const fly = B.intro > 0 ? 0 : Math.sin(t * 2.4) * 6, x = B.x - cx, y = B.y - cy - 30 + fly;
@@ -1046,7 +1055,7 @@ function dhAir(cx, cy) {
   if (DHX.arrow && me) { const a = Math.atan2(DHX.arrow[1] - me.y, DHX.arrow[0] - me.x), r = 54 + Math.sin(t * 6) * 4; c.save(); c.translate(me.x - cx + Math.cos(a) * r, me.y - cy + Math.sin(a) * r); c.rotate(a); c.fillStyle = '#e0f2fe'; c.strokeStyle = '#0c2236'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -9); c.lineTo(-2, 0); c.lineTo(-6, 9); c.closePath(); c.stroke(); c.fill(); c.restore(); }
   // textos que flotan
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  for (const T of DHX.texts) { const k = T.l / T.L, sc = k > 0.85 ? 1 + (k - 0.85) * 3 : 1; c.globalAlpha = Math.min(1, k * 2.5); c.font = `800 ${Math.round(T.z * sc)}px Segoe UI, sans-serif`; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 4; c.strokeText(T.s, T.x - cx, T.y - cy); c.fillStyle = T.c; c.fillText(T.s, T.x - cx, T.y - cy); }
+  for (const T of DHX.texts) { const k = T.l / T.L, sc = k > 0.85 ? 1 + (k - 0.85) * 3 : 1; c.globalAlpha = Math.min(1, k * 2.5); c.font = `800 ${Math.round(T.z * sc)}px Segoe UI, sans-serif`; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 4; c.strokeText(T.s, (T.f ? T.f.x : T.x) - cx, (T.f ? T.f.y - 128 : T.y) - cy); c.fillStyle = T.c; c.fillText(T.s, (T.f ? T.f.x : T.x) - cx, (T.f ? T.f.y - 128 : T.y) - cy); }
   c.restore();
 }
 
@@ -1114,16 +1123,18 @@ function dhHud() {   // centro y derecha
     c.globalAlpha = a; c.font = 'bold 14px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) + 36, yy = MOBILE ? 104 : VH - 82; panel(cxm - tw / 2, yy, tw, 62); c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(l1, cxm, yy + 22); c.fillText(l2, cxm, yy + 42); c.font = '11.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText(`Rompe ${DHV.matA} y busca lo que esconde`, cxm, yy + 57); c.globalAlpha = 1; }
   if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(cxm, VH * 0.62); c.scale(s, s); c.strokeText('¡Pulsa para soltarte!', 0, 0); c.fillStyle = dhTrapCol(); c.fillText('¡Pulsa para soltarte!', 0, 0); c.restore(); }
   // rótulo del reino al llegar
-  if (DHX.wPop) { const f = DHX.wPop.t / 3.6, a = f < 0.12 ? f / 0.12 : f > 0.8 ? (1 - f) / 0.2 : 1, s = 1 + Math.max(0, 0.12 - f) * 2; c.save(); c.globalAlpha = a; c.translate(cxm, VH * 0.34); c.scale(s, s); c.textAlign = 'center'; c.lineJoin = 'round';
-    { const G = c.createLinearGradient(-430, 0, 430, 0); G.addColorStop(0, 'rgba(8,11,22,0)'); G.addColorStop(0.24, 'rgba(8,11,22,.8)'); G.addColorStop(0.76, 'rgba(8,11,22,.8)'); G.addColorStop(1, 'rgba(8,11,22,0)'); const y1 = dhTro() ? 70 : 46; c.fillStyle = G; c.fillRect(-430, -66, 860, y1 + 66); const L = c.createLinearGradient(-380, 0, 380, 0); L.addColorStop(0, 'rgba(255,255,255,0)'); L.addColorStop(0.5, DH_WT[DHS.world] || '#fff'); L.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = L; c.fillRect(-380, -67, 760, 2); c.fillRect(-380, y1 - 1, 760, 2); }   // banda oscura: el título se lee sobre cualquier hielo
-    c.font = '800 15px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.strokeStyle = '#0b1220'; c.lineWidth = 4; const n = `Reino ${DHS.world + 1} de ${DH_WORLDS.length}`; c.strokeText(n, 0, -44); c.fillText(n, 0, -44);
-    c.font = '900 46px Segoe UI, sans-serif'; c.lineWidth = 9; c.strokeText(DHV.name, 0, 0); c.fillStyle = DH_WT[DHS.world] || '#fff'; c.fillText(DHV.name, 0, 0); dhIcon(c, DHV.icon, 0, -92, 72);
-    c.font = '700 16px Segoe UI, sans-serif'; c.lineWidth = 4; c.strokeText(DHV.intro[1], 0, 30); c.fillStyle = '#fff'; c.fillText(DHV.intro[1], 0, 30);
-    if (dhTro()) { const tt = `Fuerza ×${dhFmt(dhTroStr())}`; c.font = '700 13px Segoe UI, sans-serif'; const nt = dhTro(), x0 = -(nt * 24 + c.measureText(tt).width) / 2; c.textAlign = 'left'; c.strokeText(tt, x0 + nt * 24 + 4, 56); c.fillStyle = '#fde68a'; c.fillText(tt, x0 + nt * 24 + 4, 56); for (let i = 0; i < nt; i++) dhIcon(c, DH_WORLDS[i].trophy[0], x0 + 11 + i * 24, 51, 25); c.textAlign = 'center'; }
+  if (DHX.wPop) { const f = DHX.wPop.t / 3.6, el = DHX.wPop.t, a = f < 0.1 ? f / 0.1 : f > 0.8 ? (1 - f) / 0.2 : 1, k = Math.min(1, el / 0.3), col = DH_WT[DHS.world] || '#fff', b = efRGB(col), L = efLetra(DHV.name, col, true), z = Math.min((MOBILE ? 38 : 54) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, DHV.intro[1].length * 8.6) + 260) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = dhTro() ? 136 : 112;
+    c.save(); c.globalAlpha = a; c.translate(cxm, me && me.y - cam.y < VH * 0.52 ? VH * 0.72 : VH * 0.32); c.textAlign = 'center'; c.lineJoin = 'round';   // si estás en la mitad de arriba, el rótulo sale por debajo
+    { const G = c.createLinearGradient(-W / 2, 0, W / 2, 0); G.addColorStop(0, 'rgba(6,8,18,0)'); G.addColorStop(0.22, 'rgba(6,8,18,.74)'); G.addColorStop(0.78, 'rgba(6,8,18,.74)'); G.addColorStop(1, 'rgba(6,8,18,0)'); c.fillStyle = G; c.fillRect(-W / 2, -54, W, H); const F = c.createLinearGradient(-W / 2, 0, W / 2, 0); F.addColorStop(0, `rgba(${b},0)`); F.addColorStop(0.3, `rgba(${b},.95)`); F.addColorStop(0.7, `rgba(${b},.95)`); F.addColorStop(1, `rgba(${b},0)`); for (const y1 of [-54, H - 54]) { c.fillStyle = F; c.fillRect(-W / 2, y1 - 1, W, 2); } c.save(); c.translate(0, H - 54); c.rotate(Math.PI / 4); c.fillStyle = '#0a0c16'; c.fillRect(-6.5, -6.5, 13, 13); c.fillStyle = col; c.fillRect(-4.2, -4.2, 8.4, 8.4); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-4.2, -4.2, 4.2, 4.2); c.restore(); }   // la misma cinta que el resto de los carteles
+    c.drawImage(cdSoft('6,8,18'), -56, -110, 112, 112); dhIcon(c, DHV.icon, 0, -58, 64); c.font = '800 13px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.strokeStyle = 'rgba(4,5,12,.85)'; c.lineWidth = 3.4; const n = `Reino ${DHS.world + 1} de ${DH_WORLDS.length}`; c.strokeText(n, 0, -16); c.fillText(n, 0, -16);
+    { const e = z * (k < 1 ? 1.7 - 0.7 * rkBack(k) : 1); c.save(); c.translate(0, 13); c.scale(e, e); c.imageSmoothingQuality = 'high'; c.drawImage(L.c, -L.c.width / 2, -L.c.height / 2 - 1); c.restore(); }
+    c.font = '600 16px Segoe UI, sans-serif'; c.strokeText(DHV.intro[1], 0, 50); c.fillStyle = '#f2f5fb'; c.fillText(DHV.intro[1], 0, 50);
+    if (dhTro()) { const tt = `Fuerza ×${String(Math.round(dhTroStr() * 100) / 100).replace('.', ',')}`; c.font = '700 13px Segoe UI, sans-serif'; const nt = dhTro(), x0 = -(nt * 24 + c.measureText(tt).width) / 2; c.textAlign = 'left'; c.strokeText(tt, x0 + nt * 24 + 4, 69); c.fillStyle = '#fde68a'; c.fillText(tt, x0 + nt * 24 + 4, 69); for (let i = 0; i < nt; i++) dhIcon(c, DH_WORLDS[i].trophy[0], x0 + 11 + i * 24, 64, 25); }
     c.restore(); }
   // gotas que vuelan al marcador
   const gx = 30, gy = 34;
-  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = f > 0.7 ? Math.max(0.12, (1 - f) / 0.3) : 1;
+  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = clamp((0.93 - f) / 0.2, 0, 1);   // se apagan antes de llegar a la cifra
+   
     c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 * va; c.drawImage(dhGlow(DHV.ice.dropG), px - 12, py - 12, 24, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = va; dhDropIcon(c, px, py, 0.55 + (1 - f) * 0.45); }
   c.restore(); c.textAlign = 'left';
 }

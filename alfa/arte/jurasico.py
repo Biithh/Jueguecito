@@ -223,7 +223,8 @@ def hojota(x, y, r):   # planta de hoja grande, tipo costilla
             for j in (range(1, n+1) if s > 0 else range(n-1, 0, -1)): t = j/n; w = L*.36*math.sin(math.pi*t**.8)*(1 if j % 2 else .72); V.append((L*t, s*w, 8+14*math.sin(t*2.6)-7*t))
         B(leaf(), True).add(tr((np.array(V), [[0, j, j+1] for j in range(1, len(V)-1)]), x, y, z, rot=a), jit(c, .12)); B(leaf(), True).add(tr(tube([(0, 0, 9), (L*.5, 0, 22), (L*.96, 0, 11)], 1.1, 5, .4), x, y, z, rot=a), '#9fd06a')
 def plaza():
-    x, y = PLA; ringstones(x, y, 150, 176, 36, gz(x, y)-2, 9, HOR, b=3); cobbles(circle(x, y, 148, 60).difference(circle(x, y, 64, 40)), 34, gz(x, y)-1, 6, ['#b59a72', '#a58a62', '#c4aa82', '#97805a'], gap=3)
+    x, y = PLA; ringstones(x, y, 150, 176, 19, gz(x, y)-2, 9, HOR, b=3, a0=-math.pi/2+1.5, a1=-math.pi/2-1.5+TAU); slab(Polygon([pol_(x, y, a, r) for r, L in ((177, np.linspace(-1.48, 1.48, 60)), (149, np.linspace(1.48, -1.48, 60))) for a in L-math.pi/2]), gz(x, y)-2, gz(x, y)+7, HOR[0], stone(), 2);   # placa de una pieza bajo el rótulo
+    cobbles(circle(x, y, 148, 60).difference(circle(x, y, 64, 40)), 34, gz(x, y)-1, 6, ['#b59a72', '#a58a62', '#c4aa82', '#97805a'], gap=3)
     slab(circle(x, y, 62, 50), gz(x, y)-4, gz(x, y)+4, '#e2d2a8', stone(), b=2); z = gz(x, y)+4; B(gloss(), True).add(tube(cur([(x-30, y+18, z+1), (x-10, y-20, z+1), (x+20, y-14, z+1), (x+26, y+12, z+1), (x+4, y+16, z+1)]), 4, 8, 1.6), '#7a6440')   # fósil enroscado en el suelo
     for i in range(18): t = i/17; a = -2.4+t*5.2; r = 40-t*22; px, py = x+math.cos(a)*r, y+math.sin(a)*r; [B(gloss(), True).add(tube([(px, py, z+1), (px+math.cos(a+s*.2)*s*9, py+math.sin(a+s*.2)*s*9, z)], 1.3, 5), '#7a6440') for s in (-1, 1)]
     for i in range(6): a = i*TAU/6+.52; px, py = x+math.cos(a)*196, y+math.sin(a)*196; poste(px, py, 66)

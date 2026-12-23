@@ -708,8 +708,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !ne
 // =============================================================== utilidades de juego
 function updateCam(dt) {
   const mg = curBiome === 'base' ? 250 : 0;   // en la base la cámara asoma por encima de la muralla: se ve el mar de nubes
-  const tx = VW >= WORLD.w + mg * 2 ? (WORLD.w - VW) / 2 : clamp(P.x - VW / 2, -mg, WORLD.w + mg - VW);
-  const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, -mg, WORLD.h + mg - VH);
+  const mv = MOBILE && !mg && dhOn(), mx = mv ? 190 : mg, my = mv ? 80 : mg;   // en el móvil, el Reino Helado asoma por el borde: los botones no tapan al personaje en las esquinas
+  const tx = VW >= WORLD.w + mg * 2 ? (WORLD.w - VW) / 2 : clamp(P.x - VW / 2, -mx, WORLD.w + mx - VW);
+  const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, -my, WORLD.h + my - VH);
   if (!dt) { cam.x = tx; cam.y = ty; return; }
   const cc = curBiome === 'base' ? cdCine(tx, ty) : null; if (cc) { const q = 1 - Math.exp(-dt * 7); cam.x += (cc[0] - cam.x) * q; cam.y += (cc[1] - cam.y) * q; return; }   // al elegir mapa, la cámara acompaña a la luz hasta el portal
   const k = 1 - Math.exp(-dt * 12);      // la cámara sigue al jugador con suavidad
