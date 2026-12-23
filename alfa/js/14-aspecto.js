@@ -2310,8 +2310,7 @@ function render() {
     }
     if (m.lock) {   // mira de fijación del cañón de hombro
       const tx = (m.target && !m.target.dead ? m.target.x : m.x) - cx, ty = (m.target && !m.target.dead ? m.target.y : m.y) - cy;
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
-      for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + game.t * 4, r = m.r * (1.4 - f * 0.5); ctx.beginPath(); ctx.moveTo(tx + Math.cos(a) * r, ty + Math.sin(a) * r); ctx.lineTo(tx + Math.cos(a) * (r - 7), ty + Math.sin(a) * (r - 7)); ctx.stroke(); }
+      efMira(ctx, tx, ty, m.r * (1.7 - 0.7 * Math.min(1, f * 1.8)), 0.8 - f * 0.8, Math.min(1, f * 8) * Math.min(1, (1 - f) * 5));
       continue;
     }
     if (m.sphere || m.hammer) {   // esfera de energía o martillo cayendo
@@ -2353,9 +2352,7 @@ function render() {
     if (b.arrow) {
       const a = Math.atan2(b.vy, b.vx);
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-      ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(6, 0); ctx.stroke();
-      ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(4, -3.5); ctx.lineTo(4, 3.5); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fca5a5'; ctx.fillRect(-15, -3, 4, 6);
+      if (!efArma(ctx, 'flecha', 0, 0, 34, 0)) { ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(6, 0); ctx.stroke(); }
       ctx.restore();
       continue;
     }
@@ -2384,12 +2381,9 @@ function render() {
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(16,20,44,.85)'; ctx.lineWidth = 3; ctx.strokeText('Aliado', x, y + 34); ctx.fillText('Aliado', x, y + 34); continue;
     }
-    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; efCirc(ctx, x, y, al.r + 8); ctx.globalAlpha = 1;
+    efAura(ctx, x, y, al.r + 13, al.imp ? '#ff4a42' : '#b06cff', 0.75 + 0.2 * Math.sin(game.t * 4), game.t);
     drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
-    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
-    ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
-    ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
+    efVidaAliado(ctx, x, y - al.r - 16, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : '#a95cff', al.imp ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)

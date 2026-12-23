@@ -2316,7 +2316,7 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.chill > 0 && !(e.frozen > 0)) {   // se va poniendo azul según lo frío que esté
     efFrio(ctx, x, y, r, Math.min(1, e.chill / 100), esd);
   }
-  if (e.frost > 0 && !(e.frozen > 0)) { ctx.fillStyle = '#a5f3fc'; for (let k = 0; k < e.frost; k++) { circle(x - 8 + k * 4, y + r + 6, 1.8); ctx.fill(); } }
+  if (e.frost > 0 && !(e.frozen > 0)) for (let k = 0; k < e.frost; k++) efCopito(ctx, x + (k - (e.frost - 1) / 2) * 9, y + r + 8, 5.2, 0.95);
   if (e.fcold > 0 || e._fcN) drawFcold(e, x, y, r);   // cargas de «Frío acumulado»
   if (e.frozen > 0 || e._fz) iceCubeVisual(e, x, y, r);   // cubo de hielo: se forma, se agrieta y estalla
   // ojos

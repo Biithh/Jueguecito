@@ -632,6 +632,18 @@ function efNota(g, x, y, s, col, doble, giro = 0) {   // nota musical modelada (
 function efAturde(g, x, y) {   // aturdido: tres estrellas de oro que dan vueltas sobre la cabeza y dejan rastro
   const t = game.t; y -= 9; for (let i = 0; i < 3; i++) { const a = t * 5 + i * TAU / 3, z = 0.5 + 0.5 * Math.sin(a), s = 6 + 2.6 * z; if (OPT.fx !== 'bajo') { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 1; k < 5; k++) { const b = a - k * 0.17, q = 3.4 - k * 0.5; g.globalAlpha = 0.4 - k * 0.08; g.drawImage(cdSoft('255,214,90'), x + Math.cos(b) * 17 - q, y + Math.sin(b) * 6 - q, q * 2, q * 2); } g.restore(); } efAstro(g, x + Math.cos(a) * 17, y + Math.sin(a) * 6, s, t * 2 + i, 1); }
 }
+function efMira(g, x, y, r, rot, al) {   // mira de fijación: cuatro esquinas biseladas y triángulos que se cierran sobre el blanco
+  const c = efEstHoja('mira', 192, (q, H) => { const R = H * 0.8; q.lineCap = 'round'; q.lineJoin = 'round'; for (const [w, col] of [[17, 'rgba(30,2,4,.75)'], [11, '#c81420'], [6, '#ff4b45'], [2, '#ffd9cc']]) { q.strokeStyle = col; q.lineWidth = w; for (let i = 0; i < 4; i++) { q.save(); q.rotate(i * TAU / 4); q.beginPath(); q.arc(0, 0, R, -0.36, 0.36); q.stroke(); q.beginPath(); q.moveTo(R * 0.62, 0); q.lineTo(R * 0.84, 0); q.stroke(); q.restore(); } } });
+  g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(rot); const s = r * 1.25; g.drawImage(c, -s, -s, s * 2, s * 2); g.rotate(-rot * 2.4); const z = s * 0.72; g.globalAlpha = al * 0.6; g.drawImage(c, -z, -z, z * 2, z * 2); g.restore();
+}
+function efCopito(g, x, y, r, al) {   // carga de frío: cristal de nieve con canto oscuro
+  const c = efEstHoja('copito', 64, (q, H) => { q.lineCap = 'round'; for (const [w, col] of [[13, 'rgba(8,38,74,.85)'], [7, '#7fd6ff'], [3, '#f2fdff']]) { q.strokeStyle = col; q.lineWidth = w; for (let i = 0; i < 6; i++) { q.save(); q.rotate(i * TAU / 6); q.beginPath(); q.moveTo(0, 0); q.lineTo(H * 0.76, 0); q.moveTo(H * 0.44, 0); q.lineTo(H * 0.66, H * 0.24); q.moveTo(H * 0.44, 0); q.lineTo(H * 0.66, -H * 0.24); q.stroke(); q.restore(); } } });
+  g.globalAlpha = al; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1;
+}
+function efVidaAliado(g, x, y, w, k, col, txt) {   // barra y nombre de un aliado: cápsula con brillo y etiqueta legible
+  k = clamp(k, 0, 1); g.fillStyle = 'rgba(8,8,16,.82)'; g.beginPath(); g.roundRect(x - w / 2 - 1.5, y - 1.5, w + 3, 8, 4); g.fill(); if (k > 0) { const L = Math.max(3, w * k); g.fillStyle = col; g.beginPath(); g.roundRect(x - w / 2, y, L, 5, 2.5); g.fill(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x - w / 2 + 1.2, y + 0.8, L - 2.4, 1.3); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - w / 2 + 1, y + 3.4, L - 2, 1.4); }
+  if (txt) { g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(10,8,26,.85)'; g.strokeText(txt, x, y - 6); g.fillStyle = '#f3ecff'; g.fillText(txt, x, y - 6); }
+}
 function efVida(g, x, y, w, e) {   // barra de vida: cápsula con canto, relleno con brillo y el golpe reciente que se vacía en blanco
   const k = clamp(e.hp / e.maxHp, 0, 1), t = game.t; if (e._hv === undefined || e._hv < k || t < (e._hvT || 0)) e._hv = k; e._hv = Math.max(k, e._hv - Math.min(0.1, t - (e._hvT || t)) * 0.9); e._hvT = t;
   const X = x - w / 2, H = 5; g.fillStyle = 'rgba(8,8,16,.82)'; g.beginPath(); g.roundRect(X - 1.5, y - 1.5, w + 3, H + 3, 4); g.fill(); if (e._hv > k + 0.004) { g.fillStyle = '#fff1d6'; g.fillRect(X + w * k, y, w * (e._hv - k), H); }
