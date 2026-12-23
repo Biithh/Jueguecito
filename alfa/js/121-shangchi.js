@@ -191,13 +191,7 @@ function sqAir(Q, cx, cy) {
   if (Q.sqWhip > 0) {   // los diez anillos encadenados barren el arco
     const p = 1 - Q.sqWhip / SQ_WHIP_T, arc = 1.15, L = Q.sqWL || 235, a0 = Q.sqWA !== undefined ? Q.sqWA : Q.angle;
     const e = rkOut(Math.min(1, p * 1.25)), a = a0 - arc + 2 * arc * e, ext = Math.min(1, p * 4) * (p > 0.8 ? 1 - (p - 0.8) * 2.5 : 1);
-    g.save(); g.globalCompositeOperation = 'lighter';
-    const from = Math.max(a0 - arc, a - 1.1);   // estela del barrido: abanico de luz que se apaga hacia atrás
-    for (let i = 0; i < 3; i++) {
-      const gr = g.createRadialGradient(x, y, 20, x, y, L * ext + 10); gr.addColorStop(0, `rgba(${SQ_B},0)`); gr.addColorStop(0.55, `rgba(${SQ_B},${0.16 - i * 0.04})`); gr.addColorStop(0.95, `rgba(${SQ_BL},${0.38 - i * 0.1})`); gr.addColorStop(1, `rgba(${SQ_BL},0)`);
-      g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.arc(x, y, L * ext + 10, from + (a - from) * i * 0.3, a); g.closePath(); g.fill();
-    }
-    g.restore();
+    if (ext > 0.05) { const L1 = L * ext + 12, b = Math.min(1.7, a - a0 + arc); efTajo(g, x, y, L1, a - 0.3, Math.max(0.5, b), 1, 0.1, `rgb(${SQ_B})`, 0.85 * ext); efTajo(g, x, y, L1 * 0.72, a - 0.2, Math.max(0.4, b * 0.7), 1, 0.2, `rgb(${SQ_BL})`, 0.5 * ext); }   // aire que corta el látigo, con la cola deshecha
     // la cadena: 10 anillos con un hilo de energía, un poco curvada por la inercia
     const pts = [];
     for (let k = 0; k < 10; k++) { const q = (k + 1) / 10, lag = -q * q * 0.32 * (p < 0.85 ? 1 : 0), aa = a + lag; pts.push([x + Math.cos(aa) * (18 + (L - 18) * q * ext), y + Math.sin(aa) * (18 + (L - 18) * q * ext)]); }
