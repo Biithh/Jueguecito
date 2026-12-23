@@ -3,7 +3,7 @@
 // El plano cambia en cada partida (genClaro, genMaze), así que no hay una foto entera: el suelo son baldosas y los muros tramos modelados en 3D (arte/claro.py, arte/laberinto.py).
 // `azar` en FT: genProps levanta los muros como siempre y ftGen solo añade lo fijo; `muros` los dibuja; `sinfoto`: no hay foto del mapa. Prefijo: mu
 FT_DATA.laberinto = { wall: [], sol: [], agua: [], luz: [], fuego: [], copa: [], poza: [] };
-let muLuces = null;
+let muLuces = null; const muBrillos = [];   // luces de los pasillos del Claro que se adivinan a través de la penumbra (las pinta drawMazeFog)
 function muSuelo(g, cx, cy, hoja, S, elige) {   // baldosas de 208 px que casan entre sí, en la hoja de 5×3
   const im = artGet(hoja); g.fillStyle = FT[curBiome].bg; g.fillRect(0, 0, VW, VH); if (!im) return; const K = im.naturalWidth / 1040;
   for (let j = Math.floor(cy / S); j * S < cy + VH; j++) for (let i = Math.floor(cx / S); i * S < cx + VW; i++) { const v = elige(srnd(i * 91 + j * 37, 2601), srnd(i * 53 - j * 71, 2602)); g.drawImage(im, (v % 5) * 208 * K, Math.floor(v / 5) * 208 * K, 208 * K, 208 * K, i * S - cx, j * S - cy, S + 0.7, S + 0.7); }
@@ -33,13 +33,25 @@ const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x 
   const HOJA = 'claro-piezas', C = 2400, PO = 200; let nudos = null, nudosDe = null;
   const RESTO = [[370, 520, 100, 80], [472, 520, 70, 70], [604, 530, 156, 100], [740, 540, 116, 120], [860, 540, 70, 70]];
   const GEN = [[0, 26, [[2670, 2640], [2670, 2560], [2880, 2590], [2640, 2900]]], [3, 26, [[2160, 2300], [2260, 2250], [2340, 2380], [2050, 2420]]], [2, 34, [[2400, 1900], [2400, 2200], [2290, 2400], [1880, 2400]]], [5, 24, [[2480, 2640], [2560, 2470], [2620, 2400], [2880, 2390]]], [1, 24, [[2700, 2130], [2620, 2200], [2560, 2300]]], [7, 34, [[2130, 2190], [2200, 2240], [2260, 2170]]]];
+  const SECTOR = [[2, 5], [0, 3, 1], [7, 2], [4, 3], [6, 0, 1], [5, 2], [7, 4], [1, 6, 3]];   // cada rumbo del laberinto tiene lo suyo, y así se sabe por dónde se anda: 0 campamento, 1 cesto de fuego, 2 raíces, 3 huesos, 4 zarpazo, 5 rosal, 6 escalera, 7 rejilla
+  function resto(g, n, x, y, a, t, low) {
+    if (n !== 4 && n !== 7) { g.globalAlpha = 0.34; const s = n === 1 ? 46 : 84; g.drawImage(cdSoft('8,12,10'), x - s + 8, y - s * 0.8 + 12, s * 2, s * 1.7); g.globalAlpha = 1; }
+    const X = 130 + (n % 4) * 260, Y = 130 + (n >> 2) * 260; ftPiece(g, 'claro-restos', X, Y, 252, 252, x, y, 0.62, a); g.save(); g.globalCompositeOperation = 'lighter';
+    if (n === 1 || n === 2 || n === 7) muBrillos.push([x, y, n === 1 ? '255,150,60' : n === 2 ? '90,220,220' : '70,230,160', n === 1 ? 120 : 74, t * (n === 1 ? 9 : 1.6) + x]);
+    if (n === 1) { const f = 0.42 + 0.07 * Math.sin(t * 9 + x) * Math.sin(t * 5.3 + y); g.globalAlpha = f; g.drawImage(cdSoft('255,150,60'), x - 170, y - 170, 340, 340); g.globalAlpha = 1; g.translate(x, y + 2); g.scale(0.6, 0.6); cdFire(g, 0, 0, t + x * 0.01); }
+    else if (n === 2) { g.globalAlpha = 0.3 + 0.08 * Math.sin(t * 1.6 + x); g.drawImage(cdSoft('90,220,220'), x - 100, y - 100, 200, 200); if (!low) for (let k = 0; k < 5; k++) { const f = (t * 0.22 + k / 5 + srnd(k, 2691)) % 1, u = k * 2.4 + x; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.drawImage(cdSoft('170,255,240'), x + Math.cos(u) * 44 + Math.sin(t + k) * 7 - 6, y + Math.sin(u) * 40 - f * 34 - 6, 12, 12); } }
+    else if (n === 7) { g.globalAlpha = 0.36 + 0.08 * Math.sin(t * 2 + y); g.drawImage(cdSoft('70,230,160'), x - 78, y - 78, 156, 156); if (!low) for (let k = 0; k < 3; k++) { const f = (t * 0.25 + k / 3) % 1, r = 12 + f * 30; g.globalAlpha = 0.2 * Math.sin(f * Math.PI); g.drawImage(cdSoft('170,240,210'), x + Math.sin(k * 3 + t * 0.6) * 12 - r, y - f * 40 - r, r * 2, r * 2); } }
+    g.restore(); g.globalAlpha = 1;
+  }
   const fuera = (x, y) => Math.abs(x - C) > 660 || Math.abs(y - C) > 660;
   FT.claro = {
     bg: '#2e342c', azar: true,
-    bajo(g, cx, cy, t, low) { muSuelo(g, cx, cy, 'claro-losas', 208, (a, b) => a < 0.5 ? [0, 2, 5, 8, 10, 14][Math.floor(b * 6)] : Math.floor(b * 15)); g.save(); g.translate(-cx, -cy); muSombras(g, mapWalls.filter(w => w.stone && !w.gate && muVe(w, 90)), 24, 32, 'rgba(8,14,12,.44)'); g.restore(); },   // las sombras van antes que la foto: la de la muralla cae fuera
+    bajo(g, cx, cy, t, low) { muSuelo(g, cx, cy, 'claro-losas', 208, (a, b) => a < 0.5 ? [0, 2, 5, 8, 10, 14][Math.floor(b * 6)] : [1, 3, 4, 6, 7, 9, 11, 12, 13, 1, 4, 6, 9, 12, 13, 1, 4, 6, 9, 12][Math.floor(b * 20)]); g.save(); g.translate(-cx, -cy); muSombras(g, mapWalls.filter(w => w.stone && !w.gate && muVe(w, 90)), 24, 32, 'rgba(8,14,12,.44)'); g.restore(); },   // las sombras van antes que la foto: la de la muralla cae fuera
     ground(g, t, low) {
-      for (let j = Math.floor(cam.y / PO); j * PO < cam.y + VH + 100; j++) for (let i = Math.floor(cam.x / PO); i * PO < cam.x + VW + 100; i++) {   // lo que dejaron otros corredores, siempre en el mismo sitio
-        const h = srnd(i * 31 + j * 57, 2611); if (h > 0.17) continue; const x = (i + 0.36 + srnd(i, j + 2612) * 0.28) * PO, y = (j + 0.36 + srnd(j, i + 2613) * 0.28) * PO; if (!fuera(x, y)) continue; const k = Math.floor(srnd(i * 7 + j, 2614) * 5), R = RESTO[k]; g.globalAlpha = 0.4; g.drawImage(cdSoft('8,12,10'), x - R[2] * 0.42, y - R[3] * 0.32, R[2], R[3] * 0.9); g.globalAlpha = 1; ftPiece(g, HOJA, ...R, x, y, k === 4 ? 0.7 : 0.8, k === 4 ? 0 : (srnd(i + j, 2615) - 0.5) * 0.9);
+      muBrillos.length = 0; for (let j = Math.floor(cam.y / PO); j * PO < cam.y + VH + 100; j++) for (let i = Math.floor(cam.x / PO); i * PO < cam.x + VW + 100; i++) {   // lo que dejaron otros corredores, siempre en el mismo sitio
+        const h = srnd(i * 31 + j * 57, 2611); if (h > 0.36) continue; const x = (i + 0.5 + (srnd(i, j + 2612) - 0.5) * 0.16) * PO, y = (j + 0.5 + (srnd(j, i + 2613) - 0.5) * 0.16) * PO; if (!fuera(x, y)) continue; const k = Math.floor(srnd(i * 7 + j, 2614) * 5), z0 = srnd(i + j * 3, 2615);
+        if (h > 0.1) { const Z = Math.floor((Math.atan2(y - C, x - C) / TAU + 1) * 8) % 8, q = SECTOR[Z], n = srnd(i * 13 - j * 5, 2616) < 0.72 ? q[Math.floor(srnd(i * 3 + j * 11, 2617) * q.length)] : Math.floor(srnd(j * 17 + i, 2618) * 8), giro = n === 1 || n === 7 ? 0 : Math.floor(z0 * 4) * Math.PI / 2 + (srnd(j, i + 2619) - 0.5) * 0.3; if (cdSee(x, y, 210)) resto(g, n, x, y, giro, t, low); continue; }
+        const R = RESTO[k]; g.globalAlpha = 0.4; g.drawImage(cdSoft('8,12,10'), x - R[2] * 0.42, y - R[3] * 0.32, R[2], R[3] * 0.9); g.globalAlpha = 1; ftPiece(g, HOJA, ...R, x, y, k === 4 ? 0.7 : 0.8, k === 4 ? 0 : (z0 - 0.5) * 0.9);
         if (k === 4) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.42 + 0.08 * Math.sin(t * 9 + i) * Math.sin(t * 5 + j); g.drawImage(cdSoft('255,190,100'), x - 100, y - 100, 200, 200); g.restore(); } }
       if (!cdSee(C, C, 1300)) return;
       if (epKit) { epKit.picotea(g, t, 'gallina', 2290, 2745, [70, 60], 0.42, low ? 3 : 6, 2621); epKit.picotea(g, t, 'oveja', 2040, 2690, [60, 26], 0.62, 1, 2631); epKit.picotea(g, t, 'oveja', 2150, 2800, [50, 24], 0.6, 2, 2641); }
