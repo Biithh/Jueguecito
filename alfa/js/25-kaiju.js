@@ -7,7 +7,8 @@
 const KJ_BLUE = '96,165,250', KJ_ICE = '191,219,254', KJ_RED = '248,113,113', KJ_PINK = '244,114,182', KJ_RAD = '163,230,53';
 const kjPalRGB = pal => pal === 'red' ? [KJ_RED, '254,202,202'] : pal === 'pink' ? [KJ_PINK, '252,231,243'] : pal === 'purple' ? ['192,132,252', '243,232,255'] : [KJ_BLUE, KJ_ICE];
 const KFX = []; let kfxLast = -1;
-function kfx(o) { if (KFX.length >= (OPT.fx === 'bajo' ? 90 : 200)) KFX.shift(); o.t = 0; KFX.push(o); return o; }
+function kfx(o) { if (o.k === 'melt') { const L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1), A = Math.atan2(o.y2 - o.y1, o.x2 - o.x1); if (L > 90) for (let i = KFX.length - 1, n = 0; i >= 0 && n < 12; i--, n++) { const M = KFX[i]; if (M.k === 'melt' && M.w === o.w && M.rgb === o.rgb && Math.hypot(M.x1 - o.x1, M.y1 - o.y1) < 26 && Math.abs(Math.sin((M.A - A) / 2)) < 0.05) { M.t = 0; M.x2 = o.x2; M.y2 = o.y2; return M; } } o.A = A; o.sd = Math.abs(Math.round(o.x1 * 3 + o.y1 * 7 + A * 90)) & 4095; }   // un rayo quieto deja una sola quemadura que se renueva: antes se amontonaban veinte rayas iguales
+  if (KFX.length >= (OPT.fx === 'bajo' ? 90 : 200)) KFX.shift(); o.t = 0; KFX.push(o); return o; }
 function kfxTick() {
   const now = game.t; if (kfxLast < 0 || now < kfxLast - 0.5) { kfxLast = now; if (now < 0.1) KFX.length = 0; return; }
   const dt = Math.min(0.05, now - kfxLast); kfxLast = now; if (dt <= 0) return;
@@ -30,10 +31,10 @@ function drawKfx(cx, cy, layer) {
         if (f < 0.5) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f * 2); g.fillStyle = `rgb(${o.rgb || KJ_BLUE})`; efSurco(g, x, y, r, a0, a1, w * 0.45, sd + 1); g.globalCompositeOperation = 'source-over'; }
       }
     } else if (layer === 0 && o.k === 'melt') {   // suelo fundido por el rayo: brilla, se enfría y queda quemado
-      const x1 = o.x1 - cx, y1 = o.y1 - cy, x2 = o.x2 - cx, y2 = o.y2 - cy; g.lineCap = 'round';
-      g.globalAlpha = 0.16 * (1 - f); g.strokeStyle = '#120a06'; g.lineWidth = o.w * 0.8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-      const hot = Math.max(0, 1 - f * 2.2);
-      if (hot > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22 * hot; g.strokeStyle = 'rgb(255,140,60)'; g.lineWidth = o.w * 0.55; g.stroke(); g.globalAlpha = 0.5 * hot; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = o.w * 0.2; g.stroke(); g.globalCompositeOperation = 'source-over'; }
+      const x1 = o.x1 - cx, y1 = o.y1 - cy, L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1), a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), al = Math.min(1, (1 - f) * 2.4), hot = Math.max(0, 1 - f * 2);
+      g.save(); g.translate(x1, y1); g.rotate(a); const n = Math.max(1, Math.ceil(L / (o.w * 1.5)));
+      for (let i = 0; i < n; i++) { const u = (i + 0.5) * L / n, s = o.w * (0.8 + 0.5 * srnd(o.sd + i, 5301)), oy = (srnd(o.sd + i, 5302) - 0.5) * o.w * 0.3; if (x1 + Math.cos(a) * u < -90 || x1 + Math.cos(a) * u > VW + 90 || y1 + Math.sin(a) * u < -90 || y1 + Math.sin(a) * u > VH + 90) continue; g.globalAlpha = 0.85 * al; g.drawImage(cdSoft('16,9,6'), u - s * 1.3, oy - s * 0.72, s * 2.6, s * 1.44); if (hot > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * hot; g.drawImage(cdSoft(o.rgb), u - s, oy - s * 0.36, s * 2, s * 0.72); g.globalCompositeOperation = 'source-over'; } }   // tierra chamuscada a manchas, con el resplandor del rayo que se apaga
+      if (L < 90) { g.restore(); continue; } const P = []; for (let i = 0; i <= 9; i++) P.push([L * i / 9, (srnd(o.sd + i, 5303) - 0.5) * o.w * 0.6]); efFisura(g, P, clamp(o.w * 0.16, 3, 9), al * 0.9, o.sd, '255,150,70', hot); g.restore();
     } else if (layer === 0 && o.k === 'crack') {   // grietas radiales (coletazo y explosión)
       const x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.2));
       const gr = !(o.r0 > o.r1 * 0.3) && !zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40) && efGrieta(g, x, y, Math.min(o.r1, 190), Math.min(1, (1 - f) * 2.2), o.c[0][0], Math.min(1, o.t / 0.2));   // losas levantadas en el centro
@@ -127,7 +128,7 @@ function kjBeamFx(Q, b, cx, cy, w, fade, pal) {   // encima del rayo: espiral, d
   // sucesos por tiempo: suelo fundido y explosiones en la punta
   if (!Q._kjB || Q._kjB.b !== b) Q._kjB = { b, melt: 0, boom: 0 };
   const st = Q._kjB;
-  if (t - st.melt > 0.05) { st.melt = t; kfx({ k: 'melt', x1: ox + ux * 20, y1: oy + uy * 20, x2: ex, y2: ey, w: w * 1.3, rgb: c1, life: 1.6 }); }
+  if (t - st.melt > 0.05) { st.melt = t; kfx({ k: 'melt', x1: ox + ux * 20, y1: oy + uy * 20, x2: ex, y2: ey, w: w * 1.3, rgb: c1, life: 1.9 }); }
   if (t - st.hit > 0.1 || !st.hit) { st.hit = t; let m = 0; for (const en of enemies) { if (en.dead || m > 8) continue; const dx = en.x - ox, dy = en.y - oy, along = dx * ux + dy * uy, side = Math.abs(dx * px + dy * py); if (along < 0 || along > L || side > w * 0.6 + en.r) continue; m++; rkGlow(en.x, en.y, 44, 0.16, c2); rkSparks(en.x, en.y, 3, 240, c1, b.ang + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1), 0.5); } }
   if (t - st.boom > 0.11) { st.boom = t; rkGlow(ex, ey, 60, 0.25, c1); rkRing(ex, ey, 10, 70, 0.3, 5, c2, 0); rkSparks(ex, ey, 5, 320, c2); if (Math.random() < 0.6) rkChunk(ex, ey, Math.random() * TAU, rand(120, 240), '#44403c'); if (Math.random() < 0.5) kjDust(ex, ey, 26, 0.8); game.shake = Math.max(game.shake, 3); }
 }

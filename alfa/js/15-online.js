@@ -707,7 +707,7 @@ function enableMobile() {
   if (!autoAimOn) { autoAimOn = true; if (me) me.autoAim = true; }
 }
 cv.addEventListener('touchstart', e => {
-  enableMobile(); e.preventDefault();
+  enableMobile(); e.preventDefault(); if (tuto && tutoToque(e.changedTouches[0].clientX / ZOOM, e.changedTouches[0].clientY / ZOOM)) return;
   for (const t of e.changedTouches) if (joy.id === null && t.clientX < window.innerWidth * 0.55) { joy.id = t.identifier; joy.on = true; joy.ox = joy.x = t.clientX / ZOOM; joy.oy = joy.y = t.clientY / ZOOM; }
   joyKeys();
 }, { passive: false });

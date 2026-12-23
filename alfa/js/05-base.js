@@ -217,15 +217,17 @@ function edgeChip(wx, wy, label, col, big, ico = -1) {
   return true;
 }
 const TUTO = [
-  { t: 'Muévete con W A S D (o las flechas)', ok: T => Math.hypot(me.x - T.x0, me.y - T.y0) > 160 },
-  { t: 'Ve a PERSONAJES y pulsa E para elegir con quién juegas', st: 'chars', ok: () => lobbyPanel === 'menu' },
-  { t: 'Ve a la ZONA DE PRUEBAS y ataca a los muñecos con el clic izquierdo', st: 'train', ok: T => stats.shots > T.shots0 },
-  { t: 'Usa tu habilidad con ESPACIO o clic derecho', st: 'train', ok: T => stats.abilities > T.ab0 },
-  { t: 'Sube al PEDESTAL morado para cargar la ulti y úsala con Q', st: 'ult', ok: T => stats.ults > T.ult0 },
+  { t: 'Muévete con W A S D (o las flechas)', m: 'Arrastra el dedo por la parte izquierda para moverte', ok: T => Math.hypot(me.x - T.x0, me.y - T.y0) > 160 },
+  { t: 'Ve a PERSONAJES y pulsa E para elegir con quién juegas', m: 'Ve a PERSONAJES y toca «Usar» para elegir con quién juegas', st: 'chars', ok: () => lobbyPanel === 'menu' },
+  { t: 'Ve a la ZONA DE PRUEBAS y ataca a los muñecos con el clic izquierdo', m: 'Ve a la ZONA DE PRUEBAS: al acercarte a un muñeco disparas solo', st: 'train', ok: T => stats.shots > T.shots0 },
+  { t: 'Usa tu habilidad con ESPACIO o clic derecho', m: 'Toca el botón redondo de tu habilidad, abajo a la derecha', st: 'train', ok: T => stats.abilities > T.ab0 },
+  { t: 'Sube al PEDESTAL morado para cargar la ulti y úsala con Q', m: 'Sube al PEDESTAL morado para cargar la ulti y toca su botón', st: 'ult', ok: T => stats.ults > T.ult0 },
   { t: 'Elige mapa en la MESA DE MAPAS si quieres… ¡y entra en el portal A LA BATALLA!', st: 'start', ok: () => false },
 ];
 let tuto = null;
 function tutoStart() { store('asedio_tuto', ''); tuto = { i: 0, x0: me ? me.x : 0, y0: me ? me.y : 0, shots0: stats ? stats.shots : 0, ab0: stats ? stats.abilities : 0, ult0: stats ? stats.ults : 0, flash: 0 }; }
+function tutoSalta() { tutoEnd(); if (me) addText(me.x, me.y - 50, 'Tutorial saltado (puedes repetirlo en Ajustes)', '#94a3b8', 14, true, 1.6); }
+function tutoToque(X, Y) { const c = tuto && game.lobby && !lobbyPanel && tuto.caja; if (!c || X < c[0] + c[2] * 0.55 || X > c[0] + c[2] || Y < c[1] || Y > c[1] + c[3]) return false; tutoSalta(); return true; }   // en el móvil se salta tocando la tarjeta
 function tutoEnd() { tuto = null; store('asedio_tuto', '1'); }
 function tutoCheck() { if (!tuto || !me || !TUTO[tuto.i]) return; if (TUTO[tuto.i].ok(tuto)) { tuto.i++; tuto.flash = 1; tuto.x0 = me.x; tuto.y0 = me.y; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; sfx('ready'); if (tuto.i >= TUTO.length) tutoEnd(); } }
 let guiaA = 0;
@@ -245,10 +247,10 @@ function drawLobbyGuide() {
   guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.92) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
   ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label, ico] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false, ico); ctx.restore();
   if (tuto) {
-    const C = TUTO[tuto.i], tx = MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t; ctx.font = 'bold 17px Segoe UI, sans-serif'; const wt = ctx.measureText(tx).width, w = Math.min(VW - 40, Math.max(620, wt + 48)), x = VW / 2 - w / 2, y = 18; tuto.flash = Math.max(0, tuto.flash - 0.02);
+    const C = TUTO[tuto.i], tx = MOBILE && C.m ? C.m : C.t; ctx.font = 'bold 17px Segoe UI, sans-serif'; const wt = ctx.measureText(tx).width, w = Math.min(VW - 40, Math.max(620, wt + 48)), x = VW / 2 - w / 2, y = 18; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`TUTORIAL · paso ${tuto.i + 1} de ${TUTO.length}`, x + 16, y + 22);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('T: saltar tutorial', x + w - 16, y + 22);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText(MOBILE ? 'Toca aquí para saltarlo ✕' : 'T: saltar tutorial', x + w - 16, y + 22); tuto.caja = [x, y, w, 62];
     ctx.textAlign = 'center'; ctx.font = `bold ${Math.min(17, 17 * (w - 28) / wt).toFixed(1)}px Segoe UI, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText(tx, VW / 2, y + 47);
     if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, 'AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(125, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
   }
@@ -620,7 +622,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyQ' && !e.repeat) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
     if (e.code === 'KeyG' && !e.repeat && P) tryFuse();
     if (e.code === 'KeyV' && !e.repeat && me && me.pendingUps > 0 && !game.lobby) game.wantLevel = true;   // gastar las mejoras guardadas
-    if (e.code === 'KeyT' && !e.repeat && tuto && game.lobby) { tutoEnd(); addText(me.x, me.y - 50, 'Tutorial saltado (puedes repetirlo en Ajustes)', '#94a3b8', 14, true, 1.6); }
+    if (e.code === 'KeyT' && !e.repeat && tuto && game.lobby) tutoSalta();
     if (e.code === 'KeyC' && !e.repeat) { if (P && P.c.id === 'espina' && state === 'playing') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else useSecond(); }
     if (e.code === 'KeyP' && !e.repeat) toggleAutoAim();
     if (e.code === 'KeyL' && !e.repeat && P.autoAim) autoFire(true);

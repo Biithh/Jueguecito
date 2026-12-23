@@ -1677,6 +1677,7 @@ function drawGround(cx, cy) {
 function drawArena(cx, cy) {
   const a = game.arena; if (!a) return;
   const x = a.x - cx, y = a.y - cy;
+  if (efCerco(ctx, x, y, a.r, game.t)) return;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,.5)';
   ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.arc(x, y, a.r, 0, TAU, true); ctx.fill();
