@@ -9,13 +9,7 @@
 const FR_W = '241,245,255', FR_C = '125,211,252', FR_G = '250,204,21', FR_F = '147,197,253';
 function frHash(i, s) { const h = Math.sin(i * 91.7 + s * 47.3) * 43758.5453; return h - Math.floor(h); }
 function frCircle(g, x, y, R, rot, al, col, noStar) {   // círculo mágico: dos aros, marcas de runas y una estrella de 6 puntas
-  col = col || FR_W;
-  g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = `rgb(${col})`; g.lineWidth = Math.max(1, R * 0.06);
-  efCirc(g, 0, 0, R); g.lineWidth = Math.max(0.8, R * 0.035); efCirc(g, 0, 0, R * 0.78);
-  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8); g.lineTo(Math.cos(a) * R * (i % 2 ? 0.88 : 0.97), Math.sin(a) * R * (i % 2 ? 0.88 : 0.97)); g.stroke(); }
-  if (!noStar) { g.beginPath(); for (let i = 0; i < 2; i++) for (let j = 0; j <= 3; j++) { const a = (i / 2 + j / 3) * TAU - Math.PI / 2, px = Math.cos(a) * R * 0.72, py = Math.sin(a) * R * 0.72; j ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
-  efCirc(g, 0, 0, R * 0.22); }
-  g.restore();
+  efMandala(g, x, y, R, rot, al, !col || col === FR_W ? FR_C : col, noStar ? 'corona' : 'estrella');
 }
 function frFlower(g, x, y, s, rot) {   // flor azul de cinco pétalos (vista desde arriba)
   g.fillStyle = '#1e3a8a'; g.beginPath(); g.arc(x + s * 0.12, y + s * 0.15, s * 1.05, 0, TAU); g.globalAlpha *= 0.35; g.fill(); g.globalAlpha /= 0.35;   // sombra

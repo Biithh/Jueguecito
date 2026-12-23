@@ -5,23 +5,9 @@
 // parados. Solo visual: sale de las balas 'rune', las zonas 'portal' y P.timeStop.
 
 const HC_OR = '251,146,60', HC_GOLD = '253,224,71', HC_GREEN = '74,222,128';
-function hcRingSpr(rgb) {   // anillo exterior con runas
-  return rkSpr('hcA' + rgb, 128, (g, S) => {
-    const c = S / 2; g.translate(c, c); g.strokeStyle = `rgb(${rgb})`; g.fillStyle = `rgb(${rgb})`; g.shadowColor = `rgb(${rgb})`; g.shadowBlur = 6;
-    g.lineWidth = 3; efCirc(g, 0, 0, S * 0.44); g.lineWidth = 1.5; efCirc(g, 0, 0, S * 0.37);
-    for (let i = 0; i < 16; i++) { g.save(); g.rotate(i * TAU / 16); g.translate(0, -S * 0.405); if (i % 2) g.fillRect(-1, -3, 2, 6); else { g.beginPath(); g.moveTo(-3, 3); g.lineTo(0, -3); g.lineTo(3, 3); g.stroke(); } g.restore(); }
-  });
-}
-function hcCoreSpr(rgb) {   // dos cuadrados cruzados y círculo interior
-  return rkSpr('hcB' + rgb, 128, (g, S) => {
-    const c = S / 2, q = S * 0.26; g.translate(c, c); g.strokeStyle = `rgb(${rgb})`; g.shadowColor = `rgb(${rgb})`; g.shadowBlur = 6; g.lineWidth = 2.5;
-    g.strokeRect(-q, -q, q * 2, q * 2); g.rotate(Math.PI / 4); g.strokeRect(-q, -q, q * 2, q * 2); g.rotate(-Math.PI / 4);
-    g.lineWidth = 2; efCirc(g, 0, 0, S * 0.17); efCirc(g, 0, 0, S * 0.06);
-  });
-}
 function hcMandala(x, y, R, t, rgb, al) {
   const g = ctx; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (al === undefined ? 1 : al) * 0.5; g.drawImage(rkGlowSpr(rgb), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6);
-  g.globalAlpha = al === undefined ? 1 : al; g.translate(x, y); g.save(); g.rotate(t * 2.2); g.drawImage(hcRingSpr(rgb), -R, -R, R * 2, R * 2); g.restore(); g.rotate(-t * 3); g.drawImage(hcCoreSpr(rgb), -R, -R, R * 2, R * 2); g.restore();
+  g.globalAlpha = al === undefined ? 1 : al; g.translate(x, y); efMandala(g, 0, 0, R, t * 2.2, al === undefined ? 1 : al, rgb, 'corona'); efMandala(g, 0, 0, R, -t * 3, al === undefined ? 1 : al, rgb, 'nucleo'); g.restore();
 }
 function hcSpark(x, y, vx, vy, rgb) { rfx({ k: 'hcspark', x, y, vx, vy, drag: 0.15, life: rand(0.25, 0.5), rgb: rgb || HC_OR }); }
 

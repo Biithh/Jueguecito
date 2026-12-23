@@ -518,6 +518,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        if(!(i%4))star(0,0,6,h,o);ctx.restore()
      }break;
    case 'G': // sello geométrico de doble giro
+     if(v>1){efMandala(ctx,0,0,v*1.02,theta,o,efRGB(c),'corona');efMandala(ctx,0,0,v*.8,-theta*1.4,o,efRGB(c),r%2<1?'estrella':'cuadros')}break;
    case 'T':
      for(let i=0;i<2;i++){
        at(0,0,(i?1:-1)*theta);

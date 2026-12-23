@@ -563,6 +563,38 @@ function efEncendido(c, col) {   // convierte un dibujo de líneas ya hecho en u
   for (const [f, a] of [[16, 0.9], [8, 0.75], [4, 0.6]]) { let q = t; for (let k = 2; k <= f; k *= 2) { const [r, rg] = nuevo(Math.ceil(W / k), Math.ceil(H / k)); rg.drawImage(q, 0, 0, r.width, r.height); q = r; } while (q.width < W / 2) { const [r, rg] = nuevo(q.width * 2, q.height * 2); rg.drawImage(q, 0, 0, r.width, r.height); q = r; } g.globalAlpha = a; g.drawImage(q, 0, 0, W, H); g.drawImage(q, 0, 0, W, H); }
   g.globalAlpha = 1; g.drawImage(m, 0, 0); return o;
 }
+const EF_MAND = new Map();
+function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro)
+  if (R < 1 || al <= 0) return; const peq = R < 44, id = rgb + tipo + peq; let s = EF_MAND.get(id);
+  if (!s) {
+    const S = peq ? 160 : 512, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), m = S * 0.44, k = peq ? 0.03 : 0.0125, cl = rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.72)).join(','), L = w => { q.lineWidth = m * k * w; }, aro = r => { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke(); };
+    q.translate(S / 2, S / 2); q.strokeStyle = q.fillStyle = `rgb(${cl})`; q.lineCap = q.lineJoin = 'round';
+    if (tipo !== 'nucleo') {
+      L(2.6); aro(m); L(1); aro(m * 0.955); L(1.8); aro(m * 0.8);
+      const n = peq ? 12 : 28; for (let i = 0; i < n; i++) {   // banda de runas: cada una con su asta y dos trazos
+        q.save(); q.rotate(i / n * TAU); q.translate(m * 0.878, 0); q.rotate(Math.PI / 2); L(1.25); const u = m * (peq ? 0.06 : 0.042), a = srnd(i, 4211), b = srnd(i, 4212);
+        if (i % 7 === 0 && !peq) { q.beginPath(); q.moveTo(0, -u * 1.25); q.lineTo(u * 0.9, 0); q.lineTo(0, u * 1.25); q.lineTo(-u * 0.9, 0); q.closePath(); q.fill(); } else { q.beginPath(); q.moveTo(-u * 0.4, u); q.lineTo(-u * 0.4, -u); q.lineTo(u * 0.55, -u * (0.2 + 0.7 * a)); if (b > 0.35) { q.moveTo(-u * 0.4, u * 0.1); q.lineTo(u * 0.55, u * (0.2 + 0.7 * b)); } if (a > 0.6) { q.moveTo(u * 0.55, -u); q.lineTo(u * 0.55, -u * 0.5); } q.stroke(); }
+        q.restore();
+      }
+      if (!peq) for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, r = m * (i % 6 ? 0.775 : 0.745); L(i % 6 ? 0.7 : 1.4); q.beginPath(); q.moveTo(Math.cos(a) * r, Math.sin(a) * r); q.lineTo(Math.cos(a) * m * 0.8, Math.sin(a) * m * 0.8); q.stroke(); }
+    }
+    if (tipo !== 'corona') {
+      const v = tipo === 'estrella' ? 3 : 4, r = m * 0.72; L(1.9);
+      for (let j = 0; j < 2; j++) { q.beginPath(); for (let i = 0; i < v; i++) { const a = (i + j / 2) / v * TAU; q.lineTo(Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); q.stroke(); }
+      if (!peq) { L(0.8); for (let j = 0; j < 2; j++) { q.beginPath(); for (let i = 0; i < v; i++) { const a = (i + j / 2) / v * TAU; q.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88); } q.closePath(); q.stroke(); } }
+      for (let i = 0; i < v * 2; i++) { const a = i / v / 2 * TAU, px = Math.cos(a) * r, py = Math.sin(a) * r; q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(px, py, m * 0.062, 0, TAU); q.fill(); q.globalCompositeOperation = 'source-over'; L(1.2); q.beginPath(); q.arc(px, py, m * 0.062, 0, TAU); q.stroke(); q.beginPath(); q.arc(px, py, m * 0.022, 0, TAU); q.fill(); }   // un nudo en cada punta
+      L(1.5); aro(m * 0.3); if (!peq) { L(0.8); aro(m * 0.265); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, e = i % 2 ? 0.13 : 0.22; q.beginPath(); q.moveTo(Math.cos(a - 0.16) * m * 0.075, Math.sin(a - 0.16) * m * 0.075); q.lineTo(Math.cos(a) * m * e, Math.sin(a) * m * e); q.lineTo(Math.cos(a + 0.16) * m * 0.075, Math.sin(a + 0.16) * m * 0.075); q.fill(); } }
+    }
+    // encendido propio: sombra honda del mismo color, halo saturado y hebra clara con zonas más apagadas. Se pinta opaco para que se lea también sobre arena o nieve
+    const [r0, g0, b0] = rgb.split(',').map(Number), hi = Math.max(r0, g0, b0), lo = Math.min(r0, g0, b0), sat = v => Math.round((v - lo * 0.75) / Math.max(1, hi - lo * 0.75) * hi), viva = [r0, g0, b0].map(sat), tinte = (col, f) => { const w = document.createElement('canvas'); w.width = w.height = Math.max(8, Math.round(S / f)); const h = w.getContext('2d'); h.imageSmoothingQuality = 'high'; h.drawImage(c, 0, 0, w.width, w.width); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, w.width, w.width); return w; };
+    s = document.createElement('canvas'); s.width = s.height = S; const o = s.getContext('2d'), P = artGet('fx-plasma'), dx = S * 0.006;
+    const osc = tinte(`rgb(${viva.map(v => Math.round(v * 0.22)).join(',')})`, 4), hal = tinte(`rgb(${viva.join(',')})`, 6), hal2 = tinte(`rgb(${viva.join(',')})`, 2);
+    o.globalAlpha = 0.6; o.drawImage(osc, dx, dx * 1.6, S, S); o.drawImage(osc, 0, 0, S, S); o.globalAlpha = 0.75; o.drawImage(hal, 0, 0, S, S); o.globalAlpha = 0.9; o.drawImage(hal2, 0, 0, S, S);
+    if (P) { const n = P.naturalWidth / 2; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-out'; q.globalAlpha = 0.7; for (let i = 0; i < 4; i++) q.drawImage(P, srnd(i, 3161) * n, 0, n, n, (i % 2) * S / 2 - 20, (i >> 1) * S / 2 - 20, S / 2 + 40, S / 2 + 40); EF_MAND.set(id, s); }
+    o.globalAlpha = 1; o.drawImage(c, 0, 0);
+  }
+  const L = R / 0.44; g.save(); g.translate(x, y); g.rotate(rot); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al); g.drawImage(s, -L / 2, -L / 2, L, L); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.35; g.drawImage(s, -L / 2, -L / 2, L, L); g.restore();
+}
 function efArco(g, x, y, R, u, col, al, a, arc) {   // trozo de frente de choque: abierto en abanico y con las puntas deshechas en vez de cortadas a cuchillo
   if (arc >= TAU - 0.05) return efOnda(g, x, y, R, u, col, al); let ok = false; for (let i = 0; i < 4; i++) { const h = arc * (0.5 + 0.07 * i - 0.12), L = R * 1.3; g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - h, a + h); g.closePath(); g.clip(); ok = efOnda(g, x, y, R, u, col, al * 0.36, i > 0) || ok; g.restore(); } return ok;
 }
