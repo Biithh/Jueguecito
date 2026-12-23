@@ -1,0 +1,61 @@
+'use strict';
+// =============================================================== piezas comunes de las tandas 4 a 7 (beta)
+// Los dibujos de los personajes (fichas-tanda4..7.js) son los que trajo el usuario, sin cambios. Los kits están en tanda-4a.js … tanda-7c.js.
+// Encima de Nuevas (zonas V, estados J) y Variantes (def, luna, frente…). Todo sale de z.t, z.seed y game.t: el invitado lo ve igual.
+//   tajo(k, colores, o)   dibujo de un tajo en V[k];  pega(k, o) → función de ataque que lo usa
+//   puño(k, colores, o)   aire de un puñetazo (el puño es el de la ficha)
+//   rayo(id, daño, ancho, receta, colores, oy, o)   rayo que sale de él y sigue al ratón
+//   embiste(k, vel, s, radio, daño, fx, o)   carrera de verdad hacia donde mira; V[k] la dibuja con a()/s()
+const TA = (() => {
+  const { V, J, zona, estado, vivos, da, cerca, luz, cinta, trazo, sombra, sat, sua, sal, sd, T, pocos, anda, tiembla, lugar } = Nuevas;
+  const { luna, barre, ritmo, alcance, golpea, una, punto, clava, mancha, frente } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
+  const rgb = NV.rgb, tono = c => /,/.test(c) ? c : rgb(c), grande = e => e.type === 'jefe', suena = (k, fn) => { SFX_EXTRA[k] = fn; }, sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); }, entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b));
+  const bala = (k, fn) => NV.paint.shape(k, fn), aTraves = (f, a, b) => sat((f - a) / (b - a));
+  // factor de daño que cambia con el tiempo (furia, forma…): no se acumula
+  const factor = (k, v) => { const c = '_f' + k; if (P[c] !== v) { P.wDmg *= v / (P[c] || 1); P[c] = v; } };
+  // ------------------------------------------------------------------ golpes
+  function tajo(k, c, o) {
+    o = o || {}; V[k] = { a(z, t, f) { const g = ctx, s = z.v < 0 ? -1 : 1, A = o.arco || 1.25, [a0, a1] = barre(f, A * s, -A * .82 * s), q = 1 - sua((f - .42) / .58), w = (o.w || 24) * (z.n || 1), R = z.r; g.rotate(z.a); if (o.antes) o.antes(z, t, f, a0, a1, q); luz(cos(a1) * R * .8, sin(a1) * R * .8, o.l || 54, tono(o.luz || c[1]), .55 * (1 - f)); g.globalAlpha = q; luna(R + 4, a0, a1, w, c[0], N, 2); luna(R + 2, a0 + (a1 - a0) * .08, a1, w * .66, c[1]); luna(R - 1, a0 + (a1 - a0) * .3, a1, w * .28, c[2] || '#ffffff'); if (o.x) o.x(z, t, f, a0, a1, q); } };
+  }
+  const pega = (k, o) => { o = o || {}; return () => { if (P.nuK && !o.libre) return false; const s = o.t || .27; if (!ritmo(s, o.r && o.r())) return false; const n = o.k ? o.k() : 1, R = alcance(P.c.reach) * (o.R ? o.R() : 1); zona(k, P.x, P.y, R, s, { sigue: 1, v: P.swing, n: o.n ? o.n() : 1 }); const h = golpea(R, o.arco || 2, P.c.dmg * n, typeof o.fx === 'function' ? o.fx() : o.fx || { kb: 14 }); sfx(P.c.sound); if (o.al) o.al(h, R); return true; }; };
+  function puño(k, c, o) {
+    o = o || {}; V[k] = { a(z, t, f) { const g = ctx, s = z.v < 0 ? -1 : 1, R = z.r, u = sal(f * 2.7), q = 1 - sua((f - .42) / .58), m = (o.m || 1) * (z.n || 1); g.rotate(z.a); for (const [w, col, b] of [[30, c[0], N], [19, c[1]], [7, c[2] || '#fff']]) cinta([14, 13 * s, R * .5, 9 * s, R * .84 * u, 0], v => w * m * v * q + .6, col, b, 2); lugar(R * .84, 0, 0, 1, () => { luz(0, 0, 48 * m, tono(o.luz || c[1]), .75 * q); if (o.x) o.x(z, t, f, q, m); else clava(0, 0, 40 * m, f * 1.15, c[2] || '#fff', z.seed); }); } };
+  }
+  // ------------------------------------------------------------------ embestida
+  const FX = new WeakMap();
+  J.taemb = { mueve(dt) { anda(cos(P.emA) * P.emV * dt, sin(P.emA) * P.emV * dt); P.angle = P.emA; } };
+  function embiste(k, v, s, r, d, fx, o, al) { estado('taemb', s, { emV: v, emA: P.angle }); sinDaño(s + .12); const z = zona(k, P.x, P.y, r, s + .16, Object.assign({ sigue: 1, a: P.angle, emd: d, len: v * s }, o)); FX.set(z, { fx, al }); return z; }
+  const choca = z => { const q = FX.get(z); if (z.emd) for (const e of vivos(z.x, z.y, z.r)) if (una(z, e, 9)) { da(e, z.emd, q && q.fx, z.x, z.y); if (q && q.al) q.al(e, z); } };
+  // lo de una carrera: V[k].p = TA.choca; con aparta: true los empuja a los lados
+  // ------------------------------------------------------------------ rayo que sigue al ratón. rc = receta de Rayos o fn(z, t, k)
+  function rayo(id, d, w, rc, pal, oy, o) {
+    o = o || {}; V[id] = { rayo: z => z.r, rcol: pal[1], p(z, dt) { if (P.dead) { z.life = z.t; return; } if (!o.fijo) z.a = P.angle; [z.x, z.y] = punto(o.ox || 0, oy); z.len = rayAncho(z.x, z.y, z.a, (o.L || 700) * min(1, z.t / .15 + .15), z.r); z.tick -= dt; if (z.tick <= 0 && z.life - z.t > .1) { z.tick += .12; const h = NV.lineRay(z.x, z.y, z.a, z.len, z.r, d, o.fx || { kb: 12 }); if (o.al) o.al(h, z); tiembla(o.t || 3); } }, a(z, t) { ctx.rotate(z.a); const q = min(1, t * 9, (z.life - t) * 9); if (typeof rc === 'function') rc(z, t, q); else Rayos.pinta(rc, z.len, z.r * w, t, q, { c: pal }); } };
+  }
+  // ------------------------------------------------------------------ varios
+  // los de alrededor caminan hacia este punto (señuelos)
+  function atrae(z, R, dt, v) { for (const e of vivos(z.x, z.y, R)) { if (grande(e) || e.stun > 0) continue; const dx = z.x - e.x, dy = z.y - e.y, d = hypot(dx, dy) || 1; if (d > z.r + e.r) { const s = min(d, (v || (e.speed || 80) * 1.1) * dt); e.x += dx / d * s; e.y += dy / d * s; } } }
+  const suelto = (z, e) => z.life - z.t > .05 && !(e && e.dead);
+  // copia de una ficha teñida de un color (guardada)
+  const { hoja } = Variantes, teñida = (id, c, k, o, op) => hoja('ta' + id + c + k, 190, 190, q => { q.translate(95, 82); Fichas[id](q, 1, o || {}); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = op ?? .6; q.fillStyle = c; q.fillRect(0, 0, 500, 500); });
+  const copia = (c, x, y, a, k) => { const g = ctx; g.save(); g.translate(x, y); g.rotate(a - PI / 2); g.scale(k || 1, k || 1); g.drawImage(c, -95, -82, 190, 190); g.restore(); };
+  const ficha = (id, x, y, a, k, o, t) => { const g = ctx; g.save(); g.translate(x, y); g.rotate(a - PI / 2); g.scale(k, k); Fichas[id](g, t === undefined ? game.t : t, o || {}); g.restore(); };
+  // enemigo más cercano al ratón (R: hasta dónde llega) o, si no hay, el más cercano a él
+  const blanco = (R, r) => { const a = KT.aimAt(R); return cerca(1, r || 200, a.x, a.y)[0] || cerca(1, R)[0]; };
+  // globo de cómic que sale de él y no se mueve con él
+  const dice = (s, c, n) => addText(P.x, P.y - 48, s, c || P.c.color, n || 17, true, 1.2);
+  // cuadradito de píxel art
+  const px = (x, y, s, c) => { ctx.fillStyle = c; ctx.fillRect(x - s / 2, y - s / 2, s, s); };
+  // Q siempre a mano; lista de zonas mías de una clase
+  const mias = k => zones.filter(z => z.o === P && z.k === k && z.life - z.t > .05);
+  const recto = (z, dt, v) => { z.x += cos(z.a) * v * dt; z.y += sin(z.a) * v * dt; };
+  const rueda = (pts, c, b, w) => { const g = ctx; g.beginPath(); pts.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (b) { g.lineJoin = 'round'; g.strokeStyle = b; g.lineWidth = w || 1.6; g.stroke(); } };
+  const disco = (x, y, r, c, b, w) => { const g = ctx; g.beginPath(); g.arc(x, y, max(.01, r), 0, T); if (c) { g.fillStyle = c; g.fill(); } if (b) { g.strokeStyle = b; g.lineWidth = w || 1.4; g.stroke(); } };
+  const elip = (x, y, a, b, c, o, w, r) => { const g = ctx; g.beginPath(); g.ellipse(x, y, max(.01, a), max(.01, b), r || 0, 0, T); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.strokeStyle = o; g.lineWidth = w || 1.4; g.stroke(); } };
+  const caja = (x, y, w, h, r, c, o, l) => { const g = ctx; g.beginPath(); g.roundRect(x, y, w, h, r); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.strokeStyle = o; g.lineWidth = l || 1.6; g.stroke(); } };
+  return { N, rgb, tono, grande, suena, sinDaño, entra, bala, aTraves, factor, tajo, pega, puño, embiste, choca, rayo, atrae, suelto, teñida, copia, ficha, blanco, dice, px, mias, recto, rueda, disco, elip, caja };
+  // sonidos comunes de las tandas
+  for (const [k, fn] of Object.entries({
+    jump: a => { tone(a, 'square', 260, 620, .13, .035, 0, 2200); noiseBurst(a, .08, .05, 'bandpass', 1200); }, powerup: a => { [523, 659, 784, 1047].forEach((f, i) => tone(a, 'triangle', f, f, .1, .05, i * .06)); },
+    warp: a => { tone(a, 'sine', 900, 180, .22, .06); noiseBurst(a, .2, .07, 'bandpass', 700); }, trap: a => { noiseBurst(a, .09, .16, 'lowpass', 900); tone(a, 'square', 240, 110, .09, .05, 0, 1300); }
+  })) if (!SFX_EXTRA[k]) SFX_EXTRA[k] = fn;
+})();
