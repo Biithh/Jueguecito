@@ -2,6 +2,7 @@
 santuario entre edificios, máquinas expendedoras, bocas de metro y el perro de bronce que espera. Marcas y diseños propios. python shibuya.py salida.png [escala] [muestras] [caja] · … piezas"""
 from mapa import *
 import ciudad as cu
+from shapely import affinity
 from ciudad import edif, cartel, farola, semaforo, aire, tanque, solar, caseta, claraboya, huerto, terraza, tender, antena, parabolica, helipuerto, piscina, vinilo, banco, papelera, alcorque, L_, rgb, asfalto, patio, guir
 mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=1.75, elev=48, az=-128, warm=(.66, .74, 1), sky=(.4, .34, .8), skyk=.85, soft=3)
 JP = '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'; NEO = ['#ff4fa0', '#3fe0ff', '#ffb43c', '#8f6bff', '#59ff9c', '#ff5a4a']; TW = '#e8ecf6'
@@ -19,21 +20,24 @@ def calles():
         for i in range(n):
             u = (i-(n-1)/2)*paso; p = rot_(x, y, a, u, 0)
             if CALLE.buffer(-4).contains(Point(p)): B(m).add(tr(cbox(paso*.52, w, 1, .3), *p, -6, rot=a), jit(TW, .06))
-    for x, y, a, L in ((1600, 1300, 0, 1000), (1600, 1900, 0, 1000), (1130, 1600, math.pi/2, 560), (2070, 1600, math.pi/2, 560)): zebra(x, y, a, L)
+    for x, y, a, L in ((1600, 1300, 0, 1000), (1600, 1900, 0, 1000), (1130, 1600, math.pi/2, 484), (2070, 1600, math.pi/2, 484)): zebra(x, y, a, L)
     d = math.atan2(520, 860); X_ = []
     for s in (-1, 1): L = 830; [X_.append((rot_(1600, 1600, s*d, (i-15.5)*26, 0), s*d)) for i in range(32)]
-    for k, (p, a) in enumerate(X_):   # las dos diagonales; en el centro solo manda una
-        if k >= 32 and abs(p[0]-1600) < 78: continue
+    BANDA = affinity.rotate(sbox(1600-520, 1600-60, 1600+520, 1600+60), math.degrees(-d), origin=(1600, 1600))   # las dos diagonales; en el centro manda una y la otra llega hasta su borde
+    for k, (p, a) in enumerate(X_):
         if abs(p[1]-1600) > 235: continue
-        B(m).add(tr(cbox(13.5, 96, 1, .3), *p, -6, rot=a), jit(TW, .06))
+        q = affinity.translate(affinity.rotate(sbox(-6.75, -48, 6.75, 48), math.degrees(a), origin=(0, 0)), *p)
+        if k >= 32: q = q.difference(BANDA)
+        for z in getattr(q, 'geoms', [q]):
+            if z.area > 160: slab(z, -6.5, -5.5, jit(TW, .06), m, .3)
     for x0, x1 in ((0, 1040), (2160, 3200)):   # avenida: doble línea central, carriles y línea de parada
         for x in np.arange(x0+20, x1, 40): [B(m).add(tr(cbox(40, 3.4, 1, .2), x, 1600+q, -6), '#e0ac3c') for q in (-4, 4)]; int(x/40) % 2 and [B(m).add(tr(cbox(32, 3.6, 1, .2), x, 1600+q, -6), TW) for q in (-100, 100)]
     for x, y, w, h in ((1030, 1700, 14, 180), (2170, 1500, 14, 180)): B(m).add(tr(cbox(w, h, 1, .3), x, y, -6), TW)
     for cx in (1175, 2025):
         for y0, y1 in ((1990, 3200),):
-            for y in np.arange(y0, y1, 40): B(m).add(tr(cbox(3.6, 26, 1, .2), cx, y+20, -6), TW) if int(y/40) % 2 else None
+            for y in np.arange(y0, y1, 40): B(m).add(tr(cbox(3.6, 26, 1, .2), cx, y+20, -6), TW) if int(y/40) % 2 and abs(y+20-2440) > 62 else None
         zebra(cx, 2440, 0, 230, 64); jp('止まれ', cx+54, 2360, 40, -6, TW, 0, .15, 1)
-    for x, y in ((700, 1520), (2500, 1690), (1230, 2700), (1960, 900), (1500, 1500), (1720, 1730)): B(metal(), True).add(tr(cyl(13, 1.6, 26, .4), x, y, -6), '#434a5c'); B(metal(), True).add(tr(torus(13, 1.4, 28, 6), x, y, -5), '#6d7690'); B(metal(), True).add(tr(torus(6, 1.2, 20, 6), x, y, -4.6), '#6d7690')
+    for x, y in ((700, 1520), (2500, 1690), (1230, 2700), (1960, 900), (1462, 1622), (1748, 1588)): B(metal(), True).add(tr(cyl(13, 1.6, 26, .4), x, y, -6), '#434a5c'); B(metal(), True).add(tr(torus(13, 1.4, 28, 6), x, y, -5), '#6d7690'); B(metal(), True).add(tr(torus(6, 1.2, 20, 6), x, y, -4.6), '#6d7690')
 def paseo():   # las dos calles del norte son peatonales: adoquín en espiga con cinta de luz, arco de entrada y puestos
     for cx, c, cc, n in ((1175, '#ff5ab0', '255,100,190', 'ひかり通り'), (2025, '#3fe0ff', '80,220,255', 'ゲーム街')):
         r = sbox(cx-113, 484, cx+113, 1212); ashlar(r, 24, 46, 46, -7, 5, ['#6e5a72', '#7c6880', '#625066', '#88748c'] if cx < 1600 else ['#566a80', '#627890', '#4c5e74', '#6e849c'], gap=1.8, b=1)

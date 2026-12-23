@@ -2837,10 +2837,11 @@ function drawAtmosphere() {   // viñeta suave y rayos de luz por encima del esc
   }
   const B = BIOMES[curBiome];
   if (B && !game.lobby && (B.dark || 0) < 0.6 && !mapRooms && !SU_INDOOR.has(curBiome) && OPT.fx !== 'bajo' && curBiome !== 'barco' && !((game.night || 0) > 0.1 && (curBiome === 'camping' || curBiome === 'claro'))) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.75 + 0.25 * Math.sin(game.t * 0.4)) / 4.5; ctx.drawImage(atmoRays, Math.sin(game.t * 0.11) * VW * 0.02, 0, VW, VH); ctx.restore();
+    if (curBiome !== 'claro') atmoHaces();   // en el Claro los pinta la penumbra del laberinto
   }
   ctx.drawImage(atmoCv, 0, 0, VW, VH);
 }
+function atmoHaces() { if (!atmoRays) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.75 + 0.25 * Math.sin(game.t * 0.4)) / 4.5; ctx.drawImage(atmoRays, Math.sin(game.t * 0.11) * VW * 0.02, 0, VW, VH); ctx.restore(); }
 function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h); }
 function bar(x, y, w, h, f, color, bg) {
   ctx.fillStyle = bg || 'rgba(0,0,0,.65)'; rrect(x, y, w, h, h / 2); ctx.fill();
