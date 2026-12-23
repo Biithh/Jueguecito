@@ -684,7 +684,7 @@ function dhHelperTick(h, dt) {
   else if (fx === 'bolt') { h.cd = 1.2; h.act = 0.3; const x = tx + rand(-14, 14), y = ty + rand(-14, 14); DHX.bolts.push({ x, y, t: 0, T: 0.32, seed: Math.random() * 1e5 | 0 }); dhHelperHit(h, x, y, 48, 1.2); dhRing(x, y, 8, 70, 0.3, '#bfdbfe', 3); dhP(x, y, 0, 0, 0.2, 20, 70, '191,219,254', true, { drag: 0 }); game.shake = Math.max(game.shake || 0, 2); dhSnd('zap'); }
   else if (fx === 'smash') { h.cd = 0.9; h.act = 0.25; later(0.12, () => { dhHelperHit(h, hx + Math.cos(h.a) * 10, hy + Math.sin(h.a) * 10, 52, 0.9); dhRing(hx, hy, 6, 64, 0.35, '#86efac', 4); dhRing(hx, hy, 4, 40, 0.25, '#ffffff', 2); for (let k = 0; k < (few ? 2 : 6); k++) dhP(hx + rand(-16, 16), hy + rand(-16, 16), rand(-50, 50), rand(-50, 50), rand(0.5, 0.9), 8, 22, 'dust', false, { drag: 2 }); game.shake = Math.max(game.shake || 0, 3); dhSnd('thud'); }); }
   else if (fx === 'spin') { h.cd = 2.8; h.act = 1.4; h.tick = 0; }
-  else if (fx === 'slash') { h.cd = 0.6; h.act = 0.2; DHX.shots.push({ kind: 'slash', x: h.x, y: h.y, a: h.a, t: 0, T: 0.22, dir: (h.sw = -(h.sw || 1)) }); dhHelperHit(h, h.x, h.y, 64, 0.6, h.a, 0.9); dhSnd('tink', 0.8); }
+  else if (fx === 'slash') { h.cd = 0.6; h.act = 0.2; DHX.shots.push({ kind: 'slash', h, x: h.x, y: h.y, a: h.a, t: 0, T: 0.22, dir: (h.sw = -(h.sw || 1)) }); dhHelperHit(h, h.x, h.y, 64, 0.6, h.a, 0.9); dhSnd('tink', 0.8); }
   else if (fx === 'stretch') { h.cd = 1; h.act = 0.45; DHX.shots.push({ kind: 'arm', h, x1: tx, y1: ty, t: 0, T: 0.45 }); later(0.2, () => { dhHelperHit(h, tx, ty, 42, 1); dhRing(tx, ty, 6, 50, 0.3, '#fcd34d', 3); dhSnd('thud'); }); }
   else if (fx === 'beam') { h.cd = 3.6; h.act = 1.9; DHX.beams.push({ h, t: 0, T: 1.9, ch: 0.6, kind: 'flash', tick: 0, L: 320, w: 22 }); }
   else if (fx === 'atomic') { h.cd = 4.6; h.act = 2.3; DHX.beams.push({ h, t: 0, T: 2.3, ch: 0.8, kind: 'atomic', tick: 0, L: 400, w: 30 }); }
@@ -807,7 +807,7 @@ function dhBossHit(d, crit) {
 }
 function dhFreezeMe(x, y) {
   if (DHX.frz > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
-  dhRing(me.x, me.y, 8, 70, 0.4, DHV.boss.cube[0], 4); dhChips(me.x, me.y, 10, undefined, 160, DHV.boss.cube[0]); dhText(me.x, me.y - 44, DHV.boss.trap + ' Pulsa para soltarte', DHV.boss.cube[0], 14, 1.4);
+  dhRing(me.x, me.y, 8, 70, 0.4, DHV.boss.cube[0], 4); dhChips(me.x, me.y, 10, undefined, 160, DHV.boss.cube[0]); dhText(me.x, me.y - 44, DHV.boss.trap, DHV.boss.cube[0], 14, 1.4);
 }
 function dhBossTick(dt) {
   const B = DHX.boss; if (!B) return; B.t += dt; B.fl = Math.max(0, B.fl - dt);
@@ -983,13 +983,12 @@ function dhHelperDraw(h, cx, cy, t) {
   const c = ctx, fx = H.fx, lunge = h.act > 0 && (fx === 'pick' || fx === 'smash' || fx === 'slash') ? Math.sin(Math.min(1, h.act / 0.25) * Math.PI) * 5 : 0, sc = (ch.id === 'kaiju' ? 0.5 : 0.9) * (1 + h.pop * 0.35);
   if (fx === 'spin' && h.act > 0) {   // tornado de fuego de Kai
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.8; c.drawImage(dhGlow('251,146,60'), x - 40, y - 40, 80, 80);
-    for (let k = 0; k < 3; k++) { c.strokeStyle = k ? 'rgba(253,186,116,.8)' : 'rgba(254,240,138,.95)'; c.lineWidth = 4 - k; c.beginPath(); c.arc(x, y, 22 + k * 6, t * 14 + k * 2, t * 14 + k * 2 + 3.6); c.stroke(); }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; for (let k = 0; k < (dhFew() ? 6 : 11); k++) { const q = t * 13 + k * 2.4, R = 14 + (k % 4) * 6; efLlama(c, x + Math.cos(q) * R, y + Math.sin(q) * R, 17, t * 1.6 + srnd(k, 2951), q + 1.57); } for (let k = 0; k < 2; k++) efTajo(c, x, y, 38, t * 14 + k * 3.14, 2.4, 1, 0.2, '#ff9a3c', 0.7);
     c.restore(); if (Math.random() < 0.5) dhP(h.x + rand(-24, 24), h.y + rand(-24, 24), rand(-30, 30), rand(-60, -20), 0.35, 9, 3, '251,146,60', true, { drag: 2 }); }
   drawAvatar(ch, x + Math.cos(h.a) * lunge, y + Math.sin(h.a) * lunge, h.a, { t: t + (h.i + 2) * 1.7, scale: sc, moving: !!h.walk });
   if (fx === 'drill' && h.act > 0) {   // taladro que gira delante
     c.save(); c.translate(x + Math.cos(h.a) * 22, y + Math.sin(h.a) * 22); c.rotate(h.a);
-    const g = c.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, '#e5e7eb'); g.addColorStop(0.5, '#9ca3af'); g.addColorStop(1, '#4b5563'); c.fillStyle = g; c.beginPath(); c.moveTo(0, -9); c.lineTo(26, 0); c.lineTo(0, 9); c.closePath(); c.fill(); c.strokeStyle = '#1f2937'; c.lineWidth = 1.5; c.stroke();
-    c.strokeStyle = 'rgba(74,222,128,.85)'; c.lineWidth = 1.5; for (let k = 0; k < 4; k++) { const u = ((t * 6 + k / 4) % 1) * 24; c.beginPath(); c.moveTo(u, -9 * (1 - u / 26)); c.lineTo(u + 4, 9 * (1 - (u + 4) / 26)); c.stroke(); }
+    tlDrill(c, -4, 34, 20, t * 26, 0.6);
     c.restore(); }
   if (h.cube) dhCube(c, x, y, 20, Math.min(1, h.ice > 0 ? 1 : 0));
   if (me && Math.hypot(me.x - h.x, me.y - h.y) < 110 && !h.fr) { const n = dhLv(h.i); c.save(); c.font = '700 11px Segoe UI'; c.textAlign = 'center'; c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(x - 20, y + 22, 40, 15, 7); c.fill(); c.fillStyle = '#bbf7d0'; c.fillText(`Nv. ${n}`, x, y + 33); c.restore(); }
@@ -998,11 +997,12 @@ function dhHelperDraw(h, cx, cy, t) {
 function dhAir(cx, cy) {
   const c = ctx, t = DHX.t;
   for (const S of DHX.shots) { const f = S.t / S.T;
-    if (S.kind === 'slash') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - f; c.strokeStyle = '#fde68a'; c.lineWidth = 6 * (1 - f) + 2; const a0 = S.a - 0.9 * S.dir, a1 = S.a + (f * 1.8 - 0.9) * S.dir; c.beginPath(); c.arc(S.x - cx, S.y - cy, 42 + f * 12, Math.min(a0, a1), Math.max(a0, a1)); c.stroke(); c.restore(); }
-    else if (S.kind === 'arm') { const h = S.h, ext = Math.sin(Math.min(1, f) * Math.PI), x1 = h.x + (S.x1 - h.x) * ext, y1 = h.y + (S.y1 - h.y) * ext; c.save(); c.lineCap = 'round'; c.strokeStyle = '#92400e'; c.lineWidth = 9; c.beginPath(); c.moveTo(h.x - cx, h.y - cy); c.lineTo(x1 - cx, y1 - cy); c.stroke(); c.strokeStyle = '#f59e0b'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#f59e0b'; c.strokeStyle = '#92400e'; c.lineWidth = 2; c.beginPath(); c.arc(x1 - cx, y1 - cy, 9 + ext * 4, 0, TAU); c.fill(); c.stroke(); c.restore(); } }
+    if (S.kind === 'slash') { const cu = S.a + (Math.min(1, f * 1.7) * 1.8 - 0.9) * S.dir; if (!efTajo(c, S.x - cx, S.y - cy, 52 + f * 10, cu, 0.4 + 1.5 * Math.min(1, f * 1.7), S.dir, f, ({ '#e2e8f0': '#c9d6ea', '#a5b4fc': '#8b9bff' })[S.h && dhHelpDef(S.h).col] || '#ffc93c', 1)) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - f; c.strokeStyle = '#fde68a'; c.lineWidth = 6 * (1 - f) + 2; const a0 = S.a - 0.9 * S.dir, a1 = S.a + (f * 1.8 - 0.9) * S.dir; c.beginPath(); c.arc(S.x - cx, S.y - cy, 42 + f * 12, Math.min(a0, a1), Math.max(a0, a1)); c.stroke(); c.restore(); } }
+    else if (S.kind === 'arm') { const h = S.h, ext = Math.sin(Math.min(1, f) * Math.PI), x1 = h.x + (S.x1 - h.x) * ext, y1 = h.y + (S.y1 - h.y) * ext; const ax = h.x - cx, ay = h.y - cy, bx = x1 - cx, by = y1 - cy, an = Math.atan2(by - ay, bx - ax), om = Math.sin(t * 34) * 7 * ext, mx = (ax + bx) / 2 - Math.sin(an) * om, my = (ay + by) / 2 + Math.cos(an) * om, br = (dx, dy, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(ax + dx, ay + dy); c.quadraticCurveTo(mx + dx, my + dy, bx + dx, by + dy); c.stroke(); }; if (h.fr === 'cadena') { efCadena(c, ax, ay, bx, by, 13, t); efArma(c, 'kunai', bx + Math.cos(an) * 8, by + Math.sin(an) * 8, 34, an); continue; } c.save(); c.lineCap = 'round'; br(4, 7, 11, 'rgba(0,0,0,.28)'); br(0, 0, 11, '#8a4a10'); br(0, 0, 8.4, '#e8921a'); br(-0.8, -1.2, 5, '#ffb938'); br(-1.4, -2.2, 1.6, 'rgba(255,244,205,.8)'); c.restore(); drawFist(bx, by, an, 11 + ext * 5, '#f5a623'); } }
   for (const B of DHX.beams) { const h = B.h, x0 = h.x + Math.cos(h.a) * 22 - cx, y0 = h.y + Math.sin(h.a) * 22 - cy, at = B.kind === 'atomic', col = at ? '96,165,250' : '253,224,71';
-    if (B.t < B.ch) { const f = B.t / B.ch; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + f * 0.5; const r = 10 + f * 22; c.drawImage(dhGlow(col), x0 - r, y0 - r, r * 2, r * 2); c.restore(); continue; }
+    if (B.t < B.ch) { const f = B.t / B.ch; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + f * 0.5; const r = 10 + f * 22; c.drawImage(dhGlow(col), x0 - r, y0 - r, r * 2, r * 2); c.restore(); efBola(c, x0, y0, 4 + f * 9, at ? '#4f8dff' : '#ffd23c', 1, t * 3, h.i || 0); continue; }
     const f = (B.t - B.ch) / (B.T - B.ch), wq = B.w * (f < 0.1 ? f / 0.1 : f > 0.85 ? (1 - f) / 0.15 : 1) * (1 + Math.sin(t * 50) * 0.06);
+    if (efChorro(c, x0, y0, h.a, B.L, wq * 0.9, 1, at ? '#4f8dff' : '#ffd23c')) continue;
     c.save(); c.translate(x0, y0); c.rotate(h.a); c.globalCompositeOperation = 'lighter';
     c.globalAlpha = 0.45; c.fillStyle = `rgb(${col})`; c.beginPath(); c.roundRect(0, -wq * 1.4, B.L, wq * 2.8, wq); c.fill();
     c.globalAlpha = 0.9; c.fillStyle = at ? '#bfdbfe' : '#fef9c3'; c.beginPath(); c.roundRect(0, -wq * 0.7, B.L, wq * 1.4, wq * 0.7); c.fill();
@@ -1010,6 +1010,7 @@ function dhAir(cx, cy) {
     c.drawImage(dhGlow(col), -wq * 2, -wq * 2, wq * 4, wq * 4); c.drawImage(dhGlow(col), B.L - wq * 2.5, -wq * 2.5, wq * 5, wq * 5);
     c.restore(); }
   for (const b of DHX.bolts) { const f = b.t / b.T, x = b.x - cx, y = b.y - cy, x0 = b.x0 !== undefined ? b.x0 - cx : x + 30, y0 = b.y0 !== undefined ? b.y0 - cy : y - 320, rn = dhRng(b.seed + (b.t * 30 | 0));
+    efRelamp(c, x0, y0, x, y, b.ice ? '125,211,252' : '120,175,255', (b.seed % 997) + (b.t * 24 | 0), 1 - f, 4.5, 22, 3); c.globalAlpha = 1; if (OPT.fx !== 'bajo') continue;
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - f; c.lineJoin = 'round';
     for (const [w, col] of [[7, b.ice ? 'rgba(125,211,252,.5)' : 'rgba(147,197,253,.5)'], [2.5, '#ffffff']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); for (let s = 1; s < 8; s++) { const k = s / 8; c.lineTo(x0 + (x - x0) * k + (rn() - 0.5) * 34, y0 + (y - y0) * k + (rn() - 0.5) * 14); } c.lineTo(x, y); c.stroke(); }
     c.drawImage(dhGlow('191,219,254'), x - 40, y - 40, 80, 80); c.restore(); }
@@ -1104,8 +1105,8 @@ function dhHud() {   // centro y derecha
     c.restore(); }
   // gotas que vuelan al marcador
   const gx = 30, gy = 34;
-  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy;
-    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; c.drawImage(dhGlow(DHV.ice.dropG), px - 12, py - 12, 24, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; dhDropIcon(c, px, py, 0.7 + (1 - f) * 0.3); }
+  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = f > 0.7 ? Math.max(0.12, (1 - f) / 0.3) : 1;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 * va; c.drawImage(dhGlow(DHV.ice.dropG), px - 12, py - 12, 24, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = va; dhDropIcon(c, px, py, 0.55 + (1 - f) * 0.45); }
   c.restore(); c.textAlign = 'left';
 }
 
