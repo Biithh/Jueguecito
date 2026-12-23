@@ -38,7 +38,7 @@ tahur Z D ZG
 pilota K H HW
 mancha R W RU
 tirano I W OY
-lobo W X OL
+lobo W X D
 demonio GB B BYE
 topo E G EW
 paragon U C KL

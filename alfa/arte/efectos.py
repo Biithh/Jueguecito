@@ -188,6 +188,14 @@ def impacto(n=128, F=6):   # golpe recibido, empuja hacia +x: estallido de lengu
             borde = np.maximum(borde, .32*ab); hue = max(0, u-.24)*.86*ab; s = r/(borde+1e-3); d = 1-ss(.86, 1.04, s+.10*m); hh = ss(hue-.05, hue+.07, r+.09*m+.05*e) if j else 1; al = np.clip(d*hh*(1-ss(.86, 1.3, u+.22*m)), 0, 1); c = np.clip(.98-.42*s+.10*m, 0, 1)*(1-.35*u)
             hoja.paste(foto(np.repeat((c**1.5*al)[..., None], 3, -1), al), (j*n, v*2*n)); k = np.clip(al*np.clip(1.25-1.15*s-.55*u, 0, 1)*1.5, 0, 1); hoja.paste(foto(np.repeat(k[..., None], 3, -1), k), (j*n, (v*2+1)*n))
     return hoja
+def luna(n=512):   # luna llena de frente: mares, cráteres con su anillo y luz de arriba a la izquierda
+    g = np.linspace(-1.04, 1.04, n*2, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y); Z = np.sqrt(np.clip(1-r*r, 0, 1)); rg = np.random.default_rng(77)
+    mar = ss(-.05, .55, toma(A, X*.34+.31, Y*.34+.62, Z*.34+.2)+.35*toma(B_, X*.5+.1, Y*.5+.4, Z*.5)); h = .0035*toma(B_, X*1.1+.3, Y*1.1+.1, Z*1.1)+.012*toma(A, X*.8, Y*.8, Z*.8)-.02*mar; claro = np.zeros_like(X)
+    for i in range(170):
+        q = .017+.15*rg.random()**4.2; a, d = rg.uniform(0, 2*np.pi), rg.random()**.5*.97; cx, cy = np.cos(a)*d, np.sin(a)*d; cz = np.sqrt(max(0, 1-d*d)); s = np.sqrt((X-cx)**2+(Y-cy)**2+(Z-cz)**2)/q; s = s*(1+.10*toma(B_, X*3+i*.1, Y*3, Z))
+        h += q*(-.42*(1-ss(.15, .95, s))+.30*np.exp(-((s-1)/.17)**2)+.10*np.exp(-(s/.17)**2)*(q > .06)); claro += (np.exp(-((s-1)/.5)**2)*.18+(np.exp(-s*.55)*np.clip(np.cos(np.arctan2(Y-cy, X-cx)*(9+i % 5)+i), 0, 1)**3*.55 if q > .07 else 0))
+    gy, gx = np.gradient(h, 2.08/(n*2)); nx, ny = X-gx*.5, Y-gy*.5; lu = np.clip((-.42*nx-.46*ny+.80*Z)/np.sqrt(nx*nx+ny*ny+Z*Z+1e-4)*1.18, 0, 1.2)
+    v = (.20+.88*lu)*(1-.55*mar+.35*np.clip(claro, 0, .8)); v = v*(.80+.20*Z**.5); al = 1-ss(.985, 1.002, r); col = np.stack([v**1.05*.93, v*.93, np.clip(v*.90+.09, 0, 2)], -1); return foto(np.clip(col*.86, 0, 1)*al[..., None], al).resize((n, n), Image.LANCZOS)
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)
