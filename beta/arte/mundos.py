@@ -15,6 +15,7 @@ def datos(name, solo=False):   # como el de la alfa, pero en beta/arte/datos
         DATA[q] = K
     d = os.path.join(AQ, 'datos'); os.makedirs(d, exist_ok=True); json.dump(DATA, open(os.path.join(d, name+'.json'), 'w'), separators=(',', ':'))
 mapa.datos = datos
+mapa.pool = lambda r, z, m, d=45, step=5: kit.pool(r, z, m, d, 11 if r.area > 3e5 else step)   # ríos largos: malla más gruesa, si no tarda un minuto
 def pol(r, a, x=C, y=C): return x+math.cos(rd(a))*r, y+math.sin(rd(a))*r
 def el(x, y, z, a, b, c, col, m=None, rot=0): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z, rot=rot), col)
 def nubemat(): return mat('nube', 1, noise=.04, nscale=2, ao=.18, trans=.35, emit=.16)
@@ -118,3 +119,8 @@ def cascada(x, y, a, w, L=190, col='#bfeaf6'):   # caída de agua por el borde, 
         for j in range(9): v = (j/8-.5)*w*(1+t*.5); V.append((x+ux*L*t**.8*(1-.12*abs(j/4-1))-uy*v, y+uy*L*t**.8*(1-.12*abs(j/4-1))+ux*v, -6-300*t**2.2+3*math.cos(j*2.3+i*.4))); q = .75+.25*math.sin(j*4.1+i*.7); K.append(np.array(lin(col))*q*(1-t*.1)+t*.18)
     for i in range(n-1): F += [[i*9+j, i*9+j+1, (i+1)*9+j+1, (i+1)*9+j] for j in range(8)]
     P_ = np.array(V); c = F[0]; u, v = P_[c[1]]-P_[c[0]], P_[c[2]]-P_[c[0]]; F = F if u[0]*v[1]-u[1]*v[0] > 0 else [f[::-1] for f in F]; B(gloss(), True).add((P_, F), np.array(K)); DATA.setdefault('cae', []).append([round(x), round(y), round(a, 2), round(w), round(L)])
+
+def hierba(X, Y, col, H=(5, 11), w=2.5, z=None, punta=1.0):   # como `briznas`, pero cada brizna toma su color de `col` (n×3): sirve para prados de dibujo
+    n = len(X); z = M.hf(X, Y) if z is None else z; h = NR.uniform(*H, n)*(1+.25*wob(X, Y, .02, 1)); a = NR.uniform(0, TAU, n); lean = NR.uniform(.35, 1, n)*h; w = w*NR.uniform(.7, 1.3, n); ca, sa = np.cos(a), np.sin(a); V = np.empty((n, 3, 3)); V[:, 0] = np.c_[X-sa*w, Y+ca*w, z]; V[:, 1] = np.c_[X+sa*w, Y-ca*w, z]; V[:, 2] = np.c_[X+ca*lean, Y+sa*lean, z+h]
+    C_ = col*NR.uniform(.8, 1.2, n)[:, None]; C3 = np.repeat(C_, 3, 0); C3[0::3] *= .7; C3[1::3] *= .7; C3[2::3] *= punta; nz = np.repeat(np.c_[ca*.35, sa*.35, np.ones(n)], 3, 0); nz /= np.linalg.norm(nz, axis=1, keepdims=True); B(leaf(), True).add((V.reshape(-1, 3), np.arange(3*n), np.full(n, 3)), C3, normals=nz)
+def mover(g, x, y, a=0, s=1): return shapely.affinity.translate(shapely.affinity.rotate(shapely.affinity.scale(g, s, s, origin=(0, 0)), a, origin=(0, 0), use_radians=True), x, y)
