@@ -536,6 +536,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      at(0,0,a);
      for(let i=0;i<(ult?5:3);i++){
        t=sat((f-i*.068)*2);if(t===0||t===1)continue;
+       if(artGet('fx-tajo')){   // tajos de plasma que barren de un lado a otro, cada uno a su distancia y con otra inclinación
+         const dir=i%2?-1:1,u=1-(1-min(1,t*1.7))**3,R=r*(.74+.1*i),gi=(kind==='X'?dir*.55:dir*.16*i);
+         ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(-r*.12,0);efTajo(ctx,0,0,R,gi+dir*(-1.15+2.3*u),.5+1.7*u,dir,t,id==='ichigo'?c:i%3===1?h:c,min(1,o*1.15)*(1-t)**.4);ctx.restore();continue
+       }
        b=(i%2?1:-1)*(.46+.12*i);l=r*(.12+1.09*(1-(1-t)**3));w=r*.089*(1-t);z=o*sin(PI*sqrt(t));
        at(r*(kind==='X'?.12:.49),r*(i-1)*.105,kind==='X'?b:b+PI*.5);
        ctx.globalCompositeOperation='source-over';

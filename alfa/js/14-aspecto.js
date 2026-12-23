@@ -2021,7 +2021,8 @@ function drawBullet(b, cx, cy) {
     case 'hammer': drawTdHammer(b, x, y); break;   // Mjolnir (82-thor.js)
     case 'arrowp': case 'chain':
       if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
-      if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, 36, a)) {
+      if (b.style === 'arrowp') { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.75; ctx.drawImage(cdSoft('150,255,190'), -92, -6, 104, 12); ctx.drawImage(cdSoft('255,250,205'), -58, -2.5, 74, 5); ctx.restore(); }   // estela de viento
+      if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, b.style === 'chain' ? 36 : 44, a)) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.strokeStyle = b.style === 'chain' ? '#9ca3af' : '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.fillStyle = b.style === 'chain' ? '#ef4444' : '#e5e7eb'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(3, -4.5); ctx.lineTo(3, 4.5); ctx.closePath(); ctx.fill();
