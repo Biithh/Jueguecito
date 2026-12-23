@@ -604,11 +604,9 @@
     oval(0,0,7,9,scarlet);
     bar(0,1,1,16+z*13+a*6,9,blood);vein(t+s,0,0);vein(-t,1,11,.73);
     at(1,17+z*13+a*6,1,.13+z*.76,()=>{
-     oval(0,0,5.6,6,blood);
      if(!o.sinArma&&z>.01)at(0,0,step(z,0,.62),0,axe);
-     for(let j=-1;j<=1;j++)at(j*3.6,2,1,-j*.24,()=>{
-      P('M-2 0L1 -1Q4 7 -1 13L-1 6Z',tar,K,.85);T('M0 1L1 5L0 9','#ff444b',1.25)
-     },1-.8*z)
+     for(let j=-1;j<=1;j++)P(`M${j*2.9-1.4} 2L${j*3.5} ${11-8*z}L${j*2.9+1.4} 2Z`,tar,K,.8);
+     at(0,0,1.24,0,()=>knuckles(blood,tar,'#ff5b5b'))
     })
    })
   });

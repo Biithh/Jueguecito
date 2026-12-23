@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -78,14 +78,10 @@
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
  // La palma gira con el antebrazo. Dedos abiertos para las poses de agarre.
+ // Todas las manos son el mismo puño; las garras, si las tiene, asoman por delante.
  function palma(c,tono,luz,claws=false){
-  P('M-4 -4L4 -4L5 2L1 6L-4 4Z',tono);
-  for(let n=0;n<4;n++)at((n-1.5)*2.65,1.3,1,-(n-1.2)*.25,()=>{
-   P('M-1.5 -1L1 -2L1.7 3L.6 6L-.7 6L-1.5 3Z',c,K,.71);
-   T('M-.7 0L-.4 3',luz,.68);
-   if(claws)P('M-1 5L1 4L-1 10Z',luz,K,.76)
-  },.94-.115*Math.abs(n-1));
-  P('M-3 -2Q-8 -3 -8 3L-6 4L-4 2L-1 2Z',c,K,.76)
+  knuckles(c,tono,luz);
+  if(claws)for(let i=-1;i<2;i++)P(`M${i*2.7-1.1} 4L${i*2.9} 9.4L${i*2.7+1.1} 4Z`,luz,K,.7)
  }
  const piel=['#ffcb94','#bc7353','#fff0cb'],nieve=[W,'#aea8bd','#ffffff'];
  function puno(pal,abierta){if(abierta)palma(...pal);else knuckles(...pal)}

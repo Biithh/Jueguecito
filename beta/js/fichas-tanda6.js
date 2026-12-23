@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -78,14 +78,10 @@
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
  // La palma gira con el antebrazo. Dedos abiertos para las poses de agarre.
+ // Todas las manos son el mismo puño; las garras, si las tiene, asoman por delante.
  function palma(c,tono,luz,claws=false){
-  P('M-4 -4L4 -4L5 2L1 6L-4 4Z',tono);
-  for(let n=0;n<4;n++)at((n-1.5)*2.65,1.3,1,-(n-1.2)*.25,()=>{
-   P('M-1.5 -1L1 -2L1.7 3L.6 6L-.7 6L-1.5 3Z',c,K,.71);
-   T('M-.7 0L-.4 3',luz,.68);
-   if(claws)P('M-1 5L1 4L-1 10Z',luz,K,.76)
-  },.94-.115*Math.abs(n-1));
-  P('M-3 -2Q-8 -3 -8 3L-6 4L-4 2L-1 2Z',c,K,.76)
+  knuckles(c,tono,luz);
+  if(claws)for(let i=-1;i<2;i++)P(`M${i*2.7-1.1} 4L${i*2.9} 9.4L${i*2.7+1.1} 4Z`,luz,K,.7)
  }
  const piel=['#ffcb94','#bc7353','#fff0cb'],nieve=[W,'#aea8bd','#ffffff'];
  function puno(pal,abierta){if(abierta)palma(...pal);else knuckles(...pal)}
@@ -98,10 +94,7 @@
  function acero(x,y,r){dot(x,y,r,'#615760');dot(x-.15*r,y-.25*r,.7*r,steel,null);dot(x-.35*r,y-.44*r,.23*r,W,null)}
 
 
- function dedo(pal){
-  bar(-2,1,-2,11,2.7,pal[0]);knuckles(...pal);line(-2,2,-2,10,pal[0],2.65);
-  line(-2.5,6,-2.5,10,pal[2],.59)
- }
+ const dedo=pal=>knuckles(...pal);
  function joya(x,y,k,c){
   at(x,y,k,0,()=>{
    P('M0 -5L3.6 0L0 5L-3.6 0Z',c,K,.84);
@@ -503,10 +496,10 @@
     let z=golpe(p,s),conHacha=s===p.l&&!p.libre&&p.u<.52;
     brazo(noche?14:21,-3,noche?6:9.96,5-9*z+(s===p.l?4:-6)*p.c,18+3*s*p.paso+11*z+5*p.a-5*p.c,noche?camisa:piel,()=>{
      if(noche)oval(0,0,7,7,W);
-     else{oval(0,0,9,9,piel[0]);T('M-7 -3L-4 -6L1 -7',piel[2],1.46);T('M0 8L4 6L6 2',piel[1],1)}
+     else{Equipo.H.piel(0,0,piel)}
     },()=>{
      if(noche)raya(0,-4,12,ice,3.42);
-     else{oval(0,-6,6.86,7.85,piel[0],'#995d42',.91);T('M4 -9L3 -4',piel[1],1)}
+     else{Equipo.A.carne(piel)}
     },()=>{
      if(conHacha)at(0,0,noche?1.12:.9,-.31+.93*z,rhitta);
      puno(piel,!conHacha&&(p.u>.3||p.a>.2))

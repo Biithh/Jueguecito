@@ -2616,3 +2616,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
   - Internet: Skibidi Toilet, Nyan Cat.
   - IA: DeepSeek, Siri, Alexa.
   - Rechazados (no añadir): Tralalero Tralala, Bombardiro Crocodilo, Ballerina Cappuccina, Brr Brr Patapim, Chill Guy, Mistral, Miércoles.
+
+## Beta · fichas de todos con un solo estilo (23-12-2026)
+- Redibujados los cuerpos de los 327 personajes imitando las fichas de ChatGPT: cara con mandíbula, hombros y antebrazos en planos, pecho con su ropa y emblema, puños sin dedos y tamaño propio de cada uno. Rehechos aparte: Gigante de Hierro, Knuckles, Señorita Cáliz, Sonic y Shadow, Zenyatta, Heavy, Megumi y los Godzilla.
+- Probado: 327 con ataque, habilidad, C y ulti sin errores; online (5 personajes), móvil, efectos en «bajo» y vestuario.
+- Pendiente de que el usuario dé el visto bueno. Por dibujar: tanda 9, cuatro de la 8 y las 11-16.

@@ -23,7 +23,7 @@ const Retratos=(()=>{
  const rect=(x,y,a,b,f)=>{g.fillStyle=Estilo.color(f);if(view&&id!=='minero')g.fill(view.path('M'+x+' '+y+'H'+(x+a)+'V'+(y+b)+'H'+x+'Z'));else g.fillRect(x,y,a,b)};
  function mirror(fn){g.save();fn(1);g.restore();g.save();g.scale(-1,1);fn(-1);g.restore()}
  function polar(n,fn,a=0){const prev=view;view=null;g.save();g.rotate(a);for(let i=0;i<n;i++){fn(i);g.rotate(TAU/n)}g.restore();view=prev}
- function face(a='#ffdeae',b='#e69868'){dot(0,0,16.3,grad(a,b),K,1.48)}
+ function face(a='#ffdeae',b='#e69868'){if(Estilo.testa(id)===1)dot(0,0,16.3,grad(a,b),K,1.48);else Estilo.cara(g,grad(a,b),id)}
  function shine(){line('M-13 -6 Q-9 -14 -2 -14','#ffffff78',1.38)}
  function gem(x,y,f,n=1){const save=view;if(view){[x,y]=view.point(x,y);view=null}g.save();g.translate(x,y);g.scale(n,n);p('M0 -5 L4 0 L0 5 L-4 0Z',f);p('M0 -4 L0 2 L-3 0Z',W,null);g.restore();view=save}
  function eyes(f=K,style=0){

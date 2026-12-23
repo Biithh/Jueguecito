@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -78,14 +78,10 @@
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
  // La palma gira con el antebrazo. Dedos abiertos para las poses de agarre.
+ // Todas las manos son el mismo puño; las garras, si las tiene, asoman por delante.
  function palma(c,tono,luz,claws=false){
-  P('M-4 -4L4 -4L5 2L1 6L-4 4Z',tono);
-  for(let n=0;n<4;n++)at((n-1.5)*2.65,1.3,1,-(n-1.2)*.25,()=>{
-   P('M-1.5 -1L1 -2L1.7 3L.6 6L-.7 6L-1.5 3Z',c,K,.71);
-   T('M-.7 0L-.4 3',luz,.68);
-   if(claws)P('M-1 5L1 4L-1 10Z',luz,K,.76)
-  },.94-.115*Math.abs(n-1));
-  P('M-3 -2Q-8 -3 -8 3L-6 4L-4 2L-1 2Z',c,K,.76)
+  knuckles(c,tono,luz);
+  if(claws)for(let i=-1;i<2;i++)P(`M${i*2.7-1.1} 4L${i*2.9} 9.4L${i*2.7+1.1} 4Z`,luz,K,.7)
  }
  const piel=['#ffcb94','#bc7353','#fff0cb'],nieve=[W,'#aea8bd','#ffffff'];
  function puno(pal,abierta){if(abierta)palma(...pal);else knuckles(...pal)}
@@ -98,10 +94,7 @@
  function acero(x,y,r){dot(x,y,r,'#615760');dot(x-.15*r,y-.25*r,.7*r,steel,null);dot(x-.35*r,y-.44*r,.23*r,W,null)}
 
 
- function dedo(pal){
-  bar(-2,1,-2,11,2.7,pal[0]);knuckles(...pal);line(-2,2,-2,10,pal[0],2.65);
-  line(-2.5,6,-2.5,10,pal[2],.59)
- }
+ const dedo=pal=>knuckles(...pal);
  function joya(x,y,k,c){
   at(x,y,k,0,()=>{
    P('M0 -5L3.6 0L0 5L-3.6 0Z',c,K,.84);
@@ -367,8 +360,7 @@
   pair(s=>{
    let z=golpe(p,s),back=(p.ref?1:p.a)*(1-z);
    brazo(20,-3,10.36,5-14*z-9*back+6*p.c,18+15*z+2*s*p.paso-32*back+3*p.u,rock,()=>{
-    oval(0,0,8.52,8.69,rock[0]);T('M-6 -4L-5 -6L-2 -6M3 1L4 5L2 7',rock[1],.86);
-    T('M-7 -1Q-6 -7 -2 -7',rock[2],1.37)
+    Equipo.H.piel(0,0,rock)
    },()=>{
     P('M-6 -1L-7 -9L0 -7L7 -9L6 -1Z',blue);
     T('M-6 -6L0 -4L6 -6','#6592b0',1.1)

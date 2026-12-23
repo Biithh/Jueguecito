@@ -19,7 +19,7 @@ const Taller=(()=>{
  const grad=(a,b)=>Estilo.tinta(a,b);
  const line=(d,col,l)=>path(d,null,col,l);
  function mirror(f){for(const sign of [1,-1]){g.save();g.scale(sign,1);f(sign);g.restore()}}
- const face=(a,b)=>oval(0,0,16,16,grad(a,b),k,1.65);
+ const face=(a,b)=>Estilo.testa(id)===1?oval(0,0,16,16,grad(a,b),k,1.65):Estilo.cara(g,grad(a,b),id);
  const gleam=(col='#ffffff66')=>line('M-13 -6 Q-9 -14 -2 -14',col,1.25);
  const hair=(shape,a,b,light)=>{path(shape,grad(a,b),k,1.4);line('M-10 -7 L-14 -14 L-6 -10 M-5 -12 L-3 -17 L0 -10',light,.8)};
  function eyes(col,ink=k){

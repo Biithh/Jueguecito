@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -78,14 +78,10 @@
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
  // La palma gira con el antebrazo. Dedos abiertos para las poses de agarre.
+ // Todas las manos son el mismo puño; las garras, si las tiene, asoman por delante.
  function palma(c,tono,luz,claws=false){
-  P('M-4 -4L4 -4L5 2L1 6L-4 4Z',tono);
-  for(let n=0;n<4;n++)at((n-1.5)*2.65,1.3,1,-(n-1.2)*.25,()=>{
-   P('M-1.5 -1L1 -2L1.7 3L.6 6L-.7 6L-1.5 3Z',c,K,.71);
-   T('M-.7 0L-.4 3',luz,.68);
-   if(claws)P('M-1 5L1 4L-1 10Z',luz,K,.76)
-  },.94-.115*Math.abs(n-1));
-  P('M-3 -2Q-8 -3 -8 3L-6 4L-4 2L-1 2Z',c,K,.76)
+  knuckles(c,tono,luz);
+  if(claws)for(let i=-1;i<2;i++)P(`M${i*2.7-1.1} 4L${i*2.9} 9.4L${i*2.7+1.1} 4Z`,luz,K,.7)
  }
  const nieve=[W,'#aea8bd','#ffffff'];
  function puno(pal,abierta){if(abierta)palma(...pal);else knuckles(...pal)}
@@ -247,11 +243,6 @@
  function insignia(x,y,r,c=red){
   dot(x,y,r,c,K,.73);let d=r*.56;line(x-d,y-d,x+d,y+d,K,r*.42);line(x+d,y-d,x-d,y+d,K,r*.42)
  }
- function sien(){
-  bar(-1,-2,-9,-5,2.06,piel[0]);bar(-1,1,-9,-2,2.17,piel[0]);
-  P('M-3 -4Q3 -7 5 -2L4 4L-3 6L-5 3L-2 0Z',piel[0]);
-  T('M-3 -2L-1 -3L1 -3M-3 3L1 2','#b97657',.84)
- }
  F.profesorx=ficha(p=>{
   const blanco=p.forma==='blanco',traje=blanco?[ice,'#969aac',W]:['#313a50','#172336','#677797'];
   at(0,1.13*sin(3*p.t)-.85*p.paso,1,.058*p.paso+.045*sin(p.t*2),()=>{
@@ -289,7 +280,7 @@
     let ex=25+6*gesto+6*p.u;
     bar(18,2,ex,5,8,traje[0]);bar(ex,4,x,y,8.17,traje[0]);
     line(18,0,ex,2,traje[2],1.5);line(ex,4,x,y,traje[0],7);
-    at(x,y,.91,0,()=>{if(gesto>.28)sien();else puno(piel,p.c+p.u>.2)})
+    at(x,y,.91,0,()=>{puno(piel,p.c+p.u>.2)})
    })
   },1-.08*Math.abs(p.paso))
  });
@@ -337,13 +328,7 @@
   T('M-4 6H7Q13 -7 0 -7',K,3.8);T('M-4 6H7Q13 -7 0 -7',gold,1.82);
   bar(-6,6,7,6,2.53,'#edae45');dot(0,6,2.18,gold)
  }
- function tresDedos(abre){
-  oval(0,0,5.1,4.2,ice);
-  for(let i of [-1,1])at(2.2*i,1,1,-i*.29*abre,()=>{
-   bar(0,.1,0,2+5*abre,3.52,W)
-  });
-  bar(-4,-2,-4-3*abre,1,3.32,ice)
- }
+ const tresDedos=()=>at(0,0,1.1,0,()=>knuckles(W,'#aeb3c6',W));
  F.nightcrawler=ficha(p=>{
   const azul='#2d87d0',marino='#16478c',r='#ec492d',cola=!p.libre&&(p.c>.21||p.u>.26),dos=p.u>.26;
   // La punta y el tercer sable usan la misma transformación que el extremo de la cola.

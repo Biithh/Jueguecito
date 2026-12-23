@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -78,14 +78,10 @@
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
  // La palma gira con el antebrazo. Dedos abiertos para las poses de agarre.
+ // Todas las manos son el mismo puño; las garras, si las tiene, asoman por delante.
  function palma(c,tono,luz,claws=false){
-  P('M-4 -4L4 -4L5 2L1 6L-4 4Z',tono);
-  for(let n=0;n<4;n++)at((n-1.5)*2.65,1.3,1,-(n-1.2)*.25,()=>{
-   P('M-1.5 -1L1 -2L1.7 3L.6 6L-.7 6L-1.5 3Z',c,K,.71);
-   T('M-.7 0L-.4 3',luz,.68);
-   if(claws)P('M-1 5L1 4L-1 10Z',luz,K,.76)
-  },.94-.115*Math.abs(n-1));
-  P('M-3 -2Q-8 -3 -8 3L-6 4L-4 2L-1 2Z',c,K,.76)
+  knuckles(c,tono,luz);
+  if(claws)for(let i=-1;i<2;i++)P(`M${i*2.7-1.1} 4L${i*2.9} 9.4L${i*2.7+1.1} 4Z`,luz,K,.7)
  }
  const nieve=[W,'#aea8bd','#ffffff'];
  function puno(pal,abierta){if(abierta)palma(...pal);else knuckles(...pal)}
@@ -266,14 +262,7 @@
   })
  });
 
- function garraAku(){
-  P('M-6 -5L5 -4L7 3L1 8L-5 5Z','#080610');
-  for(let i=0;i<4;i++)at((i-1.42)*3.34,2,1,(1.6-i)*.32,()=>{
-   P('M-2 -2Q-4 5 0 10L5 12Q0 8 2 2L2 -2Z','#080610','#412231',.68);
-   T('M-1 1L-1 5','#5f3346',.72)
-  },1.15-.12*Math.abs(i-1));
-  P('M-4 -2Q-15 -1 -11 8Q-9 2 -4 5Z','#090713')
- }
+ const garraAku=()=>at(0,0,1.25,0,()=>palma('#15101f','#07050c','#6b4058',true));
  F.aku=ficha(p=>{
   const negro='#070510',r='#ec1c28',verde='#70c66d';
   at(0,-1,1+.14*p.a,.08*sin(4*p.t),()=>{
@@ -319,12 +308,8 @@
    oval(10,-14,4.1,5.3,K,null);dot(-5,-19,2.8,K,null);
    pair(s=>{
     let z=golpe(p,s);
-    at(12,-10+4*p.paso*s,1,.51,()=>{bar(0,0,0,-12,2.84,pink);bar(-3,-10,3,-10,2.32,pink);line(0,-7,0,-12,pink,2.45)});
-    let x=19+10*susto+3*p.u-4*z,y=13+10*z-11*susto+3*p.paso*s;
-    bar(11,0,18,3,2.61,pink);bar(18,3,x,y,2.61,pink);
-    at(x,y,1,-.42+.2*p.u,()=>{
-     bar(0,-2,0,5,2.6,pink);bar(-3,1,3,1,2.1,pink);line(0,-1,0,4,pink,2.29)
-    });
+    at(9,-17+4*p.paso*s,1,.2,()=>oval(0,0,4.4,5.4,pink));
+    brazo(13,-3,5.4,5-7*z+6*susto,15+10*z-12*susto+3*p.paso*s,[pink,'#b8657f',lg],()=>oval(0,0,6,6.4,pink),()=>{},()=>at(0,0,1.2,-.3+.4*z,()=>knuckles(pink,'#b8657f',lg)));
     at(10,-7,1,.13*sin(6*p.t+s)+.4*susto+.26*p.u,()=>{
      P('M-2 3Q7 -10 11 -24Q16 -35 19 -27Q21 -19 11 -13L2 5Z',K);
      P('M10 -19Q13 -28 18 -28Q17 -22 10 -19Z',cafe,null)
@@ -564,13 +549,7 @@
   })
  },-1);
 
- function falanges(ancho){
-  P('M-4 -4L4 -4L5 2L1 5L-4 3Z','#eae4cd');
-  for(let i=0;i<4;i++)at((i-1.5)*2.65,2,.95,(1.5-i)*(.15+.3*ancho),()=>{
-   bar(0,0,0,5,1.85,'#e7e5d7');bar(0,5,.9,9,1.63,'#eae6d6');bar(.9,9,2,11,1.39,'#ebe7d6')
-  },1.07-.13*Math.abs(i-1));
-  bar(-4,0,-8,3,2.1,'#e4dfd1');bar(-8,3,-7,7,1.76,W)
- }
+ const falanges=()=>at(0,1,1.12,0,()=>knuckles('#f1ecd8','#b7ae93',W));
  function calabaza(){
   P('M-1 -5L-3 -12L2 -13L1 -5Z','#817431');
   for(let j of [-1,1,0])oval(j*4,0,5.44,7.53,j?'#ee701e':'#ff9b27','#672419',.81);
@@ -601,7 +580,7 @@
   // Pajarita con cabeza de murciélago.
   P('M-5 10L-2 13H2L5 10L4 17L0 19L-5 17Z',K);
   pair(()=>line(1,16,3,15,W,.92));
-  cab('skellington',0,-8,1,.16*sin(2*p.t)+.21*p.a-.21*p.c,()=>{
+  cab('skellington',0,-5,.92,.16*sin(2*p.t)+.21*p.a-.21*p.c,()=>{
    P('M-17 1Q-18 -16 -2 -17Q16 -18 17 -2Q19 11 8 15Q-7 21 -15 10Z',hueso);
    brillo('M-14 -5Q-10 -17 4 -14L-5 -11Z',W);sombra('M11 -10Q23 9 2 16L10 10Q16 3 11 -10Z');
    pair(()=>{

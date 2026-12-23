@@ -92,29 +92,23 @@ const Posturas = (() => {
   function ang(q) { const B = q.breath; return B && B.phase === 'fire' && Number.isFinite(B.ang) && (Rayos.drawn(q.c.id, B.pal) || q.c.id === 'kaiju' || q.c.id === 'mechakaiju') ? B.ang : q.angle; }
 
   // ------------------------------------------------------------------ manos
-  function dedos(g, s, c, r) {   // palma abierta: cuatro dedos en abanico hacia fuera y el pulgar por dentro
-    const tinta = '#111827'; g.lineCap = 'round';
-    for (const [w, col] of [[r * .66 + 1.7, tinta], [r * .66, c]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i < 4; i++) { const a = PI / 2 - .95 + i * .36, l = r * (1.62 - .12 * Math.abs(i - 1.6)); g.moveTo(cos(a) * r * .5, sin(a) * r * .5); g.lineTo(cos(a) * l, sin(a) * l); } g.moveTo(-r * .4, 0); g.lineTo(-r * 1.15, r * .75); g.stroke(); }
-    g.fillStyle = c; g.beginPath(); g.ellipse(0, .2, r * .92, r * .86, 0, 0, PI * 2); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r * .55, PI * 1.05, PI * 1.6); g.stroke();
-  }
-  function dosDedos(g, c, r) { g.lineCap = 'round'; for (const [w, col] of [[r * .7 + 1.8, '#111827'], [r * .7, c]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (const j of [-1, 1]) { g.moveTo(j * r * .3, r * .4); g.lineTo(j * r * .24, r * 2.1); } g.stroke(); } }
   function llama(g, r) {   // Ace: el antebrazo ya no es carne, es fuego que sale hacia delante
     const t = reloj(); for (const [k, c] of [[1.5, '#c9300a'], [1.15, '#ff7a14'], [.75, '#ffd23e'], [.36, '#fff8d8']]) { g.fillStyle = c; g.beginPath(); g.moveTo(-r * k, -r * 1.4); for (let i = 0; i <= 6; i++) { const u = i / 6, a = PI - u * PI; g.lineTo(cos(a) * r * k * (1 + .16 * sin(t * 31 + i * 2.3)), sin(a) * r * k * (1.25 + .3 * sin(t * 27 + i * 1.7))); } g.lineTo(r * k, -r * 1.4); g.quadraticCurveTo(0, -r * 2.6, -r * k, -r * 1.4); g.fill(); }
   }
   // Sobre la mano ya dibujada de las fichas del Elenco: dedos, fuego o metal al rojo
-  function remate(m, s, c, r) { if (!m) return; const g = ctx; if (m.f) llama(g, r * 1.15); else if (m.o) dedos(g, s, c, r * .86); else if (m.d) dosDedos(g, c, r * .8); if (m.v) { g.save(); g.globalCompositeOperation = 'lighter'; const k = .75 + .25 * sin(reloj() * 40); g.fillStyle = 'rgba(255,150,40,' + .55 * k + ')'; g.beginPath(); g.arc(0, 2.4, 6.4, 0, PI * 2); g.fill(); g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(0, 2.4, 2.9 * k + .4, 0, PI * 2); g.fill(); g.restore(); } }
+  function remate(m, s, c, r) { if (!m) return; const g = ctx; if (m.f) llama(g, r * 1.15); if (m.v) { g.save(); g.globalCompositeOperation = 'lighter'; const k = .75 + .25 * sin(reloj() * 40); g.fillStyle = 'rgba(255,150,40,' + .55 * k + ')'; g.beginPath(); g.arc(0, 2.4, 6.4, 0, PI * 2); g.fill(); g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(0, 2.4, 2.9 * k + .4, 0, PI * 2); g.fill(); g.restore(); } }
 
   // ------------------------------------------------------------------ boca: [y, medio ancho, medio alto] en la cara y brillo de la garganta
   const BOCA = { broly: [12.9, 4.9, 4.2, '#4dff5e'], bowser: [18.4, 7.4, 4.2, '#ffb12e'], itachi: [12.6, 2.6, 2.4, '#ff9a2e'] };
   const CONBOCA = new Set(['broly', 'aliento', 'katon']);
   function abierta(q, id) { if (!BOCA[id]) return 0; const R = rayoDe(q); if (R && CONBOCA.has(R.k)) return R.c ? (R.k === 'katon' ? 0 : sua(R.p * 1.4 - .3)) : 1; const A = q.anim; if (A?.k === 'roar') return sin(PI * sat((reloj() - A.s) / A.d)); return 0; }
   function boca(q, id) {
-    const k = abierta(q, id); if (k < .05) return; const [y, w, h, c] = BOCA[id], g = ctx, W = w * (.72 + .28 * k), H = h * k, t = reloj(); g.save(); { const z = id === 'kaiju' ? 1 : Estilo.testa(id); g.translate(0, (1 - z) * 13); g.scale(z, z); } g.translate(0, y);
+    const k = abierta(q, id); if (k < .05) return; const [y, w, h, c] = BOCA[id], g = ctx, W = w * (.72 + .28 * k), H = h * k, t = reloj(); g.save(); { const z = id === 'kaiju' ? 1 : Estilo.testa(id); g.translate(0, (1 - z) * 13); g.scale(z / Estilo.ancho(id), z); } g.translate(0, y);
     const forma = m => { g.beginPath(); g.moveTo(-W * m, -H * .45 * m); g.quadraticCurveTo(0, -H * 1.05 * m, W * m, -H * .45 * m); g.quadraticCurveTo(W * 1.02 * m, H * 1.05 * m, 0, H * 1.12 * m); g.quadraticCurveTo(-W * 1.02 * m, H * 1.05 * m, -W * m, -H * .45 * m); g.closePath(); };
     forma(1); g.fillStyle = '#3a0710'; g.fill(); g.save(); g.clip(); g.fillStyle = '#d2434f'; g.beginPath(); g.ellipse(0, H * .95, W * .62, H * .62, 0, 0, PI * 2); g.fill();
     g.fillStyle = '#fff8e4'; g.fillRect(-W, -H * 1.1, W * 2, H * .62); g.strokeStyle = 'rgba(60,20,30,.6)'; g.lineWidth = .5; g.beginPath(); for (let i = -2; i <= 2; i++) { g.moveTo(i * W * .34, -H); g.lineTo(i * W * .34, -H * .45); } g.stroke();
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = .75 + .2 * sin(t * 33); g.fillStyle = c; g.beginPath(); g.ellipse(0, H * .3, W * .85 * k, H * .8 * k, 0, 0, PI * 2); g.fill(); g.restore();
     forma(1); g.strokeStyle = '#1a0a12'; g.lineWidth = 1.35; g.lineJoin = 'round'; g.stroke(); g.restore();
   }
-  return { mano, rayo, gesto, golpe, salto, visto, avance, brazo, aire, cuerpo, punta, propias, ang, boca, abierta, remate, dedos, dosDedos, llama, rayoDe, BOCA };
+  return { mano, rayo, gesto, golpe, salto, visto, avance, brazo, aire, cuerpo, punta, propias, ang, boca, abierta, remate, llama, rayoDe, BOCA };
 })();

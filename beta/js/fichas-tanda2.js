@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -79,13 +79,9 @@
  function estrella(x,y,k){
   at(x,y,k,0,()=>{P('M0 -7L1.7 -2L7 -2L2.8 1.2L4.4 6.1L0 3L-4.4 6.1L-2.8 1.2L-7 -2L-1.7 -2Z',ice,K,.52);brillo('M0 -7V0L-7 -2H-1.7Z')})
  }
- function garra(c,b,h){
-  P('M-5 -3Q0 -7 5 -3L5 3L1 7L-4 4L-6 0Z',b);
-  for(let i=-1;i<=1;i++)at(i*3.5,1,1,-i*.34,()=>{
-   P('M-2 -2Q-1 -4 2 -2L2 4L-.4 9L-.5 4L-2 2Z',c,K,.85);
-   T('M-1 0L-.6 3L.2 4',h,.83)
-  });
-  P('M-4 -1Q-10 -1 -7 7L-5 3L-2 2Z',c,K,.8)
+ function garra(c,b,h){   // puño con garras cortas
+  for(let i=-1;i<2;i++)P(`M${i*2.7-1.2} 3L${i*3} 9.6L${i*2.7+1.2} 3Z`,h,K,.7);
+  knuckles(c,b,h)
  }
  function mjolnir(){
   bar(0,-7,0,13,3.8,'#743e2d');for(let j=0;j<5;j++)line(-1.6,j*3-3,1.6,j*3-2,ice,.87);
@@ -379,10 +375,8 @@
   })
  });
  // 08 · Strange Supremo
- function selloDedos(){
-  P('M-4 -2Q0 -4 4 -2L6 6Q5 8 4 7L2 4L0 6L-1 5L-3 10Q-6 11 -5 8L-5 3L-8 5L-9 4L-6 0Z','#e7ac9f',K,.97);
-  T('M-1 1L-1 5M2 1L2 4','#904751',.84);dot(1,2,1.12,gold,K,.5)
- }
+ const selloDedos=()=>at(0,0,.92,-.2,()=>{knuckles('#e7ac9f','#b97f84','#ffe0d6');T('M-4.6 -4.4L4 -3.2',gold,1.5)});
+
  F.vstrange=ficha(p=>{
   const vino='#5a1a39',lila='#372043',bronce='#bd733c';
   at(0,-3,1,.08*sin(p.t*3),()=>{

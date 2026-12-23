@@ -62,7 +62,7 @@
  }}
  // Cada brazo va desde el hombro al puño. El equipo se dibuja en la matriz de la mano.
  function brazo(x,y,w,dx,dy,pal,hombro,antebrazo,mano){
-  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);
+  const [m,b,h]=pal,A=Math.atan2(-dx,dy),l=Math.hypot(dx,dy);w*=Estilo.grueso();
   at(x,y,1,A,()=>{
    bar(0,0,0,l,w*1.4,b);
    line(-w*.1,0,-w*.1,l,w*1.14,m);
@@ -78,14 +78,10 @@
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
  // La palma gira con el antebrazo. Dedos abiertos para las poses de agarre.
+ // Todas las manos son el mismo puño; las garras, si las tiene, asoman por delante.
  function palma(c,tono,luz,claws=false){
-  P('M-4 -4L4 -4L5 2L1 6L-4 4Z',tono);
-  for(let n=0;n<4;n++)at((n-1.5)*2.65,1.3,1,-(n-1.2)*.25,()=>{
-   P('M-1.5 -1L1 -2L1.7 3L.6 6L-.7 6L-1.5 3Z',c,K,.71);
-   T('M-.7 0L-.4 3',luz,.68);
-   if(claws)P('M-1 5L1 4L-1 10Z',luz,K,.76)
-  },.94-.115*Math.abs(n-1));
-  P('M-3 -2Q-8 -3 -8 3L-6 4L-4 2L-1 2Z',c,K,.76)
+  knuckles(c,tono,luz);
+  if(claws)for(let i=-1;i<2;i++)P(`M${i*2.7-1.1} 4L${i*2.9} 9.4L${i*2.7+1.1} 4Z`,luz,K,.7)
  }
  const piel=['#ffcb94','#bc7353','#fff0cb'],nieve=[W,'#aea8bd','#ffffff'];
  function puno(pal,abierta){if(abierta)palma(...pal);else knuckles(...pal)}
@@ -98,10 +94,7 @@
  function acero(x,y,r){dot(x,y,r,'#615760');dot(x-.15*r,y-.25*r,.7*r,steel,null);dot(x-.35*r,y-.44*r,.23*r,W,null)}
 
 
- function dedo(pal){
-  bar(-2,1,-2,11,2.7,pal[0]);knuckles(...pal);line(-2,2,-2,10,pal[0],2.65);
-  line(-2.5,6,-2.5,10,pal[2],.59)
- }
+ const dedo=pal=>knuckles(...pal);
  function joya(x,y,k,c){
   at(x,y,k,0,()=>{
    P('M0 -5L3.6 0L0 5L-3.6 0Z',c,K,.84);
@@ -344,7 +337,7 @@
   pair(s=>{
    let z=golpe(p,s);
    brazo(20,-3,9.24,4-15*z-16*p.a+6*p.c,18+14*z+6*p.a+3*p.paso*s-6*p.u,pal,()=>{
-    oval(0,1,8.94,9.46,pal[0]);T('M-6 -3Q-4 -8 4 -6',pal[2],1.43);
+    Equipo.H.piel(0,0,pal);
     P('M-7 7L-11 -3L-7 -11L2 -9L5 -6L-1 -6L0 -1L-4 -3L-3 5Z',gi)
    },()=>{
     oval(0,-7,7.25,8.12,pal[0],'#803e2c',.81);
@@ -592,7 +585,7 @@
      at(12,0,k,ang,()=>{
       bar(0,0,10,6,5.1,m);dot(10,6,3.9,lo);
       bar(10,7,16,15,5.4,m);line(9,8,14,15,hi,1.5);perno(10,6,1.76);
-      at(16,16,1,-.49,()=>mudra(m,hi))
+      at(16,16,1,-.49,()=>puno([m,lo,hi]))
      })
     }
     if(luz>.06){arm(-1.85,luz);arm(-1.07,luz)}
@@ -669,7 +662,7 @@
   pair(s=>{
    let rear=s===p.l;
    at(...agarre(s),1.34,0,()=>{
-    knuckles(...glove);for(let i=-1;i<=1;i++)oval(i*2.7,3,1.48,1.96,skin[0],K,.65);
+    knuckles(...glove);
     if(pan&&rear&&!p.libre)bocata()
    })
   })

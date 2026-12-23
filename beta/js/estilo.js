@@ -77,30 +77,61 @@ const Estilo = (() => {
   const pon = (d, f, b, w) => { const g = ctx, p = T(d); if (f) { g.fillStyle = f; g.fill(p); } if (b) { g.strokeStyle = b; g.lineWidth = w; g.stroke(p); } };
   function tonos(c) { c = color(c); if (typeof c !== 'string' || !nums(c)) c = '#ffca9b'; const l = claro(c); return [c, mix(c, l > .55 ? '#8a3f3a' : '#07050f', l > .8 ? .27 : .36), mix(c, '#ffffff', l < .3 ? .28 : .58)]; }
   function puno(c, r) {
-    const g = ctx, [m, b, h] = tonos(c), k = r / 5; g.save(); g.scale(k, k); g.lineCap = g.lineJoin = 'round';
+    const g = ctx, [m, b, h] = tonos(c), k = r / 5 * (.72 + .28 * B); g.save(); g.scale(k / A, k);   // el puño, a la medida del brazo
+     g.lineCap = g.lineJoin = 'round';
     pon('M-5.4 -2Q-4.6 -6 0 -5.4L4.2 -4.4Q6.4 -2 5.4 3L3.4 5.4L-2 5.4L-5.2 2.4Z', m, K, 1.2 / k); pon('M4.2 -3.6L5.2 1.8L3.3 4.8H-3L1 2.2Z', b);
     pon('M-1.2 4.8V2.3M1.9 4.6V2.2', null, K, .72); g.save(); g.translate(-4.1, -.8); g.rotate(.45); g.beginPath(); g.ellipse(0, 0, 2.1, 2.9, 0, 0, 7); g.fillStyle = m; g.fill(); g.strokeStyle = K; g.lineWidth = .85; g.stroke(); g.restore(); pon('M-2 -3.3Q0 -4.9 3 -3.3', null, h, 1.05); g.restore();
   }
   function brazo(x0, y0, x1, y1, w, tela, puño) {
-    const g = ctx, [m, b, h] = tonos(tela), L = hypot(x1 - x0, y1 - y0); if (L < 3) return; if (typeof Equipo !== 'undefined' && Equipo.tiene()) w = min(12.4, w * 1.2); g.save(); g.translate(x0, y0); g.rotate(atan2(-(x1 - x0), y1 - y0)); g.lineCap = 'round'; g.lineJoin = 'round';
+    const g = ctx, [m, b, h] = tonos(tela), L = hypot(x1 - x0, y1 - y0); if (L < 3) return; if (typeof Equipo !== 'undefined' && Equipo.tiene()) w = min(12.4, w * 1.2); w *= B / A; g.save(); g.translate(x0, y0); g.rotate(atan2(-(x1 - x0), y1 - y0)); g.lineCap = 'round'; g.lineJoin = 'round';
     const raya = (x, a, z, c, v) => { g.beginPath(); g.moveTo(x, a); g.lineTo(x, z); g.strokeStyle = c; g.lineWidth = v; g.stroke(); };
     raya(0, 0, L, K, w + 2.4); raya(0, 0, L, b, w); raya(-w * .11, 0, L, m, w * .78); raya(-w * .3, w * .2, L * .78, h, w * .15);
     if (typeof Equipo !== 'undefined' && Equipo.tiene()) { Equipo.dibuja(L, w); g.restore(); return; }
     if (puño && L > 7) { const [m2, b2, h2] = tonos(puño), y = L - w * .5, q = w * .62; g.fillStyle = m2; g.beginPath(); g.moveTo(-q, y - 4); g.lineTo(q, y - 4); g.lineTo(q * 1.12, y + 1.4); g.lineTo(-q * 1.12, y + 1.4); g.closePath(); g.fill(); g.fillStyle = b2; g.beginPath(); g.moveTo(q * .3, y - 4); g.lineTo(q, y - 4); g.lineTo(q * 1.12, y + 1.4); g.lineTo(q * .4, y + 1.4); g.closePath(); g.fill(); g.strokeStyle = h2; g.lineWidth = .8; g.beginPath(); g.moveTo(-q * .7, y - 2.7); g.lineTo(q * .2, y - 2.7); g.stroke(); g.strokeStyle = K; g.lineWidth = 1.05; g.beginPath(); g.moveTo(-q, y - 4); g.lineTo(q, y - 4); g.lineTo(q * 1.12, y + 1.4); g.lineTo(-q * 1.12, y + 1.4); g.closePath(); g.stroke(); }
     g.restore();
   }
+  // cara de frente: cráneo redondo, pómulos y mandíbula en planos (radio 16, barbilla hacia +Y). Los de dibujos (testa 1) conservan la cara redonda.
+  const FINA = new Set('escopetera rockera angel medusa atlas_0 atlas_3 atlas_5 atlas_7 mikasa yor bruja tormenta harley widow lara yorha marceline korra bayonetta chell rogue espina velocista mancha miku madeline frieren fern eleven jinx jett kiriko nobara maki power vi wonder chunli cazadora escudera nezuko toph gon killua psiquico prodigio harry aang megumi'.split(' '));
+  function cara(g, c, id) {
+    const [m, b, h] = es(c) ? [c.base, c.sombra, mix(c.base, '#ffffff', .4)] : tonos(c), f = FINA.has(id);
+    const d = f ? 'M-16.1 -1A16.1 16.1 0 0 1 16.1 -1L15 6Q11.6 13 3.2 16.7H-3.2Q-11.6 13 -15 6Z' : 'M-16.2 -1A16.2 16.2 0 0 1 16.2 -1L15.2 7L10.6 13.4L5 16.8H-5L-10.6 13.4L-15.2 7Z', p = T(d);
+    g.lineJoin = 'round'; g.fillStyle = m; g.fill(p); g.fillStyle = b; g.fill(T(f ? 'M12.4 0H16L15 6Q11.6 13 3.2 16.7H1.6Q9.8 11.4 11.6 5.6Z' : 'M12 0H16.2L15.2 7L10.6 13.4L5 16.8H1.6L9 11.6L11.4 6Z'));
+    g.strokeStyle = h; g.lineWidth = 1.1; g.stroke(T(f ? 'M-13.4 6.4Q-11.4 10.6 -7.4 13.2' : 'M-13.4 7.2L-9.6 12.2L-6 14.4')); g.strokeStyle = K; g.lineWidth = 1.5; g.stroke(p);
+  }
   // tamaño de cada ficha: los del Elenco (cuerpos de elenco-caras.js) van algo encogidos en su dibujo y se igualan aquí con el resto
   // proporción de la cabeza: 1 solo para los que son cabezones de verdad (dibujos, bolas, niños); los adultos .8 y los gigantes menos.
   // La cabeza se encoge hacia delante: la barbilla se queda donde estaba y por detrás asoman los hombros y la espalda.
   const TESTA = {}, testar = (k, ids) => { for (const i of ids.split(' ')) TESTA[i] = k; };
-  testar(1, 'mono tinta centella caballerito chef jardinero saltarin gloton remolino conejo perrito gema esponja come rayo triplet topo bola gunter duo impostor isaac metaai claude chatgpt grok gemini copilot perplexity deepseek siri alexa huesos minero mancha caos doraemon psiquico vsupersonic vodyssey vcaliz vfionna metaknight gengar dipper mabel morty agallas tomjerry walle eva stan kyle cartman kenny butters skellington vherobrine');
-  testar(.66, 'coloso verde thanos broly golem bestia vfixit vmark1 darkseid escanor heavy eva01 optimus vdarkages');
-  testar(.72, 'paladin paragon cole espartano demonio lobo guts akuma ganondorf spawn duende vvasto vheroe charizard vsimbionte vreythor');
-  testar(.9, 'aventurero arrendajo mapache omni aang frieren miku madeline rimuru vstevenrosa sailormoon chicle vmegax zero voltio papyrus luigi homer po toph freddy eleven mikasa_ jinx harry');
-  testar(1, 'pikachu tails spyro stitch gumball yoda perry patricio bill skibidi nyan ghidorah mothra lucario');
-  testar(.7, 'kong dk allmight omniman venom jefemaestro cyborg vmaestro vkratosgr winston terminator'); testar(.78, 'bowser');
-  const testa = id => TESTA[id] ?? .8;
-  function cabeza(id, fn, eje) { const k = testa(id); if (k === 1) return fn(); const d = (1 - k) * 15; ctx.save(); eje === 'y' ? ctx.translate(0, d) : ctx.translate(d, 0); ctx.scale(k, k); try { return fn(); } finally { ctx.restore(); } }
-  const NUEVOS = new Set(), ELENCO = new Set(), ESC = { darkseid: .79, heavy: .78, ganondorf: .84, escanor: .83, guts: .86, akuma: .85, chell: .86, yasuo: .88 }, esc = c => ESC[c.id] ?? (NUEVOS.has(c.id) ? .92 : ELENCO.has(c.id) ? 1.1 : 1.01);
-  return { testar, testa, cabeza, NUEVOS, ELENCO, ESC, esc, K, mix, tinta, es, color, tonos, llena, llenaOval, puno, brazo, caja, Tinta };
+  testar(1, 'mono tinta centella caballerito chef jardinero saltarin gloton remolino conejo perrito gema esponja come rayo triplet topo bola gunter duo impostor isaac metaai claude chatgpt grok gemini copilot perplexity deepseek siri alexa huesos minero mancha caos doraemon psiquico vsupersonic vodyssey vfionna metaknight gengar dipper mabel morty agallas tomjerry walle eva stan kyle cartman kenny butters vherobrine');
+  testar(.76, 'coloso golem eva01 optimus'); testar(.86, 'verde thanos broly vfixit vmark1 darkseid escanor heavy vdarkages');
+  testar(.88, 'paladin paragon cole espartano demonio lobo guts akuma ganondorf spawn duende vvasto vheroe charizard vsimbionte vreythor');
+  testar(1, 'vcaliz skellington aventurero arrendajo mapache omni aang frieren miku madeline rimuru vstevenrosa sailormoon chicle vmegax zero voltio papyrus luigi homer po toph freddy eleven mikasa_ jinx harry');
+  testar(1, 'knuckles pikachu tails spyro stitch gumball yoda perry patricio bill skibidi nyan ghidorah mothra lucario');
+  testar(.8, 'kong winston'); testar(.88, 'dk allmight omniman venom jefemaestro cyborg vmaestro vkratosgr terminator'); testar(.86, 'bowser');
+  const testa = id => TESTA[id] ?? .95;
+  // complexión de cada personaje: [tamaño, ancho de hombros, grosor de brazos]. Todos comparten la misma estructura (hombros, dos brazos, dos puños y
+  // cabeza); lo que cambia es la talla: Yor no abulta lo mismo que Venom. Solo es dibujo: el cuerpo que recibe los golpes sigue siendo c.r.
+  const TALLA = {}, talla = (t, ids) => { for (const i of ids.split(' ')) TALLA[i] = t; };
+  talla([.8, .95, .92], 'yoda gunter caballerito jardinero pikachu gatobotas mapache stitch');
+  talla([.87, .95, .92], 'mono tinta vcaliz gon killua stan kyle cartman kenny butters dipper mabel morty isaac gumball metaknight spyro perry toph agallas tomjerry skibidi duo doraemon tails voltio');
+  talla([.92, .95, .92], 'centella caos vsupersonic aang edward psiquico harry minero vherobrine subaru prodigio vdekuoscuro huesos vmegax rocket ratchet saltarin vodyssey');
+  talla([.9, .86, .76], 'espina velocista mancha miku madeline frieren fern eleven jinx jett kiriko nobara maki power sailormoon chicle rimuru vgwen vfionna raven makima nezuko');
+  talla([.95, .87, .78], 'escopetera rockera angel medusa atlas_3 atlas_7 mikasa yor bruja tormenta harley widow lara yorha marceline korra bayonetta chell rogue');
+  talla([.98, .92, .88], 'escudera cazadora wonder chunli vi atlas_0 atlas_5');
+  talla([.98, .9, .82], 'aracnido embaucador cientifico cibernetico tahur proyector gambito joker orfeo sasuke itachi megumi zenitsu levi giorno loki jokerdc zagreus daredevil spy wick neo ghostface duende nightcrawler antman hisoka pain sekiro yasuo v2099 tron jay kai zane vbatmanrie vdiocielo surfer mago hechicero vstrange enten arrendajo');
+  talla([.95, .97, 1], 'knuckles');
+  talla([1.05, .88, .78], 'infinito sefirot alucard papyrus gandalf jack vjackviejo skellington acechador freezer lucario mewtwo beerus');
+  talla([1.02, .97, .94], 'recluta sombra forjadora boxeador explorador shinobi capitan elastico respiro anima josuke gyro tusk medico ingeniero peacemaker mercenario visor glacial cadena shangchi genji mrbeast bakugo kakashi zoro sanji ace yuta toji rengoku inosuke todoroki ichigo jinwoo genos trunks pantera moonknight flash magneto ghostrider hanzo geralt dante cloud raiden ezio leon zuko mando saitama madara octopus vision vreverse vbaryon vmadara6 vcapidigno spyro_ snake zero profesorx homer luigi vviejologan maul vanakin zenyatta junkrat vsimbionte vt1000 ultron');
+  talla([1.07, 1, 1.02], 'guerrero vegeta titan armadura piccolo gohan cell karateka garras vegetto vgokuui vblack vultraego akaza meruem dio estrella tirano segador doom vdoomdios lich reyhielo anubis wukong atlas_4 atlas_6 joseph aquaman homelander cazador motosierra vkratosgr verdugo');
+  talla([1.17, 1.02, 1.1], 'tronador vreythor paragon vinjustice omniman espartano atlas_1 atlas_2 zeus ganondorf guts akuma cole triplet demonio lobo buu cyborg terminator jefemaestro vdarkages spawn vheroe vcarnage vvasto shrek po freddy vspringtrap hermano sentry vstevenrosa');
+  talla([1.28, 1.02, 1.18], 'paladin allmight escanor venom dk bowser winston vmark1 aku heavy darkseid');
+  talla([1.38, 1.02, 1.22], 'verde broly thanos vfixit vmaestro charizard');
+  talla([1.5, 1, 1], 'optimus eva01 kong');
+  let A = 1, B = 1;   // complexión de la ficha que se está dibujando (la pone Figuras.draw)
+  const cuerpo = id => { const c = TALLA[id]; A = c ? c[1] : 1; B = c ? c[2] : 1; return A; }, ancho = id => TALLA[id]?.[1] ?? 1, grueso = () => B / A;
+  // la cabeza no se estrecha con los hombros
+  function cabeza(id, fn, eje) { const k = testa(id); if (k === 1 && A === 1) return fn(); const d = (1 - k) * 15; ctx.save(); if (eje === 'y') { ctx.translate(0, d); ctx.scale(k / A, k); } else { ctx.translate(d, 0); ctx.scale(k, k / A); } try { return fn(); } finally { ctx.restore(); } }
+  // cada tanda se dibujó a una escala; aquí se igualan y se aplica la talla
+  const NUEVOS = new Set(), ELENCO = new Set(), esc = c => { const T = TALLA[c.skin] || TALLA[c.id], b = NUEVOS.has(c.id) ? .92 : ELENCO.has(c.id) ? 1.1 : 1.01; return T ? T[0] * b * 16 / c.r : b; };
+  return { testar, testa, talla, TALLA, cuerpo, ancho, grueso, cabeza, NUEVOS, ELENCO, esc, K, cara, mix, tinta, es, color, tonos, llena, llenaOval, puno, brazo, caja, Tinta };
 })();
