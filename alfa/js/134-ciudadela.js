@@ -237,6 +237,7 @@ function cdTablon(x, y) {   // mesa del estratega: fotos de personajes que combi
 }
 function cdGacha(x, y, near) {   // carpa: bombillas que corren, cápsulas que saltan dentro de la cúpula y reflejo del cristal
   if (!cdSee(x, y, 150)) return; const t = game.t, g = ctx; g.save(); g.beginPath(); g.arc(x, y, 38, 0, TAU); g.clip();
+  artGet('gacha-sala'); artGet('gacha-maquina');   // para que el panel salga ya vestido
   for (let k = 0; k < 7; k++) { const q = (t * (0.5 + near * 0.6) + srnd(k, 101)) % 1, n = Math.floor(t * (0.5 + near * 0.6) + srnd(k, 101)), a = srnd(n * 7 + k, 102) * TAU, d = q * 34, z = Math.sin(Math.PI * q), r = 6 + z * 3, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, c = ['#ff5d7a', '#ffc93c', '#4fb3ff', '#6bd06b', '#b68cff', '#ff9a4a', '#ff7ac0'][k]; g.globalAlpha = 0.35 * z; g.fillStyle = '#3a0c1c'; g.beginPath(); g.arc(px + z * 5, py + z * 6, r, 0, TAU); g.fill(); g.globalAlpha = 1; drawCapsule(px, py, r, c, 0, a + t * 3); }
   g.restore(); g.save(); g.globalAlpha = 0.5; g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 31, Math.PI * 1.08, Math.PI * 1.42); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(x, y, 31, Math.PI * 1.5, Math.PI * 1.56); g.stroke();
   g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 20; i++) { const a = i * TAU / 20, on = Math.max(0, Math.sin(t * 4 - i * TAU / 5)); g.globalAlpha = 0.25 + 0.75 * on; g.drawImage(cdSoft('255,226,140'), x + Math.cos(a) * 92 - 13, y + Math.sin(a) * 92 - 13, 26, 26); } g.restore();

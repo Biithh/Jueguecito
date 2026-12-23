@@ -91,7 +91,7 @@ def hoguera():   # la plaza de la hoguera: círculo de losas, bancos de tronco e
     for i in range(12):   # bancos
         a = i*TAU/12+TAU/24
         if min(abs((a-q+math.pi) % TAU-math.pi) for q in (math.pi/2, math.pi+.3, 0, -.6, 2.3)) < .16: continue
-        px, py = x+math.cos(a)*212, y+math.sin(a)*212; q = a+math.pi/2; tronco((px-math.cos(q)*40, py-math.sin(q)*40), (px+math.cos(q)*40, py+math.sin(q)*40), 13, gz(px, py)); solcaja(px, py, 84, 24, q, 0); B(cloth()).add(tr(cbox(24, 24, 3, 1.4), px+math.cos(q)*14, py+math.sin(q)*14, gz(px, py)+22, rot=q), pick(['#c0453a', '#3f78a8', '#d99a34', '#6d9a4a'])) if i % 2 else None
+        px, py = x+math.cos(a)*212, y+math.sin(a)*212; q = a+math.pi/2; tronco((px-math.cos(q)*40, py-math.sin(q)*40), (px+math.cos(q)*40, py+math.sin(q)*40), 13, gz(px, py)); solcaja(px, py, 66, 24, q, 0); B(cloth()).add(tr(cbox(24, 24, 3, 1.4), px+math.cos(q)*14, py+math.sin(q)*14, gz(px, py)+22, rot=q), pick(['#c0453a', '#3f78a8', '#d99a34', '#6d9a4a'])) if i % 2 else None
     ex, ey = x, y-330; z = gz(ex, ey)   # escenario de tablas con telón y guitarra
     for i in range(20): B(wood()).add(tr(cbox(11, 116, 16, 1.8), ex-105+i*11.1, ey, z), pick(['#b98448', '#a9753f', '#c99255', '#94642f']))
     for s in (-1, 1): B(corteza(), True).add(tube([(ex+s*112, ey-54, z), (ex+s*112, ey-54, z+96)], 8, 12), '#7d522c'); B(corteza(), True).add(tube([(ex+s*112, ey+54, z), (ex+s*112, ey+54, z+84)], 8, 12), '#7d522c')

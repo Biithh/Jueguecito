@@ -520,6 +520,40 @@ def buceo(f):   # charco de tinta vivo, en blanco (el juego lo tiñe): lomo bril
     V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')
     seed(7)
     for k in range(9): q = (RNG.random()+f) % 1; b = math.pi+RNG.uniform(-1.3, 1.3); u = 44+q*14; s = 4.6*(1-q)+1; E(math.cos(b)*u, math.sin(b)*u*.86, s*.4, s*1.25, s, s*.8, '#b8b8b8', gloss(), b)
+FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+def rr_(w, h, r, x=0, y=0): return sbox(x-w/2+r, y-h/2+r, x+w/2-r, y+h/2-r).buffer(r, 10)
+def gacha_sala():   # sala del gachapón vista de cara (760×380): pared tapizada, telones de terciopelo, estantes con premios envueltos, arco de bombillas y tarima
+    seed(77); n = 190; X = np.linspace(-20, 780, n); m = 60; Y = np.linspace(-20, 370, m); XX, YY = np.meshgrid(X, Y); q = np.abs(np.sin((XX+YY)*math.pi/76)*np.sin((XX-YY)*math.pi/76))**.45; V = np.stack([XX, YY, -40+q*9], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n)[:, :-1]
+    B(mat('capitone', .55, noise=.08, ao=.7, coat=.15), True).add((V, np.stack([i, i+1, i+n+1, i+n], -1).reshape(-1, 4)), '#4a2a78')
+    for a in range(-1, 12):
+        for b in range(-1, 7):
+            for d in (0, 38): E(a*76+d, b*76+d, -36, 3.2, 3.2, 2.4, '#e8b64a', laton(), n=12)
+    for s, x0, x1 in ((1, -30, 78), (-1, 682, 790)):   # telones
+        w = np.linspace(x0, x1, 120); h = np.linspace(-20, 352, 40); W, H = np.meshgrid(w, h); k = 1-.34*np.exp(-((H-250)/52)**2); c = x0 if s > 0 else x1; W2 = c+(W-c)*k; Z = -14+9*np.sin((W-c)*.36+np.sin(H*.012)*.8)+4*np.sin((W-c)*.83+1); V = np.stack([W2, H, Z], -1).reshape(-1, 3); i = np.arange(39*120).reshape(39, 120)[:, :-1]
+        B(cloth(), True).add((V, np.stack([i, i+1, i+121, i+120], -1).reshape(-1, 4)), '#a01c3c'); T([(c, 246, 2), (c+s*36, 254, 6), (c+s*70, 244, 0)], 4.2, '#ffc24a', laton(), n=10); E(c+s*50, 262, 6, 7, 11, 6, '#ffc24a', laton())
+    B(cloth(), True); 
+    for a in range(9): x = a*95; pts = [(x-47.5+95*u, -8+34*math.sin(math.pi*u)) for u in np.linspace(0, 1, 16)]; P([(x-47.5, -30)]+pts+[(x+47.5, -30)], -6, 6, jit('#b8233f', .03), cloth(), 4); T([(px, py, 5) for px, py in pts], 2.4, '#ffc24a', laton(), n=8)
+    for y, z in ((118, 0), (212, 0)):   # estantes a la derecha con premios
+        for x in (585,): caja(x, y, -26, 150, 7, 26, '#7a4a26', wood(), 2); [caja(x+s*60, y+9, -26, 6, 14, 16, '#c8922e', laton(), 1.5) for s in (-1, 1)]
+        for k, x in enumerate((532, 572, 612, 646)):
+            c = ['#3fa8e0', '#f2689a', '#6ac24a', '#ffb02a', '#a86af0', '#ff6a4a', '#4ad8c8', '#f7e04a'][(k+(4 if y > 150 else 0))]; w = [32, 26, 34, 24][k]; h = [30, 38, 26, 34][(k+(y > 150)) % 4]
+            caja(x, y-3.5-h/2, -22, w, h, 20, c, gloss(), 2.5); caja(x, y-3.5-h/2, -21, 5, h+.6, 21.4, '#fff2d0', gloss(), 1); caja(x, y-3.5-h*.55, -21, w+.6, 5, 21.4, '#fff2d0', gloss(), 1); [E(x+s*5, y-6-h, -8, 6.4, 4, 4, '#fff2d0', gloss(), rot=s*.5) for s in (-1, 1)]
+    P([(-20, 352), (780, 352), (780, 400), (-20, 400)], -10, 14, '#5a2f1a', wood(), 2); B(laton()).add(prism(sbox(-20, 350, 780, 355.5), 8, 18, 1.5), '#ffc24a')
+    for a in range(26): x = 15+a*30; E(x, 368, 15, 5.4, 5.4, 3, '#7a4a18', laton(), n=16); E(x, 368, 18, 3.6, 3.6, 3.4, '#ffe2a0', glow(3.2), n=14)
+def gacha_maq():   # máquina de cápsulas vista de cara: base esmaltada, aro de latón, peana, boca de salida, ranura y rótulo. El origen es el (170,190) del escenario; escala 1,5 ya aplicada
+    B(laton(), True).add(tr(torus(76, 5.5, 72, 14), 0, -60, 10), '#ffc24a'); B(mat('fondo', .5, noise=.05, ao=.6), True).add(tr(cyl(76, 3, 64, 1), 0, -60, -8), '#1a1440')
+    B(gloss()).add(prism(Polygon([(-74, 14), (74, 14), (88, 142), (-88, 142)]).buffer(6, 8), 0, 34, 12), '#d81f3a'); B(laton()).add(prism(rr_(172, 17, 8, 0, 16), 6, 40, 5), '#ffc24a'); [remache(x, 16, 41, 2.6, '#fff0b8') for x in range(-72, 73, 18)]
+    B(laton()).add(prism(rr_(194, 15, 6, 0, 150), 0, 42, 4), '#ffc24a'); [(E(s*74, 158, 26, 13, 8, 12, '#e0a030', laton())) for s in (-1, 1)]
+    B(laton()).add(prism(rr_(122, 28, 10, 0, 45), 26, 38, 3), '#ffc24a'); B(gloss()).add(prism(rr_(114, 20, 7, 0, 45), 30, 39.5, 2), '#3a1050'); words('GACHAPÓN', 0, 45.5, 15, 39.6, 2.4, '#ffe9a0', FB)
+    B(laton()).add(prism(rr_(74, 62, 14, -39, 97).difference(rr_(60, 48, 9, -39, 97)), 24, 42, 4), '#ffc24a'); B(cloth()).add(prism(rr_(62, 50, 9, -39, 97), 30, 34.6, .5), '#120a1c'); B(gloss()).add(prism(rr_(58, 10, 4, -39, 118), 33, 41, 3), '#8a1428'); B(gloss()).add(prism(rr_(58, 14, 4, -39, 80), 33, 39, 3), '#2a1838')
+    cil(45, 90, 26, 30, 10, '#ffc24a', laton(), 3, 48); cil(45, 90, 33, 25, 5, '#f6ead0', gloss(), 2, 48); [T([(45+math.cos(a)*19, 90+math.sin(a)*19, 38.4), (45+math.cos(a)*23, 90+math.sin(a)*23, 38.4)], 1, '#8a2030', gloss(), n=6) for a in np.arange(12)*TAU/12]
+    B(laton()).add(prism(rr_(26, 13, 4, 45, 131), 28, 40, 2), '#ffd676'); B(cloth()).add(prism(rr_(16, 3.4, 1.4, 45, 131), 38, 40.6, .3), '#1a1008')
+    for s in (-1, 1): [E(s*(80+j*2.9), 38+j*26, 30, 3.8, 3.8, 3.6, '#fff0c0', glow(2.2), n=12) for j in range(4)]
+    B(laton(), True).add(tr(lathe([(0, 0), (22, 0), (25, 6), (18, 12)], 40), 0, -137, 6), '#ffc24a'); P([(-26, -133), (26, -133), (18, -146), (-18, -146)], 4, 22, '#ffc24a', laton(), 4); B(laton()).add(tr(prism(star(0, 0, 18, 9, 5).buffer(1.2, 6), 0, 9, 2.6), 0, -156, 10), '#ffe06a')
+def gacha_manivela(): B(metal(), True).add(tr(cbox(9, 40, 7, 2.5), 0, -17, 4), '#d8dee8'); cil(0, 0, 0, 10, 13, '#ffc24a', laton(), 3); E(0, -38, 12, 11, 11, 10, '#e2223c', gloss(), n=34)
+def capsula(m):   # media cápsula (m -1 la de arriba, neutra para teñirla; 1 la de abajo, blanca) y el canto por dentro
+    a = np.linspace(0, math.pi, 40) + (math.pi if m < 0 else 0); n = 20; b = np.linspace(0, math.pi/2, n); A, Q = np.meshgrid(a, b); V = np.stack([np.cos(A)*np.cos(Q)*52, np.sin(A)*np.cos(Q)*52, np.sin(Q)*52], -1).reshape(-1, 3); i = np.arange((n-1)*40).reshape(n-1, 40)[:, :-1]; F = np.stack([i, i+1, i+41, i+40], -1).reshape(-1, 4)
+    B(mat('plastico', .16, noise=.02, ao=.3, coat=1), True).add((V, F), '#e6e6e6' if m < 0 else '#f7f4ec'); B(mat('plastico', .16, noise=.02, ao=.3, coat=1), True).add(tr(tube([(math.cos(t)*53, 0, math.sin(t)*53) for t in np.linspace(0, math.pi, 24)], 3.4, 10), 0, m*3, 0), '#d2d2d2' if m < 0 else '#e8e2d2')
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -549,5 +583,7 @@ if __name__ == '__main__':
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
     elif hoja == 'iconos': [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS)]; shoot(sys.argv[1], 0, 0, 1024, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
+    elif hoja == 'sala': gacha_sala(); shoot(sys.argv[1], 0, 0, 760, 380, esc, 48, expo=-.35, look='Medium High Contrast')   # gacha-sala.webp
+    elif hoja == 'maquina': grupo(gacha_maq, 110, 190); grupo(gacha_manivela, 270, 70); [grupo(lambda m=m: capsula(m), 290, 200+k*110) for k, m in enumerate((-1, 1))]; shoot(sys.argv[1], 0, 0, 360, 380, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # gacha-maquina.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

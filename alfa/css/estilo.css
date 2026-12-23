@@ -366,3 +366,19 @@ body.cine #touchUI{opacity:0;pointer-events:none}
 .opts input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6deea 45%,#7a879d);border:2px solid #232a38}
 @media (max-width:640px){.opts label{flex-wrap:wrap}.opts input[type=range]{width:100%}}
 @media (max-height:520px){.overlay h2,.overlay .title{font-size:28px}.overlay{gap:8px;padding:8px 12px}.opts{gap:0;padding:6px 14px}.opts label{padding:3px 0;font-size:13.5px}.seg button{padding:5px 10px;font-size:12.5px}}
+
+/* --- vestuario y gachapón --- */
+.tile canvas{width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c,#6b7890) 62%,#0b0e16),color-mix(in srgb,var(--c,#6b7890) 16%,#0b0e16) 72%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),inset 0 -6px 12px rgba(0,0,0,.45);filter:none}
+.tiles{grid-template-columns:repeat(8,116px);gap:10px}.tile{padding:9px 6px 10px;border-radius:14px;overflow:hidden}.tile .tn.largo{font-size:12.5px;letter-spacing:-.2px;overflow-wrap:anywhere}
+.tile.sel{border-color:#ffc24a!important;box-shadow:0 0 0 2px rgba(255,194,74,.35),0 10px 22px rgba(0,0,0,.4)!important}
+.tile.locked canvas{filter:saturate(.25) brightness(.5)}
+.rolehead{display:flex;align-items:center;gap:8px}.rolehead .ic3{width:30px;height:30px}
+#gachaCv{border:0;border-radius:18px;box-shadow:0 0 0 3px #ffc24a,0 0 0 6px #5a2f1a,0 16px 40px rgba(0,0,0,.6)}
+#gachaInfo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}#gachaInfo .ic3{width:24px;height:24px}
+.gbtn{background:linear-gradient(180deg,#ff6a86,#d81f3a)!important;border:0!important;box-shadow:0 4px 0 #7a1024,0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45)!important;font-size:19px!important;font-weight:900!important}
+.gbtn:disabled{filter:saturate(.35) brightness(.7);opacity:.75}
+.gtile canvas{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 55%,#0b0e16),#0b0e16 78%)}.gtile .ic3{width:20px;height:20px;vertical-align:-5px}
+@media (max-height:520px){#gachaCv{width:min(760px,94vw,106vh)}.gbtn{padding:6px 14px!important;font-size:16px!important}}
+.ic3.gema::before{background:url(../img/arte/fx-gemas.webp) 0 0/600% 100% no-repeat}
+#gachaPullBox{position:relative}#gachaReveal{position:relative;z-index:2;margin:-58px auto 8px;background:linear-gradient(180deg,#ffe08a,#f7a928);color:#241400;border:0;font-weight:900}
+.gtile .ic3{margin-right:5px}

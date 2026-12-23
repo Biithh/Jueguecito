@@ -471,18 +471,18 @@ function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tam
 const iconCache = new Map();
 // símbolos modelados (arte/enseres.py, hoja «iconos»): 8 columnas x 3 filas de 128
 const EF_ICONO = ['sword', 'burst', 'crosshair', 'fast', 'reload', 'ammo', 'boot', 'heart', 'heartplus', 'magnet', 'bolt', 'bomb', 'snow', 'drop', 'pierce', 'multi', 'shield', 'book', 'hourglass', 'flame', 'reach', 'clones', 'star', 'moneda'];
-function iconHtml(k, col, gold, cls = '') { if (/^f[012]$/.test(k)) return `<canvas class="icf ${cls}" data-s="${k[1]}" width="132" height="132"></canvas>`; const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22); return `<i class="ic3 ${cls}${gold ? ' oro' : ''}" style="--c:${col};--px:${(i % 8) / 7 * 100}%;--py:${Math.floor(i / 8) / 2 * 100}%"></i>`; }
+function iconHtml(k, col, gold, cls = '') { if (/^f[012]$/.test(k)) return `<canvas class="icf ${cls}" data-s="${k[1]}" width="132" height="132"></canvas>`; if (k === 'gem') return `<i class="ic3 gema ${cls}" style="--c:${col}"></i>`; const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22); return `<i class="ic3 ${cls}${gold ? ' oro' : ''}" style="--c:${col};--px:${(i % 8) / 7 * 100}%;--py:${Math.floor(i / 8) / 2 * 100}%"></i>`; }
 function iconPinta(el) { for (const c of el.querySelectorAll('canvas.icf')) c.getContext('2d').drawImage(Fulgor.icono(me || P, +c.dataset.s), 0, 0); }   // pinta los iconos de acción que deja iconHtml
 function iconCanvas(k, col, gold) {
   if (/^f[012]$/.test(k)) return Fulgor.icono(P, +k[1]);
-  const im = artGet('fx-iconos'), key = k + col + (gold ? 'g' : '') + (im ? 'm' : '');
+  const gem = k === 'gem', im = artGet(gem ? 'fx-gemas' : 'fx-iconos'), key = k + col + (gold ? 'g' : '') + (im ? 'm' : '');
   if (iconCache.has(key)) return iconCache.get(key);
   const c = document.createElement('canvas'); c.width = c.height = 96;
   withCtx(c.getContext('2d'), () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (im) {   // azulejo con su color, el símbolo modelado y un filo de metal
-      const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22), K = (im.naturalWidth || im.width) / 8, G = ctx.createRadialGradient(48, 38, 6, 48, 48, 62), h = gold ? '#e0a010' : col.startsWith('#') ? col : '#94a3b8'; G.addColorStop(0, shadeColor(h, -0.25)); G.addColorStop(0.6, shadeColor(h, -0.62)); G.addColorStop(1, shadeColor(h, -0.85)); ctx.fillStyle = 'rgba(0,0,0,.55)'; rrect(4, 6, 88, 88, 20); ctx.fill(); ctx.fillStyle = G; rrect(4, 3, 88, 88, 20); ctx.fill();
-      ctx.drawImage(cdSoft('0,0,6'), 14, 26, 70, 66); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 8) * K, Math.floor(i / 8) * K, K, K, 10, 8, 76, 76); const F = ctx.createLinearGradient(0, 3, 0, 91); F.addColorStop(0, gold ? '#fff3b8' : shadeColor(h, 0.55)); F.addColorStop(0.5, gold ? '#e0a010' : h); F.addColorStop(1, shadeColor(h, -0.6)); ctx.strokeStyle = F; ctx.lineWidth = gold ? 6 : 4; rrect(6, 5, 84, 84, 18); ctx.stroke(); return;
+      const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22), K = (im.naturalWidth || im.width) / (gem ? 6 : 8), G = ctx.createRadialGradient(48, 38, 6, 48, 48, 62), h = gold ? '#e0a010' : col.startsWith('#') ? col : '#94a3b8'; G.addColorStop(0, shadeColor(h, -0.25)); G.addColorStop(0.6, shadeColor(h, -0.62)); G.addColorStop(1, shadeColor(h, -0.85)); ctx.fillStyle = 'rgba(0,0,0,.55)'; rrect(4, 6, 88, 88, 20); ctx.fill(); ctx.fillStyle = G; rrect(4, 3, 88, 88, 20); ctx.fill();
+      ctx.drawImage(cdSoft('0,0,6'), 14, 26, 70, 66); ctx.imageSmoothingQuality = 'high'; if (gem) ctx.drawImage(im, 0, 0, K, K, 10, 8, 76, 76); else ctx.drawImage(im, (i % 8) * K, Math.floor(i / 8) * K, K, K, 10, 8, 76, 76); const F = ctx.createLinearGradient(0, 3, 0, 91); F.addColorStop(0, gold ? '#fff3b8' : shadeColor(h, 0.55)); F.addColorStop(0.5, gold ? '#e0a010' : h); F.addColorStop(1, shadeColor(h, -0.6)); ctx.strokeStyle = F; ctx.lineWidth = gold ? 6 : 4; rrect(6, 5, 84, 84, 18); ctx.stroke(); return;
     }
     ctx.fillStyle = '#0b0e12'; ctx.strokeStyle = gold ? '#facc15' : col; ctx.lineWidth = gold ? 7 : 4;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(5, 5, 86, 86, 18); else ctx.rect(5, 5, 86, 86); ctx.fill(); ctx.stroke();
