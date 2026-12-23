@@ -36,9 +36,12 @@ function muBeamTip(Q, len) { if (Math.random() < 0.35) { const x = Q.x + Math.co
 function drawMikuConcert(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, R = z.r, t = z.t, k = Math.min(1, t / 0.5) * Math.min(1, (z.life - t) / 0.5), beatP = (t % 0.5) / 0.5, beat = 1 - beatP;
   if (!z._mu) { z._mu = 1; rkGlow(z.x, z.y, 300, 0.5, MU_T); rkRing(z.x, z.y, 20, R, 0.7, 10, MU_T, 6); rkRing(z.x, z.y, 20, R * 0.7, 0.5, 5, MU_P, 0); game.shake = Math.max(game.shake, 6); }
-  // suelo del escenario: oscuro con rejilla de LED hexagonal que late desde el centro con cada compás
-  g.globalAlpha = 0.45 * k; g.fillStyle = '#04141a'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  // suelo del escenario: tarima modelada (arte/enseres.py escenario) que se despliega y late; sin la hoja, rejilla de LED
+  const tar = artGet('fx-escenario'); if (tar) { const q = R * 1.07 * (0.7 + 0.3 * rkOut(k)); g.globalAlpha = 0.5 * k; g.drawImage(cdSoft('0,0,0'), x - q * 1.12, y - q * 1.06, q * 2.28, q * 2.28); g.save(); g.translate(x, y); g.rotate((1 - rkOut(k)) * 0.8); g.globalAlpha = k; g.drawImage(tar, -q, -q, q * 2, q * 2); g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.2 * beat * beat * k; g.drawImage(tar, -q, -q, q * 2, q * 2); if (OPT.fx !== 'bajo') { g.beginPath(); g.arc(0, 0, R * (0.12 + beatP * 0.9), 0, TAU); g.arc(0, 0, R * Math.max(0.01, beatP * 0.9 - 0.12), 0, TAU, true); g.clip(); g.globalAlpha = 0.5 * (1 - beatP) * k; g.drawImage(tar, -q, -q, q * 2, q * 2); } g.restore(); }
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+  if (!tar) {
+  g.globalAlpha = 0.45 * k; g.fillStyle = '#04141a'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
   const S = 34, wave = beatP * R * 1.2;
   const base = new Path2D(), lits = [];   // las apagadas en un solo trazo; solo las de la onda, una a una
   for (let gx = -R; gx <= R; gx += S * 1.5) for (let gy = -R; gy <= R; gy += S * 0.866) {
@@ -51,9 +54,9 @@ function drawMikuConcert(z, cx, cy) {
   g.globalCompositeOperation = 'lighter';
   for (const [ox, gy, lit, pink] of lits) { const c = pink ? MU_P : MU_T, hs = S * (0.40 + 0.08 * lit), q = S * 1.1; g.globalAlpha = 0.5 * lit * k; g.drawImage(rkGlowSpr(c), x + ox - q, y + gy - q, q * 2, q * 2); g.globalAlpha = (0.05 + 0.42 * lit) * k; g.fillStyle = `rgb(${c})`; mkHexPath(g, x + ox, y + gy, hs); g.fill(); g.globalAlpha = 0.8 * lit * lit * k; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 1.2; g.stroke(); }   // la baldosa que enciende el compás brilla y deja halo
   g.globalCompositeOperation = 'source-over';
+  }
   // focos que barren (luz aditiva en abanico desde cuatro torres del borde)
-  g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R, ty = y + Math.sin(ba) * R, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * 1.3; const c = i % 2 ? MU_T : MU_P, G = g.createRadialGradient(tx, ty, 0, tx, ty, L); G.addColorStop(0, `rgba(${c},.55)`); G.addColorStop(0.35, `rgba(${c},.18)`); G.addColorStop(1, `rgba(${c},0)`); g.fillStyle = G; for (const [w, q] of [[0.19, 0.3], [0.13, 0.4], [0.07, 0.5]]) { g.globalAlpha = q * k; g.beginPath(); g.moveTo(tx, ty); g.arc(tx, ty, L, aim - w, aim + w); g.closePath(); g.fill(); } }
+  for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R * 0.94, ty = y + Math.sin(ba) * R * 0.94, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * (0.95 + 0.25 * Math.sin(t * 0.9 + i)); efFoco(g, tx, ty, tx + Math.cos(aim) * L, ty + Math.sin(aim) * L, 46, i % 2 ? MU_T : MU_P, (0.6 + 0.3 * beat) * k); }
   g.restore(); g.globalCompositeOperation = 'source-over';
   // borde de neón y onda del compás
   g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${MU_T})`; g.beginPath(); g.arc(x, y, R, 0, TAU); for (const [w, q] of [[26, 0.10], [13, 0.2], [5, 0.75]]) { g.globalAlpha = q * k * (0.75 + 0.25 * beat); g.lineWidth = w; g.stroke(); } g.globalAlpha = 0.9 * k; g.strokeStyle = '#eafffb'; g.lineWidth = 1.6; g.stroke(); g.restore();

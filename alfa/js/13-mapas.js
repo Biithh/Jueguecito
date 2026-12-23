@@ -1770,10 +1770,15 @@ function drawZone(z, cx, cy) {
     const tt = z.t - z.delay; if (tt < 0) { ctx.restore(); return; }
     if (!z.bit) {
       const f2 = tt / z.warn, pul = 0.5 + 0.5 * Math.sin(z.t * (6 + f2 * 14));
+      if (efGrieta(ctx, x, y, z.r * (0.45 + 0.75 * f2), 0.35 + 0.6 * f2, (z.seed2 || 0) + Math.sin(z.t * 31) * 0.012 * f2, 1)) {   // la arena se abomba, se raja y tiembla; el borde rojo dice hasta dónde muerde
+        efAura(ctx, x, y, z.r, '#ff4636', 0.75 + 0.25 * pul, z.t * (1 + f2 * 2)); if (OPT.fx !== 'bajo') for (let k = 0; k < 14; k++) { const v = (z.t * 1.3 + srnd(k, 3211)) % 1, a = k * 2.4, d = z.r * (0.2 + 0.7 * srnd(k, 3212)), q = (8 + 12 * v) * (0.5 + f2); ctx.globalAlpha = 0.55 * Math.sin(Math.PI * v) * f2; ctx.drawImage(cdSoft('222,180,120'), x + Math.cos(a) * d - q, y + Math.sin(a) * d - 30 * v - q, q * 2, q * 2); }
+        ctx.globalAlpha = 1; ctx.restore(); return;
+      }
       ctx.fillStyle = `rgba(220,38,38,${0.1 + f2 * 0.2})`; circle(x, y, z.r); ctx.fill();
       ctx.strokeStyle = `rgba(239,68,68,${0.6 + pul * 0.4})`; ctx.lineWidth = 4; efCirc(ctx, x, y, z.r);
       ctx.lineWidth = 2; efCirc(ctx, x, y, z.r * f2);
       ctx.strokeStyle = 'rgba(120,80,30,.5)'; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { const a = k + z.t * 2; ctx.beginPath(); ctx.arc(x, y, z.r * (0.3 + 0.1 * k), a, a + 1); ctx.stroke(); }   // la arena se agrieta
+    } else if (efFauces(ctx, x, y, z.r, tt - z.warn, z.seed2 || 0)) { ctx.restore(); return;
     } else {
       const up = tt - z.warn, s2 = up < 0.25 ? up / 0.25 : up < 0.9 ? 1 : Math.max(0, 1 - (up - 0.9) / 0.5), R = z.r * 1.05 * s2;
       ctx.fillStyle = 'rgba(80,50,20,.6)'; circle(x, y, z.r * 0.9); ctx.fill();   // el agujero

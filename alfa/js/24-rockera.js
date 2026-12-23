@@ -344,18 +344,13 @@ function drawConcertSky(cx, cy) {   // en pantalla: oscuridad de escenario, foco
     const rigs = [[0, -20], [VW, -20], [-20, VH], [VW + 20, VH]];
     rigs.forEach(([ox, oy], i) => {
       const tx = x + Math.sin(t * (0.9 + i * 0.23) + i * 1.7) * 220, ty = y + Math.cos(t * (1.1 + i * 0.17) + i) * 150, rgb = RK_FRET_RGB[(i + beatN) % 5];
-      const dx = tx - ox, dy = ty - oy, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx), w = 85;
-      g.save(); g.translate(ox, oy); g.rotate(a);
-      const lg = g.createLinearGradient(0, 0, L, 0); lg.addColorStop(0, `rgba(${rgb},${0.32 * k})`); lg.addColorStop(1, `rgba(${rgb},${0.06 * k})`);
-      g.fillStyle = lg; g.beginPath(); g.moveTo(0, -6); g.lineTo(L, -w); g.lineTo(L, w); g.lineTo(0, 6); g.closePath(); g.fill(); g.restore();
-      g.globalAlpha = (0.4 + pump * 0.3) * k; g.drawImage(rkPoolSpr(), tx - w * 1.1, ty - w * 0.8, w * 2.2, w * 1.6); g.globalAlpha = 1;
+      efFoco(g, ox, oy, tx, ty, 88, rgb, (0.62 + pump * 0.3) * k); g.globalAlpha = 1;
     });
     // láseres finos desde la tarima, que giran y parpadean con el pulso
     const nl = OPT.fx === 'bajo' ? 3 : 6; g.lineCap = 'round';
     for (let i = 0; i < nl; i++) {
       const a = t * (i % 2 ? 0.8 : -0.6) + i / nl * TAU, L = Math.max(VW, VH), rgb = RK_FRET_RGB[i % 5], al = (0.16 + pump * 0.42) * k;
-      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke();
+      efFoco(g, x + Math.cos(a) * 30, y + Math.sin(a) * 30, x + Math.cos(a) * L * 0.55, y + Math.sin(a) * L * 0.55, 10, rgb, al * 1.3);
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }

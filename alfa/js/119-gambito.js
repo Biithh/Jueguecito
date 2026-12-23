@@ -15,6 +15,7 @@ const RL_FLUSH = ['10', 'J', 'Q', 'K', 'A'];
 // ---------------------------------------------------------------- dibujo de una carta (con la carga cinética)
 function rlCard(g, w, h, rank, charge, red) {
   if (charge > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, charge); g.drawImage(rkGlowSpr(RL_P), -w * 1.6, -h * 1.3, w * 3.2, h * 2.6); g.restore(); }
+  if (artGet('fx-naipes') && h > 11) { const i = RL_FLUSH.indexOf(rank); efNaipe(g, i < 0 ? 5 : i, 0, 0, h * 1.12, 0); if (charge > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, charge) * (0.15 + 0.07 * Math.sin(game.t * 22)); g.drawImage(rkGlowSpr(RL_P), -w, -h * 0.8, w * 2, h * 1.6); g.restore(); } return; }   // naipe modelado con la carga por encima
   g.fillStyle = '#fdf4ff'; g.strokeStyle = charge > 0.5 ? `rgb(${RL_P})` : '#4a044e'; g.lineWidth = Math.max(1, w * 0.12);
   aiRR(g, -w / 2, -h / 2, w, h, w * 0.18); g.fill(); g.stroke();
   g.fillStyle = red === false ? '#111827' : '#dc2626';
@@ -147,7 +148,7 @@ function rlAir(Q, cx, cy) {
       const gone = el > 0.75 + k * 0.14, appear = Math.min(1, Math.max(0, (el - k * 0.08) / 0.2)); if (gone || appear <= 0) continue;
       const s = rlSlot(Q, k), ch = Math.min(1, el / 0.7);
       g.save(); g.translate(s.x - cx, s.y - cy - 8 * Math.sin(el * 6 + k)); g.rotate(s.a + Math.PI / 2); g.scale(rkBack(appear), rkBack(appear));
-      rlCard(g, 20, 30, RL_FLUSH[k], ch, true);
+      rlCard(g, 34, 52, RL_FLUSH[k], ch, true);
       g.restore();
     }
   }
@@ -158,7 +159,7 @@ aiReg('rl', {
       const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), p = rkOut(f), px = x + (x1 - x) * p, py = y + (y1 - y) * p, a = Math.atan2(y1 - y, x1 - x);
       g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${RL_P})`; g.lineCap = 'round';
       g.globalAlpha = 0.6; g.lineWidth = 10; g.beginPath(); g.moveTo(x + (x1 - x) * Math.max(0, p - 0.35), y + (y1 - y) * Math.max(0, p - 0.35)); g.lineTo(px, py); g.stroke(); g.restore();
-      g.save(); g.translate(px, py); g.rotate(a + Math.PI / 2 + f * 6); rlCard(g, 18, 27, o.rank, 1, true); g.restore();
+      g.save(); g.translate(px, py); g.rotate(a + Math.PI / 2 + f * 6); rlCard(g, 32, 48, o.rank, 1, true); g.restore();
     } else if (o.k === 'rlword') {
       g.save(); const s = rkBack(Math.min(1, f * 6)), al = f > 0.65 ? 1 - (f - 0.65) / 0.35 : 1;
       g.translate(x, y - f * 14); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = al;

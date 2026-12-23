@@ -1,6 +1,7 @@
 """Cosas que se colocan o caen durante las habilidades, vistas desde arriba. python enseres.py salida.png → img/arte/fx-enseres.webp (celdas de 130, ocho por fila; el orden es el de EF_ENSER en js/150-efectos.js)"""
 import bichos; bichos.U = 1
 from bichos import *
+from shapely import affinity
 P = lambda pts, z0, z1, col, m, b=1.5, rot=0, **k: B(m).add(tr(prism(pts, 0, z1-z0, b), 0, 0, z0, rot=rot, **k), col)
 def caja(x, y, z, w, d, h, col, m=None, b=1.5, rot=0): B(m or acero()).add(tr(cbox(w, d, h, b), x, y, z, rot=rot), col)
 def cil(x, y, z, r, h, col, m=None, b=1.2, n=28): B(m or acero(), True).add(tr(cyl(r, h, n, b), x, y, z), col)
@@ -234,6 +235,34 @@ def piedra_(i):   # gema tallada: corona de facetas, mesa plana y una luz dentro
             o = (k % 2); A, B0, C, D = k*n+j, k*n+(j+1) % n, (k+1)*n+(j-1+o) % n, (k+1)*n+(j+o) % n; u = .5+.5*math.sin(j*2.4+k*1.7)
             B(M).add((np.array([V[A], V[B0], V[D]]), [(0, 1, 2)]), mix(c, l, .3*u)); B(M).add((np.array([V[A], V[D], V[C]]), [(0, 1, 2)]), mix(c, l, .1*(1-u)))
     B(M).add((np.array(V[3*n:]), [tuple(range(n))]), mix(c, l, .28)); E(-9, -9, 28.4, 9, 5, .5, '#ffffff', glow(1.4), n=16, rot=.7)
+def sector(r0, r1, a0, a1, n=10): q = np.linspace(a0, a1, n); return Polygon([(math.cos(a)*r1, math.sin(a)*r1) for a in q]+[(math.cos(a)*r0, math.sin(a)*r0) for a in q[::-1]])
+def escenario():   # tarima redonda de concierto: placas oscuras con luz en las juntas, plataforma central con una nota, celosía de aluminio alrededor, focos y torres de altavoces
+    al = mat('alu', .3, metal=.85, noise=.06, nscale=5, ao=.6); neg = mat('tarima', .34, noise=.1, nscale=3, coat=.35, ao=.7); ve, ro = glow(2.6), mat('rosa', .5, noise=0, ao=0, emit=2.4)
+    B(neg, True).add(tr(cyl(290, 10, 96, 3), 0, 0, 0), '#10141f'); B(ve).add(tr(prism(Point(0, 0).buffer(256, 48).difference(Point(0, 0).buffer(60, 48)), 0, 2, .3), 0, 0, 10), '#17c9bd')
+    for k, (r0, r1, n) in enumerate([(66, 122, 12), (126, 188, 18), (192, 252, 24)]):
+        for i in range(n): a0 = i*TAU/n+k*.13; B(neg).add(prism(sector(r0, r1, a0, a0+TAU/n).buffer(-2.1), 10, 17+(i+k) % 2*1.2, 1.6), jit(['#262d42', '#1f2536', '#2c3450'][(i+k) % 3], .05))
+        if k < 2: B(ro, True).add(tr(torus(r1+2, 1.7, 90, 8), 0, 0, 15), '#ff4fb0')
+    B(neg, True).add(tr(cyl(60, 28, 72, 4), 0, 0, 8), '#2b3350'); B(al, True).add(tr(torus(58, 3.4, 72, 10), 0, 0, 35), '#cfd8e6'); B(ve, True).add(tr(torus(51, 1.8, 72, 8), 0, 0, 36), '#35f0dc')
+    nota = unary_union([affinity.rotate(affinity.scale(Point(0, 0).buffer(1), 13, 9.5), -22, origin=(0, 0)).buffer(0), sbox(7.6, -44, 12.4, 0)]); nota = unary_union([affinity.translate(nota, -19, 19), affinity.translate(nota, 17, 12), Polygon([(-11.4, -26), (29.4, -33), (29.4, -21), (-11.4, -14)])]); B(ve).add(prism(affinity.translate(nota, 0, 4), 36, 39, .6), '#9dfff2')
+    for r, z in ((262, 22), (284, 22), (273, 40)): B(al, True).add(tr(torus(r, 3, 120, 8), 0, 0, z), '#c6cfdd')
+    for i in range(48): a, b = i*TAU/48, (i+.5)*TAU/48; u, v = [np.array([math.cos(q), math.sin(q)]) for q in (a, b)]; [T([(*(u*r), 22), (*((u*r+v*273)/2), 31), (*(v*273), 40)], 1.6, '#aab4c6', al, n=6) for r in (262, 284)]; T([(*(u*262), 22), (*((u*262+v*284)/2), 22), (*(v*284), 22)], 1.5, '#8f9ab0', al, n=6)
+    for i in range(16):
+        a = (i+.5)*TAU/16; x, y = math.cos(a)*273, math.sin(a)*273; c = '#ff5cb8' if i % 2 else '#3df2de'
+        B(gloss()).add(tr(cbox(22, 24, 12, 3), x, y, 40, rot=a), '#191c27'); B(gloss(), True).add(tr(cyl(9.4, 8, 24, 2), x-math.cos(a)*3, y-math.sin(a)*3, 50), '#262b3a'); B(ro if i % 2 else ve, True).add(tr(cyl(6.8, 1.6, 20, .4), x-math.cos(a)*3, y-math.sin(a)*3, 57.4), c)
+    for i in range(4): a = math.pi/4+i*math.pi/2; grupo(lambda: (caja(0, 0, 10, 82, 46, 30, '#1a1822', gloss(), 4), caja(0, 0, 38, 78, 42, 3, '#3a3548', gloss(), 1.5), [cono_(q*19, 0, 16, 41) for q in (-1, 1)]), math.cos(a)*222, math.sin(a)*222, 0, a+math.pi/2)
+def cono_(x, y, r, z): B(gloss(), True).add(tr(torus(r*.93, r*.12, 40, 10), x, y, z), '#0f0e14'); B(cloth(), True).add(tr(lathe([(0, 0), (r*.3, 0), (r*.42, 1), (r*.6, .6), (r*.74, 3.5), (r*.86, 1), (r*.9, -1)], 40), x, y, z), '#5d556e'); E(x, y, z, r*.34, r*.34, r*.3, '#a79fb8', gloss(), n=24)
+def fauces(ab):   # boca del gusano saliendo de la arena, vista desde arriba (ab 1 abierta, 0 cerrada): labio de tres valvas, coronas de dientes y garganta honda; alrededor, la arena que levanta
+    R = 118; piel_ = mat('pielg', .55, noise=.25, nscale=3, bump=.5, bscale=20, ao=.8, coat=.2); enc = mat('encia', .22, noise=.12, coat=.6, ao=.5)
+    n, m = 150, 34; a = np.linspace(0, TAU, n, False); s = np.linspace(0, 1, m); A, Q = np.meshgrid(a, s); val = np.abs(np.cos(1.5*A+.4)); g = .30+.50*ab   # val: 0 en la comisura entre valvas
+    r = R*(1.06-(1.06-g-.1*(1-val)*ab)*Q**1.25); z = 8+62*np.sin(np.pi*np.minimum(1, Q*1.08)*.62)**.8+3.2*np.sin(Q*26)*(1-Q)-10*(1-val)**4*(1-Q*.4)+1.5*np.sin(A*17)*Q; V = np.stack([np.cos(A)*r, np.sin(A)*r, z], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(m-1), np.arange(n), indexing='ij'); F = np.stack([i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j], -1).reshape(-1, 4)
+    q = Q.reshape(-1); C = np.where((np.sin(q*26) > .1)[:, None], lin('#b98048'), lin('#94602f'))*(1-q[:, None]**4)+lin('#a8483c')*q[:, None]**4; C = C*(.72+.28*val.reshape(-1)[:, None]**.5); B(piel_, True).add((V, F), C)
+    B(enc, True).add(tr(lathe([(R*g+5, 58), (R*g*.86, 34), (R*g*.62, 4), (R*g*.36, -30), (.5, -50)], 60, False)), '#7c2026'); E(0, 0, -46, R*g*.5, R*g*.5, 6, '#160406', enc)
+    for k, (f, nn, L, zz) in enumerate([(1.0, 27, 30, 62), (.8, 21, 25, 40), (.58, 15, 19, 16)]):
+        B(enc, True).add(tr(torus(R*g*f+3, 5.5-k, 60, 10), 0, 0, zz-5), ['#b8504a', '#963a3a', '#6e2428'][k])
+        for u in range(nn): b = (u+.5*(k % 2))*TAU/nn; c, e = math.cos(b), math.sin(b); r0 = R*g*f+3; T([(c*r0, e*r0, zz-3), (c*(r0-L*.5), e*(r0-L*.5), zz+9), (c*(r0-L), e*(r0-L), zz+4)], 5-k*.8, pick(['#fff1d2', '#f0dcb4'], .05), gloss(), r1=.5, n=8)
+    for u in range(18): b = u*TAU/18+.2; c, e = math.cos(b), math.sin(b); T([(c*R*.93, e*R*.93, 40), (c*R*1.06, e*R*1.06, 46), (c*R*1.2, e*R*1.2, 36)], 6, '#f0dcb4', gloss(), r1=.6, n=8)
+    ar = mat('arena', .95, noise=.25, nscale=5, bump=.5, bscale=26, ao=.8); n2 = 96; a = np.linspace(0, TAU, n2, False); s = np.linspace(0, 1, 12); A, Q = np.meshgrid(a, s); al = 150+13*np.sin(A*5+1)+8*np.sin(A*11+2)+5*np.sin(A*19); r = R*.98+(al-R*.98)*Q; z = 19*np.sin(np.pi*np.clip(Q*.93+.12, 0, 1))**1.2*(1+.35*np.sin(A*9+3)*Q)-2; i, j = np.meshgrid(np.arange(11), np.arange(n2), indexing='ij')
+    B(ar, True).add((np.stack([np.cos(A)*r, np.sin(A)*r, z], -1).reshape(-1, 3), np.stack([i*n2+j, i*n2+(j+1) % n2, (i+1)*n2+(j+1) % n2, (i+1)*n2+j], -1).reshape(-1, 4)), '#d9a663'); seed(9); [B(stone()).add(tr(rock(RNG.uniform(4, 10)), math.cos(b)*d, math.sin(b)*d, 6), pick(['#b98048', '#d9a663', '#8f6236'])) for b, d in [(RNG.uniform(0, TAU), RNG.uniform(128, 158)) for _ in range(26)]]
 def zapato():   # zapato rojo gigante visto desde arriba (apunta a la derecha): puntera lustrosa, escote ribeteado, plantilla de cuero y lazo
     U = np.r_[np.linspace(0, .06, 16)**1, np.linspace(.065, .92, 90), np.linspace(.93, 1, 16)]
     an = lambda u: 58*min(1, (1-(1-min(1, u/.13))**2)**.5)*(1-.30*math.exp(-((u-.36)/.15)**2))*(1+.34*math.exp(-((u-.70)/.17)**2))*(max(0, 1-max(0, (u-.72)/.28)**2.6)**.5)
@@ -346,6 +375,8 @@ if __name__ == '__main__':
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
     elif hoja == 'naipes': [grupo(lambda r=r, i=i: naipe(r, i), 65+i*130, 90) for i, r in enumerate(['10', 'J', 'Q', 'K', 'A', 'dorso', ''])]; shoot(sys.argv[1], 0, 0, 910, 180, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-naipes.webp
     elif hoja == 'gemas': [grupo(lambda i=i: piedra_(i), 52+i*104, 52) for i in range(6)]; shoot(sys.argv[1], 0, 0, 624, 104, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-gemas.webp
+    elif hoja == 'escenario': escenario(); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
+    elif hoja == 'fauces': [grupo(lambda ab=ab: fauces(ab), 170+i*340, 170) for i, ab in enumerate((1, .5, 0))]; shoot(sys.argv[1], 0, 0, 1020, 340, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-fauces.webp
     elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp

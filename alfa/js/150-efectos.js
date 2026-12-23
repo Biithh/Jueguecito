@@ -149,7 +149,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -430,4 +430,22 @@ function drawNaipes(cx, cy, aire) {
     efNaipe(g, o.c, o.tx - cx, o.ty - cy, o.h * bote, o.a, 1, al, 2);
   }
   g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- luz de foco: haz con el borde deshecho y polvo dentro (nunca un triángulo)
+const efFocoC = new Map();
+function efFocoSpr(rgb) {
+  let c = efFocoC.get(rgb); if (c) return c; const W = 256, H = 128, [r, v, b] = rgb.split(',').map(Number); c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), D = g.createImageData(W, H);
+  for (let x = 0; x < W; x++) { const u = x / (W - 1), w = 0.05 + 0.4 * u, k = (1 - u) ** 1.25 * 0.9 + 0.1 * (1 - u); for (let y = 0; y < H; y++) { const d = Math.abs(y - 63.5) / 64 / w, i = (y * W + x) * 4, a = Math.exp(-d * d * 2.6) * k * (0.86 + 0.14 * Math.sin((y - 63.5) / w * 0.16 + 1)), m = Math.max(0, 1 - d * 1.7) * (1 - u) * 0.65; D.data[i] = r + (255 - r) * m; D.data[i + 1] = v + (255 - v) * m; D.data[i + 2] = b + (255 - b) * m; D.data[i + 3] = a * 255; } }
+  g.putImageData(D, 0, 0); if (efFocoC.size > 15) efFocoC.delete(efFocoC.keys().next().value); efFocoC.set(rgb, c); return c;
+}
+function efFoco(g, x0, y0, x1, y1, w, rgb, al) {   // de la lámpara (x0, y0) al suelo (x1, y1): w es la mitad del ancho al llegar
+  const L = Math.hypot(x1 - x0, y1 - y0) * 1.18, a = Math.atan2(y1 - y0, x1 - x0); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.translate(x0, y0); g.rotate(a); g.drawImage(efFocoSpr(rgb), 0, -w * 1.9, L, w * 3.8); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.55; g.translate(x1, y1); g.rotate(a); g.drawImage(rkGlowSpr(rgb), -w * 1.25, -w * 0.95, w * 2.5, w * 1.9); g.restore();
+}
+function efFauces(g, x, y, R, u, rot) {   // boca del gusano: u son los segundos desde que asoma. Sale de golpe, muerde a los 0,45 y se hunde a los 0,9
+  const im = artGet('fx-fauces'); if (!im) return false; const s2 = u < 0.2 ? rkBack(u / 0.2) : u < 0.9 ? 1 : Math.max(0, 1 - (u - 0.9) / 0.5), w = im.naturalWidth / 3, i = u < 0.4 ? 0 : u < 0.47 ? 1 : u < 0.62 ? 2 : u < 0.72 ? 1 : u < 0.86 ? 0 : 1, h = R * 1.52 * (0.55 + 0.45 * s2) * (u > 0.47 && u < 0.62 ? 1.05 : 1), tb = u < 0.9 ? Math.sin(u * 70) * 2.2 : 0;
+  g.save(); g.globalAlpha *= 0.5 * s2; g.drawImage(cdSoft('0,0,0'), x - h * 1.02, y - h * 0.95, h * 2.12, h * 2.12); g.restore();
+  g.save(); g.translate(x + tb, y); g.rotate(rot * 0.25); g.globalAlpha *= Math.min(1, s2 * 1.8); if (s2 < 1 && u > 0.5) { g.beginPath(); g.arc(0, 0, h * (0.35 + 0.75 * s2), 0, TAU); g.clip(); } g.drawImage(im, i * w, 0, w, im.naturalHeight, -h, -h, h * 2, h * 2); g.restore();
+  if (OPT.fx !== 'bajo') for (let k = 0; k < 16; k++) { const v = (u * 1.5 + srnd(k, 3201)) % 1, a = k * 2.4 + rot, d = R * (0.95 + 0.75 * v), q = 9 + 16 * srnd(k, 3202) * (1 + v); g.globalAlpha = 0.5 * Math.sin(Math.PI * v) * s2; g.drawImage(cdSoft('214,170,110'), x + Math.cos(a) * d - q, y + Math.sin(a) * d - 34 * Math.sin(Math.PI * v) - q, q * 2, q * 2); } g.globalAlpha = 1; return true;
 }
