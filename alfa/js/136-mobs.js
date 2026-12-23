@@ -7,18 +7,22 @@ const FO = {}, FO_CACHE = new Map(), FO_N = 8, FO_S = 2.75;
 const foKey = e => e.skeleton ? 'esqueleto' : e.raptor ? 'raptor' : e.lion ? 'leon' : e.griever ? 'lacerador' : e.type;
 // Hojas modeladas en Blender (arte/bichos.py → img/arte/mob-<tipo>.webp): 8 pasos arriba y los mismos 8 atacando abajo; el número es el semiancho de cada celda en radios. Mientras no llegan, vale el dibujo de siempre.
 const FO_3D = { murcielago: 2.5, arana: 2.15, lacerador: 2.45, raptor: 2.55, golem: 1.75, tanque: 1.75, blindado: 2.3, arquero: 2.15, chaman: 2.25, leon: 2.05, saltador: 1.75, fantasma: 1.95, nigromante: 1.8 };
-function foSprite(k, r, f, a, flash) {
-  const im = artGet('mob-' + k), R = Math.max(6, Math.round(r)), key = k + '|' + R + '|' + f + a + (flash ? 1 : 0) + (im ? 'm' : ''); let c = FO_CACHE.get(key); if (c) return c;
+function foTinte(q, t, N, T) {   // T: 1 oro macizo, 2 azul de susto, 3 azul claro (el susto se acaba)
+  const m = document.createElement('canvas'); m.width = m.height = N; m.getContext('2d').drawImage(t, 0, 0); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'color'; q.globalAlpha = T === 1 ? 0.95 : 0.9; q.fillStyle = T === 1 ? '#f2a900' : T === 2 ? '#2f5cff' : '#a9c4ff'; q.fillRect(0, 0, N, N); q.globalAlpha = 1; q.globalCompositeOperation = 'overlay'; const G = q.createLinearGradient(0, 0, N, N); for (const [o, c] of T === 1 ? [[0.2, '#fff2b0'], [0.42, '#ffcf3a'], [0.5, '#fffbe0'], [0.58, '#e79a08'], [0.8, '#a35c00']] : [[0.2, T === 3 ? '#ffffff' : '#8fb2ff'], [0.8, T === 3 ? '#b9ccff' : '#1b2f9c']]) G.addColorStop(o, c); q.fillStyle = G; q.fillRect(0, 0, N, N); q.globalCompositeOperation = 'destination-in'; q.drawImage(m, 0, 0); q.restore();
+}
+function foSprite(k, r, f, a, flash, T = 0) {
+  const im = artGet('mob-' + k), R = Math.max(6, Math.round(r)), key = k + '|' + R + '|' + f + a + (flash ? 1 : 0) + (im ? 'm' : '') + (T || ''); let c = FO_CACHE.get(key); if (c) return c;
   if (FO_CACHE.size > 900) FO_CACHE.clear();
   const S = Math.ceil(R * FO_S * 2), Z = 2, t = document.createElement('canvas'); t.width = t.height = S * Z; const q = t.getContext('2d'); q.scale(Z, Z); q.translate(S / 2, S / 2); q.scale(R, R); q.lineJoin = q.lineCap = 'round'; if (im) { const h = FO_3D[k] || 1.7, n = im.naturalWidth / 8; q.imageSmoothingQuality = 'high'; q.drawImage(im, f * n, a * n, n, n, -h, -h, h * 2, h * 2); } else FO[k](q, f / FO_N, Math.sin(f / FO_N * TAU), a);
+  if (T) foTinte(q, t, S * Z, T);
   if (flash) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,206,176,.3)'; q.fillRect(0, 0, S * Z, S * Z); q.globalCompositeOperation = 'overlay'; q.fillStyle = 'rgba(255,255,255,.35)'; q.drawImage(t, 0, 0); }
   c = document.createElement('canvas'); c.width = c.height = S * Z; const g = c.getContext('2d'); g.shadowColor = 'rgba(255,96,84,.95)'; g.shadowBlur = 11; g.drawImage(t, 0, 0); g.shadowColor = 'rgba(20,4,4,.95)'; g.shadowBlur = 4; g.drawImage(t, 0, 0); g.shadowBlur = 0; g.shadowColor = 'transparent'; g.drawImage(t, 0, 0); FO_CACHE.set(key, c); return c;
 }
 function foeDraw(e, x, y, ang) {
   const k = foKey(e); if (!FO[k]) return false; const fast = k === 'murcielago' ? 1.6 : k === 'arana' || k === 'raptor' || k === 'corredor' ? 1.3 : k === 'tanque' || k === 'golem' ? 0.7 : 1;
   const still = e.stun > 0 || e.frozen > 0, f = still ? 0 : ((Math.floor(((e.wob || 0) * fast / TAU + (e.x0s || 0)) * FO_N) % FO_N) + FO_N) % FO_N, atk = !still && (e.shootT < 0.4 || e.cast > 0 || e.beat > 0 || (k === 'mortero' && e.sT < 0.6)) ? 1 : 0;
-  const c = foSprite(k, e.r, f, atk, e.flash > 0), w = c.width / 2 * e.r / Math.max(6, Math.round(e.r)) * (e.r < 20 ? 1.18 : 1.06);   // los pequeños se ven algo mayores que su cuerpo real, como los personajes
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (e.flash > 0) ctx.scale(1.08, 0.94);
+  const sus = e.scared > 0 && !dyAnyAngry(), c = foSprite(k, e.r, f, atk, e.flash > 0, e.golden ? 1 : sus ? e.scared < 2 && Math.floor(game.t * 6) % 2 ? 3 : 2 : 0), w = c.width / 2 * e.r / Math.max(6, Math.round(e.r)) * (e.r < 20 ? 1.18 : 1.06);   // los pequeños se ven algo mayores que su cuerpo real, como los personajes
+  ctx.save(); ctx.translate(x + (sus ? Math.sin(game.t * 46 + e.r) * 1.5 : 0), y + (sus ? Math.cos(game.t * 39) : 0)); ctx.rotate(ang); if (e.flash > 0) ctx.scale(1.08, 0.94);
   if (curBiome === 'cementerio' && game.mode !== 'base') {   // noche morada: claro de luna alrededor y un punto más de luz en el cuerpo, para que no se pierdan en lo oscuro
     const al = ctx.globalAlpha, q = w * 0.62; ctx.globalAlpha = al * 0.62; ctx.drawImage(cdSoft('176,196,255'), -q, -q, q * 2, q * 2); ctx.globalAlpha = al; ctx.drawImage(c, -w / 2, -w / 2, w, w);
     if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * 0.42; ctx.drawImage(c, -w / 2, -w / 2, w, w); } ctx.restore(); return true;

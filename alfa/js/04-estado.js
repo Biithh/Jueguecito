@@ -528,10 +528,9 @@ function buildAchPanel() {
 function drawAchToasts(dt) {
   if (!achToasts.length) return;
   const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
-  const w = 300, x = VW / 2 - w / 2, y = me && me.pendingUps > 0 && !(game && game.lobby) ? 118 : 96, al = Math.min(1, T.t * 2, (4 - T.t) * 4);
-  ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(30,24,6,.92)'; ctx.fillRect(x, y, w, 52); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, 52);
-  ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`🏆 ¡Logro conseguido! +${T.a.c} monedas`, VW / 2, y + 18);
-  ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(T.a.name, VW / 2, y + 40); ctx.restore();
+  const L = T.best ? 3.2 : 4, el = L - T.t, tx = T.best || T.a.name, cab = T.best ? 'Nuevo en el bestiario' : `¡Logro conseguido! +${T.a.c} monedas`, up = Object.keys(P.upgrades).length ? 34 : 0; ctx.save(); ctx.font = '900 16px Segoe UI, sans-serif'; const w = Math.max(230, Math.min(VW - 40, Math.max(ctx.measureText(tx).width, cab.length * 7) + 84)), k = Math.min(1, el / 0.35, T.t / 0.3), x = VW / 2 - w / 2, y = VH - 76 - up + (1 - k) * 26;   // sale por abajo, donde no tapa la pelea ni el cartel del jefe
+  ctx.globalAlpha = k; panel(x, y, w, 52); ctx.strokeStyle = T.best ? 'rgba(134,239,172,.8)' : '#facc15'; ctx.lineWidth = 1.6; rrect(x + 0.8, y + 0.8, w - 1.6, 50.4, 10.5); ctx.stroke(); ctx.imageSmoothingQuality = 'high'; const s = 40 * (el < 0.6 ? 1 + 0.35 * Math.sin(Math.PI * Math.min(1, el / 0.6)) : 1); ctx.drawImage(iconCanvas(T.best ? 'book' : 'star', T.best ? '#86efac' : '#facc15', !T.best), x + 28 - s / 2, y + 26 - s / 2, s, s);
+  ctx.textAlign = 'left'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.fillStyle = T.best ? '#86efac' : '#facc15'; ctx.fillText(cab, x + 56, y + 20); ctx.font = '900 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(tx, x + 56, y + 40, w - 68); ctx.restore();
 }
 
 function runCoins() {

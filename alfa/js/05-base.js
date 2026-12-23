@@ -566,13 +566,17 @@ function showGameOver(quit) {
   $('overList').innerHTML = upgradesHtml(); iconPinta($('overList'));
   showOverlay('over');
 }
+function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor
+  for (const s of document.querySelectorAll('.opts select')) { let d = s.nextElementSibling; if (!d) { d = document.createElement('div'); d.className = 'seg'; for (const o of s.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', ev => { ev.preventDefault(); s.value = b.dataset.v; s.dispatchEvent(new Event('input')); opSegmentos(); sfx('pickup'); }); d.appendChild(b); } s.after(d); } for (const b of d.children) b.classList.toggle('on', b.dataset.v === s.value); }
+  const v = $('optVol'); v.style.setProperty('--v', v.value + '%');
+}
 function openOptions() {
   $('optVol').value = OPT.vol; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
-  openPanel('options');
+  opSegmentos(); openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
 for (const [id, key, num] of [['optVol', 'vol', true], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
-  $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
+  $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); opSegmentos(); if (key === 'vol') sfx('pickup'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
 $('btnExport').addEventListener('click', () => {
@@ -592,6 +596,7 @@ $('fileImport').addEventListener('change', ev => {
 });
 $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') closePanel(); else { state = 'paused'; showOverlay('pause'); } });
 $('btnResume').addEventListener('click', resumeGame);
+$('btnPauseOpt').addEventListener('click', () => { openOptions(); lobbyPanel = null; });   // desde la pausa: «Volver» regresa a la pausa
 $('btnQuit').addEventListener('click', () => { if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
 $('btnAgain').addEventListener('click', () => newGame(lastCharIdx));
 $('btnMenu').addEventListener('click', goMenu);

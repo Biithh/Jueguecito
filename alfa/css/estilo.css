@@ -351,3 +351,18 @@ body.cine #touchUI{opacity:0;pointer-events:none}
 @media (max-height:520px){#levelup .card.up canvas.icf.grande{width:66px;height:66px}}
 #pause,#over{justify-content:safe center}
 @media (max-height:520px){#pause,#over,#levelup{gap:8px;padding:8px 12px}#over .ficha{gap:10px}#over .new-record{font-size:13px;margin-top:-8px}#over h2{font-size:25px}#over .fpj .fh{display:none}#over .fpj .cara{width:92px;height:92px}#over .grandes div{padding:4px 4px 5px}#over .grandes .ic3{width:20px;height:20px}#over .grandes b{font-size:17px;line-height:1.05}#over .grandes em{font-size:11px}#overEarn{font-size:14px;padding:2px}#overEarn b{font-size:18px}#overEarn .ic3{width:24px;height:24px}#over .fder .stats{grid-template-columns:1fr 1fr 1fr;gap:1px 16px}#over .fder .stats div{font-size:11px}#over .fder{gap:5px;padding:8px 10px}#over .fder .uplist{max-height:42px}#over .btns .btn,#pause .btns .btn{padding:7px 16px;font-size:14px}#pause .fder .uplist{max-height:196px}.uplist span.mej{padding:3px 7px 3px 3px}.uplist span.mej b{font-size:12.5px}.uplist .ic3,.uplist .icf{width:28px;height:28px}}
+
+/* --- todos los menús: nada se corta por arriba en pantallas bajas, títulos con relieve y controles propios --- */
+.overlay{justify-content:flex-start}.overlay > *{flex:none}.overlay > :first-child{margin-top:auto}.overlay > :last-child{margin-bottom:auto}
+.overlay h2,.overlay .title{font-style:italic;font-weight:900;letter-spacing:0;padding:0 16px;background:linear-gradient(180deg,#fff 18%,#ffe9a8 48%,#ffb52e 53%,#ff8a1f 92%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 2px 0 #3a1a04) drop-shadow(0 4px 10px rgba(0,0,0,.75))}
+.overlay h2{font-size:44px;line-height:1.15}
+.opts{border:0;border-radius:18px;gap:4px;min-width:min(620px,94vw);padding:12px 20px;background:linear-gradient(180deg,rgba(27,34,48,.94),rgba(13,17,26,.94));box-shadow:inset 0 0 0 1.5px rgba(160,178,210,.22),0 12px 30px rgba(0,0,0,.5)}
+.opts label{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-weight:600}.opts label:last-child{border:0}.opts select{display:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(4,6,12,.6);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.seg button{font:600 13.5px "Segoe UI",system-ui,sans-serif;color:#b6c0d0;background:none;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;transition:background .12s,color .12s}.seg button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.seg button.on{color:#241400;font-weight:800;background:linear-gradient(180deg,#ffe08a,#f7a928);box-shadow:0 2px 0 #8a4c06,inset 0 1px 0 rgba(255,255,255,.6)}
+.opts input[type=range]{--v:70%;-webkit-appearance:none;appearance:none;width:240px;height:12px;padding:0;border:0;border-radius:8px;background:linear-gradient(90deg,#ffd45e,#f7a928 var(--v),rgba(4,6,12,.8) var(--v));box-shadow:inset 0 1px 3px rgba(0,0,0,.6);cursor:pointer}
+.opts input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6deea 45%,#7a879d);border:2px solid #232a38;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+.opts input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6deea 45%,#7a879d);border:2px solid #232a38}
+@media (max-width:640px){.opts label{flex-wrap:wrap}.opts input[type=range]{width:100%}}
+@media (max-height:520px){.overlay h2,.overlay .title{font-size:28px}.overlay{gap:8px;padding:8px 12px}.opts{gap:0;padding:6px 14px}.opts label{padding:3px 0;font-size:13.5px}.seg button{padding:5px 10px;font-size:12.5px}}

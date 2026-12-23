@@ -472,7 +472,7 @@ function nextWave() {
   for (const Q of players) { Q.hurtWave = false; if (Q.holyMantle) Q.mantle = 1; }
   game.wave++;
   if (game.wave % BOSS_EVERY === 0) startBoss();
-  else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, `Enemigos: vida x${sc.hp.toFixed(1)} · daño x${sc.dmg.toFixed(1)}`); }
+  else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, sc.hp > 1.04 ? `Vienen más duros: +${Math.round((sc.hp - 1) * 100)} % de vida${sc.dmg > 1.04 ? ` y +${Math.round((sc.dmg - 1) * 100)} % de daño` : ''}` : ''); }
 }
 function startBoss() {
   game.phase = 'boss';
