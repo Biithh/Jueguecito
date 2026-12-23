@@ -20,7 +20,7 @@ function mpAltares(g, t) {   // listo: la luz recorre su silueta y suben motas; 
   for (const [x, y] of D.altar) {
     if (!cdSee(x, y, 130)) continue; g.save(); g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round';
     if (falta > 0) { g.globalAlpha = 0.34; g.fillStyle = '#0a1424'; g.fill(p); g.globalAlpha = 0.9; g.strokeStyle = 'rgba(10,20,36,.55)'; g.lineWidth = 6; g.stroke(p); g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 3.4; g.setLineDash([L * f, L]); g.stroke(p); g.setLineDash([]); g.restore(); continue; }
-    const k = 0.5 + 0.5 * Math.sin(t * 2.2 + x * 0.01); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34 + 0.16 * k; g.drawImage(cdSoft(rgb), -104, -104, 208, 208); g.globalAlpha = 0.7 + 0.3 * k; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2.4; g.setLineDash([L * 0.22, L / 3 - L * 0.22]); g.lineDashOffset = -t * 34; g.stroke(p); g.setLineDash([L2 * 0.1, L2 / 3 - L2 * 0.1]); g.lineDashOffset = t * 46; g.stroke(p2); g.setLineDash([]);
+    const k = 0.5 + 0.5 * Math.sin(t * 2.2 + x * 0.01); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.34 + 0.16 * k; g.drawImage(cdSoft(rgb), -104, -104, 208, 208); g.globalAlpha = 0.7 + 0.3 * k; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2.4; g.setLineDash([L * 0.22, L / 3 - L * 0.22]); g.lineDashOffset = -t * 34; g.stroke(p); g.setLineDash([L2 * 0.1, L2 / 3 - L2 * 0.1]); g.lineDashOffset = t * 46; g.stroke(p2); g.setLineDash([]);
     if (!low) for (let i = 0; i < 6; i++) { const u = (t * 0.4 + i / 6) % 1, a = i * 2.4 + x, d = 20 + srnd(i, 903) * 36, s = 5 * (1 - u) + 1.5; g.globalAlpha = Math.sin(Math.PI * u) * 0.9; g.drawImage(cdSoft(rgb), Math.cos(a) * d - s, Math.sin(a) * d - u * 34 - s, s * 2, s * 2); }
     g.restore(); g.globalAlpha = 1;
   }
@@ -44,7 +44,7 @@ function mpNubes(g, t, n, vel, al, sd, sombra = '14,28,60') {
   FT.olimpo = {
     bg: '#b9cdea', solo: true, copa: { c: [HOJA, s => CE(4 + s % 2)], o: [HOJA, s => CE(5 - s % 2)] },
     ground(g, t, low) {
-      if (cdSee(1600, 1600, 330)) { g.save(); g.translate(1600, 1600); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { const w = Math.max(0, Math.sin(t * 1.1 - i * TAU / 8)) ** 3, a = i * TAU / 8 - Math.PI / 2; g.globalAlpha = 0.5 * w; g.drawImage(cdSoft('255,210,110'), Math.cos(a) * 128 - 46, Math.sin(a) * 128 - 46, 92, 92); } g.restore(); }   // la luz del sol recorre los rayos del mosaico
+      if (cdSee(1600, 1600, 330)) { g.save(); g.translate(1600, 1600); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 8; i++) { const w = Math.max(0, Math.sin(t * 1.1 - i * TAU / 8)) ** 3, a = i * TAU / 8 - Math.PI / 2; g.globalAlpha = 0.5 * w; g.drawImage(cdSoft('255,210,110'), Math.cos(a) * 128 - 46, Math.sin(a) * 128 - 46, 92, 92); } g.restore(); }   // la luz del sol recorre los rayos del mosaico
       for (const [i, [q, v, P]] of GENTE.entries()) ftWalker(g, HOJA, ...CE(q), 200, ftWalk(P, t + i * 7, v), t, 0.4, 1.1, i);
       if (cdSee(1600, 2560, 470)) for (let k = 0; k < 2; k++) { const u = (t * 0.045 + k * 0.5) % 1 * 8, i = Math.floor(u), f = u - i, p = j => ATL[(j + 8) % 8], s = [p(i - 1), p(i), p(i + 1), p(i + 2)], cr = d => 0.5 * (2 * s[1][d] + (s[2][d] - s[0][d]) * f + (2 * s[0][d] - 5 * s[1][d] + 4 * s[2][d] - s[3][d]) * f * f + (3 * s[1][d] - s[0][d] - 3 * s[2][d] + s[3][d]) * f ** 3), dv = d => 0.5 * ((s[2][d] - s[0][d]) + 2 * (2 * s[0][d] - 5 * s[1][d] + 4 * s[2][d] - s[3][d]) * f + 3 * (3 * s[1][d] - s[0][d] - 3 * s[2][d] + s[3][d]) * f * f); ftWalker(g, HOJA, ...CE(k ? 2 : 3), 200, [cr(0), cr(1), Math.atan2(dv(1), dv(0)), true], t * 1.5, 0.4, 1.6, k); }   // dos corredores dan vueltas al estadio
       if (!low && cdSee(870, 2440, 300)) for (let i = 0; i < 7; i++) { const u = (t * 0.22 + i / 7) % 1; g.globalAlpha = Math.sin(Math.PI * u) * 0.9; efNota(g, 722 + Math.sin(i * 2.6 + u * 4) * (30 + u * 70), 2420 - u * 120, 13, ['#ffe08a', '#bfeaff', '#ffc2dc'][i % 3], i % 2, Math.sin(t * 2 + i) * 0.3); } g.globalAlpha = 1;
@@ -64,7 +64,7 @@ function mpNubes(g, t, n, vel, al, sd, sombra = '14,28,60') {
   FT.duat = {
     bg: '#8a6054', solo: true, copa: { p: [HOJA, s => mpCel(4 + s % 2)] },
     ground(g, t, low) {
-      const D = FT_DATA.duat; g.globalCompositeOperation = 'lighter';
+      const D = FT_DATA.duat; g.globalCompositeOperation = 'screen';
       if (cdSee(2315, 1790, 130)) { const b = Math.max(0, Math.sin(t * 5.2)) ** 6 + 0.7 * Math.max(0, Math.sin(t * 5.2 - 0.9)) ** 6, r = 60 + 34 * b; g.globalAlpha = 0.3 + 0.55 * Math.min(1, b); g.drawImage(cdSoft('255,60,90'), 2315 - r, 1790 - r, r * 2, r * 2); }   // el corazón late en su platillo
       if (cdSee(2565, 1940, 480)) for (let i = 0; i < (low ? 10 : 34); i++) { const w = Math.max(0, Math.sin(t * (0.8 + srnd(i, 971)) + i * 2.7)) ** 6, r = 7 + 9 * w; g.globalAlpha = w; g.drawImage(cdSoft('255,236,180'), 2210 + srnd(i, 972) * 710 - r, 1870 + srnd(i, 973) * 300 - r, r * 2, r * 2); }   // estrellas del suelo del juicio
       if (cdSee(D.ojo[0], D.ojo[1], 150)) { const w = 0.5 + 0.5 * Math.sin(t * 1.4); g.globalAlpha = 0.3 + 0.4 * w; g.drawImage(cdSoft('90,255,232'), D.ojo[0] - 50, D.ojo[1] - 50, 100, 100); }
@@ -73,7 +73,7 @@ function mpNubes(g, t, n, vel, al, sd, sombra = '14,28,60') {
     },
     air(g, t, low) {
       const [bx, by] = FT_DATA.duat.barca;
-      if (cdSee(bx, by, 260)) { g.save(); g.translate(bx, by); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.8); g.drawImage(cdSoft('255,190,80'), -210, -210, 420, 420); if (!low) { const S = cdSoft('255,214,130'); for (let i = 0; i < 12; i++) { g.save(); g.rotate(t * 0.12 + i * TAU / 12); g.globalAlpha = 0.16 + 0.1 * Math.sin(t * 1.3 + i * 1.9); g.drawImage(S, 40, -13, 150 + 30 * (i % 2), 26); g.restore(); } } g.restore(); g.globalAlpha = 1; }   // el sol de la barca
+      if (cdSee(bx, by, 260)) { g.save(); g.translate(bx, by); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.8); g.drawImage(cdSoft('255,190,80'), -210, -210, 420, 420); if (!low) { const S = cdSoft('255,214,130'); for (let i = 0; i < 12; i++) { g.save(); g.rotate(t * 0.12 + i * TAU / 12); g.globalAlpha = 0.16 + 0.1 * Math.sin(t * 1.3 + i * 1.9); g.drawImage(S, 40, -13, 150 + 30 * (i % 2), 26); g.restore(); } } g.restore(); g.globalAlpha = 1; }   // el sol de la barca
       for (let i = 0; i < (low ? 2 : 5); i++) { const c = [[1600, 700, 420, 260], [2560, 800, 420, 330], [640, 620, 420, 330], [1600, 2500, 460, 300], [620, 2300, 400, 260]][i]; mpVuela(g, HOJA, mpCel(i % 3 === 2 || i === 4 ? 3 : 7), ...mpOcho(t, ...c, 0.13 + 0.02 * i, i), i % 3 === 2 || i === 4 ? 0.62 : 0.46, t, i, 80, 6); }
       if (!low) { ftFog(g, t, 0, 0, 3200, 3200, '214,160,150', 0.12, 12, 995); ftDrift(g, 26, 991, 46, 9, (x, y, i) => { const r = 3 + (i % 3) * 1.6; g.globalAlpha = 0.5; g.drawImage(cdSoft('255,226,178'), x - r * 3, y - r, r * 6, r * 2); }); g.globalAlpha = 1; }
     },
@@ -100,6 +100,38 @@ function mpNubes(g, t, n, vel, al, sd, sombra = '14,28,60') {
       if (cdSee(gx, gy, 150)) { const cu = Math.max(0, Math.min(1, (f - 0.12) * 6)) * Math.max(0, Math.min(1, (0.62 - f) * 6)), so = Math.max(0, Math.min(1, f * 9)) * Math.max(0, Math.min(1, (0.97 - f) * 7)), cer = Math.hypot(me.x - gx, me.y - gy) < 110 ? 0.45 : 1; g.globalAlpha = 0.3 * cu * cer; g.drawImage(cdSoft('20,8,40'), gx - 70, gy - 10, 150, 90); g.globalAlpha = cu * cer; ftPiece(g, HOJA, ...mpCel(3), 256, 256, gx, gy + Math.sin(t * 2) * 5, 0.8, 0.12 * Math.sin(t * 1.3)); g.globalAlpha = so * (1 - cu * 0.999) * cer; ftPiece(g, HOJA, ...mpCel(4), 256, 256, gx + 46, gy + Math.sin(t * 2) * 5, 0.42 + 0.04 * Math.sin(t * 3), 0.12 * Math.sin(t * 1.3)); g.globalAlpha = 1; }
       for (let i = 0; i < (low ? 3 : 8); i++) mpVuela(g, HOJA, mpCel(5), ...mpOcho(t, 500 + srnd(i, 1001) * 2300, 500 + srnd(i, 1002) * 2300, 160 + srnd(i, 1003) * 140, 90 + srnd(i, 1004) * 70, 0.24 + srnd(i, 1005) * 0.1, i), 0.24, t, i, 34, 13);
       ftSmoke(g, 1694, 1176, t, '255,240,250', 0.9, 0.2); if (!low) { ftDrift(g, 26, 1011, 12, 20, (x, y, i) => efHojilla(g, x, y, 11, i, 5, ['#ff9ac8', '#ffffff', '#d8264a', '#c9a8ff'][i % 4], t, 0.9)); }
+      g.globalAlpha = 1;
+    },
+  };
+}
+{
+  const HOJA = 'atlantida-piezas', GUARDIA = [[[600, 900], [470, 700], [680, 480]], [[1240, 960], [1180, 1160], [1040, 1250]], [[1620, 1180], [1700, 900], [1540, 760]], [[1540, 1760], [1760, 1720], [1960, 1500]]], CANG = [[[1940, 2420], [2010, 2500], [1880, 2540]], [[2860, 2540], [2980, 2600], [2900, 2700]], [[260, 2160], [340, 2240], [230, 2300]], [[1760, 420], [1860, 340], [1760, 260]]];
+  const FOSA = [[3260, 880], [2960, 980], [2620, 1190], [2380, 1560], [2060, 1960], [1660, 2130], [1240, 2060], [860, 2130], [560, 2420], [420, 2840], [330, 3240]];
+  const enFosa = u => { u = ((u % 1) + 1) % 1; const q = u * (FOSA.length - 1), i = Math.min(FOSA.length - 2, Math.floor(q)), f = q - i, c = k => FOSA[Math.max(0, Math.min(FOSA.length - 1, k))], h = d => { const [a, b, e, g] = [c(i - 1)[d], c(i)[d], c(i + 1)[d], c(i + 2)[d]]; return 0.5 * (2 * b + (e - a) * f + (2 * a - 5 * b + 4 * e - g) * f * f + (3 * b - a - 3 * e + g) * f * f * f); }; return [h(0), h(1)]; };
+  FT.atlantida = {
+    bg: '#1c5a70', solo: true, copa: { k: [HOJA, s => mpCel(6 + s % 2), 0.9] },
+    ground(g, t, low) {
+      const D = FT_DATA.atlantida;
+      for (let i = 0; i < (low ? 2 : 5); i++) { const d = i % 2 ? -1 : 1, u = d * t * 0.012 + i * 0.21, [x, y] = enFosa(u), [x2, y2] = enFosa(u + d * 0.004), s = i % 2 ? 0.34 : 0.46; if (!cdSee(x, y, 130)) continue; const a = Math.atan2(y2 - y, x2 - x), z = 26 * Math.sin(t * 0.4 + i); g.save(); g.globalAlpha = 0.72; g.drawImage(cdSoft('120,255,225'), x + Math.cos(a) * 42 * s * 2 - 46, y + z + Math.sin(a) * 42 * s * 2 - 46, 92, 92); g.restore(); ftPiece(g, HOJA, ...mpCel(8), 256, 256, x, y + z, s, a + 0.08 * Math.sin(t * 4 + i)); }   // rapes con su farolillo, allá abajo
+      for (const [i, P] of GUARDIA.entries()) ftWalker(g, HOJA, ...mpCel(5), 250, ftWalk(P, t + i * 9, 24), t, 0.5, 0.6, i);
+      for (const [i, P] of CANG.entries()) ftWalker(g, HOJA, ...mpCel(9), 250, ftWalk(P, t * (Math.sin(t * 0.3 + i) > 0 ? 1 : 1) + i * 5, 15), t * 2, 0.24, 0.8, i);
+      const [px, py] = D.perla; if (cdSee(px, py, 200)) { const k = 0.5 + 0.5 * Math.sin(t * 1.3); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.3 + 0.35 * k; g.drawImage(cdSoft('255,220,250'), px - 150, py - 150, 300, 300); g.restore(); }
+      for (const [i, [x, y]] of D.humo.entries()) if (i < (low ? 2 : 7) && cdSee(x, y, 200)) { ftSmoke(g, x + 4, y - 10, t + i * 1.7, '26,30,38', i ? 0.62 : 1, i * 0.37); }
+    },
+    air(g, t, low) {
+      const cerca = (x, y, r) => Math.hypot(me.x - x, me.y - y) < r ? 0.4 : 1;
+      for (let b = 0; b < (low ? 4 : 9); b++) {   // bancos de peces que giran juntos
+        const o = mpOcho(t, 380 + srnd(b, 1101) * 2440, 380 + srnd(b, 1102) * 2440, 230 + srnd(b, 1103) * 200, 130 + srnd(b, 1104) * 120, 0.1 + srnd(b, 1105) * 0.06, b); if (!cdSee(o[0], o[1], 200)) continue; const c = [0, 1, 11][b % 3], n = low ? 5 : 10; g.globalAlpha = cerca(o[0], o[1], 120);
+        for (const s of [1, 0]) for (let i = 0; i < n; i++) { const a = i * 2.4, d = 14 + 13 * Math.sqrt(i) * (1 + 0.2 * Math.sin(t + i)), x = o[0] + Math.cos(a) * d * 1.3, y = o[1] + Math.sin(a) * d + 5 * Math.sin(t * 1.7 + i); if (s) { g.save(); g.globalAlpha *= 0.3; g.drawImage(cdSoft('6,30,44'), x + 14 - 17, y + 24 - 10, 34, 20); g.restore(); } else ftPiece(g, HOJA, ...mpCel(c), 256, 256, x, y, 0.2 + 0.035 * srnd(i, b + 5), o[2] + 0.22 * Math.sin(t * 9 + i * 2)); }
+        g.globalAlpha = 1; }
+      const nada = (cel, x, y, a, k, al) => { if (!cdSee(x, y, 200)) return; const f = cerca(x, y, 110 * k + 50); g.globalAlpha = 0.26 * f; g.drawImage(cdSoft('6,30,44'), x + al * 0.5 - 105 * k, y + al - 90 * k, 210 * k, 180 * k); g.globalAlpha = f; const s = 1 + 0.035 * Math.sin(t * 2 + x * 0.01); g.save(); g.translate(x, y); g.rotate(a); g.scale(1, s); ftPiece(g, HOJA, ...mpCel(cel), 256, 256, 0, 0, k, 0); g.restore(); g.globalAlpha = 1; };
+      for (let i = 0; i < 3; i++) nada(2, ...mpOcho(t, [760, 2300, 1900][i], [1700, 760, 2700][i], 420, 210, 0.055, i * 2), 0.52, 50);
+      for (let i = 0; i < 2; i++) nada(3, ...mpOcho(t, [1700, 1900][i], [1000, 2400][i], 900, 420, 0.045, i * 3 + 1), 0.8, 80);
+      { const u = (t * 0.011) % 1.4; if (u < 1) nada(10, -300 + u * 3800, 2700 - u * 2300 + 120 * Math.sin(u * 7), -0.52 + 0.1 * Math.cos(u * 7), 1.5, 150); }   // una ballena joven cruza el mapa de vez en cuando
+      for (let i = 0; i < (low ? 4 : 11); i++) { const x = 300 + srnd(i, 1111) * 2600 + 60 * Math.sin(t * 0.13 + i), y = 300 + srnd(i, 1112) * 2600 + 50 * Math.cos(t * 0.11 + i * 2), p = Math.sin(t * 1.6 + i * 1.9), k = 0.34 + 0.1 * srnd(i, 1113); if (!cdSee(x, y, 90)) continue; const f = cerca(x, y, 70); g.globalAlpha = 0.5 * f; g.drawImage(cdSoft('255,130,220'), x - 46, y - 46, 92, 92); g.globalAlpha = 0.92 * f; ftPiece(g, HOJA, ...mpCel(4), 256, 256, x, y, k * (1 + 0.09 * p), t * 0.08 + i); g.globalAlpha = 1; }
+      // burbujas que suben y rayos de luz que se mecen desde la superficie
+      ftDrift(g, low ? 16 : 44, 1121, 8, 34, (x, y, i) => { const r = 2.4 + (i % 5) * 1.3; g.globalAlpha = 0.6; g.strokeStyle = '#d8fff8'; g.lineWidth = 1.1; g.beginPath(); g.arc(x + 6 * Math.sin(t * 2 + i), y, r, 0, TAU); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 6 * Math.sin(t * 2 + i) - r * 0.35, y - r * 0.35, r * 0.28, 0, TAU); g.fill(); });
+      if (!low) { g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 9; i++) { const x = srnd(i, 1131) * 3200 + 40 * Math.sin(t * 0.2 + i), y = srnd(i, 1132) * 3200; if (!cdSee(x, y, 420)) continue; g.save(); g.translate(x, y); g.rotate(-0.65); g.globalAlpha = 0.1 + 0.07 * Math.sin(t * 0.6 + i * 1.7); g.drawImage(cdSoft('170,255,240'), -60 - 20 * Math.sin(t * 0.4 + i), -420, 120, 840); g.restore(); } g.restore(); }
       g.globalAlpha = 1;
     },
   };
