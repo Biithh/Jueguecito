@@ -575,6 +575,19 @@ function efCadena(g, x0, y0, x1, y1, w, t, tens = 1, al = 1) {   // cadena de es
 function efEspadin(g, x0, L, w, run) {   // espada de motosierra modelada, hacia +x desde x0: largo L y grueso w sin contar los dientes; `run` hace correr la cadena
   const im = artGet('fx-sierra'); if (!im) return false; const j = ((Math.floor(run / 4) % 4) + 4) % 4, k = L / 298, h = 64 * w / 30; g.drawImage(im, 0, j * 64, 320, 64, x0 - 8 * k, -h / 2, 320 * k, h); return true;
 }
+let efCorCv = null;
+function efCorazon(g, x, y, s, al, rot) {   // corazón de cristal violeta con volumen: s es medio lado
+  if (!efCorCv) { const S = 128, H = S / 2, c = efCorCv = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), F = k => { q.beginPath(); q.moveTo(0, 46 * k); q.bezierCurveTo(-62 * k, 6 * k, -46 * k, -52 * k, 0, -22 * k); q.bezierCurveTo(46 * k, -52 * k, 62 * k, 6 * k, 0, 46 * k); q.closePath(); };
+    q.translate(H, H); q.fillStyle = '#3b0f5e'; F(1.12); q.fill(); const G = q.createRadialGradient(-14, -20, 2, 0, 4, 54); G.addColorStop(0, '#ffe3ff'); G.addColorStop(0.3, '#ee8bff'); G.addColorStop(0.7, '#a63df0'); G.addColorStop(1, '#5b1a9c'); q.fillStyle = G; F(1); q.fill();
+    q.save(); F(1); q.clip(); q.fillStyle = 'rgba(255,190,255,.35)'; q.beginPath(); q.ellipse(10, 34, 40, 15, -0.6, 0, TAU); q.fill(); q.restore(); q.fillStyle = 'rgba(255,255,255,.9)'; q.beginPath(); q.ellipse(-19, -17, 9, 5, -0.7, 0, TAU); q.fill(); }
+  g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(rot); g.drawImage(efCorCv, -s, -s, s * 2, s * 2); g.restore();
+}
+function efEncanto(g, x, y, r, e) {   // enemigo hechizado: una cinta de bruma violeta le da vueltas y tres corazones flotan alrededor de su cabeza
+  const t = game.t, sd = ((e.id || 0) % 17) * 0.7 + r, fin = Math.min(1, e.charm * 2), low = OPT.fx === 'bajo'; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * fin; g.drawImage(cdSoft('186,90,255'), x - r * 1.8, y - r * 1.8, r * 3.6, r * 3.6); const N = low ? 8 : 18;
+  for (const h of [0, Math.PI]) for (let i = 0; i < N; i++) { const u = i / N, a = t * 2.6 + sd + h - u * 2.5, d = r * (1.28 + 0.1 * Math.sin(t * 3 + u * 5 + h)), s = r * 0.4 * (1 - u) + 1; g.globalAlpha = 0.55 * (1 - u) * fin; g.drawImage(cdSoft(i % 3 ? '205,120,255' : '255,190,255'), x + Math.cos(a) * d - s, y + Math.sin(a) * d - s, s * 2, s * 2); }
+  g.restore(); for (let i = 0; i < 3; i++) { const a = t * 1.5 + sd + i * TAU / 3, late = 1 + 0.16 * Math.max(0, Math.sin(t * 6 + i * 2)), s = Math.max(6.5, r * 0.42) * late; efCorazon(g, x + Math.cos(a) * r * 1.12, y + Math.sin(a) * r * 1.12 - 3, s, 0.95 * fin, Math.sin(t * 2 + i) * 0.25); }
+  return true;
+}
 let efPompaCv = null;
 function efPompa(g, x, y, r, al, sd) {   // pompa de jabón: película irisada, casi hueca en el centro, con el reflejo de una ventana y otro abajo
   if (!efPompaCv) { const S = 160, H = S / 2, R = H - 4, c = efPompaCv = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'); q.beginPath(); q.arc(H, H, R, 0, TAU); q.clip();
