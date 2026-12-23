@@ -128,7 +128,7 @@ gunter D C SO
 lich YO V BEY
 tron P I PK
 dio I V TO
-josuke K U TW
+josuke K U EW
 doraemon O P OD
 aang U N RUN
 frieren H U FS

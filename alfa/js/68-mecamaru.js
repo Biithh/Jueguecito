@@ -56,9 +56,9 @@ function drawMecamaruAir(cx, cy) {
     if (o.k === 'mmexh') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MM_BLUE), x - o.s * 2, y - o.s * 2, o.s * 4, o.s * 4); g.restore(); }
     else if (o.k === 'mmdrop') {   // el robot baja con los propulsores y su sombra crece
       const h = (1 - f * f) * 380, sc = 0.6 + 0.4 * f; g.globalAlpha = 0.15 + 0.35 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, 26 * sc, 14 * sc, 0, 0, TAU); g.fill();
-      g.globalAlpha = 0.6 + 0.3 * Math.sin(o.t * 30); g.strokeStyle = `rgb(${MM_RED})`; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.arc(x, y, 110 * (1 - f * 0.3), o.t * 2, o.t * 2 + TAU); g.stroke(); g.setLineDash([]);   // zona de aterrizaje
+      g.save(); g.globalCompositeOperation = 'source-over'; efPonAviso(g, x, y, 110 * (1 - f * 0.3), f, MM_BLUE, o.t * 2); g.restore();   // zona de aterrizaje
       const ry = y - h; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; for (const s of [-1, 1]) { const fx = x + s * 9, fy = ry + 16, L = 26 + Math.sin(o.t * 50 + s) * 6; const gr = g.createLinearGradient(fx, fy, fx, fy + L); gr.addColorStop(0, `rgba(${MM_CORE},1)`); gr.addColorStop(1, `rgba(${MM_BLUE},0)`); g.fillStyle = gr; g.fillRect(fx - 4, fy, 8, L); } g.restore();   // llamas hacia abajo
-      g.globalAlpha = 1; g.save(); g.translate(x, ry); hrect(-12, -14, 24, 28, '#64748b', '#1e293b', 2, 4); hcirc(0, -4, 8, '#94a3b8', '#1e293b', 1.5); hrect(-5, -6, 10, 3, `rgb(${MM_RED})`); for (const s of [-1, 1]) hrect(s * 14 - 3, -8, 6, 18, '#475569', '#1e293b', 1, 2); g.restore();
+      g.globalAlpha = 1; if (!efEnser(g, 'robot', x, ry, 62 * (1.5 - 0.5 * f), -1.57 + (1 - f) * 2.4)) { g.save(); g.translate(x, ry); hrect(-12, -14, 24, 28, '#64748b', '#1e293b', 2, 4); hcirc(0, -4, 8, '#94a3b8', '#1e293b', 1.5); hrect(-5, -6, 10, 3, `rgb(${MM_RED})`); for (const s of [-1, 1]) hrect(s * 14 - 3, -8, 6, 18, '#475569', '#1e293b', 1, 2); g.restore(); }
       if (f > 0.96 && !o.done) { o.done = 1; mmLand(o.x, o.y); }
     }
   }

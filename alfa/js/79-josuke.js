@@ -75,8 +75,7 @@ function drawJosukeGround(cx, cy) {
   for (const o of RFX) {   // ondas por el suelo y rocas (debajo de los personajes, encima de los mobs no: las rocas van en el aire)
     if (o.t < 0 || o.k !== 'jswave') continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = `rgb(${JS_L})`; g.lineWidth = 3; efCirc(g, x, y, R);
-    g.globalAlpha = (1 - f) * 0.5; g.strokeStyle = `rgb(${JS_P})`; g.lineWidth = 14 * (1 - f) + 2; g.stroke();
+    g.save(); g.globalCompositeOperation = 'lighter'; if (!efOnda(g, x, y, R, Math.min(0.94, f), '#ff8fce', (1 - f) * 0.95, OPT.fx === 'bajo')) { g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = `rgb(${JS_L})`; g.lineWidth = 3; efCirc(g, x, y, R); }
     g.fillStyle = `rgb(${JS_W})`; for (let i = 0; i < 16; i++) { const t = i * TAU / 16 + f; g.globalAlpha = (1 - f); jsDiamond(g, x + Math.cos(t) * R, y + Math.sin(t) * R, 3.5, t); }
     g.restore();
   }
