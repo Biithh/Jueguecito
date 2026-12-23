@@ -3,7 +3,7 @@
 // cambiaban números (Escopetera, Mono, Tracer, Doom Slayer, Maki y Nezuko). Mismos daños y esperas; cambia el dibujo. Los kits llaman a Nuevas.F.<nombre>().
 (() => {
   const { V, J, S, F, zona, estado, vivos, da, cerca, luego, veces, tiembla, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, onoma, lugar, pocos, sat, sua, sal, sd, T } = Object.assign({ F: Nuevas.F }, Nuevas);
-  const { luna, frente, mancha, charco, clava, hoja, pinta, add, pulso, plena, cubre, quieto, punto, aura, estalla, una } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
+  const { luna, frente, mancha, charco, clava, hoja, pinta, add, pulso, plena, cubre, quieto, punto, aura, una } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
   const entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b)), dueño = z => z.o || players[z.oi] || P, D2 = PI / 180;
   const curaEn = (z, dt, n) => { z.ht = (z.ht || 0) - dt; if (z.ht <= 0) { z.ht = 1; for (const Q of players) if (!Q.dead && hypot(Q.x - z.x, Q.y - z.y) < z.r) asP(Q, () => KT.heal(n)); } };
   const senda = new WeakMap(), rastro = (z, paso, n) => { let H = senda.get(z); if (!H) senda.set(z, H = [z.x, z.y]); const k = H.length; if (hypot(z.x - H[k - 2], z.y - H[k - 1]) > paso) { H.push(z.x, z.y); if (H.length > n * 2) H.splice(0, 2); } return H; };

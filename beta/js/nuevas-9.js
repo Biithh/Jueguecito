@@ -3,7 +3,7 @@
 // tenían en su kit; cambia el dibujo y el orden de las cosas. Las llaman los kits con Nuevas.F.<nombre>(). Se carga después de variantes.js.
 (() => {
   const { V, J, F, zona, estado, vivos, da, cerca, luego, veces, tiembla, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, lugar, pocos, sat, sua, sal, sd, T } = Object.assign({ F: Nuevas.F }, Nuevas);
-  const { luna, frente, mancha, charco, clava, hoja, pinta, add, pulso, plena, cubre, quieto, punto, aura, estalla } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
+  const { luna, frente, mancha, charco, clava, hoja, pinta, add, pulso, plena, cubre, quieto, punto, aura } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
   const entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b)), suena = (k, fn) => { SFX_EXTRA[k] = fn; }, grande = e => e.type === 'jefe', sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); };
   const estallido = (x, y, r, mat, c) => rings.push({ x, y, r: 0, max: r, t: 0, life: .32, color: c, boom: Estallidos.num(Estallidos.LISTA.indexOf(mat)) });   // solo el dibujo
 
@@ -38,7 +38,7 @@
     mueve: quieto, p() { sinDaño(.2); }, bajo() { sombra(3, 8, 12, 8, .35); },
     cuerpo(Q, t) { const g = ctx, u = sua((t - .42) / .6); if (t < .5) { const r = 4 + 12 * sua(t / .42); luz(0, 0, 40, '150,255,80', .8); charco(r + 2.4, 3, t * 5, CE[0]); charco(r, 3, t * 5, CE[1]); charco(r * .6, 5, t * 6, CE[2]); g.fillStyle = CE[0]; g.beginPath(); g.arc(r * .1, 0, r * .24, 0, T); g.fill(); } if (u > 0) { for (let i = 0; i < 7; i++) { const a = T * i / 7 + 1, d = 46 * (1 - u); lugar(cos(a) * d, sin(a) * d, 0, 1, () => { if (u < .9) charco(7 * (1 - u) + 1, i, t * 6, CE[1], CE[0], 1.6); }); } Nuevas.ficha('cell', '', 0, 0, Q.angle, 1.2 * (.25 + .75 * u + .12 * sin(PI * sat((t - .9) / .22)))); luz(0, 0, 50, '150,255,80', .7 * (1 - u)); } }
   };
-  V.cefin = { s(z, t, f) { grietas(z.r * .8, z.seed, 1 - f, CE[2], 1 - f); }, a(z, t, f) { estalla(z.r, f, z.seed, t, ['#8a6a08', '#ffd21a', '#fff27a', '#ffffff', '255,225,70', N]); vuelan(pocos() ? 8 : 18, z.seed, t, 1, z.r * 1.1, (i, x, y, u, a) => lugar(x, y, a, 1, () => charco(8 * (1 - u) + 1, i, t * 4, CE[1], CE[0], 1.6))); } };
+  V.cefin = { s(z, t, f) { grietas(z.r * .8, z.seed, 1 - f, CE[2], 1 - f); }, a(z, t, f) { Remates.F.celula(z.r, f, z.seed, t); vuelan(pocos() ? 8 : 18, z.seed, t, 1, z.r * 1.1, (i, x, y, u, a) => lugar(x, y, a, 1, () => charco(8 * (1 - u) + 1, i, t * 4, CE[1], CE[0], 1.6))); } };
   F.autodestruccion = () => { P.nuAlt = 2.8; estado('cehincha', 1.6); sfx('charge'); };
 
   // ================================================================ Itachi: Tsukuyomi (el mundo en negativo rojo)

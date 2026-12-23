@@ -4,7 +4,7 @@
 // Fichas: fichas-tanda7.js (del usuario, sin cambios). Piezas comunes: tandas.js. Motor: variantes.js.
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, veces, tiembla, arrastra, anda, devuelve, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
-  const { def, punto, ritmo, alcance, golpea, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura, estalla } = Variantes;
+  const { def, punto, ritmo, alcance, golpea, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura } = Variantes;
   const { N, rgb, grande, suena, sinDaño, entra, bala, factor, tajo, pega, puño, embiste, choca, atrae, blanco, dice, px, mias, recto, rueda, disco, elip, caja, zanja, fogata } = TA, { llamas, objetivo } = VA2;
   const { heal, aimAt, form, inF, leap, hop } = KT, { sin, cos, PI, min, max, hypot, atan2, floor, abs, round, sqrt } = Math;
   const angDif = (a, b) => atan2(sin(a - b), cos(a - b)), mez = (a, b, u) => a + (b - a) * u, vida = n => () => { P.maxHp += n; P.hp += n; }, masD = () => { P.wDmg *= 1.15; }, masR = () => { P.rateMult *= 1.15; }, masA = () => { P.armor += 2; };
@@ -23,7 +23,7 @@
     fin() { const R = P.evoSecC ? 200 : 150; for (const e of vivos(P.x, P.y, R)) { da(e, 160, { stun: .7, kb: 50, burn: 12 }, P.x, P.y); vuelaE(e, .5); } zona('czcae', P.x, P.y, R, .7, { v: P.ktF === 'megax' ? 1 : 0 }); tiembla(13); sfx('slam'); sfx('boom'); }
   };
   V.czbrasa = { p(z, dt) { z.tick -= dt; if (z.tick <= 0) { z.tick += .3; for (const e of vivos(z.x, z.y, z.r)) da(e, 13, { burn: 6, kb: 0 }); } }, s(z, t) { const k = entra(z, t, .15, .6), C = z.v ? CB : CZ; ctx.globalAlpha = k; fogata(z.r * .9, z.seed, t, k, [C[0], C[0], C[1], C[2]], z.v ? '42,160,255' : '255,138,28'); } };
-  V.czcae = { s(z, t, f) { grietas(z.r, z.seed, sal(f * 5), '#1c0a04', 1 - f); }, a(z, t, f) { const C = z.v ? CB : CZ; estalla(z.r, f, z.seed, t, [C[0], C[1], C[2], C[3], z.v ? '42,160,255' : '255,138,28', N]); } };
+  V.czcae = { s(z, t, f) { grietas(z.r, z.seed, sal(f * 5), '#1c0a04', 1 - f); }, a(z, t, f) { const C = z.v ? CB : CZ; Remates.F.dragon(z.r, f, z.seed, t, C, z.v ? '42,160,255' : '255,138,28'); } };
   // Llamarada con la forma del 大
   const dai = (C, s, t) => { for (const [m, c] of [[1, C[0]], [.76, C[1]], [.46, C[2]], [.2, C[3]]]) { for (const [a, l] of [[-PI / 2, 40], [.12, 38], [PI - .12, 38], [1.05, 46], [PI - 1.05, 46]]) cinta([0, 0, cos(a) * l * .5, sin(a) * l * .5, cos(a) * l * (1 + .1 * sin(t * 30 + a)), sin(a) * l], u => 26 * m * (1 - .75 * u), c); disco(0, 0, 13 * m, c); } };
   bala('czdai', (b, r, t) => { luz(0, 0, 90, '255,138,28', .8); add(() => cinta([-90, 0, -40, 0, 0, 0], u => 46 * u, 'rgba(255,138,28,.45)')); ctx.scale(.62, .62); ctx.rotate(PI / 2); dai(CZ, 1, t); });

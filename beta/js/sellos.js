@@ -175,7 +175,7 @@ const Sellos = (() => {
   // f: 0-1 de la explosión · R radio · C paleta de la explosión · S semilla
   function dibuja(who, f, R, S, C, pocos) {
     const id = IDS[who - 1], d = DE[id]; if (!d) return; const g = ctx, A = d.A || C.mid, B = d.B || C.light;
-    const e = sat(f / .55), ro = R * (.35 + .72 * sale(e)); if (e < 1) { g.lineJoin = g.lineCap = 'round'; const w = max(1.4, R * .032) * (1 - e * .7); g.globalAlpha = .55 * (1 - e); g.strokeStyle = INK; g.lineWidth = w * 2.3; onda(who * 7 % 12, ro, w, e, S); g.globalAlpha = .95 * (1 - e) ** .7; g.strokeStyle = A; g.lineWidth = w; onda(who * 7 % 12, ro, w, e, S); }
+    const e = sat(f / .55), ro = R * (.35 + .72 * sale(e)); if (e < 1) { g.lineJoin = g.lineCap = 'round'; const w = max(1.4, R * .032) * (1 - e * .7), en = sat(f * 14); g.globalAlpha = .4 * (1 - e) * en; g.strokeStyle = INK; g.lineWidth = w * 2.3; onda(who * 7 % 12, ro, w, e, S); g.globalAlpha = .95 * (1 - e) ** .7 * en; g.strokeStyle = A; g.lineWidth = w; onda(who * 7 % 12, ro, w, e, S); }
     const n = pocos ? 5 : 8 + who % 3, t = max(10, min(23, R * .17)), img = pieza(d.p, A, B), al = 1 - sat((f - .74) / .26); if (al <= 0) return;
     for (let i = 0; i < n; i++) {
       const s = sd(S + i * 7.3), s2 = sd(S + i * 3.1 + 9), b = i * T / n + (d.f === 'c' || d.f === 'r' ? S % 7 : (s - .5) * .9 + S); let a = b, r, z = 0, gi, k = 1;

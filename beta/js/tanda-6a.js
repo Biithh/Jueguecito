@@ -4,7 +4,7 @@
 // Fichas: fichas-tanda6.js (del usuario, sin cambios). Piezas comunes: tandas.js. Motor: variantes.js.
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, veces, tiembla, arrastra, devuelve, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
-  const { def, punto, ritmo, alcance, golpea, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura, estalla } = Variantes;
+  const { def, punto, ritmo, alcance, golpea, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura } = Variantes;
   const { N, rgb, grande, suena, sinDaño, entra, bala, factor, tajo, pega, puño, embiste, choca, atrae, blanco, dice, px, mias, recto, rueda, disco, elip, caja, zanja } = TA, { llamas } = VA2;
   const { heal, aimAt, form, inF, leap, hop } = KT, { sin, cos, PI, min, max, hypot, atan2, floor, abs, round } = Math;
   const angDif = (a, b) => atan2(sin(a - b), cos(a - b)), mez = (a, b, u) => a + (b - a) * u, vida = n => () => { P.maxHp += n; P.hp += n; }, masD = () => { P.wDmg *= 1.15; }, masR = () => { P.rateMult *= 1.15; }, masA = () => { P.armor += 2; };
@@ -53,16 +53,16 @@
   };
   // siesta: burbuja y zetas. Si le pegan, se levanta de muy mal humor
   J.besiesta = { mueve: quieto, p(dt) { P.hp = min(P.maxHp, P.hp + 14 * dt); }, sobre(Q, t) { const g = ctx, k = min(1, t * 5), b = 1 + .1 * sin(t * 3.4); g.globalAlpha = .85 * k; disco(17, 2, 9 * b * k, 'rgba(190,235,255,.55)', '#e8f8ff', 1.8); elip(14, -2, 2.6, 1.8, '#fff'); for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; g.globalAlpha = k * sin(PI * u); letras('Z', 20 + 18 * u + 7 * sin(t * 3 + i), -24 - 50 * u, 12 + 13 * u, '#fff', '#3a1a6a', .2 * sin(t * 2 + i)); } } };
-  V.bemal = { s(z, t, f) { grietas(z.r * .9, z.seed, 1 - f * .5, '#160a22', 1 - f); }, a(z, t, f) { estalla(z.r, f, z.seed, t, [BE[0], BE[1], BE[2], '#fff', '180,92,255', N]); } };
+  V.bemal = { s(z, t, f) { grietas(z.r * .9, z.seed, 1 - f * .5, '#160a22', 1 - f); }, a(z, t, f) { Remates.F.hakai(z.r, f, z.seed, t); } };
   // la esfera: un sol que baja muy despacio
-  const sol = (R, t) => { const g = ctx, n = pocos() ? 9 : 16; for (let i = 0; i < n; i++) { const a = T * i / n + t * .3, h = R * (.16 + .1 * sin(t * 4 + i * 2.3)); rueda([[cos(a - .17) * R * .95, sin(a - .17) * R * .95], [cos(a + .12 * sin(t * 2 + i)) * (R + h), sin(a + .12 * sin(t * 2 + i)) * (R + h)], [cos(a + .17) * R * .95, sin(a + .17) * R * .95]], SO[1], N, 2.4); } disco(0, 0, R, SO[0], N, 4); disco(0, 0, R * .955, '#e0480f'); charco(R * .86, 7, t * 2, SO[1]); for (let i = 0; i < 7; i++) { const a = i * .9 - t * .5, d = R * (.62 + .12 * sin(i * 2)); cinta(curva(cos(a) * d, sin(a) * d, cos(a + .45) * d * 1.16, sin(a + .45) * d * 1.16, cos(a + .9) * d * .92, sin(a + .9) * d * .92, 8), u => R * .09 * sin(PI * u) + 1, SO[2]); } charco(R * .6, 4, t * 3, SO[2]); charco(R * .36, 9, t * 4, SO[3]); g.globalAlpha *= .4; elip(-R * .38, -R * .45, R * .3, R * .17, '#fff6d0', null, 0, -.7); };
+  const sol = (R, t) => Remates.sol(R, t, ['#6a1002', '#e8480c', '#ffa62e', '#fff2b0'], { gr: 3.4, man: .5, n: 8, tw: .7, luz: '255,120,40' });
   V.beesfera = {
     p(z, dt) { const u = z.t / z.life; z.tick -= dt; for (const e of vivos(z.x, z.y, 300)) { e.slow = max(e.slow || 0, .55); if (!grande(e)) arrastra(e, z.x, z.y, dt * .5); } if (z.tick <= 0) { z.tick += .25; for (const e of vivos(z.x, z.y, z.r * (.5 + .5 * u))) da(e, 24, { burn: 6, kb: 0 }); tiembla(1 + 5 * u); } },
     fin(z) { for (const e of vivos(z.x, z.y, z.r * 1.25)) da(e, P.evoUlt ? 470 : 330, { stun: 1.2, kb: 90, burn: 20 }, z.x, z.y); boom(z.x, z.y, z.r * 1.3, 0, 'fuego', SO[1]); zona('befin', z.x, z.y, z.r * 1.3, 1.3); tiembla(22); sfx('nuke'); sfx('boom'); },
     s(z, t) { const u = t / z.life; ctx.globalAlpha = .6 * min(1, t * 3); elip(0, 0, z.r * (.35 + .65 * u), z.r * (.3 + .6 * u), 'rgba(14,4,2,.8)'); ctx.globalAlpha = 1; luz(0, 0, z.r * 2.1, '255,120,40', .3 + .6 * u); frente(z.r, 5, 60, 4, .1, SO[2], N, 1); },
     a(z, t) { const g = ctx, u = t / z.life, k = sal(t / .5), h = 430 * (1 - u) ** 1.2, R = z.r * k * (.82 + .1 * u); plena(z, () => cubre(g, '#2a0a02', .3 * k)); lugar(0, -h, 0, 1, () => { luz(0, 0, R * 2.3, '255,130,40', .9); sol(R, t); }); }
   };
-  V.befin = { s(z, t, f) { grietas(z.r, z.seed, 1 - f * .3, '#1c0a06', 1 - f); }, a(z, t, f) { estalla(z.r, f, z.seed, t, [SO[0], SO[1], SO[2], SO[3], '255,140,50', N]); } };
+  V.befin = { s(z, t, f) { grietas(z.r, z.seed, 1 - f * .3, '#1c0a06', 1 - f); }, a(z, t, f) { Remates.F.destruccion(z.r, f, z.seed, t); } };
   suena('betoque', a => { tone(a, 'sine', 1500, 1400, .05, .06); tone(a, 'sine', 210, 60, .18, .18, .02); noiseBurst(a, .12, .1, 'lowpass', 900, .02); }); suena('behakai', a => { tone(a, 'sine', 300, 900, .75, .06); tone(a, 'triangle', 452, 1350, .75, .035); noiseBurst(a, .7, .05, 'highpass', 4200); }); suena('behakai2', a => { tone(a, 'sine', 90, 34, .4, .2); [1900, 2400, 3100].forEach((f, i) => tone(a, 'sine', f, f * .7, .25, .025, i * .04)); }); suena('beronca', a => { tone(a, 'sawtooth', 92, 70, .5, .05, 0, 500, .1); noiseBurst(a, .5, .05, 'lowpass', 600, .5, .1); });
   def({
     id: 'beerus', name: 'Beerus', role: 'dano', rare: 'legendario', color: '#b45cff', body: '#6d3a9c', hp: 150, speed: 244, melee: true, reach: 132, dmg: 22, rate: 2.4, weapon: 'Un dedo', sound: 'betoque',

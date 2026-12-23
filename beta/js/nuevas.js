@@ -81,10 +81,19 @@ const Nuevas = (() => {
     g.globalAlpha = q;
   }
   const rotos = new Map();
-  function grietas(r, s, al, c, al2) {   // roturas del suelo que salen de (0,0); se guardan
-    const k = s % 23 + '|' + Math.round(r / 12); let p = rotos.get(k);
-    if (!p) { p = new Path2D(); const n = 7; for (let i = 0; i < n; i++) { let a = T * (i + sd(s + i) * .6) / n, x = cos(a) * r * .08, y = sin(a) * r * .08; const L = r * (.6 + .4 * sd(s + i * 9)); p.moveTo(x, y); for (let q = 1; q <= 5; q++) { a += (sd(s + i * 13 + q) - .5) * .9; x += cos(a) * L / 5; y += sin(a) * L / 5; p.lineTo(x, y); if (q === 3) { const b = a + (sd(s + i + 40) > .5 ? .8 : -.8); p.lineTo(x + cos(b) * L * .22, y + sin(b) * L * .22); p.moveTo(x, y); } } } if (rotos.size > 160) rotos.clear(); rotos.set(k, p); }
-    const g = ctx, q = g.globalAlpha; g.lineCap = g.lineJoin = 'round'; g.globalAlpha = q * al; g.strokeStyle = '#0b0a10'; g.lineWidth = max(2.4, r * .035); g.stroke(p); if (c) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = q * (al2 === undefined ? al : al2); g.strokeStyle = c; g.lineWidth = max(1.1, r * .015); g.stroke(p); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = q;
+  // roturas del suelo que salen de (0,0): cuñas que se afilan, con el canto de abajo iluminado, astillas y suelo hundido en el centro. Se guardan
+  function grietas(r, s, al, c, al2) {
+    if (al <= .01) return; const k = s % 23 + '|' + Math.round(r / 12); let p = rotos.get(k);
+    if (!p) {
+      const A = new Path2D(), B = new Path2D(), D = new Path2D(), n = 8 + floor(sd(s) * 3), tajo = (x, y, a, L, w, m, q) => {   // una cuña torcida; m: semilla
+        const I = [], O = [], M = 6; for (let i = 0; i <= M; i++) { const u = i / M, h = w * (1 - u) ** .8 * (.65 + .7 * sd(m + i * 3)); I.push([x - sin(a) * h, y + cos(a) * h]); O.push([x + sin(a) * h * .8, y - cos(a) * h * .8]); if (i === M) break; a += (sd(m + i * 7) - .5) * .85; if (q && (i === 2 || i === 4)) tajo(x, y, a + (sd(m + i) > .5 ? .85 : -.85), L * (.22 + .2 * sd(m + i * 5)), h * .62, m + 31 + i, 0); x += cos(a) * L / M; y += sin(a) * L / M; }
+        for (const [P2, e] of [[A, 1], [B, .42]]) { I.concat(O.slice().reverse()).forEach(([X, Y], i) => { const o = I.concat(O.slice().reverse())[I.length * 2 - 1 - i], u = [(X + o[0]) / 2 + (X - o[0]) / 2 * e, (Y + o[1]) / 2 + (Y - o[1]) / 2 * e]; i ? P2.lineTo(u[0], u[1]) : P2.moveTo(u[0], u[1]); }); P2.closePath(); }
+      };
+      for (let i = 0; i < n; i++) { const a = T * (i + sd(s + i) * .7) / n, b = a + T / n * .5, d = r * (.16 + .12 * sd(s + i * 5)), h = r * (.05 + .05 * sd(s + i * 8)); tajo(cos(a) * r * .03, sin(a) * r * .03, a, r * (.45 + .55 * sd(s + i * 9)), max(1.5, r * .019), s + i * 13, 1); D.moveTo(cos(b) * d + h, sin(b) * d); D.lineTo(cos(b) * d - h * .3, sin(b) * d + h * .9); D.lineTo(cos(b) * d - h, sin(b) * d - h * .5); D.lineTo(cos(b) * d + h * .2, sin(b) * d - h); D.closePath(); }
+      if (rotos.size > 160) rotos.clear(); rotos.set(k, p = [A, B, D]);
+    }
+    const g = ctx, q = g.globalAlpha; g.globalAlpha = q * al * .5; g.drawImage(rkGlowSpr('0,0,0'), -r * .55, -r * .55, r * 1.1, r * 1.1); g.globalAlpha = q * al; g.save(); g.translate(1, 1.6); g.fillStyle = 'rgba(255,244,226,.3)'; g.fill(p[0]); g.fill(p[2]); g.restore(); g.fillStyle = 'rgba(38,30,38,.42)'; g.fill(p[2]); g.fillStyle = '#1b151d'; g.fill(p[0]);
+    if (c) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = q * (al2 === undefined ? al : al2); g.fillStyle = c; g.fill(p[1]); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = q;
   }
   function onda(r, f, c, w) { if (f >= 1) return; const g = ctx, q = g.globalAlpha, m = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.strokeStyle = c; g.globalAlpha = q * (1 - f) * .9; g.lineWidth = (w || 10) * (1 - f) + .6; g.beginPath(); g.arc(0, 0, r * sal(f), 0, T); g.stroke(); g.globalCompositeOperation = m; g.globalAlpha = q; }
   function letras(s, x, y, tam, c, o, rot, fuente) { const g = ctx; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.font = `900 ${tam}px ${fuente || 'Impact, "Arial Black", sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = o || '#120a14'; g.lineWidth = tam * .24; g.strokeText(s, 0, 0); g.fillStyle = c; g.fillText(s, 0, 0); g.restore(); }

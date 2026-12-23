@@ -3,7 +3,7 @@
 // Mismos daños, radios y esperas que tenían; cambia lo que se ve. Los kits llaman a Nuevas.F.<nombre>().
 (() => {
   const { V, J, S, F, zona, vivos, da, cerca, luego, veces, tiembla, luz, sombra, cinta, trazo, curva, chispazo, vuelan, polvo, grietas, estrella, letras, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
-  const { luna, frente, mancha, charco, clava, hoja, pinta, add, plena, cubre, estalla } = Variantes, { N, entra, atrae, rueda, disco, elip, caja, fogata, suena, blanco, grande, dice } = TA, { llamas } = VA2;
+  const { luna, frente, mancha, charco, clava, hoja, pinta, add, plena, cubre } = Variantes, { N, entra, atrae, rueda, disco, elip, caja, fogata, suena, blanco, grande, dice } = TA, { llamas } = VA2;
   const { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, mez = (a, b, u) => a + (b - a) * u;
 
   // ================================================================ Siri: la onda de colores que habla

@@ -4,7 +4,7 @@
 // Fichas: fichas-tanda4.js (del usuario, sin cambios). Piezas comunes: tandas.js. Motor: variantes.js.
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, veces, tiembla, arrastra, devuelve, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
-  const { def, punto, ritmo, alcance, golpea, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura, estalla } = Variantes;
+  const { def, punto, ritmo, alcance, golpea, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura } = Variantes;
   const { N, rgb, grande, suena, sinDaño, entra, bala, factor, tajo, pega, puño, embiste, choca, atrae, blanco, dice, px, mias, recto, rueda, disco, elip, caja } = TA, { llamas, arco } = VA2;
   const { heal, aimAt, form, inF, leap, hop, grab } = KT, { sin, cos, PI, min, max, hypot, atan2, floor, abs, round } = Math;
   const angDif = (a, b) => atan2(sin(a - b), cos(a - b)), mez = (a, b, u) => a + (b - a) * u;

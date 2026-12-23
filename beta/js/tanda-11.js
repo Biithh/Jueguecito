@@ -3,7 +3,7 @@
 // Mabel (su ficha está en fichas-tanda8.js, junto a la de Dipper). Van los últimos para no mover a nadie de sitio.
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, veces, tiembla, arrastra, anda, devuelve, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
-  const { def, punto, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura, estalla } = Variantes;
+  const { def, punto, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, plena, cubre, camina, quieto, aura } = Variantes;
   const { N, rgb, grande, suena, sinDaño, entra, bala, factor, tajo, pega, puño, embiste, choca, atrae, blanco, dice, px, mias, recto, rueda, disco, elip, caja, zanja, ficha, fogata, monta, caza, muerde, dispara, cura, comeBalas, asusta, veloz, ojo, coche, dif } = TA, { llamas, objetivo } = VA2;
   const { heal, aimAt, form, inF, leap, hop } = KT, { sin, cos, PI, min, max, hypot, atan2, floor, abs, round, sqrt, random } = Math;
   const mez = (a, b, u) => a + (b - a) * u, vida = n => () => { P.maxHp += n; P.hp += n; }, masD = () => { P.wDmg *= 1.15; }, masR = () => { P.rateMult *= 1.15; }, masA = () => { P.armor += 2; };
