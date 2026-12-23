@@ -23,8 +23,8 @@
     desc: 'Pasiva «Tiro a la cabeza»: el primer tiro a un enemigo con la vida entera hace el doble. Matar de un tiro recarga el siguiente al instante.',
     atk: { t: 'shot', o: { f: 'bullet', c: '#e9d5ff', sp: 2400, r: 4, pierce: 1, life: 0.5, z: (b, e) => { if (e.hp >= e.maxHp * 0.99) { hurt(e, P.c.dmg); pop(e.x, e.y, '¡Cabeza!', '#c084fc'); } if (e.dead) P.fireCd = 0; } }, snd: 'rifle' },
     ab: ['Mina venenosa', 9, 'Lanzas una mina que suelta gas venenoso al acercarse alguien (20/s durante 5 s).', () => { const p = aimAt(220); zone('mark', p.x, p.y, 40, 8, { col: '#a855f7', nvContact: 1, boomAt: 8, boomR: 40, boomD: 10, onBoom: z => zone('field', z.x, z.y, 140, 5, { dps: P.evoAb ? 40 : 20, col: '#7e22ce' }) }); sfx('throw'); }],
-    sec: ['Gancho', 7, 'Te enganchas y sales disparada hacia donde apuntas.', () => { blink(360, '#c084fc'); guard(0.4); }],
-    ult: ['Visión infrarroja', 'Ves a todos los enemigos a través de las paredes 10 s: reciben un 25 % más y tus disparos son más rápidos.', () => { say('Nadie escapa a mi vista.', '#e9d5ff', 20); for (const e of foes(P.x, P.y, 1200)) e.nvWeak = game.t + 10; buff(10, true, false, true); zone('field', P.x, P.y, 900, 10, { follow: true, col: '#7e22ce' }); }],
+    sec: ['Gancho', 7, 'Te enganchas y sales disparada hacia donde apuntas.', () => { const x = P.x, y = P.y; blink(360, '#c084fc'); guard(0.4); Nuevas.F.ganchoViuda(x, y); }],
+    ult: ['Visión infrarroja', 'Ves a todos los enemigos a través de las paredes 10 s: reciben un 25 % más y tus disparos son más rápidos.', () => { say('Nadie escapa a mi vista.', '#e9d5ff', 20); for (const e of foes(P.x, P.y, 1200)) e.nvWeak = game.t + 10; buff(10, true, false, true); Nuevas.F.infrarrojo(); }],
     abEvo: ['Veneno potente', 'La mina hace el doble.'],
     ultEvo: ['Viuda negra', 'Los enemigos que entran en la visión durante ella también quedan marcados.', () => rep(5, 2, () => { for (const e of foes(P.x, P.y, 1200)) e.nvWeak = game.t + 3; })],
     perks: [['wd1', 'Amélie', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['wd2', 'Mira', '+15 % de crítico.', 2, () => { P.critChance += 0.15; }],
@@ -440,8 +440,8 @@
     ab: ['Programa del Pod: Láser', 8, 'El Pod dispara un láser enorme en línea (40/s 2 s, sigue a donde apuntas).', () => { zone('beam', P.x, P.y, 16, 2, { follow: true, follow2: true, a: P.angle, len: 520, beamDps: 70, col: '#f8fafc' }); sfx('beam'); }],
     sec: ['Esquiva perfecta', 6, 'Esquivas hacia donde apuntas sin que te toquen y contraatacas (100 alrededor) a cámara lenta.', () => { blink(220, '#f8fafc'); guard(0.6); for (const e of foes(P.x, P.y, 250)) stun(e, 0.8); after(0.1, () => cone(120, TAU, 100, { kb: 30 })); }],
     ult: ['Gloria a la humanidad', 'El Pod usa el programa Gravedad: un agujero que atrae a todos (40/s 3 s) y tú lanzas 8 espadas que caen sobre él (30 cada una).', () => {
-      say('Gloria a la humanidad.', '#f8fafc', 20); const p = aimAt(260); zone('vortex', p.x, p.y, 200, 3, { pull: 280, dps: 40, col: '#111827' });
-      rep(8, 0.3, () => blast(p.x + rand(-60, 60), p.y + rand(-60, 60), 80, 30, null, '#f8fafc', true)); }],
+      say('Gloria a la humanidad.', '#f8fafc', 20); const p = aimAt(260); Nuevas.F.gravedad(p.x, p.y);
+      rep(8, 0.3, () => Nuevas.F.espadaCae(p.x + rand(-60, 60), p.y + rand(-60, 60))); }],
     abEvo: ['Pod 153', 'Un segundo Pod dispara contigo durante el láser.', () => zone('pet', P.x, P.y, 10, 6, { art: 'pod', orbit: 2, od: 50, shoot: 0.3, sd: 12, sf: 'bullet', col: '#f8fafc' })],
     ultEvo: ['9S', '9S hackea a los atrapados: 3 s sin moverse.', () => { const p = aimAt(260); after(3, () => { for (const e of foes(p.x, p.y, 200)) stun(e, 3); }); }],
     perks: [['yb1', 'YoRHa', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['yb2', 'Pod rápido', 'El Pod dispara el doble de rápido.', 1, () => { P.ybPod = 0.3; }],
@@ -508,8 +508,8 @@
     ab: ['Alma azul', 8, 'Tu alma vuelve azules a los enemigos de delante: pesan mucho (−70 % de velocidad 4 s) y los huesos azules les hacen el triple.', () => { for (const e of foes(P.x + Math.cos(P.angle) * 150, P.y + Math.sin(P.angle) * 150, 180)) { hurt(e, 40, { slow: 0.7 }); } pop(P.x, P.y, '¡AZUL!', '#3b82f6', 20); sfx('magic'); }],
     sec: ['Espaguetis', 12, 'Los espaguetis de Papyrus: te curas 40 y curas 25 a los aliados (están un poco crudos).', () => { heal(40); cure(25, 240); pop(P.x, P.y, '🍝', '#f97316', 20); }],
     ult: ['Ataque especial', '«¡CONTEMPLA MI ATAQUE ESPECIAL!» Una valla gigante de huesos avanza (120), un hueso enorme cae del cielo (250) y aparece el perro molón.', () => {
-      say('¡NYEH HEH HEH!', '#f97316', 24); const a = P.angle; zone('wall', P.x + Math.cos(a) * 80, P.y + Math.sin(a) * 80, 30, 3, { a: a - Math.PI / 2, len: 300, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, dps: 120, col: '#f8fafc' });
-      after(1, () => { const e = strong(P.x, P.y, 1, 600)[0]; if (e) blast(e.x, e.y, 120, 250, { stun: 1 }, '#f8fafc'); }); pet('dogw', 1, 6, { bite: 30 }); }],
+      say('¡NYEH HEH HEH!', '#f97316', 24); Nuevas.F.vallaHuesos(); after(0.55, () => { const e = strong(P.x, P.y, 1, 600)[0]; if (e) { P._ppE = e; Nuevas.F.huesoGigante(e.x, e.y); stun(e, 0.5); } });
+      after(1, () => { const e = P._ppE && !P._ppE.dead ? P._ppE : strong(P.x, P.y, 1, 600)[0]; P._ppE = null; if (e) { blast(e.x, e.y, 120, 250, { stun: 1 }, '#f8fafc', true); game.shake = 14; sfx('slam'); } }); pet('dogw', 1, 6, { bite: 30 }); }],
     abEvo: ['Gran Papyrus', 'Los huesos azules salen de tres en tres.', () => fan(3, 0.4, { f: 'bone', d: 20, c: '#3b82f6', sp: 800, r: 6 })],
     ultEvo: ['Guardia Real', 'Sans te guiña un ojo: −30 % de daño recibido 6 s.', () => { P.armor += 0.3; after(6, () => { P.armor -= 0.3; }); }],
     perks: [['pp1', 'Rompecabezas', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['pp2', 'Bufanda roja', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }],

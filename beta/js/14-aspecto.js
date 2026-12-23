@@ -2456,10 +2456,7 @@ function render() {
     }
   }
   for (const m of markers) if (m.meteor) {   // meteorito cayendo
-    const f = m.t / m.life, x = m.x - cx + (1 - f) * 260, y = m.y - cy - (1 - f) * 520;
-    ctx.fillStyle = 'rgba(251,146,60,.35)'; circle(x + 30 * (1 - f), y - 40 * (1 - f), 40 + 20 * f); ctx.fill();
-    ctx.fillStyle = '#7c2d12'; circle(x, y, 26 + 20 * f); ctx.fill();
-    ctx.fillStyle = '#f97316'; circle(x - 6, y - 6, 12 + 8 * f); ctx.fill();
+    Nuevas.F.meteorito(m.x - cx, m.y - cy, m.t / m.life, game.t);
   }
   // partículas y ondas con brillo (mezcla aditiva)
   ctx.globalCompositeOperation = 'lighter';

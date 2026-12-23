@@ -18,7 +18,7 @@
    const a=Math.atan2(e.y-y,e.x-x);onHit(e,damage*P.wDmg,Math.cos(a),Math.sin(a),6)
   }
   healAround(x,y,96,4+(P.siHeal||0),pal[k],0);burst(x,y,pal[k],10,190,3);
-  rkRing(x,y,96,5,.31,3,'248,147,255',0);game.shake=Math.max(game.shake,3);sfx('magic')
+  Nuevas.F.siEco(x,y,k);game.shake=Math.max(game.shake,3);sfx('magic')
  }
  AIX.siri={
   shoot(){
@@ -36,10 +36,10 @@
    for(const e of enemies)if(!e.dead&&d2(P.x,P.y,e.x,e.y)<180**2){
     stun(e,1.25);n++;onHit(e,35*P.wDmg,0,0,0)
    }
-   P.abCd=Math.max(0,P.abCd-Math.min(3,n*.35));rkRing(P.x,P.y,2,180,.33,5,'127,234,255',0);
+   P.abCd=Math.max(0,P.abCd-Math.min(3,n*.35));Nuevas.F.siLuna();
    burst(P.x,P.y,'#fa93ff',20,245,3);sfx('frost')
   },
-  ult(){P.siU=4;P.siPulse=0;P.siIndex=0;sfx('magic')},
+  ult(){Nuevas.F.siHabla();P.siU=4;P.siPulse=0;P.siIndex=0;sfx('magic')},
   tick(dt){
    if(P.siTime>0){
     P.siTime-=dt;P.siNext-=dt;
@@ -64,7 +64,7 @@
     else for(const e of enemies)if(!e.dead&&d2(P.x,P.y,e.x,e.y)<(230+e.r)**2){
      const a=Math.atan2(e.y-P.y,e.x-P.x);onHit(e,(P.evoUlt?57:45)*P.wDmg,Math.cos(a),Math.sin(a),12)
     }
-    rkRing(P.x,P.y,healBeat?230:1,healBeat?1:230,.42,4,healBeat?'80,231,255':'255,115,208',0);
+    Nuevas.F.siPulso(healBeat);
     if(!healBeat)game.shake=Math.max(game.shake,4);sfx('magic')
    }
   },
@@ -74,15 +74,7 @@
     if(k>2-q.siPlay)continue;
     ctx.strokeStyle=pal[k];ctx.fillStyle=pal[k]+'14';circle(q['siX'+k],q['siY'+k],96);ctx.fill();ctx.stroke()
    }
-   if(q.siU>0){ctx.strokeStyle=pal[q.siIndex%2];ctx.setLineDash([12,6]);ctx.lineDashOffset=q.siU*55;circle(q.x,q.y,230);ctx.stroke()}
    ctx.restore()
-  },
-  air(q,cx,cy){
-   if(!(q.siU>0))return;
-   ctx.save();ctx.translate(q.x-cx,q.y-cy);
-   for(let i=0;i<48;i++){
-    ctx.rotate(TAU/48);ctx.fillStyle=pal[i%3];ctx.fillRect(-1.5,220,3,10+8*Math.sin(i*.65+q.siU*15))
-   }ctx.restore()
   },
   abEvo(){P.evoAb=true},ultEvo(){P.evoUlt=true},
   bar(){return [(P.siBeat||0)/2,pal[P.siBeat||0],P.siBeat===2?'Acento listo':'Compás']}

@@ -229,9 +229,9 @@
     desc: 'Pasiva «Logia de fuego»: tu cuerpo es fuego; las balas a veces te atraviesan (15 %). Tus disparos dejan llamas en el suelo.',
     atk: { t: 'shot', o: { f: 'fire', c: '#f97316', sp: 760, r: 7, fx: { burn: 8, bt: 2 } }, snd: 'flame' },
     ab: ['Hiken', 7, '¡Puño de fuego! Una columna de llamas enorme en línea (130 y quema).', () => { beam(P.angle, 520, 34, 130, { burn: 25, bt: 3, kb: 25 }, '#f97316', 0.55); say('¡Hiken!', '#fb923c'); sfx('flame'); }],
-    sec: ['Hotarubi Hidaruma', 10, 'Sueltas luciérnagas de fuego que flotan entre los enemigos y estallan todas a la vez (12 × 35).', () => { for (let k = 0; k < 12; k++) { const a = k * TAU / 12, d = rand(80, 220); zone('mark', P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 50, 1.2, { boomAt: 1.1, boomR: 60, boomD: 35, boomFx: { burn: 10 }, col: '#fbbf24' }); } }],
+    sec: ['Hotarubi Hidaruma', 10, 'Sueltas luciérnagas de fuego que flotan entre los enemigos y estallan todas a la vez (12 × 35).', () => Nuevas.F.luciernagas()],
     ult: ['Dai Enkai: Entei', 'Levantas un sol de fuego sobre tu cabeza y lo lanzas (260 en 260 de radio) y el suelo arde 5 s.', () => {
-      say('大炎戒・炎帝', '#fb923c', 26); const p = aimAt(320); zone('field', P.x, P.y - 40, 70, 1.3, { follow: true, col: '#f97316', grow: 110 });
+      say('大炎戒・炎帝', '#fb923c', 26); const p = aimAt(320); Nuevas.F.entei(p.x, p.y);
       after(1.3, () => { blast(p.x, p.y, 260, 260, { burn: 30, bt: 4, kb: 40 }, '#f97316'); zone('field', p.x, p.y, 200, 5, { dps: 30, col: '#ea580c' }); game.shake = 16; game.flash = 0.3; }); }],
     abEvo: ['Higan', 'El Hiken dispara además balas de fuego de los dedos (5 × 25).', () => fan(5, 0.5, { f: 'fire', d: 25, c: '#fdba74', r: 5, sp: 900 })],
     ultEvo: ['Hermanos', 'Luffy y Sabo te dan ánimo: +25 % de daño 8 s.', () => buff(8, true)],

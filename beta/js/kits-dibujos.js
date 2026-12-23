@@ -239,9 +239,9 @@
     ab: ['Sombrero', 6, 'Lanzas el sombrero de agente como un bumerán (60 a la ida y a la vuelta).', () => shot(P.angle, { f: 'ring', d: 60, c: '#78350f', sp: 700, r: 10, pierce: 99, boomer: true, life: 0.9, spin: 1 })],
     sec: ['Mochila cohete', 8, 'La mochila cohete te lanza donde apuntas (50 al llegar).', () => { blink(360, '#14b8a6'); after(0.1, () => blast(P.x, P.y, 100, 50, { kb: 40 }, '#f97316')); }],
     ult: ['¡Maldito seas, Perry el Ornitorrinco!', 'Rompes el último -inador del Dr. Doofenshmirtz y su rayo sale al azar: Achicador (los enemigos encogen y reciben +50 %), Congelador, Imantador (los junta) o Explosionador (300 en área).', () => {
-      const k = Math.floor(Math.random() * 4); say('¡Maldito seas, Perry el Ornitorrinco!', '#a855f7', 16); pop(P.x, P.y, INA[k] + '-inador', '#a855f7', 18); const p = aimAt(260);
-      if (k === 0) for (const e of foes(p.x, p.y, 260)) { e.nvWeak = game.t + 8; hurt(e, 60); } else if (k === 1) for (const e of foes(p.x, p.y, 260)) hurt(e, 80, { freeze: 2.5 });
-      else { zone('vortex', p.x, p.y, 220, 2, { pull: 400, dps: 40, col: '#a855f7' }); if (k === 3) zone('mark', p.x, p.y, 220, 2.1, { boomAt: 2, boomR: 240, boomD: 300, col: '#f97316' }); } }],
+      const k = Math.floor(Math.random() * 4); say('¡Maldito seas, Perry el Ornitorrinco!', '#a855f7', 16); const p = aimAt(260); Nuevas.F.inador(p.x, p.y, k);
+      if (k === 0) for (const e of foes(p.x, p.y, 260)) { e.nvWeak = game.t + 8; hurt(e, 60); Nuevas.F.achica(e); } else if (k === 1) for (const e of foes(p.x, p.y, 260)) hurt(e, 80, { freeze: 2.5 });
+      else if (k === 3) after(2, () => { blast(p.x, p.y, 240, 300, null, '#f97316'); game.shake = 16; }); }],
     abEvo: ['Gadget del sombrero', 'El sombrero suelta un rayo paralizante al volver (stun 1 s).', () => after(0.9, () => { for (const e of foes(P.x, P.y, 120)) stun(e, 1); })],
     ultEvo: ['Organización Sin Siglas Ni Acrónimos', 'Te llama el Mayor Monograma: el -inador dispara dos veces.', () => after(2.3, () => { const p = aimAt(260); for (const e of foes(p.x, p.y, 260)) hurt(e, 80, { stun: 1 }); })],
     perks: [['pr1', 'Agente secreto', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['pr2', 'Fedora', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }],

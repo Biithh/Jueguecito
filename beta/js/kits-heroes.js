@@ -49,7 +49,7 @@
     sec: ['Variantes de Loki', 12, 'Llegan del Vacío Loki Niño, Loki Clásico y Loki Cocodrilo a ayudarte (8 s).', () => { pet('lokivar', 3, 8, { bite: 32, seek: 300 }); say('Somos Loki', '#86efac'); }],
     ult: ['El Cetro', 'Tocas el pecho de los 5 enemigos más fuertes con el Cetro y se vuelven tuyos 6 s: no te atacan y golpean a los de su alrededor (40 cada 0,5 s).', () => {
       say('¡Arrodillaos ante mí!', '#86efac', 22); const L = strong(P.x, P.y, 5, 600);
-      for (const e of L) { stun(e, 6); e.nvMark = game.t + 6; pop(e.x, e.y, '💠', '#38bdf8'); }
+      for (const e of L) stun(e, 6); Nuevas.F.cetro(L, 6);
       rep(12, 0.5, () => { for (const e of L) if (!e.dead) for (const f of foes(e.x, e.y, 110)) if (f !== e && !L.includes(f)) hurt(f, 40, { kb: 15 }, e.x, e.y); }); }],
     abEvo: ['Daga en la espalda', 'Al salir del sigilo, lanzas 6 puñales alrededor (35).', () => after(2, () => ringShots(6, { f: 'knife', d: 35, c: '#22c55e', r: 5, sp: 800 }))],
     ultEvo: ['Dios del engaño', 'Los controlados también explotan al acabar (120).', () => after(6, () => { for (const e of strong(P.x, P.y, 5, 700)) blast(e.x, e.y, 100, 120, null, '#22c55e', true); })],
@@ -157,7 +157,7 @@
     sec: ['Moto infernal', 9, 'Sale la moto del infierno: 3 s a toda velocidad dejando un rastro de fuego (30/s) y atropellando (60).', () => { P.nvBike = 3; buff(3, false, true); rep(10, 0.3, () => { zone('field', P.x, P.y, 40, 2.5, { dps: 30, col: '#f97316' }); for (const e of foes(P.x, P.y, 50)) hurt(e, 60, { kb: 40 }); }); }],
     ult: ['Mirada de penitencia', '«Mírame a los ojos.» Todos los enemigos de la pantalla se quedan paralizados 2 s y reciben 60 + 50 por cada pecado.', () => {
       say('Mírame a los ojos.', '#f97316', 24); game.flash = 0.25;
-      for (const e of foes(P.x, P.y, 700)) { stun(e, 2); const n = unmark(e); after(1.2, () => { if (!e.dead) { hurt(e, 60 + 50 * n, { burn: 30, bt: 3 }); pop(e.x, e.y, '🔥' + n, '#f97316'); } }); } }],
+      const L = []; for (const e of foes(P.x, P.y, 700)) { stun(e, 2); const n = unmark(e); L.push([e, n]); after(1.2, () => { if (!e.dead) hurt(e, 60 + 50 * n, { burn: 30, bt: 3 }); }); } Nuevas.F.penitencia(L); }],
     abEvo: ['Escopeta infernal', 'La cadena lanza también 5 balas de fuego (30).', () => fan(5, 0.8, { f: 'fire', d: 30, c: '#f97316', r: 6, sp: 800 })],
     ultEvo: ['Espíritu de la venganza', 'Tras la mirada, la moto sale sola.', () => after(1.3, () => { P.nvBike = 3; buff(3, false, true); })],
     perks: [['gr1', 'Johnny Blaze', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['gr2', 'Calavera', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }],
