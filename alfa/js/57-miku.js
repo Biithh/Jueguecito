@@ -71,7 +71,7 @@ function drawMikuConcert(z, cx, cy) {
     const w = 84, h = 54, sx = clamp(x + s2 * R * 0.62, w, VW - w), sy = Math.max(h, y - R * 0.55) + Math.sin(t * 1.6 + s2) * 3; g.save(); g.translate(sx, sy); g.rotate(s2 * 0.06); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(MU_T), -w, -h * 1.3, w * 2, h * 2.6); g.globalCompositeOperation = 'source-over';
     g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 6); const G = g.createLinearGradient(0, -h / 2, 0, h / 2); G.addColorStop(0, 'rgba(6,40,48,.72)'); G.addColorStop(1, `rgba(${MU_T},.42)`); g.globalAlpha = 0.9 * k; g.fillStyle = G; g.fill(); g.save(); g.clip();
     for (let i = 0; i < 12; i++) { const v = (0.25 + 0.75 * Math.abs(Math.sin(t * (3 + srnd(i, 3071) * 3) + i))) * (0.45 + 0.55 * beat) * h * 0.72; g.globalAlpha = 0.85 * k; g.fillStyle = i % 4 === 1 ? `rgb(${MU_P})` : `rgb(${MU_W})`; g.fillRect(-w / 2 + 5 + i * 6.3, h / 2 - 4 - v, 4, v); }
-    g.globalAlpha = 0.95 * k; g.fillStyle = '#ffffff'; g.font = `900 ${22 + 5 * beat}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s2 < 0 ? '♪' : '♫', 0, -h * 0.12); g.globalAlpha = 0.22 * k; g.fillStyle = '#04141a'; for (let j = 0; j < h; j += 3) g.fillRect(-w / 2, -h / 2 + ((j + t * 30) % h), w, 1); g.restore();
+    g.globalAlpha = 0.95 * k; efNota(g, 0, -h * 0.12, 17 + 3 * beat, '#eafffb', s2 >= 0, Math.sin(t * 3) * 0.12); g.globalAlpha = 0.22 * k; g.fillStyle = '#04141a'; for (let j = 0; j < h; j += 3) g.fillRect(-w / 2, -h / 2 + ((j + t * 30) % h), w, 1); g.restore();
     g.globalAlpha = 0.9 * k; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 1.6; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 6); g.stroke(); g.restore(); } });
   // dos Mikus holográficas bailan en el escenario: copias de luz que giran, miran al centro y saltan con cada compás
   const own = z.o; if (own && own.c) for (let i = 0; i < 2; i++) {
@@ -104,9 +104,9 @@ function drawMikuAir(cx, cy) {
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 117) continue;   // solo las 'mu…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (o.k === 'munote') { g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#042f2e'; const yy = y - f * 26; g.strokeText(o.s, x + Math.sin(o.t * 6) * 4, yy); g.fillStyle = o.pink ? `rgb(${MU_P})` : `rgb(${MU_T})`; g.fillText(o.s, x + Math.sin(o.t * 6) * 4, yy); }
+    if (o.k === 'munote') { g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); efNota(g, x + Math.sin(o.t * 6) * 4, y - f * 26 - 5, 9 * Math.min(1, f * 8), o.pink ? `rgb(${MU_P})` : `rgb(${MU_T})`, o.s === '♫', Math.sin(o.t * 5 + x * 0.1) * 0.3); }
     else if (o.k === 'muleaf') { g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#22c55e'; g.beginPath(); g.ellipse(0, 0, 7, 2.5, 0, 0, TAU); g.fill(); g.restore(); }
-    else if (o.k === 'mustar') { g.globalAlpha = 1 - f; for (let i = 0; i < 3; i++) { const a = o.t * 8 + i * TAU / 3; g.fillStyle = i % 2 ? `rgb(${MU_P})` : `rgb(${MU_T})`; g.font = '900 10px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText('★', x + Math.cos(a) * 12, y - 14 + Math.sin(a) * 5); } }
+    else if (o.k === 'mustar') { g.globalAlpha = 1 - f; for (let i = 0; i < 3; i++) { const a = o.t * 8 + i * TAU / 3; efNota(g, x + Math.cos(a) * 15, y - 14 + Math.sin(a) * 6, 6, i % 2 ? `rgb(${MU_P})` : `rgb(${MU_T})`, i % 2); } }
     else if (o.k === 'muclef') { const sc = rkBack(Math.min(1, f * 4)); g.save(); g.translate(x, y - f * 20); g.scale(sc, sc); g.globalAlpha = 1 - f * f; g.font = '900 30px Segoe UI Symbol, serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#042f2e'; g.strokeText('𝄞', 0, 0); g.fillStyle = `rgb(${MU_W})`; g.fillText('𝄞', 0, 0); g.restore(); }
   }
   g.globalAlpha = 1;

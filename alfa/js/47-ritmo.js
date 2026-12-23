@@ -60,7 +60,7 @@ function drawLucioAir(cx, cy) {
   const g = ctx; luShellFx(cx, cy);
   for (const o of RFX) {
     const f = o.t / o.life;
-    if (o.k === 'lunote') { const x = o.x - cx + Math.sin(o.t * 4 + o.ph) * 6, y = o.y - cy - f * 40; g.globalAlpha = Math.sin(Math.PI * f); g.font = '900 14px serif'; g.textAlign = 'center'; g.fillStyle = `rgb(${o.rgb})`; g.strokeStyle = '#052e16'; g.lineWidth = 3; g.strokeText('♪', x, y); g.fillText('♪', x, y); }
+    if (o.k === 'lunote') { const x = o.x - cx + Math.sin(o.t * 4 + o.ph) * 6, y = o.y - cy - f * 40; g.globalAlpha = Math.sin(Math.PI * f); efNota(g, x, y - 5, 9, `rgb(${o.rgb})`, o.ph > 3, Math.sin(o.t * 4 + o.ph) * 0.35); }
     else if (o.k === 'ludisc' && o.Q) { const Q = o.Q, x = Q.x - cx, y = Q.y - cy - Q.r - 26 - f * 6, s = rkBack(Math.min(1, f * 4)), sq = Math.abs(Math.cos(f * Math.PI * 3)); g.save(); g.translate(x, y); g.scale(s * (0.15 + 0.85 * sq), s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.fillStyle = '#111827'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill(); g.strokeStyle = '#374151'; g.lineWidth = 1; efCirc(g, 0, 0, 8); g.fillStyle = `rgb(${luCol(Q)})`; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill(); g.restore(); }
     else if (o.k === 'lujump' && o.Q) { const Q = o.Q, z = Math.sin(Math.PI * f) * 50; g.globalAlpha = 0.6 * Math.sin(Math.PI * f); g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(LU_G), Q.x - cx - 30, Q.y - cy - 30 - z, 60, 60); g.globalCompositeOperation = 'source-over'; }
   }

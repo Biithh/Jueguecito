@@ -253,7 +253,7 @@ Object.assign(EVO, {
   mapache: { sec: ['Combo de puñetazos', 6, '6 puñetazos de aire hacia delante.', () => H.volley(6, 20, '#a16207', 'fist', 0.5, 800)], ab: ['Rabia de mapache', 'El puñetazo de la muerte te da 4 s de +50 % de daño.', () => H.buff('Dmg', 4)] },
   omni: { sec: ['Lluvia de diamantes', 7, 'Disparas 10 cristales en todas direcciones.', () => H.ring(10, 30, '#22c55e', 'gem')], ab: ['Transformación explosiva', 'Al transformarte sueltas una onda verde.', () => H.nova(160, 40, '#22c55e', 0.5)] },
   furia: { sec: ['Plasma en abanico', 6, '5 bolas de plasma en abanico que explotan.', () => H.volley(5, 30, '#a78bfa', 'plasma', 0.7, 750, { boom: { r: 60, k: 1 } })], ab: ['Rugido', 'Al despegar ruges y aturdes a los cercanos.', () => H.stun(180, 1, '#a78bfa')] },
-  sonrisa: { sec: ['Sonrisa de oro', 8, 'Una sonrisa radiante: 5 s de +50 % de daño.', () => H.buff('Dmg', 5, '😁')], ab: ['Reverencia', 'Tus súbditos hacen una reverencia que empuja a los enemigos.', () => H.nova(150, 35, '#facc15', 0.4)] },
+  sonrisa: { sec: ['Sonrisa de oro', 8, 'Una sonrisa radiante: 5 s de +50 % de daño.', () => H.buff('Dmg', 5, '¡Sonrisa de oro!')], ab: ['Reverencia', 'Tus súbditos hacen una reverencia que empuja a los enemigos.', () => H.nova(150, 35, '#facc15', 0.4)] },
   aura: { sec: ['Ráfaga de aura', 6, 'Lanzas 3 ondas de aura que atraviesan.', () => H.volley(3, 40, '#a855f7', 'cbwave', 0.4, 700, { hitsLeft: 3, r: 10 })], ab: ['Pose ganadora', 'Posar te cura un 10 %.', () => H.heal(0.1)] },
   tusk: { sec: ['Uña perforante', 5, 'Una uña giratoria que lo atraviesa todo.', () => H.volley(1, 90, '#f472b6', 'tnail', 0, 900, { hitsLeft: 99, r: 8 })], ab: ['Agujero espiral', 'Deja un agujero giratorio donde apuntas que atrapa.', () => H.zone(H.aim(250), 90, 45, 3, '#f472b6', 1)] },
   blaster: { sec: ['Bala de combo', 6, 'Un disparo cargado que atraviesa a 5 enemigos.', () => H.volley(1, 90, '#38bdf8', 'plasma', 0, 900, { r: 14, hitsLeft: 5 })], ab: ['Blitz eléctrico', 'El blitz suelta rayos a 3 enemigos.', () => H.bolts(3, 30)] },
@@ -439,7 +439,7 @@ function drawToolWheel() {
     const a = i * TAU / n, x = w.x + Math.cos(a) * 112, y = w.y + Math.sin(a) * 112, on = i === sel, cur = me && (me.toolSelI || 0) === i, cd = cds[i] || 0;
     ctx.fillStyle = on ? 'rgba(220,38,38,.95)' : cur ? 'rgba(127,29,29,.95)' : 'rgba(30,20,22,.95)'; ctx.strokeStyle = on ? '#fff' : '#a8a29e'; ctx.lineWidth = 2;
     circle(x, y, on ? 34 : 28); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; ctx.font = `bold ${on ? 24 : 20}px "Segoe UI Symbol", "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(SILK_TOOLS[i].ic, x, y + 1);
+    ctx.fillStyle = '#f8fafc'; ctx.font = `bold ${on ? 24 : 20}px "Segoe UI Symbol", "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; { const im = artGet('fx-hornet'), z = on ? 60 : 48; if (im) { const q = (im.naturalWidth || im.width) / 4; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * q, (i >> 2) * q, q, q, x - z / 2, y - z / 2, z, z); } else ctx.fillText(SILK_TOOLS[i].ic, x, y + 1); }
     if (cd > 0) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, on ? 34 : 28, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, cd / SILK_TOOLS[i].cd)); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillText(Math.ceil(cd) + ' s', x, y + 20); }
   }
   ctx.textBaseline = 'middle'; ctx.fillStyle = '#fecaca'; ctx.font = 'bold 14px Segoe UI, sans-serif';
@@ -1101,7 +1101,7 @@ function drawMikuBeam(x, y, ang, len, t) {
   const G = (a, b) => { const q = ctx.createLinearGradient(0, 0, len, 0); q.addColorStop(0, a); q.addColorStop(0.5, b); q.addColorStop(0.86, a); q.addColorStop(1, 'rgba(45,212,191,0)'); return q; };
   for (const [op, z, A, B, al] of [['source-over', 3.6, '#0f8f86', '#c43c84', 0.6], ['lighter', 2, '#1fc4b4', '#f0569f', 0.6], ['lighter', 0.7, '#bff7ee', '#ffd0e6', 0.6]]) { ctx.globalCompositeOperation = op; ctx.strokeStyle = G(A, B); ctx.lineWidth = z; ctx.globalAlpha = al; for (let k = 0; k < 5; k++) { ctx.beginPath(); for (let d = 0; d <= len; d += paso) ctx.lineTo(d, onda(d, k)); ctx.stroke(); } } ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over'; ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let k = 0; k < 6; k++) { const f = ((t * 1.4 + k / 6) % 1), d = f * len; ctx.fillStyle = k % 2 ? '#5eead4' : '#f9a8d4'; ctx.globalAlpha = Math.min(1, (1 - f) * 3); ctx.fillText(k % 3 ? '♪' : '♫', d, Math.sin(d * 0.05 - t * 18) * 9 - 12); }
+  for (let k = 0; k < 6; k++) { const f = ((t * 1.4 + k / 6) % 1), d = f * len; ctx.fillStyle = k % 2 ? '#5eead4' : '#f9a8d4'; ctx.globalAlpha = Math.min(1, (1 - f) * 3); efNota(ctx, d, Math.sin(d * 0.05 - t * 18) * 9 - 14, 9, k % 2 ? '#5eead4' : '#f9a8d4', k % 3 === 0); }
   ctx.textBaseline = 'alphabetic'; ctx.restore();
 }
 function protonBeam() {

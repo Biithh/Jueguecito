@@ -119,7 +119,7 @@ function drawMapacheAir(cx, cy) {
   const g = ctx;
   for (const Q of players) { if (!Q.c || Q.c.id !== 'mapache') continue; mpPowerWatch(Q); if (!Q.dead && Q.kbd > 0) mpKeyboard(g, Q, Q.x - cx, Q.y - cy); }
   for (const o of RFX) {
-    if (o.k === 'mpnote') { const f = o.t / o.life; g.save(); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); g.font = '900 16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#1e1b4b'; g.strokeText(o.s, o.x - cx, o.y - cy); g.fillStyle = `rgb(${o.rgb})`; g.fillText(o.s, o.x - cx, o.y - cy); g.restore(); continue; }
+    if (o.k === 'mpnote') { const f = o.t / o.life; g.save(); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); efNota(g, o.x - cx, o.y - cy - 5, 9.5 * Math.min(1, f * 8), `rgb(${o.rgb})`, o.s === '♫', Math.sin(o.t * 6 + o.rgb.length) * 0.35); g.restore(); continue; }
     if (o.k !== 'mpword') continue; const f = o.t / o.life, s = rkBack(Math.min(1, f * 4)), x = o.x - cx, y = o.y - cy - f * 14;
     g.save(); g.translate(x, y); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4);
     g.font = `900 ${o.big ? 26 : 16}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';

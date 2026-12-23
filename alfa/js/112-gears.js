@@ -298,7 +298,7 @@ aiReg('lf', {
     else if (k === 'lfhop') {   // el mob bota: sombra en el suelo que se separa
       const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y, h = Math.abs(Math.sin(f * Math.PI * 3)) * (1 - f) * 18;
       g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.ellipse(ex, ey + e.r * 0.6, e.r * (1 - h / 40), e.r * 0.35, 0, 0, TAU); g.stroke();
-      g.fillStyle = '#fef08a'; g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; if (h > 10) g.fillText('♪', ex + e.r, ey - e.r - h); g.restore();
+      if (h > 10) efNota(g, ex + e.r, ey - e.r - h - 3, 6, '#fef08a'); g.restore();
     }
     else if (k === 'lfbolt') {   // rayo agarrado: zigzag blanco y amarillo
       const al = 1 - f; g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';

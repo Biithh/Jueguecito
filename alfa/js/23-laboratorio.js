@@ -36,15 +36,15 @@ function buildLabPanel() {
   }
   const bt = (label, fn, cls, title) => `<button class="lb${cls ? ' ' + cls : ''}" data-f="${fn}"${title ? ` title="${title}"` : ''}>${label}</button>`;
   const types = Object.keys(ETYPES).filter(k => k !== 'jefe');
-  box.innerHTML = `<div class="lh"><b>🛠️ Laboratorio</b><button class="lb lmin" data-f="min">${box.classList.contains('min') ? '▸' : '▾'}</button></div>
+  box.innerHTML = `<div class="lh"><b>Laboratorio</b><button class="lb lmin" data-f="min">${box.classList.contains('min') ? '▸' : '▾'}</button></div>
     <div class="lbody">
       <div class="lsec">Cantidad ${[1, 5, 10].map(n => bt('×' + n, 'n' + n, LAB.n === n ? 'on' : '')).join('')}</div>
       <div class="lsec"><div class="lt">Enemigos</div><div class="lgrid">${types.map(k => bt(ETYPES[k].name, 'e:' + k)).join('')}</div></div>
       <div class="lsec"><div class="lt">Jefes</div><div class="lgrid">${BOSS_KINDS.map(b => bt(b.name.replace(/^(El|La|Los|Las) /, ''), 'b:' + b.kind, '', b.name)).join('')}</div></div>
       <div class="lsec"><div class="lt">Herramientas</div><div class="lgrid">
-        ${bt((LAB.god ? '✅' : '⬜') + ' Inmortal', 'god', LAB.god ? 'on' : '')}${bt((LAB.hold ? '✅' : '⬜') + ' Enemigos quietos', 'hold', LAB.hold ? 'on' : '')}
-        ${bt((LAB.nocd ? '✅' : '⬜') + ' Sin esperas + ulti', 'nocd', LAB.nocd ? 'on' : '')}${bt('⚡ Ulti llena', 'ult')}
-        ${bt('⬆️ Subir nivel', 'lvl')}${bt('❤️ Curar', 'heal')}${bt('🧹 Borrar enemigos', 'clear', 'warn')}${bt('🏠 Volver a la base', 'home', 'warn')}
+        ${bt((LAB.god ? '●' : '○') + ' Inmortal', 'god', LAB.god ? 'on' : '')}${bt((LAB.hold ? '●' : '○') + ' Enemigos quietos', 'hold', LAB.hold ? 'on' : '')}
+        ${bt((LAB.nocd ? '●' : '○') + ' Sin esperas + ulti', 'nocd', LAB.nocd ? 'on' : '')}${bt('Ulti llena', 'ult')}
+        ${bt('Subir nivel', 'lvl')}${bt('Curar', 'heal')}${bt('Borrar enemigos', 'clear', 'warn')}${bt('Volver a la base', 'home', 'warn')}
       </div></div>
       <div class="lnote">Los enemigos salen delante de ti. No dan monedas ni experiencia.</div>
     </div>`;
@@ -65,4 +65,4 @@ function labAction(f) {
   else if (f === 'home') { $('labPanel').style.display = 'none'; goMenu(); return; }
   buildLabPanel();
 }
-function labStart() { game.phase = 'lab'; game.phaseT = 1e9; game.wave = 0; LAB.hold = false; buildLabPanel(); banner('🛠️ Laboratorio', 'Pon enemigos y jefes desde el panel de la derecha'); }
+function labStart() { game.phase = 'lab'; game.phaseT = 1e9; game.wave = 0; LAB.hold = false; buildLabPanel(); banner('Laboratorio', 'Pon enemigos y jefes desde el panel de la derecha'); }

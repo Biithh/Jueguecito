@@ -347,7 +347,7 @@ const MODES = {
   horda: { name: 'Horda infinita', col: '#f97316', desc: 'Sin descansos: las oleadas se encadenan, salen más enemigos y los jefes llegan igual. ¿Cuánto aguantas?' },
   caos: { name: 'Caos', col: '#c084fc', desc: 'Cada 30 s cambia una regla al azar: enemigos gigantes, todo explota, el doble de daño para todos…' },
   diario: { name: 'Desafío diario', col: '#facc15', desc: '' },
-  lab: { name: '🛠️ Laboratorio', col: '#38bdf8', dev: true, desc: 'Modo developer: entras al mapa sin oleadas y desde un panel pones los enemigos y jefes que quieras. Inmortal, sin esperas… para probarlo todo. No da monedas.' },
+  lab: { name: 'Laboratorio', col: '#38bdf8', dev: true, desc: 'Modo developer: entras al mapa sin oleadas y desde un panel pones los enemigos y jefes que quieras. Inmortal, sin esperas… para probarlo todo. No da monedas.' },
 };
 let curMode = MODES[store('asedio_modo')] && (!MODES[store('asedio_modo')].dev || store('asedio_dev') === '1') ? store('asedio_modo') : 'normal';
 const CHAOS = {

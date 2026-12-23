@@ -3069,7 +3069,7 @@ function drawHud() {
   let sub;
   if (game.phase === 'fight') { ctx.fillStyle = '#8e98a6'; sub = `Oleada ${game.wave} · descanso en ${Math.ceil(game.phaseT)} s`; }
   else if (game.phase === 'rest') { ctx.fillStyle = '#4ade80'; sub = `Descanso · oleada ${game.wave + 1} en ${Math.ceil(game.phaseT)} s`; }
-  else if (game.phase === 'lab') { ctx.fillStyle = '#38bdf8'; sub = `🛠️ Laboratorio · ${enemies.filter(e => !e.dead).length} enemigos`; }
+  else if (game.phase === 'lab') { ctx.fillStyle = '#38bdf8'; sub = `Laboratorio · ${enemies.filter(e => !e.dead).length} enemigos`; }
   else { ctx.fillStyle = '#c084fc'; sub = `Oleada ${game.wave} · ¡derrota al jefe!`; }
   ctx.fillText(sub, VW / 2, 61);
   if (game.phase === 'fight' || game.phase === 'rest') { const f = clamp(game.phaseT / (HUD_FASE.k === game.phase + game.wave ? HUD_FASE.m : (HUD_FASE.k = game.phase + game.wave, HUD_FASE.m = Math.max(1, game.phaseT))), 0, 1), rest = game.phase === 'rest'; ctx.fillStyle = 'rgba(255,255,255,.1)'; rrect(VW / 2 - 116, 70, 232, 3, 1.5); ctx.fill(); ctx.fillStyle = rest ? '#4ade80' : '#ffc84a'; rrect(VW / 2 - 116 * f, 70, 232 * f, 3, 1.5); ctx.fill(); }   // lo que queda de oleada: se cierra hacia el centro

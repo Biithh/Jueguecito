@@ -104,7 +104,7 @@ function drawPaladinAir(cx, cy) {
     else if (o.k === 'plknock') {   // mob tumbado: sombra alargada, polvo y estrellas
       const e = o.e; if (!e || e.dead) { o.t = o.life; continue; } const ex = e.x - cx, ey = e.y - cy, al = Math.min(1, (o.life - o.t) * 3);
       g.globalAlpha = 0.35 * al; g.fillStyle = '#000'; g.beginPath(); g.ellipse(ex + Math.cos(o.a) * 6, ey + Math.sin(o.a) * 6, e.r * 1.4, e.r * 0.7, o.a, 0, TAU); g.fill();
-      for (let i = 0; i < 3; i++) { const b = o.t * 6 + i * TAU / 3; g.globalAlpha = al; g.fillStyle = '#fde047'; g.font = '900 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillText('★', ex + Math.cos(b) * 12, ey - e.r - 6 + Math.sin(b) * 4); }
+      if (!(e.stun > 0)) efAturde(g, ex, ey - e.r + 3); g.globalAlpha = 1;
     }
   }
   g.globalAlpha = 1;

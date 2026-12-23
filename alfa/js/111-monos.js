@@ -341,7 +341,7 @@ aiReg('mq', {
       for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2, L = R * (i % 2 ? 0.6 : 1.05); g.beginPath(); g.moveTo(x + Math.cos(a - 0.08) * R * 0.15, y + Math.sin(a - 0.08) * R * 0.15); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.lineTo(x + Math.cos(a + 0.08) * R * 0.15, y + Math.sin(a + 0.08) * R * 0.15); g.closePath(); g.fill(); }
       g.restore();
     }
-    else if (k === 'mqstar') { const e = o.o, ex = e ? e.x - o.x + x : x, ey = e ? e.y - e.r - 8 - o.y + y : y; if (e && e.dead) return; g.save(); g.globalAlpha = Math.min(1, (1 - f) * 3); for (let i = 0; i < 3; i++) { const a = game.t * 5 + i / 3 * TAU; g.fillStyle = '#fef08a'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillText('★', ex + Math.cos(a) * 9, ey + Math.sin(a) * 3); } g.restore(); }
+    else if (k === 'mqstar') { const e = o.o, ex = e ? e.x - o.x + x : x, ey = e ? e.y - e.r - 8 - o.y + y : y; if (e && e.dead) return; g.save(); g.globalAlpha = Math.min(1, (1 - f) * 3); if (!e || !(e.stun > 0)) efAturde(g, ex, ey + 9); g.restore(); }
     else if (k === 'mqsticky') { const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y; hcirc(ex + e.r * 0.5, ey - e.r * 0.4, 5, '#1f2937', '#000', 1); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.5 * Math.sin(f * 40); g.drawImage(rkGlowSpr(MQ_RED), ex + e.r * 0.5 - 6, ey - e.r * 0.4 - 6, 12, 12); g.restore(); }
     else if (k === 'mqsab') {   // humo morado pegado al mob mientras va lento
       const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y, al = Math.min(1, f * 8, (1 - f) * 4) * 0.55;
