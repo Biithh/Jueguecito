@@ -520,6 +520,17 @@ def buceo(f):   # charco de tinta vivo, en blanco (el juego lo tiñe): lomo bril
     V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')
     seed(7)
     for k in range(9): q = (RNG.random()+f) % 1; b = math.pi+RNG.uniform(-1.3, 1.3); u = 44+q*14; s = 4.6*(1-q)+1; E(math.cos(b)*u, math.sin(b)*u*.86, s*.4, s*1.25, s, s*.8, '#b8b8b8', gloss(), b)
+def espectro(f):   # fantasma de sábana visto desde arriba, mirando a +x: cabeza redonda, dos mangas cortas y la tela que ondea hacia atrás; f, fase del vuelo
+    n, m = 160, 44; a = np.arange(n)*TAU/n; at = np.clip(-np.cos(a), 0, 1)**1.4; lado = np.exp(-((np.abs(np.arctan2(np.sin(a), np.cos(a)))-1.15)/.24)**2)
+    R = 27+27*at+11*lado+(2+6*at)*np.sin(a*9+f*TAU)*np.clip(at*2, 0, 1); t = np.linspace(0, 1, m); q = np.clip(t*1.25-.2, 0, 1)[:, None]**1.2; r = (30*(1-q)+R[None]*q)*t[:, None]; X, Y = r*np.cos(a), r*np.sin(a)*(1-.1*at)
+    d = np.hypot(X-5, Y); Z = 34*np.exp(-(d/21)**2.6)+17*(1-t[:, None]**2.4)+4*t[:, None]*np.sin(a*9+f*TAU)*(at+.25)+3.4*np.sin(X*.2+f*TAU)*np.clip((-X-10)/30, 0, 1)
+    V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange((m-1)*n).reshape(m-1, n); j = np.roll(i, -1, 1); B(mat('sabana', .55, noise=.05, nscale=5, ao=.9, coat=.25), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#eef0f6')
+    for s in (-1, 1): E(21, s*9.5, 33, 8.6, 5.4, 9, '#0b0a10', gloss(), s*.12); E(24.5, s*8.4-1.6, 41, 1.9, 1.5, 1.4, '#ffffff', glow(2))
+    B(laton(), True).add(tr(torus(15.5, 2.5, 48, 12), -3, 0, 60+2*math.sin(f*TAU)), '#ffc83a')
+def gota_(f):   # disparo de tinta hacia +x, en blanco: cabeza gorda y lustrosa, cola que se retuerce y se rompe en gotas
+    n, m = 60, 24; u = np.linspace(0, 1, 90); cx = 34-u*66; w = np.where(u < .3, 17*np.sqrt(np.clip(1-((.3-u)/.3)**2, 0, 1)), 17*(.5+.5*np.cos(np.clip((u-.3)/.7, 0, 1)*math.pi))**.8)+.9*u; cy = 5.5*np.sin(u*7.5-f*TAU)*u**1.3; w = w*(1+.09*np.sin(u*15-f*TAU))
+    b = np.arange(n)*TAU/n; V = np.stack([np.repeat(cx, n), np.repeat(cy, n)+np.outer(w, np.cos(b)).ravel(), 14+np.outer(w*.8, np.sin(b)).ravel()], 1); i = np.arange(89*n).reshape(89, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')
+    for k in range(4): q = (k/4+f) % 1; E(-24-q*32, 11*math.sin(k*2.4+1)*(.5+q), 12, 5*(1-q)+.8, 4*(1-q)+.7, 4*(1-q)+.7, '#b8b8b8', gloss())
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def rr_(w, h, r, x=0, y=0): return sbox(x-w/2+r, y-h/2+r, x+w/2-r, y+h/2-r).buffer(r, 10)
 def gacha_sala():   # sala del gachapón vista de cara (760×380): pared tapizada, telones de terciopelo, estantes con premios envueltos, arco de bombillas y tarima
@@ -621,6 +632,39 @@ def lu_yunque():
 def lu_eslabones():
     for x, y, c, f in ((-17, 9, '#3aa0ff', 3.6), (17, -9, '#ffb81a', .6)): B(gloss(), True).add(tr(tube([(*rota([(math.cos(a)*32, math.sin(a)*21)], -.5)[0], math.sin(a+f)*7) for a in np.linspace(0, TAU, 60)], 8.4, 16), x, y, 16), c)
 LUGARES = [lu_capsula, lu_busto, lu_duelo, lu_diana, lu_pedestal, lu_mapa, lu_monitor, lu_portal, lu_engranaje, lu_copa, lu_yunque, lu_eslabones]
+# ---------------------------------------------------------------- fx-reino.webp: símbolos del modo del Reino Helado (DH_IC en js/130-deshielo.js)
+def re_caramelo():
+    [P([(s*30, -6), (s*60, -26), (s*54, -8), (s*62, 0), (s*54, 9), (s*60, 26), (s*30, 6)], 2, 13, '#ff9ccc', gloss(), 3) for s in (-1, 1)]; E(0, 0, 16, 34, 32, 24, '#f0468e', gloss(), n=40)
+    for q in range(5): a = q*TAU/5; T([(math.cos(a+u*1.5)*31*u, math.sin(a+u*1.5)*29*u, 17+23*math.sqrt(max(0, 1-u*u))) for u in np.linspace(.05, .97, 14)], 4, '#fff4fa', gloss(), 4, 10)
+    E(-12, -12, 37, 8, 4, 2.4, '#ffffff', gloss(), rot=-.7)
+def re_luna():
+    c = shapely.difference(circle(0, 0, 50, 70), circle(20, -12, 42, 70)); bisel(c, 0, 24, 7, 9, '#a87af4', gloss()); [P([(x+a, y+b) for a, b in estrella_(r, r*.42)[::-1]], 4, 18, '#ffe07a', gloss(), 2) for x, y, r in ((22, -18, 17), (44, 18, 11))]; [E(x, y, 22, r, r, 2.4, '#7a4ad0', gloss()) for x, y, r in ((-36, 6, 7), (-20, 32, 5), (-26, -20, 4))]
+def re_cubo():
+    m = mat('hielo', .07, noise=.16, nscale=2.4, bump=.16, bscale=9, coat=1, ao=.35); P([(-46, -40), (-8, -52), (44, -42), (52, 4), (42, 44), (-4, 52), (-48, 40), (-54, -2)], 0, 38, '#4ab4e8', m, 13); P([(-32, -28), (0, -36), (28, -30), (8, -10), (-22, 2)], 37, 42, '#c8f2ff', m, 3); T([(6, -2, 40), (18, 14, 40), (14, 30, 38)], 1.6, '#ffffff', gloss(), 1, 8); T([(18, 14, 40), (34, 16, 38)], 1.3, '#ffffff', gloss(), .8, 8)
+def corona_(oro, joya, base=1):
+    P([(-46, 34), (-54, -22), (-28, 4), (0, -46), (28, 4), (54, -22), (46, 34)][::-1], 0, 18, oro, gloss(), 6); P([(-48, 24), (48, 24), (46, 42), (-46, 42)], 2, 25, mix(oro, '#ffffff', .25), gloss(), 4); [E(x, y, 14, r, r, r*.8, joya, gloss(), n=22) for x, y, r in ((-54, -26, 7), (0, -50, 9), (54, -26, 7))]; [E(x, 33, 25, 7, 5.6, 5, joya, gloss(), n=20) for x in (-28, 0, 28)]
+def re_corona(): corona_('#ffc02a', '#ff3a4e')
+def re_calavera():
+    P([(-34, -14), (-26, -40), (0, -50), (26, -40), (34, -14), (30, 12), (18, 20), (18, 38), (-18, 38), (-18, 20), (-30, 12)], 0, 30, '#f2ecd8', gloss(), 11); [E(s*14, -6, 27, 9.6, 11, 6, '#14301e', gloss()) for s in (-1, 1)]; [E(s*14, -5, 32, 4.4, 5, 3, '#5aff8a', glow(3)) for s in (-1, 1)]; P([(0, 8), (5, 18), (-5, 18)], 27, 31, '#3a3428', gloss(), 1); [B(gloss()).add(tr(cbox(2, 14, 3, .6), x, 31, 27), '#6a6048') for x in (-8, 0, 8)]
+    [T([(s*26, -36, 14), (s*48, -44, 16), (s*54, -60, 22)], 6.4, '#5a4a40', gloss(), 1.4, 12) for s in (-1, 1)]; P([(-30, -34), (-24, -56), (-10, -44), (0, -62), (10, -44), (24, -56), (30, -34)], 20, 33, '#b8963a', gold(), 3)
+def re_tridente():
+    a = -.62; q = lambda L: rota(L, a); T([(*p, 12) for p in q([(0, 62), (0, -16)])], 5.6, '#7a2a18', gloss(), 5.6, 14); bisel(Polygon(q([(-29, -52), (-35, -28), (-27, -8), (0, 2), (27, -8), (35, -28), (29, -52), (20, -34), (17, -20), (6, -15), (8, -46), (0, -64), (-8, -46), (-6, -15), (-17, -20), (-20, -34)])), 4, 24, 3, 5, '#ff8a2a', gloss()); [E(*q([(0, y)])[0], 16, 8, 8, 7, '#ffc42a', gloss()) for y in (4, 60)]
+def re_ojo():
+    P([(math.cos(t)*58, math.sin(t)*36*(1-.24*math.cos(t)**2)) for t in np.linspace(0, TAU, 41)[:-1]], 0, 18, '#f6eedc', gloss(), 9); E(0, 0, 14, 28, 28, 14, '#ffb21a', gloss(), n=40); [T([(math.cos(a)*11, math.sin(a)*11, 27), (math.cos(a)*24, math.sin(a)*24, 21)], 1.3, '#a85a08', gloss(), .7, 6) for a in np.linspace(0, TAU, 17)[:-1]]; E(0, 0, 25, 8, 22, 6, '#1a0a24', gloss(), n=30); E(-9, -12, 31, 5, 4, 2.4, '#ffffff', gloss()); T([(math.cos(t)*56, math.sin(t)*35*(1-.24*math.cos(t)**2), 9) for t in np.linspace(0, TAU, 60)], 4.6, '#7a4ad0', gloss(), n=12)
+def re_medallon():
+    T([(-34, -60, 6), (-16, -34, 10)], 6, '#2a6ab0', cloth(), 6, 12); T([(34, -60, 6), (16, -34, 10)], 6, '#2a6ab0', cloth(), 6, 12); B(gloss(), True).add(tr(cyl(46, 16, 60, 5), 0, 8, 2), '#ffbe2a'); B(gloss(), True).add(tr(cyl(36, 4, 60, 1.6), 0, 8, 17), '#1a4a78')
+    for a in np.linspace(0, TAU, 7)[:-1]: T([(0, 8, 23), (math.cos(a)*28, 8+math.sin(a)*28, 23)], 3.4, '#e8fbff', gloss(), 2.4, 10); [T([(math.cos(a)*17, 8+math.sin(a)*17, 23), (math.cos(a+s*.5)*26, 8+math.sin(a+s*.5)*26, 23)], 2.2, '#9ae4ff', gloss(), 1.4, 8) for s in (-1, 1)]
+def re_lupa(): bisel(shapely.affinity.translate(anillo_(27, 39), -14, -14), 4, 22, 4, 5, '#ffb81a', gloss()); B(gloss(), True).add(tr(cyl(28, 5, 50, 1), -14, -14, 6), '#8adcf6'); E(-24, -26, 11, 11, 5, 2, '#ffffff', gloss(), rot=-.7); T([(14, 14, 12), (24, 24, 12)], 8, '#ffcf5a', gloss(), 8, 16); T([(24, 24, 12), (50, 50, 12)], 11, '#8a4a22', wood(), 9, 18)
+def re_pagina():
+    P(rota([(-36, -50), (36, -50), (36, 50), (-36, 50)], .14), 0, 10, '#d8c090', cloth(), 2); P(rota([(-36, -50), (22, -50), (36, -36), (36, 50), (-36, 50)], -.05), 11, 20, '#fff6de', cloth(), 2); [P(rota([(-24, y), (u, y), (u, y+5), (-24, y+5)], -.05), 19, 22, '#8a7452', cloth(), .8) for y, u in ((-32, 14), (-18, 25), (-4, 20), (10, 25), (24, 4))]; E(17, 31, 22, 9, 9, 5, '#e0303c', gloss(), n=26)
+def re_tulipan():
+    T([(0, 6, 8), (3, 34, 8), (0, 60, 8)], 5, '#3f9a3a', gloss(), 4, 12); [P([(0, 54), (s*18, 36), (s*40, 12), (s*34, 38), (s*14, 56)][::s], 2, 13, '#58b848', gloss(), 3) for s in (-1, 1)]; [E(s*17, -20, 16, 17, 32, 14, '#f0508e', gloss(), rot=s*.22, n=30) for s in (-1, 1)]; E(0, -16, 22, 18, 34, 15, '#ff7ab0', gloss(), n=32); E(-6, -28, 36, 4, 11, 2, '#ffe0ee', gloss(), rot=.1)
+def re_candado(): T([(-22, 0, 14), (-22, -26, 14), (-12, -44, 14), (12, -44, 14), (22, -26, 14), (22, 0, 14)], 7.4, '#b8c2d4', acero(), n=18); P([(-38, -6), (38, -6), (38, 50), (-38, 50)], 0, 30, '#ffb81a', gloss(), 8); E(0, 16, 29, 8, 8, 4, '#4a2a08', gloss()); P([(-4, 18), (4, 18), (6, 36), (-6, 36)], 27, 32, '#4a2a08', gloss(), 1)
+def re_carrito():
+    T([(-60, -40, 12), (-44, -40, 12), (-24, 24, 12), (42, 24, 12)], 5, '#c2cad8', acero(), n=14); P([(-38, -28), (56, -28), (44, 14), (-26, 14)], 4, 22, '#3aa0ff', gloss(), 5); [T([(-34+k*17.5, -26, 23), (-24+k*15, 12, 23)], 2.4, '#d8f0ff', gloss(), n=8) for k in range(1, 5)]; T([(-33, -8, 23), (49, -8, 23)], 2.4, '#d8f0ff', gloss(), n=8); [(B(soil(), True).add(tr(cyl(11, 14, 26, 3), x, 44, 4), '#2c323e'), E(x, 44, 19, 5, 5, 3, '#ffc42a', gloss())) for x in (-16, 34)]
+def re_martillo(): P(rota([(-6, -20), (6, -20), (7, 62), (-7, 62)], .72), 6, 20, '#9a5a2a', wood(), 4); q = lambda L: rota(L, .72); P(q([(-40, -46), (30, -46), (44, -34), (44, -20), (30, -10), (-40, -10)]), 0, 34, '#8a96b0', acero(), 7); P(q([(-14, -49), (12, -49), (12, -7), (-14, -7)]), 2, 38, '#ffb81a', gloss(), 4); [P([(x+a, y+b) for a, b in estrella_(r, r*.36)[::-1]], 8, 16, '#c8f4ff', gloss(), 1.6) for x, y, r in ((-48, 30, 13), (-30, 50, 9))]
+def re_destello(): P([(math.cos(a)*r, math.sin(a)*r) for k in range(16) for a, r in [(k*TAU/16-1.571, 60 if k % 4 == 0 else 34 if k % 2 == 0 else 15)]], 0, 20, '#ffd84a', gloss(), 5); E(0, 0, 18, 15, 15, 8, '#fffbe0', glow(2), n=28)
+REINO = [ic_copo, re_caramelo, ic_llama, re_luna, re_cubo, re_corona, re_calavera, re_tridente, re_ojo, re_medallon, re_lupa, re_pagina, re_tulipan, re_candado, re_carrito, re_martillo, re_destello, ic_rayo, ic_recarga, lu_duelo]
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -635,6 +679,7 @@ if __name__ == '__main__':
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
     elif hoja == 'topo': [grupo(lambda f=f: monticulo(f), 64+i*128, 64) for i, f in enumerate((0, .33, .66, None))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-topo.webp
     elif hoja == 'buceo': [grupo(lambda f=f: buceo(f), 64+i*128, 64) for i, f in enumerate((0, .25, .5, .75))]; shoot(sys.argv[1], 0, 0, 512, 128, esc, 40, alpha=True, expo=-.5, look='High Contrast')   # fx-buceo.webp
+    elif hoja == 'tinta': [grupo(lambda i=i: (espectro if i < 4 else gota_)((i % 4)/4), 64+(i % 4)*128+(8 if i < 4 else 0), 64+(i//4)*128) for i in range(8)]; shoot(sys.argv[1], 0, 0, 512, 256, esc, 40, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-tinta.webp: arriba el fantasma, abajo el disparo
     elif hoja == 'cine': pelicula(); shoot(sys.argv[1], 0, 0, 512, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cine.webp
     elif hoja == 'billete': [grupo(lambda i=i: billete(i), 66+(i % 4)*132, 38+(i//4)*76) for i in range(8)]; shoot(sys.argv[1], 0, 0, 528, 152, esc, 40, alpha=True, expo=.1, look='Medium High Contrast')   # fx-billete.webp
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
@@ -650,6 +695,7 @@ if __name__ == '__main__':
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
     elif hoja == 'lugares': [grupo(f, 64+(i % 4)*128, 64+(i//4)*128) for i, f in enumerate(LUGARES)]; shoot(sys.argv[1], 0, 0, 512, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-lugares.webp: símbolos de los carteles de la base (ST_ICON en js/05-base.js)
+    elif hoja == 'reino': [grupo(f, 64+(i % 5)*128, 64+(i//5)*128) for i, f in enumerate(REINO)]; shoot(sys.argv[1], 0, 0, 640, 512, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-reino.webp
     elif hoja == 'iconos': [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS)]; shoot(sys.argv[1], 0, 0, 1024, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
     elif hoja == 'logo': grupo(logo, 450, 160); shoot(sys.argv[1], 0, 0, 900, 320, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # logo.webp: rótulo de la portada
     elif hoja == 'sala': gacha_sala(); shoot(sys.argv[1], 0, 0, 760, 380, esc, 48, expo=-.35, look='Medium High Contrast')   # gacha-sala.webp

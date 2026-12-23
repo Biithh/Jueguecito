@@ -98,7 +98,7 @@ function shootGun() {
     const ace = c.id === 'tahur' && Math.random() < 0.08 + (P.aceChance || 0);
     bulletOut(gx, gy, a, sp, c.dmg * P.wDmg * (boosted ? 1.6 : 1) * (ace ? 3 : 1), {
       paint: c.id === 'mancha', ace, carrotBoom: c.id === 'conejo' && P.carrotBoom, saltStun: c.id === 'embaucador', suit: c.id === 'tahur' ? Math.floor(Math.random() * 4) : 0,
-      boom: ace ? { r: 65, k: 0.7 } : c.id === 'furia' ? { r: 70, k: 0.8 } : c.id === 'esponja' ? { r: 34 * (P.bubBig || 1), k: 0.5, col: EF_JABON } : c.id === 'conejo' && P.carrotBoom ? { r: 60, k: 0.6 } : c.id === 'guerrero' ? { r: 55, k: 0.6, col: '#8fd0ff' } : P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: (c.id === 'escarcha' && P.iceStun) || (c.id === 'esponja' && P.bubbleTrap),
+      boom: ace ? { r: 65, k: 0.7 } : c.id === 'furia' ? { r: 70, k: 0.8, col: '#9a5cff' } : c.id === 'esponja' ? { r: 34 * (P.bubBig || 1), k: 0.5, col: EF_JABON } : c.id === 'conejo' && P.carrotBoom ? { r: 60, k: 0.6 } : c.id === 'guerrero' ? { r: 55, k: 0.6, col: '#8fd0ff' } : P.knifeBoom || (c.id === 'hechicero' && P.runeBoom) ? { r: 55, k: 0.6 } : null, homing: c.homing || 0, iceStun: (c.id === 'escarcha' && P.iceStun) || (c.id === 'esponja' && P.bubbleTrap),
       life: c.range * P.rangeMult / c.bulletSpeed, hitsLeft: 1 + (c.pierce || 0) + P.pierce, r: c.bulletSize * (P.transform > 0 ? 1.5 : 1),
       color: ace ? '#facc15' : dragon ? '#f97316' : boosted ? '#f87171' : sprout ? ['#ef4444', '#facc15', '#3b82f6'][i % 3] : P.transform > 0 ? '#fde047' : c.bullet,
       knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle, bounce: c.id === 'rayo', mk: c.id === 'mechakaiju' ? 1 : 0,

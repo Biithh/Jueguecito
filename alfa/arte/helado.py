@@ -12,7 +12,7 @@ def aguja(L, r, n=6, p=.3): return lathe([(r*.7, 0), (r, L*p*.6), (r*.86, L*p), 
 # r: colores de lo fino a lo gordo · f: fondo de las juntas · v: velo de encima (escarcha, azúcar, chispas) · mat: cómo brilla
 HIE = [dict(r=['#b4dcf2', '#6fb2e0', '#2463ae'], f='#1d5a94', v='#f4fbff', nv=.6, ve='#ffffff', vk=.55, k=dict(rough=.16, noise=.24, nscale=1.7, bump=.18, bscale=7, coat=.55, ao=.45)),
        dict(r=['#f6bcd6', '#e678b2', '#98266f'], f='#7a1c58', v='#fff2f8', nv=.85, ve='#ffe6f2', vk=.4, k=dict(rough=.36, noise=.18, nscale=2, bump=.4, bscale=36, coat=.4, ao=.45)),
-       dict(r=['#5c5066', '#352a3c', '#1a121e'], f='', v='#8a7078', nv=0, ve='#ff7a2a', vk=.5, k=dict(rough=.24, noise=.3, nscale=1.6, bump=.14, bscale=6, coat=.55, ao=.3)),
+       dict(r=['#5c5066', '#352a3c', '#1a121e'], f='', v='#8a7078', nv=0, ve='#ff7a2a', vk=.5, k=dict(rough=.34, noise=.3, nscale=1.6, bump=.14, bscale=6, coat=.25, ao=.3)),
        dict(r=['#b494ee', '#7444cc', '#331070'], f='#2a0c5c', v='#e6d4ff', nv=0, ve='#e0c4ff', vk=.5, k=dict(rough=.16, noise=.3, nscale=1.8, bump=.14, bscale=6, coat=.6, ao=.45)),
        dict(r=['#c8eef8', '#7cccde', '#1c7ea6'], f='#12607e', v='#ffffff', nv=.95, ve='#ffffff', vk=.7, k=dict(rough=.1, noise=.24, nscale=1.5, bump=.24, bscale=6, coat=.7, ao=.45))]
 def mhielo():   # material de los bloques: el color del bloque con vetas quebradas por dentro (dos redes de celdas a distinta escala) y un velo más claro donde el ruido sube
@@ -24,7 +24,7 @@ def mhielo():   # material de los bloques: el color del bloque con vetas quebrad
         v = n.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = esc; L.new(av.outputs[0], v.inputs['Vector']); r = n.new('ShaderNodeMapRange'); r.inputs[1].default_value = 0; r.inputs[2].default_value = an; r.inputs[3].default_value = K['vk']*f; r.inputs[4].default_value = 0; L.new(v.outputs['Distance'], r.inputs[0])
         q = n.new('ShaderNodeMath'); q.operation = 'MULTIPLY'; u = n.new('ShaderNodeMapRange'); u.inputs[1].default_value = .42; u.inputs[2].default_value = .62; L.new(ru.outputs['Fac'], u.inputs[0]); L.new(r.outputs[0], q.inputs[0]); L.new(u.outputs[0], q.inputs[1])
         mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(q.outputs[0], mx.inputs['Factor']); L.new(col, mx.inputs[6]); mx.inputs[7].default_value = (*lin(K['ve']), 1); col = mx.outputs[2]
-    L.new(col, b.inputs['Base Color']); b.inputs['Emission Strength'].default_value = .12 if N != 2 else .3; L.new(col, b.inputs['Emission Color']) if N != 2 else None
+    L.new(col, b.inputs['Base Color']); b.inputs['Emission Strength'].default_value = .12 if N != 2 else 0; L.new(col, b.inputs['Emission Color']) if N != 2 else None
     return m
 def bloque(p, rk, sp, i, K):   # un bloque tallado: canto ancho, corona en facetas desiguales y una cara de arriba partida en dos o tres planos
     R = random.Random(9100+N*7919+i); P_ = Polygon(p).buffer(-.9, join_style=2)
@@ -43,12 +43,113 @@ def bloque(p, rk, sp, i, K):   # un bloque tallado: canto ancho, corona en facet
     if N == 1 and R.random() < .5: [el(c[0]+R.uniform(-.6, .6)*rin, c[1]+R.uniform(-.6, .6)*rin, h+2, 1.5, 1.5, 1.5, R.choice(['#ffffff', '#ffd1e6', '#fff0b0']), n=7) for _ in range(R.randint(2, 6))]
     if sp == 1:   # núcleo explosivo: una esfera encendida medio enterrada, con esquirlas alrededor
         b = ['#ff7a3c', '#5ee6b0', '#ffd43c', '#4ade80', '#ff8a2a'][N]; q = max(7, rin*.55); el(*c, h, q, q, q*.8, b, glow(4), n=22); B(gloss(), True).add(tr(torus(q*1.12, 1.8, 26, 7), *c, h+1.6), '#2a2430'); [B(glow(3), True).add(tube(cur([(*pol(*c, a+R.uniform(-.25, .25), q*u), h+1.8+(u < 1.2)*.6) for u in (1.05, 1.4, 1.7, 2.1)]), 1, 6, .25), b) for a in np.linspace(0, TAU, 8)[:-1]]
-    if sp == 2:   # veta de oro: filones que asoman y pepitas
-        for u in range(3): a = R.uniform(0, TAU); q = [c+np.array([math.cos(a), math.sin(a)])*s_*rin*.85+np.array([R.uniform(-4, 4), R.uniform(-4, 4)]) for s_ in (-1, -.4, .2, 1)]; B(gold(), True).add(tube(cur([(*v, h+.6+R.uniform(0, 1.4)) for v in q]), R.uniform(1.2, 2.2), 7), '#ffc23a')
-        for _ in range(7): q = pol(*c, R.uniform(0, TAU), R.uniform(0, .75)*rin); B(gold()).add(tr(rock(R.uniform(2.4, 4.6), .9, .3), *q, h+1), '#ffd05a')
+    if sp == 2:   # veta de oro: un filón que cruza el bloque y pepitas gordas agarradas a él
+        a = R.uniform(0, TAU); u = np.array([math.cos(a), math.sin(a)]); w = np.array([-u[1], u[0]]); q = [c+u*s_*rin*.92+w*R.uniform(-.22, .22)*rin for s_ in (-1, -.5, 0, .5, 1)]; B(gold(), True).add(tube(cur([(*v, h+.2) for v in q]), 2.6, 8), '#e8a41c')
+        for v in q: [B(gold()).add(tr(rock(R.uniform(2.6, 5.4)*min(1.2, rin/16), .85, .3), *(v*.94+c*.06+np.array([R.gauss(0, 2.4), R.gauss(0, 2.4)])), h+1.4), R.choice(['#ffd05a', '#ffbe2e', '#ffe08a'])) for _ in range(3)]
 def hielo():
-    K = HIE[N]; slab(sbox(-20, -20, W+20, H+20), -14, -9, K['f'] or '#ffffff', lava('juntas', 5, 5, crust='#1a0604', mid='#8a1c06') if N == 2 else mat('junta', .6, noise=.3, ao=.2, emit=.35), 0)
+    K = HIE[N]; slab(sbox(-20, -20, W+20, H+20), -14, -9, K['f'] or '#ffffff', lava('juntas', 2.2, .9, crust='#240804', mid='#a82a08', core='#ffb04a') if N == 2 else mat('junta', .6, noise=.3, ao=.2, emit=.35), 0)
     for i, (rk, sp, q) in enumerate(D['c']): bloque(np.array(q).reshape(-1, 2), rk, 0 if sp == 9 else sp, i, K)
+# ---------------------------------------------------------------- los suelos de debajo
+CASR = sbox(CX-190, CY-135, CX+190, CY+135); TODO = sbox(-10, -10, W+10, H+10); HX = lambda n, sd: np.random.default_rng(sd)
+def charcos(n, m, tipo, orilla, r=(26, 62), sd=5, lago_=(178, 26)):   # lago donde estaba el castillo y charcos repartidos; devuelve la región de agua
+    L_ = [irreg(Point(CX, CY).buffer(lago_[0]), -lago_[1], 16, 9+N, 40, 12)]; L_ += [irreg(Point(x, y).buffer(RNG.uniform(*r)), -10, 10, 30+i, 18, 5) for i, (x, y) in enumerate(dispersa(TODO.buffer(-90).difference(Point(CX, CY).buffer(330)).difference(Point(IX, IY).buffer(170)), n, 260, sd))]
+    [lago(q, m, tipo, orilla=orilla, corte=0, prof=22, s=(5, 11)) for q in L_]; return unary_union(L_)
+def pasos(A, B_, cols, sd, w=26, m=None):   # sendero de losas sueltas entre dos puntos, un poco torcido
+    q = random.Random(sd); n = max(3, int(math.hypot(B_[0]-A[0], B_[1]-A[1])/46)); L = suave(LineString([(A[0]+(B_[0]-A[0])*i/n+q.gauss(0, 26)*(0 < i < n), A[1]+(B_[1]-A[1])*i/n+q.gauss(0, 26)*(0 < i < n)) for i in range(n+1)]))
+    for i in range(int(L.length/50)):
+        p = L.interpolate(i*50); s = q.choice((-1, 1))*9; a = q.uniform(0, 6); B(m or stone()).add(tr(prism(irreg(Point(0, 0).buffer(w*q.uniform(.5, .66)), -3, 3, i+sd, 14, 3), -4, 4, 1.8), p.x+q.gauss(0, 4), p.y+s, gz(p.x, p.y), rot=a), pick(cols))
+    return L
+def prado():
+    PIED = ['#a9a294', '#918a7c', '#c0baac', '#7f796c']; ag = charcos(13, water('charco', '#1c6a94', '#6cc4de', '#eafaff', scale=2.2), 'agua', PIED); seco = TODO.difference(ag.buffer(6)); cam = pasos((IX, IY), (CX, CY+205), ['#c8bfa8', '#b4aa92', '#d8d0ba'], 4).buffer(12); suelo(lambda X, Y, Z: ramp(.5+.5*wob(X, Y, .006, 3)+NR.normal(0, .08, np.shape(X)), [(0, '#38702f'), (.5, '#4c8a3a'), (1, '#6aa84a')])); 
+    briznas(seco.difference(cam), .11, ('#3c7a32', '#6fae4a', '#2a5f28'), (6, 13)); n = 12000; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(seco, X, Y) & (wob(X, Y, .011, 5) > .15); matas(X[o], Y[o], NR.uniform(5, 11, o.sum()), HOJ_ := ['#2f7a34', '#4fa045', '#8fce5c'], ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'], k=5, kp=6, alto=1.2)
+    for x, y in dispersa(seco.buffer(-30).difference(cam), 74, 120, 6): k = RNG.random(); (rocas([(x, y, RNG.uniform(8, 22))], PIED) if k < .5 else bush(x, y, RNG.uniform(16, 30), -4, cols=('#1f5a2a', '#2f7a34', '#5fae48', '#b8e878'), leafs=4.6, flowers=(['#fff', '#ffd84a', '#ff9ac8'], .06)) if k < .85 else [(B(stone(), True).add(tr(cyl(r*.36, r*.9, 12, 1), x+a, y+b, 0), '#f4e6c8'), B(gloss(), True).add(tr(ball(r, 18, True), x+a, y+b, r*.8), '#e0483f'), [el(x+a+math.cos(q)*r*.55, y+b+math.sin(q)*r*.55, r*1.52, r*.17, r*.17, r*.12, '#fff6ea', n=8) for q in range(5)]) for a, b, r in ((0, 0, 13), (20, 9, 8), (-13, 15, 7))])
+    [flores(x, y, 34, 46, ['#fef08a', '#fbcfe8', '#ffffff', '#c4b5fd'], libre=seco) for x, y in dispersa(seco.buffer(-40), 40, 190, 8)]
+def dulce():
+    COLS = ['#f472b6', '#fde047', '#60a5fa', '#4ade80', '#ffffff', '#fb923c']; ag = charcos(10, water('sirope', '#8c0f34', '#f0587e', '#ffd8e4', scale=1.5, wave=.2), 'agua', ['#f8c0d8', '#fff0f6', '#f490b8'], sd=8); choc = lambda: mat('choco', .34, noise=.14, nscale=2, bump=.1, bscale=14, coat=.35, ao=.6)
+    slab(TODO.difference(ag.buffer(-6)), -14, -6, '#5a2e16', choc(), 1); shapely.prepare(ag); fu = ag.buffer(4); shapely.prepare(fu)
+    for j in range(H//80+1):
+        for i in range(W//80+1):
+            q = sbox(i*80+2, j*80+2, i*80+78, j*80+78).difference(fu); c = pick(['#6a3a1c', '#5c3016', '#74441f'], .05)
+            for g in polys(q): g.area > 200 and (B(choc()).add(prism(g, -10, 0, 5), c), [B(choc()).add(prism(u, -1, 3.4, 3), c*1.12) for u in polys(g.buffer(-14))])
+    n = 5200; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n)
+    for x, y in zip(X, Y): (shapely.contains_xy(fu, x, y) or wob(np.array([x]), np.array([y]), .008, 2)[0] < -.2) or B(gloss(), True).add(tr(tube([(-3.4, 0, 0), (3.4, 0, 0)], 1.25, 6), x, y, 4, rot=RNG.uniform(0, 3)), RNG.choice(COLS))
+    lib = TODO.buffer(-50).difference(fu.buffer(26))
+    for i, (x, y) in enumerate(dispersa(lib, 150, 96, 3)):
+        k = i % 6; c = RNG.choice(COLS[:4]+COLS[5:]); a = RNG.uniform(0, TAU)
+        if k == 0: B(gloss(), True).add(tr(tube([(0, 0, 3), (58, 0, 3)], 2.6, 9), x, y, 3, rot=a), '#fff6ee'); grupo(lambda: (B(gloss(), True).add(tr(cyl(19, 9, 34, 3), 0, 0), c), B(gloss(), True).add(tube([(math.cos(q*.42)*q*.62, math.sin(q*.42)*q*.62, 9.4) for q in range(3, 27)], 1.7, 7), '#ffffff')), x, y, 3)   # piruleta
+        elif k == 1: grupo(lambda: (el(0, 0, 8, 12, 9, 8, c), [B(cloth(), True).add(prism([(s*11, -2), (s*24, -9), (s*22, 0), (s*24, 9), (s*11, 2)], 5, 8, 1), mix(c, '#ffffff', .35)) for s in (-1, 1)], [B(gloss(), True).add(tr(torus(9.2, 1.1, 24, 6), q, 0, 8, tilt=('Y', 1.57), s=(1-abs(q)*.03)), '#ffffff') for q in (-5, 0, 5)]), x, y, 3, a)   # caramelo envuelto
+        elif k == 2: B(mat('goma', .3, noise=.06, coat=.3, ao=.4, trans=.3), True).add(tr(lathe([(15, 0), (15, 4), (12, 14), (8, 19), (3, 21)], 26), x, y, 3), c); [el(*pol(x, y, RNG.uniform(0, 6), RNG.uniform(3, 14)), RNG.uniform(10, 19), .9, .9, .9, '#fff', n=6) for _ in range(22)]   # gominola azucarada
+        elif k == 3: grupo(lambda: [B(gloss(), True).add(g_, q_) for g_, q_ in striped([(math.cos(q)*14-14, math.sin(q)*14-24, 6) for q in np.linspace(3.1, 0, 12)]+[(0, q, 6) for q in range(-18, 36, 6)], 4.6, '#ffffff', '#e23b4e')] if 0 else (B(gloss(), True).add(tube([(math.cos(q)*13-13, -math.sin(q)*13-20, 6) for q in np.linspace(3.1, 0, 12)]+[(0, q, 6) for q in range(-14, 36, 6)], 4.8, 10), '#ffffff'), [B(gloss(), True).add(tr(torus(4.7, 1.3, 16, 6), 0, q, 6, tilt=('X', 1.57), rot=.25), '#e23b4e') for q in range(-16, 36, 7)], [B(gloss(), True).add(tr(torus(4.7, 1.3, 16, 6), math.cos(q)*13-13, -math.sin(q)*13-20, 6, tilt=('X', 1.57), rot=-q), '#e23b4e') for q in (.5, 1.1, 1.7, 2.3, 2.9)]), x, y, 3, a)   # bastón
+        elif k == 4: [(B(cloth(), True).add(tr(cyl(9, 11, 22, 3), x+u, y+v, 3), pick(['#ffffff', '#ffd6e6', '#fff4d0'], .02))) for u, v in ((0, 0), (17, 7), (4, 18))]   # nubes de azúcar
+        else: B(mat('galleta', .85, noise=.16, bump=.4, bscale=26), True).add(tr(cyl(21, 7, 30, 3), x, y, 3), '#d09a5a'); [el(x+RNG.gauss(0, 8), y+RNG.gauss(0, 8), 10, 2.7, 2.7, 2, '#3a1c0c', n=8) for _ in range(9)]   # galleta con pepitas
+def brasas():
+    PB = ['#8a5038', '#7a4430', '#9a5e42', '#6c3a2a']; PO = ['#3a302e', '#2c2422', '#4a3e3a', '#221a1a']; mz = lava('lavas', 1.5, 1.1, mid='#c4360c'); ag = charcos(12, mz, 'lava', PO, r=(30, 74), sd=6); slab(TODO.difference(ag), -20, -9, '#ffffff', lava('grietas', .55, .8, crust='#1c0a06', mid='#6a1a06', core='#ffa040'), 0); fu = ag.buffer(8); shapely.prepare(fu)
+    cobbles(TODO.difference(fu), 74, -1, 9, PB, gap=5, b=3.4, uneven=3)
+    for x, y in dispersa(TODO.buffer(-30).difference(fu.buffer(18)), 130, 92, 4):
+        k = RNG.random()
+        if k < .5: [B(stone()).add(tr(aguja(RNG.uniform(16, 40), RNG.uniform(6, 13), 6, .5), x+RNG.gauss(0, 11), y+RNG.gauss(0, 11), -4, tilt=('X', RNG.uniform(-.3, .3)), rot=RNG.uniform(0, 6)), pick(PO)) for _ in range(5)]
+        elif k < .8: rocas([(x+RNG.gauss(0, 12), y+RNG.gauss(0, 12), RNG.uniform(7, 19)) for _ in range(3)], PO)
+        else: B(stone(), True).add(tr(lathe([(26, -4), (17, 9), (12, 15), (9, 15), (7, 9)], 18), x, y, 0), '#3a2c28'); B(glow(5), True).add(tr(cyl(8, 2, 18, .4), x, y, 8), '#ff8a2a')   # respiradero
+    [el(RNG.uniform(0, W), RNG.uniform(0, H), RNG.uniform(0, 4), 1.5, 1.5, 1.5, RNG.choice(['#ff9a3a', '#ffd86a']), glow(5), n=6) for _ in range(900)]
+def sombras():
+    PN = ['#34363f', '#2a2c36', '#3e404c', '#24252e']; ag = charcos(9, water('nocturna', '#1a0540', '#6a3ad0', '#d8c4ff', scale=1.9), 'agua', PN, sd=9); fu = ag.buffer(8); shapely.prepare(fu); slab(TODO.difference(ag), -20, -8, '#0c0716', soil(), 0)
+    ashlar(TODO.difference(fu), 74, 70, 130, 0, 9, PN, ang=.12, gap=5, b=3); lib = TODO.buffer(-40).difference(fu.buffer(22))
+    for i, (x, y) in enumerate(dispersa(lib, 170, 92, 5)):
+        k = i % 5; a = RNG.uniform(0, TAU)
+        if k in (0, 1):   # setas de luz
+            for u, v, r in ((0, 0, 11), (15, 8, 7), (-9, 13, 6), (7, -13, 5)): c = '#4ade80' if i % 2 else '#7ae0ff'; B(cloth(), True).add(tr(cyl(r*.3, r, 10, 1), x+u, y+v, 0), '#cfe8d8'); B(glow(1.6), True).add(tr(lathe([(r, 0), (r*.92, r*.34), (r*.5, r*.62), (.4, r*.7)], 18), x+u, y+v, r*.9), c); [el(x+u+math.cos(q)*r*.55, y+v+math.sin(q)*r*.55, r*1.5, r*.15, r*.15, r*.1, '#ffffff', n=7) for q in range(4)]
+        elif k == 2: B(glow(1.8), True).add(tr(torus(20, 1.3, 40, 6), x, y, 1.4), '#a78bfa'); [B(glow(1.8), True).add(tube([(*pol(x, y, q, 17), 1.6), (*pol(x, y, q+2.4, 17), 1.6)], 1.1, 6), '#a78bfa') for q in np.linspace(a, a+TAU, 6)[:-1]]   # sello
+        elif k == 3: [B(mat('amatista', .12, noise=.2, coat=.8, ao=.4)).add(tr(aguja(RNG.uniform(20, 46), RNG.uniform(5, 9)), x+RNG.gauss(0, 9), y+RNG.gauss(0, 9), -3, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.1, .7))), pick(['#8a5ae0', '#b494f4', '#5a2cb0'])) for _ in range(8)]
+        else: rocas([(x+RNG.gauss(0, 14), y+RNG.gauss(0, 14), RNG.uniform(7, 17)) for _ in range(3)], PN); matas(x+NR.uniform(-26, 26, 12), y+NR.uniform(-26, 26, 12), 9, ['#2a5a4a', '#3a7a5a', '#4a3a7a'], k=7)
+def deshielo():
+    PT = ['#8494a8', '#6c7c90', '#9caabc', '#596a80']; ag = charcos(12, water('deshielo', '#0c5f7c', '#7ad8e4', '#ffffff', scale=2.1), 'agua', ['#dcecf4', '#b8d0de', '#98b0c0'], sd=11); fu = ag.buffer(6); shapely.prepare(fu); cam = pasos((IX, IY), (CX, CY+205), ['#8c9cb0', '#a2b0c2', '#78889c'], 9, 34).buffer(30)
+    nv = lambda X, Y: np.clip(.5+.9*fnoise(X, Y, .0052, 6), 0, 1); suelo(lambda X, Y, Z: ramp(nv(X, Y)+NR.normal(0, .02, np.shape(X)), [(0, '#4c5a48'), (.4, '#6a7560'), (.66, '#8c9a98'), (.72, '#cfdde8'), (1, '#e4eef5')])); hie = TODO.difference(fu).difference(cam); shapely.prepare(hie)
+    n = 15000; X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(hie, X, Y) & (nv(X, Y) < .64); matas(X[o], Y[o], NR.uniform(5, 10, o.sum()), ['#5a7a4a', '#7c9a58', '#a4b070'], ['#d8e8ff', '#ffffff', '#ffd8ec'], k=6, kp=5, alto=1.3)
+    for i, (x, y) in enumerate(dispersa(hie.buffer(-34), 120, 104, 7)):
+        k = i % 4
+        if k == 0: rocas([(x+RNG.gauss(0, 14), y+RNG.gauss(0, 14), RNG.uniform(9, 24)) for _ in range(3)], PT); el(x, y, 12, 15, 12, 7, '#ffffff', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2))
+        elif k == 1: [B(mat('hielot', .1, noise=.16, coat=.8, ao=.35)).add(tr(aguja(RNG.uniform(20, 44), RNG.uniform(5, 10)), x+RNG.gauss(0, 10), y+RNG.gauss(0, 10), -3, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.1, .7))), pick(['#bfeefa', '#7cd0e4', '#e8fbff'])) for _ in range(7)]
+        elif k == 2: bush(x, y, RNG.uniform(16, 26), -4, cols=('#2a5a4a', '#3a7a5e', '#6aa888', '#f2fbff'), leafs=4.4)
+        else: B(stone(), True).add(tr(cyl(24, 7, 32, 2), x, y, 0), pick(PT)); B(stone(), True).add(tr(torus(17, 2, 36, 7), x, y, 7), '#b4c2d2'); B(glow(1.5)).add(prism(star(x, y, 12, 4.6, 6), 6.6, 8.4, .6), '#6ae0f4')   # losa del templo con copo
+# ---------------------------------------------------------------- los castillos (340×240, centro en 170,120)
+def aguja_torre(x, y, r, h, muro, tejado, borde, m, nieve=None, cola=1.7, pin=None):   # torre redonda con almenas y chapitel de ocho caras
+    B(m, True).add(tr(lathe([(r*1.08, 0), (r, 6), (r*.96, h-8), (r*1.16, h), (r*1.16, h+7)], 28), x, y), muro); [B(m).add(tr(cbox(r*.3, r*.22, 7, 1), *pol(x, y, a, r*1.04), h+7, rot=a+1.57), borde) for a in np.linspace(0, TAU, 13)[:-1]]
+    B(m).add(tr(lathe([(r*.98, 0), (r*.62, r*.75*cola*.6), (r*.26, r*1.5*cola*.7), (.6, r*2*cola)], 8), x, y, h+6), tejado); [B(m, True).add(tube([(*pol(x, y, a, r*.98), h+6.6), (*pol(x, y, a, r*.62), h+6.6+r*.75*cola*.6), (*pol(x, y, a, r*.26), h+6.6+r*1.5*cola*.7), (x, y, h+6+r*2*cola)], 1.1, 6), borde) for a in np.linspace(0, TAU, 9)[:-1]]
+    pin and el(x, y, h+8+r*2*cola, 3.6, 3.6, 3.6, pin, glow(4))
+    if nieve: [el(*pol(x, y, a, r*1.05), h+13, r*.2, r*.16, 2.6, nieve, mat('nievec', .95, noise=.04, bump=.4, bscale=40, ao=.2), a+1.57, 10) for a in np.linspace(.2, TAU+.2, 9)[:-1] if RNG.random() < .7]
+def palacio(m, muro, borde, tejado, suelo_, luz_, nieve=None, ladr=None, cola=1.7, patio=None, torres=True):   # muralla con cuatro torres, patio, torre del homenaje y puerta al sur
+    cx, cy = 170, 120; mu = sbox(cx-122, cy-66, cx+122, cy+66); an = mu.difference(sbox(cx-88, cy-36, cx+88, cy+36)); slab(sbox(cx-126, cy-70, cx+126, cy+70), 0, 5, mix(muro, '#000000', .25), m, 2); ashlar(an, 11, 16, 30, 40, 42, ladr or [muro, mix(muro, '#ffffff', .15), mix(muro, '#000000', .1)], gap=1.2, b=1.4, m=m)
+    for s, (x0, x1) in ((-1, (-112, 112)), (1, (-112, 112))): [B(m).add(tr(cbox(10, 9, 9, 1.4), cx+x, cy+s*61, 40), borde) for x in np.arange(x0, x1+1, 18) if s < 0 or abs(x) > 26]
+    [B(m).add(tr(cbox(9, 10, 9, 1.4), cx+s*117, cy+y, 40), borde) for s in (-1, 1) for y in (-34, -17, 0, 17, 34)]; cobbles(sbox(cx-87, cy-35, cx+87, cy+35), 15, 6, 3, suelo_, gap=1.6, b=1, m=m if N in (0, 4) else None); patio and patio(cx, cy)
+    B(m).add(tr(cbox(62, 26, 52, 4), cx, cy+66), mix(muro, '#ffffff', .1)); B(glow(2.5)).add(tr(cbox(30, 5, 26, 1), cx, cy+79, 2), luz_); [B(m).add(tr(cbox(8, 8, 9, 1.4), cx+x, cy+y, 52), borde) for x in (-26, -9, 9, 26) for y in (57, 75)]
+    [aguja_torre(cx+a*122, cy+b*64, 25, 58, muro, tejado, borde, m, nieve, cola, luz_) for a in (-1, 1) for b in (-1, 1) if torres]
+    if nieve: [el(cx+RNG.uniform(-112, 112), cy+RNG.choice((-1, 1))*RNG.uniform(42, 60), 41.5, RNG.uniform(6, 15), RNG.uniform(4, 8), 2.4, nieve, mat('nievec', .95, noise=.04, bump=.4, bscale=40, ao=.2), RNG.uniform(-.3, .3), 12) for _ in range(26)]
+def castillo():
+    cx, cy = 170, 120
+    if N == 0:   # palacio de hielo: muros translúcidos, agujas de cristal y nieve en las almenas
+        m = mat('hieloc', .14, noise=.2, nscale=2, bump=.12, bscale=9, coat=.7, ao=.5); palacio(m, '#9fd2ee', '#e8f8ff', '#4a94d4', ['#d8f0fb', '#b8e0f4', '#eefaff'], '#7ae4ff', '#ffffff'); aguja_torre(cx, cy-6, 34, 72, '#b4def4', '#3a7cc4', '#f2fbff', m, '#ffffff', 1.9, '#aef0ff')
+        [B(m).add(tr(aguja(RNG.uniform(22, 46), RNG.uniform(5, 9)), *pol(cx, cy-6, a, 44), 4, rot=a+1.57, tilt=('X', RNG.uniform(.2, .5))), pick(['#6ab4e4', '#c8ecfb', '#3f8ed0'])) for a in np.linspace(0, TAU, 15)[:-1]]; [B(m).add(tr(aguja(RNG.uniform(24, 40), 7), cx+x, cy+y, 0, rot=math.atan2(y, x)+1.57, tilt=('X', .8)), pick(['#6ab4e4', '#c8ecfb'])) for x, y in ((-140, -20), (-140, 22), (140, -20), (140, 22), (-60, -74), (0, -76), (60, -74), (-70, 74), (70, 74))]
+    if N == 1:   # castillo de dulce: muros de bizcocho rosa, torres con copete de nata y cerezas
+        m = mat('bizcocho', .55, noise=.1, bump=.3, bscale=30, ao=.5, coat=.2); palacio(m, '#f4a0c4', '#fff4fa', '#d63a82', ['#fff0dc', '#ffe0ea', '#f8d0b8'], '#ffe07a', ladr=['#f7b0cc', '#ef94ba', '#fcc4da'], torres=False)
+        for x, y, r, z in ((-122, -64, 27, 62), (122, -64, 27, 62), (-122, 64, 27, 62), (122, 64, 27, 62), (0, -6, 38, 74)): B(m, True).add(tr(cyl(r*1.12, z, 30, 3), cx+x, cy+y), '#f090b8'); B(gloss(), True).add(tr(swirl(r*1.24, r*1.7, 7), cx+x, cy+y, z-2), '#fffaf4' if x else '#ffd0e4'); el(cx+x, cy+y, z+r*1.72, r*.26, r*.26, r*.26, '#d81f3c'); [B(gloss(), True).add(tr(tube([(-2.6, 0, 0), (2.6, 0, 0)], 1.1, 6), *pol(cx+x, cy+y, a, r*(1.05-q*.14)), z+8+q*r*.24, rot=a*3), RNG.choice(['#60a5fa', '#fde047', '#4ade80', '#fb7ab0'])) for q in range(4) for a in np.linspace(q, q+TAU, 8)[:-1]]
+        [el(cx+x, cy+s*66, 44, 8, 8, 7, ['#fde047', '#60a5fa', '#4ade80', '#fb923c'][i % 4], mat('goma', .3, noise=.06, coat=.3, ao=.4, trans=.3)) for s in (-1, 1) for i, x in enumerate(range(-90, 91, 22)) if s < 0 or abs(x) > 34]
+    if N == 2:   # fortaleza de obsidiana con el patio lleno de lava y cuernos en las torres
+        m = mat('obsid', .28, noise=.24, bump=.24, bscale=12, coat=.5, ao=.45); palacio(m, '#4a3a42', '#6a5458', '#8a2410', ['#2a2024', '#1c1416', '#362a2e'], '#ff8a2a', cola=1.3, patio=lambda x, y: slab(irreg(sbox(x-80, y-28, x+80, y+28), -5, 3, 3, 14, 4), 8.6, 10, '#fff', lava('patio', 2.4, .9, crust='#3a0c04', mid='#c23a0a'), .6)); aguja_torre(cx, cy-6, 33, 66, '#4a3a42', '#a82c10', '#ff9a4a', m, None, 1.4, '#ffd04a')
+        [B(m, True).add(tube(cur([(*pol(cx+x, cy+y, a, r), z), (*pol(cx+x, cy+y, a, r*1.5), z+6), (*pol(cx+x, cy+y, a+.18, r*1.75), z+24)]), 6 if r > 30 else 4.6, 10, .5), '#e8d4b8') for x, y, r, z, A in ((-122, -64, 25, 54, (3.9, 2.4, 5.4)), (122, -64, 25, 54, (-.8, .7, -2.2)), (-122, 64, 25, 54, (2.4, 3.9, .9)), (122, 64, 25, 54, (.8, -.7, 2.2)), (0, -6, 33, 64, (0, 3.14))) for a in A]
+    if N == 3:   # torreón de la Nocheósfera: piedra violeta, cristales y ventanas de luz verde
+        m = mat('piedran', .5, noise=.24, bump=.4, bscale=18, coat=.2, ao=.5); palacio(m, '#4c3480', '#7a5cc0', '#2c1260', ['#2a1c4a', '#382660', '#1e1238'], '#4ade80', cola=2.3); aguja_torre(cx, cy-6, 35, 74, '#543a8c', '#341670', '#9a7ae0', m, None, 2.2, '#4ade80'); [B(glow(3)).add(tr(cbox(5, 3, 12, .8), *pol(cx+x, cy+y, a, r), z, rot=a+1.57), '#6aff9a') for x, y, r, z in ((-122, -64, 26, 34), (122, -64, 26, 34), (-122, 64, 26, 34), (122, 64, 26, 34), (0, -6, 35.5, 50)) for a in np.linspace(.3, TAU+.3, 7)[:-1]]
+        [B(mat('amatista', .12, noise=.2, coat=.8, ao=.4)).add(tr(aguja(RNG.uniform(22, 42), RNG.uniform(5, 9)), cx+x+RNG.gauss(0, 8), cy+y+RNG.gauss(0, 5), 0, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.1, .6))), pick(['#8a5ae0', '#b494f4', '#5a2cb0'])) for x, y in ((-148, 0), (148, 0), (-56, -78), (56, -78), (-74, 80), (74, 80), (-60, 20), (60, 20), (-60, -24), (60, -24)) for _ in range(4)]
+    if N == 4:   # templo del hielo eterno: tejados a cuatro aguas en dos pisos, columnas heladas y nieve
+        m = mat('hieloc', .14, noise=.2, nscale=2, bump=.12, bscale=9, coat=.7, ao=.5); t_ = mat('teja', .4, noise=.14, bump=.2, bscale=20, coat=.3); nv = mat('nievec', .95, noise=.04, bump=.4, bscale=40, ao=.2); slab(sbox(cx-150, cy-94, cx+150, cy+94), 0, 8, '#8c9cb0', stone(), 3); cobbles(sbox(cx-146, cy-90, cx+146, cy+90), 22, 11, 4, ['#9caabc', '#8494a8', '#b4c0d0'], gap=2, b=1.2)
+        [(B(m, True).add(tr(cyl(8, 44, 18, 2), cx+x, cy+y, 10), '#c8f0fa'), B(stone()).add(tr(cbox(20, 20, 6, 2), cx+x, cy+y, 10), '#7a8aa0')) for x in (-130, -78, 78, 130) for y in (-76, 76)]
+        def techo(w, d, z, h, c, k=9):   # tejado de cuatro aguas con las esquinas levantadas y canalones de teja
+            q = [(-w, -d, z+9), (w, -d, z+9), (w, d, z+9), (-w, d, z+9), (0, -d, z), (w, 0, z), (0, d, z), (-w, 0, z)]; r = [(-w+d*.86, 0, z+h), (w-d*.86, 0, z+h)]; V = np.array(q+r, float)+np.array([cx, cy, 0]); B(t_).add((V, [[0, 4, 1, 9, 8], [1, 5, 2, 9], [2, 6, 3, 8, 9], [3, 7, 0, 8]]), c); lados = [(0, 4, 8, 8), (4, 1, 8, 9), (2, 6, 9, 9), (6, 3, 9, 8), (1, 5, 9, 9), (5, 2, 9, 9), (3, 7, 8, 8), (7, 0, 8, 8)]
+            for a, b, e, f in lados: [B(t_, True).add(tube([tuple(V[a]*(1-t)+V[b]*t+[0, 0, 1]), tuple(V[e]*(1-t)+V[f]*t+[0, 0, 1])], 1.8, 6, 1.2), mix(c, '#000000', .2)) for t in np.linspace(0, 1, k)]
+            [B(gold(), True).add(tube([tuple(V[a]+[0, 0, 1.6]), tuple(V[e]+[0, 0, 2])], 2.8, 8), '#e8c05a') for a, e in ((0, 8), (1, 9), (2, 9), (3, 8), (8, 9))]; [el(*(V[a]*(1-t)+V[b]*t+[0, 0, 2]), RNG.uniform(7, 15), RNG.uniform(3, 6), 2.6, '#ffffff', nv, 0 if abs(V[a][1]-V[b][1]) < 1 else 1.57, 12) for a, b, e, f in lados for t in np.linspace(.1, .9, 4) if RNG.random() < .7]
+        slab(sbox(cx-104, cy-58, cx+104, cy+58), 8, 46, '#5a7a94', m, 2); techo(132, 82, 46, 30, '#2a7c9c'); slab(sbox(cx-56, cy-26, cx+56, cy+26), 60, 92, '#a8dcea', m, 2); techo(78, 46, 92, 34, '#1c6484', 7); el(cx, cy, 130, 6, 6, 8, '#7af0ff', glow(3)); B(glow(2.5)).add(tr(cbox(44, 6, 24, 1), cx, cy+86, 8), '#5ae6ff')
+        [(B(stone(), True).add(tr(cbox(16, 22, 18, 3), cx+s*44, cy+92, 8), '#a8b8ca'), el(cx+s*44, cy+100, 30, 8, 9, 8, '#c8dcea', m), [B(m).add(tr(aguja(12, 3), cx+s*44+u, cy+96, 34), '#e8fbff') for u in (-5, 5)]) for s in (-1, 1)]
 if __name__ == '__main__':
     out = sys.argv[1]; k = float(sys.argv[4]) if len(sys.argv) > 4 else 1.25; sp = int(sys.argv[5]) if len(sys.argv) > 5 else 16; box = [int(q) for q in sys.argv[6].split(',')] if len(sys.argv) > 6 else [0, 0, W, H]; mundo(W, lambda X, Y: 0*X, H)
     if QUE == 'hielo': start(sun=2.7, elev=40, az=-128, warm=(1, .95, .88), sky=(.55, .7, .95), skyk=.85, soft=2.2); seed(N+1); hielo(); shoot(out, *box, k, sp, expo=(-.1, -.05, .3, .15, -.15)[N], look='Medium High Contrast')
+    if QUE == 'suelo': luzsol(**[dict(), dict(sun=3.1, warm=(1, .93, .88)), dict(sun=2.4, warm=(1, .8, .62), sky=(.7, .4, .4), skyk=.8), dict(sun=2.3, warm=(.86, .82, 1), sky=(.5, .42, .95), skyk=.9), dict(sun=3, warm=(.95, .97, 1))][N]); seed(60+N); [prado, dulce, brasas, sombras, deshielo][N](); shoot(out, *box, k, sp, expo=(0, .1, .1, .1, -.1)[N])
+    if QUE == 'castillo': start(sun=3.2, elev=46, az=-128, warm=(1, .95, .88), sky=(.55, .65, .95), skyk=.8, soft=2.2); seed(80+N); castillo(); shoot(out, 0, 0, 340, 240, k, sp, alpha=True, expo=(-.1, -.05, .35, .3, -.05)[N], look='Medium High Contrast')

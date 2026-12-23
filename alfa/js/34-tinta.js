@@ -9,7 +9,11 @@ const tnHex = h => (h && h[0] === '#' && h.length === 7) ? rkHex(h) : '17,17,17'
 
 // ---------------------------------------------------------------- 1) DISPAROS
 function drawInkShot(b, x, y, a) {
-  const g = ctx, col = b.color && b.color !== '#111111' ? b.color : '#0a0a0a', rgb = tnHex(col), r = (b.r || 5) * 1.5;
+  const g = ctx, col = b.color && b.color !== '#111111' ? b.color : '#0a0a0a', rgb = tnHex(col), r = (b.r || 5) * 1.5, T = efHoja('fx-tinta', col === '#0a0a0a' ? '#2a2836' : shade(col, 0.18), 512, 256);
+  if (T) {   // gota modelada: contorno de plumilla (la misma silueta en negro, algo mayor), cuerpo lustroso y cola que se retuerce
+    const N = efHoja('fx-tinta', '#0a0a0a', 512, 256), k = 128 * (Math.floor(game.t * 16 + (b._tnf || (b._tnf = 1 + Math.random() * 4))) & 3), s = r * 3.1; if (!b._tn) { b._tn = true; rkGlow(b.x, b.y, 18, 0.1, '255,255,255'); }
+    g.globalAlpha = 0.5; g.drawImage(cdSoft(rgb), x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8); g.globalAlpha = 1; g.save(); g.translate(x, y); g.rotate(b.boomer ? (b.rot || 0) * 3 : a); g.drawImage(N, k, 128, 128, 128, -s * 1.32, -s * 1.16, s * 2.26, s * 2.32); g.drawImage(T, k, 128, 128, 128, -s * 1.2, -s, s * 2, s * 2); g.restore(); return;
+  }
   if (!b._tn) { b._tn = true; rkGlow(b.x, b.y, 18, 0.1, '255,255,255'); }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(rgb), x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   const sp = Math.hypot(b.vx, b.vy) || 1; for (let i = 3; i >= 1; i--) { g.globalAlpha = 0.18 * (4 - i); g.fillStyle = col; g.beginPath(); g.arc(x - b.vx / sp * i * 7, y - b.vy / sp * i * 7, r * (1 - i * 0.2), 0, TAU); g.fill(); } g.globalAlpha = 1;
@@ -75,12 +79,12 @@ function tnSuperFx(Q, cx, cy, lay) {
   if (lay === 0) {
     if (S.k === 2 && Q.shield > 0) {   // invencibilidad: aura dorada que parpadea y estrellitas que suben
       const f = Math.sin(game.t * 30) > 0 ? 1 : 0.55; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * f; g.drawImage(rkGlowSpr(TN_GOLD), x - 44, y - 44, 88, 88); g.globalCompositeOperation = 'source-over';
-      g.globalAlpha = 0.9; g.strokeStyle = `rgb(${TN_GOLD})`; g.lineWidth = 2.5; efCirc(g, x, y, Q.r + 7 + Math.sin(game.t * 12) * 2); g.globalAlpha = 1;
+      efAura(g, x, y, Q.r + 12 + Math.sin(game.t * 12) * 2, `rgb(${TN_GOLD})`, 0.75 * f, game.t); g.globalAlpha = 1;
       if (Math.random() < 0.25) rfx({ k: 'avstar', x: Q.x + rand(-16, 16), y: Q.y + rand(-16, 16), z: 4, vz: 120, g: 0, vx: 0, vy: 0, drag: 1, life: 0.7, rot: 0, vr: 5, s: 4 });
     }
     if (S.k === 1 && Q.ghost) {   // fantasma: aureola, estela de tinta y destellos
       const gh = Q.ghost, gx = gh.x - cx, gy = gh.y - cy + Math.sin(game.t * 5) * 4;
-      g.globalAlpha = 0.9; g.strokeStyle = `rgb(${TN_GOLD})`; g.lineWidth = 3; g.beginPath(); g.ellipse(gx, gy - 34, 14, 5, 0, 0, TAU); g.stroke();
+      if (!artGet('fx-tinta')) { g.globalAlpha = 0.9; g.strokeStyle = `rgb(${TN_GOLD})`; g.lineWidth = 3; g.beginPath(); g.ellipse(gx, gy - 34, 14, 5, 0, 0, TAU); g.stroke(); }
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr('224,231,255'), gx - 40, gy - 40, 80, 80); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       if (Math.random() < 0.5) rfx({ k: 'tndrop', x: gh.x + rand(-14, 14), y: gh.y + 20, z: 2, vz: 0, g: 0, vx: 0, vy: 20, drag: 1, life: 0.6, col: '#f5f5f4' });
     }
@@ -96,13 +100,13 @@ function tnSuperFx(Q, cx, cy, lay) {
 // ---------------------------------------------------------------- capas
 function drawTintaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'tnsplat') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.12)); g.globalAlpha = 0.7 * (1 - f); g.fillStyle = o.col; g.beginPath(); for (let i = 0; i <= 9; i++) { const a = i / 9 * TAU, rr = r * (0.65 + 0.35 * Math.abs(Math.sin(a * 2.5 + o.seed))); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill(); }
+  for (const o of KFX) if (o.k === 'tnsplat') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * 1.35 * rkOut(Math.min(1, o.t / 0.12)), W = efHoja('fx-mancha', o.col === '#0a0a0a' ? '#1b1923' : shade(o.col, -0.12), 384, 384); if (!W) continue; const q = Math.floor(o.seed * 7) % 4; g.save(); g.translate(x, y); g.rotate(o.seed * 5); g.globalAlpha = 0.85 * Math.min(1, (1 - f) * 2.2); g.drawImage(W, (q % 2) * 192, (q >> 1) * 192, 192, 192, -r, -r, r * 2, r * 2); g.restore(); }
   g.globalAlpha = 1;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'tinta') continue; tnSuperFx(Q, cx, cy, 0); if (Q.tnParry !== undefined) tnParryFx(Q, cx, cy); }
 }
 function drawTintaAir(cx, cy) {
   const g = ctx;
-  for (const o of RFX) if (o.k === 'tndrop') { const f = o.t / o.life; g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.col; g.strokeStyle = '#0a0a0a'; g.lineWidth = 1; g.beginPath(); g.arc(o.x - cx, o.y - cy - (o.z || 0), 2.6, 0, TAU); g.fill(); g.stroke(); }
+  for (const o of RFX) if (o.k === 'tndrop') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy - (o.z || 0); g.globalAlpha = Math.min(1, (1 - f) * 3); g.save(); g.translate(x, y); g.rotate(Math.atan2((o.vy || 0) - (o.vz || 0), o.vx || 0.01) + Math.PI / 2 + Math.PI); efGoton(g, 0, 0, 4.4, o.col === '#0a0a0a' ? '#2a2836' : o.col); g.restore(); }
   g.globalAlpha = 1;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'tinta') continue; tnCardFx(Q, cx, cy); tnBeamBubbles(Q, cx, cy); }
 }
@@ -110,7 +114,8 @@ function tnBeamBubbles(Q, cx, cy) {
   const S = Q.tnSuper, g = ctx; if (!S || S.k !== 0) return;
   if (Q.inkBeam) {   // chorro: borde de burbujas que giran y salpicaduras en la punta
       const b = Q.inkBeam, L = b.len || 0, ux = Math.cos(b.ang), uy = Math.sin(b.ang), ox = Q.x + ux * 16, oy = Q.y + uy * 16;
-      for (let i = 0; i < 26; i++) { const d = (i * 37 + game.t * 600) % Math.min(L, 950), s = i % 2 ? 1 : -1, bx = ox + ux * d - uy * s * 22, by = oy + uy * d + ux * s * 22, r = 4 + (i % 3) * 2; g.fillStyle = '#f5f5f4'; g.strokeStyle = '#0a0a0a'; g.lineWidth = 1.5; g.beginPath(); g.arc(bx - cx, by - cy, r, 0, TAU); g.fill(); g.stroke(); }
+      const B = efEstHoja('tnburb', 56, (q, H) => { const G = q.createRadialGradient(-H * 0.32, -H * 0.36, 1, 0, 0, H * 0.94); G.addColorStop(0, '#ffffff'); G.addColorStop(0.5, '#e8e6f2'); G.addColorStop(0.8, '#a9a4c4'); G.addColorStop(0.9, '#1b1923'); G.addColorStop(1, '#0a0a0a'); q.fillStyle = G; q.beginPath(); q.arc(0, 0, H * 0.94, 0, TAU); q.fill(); q.fillStyle = '#fff'; q.beginPath(); q.ellipse(-H * 0.34, -H * 0.4, H * 0.2, H * 0.12, -0.7, 0, TAU); q.fill(); });
+      for (let i = 0; i < 26; i++) { const d = (i * 37 + game.t * 600) % Math.min(L, 950), s = i % 2 ? 1 : -1, bx = ox + ux * d - uy * s * 22, by = oy + uy * d + ux * s * 22, r = 4 + (i % 3) * 2; g.drawImage(B, bx - cx - r, by - cy - r, r * 2, r * 2); }
       if (Math.random() < 0.5) { const ex = ox + ux * L, ey = oy + uy * L; for (let i = 0; i < 2; i++) rfx({ k: 'tndrop', x: ex, y: ey, z: 6, vz: rand(100, 200), g: 600, vx: rand(-140, 140), vy: rand(-140, 140), drag: 0.3, life: 0.5, col: i ? '#0a0a0a' : '#f5f5f4' }); }
     }
 }
