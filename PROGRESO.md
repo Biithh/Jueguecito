@@ -2624,5 +2624,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · mapas, cápsula, base y minijuegos (23-12-2026)
 - Hecho: 25 mapas de la alfa y mesa de mapas; cápsula de batalla; base nueva (isla de multiversos con grietas); 7 minijuegos; Monte Olimpo modelado en 3D con sus santuarios.
 - Probado: base de día, de noche, en móvil, con efectos en «bajo» y en línea; todas las estaciones y minijuegos alcanzables a pie; los 7 minijuegos en ordenador y móvil; Olimpo con oleadas y sus 20 santuarios alcanzables.
-- Falta: modelar Duat, Maravillas, Atlántida, Bifröst, Nautilus y Oz (siguen con el suelo dibujado a mano).
+- Los otros seis mapas propios (Duat, Maravillas, Atlántida, Bifröst, Nautilus y Oz) también están modelados en 3D; todo se alcanza a pie. En línea, probados Oz, Nautilus y Atlántida.
+- Efectos de los personajes nuevos rehechos (`remates.js`): los 327 probados sin errores; el pico por fotograma queda por debajo de la ulti del Rey Hielo.
+- Propuesto, a la espera de que el usuario elija: aliento atómico nuevo para cada Godzilla (prototipo en `progreso/prototipos/alientos-godzilla.js`, sin meter en el juego).
 - Sin probar: el sonido de los minijuegos de oído y el rendimiento en un ordenador real.
