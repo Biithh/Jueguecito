@@ -352,18 +352,17 @@ function rollChoices() {
 }
 function showCards(data, onPick) {
   $('luTitle').textContent = data.title;
-  { const n = me ? me.pendingUps || 0 : 0; $('luSub').textContent = 'Elige una mejora (clic o teclas 1, 2, 3)' + (n > 1 ? ` · te quedan ${n}` : '') + (players.length < 2 ? ' · Esc: guardarlas para luego' : ''); }
+  { const n = me ? me.pendingUps || 0 : 0; $('luSub').textContent = (MOBILE ? 'Toca una mejora' : 'Elige una mejora (clic o teclas 1, 2, 3)') + (n > 1 ? ` · te quedan ${n}` : '') + (players.length < 2 && !MOBILE ? ' · Esc: guardarlas para luego' : ''); }
   const wrap = $('upCards');
   wrap.innerHTML = '';
   data.cards.forEach((cd, i) => {
     const el = document.createElement('button');
     el.className = 'card up' + (cd.gold ? ' legendary' : '');
     el.style.borderColor = cd.border; el.style.setProperty('--rc', cd.border); el.style.animationDelay = (i * 0.07) + 's';
-    el.innerHTML = `<div class="key">${i + 1}</div><canvas class="upicon"></canvas><div class="rarity" style="color:${cd.labelCol}">${cd.label}</div>
+    el.innerHTML = `<div class="key">${i + 1}</div><div class="up-arte">${iconHtml(cd.ik, cd.border, cd.gold, 'grande')}</div><div class="rarity" style="color:${cd.labelCol}">${cd.label}</div>
       <div class="up-name"${cd.nameCol ? ` style="color:${cd.nameCol}"` : ''}>${cd.name}</div><div class="up-desc">${cd.desc}</div>
       <div class="up-change">${cd.change}</div>`;
-    paintCardIcon(el, cd.ik, cd.ic, cd.gold);
-    el.addEventListener('click', () => onPick(i));
+    iconPinta(el); el.addEventListener('click', () => onPick(i));
     wrap.appendChild(el);
   });
   cardsReadyAt = performance.now() + 350;
@@ -420,16 +419,20 @@ function applyChoice(Q, i) {
 const ICON_BY_NAME = { 'Ojo certero': 'crosshair', 'Golpe brutal': 'burst', 'Potencia': 'sword', 'Gatillo rápido': 'fast', 'Manos rápidas': 'reload',
   'Cargador ampliado': 'ammo', 'Botas ligeras': 'boot', 'Corazón fuerte': 'heart', 'Regeneración': 'heartplus', 'Imán': 'magnet', 'Tormenta': 'bolt',
   'Pólvora': 'bomb', 'Escarcha': 'snow', 'Vampirismo': 'drop', 'Perforación': 'pierce', 'Multidisparo': 'multi', 'Armadura': 'shield',
-  'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame' };
+  'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame',
+  'Subidón': 'fast', 'Segundo aire': 'heartplus', 'Espíritu de equipo': 'clones', 'Rebote': 'reload', 'Espinas': 'burst', 'Ejecutor': 'sword', 'Adrenalina': 'flame', 'Segunda oportunidad': 'heart' };
 function iconFor(name, desc) {
   if (ICON_BY_NAME[name]) return ICON_BY_NAME[name];
-  const d = (name + ' ' + (desc || '')).toLowerCase();
+  const d = (name + ' ' + (desc || '')).toLowerCase(); if (/con la tecla/.test(d) && /nueva habilidad/.test(d)) return 'f1';   // f0, f1 y f2: el icono propio de la habilidad, la C y la ulti (Fulgor.icono)
   const rules = [['congel|hielo|escarcha|frío', 'snow'], ['fuego|quem|llama|infierno', 'flame'], ['rayo|trueno|eléctr', 'bolt'], ['explo|bomba|granada', 'bomb'],
     ['veneno|ácido|acido|sangre', 'drop'], ['clon|ejército|brotes', 'clones'], ['escudo|barrera|invencible|burbuja|intocable', 'shield'],
     ['cura|vida', 'heart'], ['tiempo de espera|a menudo|recarg', 'hourglass'], ['velocidad de ataque|cadencia|rápid|veloz|ráfaga', 'fast'],
     ['alcance|largo|lejos|brazos', 'reach'], ['orbe|proyectil|lanzas|dardo|bumer|cuchillo|misil|runa|onda|puño|gota|bala', 'multi'],
     ['crít', 'crosshair'], ['daño|fuerte|potente|pesado|filo|afilad', 'sword'], ['velocidad|pies|correr', 'boot']];
+  rules.unshift(['cargador|munici', 'ammo'], ['muro|barricada', 'shield'], ['moneda|dinero|botín', 'moneda'], ['experiencia', 'book']);
   for (const [re, k] of rules) if (new RegExp(re).test(d)) return k;
+  if (/mejora la ulti/.test(d)) return 'f2'; if (/mejora «/.test(d)) return 'f0';
+  for (const [re, k] of [['probabilidad|acert|punter|apunt', 'crosshair'], ['golpe|puñet|tajo|espada|corte|garra|mordis|pinch', 'sword'], ['protec|resist|defen|aguant', 'shield'], ['salt|parpade|embest|rodar|vuel|desliz|camina', 'boot'], ['dura|segundos|\\d s\\b|tiempo', 'hourglass'], ['grande|radio|área|ancho|tamaño|cerca', 'burst'], ['atrae|recoge|absor', 'magnet'], ['atravies|perfora', 'pierce'], ['dos|doble|tres|cuatro|veces|más|otro|otra', 'clones']]) if (new RegExp(re).test(d)) return k;
   return 'star';
 }
 const ICON_COLOR = { sword: '#f87171', burst: '#f87171', crosshair: '#f87171', bomb: '#fb923c', flame: '#fb923c', bolt: '#facc15', pierce: '#f87171', multi: '#f87171',
@@ -466,12 +469,21 @@ function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tam
   }
 }
 const iconCache = new Map();
+// símbolos modelados (arte/enseres.py, hoja «iconos»): 8 columnas x 3 filas de 128
+const EF_ICONO = ['sword', 'burst', 'crosshair', 'fast', 'reload', 'ammo', 'boot', 'heart', 'heartplus', 'magnet', 'bolt', 'bomb', 'snow', 'drop', 'pierce', 'multi', 'shield', 'book', 'hourglass', 'flame', 'reach', 'clones', 'star', 'moneda'];
+function iconHtml(k, col, gold, cls = '') { if (/^f[012]$/.test(k)) return `<canvas class="icf ${cls}" data-s="${k[1]}" width="132" height="132"></canvas>`; const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22); return `<i class="ic3 ${cls}${gold ? ' oro' : ''}" style="--c:${col};--px:${(i % 8) / 7 * 100}%;--py:${Math.floor(i / 8) / 2 * 100}%"></i>`; }
+function iconPinta(el) { for (const c of el.querySelectorAll('canvas.icf')) c.getContext('2d').drawImage(Fulgor.icono(me || P, +c.dataset.s), 0, 0); }   // pinta los iconos de acción que deja iconHtml
 function iconCanvas(k, col, gold) {
-  const key = k + col + (gold ? 'g' : '');
+  if (/^f[012]$/.test(k)) return Fulgor.icono(P, +k[1]);
+  const im = artGet('fx-iconos'), key = k + col + (gold ? 'g' : '') + (im ? 'm' : '');
   if (iconCache.has(key)) return iconCache.get(key);
   const c = document.createElement('canvas'); c.width = c.height = 96;
   withCtx(c.getContext('2d'), () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (im) {   // azulejo con su color, el símbolo modelado y un filo de metal
+      const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22), K = (im.naturalWidth || im.width) / 8, G = ctx.createRadialGradient(48, 38, 6, 48, 48, 62), h = gold ? '#e0a010' : col.startsWith('#') ? col : '#94a3b8'; G.addColorStop(0, shadeColor(h, -0.25)); G.addColorStop(0.6, shadeColor(h, -0.62)); G.addColorStop(1, shadeColor(h, -0.85)); ctx.fillStyle = 'rgba(0,0,0,.55)'; rrect(4, 6, 88, 88, 20); ctx.fill(); ctx.fillStyle = G; rrect(4, 3, 88, 88, 20); ctx.fill();
+      ctx.drawImage(cdSoft('0,0,6'), 14, 26, 70, 66); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 8) * K, Math.floor(i / 8) * K, K, K, 10, 8, 76, 76); const F = ctx.createLinearGradient(0, 3, 0, 91); F.addColorStop(0, gold ? '#fff3b8' : shadeColor(h, 0.55)); F.addColorStop(0.5, gold ? '#e0a010' : h); F.addColorStop(1, shadeColor(h, -0.6)); ctx.strokeStyle = F; ctx.lineWidth = gold ? 6 : 4; rrect(6, 5, 84, 84, 18); ctx.stroke(); return;
+    }
     ctx.fillStyle = '#0b0e12'; ctx.strokeStyle = gold ? '#facc15' : col; ctx.lineWidth = gold ? 7 : 4;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(5, 5, 86, 86, 18); else ctx.rect(5, 5, 86, 86); ctx.fill(); ctx.stroke();
     const g = ctx.createRadialGradient(36, 30, 4, 48, 48, 50); g.addColorStop(0, shadeColor(col.startsWith('#') ? col : '#ffffff', -0.55)); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -500,10 +512,10 @@ function drawUpgradeRow() {
 }
 function upgradesHtml() {
   const names = Object.keys(P.upgrades);
-  if (!names.length) return 'Sin mejoras todavía.';
-  return 'Mejoras: ' + names.map(n => {
+  if (!names.length) return '<em>Sin mejoras todavía.</em>';
+  return names.map(n => {
     const u = P.upgrades[n];
-    return `<span${u.color ? ` style="color:${u.color};border-color:${u.color}"` : ''}><img src="${iconUrl(u.icon || 'star', u.ic || '#facc15', u.gold)}" alt="">${n}${u.n > 1 ? ' ×' + u.n : ''}</span>`;
+    return `<span class="mej"${u.color ? ` style="--mc:${u.color}"` : ''}>${iconHtml(u.icon || 'star', u.color || u.ic || '#facc15', u.gold)}<b>${n}</b>${u.n > 1 ? `<u>×${u.n}</u>` : ''}</span>`;
   }).join('');
 }
 function pauseGame() {
@@ -511,8 +523,16 @@ function pauseGame() {
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
-  $('pauseList').innerHTML = `${P.c.name} · ${P.c.weapon} · Nivel ${P.level}<br>` + upgradesHtml();
+  fichaHtml('pause'); $('pauseList').innerHTML = upgradesHtml(); iconPinta($('pauseList'));
   showOverlay('pause');
+}
+function fichaHtml(id) {   // ficha del personaje en la pausa y al final: retrato, nombre, arma, nivel y sus tres acciones
+  const c = P.c, el = $(id + 'Ficha'), n = Object.values(P.upgrades).reduce((s, u) => s + (u.n || 1), 0); el.style.setProperty('--pc', c.color);
+  el.innerHTML = `<canvas class="cara" width="300" height="300"></canvas><div class="fn">${c.name}</div><div class="fa">${c.weapon}</div><div class="fl"><span>Nivel <b>${P.level}</b></span><span><b>${n}</b> mejora${n === 1 ? '' : 's'}</span></div><div class="fh"><div><canvas width="132" height="132"></canvas><em>${c.ability.name}</em></div><div><canvas width="132" height="132"></canvas><em>${c.ult.name}</em></div></div>`;
+  const [a, b, d] = el.querySelectorAll('canvas'); a.getContext('2d').drawImage(hudCara(c, 300, 1), 0, 0); b.getContext('2d').drawImage(Fulgor.icono(P, 0), 0, 0); d.getContext('2d').drawImage(Fulgor.icono(P, 2), 0, 0);
+}
+function cuentaHasta(el, v, fmt, ms = 900) {   // las cifras del final suben hasta su valor
+  const t0 = performance.now(), paso = now => { const u = Math.min(1, (now - t0) / ms); el.textContent = fmt(v * (1 - Math.pow(1 - u, 3))); if (u < 1 && el.isConnected) requestAnimationFrame(paso); }; paso(t0);
 }
 function resumeGame() { if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
 function showGameOver(quit) {
@@ -538,8 +558,12 @@ function showGameOver(quit) {
     ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))], ['Monedas totales', getCoins()],
   ];
   if (P.c.kind === 'strum') rows.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
-  $('overStats').innerHTML = rows.map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
-  $('overList').innerHTML = `<div class="earn">+${earned} monedas (enemigos, oleadas, jefes y tiempo)</div>` + upgradesHtml();
+  const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => Math.round(v).toLocaleString('es-ES')]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
+  fichaHtml('over'); $('over').classList.toggle('record', record);
+  $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
+  $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0])).map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
+  $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
+  $('overList').innerHTML = upgradesHtml(); iconPinta($('overList'));
   showOverlay('over');
 }
 function openOptions() {

@@ -154,7 +154,10 @@
 
 <div class="overlay" id="pause">
   <h2>Pausa</h2>
-  <div class="uplist" id="pauseList"></div>
+  <div class="ficha">
+    <div class="fpj" id="pauseFicha"></div>
+    <div class="fder"><h3>Tus mejoras</h3><div class="uplist" id="pauseList"></div></div>
+  </div>
   <div class="btns">
     <button class="btn primary" id="btnResume">Continuar (Esc)</button>
     <button class="btn" id="btnQuit">Rendirse y volver a la base</button>
@@ -164,8 +167,15 @@
 <div class="overlay" id="over">
   <h2 id="overTitle">Has caído</h2>
   <div class="new-record" id="recordText"></div>
-  <div class="stats" id="overStats"></div>
-  <div class="uplist" id="overList"></div>
+  <div class="ficha">
+    <div class="fpj" id="overFicha"></div>
+    <div class="fder">
+      <div class="grandes" id="overGrandes"></div>
+      <div class="earn" id="overEarn"></div>
+      <div class="stats" id="overStats"></div>
+      <div class="uplist" id="overList"></div>
+    </div>
+  </div>
   <div class="btns">
     <button class="btn primary" id="btnAgain">Jugar otra vez (Enter)</button>
     <button class="btn" id="btnMenu">Volver a la base (Esc)</button>

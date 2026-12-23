@@ -95,6 +95,69 @@ def muslo():   # muslo asado con su hueso
     [T([(-38+i*13, 6+i*10-14, 44-abs(i-1)*3), (-28+i*13, 12+i*10-14, 47-abs(i-1)*3), (-18+i*13, 22+i*10-14, 44-abs(i-1)*3)], 1.8, '#5e260a', cloth(), n=8) for i in range(3)]; [E(-44+i*20, 40-abs(i-1)*4+i*3, 4, 18, 11, 5, jit('#5aa83a', .1), leaf(), rot=i*.6+.4) for i in range(3)]
 def moneda_():   # moneda grande con estrella en relieve y canto estriado
     cil(0, 0, 0, 50, 9, '#d8860e', gloss(), 1.6, 56); [caja(math.cos(a)*50, math.sin(a)*50, .6, 4, 3.4, 8, '#e09a22', gloss(), .8, a) for a in np.arange(40)*TAU/40]; B(gloss(), True).add(tr(torus(43, 4, 56, 10), 0, 0, 9), '#ffc62e'); cil(0, 0, 8, 40, 2, '#f7a416', gloss(), .8, 56); P(estrella_(31, 14)[::-1], 9, 16, '#ffd84a', gloss(), 3)
+def rota(p, a): return [(x*math.cos(a)-y*math.sin(a), x*math.sin(a)+y*math.cos(a)) for x, y in p]
+def flecha_(x0, x1, y=0, w=7, h=17, l=26): return [(x0, y-w), (x1-l, y-w), (x1-l, y-h), (x1, y), (x1-l, y+h), (x1-l, y+w), (x0, y+w)]
+def ic_espada():
+    a = -math.pi/4; P(rota([(-18, -8.5), (44, -8.5), (60, 0), (44, 8.5), (-18, 8.5)], a), 4, 17, '#dfe8f4', acero(), 5); P(rota([(-16, -1.8), (42, -1.8), (46, 0), (42, 1.8), (-16, 1.8)], a), 14, 18.4, '#7fb4ff', gloss(), .6)
+    P(rota([(-26, -26), (-17, -26), (-15, 0), (-17, 26), (-26, 26), (-28, 0)], a), 2, 22, '#ffb81a', gloss(), 4); P(rota([(-50, -6), (-26, -6), (-26, 6), (-50, 6)], a), 4, 17, '#7a3418', cloth(), 4)
+    for i in range(3): P(rota([(-46+i*7, -6.6), (-43+i*7, -6.6), (-43+i*7, 6.6), (-46+i*7, 6.6)], a), 5, 18, '#ffb81a', gloss(), .8)
+    x, y = rota([(-55, 0)], a)[0]; E(x, y, 12, 9, 9, 9, '#ff2f4a', gloss(), n=24); x, y = rota([(-21, 0)], a)[0]; E(x, y, 21, 5, 5, 4, '#ff2f4a', gloss(), n=18)
+def ic_estallido():
+    s_ = lambda R, r, n, g: rota(estrella_(R, r, n), g); P(s_(58, 34, 11, .1), 0, 12, '#d8301a', gloss(), 4); P(s_(46, 27, 11, .32), 10, 22, '#ff8a1a', gloss(), 4); P(s_(32, 18, 9, .1), 20, 30, '#ffd23a', gloss(), 4); E(0, 0, 30, 13, 13, 7, '#fff6c8', glow(2.4))
+def ic_diana():
+    B(gloss(), True).add(tr(torus(37, 7, 60, 14), 0, 0, 10), '#e8edf6'); B(gloss(), True).add(tr(torus(37, 2.4, 60, 8), 0, 0, 17), '#ff3a4a')
+    for a in range(4): P(rota([(24, -5), (57, -5), (57, 5), (24, 5)], a*math.pi/2), 4, 22, '#c2cad8', acero(), 2.6); P(rota([(22, -2), (54, -2), (54, 2), (22, 2)], a*math.pi/2), 20, 24, '#ff3a4a', gloss(), .8)
+    E(0, 0, 12, 8, 8, 7, '#ff2438', glow(3))
+def ic_rapido():
+    for i, c in ((0, '#1fae6a'), (1, '#4ff0a0')): x = -34+i*36; P([(x-10, -44), (x+10, -44), (x+40, 0), (x+10, 44), (x-10, 44), (x+18, 0)], i*4, 18+i*5, c, gloss(), 5)
+def ic_recarga():
+    A = np.linspace(-.35, 4.4, 40); P([(math.cos(a)*48, math.sin(a)*48) for a in A]+[(math.cos(a)*29, math.sin(a)*29) for a in A[::-1]], 2, 20, '#3ac0ff', gloss(), 5)
+    c_ = lambda a, r: (math.cos(a)*r, math.sin(a)*r); P([c_(-.3, 16), c_(-.3, 62), (c_(-1.05, 40)[0], c_(-1.05, 40)[1])], 3, 24, '#c8f0ff', gloss(), 4)
+def ic_balas():
+    for i, x in enumerate((-31, 0, 31)):
+        y = [5, -4, 5][i]; T([(x, 42+y, 14), (x, 10+y, 14), (x, -8+y, 14)], 12.6, '#f0b63a', gloss(), n=24); T([(x, 46+y, 14), (x, 42+y, 14)], 14.4, '#c88a1c', gloss(), n=8); T([(x, -8+y, 14), (x, -26+y, 14), (x, -44+y, 14)], 12, '#e0703a', gloss(), 2.4, 18); T([(x-4, 30+y, 26), (x-4, -2+y, 26)], 1.6, '#fff2c0', gloss(), n=8)
+def ic_bota():
+    P([(-26, -50), (12, -50), (13, -4), (30, 6), (52, 14), (56, 30), (54, 38), (-28, 38), (-30, 10)], 2, 26, '#a8582a', cloth(), 8); P([(-31, 34), (58, 34), (58, 48), (4, 48), (0, 44), (-8, 48), (-31, 48)], 0, 28, '#3a2416', gloss(), 3); P([(-31, -56), (17, -56), (18, -42), (-31, -42)], 0, 31, '#f4e2c0', cloth(), 5)
+    T([(4, -30, 27), (16, -26, 28)], 2.6, '#ffd24a', gloss(), n=6); T([(4, -14, 27), (18, -10, 28)], 2.6, '#ffd24a', gloss(), n=6); E(48, 24, 24, 9, 9, 6, '#ffb81a', gloss())
+    for i in range(4): P(rota([(0, -5), (34-i*5, -8), (40-i*6, -2), (30-i*5, 5), (0, 5)], math.pi+.62-i*.36), 26+i*1.5, 32+i*1.5, '#eef6ff', cloth(), 2.4, tx=-22, ty=2+i*5) if 0 else P([(x-20, y-2+i*6) for x, y in rota([(0, -5), (34-i*5, -8), (40-i*6, -2), (30-i*5, 5), (0, 5)], math.pi+.62-i*.36)], 26+i*1.5, 32+i*1.5, '#eef6ff', cloth(), 2.4)
+def ic_corazon(c='#e8182c'):
+    from shapely.geometry import Polygon as Pg_; H = Pg_([(16*math.sin(a)**3*3.3, -(13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*a))*3.2-4) for a in np.linspace(0, TAU, 90, endpoint=False)]).buffer(0)
+    for d, z, k, b in ((0, 0, -.28, 3), (-4, 13, 0, 9)): q = H.buffer(d).buffer(9).buffer(-12).buffer(3).simplify(.25); P(list(q.exterior.coords)[:-1], z, z+13, mix(c, '#000000' if k < 0 else '#ff8a90', abs(k)), gloss(), b)
+    E(-25, -21, 25, 9, 5.5, 3, '#ffd0d4', gloss(), rot=-.6)
+def ic_corazon_mas(): ic_corazon('#f0344a'); P([(-6, -24), (6, -24), (6, -8), (22, -8), (22, 4), (6, 4), (6, 20), (-6, 20), (-6, 4), (-22, 4), (-22, -8), (-6, -8)], 24, 35, '#ffffff', gloss(), 3)
+def ic_rayo(): R_ = [(12, -58), (-34, 6), (-6, 6), (-18, 58), (36, -14), (6, -14), (24, -58)]; P([(x*1.08, y*1.05) for x, y in R_], 0, 12, '#e07a10', gloss(), 3); P([(x*.92, y*.94) for x, y in R_], 10, 25, '#ffd42a', gloss(), 5)
+def ic_copo():
+    for i in range(6):
+        a = i*TAU/6+math.pi/6; P(rota([(0, -5.4), (52, -5.4), (58, 0), (52, 5.4), (0, 5.4)], a), 2, 18, '#a8e4ff', gloss(), 4)
+        for d, l in ((26, 20), (40, 13)):
+            for s in (-1, 1): p = rota([(0, -3.8), (l, -3.8), (l+3, 0), (l, 3.8), (0, 3.8)], s*1.0); P(rota([(x+d, y) for x, y in p], a), 3, 16, '#d8f4ff', gloss(), 2.6)
+    P(rota(estrella_(20, 17.4, 6), 0), 12, 26, '#ffffff', gloss(), 4)
+def ic_gota(): A = np.linspace(-.35, math.pi+.35, 30); P([(0, -58)]+[(math.cos(a)*37, 14+math.sin(a)*37) for a in A], 0, 34, '#d81830', gloss(), 14); E(-15, 16, 31, 6, 12, 3, '#ffc0c8', gloss(), rot=.3)
+def ic_perfora():
+    P([(-8, -52), (8, -54), (10, -16), (7, -9), (-7, -10), (-10, -18)], 0, 18, '#8a94a8', acero(), 3); P([(-8, 52), (8, 54), (10, 16), (7, 9), (-7, 10), (-10, 18)], 0, 18, '#8a94a8', acero(), 3); [E(math.cos(a)*r, math.sin(a)*r, 14, 3.4, 3, 3, '#c0c8d8', acero(), n=7) for a, r in ((.9, 26), (2.2, 24), (4, 25), (5.4, 27))]
+    P(flecha_(-56, 58, 0, 5.6, 17, 32), 14, 30, '#ff7a2a', gloss(), 4); P([(-58, -15), (-44, -15), (-34, -5), (-34, 5), (-44, 15), (-58, 15), (-48, 0)], 13, 26, '#ffd24a', gloss(), 2.6)
+def ic_varios():
+    for i, a in enumerate((-.62, .62, 0)): P([(x-40, y+(0)) for x, y in rota(flecha_(4, 98 if not a else 90, 0, 5.4, 15, 28), a)], 4+(i == 2)*8, 18+(i == 2)*10, ['#3a9cf0', '#3a9cf0', '#8fe0ff'][i], gloss(), 4)
+    E(-40, 0, 16, 13, 13, 11, '#ffffff', glow(1.6))
+def ic_libro():
+    P([(-40, -50), (42, -50), (44, -46), (44, 46), (42, 50), (-40, 50)], 0, 7, '#5a20a8', cloth(), 2.6); P([(-34, -45), (39, -45), (39, 45), (-34, 45)], 6, 20, '#f6ecd4', cloth(), 1); P([(-40, -50), (42, -50), (44, -46), (44, 46), (42, 50), (-40, 50)], 19, 27, '#7a34d8', cloth(), 3); T([(-40, -48, 13), (-40, 48, 13)], 13.5, '#6428b8', cloth(), n=20)
+    for x, y, a in ((34, -40, 0), (34, 40, math.pi/2)): P([(p+x, q+y) for p, q in rota([(-14, -9), (9, -9), (9, 14), (3, 14), (-14, -3)], a)], 25, 30, '#ffc02a', gloss(), 1.6)
+    [T([(-53, y, 13), (-46, y, 25), (-34, y, 28)], 2.6, '#ffc02a', gloss(), n=8) for y in (-32, 32)]; P(rota(estrella_(22, 20, 4), 0), 25, 31, '#ffc02a', gloss(), 2); E(4, 0, 30, 0.1, 0.1, 0.1, '#ffffff', gloss(), n=6); E(0, 0, 31, 11, 11, 8, '#38e8ff', gloss(), n=8)
+def ic_reloj():
+    for s in (-1, 1): P([(-38, s*50-7), (38, s*50-7), (38, s*50+7), (-38, s*50+7)], 0, 32, '#e8a01c', gloss(), 5); T([(s*31, -44, 10), (s*31, 44, 10)], 4, '#c87a14', gloss(), n=8)
+    P([(-24, -43), (24, -43), (22, -22), (4, 0), (22, 22), (24, 43), (-24, 43), (-22, 22), (-4, 0), (-22, -22)], 6, 26, '#bfe8f8', gloss(), 7); P([(-17, -30), (17, -30), (14, -18), (2, -4), (-2, -4), (-14, -18)], 24, 29, '#ffc84a', cloth(), 2); P([(-19, 40), (-15, 26), (0, 14), (15, 26), (19, 40)], 24, 29, '#ffc84a', cloth(), 2); T([(0, -4, 27), (0, 16, 27)], 1.6, '#ffc84a', cloth(), n=6); T([(-18, -36, 27), (-17, -24, 27)], 2, '#ffffff', gloss(), n=6)
+def ic_llama():
+    F_ = [(2, -60), (20, -34), (22, -18), (32, -30), (42, -2), (38, 28), (20, 48), (0, 53), (-20, 48), (-38, 28), (-40, 2), (-28, -22), (-20, -8), (-10, -28)]
+    from shapely.geometry import Polygon as Pg_; suav = lambda p: list(Pg_(p).buffer(-4).buffer(8).buffer(-4).exterior.coords)[:-1]
+    P(suav(F_), 0, 14, '#e0281a', gloss(), 6); P(suav([(x*.7, y*.7+15) for x, y in F_]), 11, 24, '#ff8a1a', gloss(), 5); P(suav([(x*.4, y*.42+27) for x, y in F_]), 21, 31, '#ffe04a', glow(1.5), 3)
+def ic_alcance():
+    P([(-60, 0), (-32, -24), (-32, -9), (32, -9), (32, -24), (60, 0), (32, 24), (32, 9), (-32, 9), (-32, 24)], 0, 12, '#1a6a9c', gloss(), 3); P([(-51, 0), (-37, -13), (-37, -4.4), (37, -4.4), (37, -13), (51, 0), (37, 13), (37, 4.4), (-37, 4.4), (-37, 13)], 10, 21, '#6fe0ff', gloss(), 3)
+    [P([(x-2.4, 30), (x+2.4, 30), (x+2.4, 46 if x else 50), (x-2.4, 46 if x else 50)], 0, 9, '#e8edf6', gloss(), 1) for x in (-44, -22, 0, 22, 44)]
+def ic_copias():
+    for x, y, z, c, k in ((-27, 2, 0, '#3a68c8', .82), (27, 2, 0, '#3a68c8', .82), (0, 10, 16, '#7fc0ff', 1)):
+        P([(x+a*k, y+b*k) for a, b in ((-25, 38), (-25, 16), (-15, 1), (15, 1), (25, 16), (25, 38))], z, z+16, c, gloss(), 7); E(x, y-17*k, z+13, 16*k, 16*k, 13*k, c, gloss(), n=30)
+def ic_estrella(): P(estrella_(60, 32)[::-1], 0, 12, '#e07a10', gloss(), 4); P(estrella_(51, 27)[::-1], 10, 25, '#ffc42a', gloss(), 9); E(-13, -12, 24, 7, 4, 2.4, '#fff6d0', gloss(), rot=-.7)
+ICONOS = [ic_espada, ic_estallido, ic_diana, ic_rapido, ic_recarga, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_gota, ic_perfora, ic_varios, escudo_, ic_libro, ic_reloj, ic_llama, ic_alcance, ic_copias, ic_estrella, moneda_]
 def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
@@ -485,5 +548,6 @@ if __name__ == '__main__':
     elif hoja == 'bomba': grupo(bombarda, 122, 70); shoot(sys.argv[1], 0, 0, 260, 140, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-bomba.webp
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
+    elif hoja == 'iconos': [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS)]; shoot(sys.argv[1], 0, 0, 1024, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

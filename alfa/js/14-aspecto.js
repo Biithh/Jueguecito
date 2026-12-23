@@ -2883,9 +2883,9 @@ function hudTecla(x, y, s, tx, on) {   // tecla de teclado con relieve
 }
 
 const HUD_CARA = new Map();
-function hudCara(c, N = 132) {   // el personaje en partida, visto desde arriba, recortado en redondo; se repinta cada dos segundos por si aún cargaba su dibujo o cambia de ropa
-  let o = HUD_CARA.get(c), now = performance.now(); if (o && now - o.t < 2000) return o.c; if (HUD_CARA.size > 12) HUD_CARA.clear(); if (!o) HUD_CARA.set(c, o = { c: document.createElement('canvas') }); o.t = now; o.c.width = o.c.height = N; const g = o.c.getContext('2d'), R = N / 2, G = g.createRadialGradient(R, R * 0.8, 4, R, R, R); G.addColorStop(0, shade(c.color, -0.1)); G.addColorStop(0.7, shade(c.color, -0.62)); G.addColorStop(1, '#070a12'); g.beginPath(); g.arc(R, R, R, 0, TAU); g.clip(); g.fillStyle = G; g.fillRect(0, 0, N, N);
-  g.drawImage(cdSoft('0,0,8'), R - 44, R - 26, 88, 84); withCtx(g, () => { ctx.save(); try { drawAvatar(c, R, R + 3, 0.6, { t: 1.3, scale: 2.75 }); } catch (e) { } ctx.restore(); }); return o.c;
+function hudCara(c, N = 132, suelto = 0) {   // el personaje en partida, visto desde arriba, recortado en redondo; se repinta cada dos segundos por si aún cargaba su dibujo o cambia de ropa
+  let o = suelto ? null : HUD_CARA.get(c), now = performance.now(); if (o && now - o.t < 2000) return o.c; if (HUD_CARA.size > 12) HUD_CARA.clear(); if (!o) { o = { c: document.createElement('canvas') }; if (!suelto) HUD_CARA.set(c, o); } o.t = now; o.c.width = o.c.height = N; const g = o.c.getContext('2d'), R = N / 2, G = g.createRadialGradient(R, R * 0.8, 4, R, R, R); G.addColorStop(0, shade(c.color, -0.1)); G.addColorStop(0.7, shade(c.color, -0.62)); G.addColorStop(1, '#070a12'); g.beginPath(); g.arc(R, R, R, 0, TAU); g.clip(); g.fillStyle = G; g.fillRect(0, 0, N, N);
+  g.drawImage(cdSoft('0,0,8'), R * 0.33, R * 0.6, R * 1.33, R * 1.27); withCtx(g, () => { ctx.save(); try { drawAvatar(c, R, R * 1.05, 0.6, { t: 1.3, scale: N / 48 }); } catch (e) { } ctx.restore(); }); return o.c;
 }
 function hudAro(x, y, r) {   // marco de metal de los medallones
   const G = ctx.createLinearGradient(x - r, y - r, x + r * 0.5, y + r); G.addColorStop(0, '#f4f7ff'); G.addColorStop(0.35, '#8b95a8'); G.addColorStop(0.55, '#4b5366'); G.addColorStop(0.8, '#a9b3c6'); G.addColorStop(1, '#2a3040'); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(4,5,12,.85)'; circle(x, y, r); ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = G; circle(x, y, r + 0.6); ctx.stroke();
@@ -2914,6 +2914,7 @@ function drawHud() {
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
   const cine = !!game.lobby && cdCineOn(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  if (MOBILE && $('levelup').classList.contains('show')) return;   // en el móvil las tarjetas ocupan toda la pantalla
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
@@ -3119,7 +3120,7 @@ function drawHud() {
   }
 
   if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
-  else if (game.banner > 0) hudCartel(game.bannerText, game.bannerSub);
+  else if (game.banner > 0 && !$('levelup').classList.contains('show')) hudCartel(game.bannerText, game.bannerSub);
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }
