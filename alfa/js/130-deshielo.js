@@ -498,7 +498,7 @@ function dhSnd(kind, n) {
   } catch (e) { }
 }
 DHX.dropT = 0;
-function dhToast(t, sub, col, ic) { DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > 4) DHX.toasts.shift(); }
+function dhToast(t, sub, col, ic) { DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > (MOBILE ? 2 : 4)) DHX.toasts.shift(); }
 
 function dhGrietas(g, c) {   // grietas talladas: surco oscuro que se afila hacia la punta, con su canto iluminado y ramas; cuanto más dañado, más y más anchas
   const I = DHV.ice; g.save(); g.beginPath(); c.poly.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
@@ -1157,7 +1157,7 @@ function dhHud() {   // centro y derecha
     c.restore(); }
   // gotas que vuelan al marcador
   const gx = 30, gy = 34;
-  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = clamp((0.93 - f) / 0.2, 0, 1);   // se apagan antes de llegar a la cifra
+  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = clamp((0.93 - f) / 0.2, 0, 1) * (1 - 0.86 * clamp(Math.min(px - 40, 272 - px, 86 - py) / 16, 0, 1));   // se apagan antes de llegar a la cifra
    
     c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 * va; c.drawImage(dhGlow(DHV.ice.dropG), px - 12, py - 12, 24, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = va; dhDropIcon(c, px, py, 0.55 + (1 - f) * 0.45); }
   c.restore(); c.textAlign = 'left';
