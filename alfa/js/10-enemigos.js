@@ -16,7 +16,7 @@ function onHit(e, base, dx, dy, knock, extra) {
       e.frost = (e.frost || 0) + (P.frostFast ? 2 : 1);
       if (e.frost >= 5) { e.frost = 0; e.frozen = 2.2; stun(e, 2.2); addText(e.x, e.y - e.r - 14, '¡Congelado!', '#a5f3fc', 13, true); }
     }
-    if (extra.pull && e.type !== 'jefe') { const a = Math.atan2(e.y - P.y, e.x - P.x); e.x = P.x + Math.cos(a) * (P.r + e.r + 8); e.y = P.y + Math.sin(a) * (P.r + e.r + 8); stun(e, 1.2); }
+    if (extra.pull && e.type !== 'jefe') { if (extra.style === 'chain') rfx({ k: 'presa', x: e.x, y: e.y, q: P, e, life: 1.2 }); const a = Math.atan2(e.y - P.y, e.x - P.x); e.x = P.x + Math.cos(a) * (P.r + e.r + 8); e.y = P.y + Math.sin(a) * (P.r + e.r + 8); stun(e, 1.2); }
     if (extra.boom) {
       if (extra.style === 'hadou' && P.c.id === 'vegeta') { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', true); rings.splice(n, 1); vgBigBangBoom(extra.x, extra.y, extra.boom.r, P.ssjBlue); }   // Big Bang (88-vegeta.js)
       else if (extra.blEraser) { explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#4ade80', true); blEraserBoom(extra.x, extra.y, extra.boom.r); }   // Eraser Cannon (50-broly.js)

@@ -360,6 +360,19 @@ def aguila(bat, pleg=0):   # rapaz de cabeza blanca hacia +x: bat de -1 a 1 (ala
     for i in range(90): u = RNG.random(); a = RNG.uniform(-1.15, 1.15); r = 13.6*math.sqrt(max(.05, 1-((u*58-32+6)/34)**2)); pluma(-34+u*56, math.sin(a)*r, 33+math.cos(a)*r*.98, math.pi+RNG.uniform(-.2, .2), 11, 6.4, jit(['#6b4826', '#5a3c20', '#7d5830'][i % 3], .05))
     E(29, 0, 38, 14, 10.5, 10, '#f6f8fa', mat('nieveplu', .9, noise=.05, nscale=9, bump=1.1, bscale=22, streak=(1, 6, 1)), n=30); [pluma(25-abs(a)*2, math.sin(a)*10, 35+math.cos(a)*10, math.pi+a*.22, 15, 7, jit('#eef2f5', .02)) for a in (-1.2, 1.2, -.8, .8, -.4, .4, 0)]
     T([(39, 0, 39), (47, 0, 39), (53, 0, 35), (54, 0, 30)], 4.6, '#f2b01e', gloss(), r1=1.1, n=14); [(E(36, s*7.2, 41, 2.5, 2.2, 2.4, '#f7c948', gloss()), E(37, s*8, 41.6, 1.4, 1.2, 1.4, '#14100a', gloss()), T([(33, s*7.4, 44), (39, s*6.4, 43.4)], 1.1, '#d8dde2', cloth(), n=6)) for s in (-1, 1)]
+def espadin(f):   # espada de motosierra hacia +x (0…300): guía de acero con ranura y tres vaciados, y cadena dentada que corre alrededor (f de 0 a 1 avanza un paso de dos eslabones)
+    G = rrect(-6, -15, 292, 15, 14.8); H = G
+    for x in (70, 132, 194): H = H.difference(rrect(x, -5, x+40, 5, 5))
+    slab(H, 8, 17, '#c3ccd8', acero(), 1.6); slab(G.buffer(-10), 7, 8, '#30343c', metal(), .3); slab(rrect(22, -11.5, 252, -9.6, .9), 17, 17.7, '#e8432e', gloss(), .3); slab(rrect(22, 9.6, 252, 11.5, .9), 17, 17.7, '#e8432e', gloss(), .3)
+    for x in (12, 270): B(acero(), True).add(tr(cyl(5.4, 5, 20, 1.6), x, 0, 17), '#f0f3f8'); slab(rrect(x-3.4, -.8, x+3.4, .8, .4), 22, 22.5, '#3a3f49', metal(), .2)
+    L = G.buffer(3.2).exterior; n = 44; paso = L.length/n
+    for i in range(n):
+        q = (i+f*2)*paso % L.length; a, b = L.interpolate(q), L.interpolate((q+1.5) % L.length); r = math.atan2(b.y-a.y, b.x-a.x); s = -1 if L.is_ccw else 1; k = i % 2
+        B(acero(), True).add(tr(prism([(-6.2, -2.4), (6.2, -2.4), (6.2, 2.4), (-6.2, 2.4)], 0, 7, 1), a.x, a.y, 9, rot=r), '#5c6470' if k else '#828b99'); B(gold(), True).add(tr(cyl(1.5, 2, 10, .5), a.x, a.y, 16), '#d9b25a')
+        if k: B(acero(), True).add(tr(prism([(-6, s*1), (5.6, s*1), (6.4, s*8.6), (2.2, s*6.8), (-4.6, s*4.2)][::1 if s > 0 else -1], 0, 6, 1), a.x, a.y, 10.5, rot=r), '#eef2f8')
+def eslabones():   # tramo de cadena hacia +x que se repite cada 80: eslabón plano y eslabón de canto
+    for k in range(-1, 5):
+        x = k*80; slab(rrect(x-27, -15, x+27, 15, 15).difference(rrect(x-17.5, -6, x+17.5, 6, 6)), 9, 17, '#9aa3b1', acero(), 3.2); T([(x+20, 0, 13), (x+27, 0, 22), (x+53, 0, 22), (x+60, 0, 13)], 5, '#c2cad6', acero(), n=14)
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -367,6 +380,7 @@ if __name__ == '__main__':
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp
     elif hoja == 'cubo': [grupo(lambda i=i: cubo(i), 80+i*160, 80) for i in range(4)]; shoot(sys.argv[1], 0, 0, 640, 160, esc, 40, alpha=True, expo=-.1, look='Medium High Contrast'); cubo_alfa(sys.argv[1])   # fx-cubo.webp
+    elif hoja == 'sierra': [grupo(lambda i=i: espadin(i/4), 14, 32+i*64) for i in range(4)]; grupo(eslabones, 0, 288); shoot(sys.argv[1], 0, 0, 320, 320, esc, 40, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-sierra.webp
     elif hoja == 'yoyo': grupo(yoyo, 120, 120); shoot(sys.argv[1], 0, 0, 240, 240, esc, 40, alpha=True, expo=-.35, look='Medium High Contrast')   # fx-yoyo.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp

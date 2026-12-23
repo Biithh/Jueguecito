@@ -1116,6 +1116,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        const lw=scale/(r*max(.31,w)),central='+:^%!$'.includes(mode);
        for(let p=0;p<paths.length;p++){
          const {line,closed,len,x:xx,y:yy}=paths[p],alpha=fade*(p?.81:1);
+         if(closed&&!basic)continue;   // las siluetas rellenas eran manchas de color ajenas al ataque (titan, espina, estrella…): cada técnica ya tiene su efecto propio
          const drift=1-(1-sat(t*2.85))**2;
          if(drift<1)ctx.setLineDash([max(.001,drift*len),20]);
          const g=ink2(central,c),gd=dark?ink2(central,edge):g,gw=ink2(central,white);

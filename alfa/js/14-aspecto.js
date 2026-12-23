@@ -1482,7 +1482,7 @@ function drawWeapFx(fx, s, x, y, f) {
     ctx.globalAlpha = Math.min(1, (1 - f) * 2.5);
     ctx.strokeStyle = 'rgba(251,191,36,.35)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(x, y, R * 0.92, fl > 0 ? a0 : cur, fl > 0 ? cur : a1); ctx.stroke();   // estela
     ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke();   // mango
-    ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);   // cadena
+    if (!efCadena(ctx, hx, hy, bx, by, 8, game.t, 0.9)) { ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); }   // cadena
     const ta = cur - fl * Math.PI / 2; ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(bx + Math.cos(ta + 0.4) * 9, by + Math.sin(ta + 0.4) * 9); ctx.lineTo(bx + Math.cos(ta) * (22 + Math.random() * 8), by + Math.sin(ta) * (22 + Math.random() * 8)); ctx.lineTo(bx + Math.cos(ta - 0.4) * 9, by + Math.sin(ta - 0.4) * 9); ctx.fill();   // fuego del cohete
     ctx.fillStyle = '#fde68a'; circle(bx + Math.cos(ta) * 11, by + Math.sin(ta) * 11, 3.5); ctx.fill();
     ctx.fillStyle = '#d1d5db'; for (let k = 0; k < 8; k++) { const aa = k * TAU / 8 + game.t * 8; ctx.beginPath(); ctx.moveTo(bx + Math.cos(aa - 0.25) * 9, by + Math.sin(aa - 0.25) * 9); ctx.lineTo(bx + Math.cos(aa) * 15, by + Math.sin(aa) * 15); ctx.lineTo(bx + Math.cos(aa + 0.25) * 9, by + Math.sin(aa + 0.25) * 9); ctx.fill(); }
@@ -1991,7 +1991,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = b.style === 'chain' ? '#9ca3af' : '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.fillStyle = b.style === 'chain' ? '#ef4444' : '#e5e7eb'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(3, -4.5); ctx.lineTo(3, 4.5); ctx.closePath(); ctx.fill();
       ctx.restore(); }
-      if (b.style === 'chain' && P) { ctx.strokeStyle = 'rgba(156,163,175,.8)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x), P.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
+      if (b.style === 'chain' && P && !efCadena(ctx, P.x - (b.x - x) + Math.cos(a) * 16, P.y - (b.y - y) + Math.sin(a) * 16, x - Math.cos(a) * 15, y - Math.sin(a) * 15, 9, game.t, 0.45)) { ctx.strokeStyle = 'rgba(156,163,175,.8)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x), P.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
       break;
     case 'sphere':
       if (efProy(ctx, b, x, y, a, b.r, '#9b7bff', 0.6)) break;
@@ -2429,7 +2429,7 @@ function render() {
   drawDavidAir(cx, cy);   // Cibernético: fogonazos, casquillos, motas congeladas, hackeo
   drawGojoAir(cx, cy);   // Infinito: ondas de la barrera, escombros del azul, 無量空処
   drawJosukeAir(cx, cy);   // Josuke: golpes, diamantes, rocas, curas, textos
-  drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
+  drawPresas(cx, cy); drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
   drawNaipes(cx, cy, 1);
