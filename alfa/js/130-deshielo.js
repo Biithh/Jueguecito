@@ -356,7 +356,10 @@ function dhGridDec(str) {
   let o = 0; const N = DH_C.length;
   for (const s of str.split(',')) { const q = parseInt(s[0], 16), n = parseInt(s.slice(1), 36); if (isNaN(q) || isNaN(n)) break; for (let k = 0; k < n && o < N; k++, o++) { const c = DH_C[o]; if (c.castle) continue; if (q) c.hp = c.max * q / 15; else { c.hp = 0; c.alive = false; } } }
 }
-function dhWetStain(g, c) { g.fillStyle = DHV.ice.wet; g.beginPath(); c.poly.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
+function dhWetStain(g, c) {   // con el suelo modelado: algún charquito con brillo donde estaba el bloque; si no, la mancha de siempre
+  if (artGet('suelo-' + DHX.bw)) { if (srnd(c.seed, 130) > 0.17) return; const r = c.rin * (0.5 + 0.35 * srnd(c.seed, 131)), P = Array.from({ length: 11 }, (_, k) => { const a = k * TAU / 11, d = r * (0.72 + 0.5 * srnd(c.seed, 132 + k)); return [c.x + Math.cos(a) * d * 1.2, c.y + Math.sin(a) * d * 0.85]; }), traza = (k, ox, oy) => { g.beginPath(); for (let i = 0; i < 11; i++) { const p = P[i], q = P[(i + 1) % 11], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, f = (X, Y) => [c.x + (X - c.x) * k + ox, c.y + (Y - c.y) * k + oy]; if (!i) g.moveTo(...f((P[10][0] + p[0]) / 2, (P[10][1] + p[1]) / 2)); g.quadraticCurveTo(...f(p[0], p[1]), ...f(mx, my)); } g.closePath(); };
+    const [d0, d1] = DHV.ice.drop; g.save(); g.globalAlpha = 0.2; g.fillStyle = '#04101c'; traza(1.12, 0, 0); g.fill(); g.globalAlpha = 0.34; g.fillStyle = d1; traza(1, 0, 0); g.fill(); g.globalAlpha = 0.3; g.fillStyle = d0; traza(0.62, -r * 0.14, -r * 0.14); g.fill(); g.globalAlpha = 0.75; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(c.x - r * 0.42, c.y - r * 0.34, r * 0.17, r * 0.06, -0.5, 0, TAU); g.fill(); g.restore(); return; }
+  g.fillStyle = DHV.ice.wet; g.beginPath(); c.poly.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }
 // secretos repartidos por el glaciar (siempre en el mismo sitio)
 function dhBuildSecrets() {
   const rn = dhRng(DHV.sseed), pool = DH_C.filter(c => !c.castle && Math.hypot(c.x - DH_START.x, c.y - DH_START.y) > 200 && c.x > 50 && c.y > 50 && c.x < DHW - 50 && c.y < DHH - 50); DH_SEC = [];
@@ -498,13 +501,14 @@ DHX.dropT = 0;
 function dhToast(t, sub, col, ic) { DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > 4) DHX.toasts.shift(); }
 
 function dhGrietas(g, c) {   // grietas talladas: surco oscuro que se afila hacia la punta, con su canto iluminado y ramas; cuanto más dañado, más y más anchas
-  const I = DHV.ice, n = Math.min(4, c.st + (c.st === 3 ? 1 : 0)); g.save(); g.beginPath(); c.poly.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
+  const I = DHV.ice; g.save(); g.beginPath(); c.poly.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
   if (c.st > 1) { g.fillStyle = `rgba(255,255,255,${c.st * 0.05})`; g.fill(); }
-  for (let q = 0; q < n; q++) { const P2 = c.cr[q], w0 = 1.1 + c.st * 0.75, m = P2.length / 2;
-    for (const [col, ox, wk] of [[I.crackHi, 1.1, 0.8], [I.crack, 0, 1]]) { const A = [], B = [];
-      for (let s = 0; s < m; s++) { const x = P2[s * 2], y = P2[s * 2 + 1], s1 = Math.min(m - 1, s + 1), s0 = Math.max(0, s - 1), a = Math.atan2(P2[s1 * 2 + 1] - P2[s0 * 2 + 1], P2[s1 * 2] - P2[s0 * 2]) + 1.571, w = w0 * wk * (1 - s / (m - 1)) + 0.15; A.push([x + Math.cos(a) * w + ox, y + Math.sin(a) * w + ox]); B.unshift([x - Math.cos(a) * w + ox, y - Math.sin(a) * w + ox]); }
-      g.fillStyle = col; g.beginPath(); A.concat(B).forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }
-    if (c.st > 1) { const x = P2[2], y = P2[3], a = srnd(c.seed, 30 + q) * TAU, L = c.rin * 0.5; g.strokeStyle = I.crack; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L * 0.5 + 1, y + Math.sin(a) * L * 0.5 - 1); g.lineTo(x + Math.cos(a + 0.3) * L, y + Math.sin(a + 0.3) * L); g.stroke(); } }
+  const x0 = c.x + (srnd(c.seed, 40) - 0.5) * c.rin * 0.5, y0 = c.y + (srnd(c.seed, 41) - 0.5) * c.rin * 0.5, N = [0, 3, 5, 8][c.st], w0 = 0.45 + c.st * 0.42 + c.rank * 0.5, tramo = (P, w, w1) => {   // de P[0] a la punta, afilándose
+    for (const [col, o] of [[I.crackHi, 0.9], [I.crack, 0]]) { const A = [], B = [], m = P.length; for (let s = 0; s < m; s++) { const a = P[Math.max(0, s - 1)], b = P[Math.min(m - 1, s + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = w + (w1 - w) * s / (m - 1), nx = -(b[1] - a[1]) / L * h, ny = (b[0] - a[0]) / L * h; A.push([P[s][0] + nx + o, P[s][1] + ny + o]); B.unshift([P[s][0] - nx + o, P[s][1] - ny + o]); }
+      g.fillStyle = col; g.beginPath(); A.concat(B).forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); } };
+  for (let q = 0; q < N; q++) { let a = srnd(c.seed, 42) * TAU + (q % 3) * TAU / 3 + (q > 2 ? 0.7 + (q > 5 ? 0.6 : 0) : 0) + (srnd(c.seed, 50 + q) - 0.5) * 0.7, x = x0, y = y0; const P = [[x, y]], L = c.r * (q < 3 ? 1.15 : 0.55 + 0.4 * srnd(c.seed, 60 + q)) / 5;
+    for (let s = 0; s < 5; s++) { a += (srnd(c.seed, 70 + q * 6 + s) - 0.5) * 1.1; x += Math.cos(a) * L; y += Math.sin(a) * L; P.push([x, y]); } tramo(P, w0 * (q < 3 ? 1 : 0.65), 0.2);
+    if (c.st > 1 && q < 3) { const b = P[2 + q % 2], d = a + (srnd(c.seed, 110 + q) < 0.5 ? 0.9 : -0.9); tramo([b, [b[0] + Math.cos(d) * L * 0.8, b[1] + Math.sin(d) * L * 0.8], [b[0] + Math.cos(d + 0.35) * L * 1.7, b[1] + Math.sin(d + 0.35) * L * 1.7]], w0 * 0.55, 0.15); } }
   g.restore();
 }
 // ---------------------------------------------------------------- golpear y romper trozos
