@@ -292,7 +292,7 @@ function spawnGuest(g) {
   addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
 function sendPlayerList() {   // todos los invitados saben quién está en la partida
-  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, pl: players.map(q => ({ i: q.idx, ch: q.c.id })) });
+  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, pl: players.map(q => ({ i: q.idx, ch: q.c.de || q.c.id })) });
 }
 function removeGuest(idx, quiet) {
   const G = players.find(q => q.idx === idx && q !== me);
@@ -464,7 +464,7 @@ function netGuestData(m) {
     const old = players;
     players = m.pl.map(q => {
       if (q.i === me.idx) return me;
-      const prev = old.find(o => o.idx === q.i && o.c.id === q.ch);
+      const prev = old.find(o => o.idx === q.i && (o.c.de || o.c.id) === q.ch);
       if (prev) return prev;
       const o = makePlayer(CHARS.find(c => c.id === q.ch) || CHARS[0], WORLD.w / 2, WORLD.h / 2); o.idx = q.i; initPlayerExtras(o); return o;
     });

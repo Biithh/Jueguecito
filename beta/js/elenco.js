@@ -228,9 +228,9 @@ const NV = (() => {
     };
     c.bars = [Math.min(1, c.hp / 190), Math.min(1, c.speed / 290), Math.min(1, c.dmg * c.fireRate / 75), Math.min(1, c.range / 720)];
     if (CHARS.some(q => q.id === c.id)) { console.warn('Elenco: id repetido', c.id); return; }
-    CHARS.push(c); defs.push(d);
+    if (!d.de) CHARS.push(c); defs.push(d);   // d.de: variante de otro personaje, se elige como skin (variantes.js)
     ROLE_OF[c.id] = d.role || 'dano';
-    PRICES[c.id] = PRICE[d.rare] || d.rare || 6600;
+    if (!d.de) PRICES[c.id] = PRICE[d.rare] || d.rare || 6600;
     if (d.anims) ANIMS[c.id] = d.anims;
     const fire = typeof d.atk === 'function' ? d.atk : basic(d.atk || { t: 'shot' });
     const evo = {};
@@ -251,7 +251,7 @@ const NV = (() => {
       tick(dt) { if (P.nvAuT > 0) P.nvAuT -= dt; zoneTick(dt); if (d.tick) d.tick(dt); },
       ground(Q, cx, cy) { if (Q.nvAuT > 0) drawAura(Q, cx, cy, 0); if (d.ground) d.ground(Q, cx, cy); },
       air(Q, cx, cy, dt) { overlays(cx, cy); if (Q.nvAuT > 0) drawAura(Q, cx, cy, 1); if (d.air) d.air(Q, cx, cy, dt); },
-      bar: d.bar || undefined,
+      bar: d.bar || undefined, herida: d.herida, hud: d.hud,   // herida(daño) → lo que queda del golpe (0: lo esquiva)
     };
     if (!d.bar) delete AIX[c.id].bar;
     if (d.skins) {   // variantes con kit propio (108-skins.js): v = { id, name, desc, color, body, atk, ab, sec, ult, abEvo, ultEvo, perks, leg, tick }

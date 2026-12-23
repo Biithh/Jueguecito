@@ -71,7 +71,7 @@ window.nexo=(()=>{
  }
  function reward(){
    if(game.rewarded||game.lobby||game.inspect||game.mode==='lab'||game.mode==='hielo')return;
-   const c=me.c;store('asedio_mx_'+c.id,String(xp(c)+stats.kills+stats.bosses*50));
+   const c=CHARS.find(q=>q.id===(me.c.de||me.c.id))||me.c;store('asedio_mx_'+c.id,String(xp(c)+stats.kills+stats.bosses*50));
  }
  const quick=document.createElement('div');quick.id='quick';quick.hidden=true;
  quick.innerHTML='<button>V　Vestuario</button><button>B　Mapas</button>';

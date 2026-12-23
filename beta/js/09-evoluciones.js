@@ -517,7 +517,7 @@ function spawnImp(x, y) {
   for (let k = 0; k < 6; k++) particles.push({ x: x + rand(-8, 8), y, vx: rand(-20, 20), vy: -rand(80, 200), t: 0, life: 0.5, color: k % 2 ? '#f97316' : '#111', size: 6 });
   sfx('flame');
 }
-const charById = id => id === 'diablillo' ? IMP : id === 'subdito' ? SUBDITO : CHARS.find(c => c.id === id) || CHARS[0];
+const charById = id => id === 'diablillo' ? IMP : id === 'subdito' ? SUBDITO : CHARS.find(c => c.id === id) || Variantes.PERS[id] || CHARS[0];
 // Demonio: lanzallamas que se sobrecalienta
 function shootFlame() {
   const c = P.c, hell = ultBuff('hell'), blue = hell || P.blueFire;

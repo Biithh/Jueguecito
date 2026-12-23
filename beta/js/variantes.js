@@ -1,0 +1,70 @@
+'use strict';
+// =============================================================== variantes con ficha propia (beta): motor
+// Las fichas (fichas-tanda1..3.js) son las que trajo el usuario, hechas con ChatGPT, sin cambios: Fichas[id](lienzo, segundos, gestos), mirando a +Y.
+// Cada variante es un personaje ENTERO con su id (vmaestro, vgwen…), que no sale en CHARS: se elige como skin del suyo (c.de = id del personaje base).
+// Así no hereda nada del código del base. Variantes.def({...}) = KT.def + { de, short, lema, ficha(r, q, t, o) }:
+//   ficha() afina los gestos r = { mueve, golpe, lado, ab, c, ulti, carga, forma, sinArma, largo… } con el estado del jugador q (null en los menús).
+// Los gestos salen de P.anim (vab, vce, vul, vca, vgo) y de Q.vaT / Q.vaD (último golpe y lo que dura). Todo viaja al invitado.
+// Los kits están en variantes-1.js … variantes-3.js; las técnicas son zonas V y estados J de Nuevas.
+const Variantes = (() => {
+  const { V, zona, vivos, da, luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar } = Nuevas, { sin, cos, PI, min, max, hypot, atan2 } = Math, PERS = {};
+  Object.assign(KIND, { vab: [.5, .16], vce: [.6, .2], vul: [1, .34], vca: [.6, .3], vgo: [.34, .1] });
+  const pulso = u => u <= 0 || u >= 1 ? 0 : u < .3 ? sua(u / .3) : 1 - sua((u - .42) / .58);
+  function gesto(o, t, d) {
+    const q = o.pl && o.pl.c ? o.pl : null, r = { retrato: !q, mueve: o.moving ? 1 : 0, lado: q && q.swing < 0 ? -1 : 1, golpe: 0, ab: 0, c: 0, ulti: 0, carga: 0 };
+    if (q) {
+      r.golpe = pulso((game.t - (q.vaT ?? -9)) / (q.vaD || .26));
+      const A = q.anim, k = A && { vab: 'ab', vce: 'c', vul: 'ulti', vca: 'carga', vgo: 'golpe' }[A.k];
+      if (k) { const p = (game.t - A.s) / A.d, h = min(.9, A.h || .1); if (p > 0 && p < 1) r[k] = max(r[k], p < h ? sua(p / h) : 1 - sua((p - h - .55 * (1 - h)) / (.45 * (1 - h)))); }
+    }
+    if (d.ficha) d.ficha(r, q, t, o);
+    return r;
+  }
+  function def(d) {
+    const limpia = q => q.replace(/<\/?b>/g, ''); d.ab[2] = limpia(d.ab[2]); d.sec[2] = limpia(d.sec[2]); d.ult[1] = limpia(d.ult[1]);   // en el vestuario la negrita parte la línea
+    const c = KT.def(d); if (!c) return;
+    Figuras.add(d.id, null, { body(o, t) { Fichas[d.id](ctx, t, gesto(o, t, d)); } });
+    if (d.de) { const b = CHARS.find(q => q.id === d.de); c.de = d.de; PERS[d.id] = c; if (!SKINS[d.de]) skBase(d.de, b.name, b.desc); skAdd(d.de, { id: d.id, name: d.short || d.name, desc: d.lema || '', pers: c }); }
+    return c;
+  }
+  const familia = c => c.de || c.id;   // id del personaje del que sale (maestría, sinergias, red)
+
+  // ------------------------------------------------------------------ golpes
+  // ¿puede pegar ya? k: ritmo relativo; dur: cuánto dura el gesto del brazo
+  function ritmo(dur, k) {
+    if (P.fireCd > 0) return false; const s = 1 / (P.c.fireRate * P.rateMult * (P.bRate > 0 ? 1.35 : 1) * (k || 1));
+    P.fireCd = s; P.recoil = 1; stats.shots++; P.swing = -(P.swing || 1); P.vaT = game.t; P.vaD = min(dur || .28, s * 1.15); P.vaN = ((P.vaN || 0) + 1) % 60; return true;
+  }
+  const alcance = R => R * (P.reachMult || 1);
+  function golpea(R, arco, d, fx, a) { const h = NV.cone(R, arco, d, fx, a); if (h.length && NV.fxOn()) { const e = h[0]; skImpact(e.x, e.y, fx && fx.kb > 30 ? 1 : .62, NV.rgb(P.c.color), fx && fx.kb > 30 ? 4 : 1); } return h; }
+  // los n primeros mobs que toca un disparo instantáneo; devuelve [a quién, hasta dónde]
+  function primeros(x, y, a, L, w, n) { L = rayAncho(x, y, a, L, w); const l = enemies.filter(e => !e.dead && !e.burrow && rayToca(x, y, a, L, w, e)).map(e => [(e.x - x) * cos(a) + (e.y - y) * sin(a), e]).filter(q => q[0] > -10).sort((p, q) => p[0] - q[0]).slice(0, n); if (l.length >= n) L = max(12, l[l.length - 1][0]); return [l.map(q => q[1]), L]; }
+  const tocados = new WeakMap();   // a quién ha tocado ya cada zona (solo en el anfitrión); cada: segundos hasta poder repetir
+  function una(z, e, cada) { let m = tocados.get(z); if (!m) tocados.set(z, m = new Map()); const t = m.get(e); if (t !== undefined && z.t - t < (cada || 1e9)) return false; m.set(e, z.t); return true; }
+  const segmento = (x, y, x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, q = dx * dx + dy * dy || 1, u = sat(((x - x0) * dx + (y - y0) * dy) / q); return hypot(x - x0 - dx * u, y - y0 - dy * u); };
+
+  // ------------------------------------------------------------------ dibujo compartido
+  // media luna afilada por los dos extremos: canto de fuera en R, de a0 a a1, con gr de grueso hacia dentro
+  function luna(R, a0, a1, gr, c, borde, bw) { const g = ctx, n = 14; g.beginPath(); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; g.lineTo(cos(a) * R, sin(a) * R); } for (let i = n; i >= 0; i--) { const u = i / n, a = a0 + (a1 - a0) * u, r = R - gr * sin(PI * u) ** .8; g.lineTo(cos(a) * r, sin(a) * r); } g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (borde) { g.lineJoin = 'round'; g.strokeStyle = borde; g.lineWidth = bw || 1.4; g.stroke(); } }
+  // frente de aire o de choque: anillo de borde roto. R radio de fuera, w grueso, n picos, s semilla, mord: cuánto se muerde el borde (0-1)
+  function frente(R, w, n, s, mord, c, borde, bw) { if (R < 4 || w < .5) return; const g = ctx, m = w * (mord === undefined ? .6 : mord); g.beginPath(); for (let i = 0; i <= n; i++) { const a = T * i / n, r = R - m * sd(s + (i % n) * 2.7) * (i % 2 ? 1 : .25); g.lineTo(cos(a) * r, sin(a) * r); } g.closePath(); for (let i = n; i >= 0; i--) { const a = T * (i + .5) / n, r = max(1, R - w - m * sd(s + 50 + (i % n) * 3.1) * (i % 2 ? .2 : 1)); g.lineTo(cos(a) * r, sin(a) * r); } g.closePath(); g.fillStyle = c; g.fill('evenodd'); if (borde) { g.lineJoin = 'round'; g.strokeStyle = borde; g.lineWidth = bw || 1.4; g.stroke(); } }
+  const barre = (f, a0, a1) => [a0 + (a1 - a0) * sua((f - .28) / .72), a0 + (a1 - a0) * sal(f * 1.7)];   // [cola, cabeza] de un barrido
+  const zigzag = (x0, y0, x1, y1, n, amp, s) => { const p = [x0, y0], d = hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d; for (let i = 1; i < n; i++) { const u = i / n, k = (sd(s + i * 3.7) - .5) * 2 * amp; p.push(x0 + (x1 - x0) * u + nx * k, y0 + (y1 - y0) * u + ny * k); } p.push(x1, y1); return p; };
+  // mancha viva vista desde arriba: capas de dentro afuera; col = colores de fuera a dentro; dedos: lo que asoman las lenguas (0-1)
+  function mancha(x, y, r, s, t, dedos, col) { const g = ctx, n = 28; col.forEach((c, k) => { const e = [1.12, 1, .74, .46, .24][k + (col.length < 5 ? 1 : 0)] || .2; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) { const a = T * i / n, d = r * e * (.8 + .12 * sin(a * 3 + s + t * 5) + .08 * sin(a * 7 - t * 9 + s) + dedos * (i % 4 === 0 ? .62 + .3 * sd(s + i % n) : i % 4 === 2 ? -.12 : .06)); g.lineTo(x + cos(a) * d, y + sin(a) * d); } g.closePath(); g.fill(); }); }
+  // golpe que se nota: destello corto de puntas afiladas
+  function clava(x, y, r, f, c, s) { if (f >= 1) return; const g = ctx; g.save(); g.translate(x, y); g.rotate(s || 0); const k = 1 - f; Nuevas.estrella(r * (.55 + .6 * sal(f)), r * .2 * k, 6, c); Nuevas.estrella(r * (.35 + .4 * sal(f)), r * .16 * k, 6, '#ffffff'); g.restore(); }
+  const sprites = new Map();
+  function hoja(k, w, h, fn) { let c = sprites.get(k); if (!c) { c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2); g.lineCap = g.lineJoin = 'round'; withCtx(g, () => fn(g)); if (sprites.size > 60) sprites.delete(sprites.keys().next().value); sprites.set(k, c); } return c; }   // dibujo guardado al doble de tamaño
+  const pinta = (c, x, y, a, k) => { const g = ctx; g.save(); g.translate(x, y); g.rotate(a); g.scale(k / 2, k / 2); g.drawImage(c, -c.width / 2, -c.height / 2); g.restore(); };
+  const add = fn => { const g = ctx, m = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; fn(g); g.globalCompositeOperation = m; };
+  const cosa = (k, x, y, a, e, o) => { const g = ctx; g.save(); g.translate(x, y); g.rotate(a); g.scale(e, e); Cosas[k](g, game.t, o || {}); g.restore(); };   // objetos de las fichas (escudo, dron, coche…), mirando a +Y
+  const MX = 90, plena = (z, fn) => { const g = ctx; g.save(); g.translate(cam.x - z.x, cam.y - z.y); fn(g); g.restore(); };   // coordenadas de la pantalla
+  const cubre = (g, c, al, modo) => { if (al <= .004) return; g.save(); if (modo) g.globalCompositeOperation = modo; g.globalAlpha *= al; g.fillStyle = c; g.fillRect(-MX, -MX, VW + MX * 2, VH + MX * 2); g.restore(); };
+  // caminar mientras dura una técnica (J.mueve): k veces la velocidad normal; frente: avanza siempre hacia ese ángulo
+  function camina(dt, mx, my, k, frente) { const v = moveSpeed() * k * dt; if (frente !== undefined) Nuevas.anda(cos(frente) * v, sin(frente) * v); else if (mx || my) Nuevas.anda(mx * v, my * v); }
+  const quieto = () => true;   // J.mueve de quien no puede andar
+  // punto del mundo de un sitio de la ficha: lx a su izquierda (+X del dibujo), ly hacia delante
+  const punto = (lx, ly, Q) => { Q = Q || P; const c = cos(Q.angle) * VIS_SCALE, s = sin(Q.angle) * VIS_SCALE; return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
+  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto };
+})();

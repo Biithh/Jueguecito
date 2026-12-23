@@ -875,7 +875,7 @@ function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const sceneQ=o.big&&o.pl;
   if(sceneQ){
-    if(c.id==='marceline'&&Escena.mode(sceneQ)){Escena.bat(sceneQ,x,y,a);return}
+    if(c.id==='marceline'&&Escena.mode(sceneQ)){Monstruos.marceline(sceneQ,x,y,a);return}
     if(c.id==='sasuke'&&Escena.mode(sceneQ)){Escena.susanoo(sceneQ,x,y);return}
     if(c.id==='buzz'&&sceneQ.flightBuzz){y-=Escena.wings(sceneQ,x,y);a=sceneQ.flightBuzz.a}
     o.scale=(o.scale||1)*Escena.size(c,sceneQ);
@@ -3061,6 +3061,7 @@ function drawWeaponBox() {
     ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = col || c.color; ctx.fillText(big, VW - 238, ay - 30);
     ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; ctx.fillText(small, VW - 238, ay - 8);
   };
+  if(AIX[c.id]?.hud){const h=AIX[c.id].hud();ctx.fillText(c.name,VW-238,ay-58);line2(h[0],h[1],h[2]);return}
   if(Dioses.HUD[c.id]){const h=Dioses.HUD[c.id]();ctx.fillText(c.name,VW-238,ay-58);line2(h[0],h[1]);return}
   if(c.atlas!=null){
     ctx.fillText(c.name,VW-238,ay-58);line2(c.weapon,['Perforación','Triple abanico','Doble oscilante','Precisión','Anillo radial','Cuerpo a cuerpo'][Atlas.data[c.atlas][4]]);return

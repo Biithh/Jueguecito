@@ -227,7 +227,7 @@ const Laureles=(()=>{
  }
  function draw(cx,cy){
   if(!me||me.dead)return;
-  paint(ctx,read(me.c.id),me.x-cx,me.y-cy,me.r+17,Pulsos.reduce.matches?0:game.t,me.c.color)
+  paint(ctx,read(me.c.de||me.c.id),me.x-cx,me.y-cy,me.r+17,Pulsos.reduce.matches?0:game.t,me.c.color)
  }
  return {menu,draw,paint}
 })();

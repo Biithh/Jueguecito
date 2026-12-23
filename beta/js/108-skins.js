@@ -15,6 +15,7 @@ function skChosen(charId) { const L = SKINS[charId], s = store('asedio_skin_' + 
 function skOf(Q) { return Q && Q.c && Q.c.skin ? SKD[Q.c.skin] || null : null; }
 function skMake(base, id) {   // copia del personaje con los cambios de la skin
   const d = SKD[id]; if (!d) return base;
+  if (d.pers) return d.pers;   // variante con id propio (variantes.js)
   const o = d.c || {};
   return Object.assign({}, base, o, { skin: id, ability: Object.assign({}, base.ability, o.ability || {}), ult: Object.assign({}, base.ult, o.ult || {}) });
 }
@@ -28,20 +29,21 @@ function skPerks(base, d) {
   return L;
 }
 function skApply(Q, id) {
-  const base = CHARS.find(c => c.id === Q.c.id); if (!base || !SKINS[base.id]) return;
+  const base = CHARS.find(c => c.id === (Q.c.de || Q.c.id)); if (!base || !SKINS[base.id]) return;
   if (!SKD[id] || SKD[id].char !== base.id) id = SKINS[base.id][0].id;
   Q.skin = id; Q.c = skMake(base, id);
   const d = SKD[id];
+  if (d && d.pers) { const c = d.pers; Q.hp = Q.maxHp = c.hp; Q.speed = c.speed; Q.r = c.r; Q.perks = PERKS[c.id]; return; }
   Q.perks = d ? skPerks(base, d) : PERKS[base.id];
   if (d && d.init) d.init(Q);
 }
 // al crear al jugador: el local usa lo que eligió; el del anfitrión para un invitado, lo que mandó el invitado
 function skInit(Q) {
-  if (!Q || !Q.c || !SKINS[Q.c.id]) return;
-  skApply(Q, Q === me ? skChosen(Q.c.id) : (Q.skinReq || Q.skin || ''));
+  if (!Q || !Q.c || !SKINS[Q.c.de || Q.c.id]) return;
+  skApply(Q, Q === me ? skChosen(Q.c.de || Q.c.id) : (Q.skinReq || Q.skin || ''));
 }
 // el invitado recibe `skin` en las fotos: si cambia, rehace su copia del personaje
-function skSync() { for (const Q of players) if (Q && Q.c && SKINS[Q.c.id] && (Q.c.skin || '') !== (Q.skin || '')) { const base = CHARS.find(c => c.id === Q.c.id); Q.c = skMake(base, SKD[Q.skin] ? Q.skin : SKINS[base.id][0].id); } }
+function skSync() { for (const Q of players) if (Q && Q.c && SKINS[Q.c.de || Q.c.id] && (Q.c.de ? Q.c.id : Q.c.skin || '') !== (Q.skin || '')) { const base = CHARS.find(c => c.id === (Q.c.de || Q.c.id)); Q.c = skMake(base, SKD[Q.skin] ? Q.skin : SKINS[base.id][0].id); } }
 // lo que manda el invitado al unirse (la skin del personaje que lleva; en Kaiju, su estilo de Godzilla)
 function skJoinTag(idx) { const c = CHARS[idx]; if (!c) return ''; if (c.id === 'kaiju') return gzStyle(); return skChosen(c.id); }
 

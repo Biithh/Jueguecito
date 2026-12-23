@@ -272,7 +272,8 @@ const MAP_SYN = [
   { char: 'kai', map: 'futuro', cd: 0.8, name: 'Nueva Ninjago', desc: 'Habilidades un 20 % antes.' },
 ];
 const SYN_R2 = 420 * 420;   // distancia para que funcionen las de pareja
-function synPartners(Q, ids) { return players.filter(o => o !== Q && !o.dead && ids.includes(o.c.id) && d2(o.x, o.y, Q.x, Q.y) < SYN_R2); }
+const vaFam = Q => Q.c.de || Q.c.id;   // id del personaje, también si juega con una variante (variantes.js)
+function synPartners(Q, ids) { return players.filter(o => o !== Q && !o.dead && ids.includes(o.c.de || o.c.id) && d2(o.x, o.y, Q.x, Q.y) < SYN_R2); }
 function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias tiene activas cada jugador
   game.synT = (game.synT || 0) - dt;
   if (game.synT <= 0) {
@@ -281,23 +282,23 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
       const prev = Q.syn || new Set(), now = new Set(); let dmg = 1, spd = 1, cd = 1;
       if (!Q.dead) {
         for (const S of SYNERGIES) {
-          if (S.group) { const n = players.filter(o => !o.dead && S.group.includes(o.c.id)).length; if (S.group.includes(Q.c.id) && n >= S.min) { now.add(S.id); if (S.id === 'vengadores') dmg *= 1 + 0.08 * n; if (S.dmgPer) dmg *= 1 + S.dmgPer * n; if (S.cdPer) cd *= Math.max(0.5, 1 - S.cdPer * n); Q.synN = Q.synN || {}; Q.synN[S.id] = n; Q.synHech = S.id === 'hechiceros' ? n : Q.synHech; } continue; }
-          if (S.with) { if (Q.c.id === 'thanos' && players.some(o => !o.dead && S.with.includes(o.c.id))) now.add(S.id); else if (S.with.includes(Q.c.id) && synPartners(Q, ['thanos']).length) { now.add(S.id); dmg *= 1.2; } continue; }
-          if (!S.chars.includes(Q.c.id)) continue;
-          if (!synPartners(Q, S.chars.filter(k => k !== Q.c.id)).length) continue;
+          if (S.group) { const n = players.filter(o => !o.dead && S.group.includes(vaFam(o))).length; if (S.group.includes(vaFam(Q)) && n >= S.min) { now.add(S.id); if (S.id === 'vengadores') dmg *= 1 + 0.08 * n; if (S.dmgPer) dmg *= 1 + S.dmgPer * n; if (S.cdPer) cd *= Math.max(0.5, 1 - S.cdPer * n); Q.synN = Q.synN || {}; Q.synN[S.id] = n; Q.synHech = S.id === 'hechiceros' ? n : Q.synHech; } continue; }
+          if (S.with) { if (vaFam(Q) === 'thanos' && players.some(o => !o.dead && S.with.includes(vaFam(o)))) now.add(S.id); else if (S.with.includes(vaFam(Q)) && synPartners(Q, ['thanos']).length) { now.add(S.id); dmg *= 1.2; } continue; }
+          if (!S.chars.includes(vaFam(Q))) continue;
+          if (!synPartners(Q, S.chars.filter(k => k !== vaFam(Q))).length) continue;
           now.add(S.id); if (S.dmg) dmg *= S.dmg; if (S.spd) spd *= S.spd; if (S.cd) cd *= S.cd;
           if (S.id === 'aventura') dmg *= 1.2; if (S.id === 'oooh') spd *= 1.15; if (S.id === 'amigos') dmg *= 1.1; if (S.id === 'rivales') spd *= 1.2;
-          if (S.id === 'rotacion' && Q.c.id === 'tusk') dmg *= 1.3; if (S.id === 'liga' && Q.c.id === 'paragon') dmg *= 1.15;
+          if (S.id === 'rotacion' && vaFam(Q) === 'tusk') dmg *= 1.3; if (S.id === 'liga' && vaFam(Q) === 'paragon') dmg *= 1.15;
         }
         if (!now.has('hechiceros')) Q.synHech = 0;
-        for (const M of MAP_SYN) if (M.char === Q.c.id && M.map === curBiome && !game.lobby) {
+        for (const M of MAP_SYN) if (M.char === vaFam(Q) && M.map === curBiome && !game.lobby) {
           now.add('map:' + M.map); if (M.dmg) dmg *= M.dmg; if (M.spd) spd *= M.spd; if (M.cd) cd *= M.cd;
-          if (['elastico', 'kaiju', 'cazaespectros', 'espartano', 'respiro'].includes(Q.c.id)) dmg *= Q.c.id === 'kaiju' || Q.c.id === 'cazaespectros' ? 1.3 : Q.c.id === 'respiro' ? 1.25 : 1.2;
-          if (['aracnido'].includes(Q.c.id)) spd *= 1.25; if (['tusk', 'gyro', 'rayo'].includes(Q.c.id)) spd *= 1.2; if (['mago', 'hechicero'].includes(Q.c.id)) cd *= 0.75;
+          if (['elastico', 'kaiju', 'cazaespectros', 'espartano', 'respiro'].includes(vaFam(Q))) dmg *= vaFam(Q) === 'kaiju' || vaFam(Q) === 'cazaespectros' ? 1.3 : vaFam(Q) === 'respiro' ? 1.25 : 1.2;
+          if (['aracnido'].includes(vaFam(Q))) spd *= 1.25; if (['tusk', 'gyro', 'rayo'].includes(vaFam(Q))) spd *= 1.2; if (['mago', 'hechicero'].includes(vaFam(Q))) cd *= 0.75;
         }
       }
       for (const id of now) if (!prev.has(id) && !game.lobby) {   // aviso al formarse
-        const S = SYNERGIES.find(q => q.id === id) || MAP_SYN.find(q => 'map:' + q.map === id && q.char === Q.c.id);
+        const S = SYNERGIES.find(q => q.id === id) || MAP_SYN.find(q => 'map:' + q.map === id && q.char === vaFam(Q));
         if (S) asP(Q, () => { addText(Q.x, Q.y - 62, '⚡ Sinergia: ' + S.name, '#fde68a', 15, true, 1.6); rings.push({ x: Q.x, y: Q.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fde68a' }); });
       }
       Q.syn = now; Q.synDmg = dmg; Q.synSpd = spd; Q.synCd = cd;
@@ -307,10 +308,10 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
     if (Q.dead || !Q.syn) continue;
     if (Q.syn.has('inmortales')) Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
     for (const S of SYNERGIES) if (Q.syn.has(S.id)) { const n = (Q.synN && Q.synN[S.id]) || 1; if (S.regen) Q.hp = Math.min(Q.maxHp, Q.hp + S.regen * dt); if (S.regenPer) Q.hp = Math.min(Q.maxHp, Q.hp + S.regenPer * n * dt); if (S.ultPer) Q.ult = Math.min(1, Q.ult + S.ultPer * n * dt); }
-    if (Q.syn.has('map:tren') && Q.c.id === 'respiro') Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
+    if (Q.syn.has('map:tren') && vaFam(Q) === 'respiro') Q.hp = Math.min(Q.maxHp, Q.hp + 2 * dt);
     if (Q.syn.has('rivales') && !ultLocked(Q)) Q.ult = Math.min(1, Q.ult + 0.004 * dt);
-    if (Q.syn.has('aventura') && Q.c.id === 'perrito') { if (Q.giant > 0 && !Q.synGiant) for (const o of synPartners(Q, ['aventurero'])) o.shield = Math.max(o.shield || 0, 3); Q.synGiant = Q.giant > 0; }
-    if (Q.syn.has('oooh') && Q.c.id === 'arrendajo') { const k = stats.kills; if (Q.synK === undefined) Q.synK = k; if (k - Q.synK >= 25) { Q.synK = k; for (const o of [Q].concat(synPartners(Q, ['mapache']))) asP(o, () => { H.stun(220, 1.2, '#60a5fa'); addText(o.x, o.y - 50, '¡OOOOOOH!', '#93c5fd', 20, true, 1); }); sfx('whistle'); } }
+    if (Q.syn.has('aventura') && vaFam(Q) === 'perrito') { if (Q.giant > 0 && !Q.synGiant) for (const o of synPartners(Q, ['aventurero'])) o.shield = Math.max(o.shield || 0, 3); Q.synGiant = Q.giant > 0; }
+    if (Q.syn.has('oooh') && vaFam(Q) === 'arrendajo') { const k = stats.kills; if (Q.synK === undefined) Q.synK = k; if (k - Q.synK >= 25) { Q.synK = k; for (const o of [Q].concat(synPartners(Q, ['mapache']))) asP(o, () => { H.stun(220, 1.2, '#60a5fa'); addText(o.x, o.y - 50, '¡OOOOOOH!', '#93c5fd', 20, true, 1); }); sfx('whistle'); } }
   }
   if (players.some(Q => Q.syn && Q.syn.has('fuegohielo'))) {   // congelado + quemado = explosión
     game.fhT = (game.fhT || 0) - dt;
@@ -467,8 +468,8 @@ function achUnlock(a) {
 function achFlag(id) { const a = ACH.find(q => q.id === id); if (a && !(achGot()[id])) achUnlock(a); }
 function achCtx(Q, remote) {
   const T = remote ? { kills: -1e9, bosses: -1e9, games: -1e9, chars: [] } : achTotals(); Q = Q || me || P; const pk = Q && Q.perkLv ? Q.perkLv : {};
-  return { k: stats.kills, b: stats.bosses, w: game.wave, t: game.t, lv: Q.level, hit: stats.maxHit, cr: stats.crits, u: Q.ults || 0, mode: game.mode || 'normal', c: Q.c.id, pl: players.length,
-    tk: T.kills + stats.kills, tb: T.bosses + stats.bosses, tg: T.games, nch: remote ? 0 : new Set(T.chars.concat([Q.c.id])).size, coins: remote ? 0 : getCoins(),
+  return { k: stats.kills, b: stats.bosses, w: game.wave, t: game.t, lv: Q.level, hit: stats.maxHit, cr: stats.crits, u: Q.ults || 0, mode: game.mode || 'normal', c: vaFam(Q), pl: players.length,
+    tk: T.kills + stats.kills, tb: T.bosses + stats.bosses, tg: T.games, nch: remote ? 0 : new Set(T.chars.concat([vaFam(Q)])).size, coins: remote ? 0 : getCoins(),
     leg: !!pk.leg, evo: !!(pk.evo_ab || pk.evo_sec || pk.evo_ult), rev: !!Q.reviveUsed, combo: Q.combo || 0, act: Q.act || 0, alx: !!Q.alienX, sup: Q.superForm > 0, tier: Q.tier || 0, aura: Q.aura || 0 };
 }
 function achCheck() {
@@ -483,14 +484,14 @@ function achCheck() {
 }
 function achFlagFor(Q, id) { if (Q === me) achFlag(id); else if (net.role === 'host') { const g = grOf(Q); if (g) netSendTo(g, { k: 'ach', id }); } }
 function achGuestEnd(m) {   // invitado: al acabar la partida suma sus totales y mira los logros de totales
-  const T = achTotals(); T.kills += m.kl || 0; T.bosses += m.b || 0; T.games++; if (me && !T.chars.includes(me.c.id)) T.chars.push(me.c.id); store('asedio_tot', JSON.stringify(T));
+  const T = achTotals(); T.kills += m.kl || 0; T.bosses += m.b || 0; T.games++; if (me && !T.chars.includes(vaFam(me))) T.chars.push(vaFam(me)); store('asedio_tot', JSON.stringify(T));
   const x = { k: 0, b: 0, w: 0, t: 0, lv: 0, hit: 0, cr: 0, u: 0, mode: '', c: '', pl: 0, tk: T.kills, tb: T.bosses, tg: T.games, nch: T.chars.length, coins: getCoins(), leg: false, evo: false, rev: false, combo: 0, act: 0, alx: false, sup: false, tier: 0, aura: 0 };
   const got = achGot(); for (const a of ACH) if (!got[a.id] && a.t && a.t(x)) achUnlock(a);
 }
 function achRunEnd() {   // al acabar la partida se suman los totales
   if (!game || game.lobby || game.inspect) return;
   achCheck();
-  const T = achTotals(); T.kills += stats.kills; T.bosses += stats.bosses; T.games++; if (me && !T.chars.includes(me.c.id)) T.chars.push(me.c.id);
+  const T = achTotals(); T.kills += stats.kills; T.bosses += stats.bosses; T.games++; if (me && !T.chars.includes(vaFam(me))) T.chars.push(vaFam(me));
   store('asedio_tot', JSON.stringify(T));
   if (game.mode === 'diario' && game.dailySeed) { const k = 'asedio_diario_' + game.dailySeed; if (game.t > parseFloat(store(k) || '0')) store(k, String(game.t)); }
   achCheck();
@@ -607,7 +608,7 @@ function showDetail(i) {
   $('detail').innerHTML = `<h3 style="color:${c.color}">${c.name} <small>${c.weapon} · <span style="color:${rl[2]}">${rl[1]}</span></small></h3>
     <div><div class="dd">${c.desc}</div>
       ${c.passive ? `<div class="ab"><b style="color:${c.color}">Pasiva · ${c.passive.name}</b>${c.passive.desc}</div>` : ''}
-      ${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] && c.atlas==null ? skStyleHtml(c.id) : ''}
+      ${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.de || c.id] && c.atlas==null ? skStyleHtml(c.de || c.id) : ''}
       <div class="ab"><b style="color:${c.color}">Clic derecho · ${c.ability.name}</b>${c.ability.desc}</div>
       <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
     <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}
@@ -615,7 +616,7 @@ function showDetail(i) {
         : `<button class="btn play" id="btnPlay" disabled style="opacity:.7;cursor:default;border-color:${RARITY[charRarity(c.id)].col}">🎰 Consíguelo en el gachapón · <span style="color:${RARITY[charRarity(c.id)].col}">${RARITY[charRarity(c.id)].name}</span> (o ${RARITY[charRarity(c.id)].cost} 💎)</button>`}</div>`;
   $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
   if (c.id === 'kaiju') gzStyleBind();
-  if (SKINS[c.id]) skStyleBind(c.id);
+  if (SKINS[c.de || c.id]) skStyleBind(c.de || c.id);
 }
 // categorías del vestuario
 const ROLES = [['tanque', '🛡 Tanques y defensa', '#60a5fa'], ['dano', '⚔ Ataque y daño', '#f87171'], ['apoyo', '✚ Apoyo y sanadores', '#4ade80']];
