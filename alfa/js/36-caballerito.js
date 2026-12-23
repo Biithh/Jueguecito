@@ -214,16 +214,10 @@ function chCycGround(Q, cx, cy) {
   g.save();
   g.globalAlpha = 0.42 * k; g.fillStyle = '#05050a'; efVelo(g, x, y, R * 0.98);   // remolino de vacío
   g.lineCap = 'round';
-  for (let arm = 0; arm < 5; arm++) {
-    g.beginPath();
-    for (let i = 0; i <= 18; i++) { const s = i / 18, a = arm * TAU / 5 - s * 2.6 + t * 9, r = 14 + s * R * 0.95; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; i ? g.lineTo(px, py) : g.moveTo(px, py); }
-    g.globalAlpha = 0.55 * k; g.strokeStyle = '#000000'; g.lineWidth = 5; g.stroke();
-    g.globalAlpha = 0.12 * k; g.strokeStyle = `rgb(${CH_BLUE})`; g.lineWidth = 1.5; g.stroke();
-  }
+  efCiclon(g, x, y, R * 0.97, t, k * 0.75, '10,10,20', CH_BLUE, -1);
   for (let i = 0; i < 9; i++) {   // jirones de vacío fuera del círculo que giran hacia dentro
     const u = (t * 0.7 + i * 0.37) % 1, r = R * (1.75 - 0.6 * u), a0 = i * 0.7 + t * 3.2 + u * 1.2;
-    g.globalAlpha = 0.32 * k * Math.sin(Math.PI * u); g.strokeStyle = '#000000'; g.lineWidth = 7 * (1 - u) + 2;
-    g.beginPath(); g.arc(x, y, r, a0, a0 + 0.7 + 0.5 * u); g.stroke();
+    efTajo(g, x, y, r, a0 + 1, 1.6, 1, 0.25, '#0b0b16', 0.55 * k * Math.sin(Math.PI * u));
   }
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 22; i++) {   // almas sueltas que el ciclón se traga en espiral
@@ -242,17 +236,11 @@ function chCycAir(Q, cx, cy) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   for (let b = 0; b < 3; b++) {   // 3 estelas del aguijón que giran: media luna rellena que se apaga hacia atrás
     const lead = rot + b * TAU / 3;
-    for (let j = 0; j < 4; j++) {
-      const a1 = lead - j * 0.32, a0 = a1 - 0.42;
-      g.globalAlpha = k * (0.7 - j * 0.16); g.fillStyle = j === 0 ? '#ffffff' : `rgb(${CH_BLUE})`;
-      chCrescent(x, y, R * 0.95, R * (0.3 - j * 0.05), a0, a1, 1); g.fill();
-    }
-    g.globalAlpha = k; g.strokeStyle = '#ffffff'; g.lineWidth = 2.2;   // filo del aguijón en la punta
-    g.beginPath(); g.moveTo(x + Math.cos(lead) * R * 0.62, y + Math.sin(lead) * R * 0.62); g.lineTo(x + Math.cos(lead) * R * 0.96, y + Math.sin(lead) * R * 0.96); g.stroke();
+    g.globalCompositeOperation = 'source-over'; efTajo(g, x, y, R * 1.02, lead, 1.9, 1, 0.12, `rgb(${CH_BLUE})`, k * 0.95); efTajo(g, x, y, R * 0.84, lead - 0.1, 1.5, 1, 0.2, '#ffffff', k * 0.7);   // tajo ancho con la cola deshecha
+    efArma(g, 'clavo', x + Math.cos(lead) * R * 0.78, y + Math.sin(lead) * R * 0.78, R * 0.46, lead, 0); g.globalCompositeOperation = 'lighter';
   }
   for (let i = 0; i < 6; i++) {   // viento
-    const a = -rot * 0.6 + i * 1.7, rr = R * (0.35 + (i % 3) * 0.2);
-    g.globalAlpha = k * 0.3; g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, a, a + 0.7); g.stroke();
+    const a = -rot * 0.6 + i * 1.7, rr = R * (0.35 + (i % 3) * 0.2); if (i < 3) efTajo(g, x, y, rr, a, 1.2, -1, 0.3, '#e2e8f0', k * 0.35);
   }
   g.globalAlpha = k * 0.4; g.drawImage(rkGlowSpr(CH_SOUL), x - 34, y - 34, 68, 68);
   g.restore();
