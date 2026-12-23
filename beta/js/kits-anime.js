@@ -38,9 +38,7 @@
     atk: { t: 'shot', o: { f: 'bolt', c: '#e879f9', c2: '#fff', sp: 1300, r: 4, pierce: 2, life: 0.6 }, snd: 'zap' },
     ab: ['Kienzan', 9, 'El disco destructor: corta a todo lo que toca y vuelve a tu dedo (95 por pasada).', () => { shot(P.angle, { f: 'blade', d: 95, c: '#f0abfc', r: 10, sp: 640, pierce: 99, life: 1.4, boomer: true }); say('Kienzan', '#f0abfc'); sfx('spin'); }],
     sec: ['Telequinesis', 10, 'Levantas a los enemigos donde apuntas con un dedo y los estampas contra el suelo (90).', () => { const p = aimAt(380); for (const e of foes(p.x, p.y, 130)) stun(e, 0.8); zone('mark', p.x, p.y, 130, 0.75, { boomAt: 0.7, boomR: 130, boomD: 90, boomFx: { stun: 0.4 }, col: '#c084fc' }); }],
-    ult: ['Supernova', 'Levantas sobre el dedo una bola de muerte gigante que avanza despacio y estalla al tocar algo (300 en 240 de radio). Si eres Golden Freezer, son dos.', () => {
-      const go = (da) => { const a = P.angle + da, z = zone('field', P.x + Math.cos(a) * 60, P.y + Math.sin(a) * 60, 70, 2.6, { vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, col: '#f97316', c2: '#fff7ed', boomAt: 2.5, boomR: 240, boomD: 300, nvContact: 1 }); return z; };
-      go(0); if (P.fzF >= 4) go(0.5); say('¡Supernova!', '#fdba74', 24); sfx('charge'); }],
+    ult: ['Supernova', 'Levantas sobre el dedo una bola de muerte gigante que avanza despacio y estalla al tocar algo (300 en 240 de radio). Si eres Golden Freezer, son dos.', () => { Nuevas.F.supernova(); say('¡Supernova!', '#fdba74', 24); sfx('charge'); }],
     abEvo: ['Kienzan doble', 'Lanzas otro disco en tijera.', () => shot(P.angle + 0.35, { f: 'blade', d: 70, c: '#f0abfc', r: 9, sp: 620, pierce: 99, life: 1.3, boomer: true })],
     ultEvo: ['Planeta Vegeta', 'La Supernova deja un cráter que quema 4 s (30/s).', () => after(2.6, () => zone('field', P.x + Math.cos(P.angle) * 480, P.y + Math.sin(P.angle) * 480, 160, 4, { dps: 30, col: '#f97316' }))],
     perks: [['fz1', 'Ejército de Freezer', 'Necesitas 2 bajas menos para transformarte.', 2, () => { P.fzNeed = (P.fzNeed || 0) + 2; }],
@@ -60,9 +58,7 @@
       const e = near(P.x, P.y, 1, 300)[0]; if (!e) return; zone('beam', P.x, P.y, 6, 0.4, { a: angTo(e), len: Math.hypot(e.x - P.x, e.y - P.y), col: '#65a30d' });
       hurt(e, 110, { stun: 0.6, leech: 0.3, pull: { x: P.x, y: P.y, f: 0.5 } }); gain(e.dead ? 15 : 6); sfx('bite'); }],
     sec: ['Barrera perfecta', 12, 'Una cúpula verde que se come las balas y devuelve el golpe al romperse (90).', () => { zone('dome', P.x, P.y, 120, 3, { follow: true, eat: 1, col: '#a3e635', boomAt: 2.9, boomR: 150, boomD: 90 }); guard(1); }],
-    ult: ['Autodestrucción solar', 'Te hinchas como en el Cell Game y estallas (280 en 300 de radio)… y te regeneras desde una célula con la mitad de vida. Además: «¡Kamehameha!» perfecto si la Perfección está llena.', () => {
-      say('¡Voy a explotar!', '#a3e635', 22); zone('field', P.x, P.y, 60, 1.6, { follow: true, grow: 300, col: '#facc15' });
-      after(1.6, () => { blast(P.x, P.y, 300, 280, { kb: 40 }, '#facc15'); game.flash = 0.4; P.hp = Math.max(P.hp, P.maxHp * 0.5); if (has(100)) beam(P.angle, 760, 26, 260, { kb: 30 }, '#60a5fa', 0.6); }); }],
+    ult: ['Autodestrucción solar', 'Te hinchas como en el Cell Game y estallas (280 en 300 de radio)… y te regeneras desde una célula con la mitad de vida. Además: «¡Kamehameha!» perfecto si la Perfección está llena.', () => { say('¡Voy a explotar!', '#a3e635', 22); Nuevas.F.autodestruccion(); }],
     abEvo: ['Imperfecto', 'Al absorber, la cola dispara 3 esporas a los cercanos (35).', () => ringShots(3, { f: 'blob', d: 35, c: '#84cc16', r: 6, sp: 520, homing: 3 })],
     ultEvo: ['Cell Jr.', 'Tras regenerarte salen 3 Cell Jr. (8 s).', () => after(1.7, () => pet('celljr', 3, 8, { bite: 30, c: '#60a5fa' }))],
     perks: [['ce1', 'Células de Freezer', '+20 de vida máxima.', 3, () => { P.maxHp += 20; P.hp += 20; }],
@@ -164,9 +160,7 @@
     atk: { t: 'shot', o: { f: 'star', c: '#ef4444', sp: 900, r: 6, z: (b, e) => { if (mark(e, 1, 3) >= 3 && !e._itG) { e._itG = 1; stun(e, 1.5); pop(e.x, e.y, '幻', '#ef4444'); } } }, n: 3, cone: 0.25, snd: 'knife' },
     ab: ['Katon: Gōkakyū', 8, 'La gran bola de fuego: cono de llamas que quema (90 y 25/s).', () => { cone(260, 0.9, 90, { burn: 25, bt: 3 }); zone('beam', P.x, P.y, 40, 0.5, { a: P.angle, len: 260, col: '#f97316' }); say('Katon', '#fb923c'); sfx('flame'); }],
     sec: ['Clon de cuervos', 10, 'Te deshaces en cuervos y apareces donde apuntas; los cuervos marcan a todos los que tocan.', () => { const p = aimAt(300); for (const e of foes((P.x + p.x) / 2, (P.y + p.y) / 2, 160)) mark(e, 2, 3); blink(300, '#111827'); pet('bat', 5, 3, { bite: 15, seek: 380, c: '#111827' }); }],
-    ult: ['Tsukuyomi', 'Todo se vuelve rojo y negro 3 s: los enemigos de la pantalla quedan atrapados y cada marca de cuervo revienta (90 por marca, mínimo 60).', () => {
-      say('Tsukuyomi', '#ef4444', 26); zone('field', P.x, P.y, 700, 3, { follow: true, col: '#7f1d1d' });
-      for (const e of foes(P.x, P.y, 700)) { stun(e, 3); const n = unmark(e); after(2.8, () => { if (!e.dead) hurt(e, Math.max(60, n * 90), { kb: 10 }); e._itG = 0; }); } }],
+    ult: ['Tsukuyomi', 'Todo se vuelve rojo y negro 3 s: los enemigos de la pantalla quedan atrapados y cada marca de cuervo revienta (90 por marca, mínimo 60).', () => { say('Tsukuyomi', '#ef4444', 26); Nuevas.F.tsukuyomi(); }],
     abEvo: ['Amaterasu', 'El Katon deja llamas negras en el suelo 4 s (35/s).', () => zone('field', P.x + Math.cos(P.angle) * 180, P.y + Math.sin(P.angle) * 180, 90, 4, { dps: 35, col: '#111827' })],
     ultEvo: ['Susanoo con espada Totsuka', 'Tras el Tsukuyomi, la espada sella al más fuerte (300).', () => after(3, () => { const e = strong(P.x, P.y, 1, 700)[0]; if (e) { hurt(e, 300, { stun: 1 }); pop(e.x, e.y, '十拳剣', '#fca5a5'); } })],
     perks: [['it1', 'Akatsuki', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['it2', 'Shuriken extra', 'Lanzas un shuriken más.', 1, () => { P.extraProj += 1; }],
@@ -184,10 +178,7 @@
       const k = Math.floor((P.ktM || 0) / 33); P.ktM = 0; if (!k) { pop(P.x, P.y, 'Sin chakra', '#94a3b8'); return; }
       for (let i = 0; i < k; i++) after(i * 0.25, () => { cone(230, 2, k === 3 ? 200 : 100, { kb: 40 }, P.angle + (i - 1) * 0.8); slashes.push({ x: P.x, y: P.y, ang: P.angle + (i - 1) * 0.8, arc: 2, range: 230, t: 0, life: 0.3, style: 'nv', look: 'heavy', col: '#60a5fa', flip: 1, follow: true }); });
       if (k === 3) { guard(4); aura(4, 'glow', '#60a5fa'); } }],
-    ult: ['Tengai Shinsei', 'Los meteoritos caen del cielo: dos rocas gigantes una tras otra (360 y 300 en 260 de radio).', () => {
-      say('天碍震星', '#fca5a5', 26); const p = aimAt(300);
-      zone('mark', p.x, p.y, 260, 1.6, { boomAt: 1.5, boomR: 260, boomD: 360, boomFx: { stun: 1 }, col: '#a16207', drop: 1, c2: '#78716c' });
-      after(1.2, () => zone('mark', p.x + 60, p.y + 40, 240, 1.6, { boomAt: 1.5, boomR: 240, boomD: 300, col: '#a16207', drop: 1, c2: '#78716c', onBoom: () => { game.shake = 18; } })); }],
+    ult: ['Tengai Shinsei', 'Los meteoritos caen del cielo: dos rocas gigantes una tras otra (360 y 300 en 260 de radio).', () => { say('天碍震星', '#fca5a5', 26); Nuevas.F.tengai(); }],
     abEvo: ['Bosque de árboles', 'Tras el fuego brotan raíces del Mokuton que atrapan (1 s).', () => { for (const e of foes(P.x + Math.cos(P.angle) * 200, P.y + Math.sin(P.angle) * 200, 160)) stun(e, 1); }],
     ultEvo: ['Limbo', 'Tus sombras golpean a los meteoritos caídos: 4 golpes de 60 en el cráter.', () => after(3, () => rain(4, 90, 60, null, '#1e1b4b', 0.3))],
     perks: [['md1', 'Hashirama', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['md2', 'Gunbai', '+12 % de alcance.', 2, () => { P.reachMult *= 1.12; }],
@@ -336,7 +327,7 @@
     ab: ['Barrido de naginata', 6, 'Giras la naginata a tu alrededor (90) y empujas a todos.', () => { cone(170, TAU, 90, { kb: 50 }); slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: TAU, range: 160, t: 0, life: 0.3, style: 'nv', look: 'heavy', col: '#16a34a', flip: 1, follow: true }); sfx('spin'); }],
     sec: ['Cambiar de arma', 2, 'Cambias entre naginata y Dragón Hueso.', () => { P.mkW = !P.mkW; pop(P.x, P.y, P.mkW ? 'Dragón Hueso' : 'Naginata', '#86efac'); }],
     ult: ['Restricción celestial completa', 'Como contra el clan Zenin: 10 s en los que eres mucho más rápida y fuerte, y cada golpe salta a otro enemigo cercano.', () => {
-      form('zenin', 10, { dmg: true, spd: true, rate: true, aura: ['glow', '#16a34a'] }); say('Clan Zenin… se acabó', '#86efac', 20); }],
+      form('zenin', 10, { dmg: true, spd: true, rate: true }); say('Clan Zenin… se acabó', '#86efac', 20); Nuevas.F.zenin(); }],
     abEvo: ['Lanza recta', 'El barrido lanza la naginata hacia delante y vuelve (70).', () => shot(P.angle, { f: 'kunai', d: 70, c: '#16a34a', r: 7, sp: 800, pierce: 99, boomer: true, life: 0.8 })],
     ultEvo: ['Mano de Toji', 'Durante la restricción, al matar te curas 8.', () => { P.mkHeal = 10; }],
     perks: [['mk1', 'Gafas malditas', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mk2', 'Entrenamiento', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }],
@@ -410,8 +401,8 @@
     ab: ['Arte de sangre: Explosión', 8, 'Te cortas y tu sangre estalla en llamas rosas alrededor (110) y se pega a los enemigos.', () => { const h = blast(P.x, P.y, 160, 110, { burn: 20, bt: 3, bc: '#f472b6' }, '#f472b6'); for (const e of h) mark(e, 3, 3); say('爆血', '#f472b6'); }],
     sec: ['Encogerse', 9, 'Te haces pequeña como en la caja de Tanjiro: 2 s sin que te toquen y curas 30.', () => { guard(2); heal(30); }],
     ult: ['Despertar del demonio', '8 s de forma despierta (cuernos, enredaderas rosas): las patadas hacen el doble, la sangre cura 10 a los aliados por golpe y al acabar estalla una gran flor de sangre (250).', () => {
-      form('despierta', 8, { dmg: true, rate: true, aura: ['flame', '#f472b6'] }); say('¡Nezuko!', '#f472b6', 24);
-      after(8, () => { blast(P.x, P.y, 260, 250, { burn: 30, bc: '#f472b6' }, '#f472b6'); cure(40, 300); }); }],
+      form('despierta', 8, { dmg: true, rate: true }); say('¡Nezuko!', '#f472b6', 24); Nuevas.F.despierta();
+      after(8, () => { Nuevas.F.florSangre(); cure(40, 300); }); }],
     abEvo: ['Sangre que cura', 'La explosión cura 20 a los aliados cercanos.', () => cure(20, 200)],
     ultEvo: ['Resistente al sol', 'Durante el despertar, regeneras 6 por segundo.', () => { P.nzSun = 8; }],
     perks: [['nz1', 'Bambú', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['nz2', 'Regeneración', 'Regeneras 1,5 por segundo.', 2, () => { P.regen += 1.5; }],
@@ -687,8 +678,7 @@
     atk: { t: 'shot', o: { f: 'bolt', c: '#c084fc', sp: 1400, r: 4, pierce: 2, life: 0.55, z: (b, e) => { if (P._fnHid) { P._fnHid = 0; hurt(e, P.c.dmg * 2); pop(e.x, e.y, '¡Oculta!', '#c084fc'); } } }, snd: 'zap', on: () => { P._fnI = 0; } },
     ab: ['Zoltraak en ráfaga', 7, 'Disparas 14 Zoltraak seguidos que buscan a los enemigos (24 cada uno).', () => { rep(14, 0.04, () => shot(P.angle + rand(-0.3, 0.3), { f: 'bolt', d: 24, c: '#c084fc', r: 4, sp: 1100, homing: 4, life: 0.9 })); sfx('zap'); }],
     sec: ['Magia defensiva', 10, 'Un escudo de hexágonos que para las balas 3 s.', () => zone('dome', P.x, P.y, 90, 3, { follow: true, eat: 1, col: '#c084fc' })],
-    ult: ['Bombardeo de Zoltraak', 'Abres decenas de círculos mágicos en el cielo y llueven 60 Zoltraak sobre la zona (22 cada uno).', () => {
-      say('ゾルトラーク', '#c084fc', 22); const p = aimAt(260); rep(60, 0.04, () => { const a = Math.random() * TAU, d = Math.random() * 200; blast(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 40, 22, null, '#c084fc', true); }); }],
+    ult: ['Bombardeo de Zoltraak', 'Abres decenas de círculos mágicos en el cielo y llueven 60 Zoltraak sobre la zona (22 cada uno).', () => { say('ゾルトラーク', '#c084fc', 22); Nuevas.F.bombardeo(); }],
     abEvo: ['Discípula de Frieren', 'La ráfaga lanza 6 Zoltraak más.', () => rep(6, 0.04, () => shot(P.angle + rand(-0.3, 0.3), { f: 'bolt', d: 24, c: '#e9d5ff', r: 4, sp: 1100, homing: 4 }))],
     ultEvo: ['Maga de primera', 'El bombardeo ralentiza a todos los de la zona.', () => { const p = aimAt(260); for (const e of foes(p.x, p.y, 220)) e.slow = Math.max(e.slow || 0, 0.5); }],
     perks: [['fe1', 'Maná oculto', 'El ocultamiento llega en 1 s.', 1, () => { P.fnFast = true; }], ['fe2', 'Disparo veloz', '+15 % de cadencia.', 2, () => { P.rateMult *= 1.15; }],

@@ -195,13 +195,12 @@ function useUlt() {
     P.rage = 8 * (P.ghostSparta ? 2 : 1); if (P.axeState !== 'hand') { P.axeState = 'hand'; P.axeHit = null; }
     game.shake = 12; sfx('punch');   // el rugido de la furia lo dibuja 58-espartano.js
   } else if (id === 'respiro') {
-    P.rush = { t: 3, total: 3, hitT: new Map(), dmg: 80, color: '#0ea5e9', speed: 900, water: true, dragon: true };
+    P.rush = { t: 3, total: 3, hitT: new Map(), dmg: 80, color: '#0ea5e9', speed: 900, water: true, dragon: true }; Nuevas.zona('tjdragon', P.x, P.y, 75, 3.1, { sigue: 1 });   // el dragón: nuevas-10.js
     sfx('dash');
   } else if (id === 'capitan') {
     P.storm = 5; P.stormNext = 0;
   } else if (id === 'verdugo') {
-    P.berserk = 8; sfx('punch');
-    rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.5, color: '#ef4444' });
+    P.berserk = 8; sfx('punch'); Nuevas.F.berserk();   // esfera y furia: nuevas-10.js
   } else if (id === 'huesos') {
     for (let k = -2; k <= 2; k++) {
       const pa = P.angle + Math.PI / 2, off = k * 75, back = 40 + Math.abs(k) * 20;
@@ -298,7 +297,7 @@ function useUlt() {
       addText(x, y - 40, `¡${c.name} se une!`, c.color, 18, true, 1.4);
     });
   } else if (id === 'escopetera') {
-    P.ultBuff = { id: 'dragon', t: 6 };
+    P.ultBuff = { id: 'dragon', t: 6 }; Nuevas.F.alientoDragon();
     P.reloading = false; P.ammo = magSize();
   } else if (id === 'mago') {
     markers.push({ x: m.x, y: m.y, t: 0, life: 1.1, r: 260, color: '#f97316', meteor: true, mat: 1 + Estallidos.mia() });
@@ -324,7 +323,7 @@ function useUlt() {
   } else if (id === 'rockera') {
     P.ultBuff = { id: 'concert', t: 6 };
   } else if (id === 'mono') {
-    P.ultBuff = { id: 'spikes', t: 8 + (P.spikeMult - 1) * 5 };
+    P.ultBuff = { id: 'spikes', t: 8 + (P.spikeMult - 1) * 5 }; Nuevas.F.bolasPinchos();
     P.fireCd = 0;
   } else if (id === 'sombra') {
     P.ultBuff = { id: 'night', t: 6 };
@@ -408,9 +407,7 @@ function useUlt() {
     for (let k = -1; k <= 1; k++) later((k + 1) * 0.2, () => bulletOut(P.x, P.y, P.angle + k * 0.25, 650, 90 * P.wDmg, { life: 1.2, hitsLeft: 999, r: 30, color: '#fde047', knock: 20, style: 'starwave' }));
   } else if (id === 'velocista') {
     const h = P.hist[0] || { x: P.x, y: P.y, hp: P.hp };
-    ghosts.push({ line: true, x: P.x, y: P.y, x2: h.x, y2: h.y, t: 0, life: 0.6 });
-    for (let k = 0; k < 8; k++) { const f = k / 8; ghosts.push({ x: P.x + (h.x - P.x) * f, y: P.y + (h.y - P.y) * f, a: P.angle, t: 0, life: 0.6 }); }
-    P.x = h.x; P.y = h.y; P.hp = Math.max(P.hp, h.hp); P.hurtCd = 0.5;
+    const x0 = P.x, y0 = P.y; P.x = h.x; P.y = h.y; P.hp = Math.max(P.hp, h.hp); P.hurtCd = 0.5; Nuevas.F.rebobina(x0, y0);
   } else if (id === 'paladin') {
     const hit = coneHit(280 * P.reachMult, 2.2, 220 * P.wDmg, 80, false);
     for (const e of hit) stun(e, 2);
@@ -728,8 +725,8 @@ function updateAbilities(dt) {
     const dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy);
     const rsp = r.speed || 700;
     if (d > 8) { P.x = clamp(P.x + dx / d * rsp * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy / d * rsp * dt, P.r, WORLD.h - P.r); }
-    if (!r.cart && P.c.id !== 'centella' && P.c.id !== 'paragon' && P.c.id !== 'garras') particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });   // el carrito deja marcas de ruedas (31-arrendajo.js)
-    if (r.water) for (let k = 0; k < (r.dragon ? 4 : 2); k++) { const a = game.t * 14 + k * 1.6; particles.push({ x: P.x + Math.cos(a) * (r.dragon ? 26 : 12), y: P.y + Math.sin(a) * (r.dragon ? 26 : 12), vx: rand(-30, 30), vy: rand(-30, 30), t: 0, life: r.dragon ? 0.7 : 0.4, color: k % 2 ? '#e0f2fe' : '#0ea5e9', size: r.dragon ? 9 : 5 }); }
+    if (!r.cart && !r.dragon && P.c.id !== 'centella' && P.c.id !== 'paragon' && P.c.id !== 'garras') particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });   // el carrito deja marcas de ruedas (31-arrendajo.js)
+    if (r.water && !r.dragon) for (let k = 0; k < 2; k++) { const a = game.t * 14 + k * 1.6; particles.push({ x: P.x + Math.cos(a) * (r.dragon ? 26 : 12), y: P.y + Math.sin(a) * (r.dragon ? 26 : 12), vx: rand(-30, 30), vy: rand(-30, 30), t: 0, life: r.dragon ? 0.7 : 0.4, color: k % 2 ? '#e0f2fe' : '#0ea5e9', size: r.dragon ? 9 : 5 }); }
     if (r.fire) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', x: P.x, y: P.y, r: 24, t: 0, life: 1.8, tick: 0, dps: 35 * P.wDmg }); } }
     if (r.karate) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 16) ** 2) stun(e, 0.8);
     if (r.drill && Math.random() < 0.7) particles.push({ x: P.x + Math.cos(P.angle) * 40, y: P.y + Math.sin(P.angle) * 40, vx: rand(-120, 120), vy: rand(-120, 120), t: 0, life: 0.25, color: '#fde047', size: 3 });
@@ -743,7 +740,7 @@ function updateAbilities(dt) {
       const ex = e.x - P.x, ey = e.y - P.y, el = Math.hypot(ex, ey) || 1;
       onHit(e, (r.dmg || 32) * P.wDmg, ex / el, ey / el, 45);
     }
-    if (r.t <= 0) { P.rush = null; P.hurtCd = Math.max(P.hurtCd, 0.4); if (P.sonic) explosionAt(P.x, P.y, 40 * P.wDmg, 120, '#facc15', true); if (r.dragon) { explosionAt(P.x, P.y, 130 * P.wDmg, 220, '#38bdf8'); game.shake = 14; } }
+    if (r.t <= 0) { P.rush = null; P.hurtCd = Math.max(P.hurtCd, 0.4); if (P.sonic) explosionAt(P.x, P.y, 40 * P.wDmg, 120, '#facc15', true); if (r.dragon) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (220 + e.r) ** 2) damageEnemy(e, 130 * P.wDmg); Nuevas.zona('tjfin', P.x, P.y, 220, 1); sfx('splash'); sfx('boom'); game.shake = 14; } }
   }
   // Tinta: fantasma que gira a tu alrededor
   if (P.ghost) {

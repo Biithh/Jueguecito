@@ -121,9 +121,7 @@
       const p = aimAt(320); zone('storm', p.x, p.y, 170, 5, { slow: 0.4, col: '#60a5fa', onTick: z => { for (const e of foes(z.x, z.y, z.r)) e.nvWet = game.t + 4; } });
       rep(5, 1, () => { const e = near(p.x, p.y, 1, 170)[0]; if (e) { hurt(e, 60, { stun: 0.4 }); KT.bolt(e.x, e.y); } }); sfx('zap'); }],
     sec: ['Tornado', 9, 'Un tornado que avanza y arrastra a los enemigos (30/s, empuja hacia el centro).', () => zone('vortex', P.x, P.y, 110, 4, { vx: Math.cos(P.angle) * 120, vy: Math.sin(P.angle) * 120, pull: 200, dps: 30, col: '#cbd5e1' })],
-    ult: ['Huracán', 'Se te ponen los ojos blancos y te elevas: un huracán enorme de 8 s alrededor que lo moja todo y lanza 3 rayos por segundo a los enemigos (70, el doble si están mojados).', () => {
-      say('¡Diosa del clima!', '#e0f2fe', 24); aura(8, 'spark', '#e0f2fe'); zone('storm', P.x, P.y, 320, 8, { follow: true, slow: 0.3, col: '#94a3b8', onTick: z => { for (const e of foes(z.x, z.y, z.r)) e.nvWet = game.t + 3; } });
-      rep(24, 0.33, () => { const e = near(P.x, P.y, 4, 340)[Math.floor(Math.random() * 4)]; if (e) { hurt(e, e.nvWet > game.t ? 140 : 70, { stun: 0.3 }); KT.bolt(e.x, e.y); } }); }],
+    ult: ['Huracán', 'Se te ponen los ojos blancos y te elevas: un huracán enorme de 8 s alrededor que lo moja todo y lanza 3 rayos por segundo a los enemigos (70, el doble si están mojados).', () => { say('¡Diosa del clima!', '#e0f2fe', 24); Nuevas.F.huracan(); }],
     abEvo: ['Granizo', 'La lluvia trae granizo: 20 de daño por segundo.', () => { const p = aimAt(320); zone('field', p.x, p.y, 170, 5, { dps: 20, col: '#bfdbfe' }); }],
     ultEvo: ['Ororo', 'El huracán también te cura 4 por segundo.', () => { P.tmH = 8; }],
     perks: [['st1', 'X-Men', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['st2', 'Rayo encadenado', 'Los rayos saltan a 2 más.', 1, () => { P.tmCh = true; }],
@@ -181,9 +179,7 @@
       const m = P.nvMk || 0; if (m === 0) blast(P.x + Math.cos(P.angle) * 60, P.y + Math.sin(P.angle) * 60, 110, 130, { kb: 40, stun: 0.6 }, '#f8fafc');
       else if (m === 1) fan(6, 0.9, { f: 'blade', d: 35, c: '#f8fafc', r: 7, sp: 800, bounce: 2 }); else dash(240, 150, { kb: 20 }, '#cbd5e1', 30); sfx('punch'); }],
     sec: ['Cambio de personalidad', 3, 'Pasas a la siguiente personalidad.', () => { P.nvMk = ((P.nvMk || 0) + 1) % 3; P._mkT = 0; say(MKN[P.nvMk], '#f8fafc'); }],
-    ult: ['Eclipse de Khonshu', 'Khonshu tapa el sol: 6 s de noche en la que caen rayos de luna sobre los enemigos (16 × 60) y tus tres personalidades atacan a la vez.', () => {
-      say('Khonshu', '#f8fafc', 26); zone('field', P.x, P.y, 600, 6, { follow: true, col: '#0f172a' }); rain(16, 70, 60, { stun: 0.4 }, '#f8fafc', 0.4);
-      pet('assassin', 2, 6, { bite: 34, c: '#f8fafc' }); }],
+    ult: ['Eclipse de Khonshu', 'Khonshu tapa el sol: 6 s de noche en la que caen rayos de luna sobre los enemigos (16 × 60) y tus tres personalidades atacan a la vez.', () => { say('Khonshu', '#f8fafc', 26); Nuevas.F.eclipse(); pet('assassin', 2, 6, { bite: 34, c: '#f8fafc' }); }],
     abEvo: ['Sr. Knight', 'Cada uso del Puño suelta también una media luna gigante (90).', () => shot(P.angle, { f: 'blade', d: 90, c: '#f8fafc', r: 14, sp: 700, pierce: 8 })],
     ultEvo: ['Avatar de Khonshu', 'Al acabar el eclipse, la luna llena te cura 50.', () => after(6, () => heal(50))],
     perks: [['mn1', 'Marc', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mn2', 'Steven', 'Las medias lunas rebotan una vez más.', 1, () => { P.wDmg *= 1.08; }],
@@ -255,8 +251,7 @@
     atk: { t: 'melee', c: '#38bdf8', look: 'water', arc: 1, reach: 120, combo: 3 },
     ab: ['Ola', 7, 'Clavas el tridente y levantas una ola delante que empuja (100) y deja el suelo encharcado 5 s.', () => { cone(260, 1.1, 100, { kb: 80, slow: 0.4 }); zone('field', P.x + Math.cos(P.angle) * 120, P.y + Math.sin(P.angle) * 120, 150, 5, { col: '#0ea5e9', heal: 4, nvWater: 1 }); sfx('bass'); }],
     sec: ['¡Tiburones!', 12, 'Llamas a 3 tiburones que muerden a los enemigos (8 s).', () => { pet('shark', 3, 8, { bite: 34, seek: 340 }); say('¡A mí, hijos del mar!', '#38bdf8'); }],
-    ult: ['Karathen', 'Llamas a la bestia legendaria: tentáculos gigantes salen del suelo y aplastan a todos alrededor durante 6 s (8 × 60).', () => {
-      say('¡Karathen!', '#38bdf8', 26); zone('pet', P.x + Math.cos(P.angle) * 150, P.y + Math.sin(P.angle) * 150, 40, 6, { art: 'kraken', pulse: 0.75, pr: 200, pd: 60, pfx: { stun: 0.5 }, col: '#0ea5e9' }); }],
+    ult: ['Karathen', 'Llamas a la bestia legendaria: tentáculos gigantes salen del suelo y aplastan a todos alrededor durante 6 s (8 × 60).', () => { say('¡Karathen!', '#38bdf8', 26); Nuevas.F.karathen(); }],
     abEvo: ['Tridente de Atlan', 'La ola sale doble.', () => after(0.3, () => cone(300, 1.2, 50, { kb: 60 }))],
     ultEvo: ['Rey de la Atlántida', 'El agua del Karathen te cura 40.', () => heal(40)],
     perks: [['aq1', 'Arthur Curry', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['aq2', 'Escamas', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }],

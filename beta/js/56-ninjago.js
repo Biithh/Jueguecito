@@ -24,20 +24,8 @@ function drawSpinjitzu(Q, c, x, y) {
   if (!st.on) { st.on = t; rkGlow(Q.x, Q.y, 160, 0.4, E.b); rkRing(Q.x, Q.y, 10, 130, 0.45, 8, E.a, 6); rkRing(Q.x, Q.y, 10, 90, 0.35, 4, NJ_GOLD, 0); game.shake = Math.max(game.shake, 6); njElemBurst(c.id, Q.x, Q.y, 1); }
   st.seen = t;
   if (Q.spinAbs > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < Q.spinAbs; k++) { const a = t * 7 + k * TAU / Q.spinAbs, rr = 40 + (k % 3) * 14; g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(E.b), x + Math.cos(a) * rr - 6, y + Math.sin(a) * rr - 6, 12, 12); } g.restore(); }   // balas tragadas girando dentro
-  const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 46 * (0.6 + 0.4 * k);
-  // sombra, alcance real (110) y surco que gira en el suelo
-  g.globalAlpha = 0.3 * K; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + 8, R * 0.95, R * 0.75, 0, 0, TAU); g.fill();
-  g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; g.setLineDash([16, 10]); g.lineDashOffset = -t * 160; g.beginPath(); g.arc(x, y, 110, 0, TAU); g.stroke(); g.setLineDash([]);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * K; g.drawImage(rkGlowSpr(E.a), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
-  // bandas del tornado: de fuera a dentro, cada una más rápida y más clara, un poco más arriba (efecto de cono)
-  g.lineCap = 'round';
-  for (let i = 0; i < 7; i++) {
-    const rr = R * (1 - i * 0.12), sp = 18 + i * 3, a0 = t * sp + i * 1.3, yy = y - i * 3.2, col = i % 3 === 2 ? NJ_GOLD : i % 2 ? E.b : E.a;
-    g.globalAlpha = (0.85 - i * 0.06) * K; g.strokeStyle = `rgb(${col})`; g.lineWidth = Math.max(2, 9 - i);
-    for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(x, yy, rr, a0 + j * Math.PI, a0 + j * Math.PI + 2.4 - i * 0.12); g.stroke(); }
-  }
-  g.globalAlpha = K; g.drawImage(rkGlowSpr(E.c), x - 18, y - 30, 36, 36);   // núcleo brillante (el ninja dentro)
-  g.globalCompositeOperation = 'source-over';
+  const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 100 * (0.4 + 0.6 * k);
+  Nuevas.F.spinjitzu(Q, c.id, x, y, t, k, K);   // el tornado: nuevas-10.js
   // hilos dorados que salen despedidos
   if (Math.random() < 0.6) { const a = Math.random() * TAU; rfx({ k: 'njwisp', x: Q.x, y: Q.y, a, va: rand(8, 12), r0: R * 0.8, life: rand(0.3, 0.5), col: Math.random() < 0.5 ? NJ_GOLD : E.b }); }
   njElemTick(c.id, Q, R);

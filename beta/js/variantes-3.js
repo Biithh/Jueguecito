@@ -4,7 +4,7 @@
 // Dio al Cielo · El Héroe del Infierno (Chainsaw Man). Fichas: fichas-tanda3.js (del usuario, sin cambios). Motor: variantes.js.
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, veces, tiembla, arrastra, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
-  const { def, punto, ritmo, alcance, golpea, una, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, pulso, plena, cubre, camina, quieto } = Variantes;
+  const { def, punto, ritmo, alcance, golpea, una, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, pulso, plena, cubre, camina, quieto, aura, estalla } = Variantes;
   const { heal, aimAt, form, inF, timeStop } = KT, { objetivo, poli, llamas } = VA2, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14', grande = e => e.type === 'jefe';
   const sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); }, suena = (k, fn) => { SFX_EXTRA[k] = fn; }, guia = e => atan2(e.y - P.y, e.x - P.x), entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b));
   // la ficha pintada de un color, para copias hechas de energía
@@ -12,11 +12,6 @@
   const copia = (c, x, y, a, k) => { const g = ctx; g.save(); g.translate(x, y); g.rotate(a - PI / 2); g.scale(k, k); g.drawImage(c, -85, -72, 170, 170); g.restore(); };
   // rayo que sale de él y sigue al ratón: k = receta, pal = colores, ox/oy = de dónde sale
   const rayo = (id, d, w, k, pal, oy, boca) => { V[id] = { rayo: z => z.r, rcol: pal[1], p(z, dt) { if (P.dead) { z.life = z.t; return; } z.a = P.angle; [z.x, z.y] = punto(0, oy); z.len = rayAncho(z.x, z.y, z.a, 700 * min(1, z.t / .15 + .15), z.r); z.tick -= dt; if (z.tick <= 0 && z.life - z.t > .1) { z.tick += .12; NV.lineRay(z.x, z.y, z.a, z.len, z.r, d, { kb: 12 }); tiembla(3); } }, a(z, t) { ctx.rotate(z.a); if (typeof k === 'function') k(z, t, min(1, t * 9, (z.life - t) * 9)); else Rayos.pinta(k, z.len, z.r * w, t, min(1, t * 9, (z.life - t) * 9), { c: pal }); } }; };
-
-  // llamas que suben alrededor de él, cada una a su ritmo (aura vista desde arriba)
-  const aura = (t, R, k, cols) => { const n = pocos() ? 9 : 17, L = []; for (let i = 0; i < n; i++) { const v = t * (1.5 + .5 * sd(i * 5)) + sd(i * 3), u = v - floor(v), a = T * (i + .7 * sd(i + floor(v) * 7)) / n, b = a + .5 * sin(t * 5 + i * 2.1) * u, r0 = 15 + 9 * u, r1 = r0 + R * (.55 + .6 * sd(i * 9 + floor(v))) * sin(PI * min(1, u * 1.15 + .1)); L.push([[cos(a) * r0, sin(a) * r0, cos((a + b) / 2) * (r0 * .45 + r1 * .55), sin((a + b) / 2) * (r0 * .45 + r1 * .55), cos(b) * r1, sin(b) * r1], (1 - u * .45) * k]); } cols.forEach((c, j) => { const w = [23, 18, 11, 5][j]; for (const [p, q] of L) cinta(p, v => w * q * (1 - v) * (.55 + 1.2 * sin(PI * min(1, v + .25))) + .3, c); }); };
-  // estallido con lenguas y el centro abierto: se ve a quien está dentro
-  const estalla = (R, f, s, t, cols) => { const g = ctx, u = sal(f * 1.7), k = 1 - sua((f - .35) / .65), n = pocos() ? 13 : 24, a0 = g.globalAlpha; g.globalAlpha = a0 * k; luz(0, 0, R * 1.2, cols[4], .85 * k); for (const [m, c, o] of [[1.18, cols[0], cols[5]], [.8, cols[1]], [.4, cols[2]]]) for (let i = 0; i < n; i++) { const a = T * (i + .5 * sd(s + i)) / n, l = R * u * (.86 + .3 * sd(s + i * 3)), b = a + .16 * sin(t * 7 + i); cinta([cos(a) * l * .42, sin(a) * l * .42, cos(a) * l * .74, sin(a) * l * .74, cos(b) * l, sin(b) * l], v => R * .15 * m * k * (1 - v) * (.4 + 1.5 * sin(PI * min(1, v + .15))) + .4, c, o, 1.6); } frente(R * u * .62, R * .13 * k + 2, 34, s, .7, cols[1], cols[5], 1.8); frente(R * u * .57, R * .06 * k + 1, 34, s + 3, .6, cols[2]); if (f < .3) mancha(0, 0, R * .3 * (1 - f / .3), s, t, .7, [cols[1], cols[2], cols[3]]); g.globalAlpha = a0; };
 
   // ============================================================== GOKU BLACK ROSÉ
   const RS = ['#7a0f4a', '#ff5fae', '#ffd3ec'], filo = (R, a0, a1, w, k) => { ctx.globalAlpha = k; luna(R + 4, a0, a1, w, RS[0], N, 2); luna(R + 2, a0 + (a1 - a0) * .08, a1, w * .66, RS[1]); luna(R - 1, a0 + (a1 - a0) * .3, a1, w * .28, '#ffffff'); };

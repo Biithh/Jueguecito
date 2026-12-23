@@ -205,8 +205,7 @@
     atk: { t: 'shot', o: { f: 'orb', c: '#7e22ce', c2: '#111', sp: 760, r: 8, homing: 2 }, snd: 'magic' },
     ab: ['Confusión', 7, 'Telequinesis en área: levantas a los enemigos y se golpean entre ellos (70 y quedan confusos 1,5 s).', () => { const p = aimAt(260); for (const e of foes(p.x, p.y, 140)) { hurt(e, 70, { stun: 1.5 }); e.x += rand(-30, 30); e.y += rand(-30, 30); } zone('mark', p.x, p.y, 160, 0.5, { col: '#a855f7' }); }],
     sec: ['Teletransporte', 7, 'Desapareces y apareces donde apuntas.', () => { blink(380, '#a855f7'); guard(0.3); }],
-    ult: ['Psicoataque', 'Concentras todo tu poder: una ola psíquica gigante en cono (350) que atraviesa las defensas y anula a todos 1,5 s.', () => {
-      say('Psicoataque', '#d8b4fe', 24); after(0.5, () => { cone(500, 1, 350, { stun: 1.5, kb: 60 }); zone('beam', P.x, P.y, 160, 0.6, { a: P.angle, len: 500, col: '#a855f7' }); game.shake = 14; }); }],
+    ult: ['Psicoataque', 'Concentras todo tu poder: una ola psíquica gigante en cono (350) que atraviesa las defensas y anula a todos 1,5 s.', () => { say('Psicoataque', '#d8b4fe', 24); Nuevas.F.psicoataque(); }],
     abEvo: ['Bola sombra cargada', 'Tras la confusión, una bola sombra grande cae en el centro (120).', () => { const p = aimAt(260); after(0.5, () => blast(p.x, p.y, 130, 120, null, '#7e22ce')); }],
     ultEvo: ['Mega Mewtwo Y', 'Antes del ataque lanzas 8 bolas sombra alrededor (40).', () => ringShots(8, { f: 'orb', d: 40, c: '#7e22ce', r: 8, sp: 600, homing: 3 })],
     perks: [['mw1', 'Clon', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mw2', 'Mente', 'Desvías el 35 % de las balas.', 1, () => { P.mwDv = 0.35; }],
@@ -221,9 +220,7 @@
     atk: { t: 'melee', c: '#fca5a5', look: 'punch', arc: 1.1, combo: 5, finMul: 3, on: (h, fin) => { if (fin) { blast(P.x + Math.cos(P.angle) * 50, P.y + Math.sin(P.angle) * 50, 90, 40, { kb: 40 }, '#dc2626'); pop(P.x, P.y, '¡Megapuño!', '#fca5a5'); } } },
     ab: ['Excavar', 7, 'Te metes bajo tierra 1 s (nadie te toca) y sales debajo del enemigo con un uppercut (140).', () => { const p = aimAt(300); guard(1); P.stealth = Math.max(P.stealth || 0, 0.9); after(0.9, () => { P.x = p.x; P.y = p.y; blast(P.x, P.y, 120, 140, { stun: 0.8, kb: 40 }, '#a16207'); }); }],
     sec: ['Planeo', 7, 'Planeas con los brazos abiertos atravesando a todos (60).', () => dash(280, 60, { kb: 30 }, '#dc2626', 30)],
-    ult: ['Esmeralda Maestra', 'Clavas la Esmeralda Maestra en el suelo 8 s: cura 10/s a los aliados de cerca y lanza rayos verdes a los enemigos (60 cada 0,5 s).', () => {
-      say('¡La Esmeralda Maestra!', '#4ade80', 22); const x = P.x, y = P.y; zone('field', x, y, 200, 8, { heal: 10, col: '#22c55e', sym: '◆' });
-      rep(16, 0.5, () => { const e = near(x, y, 1, 260)[0]; if (e) { hurt(e, 60, { stun: 0.2 }); bolts.push({ w: P?.c?.id, pts: [{ x, y }, { x: e.x, y: e.y }], t: 0, life: 0.15 }); } }); }],
+    ult: ['Esmeralda Maestra', 'Clavas la Esmeralda Maestra en el suelo 8 s: cura 10/s a los aliados de cerca y lanza rayos verdes a los enemigos (60 cada 0,5 s).', () => { say('¡La Esmeralda Maestra!', '#4ade80', 22); Nuevas.F.esmeralda(); }],
     abEvo: ['Taladro de garras', 'Al salir, 6 piedras salen volando (30).', () => after(0.95, () => ringShots(6, { f: 'rock', d: 30, c: '#a16207', r: 6, sp: 600 }))],
     ultEvo: ['Súper Knuckles', 'Durante la esmeralda, +30 % de daño.', () => buff(8, true)],
     perks: [['kn1', 'Equidna', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }], ['kn2', 'Pinchos', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
@@ -459,7 +456,7 @@
     ab: ['Viento de cola', 6, 'Una ráfaga de viento te lanza hacia donde apuntas (40 al pasar).', () => { dash(320, 40, { kb: 30 }, '#bae6fd', 30); buff(2, false, true); sfx('dash'); }],
     sec: ['Ráfaga de nubes', 9, 'Lanzas 3 nubes de humo que ciegan a los enemigos 2 s.', () => { for (let k = -1; k <= 1; k++) { const a = P.angle + k * 0.5; zone('field', P.x + Math.cos(a) * 160, P.y + Math.sin(a) * 160, 70, 3, { col: '#e0f2fe', onTick: z => { for (const e of foes(z.x, z.y, z.r)) stun(e, 0.2); } }); } }],
     ult: ['Tormenta de cuchillas', 'Sacas 5 kunais de viento que flotan a tu alrededor 10 s: cada clic lanza uno muy preciso (90) y matar te los recarga.', () => {
-      P.nvBlades = 10; P.jtK = 5; say('¡Mírame!', '#bae6fd', 22); }],
+      P.nvBlades = 10; P.jtK = 5; say('¡Mírame!', '#bae6fd', 22); Nuevas.F.cuchillas(); }],
     abEvo: ['Corriente ascendente', 'Al acabar el viento, otra ráfaga levanta a los de alrededor (50).', () => after(0.3, () => blast(P.x, P.y, 120, 50, { stun: 0.5 }, '#bae6fd'))],
     ultEvo: ['Abanico', 'Si lanzas las cuchillas sin parar, la última sale en abanico (5 × 50).'],
     perks: [['jt1', 'Corea', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['jt2', 'Aire', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }],
@@ -495,9 +492,7 @@
     atk: { t: 'melee', c: '#facc15', look: 'heavy', arc: 1.3, combo: 3 },
     ab: ['¡Susto!', 7, 'Te lanzas a la cara del enemigo con un chillido: aturdes a los de delante 1,5 s (90).', () => { cone(180, 1.2, 90, { stun: 1.5 }); pop(P.x, P.y, '¡AAAAH!', '#f8fafc', 20); sfx('roar'); }],
     sec: ['La banda', 12, 'Salen Bonnie, Chica y Foxy a pelear contigo 8 s.', () => pet('animatronic', 3, 8, { bite: 32, seek: 320 })],
-    ult: ['Son las 6 a. m.', 'Se va la luz 5 s: todo se pone negro, suena la caja de música… y das el susto a todos los de la pantalla (160 y aturde 2 s). Recargas la Energía.', () => {
-      say('♪ ♫ ♪', '#facc15', 26); zone('field', P.x, P.y, 700, 5, { follow: true, col: '#000' }); P.stealth = Math.max(P.stealth || 0, 5);
-      after(5, () => { game.flash = 0.6; for (const e of foes(P.x, P.y, 700)) hurt(e, 160, { stun: 2 }); say('¡SUSTO!', '#f8fafc', 30); P.ktM = 100; }); }],
+    ult: ['Son las 6 a. m.', 'Se va la luz 5 s: todo se pone negro, suena la caja de música… y das el susto a todos los de la pantalla (160 y aturde 2 s). Recargas la Energía.', () => { P.stealth = Math.max(P.stealth || 0, 5); Nuevas.F.seisAM(); }],
     abEvo: ['Golden Freddy', 'El susto también se lleva el 30 % de la vida de los mobs normales.', () => { for (const e of foes(P.x, P.y, 180)) if (!big(e)) hurt(e, Math.min(150, e.hp * 0.3)); }],
     ultEvo: ['Fazbear Entertainment', 'Al volver la luz, la banda sale gratis.', () => after(5, () => pet('animatronic', 3, 8, { bite: 30 }))],
     perks: [['fr1', 'Pizzería', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }], ['fr2', 'Micrófono', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],

@@ -62,8 +62,7 @@
     atk: { t: 'shot', o: { f: 'ring', c: '#f472b6', sp: 650, r: 8, spin: 1 }, snd: 'throw' },
     ab: ['Barrigazo', 6, 'Te lanzas con la barriga por delante y rebotas (90, empuja mucho).', () => { dash(220, 90, { kb: 110 }, '#fde047', 44); sfx('slam'); }],
     sec: ['Duff', 10, 'Te bebes una Duff: te curas 40 y corres más 4 s (y eructas: 40 en cono).', () => { heal(40); buff(4, false, true); after(0.5, () => { cone(160, 1, 40, { kb: 40 }); pop(P.x, P.y, '¡BUUURP!', '#fde047'); }); }],
-    ult: ['Cerdo Araña', '«Cerdo Araña, Cerdo Araña…» Aparece Plopper y se pasea por el techo: cae sobre los enemigos 8 veces (80) y luego te comes todos los dónuts de golpe (+30 de vida cada uno).', () => {
-      say('♪ Cerdo Araña ♪', '#f9a8d4', 22); rain(8, 80, 80, { stun: 0.5 }, '#f9a8d4', 0.45); const k = P.ktM || 0; P.ktM = 0; heal(30 * k); P.wDmg /= 1 + 0.03 * k; P._hmK = 0; }],
+    ult: ['Cerdo Araña', '«Cerdo Araña, Cerdo Araña…» Aparece Plopper y se pasea por el techo: cae sobre los enemigos 8 veces (80) y luego te comes todos los dónuts de golpe (+30 de vida cada uno).', () => { say('♪ Cerdo Araña ♪', '#f9a8d4', 22); const k = P.ktM || 0; P.ktM = 0; heal(30 * k); P.wDmg /= 1 + 0.03 * k; P._hmK = 0; Nuevas.F.cerdoArana(k); }],
     abEvo: ['¡Por qué, tú…!', 'El barrigazo deja a los enemigos aturdidos 1 s.', () => after(0.25, () => { for (const e of foes(P.x, P.y, 120)) stun(e, 1); })],
     ultEvo: ['Central nuclear', 'Una barra de uranio cae y deja el suelo radiactivo (30/s 5 s).', () => { const p = aimAt(260); zone('field', p.x, p.y, 150, 5, { dps: 30, col: '#84cc16' }); }],
     perks: [['hm1', 'Barriga', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }], ['hm2', 'Moe', 'La Duff se recarga un 25 % antes.', 1, () => { P.cdMult *= 0.75; }],
@@ -191,8 +190,8 @@
       P.nvEl = (k + 1) % 4; pop(P.x, P.y, KE[P.nvEl], KC[P.nvEl]); }],
     sec: ['Control del metal y la sangre', 10, 'Paralizas a los enemigos de delante 1,5 s (los mueves como marionetas, 60).', () => cone(260, 1, 60, { stun: 1.5 })],
     ult: ['Estado Avatar', 'Los ojos te brillan con Raava: 8 s en los que usas los cuatro elementos a la vez: una onda de cada uno cada segundo (60 con todos los efectos) y −30 % de daño.', () => {
-      say('¡Raava!', '#e0f2fe', 24); form('avatar', 8, { dmg: true, aura: ['glow', '#e0f2fe'] }); P.armor += 0.3;
-      rep(8, 1, k => { const j = k % 4; blast(P.x, P.y, 240, 60, KF[j], KC[j]); }); after(8, () => { P.armor -= 0.3; }); }],
+      say('¡Raava!', '#e0f2fe', 24); form('avatar', 8, { dmg: true }); P.armor += 0.3;
+      Nuevas.F.raava(KF); after(8, () => { P.armor -= 0.3; }); }],
     abEvo: ['Avatar completo', 'La técnica sale el doble de fuerte.', () => {}],
     ultEvo: ['Vaatu', 'Al acabar, un rayo de energía espiritual (300 en línea).', () => after(8, () => beam(P.angle, 760, 34, 300, { kb: 40 }, '#e0f2fe', 0.7))],
     perks: [['ko1', 'Pro-control', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['ko2', 'Naga', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }],
@@ -311,11 +310,9 @@
     atk: { t: 'shot', o: { f: 'bolt', c: '#ef4444', sp: 1000, r: 5, z: (b, e) => { if (Math.random() < 0.2) stun(e, 0.6); } }, snd: 'magic' },
     ab: ['¡Expelliarmus!', 6, 'Un rayo rojo que desarma y lanza lejos a todos los que toca (100).', () => { beam(P.angle, 520, 16, 100, { kb: 120, stun: 0.6 }, '#ef4444', 0.4); say('¡Expelliarmus!', '#fca5a5'); }],
     sec: ['¡Accio!', 8, 'Traes al enemigo más lejano hasta ti y lo aturdes (40).', () => { const L = foes(P.x, P.y, 500).sort((a, b) => d2(b.x, b.y, P.x, P.y) - d2(a.x, a.y, P.x, P.y)); const e = L[0]; if (e) { grab(e, 50, 1); hurt(e, 40); } say('¡Accio!', '#fde68a'); }],
-    ult: ['¡Expecto Patronum!', 'Tu ciervo plateado sale galopando: atraviesa a todos (200), espanta a los que toca (huyen aturdidos 2 s) y te deja una luz que cura 10/s 5 s.', () => {
-      say('¡EXPECTO PATRONUM!', '#e0f2fe', 22); const a = P.angle; zone('pet', P.x, P.y, 26, 2.5, { art: 'stag', vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, a, col: '#e0f2fe' });
-      after(0.2, () => lineHit(P.x, P.y, a, 900, 70, 200, { stun: 2, kb: 60 })); zone('field', P.x, P.y, 150, 5, { heal: 10, col: '#e0f2fe' }); }],
+    ult: ['¡Expecto Patronum!', 'Tu ciervo plateado sale galopando: atraviesa a todos (200), espanta a los que toca (huyen aturdidos 2 s) y te deja una luz que cura 10/s 5 s.', () => { say('¡EXPECTO PATRONUM!', '#e0f2fe', 22); Nuevas.F.patronum(); }],
     abEvo: ['¡Desmaius!', 'Tras el Expelliarmus, un Desmaius que aturde 1,5 s al más fuerte.', () => { const e = strong(P.x, P.y, 1, 500)[0]; if (e) hurt(e, 40, { stun: 1.5 }); }],
-    ultEvo: ['Varita de Saúco', 'El ciervo hace el doble.', () => after(0.25, () => lineHit(P.x, P.y, P.angle, 900, 70, 200, null))],
+    ultEvo: ['Varita de Saúco', 'El ciervo hace el doble.'],
     perks: [['hp1', 'Gryffindor', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['hp2', 'Nimbus 2000', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }],
       ['hp3', 'Hermione', 'Los hechizos se recargan un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }], ['hp4', 'Ron', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }]],
     leg: ['Reliquias de la Muerte', 'La capa de invisibilidad: invisible 3 s cada vez que usas el Accio.', () => { P.hpCape = true; }],

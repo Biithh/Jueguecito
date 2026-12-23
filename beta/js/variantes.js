@@ -7,7 +7,7 @@
 // Los gestos salen de P.anim (vab, vce, vul, vca, vgo) y de Q.vaT / Q.vaD (último golpe y lo que dura). Todo viaja al invitado.
 // Los kits están en variantes-1.js … variantes-3.js; las técnicas son zonas V y estados J de Nuevas.
 const Variantes = (() => {
-  const { V, zona, vivos, da, luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar } = Nuevas, { sin, cos, PI, min, max, hypot, atan2 } = Math, PERS = {};
+  const { V, zona, vivos, da, luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar } = Nuevas, { sin, cos, PI, min, max, hypot, atan2, floor } = Math, PERS = {};
   Object.assign(KIND, { vab: [.5, .16], vce: [.6, .2], vul: [1, .34], vca: [.6, .3], vgo: [.34, .1] });
   const pulso = u => u <= 0 || u >= 1 ? 0 : u < .3 ? sua(u / .3) : 1 - sua((u - .42) / .58);
   function gesto(o, t, d) {
@@ -65,8 +65,12 @@ const Variantes = (() => {
   const cubre = (g, c, al, modo) => { if (al <= .004) return; g.save(); if (modo) g.globalCompositeOperation = modo; g.globalAlpha *= al; g.fillStyle = c; g.fillRect(-MX, -MX, VW + MX * 2, VH + MX * 2); g.restore(); };
   // caminar mientras dura una técnica (J.mueve): k veces la velocidad normal; frente: avanza siempre hacia ese ángulo
   function camina(dt, mx, my, k, frente) { const v = moveSpeed() * k * dt; if (frente !== undefined) Nuevas.anda(cos(frente) * v, sin(frente) * v); else if (mx || my) Nuevas.anda(mx * v, my * v); }
+  // llamas que suben alrededor de él, cada una a su ritmo (aura vista desde arriba)
+  const aura = (t, R, k, cols, base) => { const n = pocos() ? 9 : 17, L = []; for (let i = 0; i < n; i++) { const v = t * (1.5 + .5 * sd(i * 5)) + sd(i * 3), u = v - floor(v), a = T * (i + .7 * sd(i + floor(v) * 7)) / n, b = a + .5 * sin(t * 5 + i * 2.1) * u, r0 = (base || 15) + 9 * u, r1 = r0 + R * (.55 + .6 * sd(i * 9 + floor(v))) * sin(PI * min(1, u * 1.15 + .1)); L.push([[cos(a) * r0, sin(a) * r0, cos((a + b) / 2) * (r0 * .45 + r1 * .55), sin((a + b) / 2) * (r0 * .45 + r1 * .55), cos(b) * r1, sin(b) * r1], (1 - u * .45) * k]); } cols.forEach((c, j) => { const w = [23, 18, 11, 5][j]; for (const [p, q] of L) cinta(p, v => w * q * (1 - v) * (.55 + 1.2 * sin(PI * min(1, v + .25))) + .3, c); }); };
+  // estallido con lenguas y el centro abierto: se ve a quien está dentro
+  const estalla = (R, f, s, t, cols) => { const g = ctx, u = sal(f * 1.7), k = 1 - sua((f - .35) / .65), n = pocos() ? 13 : 24, a0 = g.globalAlpha; g.globalAlpha = a0 * k; luz(0, 0, R * 1.2, cols[4], .85 * k); for (const [m, c, o] of [[1.18, cols[0], cols[5]], [.8, cols[1]], [.4, cols[2]]]) for (let i = 0; i < n; i++) { const a = T * (i + .9 * sd(s + i)) / n, q = sd(s + i * 3), l = R * u * (.62 + .5 * q * q + .12 * q), b = a + (sd(s + i * 7) - .5) * .5 + .1 * sin(t * 7 + i); cinta([cos(a) * l * .42, sin(a) * l * .42, cos(a) * l * .74, sin(a) * l * .74, cos(b) * l, sin(b) * l], v => R * (.07 + .09 * sd(s + i * 11)) * m * k * (1 - v) * (.5 + 1.3 * sin(PI * min(1, v + .15))) + .4, c, o, 1.6); } frente(R * u * .62, R * .13 * k + 2, 34, s, .7, cols[1], cols[5], 1.8); frente(R * u * .57, R * .06 * k + 1, 34, s + 3, .6, cols[2]); if (f < .3) mancha(0, 0, R * .3 * (1 - f / .3), s, t, .7, [cols[1], cols[2], cols[3]]); g.globalAlpha = a0; };
   const quieto = () => true;   // J.mueve de quien no puede andar
   // punto del mundo de un sitio de la ficha: lx a su izquierda (+X del dibujo), ly hacia delante
   const punto = (lx, ly, Q) => { Q = Q || P; const c = cos(Q.angle) * VIS_SCALE, s = sin(Q.angle) * VIS_SCALE; return [Q.x + lx * s + ly * c, Q.y - lx * c + ly * s]; };
-  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto };
+  return { plena, cubre, camina, quieto, punto, def, PERS, familia, ritmo, alcance, golpea, primeros, una, segmento, luna, frente, mancha, charco, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, gesto, aura, estalla };
 })();

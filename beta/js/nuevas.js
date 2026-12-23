@@ -77,7 +77,7 @@ const Nuevas = (() => {
   function polvo(r, s, t, life, c) {   // corona de polvo levantado: nubecitas con volumen que se abren y se deshacen
     if (t >= life || t < 0) return; const f = t / life, n = pocos() ? 6 : 10, g = ctx, q = g.globalAlpha; c = c || '#b9a68c';
     let k = tonoPolvo.get(c); if (!k) { if (tonoPolvo.size > 30) tonoPolvo.clear(); tonoPolvo.set(c, k = Volumen.humo(Pulido.mix(c, '#1c1822', .5), Pulido.mix(c, '#1c1822', .2), Pulido.mix(c, '#ffffff', .25))); }
-    for (let i = 0; i < n; i++) { const a = T * i / n + sd(s + i) * .5, d = r * (.35 + .7 * sal(f)) * (.8 + .3 * sd(s + i * 3)); Volumen.pon('polvo', k, .16 + f * .82, cos(a) * d, sin(a) * d, r * (.15 + .13 * sd(s + i * 7)) * (.7 + .7 * f) + 4, a + i, q * .75); }
+    for (let i = 0; i < n; i++) { const a = T * i / n + sd(s + i) * .5, d = r * (.35 + .7 * sal(f)) * (.8 + .3 * sd(s + i * 3)); Volumen.pon('polvo', k, .05 + f * .17, cos(a) * d, sin(a) * d, r * (.15 + .13 * sd(s + i * 7)) * (.7 + .85 * f) + 4, a + i, q * .78 * (1 - f * f)); }
     g.globalAlpha = q;
   }
   const rotos = new Map();
