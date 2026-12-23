@@ -50,6 +50,8 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - [x] Samurai Jack y Flash: ulti nueva.
 - [x] Marceline: el murciélago gigante (dibujo de ChatGPT, tanda 1).
 - [x] **Tandas 1, 2 y 3 de ChatGPT integradas (23-12-2026)**: Ultron y 24 variantes con kit, efectos y sonidos propios (`variantes*.js`). Probado: sin errores en alto, en línea (anfitrión e invitado) y en «bajo»; ninguna ulti gasta más que la del Rey Hielo. Faltan por venir `vfundador` (Eren) y `vtanjirorey` (Tanjiro).
+- [x] **Tandas 4, 5, 6 y 7 integradas (23-12-2026)**: 13 variantes y 36 personajes (`tanda-*.js`); la beta tiene 305. Probado: los 305 sin errores; 30 de los nuevos en línea simulado (anfitrión e invitado); 24 ultis medidas (la más cara, Akaza: pico 75 ms; Rey Hielo 95-98 en la misma prueba de antes); vestuario. Sin comprobar: tarjeta gráfica y móvil de verdad.
+- [ ] Segundo encargo a ChatGPT entregado (23-12-2026): `beta/ENCARGO-PERSONAJES-2.txt`, 120 en 9 tandas. Falta que lleguen los dibujos.
 **Para el usuario**
 - [x] Lista de variantes y personajes nuevos con sus habilidades, lista para pasar a ChatGPT: `beta/ENCARGO-PERSONAJES.txt` (42 variantes, 56 nuevos y la ulti de Marceline, en 8 tandas). ChatGPT entrega `fichas-tandaN.js` con `Fichas`, `Cosas` y `Efectos`; el kit lo hace Claude. El usuario añadirá sus ideas en la tanda 9.
 - [ ] Con la lista cerrada: conectarse al ordenador del usuario, abrir su ChatGPT y encargarle los dibujos (permiso dado por él el 22-12-2026).
