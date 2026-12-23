@@ -500,7 +500,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      for(let i=0;i<n;i++){
        at(0,0,i*T/n+k);l=v*(.72+seed(i+k)*.4);
        const m=l*(seed(i+9)-.5)*.36;
-       efFisura(ctx,efQuiebra([[14,0],[l*.36,m*.5],[l*.54,-m*.38],[l*.77,m*.32],[l,m]],i*9+k),r*.045,sat(o*1.1),i*9+k,efRGB(efTono(c)),sat(1.3-f*1.9));
+       efFisura(ctx,efQuiebra([[14,0],[l*.36,m*.5],[l*.54,-m*.38],[l*.77,m*.32],[l,m]],i*9+k),r*.075,sat(o*1.25),i*9+k,efRGB(efTono(c)),sat(1.3-f*1.9));
        ctx.translate(l*.83,-m);ctx.rotate(i+f*5);w=r*.055*(1-f*.65);
        if(!piece('roca',0,0,w*3.4,i*2.1,o*1.9,i)){path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
      }
