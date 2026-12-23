@@ -2997,7 +2997,7 @@ function drawHud() {
 
   }
   drawPortalArrow();
-  if (MOBILE) { ctx.save(); ctx.translate(-70, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+  if (MOBILE) { ctx.save(); ctx.translate(-138, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
   else drawWeaponBox();
   drawUpgradeRow();
   drawAbilityBox();
