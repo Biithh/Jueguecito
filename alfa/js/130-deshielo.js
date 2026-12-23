@@ -807,7 +807,7 @@ function dhBossHit(d, crit) {
 }
 function dhFreezeMe(x, y) {
   if (DHX.frz > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
-  dhRing(me.x, me.y, 8, 70, 0.4, DHV.boss.cube[0], 4); dhChips(me.x, me.y, 10, undefined, 160, DHV.boss.cube[0]); dhText(me.x, me.y - 44, DHV.boss.trap, DHV.boss.cube[0], 14, 1.4);
+  dhRing(me.x, me.y, 8, 70, 0.4, DHV.boss.cube[0], 4); dhChips(me.x, me.y, 10, undefined, 160, DHV.boss.cube[0]); dhText(me.x, me.y - 44, DHV.boss.trap, dhTrapCol(), 14, 1.4);
 }
 function dhBossTick(dt) {
   const B = DHX.boss; if (!B) return; B.t += dt; B.fl = Math.max(0, B.fl - dt);
@@ -831,7 +831,7 @@ function dhBossTick(dt) {
       dhSnd('freeze');
     }
   }
-  B.frzT -= dt; if (B.frzT <= 0) { B.frzT = 9 - B.ph * 2; const free = DHX.hs.filter(h => h.ice <= 0); if (free.length) { const h = free[Math.random() * free.length | 0]; h.ice = 8; h.cube = 1; DHX.bolts.push({ x: h.x, y: h.y, x0: B.x, y0: B.y - 40, t: 0, T: 0.35, ice: 1, seed: Math.random() * 1e5 | 0 }); dhSnd('freeze'); dhText(h.x, h.y - 40, DHV.boss.trap + ' Acércate para soltarlo', DHV.boss.cube[0], 13, 1.6); } }
+  B.frzT -= dt; if (B.frzT <= 0) { B.frzT = 9 - B.ph * 2; const free = DHX.hs.filter(h => h.ice <= 0); if (free.length) { const h = free[Math.random() * free.length | 0]; h.ice = 8; h.cube = 1; DHX.bolts.push({ x: h.x, y: h.y, x0: B.x, y0: B.y - 40, t: 0, T: 0.35, ice: 1, seed: Math.random() * 1e5 | 0 }); dhSnd('freeze'); dhText(h.x, h.y - 40, DHV.boss.trap + ' Acércate para soltarlo', dhTrapCol(), 13, 1.6); } }
   if (DHX.t > B.say) { B.say = DHX.t + rand(6, 10); const L = DHV.boss.say; dhText(B.x, B.y - 96, L[Math.random() * L.length | 0], '#f1f5f9', 14, 2); }
 }
 function dhHazTick(dt) {   // carámbanos y púas
@@ -1095,7 +1095,7 @@ function dhHud() {   // centro y derecha
   // controles al empezar (abajo, entre los recuadros de habilidad y munición)
   if (DHX.intro > 0 && !DHX.wPop) { const a = Math.min(DHX.intro, clamp(DHX.t / 0.6, 0, 1)), l1 = MOBILE ? 'Joystick: moverte · Espadas (mantén): atacar' : 'WASD: moverte · Clic: atacar · Clic dcho.: habilidad', l2 = MOBILE ? 'Botones: habilidad, C y ulti · Carrito: tienda' : 'C: 2.ª habilidad · Q: ulti · Esc: pausa';
     c.globalAlpha = a; c.font = 'bold 14px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) + 36, yy = MOBILE ? 104 : VH - 82; panel(cxm - tw / 2, yy, tw, 62); c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(l1, cxm, yy + 22); c.fillText(l2, cxm, yy + 42); c.font = '11.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText(`Rompe ${DHV.matA} y busca lo que esconde`, cxm, yy + 57); c.globalAlpha = 1; }
-  if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(cxm, VH * 0.62); c.scale(s, s); c.strokeText('¡Pulsa para soltarte!', 0, 0); c.fillStyle = DHV.boss.cube[0]; c.fillText('¡Pulsa para soltarte!', 0, 0); c.restore(); }
+  if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(cxm, VH * 0.62); c.scale(s, s); c.strokeText('¡Pulsa para soltarte!', 0, 0); c.fillStyle = dhTrapCol(); c.fillText('¡Pulsa para soltarte!', 0, 0); c.restore(); }
   // rótulo del reino al llegar
   if (DHX.wPop) { const f = DHX.wPop.t / 3.6, a = f < 0.12 ? f / 0.12 : f > 0.8 ? (1 - f) / 0.2 : 1, s = 1 + Math.max(0, 0.12 - f) * 2; c.save(); c.globalAlpha = a; c.translate(cxm, VH * 0.34); c.scale(s, s); c.textAlign = 'center'; c.lineJoin = 'round';
     c.font = '800 15px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.strokeStyle = '#0b1220'; c.lineWidth = 4; const n = `Reino ${DHS.world + 1} de ${DH_WORLDS.length}`; c.strokeText(n, 0, -44); c.fillText(n, 0, -44);
@@ -1275,6 +1275,7 @@ function dhStationPct() {   // cuánto llevas derretido (para la placa de la est
 
 
 // ---------------------------------------------------------------- teclas propias del modo (antes que las del juego)
+function dhTrapCol() { const c = DHV.boss.cube[0]; return { '#57534e': '#ffc48a', '#6d28d9': '#dcc4ff' }[c] || c; }   // color de los avisos de «atrapado»: la obsidiana y la sombra son tan oscuras que no se leían
 function dhMash() { if (DHX.frz <= 0 || !me) return; DHX.frz -= 0.3; dhChips(me.x, me.y, 3, undefined, 120); dhSnd('tink', 0.9); game.shake = Math.max(game.shake || 0, 2); if (DHX.frz <= 0) { DHX.frz = 0; dhIceBreakFx(me.x, me.y); } }
 window.addEventListener('keydown', e => {
   if (!DHX.on) return;
