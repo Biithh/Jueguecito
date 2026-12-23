@@ -84,10 +84,11 @@ Solo en `alfa/`, solo aspecto (daños, recargas e `id` iguales). Archivos `131` 
 
 ## Alfa · Mapas y base en 3D (22-12-2026, pedido por AdrianJM)
 Base y mapas modelados en Blender y fotografiados desde arriba (`alfa/arte/`, `alfa/img/arte/`, `js/145` a `149`; ver `CLAUDE.md`). Un agente evaluador los puntúa y se corrigen hasta que pasan.
-- **Con foto definitiva**: base, Tierra de Ooo, Sanctum, camping, ciudad, bosque, nieve, desierto, pueblo de Halloween, cueva de cristal, pantano, y las épocas oficina, prehistoria, vikinga y medieval de la Agencia. Notas del evaluador: base 9,5; Sanctum 9,0; Ooo 8,7; camping 8,5 (antes de la foto definitiva).
-- **Jugables con foto de borrador**, a falta de la definitiva: Reino Champiñón, escuela de magia, estación espacial, carguero, Shibuya, supermercado, barco, tren, Namek, Jurásico y las otras épocas.
-- **Coliseo**: foto definitiva puesta (22-12-2026).
-- **En camino**: Reino Champiñón, escuela de magia, isla jurásica, Shibuya, supermercado, tren, barco, estación espacial y El Claro (repaso final de sus fotos).
+- **Con foto definitiva (23-12-2026)**: base, Tierra de Ooo, Sanctum, camping, ciudad, bosque, nieve, desierto, pueblo de Halloween (con tren fantasma), cueva de cristal, pantano, Reino Champiñón, escuela de magia, isla jurásica, Shibuya, El Claro, Coliseo y las épocas de la Agencia.
+- **Últimas notas del evaluador (ronda 13)**: Sanctum 9,1; base 9,1; Halloween, Shibuya, camping y escuela de magia 9,0; jurásico 8,9; Reino, desierto y cristal 8,8; Ooo, pantano y Claro 8,7; nieve y coliseo 8,6; nave 8,3; Agencia 8,2. Todo lo señalado en Halloween, cristal, Shibuya y Claro está corregido después de esa nota.
+- **En camino**: segunda foto de nieve, escuela de magia, Reino y jurásico, y las definitivas de supermercado, tren, barco y estación espacial.
+- **Interfaz y habilidades (23-12-2026)**: marcador rehecho, básicos con peso, ultis con cuerpo de color, dominios que se tragan el mundo poco a poco.
+- **Rendimiento**: iluminar a cada personaje cuesta la mitad o menos (base: de 82 a 52 ms por fotograma sin tarjeta gráfica, con la máquina ocupada).
 - **Combate al mismo nivel (en curso)**: 22 enemigos y 10 jefes modelados en 3D; los 138 personajes iluminados como figuras; explosiones, plasma, humo, llamas, hielo, puños y objetos de habilidad en volumen; ultis sin garabatos. Habilidades de los 138 vistas una a una; aros lisos sustituidos por ondas de energía, grietas y cascotes con volumen, círculos mágicos encendidos y enemigo congelado en un bloque de hielo tallado. Falta repasar algunas ultis sueltas.
 - **Sin comprobar**: tarjeta gráfica y móvil de verdad; varios jugadores con las puertas de época.
 

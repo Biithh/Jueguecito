@@ -356,6 +356,13 @@ def taladro(f):   # taladro gigante hacia +x (0…400): cono de acero con dos fi
     B(mat('acerot', .27, noise=.16, nscale=3, ao=1.0, coat=.5, bump=.05, bscale=30), True).add((V, F[:, ::-1]), '#b4c0cc')
     eje = lambda pf, x, c, m: B(m, True).add(tr(lathe(pf, 48), x, 0, 90, tilt=('Y', math.pi/2)), c); eje([(60, 0), (98, 2), (102, 9), (98, 20), (86, 26)], -24, '#8e1f1c', gloss()); eje([(70, 0), (91, 1), (92, 7), (84, 10)], 0, '#c79a3e', gold())
     for k in range(16): a = (k+.5)*TAU/16; E(-14, math.cos(a)*101, 90+math.sin(a)*101, 5, 5, 5, '#f0d080', gold(), n=12)
+def bombarda():   # bomba antigua hacia -x (largo 220): cuerpo remachado de acero verdoso, morro de latón, ventanas con líquido que brilla y cuatro aletas con aro
+    eje = lambda pf, x, c, m, n=40: B(m, True).add(tr(lathe(pf, n), x, 0, 60, tilt=('Y', math.pi/2)), c); pf = [(0, 0), (16, 3), (32, 13), (44, 30), (50, 52), (52, 80), (50, 112), (42, 140), (30, 162), (20, 176), (0, 177)]
+    eje(pf, -100, '#4c5650', mat('acerob', .36, metal=.55, noise=.3, nscale=2, ao=.9, bump=.08, bscale=26)); eje([(0, -5), (9, -4), (15, 1), (18, 6), (0, 7)], -101, '#d8a448', gold())
+    for x, r in ((-62, 46.6), (-20, 52.4), (24, 48.6)): eje([(r-3, 0), (r+1.6, 1), (r+2.2, 4), (r+1.6, 7), (r-3, 8)], x, '#2f3632', acero()); [E(x+4, math.cos(q)*(r+2), 60+math.sin(q)*(r+2), 2.6, 2.6, 2.6, '#c8b88a', acero(), n=10) for q in np.arange(18)*TAU/18]
+    for x, w in ((-41, 13), (2, 15)): B(acero()).add(tr(cbox(w*2+7, 25, 5, 3), x, 0, 108), '#8a7a48'); B(glow(2.2), True).add(tr(cbox(w*2, 17, 5, 4), x, 0, 111), '#4cff7a'); [E(x, s*39, 92, w, 5, 5, '#6cff90', glow(1.6)) for s in (-1, 1)]
+    for s in (-1, 1): B(acero()).add(tr(prism([(48, s*26), (72, s*20), (112, s*50), (118, s*58), (92, s*58)], 0, 4, 1), 0, 0, 58), '#3a443e')
+    B(acero()).add(tr(cbox(62, 4, 44, 1), 84, 0, 70), '#46524a'); eje([(54, 0), (58, 1), (58, 17), (54, 18), (54, 0)], 96, '#7c2f28', acero(), 48)
 def pluma(x, y, z, a, l, w, col):   # pluma: hoja de punta redonda con raquis, tumbada en la dirección a
     s = [(0, -.12), (.18, -.42), (.55, -.5), (.86, -.36), (1, 0), (.86, .36), (.55, .5), (.18, .42), (0, .12)]; B(cloth()).add(tr(prism([(q*l, v*w) for q, v in s], 0, 1.1, .4), x, y, z, rot=a), col); T([(x, y, z+1.3), (x+math.cos(a)*l*.5, y+math.sin(a)*l*.5, z+1.6), (x+math.cos(a)*l*.93, y+math.sin(a)*l*.93, z+1.2)], .55, '#cfd6de' if float(np.mean(col)) > .6 else '#a88a60', cloth(), n=5)
 def aguila(bat, pleg=0):   # rapaz de cabeza blanca hacia +x: bat de -1 a 1 (alas abajo o arriba), pleg 1 = picado con las alas recogidas
@@ -433,5 +440,6 @@ if __name__ == '__main__':
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
+    elif hoja == 'bomba': grupo(bombarda, 122, 70); shoot(sys.argv[1], 0, 0, 260, 140, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-bomba.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp

@@ -1,5 +1,5 @@
 """Efectos de combate calculados en volumen (humo y fuego de verdad, vistos desde arriba): cada fotograma es un cubo de densidad y temperatura que se atraviesa con la luz del juego (arriba a la izquierda).
-python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 128) · fx-onda.webp (4×2 de 256) · fx-plasma (chorro), fx-bola, fx-tajo (cuerpo arriba y corazón debajo) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 de 192, charcos salpicados)
+python efectos.py carpeta → fx-fuego.webp (4×4 de 192, a color) · fx-energia.webp (arriba el cuerpo en gris, abajo el núcleo blanco: el juego lo tiñe) · fx-humo.webp (4×2 de 256) · fx-onda.webp (4×2 de 256) · fx-plasma (chorro), fx-bola, fx-tajo (cuerpo arriba y corazón debajo) · fx-halo, fx-quemado (suelo chamuscado) y fx-mancha (2×2 de 192, charcos salpicados)
 Solo numpy y Pillow; js/150-efectos.js los usa."""
 import sys, numpy as np
 from PIL import Image
@@ -41,9 +41,14 @@ def energia(n=128, m=56, F=16):   # arriba 4×4 del cuerpo en gris, con sombra d
         cie, so = luces(D, 13/m*2.2); L = (.02+.10*cie+1.05*so**1.5+.25*hilo*(1-u))[..., None]*np.ones(3); q = 1-ss(.7, 1, u); rgb, al = funde(D, L, 11/m*2.2); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
         c = np.clip(1.3-u*2.1+.3*n1-(r/R)*.95, 0, 1)*D+hilo*D*np.clip(.9-u*1.1, 0, 1)*.7; a = 1-np.exp(-c.sum(2)*7/m*2.2); hoja.paste(foto(np.ones((n, n, 3))*a[..., None], a), ((i % 4)*n, n*4+(i//4)*n))
     return hoja
-def humo(n=128, m=44, F=8):   # bocanada clara; el juego la tiñe multiplicando
-    hoja = Image.new('RGBA', (n*4, n*2)); Yg, Xg, Z = malla(n, m)
-    for i in range(F): u = (i+.4)/F; D, f, n1, n2, r, R = estallido(.25+u*.62, Xg, Yg, Z, 7); cie, so = luces(D, 13/m*2.2); C = (.26*cie+.70*so+.03)[..., None]*np.ones(3); rgb, al = funde(D*.8, C, 15/m*2.2); q = 1-ss(.4, 1, u); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
+def humo(n=256, m=56, F=8):   # bocanada clara: racimo de volutas redondas que se separan, con el canto translúcido, y acaba en jirones; el juego la tiñe multiplicando
+    hoja = Image.new('RGBA', (n*4, n*2)); X, Y, Z = np.meshgrid(np.linspace(-1, 1, n, dtype=np.float32), np.linspace(-1, 1, n, dtype=np.float32), np.linspace(.62, -.42, m, dtype=np.float32), indexing='ij'); X, Y = Y, X; R = np.random.default_rng(12); K = []
+    for k in range(24): a = k*2.39996; d = np.sqrt((k+.4)/24); K.append((a+R.uniform(-.25, .25), d, R.uniform(-.3, .28)*(1-d*.6), R.uniform(.72, 1.25)))
+    for i in range(F):
+        u = (i+.3)/F; ab = .30+.27*u**.7; w = .025+.055*u; nx, ny, nz = (toma(A, X*.42+s+.03*i, Y*.42+s*1.7, Z*.42+s*.6-.03*i) for s in (.1, .37, .71)); D = np.zeros_like(X)
+        for a, d, z, s in K: rr = .225*s*(.85+.5*u); q = np.sqrt((X+nx*w*2-np.cos(a)*d*ab)**2+(Y+ny*w*2-np.sin(a)*d*ab)**2+(Z+nz*w*1.5-z*.8)**2)/rr; D = np.maximum(D, np.clip(1.28-q, 0, 1))
+        f = toma(B_, X*.9+.2, Y*.9+.5, Z*.9+.03*i)*.6+toma(B_, X*1.9+.6, Y*1.9, Z*1.9)*.25; D = ss(.0, .7, D+f*np.minimum(1, D*2.4)*(.10+.12*u)-.03-ss(.35, 1, u)*(.30+.22*f)); r = np.hypot(X, Y); D *= 1-ss(.8, .97, r)
+        cie, so = luces(D, 17/m*2.2); C = np.minimum(1, .46*cie+1.25*so+.05)[..., None]*np.ones(3); rgb, al = funde(D**1.35*.8, C, (9-4.5*u)/m*2.2); q = 1-ss(.5, 1.02, u); hoja.paste(foto(rgb*q, al*q), ((i % 4)*n, (i//4)*n))
     return hoja
 def onda(n=256, F=8):   # frente de choque: canto vivo por fuera, volutas arrastradas por dentro y vetas radiales. Radio del frente = 0,9 de la celda
     hoja = Image.new('RGBA', (n*4, n*2)); g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y)/.9; a = np.arctan2(Y, X); ca, sa = np.cos(a), np.sin(a)

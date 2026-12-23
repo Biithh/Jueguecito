@@ -146,7 +146,7 @@ function pcUltBoom() {
   rfx({ k: 'pcblast', x, y, life: 1.0, R });
   rkRing(x, y, 20, R * 1.15, 0.55, 9, PC_K, 6); rkRing(x, y, 10, R * 0.8, 0.4, 3, PC_W, 0); rkGlow(x, y, R, 0.35, PC_K);
   rkSparks(x, y, 30, 600, PC_KL); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(x + Math.cos(a) * 50, y + Math.sin(a) * 50, 24, 1, Math.cos(a) * 260, Math.sin(a) * 260); }
-  kfx({ k: 'pccrater', x, y, life: 4, R: R * 0.6 });
+  kfx({ k: 'pccrater', x, y, life: 4, R: R * 0.6, a: Math.random() * TAU });
   game.shake = Math.max(game.shake, 18); game.flash = Math.max(game.flash || 0, 0.2); sfx('nuke');
 }
 // posición de cada esfera de la ulti (determinista: igual en todas las pantallas)
@@ -194,21 +194,18 @@ aiReg('pc', {
     } else if (o.k === 'pcmote') {   // motas de ki que se juntan en los dedos
       const q = rkOut(f), px = x + (o.x1 - o.x) * q, py = y + (o.y1 - o.y) * q;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f * 0.5; g.drawImage(rkGlowSpr(f < 0.5 ? PC_P : PC_K), px - 4, py - 4, 8, 8); g.restore();
-    } else if (o.k === 'pcblast') {   // explosión de la Hellzone Grenade: cúpula de luz amarilla
-      const R = o.R, al = f < 0.06 ? f / 0.06 : 1 - (f - 0.06) / 0.94, s = rkOut(Math.min(1, f * 2.5));
-      g.save(); g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(PC_K), x - R * s, y - R * s, R * 2 * s, R * 2 * s);
-      g.globalAlpha = al; g.drawImage(rkGlowSpr(PC_W), x - R * 0.45 * s, y - R * 0.45 * s, R * 0.9 * s, R * 0.9 * s);
-      g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${PC_KL})`; g.lineWidth = 3;
-      for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + pcHash(i) * 0.3, r0 = R * 0.3 * s, r1 = R * (0.7 + pcHash(i + 4) * 0.5) * s; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); }
-      g.restore();
+    } else if (o.k === 'pcblast') {   // explosión de la Hellzone Grenade: cada esfera revienta donde cae y las llamaradas de ki se funden en una sola
+      const R = o.R, low = OPT.fx === 'bajo', N = low ? 6 : 13; g.save();
+      { const k = Math.min(1, f * 12) * Math.pow(1 - f, 1.6); g.globalAlpha = 0.55 * k; g.drawImage(cdSoft('120,60,0'), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * k; g.drawImage(cdSoft('255,206,60'), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3); g.globalCompositeOperation = 'source-over'; }
+      for (let i = N - 1; i >= 0; i--) { const a = i * 2.39996, d = i ? R * 0.68 * Math.sqrt(i / N) : 0, t0 = i ? 0.02 + 0.16 * pcHash(i) : 0, u = (f - t0) / (i ? 0.62 : 0.8); if (u > 0 && u < 1) efFuego(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (i ? 0.4 + 0.16 * pcHash(i + 5) : 0.78), u, i, 1); }
+      g.restore(); if (f < 0.5) efOnda(g, x, y, R * (0.3 + 0.9 * rkOut(f * 2)), f * 1.9, '#ffd23a', 1 - f * 2, low);
     } else if (o.k === 'pcword') {
       const al = f < 0.12 ? f / 0.12 : f > 0.75 ? (1 - f) / 0.25 : 1;
       g.save(); g.globalAlpha = al; g.font = 'italic 900 16px Arial'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#3b0764'; g.strokeText(o.w, x, y - f * 12); g.fillStyle = `rgb(${PC_K})`; g.fillText(o.w, x, y - f * 12); g.restore();
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'pccrater') { const R = o.R; g.save(); g.globalAlpha = 0.55 * (1 - f * f); g.drawImage(rkGlowSpr('0,0,0'), x - R, y - R, R * 2, R * 2); g.strokeStyle = 'rgba(41,37,36,.6)'; g.lineWidth = 2; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.35, y + Math.sin(a) * R * 0.35); g.lineTo(x + Math.cos(a + 0.12) * R * 0.85, y + Math.sin(a + 0.12) * R * 0.85); g.stroke(); } g.restore(); }
+if (o.k === 'pccrater') { const k = Math.min(1, (1 - f) * 2.5), q = artGet('fx-quemado'), R = o.R * 1.25; g.save(); if (q) { g.globalAlpha = 0.85 * k; g.drawImage(q, x - R, y - R, R * 2, R * 2); } g.globalAlpha = k; efCrater(g, x, y, o.R / 150, o.a || 0); g.restore(); }
   },
 });
 function pcAir(Q, cx, cy) {
@@ -235,7 +232,7 @@ function pcAir(Q, cx, cy) {
     g.save(); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < PC_N; i++) {
       const [px, py, vis] = pcOrbPos(Q, i, el); if (!vis) continue;
-      const pul = 1 + 0.15 * Math.sin(game.t * 12 + i), s = 15 * pul, x = px - cx, y = py - cy;
+      const pul = 1 + 0.12 * Math.sin(game.t * 12 + i), s = 15 * pul, x = px - cx, y = py - cy; { const [qx, qy] = pcOrbPos(Q, i, Math.max(0, el - 0.05)), v = Math.hypot(px - qx, py - qy); g.globalCompositeOperation = 'source-over'; if (v > 3) { g.save(); g.translate(x, y); g.rotate(Math.atan2(qy - py, qx - px)); g.globalAlpha = 0.6; g.drawImage(cdSoft('255,190,40'), 0, -s * 0.8, Math.min(90, v * 4), s * 1.6); g.restore(); } g.globalAlpha = 0.28; g.drawImage(cdSoft('20,10,0'), x - s + 8, y - s + 22, s * 2, s * 2); const ok = efBola(g, x, y, s, '#ffc21f', 1, i, i); g.globalCompositeOperation = 'lighter'; if (ok) continue; }
       g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(PC_K), x - s * 1.8, y - s * 1.8, s * 3.6, s * 3.6);
       g.globalAlpha = 1; g.drawImage(rkGlowSpr(PC_W), x - s * 0.6, y - s * 0.6, s * 1.2, s * 1.2);
     }
@@ -250,8 +247,7 @@ function pcGround(Q, cx, cy) {
   if (!(Q.pcUlt > 0)) return;
   const el = PC_ULT - Q.pcUlt; if (el < 0.5 || el > 1.7) return;
   const g = ctx, x = Q.pcUX - cx, y = Q.pcUY - cy, R = PC_UR * (Q.pcEvoUlt ? 1.2 : 1) + 50, p = Math.min(1, (el - 0.5) / 0.4);
-  g.save(); g.globalAlpha = 0.22 * p; g.fillStyle = `rgb(${PC_K})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-  g.globalAlpha = 0.6 * p; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -game.t * 50; efCirc(g, x, y, R); g.setLineDash([]);
+  g.save(); efAura(g, x, y, R, '#ffc21f', p, game.t);
   g.restore();
 }
 

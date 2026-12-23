@@ -109,12 +109,13 @@ function drawLichBomb(z, cx, cy) {
   let sd = z.seed; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
   if (land < 0) {   // la bomba cae: sombra que crece, aviso de alcance y la bomba con aletas que se acerca al suelo
     const f = t / LC_BOMB_FALL, p = f * f;
-    g.globalAlpha = 0.35 + 0.35 * f; g.strokeStyle = `rgb(${LC_G})`; g.lineWidth = 3; g.setLineDash([16, 12]); g.lineDashOffset = -t * 80; efCirc(g, x, y, R); g.setLineDash([]);
-    g.globalAlpha = 0.12 + 0.2 * f; g.fillStyle = `rgb(${LC_G})`; g.beginPath(); g.arc(x, y, R * f, 0, TAU); g.fill();
+    efAura(g, x, y, R, '#3fe06a', 0.35 + 0.6 * f, t); g.globalAlpha = 0.5 * f; g.drawImage(cdSoft('4,30,14'), x - R * f, y - R * f, R * 2 * f, R * 2 * f);
     g.globalAlpha = 0.5 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 10, y + 10, 30 * (0.3 + 0.7 * f), 18 * (0.3 + 0.7 * f), 0.5, 0, TAU); g.fill();
     const sc = 1 + (1 - p) * 1.6, by = y - (1 - p) * 320; g.save(); g.translate(x, by); g.scale(sc, sc); g.rotate(0.5 + Math.sin(t * 9) * 0.04); g.globalAlpha = 1;
+    const bo = artGet('fx-bomba'); if (bo) { g.globalAlpha = 1; g.drawImage(bo, -52, -28, 104, 56); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.2 * Math.sin(t * 14); g.drawImage(cdSoft('90,255,130'), -46, -28, 70, 56); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } else {
     hell(0, 0, 30, 15, 0, '#3f3f46', '#0c0a09', 2); hell(-6, -5, 16, 5, 0, 'rgba(255,255,255,.18)'); hrect(18, -16, 10, 32, '#27272a', '#0c0a09', 1.5, 2); g.fillStyle = '#52525b'; g.fillRect(20, -3, 14, 6);   // cuerpo, aletas
     g.fillStyle = `rgb(${LC_G})`; g.fillRect(-8, -15, 5, 30); g.fillStyle = '#facc15'; g.beginPath(); g.moveTo(-14, -6); g.lineTo(-20, 0); g.lineTo(-14, 6); g.closePath(); g.fill();   // banda verde y punta
+    }
     g.restore(); if (f > 0.85) game.shake = Math.max(game.shake, 3);
     return;
   }
