@@ -273,7 +273,7 @@ function useUlt() {
   } else if (id === 'demonio') {
     P.ultBuff = { id: 'hell', t: 8 }; P.heat = 0; P.overheat = false;
     zones.push({ type: 'rad', fire: true, x: P.x, y: P.y, r: 120, t: 0, life: 8, tick: 0, dps: 45 * P.wDmg, follow: true });
-    rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#60a5fa' });
+    rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#ff7a2a' });
   } else if (id === 'tirano') {
     const R = 240 * (P.chokeR || 1), cx = clamp(m.x, 0, WORLD.w), cy = clamp(m.y, 0, WORLD.h);
     P.choke = { t: 2.2, total: 2.2, x: cx, y: cy, r: R, tick: 0 };

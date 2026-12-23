@@ -39,7 +39,7 @@ pilota K H HW
 mancha R W RU
 tirano I W OY
 lobo W X D
-demonio GB B BYE
+demonio GB B B
 topo E G EW
 paragon U C KL
 aracnido J JW JN

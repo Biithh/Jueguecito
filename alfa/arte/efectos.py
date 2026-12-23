@@ -196,6 +196,17 @@ def luna(n=512):   # luna llena de frente: mares, cráteres con su anillo y luz 
         h += q*(-.42*(1-ss(.15, .95, s))+.30*np.exp(-((s-1)/.17)**2)+.10*np.exp(-(s/.17)**2)*(q > .06)); claro += (np.exp(-((s-1)/.5)**2)*.18+(np.exp(-s*.55)*np.clip(np.cos(np.arctan2(Y-cy, X-cx)*(9+i % 5)+i), 0, 1)**3*.55 if q > .07 else 0))
     gy, gx = np.gradient(h, 2.08/(n*2)); nx, ny = X-gx*.5, Y-gy*.5; lu = np.clip((-.42*nx-.46*ny+.80*Z)/np.sqrt(nx*nx+ny*ny+Z*Z+1e-4)*1.18, 0, 1.2)
     v = (.20+.88*lu)*(1-.55*mar+.35*np.clip(claro, 0, .8)); v = v*(.80+.20*Z**.5); al = 1-ss(.985, 1.002, r); col = np.stack([v**1.05*.93, v*.93, np.clip(v*.90+.09, 0, 2)], -1); return foto(np.clip(col*.86, 0, 1)*al[..., None], al).resize((n, n), Image.LANCZOS)
+def magma(n=512):   # baldosa que casa por los cuatro lados: corteza de basalto en placas y lava que asoma por las juntas. Al lado, solo la lava (para encenderla y apagarla)
+    from scipy.spatial import cKDTree; from scipy.ndimage import gaussian_filter as gf
+    N = n*2; rg = np.random.default_rng(612); q = np.arange(N, dtype=np.float32)*(512/N); X, Y = np.meshgrid(q, q); c, s = np.cos, np.sin; w = 2*np.pi/512
+    def ru(V, f, z): u = lambda a, k: toma(V, .5+c(a*w)*f, .5+s(a*w)*f, np.full_like(a, z+k)); return .7*(u(X, 0)*c(Y*w)+u(Y, .3)*c(X*w)+.35*u(X+Y, .6))
+    n1, n2 = ru(A, .5, .1), ru(B_, 1.4, .4); X1, Y1 = X+8*n1+1.1*n2, Y+8*ru(A, .5, .7)+1.1*ru(B_, 1.4, .8); P = np.stack([X1.ravel() % 512, Y1.ravel() % 512], 1)
+    def cel(k): t = cKDTree(rg.uniform(0, 512, (k, 2)), boxsize=512); d, i = t.query(P, k=2); return (d[:, 1]-d[:, 0]).reshape(N, N), i[:, 0].reshape(N, N)
+    g1, i1 = cel(58); g2, _ = cel(300); anc = 5+5*np.clip(.5+.5*n1, 0, 1); junta = 1-ss(anc*.35, anc, g1); fina = (1-ss(.6, 2.6, g2))*ss(-.1, .9, n1+.4*n2)*.75; lava = np.clip(junta+fina, 0, 1)
+    alto = ss(0, 26, g1)*(.75+.25*rg.random(58)[i1])*5+ss(0, 9, g2)*1.3+.7*n2+.35*rg.normal(size=(N, N)); alto = gf(alto, .8, mode='wrap'); gx, gy = np.roll(alto, -1, 1)-np.roll(alto, 1, 1), np.roll(alto, -1, 0)-np.roll(alto, 1, 0)
+    lz = np.clip(.5+(gx+gy)*.42, 0, 1.4); rosa = lin('#4a302b')*(.35+.9*lz)[..., None]*(.8+.25*rg.random(58)[i1])[..., None]; hal = gf(lava, 9, mode='wrap')*1.5; rosa = rosa+lin('#ff4a12')*np.clip(hal, 0, 1)[..., None]*.42
+    t = np.clip(.34+.36*lava*(.8+.3*n1)+.05*n2, .3, .9); L = calor(t); col = rosa*(1-lava)[..., None]+L*lava[..., None]; uno = np.ones((N, N)); a2 = np.clip(lava+hal*.55, 0, 1); L2 = calor(np.clip(.36+.36*lava, 0, 1))
+    hoja = Image.new('RGBA', (n*2, n)); hoja.paste(foto(col, uno).resize((n, n), Image.LANCZOS), (0, 0)); hoja.paste(foto(L2*a2[..., None], a2).resize((n, n), Image.LANCZOS), (n, 0)); return hoja
 if __name__ == '__main__':
     d = sys.argv[1]; cual = sys.argv[2:] or ['fuego', 'energia', 'humo', 'onda', 'halo', 'quemado', 'mancha']
     for k in cual: h = globals()[k](); h.save('%s/fx-%s.webp' % (d, k), quality=84, method=6, alpha_quality=88); print(k, h.size)
