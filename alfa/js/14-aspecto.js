@@ -1151,6 +1151,24 @@ function drawSlotSym(k, x, y, s) {
 // la máquina tragaperras encima de la cabeza del Tahúr
 function drawSlotMachine(x, y) {
   const sp = P.slotSpin, sh = P.slotShow, w = 84, h = 32;
+  const im = artGet('fx-tragaperras'); if (im) {   // mueble modelado (arte/enseres.py): los símbolos ruedan dentro de las ventanas
+    const K = im.naturalWidth / 480, k = 0.5, X = x - 130 * k, Y = y - 88 * k, g = ctx, jk = sh && !sp && sh.a === 'siete' && sh.b === 'siete' && sh.c === 'siete', gana = sh && !sp && sh.a === sh.b && sh.b === sh.c, pl = sp ? Math.min(1, (1 - sp.t / sp.total) * 4) : 0, vib = sp ? Math.sin(game.t * 70) * 0.5 : 0;
+    g.save(); g.translate(X + vib, Y); g.scale(k, k); g.globalAlpha = 0.4; g.drawImage(cdSoft('0,0,0'), 0, 20, 270, 140); g.globalAlpha = 1;
+    if (gana) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 + 0.3 * Math.sin(game.t * 20); g.drawImage(cdSoft(jk ? '255,210,60' : '255,150,190'), -50, -50, 360, 260); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    { const a = -0.9 + pl * 1.6, bx = 250 + Math.cos(a) * 30, by = 86 + Math.sin(a) * 42; g.strokeStyle = '#2a2f3a'; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(250, 86); g.lineTo(bx, by); g.stroke(); g.strokeStyle = '#d6dde6'; g.lineWidth = 5; g.stroke(); g.drawImage(im, 0, 0, 262 * K, 140 * K, 0, 0, 262, 140); g.drawImage(im, 284 * K, 44 * K, 32 * K, 32 * K, bx - 16, by - 16, 32, 32); }
+    for (let i = 0; i < 3; i++) {
+      const cx = 70 + i * 60, quieto = !sp || 1 - sp.t / sp.total > (i + 1) / 3.6, F = quieto ? [(sp || sh).a, (sp || sh).b, (sp || sh).c][i] : null, sim = (q, yy, al) => { const n = SLOT_KEYS.indexOf(q); g.globalAlpha = al; g.drawImage(im, n * 80 * K, 150 * K, 80 * K, 80 * K, cx - 29, 86 + yy - 29, 58, 58); };
+      g.save(); cdRR(g, cx - 26, 58, 52, 56, 7); g.clip();
+      if (quieto) { const u = sp ? clamp((1 - sp.t / sp.total - (i + 1) / 3.6) * 9, 0, 1) : 1; sim(F, Math.sin(u * Math.PI) * 9 * (1 - u), 1); } else { const v = game.t * 13 + i * 2.3, b = Math.floor(v), f = v - b; for (const d of [-1, 0, 1]) for (const e of [0, 0.16]) sim(SLOT_KEYS[(((b - d) * 5 + i * 2) % 6 + 6) % 6], (f + d - e) * 60, e ? 0.35 : 0.6); }
+      g.globalAlpha = 1; const G = g.createLinearGradient(0, 58, 0, 114); G.addColorStop(0, 'rgba(30,14,24,.62)'); G.addColorStop(0.28, 'rgba(255,255,255,0)'); G.addColorStop(0.36, 'rgba(255,255,255,.28)'); G.addColorStop(0.5, 'rgba(255,255,255,0)'); G.addColorStop(0.74, 'rgba(30,14,24,0)'); G.addColorStop(1, 'rgba(30,14,24,.55)'); g.fillStyle = G; g.fillRect(cx - 26, 58, 52, 56); g.restore();
+    }
+    for (let i = 0; i < 26; i++) {   // bombillas que corren por el marco
+      const t = i / 26 * 612, q = t < 196 ? [32 + t, 32] : t < 306 ? [239, 32 + (t - 196) * 0.88] : t < 502 ? [228 - (t - 306), 128] : [21, 128 - (t - 502) * 0.88]; if (q[1] < 40 && q[0] > 74 && q[0] < 186) continue; const on = gana ? Math.floor(game.t * 9) % 2 === i % 2 : (i + Math.floor(game.t * (sp ? 16 : 5))) % 3 === 0;
+      g.fillStyle = on ? '#fff3b0' : '#8a4a28'; g.beginPath(); g.arc(q[0], q[1], 3.4, 0, TAU); g.fill(); if (on) { g.globalCompositeOperation = 'lighter'; g.drawImage(cdSoft('255,200,90'), q[0] - 11, q[1] - 11, 22, 22); g.globalCompositeOperation = 'source-over'; } }
+    g.restore();
+    if (sh && !sp && sh.t < 0.9) { ctx.save(); ctx.globalAlpha = Math.min(1, (0.9 - sh.t) * 6, sh.t * 5); ctx.font = '800 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(12,8,20,.9)'; ctx.strokeText(sh.label, x, Y - 1); ctx.fillStyle = sh.color; ctx.fillText(sh.label, x, Y - 1); ctx.restore(); }
+    return;
+  }
   const jack = (sp && false) || (sh && sh.a === 'siete' && sh.b === 'siete' && sh.c === 'siete');
   ctx.save();
   if (jack) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.3 * Math.sin(game.t * 20); ctx.fillStyle = '#facc15'; ctx.fillRect(x - w / 2 - 8, y - h / 2 - 8, w + 16, h + 16); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }

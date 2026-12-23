@@ -240,7 +240,7 @@ def naipe(r, i):   # cartulina de cantos redondos, algo combada
     seed(80+i); b, c = RNG.uniform(5, 11), RNG.uniform(-.05, .05); 
     def m(x, y): ax, ay = np.maximum(np.abs(x)-50, 0), np.maximum(np.abs(y)-73, 0); k = np.minimum(1, 10/np.maximum(np.hypot(ax, ay), 1e-6)); x, y = np.sign(x)*(np.minimum(np.abs(x), 50)+ax*k), np.sign(y)*(np.minimum(np.abs(y), 73)+ay*k); return x*.985, y, 5+b*(x/60)**2+c*y+3*np.maximum(0, (y+x*.6)/90)**2
     papel(dib_naipe(r), 120, 166, m, 6, 260)
-GEMA = (('#8b2fe0', '#d9a8ff'), ('#1d62ee', '#a9d2ff'), ('#dc1f2f', '#ffb0a8'), ('#f3b90f', '#fff0a0'), ('#12a94c', '#a6ffc4'), ('#f2690f', '#ffd0a0'))
+GEMA = (('#8b2fe0', '#d9a8ff'), ('#1d62ee', '#a9d2ff'), ('#dc1f2f', '#ffb0a8'), ('#f3b90f', '#fff0a0'), ('#12a94c', '#a6ffc4'), ('#f2690f', '#ffd0a0'), ('#12a8d8', '#c8f6ff'))
 def piedra_(i):   # gema tallada: corona de facetas, mesa plana y una luz dentro
     n = 8; c, l = GEMA[i]; L = [(44, 0), (47, 7), (39, 20), (25, 28)]; a = np.arange(n)*TAU/n; V = [(math.cos(q+(k % 2)*TAU/n/2)*r*.92, math.sin(q+(k % 2)*TAU/n/2)*r, z) for k, (r, z) in enumerate(L) for q in a]; M = mat('tallada%d' % i, .07, noise=0, ao=.2, coat=1, emit=.12)
     for k in range(3):
@@ -363,6 +363,20 @@ def bombarda():   # bomba antigua hacia -x (largo 220): cuerpo remachado de acer
     for x, w in ((-41, 13), (2, 15)): B(acero()).add(tr(cbox(w*2+7, 25, 5, 3), x, 0, 108), '#8a7a48'); B(glow(2.2), True).add(tr(cbox(w*2, 17, 5, 4), x, 0, 111), '#4cff7a'); [E(x, s*39, 92, w, 5, 5, '#6cff90', glow(1.6)) for s in (-1, 1)]
     for s in (-1, 1): B(acero()).add(tr(prism([(48, s*26), (72, s*20), (112, s*50), (118, s*58), (92, s*58)], 0, 4, 1), 0, 0, 58), '#3a443e')
     B(acero()).add(tr(cbox(62, 4, 44, 1), 84, 0, 70), '#46524a'); eje([(54, 0), (58, 1), (58, 17), (54, 18), (54, 0)], 96, '#7c2f28', acero(), 48)
+def laton(): return mat('laton', .28, metal=.3, noise=.06, ao=.6, coat=.7)   # dorado que se ve dorado también en las caras planas
+def tragaperras():   # mueble de 230×104 visto de cara: esmalte granate, marco de latón, tres ventanas hundidas (ahí pinta el juego los símbolos) y corona de casino
+    rr = lambda w, h, r, dx=0, dy=0: sbox(-w/2+r+dx, -h/2+r+dy, w/2-r+dx, h/2-r+dy).buffer(r, 8); V = [rr(52, 56, 7, x, 6) for x in (-60, 0, 60)]; hu = V[0].union(V[1]).union(V[2])
+    B(gloss()).add(prism(rr(226, 100, 20), 0, 16, 4), '#7d1730'); B(laton()).add(prism(rr(230, 104, 22).difference(rr(216, 90, 15)), 0, 22, 3), '#ffc24a')
+    B(gloss()).add(prism(rr(206, 74, 10, 0, 5).difference(hu.buffer(3)), 14, 24, 3), '#a81f3c'); [B(laton()).add(prism(v.buffer(5).difference(v), 14, 28, 2), '#ffd676') for v in V]; [B(cloth()).add(prism(v, 14, 17, .5), '#fbf3dc') for v in V]
+    B(laton()).add(prism(Polygon([(-46, -36), (-52, -58), (-30, -48), (0, -66), (30, -48), (52, -58), (46, -36)]), 10, 24, 3), '#ffc24a'); [E(x, y, 25, r, r, r*.7, c, gloss(), n=18) for x, y, r, c in ((-51, -58, 5, '#ff5a7a'), (0, -65, 6.5, '#5ad8ff'), (51, -58, 5, '#ff5a7a'), (0, -47, 6, '#ff4a6a'))]
+    B(metal(), True).add(tr(cyl(10, 26, 22, 3), 120, 6, 0), '#b8c0cc')
+def simbolo(k):   # los seis símbolos de los rodillos, de bulto
+    if k == 0: q = [(-24, -27), (25, -27), (25, -15), (6, 27), (-9, 27), (8, -13), (-13, -13), (-13, -7), (-24, -7)]; B(laton()).add(prism(Polygon(q).buffer(3.4, 6), 0, 6, 2), '#ffcc55'); B(gloss()).add(prism(q, 5, 13, 3), '#e2223c')
+    elif k == 1: [(B(laton()).add(prism(sbox(-31, y-9.6, 31, y+9.6).buffer(2), 0, 6, 2), '#ffcc55'), B(gloss()).add(prism(sbox(-30, y-8, 30, y+8), 5, 9, 2), c)) for y, c in ((-19, '#22283c'), (0, '#c02038'), (19, '#22283c'))]; [words('BAR', 0, y+.5, 14, 9, 2, '#fff2cc', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') for y in (-19, 0, 19)]
+    elif k == 2: grupo(lambda: piedra_(6), 0, 0, 0, 0, .66)
+    elif k == 3: B(laton(), True).add(tr(cbox(10, 10, 6, 3), 0, -27, 4), '#d89a2e'); B(laton()).add(prism(Polygon([(-7, -25), (7, -25), (14, -18), (17, -4), (20, 8), (28, 17), (28, 22), (-28, 22), (-28, 17), (-20, 8), (-17, -4), (-14, -18)]).buffer(1.5, 6), 0, 15, 9), '#ffc63e'); E(0, 25, 8, 6.5, 6.5, 6.5, '#b87a22', laton()); E(-8, -8, 15, 3, 9, 1, '#fff6d8', glow(1.2), rot=.25)
+    elif k == 4: [T([(x, y, 12), (x*.4+4, -10, 14), (8, -27, 12)], 1.9, '#3f8a34', gloss()) for x, y in ((-13, 12), (13, 15))]; [(E(x, y, 11, 14, 14, 11, '#d8182e', gloss(), n=34), E(x-5, y-6, 20.5, 3.6, 2.4, 1, '#ffe0e0', glow(1.3), rot=-.6)) for x, y in ((-13, 12), (13, 15))]; B(gloss()).add(tr(prism(Polygon([(0, 0), (9, -7), (20, -6), (26, 0), (19, 6), (8, 6)]), 0, 2.4, 1), 4, -25, 12, rot=.25), '#58b048')
+    else: B(gloss(), True).add(tr((ball(1, 40)[0]*np.array([26, 18.5, 15]), ball(1, 40)[1]), 0, 0, 12, rot=-.35), '#ffd62e'); E(24, -9, 12, 6, 5, 5, '#f2bc1e', gloss(), rot=-.35); E(-24, 9, 12, 5, 4.4, 4.4, '#f2bc1e', gloss(), rot=-.35); E(-6, -7, 25, 8, 3, 1, '#fffbe0', glow(1.2), rot=-.35); B(gloss()).add(tr(prism(Polygon([(0, 0), (8, -7), (19, -5), (24, 1), (15, 6), (6, 5)]), 0, 2.4, 1), 14, -20, 10, rot=-.1), '#58b048')
 def pluma(x, y, z, a, l, w, col):   # pluma: hoja de punta redonda con raquis, tumbada en la dirección a
     s = [(0, -.12), (.18, -.42), (.55, -.5), (.86, -.36), (1, 0), (.86, .36), (.55, .5), (.18, .42), (0, .12)]; B(cloth()).add(tr(prism([(q*l, v*w) for q, v in s], 0, 1.1, .4), x, y, z, rot=a), col); T([(x, y, z+1.3), (x+math.cos(a)*l*.5, y+math.sin(a)*l*.5, z+1.6), (x+math.cos(a)*l*.93, y+math.sin(a)*l*.93, z+1.2)], .55, '#cfd6de' if float(np.mean(col)) > .6 else '#a88a60', cloth(), n=5)
 def aguila(bat, pleg=0):   # rapaz de cabeza blanca hacia +x: bat de -1 a 1 (alas abajo o arriba), pleg 1 = picado con las alas recogidas
@@ -441,5 +455,6 @@ if __name__ == '__main__':
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
     elif hoja == 'bomba': grupo(bombarda, 122, 70); shoot(sys.argv[1], 0, 0, 260, 140, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-bomba.webp
+    elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'puno': grupo(puno, 104, 104); shoot(sys.argv[1], 0, 0, 208, 208, esc, 32, alpha=True, expo=-.35)   # fx-puno.webp
     else: grupo({'mantel': mantel, 'placa': placa, 'seda': seda, 'grieta': grieta, 'zapato': zapato}[hoja], 256, 256); shoot(sys.argv[1], 0, 0, 512, 512, esc, 28, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-mantel.webp y fx-placa.webp
