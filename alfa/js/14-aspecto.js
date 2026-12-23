@@ -2915,17 +2915,23 @@ function hudCartel(tx, sub) {   // cartel de oleada, jefe o aviso: entra de golp
 const HUD_FASE = { k: '', m: 1 };
 const HUD_CARTEL = { tx: '', t: 0, b: 0 };
 let hudCine = false;
+let hudPaseo = false;
 function drawHud() {
   if (state === 'netguest' && game.waiting) {   // esperando a entrar en la base o la partida del amigo
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
-  const cine = !!game.lobby && cdCineOn(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = !!game.lobby && cdCineOn(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (hudPaseo !== !!game.lobby) document.body.classList.toggle('paseo', hudPaseo = !!game.lobby); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   if (MOBILE && $('levelup').classList.contains('show')) return;   // en el móvil las tarjetas ocupan toda la pantalla
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
-  if (!dhm) {
+  const paseo = !dhm && !!game.lobby && P.hp >= P.maxHp && !(P.extraHp > 0) && !(P.xp > 0);   // paseando por la base: solo quién eres, sin barras que tapen las vistas
+  if (paseo) {
+    ctx.font = '800 16px Segoe UI, sans-serif'; const n1 = ctx.measureText(c.name).width; ctx.font = '13px Segoe UI, sans-serif'; const n2 = ctx.measureText(c.weapon).width, w = Math.min(252, Math.max(n1, n2) + 72);
+    panel(hx - 6, hy - 14, w, 50); ctx.drawImage(cdSoft('0,0,0'), hx - 5, hy - 14, 56, 56); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(hudCara(c), hx + 1, hy - 10, 42, 42); hudAro(hx + 22, hy + 11, 23);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f1f5fb'; ctx.font = '800 16px Segoe UI, sans-serif'; ctx.fillText(c.name, hx + 54, hy + 8, 182); ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillText(c.weapon, hx + 54, hy + 26, 182);
+  } else if (!dhm) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
   panel(hx - 6, hy - 6, 252, 66); const vx = hx + 58, vw = 182;
   const hf = clamp(P.hp / P.maxHp, 0, 1), hb = hf < 0.3 ? '#ef4444' : hf < 0.55 ? '#eab308' : '#22c55e'; if (!(P._hpR >= hf)) P._hpR = hf; else P._hpR = Math.max(hf, P._hpR - (P._hpR - hf) * 0.045 - 0.0006);
@@ -2942,7 +2948,7 @@ function drawHud() {
   ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
   hudMedalla(hx + 23, hy + 27, 29, c, P.xp / P.xpNext, P.level);
   }
-  let by = dhm ? dhHudTop() : hy + 70;
+  let by = dhm ? dhHudTop() : paseo ? hy + 46 : hy + 70;
   if (c.id === 'segador' || c.id === 'gloton') {   // almas del Segador / poder copiado del Glotón
     panel(hx - 6, by - 4, 252, 26);
     ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'left';
@@ -3292,6 +3298,7 @@ function drawUltBar() {
 }
 function drawCrosshair() {
   const x = P.autoAim ? P.aimX - cam.x : mouse.x, y = P.autoAim ? P.aimY - cam.y : mouse.y;
+  if (x < 2 && y < 2 || P.autoAim && game.lobby) return;   // sin ratón ni objetivo todavía: nada en la esquina
   if (P.autoAim) {   // autoapuntado: mira roja que gira sobre el objetivo
     ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2.5;
     for (let k = 0; k < 4; k++) { const a = game.t * 3 + k * TAU / 4; ctx.beginPath(); ctx.arc(x, y, 22, a, a + 0.8); ctx.stroke(); }
