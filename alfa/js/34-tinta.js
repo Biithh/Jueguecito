@@ -30,11 +30,31 @@ function tnCardFx(Q, cx, cy) {
   if (st.idx === undefined) st.idx = Q.shotIdx;
   if (Q.shotIdx !== st.idx) { st.idx = Q.shotIdx; st.card = game.t; const s = INK_SHOTS[Q.shotIdx]; rkGlow(Q.x, Q.y - 40, 40, 0.25, tnHex(s.color)); avStars(Q.x, Q.y - 40, 4, 120); }
   const dt = game.t - (st.card || -9); if (dt > 1) return;
-  const g = ctx, s = INK_SHOTS[Q.shotIdx], x = Q.x - cx, y = Q.y - cy - 52 - rkOut(Math.min(1, dt / 0.2)) * 10, flip = Math.cos(Math.min(1, dt / 0.3) * Math.PI * 2), al = Math.min(1, (1 - dt) / 0.25);
-  g.save(); g.translate(x, y); g.scale((Math.abs(flip) * 0.9 + 0.1) * 1.5, 1.5); g.globalAlpha = al;
-  g.fillStyle = flip > 0 ? '#fef3c7' : '#7f1d1d'; g.strokeStyle = '#0a0a0a'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(-12, -16, 24, 32, 4); else g.rect(-12, -16, 24, 32); g.fill(); g.stroke();
-  if (flip > 0) { g.fillStyle = s.color; g.strokeStyle = '#0a0a0a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(8, 0); g.quadraticCurveTo(0, -7, -8, 0); g.quadraticCurveTo(0, 7, 8, 0); g.fill(); g.stroke(); }
-  g.restore(); g.globalAlpha = 1;
+  const g = ctx, n = INK_SHOTS.length, x = Q.x - cx, y = Q.y - cy - 8, ab = 1 - (1 - Math.min(1, dt / 0.24)) ** 3, al = Math.min(1, (1 - dt) / 0.22), flip = Math.cos(Math.min(1, Math.max(0, dt - 0.08) / 0.34) * Math.PI * 2);
+  const pon = (k, e) => {   // la mano entera se abre en abanico y la elegida sube, crece y da una vuelta
+    const a = (k - (n - 1) / 2) * 0.36 * ab, d = 62 + (e ? 16 * ab : 0), w = e ? 34 : 24, h = w * 1.4, px = x + Math.sin(a) * d, py = y - Math.cos(a) * d, im = tnCarta(e && flip < 0 ? -1 : k);
+    g.save(); g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), px - w * 0.75 + 5, py - h * 0.62 + 9, w * 1.5, h * 1.25); g.translate(px, py); g.rotate(a); if (e) g.scale(Math.max(0.08, Math.abs(flip)), 1); g.globalAlpha = al * (e ? 1 : 0.82); g.drawImage(im, -w / 2, -h / 2, w, h);
+    if (e) { const q = clamp((dt - 0.4) / 0.35, 0, 1); if (q > 0 && q < 1) { g.beginPath(); g.rect(-w / 2, -h / 2, w, h); g.clip(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * al; g.rotate(0.5); g.drawImage(cdSoft('255,255,255'), -w * 1.5 + q * w * 3 - 7, -h, 14, h * 2); } }   // brillo que cruza el barniz
+    g.restore();
+  };
+  for (let k = 0; k < n; k++) if (k !== Q.shotIdx) pon(k, false); pon(Q.shotIdx, true); g.globalAlpha = 1;
+}
+const tnCartas = new Map();
+function tnCarta(k) {   // naipe de tinta de cada disparo (k -1: el dorso): papel envejecido, doble filete y el dibujo de lo que hace
+  let c = tnCartas.get(k); if (c) return c; const W = 100, H = 140, s = INK_SHOTS[k]; c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); tnCartas.set(k, c);
+  const caja = (m, r) => { g.beginPath(); if (g.roundRect) g.roundRect(m, m, W - m * 2, H - m * 2, r); else g.rect(m, m, W - m * 2, H - m * 2); };
+  caja(2, 13); const f = g.createLinearGradient(0, 0, W, H); if (s) { f.addColorStop(0, '#fff8e2'); f.addColorStop(0.6, '#f4e2b8'); f.addColorStop(1, '#d9bd86'); } else { f.addColorStop(0, '#a3242c'); f.addColorStop(1, '#4c0c14'); } g.fillStyle = f; g.fill(); g.strokeStyle = '#1b120c'; g.lineWidth = 4; g.stroke();
+  caja(10, 8); g.lineWidth = 2; g.strokeStyle = s ? s.color : '#e9c878'; g.stroke(); caja(14, 6); g.lineWidth = 1; g.strokeStyle = s ? 'rgba(60,36,16,.55)' : 'rgba(233,200,120,.6)'; g.stroke();
+  g.translate(W / 2, H / 2); g.lineJoin = g.lineCap = 'round'; g.lineWidth = 3.5; g.strokeStyle = '#1b120c';
+  if (!s) { g.strokeStyle = '#e9c878'; g.lineWidth = 2; for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * TAU / 8); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(13, -20, 0, -36); g.quadraticCurveTo(-13, -20, 0, 0); g.stroke(); g.restore(); } return c; }
+  const R = g.createRadialGradient(-9, -12, 2, 0, 0, 34); R.addColorStop(0, '#ffffff'); R.addColorStop(0.3, shade(s.color, 0.25)); R.addColorStop(1, shade(s.color, -0.35)); g.fillStyle = R;
+  const gota = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r * 1.7); g.bezierCurveTo(x + r * 0.5, y - r * 0.8, x + r, y - r * 0.4, x + r, y + r * 0.15); g.arc(x, y + r * 0.15, r, 0, Math.PI); g.bezierCurveTo(x - r, y - r * 0.4, x - r * 0.5, y - r * 0.8, x, y - r * 1.7); g.fill(); g.stroke(); };
+  if (k === 0) gota(0, 6, 20);
+  else if (k === 1) for (const [x, y, r] of [[0, 22, 11], [-20, 4, 8], [20, 4, 8], [-9, -16, 7], [11, -18, 7]]) gota(x, y, r);
+  else if (k === 2) { g.beginPath(); g.arc(0, 0, 25, 0, TAU); g.stroke(); for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * TAU / 4); g.beginPath(); g.moveTo(0, -31); g.lineTo(0, -18); g.stroke(); g.restore(); } gota(0, 4, 10); }
+  else if (k === 3) { g.beginPath(); g.moveTo(-30, 22); g.quadraticCurveTo(-26, -28, 26, -28); g.quadraticCurveTo(32, -20, 24, -15); g.quadraticCurveTo(-10, -12, -16, 24); g.quadraticCurveTo(-24, 32, -30, 22); g.fill(); g.stroke(); }
+  else { g.beginPath(); g.moveTo(0, -42); g.lineTo(13, -12); g.lineTo(5, -14); g.lineTo(5, 38); g.lineTo(-5, 38); g.lineTo(-5, -14); g.lineTo(-13, -12); g.closePath(); g.fill(); g.stroke(); }
+  return c;
 }
 
 // ---------------------------------------------------------------- 3) PARRY (rosa)
