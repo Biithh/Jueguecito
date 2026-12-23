@@ -283,7 +283,7 @@ function cdAir(cx, cy) {
   }
   if (!low) cdNoche(g, t); cdOnda(g, t, cdTema()[0]); cdFiesta(g, t, low);
   g.restore(); g.globalAlpha = 1;
-  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
+  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) { if (tuto && L[1] > -10 && L[1] < 106 && Math.abs(L[0] - VW / 2) < 420) L[1] = 106; stationLabel(...L); } CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
 }
 const CD_LABELS = [], CD_PALOMAS = [[640, 862], [1430, 905], [1040, 1390], [1806, 980], [300, 1240]], CD_PAL = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse

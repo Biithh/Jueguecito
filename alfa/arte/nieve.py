@@ -11,7 +11,7 @@ mundo(3200, hf); M.sol = dict(sun=2.7, elev=38, az=-128, warm=(1, .86, .72), sky
 PI = ['#8b93a0', '#7a8290', '#9da5b2', '#6d7583']; HI = ['#a9d4f2', '#8fc2ea', '#c4e4f8', '#79b2e2']; TAB = ('#7d5a3c', '#6d4d32', '#8c6848', '#5f432b')
 def corteza(): return mat('corteza', .9, noise=.32, nscale=5, bump=.7, bscale=36, ao=.75)
 NV = lambda: mat('nieve', .62, noise=.05, nscale=5, bump=.16, bscale=40, ao=.3)
-CAL = {k: suave(LineString(v)) for k, v in dict(n=[(1600, -40), (1590, 150), (1600, 330), (1600, 530), (1600, 640)], s=[(1600, 1290), (1640, 1500), (1580, 1720), (1600, 1930)], e=[(1960, 1040), (2140, 1150), (2300, 1320), (2420, 1420)], w=[(1240, 1040), (1080, 1140), (960, 1280), (880, 1360)], sw=[(1590, 1780), (1380, 1900), (1140, 2140), (900, 2380), (760, 2500)], se=[(1610, 1760), (1850, 1880), (2120, 2060), (2360, 2300), (2520, 2500)]).items()}
+CAL = {k: suave(LineString(v)) for k, v in dict(n=[(1600, -40), (1590, 150), (1600, 330), (1600, 530), (1600, 640)], s=[(1600, 1290), (1640, 1500), (1580, 1720), (1600, 1930)], e=[(1960, 1040), (2140, 1150), (2300, 1320), (2420, 1420)], w=[(1240, 1040), (1080, 1140), (960, 1280), (880, 1360)], sw=[(1590, 1780), (1380, 1900), (1140, 2140), (900, 2380), (760, 2500)], se=[(1610, 1760), (1850, 1880), (2120, 2060), (2360, 2300), (2520, 2500), (2596, 2592)]).items()}
 def nieve_(P_, r, k=.55): B(NV(), True).add(tube(P_, r, 12, r*k), '#f2f7ff')
 def monton(x, y, r, z=None, s=.42, largo=1, rot=None):   # montón de nieve irregular, con lomas y borde que muere en el suelo
     z = gz(x, y) if z is None else z; R = random.Random(int(x*7+y*3)); f = [R.uniform(0, 6) for _ in range(3)]; n, m = 34, 12; V = []; rot = R.uniform(0, 3) if rot is None else rot
@@ -210,7 +210,7 @@ def menhires():   # corro de piedras antiguas con runas que aún brillan y un al
         grupo(pie, X, Y, z, a+math.pi); sol(X, Y, 25); luz(x+math.cos(a)*118, y+math.sin(a)*106, 46, '120,215,255', .14); monton(X+math.cos(a)*20, Y+math.sin(a)*20, 24, None, .4)
     z = gz(x, y); B(stone()).add(tr(prism(irreg(circle(0, 0, 34, 24), -5, 4, 9, 14), -4, 20, 4), x, y, z), '#7a8290'); B(stone()).add(tr(prism(irreg(circle(0, 0, 41, 24), -6, 4, 10, 16), 18, 28, 4), x, y, z), '#9da5b2'); monton(x-9, y-8, 19, z+27, .24); [slab(LineString([(x+math.cos(a)*20, y+math.sin(a)*20), (x+math.cos(a)*31, y+math.sin(a)*31)]).buffer(1.3), z+27.4, z+29, '#8fe6ff', glow(2.4), .2) for a in np.linspace(0, TAU, 9)[:-1]]; sol(x, y, 40); luz(x, y, 150, '120,215,255', .16)
 def pinar():
-    pr = unary_union([Point(x, y).buffer(r*.98) for x, y, r in SITIOS]+[lago_.g.buffer(60), arroyo.g.buffer(56)]+[L.buffer(66) for L in CAL.values()]+[sbox(0, 0, 3200, 660)]); reg = sbox(46, 46, 3154, 3154).difference(pr)
+    pr = unary_union([Point(x, y).buffer(r*.98) for x, y, r in SITIOS]+[lago_.g.buffer(60), arroyo.g.buffer(56)]+[L.buffer(98) for L in CAL.values()]+[sbox(0, 0, 3200, 660)]); reg = sbox(46, 46, 3154, 3154).difference(pr)
     def hueco(x, y): return y > 640 and float(fnoise(np.array([x]), np.array([y]), .0024, 77, 2)[0]) < -.12   # claros: el bosque se agrupa en manchas y deja nieve limpia entre medias
     P0 = [p for p in dispersa(reg, 190, 88, 3, 60) if not hueco(*p)]; P0 += [q for i, (x, y) in enumerate(P0) if i % 3 == 0 for q in [(x+math.cos(i)*62, y+math.sin(i)*62)] if reg.contains(Point(q)) and all(math.hypot(q[0]-a, q[1]-b) > 54 for a, b in P0)]
     for i, (x, y) in enumerate(P0):
@@ -288,4 +288,7 @@ def copon(out):   # la copa encendida del árbol rojo, con algo de nieve posada
     seed(91); BL = [(0, -10, 130, 130), (-130, -40, 90, 104), (135, -50, 95, 104), (-60, -150, 90, 98), (80, -155, 86, 94), (-110, 100, 72, 92), (115, 92, 76, 94), (0, 145, 64, 86), (-190, 50, 56, 64), (196, 36, 56, 66)]
     bush(300, 300, 100, 0, cols=('#4f0d1a', '#8f1a28', '#c62d30', '#ee5a3c'), leafs=10, dens=.055, blobs=BL, flowers=(['#f4f8ff', '#dfe9f8'], .035)); [bush(300+a, 300+b, r_, z, cols=('#8f1a28', '#c62d30', '#ee5a3c', '#ff9a62'), leafs=9, dens=.06, flowers=(['#f4f8ff', '#dfe9f8', '#ffffff'], .16)) for a, b, z, r_ in ((-40, -56, 232, 54), (90, -90, 180, 46), (-130, -60, 170, 42), (54, 62, 196, 46), (-80, 80, 140, 40))]
     shoot(out, 0, 0, 600, 600, 1.3, 40, alpha=True)
-if __name__ == '__main__': correr('nieve', [vias, muro, castillo, lago_, aldea, rojo, termas, cueva, arroyo, lenadores, menhires, mas_alla, pinar, suelo_], {'piezas': piezas, 'copon': copon})
+def ascuas():   # las llamas vivas de la puerta y del castillo, a la escala de su brasero y sin pisar los tejados
+    for f in DATA['fuego']:
+        if f[2] in (19, 21) and 1500 < f[0] < 1700: f[1] += 12 if f[2] == 21 else 8; f[2] = round(f[2]*.68)
+if __name__ == '__main__': correr('nieve', [vias, muro, castillo, lago_, aldea, rojo, termas, cueva, arroyo, lenadores, menhires, mas_alla, pinar, suelo_, ascuas], {'piezas': piezas, 'copon': copon})

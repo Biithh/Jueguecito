@@ -204,7 +204,7 @@ const GUIDE = [['start', '⚔ Batalla'], ['chars', '👤 Personajes'], ['maps', 
 const EDGE_CH = []; let EDGE_T = -1;
 const LB_PLACAS = [];   // placas de estación pintadas en este fotograma: [x, y, ancho, alto]
 function edgeChip(wx, wy, label, col, big) {
-  const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 165 : 90; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
+  const x = wx - cam.x, y = wy - cam.y, m = 70, top = tuto ? 105 : 76; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
   const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 100) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20, h = big ? 30 : 24; ctx.textAlign = 'center';
   if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; }   // si dos señales caen en el mismo sitio, se ponen en fila
@@ -243,12 +243,12 @@ function drawLobbyGuide() {
   guiaA += ((tuto ? 1 : stationNear(me, 210) ? 0 : 0.92) - guiaA) * 0.1;   // junto a una estación las señales se apagan: se montaban sobre su placa
   ctx.save(); ctx.globalAlpha = guiaA; if (guiaA > 0.03) for (const [k, label] of guia) edgeChip(LOBBY[k].x, LOBBY[k].y, label, LOBBY[k].col, false); ctx.restore();
   if (tuto) {
-    const C = TUTO[tuto.i], tx = MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t; ctx.font = 'bold 17px Segoe UI, sans-serif'; const wt = ctx.measureText(tx).width, w = Math.min(VW - 40, Math.max(620, wt + 48)), x = VW / 2 - w / 2, y = 78; tuto.flash = Math.max(0, tuto.flash - 0.02);
+    const C = TUTO[tuto.i], tx = MOBILE ? C.t.replace('pulsa E', 'toca Usar') : C.t; ctx.font = 'bold 17px Segoe UI, sans-serif'; const wt = ctx.measureText(tx).width, w = Math.min(VW - 40, Math.max(620, wt + 48)), x = VW / 2 - w / 2, y = 18; tuto.flash = Math.max(0, tuto.flash - 0.02);
     ctx.fillStyle = 'rgba(8,12,18,.92)'; rrect(x, y, w, 62, 14); ctx.fill(); ctx.strokeStyle = tuto.flash > 0 ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`TUTORIAL · paso ${tuto.i + 1} de ${TUTO.length}`, x + 16, y + 22);
     ctx.textAlign = 'right'; ctx.fillStyle = '#94a3b8'; ctx.fillText('T: saltar tutorial', x + w - 16, y + 22);
     ctx.textAlign = 'center'; ctx.font = `bold ${Math.min(17, 17 * (w - 28) / wt).toFixed(1)}px Segoe UI, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText(tx, VW / 2, y + 47);
-    if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, '➤ AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(185, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
+    if (C.st) { const L = LOBBY[C.st]; if (!edgeChip(L.x, L.y, '➤ AQUÍ', '#facc15', true)) { const sx = L.x - cam.x, sy = Math.max(125, L.y - cam.y - 150) + Math.sin(game.t * 6) * 8; ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx, sy + 22); ctx.lineTo(sx - 16, sy); ctx.lineTo(sx - 6, sy); ctx.lineTo(sx - 6, sy - 22); ctx.lineTo(sx + 6, sy - 22); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx + 16, sy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 2; ctx.stroke(); } }
   }
   ctx.textAlign = 'left';
 }
@@ -300,14 +300,16 @@ function drawInspectHud() {
   ctx.fillText(`Sin enemigos y a toda velocidad · Tab: siguiente mapa (Mayús+Tab: anterior) · Esc: volver a la base · (${Math.round(P.x)}, ${Math.round(P.y)})`, VW / 2, 60);
   ctx.textAlign = 'left';
 }
+const lobbyHud = { v: -9e9, t0: 0 };
 function drawLobbyHud() {
   if (cdCineOn()) return;   // mientras la luz va al portal, sin carteles
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
-  panel(VW / 2 - 210, 18, 420, 50);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(state === 'netguest' ? 'Base de tu amigo' : 'Tu base', VW / 2, 42);
-  ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8';
-  ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60);
+  const now = performance.now(); if (now - lobbyHud.v > 1500) lobbyHud.t0 = now; lobbyHud.v = now;   // al llegar se lee entero; a los pocos segundos se recoge en una píldora para no tapar la plaza. En el tutorial no sale: ese cartel ya dice qué hacer
+  if (!tuto) {
+    const k = 1 - clamp((now - lobbyHud.t0 - 7000) / 450, 0, 1), e = k * k * (3 - 2 * k), nom = state === 'netguest' ? 'Base de tu amigo' : 'Tu base'; ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; const w0 = ctx.measureText(nom).width + 36, w = w0 + (420 - w0) * e;
+    panel(VW / 2 - w / 2, 18, w, 28 + 22 * e); ctx.fillStyle = '#fff'; ctx.font = `bold ${15 + 5 * e}px Segoe UI, sans-serif`; ctx.fillText(nom, VW / 2, 37.5 + 4.5 * e);
+    if (e > 0.6) { ctx.save(); ctx.globalAlpha *= (e - 0.6) / 0.4; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60); ctx.restore(); }
+  }
   drawLobbyGuide();
   const best = parseFloat(store('asedio_mejor') || '0'), mon = `${getCoins()} monedas`; ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; { const w = Math.max(ctx.measureText(mon).width, best > 0 ? 142 : 0) + 28; panel(VW - w - 6, 18, w, best > 0 ? 50 : 34); }
   ctx.fillStyle = '#facc15'; ctx.fillText(mon, VW - 20, 40); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }
