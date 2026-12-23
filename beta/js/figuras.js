@@ -857,22 +857,28 @@ const Figuras=(()=>{
   });
   crystal(0,-1,1.13,0);star(0,-4,4,white);ln('M-2 7Q0 8 2 7','#2369a8',.8)
  }
- function gambler(o,t,r){
-  const skin=grad('#ffdea1','#b65d3e'),hair=enamel('#fffee1','#f5d992','#aa6838');
-  pair(()=>{
-   tr('M0 12L4 -17L16 -19L13 -10L18 7L10 15Z',night());
-   tr('M1 12L12 -7L17 1L12 3L15 4L5 14Z',grad('#92847d','#392632'));
-   fist(14,10,skin)
+ function gambler(o,t,r){   // abrigo oscuro con capucha de pelo, camiseta clara y la bola de pachinko en el puño
+  const M='#2c3247',S='#181b2b',Z='#59648a',P='#efb083',Ps='#b9704f',H='#f3dc96',Hs='#c08a48';
+  pair(s=>{
+   const pm=o.pl?Posturas.golpe(o.pl,'tahur',s):null;if(pm?.y>16)Posturas.brazo(pm,10,M,true);
+   const x=pm?pm.x:16.4,y=pm?pm.y-1:12+(s===o.swing?4*r:0);
+   ln(`M13.6 1L${x} ${y}`,ink,9.6);ln(`M13.6 1L${x} ${y}`,M,7.2);
+   tr('M5 8L6 -5L10.4 -10.6L16.4 -10.4L20.6 -5L20.4 2.4L15.6 8.6Z',M,ink,1.45);tr('M16.4 -10.4L20.6 -5L20.4 2.4L15.6 8.6L11 8.4L16.4 2L16.6 -5Z',S,null);
+   ln('M8.4 -3.6L11.4 -8L15 -8.4',Z,1.6);
+   at(x,y,pm?.k||1,0,()=>{tr('M-4.6 -4.6L4.6 -4.6L5 -.4L-5 -.4Z',S,ink,1.1);ln('M-4 -2.6H4','#9cf082',1.1);ctx.translate(0,2.4);Estilo.puno(P,5.2);
+    if(s<0){ball(0,5.6,4,enamel(white,'#b3c9df','#353a64'));ln('M-2.4 4.4Q-.8 2.6 1.6 3.2',white,1)}})
   });
-  at(-14,13-r*3,1,0,()=>{
-   ball(0,0,4.1,enamel(white,'#b3c9df','#353a64'));
-   ln('M-3 -1Q-1 -4 2 -2',white,.87);star(-2,-2,2.6,white)
-  });
-  tr('M-10 -5L-9 5L-4 10L2 12L9 6L10 -6Z',skin);
-  pair(()=>{el(10,2,1.8,3,skin);tr('M2 2L8 0L6 3H3Z',white,ink,.55);ball(4,2,1,ink,null);ln('M2 .5L7 -1',ink,1.2)});
-  tr('M-5 6Q0 8 7 4Q4 10 0 9Z',white,ink,.76);ln('M-1 3L-2 5H0','#874331',.7);
-  tr('M-10 2L-14 -7L-10 -6L-14 -14L-7 -12L-9 -17L-3 -15L1 -19L4 -15L12 -17L10 -12L15 -11L11 -5L10 2L7 -4L2 -3L-2 -5L-7 -4Z',hair);
-  pair(()=>{ln('M1 -5Q6 -8 6 -14M7 -5L11 -10','#99552e',.86);ln('M2 -7L3 -12M8 -8L9 -11',cream,1.1)})
+  tr('M-11.6 2L-10.4 13L-5.4 18.6H5.4L10.4 13L11.6 2Z',M,ink,1.45);tr('M-5 6L0 18.4L5 6Z','#e9ecf4',ink,1);tr('M10 4L10.4 13L5.4 18.6H1L5.6 9Z',S,null);ln('M-7.6 9L-3.4 16.6','#9cf082',1.2);
+  pair(()=>tr('M2 -10L6 -16.4L9 -13L13.4 -14.6L13.4 -9.6L17 -7L14 -2.6L15.6 2L10.6 5Z','#7d6b60',ink,1.2));   // pelo de la capucha
+  ctx.save();ctx.translate(0,-1.6);
+  pair(()=>el(11.4,2.4,2,3.2,P));
+  tr('M-11.4 -2L-11 4.6L-7.4 10.6L-3 13.4H3L7.4 10.6L11 4.6L11.4 -2L6 -9H-6Z',P,ink,1.4);tr('M11.4 -2L11 4.6L7.4 10.6L3 13.4H-.6L7 8L8.4 0Z',Ps,null);
+  pair(()=>{tr('M2 3.4L9.4 .4L8 4.6L3.6 5Z',white,ink,.8);ball(5.6,3,1.35,'#5a3a20',null);ln('M1.6 1.6L9.8 -1.8',ink,1.7)});
+  ln('M0 4L-1 6.4H.8',Ps,1);tr('M-5.4 7.6Q1 9.4 7 6Q4.4 11.6 -.4 11.2Q-3.6 10.8 -5.4 7.6Z',white,ink,1);ln('M-3.6 9.2Q1 10.6 5.4 8.4','#9aa0b4',.7);
+  tr('M-11.8 2L-14.6 -4L-11.8 -5L-14.4 -11L-9 -11.4L-8.6 -17L-3.6 -14.6L0 -19.4L4 -15L9.4 -17.4L9.6 -11.8L14.6 -10.6L12 -5L14.6 -3.4L11.8 2L9.6 -2.4L5 -4.6L0 -3.8L-5 -4.6L-9.6 -2.4Z',H,ink,1.45);
+  tr('M9.4 -17.4L9.6 -11.8L14.6 -10.6L12 -5L14.6 -3.4L11.8 2L9.6 -2.4L6 -4.4L8 -10L6.4 -15.8Z',Hs,null);
+  ln('M-9.4 -8L-6.6 -12.4M-4 -7L-2 -14M2.6 -7L4 -12.4',Hs,1.1);ln('M-7 -9L-4.8 -12.6M0 -9L1 -14','#fffbe4',1.3);
+  ctx.restore()
  }
  function stallion(o,t,r){
   const coat=enamel('#539aff','#1b50cb','#091954'),bay=enamel('#d58b54','#984629','#4f1d20');
