@@ -88,8 +88,9 @@ function drawMikuConcert(z, cx, cy) {
 }
 function drawMikuHolo(Q, cx, cy) {   // holograma alrededor de Miku durante el concierto
   const z = zones.find(q => q.o === Q && q.type === 'concert'); if (!z) return; const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, R = Q.r + 14;
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr(MU_T), x - R * 2, y - R * 2, R * 4, R * 4);
-  g.globalAlpha = 0.6; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 1; for (let j = -R; j < R; j += 4) { const yy = y + ((j + t * 40) % (R * 2)) - R, w = Math.sqrt(Math.max(0, R * R - (yy - y) ** 2)); g.beginPath(); g.moveTo(x - w, yy); g.lineTo(x + w, yy); g.stroke(); }
+  // ella es la de verdad: nada de rayas ni transparencia, solo el foco blanco que la sigue y dos aros de luz que suben
+  const b = 0.5 + 0.5 * Math.sin(t * Math.PI * 4); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + 0.12 * b; g.drawImage(cdSoft('255,244,214'), x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8);
+  for (let i = 0; i < 2; i++) { const f = (t * 0.7 + i / 2) % 1; g.globalAlpha = 0.8 * Math.sin(Math.PI * f); g.strokeStyle = `rgb(${i ? MU_P : MU_W})`; g.lineWidth = 2; efAlcance(g, x, y, R * (0.9 + 0.35 * f), 2 - i * 4); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 

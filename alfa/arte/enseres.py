@@ -588,7 +588,6 @@ def espectro(f):   # fantasma visto desde arriba, mirando a +x: cabezota redonda
     for s in (-1, 1): cinta((14, s*19), 24, lambda u: np.where(u > .72, 7.2*np.sqrt(np.clip(1-((u-.72)/.28)**2, 0, 1)), 5.8+1.4*u/.72)+.05, lambda u: 27-u*4, s, am=3, a0=s*(1.02+.16*math.sin(F)), k=5)
     for s in (-1, 1): E(24.5, s*9.2, 48, 8.4, 5.2, 7, '#0b0a10', gloss(), s*.1); E(27.6, s*9.2-1.8, 54.4, 2.3, 1.8, 1.2, '#ffffff', glow(2)); E(17, s*17.4, 43, 3.6, 3.4, 3, '#ffb3c4', cloth())
     T([(34.5, -4, 45.5), (36.4, 0, 44.4), (34.5, 4, 45.5)], 1.5, '#0b0a10', gloss())
-    B(laton(), True).add(tr(torus(12.5, 2.3, 48, 12), 3+math.sin(F), 0, 66+2*math.sin(F)), '#ffc83a')
 def gota_(f):   # disparo de tinta hacia +x, en blanco: cabeza gorda y lustrosa, cola que se retuerce y se rompe en gotas
     n, m = 60, 24; u = np.linspace(0, 1, 90); cx = 34-u*66; w = np.where(u < .3, 17*np.sqrt(np.clip(1-((.3-u)/.3)**2, 0, 1)), 17*(.5+.5*np.cos(np.clip((u-.3)/.7, 0, 1)*math.pi))**.8)+.9*u; cy = 5.5*np.sin(u*7.5-f*TAU)*u**1.3; w = w*(1+.09*np.sin(u*15-f*TAU))
     b = np.arange(n)*TAU/n; V = np.stack([np.repeat(cx, n), np.repeat(cy, n)+np.outer(w, np.cos(b)).ravel(), 14+np.outer(w*.8, np.sin(b)).ravel()], 1); i = np.arange(89*n).reshape(89, n); j = np.roll(i, -1, 1); B(mat('tintav', .09, noise=.02, nscale=3, coat=1, ao=.5), True).add((V, np.stack([i, i+n, j+n, j], -1).reshape(-1, 4)), '#b8b8b8')
