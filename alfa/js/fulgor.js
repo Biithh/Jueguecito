@@ -403,13 +403,14 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(events.length>=36)events.splice(max(0,events.findIndex(e=>e.s===3)),1);
    events.push({q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
  }
+ const MOJA={tinta:'#28408f',mancha:'#17131f'};   // quien pega con líquido no saca chispas: salpica
  function hit(q,e,d,crit){
    if(!enabled()||!q?.c||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
    sync();
    if(last.get(e)>game.t)return;
    last.set(e,game.t+(few?.16:.085));
    if(impacts.length>=(few?18:48))impacts.shift();
-   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,life:crit?.43:.31})
+   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,mo:MOJA[q.c.id],life:crit||MOJA[q.c.id]?.43:.31})
  }
  function begin(){
    quota=0;light=0;sync();
@@ -1453,6 +1454,11 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      if(f>=1||f<0){impacts.splice(i,1);continue}
      const [c,h]=e.p,o=(1-f)**1.35,r=e.r;
      at(e.x-cx,e.y-cy,e.a);
+     if(e.mo&&efHoja('fx-mancha',e.mo,384,384)){
+       const g0=1-(1-Math.min(1,f*3.2))**3,s=e.x+e.t*50;ctx.globalCompositeOperation='source-over';efSalpicon(ctx,r*.16,0,r*(.26+.44*g0)*(e.crit?1.2:1),e.mo,Math.min(1,(1-f)*2.2),s);
+       for(let j=0;j<(few?3:6);j++){const w=(frac(seed(j+Math.floor(s)))-.5)*2.6,d=r*(.5+1.5*g0*(.6+.4*frac(seed(j+7))));ctx.save();ctx.translate(cos(w)*d,sin(w)*d);ctx.rotate(w-PI*.5);ctx.globalAlpha=Math.min(1,(1-f)*2);efGoton(ctx,0,0,(2.6+2*frac(seed(j+3)))*(1-f*.5),e.mo);ctx.restore()}
+       ctx.restore();ctx.globalCompositeOperation='lighter';continue
+     }
      if(efImpacto(ctx,0,0,0,e.crit?'#ffb32e':c,f,r*(e.crit?1.75:1.4),Math.floor(e.x*3+e.y+e.t*50),e.crit)){
        ctx.globalCompositeOperation='lighter';glow(0,0,r*1.5,c,.3*o);sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?9:4,Math.floor(e.x),1.5);ctx.restore();continue
      }
