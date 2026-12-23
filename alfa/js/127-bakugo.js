@@ -147,10 +147,8 @@ aiReg('bk', {
   air(o, f, x, y, g) {
     if (o.k === 'bkfire') {   // bola de fuego que se abre y se vuelve humo
       const t = o.t, px = x + o.vx * t * (1 - f * 0.6) * 0.35, py = y + o.vy * t * (1 - f * 0.6) * 0.35, s = o.s * (0.6 + f * 0.9);
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9;
-      g.drawImage(rkGlowSpr(f < 0.35 ? BK_Y : BK_O), px - s, py - s, s * 2, s * 2);
-      if (f < 0.3) { g.globalAlpha = 1 - f / 0.3; g.drawImage(rkGlowSpr(BK_W), px - s * 0.4, py - s * 0.4, s * 0.8, s * 0.8); }
-      g.restore();
+      if (o._sd === undefined) o._sd = Math.random() * 7;
+      if (!efFuego(g, px, py, s * 1.05, 0.06 + f * 0.8, o._sd)) { g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(BK_O), px - s, py - s, s * 2, s * 2); g.globalAlpha = 1; }
     } else if (o.k === 'bkap') {   // AP Shot: rayo concentrado con espiral
       const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), al = f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9, w = 1 - f * 0.6, L = Math.hypot(x1 - x, y1 - y), ux = (x1 - x) / (L || 1), uy = (y1 - y) / (L || 1), nx = -uy, ny = ux;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
@@ -167,16 +165,16 @@ aiReg('bk', {
       for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2, r0 = R * (0.15 + f * 0.5), r1 = R * (0.45 + f * 0.7); g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); }
       g.restore();
     } else if (o.k === 'bkmush') {   // hongo de humo y fuego del Howitzer Impact (determinista)
-      const R = o.R, al = f < 0.08 ? f / 0.08 : 1 - (f - 0.08) / 0.92, sp = rkOut(Math.min(1, f * 1.6));
-      g.save(); g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al * 0.7; g.drawImage(rkGlowSpr(BK_O), x - R * sp, y - R * sp, R * 2 * sp, R * 2 * sp);
-      for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + (i % 2) * 0.2, d = R * 0.65 * sp * (0.7 + 0.3 * Math.sin(i * 2.3)), s = R * 0.22 * (1 - f * 0.4); g.globalAlpha = al * 0.85; g.drawImage(rkGlowSpr(i % 3 ? BK_O : BK_Y), x + Math.cos(a) * d - s, y + Math.sin(a) * d - s, s * 2, s * 2); }
-      if (f < 0.25) { g.globalAlpha = 1 - f / 0.25; g.drawImage(rkGlowSpr(BK_W), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); }
+      const R = o.R, sp = rkOut(Math.min(1, f * 1.8)), low = OPT.fx === 'bajo'; g.save();
+      const c = Math.min(1, f / 0.05) * Math.max(0, 1 - f * 1.5); g.globalAlpha = 0.8 * c; g.drawImage(rkCuerpo('238,88,12'), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
+      for (let i = 0; i < (low ? 6 : 13); i++) { const a = i * 2.39996 + 0.4, d = R * (0.2 + 0.62 * srnd(i, 4101)) * (0.45 + 0.55 * sp), v = f * 1.35 - 0.3 * srnd(i, 4102); if (v > 0) { if (v > 0.45) efBocanada(g, x + Math.cos(a) * d * 1.12, y + Math.sin(a) * d * 1.12 - 14 * v, R * (0.2 + 0.2 * v), v, i % 2 ? '#4b3a34' : '#6b5147', 0.62 * (1 - v), i * 1.3); efFuego(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.34 + 0.2 * srnd(i, 4103)), v, i * 0.77); } }
+      efFuego(g, x, y, R * 0.8, f * 1.1, 3.3);
+      g.globalCompositeOperation = 'lighter'; if (f < 0.22) { const q = 1 - f / 0.22; g.globalAlpha = q * 0.9; g.drawImage(rkGlowSpr('255,206,96'), x - R * 0.5, y - R * 0.5, R, R); }
       g.restore();
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'bkscorch') { const s = o.s || 1; g.save(); g.globalAlpha = 0.6 * (1 - f * f); g.drawImage(rkGlowSpr('0,0,0'), x - 44 * s, y - 44 * s, 88 * s, 88 * s); g.strokeStyle = 'rgba(28,25,23,.7)'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3; g.beginPath(); g.moveTo(x + Math.cos(a) * 14 * s, y + Math.sin(a) * 14 * s); g.lineTo(x + Math.cos(a + 0.15) * 34 * s, y + Math.sin(a + 0.15) * 34 * s); g.stroke(); } g.restore(); }
+    if (o.k === 'bkscorch') { const s = o.s || 1; g.save(); g.globalAlpha = 0.6 * (1 - f * f); g.drawImage(rkGlowSpr('0,0,0'), x - 44 * s, y - 44 * s, 88 * s, 88 * s); g.globalAlpha = 1; efGrieta(g, x, y, 44 * s, Math.min(1, 2.2 * (1 - f)), (o.x * 7 + o.y) % 6, Math.min(1, f * 14)); g.restore(); }
   },
 });
 function bkAir(Q, cx, cy) {

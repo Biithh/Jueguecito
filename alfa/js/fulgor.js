@@ -317,8 +317,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      h.fillStyle=g;h.fillRect(0,0,96,96);
      if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(c,b)
    }
+   if(r>46&&a>.12&&ctx.globalCompositeOperation==='screen'){const H=hondo(c);if(H){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(a*.62);ctx.drawImage(rkCuerpo(H),x-r*.9,y-ry*.9,r*1.8,ry*1.8);ctx.globalCompositeOperation='lighter';a*=.75}}   // color debajo de la luz
    ctx.globalAlpha=sat(a);ctx.drawImage(b,x-r,y-ry,r*2,ry*2)
  }
+ const hondo=c=>valid(c)?rkHondo([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(',')):null;
  function at(x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a)}
  function fill(c,a){ctx.fillStyle=c;ctx.globalAlpha=sat(a);ctx.fill()}
  function pen(c,w,a){ctx.lineWidth=max(.2,w);ctx.strokeStyle=c;ctx.globalAlpha=sat(a);ctx.stroke()}

@@ -14,7 +14,7 @@ function kfxTick() {
   for (let i = KFX.length - 1; i >= 0; i--) { const o = KFX[i]; o.t += dt; if (o.t >= o.life) { KFX[i] = KFX[KFX.length - 1]; KFX.pop(); } }
 }
 function kjDustSpr() { return rkSpr('kjdust', 96, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(120,113,108,.8)'); gr.addColorStop(0.6, 'rgba(87,83,78,.35)'); gr.addColorStop(1, 'rgba(68,64,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
-function kjDust(x, y, r, life, vx, vy) { rfx({ k: 'kjdust', x, y, r, life, vx: vx || rand(-20, 20), vy: vy || rand(-20, 20), drag: 0.12 }); }
+function kjDust(x, y, r, life, vx, vy, col) { return rfx({ col, k: 'kjdust', x, y, r, life, vx: vx || rand(-20, 20), vy: vy || rand(-20, 20), drag: 0.12 }); }
 
 // ---------------------------------------------------------------- dibujo de lo que queda en el suelo y del hongo
 function drawKfx(cx, cy, layer) {
@@ -56,7 +56,7 @@ function drawNuke(o, cx, cy) {
   Fulgor.corona(o.x-cx,o.y-cy,50+210*rkOut(Math.min(1,o.t/1.6)),o.t,Math.min(1,o.t*6,Math.max(0,1.65-o.t)),o.blue);
   const g = ctx, x = o.x - cx, y = o.y - cy, t = o.t, f = t / o.life;
   g.globalCompositeOperation = 'lighter';
-  if (t < 0.35) { const p = t / 0.35, r = 50 + 130 * rkOut(p); g.globalAlpha = 1 - p; g.drawImage(rkGlowSpr('255,255,255'), x - r, y - r, r * 2, r * 2); }
+  if (t < 0.35) { const p = t / 0.35, r = 50 + 130 * rkOut(p); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, 1.5 * (1 - p)); g.drawImage(rkCuerpo(o.blue ? '30,96,235' : '244,96,12'), x - r * 1.35, y - r * 1.35, r * 2.7, r * 2.7); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - p); g.drawImage(rkGlowSpr(o.blue ? '120,200,255' : '255,196,70'), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); }
   const B = o.blue, fb = Math.max(0, 1 - t / 2.2);   // bola de fuego: blanca → naranja → roja oscura (en azul para Godzilla −1.0)
   if (fb > 0) { const r = 90 + 90 * rkOut(Math.min(1, t / 0.4)); g.globalAlpha = fb*(Fulgor.enabled()?.46:1); g.drawImage(rkGlowSpr(B ? (t < 0.5 ? '224,242,254' : '96,165,250') : t < 0.5 ? '255,220,140' : '255,110,40'), x - r, y - r, r * 2, r * 2); g.globalAlpha = fb * (Fulgor.enabled()?.42:.8); g.drawImage(rkGlowSpr(B ? '37,99,235' : '220,38,38'), x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8); }
   g.globalCompositeOperation = 'source-over';
@@ -165,9 +165,9 @@ function kjNukeStart(z) {
   kfx({ k: 'crater', x, y, r: 230, life: 6 });
   kfx({ k: 'nuke', x, y, life: 3.2 });
   kjCracks(x, y, 60, 300, 14, 4, '255,140,60');
-  rkRing(x, y, 40, big * 0.9, 0.9, 20, KJ_ICE, 12); rkRing(x, y, 30, big * 0.6, 1.1, 12, '255,120,60', 6);
+  rkRing(x, y, 40, big * 0.9, 0.9, 20, '255,176,84', 12); rkRing(x, y, 30, big * 0.6, 1.1, 12, '255,120,60', 6);
   const nd = OPT.fx === 'bajo' ? 16 : 30;
-  for (let i = 0; i < nd; i++) { const a = i / nd * TAU + rand(-0.1, 0.1), v = rand(380, 520); kjDust(x + Math.cos(a) * 60, y + Math.sin(a) * 60, rand(30, 46), rand(1.1, 1.6), Math.cos(a) * v, Math.sin(a) * v); }
+  for (let i = 0; i < nd; i++) { const a = i / nd * TAU + rand(-0.1, 0.1), v = rand(380, 520); kjDust(x + Math.cos(a) * 60, y + Math.sin(a) * 60, rand(30, 46), rand(1.1, 1.6), Math.cos(a) * v, Math.sin(a) * v, i % 3 ? '#8a5236' : '#5c4038'); }
   for (let i = 0; i < 22; i++) rkChunk(x, y, Math.random() * TAU, rand(200, 420), i % 3 ? '#44403c' : '#f97316');
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, L = rand(120, 220); rkBolt(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, rand(0.3, 0.5), KJ_ICE); }
   rkSparks(x, y, 26, 600, '255,220,140');
@@ -206,7 +206,7 @@ function drawKaijuGround(cx, cy) {
 }
 function drawKaijuAir(cx, cy) {
   const g = ctx;
-  for (const o of RFX) if (o.k === 'kjdust') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.1); efBocanada(g, o.x - cx, o.y - cy, r * 0.85, f, null, 0.72, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
+  for (const o of RFX) if (o.k === 'kjdust') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.1); efBocanada(g, o.x - cx, o.y - cy, r * 0.85, f, o.col || null, 0.72, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); }
   g.globalAlpha = 1;
   drawKfx(cx, cy, 1);
 }

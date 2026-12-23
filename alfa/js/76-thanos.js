@@ -31,7 +31,7 @@ function thStoneFx(k, m) {
 // ---------------------------------------------------------------- chasquido (ulti)
 function thSnapFx(n) {
   const x = P.x, y = P.y;
-  rkGlow(x, y, 300, 0.5, TH_GOLD); rkGlow(x, y, 120, 0.25, '255,255,255'); rkRing(x, y, 10, Math.max(VW, VH), 1.2, 12, TH_GOLD, 0); rkRing(x, y, 10, 400, 0.6, 4, '255,255,255', 0);
+  rkGlow(x, y, 230, 0.45, TH_GOLD); rkGlow(x, y, 330, 0.7, '124,58,237'); rkRing(x, y, 10, Math.max(VW, VH), 1.2, 12, TH_GOLD, 0);
   const order = ['poder', 'espacio', 'realidad', 'alma', 'tiempo', 'mente'];
   for (let i = 0; i < 6; i++) if (n > i) rkRing(x, y, 20 + i * 10, 260 + i * 40, 0.7 + i * 0.08, 3, thRgb(STONES[order[i]].col), 0);
   rfx({ k: 'thcorona', x, y, o: P, st: (P.stones || []).slice(), life: 2.2 });

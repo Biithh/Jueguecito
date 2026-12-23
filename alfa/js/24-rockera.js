@@ -39,6 +39,12 @@ function rkGlow(x, y, r, life, rgb) {   // los fogonazos grandes que nacen en el
   let n = 0; if (r > 60) for (const o of RFX) if (o.k === 'glow' && o.r > 60 && o.t < o.life * 0.6 && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 70) n++; return rfx({ k: 'glow', x, y, r, life, rgb, al: (r > 60 ? 0.85 / (1 + n * 0.8) : 1) * (r > 60 && rkPalido(rgb) ? 0.42 : 1) });
 }
 const rkHexM = new Map(), rkTono = c => { let h = rkHexM.get(c); if (!h) { h = c[0] === '#' ? c : '#' + c.split(',').slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(+v / 24) * 24)).toString(16).padStart(2, '0')).join(''); if (rkHexM.size > 300) rkHexM.clear(); h = efTono(h); rkHexM.set(c, h); } return h; };   // «r,g,b» → «#rrggbb», redondeado para compartir hojas teñidas
+const rkHD = new Map();
+function rkHondo(rgb) {   // el mismo tono, más saturado y algo más oscuro («r,g,b»); null si es casi blanco o gris
+  let h = rkHD.get(rgb); if (h !== undefined) return h; const v = String(rgb).split(',').slice(0, 3).map(Number), M = Math.max(...v), m = Math.min(...v), s = M ? (M - m) / M : 0;
+  if (s < 0.16 || M < 60) h = null; else { const s2 = Math.min(1, s * 1.5 + 0.2), M2 = M * 0.88; h = v.map(q => Math.round(M2 * (1 - s2 * (M - q) / (M - m)))).join(','); } rkHD.set(rgb, h); return h;
+}
+function rkCuerpo(rgb) { return rkSpr('gc' + rgb, 128, (g, S) => { const c = S / 2, q = g.createRadialGradient(c, c, 0, c, c, c); for (const [f, a] of [[0, 0.8], [0.25, 0.86], [0.45, 0.62], [0.68, 0.26], [0.86, 0.07], [1, 0]]) q.addColorStop(f, `rgba(${rgb},${a})`); g.fillStyle = q; g.fillRect(0, 0, S, S); }); }
 const rkPalido = rgb => Math.min(...String(rgb).split(',').slice(0, 3).map(Number)) > 195;   // casi blanco: en grande y sumando luz quema la imagen
 const rkRing = (x, y, r0, r1, life, w, rgb, wav) => { let n = 0; if (r1 > 70) for (const o of RFX) if (o.k === 'ring' && o.r1 > 70 && o.t < o.life * 0.5 && Math.abs(o.x - x) < 40 && Math.abs(o.y - y) < 40) n++; return rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU, al: (r1 > 70 && rkPalido(rgb) ? 0.5 : 1) / (1 + n * 0.45) }); };
 function rkSparks(x, y, n, sp, rgb, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = sp * rand(0.5, 1.2); rfx({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.25, 0.5), rgb, len: rand(6, 12) }); } }
@@ -104,7 +110,9 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.globalCompositeOperation = 'source-over'; continue;
     }
     if (o.k === 'glow') {
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.pow(1 - f, 1.6) * (o.al || 1); const r = o.r * (0.6 + 0.4 * rkOut(f * 2));
+      const r = o.r * (0.6 + 0.4 * rkOut(f * 2)), H = o.r > 44 && rkHondo(o.rgb), ap = Math.pow(1 - f, 1.6) * (o.al || 1);
+      if (H) { g.globalAlpha = Math.min(1, Math.pow(1 - f, 1.2) * (o.al || 1) * 0.66); g.drawImage(rkCuerpo(H), x - r * 0.92, y - r * 0.92, r * 1.84, r * 1.84); }   // cuerpo de color por debajo: solo con luz, sobre arena clara se iba a crema
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = ap * (H ? 0.72 : 1);
       g.drawImage((o.r > 60 ? rkGlowBig : rkGlowSpr)(o.rgb), x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'spark') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.4 * (1 - f) + 0.6; g.lineCap = 'round';

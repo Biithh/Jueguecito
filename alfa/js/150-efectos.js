@@ -38,8 +38,13 @@ function efRings(g, cx, cy) {
     if (r.max < 420) { const s = r.r * 1.05; g.globalAlpha = f * f * 0.3; const q = efHoja('fx-halo', r.color, 64, 64); if (q) g.drawImage(q, r.x - cx - s, r.y - cy - s, s * 2, s * 2); }
   }
 }
+function efTerroso(c) { if (typeof c !== 'string' || c[0] !== '#' || c.length < 7) return false; const [r, v, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r < 185 && r >= v && v >= b && r - b > 8 && r - b < 90; }   // marrones y piedras: levantan tierra
 function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que su onda y se apagan en humo
   for (let i = efB.length - 1; i >= 0; i--) { const E = efB[i], cal = efCalido(E.col), L = (cal ? 0.78 : 0.56) + Math.min(0.3, E.R / 900), u = (game.t - E.t0) / L; if (u >= 1 || u < 0) { efB.splice(i, 1); continue; } const x = E.x - cx, y = E.y - cy, s = E.R * 1.28; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue;
+    if (!cal && efTerroso(E.col)) {   // reventón de tierra: polvo que se hincha hacia fuera y cascotes, no una bola de energía
+      const N = OPT.fx === 'bajo' ? 6 : 13; for (let k = 0; k < N; k++) { const a = k * 2.39996 + E.k * 6, q = 0.35 + 0.65 * srnd(k, 4111), v = clamp(u * 1.15 - 0.12 * (1 - q), 0, 1); if (v <= 0) continue; const d = E.R * (0.12 + 0.72 * q * (1 - Math.pow(1 - v, 3))); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d - 10 * v, E.R * (0.2 + 0.26 * v), v, k % 3 ? null : E.col, 0.6 * Math.min(1, v * 9) * (1 - v * v), k * 1.3 + E.k * 4); }
+      g.globalAlpha = 1; continue;
+    }
     const im = cal ? artGet('fx-fuego') : efHoja('fx-energia', efTono(E.col), 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
     const pon = (I, N, k, al, oy = 0) => { if (k > 15 || al <= 0) return; g.globalAlpha = al; g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); };
     pon(im, n, a, 1); pon(im, n, a + 1, m);   // funde un fotograma con el siguiente
@@ -82,6 +87,9 @@ const EF_TZ = 'fx-trozos', EF_PIEDRA = [[200, 320, 60], [270, 320, 50], [340, 32
 const efCrater = (g, x, y, k, rot) => efGrieta(g, x, y, k * 145, 1, rot) || efTrozo(g, 910, 130, 256, x, y, k, rot);   // cráter cuyo borde de losas queda a k × 106
 const efTrozo = (g, sx, sy, s, x, y, k, rot) => ftPiece(g, EF_TZ, sx, sy, s, s, x, y, k, rot);
 function efCuadro(g, im, n, k, x, y, s, rot = 0, esp = 1) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (esp < 0) g.scale(-1, 1); g.drawImage(im, (k % 4) * n, (k >> 2) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); }
+function efFuego(g, x, y, R, u, sd = 0, al = 1) {   // una explosión de fuego de la hoja en el instante u (0-1): nace blanca, se abre en llamas y acaba en humo; false si aún no está la hoja
+  const im = artGet('fx-fuego'); if (!im) return false; if (u < 0 || u >= 1) return true; const n = im.naturalWidth / 4, F = u * 16, a = Math.floor(F), m = F - a, s = R * 1.28; g.globalAlpha = al; efCuadro(g, im, n, a, x, y, s, sd * 2.4, sd % 2 < 1 ? 1 : -1); if (a < 15) { g.globalAlpha = al * m; efCuadro(g, im, n, a + 1, x, y, s, sd * 2.4, sd % 2 < 1 ? 1 : -1); } g.globalAlpha = 1; return true;
+}
 function efLlama(g, x, y, s, t, rot) {   // llamarada continua: dos fotogramas de la explosión que se relevan sin fin
   const im = artGet('fx-fuego'); if (!im) return; const n = im.naturalWidth / 4, al = g.globalAlpha; for (let q = 0; q < 2; q++) { const u = (t * 0.8 + q * 0.5) % 1, k = 2 + Math.floor(u * 8); g.globalAlpha = al * Math.sin(Math.PI * u); efCuadro(g, im, n, k, x, y, s * (0.7 + 0.5 * u), rot + q * 2 + Math.floor(t * 0.8 + q * 0.5) * 1.9); } g.globalAlpha = al;
 }
@@ -398,7 +406,7 @@ function efRayito(g, x0, y0, x1, y1, rgb, t) {   // tirón de energía entre dos
 }
 const efCq = new Map(); function efCirc(g, x, y, r) {   // aro de radio r con el trazo que esté puesto: si es de luz (lighter), en vez de una línea lisa es un frente de energía con flecos que gira despacio
   g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); const c = g.strokeStyle;
-  if (!(r > 17 && r < 1200) || g.globalCompositeOperation !== 'lighter' || typeof c !== 'string' || g.getLineDash().length) { g.stroke(); return; }
+  if (!(r > 17 && r < 1200) || !/screen|lighter/.test(g.globalCompositeOperation) || typeof c !== 'string' || g.getLineDash().length) { g.stroke(); return; }
   let q = efCq.get(c); if (!q) { const m = c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/[\d.]+/g).map(Number), z = m.slice(0, 3).map(v => Math.min(255, Math.round(v / 36) * 36)); q = [efTono('#' + z.map(v => v.toString(16).padStart(2, '0')).join('')), m[3] === undefined ? 1 : m[3]]; if (efCq.size > 400) efCq.clear(); efCq.set(c, q); }
   const lw = g.lineWidth, a0 = g.globalAlpha; g.save(); g.translate(x, y); g.rotate(game.t * 0.5 + r * 0.01);
   if (!efOnda(g, 0, 0, r, 0.12 + 0.62 * (1 - Math.min(1, lw / 6)), q[0], Math.min(1, a0 * q[1] * (0.55 + lw * 0.12)), true)) { g.restore(); g.stroke(); return; } g.restore(); g.beginPath(); g.arc(x, y, r, 0, TAU);
