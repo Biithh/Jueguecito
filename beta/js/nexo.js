@@ -155,7 +155,7 @@ window.nexo=(()=>{
      if(!net.role)option('Iniciar con '+CHARS[lastCharIdx].name,()=>{
        const prev=curMode,m=OPT.map;
        closePanel();curMode='normal';OPT.map=myth?'maravillas':'bosque';
-       try{newGame(lastCharIdx);game.ruta=true;banner('Expedición · 1/5',BIOMES[curBiome].name)}
+       try{newGame(lastCharIdx);Capsula.cae();game.ruta=true;banner('Expedición · 1/5',BIOMES[curBiome].name)}
        finally{curMode=prev;OPT.map=m}
      });
      option(net.role?'Desconecta el online para jugar · Volver':'Volver',()=>{})

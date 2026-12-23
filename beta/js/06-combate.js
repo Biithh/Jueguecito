@@ -371,6 +371,7 @@ function moveDir() {
   return { x: mx / l, y: my / l };
 }
 function useAbility() {
+  if (Capsula.dentro()) return;
   if(P?.flightBuzz)return;
   evoAbilityHook();
   if (P && P.c.id === 'mercenario' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }

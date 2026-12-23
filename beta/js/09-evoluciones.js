@@ -468,6 +468,7 @@ function pickSilkTool(i) {   // elegir herramienta (en local o mandándolo al an
   if (P) { P.toolSelI = i; addText(P.x, P.y - 44, 'Herramienta: ' + SILK_TOOLS[i].n, '#fecaca', 15, true, 0.9); sfx('reload'); }
 }
 function useSecond() {
+  if (Capsula.dentro()) return;
   if(state==='playing'&&P&&(P.flightBuzz||Escena.second()))return;
   if (state === 'playing' && P && P.fusKind) { fusionC(); return; }
   if (state === 'playing' && P && P.c.id === 'espina') { useSilkTool(P.toolSelI || 0); return; }

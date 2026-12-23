@@ -2,7 +2,7 @@
 // =============================================================== la base (lobby): zonas para elegir personaje, probarlo, elegir mapa, invitar y jugar
 const ARENA = { x: 1960, y: 560, w: 590, h: 590 }, AR_DX = ARENA.x - 990, AR_DY = ARENA.y - 290;   // zona de pruebas: a la derecha de la base, abierta por la izquierda (mira al centro)
 const LOBBY = {
-  start: { x: 1040, y: 232, name: '¡A la batalla!', col: '#f97316' },
+  start: { x: 1040, y: 232, name: '¡A la batalla!', col: '#f97316', e: 'subirte a la cápsula' },
   chars: { x: 240, y: 250, name: 'Personajes', col: '#facc15', e: 'cambiar de personaje' },
   train: { x: 2255, y: 830, name: 'Zona de pruebas', col: '#4ade80' },
   ult: { x: 2460, y: 1075, name: 'Pedestal', col: '#a855f7', e: 'cargar la ulti' },
@@ -25,7 +25,7 @@ function spawnDummies() {
   allies = allies.filter(a => !a.dummyAlly);
   for (const [x0, y0] of [[1230, 740], [1370, 740]]) { const x = x0 + AR_DX, y = y0 + AR_DY; allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null }); }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
@@ -118,10 +118,11 @@ function giveLobbyUlt(Q) {   // el pedestal de la arena llena la ulti
 }
 function lobbyInteract() {
   if(game.preview){giveLobbyUlt(me);return}
-  if (lobbyAnim) return;
+  if (lobbyAnim) { Capsula.salta(); return; }
   const st = stationNear(me);
   if (!st) return;
-  if (st === 'chars') openPanel('menu');
+  if (st === 'start') { if (state === 'netguest') addText(me.x, me.y - 40, 'La lanza el anfitrión: caerás con él', '#94a3b8', 14, true, 1.4); else if (net.role !== 'guest') lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; }
+  else if (st === 'chars') openPanel('menu');
   else if (st === 'maps') { if (state === 'netguest') addText(me.x, me.y - 40, 'El mapa lo elige el anfitrión', '#94a3b8', 14, true, 1); else openPanel('mapsPanel'); }
   else if (st === 'net') openPanel('netPanel');
   else if (st === 'opts') openOptions();
@@ -168,16 +169,10 @@ function lobbyUpdate(dt) {
       me.x = M.x; me.y = M.y; game.flash = Math.max(game.flash, A.t * 0.8);
       if (Math.random() < 0.8) particles.push({ x: M.x + rand(-30, 30), y: M.y + rand(-50, 50), vx: 0, vy: -rand(100, 300), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#e9d5ff' : '#c084fc', size: 5 });
       if (A.t > 0.7) { lobbyAnim = null; game.flash = 1; guestJoin(lastCharIdx); net.waitMsg = 'Entrando en la base de tu amigo…'; return; }
-    } else if (A.phase === 'war') {   // el remolino te traga: giras hacia el centro mientras encoges y todo se vuelve luz
-      const S = LOBBY.start, f = Math.min(1, A.t / 0.55), k = 1 - f * f, a = Math.atan2(A.sy - S.y, A.sx - S.x) - f * f * 5, d = Math.hypot(A.sx - S.x, A.sy - S.y) * k; me.x = S.x + Math.cos(a) * d; me.y = S.y + Math.sin(a) * d; me.angle = a - 1.8; me.vx = me.vy = 0; game.flash = Math.max(game.flash, Math.max(0, f - 0.45) * 1.5);
-      if (Math.random() < 0.9) { const q = Math.random() * TAU, R = 60 + Math.random() * 30; particles.push({ x: S.x + Math.cos(q) * R, y: S.y + Math.sin(q) * R, vx: -Math.cos(q) * 170 - Math.sin(q) * 110, vy: -Math.sin(q) * 170 + Math.cos(q) * 110, t: 0, life: 0.38, color: Math.random() < 0.5 ? '#ffd27a' : '#ff8a35', size: 4 }); }
-      if (f >= 1) { lobbyAnim = null; newGame(lastCharIdx); game.flash = 1; return; }
+    } else if (A.phase === 'war') { if (Capsula.lanza(A, dt)) return;   // te subes, se cierra, despega y se cambia de mapa (capsula.js)
     } else if (A.phase === 'fail') { if (A.t > 0.6) { me.y = M.y + 74; lobbyAnim = null; } }
     else if (A.phase === 'arrive') { if (A.t > 0.6) lobbyAnim = null; }
   }
-  // portal de batalla: el anfitrión (o tú jugando solo) entra y empieza la partida en el mapa elegido
-  const S = LOBBY.start;
-  if (!lobbyAnim && net.role !== 'guest' && me && !me.dead && d2(me.x, me.y, S.x, S.y) < 55 * 55) { lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; sfx('ult'); sfx('magic'); }
 }
 function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   const A = lobbyAnim; if (!A) return 0;
@@ -228,7 +223,7 @@ const TUTO = [
   { t: 'Ve a la ZONA DE PRUEBAS y ataca a los muñecos con el clic izquierdo', st: 'train', ok: T => stats.shots > T.shots0 },
   { t: 'Usa tu habilidad con ESPACIO o clic derecho', st: 'train', ok: T => stats.abilities > T.ab0 },
   { t: 'Acércate al PEDESTAL morado, para cargar la ulti y úsala con Q', st: 'ult', ok: T => stats.ults > T.ult0 },
-  { t: 'Elige mapa en la MESA DE MAPAS si quieres… ¡y entra en el portal A LA BATALLA!', st: 'start', ok: () => false },
+  { t: 'Elige mapa en la MESA DE MAPAS si quieres… ¡y súbete a la CÁPSULA con la E!', st: 'start', ok: () => false },
 ];
 let tuto = null;
 function tutoStart() { store('asedio_tuto', ''); tuto = { i: 0, x0: me ? me.x : 0, y0: me ? me.y : 0, shots0: stats ? stats.shots : 0, ab0: stats ? stats.abilities : 0, ult0: stats ? stats.ults : 0, flash: 0 }; }
@@ -267,7 +262,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (ciudadela.js) y su 
   cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y);
   cdGacha(L.gacha.x, L.gacha.y, lbNear('gacha')); cdTele(A && (A.phase === 'wait' || A.phase === 'tp'), doorFrac()); cdPedestal(L.ult.x, L.ult.y, full); cdBanco(L.perks.x, L.perks.y);
   ctx.restore(); ctx.globalAlpha = 1;
-  lab('start', me && L.start.y - 112 - cy < 112 && L.start.y + 170 - cy < VH - 150 ? 158 : -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
+  lab('start', me && L.start.y - 112 - cy < 112 && L.start.y + 170 - cy < VH - 150 ? 158 : -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · súbete para empezar') : '');
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
   lab('ult', -64, full ? 'Ya la tienes: pulsa Q' : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
@@ -578,7 +573,7 @@ $('fileImport').addEventListener('change', ev => {
 $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') closePanel(); else { state = 'paused'; showOverlay('pause'); } });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnQuit').addEventListener('click', () => { if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
-$('btnAgain').addEventListener('click', () => game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():newGame(lastCharIdx));
+$('btnAgain').addEventListener('click', () => game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():(newGame(lastCharIdx),Capsula.cae()));
 $('btnMenu').addEventListener('click', goMenu);
 
 // =============================================================== controles
@@ -622,7 +617,7 @@ window.addEventListener('keydown', e => {
     if (num !== undefined && !e.repeat && num < CHARS.length) { showDetail(num); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   } else if (state === 'gameover') {
-    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():newGame(lastCharIdx);
+    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():(newGame(lastCharIdx),Capsula.cae());
     if (e.code === 'Escape' && !e.repeat) goMenu();
   }
 });

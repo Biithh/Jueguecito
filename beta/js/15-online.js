@@ -287,6 +287,7 @@ function spawnGuest(g) {
   G.hurtCd = 2;
   players = players.concat([G]).sort((x, y) => x.idx - y.idx);
   g.last = {}; g.sent = {}; g.first = {}; g.ch = {}; g.snapN = 0;
+  if (!game.lobby && game.t > 1) Capsula.cae(G);   // quien llega a mitad de partida cae en su cápsula
   netSendTo(g, propsMsg(false));
   sendPlayerList();
   addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
@@ -585,7 +586,7 @@ function netApply(sn) {
 // ---------- predicción: tu personaje se mueve en tu pantalla al instante; el anfitrión manda dónde está de verdad
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
-  return !me.dead && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
+  return !me.dead && !(me.cae > 0) && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
     && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
@@ -626,7 +627,7 @@ function guestPredict(dt) {
 // el invitado mueve las cosas entre un paquete y el siguiente para que todo se vea suave
 function guestUpdate(dt) {
   if (game.waiting) { updateCam(dt); return; }
-  game.t += dt;
+  game.t += dt; Capsula.red(dt); Capsula.tick();
   // hora del anfitrión ahora mismo (como mucho 0,1 s después de la última foto) y hora a la que se dibuja a los demás
   const hostNow = nowS() + (net.clk || 0), T = hostNow - INTERP;
   guestPredict(dt);

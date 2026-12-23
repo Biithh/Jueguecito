@@ -24,6 +24,7 @@ function cdSolids() {   // [x, y, radio]
   for (const [x, y] of CD_LAMPS) S.push([x, y, 6]); for (const [x, y] of CD_FIRES) S.push([x, y, 11]);
   for (const [x, y] of CD_FUENTES) S.push([x, y, 62]); S.push([1575, 540, 55], [505, 1180, 55]);
   for (const H of CD_HEDGES) for (let i = 1; i < H.length; i++) { const [ax, ay] = H[i - 1], [bx, by] = H[i]; if (ax === bx || ay === by) continue; const L = Math.hypot(bx - ax, by - ay), n = Math.ceil(L / 14); for (let k = 0; k <= n; k++) S.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n, 10]); }   // tramos en diagonal
+  S.push([1040, 232, 50]);   // la cápsula
   S.push([240, 250, 46]); ring(240, 250, 97, 6, 18, 0.52, 0.52 + TAU); ring(240, 250, 158, 26, 15, Math.PI * 0.775, Math.PI * 1.725);   // rotonda
   S.push([228, 860, 62], [328, 760, 20]);                                                                                          // mesa del mundo y globo
   S.push([202, 1408, 11], [302, 1406, 11], [366, 1480, 11]);                                                                       // taburetes
@@ -185,7 +186,7 @@ function cdGround() {
   cdVentanas(g, noc); if (CD.q < 2) { cdVecinos(g, t, low); cdVisitas(g, t); }
   { const n = lbNear('start');   // la alfombra guía hacia el portal: los rombos se encienden uno tras otro
     if (cdSee(1040, 500, 140)) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const f = Math.max(0, Math.sin(t * 2.6 + i * 0.75)); g.globalAlpha = 0.8 * f * f; g.drawImage(cdSoft('255,214,110'), 1040 - 30, 440 + i * 36 - 24, 60, 48); } g.restore(); }
-    cdPortal(1040, 232, n); }
+    Capsula.base(1040, 232, n); }
   if (cdSee(2170, 1430, 260)) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 + 0.1 * Math.sin(t * 1.4); g.drawImage(cdSoft('150,225,255'), 2030, 1290, 280, 280); for (let i = 0; i < (low ? 6 : 12); i++) { const f = (t * 0.5 + srnd(i, 61)) % 1, a = srnd(i, 62) * TAU, d = 30 + srnd(i, 63) * 140, s = Math.sin(Math.PI * f); g.globalAlpha = s; g.fillStyle = '#ffffff'; avStar(g, 2170 + Math.cos(a) * d, 1430 + Math.sin(a) * d * 0.93, 5.5 * s, 0.2); g.fill(); } g.restore(); }   // el hielo centellea
   g.globalAlpha = 1;
 }
@@ -315,7 +316,7 @@ function cdAir(cx, cy) {
   }
   cdNoche(g, t); cdOnda(g, t, cdTono(cdTema()[0])); cdFiesta(g, t, low);
   g.restore(); g.globalAlpha = 1;
-  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna
+  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn() && !Capsula.enBase()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna
 }
 const CD_LABELS = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
@@ -367,7 +368,8 @@ function cdVisitas(g, t) {
 }
 // ---------------------------------------------------------------- el portal toma el color del mapa elegido y suelta cosas suyas
 const CD_TEMAS = { bosque: ['110,225,110', 'hoja'], desierto: ['255,186,84', 'arena'], nieve: ['150,218,255', 'copo'], cementerio: ['255,130,40', 'brasa'], volcan: ['255,96,30', 'brasa'], ciudad: ['120,175,255', 'chispa'], pantano: ['160,220,90', 'burbuja'], cristal: ['200,130,255', 'cristal'], laberinto: ['245,220,110', 'chispa'], agencia: ['255,160,80', 'chispa'], nave: ['90,230,220', 'burbuja'],
-  reino: ['120,225,100', 'moneda'], estrella: ['130,175,255', 'estrella'], cubos: ['120,220,120', 'cubo'], tren: ['235,185,125', 'arena'], barco: ['95,165,240', 'burbuja'], hogwarts: ['255,205,110', 'estrella'], ooo: ['255,130,195', 'dulce'], sanctum: ['120,255,190', 'hoja'], claro: ['150,210,150', 'hoja'], camping: ['255,180,100', 'brasa'], jurasico: ['130,210,90', 'hoja'], coliseo: ['255,205,120', 'arena'], shibuya: ['255,90,195', 'chispa'], super: ['255,100,100', 'dulce'], namek: ['110,240,190', 'burbuja'] };
+  reino: ['120,225,100', 'moneda'], estrella: ['130,175,255', 'estrella'], cubos: ['120,220,120', 'cubo'], tren: ['235,185,125', 'arena'], barco: ['95,165,240', 'burbuja'], hogwarts: ['255,205,110', 'estrella'], ooo: ['255,130,195', 'dulce'], sanctum: ['120,255,190', 'hoja'], claro: ['150,210,150', 'hoja'], camping: ['255,180,100', 'brasa'], jurasico: ['130,210,90', 'hoja'], coliseo: ['255,205,120', 'arena'], shibuya: ['255,90,195', 'chispa'], super: ['255,100,100', 'dulce'], namek: ['110,240,190', 'burbuja'],
+  olimpo: ['130,205,255', 'estrella'], duat: ['255,196,96', 'arena'], maravillas: ['255,130,195', 'dulce'], atlantida: ['80,235,205', 'burbuja'], bifrost: ['160,190,255', 'estrella'], nautilus: ['100,220,235', 'burbuja'], oz: ['110,230,140', 'cristal'] };
 function cdTema() {
   const k = state === 'netguest' ? net.hostMap || 'aleatorio' : OPT.map; if (CD.mapa !== k) { if (CD.mapa !== undefined) CD.ondaP = true; CD.mapa = k; }
   if (k === 'aleatorio' || !k) { const h = game.t * 0.35, c = i => 150 + 105 * Math.sin(h + i * 2.1) | 0, q = v => v - v % 15; return [`${q(c(0))},${q(c(1))},${q(c(2))}`, 'estrella']; } return CD_TEMAS[k] || ['255,150,60', 'brasa'];
