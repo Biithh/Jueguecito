@@ -19,7 +19,7 @@ function bossPhaseTick(e, dt) {
 function drawBossPhaseFx(e, x, y) {   // escudo al cambiar de fase y aura roja en la fase final
   const t = game.t;
   if ((e.ph || 1) === 3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.12 * Math.sin(t * 9); ctx.fillStyle = '#ef4444'; ctx.beginPath(); for (let k = 0; k < 20; k++) { const a = k * TAU / 20, rr = e.r + (k % 2 ? 10 : 26 + Math.sin(t * 14 + k) * 6); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
-  if (e.inv > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, e.inv * 2); ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -t * 60; efCirc(ctx, x, y, e.r + 18); ctx.setLineDash([]); ctx.fillStyle = 'rgba(191,219,254,.15)'; circle(x, y, e.r + 18); ctx.fill(); ctx.restore(); }
+  if (e.inv > 0) efBurbuja(ctx, x, y, e.r * 1.38 + 16 + Math.sin(t * 6) * 1.5, '#8fd0ff', Math.min(1, e.inv * 2), t * 1.6);   // cúpula mientras cambia de fase
 }
 // ---------- jefes nuevos
 const NEW_BOSSES = [
