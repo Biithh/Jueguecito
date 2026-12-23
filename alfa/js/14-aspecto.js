@@ -2429,7 +2429,7 @@ function render() {
   drawDavidAir(cx, cy);   // Cibernético: fogonazos, casquillos, motas congeladas, hackeo
   drawGojoAir(cx, cy);   // Infinito: ondas de la barrera, escombros del azul, 無量空処
   drawJosukeAir(cx, cy);   // Josuke: golpes, diamantes, rocas, curas, textos
-  drawPresas(cx, cy); drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
+  drawPresas(cx, cy); drawGestos(cx, cy); drawVerityAir(cx, cy);   // Lord Sonrisa: lunares dorados, caritas que revientan, trozos, cortes
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
   drawNaipes(cx, cy, 1);

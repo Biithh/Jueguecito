@@ -504,6 +504,13 @@ function efCadena(g, x0, y0, x1, y1, w, t, tens = 1, al = 1) {   // cadena de es
 function efEspadin(g, x0, L, w, run) {   // espada de motosierra modelada, hacia +x desde x0: largo L y grueso w sin contar los dientes; `run` hace correr la cadena
   const im = artGet('fx-sierra'); if (!im) return false; const j = ((Math.floor(run / 4) % 4) + 4) % 4, k = L / 298, h = 64 * w / 30; g.drawImage(im, 0, j * 64, 320, 64, x0 - 8 * k, -h / 2, 320 * k, h); return true;
 }
+function drawGestos(cx, cy) {   // gesto al cambiar de arma: dos tajos cruzados, dos pistolas que giran y chisporrotean, o tres dardos que se abren en abanico
+  const g = ctx; for (const o of RFX) if (o.k === 'gesto' && !o.q.dead) { const Q = o.q, x = Q.x - cx, y = Q.y - cy, u = o.t / o.life, a = Q.angle || 0, al = Math.min(1, (1 - u) * 3);
+    if (o.g === 'katanas') for (const s of [1, -1]) { const v = clamp((u - (s < 0 ? 0.16 : 0)) / 0.8, 0, 1), k = 1 - (1 - Math.min(1, v * 2.2)) ** 3; if (v > 0 && v < 1) efTajo(g, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 74, a + s * (-1.25 + 2.5 * k), 2.3 * k + 0.2, s, v, '#ff5a4a', Math.min(1, (1 - v) * 2.4)); }
+    else if (o.g === 'pistolas') for (const s of [1, -1]) { const px = x + Math.cos(a) * 22 - Math.sin(a) * s * 13, py = y + Math.sin(a) * 22 + Math.cos(a) * s * 13; efTajo(g, px, py, 21, a + s * u * 13, 4.6, s, 0.1 + u * 0.8, '#d7dee9', al * 0.8); if (u > 0.55) efBoca(g, px + Math.cos(a) * 8, py + Math.sin(a) * 8, a + s * 0.12, '253,186,60', (u - 0.55) / 0.45, 46); }
+    else for (let i = -1; i < 2; i++) { const p = Math.min(1, u * 2.6), e = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2, b = a + i * 0.42 * e, d = 20 + 30 * e + (u > 0.72 ? (u - 0.72) * 260 : 0); efArma(g, 'dardo', x + Math.cos(b) * d, y + Math.sin(b) * d, 34, b); }
+    g.globalAlpha = 1; }
+}
 function drawPresas(cx, cy) {   // enemigo arponeado: la cadena lo trae a tirones y luego le queda enrollada mientras está aturdido
   const g = ctx; for (const o of RFX) if (o.k === 'presa') { const Q = o.q, e = o.e, u = Math.min(1, o.t / 0.26), v = 1 - (1 - u) ** 2, tx = o.x + (e.x - o.x) * v, ty = o.y + (e.y - o.y) * v; if (u < 1) efCadena(g, Q.x - cx, Q.y - cy, tx - cx, ty - cy, 9, game.t, 0.3 + 0.6 * u, 1);
     if (e.dead) continue; const x = e.x - cx, y = e.y - cy, r = e.r * 0.98, al = Math.min(1, (o.life - o.t) * 5) * Math.min(1, o.t * 9); for (const [a, h] of [[0.5, -0.32], [-0.42, 0.1], [0.36, 0.5]]) { const c = Math.cos(a), s = Math.sin(a), m = Math.sqrt(1 - h * h) * r; efCadena(g, x - c * m - s * h * r, y - s * m + c * h * r, x + c * m - s * h * r, y + s * m + c * h * r, 7, 0, 1, al); } }

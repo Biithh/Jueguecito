@@ -65,9 +65,10 @@ function ftNoria(g, x, y, k, rot, t, w) {   // rueda de molino modelada: 6 fotog
   if (OPT.fx !== 'bajo') { const s = Math.sign(w) || 1; for (let i = 0; i < 18; i++) { const u = (t * 1.3 + srnd(i, 1111)) % 1, b = 2 + srnd(i, 1113) * 4; g.globalAlpha = 0.8 * (1 - u) * Math.min(1, u * 6); g.drawImage(cdSoft('236,252,255'), (srnd(i, 1112) - 0.5) * 48 - b, s * (54 + u * 22) - Math.sin(Math.PI * u) * 9 - b, b * 2, b * 2); } }   // el agua que salta al entrar cada pala
   g.restore(); g.globalAlpha = 1;
 }
+let ftAirT = 0;
 function ftAir(cx, cy) {
-  const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome]; g.save(); g.translate(-cx, -cy);
-  for (let i = 0; i < D.copa.length; i++) { const T = D.copa[i], [x, y, r, k, s] = T; if (!cdSee(x, y, r + 30)) continue; const C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C) continue; const near = players.some(Q => !Q.dead && Q === me && d2(Q.x, Q.y, x, y) < (r * 0.95 + 8) ** 2), ocu = !near && enemies.some(e => !e.dead && d2(e.x, e.y, x, y) < (r * 0.85) ** 2), to = near ? 0.34 : ocu ? 0.55 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * 0.12; g.globalAlpha = T.al; const [sx, sy] = C[1](s); ftPiece(g, C[0], sx, sy, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.4, y + Math.cos(t * 0.7 + i) * 1.6, r / 100 * (1 + 0.01 * Math.sin(t * 1.1 + i))); }
+  const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome], paso = 1 - Math.exp(-clamp(t - (ftAirT || 0), 0, 0.2) * 17); ftAirT = t; g.save(); g.translate(-cx, -cy);   // las copas se abren en unas décimas en cuanto hay alguien debajo, y se cierran más despacio
+  for (let i = 0; i < D.copa.length; i++) { const T = D.copa[i], [x, y, r, k, s] = T; if (!cdSee(x, y, r + 30)) continue; const C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C) continue; const near = players.some(Q => !Q.dead && Q === me && d2(Q.x, Q.y, x, y) < (r * 0.95 + 8) ** 2), ocu = !near && enemies.some(e => !e.dead && d2(e.x, e.y, x, y) < (r * 0.92 + e.r * 0.4) ** 2), to = near || ocu ? 0.28 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * (to < T.al ? paso : paso * 0.35); g.globalAlpha = T.al; const [sx, sy] = C[1](s); ftPiece(g, C[0], sx, sy, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.4, y + Math.cos(t * 0.7 + i) * 1.6, r / 100 * (1 + 0.01 * Math.sin(t * 1.1 + i))); }
   g.globalAlpha = 1; if (F.air) F.air(g, t, low); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 // ---------------------------------------------------------------- ayudantes de ambiente
