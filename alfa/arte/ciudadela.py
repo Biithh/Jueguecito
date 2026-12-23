@@ -315,11 +315,27 @@ def bridge(xa, ya, xb, yb):   # puente curvo rojo
 def stonelamp(x, y): B(stone()).add(tr(lathe([(15, 0), (15, 7), (8, 10), (7, 30), (14, 34), (14, 38), (9, 40), (9, 52)], 6), x, y), '#a9a69c'); B(stone()).add(tr(lathe([(21, 52), (20, 55), (5, 66), (1, 72)], 6), x, y), '#bbb8ad'); lamp(x, y, 46, '#ffc46b', 5)
 def steps(region):
     slab(region, -8, -1, '#6a8a45', soil()) ; cobbles(region, 34, -3, 6, ['#b9b4a6', '#a9a396', '#c7c2b4'], gap=6, b=3)
+def huellas_nieve(x, y, lake, g):   # botas que entran desde las losas, patas de pingüino con la raya de la cola y los dos patines del trineo
+    P = []; R = random.Random(812); lib = g.buffer(-10).difference(lake.buffer(12)); shapely.prepare(lib)
+    for (x0, y0), a0, giro, n_, tipo in (((-300, -20), .1, .004, 12, 0), ((-250, 60), .35, -.05, 26, 0), ((-215, -40), 1.3, .035, 40, 1), ((190, 130), -.4, -.05, 34, 1), ((-60, -215), .3, .02, 46, 1), ((120, 185), 2.9, .012, 40, 1), ((-186, 100), 2.7, .02, 60, 2), ((90, -190), .55, .03, 24, 0), ((285, -30), 2.2, .04, 26, 1)):
+        px, py, a = x+x0, y+y0, a0
+        for i in range(n_):
+            a += giro+.05*math.sin(i*.4); q = (15, 8, 3)[tipo]; px += math.cos(a)*q; py += math.sin(a)*q; s = 1 if i % 2 else -1
+            for d in ([s*5.5] if tipo == 0 else [s*3.6] if tipo == 1 else [-9, 9]):
+                X_, Y_ = px-math.sin(a)*d, py+math.cos(a)*d
+                if not shapely.contains_xy(lib, X_, Y_): continue
+                if tipo == 0: P.append((X_, Y_, a, 6.6, 3.5))
+                elif tipo == 1: P += [(X_+math.cos(a+e)*2.4, Y_+math.sin(a+e)*2.4, a+e, 3.2, 1.05) for e in (-.55, 0, .55)]
+                else: P.append((X_, Y_, a, 3.4, 2))
+            if tipo == 1 and i % 7 < 3 and shapely.contains_xy(lib, px, py): P.append((px, py, a, 5, .9))
+    return P
 def snow(g, x, y):   # nieve con ventisqueros, lago helado y corona de cristales
-    g0 = g; g = unary_union([g]+[circle(1858+RNG.uniform(-34, 30), RNG.uniform(1200, 1630), RNG.uniform(16, 44), 24) for _ in range(20)]+[circle(RNG.uniform(1900, 2520), 1180, RNG.uniform(8, 20), 24) for _ in range(14)]).buffer(12).buffer(-12).intersection(sbox(0, 1158, W-52, H-52)); x0, y0, x1, y1 = g.bounds; n = 4; nx, ny = int((x1-x0)/n)+2, int((y1-y0)/n)+2; X, Y = np.meshgrid(x0+np.arange(nx)*n, y0+np.arange(ny)*n); lake = Polygon([(x+math.cos(t)*(108+9*math.sin(t*3)+5*math.sin(t*7)), y+math.sin(t)*(104+8*math.sin(t*4+1))) for t in np.linspace(0, TAU, 90, endpoint=False)])
-    dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(g.exterior, shapely.points(X, Y)); Z = (wob(X, Y, .016, 2)*5+wob(X, Y, .04, 5)*2+7)*np.clip(dl/40, 0, 1)*np.clip(de/40, .1, 1)+2-9*np.clip(1-de/9, 0, 1)**2+5*np.exp(-((dl-16)/9)**2); m = shapely.contains_xy(g, X, Y) & (dl > 0)
-    from scipy.ndimage import binary_dilation; ex = binary_dilation(m, np.ones((3, 3))) & ~shapely.contains_xy(g, X, Y); q_ = shapely.line_interpolate_point(g.exterior, shapely.line_locate_point(g.exterior, shapely.points(X[ex], Y[ex]))); X[ex] = shapely.get_x(q_); Y[ex] = shapely.get_y(q_); Z[ex] = -8; m |= ex; F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1) if m[j, i] and m[j, i+1] and m[j+1, i] and m[j+1, i+1]]
-    slab(g0.difference(lake), -14, -4, '#c9d8ea', soil()); B(mat('nieve', .7, noise=.05, ao=.3, bump=.25, bscale=40), True).add((np.c_[X.ravel(), Y.ravel(), Z.ravel()], F), '#b4c8e4')
+    g0 = g; g = unary_union([g]+[circle(1858+RNG.uniform(-34, 30), RNG.uniform(1200, 1630), RNG.uniform(16, 44), 24) for _ in range(20)]+[circle(RNG.uniform(1900, 2520), 1180, RNG.uniform(8, 20), 24) for _ in range(14)]).buffer(12).buffer(-12).intersection(sbox(0, 1158, W-52, H-52)); x0, y0, x1, y1 = g.bounds; n = 1.8; nx, ny = int((x1-x0)/n)+2, int((y1-y0)/n)+2; X, Y = np.meshgrid(x0+np.arange(nx)*n, y0+np.arange(ny)*n); lake = Polygon([(x+math.cos(t)*(108+9*math.sin(t*3)+5*math.sin(t*7)), y+math.sin(t)*(104+8*math.sin(t*4+1))) for t in np.linspace(0, TAU, 90, endpoint=False)])
+    dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(g.exterior, shapely.points(X, Y)); bd = np.clip(dl/40, 0, 1)*np.clip(de/40, .1, 1); u_, v_ = X*.9+Y*.43, -X*.43+Y*.9; rz = np.sin(v_*.21+5*fnoise(X, Y, .011, 3, 2))*np.clip(.55+1.4*fnoise(X, Y, .009, 12, 2), 0, 1)   # lomos que alarga el viento y ondas finas
+    PI = [(x_, y_, a_, w_, l_) for x_, y_, a_, w_, l_ in huellas_nieve(x, y, lake, g)]; KT = __import__('scipy.spatial').spatial.cKDTree(np.array([q[:2] for q in PI])); PA = np.array(PI); d_, j_ = KT.query(np.stack([X.ravel(), Y.ravel()], 1), distance_upper_bound=14); ok = np.isfinite(d_); q = PA[j_[ok]]; ax, ay = X.ravel()[ok]-q[:, 0], Y.ravel()[ok]-q[:, 1]; e_ = np.hypot((ax*np.cos(q[:, 2])+ay*np.sin(q[:, 2]))/q[:, 3], (-ax*np.sin(q[:, 2])+ay*np.cos(q[:, 2]))/q[:, 4]); pz = np.zeros(X.size); pz[ok] = np.clip(1.5-e_*1.1, 0, 1)-.35*np.exp(-((e_-1.7)/.35)**2); pz = pz.reshape(X.shape)
+    al = 8+15*fnoise(u_*.4, v_, .014, 9, 3); Z = (al+2.2*rz)*bd+2-9*np.clip(1-de/9, 0, 1)**2+5*np.exp(-((dl-16)/9)**2)-3*pz*np.clip(de/20, 0, 1); hondo = (np.clip((9-al)/14, 0, 1)*.4+np.clip(pz, 0, 1)*.5)[..., None]; CN = lin('#bccfe8')*(1-hondo)+lin('#7ea4d0')*hondo; m = shapely.contains_xy(g, X, Y) & (dl > 0)
+    from scipy.ndimage import binary_dilation; ex = binary_dilation(m, np.ones((3, 3))) & ~shapely.contains_xy(g, X, Y); q_ = shapely.line_interpolate_point(g.exterior, shapely.line_locate_point(g.exterior, shapely.points(X[ex], Y[ex]))); X[ex] = shapely.get_x(q_); Y[ex] = shapely.get_y(q_); Z[ex] = -8; m |= ex; jj, ii = np.nonzero(m[:-1, :-1] & m[:-1, 1:] & m[1:, :-1] & m[1:, 1:]); c0 = jj*nx+ii; F = np.stack([c0, c0+1, c0+nx+1, c0+nx], 1)
+    slab(g0.difference(lake), -14, -4, '#c9d8ea', soil()); B(mat('nieve', .7, noise=.05, ao=.3, bump=.25, bscale=40), True).add((np.c_[X.ravel(), Y.ravel(), Z.ravel()], F.ravel(), np.full(len(F), 4)), CN.reshape(-1, 3))
     # la nieve se deshilacha sobre las losas: calvas de contorno blando que se van perdiendo y copos sueltos
     seed(977); ra = []
     for p in (g.exterior.interpolate(d) for d in np.arange(0, g.exterior.length, 5)):

@@ -273,7 +273,7 @@ function useUlt() {
   } else if (id === 'demonio') {
     P.ultBuff = { id: 'hell', t: 8 }; P.heat = 0; P.overheat = false;
     zones.push({ type: 'rad', fire: true, x: P.x, y: P.y, r: 120, t: 0, life: 8, tick: 0, dps: 45 * P.wDmg, follow: true });
-    rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#60a5fa' });
+    rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#ff7a2a' });
   } else if (id === 'tirano') {
     const R = 240 * (P.chokeR || 1), cx = clamp(m.x, 0, WORLD.w), cy = clamp(m.y, 0, WORLD.h);
     P.choke = { t: 2.2, total: 2.2, x: cx, y: cy, r: R, tick: 0 };
@@ -788,7 +788,7 @@ function updateAbilities(dt) {
   if (P.fireBreath) {   // aliento de fuego
     const fb = P.fireBreath; fb.t -= dt; fb.tick -= dt;
     const mx2 = P.x + Math.cos(P.angle) * (P.r + 4), my2 = P.y + Math.sin(P.angle) * (P.r + 4);
-    for (let k = 0; k < 5; k++) { const aa = P.angle + rand(-0.32, 0.32), sp2 = rand(380, 620); particles.push({ x: mx2, y: my2, vx: Math.cos(aa) * sp2, vy: Math.sin(aa) * sp2, t: 0, life: 0.42, color: Math.random() < 0.5 ? '#f97316' : '#fde047', size: 9 }); }
+    if (!artGet('fx-fuego')) for (let k = 0; k < 5; k++) { const aa = P.angle + rand(-0.32, 0.32), sp2 = rand(380, 620); particles.push({ x: mx2, y: my2, vx: Math.cos(aa) * sp2, vy: Math.sin(aa) * sp2, t: 0, life: 0.42, color: Math.random() < 0.5 ? '#f97316' : '#fde047', size: 9 }); }
     if (fb.tick <= 0) { fb.tick = 0.12; coneHit(230, 0.7, 16 * P.wDmg, 6, false, undefined, { burn: 12 * P.burnMult, dotT: 3 }); }
     if (fb.t <= 0) P.fireBreath = null;
   }

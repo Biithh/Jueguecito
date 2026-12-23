@@ -28,7 +28,7 @@ tronador A AV AWV
 armadura K U HU
 elastico K W KW
 motosierra I N BI
-cadena X BO BV
+cadena X BO B
 escarcha C CH CW
 hechicero OG J TG
 mercenario X E DW
@@ -38,8 +38,8 @@ tahur Z D ZG
 pilota K H HW
 mancha R W RU
 tirano I W OY
-lobo W X OL
-demonio GB B BYE
+lobo W X D
+demonio GB B B
 topo E G EW
 paragon U C KL
 aracnido J JW JN
@@ -403,13 +403,14 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(events.length>=36)events.splice(max(0,events.findIndex(e=>e.s===3)),1);
    events.push({q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
  }
+ const MOJA={tinta:'#28408f',mancha:'#19c3e0'};   // quien pega con líquido no saca chispas: salpica
  function hit(q,e,d,crit){
    if(!enabled()||!q?.c||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
    sync();
    if(last.get(e)>game.t)return;
    last.set(e,game.t+(few?.16:.085));
    if(impacts.length>=(few?18:48))impacts.shift();
-   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,life:crit?.43:.31})
+   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,mo:MOJA[q.c.id],life:crit||MOJA[q.c.id]?.43:.31})
  }
  function begin(){
    quota=0;light=0;sync();
@@ -517,22 +518,9 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        if(!(i%4))star(0,0,6,h,o);ctx.restore()
      }break;
    case 'G': // sello geométrico de doble giro
-   case 'T':
-     for(let i=0;i<2;i++){
-       at(0,0,(i?1:-1)*theta);
-       l=v*(i?.69:.96);oval(0,0,l,l,0,c,3,o*.85);oval(0,0,l-4,l-4,0,h,1,o);
-       j=kind==='T'?12:6;
-       for(let u=0;u<j;u++){
-         ctx.rotate(T/j);
-         if(kind==='G'){
-           path([l,0,-.5*l,.866*l]);pen(h,1.35,o*.66);
-           path([l+10,0,l,5,l-11,0,l,-5,l+10,0]);pen(c,2,o);
-           if(!i)star(l,0,7,h,o)
-         }else{path([l,0,l-(u%3?7:16),0]);pen(h,u%3?2:4,o)}
-       }
-       if(kind==='T'){ctx.rotate((i?4:-11)*d);ray(0,0,0,l,4,h,o)}
-       ctx.restore()
-     }break;
+     if(v>1){efMandala(ctx,0,0,v*1.02,theta,o,efRGB(c),'corona');efMandala(ctx,0,0,v*.8,-theta*1.4,o,efRGB(c),r%2<1?'estrella':'cuadros')}break;
+   case 'T': // esfera de reloj: el aro y los números quedan quietos, las manecillas corren hacia atrás
+     if(v>1){const q=efRGB(c),w=efRGB(h);efMandala(ctx,0,0,v,theta*.25,o,q,'esfera');efAguja(ctx,0,0,v*.46,v*.05,-d*4-PI/2,q,o);efAguja(ctx,0,0,v*.7,v*.036,-d*13-PI/2,w,o)}break;
    case 'H':
      // la onda enciende las celdas de una rejilla de vidrio al pasar y las va apagando por detrás
      w=r*.155;l=few?3:5;
@@ -548,6 +536,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      at(0,0,a);
      for(let i=0;i<(ult?5:3);i++){
        t=sat((f-i*.068)*2);if(t===0||t===1)continue;
+       if(artGet('fx-tajo')){   // tajos de plasma que barren de un lado a otro, cada uno a su distancia y con otra inclinación
+         const dir=i%2?-1:1,u=1-(1-min(1,t*1.7))**3,R=r*(.74+.1*i),gi=(kind==='X'?dir*.55:dir*.16*i);
+         ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(-r*.12,0);efTajo(ctx,0,0,R,gi+dir*(-1.15+2.3*u),.5+1.7*u,dir,t,id==='ichigo'?c:i%3===1?h:c,min(1,o*1.15)*(1-t)**.4);ctx.restore();continue
+       }
        b=(i%2?1:-1)*(.46+.12*i);l=r*(.12+1.09*(1-(1-t)**3));w=r*.089*(1-t);z=o*sin(PI*sqrt(t));
        at(r*(kind==='X'?.12:.49),r*(i-1)*.105,kind==='X'?b:b+PI*.5);
        ctx.globalCompositeOperation='source-over';
@@ -1312,15 +1304,16 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      for(let k=0;k<(few?6:14);k++){
        const v=frac(k*.257+t*.92),a=k*2.4+v*2.58,R=r*(2.45-v*2.24);
        at(R*cos(a),R*sin(a),a+v*2);
-       ctx.globalCompositeOperation='source-over';path([-5,0,-1,-5,7,-1,3,6,-5,0]);fill(ink,o);pen(tinta.a,1.4,o);
+       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=o*.5;ctx.drawImage(cdSoft('70,130,255'),-15,-15,30,30);efPiedra(ctx,0,0,(3.6+seed(k+3)*5.4)*(.45+.55*sin(min(1,(1-v)*2.2)*PI/2)),k,t*(k%2?5:-4)+k,o*min(1,v*6));
        ctx.restore();ribbon(a,R,-.84,2.4,tinta.b,o*sin(v*PI),r*.57)
      }
    }
    const lens=r*(domain?.18:.44);
    ctx.rotate(-.27+.11*sin(t*2));
    glow(0,0,lens*2.86,tinta.b,o);
-   ctx.globalCompositeOperation='source-over';ctx.beginPath();ctx.arc(0,0,lens,0,T);fill('#01011a',.91*o);
-   ctx.globalCompositeOperation='lighter';pen(tinta.a,4,o);pen(white,1.7,o);
+   ctx.globalCompositeOperation='source-over';if(domain){ctx.beginPath();ctx.arc(0,0,lens,0,T);fill('#01011a',.91*o);
+   ctx.globalCompositeOperation='lighter';pen(tinta.a,4,o);pen(white,1.7,o)}else{efBola(ctx,0,0,lens*1.25,'#1f5cff',o,t*4,7);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=o*.85;ctx.drawImage(cdSoft('2,4,40'),-lens*.8,-lens*.8,lens*1.6,lens*1.6)}
+   ctx.globalCompositeOperation='lighter';
    for(let j=0;j<4;j++)oval(0,0,lens*(1.9+j*.24),lens*(.26+j*.05),0,j%2?tinta.a:tinta.u,2,o,t*4+j*1.57,t*4+j*1.57+2.6);
    glow(0,0,lens*3.1,tinta.i,.86*o,lens*.18)
  }
@@ -1453,6 +1446,11 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      if(f>=1||f<0){impacts.splice(i,1);continue}
      const [c,h]=e.p,o=(1-f)**1.35,r=e.r;
      at(e.x-cx,e.y-cy,e.a);
+     if(e.mo&&efHoja('fx-mancha',e.mo,384,384)){
+       const g0=1-(1-Math.min(1,f*3.2))**3,s=e.x+e.t*50;ctx.globalCompositeOperation='source-over';efSalpicon(ctx,r*.16,0,r*(.26+.44*g0)*(e.crit?1.2:1),e.mo,Math.min(1,(1-f)*2.2),s);
+       for(let j=0;j<(few?3:6);j++){const w=(frac(seed(j+Math.floor(s)))-.5)*2.6,d=r*(.5+1.5*g0*(.6+.4*frac(seed(j+7))));ctx.save();ctx.translate(cos(w)*d,sin(w)*d);ctx.rotate(w-PI*.5);ctx.globalAlpha=Math.min(1,(1-f)*2);efGoton(ctx,0,0,(2.6+2*frac(seed(j+3)))*(1-f*.5),e.mo);ctx.restore()}
+       ctx.restore();ctx.globalCompositeOperation='lighter';continue
+     }
      if(efImpacto(ctx,0,0,0,e.crit?'#ffb32e':c,f,r*(e.crit?1.75:1.4),Math.floor(e.x*3+e.y+e.t*50),e.crit)){
        ctx.globalCompositeOperation='lighter';glow(0,0,r*1.5,c,.3*o);sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?9:4,Math.floor(e.x),1.5);ctx.restore();continue
      }

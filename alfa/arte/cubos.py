@@ -199,6 +199,8 @@ def mina():   # boca de la mina con vías, vagonetas, vetas de mineral y cristal
         if NIV[x//U, y//U] > 2 or AGUA[x//U, y//U]: continue
         z = hc(x, y); [B(glow(CR[c][1]*.5)).add(tr(cbox(a, a, h, 2), x+u, y+v, z), CR[c][0]) for u, v, a, h in ((0, 0, 20, 58), (18, 8, 14, 36), (-16, 10, 14, 42), (6, -16, 12, 30), (-10, -12, 10, 24))]; sol(x, y, 25); luz(x, y, 130, '%d,%d,%d' % tuple(int(CR[c][0][q:q+2], 16) for q in (1, 3, 5)), .1)
     DATA['via'] = [[2380, 1090, 1290]]
+    _let = {'hierba': 'h', 'prado': 'h', 'rosa': 'h', 'otono': 'o', 'arena': 'a', 'ceniza': 'r', 'roca': 'r', 'basalto': 'r'}   # dónde puede haber bloques sueltos y de qué material (una letra por casilla, por columnas; «.» = no)
+    DATA['suelo'] = [''.join('.' if (AGUA | LAVA | PUE)[i, j] or NIV[i, j] > 1 or NIV[i, j] < 0 or any(math.hypot(i*U+20-x, j*U+20-y) < r+10 for x, y, r in CLARO_) else _let.get(TIP[i, j], '.') for j in range(N)) for i in range(N)]
 def detalles():
     seed(15)
     for x, y in ((840, 360), (900, 620), (230, 760), (380, 860), (860, 900), (180, 560)):   # rocas de basalto con brasas

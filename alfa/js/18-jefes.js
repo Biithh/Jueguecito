@@ -149,6 +149,7 @@ function bestiaryIcon(k, cv, oculto) {   // retrato del enemigo o del jefe en su
     if (boss) drawBoss(e, 36, 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { q.fillStyle = '#64748b'; q.beginPath(); q.arc(36, 36, 20, 0, TAU); q.fill(); }
   const col = boss ? '#e0a020' : '#c2413a', G = g.createRadialGradient(N / 2, N * 0.42, 4, N / 2, N / 2, N * 0.7); G.addColorStop(0, oculto ? '#3a4358' : shade(col, -0.05)); G.addColorStop(1, '#0a0d16'); g.fillStyle = G; g.fillRect(0, 0, N, N); if (!oculto) g.drawImage(cdSoft('0,0,6'), N * 0.14, N * 0.24, N * 0.76, N * 0.72);
   if (oculto) { q.globalCompositeOperation = 'source-in'; q.fillStyle = '#05070d'; q.fillRect(0, 0, 72, 72); } g.drawImage(m, 0, 0);
+  const f = boss ? [BO_3D[k.slice(5)] && 'jefe-' + k.slice(5), 'jefe-piezas'] : ['mob-' + k], falta = f.some(n => n && ARTS[n] && !ARTS[n].ok && !ARTS[n].bad); if (falta && (cv._rep = (cv._rep || 0) + 1) < 40) setTimeout(() => bestiaryIcon(k, cv, oculto), 150);   // la hoja del modelo aún se está cargando: se repinta al llegar
 }
 function buildBestiary() {
   const B = bestiaryGet(), keys = Object.keys(BESTIARY), seen = keys.filter(k => B[k]).length;

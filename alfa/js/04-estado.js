@@ -143,7 +143,7 @@ function newGame(idx, lobby, inspect) {
   curBiome = lobby ? 'base' : inspect || (daily ? daily.map : OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
   curEra = 'oficina'; setWorldSize();
   const c = CHARS[idx];
-  P = me = lobby ? makePlayer(c, 1040, 1015) : makePlayer(c, WORLD.w / 2, WORLD.h / 2);
+  P = me = lobby ? makePlayer(c, 1040, 892) : makePlayer(c, WORLD.w / 2, WORLD.h / 2);
   P.autoAim = autoAimOn;
   initPlayerExtras(P);
   players = [P];
@@ -499,7 +499,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
   const Q = me; if (!Q) return;
   const own = Q.perks.map(p => ({ kind: 'perk', p })), gen = UPGRADES.map(u => ({ kind: 'gen', u }));
   const items = own.concat(gen);
-  $('perkSub').textContent = `${Q.c.name}: haz clic para ponerte una mejora (cada una hasta su máximo) y pruébala con los muñecos`;
+  $('perkSub').textContent = `${Q.c.name}: ${matchMedia('(hover: none)').matches ? 'toca' : 'haz clic'} para ponerte una mejora (cada una hasta su máximo) y pruébala con los muñecos`;
   $('perkList').innerHTML = items.map((it, i) => {
     if (it.kind === 'perk') {
       const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? 'Legendaria' : p.tier === 4 ? 'Evolución' : 'De ' + Q.c.name;
@@ -608,12 +608,13 @@ function showDetail(i) {
   const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = RARITY[charRarity(c.id)], libre = isUnlocked(c.id), ab = (s, tit, nom, desc) => `<div class="ab"><canvas width="132" height="132" data-ic="${s}"></canvas><div><em>${tit}</em><b>${nom}</b>${desc}</div></div>`; D.style.borderColor = ''; D.style.setProperty('--c', c.color); D.scrollTop = 0;
   D.innerHTML = `<div class="dv"><div class="dh"><canvas id="detalleCara" width="440" height="440"></canvas><div><h3>${c.name}</h3><div class="dw">${c.weapon}</div><div class="dr">${iconHtml({ tanque: 'shield', dano: 'sword', apoyo: 'heartplus' }[rl[0]], rl[2])}<span style="color:${rl[2]}">${{ tanque: 'Tanque', dano: 'Ataque', apoyo: 'Apoyo' }[rl[0]]}</span>${R ? `<span class="rz" style="--r:${R.col}">${R.name}</span>` : ''}</div>
       <div class="dbs">${c.bars.map((b, k) => `<div class="bar-row">${iconHtml(icn[k], cols[k])}<span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}</div></div></div>
-      <div class="dd">${c.desc}</div>
+      <div class="dd">${tac ? c.desc.replace(': se recarga con R', '') : c.desc}</div>
       ${ab(0, tac ? 'Habilidad' : 'Clic derecho', c.ability.name, c.ability.desc)}${ab(2, tac ? 'Ulti' : 'Ulti · Q', c.ult.name, c.ult.desc)}
-      ${c.passive ? `<div class="ab pas"><div><em>Pasiva</em><b>${c.passive.name}</b>${c.passive.desc}</div></div>` : ''}${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}</div>
+      ${c.passive ? `<div class="ab pas"><div><em>Pasiva</em><b>${c.passive.name}</b>${c.passive.desc}</div></div>` : ''}${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}</div><button class="dmas" aria-label="Ver más" hidden></button>
     ${libre ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name}<span class="kb"> (Enter)</span></button>` : `<button class="btn play" id="btnPlay" disabled>Sale en el gachapón${R ? ` · o por ${iconHtml('gem', '#c084fc')}${R.cost}` : ''}</button>`}`;
   D.querySelectorAll('[data-ic]').forEach(k => { try { k.getContext('2d').drawImage(Fulgor.icono({ c, id: 'ficha', upgrades: {} }, +k.dataset.ic), 0, 0); } catch (e) { } }); detalleVivo(c);
   $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
+  const dv = D.querySelector('.dv'), mas = D.querySelector('.dmas'), mira = () => { mas.hidden = dv.scrollHeight - dv.clientHeight - dv.scrollTop < 14; dv.classList.toggle('fin', mas.hidden); }; dv.addEventListener('scroll', mira, { passive: true }); mas.addEventListener('click', () => dv.scrollBy({ top: dv.clientHeight * 0.8, behavior: 'smooth' })); mira(); requestAnimationFrame(mira);   // flecha mientras quede texto por debajo
   if (c.id === 'kaiju') gzStyleBind();
   if (SKINS[c.id]) skStyleBind(c.id);
 }

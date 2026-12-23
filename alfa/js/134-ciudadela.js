@@ -12,6 +12,21 @@ const CD_LAMPS = [[890, 400], [1190, 400], [890, 585], [1190, 585], [905, 1135],
 const CD_HEDGES = [[[380,412],[380,486]],[[380,594],[380,720],[451,720]],[[559,720],[698,720],[709,694],[733,654],[761,617],[783,594]],[[882,486],[882,412],[559,412]],[[451,412],[380,412]],[[380,1000],[380,1126]],[[380,1234],[380,1308],[451,1308]],[[559,1308],[882,1308],[882,1234]],[[783,1126],[761,1103],[733,1066],[709,1026],[698,1000],[559,1000]],[[451,1000],[380,1000]],[[1297,594],[1319,617],[1347,654],[1371,694],[1382,720],[1521,720]],[[1629,720],[1700,720],[1700,594]],[[1700,486],[1700,412],[1629,412]],[[1521,412],[1198,412],[1198,486]],[[1198,1234],[1198,1308],[1521,1308]],[[1629,1308],[1700,1308],[1700,1234]],[[1700,1126],[1700,1000],[1629,1000]],[[1521,1000],[1382,1000],[1371,1026],[1347,1066],[1319,1103],[1297,1126]]];
 const CD_FIRES = [0, 1, 2, 3].flatMap(i => (i < 2 ? [i ? 1 : -1] : [-1, 1]).map(q => { const a = i * TAU / 4 + TAU / 8 + q * 0.32; return [1040 + Math.cos(a) * 158, 232 + Math.sin(a) * 158]; }));
 const CD_FUENTES = [[505, 540], [1575, 1180]];
+// ---------------------------------------------------------------- el jardín nota que pasas: pétalos junto a los parterres, briznas en el césped y salpicaduras al arrimarte a una fuente
+const CD_JARDIN = [[345, 375, 928, 760, ['#ff7fae', '#ffc4da', '#ffffff']], [1160, 375, 1740, 760, ['#a78bfa', '#e2d6ff', '#ff9ac6']], [345, 962, 928, 1342, ['#ffb93a', '#fff0b8', '#ff8a3a']], [1160, 962, 1740, 1342, ['#ff8a5c', '#ffc79a', '#ffd84a']]], CD_ROCE = { L: [], m: new Map(), n: 0 };
+function cdRoza(g, t, low) {
+  const R = CD_ROCE; if (low || !me) { R.L.length = 0; return; } if (R.L.length && t < R.L[R.L.length - 1].t - 1) R.L.length = 0;
+  for (const Q of players) { if (Q.dead) continue; const id = Q === me ? 0 : Q.pi || Q.c.id; let o = R.m.get(id); if (!o) R.m.set(id, o = { x: Q.x, y: Q.y, f: -9 }); const dx = Q.x - o.x, dy = Q.y - o.y, d = Math.hypot(dx, dy);
+    for (const [fx, fy] of CD_FUENTES) if (d2(Q.x, Q.y, fx, fy) < 98 * 98 && t - o.f > 2.4 && d > 1) { o.f = t; for (let k = 0; k < 16; k++) { const a = Math.atan2(Q.y - fy, Q.x - fx) + (srnd(++R.n, 3301) - 0.5) * 1.9; R.L.push({ t: t + k * 0.012, k: 2, x: fx + Math.cos(a) * 40, y: fy + Math.sin(a) * 40, a, v: 22 + srnd(R.n, 3302) * 46, n: R.n, s: 0.65 + srnd(R.n, 3303) * 0.3 }); } }
+    if (d < 26) continue; o.x = Q.x; o.y = Q.y; if (d > 120) continue;
+    for (const [x0, y0, x1, y1, C] of CD_JARDIN) { const b = Math.min(Q.x - x0, x1 - Q.x, Q.y - y0, y1 - Q.y); if (b < -38) continue; const cen = Math.hypot(Q.x - 1040, Q.y - 860), flor = Math.abs(b) < 42 || Math.abs(cen - 335) < 40; if (cen < 300 || !flor && (Math.abs(Q.x - (x0 < 1000 ? 505 : 1575)) < 30 || Math.abs(Q.y - (y0 < 800 ? 540 : 1180)) < 30)) continue;
+      for (let k = 0; k < (flor ? 6 : 4); k++) { const n = ++R.n, a = Math.atan2(dy, dx) + (srnd(n, 3311) - 0.5) * 3.4; R.L.push({ t, k: flor ? 0 : 1, x: Q.x + (srnd(n, 3312) - 0.5) * 34, y: Q.y + (srnd(n, 3313) - 0.5) * 34, a, v: 26 + srnd(n, 3314) * 44, n, s: 1.2 + srnd(n, 3315) * 0.9, c: flor ? C[n % 3] : ['#7cc24c', '#a8df66', '#5fa843'][n % 3] }); } break; } }
+  if (R.L.length > 120) R.L.splice(0, R.L.length - 120);
+  R.L = R.L.filter(o => t - o.t < o.s); for (const o of R.L) { const u = (t - o.t) / o.s; if (u < 0 || !cdSee(o.x, o.y, 90)) continue; const e = 1 - (1 - u) ** 2, x = o.x + Math.cos(o.a) * o.v * e, y = o.y + Math.sin(o.a) * o.v * e, z = Math.sin(Math.PI * Math.min(1, u * 1.15)) * (o.k === 2 ? 20 : 13);
+    if (o.k === 2) { const r = 2.2 + srnd(o.n, 3304) * 2.6; g.globalAlpha = 0.28; g.fillStyle = '#123'; g.beginPath(); g.ellipse(x + 2, y + 3, r, r * 0.8, 0, 0, TAU); g.fill(); g.globalAlpha = 0.95 * Math.min(1, (1 - u) * 4); g.fillStyle = '#7fd4f4'; g.beginPath(); g.arc(x, y - z, r, 0, TAU); g.fill(); g.fillStyle = '#f2fdff'; g.beginPath(); g.arc(x - r * 0.3, y - z - r * 0.3, r * 0.45, 0, TAU); g.fill(); if (u > 0.86) { g.globalAlpha = (1 - u) * 5; g.strokeStyle = '#dff6ff'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, (u - 0.86) * 60, 0, TAU); g.stroke(); } }
+    else efHojilla(g, x, y - z, o.k ? 13 : 13.5, o.n, o.k ? 3 : 5, o.c, t * 1.6, Math.min(1, (1 - u) * 3)); }
+  g.globalAlpha = 1;
+}
 // ---------------------------------------------------------------- lo que choca
 function cdSolids() {   // [x, y, radio]
   const S = [], ring = (x, y, r, n, s, a0 = 0, a1 = TAU) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (a1 - a0 >= TAU ? n : n - 1); S.push([x + Math.cos(a) * r, y + Math.sin(a) * r, s]); } };
@@ -114,7 +129,7 @@ const cdPondPath = g => { for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU
 const cdPuente = g => { g.beginPath(); g.rect(1900, 60, 760, 500); g.moveTo(2300, 158); g.lineTo(2253, 437); g.lineTo(2176, 437); g.lineTo(2222, 158); g.closePath(); g.clip('evenodd'); };   // todo menos el puente: el agua y las carpas pasan por debajo
 const cdCanalPath = g => { for (const a of [0, 1, 2, 3]) { const R = 294, q = 274, c = a * TAU / 4, o = [Math.asin(104 / R), Math.acos(122 / R)], i = [Math.asin(104 / q), Math.acos(122 / q)], A = a % 2 ? [TAU / 4 - o[1], TAU / 4 - o[0], TAU / 4 - i[1], TAU / 4 - i[0]] : [o[0], o[1], i[0], i[1]]; g.moveTo(CD.x + Math.cos(c + A[0]) * R, CD.y + Math.sin(c + A[0]) * R); g.arc(CD.x, CD.y, R, c + A[0], c + A[1]); g.arc(CD.x, CD.y, q, c + A[3], c + A[2], true); g.closePath(); } };
 function cdGround() {
-  const g = ctx, t = game.t, low = cdLow(); cdTema(); if (CD.ondaP && !lobbyPanel) { CD.ondaP = false; CD.ondaT = t; CD.cine = me ? [me.x, me.y] : null; } CD.luces = []; if (CD.fiestaP) { CD.fiestaP = false; CD.fiesta = t + 0.01; } if (CD.ondaT > t + 1) CD.ondaT = -99; if (CD.fiesta > t + 1) CD.fiesta = 0; ftPreload(OPT.map);   // la foto del mapa elegido se va cargando mientras estás en la base
+  const g = ctx, t = game.t, low = cdLow(); cdTema(); if (CD.ondaP && !lobbyPanel) { CD.ondaP = false; CD.ondaT = t; CD.cine = me ? [me.x, me.y] : null; } CD.luces = []; if (CD.fiestaP) { CD.fiestaP = false; CD.fiesta = t + 0.01; } if (CD.ondaT > t + 1) CD.ondaT = -99; if (CD.fiesta > t + 1) CD.fiesta = 0; ftPreload(OPT.map); hlPisadas(g);   // la foto del mapa elegido se va cargando mientras estás en la base
   if (cdSee(CD.x, CD.y, 300)) {   // canal: brillos que corren
     cdWater(g, cdCanalPath, CD.x - 296, CD.y - 296, 592, 592, t);
     g.lineCap = 'round'; for (let i = 0; i < (low ? 12 : 40); i++) { const r = 274 + srnd(i, 1) * 20, a = srnd(i, 2) * TAU + t * (0.05 + srnd(i, 3) * 0.05), L = 0.03 + srnd(i, 4) * 0.07; if (!cdInCanal(CD.x + Math.cos(a) * r, CD.y + Math.sin(a) * r) || !cdInCanal(CD.x + Math.cos(a + L) * r, CD.y + Math.sin(a + L) * r)) continue; g.globalAlpha = 0.2 + 0.5 * Math.max(0, Math.sin(t * 1.6 + i * 2.1)); g.strokeStyle = '#e4fbff'; g.lineWidth = 1.8; g.beginPath(); g.arc(CD.x, CD.y, r, a, a + L); g.stroke(); }
@@ -292,7 +307,7 @@ function cdAir(cx, cy) {
       for (let k = 0; k < 3; k++) { const px = X - dir * k * 46, py = y0 + (k === 1 ? 38 : k === 2 ? -30 : 0) + Math.sin(t * 0.5 + b + k * 0.6) * 36; if (cdSee(px, py, 110)) cdGull(g, px, py, (dir > 0 ? 0 : Math.PI) + Math.cos(t * 0.5 + b + k * 0.6) * 0.16 * dir, t, k + b * 3); }
     }
   }
-  if (!low) cdNoche(g, t); cdOnda(g, t, cdTema()[0]); cdFiesta(g, t, low);
+  cdRoza(g, t, low); if (!low) cdNoche(g, t); cdOnda(g, t, cdTema()[0]); cdFiesta(g, t, low);
   g.restore(); g.globalAlpha = 1;
   cdBocas(cx, cy);
   LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) { if (tuto && L[1] > -10 && L[1] < 106 && Math.abs(L[0] - VW / 2) < 420) L[1] = 106; stationLabel(...L); } CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles

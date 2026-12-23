@@ -148,6 +148,7 @@ function efBrasas(g, x, y, z) {   // suelo reventado y al rojo que se va apagand
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * c * fa * (0.8 + 0.2 * Math.sin(game.t * 7)); g.drawImage(cdSoft('255,150,50'), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); return true;
 }
 function efAroFuego(g, x, y, z, fade) {   // aro de llamas alrededor del jugador
+  if (z.r >= 90 && z.life < 60) efMagma(g, x, y, z.x, z.y, z.r * 1.04 * (1 - (1 - clamp(z.t / 0.5, 0, 1)) ** 3), z.t, fade);
   if (efAro(g, x, y, z.r * 0.92, 0.95 * fade, z.t)) return;
   const low = OPT.fx === 'bajo', n = low ? 8 : Math.max(12, Math.round(z.r / 8)), q = cdSoft('255,120,30'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.2 * fade; g.drawImage(q, x - z.r * 1.35, y - z.r * 1.35, z.r * 2.7, z.r * 2.7); g.globalCompositeOperation = 'source-over';
   for (let i = 0; i < n; i++) { const a = i * TAU / n + z.t * 1.1, R = z.r * (0.93 + 0.04 * Math.sin(z.t * 5 + i * 2)); g.globalAlpha = 0.92 * fade; efLlama(g, x + Math.cos(a) * R, y + Math.sin(a) * R, z.r * 0.26 + 9, z.t * 1.4 + srnd(i, 2921), a + 1.57); }
@@ -284,7 +285,7 @@ function efPeligro(g, h, x, y, f, top) {
   else if (K === 'glob') { const X = h.sx + (h.x - h.sx) * f - (h.x - x), Y = h.sy + (h.y - h.sy) * f - (h.y - y), z = Math.sin(f * Math.PI), W = efHoja('fx-mancha', '#8be02a', 384, 384), s = 13 + 8 * z; g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(X, Y, 11 - 4 * z, 7 - 3 * z, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6; g.drawImage(cdSoft('170,255,70'), X - s * 2, Y - z * 220 - s * 2, s * 4, s * 4); g.globalAlpha = 1; if (W) { g.save(); g.translate(X, Y - z * 220); g.rotate(game.t * 6 + k); g.drawImage(W, 0, 0, 192, 192, -s * 1.3, -s * 1.3, s * 2.6, s * 2.6); g.restore(); } g.fillStyle = '#c8f56a'; g.beginPath(); g.arc(X, Y - z * 220, s * 0.62, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.2, Y - z * 220 - s * 0.24, s * 0.17, 0, TAU); g.fill(); }
   g.globalAlpha = 1;
 }
-for (const k of ['fuego', 'energia', 'onda', 'tinta', 'nota', 'hornet', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'palma', 'brazo', 'mazos', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'vehiculos', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces', 'boca', 'impacto', 'sierra', 'cine', 'topo', 'buceo', 'botin', 'iconos', 'lugares', 'bomba', 'hojas', 'tragaperras']) artGet('fx-' + k);   // que estén listas antes del primer golpe
+for (const k of ['fuego', 'energia', 'onda', 'tinta', 'nota', 'hornet', 'halo', 'quemado', 'mancha', 'humo', 'trozos', 'plasma', 'bola', 'tajo', 'armas', 'enseres', 'puno', 'palma', 'brazo', 'mazos', 'mantel', 'placa', 'llama', 'altavoz', 'seda', 'grieta', 'zapato', 'agua', 'aro', 'bulbo', 'meteoro', 'anillo', 'corazon', 'hielo', 'portal', 'yoyo', 'vehiculos', 'cubo', 'espuma', 'taladro', 'aguila', 'fisura', 'billete', 'cheque', 'panuelo', 'naipes', 'gemas', 'escenario', 'fauces', 'boca', 'impacto', 'sierra', 'cine', 'topo', 'buceo', 'botin', 'iconos', 'lugares', 'bomba', 'hojas', 'tragaperras', 'luna', 'magma']) artGet('fx-' + k);   // que estén listas antes del primer golpe
 // ---------------------------------------------------------------- chorros, bolas de energía, tajos y armas arrojadizas (fx-plasma, fx-bola y fx-tajo de arte/efectos.py; fx-armas de arte/armas.py)
 const EF_ARMA = { dardo: 0, kunai: 1, cuchillo: 2, flecha: 3, arpon: 4, misil: 5, zanahoria: 6, erizo: 7, bomba: 8, estrella: 9, aguja: 10, clavo: 11, hacha: 12, sierra: 13, hueso: 14, tuerca: 15 };
 let efUlt = null;   // proyectil que se está dibujando: si lleva pieza o cola propias, Fulgor no le añade la suya (_ef3)
@@ -321,8 +322,16 @@ function efBola(g, x, y, r, col, al = 1, rot = 0, sd = 0) {   // esfera de energ
   const T = efHoja('fx-bola', col, 512, 256), im = artGet('fx-bola'); if (!T || !im) return false; const k = Math.floor(game.t * 15 + sd * 8) & 7, s = r * 1.3, n = im.naturalWidth / 4, q = efHoja('fx-halo', col, 64, 64), h = r * 2.7; g.save(); g.translate(x, y); if (q) { g.globalAlpha = al * 0.6; g.drawImage(q, -h, -h, h * 2, h * 2); }
   g.rotate(rot); g.globalAlpha = al; g.drawImage(T, (k & 3) * 128, (k >> 2) * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(im, (k & 3) * n, (2 + (k >> 2)) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
+const efBrN = { t: -1, n: 0, c: 0 };
 function efBrasa(g, b, x, y) {   // fuego lanzado por un enemigo: lenguas que se quedan atrás, corazón al rojo y un borde oscuro para que se lea sobre cualquier suelo
   const sd = (b._id || 0) % 97, a = Math.atan2(b.vy, b.vx), t = game.t, r = b.r, c = Math.cos(a), s = Math.sin(a), low = OPT.fx === 'bajo'; if (!efLlamas(...EF_LL.fuego)) return false;
+  if (efBrN.t !== t) { efBrN.n = efBrN.c; efBrN.c = 0; efBrN.t = t; } efBrN.c++;
+  if (b._bf === undefined) b._bf = t; const im = efBrN.n > 9 && !low && artGet('fx-fuego');
+  if (im) {   // chorro (el aliento del Dragón): cada bala es una bocanada que nace blanca y se abre en llamas, y juntas se funden en un solo fuego
+    const n = im.naturalWidth / 4, u = Math.min(1, (t - b._bf) / 0.55), F = 3 + u * 4.6 + 0.4 * Math.sin(t * 17 + sd), k = Math.floor(F), S = r * (2.6 + 1.5 * u), ro = sd * 2.4 + t * (sd % 2 ? 3 : -3); g.save(); g.globalAlpha = 0.4; g.drawImage(cdSoft('90,16,0'), x - r * 3, y - r * 3, r * 6, r * 6);
+    g.globalAlpha = 0.92; efCuadro(g, im, n, k, x, y, S, ro, sd % 3 ? 1 : -1); g.globalAlpha = 0.92 * (F - k); efCuadro(g, im, n, k + 1, x, y, S, ro, sd % 3 ? 1 : -1);
+    if (sd % 3 === 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4; g.drawImage(cdSoft('255,170,60'), x - r * 3, y - r * 3, r * 6, r * 6); } g.restore(); return true;
+  }
   g.save(); g.globalAlpha = 0.5; g.drawImage(cdSoft('60,10,0'), x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); g.restore();
   for (const [w, l, o] of low ? [[0, 5, 1]] : [[0.42, 4.2, 0.8], [-0.42, 4.4, 0.8], [0, 5.6, 1]]) efLengua(g, 'fuego', x + c * r * 0.9, y + s * r * 0.9, r * l * (0.9 + 0.14 * Math.sin(t * 21 + sd + w * 9)), a + Math.PI + w, t + sd * 0.13 + w, o, sd % 2 ^ (w > 0 ? 1 : 0));
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.drawImage(cdSoft('255,170,50'), x - r * 1.5, y - r * 1.5, r * 3, r * 3); g.globalAlpha = 0.95; g.drawImage(cdSoft('255,250,214'), x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7); g.restore(); return true;
@@ -472,7 +481,8 @@ function efFuria(g, x, y, r, t, al) {   // rabia: suelo agrietado al rojo, llama
 function efAgarre(g, x, y, R, f, hx, hy, t) {   // presión invisible: el aire se oscurece y se cierra hacia el centro, el suelo cruje y unos hilos rojos tiran desde la mano (hx, hy)
   const low = OPT.fx === 'bajo', k = Math.min(1, f * 6), G = g.createRadialGradient(x, y, R * 0.1, x, y, R); g.save(); G.addColorStop(0, `rgba(40,2,8,${0.35 + 0.35 * f})`); G.addColorStop(0.75, 'rgba(30,2,8,.38)'); G.addColorStop(1, 'rgba(20,0,6,0)'); g.globalAlpha = k; g.fillStyle = G; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
   for (let i = 0; i < (low ? 4 : 9); i++) { const a = i * TAU / 9 + 0.3, p = [[x + Math.cos(a) * R * 0.86, y + Math.sin(a) * R * 0.86]]; for (let q = 1; q < 5; q++) { const d = R * (0.86 - 0.19 * q * Math.min(1, f * 1.6)), c = a + (srnd(i * 7 + q, 3091) - 0.5) * 0.5; p.push([x + Math.cos(c) * d, y + Math.sin(c) * d]); } efFisura(g, efQuiebra(p, i * 11, 0.22), 8, k * 0.8, i * 3, '255,40,40', 0.12 + 0.45 * f * f); }
-  efAura(g, x, y, R * (1 - f * 0.25), '#ff2a2a', k * 0.9, t);
+  { const M = 1 - (f * 2.2) % 1; for (const [q, v] of [[M, Math.sin(M * Math.PI)], [(M + 0.5) % 1, Math.sin((M + 0.5) % 1 * Math.PI)]]) efOnda(g, x, y, R * (0.2 + 0.8 * q), 0.45, '#ff3b3b', 0.34 * k * v, low); }   // el cerco se cierra una y otra vez
+  g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 7 : 18); i++) { const q = t * (0.45 + 0.35 * srnd(i, 3121)) + srnd(i, 3122), n = Math.floor(q) * 23 + i, u = q % 1, a = srnd(n, 3123) * TAU + u * 2.2, d = R * (0.92 - 0.78 * u * u), h = 26 * Math.sin(u * Math.PI), s = 4 + 7 * srnd(n, 3124), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, o = k * Math.min(1, u * 6, (1 - u) * 5); g.globalAlpha = 0.45 * o; g.drawImage(cdSoft('0,0,0'), px - s * 1.3 + h * 0.4, py - s * 1.1 + h * 0.6, s * 2.6, s * 2.2); efPiedra(g, px, py - h, s, n % 97, t * 3 + i, o); }   // cascotes que se levantan y van hacia el puño
   const W = efHoja('fx-humo', '#5a0d18', 512, 256); if (W) for (let i = 0; i < (low ? 6 : 16); i++) { const q = t * (0.7 + 0.4 * srnd(i, 3092)) + srnd(i, 3093), u = 1 - q % 1, a = srnd(i + Math.floor(q) * 19, 3094) * TAU + (1 - u) * 1.6, d = R * 0.95 * u; g.globalAlpha = 0.5 * k * Math.min(1, (1 - u) * 4, u * 5); efCuadro(g, W, 128, i % 8, x + Math.cos(a) * d, y + Math.sin(a) * d, 26 * (0.5 + u), a); }
   g.globalCompositeOperation = 'lighter'; const D = Math.hypot(x - hx, y - hy) || 1; if (D > 24) for (let i = 0; i < 3; i++) { const sd = i * 5 + Math.floor(t * 20), P = efQuiebra(efQuiebra([[hx, hy], [(hx + x) / 2, (hy + y) / 2], [x, y]], sd, 0.16), sd + 3, 0.2), w = clamp(D * 0.05, 3, 8); g.fillStyle = '#ff2a2a'; g.globalAlpha = 0.25; g.fill(efTrazo(P, w * 2.4, sd)); g.globalAlpha = 0.85; g.fill(efTrazo(P, w * 0.8, sd)); g.fillStyle = '#ffd0d0'; g.fill(efTrazo(P, w * 0.3, sd)); }
   g.restore();
@@ -562,6 +572,47 @@ function efEncendido(c, col) {   // convierte un dibujo de líneas ya hecho en u
   const [t, tg] = nuevo(W, H); tg.drawImage(c, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = col; tg.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
   for (const [f, a] of [[16, 0.9], [8, 0.75], [4, 0.6]]) { let q = t; for (let k = 2; k <= f; k *= 2) { const [r, rg] = nuevo(Math.ceil(W / k), Math.ceil(H / k)); rg.drawImage(q, 0, 0, r.width, r.height); q = r; } while (q.width < W / 2) { const [r, rg] = nuevo(q.width * 2, q.height * 2); rg.drawImage(q, 0, 0, r.width, r.height); q = r; } g.globalAlpha = a; g.drawImage(q, 0, 0, W, H); g.drawImage(q, 0, 0, W, H); }
   g.globalAlpha = 1; g.drawImage(m, 0, 0); return o;
+}
+const EF_MAND = new Map();
+function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro) | esfera (reloj)
+  if (R < 1 || al <= 0) return; const peq = R < 44, id = rgb + tipo + peq; let s = EF_MAND.get(id);
+  if (!s) {
+    const S = peq ? 160 : 512, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), m = S * 0.44, k = peq ? 0.03 : 0.0125, cl = rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.72)).join(','), L = w => { q.lineWidth = m * k * w; }, aro = r => { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke(); };
+    q.translate(S / 2, S / 2); q.strokeStyle = q.fillStyle = `rgb(${cl})`; q.lineCap = q.lineJoin = 'round';
+    if (tipo !== 'nucleo') {
+      L(2.6); aro(m); L(1); aro(m * 0.955); L(1.8); aro(m * 0.8);
+      const n = peq ? (tipo === 'esfera' ? 0 : 12) : 28; for (let i = 0; i < n; i++) {   // banda de runas: cada una con su asta y dos trazos
+        q.save(); q.rotate(i / n * TAU); q.translate(m * 0.878, 0); q.rotate(Math.PI / 2); L(1.25); const u = m * (peq ? 0.06 : 0.042), a = srnd(i, 4211), b = srnd(i, 4212);
+        if (i % 7 === 0 && !peq) { q.beginPath(); q.moveTo(0, -u * 1.25); q.lineTo(u * 0.9, 0); q.lineTo(0, u * 1.25); q.lineTo(-u * 0.9, 0); q.closePath(); q.fill(); } else { q.beginPath(); q.moveTo(-u * 0.4, u); q.lineTo(-u * 0.4, -u); q.lineTo(u * 0.55, -u * (0.2 + 0.7 * a)); if (b > 0.35) { q.moveTo(-u * 0.4, u * 0.1); q.lineTo(u * 0.55, u * (0.2 + 0.7 * b)); } if (a > 0.6) { q.moveTo(u * 0.55, -u); q.lineTo(u * 0.55, -u * 0.5); } q.stroke(); }
+        q.restore();
+      }
+      if (!peq) for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, r = m * (i % 6 ? 0.775 : 0.745); L(i % 6 ? 0.7 : 1.4); q.beginPath(); q.moveTo(Math.cos(a) * r, Math.sin(a) * r); q.lineTo(Math.cos(a) * m * 0.8, Math.sin(a) * m * 0.8); q.stroke(); }
+    }
+    if (tipo === 'esfera' && peq) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; L(i % 3 ? 1.4 : 2.6); q.beginPath(); q.moveTo(Math.cos(a) * m * (i % 3 ? 0.68 : 0.58), Math.sin(a) * m * (i % 3 ? 0.68 : 0.58)); q.lineTo(Math.cos(a) * m * 0.76, Math.sin(a) * m * 0.76); q.stroke(); }
+    } else if (tipo === 'esfera') {   // esfera de reloj: numerales romanos hechos de trazos, minutero y un engranaje dentro
+      const ROM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+      for (let i = 0; i < 12; i++) { q.save(); q.rotate(i / 12 * TAU); q.translate(0, -m * 0.61); const u = m * 0.062; let w = 0; const T = [...ROM[i]]; for (const h of T) w += h === 'I' ? u * 0.62 : u * 1.35; let x0 = -w / 2; for (const h of T) { L(h === 'I' ? 1.9 : 1.6); q.beginPath(); if (h === 'I') { x0 += u * 0.31; q.moveTo(x0, -u); q.lineTo(x0, u); x0 += u * 0.31; } else { x0 += u * 0.67; if (h === 'V') { q.moveTo(x0 - u * 0.5, -u); q.lineTo(x0, u); q.lineTo(x0 + u * 0.5, -u); } else { q.moveTo(x0 - u * 0.5, -u); q.lineTo(x0 + u * 0.5, u); q.moveTo(x0 + u * 0.5, -u); q.lineTo(x0 - u * 0.5, u); } x0 += u * 0.67; } q.stroke(); } q.restore(); }
+      L(1.4); aro(m * 0.47); q.beginPath(); for (let i = 0; i < 20; i++) for (const [d, r] of [[0.12, 0.33], [0.24, 0.385], [0.62, 0.385], [0.74, 0.33]]) { const a = (i + d) / 20 * TAU; q.lineTo(Math.cos(a) * m * r, Math.sin(a) * m * r); } q.closePath(); q.stroke(); L(1); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; q.beginPath(); q.moveTo(Math.cos(a) * m * 0.1, Math.sin(a) * m * 0.1); q.lineTo(Math.cos(a) * m * 0.31, Math.sin(a) * m * 0.31); q.stroke(); } aro(m * 0.09);
+    } else if (tipo !== 'corona') {
+      const v = tipo === 'estrella' ? 3 : 4, r = m * 0.72; L(1.9);
+      for (let j = 0; j < 2; j++) { q.beginPath(); for (let i = 0; i < v; i++) { const a = (i + j / 2) / v * TAU; q.lineTo(Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); q.stroke(); }
+      if (!peq) { L(0.8); for (let j = 0; j < 2; j++) { q.beginPath(); for (let i = 0; i < v; i++) { const a = (i + j / 2) / v * TAU; q.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88); } q.closePath(); q.stroke(); } }
+      for (let i = 0; i < v * 2; i++) { const a = i / v / 2 * TAU, px = Math.cos(a) * r, py = Math.sin(a) * r; q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(px, py, m * 0.062, 0, TAU); q.fill(); q.globalCompositeOperation = 'source-over'; L(1.2); q.beginPath(); q.arc(px, py, m * 0.062, 0, TAU); q.stroke(); q.beginPath(); q.arc(px, py, m * 0.022, 0, TAU); q.fill(); }   // un nudo en cada punta
+      L(1.5); aro(m * 0.3); if (!peq) { L(0.8); aro(m * 0.265); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, e = i % 2 ? 0.13 : 0.22; q.beginPath(); q.moveTo(Math.cos(a - 0.16) * m * 0.075, Math.sin(a - 0.16) * m * 0.075); q.lineTo(Math.cos(a) * m * e, Math.sin(a) * m * e); q.lineTo(Math.cos(a + 0.16) * m * 0.075, Math.sin(a + 0.16) * m * 0.075); q.fill(); } }
+    }
+    // encendido propio: sombra honda del mismo color, halo saturado y hebra clara con zonas más apagadas. Se pinta opaco para que se lea también sobre arena o nieve
+    const [r0, g0, b0] = rgb.split(',').map(Number), hi = Math.max(r0, g0, b0), lo = Math.min(r0, g0, b0), sat = v => Math.round((v - lo * 0.75) / Math.max(1, hi - lo * 0.75) * hi), viva = [r0, g0, b0].map(sat), tinte = (col, f) => { const w = document.createElement('canvas'); w.width = w.height = Math.max(8, Math.round(S / f)); const h = w.getContext('2d'); h.imageSmoothingQuality = 'high'; h.drawImage(c, 0, 0, w.width, w.width); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, w.width, w.width); return w; };
+    s = document.createElement('canvas'); s.width = s.height = S; const o = s.getContext('2d'), P = artGet('fx-plasma'), dx = S * 0.006;
+    const osc = tinte(`rgb(${viva.map(v => Math.round(v * 0.22)).join(',')})`, 4), hal = tinte(`rgb(${viva.join(',')})`, 6), hal2 = tinte(`rgb(${viva.join(',')})`, 2);
+    o.globalAlpha = 0.6; o.drawImage(osc, dx, dx * 1.6, S, S); o.drawImage(osc, 0, 0, S, S); o.globalAlpha = 0.75; o.drawImage(hal, 0, 0, S, S); o.globalAlpha = 0.9; o.drawImage(hal2, 0, 0, S, S);
+    if (P) { const n = P.naturalWidth / 2; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-out'; q.globalAlpha = 0.7; for (let i = 0; i < 4; i++) q.drawImage(P, srnd(i, 3161) * n, 0, n, n, (i % 2) * S / 2 - 20, (i >> 1) * S / 2 - 20, S / 2 + 40, S / 2 + 40); EF_MAND.set(id, s); }
+    o.globalAlpha = 1; o.drawImage(c, 0, 0);
+  }
+  const L = R / 0.44; g.save(); g.translate(x, y); g.rotate(rot); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al); g.drawImage(s, -L / 2, -L / 2, L, L); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.35; g.drawImage(s, -L / 2, -L / 2, L, L); g.restore();
+}
+function efAguja(g, x, y, L, ancho, ang, rgb, al) {   // manecilla de reloj forjada: hoja con vientre, contrapeso y filo de luz
+  if (al <= 0) return; g.save(); g.translate(x, y); g.rotate(ang); g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al); const h = () => { g.beginPath(); g.moveTo(-L * 0.2, 0); g.quadraticCurveTo(-L * 0.12, -ancho, 0, -ancho * 0.55); g.lineTo(L * 0.5, -ancho * 0.4); g.quadraticCurveTo(L * 0.66, -ancho * 1.15, L * 0.78, -ancho * 0.25); g.lineTo(L, 0); g.lineTo(L * 0.78, ancho * 0.25); g.quadraticCurveTo(L * 0.66, ancho * 1.15, L * 0.5, ancho * 0.4); g.lineTo(0, ancho * 0.55); g.quadraticCurveTo(-L * 0.12, ancho, -L * 0.2, 0); g.closePath(); }, v = rgb.split(',').map(Number);
+  g.translate(2, 3); h(); g.fillStyle = 'rgba(6,8,18,.4)'; g.fill(); g.translate(-2, -3); h(); const q = g.createLinearGradient(0, -ancho, 0, ancho); q.addColorStop(0, `rgb(${v.map(c => Math.round(c + (255 - c) * 0.7)).join(',')})`); q.addColorStop(0.5, `rgb(${rgb})`); q.addColorStop(1, `rgb(${v.map(c => Math.round(c * 0.35)).join(',')})`); g.fillStyle = q; g.fill(); g.lineWidth = Math.max(1, ancho * 0.16); g.strokeStyle = `rgb(${v.map(c => Math.round(c * 0.25)).join(',')})`; g.stroke(); g.restore();
 }
 function efArco(g, x, y, R, u, col, al, a, arc) {   // trozo de frente de choque: abierto en abanico y con las puntas deshechas en vez de cortadas a cuchillo
   if (arc >= TAU - 0.05) return efOnda(g, x, y, R, u, col, al); let ok = false; for (let i = 0; i < 4; i++) { const h = arc * (0.5 + 0.07 * i - 0.12), L = R * 1.3; g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, L, a - h, a + h); g.closePath(); g.clip(); ok = efOnda(g, x, y, R, u, col, al * 0.36, i > 0) || ok; g.restore(); } return ok;
@@ -883,4 +934,46 @@ function drawGestos(cx, cy) {
 function drawPresas(cx, cy) {   // enemigo arponeado: la cadena lo trae a tirones y luego le queda enrollada mientras está aturdido
   const g = ctx; for (const o of RFX) if (o.k === 'presa') { const Q = o.q, e = o.e, u = Math.min(1, o.t / 0.26), v = 1 - (1 - u) ** 2, tx = o.x + (e.x - o.x) * v, ty = o.y + (e.y - o.y) * v; if (u < 1) efCadena(g, Q.x - cx, Q.y - cy, tx - cx, ty - cy, 9, game.t, 0.3 + 0.6 * u, 1);
     if (e.dead) continue; const x = e.x - cx, y = e.y - cy, r = e.r * 0.98, al = Math.min(1, (o.life - o.t) * 5) * Math.min(1, o.t * 9); for (const [a, h] of [[0.5, -0.32], [-0.42, 0.1], [0.36, 0.5]]) { const c = Math.cos(a), s = Math.sin(a), m = Math.sqrt(1 - h * h) * r; efCadena(g, x - c * m - s * h * r, y - s * m + c * h * r, x + c * m - s * h * r, y + s * m + c * h * r, 7, 0, 1, al); } }
+}
+
+function efPlenilunio(g, x, y, t, q) {   // la luna llena del Lobo: sale enorme a sus pies, se posa como un charco de luz que lo acompaña y al final mengua
+  const im = artGet('fx-luna'); if (!im) return; const low = OPT.fx === 'bajo', e = clamp(t / 0.55, 0, 1), sube = 1 - (1 - e) ** 3, fin = clamp(q / 0.9, 0, 1), calma = clamp((t - 1.3) / 1.1, 0, 1), R = (168 - 62 * calma) * (0.25 + 0.75 * sube) * (1 + 0.05 * Math.sin(Math.PI * e)) * (1 + 0.012 * Math.sin(t * 2.4)), al = Math.min(1, t * 5) * fin * (0.96 - 0.5 * calma);
+  g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.55 * fin * Math.min(1, t * 4) * (1 - 0.45 * calma); g.drawImage(cdSoft('14,12,44'), x - R * 1.75, y - R * 1.75, R * 3.5, R * 3.5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * fin * Math.min(1, t * 4); g.drawImage(cdSoft('150,150,255'), x - R * 1.45, y - R * 1.45, R * 2.9, R * 2.9); g.globalCompositeOperation = 'source-over';
+  g.save(); g.translate(x, y); g.rotate(t * 0.05); g.globalAlpha = al; if (fin < 1) { g.beginPath(); g.arc(0, 0, R * 1.01, 0, TAU); g.arc(R * 2.1 * fin, -R * 0.2, R * 1.02, 0, TAU, true); g.clip('evenodd'); } g.drawImage(im, -R * 1.04, -R * 1.04, R * 2.08, R * 2.08); g.restore();
+  if (t < 1.5) for (let k = 0; k < 3; k++) { const u = (t - 0.12 - k * 0.24) / 0.85; if (u > 0 && u < 1) efOnda(g, x, y, 90 + 190 * u, u, '#b9b4ff', 0.7 * (1 - u), low); }   // el aullido
+  if (!low) for (let i = 0; i < 12; i++) { const c = t * 0.4 + i / 12, u = c % 1, n = Math.floor(c) * 13 + i, a = srnd(n, 3401) * TAU, d = R * (0.35 + 0.75 * srnd(n, 3402)), z = 2.4 + srnd(n, 3403) * 3; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * Math.sin(Math.PI * u) * fin; g.drawImage(cdSoft('222,220,255'), x + Math.cos(a) * d - z, y + Math.sin(a) * d - u * 26 - z, z * 2, z * 2); }
+  g.restore(); g.globalAlpha = 1;
+}
+
+function efTelarana(g, x, y, z, al) {   // telaraña gigante tejida de una vez y guardada: radios de dos cabos, espiral que cuelga entre radio y radio, anclajes desiguales y gotas de rocío
+  const c = efEstHoja('telarana', 1280, (q, H) => {
+    const n = 19, A = [], D = []; for (let i = 0; i < n; i++) { A.push((i + 0.55 * (srnd(i, 3501) - 0.5)) * TAU / n); D.push(H * (0.86 + 0.11 * srnd(i, 3502))); }
+    const T = new Path2D(), V = new Path2D(), F = new Path2D(), gotas = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, a = A[i], b = A[j] + (j ? 0 : TAU), m = (a + b) / 2, co = Math.cos(a), si = Math.sin(a), w = (srnd(i, 3503) - 0.5) * H * 0.03;
+      T.moveTo(0, 0); T.quadraticCurveTo(co * D[i] * 0.5 - si * w, si * D[i] * 0.5 + co * w, co * D[i], si * D[i]);
+      for (const s of [-1, 1]) { F.moveTo(co * D[i] * 0.93, si * D[i] * 0.93); F.lineTo(Math.cos(a + s * 0.035) * D[i] * 1.02, Math.sin(a + s * 0.035) * D[i] * 1.02); }
+      for (let k = 0; k < 17; k++) {   // cada vuelta se separa más y cae hacia el centro
+        if (k > 2 && srnd(i * 31 + k, 3504) < 0.07) continue; const u = 0.05 + 0.87 * ((k + i / n) / 17) ** 1.12, v = 0.05 + 0.87 * ((k + (i + 1) / n) / 17) ** 1.12, r0 = D[i] * u, r1 = D[j] * v, rm = (r0 + r1) / 2 * (0.86 - 0.05 * srnd(i * 7 + k, 3505)), P = k % 4 === 3 ? T : V;
+        P.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); P.quadraticCurveTo(Math.cos(m) * rm, Math.sin(m) * rm, Math.cos(b) * r1, Math.sin(b) * r1);
+        if (srnd(i * 17 + k, 3506) < 0.34) { const h = 0.25 + 0.5 * srnd(i + k * 5, 3507), p = a + (b - a) * h, r = (r0 * (1 - h) ** 2 + 2 * h * (1 - h) * rm + r1 * h * h) * 0.995; gotas.push([Math.cos(p) * r, Math.sin(p) * r, 1.8 + 2.4 * srnd(i * 3 + k, 3508)]); }
+      }
+    }
+    q.lineCap = 'round'; q.save(); q.translate(4, 7); q.globalAlpha = 0.3; q.strokeStyle = '#0b1020'; q.lineWidth = 5; q.stroke(T); q.lineWidth = 3.4; q.stroke(V); q.stroke(F); q.restore();
+    q.globalAlpha = 0.9; q.strokeStyle = '#c3cfe2'; q.lineWidth = 2.3; q.stroke(V); q.lineWidth = 4.4; q.stroke(T); q.lineWidth = 2.6; q.stroke(F); q.globalAlpha = 1; q.strokeStyle = '#ffffff'; q.lineWidth = 1.1; q.stroke(V); q.lineWidth = 2; q.stroke(T);
+    const N = q.createRadialGradient(0, 0, 0, 0, 0, H * 0.11); N.addColorStop(0, 'rgba(255,255,255,.95)'); N.addColorStop(0.35, 'rgba(232,240,252,.6)'); N.addColorStop(1, 'rgba(220,230,248,0)'); q.fillStyle = N; q.beginPath(); q.arc(0, 0, H * 0.11, 0, TAU); q.fill();
+    for (const [a, b, r] of gotas) { q.fillStyle = 'rgba(176,198,228,.9)'; q.beginPath(); q.arc(a, b, r, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(a - r * 0.3, b - r * 0.35, r * 0.5, 0, TAU); q.fill(); }
+  });
+  const p = efEstHoja('pegote', 160, (q, H) => efTela(q, 0, 0, H * 0.8, 0, 1)), t = z.t, u = clamp(t / 0.42, 0, 1), ab = 1 - (1 - u) ** 3, R = z.r * 1.04 * (0.55 + 0.45 * ab) * (1 + 0.035 * Math.exp(-t * 5) * Math.sin(t * 34));
+  g.save(); g.globalAlpha = al * (1 - 0.18 * clamp(t - 0.8, 0, 1)); if (u < 1) { g.beginPath(); g.arc(x, y, z.r * 1.1 * ab, 0, TAU); g.clip(); } g.translate(x, y); g.rotate(0.09 + (1 - ab) * -0.5); g.drawImage(c, -R, -R, R * 2, R * 2); g.restore();
+  g.save(); g.globalAlpha = al * clamp((t - 0.1) * 5, 0, 1); let n = 0; for (const e of enemies) { const dx = e.x - z.x, dy = e.y - z.y; if (e.dead || dx * dx + dy * dy > z.r * z.r || ++n > 40) continue; const s = (e.r + 13) * (1 + 0.05 * Math.sin(t * 21 + n)); g.drawImage(p, x + dx - s, y + dy - s, s * 2, s * 2); } g.restore();   // cada enemigo, pegado a su grumo
+}
+
+let efMgC = null; const efMgP = [];
+function efMagma(g, x, y, wx, wy, R, t, al) {   // el suelo se vuelve corteza de lava bajo (x, y). La corteza está anclada al mundo (wx, wy): si el círculo se mueve, va prendiendo suelo nuevo y el viejo se apaga
+  const im = artGet('fx-magma'); if (!im || R < 8) return; const E = 0.58, N = 256, n = im.naturalHeight, k = N / (R * 2);
+  if (!efMgC) { efMgC = document.createElement('canvas'); efMgC.width = efMgC.height = N; for (let i = 0; i < 2; i++) { const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(im, i * n, 0, n, n, 0, 0, n, n); efMgP.push(c); } }
+  const q = efMgC.getContext('2d'), s = E * k, pon = (i, a) => { q.globalAlpha = a; q.save(); q.translate(N / 2 - wx * k, N / 2 - wy * k); q.scale(s, s); q.fillStyle = q.createPattern(efMgP[i], 'repeat'); q.fillRect((wx - R) / E, (wy - R) / E, R * 2 / E, R * 2 / E); q.restore(); };
+  q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, N, N); pon(0, 1); q.globalCompositeOperation = 'lighter'; pon(1, 0.4 + 0.3 * Math.sin(t * 5)); q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.drawImage(efEstHoja('magmaborde', 128, (b, H) => { const G = b.createRadialGradient(0, 0, 0, 0, 0, H); G.addColorStop(0, '#000'); G.addColorStop(0.8, 'rgba(0,0,0,.96)'); G.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = G; b.fillRect(-H, -H, H * 2, H * 2); }), 0, 0, N, N);
+  g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; g.drawImage(efMgC, x - R, y - R, R * 2, R * 2); g.restore();
 }

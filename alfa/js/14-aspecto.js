@@ -2021,7 +2021,8 @@ function drawBullet(b, cx, cy) {
     case 'hammer': drawTdHammer(b, x, y); break;   // Mjolnir (82-thor.js)
     case 'arrowp': case 'chain':
       if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
-      if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, 36, a)) {
+      if (b.style === 'arrowp') { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.75; ctx.drawImage(cdSoft('150,255,190'), -92, -6, 104, 12); ctx.drawImage(cdSoft('255,250,205'), -58, -2.5, 74, 5); ctx.restore(); }   // estela de viento
+      if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, b.style === 'chain' ? 36 : 44, a)) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.strokeStyle = b.style === 'chain' ? '#9ca3af' : '#a16207'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(6, 0); ctx.stroke();
       ctx.fillStyle = b.style === 'chain' ? '#ef4444' : '#e5e7eb'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(3, -4.5); ctx.lineTo(3, 4.5); ctx.closePath(); ctx.fill();
@@ -2687,6 +2688,10 @@ function drawPlayerOver(cx, cy) {
   if (P.c.id === 'glacial' && P.blizzard > 0 && !P.dead) {   // ventisca alrededor
 glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
   }
+  if (P.fireBreath && !P.dead) {   // aliento de fuego de Scorpion: arranca de golpe y se apaga encogiendo
+    const v = P.fireBreath.t, q = Math.min(1, (3 - v) * 6 + 0.25, v * 4 + 0.2), px = P.x - cx + Math.cos(P.angle) * (P.r + 3), py = P.y - cy + Math.sin(P.angle) * (P.r + 3);
+    efLanza(ctx, px, py, P.angle, 238 * q, 0.37, 'fuego', game.t);
+  }
   if (P.c.id === 'demonio' && game.t - (P.flameT || -9) < 0.15 && !P.dead) {   // cono de llamas del lanzallamas
     const blue = P.blueFire || ultBuff('hell'), range = P.c.range * P.rangeMult * (ultBuff('hell') ? 1.6 : 1);
     const x = P.x - cx + Math.cos(P.angle) * (P.r + 2), y = P.y - cy + Math.sin(P.angle) * (P.r + 2);
@@ -2889,12 +2894,12 @@ function hudMedalla(x, y, r, c, xp, nivel) {   // retrato con la experiencia alr
   ctx.textAlign = 'center'; ctx.font = '900 12px Segoe UI, sans-serif'; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(70,34,0,.9)'; ctx.strokeText(t, x, py + 4.5); ctx.fillStyle = '#fff'; ctx.fillText(t, x, py + 4.5); ctx.textAlign = 'left';
 }
 function hudCartel(tx, sub) {   // cartel de oleada, jefe o aviso: entra de golpe sobre una cinta de sombra con filos y rombos de su color
-  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), fase = /¡FASE/.test(tx), y = fase ? (MOBILE ? 104 : 136) : Math.max(VH * 0.3 - 12, game.boss && !game.boss.dead ? 184 : 0), L = efLetra(tx, col, jefe), z = Math.min((fase ? 21 : MOBILE ? 34 : 46) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = fase ? 34 : sub ? 96 : 72, cy = y + (sub ? 13 : 0) * (fase ? 0 : 1), x = VW / 2; if (fase) sub = '';   // el cambio de fase, en pequeño bajo la barra del jefe: no tapa la pelea
+  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), sube = jefe && el > 0.85 ? 1 - Math.pow(1 - Math.min(1, (el - 0.85) / 0.35), 3) : 0, fase = /¡FASE/.test(tx), y = fase ? (MOBILE ? 104 : 136) : Math.max(VH * 0.3 - 12, game.boss && !game.boss.dead ? 184 : 0) * (1 - sube) + (MOBILE ? 112 : 142) * sube, L = efLetra(tx, col, jefe), z = Math.min((fase ? 21 : (MOBILE ? 34 : 46) * (1 - 0.52 * sube)) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = fase ? 34 : (sub ? 96 : 72) - 56 * sube * (sub ? 1 : 0.5), cy = y + (sub ? 13 * (1 - sube) : 0) * (fase ? 0 : 1), x = VW / 2; if (fase) sub = '';   // el cambio de fase, en pequeño bajo la barra del jefe: no tapa la pelea
   ctx.save(); ctx.globalAlpha = al; const G = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0), b = efRGB(col); G.addColorStop(0, 'rgba(6,8,18,0)'); G.addColorStop(0.22, 'rgba(6,8,18,.66)'); G.addColorStop(0.78, 'rgba(6,8,18,.66)'); G.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = G; ctx.fillRect(x - W / 2, cy - H / 2, W, H);
   const F = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0); F.addColorStop(0, `rgba(${b},0)`); F.addColorStop(0.3, `rgba(${b},.95)`); F.addColorStop(0.7, `rgba(${b},.95)`); F.addColorStop(1, `rgba(${b},0)`); ctx.fillStyle = F; for (const s of [-1, 1]) { ctx.fillRect(x - W / 2, cy + s * H / 2 - 1, W, 2); ctx.save(); ctx.translate(x, cy + s * H / 2); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#0a0c16'; ctx.fillRect(-6.5, -6.5, 13, 13); ctx.fillStyle = col; ctx.fillRect(-4.2, -4.2, 8.4, 8.4); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-4.2, -4.2, 4.2, 4.2); ctx.restore(); ctx.fillStyle = F; }
   if (el < 0.9) { ctx.globalCompositeOperation = 'lighter'; const q = el / 0.9, u = x - W / 2 + W * (0.1 + 0.8 * q); ctx.globalAlpha = al * Math.sin(Math.PI * q); for (const s of [-1, 1]) ctx.drawImage(cdSoft(b), u - 90, cy + s * H / 2 - 7, 180, 14); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; }
   ctx.save(); ctx.translate(x, y); const e = z * (k < 1 ? 1.7 - 0.7 * rkBack(k) : 1); ctx.globalAlpha = al * Math.min(1, k * 2); ctx.scale(e, e); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(L.c, -L.c.width / 2, -L.c.height / 2 - 1); ctx.restore();
-  if (sub) { ctx.globalAlpha = al * clamp((el - 0.15) / 0.25, 0, 1); ctx.textAlign = 'center'; ctx.font = '600 16px Segoe UI, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,5,12,.8)'; ctx.strokeText(sub, x, y + 40, VW - 60); ctx.fillStyle = '#f2f5fb'; ctx.fillText(sub, x, y + 40, VW - 60); }
+  if (sub && sube < 1) { ctx.globalAlpha = al * clamp((el - 0.15) / 0.25, 0, 1) * (1 - sube); ctx.textAlign = 'center'; ctx.font = '600 16px Segoe UI, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,5,12,.8)'; ctx.strokeText(sub, x, y + 40, VW - 60); ctx.fillStyle = '#f2f5fb'; ctx.fillText(sub, x, y + 40, VW - 60); }
   ctx.restore();
 }
 const HUD_FASE = { k: '', m: 1 };

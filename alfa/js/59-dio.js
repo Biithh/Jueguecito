@@ -64,11 +64,7 @@ function drawZaWave(z, x, y, f) {   // la esfera que para el tiempo: crece invir
   g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 7; efCirc(g, x, y, R); g.globalAlpha = 1;
 }
 function diClock(g, x, y, R, frac, al, t) {   // reloj que se para (la aguja tiembla y se queda quieta)
-  g.save(); g.globalAlpha = al; g.translate(x, y);
-  g.strokeStyle = `rgba(${DI_G},.85)`; g.lineWidth = 3; efCirc(g, 0, 0, R); g.lineWidth = 1.5; efCirc(g, 0, 0, R * 0.9);
-  for (let i = 0; i < 12; i++) { const a = i * TAU / 12, L = i % 3 ? 0.08 : 0.16; g.beginPath(); g.moveTo(Math.cos(a) * R * (0.9 - L), Math.sin(a) * R * (0.9 - L)); g.lineTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88); g.stroke(); }
-  g.strokeStyle = `rgba(${DI_W},.9)`; g.lineWidth = 3; const ah = -Math.PI / 2 + frac * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(ah) * R * 0.7, Math.sin(ah) * R * 0.7); g.stroke();
-  g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-Math.PI / 3) * R * 0.45, Math.sin(-Math.PI / 3) * R * 0.45); g.stroke(); g.restore(); g.globalAlpha = 1;
+  efMandala(g, x, y, R * 1.1, 0, al, DI_G, 'esfera'); efAguja(g, x, y, R * 0.5, R * 0.075, -Math.PI / 3, DI_G, al); efAguja(g, x, y, R * 0.78, R * 0.055, -Math.PI / 2 + frac * TAU, DI_W, al);
 }
 function diTimeTop(cx, cy) {   // se llama después del filtro gris: Dio, El Mundo y lo suyo siguen en color
   const t = game.t;
@@ -81,6 +77,13 @@ function diTimeTop(cx, cy) {   // se llama después del filtro gris: Dio, El Mun
     const sec = Math.min(Math.floor(el), 9), tick = el < 0.6 ? el / 0.6 * 0.25 : 0.25 + Math.min(sec, 4) * 0.0; diClock(ctx, x, y - 64, 24, tick + Math.sin(el * 40) * (el < 0.6 ? 0.01 : 0), 0.85 * k, t);
     ctx.font = '900 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#1c1917'; const lab = Q.za > 1 ? `${Math.ceil(el)} s` : 'Toki wa ugokidasu…'; ctx.globalAlpha = k; ctx.strokeText(lab, x, y - 30); ctx.fillStyle = '#fde047'; ctx.fillText(lab, x, y - 30); ctx.globalAlpha = 1;
     if (Math.random() < 0.06) diKana(Q.x + rand(-150, 150), Q.y + rand(-120, 80), rand(24, 32), 'ゴ', '#d8b4fe', 1.3, -15);
+  }
+  for (const Q of players) {   // quien para el tiempo sin ser Dio (Jotaro) también conserva su color, con su espíritu y la cuenta atrás en morado
+    if (Q.dead || Q.c.id === 'dio' || !(Q.tstop > 0) || Q.za > 0) continue; const x = Q.x - cx, y = Q.y - cy, L = 4 * (Q.stopLong || 1), el = Math.max(0, L - Q.tstop), k = Math.min(1, el / 0.3) * Math.min(1, Q.tstop / 0.3);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * k; ctx.drawImage(rkGlowSpr('168,85,247'), x - 62, y - 62, 124, 124); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    for (const s of slashes) if ((s.o || P) === Q) asP(Q, () => drawSlash(s, cx, cy)); drawAvatar(Q.c, x, y, Q.angle, { pl: Q, big: true, t }); if (Q.c.id === 'anima') ayStar(Q, cx, cy);
+    efMandala(ctx, x, y - 66, 27, 0, 0.9 * k, '196,150,255', 'esfera'); efAguja(ctx, x, y - 66, 13, 2, -Math.PI / 3, '196,150,255', 0.9 * k); efAguja(ctx, x, y - 66, 19, 1.6, -Math.PI / 2 + clamp(el / L, 0, 1) * TAU, '255,255,255', 0.9 * k);
+    ctx.font = '900 16px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a1030'; const lab = Q.tstop > 0.7 ? `${Math.ceil(Q.tstop)} s` : 'El tiempo vuelve a moverse'; ctx.globalAlpha = k; ctx.strokeText(lab, x, y - 30); ctx.fillStyle = '#e2ccff'; ctx.fillText(lab, x, y - 30); ctx.globalAlpha = 1;
   }
   for (const Q of players) { const st = Q._di; if (st && st.za && !(Q.za > 0)) { st.za = 0; rfx({ k: 'diresume', x: Q.x, y: Q.y, life: 0.5 }); } }   // el tiempo vuelve
 }
