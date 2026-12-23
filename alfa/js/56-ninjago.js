@@ -95,7 +95,7 @@ function kaDashFx(Q) { rkGlow(Q.x, Q.y, 80, 0.25, '249,115,22'); rkRing(Q.x, Q.y
 // ---------------------------------------------------------------- capas
 function drawNinjaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'znfrost') { const f = o.t / o.life; znFrostDraw(g, o.x - cx, o.y - cy, o.r * rkOut(Math.min(1, o.t / 0.25)), o.rot, 0.7 * (1 - f * f)); }
+  for (const o of KFX) if (o.k === 'znfrost') { const f = o.t / o.life; if (OPT.fx === 'bajo') znFrostDraw(g, o.x - cx, o.y - cy, o.r * rkOut(Math.min(1, o.t / 0.25)), o.rot, 0.7 * (1 - f * f)); else znSueloHelado(g, o.x - cx, o.y - cy, o.r * 1.12 * rkOut(Math.min(1, o.t / 0.3)), o.rot, 0.95 * (1 - f * f * f)); }
   for (const o of KFX) if (o.k === 'jyburn') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.45 * (1 - f); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.26 + o.seed; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * o.r, y + Math.sin(a) * o.r); } g.stroke(); g.fillStyle = 'rgba(15,23,42,.6)'; g.beginPath(); g.arc(x, y, o.r * 0.35, 0, TAU); g.fill(); }
   for (const o of KFX) if (o.k === 'njscorch') { const f = o.t / o.life; g.globalAlpha = 0.35 * (1 - f) * Math.min(1, o.t / 0.1); g.fillStyle = '#1c0a05'; g.beginPath(); g.arc(o.x - cx, o.y - cy, o.r, 0, TAU); g.fill(); }
   g.globalAlpha = 1; njSpinEnd();
@@ -148,6 +148,18 @@ function znElemTick(Q, R) {   // ventisca del Spinjitzu de hielo
   if (Math.random() < 0.08) kfx({ k: 'znfrost', x: Q.x + rand(-40, 40), y: Q.y + rand(-40, 40), r: rand(30, 50), life: 2, rot: Math.random() });
   if (Math.random() < 0.15) { const a = Math.random() * TAU; rfx({ k: 'znflake', x: Q.x + Math.cos(a) * rand(40, 100), y: Q.y + Math.sin(a) * rand(40, 100), life: 0.5, R: rand(8, 14), rot: Math.random() }); }
 }
+const znHeladas = [];
+function znHelada(n) {   // hoja de escarcha dibujada una vez: seis helechos de hielo que se afinan, con ramas que se ramifican, canto de luz y sombra
+  if (znHeladas[n]) return znHeladas[n];
+  const S = 384, H = S / 2, c = znHeladas[n] = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), T = []; let sd = n * 60 + 1; const rnd = () => srnd(sd++, 5203);
+  const rama = (x, y, a, L, w, niv) => { const N = Math.max(4, Math.round(L / 9)), P = [[x, y, w]]; let b = a; for (let i = 1; i <= N; i++) { b += (rnd() - 0.5) * (niv ? 0.16 : 0.1); x += Math.cos(b) * L / N; y += Math.sin(b) * L / N; P.push([x, y, w * (1 - i / N) + 0.25]); if (niv < 2 && i > 1 && i < N) for (const s of [-1, 1]) if (rnd() < 0.86) rama(x, y, b + s * (0.92 + rnd() * 0.24), L * (niv ? 0.26 : 0.4) * (1 - i / N * 0.72) * (0.7 + rnd() * 0.5), w * 0.5 * (1 - i / N * 0.5), niv + 1); } T.push(P); };
+  for (let i = 0; i < 6; i++) rama(H, H, i * TAU / 6 + (rnd() - 0.5) * 0.14, H * (0.8 + rnd() * 0.16), 6.2, 0);
+  const pinta = (dx, dy, k, col, al) => { q.fillStyle = col; q.globalAlpha = al; for (const P of T) { q.beginPath(); const D = P.map((p, i) => { const o = P[Math.min(P.length - 1, i + 1)], r = P[Math.max(0, i - 1)], L = Math.hypot(o[0] - r[0], o[1] - r[1]) || 1; return [-(o[1] - r[1]) / L, (o[0] - r[0]) / L]; }); P.forEach((p, i) => q.lineTo(p[0] + dx + D[i][0] * p[2] * k, p[1] + dy + D[i][1] * p[2] * k)); for (let i = P.length - 1; i >= 0; i--) q.lineTo(P[i][0] + dx - D[i][0] * P[i][2] * k, P[i][1] + dy - D[i][1] * P[i][2] * k); q.fill(); } };
+  let G = q.createRadialGradient(H, H, 0, H, H, H); G.addColorStop(0, 'rgba(214,240,255,.62)'); G.addColorStop(0.55, 'rgba(190,228,250,.34)'); G.addColorStop(1, 'rgba(190,228,250,0)'); q.fillStyle = G; q.fillRect(0, 0, S, S);
+  for (let i = 0; i < 420; i++) { const a = rnd() * TAU, d = H * Math.sqrt(rnd()) * 0.94; q.globalAlpha = 0.5 * (1 - d / H) + 0.08; q.fillStyle = i % 3 ? '#ffffff' : '#9fd4f2'; q.fillRect(H + Math.cos(a) * d, H + Math.sin(a) * d, 1 + rnd() * 1.6, 1 + rnd() * 1.6); }
+  pinta(1.8, 2.6, 1.15, '#2f6d96', 0.42); pinta(0, 0, 1, '#a9dcf7', 0.95); pinta(-0.7, -0.9, 0.5, '#ffffff', 0.95); q.globalAlpha = 1; return c;
+}
+function znSueloHelado(g, x, y, R, rot, al) { const c = znHelada(Math.floor(Math.abs(rot) * 97) % 3); g.globalAlpha = al; g.save(); g.translate(x, y); g.rotate(rot * TAU); g.drawImage(c, -R, -R, R * 2, R * 2); g.restore(); g.globalAlpha = 1; }
 function znFrostDraw(g, x, y, R, rot, al) {   // escarcha en el suelo: copo de 6 brazos con ramitas, como helechos de hielo
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = 'rgba(224,242,254,.9)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath();
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); g.moveTo(0, 0); g.lineTo(ca * R, sa * R); for (let j = 1; j <= 3; j++) { const d = R * j / 4, L = R * (0.32 - j * 0.06); for (const s2 of [-1, 1]) { const b = a + s2 * 0.7; g.moveTo(ca * d, sa * d); g.lineTo(ca * d + Math.cos(b) * L, sa * d + Math.sin(b) * L); } } }
