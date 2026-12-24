@@ -40,10 +40,27 @@ function drawHcRune(b, x, y) {
 function hcHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 30 + b.r * 2, 0.16, HC_OR); rkRing(e.x, e.y, 4, 26 + b.r * 2, 0.25, 2.5, HC_GOLD, 0); for (let i = 0; i < 5; i++) { const aa = a + rand(-1.2, 1.2), v = rand(120, 260); hcSpark(e.x, e.y, Math.cos(aa) * v, Math.sin(aa) * v); } }
 
 // ---------------------------------------------------------------- portal del anillo de los hechiceros
+// El otro lado: por el hueco se ve el sitio al que lleva (z.qx, z.qy), con su suelo y con quien ande por allí. Se mueve un poco al andar, como una ventana.
+function hcVentana(z, x, y, R, al) {
+  const g = ctx, E = 0.66, W = 108, s = g.getTransform().a, q = ftOn() ? ftNitida() : 0;
+  if (!z._v || z._vq !== q) { z._v = Suelo.trozo(z.qx - W, z.qy - W, W * 2, Math.min(2, s) * E); z._vq = q; }   // una foto del suelo por portal; se repite si llega la foto grande del mapa
+  const px = clamp((z.x - me.x) * -0.045, -16, 16), py = clamp((z.y - me.y) * -0.045, -16, 16);
+  g.save(); g.globalAlpha = al; g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.fillStyle = '#0b0614'; g.fillRect(x - R, y - R, R * 2, R * 2); g.translate(x + px, y + py); g.scale(E, E);
+  g.drawImage(z._v, -W, -W, W * 2, W * 2); g.translate(-300, -300);
+  const ve = u => !u.dead && Math.abs(u.x - z.qx) < W + u.r && Math.abs(u.y - z.qy) < W + u.r;
+  if (OPT.fx !== 'bajo') { let n = 0; for (const e of enemies) if (e.type !== 'jefe' && ve(e) && n++ < 6) { g.save(); drawEnemy(e, z.qx - 300, z.qy - 300); g.restore(); } }
+  for (const Q of players) if (ve(Q) && !Q.jump && !Q.tunnel && !(Q.duoB > 0)) drawAvatar(Q.c, Q.x - z.qx + 300, Q.y - z.qy + 300, Q.angle, { t: game.t, scale: 1 });
+  g.restore();
+  g.save(); g.globalAlpha = al; const S = rkSpr('hcfondo', 128, (h, L) => { const G = h.createRadialGradient(L / 2, L / 2, L * 0.24, L / 2, L / 2, L / 2); G.addColorStop(0, 'rgba(20,8,30,0)'); G.addColorStop(0.62, 'rgba(30,10,20,.22)'); G.addColorStop(0.88, 'rgba(120,45,5,.62)'); G.addColorStop(1, 'rgba(255,140,40,.95)'); h.fillStyle = G; h.beginPath(); h.arc(L / 2, L / 2, L / 2, 0, TAU); h.fill(); }); g.drawImage(S, x - R, y - R, R * 2, R * 2);   // el borde da profundidad
+  g.lineCap = 'round'; for (const [c, w] of [['#7a2604', 8], ['#ff7a12', 4.6], ['#ffdf9a', 1.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }
+  const n = OPT.fx === 'bajo' ? 8 : 22, t = z.t; for (let j = 0; j < n; j++) { const f = (t * 2.2 + srnd(j, 5)) % 1, a = t * 7 + j * TAU / n, l = 7 + 17 * srnd(j, 9), c = Math.cos(a), b = Math.sin(a), X = x + c * (R + f * 20), Y = y + b * (R + f * 20); g.globalAlpha = al * (1 - f); g.strokeStyle = j % 3 ? '#ff9a2a' : '#ffe9a8'; g.lineWidth = 2.6 * (1 - f) + 0.6; g.beginPath(); g.moveTo(X, Y); g.lineTo(X - b * l + c * l * 0.5, Y + c * l + b * l * 0.5); g.stroke(); }
+  g.restore();
+}
 function drawHcPortal(z, x, y) {
-  const g = ctx, op = rkBack(Math.min(1, z.t / 0.3)), cl = Math.min(1, (z.life - z.t) / 0.4), R = (z.r + 6) * op * (0.3 + 0.7 * cl), t = z.t;
+  const g = ctx, op = rkBack(Math.min(1, z.t / 0.3)), cl = Math.min(1, (z.life - z.t) / 0.4), R = (z.r + (z.qx === undefined ? 6 : 12)) * op * (0.3 + 0.7 * cl), t = z.t;
   if (R < 1) return;
-  g.save(); g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();   // dentro, el otro lado
+  if (z.qx !== undefined && x > -80 && y > -80 && x < VW + 80 && y < VH + 80) hcVentana(z, x, y, R, cl);
+  g.save(); if (z.qx === undefined) { g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }   // dentro, el otro lado
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; aro(g, x, y, R);   // halo del borde
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, a, a + 0.18); g.stroke(); }   // segundo aro que gira al revés
@@ -54,7 +71,7 @@ function drawHcPortal(z, x, y) {
     g.globalAlpha = cl * (0.6 + 0.4 * Math.sin(t * 25 + i)); g.strokeStyle = i % 3 ? `rgb(${HC_OR})` : `rgb(${HC_GOLD})`; g.lineWidth = i % 3 ? 3.5 : 2; g.beginPath(); g.arc(x, y, rr, a, a + len); g.stroke();
   }
   if (dp < 1) { const ha = dp * TAU + t * 7; g.globalAlpha = 1; g.drawImage(rkGlowSpr(HC_GOLD), x + Math.cos(ha) * R - 9, y + Math.sin(ha) * R - 9, 18, 18); if (Math.random() < 0.8) hcSpark(z.x + Math.cos(ha) * R, z.y + Math.sin(ha) * R, rand(-80, 80), rand(-40, 120), HC_GOLD); }
-  g.globalAlpha = 0.3 * cl; g.drawImage(rkGlowSpr(HC_OR), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6); g.restore();
+  g.globalAlpha = (z.qx === undefined ? 0.3 : 0.12) * cl; g.drawImage(rkGlowSpr(HC_OR), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6); g.restore();
   if (z.t < 0.1 && !z._hc) { z._hc = 1; rkRing(z.x, z.y, 4, 70, 0.35, 4, HC_GOLD, 0); for (let i = 0; i < 10; i++) { const a = Math.random() * TAU, v = rand(150, 300); hcSpark(z.x, z.y, Math.cos(a) * v, Math.sin(a) * v); } }
   if (Math.random() < 0.9 * cl) { const a = Math.random() * TAU, v = rand(90, 200), tg = a + Math.PI / 2; hcSpark(z.x + Math.cos(a) * R, z.y + Math.sin(a) * R, Math.cos(tg) * v, Math.sin(tg) * v + 30); }   // chispas que salen despedidas
 }

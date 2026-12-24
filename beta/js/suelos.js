@@ -14,10 +14,9 @@ const Suelo = (() => {
   const MEDIO = new Set(['ooo', 'claro', 'sanctum', 'jurasico', 'base', 'helado']), tono = b => ftOn(b) ? !FT[b].bajo && !!BIOMES[b].grade : !TAPADO.has(b) && !MEDIO.has(b) && !!(BIOMES[b] && BIOMES[b].grade);
   let hojas = new Map(), libres = [], quien = '', salas = null, pat = null, cual = 0, nitida = 0;
   const soltar = () => { for (const h of hojas.values()) h.c.width = 0; for (const c of libres) c.width = 0; hojas = new Map(); libres = []; quien = ''; };
-  function hornea(k, i, j, s) {
-    const lado = Math.ceil(T * s) + B, h = hojas.get(k) || { c: libres.pop() || document.createElement('canvas') }, c = h.c;
-    if (c.width !== lado || c.height !== lado) { c.width = lado; c.height = lado; }
-    const g = c.getContext('2d'), vw = VW, vh = VH, x = i * T, y = j * T, v = lado / s;
+  // pinta en el lienzo c el trozo de suelo que empieza en (x, y), a s píxeles por unidad
+  function retrato(c, x, y, s, lado) {
+    const g = c.getContext('2d'), vw = VW, vh = VH, v = lado / s;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, lado, lado); g.setTransform(s, 0, 0, s, 0, 0); g.save();
     VW = VH = v; sueloParte = 1;
     try {
@@ -29,6 +28,13 @@ const Suelo = (() => {
         if (tono(curBiome)) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = BIOMES[curBiome].grade; ctx.fillRect(0, 0, v, v); }
       });
     } finally { VW = vw; VH = vh; sueloParte = 0; g.restore(); }
+  }
+  // suelo de un cuadro suelto del mapa (lo que se ve por los portales de Doctor Strange)
+  function trozo(x, y, v, s) { const c = document.createElement('canvas'); c.width = c.height = Math.ceil(v * s); if (!ftOn() && !groundPatterns[curBiome]) makeGround(); retrato(c, x, y, s, c.width); return c; }
+  function hornea(k, i, j, s) {
+    const lado = Math.ceil(T * s) + B, h = hojas.get(k) || { c: libres.pop() || document.createElement('canvas') }, c = h.c;
+    if (c.width !== lado || c.height !== lado) { c.width = lado; c.height = lado; }
+    retrato(c, i * T, j * T, s, lado);
     h.s = s; h.i = i; h.j = j; h.q = nitida; h.u = cual; hojas.set(k, h); return h;
   }
   function pinta(cx, cy) {
@@ -112,5 +118,5 @@ const Suelo = (() => {
     for (const [c, R] of [['#fcff9566', 4], ['#fffebe', 1.5]]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < L.length; k += 2) { ctx.moveTo(L[k] + R, L[k + 1]); ctx.arc(L[k], L[k + 1], R, 0, TAU); } ctx.fill(); }
   }
   function vivo(cx, cy) { const f = V[curBiome]; if (!f) return; ctx.save(); ctx.translate(-cx, -cy); ctx.beginPath(); ctx.rect(0, 0, WORLD.w, WORLD.h); ctx.clip(); f(cx, cy, game.t); ctx.restore(); }
-  return { pinta, vivo, tono, soltar, TAPADO, ENCIMA, get n() { return hojas.size; } };
+  return { pinta, trozo, vivo, tono, soltar, TAPADO, ENCIMA, get n() { return hojas.size; } };
 })();

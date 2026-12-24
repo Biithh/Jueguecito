@@ -586,7 +586,8 @@ function abilityBody() {
     pushOutSolids(P);
     rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.4, color: '#e879f9' });
     const pa = { type: 'portal', x: ox, y: oy, r: 30, t: 0, life: 8, tick: 0 }, pb = { type: 'portal', x: P.x, y: P.y, r: 30, t: 0, life: 8, tick: 0 };
-    pa.to = pb; pb.to = pa; zones.push(pa, pb);
+    pa.to = pb; pb.to = pa; pa.qx = pb.x; pa.qy = pb.y; pb.qx = pa.x; pb.qy = pa.y;   // qx, qy: lo que se ve por el portal
+    zones.push(pa, pb);
     P.portalCd = 1;
     if (P.portalBoom) explosionAt(P.x, P.y, 50 * P.wDmg, 110, '#e879f9');
     sfx('magic');
