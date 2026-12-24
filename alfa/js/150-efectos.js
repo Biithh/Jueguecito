@@ -1098,10 +1098,10 @@ function efDanzaFuego(g, o, cx, cy) {   // danza del dios del fuego: rueda de ll
   g.restore();
 }
 function efTajoFuego(b, x, y, a) {   // tajo de fuego en vuelo: media luna al rojo, afilada en las dos puntas, con las llamas pegadas a la espalda
-  b._ef3 = 3; const g = ctx, t = game.t, R = 34, sd = Math.abs(b.vx) % 7, low = OPT.fx === 'bajo', V = low ? [-0.55, 0.05, 0.6] : [-0.95, -0.55, -0.15, 0.25, 0.62, 0.98]; g.save(); g.translate(x, y); g.rotate(a); g.translate(-R * 0.62, 0);
-  g.globalAlpha = 0.22; g.fillStyle = '#1a0a04'; g.beginPath(); g.ellipse(R * 0.55 + 4, 8, 18, 30, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.65; g.drawImage(cdSoft('255,110,26'), -26, -56, 112, 112); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  for (const [i, v] of V.entries()) efLengua(g, 'fuego', Math.cos(v) * R * 0.86, Math.sin(v) * R * 0.92, (30 + 20 * Math.cos(v * 1.3)) * (0.9 + 0.12 * Math.sin(t * 19 + i * 2 + sd)), Math.PI - v * 0.55 + 0.1 * Math.sin(t * 15 + sd + i * 1.7), t * 1.4 + i * 0.37 + sd, 0.95, i % 2);
-  efZarpa(g, 0, 0, R, -1.42, 1.42, 9, '#e8420c', 1, '#ff9a2a', 0.5); efZarpa(g, 0, 0, R + 1.5, -1.2, 1.2, 4.6, '#ffc545', 1, '#fff6d2', 0.3); g.restore(); return true;
+  b._ef3 = 3; const g = ctx, t = game.t, R = 54, sd = Math.abs(b.vx) % 7, low = OPT.fx === 'bajo', V = low ? [-0.36, 0.03, 0.4] : [-0.62, -0.36, -0.1, 0.16, 0.4, 0.64]; g.save(); g.translate(x, y); g.rotate(a); g.translate(-R * 0.76, 0);
+  g.globalAlpha = 0.22; g.fillStyle = '#1a0a04'; g.beginPath(); g.ellipse(R * 0.76 + 4, 8, 14, 34, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.65; g.drawImage(cdSoft('255,110,26'), -14, -56, 112, 112); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  for (const [i, v] of V.entries()) efLengua(g, 'fuego', Math.cos(v) * R * 0.93, Math.sin(v) * R * 0.95, (30 + 20 * Math.cos(v * 1.3)) * (0.9 + 0.12 * Math.sin(t * 19 + i * 2 + sd)), Math.PI - v * 0.55 + 0.1 * Math.sin(t * 15 + sd + i * 1.7), t * 1.4 + i * 0.37 + sd, 0.95, i % 2);
+  efZarpa(g, 0, 0, R, -0.88, 0.88, 9, '#e8420c', 1, '#ff9a2a', 0.5); efZarpa(g, 0, 0, R + 1.5, -0.74, 0.74, 4.6, '#ffc545', 1, '#fff6d2', 0.3); g.restore(); return true;
 }
 function efMordisco(g, o, cx, cy) {   // dentellada: las dos quijadas se abren, se cierran de golpe sobre la presa y sueltan un chasquido de luz
   const im = artGet('fx-quijada'), u = o.t / o.life; if (!im) return; const N = im.naturalWidth, x = o.x - cx, y = o.y - cy, R = o.R, ab = u < 0.3 ? 0.55 + 0.45 * Math.sin(u / 0.3 * Math.PI / 2) : u < 0.42 ? 1 - (u - 0.3) / 0.12 : 0, v = Math.min(1, u * 9) * (u > 0.62 ? 1 - (u - 0.62) / 0.38 : 1), s = R * 1.45 * (u < 0.42 ? 1.08 - 0.08 * u / 0.42 : 1 + 0.05 * Math.sin((u - 0.42) * 40) * (1 - u));

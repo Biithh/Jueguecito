@@ -804,7 +804,7 @@ function gomaBrazo(g, x0, y0, cx, cy, x1, y1, w, sz, col, manga, f, ext) {   // 
   cinta(-sy * 0.42, -sy * 0.78); g.fillStyle = shadeColor(col, 0.55); g.globalAlpha *= 0.85; g.fill(); g.globalAlpha /= 0.85;
   g.strokeStyle = shadeColor(col, -0.55); g.lineCap = 'round'; const P0 = 34, off = (f * 210) % P0;   // pliegues de la piel al estirarse
   for (let s = 18 + off; s < L - sz * 0.8; s += P0) { const i = Math.min(n - 1, Math.floor(s / L * n)), q = s / L * n - i, a = C[i], b = C[i + 1], x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q, e = a[4] * 0.92, tx = -a[3], ty = a[2]; g.globalAlpha *= 0.34; g.lineWidth = Math.max(1, w * 0.13); g.beginPath(); g.moveTo(x + a[2] * e * sy, y + a[3] * e * sy); g.quadraticCurveTo(x - tx * w * 0.5, y - ty * w * 0.5, x - a[2] * e * 0.1 * sy, y - a[3] * e * 0.1 * sy); g.stroke(); g.globalAlpha /= 0.34; }
-  if (manga) { const m = Math.max(1, Math.min(n, Math.round(n * Math.min(0.3, 14 / L)))), a = Math.atan2(C[m][1] - y0, C[m][0] - x0); g.translate(x0, y0); g.rotate(a); const e = w * 1.55; g.beginPath(); g.moveTo(-6, -e * 0.95); g.quadraticCurveTo(6, -e * 1.15, 12, -e * 1.02); g.quadraticCurveTo(17, 0, 12, e * 1.02); g.quadraticCurveTo(6, e * 1.15, -6, e * 0.95); g.closePath(); g.fillStyle = manga; g.fill(); g.strokeStyle = shadeColor(manga, -0.6); g.lineWidth = 2; g.stroke(); }
+  if (manga) { const m = Math.max(1, Math.min(n, Math.round(n * Math.min(0.3, 14 / L)))), a = Math.atan2(C[m][1] - y0, C[m][0] - x0); g.translate(x0, y0); g.rotate(a); const e = Math.min(w * 1.55, w * 0.8 + 6); g.beginPath(); g.moveTo(-6, -e * 0.95); g.quadraticCurveTo(6, -e * 1.15, 12, -e * 1.02); g.quadraticCurveTo(17, 0, 12, e * 1.02); g.quadraticCurveTo(6, e * 1.15, -6, e * 0.95); g.closePath(); g.fillStyle = manga; g.fill(); g.strokeStyle = shadeColor(manga, -0.6); g.lineWidth = 2; g.stroke(); }
   g.restore();
 }
 function fistColor(c) { const H = HEROES[c.hero || c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
@@ -1424,7 +1424,7 @@ function drawGem(g, cx, cy) {
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
 function drawFist(x, y, ang, sz, col) {
   if (col === '#78716d' && artGet('fx-golem')) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); goPieza(2, 0, 0, sz * 1.9); ctx.restore(); return; }   // los puños del Gólem son de piedra
-  { const T = efHoja('fx-puno', efPiel(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
+  { const T = efHoja('fx-puno', efPiel(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; const F = efEstHoja('puno' + efPiel(col) + (sz > 26 ? 'G' : 'P'), 256, (q, H) => { const N = efHoja('fx-puno', shadeColor(efPiel(col), -0.82), 208, 208), h = H * 0.88, w = H * (sz > 26 ? 0.028 : 0.066); q.imageSmoothingQuality = 'high'; if (N) for (let i = 0; i < 12; i++) q.drawImage(N, -h + Math.cos(i * TAU / 12) * w, -h + Math.sin(i * TAU / 12) * w, h * 2, h * 2); q.drawImage(T, -h, -h, h * 2, h * 2); }), k = s / 0.88; ctx.drawImage(F, -k, -k, k * 2, k * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(2, 3, sz * 1.05, sz * 0.95, 0, 0, TAU); ctx.fill();
@@ -1752,7 +1752,7 @@ function drawSlash(s, cx, cy) {
     ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(fx, fy, 9, 6, ang, 0, TAU); ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5; ctx.stroke();   // pie
   } else if (s.style === 'stretch') {   // brazo de goma que se estira con un puño gigante al final
     const own = s.o || P, ext = f < 0.4 ? f / 0.4 : 1 - (f - 0.4) / 0.6, r = s.range * ext;
-    const th = (own && own.giant > 0 ? 2.2 : 1) * (s.big ? Math.sqrt(s.big) : 1), sz = (own ? own.r : 15) * 0.95 * (own && own.giant > 0 ? 2.2 : 1) * (own && own.c && own.c.id === 'elastico' ? 1.15 : 1) * (s.big || 1);
+    const th = (own && own.giant > 0 ? 2.2 : 1) * (s.big ? Math.sqrt(s.big) : 1), sz = (own ? own.r : 15) * 0.95 * (own && own.giant > 0 ? 2.2 : 1) * (own && own.c && own.c.id === 'elastico' ? 1.15 : 1) * (s.big ? 1 + (s.big - 1) * Math.min(1, (f < 0.4 ? 0.55 + 1.2 * ext : 0.12 + 1.15 * ext)) : 1);   // el puño gigante se desinfla al volver al hombro
     const side = (s.flip || 1) * (own ? own.r * 0.7 : 10), sx2 = x + Math.cos(s.ang + Math.PI / 2) * side, sy2 = y + Math.sin(s.ang + Math.PI / 2) * side;
     const px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r), col = own ? fistColor(own.c) : '#fcd9b6';
     const wob = Math.sin(f * 30) * 6 * (1 - ext), mx = (sx2 + px) / 2 + Math.cos(s.ang + Math.PI / 2) * wob, my = (sy2 + py) / 2 + Math.sin(s.ang + Math.PI / 2) * wob;
@@ -2132,7 +2132,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'optic': {
-      if (efDardo(ctx, b, x, y, a, 58, Math.max(6, b.r * 1.5), '#ff2d2d')) break;
+      if (efDardo(ctx, b, x, y, a, 74, Math.max(8, b.r * 1.9), '#ff2d2d')) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const G = ctx.createLinearGradient(6, 0, -52, 0); G.addColorStop(0, '#ffffff'); G.addColorStop(0.6, '#ffe3df'); G.addColorStop(1, 'rgba(255,170,160,0)'); ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(9, 0); ctx.quadraticCurveTo(0, -3.1, -14, -2.4); ctx.lineTo(-56, 0); ctx.lineTo(-14, 2.4); ctx.quadraticCurveTo(0, 3.1, 9, 0); ctx.fill(); ctx.restore(); break; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const [w, col] of [[8, 'rgba(239,68,68,.45)'], [3, '#fee2e2']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 46, y - Math.sin(a) * 46); ctx.lineTo(x, y); ctx.stroke(); }
       ctx.restore(); break;
@@ -2790,8 +2790,10 @@ glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
     }
     ctx.restore();
     if (w.kind === 'prodigio' && P.c.id === 'elastico') {   // infla el puño gigante echándolo hacia atrás
-      const pull = 14 + f * 30, sh = rand(-2, 2) * f, fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
-      drawFist(fx, fy, P.angle, P.r * (0.9 + f * 3.4), fistColor(P.c));
+      const e = f * f * (3 - 2 * f), pull = 16 + e * 104, sh = Math.sin(game.t * 71) * 2.4 * f, la = P.angle + Math.PI - 0.42 * (1 - e * 0.4), fx = x + Math.cos(la) * pull + sh, fy = y + Math.sin(la) * pull - sh, sz = P.r * (0.9 + e * 3.4) * (1 + 0.05 * Math.sin(game.t * 34) * f), col = fistColor(P.c), hx = x - Math.sin(P.angle) * P.r * 0.72, hy = y + Math.cos(P.angle) * P.r * 0.72;
+      const d = Math.hypot(fx - hx, fy - hy), nx = -(fy - hy) / d, ny = (fx - hx) / d; gomaBrazo(ctx, hx, hy, (hx + fx) / 2 + nx * 16 * f, (hy + fy) / 2 + ny * 16 * f, fx - Math.cos(la) * sz * 0.5, fy - Math.sin(la) * sz * 0.5, 5.2 + 5 * e, sz * 0.8, col, animSuit(P.c), f, e);
+      drawFist(fx, fy, P.angle, sz, col);
+      if (f > 0.35) for (let k = 0; k < (OPT.fx === 'bajo' ? 3 : 7); k++) { const u = (game.t * 1.6 + srnd(k, 2995)) % 1, q = srnd(k, 2996) * TAU; efBocanada(ctx, fx + Math.cos(q) * sz * (1.1 + 0.7 * u), fy + Math.sin(q) * sz * (1.1 + 0.7 * u), 9 + 15 * u, u, '#ffffff', 0.55 * Math.sin(Math.PI * u) * f, k); }   // vapor de la piel al inflarse
     } else if (w.kind === 'prodigio' || w.kind === 'punch') {   // echa el puño hacia atrás antes del golpe
       const pull = 10 + f * 16, sh = rand(-1.5, 1.5) * f;
       const fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;

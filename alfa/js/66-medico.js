@@ -62,7 +62,13 @@ function mdSaw(Q, hits) {
 function mdUberStart(Q, T) { rkGlow(Q.x, Q.y, 240, 0.4, MD_GOLD); rkRing(Q.x, Q.y, 10, 220, 0.45, 8, MD_GOLD, 0); rkRing(Q.x, Q.y, 6, 160, 0.35, 3, '255,255,255', 0); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * 200, Q.y + Math.sin(a) * 200, 0.25, MD_GOLD); } if (T && T !== Q) rkRing(T.x, T.y, 6, 80, 0.4, 5, MD_GOLD, 0); }
 
 // ---------------------------------------------------------------- capas
-function drawMedicoGround(cx, cy) { for (const o of KFX) if (o.k === 'mdsplat') { const f = o.t / o.life; efSalpicon(ctx, o.x - cx, o.y - cy, o.r * (0.6 + 0.4 * Math.min(1, o.t / 0.12)), '#38b6f2', 0.85 * Math.min(1, o.t / 0.08) * (1 - f * f), o.seed); } }
+function mdCharco(g, o, x, y) {   // la medicina de la jeringa: charco translúcido con canto claro, espuma que burbujea y gotas sueltas; se encoge al secarse
+  const f = o.t / o.life, n = Math.min(1, o.t / 0.16), r = o.r * (0.45 + 0.55 * rkBack(n)) * (1 - 0.22 * f * f), al = Math.min(1, o.t / 0.06) * (1 - f ** 3), k = Math.floor(Math.abs(o.seed) * 7), q = k % 4, W = (c, s, a, i = 0, gi = 0) => { const h = efHoja('fx-mancha', c, 384, 384), j = (q + i) % 4; if (!h) return; g.save(); g.rotate(o.seed * 3 + gi); g.globalAlpha = al * a; g.drawImage(h, (j % 2) * 192, (j >> 1) * 192, 192, 192, -r * s, -r * s, r * s * 2, r * s * 2); g.restore(); };
+  g.save(); g.translate(x, y); g.save(); g.translate(3, 5); W('#0a2434', 1.36, 0.34); g.restore(); W('#c9f1ff', 1.36, 0.7); W('#4fc0ee', 1.27, 0.85); W('#8fe0fb', 0.98, 0.5, 1, 1.9);
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 6 : 15); i++) { const u = (game.t * (0.55 + 0.5 * srnd(k + i, 811)) + srnd(k + i, 812)) % 1, a = srnd(k + i, 813) * TAU, d = r * 0.78 * Math.sqrt(srnd(k + i, 814)), s = (2.2 + 4.2 * srnd(k + i, 815)) * (0.35 + 0.65 * u), v = al * (u > 0.88 ? (1 - u) / 0.12 : 1), X = Math.cos(a) * d, Y = Math.sin(a) * d; g.globalAlpha = 0.32 * v; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); g.globalAlpha = 0.9 * v; g.strokeStyle = '#eafaff'; g.lineWidth = 1; efCurvo(g, X, Y, s, 2.6, 5.4); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.35, Y - s * 0.4, s * 0.2, 0, TAU); g.fill(); }
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = -2.5 + i * 0.6; g.save(); g.translate(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42); g.rotate(a + 1.57); g.globalAlpha = al * 0.7; g.drawImage(cdSoft('255,255,255'), -r * 0.17, -r * 0.045, r * 0.34, r * 0.09); g.restore(); } g.restore();
+}
+function drawMedicoGround(cx, cy) { for (const o of KFX) if (o.k === 'mdsplat') mdCharco(ctx, o, o.x - cx, o.y - cy); }
 function drawMedicoAir(cx, cy) {
   const g = ctx;
   for (const Q of players) if (Q.c.id === 'medico' && Q.uber > 0 && !Q.dead) { mdUberShine(Q, cx, cy); const T = Q.beamIdx >= 0 ? players.find(o => o.idx === Q.beamIdx) : null; if (T && !T.dead && T !== Q) mdUberShine(T, cx, cy); }
