@@ -286,8 +286,8 @@ function propsMsg(travel) {
   if (travel) m.travel = 1;
   return m;
 }
-function drawPortal(cx, cy) { Umbral.suelo(cx, cy); }   // el portal y la puerta temporal (umbral.js)
-function drawPortalArrow() { Umbral.flecha(); }   // cuando queda fuera de la pantalla
+function drawPortal(cx, cy) { EventosVista.suelo(cx, cy); Umbral.suelo(cx, cy); }   // el portal y la puerta temporal (umbral.js)
+function drawPortalArrow() { Umbral.flecha(); EventosVista.flechas(); }   // cuando queda fuera de la pantalla
 // un jugador cae: en el modo online reaparece a los 10 s junto a su compañero; si caen todos, se acaba la partida
 function playerDown(Q) {
   withPlayer(Q, () => {
@@ -402,8 +402,9 @@ function spawnTick(dt) {
     spawnEnemy(pickType(w), pos);
   }
 }
-function startEvent() {
-  if (Math.random() < 0.5) {     // horda dorada: enemigos dorados que sueltan mucho
+function startEvent(fijo) {
+  const toca = fijo || Eventos.elige(); if (toca === true) return;   // invasión o aliado atrapado (eventos.js)
+  if (toca ? toca === 'oro' : Math.random() < 0.5) {     // horda dorada: enemigos dorados que sueltan mucho
     const side = Math.floor(Math.random() * 4), base = spawnPos(side);
     for (let i = 0; i < 14; i++) {
       const e = spawnEnemy(Math.random() < 0.6 ? 'zombi' : 'corredor', { x: clamp(base.x + rand(-120, 120), 20, WORLD.w - 20), y: clamp(base.y + rand(-120, 120), 20, WORLD.h - 20) });
@@ -444,13 +445,14 @@ function arenaClaro(px, py, R) {
   }
   return mejor;
 }
-function startBoss() {
+function startBoss(inv) {   // inv: jefe que llega por una invasión { k: jefe, x, y, c: su mundo }
   game.phase = 'boss';
   let vx = WORLD.w / 2 - P.x, vy = WORLD.h / 2 - P.y;
   const l = Math.hypot(vx, vy);
   if (l < 1) { const a = Math.random() * TAU; vx = Math.cos(a); vy = Math.sin(a); } else { vx /= l; vy /= l; }
   const R = 470;
   let cx = clamp(P.x + vx * 260, R + 40, WORLD.w - R - 40), cy = clamp(P.y + vy * 260, R + 40, WORLD.h - R - 40);
+  if (inv) { cx = clamp(inv.x, R + 40, WORLD.w - R - 40); cy = clamp(inv.y, R + 40, WORLD.h - R - 40); }
   if (ftOn()) [cx, cy] = arenaClaro(cx, cy, R);
   for (const e of enemies) { if (!e.dead) { burst(e.x, e.y, '#6b7280', 5, 120, 3); e.dead = true; } }
   enemies = []; ebullets = []; walls = new OA(); hazards = [];
@@ -467,15 +469,16 @@ function startBoss() {
   }
   game.arena = { x: cx, y: cy, r: 1100, target: R };
   if (mapWalls.length && !ftOn()) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(wallPack) }); }
-  const bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
+  const bk = inv ? inv.k : game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
   boss.hp = boss.maxHp = boss.maxHp * bk.hp * (1 + 0.6 * (players.length - 1));
+  if (inv) boss.hp = boss.maxHp = boss.maxHp * 0.6;
   boss.ringT = 2.5; boss.aimT = 1.6; boss.sumT = 6; boss.ringOff = 0;
   boss.st = 'walk'; boss.stT = 1.5; boss.spin = 0; boss.shotT = 0; boss.mortT = 3; boss.lzT = 3; boss.globT = 2; boss.jumpT = 3; boss.tpT = 7; boss.hitP = [];
   game.boss = boss;
-  game.bossCount++;
-  Jefes.presenta(boss, bk.sub);
+  if (!inv) game.bossCount++;
+  Jefes.presenta(boss, bk.sub); if (inv) game.cj.q = 'JEFE INVASOR · ' + inv.c.toUpperCase();
 }
 function enemyShot(x, y, ang, speed, dmg, r, color) {
   ebullets.push({ src: curEnemyStep, fromIn: zones.some(z => z.shell && d2(z.x, z.y, x, y) < z.r * z.r), _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });

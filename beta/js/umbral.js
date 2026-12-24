@@ -29,10 +29,11 @@ const Umbral = (() => {
   }
   function moqueta(g, x, y, X, Y, W, H, k) { const im = artGet('laberinto-moqueta'); if (!im) return; g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); const l = 420 * k, ox = ((x * k) % l + l) % l, oy = ((y * k) % l + l) % l, n = im.naturalHeight; for (let i = X - ox; i < X + W; i += l) for (let j = Y - oy; j < Y + H; j += l) g.drawImage(im, 0, 0, n, n, i, j, l + 1, l + 1); g.restore(); }
   // ---------------------------------------------------------------- piezas propias de cada portal (se hacen una vez al aparecer)
-  let A = null;
+  let A = null, AI = null;   // piezas del portal y de la grieta de una invasión, que pueden estar abiertos a la vez
   const tinte = (cel, c) => { const l = cdLienzo(512, 512), g = l.getContext('2d'), im = artGet('portal'); if (!im) return null; g.drawImage(im, cel * 512, 0, 512, 512, 0, 0, 512, 512); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 512, 512); return l; };
   const claro = (c, f) => c.split(',').map(v => floor(+v + (255 - v) * f)).join(','), hondo = (c, f) => c.split(',').map(v => floor(v * f)).join(',');
-  function piezas(po) {
+  function piezas(po) { if (!po.inv) return prepara(po); const a = A; A = AI; try { return prepara(po); } finally { AI = A; A = a; } }
+  function prepara(po) {
     const k = [po.to, po.era || '', floor(po.x / 8), floor(po.y / 8), curBiome].join(); if (A && A.k === k && A.lista) { if (!A.man && !po.tva) mancha(po); return A; } const [c, forma] = tema(po.to), cc = po.tva && po.to === 'agencia' ? '255,150,60' : c, s = floor(po.x / 8) + floor(po.y / 8) * 7, d = { to: po.to, era: po.era }; if (!A || A.k !== k) carga(po.to + ':' + (po.era || ''));
     A = { k, d, c: cc, forma, s, lista: !!artGet('portal') }; if (!A.lista) return A; A.po = [po.x, po.y]; A.r = [tinte(0, `rgb(${claro(cc, .08)})`), tinte(1, `rgb(${claro(cc, .5)})`), tinte(2, `rgb(${claro(cc, .5)})`)]; A.hue = tinte(0, `rgb(${hondo(cc, .42)})`);
     if (!po.tva) {
@@ -200,5 +201,5 @@ const Umbral = (() => {
     umcae: a => { noiseBurst(a, .45, .17, 'lowpass', 340); tone(a, 'sine', 105, 36, .4, .17); noiseBurst(a, .3, .035, 'highpass', 4200, .03); [659, 880, 1319].forEach((f, i) => tone(a, 'sine', f, f, .7, .018, .06 + i * .06)); },
   });
   const cine = () => !!game && !!me && (me.vi > SALTA * .5 || me.baja > 0), oculto = Q => Q.vi > SALTA - .05 && Q === me, dentro = () => P.vi > 0 || P.baja > 0;
-  return { FIN, carga, suelo, flecha, vuelo, aire, entra, anula, cuenta, paso, llega, red, tick, ficha, cine, oculto, dentro };
+  return { FIN, dibuja, hueca, carga, suelo, flecha, vuelo, aire, entra, anula, cuenta, paso, llega, red, tick, ficha, cine, oculto, dentro };
 })();

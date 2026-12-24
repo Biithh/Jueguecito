@@ -30,7 +30,7 @@ function update(dt) {
     if (game.phaseT <= 0) nextWave();
   }
   if (game.banner > 0) game.banner -= dt;
-  if (!game.lobby && !game.trial && game.mode !== 'hielo') updatePortal(dt);
+  if (!game.lobby && !game.trial && game.mode !== 'hielo') { updatePortal(dt); Eventos.paso(dt); }
   Umbral.tick();   // después de updatePortal: si el portal se acaba de ir, empieza a cerrarse en este mismo fotograma
   if (game.flash > 0) game.flash -= dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
@@ -58,6 +58,7 @@ function update(dt) {
   for (const z of zones) if (z.type === 'block' && z.hp <= 0 && z.t < z.life && z.world) { z.life = z.t; burst(z.x, z.y, z.mat ? '#9ca3af' : '#8b5a2b', 10, 180, 5); sfx('dig'); }
   blockList = zones.filter(z => z.type === 'block' && z.hp > 0);
   mapUpdate(dt);
+  for (const a of allies) if (a.dead && a.res) Eventos.adios(a);
   allies = allies.filter(a => !a.dead);
   for (const a of allies) if (a.dummyAlly) { a.hp = Math.max(a.maxHp * 0.4, a.hp - 4 * dt); }
   minions = minions.filter(mn => !mn.dead);
@@ -568,6 +569,7 @@ function updateOwnedZones(dt, Q) {
 function enemyStep(e, dt) {
   curEnemyStep = e;
   if (e.type === 'pieza') { e.flash -= dt; Jefes.pasoPieza(e, dt); return; }
+  if (e.salt && Eventos.enemigo(e, dt)) { e.flash -= dt; return; }   // saltando fuera de la grieta
   e.flash -= dt; e.wob += dt * 8;
   if (e.haste > 0) e.haste -= dt;
   if (!e.dummy && !(e.stun > 0) && !(e.frozen > 0) && !(e.scared > 0)) {   // comportamientos de los enemigos especiales

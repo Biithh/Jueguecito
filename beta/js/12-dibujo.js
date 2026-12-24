@@ -456,17 +456,7 @@ function drawNight(cx, cy) {
   if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
 }
-// el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
-function drawShipTilt() {
-  const t = game.tilt || 0; if (curBiome !== 'barco' || Math.abs(t) < 0.04) return; const k = Math.min(1, Math.abs(t)), dir = Math.sign(t);
-  ctx.save();
-  const g = ctx.createLinearGradient(dir > 0 ? VW : 0, 0, dir > 0 ? 0 : VW, 0); g.addColorStop(0, `rgba(8,40,70,${0.6 * k})`); g.addColorStop(0.35, `rgba(8,40,70,${0.18 * k})`); g.addColorStop(0.7, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.08 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-  ctx.strokeStyle = `rgba(224,242,254,${0.55 * k})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round';   // regueros de agua corriendo por la cubierta
-  for (let i = 0; i < 26; i++) { const ph = (game.t * (0.5 + (i % 5) * 0.12) + i * 0.137) % 1, y = (i * 97.3) % VH, x = dir > 0 ? ph * VW : (1 - ph) * VW, L = 40 + (i % 4) * 22; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * L, y + 4); ctx.stroke(); }
-  ctx.globalAlpha = 1; const ex = dir > 0 ? VW : 0;   // espuma entrando por la borda baja
-  for (let i = 0; i < 9; i++) { const y = (i + 0.5) * VH / 9, w = (50 + 40 * Math.sin(game.t * 2.2 + i * 1.7)) * k; ctx.fillStyle = `rgba(240,249,255,${0.5 * k})`; ctx.beginPath(); ctx.ellipse(ex, y, w, VH / 14, 0, 0, TAU); ctx.fill(); }
-  ctx.restore();
-}
+const drawShipTilt = () => Mapas.barco();   // el mar entra por la borda baja (eventos-mapas.js)
 
 // ---------- La Tierra de Ooo: cinco reinos apilados de arriba abajo
 const OOO_Z = [['hielo', 0, 640], ['dulce', 640, 1340], ['prado', 1340, 2040], ['tumba', 2040, 2540], ['fuego', 2540, 3200]];
@@ -621,7 +611,7 @@ function newMapsEvents(dt) {
       game.lionT = (game.lionT === undefined ? 20 : game.lionT) - dt;
       if (game.lionT <= 0) { game.lionT = rand(22, 30); const g = Math.floor(Math.random() * 4), a = g * Math.PI / 2 + Math.PI / 4;
         for (let k = 0; k < 2; k++) { const e = spawnEnemy('corredor', { x: COLI.x + Math.cos(a) * (COLI.R - 40) + rand(-30, 30), y: COLI.y + Math.sin(a) * (COLI.R - 40) + rand(-30, 30) }); e.lion = true; e.elite = true; e.r = 19; e.hp = e.maxHp = e.maxHp * 6; e.speed *= 1.15; e.dmg = Math.round(e.dmg * 1.6); }
-        banner('¡Sueltan a los leones!', 'Salen por una de las puertas'); sfx('whistle'); }
+        zones.push({ type: 'evpolvo', x: COLI.x + Math.cos(a) * (COLI.R - 40), y: COLI.y + Math.sin(a) * (COLI.R - 40), r: 90, ang: a + Math.PI, t: 0, life: 1.6 }); banner('¡Sueltan a los leones!', 'Salen por una de las puertas'); sfx('whistle'); }
       // el público: si lo haces bien te tira regalos, si te dan mucho te abuchea y tira tomates
       game.crowdT = (game.crowdT === undefined ? 20 : game.crowdT) - dt;
       if (game.crowdT <= 0) { game.crowdT = 20; const k = stats.kills - (game.crowdK || 0); game.crowdK = stats.kills; const Q = alivePlayers()[0];
@@ -651,7 +641,7 @@ function newMapsEvents(dt) {
     if (game.phase !== 'boss') {
       game.paT = (game.paT === undefined ? 30 : game.paT) - dt;   // la megafonía anuncia una oferta… y viene una horda a por ella
       if (game.paT <= 0) { game.paT = rand(35, 45); const i = Math.floor(Math.random() * 7), x = 360 + i * 330 + 200, y = Math.random() < 0.5 ? 900 : 2300;
-        banner('📢 Atención, clientes', `¡Oferta en el pasillo ${i + 1}! (cuidado: va todo el mundo)`); sfx('whistle');
+        banner('📢 Atención, clientes', `¡Oferta en el pasillo ${i + 1}! (cuidado: va todo el mundo)`); sfx('whistle'); zones.push({ type: 'evoferta', x, y, r: 150, t: 0, life: 13 });
         for (let k = 0; k < 3; k++) spawnItemNear(k ? 'comida' : 'botiquin', x + rand(-40, 40), y + rand(-150, 150));
         later(2, () => { for (let k = 0; k < 10 + game.wave; k++) spawnEnemy(pickType(game.wave), { x: x + rand(-60, 60), y: y + rand(-300, 300) }); }); }
     }
@@ -786,7 +776,7 @@ function mapEvents(dt) {
     game.stairT = (game.stairT === undefined ? 16 : game.stairT) - dt;
     if (game.stairT <= 0 && mapDoors.length) {
       game.stairT = rand(14, 20); let n = 0;
-      for (const d of mapDoors) { if (Math.random() > 0.35) continue; if (players.some(Q => rectNearCircle(d, Q.x, Q.y, Q.r + 4))) continue; d.open = !d.open; d.hp = d.max; n++; }
+      for (const d of mapDoors) { if (Math.random() > 0.35) continue; if (players.some(Q => rectNearCircle(d, Q.x, Q.y, Q.r + 4))) continue; d.open = !d.open; d.hp = d.max; n++; zones.push({ type: 'evpuerta', x: d.x + d.w / 2, y: d.y + d.h / 2, r: 60, len: Math.max(d.w, d.h), ang: d.w > d.h ? 0 : Math.PI / 2, abre: d.open ? 1 : 0, t: 0, life: 1.1 }); }
       if (n) { rebuildWalls(); sendDoors(); for (const e of enemies) if (!e.dead) pushOutWalls(e); addText(P.x, P.y - 60, '¡Las escaleras cambian de sitio!', '#fde68a', 16, true, 1.4); sfx('wall'); }
     }
     // los cuadros encantados disparan a quien pase cerca

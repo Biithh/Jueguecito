@@ -336,7 +336,7 @@ function playerDelta(Q, full, g) {
   }
   return d;
 }
-const EN_FULL = ['pk','pn','pc','gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
+const EN_FULL = ['lion','raptor','griever','ivc','cap','salt','ivx','ivy','pk','pn','pc','gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
 const BU_FULL = ['bas', 'srcX','srcY','leRocket','kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
@@ -366,7 +366,7 @@ function netSnapshot(g, F) {
   // los enemigos más cercanos al invitado (como mucho 220)
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
-  const moving = z => z.dragonSpeed || z.nvAnchor || z.follow || z.vx || z.type === 'tornado';
+  const moving = z => z.dragonSpeed || z.nvAnchor || z.follow || z.vx || z.type === 'tornado' || z.type === 'wormbite';
   function zonaDelta(z) {
     const guiada=z.fx==='nn' ? z.mv : z.fx==='nv' && (z.seek || z.orbit || z.follow2 || z.vy || z.k==='pet');
     if(!guiada && !moving(z) && !z.shell && !z.block)return z._id;
@@ -381,7 +381,7 @@ function netSnapshot(g, F) {
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
-    cj: game.cj ? pack(game.cj) : null,
+    cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
@@ -538,6 +538,8 @@ function netApply(sn) {
     game.carts = M.ca ? M.ca.map(c => ({ x: c[0], y: c[1], a: c[2] })) : null; }
   game.boss = sn.bo ? { name: sn.bo[0], hp: sn.bo[1], maxHp: sn.bo[2], dead: false } : null;
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4], tva: sn.po[5], era: sn.po[6] } : null;
+  if (sn.iv) { sn.iv.to = sn.iv.mu; sn.iv.c = sn.iv.co; }   // pack() no manda «to» ni «c»
+  for (const [k, v] of [['inv', sn.iv], ['res', sn.re]]) { const o = game[k]; if (v && o && o.x === v.x && o.f === v.f) { if (Math.abs(o.t - v.t) < .3) v.t = o.t + (v.t - o.t) * .2; v._t = o._t; } game[k] = v || null; }
   if (sn.cj) { const j = game.cj; if (j && j.f === sn.cj.f && j.k === sn.cj.k && Math.abs(j.t - sn.cj.t) < .3) sn.cj.t = j.t + (sn.cj.t - j.t) * .2; game.cj = sn.cj; } else if (game.cj && game.cj.f === 1) game.cj = null;   // jefe que entra o que cae
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
   for (const q of sn.pl) {
@@ -650,7 +652,7 @@ function guestUpdate(dt) {
   for (const h of hazards) { h.t += dt; if (h.kind === 'quake') h.r = h.max * Math.min(1, h.t / h.life); }
   for (const mn of minions) mn.bob += dt * 12;
   if (game.banner > 0) game.banner -= dt;
-  if (game.portal) game.portal.t += dt;
+  if (game.portal) game.portal.t += dt; Eventos.red(dt);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
   if (game.flash > 0) game.flash -= dt;
   if (game.beatFlash > 0) game.beatFlash -= dt;

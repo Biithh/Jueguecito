@@ -2308,6 +2308,7 @@ function render() {
     } else if (gh.hue !== undefined) cyGhost(gh, cx, cy, fa);   // silueta del Sandevistan (81-david.js)
     else { ctx.globalAlpha = fa * 0.45; drawAvatar((gh.o || P).c, gh.x - cx, gh.y - cy, gh.a, { t: game.t }); ctx.globalAlpha = 1; }
   }
+  EventosVista.cristal(cx, cy);
   // aliados de la Grieta
   for (const al of allies) {
     const x = al.x - cx, y = al.y - cy;
@@ -2318,6 +2319,7 @@ function render() {
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Aliado', x, y - 42); continue;
     }
+    if (al.res) { EventosVista.amigo(al, x, y); drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing }); EventosVista.nombre(al, x, y); continue; }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; aro(ctx, x, y, al.r + 8); ctx.globalAlpha = 1;
     if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, scale: al.golemita ? 0.72 : undefined });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
@@ -2493,7 +2495,7 @@ function render() {
   drawAtmosphere();
   if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   JefesVista.rotulo();
-  Capsula.aire(cx, cy); Umbral.aire(cx, cy); if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   Mejoras.aviso(cx, cy);   // el montón de mejoras guardadas (mejoras-vista.js)
   drawHud();
   window.nexo?.hud();
@@ -3003,21 +3005,7 @@ function drawHud() {
   }
 
   if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
-  else if (game.banner > 0) {
-    ctx.globalAlpha = Math.min(1, game.banner);
-    ctx.textAlign = 'center'; ctx.font = '900 42px Segoe UI, sans-serif';
-    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-    const by2 = VH * 0.3;
-    ctx.strokeText(game.bannerText, VW / 2, by2);
-    ctx.fillStyle = game.bannerText.includes('JEFE') ? '#c084fc' : game.bannerText.includes('Descanso') || game.bannerText.includes('derrotado') ? '#4ade80' : game.bannerText.startsWith('¡') ? P.c.color : '#fff';
-    ctx.fillText(game.bannerText, VW / 2, by2);
-    if (game.bannerSub) {
-      ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.lineWidth = 4;
-      ctx.strokeText(game.bannerSub, VW / 2, by2 + 30);
-      ctx.fillStyle = '#e8ecf1'; ctx.fillText(game.bannerSub, VW / 2, by2 + 30);
-    }
-    ctx.globalAlpha = 1;
-  }
+  else if (game.banner > 0) EventosVista.aviso();   // avisos del juego (eventos-vista.js)
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }

@@ -102,6 +102,7 @@ window.nexo=(()=>{
      if(x*x+y*y>2950)continue;
      const J=e.type==='jefe'||e.pk==='copia';ctx.fillStyle=J?'#ffd166':'#ff565f';ctx.beginPath();ctx.arc(x,y,J?5:2,0,TAU);ctx.fill()
    }
+   for(const o of [game.inv,game.res,...items.filter(i=>i.key==='cofre')])if(o&&!o.f){const u=(o.x-me.x)*.075,v=(o.y-me.y)*.075,h=49/Math.max(49,Math.hypot(u,v));ctx.fillStyle=o===game.inv?'#ff4a55':o===game.res?'#7fe3ff':'#ffc83a';ctx.strokeStyle='#08101c';ctx.lineWidth=1.5;ctx.beginPath();for(const [a,b] of [[0,-6],[5,0],[0,6],[-5,0]])ctx.lineTo(u*h+a,v*h+b);ctx.closePath();ctx.fill();ctx.stroke()}
    if(game.trial&&game.trial.i!==3){
     const r=game.trial,obj=r.mark||r,u=(obj.x-me.x)*.075,v=(obj.y-me.y)*.075,h=49/Math.max(49,Math.hypot(u,v));
     ctx.strokeStyle=Retos.defs[r.i][2];ctx.lineWidth=2;ctx.strokeRect(u*h-4,v*h-4,8,8)

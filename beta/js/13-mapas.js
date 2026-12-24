@@ -1717,6 +1717,7 @@ function drawArena(cx, cy) {
 }
 
 function drawZone(z,cx,cy){
+  if(Mapas.zona(z,z.x-cx,z.y-cy))return;   // eventos de cada mapa (eventos-mapas.js)
   if(Escena.zone(z,cx,cy))return;
   const hit=Escena.wallZone(z,cx,cy);
   try{drawZoneContent(z,cx,cy)}finally{Escena.finish(hit,z.col||'#8bdfff')}
@@ -2183,6 +2184,7 @@ function drawEnemy(e, cx, cy) {
   if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
   if (e.type === 'pieza') { const x = e.x - cx, y = e.y - cy; if (x > -80 && y > -80 && x < VW + 80 && y < VH + 80) JefesVista.pieza(e, x, y); return; }
   if (e.type === 'jefe' && (JefesVista.esconde(e) || JefesVista.altura(e, cx, cy))) return;   // presentándose o en vuelo (jefes-vista.js)
+  if (e.salt && EventosVista.salto(e, cx, cy)) return;   // invasor en el aire (eventos-vista.js)
   const nu = Nuevas.delMob(e);   // encogido, en el aire o convertido en otra cosa (nuevas.js)
   if (nu) {
     if (nu.tapa) return;
@@ -2194,6 +2196,7 @@ function drawEnemy(e, cx, cy) {
   if (posed) ctx.restore();
 }
 function drawEnemyBody(e, cx, cy) {
+  if (e.ivc) EventosVista.bajo(e, e.x - cx, e.y - cy);
   drawEnemyRaw(e, cx, cy);
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;
   const x = e.x - cx, y = e.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) return;
@@ -2246,15 +2249,12 @@ function drawEnemyRaw(e, cx, cy) {
   ctx.rotate(ang);
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
   const sp = enemySprite(e.type, r, false, fr), fl = Pulido.flash(e);
-  if (e.golden) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.fillStyle = '#facc15'; circle(0, 0, r); ctx.fill(); ctx.restore(); }
-  ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
+  const fie = Mapas.cual(e); if (fie) Mapas.fiera(e, fie, ang, fl); else ctx.drawImage(e.golden ? Mapas.dorado(sp.cv) : sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   if (e.stoneT) Propios.stoneBody(e, sp, r, e.type + Math.round(r) + '|' + fr);   // petrificado por Medusa
-  if (fl > 0) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(e.type, r, true, fr).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
+  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(e.type, r, true, fr).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
   ctx.restore();
+  if (e.golden) Mapas.brillos(e, x, y);
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; aro(ctx, x, y, r + 3); }
-  if (e.griever) { ctx.save(); ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + Math.sin(game.t * 8 + k) * 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); ctx.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); ctx.lineTo(x + Math.cos(a + 0.4) * r * 1.9, y + Math.sin(a + 0.4) * r * 1.9); ctx.stroke(); } ctx.fillStyle = '#b45309'; circle(x, y, r * 0.5); ctx.fill(); ctx.restore(); }   // lacerador: patas metálicas
-  if (e.raptor) { ctx.save(); ctx.strokeStyle = '#3f3f1d'; ctx.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - r * 0.7, y + k * r * 0.4); ctx.lineTo(x + r * 0.5, y + k * r * 0.35); ctx.stroke(); } ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x - r * 2.1, y + Math.sin(game.t * 10) * 4); ctx.lineTo(x - r, y + 4); ctx.fill(); ctx.restore(); }   // raptor: rayas y cola
-  if (e.lion) { ctx.save(); ctx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + game.t; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.05, y + Math.sin(a) * r * 1.05, r * 0.42, 0, TAU); ctx.fill(); } ctx.restore(); }   // melena del león
   if (e.frameT > 0) pjFramed(e, x, y, r);   // congelado dentro de un fotograma (39-proyector.js)
   else if (e.frames) pjPips(e, x, y, r);
 
@@ -2338,6 +2338,7 @@ function drawItem(it, cx, cy) {
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const left = it.life - it.t;
   if (left < 5 && Math.floor(left * 6) % 2 === 0) return;
+  if (it.key === 'cofre') { Mapas.cofre(it, x, y); return; }
   const def = ITEMS[it.key];
   const pulse = 0.5 + 0.5 * Math.sin(it.t * 4);
   ctx.globalAlpha = 0.25 + pulse * 0.2;
