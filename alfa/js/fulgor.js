@@ -606,7 +606,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        if(kind==='Y')ribbon(b,l,2.22,2,c,o,spin);
        if(kind==='R')for(let m=0;m<9;m++){
          t=b+2.21-m*.066;l=v*(.82+seed(i*13+m)*.14);
-         ray(l*cos(t),l*sin(t),t+PI/2,4+seed(m)*7,2,white,o)
+         if(m%3===2)continue;ctx.lineWidth=1+seed(m+i*5)*1.6;ctx.strokeStyle=m%2?h:white;ctx.globalAlpha=o*(1-m*.08);const e=t-.1-seed(m*3+i)*.22;efPua(ctx,l*1.06*cos(e),l*1.06*sin(e),l*1.02*cos(t+.03),l*1.02*sin(t+.03))   // gotas de luz que se sueltan del filo, siguiendo la curva
        }
      }break;
    case 'O':
