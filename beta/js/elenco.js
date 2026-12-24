@@ -431,8 +431,10 @@ const NV = (() => {
   function ray(z,f){
     const g=ctx,L=z.len||0,w=z.r,c=z.col,t=z.t;
     g.rotate(z.a||0);g.globalAlpha*=z.beamDps?1:1-f*f;
+    if(z.k==='trail'&&!Estelas.SUYA.has(z.nvId)){const q=g.globalAlpha;g.save();g.globalAlpha=q/Math.max(.001,1-f*f);Estelas.recta(z,f);g.restore();if(!Estelas.JUNTO.has(z.nvId))return;}   // lo que deja cada uno al embestir (estelas.js)
     if(Rayos.zone(z,f))return;
     if(signatures[z.nvId]?.ray?.(z,f))return;
+    if(z.k==='trail')return Estelas.recta(z,f);
     g.globalCompositeOperation='lighter';
     const trail=z.k==='trail',b=w*(1-.45*f);
     path(c,.22,0,0,-b,L,-b,L,b,0,b);

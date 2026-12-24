@@ -2505,7 +2505,7 @@ function render() {
 function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q)).concat(me && !me.dead && !Capsula.oculto(me) ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
-  if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
+  Estelas.jugador(P, cx, cy); if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
   if (P.c.id === 'infinito' && !P.dead && !(P.infDown > 0)) gjBarrier(P, P.x - cx, P.y - cy);   // barrera Infinito (80-gojo.js)
   if (P.giga && !P.dead) tlGigaDraw(P, P.x - cx, P.y - cy);   // Giga Drill Break (94-taladro.js)
   if (P.c.id === 'espartano' && !P.dead && (P.axeState === 'stuck' || P.axeState === 'back')) {
