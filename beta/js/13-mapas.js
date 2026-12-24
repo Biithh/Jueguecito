@@ -2041,6 +2041,7 @@ function drawZoneContent(z, cx, cy) {
     ctx.globalAlpha = 0.18 * fade; ctx.fillStyle = '#ecfccb';
     if (z.acid) { for (let i = 0; i < 8; i++) { const a = i * 2.3 + z.t, rr = z.r * (0.2 + (i % 4) * 0.18); circle(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 5 + (i % 3) * 3); ctx.fill(); } }
     else for (let i = 0; i < 3; i++) { const a = z.t * 0.6 + i * TAU / 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, z.r * 0.5, a, a + 0.75); ctx.closePath(); ctx.fill(); }
+  } else if (z.type === 'tornado' && z.mudo) {   // el de Giro: lo dibujan sus yoyós (nuevas-12.js)
   } else if (z.type === 'tornado') {
     ctx.lineWidth = 4;
     for (let i = 0; i < 6; i++) {

@@ -130,7 +130,7 @@ function useUlt() {
   } else if (id === 'garras') {
     P.berserkW = 8; P.rushBuff = 8; sfx('claw');   // el rugido y el aura los dibuja 71-garras.js
   } else if (id === 'rayo') {
-    P.champ = 7; sfx('dash'); sfx('jackpot');
+    P.champ = 7; Nuevas.F.velocidadCampeon(); sfx('dash'); sfx('jackpot');
   } else if (id === 'esponja') {
     for (let i = 0; i < 10; i++) later(i * 0.1, () => bulletOut(P.x, P.y, P.angle + rand(-0.8, 0.8), 330, 40 * P.wDmg, { life: 3.5, hitsLeft: 1, r: 22, color: '#bae6fd', knock: 4, style: 'bubble', homing: 3, gbub: true, boom: { r: 90, k: 0.8 } }));
     sfx('magic');
@@ -230,22 +230,22 @@ function useUlt() {
     game.flash = Math.max(game.flash, 0.15);
   } else if (id === 'giro') {
     P.ultBuff = { id: 'yo', t: 7 };
-    zones.push({ type: 'tornado', x: P.x, y: P.y, r: 190, t: 0, life: 7, tick: 0, dps: 55 * P.wDmg, follow: true });
+    zones.push({ type: 'tornado', mudo: 1, x: P.x, y: P.y, r: 190, t: 0, life: 7, tick: 0, dps: 55 * P.wDmg, follow: true });
   } else if (id === 'saltarin') {
-    P.star = 8; sfx('jackpot');
+    P.star = 8; Nuevas.F.superestrella(); sfx('jackpot');
   } else if (id === 'gloton') {
     P.feast = 2; sfx('beam', 2);
   } else if (id === 'cazadora') {
     const n = 18 + P.missileExtra;
     for (let i = 0; i < n; i++) later(i * 0.07, () => bulletOut(P.x, P.y, P.angle + rand(-1.2, 1.2), 520, 35 * P.wDmg, { life: 2.5, r: 6, color: '#f97316', knock: 8, style: 'missile', homing: 6, boom: { r: 70, k: 0.9 } }));
   } else if (id === 'segador') {
-    const n = clamp(Math.floor((P.souls || 0) / 10), 15, 60);
+    const n = clamp(Math.floor((P.souls || 0) / 10), 15, 60); Nuevas.F.cosecha();
     for (let i = 0; i < n; i++) later(i * 0.04, () => bulletOut(P.x, P.y, i * 2.4, 520, 40 * P.wDmg, { life: 2.5, hitsLeft: 4, r: 9, color: '#c7d2fe', knock: 6, style: 'soul', homing: 5 }));
   } else if (id === 'paragon') {
     P.rush = { t: 4 + (P.flyLong || 0), total: 4 + (P.flyLong || 0), hitT: new Map(), dmg: 75, color: '#93c5fd', speed: 950, sonic: true };
     sfx('dash');
   } else if (id === 'aracnido') {
-    zones.push({ type: 'net', x: P.x, y: P.y, r: 430, t: 0, life: 4, tick: 0 });
+    zones.push({ type: 'net', x: P.x, y: P.y, r: 430, t: 0, life: 4, tick: 0 }); Nuevas.F.redGigante();
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 430 * 430) { damageEnemy(e, 90 * P.wDmg); stun(e, 3); }
     rings.push({ x: P.x, y: P.y, r: 0, max: 430, t: 0, life: 0.6, color: '#f8fafc' });
   } else if (id === 'psiquico') {
@@ -270,7 +270,7 @@ function useUlt() {
     if (P.burrow) moleEmerge(true);
     P.quake = { t: 4, acc: 0 };
   } else if (id === 'demonio') {
-    P.ultBuff = { id: 'hell', t: 8 }; P.heat = 0; P.overheat = false;
+    P.ultBuff = { id: 'hell', t: 8 }; P.heat = 0; P.overheat = false; Nuevas.F.infierno();
     zones.push({ type: 'rad', fire: true, x: P.x, y: P.y, r: 120, t: 0, life: 8, tick: 0, dps: 45 * P.wDmg, follow: true });
     rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#60a5fa' });
   } else if (id === 'tirano') {

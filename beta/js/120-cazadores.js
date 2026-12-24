@@ -149,6 +149,7 @@ function ytNetMesh(g, cx, cy, R, rot, t) {
   return V;
 }
 function ytNet(z, x, y, fade) {
+  if (z.r > 400) return Nuevas.F.telarana(z, x, y, fade);   // la Red gigante de Spider-Man (nuevas-12.js)
   const g = ctx, fl = 0.16; g.save(); g.globalAlpha = fade;
   if (z.t < fl && z.ox !== undefined) {   // en el aire: sale plegada, gira y se abre
     const p = rkOut(z.t / fl), sx = x + (z.ox - z.x) * (1 - p), sy = y + (z.oy - z.y) * (1 - p);

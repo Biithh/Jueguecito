@@ -1341,7 +1341,6 @@ function drawPlayer(cx, cy) {
     ctx.fillStyle = '#67e8f9'; ctx.fillRect(-9, -2, 18, 4); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(103,232,249,.35)'; circle(0, 0, 13); ctx.fill();
     ctx.restore(); return;
   }
-  if (P.star > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = `hsl(${(game.t * 600) % 360},90%,60%)`; circle(x, y, P.r + 12); ctx.fill(); ctx.restore(); }
   if (P.mechDrop) {   // el mecha cayendo del cielo
     const f = 1 - P.mechDrop.t / P.mechDrop.total;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 14 + f * 16, 6 + f * 7, 0, 0, TAU); ctx.fill();
@@ -1782,29 +1781,7 @@ function cabezaBala(b, x, y, a) {
       ctx.globalAlpha = 1; ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
       ctx.fillStyle = '#fff'; circle(x - b.r * 0.25, y - b.r * 0.25, b.r * 0.45); ctx.fill(); break;
     case 'chsoul': chSoulDraw(b, x, y, a); break;   // Alma vengativa (36-caballerito.js)
-    case 'soul': {
-      // espíritu con estela ondulante, halo brillante y cara fantasmal
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let k = 6; k >= 1; k--) {
-        const wob = Math.sin(game.t * 18 + k) * b.r * 0.25;
-        const tx = x - Math.cos(a) * k * b.r * 0.55 + Math.cos(a + Math.PI / 2) * wob, ty = y - Math.sin(a) * k * b.r * 0.55 + Math.sin(a + Math.PI / 2) * wob;
-        ctx.globalAlpha = 0.16 * (1 - k / 7); ctx.fillStyle = '#a5b4fc'; circle(tx, ty, b.r * (1.1 - k * 0.1)); ctx.fill();
-      }
-      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r * 2.2);
-      g.addColorStop(0, 'rgba(224,231,255,.9)'); g.addColorStop(0.5, 'rgba(129,140,248,.35)'); g.addColorStop(1, 'rgba(99,102,241,0)');
-      ctx.globalAlpha = 1; ctx.fillStyle = g; circle(x, y, b.r * 2.2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#eef2ff'; circle(x, y, b.r * 0.9); ctx.fill();
-      ctx.fillStyle = '#1e1b4b';
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(x + Math.cos(a) * b.r * 0.25 + Math.cos(a + Math.PI / 2) * s * b.r * 0.33, y + Math.sin(a) * b.r * 0.25 + Math.sin(a + Math.PI / 2) * s * b.r * 0.33, b.r * 0.14, b.r * 0.26, a, 0, TAU);
-        ctx.fill();
-      }
-      ctx.beginPath(); ctx.ellipse(x - Math.cos(a) * b.r * 0.25, y - Math.sin(a) * b.r * 0.25, b.r * 0.12, b.r * 0.2, a + Math.PI / 2, 0, TAU); ctx.fill();
-      break;
-    }
+    case 'soul': { Nuevas.F.alma(b, x, y, a); break; }
     case 'spike': {
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       ctx.fillStyle = '#d6d3d1';
@@ -2551,11 +2528,6 @@ function drawPlayerUnder(cx, cy) {
     for (let k = 0; k < 3; k++) { const a0 = game.t * 22 + k * 2.1; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, R * (0.45 + k * 0.25), a0, a0 + 2.2); ctx.stroke(); }
     ctx.restore();
   }
-  if (P.tornado > 0 && !P.dead) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,186,116,.6)'; ctx.lineWidth = 3;
-    for (let k = 0; k < 4; k++) { const a0 = game.t * 18 + k * 1.57; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, 30 + k * 12, a0, a0 + 2); ctx.stroke(); }
-    ctx.restore();
-  }
   // el carrito de golf del Arrendajo se dibuja en 31-arrendajo.js (debajo del jugador)
   if (P.war > 0 && !P.dead) {   // aura roja de la máquina de guerra y radio de las descargas
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(239,68,68,${0.25 + 0.15 * Math.sin(game.t * 10)})`; ctx.lineWidth = 2; ctx.setLineDash([10, 12]); aro(ctx, P.x - cx, P.y - cy, 240); ctx.setLineDash([]); ctx.restore();
@@ -2659,7 +2631,7 @@ function drawPlayerUnder(cx, cy) {
 // el personaje y lo que lleva encima
 function drawPlayerOver(cx, cy) {
   if (P.orbitYo && !P.dead) Propios.orbit(P, cx, cy);   // yoyós en órbita
-  if ((P.inhale || P.feast > 0) && !P.dead) {   // viento que entra en la boca
+  if (P.inhale && !(P.feast > 0) && !P.dead) {   // viento que entra en la boca
     const x = P.x - cx, y = P.y - cy, R = P.feast > 0 ? 260 : 200;
     ctx.save(); ctx.strokeStyle = 'rgba(236,252,203,.45)'; ctx.lineWidth = 2;
     for (let k = 0; k < 5; k++) { const a = P.angle + (P.feast > 0 ? k * TAU / 5 + game.t : (k - 2) * 0.22), r0 = R * (1 - ((game.t * 2 + k * 0.2) % 1)); ctx.beginPath(); ctx.arc(x, y, r0, a - 0.15, a + 0.15); ctx.stroke(); }

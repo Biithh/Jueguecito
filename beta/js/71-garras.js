@@ -43,7 +43,7 @@ function gwDashTick(Q) {   // lanzamiento rápido (C): bala humana con estela
 // ---------------------------------------------------------------- Frenesí (ulti)
 function gwFrenzyStart(Q) {
   rfx({ k: 'gwroar', x: Q.x, y: Q.y, o: Q, life: 0.9 }); rkGlow(Q.x, Q.y, 200, 0.4, GW_RED); rkRing(Q.x, Q.y, 10, 260, 0.6, 8, GW_RED, 0); rkRing(Q.x, Q.y, 6, 170, 0.4, 3, '255,255,255', 0); game.shake = Math.max(game.shake, 10);
-  for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < 230 * 230) { const b = Math.random() * TAU; gwMark(e.x, e.y, b, e.r * 3, true, 0.6); gwMark(e.x, e.y, b + 1.3, e.r * 3, true, 0.6); }
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < 230 * 230) { const b = Math.random() * TAU; gwMark(e.x, e.y, b, e.r * 3, true, 0.6); }
   hkText(Q.x, Q.y - 60, '¡BERSERKER!', 1.1, '#fecaca', '#450a0a');
 }
 
