@@ -226,7 +226,7 @@ function pack(obj, nested, skip) {
     const ty = typeof v;
     if (ty === 'number') out[k] = Number.isFinite(v) ? Math.round(v * 100) / 100 : 1e9;
     else if (ty === 'string' || ty === 'boolean') out[k] = v;
-    else if (ty === 'object' && !nested && Object.getPrototypeOf(v) === Object.prototype) out[k] = pack(v, true);
+    else if (ty === 'object' && !nested && k[0] !== '_' && Object.getPrototypeOf(v) === Object.prototype) out[k] = pack(v, true);   // los objetos «_…» son estado del dibujo de cada pantalla: si viajan, llegan sin sus listas y rompen al invitado
   }
   return out;
 }
