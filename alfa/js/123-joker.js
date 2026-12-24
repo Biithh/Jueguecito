@@ -191,7 +191,7 @@ function pzAir(Q, cx, cy) {
     pzArsene(g, x - Math.cos(a) * 34, y - Math.sin(a) * 34 - 18 * up, a, k0 * 0.97, game.t);
   }
   if (Q.pzHook > 0 && Q.pzHX !== undefined) {   // cable del gancho
-    g.save(); g.strokeStyle = '#d1d5db'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); const f = 1 - Q.pzHook / 0.3; g.lineTo(x + (Q.pzHX - Q.x) * Math.min(1, f * 2), y + (Q.pzHY - Q.y) * Math.min(1, f * 2)); g.stroke(); g.restore();
+    const f = Math.min(1, (1 - Q.pzHook / 0.3) * 2); efCable(g, x, y, x + (Q.pzHX - Q.x) * f, y + (Q.pzHY - Q.y) * f, game.t, 1);
   }
   if (Q.pzAoa > 0 && Q === me) { const el = PZ_AOA - Q.pzAoa; pzAoaWorld(g, el, Q, cx, cy); efPantalla(g => pzAoaScreen(g, el)); }
   else if (Q.pzAoa > 0) pzAoaWorld(g, PZ_AOA - Q.pzAoa, Q, cx, cy);

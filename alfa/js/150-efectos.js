@@ -797,6 +797,16 @@ function efHumoSuave(col) {   // la hoja de humo a tamaño pequeño y sin grano,
   if (efHS.size > 40) efHS.delete(efHS.keys().next().value); efHS.set(col, c); return c;
 }
 
+function efCable(g, x0, y0, x1, y1, t, al) {   // cable de acero trenzado y tenso con garra de tres uñas clavada en (x1,y1): sombra en el suelo, brillo que corre y vibración leve
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 6) return; const a = Math.atan2(dy, dx), v = Math.sin(t * 46) * Math.min(3, L * 0.012), mx = (x0 + x1) / 2 - Math.sin(a) * v, my = (y0 + y1) / 2 + Math.cos(a) * v;
+  const hilo = (ox, oy) => { g.beginPath(); g.moveTo(x0 + ox, y0 + oy); g.quadraticCurveTo(mx + ox, my + oy, x1 + ox, y1 + oy); }; g.save(); g.lineCap = 'butt'; g.lineJoin = 'round';
+  g.globalAlpha = 0.28 * al; g.strokeStyle = '#120c08'; g.lineWidth = 3; hilo(5, 9); g.stroke(); g.globalAlpha = al; g.strokeStyle = '#1b2029'; g.lineWidth = 3.6; hilo(0, 0); g.stroke(); g.strokeStyle = '#8e99a8'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = '#eef3f8'; g.lineWidth = 1.5; g.setLineDash([3, 4]); g.lineDashOffset = -t * 60; g.stroke(); g.setLineDash([]);   // trenza
+  const u = (t * 2.2) % 1, bx = x0 + dx * u, by = y0 + dy * u; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * al * Math.sin(Math.PI * u); g.drawImage(cdSoft('215,235,255'), bx - 11, by - 11, 22, 22); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al;
+  g.translate(x1, y1); g.rotate(a); g.scale(0.78, 0.78); for (const [o, f1, f2] of [[1, '#1b2029', '#1b2029'], [0, '#aab4c1', '#f3f7fb']]) { g.strokeStyle = g.fillStyle = f1; g.lineWidth = o ? 5.4 : 2.8; g.lineCap = 'round';
+    for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(-3, 0); if (k) g.quadraticCurveTo(3, k * 9, 11, k * 4.5); else g.lineTo(12, 0); g.stroke(); } g.beginPath(); g.ellipse(-4, 0, o ? 7 : 5.4, o ? 5 : 3.6, 0, 0, TAU); g.fill(); g.fillStyle = f2; if (!o) { g.beginPath(); g.ellipse(-5, -1.3, 3, 1.1, 0, 0, TAU); g.fill(); } }
+  g.restore();
+}
 function efCadena(g, x0, y0, x1, y1, w, t, tens = 1, al = 1) {   // cadena de eslabones modelada (fx-sierra, fila de abajo) entre dos puntos: ancho w, con sombra; tens 1 = tirante, 0 = floja y ondulando
   const im = artGet('fx-sierra'), L = Math.hypot(x1 - x0, y1 - y0); if (!im || L < 3) return false; const k = w / 30, n = tens > 0.95 ? Math.max(1, Math.round(L / 90)) : Math.max(4, Math.min(14, Math.round(L / 18))), a0 = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a0), ny = Math.cos(a0), P = [];
   for (let i = 0; i <= n; i++) { const u = i / n, h = Math.sin(Math.PI * u) * ((1 - tens) * 16 * Math.sin(u * 7 - t * 16) + 1.6 * Math.sin(t * 47 + u * 5)); P.push([x0 + (x1 - x0) * u + nx * h, y0 + (y1 - y0) * u + ny * h]); }

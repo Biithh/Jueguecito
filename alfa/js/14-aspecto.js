@@ -2608,9 +2608,7 @@ function drawPlayerUnder(cx, cy) {
   }
   if (P.pbub > 0 && !P.dead) drawGmBubble(P, cx, cy);   // burbuja rosa (62-gema.js)
   if (P.zip && !P.dead) {   // cable del gancho
-    ctx.save(); ctx.strokeStyle = 'rgba(203,213,225,.85)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(P.zip.tx - cx, P.zip.ty - cy); ctx.stroke();
-    ctx.fillStyle = '#e2e8f0'; circle(P.zip.tx - cx, P.zip.ty - cy, 4); ctx.fill(); ctx.restore();
+    { const ax = P.zip.tx - cx, ay = P.zip.ty - cy, a = Math.atan2(ay - P.y + cy, ax - P.x + cx); for (const k of [-1, 1]) efCable(ctx, P.x - cx - Math.sin(a) * k * P.r * 0.75, P.y - cy + Math.cos(a) * k * P.r * 0.75, ax - Math.sin(a) * k * 9, ay + Math.cos(a) * k * 9, game.t + k, 1); }
   }
   if (P.c.id === 'verdugo' && !P.dead && P === me) {   // enemigos listos para ejecutar
     const th = P.ripTear ? 0.4 : 0.25, pulse = 0.5 + 0.5 * Math.sin(game.t * 10);
@@ -2631,8 +2629,8 @@ function drawPlayerUnder(cx, cy) {
   if (P.vbeamT > 0 && !P.dead) drawBeam(P.x - cx + Math.cos(P.angle) * 14, P.y - cy + Math.sin(P.angle) * 14, P.angle, 560 * P.rangeMult, 16, 1, 'red');
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
-    if (P.c.id === 'capitan') { ctx.strokeStyle = 'rgba(248,250,252,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - cx, P.y - cy); ctx.lineTo(ax, ay); ctx.stroke(); } else efHebra(ctx, P.x - cx, P.y - cy, ax, ay, 2.6, game.t, 1);
-    if (P.c.id === 'capitan') { ctx.fillStyle = '#94a3b8'; circle(ax, ay, 5); ctx.fill(); if (Math.random() < 0.6) particles.push({ x: P.x - Math.cos(P.angle) * 14, y: P.y - Math.sin(P.angle) * 14, vx: rand(-40, 40), vy: rand(-40, 40), t: 0, life: 0.4, color: 'rgba(226,232,240,.6)', size: 7 }); }
+    if (P.c.id === 'capitan') { const a = Math.atan2(ay - P.y + cy, ax - P.x + cx); for (const k of [-1, 1]) efCable(ctx, P.x - cx - Math.sin(a) * k * P.r * 0.75, P.y - cy + Math.cos(a) * k * P.r * 0.75, ax - Math.sin(a) * k * 7, ay + Math.cos(a) * k * 7, game.t + k, 1); } else efHebra(ctx, P.x - cx, P.y - cy, ax, ay, 2.6, game.t, 1);
+    if (P.c.id === 'capitan') { if (Math.random() < 0.6) particles.push({ x: P.x - Math.cos(P.angle) * 14, y: P.y - Math.sin(P.angle) * 14, vx: rand(-40, 40), vy: rand(-40, 40), t: 0, life: 0.4, color: 'rgba(226,232,240,.6)', size: 7 }); }
     else {
     efTela(ctx, ax, ay, 24, 0.4, 1, 9);
     }
