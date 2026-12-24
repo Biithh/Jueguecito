@@ -118,7 +118,7 @@ function sqWhip() {
 function sqBarrier() {
   P.sqOrb = 3.5; P._sqOrbHit = new Map();
   rkRing(P.x, P.y, 10, 70, 0.3, 4, SQ_B, 0); rkGlow(P.x, P.y, 80, 0.2, SQ_B);
-  rfx({ k: 'sqword', x: P.x, y: P.y - 46, w: '十環', life: 0.9, rot: 0 });
+  rfx({ k: 'sqword', x: P.x, y: P.y + 86, w: '十環', life: 0.9, rot: 0 });
   sfx('magic');
 }
 const SQ_ORB_R = 58;

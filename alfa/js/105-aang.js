@@ -210,9 +210,10 @@ function aaGround(Q, cx, cy) {
     if (!st.sc) { st.sc = 1; rkRing(Q.x, Q.y, 6, 46, 0.3, 3, '226,240,255', 0); }
     const k = Math.min(1, Q.aaScoot / 0.25), R = 30 * k;
     g.save(); g.globalAlpha = 0.25 * k; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 11, R * 1.05, R * 0.5, 0, 0, TAU); g.fill();
+    if (artGet('fx-humo')) { efPeonza(g, x, y, R * 1.35, t * 1.2, 0.5 * k); efCiclon(g, x, y, R * 1.5, t * 1.7, 0.9 * k, '150,205,240', '244,251,255'); } else {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * k; g.drawImage(rkGlowSpr('226,240,255'), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6);
     g.globalAlpha = 0.9 * k; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
-    for (let i = 0; i < 4; i++) { const a = t * 16 + i * TAU / 4; g.lineWidth = 2.4 - i * 0.3; g.beginPath(); g.arc(x, y, R * (0.55 + i * 0.13), a, a + 2.2); g.stroke(); }
+    for (let i = 0; i < 4; i++) { const a = t * 16 + i * TAU / 4; g.lineWidth = 2.4 - i * 0.3; g.beginPath(); g.arc(x, y, R * (0.55 + i * 0.13), a, a + 2.2); g.stroke(); } }
     g.restore();
     if (Math.random() < 0.5) { const mv = Math.hypot(Q.x - (st.lx ?? Q.x), Q.y - (st.ly ?? Q.y)) > 0.5, ba = (mv ? Math.atan2(Q.y - st.ly, Q.x - st.lx) : (Q.angle || 0)) + Math.PI + rand(-0.6, 0.6); rfx({ k: 'aagust', x: Q.x + Math.cos(ba) * 30, y: Q.y + Math.sin(ba) * 30, a: ba, life: 0.3, sm: 1 }); }
     st.lx = Q.x; st.ly = Q.y;

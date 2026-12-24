@@ -196,6 +196,7 @@ aiReg('mb', {
     } else if (o.k === 'mbbar') {   // tableta de chocolate Feastables
       const e = rkOut(f), px = x + (o.x1 - o.x) * e, py = y + (o.y1 - o.y) * e - Math.sin(f * Math.PI) * 30;
       g.save(); g.globalAlpha = o.pop && f > 0.7 ? (1 - f) / 0.3 : 1; g.translate(px, py); g.rotate(o.rot + f * 6); g.scale(1.5, 1.5);
+      if (efPieza(g, 10, 0, 0, 26, 0, 1, 0.6)) { g.restore(); return; }
       hrect(-9, -5, 18, 10, '#78350f', '#451a03', 1, 1.5); for (let k = -1; k <= 1; k++) hrect(k * 6 - 2, -4, 4, 8, '#92400e'); hrect(-9, -5, 7, 10, `rgb(${MB_B})`, null, 0, 1.5);
       g.restore();
     } else if (o.k === 'mbword') {

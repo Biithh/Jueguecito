@@ -86,7 +86,7 @@ function rlDeck() {   // C: la baraja entera en círculo
   const n = 12;
   for (let k = 0; k < n; k++) { const a = P.angle + k * TAU / n; bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, 700, 24 * P.wDmg, { life: 0.55, hitsLeft: 1, r: 7, color: '#f9a8d4', knock: 10, style: 'rlcard', rot: a, suit: k % 2 }); }
   rkRing(P.x, P.y, P.r, 90, 0.3, 3, RL_P, 0); rkGlow(P.x, P.y, 70, 0.2, RL_P);
-  rfx({ k: 'rlword', x: P.x, y: P.y - 44, w: '¡Barájalas!', life: 0.8, rot: rand(-0.15, 0.15) });
+  rfx({ k: 'rlword', x: P.x, y: P.y + 74, w: '¡Barájalas!', life: 0.8, rot: rand(-0.15, 0.15) });
   sfx('card'); P.recoil = 1;
 }
 

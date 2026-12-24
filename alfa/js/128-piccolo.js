@@ -220,11 +220,14 @@ function pcAir(Q, cx, cy) {
   if (Q.pcArm > 0) {   // brazo elástico estirado
     const sx = Q.x - cx + Math.cos(Q.angle) * 6 - Math.sin(Q.angle) * 10, sy = Q.y - cy + Math.sin(Q.angle) * 6 + Math.cos(Q.angle) * 10;
     const out = Q.pcArm > 0.32 ? rkOut((0.5 - Q.pcArm) / 0.18) : Q.pcArm / 0.32, tx = sx + (Q.pcAX - cx - sx) * out, ty = sy + (Q.pcAY - cy - sy) * out;
-    g.save(); g.lineCap = 'round'; g.strokeStyle = '#14532d'; g.lineWidth = 8; g.beginPath(); g.moveTo(sx, sy); g.lineTo(tx, ty); g.stroke();
+    if (artGet('fx-brazo')) {   // brazo y mano modelados, con sus manchas rosas
+      const L = Math.hypot(tx - sx, ty - sy), a = Math.atan2(ty - sy, tx - sx); if (L > 8) { animArm(sx, sy, tx, ty, 13, '#3fae5c', '#4cc46c'); g.save(); g.translate(sx, sy); g.rotate(a); for (let s = 20, i = 0; s < L - 12; s += 24, i++) { g.globalAlpha = 0.75; g.fillStyle = '#e58aa8'; g.beginPath(); g.ellipse(s, i % 2 ? 1 : -1, 5.5, 3.1, 0, 0, TAU); g.fill(); g.globalAlpha = 0.4; g.fillStyle = '#ffd9e4'; g.beginPath(); g.ellipse(s - 1, (i % 2 ? 1 : -1) - 1, 2.6, 1.1, 0, 0, TAU); g.fill(); } g.restore(); }
+      if (Q.pcArm > 0.32) drawPalm(tx, ty, a, 13, '#4cc46c'); else drawFist(tx, ty, a, 12, '#4cc46c');
+    } else { g.save(); g.lineCap = 'round'; g.strokeStyle = '#14532d'; g.lineWidth = 8; g.beginPath(); g.moveTo(sx, sy); g.lineTo(tx, ty); g.stroke();
     g.strokeStyle = '#4ade80'; g.lineWidth = 5.5; g.stroke();
     const L = Math.hypot(tx - sx, ty - sy); for (let s = 18; s < L - 10; s += 26) { const q = s / (L || 1); hcirc(sx + (tx - sx) * q, sy + (ty - sy) * q, 1.6, '#f9a8d4'); }
     hcirc(tx, ty, 6, '#4ade80', '#14532d', 1.4);
-    g.restore();
+    g.restore(); }
   }
   if (Q.pcUlt > 0) {   // esferas de ki de la Hellzone Grenade
     const el = PC_ULT - Q.pcUlt; if (el > 1.7) return;
