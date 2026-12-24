@@ -44,7 +44,8 @@ function gbTrapFx(z, cx, cy) {
 // trampa extra (C): misma trampa, dibujada aquí (zona evoz con fx 'gbtrap')
 function drawGbTrap2(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, open = Math.min(1, z.t / 0.25), fade = Math.min(1, (z.life - z.t) * 3);
-  efAura(g, x, y, z.r, '#ffd23f', fade * 0.7, z.t, z.seed || 1); efCono(g, x, y - 4, 135 * open, 13, 56, '255,214,90', fade, z.t);
+  if (open > 0.4) { g.save(); g.globalAlpha = fade; efSorbo(g, x, y, z.r, z.t, 0, TAU, '255,196,80'); g.restore(); const R = z.r * 0.95, m = OPT.fx === 'bajo' ? 3 : 7; for (let i = 0; i < m; i++) { const a = i * TAU / m + z.t * 0.9, b = a + TAU / m * 0.96; efRelamp(g, x + Math.cos(a) * R, y + Math.sin(a) * R, x + Math.cos(b) * R, y + Math.sin(b) * R, i % 2 ? GB_BLUE : GB_OR, i * 7 + Math.floor(z.t * 16) * 0.7, fade * open * 0.9, 3.4, 20, 1); } }
+  efAura(g, x, y, z.r, '#ffb02f', fade * 0.5, z.t, z.seed || 1); efCono(g, x, y - 4, 135 * open, 13, 56, '255,214,90', fade, z.t);
   if (efEnser(g, open > 0.4 ? 'trampaAb' : 'trampa', x, y, 56)) { g.globalAlpha = 1; gbTrapFx(z, cx, cy); return; }
   g.globalAlpha = fade; g.fillStyle = '#27272a'; g.fillRect(x - 16, y - 6, 32, 14); g.strokeStyle = '#a1a1aa'; g.lineWidth = 1.5; g.strokeRect(x - 16, y - 6, 32, 14); g.fillStyle = '#fbbf24'; g.fillRect(x - 3, y + 2, 6, 3);
   g.fillStyle = '#52525b'; g.fillRect(x - 16 - open * 6, y - 8, 15, 4); g.fillRect(x + 1 + open * 6, y - 8, 15, 4);   // tapas abiertas

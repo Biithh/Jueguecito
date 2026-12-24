@@ -1,4 +1,4 @@
-"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita, yoyó bomba y arco). python brote.py salida.png piezas"""
+"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita, yoyó bomba, arco, caja de nitro y mangual). python brote.py salida.png piezas"""
 from vehiculos import *
 R = lambda a, b: RNG.uniform(a, b)
 def piel(): return mat('sombrero', .3, noise=.18, nscale=.1, ao=.9, coat=.55)
@@ -116,10 +116,22 @@ def arcob():   # arco de bloques: escalera de cubos de madera, puño de cuero, c
     B(m).add(tr(cbox(17, 26, 18, 1.4), 24, 0, 5), '#5a2f1c'); [B(m).add(tr(cbox(18.4, 4, 19.4, 1), 24, q*8, 5), '#3c1d10') for q in (-1, 0, 1)]
     B(tela_(), True).add(tube([(-40, -82, 13), (-46, -40, 13), (-60, 0, 13)], 1.9, 8), '#e9e4d6'); B(tela_(), True).add(tube([(-40, 82, 13), (-46, 40, 13), (-60, 0, 13)], 1.9, 8), '#e9e4d6')
     B(m).add(tr(cbox(118, 5, 5, .8), 6, 0, 23), '#b98a50'); [B(acero()).add(tr(cbox(w, d, 6, .8), x, 0, 23), '#dfe6ee') for x, w, d in ((66, 9, 18), (75, 9, 10), (83, 7, 5))]; [B(m).add(tr(cbox(16, 5, 5, .8), -50, q*7, 23), '#f2f0ea') for q in (-1, 1)]
+def nitro():   # caja de tablas verdes con cantoneras de hierro y un bote encendido asomando por la tapa
+    m = mat('tabla', .7, noise=.3, nscale=.2, ao=.95); B(m).add(cbox(126, 126, 60, 4), '#155e2c'); [B(m).add(tr(cbox(116, 21, 8, 1.6), 0, -46+i*23, 58), ['#2fae52', '#27994a', '#37bd5c', '#249046', '#2fae52'][i]) for i in range(5)]
+    for s in (-1, 1): B(m).add(tr(cbox(18, 130, 11, 2), s*56, 0, 60), '#1c7a3a'); B(m).add(tr(cbox(130, 18, 12, 2), 0, s*56, 61), '#1f8540')
+    for a in (-1, 1):
+        for b in (-1, 1): B(acero()).add(tr(cbox(26, 26, 14, 2.4), a*54, b*54, 62), '#59636f'); B(acero(), True).add(tr(ball(4, 12), a*54, b*54, 77, 0, (1, 1, .6)), '#c8d0da')
+    B(acero(), True).add(tr(cyl(27, 10, 36, 3), 0, 0, 64), '#3a434e'); B(glow(2.2), True).add(tr(cyl(20, 5, 36, 2), 0, 0, 72), '#7dff5a'); losa([(3, 14), (-9, -1), (-1, -1), (-4, -14), (9, 3), (1, 3)], 77.5, 80, '#0f3d1c', acero(), .5)
+def mangual():   # cabeza de mangual: bola de hierro con dos zunchos de bronce y púas facetadas
+    B(acero(), True).add(tr(ball(56, 48), 0, 0, 40), '#596373')
+    for q in (0, math.pi/2): B(acero(), True).add(tube([(math.cos(q)*57*math.cos(t), math.sin(q)*57*math.cos(t), 40+57*math.sin(t)) for t in [i*math.pi/24 for i in range(25)]], 6, 12), '#c98a2e')
+    for i in range(8): a = i*TAU/8+TAU/16; B(acero()).add(tube([(math.cos(a)*44, math.sin(a)*44, 40), (math.cos(a)*86, math.sin(a)*86, 40)], 17, 6, r1=1.2), '#aab3c0')
+    for i in range(4): a = i*TAU/4+TAU/8; B(acero()).add(tube([(math.cos(a)*24, math.sin(a)*24, 84), (math.cos(a)*40, math.sin(a)*40, 118)], 13, 6, r1=1), '#c3ccd8')
+    B(acero()).add(tube([(0, 0, 90), (0, 0, 124)], 14, 6, r1=1), '#dfe6ee')
 def lanza():
-    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob)): grupo(f, (i-2)*200, 0, 0, 0, 1)
+    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob, nitro, mangual)): grupo(f, (i-3)*200, 0, 0, 0, 1)
 def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 1000, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
-    shoot(out, 0, 0 if q != 'lanza' else 400, s, s if q != 'lanza' else 600, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 1400, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
+    shoot(out, 0, 0 if q != 'lanza' else 600, s, s if q != 'lanza' else 800, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})

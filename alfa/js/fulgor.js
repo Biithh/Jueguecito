@@ -96,13 +96,13 @@ angel L D LV
 medico I X HW
 ingeniero K W HP
 ritmo M U MW
-escudera H J LW
-bola N J HE
+escudera H K LW
+bola N K HE
 estrella I W DS
 golem E K EV
 mechakaiju H I UA
 glacial C I CN
-subaru T Y OY
+subaru T O OY
 enten R U RX
 claude D G SG
 chatgpt N P MU
