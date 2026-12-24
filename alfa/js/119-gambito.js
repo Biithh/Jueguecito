@@ -135,12 +135,12 @@ function rlAir(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy;
   if (Q.rlSpin > 0) {   // el bastón gira una vuelta entera con la estela magenta
     const p = 1 - Q.rlSpin / 0.32, a0 = (Q._rlA !== undefined ? Q._rlA : Q.angle), a = a0 + p * TAU * 1.05, L = 62 * (Q.rlStaffR || 1);
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 10; i++) { const aa = a - i * 0.12; g.globalAlpha = (1 - i / 10) * 0.55 * (1 - p * 0.4); g.strokeStyle = `rgb(${RL_P})`; g.lineWidth = 7 - i * 0.5; g.beginPath(); g.moveTo(x + Math.cos(aa) * 14, y + Math.sin(aa) * 14); g.lineTo(x + Math.cos(aa) * L, y + Math.sin(aa) * L); g.stroke(); }
-    g.restore();
-    g.save(); g.strokeStyle = '#475569'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - Math.cos(a) * 18, y - Math.sin(a) * 18); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
-    g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.4; g.stroke();
-    g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(RL_P), x + Math.cos(a) * L - 12, y + Math.sin(a) * L - 12, 24, 24); g.restore();
+    const v = Math.min(1, p * 9) * (p > 0.75 ? (1 - p) / 0.25 : 1), hx = '#' + RL_P.split(',').map(q => (+q).toString(16).padStart(2, '0')).join(''), c = Math.cos(a), s = Math.sin(a);
+    g.save(); g.globalAlpha = 0.55 * v; g.drawImage(cdSoft(RL_P), x - L * 1.4, y - L * 1.4, L * 2.8, L * 2.8); g.restore();
+    efTajo(g, x, y, L * 1.12, a, Math.min(3.4, p * TAU + 0.3), 1, 0.12, hx, v); efTajo(g, x, y, L * 0.8, a - 0.1, Math.min(2.6, p * TAU), 1, 0.2, '#ffd6f2', 0.8 * v);
+    g.save(); g.globalAlpha = 0.35; g.translate(5, 9); g.lineCap = 'round'; g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - c * 22, y - s * 22); g.lineTo(x + c * L, y + s * L); g.stroke(); g.restore();
+    g.save(); g.translate(x, y); g.rotate(a); for (const [w, q] of [[7.5, '#140d1c'], [5, '#7d8ba3'], [2, '#eef4fb']]) { g.strokeStyle = q; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(-22, w < 3 ? -0.9 : 0); g.lineTo(L, w < 3 ? -0.9 : 0); g.stroke(); }   // bastón de acero con empuñadura y casquillos cargados
+    for (const X of [-23, L - 9]) { g.fillStyle = '#140d1c'; g.fillRect(X - 1, -5, 12, 10); g.fillStyle = hx; g.fillRect(X, -3.8, 10, 7.6); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(X, -3, 10, 1.8); } g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(RL_P), L - 26, -26, 52, 52); g.drawImage(cdSoft('255,235,250'), L - 12, -12, 24, 24); g.restore();
   }
   if (Q.rlFlush > 0) {   // abanico de cartas gigantes que se cargan y se van yendo
     const total = 1.6 + (Q.rlDouble ? 10 : 5) * 0.14, el = total - Q.rlFlush;

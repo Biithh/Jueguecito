@@ -16,30 +16,76 @@ def prod(k, x, y, z, c, s=1, rot=0):   # un producto cualquiera, con su etiqueta
     elif k == 'lata': h = 12*w; B(metal(), True).add(tr(cyl(5*w, h, 14, .8), x, y, z), c); B(metal(), True).add(tr(cyl(4*w, .8, 14, .3), x, y, z+h), '#d8dce2')
     elif k == 'bolsa': q = ball(1, 10); B(plas(), True).add(tr((q[0]*np.array([5.6*w, 7.2*w, 8*w]), q[1]), x, y, z+7, rot=rot), c); B(plas()).add(tr(cbox(3, 13*w, 2, .6), x, y, z+13*w, rot=rot), mix(c, '#ffffff', .4))
     else: h = 17*w; B(plas(), True).add(tr(lathe([(4.6*w, 0), (4.9*w, h*.6), (3.6*w, h*.78), (1.9*w, h*.86), (1.9*w, h)], 14), x, y, z), c); B(plas(), True).add(tr(cyl(2.4*w, 2.6, 10, .5), x, y, z+h), '#ffffff')
+def logo(c): return RNG.choice(['#fff8ea', '#ffe07a', '#ffffff', mix(c, '#000000', .45)])
+def caja_(x, y, z, w, d, h, c, k=0):   # paquete con su dibujo en la tapa: franja y medallón, ventanita o rayas
+    B(lac()).add(tr(cbox(w, d, h, 1), x, y, z, rot=RNG.uniform(-.04, .04)), c); q = z+h-.1
+    if k == 0: B(lac()).add(tr(cbox(w*.96, d*.3, .5, .1), x, y+d*.18, q), logo(c)); B(gloss(), True).add(tr(cyl(min(w, d)*.27, 1, 18, .3), x, y-d*.12, q), pick(['#ffd23f', '#e2453a', '#ffffff', '#3f8fd8']))
+    elif k == 1: B(lac()).add(tr(cbox(w*.72, d*.62, .5, .1), x, y, q), '#fff8ea'); B(lac()).add(tr(cbox(w*.44, d*.4, .9, .1), x, y, q), mix(c, '#000000', .25))
+    else: [B(lac()).add(tr(cbox(w*.16, d*.94, .5, .1), x+(e-.5)*w*.44, y, q), logo(c)) for e in (0, 1)]
+def bolsa_(x, y, z, w, d, c):   # bolsa hinchada con los dos cierres y su etiqueta
+    almo = lambda k: (lambda q: (np.sign(q[0])*np.abs(q[0])**np.array([.5, .55, 1])*np.array([w*.48*k, d*.46*k, 7 if k == 1 else 7.8]), q[1]))(ball(1, 18)); B(plas(), True).add(tr(almo(1), x, y, z+6), c); [B(plas()).add(tr(cbox(w*.86, 3, 1.4, .4), x, y+s*d*.47, z+5), mix(c, '#ffffff', .45)) for s in (-1, 1)]
+    B(plas(), True).add(tr(almo(.62), x, y, z+6), logo(c)); B(gloss(), True).add(tr(cyl(min(w, d)*.17, 1, 14, .3), x, y, z+13.4), mix(c, '#000000', .2))
+def bote_(x, y, z, r, c, h=26):   # botella: hombros, etiqueta y tapón grande
+    B(plas(), True).add(tr(lathe([(r*.96, 0), (r, h*.55), (r*.82, h*.74), (r*.42, h*.86), (r*.42, h)], 18), x, y, z), c); B(gloss(), True).add(tr(cyl(r*.5, 3.4, 14, .7), x, y, z+h-1), pick(['#ffffff', '#ffd23f', '#e2453a', '#20303a']))
+def lata_(x, y, z, r, c): B(metal(), True).add(tr(cyl(r, 13, 20, 1), x, y, z), c); B(metal(), True).add(tr(torus(r*.86, .9, 20, 6), x, y, z+13), mix(c, '#e8ecf0', .45)); B(lac(), True).add(tr(cyl(r*.74, .6, 18, .2), x, y, z+13), mix(c, '#ffffff', .12)); B(metal()).add(tr(cbox(r*.7, r*.3, .8, .2), x, y, z+13.6), '#f4f6f8')
+def tarro_(x, y, z, r, c): B(glass('#e8f4ee'), True).add(tr(cyl(r, 13, 18, 1.4), x, y, z), '#e8f4ee'); B(gloss(), True).add(tr(cyl(r*.84, 11, 16, 1), x, y, z), c); B(cloth(), True).add(tr(cyl(r*.94, 3, 18, .8), x, y, z+13), pick(['#e2453a', '#ffffff', '#3f8fd8'])); B(cloth(), True).add(tr(cyl(r*.4, .8, 12, .2), x, y, z+16), '#fff8ea')
+MOD = {'CEREALES': ['caja', 'saco', 'caja', 'tarro'], 'CONSERVAS': ['lata', 'tarro', 'lata', 'cesta'], 'APERITIVOS': ['bolsa', 'lata', 'bolsa', 'gancho'], 'LIMPIEZA': ['bote', 'rollo', 'bote', 'cubo'], 'BEBIDAS': ['bote', 'pack', 'bote', 'lata'], 'DESAYUNO': ['caja', 'tarro', 'cesta', 'caja'], 'MASCOTAS': ['saco', 'lata', 'bolsa', 'gancho'], 'DULCES': ['gancho', 'tarro', 'caja', 'bolsa']}
+def modulo(k, cols, cx, s, y0, y1):   # un tramo de estantería: dos baldas a cada lado, género distinto en cada una
+    P = lambda d: cx+s*d; L = y1-y0
+    def fila(d, z, paso, f, a=None, b=None):   # género por grupos iguales, con su etiqueta de precio y algún hueco
+        y = (a or y0)+paso/2+3; fin = (b or y1)-paso/2-2
+        while y <= fin:
+            c = RNG.choice(cols); n = RNG.randint(2, 4); k_ = RNG.randint(0, 2); ya = y
+            for _ in range(n):
+                if y > fin: break
+                RNG.random() > .05 and f(P(d), y, z, jit(c, .035), k_); y += paso
+            RNG.random() < .55 and B(lac()).add(tr(cbox(2.4, 10, 5, .4), P(36.6 if d > 20 else 19), (ya+min(y, fin))/2-paso/2, z-5), RNG.choice(['#ffd83a', '#ffffff', '#ffd83a', '#ff5a48'])); y += 2
+    if k == 'caja': fila(27, 12, 21, lambda x, y, z, c, q: caja_(x, y, z, 15, 18.5, 22, c, q)); fila(11.5, 50, 17, lambda x, y, z, c, q: caja_(x, y, z, 11.5, 14.5, 18, c, q))
+    elif k == 'saco': fila(27, 12, 34, lambda x, y, z, c, q: bolsa_(x, y, z, 19, 32, c)); fila(11.5, 50, 21, lambda x, y, z, c, q: bolsa_(x, y, z, 14, 19, c))
+    elif k == 'bolsa': fila(27, 12, 22, lambda x, y, z, c, q: bolsa_(x, y, z, 18, 21, c)); fila(11.5, 50, 19, lambda x, y, z, c, q: bolsa_(x, y, z, 13, 18, c))
+    elif k == 'lata': [fila(d, 12, 13, lambda x, y, z, c, q: lata_(x, y, z, 5.8, c)) for d in (32, 20.5)]; fila(11, 50, 14, lambda x, y, z, c, q: lata_(x, y, z, 5.8, c))
+    elif k == 'tarro': [fila(d, 12, 14.5, lambda x, y, z, c, q: tarro_(x, y, z, 6.2, c)) for d in (31, 18.5)]; fila(11, 50, 19, lambda x, y, z, c, q: caja_(x, y, z, 12, 16.5, 12, c, q))
+    elif k == 'bote': [fila(d, 12, 15.5, lambda x, y, z, c, q: bote_(x, y, z, 6.8, c)) for d in (30.5, 17)]; fila(10, 50, 17, lambda x, y, z, c, q: bote_(x, y, z, 5.6, c, 22))
+    elif k == 'pack':   # seis botellas con su plástico y asa
+        def six(x, y, z, c, q): [bote_(x+(a-.5)*11, y+(b-1)*10.4, z, 5, c, 20) for a in range(2) for b in range(3)]; B(cloth()).add(tr(cbox(3, 26, 1.6, .5), x, y, z+23), '#fff8ea')
+        fila(26, 12, 34, six); fila(11, 50, 14, lambda x, y, z, c, q: lata_(x, y, z, 5.8, c))
+    elif k == 'cesta':   # cestos de mimbre con género a granel
+        def cesto(x, y, z, c, q): B(wood(), True).add(tr(cyl(12.4, 13, 26, 1), x, y, z), '#8a5a30'); B(wood(), True).add(tr(torus(12, 1.7, 26, 8), x, y, z+13), '#c08a50'); [B(gloss(), True).add(tr(ball(3.4, 9), x+math.cos(a)*r, y+math.sin(a)*r, z+14.4-r*.12), jit(c, .1)) for r, n in ((0, 1), (4.6, 5), (8.4, 9)) for a in np.linspace(0, TAU, n+1)[:-1]]
+        fila(25, 12, 27, cesto); fila(11, 50, 19, lambda x, y, z, c, q: tarro_(x, y, z, 6, c))
+    elif k == 'rollo':   # papel de cocina apilado
+        def rol(x, y, z, c, q): B(cloth(), True).add(tr(cyl(8.6, 24, 24, 1.6), x, y, z), '#f8f6f0'); B(cloth(), True).add(tr(cyl(3, .8, 14, .1), x, y, z+24), '#a8845a'); B(cloth(), True).add(tr(torus(6, .5, 24, 5), x, y, z+24), c)
+        fila(26, 12, 18, rol); fila(11, 50, 16, lambda x, y, z, c, q: bote_(x, y, z, 5.6, c, 22))
+    elif k == 'cubo':   # cubos y escobas
+        def cub(x, y, z, c, q): B(plas(), True).add(tr(lathe([(8, 0), (11.4, 17), (10.2, 17), (7, 2), (.1, 2)], 26), x, y, z), c); B(metal(), True).add(tube([(x-11, y, z+17), (x-6, y+8, z+18), (x+6, y+8, z+18), (x+11, y, z+17)], .9, 6), '#d8dde2')
+        fila(25, 12, 26, cub); fila(11, 50, 17, lambda x, y, z, c, q: bote_(x, y, z, 5.6, c, 22))
+    else:   # gancho: blísteres colgados en fila, cada tira de un color
+        y = y0+9
+        while y < y1-7:
+            c = RNG.choice(cols); [(B(lac()).add(tr(cbox(3, 12.6, 1.6, .5), P(12+a*5.6), y, 58-a*9), jit(c, .05)), B(gloss(), True).add(tr(ball(2.5, 8), P(12+a*5.6), y, 59.4-a*9), logo(c))) for a in range(5)]; y += 15.4
 def estanteria():
     for i, x in enumerate(PAS_):
         for j, (y0, y1) in enumerate(TR):
-            tm = TEMAS[(i*2+j*3+i//4) % 8]; L = y1-y0; cx = x+35; base = ['#e8ecf0', '#d8dee4'][j]
-            B(lac()).add(tr(cbox(74, L, 10, 2), cx, (y0+y1)/2), '#3a4450'); B(lac()).add(tr(cbox(12, L-6, 84, 2), cx, (y0+y1)/2), base)
-            for s in (-1, 1):
-                for k, (d, z) in enumerate([(27, 12), (17, 40), (9.5, 66)]):   # baldas escalonadas: se ven los tres frentes desde arriba
-                    B(lac()).add(tr(cbox([18, 12, 8][k], L-6, 3, .8), cx+s*d, (y0+y1)/2, z-3), base); B(lac()).add(tr(cbox(1.8, L-6, 5, .5), cx+s*(d+[9.4, 6.6, 4.6][k]), (y0+y1)/2, z-4), ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(i+j) % 4]); y = y0+9
-                    while y < y1-10:
-                        c = RNG.choice(tm[1]); n = RNG.randint(3, 7)
-                        for _ in range(n):
-                            if y > y1-10: break
-                            if RNG.random() < .05: y += 13; continue
-                            prod(tm[2], cx+s*(d+RNG.uniform(-.8, .8)), y, z, jit(c, .05), [1.05, .92, .8][k], RNG.uniform(-.06, .06)); y += 13.4
-                        y += 2
-            y = y0+30
-            while y < y1-30: w = RNG.uniform(26, 44); RNG.random() < .4 and B(cloth()).add(tr(cbox(15, w, RNG.uniform(9, 16), 1), cx, y+w/2, 84, rot=RNG.uniform(-.05, .05)), pick(['#c99a62', '#b8864e', '#d8ae78'])); y += w+RNG.uniform(6, 40)
-            for q in (y0, y1):   # cabecera con oferta apilada y número de pasillo
-                s = -1 if q == y0 else 1; B(lac(), True).add(tr(cbox(74, 14, 92, 5), cx, q+s*2), ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(i+j) % 4]); words(str(i+1), cx, q+s*2, 21, 92, 2, '#ffffff', NEG)
-                if q in (y1, y0): B(wood()).add(tr(cbox(62, 34, 9, 2), cx, q+s*30), '#a9753f'); c = RNG.choice(tm[1]); [prod(tm[2], cx-22+a*11, q+s*(20+b*11), 9+z*13, jit(c, .06), 1) for z in range(3) for a in range(z//2, 5-z//2) for b in range(2)]; solcaja(cx, q+s*28, 62, 34)
-            wall(x, y0-6, 70, L+12); xx = x+200; yy = (y0+y1)/2
+            L = y1-y0; cx = x+35; ym = (y0+y1)/2; f = ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(i+j) % 4]; base = ['#e6eaee', '#dfe0dc'][j]; T = [TEMAS[(i*2+j*3+i//4) % 8], TEMAS[(i*2+j*3+i//4+3) % 8]]
+            B(lac()).add(tr(cbox(74, L, 10, 2), cx, ym), '#3a4450'); B(lac()).add(tr(cbox(9, L-6, 84, 2), cx, ym), base)
+            for s in (-1, 1): [(B(lac()).add(tr(cbox(w, L-6, 3, .8), cx+s*d, ym, z-3), base), B(lac()).add(tr(cbox(1.8, L-6, 5, .5), cx+s*(d+w/2+.6), ym, z-4), f)) for d, w, z in ((27, 19, 12), (11.4, 14, 50))]
+            N = 6; h = (L-12)/N
+            for m in range(N):
+                a, b = y0+6+m*h, y0+6+(m+1)*h; t_ = T[(m//3+j) % 2]
+                for s in (-1, 1): modulo(MOD[t_[0]][(m+(s > 0)*2) % 4], t_[1], cx, s, a+2, b-2)
+                m and [B(lac()).add(tr(cbox(w, 3, z, .8), cx+s*d, a), mix(base, '#4a5560', .35)) for s in (-1, 1) for d, w, z in ((27, 20, 30), (11, 13, 68))]   # montante entre módulos
+            for q in range(2):   # letrero del pasillo en lo alto, dos por estantería
+                t_ = T[(q+j) % 2]; yy = y0+L*(.27+.46*q); B(lac()).add(tr(cbox(21, 150, 8, 3), cx, yy, 88), f); B(lac()).add(tr(cbox(17.4, 146, .6, .2), cx, yy, 95.8), mix(f, '#ffffff', .16)); words(t_[0], cx, yy, 19, 96.6, 1.5, '#ffffff', NEG, rot=-math.pi/2)
+            y = y0+26
+            while y < y1-40:   # reservas en lo alto, lejos de los letreros
+                w = RNG.uniform(26, 40); libre = all(abs(y+w/2-(y0+L*(.27+.46*q))) > 80+w/2 for q in range(2)); libre and RNG.random() < .6 and (B(cloth()).add(tr(cbox(19, w, RNG.uniform(10, 17), 1), cx, y+w/2, 84, rot=RNG.uniform(-.08, .08)), pick(['#c99a62', '#b8864e', '#d8ae78'])), B(cloth()).add(tr(cbox(3, w*.96, .5, .1), cx, y+w/2, 101), '#ead9b4')); y += w+RNG.uniform(5, 26)
+            for q, tm in ((y0, T[j % 2]), (y1, T[(1+j) % 2])):   # cabecera: número de pasillo y oferta apilada sobre palé
+                s = -1 if q == y0 else 1; B(lac(), True).add(tr(cbox(78, 16, 92, 5), cx, q+s*2), f); B(lac(), True).add(tr(cyl(15, 5, 32, 1.6), cx, q+s*2, 91), '#ffffff'); words(str(i+1), cx, q+s*2, 23, 96, 1.5, f, NEG)
+                B(wood()).add(tr(cbox(66, 38, 9, 2), cx, q+s*31), '#a9753f'); c, c2 = RNG.sample(tm[1], 2); g = MOD[tm[0]][0]; F = {'caja': lambda a, b, z, c: caja_(a, b, z, 12.4, 15, 14, c, 0), 'saco': lambda a, b, z, c: bolsa_(a, b, z, 13, 16, c), 'bolsa': lambda a, b, z, c: bolsa_(a, b, z, 13, 16, c), 'bote': lambda a, b, z, c: bote_(a, b, z, 5.8, c, 15), 'lata': lambda a, b, z, c: lata_(a, b, z, 5.8, c), 'gancho': lambda a, b, z, c: caja_(a, b, z, 12.4, 15, 14, c, 2)}[g]
+                [F(cx+(a-(3-z)/2)*13.6, q+s*(22+b*17), 9+z*14, jit([c, c2][(a+z) % 2], .04)) for z in range(3) for a in range(4-z) for b in range(2)]; B(lac()).add(tr(tr(cbox(24, 3, 15, .8), tilt=('X', s*-.7)), cx+22, q+s*53, 8), '#ffd83a'); words(RNG.choice(['2x1', '-30%', '3x2', '-50%']), cx+22, q+s*52, 9, 24, 1, '#c8281e', NEG); solcaja(cx, q+s*29, 66, 38)
+            wall(x, y0-6, 70, L+12)
 def suelo_():   # baldosas grandes pulidas con franja de color por zonas, sendero principal y flechas pintadas
     Z = sbox(-20, -20, 3220, 3220); BUL = sbox(-20, 1400, 3220, 1800); CAF = rrect(2790, 420, 3230, 1380, 30); FLO = rrect(2790, 1820, 3230, 2780, 30); HOR = sbox(-20, 250, 830, 400); CAJ = sbox(-20, 2860, 3220, 3220)
-    slab(Z, -10, -2, '#8a8f94', stone())
+    slab(Z, -10, -2, '#a69c8d', stone())
     def losas(reg, t, cols, m=None, rot=False, z=0):
         shapely.prepare(reg); x0, y0, x1, y1 = reg.bounds
         for a in np.arange(math.floor(x0/t)*t, x1, t):
@@ -58,6 +104,19 @@ def suelo_():   # baldosas grandes pulidas con franja de color por zonas, sender
     for i in range(7):   # flecha y nombre de pasillo pintados en el suelo
         x = PAS_[i]+200
         for y, s, j in ((1352, -1, 0), (1850, 1, 1)): c = ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(i+j) % 4]; V(Point(x, y).buffer(36), c); V(Polygon([(x-15, y+s*-2), (x, y+s*18), (x+15, y+s*-2), (x+5, y+s*-2), (x+5, y-s*16), (x-5, y-s*16), (x-5, y+s*-2)]), '#ffffff', 2)
+    for k, g in enumerate(PAS):   # medallón de cada pasillo con lo que se vende al lado, rombos en la cenefa y huellas
+        x0, y0, x1, y1 = g.bounds; x, y = (x0+x1)/2, (y0+y1)/2; f = ['#e2453a', '#2f9a5a', '#f0a82a', '#3f7fd0'][(k//2+k % 2) % 4]; cr = '#fff4dc'
+        V(Point(x, y).buffer(62), mix(f, '#3a2c24', .25)); V(Point(x, y).buffer(55), cr, 1.5); V(Point(x, y).buffer(50).difference(Point(x, y).buffer(47)), f, 2)
+        n = k % 7; H = lambda P, c, z=2.2: V(Polygon([(x+a, y+b) for a, b in P]), c, z); C = lambda a, b, r, c, z=2.2: V(Point(x+a, y+b).buffer(r), c, z)
+        if n == 0: V(rrect(x-20, y-28, x+20, y+28, 5), f, 2.2); C(0, -6, 11, '#ffd23f', 2.6); V(sbox(x-20, y+10, x+20, y+18), cr, 2.6)
+        elif n == 1: V(rrect(x-17, y-26, x+17, y+26, 6), '#b8c2ca', 2.2); V(sbox(x-17, y-14, x+17, y+14), f, 2.6); C(0, 0, 8, cr, 3)
+        elif n == 2: H([(-20, -28), (20, -28), (24, -14), (20, 28), (-20, 28), (-24, -14)], f); C(0, 2, 12, '#ffd23f', 2.6); V(sbox(x-20, y-28, x+20, y-22), cr, 2.6)
+        elif n == 3: H([(-7, -32), (7, -32), (7, -18), (16, -8), (16, 30), (-16, 30), (-16, -8), (-7, -18)], f); V(sbox(x-16, y+2, x+16, y+18), cr, 2.6); V(sbox(x-8, y-35, x+8, y-28), '#e2453a', 2.8)
+        elif n == 4: H([(-22, -24), (22, -24), (16, 28), (-16, 28)], f); H([(-24, -30), (24, -30), (24, -22), (-24, -22)], cr); V(LineString([(x+4, y-24), (x+12, y-38)]).buffer(2.5), '#e2453a', 2.8)
+        elif n == 5: [C(a, b, 9, f) for a, b in ((-14, -14), (0, -20), (14, -14))]; V(shapely.affinity.scale(Point(x, y+9).buffer(17), 1.15, .95), f, 2.4)
+        else: V(shapely.affinity.scale(Point(x, y).buffer(17), 1.2, 1), f, 2.2); [H([(s*17, 0), (s*36, -14), (s*36, 14)], f) for s in (-1, 1)]; V(LineString([(x-8, y-12), (x+8, y+12)]).buffer(3), cr, 2.8)
+        for s in (-1, 1):
+            for q in range(3): yy = y+s*(120+q*92); V(Polygon([(x, yy-22), (x+22, yy), (x, yy+22), (x-22, yy)]), mix(f, cr, .35)); V(Polygon([(x, yy-13), (x+13, yy), (x, yy+13), (x-13, yy)]), cr, 1.5)
     for x, y in ((1600, 1600),): [V(Point(x, y).buffer(r).difference(Point(x, y).buffer(r-9)), c) for r, c in ((150, '#2f9a5a'), (132, '#f0a82a'))]; [V(Polygon([pol(x, y, a-.2, 118), pol(x, y, a, 126), pol(x, y, a+.2, 118), pol(x, y, a, 40)]), c, 1.4) for a, c in zip(np.linspace(0, TAU, 13)[:-1], ['#2f9a5a', '#f0a82a', '#e2453a']*4)]; V(Point(x, y).buffer(38), '#2f9a5a', 2); words('AHORRA', x, y, 15, 2, 1, '#ffffff', NEG)
 def cartel(txt, x, y, w, c, z=108, s=30): B(lac()).add(tr(cbox(w, 34, 10, 4), x, y, z), c); B(gold()).add(tr(cbox(w-10, 26, 1, .3), x, y, z+9.6), mix(c, '#ffffff', .12)); words(txt, x, y+1, s, z+10.4, 3, '#fffdf4', NEG); [B(metal(), True).add(tr(cyl(1.6, z, 8, .2), x+q*(w/2-14), y), '#8a9098') for q in (-1, 1)]
 def fondo():   # el frente fresco: obradores detrás y mostradores con cristal delante
@@ -185,11 +244,27 @@ def cajas_():   # líneas de caja con cinta, pantalla y separadores; en medio, l
         solcaja(bx, 3022, 48, 190)
     B(lac(), True).add(tr(cbox(230, 60, 42, 6), 2020, 2990), '#2f9a5a'); B(lac()).add(tr(cbox(238, 68, 5, 2), 2020, 2990, 42), '#f4f6f4'); words('INFORMACIÓN', 2020, 3008, 21, 47, 1, '#2f9a5a', NEG); solcaja(2020, 2990, 230, 60); B(lac()).add(tr(cbox(26, 6, 18, 1), 1960, 2982, 47), '#20262c'); pot(2100, 2984, 10, ['#ffd84a', '#fff'], 47)
 def detalles():   # charco con cartel amarillo, cajas a medio colocar, palé, globos caídos, escalera
-    for x, y in ((890, 700), (2210, 2480)): q = irreg(Point(x, y).buffer(34), -9, 12, int(x), 18); slab(q, -1, .8, '#bfe0ee', mat('charco', .02, noise=0, coat=1, ao=0), .2); B(plas()).add(tr(tr(cbox(22, 4, 34, 1), tilt=('X', .35)), x+40, y-10), '#ffd21f'); B(plas()).add(tr(tr(cbox(22, 4, 34, 1), tilt=('X', -.35)), x+40, y+12), '#ffd21f'); words('!', x+40, y-2, 20, 32, .6, '#20242a', NEG); sol(x+40, y, 13)
+    for x, y in ((890, 700), (2210, 2480)):   # charco y caballete de «suelo mojado»
+        q = irreg(Point(x, y).buffer(34), -9, 12, int(x), 18); slab(q, -1, .8, '#bfe0ee', mat('charco', .02, noise=0, coat=1, ao=0), .2); X, Y = x+46, y-4
+        for s in (-1, 1):
+            G = lambda g, d=0: tr(tr(g, 0, s*d, 0), tilt=('X', s*.62)); B(plas()).add(tr(G(cbox(34, 2.6, 38, .8)), X, Y+s*21), '#ffd21f'); B(plas()).add(tr(G((lambda p: (np.array([(a, -.0, b) for a, b, _ in p[0]])@np.eye(3), [f[::-1] for f in p[1]]))(prism([(-10, 9), (10, 9), (0, 28)], 0, .4, .1)), 1.6), X, Y+s*21), '#20242a')
+        B(plas()).add(tr(cbox(36, 5, 4, 1.4), X, Y, 29), '#e0a800'); sol(X, Y, 18)
+    for k, (x, y) in enumerate(((330, 620), (660, 1240), (990, 560), (1320, 1300), (1650, 520), (1980, 880), (2310, 1290), (330, 2100), (660, 2640), (990, 2000), (1320, 2330), (1650, 2690), (1980, 2020), (2310, 2660), (2640, 2060))):   # expositores de cartón arrimados al lado izquierdo de cada estantería
+        x += 2; c, c2, c3 = [('#ff7ab0', '#fff4dc', '#8ad8f0'), ('#3f8fd8', '#ffd23f', '#e2453a'), ('#2f9a5a', '#fff4dc', '#f0a82a'), ('#7a4ab0', '#ffd23f', '#ff8fb8')][k % 4]
+        B(cloth()).add(tr(cbox(44, 60, 30, 2), x, y), c); B(cloth()).add(tr(cbox(38, 54, 1, .2), x, y, 30), mix(c, '#000000', .45)); B(cloth()).add(tr(cbox(7, 64, 58, 2), x+21, y), c2); [B(cloth(), True).add(tr(cyl(6, 5, 18, 1), x+21, y+(q-1)*20, 57), c) for q in range(3)]
+        for a in range(3):
+            for b in range(4): [lambda X, Y, C: bolsa_(X, Y, 28, 11, 13, C), lambda X, Y, C: caja_(X, Y, 28, 10, 11.6, 8, C, 0), lambda X, Y, C: tarro_(X, Y, 22, 5.2, C), lambda X, Y, C: B(gloss(), True).add(tr(ball(6, 14), X, Y, 32), C)][k % 4](x-12+a*11.4, y-20+b*13.4, pick([c, c3, c2, c3], .05))
+        solcaja(x, y, 46, 62)
+    for k in range(26):   # género caído, vales y tiques junto a las estanterías
+        i_, (a, b) = RNG.randint(0, 7), RNG.choice(TR); x, y, c = PAS_[i_]+35+RNG.choice([-1, 1])*RNG.uniform(50, 78), RNG.uniform(a+30, b-30), pick(['#e2453a', '#3f8fd8', '#ffd23f', '#4fae4a', '#ff8fb8']); q = k % 5
+        if q == 0: bolsa_(x, y, 0, 15, 17, c)
+        elif q == 1: B(metal(), True).add(tr(tr(cyl(5.6, 13, 18, 1), tilt=('X', 1.57)), x, y+6, 5.6, rot=RNG.uniform(0, 3)), c)
+        elif q == 2: caja_(x, y, 0, 13, 17, 6, c, RNG.randint(0, 2))
+        else: [B(cloth()).add(tr(cbox(8, 12, .5, .1), x+RNG.uniform(-14, 14), y+RNG.uniform(-14, 14), .4+e*.3, rot=RNG.uniform(0, 3)), pick(['#fff8ea', '#ffe07a', '#ff9a8a'])) for e in range(3)]
     # palés pegados a la estantería: el carril de los carros queda libre
     for x, y in ((521, 1130), (1511, 2060), (1841, 1000), (2501, 700), (1181, 2560)):
         B(wood()).add(tr(cbox(78, 62, 9, 1), x-50, y), '#a9753f'); [B(cloth()).add(tr(cbox(24, 26, RNG.uniform(16, 22), 1), x-74+a*25, y-14+b*28, 9+c*20, rot=RNG.uniform(-.07, .07)), pick(['#c99a62', '#b8864e', '#d8ae78'])) for a in range(3) for b in range(2) for c in range(2) if c == 0 or RNG.random() < .55]; solcaja(x-50, y, 78, 62)
-    for x, y in ((1240, 860), (2860-300, 2200)): [B(metal(), True).add(tube([(x+s*13, y-26, 0), (x+s*9, y, 78)], 2, 6), '#e8b030') for s in (-1, 1)]; [B(metal(), True).add(tube([(x+s*13, y+26, 0), (x+s*9, y, 78)], 2, 6), '#8a9098') for s in (-1, 1)]; [B(metal()).add(tr(cbox(24-k*1.6, 7, 2, .5), x, y-24+k*5, 6+k*15), '#c8ced4') for k in range(5)]; sol(x, y, 20)
+    for x, y in ((1212, 1080), (2860-338, 2020)): [B(metal(), True).add(tube([(x+s*13, y-26, 0), (x+s*9, y, 78)], 2, 6), '#e8b030') for s in (-1, 1)]; [B(metal(), True).add(tube([(x+s*13, y+26, 0), (x+s*9, y, 78)], 2, 6), '#8a9098') for s in (-1, 1)]; [B(metal()).add(tr(cbox(24-k*1.6, 7, 2, .5), x, y-24+k*5, 6+k*15), '#c8ced4') for k in range(5)]; sol(x, y, 20)
 # ---------------------------------------------------------------- piezas
 def carrito(carga=True, asa='#e2453a'):
     m = metal(); [B(m, True).add(tube([(-22+k*.6, s*(15-k*0), 12+k*9), (24, s*(12+k*.8), 13+k*9)], 1.3, 6), '#c4ccd4') for k in range(3) for s in (-1, 1)]; [B(m, True).add(tube([(-22+q*7.6, -14, 13), (-22+q*7.6, 14, 13)], .8, 5), '#a8b2ba') for q in range(7)]; [B(m, True).add(tube([(-22, -12+q*6, 12), (24, -11+q*5.4, 13)], .8, 5), '#a8b2ba') for q in range(5)]

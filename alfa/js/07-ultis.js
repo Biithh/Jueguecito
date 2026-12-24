@@ -382,7 +382,7 @@ function useUlt() {
     burst(P.x, P.y, '#111', 30, 260, 5);
     rings.push({ x: P.x, y: P.y, r: 0, max: 150, t: 0, life: 0.5, color: '#ef4444' });
   } else if (id === 'explorador') {
-    const n = 15 + P.arrowExtra;
+    const n = 15 + P.arrowExtra; rfx({ k: 'arquero', x: P.x, y: P.y, q: P, life: 0.6 }); rfx({ k: 'salva', x: P.x, y: P.y, a: P.angle, n, life: 0.55 });
     for (let k = 0; k < n; k++) bulletOut(P.x, P.y, P.angle - 0.7 + 1.4 * k / (n - 1), 850, 30 * P.wDmg, { life: 0.9, hitsLeft: 4, r: 5, color: '#fde68a', knock: 6, style: 'arrowp' });
   } else if (id === 'shinobi') {
     bulletOut(P.x, P.y, P.angle, 380, 25 * P.wDmg, { life: 1.6, hitsLeft: 999, r: 34, color: '#c4b5fd', knock: 25, style: 'sphere', endBoom: { r: 170, dmg: 200 } });
@@ -732,7 +732,7 @@ function updateAbilities(dt) {
     if (d > 8) { P.x = clamp(P.x + dx / d * rsp * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy / d * rsp * dt, P.r, WORLD.h - P.r); }
     if (!r.cart && P.c.id !== 'centella' && P.c.id !== 'paragon' && P.c.id !== 'garras') particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });   // el carrito deja marcas de ruedas (31-arrendajo.js)
     if (r.water) for (let k = 0; k < (r.dragon ? 4 : 2); k++) { const a = game.t * 14 + k * 1.6; particles.push({ x: P.x + Math.cos(a) * (r.dragon ? 26 : 12), y: P.y + Math.sin(a) * (r.dragon ? 26 : 12), vx: rand(-30, 30), vy: rand(-30, 30), t: 0, life: r.dragon ? 0.7 : 0.4, color: k % 2 ? '#e0f2fe' : '#0ea5e9', size: r.dragon ? 9 : 5 }); }
-    if (r.fire) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', x: P.x, y: P.y, r: 24, t: 0, life: 1.8, tick: 0, dps: 35 * P.wDmg }); } }
+    if (r.fire) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', a: P.angle, x: P.x, y: P.y, r: 24, t: 0, life: 1.8, tick: 0, dps: 35 * P.wDmg }); } }
     if (r.karate) for (let k = 0; k < (OPT.fx === 'bajo' ? 1 : 3); k++) rfx({ k: 'pompa', x: P.x + rand(-16, 16), y: P.y + rand(-16, 16), vx: rand(-34, 34), vy: rand(-46, 12), drag: 0.5, life: rand(0.7, 1.5), s: rand(4, 13), sd: Math.random() * 9 });   // reguero de pompas de jabón
     if (r.karate) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 16) ** 2) stun(e, 0.8);
     if (r.drill && Math.random() < 0.7) particles.push({ x: P.x + Math.cos(P.angle) * 40, y: P.y + Math.sin(P.angle) * 40, vx: rand(-120, 120), vy: rand(-120, 120), t: 0, life: 0.25, color: '#fde047', size: 3 });

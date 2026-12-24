@@ -26,9 +26,9 @@ function tkUna(oro, dorso) {   // la uña: placa curva de queratina con su media
     if (!dorso) { q.strokeStyle = 'rgba(255,255,255,.95)'; q.lineCap = 'round'; q.lineWidth = H * 0.09; q.beginPath(); q.moveTo(-H * 0.35, -H * 0.3); q.quadraticCurveTo(H * 0.15, -H * 0.36, H * 0.52, -H * 0.12); q.stroke(); } q.restore(); });
 }
 function drawTkNail(b, x, y, a) {
-  const g = ctx, gold = b.gold || b.tusk >= 4, R = b.r * (b.gold ? 1.3 : 1.6), t = game.t, sp = t * 34 + (b._id || 0) * 1.7 + (b.x + b.y * 3) * 0.02, rgb = gold ? TK_GOLD : TK_PINK, L = R * (gold ? 6.4 : 5), low = OPT.fx === 'bajo';
-  g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = gold ? 0.85 : 0.6; g.drawImage(cdSoft(rgb), -L, -R * 1.25, L * 1.35, R * 2.5);   // estela de aire que se afila por detrás
+  const g = ctx, gold = b.gold || b.tusk >= 4, R = b.r * (b.gold ? 1.3 : b.tusk >= 3 ? 1.6 : 2.15), t = game.t, sp = t * 34 + (b._id || 0) * 1.7 + (b.x + b.y * 3) * 0.02, rgb = gold ? TK_GOLD : TK_PINK, L = R * (gold ? 6.4 : 5), low = OPT.fx === 'bajo';
+  g.save(); g.translate(x, y); g.rotate(a); if (!gold) { g.globalAlpha = 0.5; g.drawImage(cdSoft('70,8,48'), -L * 0.8, -R * 1.5, L * 0.95 + R, R * 3); } g.globalCompositeOperation = 'lighter';   // sombra de su color: se lee sobre arena y hierba al sol
+  g.globalAlpha = gold ? 0.85 : 0.75; g.drawImage(cdSoft(rgb), -L, -R * 1.25, L * 1.35, R * 2.5);   // estela de aire que se afila por detrás
   if (!low) for (let h = 0; h < (gold ? 2 : 1); h++) {   // hebras trenzadas que se afinan hacia la cola
     g.globalAlpha = h ? 0.9 : 0.75; g.fillStyle = h ? '#fff' : `rgb(${rgb})`; g.beginPath(); for (const m of [1, -1]) for (let i = 0; i <= 10; i++) { const k = m > 0 ? i : 10 - i, u = k / 10, w = R * (h ? 0.1 : 0.2) * (1 - u); g.lineTo(-R * 0.4 - u * L * 0.8, Math.sin(u * 7.5 - t * 40 + h * Math.PI) * R * 0.62 * (1 - u) + m * w); } g.fill();
   }

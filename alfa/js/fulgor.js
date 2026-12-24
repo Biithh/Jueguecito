@@ -22,7 +22,7 @@ acechador N X YW
 guerrero U P SUW
 prodigio AK K AKW
 boxeador AX W OY
-explorador I E SI
+explorador I E I
 shinobi N U NU
 tronador A AV AWV
 armadura K U HU
@@ -391,7 +391,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  function cast(q,s){
    if(!q?.c||!enabled()||q.dead)return;
    sync();
-   const id=q.c.id,a=q.angle||0,t=game.t,k=art.get(id)?.[s]||'';
+   const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s);
    let score=k;
    if(id==='kaiju'&&s===2&&q.gz==='mv')score='EW';
@@ -401,6 +401,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    const salt=(id.charCodeAt(0)*13+id.length*7+id.charCodeAt(id.length-1)+s*8)%113;
    const life=id==="zoro"&&s===2?2.16:[.76,.68,1.43,.235][s];
    const r=[98,84,188,32][s]*(.94+seed(salt)*.16);
+   if(!score)return;
    if(events.length>=36)events.splice(max(0,events.findIndex(e=>e.s===3)),1);
    events.push({q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
  }
