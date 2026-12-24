@@ -2152,7 +2152,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-10, -2); ctx.lineTo(-10, 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(6, -1.6); ctx.lineTo(6, 1.6); ctx.closePath(); ctx.fill();
       ctx.restore(); break;
     }
-    case 'sawblade': drawMsBlade(b, x, y); break;   // 72-motosierra.js
+    case 'sawblade': if (b.color === '#94a3b8' && b.r === 12 && (b.o || P) && (b.o || P).c.id === 'giro' && efYoBomba(b, x, y)) break; drawMsBlade(b, x, y); break;   // 72-motosierra.js
     case 'yoyo': {   // yoyó con su hilo hasta la mano
       efYoyo(ctx, x, y, b.r * 1.3, game.t, P ? P.x - (b.x - x) + Math.cos(P.angle + (b.side || 1) * 1.2) * 12 : x, P ? P.y - (b.y - y) + Math.sin(P.angle + (b.side || 1) * 1.2) * 12 : y, 1); break;
     }

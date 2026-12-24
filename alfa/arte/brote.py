@@ -1,4 +1,4 @@
-"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona). python brote.py salida.png piezas"""
+"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita y yoyó bomba). python brote.py salida.png piezas"""
 from vehiculos import *
 R = lambda a, b: RNG.uniform(a, b)
 def piel(): return mat('sombrero', .3, noise=.18, nscale=.1, ao=.9, coat=.55)
@@ -87,8 +87,31 @@ def quijada():   # media quijada: arco de encía con los colmillos hacia dentro 
         P = [(x+math.cos(a)*L*k+math.cos(a+1.57)*3*g*math.sin(k*2.6)*(1 if u < .5 else -1), y+math.sin(a)*L*k, 15+5*math.sin(k*3)) for k in np.linspace(0, 1, 14)]
         B(marfil(), True).add(tube(P, w*1.05, 18, .5), '#e6dcc2')
         B(encia(), True).add(tr(ball(w*1.12, 16), x, y, 15, 0, (1, .7, .8)), '#a02c40')
+def losa(P, *k):
+    from shapely.geometry import Polygon; slab(Polygon(P).buffer(0), *k)
+def curva(p0, p1, p2, n=18): return [((1-u)**2*p0[0]+2*u*(1-u)*p1[0]+u*u*p2[0], (1-u)**2*p0[1]+2*u*(1-u)*p1[1]+u*u*p2[1]) for u in np.linspace(0, 1, n)]
+def guadana():   # tumbada, girando sobre su centro: asta de madera negra con vendas, abrazadera y hoja larga de acero
+    B(wood(), True).add(tube([(-84, 20, 8), (-30, 11, 10), (20, 14, 10), (66, 24, 9)], 5, 16), '#4a3022'); B(tela_(), True).add(tube([(-52, 14, 9), (-20, 11, 10)], 6.4, 16), '#6b1d2a'); [B(tela_(), True).add(tr(torus(6.4, 1.2, 18, 8), -52+i*6.4, 14-i*.5, 9.4, tilt=('Y', math.pi/2)), '#4a1019') for i in range(6)]
+    F = curva((72, 26), (52, -58), (-52, -62)); D = curva((-52, -62), (30, -42), (52, 30)); losa(F+D, 5, 11, '#7d8798', acero(), 1.4)
+    F2 = curva((71, 20), (50, -57), (-50, -61.6)); D2 = curva((-50, -61.6), (40, -50), (62, 18)); losa(F2+D2, 10.4, 12.6, '#dfe6f0', acero(), .6)
+    B(acero(), True).add(tube([(50, 22, 10), (76, 26, 10)], 8.5, 18), '#3a3f4c'); [B(acero(), True).add(tr(torus(8.6, 1.7, 22, 8), x, y, 10, tilt=('Y', math.pi/2)), '#c9a24a') for x, y in ((51, 22), (75, 26))]; B(cereza(), True).add(tr(ball(5.4, 16), 63, 24, 17, 0, (1, 1, .6)), '#b0122c'); B(acero(), True).add(tr(ball(7, 16), -86, 20, 8), '#3a3f4c')
+def tela_(): return mat('venda', .85, noise=.35, nscale=.4, ao=.95)
+def espada():   # punta hacia +x: hoja ancha con canal, guarda dorada de alas cortas y puño de cuero
+    losa([(-40, -10), (62, -11.5), (92, 0), (62, 11.5), (-40, 10)], 5, 11, '#a9b6cb', acero(), 2.6); losa([(-38, -3), (66, -2), (74, 0), (66, 2), (-38, 3)], 10.4, 12, '#5f7396', acero(), .4); losa([(-38, 3.4), (60, 3), (84, .8), (62, 8.6), (-38, 7.6)], 10.4, 11.8, '#eef3fb', acero(), .4)
+    losa(curva((-48, -30), (-34, -16), (-36, 0), 10)+curva((-36, 0), (-34, 16), (-48, 30), 10)[1:]+curva((-54, 26), (-46, 0), (-54, -26), 10), 3, 15, '#e0a52c', mat('oro', .25, metal=.35, noise=.06, ao=.9, coat=.6), 2.6); B(cereza(), True).add(tr(ball(6.4, 18), -43, 0, 16, 0, (1, 1, .55)), '#e0357e')
+    B(tela_(), True).add(tube([(-82, 0, 9), (-48, 0, 9)], 5.4, 16), '#7a3b20'); [B(tela_(), True).add(tr(torus(5.6, 1.1, 18, 8), -78+i*5.2, 0, 9, tilt=('Y', math.pi/2)), '#4a2010') for i in range(6)]; B(mat('oro', .25, metal=.35, noise=.06, ao=.9, coat=.6), True).add(tr(ball(8.4, 20), -86, 0, 9), '#e0a52c')
+def amanita():
+    for i in range(16): a = i*TAU/16+R(-.12, .12); d = R(60, 78); V = [(math.cos(a)*30, math.sin(a)*30, 3), (math.cos(a)*(d-14), math.sin(a)*(d-14), 13), (math.cos(a+R(-.2, .2))*d, math.sin(a+R(-.2, .2))*d, 4)]; B(tallo(), True).add(tube(V, 5.6, 8, .5), random_col(['#5f9a34', '#77b040', '#4c8429']))
+    hongo(0, 0, 60, 24, 1, '#d8281e')
+def yobomba():   # yoyó de hierro con carga: dos discos, tornillos, remache rojo encendido y mecha
+    B(acero(), True).add(cyl(62, 16, 60, 5), '#2b303c'); B(acero(), True).add(tr(torus(58, 5, 60, 12), 0, 0, 15), '#8b95a8'); B(acero(), True).add(tr(cyl(48, 6, 54, 2.4), 0, 0, 14), '#3c4454')
+    for i in range(8): a = i*TAU/8; B(acero(), True).add(tr(ball(4.6, 12), math.cos(a)*40, math.sin(a)*40, 20, 0, (1, 1, .6)), '#c9a24a')
+    for i in range(4): a = i*TAU/4+.4; losa([(math.cos(a+u)*r, math.sin(a+u)*r) for r, u in ((32, -.32), (32, 0), (32, .32), (22, .32), (20, 0), (22, -.32))], 19.5, 22, '#f0b41e', acero(), .6)
+    B(acero(), True).add(tr(cyl(17, 9, 36, 3), 0, 0, 18), '#8b95a8'); B(glow(2.4), True).add(tr(ball(12, 22), 0, 0, 27, 0, (1, 1, .6)), '#ff3a1a'); B(tela_(), True).add(tube([(44, 30, 20), (56, 40, 24), (66, 40, 20), (76, 50, 16)], 3.4, 12), '#d8c08a')
+def lanza():
+    for i, f in enumerate((guadana, espada, amanita, yobomba)): grupo(f, (i-1.5)*200, 0, 0, 0, 1)
 def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35)}[q]; seed(77); grupo(f, s/2, s/2)
-    shoot(out, 0, 0, s, s, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 800, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
+    shoot(out, 0, 0 if q != 'lanza' else 300, s, s if q != 'lanza' else 500, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})
