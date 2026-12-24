@@ -363,7 +363,7 @@ aiReg('lk', {
       g.globalAlpha = al * 0.7; g.drawImage(rkGlowSpr(LKC.sh), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6);
       g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(LKC.pk), x - R * 0.5, y - R * 0.5, R, R); g.drawImage(rkGlowSpr(LKC.w), x - R * 0.25, y - R * 0.25, R * 0.5, R * 0.5);
       g.globalAlpha = al; g.strokeStyle = '#bae6fd'; g.lineWidth = 3 * (1 - f) + 1; efCirc(g, x, y, R);
-      g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2; g.beginPath(); g.arc(x, y, R * 0.8, a, a + 0.3); g.stroke(); }   // trazos de runa
+      g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2; efCurvo(g, x, y, R * 0.8, a, a + 0.3); }   // trazos de runa
       g.restore();
     }
     else if (k === 'lkbeam') { const x1 = o.x1 - o.x + x, y1 = o.y1 - o.y + y; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = (1 - f) * 0.5; g.strokeStyle = `rgb(${o.col})`; g.lineWidth = 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.drawImage(rkGlowSpr(o.col), x1 - 16, y1 - 16, 32, 32); g.restore(); }

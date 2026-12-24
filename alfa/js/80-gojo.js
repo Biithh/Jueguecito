@@ -27,9 +27,9 @@ function drawGjRed(b, x, y, a) {
   g.save(); g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.35; g.strokeStyle = `rgb(${GJ_R})`; g.lineWidth = R * 0.8; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a) * R * 4, y - Math.sin(a) * R * 4); g.stroke();
   g.globalAlpha = 0.8; g.drawImage(rkGlowSpr(GJ_R), x - R * 3, y - R * 3, R * 6, R * 6);
-  for (let k = 0; k < 3; k++) { const p = (t * 2.5 + k / 3) % 1; g.globalAlpha = (1 - p) * 0.6; g.strokeStyle = 'rgb(252,165,165)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R * (1 + p * 1.8), a + 0.9, a + TAU - 0.9); g.stroke(); }   // anillos que empujan hacia fuera (abiertos por delante)
+  for (let k = 0; k < 3; k++) { const p = (t * 2.5 + k / 3) % 1; g.globalAlpha = (1 - p) * 0.6; g.strokeStyle = 'rgb(252,165,165)'; g.lineWidth = 1.5; efCurvo(g, x, y, R * (1 + p * 1.8), a + 0.9, a + TAU - 0.9); }   // anillos que empujan hacia fuera (abiertos por delante)
   g.translate(x, y); g.rotate(t * 14);
-  g.globalAlpha = 0.9; g.strokeStyle = `rgb(${GJ_R})`; g.lineWidth = R * 0.35; for (let k = 0; k < 2; k++) { g.beginPath(); g.arc(0, 0, R * 0.85, k * Math.PI, k * Math.PI + 2); g.stroke(); }
+  g.globalAlpha = 0.9; g.strokeStyle = `rgb(${GJ_R})`; g.lineWidth = R * 0.35; for (let k = 0; k < 2; k++) { efCurvo(g, 0, 0, R * 0.85, k * Math.PI, k * Math.PI + 2); }
   g.fillStyle = '#fee2e2'; g.beginPath(); g.arc(0, 0, R * 0.45, 0, TAU); g.fill();
   g.restore();
 }
@@ -64,7 +64,7 @@ function gjBarrier(Q, x, y) {
   const R = Q.r + 34, f = Q.inf / (Q.infMax || 100), g = ctx, hit = Q.infHit > 0;
   g.save(); g.globalCompositeOperation = 'lighter';
   g.globalAlpha = (hit ? 0.5 : 0.16) * (0.5 + f * 0.5); g.strokeStyle = '#bfdbfe'; g.lineWidth = 1.2; efCirc(g, x, y, R);
-  for (let k = 0; k < 2; k++) { const a0 = game.t * (0.7 + k * 0.5) * (k ? -1 : 1) + k * 2; g.globalAlpha = (hit ? 0.7 : 0.3) * (0.4 + f * 0.6); g.lineWidth = 2; g.beginPath(); g.arc(x, y, R - 3 - k * 3, a0, a0 + 0.9); g.stroke(); }   // reflejos que recorren la esfera
+  for (let k = 0; k < 2; k++) { const a0 = game.t * (0.7 + k * 0.5) * (k ? -1 : 1) + k * 2; g.globalAlpha = (hit ? 0.7 : 0.3) * (0.4 + f * 0.6); g.lineWidth = 2; efCurvo(g, x, y, R - 3 - k * 3, a0, a0 + 0.9); }   // reflejos que recorren la esfera
   g.restore();
   const now = game.t;
   for (const e of enemies) {   // ondas donde los frena
@@ -125,7 +125,7 @@ function drawGjPurple(b, x, y, a) {
   for (const [s, c] of [[0, GJ_R], [Math.PI, GJ_B]]) { const th = t * 9 + s; g.globalAlpha = 0.85; g.drawImage(rkGlowSpr(c), x + Math.cos(th) * R * 0.45 - R * 0.6, y + Math.sin(th) * R * 0.45 - R * 0.6, R * 1.2, R * 1.2); }   // el rojo y el azul girando dentro
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95; const sg = g.createRadialGradient(x - R * 0.2, y - R * 0.2, R * 0.05, x, y, R * 0.78); sg.addColorStop(0, '#fdf4ff'); sg.addColorStop(0.35, '#d8b4fe'); sg.addColorStop(0.8, '#7e22ce'); sg.addColorStop(1, '#3b0764'); g.fillStyle = sg; g.beginPath(); g.arc(x, y, R * 0.78, 0, TAU); g.fill();   // esfera de luz púrpura
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1; g.strokeStyle = '#f5d0fe'; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = `rgb(${GJ_V})`; g.lineWidth = 10; g.globalAlpha = 0.5; g.stroke();
-  for (let k = 0; k < 6; k++) { const th = t * 3 + k * TAU / 6; g.globalAlpha = 0.6; g.strokeStyle = k % 2 ? `rgb(${GJ_R})` : `rgb(${GJ_B})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * (0.95 + 0.08 * Math.sin(t * 9 + k)), th, th + 0.7); g.stroke(); }   // chispas rojas y azules en el borde
+  for (let k = 0; k < 6; k++) { const th = t * 3 + k * TAU / 6; g.globalAlpha = 0.6; g.strokeStyle = k % 2 ? `rgb(${GJ_R})` : `rgb(${GJ_B})`; g.lineWidth = 2; efCurvo(g, x, y, R * (0.95 + 0.08 * Math.sin(t * 9 + k)), th, th + 0.7); }   // chispas rojas y azules en el borde
   g.restore();
 }
 
@@ -150,7 +150,7 @@ function drawGojoAir(cx, cy) {
     if (o.k === 'gjrip') {   // onda en la barrera donde frena algo
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy;
       g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#dbeafe'; g.lineCap = 'round';
-      for (let k = 0; k < 2; k++) { const p = Math.min(1, f * 1.4 + k * 0.2); g.globalAlpha = (1 - p) * 0.9; g.lineWidth = 2.5 - k; g.beginPath(); g.arc(qx, qy, o.R + k * 3, o.a - 0.25 - p * 0.6, o.a + 0.25 + p * 0.6); g.stroke(); }
+      for (let k = 0; k < 2; k++) { const p = Math.min(1, f * 1.4 + k * 0.2); g.globalAlpha = (1 - p) * 0.9; g.lineWidth = 2.5 - k; efCurvo(g, qx, qy, o.R + k * 3, o.a - 0.25 - p * 0.6, o.a + 0.25 + p * 0.6); }
       g.globalAlpha = (1 - f) * 0.6; g.drawImage(rkGlowSpr(GJ_B), qx + Math.cos(o.a) * o.R - 12, qy + Math.sin(o.a) * o.R - 12, 24, 24); g.restore();
     } else if (o.k === 'gjsuck') {   // escombros y luz que caen hacia el azul
       const p = f * f, px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy, qx = o.x + (o.tx - o.x) * Math.max(0, p - 0.15) - cx, qy = o.y + (o.ty - o.y) * Math.max(0, p - 0.15) - cy;

@@ -149,7 +149,7 @@ function gqEarthAir(Q, cx, cy) {
     const k = Math.min(1, Q.gqShield * 2, (4.2 - Q.gqShield) * 4); g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.18 * k; g.fillStyle = `rgb(${GQ_CYAN})`; g.beginPath(); g.arc(x, y, 92, 0, TAU); g.fill();
     g.globalAlpha = 0.8 * k; g.strokeStyle = '#e0f7ff'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = 92 + Math.sin(a * 7 + t * 9) * 2.5 + Math.sin(a * 13 - t * 14) * 1.5; i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke();
-    for (let i = 0; i < 3; i++) { g.globalAlpha = 0.6 * k; g.strokeStyle = `rgb(${GQ_CYAN})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 84, t * 3 + i * 2.1, t * 3 + i * 2.1 + 0.8); g.stroke(); }
+    for (let i = 0; i < 3; i++) { g.globalAlpha = 0.6 * k; g.strokeStyle = `rgb(${GQ_CYAN})`; g.lineWidth = 4; efCurvo(g, x, y, 84, t * 3 + i * 2.1, t * 3 + i * 2.1 + 0.8); }
     g.restore();
     if (Math.random() < 0.35) { const a = Math.random() * TAU, b2 = a + rand(0.3, 0.7); rkBolt(Q.x + Math.cos(a) * 92, Q.y + Math.sin(a) * 92, Q.x + Math.cos(b2) * 92, Q.y + Math.sin(b2) * 92, 0.12, GQ_CYAN); }
   }

@@ -114,7 +114,7 @@ function drawIvAir(cx, cy) {
     if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = f < 0.3 ? '#dc2626' : '#991b1b'; g.beginPath(); g.arc(x, y, o.s * (1 - f * 0.4), 0, TAU); g.fill(); g.globalAlpha = 1; }
     else if (k === 'ivboom') {   // golpe seco: media luna blanca que se abre en el punto de impacto
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 4 * (1 - f) + 1;
-      g.beginPath(); g.arc(-o.r * 0.3, 0, o.r * (0.5 + rkOut(f) * 0.7), -1.1, 1.1); g.stroke(); g.restore();
+      efCurvo(g, -o.r * 0.3, 0, o.r * (0.5 + rkOut(f) * 0.7), -1.1, 1.1); g.restore();
     } else if (k === 'ivcone') {   // anillo de vapor del estampido sónico, visto desde arriba: elipse que se abre hacia atrás
       g.save(); g.translate(x, y); g.rotate(o.a); const R = o.r * (0.6 + rkOut(f) * 1.6); g.globalAlpha = 0.8 * (1 - f);
       g.save(); g.scale(0.42, 1); const lo = OPT.fx === 'bajo'; if (!efOnda(g, -f * 90, 0, R, f, '#e8f4ff', (1 - f) * 0.95, lo)) { g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 6 * (1 - f) + 1; g.beginPath(); g.ellipse(-f * 40, 0, R * 0.35, R, 0, 0, TAU); g.stroke(); } else if (!lo) efOnda(g, -f * 170 - 20, 0, R * 0.68, f, '#bfe0ff', (1 - f) * 0.7, lo); g.restore(); if (!lo) { g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 9; i++) { const b = (i / 8 - 0.5) * 2, d = R * 0.92 * b; efBocanada(g, -f * 46 - 12 * (1 - b * b) - 8, d, R * (0.16 + 0.2 * f), f, '#eef6ff', 0.42 * (1 - f) * Math.min(1, f * 8), i * 1.7); } g.globalCompositeOperation = 'lighter'; }   // cono de vapor al romper la barrera del sonido

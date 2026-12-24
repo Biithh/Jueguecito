@@ -329,7 +329,7 @@ aiReg('sg', {
       g.save(); g.translate(ox, oy); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       for (let i = -1; i <= 1; i++) {
         const rr = R * (0.72 + i * 0.12), a0 = -fl * 0.65 + i * 0.1, a1 = a0 + fl * 1.3 * sw;
-        g.globalAlpha = (1 - f) * 0.45; g.strokeStyle = `rgb(${SG_V})`; g.lineWidth = o.big ? 12 : 8; g.beginPath(); g.arc(0, 0, rr, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
+        g.globalAlpha = (1 - f) * 0.45; g.strokeStyle = `rgb(${SG_V})`; g.lineWidth = o.big ? 12 : 8; efCurvo(g, 0, 0, rr, Math.min(a0, a1), Math.max(a0, a1));
         g.globalAlpha = 1 - f; g.strokeStyle = '#f5f3ff'; g.lineWidth = o.big ? 3 : 2; g.stroke();
       }
       g.restore();

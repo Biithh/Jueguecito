@@ -151,7 +151,7 @@ function mqNinAir(Q, cx, cy, dt) {   // en la ulti, 8 shurikens giran a su alred
   if (!(Q.mqGM > 0)) return; const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, k = Math.min(1, Q.mqGM * 2);
   g.save(); g.globalAlpha = 0.85 * k;
   for (let i = 0; i < 8; i++) { const a = t * 3 + i / 8 * TAU; mqShuriken(g, x + Math.cos(a) * 30, y + Math.sin(a) * 30, 4, t * 18 + i, '#e5e7eb'); }
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${MQ_RED})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 30, t * 3, t * 3 + 4.5); g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${MQ_RED})`; g.lineWidth = 3; efCurvo(g, x, y, 30, t * 3, t * 3 + 4.5);
   g.restore();
 }
 function mqNinTick(dt) { if (P.mqGM > 0) P.mqGM = Math.max(0, P.mqGM - dt); }
@@ -259,7 +259,7 @@ function mqBumAir(Q, cx, cy) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${MQ_GOLD})`; g.lineWidth = 10; efCirc(g, Q.x - cx, Q.y - cy, 72); g.restore();
   for (let i = 0; i < n; i++) {
     const p = mqLordPos(Q, i, n), x = p.x - cx, y = p.y - cy;
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MQ_GOLD})`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(Q.x - cx, Q.y - cy, Math.hypot(p.x - Q.x, p.y - Q.y), p.a - 0.6, p.a); g.stroke(); g.drawImage(rkGlowSpr(MQ_GOLD), x - 20, y - 20, 40, 40); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MQ_GOLD})`; g.lineWidth = 5; g.lineCap = 'round'; efCurvo(g, Q.x - cx, Q.y - cy, Math.hypot(p.x - Q.x, p.y - Q.y), p.a - 0.6, p.a); g.drawImage(rkGlowSpr(MQ_GOLD), x - 20, y - 20, 40, 40); g.restore();
     g.globalAlpha = k; mqGlaive(g, x, y, 14, game.t * 20 + i); g.globalAlpha = 1;
   }
 }

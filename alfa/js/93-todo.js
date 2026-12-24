@@ -157,7 +157,7 @@ function drawAoAir(cx, cy) {
     if (o.k === 'aoclap') {   // dos medias lunas (las manos) que se cierran y estallan en líneas de impacto
       g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
       const close = Math.min(1, f * 6), gap = 16 * (1 - close);
-      if (close < 1) { g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(AO_CE), -24, -24, 48, 48); g.strokeStyle = `rgb(${AO_CEW})`; g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.arc(0, s * (gap + 6), 9, s > 0 ? Math.PI * 1.15 : Math.PI * 0.15, s > 0 ? Math.PI * 1.85 : Math.PI * 0.85); g.stroke(); } }
+      if (close < 1) { g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(AO_CE), -24, -24, 48, 48); g.strokeStyle = `rgb(${AO_CEW})`; g.lineWidth = 3; for (const s of [-1, 1]) { efCurvo(g, 0, s * (gap + 6), 9, s > 0 ? Math.PI * 1.15 : Math.PI * 0.15, s > 0 ? Math.PI * 1.85 : Math.PI * 0.85); } }
       else {
         const p = rkOut((f - 1 / 6) / (5 / 6)), al = 1 - p;
         g.globalAlpha = al; g.drawImage(rkGlowSpr(AO_CE), -40, -40, 80, 80); g.drawImage(rkGlowSpr(AO_W), -16, -16, 32, 32);

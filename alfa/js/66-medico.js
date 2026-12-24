@@ -10,7 +10,7 @@ const MD_RED = '239,68,68', MD_GOLD = '253,230,138', MD_BLUE = '56,189,248';
 function drawMdBeam(Q, T, sx, sy, tx, ty) {
   const g = ctx, ub = Q.uber > 0, rgb = ub ? MD_GOLD : MD_RED, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  if (T === Q) { g.strokeStyle = `rgb(${rgb})`; g.globalAlpha = 0.6; g.lineWidth = 3; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(tx, ty, Q.r + 9, t * 5 + i * Math.PI, t * 5 + i * Math.PI + 1.6); g.stroke(); } g.globalAlpha = 0.3; g.drawImage(rkGlowSpr(rgb), tx - Q.r * 2, ty - Q.r * 2, Q.r * 4, Q.r * 4); g.restore(); return; }
+  if (T === Q) { g.strokeStyle = `rgb(${rgb})`; g.globalAlpha = 0.6; g.lineWidth = 3; for (let i = 0; i < 2; i++) { efCurvo(g, tx, ty, Q.r + 9, t * 5 + i * Math.PI, t * 5 + i * Math.PI + 1.6); } g.globalAlpha = 0.3; g.drawImage(rkGlowSpr(rgb), tx - Q.r * 2, ty - Q.r * 2, Q.r * 4, Q.r * 4); g.restore(); return; }
   const dx = tx - sx, dy = ty - sy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, sag = Math.sin(t * 2.5) * Math.min(26, L * 0.08);
   const at = (q, o) => { const b = Math.sin(q * Math.PI) * sag + o; return [sx + dx * q + nx * b, sy + dy * q + ny * b]; };
   g.strokeStyle = `rgb(${rgb})`; g.globalAlpha = 0.16; g.lineWidth = ub ? 22 : 16; g.beginPath(); for (let i = 0; i <= 16; i++) { const p = at(i / 16, 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke();
@@ -75,7 +75,7 @@ function drawMedicoAir(cx, cy) {
     else if (o.k === 'mdglass') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = 'rgba(226,232,240,.9)'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(4, -1); g.lineTo(0, 3); g.closePath(); g.fill(); g.restore(); }
     else if (o.k === 'mdsaw') {   // la sierra barre el arco: dientes que giran
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), a = o.a - 0.8 + 1.6 * p, R = 62, px = qx + Math.cos(a) * R, py = qy + Math.sin(a) * R;
-      g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#e5e7eb'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.arc(qx, qy, R, o.a - 0.8, a); g.stroke();
+      g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#e5e7eb'; g.lineWidth = 12; g.lineCap = 'round'; efCurvo(g, qx, qy, R, o.a - 0.8, a);
       g.globalAlpha = 1 - f * 0.5; g.translate(px, py); g.rotate(game.t * 30); g.fillStyle = '#d1d5db'; g.strokeStyle = '#475569'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 20; i++) { const aa = i / 20 * TAU, r = i % 2 ? 9 : 12; g.lineTo(Math.cos(aa) * r, Math.sin(aa) * r); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#64748b'; g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fill(); g.restore();
     }
   }

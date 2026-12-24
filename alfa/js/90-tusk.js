@@ -106,7 +106,7 @@ function drawTkAir(cx, cy) {
     g.globalCompositeOperation = 'lighter';
     if (o.k === 'tkmote') { g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(o.rgb), x - 5, y - 5, 10, 10); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
     else if (o.k === 'tkdrill') { const p = rkOut(f); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.2; tkSpiral(g, x, y, o.r * (0.5 + 0.9 * p), o.rot + f * 10, 1.6); g.stroke(); g.globalAlpha = (1 - f) * 0.7; g.drawImage(rkGlowSpr(o.rgb), x - o.r, y - o.r, o.r * 2, o.r * 2); }
-    else if (o.k === 'tkspin') { g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 4 + f * 8, f * 20, f * 20 + 4); g.stroke(); g.drawImage(rkGlowSpr(o.rgb), x - 8, y - 8, 16, 16); }
+    else if (o.k === 'tkspin') { g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; efCurvo(g, x, y, 4 + f * 8, f * 20, f * 20 + 4); g.drawImage(rkGlowSpr(o.rgb), x - 8, y - 8, 16, 16); }
     else if (o.k === 'tkstar') { g.globalAlpha = 1 - f; omLikeStar(g, x, y, 4.5 * (1 - f * 0.4), `rgb(${o.rgb})`, o.rot + f * 6); }
     else if (o.k === 'tkact') {   // la espiral del acto se abre, gira y se desvanece; el número del acto en el centro
       const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 2)), rgb = o.gold ? TK_GOLD : TK_PINK, S = (o.big ? 230 : 150) * p;

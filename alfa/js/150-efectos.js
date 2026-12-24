@@ -962,6 +962,12 @@ function efPua(g, x0, y0, x1, y1) {   // en vez de una raya de grosor fijo: aguj
   const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); if (d < 0.5) return; const w = g.lineWidth * 0.85 + 0.4, nx = -dy / d * w, ny = dx / d * w, mx = x0 + dx * 0.58, my = y0 + dy * 0.58, f = g.fillStyle; g.fillStyle = g.strokeStyle;
   g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx + nx, my + ny, x1, y1); g.quadraticCurveTo(mx - nx, my - ny, x0, y0); g.fill(); g.fillStyle = f;
 }
+function efCurvo(g, x, y, r, a0, a1, ccw) {   // lo mismo para un arco: pincelada que engorda en el vientre y muere en las dos puntas. Usa el strokeStyle, el lineWidth y el alfa que haya puestos
+  if (!(r > 0.5)) return; let d = a1 - a0; if (ccw) d = -(((a0 - a1) % TAU + TAU) % TAU); else if (d < 0) d = (d % TAU + TAU) % TAU; if (Math.abs(d) < 0.02) return;
+  const n = clamp(Math.round(r * Math.abs(d) / 9), 7, 30), w = g.lineWidth * 0.72 + 0.35, f = g.fillStyle; g.fillStyle = g.strokeStyle; g.beginPath();
+  for (const s of [1, -1]) for (let k = 0; k <= n; k++) { const u = (s > 0 ? k : n - k) / n, a = a0 + d * u, q = r + s * w * Math.pow(Math.sin(Math.PI * u), 0.65); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  g.closePath(); g.fill(); g.fillStyle = f;
+}
 function efLento(g, x, y, r, sd) {   // ralentizado: tres medias lunas de aire helado que le frenan los pies, girando al revés
   const c = efEstHoja('lento', 256, (q, H) => { for (let i = 0; i < 3; i++) efZarpa(q, 0, 0, H * 0.84, i * TAU / 3, i * TAU / 3 + 1.35, H * 0.055, '#5fbdf0', 0.95, '#f2fcff', 1.1); });
   const s = r * 1.72; g.save(); g.translate(x, y); g.rotate(-game.t * 1.6 + sd); g.globalAlpha = 0.8; g.drawImage(c, -s, -s, s * 2, s * 2); g.restore();

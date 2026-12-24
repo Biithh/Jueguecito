@@ -357,7 +357,7 @@ function glSlashFx(s, x, y, f) {
   } else if (k === 'magnet') {
     const a = Q.angle, up = rkBack(Math.min(1, t / 0.18)), gone = clamp((t - (s.life - 0.25)) / 0.25, 0, 1), mx = x + Math.cos(a) * 34, my = y + Math.sin(a) * 34;
     g.globalCompositeOperation = 'lighter';   // líneas de campo que salen de los polos
-    for (let i = 1; i <= 3; i++) { const ph = (t * 1.5 + i / 3) % 1, rr = 14 + i * 13 + ph * 10; g.globalAlpha = 0.5 * (1 - ph) * (1 - gone) * up; g.strokeStyle = `rgb(${GL_L})`; g.lineCap = 'round'; for (const [w, o, q] of [[7, 0.25, 1.05], [3.4, 0.6, 1.2], [1.5, 1, 1.35]]) { g.lineWidth = w; g.globalAlpha = 0.6 * o * (1 - ph) * (1 - gone) * up; g.beginPath(); g.arc(mx + Math.cos(a) * 18, my + Math.sin(a) * 18, rr, a - q, a + q); g.stroke(); } }
+    for (let i = 1; i <= 3; i++) { const ph = (t * 1.5 + i / 3) % 1, rr = 14 + i * 13 + ph * 10; g.globalAlpha = 0.5 * (1 - ph) * (1 - gone) * up; g.strokeStyle = `rgb(${GL_L})`; g.lineCap = 'round'; for (const [w, o, q] of [[7, 0.25, 1.05], [3.4, 0.6, 1.2], [1.5, 1, 1.35]]) { g.lineWidth = w; g.globalAlpha = 0.6 * o * (1 - ph) * (1 - gone) * up; efCurvo(g, mx + Math.cos(a) * 18, my + Math.sin(a) * 18, rr, a - q, a + q); } }
     let n = 0;
     for (const gm of gems) {   // la experiencia vuela hacia ella dejando una estela
       if (!gm.pull || n > 40) continue; const gx = gm.x - cx0(), gy = gm.y - cy0(); if (gx < -20 || gy < -20 || gx > VW + 20 || gy > VH + 20) continue; n++;
