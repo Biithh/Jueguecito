@@ -43,6 +43,7 @@ function etInk(x, y, a, n, sp, rgb) {
 }
 
 // ------------------------------------------------------------------ tajo de la katana (sustituye a la estela genérica)
+function etHex(c) { return '#' + c.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''); }
 function etSlashFx(s, x, y, f) {
   const own = s.o || P, rgb = etRgb(own), cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2;
   const from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1, R1 = s.range * 0.95, fade = Math.min(1, (1 - f) * 1.6), g = ctx;
@@ -57,6 +58,11 @@ function etSlashFx(s, x, y, f) {
     if (Math.random() < 0.35) { const ta = s.ang + (s.flip > 0 ? 0.5 : -0.5); rfx({ k: 'etleap', x: s.x + Math.cos(ta) * R1 * 0.8, y: s.y + Math.sin(ta) * R1 * 0.8, a: ta + (s.flip > 0 ? 1.2 : -1.2), life: 0.55, d: 0.08, sp: 110, rgb: own && own.mirror > 0 ? ET_RFISH : ET_FISH }); }
   }
   if (to - from < 0.02) return true;
+  if (artGet('fx-tajo')) {   // pincelada: cuerpo de tinta que se deshace, filo de oro encima y gotas
+    const d = s.flip > 0 ? 1 : -1, w = to - from, T = efHoja('fx-tajo', '#1c1320', 512, 896); let i = 0; while (i < 6 && EF_ARCO[i] < w * 0.88) i++; const j = f < 0.42 ? 0 : Math.min(3, 1 + Math.floor((f - 0.42) / 0.2)), q = (R1 + 5) / 0.955;
+    if (T) { g.save(); g.translate(x, y); g.rotate(cur); g.scale(1, d); g.globalAlpha = fade * 0.85; g.drawImage(T, j * 128, i * 128, 128, 128, -q, -q, q * 2, q * 2); g.drawImage(T, j * 128, i * 128, 128, 128, -q * 0.9, -q * 0.9, q * 1.8, q * 1.8); g.restore(); }
+    efTajo(g, x, y, R1, cur, w, d, f, etHex(rgb), fade * 0.8); return true;
+  }
   g.save(); g.globalAlpha = fade * 0.7; g.fillStyle = 'rgba(6,4,10,1)';
   etCrescent(g, x, y, R1 + 4, from, to, s.range * 0.42); g.fill();   // pincelada de tinta
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = fade * 0.55;
@@ -71,6 +77,11 @@ function etSlashFx(s, x, y, f) {
 // ------------------------------------------------------------------ tajo de energía: media luna de tinta con un pez dentro
 function etBeamDraw(b, x, y, a) {
   const own = b.o || P, rgb = b.color === '#ef4444' ? ET_RED : ET_GOLD, fishC = rgb === ET_RED ? ET_RFISH : ET_FISH, R = b.r, g = ctx;
+  if (artGet('fx-halo')) {   // media luna afilada: cola de tinta en hebras, filo de oro y el pez dentro
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#120c16'; const t = game.t * 5 + (b._id || 0);
+    for (let k = 0; k < 7; k++) { const u = (k - 3) / 3.3, L = R * (0.9 + 0.5 * srnd(k, 6301)) * (1 - 0.4 * Math.abs(u)), w = R * (0.1 + 0.07 * srnd(k, 6302)), px = R * (0.86 * Math.cos(u * 1.05) - 0.5), py = R * Math.sin(u * 1.05), v = Math.sin(t + k * 1.7) * R * 0.08; g.globalAlpha = 0.8; g.beginPath(); g.moveTo(px, py - w); g.quadraticCurveTo(px - L * 0.5, py - w * 0.7 + v, px - L, py * 0.92 + v * 2); g.quadraticCurveTo(px - L * 0.5, py + w * 0.7 + v, px, py + w); g.fill(); }
+    g.restore(); efLuna(g, x - Math.cos(a) * R * 0.5, y - Math.sin(a) * R * 0.5, a, R * 1.06, etHex(rgb), 0.42, 0.96); etFish(g, x - Math.cos(a) * R * 0.1, y - Math.sin(a) * R * 0.1, a, Math.max(0.6, R / 26), game.t + (b._id || 0), fishC, 0.95);
+  } else {
   g.save(); g.translate(x, y); g.rotate(a);
   g.globalCompositeOperation = 'lighter';
   for (let k = 2; k >= 1; k--) { g.globalAlpha = 0.16 / k; g.fillStyle = `rgb(${rgb})`; etCrescent(g, -R * 0.55 - k * 10, 0, R, -1.15, 1.15, R * 0.5); g.fill(); }   // estela
@@ -82,7 +93,7 @@ function etBeamDraw(b, x, y, a) {
   g.strokeStyle = `rgb(${ET_W})`; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(-R * 0.55, 0, R, -0.8, 0.8); g.stroke();
   g.globalCompositeOperation = 'source-over';
   etFish(g, -R * 0.25, 0, 0, Math.max(0.6, R / 26), game.t + (b._id || 0), fishC, 0.95);   // el pez que nada dentro del tajo
-  g.restore();
+  g.restore(); }
   if (Math.random() < 0.25) { const sd = Math.random() < 0.5 ? -1 : 1, px = b.x + Math.cos(a + sd * 1.1) * R * 0.5 - Math.cos(a) * R * 0.4, py = b.y + Math.sin(a + sd * 1.1) * R * 0.5 - Math.sin(a) * R * 0.4; rfx({ k: 'etink', x: px, y: py, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 60, drag: 0.1, life: 0.35, s: rand(1.2, 2.4), rgb }); }
 }
 function etBeamHit(b, e) {

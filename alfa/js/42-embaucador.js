@@ -8,17 +8,15 @@ const RG_PINK = '244,114,182', RG_VIO = '192,132,252';
 const RG_TALK = ['bla bla', '¡Confíe en mí!', 'Soy un profesional', '¡Técnica secreta!', 'Relájese…', '¡Sal purificadora!'];
 
 // ---------------------------------------------------------------- sal: puñado de granos cristalinos que brillan
+function rgGrano(g, x, y, r, rot, al) {   // cristal de sal: cubo con su cara iluminada, su cara en sombra y el canto oscuro
+  const c = efEstHoja('grano', 48, (q, H) => { const s = H * 0.86, X = s * 0.87, Y = s * 0.5; const cara = (col, p) => { q.fillStyle = col; q.beginPath(); for (const [a, b] of p) q.lineTo(a, b); q.closePath(); q.fill(); }; q.lineJoin = 'round'; q.strokeStyle = '#42546b'; q.lineWidth = 5; q.beginPath(); for (const [a, b] of [[0, -s], [X, -Y], [X, Y], [0, s], [-X, Y], [-X, -Y]]) q.lineTo(a, b); q.closePath(); q.stroke(); cara('#ffffff', [[0, -s], [X, -Y], [0, 0], [-X, -Y]]); cara('#d3e0ee', [[-X, -Y], [0, 0], [0, s], [-X, Y]]); cara('#9fb4cb', [[X, -Y], [0, 0], [0, s], [X, Y]]); });
+  g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(rot); g.drawImage(c, -r, -r, r * 2, r * 2); g.restore();
+}
 function drawSalt(b, x, y) {
   const g = ctx, a = Math.atan2(b.vy, b.vx), k = (b.x * 0.13 + b.y * 0.07) % 1, Q = P;
   if (!b._rg && Q) { b._rg = true; if (game.t - (Q._rgThrow || -9) > 0.08) { Q._rgThrow = game.t; const hx = Q.x + Math.cos(Q.angle) * 18, hy = Q.y + Math.sin(Q.angle) * 18; rfx({ k: 'rgpuff', x: hx, y: hy, life: 0.28, a: Q.angle }); for (let i = 0; i < 6; i++) { const aa = Q.angle + rand(-0.5, 0.5), v = rand(80, 200); rfx({ k: 'rgdust', x: hx, y: hy, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v, drag: 0.05, life: rand(0.2, 0.4) }); } } }
-  g.globalCompositeOperation = 'lighter';   // estela de polvo de sal
-  for (let i = 1; i <= 3; i++) { g.globalAlpha = 0.45 - i * 0.12; g.fillStyle = '#f8fafc'; g.fillRect(x - Math.cos(a) * i * 5 - 1, y - Math.sin(a) * i * 5 - 1, 2, 2); }
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  g.save(); g.translate(x, y); g.rotate(game.t * 9 + k * 6);   // grano: cubo con cara iluminada y cara en sombra
-  g.fillStyle = '#cbd5e1'; g.beginPath(); g.moveTo(-3.2, -1); g.lineTo(0, -3.2); g.lineTo(3.2, -1); g.lineTo(3.2, 2.2); g.lineTo(0, 3.6); g.lineTo(-3.2, 2.2); g.closePath(); g.fill();
-  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-3.2, -1); g.lineTo(0, -3.2); g.lineTo(3.2, -1); g.lineTo(0, 0.8); g.closePath(); g.fill();
-  g.strokeStyle = '#64748b'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-3.2, -1); g.lineTo(0, -3.2); g.lineTo(3.2, -1); g.lineTo(3.2, 2.2); g.lineTo(0, 3.6); g.lineTo(-3.2, 2.2); g.closePath(); g.stroke();
-  g.restore();
+  g.save(); g.globalAlpha = 0.5; g.translate(x, y); g.rotate(a); g.drawImage(cdSoft('244,250,255'), -30, -6, 38, 12); g.globalAlpha = 0.3; g.drawImage(cdSoft('0,0,0'), -7, 4, 14, 9); g.restore();   // nubecilla de sal que se queda atrás, y su sombra
+  for (let i = OPT.fx === 'bajo' ? 1 : 4; i >= 0; i--) { const u = srnd(i, Math.floor(k * 900)), v = srnd(i, Math.floor(k * 900) + 7), d = i ? 4 + u * 17 : 0, o = i ? (v - 0.5) * 11 : 0; rgGrano(g, x - Math.cos(a) * d - Math.sin(a) * o, y - Math.sin(a) * d + Math.cos(a) * o, i ? 1.7 + v * 1.6 : 4.2, game.t * 9 + k * 6 + i, 1); }
   const tw = Math.sin(game.t * 22 + k * 40);   // destello en estrella
   if (tw > 0.6) { const s = (tw - 0.6) * 18; g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#fff'; g.lineWidth = 1; g.globalAlpha = 0.9; g.beginPath(); g.moveTo(x - s, y); g.lineTo(x + s, y); g.moveTo(x, y - s); g.lineTo(x, y + s); g.stroke(); g.globalAlpha = 0.6; g.drawImage(rkGlowSpr('255,255,255'), x - 6, y - 6, 12, 12); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
 }
@@ -122,7 +120,7 @@ function drawRgAir(cx, cy) {
   for (const o of RFX) {
     if (o.k.charCodeAt(0) !== 114 || o.k.charCodeAt(1) !== 103) continue;   // solo las «rg…»
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (o.k === 'rgsalt') { g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#f8fafc'; g.fillRect(x - 1.5, y - o.z - 1.5, 3, 3); }
+    if (o.k === 'rgsalt') { const al = Math.min(1, (1 - f) * 3), r = 1.8 + 1.6 * srnd(Math.floor(Math.abs(o.vx)), 6401); g.globalAlpha = al * 0.3; g.drawImage(cdSoft('0,0,0'), x - 4, y - 2, 8, 6); rgGrano(g, x, y - o.z, r, o.t * 9 + o.vx, al); }
     else if (o.k === 'rgpuff') { const r = 8 + f * 20; efBocanada(g, x, y, r, f, '#b9a6cf', 0.6, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.drawImage(rkGlowSpr('255,255,255'), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'rgdust') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'rgspark') { const s = o.s * (0.6 + f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4 + 0.3; g.moveTo(x - Math.cos(a) * s, y - Math.sin(a) * s); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); g.globalCompositeOperation = 'source-over'; }

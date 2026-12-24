@@ -241,8 +241,8 @@ function pzAoaScreen(g, el) {
 aiReg('pz', {
   air(o, f, x, y, g) {
     if (o.k === 'pzcut') {   // tajo de cuchillo rojo
+      const R = o.big ? 70 : 62, a0 = o.s * -0.9, a1 = a0 + o.s * 1.8 * rkOut(Math.min(1, f * 1.4)); if (efTajo(g, x, y, R + 6, o.a + a1, Math.abs(a1 - a0), o.s, f, '#ff1f3d', Math.min(1, (1 - f) * 1.8))) return;
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
-      const R = o.big ? 70 : 62, a0 = o.s * -0.9, a1 = a0 + o.s * 1.8 * rkOut(f * 1.4);
       g.globalAlpha = 1 - f; g.lineCap = 'round';
       g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, R * 0.8, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
       g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke();
