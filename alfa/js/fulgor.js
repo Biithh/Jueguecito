@@ -336,7 +336,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    for(let i=0;i<4;i++)ray(x,y,a+i*PI/2,r*(i%2?.65:1),r*.105,white,o)
  }
  function oval(x,y,r,h,rot,c,w,o,start=0,end=T){
-   ctx.beginPath();ctx.ellipse(x,y,abs(r),abs(h),rot,start,end);pen(c,w,o)
+   // trazo de pincel: si está abierto se afila en las puntas; si es un aro entero, engorda por un lado y casi se pierde por el otro
+   r=abs(r);h=abs(h);const full=abs(end-start)>=T-.01,n=clamp(Math.round((r+h)*abs(end-start)/(few?34:18)),few?20:28,few?30:52),C=cos(rot),S=sin(rot),W=i=>{const u=i/n;return w*(full?.12+1.05*sin(PI*u)**2:1.25*sin(PI*u)**.7)};
+   ctx.beginPath();
+   for(const s of [1,-1])for(let k=0;k<=n;k++){const i=s>0?k:n-k,b=start+(end-start)*i/n+(full?-2.2:0),z=s*W(i)/2,X=cos(b)*(r+z),Y=sin(b)*(h+z);ctx[s>0&&!k?'moveTo':'lineTo'](x+X*C-Y*S,y+X*S+Y*C)}
+   ctx.closePath();fill(c,o)
  }
  // Rayo por octavas: una curva amplia, quiebros medianos y nervio fino. Con un único sorteo por punto salía un zigzag de sierra.
  function bolt(x,y,u,v,k,c,o,m=10,b=0){

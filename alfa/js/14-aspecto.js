@@ -1803,6 +1803,7 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
+  if ((b.style === 'fireball' || b.style === 'fire') && (b.o || P).c.id !== 'respiro' && b.color && EF_ASCUA.has(b.color) && efBrasa(ctx, b, x, y)) { efUlt = b; return; }   // toda bola de fuego vuela con lenguas de llama de verdad
   efCola(ctx, b, x, y, a); Fulgor.shot(b,x,y,a); efUlt = b;
   if (AIB[b.style] && AIB[b.style].draw) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js) y de los personajes de AIX (96-ias.js)
   switch (b.style) {

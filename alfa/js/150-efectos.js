@@ -335,6 +335,7 @@ function efBola(g, x, y, r, col, al = 1, rot = 0, sd = 0) {   // esfera de energ
   const T = efHoja('fx-bola', col, 512, 256), im = artGet('fx-bola'); if (!T || !im) return false; const k = Math.floor(game.t * 15 + sd * 8) & 7, s = r * 1.3, n = im.naturalWidth / 4, q = efHoja('fx-halo', col, 64, 64), h = r * 2.7; g.save(); g.translate(x, y); if (q) { g.globalAlpha = al * 0.6; g.drawImage(q, -h, -h, h * 2, h * 2); }
   g.rotate(rot); g.globalAlpha = al; g.drawImage(T, (k & 3) * 128, (k >> 2) * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(im, (k & 3) * n, (2 + (k >> 2)) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
+const EF_ASCUA = new Set(['#f97316', '#fb923c']);
 const efBrN = { t: -1, n: 0, c: 0 };
 function efBrasa(g, b, x, y) {   // fuego lanzado por un enemigo: lenguas que se quedan atrás, corazón al rojo y un borde oscuro para que se lea sobre cualquier suelo
   const sd = (b._id || 0) % 97, a = Math.atan2(b.vy, b.vx), t = game.t, r = b.r, c = Math.cos(a), s = Math.sin(a), low = OPT.fx === 'bajo'; if (!efLlamas(...EF_LL.fuego)) return false;
@@ -625,8 +626,8 @@ function efEncendido(c, col) {   // convierte un dibujo de líneas ya hecho en u
   g.globalAlpha = 1; g.drawImage(m, 0, 0); return o;
 }
 const EF_MAND = new Map();
-function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro) | esfera (reloj)
-  if (R < 1 || al <= 0) return; const peq = R < 44, id = rgb + tipo + peq; let s = EF_MAND.get(id);
+function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella', fino) {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro) | esfera (reloj)
+  if (R < 1 || al <= 0) return; const peq = R < (fino ? 22 : 44), id = rgb + tipo + peq; let s = EF_MAND.get(id);
   if (!s) {
     const S = peq ? 160 : 512, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), m = S * 0.44, k = peq ? 0.03 : 0.0125, cl = rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.72)).join(','), L = w => { q.lineWidth = m * k * w; }, aro = r => { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke(); };
     q.translate(S / 2, S / 2); q.strokeStyle = q.fillStyle = `rgb(${cl})`; q.lineCap = q.lineJoin = 'round';
