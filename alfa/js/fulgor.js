@@ -397,7 +397,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(!q?.c||!enabled()||q.dead)return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
-   const p=palette(q,s);
+   const p=palette(q,s); if(s===1)q._fcC=game.t;
    let score=k;
    if(id==='kaiju'&&s===2&&q.gz==='mv')score='EW';
    if(id==='kaiju'&&s===2&&q.gz==='shin')score='YAV';
@@ -411,13 +411,14 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    events.push({q,x:q.x,y:q.y,a,t,s,id,score,p,salt,life,r})
  }
  const MOJA={tinta:'#28408f',mancha:'#19c3e0'};   // quien pega con líquido no saca chispas: salpica
+ const t0=q=>q._fcC!==undefined&&game.t>=q._fcC&&game.t-q._fcC<1.6;   // tajos de la C aún en vuelo: el impacto lleva su color
  function hit(q,e,d,crit){
    if(!enabled()||!q?.c||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
    sync();
    if(last.get(e)>game.t)return;
    last.set(e,game.t+(few?.16:.085));
    if(impacts.length>=(few?18:48))impacts.shift();
-   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q),crit,mo:MOJA[q.c.id],life:crit||MOJA[q.c.id]?.43:.31})
+   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q,q.c.id==='respiro'&&t0(q)?1:undefined),crit,mo:MOJA[q.c.id],life:crit||MOJA[q.c.id]?.43:.31})
  }
  function begin(){
    quota=0;light=0;sync();
