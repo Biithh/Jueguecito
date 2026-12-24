@@ -2592,13 +2592,7 @@ function drawPlayerUnder(cx, cy) {
     drawAxeShape(P.axeX - cx, P.axeY - cy, P.axeState === 'back' ? (P.axeRot || 0) : 0.8);
   }
   if (P.c.id === 'remolino' && !P.dead && (P.masks > 0 || P.aku > 0)) {   // máscaras que flotan a su lado
-    const n = P.aku > 0 ? 3 : P.masks, bx = P.x - cx - Math.cos(P.angle) * 26, by = P.y - cy - Math.sin(P.angle) * 26 - 8 + Math.sin(game.t * 4) * 3;
-    ctx.save(); if (P.aku > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(253,224,71,.25)'; circle(P.x - cx, P.y - cy, 34); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.translate(bx, by); const sc = 0.8 + n * 0.15; ctx.scale(sc, sc);
-    hell(0, 0, 8, 11, 0, '#a16207', '#451a03', 1.5); hell(0, 3, 5, 4, 0, '#fde68a'); for (const s2 of [-1, 1]) hcirc(s2 * 3, -3, 1.6, '#111');
-    const feathers = [['#ef4444'], ['#ef4444', '#22c55e'], ['#ef4444', '#22c55e', '#3b82f6']][Math.min(3, n) - 1];
-    feathers.forEach((fc, i) => hell((i - (feathers.length - 1) / 2) * 5, -14, 2.5, 6, (i - 1) * 0.3, fc));
-    ctx.restore();
+    mscDraw(ctx, P, P.x - cx, P.y - cy);   // 160-llegadas.js
   }
   if ((P.spinT > 0 || P.tornado > 0) && !P.dead) efPeonza(ctx, P.x - cx, P.y - cy, P.tornado > 0 ? 74 : (P.c.reach + 6) * P.reachMult, game.t, P.tornado > 0 ? 1 : 0.8, P.tornado > 0);   // torbellino del giro
   // el carrito de golf del Arrendajo se dibuja en 31-arrendajo.js (debajo del jugador)
@@ -2618,12 +2612,12 @@ function drawPlayerUnder(cx, cy) {
     { const ax = P.zip.tx - cx, ay = P.zip.ty - cy, a = Math.atan2(ay - P.y + cy, ax - P.x + cx); for (const k of [-1, 1]) efCable(ctx, P.x - cx - Math.sin(a) * k * P.r * 0.75, P.y - cy + Math.cos(a) * k * P.r * 0.75, ax - Math.sin(a) * k * 9, ay + Math.cos(a) * k * 9, game.t + k, 1); }
   }
   if (P.c.id === 'verdugo' && !P.dead && P === me) {   // enemigos listos para ejecutar
-    const th = P.ripTear ? 0.4 : 0.25, pulse = 0.5 + 0.5 * Math.sin(game.t * 10);
-    ctx.save(); ctx.lineWidth = 3;
+    const th = P.ripTear ? 0.4 : 0.25;
+    ctx.save();
     for (const e of enemies) {
       if (e.dead || e.type === 'jefe' || !e.maxHp || e.hp > e.maxHp * th) continue;
       const ex = e.x - cx, ey = e.y - cy; if (ex < -40 || ey < -40 || ex > VW + 40 || ey > VH + 40) continue;
-      ctx.strokeStyle = pulse > 0.5 ? 'rgba(59,130,246,.9)' : 'rgba(249,115,22,.9)'; efCirc(ctx, ex, ey, e.r + 5 + pulse * 3);
+      vdMarca(ctx, ex, ey, e.r, game.t, e.x % 5);   // 160-llegadas.js
     }
     ctx.restore();
   }
