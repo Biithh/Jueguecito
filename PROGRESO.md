@@ -2645,3 +2645,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · portal entre mapas (24-12-2026)
 - Hecho: apertura, reposo, aviso de que se cierra, cierre, caída, aterrizaje, flecha, cartel, puerta temporal y salto de las expediciones.
 - Probado: los 32 mapas como destino, 8 ultis a medias, jefe en plena caída, móvil, efectos en bajo y en línea (simulado). Cuesta unos 4 ms por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído.
+
+## Alfa · Habilidades de los 138, uno a uno (24-12-2026)
+- Hecho: vistas en capturas las cuatro técnicas (básico, clic derecho, C y ulti) de los 138 y rehechas las flojas; objetos modelados en Blender (`fx-lanza`: guadaña, mangual, peñasco, estandarte…); los efectos de cada técnica viajan ahora al invitado.
+- Arreglado de paso: las balas teledirigidas hacían 0 de daño cuando los enemigos estaban en corro; errores del invitado al recibir estados de dibujo; tregua al soltarse del jefe del Reino Helado.
+- Probado: los 138 en solitario sin errores; en línea (simulado, dos páginas), la C de 112 personajes usada por el invitado sin errores.
+- Sin probar: tarjeta gráfica y móvil de verdad, sonido de oído, conexión real por internet y partida larga.

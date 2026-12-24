@@ -484,6 +484,11 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Textos del combate: el daño a enemigos sube y el del jugador baja (`texts[].dn`); los rótulos de una técnica van por encima de `e.y - e.r - 34` o por debajo del enemigo, nunca sobre la cifra.
     - `presaDe(b)` (11-bucle) da el objetivo a las balas teledirigidas; `DHX.libre` es la tregua tras soltarse del jefe del Reino Helado; `z.pz` es el dibujo de cada bloque suelto de Cubos.
     - **En línea**, los objetos `_…` de zonas y jefes no viajan (`pack`): son estado del dibujo de cada pantalla y llegaban sin sus listas.
+  - **Segundas habilidades, básicos y en línea (24-12-2026, tarde)**:
+    - Hoja `fx-lanza` (`arte/brote.py`; trece piezas de 200 unidades, en el orden de `lanza()`), con `efPieza(g, i, x, y, largo, giro, alfa, sombra)`: guadaña, espada, amanita, yoyó bomba, arco, caja de nitro, mangual, muñeco de nieve (`efMuneco`, aliado con `al.nieve`), shuriken de hielo, peñasco, tableta de chocolate, estandarte (`brPendon` lo ondea a tiras) y escudo de Brigitte. En `brote.py` y `platano.py` están además `fx-seta`, `fx-nata`, `fx-jaula`, `fx-helada` y `fx-quijada`.
+    - Efectos de la C con dibujo propio: `efEmpuje`, `efMordisco`, `efEspadazo`, `efCrecida`, `efYoBomba`, `efNitro`, `efDerrape`, `efApagon`, `efInvisible`, `efRobar`, `efRafaga`, `efZona` (`EF_ZONA`, aspecto de una zona por su dueño), `EF_PINTA`, `guPista`, `brLatigo`, `geDragon`. Se lanzan con `rfx({k, x, y, q: P, …})` desde `09-evoluciones.js`.
+    - **Los efectos `rfx`/`kfx` viajan al invitado** (`netFx`, `netFxManda`, `guestFx` en `15-online.js`): solo los que nacen en la simulación; los que se crean **al dibujar** (`net.pinta`) no, porque cada pantalla hace los suyos. Un efecto llega si sus campos son números, textos, listas cortas, objetos simples, jugadores o enemigos; con una función, un lienzo o un `Set` dentro no se manda.
+    - `efCiclon` y `efEspiral` reciben colores `'r,g,b'`; `efTajo`, `efLuna` y `efArco`, hexadecimales.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
 ### Cómo se ejecuta, se prueba y se publica
