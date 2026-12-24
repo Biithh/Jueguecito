@@ -974,6 +974,12 @@ function efCanonazo(g, x, y, a, R, arc, f, col, luz = '#ffffff', suelo = true) {
   g.globalCompositeOperation = 'lighter'; g.fillStyle = luz; for (let i = 0; i < (low ? 7 : 18); i++) { const b = (srnd(i, 5421) - 0.5) * arc * 0.95, d = R * (0.1 + 0.95 * e) * (0.35 + 0.6 * srnd(i, 5422)), l = R * (0.1 + 0.16 * srnd(i, 5423)) * (1 - f), w = 1.4 + 2.2 * srnd(i, 5424); g.save(); g.rotate(b); g.globalAlpha = al * 0.8; g.beginPath(); g.moveTo(d - l, 0); g.quadraticCurveTo(d + l * 0.5, -w, d + l, 0); g.quadraticCurveTo(d + l * 0.5, w, d - l, 0); g.fill(); g.restore(); }
   g.restore();
 }
+function efHaces(g, R, n, c1, c2, al, giro) {   // rayos de luz que salen de (0, 0): anchos y largos desiguales, se deshacen hacia fuera y por los lados
+  const G = [c1, c2].map(c => { const q = g.createRadialGradient(0, 0, 0, 0, 0, R); q.addColorStop(0, `rgba(${c},1)`); q.addColorStop(0.35, `rgba(${c},.55)`); q.addColorStop(0.75, `rgba(${c},.14)`); q.addColorStop(1, `rgba(${c},0)`); return q; }), low = OPT.fx === 'bajo';
+  g.save(); for (let i = 0; i < n; i++) { const a = giro * (i % 2 ? 1 : 0.7) + (i + 0.6 * srnd(i, 4341)) * TAU / n, L = R * (0.6 + 0.4 * srnd(i, 4342)), w = 0.05 + 0.09 * srnd(i, 4343); g.fillStyle = G[i % 3 ? 0 : 1];
+    for (const [k, o] of low ? [[0.8, 0.35]] : [[1.5, 0.12], [1, 0.18], [0.5, 0.26]]) { g.globalAlpha = al * o; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - w * k) * L, Math.sin(a - w * k) * L); g.quadraticCurveTo(Math.cos(a) * L * 1.12, Math.sin(a) * L * 1.12, Math.cos(a + w * k) * L, Math.sin(a + w * k) * L); g.closePath(); g.fill(); } }
+  g.restore();
+}
 function efPua(g, x0, y0, x1, y1) {   // en vez de una raya de grosor fijo: aguja de luz que se afila en los dos extremos. Usa el strokeStyle, el lineWidth y el alfa que haya puestos
   const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); if (d < 0.5) return; const w = g.lineWidth * 0.85 + 0.4, nx = -dy / d * w, ny = dx / d * w, mx = x0 + dx * 0.58, my = y0 + dy * 0.58, f = g.fillStyle; g.fillStyle = g.strokeStyle;
   g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx + nx, my + ny, x1, y1); g.quadraticCurveTo(mx - nx, my - ny, x0, y0); g.fill(); g.fillStyle = f;

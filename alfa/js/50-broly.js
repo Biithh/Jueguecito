@@ -168,7 +168,7 @@ function drawBrolyAir(cx, cy) {
     else if (o.k === 'blpillar') {   // columna de luz vista desde arriba: disco cegador con rayos que giran
       const x = o.x - cx, y = o.y - cy, al = f < 0.1 ? f / 0.1 : 1 - (f - 0.1) / 0.9, R = 90 + rkOut(Math.min(1, f * 2)) * 110;
       g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.75; g.drawImage(rkGlowSpr(BL_G), -R * 1.6, -R * 1.6, R * 3.2, R * 3.2); g.globalAlpha = al * 0.7; g.drawImage(rkGlowSpr('255,255,255'), -R * 0.4, -R * 0.4, R * 0.8, R * 0.8);
-      g.rotate(f * 1.5); for (let i = 0; i < 14; i++) { g.rotate(TAU / 14); const len = R * (1.5 + ((i * 5) % 4) * 0.3), w = 0.07 + (i % 3) * 0.03; g.globalAlpha = al * (i % 2 ? 0.25 : 0.4); g.fillStyle = i % 3 ? `rgb(${BL_L})` : `rgb(${BL_GOLD})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-w) * len, Math.sin(-w) * len); g.lineTo(Math.cos(w) * len, Math.sin(w) * len); g.closePath(); g.fill(); }
+      efHaces(g, R * 2.3, 13, BL_L, BL_GOLD, al, f * 1.5);
       g.restore(); g.globalCompositeOperation = 'source-over';
     }
     else if (o.k === 'blscream') {   // «¡KAKAROTTOOO!»: entra enorme, tiembla y se desvanece
@@ -178,7 +178,7 @@ function drawBrolyAir(cx, cy) {
       g.lineWidth = 10; g.strokeStyle = '#052e16'; g.strokeText(o.w, 0, 0); g.lineWidth = 4; g.strokeStyle = `rgb(${BL_G})`; g.strokeText(o.w, 0, 0); g.fillStyle = '#ecfccb'; g.fillText(o.w, 0, 0);
       g.restore();
     }
-    else if (o.k === 'blrock') { const z = o.vz * o.t, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.3 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, o.s, o.s * 0.4, 0, 0, TAU); g.fill(); g.save(); g.translate(x, y - z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = `rgb(${BL_G})`; g.lineWidth = 1; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(0, -o.s * 0.8); g.lineTo(-o.s, -o.s * 0.2); g.lineTo(-o.s * 0.5, o.s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    else if (o.k === 'blrock') { const z = o.vz * o.t, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.3 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, o.s, o.s * 0.4, 0, 0, TAU); g.fill(); { const q = o.s * 2.6; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * Math.min(1, (1 - f) * 3); g.drawImage(cdSoft(BL_G), x - q, y - z - q, q * 2, q * 2); g.restore(); } if (efPiedra(g, x, y - z, o.s * 1.2, o.s * 7, o.rot, Math.min(1, (1 - f) * 3))) continue; g.save(); g.translate(x, y - z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = `rgb(${BL_G})`; g.lineWidth = 1; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(0, -o.s * 0.8); g.lineTo(-o.s, -o.s * 0.2); g.lineTo(-o.s * 0.5, o.s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   }
   g.globalAlpha = 1;
 }
