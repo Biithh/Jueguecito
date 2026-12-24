@@ -2318,6 +2318,7 @@ function render() {
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
+  jdSuelo(cx, cy);   // quemadura y trozos del jefe vencido (159-derrota.js)
   caeSuelo(cx, cy);   // compañeros caídos (158-caida.js)
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
@@ -2366,6 +2367,7 @@ function render() {
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
   for (const e of enemies) drawEnemy(e, cx, cy);
+  jdCuerpo(cx, cy);   // el jefe que acaba de caer
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
   for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy));
@@ -2562,7 +2564,7 @@ function render() {
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere(); ftTelon(cx, cy);
-  if (me && me.pendingUps > 0 && !game.lobby && state !== 'levelup') {   // aviso de mejoras guardadas
+  if (me && me.pendingUps > 0 && !game.lobby && state !== 'levelup' && !(game.banner > 0 && !game.bannerWho)) {   // aviso de mejoras guardadas
     const n = me.pendingUps, txt = `${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, VW / 2, y + 21); ctx.textAlign = 'left';
   }
@@ -3154,7 +3156,7 @@ function drawHud() {
   }
 
   if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
-  else if (game.banner > 0 && !$('levelup').classList.contains('show')) hudCartel(game.bannerText, game.bannerSub);
+  else if (game.banner > 0 && !jdAgoniza() && !$('levelup').classList.contains('show')) hudCartel(game.bannerText, game.bannerSub);
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }

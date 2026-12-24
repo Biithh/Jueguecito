@@ -595,9 +595,11 @@ function dhBoomGo(B) {
   dhText(B.x, B.y - 40, '¡BUM!', `rgb(${b})`, 30, 1.1); game.shake = Math.max(game.shake || 0, 10); if (!DHX.boomF) { DHX.boomF = 1; game.flash = Math.max(game.flash || 0, 0.12); } dhSnd('kaboom');
 }
 const DH_CMB = [[10, '¡Bien!', '#e0f2fe'], [25, '¡Rompehielos!', '#7dd3fc'], [50, '¡Glaciar destrozado!', '#a78bfa'], [100, '¡AVALANCHA!', '#f472b6'], [200, '¡DESHIELO TOTAL!', '#fde047'], [400, '¡IMPARABLE!', '#fb923c']];
+const DH_CMB_R = { 1: { 25: '¡Rompecaramelos!', 50: '¡Azúcar hecho añicos!', 200: '¡DULCE TOTAL!' }, 2: { 25: '¡Rompepiedras!', 50: '¡Obsidiana destrozada!', 100: '¡ERUPCIÓN!', 200: '¡FUEGO TOTAL!' }, 3: { 25: '¡Rompesombras!', 50: '¡Sombra destrozada!', 100: '¡TINIEBLAS!', 200: '¡NOCHE TOTAL!' } };
+const dhCmbNom = m => (DH_CMB_R[DHX.bw] || {})[m[0]] || m[1], dhCmbCol = c => DHX.bw === 2 || DHX.bw === 3 ? { '#7dd3fc': '#fde68a', '#a78bfa': '#fdba74' }[c] || c : c;   // cada reino llama a los combos por lo que rompes, y sobre roca oscura los colores son cálidos
 function dhComboMile() {
   const m = DH_CMB.find(q => q[0] === DHX.combo); if (!m) return;
-  DHX.cmbPop = { s: m[1], c: m[2], t: 0, n: m[0] }; game.shake = Math.max(game.shake || 0, 5); dhSnd('secret');
+  DHX.cmbPop = { s: dhCmbNom(m), c: dhCmbCol(m[2]), t: 0, n: m[0] }; game.shake = Math.max(game.shake || 0, 5); dhSnd('secret');
   if (P) { dhRing(P.x, P.y, 20, 120, 0.5, m[2], 4); for (let k = 0; k < 10; k++) dhSpark(P.x + rand(-60, 60), P.y + rand(-60, 60), 0.8); }
 }
 
@@ -963,7 +965,7 @@ function dhFloor(cx, cy) {
   for (const F of DHX.flashes) { const f = F.t / F.T, ch = F.c, s = 1 + f * 0.35; c.globalAlpha = (1 - f) * 0.95; c.fillStyle = '#ffffff'; c.beginPath(); ch.poly.forEach(([x, y], k) => { const px = ch.x + (x - ch.x) * s - cx, py = ch.y + (y - ch.y) * s - cy; k ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); c.fill(); }
   c.restore();
   // abanico: los carriles por donde saldrán los disparos
-  if (B && B.hp > 0 && !(B.intro > 0) && B.nk === 0 && B.atkT < 1.15 && me && !me.dead) { const n = 5 + B.ph * 2, a0 = Math.atan2(me.y - B.y + 30, me.x - B.x), f = 1 - B.atkT / 1.15; for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.16, X = B.x - cx + Math.cos(a) * 44, Y = B.y - 30 - cy + Math.sin(a) * 44; efCarril(c, X, Y, a, 430, 14, 1, '16,4,10', 0.5 + 0.35 * f); efCarril(c, X, Y, a, 420, 10, f, dhAvisoCol(), 1); } }
+  if (B && B.hp > 0 && !(B.intro > 0) && B.nk === 0 && B.atkT < 1.15 && me && !me.dead) { const n = 5 + B.ph * 2, a0 = Math.atan2(me.y - B.y + 30, me.x - B.x), f = 1 - B.atkT / 1.15; for (let q = 0; q < n; q++) { const a = a0 + (q - (n - 1) / 2) * 0.16, X = B.x - cx + Math.cos(a) * 44, Y = B.y - 30 - cy + Math.sin(a) * 44; if (DHX.bw === 2) dhSombraCarril(c, X, Y, a, 430, 19, 0.62 + 0.2 * f); else efCarril(c, X, Y, a, 430, 14, 1, '16,4,10', 0.5 + 0.35 * f); efCarril(c, X, Y, a, 420, 10, f, dhAvisoCol(), 1); } }
   // avisos de las púas del Rey Hielo
   const Bo_ = DHV.boss; for (const k of DHX.spk) { const x = k.x - cx, y = k.y - cy, f = Math.min(1, k.t / k.T);
     if (!k.done) { c.globalAlpha = 1; c.drawImage(cdSoft('16,2,8'), x - k.r * 1.5, y - k.r * 1.5, k.r * 3, k.r * 3); c.drawImage(cdSoft('16,2,8'), x - k.r * 1.3, y - k.r * 1.3, k.r * 2.6, k.r * 2.6); efPonAviso(c, x, y, k.r, f, dhAvisoCol(), t * 0.8 + k.x); }
@@ -1133,12 +1135,12 @@ function dhHud() {   // centro y derecha
     if (!DHS.done) { c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x + w * DH_END - 1, y + 14, 2, 18); } }
   // combo
   if (DHX.combo >= 3 && !DHX.wPop) { const k = clamp(1 - (DHX.t - DHX.comboT) / 1.5, 0, 1), sz = 20 + Math.min(16, DHX.combo / 12); c.textAlign = 'center'; c.globalAlpha = 0.45 + 0.55 * k; c.font = `900 ${Math.round(sz)}px Segoe UI, sans-serif`; c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 5;
-    const tx = `×${DHX.combo}`; c.strokeText(tx, cxm, y + 70); c.fillStyle = DHX.combo >= 100 ? '#f472b6' : DHX.combo >= 50 ? '#a78bfa' : DHX.combo >= 25 ? '#7dd3fc' : '#e0f2fe'; c.fillText(tx, cxm, y + 70);
+    const tx = `×${DHX.combo}`; c.strokeText(tx, cxm, y + 70); c.fillStyle = dhCmbCol(DHX.combo >= 100 ? '#f472b6' : DHX.combo >= 50 ? '#a78bfa' : DHX.combo >= 25 ? '#7dd3fc' : '#e0f2fe'); c.fillText(tx, cxm, y + 70);
     const cc = c.fillStyle, ga = c.globalAlpha; c.globalAlpha = 1; c.fillStyle = 'rgba(6,14,26,.86)'; c.strokeStyle = 'rgba(186,230,253,.45)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(cxm - 82, y + 77, 164, 26, 9); c.fill(); c.stroke(); c.font = '800 13px Segoe UI, sans-serif'; c.fillStyle = '#f8fafc'; c.fillText(`Combo · gotas +${Math.round(Math.min(1, DHX.combo / 100) * 100)} %`, cxm, y + 92); c.globalAlpha = ga; c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(cxm - 70, y + 97, 140, 3); c.fillStyle = cc; c.fillRect(cxm - 70, y + 97, 140 * k, 3); c.globalAlpha = 1; }
-  if (DHX.cmbPop && !(DHX.frz > 0) && !dhCalla()) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, Math.max(VH * 0.3, y + 154 + DHX.toasts.length * 50)); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
+  if (DHX.cmbPop && !(DHX.frz > 0) && !dhCalla()) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, Math.max(VH * 0.3, y + 154 + (MOBILE ? 0 : DHX.toasts.length * 50))); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
   // avisos
   if (!dhCalla()) DHX.toasts.forEach((T, i) => {   // mientras sale el jefe, los avisos esperan: no lo tapan
-    const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, lado = !!(DHX.boss || DHX.win), yy = y + (lado ? 104 : 112) + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34, xm = lado ? 14 + tw / 2 + (T.ic ? 14 : 0) : cxm;   // con un jefe en pantalla (o al vencerlo), los avisos se van a la izquierda, bajo las gotas
+    const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, lado = MOBILE || !!(DHX.boss || DHX.win), yy = y + (lado ? 104 : 112) + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34, xm = lado ? 14 + tw / 2 + (T.ic ? 14 : 0) : cxm;   // con un jefe en pantalla (o al vencerlo), los avisos se van a la izquierda, bajo las gotas
     panel(xm - tw / 2, yy - 16, tw, 44); c.fillStyle = T.c; c.fillRect(xm - tw / 2, yy - 16, 4, 44); if (T.ic) dhIcon(c, T.ic, xm - tw / 2, yy + 6, 46); c.textAlign = 'center'; c.font = 'bold 16px Segoe UI, sans-serif'; c.fillText(T.t, xm, yy + 3); c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.fillText(T.sub || '', xm, yy + 21); c.globalAlpha = 1; });
   // minimapa
   if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.save(); c.beginPath(); c.roundRect(mx, my, mw, mh, 7); c.clip(); c.imageSmoothingEnabled = !!DH_MINI.foto; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; c.restore(); const sx = mw / DHW, sy = mh / DHH;
@@ -1336,7 +1338,11 @@ function dhStationPct() {   // cuánto llevas derretido (para la placa de la est
 
 
 // ---------------------------------------------------------------- teclas propias del modo (antes que las del juego)
-function dhAvisoCol() { return DHX.bw === 2 ? '255,240,150' : '255,56,48'; }   // rojo sobre lava roja no se leía: en el Reino de Fuego los avisos van al blanco vivo
+function dhSombraCarril(c, x, y, a, L, w, al) {   // pasillo de sombra maciza bajo el aviso, para suelos encendidos
+  const im = rkSpr('dhsombra', 256, q => { const G = q.createLinearGradient(0, 0, 256, 0); G.addColorStop(0, 'rgba(20,2,10,1)'); G.addColorStop(0.7, 'rgba(20,2,10,.85)'); G.addColorStop(1, 'rgba(20,2,10,0)'); q.fillStyle = G; q.fillRect(0, 0, 256, 256); q.globalCompositeOperation = 'destination-in'; const V = q.createLinearGradient(0, 0, 0, 256); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(0.22, '#000'); V.addColorStop(0.78, '#000'); V.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = V; q.fillRect(0, 0, 256, 256); });
+  c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = al; c.drawImage(im, 0, -w, L, w * 2); c.restore();
+}
+function dhAvisoCol() { return DHX.bw === 2 ? '255,28,64' : '255,56,48'; }   // en el Reino de Fuego, carmín sobre un pasillo oscuro: el rojo del hielo se perdía entre la lava
 function dhTrapCol() { const c = DHV.boss.cube[0]; return { '#57534e': '#ffc48a', '#6d28d9': '#dcc4ff' }[c] || c; }   // color de los avisos de «atrapado»: la obsidiana y la sombra son tan oscuras que no se leían
 function dhMash() { if (DHX.frz <= 0 || !me) return; DHX.frz -= 0.3; dhChips(me.x, me.y, 3, undefined, 120); dhSnd('tink', 0.9); game.shake = Math.max(game.shake || 0, 2); if (DHX.frz <= 0) { DHX.frz = 0; dhIceBreakFx(me.x, me.y); } }
 window.addEventListener('keydown', e => {

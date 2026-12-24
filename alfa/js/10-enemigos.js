@@ -111,21 +111,20 @@ function killEnemy(e) {
     addText(P.x, P.y - 56, MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
     sfx('ready');
   }
-  burst(e.x, e.y, e.t.color, boss ? 60 : 10, boss ? 380 : 180, boss ? 6 : 3);
+  if (!boss) burst(e.x, e.y, e.t.color, 10, 180, 3);   // el estallido del jefe lo dibuja 159-derrota.js
   if (decals.length > 220) decals.shift();
-  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 1.5 : 1), color: e.t.dark, t: 0, rot: Math.random() * TAU });
+  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 1.5 : 1), color: boss ? jdCharco(e) : e.t.dark, t: 0, rot: Math.random() * TAU });
   if (boss) {
     stats.bosses++;
     for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false });
     spawnItemNear('cofre', e.x, e.y);
-    rings.push({ x: e.x, y: e.y, r: 0, max: 260, t: 0, life: 0.7, color: '#c4b5fd' });
-    game.shake = 16;
+    game.shake = 9;
     game.boss = null;
     game.arena = null;
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
     if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');
-    sfx('boom');
+    sfx('kick');
   } else {
     gems.push({ x: e.x, y: e.y, v: e.t.xp, pull: false });
     if (e.golden) { stats.goldBonus = (stats.goldBonus || 0) + 5; for (let k = 0; k < 3; k++) gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: 4, pull: false }); }
