@@ -46,7 +46,7 @@ function drawSonicTornado(z, cx, cy) {
   if (!z._ct) { z._ct = true; rkRing(z.x, z.y, 20, R * 1.3, 0.5, 10, CT_SKY, 6); rkGlow(z.x, z.y, R, 0.3, CT_BLUE); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(z.x + Math.cos(a) * R * 0.8, z.y + Math.sin(a) * R * 0.8, 26, 0.9, Math.cos(a + 1.5) * 180, Math.sin(a + 1.5) * 180); } }
   efCiclon(g, x, y, R, t, k, CT_BLUE, CT_SKY);
   for (let i = 0; i < 10; i++) { const a = srnd(i, 1) * TAU - t * (6 + i), r = R * (0.3 + 0.6 * srnd(i, 2)); g.globalAlpha = k; efPiedra(g, x + Math.cos(a) * r, y + Math.sin(a) * r, 4 + 3 * srnd(i, 3), i, a * 2); }   // escombros que giran
-  for (const e of enemies) { if (e.dead || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > R * R) continue; const ex = e.x - cx, ey = e.y - cy; efTajo(g, ex, ey, e.r + 12, -t * 12, 3.4, -1, 0.2, `rgb(${CT_SKY})`, 0.8 * k); }
+  for (const e of enemies) { if (e.dead || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > R * R) continue; const ex = e.x - cx, ey = e.y - cy; g.save(); g.translate(ex, ey); g.rotate(-t * 12); g.globalAlpha = 0.75 * k; g.drawImage(efOjo(CT_SKY, 5), -e.r - 16, -e.r - 16, e.r * 2 + 32, e.r * 2 + 32); g.restore(); }
   if (Math.random() < 0.3) kjDust(z.x + rand(-R, R) * 0.8, z.y + rand(-R, R) * 0.8, 16, 0.5);
   g.globalAlpha = 1;
 }

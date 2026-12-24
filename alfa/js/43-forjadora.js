@@ -51,6 +51,16 @@ function glHL(g, path, o) {
   if (al <= 0.01) return;
   g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.3 * al * Math.max(0.35, fa); g.drawImage(rkGlowSpr(GL_G), -R * 1.6, -R * 1.6, R * 3.2, R * 3.2);
+  const im = path.art && artGet('fx-luzdura');
+  if (im) {   // construcción modelada: primero la traza el anillo y luego se llena de luz
+    const n = im.naturalWidth / 4;
+    if (b < 1) { path(g); const L = o.L || R * 7; g.setLineDash([L * clamp(b / 0.55, 0, 1), L]); g.lineJoin = 'round'; g.globalAlpha = al * 0.5 * (1 - fa); g.strokeStyle = `rgb(${GL_G})`; g.lineWidth = 6 / s; g.stroke(); g.globalAlpha = al * Math.min(1, (1 - b) * 2); g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2 / s; g.stroke(); g.setLineDash([]); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = fa * 0.95; for (const [k, X, Y, w, h] of path.art) g.drawImage(im, (k % 4) * n, (k >> 2) * n, n, n, X - w / 2, Y - h / 2, w, h);
+    if (fa > 0.2 && path.art.length && OPT.fx !== 'bajo') {   // reflejo que la recorre
+      const ph = (((o.t === undefined ? game.t : o.t) * 0.8 + (o.ph || 0)) % 1.7) - 0.35; g.save(); path(g); g.clip(); g.rotate(-(o.rot || 0) - 0.75); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fa * 0.28; g.fillStyle = '#d8ffe8'; g.fillRect(-R * 1.4 + ph * R * 2.2, -R * 2, R * 0.26, R * 4); g.fillRect(-R * 1.4 + ph * R * 2.2 + R * 0.36, -R * 2, R * 0.08, R * 4); g.restore();
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; return;
+  }
   if (fa > 0) {
     g.globalCompositeOperation = 'source-over'; path(g);
     g.globalAlpha = fa * 0.6; g.fillStyle = `rgb(${GL_D})`; g.fill();
@@ -116,13 +126,19 @@ const GLP = {
   cross(g) { g.beginPath(); g.moveTo(-5, -16); g.lineTo(5, -16); g.lineTo(5, -5); g.lineTo(16, -5); g.lineTo(16, 5); g.lineTo(5, 5); g.lineTo(5, 16); g.lineTo(-5, 16); g.lineTo(-5, 5); g.lineTo(-16, 5); g.lineTo(-16, -5); g.lineTo(-5, -5); g.closePath(); },
   crossL(g) { g.moveTo(-10, 0); g.lineTo(10, 0); g.moveTo(0, -10); g.lineTo(0, 10); },
 };
-const glHammerP = L => g => { g.beginPath(); glRR(g, 0, -4.5, L - 16, 9, 4); glRR(g, L - 19, -30, 38, 60, 7); g.moveTo(-1, 0); g.arc(-5, 0, 5, 0, TAU); };
+// hoja fx-luzdura (arte/luzdura.py): [celda, centro x, centro y, ancho, alto] en las unidades de cada forma
+for (const [k, i, s, x] of [['fist', 2, 4.6, -2.5], ['glove', 3, 2.8, -2], ['saw', 4, 1.2, 0], ['missile', 5, 3.7, 1.6], ['tripod', 6, 2.4, 0], ['head', 7, 3, 8], ['car', 8, 1.62, 1], ['cannon', 9, 1.85, 4], ['magnet', 10, 2.9, 0], ['cross', 11, 3.2, 0]]) GLP[k].art = [[i, x, 0, 120 / s, 120 / s]];
+GLP.wheels.art = [];   // las ruedas ya van con el coche
+const glConArte = (p, art) => { p.art = art; return p; };
+const glHammerP = L => glConArte(g => { g.beginPath(); glRR(g, 0, -4.5, L - 16, 9, 4); glRR(g, L - 19, -30, 38, 60, 7); g.moveTo(-1, 0); g.arc(-5, 0, 5, 0, TAU); }, [[1, (L - 19) / 2, 0, (L - 19) / 0.907, 78], [0, L, 0, 66, 66]]);
 const glHammerL = L => g => { g.moveTo(L - 8, -29); g.lineTo(L - 8, 29); g.moveTo(L + 8, -29); g.lineTo(L + 8, 29); g.moveTo(L - 19, -18); g.lineTo(L + 19, -18); g.moveTo(L - 19, 18); g.lineTo(L + 19, 18); for (let x = 10; x < L - 30; x += 14) { g.moveTo(x, -4.5); g.lineTo(x + 3, 4.5); } };
-const glSwordP = L => g => { g.beginPath(); glRR(g, 0, -3, 23, 6, 2); g.moveTo(1, 0); g.arc(-3, 0, 4.5, 0, TAU); glRR(g, 22, -15, 7, 30, 3); g.moveTo(29, -10); g.lineTo(L - 30, -10); g.lineTo(L, 0); g.lineTo(L - 30, 10); g.lineTo(29, 10); g.closePath(); };
+const glSwordP = L => glConArte(g => { g.beginPath(); glRR(g, 0, -3, 23, 6, 2); g.moveTo(1, 0); g.arc(-3, 0, 4.5, 0, TAU); glRR(g, 22, -15, 7, 30, 3); g.moveTo(29, -10); g.lineTo(L - 30, -10); g.lineTo(L, 0); g.lineTo(L - 30, 10); g.lineTo(29, 10); g.closePath(); }, [[13, (L + 29) / 2, 0, (L - 29) * 1.09, 116], [12, 11, 0, 41.4, 41.4]]);
 const glSwordL = L => g => { g.moveTo(33, 0); g.lineTo(L - 28, 0); for (let x = 4; x < 22; x += 5) { g.moveTo(x, -3); g.lineTo(x + 2, 3); } };
 const glLanternP = g => { g.beginPath(); g.moveTo(17, 0); g.arc(0, 0, 17, 0, TAU); glRR(g, -21, -6, 6, 12, 2); glRR(g, 15, -6, 6, 12, 2); };
+glLanternP.art = [[14, 0, 0, 50, 50]];
 const glLanternL = g => { g.moveTo(10, 0); g.arc(0, 0, 10, 0, TAU); g.moveTo(-17, 0); g.lineTo(-10, 0); g.moveTo(10, 0); g.lineTo(17, 0); g.moveTo(0, -17); g.lineTo(0, -10); g.moveTo(0, 10); g.lineTo(0, 17); };
 const glBigHammerP = g => { g.beginPath(); glRR(g, -48, -78, 96, 156, 14); glRR(g, -175, -10, 130, 20, 8); g.moveTo(-170, 0); g.arc(-180, 0, 10, 0, TAU); };
+glBigHammerP.art = [[1, -110, 0, 143, 170], [0, 0, 0, 171, 171]];
 const glBigHammerL = g => { g.moveTo(-26, -76); g.lineTo(-26, 76); g.moveTo(26, -76); g.lineTo(26, 76); g.moveTo(-48, -60); g.lineTo(48, -60); g.moveTo(-48, 60); g.lineTo(48, 60); g.moveTo(-140, -10); g.lineTo(-140, 10); g.moveTo(-110, -10); g.lineTo(-110, 10); };
 
 // ---------------------------------------------------------------- puños de luz (ataque) y puño gigante (guante)
@@ -239,7 +255,7 @@ function glWallDraw(w, cx, cy) {
     const u = (i + 0.5) / n - 0.5, k = Math.abs(u) * 2, rise = clamp((w.t - k * 0.25) / 0.2, 0, 1), gone = clamp((0.35 - left - (1 - k) * 0.2) / 0.15, 0, 1);
     if (rise <= 0 || gone >= 1) continue;
     const px = mx + Math.cos(a) * u * L, py = my + Math.sin(a) * u * L, hh = 9 * rkBack(rise) * (1 - gone);
-    const seg = g2 => { g2.beginPath(); glRR(g2, -sl / 2 + 1.2, -T / 2, sl - 2.4, T, 2.5); };
+    const seg = g2 => { g2.beginPath(); glRR(g2, -sl / 2 + 1.2, -T / 2, sl - 2.4, T, 2.5); }; seg.art = [[15, 0, 0, (sl - 1.4) * 30 / 26, T * 30 / 18]];
     glShape(g, px, py - hh, a, 1, seg, { R: sl * 0.7, L: sl * 2.6, b: Math.min(1, rise * 1.6), al: 1 - gone, h: hh + 3, t: game.t * 0.6 + i * 0.13, lines: g2 => { g2.moveTo(-sl / 2 + 3, 0); g2.lineTo(sl / 2 - 3, 0); const o = i % 2 ? -sl * 0.25 : sl * 0.25; g2.moveTo(o, -T / 2 + 2); g2.lineTo(o, -1); g2.moveTo(-o, 1); g2.lineTo(-o, T / 2 - 2); } });
     if (hh > 2) { g.globalAlpha = 0.5 * (1 - gone); g.fillStyle = `rgba(${GL_D},1)`; g.save(); g.translate(px, py); g.rotate(a); g.fillRect(-sl / 2 + 1.2, T / 2 - 2, sl - 2.4, Math.min(hh, 9)); g.restore(); g.globalAlpha = 1; }   // cara del muro (volumen)
     if (gone > 0) glShards(g, px, py - hh, 6, gone, 3, i + w.x1 * 0.01, 0.6);
@@ -277,8 +293,7 @@ function glSlashFx(s, x, y, f) {
     const gone = clamp((t - (sword ? 0.24 : 0.3)) / 0.14, 0, 1), al = 1 - gone, path = sword ? glSwordP(L) : glHammerP(L), lines = sword ? glSwordL(L) : glHammerL(L);
     g.globalCompositeOperation = 'lighter';   // estela del golpe: media luna de luz
     const tr = Math.max(0, 1 - Math.max(0, t - sw) / 0.25), ri = sword ? L * 0.35 : L - 28, ro = sword ? L + 4 : L + 24;
-    g.globalAlpha = 0.3 * tr; g.fillStyle = `rgb(${GL_G})`; g.beginPath(); g.arc(x, y, ro, a0, ang); g.arc(x, y, ri, ang, a0, true); g.closePath(); g.fill();
-    g.globalAlpha = 0.7 * tr; g.strokeStyle = `rgb(${GL_W})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, ro - 2, Math.max(a0, ang - 0.9), ang); g.stroke();
+    if (tr > 0 && ang > a0 + 0.1) { g.globalCompositeOperation = 'source-over'; efTajo(g, x, y, ro, ang, ang - a0, 1, (1 - tr) * 0.7, `rgb(${GL_G})`, 0.8 * tr); g.globalCompositeOperation = 'lighter'; }
     for (let i = 1; i <= 3; i++) { const aa = ang - i * 0.16 * (1 - p * 0.3); if (aa < a0) break; g.save(); g.translate(x, y); g.rotate(aa); path(g); g.globalAlpha = 0.14 / i * al; g.fillStyle = `rgb(${GL_L})`; g.fill(); g.restore(); }
     g.globalCompositeOperation = 'source-over';
     if (al > 0.02) glShape(g, x, y, ang, 1, path, { R: L * 0.45, L: L * 2.6, b: Math.min(1, t / 0.06 + 0.4), al: al * (gone > 0 ? (Math.floor(t * 40) % 2 ? 0.55 : 1) : 1), lines, h: 10, t: t * 3 });
@@ -490,8 +505,8 @@ function glOathDraw(m, cx, cy) {   // el juramento encima de ella, verso a verso
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let i = 0; i < 4; i++) {
     const st = i * 0.2, p = clamp((T - st) / 0.18, 0, 1); if (p <= 0) continue;
-    const last = i === 3, txt = GL_OATH[i], nch = Math.ceil(txt.length * p), yy = y0 - (3 - i) * 17 - (last ? 6 : 0), sz = last ? 22 : 14, pop = last ? rkBack(clamp((T - st) / 0.15, 0, 1)) : 1;
-    g.font = `bold ${Math.round(sz * pop)}px Segoe UI, sans-serif`;
+    const last = i === 3, txt = GL_OATH[i], nch = Math.ceil(txt.length * p), yy = y0 - (3 - i) * 19 + (last ? 7 : 0), sz = last ? 22 : 14, pop = last ? rkBack(clamp((T - st) / 0.15, 0, 1)) : 1;
+    g.font = `italic 800 ${Math.round(sz * pop)}px Inter, Segoe UI, sans-serif`;
     const s = txt.slice(0, nch);
     g.globalAlpha = fade * (last ? 1 : 0.92); g.lineWidth = last ? 5 : 3.5; g.strokeStyle = 'rgba(2,20,10,.9)'; g.strokeText(s, x, yy);
     if (last) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * fade; g.drawImage(rkGlowSpr(GL_G), x - 90, yy - 26, 180, 52); g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade; }

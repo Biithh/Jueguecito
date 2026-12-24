@@ -215,10 +215,7 @@ function chCycGround(Q, cx, cy) {
   g.globalAlpha = 0.42 * k; g.fillStyle = '#05050a'; efVelo(g, x, y, R * 0.98);   // remolino de vacío
   g.lineCap = 'round';
   efCiclon(g, x, y, R * 0.97, t, k * 0.75, '10,10,20', CH_BLUE, -1);
-  for (let i = 0; i < 9; i++) {   // jirones de vacío fuera del círculo que giran hacia dentro
-    const u = (t * 0.7 + i * 0.37) % 1, r = R * (1.75 - 0.6 * u), a0 = i * 0.7 + t * 3.2 + u * 1.2;
-    efTajo(g, x, y, r, a0 + 1, 1.6, 1, 0.25, '#0b0b16', 0.55 * k * Math.sin(Math.PI * u));
-  }
+  g.save(); g.translate(x, y); g.rotate(t * 2.6); g.scale(1, -1); g.globalAlpha = 0.6 * k; g.drawImage(efOjo('8,8,18', 5), -R * 1.6, -R * 1.6, R * 3.2, R * 3.2); g.restore();   // jirones de vacío que entran desde fuera
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 22; i++) {   // almas sueltas que el ciclón se traga en espiral
     const u = (t * 0.85 + i * 0.618) % 1, r = R * (1.7 - 1.45 * u), a = i * 2.4 + u * 3.6 + t * 2.2, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
@@ -234,14 +231,10 @@ function chCycAir(Q, cx, cy) {
   if (!chCyc(Q)) return;
   const st = Q._ch, x = Q.x - cx, y = Q.y - cy, g = ctx, t = game.t - (st && st.dance ? st.dance.t0 : game.t), k = Math.min(1, t / 0.25, Q.ultBuff.t / 0.35), R = 130 * (Q.reachMult || 1), rot = game.t * 22;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  for (let b = 0; b < 3; b++) {   // 3 estelas del aguijón que giran: media luna rellena que se apaga hacia atrás
-    const lead = rot + b * TAU / 3;
-    g.globalCompositeOperation = 'source-over'; efTajo(g, x, y, R * 1.02, lead, 1.9, 1, 0.12, `rgb(${CH_BLUE})`, k * 0.95); efTajo(g, x, y, R * 0.84, lead - 0.1, 1.5, 1, 0.2, '#ffffff', k * 0.7);   // tajo ancho con la cola deshecha
-    efArma(g, 'clavo', x + Math.cos(lead) * R * 0.78, y + Math.sin(lead) * R * 0.78, R * 0.46, lead, 0); g.globalCompositeOperation = 'lighter';
-  }
-  for (let i = 0; i < 6; i++) {   // viento
-    const a = -rot * 0.6 + i * 1.7, rr = R * (0.35 + (i % 3) * 0.2); if (i < 3) efTajo(g, x, y, rr, a, 1.2, -1, 0.3, '#e2e8f0', k * 0.35);
-  }
+  g.globalCompositeOperation = 'source-over'; const giro = (c, n, r, a, al) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(1, -1); g.globalAlpha = al * k; g.drawImage(efOjo(c, n), -r, -r, r * 2, r * 2); g.restore(); };
+  giro(CH_BLUE, 3, R * 1.08, rot + 0.5, 0.95); giro('255,255,255', 3, R * 1.02, rot + 0.42, 0.85); if (OPT.fx !== 'bajo') giro('226,232,240', 5, R * 0.8, rot * 0.7, 0.5);   // tres estelas que se enroscan y se deshacen, sin cortes
+  for (let b = 0; b < 3; b++) { const a = rot + b * TAU / 3; for (let i = 2; i >= 0; i--) { const q = a - i * 0.13; g.globalAlpha = k * (i ? 0.28 / i : 1); efArma(g, 'clavo', x + Math.cos(q) * R * 0.78, y + Math.sin(q) * R * 0.78, R * 0.46, q, 0); } }
+  g.globalCompositeOperation = 'lighter';
   g.globalAlpha = k * 0.4; g.drawImage(rkGlowSpr(CH_SOUL), x - 34, y - 34, 68, 68);
   g.restore();
   if (OPT.fx !== 'bajo' && game.t - (st.dance.last || 0) > 0.05) {   // almas que salen despedidas
