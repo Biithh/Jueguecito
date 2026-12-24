@@ -50,11 +50,18 @@ function cdSolids() {   // [x, y, radio]
   for (const [x, y, r] of [[20, 20, 82], [2580, 20, 82], [2580, 1680, 82], [20, 1680, 82]]) S.push([x, y, r]);   // torres de las esquinas
   return S;
 }
+const CD_BANCOS = [[1935, 660, 1], [1935, 1060, 1], [1360, 770], [1500, 770], [1360, 950], [1500, 950], [580, 770], [440, 770], [580, 950], [440, 950]].map(([x, y, v]) => v ? [x, y, 1] : [x + 70, y + (y < 860 ? 12 : -12), 0]);   // [x, y, 1 si va de pie]
+const cdSienta = Q => {   // te paras pegado a un banco y te sientas: solo cambia el dibujo (cada pantalla lo calcula), al andar te levantas. Devuelve [dx, dy, k]
+  const t = game.t, S = Q._asiento || (Q._asiento = { k: 0, t0: t, u: t }), dt = clamp(t - S.u, 0, 0.1); S.u = t; if (Q._ax !== undefined && Math.hypot(Q.x - Q._ax, Q.y - Q._ay) > 0.6 || Q.dash || Q.shootT > 0 || Q.anim) S.t0 = t; Q._ax = Q.x; Q._ay = Q.y; let b = null;
+  if (t - S.t0 > 0.45) for (const B of CD_BANCOS) { if (B[0] === 1430 && B[1] < 800) continue; /* el de la lectora */ const u = B[2] ? Q.y - B[1] : Q.x - B[0], v = B[2] ? Q.x - B[0] : Q.y - B[1]; if (Math.abs(u) < 44 && Math.abs(v) < 11 + Q.r + 18) { b = B; S.b = B; S.o = [clamp(u, -20, 20), Math.sign(v || 1) * 3]; break; } }
+  if (b && S.k === 0) S.s0 = t; S.k = clamp(S.k + (b ? dt : -dt * 1.6) / 0.32, 0, 1); if (S.k <= 0) return null;
+  const e = S.k * S.k * (3 - 2 * S.k), X = S.b[0] + (S.b[2] ? S.o[1] : S.o[0]), Y = S.b[1] + (S.b[2] ? S.o[0] : S.o[1]); return [(X - Q.x) * e, (Y - Q.y) * e - Math.sin(Math.PI * S.k) * 9, e, t - S.s0];
+};
 function cdWalls() {   // cajas invisibles [x, y, ancho, alto]
   const W = WORLD.w, H = WORLD.h, B = [[0, 0, W, 58], [0, H - 58, W, 58], [0, 0, 58, H], [W - 58, 0, 58, H], [470, 58, 230, 84], [1330, 58, 70, 92], [1440, 58, 320, 82], [520, 1590, 280, 60], [896, 1590, 288, 60],
     [1960, 556, 590, 22], [1960, 1132, 590, 22], [2532, 560, 18, 590],
     [78, 710, 58, 300], [143, 732, 130, 20], [143, 968, 130, 20], [180, 1428, 164, 100], [127, 1578, 230, 22], [104, 1387, 24, 170], [533, 1463, 46, 118], [622, 1574, 88, 44], [1465, 220, 70, 90], [2016, 1036, 108, 58], [2226, 580, 112, 16], [2108, 584, 100, 24], [2360, 584, 42, 24], [1398, 1042, 124, 84], [557, 1009, 146, 146], [516, 172, 82, 50]];
-  for (const [x, y, v] of [[1935, 660, 1], [1935, 1060, 1], [1360, 770], [1500, 770], [1360, 950], [1500, 950], [580, 770], [440, 770], [580, 950], [440, 950]].map(([x, y, v]) => v ? [x, y, 1] : [x + 70, y + (y < 860 ? 12 : -12), 0])) B.push(v ? [x - 12, y - 36, 24, 72] : [x - 36, y - 11, 72, 22]);   // bancos
+  for (const [x, y, v] of CD_BANCOS) B.push(v ? [x - 12, y - 36, 24, 72] : [x - 36, y - 11, 72, 22]);   // bancos
   for (const P of CD_HEDGES) for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i]; if (ax === bx || ay === by) B.push([Math.min(ax, bx) - 9, Math.min(ay, by) - 9, Math.abs(ax - bx) + 18, Math.abs(ay - by) + 18]); }
   return B;
 }

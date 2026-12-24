@@ -1244,6 +1244,11 @@ function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
   if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
+  if (game.lobby && !P._sentado) {   // sentado en un banco de la base (134-ciudadela.js): silba si se queda un rato
+    const s = cdSienta(P); if (s) { P._sentado = 1; ctx.save(); ctx.translate(s[0], s[1]); const z = 1 + 0.05 * Math.sin(Math.PI * s[2]); ctx.translate(P.x - cx, P.y - cy); ctx.scale(z, z); ctx.translate(cx - P.x, cy - P.y); drawPlayer(cx, cy); ctx.restore(); P._sentado = 0;
+      if (s[3] > 3 && s[2] === 1) for (let i = 0; i < 2; i++) { const q = (s[3] * 0.32 + i * 0.5) % 1, X = P.x - cx + s[0] + 14 + q * 20 + Math.sin(q * 9 + i) * 5, Y = P.y - cy + s[1] - 16 - q * 40; ctx.globalAlpha = Math.sin(Math.PI * q) * 0.9; efNota(ctx, X, Y, 9 + 2 * q, ['#ffe08a', '#9fd8ff'][i], i, Math.sin(q * 7) * 0.2); ctx.globalAlpha = 1; }
+      return; }
+  }
   const x = P.x - cx, y = P.y - cy, a = P.angle, c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
