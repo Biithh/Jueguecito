@@ -1762,14 +1762,14 @@ function drawSlash(s, cx, cy) {
     if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3, s.ang);
     if (own && own.c && own.c.id === 'perrito') jkPunchFx(s, px, py, f, sz);
   } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
-    const own = s.o || P, prog = Math.min(1, f * 2.4), r = s.range * (0.3 + 0.7 * prog), sz = own ? Math.max(7, own.r * 0.62) * (own.giant > 0 ? 1.6 : 1) : 9;
-    const px = x + Math.cos(s.ang) * r, py = y + Math.sin(s.ang) * r, fc = own ? fistColor(own.c) : '#fcd9b6';
-    ctx.globalAlpha = Math.min(1, (1 - f) * 2);
+    const own = s.o || P, gz = own && own.giant > 0 ? 1.6 : 1, sale = Math.min(1, f / 0.3), vuelve = clamp((f - 0.5) / 0.5, 0, 1), prog = easeOut(sale) * (1 - vuelve * vuelve * (3 - 2 * vuelve)), cuerpo = own ? own.r * gz : 14, r = cuerpo * 0.85 + (s.range - cuerpo * 0.85) * prog, sz = own ? Math.max(7, own.r * 0.62) * gz : 9;
+    const lado = (s.flip || 1) * cuerpo * 0.78 * (1 - prog), px = x + Math.cos(s.ang) * r - Math.sin(s.ang) * lado, py = y + Math.sin(s.ang) * r + Math.cos(s.ang) * lado, fc = own ? fistColor(own.c) : '#fcd9b6';   // sale del hombro, llega recto y se recoge hasta su sitio
+    ctx.globalAlpha = 1;
     if (own && own.c && r > own.r * 1.5) { const hs = (s.flip || 1) * own.r * 0.8 * (own.giant > 0 ? 1.6 : 1); animArm(x - Math.sin(s.ang) * hs, y + Math.cos(s.ang) * hs, px - Math.cos(s.ang) * sz * 0.7, py - Math.sin(s.ang) * sz * 0.7, sz * 0.8, animSuit(own.c), fc); }   // el brazo que une el hombro con el puño
-    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
-    for (const k of [-1, 0, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.7, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.7; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * (sz * 3.5) + ox, py - Math.sin(s.ang) * (sz * 3.5) + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.4 + ox, py - Math.sin(s.ang) * sz * 1.4 + oy); ctx.stroke(); }
-    drawFist(px, py, s.ang, sz, fc);
-    if (prog >= 1 && f < 0.7) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * (1.2 + f * 2), 1 - f / 0.7, s.ang);
+    ctx.globalAlpha = Math.max(0, 1 - f / 0.55); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+    if (f < 0.55) for (const k of [-1, 0, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.7, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.7; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * (sz * 3.5) + ox, py - Math.sin(s.ang) * (sz * 3.5) + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.4 + ox, py - Math.sin(s.ang) * sz * 1.4 + oy); ctx.stroke(); }
+    ctx.globalAlpha = 1; drawFist(px, py, s.ang, sz, fc);
+    if (sale >= 1 && f < 0.7) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * (1.2 + f * 2), 1 - f / 0.7, s.ang);
   } else if (s.style === 'cursed') {
     { const pg = Math.min(1, f * 3), z0 = s.ang - s.arc / 2, z1 = s.ang + s.arc / 2, zc = s.flip > 0 ? z0 + (z1 - z0) * pg : z1 - (z1 - z0) * pg, al = Math.min(1, (1 - f) * 1.8); if (efTajo(ctx, x, y, s.range * 0.98, zc, (z1 - z0) * pg, s.flip > 0 ? 1 : -1, f, '#ef2438', al)) { for (const [k, w] of [[0.84, 0.04], [0.7, 0.025]]) efZarpa(ctx, x, y, s.range * k, s.flip > 0 ? z0 : z1, zc, s.range * w, '#7a0616', al, '#0c0206'); ctx.restore(); return; } }
     ctx.globalAlpha = 1 - f; ctx.lineCap = 'round';
@@ -3292,7 +3292,7 @@ function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
   return st;
 }
 function hudC(x, y, f) {   // el emblema de la C al final de su barra; mientras recarga se abre como un reloj
-  if (MOBILE) return; const r = 13; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
+  if (MOBILE) return; const r = 17; x -= 3; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
 }
 function drawUltBar() {
   const c = P.c, x = 10, y = VH - 128, w = 250, h = 30;

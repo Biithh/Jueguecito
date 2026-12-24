@@ -220,7 +220,9 @@ function mbAir(Q, cx, cy) {
   const g = ctx;
   if (Q.mbCirc > 0) {   // cuenta atrás gigante sobre el círculo
     const x = Q.mbCX - cx, y = Q.mbCY - cy, sec = Math.ceil(Q.mbCirc), fr = sec - Q.mbCirc, s = 1 + 0.5 * Math.max(0, 1 - fr / 0.2);
-    g.save(); g.globalAlpha = 0.9; g.translate(x, y); g.scale(s, s); g.font = '900 58px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#6b1212'; g.strokeText(sec, 0, 0); g.fillStyle = '#fff'; g.fillText(sec, 0, 0); g.restore();
+const R = MB_CR * (Q.mbEvoAb ? 1.2 : 1) + 13; g.save(); g.translate(x, y - R); g.scale(s * 0.9, s * 0.9); g.drawImage(cdSoft('10,2,4'), -46, -42, 92, 92);   // en el borde de arriba: en el centro la tapan los enemigos y las cifras de daño
+    g.fillStyle = '#3a0709'; g.beginPath(); g.arc(0, 0, 31, 0, TAU); g.fill(); { const G = g.createRadialGradient(-8, -11, 3, 0, 0, 29); G.addColorStop(0, '#ff7a6b'); G.addColorStop(0.5, '#e11d2e'); G.addColorStop(1, '#94101c'); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 27.5, 0, TAU); g.fill(); } g.lineWidth = 2; g.strokeStyle = 'rgba(255,214,190,.75)'; g.beginPath(); g.arc(0, 0, 25, 0, TAU); g.stroke();
+    g.font = '900 40px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#4a0a0e'; g.strokeText(sec, 0, 2); g.fillStyle = '#fff'; g.fillText(sec, 0, 2); g.restore();
   }
   if (Q.mbUlt > 0) {
     const x = Q.mbUX - cx, y = Q.mbUY - cy, el = MB_ULT - Q.mbUlt, R = MB_UR * (Q.mbEvoUlt ? 1.2 : 1);
