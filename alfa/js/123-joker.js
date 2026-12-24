@@ -119,7 +119,7 @@ function pzPersona() {
   const Q = P; P.pzArs = 1.5; P.pzArsA = P.angle;
   for (let i = 0; i < 14; i++) rfx({ k: 'pzflame', x: P.x + rand(-16, 16), y: P.y + rand(-14, 14), vx: rand(-30, 30), vy: rand(-90, -40), life: rand(0.4, 0.8), s: rand(8, 16) });
   rkRing(P.x, P.y, 8, 70, 0.3, 4, PZ_B, 3); rkGlow(P.x, P.y, 80, 0.25, PZ_B);
-  rfx({ k: 'pzword', x: P.x, y: P.y - 50, w: '¡PERSONA!', life: 0.9, seed: 3 });
+  rfx({ k: 'pzword', x: P.x + Math.cos(P.angle) * 104, y: P.y + Math.sin(P.angle) * 104 - 46, w: '¡PERSONA!', life: 0.9, seed: 3 });
   sfx('magic');
   later(0.45, () => withPlayer(Q, () => {   // Eiha: maldición en el enemigo apuntado
     const R = 85 * (P.pzEvo ? 1.35 : 1), dmg = 70 * P.wDmg * (P.pzEvo ? 1.3 : 1);

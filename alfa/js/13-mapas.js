@@ -1755,6 +1755,11 @@ function drawZone(z, cx, cy) {
     const h = 20, pop = Math.min(1, z.t * 8);
     ctx.translate(x, y); ctx.scale(pop, pop);
     if (z.world && z.pz !== undefined) { const B = artGet('cubos-bloques'); if (B) { const n = B.naturalHeight; ctx.fillStyle = 'rgba(14,20,34,.42)'; ctx.beginPath(); ctx.moveTo(20, -20); ctx.lineTo(39, -5); ctx.lineTo(39, 35); ctx.lineTo(-1, 35); ctx.lineTo(-20, 20); ctx.closePath(); ctx.fill(); ctx.drawImage(B, z.pz * n, 0, n, n, -30, -30, 60, 60); mnCracks(z); ctx.restore(); return; } }   // del mismo material que la foto, con la sombra hacia el mismo lado
+    const MB = artGet('fx-mina'); if (MB) {   // bloque con su cara de delante (arte/enseres.py mina): cae, aplasta un poco y se asienta; la sombra se alarga hacia abajo a la derecha
+      const n = MB.naturalHeight, q = clamp(z.t / 0.2, 0, 1), alto = 26 * (1 - q * q), gol = q >= 1 ? Math.exp(-(z.t - 0.2) * 14) * Math.sin((z.t - 0.2) * 34) * 0.12 : 0; ctx.scale(1 / Math.max(0.01, pop), 1 / Math.max(0.01, pop));
+      ctx.fillStyle = `rgba(10,14,24,${0.36 * q})`; const L = 10 + alto * 0.5; ctx.beginPath(); ctx.moveTo(19, -18); ctx.lineTo(19 + L, -18 + L); ctx.lineTo(19 + L, 19 + L); ctx.lineTo(-19 + L, 19 + L); ctx.lineTo(-19, 19); ctx.lineTo(19, 19); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.globalAlpha *= Math.min(1, q * 3); ctx.translate(0, -alto + 20); ctx.scale(1 + gol, 1 - gol); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(MB, clamp(z.mat || 0, 0, 4) * n, 0, n, n, -23.4, -43.4, 46.8, 46.8); if (z.world && z.mat === 2) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#e6c583'; ctx.fillRect(-20, -40, 40, 40); } ctx.restore(); mnCracks(z); ctx.restore(); return;
+    }
     if (efEnser(ctx, 16 + clamp(z.mat || 0, 0, 4), 0, 0, 45, 0, 0.6)) { if (z.world && z.mat === 2) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#e6c583'; ctx.fillRect(-20, -20, 40, 40); ctx.restore(); } mnCracks(z); ctx.restore(); return; }
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-h + 4, -h + 5, h * 2, h * 2);
     // vista desde arriba: la cara de arriba (hierba en la tierra) y una franja de la cara de delante para que tenga volumen

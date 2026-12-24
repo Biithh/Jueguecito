@@ -89,8 +89,7 @@ function drawJakeAir(cx, cy) {
   for (const o of RFX) {
     if (o.k === 'jkpow') {
       const f = o.t / o.life, s = rkBack(Math.min(1, f * 3)), x = o.x - cx, y = o.y - cy; g.globalAlpha = 1 - Math.max(0, (f - 0.5) / 0.5);
-      jkBurst(g, x, y, o.r * s, 9, o.rot); g.fillStyle = '#fef08a'; g.fill(); g.strokeStyle = '#ea580c'; g.lineWidth = 3; g.stroke();
-      jkBurst(g, x, y, o.r * s * 0.55, 9, o.rot + 0.3); g.fillStyle = '#fff'; g.fill();
+      if (f < 0.85) { const u = f / 0.85; g.globalAlpha = 1; efImpacto(g, x, y, o.rot, '#ffcf3a', u, o.r * 1.1, Math.floor(o.rot * 1000), o.r > 60); efOnda(g, x, y, o.r * 1.3, u, '#ffe08a', 0.8 * (1 - u)); g.globalAlpha = 1; }   // golpe de goma: estallido de lenguas doradas y onda, sin tapar el puño
     } else if (o.k === 'jkcloud') {
       const f = o.t / o.life, r = o.r * (0.7 + 0.7 * rkOut(f)); g.globalAlpha = 0.8 * (1 - f) * Math.min(1, o.t / 0.06);
       g.drawImage(rkSpr('jkcloud', 96, (q, S) => { const gr = q.createRadialGradient(S * 0.42, S * 0.4, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,251,235,.95)'); gr.addColorStop(0.55, 'rgba(254,243,199,.7)'); gr.addColorStop(0.85, 'rgba(253,230,138,.25)'); gr.addColorStop(1, 'rgba(253,230,138,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), o.x - cx - r, o.y - cy - r, r * 2, r * 2);
