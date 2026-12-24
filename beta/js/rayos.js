@@ -152,7 +152,7 @@ const Rayos = (() => {
     broly(L, h, t) {
       luz(); brillo(L * .5, 0, L * .62, '#17d43a', .7 * A, h * 4.6); const f = (k, a) => (u, x, s) => h * k * min(1, .45 + x / (h * 3)) * (1 + a * onda(x, t, .03, 26, s) + a * .6 * sd(floor(x / 26) + floor(t * 20) * 3 + s));
       tinta(); masa(L, f(1.2, .26), '#06400f', .8, 13); masa(L, f(1.02, .22), '#24e23f', 1, 13);
-      for (let i = 0; i < (few() ? 5 : 13); i++) { const u = frac(sd(i * 2.1) + t * (1 + sd(i))), s = i % 2 ? 1 : -1, r = h * (.35 + .5 * sin(u * PI)) * (.6 + .6 * sd(i + 3)); disco(L * u, s * h * (.85 + .25 * sd(i)), r, '#24e23f', 1); disco(L * u, s * h * (.8 + .25 * sd(i)), r * .6, '#c9ff6b', 1); }
+      for (let i = 0; i < (few() ? 5 : 13); i++) { const u = frac(sd(i * 2.1) + t * (1 + sd(i))), s = i % 2 ? 1 : -1, r = h * (.35 + .5 * sin(u * PI)) * (.6 + .6 * sd(i + 3)); const x = L * u, y = s * h * (.82 + .25 * sd(i)), a = s * (.5 + .3 * sin(t * 9 + i)); Remates.llama(['#06400f', '#17a82c', '#24e23f', '#c9ff6b'], i, .1 + .8 * u, x, y, r * 1.5, a, sin(PI * u) ** .5, 2.1); }
       masa(L, f(.72, .16), '#c9ff6b', 1, 13); masa(L, f(.42, .16), '#fcffe9', 1, 13); luz(); for (let i = 0; i < 3; i++) zigzag(L, h * 1.7, i ? '#7dff5c' : '#eaffb0', 2.6 - i * .6, .8, t, i + 2, 34, 16);
       brillo(0, 0, 60, '#3dff4a', .9 * A); disco(2, 0, BM * 1.1, '#fcffe9', 1); choque(L, h * 1.4, '#2bff45', '#d6ff7a', t, 15, 1.3, 'rayo');
     },

@@ -236,11 +236,9 @@ function drawAnimFx(Q, x, y, layer) {
     case 'force': {   // un brazo estirado con la mano abierta; en el golpe sale una onda de la palma
       const ext = easeOut(Math.min(1, pre * 1.2)), hx = r * (0.8 + 0.8 * ext), hy = r * 0.35;
       brazo(0, sh, hx, hy, r * 0.45, suit, skin); palma(hx, hy, 0, r * 0.48, skin);
-      if (hit) { ctx.strokeStyle = col; for (let j = 0; j < 3; j++) { const kk = post * 1.4 - j * 0.2; if (kk <= 0 || kk >= 1) continue; ctx.globalAlpha = 1 - kk; ctx.lineWidth = 4 * (1 - kk) + 1; ctx.beginPath(); ctx.arc(hx, hy, r * (0.6 + kk * 2.4), -0.8, 0.8); ctx.stroke(); } }
+      if (hit) Repaso.palma(hx, hy, r, post, col);
       break; }
-    case 'roar': if (hit) { ctx.strokeStyle = col; ctx.lineCap = 'round';   // ondas de sonido desde el golpe
-      for (let j = 0; j < 4; j++) { const kk = post * 1.6 - j * 0.22; if (kk <= 0 || kk >= 1) continue; ctx.globalAlpha = 1 - kk; ctx.lineWidth = 6 * (1 - kk) + 2; ctx.beginPath(); ctx.arc(r * 0.6, 0, r * (1 + kk * 6), -0.65, 0.65); ctx.stroke(); }
-      ctx.globalAlpha = 1 - post; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(r * 1.3, j * r * 0.3); ctx.lineTo(r * (2 + post * 3), j * r * 0.6); ctx.stroke(); } } break;
+    case 'roar': if (hit) Repaso.rugido(r, post, col); break;   // frentes de aire desde el golpe
     case 'throw': {   // el brazo va hacia atrás y suelta justo en el golpe
       const th = hit ? 2.4 * Math.max(0, 1 - post * 4) - 0.2 * Math.min(1, post * 4) : 2.4 * easeOut(pre), L = r * 1.7;
       const hx = Math.cos(th) * L * 0.9, hy = r * 0.5 + Math.sin(th) * L * 0.55;

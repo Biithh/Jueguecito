@@ -7,7 +7,7 @@
 const Estallidos = (() => {
   const { sin, cos, PI, min, max, floor, exp, abs, round } = Math, T = PI * 2, INK = '#17121d', W = '#ffffff';
   const sat = n => max(0, min(1, n)), sd = n => { const v = sin(n * 127.1 + 311.7) * 43758.5453; return v - floor(v); }, sale = x => 1 - (1 - sat(x)) ** 3;
-  const LISTA = ['fuego', 'plasma', 'tinta', 'cristal', 'ki', 'acido', 'rayo', 'roca', 'comic', 'sombra', 'pixel', 'vapor', 'sonido', 'agua', 'viento', 'luz', 'confeti', 'metralla', 'dato', 'magia', 'cosmos', 'corte', 'infernal', 'llamas', 'tajazo', 'iai', 'lunas', 'zarpa', 'sierra', 'presion', 'maldita', 'impacto'];
+  const LISTA = ['fuego', 'plasma', 'tinta', 'cristal', 'ki', 'acido', 'rayo', 'roca', 'comic', 'sombra', 'pixel', 'vapor', 'sonido', 'agua', 'viento', 'luz', 'confeti', 'metralla', 'dato', 'magia', 'cosmos', 'corte', 'infernal', 'llamas', 'tajazo', 'iai', 'lunas', 'zarpa', 'sierra', 'presion', 'maldita', 'impacto', 'rugido'];
   let pocos = false, U = 0, R = 0, S = 0, C = null, A = 1, K = 1;   // A: opacidad con la que nos llaman.   // K: con muchas a la vez, cada una brilla menos
   const q = (a, b) => pocos ? b || a >> 1 : a;
   // ------------------------------------------------------------------ pinceles
@@ -16,6 +16,8 @@ const Estallidos = (() => {
   const luz = () => { ctx.globalCompositeOperation = 'lighter'; }, tinta = () => { ctx.globalCompositeOperation = 'source-over'; };
   const brillo = (x, y, r, c, o) => Pulido.stamp('glow', c, x, y, r, sat(o * K) * A);
   function suave(n, fn) { const p = []; for (let i = 0; i < n; i++) { const a = i * T / n, r = fn(i, a); p.push([cos(a) * r, sin(a) * r]); } ctx.beginPath(); for (let i = 0; i <= n; i++) { const a = p[i % n], b = p[(i + 1) % n], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; i ? ctx.quadraticCurveTo(a[0], a[1], x, y) : ctx.moveTo(x, y); } ctx.closePath(); }
+  // frente de una onda: borde de fuera nítido (con n ondulaciones de altura am) y el de dentro deshecho
+  const onda = (r, w, am, n, ph, c, o) => { const G = ctx.createRadialGradient(0, 0, max(0, r - w), 0, 0, r + am), K = (/^rgb/.test(c) ? c : Pulido.mix(c, c, 0)).match(/\d+/g).slice(0, 3).join(','); G.addColorStop(0, `rgba(${K},0)`); G.addColorStop(.65, `rgba(${K},.4)`); G.addColorStop(.95, `rgba(${K},1)`); suave(q(64, 40), (j, a) => r + sin(a * n + ph) * am); ctx.globalAlpha = sat(o) * A; ctx.fillStyle = G; ctx.fill(); };
   function gota(x, y, r, a, l) { const cs = cos(a), sn = sin(a); ctx.beginPath(); ctx.moveTo(x - cs * l, y - sn * l); ctx.quadraticCurveTo(x - sn * r * .5 - cs * r, y + cs * r * .5 - sn * r, x - sn * r, y + cs * r); ctx.arc(x, y, r, a + PI / 2, a - PI / 2, true); ctx.quadraticCurveTo(x + sn * r * .5 - cs * r, y - cs * r * .5 - sn * r, x - cs * l, y - sn * l); ctx.closePath(); }
   function estrella(n, r, d, g, x, y) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = g + i * PI / n, l = i % 2 ? r * d : r; ctx.lineTo((x || 0) + cos(a) * l, (y || 0) + sin(a) * l); } ctx.closePath(); }
   function zig(a, r0, r1, n, amp, s) { const cs = cos(a), sn = sin(a); for (let i = 0; i <= n; i++) { const d = r0 + (r1 - r0) * i / n, k = i && i < n ? (sd(s + i * 3.7) - .5) * 2 * amp : 0; i ? ctx.lineTo(cs * d - sn * k, sn * d + cs * k) : ctx.moveTo(cs * d, sn * d); } }
@@ -43,7 +45,7 @@ const Estallidos = (() => {
     sombra(u, v, k) { suave(20, (i, a) => R * .78 * borde(a, 1.3) * k * (.6 + .4 * v)); rel('#0d0716', .72 * v); for (let i = 0; i < q(6, 3); i++) { const f = (sd(S + i) + u * .8) % 1, a = i * 2.4 + S, d = R * .6 * sd(i + S); disco(cos(a) * d, sin(a) * d - f * 20, R * .06 * (1 - f), C.mid, .6 * v * (1 - f)); } },
     pixel(u, v) { const g = max(5, round(R * .13)); for (let i = 0; i < q(20, 12); i++) { const a = i * 2.4 + S, d = R * .75 * sd(S + i * 3) ** .7, x = round(cos(a) * d / g) * g, y = round(sin(a) * d / g) * g; if (sd(i + S) > v * 1.4) continue; ctx.globalAlpha = .5; ctx.fillStyle = i % 3 ? '#1b1614' : '#3b322c'; ctx.fillRect(x - g / 2, y - g / 2, g, g); } },
     vapor(u, v, k) { disco(0, 0, R * .55 * k, '#160e0c', .4 * v, R * .5 * k); grietas(q(10, 6), R, '#1a1210', 4, .7 * v, k); luz(); grietas(q(10, 6), R * .9, '#ffb21c', 1.8, v ** 3, k); },
-    sonido(u, v, k) { luz(); for (let i = 0; i < 3; i++) { suave(40, (j, a) => R * (.35 + i * .25) * k + sin(a * 12 + i) * R * .02); tra(C.mid, 1.8, .4 * v * v); } },
+    sonido(u, v, k) { luz(); for (let i = 0; i < 2; i++) onda(R * (.55 + i * .3) * k, R * .2, R * .02, 12, i, C.mid, .4 * v * v); },
     agua(u, v, k) { suave(20, (i, a) => R * .78 * borde(a) * k); rel(C.deep, .42 * v); suave(20, (i, a) => R * .7 * borde(a) * k); rel(C.mid, .22 * v); disco(-R * .1, -R * .12, R * .3 * k, C.mid, .28 * v, R * .16 * k); for (let i = 0; i < 3; i++) { const f = (u * .9 + i / 3) % 1; ctx.beginPath(); ctx.ellipse(0, 0, R * (.2 + .7 * f), R * (.18 + .64 * f), 0, 0, T); tra(C.light, 2 * (1 - f), .6 * v * (1 - f)); } },
     viento(u, v, k) { ctx.beginPath(); for (let i = 0; i < q(9, 5); i++) { const a = i * T / 9 + S, d = R * (.45 + .4 * sd(S + i)) * k; ctx.moveTo(cos(a) * d, sin(a) * d); ctx.arc(0, 0, d, a, a + .55); } tra('#e9dcc4', 2.2, .4 * v); },
     luz(u, v, k) { luz(); brillo(0, 0, R * 1.4, C.light, .5 * v * v); ctx.beginPath(); ctx.arc(0, 0, R * .84 * k, 0, T); tra(C.mid, 5, .3 * v); tra(C.light, 1.6, .8 * v); },
@@ -129,9 +131,14 @@ const Estallidos = (() => {
       const o = 1 - sat((f - .55) / .45), k = floor(u * 20), to = Volumen.humo('#9c938f', '#d9d1ca', '#fffaf2', Pulido.ramp('#ffc531')); Volumen.pon('polvo', to, .02 + f * .96, 0, 0, R * 1.15, S, 1); Volumen.pon('bola', to, .12 + f * .86, 0, -f * R * .1, R * .72, S * 2, .95); luz(); brillo(0, 0, R * 1.7, '#ffc531', .8 * (1 - f) ** 2); ctx.beginPath(); for (let i = 0; i < q(20, 9); i++) { const s = sd(S + i * 3), a = i * T / 20 + s * .3, d = R * (.35 + .8 * (1 - exp(-3.4 * f))) * (.7 + .4 * s), l = R * .26 * (1 - f); ctx.moveTo(cos(a) * d, sin(a) * d); ctx.lineTo(cos(a) * (d + l), sin(a) * (d + l)); } tra(W, 2.2 * (1 - f) + .4, .7 * o);
       if (f < .5) { const z = 1 - f * 2, P = () => { ctx.beginPath(); for (let i = 0; i < q(7, 4); i++) zig(i * T / 7 + sd(S + i + floor(k / 2)), R * .05, R * (.9 + .4 * sd(i + k)), 6, R * .1, S + i * 7 + k * 3); }; ctx.lineJoin = 'round'; P(); tra('#ffb21c', 6 * z + 1, .7 * z); P(); tra('#fff6c8', 2.4 * z + .5, z); }
     },
-    sonido(u, f) {   // ondas de altavoz y un ecualizador en corro
-      const o = 1 - f; luz(); brillo(0, 0, R * 1.2, C.mid, .6 * o * o); tinta(); for (let i = 0; i < 4; i++) { const v = f * 1.35 - i * .14; if (v <= 0 || v >= 1) continue; const r = R * (.12 + .92 * sale(v)), am = R * .035 * (1 - v), p = () => suave(q(56, 36), (j, a) => r + sin(a * 14 + u * 20 * (i % 2 ? 1 : -1)) * am); p(); tra(INK, 10 * (1 - v) + 2.6, .5 * (1 - v)); p(); tra(i % 2 ? C.light : C.mid, 8 * (1 - v) + 1, 1 - v * v); p(); tra(W, 2 * (1 - v) + .4, 1 - v); }
-      const n = q(28, 16); ctx.beginPath(); for (let i = 0; i < n; i++) { const a = i * T / n + u, l = R * (.08 + .22 * abs(sin(i * 1.7 + u * 24)) * sd(i + floor(u * 12))) * o, d = R * .4 * sale(f * 4); ctx.moveTo(cos(a) * d, sin(a) * d); ctx.lineTo(cos(a) * (d + l), sin(a) * (d + l)); } ctx.lineCap = 'round'; tra(INK, R * .07, .8 * o); tra(C.light, R * .042, o);
+    sonido(u, f) {   // ondas de altavoz: frentes ondulados que se deshacen por dentro, y un ecualizador de púas de luz
+      const o = 1 - f, am = R * .035; luz(); brillo(0, 0, R * 1.2, C.mid, .6 * o * o); tinta(); for (let i = 0; i < 3; i++) { const v = f * 1.35 - i * .17; if (v <= 0 || v >= 1) continue; onda(R * (.12 + .92 * sale(v)), R * .3 * (1 - v * .6), am * (1 - v), 14, u * 20 * (i % 2 ? 1 : -1), i ? C.mid : C.light, (1 - v) * .95); }
+      const n = q(40, 20), d = R * .34 * sale(f * 4); ctx.beginPath(); for (let i = 0; i < n; i++) { const a = i * T / n + u, l = R * (.06 + .3 * abs(sin(i * 1.7 + u * 24)) * sd(i + floor(u * 12))) * o, w = R * .017; ctx.moveTo(cos(a) * d - sin(a) * w, sin(a) * d + cos(a) * w); ctx.lineTo(cos(a) * (d + l), sin(a) * (d + l)); ctx.lineTo(cos(a) * d + sin(a) * w, sin(a) * d - cos(a) * w); } rel(C.light, o * .9);
+    },
+    rugido(u, f) {   // rugido que empuja: tres murallas de aire, polvo que corre y hojas o cascotes que se van con él
+      const o = 1 - f, to = Volumen.humo('#5b4a38', '#a08a6c', '#eadcc0'); for (let i = 0; i < q(12, 7); i++) { const a = i * T / q(12, 7) + S, d = R * (.3 + .72 * sale(f)); Volumen.pon('polvo', to, .1 + f * .86, cos(a) * d, sin(a) * d, R * (.14 + .15 * f), S + i, .8 * o); }
+      tinta(); for (let i = 0; i < 3; i++) { const v = f * 1.4 - i * .2; if (v <= 0 || v >= 1) continue; onda(R * (.16 + .9 * sale(v)), R * .36 * (1 - v * .5), R * .012, 9, i * 2, i ? '#e6cfa4' : '#fff6e4', (1 - v) ** 1.2 * .85); }
+      for (let i = 0; i < q(10, 5); i++) { const p = salto(i, f, 1.2, .4), w = U * (.03 + .03 * p.s); sombra(p, w); ctx.save(); ctx.translate(p.x, p.y - p.z); ctx.rotate(p.a + f * 7); ctx.beginPath(); ctx.moveTo(-w, -w * .5); ctx.lineTo(w * .4, -w); ctx.lineTo(w, w * .3); ctx.lineTo(-w * .3, w * .9); ctx.closePath(); rel('#6d5a45', p.q); tra(INK, 1.4, p.q); ctx.restore(); }
     },
     agua(u, f) {   // corona de agua: la salpicadura, el frente de espuma que corre y las gotas
       const t = 1 - exp(-4.4 * f), o = 1 - sat((f - .4) / .5), r = R * (.28 + .66 * t), L = (d, n) => (i, a) => r + d + R * .035 * sin(a * 7 + S) + R * .025 * sin(a * n - u * 6); ctx.lineJoin = 'round'; Volumen.pon('liquido', Volumen.liquido(C), .03 + f * .85, 0, 0, R * .92, S, .95);
@@ -249,7 +256,7 @@ const Estallidos = (() => {
   // z: zona nv; r: radio de daño; q: carga; aviso: true si es una marca de algo que va a caer
   let hay = 0, antes = 0; const nuevo = () => { antes = hay; hay = 0; };   // con muchas marcas a la vez, cada una pesa menos
   function marca(z, r, q, aviso, cual) { const m = cual || LISTA[de(z.nvId, z.kv)], f = MARCA[m] || MARCA.fuego, muchas = aviso && max(hay, antes) > 3; hay++; pocos = OPT.fx !== 'alto' || MOBILE || muchas; R = r; S = z.seed || floor(z.x * 1.7 + z.y * .9) % 997; C = paleta(z.col || z.color || '#fb923c', m); K = 1; A = ctx.globalAlpha * (muchas && m !== 'peligro' ? .55 : 1); ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; f(z.t, sat(q), aviso); ctx.restore(); A = 1; }
-  for (const k of ['tajazo', 'iai', 'lunas', 'zarpa', 'sierra']) { MARCA[k] = MARCA.corte; SUELO[k] = SUELO[k] || SUELO.corte; } MARCA.presion = MARCA.viento; MARCA.maldita = MARCA.ki; MARCA.impacto = MARCA.ki; SUELO.maldita = SUELO.ki; SUELO.impacto = SUELO.roca; SUELO.presion = SUELO.roca; SUELO.tajazo = SUELO.roca;
+  for (const k of ['tajazo', 'iai', 'lunas', 'zarpa', 'sierra']) { MARCA[k] = MARCA.corte; SUELO[k] = SUELO[k] || SUELO.corte; } MARCA.presion = MARCA.viento; MARCA.maldita = MARCA.ki; MARCA.impacto = MARCA.ki; SUELO.maldita = SUELO.ki; SUELO.impacto = SUELO.roca; SUELO.presion = SUELO.rugido = SUELO.roca; MARCA.rugido = MARCA.roca; SUELO.tajazo = SUELO.roca;
   // marcadores sueltos (markers): los tuyos llevan `mat` (materia + 1); sin ella es un aviso enemigo
   function marcador(m, x, y, f) { ctx.save(); ctx.translate(x, y); ctx.globalAlpha = sat(m.t * 9); marca(m, m.r, f, true, m.paintdrop ? 'tinta' : m.mat ? LISTA[m.mat - 1] : 'peligro'); ctx.restore(); ctx.globalAlpha = 1; }
   // ------------------------------------------------------------------ quién revienta en qué. id sola = todo lo suyo; id + 1/2/3 = habilidad / C / ulti (solo los del Elenco)
@@ -268,7 +275,7 @@ const Estallidos = (() => {
   pon('sombra', 'nightcrawler aku vspringtrap vherobrine raven alucard gengar bayonetta vmadara6 vvasto vdekuoscuro vbatmanrie caballerito tirano segador subaru anubis megumi jinwoo ichigo3 marceline sombra0 impostor ghostface');
   pon('pixel', 'minero come nyan');
   pon('vapor', 'capitan chef');
-  pon('sonido', 'vinjustice rockera centella ritmo miku peacemaker orfeo freddy alexa paragon kong1 shrek3 patricio2 skibidi1');
+  pon('sonido', 'vinjustice rockera centella ritmo miku peacemaker orfeo freddy alexa paragon kong1 patricio2 skibidi1'); pon('rugido', 'kong1 shrek3');
   pon('agua', 'rimuru respiro esponja atlas_1 aquaman skibidi deepseek korra');
   pon('viento', 'yasuo shinobi giro tusk gyro wukong atlas_5 jett yoda aang spyro2 aventurero');
   pon('luz', 'profesorx vstevenrosa sailormoon zenyatta zero3 metaknight vdiocielo angel escudera estrella shangchi atlas_0 atlas_3 atlas_7 giorno joseph moonknight wonder kiriko gandalf mothra sentry');
@@ -288,7 +295,7 @@ const Estallidos = (() => {
   function suelo(b, u) { const f = SUELO[LISTA[b.m]]; if (!f) return; prepara(b); const v = 1 - sat((u - b.life * .55) / (b.life * .45 + 1.5)); if (v <= 0) return; A = 1; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; f(u, v, sale(u * 8)); ctx.restore(); }
   function aire(b, u, f) { const g = AIRE[LISTA[b.m]]; if (!g) return; prepara(b); A = 1; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; g(u, f); ctx.restore(); }
   // el sello del personaje, encima de su materia (sellos.js)
-  function sello(b, f) { if (!b.q) return; prepara(b); ctx.save(); Sellos.dibuja(b.q, f, R, S, C, pocos || Pulido.cuantos > 5); ctx.restore(); }
+  function sello(b, f) { if (!b.q) return; prepara(b); ctx.save(); Sellos.dibuja(b.q, f, R, S, C, pocos || Pulido.cuantos > 5, ['rugido', 'sonido'].includes(LISTA[b.m])); ctx.restore(); }
   const num = m => 1 + m + 40 * (m >= 0 ? Sellos.quien() : 0);   // lo que se guarda en rings[].boom
   return { LISTA, DE, de, mia, num, sello, marca, marcador, nuevo, suelo, aire };
 })();

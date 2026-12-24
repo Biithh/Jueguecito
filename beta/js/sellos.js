@@ -162,7 +162,7 @@ const Sellos = (() => {
     else if (n === 1) { L(48, (t, i) => r * (i % 2 ? .88 : 1)); g.stroke(); }
     else if (n === 2) { L(6, () => r); g.stroke(); }
     else if (n === 3) { g.beginPath(); for (let i = 0; i < 12; i++) { const t = i * T / 12; g.moveTo(cos(t) * r, sin(t) * r); g.arc(0, 0, r, t, t + .3); } g.stroke(); }
-    else if (n === 4) { g.beginPath(); for (let i = 0; i < 20; i++) { const t = i * T / 20, q = w * .8; g.moveTo(cos(t) * r + q, sin(t) * r); g.arc(cos(t) * r, sin(t) * r, q, 0, T); } g.stroke(); }
+    else if (n === 4) { g.beginPath(); for (let i = 0; i < 16; i++) { const t = i * T / 16, m = .11, R1 = r * 1.05, R2 = r * .9; g.moveTo(cos(t - m) * R2, sin(t - m) * R2); g.quadraticCurveTo(cos(t) * R1, sin(t) * R1, cos(t + m) * R2, sin(t + m) * R2); } g.stroke(); }
     else if (n === 5) { L(60, t => r * (.9 + .1 * abs(sin(t * 5)))); g.stroke(); }
     else if (n === 6) { g.beginPath(); for (let i = 0; i < 14; i++) { const t = i * T / 14, d = r * .12 + 4; g.moveTo(cos(t - .09) * r, sin(t - .09) * r); g.lineTo(cos(t) * (r + d), sin(t) * (r + d)); g.lineTo(cos(t + .09) * r, sin(t + .09) * r); } g.stroke(); }
     else if (n === 7) { L(72, t => r * (.95 + .05 * sin(t * 9))); g.stroke(); }
@@ -173,9 +173,10 @@ const Sellos = (() => {
     g.restore();
   }
   // f: 0-1 de la explosión · R radio · C paleta de la explosión · S semilla
-  function dibuja(who, f, R, S, C, pocos) {
+  function dibuja(who, f, R, S, C, pocos, sinOnda) {
     const id = IDS[who - 1], d = DE[id]; if (!d) return; const g = ctx, A = d.A || C.mid, B = d.B || C.light;
-    const e = sat(f / .55), ro = R * (.35 + .72 * sale(e)); if (e < 1) { g.lineJoin = g.lineCap = 'round'; const w = max(1.4, R * .032) * (1 - e * .7), en = sat(f * 14); g.globalAlpha = .4 * (1 - e) * en; g.strokeStyle = INK; g.lineWidth = w * 2.3; onda(who * 7 % 12, ro, w, e, S); g.globalAlpha = .95 * (1 - e) ** .7 * en; g.strokeStyle = A; g.lineWidth = w; onda(who * 7 % 12, ro, w, e, S); }
+    const e = sat(f / .55), ro = R * (.35 + .72 * sale(e)); if (e < 1 && !sinOnda) { g.lineJoin = g.lineCap = 'round'; const w = max(1.4, R * .032) * (1 - e * .7), en = sat(f * 14); const q = (1 - e) ** .8 * en, v = who * 7 % 12; g.strokeStyle = A;   // el frente es nítido y por detrás se deshace: no es una raya
+      for (const [x, z, k] of pocos ? [[.95, 3, .3], [1, 1, .9]] : [[.86, 5.4, .13], [.92, 3.8, .22], [.965, 2.2, .4], [1, .8, .9]]) { g.globalAlpha = k * q; g.lineWidth = w * z; onda(v, ro * x, w, e, S); } }
     const n = pocos ? 5 : 8 + who % 3, t = max(10, min(23, R * .17)), img = pieza(d.p, A, B), al = 1 - sat((f - .74) / .26); if (al <= 0) return;
     for (let i = 0; i < n; i++) {
       const s = sd(S + i * 7.3), s2 = sd(S + i * 3.1 + 9), b = i * T / n + (d.f === 'c' || d.f === 'r' ? S % 7 : (s - .5) * .9 + S); let a = b, r, z = 0, gi, k = 1;

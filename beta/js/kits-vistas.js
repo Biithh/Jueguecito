@@ -1576,7 +1576,7 @@ const KitVistas=(()=>{
     case 'korra':wheel(9,z.seed,()=>elemento(Math.max(0,['#38bdf8','#a16207','#f97316','#e2e8f0'].indexOf(z.col)),r*.88,0,12,t));break;
     case 'gumball':wheel(9,z.seed,i=>oval(.7*r,0,11,7,i%3?W:H,.86));break;
     case 'gandalf':wheel(10,z.seed,()=>shard(r*.68,0,r*.32,3,plata));break;
-    case 'kong':wheel(9,z.seed,i=>{path(K,.86,4,17,0,.4*r,-9,.65*r,14,r,0);fragmento(r*.9,0,10+i%4,t,tierra)});break;
+    case 'kong':break;
     case 'eleven':wheel(6,z.seed,()=>line(R,2,0,0,r*.7,15,r,0));break;
     case 'skibidi':wheel(8,f,i=>nota(.8*r,0,12,i%2?I:W));break;
     case 'yoda':case 'stitch':wheel(7,z.seed,()=>fragmento(r*.83,0,8,f*9,acero))
@@ -1867,7 +1867,7 @@ const KitVistas=(()=>{
  (z,f,t)=>{if(t<.46)ring(400*t/.46,plata,1.6,.64);at(-38,0,-z.a,()=>mascara(18+3*sin(24*t)))});
  cine('kong',[tierra,cobre,I,tierra],[.24,.62,.48,.96],
  (z,f)=>{fist(37+36*f,11*z.lado,20,negro);if(z.carga>=100)arc(91,-.76,.76,I,.96,4);for(let i=0;i<4;i++)line(cobre,2,32+i*4,-12,40+i*4,11)},
- (z,f,t)=>{for(let j of [-1,1]){fist(10,j*(16+14*sin(t*21+j)**2),14,tierra);arc(260*f,-.62+j*1.6,.62+j*1.6,cobre,.81,4)}},
+ (z,f,t)=>{for(let j of [-1,1]){fist(10,j*(16+14*sin(t*21+j)**2),14,tierra)}},
  (z,f,t)=>{const a=-1+2*sat(f*1.7),c=z.carga>=100?I:cobre;arc(104,-1,a,c,.75*(1-f),22);arc(112,-1,a,W,.9*(1-f),4);if(z.carga>=100)at(0,0,a,()=>lightning(118,8,t,I))},
  (z,f,t)=>{vueloObjeto(z,sat(t/.6),()=>oval(0,0,38,29,K,.5));if(t<.6)target(z,()=>{ring(240,cobre,2);ring(240*(1-t/.6),Y,2)})});
  cine('ghidorah',[Y,Y,oro,Y],[.19,.43,.89,1.13],

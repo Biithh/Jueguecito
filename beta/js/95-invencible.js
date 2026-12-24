@@ -36,7 +36,7 @@ function ivPunchFx(s) {
     if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (R + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > (s.arc || 1) / 2 + 0.3) continue;
     if (++hit > 3) break;
     const ix = e.x - Math.cos(s.ang) * e.r * 0.6, iy = e.y - Math.sin(s.ang) * e.r * 0.6;
-    rkGlow(ix, iy, 50, 0.16, IV_W); rfx({ k: 'ivboom', x: ix, y: iy, a: s.ang, life: 0.3, r: e.r + 14 }); rkRing(ix, iy, 6, e.r + 30, 0.25, 3, IV_W, 0);
+    rkGlow(ix, iy, 50, 0.16, IV_W); rfx({ k: 'ivboom', x: ix, y: iy, a: s.ang, life: 0.3, r: e.r + 14 });
     for (let i = 0; i < 7; i++) { const a = s.ang + rand(-0.7, 0.7), v = rand(160, 340); rfx({ k: 'ivblood', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.45, 0.75), s: rand(2.4, 4.2) }); }
     kfx({ k: 'ivsplat', x: e.x + Math.cos(s.ang) * rand(10, 26), y: e.y + Math.sin(s.ang) * rand(10, 26), a: s.ang, r: rand(5, 9), life: 3 });
   }
@@ -109,14 +109,12 @@ function drawIvAir(cx, cy) {
   for (const o of RFX) {
     const k = o.k; if (k.charCodeAt(0) !== 105 || k.charCodeAt(1) !== 118) continue;   // 'iv'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = f < 0.3 ? '#dc2626' : '#991b1b'; g.beginPath(); g.arc(x, y, o.s * (1 - f * 0.4), 0, TAU); g.fill(); g.globalAlpha = 1; }
+    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = f < 0.3 ? '#dc2626' : '#991b1b'; const v = Math.hypot(o.vx, o.vy), a = Math.atan2(o.vy, o.vx), q = o.s * (1 - f * 0.4), l = q * (1.2 + Math.min(4, v / 60)), c = Math.cos(a), s = Math.sin(a); g.beginPath(); g.moveTo(x - c * l, y - s * l); g.quadraticCurveTo(x - s * q, y + c * q, x + c * q * 0.6 - s * q * 0.8, y + s * q * 0.6 + c * q * 0.8); g.arc(x, y, q, a + 0.9, a - 0.9, true); g.quadraticCurveTo(x + s * q, y - c * q, x - c * l, y - s * l); g.fill(); g.globalAlpha = 1; }
     else if (k === 'ivboom') {   // golpe seco: media luna blanca que se abre en el punto de impacto
-      g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 4 * (1 - f) + 1;
-      g.beginPath(); g.arc(-o.r * 0.3, 0, o.r * (0.5 + rkOut(f) * 0.7), -1.1, 1.1); g.stroke(); g.restore();
+      g.save(); g.translate(x, y); g.rotate(o.a); Repaso.estampido(o.r, f, (o.x * 7 + o.y) % 50); g.restore();
     } else if (k === 'ivcone') {   // anillo de vapor del estampido sónico, visto desde arriba: elipse que se abre hacia atrás
       g.save(); g.translate(x, y); g.rotate(o.a); const R = o.r * (0.6 + rkOut(f) * 1.6); g.globalAlpha = 0.8 * (1 - f);
-      g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 6 * (1 - f) + 1; g.beginPath(); g.ellipse(-f * 40, 0, R * 0.35, R, 0, 0, TAU); g.stroke();
-      g.fillStyle = 'rgba(226,240,255,.18)'; g.fill(); g.restore();
+      g.translate(-f * 40, 0); g.scale(0.38, 1); Variantes.frente(R, 16 * (1 - f) + 2, 30, 3, 0.4, `rgba(${IV_W},1)`); g.restore();
     } else if (k === 'ivghost') {   // estela azul y amarilla del Picado
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f);
       g.drawImage(rkGlowSpr(IV_B), -o.r * 2.2, -o.r * 1.1, o.r * 2.6, o.r * 2.2); g.globalAlpha = 0.35 * (1 - f); g.drawImage(rkGlowSpr(IV_Y), -o.r * 1.4, -o.r * 0.6, o.r * 1.6, o.r * 1.2); g.restore();
