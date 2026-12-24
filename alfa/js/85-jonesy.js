@@ -43,7 +43,7 @@ HEROES.recluta = { head: SKIN.claro, suit: '#5b6b35', line: '#2a3318', fist: SKI
   back(g) {},
   weapon(g) {
     const r = g.r, b = g.rc * 4;
-    for (const s of [-1, 1]) { ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(r * 0.35, s * r * 0.75); ctx.lineTo(-r * 0.75, s * r * 0.6); ctx.stroke(); }   // correas del chaleco
+    if (HAND_BUSY !== 2) for (const s of [-1, 1]) { ctx.strokeStyle = '#4a3423'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(r * 0.35, s * r * 0.75); ctx.lineTo(-r * 0.75, s * r * 0.6); ctx.stroke(); }   // correas del chaleco
     const gg = ctx.createLinearGradient(0, -2, 0, 9); gg.addColorStop(0, '#fde68a'); gg.addColorStop(0.5, '#d4a017'); gg.addColorStop(1, '#8a6410');
     if (!hArma('fusil', 22 - b, 5, 42)) { hrect(4 - b, 2, 34, 7, gg, '#5c420a', 1.2, 2); hrect(2 - b, 1.5, 9, 8, '#b8860b', '#5c420a', 1); hrect(18 - b, 9, 5, 7, '#8a6410'); hrect(14 - b, -1.5, 10, 3.5, '#3f2d07'); hcirc(19 - b, 0, 1.8, '#7dd3fc');   // SCAR dorado legendario
     hrect(30 - b, 3.5, 8, 2, '#fef3c7'); }

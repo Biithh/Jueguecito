@@ -2264,10 +2264,11 @@ function drawEnemy(e, cx, cy) {
   else if (ty === 'tambor') { const b = e.beat > 0 ? e.beat / 0.3 : 0; if (b > 0) { const u = 1 - b, R = r + (1 - (1 - u) * (1 - u)) * 200; if (!efOnda(ctx, x, y, R, 0.1 + u * 0.75, '#f472b6', b * 0.9, true)) { ctx.strokeStyle = `rgba(244,114,182,${b})`; ctx.lineWidth = 3; circle(x, y, R); ctx.stroke(); } if (u > 0.18) efOnda(ctx, x, y, r + (R - r) * 0.62, 0.3 + u * 0.6, '#ffd1e8', b * 0.55, true); } }
 }
 function drawEnemyRaw(e, cx, cy) {
-  const x = e.x - cx, y = e.y - cy;
+  const x = e.x - cx; let y = e.y - cy;
   if (x < -100 || y < -100 || x > VW + 100 || y > VH + 100) return;
   const r = e.r;
   ctx.drawImage(SHADOW, x - r * 1.05 + r * 0.3, y + r * 0.35, r * 2.2, r * 1.0);
+  if (e._salto) y -= e._salto;   // brinca alrededor del último caído (caeCorro, 158-caida.js)
   if (e.dummy) {   // muñeco: su dibujo y encima los mismos efectos que un enemigo (fuego, lentitud, frío, cubo, aturdido)
     const esd = 1.7; if (e.dot) efMal(ctx, x, y, r, e.dot.color, esd, false);
     drawDummy(e, x, y);
