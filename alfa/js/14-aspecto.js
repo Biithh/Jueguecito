@@ -2924,7 +2924,7 @@ function drawHud() {
   if (paseo) {
     ctx.font = '800 16px Segoe UI, sans-serif'; const n1 = ctx.measureText(c.name).width; ctx.font = '13px Segoe UI, sans-serif'; const n2 = ctx.measureText(c.weapon).width, w = Math.min(252, Math.max(n1, n2) + 72);
     panel(hx - 6, hy - 14, w, 50); ctx.drawImage(cdSoft('0,0,0'), hx - 5, hy - 14, 56, 56); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(hudCara(c), hx + 1, hy - 10, 42, 42); hudAro(hx + 22, hy + 11, 23);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#f1f5fb'; ctx.font = '800 16px Segoe UI, sans-serif'; ctx.fillText(c.name, hx + 54, hy + 8, 182); ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillText(c.weapon, hx + 54, hy + 26, 182);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#f1f5fb'; ctx.font = '800 16px Segoe UI, sans-serif'; ctx.fillText(c.name, hx + 54, hy + 8, 182); ctx.fillStyle = hudClaro(c.color); ctx.font = '13px Segoe UI, sans-serif'; ctx.fillText(c.weapon, hx + 54, hy + 26, 182);
   } else if (!dhm) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
   panel(hx - 6, hy - 6, 252, 66); const vx = hx + 58, vw = 182;
@@ -2938,7 +2938,7 @@ function drawHud() {
   ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
   ctx.fillText(c.name, vx + 2, hy + 41, vw * 0.5); const nw = Math.min(vw * 0.5, ctx.measureText(c.name).width);
-  ctx.fillStyle = c.color; ctx.font = '13px Segoe UI, sans-serif';
+  ctx.fillStyle = hudClaro(c.color); ctx.font = '13px Segoe UI, sans-serif';
   ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
   hudMedalla(hx + 23, hy + 27, 29, c, P.xp / P.xpNext, P.level);
   }
@@ -3109,7 +3109,7 @@ function drawHud() {
     const y0 = 100 + i * 52;
     ctx.textAlign = 'left';
     panel(VW - 170, y0, 156, 46);
-    ctx.fillStyle = mate.c.color; ctx.font = 'bold 13px Segoe UI, sans-serif';
+    ctx.fillStyle = hudClaro(mate.c.color); ctx.font = 'bold 13px Segoe UI, sans-serif';
     ctx.fillText(`${playerName(mate)} · ${mate.c.name}`, VW - 162, y0 + 17);
     if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(`Reaparece en ${Math.max(1, Math.ceil(mate.respawnT))} s`, VW - 162, y0 + 38); }
     else bar(VW - 164, y0 + 25, 144, 14, mate.hp / mate.maxHp, '#22c55e');
@@ -3144,7 +3144,7 @@ function drawWeaponBox() {
   panel(VW - 250, VH - 99, 236, 87);
   ctx.textAlign = 'left'; ctx.fillStyle = '#a3adba'; ctx.font = '12px Segoe UI, sans-serif';
   const line2 = (big, small, col) => {
-    ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = col || c.color; ctx.fillText(big, VW - 238, ay - 30);
+    ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = hudClaro(col || c.color); ctx.fillText(big, VW - 238, ay - 30);
     ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; ctx.fillText(small, VW - 238, ay - 8);
   };
   if (c.kind === 'gun' && c.mag > 0) {
@@ -3217,7 +3217,7 @@ function drawWeaponBox() {
   }
 }
 function drawAbilityBox() {
-  const c = P.c, x = 10, y = VH - 92, w = 250, h = 80; if (MOBILE) { const q = abilityTxt(P.abCd); if (!q || /^(Recargando|Toca)/.test(q)) return; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'left'; const n = ctx.measureText(q).width + 22; panel(258, VH - 38, n, 26); ctx.fillStyle = c.color; ctx.fillText(q, 269, VH - 20); return; }   // en móvil solo se cuenta lo que el botón no dice
+  const c = P.c, x = 10, y = VH - 92, w = 250, h = 80; if (MOBILE) { const q = abilityTxt(P.abCd); if (!q || /^(Recargando|Toca)/.test(q)) return; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'left'; const n = ctx.measureText(q).width + 22; panel(258, VH - 38, n, 26); ctx.fillStyle = hudClaro(c.color); ctx.fillText(q, 269, VH - 20); return; }   // en móvil solo se cuenta lo que el botón no dice
   panel(x, y, w, h);
   const cxx = x + 40, cyy = y + 40, r = 26;
   const total = abilityCd() || 1, left = P.abCd;
@@ -3236,7 +3236,7 @@ function drawAbilityBox() {
   const label = left > 0 && !busy ? String(Math.ceil(left)) : busy ? 'ACTIVA' : '';
   if (label) { if (left > 0 && !busy) ctx.font = '900 22px Segoe UI, sans-serif'; const ly = cyy + (busy ? 4 : 8); ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
   ctx.textAlign = 'left';
-  ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.fillStyle = hudClaro(c.color); ctx.font = 'bold 16px Segoe UI, sans-serif';
   ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
   ctx.fillText(abilityTxt(left), x + 76, y + 50);
@@ -3293,6 +3293,9 @@ function drawUltBar() {
     const t2 = f >= 1 ? `C · ${ev.sec[0]}` : `C · ${ev.sec[0]} · ${Math.ceil(P.secCd)} s`;
     ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17);
   }
+}
+const HUD_CL = {}; function hudClaro(col) {   // color de un personaje para escribir sobre los paneles oscuros: si es muy oscuro (Cole, Joker…) se aclara lo justo para leerse
+  if (HUD_CL[col]) return HUD_CL[col]; let [r, g, b] = efRGB(col).split(',').map(Number), n = 0; while ((r * 0.299 + g * 0.587 + b * 0.114) < 160 && n++ < 24) { r += (255 - r) * 0.08; g += (255 - g) * 0.08; b += (255 - b) * 0.08; } return (HUD_CL[col] = `rgb(${r | 0},${g | 0},${b | 0})`);
 }
 function hudRotulo(s, x, y) {   // texto claro sobre una barra de color: canto oscuro para que se lea
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(10,6,24,.92)'; ctx.strokeText(s, x, y); ctx.fillStyle = '#fff'; ctx.fillText(s, x, y); ctx.restore();
