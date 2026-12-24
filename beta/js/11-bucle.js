@@ -10,7 +10,7 @@ function update(dt) {
   labTick();
   if (!game.lobby && !game.inspect && game.mode !== 'hielo') modeTick(dt);
   synergyUpdate(dt);
-  Capsula.tick(); Umbral.tick();
+  Capsula.tick();
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
   else if (game.mode === 'lab') { /* laboratorio: los enemigos los pones tú */ }
@@ -30,6 +30,7 @@ function update(dt) {
   }
   if (game.banner > 0) game.banner -= dt;
   if (!game.lobby && !game.trial && game.mode !== 'hielo') updatePortal(dt);
+  Umbral.tick();   // después de updatePortal: si el portal se acaba de ir, empieza a cerrarse en este mismo fotograma
   if (game.flash > 0) game.flash -= dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
   if (game.beatFlash > 0) game.beatFlash -= dt;
