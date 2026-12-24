@@ -329,7 +329,7 @@ function drawLobbyHud() {
     if (e > 0.6) { ctx.save(); ctx.globalAlpha *= (e - 0.6) / 0.4; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60); ctx.restore(); }
   }
   drawLobbyGuide();
-  const best = parseFloat(store('asedio_mejor') || '0'), mon = `${getCoins()} monedas`; ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; { const w = Math.max(ctx.measureText(mon).width, best > 0 ? 142 : 0) + 28; panel(VW - w - 6, 18, w, best > 0 ? 50 : 34); }
+  const best = parseFloat(store('asedio_mejor') || '0'), mon = `${miles(getCoins())} monedas`; ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; { const w = Math.max(ctx.measureText(mon).width, best > 0 ? 142 : 0) + 28; panel(VW - w - 6, 18, w, best > 0 ? 50 : 34); }
   ctx.fillStyle = '#facc15'; ctx.fillText(mon, VW - 20, 40); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }
   ctx.textAlign = 'left';
 }
@@ -542,7 +542,7 @@ function pauseGame() {
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
-  $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', Math.round(stats.damage).toLocaleString('es-ES')]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
+  $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', miles(stats.damage)]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
   fichaHtml('pause'); $('pauseList').innerHTML = upgradesHtml(); iconPinta($('pauseList'));
   showOverlay('pause');
 }
@@ -572,14 +572,14 @@ function showGameOver(quit) {
     ['Personaje', P.c.name], ['Modo', (MODES[game.mode] || MODES.normal).name], ['Tiempo', fmtTime(game.t)],
     ['Oleada', game.wave], ['Nivel', P.level],
     ['Enemigos eliminados', stats.kills], ['Jefes derrotados', stats.bosses],
-    ['Daño total', Math.round(stats.damage).toLocaleString('es-ES')], ['Golpe más fuerte', Math.round(stats.maxHit)],
+    ['Daño total', miles(stats.damage)], ['Golpe más fuerte', miles(stats.maxHit)],
     ['Críticos', stats.crits], ['Rayos caídos', stats.bolts],
     ['Habilidad usada', stats.abilities + ' veces'], ['Ultis lanzadas', P.ults],
     ['Objetos recogidos', stats.items], ['Mapa', BIOMES[curBiome].name],
-    ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))], ['Monedas totales', getCoins()],
+    ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))], ['Monedas totales', miles(getCoins())],
   ];
   if (P.c.kind === 'strum') rows.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
-  const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => Math.round(v).toLocaleString('es-ES')]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
+  const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => miles(v)]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
   fichaHtml('over'); $('over').classList.toggle('record', record);
   $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');

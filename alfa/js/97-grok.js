@@ -185,7 +185,7 @@ aiReg('gk', {
       g.globalAlpha = 0.7 * al; g.drawImage(rkGlowSpr(GK_B), tx - 10, ty - 10, 20, 20); g.drawImage(rkGlowSpr(GK_W), x - 12, y - 12, 24, 24); g.restore();
     } else if (k === 'gkboot') {   // arranque del superordenador: texto de consola sobre la zona
       const al = f < 0.1 ? f / 0.1 : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, n = Math.min(3, Math.floor(f * 8));
-      g.save(); g.globalAlpha = al; g.font = '700 11px Consolas, monospace'; g.textAlign = 'center'; const L = ['> colossus --boot', '> 200.000 GPU en línea', '> objetivo: todos'];
+      g.save(); g.globalAlpha = al; g.font = '700 11px Consolas, monospace'; g.textAlign = 'center'; const L = ['> colossus --boot', '> 200 000 GPU en línea', '> objetivo: todos'];
       for (let i = 0; i < n; i++) { g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(L[i], x, y - 120 + i * 14); g.fillStyle = i === n - 1 ? '#f8fafc' : '#93c5fd'; g.fillText(L[i], x, y - 120 + i * 14); }
       g.restore();
     }
