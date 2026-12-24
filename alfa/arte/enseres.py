@@ -378,6 +378,15 @@ def piedra_(i):   # gema tallada: corona de facetas, mesa plana y una luz dentro
             o = (k % 2); A, B0, C, D = k*n+j, k*n+(j+1) % n, (k+1)*n+(j-1+o) % n, (k+1)*n+(j+o) % n; u = .5+.5*math.sin(j*2.4+k*1.7)
             B(M).add((np.array([V[A], V[B0], V[D]]), [(0, 1, 2)]), mix(c, l, .3*u)); B(M).add((np.array([V[A], V[D], V[C]]), [(0, 1, 2)]), mix(c, l, .1*(1-u)))
     B(M).add((np.array(V[3*n:]), [tuple(range(n))]), mix(c, l, .28)); E(-9, -9, 28.4, 9, 5, .5, '#ffffff', glow(1.4), n=16, rot=.7)
+def xeno_v():   # vértebra de la cola del Acechador (mira a +x): cuerpo de quitina, cresta, costillas hacia atrás y tendones que la unen a la siguiente
+    q = mat('quitina', .24, noise=.18, nscale=5, bump=.25, bscale=30, coat=.55, ao=.8); [T([(-40, y, 10), (0, y*1.25, 13), (40, y, 10)], 3.4, '#2c3440', q, n=8) for y in (-9, 9, 0)]
+    E(-2, 0, 14, 27, 20, 15, '#39434f', q, n=40); E(9, 0, 16, 17, 23, 13, '#4a5663', q, n=36); B(q, True).add(tr(torus(18.5, 3.2, 40, 8), 10, 0, 17, tilt=('Y', math.pi/2)), '#66737f')
+    P([(-26, -2.6), (10, -4.6), (17, 0), (10, 4.6), (-26, 2.6), (-37, 0)], 22, 33, '#5b6874', q, 2.4)
+    for s in (-1, 1): T([(6, s*17, 18), (-10, s*28, 19), (-30, s*33, 15)], 5.4, '#54606c', q, r1=.7, n=12); T([(-8, s*15, 22), (-20, s*21, 23), (-33, s*22, 20)], 3.4, '#66737f', q, r1=.6, n=10)
+def xeno_a():   # aguijón: hoja de hoz con nervio, contrafilo y canal de ácido encendido; nace en x=0 y mide 190
+    q = mat('quitina', .24, noise=.18, nscale=5, bump=.25, bscale=30, coat=.55, ao=.8); E(6, 0, 14, 21, 21, 15, '#4a5663', q, n=36); B(q, True).add(tr(torus(17, 3.4, 40, 8), 18, 0, 16, tilt=('Y', math.pi/2)), '#6d7a86')
+    P([(14, -13), (50, -21), (104, -17), (150, -7), (190, 8), (140, 11), (96, 17), (62, 25), (56, 14), (14, 13)], 6, 24, '#5d6a77', q, 5.5); P([(24, -5), (60, -9), (112, -7), (160, 2), (112, 4), (60, 5), (24, 5)], 20, 30, '#38424d', q, 3.4)
+    T([(26, 0, 30), (64, -2, 32), (110, -1.5, 31), (150, 1, 28)], 1.9, '#b8ff4a', glow(2.6), r1=.5, n=8); [T([(20, s*12, 18), (8, s*27, 19), (-12, s*32, 15)], 5, '#54606c', q, r1=.7, n=12) for s in (-1, 1)]
 def sector(r0, r1, a0, a1, n=10): q = np.linspace(a0, a1, n); return Polygon([(math.cos(a)*r1, math.sin(a)*r1) for a in q]+[(math.cos(a)*r0, math.sin(a)*r0) for a in q[::-1]])
 def escenario(luz=0):   # luz=1: las mismas baldosas, todas encendidas; el juego enseña de cada columna lo que toque. tarima redonda de concierto: placas oscuras con luz en las juntas, plataforma central con una nota, celosía de aluminio alrededor, focos y torres de altavoces
     al = mat('alu', .3, metal=.85, noise=.06, nscale=5, ao=.6); neg = mat('tarima', .34, noise=.1, nscale=3, coat=.35, ao=.7); ve, ro = glow(2.6), mat('rosa', .5, noise=0, ao=0, emit=2.4)
@@ -755,6 +764,7 @@ if __name__ == '__main__':
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
     elif hoja == 'naipes': [grupo(lambda r=r, i=i: naipe(r, i), 65+i*130, 90) for i, r in enumerate(['10', 'J', 'Q', 'K', 'A', 'dorso', ''])]; shoot(sys.argv[1], 0, 0, 910, 180, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-naipes.webp
     elif hoja == 'gemas': [grupo(lambda i=i: piedra_(i), 52+i*104, 52) for i in range(6)]; shoot(sys.argv[1], 0, 0, 624, 104, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-gemas.webp
+    elif hoja == 'xeno': grupo(xeno_v, 48, 40); grupo(xeno_a, 124, 40); shoot(sys.argv[1], 0, 0, 324, 80, esc, 48, alpha=True, expo=-.55, look='Medium High Contrast')   # fx-xeno.webp
     elif hoja in ('escenario', 'escenarioluz'): escenario(hoja != 'escenario'); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
     elif hoja == 'fauces': [grupo(lambda ab=ab: fauces(ab), 170+i*340, 170) for i, ab in enumerate((1, .5, 0))]; shoot(sys.argv[1], 0, 0, 1020, 340, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-fauces.webp
     elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
