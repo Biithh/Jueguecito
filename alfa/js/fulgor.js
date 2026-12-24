@@ -680,7 +680,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        for(let m=1;m<6;m++)glow(cos(b-m*.075)*l,sin(b-m*.075)*l,15-m*2,i%2?c:h,o*(.6-m*.1))
      }
    }else if(id==='nyan'||id==='caos'){
-     const colors=['#ff2954','#ff853f','#ffe92e','#71ff21','#23dfff','#bd67ff'];
+     const colors=id==='caos'?['#7a0a18','#e3202f','#ff6a3c','#ffc83a','#fff0b0','#e3202f']:['#ff2954','#ff853f','#ffe92e','#71ff21','#23dfff','#bd67ff'];
      for(let i=0;i<6;i++)ribbon(f*5+i*.066,u*(r+6*i),4.8,6,colors[i],o)
    }else if(id==='dio'||id==='hechicero'||id==='anima'){
      for(let j=0;j<12;j++){
