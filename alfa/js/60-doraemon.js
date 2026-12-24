@@ -40,6 +40,10 @@ function drawDrDoor(z, cx, cy) {   // puerta rosa de pie: se abre (la hoja gira)
   if (!z._dr) { z._dr = 1; rkGlow(z.x, z.y, 70, 0.3, DR_P); for (let i = 0; i < 8; i++) rfx({ k: 'drspark', x: z.x + rand(-20, 20), y: z.y - rand(10, 50), life: rand(0.4, 0.8), vy: -rand(20, 50) }); }
   g.save(); g.translate(x, y); g.scale(appear * vanish, appear * vanish);
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(4, 4, W * 0.7, 9, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+  const im = artGet('fx-puerta'); if (im) {   // puerta modelada (arte/puerta.py): cinco aperturas, y la luz que se derrama por el suelo
+    const k = Math.min(4, Math.round(open * 4.4)), q = im.naturalWidth / 500; g.globalAlpha = 0.3; g.drawImage(cdSoft('0,0,0'), -34, -22, 76, 38); g.globalAlpha = 1; g.drawImage(im, k * 100 * q, 0, 100 * q, 150 * q, -27.5, -76, 55, 82.5);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * open; g.drawImage(cdSoft('200,236,255'), -30, -80, 74, 92); g.globalAlpha = 0.42 * open; g.beginPath(); g.moveTo(-10, 0); g.lineTo(15, 0); g.lineTo(30, 30); g.lineTo(-18, 30); g.closePath(); g.save(); g.clip(); g.drawImage(cdSoft('220,244,255'), -34, -30, 80, 60); g.restore(); g.restore(); return;
+  }
   hrect(-W / 2 - 3, -H, W + 6, H + 3, '#be185d', '#500724', 2, 3);   // marco
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = open; g.drawImage(rkGlowSpr(DR_W), -W * 0.9, -H - 10, W * 1.8, H * 1.3); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.fillStyle = `rgba(255,255,255,${0.9 * open})`; g.fillRect(-W / 2, -H + 3, W, H - 3);   // luz del otro lado

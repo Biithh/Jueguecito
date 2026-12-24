@@ -5,12 +5,17 @@
 // le protegen, y «Espejo carmesí» (鏡) levanta un anillo de espejos rojos que devuelven cada golpe con un tajo carmesí.
 // Lo persistente sale de lo sincronizado (tajos, balas, zonas «mirrorfx», Q.entenBoost, Q.mirror). Prefijo `et`.
 
-const ET_GOLD = '251,191,36', ET_FISH = '245,140,20', ET_RED = '239,68,68', ET_RFISH = '220,38,38', ET_W = '255,247,237';
+const ET_GOLD = '251,191,36', ET_FISH = '255,122,16', ET_RED = '239,68,68', ET_RFISH = '220,38,38', ET_W = '255,247,237';
 const etRgb = Q => Q && Q.mirror > 0 ? ET_RED : ET_GOLD;
 
 // pez dorado visto desde arriba: cuerpo con brillo, aletas y cola de velo que ondea
 function etFish(g, x, y, a, s, t, body, al) {
   g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.globalAlpha = al;
+  const T = efHoja('fx-peces', `rgb(${body})`, 600, 280), I = T && artGet('fx-peces'); if (T) {   // carpa de cola de velo modelada (arte/peces.py), seis posturas de nado
+    const k = Math.floor(t * 9 % 6 + 6) % 6, sx = (k % 3) * 200, sy = (k > 2) * 140, N = efHoja('fx-peces', '#2a0d04', 600, 280), q = I.naturalWidth / 600; g.imageSmoothingQuality = 'high';
+    g.globalAlpha = al * 0.8; g.drawImage(N, sx, sy, 200, 140, -23.3, -14.6, 41.6, 29.2); g.globalAlpha = al; g.drawImage(T, sx, sy, 200, 140, -22, -13.7, 39, 27.4);
+    g.globalAlpha = al * 0.1; g.globalCompositeOperation = 'lighter'; g.drawImage(I, sx * q, sy * q, 200 * q, 140 * q, -22, -13.7, 39, 27.4); g.restore(); return;
+  }
   const w = Math.sin(t * 10) * 0.5;
   g.fillStyle = `rgba(${body},.5)`;
   for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-5, 0); g.quadraticCurveTo(-11, sd * 5 + w * 4, -18, sd * 7 + w * 7); g.quadraticCurveTo(-14, sd * 2 + w * 4, -11, w * 2.5); g.closePath(); g.fill(); }

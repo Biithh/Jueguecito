@@ -464,7 +464,7 @@ function useSecond() {
   if (state !== 'playing' || !P || !P.evoSec) return;
   const ev = EVO[P.c.id]; if (!ev || !ev.sec) return;
   if (P.secCd > 0) { addText(P.x, P.y - 40, `${ev.sec[0]}: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
-  P.secCd = ev.sec[1] * P.cdMult; voiceFor('s'); { const activar = ev.sec[3]; withAnim(2, () => { Fulgor.cast(P,1); activar(); }); } addText(P.x, P.y - 48, ev.sec[0], P.c.color, 15, true, 0.8);
+  P.secCd = ev.sec[1] * P.cdMult; voiceFor('s'); { const activar = ev.sec[3]; withAnim(2, () => { Fulgor.cast(P,1); activar(); }); } if (P.c.id !== 'lich') addText(P.x, P.y - 48, ev.sec[0], P.c.color, 15, true, 0.8);
 }
 function evoAbilityHook() {
   if (!P || !P.evoAb || P.evoAbCd > 0 || P.abCd > 0 || state !== 'playing') return;

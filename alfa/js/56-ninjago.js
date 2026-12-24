@@ -210,7 +210,7 @@ function cnPunchFx(s) {   // cada martillazo: polvo, trozos de roca y una grieta
   if (hit) { const fx = s.x + Math.cos(s.ang) * s.range * 0.8, fy = s.y + Math.sin(s.ang) * s.range * 0.8; kjCracks(fx, fy, 6, 36, 5, 1.2); rkRing(fx, fy, 6, 40, 0.25, 4, CN_S, 3); game.shake = Math.max(game.shake, 5); }
 }
 function cnQuakeFx(Q, R) {   // terremoto: el suelo se raja en estrella, las losas saltan en ondas y sube una nube de polvo
-  rkGlow(Q.x, Q.y, R * 0.8, 0.25, '214,211,209'); kjCracks(Q.x, Q.y, 16, R, 12, 4, undefined); kjCracks(Q.x, Q.y, 10, R * 0.55, 8, 3.5, '250,204,21');
+  rkGlow(Q.x, Q.y, R * 0.8, 0.25, '214,211,209'); if (!artGet('fx-grieta')) kjCracks(Q.x, Q.y, 16, R, 12, 4, undefined); kjCracks(Q.x, Q.y, 10, R * 0.62, 5, 3.5, '250,204,21');
   for (let w = 0; w < 3; w++) { const o = rfx({ k: 'cnwave', x: Q.x, y: Q.y, R, life: 0.55 }); o.t = -w * 0.12; }
   for (let i = 0; i < (OPT.fx === 'bajo' ? 8 : 16); i++) { const a = Math.random() * TAU, d = rand(30, R * 0.95), px = Q.x + Math.cos(a) * d, py = Q.y + Math.sin(a) * d; if (enemies.some(e => !e.dead && d2(e.x, e.y, px, py) < (e.r + 20) ** 2)) continue; cnSlab(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, a, rand(7, 13), d / R * 0.3); }
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(Q.x + Math.cos(a) * R * 0.5, Q.y + Math.sin(a) * R * 0.5, 30, 0.9, Math.cos(a) * 90, Math.sin(a) * 90); }
@@ -230,6 +230,6 @@ function cnDrawAir(g, o, cx, cy, f) {
   } else if (o.k === 'cnwave') { const x = o.x - cx, y = o.y - cy, r = o.R * rkOut(f); if (f > 0) { for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + o.R; efBocanada(g, x + Math.cos(a) * r, y + Math.sin(a) * r, 14 + 14 * f, f, null, 0.6 * (1 - f), i); } efOnda(g, x, y, r, f * 0.95, '#d6c3a0', 0.6 * (1 - f), true); } }
   else if (o.k === 'cnorb') {   // roca que gira alrededor del tornado
     const Q = o.o, a = o.a + o.va * o.t, d = o.d * (1 - f * 0.3), x = (Q ? Q.x : o.x) + Math.cos(a) * d - cx, y = (Q ? Q.y : o.y) + Math.sin(a) * d - cy, s = o.s;
-    g.save(); g.translate(x, y - 6); g.rotate(a * 2); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1; g.beginPath(); g.moveTo(s, 0); g.lineTo(s * 0.2, -s * 0.9); g.lineTo(-s, -s * 0.3); g.lineTo(-s * 0.5, s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore();
+    if (efPiedra(g, x, y - 6, s * 1.5, Math.floor(s * 97), a * 2, Math.min(1, f * 6, (1 - f) * 3)) !== false) return; g.save(); g.translate(x, y - 6); g.rotate(a * 2); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 3); g.fillStyle = '#78716c'; g.strokeStyle = '#1c1917'; g.lineWidth = 1; g.beginPath(); g.moveTo(s, 0); g.lineTo(s * 0.2, -s * 0.9); g.lineTo(-s, -s * 0.3); g.lineTo(-s * 0.5, s * 0.8); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
 }

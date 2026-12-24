@@ -49,7 +49,7 @@ function pxAbility() {
   const tg = aiNearest(P.x, P.y, n, 520); rfx({ k: 'pxsearch', x: P.x, y: P.y, o: P, life: 1.1 }); sfx('magic');
   tg.forEach((e, i) => {
     rfx({ k: 'pxlink', x: P.x, y: P.y, o: P, e, tx: e.x, ty: e.y, life: 0.7, d: i * 0.05 }).t = -i * 0.05;
-    later(0.3 + i * 0.05, () => { if (e.dead) return; withPlayer(Q, () => damageEnemy(e, 55 * Q.wDmg)); rfx({ k: 'pxpop', x: e.x, y: e.y - e.r - 6, life: 0.9, n: i + 1, big: 1 }); rkGlow(e.x, e.y, 40, 0.15, PX_L); rkRing(e.x, e.y, 4, e.r + 18, 0.25, 3, PX_C, 0); });
+    later(0.3 + i * 0.05, () => { if (e.dead) return; withPlayer(Q, () => damageEnemy(e, 55 * Q.wDmg)); rfx({ k: 'pxpop', x: e.x, y: e.y + e.r + 40, life: 0.9, n: i + 1, big: 1 }); rkGlow(e.x, e.y, 40, 0.15, PX_L); rkRing(e.x, e.y, 4, e.r + 18, 0.25, 3, PX_C, 0); });
   });
 }
 function pxFollow() {   // C: Pregunta de seguimiento — 3 citas grandes que rebotan

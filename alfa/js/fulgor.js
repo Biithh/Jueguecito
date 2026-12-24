@@ -133,7 +133,7 @@ doraemon O P OD
 aang U N RUN
 frieren H U FS
 gambito I Z ZX
-shangchi J G GU
+shangchi O G GU
 genji I X IU
 joker Y X XI
 doom G K AV

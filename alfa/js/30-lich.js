@@ -26,11 +26,24 @@ function lcHarvest(e) {   // pasiva: el alma de cada mob que muere cerca vuela h
 }
 
 // ---------------------------------------------------------------- 2) POZO DE PODER: se abre, suelta almas y se apaga
+// suelo que arde de verdad: tierra quemada con brasas verdes, hogueras de varias lenguas juntas (de atrás hacia delante) y un seto de llamas en el borde
+function lcHogueras(g, x, y, R, t, k, sd) {
+  if (!artGet('fx-llama')) return false; const low = OPT.fx === 'bajo', L = [], q = artGet('fx-quemado'), S = R * 0.0078;
+  if (q) { g.globalAlpha = 0.75 * k; g.drawImage(q, x - R * 1.16, y - R * 1.16, R * 2.32, R * 2.32); }
+  g.globalAlpha = (0.34 + 0.06 * Math.sin(t * 6)) * k; g.drawImage(cdSoft('40,170,80'), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
+  const mete = (bx, by, s, i, n) => { for (let j = 0; j < n; j++) { const w = j - (n - 1) / 2; L.push([bx + w * s * 0.24, by + (Math.abs(w) < 0.6 ? 0 : s * 0.1), s * (1 - 0.24 * Math.abs(w)) * (0.88 + 0.16 * Math.sin(t * 5.2 + i * 1.7 + j * 2.3)), -Math.PI / 2 + w * 0.2 + 0.1 * Math.sin(t * 2.4 + i + j), i * 1.37 + j * 0.41]); } };
+  const n1 = low ? 4 : 7; for (let i = 0; i < n1; i++) { const a = i * 2.39996 + sd * 0.01, d = Math.sqrt((i + 0.35) / n1) * R * 0.68; mete(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.94 + 10 * S, (44 + 18 * srnd(i, 3391)) * S, i, low ? 2 : 3); }
+  const n2 = low ? 12 : 26; for (let i = 0; i < n2; i++) { const a = i / n2 * TAU + srnd(i, 3392) * 0.12; mete(x + Math.cos(a) * R * 0.95, y + Math.sin(a) * R * 0.95 + 5 * S, (20 + 13 * srnd(i, 3393)) * S, i + 9, i % 3 ? 1 : 2); }
+  L.sort((p, r) => p[1] - r[1]); for (const [lx, ly, s, a, ph] of L) { g.globalAlpha = 0.3 * k; g.drawImage(cdSoft('70,240,130'), lx - s * 0.55, ly - s * 0.75, s * 1.1, s * 1.1); efLengua(g, 'verde', lx, ly, s, a, t + ph, 0.92 * k, ph % 2 > 1); }
+  if (!low) for (let i = 0; i < 14; i++) { const u = (t * (0.5 + 0.3 * srnd(i, 3394)) + srnd(i, 3395)) % 1, a = srnd(i, 3396) * TAU, d = Math.sqrt(srnd(i, 3397)) * R * 0.9, s = 1.8 * (1 - u) + 0.5; g.globalAlpha = k * Math.sin(Math.PI * u); g.fillStyle = '#c9ffd6'; g.beginPath(); g.arc(x + Math.cos(a) * d + Math.sin(t * 2 + i) * 6, y + Math.sin(a) * d - u * 60 * S, s, 0, TAU); g.fill(); }
+  g.globalAlpha = 1; return true;
+}
 function lcWellFx(z, cx, cy) {
   const st = z._lc || (z._lc = { open: false, last: 0, end: false });
   if (!st.open) { st.open = true; rkRing(z.x, z.y, 10, z.r * 1.1, 0.5, 8, LC_G, 5); rkGlow(z.x, z.y, z.r, 0.35, LC_G); lcFlames(z.x, z.y, 14, 2); game.shake = Math.max(game.shake, 4); }
   if (z.life - z.t < 0.5 && !st.end) { st.end = true; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; kjDust(z.x + Math.cos(a) * z.r * 0.6, z.y + Math.sin(a) * z.r * 0.6, 26, 0.9, 0, -20); } }
   const g = ctx, x = z.x - cx, y = z.y - cy, k = Math.min(1, z.t / 0.3, (z.life - z.t) / 0.5), t = game.t, R = z.r * (0.6 + 0.4 * rkOut(Math.min(1, z.t / 0.35))) * (z.life - z.t < 0.5 ? 0.3 + 0.7 * (z.life - z.t) / 0.5 : 1);   // se abre con rebote y se cierra al final
+  if (lcHogueras(g, x, y, R, t, k, z.x)) return;
   g.globalCompositeOperation = 'lighter';
   g.globalAlpha = (0.45 + 0.12 * Math.sin(t * 7)) * k; g.drawImage(rkGlowSpr(LC_G2), x - R * 0.7, y - R * 0.7, R * 1.4, R * 1.4);
   // suelo en llamas verdes: lenguas repartidas por dentro (posiciones fijas por zona) y un muro de llamas en el borde

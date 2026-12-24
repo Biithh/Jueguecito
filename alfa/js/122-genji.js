@@ -49,7 +49,7 @@ HEROES.genji = { head: '#cbd5e1', suit: '#cbd5e1', line: '#0f172a', fist: '#4755
       const ult = Q.geUlt > 0, sw = Q.geSw > 0 ? (1 - Q.geSw / 0.22) : 1, side = Q.geSide || 1;
       ctx.save(); ctx.translate(10, r * 0.5);
       if (Q.geDef > 0) ctx.rotate(game.t * 28); else ctx.rotate(side * (-1.3 + 2.4 * rkOut(sw)));
-      geKatana(ctx, ult ? 40 : 30, ult ? 0.55 + 0.25 * Math.sin(game.t * 9) : 0.2);
+      if (ult) geKatana(ctx, ult ? 40 : 30, ult ? 0.55 + 0.25 * Math.sin(game.t * 9) : 0.2);
       ctx.restore();
       hhand(10, r * 0.5, '#475569', '#0f172a', 4); hhand(4, -r * 0.6, '#475569', '#0f172a', 4);
       return;
@@ -189,10 +189,11 @@ function geAir(Q, cx, cy) {
   if (Q.geDef > 0) {   // abanico de la katana girando delante
     g.save(); g.translate(x, y); g.rotate(Q.angle); g.globalCompositeOperation = 'lighter';
     const fl = 0.75 + 0.25 * Math.sin(game.t * 40);
-    g.globalAlpha = 0.18 * fl; g.fillStyle = `rgb(${GE_G})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 46, -1.2, 1.2); g.closePath(); g.fill();
-    g.globalAlpha = 0.8; g.strokeStyle = `rgb(${GE_GL})`; g.lineWidth = 2;
-    for (let k = 0; k < 3; k++) { const a = game.t * 26 + k * 2.1; g.beginPath(); g.arc(0, 0, 40 + k * 3, a, a + 0.9); g.stroke(); }
-    g.globalAlpha = 0.5; g.strokeStyle = `rgb(${GE_G})`; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 46, -1.2, 1.2); g.stroke();
+    const al = Math.min(1, Q.geDef * 5), w = game.t * 21; g.globalCompositeOperation = 'source-over';
+    if (efTajo(g, 0, 0, 52, w, 2.6, 1, 0.1, '#5fe08c', 0.75 * al)) {   // la hoja gira tan deprisa que deja un disco: dos estelas, tres reflejos y el muro de delante
+      efTajo(g, 0, 0, 44, w * 0.86 + 3.1, 2.2, 1, 0.12, '#c9ffd9', 0.6 * al); for (let k = 2; k >= 0; k--) { g.save(); g.rotate(w - k * 0.34); g.translate(9, 0); g.globalAlpha = al * [1, 0.45, 0.2][k]; geKatana(g, 42, k ? 0 : 0.35); g.restore(); }
+      g.globalAlpha = 0.55 * al * fl; efArco(g, 0, 0, 58, 0.42 + 0.05 * Math.sin(game.t * 9), '#7dffa8', 0.6 * al, 0, 2.3);
+    } else { g.globalAlpha = 0.18 * fl; g.fillStyle = `rgb(${GE_G})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 46, -1.2, 1.2); g.closePath(); g.fill(); }
     g.restore();
   }
   if (Q.geDash > 0 && Q.geDX !== undefined) {   // siluetas del golpe veloz

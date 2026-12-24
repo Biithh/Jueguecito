@@ -29,12 +29,12 @@ function drawEsShield(b, x, y) {
   g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(EST_BLUE), x - 30, y - 30, 60, 60); g.restore();
   cqShieldDraw(x, y, R, game.t * 18, true);
 }
-function cqShieldHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkSparks(e.x, e.y, 7, 320, '226,232,240', a + Math.PI, 1.2); rkGlow(e.x, e.y, 46, 0.14, EST_W); rkRing(e.x, e.y, 6, 40, 0.25, 3, EST_BLUE, 0); if (Math.random() < 0.5) rfx({ k: 'cqtxt', x: e.x, y: e.y - 26, txt: '¡CLANG!', life: 0.5 }); game.shake = Math.max(game.shake, 3); }
+function cqShieldHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkSparks(e.x, e.y, 7, 320, '226,232,240', a + Math.PI, 1.2); rkGlow(e.x, e.y, 46, 0.14, EST_W); rkRing(e.x, e.y, 6, 40, 0.25, 3, EST_BLUE, 0); if (Math.random() < 0.5) rfx({ k: 'cqtxt', x: e.x, y: e.y - e.r - 34, txt: '¡CLANG!', life: 0.5 }); game.shake = Math.max(game.shake, 3); }
 function cqCatch(Q) { const x = Q.x + Math.cos(Q.angle) * 10, y = Q.y + Math.sin(Q.angle) * 10; rkGlow(x, y, 36, 0.15, EST_W); rkRing(x, y, 6, 30, 0.2, 3, EST_BLUE, 0); }
 function cqBlock(Q, b) { const x = Q.x + Math.cos(Q.angle) * 18, y = Q.y + Math.sin(Q.angle) * 18; rkGlow(x, y, 40, 0.16, EST_BLUE); rkSparks(x, y, 5, 260, '226,232,240', Math.atan2(b.y - Q.y, b.x - Q.x), 0.8); rfx({ k: 'cqflash', x, y, o: Q, life: 0.2 }); }
 
 // ---------------------------------------------------------------- puños
-function cqPunch(hits) { const a = P.angle; if (P.swing === 1 && !bullets.some(b => b.boomer && b.o === P)) { rfx({ k: 'cqbash', x: P.x, y: P.y, o: P, a, life: 0.22 }); for (const e of hits) { rkSparks(e.x, e.y, 6, 320, '226,232,240', a, 1); rfx({ k: 'cqtxt', x: e.x, y: e.y - 24, txt: '¡CLANG!', life: 0.45 }); } } for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.6, hy = e.y - Math.sin(a) * e.r * 0.6; rfx({ k: 'cqstar', x: hx, y: hy, a, life: 0.2, s: 1 }); rkGlow(hx, hy, 32, 0.1, EST_BLUE); rkSparks(hx, hy, 3, 200, EST_W, a, 0.8); } if (hits.length) game.shake = Math.max(game.shake, 2.5); }
+function cqPunch(hits) { const a = P.angle; if (P.swing === 1 && !bullets.some(b => b.boomer && b.o === P)) { rfx({ k: 'cqbash', x: P.x, y: P.y, o: P, a, life: 0.22 }); for (const e of hits) { rkSparks(e.x, e.y, 6, 320, '226,232,240', a, 1); rfx({ k: 'cqtxt', x: e.x, y: e.y - e.r - 34, txt: '¡CLANG!', life: 0.45 }); } } for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.6, hy = e.y - Math.sin(a) * e.r * 0.6; rfx({ k: 'cqstar', x: hx, y: hy, a, life: 0.2, s: 1 }); rkGlow(hx, hy, 32, 0.1, EST_BLUE); rkSparks(hx, hy, 3, 200, EST_W, a, 0.8); } if (hits.length) game.shake = Math.max(game.shake, 2.5); }
 
 // ---------------------------------------------------------------- grito (C) y ¡Vengadores, unidos! (ulti)
 function cqShout(Q, R, big) {

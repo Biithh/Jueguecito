@@ -1921,6 +1921,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(34,211,238,${0.22 * al})`; ctx.lineWidth = 16; ctx.stroke();
     ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(103,232,249,${0.95 * al})`; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = `rgba(240,253,255,${al})`; ctx.lineWidth = 2; ctx.stroke();
   } else if (z.type === 'ragestorm') { ctx.restore(); drawRageGround(z, x, y); return;   // suelo de la tormenta del Rey Hielo
+  } else if (z.type === 'evoz' && z.fx === 'greenfire' && artGet('fx-llama')) {   // pozo del Lich: lo pinta lcHogueras (30-lich.js)
   } else if (z.type === 'evoz' && z.fx === 'greenfire') {   // suelo ardiendo en llamas verdes (Lich)
     const al = Math.min(1, z.t * 4) * fade, R = z.r, t = z.t;
     ctx.globalAlpha = al; const g = ctx.createRadialGradient(x, y, R * 0.1, x, y, R); g.addColorStop(0, 'rgba(5,46,22,.75)'); g.addColorStop(0.75, 'rgba(20,83,45,.45)'); g.addColorStop(1, 'rgba(20,83,45,0)'); ctx.fillStyle = g; circle(x, y, R); ctx.fill();   // suelo chamuscado
