@@ -88,7 +88,7 @@ function drawMikuHolo(Q, cx, cy) {   // holograma alrededor de Miku durante el c
 
 // ---------------------------------------------------------------- capas
 function drawMikuGround(cx, cy) {
-  for (const z of zones) { if (z.type === 'concert') drawMikuConcert(z, cx, cy); }
+  for (const z of zones) { if (z.type === 'concert' && !zones.some(q => q.k === 'durave' && q.t > .3 && q.t < q.life - .3)) drawMikuConcert(z, cx, cy); }
   for (const Q of players) if (!Q.dead && Q.c.id === 'miku' && Q.mbeamT > 0) muBeamTip(Q, withPlayer(Q, mikuLen));
 }
 function drawMikuAir(cx, cy) {

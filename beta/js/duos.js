@@ -20,7 +20,8 @@ const Duos = (() => {
   const socio = (id, Q, R) => allies.find(al => al.res && !al.dead && !(al.duoT > 0) && fam(al) === id && hypot(al.x - Q.x, al.y - Q.y) < (R || ALI));
   const quien = id => jug(id) || allies.find(al => al.res && !al.dead && fam(al) === id);   // para dibujar: dónde está cada uno ahora
   const cerca = (A, B, r) => hypot(A.x - B.x, A.y - B.y) < r;
-  const pareja = Q => { const f = fam(Q), d = L.find(q => q.a === f || q.b === f); return d ? (d.a === f ? d.b : d.a) : ''; };
+  const parejas = Q => { const f = fam(Q); return L.filter(q => q.a === f || q.b === f).map(d => d.a === f ? d.b : d.a); };   // hay quien tiene más de una
+  const pareja = Q => { const l = parejas(Q); return l.find(k => quien(k)) || l[floor(game.t / 40) % l.length] || ''; };
   const libre = d => !((game._du || (game._du = {}))[d.k] > game.t);
   // empieza: presentación, nadie carga la ulti con esto y ninguna de las dos partes se repite en un rato
   function lanza(d, Q, fn, dura) {
@@ -171,5 +172,5 @@ if (!libre(d)) return;
     durasen: a => { noiseBurst(a, .7, .09, 'bandpass', 900, 0, .4); tone(a, 'sine', 180, 900, .6, .04); tone(a, 'triangle', 220, 1100, .6, .025, .04); tone(a, 'sine', 90, 340, .2, .12, .6); noiseBurst(a, .25, .14, 'lowpass', 800, .62); },
     duport: a => { tone(a, 'sine', 640, 180, .16, .05); tone(a, 'sine', 210, 720, .16, .045, .2); noiseBurst(a, .12, .04, 'bandpass', 1600, .2); }, duportfin: a => { tone(a, 'sine', 900, 60, .5, .09); noiseBurst(a, .6, .14, 'lowpass', 600, .2); tone(a, 'sine', 90, 34, .5, .16, .25); },
   });
-  return { L, ST, DURA, fam, quien, pareja, paso, dentro, red, trae, libre, cerca, jug };
+  return { L, SI, ST, DURA, fam, quien, pareja, parejas, lanza, socio, uno, activo, paso, dentro, red, trae, libre, cerca, jug };
 })();

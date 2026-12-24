@@ -254,7 +254,7 @@ const DuosVista = (() => {
   // hacha cargada y aviso de que la pareja está lista
   function aire(cx, cy) {
     for (const Q of players) if (Q.haT > 0 && !Q.dead) mano(Q, cx, cy); if (!me || me.dead || game.lobby || game.du || me.duoB > 0) return; const id = Duos.pareja(me); if (!id || me.ult < 1) return; const o = Duos.quien(id); if (!o || o === me || !Duos.cerca(me, o, o.res ? 540 : 700) || (!o.res && o.ult < 1)) return;
-    const d = Duos.L.find(q => q.a === Duos.fam(me) || q.b === Duos.fam(me)), t = game.t, x0 = me.x - cx, y0 = me.y - cy, x1 = o.x - cx, y1 = o.y - cy, D = hypot(x1 - x0, y1 - y0); if (D < 60) return; const a = atan2(y1 - y0, x1 - x0), n = pocos() ? 4 : 9; for (let i = 0; i < n; i++) { const u = (t * .35 + i / n) % 1, r = 34 + (D - 68) * u; luz(x0 + cos(a) * r, y0 + sin(a) * r + 5 * sin(u * 12 + t * 3), 9, d.c[i % 2], .75 * sin(PI * u)); }
+    const f = Duos.fam(me), d = Duos.L.find(q => q.a === f && q.b === id || q.b === f && q.a === id), t = game.t, x0 = me.x - cx, y0 = me.y - cy, x1 = o.x - cx, y1 = o.y - cy, D = hypot(x1 - x0, y1 - y0); if (D < 60) return; const a = atan2(y1 - y0, x1 - x0), n = pocos() ? 4 : 9; for (let i = 0; i < n; i++) { const u = (t * .35 + i / n) % 1, r = 34 + (D - 68) * u; luz(x0 + cos(a) * r, y0 + sin(a) * r + 5 * sin(u * 12 + t * 3), 9, d.c[i % 2], .75 * sin(PI * u)); }
   }
-  return { rotulo, aire, goma, mira, brazoGoma, brazoLibre, golpeGoma, carga, sinHacha, hachaFicha };
+  return { hoja, pinta, suma, rotulo, aire, goma, mira, brazoGoma, brazoLibre, golpeGoma, carga, sinHacha, hachaFicha };
 })();

@@ -59,7 +59,7 @@ function hcVentana(z, x, y, R, al) {
 function drawHcPortal(z, x, y) {
   const g = ctx, op = rkBack(Math.min(1, z.t / 0.3)), cl = Math.min(1, (z.life - z.t) / 0.4), R = (z.r + (z.qx === undefined ? 6 : 12)) * op * (0.3 + 0.7 * cl), t = z.t;
   if (R < 1) return;
-  if (z.qx !== undefined && x > -80 && y > -80 && x < VW + 80 && y < VH + 80) hcVentana(z, x, y, R, cl);
+  if (z.qx !== undefined && Math.abs(z.x - cam.x - VW / 2) < VW / 2 + 80 && Math.abs(z.y - cam.y - VH / 2) < VH / 2 + 80) hcVentana(z, x, y, R, cl);
   g.save(); if (z.qx === undefined) { g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }   // dentro, el otro lado
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; aro(g, x, y, R);   // halo del borde
