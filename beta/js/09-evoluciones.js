@@ -501,7 +501,7 @@ for (const c of CHARS) {
   if (c.id === 'escarcha') list.push({ id: 'x_toque', tier: 2, name: 'Toque helado', max: 2, desc: 'Tus fragmentos tienen un 15 % más de probabilidad de congelar del todo.', apply: () => { P.freeze = Math.min(1, P.freeze + 0.15); } });
   if (c.id === 'thanos') list.push({ id: 'x_titan', tier: 2, name: 'Armadura del titán', max: 2, desc: '+60 de vida máxima y 1 de armadura.', apply: () => { P.maxHp += 60; heal(60); P.armor += 1; } });
   if (list.filter(q => q.tier !== 3 && q.tier !== 4).length < 6 && !list.some(q => q.id === 'x_doble')) {
-    if (c.kind === 'gun' && !NO_MULTI.has(c.id) && c.pellets) list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} doble`, max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
+    if (multiOk(c) && perforaOk(c) && c.pellets) list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} doble`, max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
     else if (c.kind === 'melee') list.push({ id: 'x_doble', tier: 2, name: `Barrido de ${wl}`, max: 2, desc: `Los golpes de ${wl} llegan un 15 % más lejos y son un 10 % más rápidos.`, apply: () => { P.reachMult += 0.15; P.rateMult += 0.1; } });
     else list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} sobrecargado`, max: 2, desc: `Tu ataque básico (${wl}) hace un 15 % más de daño y es un 10 % más rápido.`, apply: () => { P.wDmg += 0.15; P.rateMult += 0.1; } });
   }

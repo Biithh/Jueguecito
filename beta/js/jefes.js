@@ -14,6 +14,7 @@ const Jefes = (() => {
   // ------------------------------------------------------------------ cine
   function presenta(e, sub) { game.cj = { f: 1, k: e.kind, x: e.x, y: e.y, r: e.r, a: e.look || PI / 2, n: e.name, s: sub, t: 0, L: ENTRA }; quien = e; game.banner = 0; sfx('jfviene', e.kind); }
   function cae(e) {   // desde killEnemy: el cuerpo se queda en escena y revienta a su manera
+    Charlas.jefe();
     game.cj = { f: 2, k: e.kind || 'guardian', x: e.x, y: e.y, r: e.r, a: e.look || 0, n: e.name, s: '', t: 0, L: SALE }; quien = null; game.banner = 0; game.flash = .3; game.shake = max(game.shake, 22); sfx('jfcae');
   }
   function salta() { const j = game && game.cj; if (j && j.f === 1 && j.t > .5 && j.t < j.L - .4 && players.length === 1) { j.t = j.L - .3; } }

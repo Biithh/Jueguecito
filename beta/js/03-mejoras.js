@@ -989,8 +989,20 @@ const RARITIES = [
 const kind = () => P.c.kind;
 const hasMag = () => P.c.kind === 'gun' && P.c.mag > 0;
 // personajes que disparan rayos o tienen su propio disparo: no tiene sentido darles más proyectiles
+// Quién aprovecha «Multidisparo» y «Perforación». A los que disparan con su propio código se las pone bulletOut (MULTI_AUTO: cuánto pega cada proyectil de más);
+// a los que atacan sin proyectiles (rayos, golpes, zonas) no se les ofrecen.
+const MULTI_AUTO = { aang: .75, frieren: .75, genji: .6, doom: .75, mrbeast: .75, bakugo: .75, piccolo: .75, skbbeyond: .75, medusa: .6, sentry: .75, mqbum: .75 };
+const SIN_MULTI = new Set(['zeus', 'nvlokit', 'luigi', 'dipper', 'mabel', 'orfeo', 'atlas_5', 'buzz', 'vmechaghi', 'mqsni', 'bruja', 'wukong']);
+const SIN_PERFORA = new Set(['zeus', 'nvlokit', 'luigi', 'orfeo', 'atlas_5', 'buzz', 'vmechaghi', 'mqbum', 'bruja', 'wukong', 'duende', 'vodyssey', 'vision', 'profesorx', 'bakugo']);
+const SIN_BALA = new Set(['zeus', 'nvlokit', 'luigi', 'duende', 'dipper', 'vodyssey', 'orfeo', 'atlas_5', 'buzz', 'vmechaghi', 'ultron', 'makima', 'mqsni', 'wukong', 'bruja', 'vision', 'daredevil', 'aku', 'walle', 'profesorx', 'mabel']), conBala = c => !SIN_BALA.has(c.id) && !SIN_BALA.has(c.skin);   // sin proyectiles de los de bulletOut: ni «Rebote» ni «Munición gruesa»
+const multiOk = c => c.kind === 'gun' && !NO_MULTI.has(c.id) && !SIN_MULTI.has(c.id) && !SIN_MULTI.has(c.skin), perforaOk = c => c.kind === 'gun' && !NO_MULTI.has(c.id) && !SIN_PERFORA.has(c.id) && !SIN_PERFORA.has(c.skin);
+function multiAuto(b, x, y, a, speed, dmg, opts) {
+  const k = MULTI_AUTO[P.c.skin] || MULTI_AUTO[P.c.id]; if (!k) return;
+  if (P.pierce && b.hitsLeft < 90 && perforaOk(P.c)) b.hitsLeft += P.pierce; if (!P.extraProj) return;
+  P._multi = true; try { for (let i = 0; i < P.extraProj; i++) { const e = bulletOut(x, y, a + (i % 2 ? -1 : 1) * (.13 + .11 * (i >> 1)), speed, dmg * k, opts); if (b.hitsLeft < 90) e.hitsLeft = b.hitsLeft; } } finally { P._multi = false; }
+}
 const NO_MULTI = new Set(['miku', 'cazaespectros', 'visor', 'pilota', 'demonio', 'glacial', 'voltio', 'gloton', 'gema', 'tusk']);
-const shooter = () => (P.c.kind === 'gun' || P.c.kind === 'orb' || P.c.kind === 'boomer') && !NO_MULTI.has(P.c.id);
+const shooter = () => (P.c.kind === 'gun' || P.c.kind === 'orb' || P.c.kind === 'boomer') && !NO_MULTI.has(P.c.id) && conBala(P.c);
 const UPGRADES = [
   { name: 'Subidón', base: 1, int: true, ok: () => !P.ultRush, desc: () => 'Después de usar la ulti tienes 6 s de +50 % de daño y más velocidad', show: () => ['No', 'Sí'], apply: () => { P.ultRush = true; } },
   { name: 'Segundo aire', base: 1, int: true, ok: () => (P.abRevive || 0) < 2, desc: () => 'Al usar tu habilidad te curas un 6 % y quedas protegido medio segundo', show: () => [(P.abRevive || 0) * 6 + ' %', ((P.abRevive || 0) + 1) * 6 + ' %'], apply: () => { P.abRevive = (P.abRevive || 0) + 1; } },
@@ -1023,9 +1035,9 @@ const UPGRADES = [
     show: v => [pct(P.freeze), pct(Math.min(1, P.freeze + v))], ok: () => P.freeze < 1, apply: v => P.freeze = Math.min(1, P.freeze + v) },
   { name: 'Vampirismo', base: 0.03, desc: v => `+${pct(v)} de probabilidad de curarte 2 de vida al impactar`,
     show: v => [pct(P.lifesteal), pct(Math.min(1, P.lifesteal + v))], ok: () => P.lifesteal < 1, apply: v => P.lifesteal = Math.min(1, P.lifesteal + v) },
-  { name: 'Perforación', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id),
+  { name: 'Perforación', base: 1, int: true, ok: () => perforaOk(P.c),
     desc: v => `Los proyectiles atraviesan +${v} enemigo${v > 1 ? 's' : ''} más`, show: v => [P.pierce, P.pierce + v], apply: v => P.pierce += v },
-  { name: 'Multidisparo', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id) && P.extraProj < 4,
+  { name: 'Multidisparo', base: 1, int: true, ok: () => multiOk(P.c) && P.extraProj < 4,
     desc: v => `+${v} proyectil${v > 1 ? 'es' : ''} por disparo`, show: v => [P.extraProj, P.extraProj + v], apply: v => P.extraProj += v },
   { name: 'Armadura', base: 1, int: true, ok: () => P.armor < 8,
     desc: v => `Recibes ${v} punto${v > 1 ? 's' : ''} menos de daño por golpe`, show: v => [P.armor, P.armor + v], apply: v => P.armor += v },
@@ -1036,7 +1048,7 @@ const UPGRADES = [
     show: v => [pct(P.reachMult), pct(P.reachMult + v)], apply: v => { P.reachMult += v; } },
   { name: 'Munición gruesa', base: 0.15, ok: () => shooter() && (P.projScale || 1) < 2, desc: v => `Proyectiles un ${pct(v)} más grandes (aciertan más fácil)`,
     show: v => [pct(P.projScale || 1), pct((P.projScale || 1) + v)], apply: v => { P.projScale = (P.projScale || 1) + v; } },
-  { name: 'Rebote', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id) && (P.ricochet || 0) < 3, desc: v => `Los proyectiles rebotan hacia otro enemigo +${v} vez`,
+  { name: 'Rebote', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id) && conBala(P.c) && (P.ricochet || 0) < 3, desc: v => `Los proyectiles rebotan hacia otro enemigo +${v} vez`,
     show: v => [P.ricochet || 0, (P.ricochet || 0) + v], apply: v => { P.ricochet = (P.ricochet || 0) + v; } },
   { name: 'Espinas', base: 8, int: true, ok: () => (P.thorns || 0) < 40, desc: v => `Cuando te golpean, haces ${v} de daño a los enemigos que tienes pegados`,
     show: v => [P.thorns || 0, (P.thorns || 0) + v], apply: v => { P.thorns = (P.thorns || 0) + v; } },

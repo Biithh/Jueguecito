@@ -16,7 +16,7 @@ function fireCharged() {
   for (let i = 0; i < n; i++) {
     const a = P.angle + (n > 1 ? (i - (n - 1) / 2) * 0.18 : 0);
     bulletOut(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, 560 + t * 200, c.dmg * (0.6 + t * 3) * P.wDmg, {
-      life: 1.4, hitsLeft: 1 + Math.round(t * 4), r: 6 + t * 12, color: c.bullet, knock: 4 + t * 16, style: 'rune', homing: c.homing,
+      life: 1.4, hitsLeft: 1 + Math.round(t * 4) + P.pierce, r: 6 + t * 12, color: c.bullet, knock: 4 + t * 16, style: 'rune', homing: c.homing,
       boom: P.runeBoom ? { r: 50 + t * 50, k: 0.6 } : null });
   }
   stats.shots++; P.recoil = 1; sfx('magic');
@@ -29,7 +29,7 @@ function shootInk() {
   const fan = n > 1 ? Math.max(s.spread * 2, 0.13 * (n - 1)) : 0;
   for (let i = 0; i < n; i++) {
     const a = P.angle + (n > 1 ? -fan / 2 + fan * i / (n - 1) : 0) + rand(-0.03, 0.03);
-    const o = { life: s.range / s.speed, hitsLeft: 1 + (s.pierce || 0) + (P.inkPierce ? 2 : 0), r: s.size || 5, color: s.color, knock: 3, style: 'ink', slow: P.inkSlow ? 1 : 0 };
+    const o = { life: s.range / s.speed, hitsLeft: 1 + (s.pierce || 0) + P.pierce + (P.inkPierce ? 2 : 0), r: s.size || 5, color: s.color, knock: 3, style: 'ink', slow: P.inkSlow ? 1 : 0 };
     if (s.homing) Object.assign(o, { homing: s.homing, life: 2.5 });
     if (s.boomer) Object.assign(o, { boomer: true, range: s.range, dist: 0, hitsLeft: 999, life: 4 });
     bulletOut(P.x + Math.cos(a) * 24, P.y + Math.sin(a) * 24, a, s.speed, s.dmg * P.wDmg, o);

@@ -89,7 +89,7 @@ function geShoot() {
   const Q = P, n = P.geLeg ? 5 : 3;
   for (let k = 0; k < 3; k++) later(k * 0.06, () => withPlayer(Q, () => {
     const a = P.angle + (k - 1) * 0.02;
-    bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, 1150, P.c.dmg * P.wDmg, { life: 0.6, r: 5, color: '#86efac', knock: 3, style: 'geshur', rot: k });
+    P._basicPort = true; try { bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, 1150, P.c.dmg * P.wDmg, { life: 0.6, r: 5, color: '#86efac', knock: 3, style: 'geshur', rot: k }); } finally { P._basicPort = false; }   // así le llegan Multidisparo y Perforación
     if (n === 5 && k === 1) for (const s of [-1, 1]) bulletOut(P.x, P.y, a + s * 0.18, 1150, P.c.dmg * P.wDmg, { life: 0.6, r: 5, color: '#86efac', knock: 3, style: 'geshur', rot: s });
     P.recoil = 1; sfx('card');
   }));

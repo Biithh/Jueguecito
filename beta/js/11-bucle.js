@@ -48,6 +48,7 @@ function update(dt) {
     updateMinions(dt);
   });
   Duos.paso(dt);   // ultis combinadas (duos.js)
+  Charlas.paso(dt);   // lo que se dicen los personajes (charlas.js)
   timers = timers.filter(tm => !tm.done && players.includes(tm.o));
   for (const b of bullets) if (b.dead && b.shatter && !b.shattered) {   // la roca se rompe en pedazos que salen disparados
     b.shattered = true; withPlayer(players.includes(b.o) ? b.o : me, () => { for (let k = 0; k < b.shatter; k++) { const a = k * TAU / b.shatter + rand(-0.2, 0.2); bulletOut(b.x, b.y, a, rand(380, 520), b.dmg * 0.25, { life: 0.4, hitsLeft: 1, r: 7, color: '#78716c', knock: 10, style: 'rock', seed: k }); } });

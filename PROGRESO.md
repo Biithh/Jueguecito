@@ -14,6 +14,14 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Las seis mejoras que eligió el usuario (24-12-2026)
+- [x] Sonido por capas, enemigos propios de cada mapa, choques entre cuerpos y repaso de efectos flojos.
+- [x] Cinco ultis combinadas nuevas (`duos-2.js`): vistas entre dos jugadores, con aliado, en móvil con efectos en bajo y en línea simulado.
+- [x] Personajes que se hablan: 374 personajes y variantes con frase propia y 261 conversaciones de pareja.
+- [x] Multidisparo y Perforación: medido con los 327 personajes; funcionan donde hay proyectiles y no se ofrecen donde no harían nada.
+- [x] Fallo encontrado al medir: el ataque básico de Daredevil no hacía daño (`z.k` se machacaba). Arreglado.
+- Sin comprobar: Windows y móvil de verdad, en línea por internet y los sonidos de oído. El equilibrio de los 11 personajes que ahora aprovechan Multidisparo y Perforación (pegan bastante más con esas mejoras) hay que verlo jugando.
+
 ## Beta · Ultis combinadas y portales (24-12-2026)
 - [x] Seis ultis combinadas que saltan solas al coincidir dos técnicas (`duos.js`, `duos-vista.js`): probadas entre dos jugadores, con un aliado y en línea simulado.
 - [x] Gomu Gomu no Rasengan rehecha tras la captura del usuario (brazo cortado, bola encima del puño): brazo y puño de una pieza desde el hombro y el Rasengan alrededor del puño. Lo mismo en el puñetazo, el Gatling y la Gigant Pistol de Luffy y en los golpes de Jake.
