@@ -98,6 +98,7 @@ function drawIvGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) {   // salpicaduras en el suelo
     if (o.k !== 'ivsplat') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (efPintura(g, x, y, o.r * 1.7, '#8c1414', Math.abs(o.a * 7 + o.x) % 50, Math.min(1, (1 - f) * 2.5) * 0.9, Math.min(1, o.t * 9))) continue;
     g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.75 * Math.min(1, (1 - f) * 2.5); g.fillStyle = '#7f1d1d';
     g.beginPath(); g.ellipse(0, 0, o.r * 1.3, o.r * 0.8, 0, 0, TAU); g.fill();
     for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.5, d = o.r * (1.5 + (i % 2) * 0.5); g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, o.r * 0.25, 0, TAU); g.fill(); }
@@ -111,7 +112,7 @@ function drawIvAir(cx, cy) {
   for (const o of RFX) {
     const k = o.k; if (k.charCodeAt(0) !== 105 || k.charCodeAt(1) !== 118) continue;   // 'iv'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = f < 0.3 ? '#dc2626' : '#991b1b'; g.beginPath(); g.arc(x, y, o.s * (1 - f * 0.4), 0, TAU); g.fill(); g.globalAlpha = 1; }
+    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); lgGota(g, x, y, o.s * (1 - f * 0.4), o.vx, o.vy, f < 0.3 ? '#dc2626' : '#991b1b', 1); g.globalAlpha = 1; }
     else if (k === 'ivboom') {   // golpe seco: media luna blanca que se abre en el punto de impacto
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 4 * (1 - f) + 1;
       efCurvo(g, -o.r * 0.3, 0, o.r * (0.5 + rkOut(f) * 0.7), -1.1, 1.1); g.restore();

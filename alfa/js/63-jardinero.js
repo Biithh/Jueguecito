@@ -130,15 +130,15 @@ function drawJardineroAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'jdleaf') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = o.col === 'volador' ? '#fbcfe8' : '#4ade80'; g.beginPath(); g.ellipse(0, 0, 3.5, 1.6, 0, 0, TAU); g.fill(); g.restore(); }
     else if (o.k === 'jdflame') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr('249,115,22'), x - o.s * 2, y - o.s * 2, o.s * 4, o.s * 4); g.restore(); }
-    else if (o.k === 'jddrop') { g.globalAlpha = 1 - f; g.fillStyle = `rgb(${o.rgb})`; g.beginPath(); g.arc(x, y - o.z, o.s, 0, TAU); g.fill(); }
-    else if (o.k === 'jdpuff') { g.globalAlpha = 0.5 * (1 - f); g.fillStyle = '#c084fc'; g.beginPath(); g.arc(x, y, o.s * (0.6 + f), 0, TAU); g.fill(); }
+    else if (o.k === 'jddrop') lgGota(g, x, y - o.z, o.s, o.vx, (o.vy || 0) - (o.vz || 0), rgbHex(o.rgb), 1 - f);
+    else if (o.k === 'jdpuff') { const q = o.s * (1.2 + 1.6 * f); g.globalAlpha = 0.75 * (1 - f); g.drawImage(cdSoft('150,70,220'), x - q, y - q, q * 2, q * 2); g.globalAlpha = 0.6 * (1 - f); g.drawImage(cdSoft('225,180,255'), x - q * 0.7, y - q * 0.8, q, q); }
     else if (o.k === 'jdspore') { g.globalAlpha = Math.sin(f * Math.PI) * 0.9; g.fillStyle = '#e9d5ff'; g.beginPath(); g.arc(x, y, 1.8, 0, TAU); g.fill(); }
     else if (o.k === 'jdshard') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = '#e0f2fe'; g.beginPath(); g.moveTo(6, 0); g.lineTo(-3, -2); g.lineTo(-3, 2); g.closePath(); g.fill(); g.restore(); }
     else if (o.k === 'jdthud') { g.save(); g.globalAlpha = 1 - f; g.font = '900 12px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#3b0764'; g.strokeText('¡PUM!', x, y - f * 10); g.fillStyle = '#f3e8ff'; g.fillText('¡PUM!', x, y - f * 10); g.restore(); }
     else if (o.k === 'jdwhistle') {   // aro punteado del silbato que se abre hasta donde llegan los brotes
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = o.R * rkOut(f);
       g.save(); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fde047'; g.lineWidth = 3; g.lineCap = 'round'; efAlcance(g, qx, qy, R);
-      g.globalAlpha = 0.25 * (1 - f); g.fillStyle = '#fde047'; g.beginPath(); g.arc(qx, qy, R, 0, TAU); g.fill(); g.restore();
+      g.globalAlpha = 0.35 * (1 - f); g.drawImage(cdSoft('253,224,71'), qx - R, qy - R, R * 2, R * 2); g.restore();
     }
     else if (o.k === 'jddirt') { g.globalAlpha = 0.7 * (1 - f); g.fillStyle = '#78350f'; g.beginPath(); g.ellipse(x, y + 2, 7 + f * 8, 3 + f * 3, 0, 0, TAU); g.fill(); }
     else if (o.k === 'jdghost') { const yy = y - f * 50, xx = x + Math.sin(o.t * 5) * 6; g.save(); g.globalAlpha = 0.75 * (1 - f); g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(xx, yy, 5, Math.PI, 0); g.lineTo(xx + 5, yy + 6); g.lineTo(xx + 2, yy + 4); g.lineTo(xx, yy + 7); g.lineTo(xx - 2, yy + 4); g.lineTo(xx - 5, yy + 6); g.closePath(); g.fill(); g.strokeStyle = JD_COL[o.col] || '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xx, yy - 5); g.lineTo(xx, yy - 10); g.stroke(); g.fillStyle = '#111'; g.fillRect(xx - 2.5, yy - 1, 1.5, 1.5); g.fillRect(xx + 1, yy - 1, 1.5, 1.5); g.restore(); }   // fantasmita que sube

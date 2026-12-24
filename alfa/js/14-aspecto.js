@@ -2213,6 +2213,7 @@ function drawBullet(b, cx, cy) {
     case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }
       if (b.o && b.o.c && b.o.c.id === 'peacemaker') { drawPmTracer(b, x, y, a); break; }   // 87-peacemaker.js; las demás trazadoras siguen al dibujo común
     default:
+      if (b.sp) { efDardo(ctx, b, x, y, a, b.r * 7, b.r * 1.5, b.color); break; }
       ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.4; ctx.lineCap = 'round';
       ctx.globalAlpha = 0.45;
       ctx.beginPath(); ctx.moveTo(x - b.vx / b.sp * b.r * 3.5, y - b.vy / b.sp * b.r * 3.5); ctx.lineTo(x, y); ctx.stroke();

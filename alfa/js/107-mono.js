@@ -112,11 +112,7 @@ function dmSpikeBall(g, x, y, R, rot, shadow) {
     g.fillStyle = lit ? '#f8fafc' : '#cbd5e1'; g.beginPath(); g.moveTo(bx + px, by + py); g.lineTo(tx, ty); g.lineTo(bx, by); g.closePath(); g.fill();
     g.fillStyle = lit ? '#cbd5e1' : '#94a3b8'; g.beginPath(); g.moveTo(bx - px, by - py); g.lineTo(tx, ty); g.lineTo(bx, by); g.closePath(); g.fill();
   }
-  g.fillStyle = '#475569'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();   // bola de hierro
-  g.fillStyle = '#64748b'; g.beginPath(); g.arc(x - R * 0.12, y - R * 0.12, R * 0.82, 0, TAU); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.38, R * 0.32, R * 0.18, -0.7, 0, TAU); g.fill();
-  g.strokeStyle = '#0f172a'; g.lineWidth = 1.6; efCirc(g, x, y, R); g.strokeStyle = 'rgba(226,232,240,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, R - 1.5, 2.6, 4.4); g.stroke();
-  for (let i = 0; i < 4; i++) { const a = rot * 1.0 + i / 4 * TAU; g.fillStyle = '#1f2937'; g.beginPath(); g.arc(x + Math.cos(a) * R * 0.5, y + Math.sin(a) * R * 0.5, R * 0.1, 0, TAU); g.fill(); }   // remaches que giran (se ve rodar)
+  lgHierro(g, x, y, R, rot);   // bola de hierro (160-llegadas.js)
 }
 AIB.dmspike = {
   draw(b, x, y, a) {
