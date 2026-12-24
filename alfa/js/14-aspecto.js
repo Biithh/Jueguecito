@@ -3338,7 +3338,7 @@ function renderMenuBg(dt) {
 function glVentisca(g, x, y, R, t, al) {   // ventisca de Glacial: niebla helada que gira por capas, ráfagas y copos arrastrados
   const low = OPT.fx === 'bajo', A = efHoja('fx-humo', '#e4f5ff', 512, 256); efAura(g, x, y, R, '#a9defc', 0.7 * al, t); g.save();
   if (A) for (let j = 0; j < 3; j++) { const n = low ? 4 : 8 + j * 2, r = R * (0.42 + 0.22 * j), v = 1.5 - j * 0.3; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * v + j * 0.7; g.globalAlpha = al * (0.13 + 0.05 * j) * (0.75 + 0.25 * Math.sin(t * 2 + i * 2.3)); efCuadro(g, A, 128, i % 3, x + Math.cos(a) * r, y + Math.sin(a) * r, R * (0.2 + 0.04 * j), a + 1.4); } }
-  if (!low) for (let j = 0; j < 4; j++) efTajo(g, x, y, R * (0.44 + 0.16 * j), t * (2.9 - j * 0.35) + j * 1.9, 3.6, 1, 0.2, '#dff4ff', al * 0.38);
+  for (const [m, v, o, b] of low ? [[1.02, 1.5, 0.5, 5]] : [[1.04, 1.4, 0.55, 5], [0.86, 2.1, 0.5, 6], [0.6, 3, 0.55, 5]]) { const q = R * m; g.save(); g.translate(x + Math.sin(t * 2 + m * 5) * 6, y + Math.cos(t * 1.7 + m * 5) * 6); g.rotate(t * v); g.scale(1, -1); g.globalAlpha = al * o; g.drawImage(efEspiral('226,245,255', b), -q, -q, q * 2, q * 2); g.restore(); }   // hebras de viento que se enroscan, sin cortes
   g.lineCap = 'round'; for (let k = 0; k < (low ? 26 : 60); k++) { const v = 1.5 + (k % 3) * 0.4, a = k * 2.4 + t * v, r = 40 + (k * 53) % 310, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (k % 5 === 0) efCopito(g, X, Y, 6 + k % 4, 0.9 * al); else { g.globalAlpha = 0.8 * al; g.strokeStyle = '#fff'; g.lineWidth = 1.3 + (k % 3) * 0.8; g.beginPath(); g.arc(x, y, r, a - 9 * v / r, a); g.stroke(); } }
   g.restore(); g.globalAlpha = 1;
 }
