@@ -2459,7 +2459,7 @@ function render() {
   drawIvAir(cx, cy);   // Titán: golpes, estampidos, caída y rótulo INVENCIBLE
   drawSnAir(cx, cy);
   drawVlAir(cx, cy);   // Voltio: carga del cañón, fogonazos, esferas, teletransporte   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
-  drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
+  drawAiAir(cx, cy); zoAire(cx, cy);   // IA nuevas (96-ias.js) y niebla de Shamak (155-zonas.js)
   skAir(cx, cy);   // skins (108-skins.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
@@ -2876,6 +2876,9 @@ function bar(x, y, w, h, f, color, bg) {
     if (fw > h && f < 0.995) { ctx.fillStyle = 'rgba(255,255,255,.5)'; rrect(x + fw - 1.5, y + 4.5, 2, h - 9, 1); ctx.fill(); }
   }
 }
+const TIRO_NOM = { chef: 'cuchillo', shinobi: 'kunái,kunáis', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola de ki,bolas de ki', vegeta: 'bola de ki,bolas de ki', piccolo: 'bola de ki,bolas de ki', prodigio: 'golpe de aire,golpes de aire', tahur: 'bola', armadura: 'repulsor,repulsores', escarcha: 'fragmento', hechicero: 'runa', aracnido: 'telaraña', psiquico: 'objeto', embaucador: 'pellizco de sal,pellizcos de sal', visor: 'rayo', cientifico: 'disparo', voltio: 'limón,limones', saltarin: 'bola de fuego,bolas de fuego', gloton: 'bocanada', cazadora: 'disparo', infinito: 'orbe', huesos: 'hueso', caos: 'lanza', cazaespectros: 'rayo', conejo: 'zanahoria', gema: 'escudo', esponja: 'pompa', furia: 'bola de plasma,bolas de plasma', sonrisa: 'sonrisa', isaac: 'lágrima', mechakaiju: 'misil,misiles', claude: 'chispa', chatgpt: 'respuesta', grok: 'equis,equis', gemini: 'chispa', copilot: 'cinta', perplexity: 'cita', metaai: 'anillo', duo: 'lección,lecciones', mecamaru: 'pulso', balatro: 'carta', gambito: 'carta', madeline: 'cristal,cristales', miku: 'rayo musical,rayos musicales', zane: 'shuriken,shurikens', genji: 'shuriken,shurikens', reyhielo: 'rayo de hielo,rayos de hielo', gunter: 'botella', lich: 'llama', doraemon: 'cañonazo', aang: 'golpe elemental,golpes elementales', frieren: 'rayo', doom: 'rayo', mrbeast: 'fajo', bakugo: 'explosión,explosiones',
+  sombra: 'batarang,batarangs', espina: 'aguja', tronador: 'martillo', gyro: 'bola', tron: 'disco', shangchi: 'anillo' };   // lo que lanza cada uno, en singular y plural (si no basta con añadir una «s»)
+const tiroNom = (c, n) => { const [s, p] = (c.skin ? 'disparo' : TIRO_NOM[c.id] || (c.id === 'mono' ? 'dardo' : 'disparo')).split(','); const u = n > 1 ? p || s + 's' : s; return u === 'disparo' || u === 'disparos' ? (n > 1 ? 'proyectiles' : 'proyectil') : u; };
 const HUD_GR = new Map();
 function hudVert(y, h, k) {   // degradado vertical guardado por altura y sitio: 'b' barra, 'p' cristal de panel, 'f' filo de panel
   const id = k + Math.round(y * 2) + '_' + h; let g = HUD_GR.get(id); if (g) return g; if (HUD_GR.size > 160) HUD_GR.clear(); g = ctx.createLinearGradient(0, y, 0, y + h);
@@ -3197,17 +3200,17 @@ function drawWeaponBox() {
   } else if (c.kind === 'gun') {
     if (c.id === 'glacial') { ctx.fillText('Aliento de hielo · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
     if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') ctx.fillText(`${c.weapon} · munición infinita`, VW - 238, ay - 58);
-    const n = c.pellets + P.extraProj;
+    const n = (c.id === 'genji' ? 3 : c.pellets || 1) + P.extraProj;
     if (c.id === 'demonio') { ctx.fillText('Lanzallamas · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
     if (c.id === 'pilota') { ctx.fillText(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
     if (c.id === 'mancha') { ctx.fillText('Lanzapintura · gasta pintura', VW - 238, ay - 58); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
-    line2(`${n} ${({ chef: 'cuchillo', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola', prodigio: 'onda', tahur: 'bola' })[c.id] || 'dardo'}${n > 1 ? 's' : ''} por disparo`, `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`);
+    { const ar = tiroNom(c, n); line2(`${n} ${ar} por disparo`, `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`); }
   } else if (c.kind === 'orb') {
     ctx.fillText('Orbes teledirigidos · sin recarga', VW - 238, ay - 58);
     line2(`${P.orbCount} orbe${P.orbCount > 1 ? 's' : ''} por disparo`, `Cada orbe golpea hasta ${Math.min(8, P.orbHits)} veces`);
   } else if (c.kind === 'boomer') {
     ctx.fillText(`${c.weapon} · vuelve a tu mano`, VW - 238, ay - 58);
-    line2(`${P.boomerCount} ${c.id === 'sombra' ? 'bumerán' : 'lanza'}${P.boomerCount > 1 ? (c.id === 'sombra' ? 'es' : 's') : ''}`, 'Golpea a la ida y a la vuelta');
+    line2(`${P.boomerCount} ${tiroNom(c, P.boomerCount)}`, 'Golpea a la ida y a la vuelta');
   } else if (c.kind === 'spin') {
     ctx.fillText('Giro: clic para lanzarte', VW - 238, ay - 58);
     line2(`Velocidad ${Math.round(P.speed)}`, P.boost > 0 ? '¡Turbo activado!' : 'Eres invencible al girar');
