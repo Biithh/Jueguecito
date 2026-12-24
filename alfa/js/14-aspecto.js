@@ -2563,7 +2563,7 @@ function render() {
   }
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
-  drawAtmosphere();
+  drawAtmosphere(); ftTelon(cx, cy);
   if (me && me.pendingUps > 0 && !game.lobby && state !== 'levelup') {   // aviso de mejoras guardadas
     const n = me.pendingUps, txt = `${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, VW / 2, y + 21); ctx.textAlign = 'left';

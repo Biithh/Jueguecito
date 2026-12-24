@@ -12,7 +12,7 @@ const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   //
 const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
 let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
-  const D = FT_DATA[curBiome], F = FT[curBiome]; ftPreload(curBiome); for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
+  const D = FT_DATA[curBiome], F = FT[curBiome]; ftPreload(curBiome); FT_TEL.v = 0; FT_TEL.t = null; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
   for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
@@ -20,6 +20,12 @@ function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players
 const FT_HOJA = new Set('barco bosque camping cementerio ciudad claro coliseo cristal cubos desierto estrella hogwarts jurasico laberinto namek nave nieve ooo pantano reino sanctum shibuya super tren'.split(' '));
 function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
+const FT_TEL = { v: 1, t: null };
+function ftTelon(cx, cy) {   // telón de entrada: el mapa se descubre desde quien juega en cuanto su foto y sus piezas están listas (como mucho, segundo y medio)
+  const T = FT_TEL, t = game.t; if (T.v >= 1) return; if (game.lobby || !ftOn() || !me) { T.v = 1; return; } if (T.t === null || t < T.t) { T.t = T.u = t; } const d = clamp(t - T.u, 0, 0.1); T.u = t; if (t - T.t > 3) { T.v = 1; return; }
+  if (T.v > 0 || t - T.t > 1.5 || ftArt(curBiome) && (!FT_HOJA.has(curBiome) || artGet(curBiome + '-piezas'))) T.v += d / 0.7; const v = clamp(T.v, 0, 1), e = v * v * (3 - 2 * v), x = me.x - cx, y = me.y - cy, R = Math.hypot(Math.max(x, VW - x), Math.max(y, VH - y)) * 1.15 * e; if (v >= 1) return;
+  const g = ctx; g.save(); g.globalAlpha = 1; if (R < 2) { g.fillStyle = '#0a0c16'; g.fillRect(0, 0, VW, VH); } else { const G = g.createRadialGradient(x, y, R * 0.72, x, y, R); G.addColorStop(0, 'rgba(10,12,22,0)'); G.addColorStop(1, '#0a0c16'); g.fillStyle = G; g.fillRect(0, 0, VW, VH); } g.restore();
+}
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = F.sinfoto ? null : artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';
   if (ftLast !== ftNom()) { ftLast = ftNom(); ftIn = big ? 1 : 0; } ftIn = big ? Math.min(1, ftIn + 0.05) : 0;
