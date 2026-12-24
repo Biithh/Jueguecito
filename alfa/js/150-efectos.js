@@ -797,6 +797,23 @@ function efHumoSuave(col) {   // la hoja de humo a tamaño pequeño y sin grano,
   if (efHS.size > 40) efHS.delete(efHS.keys().next().value); efHS.set(col, c); return c;
 }
 
+function efCarambano(g, b, x, y, a, L, w) {   // esquirla de hielo tallada: seis caras con luz arriba a la izquierda, canto claro, y escarcha que se queda atrás
+  b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2909); const t = game.t, H = efHoja('fx-halo', '#5cc8ff', 64, 64), up = Math.cos(a) >= 0 ? -1 : 1; g.save(); g.translate(x, y);
+  g.globalAlpha = 0.24; g.fillStyle = '#0c1826'; g.beginPath(); g.ellipse(5, 9, L * 0.8, w * 0.7, a, 0, TAU); g.fill(); g.rotate(a);
+  if (H) { g.globalAlpha = 0.75; g.drawImage(H, -L * 1.7, -w * 2.1, L * 3, w * 4.2); }
+  if (OPT.fx !== 'bajo') { const G = g.createLinearGradient(0, 0, -L * 2.6, 0); G.addColorStop(0, 'rgba(214,244,255,.6)'); G.addColorStop(1, 'rgba(160,225,255,0)'); g.globalAlpha = 1; g.fillStyle = G; g.beginPath(); g.moveTo(0, -w * 0.62); g.quadraticCurveTo(-L * 1.2, -w * 0.5, -L * 2.6, 0); g.quadraticCurveTo(-L * 1.2, w * 0.5, 0, w * 0.62); g.fill();
+    for (let i = 0; i < 4; i++) { const u = (t * 3 + i / 4 + b._efk) % 1, s = (srnd(i + Math.floor(b._efk * 90), 2911) - 0.5) * w * 2.2, q = 1.9 * (1 - u); g.globalAlpha = 0.9 * (1 - u); g.fillStyle = '#eefaff'; g.save(); g.translate(-L * (0.7 + u * 1.9), s * (0.5 + u)); g.rotate(u * 5); g.fillRect(-q, -q * 0.6, q * 2, q * 1.2); g.restore(); } }
+  g.globalAlpha = 1; const A = [L, 0], B = [L * 0.28, w], C = [-L * 0.62, w * 0.72], D = [-L * 0.86, 0], E = [-L * 0.62, -w * 0.72], F = [L * 0.28, -w], N = [L * 0.2, up * w * 0.22], M = [-L * 0.5, up * w * 0.12], cara = (c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+  g.lineJoin = 'round'; g.strokeStyle = '#0a5a86'; g.lineWidth = 2.6; g.beginPath(); [A, B, C, D, E, F].forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke();
+  const [c1, c2, c3, c4] = ['#f4fdff', '#a9e6ff', '#4fb4e6', '#2b86c2'], S = up < 0 ? [c1, c2, c3, c4] : [c3, c4, c1, c2]; cara(S[0], A, F, N); cara(S[1], F, E, M, N); cara(S[2], A, B, N); cara(S[3], B, C, M, N); cara('#7fd0f5', E, D, C, M);
+  g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(...A); g.lineTo(...N); g.lineTo(...M); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(L * 0.02, up * w * 0.58, L * 0.24, w * 0.1, 0, 0, TAU); g.fill(); g.restore();
+}
+function efChispaCaos(g, b, x, y, a) {   // aletas de luz y rayitos de la lanza del caos
+  g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; const r = b.r, G = g.createLinearGradient(r, 0, -r * 4, 0); G.addColorStop(0, 'rgba(255,240,170,.95)'); G.addColorStop(1, 'rgba(255,150,0,0)'); g.fillStyle = G;
+  for (const s of [-1, 1]) { g.globalAlpha = 0.85; g.beginPath(); g.moveTo(r * 0.8, s * r * 0.2); g.quadraticCurveTo(-r * 0.9, s * r * 1.1, -r * 3.6, s * r * 1.7); g.quadraticCurveTo(-r * 1.6, s * r * 0.8, -r * 0.8, s * r * 0.25); g.fill(); }
+  const n = Math.floor(game.t * 22); g.strokeStyle = '#fff3b0'; g.lineWidth = 1.4; g.lineJoin = 'round'; for (let k = 0; k < (OPT.fx === 'bajo' ? 1 : 3); k++) { g.globalAlpha = 0.9 - k * 0.2; g.beginPath(); for (let i = 0; i <= 5; i++) { const X = r * 0.6 - i * r * 0.95, Y = i ? (srnd(n * 7 + i + k * 13, 2917) - 0.5) * r * (1 + i * 0.35) : 0; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); }
+  g.restore();
+}
 function efDardo(g, b, x, y, a, L, w, col) {   // disparo láser: dardo de luz que se afina por detrás, con plasma que corre por dentro, núcleo blanco y destello en la punta
   const T = efHoja('fx-plasma', col, 512, 256); if (!T) return false; b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2907); const t = game.t, low = OPT.fx === 'bajo', H = efHoja('fx-halo', col, 64, 64), pul = 1 + 0.12 * Math.sin(t * 60 + b._efk * 9);
   const forma = (l, h) => { g.beginPath(); g.moveTo(h * 0.8, 0); g.quadraticCurveTo(h * 0.45, -h, -h * 0.9, -h); g.quadraticCurveTo(-l * 0.5, -h * 0.75, -l, 0); g.quadraticCurveTo(-l * 0.5, h * 0.75, -h * 0.9, h); g.quadraticCurveTo(h * 0.45, h, h * 0.8, 0); };
