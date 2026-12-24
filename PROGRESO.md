@@ -2720,3 +2720,10 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Causa: `Pulido.body` estiraba la ficha según la velocidad y `drawAvatar` la hinchaba un 3,5 % catorce veces por segundo. Quitado, también el aplastado leve de los enemigos (salvo las babosas).
 - Nuevo `js/andares.js`: 19 estilos de movimiento, pasos según la distancia, capas sin sacudidas, sombra separada para quien flota, vuela o salta, y polvo solo de quien pisa.
 - Comprobado: 411 personajes y variantes andando, en alto y en bajo, sin errores; los 327 con todas sus técnicas; en línea simulado. Unos 120 siguen con el paso normal (con su tamaño de zancada).
+
+### 24-12-2026 (noche) · La caída, el maizal y las mejoras con emblema (alfa)
+- Al morir, el personaje ya no desaparece: golpe congelado, vuelo, polvo, tendido con estrellas, cámara que se acerca, mundo sin color y foco; el panel del final deja ver la escena detrás.
+- En línea: el compañero caído se queda en el suelo con un aro de lo que le falta, y vuelve con un estallido de su color. El aviso de fin de partida del invitado ya no se corta por los lados.
+- Halloween: maizal con matas de maíz de verdad (hojas arqueadas, penacho y mazorcas) en vez de hojas en rombo.
+- Las mejoras que hablan de una técnica llevan su emblema. En la derrota ya no dice «Todavía no llevas ninguna».
+- `arte/cementerio.py` ya no reproduce al detalle los objetos sueltos de la foto guardada: para retocar una zona, pegar solo ese recorte y no regenerar `datos/cementerio.json`.

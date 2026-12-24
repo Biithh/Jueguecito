@@ -529,9 +529,9 @@ function drawUpgradeRow() {
     if (u.n > 1) { ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(u.n, x + sz, y + sz); ctx.fillStyle = '#fff'; ctx.fillText(u.n, x + sz, y + sz); }
   });
 }
-function upgradesHtml() {
+function upgradesHtml(fin) {
   const names = Object.keys(P.upgrades);
-  if (!names.length) return '<em class="vacio">Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.</em>';
+  if (!names.length) return `<em class="vacio">${fin ? 'Esta vez no has elegido ninguna mejora.' : 'Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.'}</em>`;
   return names.map(n => {
     const u = P.upgrades[n];
     return `<span class="mej"${u.color ? ` style="--mc:${u.color}"` : ''}>${iconHtml(u.icon || 'star', u.color || u.ic || '#facc15', u.gold)}<b>${n}</b>${u.n > 1 ? `<u>×${u.n}</u>` : ''}</span>`;
@@ -584,7 +584,7 @@ function showGameOver(quit) {
   $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
-  $('overList').innerHTML = upgradesHtml(); iconPinta($('overList'));
+  $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList'));
   showOverlay('over');
 }
 function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor

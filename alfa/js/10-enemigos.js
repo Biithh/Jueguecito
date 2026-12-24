@@ -352,7 +352,7 @@ function playerDown(Q) {
   }
   Q.dead = true;
   state = 'dead';
-  game.deathT = 1.3;
+  game.deathT = 2.3;   // lo que dura la caída (158-caida.js)
   mouse.down = false; keys.clear();
 }
 function revivePlayer(Q) {

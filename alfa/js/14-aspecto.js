@@ -2222,7 +2222,7 @@ function drawBullet(b, cx, cy) {
 
 function render() {
   VO.n = 0; Fulgor.begin(); TXC.on = !game.lobby;
-  ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
+  caeCamara(DPR * ZOOM, cam.x, cam.y);   // cámara normal, o acercándose al que acaba de caer (158-caida.js)
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
@@ -2318,6 +2318,7 @@ function render() {
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
+  caeSuelo(cx, cy);   // compañeros caídos (158-caida.js)
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
@@ -2565,11 +2566,11 @@ function render() {
     const n = me.pendingUps, txt = `${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, VW / 2, y + 21); ctx.textAlign = 'left';
   }
-  drawHud();
+  if (!caeUltimo() || caeT(me) < 0.3) drawHud(); caeAire(cx, cy);
   if (emoteWheel) drawEmoteWheel();
   if (toolWheel && performance.now() - toolWheel.t0 > 230) drawToolWheel();
   else if (state === 'playing' || state === 'netguest') drawCrosshair();
-  if (me && me.dead && players.length > 1) { ctx.fillStyle = '#fca5a5'; ctx.font = '900 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Has caído · reapareces en ${Math.max(1, Math.ceil(me.respawnT))} s`; ctx.strokeText(tx, VW / 2, VH * 0.42); ctx.fillText(tx, VW / 2, VH * 0.42); }
+  if (me && me.dead && players.length > 1) caeAviso();
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
@@ -2939,8 +2940,7 @@ let hudCine = false;
 let hudPaseo = false;
 function drawHud() {
   if (state === 'netguest' && game.waiting) {   // esperando a entrar en la base o la partida del amigo
-    const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
-    panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
+    caeEspera(net.waitMsg || 'Esperando al anfitrión…'); return;
   }
   const cine = !!game.lobby && cdCineOn(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (hudPaseo !== !!game.lobby) document.body.classList.toggle('paseo', hudPaseo = !!game.lobby); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   if (MOBILE && $('levelup').classList.contains('show')) return;   // en el móvil las tarjetas ocupan toda la pantalla

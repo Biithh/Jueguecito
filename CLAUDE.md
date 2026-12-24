@@ -547,6 +547,8 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Camping: las canoas y la pata nadan por aguas libres (`CAN` en `146-fotos.js`); si se mueve algo del lago, repasar sus elipses.
   - **Emblemas de las técnicas (24-12-2026)**: cada habilidad, C y ulti tiene su silueta en relieve, también las variantes. `157-emblemas.js` (`EMB[id]` = `[habilidad, C, ulti]`) lo escribe `arte/emblemas.py`; no editarlo a mano.
     - Cambiar o añadir uno: tocar `arte/datos-emblemas.json` (`mapa` y `formas`), luego `node arte/emblemas.js carpeta` y `python arte/emblemas.py carpeta`. Personaje nuevo → añadirlo al `mapa` (si falta, sale el botón sin emblema).
+    - Las cartas de mejora que nombran una técnica del personaje llevan su emblema (`iconFor` en `05-base.js`); las demás, el icono de siempre.
+  - **La caída (24-12-2026)**: `158-caida.js` (`cae`). El que cae sale despedido, aterriza con polvo y se queda tendido (`caeCuerpo`); si era el último, cámara, color y foco (`caeCamara`, `caeAire`) hasta que entra el panel (`game.deathT` = 2,3 s). Con compañeros: aro con lo que falta para volver, `caeVuelta` al reaparecer, `caeAviso` y `caeEspera` (avisos del invitado). Sale de `Q.dead` y del reloj de pantalla: nada viaja por la red. `render()` pone la transformada con `caeCamara`, no con `setTransform`.
     - Las siluetas vienen de game-icons.net (CC BY 3.0): **el crédito de Ajustes y de `LEEME.txt` es obligatorio**, no quitarlo.
     - Los dibuja `Fulgor.icono` (HUD, vestuario, mejoras y botones del móvil); `hudC` pone el de la C en su barra.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
