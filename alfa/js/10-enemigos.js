@@ -290,47 +290,24 @@ function propsMsg(travel) {
 function drawTvaDoor(po, cx, cy) {
   const x = po.x - cx, y = po.y - cy, fade = Math.min(1, po.t * 2);
   if (x < -120 || y < -140 || x > VW + 120 || y > VH + 140) return;
-  ctx.save(); ctx.globalAlpha = fade;
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(x, y, 10, x, y, 110); g.addColorStop(0, 'rgba(251,146,60,.5)'); g.addColorStop(1, 'rgba(251,146,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - 110, y - 110, 220, 220);
-  ctx.globalCompositeOperation = 'source-over';
-  const w = 64, h = 104, grd = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-  grd.addColorStop(0, '#c2410c'); grd.addColorStop(0.5, '#fdba74'); grd.addColorStop(1, '#c2410c');
-  ctx.fillStyle = grd; ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.strokeStyle = 'rgba(255,237,213,.8)'; ctx.lineWidth = 2;
-  for (let k = 0; k < 4; k++) { const f = ((game.t * 0.8 + k * 0.25) % 1); ctx.globalAlpha = fade * (1 - f); ctx.strokeRect(x - w / 2 * f, y - h / 2 * f, w * f, h * f); }
-  ctx.globalAlpha = fade; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-  const tx = po.to === 'agencia' ? `Puerta temporal → ${(ERAS[po.era] || {}).name || '?'}` : `Puerta temporal → ${BIOMES[po.to].name}`;
-  ctx.strokeText(tx, x, y - h / 2 - 14); ctx.fillStyle = '#ffedd5'; ctx.fillText(tx, x, y - h / 2 - 14);
-  ctx.restore();
+  lgPuerta(ctx, x, y, po.to, game.t, fade, po.t * 2.4);   // 160-llegadas.js
+  lgLetrero(x, y + 78, po.to === 'agencia' ? `Puerta temporal → ${(ERAS[po.era] || {}).name || '?'}` : `Puerta temporal → ${BIOMES[po.to].name}`, '', '255,170,70', fade);
 }
 function drawPortal(cx, cy) {
   const po = game.portal; if (!po) return;
   if (po.tva) { drawTvaDoor(po, cx, cy); return; }
-  const x = po.x - cx, y = po.y - cy, B = BIOMES[po.to], c1 = `rgb(${B.patches[0]})`, fade = Math.min(1, po.t * 2, (po.life - po.t) * 0.8);
-  if (x < -120 || y < -120 || x > VW + 120 || y > VH + 120) return;
-  ctx.save(); ctx.globalAlpha = fade;
-  const g = ctx.createRadialGradient(x, y, 4, x, y, 60); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c1); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; circle(x, y, 60); ctx.fill();
-  ctx.lineWidth = 4;
-  for (let k = 0; k < 3; k++) { const a0 = game.t * (3 + k) + k * 2; ctx.strokeStyle = k % 2 ? '#e9d5ff' : c1; ctx.beginPath(); ctx.arc(x, y, 30 + k * 9, a0, a0 + 3.6); ctx.stroke(); }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-  const tx = `Portal → ${B.name} (${Math.ceil(po.life - po.t)} s)`; ctx.strokeText(tx, x, y - 70); ctx.fillStyle = '#f5f3ff'; ctx.fillText(tx, x, y - 70);
-  ctx.restore();
+  const x = po.x - cx, y = po.y - cy, B = BIOMES[po.to], fade = Math.min(1, po.t * 3, (po.life - po.t) * 1.2);
+  if (x < -140 || y < -140 || x > VW + 140 || y > VH + 140) return;
+  lgPortal(ctx, x, y, po.to, game.t, fade, 50, Math.min(po.t * 2.2, (po.life - po.t) * 2));   // 160-llegadas.js
+  lgLetrero(x, y + 88, B.name, `${Math.ceil(po.life - po.t)} s`, lgColor(po.to), fade);
 }
 // flecha en el borde de la pantalla que señala el portal
 function drawPortalArrow() {
   const po = game.portal; if (!po || !P) return;
   const x = po.x - cam.x, y = po.y - cam.y;
   if (x > 0 && y > 0 && x < VW && y < VH) return;
-  const a = Math.atan2(y - VH / 2, x - VW / 2), ex = clamp(VW / 2 + Math.cos(a) * VW, 40, VW - 40), ey = clamp(VH / 2 + Math.sin(a) * VH, 110, VH - 110);
-  ctx.save(); ctx.translate(ex, ey); ctx.rotate(a);
-  ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 6); ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#f5f3ff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Portal', ex, ey + 26);
+  const a = Math.atan2(y - VH / 2, x - VW / 2), ex = clamp(VW / 2 + Math.cos(a) * VW, 62, VW - 62), ey = clamp(VH / 2 + Math.sin(a) * VH, 110, VH - 110);
+  lgFlecha(ex, ey, a, po);   // 160-llegadas.js
 }
 // un jugador cae: en el modo online reaparece a los 10 s junto a su compañero; si caen todos, se acaba la partida
 function playerDown(Q) {

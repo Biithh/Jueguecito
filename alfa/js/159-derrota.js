@@ -55,7 +55,7 @@ function jdCuerpo(cx, cy) {   // encima de gemas y enemigos
 // ---------------------------------------------------------------- las bajas normales: salen despedidas por el golpe, ruedan y se deshacen (0,6 s)
 const JD_B = { l: [], v: [], g: null, n: 0 }, JD_ROTOS = new Set(['golem', 'esqueleto', 'blindado']), JD_BLANDOS = new Set(['babosa', 'babosita']), JD_VUELAN = new Set(['fantasma', 'murcielago']);
 function jdBajas(cx, cy) {   // debajo de los enemigos vivos. Se entera sola de quién falta desde el fotograma anterior (así vale para el invitado)
-  if (JD_B.g !== game) { JD_B.g = game; JD_B.l.length = JD_B.v.length = 0; } const n = ++JD_B.n, low = OPT.fx === 'bajo' || autoFew, tope = low ? 12 : 34, t = game.t, g = ctx;
+  if (JD_B.g !== game || JD_B.m !== curBiome) { JD_B.g = game; JD_B.m = curBiome; JD_B.l.length = JD_B.v.length = 0; } const n = ++JD_B.n, low = OPT.fx === 'bajo' || autoFew, tope = low ? 12 : 34, t = game.t, g = ctx;
   for (const e of enemies) e._jd = n;
   for (const e of JD_B.v) { if (e._jd === n || e.boomed || e.frozen > 0 || e._sinCuerpo || e.vuela > t) continue; const Q = nearestPlayer(e.x, e.y) || me; if (!Q || JD_B.l.length >= tope) break; if ((Q.c.id === 'gloton' || Q.c.id === 'come') && d2(e.x, e.y, Q.x, Q.y) < (Q.r + e.r + 18) ** 2) continue; const k = foKey(e), sd = Math.round(e.x * 7 + e.y * 3), a = Math.atan2(e.y - Q.y, e.x - Q.x) + (srnd(sd, 71) - 0.5) * 0.7, m = clamp(17 / e.r, 0.35, 1.15);
     JD_B.l.push({ e, k, sd, a, t0: t, x: e.x, y: e.y, r: e.r, ang: e._fa || 0, d: (34 + 34 * srnd(sd, 72)) * m, h: (12 + 12 * srnd(sd, 73)) * m, w: (srnd(sd, 74) < 0.5 ? -1 : 1) * (0.7 + 1.3 * srnd(sd, 75)) * m, col: (e.t && e.t.color) || '#cbd5e1' }); }
@@ -74,7 +74,7 @@ function jdBajas(cx, cy) {   // debajo de los enemigos vivos. Se entera sola de 
 // ---------------------------------------------------------------- recoger del suelo: el objeto salta hacia quien lo coge; el cofre bota, echa luz y escupe monedas
 const JD_I = { l: [], v: [], g: null };
 function jdRecoge(cx, cy) {   // por encima de los personajes; también se entera sola (vale para el invitado)
-  if (JD_I.g !== game) { JD_I.g = game; JD_I.l.length = JD_I.v.length = 0; } const t = game.t, g = ctx, low = OPT.fx === 'bajo', im = artGet('fx-botin'), hay = new Set(items);
+  if (JD_I.g !== game || JD_I.m !== curBiome) { JD_I.g = game; JD_I.m = curBiome; JD_I.l.length = JD_I.v.length = 0; } const t = game.t, g = ctx, low = OPT.fx === 'bajo', im = artGet('fx-botin'), hay = new Set(items);
   for (const it of JD_I.v) { if (hay.has(it) || it.t > it.life - 0.15 || !ITEMS[it.key]) continue; const Q = nearestPlayer(it.x, it.y); if (!Q || d2(Q.x, Q.y, it.x, it.y) > 110 * 110 || JD_I.l.length > 14) continue; JD_I.l.push({ k: it.key, x: it.x, y: it.y, Q, t0: t, sd: Math.round(it.x * 5 + it.y), col: ITEMS[it.key].color }); }
   JD_I.v = items.slice(); if (!JD_I.l.length || !im) return; const K = im.naturalHeight || im.height;
   JD_I.l = JD_I.l.filter(b => t - b.t0 < (b.k === 'cofre' ? 1.5 : 0.5) && t >= b.t0);
