@@ -1583,6 +1583,7 @@ function drawWeapFx(fx, s, x, y, f) {
   return false;
 }
 function drawSlash(s, cx, cy) {
+  if (s.style === 'uni') { irUniFx(s, cx, cy); return; }   // Unirrayo de Iron Man (83-ironman.js)
   if (s.style === 'raf') { efRafaga(ctx, s.x - cx, s.y - cy, s.ang, s.range, s.t / s.life, s.color); return; }   // rastro de quien aparece de golpe en otro sitio
   Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
@@ -1895,6 +1896,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'gem': drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
     case 'laser': {
+      if (P && P.c.id === 'armadura' && b.r > 12) break;   // el Unirrayo ya se dibuja entero, del pecho a la punta
       if (P && P.c.id === 'omni') { drawOmLaser(b, x, y, a, b.r > 6); break; }   // Circuito y Alien X (89-omni.js)
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * (b.r > 6 ? 60 : 26), y - Math.sin(a) * (b.r > 6 ? 60 : 26)); ctx.lineTo(x, y); ctx.stroke();
@@ -1982,6 +1984,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'air':   // onda de aire: media luna brillante con estela
+      if (b.ox !== undefined && P && P.c.id === 'prodigio') { dkFrente(ctx, b, b.ox - cx, b.oy - cy, x, y); break; }   // Smash de aire: las tres ondas forman un solo frente que se abre
       if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.8, y - Math.sin(a) * b.r * 0.8, a, b.r * 1.75, '#2dd4bf', 0.8, 0.95); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round';
       ctx.globalCompositeOperation = 'lighter';

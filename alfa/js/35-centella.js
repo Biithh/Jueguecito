@@ -64,14 +64,12 @@ function ctCinta(g, L, cx, cy) {   // la estela de la bola: una sola cinta azul 
   g.globalCompositeOperation = 'source-over';
 }
 function drawCentellaAir(cx, cy) {
-  const g = ctx, tiras = [], bolas = [];
+  const g = ctx, tiras = [], bolas = [], sil = [];
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'ctghost') {   // silueta con púas hacia atrás
       if (o.ball) { bolas.push(o); continue; }
-      g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalAlpha = 0.45 * (1 - f); g.fillStyle = `rgb(${CT_BLUE})`;
-      g.beginPath(); g.arc(0, 0, o.r, 0, TAU); g.fill(); if (!o.ball) for (const s of [-1, 0, 1]) { g.beginPath(); g.moveTo(-o.r * 0.3, s * o.r * 0.6 - 4); g.lineTo(-o.r * 1.6, s * o.r * 0.9); g.lineTo(-o.r * 0.3, s * o.r * 0.6 + 4); g.fill(); }
-      g.restore();
+      sil.push(o);
     } else if (o.k === 'ctline') { const x = o.x - cx, y = o.y - cy, c = Math.cos(o.a), s = Math.sin(o.a), L = 26 + 34 * f, w = 1.7 * (1 - f); g.globalAlpha = 0.8 * (1 - f); g.fillStyle = '#eaf4ff'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - c * 9 - s * w, y - s * 9 + c * w); g.lineTo(x - c * L, y - s * L); g.lineTo(x - c * 9 + s * w, y - s * 9 - c * w); g.fill(); }
     else if (o.k === 'ctring') {   // anillo dorado que gira (se ve de canto) y parpadea al final
       if (f > 0.7 && Math.sin(o.t * 40) < 0) continue; const x = o.x - cx, y = o.y - cy - o.z, w = Math.abs(Math.cos(o.t * 10 + o.ph)) * 6 + 1.5;
@@ -80,6 +78,11 @@ function drawCentellaAir(cx, cy) {
     } else if (o.k === 'ctboom') {   // cono sónico: anillos blancos que se abren hacia delante
       const x = o.x - cx, y = o.y - cy; for (let i = 0; i < 3; i++) { const p = rkOut(Math.min(1, f * 1.6 - i * 0.15)); if (p <= 0) continue; const d = 20 + p * 110, w = 20 + p * 40; g.save(); g.translate(x + Math.cos(o.a) * d, y + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = (1 - p) * 0.9; g.strokeStyle = i ? `rgb(${CT_SKY})` : '#fff'; g.lineWidth = 4 - i; g.beginPath(); g.ellipse(0, 0, w * 0.3, w, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); g.restore(); }
     }
+  }
+  if (sil.length) {   // carrera: una cinta azul une las posiciones y encima quedan un par de copias de luz del propio corredor
+    sil.sort((p, q) => q.t - p.t); const c = [[]]; for (const o of sil) { const L = c[c.length - 1], q = L[L.length - 1]; if (q && (q.x !== o.x0 || q.y !== o.y0)) c.push([o]); else L.push(o); }
+    for (const L of c) if (L.length > 1) ctCinta(g, L, cx, cy);
+    sil.forEach((o, i) => { if (i % 2) bzGhost(g, o.x - cx, o.y - cy, o.a, 1, 0.42 * (1 - o.t / o.life), CT_BLUE, 'centella'); });
   }
   bolas.sort((p, q) => q.t - p.t); for (const o of bolas) { const u = tiras.find(L => { const q = L[L.length - 1]; return q.x === o.x0 && q.y === o.y0; }); if (u) u.push(o); else tiras.push([o]); }
   for (const L of tiras) ctCinta(g, L, cx, cy);

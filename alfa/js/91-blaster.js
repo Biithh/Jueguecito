@@ -10,16 +10,16 @@ const bzTier = c => c >= 100 ? BZ_GOLD : c >= 50 ? BZ_PURP : c >= 25 ? '125,211,
 
 // silueta residual del corredor (casco negro con visor azul), vista desde arriba
 const bzSil = new Map();
-function bzGhost(g, x, y, a, s, al, rgb) {   // el propio corredor hecho de luz: conserva su volumen, con el canto encendido y un arrastre corto detrás
-  let c = bzSil.get(rgb);
+function bzGhost(g, x, y, a, s, al, rgb, id = 'blaster') {   // el propio corredor hecho de luz: conserva su volumen, con el canto encendido y un arrastre corto detrás
+  let c = bzSil.get(id + rgb);
   if (!c) {
     const S = 168, nu = () => { const k = document.createElement('canvas'); k.width = k.height = S; return k; }, av = nu(), q0 = av.getContext('2d'); q0.scale(2, 2);
-    withCtx(q0, () => drawAvatar(charById('blaster'), 42, 42, 0, { t: game.t, scale: VIS_SCALE, noShadow: true, moving: true }));
+    withCtx(q0, () => drawAvatar(charById(id), 42, 42, 0, { t: game.t, scale: VIS_SCALE, noShadow: true, moving: true }));
     c = nu(); const q = c.getContext('2d'); q.drawImage(av, 0, 0);
     q.globalCompositeOperation = 'color'; q.fillStyle = `rgb(${rgb})`; q.fillRect(0, 0, S, S);
     q.globalCompositeOperation = 'screen'; q.globalAlpha = 0.34; q.fillRect(0, 0, S, S); q.globalAlpha = 1;
     const bo = nu(), b = bo.getContext('2d'); b.fillStyle = '#eaf8ff'; b.fillRect(0, 0, S, S); b.globalCompositeOperation = 'destination-in'; b.drawImage(av, 0, 0); b.globalCompositeOperation = 'destination-out'; b.drawImage(av, 4, 4, S - 8, S - 8);   // canto
-    q.globalAlpha = 0.8; q.drawImage(bo, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(av, 0, 0); bzSil.set(rgb, c);
+    q.globalAlpha = 0.8; q.drawImage(bo, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(av, 0, 0); bzSil.set(id + rgb, c);
   }
   g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
   if (OPT.fx !== 'bajo') { g.globalAlpha = al * 0.2; g.drawImage(c, -42 - 17, -40, 84, 80); }
