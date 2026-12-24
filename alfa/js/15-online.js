@@ -411,7 +411,38 @@ function netHostTick(dt) {
     const sn = netSnapshot(g, F);
     if (!(g.fast && sendFast(g.fast, compactSnap(sn, sn.vc[0], sn.vc[1])))) netSendTo(g, sn);   // si es enorme o no hay canal rápido, por el normal
   }
+  netFxManda();
 }
+// ---------- efectos de dibujo (RFX y KFX): los que nacen en la simulación solo existen en el anfitrión, así que se los manda a cada invitado que los
+// tenga cerca. Los que crea cada pantalla al dibujar (`net.pinta`) no viajan: el invitado ya hace los suyos
+function netFx(o, sitio) { if (net.role !== 'host' || net.pinta || players.length < 2 || !netOn()) return; const q = net.fxq || (net.fxq = []); if (q.length < 260) q.push([sitio, o]); }
+function fxCifra(v, n) {   // número, texto, lista corta u objeto simple; los jugadores y los enemigos van por su número. undefined = eso no se puede mandar
+  const ty = typeof v; if (ty === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : 1e9; if (ty === 'boolean' || v === null) return v; if (ty === 'string') return v.length < 240 ? v : undefined; if (ty !== 'object') return undefined;
+  if (players.includes(v)) return { $p: v.idx }; if (v.maxHp && enemies.includes(v)) { if (v._id === undefined) v._id = ++entSeq; return { $e: v._id }; }
+  if (n > 2) return undefined;
+  if (Array.isArray(v)) { if (v.length > 70) return undefined; const L = []; for (const q of v) { const c = fxCifra(q, n + 1); if (c === undefined) return undefined; L.push(c); } return L; }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return undefined; const out = {};
+  for (const k in v) { if (k[0] === '_' || v[k] === undefined || k === 't' && !v[k]) continue; const c = fxCifra(v[k], n + 1); if (c === undefined) return undefined; out[k] = c; } return out;
+}
+function fxLee(v) {   // al revés; undefined si el enemigo ya no está
+  if (!v || typeof v !== 'object') return v; if (Array.isArray(v)) { const L = v.map(fxLee); return L.includes(undefined) ? undefined : L; }
+  if ('$p' in v) return players.find(q => q.idx === v.$p); if ('$e' in v) return enemies.find(e => e._id === v.$e);
+  for (const k in v) { const c = fxLee(v[k]); if (c === undefined) return undefined; v[k] = c; } return v;
+}
+function netFxManda() {
+  const q = net.fxq; if (!q || !q.length) return; net.fxq = [];
+  const mota = o => o.vx !== undefined && o.w === undefined && o.txt === undefined && o.n === undefined, L = [];   // chispas y polvo: van las que quepan; lo demás, antes
+  let g = 0, m = 0; const nm = Math.ceil(q.reduce((s, e) => s + (mota(e[1]) ? 1 : 0), 0) / 14);
+  for (const [s, o] of q) { if (mota(o) ? m++ % nm : ++g > 36) continue; const c = fxCifra(o, 0); if (c) L.push([s, c]); }
+  if (!L.length) return;
+  for (const G of net.peers) {
+    if (!G.conn.open) continue; const Q = players.find(p => p.idx === G.idx); if (!Q) continue;
+    const hw = G.gview.w / 2 + 420, hh = G.gview.h / 2 + 420, l = L.filter(([, c]) => { const x = c.x ?? c.x1, y = c.y ?? c.y1; return x === undefined || Math.abs(x - Q.x) < hw && Math.abs(y - Q.y) < hh; }); if (!l.length) continue;
+    const ch = G.fast && G.fast.open ? G.fast : G.conn, dc = ch.dataChannel; if (dc && dc.bufferedAmount > 90000) continue;
+    const msg = { k: 'fx', l }; if (!(G.fast && sendFast(G.fast, msg))) netSendTo(G, msg);
+  }
+}
+function guestFx(l) { if (state !== 'netguest' || !game || game.waiting) return; const few = OPT.fx === 'bajo' || autoFew; l.forEach(([s, c], i) => { if (few && c.vx !== undefined && i % 2) return; const o = fxLee(c); if (!o) return; const t = o.t || 0; (s ? kfx : rfx)(o); if (t) o.t = t; }); }
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
   if (net.role !== 'host' || !netOn() || players.length < 2) return;
@@ -445,6 +476,7 @@ function netGuestData(m) {
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
   if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0 })); solids = props.filter(o => o.solid); buildSolidGrid(); mapWalls = (m.w || []).map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {})); if (m.isl) NAMEK_ISL = m.isl; baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) { WORLD.w = m.ws; WORLD.h = m.wh || m.ws; } if (m.ft && ftOn()) genProps(); }   // los mapas modelados en 3D se generan igual en todos
   if (m.k === 'doors') { m.d.forEach((v, i) => { if (mapDoors[i]) mapDoors[i].open = !!v; }); rebuildWalls(); }
+  if (m.k === 'fx') { guestFx(m.l); return; }
   if (m.k === 'qb') { if (props[m.i]) props[m.i].v = m.v; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {}));
   else if (m.k === 'start') {
@@ -768,7 +800,7 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) { render(); drawJoystick(); } else renderMenuBg(dt);
+    if (P) { net.pinta = true; try { render(); } finally { net.pinta = false; } drawJoystick(); } else renderMenuBg(dt);
   } catch (err) {
     console.error(err);
   }

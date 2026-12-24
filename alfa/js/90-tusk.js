@@ -51,13 +51,11 @@ function tkMuzzle(Q) {   // la punta del dedo gira y suelta la uña
 function tkHoleDraw(z, x, y, fade) {
   const g = ctx, t = game.t, r = z.r, gold = z.act >= 4, rgb = gold ? TK_GOLD : TK_PINK, grow = rkOut(Math.min(1, z.t / 0.2)), R = r * 1.3 * (0.4 + 0.6 * grow), sd = Math.floor(z.x * 0.1 + z.y * 0.07);
   g.save(); g.globalAlpha = fade;
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12, rr = R * (1.35 + 0.2 * tkH(i, sd)); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill();   // tierra removida
-  g.fillStyle = '#050208'; g.beginPath(); for (let i = 0; i < 14; i++) { const a = i * TAU / 14, rr = R * (0.92 + 0.14 * tkH(i, sd + 1)); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill();   // el pozo
-  g.save(); g.clip();
-  g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.globalAlpha = 0.75 * fade; tkSpiral(g, x, y, R * 0.95, t * 9, 1.8); g.stroke();
-  g.globalAlpha = 0.35 * fade; g.lineWidth = 1; tkSpiral(g, x, y, R * 0.95, t * 9 + Math.PI, 1.8); g.stroke();
-  g.restore();
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * fade; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.6; efCirc(g, x, y, R * 0.98);
+  g.drawImage(cdSoft('0,0,0'), x - R * 1.75, y - R * 1.7, R * 3.5, R * 3.5); if (fade > 0.05) efMarca(g, x, y, R * 1.5, 0.55, rgb, sd % 6, 0);
+  if (OPT.fx !== 'bajo') for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + tkH(i, sd), d = R * (1.02 + 0.2 * tkH(i, sd + 3)); efPiedra(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.16 + 0.12 * tkH(i, sd + 5)), i + sd, a, fade); }   // cascotes del borde
+  g.globalAlpha = fade; g.fillStyle = '#050208'; g.beginPath(); g.ellipse(x, y, R, R, 0, 0, TAU); g.fill();   // el pozo: hebras que giran más deprisa cuanto más hondo
+  for (const [m, v, al, c] of [[1.12, 5, 1, rgb], [0.78, 9, 0.9, rgb], [0.42, 15, 0.9, '255,255,255']]) { const q = R * m; g.save(); g.translate(x, y); g.rotate(t * v); g.globalAlpha = al * fade; g.drawImage(efEspiral(c, m > 1 ? 4 : 3), -q, -q, q * 2, q * 2); g.restore(); }
+  g.globalAlpha = 0.9 * fade; g.drawImage(cdSoft('5,2,8'), x - R * 0.36, y - R * 0.36, R * 0.72, R * 0.72);
   for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + t * 3; omLikeStar(g, x + Math.cos(a) * R * 1.12, y + Math.sin(a) * R * 1.12, 3, gold ? '#fde047' : '#fbcfe8', a); }
   g.restore(); g.globalAlpha = 1;
   if (Math.random() < 0.15) rfx({ k: 'tkdirt', x: z.x + rand(-r, r), y: z.y + rand(-r, r), vx: rand(-40, 40), vy: rand(-40, 40), drag: 0.2, life: 0.4 });

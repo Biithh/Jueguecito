@@ -153,10 +153,24 @@ def chocolate():   # tableta de chocolate a medio abrir: ocho onzas con bisel, p
         for s in (-1, 1): B(c, True).add(tr(cbox(33, 34, 9, 5), 70-i*36, s*18.5, 14), ['#6a3518', '#61300f'][(i+(s > 0)) % 2]); B(c, True).add(tr(cbox(21, 22, 5, 1), 70-i*36, s*18.5, 20.6), '#7a4120')
     z = [(-14+(9 if k % 2 else 0)+R(-3, 3), -42+k*8.4) for k in range(11)]; slab(Polygon([(-34, -42)]+z+[(-34, 42)]), 3, 25, '#c9d3de', acero(), 1.4)
     slab(Polygon([(-92, -44), (-26, -44), (-22, -20), (-27, 6), (-21, 26), (-26, 44), (-92, 44)]), 2, 28, '#2f7fe0', tela_(), 3); slab(Polygon([(-80, -44.4), (-66, -44.4), (-66, 44.4), (-80, 44.4)]), 2, 29, '#f3f7ff', tela_(), 1); slab(Point(-46, 0).buffer(13), 20, 30, '#ffd23c', tela_(), 1.4)
+def pendon():   # estandarte que tira hacia +x: tela con pliegues, cola de golondrina, cenefa crema y un sol bordado; asta de madera con punta dorada
+    yc = -30; H = 40; onda = lambda X, Y: 30 + (np.sin(X*.075+Y*.018)*8+np.sin(X*.15-Y*.03+1)*2.6)*np.clip((X+66)/60, .15, 1)
+    def cf(X, Y, Z):
+        X, Y = X.ravel(), Y.ravel(); d = np.minimum(H-np.abs(Y-yc), 92-X-np.maximum(0, 30-np.abs(Y-yc)*.9)); r = np.hypot(X-2, Y-yc); a = np.arctan2(Y-yc, X-2); c = np.where(((d > 4) & (d < 9))[:, None], lin('#ffe9bd'), lin('#e0561a')); c = np.where((r < 15+7*np.abs(np.cos(a*5))**3)[:, None], lin('#ffc93f'), c); c = np.where((r < 11)[:, None], lin('#fff1b8'), c); s = np.cos(X*.075+Y*.018); return c*(.82+.2*s)[:, None]
+    terrain(-66, yc-H, 92, yc+H, 1.6, lambda X, Y: onda(X, Y), cf, mat('pendon', .7, noise=.06, nscale=2, bump=.12, bscale=60, ao=.8), True, lambda X, Y: X < 62+28*np.abs(Y-yc)/H, 'pendon')
+    B(wood(), True).add(tube([(-68, -80, 40), (-68, 92, 34)], 4.6, 12), '#8a5a2e'); o = gold()
+    for y in (yc-H+5, yc, yc+H-5): B(o, True).add(tr(torus(6.4, 1.9, 20, 8), -68, y, 39, 0, 1, ('X', math.pi/2)), '#e9b949')
+    B(o, True).add(tr(ball(8.5, 18), -68, -84, 41), '#f0c04e'); B(o, True).add(tr(ball(5, 14), -68, -94, 41), '#ffd978')
+def escudo():   # escudo curvo visto desde arriba, con la cara hacia +x: placa de acero, esmalte naranja, borde y bollón dorados, y el asa por dentro
+    arc = lambda r, a: [(-46+r*math.cos(q), r*math.sin(q)) for q in np.linspace(-a, a, 40)]
+    slab(Polygon(arc(78, 1.06)+arc(64, 1.06)[::-1]), 0, 26, '#aeb8c6', acero(), 3); slab(Polygon(arc(88, .98)+arc(77, .98)[::-1]), 2, 32, '#e8641c', mat('esmalte', .24, noise=.06, coat=.8, ao=.6), 4); o = gold()
+    for s in (-1, 1): slab(Polygon([(-46+r*math.cos(a), r*math.sin(a)) for r, a in ((60, s*.97), (92, s*.97), (90, s*1.13), (62, s*1.13))]), 0, 35, '#e9b949', o, 2)
+    for a in (-.62, -.31, .31, .62): B(o, True).add(tr(ball(4, 14), -46+84*math.cos(a), 84*math.sin(a), 31), '#ffd978')
+    B(o, True).add(tr(ball(14, 26), 41, 0, 20), '#f0c04e'); B(mat('vidrio', .15, emit=3, noise=0), True).add(tr(ball(6.5, 18), 46, 0, 31), '#ffd98a'); B(piel(), True).add(tube([(12, -26, 14), (0, -14, 14), (0, 14, 14), (12, 26, 14)], 4, 10), '#5b3a22')
 def lanza():
-    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob, nitro, mangual, muneco, estrellah, penasco, chocolate)): grupo(f, (i-5)*200, 0, 0, 0, 1)
+    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob, nitro, mangual, muneco, estrellah, penasco, chocolate, pendon, escudo)): grupo(f, (i-6)*200, 0, 0, 0, 1)
 def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 2200, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
-    shoot(out, 0, 0 if q != 'lanza' else 1000, s, s if q != 'lanza' else 1200, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 2600, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
+    shoot(out, 0, 0 if q != 'lanza' else 1200, s, s if q != 'lanza' else 1400, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})
