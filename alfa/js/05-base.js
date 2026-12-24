@@ -442,6 +442,8 @@ const ICON_BY_NAME = { 'Ojo certero': 'crosshair', 'Golpe brutal': 'burst', 'Pot
 function iconFor(name, desc) {
   if (ICON_BY_NAME[name]) return ICON_BY_NAME[name];
   const d = (name + ' ' + (desc || '')).toLowerCase(); if (/con la tecla/.test(d) && /nueva habilidad/.test(d)) return 'f1';   // f0, f1 y f2: el icono propio de la habilidad, la C y la ulti (Fulgor.icono)
+  if (/mejora la ulti/.test(d)) return 'f2'; if (/mejora «/.test(d)) return 'f0';
+  { const c = P && P.c, ev = c && typeof EVO !== 'undefined' && EVO[c.id]; if (c) for (const [k, n] of [['f2', c.ult && c.ult.name], ['f1', ev && ev.sec && ev.sec[0]], ['f0', c.ability && c.ability.name]]) if (n && n.length > 3 && n.toLowerCase().split(' / ').some(q => d.includes(q.replace(/[¡!¿?]/g, '')))) return k; }   // habla de una técnica suya: lleva su emblema
   const rules = [['congel|hielo|escarcha|frío', 'snow'], ['fuego|quem|llama|infierno', 'flame'], ['rayo|trueno|eléctr', 'bolt'], ['explo|bomba|granada', 'bomb'],
     ['veneno|ácido|acido|sangre', 'drop'], ['clon|ejército|brotes', 'clones'], ['escudo|barrera|invencible|burbuja|intocable', 'shield'],
     ['cura|vida', 'heart'], ['tiempo de espera|a menudo|recarg', 'hourglass'], ['velocidad de ataque|cadencia|rápid|veloz|ráfaga', 'fast'],
@@ -449,7 +451,6 @@ function iconFor(name, desc) {
     ['crít', 'crosshair'], ['daño|fuerte|potente|pesado|filo|afilad', 'sword'], ['velocidad|pies|correr', 'boot']];
   rules.unshift(['cargador|munici', 'ammo'], ['muro|barricada', 'shield'], ['moneda|dinero|botín', 'moneda'], ['experiencia', 'book']);
   for (const [re, k] of rules) if (new RegExp(re).test(d)) return k;
-  if (/mejora la ulti/.test(d)) return 'f2'; if (/mejora «/.test(d)) return 'f0';
   for (const [re, k] of [['probabilidad|acert|punter|apunt', 'crosshair'], ['golpe|puñet|tajo|espada|corte|garra|mordis|pinch', 'sword'], ['protec|resist|defen|aguant', 'shield'], ['salt|parpade|embest|rodar|vuel|desliz|camina', 'boot'], ['dura|segundos|\\d s\\b|tiempo', 'hourglass'], ['grande|radio|área|ancho|tamaño|cerca', 'burst'], ['atrae|recoge|absor', 'magnet'], ['atravies|perfora', 'pierce'], ['dos|doble|tres|cuatro|veces|más|otro|otra', 'clones']]) if (new RegExp(re).test(d)) return k;
   return 'star';
 }
