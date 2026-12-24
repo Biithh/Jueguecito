@@ -695,7 +695,7 @@ function drawNaipes(cx, cy, aire) {
     if (!suelo) { const b = (o.i - (o.n - 1) / 2) * 0.3, s = Math.min(1, o.t / 0.12), fx = o.x + Math.sin(b) * 95 * (R ? s : 0.2), fy = o.y - 62 * (R ? s : 0.5) + (1 - Math.cos(b)) * 80, q = u * u, z = 46 * Math.sin(Math.PI * Math.sqrt(u)) + 8; efNaipe(g, o.c, fx + (o.tx - fx) * q - cx, fy + (o.ty - fy) * q - cy - z, o.h * (R ? 0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, u * 1.1) / 2) : 0.8 + 0.4 * Math.sin(Math.PI * u)), b + (o.a - b) * u, R ? 1 : Math.cos((1 - u) * Math.PI), s, z); continue; }
     if (!o.golpe) { o.golpe = 1; if (R) { kfx({ k: 'hkcrater', x: o.tx, y: o.ty, r: 74, life: 5, v: o.i % 4, rot: o.i * 1.3 }); rkGlow(o.tx, o.ty, 105, 0.3, o.i % 2 ? '96,165,250' : '248,113,113'); game.shake = Math.max(game.shake, 8); } kjDust(o.tx, o.ty, R ? 46 : 22, R ? 0.7 : 0.4); }
     const v = o.t - T0 - T1, bote = 1 + 0.12 * Math.exp(-v * 9) * Math.cos(v * 30); if (R) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (0.3 + 0.12 * Math.sin(o.t * 5 + o.i)); g.drawImage(rkGlowSpr(o.i % 2 ? '96,165,250' : '248,113,113'), o.tx - cx - 92, o.ty - cy - 112, 184, 224); g.restore(); }
-    efNaipe(g, o.c, o.tx - cx, o.ty - cy, o.h * bote, o.a, 1, al, 2);
+    o._v = (o._v === undefined ? 1 : o._v) + ((v > 0.45 && hayDebajo(o.tx, o.ty, o.h * 0.42, o.h * 0.55) ? 0.62 : 1) - (o._v === undefined ? 1 : o._v)) * 0.12; efNaipe(g, o.c, o.tx - cx, o.ty - cy, o.h * bote, o.a, 1, al * o._v, 2);   // ya clavadas, se aclaran si tapan a un enemigo
   }
   g.globalAlpha = 1;
 }

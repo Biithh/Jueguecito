@@ -12,12 +12,13 @@ const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   //
 const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
 let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
-  const D = FT_DATA[curBiome], F = FT[curBiome]; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
+  const D = FT_DATA[curBiome], F = FT[curBiome]; ftPreload(curBiome); for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
   for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
-function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); } }
+const FT_HOJA = new Set('barco bosque camping cementerio ciudad claro coliseo cristal cubos desierto estrella hogwarts jurasico laberinto namek nave nieve ooo pantano reino sanctum shibuya super tren'.split(' '));
+function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = F.sinfoto ? null : artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';
@@ -71,7 +72,7 @@ const hayDebajo = (x, y, w, h) => { for (const e of enemies) if (!e.dead && Math
 const domTapa = (x, y, r) => zones.some(z => ((z.type === 'domain' && z.hp > 0) || z.type === 'concert' || z.fx === 'hqdom') && z.t < z.life && d2(z.x, z.y, x, y) < (z.r + r * 0.6) ** 2) || players.some(q => q.frField && q.frField.t > 0 && d2(q.frField.x, q.frField.y, x, y) < (q.frField.R + r * 0.6) ** 2);   // dentro de un dominio o de un escenario no asoman las copas del mapa
 function ftAir(cx, cy) {
   const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome], paso = 1 - Math.exp(-clamp(t - (ftAirT || 0), 0, 0.2) * 17); ftAirT = t; g.save(); g.translate(-cx, -cy);   // las copas se abren en unas décimas en cuanto hay alguien debajo, y se cierran más despacio
-  for (let i = 0; i < D.copa.length; i++) { const T = D.copa[i], [x, y, r, k, s] = T; if (!cdSee(x, y, r + 30)) continue; const C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C) continue; const near = players.some(Q => !Q.dead && Q === me && d2(Q.x, Q.y, x, y) < (r * 0.95 * (C[2] || 1) + 8) ** 2), ocu = !near && enemies.some(e => !e.dead && d2(e.x, e.y, x, y) < (r * 0.92 * (C[2] || 1) + e.r * 0.4) ** 2), dom = domTapa(x, y, r), to = dom ? 0 : near || ocu ? 0.28 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * (to < T.al ? paso : paso * 0.35); if (T.al < 0.01) continue; g.globalAlpha = T.al; const [sx, sy] = C[1](s); ftPiece(g, C[0], sx, sy, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.4, y + Math.cos(t * 0.7 + i) * 1.6, r / 100 * (1 + 0.01 * Math.sin(t * 1.1 + i))); }
+  for (let i = 0; i < D.copa.length; i++) { const T = D.copa[i], [x, y, r, k, s] = T; if (!cdSee(x, y, r + 30)) continue; const C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C) continue; const near = players.some(Q => !Q.dead && Q === me && d2(Q.x, Q.y, x, y) < (r * 0.95 * (C[2] || 1) + 8) ** 2), ocu = !near && enemies.some(e => !e.dead && d2(e.x, e.y, x, y) < (r * 0.92 * (C[2] || 1) + e.r * 0.4) ** 2), dom = domTapa(x, y, r), to = dom ? 0 : near || ocu ? F.copaAl || 0.28 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * (to < T.al ? paso : paso * 0.35); if (T.al < 0.01) continue; g.globalAlpha = T.al; const [sx, sy] = C[1](s); ftPiece(g, C[0], sx, sy, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.4, y + Math.cos(t * 0.7 + i) * 1.6, r / 100 * (1 + 0.01 * Math.sin(t * 1.1 + i))); }
   g.globalAlpha = 1; if (F.air) F.air(g, t, low); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 // ---------------------------------------------------------------- ayudantes de ambiente
@@ -675,6 +676,7 @@ function jpValla(g, w, x, y) {   // la valla de la foto cobra vida: con corrient
   const CAR = [[[560, 850], [550, 650], [610, 480], [600, 420]], [[2380, 2500], [2440, 2700], [2580, 2790]]], RAN = [[2690, 1520], [2840, 1660], [2860, 1500], [1500, 420], [2700, 1720]];
   const MAN = [[1600, 1600, 1150, 820, 0.09, 1.25, 0], [1500, 1700, 900, 1150, -0.07, 0.95, 2.2], [1700, 1500, 1250, 640, 0.08, 0.8, 4.1], [1600, 1600, 1160, 830, 0.09, 0.7, -0.22]];
   FT.namek = {
+    copaAl: 0.16,
     bg: '#1a8a80', wet: (x, y) => !onIsland(x, y),
     copa: { a: [HOJA, v => [130 + v * 260, 130]], b: [HOJA, v => [650 + v * 260, 130]], c: [HOJA, () => [130, 390]], d: [HOJA, () => [390, 390]], m: [HOJA, () => [780, 390]] },
     gen() { NAMEK_ISL = FT_DATA.namek.isl.map(([x, y, r], i) => ({ x, y, r, seed: i })); },
