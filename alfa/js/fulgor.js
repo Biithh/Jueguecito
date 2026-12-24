@@ -108,7 +108,7 @@ claude D G SG
 chatgpt N P MU
 grok P X PH
 gemini D F SD
-copilot P J HU
+copilot P H HU
 perplexity G M GS
 metaai D H OP
 duo F P BV

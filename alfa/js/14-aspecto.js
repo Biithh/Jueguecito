@@ -1934,7 +1934,7 @@ function drawBullet(b, cx, cy) {
     case 'bone': snBoneDraw(b, x, y); break;   // Sans (103-sans.js)
     case 'snbeam': break;   // el rayo lo dibuja la calavera (103-sans.js)
     case 'rock': {   // roca de verdad: piedra irregular que gira
-      if (P && (P.c.id === 'verde' || P.c.id === 'golem')) { drawHkBoulder(b, x, y); break; }   // 69-verde.js
+      if (P && (P.c.id === 'verde' || P.c.id === 'golem' || P.c.id === 'cole' && b.r > 15)) { drawHkBoulder(b, x, y); break; }   // 69-verde.js
       if (artGet(EF_TZ)) { b._ef3 = 2; const [sx, sy, sz] = EF_PIEDRA[Math.floor((b.seed || 0) * 7 + b.r) % 2]; ctx.save(); ctx.globalAlpha = 0.4; ctx.drawImage(cdSoft('0,0,0'), x + 6 - b.r * 1.1, y + 11 - b.r * 0.9, b.r * 2.2, b.r * 1.8); ctx.restore(); efTrozo(ctx, sx, sy, sz, x, y, b.r * 1.1 / (sz === 60 ? 26 : 20), game.t * 8 + (b.seed || 0)); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 8 + (b.seed || 0)); const R = b.r;
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(4, R * 0.7, R, R * 0.4, 0, 0, TAU); ctx.fill();
@@ -2385,11 +2385,11 @@ function render() {
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(16,20,44,.85)'; ctx.lineWidth = 3; ctx.strokeText('Aliado', x, y + 34); ctx.fillText('Aliado', x, y + 34); continue;
     }
-    efAura(ctx, x, y, al.r + 13, al.imp ? '#ff4a42' : '#b06cff', 0.75 + 0.2 * Math.sin(game.t * 4), game.t);
-    drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
+    efAura(ctx, x, y, al.r + 13, al.imp ? '#ff4a42' : al.nieve ? '#7fd0ff' : '#b06cff', 0.75 + 0.2 * Math.sin(game.t * 4), game.t);
+    if (al.nieve) efMuneco(ctx, al, x, y); else drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
     let ry = y - al.r - 16; for (let k = 0; k < 6 && rot.some(q => Math.abs(q[0] - x) < 74 && Math.abs(q[1] - ry) < 21); k++) ry -= 21; if (!al.imp && players.some(q => Math.abs(q.x - al.x) < 74 && q.y - cy > ry - 44 && q.y - cy < ry + 20)) ry = y + al.r + 28; rot.push([x, ry]);   // si el jugador lo taparía, la etiqueta baja
 
-    efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : '#a95cff', al.imp || !al.badeline && allies.filter(o => o.c && al.c && o.c.name === al.c.name && !o.badeline).length > 1 ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
+    efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : al.nieve ? '#4fb4ee' : '#a95cff', al.imp || !al.badeline && allies.filter(o => o.c && al.c && o.c.name === al.c.name && !o.badeline).length > 1 ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.nieve ? 'Muñeco de nieve' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)

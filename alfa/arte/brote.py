@@ -1,4 +1,4 @@
-"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita, yoyó bomba, arco, caja de nitro y mangual). python brote.py salida.png piezas"""
+"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita, yoyó bomba, arco, caja de nitro, mangual, muñeco de nieve, shuriken de hielo y peñasco). python brote.py salida.png piezas"""
 from vehiculos import *
 R = lambda a, b: RNG.uniform(a, b)
 def piel(): return mat('sombrero', .3, noise=.18, nscale=.1, ao=.9, coat=.55)
@@ -128,10 +128,29 @@ def mangual():   # cabeza de mangual: bola de hierro con dos zunchos de bronce y
     for i in range(8): a = i*TAU/8+TAU/16; B(acero()).add(tube([(math.cos(a)*44, math.sin(a)*44, 40), (math.cos(a)*86, math.sin(a)*86, 40)], 17, 6, r1=1.2), '#aab3c0')
     for i in range(4): a = i*TAU/4+TAU/8; B(acero()).add(tube([(math.cos(a)*24, math.sin(a)*24, 84), (math.cos(a)*40, math.sin(a)*40, 118)], 13, 6, r1=1), '#c3ccd8')
     B(acero()).add(tube([(0, 0, 90), (0, 0, 124)], 14, 6, r1=1), '#dfe6ee')
+def nieve(): return mat('nievec', .6, noise=.1, nscale=.12, bump=.25, bscale=3, ao=.8)
+def muneco():   # muñeco de nieve visto desde arriba, mirando a +x: tres bolas, zanahoria, carbones, bufanda, ramas y chistera caída hacia atrás
+    N = nieve(); B(N, True).add(tr(ball(52, 40), -12, 0, 30), '#c3d6e6'); B(N, True).add(tr(ball(39, 40), -6, 0, 64), '#d2e1ee'); m = mat('tabla', .7, noise=.3, nscale=.2, ao=.95)
+    for s in (-1, 1): B(m, True).add(tube([(-4, s*30, 66), (8, s*56, 70), (24, s*78, 66)], 3.6, 9, r1=2), '#5b3a1f'); [B(m, True).add(tube([(16, s*68, 68), (16+u, s*(68+w), 68)], 2.4, 7, r1=1), '#5b3a1f') for u, w in ((22, 4), (4, 22))]; B(tela_(), True).add(tr(ball(9, 16), 25, s*80, 67, 0, (1.2, 1, .8)), '#c2342c')
+    B(tela_(), True).add(tr(torus(29, 8, 40, 12), 2, 0, 84), '#d23a30'); B(tela_(), True).add(tube([(10, -28, 86), (0, -46, 80), (-20, -58, 66), (-40, -62, 54)], 7.5, 12, r1=6), '#b92c26'); B(N, True).add(tr(ball(30, 40), 8, 0, 100), '#dbe8f3')
+    B(mat('zana', .55, noise=.2, nscale=.3, ao=.9), True).add(tube([(33, 0, 108), (68, 2, 104)], 7.5, 14, r1=.9), '#f07a1c'); c = mat('carbon', .35, noise=.3, nscale=.4)
+    for s in (-1, 1): B(c, True).add(tr(ball(5, 14), 27, s*12, 122), '#14161c')
+    B(tela_(), True).add(tr(cyl(27, 3.4, 44, 1.4), -7, 0, 126, 0, 1, ('Y', -.22)), '#1d2130'); B(tela_(), True).add(tr(cyl(18, 24, 40, 3), -9, 0, 128, 0, 1, ('Y', -.22)), '#262b3d'); B(tela_(), True).add(tr(torus(18.4, 2.6, 40, 8), -9, 0, 132, 0, 1, ('Y', -.22)), '#7cc4ea')
+def estrellah():   # shuriken de hielo macizo: cuatro hojas facetadas con filo blanco, alma y aro
+    for i in range(4):
+        a = i*TAU/4+.2; c, s = math.cos(a), math.sin(a); g = lambda x, y, z: (c*x-s*y, s*x+c*y, z)
+        V = [g(8, -23, 6), g(90, 0, 8), g(8, 23, 6), g(20, 0, 22), g(46, 13, 7)]; B(cri(), False).add((V, [(0, 1, 3), (1, 4, 3), (4, 2, 3), (0, 3, 2)]), ['#5fb2de', '#4fa3d4', '#69bce6', '#57aada'][i])
+        W = [g(8, -23, 6.4), g(90, 0, 8.4), g(10, -17, 11)]; B(cri(), False).add((W, [(0, 1, 2)]), '#e8f8ff')
+    B(cri(), True).add(tr(torus(19, 6, 40, 12), 0, 0, 18), '#dff4ff'); B(acero(), True).add(tr(cyl(13, 4, 36, 1.5), 0, 0, 14), '#1e4f78')
+def penasco():   # trozo de suelo arrancado: bloques de roca apretados con una costra de tierra y hierba por un lado
+    m = mat('piedrap', .8, noise=.16, nscale=.5, bump=.35, bscale=4, ao=.95); B(m).add(tr(rock(62, .8), 0, 0, 44), '#6a5f56')
+    for a, d, r, z in ((.1, 44, 34, 58), (1.1, 46, 30, 52), (2.2, 50, 27, 40), (3.3, 46, 30, 44), (4.2, 48, 32, 54), (5.2, 46, 34, 62), (5.8, 24, 30, 84), (.9, 20, 24, 86)): B(m).add(tr(rock(r, .85), math.cos(a)*d, math.sin(a)*d, z, rot=a), ['#7d7167', '#5f554d', '#8d8176', '#746960'][int(a*3) % 4])
+    B(mat('tierrap', .95, noise=.35, nscale=.4, bump=.5, bscale=4, ao=.9), True).add(tr(ball(40, 26), -20, 10, 78, .4, (1.1, .85, .8)), '#4c3524'); v = mat('hierbap', .8, noise=.25, nscale=.3)
+    for i in range(260): a, d = R(0, TAU), 40*math.sqrt(R(0, 1)); x, y = -20+math.cos(a)*d*1.1, 10+math.sin(a)*d*.85; q = R(0, TAU) if d < 26 else a+R(-.5, .5); w = R(7, 15); z = 112-(d/40)**2*30; B(v).add(tube([(x, y, z-4), (x+math.cos(q)*w*.6, y+math.sin(q)*w*.6, z+7), (x+math.cos(q)*w, y+math.sin(q)*w, z+6)], 2.6, 5, r1=.4), ['#4d8a2c', '#3c7222', '#63a338', '#447d27'][i % 4])
 def lanza():
-    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob, nitro, mangual)): grupo(f, (i-3)*200, 0, 0, 0, 1)
+    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob, nitro, mangual, muneco, estrellah, penasco)): grupo(f, (i-4.5)*200, 0, 0, 0, 1)
 def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 1400, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
-    shoot(out, 0, 0 if q != 'lanza' else 600, s, s if q != 'lanza' else 800, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 2000, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
+    shoot(out, 0, 0 if q != 'lanza' else 900, s, s if q != 'lanza' else 1100, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})

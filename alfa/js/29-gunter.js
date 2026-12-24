@@ -30,13 +30,21 @@ function drawGuEgg(z, cx, cy) {
 }
 
 // ---------------------------------------------------------------- 3) DESLIZARSE de barriga
+function guPista(g, o, cx, cy) {   // pista de hielo pulido: orilla escarchada irregular, hielo azul, dos surcos blancos y reflejos que corren
+  const x = o.x1 - cx, y = o.y1 - cy, L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1), a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), al = Math.min(1, (1 - o.t / o.life) * 1.8), n = Math.max(4, Math.round(L / 9)); if (L < 6) return;
+  const borde = (w, k) => { const p = new Path2D(); for (const s of [1, -1]) for (let j = 0; j <= n; j++) { const i = s > 0 ? j : n - j, u = i / n, e = Math.min(1, Math.sqrt(Math.min(u * L, (1 - u) * L) / 15) + 0.05); p.lineTo(u * L, s * e * (w + k * (srnd(i, s > 0 ? 6201 : 6202) - 0.5))); } p.closePath(); return p; };
+  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 0.3 * al; g.fillStyle = '#062338'; g.save(); g.translate(1, 3); g.fill(borde(18, 7)); g.restore(); g.globalAlpha = 0.8 * al; g.fillStyle = '#e6f6ff'; g.fill(borde(17, 8)); g.globalAlpha = 0.85 * al; g.fillStyle = '#6db8df'; const P2 = borde(13, 3); g.fill(P2);
+  g.clip(P2); g.globalAlpha = 0.5 * al; g.fillStyle = '#3f8fbf'; g.fill(borde(7, 4)); g.strokeStyle = '#ffffff'; for (const s of [-1, 1]) { g.globalAlpha = 0.75 * al; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(i / n * L, s * (6 + 0.8 * Math.sin(i * 1.3 + s))); g.stroke(); }
+  for (let i = 0; i < L / 46; i++) { const u = (i * 46 + 20 + 24 * srnd(i, 6203)) % L; g.globalAlpha = al * (0.25 + 0.3 * Math.max(0, Math.sin(game.t * 3 + i * 1.7))); g.save(); g.transform(1, 0, -0.7, 1, u, 0); g.fillStyle = '#ffffff'; g.fillRect(0, -14, 9, 28); g.fillRect(13, -14, 3, 28); g.restore(); }
+  g.restore();
+}
 function guSlideFx(Q, cx, cy) {
   const dt = game.t - Q.guSlide; if (!(dt >= 0 && dt < 0.9)) return;
   const st = Q._gu || (Q._gu = {}), active = !!Q.dash;
-  if (st.slide !== Q.guSlide) { st.slide = Q.guSlide; st.last = null; guDrops(Q.x, Q.y, 8, undefined, 0, 120); rkRing(Q.x, Q.y, 8, 50, 0.3, 4, '186,230,253', 0); }
+  if (st.slide !== Q.guSlide) { st.slide = Q.guSlide; st.last = null; st.pista = null; guDrops(Q.x, Q.y, 8, undefined, 0, 120); rkRing(Q.x, Q.y, 8, 50, 0.3, 4, '186,230,253', 0); }
   if (active) {
     const a = Math.atan2(Q.dash.vy, Q.dash.vx);
-    if (st.last && game.t - st.lt > 0.03) kfx({ k: 'guslick', x1: st.last[0], y1: st.last[1], x2: Q.x, y2: Q.y, life: 1.6 });
+    if (!st.pista) st.pista = kfx({ k: 'guslick', x: Q.x, y: Q.y, x1: Q.x, y1: Q.y, x2: Q.x, y2: Q.y, life: 2.4 }); else { st.pista.x2 = Q.x; st.pista.y2 = Q.y; st.pista.t = 0; }
     if (!st.last || game.t - st.lt > 0.03) { st.last = [Q.x, Q.y]; st.lt = game.t; }
     if (Math.random() < 0.7) for (const k of [-1, 1]) guDrops(Q.x - Math.sin(a) * k * 12, Q.y + Math.cos(a) * k * 12, 1, a + Math.PI + k * 1.2, 0.3, 140);
     for (const e of enemies) { if (e.dead || e._guS === Q.guSlide) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < (Q.r + e.r + 8) ** 2) { e._guS = Q.guSlide; jkPow(e.x, e.y, 24, 0.22); avStars(e.x, e.y, 3, 120); } }
@@ -77,8 +85,7 @@ function drawGunterGround(cx, cy) {
       g.fillStyle = '#16a34a'; g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * TAU, rr = r * (0.75 + 0.25 * Math.sin(a * 3 + o.seed)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill();
       g.globalAlpha = 0.6 * (1 - f); g.fillStyle = '#dcfce7'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.2, r * 0.25, r * 0.1, -0.4, 0, TAU); g.fill();
     } else if (o.k === 'guslick') {   // estela mojada del deslizamiento, con brillo
-      const f = o.t / o.life; g.lineCap = 'round'; g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = '#0c4a6e'; g.lineWidth = 22; g.beginPath(); g.moveTo(o.x1 - cx, o.y1 - cy); g.lineTo(o.x2 - cx, o.y2 - cy); g.stroke();
-      g.globalAlpha = 0.5 * (1 - f) * (0.6 + 0.4 * Math.sin(game.t * 6 + o.x1 * 0.05)); g.strokeStyle = '#bae6fd'; g.lineWidth = 3; g.stroke();
+      guPista(g, o, cx, cy);
     }
   }
   g.globalAlpha = 1;

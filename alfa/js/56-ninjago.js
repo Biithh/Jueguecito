@@ -125,6 +125,7 @@ const ZN_I = '125,211,252', ZN_W = '240,249,255';
 function znStar(g, x, y, R, rot, glow) {   // shuriken de 4 puntas de hielo con filo blanco y agujero central
   g.save(); g.translate(x, y); g.rotate(rot);
   if (glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(ZN_I), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (R > 9 && efPieza(g, 8, 0, 0, R * 2.15, 0, 1, 0)) { g.restore(); return; }
   g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a + Math.PI / 4) * R * 0.32, Math.sin(a + Math.PI / 4) * R * 0.32); } g.closePath();
   g.fillStyle = '#bae6fd'; g.fill(); g.strokeStyle = '#0369a1'; g.lineWidth = Math.max(1, R * 0.12); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.lineTo(Math.cos(a + 0.35) * R * 0.3, Math.sin(a + 0.35) * R * 0.3); } g.fill();

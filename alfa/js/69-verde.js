@@ -81,6 +81,7 @@ function hkJumpDraw(Q, x, y, c, a) {   // en el aire: sube alto, crece, su sombr
 function hkRip() { const a = P.angle, x = P.x + Math.cos(a) * 30, y = P.y + Math.sin(a) * 30; hkCrater(x, y, 40, 3); hkRocks(x, y, 8, 160); hkDust(x, y, 5, 14, 90, 0.8); game.shake = Math.max(game.shake, 5); }
 function drawHkBoulder(b, x, y) {   // trozo de suelo arrancado: alto en el aire, con sombra en el suelo y tierra que cae
   const g = ctx, f = b._l0 ? 1 - b.life / b._l0 : (b._l0 = b.life, 0), h = 10 + Math.sin(Math.min(1, f * 1.6) * Math.PI) * 40, R = b.r * 1.5;
+  if (artGet('fx-lanza')) { g.save(); g.globalAlpha = 0.5 - h * 0.004; g.drawImage(cdSoft('0,0,0'), x - R * 1.35 + h * 0.3, y - R * 1.1 + h * 0.5, R * 2.7, R * 2.4); g.restore(); efPieza(g, 9, x, y - h * 0.5, R * 2.5 * (1 + h / 150), game.t * 5 + (b.seed || 0), 1, 0); if (Math.random() < 0.5) rfx({ k: 'hkrock', x: b.x + rand(-R, R) * 0.5, y: b.y, z: h, vz: 0, g: 600, vx: rand(-30, 30), vy: rand(-30, 30), drag: 0.5, life: 0.6, rot: 0, vr: 6, s: rand(2, 4), c: '#57534e', seed: 1 }); return; }
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 4, R * 0.9, R * 0.45, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   g.save(); g.translate(x, y - h); g.rotate(game.t * 5 + (b.seed || 0));
   g.fillStyle = '#57534e'; g.strokeStyle = '#1c1917'; g.lineWidth = 2.5; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, rr = R * (0.75 + 0.25 * Math.sin(k * 2.7 + 1)); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke();
