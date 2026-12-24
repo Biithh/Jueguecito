@@ -2535,7 +2535,7 @@ function render() {
   if (curBiome === 'helado') dhAir(cx, cy);   // efectos del Reino Helado (130-deshielo.js)
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
   ctx.textAlign = 'center';
-  for (const t of texts) { const x = t.x - cx, y = t.y - cy; if (x > -160 && y > -60 && x < VW + 160 && y < VH + 60) efTexto(ctx, t, x, y); }   // 150-efectos.js
+  efTextos(cx, cy);   // 150-efectos.js
   ctx.globalAlpha = 1;
   if (P.hurtFlash > 0) {
     const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);

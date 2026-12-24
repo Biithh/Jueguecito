@@ -2663,6 +2663,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Tajos con la punta afilada (antes cortada a escuadra), sombra de Duo con forma de búho, linterna de Doraemon con luz de verdad, ráfaga de The Aura Farmer en llamas, Gólem modelado en Blender, grietas del color del suelo también con efectos reducidos y rótulos de la base que ya no se pisan.
 - Repaso automático de los 138 personajes (todas sus técnicas): sin errores.
 
+## Alfa · Supermercado, rótulos que no se pisan y resto de la ronda 20 (24-12-2026)
+- **Supermercado**: estanterías nuevas en Blender con género de verdad (cajas, bolsas, botes, latas, tarros), cabeceras de oferta, expositores de cartón y medallones por pasillo. Todo se alcanza a pie, ningún enemigo se atasca y los clientes rodean los expositores.
+- **Cifras y rótulos del combate**: ninguno se escribe encima de otro, en los 138 personajes (`efTextos`). Si no caben, se quedan los rótulos y sobran las cifras.
+- Rehechos: torbellino y martillazo de Cole (se ve al ninja dentro), estela de Rayo McQueen, danza de fuego de Tanjiro, salva de flechas de Link, uñas de Tusk, bastón de Gambito y aviso del círculo de MrBeast.
+- **Reino Helado**: los avisos esperan mientras sale el título o el jefe; el contador de combo se lee.
+
 ## Alfa · Cosas que no se veían o no cumplían su texto (24-12-2026, noche)
 - Hecho: once zonas que hacían daño sin dibujo (entre ellas las grietas de lava de Namek); bancos de la base en los que te sientas; tomatazos del Coliseo; rachas de los enemigos acelerados; panel del arma sin «NaN»; el escudo del Capitán América rebota de enemigo en enemigo; legendarias de Tron y Steven; «Multidisparo» y «Perforación» ya no se ofrecen a quien no le sirven.
 - Probado: todas las mejoras, legendarias y evoluciones de los 138, una a una y con las cuatro técnicas, sin errores ni valores rotos.

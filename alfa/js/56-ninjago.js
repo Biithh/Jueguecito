@@ -34,7 +34,7 @@ function drawSpinjitzu(Q, c, x, y) {
   const hx = q => '#' + q.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), low = OPT.fx === 'bajo', H1 = efHoja('fx-humo', hx(E.a), 512, 256), H2 = efHoja('fx-humo', hx(E.b), 512, 256);
   if (H1 && H2) {   // tornado del elemento en volumen: bocanadas teñidas por capas, vetas doradas y su materia arrastrada (llamas, rocas, hielo o rayos)
     const r = R * 1.45; g.globalCompositeOperation = 'source-over';
-    for (let j = 4; j >= 0; j--) { const rr = r * (0.14 + 0.17 * j), n = (low ? 3 : 5) + j * (low ? 1 : 2), v = 13 - j * 1.5; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * v + j, s = r * (0.2 + 0.04 * j); g.globalAlpha = K * (0.72 - 0.07 * j); efCuadro(g, (i + j) % 2 ? H1 : H2, 128, i % 3, x + Math.cos(a) * rr, y - (4 - j) * 3 + Math.sin(a) * rr, s, a + 1.4); } }
+    for (let j = 4; j >= (c.id === 'cole' ? 2 : 0); j--) { const rr = r * (0.14 + 0.17 * j), n = (low ? 3 : 5) + j * (low ? 1 : 2), v = 13 - j * 1.5; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * v + j, s = r * (0.2 + 0.04 * j); g.globalAlpha = K * (0.72 - 0.07 * j); efCuadro(g, (i + j) % 2 ? H1 : H2, 128, i % 3, x + Math.cos(a) * rr, y - (4 - j) * 3 + Math.sin(a) * rr, s, a + 1.4); } }
     for (let j = 0; j < (low ? 3 : 6); j++) efTajo(g, x, y - (5 - j) * 2.4, r * (0.3 + 0.15 * j), t * (17 - j * 1.6) + j * 2.1, 4.2, 1, 0.12, j === 3 ? '#facc15' : hx(j % 2 ? E.b : E.c), K * (c.id === 'cole' ? 0.28 : j === 3 ? 0.55 : 0.8));
     if (!low) for (let i = 0; i < 9; i++) { const a = t * (7 + 3 * srnd(i, 3321)) + i * 1.9, d = r * (0.6 + 0.5 * srnd(i, 3322)), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.globalAlpha = K; if (c.id === 'kai') efLengua(g, i % 3 ? 'fuego' : 'oro', X, Y, r * 0.6, a - 1.9, t + i * 0.3, K, i % 2); else if (c.id === 'cole') { const q = EF_PIEDRA[i % 6]; efTrozo(g, q[0], q[1], q[2], X, Y, 0.34, a * 2); } else if (c.id === 'zane') { const s = 7 + 5 * srnd(i, 3323); g.save(); g.translate(X, Y); g.rotate(a * 2); const q = g.createLinearGradient(-s, 0, s, 0); q.addColorStop(0, '#6cc8f4'); q.addColorStop(0.5, '#ffffff'); q.addColorStop(1, '#a8e4ff'); g.fillStyle = q; g.beginPath(); g.moveTo(-s, 0); g.lineTo(0, -s * 0.4); g.lineTo(s * 1.4, 0); g.lineTo(0, s * 0.4); g.closePath(); g.fill(); g.restore(); } }
     g.globalCompositeOperation = 'lighter';
@@ -43,7 +43,8 @@ function drawSpinjitzu(Q, c, x, y) {
     g.globalAlpha = (0.85 - i * 0.06) * K; g.strokeStyle = `rgb(${col})`; g.lineWidth = Math.max(2, 9 - i);
     for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(x, yy, rr, a0 + j * Math.PI, a0 + j * Math.PI + 2.4 - i * 0.12); g.stroke(); }
   }
-  g.globalAlpha = K; g.drawImage(rkGlowSpr(E.c), x - 18, y - 30, 36, 36);   // núcleo brillante (el ninja dentro)
+  g.globalAlpha = 0.55 * K; g.drawImage(rkGlowSpr(E.c), x - 34, y - 34, 68, 68);   // núcleo brillante, con el ninja girando dentro
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95 * K; drawAvatar(c, x, y - 4, t * 16, { pl: Q, big: true, t }); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   // hilos dorados que salen despedidos
   if (Math.random() < 0.6) { const a = Math.random() * TAU; rfx({ k: 'njwisp', x: Q.x, y: Q.y, a, va: rand(8, 12), r0: R * 0.8, life: rand(0.3, 0.5), col: Math.random() < 0.5 ? NJ_GOLD : E.b }); }
@@ -84,8 +85,10 @@ function kaSlashFx(s, x, y, f) {   // arco de llamas que sigue al tajo + brasas;
 }
 function drawKaiTrail(z, x, y, f) {   // la estela: suelo quemado con llamas que bailan y se van apagando
   const g = ctx, k = Math.min(1, z.t / 0.1) * (1 - f), s = 22 * (1 - f * 0.45);
-  g.globalAlpha = 0.32 * Math.min(1, z.t / 0.1) * (1 - f * f); g.fillStyle = '#1c0a05'; g.beginPath(); g.ellipse(x, y, z.r * 0.95, z.r * 0.75, 0, 0, TAU); g.fill();
+  g.globalAlpha = 0.32 * Math.min(1, z.t / 0.1) * (1 - f * f); g.drawImage(cdSoft('28,10,5'), x - z.r * 1.9, y - z.r * 1.5, z.r * 3.8, z.r * 3);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr('249,115,22'), x - z.r * 1.3, y - z.r * 1.3, z.r * 2.6, z.r * 2.6);
+  const M = Math.abs(z.x * 0.37 + z.y * 0.61), q = srnd(Math.floor(M), 6111), au = clamp(z.t * 5, 0, 1);   // cada mata de fuego sale distinta: alto, sitio, ritmo e inclinación
+  if (artGet('fx-llama') || efLlamas(...EF_LL.fuego)) { g.globalCompositeOperation = 'source-over'; const n = OPT.fx === 'bajo' ? 3 : 5; for (let i = 0; i < n; i++) { const h = srnd(Math.floor(M) + i * 7, 6112), w = srnd(Math.floor(M) + i * 3, 6114) - 0.5, l = (i + 0.5) / n - 0.5, A = z.a === undefined ? q * 6 + i * 2.1 : z.a, d = z.a === undefined ? z.r * 0.8 * h : 0; efLengua(g, 'fuego', x + Math.cos(A) * (l * 54 + d) - Math.sin(A) * w * 26, y + Math.sin(A) * (l * 54 + d) + Math.cos(A) * w * 26, z.r * (1.1 + 1.5 * h * h) * (1 - f * 0.6) * au, -1.57 + (srnd(Math.floor(M) + i, 6113) - 0.5) * 1.3, game.t * (0.9 + 0.5 * h) + q * 5 + i * 0.37, k * 0.95, (Math.floor(M) + i) & 1); } } else
   for (let i = 0; i < 3; i++) { const a = i * 2.1 + (z.x % 7), d = z.r * 0.4; njFlame(g, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, s * (0.8 + 0.2 * i), game.t, i * 2 + z.x, k * 0.9, f < 0.3); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.08 * k) njEmbers(z.x, z.y, 1, 50);
@@ -206,7 +209,7 @@ function jyDrawAir(g, o, cx, cy, f) {
 const CN_S = '168,162,158', CN_G = '250,204,21';
 function cnSlab(x, y, a, s, delay) { const o = rfx({ k: 'cnslab', x, y, a, s, life: 0.9, rot: rand(-0.4, 0.4) }); o.t = -(delay || 0); }
 function cnPunchFx(s) {   // cada martillazo: polvo, trozos de roca y una grieta corta en el suelo delante
-  if (s._cn) return; s._cn = true; let hit = false;
+  if (s._cn) return; s._cn = true; let hit = false; rfx({ k: 'cngolpe', x: s.x, y: s.y, a: s.ang, R: s.range, life: 0.42 });
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + 10 + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > (s.arc || 1) / 2 + 0.3) continue; hit = true; rkGlow(e.x, e.y, 40, 0.12, CN_S); for (let i = 0; i < 3; i++) rkChunk(e.x, e.y, s.ang + rand(-0.8, 0.8), rand(140, 240), i % 2 ? '#78716c' : '#57534e'); kjDust(e.x, e.y, 16, 0.5, Math.cos(s.ang) * 60, Math.sin(s.ang) * 60); }
   if (hit) { const fx = s.x + Math.cos(s.ang) * s.range * 0.8, fy = s.y + Math.sin(s.ang) * s.range * 0.8; kjCracks(fx, fy, 6, 36, 5, 1.2); rkRing(fx, fy, 6, 40, 0.25, 4, CN_S, 3); game.shake = Math.max(game.shake, 5); }
 }
@@ -220,10 +223,14 @@ function cnQuakeFx(Q, R) {   // terremoto: el suelo se raja en estrella, las los
 function cnElemTick(Q, R) {   // Spinjitzu de tierra: rocas que orbitan, polvo y surcos
   if (Math.random() < 0.5) { const a = Math.random() * TAU; rfx({ k: 'cnorb', x: Q.x, y: Q.y, a, d: rand(R * 0.8, 105), va: rand(7, 10), life: rand(0.5, 0.9), s: rand(4, 8), o: Q }); }
   if (Math.random() < 0.25) { const a = Math.random() * TAU; kjDust(Q.x + Math.cos(a) * 80, Q.y + Math.sin(a) * 80, 22, 0.6, -Math.sin(a) * 120, Math.cos(a) * 120); }
-  if (Math.random() < 0.06) kjCracks(Q.x, Q.y, 20, 100, 4, 1.4);
 }
 function cnDrawAir(g, o, cx, cy, f) {
-  if (o.k === 'cnslab') {   // losa de suelo que se levanta, se inclina y vuelve a caer
+  if (o.k === 'cngolpe') {   // martillazo: frente de tierra que sale en abanico, con cascotes que saltan y el suelo hundido
+    const x = o.x - cx, y = o.y - cy, e = 1 - (1 - f) ** 3, v = Math.min(1, f * 12) * (1 - f), c = Math.cos(o.a), s = Math.sin(o.a);
+    for (let i = 0; i < 2; i++) efArco(g, x, y, o.R * (0.55 + 0.75 * e) - i * 9, Math.min(0.95, f), i ? '#f2d6a2' : '#a8794a', 0.95 * Math.sqrt(v), o.a, 1.25);
+    for (let i = 0; i < 7; i++) { const a = o.a + (i - 3) * 0.2 + 0.1 * srnd(i, 6121), d = o.R * (0.5 + (0.5 + 0.55 * srnd(i, 6122)) * e), z = Math.sin(Math.PI * Math.min(1, f * 1.15)) * (10 + 12 * srnd(i, 6123)), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (i % 2) efBocanada(g, X, Y, 11 + 13 * f, f, null, 0.75 * (1 - f), i); g.globalAlpha = 0.35 * (1 - f); g.drawImage(cdSoft('0,0,0'), X - 8, Y - 5, 16, 11); efPiedra(g, X, Y - z, 6 + 6 * srnd(i, 6124), i + Math.floor(o.y) % 5, a + o.t * 9, Math.min(1, (1 - f) * 3)); }
+    g.globalAlpha = 1;
+  } else if (o.k === 'cnslab') {   // losa de suelo que se levanta, se inclina y vuelve a caer
     const up = Math.sin(Math.min(1, f * 1.4) * Math.PI), x = o.x - cx, y = o.y - cy, z = up * 14, s = o.s;
     g.globalAlpha = 0.45 * up; g.drawImage(cdSoft('0,0,0'), x - s * 1.6, y - s * 1.1, s * 3.6, s * 2.8);
     efPiedra(g, x, y - z, s * 1.25, Math.floor(Math.abs(o.a * 97 + s * 13)), o.a + o.rot * up, Math.min(1, (1 - f) * 4));

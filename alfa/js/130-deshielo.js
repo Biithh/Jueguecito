@@ -498,6 +498,8 @@ function dhSnd(kind, n) {
   } catch (e) { }
 }
 DHX.dropT = 0;
+const dhAl = n => (/^Noche/.test(n) ? 'a la ' : 'al ') + n;   // «al Reino de Dulce», «a la Nocheósfera»
+const dhCalla = () => !!DHX.wPop || !!(DHX.boss && DHX.boss.intro > 0);   // mientras se lee el título del reino o sale el jefe, los avisos esperan
 function dhToast(t, sub, col, ic) { DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > (MOBILE ? 2 : 4)) DHX.toasts.shift(); }
 
 function dhGrietas(g, c) {   // grietas talladas: surco oscuro que se afila hacia la punta, con su canto iluminado y ramas; cuanto más dañado, más y más anchas
@@ -849,7 +851,7 @@ function dhHazTick(dt) {   // carámbanos y púas
 }
 function dhBossWin() {
   const B = DHX.boss; if (DHX.win) return; B.hp = 0; DHS.bossHp = 0; DHX.win = { t: 0, x: B.x, y: B.y, r: 0 };
-  DHX.ishards.length = 0; DHX.spk.length = 0; DHX.toasts.length = 0; DHX.frz = 0; for (const h of DHX.hs) { h.ice = 0; h.cube = 0; }
+  DHX.ishards.length = 0; DHX.spk.length = 0; DHX.toasts.length = 0; DHX.texts = DHX.texts.filter(T => T.f !== B); DHX.cmbPop = null; DHX.frz = 0; for (const h of DHX.hs) { h.ice = 0; h.cube = 0; }
   dhChips(B.x, B.y - 30, dhFew() ? 20 : 60, undefined, 380); dhRing(B.x, B.y - 30, 20, 320, 0.9, '#ffffff', 8); dhRing(B.x, B.y - 30, 10, 200, 0.6, `rgb(${DHV.boss.glow})`, 5);
   game.flash = 0.4; game.shake = 16; dhSnd('avalanche'); dhSnd('kaboom'); dhToast(DHV.boss.win[0], DHV.boss.win[1], '#fde68a');
 }
@@ -886,7 +888,7 @@ function dhTick(dt) {
   for (const D of DHX.drops) D.t += dt; DHX.drops = DHX.drops.filter(D => { if (D.t >= D.T) { DHX.gotPulse = 1; dhSnd('drop'); return false; } return true; });
   for (const T of DHX.texts) { T.l -= dt; T.y -= 26 * dt; } DHX.texts = DHX.texts.filter(T => T.l > 0);
   for (const R of DHX.rings) R.l -= dt; DHX.rings = DHX.rings.filter(R => R.l > 0);
-  for (const T of DHX.toasts) T.l -= dt; DHX.toasts = DHX.toasts.filter(T => T.l > 0);
+  if (!dhCalla()) for (const T of DHX.toasts) T.l -= dt; DHX.toasts = DHX.toasts.filter(T => T.l > 0);
   for (const b of DHX.bolts) b.t += dt; DHX.bolts = DHX.bolts.filter(b => b.t < b.T);
   for (const S of DHX.shots) S.t += dt; DHX.shots = DHX.shots.filter(S => S.t < S.T);
   for (const B of DHX.beams) { B.t += dt; const h = B.h;
@@ -895,7 +897,7 @@ function dhTick(dt) {
       if (!few && Math.random() < dt * 30) { const d = rand(0, B.L), x = h.x + Math.cos(h.a) * d, y = h.y + Math.sin(h.a) * d; dhSteam(x, y, 1); } } }
   DHX.beams = DHX.beams.filter(B => B.t < B.T && DHX.hs.includes(B.h) && B.h.ice <= 0);
   DHX.boomF = 0; if (DHX.booms.length) { const go = []; for (const B of DHX.booms) { B.t -= dt; if (B.t <= 0) go.push(B); } DHX.booms = DHX.booms.filter(B => B.t > 0); for (const B of go) dhBoomGo(B); }
-  if (DHX.cmbPop) { DHX.cmbPop.t += dt; if (DHX.cmbPop.t > 1.6) DHX.cmbPop = null; }
+  if (DHX.cmbPop && !DHX.wPop) { DHX.cmbPop.t += dt; if (DHX.cmbPop.t > 1.6) DHX.cmbPop = null; }
   if (DHX.wPop) { DHX.wPop.t += dt; if (DHX.wPop.t > 3.6) DHX.wPop = null; }
   DHX.gotPulse = Math.max(0, DHX.gotPulse - dt * 3);
   // ayudantes, secretos, jefe
@@ -1132,10 +1134,11 @@ function dhHud() {   // centro y derecha
   // combo
   if (DHX.combo >= 3 && !DHX.wPop) { const k = clamp(1 - (DHX.t - DHX.comboT) / 1.5, 0, 1), sz = 20 + Math.min(16, DHX.combo / 12); c.textAlign = 'center'; c.globalAlpha = 0.45 + 0.55 * k; c.font = `900 ${Math.round(sz)}px Segoe UI, sans-serif`; c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 5;
     const tx = `×${DHX.combo}`; c.strokeText(tx, cxm, y + 70); c.fillStyle = DHX.combo >= 100 ? '#f472b6' : DHX.combo >= 50 ? '#a78bfa' : DHX.combo >= 25 ? '#7dd3fc' : '#e0f2fe'; c.fillText(tx, cxm, y + 70);
-    c.fillStyle = 'rgba(6,14,26,.6)'; c.beginPath(); c.roundRect(cxm - 70, y + 76, 140, 20, 8); c.fill(); c.font = 'bold 11px Segoe UI, sans-serif'; c.fillStyle = '#e2e8f0'; c.fillText(`COMBO · gotas +${Math.round(Math.min(1, DHX.combo / 100) * 100)} %`, cxm, y + 86); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(cxm - 40, y + 90, 80 * k, 3); c.globalAlpha = 1; }
-  if (DHX.cmbPop) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, Math.max(VH * 0.3, DHX.toasts.length ? y + 140 + DHX.toasts.length * 50 : 0)); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
+    const cc = c.fillStyle, ga = c.globalAlpha; c.globalAlpha = 1; c.fillStyle = 'rgba(6,14,26,.86)'; c.strokeStyle = 'rgba(186,230,253,.45)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(cxm - 82, y + 77, 164, 26, 9); c.fill(); c.stroke(); c.font = '800 13px Segoe UI, sans-serif'; c.fillStyle = '#f8fafc'; c.fillText(`Combo · gotas +${Math.round(Math.min(1, DHX.combo / 100) * 100)} %`, cxm, y + 92); c.globalAlpha = ga; c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(cxm - 70, y + 97, 140, 3); c.fillStyle = cc; c.fillRect(cxm - 70, y + 97, 140 * k, 3); c.globalAlpha = 1; }
+  if (DHX.cmbPop && !(DHX.frz > 0) && !dhCalla()) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, Math.max(VH * 0.3, y + 146 + DHX.toasts.length * 50)); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
   // avisos
-  DHX.toasts.forEach((T, i) => { const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, yy = y + 112 + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34;
+  if (!dhCalla()) DHX.toasts.forEach((T, i) => {   // mientras sale el jefe, los avisos esperan: no lo tapan
+    const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, yy = y + 112 + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34;
     panel(cxm - tw / 2, yy - 16, tw, 44); c.fillStyle = T.c; c.fillRect(cxm - tw / 2, yy - 16, 4, 44); if (T.ic) dhIcon(c, T.ic, cxm - tw / 2, yy + 6, 46); c.textAlign = 'center'; c.font = 'bold 16px Segoe UI, sans-serif'; c.fillText(T.t, cxm, yy + 3); c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.fillText(T.sub || '', cxm, yy + 21); c.globalAlpha = 1; });
   // minimapa
   if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.save(); c.beginPath(); c.roundRect(mx, my, mw, mh, 7); c.clip(); c.imageSmoothingEnabled = !!DH_MINI.foto; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; c.restore(); const sx = mw / DHW, sy = mh / DHH;
@@ -1242,12 +1245,12 @@ function dhPause() {
   const list = Object.keys(DH_SECN).map(k => { const tot = DH_SEC.filter(s => s.type === k).length, got = DH_SEC.filter((s, i) => s.type === k && dhFound(i)).length; return `<span class="dh-sec${got === tot ? ' all' : ''}">${DH_SECN[k]} <b>${got}/${tot}</b></span>`; }).join('');
   const nx = DH_WORLDS[DHS.world + 1], tro = dhTro() ? `<div class="dh-tro">Trofeos: ${DH_WORLDS.slice(0, dhTro()).map(W => `<span title="${W.trophy[1]}">${dhIc(W.trophy[0])} ${W.trophy[1]}</span>`).join('')}<br><small>Fuerza ×${dhFmt(dhTroStr())} para siempre</small></div>` : '';
   dhCard(`${dhIc(DHV.icon)}<span>${DHV.name}</span>`, `${dhCaras(`Partida en pausa · ${DHV.wkT}`)}${dhWorldStrip()}<div class="dh-datos">${dhDato(dhPct(DHS.done ? 1 : dhProg()), 'liberado', 'oro')}${dhDato(dhTime(DHS.play), 'en este reino')}${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en total')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${tro}<div class="dh-secs"><span class="dh-secn">${dhIc('lupa')} Secretos ${n}/${DH_SEC.length}</span>${list}</div>`,
-    [['Seguir', dhCardClose, 'primary'], ...(DHS.done && nx ? [[`Viajar a ${nx.name} ›`, dhTravel, 'primary']] : []), ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]], 'dh-gala');
+    [['Seguir', dhCardClose, 'primary'], ...(DHS.done && nx ? [[`Viajar ${dhAl(nx.name)} ›`, dhTravel, 'primary']] : []), ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]], 'dh-gala');
 }
 function dhEndCard() {
   const nx = DH_WORLDS[DHS.world + 1], stats = `<div class="dh-datos">${dhDato(dhTime(DHS.play), 'de viaje', 'oro')}${dhDato(DHS.hits.toLocaleString('es-ES'), 'bloques rotos')}${dhDato(dhFmt(DHS.total), 'gotas')}${dhDato(DHS.sec.split('').filter(q => q === '1').length + '/' + DH_SEC.length, 'secretos')}${dhDato(DHS.booms || 0, 'explosiones')}${dhDato(DHS.golds || 0, 'vetas de oro')}</div>`;
   if (nx) dhCard(`${dhIc(DHV.icon)}<span>¡${DHV.name} liberado!</span>`, `${dhCaras(DHV.end, DHV.boss.id)}${stats}${dhWorldStrip()}<div class="dh-next"><span class="dh-premio">${dhIc(DHV.trophy[0])}</span><span>Trofeo: <b>${DHV.trophy[1]}</b>. Tu Fuerza ×1,25 para siempre.<br>Siguiente: <b>${nx.name}</b> · ${nx.intro[1]}. Empiezas de cero (gotas, mejoras y ayudantes).</span></div>`,
-    [[`Viajar a ${nx.name} ›`, dhTravel, 'primary'], ['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave]], 'dh-gala fin');
+    [[`Viajar ${dhAl(nx.name)} ›`, dhTravel, 'primary'], ['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave]], 'dh-gala fin');
   else dhCard(dhIc('tulipan') + '<span>¡Has derretido todo Ooo!</span>', `${dhCaras(DHV.end, DHV.boss.id)}${stats}<div class="dh-datos">${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en los cinco reinos', 'oro')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${dhWorldStrip()}`,
     [['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave, 'primary'], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Vuelves al Reino Helado y se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]], 'dh-gala fin');
 }
