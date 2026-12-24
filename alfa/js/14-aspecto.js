@@ -1358,7 +1358,7 @@ function drawPlayer(cx, cy) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 14);
     ctx.restore(); efEsfera(ctx, x, y, 11, game.t * 14); return;
   }
-  if (P.star > 0) efIris(ctx, x, y, P.r + 15, Math.min(1, P.star * 2), game.t);
+  if (P.star > 0) efSuperestrella(ctx, P, x, y, Math.min(1, P.star * 2));
   if (P.mechDrop) {   // el mecha cayendo del cielo
     const f = 1 - P.mechDrop.t / P.mechDrop.total;
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 14 + f * 16, 6 + f * 7, 0, 0, TAU); ctx.fill();
@@ -2205,7 +2205,7 @@ function drawBullet(b, cx, cy) {
     case 'gjpurple': drawGjPurple(b, x, y, a); break;
     case 'boomerang': if (P && P.c.id === 'sombra') { drawBatarang(b, x, y); break; } drawBoomerangShape(x, y, b.r, b.rot); break;
     case 'spear': {   // la aguja blanca con su hilo fino hasta Espina (se ve que la lanza y la recoge)
-      const own = b.o || P; if (own && own.c && own.c.id === 'espina') { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.quadraticCurveTo((own.x - (b.x - x) + x) / 2 + Math.sin(game.t * 9) * 6, (own.y - (b.y - y) + y) / 2, x, y); ctx.stroke(); ctx.restore(); }
+      const own = b.o || P; if (b.color === '#bae6fd') { efCarambano(ctx, b, x, y, a, 48, 9.5); break; } if (own && own.c && own.c.id === 'espina') { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.quadraticCurveTo((own.x - (b.x - x) + x) / 2 + Math.sin(game.t * 9) * 6, (own.y - (b.y - y) + y) / 2, x, y); ctx.stroke(); ctx.restore(); }
       drawSpearShape(x, y, b.ret ? a + Math.PI : a, 1); break;
     }
     case 'fire':

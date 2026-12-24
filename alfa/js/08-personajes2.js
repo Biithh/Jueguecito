@@ -286,8 +286,7 @@ function updateCharExtras(dt) {
   }
   if (P.star > 0) {   // superestrella: lo que toca recibe mucho daño
     P.star -= dt; P.starT = (P.starT || 0) - dt;
-    if (P.starT <= 0) { P.starT = 0.15; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 10) ** 2) { damageEnemy(e, 45 * P.wDmg); burst(e.x, e.y, `hsl(${(game.t * 600) % 360},90%,65%)`, 5, 160, 3); } }
-    if (Math.random() < 0.7) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -40, t: 0, life: 0.4, color: `hsl(${(game.t * 600) % 360},90%,65%)`, size: 4 });
+    if (P.starT <= 0) { P.starT = 0.15; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 10) ** 2) { damageEnemy(e, 45 * P.wDmg); rfx({ k: 'estrellazo', x: e.x, y: e.y, a: Math.atan2(e.y - P.y, e.x - P.x), life: 0.38 }); } }
   }
   if (P.ball > 0) {   // Cazadora en esfera: suelta bombas
     P.ball -= dt; P.bombT -= dt;
