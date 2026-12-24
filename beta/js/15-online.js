@@ -586,7 +586,7 @@ function netApply(sn) {
   for (const q of sn.de) { if (decals.length > 220) decals.shift(); decals.push({ x: q[0], y: q[1], r: q[2], color: q[3], t: 0, rot: q[4] }); }
   for (const q of sn.mk) { q.o = ownerOf(q); if (q.tid) q.target = enemies.find(e => e._id === q.tid); markers.push(q); }
   for (const q of sn.gh) ghosts.push(Object.assign(q, { o: ownerOf(q) }));
-  for (const q of sn.sf) if (!(PERSONAL_SFX.has(q[0]) && q[2] !== me.idx)) sfx(q[0], q[1] === null ? undefined : q[1]);
+  for (const q of sn.sf) if (!(PERSONAL_SFX.has(q[0]) && q[2] !== me.idx)) asP(players[q[2]] || me, () => sfx(q[0], q[1] === null ? undefined : q[1]));
 }
 // ---------- predicción: tu personaje se mueve en tu pantalla al instante; el anfitrión manda dónde está de verdad
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)

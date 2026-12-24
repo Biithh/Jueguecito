@@ -48,7 +48,7 @@ function onHit(e, base, dx, dy, knock, extra) {
   if (P.frozenDmg && e.frozen > 0 && !e.fzHit) { e.fzHit = true; damageEnemy(e, 10 * P.frozenDmg * P.wDmg); e.fzHit = false; }
   if (P.golemLeg && !((P.gstompCd || 0) > game.t)) { P.gstompCd = game.t + 0.5; for (const o of enemies) if (o !== e && !o.dead && d2(o.x, o.y, e.x, e.y) < 80 * 80) damageEnemy(o, 20 * P.wDmg); rings.push({ x: e.x, y: e.y, r: 0, max: 80, t: 0, life: 0.3, color: '#a8a29e' }); }
   if (P.c.id === 'escudera' && !((P.inspCd || 0) > game.t)) { P.inspCd = game.t + 0.35; healAround(P.x, P.y, 300, (4 + P.level * 0.5) * (P.inspPow || 1) * (P.rally > 0 ? 3 : 1), null); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); }
-  sfx('hit');
+  sfx('hit', e.type);
 }
 function damageEnemy(e, base, fixed) {
   if (e.dead) return;
@@ -135,7 +135,7 @@ function killEnemy(e) {
       spawnItemNear(pickWeighted(list).k, e.x, e.y);
     } else if (P.foodChance > 0 && Math.random() < P.foodChance) spawnItemNear('comida', e.x, e.y);
   }
-  sfx('kill');
+  sfx('kill', e.type);
 }
 function kamikazeBoom(e) {
   e.boomed = true;

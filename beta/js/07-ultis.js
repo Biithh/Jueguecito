@@ -431,7 +431,7 @@ function explosionAt(x, y, base, radius, color, quiet, materia) {   // materia: 
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (radius + e.r) * (radius + e.r)) damageEnemy(e, base);
   }
-  if (!quiet) { game.shake = Math.max(game.shake, radius > 110 ? 8 : 3); sfx('boom'); }
+  if (!quiet) { game.shake = Math.max(game.shake, radius > 110 ? 8 : 3); sfx('boom', materia === 0 ? 'fuego' : undefined); }
 }
 function jagged(x0, y0, x1, y1, n) {   // puntos de un rayo en zigzag entre dos puntos
   const pts = [], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, px = -dy / L, py = dx / L, amp = Math.min(16, L * 0.12);

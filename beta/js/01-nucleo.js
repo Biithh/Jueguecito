@@ -75,7 +75,7 @@ function unlockAudio() { const a = audio(); if (a && a.state !== 'running') { tr
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, unlockAudio, { capture: true });
 function tone(a, type, f0, f1, dur, vol, when, filterHz, attack=0) {
   const t = a.currentTime + (when || 0);
-  const o = a.createOscillator(), g = a.createGain();
+  const o = a.createOscillator(), g = a.createGain(), j = SFX.jit || 1; f0 *= j; f1 *= j; if (j !== 1 && !filterHz && (type === 'square' || type === 'sawtooth')) filterHz = 4200;   // cada vez un pelo distinto y sin zumbido agrio
   o.type = type;
   o.frequency.setValueAtTime(f0, t);
   if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
@@ -85,7 +85,7 @@ function tone(a, type, f0, f1, dur, vol, when, filterHz, attack=0) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   let last = o;
   if (filterHz) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterHz; o.connect(f); last = f; }
-  last.connect(g); g.connect(a.destination);
+  last.connect(g); g.connect(SFX.out || a.destination);
   o.start(t); o.stop(t + dur + 0.03);
 }
 function noiseBurst(a, dur, vol, type, freq, when, attack=0) {
@@ -96,7 +96,7 @@ function noiseBurst(a, dur, vol, type, freq, when, attack=0) {
   const peak=Math.max(0.00011, vol * OPT.vol / 70);
   if(attack>0){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+Math.min(dur*.7,attack))}
   else g.gain.setValueAtTime(peak,t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(f); f.connect(g); g.connect(a.destination);
+  s.connect(f); f.connect(g); g.connect(SFX.out || a.destination);
   s.start(t); s.stop(t + dur + 0.03);
 }
 const SOUNDS = {
@@ -182,7 +182,7 @@ function kiChargeSound(on) {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * OPT.vol / 70 + 0.0002, t + 0.3); g.gain.exponentialRampToValueAtTime(0.09 * OPT.vol / 70 + 0.0002, t + 3);
     for (const [ty, f0, f1] of [['sawtooth', 90, 340], ['triangle', 180, 680], ['sine', 45, 170]]) { const o = a.createOscillator(); o.type = ty; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 3); const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 7; lg.gain.value = f0 * 0.04; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 8); o.connect(f); o.start(t); o.stop(t + 8); os.push(o, lfo); }
     const n = a.createBufferSource(), ng = a.createGain(); n.buffer = SFX.noise; n.loop = true; ng.gain.value = 0.5; n.connect(ng); ng.connect(f); n.start(t); n.stop(t + 8); os.push(n);
-    f.connect(g); g.connect(a.destination); SFX.ki = { g, os };
+    f.connect(g); g.connect(SFX.out || a.destination); SFX.ki = { g, os };
   } catch (e) { }
 }
 function sfx(type, arg) {
@@ -190,6 +190,8 @@ function sfx(type, arg) {
   if (P && me && P !== me && PERSONAL_SFX.has(type)) return;   // los avisos personales del otro jugador no suenan aquí
   if (type === 'voice') { sayLine(arg); return; }   // frase mítica con voz sintetizada
   const a = audio(); if (!a) return;
+  SFX.jit = OPT.snd === 'clasico' ? 1 : 0.965 + Math.random() * 0.07;
+  if (typeof auSfx === 'function' && auSfx(type, arg)) return;   // sonido por capas (156-sonido.js)
   if (typeof Escena!=='undefined' && Escena.sound(type,a,arg)) return;
   if (SFX_EXTRA[type]) { try { SFX_EXTRA[type](a); } catch (e) { } return; }
   try {
@@ -313,7 +315,7 @@ function sfx(type, arg) {
       o2.frequency.setValueAtTime(90, t); o2.frequency.exponentialRampToValueAtTime(760, t + dur);
       g.gain.setValueAtTime(0.005, t); g.gain.exponentialRampToValueAtTime(0.06, t + dur);
       const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(4000, t + dur);
-      o.connect(f); o2.connect(f); f.connect(g); g.connect(a.destination);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(SFX.out || a.destination);
       o.start(t); o2.start(t); o.stop(t + dur); o2.stop(t + dur);
       for (let i = 0; i < 9; i++) noiseBurst(a, 0.05, 0.02 + i * 0.006, 'highpass', 2500 + i * 300, dur * i / 9);
       return;
@@ -329,7 +331,7 @@ function sfx(type, arg) {
       for (const fr of V.fr) { const o = a.createOscillator(); o.type = V.wave || 'sawtooth'; o.frequency.setValueAtTime(fr, t); if (V.rise) o.frequency.exponentialRampToValueAtTime(fr * V.rise, t + Math.min(dur, 1.2)); lg.connect(o.frequency); o.connect(f); o.start(t); o.stop(t + dur); }
       if (V.noise !== 0) { const s = a.createBufferSource(), ng = a.createGain(); ng.gain.value = V.noise === undefined ? 1 : V.noise; s.buffer = SFX.noise; s.loop = true; s.connect(ng); ng.connect(f); s.start(t); s.stop(t + dur); }
       if (V.crackle) for (let i = 0; i < dur * 12; i++) noiseBurst(a, 0.03, 0.05, 'highpass', 3000 + Math.random() * 3000, Math.random() * dur);
-      f.connect(g); g.connect(a.destination);
+      f.connect(g); g.connect(SFX.out || a.destination);
       return;
     }
     const s = SOUNDS[type]; if (!s) return;
