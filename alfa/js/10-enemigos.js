@@ -108,7 +108,7 @@ function killEnemy(e) {
   if (P.c.id === 'segador') { P.souls = (P.souls || 0) + (boss ? 25 : 1); if (Math.random() < 0.5) particles.push({ x: e.x, y: e.y, vx: (P.x - e.x) * 2, vy: (P.y - e.y) * 2, t: 0, life: 0.5, color: '#c7d2fe', size: 5 }); }
   if (P.ult >= 1 && !P.ultReadyShown) {
     P.ultReadyShown = true;
-    addText(P.x, P.y - 56, '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
+    addText(P.x, P.y - 56, MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
     sfx('ready');
   }
   burst(e.x, e.y, e.t.color, boss ? 60 : 10, boss ? 380 : 180, boss ? 6 : 3);

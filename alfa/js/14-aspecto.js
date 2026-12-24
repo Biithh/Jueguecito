@@ -2224,7 +2224,7 @@ function drawBullet(b, cx, cy) {
 }
 
 function render() {
-  VO.n = 0; Fulgor.begin();
+  VO.n = 0; Fulgor.begin(); TXC.on = !game.lobby;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy;
