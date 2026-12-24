@@ -2685,6 +2685,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: 100 s simulados en 16 mapas, 327 personajes, móvil y en línea (simulado), sin errores. Sin tarjeta gráfica, la invasión cuesta unos 20 ms más por fotograma y la ventisca unos 7 (en bajo, más de lo esperado: 33 y 17 ms).
 - Equilibrio: cambia. Hay más enemigos y más ayuda que antes. Falta jugarlo a mano y escuchar los sonidos.
 
+## Alfa · Rondas 21 y 22: trazos con forma, proyectiles y entrada a los mapas (24-12-2026)
+- Hecho: telón de entrada en cada mapa; noche de la base en efectos bajos; proyectiles, tajos, estrella de Mario, bomba de Isaac, lanza de hielo y Spinjitzu rehechos; puñetazos definitivos de Luffy y Deku y flecha de fuego de Sukuna con onda de aire; inventos de Doraemon y babosita modelados en Blender; esfera de ChatGPT; las rayas y arcos de grosor fijo de unos cuarenta personajes ahora se afilan.
+- Textos: coma decimal en toda la partida, nombres de botón en vez de teclas en el móvil y rótulos que no se pisan.
+- Probado: los 138 personajes en la prueba automática, sin errores; capturas en efectos altos y bajos. Sin probar: gráfica y móvil reales, sonido de oído y conexión real.
+- Equilibrio: igual.
+
 ## Beta · fusiones (24-12-2026)
 - Hecho: animación de unión propia de cada pareja (danza, pendientes Potara, Finn dentro de Jake, las dos IA girando), fichas con el estilo nuevo, aura, tiempo que queda, luces de la C y los cuatro ataques conjuntos redibujados con los mismos daños.
 - Probado: 327 personajes, móvil y en línea (simulado) sin errores; de 0 a 11 ms más por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído y con dos personas de verdad.

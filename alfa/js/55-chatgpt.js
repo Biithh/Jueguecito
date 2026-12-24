@@ -64,11 +64,14 @@ function gtVoiceFx(Q, cx, cy) {
 function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que giran por dentro y respiran
   if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);
   const R = (Q.r + 13) * (1 + 0.08 * Math.sin(t * 5) + kick * 0.18);
-  g.save(); g.globalAlpha = 0.6 * k; g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
-  g.fillStyle = 'rgba(219,234,254,.55)'; g.fillRect(x - R, y - R, R * 2, R * 2);
-  for (let i = 0; i < 4; i++) { const a = t * (0.8 + i * 0.3) + i * 1.6, d = R * 0.45; g.globalAlpha = 0.7 * k; g.drawImage(rkGlowSpr(i % 2 ? GT_B : '37,99,235'), x + Math.cos(a) * d - R, y + Math.sin(a) * d - R, R * 2, R * 2); }
-  g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr(GT_W), x - R * 0.7 + Math.sin(t * 2) * 4, y - R * 0.9, R * 1.2, R * 1.2);
-  g.restore(); g.globalAlpha = k; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; efCirc(g, x, y, R);
+  const ef = rkSpr('gtesfera', 200, (q, Z) => {   // cristal: cielo por dentro, canto que se oscurece, luz que se cuela por abajo y reflejo curvo de una ventana
+    const H = Z / 2, r = H - 3; let G = q.createRadialGradient(H, H, 0, H, H, r); G.addColorStop(0, 'rgba(226,240,255,.10)'); G.addColorStop(0.62, 'rgba(120,175,255,.16)'); G.addColorStop(0.86, 'rgba(40,92,220,.62)'); G.addColorStop(0.97, 'rgba(18,48,150,.9)'); G.addColorStop(1, 'rgba(18,48,150,0)'); q.fillStyle = G; q.fillRect(0, 0, Z, Z);
+    q.beginPath(); q.arc(H, H, r * 0.97, 0, TAU); q.clip(); G = q.createRadialGradient(H * 1.22, H * 1.5, 0, H * 1.22, H * 1.5, r * 0.75); G.addColorStop(0, 'rgba(190,226,255,.75)'); G.addColorStop(1, 'rgba(150,205,255,0)'); q.fillStyle = G; q.fillRect(0, 0, Z, Z);
+    q.filter = 'blur(2.5px)'; q.fillStyle = 'rgba(255,255,255,.95)'; q.beginPath(); q.ellipse(H * 0.66, H * 0.56, r * 0.34, r * 0.19, -0.72, 0, TAU); q.fill(); q.beginPath(); q.ellipse(H * 0.44, H * 0.98, r * 0.09, r * 0.05, -1.3, 0, TAU); q.fill(); q.filter = 'none'; });
+  g.save(); g.globalAlpha = 0.32 * k; g.drawImage(cdSoft('0,0,0'), x - R * 1.15 + 5, y - R * 1.05 + 10, R * 2.4, R * 2.4); g.globalAlpha = 0.85 * k; g.beginPath(); g.arc(x, y, R * 0.96, 0, TAU); g.clip();
+  g.fillStyle = '#4f8df5'; g.fillRect(x - R, y - R, R * 2, R * 2); const V = artGet('fx-humo'), n = V ? V.naturalHeight / 2 : 0;
+  for (let i = 0; i < 5; i++) { const a = t * (0.5 + i * 0.17) * (i % 2 ? -1 : 1) + i * 1.6, d = R * (0.3 + 0.12 * i), s = R * (1.5 - i * 0.13); g.globalAlpha = (i % 2 ? 0.5 : 0.38) * k; if (V) { g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a * 1.3 + i); g.drawImage(V, (2 + i % 2) * n, 0, n, n, -s, -s, s * 2, s * 2); g.restore(); } else g.drawImage(rkGlowSpr(GT_W), x + Math.cos(a) * d - R, y + Math.sin(a) * d - R, R * 2, R * 2); }   // nubes de verdad que giran en sentidos contrarios
+  g.restore(); g.globalAlpha = k; g.drawImage(ef, x - R, y - R, R * 2, R * 2);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * k; g.drawImage(rkGlowSpr(GT_B), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 
@@ -85,6 +88,7 @@ function drawGptAir(cx, cy) {
     else if (o.k === 'gtglitch') { g.globalAlpha = 1 - f; for (let i = 0; i < 6; i++) { const yy = y - o.r + ((i * 37 + Math.floor(o.t * 30) * 13) % 100) / 100 * o.r * 2; g.fillStyle = i % 3 === 0 ? 'rgba(255,0,80,.6)' : i % 3 === 1 ? 'rgba(0,200,255,.6)' : `rgba(${GT_M},.7)`; g.fillRect(x - o.r + ((i * 53) % 9 - 4) * 3, yy, o.r * 2, 3); } }
     else if (o.k === 'gtch') { g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; g.font = '800 10px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = `rgb(${GT_M})`; g.fillText(o.s, 0, 0); g.restore(); g.textBaseline = 'alphabetic'; }
     else if (o.k === 'gtsub') {   // subtítulo del Modo voz: la frase se escribe y se va
+      if (o.t < 0.09) continue;   // hasta que no hay letras no hay bocadillo
       const Q = o.o, sx = (Q ? Q.x : o.x) - cx, sy = (Q ? Q.y : o.y) - cy - (Q ? Q.r : 15) - 44 - f * 6, n = Math.min(o.s.length, Math.ceil(o.t * 40)), al = Math.min(1, (1 - f) * 4);
       g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const txt = o.s.slice(0, n), w = Math.max(26, g.measureText(txt).width + 16);   // el bocadillo crece con lo que va diciendo
       g.globalAlpha = al * 0.85; g.fillStyle = '#0f172a'; dyRR(g, sx - w / 2, sy - 10, w, 20, 10); g.fill(); g.strokeStyle = `rgba(${GT_B},.8)`; g.lineWidth = 1.2; g.stroke();
