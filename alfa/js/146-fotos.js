@@ -561,7 +561,7 @@ function cpPeli(g, t, n, [X, Y, W, H]) {
   const MAP = [[[380, 730], [450, 830], [520, 930]], [[2900, 2620], [2960, 2720], [2930, 2780]], [[1000, 2800], [1100, 2860], [1090, 2940]]], PERRO = [[1180, 1000], [1060, 960], [1020, 840], [1110, 740], [1230, 700]];
   const MAL = [[1540, 1632, 0.8], [1668, 1642, 2.5], [1662, 1758, -2.3], [642, 2494, 1.55]], CAN = [[2300, 1330, 300, 100, 0, 0.05], [2090, 800, 130, 60, 1, -0.07], [2700, 940, 130, 40, 1, 0.08]];
   const canPos = (c, t) => { const a = t * c[5] + c[0]; return [c[0] + Math.cos(a) * c[2] * 0.5, c[1] + Math.sin(a) * c[3] * 0.5, Math.atan2(Math.cos(a) * c[3] * Math.sign(c[5]), -Math.sin(a) * c[2] * Math.sign(c[5]))]; };
-  const estela = (g, x, y, a, s, t) => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = '#eafffb'; g.lineWidth = 2; for (let k = 0; k < 4; k++) { const f = (t * 0.5 + k / 4) % 1; g.globalAlpha = 0.5 * (1 - f); for (const q of [-1, 1]) { g.beginPath(); g.moveTo(s * (0.7 - f * 2.2), q * s * (0.12 + f * 0.5)); g.quadraticCurveTo(s * (0.45 - f * 2.2), q * s * (0.2 + f * 0.55), s * (0.1 - f * 2.2), q * s * (0.2 + f * 0.75)); g.stroke(); } } g.restore(); g.globalAlpha = 1; };
+  const estela = (g, x, y, a, s, t) => efEstela(g, x + Math.cos(a) * s * 0.72, y + Math.sin(a) * s * 0.72, a, s * (s < 30 ? 2.4 : 2.7), t, s < 30 ? 0.5 : 0.62);   // canoas y patos: proa y dos brazos de espuma
   FT.camping = {
     bg: '#33572f', copa: { n: ['camping-copas', v => [130 + (v % 3) * 260, 130], 1.16], a: ['bosque-piezas', v => [910, 130 + (v % 2) * 260]] },
     ground(g, t, low) {
