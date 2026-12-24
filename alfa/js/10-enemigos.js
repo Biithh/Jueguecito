@@ -108,19 +108,18 @@ function killEnemy(e) {
   if (P.c.id === 'segador') { P.souls = (P.souls || 0) + (boss ? 25 : 1); if (Math.random() < 0.5) particles.push({ x: e.x, y: e.y, vx: (P.x - e.x) * 2, vy: (P.y - e.y) * 2, t: 0, life: 0.5, color: '#c7d2fe', size: 5 }); }
   if (P.ult >= 1 && !P.ultReadyShown) {
     P.ultReadyShown = true;
-    addText(P.x, P.y - 56, MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
+    addText(P.x, P.y + (boss ? 66 : -56), MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
     sfx('ready');
   }
   if (!boss) burst(e.x, e.y, e.t.color, 10, 180, 3);   // el estallido del jefe lo dibuja 159-derrota.js
   if (decals.length > 220) decals.shift();
-  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 1.5 : 1), color: boss ? jdCharco(e) : e.t.dark, t: 0, rot: Math.random() * TAU });
+  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 0.85 : 1), color: boss ? jdCharco(e) : e.t.dark, t: boss ? -JD_ROMPE : 0, jefe: boss, rot: Math.random() * TAU });
   if (boss) {
     stats.bosses++;
-    for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false });
-    spawnItemNear('cofre', e.x, e.y);
+    later(JD_ROMPE, () => { for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false }); spawnItemNear('cofre', e.x, e.y); });   // el botín sale con el estallido (159-derrota.js)
     game.shake = 9;
     game.boss = null;
-    game.arena = null;
+    game.arena = null; if (game.evT < 6) game.evT = 6;   // la ventisca, el gusano o el láser esperan a que se lea el cartel
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
     if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');

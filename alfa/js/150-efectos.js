@@ -108,10 +108,11 @@ function efChispas(g, cx, cy) {   // chispas: trazos que siguen su velocidad, co
 }
 const EF_OSC = /^#(1c1917|1f2937|1e293b|292524|1c1208)$/;
 function efMancha(g, d, x, y) {
+  if (d.t < 0) return true;   // el charco del jefe espera al estallido
   if (d.color === '#1c1208' && topoPieza(g, 3, x, y, d.rot, d.r * 3.1 * Math.min(1, 0.4 + d.t * 6), Math.min(1, (30 - d.t) / 5))) return true;   // agujero del topo
   if (EF_OSC.test(d.color) && d.r >= 30 && artGet('fx-grieta')) { efGrieta(g, x, y, d.r * 1.25, 0.9 * clamp(1 - (d.t - 7) / 6, 0, 1), d.rot + d.x, Math.min(1, d.t * 5 + 0.2)); return; }   // golpe grande de color carbón: suelo reventado, no una mancha
    // salpicadura brillante del enemigo caído, que se abre de golpe y se va secando
-  const W = efHoja('fx-mancha', d.color, 384, 384); if (!W) return false; const k = Math.abs(Math.round(d.x * 7 + d.y * 3)) % 4, a = Math.min(1, d.t * 7), s = d.r * 2.1 * (0.55 + 0.45 * a * (2 - a)); g.save(); g.globalAlpha = 0.62 * (1 - d.t / 30); g.translate(x, y); g.rotate(d.rot); g.drawImage(W, (k % 2) * 192, (k >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); g.restore(); return true;
+  const W = efHoja('fx-mancha', d.color, 384, 384); if (!W) return false; const k = Math.abs(Math.round(d.x * 7 + d.y * 3)) % 4, a = Math.min(1, d.t * 7), s = d.r * 2.1 * (0.55 + 0.45 * a * (2 - a)); g.save(); g.globalAlpha = 0.62 * (1 - d.t / 30); g.translate(x, y); g.rotate(d.rot); g.drawImage(W, (k % 2) * 192, (k >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); if (d.jefe) { g.rotate(2.1); g.globalAlpha *= 0.8; g.drawImage(efHoja('fx-mancha', shade(d.color, 0.28), 384, 384) || W, ((k + 1) % 2) * 192, 0, 192, 192, -s * 0.62, -s * 0.62, s * 1.24, s * 1.24); for (let i = 0; i < 7; i++) { const q = srnd(i, 77 + k) * TAU, D = s * (0.75 + 0.45 * srnd(i, 78 + k)), z = s * (0.1 + 0.12 * srnd(i, 79 + k)); g.drawImage(W, (i % 2) * 192, 192, 192, 192, Math.cos(q) * D - z, Math.sin(q) * D - z, z * 2, z * 2); } } g.restore(); return true;
 }
 const EF_RAYO = { azul: ['96,165,250', '191,219,254', '255,255,255'], red: ['239,68,68', '252,165,165', '255,240,240'], dark: ['220,38,38', '90,10,20', '12,4,10'], needle: ['239,68,68', '254,202,202', '255,255,255'] };
 function efRayos(g, cx, cy) {   // rayo: halo, cuerpo y alma; el trazo tiembla, echa ramas y deja un destello donde toca
