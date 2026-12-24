@@ -372,7 +372,7 @@ function jurassicEvents(dt) {
     const sp = R.roar > 0 ? 0 : best || leaving ? 250 : 90; R.x = clamp(R.x + Math.cos(R.ang) * sp * dt, 40, WORLD.w - 40); R.y = clamp(R.y + Math.sin(R.ang) * sp * dt, 40, WORLD.h - 40);
     R.step += dt * sp / 40; if (sp > 0 && Math.floor(R.step) !== R.lastStep) { R.lastStep = Math.floor(R.step); game.shake = Math.max(game.shake, 3); }
     const hx = R.x + Math.cos(R.ang) * 70, hy = R.y + Math.sin(R.ang) * 70; R.bite = Math.max(0, (R.bite || 0) - dt);
-    for (const e of enemies) if (!e.dead && d2(e.x, e.y, hx, hy) < (e.r + 40) ** 2) { R.bite = 0.3; if (e.type === 'jefe') { if (!(e.rexCd > game.t)) { e.rexCd = game.t + 1; asP(me, () => damageEnemy(e, 250, true)); } } else asP(me, () => killEnemy(e)); }
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, hx, hy) < (e.r + 40) ** 2) { R.bite = 0.3; if (e.type === 'jefe') { if (!(e.rexCd > game.t)) { e.rexCd = game.t + 1; asP(me, () => damageEnemy(e, 250, true)); } } else { e._sinCuerpo = 1; asP(me, () => killEnemy(e)); } }
     for (const Q of players) if (!Q.dead && Q.moving && !(Q.rexCd > game.t) && d2(Q.x, Q.y, hx, hy) < (Q.r + 38) ** 2) { Q.rexCd = game.t + 1.2; R.bite = 0.3; withPlayer(Q, () => { if (!invulnerable()) { hurt(35 + game.wave * 2); P.x = clamp(P.x + Math.cos(R.ang) * 120, 20, WORLD.w - 20); P.y = clamp(P.y + Math.sin(R.ang) * 120, 20, WORLD.h - 20); } }); }
     if (leaving && d2(R.x, R.y, JP.rex.x + JP.rex.w / 2, JP.rex.y + JP.rex.h / 2) < 120 * 120) game.trex = null;
   }

@@ -309,7 +309,7 @@ function updateCharExtras(dt) {
         e.x += dx / d * pull * dt; e.y += dy / d * pull * dt; e.stun = Math.max(e.stun || 0, 0.1);
         if (d < P.r + e.r + 8 && (!e.elite || big || feast)) {   // ¡ñam!
           const cp = COPY[e.type];
-          killEnemy(e);
+          e._sinCuerpo = 1; killEnemy(e);
           P.hp = Math.min(P.maxHp, P.hp + 3 * (big ? 3 : 1));
           if (cp && !feast) { if (P.copy !== cp.name) addText(P.x, P.y - 44, '¡Poder: ' + cp.name + '!', cp.color, 17, true, 1); P.copy = cp.name; }
           burst(mx, my, '#ecfccb', 6, 120, 3); sfx('bite');
@@ -896,7 +896,7 @@ function thanosBeam() {   // la habilidad depende de la gema activa
   else if (k === 'espacio') { burst(P.x, P.y, col, 14, 220, 4); H.dash(450, 0, col); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (110 + e.r) ** 2) { damageEnemy(e, 70 * P.wDmg); stun(e, 0.6); } rings.push({ x: P.x, y: P.y, r: 0, max: 110, t: 0, life: 0.35, color: col }); }
   else if (k === 'realidad') {
     for (const e of enemies) { if (e.dead || d2(e.x, e.y, m.x, m.y) > (170 + e.r) ** 2) continue;
-      if (e.type !== 'jefe' && !e.elite) { for (let j = 0; j < 10; j++) particles.push({ x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: rand(-40, 40), vy: -rand(40, 120), t: 0, life: 0.9, color: j % 2 ? '#fecaca' : '#f9a8d4', size: rand(3, 7) }); killEnemy(e); }
+      if (e.type !== 'jefe' && !e.elite) { for (let j = 0; j < 10; j++) particles.push({ x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), vx: rand(-40, 40), vy: -rand(40, 120), t: 0, life: 0.9, color: j % 2 ? '#fecaca' : '#f9a8d4', size: rand(3, 7) }); e._sinCuerpo = 1; killEnemy(e); }
       else damageEnemy(e, 150 * P.wDmg); }
     rings.push({ x: m.x, y: m.y, r: 0, max: 170, t: 0, life: 0.5, color: col }); addText(m.x, m.y - 30, '¡Burbujas!', '#f9a8d4', 16, true, 0.8);
   }
@@ -913,7 +913,7 @@ function thanosSnap() {
       if (e.dead || e.dummy) continue;
       if (e.type === 'jefe') { damageEnemy(e, e.maxHp * 0.25, true); continue; }
       if ((e.elite && !P.snapElite) || Math.random() < 0.5) continue;
-      thDust(e);   // se convierten en ceniza (76-thanos.js)
+      thDust(e); e._sinCuerpo = 1;   // se convierten en ceniza (76-thanos.js)
       killEnemy(e);
     }
   } else { H.nova(220 + 60 * n, 80 + 40 * n, '#a855f7', 1); addText(P.x, P.y - 60, `Te faltan ${6 - n} gemas para el chasquido`, '#e9d5ff', 15, true, 1.4); }

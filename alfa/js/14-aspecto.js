@@ -2367,6 +2367,7 @@ function render() {
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
+  jdBajas(cx, cy);   // los que acaban de caer (159-derrota.js)
   for (const e of enemies) drawEnemy(e, cx, cy);
   jdCuerpo(cx, cy);   // el jefe que acaba de caer
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
