@@ -131,7 +131,7 @@ function dyRageFx(Q, cx, cy) {
   g.globalAlpha = 0.5 * k; g.drawImage(rkPoolSpr(), x - 120, y - 120, 240, 240);   // charco de sombra bajo los pies
   g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.55 * k; g.fillStyle = '#5b0b0b'; g.beginPath(); g.arc(x, y, 95 + Math.sin(t * 5) * 6, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(DY_RED), x - 70, y - 70, 140, 140);
-  g.globalAlpha = 0.18 * k * (0.7 + 0.3 * Math.sin(t * 8)); g.strokeStyle = `rgb(${DY_RED})`; g.lineWidth = 3; g.setLineDash([14, 12]); g.lineDashOffset = -t * 60; g.beginPath(); g.arc(x, y, R * (0.98 + 0.02 * Math.sin(t * 3)), 0, TAU); g.stroke(); g.setLineDash([]);   // hasta dónde llega el miedo
+  g.globalAlpha = 0.18 * k * (0.7 + 0.3 * Math.sin(t * 8)); g.strokeStyle = `rgb(${DY_RED})`; g.lineWidth = 3; g.setLineDash([14, 12]); g.lineDashOffset = -t * 60; aro(g, x, y, R * (0.98 + 0.02 * Math.sin(t * 3))); g.setLineDash([]);   // hasta dónde llega el miedo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.12) { const fa = Math.random() * TAU; dyFeathers(Q.x + Math.cos(fa) * Q.r, Q.y + Math.sin(fa) * Q.r, 1, fa, 0.3, 160); }
   // la sombra gigante del búho que se cierne detrás de él, con los ojos encendidos (el «Duo que te vigila»)

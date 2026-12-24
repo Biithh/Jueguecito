@@ -68,11 +68,11 @@
    ctx.save();ctx.translate(-cx,-cy);ctx.strokeStyle='#68f3ff';ctx.lineWidth=2;
    if(q.aeT>0){
     ctx.fillStyle='#177fe529';circle(q.aeX,q.aeY,q.aeR);ctx.fill();ctx.stroke();
-    ctx.setLineDash([5,12]);circle(q.aeX,q.aeY,205);ctx.stroke();ctx.setLineDash([]);
+    ctx.setLineDash([5,12]);aro(ctx, q.aeX,q.aeY,205);ctx.setLineDash([]);
     for(let i=0;i<5;i++)hcirc(q.aeX+(i-2)*11,q.aeY,4,i<q.aeCharge?'#fff':'#165181','#58edff',1)
    }
    if(q.aeU>0){
-    ctx.translate(q.aeUX,q.aeUY);circle(0,0,245);ctx.stroke();ctx.rotate(q.aeA+TAU*(1-q.aeU/3.6));
+    ctx.translate(q.aeUX,q.aeUY);aro(ctx, 0,0,245);ctx.rotate(q.aeA+TAU*(1-q.aeU/3.6));
     ctx.fillStyle='#49d9ff42';ctx.fillRect(-245,-16,490,32);ctx.strokeRect(-245,-16,490,32)
    }ctx.restore()
   },

@@ -106,7 +106,7 @@ function drawJdPuddle(z, x, y) {   // charco de veneno: borde irregular, brillo 
   g.save(); g.globalAlpha = 0.35 * k; g.fillStyle = '#3b0764'; ckBlob(g, x, y, R, s + z.t * 0.3, 40, 0.05); g.fill();
   g.globalAlpha = 0.3 * k; g.fillStyle = '#a855f7'; ckBlob(g, x - 3, y - 3, R * 0.72, s + 2 - z.t * 0.2, 32, 0.06); g.fill();
   g.globalAlpha = 0.35 * k; g.fillStyle = '#f5d0fe'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.35, R * 0.25, R * 0.08, -0.6, 0, TAU); g.fill();
-  for (let i = 0; i < 4; i++) { const u = (z.t * 0.9 + i * 0.27) % 1, a = s * 7 + i * 1.7, d = R * 0.55 * ((i * 0.37 + s) % 1); g.globalAlpha = k * (1 - u); g.strokeStyle = '#f0abfc'; g.lineWidth = 1.2; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + u * 5, 0, TAU); g.stroke(); }
+  for (let i = 0; i < 4; i++) { const u = (z.t * 0.9 + i * 0.27) % 1, a = s * 7 + i * 1.7, d = R * 0.55 * ((i * 0.37 + s) % 1); g.globalAlpha = k * (1 - u); g.strokeStyle = '#f0abfc'; g.lineWidth = 1.2; aro(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + u * 5); }
   g.restore();
 }
 function drawJardineroGround(cx, cy) { for (const z of zones) if (z.type === 'evoz' && z.fx === 'shroom') drawJdShroom(z, cx, cy); }

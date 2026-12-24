@@ -115,7 +115,7 @@ function dmSpikeBall(g, x, y, R, rot, shadow) {
   g.fillStyle = '#475569'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();   // bola de hierro
   g.fillStyle = '#64748b'; g.beginPath(); g.arc(x - R * 0.12, y - R * 0.12, R * 0.82, 0, TAU); g.fill();
   g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.38, R * 0.32, R * 0.18, -0.7, 0, TAU); g.fill();
-  g.strokeStyle = '#0f172a'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(226,232,240,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, R - 1.5, 2.6, 4.4); g.stroke();
+  g.strokeStyle = '#0f172a'; g.lineWidth = 1.6; aro(g, x, y, R); g.strokeStyle = 'rgba(226,232,240,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, R - 1.5, 2.6, 4.4); g.stroke();
   for (let i = 0; i < 4; i++) { const a = rot * 1.0 + i / 4 * TAU; g.fillStyle = '#1f2937'; g.beginPath(); g.arc(x + Math.cos(a) * R * 0.5, y + Math.sin(a) * R * 0.5, R * 0.1, 0, TAU); g.fill(); }   // remaches que giran (se ve rodar)
 }
 AIB.dmspike = {
@@ -139,7 +139,7 @@ AIB.dmspike = {
 function dmBanana(z, x, y, fade) {
   const g = ctx, age = z.t, k = rkBack(Math.min(1, age / 0.25)), rot = (z.x * 0.013 + z.y * 0.007) % TAU;
   g.save(); g.globalAlpha = 0.18 * fade; g.fillStyle = '#fde047'; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.fill();   // zona resbaladiza
-  g.globalAlpha = 0.45 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 1.5; g.setLineDash([6, 8]); g.lineDashOffset = -age * 20; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.45 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 1.5; g.setLineDash([6, 8]); g.lineDashOffset = -age * 20; aro(g, x, y, z.r); g.setLineDash([]);
   g.globalAlpha = fade; g.translate(x, y); g.rotate(rot); g.scale(k * 1.3, k * 1.3);
   const ST = [[0.25, 19, 1], [1.75, 15, -1], [3.0, 20, 1], [4.6, 16, -1]];   // cuatro tiras de piel, cada una distinta y doblada
   g.fillStyle = 'rgba(0,0,0,.28)'; for (const [a, L] of ST) { g.beginPath(); g.ellipse(Math.cos(a) * L * 0.5 + 2, Math.sin(a) * L * 0.5 + 3, L * 0.55, 5, a, 0, TAU); g.fill(); }

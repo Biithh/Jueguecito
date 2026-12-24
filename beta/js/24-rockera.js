@@ -9,7 +9,7 @@ const RK_PINK = '255,47,168', RK_VIO = '168,85,247', RK_GOLD = '250,204,21';
 const RKS = {};   // sprites pre-dibujados
 function rkSpr(key, size, paint) { if (RKS[key]) return RKS[key]; const c = document.createElement('canvas'); c.width = c.height = size; paint(c.getContext('2d'), size); return RKS[key] = c; }
 function rkGlowSpr(rgb) {   // destello suave de un color (para luz aditiva)
-  return rkSpr('g' + rgb, 128, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, `rgba(${rgb},.85)`); gr.addColorStop(0.55, `rgba(${rgb},.25)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, S, S); });
+  const k = 'g' + rgb; if (RKS[k]) return RKS[k]; const c = rkSpr(k, 128, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, `rgba(${rgb},.85)`); gr.addColorStop(0.55, `rgba(${rgb},.25)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); c._luz = rgb; return c;
 }
 function rkSmokeSpr() { return rkSpr('smoke', 96, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(60,52,72,.75)'); gr.addColorStop(0.6, 'rgba(40,34,52,.35)'); gr.addColorStop(1, 'rgba(30,26,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 function rkPoolSpr() { return rkSpr('pool', 256, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
@@ -32,8 +32,10 @@ function rfxTick() {
     if (o.rot !== undefined) o.rot += (o.vr || 0) * dt;
   }
 }
-const rkGlow = (x, y, r, life, rgb) => rfx({ k: 'glow', x, y, r, life, rgb });
-const rkRing = (x, y, r0, r1, life, w, rgb, wav) => rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU });
+// los fogonazos y las ondas grandes que nacen a la vez en el mismo sitio se reparten la luz: sumados quemaban la pantalla
+function rkVarios(k, x, y, m) { let n = 0; for (const o of RFX) if (o.k === k && (o.r1 || o.r) > 60 && o.t < o.life * 0.55 && Math.abs(o.x - x) < m && Math.abs(o.y - y) < m) n++; return n; }
+const rkGlow = (x, y, r, life, rgb) => rfx({ k: 'glow', x, y, r, life, rgb, al: r > 60 ? 1 / (1 + 0.6 * rkVarios('glow', x, y, 70)) : 1 });
+const rkRing = (x, y, r0, r1, life, w, rgb, wav) => rfx({ k: 'ring', x, y, r0, r1, life, w, rgb, wav: wav || 0, ph: Math.random() * TAU, al: r1 > 70 ? 1 / (1 + 0.4 * rkVarios('ring', x, y, 45)) : 1 });
 function rkSparks(x, y, n, sp, rgb, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = sp * rand(0.5, 1.2); rfx({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.02, life: rand(0.25, 0.5), rgb, len: rand(6, 12) }); } }
 function rkNote(x, y, a, sp, rgb, z) { rfx({ k: 'note', x, y, z: z || 10, vz: rand(30, 70), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.15, life: rand(0.7, 1.1), rgb, rot: rand(-0.4, 0.4), vr: rand(-2, 2), two: Math.random() < 0.4, s: rand(1.15, 1.45) }); }
 function rkSmoke(x, y, r, life, vz) { rfx({ k: 'smoke', x, y, r, life, z: 0, vz: vz || 20, vx: rand(-15, 15), vy: rand(-15, 15), drag: 0.5 }); }
@@ -68,14 +70,9 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
     if (x < -120 || y < -160 || x > VW + 120 || y > VH + 120) continue;
     if (layer === 0) {
       if (o.k === 'ring') {
-        const r = o.r0 + (o.r1 - o.r0) * rkOut(f); g.globalCompositeOperation = 'lighter';
-        for (let pass = 0; pass < 2; pass++) {
-          g.globalAlpha = (1 - f) * (pass ? 0.95 : 0.35); g.strokeStyle = pass ? `rgba(255,255,255,.9)` : `rgb(${o.rgb})`; g.lineWidth = (pass ? 0.35 : 1) * o.w * (1 - f * 0.6);
-          g.beginPath();
-          if (o.wav) { for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, rr = r + Math.sin(a * 9 + o.ph + f * 12) * o.wav * (1 - f); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
-          else g.arc(x, y, r, 0, TAU);
-          if (pass === 0) g.strokeStyle = `rgb(${o.rgb})`; g.stroke();
-        }
+        const r = o.r0 + (o.r1 - o.r0) * rkOut(f), al = Math.pow(1 - f, 1.1) * (o.al || 1);
+        if (r > 34) { g.globalAlpha = 1; Luces.onda(x, y, r, o.wav ? Math.max(11, o.w) : o.w, o.rgb, al, o.ph); continue; }   // frente de energía (luces.js)
+        g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${o.rgb})`; g.globalAlpha = al * 0.45; g.lineWidth = o.w * (1 - f * 0.6); g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalAlpha = al; g.lineWidth *= 0.4; g.stroke();
         g.globalCompositeOperation = 'source-over';
       } else if (o.k === 'jet') {
         g.globalAlpha = 0.5 * (1 - f); g.fillStyle = '#1a0a04'; g.beginPath(); g.ellipse(x, y, 22, 11, 0, 0, TAU); g.fill();
@@ -96,7 +93,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.globalCompositeOperation = 'source-over'; continue;
     }
     if (o.k === 'glow') {
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.pow(1 - f, 1.6); const r = o.r * (0.6 + 0.4 * rkOut(f * 2));
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.pow(1 - f, 1.6) * (o.al || 1); const r = o.r * (0.6 + 0.4 * rkOut(f * 2));
       g.drawImage(rkGlowSpr(o.rgb), x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'spark') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.4 * (1 - f) + 0.6; g.lineCap = 'round';
@@ -232,7 +229,7 @@ function drawAmpZone(z, cx, cy) {
     const a = i / NB * TAU, h = (4 + 13 * Math.abs(Math.sin(i * 1.9 + beatN * 2.3)) * (0.35 + pump * 0.9)) * fadeIn * fadeOut;
     g.globalAlpha = 0.85; g.strokeStyle = `rgb(${RK_FRET_RGB[(i >> 2) % 5]})`; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x + Math.cos(a) * (R - 2), y + Math.sin(a) * (R - 2)); g.lineTo(x + Math.cos(a) * (R - 2 - h), y + Math.sin(a) * (R - 2 - h)); g.stroke();
   }
-  g.globalAlpha = 0.7 * fadeIn * fadeOut; g.strokeStyle = `rgb(${RK_PINK})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.globalAlpha = 0.7 * fadeIn * fadeOut; g.strokeStyle = `rgb(${RK_PINK})`; g.lineWidth = 2; aro(g, x, y, R);
   g.globalCompositeOperation = 'source-over';
   if (!vis) { g.globalAlpha = 1; return; }
   // el amplificador: cae del cielo con su sombra, se aplasta al aterrizar y bombea con el pulso
@@ -247,7 +244,7 @@ function drawAmpZone(z, cx, cy) {
   for (let i = 0; i < 4; i++) {   // 4 conos de altavoz vistos desde arriba
     const sx = (i % 2 ? 1 : -1) * S * 0.48, sy = (i < 2 ? -1 : 1) * S * 0.48, r = S * 0.4 * (1 + pump * 0.14);
     const cg = g.createRadialGradient(sx - r * 0.3, sy - r * 0.3, r * 0.1, sx, sy, r); cg.addColorStop(0, '#4b4356'); cg.addColorStop(0.7, '#17131c'); cg.addColorStop(1, '#0a080d'); g.fillStyle = cg; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill();
-    g.strokeStyle = '#2c2634'; g.lineWidth = 1; g.beginPath(); g.arc(sx, sy, r * 0.68, 0, TAU); g.stroke();
+    g.strokeStyle = '#2c2634'; g.lineWidth = 1; aro(g, sx, sy, r * 0.68);
     g.fillStyle = pump > 0.5 ? `rgb(${RK_PINK})` : '#5b5166'; g.beginPath(); g.arc(sx, sy, r * 0.28, 0, TAU); g.fill();
     g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(sx - r * 0.1, sy - r * 0.12, r * 0.1, 0, TAU); g.fill();
   }

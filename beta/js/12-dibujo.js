@@ -891,7 +891,7 @@ function drawDomainVision(cx, cy) {   // dentro de un dominio no se ve lo de fue
       ctx.save(); ctx.globalAlpha = op;
       const gr = ctx.createRadialGradient(x - z.r * 0.35, y - z.r * 0.4, z.r * 0.1, x, y, z.r); gr.addColorStop(0, shadeColor(rim, -0.4)); gr.addColorStop(0.55, bg); gr.addColorStop(1, '#000');
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rim; ctx.globalAlpha = op * (0.5 + 0.2 * Math.sin(game.t * 4)); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, z.r, 0, TAU); ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rim; ctx.globalAlpha = op * (0.5 + 0.2 * Math.sin(game.t * 4)); ctx.lineWidth = 4; aro(ctx, x, y, z.r);
       ctx.globalAlpha = op * 0.25; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - z.r * 0.35, y - z.r * 0.45, z.r * 0.25, z.r * 0.12, -0.6, 0, TAU); ctx.fill(); ctx.restore();
     }
   }

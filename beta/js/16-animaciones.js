@@ -124,7 +124,7 @@ function dustRing(x, y, R, a, col) {
 function glowDot(x, y, R, col, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a == null ? 1 : a; const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.restore(); }
 function runeCircle(x, y, R, col, rot, a) {   // círculo mágico en el suelo
   ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(1, 0.62); ctx.globalCompositeOperation = 'lighter';
-  ctx.strokeStyle = col; ctx.lineWidth = 3; circle(0, 0, R); ctx.stroke(); ctx.lineWidth = 1.5; circle(0, 0, R * 0.8); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 3; aro(ctx, 0, 0, R); ctx.lineWidth = 1.5; aro(ctx, 0, 0, R * 0.8);
   ctx.rotate(rot); ctx.beginPath(); for (let k = 0; k <= 6; k++) { const aa = k * TAU / 6 * 2; ctx.lineTo(Math.cos(aa) * R * 0.8, Math.sin(aa) * R * 0.8); } ctx.stroke();
   ctx.fillStyle = col; for (let k = 0; k < 12; k++) { const aa = k * TAU / 12; ctx.save(); ctx.translate(Math.cos(aa) * R * 0.9, Math.sin(aa) * R * 0.9); ctx.rotate(aa); ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); }
   ctx.restore();
@@ -212,7 +212,7 @@ function drawAnimFx(Q, x, y, layer) {
       const k = hit ? 1 - post : pre;
       for (const s of [-1, 1]) { const hx = r * (0.9 + 0.4 * easeOut(Math.min(1, p * 3))), hy = s * r * 0.5; brazo(0, s * sh, hx, hy, r * 0.42, suit, skin); palma(hx, hy, -s * 0.3, r * 0.45, skin); glowDot(hx + r * 0.3, hy, r * 0.9 * k, col, k); }
       if (!hit) for (let j = 0; j < 10; j++) { const aa = j * TAU / 10 + t * 4, d = r * (2.6 - pre * 2.2); ctx.fillStyle = col; circle(r * 1.3 + Math.cos(aa) * d, Math.sin(aa) * d, 2.2); ctx.fill(); }
-      else { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.globalAlpha = 1 - post; ctx.lineWidth = 3; circle(r * 1.4, 0, r * (0.5 + post * 2)); ctx.stroke(); }
+      else { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.globalAlpha = 1 - post; ctx.lineWidth = 3; aro(ctx, r * 1.4, 0, r * (0.5 + post * 2)); }
       break; }
     case 'castp': {   // solo los brazos hacia delante, sin efectos
       const k = hit ? 1 - post * 0.6 : easeOut(pre);
@@ -264,10 +264,10 @@ function drawAnimFx(Q, x, y, layer) {
       const hx = propias ? r * 0.88 : r * 0.5, hy = propias ? -r * 0.97 : r * 1.05, sz = r * (0.55 + 0.15 * pre);
       brazo(0, sh, hx, hy, r * 0.45, suit, skin); puno(hx, hy, -0.6, sz, skin);
       ctx.fillStyle = skin; ctx.strokeStyle = shadeColor(skin, -0.45); ctx.lineWidth = 1.5; const fx = hx + sz * 0.9, fy = hy - sz * (hit ? 0.1 : 0.6); if (!propias) { ctx.beginPath(); ctx.ellipse(fx, fy, sz * 0.38, sz * 0.18, hit ? 0.2 : -0.8, 0, TAU); ctx.fill(); ctx.stroke(); }
-      if (hit) { impactBurst(fx + 4, fy, r * (0.5 + post * 1.4), 1 - post, '#fde047', 8); ctx.rotate(-a); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(253,224,71,${1 - post})`; ctx.lineWidth = 3; circle(0, 0, r * (1 + post * 12)); ctx.stroke(); }
+      if (hit) { impactBurst(fx + 4, fy, r * (0.5 + post * 1.4), 1 - post, '#fde047', 8); ctx.rotate(-a); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(253,224,71,${1 - post})`; ctx.lineWidth = 3; aro(ctx, 0, 0, r * (1 + post * 12)); }
       else { ctx.globalCompositeOperation = 'lighter'; for (let j = 0; j < 6; j++) glowDot(hx + Math.cos(j + t * 3) * sz, hy + Math.sin(j + t * 3) * sz, r * 0.25 * pre, ['#a855f7', '#3b82f6', '#ef4444', '#f97316', '#22c55e', '#fde047'][j], pre); }
       break; }
-    case 'buff': { ctx.rotate(-a); const k = Math.sin(p * Math.PI); ctx.strokeStyle = col; ctx.globalAlpha = k; ctx.lineWidth = 3; circle(0, 0, r * (1.2 + p * 0.8)); ctx.stroke();
+    case 'buff': { ctx.rotate(-a); const k = Math.sin(p * Math.PI); ctx.strokeStyle = col; ctx.globalAlpha = k; ctx.lineWidth = 3; aro(ctx, 0, 0, r * (1.2 + p * 0.8));
       for (let j = 0; j < 8; j++) { const aa = j * TAU / 8, d = r * 1.3; ctx.fillStyle = j % 2 ? '#fff' : col; ctx.save(); ctx.translate(Math.cos(aa) * d, Math.sin(aa) * d * 0.7 - p * r * 2.2); ctx.rotate(t * 3); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); } break; }
     case 'plant': { const k = hit ? 1 - post : easeOut(pre); brazo(0, sh, r * (0.8 + 0.6 * k), r * 0.4, r * 0.45, suit, skin); palma(r * (0.9 + 0.7 * k), r * 0.4, 0, r * 0.42, skin); break; }
     case 'slash': { const th = hit ? -1.6 + 3.2 * Math.min(1, 0.45 + post) : -1.6 + 1.45 * pre, L = r * 2.4; ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, 0, r, 0, 0, L); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.8, `rgba(255,255,255,${0.7 * (1 - post)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g;

@@ -12,7 +12,7 @@ const OM_RGB = { llama: '249,115,22', diamante: '74,222,128', turbo: '96,165,250
 // símbolo del reloj: círculo con dos triángulos que se tocan por la punta
 function omSymbol(g, x, y, R, rgb, al, rot) {
   g.save(); g.translate(x, y); g.rotate(rot || 0); g.globalAlpha = al;
-  g.strokeStyle = `rgb(${rgb})`; g.lineWidth = Math.max(2, R * 0.12); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+  g.strokeStyle = `rgb(${rgb})`; g.lineWidth = Math.max(2, R * 0.12); aro(g, 0, 0, R);
   g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.moveTo(-R * 0.72, -R * 0.62); g.lineTo(R * 0.72, -R * 0.62); g.lineTo(0, -R * 0.04); g.closePath(); g.moveTo(-R * 0.72, R * 0.62); g.lineTo(R * 0.72, R * 0.62); g.lineTo(0, R * 0.04); g.closePath(); g.fill();
   g.restore(); g.globalAlpha = 1;
 }
@@ -53,7 +53,7 @@ function omAura(Q, cx, cy, layer) {
     } else if (id === 'chispa') { if (Math.random() < 0.25) { const a = Math.random() * TAU; rkBolt(Q.x + Math.cos(a) * r, Q.y + Math.sin(a) * r, Q.x + Math.cos(a + 0.5) * r * 2, Q.y + Math.sin(a + 0.5) * r * 2, 0.07, '191,219,254'); } }
     else if (id === 'diamante') { const k = (t * 0.7) % 1; if (k < 0.25) { const p = k / 0.25, a = -2.2 + p * 1.4; g.globalAlpha = Math.sin(p * Math.PI); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.9 - 5, y + Math.sin(a) * r * 0.9); g.lineTo(x + Math.cos(a) * r * 0.9 + 5, y + Math.sin(a) * r * 0.9); g.moveTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9 - 5); g.lineTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9 + 5); g.stroke(); } }
     else if (id === 'turbo' && Q.moving) { if (Math.random() < 0.6) { const a = Q.angle + Math.PI + rand(-0.6, 0.6); rfx({ k: 'omstreak', x: Q.x + Math.cos(a) * r, y: Q.y + Math.sin(a) * r, a: Math.atan2(Q.y - (Q._omLy || Q.y), Q.x - (Q._omLx || Q.x)), life: 0.22, rgb }); } }
-    else if (id === 'circuito') { const k = (t * 2) % 1; g.globalAlpha = 0.8 * (1 - k); g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r * (1 + k * 0.8), 0, TAU); g.stroke(); }
+    else if (id === 'circuito') { const k = (t * 2) % 1; g.globalAlpha = 0.8 * (1 - k); g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.5; aro(g, x, y, r * (1 + k * 0.8)); }
   }
   g.restore(); g.globalAlpha = 1;
   if (layer === 1) {   // posiciones anteriores (para la estela del fantasma y de Turbo)
@@ -157,16 +157,16 @@ function omAlienXAura(Q, x, y, layer) {
     const pts = [];
     for (let i = 0; i < 26; i++) { const a = omH(i, 1) * TAU + t * 0.15 * (i % 2 ? 1 : -0.6), d = R * (1.2 + 1.9 * omH(i, 2)), tw = 0.5 + 0.5 * Math.sin(t * 3 + i); const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; if (i < 6) pts.push([px, py]); g.globalAlpha = 0.4 + 0.6 * tw; omStar(g, px, py, 1.5 + 2.5 * omH(i, 3) * tw, i % 5 ? OM_W : OM_G); }
     g.globalAlpha = 0.35; g.strokeStyle = '#c7d2fe'; g.lineWidth = 1; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
-    g.globalAlpha = 0.6; g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R * 3.2, 0, TAU); g.stroke();
+    g.globalAlpha = 0.6; g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 1.5; aro(g, x, y, R * 3.2);
     g.restore(); g.globalAlpha = 1;
   } else if (Math.random() < 0.4) { const a = Math.random() * TAU, d = R * rand(1, 2.4); rfx({ k: 'omstar', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: 0, vy: -25, drag: 1, life: 0.8, rgb: Math.random() < 0.7 ? OM_W : OM_G }); }
 }
 function omCosmicAir(m, cx, cy) {   // al llegar Alien X: una onda de espacio estrellado que lo cruza todo
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, p = Math.pow(f, 1.25), r = 30 + (m.r - 30) * p, al = 1 - f * f;
   g.save();
-  g.globalAlpha = 0.5 * al; g.strokeStyle = '#0b0820'; g.lineWidth = 90 * (1 - p) + 20; g.beginPath(); g.arc(x, y, Math.max(1, r - 30), 0, TAU); g.stroke();
+  g.globalAlpha = 0.5 * al; g.strokeStyle = '#0b0820'; g.lineWidth = 90 * (1 - p) + 20; aro(g, x, y, Math.max(1, r - 30));
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = al * 0.5; g.strokeStyle = '#818cf8'; g.lineWidth = 14; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.globalAlpha = al; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 0.93, 0, TAU); g.stroke();
+  g.globalAlpha = al * 0.5; g.strokeStyle = '#818cf8'; g.lineWidth = 14; aro(g, x, y, r); g.globalAlpha = al; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3; aro(g, x, y, r); g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; aro(g, x, y, r * 0.93);
   for (let i = 0; i < 70; i++) { const a = omH(i, m.seed) * TAU, d = r - 6 - 80 * omH(i, m.seed + 1); g.globalAlpha = al * (0.5 + 0.5 * omH(i, m.seed + 2)); omStar(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + 3 * omH(i, m.seed + 3), i % 4 ? OM_W : OM_G); }
   if (f < 0.3) { const q = f / 0.3; omSymbol(g, x, y, 40 + q * 60, OM_W, 1 - q, 0); g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - 120, y - 120, 240, 240); }
   g.restore(); g.globalAlpha = 1;
@@ -177,8 +177,8 @@ function omBangAir(m, cx, cy) {   // supernova: núcleo blanco, anillos de estre
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.55 * (1 - f); g.fillStyle = '#05040b'; g.beginPath(); g.arc(x, y, R * (0.3 + 0.55 * p), 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter';   // un trozo de espacio se abre
   for (let i = 0; i < 18; i++) { const a = omH(i, m.seed + 5) * TAU, d = R * (0.3 + 0.55 * p) * omH(i, m.seed + 6); g.globalAlpha = (1 - f) * (0.5 + 0.5 * Math.sin(m.t * 9 + i)); omStar(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 1.5 + 2 * omH(i, m.seed + 7), i % 4 ? OM_W : OM_G); }
   if (f < 0.5) { const q = f / 0.5; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - R * 0.6 * (1 - q * 0.5), y - R * 0.6 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5)); g.globalAlpha = (1 - q) * 0.8; g.drawImage(rkGlowSpr('129,140,248'), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4); }
-  g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.arc(x, y, R * p, 0, TAU); g.stroke();
-  g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * p * 0.7, 0, TAU); g.stroke();
+  g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3 * (1 - f) + 1; aro(g, x, y, R * p);
+  g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; aro(g, x, y, R * p * 0.7);
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + omH(i, m.seed) * 0.4, d0 = R * 0.15 * p, d1 = R * (0.5 + 0.5 * omH(i, m.seed + 1)) * p; g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = i % 3 ? '#fff' : `rgb(${OM_G})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); g.lineTo(x + Math.cos(a) * d1, y + Math.sin(a) * d1); g.stroke(); omStar(g, x + Math.cos(a) * d1, y + Math.sin(a) * d1, 4 * (1 - f) + 1.5, OM_W); }
   g.restore(); g.globalAlpha = 1;
 }
@@ -195,11 +195,11 @@ function drawOmAir(cx, cy) {
     if (o.k.charCodeAt(0) !== 111 || o.k.charCodeAt(1) !== 109) continue;   // solo las «om…»
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     g.globalCompositeOperation = 'lighter';
-    if (o.k === 'omflash') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 22 + 40 * rkOut(f); g.globalAlpha = (1 - f) * 0.6; g.drawImage(rkGlowSpr(o.rgb), qx - R * 1.4, qy - R * 1.4, R * 2.8, R * 2.8); g.globalAlpha = Math.max(0, 0.8 - f * 3); g.strokeStyle = '#f0fdf4'; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 18 + 10 * f, 0, TAU); g.stroke(); }   // el cuerpo se enciende y se apaga
+    if (o.k === 'omflash') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 22 + 40 * rkOut(f); g.globalAlpha = (1 - f) * 0.6; g.drawImage(rkGlowSpr(o.rgb), qx - R * 1.4, qy - R * 1.4, R * 2.8, R * 2.8); g.globalAlpha = Math.max(0, 0.8 - f * 3); g.strokeStyle = '#f0fdf4'; g.lineWidth = 3; aro(g, qx, qy, 18 + 10 * f); }   // el cuerpo se enciende y se apaga
     else if (o.k === 'omsym') { const p = rkOut(Math.min(1, f * 2)), R = o.r * (o.beep ? 1 : 0.4 + 0.6 * p), al = o.beep ? (Math.sin(o.t * 30) > 0 ? 0.9 : 0.25) * (1 - f) : (1 - f) * 0.9; g.globalCompositeOperation = 'source-over'; omSymbol(g, x, y, R, o.rgb, al * 0.35, 0); g.globalCompositeOperation = 'lighter'; omSymbol(g, x, y, R, o.rgb, al, 0); }
     else if (o.k === 'omray') { const d0 = o.v * f * 0.3, d1 = o.v * Math.min(0.4, f * 0.6) + 20; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 3 * (1 - f) + 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(o.a) * (14 + d0), y + Math.sin(o.a) * (14 + d0)); g.lineTo(x + Math.cos(o.a) * (14 + d1 + 40), y + Math.sin(o.a) * (14 + d1 + 40)); g.stroke(); }
     else if (o.k === 'omhelix') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, rr = 60 * (1 - rkOut(f)) + 8; g.globalAlpha = (1 - f); g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2.5; g.beginPath(); for (let k = 0; k <= 30; k++) { const q = k / 30, a = o.ph + q * TAU * 1.5 + o.t * 14, d = rr * (0.3 + 0.7 * q); k ? g.lineTo(qx + Math.cos(a) * d, qy + Math.sin(a) * d) : g.moveTo(qx + Math.cos(a) * d, qy + Math.sin(a) * d); } g.stroke(); }
-    else if (o.k === 'omring') { if (o.t < o.d) continue; const q = (o.t - o.d) / (o.life - o.d); g.globalAlpha = 1 - q; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 14 + o.r * q, 0, TAU); g.stroke(); }
+    else if (o.k === 'omring') { if (o.t < o.d) continue; const q = (o.t - o.d) / (o.life - o.d); g.globalAlpha = 1 - q; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5; aro(g, x, y, 14 + o.r * q); }
     else if (o.k === 'ommote') { g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(o.rgb), x - 6, y - 6, 12, 12); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
     else if (o.k === 'omflame') { const s = o.s * (1 - f * 0.6); g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(f < 0.3 ? '253,224,71' : f < 0.6 ? '249,115,22' : '220,38,38'), x - s, y - s, s * 2, s * 2); }
     else if (o.k === 'omstreak') { g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; const L = 26 * (1 - f * 0.5); g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(o.a) * L, y - Math.sin(o.a) * L); g.stroke(); }

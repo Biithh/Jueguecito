@@ -177,7 +177,7 @@
       g.save(); if (k) { g.rotate(b); g.scale(1 - .16 * k, 1 + .1 * k); g.rotate(-b); } g.rotate(a);
       const gr = g.createRadialGradient(-R * .3, -R * .35, R * .1, 0, 0, R); gr.addColorStop(0, '#ffdcbc'); gr.addColorStop(.55, '#f3b98d'); gr.addColorStop(1, '#c77d52'); g.beginPath(); g.arc(0, 0, R, 0, T); g.fillStyle = gr; g.fill(); g.save(); g.clip();
       for (const s of [-1, 1]) { g.beginPath(); g.moveTo(R, s * R * .62); g.quadraticCurveTo(R * .1, s * R * .3, -R, s * R * .5); g.lineTo(-R, s * R * 1.2); g.lineTo(R, s * R * 1.2); g.closePath(); g.fillStyle = '#d62f2f'; g.fill(); g.strokeStyle = '#7d1414'; g.lineWidth = 2; g.stroke(); for (let i = 0; i < 3; i++) { g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(R * (.5 - i * .42), s * R * (.55 - i * .06), 2.6, 0, T); g.fill(); } }
-      g.fillStyle = '#f2c83a'; g.fillRect(-R * 1.05, -R, R * .22, R * 2); g.strokeStyle = '#8a6410'; g.lineWidth = 1.6; g.strokeRect(-R * 1.05, -R, R * .22, R * 2); g.restore(); g.strokeStyle = '#2b1410'; g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, R, 0, T); g.stroke();
+      g.fillStyle = '#f2c83a'; g.fillRect(-R * 1.05, -R, R * .22, R * 2); g.strokeStyle = '#8a6410'; g.lineWidth = 1.6; g.strokeRect(-R * 1.05, -R, R * .22, R * 2); g.restore(); g.strokeStyle = '#2b1410'; g.lineWidth = 2.4; aro(g, 0, 0, R);
       g.globalAlpha = .55; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-R * .42, -R * .52, R * .24, R * .11, -.7, 0, T); g.fill(); g.globalAlpha = 1; trazo([R * .2, 0, R * .34, 3, R * .3, -2], 1.8, '#8f4f2d'); g.restore();
       ficha('elastico', '', cos(a) * R * .3, sin(a) * R * .3, a, 1);
     },

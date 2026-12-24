@@ -54,7 +54,7 @@ function gjBlue(z, x, y) {
     g.globalAlpha = op * 0.35 * pull; g.strokeStyle = k % 2 ? `rgb(${GJ_B})` : 'rgb(191,219,254)'; g.lineWidth = 3 - k * 0.4; g.beginPath();
     for (let i = 0; i <= 40; i++) { const f = i / 40, rr = core + f * 220, th = k * TAU / 4 - t * 5 + f * 3.4; i ? g.lineTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr) : g.moveTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr); } g.stroke();
   }
-  for (let k = 0; k < 3; k++) { const p = 1 - ((t * 1.3 + k / 3) % 1); g.globalAlpha = op * (1 - p) * 0.5; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, core + p * 260, 0, TAU); g.stroke(); }   // ondas que se cierran
+  for (let k = 0; k < 3; k++) { const p = 1 - ((t * 1.3 + k / 3) % 1); g.globalAlpha = op * (1 - p) * 0.5; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 1.5; aro(g, x, y, core + p * 260); }   // ondas que se cierran
   g.globalAlpha = op * 0.9; g.drawImage(rkGlowSpr(GJ_B), x - core * 4, y - core * 4, core * 8, core * 8);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = op; g.fillStyle = '#020617'; g.beginPath(); g.arc(x, y, core, 0, TAU); g.fill();   // centro negro
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#dbeafe'; g.lineWidth = 3; g.stroke(); g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 7; g.globalAlpha = op * 0.6; g.stroke();   // horizonte brillante
@@ -67,7 +67,7 @@ function gjBlue(z, x, y) {
 function gjBarrier(Q, x, y) {
   const R = Q.r + 34, f = Q.inf / (Q.infMax || 100), g = ctx, hit = Q.infHit > 0;
   g.save(); g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = (hit ? 0.5 : 0.16) * (0.5 + f * 0.5); g.strokeStyle = '#bfdbfe'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.globalAlpha = (hit ? 0.5 : 0.16) * (0.5 + f * 0.5); g.strokeStyle = '#bfdbfe'; g.lineWidth = 1.2; aro(g, x, y, R);
   for (let k = 0; k < 2; k++) { const a0 = game.t * (0.7 + k * 0.5) * (k ? -1 : 1) + k * 2; g.globalAlpha = (hit ? 0.7 : 0.3) * (0.4 + f * 0.6); g.lineWidth = 2; g.beginPath(); g.arc(x, y, R - 3 - k * 3, a0, a0 + 0.9); g.stroke(); }   // reflejos que recorren la esfera
   g.restore();
   const now = game.t;
@@ -97,9 +97,9 @@ function gjVoid(z, x, y) {
   }
   g.restore();
   g.save(); g.globalCompositeOperation = 'lighter';   // borde: luz que lo encierra todo
-  g.globalAlpha = op * 0.55; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 14; g.beginPath(); g.arc(x, y, R - 4, 0, TAU); g.stroke();
+  g.globalAlpha = op * 0.55; g.strokeStyle = `rgb(${GJ_B})`; g.lineWidth = 14; aro(g, x, y, R - 4);
   g.globalAlpha = op; g.strokeStyle = '#eff6ff'; g.lineWidth = 2.5; g.stroke();
-  g.globalAlpha = op * 0.6; g.lineWidth = 1.5; g.setLineDash([3, 14]); g.lineDashOffset = -t * 60; g.beginPath(); g.arc(x, y, R + 6, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = op * 0.6; g.lineWidth = 1.5; g.setLineDash([3, 14]); g.lineDashOffset = -t * 60; aro(g, x, y, R + 6); g.setLineDash([]);
   g.restore();
   if (!z._gjT) { z._gjT = 1; rfx({ k: 'gjkanji', x: z.x, y: z.y, life: 2.2 }); }
   if (z.sealed && !z._gjS) { z._gjS = 1; rkGlow(z.x, z.y, z.R * 0.6, 0.35, GJ_W); }   // al cerrarse: destello blanco

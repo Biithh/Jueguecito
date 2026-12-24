@@ -14,7 +14,7 @@ HEROES.metaai = { head: '#0f0a1e', suit: '#0f0a1e', line: '#8b5cf6', fist: '#008
   weapon(g) { hhand(9, -g.r * 0.7, '#0081fb', '#1e3a8a'); hhand(9, g.r * 0.7, '#ec4899', '#831843'); },
   top(g) {
     const r = g.r; hcirc(0, 0, r * 0.92, '#0f0a1e', '#8b5cf6', 1.5); hell(-r * 0.3, -r * 0.34, r * 0.42, r * 0.22, -0.6, 'rgba(255,255,255,.1)');
-    ctx.save(); ctx.rotate(g.t * 0.8); ctx.lineWidth = r * 0.24; ctx.strokeStyle = mtGrad(ctx, 0, 0, r * 0.5); ctx.beginPath(); ctx.arc(-r * 0.05, 0, r * 0.42, 0, TAU); ctx.stroke(); ctx.restore();   // anillo
+    ctx.save(); ctx.rotate(g.t * 0.8); ctx.lineWidth = r * 0.24; ctx.strokeStyle = mtGrad(ctx, 0, 0, r * 0.5); aro(ctx, -r * 0.05, 0, r * 0.42); ctx.restore();   // anillo
     ctx.fillStyle = '#111827'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(r * 0.5, -r * 0.62, r * 0.42, r * 1.24, 4); else ctx.rect(r * 0.5, -r * 0.62, r * 0.42, r * 1.24); ctx.fill(); ctx.stroke();   // gafas de RV
     ctx.fillStyle = 'rgba(96,165,250,.85)'; ctx.fillRect(r * 0.84, -r * 0.5, 2, r * 1.0);
   },
@@ -71,13 +71,13 @@ function mtGround(Q, cx, cy) {   // el suelo del metaverso: rejilla de neón que
   g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.5;
   g.globalAlpha = 0.3 * al; g.strokeStyle = `rgb(${MT_V})`; g.beginPath(); for (let i = -R - S; i <= R + S; i += S) { const gx = x + i - ox; g.moveTo(gx, y - R); g.lineTo(gx, y + R); } g.stroke();
   g.strokeStyle = `rgb(${MT_B})`; g.beginPath(); for (let i = -R - S; i <= R + S; i += S) { const gy = y + i - oy; g.moveTo(x - R, gy); g.lineTo(x + R, gy); } g.stroke();
-  const pr = (t * 0.6) % 1; g.globalAlpha = 0.5 * al * (1 - pr); g.strokeStyle = `rgb(${MT_P})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * pr, 0, TAU); g.stroke();   // pulso del tick
+  const pr = (t * 0.6) % 1; g.globalAlpha = 0.5 * al * (1 - pr); g.strokeStyle = `rgb(${MT_P})`; g.lineWidth = 3; aro(g, x, y, R * pr);   // pulso del tick
   for (let i = 0; i < 14; i++) {   // cubitos de píxel que flotan
     const h = Math.sin(i * 77.7 + m.id) * 43758.5, v = h - Math.floor(h), a = v * TAU + t * 0.2, d = (0.25 + ((i * 0.37) % 0.7)) * R, s = 3 + (i % 3) * 2, bob = Math.sin(t * 2 + i) * 6;
     g.globalAlpha = 0.6 * al; g.fillStyle = `rgb(${[MT_B, MT_V, MT_P][i % 3]})`; g.fillRect(x + Math.cos(a) * d - s / 2, y + Math.sin(a) * d - s / 2 + bob, s, s);
   }
   g.restore();
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * al; g.lineWidth = 6; g.strokeStyle = mtGrad(g, x, y, R); g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();   // borde con el degradado del logo
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * al; g.lineWidth = 6; g.strokeStyle = mtGrad(g, x, y, R); aro(g, x, y, R);   // borde con el degradado del logo
   g.globalAlpha = 0.3 * al; g.lineWidth = 18; g.stroke(); g.restore();
 }
 function mtAir(Q, cx, cy) {
@@ -100,9 +100,9 @@ function mtAir(Q, cx, cy) {
 aiReg('mt', {
   air(o, f, x, y, g) {
     const k = o.k;
-    if (k === 'mtburst') { const R = 30 + rkOut(f) * 120; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.lineWidth = 8 * (1 - f) + 2; g.strokeStyle = mtGrad(g, x, y, R); g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }
+    if (k === 'mtburst') { const R = 30 + rkOut(f) * 120; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.lineWidth = 8 * (1 - f) + 2; g.strokeStyle = mtGrad(g, x, y, R); aro(g, x, y, R); }
     else if (k === 'mtrise') { const yy = y - rkOut(f) * 60, xx = x + o.drift * o.t, s = 8 * (f < 0.2 ? rkBack(f / 0.2) : 1); g.globalAlpha = Math.min(1, (1 - f) * 2.5); if (o.kind) { mtHeart(g, xx, yy, s); g.fillStyle = '#f43f5e'; g.fill(); } else { g.fillStyle = '#0866ff'; g.beginPath(); g.arc(xx, yy, s, 0, TAU); g.fill(); mtHeart(g, xx, yy + 0.5, s * 0.5); g.fillStyle = '#fff'; g.fill(); } }
-    else if (k === 'mtpop') { const s = 9 * (1 + rkOut(f) * 0.8); g.globalAlpha = 1 - f; if (o.kind) { mtHeart(g, x, y - f * 20, s); g.strokeStyle = '#fb7185'; g.lineWidth = 2.5; g.stroke(); } else { g.strokeStyle = '#3b82f6'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - f * 20, s, 0, TAU); g.stroke(); } }
+    else if (k === 'mtpop') { const s = 9 * (1 + rkOut(f) * 0.8); g.globalAlpha = 1 - f; if (o.kind) { mtHeart(g, x, y - f * 20, s); g.strokeStyle = '#fb7185'; g.lineWidth = 2.5; g.stroke(); } else { g.strokeStyle = '#3b82f6'; g.lineWidth = 2.5; aro(g, x, y - f * 20, s); } }
     else if (k === 'mtflash') {   // foto: abanico de flash blanco y el visor de la cámara con «REC»
       g.save(); g.translate(x, y); g.rotate(o.a); const al = 1 - f, R = 320;
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = (f < 0.12 ? 0.9 : 0.9 * Math.pow(1 - (f - 0.12) / 0.88, 2)); const fg = g.createRadialGradient(0, 0, 10, 0, 0, R); fg.addColorStop(0, 'rgba(255,255,255,.95)'); fg.addColorStop(0.45, 'rgba(219,234,254,.45)'); fg.addColorStop(1, 'rgba(196,181,253,0)'); g.fillStyle = fg; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * rkOut(Math.min(1, f * 4)), -0.6, 0.6); g.closePath(); g.fill();

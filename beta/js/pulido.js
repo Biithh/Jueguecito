@@ -47,6 +47,7 @@ const Pulido=(()=>{
   const g=s.getContext('2d');g.save();shapes[kind](g);g.restore();
   g.globalAlpha=1;g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,128,128);
   if(sprites.size>=150)sprites.delete(sprites.keys().next().value);
+  if(kind==='glow')s._luz=c;   // de grande lleva cuerpo de color (luces.js)
   sprites.set(k,s);return s
  }
  function stamp(kind,c,x,y,rx,o,ry=rx){if(o<.01||rx<=0)return;ctx.globalAlpha=sat(o);ctx.drawImage(sprite(kind,c),x-rx,y-ry,rx*2,ry*2)}
@@ -268,13 +269,8 @@ const Pulido=(()=>{
   for(const r of rings){
    const f=max(0,1-r.t/r.life),x=r.x-cx,y=r.y-cy;if(r.r<1||!inside(x,y,r.r+20)||r.boom>1&&!low)continue;
    if(r.r>900){ctx.globalAlpha=f*.8;ctx.strokeStyle=r.color;ctx.lineWidth=3+7*f;ctx.beginPath();ctx.arc(x,y,r.r,0,T);ctx.stroke();continue}
-   const R=r.r/.945;
-   stamp('wave',r.color,x,y,R,f*.95);
-   if(r.r>16){ctx.globalAlpha=f*.75;ctx.strokeStyle='#fff';ctx.lineWidth=.6+2*f;ctx.beginPath();ctx.arc(x,y,r.r,0,T);ctx.stroke()}
-   if(!few&&r.r>44&&r.life<1.2){   // frente roto: arcos más gruesos que se quedan atrás
-    ctx.strokeStyle=r.color;const s=floor(r.max+r.x);
-    for(let i=0;i<5;i++){const a=i*T/5+sd(s+i)*1.1,l=.25+.5*sd(s+i+9);ctx.globalAlpha=f*.6;ctx.lineWidth=(2+5*sd(s+i+3))*f;ctx.beginPath();ctx.arc(x,y,r.r*(.9-.07*sd(s+i+5)),a,a+l);ctx.stroke()}
-   }
+   if(r.r>30)Luces.onda(x,y,r.r,r.life<1.2?12:6,r.color,f*.95,r.x%6);
+   else{stamp('wave',r.color,x,y,r.r/.945,f*.95);if(r.r>16){ctx.globalAlpha=f*.7;ctx.strokeStyle='#fff';ctx.lineWidth=.6+2*f;ctx.beginPath();ctx.arc(x,y,r.r,0,T);ctx.stroke()}}
   }
  }
  function boltsDraw(cx,cy){

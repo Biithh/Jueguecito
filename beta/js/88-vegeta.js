@@ -24,7 +24,7 @@ function vgAura(g, x, y, r, rgb, k, seed) {
     }
     g.fill();
   }
-  g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * (1.05 + 0.05 * Math.sin(t * 20)), 0, TAU); g.stroke();
+  g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; aro(g, x, y, r * (1.05 + 0.05 * Math.sin(t * 20)));
   g.restore(); g.globalAlpha = 1;
 }
 function vgAuraSparks(Q, rgb, k, bolts) {   // chispas que suben y chispazos eléctricos (solo adorno)
@@ -98,11 +98,11 @@ function vgBoomAir(m, cx, cy) {   // cúpula de luz que crece y se deshace en hu
   if (dome > 0) {
     g.globalAlpha = 0.9 * dome; g.drawImage(rkGlowSpr(rgb), x - Rd * 1.35, y - Rd * 1.35, Rd * 2.7, Rd * 2.7);
     g.globalAlpha = 0.75 * dome * dome; g.drawImage(rkGlowSpr(VG_WHITE), x - Rd * 0.7, y - Rd * 0.7, Rd * 1.4, Rd * 1.4);
-    g.globalAlpha = 0.8 * dome; g.strokeStyle = '#e0f2fe'; g.lineWidth = 4 * dome + 1; g.beginPath(); g.arc(x, y, Rd * 0.92, 0, TAU); g.stroke();   // borde de la cúpula
+    g.globalAlpha = 0.8 * dome; g.strokeStyle = '#e0f2fe'; g.lineWidth = 4 * dome + 1; aro(g, x, y, Rd * 0.92);   // borde de la cúpula
     g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.globalAlpha = 0.7 * dome; g.beginPath();   // chispazos sobre la cúpula
     const sd = Math.floor(m.t * 20) + m.seed; for (let k = 0; k < 4; k++) { const a0 = vgH(k, sd) * TAU; for (let i = 0; i <= 5; i++) { const aa = a0 + i * 0.16, rr = Rd * (0.55 + 0.45 * vgH(k * 9 + i, sd)); i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } } g.stroke();
   }
-  const sw = rkOut(Math.min(1, f * 2.2)); g.globalAlpha = 0.7 * (1 - sw); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * (0.4 + 1.0 * sw), 0, TAU); g.stroke();   // onda de choque
+  const sw = rkOut(Math.min(1, f * 2.2)); g.globalAlpha = 0.7 * (1 - sw); g.strokeStyle = '#fff'; g.lineWidth = 3; aro(g, x, y, R * (0.4 + 1.0 * sw));   // onda de choque
   g.globalCompositeOperation = 'source-over';
   if (f > 0.25) { const p = (f - 0.25) / 0.75, n = 12; for (let i = 0; i < n; i++) { const a = i * TAU / n + vgH(i, m.seed) * 0.4, rr = R * (0.55 + 0.4 * p), s = R * (0.28 + 0.2 * p); g.globalAlpha = 0.5 * (1 - p); g.drawImage(rkSmokeSpr(), x + Math.cos(a) * rr - s, y + Math.sin(a) * rr - s - p * 20, s * 2, s * 2); } }   // anillo de humo
   g.restore(); g.globalAlpha = 1;
@@ -165,7 +165,7 @@ function drawVgAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     g.globalCompositeOperation = 'lighter';
     if (o.k === 'vgmote') { g.globalAlpha = 1 - f; const s = 3.5 * (1 - f * 0.5); g.drawImage(rkGlowSpr(o.rgb), x - s * 2, y - s * 2, s * 4, s * 4); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
-    else if (o.k === 'vgpop') { const r = o.r * (0.4 + rkOut(f)); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5 * (1 - f) + 0.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.fillStyle = '#fff'; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.arc(x, y, r * 0.35 * (1 - f), 0, TAU); g.fill(); }
+    else if (o.k === 'vgpop') { const r = o.r * (0.4 + rkOut(f)); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5 * (1 - f) + 0.5; aro(g, x, y, r); g.fillStyle = '#fff'; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.arc(x, y, r * 0.35 * (1 - f), 0, TAU); g.fill(); }
     else if (o.k === 'vgpalm') { g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.fillStyle = '#fffbeb'; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, L = i % 2 ? 8 : 14; g.moveTo(0, 0); g.lineTo(Math.cos(a - 0.2) * 3, Math.sin(a - 0.2) * 3); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.lineTo(Math.cos(a + 0.2) * 3, Math.sin(a + 0.2) * 3); } g.fill(); g.restore(); }
     else if (o.k === 'vgin') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy, qx = o.x + (o.tx - o.x) * Math.max(0, p - 0.25) - cx, qy = o.y + (o.ty - o.y) * Math.max(0, p - 0.25) - cy; g.globalAlpha = 0.8 * (1 - f * 0.5); g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(qx, qy); g.lineTo(px, py); g.stroke(); g.fillStyle = '#fff'; g.fillRect(px - 1, py - 1, 2, 2); }
     else if (o.k === 'vgsmoke') { g.globalCompositeOperation = 'source-over'; const r = o.s * (0.6 + f); g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkSmokeSpr(), x - r, y - r, r * 2, r * 2); }

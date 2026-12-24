@@ -10,7 +10,7 @@ const Titanes = (() => {
     g.save(); g.globalCompositeOperation = 'source-over'; const n = few() ? 7 : 11, w = 1 - (1 - sat(f / .5)) ** 3;
     if (f < .75) for (let i = 0; i < n; i++) { const a = i * T / n + sd(i) * .5, d = R * (.35 + .95 * w) * (.9 + .2 * sd(i + 5)); Volumen.pon('bola', POL, .3 + f * .85, x + cos(a) * d, y + sin(a) * d, R * (.25 + .14 * sd(i + 2)), i * 2.1, .85 * sat(f * 9)); }
     const v = f * 1.75; Volumen.pon('bola', NUC, .08 + v * .92, x, y, R * (.55 + .5 * w), 0, 1); if (v > .14) Volumen.pon('bola', NUC, .02 + (v - .14) * 1.05, x - R * .12, y - R * .16, R * .58, 1.9, .95);   // en 1,4 s ya se vuelve a ver a los mobs
-    const o = sat(1 - f / .62); if (o > 0) { for (const [W, c, k] of [[26 * o + 2, '#8fd0ff', .3], [7 * o + 1, '#ffffff', .95]]) { g.globalAlpha = k * o; g.strokeStyle = c; g.lineWidth = W; g.beginPath(); g.arc(x, y, R * 1.6 * w + 8, 0, T); g.stroke(); } }
+    const o = sat(1 - f / .62); if (o > 0) { for (const [W, c, k] of [[26 * o + 2, '#8fd0ff', .3], [7 * o + 1, '#ffffff', .95]]) { g.globalAlpha = k * o; g.strokeStyle = c; g.lineWidth = W; aro(g, x, y, R * 1.6 * w + 8); } }
     luz(x, y, R * (1.5 + .6 * w), '110,190,255', .6 * sat(1 - f / .6)); const F = sat(1 - f / .13); if (F > 0) { luz(x, y, R * 1.7, '255,255,255', F); luz(x, y, R * .9, '255,255,255', F); }
     g.restore();
   }

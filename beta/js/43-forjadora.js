@@ -11,7 +11,7 @@ const GL_G = '74,222,128', GL_L = '187,247,208', GL_D = '20,83,45', GL_W = '240,
 const glH = (i, s) => { const v = Math.sin(i * 12.9898 + (s || 0) * 78.233) * 43758.5453; return v - Math.floor(v); };   // azar repetible
 function glSymbol(g, x, y, r, al) {   // símbolo del farol: círculo con barras arriba y abajo
   g.save(); g.translate(x, y); g.globalAlpha = al; g.strokeStyle = `rgb(${GL_G})`; g.lineWidth = r * 0.22;
-  g.beginPath(); g.arc(0, 0, r * 0.55, 0, TAU); g.stroke();
+  aro(g, 0, 0, r * 0.55);
   g.fillStyle = `rgb(${GL_G})`; g.fillRect(-r, -r * 0.95, r * 2, r * 0.22); g.fillRect(-r, r * 0.73, r * 2, r * 0.22);
   g.restore(); g.globalAlpha = 1;
 }
@@ -204,7 +204,7 @@ function glTurretDraw(Q, cx, cy) {
   const tr = Q.turret, g = ctx, el = (tr.t0 || 8) - tr.t, land = clamp(el / 0.28, 0, 1), z = (1 - land * land) * 70, x = tr.x - cx, y = tr.y - cy;
   const end = tr.t < 0.3 ? tr.t / 0.3 : 1, al = end * (tr.t < 0.3 ? (Math.floor(tr.t * 30) % 2 ? 0.6 : 1) : 1), b = clamp(el / 0.25, 0, 1), sc = 1 + z / 120;
   if (land >= 1 && el < 0.7) {   // aterriza: anillo de polvo de luz
-    const p = (el - 0.28) / 0.42; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - p) * 0.7; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3 * (1 - p) + 1; g.beginPath(); g.arc(x, y, 14 + 40 * rkOut(p), 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    const p = (el - 0.28) / 0.42; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - p) * 0.7; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3 * (1 - p) + 1; aro(g, x, y, 14 + 40 * rkOut(p)); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
   glShape(g, x, y - z, 0.3, sc * 1.45, GLP.tripod, { R: 22, L: 200, b, al, lines: GLP.tripodL, h: 6 + z, t: game.t * 0.7 });
   const fired = tr.cd > 0.27, rec = fired ? (tr.cd - 0.27) / 0.08 * 3 : 0, ha = tr.ang;
@@ -255,7 +255,7 @@ function glBubbleDraw(z, cx, cy) {
   g.globalAlpha = 0.22 * al; g.drawImage(rkGlowSpr(GL_G), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
   g.globalAlpha = 0.16 * al; g.fillStyle = `rgb(${GL_G})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
   for (let i = 1; i <= 3; i++) { const rr = R * (1 - i * 0.2), oy = -i * R * 0.05; g.globalAlpha = 0.18 * al; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x - i * R * 0.04, y + oy, rr, rr * 0.96, 0, 0, TAU); g.stroke(); }   // curvas de la cúpula
-  const band = (game.t * 0.6) % 1; g.globalAlpha = 0.28 * al * Math.sin(band * Math.PI); g.lineWidth = 6; g.strokeStyle = `rgb(${GL_W})`; g.beginPath(); g.arc(x, y, R * band, 0, TAU); g.stroke();   // pulso que recorre la cúpula
+  const band = (game.t * 0.6) % 1; g.globalAlpha = 0.28 * al * Math.sin(band * Math.PI); g.lineWidth = 6; g.strokeStyle = `rgb(${GL_W})`; aro(g, x, y, R * band);   // pulso que recorre la cúpula
   const ph = Math.min(1, el / 0.3); g.lineWidth = 7; g.globalAlpha = 0.4 * al; g.strokeStyle = `rgb(${GL_G})`; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * ph); g.stroke();
   g.lineWidth = 2.2; g.globalAlpha = 0.95 * al; g.strokeStyle = `rgb(${GL_L})`; g.stroke();
   g.globalAlpha = 0.45 * al; g.fillStyle = `rgb(${GL_W})`; g.beginPath(); g.ellipse(x - R * 0.42, y - R * 0.5, R * 0.24, R * 0.08, -0.65, 0, TAU); g.fill();   // reflejo
@@ -287,7 +287,7 @@ function glSlashFx(s, x, y, f) {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * 0.8; g.drawImage(rkGlowSpr(GL_G), hx - 50, hy - 50, 100, 100);
       g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2; g.globalAlpha = (1 - q) * 0.9;
       for (let i = 0; i < 7; i++) { const aa = glH(i, s.ang) * TAU, l = 20 + 26 * glH(i + 5, s.ang); g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(aa) * l * 0.55 + Math.sin(aa) * 5, hy + Math.sin(aa) * l * 0.55 - Math.cos(aa) * 5); g.lineTo(hx + Math.cos(aa) * l, hy + Math.sin(aa) * l); g.stroke(); }
-      g.lineWidth = 3; g.globalAlpha = (1 - q) * 0.7; g.beginPath(); g.arc(hx, hy, 14 + 46 * rkOut(q), 0, TAU); g.stroke();
+      g.lineWidth = 3; g.globalAlpha = (1 - q) * 0.7; aro(g, hx, hy, 14 + 46 * rkOut(q));
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
     if (gone > 0) { const hx = x + Math.cos(ang) * L * (sword ? 0.65 : 1), hy = y + Math.sin(ang) * L * (sword ? 0.65 : 1); glShards(g, hx, hy, sword ? L * 0.3 : 22, gone, sword ? 18 : 14, s.ang * 3); }
@@ -297,7 +297,7 @@ function glSlashFx(s, x, y, f) {
     g.globalCompositeOperation = 'lighter';
     if (dive >= 1) {   // se mete en ella: anillo que se abre y cuadraditos que suben girando
       g.globalAlpha = (1 - q) * 0.8; g.drawImage(rkGlowSpr(GL_G), x - 46, y - 46, 92, 92);
-      g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3 * (1 - q) + 1; g.beginPath(); g.arc(x, y, 12 + 50 * rkOut(q), 0, TAU); g.stroke();
+      g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3 * (1 - q) + 1; aro(g, x, y, 12 + 50 * rkOut(q));
       for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + q * 3, r = 16 + 22 * q + (i % 3) * 5, sz = 4 * (1 - q) + 1; g.globalAlpha = (1 - q) * 0.95; g.fillStyle = `rgb(${i % 2 ? GL_W : GL_L})`; g.fillRect(x + Math.cos(a) * r - sz / 2, y + Math.sin(a) * r - sz / 2 - q * 26, sz, sz); }
     } else { g.globalAlpha = 0.4 * up; g.drawImage(rkGlowSpr(GL_G), x - 30, y + oy - 30, 60, 60); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
@@ -399,12 +399,12 @@ function glCageFx(Q, cx, cy, air) {
   if (rp2 > 0) {   // aros de la cúpula, aro de arriba con el gancho y el símbolo
     for (const ph of [0.45, 0.95]) { const r = R * Math.cos(ph), cy2 = y - H * Math.sin(ph) * K; g.globalAlpha = 0.75 * al * rp2; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2; g.beginPath(); g.ellipse(x, cy2, r, r * 0.97, 0, 0, TAU); g.stroke(); g.globalAlpha = 0.2 * al * rp2; g.strokeStyle = `rgb(${GL_G})`; g.lineWidth = 7; g.stroke(); }
     const tr = R * Math.cos(PM), tx = x, ty = y - H * Math.sin(PM) * K;
-    g.globalAlpha = 0.9 * al * rp2; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3.5; g.beginPath(); g.arc(tx, ty, tr, 0, TAU); g.stroke();
+    g.globalAlpha = 0.9 * al * rp2; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3.5; aro(g, tx, ty, tr);
     g.globalAlpha = 0.3 * al * rp2; g.fillStyle = `rgb(${GL_G})`; g.fill();
     g.globalAlpha = 0.9 * al * rp2; g.lineWidth = 4; g.beginPath(); g.arc(tx, ty - tr - 9, 9, Math.PI * 0.85, Math.PI * 2.15); g.stroke();   // gancho
     g.globalAlpha = 0.5 * al * rp2; g.drawImage(rkGlowSpr(GL_G), tx - 55, ty - 55, 110, 110);
     g.globalCompositeOperation = 'source-over'; glSymbol(g, tx, ty, 15 * rkBack(rp2), al); g.globalCompositeOperation = 'lighter';
-    if (dt < 0.7) { const p = (dt - 0.3) / 0.4; g.globalAlpha = (1 - p) * 0.8; g.strokeStyle = `rgb(${GL_W})`; g.lineWidth = 3; g.beginPath(); g.arc(tx, ty, tr + 60 * rkOut(p), 0, TAU); g.stroke(); }
+    if (dt < 0.7) { const p = (dt - 0.3) / 0.4; g.globalAlpha = (1 - p) * 0.8; g.strokeStyle = `rgb(${GL_W})`; g.lineWidth = 3; aro(g, tx, ty, tr + 60 * rkOut(p)); }
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (gone > 0) for (let i = 0; i < n; i += 2) { const q = pt(i / n * TAU - Math.PI / 2, 0.7); glShards(g, q[0], q[1], 30, gone, 4, i, 0.8); }
@@ -439,7 +439,7 @@ function glUltGround(m, x, y) {   // en el suelo: zona marcada, símbolo y sombr
   } else if (m.glHam2) {
     const T = m.t, q = Math.min(1, T / 0.6);
     g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 2; i++) { const qq = clamp((T - i * 0.12) / 0.55, 0, 1); if (qq <= 0 || qq >= 1) continue; g.globalAlpha = (1 - qq) * 0.85; g.strokeStyle = `rgb(${i ? GL_G : GL_W})`; g.lineWidth = 10 * (1 - qq) + 2; g.beginPath(); g.arc(x, y, 40 + 300 * rkOut(qq), 0, TAU); g.stroke(); }
+    for (let i = 0; i < 2; i++) { const qq = clamp((T - i * 0.12) / 0.55, 0, 1); if (qq <= 0 || qq >= 1) continue; g.globalAlpha = (1 - qq) * 0.85; g.strokeStyle = `rgb(${i ? GL_G : GL_W})`; g.lineWidth = 10 * (1 - qq) + 2; aro(g, x, y, 40 + 300 * rkOut(qq)); }
     g.globalAlpha = 0.35 * (1 - T / m.life); g.drawImage(rkGlowSpr(GL_G), x - 230, y - 230, 460, 460);
     const sa = Math.pow(1 - T / m.life, 2); g.globalAlpha = 0.5 * sa; g.drawImage(rkGlowSpr(GL_G), x - 120, y - 120, 240, 240); glSymbol(g, x, y, 70 * (0.85 + 0.15 * rkOut(q)), 0.45 * sa);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;

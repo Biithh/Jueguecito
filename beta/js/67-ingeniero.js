@@ -14,8 +14,8 @@ function drawEnBlueprint(z, x, y, cx, cy) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 + 0.2 * Math.sin(z.t * 40);
   g.fillStyle = `rgb(${EN_BLUE})`; g.beginPath(); g.arc(x, y, R * 1.3, 0, TAU); g.fill();
   g.globalAlpha = 0.85; g.strokeStyle = `rgb(${EN_BLUE})`; g.lineWidth = 1.5; g.setLineDash([4, 3]);
-  if (z.kind === 'disp') g.strokeRect(x - 16, y - 20, 32, 40); else if (z.kind === 'tele') { g.beginPath(); g.arc(x, y, 24, 0, TAU); g.stroke(); if (z.x2 !== undefined) { g.beginPath(); g.arc(z.x2 - cx, z.y2 - cy, 24, 0, TAU); g.stroke(); } }
-  else { g.beginPath(); g.arc(x, y, 11 * sc, 0, TAU); g.stroke(); g.strokeRect(x - 8 * sc, y - 8 * sc, 30 * sc, 16 * sc); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 20 * sc, y + Math.sin(a) * 20 * sc); g.stroke(); } }
+  if (z.kind === 'disp') g.strokeRect(x - 16, y - 20, 32, 40); else if (z.kind === 'tele') { aro(g, x, y, 24); if (z.x2 !== undefined) { aro(g, z.x2 - cx, z.y2 - cy, 24); } }
+  else { aro(g, x, y, 11 * sc); g.strokeRect(x - 8 * sc, y - 8 * sc, 30 * sc, 16 * sc); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 20 * sc, y + Math.sin(a) * 20 * sc); g.stroke(); } }
   g.setLineDash([]); const sy = y - R * 1.3 + f * R * 2.6; g.globalAlpha = 0.9; g.lineWidth = 2; g.beginPath(); g.moveTo(x - R * 1.2, sy); g.lineTo(x + R * 1.2, sy); g.stroke();   // línea que escanea
   g.restore();
 }

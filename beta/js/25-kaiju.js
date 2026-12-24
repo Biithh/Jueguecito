@@ -50,7 +50,20 @@ function kjCracks(x, y, r0, r1, n, life, hot) {
   kfx({ k: 'crack', x, y, r0, r1, c, life, hot });
 }
 // bola de fuego + anillo de humo del hongo + columna que sube (visto desde arriba, con altura falsa)
+const NK_FUEGO = { s: ['#241a18', '#5a463c', '#a08a76'], h: ['#b3200a', '#ff7a18', '#ffd257', '#fffbe6'] }, NK_POLVO = { s: ['#4a3b30', '#8d7760', '#cdb899'], h: ['#d2551a', '#ffa040', '#ffe0a0', '#ffffff'] };
+function nukeFuego(o, cx, cy) {   // la de MonsterVerse: bola de fuego que hierve, corro de fuego que rueda hacia fuera y hongo que sube. A los 1,7 s ya se ve a los mobs
+  const g = ctx, x = o.x - cx, y = o.y - cy, t = o.t, w = rkOut(Math.min(1, t / 0.9)), n = OPT.fx === 'bajo' ? 7 : 10, luz = (px, py, r, rgb, a) => { if (a <= 0) return; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a); g.drawImage(rkGlowSpr(rgb), px - r, py - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over'; };
+  g.save();
+  for (let i = 0; i < n; i++) { const s = (i * 0.618) % 1, a = i / n * TAU + s * 0.3, d = (60 + 185 * w) * (0.93 + 0.12 * s); Volumen.pon('bola', i % 3 ? NK_FUEGO : NK_POLVO, 0.2 + 0.1 * s + t / (1.7 + s * 0.4), x + Math.cos(a) * d, y + Math.sin(a) * d, 66 + 36 * s + 30 * w, i * 2.1 + t * 0.7, Math.min(1, t * 12)); }
+  const z = 60 * rkOut(Math.min(1, t / 1.5));
+  Volumen.pon('bola', NK_FUEGO, 0.12 + t / 1.4, x, y, 110 + 60 * w, 0.4, 1); if (t > 0.16) Volumen.pon('bola', NK_FUEGO, 0.1 + (t - 0.16) / 1.5, x - 4, y - z, 78 + 46 * w, 2.4 + t * 0.3, 0.96);
+  luz(x, y - z * 0.6, 120 + 60 * w, '255,170,60', 0.8 * (1 - t / 0.8)); g.globalAlpha = 1;
+  if (t < 0.75) { const q = t / 0.75; Luces.onda(x, y, 40 + 290 * rkOut(q), 14, '255,150,50', 1 - q, 0.6); }
+  if (t < 0.13) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - t / 0.13; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 60 + 900 * t, 0, TAU); g.fill(); }
+  g.restore(); g.globalAlpha = 1;
+}
 function drawNuke(o, cx, cy) {
+  if (!o.blue) return nukeFuego(o, cx, cy);
   Fulgor.corona(o.x-cx,o.y-cy,50+210*rkOut(Math.min(1,o.t/1.6)),o.t,Math.min(1,o.t*6,Math.max(0,1.65-o.t)),o.blue);
   const g = ctx, x = o.x - cx, y = o.y - cy, t = o.t, f = t / o.life;
   g.globalCompositeOperation = 'lighter';

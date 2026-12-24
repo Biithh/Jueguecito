@@ -52,7 +52,7 @@ function tkHoleDraw(z, x, y, fade) {
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.globalAlpha = 0.75 * fade; tkSpiral(g, x, y, R * 0.95, t * 9, 1.8); g.stroke();
   g.globalAlpha = 0.35 * fade; g.lineWidth = 1; tkSpiral(g, x, y, R * 0.95, t * 9 + Math.PI, 1.8); g.stroke();
   g.restore();
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * fade; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, R * 0.98, 0, TAU); g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * fade; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.6; aro(g, x, y, R * 0.98);
   for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + t * 3; omLikeStar(g, x + Math.cos(a) * R * 1.12, y + Math.sin(a) * R * 1.12, 3, gold ? '#fde047' : '#fbcfe8', a); }
   g.restore(); g.globalAlpha = 1;
   if (Math.random() < 0.15) rfx({ k: 'tkdirt', x: z.x + rand(-r, r), y: z.y + rand(-r, r), vx: rand(-40, 40), vy: rand(-40, 40), drag: 0.2, life: 0.4 });

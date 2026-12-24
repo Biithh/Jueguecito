@@ -46,7 +46,7 @@ function ckDimFx(z, x, y, R) {   // la dimensión verde: escombros que caen en e
   for (let a2 = 0; a2 < 7; a2++) { g.globalAlpha = 0.28 * k; g.strokeStyle = a2 % 2 ? `rgb(${CK_L})` : `rgb(${CK_C})`; g.lineWidth = 5 - a2 % 3; g.beginPath(); for (let i = 0; i <= 18; i++) { const f = i / 18, a = -t * 1.6 + a2 * TAU / 7 + f * 2.6, r = R * (2.7 - f * 1.7); i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
   g.globalCompositeOperation = 'source-over';
   for (let n = 0; n < 2; n++) if (Math.random() < 0.7) { const a = Math.random() * TAU, d = rand(R * 1.6, Math.min(P2, 380)); rfx({ k: 'ckdebris', cx0: z.x, cy0: z.y, a, d, life: rand(0.8, 1.3), d0: d, rot: Math.random() * TAU, s: rand(5, 10), col: Math.random() < 0.5 ? '#57534e' : '#3f6212' }); }
-  for (let i = 0; i < 3; i++) { const f = 1 - ((t * 0.7 + i / 3) % 1), r = R * 1.2 + (P2 - R * 1.2) * f; g.globalAlpha = 0.25 * (1 - f) * Math.min(1, t * 2, (z.life - t) * 2); g.strokeStyle = `rgb(${CK_L})`; g.lineWidth = 2; g.setLineDash([10, 14]); g.lineDashOffset = t * 80; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
+  for (let i = 0; i < 3; i++) { const f = 1 - ((t * 0.7 + i / 3) % 1), r = R * 1.2 + (P2 - R * 1.2) * f; g.globalAlpha = 0.25 * (1 - f) * Math.min(1, t * 2, (z.life - t) * 2); g.strokeStyle = `rgb(${CK_L})`; g.lineWidth = 2; g.setLineDash([10, 14]); g.lineDashOffset = t * 80; aro(g, x, y, r); }
   g.setLineDash([]); g.globalAlpha = 1;
   if (Math.random() < 0.15) { const a = Math.random() * TAU; rkBolt(z.x + Math.cos(a) * R, z.y + Math.sin(a) * R, z.x + Math.cos(a + rand(-0.4, 0.4)) * R * 1.8, z.y + Math.sin(a + rand(-0.4, 0.4)) * R * 1.8, 0.15, CK_L); }
 }

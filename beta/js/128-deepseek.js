@@ -55,7 +55,7 @@
    ctx.save();ctx.translate(-cx,-cy);ctx.strokeStyle='#75edff';ctx.fillStyle='#387aff33';ctx.lineWidth=2;
    if(q.dsScan>0){
     circle(q.dsX,q.dsY,q.dsR);ctx.fill();ctx.stroke();
-    ctx.setLineDash([6,6]);circle(q.dsX,q.dsY,q.dsR*q.dsScan/.55);ctx.stroke();ctx.setLineDash([])
+    ctx.setLineDash([6,6]);aro(ctx, q.dsX,q.dsY,q.dsR*q.dsScan/.55);ctx.setLineDash([])
    }
    if(q.dsU>0){ctx.translate(q.dsUX,q.dsUY);ctx.rotate(q.dsA);
     const r=q.evoUlt?124:91,x=570*(1-q.dsU/1.65);

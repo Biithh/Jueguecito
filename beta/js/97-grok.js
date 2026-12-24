@@ -111,7 +111,7 @@ function gkGround(Q, cx, cy) {
     g.globalAlpha = (0.16 + 0.08 * pul) * al; g.strokeStyle = `rgb(${GK_W})`; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, lr * 0.55, -2.2, 0.75); g.stroke();
     g.lineWidth = 11; g.beginPath(); g.moveTo(-lr * 0.75, lr * 0.75); g.lineTo(lr * 0.82, -lr * 0.82); g.stroke(); g.restore();
   }
-  g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GK_B})`; g.setLineDash([10, 8]); g.lineDashOffset = -t * 30; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GK_B})`; g.setLineDash([10, 8]); g.lineDashOffset = -t * 30; aro(g, X, Y, R); g.setLineDash([]);
   for (let k = 0; k < c.n; k++) {
     const p = gkRack(c, k), x = p.x - cx, y = p.y - cy, qx = Q.x - cx, qy = Q.y - cy, land = c.age > 0.45;
     if (land) {   // cable grueso de la torre a Grok, con paquetes de datos que corren

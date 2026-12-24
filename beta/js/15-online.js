@@ -754,7 +754,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
 }
 function drawJoystick() {
   if (!MOBILE || !joy.on) return;
-  ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; circle(joy.ox, joy.oy, 70); ctx.stroke();
+  ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; aro(ctx, joy.ox, joy.oy, 70);
   ctx.fillStyle = 'rgba(255,255,255,.12)'; circle(joy.ox, joy.oy, 70); ctx.fill();
   ctx.globalAlpha = 0.8; ctx.fillStyle = '#e2e8f0'; circle(joy.x, joy.y, 28); ctx.fill(); ctx.restore();
 }

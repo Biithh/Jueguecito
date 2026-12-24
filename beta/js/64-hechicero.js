@@ -8,7 +8,7 @@ const HC_OR = '251,146,60', HC_GOLD = '253,224,71', HC_GREEN = '74,222,128';
 function hcRingSpr(rgb) {   // anillo exterior con runas
   return rkSpr('hcA' + rgb, 128, (g, S) => {
     const c = S / 2; g.translate(c, c); g.strokeStyle = `rgb(${rgb})`; g.fillStyle = `rgb(${rgb})`; g.shadowColor = `rgb(${rgb})`; g.shadowBlur = 6;
-    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, S * 0.44, 0, TAU); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, S * 0.37, 0, TAU); g.stroke();
+    g.lineWidth = 3; aro(g, 0, 0, S * 0.44); g.lineWidth = 1.5; aro(g, 0, 0, S * 0.37);
     for (let i = 0; i < 16; i++) { g.save(); g.rotate(i * TAU / 16); g.translate(0, -S * 0.405); if (i % 2) g.fillRect(-1, -3, 2, 6); else { g.beginPath(); g.moveTo(-3, 3); g.lineTo(0, -3); g.lineTo(3, 3); g.stroke(); } g.restore(); }
   });
 }
@@ -16,7 +16,7 @@ function hcCoreSpr(rgb) {   // dos cuadrados cruzados y círculo interior
   return rkSpr('hcB' + rgb, 128, (g, S) => {
     const c = S / 2, q = S * 0.26; g.translate(c, c); g.strokeStyle = `rgb(${rgb})`; g.shadowColor = `rgb(${rgb})`; g.shadowBlur = 6; g.lineWidth = 2.5;
     g.strokeRect(-q, -q, q * 2, q * 2); g.rotate(Math.PI / 4); g.strokeRect(-q, -q, q * 2, q * 2); g.rotate(-Math.PI / 4);
-    g.lineWidth = 2; g.beginPath(); g.arc(0, 0, S * 0.17, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, S * 0.06, 0, TAU); g.stroke();
+    g.lineWidth = 2; aro(g, 0, 0, S * 0.17); aro(g, 0, 0, S * 0.06);
   });
 }
 function hcMandala(x, y, R, t, rgb, al) {
@@ -45,7 +45,7 @@ function drawHcPortal(z, x, y) {
   if (R < 1) return;
   g.save(); g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();   // dentro, el otro lado
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();   // halo del borde
+  g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; aro(g, x, y, R);   // halo del borde
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, a, a + 0.18); g.stroke(); }   // segundo aro que gira al revés
   const dp = Math.min(1, z.t / 0.35);   // el anillo se traza con el anillo de hechicero, como en las películas
   for (let i = 0; i < 26; i++) {   // aro de chispas que gira

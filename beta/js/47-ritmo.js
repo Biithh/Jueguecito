@@ -48,7 +48,7 @@ function luShellFx(cx, cy) {   // el escudo de la barrera brilla sobre cada juga
     if (Q.dead || !(Q.extraHp > 0) || !players.some(o => o.c.id === 'ritmo')) continue;
     const x = Q.x - cx, y = Q.y - cy, R = Q.r + 9, k = Q.extraMax ? Math.max(0.3, Q.extraHp / Q.extraMax) : 1;
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.drawImage(rkGlowSpr(LU_G), x - R * 1.6, y - R * 1.6, R * 3.2, R * 3.2);
-    g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${LU_Y})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.globalAlpha = 0.8 * k; g.strokeStyle = `rgb(${LU_Y})`; g.lineWidth = 2; aro(g, x, y, R);
     const sh = (t * 1.5) % 1; g.globalAlpha = 0.7 * k; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, -2.4 + sh * 5, -1.9 + sh * 5); g.stroke();   // brillo que recorre el escudo
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
@@ -61,7 +61,7 @@ function drawLucioAir(cx, cy) {
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'lunote') { const x = o.x - cx + Math.sin(o.t * 4 + o.ph) * 6, y = o.y - cy - f * 40; g.globalAlpha = Math.sin(Math.PI * f); g.font = '900 14px serif'; g.textAlign = 'center'; g.fillStyle = `rgb(${o.rgb})`; g.strokeStyle = '#052e16'; g.lineWidth = 3; g.strokeText('♪', x, y); g.fillText('♪', x, y); }
-    else if (o.k === 'ludisc' && o.Q) { const Q = o.Q, x = Q.x - cx, y = Q.y - cy - Q.r - 26 - f * 6, s = rkBack(Math.min(1, f * 4)), sq = Math.abs(Math.cos(f * Math.PI * 3)); g.save(); g.translate(x, y); g.scale(s * (0.15 + 0.85 * sq), s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.fillStyle = '#111827'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill(); g.strokeStyle = '#374151'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, 8, 0, TAU); g.stroke(); g.fillStyle = `rgb(${luCol(Q)})`; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill(); g.restore(); }
+    else if (o.k === 'ludisc' && o.Q) { const Q = o.Q, x = Q.x - cx, y = Q.y - cy - Q.r - 26 - f * 6, s = rkBack(Math.min(1, f * 4)), sq = Math.abs(Math.cos(f * Math.PI * 3)); g.save(); g.translate(x, y); g.scale(s * (0.15 + 0.85 * sq), s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.fillStyle = '#111827'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill(); g.strokeStyle = '#374151'; g.lineWidth = 1; aro(g, 0, 0, 8); g.fillStyle = `rgb(${luCol(Q)})`; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill(); g.restore(); }
     else if (o.k === 'lujump' && o.Q) { const Q = o.Q, z = Math.sin(Math.PI * f) * 50; g.globalAlpha = 0.6 * Math.sin(Math.PI * f); g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(LU_G), Q.x - cx - 30, Q.y - cy - 30 - z, 60, 60); g.globalCompositeOperation = 'source-over'; }
   }
   g.globalAlpha = 1;

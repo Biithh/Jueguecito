@@ -39,8 +39,8 @@ const Sombras = (() => {
   // ---------------------------------------------------------------- piezas
   function rayos(n, r0, r1, w, c, al, s) { const g = ctx; g.globalAlpha = al; g.fillStyle = c; g.beginPath(); for (let i = 0; i < n; i++) { const a = T * (i + .5 * sd(s + i)) / n, l = r0 + (r1 - r0) * (.62 + .38 * sd(s * 3 + i * 7)), h = w * (.6 + .6 * sd(s + i * 5)) / 2, x = cos(a), y = sin(a), m = r0 + (l - r0) * .3; g.moveTo(x * r0, y * r0); g.lineTo(x * m - y * h, y * m + x * h); g.lineTo(x * l, y * l); g.lineTo(x * m + y * h, y * m - x * h); g.closePath(); } g.fill(); g.globalAlpha = 1; }
   function aro(r, k, c, dentro) {   // la onda de la arena: borde grueso, filo claro por dentro y 24 muescas
-    if (k <= 0 || r < 3) return; const g = ctx; g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = 2 + 6 * k; g.beginPath(); g.arc(0, 0, r, 0, T); g.stroke();
-    g.strokeStyle = dentro; g.lineWidth = 1.7; g.beginPath(); g.arc(0, 0, r * .91, 0, T); g.stroke();
+    if (k <= 0 || r < 3) return; const g = ctx; g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = 2 + 6 * k; aro(g, 0, 0, r);
+    g.strokeStyle = dentro; g.lineWidth = 1.7; aro(g, 0, 0, r * .91);
     g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 24; i++) { const a = T * i / 24, x = cos(a), y = sin(a), l = i % 2 ? 7 : 12; g.moveTo(x * r * .84, y * r * .84); g.lineTo(x * (r + l), y * (r + l)); } g.stroke(); g.globalAlpha = 1;
   }
   // ---------------------------------------------------------------- Puño solar: media luna que se adelanta con el puño que golpea
@@ -76,7 +76,7 @@ const Sombras = (() => {
     } };
   // ---------------------------------------------------------------- The Void aparece: el eclipse
   V.seeclipse = {
-    s(z, t, f) { const g = ctx, k = 1 - f, r = 34 + z.r * 1.9 * sal(f * 1.1); g.globalAlpha = k; g.fillStyle = 'rgba(9,5,31,.78)'; g.beginPath(); g.arc(0, 0, r, 0, T); g.fill(); g.strokeStyle = '#f3e7ff'; g.lineWidth = 5 * k + .5; g.stroke(); g.strokeStyle = LILA; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r * .88, 0, T); g.stroke(); g.globalAlpha = 1; },
+    s(z, t, f) { const g = ctx, k = 1 - f, r = 34 + z.r * 1.9 * sal(f * 1.1); g.globalAlpha = k; g.fillStyle = 'rgba(9,5,31,.78)'; g.beginPath(); g.arc(0, 0, r, 0, T); g.fill(); g.strokeStyle = '#f3e7ff'; g.lineWidth = 5 * k + .5; g.stroke(); g.strokeStyle = LILA; g.lineWidth = 3; aro(g, 0, 0, r * .88); g.globalAlpha = 1; },
     a(z, t, f) {
       const k = 1 - sat(t / .75), n = pocos() ? 9 : 15; if (k > 0) { const e = sal(t / .26), B = []; for (let i = 0; i < n; i++) { const a = T * (i + .4 * sd(z.seed + i)) / n, d = z.r * (.62 + .42 * sd(z.seed + i * 3)) * e, b = (i % 2 ? .7 : -.55) * (1 + t); B.push(curva(cos(a) * 10, sin(a) * 10, cos(a + b) * d * .6, sin(a + b) * d * .6, cos(a + b * .3) * d, sin(a + b * .3) * d, 9)); }
         ctx.globalAlpha = sat(k * 1.6); for (const p of B) cinta(p, u => 25 * k * (1 - u) + .8, null, '#a48af0', 3); for (const p of B) cinta(p, u => 25 * k * (1 - u) + .6, TINTA); ctx.globalAlpha = 1; }
@@ -105,7 +105,7 @@ const Sombras = (() => {
       const B = []; for (let j = 0; j < 7; j++) { const a = T * j / 7; B.push(curva(cos(a) * R * .2, sin(a) * R * .2, cos(a + .75) * R * .72, sin(a + .75) * R * .72, cos(a + 1.75) * R, sin(a + 1.75) * R, 10)); }
       for (const p of B) cinta(p, u => R * .36 * (1 - u) * (.35 + .65 * (1 - u)) + .8, null, '#a276dc', 3); for (const p of B) cinta(p, u => R * .36 * (1 - u) * (.35 + .65 * (1 - u)) + .5, TINTA); g.restore();
       const n = pocos() ? 10 : 22; g.fillStyle = '#d9c2ff'; for (let i = 0; i < n; i++) { const u = (t * (.7 + .5 * sd(i)) + sd(i * 3)) % 1, d = R * (1 - u * .82), a = T * sd(i * 7) + u * 4 + t * 1.4; g.globalAlpha = sin(PI * u) * .9; g.beginPath(); g.arc(cos(a) * d, sin(a) * d, 2.2 * (1 - u) + .6, 0, T); g.fill(); } g.globalAlpha = 1;
-      const h = R * .235 * (1 + .04 * sin(t * 18)); g.fillStyle = '#04030b'; g.beginPath(); g.arc(0, 0, h, 0, T); g.fill(); g.strokeStyle = '#e3cfff'; g.lineWidth = 3; g.stroke(); g.strokeStyle = LILA; g.lineWidth = 1.8; g.beginPath(); g.arc(0, 0, h * 1.24, 0, T); g.stroke();
+      const h = R * .235 * (1 + .04 * sin(t * 18)); g.fillStyle = '#04030b'; g.beginPath(); g.arc(0, 0, h, 0, T); g.fill(); g.strokeStyle = '#e3cfff'; g.lineWidth = 3; g.stroke(); g.strokeStyle = LILA; g.lineWidth = 1.8; aro(g, 0, 0, h * 1.24);
     } };
   // mientras es The Void, la C es la Singularidad (y el clic derecho se llama Paso umbrío)
   Escena.modes.sentry = { name: 'Singularidad', cd: 6, color: LILA, key: 'ktFT', ab: 'Paso umbrío', iconos: ['wing', 'moon', 'void'], action: () => SentryKit.singularidad() };

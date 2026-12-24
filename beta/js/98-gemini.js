@@ -156,7 +156,7 @@ aiReg('gn', {
     } else if (k === 'gnmine') {   // la gemela que espera y estalla
       const R = 14 + 6 * Math.sin(f * 30) * f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(GN_P), x - R * 2.5, y - R * 2.5, R * 5, R * 5);
       g.globalAlpha = 1; gnStar(g, x, y, R, f * 6); g.fillStyle = gnGrad(g, x, y, R); g.fill();
-      g.strokeStyle = `rgba(${GN_P},${0.6 * f})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 120 * (1 - f) + 20, 0, TAU); g.stroke();
+      g.strokeStyle = `rgba(${GN_P},${0.6 * f})`; g.lineWidth = 2; aro(g, x, y, 120 * (1 - f) + 20);
     } else if (k === 'gntw') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; gnStar(g, x, y, o.s * (1 - f * 0.5), f * 3); g.fillStyle = '#fef08a'; g.fill(); }
     else if (k === 'gnpix') {   // píxeles de la imagen generada
       g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 11 * (1 - f * 0.4); g.fillStyle = ['#facc15', `rgb(${GN_B})`, `rgb(${GN_V})`, `rgb(${GN_P})`][o.c]; g.fillRect(-s, -s, s * 2, s * 2);

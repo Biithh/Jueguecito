@@ -83,7 +83,7 @@ function drawGarrasAir(cx, cy) {
     else if (o.k === 'gwdrop') { g.globalAlpha = 1 - f; g.fillStyle = '#991b1b'; g.beginPath(); g.arc(x, y, 2, 0, TAU); g.fill(); }
     else if (o.k === 'gwheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bbf7d0'; gmTwinkle(g, x, y - f * 10, 3); g.restore(); }
     else if (o.k === 'gwsnikt') { const sc = f < 0.15 ? rkBack(f / 0.15) : 1, al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.save(); g.translate(x, y - f * 10); g.scale(sc, sc); g.globalAlpha = al; g.font = 'italic 900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1e293b'; g.strokeText('¡SNIKT!', 0, 0); g.fillStyle = '#e2e8f0'; g.fillText('¡SNIKT!', 0, 0); g.restore(); }
-    else if (o.k === 'gwroar') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const p = (f * 1.5 + k * 0.2) % 1; g.globalAlpha = (1 - p) * (1 - f) * 0.8; g.strokeStyle = `rgb(${GW_RED})`; g.lineWidth = 4; g.beginPath(); g.arc(qx, qy, 20 + p * 120, 0, TAU); g.stroke(); } g.restore(); }   // rugido: ondas rojas seguidas
+    else if (o.k === 'gwroar') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const p = (f * 1.5 + k * 0.2) % 1; g.globalAlpha = (1 - p) * (1 - f) * 0.8; g.strokeStyle = `rgb(${GW_RED})`; g.lineWidth = 4; aro(g, qx, qy, 20 + p * 120); } g.restore(); }   // rugido: ondas rojas seguidas
   }
   g.globalAlpha = 1;
 }

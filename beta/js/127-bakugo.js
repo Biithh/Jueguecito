@@ -29,7 +29,7 @@ function bkGauntlet(x, y, s, pin, glow) {   // guantelete-granada visto desde ar
   for (const k of [-3.5, 3.5]) hrect(k - 1, -6, 2, 12, `rgb(${BK_O})`);
   hrect(-8, -1.2, 16, 2.4, '#18181b');
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(-2, -3, 4, 1.4, -0.2, 0, TAU); ctx.fill();
-  if (pin) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-9, s * 5.5, 3.4, 0, TAU); ctx.stroke(); hrect(-7, s * 3.6 - 1, 3, 2, '#a16207'); }
+  if (pin) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.6; aro(ctx, -9, s * 5.5, 3.4); hrect(-7, s * 3.6 - 1, 3, 2, '#a16207'); }
   ctx.restore();
   hhand(x + 9, y, SKIN.claro, '#c08457', 4.3);
   if (glow > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glow; ctx.drawImage(rkGlowSpr(BK_O), x + 9 - 12, y - 12, 24, 24); ctx.restore(); }
@@ -199,7 +199,7 @@ function bkGround(Q, cx, cy) {   // marca del objetivo de la ulti
   if (!(Q.bkUlt > 0) || BK_ULT - Q.bkUlt > 0.78) return;
   const g = ctx, x = Q.bkTX - cx, y = Q.bkTY - cy, p = (BK_ULT - Q.bkUlt) / 0.78;
   g.save(); g.globalAlpha = 0.7; g.strokeStyle = `rgb(${BK_O})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.lineDashOffset = -game.t * 60;
-  g.beginPath(); g.arc(x, y, 230 * (1.1 - p * 0.3), 0, TAU); g.stroke(); g.setLineDash([]);
+  aro(g, x, y, 230 * (1.1 - p * 0.3)); g.setLineDash([]);
   g.globalAlpha = 0.12 * p; g.fillStyle = `rgb(${BK_O})`; g.beginPath(); g.arc(x, y, 230 * (1.1 - p * 0.3), 0, TAU); g.fill();
   g.globalAlpha = 0.85; g.lineWidth = 2.5; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + game.t * 2; g.beginPath(); g.moveTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); }
   g.restore();

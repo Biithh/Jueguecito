@@ -289,7 +289,7 @@ function drawDummy(e, x, y) {
     g.strokeStyle = 'rgba(94,64,28,.5)'; g.lineWidth = 1.1; for (let i = -28; i < 30; i += 5) { g.beginPath(); g.moveTo(i, -13); g.quadraticCurveTo(i + 2, 0, i, 13); g.stroke(); } g.strokeStyle = '#7b4a22'; g.lineWidth = 3; for (const q of [-25, 25]) { g.beginPath(); g.moveTo(q, -13); g.lineTo(q * 0.92, 14); g.stroke(); }
     g.fillStyle = e.shooter !== undefined ? '#3f6ea8' : '#b5332f'; g.strokeStyle = '#3a1512'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-14, 10); g.quadraticCurveTo(0, 18, 14, 10); g.lineTo(18, 25); g.lineTo(6, 20); g.lineTo(-3, 27); g.lineTo(-10, 20); g.lineTo(-19, 23); g.closePath(); g.fill(); g.stroke();   // pañuelo
     for (let i = 0; i < 60; i++) { const a = i / 60 * TAU + rn() * 0.08, l = 22 + rn() * 5; g.strokeStyle = ['#e9c65c', '#c99a35', '#f5dd8a', '#a87a26'][i % 4]; g.lineWidth = 2.4; g.beginPath(); g.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }   // ala del sombrero
-    g.strokeStyle = 'rgba(122,84,24,.55)'; g.lineWidth = 1.2; for (const q of [13, 17, 21]) { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); }
+    g.strokeStyle = 'rgba(122,84,24,.55)'; g.lineWidth = 1.2; for (const q of [13, 17, 21]) { aro(g, 0, 0, q); }
     const cp = g.createRadialGradient(-4, -5, 1, 0, 0, 12); cp.addColorStop(0, '#fbe9a4'); cp.addColorStop(0.7, '#d9ad45'); cp.addColorStop(1, '#94691f'); g.fillStyle = cp; g.strokeStyle = e.shooter !== undefined ? '#2c4f80' : '#8f2422'; g.lineWidth = 3.4; g.beginPath(); g.arc(0, 0, 10.5, 0, TAU); g.fill(); g.stroke(); });
   { const g = ctx, sw = Math.sin(now * 1.3 + x) * 0.03; g.save(); g.fillStyle = 'rgba(28,16,6,.3)'; g.beginPath(); g.ellipse(x + 9, y + 11, 34, 17, 0, 0, TAU); g.fill();
     if (e.shooter !== undefined) { g.save(); g.translate(x, y); g.rotate(e.shooter); const k = clamp(1 - (e.shootCd || 0) / 0.35, 0, 1); g.fillStyle = '#5b4a3a'; g.strokeStyle = '#21180f'; g.lineWidth = 2; cdRR(g, 16 - k * 4, -6, 22, 12, 3); g.fill(); g.stroke(); g.fillStyle = '#e2a63f'; g.fillRect(31 - k * 4, -7, 5, 14); g.restore(); }   // cañoncito de madera
@@ -444,7 +444,7 @@ function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tam
   switch (k) {
     case 'sword': ctx.lineWidth = s * 0.16; L([[-0.6, 0.6], [0.65, -0.65]]); ctx.stroke(); ctx.lineWidth = s * 0.14; L([[-0.55, 0.15], [-0.15, 0.55]]); ctx.stroke(); break;
     case 'burst': ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 0.35 : 0.8; ctx.lineTo(Math.cos(a) * r * s, Math.sin(a) * r * s); } ctx.closePath(); ctx.fill(); break;
-    case 'crosshair': ctx.lineWidth = s * 0.13; circle(0, 0, s * 0.5); ctx.stroke(); L([[0, -0.8], [0, -0.25]]); ctx.stroke(); L([[0, 0.8], [0, 0.25]]); ctx.stroke(); L([[-0.8, 0], [-0.25, 0]]); ctx.stroke(); L([[0.8, 0], [0.25, 0]]); ctx.stroke(); break;
+    case 'crosshair': ctx.lineWidth = s * 0.13; aro(ctx, 0, 0, s * 0.5); L([[0, -0.8], [0, -0.25]]); ctx.stroke(); L([[0, 0.8], [0, 0.25]]); ctx.stroke(); L([[-0.8, 0], [-0.25, 0]]); ctx.stroke(); L([[0.8, 0], [0.25, 0]]); ctx.stroke(); break;
     case 'fast': ctx.lineWidth = s * 0.17; L([[-0.6, -0.5], [-0.1, 0], [-0.6, 0.5]]); ctx.stroke(); L([[0.05, -0.5], [0.55, 0], [0.05, 0.5]]); ctx.stroke(); break;
     case 'reload': ctx.lineWidth = s * 0.15; ctx.beginPath(); ctx.arc(0, 0, s * 0.55, -0.3, Math.PI * 1.55); ctx.stroke(); L([[0.55, -0.55], [0.55, -0.1], [0.1, -0.15]], true); ctx.fill(); break;
     case 'ammo': for (const x of [-0.45, 0, 0.45]) { ctx.beginPath(); ctx.moveTo((x - 0.14) * s, 0.6 * s); ctx.lineTo((x - 0.14) * s, -0.2 * s); ctx.quadraticCurveTo(x * s, -0.75 * s, (x + 0.14) * s, -0.2 * s); ctx.lineTo((x + 0.14) * s, 0.6 * s); ctx.closePath(); ctx.fill(); } break;
@@ -871,8 +871,8 @@ function drawHealBeams(cx, cy) {
   for (const Q of players) {   // auras: canción de Lúcio y reagrupaos de Brigitte
     if (Q.dead) continue;
     if (Q.c.id === 'ritmo') { const R = 280 * (Q.songR || 1) * (Q.amp > 0 ? 1.3 : 1), col = Q.song === 1 ? '250,204,21' : '74,222,128', x = Q.x - cx, y = Q.y - cy;
-      ctx.save(); ctx.strokeStyle = `rgba(${col},.35)`; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.lineDashOffset = -game.t * 40; circle(x, y, R); ctx.stroke(); ctx.setLineDash([]);
-      for (let k = 0; k < 3; k++) { const ph = (game.t * 0.9 + k / 3) % 1; ctx.strokeStyle = `rgba(${col},${0.4 * (1 - ph)})`; ctx.lineWidth = 3; circle(x, y, R * ph); ctx.stroke(); }
+      ctx.save(); ctx.strokeStyle = `rgba(${col},.35)`; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.lineDashOffset = -game.t * 40; aro(ctx, x, y, R); ctx.setLineDash([]);
+      for (let k = 0; k < 3; k++) { const ph = (game.t * 0.9 + k / 3) % 1; ctx.strokeStyle = `rgba(${col},${0.4 * (1 - ph)})`; ctx.lineWidth = 3; aro(ctx, x, y, R * ph); }
       for (const T of players) if (!T.dead && T !== Q && d2(T.x, T.y, Q.x, Q.y) < R * R) { ctx.fillStyle = `rgba(${col},.8)`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', T.x - cx + Math.sin(game.t * 4) * 8, T.y - cy - T.r - 10 - ((game.t * 30) % 14)); }
       ctx.restore(); }
     // Enten: los peces del Pez dorado y los espejos del Espejo carmesí los dibuja 92-enten.js
@@ -881,8 +881,8 @@ function drawHealBeams(cx, cy) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const aa = k * TAU / 7 + game.t * 2, fl = 0.8 + 0.3 * Math.sin(game.t * 12 + k * 2); ctx.fillStyle = `rgba(${col},.22)`; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa - 0.4) * Q.r, y + Math.sin(aa - 0.4) * Q.r); ctx.lineTo(x + Math.cos(aa) * R * fl, y + Math.sin(aa) * R * fl); ctx.lineTo(x + Math.cos(aa + 0.4) * Q.r, y + Math.sin(aa + 0.4) * Q.r); ctx.fill(); }
       ctx.fillStyle = `rgba(${col},.15)`; circle(x, y, Q.r * 1.5); ctx.fill(); ctx.restore();
       if (Q.r100 > 0) { ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('100 %', x, y - Q.r * 2.3); } }
-    if (Q.c.id === 'subaru' && Q.parryT > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalAlpha = 0.6; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); circle(x, y, Q.r + 10 + Math.sin(game.t * 20) * 2); ctx.stroke(); ctx.restore(); }
-    if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 6); ctx.fillStyle = '#fbbf24'; circle(x, y, Q.r + 14); ctx.fill(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; circle(x, y, 400); ctx.stroke(); ctx.restore(); }
+    if (Q.c.id === 'subaru' && Q.parryT > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalAlpha = 0.6; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3; ctx.setLineDash([4, 4]); aro(ctx, x, y, Q.r + 10 + Math.sin(game.t * 20) * 2); ctx.restore(); }
+    if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 6); ctx.fillStyle = '#fbbf24'; circle(x, y, Q.r + 14); ctx.fill(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; aro(ctx, x, y, 400); ctx.restore(); }
   }
   for (const Q of players) {
     if (!Q.dead && Q.beamAlly) { const sx = Q.x - cx, sy = Q.y - cy, tx = Q.beamAlly[0] - cx, ty = Q.beamAlly[1] - cy, col = Q.c.id === 'angel' ? '#fde047' : '#ef4444'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[12, 0.18], [6, 0.4], [2.5, 0.95]]) { ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + tx) / 2 + Math.sin(game.t * 5) * 14, (sy + ty) / 2, tx, ty); ctx.stroke(); } ctx.restore(); }

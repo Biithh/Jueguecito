@@ -82,7 +82,7 @@
   ctx.save();ctx.translate(-cx,-cy);ctx.lineWidth=2;
   if(q.qbS>0){
    ctx.fillStyle='#56e9c924';ctx.strokeStyle=jade;circle(q.qbX,q.qbY,q.qbR);ctx.fill();ctx.stroke();
-   ctx.setLineDash([6,5]);ctx.lineDashOffset=-q.qbS*42;circle(q.qbX,q.qbY,q.qbR*q.qbS/1.2);ctx.stroke();ctx.setLineDash([])
+   ctx.setLineDash([6,5]);ctx.lineDashOffset=-q.qbS*42;aro(ctx, q.qbX,q.qbY,q.qbR*q.qbS/1.2);ctx.setLineDash([])
   }
   if(q.qbU>0){ctx.strokeStyle=gold;ctx.fillStyle='#ffd37121';circle(q.qbUX,q.qbUY,q.qbUR);ctx.fill();ctx.stroke()}
   ctx.restore()

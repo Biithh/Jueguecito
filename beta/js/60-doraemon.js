@@ -95,7 +95,7 @@ function drPocketFinale() {   // ¡bolsillo vaciado!: todos los inventos salen v
 function drPocketGround(Q, cx, cy) {   // mientras dura: el bolsillo brilla y suelta estrellitas
   if (!(Q.pocket > 0)) return; const g = ctx, x = Q.x - cx + Math.cos(Q.angle) * Q.r * 0.45, y = Q.y - cy + Math.sin(Q.angle) * Q.r * 0.45, k = Math.min(1, Q.pocket / 0.4);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.55 + 0.2 * Math.sin(game.t * 9)) * k; g.drawImage(rkGlowSpr(DR_Y), x - 34, y - 34, 68, 68); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${DR_Y})`; g.lineWidth = 2; g.setLineDash([6, 8]); g.lineDashOffset = -game.t * 40; g.beginPath(); g.arc(Q.x - cx, Q.y - cy, 46, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${DR_Y})`; g.lineWidth = 2; g.setLineDash([6, 8]); g.lineDashOffset = -game.t * 40; aro(g, Q.x - cx, Q.y - cy, 46); g.setLineDash([]); g.globalAlpha = 1;
   if (Math.random() < 0.35) rfx({ k: 'drspark', x: Q.x + rand(-24, 24), y: Q.y + rand(-24, 24), life: 0.6, vy: -40 });
 }
 function drIcon(g, n, s) {   // dibujo pequeño de cada invento

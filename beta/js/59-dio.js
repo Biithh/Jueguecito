@@ -61,11 +61,11 @@ function drawZaWave(z, x, y, f) {   // la esfera que para el tiempo: crece invir
   if (!z._di) { z._di = 1; rkGlow(z.x, z.y, 200, 0.5, DI_W); game.shake = Math.max(game.shake, 10); }
   g.globalCompositeOperation = 'difference'; g.fillStyle = `rgba(255,255,255,${0.85 * (1 - f)})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.5 * (1 - f); g.fillStyle = `rgb(${DI_P})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.arc(x, y, Math.max(1, R * 0.93), 0, TAU, true); g.fill();
-  g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 7; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.globalAlpha = 1;
+  g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 7; aro(g, x, y, R); g.globalAlpha = 1;
 }
 function diClock(g, x, y, R, frac, al, t) {   // reloj que se para (la aguja tiembla y se queda quieta)
   g.save(); g.globalAlpha = al; g.translate(x, y);
-  g.strokeStyle = `rgba(${DI_G},.85)`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.stroke();
+  g.strokeStyle = `rgba(${DI_G},.85)`; g.lineWidth = 3; aro(g, 0, 0, R); g.lineWidth = 1.5; aro(g, 0, 0, R * 0.9);
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12, L = i % 3 ? 0.08 : 0.16; g.beginPath(); g.moveTo(Math.cos(a) * R * (0.9 - L), Math.sin(a) * R * (0.9 - L)); g.lineTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88); g.stroke(); }
   g.strokeStyle = `rgba(${DI_W},.9)`; g.lineWidth = 3; const ah = -Math.PI / 2 + frac * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(ah) * R * 0.7, Math.sin(ah) * R * 0.7); g.stroke();
   g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-Math.PI / 3) * R * 0.45, Math.sin(-Math.PI / 3) * R * 0.45); g.stroke(); g.restore(); g.globalAlpha = 1;
@@ -89,7 +89,7 @@ function diTimeTop(cx, cy) {   // se llama después del filtro gris: Dio, El Mun
 function drawRoadRoller(z, cx, cy) {   // cae del cielo (sombra que crece) y aplasta; se queda un momento clavada y se va
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, fall = Math.min(1, t / 0.5), land = t - 0.5, W = 150, H = 90, sc = 1 + (1 - fall) * 1.4, al = z.life - t < 0.4 ? (z.life - t) / 0.4 : 1;
   g.globalAlpha = 0.25 + 0.4 * fall; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 8, W * 0.55 * (0.4 + 0.6 * fall), H * 0.5 * (0.4 + 0.6 * fall), 0, 0, TAU); g.fill();
-  if (fall < 1) { g.globalAlpha = 0.6 * fall; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.stroke(); g.setLineDash([]); }   // dónde va a caer (alcance real)
+  if (fall < 1) { g.globalAlpha = 0.6 * fall; g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 3; g.setLineDash([12, 8]); aro(g, x, y, z.r); g.setLineDash([]); }   // dónde va a caer (alcance real)
   const yy = y - (1 - fall) * 260;
   g.save(); g.translate(x, yy); g.scale(sc, sc); g.globalAlpha = al;
   hrect(-W / 2, -H / 2, W * 0.62, H, '#facc15', '#713f12', 3, 6);   // carrocería
@@ -118,7 +118,7 @@ function drawDioAir(cx, cy) {
     }
     else if (o.k === 'diblood') { const Q = o.o; if (!Q) continue; const p = f * f, px = o.x + (Q.x - o.x) * p - cx, py = o.y + (Q.y - o.y) * p - cy - Math.sin(p * Math.PI) * 18; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f * 0.5; g.drawImage(rkGlowSpr('220,38,38'), px - 5, py - 5, 10, 10); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'diwry') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, sc = f < 0.15 ? rkBack(f / 0.15) : 1, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1; g.save(); g.translate(qx + Math.sin(o.t * 60) * 2, qy - 46); g.scale(sc, sc); g.globalAlpha = al; g.font = '900 26px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#450a0a'; g.strokeText('¡WRYYYY!', 0, 0); g.fillStyle = '#fde047'; g.fillText('¡WRYYYY!', 0, 0); g.restore(); }
-    else if (o.k === 'diresume') { g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 8 * (1 - f) + 1; g.beginPath(); g.arc(x, y, Math.max(VW, VH) * (1 - f), 0, TAU); g.stroke(); }   // el color vuelve en una onda que se cierra
+    else if (o.k === 'diresume') { g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${DI_G})`; g.lineWidth = 8 * (1 - f) + 1; aro(g, x, y, Math.max(VW, VH) * (1 - f)); }   // el color vuelve en una onda que se cierra
   }
   g.globalAlpha = 1;
   for (const Q of players) if (!Q.dead && Q.c.id === 'dio' && !(Q.za > 0)) diStandAir(Q, cx, cy);

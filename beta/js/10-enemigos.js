@@ -734,15 +734,15 @@ function drawHazards(cx, cy, top) {
         const col = h.kind === 'glob' ? '163,230,53' : h.kind === 'shadow' ? '0,0,0' : '239,68,68';
         ctx.fillStyle = `rgba(${col},${h.kind === 'shadow' ? 0.15 + f * 0.35 : 0.12})`; circle(x, y, h.r); ctx.fill();
         if (h.kind !== 'shadow') { ctx.fillStyle = `rgba(${col},.3)`; circle(x, y, h.r * f); ctx.fill(); }
-        ctx.strokeStyle = `rgba(${h.kind === 'shadow' ? '239,68,68' : col},.85)`; ctx.lineWidth = 2.5; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -game.t * 40; circle(x, y, h.r); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = `rgba(${h.kind === 'shadow' ? '239,68,68' : col},.85)`; ctx.lineWidth = 2.5; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -game.t * 40; aro(ctx, x, y, h.r); ctx.setLineDash([]);
       } else if (h.kind === 'acid' || h.kind === 'fire') {
         const fa = Math.min(1, (h.life - h.t) * 1.5, h.t * 5), acid = h.kind === 'acid';
         ctx.globalAlpha = 0.55 * fa; ctx.fillStyle = acid ? '#65a30d' : '#c2410c'; ctx.beginPath(); ctx.ellipse(x, y, h.r, h.r * 0.8, 0, 0, TAU); ctx.fill();
         ctx.globalAlpha = 0.8 * fa;
         for (let i = 0; i < 6; i++) { const a = i * 1.7 + h.t * (acid ? 1 : 3), rr = h.r * (0.2 + (i % 3) * 0.25); ctx.fillStyle = acid ? '#bef264' : (i % 2 ? '#fde047' : '#f97316'); circle(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, acid ? 4 + (i % 3) * 2 : 5 + Math.sin(game.t * 12 + i) * 2.5); ctx.fill(); }
       } else if (h.kind === 'quake') {
-        ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 14 * (1 - f) + 3; circle(x, y, h.r); ctx.stroke();
-        ctx.strokeStyle = '#78716c'; ctx.lineWidth = 3; circle(x, y, Math.max(0, h.r - 12)); ctx.stroke();
+        ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 14 * (1 - f) + 3; aro(ctx, x, y, h.r);
+        ctx.strokeStyle = '#78716c'; ctx.lineWidth = 3; aro(ctx, x, y, Math.max(0, h.r - 12));
       }
     } else if (h.kind === 'mortar' || h.kind === 'glob') {   // el proyectil cayendo
       const hh = (1 - f) * 420;

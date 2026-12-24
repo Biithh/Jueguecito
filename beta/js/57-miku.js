@@ -55,9 +55,9 @@ function drawMikuConcert(z, cx, cy) {
   for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R, ty = y + Math.sin(ba) * R, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * 1.3; g.globalAlpha = 0.16 * k; g.fillStyle = i % 2 ? `rgb(${MU_T})` : `rgb(${MU_P})`; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(aim - 0.16) * L, ty + Math.sin(aim - 0.16) * L); g.lineTo(tx + Math.cos(aim + 0.16) * L, ty + Math.sin(aim + 0.16) * L); g.closePath(); g.fill(); }
   g.restore(); g.globalCompositeOperation = 'source-over';
   // borde de neón y onda del compás
-  g.globalAlpha = 0.9 * k; g.strokeStyle = `rgb(${MU_T})`; g.lineWidth = 4; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
-  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MU_P})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -t * 50; g.beginPath(); g.arc(x, y, R - 8, 0, TAU); g.stroke(); g.setLineDash([]);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k * beat; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 6 * beat + 1; g.beginPath(); g.arc(x, y, R * beatP, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 0.9 * k; g.strokeStyle = `rgb(${MU_T})`; g.lineWidth = 4; aro(g, x, y, R);
+  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MU_P})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -t * 50; aro(g, x, y, R - 8); g.setLineDash([]);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k * beat; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 6 * beat + 1; aro(g, x, y, R * beatP); g.globalCompositeOperation = 'source-over';
   // el público fuera del escenario: barras de luz que se mueven al ritmo (determinista por índice)
   const N = Math.min(72, Math.round(R / 5));
   for (let i = 0; i < N; i++) { const a = i / N * TAU, d = R + 16 + (i % 3) * 9, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, sw = Math.sin(t * 6 + i * 0.9) * 0.6 + (beat > 0.7 ? 0.3 : 0), col = i % 4 === 0 ? MU_P : i % 4 === 2 ? '163,230,53' : MU_T;

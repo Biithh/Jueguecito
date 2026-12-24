@@ -581,8 +581,8 @@ function drawGodzillaGround(cx, cy) {
     Fulgor.corona(x,y,R,o.t,al,false);
     g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.35 * al; g.fillStyle = 'rgba(251,146,60,.25)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-    for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); }
-    for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.3 * al / k; g.strokeStyle = `rgb(${GZ_FIRE})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, Math.max(0, R - k * 34), 0, TAU); g.stroke(); }   // ondas que la siguen
+    for (const [w, a2, c] of [[46, 0.25, GZ_FIRE], [18, 0.55, GZ_GOLD], [5, 0.95, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; aro(g, x, y, R); }
+    for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.3 * al / k; g.strokeStyle = `rgb(${GZ_FIRE})`; g.lineWidth = 3; aro(g, x, y, Math.max(0, R - k * 34)); }   // ondas que la siguen
     g.restore();
   }
 }
@@ -608,7 +608,7 @@ function drawGodzillaAir(cx, cy) {
       const R = 40 + rkOut(f) * 200, al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a);
       g.globalAlpha = al * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), -R * 0.3, -R * 0.7, R * 1.2, R * 1.4);
       for (const [w, a2, c] of [[22, 0.3, GZ_ICE], [7, 0.8, GZ_W]]) { g.globalAlpha = al * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (1 - f * 0.6); g.beginPath(); g.arc(0, 0, R, -0.95, 0.95); g.stroke(); }
-      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * 0.55, 0, TAU); g.stroke();
+      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 3; aro(g, 0, 0, R * 0.55);
       g.globalAlpha = Math.max(0, 1 - f * 4); g.drawImage(rkGlowSpr(GZ_W), -50, -50, 100, 100);
       g.restore();
     }
@@ -621,7 +621,7 @@ function drawGodzillaAir(cx, cy) {
     }
     else if (o.k === 'gzlaser') { const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = f < 0.7 ? 1 : (1 - f) / 0.3; gzThinBeam(g, x, y, ex, ey, al); }
     else if (o.k === 'gzsteam') { const s2 = o.s * (0.6 + f * 1.3); g.save(); g.globalAlpha = (o.foam ? 0.55 : 0.45) * (1 - f); g.drawImage(hkDustSpr(), x - s2, y - s2, s2 * 2, s2 * 2); if (!o.foam) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * (1 - f); g.drawImage(rkGlowSpr('248,113,113'), x - s2 * 0.6, y - s2 * 0.6, s2 * 1.2, s2 * 1.2); } g.restore(); }
-    else if (o.k === 'gzm1mark') { const p = f, r = 10 + p * 40 + Math.sin(game.t * 60) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + p * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), x - r * 2, y - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalAlpha = 1 - p; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 70 * (1 - p) + r, 0, TAU); g.stroke(); g.restore(); }   // punto que se hincha antes de estallar
+    else if (o.k === 'gzm1mark') { const p = f, r = 10 + p * 40 + Math.sin(game.t * 60) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + p * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), x - r * 2, y - r * 2, r * 4, r * 4); g.drawImage(rkGlowSpr(GZ_W), x - r * 0.7, y - r * 0.7, r * 1.4, r * 1.4); g.globalAlpha = 1 - p; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; aro(g, x, y, 70 * (1 - p) + r); g.restore(); }   // punto que se hincha antes de estallar
     else if (o.k === 'gzx') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, d = o.R * 0.75; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(qx + Math.cos(o.a) * d, qy + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 3; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-14, sd * -14); g.lineTo(14, sd * 14); g.stroke(); } g.drawImage(rkGlowSpr(GZ_ICE), -22, -22, 44, 44); g.restore(); }   // destello de la cruz
     else if (o.k === 'gzcell') {   // carne que burbujea y crece (regeneración de Minus One)
       const Q = o.o; if (!Q) continue; const p = Math.sin(Math.min(1, f) * Math.PI), bx = Q.x - cx + Math.cos(o.a) * o.d, by = Q.y - cy + Math.sin(o.a) * o.d, r = o.s * p;

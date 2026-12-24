@@ -58,7 +58,7 @@ AIB.skmrweb = {
     g.globalAlpha = 0.45; g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-r * 3.2, 0); g.lineTo(-r, 0); g.stroke();   // hilo
     g.globalAlpha = 1; g.strokeStyle = '#f8fafc'; g.lineWidth = 1.3;
     for (let k = 0; k < 6; k++) { const aa = k * TAU / 6 + 0.3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(aa) * r, Math.sin(aa) * r); g.stroke(); }
-    g.beginPath(); g.arc(0, 0, r * 0.62, 0, TAU); g.stroke(); hcirc(0, 0, r * 0.3, '#fff');
+    aro(g, 0, 0, r * 0.62); hcirc(0, 0, r * 0.3, '#fff');
     if (b.mrAmb || b.mrZap) { g.strokeStyle = `rgb(${MR_V})`; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < 5; k++) { const aa = k * 1.3 + game.t * 30; g.lineTo(Math.cos(aa) * r * 1.3, Math.sin(aa) * r * 1.3); } g.stroke(); }
     g.restore();
   },
@@ -144,8 +144,8 @@ function mrAir(Q, cx, cy) {
   if (Q.mrCam > 0) {   // camuflado: solo se adivina el contorno, con el desfase rojo/cian que parpadea
     const fr = Math.floor(t * 14), j = (skHash(fr, 3) - 0.5) * 5;
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.4;
-    g.globalAlpha = 0.5; g.strokeStyle = `rgb(${MR_R})`; g.beginPath(); g.arc(x - 2.5 + j, y, Q.r + 1, 0, TAU); g.stroke();
-    g.strokeStyle = `rgb(${MR_C})`; g.beginPath(); g.arc(x + 2.5 - j, y, Q.r + 1, 0, TAU); g.stroke();
+    g.globalAlpha = 0.5; g.strokeStyle = `rgb(${MR_R})`; aro(g, x - 2.5 + j, y, Q.r + 1);
+    g.strokeStyle = `rgb(${MR_C})`; aro(g, x + 2.5 - j, y, Q.r + 1);
     if (skHash(fr, 7) < 0.35) { g.globalAlpha = 0.4; g.fillStyle = `rgb(${MR_C})`; const yy = y - Q.r + skHash(fr, 9) * Q.r * 2; g.fillRect(x - Q.r - 4, yy, Q.r * 2 + 8, 2); }
     g.restore();
   }
@@ -163,7 +163,7 @@ function mrAir(Q, cx, cy) {
       g.strokeStyle = `rgb(${MR_V})`; g.lineWidth = 1.5; g.globalAlpha = 0.9;
       for (let m = 0; m < 5; m++) { g.beginPath(); const a0 = m * 1.26 + Math.floor(t * 24) * 0.9; for (let s = 0; s <= 4; s++) { const aa = a0 + s * 0.35, rr = R * (0.7 + 0.35 * skHash(m * 9 + s, Math.floor(t * 24))); s ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.stroke(); }
     }
-    const off = 3 + 3 * ch; g.globalAlpha = 0.8; g.lineWidth = 2; g.strokeStyle = `rgb(${MR_R})`; g.beginPath(); g.arc(x - off, y, Q.r + 1, 0, TAU); g.stroke(); g.strokeStyle = `rgb(${MR_C})`; g.beginPath(); g.arc(x + off, y, Q.r + 1, 0, TAU); g.stroke();
+    const off = 3 + 3 * ch; g.globalAlpha = 0.8; g.lineWidth = 2; g.strokeStyle = `rgb(${MR_R})`; aro(g, x - off, y, Q.r + 1); g.strokeStyle = `rgb(${MR_C})`; aro(g, x + off, y, Q.r + 1);
     g.restore();
   }
 }
@@ -200,9 +200,9 @@ aiReg('mr', {
       g.save(); g.translate(x, y);
       g.globalAlpha = k * 0.4; g.drawImage(mrDots(), -R, -R, R * 2, R * 2);
       g.globalCompositeOperation = 'lighter';
-      for (const [dx, col] of [[-5, MR_R], [5, MR_C]]) { g.globalAlpha = k * 0.55; g.strokeStyle = `rgb(${col})`; g.lineWidth = 5; g.save(); g.translate(dx, 0); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.restore(); }
+      for (const [dx, col] of [[-5, MR_R], [5, MR_C]]) { g.globalAlpha = k * 0.55; g.strokeStyle = `rgb(${col})`; g.lineWidth = 5; g.save(); g.translate(dx, 0); aro(g, 0, 0, R); g.restore(); }
       g.globalAlpha = k; g.strokeStyle = `rgb(${MR_V})`; g.lineWidth = 4; g.save(); g.scale(1, 1.25); mrBurstPath(g, R * 0.98, 18, o.s); g.restore(); g.stroke();
-      g.globalAlpha = k * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R * 0.96, 0, TAU); g.stroke();
+      g.globalAlpha = k * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 1.5; aro(g, 0, 0, R * 0.96);
       if (f < 0.2) { g.globalAlpha = (0.2 - f) * 2.5; g.drawImage(rkGlowSpr(MR_V), -R * 0.35, -R * 0.35, R * 0.7, R * 0.7); }
       g.restore();
     }

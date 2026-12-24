@@ -22,7 +22,7 @@ function drawTdHammer(b, x, y) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(TD_B), x - R * 2.6, y - R * 2.6, R * 5.2, R * 5.2); g.restore();
   g.save(); g.translate(x, y); g.rotate(b.rot);
   g.fillStyle = '#5b3a1e'; g.fillRect(-2.2, 0, 4.4, R * 1.5); g.strokeStyle = '#2b1a0c'; g.lineWidth = 1; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(-2.2, k * R * 0.28); g.lineTo(2.2, k * R * 0.28 + 1.5); g.stroke(); }   // mango de cuero
-  g.strokeStyle = '#3f2a14'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, R * 1.75, 2.6, 0, TAU); g.stroke();   // correa
+  g.strokeStyle = '#3f2a14'; g.lineWidth = 1.2; aro(g, 0, R * 1.75, 2.6);   // correa
   const hg = g.createLinearGradient(-R, -R * 0.6, R, R * 0.6); hg.addColorStop(0, '#e5e7eb'); hg.addColorStop(0.5, '#9ca3af'); hg.addColorStop(1, '#4b5563');
   g.fillStyle = hg; g.strokeStyle = '#1f2937'; g.lineWidth = 1.6; g.beginPath(); g.rect(-R, -R * 0.6, R * 2, R * 1.2); g.fill(); g.stroke();   // cabeza
   g.strokeStyle = 'rgba(31,41,55,.7)'; g.lineWidth = 0.9; g.strokeRect(-R * 0.75, -R * 0.38, R * 1.5, R * 0.76); g.beginPath(); g.moveTo(-R * 0.4, 0); g.lineTo(R * 0.4, 0); g.stroke();   // relieve

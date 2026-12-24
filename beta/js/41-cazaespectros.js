@@ -45,7 +45,7 @@ function gbTrapFx(z, cx, cy) {
 // trampa extra (C): misma trampa, dibujada aquí (zona evoz con fx 'gbtrap')
 function drawGbTrap2(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, open = Math.min(1, z.t / 0.25), fade = Math.min(1, (z.life - z.t) * 3);
-  g.globalAlpha = 0.3 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -z.t * 30; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.3 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -z.t * 30; aro(g, x, y, z.r); g.setLineDash([]);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * open * fade; const lg = g.createLinearGradient(x, y, x, y - 120); lg.addColorStop(0, 'rgba(253,224,71,.8)'); lg.addColorStop(1, 'rgba(253,224,71,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x - 50, y - 120); g.lineTo(x + 50, y - 120); g.lineTo(x + 14, y); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over';
   g.globalAlpha = fade; g.fillStyle = '#27272a'; g.fillRect(x - 16, y - 6, 32, 14); g.strokeStyle = '#a1a1aa'; g.lineWidth = 1.5; g.strokeRect(x - 16, y - 6, 32, 14); g.fillStyle = '#fbbf24'; g.fillRect(x - 3, y + 2, 6, 3);
   g.fillStyle = '#52525b'; g.fillRect(x - 16 - open * 6, y - 8, 15, 4); g.fillRect(x + 1 + open * 6, y - 8, 15, 4);   // tapas abiertas

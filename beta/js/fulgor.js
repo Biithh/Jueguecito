@@ -45,7 +45,7 @@ const Fulgor=(()=>{
      const h=b.getContext('2d'),g=h.createRadialGradient(48,48,0,48,48,48);
      g.addColorStop(0,c);g.addColorStop(.19,c+'ac');g.addColorStop(.54,c+'39');g.addColorStop(1,c+'00');
      h.fillStyle=g;h.fillRect(0,0,96,96);
-     if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(c,b)
+     if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(c,b);b._luz=c
    }
    ctx.globalAlpha=sat(a);ctx.drawImage(b,x-r,y-ry,r*2,ry*2)
  }

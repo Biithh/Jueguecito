@@ -83,7 +83,7 @@ function pxPage(g, x, y, w, h, rot, al, title) {   // hoja del informe: papel cr
 function pxGround(Q, cx, cy) {   // marca de impacto del informe en el suelo mientras cae
   const c = Q.deepRes; if (!c || !c.aim || c.t > c.L) return;
   const g = ctx, q = clamp((c.t - (c.L - 0.5)) / 0.5, 0, 1), R = 200 * (Q.pxLeg ? 1.5 : 1), x = c.rx - cx, y = c.ry - cy;
-  g.globalAlpha = 0.25 + 0.35 * q; g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.lineDashOffset = -game.t * 60; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.25 + 0.35 * q; g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.lineDashOffset = -game.t * 60; aro(g, x, y, R); g.setLineDash([]);
   g.globalAlpha = 0.18 * q; g.fillStyle = '#000'; g.fillRect(x - R * 0.7 * q, y - R * 0.9 * q, R * 1.4 * q, R * 1.8 * q); g.globalAlpha = 1;   // sombra de la hoja que baja
 }
 function pxAir(Q, cx, cy) {

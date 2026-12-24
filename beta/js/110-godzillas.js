@@ -116,7 +116,7 @@ function gqEarthGround(Q, cx, cy) {
       for (let i = 0; i < 3; i++) kjDust(fx + rand(-8, 8), fy + rand(-8, 8), 26, 0.8); kfx({ k: 'gqcrack', x: fx, y: fy, life: 1.6, r: 20, seed: Math.random() * 100, earth: 1 });
       if (Q === me) game.shake = Math.max(game.shake, 2.5);
     } }
-  if (Q.gqHeat > 0) { const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.gqHeat); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k * (0.8 + 0.2 * Math.sin(game.t * 8)); g.drawImage(rkGlowSpr(GQ_HOT), x - 130, y - 130, 260, 260); g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${GQ_HOT})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 30; g.beginPath(); g.arc(x, y, 120, 0, TAU); g.stroke(); g.restore(); }
+  if (Q.gqHeat > 0) { const g = ctx, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, Q.gqHeat); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k * (0.8 + 0.2 * Math.sin(game.t * 8)); g.drawImage(rkGlowSpr(GQ_HOT), x - 130, y - 130, 260, 260); g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${GQ_HOT})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 30; aro(g, x, y, 120); g.restore(); }
 }
 function gqEarthAir(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
@@ -172,7 +172,7 @@ aiReg('gq', {
     else if (k === 'gqwave') {   // ola de polvo rojo: frente denso de motas y neblina detrás
       const q = Math.min(1, f / 0.65), R = o.R * (q * 0.75 + rkOut(q) * 0.25), al = f < 0.65 ? 1 : 1 - (f - 0.65) / 0.35;
       g.save(); g.globalAlpha = 0.22 * al; g.fillStyle = '#7f1d1d'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = 26; g.beginPath(); g.arc(x, y, Math.max(1, R - 10), 0, TAU); g.stroke();
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = 26; aro(g, x, y, Math.max(1, R - 10));
       g.globalAlpha = 0.9 * al; g.strokeStyle = '#ffb38a'; g.lineWidth = 3; g.stroke();
       g.globalCompositeOperation = 'source-over'; const n = OPT.fx === 'bajo' ? 50 : 110;
       for (let i = 0; i < n; i++) { const a = i / n * TAU + skHash(i, 5) * 0.1, r = R - skHash(i, 2) * 50 + Math.sin(game.t * 9 + i) * 4; g.globalAlpha = al * (0.5 + skHash(i, 8) * 0.5); g.fillStyle = i % 3 ? '#d6331f' : '#ff7a55'; const s = 2 + skHash(i, 4) * 3; g.fillRect(x + Math.cos(a) * r - s / 2, y + Math.sin(a) * r - s / 2, s, s); }
@@ -185,9 +185,9 @@ aiReg('gq', {
       g.restore();
     }
     else if (k === 'gqblast') {   // reventón al final del Rayo calorífico: cúpula blanca y azul que se hincha
-      const R = o.R * rkOut(f); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(GQ_CYAN), x - R * 1.4, y - R * 1.4, R * 2.8, R * 2.8); g.drawImage(rkGlowSpr(GQ_W), x - R * 0.6, y - R * 0.6, R * 1.2, R * 1.2); g.strokeStyle = '#e0f7ff'; g.lineWidth = 3 * (1 - f); g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.restore();
+      const R = o.R * rkOut(f); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(GQ_CYAN), x - R * 1.4, y - R * 1.4, R * 2.8, R * 2.8); g.drawImage(rkGlowSpr(GQ_W), x - R * 0.6, y - R * 0.6, R * 1.2, R * 1.2); g.strokeStyle = '#e0f7ff'; g.lineWidth = 3 * (1 - f); aro(g, x, y, R); g.restore();
     }
-    else if (k === 'gqzap') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f7ff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6 + f * 14, 0, TAU); g.stroke(); g.restore(); }
+    else if (k === 'gqzap') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f7ff'; g.lineWidth = 2; aro(g, x, y, 6 + f * 14); g.restore(); }
     else if (k === 'gqemp') {   // pulso electromagnético: anillo dentado eléctrico que avanza y neblina azul
       const q = Math.min(1, f / 0.72), R = o.R * (q * 0.7 + rkOut(q) * 0.3), al = f < 0.72 ? 1 : 1 - (f - 0.72) / 0.28;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.fillStyle = `rgb(${GQ_CYAN})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();

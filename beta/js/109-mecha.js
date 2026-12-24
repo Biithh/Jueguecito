@@ -308,7 +308,7 @@ aiReg('mz', {
     const k = o.k;
     if (k === 'mzfin') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - 14, y - 14, 28, 28); g.drawImage(rkGlowSpr(MZ_W), x - 6, y - 6, 12, 12); }
     else if (k === 'mzpuff') { const s = o.s * (1 + f * 2.2); g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkSmokeSpr(), x - s, y - s, s * 2, s * 2); }
-    else if (k === 'mzpop') { g.globalCompositeOperation = 'lighter'; const s = o.s * (0.5 + f); g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - s, y - s, s * 2, s * 2); g.strokeStyle = '#fff1d6'; g.lineWidth = 2 * (1 - f); g.beginPath(); g.arc(x, y, s * 0.8, 0, TAU); g.stroke(); }
+    else if (k === 'mzpop') { g.globalCompositeOperation = 'lighter'; const s = o.s * (0.5 + f); g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - s, y - s, s * 2, s * 2); g.strokeStyle = '#fff1d6'; g.lineWidth = 2 * (1 - f); aro(g, x, y, s * 0.8); }
     else if (k === 'mzeye') {   // dos haces arcoíris que se estrechan
       const Q = o.o, a = o.a, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = o.L * Math.min(1, f * 6), w = 12 * (f < 0.15 ? 1.3 : 1 - (f - 0.15) * 0.9);
       for (const s of [-1, 1]) { g.save(); g.translate(x + px * s * 6, y + py * s * 6); g.rotate(a); Rayos.pinta('arcoiris', L, w * .62, game.t, Math.min(1, (1 - f) * 2), { lado: s * .5 }); g.restore(); }

@@ -68,7 +68,7 @@ function drawHexShield(z, cx, cy) {
     if (hit > 0 || sc > 0) { g.globalAlpha = (0.15 * sc + 0.55 * hit) * warn; g.fillStyle = `rgb(${hit > 0 ? MK_WHITE : MK_ICE})`; g.fill(); }
     g.globalAlpha = (0.18 + 0.4 * edge * edge + 0.3 * sc + 0.6 * hit) * on * warn; g.strokeStyle = `rgb(${MK_CYAN})`; g.lineWidth = 1.4; g.stroke();
   }
-  g.globalAlpha = 0.9 * build * warn; g.strokeStyle = `rgb(${MK_ICE})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R * (0.3 + 0.7 * rkOut(build)), 0, TAU); g.stroke();
+  g.globalAlpha = 0.9 * build * warn; g.strokeStyle = `rgb(${MK_ICE})`; g.lineWidth = 2.5; aro(g, x, y, R * (0.3 + 0.7 * rkOut(build)));
   for (let i = 0; i < 2; i++) {   // aros técnicos que giran por fuera, con marcas
     const rr = R + 7 + i * 6, rot = game.t * (i ? -0.9 : 1.3), span = 1.1 + i * 0.5;
     g.globalAlpha = 0.75 * build * warn; g.strokeStyle = `rgb(${i ? MK_CYAN : MK_ICE})`; g.lineWidth = i ? 1.5 : 2.5;

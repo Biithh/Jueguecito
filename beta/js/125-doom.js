@@ -169,10 +169,10 @@ function ddCircleSpr() {
   if (DD_CIRC) return DD_CIRC;
   const S = 640, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), m = S / 2, R = S / 2 - 6;
   g.translate(m, m); g.strokeStyle = `rgb(${DD_GL})`; g.fillStyle = `rgb(${DD_GL})`; g.lineCap = 'round';
-  g.lineWidth = 5; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
-  g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R - 14, 0, TAU); g.stroke();
-  g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, R * 0.62, 0, TAU); g.stroke();
-  g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R * 0.58, 0, TAU); g.stroke();
+  g.lineWidth = 5; aro(g, 0, 0, R);
+  g.lineWidth = 2; aro(g, 0, 0, R - 14);
+  g.lineWidth = 2.5; aro(g, 0, 0, R * 0.62);
+  g.lineWidth = 1.5; aro(g, 0, 0, R * 0.58);
   for (let i = 0; i < 24; i++) {   // runas entre los dos aros de fuera
     const a = i / 24 * TAU; g.save(); g.rotate(a); g.translate(R - 34, 0); g.rotate(Math.PI / 2); g.lineWidth = 2.2; const h = ddHash(i + 3);
     g.beginPath(); g.moveTo(-6, 8); g.lineTo(-6, -8); if (h < 0.33) { g.moveTo(-6, -8); g.lineTo(6, 0); g.lineTo(-6, 0); } else if (h < 0.66) { g.moveTo(-6, -2); g.lineTo(6, -8); g.moveTo(-6, 4); g.lineTo(6, 8); } else { g.moveTo(-6, 0); g.lineTo(6, -6); g.lineTo(6, 8); }
@@ -181,8 +181,8 @@ function ddCircleSpr() {
   for (const rot of [0, Math.PI / 4]) {   // dos cuadrados girados: estrella de ocho puntas
     g.save(); g.rotate(rot); g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; g.lineTo(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58); } g.closePath(); g.stroke(); g.restore();
   }
-  g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R * 0.3, 0, TAU); g.stroke();
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + Math.PI / 8; g.beginPath(); g.arc(Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45, 7, 0, TAU); g.stroke(); }
+  g.lineWidth = 2; aro(g, 0, 0, R * 0.3);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + Math.PI / 8; aro(g, Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45, 7); }
   // la máscara de Doom en el centro
   g.lineWidth = 3; g.beginPath(); g.moveTo(-34, -40); g.lineTo(34, -40); g.lineTo(38, 10); g.lineTo(20, 42); g.lineTo(-20, 42); g.lineTo(-38, 10); g.closePath(); g.stroke();
   g.fillRect(-26, -16, 18, 6); g.fillRect(8, -16, 18, 6); g.fillRect(-2, -12, 4, 26); g.fillRect(-16, 24, 32, 4);
@@ -238,9 +238,9 @@ function ddAir(Q, cx, cy) {
     g.save(); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.3 * k0; g.drawImage(rkGlowSpr(DD_G), x - R * 1.4, y - R * 1.4, R * 2.8, R * 2.8);
     g.globalAlpha = 0.12 * k0; g.fillStyle = `rgb(${DD_G})`; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-    g.globalAlpha = 0.85 * k0; g.strokeStyle = `rgb(${DD_GL})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.globalAlpha = 0.85 * k0; g.strokeStyle = `rgb(${DD_GL})`; g.lineWidth = 2; aro(g, x, y, R);
     for (const [rr, sp, n] of [[R * 0.86, 1.6, 12], [R * 0.7, -2.3, 8]]) {
-      g.globalAlpha = 0.7 * k0; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.stroke();
+      g.globalAlpha = 0.7 * k0; g.lineWidth = 1.4; aro(g, x, y, rr);
       for (let i = 0; i < n; i++) { const a = game.t * sp + i / n * TAU; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); g.rotate(a); g.strokeRect(-2.5, -2.5, 5, 5); g.restore(); }
     }
     for (let k = 0; k < 3; k++) { const a0 = game.t * 2.2 + k * 2.1, a1 = a0 + 0.9 + 0.3 * Math.sin(game.t * 5 + k); ddBolt(g, x + Math.cos(a0) * R, y + Math.sin(a0) * R, x + Math.cos(a1) * R, y + Math.sin(a1) * R, k * 7 + 1, 6, 1, 0.8 * k0); }

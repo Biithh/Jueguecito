@@ -38,7 +38,7 @@ function aaFlame(g, x, y, s, a, k) {   // lengua de fuego apuntando hacia a (k =
 function aaSymbol(g, el, x, y, s) {
   g.lineCap = 'round'; g.lineJoin = 'round';
   if (el === 0) { g.lineWidth = s * 0.22; for (let i = 0; i < 3; i++) { const a = i * TAU / 3; g.beginPath(); g.arc(x + Math.cos(a) * s * 0.32, y + Math.sin(a) * s * 0.32, s * 0.42, a + 0.6, a + 2.9); g.stroke(); } }
-  else if (el === 1) { g.lineWidth = s * 0.2; g.beginPath(); g.arc(x, y, s * 0.8, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x - s * 0.55, y + s * 0.1); g.bezierCurveTo(x - s * 0.2, y - s * 0.45, x + s * 0.2, y + s * 0.45, x + s * 0.55, y - s * 0.1); g.stroke(); }
+  else if (el === 1) { g.lineWidth = s * 0.2; aro(g, x, y, s * 0.8); g.beginPath(); g.moveTo(x - s * 0.55, y + s * 0.1); g.bezierCurveTo(x - s * 0.2, y - s * 0.45, x + s * 0.2, y + s * 0.45, x + s * 0.55, y - s * 0.1); g.stroke(); }
   else if (el === 2) { g.lineWidth = s * 0.2; g.strokeRect(x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5); g.strokeRect(x - s * 0.32, y - s * 0.32, s * 0.64, s * 0.64); }
   else { g.beginPath(); g.moveTo(x, y - s * 0.95); g.quadraticCurveTo(x + s * 0.85, y - s * 0.1, x + s * 0.5, y + s * 0.6); g.quadraticCurveTo(x, y + s * 0.95, x - s * 0.5, y + s * 0.6); g.quadraticCurveTo(x - s * 0.85, y - s * 0.1, x, y - s * 0.95); g.fill(); }
 }
@@ -234,7 +234,7 @@ function aaGround(Q, cx, cy) {
     const u = (t * 0.6 + i * 0.1) % 1, rr = R * (0.35 + 0.85 * u), a0 = i * 0.63 - t * 2.5 + u * 1.5;
     g.globalAlpha = 0.28 * k * Math.sin(Math.PI * u); g.strokeStyle = '#d6c7a1'; g.lineWidth = 5 * (1 - u) + 1.5; g.beginPath(); g.arc(x, y, rr, a0, a0 + 0.6); g.stroke();
   }
-  g.globalAlpha = 0.5 * k; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.setLineDash([6, 10]); g.lineDashOffset = t * 60; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); g.setLineDash([]);   // hasta dónde llega
+  g.globalAlpha = 0.5 * k; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.setLineDash([6, 10]); g.lineDashOffset = t * 60; aro(g, x, y, R); g.setLineDash([]);   // hasta dónde llega
   g.restore();
 }
 function aaAvStart(Q) {
@@ -310,10 +310,10 @@ aiReg('aa', {
     else if (k === 'aaswirl') {   // onda de aire: 8 remolinos que salen girando
       const p = rkOut(f), R = o.R * p; g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
       for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2.5; g.globalAlpha = 0.85 * (1 - f) * LO; g.lineWidth = 6 * (1 - f) + 1.5; g.beginPath(); g.arc(x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, R * 0.22, a + 1, a + 3.6); g.stroke(); }
-      g.globalAlpha = 0.25 * (1 - f) * LO; g.lineWidth = 16 * (1 - f); g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.globalAlpha = 0.25 * (1 - f) * LO; g.lineWidth = 16 * (1 - f); aro(g, x, y, R);
     } else if (k === 'aawave') {   // ola de agua: anillo grueso con cresta blanca
       const p = rkOut(f), R = o.R * p; g.lineCap = 'round';
-      g.globalAlpha = 0.55 * (1 - f) * LO; g.strokeStyle = '#0369a1'; g.lineWidth = 18 * (1 - f) + 4; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+      g.globalAlpha = 0.55 * (1 - f) * LO; g.strokeStyle = '#0369a1'; g.lineWidth = 18 * (1 - f) + 4; aro(g, x, y, R);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f) * LO; g.strokeStyle = '#38bdf8'; g.lineWidth = 8 * (1 - f) + 2; g.stroke();
       g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath();
       for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, rr = R + 6 + Math.sin(a * 9 + f * 10) * 3; const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();

@@ -146,7 +146,7 @@
       if (!z.v && z.t > .5) { z.v = 1; for (const e of vivos(z.x, z.y, z.r)) da(e, 190, { stun: 1, kb: 30 }, z.x, z.y); tiembla(14); sfx('nuke'); }
       if (z.v === 1 && z.t > 1.12) { z.v = 2; for (const e of vivos(z.x, z.y, z.r * 1.75)) da(e, 120, { kb: 90, stun: .5 }, z.x, z.y); boom(z.x, z.y, 120, 20, 'roca', '#d9b45a'); tiembla(12); sfx('slam'); sfx('glass'); }
     },
-    s(z, t) { if (t < .5) { const u = t / .5; sombra(0, 0, 30 + 40 * u, 24 + 32 * u, .2 + .35 * u); const g = ctx; g.strokeStyle = '#ffcf5a'; g.globalAlpha = .7 * u; g.lineWidth = 3; g.setLineDash([16, 12]); g.lineDashOffset = -t * 40; g.beginPath(); g.arc(0, 0, z.r, 0, T); g.stroke(); g.setLineDash([]); return; } const k = sua((z.life - t) / .5); grietas(z.r, z.seed, k); sombra(0, 6, 60, 48, .4 * k * (t < 1.12 ? 1 : .4)); },
+    s(z, t) { if (t < .5) { const u = t / .5; sombra(0, 0, 30 + 40 * u, 24 + 32 * u, .2 + .35 * u); const g = ctx; g.strokeStyle = '#ffcf5a'; g.globalAlpha = .7 * u; g.lineWidth = 3; g.setLineDash([16, 12]); g.lineDashOffset = -t * 40; aro(g, 0, 0, z.r); g.setLineDash([]); return; } const k = sua((z.life - t) / .5); grietas(z.r, z.seed, k); sombra(0, 6, 60, 48, .4 * k * (t < 1.12 ? 1 : .4)); },
     a(z, t) {
       const g = ctx; if (t < .5) { const u = (t / .5) ** 2; g.globalAlpha = min(1, t * 6); cosa('vmaestro_trono', 0, -430 * (1 - u), 0, 2 + .9 * (1 - u)); return; }
       const u = t - .5; polvo(z.r * .6, z.seed, u, .7, '#b39a72'); if (t < 1.12) { const b = 1 + .12 * Math.exp(-u * 9) * cos(u * 40); g.scale(1 / b, b); cosa('vmaestro_trono', 0, 0, 0, 2); return; }

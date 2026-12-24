@@ -77,7 +77,7 @@ function aoBrother(g, x, y, a, punch, al) {
   hpoly([[-r * 0.4, -r * 0.75], [-r * 1.35, -r * 0.55], [-r * 1.45, r * 0.55], [-r * 0.4, r * 0.75]], '#b91c1c', '#450a0a', 1.2);   // capucha roja
   for (const s of [-1, 1]) { const ext = s === 1 ? punch * 16 : 0; hell(-2, s * r * 0.88, r * 0.46, r * 0.38, 0, '#111827', '#000', 1.6); hhand(9 + ext, s * r * (0.62 - punch * 0.3 * (s === 1)), SKIN.claro, '#7c4a2d', 4.6); }   // hombros del uniforme y puños
   if (punch > 0.6) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (punch - 0.6) * 2.5; g.drawImage(rkGlowSpr(AO_W), 9 + 16 + 4 - 14, r * 0.62 * (1 - 0.3) - 14, 28, 28); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; }
-  g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${AO_GOLD},${0.7 * al})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r + 3, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over';   // contorno de «recuerdo»
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${AO_GOLD},${0.7 * al})`; g.lineWidth = 3; aro(g, 0, 0, r + 3); g.globalCompositeOperation = 'source-over';   // contorno de «recuerdo»
   hcirc(0, 0, r, SKIN.claro, '#1c1917', 2);
   g.beginPath(); g.arc(-r * 0.12, 0, r * 0.98, 0.95, TAU - 0.95); g.closePath(); g.fillStyle = '#f4a3b4'; g.fill();   // pelo rosa con raíces oscuras
   g.strokeStyle = '#3f2a2a'; g.lineWidth = 1.4; g.beginPath(); g.arc(-r * 0.12, 0, r * 0.55, 1.6, TAU - 1.6); g.stroke();
@@ -136,7 +136,7 @@ function drawAoGround(cx, cy) {
     if (Q.dead || !Q.c || Q.c.id !== 'hermano' || !Q.bestFriend) continue;
     const x = Q.x - cx, y = Q.y - cy, t = game.t;   // círculo dorado bajo los pies durante la ulti
     g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${AO_GOLD},.35)`; g.lineWidth = 2; g.setLineDash([6, 8]); g.lineDashOffset = -t * 30;
-    g.beginPath(); g.arc(x, y, Q.r + 20, 0, TAU); g.stroke(); g.setLineDash([]); g.restore();
+    aro(g, x, y, Q.r + 20); g.setLineDash([]); g.restore();
   }
 }
 function drawAoAir(cx, cy) {
@@ -164,7 +164,7 @@ function drawAoAir(cx, cy) {
         g.globalAlpha = al; g.drawImage(rkGlowSpr(AO_CE), -40, -40, 80, 80); g.drawImage(rkGlowSpr(AO_W), -16, -16, 32, 32);
         g.strokeStyle = `rgb(${AO_CEW})`; g.lineCap = 'round';
         for (let i = 0; i < 14; i++) { const aa = i * TAU / 14 + (i % 2) * 0.1, r0 = 10 + p * 30, r1 = r0 + (i % 2 ? 14 : 26) * (1 - p * 0.5); g.lineWidth = i % 2 ? 1.5 : 2.6; g.beginPath(); g.moveTo(Math.cos(aa) * r0, Math.sin(aa) * r0); g.lineTo(Math.cos(aa) * r1, Math.sin(aa) * r1); g.stroke(); }
-        g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${AO_CE})`; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 8 + p * 40, 0, TAU); g.stroke();
+        g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${AO_CE})`; g.lineWidth = 2.5; aro(g, 0, 0, 8 + p * 40);
       }
     }
     else if (o.k === 'aoword') {   // «¡PLAS!» en bocadillo de cómic con picos
