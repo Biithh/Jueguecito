@@ -3243,7 +3243,8 @@ function drawAbilityBox() {
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `bold ${busy ? 11 : left > 0 ? 16 : 13}px Segoe UI, sans-serif`;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
   const label = left > 0 && !busy ? String(Math.ceil(left)) : busy ? 'ACTIVA' : '';
-  if (label) { if (left > 0 && !busy) ctx.font = '900 22px Segoe UI, sans-serif'; const ly = cyy + (busy ? 4 : 8); ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
+  if (label) { if (left > 0 || busy) ctx.drawImage(cdSoft('2,4,10'), cxx - r * 1.05, cyy - r * 1.05, r * 2.1, r * 2.1); ctx.lineJoin = 'round'; ctx.lineWidth = busy ? 4 : 5; ctx.strokeStyle = 'rgba(2,4,10,.92)'; if (left > 0 && !busy) ctx.font = '900 22px Segoe UI, sans-serif'; const ly = cyy + (busy ? 4 : 8);   // fondo oscuro tras la cifra: se lee también sobre un emblema blanco
+    ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
   ctx.textAlign = 'left';
   ctx.fillStyle = hudClaro(c.color); ctx.font = 'bold 16px Segoe UI, sans-serif';
   ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
