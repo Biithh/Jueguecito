@@ -1383,7 +1383,7 @@ function drawPlayer(cx, cy) {
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
-    else efBurbuja(ctx, x, y, P.r + 14, '#60a5fa', P.shield < 1.5 ? 0.6 + 0.35 * Math.sin(P.shield * 25) : 0.95, game.t);
+    else lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
     ctx.globalAlpha = 1;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
@@ -1816,27 +1816,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#fff'; circle(x - b.r * 0.25, y - b.r * 0.25, b.r * 0.45); ctx.fill(); break;
     case 'chsoul': chSoulDraw(b, x, y, a); break;   // Alma vengativa (36-caballerito.js)
     case 'soul': {
-      // espíritu con estela ondulante, halo brillante y cara fantasmal
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let k = 6; k >= 1; k--) {
-        const wob = Math.sin(game.t * 18 + k) * b.r * 0.25;
-        const tx = x - Math.cos(a) * k * b.r * 0.55 + Math.cos(a + Math.PI / 2) * wob, ty = y - Math.sin(a) * k * b.r * 0.55 + Math.sin(a + Math.PI / 2) * wob;
-        ctx.globalAlpha = 0.16 * (1 - k / 7); ctx.fillStyle = '#a5b4fc'; circle(tx, ty, b.r * (1.1 - k * 0.1)); ctx.fill();
-      }
-      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r * 2.2);
-      g.addColorStop(0, 'rgba(224,231,255,.9)'); g.addColorStop(0.5, 'rgba(129,140,248,.35)'); g.addColorStop(1, 'rgba(99,102,241,0)');
-      ctx.globalAlpha = 1; ctx.fillStyle = g; circle(x, y, b.r * 2.2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#eef2ff'; circle(x, y, b.r * 0.9); ctx.fill();
-      ctx.fillStyle = '#1e1b4b';
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(x + Math.cos(a) * b.r * 0.25 + Math.cos(a + Math.PI / 2) * s * b.r * 0.33, y + Math.sin(a) * b.r * 0.25 + Math.sin(a + Math.PI / 2) * s * b.r * 0.33, b.r * 0.14, b.r * 0.26, a, 0, TAU);
-        ctx.fill();
-      }
-      ctx.beginPath(); ctx.ellipse(x - Math.cos(a) * b.r * 0.25, y - Math.sin(a) * b.r * 0.25, b.r * 0.12, b.r * 0.2, a + Math.PI / 2, 0, TAU); ctx.fill();
-      break;
+      lgAlma(ctx, x, y, a, b.r); break;   // 160-llegadas.js
     }
     case 'spike': {
       if (efArma(ctx, 'erizo', x, y, b.r * 3.1, b.rot)) break;
@@ -2213,6 +2193,7 @@ function drawBullet(b, cx, cy) {
     case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }
       if (b.o && b.o.c && b.o.c.id === 'peacemaker') { drawPmTracer(b, x, y, a); break; }   // 87-peacemaker.js; las demás trazadoras siguen al dibujo común
     default:
+      if (b.sp) { efDardo(ctx, b, x, y, a, b.r * 7, b.r * 1.5, b.color); break; }
       ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.4; ctx.lineCap = 'round';
       ctx.globalAlpha = 0.45;
       ctx.beginPath(); ctx.moveTo(x - b.vx / b.sp * b.r * 3.5, y - b.vy / b.sp * b.r * 3.5); ctx.lineTo(x, y); ctx.stroke();
@@ -2564,7 +2545,7 @@ function render() {
     const q = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fff6dc'; if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = q * 0.6; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = q * (q > 0.9 ? 0.45 : 0.15); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
   }
-  lgPolvo(cx, cy); jdNivel(cx, cy, false);   // polvo de la llegada del jefe y subida de nivel
+  lgPolvo(cx, cy); lgCura(cx, cy); jdNivel(cx, cy, false);   // polvo de la llegada del jefe y subida de nivel
   jdRecoge(cx, cy);   // objetos recién cogidos (159-derrota.js)
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);

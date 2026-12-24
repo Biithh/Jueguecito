@@ -34,7 +34,7 @@ HEROES.madeline = { head: SKIN.claro, suit: '#2563eb', line: '#1e3a8a', fist: SK
 function mlDash(Q, sx, sy) {
   const ex = Q.x, ey = Q.y, a = Math.atan2(ey - sy, ex - sx), n = 6;
   rkGlow(sx, sy, 40, 0.15, '255,255,255'); rkRing(sx, sy, 6, 46, 0.25, 4, '191,219,254', 0);
-  for (let k = 0; k < n; k++) { const f = k / n; const o = rfx({ k: 'mlghost', x: sx + (ex - sx) * f, y: sy + (ey - sy) * f, a, life: 0.35 + f * 0.15, hc: Q.dash2 && Q.abCd > 0 ? ML_PINK : ML_BLUE }); o.t = -f * 0.06; }
+  for (let k = 0; k < n; k++) { const f = k / n; const o = rfx({ k: 'mlghost', o: Q, x: sx + (ex - sx) * f, y: sy + (ey - sy) * f, a, life: 0.35 + f * 0.15, hc: Q.dash2 && Q.abCd > 0 ? ML_PINK : ML_BLUE }); o.t = -f * 0.06; }
   for (let k = 0; k < 6; k++) { const s = a + Math.PI + rand(-0.6, 0.6), v = rand(60, 140); rfx({ k: 'mldust', x: sx, y: sy, vx: Math.cos(s) * v, vy: Math.sin(s) * v, drag: 0.1, life: rand(0.4, 0.6), s: rand(5, 9) }); }
   rfx({ k: 'mlstreak', x: sx, y: sy, x2: ex, y2: ey, life: 0.25 });
   game.shake = Math.max(game.shake, 3);
@@ -75,7 +75,7 @@ function drawMadelineAir(cx, cy) {
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 108) continue;   // solo las 'ml…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (o.k === 'mlghost') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.fillStyle = o.hc; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(x - Math.cos(o.a) * k * 6, y - Math.sin(o.a) * k * 6, 9 - k * 2, 0, TAU); g.fill(); } g.restore(); }   // silueta del impulso
+    if (o.k === 'mlghost') lgSilueta(g, o, x, y, o.a, 0.7 * (1 - f), efRGB(o.hc), 'madeline');   // silueta del impulso
     else if (o.k === 'mlstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineCap = 'round'; const ax = o.x2 - o.x, ay = o.y2 - o.y, L = Math.hypot(ax, ay) || 1; for (const s of [-1, 0, 1]) { g.lineWidth = s ? 1.5 : 3; const ox = -ay / L * s * 9, oy = ax / L * s * 9; efPua(g, x + ox, y + oy, o.x2 - cx + ox, o.y2 - cy + oy); } g.restore(); }
     else if (o.k === 'mldust') { const s = o.s * (0.6 + f); g.save(); g.globalAlpha = 0.5 * (1 - f); efVol(g, null, x - s, y - s, s * 2, s * 2); g.restore(); }
     else if (o.k === 'mltw') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fecaca'; gmTwinkle(g, x, y - f * 8, 3.5); g.restore(); }

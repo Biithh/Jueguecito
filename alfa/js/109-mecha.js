@@ -281,7 +281,7 @@ function mzPunch() {
 function mzBoost() {
   H.charge(340, 60, '#ef4444', { sp: 760, stun: 0.6 });
   P.mzBoost = game.t;
-  for (let i = 0; i < 6; i++) later(i * 0.07, () => { if (!P.dash) return; rfx({ k: 'mzghost', x: P.x, y: P.y, a: P.angle, life: 0.35 }); rfx({ k: 'mzpuff', x: P.x - Math.cos(P.angle) * 26, y: P.y - Math.sin(P.angle) * 26, life: 0.6, s: 14 }); });
+  for (let i = 0; i < 6; i++) later(i * 0.07, () => { if (!P.dash) return; rfx({ k: 'mzghost', o: P, x: P.x, y: P.y, a: P.angle, life: 0.35 }); rfx({ k: 'mzpuff', x: P.x - Math.cos(P.angle) * 26, y: P.y - Math.sin(P.angle) * 26, life: 0.6, s: 14 }); });
   rkRing(P.x, P.y, 10, 80, 0.3, 4, MZ_HOT, 0); rkGlow(P.x - Math.cos(P.angle) * 20, P.y - Math.sin(P.angle) * 20, 40, 0.18, MZ_HOT); sfx('mzthrust');
   if (P.evoAb) for (let i = 0; i < 7; i++) later(i * 0.06, () => H.zone({ x: P.x, y: P.y }, 45, 35, 3, '#f97316'));
 }
@@ -364,8 +364,7 @@ aiReg('mz', {
     }
     else if (k === 'mzclank') { g.save(); g.translate(x, y - 10 - f * 14); g.rotate(-0.15); g.globalAlpha = 1 - f * f; g.font = 'bold 13px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0b0d11'; g.strokeText('¡CLANK!', 0, 0); g.fillStyle = '#ffd0d0'; g.fillText('¡CLANK!', 0, 0); g.restore(); }
     else if (k === 'mzghost') {   // silueta roja que se queda atrás al embestir, con la estela de los propulsores
-      g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f); g.fillStyle = `rgb(${MZ_RED})`;
-      g.beginPath(); g.ellipse(0, 0, 24, 20, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(MZ_HOT), -70, -14, 50, 28); g.restore();
+      lgSilueta(g, o, x, y, o.a, 0.6 * (1 - f), MZ_RED, 'mechakaiju'); g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(MZ_HOT), -70, -14, 50, 28); g.restore();
     }
   },
   ground(o, f, x, y, g) {

@@ -32,13 +32,13 @@ function gwSwipe(hits) {
 function gwRushTick(Q) {
   const r = Q.rush; if (!r) { Q._gwR = null; return; }
   if (!Q._gwR) { Q._gwR = { seen: new Set() }; rfx({ k: 'gwsnikt', x: Q.x, y: Q.y - 34, life: 0.6 }); rkSparks(Q.x + Math.cos(Q.angle) * 18, Q.y + Math.sin(Q.angle) * 18, 6, 220, GW_STEEL, Q.angle, 0.6); }
-  Q._gwG = (Q._gwG || 0) + 1; if (Q._gwG % 3 === 0) rfx({ k: 'gwghost', x: Q.x, y: Q.y, a: Q.angle, life: 0.3 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a: Q.angle, life: 0.2 });
+  Q._gwG = (Q._gwG || 0) + 1; if (Q._gwG % 3 === 0) rfx({ k: 'gwghost', o: Q, x: Q.x, y: Q.y, a: Q.angle, life: 0.3 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a: Q.angle, life: 0.2 });
   if (r.hitT) for (const e of r.hitT.keys()) if (!Q._gwR.seen.has(e)) { Q._gwR.seen.add(e); const ber = Q.berserkW > 0; gwMark(e.x, e.y, Q.angle + 0.7, e.r * 2.8, ber, 0.55); gwMark(e.x, e.y, Q.angle - 0.7, e.r * 2.8, ber, 0.55); rkSparks(e.x, e.y, 6, 320, ber ? GW_RED : GW_STEEL); rkGlow(e.x, e.y, 50, 0.15, GW_STEEL); game.shake = Math.max(game.shake, 4); }
 }
 function gwDashTick(Q) {   // lanzamiento rápido (C): bala humana con estela
   const d = Q.dash; if (!d || !d.charge) { if (Q._gwD) { Q._gwD = 0; const x = Q.x, y = Q.y; for (const s of [-1, 1]) gwMark(x + Math.cos(Q.angle) * 30, y + Math.sin(Q.angle) * 30, Q.angle + s * 0.8, 60, Q.berserkW > 0, 0.6); rkRing(x, y, 8, 110, 0.35, 5, GW_STEEL, 0); hkRocks(x, y, 8, 200); hkDust(x, y, 4, 12, 120); game.shake = Math.max(game.shake, 7); } return; }
   if (!Q._gwD) { Q._gwD = 1; rkRing(Q.x, Q.y, 10, 80, 0.3, 6, GW_GOLD, 0); hkDust(Q.x, Q.y, 5, 10, 120); }
-  const a = Math.atan2(d.vy, d.vx); rfx({ k: 'gwghost', x: Q.x, y: Q.y, a, life: 0.22 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a, life: 0.25 });
+  const a = Math.atan2(d.vy, d.vx); rfx({ k: 'gwghost', o: Q, x: Q.x, y: Q.y, a, life: 0.22 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a, life: 0.25 });
 }
 
 // ---------------------------------------------------------------- Frenesí (ulti)
@@ -79,7 +79,7 @@ function drawGarrasAir(cx, cy) {
       for (let k = 0; k < 3; k++) { const R = o.R * (0.7 + k * 0.13); efZarpa(g, qx, qy, R, a0 + (a1 - a0) * f * 0.7 + k * 0.05 * o.sw, a1 - k * 0.04 * o.sw, 4.2 - k * 0.5, `rgb(${rgb})`, (1 - f) * (0.85 - k * 0.12)); }
       g.restore();
     }
-    else if (o.k === 'gwghost') { g.save(); g.globalAlpha = 0.3 * (1 - f); g.translate(x, y); g.rotate(o.a); g.fillStyle = '#1d4ed8'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-3, s * 17, 10, 8, 0, 0, TAU); g.fill(); } g.fillStyle = '#facc15'; g.beginPath(); g.arc(0, 0, 19, 0, TAU); g.fill(); g.fillStyle = '#111827'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(10, s * 2); g.lineTo(-10, s * 20); g.lineTo(-2, s * 8); g.fill(); } g.restore(); }
+    else if (o.k === 'gwghost') lgSilueta(g, o, x, y, o.a, 0.5 * (1 - f), GW_GOLD, 'garras');
     else if (o.k === 'gwstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${GW_GOLD})`; g.lineWidth = 10 * (1 - f); g.lineCap = 'round'; efPua(g, x, y, x - Math.cos(o.a) * 40, y - Math.sin(o.a) * 40); g.restore(); }
     else if (o.k === 'gwdrop') { g.globalAlpha = 1 - f; g.fillStyle = '#991b1b'; g.beginPath(); g.arc(x, y, 2, 0, TAU); g.fill(); }
     else if (o.k === 'gwheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bbf7d0'; gmTwinkle(g, x, y - f * 10, 3); g.restore(); }

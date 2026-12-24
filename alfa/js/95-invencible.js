@@ -53,7 +53,7 @@ function ivWatch(Q, dt) {
     for (let i = 0; i < 6; i++) kjDust(Q.x, Q.y, rand(14, 22), rand(0.4, 0.7), -Math.cos(a + rand(-0.8, 0.8)) * rand(120, 220), -Math.sin(a + rand(-0.8, 0.8)) * rand(120, 220));
     game.shake = Math.max(game.shake, 4);
   }
-  if (dash) { st.dg = (st.dg || 0) - dt; if (st.dg <= 0) { st.dg = 0.03; rfx({ k: 'ivghost', x: Q.x, y: Q.y, a: st.da, life: 0.25, r: Q.r }); } }
+  if (dash) { st.dg = (st.dg || 0) - dt; if (st.dg <= 0) { st.dg = 0.03; rfx({ k: 'ivghost', o: Q, x: Q.x, y: Q.y, a: st.da, life: 0.25, r: Q.r }); } }
   if (!dash && st.dash) {   // frena clavando los pies: cráter pequeño, losas, piedras y polvo hacia delante
     st.dash = 0; rkGlow(Q.x, Q.y, 70, 0.22, IV_W); rfx({ k: 'pisada', x: Q.x, y: Q.y, a: st.da || 0, r: 92, life: 1.5 }); game.shake = Math.max(game.shake, 7);
     for (let i = 0; i < 9; i++) { const a = (st.da || 0) + rand(-1.1, 1.1); kjDust(Q.x, Q.y, rand(16, 28), rand(0.5, 0.9), Math.cos(a) * rand(120, 300), Math.sin(a) * rand(120, 300)); } for (let i = 0; i < 7; i++) rkChunk(Q.x, Q.y, (st.da || 0) + rand(-1.3, 1.3), rand(140, 300), i % 2 ? '#57534e' : '#a8a29e');
@@ -98,6 +98,7 @@ function drawIvGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) {   // salpicaduras en el suelo
     if (o.k !== 'ivsplat') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
+    if (efPintura(g, x, y, o.r * 1.7, '#8c1414', Math.abs(o.a * 7 + o.x) % 50, Math.min(1, (1 - f) * 2.5) * 0.9, Math.min(1, o.t * 9))) continue;
     g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.75 * Math.min(1, (1 - f) * 2.5); g.fillStyle = '#7f1d1d';
     g.beginPath(); g.ellipse(0, 0, o.r * 1.3, o.r * 0.8, 0, 0, TAU); g.fill();
     for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.5, d = o.r * (1.5 + (i % 2) * 0.5); g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, o.r * 0.25, 0, TAU); g.fill(); }
@@ -111,7 +112,7 @@ function drawIvAir(cx, cy) {
   for (const o of RFX) {
     const k = o.k; if (k.charCodeAt(0) !== 105 || k.charCodeAt(1) !== 118) continue;   // 'iv'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = f < 0.3 ? '#dc2626' : '#991b1b'; g.beginPath(); g.arc(x, y, o.s * (1 - f * 0.4), 0, TAU); g.fill(); g.globalAlpha = 1; }
+    if (k === 'ivblood') { g.globalAlpha = Math.min(1, (1 - f) * 2); lgGota(g, x, y, o.s * (1 - f * 0.4), o.vx, o.vy, f < 0.3 ? '#dc2626' : '#991b1b', 1); g.globalAlpha = 1; }
     else if (k === 'ivboom') {   // golpe seco: media luna blanca que se abre en el punto de impacto
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 4 * (1 - f) + 1;
       efCurvo(g, -o.r * 0.3, 0, o.r * (0.5 + rkOut(f) * 0.7), -1.1, 1.1); g.restore();
@@ -120,7 +121,7 @@ function drawIvAir(cx, cy) {
       g.save(); g.scale(0.42, 1); const lo = OPT.fx === 'bajo'; if (!efOnda(g, -f * 90, 0, R, f, '#e8f4ff', (1 - f) * 0.95, lo)) { g.strokeStyle = `rgb(${IV_W})`; g.lineWidth = 6 * (1 - f) + 1; g.beginPath(); g.ellipse(-f * 40, 0, R * 0.35, R, 0, 0, TAU); g.stroke(); } else if (!lo) efOnda(g, -f * 170 - 20, 0, R * 0.68, f, '#bfe0ff', (1 - f) * 0.7, lo); g.restore(); if (!lo) { g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 9; i++) { const b = (i / 8 - 0.5) * 2, d = R * 0.92 * b; efBocanada(g, -f * 46 - 12 * (1 - b * b) - 8, d, R * (0.16 + 0.2 * f), f, '#eef6ff', 0.42 * (1 - f) * Math.min(1, f * 8), i * 1.7); } g.globalCompositeOperation = 'lighter'; }   // cono de vapor al romper la barrera del sonido
       g.restore();
     } else if (k === 'ivghost') {   // estela azul y amarilla del Picado
-      g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f);
+      lgSilueta(g, o, x, y, o.a, 0.4 * (1 - f), IV_B, 'titan'); g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f);
       g.drawImage(rkGlowSpr(IV_B), -o.r * 2.2, -o.r * 1.1, o.r * 2.6, o.r * 2.2); g.globalAlpha = 0.35 * (1 - f); g.drawImage(rkGlowSpr(IV_Y), -o.r * 1.4, -o.r * 0.6, o.r * 1.6, o.r * 1.2); g.restore();
     } else if (k === 'ivlift') {   // columna de aire del despegue
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); const R = 30 + rkOut(f) * 90; g.drawImage(rkGlowSpr(IV_W), x - R, y - R, R * 2, R * 2); g.restore();

@@ -73,7 +73,7 @@ function drawGbAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
     const f = o.t / o.life;
-    if (o.k === 'gbslime') { g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#84cc16'; g.strokeStyle = '#365314'; g.lineWidth = 1; g.beginPath(); g.arc(o.x - cx, o.y - cy - o.z, o.s, 0, TAU); g.fill(); g.stroke(); }
+    if (o.k === 'gbslime') { g.globalAlpha = Math.min(1, (1 - f) * 3); lgGota(g, o.x - cx, o.y - cy - o.z, o.s, o.vx, (o.vy || 0) - (o.vz || 0), '#84cc16', 1); }
     else if (o.k === 'gbwisp') { const p = rkOut(f), x = o.sx + (o.tx - o.sx) * p - cx + Math.sin(o.t * 15 + o.ph) * 6 * (1 - p), y = o.sy + (o.ty - o.sy) * p - cy; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f); g.drawImage(rkGlowSpr('165,243,252'), x - 9, y - 9, 18, 18); g.globalCompositeOperation = 'source-over'; }
   }
   g.globalAlpha = 1;

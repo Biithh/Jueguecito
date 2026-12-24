@@ -10,11 +10,12 @@ const bzTier = c => c >= 100 ? BZ_GOLD : c >= 50 ? BZ_PURP : c >= 25 ? '125,211,
 
 // silueta residual del corredor (casco negro con visor azul), vista desde arriba
 const bzSil = new Map();
-function bzGhost(g, x, y, a, s, al, rgb, id = 'blaster') {   // el propio corredor hecho de luz: conserva su volumen, con el canto encendido y un arrastre corto detrás
+function bzGhost(g, x, y, a, s, al, rgb, id = 'blaster') {   // id: nombre del personaje o su ficha (con el aspecto que lleve puesto)
+  const fi = typeof id === 'string' ? null : id; if (fi) id = fi.id + '|' + (fi.skin || '');   // el propio corredor hecho de luz: conserva su volumen, con el canto encendido y un arrastre corto detrás
   let c = bzSil.get(id + rgb);
   if (!c) {
     const S = 168, nu = () => { const k = document.createElement('canvas'); k.width = k.height = S; return k; }, av = nu(), q0 = av.getContext('2d'); q0.scale(2, 2);
-    withCtx(q0, () => drawAvatar(charById(id), 42, 42, 0, { t: game.t, scale: VIS_SCALE, noShadow: true, moving: true }));
+    withCtx(q0, () => drawAvatar(fi || charById(id), 42, 42, 0, { t: game.t, scale: VIS_SCALE, noShadow: true, moving: true }));
     c = nu(); const q = c.getContext('2d'); q.drawImage(av, 0, 0);
     q.globalCompositeOperation = 'color'; q.fillStyle = `rgb(${rgb})`; q.fillRect(0, 0, S, S);
     q.globalCompositeOperation = 'screen'; q.globalAlpha = 0.34; q.fillRect(0, 0, S, S); q.globalAlpha = 1;

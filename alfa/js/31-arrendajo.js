@@ -47,11 +47,11 @@ function drawArBall(b, x, y) {
   const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = (b.r || 10) * 1.1;
   if (!b._ar) b._ar = { vx: b.vx, vy: b.vy };
   if (Math.sign(b._ar.vx) !== Math.sign(b.vx) || Math.sign(b._ar.vy) !== Math.sign(b.vy)) { jkPow(b.x, b.y, 18, 0.18); avStars(b.x, b.y, 2, 100); b._ar.vx = b.vx; b._ar.vy = b.vy; }   // rebote
-  for (let i = 4; i >= 1; i--) { g.globalAlpha = 0.12 * (5 - i); g.fillStyle = '#e0f2fe'; g.beginPath(); g.arc(x - ux * i * 9, y - uy * i * 9, r * (1 - i * 0.12), 0, TAU); g.fill(); }
+  { g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); const L = r * 5, G = g.createLinearGradient(0, 0, -L, 0); G.addColorStop(0, 'rgba(240,249,255,.75)'); G.addColorStop(1, 'rgba(186,230,253,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(0, -r * 0.95); g.quadraticCurveTo(-L * 0.45, -r * 0.7, -L, 0); g.quadraticCurveTo(-L * 0.45, r * 0.7, 0, r * 0.95); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; for (const s of [-0.55, 0.1, 0.6]) { g.beginPath(); g.moveTo(-r * 1.2, s * r); g.lineTo(-r * (2.6 + Math.abs(s)), s * r * 0.6); g.stroke(); } g.restore(); }
   g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + r + 3, r, r * 0.4, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   g.save(); g.translate(x, y); g.rotate(game.t * 18);
   const bg = g.createRadialGradient(-r * 0.4, -r * 0.4, 1, 0, 0, r); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#cbd5e1'); g.fillStyle = bg; g.strokeStyle = '#334155'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
-  g.strokeStyle = '#dc2626'; g.lineWidth = 1.4; for (const k of [-1, 1]) { g.beginPath(); g.arc(k * r * 1.25, 0, r * 0.85, Math.PI - 0.8 + (k > 0 ? Math.PI : 0), Math.PI + 0.8 + (k > 0 ? Math.PI : 0)); g.stroke(); }   // costuras de béisbol
+  g.strokeStyle = '#dc2626'; g.lineWidth = 1.4; for (const k of [-1, 1]) { g.beginPath(); g.arc(k * r * 1.25, 0, r * 0.85, (k > 0 ? Math.PI : 0) - 0.8, (k > 0 ? Math.PI : 0) + 0.8); g.stroke(); for (let i = -2; i <= 2; i++) { const q = (k > 0 ? Math.PI : 0) + i * 0.32, c = Math.cos(q), s = Math.sin(q), R0 = r * 0.72, R1 = r * 0.99; g.beginPath(); g.moveTo(k * r * 1.25 + c * R0, s * R0); g.lineTo(k * r * 1.25 + c * R1, s * R1 - r * 0.08); g.stroke(); } }   // costuras de béisbol
   g.restore();
 }
 

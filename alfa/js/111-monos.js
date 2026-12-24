@@ -249,8 +249,8 @@ function mqBumTick(dt) {
 function mqGlaive(c, x, y, s, rot) {   // guja: disco con dientes, dorado con filo rojo
   c.save(); c.translate(x, y); c.rotate(rot);
   c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, a2 = a + 0.26; c.lineTo(Math.cos(a) * s, Math.sin(a) * s); c.lineTo(Math.cos(a2) * s * 0.72, Math.sin(a2) * s * 0.72); } c.closePath();
-  c.fillStyle = '#fcd34d'; c.fill(); c.strokeStyle = '#7c2d12'; c.lineWidth = 1.2; c.stroke();
-  c.fillStyle = '#dc2626'; c.beginPath(); c.arc(0, 0, s * 0.5, 0, TAU); c.fill(); c.fillStyle = '#fef3c7'; c.beginPath(); c.arc(0, 0, s * 0.2, 0, TAU); c.fill();
+  { const G = c.createRadialGradient(-s * 0.3, -s * 0.35, s * 0.1, 0, 0, s); G.addColorStop(0, '#fff6c8'); G.addColorStop(0.45, '#fbc43a'); G.addColorStop(1, '#a85a0c'); c.fillStyle = G; } c.fill(); c.strokeStyle = '#5c200c'; c.lineWidth = 1.2; c.stroke();
+  { const G = c.createRadialGradient(-s * 0.15, -s * 0.2, 0, 0, 0, s * 0.5); G.addColorStop(0, '#ff8a6a'); G.addColorStop(0.5, '#d9261c'); G.addColorStop(1, '#6d0c0c'); c.fillStyle = G; } c.beginPath(); c.arc(0, 0, s * 0.5, 0, TAU); c.fill(); c.fillStyle = '#fef3c7'; c.beginPath(); c.arc(0, 0, s * 0.2, 0, TAU); c.fill();
   c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(-s * 0.25, -s * 0.25, s * 0.18, 0, TAU); c.fill();
   c.restore();
 }
@@ -344,8 +344,8 @@ aiReg('mq', {
     else if (k === 'mqstar') { const e = o.o, ex = e ? e.x - o.x + x : x, ey = e ? e.y - e.r - 8 - o.y + y : y; if (e && e.dead) return; g.save(); g.globalAlpha = Math.min(1, (1 - f) * 3); if (!e || !(e.stun > 0)) efAturde(g, ex, ey + 9); g.restore(); }
     else if (k === 'mqsticky') { const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y; hcirc(ex + e.r * 0.5, ey - e.r * 0.4, 5, '#1f2937', '#000', 1); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.5 * Math.sin(f * 40); g.drawImage(rkGlowSpr(MQ_RED), ex + e.r * 0.5 - 6, ey - e.r * 0.4 - 6, 12, 12); g.restore(); }
     else if (k === 'mqsab') {   // humo morado pegado al mob mientras va lento
-      const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y, al = Math.min(1, f * 8, (1 - f) * 4) * 0.55;
-      g.save(); g.globalAlpha = al; g.fillStyle = '#7e22ce'; for (let i = 0; i < 3; i++) { const a = game.t * 2 + i * 2.1 + o.seed; g.beginPath(); g.arc(ex + Math.cos(a) * e.r * 0.6, ey + Math.sin(a) * e.r * 0.6 + 2, e.r * 0.55, 0, TAU); g.fill(); } g.restore();
+      const e = o.o; if (!e || e.dead) return; const ex = e.x - o.x + x, ey = e.y - o.y + y, al = Math.min(1, f * 8, (1 - f) * 4) * 0.8;
+      g.save(); g.globalAlpha = al; g.fillStyle = '#7e22ce'; for (let i = 0; i < 3; i++) { const a = game.t * 2 + i * 2.1 + o.seed; const q = e.r * (1.05 + 0.15 * Math.sin(game.t * 3 + i)), X = ex + Math.cos(a) * e.r * 0.6, Y = ey + Math.sin(a) * e.r * 0.6 + 2; g.globalAlpha = al; g.drawImage(cdSoft('96,24,170'), X - q, Y - q, q * 2, q * 2); g.globalAlpha = al * 0.7; g.drawImage(cdSoft('205,130,255'), X - q * 0.6, Y - q * 0.75, q, q); } g.restore();
     }
     else if (k === 'mqshfx') mqShuriken(g, x, y, 6, f * 30, '#e5e7eb');
     else if (k === 'mqcut') { g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#ffffff'; g.lineWidth = 2 * (1 - f) + 0.5; g.beginPath(); g.moveTo(-o.s, 0); g.lineTo(o.s, 0); g.stroke(); g.strokeStyle = `rgba(${MQ_RED},.6)`; g.lineWidth = 5 * (1 - f); g.stroke(); g.restore(); }

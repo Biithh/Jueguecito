@@ -160,12 +160,11 @@ function omStar(g, x, y, s, rgb) { g.fillStyle = `rgb(${rgb})`; g.beginPath(); g
 function omAlienXAura(Q, x, y, layer) {
   const g = ctx, t = game.t, R = Q.r * 1.5;
   if (layer === 0) {   // charco de espacio bajo los pies, con estrellas y constelaciones que giran despacio
-    g.save(); g.globalAlpha = 0.75; g.fillStyle = '#05040b'; g.beginPath(); g.arc(x, y, R * 3.2, 0, TAU); g.fill();
+    g.save(); lgVacio(g, x, y, R * 3.5, 0.9, t * 0.06);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr('99,102,241'), x - R * 3.4, y - R * 3.4, R * 6.8, R * 6.8);
     const pts = [];
     for (let i = 0; i < 26; i++) { const a = omH(i, 1) * TAU + t * 0.15 * (i % 2 ? 1 : -0.6), d = R * (1.2 + 1.9 * omH(i, 2)), tw = 0.5 + 0.5 * Math.sin(t * 3 + i); const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; if (i < 6) pts.push([px, py]); g.globalAlpha = 0.4 + 0.6 * tw; omStar(g, px, py, 1.5 + 2.5 * omH(i, 3) * tw, i % 5 ? OM_W : OM_G); }
     g.globalAlpha = 0.35; g.strokeStyle = '#c7d2fe'; g.lineWidth = 1; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
-    g.globalAlpha = 0.6; g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 1.5; efCirc(g, x, y, R * 3.2);
     g.restore(); g.globalAlpha = 1;
   } else if (Math.random() < 0.4) { const a = Math.random() * TAU, d = R * rand(1, 2.4); rfx({ k: 'omstar', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, vx: 0, vy: -25, drag: 1, life: 0.8, rgb: Math.random() < 0.7 ? OM_W : OM_G }); }
 }
@@ -182,7 +181,7 @@ function omCosmicAir(m, cx, cy) {   // al llegar Alien X: una onda de espacio es
 function omBangAir(m, cx, cy) {   // supernova: núcleo blanco, anillos de estrellas, rayos y constelación que se rompe
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, R = m.r, p = rkOut(Math.min(1, f * 3));
   g.save(); g.globalCompositeOperation = 'lighter';
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.55 * (1 - f); g.fillStyle = '#05040b'; g.beginPath(); g.arc(x, y, R * (0.3 + 0.55 * p), 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter';   // un trozo de espacio se abre
+  g.globalCompositeOperation = 'source-over'; lgVacio(g, x, y, R * (0.35 + 0.65 * p), 0.8 * (1 - f), m.t * 0.3); g.globalCompositeOperation = 'lighter';   // un trozo de espacio se abre
   for (let i = 0; i < 18; i++) { const a = omH(i, m.seed + 5) * TAU, d = R * (0.3 + 0.55 * p) * omH(i, m.seed + 6); g.globalAlpha = (1 - f) * (0.5 + 0.5 * Math.sin(m.t * 9 + i)); omStar(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 1.5 + 2 * omH(i, m.seed + 7), i % 4 ? OM_W : OM_G); }
   if (f < 0.5) { const q = f / 0.5; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - R * 0.6 * (1 - q * 0.5), y - R * 0.6 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5)); g.globalAlpha = (1 - q) * 0.8; g.drawImage(rkGlowSpr('129,140,248'), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4); }
   g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3 * (1 - f) + 1; efCirc(g, x, y, R * p);

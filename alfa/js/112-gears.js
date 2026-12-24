@@ -307,7 +307,7 @@ aiReg('lf', {
     }
     else if (k === 'lfbajrang') {   // Bajrang Gun: sombra que crece y un puño gigante que baja del cielo
       const t = f * o.life, p = Math.min(1, t / o.t0), R = o.R, al = t > o.t0 ? 1 - (t - o.t0) / (o.life - o.t0) : 1;
-      g.save(); g.globalAlpha = 0.45 * p * al; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, R * (0.3 + p * 0.7), 0, TAU); g.fill();
+      g.save(); g.globalAlpha = 0.75 * p * al; { const q = R * (0.4 + p * 0.85); g.drawImage(cdSoft('0,0,0'), x - q, y - q, q * 2, q * 2); }
       g.globalAlpha = 0.6 * al; g.strokeStyle = '#f8fafc'; g.lineWidth = 2; efAlcance(g, x, y, R);
       if (t < o.t0 + 0.08) { const s = R * 0.42 * (1 + (1 - p) * 0.7); g.globalAlpha = Math.min(1, p * 1.5) * 0.95; drawFist(x - (1 - p) * 20, y - (1 - p) * 140, o.a + Math.PI / 2, s, SKIN.claro); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + game.t * 3; g.globalAlpha = 0.7 * p; hcirc(x - (1 - p) * 20 + Math.cos(a) * s * 1.1, y - (1 - p) * 140 + Math.sin(a) * s * 1.1, s * 0.22, '#ffffff', 'rgba(148,163,184,.7)', 1); } }   // puño rodeado de nubes
       g.restore();

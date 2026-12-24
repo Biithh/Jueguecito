@@ -63,12 +63,7 @@ function avJumpFx(Q, cx, cy) {
 
 // ---------------------------------------------------------------- 3) MOCHILA: tortitas con beicon y poción que caen sobre él
 function avDrawItem(g, kind, s) {
-  if (kind === 0) {   // tortitas con beicon
-    for (let i = 2; i >= 0; i--) { g.fillStyle = '#b45309'; g.beginPath(); g.ellipse(0, i * -2.6 * s, 7 * s, 3.4 * s, 0, 0, TAU); g.fill(); g.fillStyle = '#f59e0b'; g.beginPath(); g.ellipse(0, i * -2.6 * s - 0.8 * s, 6.4 * s, 2.8 * s, 0, 0, TAU); g.fill(); }
-    g.strokeStyle = '#dc2626'; g.lineWidth = 2.2 * s; g.beginPath(); g.moveTo(-5 * s, -7 * s); g.quadraticCurveTo(0, -10 * s, 5 * s, -7 * s); g.stroke(); g.strokeStyle = '#fecaca'; g.lineWidth = 0.8 * s; g.stroke();
-  } else if (kind === 1) {   // poción
-    g.fillStyle = '#e2e8f0'; g.fillRect(-1.6 * s, -9 * s, 3.2 * s, 3 * s); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(0, -1 * s, 5 * s, 0, TAU); g.fill(); g.strokeStyle = '#1f2937'; g.lineWidth = 1; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(-1.8 * s, -2.6 * s, 1.4 * s, 0, TAU); g.fill();
-  } else { g.fillStyle = '#ef4444'; g.beginPath(); g.arc(0, 0, 5 * s, 0, TAU); g.fill(); g.fillStyle = '#16a34a'; avLeafShape(g, 2.5 * s); g.fill(); }   // manzana
+  lgMerienda(g, kind, s);   // tortitas, poción o manzana (160-llegadas.js)
 }
 function avBagFx(Q, cx, cy) {
   const dt = game.t - Q.avBag; if (!(dt >= 0 && dt < 1.4)) return;
