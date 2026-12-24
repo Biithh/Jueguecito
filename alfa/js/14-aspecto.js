@@ -2319,6 +2319,7 @@ function render() {
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
+  jdNivel(cx, cy, true);
   jdSuelo(cx, cy);   // quemadura y trozos del jefe vencido (159-derrota.js)
   caeSuelo(cx, cy);   // compañeros caídos (158-caida.js)
   drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
@@ -2563,6 +2564,7 @@ function render() {
     const q = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fff6dc'; if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = q * 0.6; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = q * (q > 0.9 ? 0.45 : 0.15); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
   }
+  jdNivel(cx, cy, false);   // al subir de nivel
   jdRecoge(cx, cy);   // objetos recién cogidos (159-derrota.js)
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);

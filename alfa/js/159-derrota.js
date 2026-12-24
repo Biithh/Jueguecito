@@ -90,3 +90,16 @@ function jdRecoge(cx, cy) {   // por encima de los personajes; también se enter
     g.restore(); }
   g.globalAlpha = 1;
 }
+// ---------------------------------------------------------------- subir de nivel: sello dorado en el suelo, luz que sube y el número
+const jdNv = new WeakMap();
+function jdNivel(cx, cy, suelo) {   // suelo: lo que va debajo del personaje; después, lo de encima. Se entera solo mirando Q.level
+  const t = game.t, g = ctx, low = OPT.fx === 'bajo';
+  for (const Q of players) { let d = jdNv.get(Q); if (!d || d.g !== game) { jdNv.set(Q, d = { g: game, n: Q.level, t0: -9 }); } if (Q.level > d.n && t - d.t0 > 0.3) { d.t0 = t; if (Q === me && !game.lobby) sfx('level'); } d.n = Q.level;
+    const s = t - d.t0; if (s < 0 || s > 1.15 || Q.dead || game.lobby) continue; const x = Q.x - cx, y = Q.y - cy, u = s / 1.15, nace = easeOut(clamp(s / 0.28, 0, 1)), al = Math.min(1, (1 - u) * 2.6); g.save();
+    if (suelo) { const R = 58 * nace + 8 * u; g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('60,34,4'), x - R * 1.15, y - R * 1.05, R * 2.3, R * 2.1); efMandala(g, x, y + 3, R, t * 1.2, al, '255,196,70', 'estrella'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al * (1 - 0.5 * u); g.drawImage(cdSoft('255,190,70'), x - R, y - R, R * 2, R * 2); g.restore(); if (s < 0.5) { g.save(); efOnda(g, x, y, 24 + 96 * easeOut(s / 0.5), s / 0.5, '#ffd45e', 0.8, low); g.restore(); } continue; }
+    g.globalCompositeOperation = 'lighter'; const c = cdSoft('255,205,90'), w = cdSoft('255,252,232'); for (let i = 0; i < (low ? 8 : 20); i++) { const q = (s * (1.1 + 0.8 * srnd(i, 801)) + srnd(i, 802) * 0.45 - 0.05) % 1.25; if (q <= 0 || q > 1) continue; const a = srnd(i, 803) * TAU, D = 20 + 24 * srnd(i, 804), X = x + Math.cos(a) * D, Y = y + Math.sin(a) * D * 0.8 - q * 62, L = (13 + 20 * srnd(i, 805)) * (1 - q * 0.5), h = 2 + 1.8 * srnd(i, 806); g.globalAlpha = Math.sin(Math.PI * q) * al; g.drawImage(c, X - h * 1.6, Y - L, h * 3.2, L * 2); g.drawImage(w, X - h * 0.6, Y - L * 0.6, h * 1.2, L * 1.2); }   // hebras de luz que suben
+    if (s < 0.3) { const k = 1 - s / 0.3, R = 46; g.globalAlpha = 0.75 * k; g.drawImage(w, x - R, y - R, R * 2, R * 2); } g.restore();
+    if (Q === me) { const p = s < 0.22 ? 0.5 + 0.5 * rkBack(s / 0.22) : 1, Y = y - 54 - 16 * easeOut(u); g.save(); g.globalAlpha = al; g.translate(x, Y); g.scale(p, p); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '900 italic 21px "Segoe UI", system-ui, sans-serif'; g.lineWidth = 6; g.strokeStyle = '#3a1c02'; const T = `¡Nivel ${Q.level}!`; g.strokeText(T, 0, 0); const G = g.createLinearGradient(0, -16, 0, 4); G.addColorStop(0, '#fffbe0'); G.addColorStop(0.5, '#ffd84a'); G.addColorStop(1, '#ff9d1f'); g.fillStyle = G; g.fillText(T, 0, 0); g.restore(); }
+  }
+  g.globalAlpha = 1;
+}
