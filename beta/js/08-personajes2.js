@@ -661,7 +661,7 @@ function tuskAbility() {
   P.ammo = magSize(); P.reloading = false; P.recoil = 1; sfx('throw');
 }
 function tuskUlt() {
-  const act = P.act || 1;
+  const act = P.act || 1; Nuevas.F.aureo();
   if (act < 4) {
     bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle, 700, 130 * P.wDmg * (1 + act * 0.15), { life: 1.6, hitsLeft: 999, r: 18, color: '#fde047', knock: 40, style: 'tnail', gold: 1, tusk: act >= 2 ? act : 0, endBoom: { r: 140, dmg: 120 } });
     cutin('¡Rotación dorada!', ''); game.shake = 10; sfx('beam', 0.6);

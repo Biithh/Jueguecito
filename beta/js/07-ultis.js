@@ -47,7 +47,7 @@ function useUlt() {
     later(L, () => { zones.push({ type: 'roadroller', x: t.x, y: t.y, r: 190, t: 0, life: 1.8 }); later(0.5, () => { explosionAt(t.x, t.y, 320 * P.wDmg, 190, '#facc15'); zones.push({ type: 'cracks', x: t.x, y: t.y, r: 190, t: 0, life: 5, ang: 0, seed: 3 }); game.shake = 24; }); }); return; }   // la apisonadora la dibuja 59-dio.js
   if (id === 'capitan') { P.titan = 15; P.abCd = 0; P.hp = Math.min(P.maxHp, P.hp + P.maxHp * 0.3); game.flash = 0.5; game.shake = 26; explosionAt(P.x, P.y, 220 * P.wDmg, 300, '#fde047'); H.stun(320, 1.5, '#fde047'); lightningAt(P.x, P.y, 80); for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 300 - k * 70, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#fff' : '#fde047' }); H.say('¡¡TITÁN!!', '#fde047'); return; }
   if (AIX[id]) { AIX[id].ult(); return; }   // IA nuevas (96-ias.js y sus módulos)
-  if (id === 'claude') { P.think = 10 + (P.thinkLong || 0); rings.push({ x: P.x, y: P.y, r: 0, max: 300, t: 0, life: 0.6, color: '#d97757' }); return; }
+  if (id === 'claude') { P.think = 10 + (P.thinkLong || 0); Nuevas.F.pensamiento(P.think); rings.push({ x: P.x, y: P.y, r: 0, max: 300, t: 0, life: 0.6, color: '#d97757' }); return; }
   if (id === 'doraemon') { P.pocket = 8 + (P.pocketLong || 0); P.pocketT = 0.2; P.pocketN = 0; H.say('¡Bolsillo mágico!', '#38bdf8'); return; }
   if (id === 'josuke') { jsRestore(); return; }
   if (id === 'chatgpt') { P.voice = 8; P.voiceT = 0; return; }
@@ -74,7 +74,7 @@ function useUlt() {
     for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 450 - k * 80, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#facc15' : '#a3e635' }); game.shake = 14; game.flash = 0.2;
     return;
   }
-  if (id === 'escudera') { P.rally = 10; H.buff('Spd', 10); rings.push({ x: P.x, y: P.y, r: 0, max: 400, t: 0, life: 0.6, color: '#fbbf24' }); return; }
+  if (id === 'escudera') { P.rally = 10; Nuevas.F.reagrupar(); H.buff('Spd', 10); rings.push({ x: P.x, y: P.y, r: 0, max: 400, t: 0, life: 0.6, color: '#fbbf24' }); return; }
   if (id === 'bola') {
     const n = 12 + (P.moreMines || 0); for (let k = 0; k < n; k++) { const a = Math.random() * TAU, d = rand(60, 320), x = clamp(P.x + Math.cos(a) * d, 30, WORLD.w - 30), y = clamp(P.y + Math.sin(a) * d, 30, WORLD.h - 30); zones.push({ type: 'mine', x: P.x, y: P.y, tx: x, ty: y, r: 16, t: 0, life: 20, armed: false }); }
     wbUltFx(P); sfx('reload'); return;
@@ -115,7 +115,7 @@ function useUlt() {
     for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 420 - k * 60, t: 0, life: 0.6 + k * 0.1, color: k % 2 ? '#ef4444' : '#fde047' });
     P.chaosOn = 8; sfx('nuke');
   } else if (id === 'come') {
-    const T = 8 * (P.pillLong || 1); P.pill = T; P.eatChain = 0;
+    const T = 8 * (P.pillLong || 1); P.pill = T; P.eatChain = 0; Nuevas.F.superpastilla(T);
     for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 1400 * 1400) e.scared = T;
     sfx('jackpot');
   } else if (id === 'remolino') {
@@ -259,7 +259,7 @@ function useUlt() {
     P.breath = { phase: 'charge', t: 1.5, total: 1.5, fireT: 3.5, ang: P.angle, tick: 0, len: 0, mult: 1.9, wide: 4.6, pal: 'red', maxLen: 2600, eye: P.r * 0.9, taper: 170, snd: 'optic' };
     addText(P.x, P.y - 50, 'Abriendo el visor…', '#fca5a5', 15, true, 1.2);
   } else if (id === 'triplet') {
-    P.giant = 10; sfx('punch');
+    P.giant = 10; sfx('punch'); Nuevas.F.despierta();
     rings.push({ x: P.x, y: P.y, r: 0, max: 200, t: 0, life: 0.5, color: '#fbbf24' });
   } else if (id === 'cientifico') {
     zones.push({ type: 'rift', x: clamp(m.x, 0, WORLD.w), y: clamp(m.y, 0, WORLD.h), r: 120, t: 0, life: 4, tick: 0, big: true, pull: 520 });

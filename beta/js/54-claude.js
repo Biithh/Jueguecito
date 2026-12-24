@@ -55,18 +55,9 @@ function clThinkFx(Q, cx, cy) {
   const st = Q._cl || (Q._cl = {}), on = Q.think > 0, g = ctx, t = game.t;
   if (on && !st.on) { st.on = t; st.n = 0; rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.7, R: 330, rot: 0 }); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.5, R: 160, rot: 0.26 }); rkGlow(Q.x, Q.y, 220, 0.5, CL_O); rkRing(Q.x, Q.y, 10, 340, 0.7, 10, CL_O, 6); rkRing(Q.x, Q.y, 10, 220, 0.5, 4, CL_C, 0); game.shake = Math.max(game.shake, 6); }
   if (!on) { if (st.on) { st.on = 0; rkGlow(Q.x, Q.y, 160, 0.35, CL_C); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.6, R: 140, rot: 0 }); rkRing(Q.x, Q.y, 20, 350, 0.5, 5, CL_O, 0); rfx({ k: 'cldone', x: Q.x, y: Q.y, o: Q, life: 1.4 }); } return; }
-  const k = Math.min(1, (t - st.on) / 0.5) * Math.min(1, Q.think / 0.6), x = Q.x - cx, y = Q.y - cy, R = 350;
+  const k = Math.min(1, (t - st.on) / 0.5) * Math.min(1, Q.think / 0.6), x = Q.x - cx, y = Q.y - cy, R = 350;   // la mandala del suelo la pinta la zona 'clmente' (nuevas-13.js)
   // mandala en el suelo: asterisco gigante que gira despacio (fino, para no tapar a los mobs), borde y texto que se va escribiendo en corro
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.2 * k; clStar(g, x, y, R * 0.8, t * 0.15, `rgb(${CL_O})`, 4);
-  g.globalAlpha = 0.16 * k; clStar(g, x, y, R * 0.42, -t * 0.3, `rgb(${CL_C})`, 2.5);
-  for (let i = 0; i < 12; i++) {   // pulsos de luz que corren por los rayos hacia fuera
-    const a = i * TAU / 12 + t * 0.15, q = (t * 0.9 + i * 0.37) % 1, L = R * 0.8 * CL_RAYS[i] * q, s = 16 * (1 - q) + 6;
-    g.globalAlpha = 0.5 * k * (1 - q); g.drawImage(rkGlowSpr(CL_O), x + Math.cos(a) * L - s, y + Math.sin(a) * L - s, s * 2, s * 2);
-  }
-  g.drawImage(rkGlowSpr(CL_O), x - 70, y - 70, 140, 140);
-  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.55 * k; aro(g, x, y, R);
-  g.globalAlpha = 0.3 * k; g.lineWidth = 10; aro(g, x, y, R - 5);
   g.globalCompositeOperation = 'source-over';
   { // el razonamiento se escribe letra a letra alrededor del borde, como el bloque «Pensando» de la app
     const txt = CL_RING_TXT, n = Math.min(txt.length, Math.floor((t - st.on) * 26)), rr = R * 0.46, step = 0.058, a0 = -Math.PI / 2 + t * 0.08;
@@ -75,8 +66,6 @@ function clThinkFx(Q, cx, cy) {
     if (n < txt.length && Math.floor(t * 4) % 2) { const a = a0 + n * step; g.fillStyle = `rgb(${CL_O})`; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); g.rotate(a + Math.PI / 2); g.fillRect(-1, -6, 2.5, 12); g.restore(); }
     g.textBaseline = 'alphabetic';
   }
-  g.globalCompositeOperation = 'lighter';
-  const pulse = (t * 2) % 1; g.globalAlpha = 0.45 * k * (1 - pulse); g.strokeStyle = `rgb(${CL_C})`; g.lineWidth = 3; aro(g, x, y, R * pulse);   // la cura de cada medio segundo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (t - (st.last || 0) > 0.7) { st.last = t; const a = Math.random() * TAU, d = rand(60, R * 0.8); rfx({ k: 'clthought', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 1.8, s: CL_THOUGHTS[st.n++ % CL_THOUGHTS.length] }); }
   if (Math.random() < 0.3) { const a = Math.random() * TAU, d = rand(30, R); rfx({ k: 'cldot', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: 0.8, s: rand(1.5, 2.5), up: true }); }

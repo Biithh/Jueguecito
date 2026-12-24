@@ -345,7 +345,7 @@
     ab: ['Judo y disparo', 5, 'Agarras al enemigo más cercano, lo tiras al suelo y le disparas a quemarropa (2 × 70).', () => { const e = near(P.x, P.y, 1, 160)[0]; if (!e) return; grab(e, 40, 0.8); hurt(e, 70, { kb: 10 }); after(0.15, () => hurt(e, 70)); sfx('rifle'); }],
     sec: ['Un lápiz', 9, '«Mató a tres hombres en un bar… con un lápiz.» Apuñalas a los 3 más cercanos (80 cada uno).', () => near(P.x, P.y, 3, 200).forEach((e, i) => after(i * 0.12, () => { hop(e); hurt(e, 80, { stun: 0.4 }); }))],
     ult: ['Excomulgado', 'Gun-fu sin parar 3 s: disparas dos veces a cada uno de los 12 más cercanos (2 × 50) moviéndote entre ellos.', () => {
-      say('Sí… ahora estoy de vuelta.', '#e5e7eb', 18); near(P.x, P.y, 12, 600).forEach((e, i) => after(i * 0.22, () => { if (e.dead) return; shot(angTo(e), { f: 'bullet', d: 50, c: '#fde68a', sp: 1600, r: 3 }); after(0.08, () => { if (!e.dead) shot(angTo(e), { f: 'bullet', d: 50, c: '#fde68a', sp: 1600, r: 3 }); }); })); }],
+      say('Sí… ahora estoy de vuelta.', '#e5e7eb', 18); Nuevas.F.excomulgado(); near(P.x, P.y, 12, 600).forEach((e, i) => after(i * 0.22, () => { if (e.dead) return; shot(angTo(e), { f: 'bullet', d: 50, c: '#fde68a', sp: 1600, r: 3 }); after(0.08, () => { if (!e.dead) shot(angTo(e), { f: 'bullet', d: 50, c: '#fde68a', sp: 1600, r: 3 }); }); })); }],
     abEvo: ['Continental', 'El judo te da 2 s sin recibir daño.', () => guard(2)],
     ultEvo: ['Perro', 'Tu perro pelea contigo después (8 s).', () => pet('dogb', 1, 8, { bite: 34, seek: 320 })],
     perks: [['wk1', 'Baba Yaga', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['wk2', 'Traje antibalas', '−15 % de daño recibido.', 2, () => { P.armor += 0.15; }],
@@ -361,7 +361,7 @@
     atk: { t: 'shot', o: { f: 'bullet', c: '#fde68a', sp: 1300, r: 3 }, spread: 0.12, snd: 'rifle', on: () => { P.tmHeat = Math.min(1, (P.tmHeat || 0) + 0.04); } },
     ab: ['Hasta la vista, baby', 8, 'Congelas a los enemigos de delante con nitrógeno líquido y los rompes de un disparo (40 + 120 a los congelados).', () => { const h = cone(220, 0.8, 40, { freeze: 1 }); after(0.5, () => { for (const e of h) hurt(e, 120); }); say('Hasta la vista, baby.', '#e5e7eb', 18); }],
     sec: ['Escopeta', 6, 'Haces girar la escopeta con una mano y disparas (8 × 25).', () => fan(8, 0.5, { f: 'bullet', d: 25, c: '#fde68a', sp: 1200, r: 3, kb: 15 })],
-    ult: ['Volveré', 'Cuando te quedarías sin vida, el endoesqueleto sigue: 8 s sin poder morir (te quedas con 1 de vida como mínimo) y la minigun dispara el doble.', () => { P.nvT800 = 8; buff(8, true, false, true); aura(8, 'glow', '#ef4444'); say('Volveré.', '#fecaca', 26); }],
+    ult: ['Volveré', 'Cuando te quedarías sin vida, el endoesqueleto sigue: 8 s sin poder morir (te quedas con 1 de vida como mínimo) y la minigun dispara el doble.', () => { P.nvT800 = 8; Nuevas.F.volvere(); buff(8, true, false, true); aura(8, 'glow', '#ef4444'); say('Volveré.', '#fecaca', 26); }],
     abEvo: ['T-1000', 'Los rotos sueltan metralla (6 × 20).', () => after(0.6, () => ringShots(6, { f: 'blade', d: 20, c: '#cbd5e1', sp: 700, r: 5 }))],
     ultEvo: ['Skynet', 'Además, caen 6 misiles sobre los enemigos (80).', () => rain(6, 80, 80, null, '#ef4444', 0.6)],
     perks: [['tm1', 'Cyberdyne', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['tm2', 'Endoesqueleto', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }],
@@ -378,7 +378,7 @@
     ab: ['Tiempo bala', 9, 'Todo va a cámara lenta 3 s: los enemigos de alrededor casi no se mueven y paras todas las balas.', () => { for (const e of foes(P.x, P.y, 400)) hurt(e, 0, { slow: 0.85 }); zone('dome', P.x, P.y, 140, 3, { follow: true, eat: 1, col: '#22c55e', art: 'code' }); }],
     sec: ['Vuelo', 7, 'Sales volando como Superman: atraviesas a todos (90) dejando una onda.', () => { dash(380, 90, { kb: 60 }, '#22c55e', 40); }],
     ult: ['El Elegido', 'Ves el código de Matrix: todo se para 3 s y luego cada enemigo de la pantalla recibe un golpe de código (150) que lo deshace en verde.', () => {
-      say('Él es el Elegido.', '#22c55e', 22); timeStop(3, 700, '#14532d'); zone('field', P.x, P.y, 700, 3, { follow: true, art: 'code', col: '#22c55e' });
+      say('Él es el Elegido.', '#22c55e', 22); Nuevas.F.elegido(); timeStop(3, 700, '#14532d'); zone('field', P.x, P.y, 700, 3, { follow: true, art: 'code', col: '#22c55e' });
       after(3, () => { for (const e of foes(P.x, P.y, 700)) hurt(e, 150, { kb: 40 }); game.flash = 0.3; }); }],
     abEvo: ['Smith', 'Durante el tiempo bala, tus golpes hacen +40 %.', () => buff(3, true)],
     ultEvo: ['Trinity', 'Después, te curas entero.', () => after(3, () => { P.hp = P.maxHp; })],
