@@ -1543,7 +1543,7 @@ function titanLand() {
   P.x = clamp(m.x, P.r, WORLD.w - P.r); P.y = clamp(m.y, P.r, WORLD.h - P.r);
   if (game.arena) keepInArena(P, game.arena);
   const hit = []; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (250 + e.r) ** 2) hit.push(e);
-  explosionAt(P.x, P.y, 700 * P.wDmg, 250, '#60a5fa');
+  explosionAt(P.x, P.y, 700 * P.wDmg, 250, '#8f7350');
   for (const e of hit) stun(e, 1.5);
   rings.push({ x: P.x, y: P.y, r: 0, max: 380, t: 0, life: 0.6, color: '#dbeafe' });
   burst(P.x, P.y, '#93c5fd', 40, 500, 5);

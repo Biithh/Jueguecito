@@ -68,7 +68,8 @@ function damageEnemy(e, base, fixed) {
   if (d > stats.maxHit) stats.maxHit = d;
   if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) {   // los golpes seguidos al mismo enemigo se suman en un solo número en vez de amontonarse (en línea no: el invitado solo recibe cada rótulo una vez)
     const T = e._nT; if (T && !net.role && game.t - T.n0 < 0.32 && T.t < T.life * 0.7) { T.n += d; T.cr = T.cr || crit; T.txt = Math.round(T.n) + (T.cr ? '!' : ''); T.size = Math.min(26, (T.cr ? 19 : 13) + Math.min(5, Math.log2(T.n / Math.max(1, T.n1)) * 2)); if (T.cr) { T.color = '#facc15'; T.bold = true; } T.t = Math.min(T.t, 0.07); T.x += (e.x - T.x) * 0.5; }
-    else { addText(e.x + rand(-8, 8), e.y - e.r - 4, Math.round(d) + (crit ? '!' : ''), crit ? '#facc15' : '#ffffff', crit ? 19 : 13, crit); const q = texts[texts.length - 1]; q.n = q.n1 = d; q.cr = crit; q.n0 = game.t; e._nT = q; }
+    else { if (T && T.t < 0.75 && !T.cr) T.life = Math.min(T.life, T.t + 0.14);   // la cifra nueva retira a la anterior del mismo enemigo: en los rayos continuos se amontonaban
+      addText(e.x + rand(-8, 8), e.y - e.r - 4, Math.round(d) + (crit ? '!' : ''), crit ? '#facc15' : '#ffffff', crit ? 19 : 13, crit); const q = texts[texts.length - 1]; q.n = q.n1 = d; q.cr = crit; q.n0 = game.t; e._nT = q; }
   }
   if (game.mode && rule('cristal') && !fixed) { e.hp -= d; }   // cristal: todo hace el doble
   if (e.hp > 0 && P.execute && e.type !== 'jefe' && !e.dummy && !e.elite && e.hp < e.maxHp * P.execute) { e.hp = 0; addText(e.x, e.y - e.r - 14, '¡Ejecutado!', '#f87171', 12, true, 0.6); }
