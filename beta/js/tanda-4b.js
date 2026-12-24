@@ -123,7 +123,7 @@
   suena('aksable', a => { tone(a, 'sawtooth', 120, 240, .16, .055, 0, 1100); noiseBurst(a, .1, .06, 'bandpass', 1700); tone(a, 'sine', 240, 420, .13, .035); }); suena('akcae', a => { tone(a, 'sawtooth', 62, 48, 1.4, .16, 0, 420); [220, 262, 330].forEach((f, i) => tone(a, 'triangle', f, f * .94, 1.2, .035, i * .05)); });
   const akAtk = i => pega('aksable' + i, { t: .23, r: () => 3.3, k: () => P.akN === 2 ? 1.5 : .72, n: () => P.akN === 2 ? 1.25 : .9, R: () => P.akN === 2 ? 1.1 : 1, fx: () => P.akN === 2 ? { kb: 40, stun: .2 } : { kb: 8 } }), AT = [akAtk(0), akAtk(1)];
   def({
-    id: 'vanakin', de: 'tirano', name: 'Anakin Skywalker', short: 'Anakin', lema: 'El elegido, antes de la máscara', role: 'dano', color: '#4aa8ff', body: '#3b2a24', hp: 130, speed: 240, r: 16, melee: true, reach: 112, dmg: 17, rate: 3.3, weapon: 'Sable azul', sound: 'aksable',
+    id: 'vanakin', de: 'tirano', name: 'Anakin Skywalker', short: 'Anakin', lema: 'El elegido, antes de la máscara', role: 'dano', color: '#4aa8ff', body: '#3b2a24', hp: 130, speed: 240, r: 16, melee: true, reach: 112, dmg: 12, rate: 3.3, weapon: 'Sable azul', sound: 'aksable',
     desc: 'El caballero jedi más impaciente de la galaxia. Ataca con <b>combos de tres</b>: dos tajos rápidos y un remate que pega el doble y empuja.',
     ficha(r, q) { if (q && (q.ktF === 'lado' || q.nuK === 'akcae')) r.forma = 'alternativa'; },
     atk() { if (P.nuK) return false; if (game.t - (P.vaT || 0) > .9) P.akN = 0; const ok = AT[inF('lado') ? 1 : 0](); if (ok) P.akN = ((P.akN || 0) + 1) % 3; return ok; },

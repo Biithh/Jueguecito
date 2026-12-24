@@ -98,7 +98,10 @@ function applySprout(e, kind, x, y) {
   if (kind === 'fuego') applyDot(e, 8 * P.wDmg, 4, '#f97316');
   else if (kind === 'agua') e.slow = Math.max(e.slow, 2);
   else if (kind === 'electrico') { stun(e, 0.8); bolts.push({ w: P?.c?.id, pts: [{ x: e.x - 8, y: e.y - 14 }, { x: e.x + 5, y: e.y - 2 }, { x: e.x - 3, y: e.y + 10 }], t: 0, life: 0.15 }); }
-  else if (kind === 'veneno') zones.push({ type: 'puddle', x, y, r: 55, t: 0, life: 4, tick: 0, dps: 18 * P.wDmg });
+  else if (kind === 'veneno') {   // como mucho dos charcos en el mismo sitio: si ya los hay, el más viejo vuelve a empezar
+    const L = zones.filter(z => z.type === 'puddle' && z.jdV && z.t < z.life && d2(z.x, z.y, x, y) < 46 * 46).sort((p, q) => q.t - p.t);
+    if (L.length > 1) L[0].t = Math.min(L[0].t, 0.4); else zones.push({ type: 'puddle', jdV: 1, x, y, r: 55, t: 0, life: 4, tick: 0, dps: 18 * P.wDmg });
+  }
   else if (kind === 'hielo') { e.slow = Math.max(e.slow, 3); stun(e, 0.4); }
   else if (kind === 'volador' && e.type !== 'jefe') { const a = Math.atan2(e.y - P.y, e.x - P.x); e.carry = { t: 0.9, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 }; }
 }
@@ -113,7 +116,7 @@ function makePlayer(c, x, y) {
     dmgMult: 1, wDmg: 1, rateMult: 1, reloadMult: 1, magMult: 1, magBonus: 0,
     critChance: 0.05, critDmg: 1.5, pierce: 0, extraProj: 0,
     lightning: c.lightning || 0, explode: c.id === 'mechakaiju' ? 0.3 : 0, freeze: 0, lifesteal: 0, regen: 0,
-    magnet: 130, armor: 0, xpMult: 1, cdMult: 1, abCdMult: 1, ult: 0, ultMult: 1, ultBuff: null,
+    magnet: 130, armor: 0, cuero: 0, xpMult: 1, cdMult: 1, abCdMult: 1, ult: 0, ultMult: 1, ultBuff: null,
     // propias de personaje
     wallLen: 1, wallLife: 0, extraPellets: 0, dashExplode: false, tacticalReload: false, pointBlank: 0,
     orbHits: c.hits || 0, orbCount: 1, orbSpeed: 1, orbSize: 1, stormExtra: 0,

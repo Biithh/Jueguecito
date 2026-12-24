@@ -882,7 +882,7 @@ function alienXTick(dt) {   // cada poco, un Big Bang sobre el grupo de enemigos
 function omniAttack() {
   if (P.alienX) {   // Alien X: rayos de energía cósmica que lo atraviesan todo y estallan
     P.fireCd = 1 / (4 * P.rateMult); stats.shots++; P.recoil = 1;
-    for (const off of [-0.08, 0, 0.08]) bulletOut(P.x + Math.cos(P.angle) * 24, P.y + Math.sin(P.angle) * 24, P.angle + off, 1900, 70 * P.wDmg, { life: 0.6, hitsLeft: 999, r: 9, color: '#e0e7ff', knock: 25, style: 'laser', boom: { r: 70, k: 0.6 } });
+    for (const off of [-0.08, 0, 0.08]) bulletOut(P.x + Math.cos(P.angle) * 24, P.y + Math.sin(P.angle) * 24, P.angle + off, 1900, 34 * P.wDmg, { life: 0.6, hitsLeft: 999, r: 9, color: '#e0e7ff', knock: 25, style: 'laser', boom: { r: 70, k: 0.6 } });
     game.shake = Math.max(game.shake, 3); sfx('zap'); return true;
   }
   const A = P.alien >= 0 ? ALIENS[P.alien].id : 'humano', dm = P.wDmg, ult = P.ultimate > 0, big = ult ? 1.3 : 1;

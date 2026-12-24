@@ -33,7 +33,7 @@ const Dioses = (() => {
   function bala(k, dibujo, toca) { AIB[k] = { draw(b, x, y, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = ctx.lineJoin = 'round'; dibujo(b, game.t); ctx.restore(); }, hit(b, e) { if (toca) toca(b, e); } }; }
   const sinArma = s => { P.nuSin = game.t + s; };   // el arma está fuera de la mano (figuras.js deja de dibujarla)
   const cansado = new WeakMap();   // a quién ha tocado ya cada zona (no viaja: solo lo usa el anfitrión)
-  function una(z, e, cada) { let m = cansado.get(z); if (!m) cansado.set(z, m = new Map()); const t = m.get(e); if (t !== undefined && z.t - t < (cada || 1e9)) return false; m.set(e, z.t); return true; }
+  function una(z, e, cada) { let m = cansado.get(z); if (!m) cansado.set(z, m = new Map()); const t = m.get(e); const n = z.t ?? game.t; if (t !== undefined && n - t < (cada || 1e9)) return false; m.set(e, n); return true; }
   const enTrazo = (x, y, p, w) => { for (let i = 0; i + 3 < p.length; i += 2) { const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1], q = dx * dx + dy * dy || 1, u = max(0, min(1, ((x - p[i]) * dx + (y - p[i + 1]) * dy) / q)); if ((x - p[i] - u * dx) ** 2 + (y - p[i + 1] - u * dy) ** 2 < w * w) return true; } return false; };
 
   // ------------------------------------------------------------------ animales vistos desde arriba, mirando a +X

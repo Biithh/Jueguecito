@@ -82,8 +82,8 @@
       const e = near(P.x, P.y, 1, 200)[0]; if (!e) return; hop(e); hurt(e, 140, { exec: 0.35, leech: 0.2 }); heal(30); if (e.dead) { gain(1, 30); pop(e.x, e.y, '¡Ñam!', '#e5e7eb'); } sfx('bite'); }],
     sec: ['Tentáculos', 9, 'El simbionte saca tentáculos a todos lados y trae a los enemigos cercanos hasta ti (50 y aturde).', () => { for (const e of foes(P.x, P.y, 320)) { if (!big(e)) { e.x += (P.x - e.x) * 0.7; e.y += (P.y - e.y) * 0.7; } hurt(e, 50, { stun: 0.8 }); } zone('field', P.x, P.y, 320, 0.4, { col: '#0b0b0f' }); }],
     ult: ['Somos Venom', 'Te haces enorme 10 s: −40 % de daño recibido, muerdes a todo lo que tocas (60 cada 0,4 s alrededor) y te comes a los débiles (mata por debajo del 25 %).', () => {
-      say('¡SOMOS VENOM!', '#e5e7eb', 26); form('venom', 10, { dmg: true, aura: ['flame', '#0b0b0f'] }); P.armor += 0.4; P.nvRage = 10;
-      rep(25, 0.4, () => { for (const e of foes(P.x, P.y, 130)) { hurt(e, 60, { exec: 0.25 }); if (e.dead) gain(1, 30); } }); after(10, () => { P.armor -= 0.4; }); }],
+      say('¡SOMOS VENOM!', '#e5e7eb', 26); form('venom', 10, { dmg: true, aura: ['flame', '#0b0b0f'] }); P.cuero += 0.4; P.nvRage = 10;
+      rep(25, 0.4, () => { for (const e of foes(P.x, P.y, 130)) { hurt(e, 60, { exec: 0.25 }); if (e.dead) gain(1, 30); } }); after(10, () => { P.cuero -= 0.4; }); }],
     abEvo: ['Lengua', 'El mordisco suelta también un latigazo de lengua en línea (70).', () => lineHit(P.x, P.y, P.angle, 260, 30, 70, { slow: 0.5 })],
     ultEvo: ['Rey de negro', 'Al acabar, brotan simbiontes del suelo que muerden (4 × 8 s).', () => after(10, () => pet('shadow', 4, 8, { bite: 30, c: '#0b0b0f' }))],
     perks: [['ve1', 'Eddie Brock', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['ve2', 'Chocolate', 'Regeneras 1,5 por segundo.', 2, () => { P.regen += 1.5; }],
@@ -101,8 +101,8 @@
     ab: ['Granada de agujero negro', 9, 'La granada de Rocket abre un agujero negro que se traga a los enemigos 2,5 s (40/s) y estalla (120).', () => { const p = aimAt(360); zone('vortex', p.x, p.y, 160, 2.6, { pull: 260, dps: 40, col: '#1e1b4b', boomAt: 2.5, boomR: 160, boomD: 120 }); sfx('throw'); }],
     sec: ['¡Yo soy Groot!', 12, 'Groot crece a tu alrededor: escudo de ramas 5 s que se come las balas y cura 8/s a los aliados.', () => { P.nvGroot = 5; zone('dome', P.x, P.y, 100, 5, { follow: true, eat: 1, heal: 8, col: '#65a30d' }); say('Yo soy Groot.', '#86efac'); }],
     ult: ['Plan con un 12 %', 'Groot se hace enorme y te lleva en el hombro 8 s: Rocket dispara su cañón el doble de rápido, Groot barre con los brazos (80 alrededor cada segundo) y te protege (−40 % de daño).', () => {
-      say('¡Tengo un plan!', '#fdba74', 22); P.nvGroot = 8; form('plan', 8, { rate: true, aura: ['glow', '#65a30d'] }); P.armor += 0.4;
-      rep(8, 1, () => { blast(P.x, P.y, 160, 80, { kb: 40 }, '#65a30d'); }); after(8, () => { P.armor -= 0.4; }); }],
+      say('¡Tengo un plan!', '#fdba74', 22); P.nvGroot = 8; form('plan', 8, { rate: true, aura: ['glow', '#65a30d'] }); P.cuero += 0.4;
+      rep(8, 1, () => { blast(P.x, P.y, 160, 80, { kb: 40 }, '#65a30d'); }); after(8, () => { P.cuero -= 0.4; }); }],
     abEvo: ['Arma desproporcionada', 'La granada estalla otra vez al acabar (120).', () => { const p = aimAt(360); after(2.8, () => blast(p.x, p.y, 160, 120, null, '#7c3aed')); }],
     ultEvo: ['Bebé Groot', 'Al acabar, Bebé Groot baila y cura 40 a todos.', () => after(8, () => cure(40, 400))],
     perks: [['rk1', 'Mapache', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['rk2', 'Más chatarra', 'Necesitas 7 piezas.', 1, () => { P.rkNeed = 7; }],
@@ -222,7 +222,7 @@
     abEvo: ['Escudo de Atenea', 'Mientras tienes los brazaletes cruzados te curas 10 por segundo.', () => { P.wwH = 2; }],
     ultEvo: ['Diana de Themyscira', 'El rayo sale en tres direcciones.', () => after(0.8, () => { for (const da of [-0.5, 0.5]) beam(P.angle + da, 600, 20, 150, null, '#fde68a', 0.5); })],
     perks: [['ww1', 'Hija de Zeus', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['ww2', 'Amazona', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }],
-      ['ww3', 'Escudo', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }], ['ww4', 'Lazo largo', 'El lazo se recarga un 25 % antes.', 1, () => { P.cdMult *= 0.75; }]],
+      ['ww3', 'Escudo', '−10 % de daño recibido.', 2, () => { P.cuero += 0.1; }], ['ww4', 'Lazo largo', 'El lazo se recarga un 25 % antes.', 1, () => { P.cdMult *= 0.75; }]],
     leg: ['Diosa de la guerra', 'La onda de la Fuerza llena estalla sola cada vez que se llena.', () => { P.wwAuto = true; }],
     onHurt(d) { gain(d * 0.5); },
     tick(dt) { if (P.wwH > 0) { P.wwH -= dt; heal(10 * dt); } if (P.wwAuto && has(100)) { P.ktM = 0; blast(P.x, P.y, 220, 290, { kb: 70 }, '#facc15'); pop(P.x, P.y, '¡Amazona!', '#facc15'); } },
@@ -281,7 +281,7 @@
   // Harley Quinn: el bate cargado; cada combo hace un «home run»
   def({ id: 'harley', name: 'Harley Quinn', role: 'dano', rare: 'epico', color: '#f472b6', body: '#1e3a8a', hp: 125, speed: 270, melee: true, reach: 92, dmg: 16, rate: 3, weapon: 'Bate de béisbol',
     desc: 'Pasiva «¡Home run!»: el 4.º batazo del combo manda al enemigo volando y explota al caer. Cuanto más pegas sin parar, más loca te vuelves (+5 % de daño por golpe seguido, hasta +40 %).',
-    atk: { t: 'melee', c: '#f472b6', look: 'heavy', arc: 1.5, combo: 4, finMul: 2, finFx: { kb: 140 }, on: (h, fin) => { const c = KT.combo(1.4); P.hqLoco = Math.min(8, c); if (P.poison) for (const e of h) status(e, { poison: 8 }); if (fin) for (const e of h) after(0.4, () => blast(e.x, e.y, 70, 25, null, '#f472b6', true)); } },
+    atk: { t: 'melee', c: '#f472b6', look: 'heavy', arc: 1.5, combo: 4, finMul: 2, finFx: { kb: 140 }, on: (h, fin) => { const c = KT.combo(1.4); P.hqLoco = Math.min(8, c); if (P.poison) for (const e of h) status(e, { poison: 8 }); if (fin) for (const e of h.slice(0, 2)) after(0.4, () => blast(e.x, e.y, 70, 25, null, '#f472b6', true)); } },
     ab: ['Mazo gigante', 7, 'Sacas el mazo enorme y lo estampas (150 en área, aturde).', () => { blast(P.x + Math.cos(P.angle) * 70, P.y + Math.sin(P.angle) * 70, 120, 150, { stun: 1, kb: 40 }, '#f472b6'); pop(P.x, P.y, '¡PUM!', '#f472b6', 20); sfx('slam'); }],
     sec: ['Pistola de confeti', 9, 'Una ráfaga de confeti explosivo en abanico (8 × 30).', () => fan(8, 1, { f: 'pixel', d: 30, c: '#f472b6', r: 6, sp: 700, boom: 50, bd: 15 })],
     ult: ['¡Fiesta en Gotham!', 'Llegan tus hienas Bud y Lou (10 s) y lanzas 6 bombas de confeti alrededor (90 cada una).', () => {

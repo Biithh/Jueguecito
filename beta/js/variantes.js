@@ -47,7 +47,7 @@ const Variantes = (() => {
   // los n primeros mobs que toca un disparo instantáneo; devuelve [a quién, hasta dónde]
   function primeros(x, y, a, L, w, n) { L = rayAncho(x, y, a, L, w); const l = enemies.filter(e => !e.dead && !e.burrow && rayToca(x, y, a, L, w, e)).map(e => [(e.x - x) * cos(a) + (e.y - y) * sin(a), e]).filter(q => q[0] > -10).sort((p, q) => p[0] - q[0]).slice(0, n); if (l.length >= n) L = max(12, l[l.length - 1][0]); return [l.map(q => q[1]), L]; }
   const tocados = new WeakMap();   // a quién ha tocado ya cada zona (solo en el anfitrión); cada: segundos hasta poder repetir
-  function una(z, e, cada) { let m = tocados.get(z); if (!m) tocados.set(z, m = new Map()); const t = m.get(e); if (t !== undefined && z.t - t < (cada || 1e9)) return false; m.set(e, z.t); return true; }
+  function una(z, e, cada) { let m = tocados.get(z); if (!m) tocados.set(z, m = new Map()); const t = m.get(e); const n = z.t ?? game.t; if (t !== undefined && n - t < (cada || 1e9)) return false; m.set(e, n); return true; }
   const segmento = (x, y, x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, q = dx * dx + dy * dy || 1, u = sat(((x - x0) * dx + (y - y0) * dy) / q); return hypot(x - x0 - dx * u, y - y0 - dy * u); };
 
   // ------------------------------------------------------------------ dibujo compartido

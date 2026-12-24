@@ -20,7 +20,7 @@ function onHit(e, base, dx, dy, knock, extra) {
     if (extra.boom) {
       if (extra.style === 'hadou' && P.c.id === 'vegeta') { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', true); rings.splice(n, 1); vgBigBangBoom(extra.x, extra.y, extra.boom.r, P.ssjBlue); }   // Big Bang (88-vegeta.js)
       else if (extra.blEraser) { explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#4ade80', true); blEraserBoom(extra.x, extra.y, extra.boom.r); }   // Eraser Cannon (50-broly.js)
-      else if (P.c.id === 'omni' && P.alienX) { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts); rings.splice(n, 1); omPop(extra.x, extra.y, extra.boom.r); }   // láser de Alien X (89-omni.js)
+      else if (P.c.id === 'omni' && P.alienX) { if (extra.hit.length < 2) { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts); rings.splice(n, 1); omPop(extra.x, extra.y, extra.boom.r); } }   // láser de Alien X (89-omni.js)
       else explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts);
       if (extra.boom.pillar) firePillar(extra.x, extra.y);
       if (extra.boom.cuts) {   // estallido lleno de cortes
@@ -169,6 +169,7 @@ function hurt(dmg) {
     burst(P.x, P.y, '#a3e635', 10, 180, 3); xnSangre(120);
   }
   if (P.pcCh > 0) pcCorta();   // Piccolo: le cortan la carga del Makankosappo
+  if (P.cuero > 0) dmg *= 1 - Math.min(0.7, P.cuero);   // «−40 % de daño recibido»: por partes, no en puntos (24-12-2026)
   let d = Math.max(1, Math.round(dmg - P.armor));
   if (P.c.id === 'pilota' && P.mechOn) {   // el blindaje del mecha recibe el golpe
     P.mechHp -= d; P.hurtCd = 0.45; P.hurtFlash = 0.1;

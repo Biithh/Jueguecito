@@ -303,6 +303,8 @@ function updateOwnedBullets(dt, Q) {
         if((mapWalls.length&&wallHit(x,y,b.r*.4))||solidAt(x,y)){travel=step;break}
       }
     }
+    // tramo recorrido en este fotograma (en el primero, desde el cuerpo): así un disparo rápido, o el de un arma larga con el enemigo pegado, no pasa de largo
+    let bx0 = b.x, by0 = b.y; if (!b._sale) { b._sale = 1; if (!b.boomer && !b.ret && d2(bx0, by0, P.x, P.y) < 110 * 110) { bx0 = P.x; by0 = P.y; } }
     b.x += b.vx * travel; b.y += b.vy * travel; b.life -= dt;
     if (b.bounce && !mapWalls.length && !solids.length) {   // sin paredes: rebota en los bordes de la pantalla
       if (b.x < cam.x + b.r && b.vx < 0 || b.x > cam.x + VW - b.r && b.vx > 0) { b.vx = -b.vx; b.hit = []; }
@@ -323,10 +325,11 @@ function updateOwnedBullets(dt, Q) {
       if (b.boomer && !b.ret) { b.ret = true; b.hit = []; b.x = clamp(b.x, 0, WORLD.w); b.y = clamp(b.y, 0, WORLD.h); }
       else if (!b.boomer) { b.dead = true; Bocas.stop(b);continue; }
     }
+    const tdx = b.x - bx0, tdy = b.y - by0, tl2 = tdx * tdx + tdy * tdy || 1;
     for (const e of enemies) {
       if (e.dead || e.ghostly || e.charm > 0 || b.hit.includes(e)) continue;
-      const rr = e.r + b.r, ep = ePast(e);
-      if (d2(b.x, b.y, ep.x, ep.y) < rr * rr || (b.firstShot&&Bocas.touch(b,ep,rr))) {
+      const rr = e.r + b.r, ep = ePast(e), tf = clamp(((ep.x - bx0) * tdx + (ep.y - by0) * tdy) / tl2, 0, 1);
+      if (d2(bx0 + tdx * tf, by0 + tdy * tf, ep.x, ep.y) < rr * rr) {
         b.hit.push(e);
         let dmg = b.dmg;
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;

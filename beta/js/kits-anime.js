@@ -122,8 +122,8 @@
       const e = strong(P.x, P.y, 1, 520)[0]; if (!e) return; status(e, { burn: 40, bt: 6, bc: '#111827' }); pop(e.x, e.y, '天照', '#7f1d1d', 18);
       if (spend(2)) for (const f of foes(e.x, e.y, 140)) status(f, { burn: 30, bt: 5, bc: '#111827' }); }],
     ult: ['Susanoo · Indra', 'Durante 7 s, Susanoo barre con su espada, usa Corte celestial con C y termina con la flecha de Indra (360 en línea). Recibes un 40 % menos de daño.', () => {
-      P.spectralCut=null; form('susanoo', 7, { dmg: true, aura: ['glow', '#a855f7'] }); P.armor += 0.4; say('須佐能乎', '#c084fc', 26);
-      after(7, () => { P.armor -= 0.4; beam(P.angle, 900, 24, 360, { kb: 40 }, '#a855f7', 0.6); sfx('indra'); game.shake = Math.max(game.shake, 12); }); }],
+      P.spectralCut=null; form('susanoo', 7, { dmg: true, aura: ['glow', '#a855f7'] }); P.cuero += 0.4; say('須佐能乎', '#c084fc', 26);
+      after(7, () => { P.cuero -= 0.4; beam(P.angle, 900, 24, 360, { kb: 40 }, '#a855f7', 0.6); sfx('indra'); game.shake = Math.max(game.shake, 12); }); }],
     abEvo: ['Chidori Nagashi', 'Al acabar el Chidori, la descarga sale de tu cuerpo (60 alrededor).', () => after(0.25, () => blast(P.x, P.y, 130, 60, { stun: 0.4 }, '#93c5fd'))],
     ultEvo: ['Kirin', 'Durante el Susanoo caen 5 rayos del cielo sobre los más fuertes (90).', () => rain(5, 80, 90, { stun: 0.5 }, '#93c5fd', 0.8, 'strong')],
     perks: [['ss1', 'Rinnegan', 'Con 3 aspas, también el 20 % más de daño.', 1, () => { P.ssRin = true; }], ['ss2', 'Equipo 7', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
@@ -262,7 +262,7 @@
     ultEvo: ['Mahoraga', 'Al acabar el dominio aparece el General Divino Mahoraga y da un tajo gigante (320).', () => after(8, () => { cone(300, 1.6, 320, { kb: 50 }); say('¡Mahoraga!', '#fde68a', 24); game.shake = 14; })],
     perks: [['mg1', 'Clan Zenin', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mg2', 'Señas rápidas', 'Invocar se recarga un 18 % antes.', 2, () => { P.abCdMult *= 0.82; }],
       ['mg3', 'Escuela técnica', '+20 de vida máxima.', 2, () => { P.maxHp += 20; P.hp += 20; }], ['mg4', 'Sombras largas', 'Los shikigami duran más (el dominio también).', 1, () => { P.wDmg *= 1.08; }]],
-    leg: ['Mahoraga se adapta', 'Recibir daño del mismo tipo seguido te hace inmune poco a poco: −30 % de daño recibido.', () => { P.armor += 0.3; }],
+    leg: ['Mahoraga se adapta', 'Recibir daño del mismo tipo seguido te hace inmune poco a poco: −30 % de daño recibido.', () => { P.cuero += 0.3; }],
     anims: ['call', 'cast@0.7', 'power'] });
 
   // Nobara: Resonancia — los clavos clavados se activan con un martillazo a la muñeca de paja
@@ -407,7 +407,7 @@
     ultEvo: ['Resistente al sol', 'Durante el despertar, regeneras 6 por segundo.', () => { P.nzSun = 8; }],
     perks: [['nz1', 'Bambú', '+30 de vida máxima.', 2, () => { P.maxHp += 30; P.hp += 30; }], ['nz2', 'Regeneración', 'Regeneras 1,5 por segundo.', 2, () => { P.regen += 1.5; }],
       ['nz3', 'Patada demoníaca', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['nz4', 'Hermana mayor', 'La explosión se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
-    leg: ['Conquistadora del sol', 'Ya no te afecta nada: −25 % de daño recibido.', () => { P.armor += 0.25; }],
+    leg: ['Conquistadora del sol', 'Ya no te afecta nada: −25 % de daño recibido.', () => { P.cuero += 0.25; }],
     tick(dt) { if (P.nzSun > 0) { P.nzSun -= dt; heal(6 * dt); } },
     anims: ['cast', 'vanish', 'power'] });
 

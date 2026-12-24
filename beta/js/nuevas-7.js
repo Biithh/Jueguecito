@@ -71,8 +71,8 @@
   const cinet = (x, y, r, v) => zona('cinet', x, y, r, .5, { v: v || 0, seed: floor(Math.random() * 97) });
   // cada toque carga al enemigo; con 5 cargas revienta y carga a los de al lado (en cadena)
   F.carga = (e, n) => {
-    if (!e || e.dead) return; if (KT.mark(e, n || 1, 5) < 5) return; KT.unmark(e); const x = e.x, y = e.y, Q = P;
-    luego(.07, () => { cinet(x, y, 92, 1); for (const o of vivos(x, y, 92)) { da(o, 42, { kb: 34 }, x, y); if (o !== e) F.carga(o, 1); } tiembla(6); sfx('boom'); });
+    if (!e || e.dead || e._cgT > game.t) return; if (KT.mark(e, n || 1, 5) < 5) return; KT.unmark(e); e._cgT = game.t + 2; /* recién reventado no se vuelve a cargar: en un grupo apretado la cadena no se acababa nunca */ const x = e.x, y = e.y, Q = P;
+    luego(.07, () => { cinet(x, y, 92, 1); for (const o of vivos(x, y, 92)) { da(o, o === e ? 42 : 26, { kb: 34 }, x, y); if (o !== e) F.carga(o, 1); } tiembla(6); sfx('boom'); });
   };
   KT.ONK.gambito = e => { const n = e.ktMkO === P.idx && e.ktMkT > game.t ? e.ktMk || 0 : 0; if (!n) return; e.ktMk = 0; const x = e.x, y = e.y, R = 54 + 9 * n; luego(.05, () => { cinet(x, y, R, 1); for (const o of vivos(x, y, R)) { da(o, 9 * n, { kb: 22 }, x, y); F.carga(o, 1); } sfx('boom'); }); };
   Nuevas.cinetica = (e, n) => {   // el cuerpo cargado: venas de luz que saltan por encima y un brillo que sube con cada carga

@@ -411,7 +411,7 @@ skBase('mono', 'Mono dardero', 'El de siempre: dardos a mano, Triple dardo y bol
 skAdd('mono', {
   id: 'mqnin', name: 'Mono ninja', anims: ['throw', null, null],
   desc: 'Traje y cinta rojos. Shurikens que persiguen, Bomba cegadora, Sabotaje y el Gran maestro ninja.',
-  c: { name: 'Mono ninja', weapon: 'Shurikens', hero: 'mqnin', color: '#ef4444', body: '#991b1b', bstyle: 'skshur', fireRate: 3.0, dmg: 9.5, bulletSpeed: 720, range: 560,
+  c: { name: 'Mono ninja', weapon: 'Shurikens', hero: 'mqnin', color: '#ef4444', body: '#991b1b', bstyle: 'skshur', fireRate: 3.0, dmg: 13, bulletSpeed: 720, range: 560,
     desc: 'Mono ninja de traje rojo. Lanza shurikens que giran y buscan a los mobs, ciega con bombas de destello y en la ulti se convierte en Gran maestro.',
     ability: { name: 'Bomba cegadora', desc: 'Tira una bomba que estalla en un destello blanco: daña y aturde 1,5 s a todos los de la zona.' },
     ult: { name: 'Gran maestro ninja', desc: 'Durante 8 s lanzas 8 shurikens a la vez en abanico.' } },
@@ -431,7 +431,7 @@ skAdd('mono', {
 skAdd('mono', {
   id: 'mqsni', name: 'Mono francotirador', anims: [null, null, null],
   desc: 'Casco de camuflaje y rifle. Disparos instantáneos que atraviesan, Tiro incapacitante, Metralla y Francotirador de élite.',
-  c: { name: 'Mono francotirador', weapon: 'Rifle de francotirador', hero: 'mqsni', color: '#a3b18a', body: '#4d5a2a', fireRate: 1.1, dmg: 25, range: 1300, knock: 8,
+  c: { name: 'Mono francotirador', weapon: 'Rifle de francotirador', hero: 'mqsni', color: '#a3b18a', body: '#4d5a2a', fireRate: 1.1, dmg: 38, range: 1300, knock: 8,
     desc: 'Mono con casco de camuflaje y rifle largo. Sus balas llegan al instante, atraviesan y llegan lejísimos.',
     ability: { name: 'Tiro incapacitante', desc: 'Un disparo enorme que aturde 2 s al primero y rebota a 3 mobs más.' },
     ult: { name: 'Francotirador de élite', desc: 'Durante 8 s disparas 2,5 veces más rápido con balas que rebotan, y cae del cielo una caja de suministros que te cura.' } },
@@ -450,7 +450,7 @@ skAdd('mono', {
 skAdd('mono', {
   id: 'mqbum', name: 'Mono bumerán', anims: [null, null, 'throw'],
   desc: 'Bumeranes de madera que vuelven a la mano. Turbo al rojo, Rebote de gujas y el Señor de las gujas.',
-  c: { name: 'Mono bumerán', weapon: 'Bumeranes', hero: 'mqbum', color: '#f59e0b', body: '#a16207', bstyle: 'skrang', fireRate: 1.8, dmg: 8, projSpeed: 620, range: 360, sound: 'boomer',
+  c: { name: 'Mono bumerán', weapon: 'Bumeranes', hero: 'mqbum', color: '#f59e0b', body: '#a16207', bstyle: 'skrang', fireRate: 1.8, dmg: 11, projSpeed: 620, range: 360, sound: 'boomer',
     desc: 'Mono lanzador de bumeranes: golpean a la ida y a la vuelta. Con el Turbo los lanza al rojo vivo.',
     ability: { name: 'Turbo', desc: 'Durante 5 s lanzas el doble de rápido y los bumeranes van al rojo vivo y queman.' },
     ult: { name: 'Señor de las gujas', desc: 'Durante 8 s cuatro gujas doradas giran a tu alrededor y cortan a todo lo que tocan.' } },
@@ -469,7 +469,7 @@ skAdd('mono', {
 skAdd('mono', {
   id: 'mqsup', name: 'Súper mono', anims: [null, null, null],
   desc: 'Traje azul, capa roja y antifaz. Ráfagas láser, Plasma, Aniquilación y el Avatar del sol.',
-  c: { name: 'Súper mono', weapon: 'Ráfagas láser', hero: 'mqsup', color: '#60a5fa', body: '#2563eb', bstyle: 'sklaser', fireRate: 8, dmg: 3.5, bulletSpeed: 1100, range: 560,
+  c: { name: 'Súper mono', weapon: 'Ráfagas láser', hero: 'mqsup', color: '#60a5fa', body: '#2563eb', bstyle: 'sklaser', fireRate: 8, dmg: 4.8, bulletSpeed: 1100, range: 560,
     desc: 'El superhéroe de los monos: dispara ráfagas láser a una velocidad de locos y en la ulti se convierte en el Avatar del sol.',
     ability: { name: 'Ráfagas de plasma', desc: 'Durante 5 s tus disparos son de plasma: hacen un 60 % más de daño y atraviesan a 2 mobs más.' },
     ult: { name: 'Avatar del sol', desc: 'Durante 8 s te conviertes en el Avatar del sol y lanzas rayos de sol a los 3 mobs más cercanos sin parar.' } },

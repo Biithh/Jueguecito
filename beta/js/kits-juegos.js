@@ -7,7 +7,7 @@
   const shieldUp = (n, max) => { P.extraHp = Math.min(max || n, (P.extraHp || 0) + n); };
 
   // ================================================ Overwatch
-  def({ id: 'hanzo', name: 'Hanzo', role: 'dano', rare: 'epico', color: '#60a5fa', body: '#475569', hp: 110, speed: 245, dmg: 26, rate: 1.4, range: 760, weapon: 'Arco Storm Bow',
+  def({ id: 'hanzo', name: 'Hanzo', role: 'dano', rare: 'epico', color: '#60a5fa', body: '#475569', hp: 110, speed: 245, dmg: 36, rate: 1.4, range: 760, weapon: 'Arco Storm Bow',
     desc: 'Pasiva «Precisión»: las flechas atraviesan y hacen más daño cuanto más lejos vuelan (hasta +50 %). Los enemigos marcados por la Flecha sónica reciben un 25 % más.',
     atk: { t: 'shot', o: { f: 'arrow', c: '#60a5fa', sp: 1300, r: 5, pierce: 2, life: 0.8, z: (b, e) => { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d > 300) hurt(e, P.c.dmg * Math.min(0.5, (d - 300) / 800)); } }, snd: 'dart' },
     ab: ['Flecha sónica', 8, 'Una flecha que se clava y revela a todos los de alrededor 6 s: reciben un 25 % más.', () => shot(P.angle, { f: 'arrow', d: 40, c: '#93c5fd', sp: 1200, r: 6, z: (b, e) => { for (const f of foes(e.x, e.y, 220)) f.nvWeak = game.t + 6; zone('mark', e.x, e.y, 220, 1, { col: '#60a5fa' }); } })],
@@ -137,13 +137,13 @@
     ab: ['Aliento de fuego', 9, 'Un chorro de fuego delante durante 2 s (60/s y quema).', () => { zone('beam', P.x, P.y, 50, 2, { follow: true, follow2: true, a: P.angle, len: 260, beamDps: 60, col: '#f97316' }); sfx('flame'); }],
     sec: ['Bomba de Bowser', 7, 'Saltas y caes de culo con el caparazón (140 en área, aturde).', () => { leap(260, () => { blast(P.x, P.y, 170, 140, { stun: 0.8, kb: 40 }, '#f97316'); game.shake = Math.max(game.shake, 10); sfx('slam'); }, { h: 130 }); }],
     ult: ['Bowser Furia', 'Te conviertes en el kaiju de Bowser\'s Fury 10 s: enorme, −40 % de daño, cada paso hace temblar el suelo (50 alrededor) y escupes bolas de fuego gigantes.', () => {
-      P.nvFury = 10; form('furia', 10, { dmg: true, aura: ['flame', '#f97316'] }); P.armor += 0.4; say('¡GRAAAAH!', '#f97316', 28); sfx('roar');
-      rep(10, 1, () => { blast(P.x, P.y, 160, 50, { kb: 30 }, '#f97316', true); shot(P.angle, { f: 'fire', d: 90, c: '#f97316', r: 16, sp: 520, boom: 120, bd: 60 }); }); after(10, () => { P.armor -= 0.4; }); }],
+      P.nvFury = 10; form('furia', 10, { dmg: true, aura: ['flame', '#f97316'] }); P.cuero += 0.4; say('¡GRAAAAH!', '#f97316', 28); sfx('roar');
+      rep(10, 1, () => { blast(P.x, P.y, 160, 50, { kb: 30 }, '#f97316', true); shot(P.angle, { f: 'fire', d: 90, c: '#f97316', r: 16, sp: 520, boom: 120, bd: 60 }); }); after(10, () => { P.cuero -= 0.4; }); }],
     abEvo: ['Bowsy', 'Al acabar el aliento salen 6 bolas de fuego alrededor (30).', () => after(1.9, () => ringShots(6, { f: 'fire', d: 30, c: '#f97316', r: 8, sp: 500 }))],
     ultEvo: ['Gatófero', 'La furia te cura 6 por segundo.', () => { P.bwH = 10; }],
     perks: [['bw5', 'Caparazón', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }], ['bw6', 'Peach', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
       ['bw7', 'Fuego', 'Quemas el doble.', 1, () => { P.wDmg *= 1.08; }], ['bw8', 'Bowser Jr.', 'El aliento se recarga un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }]],
-    leg: ['Rey Koopa', 'Siempre tienes −20 % de daño recibido.', () => { P.armor += 0.2; }],
+    leg: ['Rey Koopa', 'Siempre tienes −20 % de daño recibido.', () => { P.cuero += 0.2; }],
     tick(dt) { if (P.nvFury > 0) P.nvFury -= dt; if (P.bwH > 0) { P.bwH -= dt; heal(6 * dt); } },
     onHurt(d) { const e = near(P.x, P.y, 1, 120)[0]; if (e) { const a = Math.atan2(e.y - P.y, e.x - P.x), df = Math.abs(((a - P.angle + Math.PI * 3) % TAU) - Math.PI); if (df > 2) heal(d * 0.4); } },
     anims: ['roar', 'power', null] });
@@ -236,7 +236,7 @@
     ult: ['El Tornado', 'Llega tu avión, el Tornado: pasa dos veces bombardeando la zona (12 × 60) y deja caer anillos que curan 30 a todos.', () => {
       say('¡Tornado!', '#fbbf24', 22); rain(12, 70, 60, { kb: 30 }, '#f97316', 0.5); cure(30, 500); after(1.5, () => rain(6, 70, 60, null, '#f97316', 0.4)); }],
     abEvo: ['Robot de Tails', 'Un robotito te sigue y dispara 8 s.', () => zone('pet', P.x, P.y, 12, 8, { art: 'pod', orbit: 2, od: 50, shoot: 0.5, sd: 15, sf: 'orb', col: '#fbbf24' })],
-    ultEvo: ['Ciclón', 'Después, montas el mecha Ciclón: −30 % de daño 6 s.', () => { P.armor += 0.3; after(6, () => { P.armor -= 0.3; }); }],
+    ultEvo: ['Ciclón', 'Después, montas el mecha Ciclón: −30 % de daño 6 s.', () => { P.cuero += 0.3; after(6, () => { P.cuero -= 0.3; }); }],
     perks: [['tl1', 'Inventor', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['tl2', 'Anillos', 'Los anillos curan 18.', 1, () => { P.tlR = 18; }],
       ['tl3', 'Colas rápidas', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }], ['tl4', 'Amigo de Sonic', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }]],
     leg: ['Súper Tails', 'Te acompañan 4 Flickies que disparan solos.', () => { P.tlFl = true; }],
@@ -450,7 +450,7 @@
     tick(dt) { P._ybT = (P._ybT || 0) - dt; if (P._ybT <= 0) { P._ybT = P.ybPod || 0.6; const e = near(P.x, P.y, 1, 420)[0]; if (e) shot(angTo(e), { f: 'bullet', d: 6, c: '#f8fafc', sp: 1300, r: 3 }); } },
     anims: ['castp', 'call@0.35', 'power'] });
 
-  def({ id: 'jett', name: 'Jett', role: 'dano', rare: 'epico', color: '#bae6fd', body: '#1e3a8a', hp: 100, speed: 285, dmg: 22, rate: 2, range: 560, weapon: 'Kunais de viento',
+  def({ id: 'jett', name: 'Jett', role: 'dano', rare: 'epico', color: '#bae6fd', body: '#1e3a8a', hp: 100, speed: 285, dmg: 28, rate: 2, range: 560, weapon: 'Kunais de viento',
     desc: 'Pasiva «Deriva»: las ráfagas de viento te llevan; cuando saltas o te deslizas, te mueves un 20 % más rápido 2 s.',
     atk: { t: 'shot', o: { f: 'kunai', c: '#bae6fd', sp: 1300, r: 5 }, snd: 'knife' },
     ab: ['Viento de cola', 6, 'Una ráfaga de viento te lanza hacia donde apuntas (40 al pasar).', () => { dash(320, 40, { kb: 30 }, '#bae6fd', 30); buff(2, false, true); sfx('dash'); }],
@@ -496,9 +496,9 @@
     abEvo: ['Golden Freddy', 'El susto también se lleva el 30 % de la vida de los mobs normales.', () => { for (const e of foes(P.x, P.y, 180)) if (!big(e)) hurt(e, Math.min(150, e.hp * 0.3)); }],
     ultEvo: ['Fazbear Entertainment', 'Al volver la luz, la banda sale gratis.', () => after(5, () => pet('animatronic', 3, 8, { bite: 30 }))],
     perks: [['fr1', 'Pizzería', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }], ['fr2', 'Micrófono', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
-      ['fr3', 'Generador', 'La energía baja la mitad de rápido.', 1, () => { P.frSlow = true; }], ['fr4', 'Endoesqueleto', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }]],
+      ['fr3', 'Generador', 'La energía baja la mitad de rápido.', 1, () => { P.frSlow = true; }], ['fr4', 'Endoesqueleto', '−10 % de daño recibido.', 2, () => { P.cuero += 0.1; }]],
     leg: ['Freddy de pesadilla', 'A oscuras, +40 % de daño.', () => { P.frLeg = true; }],
-    tick(dt) { if (!P._frI) { P._frI = 1; P.ktM = 100; } if (P.frSlow) gain(2 * dt); const dark = (P.ktM || 0) <= 0; if (dark !== !!P._frD) { P._frD = dark; P.armor += dark ? 0.5 : -0.5; if (P.frLeg) P.wDmg *= dark ? 1.4 : 1 / 1.4; if (dark) say('Se fue la luz…', '#facc15'); }
+    tick(dt) { if (!P._frI) { P._frI = 1; P.ktM = 100; } if (P.frSlow) gain(2 * dt); const dark = (P.ktM || 0) <= 0; if (dark !== !!P._frD) { P._frD = dark; P.cuero += dark ? 0.5 : -0.5; if (P.frLeg) P.wDmg *= dark ? 1.4 : 1 / 1.4; if (dark) say('Se fue la luz…', '#facc15'); }
       if (dark) { P._frDT = (P._frDT || 0) + dt; if (P._frDT > 6) { P._frDT = 0; P.ktM = 100; for (const e of foes(P.x, P.y, 260)) hurt(e, 80, { stun: 1 }); pop(P.x, P.y, '¡SUSTO!', '#f8fafc', 20); } } },
     anims: ['roar', 'call', 'power'] });
 
@@ -511,7 +511,7 @@
       say('¡NYEH HEH HEH!', '#f97316', 24); Nuevas.F.vallaHuesos(); after(0.55, () => { const e = strong(P.x, P.y, 1, 600)[0]; if (e) { P._ppE = e; Nuevas.F.huesoGigante(e.x, e.y); stun(e, 0.5); } });
       after(1, () => { const e = P._ppE && !P._ppE.dead ? P._ppE : strong(P.x, P.y, 1, 600)[0]; P._ppE = null; if (e) { blast(e.x, e.y, 120, 250, { stun: 1 }, '#f8fafc', true); game.shake = 14; sfx('slam'); } }); pet('dogw', 1, 6, { bite: 30 }); }],
     abEvo: ['Gran Papyrus', 'Los huesos azules salen de tres en tres.', () => fan(3, 0.4, { f: 'bone', d: 20, c: '#3b82f6', sp: 800, r: 6 })],
-    ultEvo: ['Guardia Real', 'Sans te guiña un ojo: −30 % de daño recibido 6 s.', () => { P.armor += 0.3; after(6, () => { P.armor -= 0.3; }); }],
+    ultEvo: ['Guardia Real', 'Sans te guiña un ojo: −30 % de daño recibido 6 s.', () => { P.cuero += 0.3; after(6, () => { P.cuero -= 0.3; }); }],
     perks: [['pp1', 'Rompecabezas', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['pp2', 'Bufanda roja', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }],
       ['pp3', 'Cocinero', 'Los espaguetis curan el doble.', 1, () => { P.regen += 0.5; }], ['pp4', 'Undyne', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }]],
     leg: ['El gran Papyrus', 'Todos los huesos son azules.', () => { P.wDmg *= 1.2; }], anims: ['force', 'call', 'power'] });

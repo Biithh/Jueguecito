@@ -21,18 +21,18 @@
       const h = foes(P.x, P.y, 220); for (const e of h) { hurt(e, 50, { weak: 5, slow: 0.3 }); zone('beam', e.x, e.y, 2, 0.4, { a: Math.atan2(P.y - e.y, P.x - e.x), len: Math.hypot(e.x - P.x, e.y - P.y), col: '#dc2626' }); } heal(8 * h.length); gain(h.length * 6); sfx('bite'); }],
     sec: ['Forma de murciélago', 9, 'Te conviertes en murciélago y vuelas a donde apuntas sin que te toquen (60 al llegar).', () => { blink(380, '#7f1d1d'); guard(0.5); pet('bat', 3, 2, { bite: 20, seek: 300 }); after(0.1, () => blast(P.x, P.y, 100, 60, null, '#dc2626')); }],
     ult: ['Forma de monstruo', 'Durante 8 s te conviertes en un murciélago gigante. Atacas con las garras y das 8 aleteos que infligen 70 de daño y recuperan Rojo.', () => {
-      say('¡Soy la Reina de los Vampiros!', '#dc2626', 20); form('monstruo', 8, { dmg: true, aura: ['flame', '#7f1d1d'] }); P.armor += 0.3;
+      say('¡Soy la Reina de los Vampiros!', '#dc2626', 20); form('monstruo', 8, { dmg: true, aura: ['flame', '#7f1d1d'] }); P.cuero += 0.3;
       rep(8, .8, () => {
         if(!inF('monstruo'))return;
         const h=foes(P.x,P.y,230);
         for(const e of h)hurt(e,70,{kb:30});
         gain(h.length*3);
         NV.paint.visual('batWake',P.x,P.y,230,.41,'#cd95b9',P.angle);
-      }); after(8, () => { P.armor -= 0.3; }); }],
+      }); after(8, () => { P.cuero -= 0.3; }); }],
     abEvo: ['Fresas', 'Comerte el rojo también deja a los grises aturdidos 0,8 s.', () => { for (const e of foes(P.x, P.y, 220)) stun(e, 0.8); }],
     ultEvo: ['Canción de Marcy', 'Cada aleteo cura 10 a los aliados cercanos.', () => rep(8, 0.8, () => cure(10, 260))],
     perks: [['mc1', 'Hacha-bajo', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['mc2', 'Mil años', '+25 de vida máxima.', 2, () => { P.maxHp += 25; P.hp += 25; }],
-      ['mc3', 'Sombrilla', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }], ['mc4', 'Glotona', 'El rojo se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
+      ['mc3', 'Sombrilla', '−10 % de daño recibido.', 2, () => { P.cuero += 0.1; }], ['mc4', 'Glotona', 'El rojo se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }]],
     leg: ['Reina de la Nocheósfera', 'Con el Rojo lleno, te curas 3 por segundo y pegas un 25 % más.', () => { P.mcLeg = true; }],
     tick(dt) { if (P.mcLeg && has(100)) { heal(3 * dt); if (!P._mcL) { P._mcL = 1; P.wDmg *= 1.25; } } else if (P._mcL) { P._mcL = 0; P.wDmg /= 1.25; } },
     anims: ['call', 'power@0.7', 'power'] });
@@ -44,8 +44,8 @@
     ab: ['Rodar', 6, 'Te haces una bola y ruedas atropellando a todos (100).', () => { P.nvRoll = 0.6; dash(320, 100, { kb: 60 }, '#f9a8d4', 40); sfx('dash'); }],
     sec: ['Debajo de la roca', 10, 'Te metes debajo de tu roca 2,5 s: nadie te toca y te curas 40. Al salir, la roca aplasta (90).', () => { P.nvRock = 2.5; guard(2.5); heal(40); after(2.5, () => blast(P.x, P.y, 140, 90, { kb: 50 }, '#78716c')); }],
     ult: ['¡Wumbo!', '«Yo wumbo, tú wumbas, él wumba.» Te haces gigante 8 s: −40 % de daño, puñetazos el doble de grandes y cada paso aplasta (40 alrededor).', () => {
-      say('¡WUMBO!', '#f9a8d4', 26); form('wumbo', 8, { dmg: true, aura: ['glow', '#f9a8d4'] }); P.armor += 0.4; P.reachMult *= 1.6;
-      rep(16, 0.5, () => blast(P.x, P.y, 120, 40, { kb: 20 }, '#f9a8d4', true)); after(8, () => { P.armor -= 0.4; P.reachMult /= 1.6; }); }],
+      say('¡WUMBO!', '#f9a8d4', 26); form('wumbo', 8, { dmg: true, aura: ['glow', '#f9a8d4'] }); P.cuero += 0.4; P.reachMult *= 1.6;
+      rep(16, 0.5, () => blast(P.x, P.y, 120, 40, { kb: 20 }, '#f9a8d4', true)); after(8, () => { P.cuero -= 0.4; P.reachMult /= 1.6; }); }],
     abEvo: ['¿Es esto la mayonesa?', 'Al rodar dejas un charco de mayonesa que frena (3 s).', () => zone('field', P.x, P.y, 100, 3, { slow: 0.6, col: '#fef9c3' })],
     ultEvo: ['Bob Esponja', 'Bob Esponja te anima: te curas 60.', () => heal(60)],
     perks: [['pt1', 'Estrella de mar', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }], ['pt2', 'Krabby Patty', 'Regeneras 1,5 por segundo.', 2, () => { P.regen += 1.5; }],
@@ -167,13 +167,13 @@
     desc: 'Pasiva «Sentido sísmico»: es ciega, pero ve con los pies: todos los enemigos que se mueven por el suelo quedan marcados y reciben +25 % de su daño.',
     atk: { t: 'shot', o: { f: 'rock', c: '#a16207', sp: 760, r: 9, kb: 25 }, snd: 'throw' },
     ab: ['Pilares de tierra', 6, 'Golpeas el suelo y sale una fila de pilares hacia delante (5 × 50, lanzan por los aires).', () => { for (let k = 1; k <= 5; k++) after(k * 0.06, () => blast(P.x + Math.cos(P.angle) * k * 65, P.y + Math.sin(P.angle) * k * 65, 55, 50, { stun: 0.6, kb: 20 }, '#a16207')); sfx('slam'); }],
-    sec: ['Armadura de tierra', 12, 'Te cubres de roca 5 s: −50 % de daño y escudo de 60.', () => { shieldUp(60, 60); P.armor += 0.5; aura(5, 'glow', '#a16207'); after(5, () => { P.armor -= 0.5; }); }],
+    sec: ['Armadura de tierra', 12, 'Te cubres de roca 5 s: −50 % de daño y escudo de 60.', () => { shieldUp(60, 60); P.cuero += 0.5; aura(5, 'glow', '#a16207'); after(5, () => { P.cuero -= 0.5; }); }],
     ult: ['Metal control', 'La primera maestra del metal: ondas sísmicas que salen de ti 3 veces (120 en 260, lanzan) y doblas las armaduras de los enemigos (reciben +25 % 6 s).', () => {
       say('¡Soy la mejor maestra tierra del mundo!', '#16a34a', 18); rep(3, 0.5, () => { blast(P.x, P.y, 260, 120, { kb: 60, stun: 0.6, weak: 6 }, '#a16207'); game.shake = Math.max(game.shake, 12); }); }],
     abEvo: ['Arena movediza', 'Los pilares dejan arenas movedizas que frenan (4 s).', () => zone('field', P.x + Math.cos(P.angle) * 180, P.y + Math.sin(P.angle) * 180, 120, 4, { slow: 0.7, col: '#a16207' })],
     ultEvo: ['Bandida Ciega', 'Al acabar, lanzas una roca gigante (220).', () => after(1.5, () => shot(P.angle, { f: 'rock', d: 220, c: '#78350f', sp: 600, r: 24, pierce: 6 }))],
     perks: [['tp1', 'Beifong', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['tp2', 'Roca', '+35 de vida máxima.', 2, () => { P.maxHp += 35; P.hp += 35; }],
-      ['tp3', 'Pies descalzos', 'Los pilares se recargan un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }], ['tp4', 'Tozuda', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }]],
+      ['tp3', 'Pies descalzos', 'Los pilares se recargan un 20 % antes.', 2, () => { P.abCdMult *= 0.8; }], ['tp4', 'Tozuda', '−10 % de daño recibido.', 2, () => { P.cuero += 0.1; }]],
     leg: ['Jefa de policía', 'Las rocas se convierten en metal: atraviesan a 2.', () => { P.pierce += 2; P.wDmg *= 1.1; }],
     tick() { P._tpT = (P._tpT || 0) + 1; if (P._tpT % 20 === 0) for (const e of foes(P.x, P.y, 500)) if (e.speed > 0 && !(e.stun > 0)) e.nvWeak = game.t + 0.6; },
     anims: ['slam', 'plant', 'power'] });
@@ -190,8 +190,8 @@
       P.nvEl = (k + 1) % 4; pop(P.x, P.y, KE[P.nvEl], KC[P.nvEl]); }],
     sec: ['Control del metal y la sangre', 10, 'Paralizas a los enemigos de delante 1,5 s (los mueves como marionetas, 60).', () => cone(260, 1, 60, { stun: 1.5 })],
     ult: ['Estado Avatar', 'Los ojos te brillan con Raava: 8 s en los que usas los cuatro elementos a la vez: una onda de cada uno cada segundo (60 con todos los efectos) y −30 % de daño.', () => {
-      say('¡Raava!', '#e0f2fe', 24); form('avatar', 8, { dmg: true }); P.armor += 0.3;
-      Nuevas.F.raava(KF); after(8, () => { P.armor -= 0.3; }); }],
+      say('¡Raava!', '#e0f2fe', 24); form('avatar', 8, { dmg: true }); P.cuero += 0.3;
+      Nuevas.F.raava(KF); after(8, () => { P.cuero -= 0.3; }); }],
     abEvo: ['Avatar completo', 'La técnica sale el doble de fuerte.', () => {}],
     ultEvo: ['Vaatu', 'Al acabar, un rayo de energía espiritual (300 en línea).', () => after(8, () => beam(P.angle, 760, 34, 300, { kb: 40 }, '#e0f2fe', 0.7))],
     perks: [['ko1', 'Pro-control', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['ko2', 'Naga', '+10 % de velocidad.', 2, () => { P.speed *= 1.1; }],
@@ -348,7 +348,7 @@
       say('Sí… ahora estoy de vuelta.', '#e5e7eb', 18); Nuevas.F.excomulgado(); near(P.x, P.y, 12, 600).forEach((e, i) => after(i * 0.22, () => { if (e.dead) return; shot(angTo(e), { f: 'bullet', d: 50, c: '#fde68a', sp: 1600, r: 3 }); after(0.08, () => { if (!e.dead) shot(angTo(e), { f: 'bullet', d: 50, c: '#fde68a', sp: 1600, r: 3 }); }); })); }],
     abEvo: ['Continental', 'El judo te da 2 s sin recibir daño.', () => guard(2)],
     ultEvo: ['Perro', 'Tu perro pelea contigo después (8 s).', () => pet('dogb', 1, 8, { bite: 34, seek: 320 })],
-    perks: [['wk1', 'Baba Yaga', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['wk2', 'Traje antibalas', '−15 % de daño recibido.', 2, () => { P.armor += 0.15; }],
+    perks: [['wk1', 'Baba Yaga', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['wk2', 'Traje antibalas', '−15 % de daño recibido.', 2, () => { P.cuero += 0.15; }],
       ['wk3', 'Recarga táctica', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }], ['wk4', 'Monedas de oro', 'Al matar, 10 % de curarte 15.', 1, () => { P.wkCoin = true; }]],
     leg: ['Concentración absoluta', 'El doble toque remata al +120 %.', () => { P.wDmg *= 1.2; }],
     onKill() { if (P.wkCoin && Math.random() < 0.1) heal(15); },
@@ -365,7 +365,7 @@
     abEvo: ['T-1000', 'Los rotos sueltan metralla (6 × 20).', () => after(0.6, () => ringShots(6, { f: 'blade', d: 20, c: '#cbd5e1', sp: 700, r: 5 }))],
     ultEvo: ['Skynet', 'Además, caen 6 misiles sobre los enemigos (80).', () => rain(6, 80, 80, null, '#ef4444', 0.6)],
     perks: [['tm1', 'Cyberdyne', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }], ['tm2', 'Endoesqueleto', '+40 de vida máxima.', 2, () => { P.maxHp += 40; P.hp += 40; }],
-      ['tm3', 'Gafas de sol', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }], ['tm4', 'Chaqueta de cuero', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }]],
+      ['tm3', 'Gafas de sol', '+10 % de cadencia.', 2, () => { P.rateMult *= 1.1; }], ['tm4', 'Chaqueta de cuero', '−10 % de daño recibido.', 2, () => { P.cuero += 0.1; }]],
     leg: ['T-800 modelo 101', 'El escaneo marca a 3 enemigos.', () => { P.tmLeg = true; }],
     tick(dt) { if (P.nvT800 > 0) P.nvT800 -= dt; if (!(P.fireCd > 0)) P.tmHeat = Math.max(0, (P.tmHeat || 0) - dt); const m = 1 + 0.5 * (P.tmHeat || 0); P.rateMult *= m / (P._tmM || 1); P._tmM = m;
       P._tmS = (P._tmS || 0) + dt; if (P._tmS > 4) { P._tmS = 0; for (const e of strong(P.x, P.y, P.tmLeg ? 3 : 1, 600)) { e.nvWeak = game.t + 4; pop(e.x, e.y, '◎', '#ef4444'); } } },
@@ -436,7 +436,7 @@
     abEvo: ['Guantelete B.E.A.S.T.', 'El rugido también hace 60 más con el guantelete.', () => blast(P.x, P.y, 160, 60, null, '#94a3b8', true)],
     ultEvo: ['Mini Kong', 'Llega Suko, el mini Kong, a pelear (8 s).', () => pet('bat', 1, 8, { bite: 30, c: '#a16207' })],
     perks: [['kg1', 'Titán', '+50 de vida máxima.', 2, () => { P.maxHp += 50; P.hp += 50; }], ['kg2', 'Puños', '+15 % de daño.', 2, () => { P.wDmg *= 1.15; }],
-      ['kg3', 'Furioso', 'La Furia se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }], ['kg4', 'Piel dura', '−10 % de daño recibido.', 2, () => { P.armor += 0.1; }]],
+      ['kg3', 'Furioso', 'La Furia se llena un 50 % más rápido.', 1, () => { P.ktGain = 1.5; }], ['kg4', 'Piel dura', '−10 % de daño recibido.', 2, () => { P.cuero += 0.1; }]],
     leg: ['Rey de los monstruos', 'La Furia empieza llena.', () => { P.ktM = 100; }],
     onHurt(d) { gain(d * 0.6); },
     anims: ['roar', null, 'slam'] });
