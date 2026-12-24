@@ -58,7 +58,7 @@ function fnBusy(pl) {
   if (BEAM_HANDS[pl.c.id] && (pl.breath || pl.kiCharge || (pl.windup && pl.windup.kind === 'sphere'))) return 2;
   if (pl.windup && pl.windup.kind === 'prodigio' && pl.c.id === 'elastico') return 1;   // el brazo que se infla
   if (pl.anim && FN_BUSY[pl.anim.k]) return FN_BUSY[pl.anim.k];
-  if (pl.c.kind === 'melee') for (let i = slashes.length - 1; i >= 0; i--) { const s = slashes[i]; if ((s.style === 'punch' && s.t < s.life * 0.8 || s.style === 'stretch') && s.o === pl) return s.flip < 0 ? -1 : 1; }   // el puño que está fuera
+  if (pl.c.kind === 'melee') for (let i = slashes.length - 1; i >= 0; i--) { const s = slashes[i]; if ((s.style === 'punch' || s.style === 'stretch') && s.o === pl) return s.flip < 0 ? -1 : 1; }   // el puño que está fuera
   return 0;
 }
 // brazos con manga y mano; el puño del lado que pega sale disparado con el golpe

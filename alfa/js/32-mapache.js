@@ -60,7 +60,7 @@ const MP_NEON = ['236,72,153', '34,211,238', '250,204,21', '168,85,247'];
 function mpPowerNote() {   // lógica (anfitrión): los 3 enemigos más cercanos a 320 px desaparecen (a los jefes, 150 de daño)
   const R = 320, pool = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < R * R).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, 3);
   sfx('note');
-  for (const e of pool) { const ex = e.x, ey = e.y, er = e.r; if (e.type === 'jefe' || e === game.boss) damageEnemy(e, 150 * P.wDmg); else killEnemy(e); zones.push({ type: 'mpvanish', x: ex, y: ey, r: er, t: 0, life: e.dead ? 0.7 : 0.45, kill: e.dead ? 1 : 0, sx: P.x, sy: P.y, n: P.kbdN || 0 }); }
+  for (const e of pool) { const ex = e.x, ey = e.y, er = e.r; if (e.type === 'jefe' || e === game.boss) damageEnemy(e, 150 * P.wDmg); else { e._sinCuerpo = 1; killEnemy(e); } zones.push({ type: 'mpvanish', x: ex, y: ey, r: er, t: 0, life: e.dead ? 0.7 : 0.45, kill: e.dead ? 1 : 0, sx: P.x, sy: P.y, n: P.kbdN || 0 }); }
 }
 function mpKeyboard(g, Q, x, y) {   // teclado visto desde arriba, cruzado delante de Rigby, con la tecla de la nota iluminada
   const lit = (Q.kbdN || 0) % 9, since = game.t - (Q._mpNT || -9), press = Math.max(0, 1 - since / 0.2), st = Q._mp || {}, intro = rkBack(Math.min(1, (game.t - (st.kbdT0 || 0)) / 0.3));

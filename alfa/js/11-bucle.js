@@ -429,7 +429,7 @@ function updateOwnedZones(dt, Q) {
       if (!z.bit && tt >= z.warn) {
         z.bit = true; game.shake = Math.max(game.shake, 16); sfx('boom');
         for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < (z.r + Q.r) ** 2) withPlayer(Q, () => { if (!invulnerable()) { hurt(25 + game.wave * 2); addText(P.x, P.y - 40, '¡Mordisco!', '#fca5a5', 16, true, 0.8); } });
-        for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) killEnemy(e);   // se los traga
+        for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { e._sinCuerpo = 1; killEnemy(e); }   // se los traga
         for (let k = 0; k < 40; k++) { const a = Math.random() * TAU, sp = rand(150, 500); particles.push({ x: z.x, y: z.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.5, 1), color: k % 2 ? '#d6b37a' : '#a16207', size: rand(4, 9) }); }
       }
     }
@@ -480,7 +480,7 @@ function updateOwnedZones(dt, Q) {
         if (d > z.r + e.r) continue;
         e.x += dx / d * 260 * dt; e.y += dy / d * 260 * dt; stun(e, 0.2);
         if (d < 30 && (e.type === 'fantasma' || e.hp < e.maxHp * 0.35)) {
-          killEnemy(e); P.hp = Math.min(P.maxHp, P.hp + 5);
+          e._sinCuerpo = 1; killEnemy(e); P.hp = Math.min(P.maxHp, P.hp + 5);
           for (let k = 0; k < 10; k++) particles.push({ x: e.x, y: e.y, vx: dx / d * 200 + rand(-60, 60), vy: dy / d * 200 + rand(-60, 60), t: 0, life: 0.4, color: Math.random() < 0.5 ? '#a5f3fc' : '#f0abfc', size: 4 });
           addText(z.x, z.y - 30, '¡Atrapado!', '#a5f3fc', 14, true, 0.7);
         }
@@ -596,7 +596,7 @@ function enemyStep(e, dt) {
     e.scared -= dt;
     let eater = null;
     for (const Q of players) if (!Q.dead && Q.pill > 0 && d2(Q.x, Q.y, e.x, e.y) < (Q.r + e.r) ** 2) eater = Q;
-    if (eater) { withPlayer(eater, () => { P.eatChain = Math.min(4, (P.eatChain || 0) + 1); killEnemy(e); P.hp = Math.min(P.maxHp, P.hp + 3); addText(e.x, e.y - 20, String(100 * 2 ** P.eatChain), '#67e8f9', 15, true, 0.8); sfx('bite'); }); return; }
+    if (eater) { withPlayer(eater, () => { P.eatChain = Math.min(4, (P.eatChain || 0) + 1); e._sinCuerpo = 1; killEnemy(e); P.hp = Math.min(P.maxHp, P.hp + 3); addText(e.x, e.y - 20, String(100 * 2 ** P.eatChain), '#67e8f9', 15, true, 0.8); sfx('bite'); }); return; }
     const fx = e.x - P.x, fy = e.y - P.y, fd = Math.hypot(fx, fy) || 1, sp = e.speed * 0.3 * (e.slow > 0 ? 0.5 : 1);   // huyen, pero despacio para poder alcanzarlos
     if (e.stun > 0) { e.stun -= dt; return; }
     e.x += fx / fd * sp * dt; e.y += fy / fd * sp * dt;

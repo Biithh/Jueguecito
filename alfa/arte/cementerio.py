@@ -145,13 +145,30 @@ def espiral():   # la colina que se enrosca sobre sí misma
     sol(x, y, 176); [sol(x+math.cos(a)*(178), y+math.sin(a)*(170), 52) for a in np.linspace(0, TAU, 17)[:-1]]; sol(P_[0][0], P_[0][1], 60)
     [lapida(x+math.cos(a)*285, y+math.sin(a)*275, 0, RNG.uniform(-.2, .2)) for a in (2.2, 2.6, 3.0, 5.4, 5.8)]
 MZ = [((-300, -230), (-60, -230)), ((60, -230), (300, -230)), ((-300, -230), (-300, 230)), ((300, -230), (300, -40)), ((300, 60), (300, 230)), ((-300, 230), (-40, 230)), ((60, 230), (300, 230)), ((-200, -230), (-200, -60)), ((-200, 40), (-200, 140)), ((-200, 140), (-80, 140)), ((-110, -140), (40, -140)), ((130, -230), (130, -120)), ((200, -40), (200, 140)), ((20, 140), (200, 140)), ((210, -130), (210, -120)), ((-200, 20), (-150, 20))]
+def maiz(X, Y, alto=1):   # matas de maíz: hojas largas que se arquean con el nervio marcado, mazorca con su camisa y penacho dorado
+    X, Y = np.asarray(X, float), np.asarray(Y, float); n = len(X); z = M.hf(X, Y); K, m = 7, 7; q = np.repeat(np.arange(n), m); j = np.tile(np.arange(m), n); g = NR.uniform(0, TAU, n); a = g[q]+j*math.pi+j*.42+NR.normal(0, .22, n*m)
+    L = NR.uniform(30, 42, n*m)*(1-.05*j); z0 = z[q]+(10+j*6.5)*alto; ca, sa = np.cos(a), np.sin(a); u = np.linspace(0, 1, K); w = 4.3*np.sin(np.pi*np.clip(u, 0, 1)**.62)**.8; w[0] = 1.6; w[-1] = .15
+    pal = np.array([lin(c) for c in ['#7d9134', '#9fae46', '#c0ae4e', '#5c7a34', '#8a9a3c']]); C = pal[NR.integers(0, 5, n*m)]*NR.uniform(.82, 1.14, n*m)[:, None]
+    for s in (-1, 1):
+        V = np.empty((n*m, K, 2, 3)); N = np.empty_like(V); c = np.empty_like(V); tor = NR.normal(0, 3.4, n*m)
+        for i in range(K):
+            r = L*(u[i]-.06*u[i]**3); h = z0+L*(.62*u[i]-.86*u[i]**2); dx = tor*u[i]**2; cx, cy = X[q]+ca*r-sa*dx, Y[q]+sa*r+ca*dx
+            V[:, i, 0] = np.c_[cx, cy, h-w[i]*.35]; V[:, i, 1] = np.c_[cx-sa*w[i]*s, cy+ca*w[i]*s, h+w[i]*.28]; nn = np.c_[sa*s*.55-ca*(.62-1.72*u[i])*.5, -ca*s*.55-sa*(.62-1.72*u[i])*.5, np.ones(n*m)]; nn /= np.linalg.norm(nn, axis=1, keepdims=True); N[:, i, 0] = N[:, i, 1] = nn
+            c[:, i, 0] = C*(1.12+.25*u[i]); c[:, i, 1] = C*(.8+.3*u[i])
+        b = (np.arange(n*m)*K*2)[:, None, None]+(np.arange(K-1)*2)[None, :, None]+np.array([0, 2, 3, 1])[None, None, ::s]; B(leaf(), True).add((V.reshape(-1, 3), b.ravel(), np.full(n*m*(K-1), 4)), c.reshape(-1, 3), normals=N.reshape(-1, 3))
+    for i in range(n):
+        x, y, h = X[i], Y[i], z[i]+58*alto; B(wood(), True).add(tube([(x, y, z[i]), (x, y, h)], 1.5, 5), '#7a8a3a')
+        for _ in range(5): b = RNG.uniform(0, TAU); d = RNG.uniform(3.5, 8); B(leaf(), True).add(tube([(x, y, h-2), (x+math.cos(b)*d*.55, y+math.sin(b)*d*.55, h+6), (x+math.cos(b)*d, y+math.sin(b)*d, h+4)], .55, 4), pick(['#c9b25a', '#b3a24a', '#d6c270']))
+        if i % 3 == 0:
+            b = g[i]+1.57; ex, ey = x+math.cos(b)*8, y+math.sin(b)*8; B(gloss(), True).add(tr(lathe([(1, 0), (3.6, 3), (3.9, 9), (2.8, 15), (.5, 18)], 10), ex, ey, h-7, rot=b, tilt=('Y', 1.05)), pick(['#ffd23f', '#f5b92e', '#ffdd63']))
+            for e in (-1, 1): B(leaf(), True).add(tr(lathe([(1, 0), (4.4, 3), (3.4, 8), (.4, 12)], 7), ex-math.sin(b)*1.6*e, ey+math.cos(b)*1.6*e, h-8.4, rot=b+.22*e, tilt=('Y', 1.12)), pick(['#b7c06a', '#a3b258']))
 def maizal():
     x, y = MAI
     for a, b in MZ:
         L = LineString([(x+a[0], y+a[1]), (x+b[0], y+b[1])]); n = max(2, int(L.length/7)); X, Y = [], []
         for i in range(n*3): p = L.interpolate(RNG.random(), normalized=True); X.append(p.x+RNG.uniform(-15, 15)); Y.append(p.y+RNG.uniform(-15, 15))
-        X, Y = np.array(X), np.array(Y); matas(X, Y, 25, ['#6b7a2a', '#8f9a3a', '#b5a848', '#4f6328'], k=9, alto=2.4)
-        for i in range(0, len(X), 4): z = gz(X[i], Y[i]); B(gloss(), True).add(tr(lathe([(1, 0), (3.4, 3), (3.2, 10), (.6, 16)], 9), X[i], Y[i], z+44, tilt=('X', RNG.uniform(-.5, .5))), pick(['#ffcf3a', '#f2b52a']))
+        d = np.array([b[0]-a[0], b[1]-a[1]], float); d /= np.linalg.norm(d); Q = [(x+a[0]+d[0]*k-d[1]*o, y+a[1]+d[1]*k+d[0]*o) for o, f in ((-13, 0), (0, 9), (13, 4)) for k in np.arange(f, L.length, 17)]; Q = np.array(Q)+NR.normal(0, 2.2, (len(Q), 2)); azar = RNG.getstate(); maiz(Q[:, 0], Q[:, 1]); RNG.setstate(azar)
+        for i in range(0, n*3, 4): RNG.uniform(-.5, .5); pick(['#ffcf3a', '#f2b52a'])   # el mismo gasto de azar que la versión anterior: si no, se mueven las calabazas y, con ellas, todo el mapa
         solpath(L, 17, 22)
     calabaza(x, y, 74, True, 0); lamp(x, y+128, 120, '#ff9a3a', 11, 14); [vela(x+a, y+b) for a, b in [(-90, 50), (92, 46), (-50, 96), (54, 98)]]; espantapajaros(x+250, y-180, gz(x+250, y-180)); espantapajaros(x-250, y+185, gz(x-250, y+185))
     for _ in range(26): a = RNG.uniform(0, TAU); d = RNG.uniform(330, 430); calabaza(x+math.cos(a)*d*1.05, y+math.sin(a)*d*.86, RNG.uniform(9, 19), RNG.random() < .35, RNG.uniform(-.5, .5), False) if CAL['s'].distance(Point(x+math.cos(a)*d*1.05, y+math.sin(a)*d*.86)) > 60 else None

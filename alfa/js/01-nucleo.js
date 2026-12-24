@@ -5,6 +5,7 @@
   if (d && d.set) Object.defineProperty(P2, 'globalCompositeOperation', { configurable: true, enumerable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v === 'lighter' ? 'screen' : v === 'suma' ? 'lighter' : v); } }); }
 
 // =============================================================== utilidades
+const miles = v => Math.round(v).toLocaleString('es-ES').replace(/\./g, '\u202f');   // 25000 → «25 000», como en los textos del juego
 const cv = document.getElementById('c');
 const mainCtx = cv.getContext('2d');
 let ctx = mainCtx;

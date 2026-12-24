@@ -417,7 +417,7 @@ const ACH = [
   { id: 'quinientos', name: 'Exterminador', desc: 'Elimina a 500 enemigos en una partida', c: 120, t: x => x.k >= 500 },
   { id: 'mil', name: 'Mil bajas', desc: 'Elimina a 1000 enemigos en una partida', c: 250, t: x => x.k >= 1000 },
   { id: 'tot5k', name: 'Veterano', desc: 'Elimina a 5000 enemigos en total', c: 150, t: x => x.tk >= 5000 },
-  { id: 'tot25k', name: 'Leyenda viva', desc: 'Elimina a 25 000 enemigos en total', c: 500, t: x => x.tk >= 25000 },
+  { id: 'tot25k', name: 'Leyenda viva', desc: 'Elimina a 25 000 enemigos en total', c: 500, t: x => x.tk >= 25000 },
   { id: 'jefe1', name: 'Matagigantes', desc: 'Derrota a tu primer jefe', c: 80, t: x => x.b >= 1 },
   { id: 'jefe3', name: 'Triple corona', desc: 'Derrota a 3 jefes en una partida', c: 200, t: x => x.b >= 3 },
   { id: 'jefe25', name: 'Cazador de jefes', desc: 'Derrota a 25 jefes en total', c: 300, t: x => x.tb >= 25 },
@@ -429,14 +429,14 @@ const ACH = [
   { id: 'nivel20', name: 'Bien entrenado', desc: 'Llega al nivel 20 en una partida', c: 150, t: x => x.lv >= 20 },
   { id: 'nivel40', name: 'Al máximo', desc: 'Llega al nivel 40 en una partida', c: 300, t: x => x.lv >= 40 },
   { id: 'golpe1k', name: 'Pegada', desc: 'Haz un golpe de más de 1000 de daño', c: 100, t: x => x.hit >= 1000 },
-  { id: 'golpe10k', name: 'Golpe apocalíptico', desc: 'Haz un golpe de más de 10 000 de daño', c: 300, t: x => x.hit >= 10000 },
+  { id: 'golpe10k', name: 'Golpe apocalíptico', desc: 'Haz un golpe de más de 10 000 de daño', c: 300, t: x => x.hit >= 10000 },
   { id: 'crit500', name: 'Ojo de halcón', desc: '500 críticos en una partida', c: 100, t: x => x.cr >= 500 },
   { id: 'ultis10', name: 'Ulti tras ulti', desc: 'Lanza 10 ultis en una partida', c: 120, t: x => x.u >= 10 },
   { id: 'partidas10', name: 'Enganchado', desc: 'Juega 10 partidas', c: 60, t: x => x.tg >= 10 },
   { id: 'partidas100', name: 'No puedo parar', desc: 'Juega 100 partidas', c: 400, t: x => x.tg >= 100 },
   { id: 'pjs10', name: 'Versátil', desc: 'Juega con 10 personajes distintos', c: 100, t: x => x.nch >= 10 },
   { id: 'pjs30', name: 'Todoterreno', desc: 'Juega con 30 personajes distintos', c: 300, t: x => x.nch >= 30 },
-  { id: 'rico', name: 'Ahorrador', desc: 'Junta 10 000 monedas', c: 200, t: x => x.coins >= 10000 },
+  { id: 'rico', name: 'Ahorrador', desc: 'Junta 10 000 monedas', c: 200, t: x => x.coins >= 10000 },
   { id: 'leg', name: 'Legendario', desc: 'Consigue una mejora legendaria', c: 80, t: x => x.leg },
   { id: 'evo', name: 'Evolución', desc: 'Consigue una evolución de personaje', c: 60, t: x => x.evo },
   { id: 'intocable', name: 'Intocable', desc: 'Termina una oleada (de la 3 en adelante) sin recibir daño', c: 150, flag: true },
@@ -504,7 +504,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
     if (it.kind === 'perk') {
       const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? 'Legendaria' : p.tier === 4 ? 'Evolución' : 'De ' + Q.c.name;
       const bc = p.tier === 3 ? '#facc15' : p.tier === 4 ? '#c084fc' : Q.c.color, head = i === 0 ? `<h3 class="perkhead" style="color:${Q.c.color}">Mejoras únicas de ${Q.c.name}</h3>` : '';
-      return head + `<div class="ach mjr${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};--b:${bc}">${iconHtml(iconFor(p.name), bc, p.tier === 3, 'pk')}<div><b style="color:color-mix(in srgb,${bc} 75%,#fff)">${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div></div>`;
+      return head + `<div class="ach mjr${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};--b:${bc}">${iconHtml(iconFor(p.name, p.desc), bc, p.tier === 3, 'pk')}<div><b style="color:color-mix(in srgb,${bc} 75%,#fff)">${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div></div>`;
     }
     const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
     return head + `<div class="ach mjr${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${iconHtml(iconFor(u.name), ICON_COLOR[iconFor(u.name)] || '#facc15', false, 'pk')}<div><b>${u.name}</b><span>${esTxt(u.desc(u.base))}</span><i>${n ? `Puesta ${n} ${n === 1 ? 'vez' : 'veces'}` : 'General'}${okk ? '' : ' (al máximo o no sirve)'}</i></div></div>`;
@@ -515,7 +515,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
       let name, color = null, gold = false;
       if (it.kind === 'perk') { const p = it.p; if ((P.perkLv[p.id] || 0) >= p.max) return; p.apply(); P.perkLv[p.id] = (P.perkLv[p.id] || 0) + 1; name = p.name; color = P.c.color; gold = p.tier === 3; }
       else { const u = it.u; if (u.ok && !u.ok()) return; let v = u.base; if (u.int) v = Math.max(1, Math.floor(v)); u.apply(v); name = u.name; }
-      const icon = iconFor(name), prev = P.upgrades[name]; P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: ICON_COLOR[icon] || '#facc15', gold };
+      const icon = iconFor(name, it.kind === 'perk' ? it.p.desc : ''), prev = P.upgrades[name]; P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: ICON_COLOR[icon] || '#facc15', gold };
       addText(P.x, P.y - 40, name, color || '#4ade80', 16, true); sfx('level');
     });
     buildPerkPanel();
@@ -525,7 +525,7 @@ function buildAchPanel() {
   const got = achGot(), n = achCount();
   $('achSub').innerHTML = `<div class="achp"><i style="width:${n / ACH.length * 100}%"></i><b>${n} de ${ACH.length}</b></div>`;
   const T = achTotals(), TOPE = { tot5k: [T.kills, 5000], tot25k: [T.kills, 25000], jefe25: [T.bosses, 25], partidas10: [T.games, 10], partidas100: [T.games, 100], pjs10: [T.chars.length, 10], pjs30: [T.chars.length, 30] }, SERIE = { cien: 1, quinientos: 2, mil: 3, tot5k: 1, tot25k: 2, ola10: 1, ola20: 2, ola30: 3, min10: 1, min20: 2, nivel20: 1, nivel40: 2, golpe1k: 1, golpe10k: 2, partidas10: 1, partidas100: 2, pjs10: 1, pjs30: 2, jefe3: 2, jefe25: 3, jefe1: 1 };
-  $('achList').innerHTML = ACH.slice().sort((a, b) => (got[b.id] ? 1 : 0) - (got[a.id] ? 1 : 0)).map(a => { const k = Math.max(0, CD_TROFEOS.findIndex(q => q.includes(a.id))); return `<div class="ach tro ${a.c < 80 ? 'bron' : a.c < 200 ? 'plat' : 'oro'}${got[a.id] ? ' ok' : ''}"><i class="trf" style="--x:${(k % 6) * 20}%;--y:${Math.floor(k / 6) * 100}%">${SERIE[a.id] ? `<u>${'I'.repeat(SERIE[a.id])}</u>` : ''}</i><div><b>${a.name}</b><span>${a.desc}</span>${TOPE[a.id] && !got[a.id] ? `<s><i style="width:${Math.min(100, TOPE[a.id][0] / TOPE[a.id][1] * 100)}%"></i><b>${Math.min(...TOPE[a.id]).toLocaleString('es-ES')} / ${TOPE[a.id][1].toLocaleString('es-ES')}</b></s>` : ''}<em>${iconHtml('moneda', '#facc15')}${got[a.id] ? 'Conseguido' : '+' + a.c}</em></div></div>`; }).join('');
+  $('achList').innerHTML = ACH.slice().sort((a, b) => (got[b.id] ? 1 : 0) - (got[a.id] ? 1 : 0)).map(a => { const k = Math.max(0, CD_TROFEOS.findIndex(q => q.includes(a.id))); return `<div class="ach tro ${a.c < 80 ? 'bron' : a.c < 200 ? 'plat' : 'oro'}${got[a.id] ? ' ok' : ''}"><i class="trf" style="--x:${(k % 6) * 20}%;--y:${Math.floor(k / 6) * 100}%">${SERIE[a.id] ? `<u>${'I'.repeat(SERIE[a.id])}</u>` : ''}</i><div><b>${a.name}</b><span>${a.desc}</span>${TOPE[a.id] && !got[a.id] ? `<s><i style="width:${Math.min(100, TOPE[a.id][0] / TOPE[a.id][1] * 100)}%"></i><b>${miles(Math.min(...TOPE[a.id]))} / ${miles(TOPE[a.id][1])}</b></s>` : ''}<em>${iconHtml('moneda', '#facc15')}${got[a.id] ? 'Conseguido' : '+' + a.c}</em></div></div>`; }).join('');
 }
 function drawAchToasts(dt) {
   if (!achToasts.length) return;
@@ -606,11 +606,12 @@ function showDetail(i) {
   const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
   document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i);  });
   const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'], icn = ['heart', 'boot', 'burst', 'reach'], tac = typeof MOBILE !== 'undefined' && MOBILE;
-  const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = RARITY[charRarity(c.id)], libre = isUnlocked(c.id), ab = (s, tit, nom, desc) => `<div class="ab"><canvas width="132" height="132" data-ic="${s}"></canvas><div><em>${tit}</em><b>${nom}</b>${desc}</div></div>`; D.style.borderColor = ''; D.style.setProperty('--c', c.color); D.scrollTop = 0;
+  const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = RARITY[charRarity(c.id)], libre = isUnlocked(c.id), ab = (s, tit, nom, desc) => `<div class="ab"><canvas width="132" height="132" data-ic="${s}"></canvas><div><em>${tit}</em><b>${nom}</b>${desc}</div></div>`; const ya = c.id === 'espina' || c.id === 'paragon', E = EVO[c.id], sec = c.id === 'paragon' ? ['Soplido helado', 'Soplas y congelas a todos en la zona donde apuntas.'] : E && E.sec ? [E.sec[0], E.sec[2]] : null;   // la C: esos dos la llevan de serie
+  D.style.borderColor = ''; D.style.setProperty('--c', c.color); D.scrollTop = 0;
   D.innerHTML = `<div class="dv"><div class="dh"><canvas id="detalleCara" width="440" height="440"></canvas><div><h3>${c.name}</h3><div class="dw">${c.weapon}</div><div class="dr">${iconHtml({ tanque: 'shield', dano: 'sword', apoyo: 'heartplus' }[rl[0]], rl[2])}<span style="color:${rl[2]}">${{ tanque: 'Tanque', dano: 'Ataque', apoyo: 'Apoyo' }[rl[0]]}</span>${R ? `<span class="rz" style="--r:${R.col}">${R.name}</span>` : ''}</div>
       <div class="dbs">${c.bars.map((b, k) => `<div class="bar-row">${iconHtml(icn[k], cols[k])}<span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}</div></div></div>
       <div class="dd">${tac ? c.desc.replace(': se recarga con R', '') : c.desc}</div>
-      ${ab(0, tac ? 'Habilidad' : 'Clic derecho', c.ability.name, c.ability.desc)}${ab(2, tac ? 'Ulti' : 'Ulti · Q', c.ult.name, c.ult.desc)}
+      ${ab(0, tac ? 'Habilidad' : 'Clic derecho', c.ability.name, c.ability.desc)}${ab(2, tac ? 'Ulti' : 'Ulti · Q', c.ult.name, c.ult.desc)}${sec ? ab(1, `Segunda${tac ? '' : ' · C'}${ya ? '' : ' <i>al subir de nivel</i>'}`, sec[0], sec[1]) : ''}
       ${c.passive ? `<div class="ab pas"><div><em>Pasiva</em><b>${c.passive.name}</b>${c.passive.desc}</div></div>` : ''}${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}</div><button class="dmas" aria-label="Ver más" hidden></button>
     ${libre ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name}<span class="kb"> (Enter)</span></button>` : `<button class="btn play" id="btnPlay" disabled>Sale en el gachapón${R ? ` · o por ${iconHtml('gem', '#c084fc')}${R.cost}` : ''}</button>`}`;
   D.querySelectorAll('[data-ic]').forEach(k => { try { k.getContext('2d').drawImage(Fulgor.icono({ c, id: 'ficha', upgrades: {} }, +k.dataset.ic), 0, 0); } catch (e) { } }); detalleVivo(c);
@@ -653,7 +654,7 @@ function buildMenu() {
   showDetail(menuSel);
   const best = parseFloat(store('asedio_mejor') || '0');
   $('bestText').textContent = best > 0 ? `Tu mejor tiempo: ${fmtTime(best)}` : '';
-  $('coinsText').textContent = `${getCoins()} monedas`;
+  $('coinsText').textContent = `${miles(getCoins())} monedas`;
   buildMapButtons();
 }
 function goMenu() { newGame(lastCharIdx || 0, true); }   // ya no hay menú: se vuelve a la base

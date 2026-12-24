@@ -188,7 +188,7 @@ HEROES.verde = { head: '#22c55e', suit: '#16a34a', line: '#052e16', fist: '#22c5
   },
   weapon(g) {   // antebrazos gruesos y puños enormes a los lados; el del golpe sale disparado hacia delante
     const r = g.r, pun = Math.min(1, g.rc) * r * 1.1, sw = g.swing || 1;
-    for (const s of [-1, 1]) { const ext = s === sw ? pun : 0, fx = r * 0.7 + ext, fy = s * r * (1.08 - ext / r * 0.55);
+    for (const s of [-1, 1]) { if (HAND_BUSY === 2 || HAND_BUSY === s) continue; const ext = s === sw ? pun : 0, fx = r * 0.7 + ext, fy = s * r * (1.08 - ext / r * 0.55);
       ctx.lineCap = 'round'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = r * 0.66; ctx.beginPath(); ctx.moveTo(-r * 0.05, s * r * 0.95); ctx.lineTo(fx - r * 0.15, fy); ctx.stroke();
       ctx.strokeStyle = '#16a34a'; ctx.lineWidth = r * 0.52; ctx.stroke();
       hell(fx, fy, r * 0.5, r * 0.44, 0, '#22c55e', '#052e16', 2);

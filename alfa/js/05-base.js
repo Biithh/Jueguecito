@@ -329,7 +329,7 @@ function drawLobbyHud() {
     if (e > 0.6) { ctx.save(); ctx.globalAlpha *= (e - 0.6) / 0.4; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Acércate a un sitio y ${MOBILE ? 'toca Usar' : 'pulsa E'} · ${players.length} jugador${players.length > 1 ? 'es' : ''} en ${host}`, VW / 2, 60); ctx.restore(); }
   }
   drawLobbyGuide();
-  const best = parseFloat(store('asedio_mejor') || '0'), mon = `${getCoins()} monedas`; ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; { const w = Math.max(ctx.measureText(mon).width, best > 0 ? 142 : 0) + 28; panel(VW - w - 6, 18, w, best > 0 ? 50 : 34); }
+  const best = parseFloat(store('asedio_mejor') || '0'), mon = `${miles(getCoins())} monedas`; ctx.textAlign = 'right'; ctx.font = 'bold 16px Segoe UI, sans-serif'; { const w = Math.max(ctx.measureText(mon).width, best > 0 ? 142 : 0) + 28; panel(VW - w - 6, 18, w, best > 0 ? 50 : 34); }
   ctx.fillStyle = '#facc15'; ctx.fillText(mon, VW - 20, 40); if (best > 0) { ctx.font = '13px Segoe UI, sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.fillText(`Mejor tiempo: ${fmtTime(best)}`, VW - 20, 58); }
   ctx.textAlign = 'left';
 }
@@ -529,9 +529,9 @@ function drawUpgradeRow() {
     if (u.n > 1) { ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(u.n, x + sz, y + sz); ctx.fillStyle = '#fff'; ctx.fillText(u.n, x + sz, y + sz); }
   });
 }
-function upgradesHtml() {
+function upgradesHtml(fin) {
   const names = Object.keys(P.upgrades);
-  if (!names.length) return '<em class="vacio">Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.</em>';
+  if (!names.length) return `<em class="vacio">${fin ? 'Esta vez no has elegido ninguna mejora.' : 'Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.'}</em>`;
   return names.map(n => {
     const u = P.upgrades[n];
     return `<span class="mej"${u.color ? ` style="--mc:${u.color}"` : ''}>${iconHtml(u.icon || 'star', u.color || u.ic || '#facc15', u.gold)}<b>${n}</b>${u.n > 1 ? `<u>×${u.n}</u>` : ''}</span>`;
@@ -542,7 +542,7 @@ function pauseGame() {
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
-  $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', Math.round(stats.damage).toLocaleString('es-ES')]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
+  $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', miles(stats.damage)]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
   fichaHtml('pause'); $('pauseList').innerHTML = upgradesHtml(); iconPinta($('pauseList'));
   showOverlay('pause');
 }
@@ -572,19 +572,19 @@ function showGameOver(quit) {
     ['Personaje', P.c.name], ['Modo', (MODES[game.mode] || MODES.normal).name], ['Tiempo', fmtTime(game.t)],
     ['Oleada', game.wave], ['Nivel', P.level],
     ['Enemigos eliminados', stats.kills], ['Jefes derrotados', stats.bosses],
-    ['Daño total', Math.round(stats.damage).toLocaleString('es-ES')], ['Golpe más fuerte', Math.round(stats.maxHit)],
+    ['Daño total', miles(stats.damage)], ['Golpe más fuerte', miles(stats.maxHit)],
     ['Críticos', stats.crits], ['Rayos caídos', stats.bolts],
     ['Habilidad usada', stats.abilities + ' veces'], ['Ultis lanzadas', P.ults],
     ['Objetos recogidos', stats.items], ['Mapa', BIOMES[curBiome].name],
-    ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))], ['Monedas totales', getCoins()],
+    ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))], ['Monedas totales', miles(getCoins())],
   ];
   if (P.c.kind === 'strum') rows.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
-  const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => Math.round(v).toLocaleString('es-ES')]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
+  const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => miles(v)]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
   fichaHtml('over'); $('over').classList.toggle('record', record);
   $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
-  $('overList').innerHTML = upgradesHtml(); iconPinta($('overList'));
+  $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList'));
   showOverlay('over');
 }
 function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor
@@ -912,12 +912,10 @@ function drawHealBeams(cx, cy) {
       ctx.restore(); }
     // Enten: los peces del Pez dorado y los espejos del Espejo carmesí los dibuja 92-enten.js
     if (Q.think > 0 || Q.r100 > 0) {   // el aura de Vegeta la dibuja 88-vegeta.js y la de Broly 50-broly.js
-      const x = Q.x - cx, y = Q.y - cy, col = Q.think > 0 ? '217,119,87' : Q.lssj > 0 ? '74,222,128' : Q.r100 > 0 ? '249,168,212' : '56,189,248', R = Q.r * (Q.lssj > 0 ? 2.4 : 2);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const aa = k * TAU / 7 + game.t * 2, fl = 0.8 + 0.3 * Math.sin(game.t * 12 + k * 2); ctx.fillStyle = `rgba(${col},.22)`; ctx.beginPath(); ctx.moveTo(x + Math.cos(aa - 0.4) * Q.r, y + Math.sin(aa - 0.4) * Q.r); ctx.lineTo(x + Math.cos(aa) * R * fl, y + Math.sin(aa) * R * fl); ctx.lineTo(x + Math.cos(aa + 0.4) * Q.r, y + Math.sin(aa + 0.4) * Q.r); ctx.fill(); }
-      ctx.fillStyle = `rgba(${col},.15)`; circle(x, y, Q.r * 1.5); ctx.fill(); ctx.restore();
-      if (Q.r100 > 0) { ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('100 %', x, y - Q.r * 2.3); } }
+      const x = Q.x - cx, y = Q.y - cy;
+      efPoder(ctx, x, y, Q.r, Q.think > 0 ? 'coral' : 'rosa', Math.min(1, (Q.think || Q.r100) * 2) * 0.9, game.t); }
     if (Q.c.id === 'subaru' && Q.parryT > 0) { const x = Q.x - cx, y = Q.y - cy; efReloj(ctx, x, y, Q.r + 26, clamp(Q.parryT / (1 + (Q.parryLong || 0)), 0, 1), game.t); }
-    if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1 * Math.sin(game.t * 6); ctx.fillStyle = '#fbbf24'; circle(x, y, Q.r + 14); ctx.fill(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; circle(x, y, 400); ctx.stroke(); ctx.restore(); }
+    if (Q.c.id === 'escudera' && Q.rally > 0) { const x = Q.x - cx, y = Q.y - cy, al = Math.min(1, Q.rally * 2); efAura(ctx, x, y, 400, '#fbbf24', 0.55 * al, game.t); efPoder(ctx, x, y, Q.r, 'oro', 0.85 * al, game.t); }
   }
   for (const Q of players) {
     if (!Q.dead && Q.beamAlly) { const sx = Q.x - cx, sy = Q.y - cy, tx = Q.beamAlly[0] - cx, ty = Q.beamAlly[1] - cy, col = Q.c.id === 'angel' ? '#fde047' : '#ef4444'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[12, 0.18], [6, 0.4], [2.5, 0.95]]) { ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + tx) / 2 + Math.sin(game.t * 5) * 14, (sy + ty) / 2, tx, ty); ctx.stroke(); } ctx.restore(); }
@@ -928,17 +926,7 @@ function drawHealBeams(cx, cy) {
       const col = ang ? (Q.beamDmgMode && T === players.find(o => o.idx === Q.beamIdx) ? '#60a5fa' : '#fde047') : (Q.uber > 0 ? '#fde68a' : '#ef4444');
       const tx = T.x - cx, ty = T.y - cy;
       if (ang) { drawAgBeam(Q, T, sx, sy, tx, ty, col === '#60a5fa'); continue; }   // 65-angel.js
-      drawMdBeam(Q, T, sx, sy, tx, ty); continue;   // pistola de curación del Médico (66-medico.js)
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      if (T === Q) {   // rayo sobre uno mismo: anillo que gira
-        ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, Q.r + 10, game.t * 4, game.t * 4 + Math.PI * 1.4); ctx.stroke();
-        ctx.globalAlpha = 0.25; ctx.fillStyle = col; circle(tx, ty, Q.r + 6); ctx.fill(); ctx.restore(); continue;
-      }
-      const mx = (sx + tx) / 2 + Math.sin(game.t * 5) * 14, my = (sy + ty) / 2 + Math.cos(game.t * 4) * 14;
-      for (const [w, a] of [[12, 0.18], [6, 0.4], [2.5, 0.95]]) { ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, tx, ty); ctx.stroke(); }
-      for (let k = 0; k < 5; k++) { const f = ((game.t * 1.6 + k / 5) % 1), px = (1 - f) * (1 - f) * sx + 2 * (1 - f) * f * mx + f * f * tx, py = (1 - f) * (1 - f) * sy + 2 * (1 - f) * f * my + f * f * ty; ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; circle(px, py, 3); ctx.fill(); }
-      ctx.globalAlpha = 0.35; ctx.fillStyle = col; circle(tx, ty, T.r + 8); ctx.fill();
-      ctx.restore();
+      drawMdBeam(Q, T, sx, sy, tx, ty);   // pistola de curación del Médico (66-medico.js)
     }
   }
 }
