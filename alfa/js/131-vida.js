@@ -31,7 +31,8 @@ function vdTick(Q) {   // una vez por fotograma y jugador
   V.vx += (vx - V.vx) * f; V.vy += (vy - V.vy) * f;
   const sp = Math.hypot(V.vx, V.vy), ca = Math.cos(Q.angle), sa = Math.sin(Q.angle);
   V.sp = sp; V.m += (clamp(sp / 130, 0, 1) - V.m) * f; const S = V.S = vdStyle(Q.c), aire = Q.jump || Q.flight || Q.burrow || Q.submerged || Q.dash; if (!aire) V.ph += Math.min(sp * left / S.z * TAU / clamp((Q.c.r || 16) / 16, 0.85, 1.4), left * 21);   // los pasos van con lo que recorre: los pies no patinan
-  V.pie = S.pie === undefined ? 1 : S.pie; V.br = S.br === undefined ? 1 : S.br; const F = 1 - Math.exp(-7 * left); V.h = (V.h || 0) + ((S.alt === 1 ? 1 : S.alt === 2 ? V.m : 0) * (Q.breath || Q.anim || Q.kiCharge ? 0.15 : 1) - (V.h || 0)) * F; V.oc = (V.oc || 0) + ((V.atk < 0.3 || V.kick > 0.05 || Q.anim || Q.breath ? 1 : 0) - (V.oc || 0)) * (1 - Math.exp(-14 * left));
+  V.pie = S.pie === undefined ? 1 : S.pie; V.br = S.br === undefined ? 1 : S.br; V.tir = Q.fireCd > 0 || V.atk < 0.3 || V.kick > 0.05 ? 0 : (V.tir === undefined ? 9 : V.tir) + left;   // al disparar vuela más bajo: los tiros salen a la altura de la mano
+  const F = 1 - Math.exp(-7 * left); V.h = (V.h || 0) + ((S.alt === 1 ? 1 : S.alt === 2 ? V.m : 0) * (Q.breath || Q.anim || Q.kiCharge ? 0.15 : V.tir < 0.5 ? 0.3 : 1) - (V.h || 0)) * F; V.oc = (V.oc || 0) + ((V.atk < 0.3 || V.kick > 0.05 || Q.anim || Q.breath ? 1 : 0) - (V.oc || 0)) * (1 - Math.exp(-14 * left));
   V.fx = sp > 8 ? (V.vx * ca + V.vy * sa) / sp : 1; V.fy = sp > 8 ? (-V.vx * sa + V.vy * ca) / sp : 0;   // dirección del paso vista desde el cuerpo
   const run = Math.min(1, sp / 300);
   for (let h = left; h > 0; h -= 1 / 60) {   // a pasos cortos para que el muelle sea estable con pocos FPS
