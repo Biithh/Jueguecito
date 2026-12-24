@@ -920,7 +920,7 @@ const ETYPES = {
                ranged: { far: 380, near: 270, cd: 2.4, speed: 230, dmg: 9 } },
   murcielago:{ name: 'Murciélago', r: 10, hp: 8,  speed: 170, dmg: 6,  xp: 1, color: '#7c3aed', dark: '#2e1065' },
   babosa:    { name: 'Babosa',    r: 17, hp: 28,  speed: 55,  dmg: 9,  xp: 2, color: '#84cc16', dark: '#365314' },
-  babosita:  { name: 'Babosita',  r: 9,  hp: 8,   speed: 95,  dmg: 5,  xp: 1, color: '#a3e635', dark: '#3f6212' },
+  babosita:  { name: 'Babosita',  r: 9,  hp: 8,   speed: 95,  dmg: 5,  xp: 1, color: '#f0d638', dark: '#5a4a08' },
   kamikaze:  { name: 'Kamikaze',  r: 13, hp: 12,  speed: 125, dmg: 0,  xp: 2, color: '#f97316', dark: '#111827', body: '#374151', boomDmg: 18 },
   golem:     { name: 'Gólem',     r: 32, hp: 240, speed: 40,  dmg: 26, xp: 9, color: '#78716c', dark: '#292524' },
   fantasma:  { name: 'Espectro',  r: 14, hp: 22,  speed: 95,  dmg: 10, xp: 2, color: '#e0e7ff', dark: '#6366f1' },
