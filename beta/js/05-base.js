@@ -344,43 +344,18 @@ function rollChoices() {
     cards: P.choices.map(ch => {
       if (ch.type === 'perk') {
         const lv = P.perkLv[ch.p.id] || 0, tier = ch.p.tier || 2, gold = tier === 3, evo = tier === 4, ik = iconFor(ch.p.name, ch.p.desc);
-        return { border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `★ Legendaria de ${P.c.name}` : evo ? `◆ Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
+        return { t: gold ? 'leg' : evo ? 'evo' : tier === 1 ? 'menor' : 'propia', mio: 1, lv, max: ch.p.max, border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `Legendaria de ${P.c.name}` : evo ? `Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
                  labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: ch.p.desc,
-                 change: ch.p.max > 1 ? `Nivel ${lv} → <b>${lv + 1}</b> (máx. ${ch.p.max})` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
+                 change: ch.p.max > 1 ? `<span>Nivel <b>${lv + 1}</b></span>` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
-      return { border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `${a} → <b>${b}</b>`, ik, ic: ICON_COLOR[ik] };
+      return { t: ['comun', 'rara', 'epica'][RARITIES.indexOf(ch.r)] || 'comun', border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `<span>${a} → <b>${b}</b></span>`, ik, ic: ICON_COLOR[ik] };
     }),
   };
 }
-function showCards(data, onPick) {
-  $('luTitle').textContent = data.title;
-  { const n = me ? me.pendingUps || 0 : 0; $('luSub').textContent = 'Elige una mejora (clic o teclas 1, 2, 3)' + (n > 1 ? ` · te quedan ${n}` : '') + (players.length < 2 ? ' · Esc: guardarlas para luego' : ''); }
-  const wrap = $('upCards');
-  wrap.innerHTML = '';
-  data.cards.forEach((cd, i) => {
-    const el = document.createElement('button');
-    el.className = 'card up' + (cd.gold ? ' legendary' : '');
-    el.style.borderColor = cd.border; el.style.setProperty('--rc', cd.border); el.style.animationDelay = (i * 0.07) + 's';
-    el.innerHTML = `<div class="key">${i + 1}</div><canvas class="upicon"></canvas><div class="rarity" style="color:${cd.labelCol}">${cd.label}</div>
-      <div class="up-name"${cd.nameCol ? ` style="color:${cd.nameCol}"` : ''}>${cd.name}</div><div class="up-desc">${cd.desc}</div>
-      <div class="up-change">${cd.change}</div>`;
-    paintCardIcon(el, cd.ik, cd.ic, cd.gold);
-    el.addEventListener('click', () => onPick(i));
-    wrap.appendChild(el);
-  });
-  cardsReadyAt = performance.now() + 350;
-  levelUpPick = onPick;
-  showOverlay('levelup');
-}
+function showCards(data, onPick) { Mejoras.cartas(data, onPick); }   // mejoras-vista.js
 let levelUpPick = null;
-function showWaiting(text) {
-  $('luTitle').textContent = 'Esperando…';
-  $('luSub').textContent = text;
-  $('upCards').innerHTML = '';
-  levelUpPick = null;
-  showOverlay('levelup');
-}
+function showWaiting(text) { Mejoras.espera(text); }
 function openLevelUp() {
   game.wantLevel = false;
   state = 'levelup';
@@ -390,7 +365,7 @@ function openLevelUp() {
 }
 function offerChoices(Q) {
   const data = withPlayer(Q, rollChoices);
-  if (Q === me) { showCards(data, i => chooseUpgrade(i)); sfx('level'); }
+  if (Q === me) { showCards(data, i => chooseUpgrade(i)); }
   else netSendTo(grOf(Q), { k: 'lu', d: data });
 }
 function chooseUpgrade(i) {
@@ -409,7 +384,7 @@ function applyChoice(Q, i) {
     P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: ICON_COLOR[icon] || '#facc15', gold };
     P.pendingUps--;
     if (P.freeUps > 0) P.freeUps--;
-    addText(P.x, P.y - 40, name, color || '#4ade80', 18, true);
+    if (!(P.pendingUps > 0)) { addText(P.x, P.y - 40, name, color || '#4ade80', 18, true); Mejoras.luce(P, gold ? '#facc15' : ch.type === 'perk' ? P.c.color : ICON_COLOR[icon] || '#4ade80'); }
   });
   if (Q.pendingUps > 0) offerChoices(Q);
   else if (Q === me) { if (players.some(q => q.pendingUps > 0)) showWaiting('Tu compañero está eligiendo su mejora. La partida sigue cuando termine.'); }
@@ -423,15 +398,16 @@ function applyChoice(Q, i) {
 const ICON_BY_NAME = { 'Ojo certero': 'crosshair', 'Golpe brutal': 'burst', 'Potencia': 'sword', 'Gatillo rápido': 'fast', 'Manos rápidas': 'reload',
   'Cargador ampliado': 'ammo', 'Botas ligeras': 'boot', 'Corazón fuerte': 'heart', 'Regeneración': 'heartplus', 'Imán': 'magnet', 'Tormenta': 'bolt',
   'Pólvora': 'bomb', 'Escarcha': 'snow', 'Vampirismo': 'drop', 'Perforación': 'pierce', 'Multidisparo': 'multi', 'Armadura': 'shield',
-  'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame' };
+  'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame',
+  'Subidón': 'flame', 'Segundo aire': 'heartplus', 'Última resistencia': 'shield', 'Espíritu de equipo': 'clones', 'Brazos largos': 'reach', 'Munición gruesa': 'ammo', 'Rebote': 'reload', 'Espinas': 'burst', 'Ejecutor': 'sword', 'Adrenalina': 'fast', 'Segunda oportunidad': 'heart' };
 function iconFor(name, desc) {
   if (ICON_BY_NAME[name]) return ICON_BY_NAME[name];
   const d = (name + ' ' + (desc || '')).toLowerCase();
   const rules = [['congel|hielo|escarcha|frío', 'snow'], ['fuego|quem|llama|infierno', 'flame'], ['rayo|trueno|eléctr', 'bolt'], ['explo|bomba|granada', 'bomb'],
     ['veneno|ácido|acido|sangre', 'drop'], ['clon|ejército|brotes', 'clones'], ['escudo|barrera|invencible|burbuja|intocable', 'shield'],
     ['cura|vida', 'heart'], ['tiempo de espera|a menudo|recarg', 'hourglass'], ['velocidad de ataque|cadencia|rápid|veloz|ráfaga', 'fast'],
-    ['alcance|largo|lejos|brazos', 'reach'], ['orbe|proyectil|lanzas|dardo|bumer|cuchillo|misil|runa|onda|puño|gota|bala', 'multi'],
-    ['crít', 'crosshair'], ['daño|fuerte|potente|pesado|filo|afilad', 'sword'], ['velocidad|pies|correr', 'boot']];
+    ['alcance|largo|lejos|brazos', 'reach'], ['orbe|proyectil|lanzas|dardo|bumer|cuchillo|misil|runa|onda|puño|gota|bala|perdig|flecha|shuriken|disparo', 'multi'],
+    ['crít', 'crosshair'], ['daño|fuerte|potente|pesado|filo|afilad|tajo|golpe|espada', 'sword'], ['velocidad|pies|correr', 'boot']];
   for (const [re, k] of rules) if (new RegExp(re).test(d)) return k;
   return 'star';
 }
@@ -470,6 +446,7 @@ function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tam
 }
 const iconCache = new Map();
 function iconCanvas(k, col, gold) {
+  const m = Mejoras.ficha(k, col, gold); if (m) return m;   // el icono modelado; mientras carga la hoja, el dibujo de siempre
   const key = k + col + (gold ? 'g' : '');
   if (iconCache.has(key)) return iconCache.get(key);
   const c = document.createElement('canvas'); c.width = c.height = 96;
@@ -485,9 +462,6 @@ function iconCanvas(k, col, gold) {
   iconCache.set(key, c);
   return c;
 }
-const iconUrlCache = new Map();
-function iconUrl(k, col, gold) { const key = k + col + (gold ? 'g' : ''); if (!iconUrlCache.has(key)) iconUrlCache.set(key, iconCanvas(k, col, gold).toDataURL()); return iconUrlCache.get(key); }
-function paintCardIcon(el, k, col, gold) { const cvs = el.querySelector('canvas.upicon'); if (!cvs) return; cvs.width = cvs.height = 96; cvs.getContext('2d').drawImage(iconCanvas(k, col, gold), 0, 0); }
 // fila de iconos de lo que llevas, abajo en el centro
 function drawUpgradeRow() {
   const list = Object.entries(P.upgrades);
@@ -506,7 +480,7 @@ function upgradesHtml() {
   if (!names.length) return 'Sin mejoras todavía.';
   return 'Mejoras: ' + names.map(n => {
     const u = P.upgrades[n];
-    return `<span${u.color ? ` style="color:${u.color};border-color:${u.color}"` : ''}><img src="${iconUrl(u.icon || 'star', u.ic || '#facc15', u.gold)}" alt="">${n}${u.n > 1 ? ' ×' + u.n : ''}</span>`;
+    return `<span${u.color ? ` style="color:${u.color};border-color:${u.color}"` : ''}>${Mejoras.html(u.icon || 'star', u.ic || '#facc15', u.gold)}${n}${u.n > 1 ? ' ×' + u.n : ''}</span>`;
   }).join('');
 }
 function pauseGame() {
@@ -607,7 +581,7 @@ window.addEventListener('keydown', e => {
   } else if (state === 'paused') {
     if (e.code === 'Escape') resumeGame();
   } else if (state === 'levelup') {
-    if (e.code === 'Escape' && players.length < 2 && net.role !== 'host') { me.choices = null; showOverlay(null); state = 'playing'; return; }   // guardar las mejoras para luego
+    if (e.code === 'Escape' && players.length < 2 && net.role !== 'host') { Mejoras.guarda(); me.choices = null; showOverlay(null); state = 'playing'; return; }   // guardar las mejoras para luego
     if (num !== undefined && num < 3 && !e.repeat && levelUpPick && performance.now() >= cardsReadyAt) levelUpPick(num);
   } else if (state === 'menu') {
     if (document.activeElement && document.activeElement.id === 'joinCode') return;

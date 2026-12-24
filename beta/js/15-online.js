@@ -476,7 +476,7 @@ function netGuestData(m) {
     if (m.n !== undefined) { if (net.lastN !== undefined && m.n <= net.lastN && net.lastN - m.n < 500) return; net.lastN = m.n; }   // foto vieja que llega tarde: fuera
     netApply(m);
   }
-  else if (m.k === 'lu') { if (state === 'netguest') { sfx('level'); mouse.down = false; showCards(m.d, i => { netSend({ k: 'pick', i }); showWaiting('Esperando…'); }); } }
+  else if (m.k === 'lu') { if (state === 'netguest') { mouse.down = false; showCards(m.d, i => { netSend({ k: 'pick', i }); showWaiting('Esperando…'); }); } }
   else if (m.k === 'luw') { if (state === 'netguest') showWaiting('Tu compañero está eligiendo su mejora. La partida sigue cuando termine.'); }
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
   else if (m.k === 'forge') { if (state === 'netguest') { mouse.down = false; buildForgeCards(m.sel, i => { netSend({ k: 'fsel', i }); showOverlay(null); }); } }
