@@ -2693,3 +2693,4 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Hecho: las 70 variantes salen del gachapón (cápsula irisada), se canjean por fragmentos y se ven con candado en el vestuario; a quien ya llevaba una puesta se le queda.
 - Probado: 4000 tiradas simuladas (ninguna repetida ni de un personaje que falte), las 70 variantes en partida, los 327 personajes y móvil, sin errores.
 - Economía: cambia. Las variantes eran gratis y ahora hay que conseguirlas.
+- Comprobado después: los diez jefes quedan expuestos en casi todas sus mecánicas (el Rey de los Huesos, 5 de 5); mejoras elegidas por el invitado, con el dedo, con efectos en bajo y desde un cofre; fusión con la G y ataque con la C desde dos pantallas (simulado).
