@@ -2247,7 +2247,7 @@ function drawEnemy(e, cx, cy) {
   const fo = !!FO[foKey(e)]; if (!fo) volume(x, y, e.r * 0.98, false);
   if (!fo) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = e.flash > 0 ? '#ffffff' : '#fb7185'; ctx.globalAlpha = e.flash > 0 ? 0.9 : 0.35; ctx.lineWidth = e.flash > 0 ? 3 : 1.6; ctx.beginPath(); ctx.arc(x, y, e.r * 0.98, 0.25, 1.75); ctx.stroke(); ctx.restore(); }   // luz de contorno rojiza (enemigo); blanca al recibir un golpe
   const r = e.r, ty = e.type;
-  if (e.haste > 0) { ctx.strokeStyle = 'rgba(244,114,182,.7)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - r - 4 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.lineTo(x - r - 12 - k * 5, y - r * 0.5 + k * r * 0.5); ctx.stroke(); } }
+  if (e.haste > 0) efPrisa(ctx, e, x, y, 1, true);   // acelerado por el Tambor o por el mapa
   if (e.skeleton && !fo) { ctx.fillStyle = '#f1f5f9'; circle(x, y, r * 0.62); ctx.fill(); ctx.fillStyle = '#0f172a'; for (const s2 of [-1, 1]) { circle(x + s2 * r * 0.25, y - r * 0.1, r * 0.16); ctx.fill(); } ctx.fillRect(x - r * 0.25, y + r * 0.25, r * 0.5, 2); }
   if (ty === 'blindado') { if (!fo) { hrect(x - r * 0.7, y - r * 0.2, r * 1.4, r * 0.4, '#0f172a', null, 0, 2); ctx.fillStyle = '#f87171'; ctx.fillRect(x - r * 0.5, y - r * 0.08, r, r * 0.16); }
     if (e.guard > 0) efBurbuja(ctx, x, y, r + 10, '#c9d6ea', 0.9, game.t * 1.4 + (e.seed || 0) * 7); }
