@@ -336,14 +336,14 @@ function playerDelta(Q, full, g) {
   }
   return d;
 }
-const EN_FULL = ['lion','raptor','griever','ivc','cap','salt','ivx','ivy','pk','pn','pc','gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
+const EN_FULL = ['id','par','lion','raptor','griever','ivc','cap','salt','ivx','ivy','pk','pn','pc','gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
 const BU_FULL = ['bas', 'srcX','srcY','leRocket','kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
-    | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0) | (e.scared > 0 ? 1024 : 0) | (e.fcold > 0 ? 2048 : 0) | (e.stoneT && Propios.isStone(e) ? 4096 : 0);
+    | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0) | (e.scared > 0 ? 1024 : 0) | (e.fcold > 0 ? 2048 : 0) | (e.stoneT && Propios.isStone(e) ? 4096 : 0) | (Fauna.es[e.type] ? 8192 : 0) | (e.guard > 0 ? 16384 : 0);
   const q = [e._id, r1(e.x), r1(e.y), Math.max(0, Math.round(e.hp / e.maxHp * 1000)), f];
-  if (f & 256) q.push(e.dot.color); if (f & 128) q.push(+e.fuse.toFixed(2)); if (f & 512) q.push(e.frost); if (f & 2048) q.push(+e.fcold.toFixed(1));
+  if (f & 256) q.push(e.dot.color); if (f & 128) q.push(+e.fuse.toFixed(2)); if (f & 512) q.push(e.frost); if (f & 2048) q.push(+e.fcold.toFixed(1)); if (f & 8192) q.push(e.fm || 0, e.fa === undefined ? null : +e.fa.toFixed(2), Math.round(e.fv || 0), e.hundido ? 1 : 0);
   if(e.gfCall>game.t||e.ktTS>game.t)q.push(e.ktMk||0,e.ktMkO||0,e.ktMkT||0,e.nvWet||0,e.kvScan||0,e.nvWeak||0,e.kvVisto||0,e.kvOjo||0,e.gfCall||0,e.ktTS||0);
   else if(e.kvVisto>game.t)q.push(e.ktMk||0,e.ktMkO||0,e.ktMkT||0,e.nvWet||0,e.kvScan||0,e.nvWeak||0,e.kvVisto,e.kvOjo);
   else if(e.nvWet>game.t||e.kvScan>game.t)q.push(e.ktMk||0,e.ktMkO||0,e.ktMkT||0,e.nvWet||0,e.kvScan||0,e.nvWeak||0);
@@ -562,7 +562,7 @@ function netApply(sn) {
     addSample(e, sn.t, q[1], q[2]);
     const f = q[4]; let i = 5;
     e.hp = e.maxHp * q[3] / 1000; e.flash = f & 1 ? 0.05 : 0; e.stun = f & 2 ? 1 : 0; e.slow = f & 4 ? 1 : 0; e.frozen = f & 8 ? 1 : 0; e.ghostly = !!(f & 16); e.shootT = f & 32 ? 0.1 : 1; e.charm = f & 64 ? 1 : 0;
-    e.scared = f & 1024 ? 1 : 0; if (f & 4096) { e.stoneF = false; e.stoneT = game.t + (e._st ? .4 : 3); } else if (e.stoneT) e.stoneT = 1e-9; e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0; e.fcold = f & 2048 ? q[i++] : 0;
+    e.scared = f & 1024 ? 1 : 0; if (f & 4096) { e.stoneF = false; e.stoneT = game.t + (e._st ? .4 : 3); } else if (e.stoneT) e.stoneT = 1e-9; e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0; e.fcold = f & 2048 ? q[i++] : 0; e.guard = f & 16384 ? 1 : 0; if (f & 8192) { e.fm = q[i++]; const a = q[i++]; e.fa = a === null ? undefined : a; e.fv = q[i++]; e.hundido = !!q[i++]; if (e.type === 'devorador' && e.fv) e.r = e.fv; }
     e.ktMk=q[i++]||0;e.ktMkO=q[i++];e.ktMkT=q[i++]||0;e.nvWet=q[i++]||0;e.kvScan=q[i++]||0;e.nvWeak=q[i++]||0;e.kvVisto=q[i++]||0;e.kvOjo=q[i++]||0;e.gfCall=q[i++]||0;e.ktTS=q[i]||0;
   }, 'en');
   const setB = (b, q) => { b.x0 = q[1]; b.y0 = q[2]; b.vx = q[3]; b.vy = q[4]; b.t0 = sn.t; if (q.length > 5) b.ret = !!q[5]; };
@@ -621,7 +621,7 @@ function guestPredict(dt) {
   const sp = moveSpeed();
   me.x = clamp(me.x + mx * sp * dt, me.r, WORLD.w - me.r); me.y = clamp(me.y + my * sp * dt, me.r, WORLD.h - me.r);
   if (game.arena) keepInArena(me, game.arena);
-  pushOutSolids(me);
+  pushOutSolids(me); Choque.yo(dt); pushOutSolids(me);
   if (net.corr) {   // corrección suave
     const k = Math.min(1, dt * 6), cx2 = net.corr.x * k, cy2 = net.corr.y * k;
     me.x += cx2; me.y += cy2; net.corr.x -= cx2; net.corr.y -= cy2;

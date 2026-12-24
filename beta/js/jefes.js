@@ -55,7 +55,7 @@ const Jefes = (() => {
     e.mT = (e.mT === undefined ? 7 : e.mT) - dt; if (e.mT > 0 || e.inv > 0 || (m.lista && !m.lista(e))) return false;
     e.mk = 1; e.mt = 0; e.mn = 0; e.mAlt = 0; m.ini(e, ph); return true;
   }
-  const mult = e => e.type !== 'jefe' ? 1 : (e.vul > 0 ? 1.5 : 1) * (e.esc > 0 ? .3 : 1);
+  const mult = e => e.type !== 'jefe' ? (e.vul > 0 ? 1.5 : 1) : (e.vul > 0 ? 1.5 : 1) * (e.esc > 0 ? .3 : 1);
   function pasoPieza(q, dt) {   // desde enemyStep: no andan ni se las empuja; las lleva su jefe
     q.pt += dt; if (q.dot) { q.dot.t -= dt; q.dot.tick -= dt; if (q.dot.tick <= 0) { q.dot.tick = .5; const w = q.dot.o && players.includes(q.dot.o) ? q.dot.o : P; asP(w, () => damageEnemy(q, q.dot.dps * .5 * P.dmgMult, true)); } if (q.dot && q.dot.t <= 0) q.dot = null; }
     q.frozen = q.stun = q.charm = q.scared = 0; const b = game.boss; if (!b || b.dead) { q.dead = true; return; }

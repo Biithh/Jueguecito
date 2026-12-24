@@ -1439,7 +1439,7 @@ function charmStep(e, dt) {
   const own = e.charmO && players.includes(e.charmO) ? e.charmO : me;
   if (tgt) {
     const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy) || 1;
-    if (d > e.r + tgt.r) { e.x += dx / d * e.speed * 1.25 * dt; e.y += dy / d * e.speed * 1.25 * dt; }
+    if (d > e.r + tgt.r + 5) { e.x += dx / d * e.speed * 1.25 * dt; e.y += dy / d * e.speed * 1.25 * dt; }
     else if (e.charmTick <= 0) { e.charmTick = 0.4; asP(own, () => damageEnemy(tgt, 12 + e.dmg * 1.5)); burst(tgt.x, tgt.y, '#c084fc', 3, 90, 2); }
   } else if (own) { const dx = own.x - e.x, dy = own.y - e.y, d = Math.hypot(dx, dy) || 1; if (d > 80) { e.x += dx / d * e.speed * dt; e.y += dy / d * e.speed * dt; } }
   if (e.charm <= 0) {

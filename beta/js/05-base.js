@@ -913,7 +913,7 @@ function applyDot(e, dps, t, color) {
   if (!e.dot || e.dot.dps <= dps) e.dot = { dps, t, color, tick: e.dot ? e.dot.tick : 0.5, o: P };
   else e.dot.t = Math.max(e.dot.t, t);
 }
-function stun(e, t) { if (!e.dead) e.stun = Math.max(e.stun || 0, e.type === 'jefe' ? t * 0.5 : t); }
+function stun(e, t) { if (!e.dead && !e.hundido) e.stun = Math.max(e.stun || 0, e.type === 'jefe' ? t * 0.5 : t); }
 function bulletOut(x, y, a, speed, dmg, opts) {
   const b = Object.assign({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, sp: speed, dmg, life: 1, hitsLeft: 1, hit: [],
                             r: 4, color: '#fff', knock: 4, style: 'tracer', rot: a }, opts || {});

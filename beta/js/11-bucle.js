@@ -82,7 +82,7 @@ function update(dt) {
     if (e.dead || e.dhc !== undefined || e.dhBoss) continue;   // los trozos de hielo no se mueven
     withPlayer(nearestPlayer(e.x, e.y) || me, () => enemyStep(e, dt * warp));
   }
-  if (warp > 0) separate();
+  Choque.paso(dt, warp <= 0);   // nadie se atraviesa (choque.js)
   if (players.length > 1) for (const e of enemies) { const h = e.hist || (e.hist = []); h.push([game.t, e.x, e.y]); while (h.length > 2 && game.t - h[0][0] > 0.3) h.shift(); }
   enemies = enemies.filter(e => !e.dead);
 
@@ -570,6 +570,7 @@ function updateOwnedZones(dt, Q) {
 function enemyStep(e, dt) {
   curEnemyStep = e;
   if (e.type === 'pieza') { e.flash -= dt; Jefes.pasoPieza(e, dt); return; }
+  if (e.hundido) e.stun = e.frozen = e.scared = e.confuse = 0;   // bajo tierra no le alcanza nada (fauna.js)
   if (e.salt && Eventos.enemigo(e, dt)) { e.flash -= dt; return; }   // saltando fuera de la grieta
   e.flash -= dt; e.wob += dt * 8;
   if (e.haste > 0) e.haste -= dt;
@@ -617,7 +618,7 @@ function enemyStep(e, dt) {
   if (e.scared > 0) {   // asustado por la superpastilla: huye y si le toca Ñam, se lo come
     e.scared -= dt;
     let eater = null;
-    for (const Q of players) if (!Q.dead && Q.pill > 0 && d2(Q.x, Q.y, e.x, e.y) < (Q.r + e.r) ** 2) eater = Q;
+    for (const Q of players) if (!Q.dead && Q.pill > 0 && d2(Q.x, Q.y, e.x, e.y) < (Q.r + e.r + 5) ** 2) eater = Q;
     if (eater) { withPlayer(eater, () => { P.eatChain = Math.min(4, (P.eatChain || 0) + 1); killEnemy(e); P.hp = Math.min(P.maxHp, P.hp + 3); addText(e.x, e.y - 20, String(100 * 2 ** P.eatChain), '#67e8f9', 15, true, 0.8); sfx('bite'); }); return; }
     const fx = e.x - P.x, fy = e.y - P.y, fd = Math.hypot(fx, fy) || 1, sp = e.speed * 0.3 * (e.slow > 0 ? 0.5 : 1);   // huyen, pero despacio para poder alcanzarlos
     if (e.stun > 0) { e.stun -= dt; return; }
@@ -655,8 +656,10 @@ function enemyStep(e, dt) {
     const sp = e.speed * (e.haste > 0 ? 1.45 : 1) * (e.slow > 0 ? 0.45 : 1) * spm * (e.chill > 0 ? 1 - Math.min(0.75, e.chill / 120) : 1) * fcoldSpeed(e);
     e.slow -= dt;
     if (e.chill > 0) { e.chillT = (e.chillT || 0) - dt; if (e.chillT <= 0) e.chill = Math.max(0, e.chill - 20 * dt); }
-    const rg = e.t.ranged, rod = pfDetour(e, dt, d, sp);
-    if (rod) { e.x += rod[0] * sp * dt; e.y += rod[1] * sp * dt; }
+    const rg = e.t.ranged, fa = Fauna.paso(e, dt, d, sp), rod = fa ? null : pfDetour(e, dt, d, sp);   // los de cada mapa llevan su propia cabeza (fauna.js)
+    if (e.dead) return;
+    if (fa) ;
+    else if (rod) { e.x += rod[0] * sp * dt; e.y += rod[1] * sp * dt; }
     else if (rg) {
       let dir = d > rg.far ? 1 : d < rg.near ? -1 : 0;
       const pw = dir >= 0 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
@@ -707,7 +710,7 @@ function enemyStep(e, dt) {
     if (s.d < e.r + 8) { const nx = (e.x - s.cx) / (s.d || 1), ny = (e.y - s.cy) / (s.d || 1); e.x = s.cx + nx * (e.r + 8); e.y = s.cy + ny * (e.r + 8); }
   }
   if (game.arena) keepInArena(e, game.arena);
-  if (e.type !== 'jefe' && e.type !== 'murcielago' && e.type !== 'fantasma') pushOutSolids(e);
+  if (e.type !== 'jefe' && e.type !== 'murcielago' && e.type !== 'fantasma' && !e.hundido) pushOutSolids(e);
   if (P.barrier > 0 && e.type !== 'jefe') {   // el escudo del paladín no les deja pasar
     const bx = e.x - P.x, by = e.y - P.y, bd = Math.hypot(bx, by) || 1, min = 72 + e.r;
     if (bd < min && Math.abs(angDiff(Math.atan2(by, bx), P.angle)) < 1.0) { e.x = P.x + bx / bd * min; e.y = P.y + by / bd * min; P.barrierHp -= e.dmg * dt * 1.5; }
@@ -733,7 +736,7 @@ function enemyStep(e, dt) {
     P.inf -= (e.type === 'jefe' ? 12 : e.elite ? 4 : 2) * dt * (P.sixEyes ? 0.5 : 1); P.infHit = 0.3;
     return;
   }
-  if (d < e.r + P.r && !P.dead && !(e.air > 0.3)) {
+  if (d < e.r + P.r + 3 && !P.dead && !(e.air > 0.3) && !e.hundido && e.t.dmg !== 0) {
     if (P.boost > 0 && e.type !== 'jefe') {          // Centella con turbo arrolla
       e.touchT -= dt;
       if (e.touchT <= 0) { e.touchT = 0.4; onHit(e, 30 * P.wDmg, -dx / d, -dy / d, 40); if (P.c.id === 'forjadora') glCarHit(e); }
@@ -761,32 +764,5 @@ function updateEffects(dt) {
   slashes = slashes.filter(s => s.t < s.life);
   for (const d of decals) d.t += dt;
   if (decals.length && decals[0].t > 30) decals = decals.filter(d => d.t < 30);
-}
-function separate() {
-  const cs = 60, cols = Math.ceil(WORLD.w / cs) + 1;
-  const grid = new Map();
-  for (const e of enemies) {
-    if (e.dead || e.dhc !== undefined || e.dhBoss) continue;
-    const k = Math.floor(e.x / cs) + Math.floor(e.y / cs) * cols;
-    let arr = grid.get(k); if (!arr) grid.set(k, arr = []); arr.push(e);
-  }
-  for (const e of enemies) {
-    if (e.dead || e.type === 'jefe' || e.dhc !== undefined || e.dhBoss) continue;
-    const cx = Math.floor(e.x / cs), cy = Math.floor(e.y / cs);
-    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
-      const arr = grid.get(cx + ox + (cy + oy) * cols); if (!arr) continue;
-      for (const o of arr) {
-        if (o === e) continue;
-        const dx = e.x - o.x, dy = e.y - o.y, min = e.r + o.r;
-        const dd = dx * dx + dy * dy;
-        if (dd < min * min && dd > 0.0001) {
-          const d = Math.sqrt(dd), push = (min - d) * 0.25;
-          const we = o.type === 'jefe' ? 1 : o.r / (e.r + o.r);
-          e.x += dx / d * push * we * 2; e.y += dy / d * push * we * 2;
-        } else if (dd <= 0.0001) { e.x += rand(-1, 1); e.y += rand(-1, 1); }
-      }
-    }
-    e.x = clamp(e.x, e.r, WORLD.w - e.r); e.y = clamp(e.y, e.r, WORLD.h - e.r);
-  }
 }
 

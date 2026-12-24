@@ -957,6 +957,17 @@ const ETYPES = {
   nigromante:{ name: 'Nigromante', r: 15, hp: 40, speed: 45,  dmg: 8,  xp: 5, color: '#6d28d9', dark: '#1e1b4b' },   // invoca esqueletos mientras viva
   mortero:   { name: 'Mortero',   r: 16, hp: 34,  speed: 40,  dmg: 8,  xp: 4, color: '#92400e', dark: '#292524' },   // lanza bombas donde estás
   tambor:    { name: 'Tambor',    r: 16, hp: 50,  speed: 62,  dmg: 9,  xp: 4, color: '#db2777', dark: '#500724' },   // acelera a los enemigos de alrededor
+  // los que solo salen en algunos mapas (fauna.js)
+  falange:   { name: 'Falange',    r: 18, hp: 50,  speed: 64,  dmg: 14, xp: 4, color: '#d8a24c', dark: '#6b3420' },   // escudo enorme: hay que rodearlo
+  matasanos: { name: 'Matasanos',  r: 14, hp: 38,  speed: 76,  dmg: 7,  xp: 5, color: '#5fcf8a', dark: '#1a1628' },   // cura con un hilo al más herido
+  escarbador:{ name: 'Escarbador', r: 16, hp: 40,  speed: 66,  dmg: 13, xp: 3, color: '#d9a55e', dark: '#6d3f28' },   // va bajo tierra y sale debajo de ti
+  ratero:    { name: 'Ratero',     r: 13, hp: 34,  speed: 158, dmg: 0,  xp: 3, color: '#8b9ac6', dark: '#2a2f4d' },   // roba monedas y huye
+  globo:     { name: 'Pez globo',  r: 15, hp: 26,  speed: 72,  dmg: 9,  xp: 3, color: '#ffb84a', dark: '#b4502a' },   // se hincha y suelta púas
+  carnero:   { name: 'Carnero',    r: 18, hp: 55,  speed: 74,  dmg: 15, xp: 4, color: '#e9dcc6', dark: '#8d6f62' },   // embiste en línea recta
+  gemelo:    { name: 'Gemelo',     r: 14, hp: 34,  speed: 84,  dmg: 11, xp: 3, color: '#7fe3f2', dark: '#235a86' },   // van de dos en dos con un rayo entre ellos
+  arponero:  { name: 'Arponero',   r: 16, hp: 42,  speed: 66,  dmg: 10, xp: 4, color: '#3f8f8a', dark: '#173a4a' },   // te engancha y tira de ti
+  zapador:   { name: 'Zapador',    r: 13, hp: 30,  speed: 108, dmg: 10, xp: 4, color: '#f0b23c', dark: '#6e4320' },   // siembra minas
+  devorador: { name: 'Devorador',  r: 20, hp: 85,  speed: 58,  dmg: 13, xp: 6, color: '#b25a8e', dark: '#45184a' },   // se come a los pequeños y crece
   jefe:      { name: 'Jefe',      r: 54, hp: 950, speed: 0,   dmg: 25, xp: 0, color: '#7c3aed', dark: '#2e1065' },
 };
 // jefes: cada uno pelea de una forma distinta

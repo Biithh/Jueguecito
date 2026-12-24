@@ -2277,11 +2277,13 @@ function render() {
   const darkGarden=Escena.domain();
   Pulido.floorLight(cx,cy);
   Propios.floor(cx,cy);
+  Fauna.suelo(cx,cy);
   Pulido.steps(cx,cy);
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
   for (const e of enemies) drawEnemy(e, cx, cy);
+  Fauna.aire(cx, cy);
   Pulido.drawShards(cx, cy);
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));

@@ -89,4 +89,4 @@ function auMaterias(H) {
 const AU_DEMAT = { tajazo: 'corte', iai: 'corte', lunas: 'corte', presion: 'golpe', impacto: 'golpe', llamas: 'fuego' };
 // timbre de «magic» (el toque suave de muchas técnicas) según la materia
 const AU_DEMAGIA = { fuego: 'aafire', infernal: 'aafire', plasma: 'plasma', agua: 'agua', tinta: 'ink', acido: 'paint', cristal: 'gqcrys', ki: 'ki', maldita: 'sombraS', rayo: 'zap', roca: 'aarock', comic: 'm_comic', confeti: 'm_luz', sombra: 'sombraS', cosmos: 'm_cosmos', pixel: 'm_pixel', vapor: 'whoosh', viento: 'dash', sonido: 'cuerda', luz: 'm_luz', magia: 'runa', metralla: 'mech', dato: 'tec', corte: 'swing', zarpa: 'dash', sierra: 'saw', golpe: 'whoosh' };
-const auFoe = {}; for (const [k, l] of Object.entries({ metal: 'blindado mortero', roca: 'golem', blando: 'babosa babosita arana', hueso: 'nigromante', aire: 'fantasma' })) for (const i of l.split(' ')) auFoe[i] = k;
+const auFoe = {}; for (const [k, l] of Object.entries({ metal: 'blindado mortero falange arponero zapador', roca: 'golem gemelo', blando: 'babosa babosita arana globo devorador', hueso: 'nigromante carnero', aire: 'fantasma' })) for (const i of l.split(' ')) auFoe[i] = k;

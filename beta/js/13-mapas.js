@@ -2167,7 +2167,7 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
   let sp = spriteCache.get(key);
   if (sp) return sp;
   if (!flash && spriteBudget <= 0) for (let k = 1; k < 10; k++) { sp = spriteCache.get(base + (fr + k) % 10); if (sp) return sp; }
-  const t = ETYPES[type], S = Math.ceil(r * 3.7 + 10), c = document.createElement('canvas');
+  const t = ETYPES[type.split(':')[0]], S = Math.ceil(r * 3.7 + 10), c = document.createElement('canvas');
   c.width = c.height = S * 2;
   const g = c.getContext('2d');
   if (flash) {   // versión clara del golpe: la misma imagen, aclarada
@@ -2231,7 +2231,8 @@ function drawEnemyRaw(e, cx, cy) {
     JefesVista.encima(e, x, y);
     return;
   }
-  const T = nearestPlayer(e.x, e.y) || P, ang = T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
+  if (e.hundido) return;   // solo se ve la tierra que remueve (fauna.js)
+  const T = nearestPlayer(e.x, e.y) || P, fau = Fauna.es[e.type], tip = fau ? Fauna.cual(e) : e.type, pos = fau ? Fauna.postura(e) : 1, ang = fau && e.fa !== undefined ? e.fa : T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
   if (e.type === 'fantasma') ctx.globalAlpha = e.ghostly ? 0.22 : 0.9;
   if (e.elite) {    // aura dorada de élite
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2248,10 +2249,11 @@ function drawEnemyRaw(e, cx, cy) {
   ctx.save(); ctx.translate(x, y);
   ctx.rotate(ang);
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
-  const sp = enemySprite(e.type, r, false, fr), fl = Pulido.flash(e);
+  if (pos === null) { ctx.restore(); ctx.globalAlpha = 1; return; } if (pos !== 1) ctx.scale(pos, pos);
+  const sp = enemySprite(tip, r, false, fr), fl = Pulido.flash(e);
   const fie = Mapas.cual(e); if (fie) Mapas.fiera(e, fie, ang, fl); else ctx.drawImage(e.golden ? Mapas.dorado(sp.cv) : sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   if (e.stoneT) Propios.stoneBody(e, sp, r, e.type + Math.round(r) + '|' + fr);   // petrificado por Medusa
-  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(e.type, r, true, fr).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
+  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(tip, r, true, fr).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
   ctx.restore();
   if (e.golden) Mapas.brillos(e, x, y);
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; aro(ctx, x, y, r + 3); }

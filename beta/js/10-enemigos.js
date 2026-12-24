@@ -2,7 +2,7 @@
 // =============================================================== daño a enemigos
 function onHit(e, base, dx, dy, knock, extra) {
   const kb = (e.type === 'jefe' || e.type === 'golem' ? 0 : e.type === 'tanque' ? knock * 0.4 : knock) * (e.elite ? 0.5 : 1);
-  e.x += dx * kb; e.y += dy * kb;
+  if (!e.hundido) { e.x += dx * kb; e.y += dy * kb; } e._hx = dx; e._hy = dy; e._hT = game.t;   // de dónde viene el golpe
   damageEnemy(e, base);
   if (extra) {
     if (extra.burn) applyDot(e, extra.burn, extra.dotT || 3, extra.dotCol || '#f97316');
@@ -53,6 +53,7 @@ function onHit(e, base, dx, dy, knock, extra) {
 function damageEnemy(e, base, fixed) {
   if (e.dead) return;
   if (e.inv > 0) return;   // jefe cambiando de fase: escudo
+  if (Fauna.es[e.type] && !(fixed && !e.hundido) && Fauna.para(e, base * P.dmgMult)) return;   // escudo de la falange o bajo tierra (fauna.js)
   if (e.guard > 0 && !fixed) { if (!((e.blkT || 0) > game.t)) { e.blkT = game.t + 0.4; addText(e.x, e.y - e.r - 12, 'Bloqueado', '#94a3b8', 11, true, 0.5); } return; }
   if (!fixed && OPT.fx !== 'bajo' && particles.length < 500 && !((e.sparkT || 0) > game.t)) { e.sparkT = game.t + 0.08; for (let k = 0; k < 3; k++) { const a = Math.random() * TAU, sp = rand(120, 300); particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.22, color: k ? '#fef08a' : '#ffffff', size: 3 }); } }
   if (e.type === 'pieza' && !fixed) e.flash = 0.08;
@@ -127,6 +128,7 @@ function killEnemy(e) {
     gems.push({ x: e.x, y: e.y, v: e.t.xp, pull: false });
     if (e.golden) { stats.goldBonus = (stats.goldBonus || 0) + 5; for (let k = 0; k < 3; k++) gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: 4, pull: false }); }
     else if (e.elite) for (let k = 0; k < 3; k++) gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: e.t.xp + 1, pull: false });
+    if (Fauna.es[e.type]) Fauna.muere(e);
     if (e.type === 'babosa') for (const s of [-1, 1]) spawnEnemy('babosita', { x: e.x + s * 12, y: e.y + rand(-8, 8) });
     if (e.type === 'kamikaze' && !e.boomed) { e.boomed = true; explosionAt(e.x, e.y, 25, 80, '#f97316', true, 0); }
     const chance = e.elite ? 0.3 : e.type === 'tanque' || e.type === 'golem' ? 0.08 : 0.012;
@@ -375,6 +377,7 @@ function spawnEnemy(type, pos) {
     if (rule('turbo')) e.speed *= 1.2;
   }
   enemies.push(e);
+  Fauna.nuevo(e);
   return e;
 }
 function pickType(w) {
@@ -384,6 +387,7 @@ function pickType(w) {
     ['kamikaze', w >= 4 ? 1.5 : 0], ['arquero', w >= 4 ? 1.4 : 0], ['fantasma', w >= 6 ? 1.5 : 0],
     ['chaman', w >= 6 ? 0.6 : 0], ['golem', w >= 7 ? 0.7 : 0],
     ['saltador', w >= 3 ? 1.1 : 0], ['blindado', w >= 4 ? 1.1 : 0], ['mortero', w >= 5 ? 0.8 : 0], ['tambor', w >= 5 ? 0.6 : 0], ['nigromante', w >= 7 ? 0.5 : 0],
+    ...Fauna.lista(w),
   ].map(([k, wt]) => ({ k, w: wt }));
   return pickWeighted(list).k;
 }
@@ -671,7 +675,8 @@ function updateHazards(dt) {
         game.shake = Math.max(game.shake, 4);
         sfx(h.kind === 'glob' ? 'spit' : 'boom');
       }
-    } else if (h.kind === 'acid' || h.kind === 'fire') {
+    } else if (h.kind === 'mina') Fauna.pasoMina(h, dt);
+    else if (h.kind === 'acid' || h.kind === 'fire') {
       h.tick -= dt;
       if (h.tick <= 0) { h.tick = 0.5; hurtPlayers(Q => d2(Q.x, Q.y, h.x, h.y) < (h.r + Q.r * 0.5) ** 2, h.dmg); }
     } else if (h.kind === 'linea' || h.kind === 'cerco') Jefes.pasoPeligro(h, dt);

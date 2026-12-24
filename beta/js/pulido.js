@@ -328,6 +328,10 @@ const Pulido=(()=>{
    ctx.strokeStyle=INK;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(6,0);ctx.stroke();ctx.strokeStyle='#c98435';ctx.lineWidth=2.2;ctx.stroke();
    hpoly([[13,0],[3,-5],[5,0],[3,5]],'#f1f5fb',INK,1.6);hpoly([[-18,-5],[-9,0],[-18,5],[-14,0]],'#ff6b6b',INK,1.3);ctx.restore();return
   }
+  if(b.color==='#fff3dc'){   // púa del pez globo
+   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.45;ctx.fillStyle='#ffcf8a';ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-8,-3);ctx.lineTo(-8,3);ctx.fill();ctx.globalAlpha=1;
+   hpoly([[15,0],[-8,-5.4],[-5,0],[-8,5.4]],'#fff3dc',INK,1.7);hpoly([[-8,-5.4],[-5,0],[-8,5.4],[-1,0]],'#ff9a4a',INK,1.1);ctx.restore();return
+  }
   const c=b.color||'#fb7185',m=ramp(c),r=b.r*(1+.07*sin(t*22+b.x*.05));
   ctx.save();ctx.translate(x,y);ctx.rotate(a);
   if(v>20&&!low){   // cola de cometa

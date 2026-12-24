@@ -12,7 +12,7 @@ const Horda=(()=>{
   chaman:['#4fd6bd','#25405f'],arquero:['#8fb958','#1c4640'],arana:['#7b5386','#1f1329'],blindado:['#a5b9d2','#2c3c5a'],saltador:['#6fd07f','#17544c'],
   nigromante:['#a878f2','#2f1d50'],mortero:['#a8a3b4','#4a3950'],tambor:['#ff86ad','#7c2f58'],jefe:['#b673ff','#3a1a6c']
  };
- const swing={corredor:2,murcielago:2,arana:1,kamikaze:2,tanque:1,golem:1};   // vueltas del ciclo por cada vuelta de e.wob
+ const mas={},swing={corredor:2,murcielago:2,arana:1,kamikaze:2,tanque:1,golem:1};   // vueltas del ciclo por cada vuelta de e.wob
  const paths=new Map(),P2=d=>{let p=paths.get(d);if(!p){p=new Path2D(d);paths.set(d,p)}return p};
 
  // Vocabulario de dibujo, compartido con los jefes (colosos.js). fl aclara los colores al recibir un golpe.
@@ -193,7 +193,7 @@ const Horda=(()=>{
     two(()=>{eye(4.2,-1.4,2)});
     two(k=>{const q=(s*k+1)*.5;limb([12.6,-5,17,1,14.6,6],4,A);D(14.6,6.4,2.6,'#ffc09a',K,1.1);at(14.6,6.4,.95+q*.75,()=>{limb([0,-3,0,11],1.8,'#f0dcae');D(0,12,2.2,W,K,1)})});break}
    case 'jefe':guardianBody();break;
-   default:ball(0,0,15);two(()=>eye(5,6,3.4))
+   default:if(mas[type]){mas[type](kit(g,A,B),s,c,ph);break}ball(0,0,15);two(()=>eye(5,6,3.4))
   }
   function guardianBody(){   // El Guardián: caparazón de placas alrededor de un ojo
    for(let i=0;i<8;i++)at(0,0,i*T/8+.39,()=>{V('M-4.6 11Q-3 18 0 23.4Q3 18 4.6 11Z',i%2?'#ffd36b':'#fff0c8','#a3603a',0,13,11,1)});
@@ -233,5 +233,5 @@ const Horda=(()=>{
   if(fl>0){ctx.globalAlpha=fl;ctx.drawImage(enemySprite('jefe',r,true).cv,-sp.S/2,-sp.S/2,sp.S,sp.S)}
   ctx.restore()
  }
- return {paint,guardian,names,frame,palettes,kit,mixc}
+ return {paint,guardian,names,frame,palettes,kit,mixc,mas,swing}
 })();

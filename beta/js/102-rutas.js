@@ -99,6 +99,7 @@ const pfPen = new Map(); let pfPenT = 0;
 function pfDetour(e, dt, d, sp) {
   if (e.uT > 0) { e.uT -= dt; return [e.uX, e.uY]; }
   if (d < 170 || sp < 20 || e.type === 'murcielago' || e.type === 'fantasma' || (e.t.ranged && d < e.t.ranged.far + 40)) { e.uC = 0; return null; }
+  if (game.t - (e._cola || -9) < 0.25) { e.uC = 0; return null; }   // hace cola detrás de otro: no está atascado
   e.uC = (e.uC || 0) + dt; if (e.uC < 1.6) { if (e.uC <= dt * 1.5) { e.uPX = e.x; e.uPY = e.y; } return null; }
   e.uC = 0; if (Math.hypot(e.x - e.uPX, e.y - e.uPY) > 16) { e.uN = 0; return null; }
   if (pfW) { if (game.t - pfPenT > 25 || game.t < pfPenT) { pfPen.clear(); pfPenT = game.t; } const k = pfCell(e.x + (P.x - e.x) / d * 24, e.y + (P.y - e.y) / d * 24); pfPen.set(k, Math.min(900, (pfPen.get(k) || 0) + 220)); }
