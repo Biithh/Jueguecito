@@ -68,7 +68,7 @@ function etSlashFx(s, x, y, f) {
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = fade * 0.55;
   g.fillStyle = `rgb(${rgb})`; etCrescent(g, x, y, R1, from, to, s.range * 0.26); g.fill();   // filo de oro
   g.globalAlpha = fade; g.strokeStyle = `rgb(${ET_W})`; g.lineWidth = 2.2; g.lineCap = 'round';
-  g.beginPath(); g.arc(x, y, R1, Math.max(from, to - 0.8), to); g.stroke();
+  efCurvo(g, x, y, R1, Math.max(from, to - 0.8), to);
   if (f < 0.55) { const tx = x + Math.cos(cur) * R1, ty = y + Math.sin(cur) * R1; g.globalAlpha = 1 - f * 1.8; g.drawImage(rkGlowSpr(rgb), tx - 16, ty - 16, 32, 32); }
   g.restore();
   return true;
@@ -90,7 +90,7 @@ function etBeamDraw(b, x, y, a) {
   etCrescent(g, -R * 0.62, 0, R + 3, -1.2, 1.2, R * 0.6); g.fill();   // tinta
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95; g.fillStyle = `rgb(${rgb})`;
   etCrescent(g, -R * 0.55, 0, R, -1.12, 1.12, R * 0.4); g.fill();   // oro
-  g.strokeStyle = `rgb(${ET_W})`; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(-R * 0.55, 0, R, -0.8, 0.8); g.stroke();
+  g.strokeStyle = `rgb(${ET_W})`; g.lineWidth = 2; g.lineCap = 'round'; efCurvo(g, -R * 0.55, 0, R, -0.8, 0.8);
   g.globalCompositeOperation = 'source-over';
   etFish(g, -R * 0.25, 0, 0, Math.max(0.6, R / 26), game.t + (b._id || 0), fishC, 0.95);   // el pez que nada dentro del tajo
   g.restore(); }
@@ -238,7 +238,7 @@ function drawEtAir(cx, cy) {
     else if (o.k === 'etwave') {   // onda en abanico de Enten: Ola
       const p = rkOut(f), R = 30 + 190 * p; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.8;
       g.fillStyle = `rgb(${o.rgb})`; etCrescent(g, x, y, R, o.a - 0.75, o.a + 0.75, 14 * (1 - f) + 3); g.fill();
-      g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R, o.a - 0.45, o.a + 0.45); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5; efCurvo(g, x, y, R, o.a - 0.45, o.a + 0.45);
     }
     else if (o.k === 'etkanji') {   // nombre de la técnica a pincel
       const s = rkBack(Math.min(1, f * 5)), al = Math.min(1, (1 - f) * 3), sz = o.big ? 40 : 28;
@@ -255,7 +255,7 @@ function drawEtAir(cx, cy) {
     }
     else if (o.k === 'etscale') {   // escamas doradas que paran el golpe
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.7; g.strokeStyle = `rgb(${ET_GOLD})`; g.lineWidth = 2;
-      const r = o.r * (0.9 + 0.2 * f); for (let k = 0; k < 10; k++) { const aa = k * TAU / 10; g.beginPath(); g.arc(x + Math.cos(aa) * r, y + Math.sin(aa) * r, 6, aa - 1.2, aa + 1.2); g.stroke(); }
+      const r = o.r * (0.9 + 0.2 * f); for (let k = 0; k < 10; k++) { const aa = k * TAU / 10; efCurvo(g, x + Math.cos(aa) * r, y + Math.sin(aa) * r, 6, aa - 1.2, aa + 1.2); }
     }
     else if (o.k === 'etmote') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(ET_GOLD), x - 4, y - 4, 8, 8); }
     g.restore();

@@ -52,8 +52,8 @@ function lvClawSlash(s, x, y, f, R, fl) {   // zarpazo de dedos larguísimos: 4 
   const g = ctx, p = rkOut(Math.min(1, f * 2.6)), a0 = s.ang - fl * s.arc / 2, a1 = a0 + fl * s.arc * p;
   g.translate(x, y); g.lineCap = 'round';
   for (let k = 0; k < 4; k++) { const r = R * (0.55 + k * 0.13), al = (1 - f) * (0.9 - k * 0.12);
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.55; g.strokeStyle = '#450a0a'; g.lineWidth = 8 - k; g.beginPath(); g.arc(0, 0, r, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.strokeStyle = `rgb(${LV_G})`; g.lineWidth = 3 - k * 0.4; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1; g.globalAlpha = al * 0.8; g.beginPath(); g.arc(0, 0, r, a1 - fl * 0.15, a1); g.stroke(); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.55; g.strokeStyle = '#450a0a'; g.lineWidth = 8 - k; efCurvo(g, 0, 0, r, Math.min(a0, a1), Math.max(a0, a1));
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.strokeStyle = `rgb(${LV_G})`; g.lineWidth = 3 - k * 0.4; efCurvo(g, 0, 0, r, Math.min(a0, a1), Math.max(a0, a1)); g.strokeStyle = '#fff'; g.lineWidth = 1; g.globalAlpha = al * 0.8; efCurvo(g, 0, 0, r, a1 - fl * 0.15, a1); }
   return true;
 }
 

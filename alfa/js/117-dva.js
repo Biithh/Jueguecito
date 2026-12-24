@@ -132,10 +132,10 @@ function dvDrawMatrix(Q, x, y, a, t) {
   ctx.globalAlpha = 0.22 * k; ctx.fillStyle = `rgb(${DV_P})`; ctx.fillRect(0, -R, R, R * 2);   // velo rosa (normal: con aditivo se lavaba a gris sobre la hierba)
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * k; const H = dvHexSpr(), off = (t * 40) % 128; for (let xx = -off; xx < R; xx += 128) for (let yy = -R; yy < R; yy += 128) ctx.drawImage(H, xx, yy);   // rejilla que avanza
   ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = `rgb(${DV_PL})`; ctx.lineWidth = 2;   // líneas de barrido
-  for (let i = 0; i < 3; i++) { const rr = ((t * 260 + i * R / 3) % R); ctx.beginPath(); ctx.arc(0, 0, rr, -DV_MX_ARC, DV_MX_ARC); ctx.stroke(); }
+  for (let i = 0; i < 3; i++) { const rr = ((t * 260 + i * R / 3) % R); efCurvo(ctx, 0, 0, rr, -DV_MX_ARC, DV_MX_ARC); }
   ctx.restore();
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = `rgb(${DV_PL})`; ctx.lineWidth = 2.2;   // borde
-  ctx.beginPath(); ctx.arc(0, 0, R, -DV_MX_ARC, DV_MX_ARC); ctx.stroke();
+  efCurvo(ctx, 0, 0, R, -DV_MX_ARC, DV_MX_ARC);
   ctx.globalAlpha = 0.5 * k; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(Math.cos(-DV_MX_ARC) * R, Math.sin(-DV_MX_ARC) * R); ctx.moveTo(0, 6); ctx.lineTo(Math.cos(DV_MX_ARC) * R, Math.sin(DV_MX_ARC) * R); ctx.stroke();
   ctx.globalAlpha = k; ctx.drawImage(rkGlowSpr(DV_P), -14, -14, 28, 28);   // emisor
   ctx.restore();

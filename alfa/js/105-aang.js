@@ -38,7 +38,7 @@ function aaFlame(g, x, y, s, a, k) {   // lengua de fuego apuntando hacia a (k =
 // símbolos de las cuatro naciones (para el indicador y el cartel al cambiar)
 function aaSymbol(g, el, x, y, s) {
   g.lineCap = 'round'; g.lineJoin = 'round';
-  if (el === 0) { g.lineWidth = s * 0.22; for (let i = 0; i < 3; i++) { const a = i * TAU / 3; g.beginPath(); g.arc(x + Math.cos(a) * s * 0.32, y + Math.sin(a) * s * 0.32, s * 0.42, a + 0.6, a + 2.9); g.stroke(); } }
+  if (el === 0) { g.lineWidth = s * 0.22; for (let i = 0; i < 3; i++) { const a = i * TAU / 3; efCurvo(g, x + Math.cos(a) * s * 0.32, y + Math.sin(a) * s * 0.32, s * 0.42, a + 0.6, a + 2.9); } }
   else if (el === 1) { g.lineWidth = s * 0.2; efCirc(g, x, y, s * 0.8); g.beginPath(); g.moveTo(x - s * 0.55, y + s * 0.1); g.bezierCurveTo(x - s * 0.2, y - s * 0.45, x + s * 0.2, y + s * 0.45, x + s * 0.55, y - s * 0.1); g.stroke(); }
   else if (el === 2) { g.lineWidth = s * 0.2; g.strokeRect(x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5); g.strokeRect(x - s * 0.32, y - s * 0.32, s * 0.64, s * 0.64); }
   else { g.beginPath(); g.moveTo(x, y - s * 0.95); g.quadraticCurveTo(x + s * 0.85, y - s * 0.1, x + s * 0.5, y + s * 0.6); g.quadraticCurveTo(x, y + s * 0.95, x - s * 0.5, y + s * 0.6); g.quadraticCurveTo(x - s * 0.85, y - s * 0.1, x, y - s * 0.95); g.fill(); }
@@ -102,7 +102,7 @@ AIB.aaair = {
     g.globalAlpha = 0.5; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1.4; g.lineCap = 'round';   // estelas de viento detrás
     for (const s of [-1, 1]) { efPua(g, -Math.cos(a) * 6 + s * -Math.sin(a) * 4, -Math.sin(a) * 6 + s * Math.cos(a) * 4, -Math.cos(a) * 24 + s * -Math.sin(a) * 6, -Math.sin(a) * 24 + s * Math.cos(a) * 6); }
     g.rotate(rot); g.globalAlpha = 0.95; g.strokeStyle = '#ffffff'; g.lineWidth = 2.2;
-    for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, 7.5 - i * 2, i * 2.1, i * 2.1 + 2.4); g.stroke(); }   // remolino
+    for (let i = 0; i < 3; i++) { efCurvo(g, 0, 0, 7.5 - i * 2, i * 2.1, i * 2.1 + 2.4); }   // remolino
     g.restore();
   },
   hit(b, e) {
@@ -213,7 +213,7 @@ function aaGround(Q, cx, cy) {
     if (artGet('fx-humo')) { efPeonza(g, x, y, R * 1.35, t * 1.2, 0.5 * k); efCiclon(g, x, y, R * 1.5, t * 1.7, 0.9 * k, '150,205,240', '244,251,255'); } else {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * k; g.drawImage(rkGlowSpr('226,240,255'), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6);
     g.globalAlpha = 0.9 * k; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
-    for (let i = 0; i < 4; i++) { const a = t * 16 + i * TAU / 4; g.lineWidth = 2.4 - i * 0.3; g.beginPath(); g.arc(x, y, R * (0.55 + i * 0.13), a, a + 2.2); g.stroke(); } }
+    for (let i = 0; i < 4; i++) { const a = t * 16 + i * TAU / 4; g.lineWidth = 2.4 - i * 0.3; efCurvo(g, x, y, R * (0.55 + i * 0.13), a, a + 2.2); } }
     g.restore();
     if (Math.random() < 0.5) { const mv = Math.hypot(Q.x - (st.lx ?? Q.x), Q.y - (st.ly ?? Q.y)) > 0.5, ba = (mv ? Math.atan2(Q.y - st.ly, Q.x - st.lx) : (Q.angle || 0)) + Math.PI + rand(-0.6, 0.6); rfx({ k: 'aagust', x: Q.x + Math.cos(ba) * 30, y: Q.y + Math.sin(ba) * 30, a: ba, life: 0.3, sm: 1 }); }
     st.lx = Q.x; st.ly = Q.y;
@@ -235,7 +235,7 @@ function aaGround(Q, cx, cy) {
   g.globalCompositeOperation = 'source-over'; g.lineCap = 'round';
   for (let i = 0; i < 10; i++) {   // remolino de polvo en el suelo, hacia fuera
     const u = (t * 0.6 + i * 0.1) % 1, rr = R * (0.35 + 0.85 * u), a0 = i * 0.63 - t * 2.5 + u * 1.5;
-    g.globalAlpha = 0.28 * k * Math.sin(Math.PI * u); g.strokeStyle = '#d6c7a1'; g.lineWidth = 5 * (1 - u) + 1.5; g.beginPath(); g.arc(x, y, rr, a0, a0 + 0.6); g.stroke();
+    g.globalAlpha = 0.28 * k * Math.sin(Math.PI * u); g.strokeStyle = '#d6c7a1'; g.lineWidth = 5 * (1 - u) + 1.5; efCurvo(g, x, y, rr, a0, a0 + 0.6);
   }
   g.globalAlpha = 0.5 * k; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; efAlcance(g, x, y, R, -0.5);   // hasta dónde llega
   g.restore();
@@ -293,7 +293,7 @@ function aaAir(Q, cx, cy) {
   // esfera de aire alrededor de Aang
   g.globalAlpha = 0.16 * k; g.drawImage(rkGlowSpr('226,240,255'), x - 46, y - 46, 92, 92);
   g.strokeStyle = '#ffffff';
-  for (let i = 0; i < 5; i++) { const a = t * (9 + i) + i * 1.3, rr = 26 + i * 3.2; g.globalAlpha = (0.75 - i * 0.1) * k; g.lineWidth = 2.2 - i * 0.25; g.beginPath(); g.arc(x, y, rr, a, a + 1.9); g.stroke(); }
+  for (let i = 0; i < 5; i++) { const a = t * (9 + i) + i * 1.3, rr = 26 + i * 3.2; g.globalAlpha = (0.75 - i * 0.1) * k; g.lineWidth = 2.2 - i * 0.25; efCurvo(g, x, y, rr, a, a + 1.9); }
   g.restore();
 }
 
@@ -303,7 +303,7 @@ aiReg('aa', {
     const k = o.k, LO = o.lo ? 0.45 : 1;
     if (k === 'aagust') {   // ráfaga: arcos de viento que se abren
       const L = (o.sm ? 10 : 22) * (0.5 + rkOut(f)), a = o.a; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#f0f9ff'; g.lineWidth = o.sm ? 1.2 : 2; g.lineCap = 'round';
-      for (const s of [-1, 0, 1]) { const ox = x - Math.sin(a) * s * 7, oy = y + Math.cos(a) * s * 7; g.beginPath(); g.arc(ox - Math.cos(a) * L, oy - Math.sin(a) * L, L, a - 0.5, a + 0.5); g.stroke(); }
+      for (const s of [-1, 0, 1]) { const ox = x - Math.sin(a) * s * 7, oy = y + Math.cos(a) * s * 7; efCurvo(g, ox - Math.cos(a) * L, oy - Math.sin(a) * L, L, a - 0.5, a + 0.5); }
     } else if (k === 'aadrop') {   // gota de agua (sube y cae)
       const z = Math.max(0, o.z || 0); g.globalAlpha = 0.25 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 1, y + 2, o.s, o.s * 0.5, 0, 0, TAU); g.fill();
       g.globalAlpha = 1 - f * f; g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(x, y - z, o.s, 0, TAU); g.fill(); g.fillStyle = '#e0f2fe'; g.beginPath(); g.arc(x - o.s * 0.3, y - z - o.s * 0.3, o.s * 0.35, 0, TAU); g.fill();
@@ -313,7 +313,7 @@ aiReg('aa', {
     else if (k === 'aaember') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = f < 0.4 ? '#fde047' : '#f97316'; g.beginPath(); g.arc(x, y, o.s * (1 - f * 0.5), 0, TAU); g.fill(); }
     else if (k === 'aaswirl') {   // onda de aire: 8 remolinos que salen girando
       const p = rkOut(f), R = o.R * p; g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
-      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2.5; g.globalAlpha = 0.85 * (1 - f) * LO; g.lineWidth = 6 * (1 - f) + 1.5; g.beginPath(); g.arc(x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, R * 0.22, a + 1, a + 3.6); g.stroke(); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + f * 2.5; g.globalAlpha = 0.85 * (1 - f) * LO; g.lineWidth = 6 * (1 - f) + 1.5; efCurvo(g, x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, R * 0.22, a + 1, a + 3.6); }
       g.globalAlpha = 0.25 * (1 - f) * LO; g.lineWidth = 16 * (1 - f); efCirc(g, x, y, R);
     } else if (k === 'aawave') {   // ola de agua: anillo grueso con cresta blanca
       const p = rkOut(f), R = o.R * p; g.lineCap = 'round'; if (R < 4 || efAgua(g, x, y, R, Math.min(1, (1 - f) * 1.8) * LO, game.t, 1.4)) return;

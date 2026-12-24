@@ -119,7 +119,7 @@ function vlPlasma(b, x, y, a) {   // cañonazo cargado: bola de plasma con colas
   ctx.globalCompositeOperation = 'lighter';
   hell(r * 0.12, 0, r * 0.68, r * 0.6, 0, fl ? 'rgba(255,255,255,.95)' : 'rgba(254,249,195,.95)');
   ctx.strokeStyle = `rgba(${VL_W},.7)`; ctx.lineWidth = 1.4;   // chispazo que corre por el borde
-  const ph = t * 22; ctx.beginPath(); ctx.arc(0, 0, r * 1.15, ph, ph + 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, r * 1.15, ph + Math.PI, ph + Math.PI + 0.7); ctx.stroke();
+  const ph = t * 22; efCurvo(ctx, 0, 0, r * 1.15, ph, ph + 0.9); efCurvo(ctx, 0, 0, r * 1.15, ph + Math.PI, ph + Math.PI + 0.7);
   ctx.restore();
 }
 function vlShotDraw(b, x, y, a) {
@@ -183,8 +183,8 @@ function vlBladeDraw(b, x, y, a) {
   ctx.globalCompositeOperation = 'lighter';   // estela de giro: dos copias atrás y un aro de luz
   for (let i = 2; i >= 1; i--) { ctx.globalAlpha = 0.22 / i; ctx.save(); ctx.translate(x - ux * i * 9, y - uy * i * 9); ctx.rotate(rot - i * 0.5); ctx.drawImage(spr, -r, -r, r * 2, r * 2); ctx.restore(); }
   ctx.globalAlpha = 0.5; ctx.strokeStyle = 'rgba(226,232,240,1)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(x, y, r * 1.05, rot * 1.3, rot * 1.3 + 1.2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(x, y, r * 1.05, rot * 1.3 + Math.PI, rot * 1.3 + Math.PI + 1.2); ctx.stroke();
+  efCurvo(ctx, x, y, r * 1.05, rot * 1.3, rot * 1.3 + 1.2);
+  efCurvo(ctx, x, y, r * 1.05, rot * 1.3 + Math.PI, rot * 1.3 + Math.PI + 1.2);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, r * 0.9, r * 0.45, 0, 0, TAU); ctx.fill();   // sombra en el suelo
   ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(spr, -r, -r, r * 2, r * 2);
@@ -384,15 +384,15 @@ function drawVlAir(cx, cy) {
     g.globalAlpha = 1; g.fillStyle = full ? (Math.floor(t * 30) % 2 ? '#ffffff' : '#fef9c3') : '#ecfeff'; g.beginPath(); g.arc(mx, my, 2 + ch * 4, 0, TAU); g.fill();
     if (ch > 0.35) {   // arcos que giran alrededor de la boca
       g.strokeStyle = `rgba(${rgb},.9)`; g.lineWidth = 2; g.lineCap = 'round';
-      for (let i = 0; i < 3; i++) { const ph = t * (full ? 16 : 10) + i * TAU / 3, rr = 8 + ch * 7; g.beginPath(); g.arc(mx, my, rr, ph, ph + 1.1); g.stroke(); }
+      for (let i = 0; i < 3; i++) { const ph = t * (full ? 16 : 10) + i * TAU / 3, rr = 8 + ch * 7; efCurvo(g, mx, my, rr, ph, ph + 1.1); }
     }
     if (full) {   // al máximo: medias lunas que giran alrededor de todo el cuerpo y rayitos
       const px = Q.x - cx, py = Q.y - cy;
       for (let i = 0; i < 3; i++) {
         const ph = -t * 9 + i * TAU / 3, rr = 27 + Math.sin(t * 12 + i) * 2;
         g.strokeStyle = i % 2 ? `rgba(${VL_G},.75)` : `rgba(${VL_Y},.8)`; g.lineWidth = 3;
-        g.beginPath(); g.arc(px, py, rr, ph, ph + 1.3); g.stroke();
-        g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(px, py, rr, ph + 0.9, ph + 1.3); g.stroke();
+        efCurvo(g, px, py, rr, ph, ph + 1.3);
+        g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; efCurvo(g, px, py, rr, ph + 0.9, ph + 1.3);
       }
       if (Math.floor(t * 20) % 3 === 0) {
         g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; g.beginPath();

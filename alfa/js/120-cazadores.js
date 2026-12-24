@@ -109,7 +109,7 @@ function ytDraw(Q, x, y, a) {
   }
   if (st && id === 'cazador') {   // reflejo que tiembla alrededor del cuerpo
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.2;
-    for (let k = 0; k < 6; k++) { const ph = game.t * 3 + k * 1.1, rr = Q.r * (1.05 + 0.14 * Math.sin(ph * 1.7)); g.globalAlpha = 0.25 + 0.15 * Math.sin(ph * 2.3); g.strokeStyle = k % 2 ? `rgb(${YT_CL})` : '#ffffff'; g.beginPath(); g.arc(x + Math.sin(ph) * 1.5, y + Math.cos(ph * 1.3) * 1.5, rr, ph, ph + 1.3); g.stroke(); }
+    for (let k = 0; k < 6; k++) { const ph = game.t * 3 + k * 1.1, rr = Q.r * (1.05 + 0.14 * Math.sin(ph * 1.7)); g.globalAlpha = 0.25 + 0.15 * Math.sin(ph * 2.3); g.strokeStyle = k % 2 ? `rgb(${YT_CL})` : '#ffffff'; efCurvo(g, x + Math.sin(ph) * 1.5, y + Math.cos(ph * 1.3) * 1.5, rr, ph, ph + 1.3); }
     if (Math.floor(game.t * 9) % 5 === 0) { const s = Math.floor(game.t * 9); g.globalAlpha = 0.8; g.strokeStyle = `rgb(${YT_CL})`; g.beginPath(); let px = x + Math.sin(s) * 8, py = y + Math.cos(s * 1.7) * 8; g.moveTo(px, py); for (let i = 0; i < 3; i++) { px += Math.cos(s + i * 2) * 5; py += Math.sin(s * 1.3 + i) * 5; g.lineTo(px, py); } g.stroke(); }
     g.restore();
   } else if (st) {   // Acechador: sombra viva, solo se ven los ojos
@@ -255,7 +255,7 @@ aiReg('yt', {
     g.save();
     if (o.k === 'ytcloak') {   // ondas de luz que recorren el cuerpo al activarse o apagarse el camuflaje
       g.globalCompositeOperation = 'lighter'; g.lineWidth = 2;
-      for (let k = 0; k < 8; k++) { const p = o.out ? f : 1 - f, rr = o.r * (1 + 2.2 * p) + k * 2, aa = k * 0.8 + f * 6; g.globalAlpha = (1 - f) * 0.7; g.strokeStyle = k % 2 ? `rgb(${YT_CL})` : '#fff'; g.beginPath(); g.arc(x, y, rr, aa, aa + 1.1); g.stroke(); }
+      for (let k = 0; k < 8; k++) { const p = o.out ? f : 1 - f, rr = o.r * (1 + 2.2 * p) + k * 2, aa = k * 0.8 + f * 6; g.globalAlpha = (1 - f) * 0.7; g.strokeStyle = k % 2 ? `rgb(${YT_CL})` : '#fff'; efCurvo(g, x, y, rr, aa, aa + 1.1); }
       g.globalAlpha = (1 - f) * 0.6; g.drawImage(rkGlowSpr(YT_CL), x - o.r * 2, y - o.r * 2, o.r * 4, o.r * 4);
     } else if (o.k === 'ytzap') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${YT_CL})`; g.lineWidth = 1.4;
@@ -274,7 +274,7 @@ aiReg('xn', {
       for (let i = 0; i < 6; i++) { const aa = i * 1.05 + o.r, d = R * (1.2 + f * 0.6); g.fillStyle = '#05060a'; circle(x + Math.cos(aa) * d, y + Math.sin(aa) * d * 0.8 + f * 6, 2.6 * (1 - f)); g.fill(); }
     } else if (o.k === 'xnhiss') {   // siseo: arcos verdes hacia delante
       g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${XN_G})`; g.lineWidth = 2;
-      for (let k = 0; k < 3; k++) { const rr = 18 + f * 50 + k * 9; g.globalAlpha = (1 - f) * (0.7 - k * 0.18); g.beginPath(); g.arc(x, y, rr, o.a - 0.6, o.a + 0.6); g.stroke(); }
+      for (let k = 0; k < 3; k++) { const rr = 18 + f * 50 + k * 9; g.globalAlpha = (1 - f) * (0.7 - k * 0.18); efCurvo(g, x, y, rr, o.a - 0.6, o.a + 0.6); }
     } else if (o.k === 'xnsplash') {   // salpicadura de ácido que chisporrotea y humea
       const s = o.s || 1;
       g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = `rgb(${XN_G})`;

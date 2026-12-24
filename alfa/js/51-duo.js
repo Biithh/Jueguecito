@@ -174,7 +174,7 @@ function dyRageAir(Q, cx, cy) {   // por encima: ojos rojos que dejan estela, ve
 function drawDuoFear(e, x, y, r) {   // mob aterrado por Duo: pálido, tiembla, sudor y «!»
   const g = ctx, t = game.t, j = Math.sin(t * 60 + e.x) * 1.4;
   g.save(); g.globalAlpha = 0.45; g.fillStyle = '#f1f5f9'; circle(x + j, y, r + 1); g.fill(); g.globalAlpha = 1;
-  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; for (const k of [-1, 1]) { g.beginPath(); g.arc(x, y, r + 4, (k > 0 ? 0 : Math.PI) - 0.5, (k > 0 ? 0 : Math.PI) + 0.5); g.stroke(); }   // líneas de temblor
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; for (const k of [-1, 1]) { efCurvo(g, x, y, r + 4, (k > 0 ? 0 : Math.PI) - 0.5, (k > 0 ? 0 : Math.PI) + 0.5); }   // líneas de temblor
   for (let i = 0; i < 2; i++) { const p = (t * 1.6 + i * 0.5 + e.x * 0.01) % 1, sx = x + (i ? 1 : -1) * r * 0.7, sy = y - r * 0.4 + p * r * 1.2; g.globalAlpha = 1 - p; g.fillStyle = '#7dd3fc'; g.beginPath(); g.moveTo(sx, sy - 4); g.quadraticCurveTo(sx + 3, sy + 1, sx, sy + 2.5); g.quadraticCurveTo(sx - 3, sy + 1, sx, sy - 4); g.fill(); }
   g.globalAlpha = 1; const by = y - r - 10 - Math.abs(Math.sin(t * 9 + e.x)) * 3; g.font = '900 13px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#450a0a'; g.strokeText('!', x, by); g.fillStyle = '#ff4b4b'; g.fillText('!', x, by);
   g.restore();
@@ -200,7 +200,7 @@ function drawDuoAir(cx, cy) {
       g.save(); g.globalAlpha = al; g.translate(bx, by); g.rotate(sw);
       g.fillStyle = '#ffc800'; g.strokeStyle = '#8a5a00'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-6, 4); g.quadraticCurveTo(-6, -7, 0, -7); g.quadraticCurveTo(6, -7, 6, 4); g.lineTo(7.5, 5.5); g.lineTo(-7.5, 5.5); g.closePath(); g.fill(); g.stroke();
       hcirc(0, 7, 1.8, '#8a5a00'); hcirc(-2, -3, 1.5, 'rgba(255,255,255,.7)'); g.restore();
-      const rp = (o.t * 2.5) % 1; g.globalAlpha = al * (1 - rp) * 0.8; g.strokeStyle = '#ffe58a'; g.lineWidth = 1.5; for (const k of [-1, 1]) { g.beginPath(); g.arc(bx, by, 8 + rp * 8, (k > 0 ? 0 : Math.PI) - 0.6, (k > 0 ? 0 : Math.PI) + 0.6); g.stroke(); }
+      const rp = (o.t * 2.5) % 1; g.globalAlpha = al * (1 - rp) * 0.8; g.strokeStyle = '#ffe58a'; g.lineWidth = 1.5; for (const k of [-1, 1]) { efCurvo(g, bx, by, 8 + rp * 8, (k > 0 ? 0 : Math.PI) - 0.6, (k > 0 ? 0 : Math.PI) + 0.6); }
     } else if (o.k === 'dycheck') {   // «✓» de respuesta correcta en un círculo verde que salta
       const sc = rkBack(Math.min(1, f * 4)) * o.s, al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1, yy = y - f * 16;
       g.save(); g.translate(x, yy); g.scale(sc, sc); g.globalAlpha = al; hcirc(0, 1.5, 7, '#3c8d00'); hcirc(0, 0, 7, '#58cc02', '#fff', 1.5);

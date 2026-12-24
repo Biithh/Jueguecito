@@ -10,6 +10,10 @@ function efHoja(name, col, w, h) {   // copia de una hoja blanca teñida de un c
   c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, im.naturalWidth, Math.min(im.naturalHeight, im.naturalWidth * h / w), 0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, im.naturalWidth, Math.min(im.naturalHeight, im.naturalWidth * h / w), 0, 0, w, h);
   efT.set(k, c); if (efT.size > 40) efT.delete(efT.keys().next().value); return c;
 }
+const efHn = new Map(); function efHondo(c) {   // el mismo color con más cuerpo: los tonos muy claros se hacían niebla al llenar la pantalla (el amarillo tira a ámbar)
+  let v = efHn.get(c); if (v) return v; if (!/^#[0-9a-f]{6}$/i.test(c)) return c; const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), L = (r * 0.3 + g * 0.59 + b * 0.11) / 255, M = Math.max(r, g, b), m = Math.min(r, g, b);
+  if (L > 0.55) { const k = Math.min(1, (L - 0.55) / 0.3), q = x => Math.round(M * (0.98 - 0.08 * k) - (M - x) * (1 + (M - m < 60 ? 1.6 : 0.5) * k)), am = r > 200 && g > 160 && b < 140; v = '#' + [q(r), q(g) - (am ? 40 * k : 0), q(b)].map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join(''); } else v = c; efHn.set(c, v); return v;
+}
 const efTn = new Map(); function efTono(col) {   // el blanco puro no tiene volumen: se tiñe de acero claro para que se vean las volutas
   let v = efTn.get(col); if (v) return v; const [r, g, b] = efRGB(col).split(',').map(Number); v = Math.min(r, g, b) > 205 ? '#9fb2e2' : col; efTn.set(col, v); if (efTn.size > 200) efTn.clear(); return v;
 }
@@ -45,6 +49,16 @@ function efRings(g, cx, cy) {
   }
 }
 function efTerroso(c) { if (typeof c !== 'string' || c[0] !== '#' || c.length < 7) return false; const [r, v, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r < 185 && r >= v && v >= b && r - b > 8 && r - b < 90; }   // marrones y piedras: levantan tierra
+function efNova(g, E, x, y, u) {   // estallido enorme: un dibujo solo se estiraba hasta quedar en niebla. Corona de reventones que se abre desde el centro, núcleo de luz que se apaga pronto y el medio despejado
+  const q = efTono(E.col), h = efHondo(q), T = [efHoja('fx-energia', h, 512, 512), efHoja('fx-energia', shade(h, -0.5), 512, 512), efHoja('fx-energia', q, 512, 512)], W = artGet('fx-energia'); if (!T[0] || !T[1] || !T[2] || !W) return false;
+  const low = OPT.fx === 'bajo', K = E.seg ? 0.72 : 1, R = E.R * K, M = W.naturalWidth / 4, o = 1 - Math.pow(1 - u, 2.6), n = low ? 8 : 15, uno = (I, N, f, X, Y, s, ro, al, oy = 0) => { const k = Math.min(15, Math.floor(f)); if (al <= 0) return; g.save(); g.translate(X, Y); g.rotate(ro); g.globalAlpha = al; g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); g.restore(); };
+  g.save(); for (let v = low ? 1 : 0; v < 2; v++) for (let i = 0; i < n; i++) {   // primero el humo hondo, encima el cuerpo
+    const r1 = srnd(i, 4321), r2 = srnd(i, 4322), a = i * TAU / n + E.k * 6 + (r1 - 0.5) * 0.5, dentro = i % 3 === 0, w = clamp((u - r2 * 0.12) / 0.88 * (dentro ? 1.55 : 1.12), 0, 1), d = R * (dentro ? 0.44 : 0.74) * o * (0.9 + 0.2 * r1), s = R * (dentro ? 0.36 : 0.3) * (0.55 + 0.6 * o) * (0.85 + 0.35 * r2), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, al = Math.min(1, w * 12) * (1 - Math.pow(w, 1.25));
+    if (!v) uno(T[1], 128, w * 13 + 2, X, Y + 6, s * 1.25, a + 1, al * 0.95); else { uno(T[i % 3 === 1 ? 2 : 0], 128, w * 16, X, Y, s, a, al); g.globalCompositeOperation = 'lighter'; uno(W, M, w * 16, X, Y, s, a, al * 0.62 * (1 - w), M * 4); g.globalCompositeOperation = 'source-over'; } }
+  const c = Math.max(0, 1 - u * 2.1); if (c > 0) { g.globalCompositeOperation = 'lighter'; const s = R * (0.35 + 0.55 * o); g.globalAlpha = c; g.drawImage(cdSoft(efRGB(q)), x - s * 1.3, y - s * 1.3, s * 2.6, s * 2.6); g.globalAlpha = c * c; g.drawImage(cdSoft('255,255,255'), x - s * 0.7, y - s * 0.7, s * 1.4, s * 1.4); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffffff';
+    for (let j = 0; j < (low ? 8 : 18); j++) { const an = j * TAU / 18 * (low ? 2.25 : 1) + srnd(j, 4331) * 0.3 + E.k * 5, L1 = R * (0.3 + 0.85 * o * (0.6 + 0.4 * srnd(j, 4332))), L0 = L1 * (0.2 + 0.6 * o), z = R * (0.008 + 0.012 * srnd(j, 4333)) * c, C = Math.cos(an), S = Math.sin(an), m = L0 + (L1 - L0) * 0.72; g.globalAlpha = c; g.beginPath(); g.moveTo(x + C * L0, y + S * L0); g.quadraticCurveTo(x + C * m - S * z, y + S * m + C * z, x + C * L1, y + S * L1); g.quadraticCurveTo(x + C * m + S * z, y + S * m - C * z, x + C * L0, y + S * L0); g.fill(); } }
+  g.restore(); g.globalAlpha = 1; return true;
+}
 function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que su onda y se apagan en humo
   for (let i = efB.length - 1; i >= 0; i--) { const E = efB[i], cal = efCalido(E.col), L = (cal ? 0.78 : 0.56) + Math.min(0.3, E.R / 900), u = (game.t - E.t0) / L; if (u >= 1 || u < 0) { efB.splice(i, 1); continue; } const x = E.x - cx, y = E.y - cy, s = E.R * (E.R > 130 ? 1.28 : cal || E.R > 90 ? 1.1 : 1.02) * (E.seg ? 0.72 : 1); if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue;
     if (E.col === EF_JABON) {   // pompa que revienta: la película se abre en gotas y salen pompitas, sin humo ni fuego
@@ -60,14 +74,15 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
       const N = OPT.fx === 'bajo' ? 6 : 13; for (let k = 0; k < N; k++) { const a = k * 2.39996 + E.k * 6, q = 0.35 + 0.65 * srnd(k, 4111), v = clamp(u * 1.15 - 0.12 * (1 - q), 0, 1); if (v <= 0) continue; const d = E.R * (0.12 + 0.72 * q * (1 - Math.pow(1 - v, 3))); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d - 10 * v, E.R * (0.2 + 0.26 * v), v, k % 3 ? null : E.col, 0.6 * Math.min(1, v * 9) * (1 - v * v), k * 1.3 + E.k * 4); }
       g.globalAlpha = 1; continue;
     }
-    const im = cal ? artGet('fx-fuego') : efHoja('fx-energia', efTono(E.col), 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
+    if (!cal && E.R > 180 && efNova(g, E, x, y, u)) continue;
+    const gr = !cal && E.R > 90, im = cal ? artGet('fx-fuego') : efHoja('fx-energia', gr ? efHondo(efTono(E.col)) : efTono(E.col), 512, 512); if (!im) continue; const n = (im.naturalWidth || im.width) / 4, F = u * 16, a = Math.floor(F), m = F - a; g.save(); g.translate(x, y); g.rotate((E.k - 0.5) * 0.9); if (E.k > 0.5) g.scale(1, 0.97);
     const pon = (I, N, k, al, oy = 0) => { if (k > 15 || al <= 0) return; g.globalAlpha = al * (u > 0.4 ? Math.max(0, 1 - (u - 0.4) * (E.seg ? 1.65 : E.R > 190 ? 1.5 : 1.05)) : 1); g.drawImage(I, (k % 4) * N, (k >> 2) * N + oy, N, N, -s, -s, s * 2, s * 2); };
-    const chico = !cal && E.R <= 90, q0 = efTono(E.col); if (chico) { const H = efHoja('fx-energia', shade(q0, -0.42), 512, 512); if (H) { g.save(); g.scale(1.12, 1.12); pon(H, H.width / 4, Math.min(15, a + 2), 0.75 * (1 - u)); g.restore(); } }   // reventón pequeño: borde oscuro, cuerpo de color y corazón encendido
+    const chico = !cal && E.R <= 90, q0 = efTono(E.col); if (chico || gr) { const H = efHoja('fx-energia', shade(gr ? efHondo(q0) : q0, gr ? -0.6 : -0.42), 512, 512); if (H) { g.save(); g.scale(1.12, 1.12); pon(H, H.width / 4, Math.min(15, a + 2), 0.75 * (1 - u)); g.restore(); } }   // reventón pequeño: borde oscuro, cuerpo de color y corazón encendido
     pon(im, n, a, chico ? 0.9 * (1 - u * u) : 1); pon(im, n, a + 1, chico ? m * 0.9 * (1 - u * u) : m);   // funde un fotograma con el siguiente
     if (chico && u > 0.3 && OPT.fx !== 'bajo') { const v = (u - 0.3) / 0.7; for (let j = 0; j < 5; j++) { const an = j * 2.39996 + E.k * 8, d = E.R * (0.25 + 0.5 * v) * (0.5 + 0.5 * srnd(j, 4205)); efBocanada(g, Math.cos(an) * d, Math.sin(an) * d - 8 * v, E.R * (0.2 + 0.24 * v), v, shade(q0, j % 2 ? -0.72 : -0.5), 0.45 * Math.min(1, v * 5) * (1 - v), j + E.k * 5); } g.globalAlpha = 1; }   // se apaga en humo oscuro con su color dentro
     if (chico && u < 0.75) { const k = 1 - u / 0.75, e = 1 - Math.pow(1 - u, 3), hl = E.R * (0.34 + 0.5 * k); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(cdSoft('255,255,255'), -hl, -hl, hl * 2, hl * 2); g.fillStyle = '#ffffff'; const N = OPT.fx === 'bajo' ? 5 : 9;
-      for (let j = 0; j < N; j++) { const an = j * TAU / N + E.k * 9 + srnd(j, 4201) * 0.5, L1 = E.R * (0.35 + 0.8 * e * (0.6 + 0.4 * srnd(j, 4202))), L0 = L1 * (0.25 + 0.6 * e), w = E.R * 0.05 * k, c = Math.cos(an), z = Math.sin(an), M = (L0 + L1) / 2; g.beginPath(); g.moveTo(c * L0, z * L0); g.lineTo(c * M - z * w, z * M + c * w); g.lineTo(c * L1, z * L1); g.lineTo(c * M + z * w, z * M - c * w); g.fill(); } g.restore(); }
-    if (!cal) { const w = artGet('fx-energia'); if (w) { const N = w.naturalWidth / 4; g.globalCompositeOperation = 'lighter'; pon(w, N, a, efTono(E.col) === E.col ? 0.75 : 0.5, N * 4); } }
+      for (let j = 0; j < N; j++) { const an = j * TAU / N + E.k * 9 + srnd(j, 4201) * 0.5, L1 = E.R * (0.35 + 0.8 * e * (0.6 + 0.4 * srnd(j, 4202))), L0 = L1 * (0.25 + 0.6 * e), w = E.R * (0.03 + 0.04 * srnd(j, 4203)) * k, c = Math.cos(an), z = Math.sin(an), M = L0 + (L1 - L0) * 0.72; g.beginPath(); g.moveTo(c * L0, z * L0); g.quadraticCurveTo(c * M - z * w, z * M + c * w, c * L1, z * L1); g.quadraticCurveTo(c * M + z * w, z * M - c * w, c * L0, z * L0); g.fill(); } g.restore(); }
+    if (!cal) { const w = artGet('fx-energia'); if (w) { const N = w.naturalWidth / 4; g.globalCompositeOperation = 'lighter'; pon(w, N, a, gr ? 0.62 * (1 - u) : efTono(E.col) === E.col ? 0.75 : 0.5, N * 4); } }
     g.restore(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
@@ -86,8 +101,9 @@ function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra
 const efP = new Map();
 function efChispas(g, cx, cy) {   // chispas: trazos que siguen su velocidad, con el corazón blanco mientras están calientes. Agrupadas por color para que mil cuesten como diez
   for (const p of particles) { const f = 1 - p.t / p.life, x = p.x - cx, y = p.y - cy; if (f <= 0 || x < -30 || y < -30 || x > VW + 30 || y > VH + 30) continue; const q = f > 0.66 ? 2 : f > 0.33 ? 1 : 0, z = p.size > 5 ? 2 : p.size > 2.6 ? 1 : 0, k = p.color + '|' + q + z; let L = efP.get(k); if (!L) efP.set(k, L = { c: p.color, q, z, n: 0, v: [] }); const v = Math.hypot(p.vx, p.vy) || 1, l = clamp(v * 0.045, 1.5, 15 + p.size); L.v[L.n++] = x; L.v[L.n++] = y; L.v[L.n++] = x - p.vx / v * l; L.v[L.n++] = y - p.vy / v * l; }
-  g.lineCap = 'round'; for (const L of efP.values()) { if (!L.n) continue; const w = [2, 3, 5.5][L.z] * (0.55 + 0.25 * L.q); g.beginPath(); for (let i = 0; i < L.n; i += 4) { g.moveTo(L.v[i], L.v[i + 1]); g.lineTo(L.v[i + 2], L.v[i + 3]); } g.strokeStyle = L.c; g.globalAlpha = [0.32, 0.66, 1][L.q]; g.lineWidth = w; g.stroke(); if (L.q > 1) { g.strokeStyle = '#ffffff'; g.globalAlpha = 0.7; g.lineWidth = w * 0.4; g.stroke(); } L.n = 0; }
-  if (efP.size > 160) efP.clear(); g.lineCap = 'butt';
+  const gota = (L, w, l) => { g.beginPath(); for (let i = 0; i < L.n; i += 4) { const x = L.v[i], y = L.v[i + 1], dx = L.v[i + 2] - x, dy = L.v[i + 3] - y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, k = Math.max(w * 1.6, d * l * 1.35); g.moveTo(x + ux * k, y + uy * k); g.quadraticCurveTo(x + ux * w - uy * w * 0.9, y + uy * w + ux * w * 0.9, x - uy * w, y + ux * w); g.quadraticCurveTo(x - ux * w * 1.7, y - uy * w * 1.7, x + uy * w, y - ux * w); g.quadraticCurveTo(x + ux * w + uy * w * 0.9, y + uy * w - ux * w * 0.9, x + ux * k, y + uy * k); } g.fill(); };   // cometa: cabeza redonda y cola que se afila
+  for (const L of efP.values()) { if (!L.n) continue; const w = [1.25, 1.8, 3.1][L.z] * (0.55 + 0.25 * L.q); g.fillStyle = L.c; g.globalAlpha = [0.32, 0.66, 1][L.q]; gota(L, w, 1); if (L.q > 1) { g.fillStyle = '#ffffff'; g.globalAlpha = 0.75; gota(L, w * 0.48, 0.55); } L.n = 0; }
+  if (efP.size > 160) efP.clear();
 }
 const EF_OSC = /^#(1c1917|1f2937|1e293b|292524|1c1208)$/;
 function efMancha(g, d, x, y) {
@@ -335,6 +351,7 @@ function efBola(g, x, y, r, col, al = 1, rot = 0, sd = 0) {   // esfera de energ
   const T = efHoja('fx-bola', col, 512, 256), im = artGet('fx-bola'); if (!T || !im) return false; const k = Math.floor(game.t * 15 + sd * 8) & 7, s = r * 1.3, n = im.naturalWidth / 4, q = efHoja('fx-halo', col, 64, 64), h = r * 2.7; g.save(); g.translate(x, y); if (q) { g.globalAlpha = al * 0.6; g.drawImage(q, -h, -h, h * 2, h * 2); }
   g.rotate(rot); g.globalAlpha = al; g.drawImage(T, (k & 3) * 128, (k >> 2) * 128, 128, 128, -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(im, (k & 3) * n, (2 + (k >> 2)) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
+const EF_ASCUA = new Set(['#f97316', '#fb923c']);
 const efBrN = { t: -1, n: 0, c: 0 };
 function efBrasa(g, b, x, y) {   // fuego lanzado por un enemigo: lenguas que se quedan atrás, corazón al rojo y un borde oscuro para que se lea sobre cualquier suelo
   const sd = (b._id || 0) % 97, a = Math.atan2(b.vy, b.vx), t = game.t, r = b.r, c = Math.cos(a), s = Math.sin(a), low = OPT.fx === 'bajo'; if (!efLlamas(...EF_LL.fuego)) return false;
@@ -400,7 +417,7 @@ const efRgb = new Map(); function efRGB(c) { let v = efRgb.get(c); if (v) return
 function efAura(g, x, y, r, col, al, t, sd = 0) {   // zona de poder en el suelo: por dentro casi nada, borde encendido que respira, vetas de luz que giran y motas que suben
   const c = efRGB(col), G = g.createRadialGradient(x, y, r * 0.2, x, y, r), low = OPT.fx === 'bajo'; G.addColorStop(0, `rgba(${c},0.05)`); G.addColorStop(0.7, `rgba(${c},0.12)`); G.addColorStop(0.94, `rgba(${c},0.42)`); G.addColorStop(1, `rgba(${c},0)`);
   g.save(); g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${c})`; g.lineCap = 'round';
-  for (let i = 0; i < (low ? 2 : 5); i++) { const a = t * (i % 2 ? -0.7 : 0.9) + i * 1.9 + sd, w = 0.5 + 0.35 * Math.sin(t * 1.7 + i * 2); for (const [lw, o] of low ? [[2, 0.7]] : [[9, 0.12], [4, 0.3], [1.6, 0.9]]) { g.globalAlpha = al * o; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r * (0.965 - 0.02 * (i % 3)), a, a + w); g.stroke(); } }
+  for (let i = 0; i < (low ? 2 : 5); i++) { const a = t * (i % 2 ? -0.7 : 0.9) + i * 1.9 + sd, w = 0.5 + 0.35 * Math.sin(t * 1.7 + i * 2); for (const [lw, o] of low ? [[2, 0.7]] : [[9, 0.12], [4, 0.3], [1.6, 0.9]]) { g.globalAlpha = al * o; g.lineWidth = lw; efCurvo(g, x, y, r * (0.965 - 0.02 * (i % 3)), a - 0.12, a + w + 0.12); } }
   if (!low) for (let i = 0; i < 12; i++) { const u = (t * (0.35 + 0.3 * srnd(i, 2951)) + srnd(i, 2952)) % 1, a = srnd(i, 2953) * TAU + sd, d = r * 0.9 * Math.sqrt(srnd(i, 2954)), s = 2 + 3 * srnd(i, 2955); g.globalAlpha = al * 0.9 * Math.sin(Math.PI * u); g.drawImage(cdSoft(c), x + Math.cos(a) * d - s * 2, y + Math.sin(a) * d - u * 34 - s * 2, s * 4, s * 4); }
   g.restore();
 }
@@ -625,8 +642,8 @@ function efEncendido(c, col) {   // convierte un dibujo de líneas ya hecho en u
   g.globalAlpha = 1; g.drawImage(m, 0, 0); return o;
 }
 const EF_MAND = new Map();
-function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella') {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro) | esfera (reloj)
-  if (R < 1 || al <= 0) return; const peq = R < 44, id = rgb + tipo + peq; let s = EF_MAND.get(id);
+function efMandala(g, x, y, R, rot, al, rgb, tipo = 'estrella', fino) {   // círculo de magia: se graba una vez por color y tipo, encendido por dentro. tipo: estrella | cuadros | corona (solo el aro con runas) | nucleo (solo el centro) | esfera (reloj)
+  if (R < 1 || al <= 0) return; const peq = R < (fino ? 22 : 44), id = rgb + tipo + peq; let s = EF_MAND.get(id);
   if (!s) {
     const S = peq ? 160 : 512, c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'), m = S * 0.44, k = peq ? 0.03 : 0.0125, cl = rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.72)).join(','), L = w => { q.lineWidth = m * k * w; }, aro = r => { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke(); };
     q.translate(S / 2, S / 2); q.strokeStyle = q.fillStyle = `rgb(${cl})`; q.lineCap = q.lineJoin = 'round';
@@ -960,6 +977,12 @@ function efCanonazo(g, x, y, a, R, arc, f, col, luz = '#ffffff', suelo = true) {
 function efPua(g, x0, y0, x1, y1) {   // en vez de una raya de grosor fijo: aguja de luz que se afila en los dos extremos. Usa el strokeStyle, el lineWidth y el alfa que haya puestos
   const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); if (d < 0.5) return; const w = g.lineWidth * 0.85 + 0.4, nx = -dy / d * w, ny = dx / d * w, mx = x0 + dx * 0.58, my = y0 + dy * 0.58, f = g.fillStyle; g.fillStyle = g.strokeStyle;
   g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx + nx, my + ny, x1, y1); g.quadraticCurveTo(mx - nx, my - ny, x0, y0); g.fill(); g.fillStyle = f;
+}
+function efCurvo(g, x, y, r, a0, a1, ccw) {   // lo mismo para un arco: pincelada que engorda en el vientre y muere en las dos puntas. Usa el strokeStyle, el lineWidth y el alfa que haya puestos
+  if (!(r > 0.5)) return; let d = a1 - a0; if (ccw) d = -(((a0 - a1) % TAU + TAU) % TAU); else if (d < 0) d = (d % TAU + TAU) % TAU; if (Math.abs(d) < 0.02) return;
+  const n = clamp(Math.round(r * Math.abs(d) / 9), 7, 30), w = g.lineWidth * 0.72 + 0.35, f = g.fillStyle; g.fillStyle = g.strokeStyle; g.beginPath();
+  for (const s of [1, -1]) for (let k = 0; k <= n; k++) { const u = (s > 0 ? k : n - k) / n, a = a0 + d * u, q = r + s * w * Math.pow(Math.sin(Math.PI * u), 0.65); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  g.closePath(); g.fill(); g.fillStyle = f;
 }
 function efLento(g, x, y, r, sd) {   // ralentizado: tres medias lunas de aire helado que le frenan los pies, girando al revés
   const c = efEstHoja('lento', 256, (q, H) => { for (let i = 0; i < 3; i++) efZarpa(q, 0, 0, H * 0.84, i * TAU / 3, i * TAU / 3 + 1.35, H * 0.055, '#5fbdf0', 0.95, '#f2fcff', 1.1); });

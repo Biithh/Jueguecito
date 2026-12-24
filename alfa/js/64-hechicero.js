@@ -32,12 +32,12 @@ function drawHcPortal(z, x, y) {
   g.save(); g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; efVelo(g, x, y, R);   // dentro, el otro lado
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; efCirc(g, x, y, R);   // halo del borde
-  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr, a, a + 0.18); g.stroke(); }   // segundo aro que gira al revés
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; efCurvo(g, x, y, rr, a, a + 0.18); }   // segundo aro que gira al revés
   const dp = Math.min(1, z.t / 0.35);   // el anillo se traza con el anillo de hechicero, como en las películas
   for (let i = 0; i < 26; i++) {   // aro de chispas que gira
     if (i / 26 > dp) continue;
     const a = i / 26 * TAU + t * 7 + Math.sin(i * 3.1) * 0.2, len = 0.25 + 0.15 * Math.sin(t * 20 + i * 2.3), rr = R + Math.sin(t * 30 + i * 5) * 1.5;
-    g.globalAlpha = cl * (0.6 + 0.4 * Math.sin(t * 25 + i)); g.strokeStyle = i % 3 ? `rgb(${HC_OR})` : `rgb(${HC_GOLD})`; g.lineWidth = i % 3 ? 3.5 : 2; g.beginPath(); g.arc(x, y, rr, a, a + len); g.stroke();
+    g.globalAlpha = cl * (0.6 + 0.4 * Math.sin(t * 25 + i)); g.strokeStyle = i % 3 ? `rgb(${HC_OR})` : `rgb(${HC_GOLD})`; g.lineWidth = i % 3 ? 3.5 : 2; efCurvo(g, x, y, rr, a, a + len);
   }
   if (dp < 1) { const ha = dp * TAU + t * 7; g.globalAlpha = 1; g.drawImage(rkGlowSpr(HC_GOLD), x + Math.cos(ha) * R - 9, y + Math.sin(ha) * R - 9, 18, 18); if (Math.random() < 0.8) hcSpark(z.x + Math.cos(ha) * R, z.y + Math.sin(ha) * R, rand(-80, 80), rand(-40, 120), HC_GOLD); }
   g.globalAlpha = 0.3 * cl; g.drawImage(rkGlowSpr(HC_OR), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6); g.restore();
@@ -70,7 +70,7 @@ function hcTimeOverlay(cx, cy) {   // viñeteado verde, bandas de reloj en los m
   g.save(); const gr = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.75); gr.addColorStop(0, 'rgba(20,83,45,0)'); gr.addColorStop(1, `rgba(20,83,45,${0.55 * k})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   for (const e of enemies) { if (e.dead) continue; const x = e.x - cx, y = e.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue; const R = e.r + 7, ph = (e.x + e.y) * 0.05;
-    g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${HC_GREEN})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, ph + age * 0.6, ph + age * 0.6 + 2.2); g.stroke(); g.beginPath(); g.arc(x, y, R + 4, ph - age * 0.4 + 3, ph - age * 0.4 + 4.6); g.stroke();
+    g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${HC_GREEN})`; g.lineWidth = 2; efCurvo(g, x, y, R, ph + age * 0.6, ph + age * 0.6 + 2.2); efCurvo(g, x, y, R + 4, ph - age * 0.4 + 3, ph - age * 0.4 + 4.6);
     g.globalAlpha = 0.9 * k; g.strokeStyle = '#dcfce7'; g.lineWidth = 1.5; const ha = ph + age * 0.3; g.beginPath(); g.moveTo(x, y - e.r - 12); g.lineTo(x + Math.cos(ha) * 5, y - e.r - 12 + Math.sin(ha) * 5); g.stroke(); }   // agujita de reloj casi parada
   g.restore();
 }

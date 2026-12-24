@@ -128,7 +128,7 @@ function dustRing(x, y, R, a, col) {   // corro de polvo del suelo que sale roda
 }
 function glowDot(x, y, R, col, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a == null ? 1 : a; const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.restore(); }
 function runeCircle(x, y, R, col, rot, a) {   // sello que se graba en el suelo mientras conjura
-  if (a <= 0 || R < 4) return; const c = efRGB(col); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * a; ctx.drawImage(cdSoft(c), x - R * 1.35, y - R * 1.35, R * 2.7, R * 2.7); ctx.restore(); ctx.save(); efSello(ctx, x, y, R, rot * 0.25, Math.min(1, a * 1.2), c, Math.min(1, a * 1.5)); ctx.restore();
+  if (a <= 0 || R < 4) return; const c = efRGB(col); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * a; ctx.drawImage(cdSoft(c), x - R * 1.35, y - R * 1.35, R * 2.7, R * 2.7); ctx.restore(); ctx.save(); efMandala(ctx, x, y, R * 1.12, rot * 0.35, Math.min(1, a * 1.25), c, 'estrella', 1); ctx.restore();
 }
 function animRayas(x, L, w, al) {   // rayas de velocidad afiladas detrás del cuerpo
   if (al <= 0) return; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.fillStyle = '#ffffff'; for (let j = -2; j <= 2; j++) { const l = L * (0.6 + 0.5 * srnd(j + 5, 4161)), y = j * w; ctx.beginPath(); ctx.moveTo(x, y - 1.5); ctx.quadraticCurveTo(x - l * 0.4, y - 0.8, x - l, y); ctx.quadraticCurveTo(x - l * 0.4, y + 0.8, x, y + 1.5); ctx.fill(); } ctx.restore();

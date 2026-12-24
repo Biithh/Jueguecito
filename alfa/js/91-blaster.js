@@ -36,7 +36,7 @@ function bzSlashFx(s, x, y, f) {
   if (s.style === 'kick') {   // patada giratoria: pierna azul que barre la vuelta entera con estela de luz
     const ang = a + rkOut(f) * TAU, L = R;
     g.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 3; k++) { g.globalAlpha = (1 - f) * (0.55 - k * 0.15); g.strokeStyle = k ? `rgb(${rgb})` : '#fff'; g.lineWidth = 16 - k * 4; g.beginPath(); g.arc(x, y, L * (0.82 - k * 0.12), ang - 1.6 + k * 0.2, ang); g.stroke(); }
+    for (let k = 0; k < 3; k++) { g.globalAlpha = (1 - f) * (0.55 - k * 0.15); g.strokeStyle = k ? `rgb(${rgb})` : '#fff'; g.lineWidth = 16 - k * 4; efCurvo(g, x, y, L * (0.82 - k * 0.12), ang - 1.6 + k * 0.2, ang); }
     g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; bzZig(g, x + Math.cos(ang - 1.2) * L * 0.9, y + Math.sin(ang - 1.2) * L * 0.9, x + Math.cos(ang) * L * 0.95, y + Math.sin(ang) * L * 0.95, seed + Math.floor(f * 12), 8); g.stroke();
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     const fx2 = x + Math.cos(ang) * L * 0.85, fy2 = y + Math.sin(ang) * L * 0.85;
@@ -95,7 +95,7 @@ function bzOverdriveFx(Q, cx, cy, layer) {
     const H = Q._bzTrail || []; for (let i = 0; i < H.length; i++) bzGhost(g, H[i][0] - cx, H[i][1] - cy, H[i][2], 1, 0.4 * (1 - i / H.length), rgb);
   } else {
     if (Math.random() < 0.35) { const a = Math.random() * TAU; rkBolt(Q.x + Math.cos(a) * 14, Q.y + Math.sin(a) * 14, Q.x + Math.cos(a + 0.6) * 34, Q.y + Math.sin(a + 0.6) * 34, 0.06, BZ_ICE); }
-    g.globalAlpha = 0.7; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 24 + 2 * Math.sin(t * 30), t * 8, t * 8 + 1.6); g.stroke(); g.beginPath(); g.arc(x, y, 24, t * 8 + Math.PI, t * 8 + Math.PI + 1.6); g.stroke();
+    g.globalAlpha = 0.7; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; efCurvo(g, x, y, 24 + 2 * Math.sin(t * 30), t * 8, t * 8 + 1.6); efCurvo(g, x, y, 24, t * 8 + Math.PI, t * 8 + Math.PI + 1.6);
   }
   g.restore(); g.globalAlpha = 1;
   if (layer === 1 && (!Q._bzTT || t - Q._bzTT > 0.04)) { Q._bzTT = t; const H = Q._bzTrail || (Q._bzTrail = []); H.unshift([Q.x, Q.y, Q.angle]); if (H.length > 6) H.length = 6; }

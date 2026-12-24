@@ -218,7 +218,7 @@ function drawSoloAura(Q, cx, cy, lay) {   // alrededor de la rockera mientras du
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(RK_PINK), x - 95, y - 95, 190, 190);
     const R = 58 + 6 * rkBack(Math.min(1, (game.t - st.t0) / 0.4)) * (on ? 1 : 0) + beat * 3, rot = t * 1.6;
     g.globalAlpha = 0.75 * k; g.lineWidth = 1.2; g.strokeStyle = `rgb(${RK_PINK})`;
-    { const L = TAU * 0.78 * k, n = 72, low = OPT.fx === 'bajo'; if (!low) { g.save(); g.lineCap = 'round'; g.globalAlpha = 0.13 * k; g.lineWidth = 30; g.beginPath(); g.arc(x, y, R, rot, rot + L); g.stroke(); g.restore(); }   // banda de luz bajo el pentagrama
+    { const L = TAU * 0.78 * k, n = 72, low = OPT.fx === 'bajo'; if (!low) { g.save(); g.lineCap = 'round'; g.globalAlpha = 0.13 * k; g.lineWidth = 30; efCurvo(g, x, y, R, rot, rot + L); g.restore(); }   // banda de luz bajo el pentagrama
       for (let i = 0; i < 5; i++) { const am = (0.5 + beat * 2.4) * (low ? 0 : 1), P = []; for (let j = 0; j <= n; j++) { const u = j / n, a = rot + L * u, r = R + (i - 2) * 5.4 + Math.sin(u * 34 + t * 26 + i * 1.9) * am * Math.sin(u * Math.PI); P.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } g.fillStyle = `rgb(${RK_FRET_RGB[i]})`; g.globalAlpha = 0.55 * k; g.fill(efTrazo(P, 3.4, i)); g.fillStyle = '#fff'; g.globalAlpha = 0.4 * k; g.fill(efTrazo(P, 1.1, i)); } }   // cinco cuerdas de colores que vibran con el compás
     g.globalCompositeOperation = 'source-over';
     // notas que viajan por el pentagrama
