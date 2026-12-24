@@ -3294,6 +3294,10 @@ function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
 function hudC(x, y, f) {   // el emblema de la C al final de su barra; mientras recarga se abre como un reloj
   if (MOBILE) return; const r = 17; x -= 3; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
 }
+function hudBarraC(x, y, w, f, nom, cd, rgb) {   // la segunda habilidad: tecla, nombre, lo que le falta y su emblema
+  const ok = f >= 1, m = MOBILE ? 12 : 34; panel(x, y, w, 26); bar(x + 4, y + 4, w - 8, 18, clamp(f, 0, 1), ok ? `rgb(${rgb})` : `rgba(${rgb},.45)`, '#0b0e12'); if (!MOBILE) hudTecla(x + 7, y + 4, 18, 'C', ok);
+  ctx.font = 'bold 12px Segoe UI, sans-serif'; const t = ok ? nom : `${nom} · ${Math.ceil(cd)} s`, L = w - m * 2, an = ctx.measureText(t).width; if (an > L) ctx.font = `bold ${Math.max(9.5, 12 * L / an).toFixed(1)}px Segoe UI, sans-serif`; hudRotulo(t, x + w / 2, y + 17); hudC(x + w - 12, y + 13, f);
+}
 function drawUltBar() {
   const c = P.c, x = 10, y = VH - 128, w = 250, h = 30;
   panel(x, y, w, h);
@@ -3311,17 +3315,12 @@ function drawUltBar() {
   { const ir = 21, ix = x + w - 12, iy = y + h / 2; ctx.imageSmoothingQuality = 'high'; if (ready) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(game.t * 5); ctx.drawImage(cdSoft(efRGB(c.color)), ix - ir * 2, iy - ir * 2, ir * 4, ir * 4); ctx.restore(); } ctx.drawImage(Fulgor.icono(P, 2), ix - ir, iy - ir, ir * 2, ir * 2); if (!ready) { const a1 = -Math.PI / 2 + TAU * P.ult; ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.arc(ix, iy, ir * 0.88, a1, Math.PI * 1.5); ctx.closePath(); ctx.fill(); } }   // el efecto de su ulti: se destapa según se carga
   if (!MOBILE) { hudTecla(x + 7, y + 5 + (ready ? Math.max(0, Math.sin(game.t * 6)) * 1.6 : 0), 20, 'Q', ready); ctx.font = 'bold 12px Segoe UI, sans-serif'; }
   if (c.id === 'espina') {   // herramienta elegida (tecla C; mantén C para la rueda)
-    const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, sy = y - 30, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;
-    panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#ef4444' : 'rgba(239,68,68,.45)', '#0b0e12');
-    const t2 = f >= 1 ? `C · ${T.ic} ${T.n} · mantén C` : `C · ${T.n} · ${Math.ceil(cd)} s`;
-    ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17); hudC(x + w - 12, sy + 13, f);
+    const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;
+    hudBarraC(x, y - 30, w, f, f >= 1 ? `${T.ic} ${T.n} · mantén C` : T.n, cd, '239,68,68');
   }
-  if (c.id === 'paragon') { const sy = y - 30, f = P.secCd > 0 ? 1 - P.secCd / (8 * (P.cdMult || 1)) : 1; panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#bae6fd' : 'rgba(186,230,253,.45)', '#0b0e12'); const t2 = f >= 1 ? 'C · Soplido helado' : `C · Soplido helado · ${Math.ceil(P.secCd)} s`; ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17); hudC(x + w - 12, sy + 13, f); }
+  if (c.id === 'paragon') hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (7 * (P.cdMult || 1)) : 1, 'Soplido helado', P.secCd, '140,205,250');
   if (P.evoSec && EVO[c.id] && EVO[c.id].sec && c.id !== 'paragon') {   // segunda habilidad (tecla C)
-    const ev = EVO[c.id], sy = y - 30, cd = ev.sec[1] * P.cdMult, f = P.secCd > 0 ? 1 - P.secCd / cd : 1;
-    panel(x, sy, w, 26); bar(x + 4, sy + 4, w - 8, 18, f, f >= 1 ? '#c084fc' : 'rgba(192,132,252,.45)', '#0b0e12');
-    const t2 = f >= 1 ? `C · ${ev.sec[0]}` : `C · ${ev.sec[0]} · ${Math.ceil(P.secCd)} s`;
-    ctx.font = 'bold 12px Segoe UI, sans-serif'; hudRotulo(t2, x + w / 2, sy + 17); hudC(x + w - 12, sy + 13, f);
+    const ev = EVO[c.id]; hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (ev.sec[1] * P.cdMult) : 1, ev.sec[0], P.secCd, '192,132,252');
   }
 }
 const HUD_CL = {}; function hudClaro(col) {   // color de un personaje para escribir sobre los paneles oscuros: si es muy oscuro (Cole, Joker…) se aclara lo justo para leerse
