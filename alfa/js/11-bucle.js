@@ -250,12 +250,21 @@ function updatePlayer(dt, prevT) {
   if (P.portalCd > 0) P.portalCd -= dt;
   updateCharExtras(dt);
 }
+function presaDe(b) {   // a quién persigue una bala: el que antes puede alcanzar. Uno que quede dentro de la curva que la bala es capaz de cerrar no vale: daría vueltas a su alrededor sin tocarlo
+  const a = Math.atan2(b.vy, b.vx), R = b.sp / Math.max(0.5, b.homing), sn = Math.sin(a), cs = Math.cos(a); let best = null, bd = 1e9;
+  for (const e of enemies) {
+    if (e.dead || e.charm > 0 || b.hit.includes(e)) continue; const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy); if (d > 650) continue;
+    const f = dx * cs + dy * sn, l = Math.abs(dy * cs - dx * sn), giro = Math.abs(Math.atan2(l, f)), dentro = Math.hypot(f, l - R) < R - e.r - b.r * 0.6; const p = d + giro * R * 0.9 + (dentro ? 700 : 0); if (p < bd) { bd = p; best = e; }
+  }
+  return best;
+}
 function updateOwnedBullets(dt, Q) {
   // balas del jugador
   for (const b of bullets) {
     if (b.o !== Q || b.dead) continue;
     if (b.homing) {
-      if (!b.target || b.target.dead || b.hit.includes(b.target)) b.target = nearestEnemy(b.x, b.y, 650, b.hit);
+      if (!b.target || b.target.dead || b.hit.includes(b.target)) b.target = presaDe(b);
+      else if (b.target.x !== undefined && !b.busca && (b.buT = (b.buT || 0) + dt) > 0.22) { b.buT = 0; const e = presaDe(b); if (e) b.target = e; }
       if (b.target) {
         let cur = Math.atan2(b.vy, b.vx);
         const want = Math.atan2(b.target.y - b.y, b.target.x - b.x);

@@ -815,7 +815,7 @@ function updateAbilities(dt) {
 function shoulderShot(e, dmg) {
   const sx = P.x + Math.cos(P.angle - 1.0) * 24, sy = P.y + Math.sin(P.angle - 1.0) * 24;   // boca del cañón del hombro izquierdo
   markers.push({ x: e.x, y: e.y, t: 0, life: 0.25, r: e.r + 10, color: '#ef4444', lock: true, target: e });
-  bulletOut(sx, sy, Math.atan2(e.y - sy, e.x - sx), 900, dmg * P.dmgMult, { life: 1, r: 5, color: '#60a5fa', knock: 6, style: 'plasma', homing: 8, target: e });
+  bulletOut(sx, sy, Math.atan2(e.y - sy, e.x - sx), 900, dmg * P.dmgMult, { life: 1, r: 5, color: '#60a5fa', knock: 6, style: 'plasma', homing: 8, target: e, busca: 1 });
   if (P.c.id === 'cazador') ytCannonFx(sx, sy, Math.atan2(e.y - sy, e.x - sx));
   sfx('zap');
 }

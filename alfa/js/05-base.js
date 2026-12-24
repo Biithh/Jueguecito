@@ -940,9 +940,11 @@ function heal(n) {
   if (got >= 1) addText(P.x, P.y - 28, '+' + Math.round(got), '#4ade80', 14);
 }
 function addText(x, y, txt, color, size, bold, life) {
-  if (texts.length > 170) texts.shift();
-  if (/[a-zñáéíóú]{3}/i.test(txt)) for (const o of texts) if (o.t > 0.12 && Math.abs(o.x - x) < 110 && Math.abs(o.y - y) < 40 && /[a-zñáéíóú]{3}/i.test(o.txt)) o.life = Math.min(o.life, o.t + 0.1);   // un rótulo nuevo en el mismo sitio retira al anterior: antes se pisaban
-  texts.push({ x, y, txt: String(txt), color, size: size || 13, bold: !!bold, t: 0, life: life || 0.8 });
+  if (texts.length > 170) texts.shift(); const letras = /[a-zñáéíóú]{3}/i.test(txt);
+  if (letras) for (const o of texts) if (o.txt === String(txt) && o.t < 1 && Math.abs(o.x - x) < 60 && Math.abs(o.y - y) < 70) { o.life = Math.max(o.life, Math.min(1.6, o.t + 0.4)); return; }   // el mismo aviso otra vez: se queda el que hay
+  for (const o of texts) if (o.t < 0.3 && o._l !== letras && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 17) { if (letras) y = o.y - 21; else if (!/!$/.test(txt)) y = o.y + 19; }   // un aviso y una cifra nunca en la misma línea
+  if (letras) for (const o of texts) if (o.t > 0.12 && Math.abs(o.x - x) < 110 && Math.abs(o.y - y) < 40 && /[a-zñáéíóú]{3}/i.test(o.txt)) o.life = Math.min(o.life, o.t + 0.1);   // un rótulo nuevo en el mismo sitio retira al anterior: antes se pisaban
+  texts.push({ x, y, txt: String(txt), color, size: size || 13, bold: !!bold, t: 0, life: life || 0.8, _l: letras });
 }
 function burst(x, y, color, n, speed, size) {
   const rec = net.role === 'host' && game && players.length > 1;

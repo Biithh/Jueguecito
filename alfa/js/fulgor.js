@@ -297,6 +297,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      if(q.redMode>0||s===2&&(!q.gz||q.gz==='mv'))return ['#ff370d','#ffba24'];
      if(q.pinkMode)return ['#ff288d','#ffbaff']
    }
+   if(id==='aventurero'){if(s===2||q.grass>0&&s!==0)return ['#22b84a','#c6ff9e'];if(q.demonSword&&s!==0)return ['#e01c24','#ffab6e']}
    if(id==='infinito'&&s>0)return s===1?['#ff183d','#ff8d8a']:['#7936fd','#54bfff'];
    if(id==='vegeta'&&s===2||id==='gohan'&&s===0)return ['#ffa408','#fffc7e'];
    if(id==='todoroki'&&s===1||id==='espartano'&&s>0)return ['#ff4a17','#ffd344'];

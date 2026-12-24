@@ -945,7 +945,7 @@ function mapExtras() {
       for (let i = 0; i < n; i++) {
         const gx = x * 40 + 20, gy = y * 40 + 20;
         if (cabe(x, y) && !zones.some(z => z.type === 'block' && z.x === gx && z.y === gy) && !solids.some(o => d2(o.x, o.y, gx, gy) < (o.solid + 24) ** 2))
-          zones.push({ type: 'block', x: gx, y: gy, r: 20, t: 0, life: 1e9, hp: mat ? 220 : 120, maxHp: mat ? 220 : 120, mat: pinta(casi(x, y)), seed: Math.random() * 6, block: true, world: true });
+          zones.push({ type: 'block', x: gx, y: gy, r: 20, t: 0, life: 1e9, hp: mat ? 220 : 120, maxHp: mat ? 220 : 120, mat: pinta(casi(x, y)), pz: casi(x, y) === 'a' ? 2 : casi(x, y) === 'o' ? 3 : casi(x, y) === 'h' && !mat ? 0 : srnd(x * 7 + y, 41) < 0.12 ? 4 : 1, seed: Math.random() * 6, block: true, world: true });
         if (Math.random() < 0.5) x += Math.random() < 0.5 ? 1 : -1; else y += Math.random() < 0.5 ? 1 : -1;
       }
     }

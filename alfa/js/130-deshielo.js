@@ -622,7 +622,7 @@ function dhProxyTick() {   // quietos en su sitio y sin estados; si el motor los
 // antes de mover al jugador (11-bucle.js): congelado no hace nada
 function dhPrePlayer(Q, dt) {
   Q._dhox = Q.x; Q._dhoy = Q.y;
-  if (DHX.frz > 0) { DHX.frz -= dt; mouse.down = false; if (DHX.frz <= 0) { dhIceBreakFx(Q.x, Q.y); dhText(Q.x, Q.y - 40, '¡Libre!', '#e0f2fe', 15); } updateCam(dt); return true; }
+  DHX.libre = Math.max(0, (DHX.libre || 0) - dt); if (DHX.frz > 0) { DHX.libre = 1.4; DHX.frz -= dt; mouse.down = false; if (DHX.frz <= 0) { dhIceBreakFx(Q.x, Q.y); dhText(Q.x, Q.y - 40, '¡Libre!', '#e0f2fe', 15); } updateCam(dt); return true; }
   return false;
 }
 // después: el hielo es sólido (los que vuelan o van bajo tierra pasan por encima y salen fuera al aterrizar)
@@ -806,7 +806,7 @@ function dhBossHit(d, crit) {
   if (B.hp <= 0) dhBossWin();
 }
 function dhFreezeMe(x, y) {
-  if (DHX.frz > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
+  if (DHX.frz > 0 || DHX.libre > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
   dhRing(me.x, me.y, 8, 70, 0.4, DHV.boss.cube[0], 4); dhChips(me.x, me.y, 10, undefined, 160, DHV.boss.cube[0]); dhText(me.x, me.y - 78, DHV.boss.trap, dhTrapCol(), 14, 1.4);
 }
 function dhBossTick(dt) {
@@ -821,6 +821,7 @@ function dhBossTick(dt) {
   const vx = clamp(tx, cam.x + 90, cam.x + VW - 90), vy = clamp(ty, cam.y + Math.min(170, VH * 0.4), cam.y + VH - 70);
   B.x += (vx - B.x) * Math.min(1, dt * 1.2); B.y += (vy - B.y) * Math.min(1, dt * 1.2); B.a = Math.atan2(pl.y - B.y, pl.x - B.x);
   if (Math.random() < dt * 8) dhP(B.x + rand(-30, 30), B.y + rand(-10, 20), rand(-10, 10), rand(10, 30), rand(0.6, 1), 10, 24, 'steam', false, { drag: 1 });
+  if (DHX.frz > 0) B.atkT = Math.max(B.atkT, 0.9);   // mientras estás preso no prepara otro golpe
   B.atkT -= dt; if (B.nk === undefined) B.nk = (B.t * 7 | 0) % 2;   // el ataque se decide antes para poder avisarlo
   if (B.atkT <= 0) { const k = B.nk; B.nk = undefined;
     if (k === 0) {   // abanico de carámbanos
@@ -1074,6 +1075,7 @@ function dhAir(cx, cy) {
     if (B.fl > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = B.fl * 5; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 34, 0, TAU); c.fill(); c.restore(); } }
   if (DHX.win && DHX.win.t < 4 && me) { const W = DHX.win, f = W.t / 4, x = W.x - cx + Math.sin(W.t * 9) * 8, y = W.y - cy - 30 - f * f * 900; c.save(); c.globalAlpha = 1 - f; dhBossDraw(x, y, -Math.PI / 2, t, 0.8); c.restore(); }
   // tú congelado
+  if (DHX.libre > 0 && !(DHX.frz > 0) && me) efBurbuja(c, me.x - cx, me.y - cy, 30 + 2 * Math.sin(t * 9), `rgb(${DHV.boss.glow})`, Math.min(1, DHX.libre * 2.5) * 0.85, t);   // tregua al soltarte
   if (DHX.frz > 0 && me) dhCube(c, me.x - cx, me.y - cy, 24, Math.min(1, DHX.frz * 3));
   // flecha hacia el hielo que queda
   if (DHX.arrow && me) { const a = Math.atan2(DHX.arrow[1] - me.y, DHX.arrow[0] - me.x), r = 54 + Math.sin(t * 6) * 4; c.save(); c.translate(me.x - cx + Math.cos(a) * r, me.y - cy + Math.sin(a) * r); c.rotate(a); c.fillStyle = '#e0f2fe'; c.strokeStyle = '#0c2236'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -9); c.lineTo(-2, 0); c.lineTo(-6, 9); c.closePath(); c.stroke(); c.fill(); c.restore(); }

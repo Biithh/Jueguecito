@@ -229,4 +229,13 @@ def piezas(out):
     for i, o in enumerate((['#4ae0f0', 'roca', 'roca2'], ['oro', 'roca'])): grupo(lambda: vagon(o), 600+i*130, 980)
     def nube(): [bloque(a*20, b*20, 0, 20, 20, 14, '#ffffff', t=20) for a in range(-7, 8) for b in range(-3, 4) if (abs(a) < 6-abs(b)*1.2 or RNG.random() < .3) and abs(a)+abs(b)*1.6 < 8.4]
     seed(91); grupo(nube, 850, 870) ; shoot(out, 0, 0, 1040, 1050, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('cubos', [terreno_, bosque, aldea, templo, mina, detalles], {'piezas': piezas}, hide=('sombra_copa',))
+def bloques(out):   # bloques sueltos del combate (12-dibujo.js), 5 celdas de 60: hierba, roca, arenisca, otoño y minerales; cada tesela con su altura para que la luz les dé relieve
+    def uno(p, q, alt, hue=0, vena=None):
+        bloque(0, 0, 0, 40, 40, 30, p, q); H = NR.integers(0, alt+1, (8, 8))*1.5; borde = np.ones((8, 8), bool); borde[1:-1, 1:-1] = False
+        for i in range(8):
+            for j in range(8):
+                h = H[i, j]+(2.4 if borde[i, j] and hue else 0)
+                if h > 0: bloque(-17.5+i*5, -17.5+j*5, 30, 5, 5, h, vena if vena and not borde[i, j] and RNG.random() < .3 else q)
+    for i, a in enumerate((('tierra', 'hierba', 2), ('roca', 'roca', 2, 1), ('arena2', 'arena', 1, 1), ('tierra', 'otono', 2), ('roca', 'roca2', 2, 1, 'oro'))): seed(140+i); grupo(lambda: uno(*a), 30+i*60, 30)
+    shoot(out, 0, 0, 300, 60, 3, 48, alpha=True)
+if __name__ == '__main__': correr('cubos', [terreno_, bosque, aldea, templo, mina, detalles], {'piezas': piezas, 'bloques': bloques}, hide=('sombra_copa',))

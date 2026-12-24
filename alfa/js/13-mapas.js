@@ -1752,6 +1752,7 @@ function drawZone(z, cx, cy) {
     const cols = [['#8b5a2b', '#6b4423', '#4ade80'], ['#9ca3af', '#6b7280'], ['#e5e7eb', '#9ca3af'], ['#1e1b4b', '#4c1d95'], ['#3f3f46', '#18181b']][z.mat] || ['#9ca3af', '#6b7280'];
     const h = 20, pop = Math.min(1, z.t * 8);
     ctx.translate(x, y); ctx.scale(pop, pop);
+    if (z.world && z.pz !== undefined) { const B = artGet('cubos-bloques'); if (B) { const n = B.naturalHeight; ctx.fillStyle = 'rgba(14,20,34,.42)'; ctx.beginPath(); ctx.moveTo(20, -20); ctx.lineTo(39, -5); ctx.lineTo(39, 35); ctx.lineTo(-1, 35); ctx.lineTo(-20, 20); ctx.closePath(); ctx.fill(); ctx.drawImage(B, z.pz * n, 0, n, n, -30, -30, 60, 60); mnCracks(z); ctx.restore(); return; } }   // del mismo material que la foto, con la sombra hacia el mismo lado
     if (efEnser(ctx, 16 + clamp(z.mat || 0, 0, 4), 0, 0, 45, 0, 0.6)) { if (z.world && z.mat === 2) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#e6c583'; ctx.fillRect(-20, -20, 40, 40); ctx.restore(); } mnCracks(z); ctx.restore(); return; }
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-h + 4, -h + 5, h * 2, h * 2);
     // vista desde arriba: la cara de arriba (hierba en la tierra) y una franja de la cara de delante para que tenga volumen
@@ -2028,7 +2029,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
     efAura(ctx, x, y, z.r, '#b4f03c', fade, z.t); ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 3; i++) { const a = z.t * 0.6 + i * TAU / 3, G = ctx.createRadialGradient(x, y, z.r * 0.1, x, y, z.r * 0.6); G.addColorStop(0, 'rgba(236,252,160,0)'); G.addColorStop(0.35, 'rgba(210,250,90,.38)'); G.addColorStop(1, 'rgba(163,230,53,0)'); ctx.globalAlpha = 0.8 * fade; ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, z.r * 0.6, a, a + 0.95); ctx.closePath(); ctx.fill(); }   // trébol de radiación
     ctx.globalAlpha = 0.7 * fade; ctx.drawImage(cdSoft('225,255,130'), x - z.r * 0.16, y - z.r * 0.16, z.r * 0.32, z.r * 0.32);
-  } else if (z.type === 'tornado' && efTornado(ctx, x, y, z.r, z.t, fade)) {
+  } else if (z.type === 'tornado' && efTornado(ctx, x, y, z.r, z.t, fade, z.follow)) {
   } else if (z.type === 'tornado') {
     ctx.lineWidth = 4;
     for (let i = 0; i < 6; i++) {

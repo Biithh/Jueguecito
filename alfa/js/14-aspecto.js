@@ -1378,7 +1378,7 @@ function drawPlayer(cx, cy) {
     ctx.fillText('RECARGANDO', x, y + 46);
   } else if (c.kind === 'gun' && c.mag > 0 && !ultBuff('dragon') && P.ammo <= Math.ceil(magSize() * 0.2)) {
     ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`${P.ammo} balas · R`, x, y + 36);
+    ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(24,4,8,.92)'; ctx.strokeText(`${P.ammo} balas · R`, x, y + 40); ctx.fillStyle = '#ffd9d2'; ctx.fillText(`${P.ammo} balas · R`, x, y + 40);
   }
 }
 const GEMA_T = [['#38b6ff', '40,170,255', 0], ['#35d978', '60,230,130', 1], ['#ff4d5e', '255,80,96', 2], ['#b06bff', '190,130,255', 1], ['#ffd23c', '255,215,80', 1], ['#ff6fb5', '255,120,190', 0]];   // tres de botín y tres más de los secretos del Reino Helado
@@ -1618,7 +1618,7 @@ function drawSlash(s, cx, cy) {
     const a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease;
     const own = s.o || P, id = own ? own.c.id : '';
     // estela del barrido
-    if (!efTajo(ctx, x, y, s.range * 0.98, cur, (a1 - a0) * ease, s.flip > 0 ? 1 : -1, f, s.green ? '#4ade80' : s.style === 'saw' ? '#fb923c' : '#7cc8ff', Math.min(1, (1 - f) * 1.8))) {
+    if (!efTajo(ctx, x, y, s.range * 0.98, cur, (a1 - a0) * ease, s.flip > 0 ? 1 : -1, f, s.green ? '#4ade80' : s.style === 'saw' ? '#fb923c' : id === 'aventurero' ? avTono(own) : '#7cc8ff', Math.min(1, (1 - f) * 1.8))) {
     ctx.globalAlpha = (1 - f) * 0.55; ctx.lineCap = 'round';
     ctx.strokeStyle = s.green ? '#86efac' : s.style === 'saw' ? '#fdba74' : '#e0f2fe'; ctx.lineWidth = s.style === 'saw' ? 10 : 14;
     ctx.beginPath(); if (s.flip > 0) ctx.arc(x, y, s.range * 0.78, a0, cur); else ctx.arc(x, y, s.range * 0.78, cur, a1); ctx.stroke(); }
@@ -1919,7 +1919,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'axe': drawAxeShape(x, y, b.rot || 0); break;
     case 'water': {   // ola cortante (agua o fuego)
-      const fire = b.color !== '#38bdf8'; if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.7, y - Math.sin(a) * b.r * 0.7, a, b.r * 1.7, fire ? '#ff7a1c' : '#2ba8f5'); break; }
+      if (b.color === '#4ade80' && avOnda(b, x, y, a)) break; const fire = b.color !== '#38bdf8'; if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.7, y - Math.sin(a) * b.r * 0.7, a, b.r * 1.7, fire ? b.color === '#ef4444' ? '#e02418' : '#ff7a1c' : '#2ba8f5'); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
       for (let k = 0; k < 4; k++) { ctx.strokeStyle = fire ? `rgba(251,146,60,${0.6 - k * 0.13})` : `rgba(56,189,248,${0.6 - k * 0.13})`; ctx.lineWidth = 7 - k; ctx.beginPath(); ctx.arc(-b.r - k * 8, Math.sin(game.t * 20 + k) * 2, b.r * (1.7 - k * 0.1), -1.0, 1.0); ctx.stroke(); }
       ctx.strokeStyle = fire ? '#fef3c7' : '#f0f9ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-b.r, 0, b.r * 1.7, -0.9, 0.9); ctx.stroke();
@@ -2047,6 +2047,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'rune': drawHcRune(b, x, y); break;   // runas y látigo del Hechicero (64-hechicero.js)
     case 'starwave': case 'swordbeam':
+      if (b.style === 'swordbeam' && (b.o || P) && (b.o || P).c.id === 'segador' && efGuadana(b, x, y, a)) break;
       if (b.style === 'swordbeam' && (b.o || P) && (b.o || P).c.id === 'enten') { etBeamDraw(b, x, y, a); break; }   // tajo con pez (92-enten.js)
       if (artGet('fx-halo') && /^#[0-9a-f]{6}$/i.test(b.color)) { efLuna(ctx, x - Math.cos(a) * b.r * 0.6, y - Math.sin(a) * b.r * 0.6, a, b.r * 1.08, b.color, b.style === 'starwave' ? 1 : 0.8); if (b.style === 'starwave') { ctx.fillStyle = '#fef9c3'; for (let k = -1; k <= 1; k++) { ctx.save(); ctx.translate(x + Math.cos(a + k * 0.7) * b.r * 0.4, y + Math.sin(a + k * 0.7) * b.r * 0.4); avStar(ctx, 0, 0, 5, game.t * 6 + k); ctx.fill(); ctx.restore(); } } break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
@@ -2895,7 +2896,7 @@ function hudMedalla(x, y, r, c, xp, nivel) {   // retrato con la experiencia alr
   ctx.textAlign = 'center'; ctx.font = '900 12px Segoe UI, sans-serif'; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(70,34,0,.9)'; ctx.strokeText(t, x, py + 4.5); ctx.fillStyle = '#fff'; ctx.fillText(t, x, py + 4.5); ctx.textAlign = 'left';
 }
 function hudCartel(tx, sub) {   // cartel de oleada, jefe o aviso: entra de golpe sobre una cinta de sombra con filos y rombos de su color
-  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), sube = jefe && el > 0.85 ? 1 - Math.pow(1 - Math.min(1, (el - 0.85) / 0.35), 3) : 0, fase = /¡FASE/.test(tx), y = fase ? (MOBILE ? 104 : 136) : Math.max(VH * 0.3 - 12, game.boss && !game.boss.dead ? 184 : 0) * (1 - sube) + (MOBILE ? 112 : 142) * sube, L = efLetra(tx, col, jefe), z = Math.min((fase ? 21 : (MOBILE ? 34 : 46) * (1 - 0.52 * sube)) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = fase ? 34 : (sub ? 96 : 72) - 56 * sube * (sub ? 1 : 0.5), cy = y + (sub ? 13 * (1 - sube) : 0) * (fase ? 0 : 1), x = VW / 2; if (fase) sub = '';   // el cambio de fase, en pequeño bajo la barra del jefe: no tapa la pelea
+  if (HUD_CARTEL.tx !== tx || game.banner > HUD_CARTEL.b + 0.05) { HUD_CARTEL.tx = tx; HUD_CARTEL.t = performance.now(); } HUD_CARTEL.b = game.banner; const el = (performance.now() - HUD_CARTEL.t) / 1000, k = Math.min(1, el / 0.3), jefe = /JEFE/.test(tx), col = jefe ? '#ff4d5e' : /Descanso|derrotado/.test(tx) ? '#4ade80' : tx.startsWith('¡') ? P.c.color : '#ffd36b', al = Math.min(1, game.banner * 1.8), tq = jefe ? 0.55 : 1.15, sube = el > tq ? 1 - Math.pow(1 - Math.min(1, (el - tq) / 0.35), 3) : 0, fase = /¡FASE/.test(tx), y = fase ? (MOBILE ? 104 : 136) : Math.max(VH * 0.24, game.boss && !game.boss.dead ? 184 : 0) * (1 - sube) + (MOBILE ? 112 : game.boss && !game.boss.dead ? 142 : 110) * sube, L = efLetra(tx, col, jefe), z = Math.min((fase ? 21 : (MOBILE ? 34 : 46) * (1 - 0.52 * sube)) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, sub ? sub.length * 8.6 : 0) + 250) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = fase ? 34 : (sub ? 96 : 72) - 56 * sube * (sub ? 1 : 0.5), cy = y + (sub ? 13 * (1 - sube) : 0) * (fase ? 0 : 1), x = VW / 2; if (fase) sub = '';   // el cambio de fase, en pequeño bajo la barra del jefe: no tapa la pelea
   ctx.save(); ctx.globalAlpha = al; const G = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0), b = efRGB(col); G.addColorStop(0, 'rgba(6,8,18,0)'); G.addColorStop(0.22, 'rgba(6,8,18,.66)'); G.addColorStop(0.78, 'rgba(6,8,18,.66)'); G.addColorStop(1, 'rgba(6,8,18,0)'); ctx.fillStyle = G; ctx.fillRect(x - W / 2, cy - H / 2, W, H);
   const F = ctx.createLinearGradient(x - W / 2, 0, x + W / 2, 0); F.addColorStop(0, `rgba(${b},0)`); F.addColorStop(0.3, `rgba(${b},.95)`); F.addColorStop(0.7, `rgba(${b},.95)`); F.addColorStop(1, `rgba(${b},0)`); ctx.fillStyle = F; for (const s of [-1, 1]) { ctx.fillRect(x - W / 2, cy + s * H / 2 - 1, W, 2); ctx.save(); ctx.translate(x, cy + s * H / 2); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#0a0c16'; ctx.fillRect(-6.5, -6.5, 13, 13); ctx.fillStyle = col; ctx.fillRect(-4.2, -4.2, 8.4, 8.4); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-4.2, -4.2, 4.2, 4.2); ctx.restore(); ctx.fillStyle = F; }
   if (el < 0.9) { ctx.globalCompositeOperation = 'lighter'; const q = el / 0.9, u = x - W / 2 + W * (0.1 + 0.8 * q); ctx.globalAlpha = al * Math.sin(Math.PI * q); for (const s of [-1, 1]) ctx.drawImage(cdSoft(b), u - 90, cy + s * H / 2 - 7, 180, 14); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al; }
