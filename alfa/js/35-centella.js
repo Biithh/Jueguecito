@@ -76,7 +76,7 @@ function drawCentellaAir(cx, cy) {
       g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(o.x - cx, o.y - cy, 5, 2, 0, 0, TAU); g.fill();
       g.globalAlpha = 1; g.strokeStyle = '#a16207'; g.lineWidth = 4.2; g.beginPath(); g.ellipse(x, y, w * 1.3, 8.5, 0, 0, TAU); g.stroke(); g.strokeStyle = '#fde047'; g.lineWidth = 2.6; g.stroke(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(CT_GOLD), x - 12, y - 12, 24, 24); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'ctboom') {   // cono sónico: anillos blancos que se abren hacia delante
-      const x = o.x - cx, y = o.y - cy; for (let i = 0; i < 3; i++) { const p = rkOut(Math.min(1, f * 1.6 - i * 0.15)); if (p <= 0) continue; const d = 20 + p * 110, w = 20 + p * 40; g.save(); g.translate(x + Math.cos(o.a) * d, y + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = (1 - p) * 0.9; g.strokeStyle = i ? `rgb(${CT_SKY})` : '#fff'; g.lineWidth = 4 - i; g.beginPath(); g.ellipse(0, 0, w * 0.3, w, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); g.restore(); }
+      for (let i = 0; i < 3; i++) { const p = Math.min(1, Math.max(0, f * 1.5 - i * 0.16)); if (p > 0 && p < 1) efArco(g, o.x - cx - Math.cos(o.a) * 20, o.y - cy - Math.sin(o.a) * 20, 175 - i * 26, 0.15 + 0.8 * p, i ? '#7cc4ff' : '#ffffff', 0.95 * (1 - p * 0.5), o.a, 1.15); }
     }
   }
   if (sil.length) {   // carrera: una cinta azul une las posiciones y encima quedan un par de copias de luz del propio corredor

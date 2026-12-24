@@ -1904,15 +1904,23 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
   } else if (z.type === 'egg') {   // huevo de Gunter que tiembla y se abre
     const sh = Math.sin(z.t * 40) * 2 * f; if (!efEnser(ctx, 'huevo', x + sh, y, 32, sh * 0.06)) hell(x + sh, y, 9, 12, 0, '#fef9c3', '#a16207', 1.5); if (f > 0.6) { ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x - 3, y - 4); ctx.lineTo(x + 2, y + 2); ctx.lineTo(x + 8, y - 3); ctx.stroke(); }
   } else if (z.type === 'tthrow') {   // enemigo lanzado por el titán, en el aire
-    const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy - Math.sin(f * Math.PI) * 110; hcirc(px, py, z.r * (1 + Math.sin(f * Math.PI) * 0.4), '#7f1d1d', '#111', 2); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - (z.tx - z.sx) * 0.12, py - (z.ty - z.sy) * 0.12); ctx.stroke();
+    const h = Math.sin(f * Math.PI), px = z.sx + (z.tx - z.sx) * f, py = z.sy + (z.ty - z.sy) * f, a = Math.atan2(z.ty - z.sy, z.tx - z.sx), s = 1 + h * 0.45;   // da tumbos: crece al subir, su sombra se queda en el suelo y arrastra aire
+    ctx.globalAlpha = 0.4 - 0.18 * h; ctx.drawImage(cdSoft('0,0,0'), px - cx - z.r * 1.3, py - cy - z.r * 0.9, z.r * 2.6, z.r * 1.8); ctx.globalAlpha = 1;
+    const X = px - cx, Y = py - cy - h * 110; for (let k = 1; k < (OPT.fx === 'bajo' ? 3 : 6); k++) { const u = Math.max(0, f - k * 0.05), hh = Math.sin(u * Math.PI); efBocanada(ctx, z.sx + (z.tx - z.sx) * u - cx, z.sy + (z.ty - z.sy) * u - cy - hh * 110, z.r * (0.5 + k * 0.12), 0.25 + k * 0.12, '#d9cbb4', 0.5 - k * 0.07, k); }
+    const e = z._e || (z._e = dhFakeMob(z.mt || 'zombi', 0, 0)); e.r = z.r; ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.translate(X, Y); ctx.rotate(a + z.t * 17); ctx.scale(s, s); drawEnemyRaw(e, 0, 0); ctx.restore();
   } else if (z.type === 'zawave') {   // la esfera que para el tiempo (59-dio.js)
     drawZaWave(z, x, y, f);
   } else if (z.type === 'stardust') {   // esfera arcoíris de Gogeta volando
-    const px = z.sx + (z.tx - z.sx) * f - cx, py = z.sy + (z.ty - z.sy) * f - cy; ctx.globalCompositeOperation = 'lighter'; ['#f87171', '#fde047', '#4ade80', '#60a5fa', '#c084fc'].forEach((c2, k) => { ctx.fillStyle = c2; ctx.globalAlpha = 0.5; circle(px + Math.cos(z.t * 20 + k) * 8, py + Math.sin(z.t * 20 + k) * 8, 26 - k * 3); ctx.fill(); }); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; circle(px, py, 10); ctx.fill();
+    const C = ['#ff5a5a', '#ffb52e', '#fff04a', '#4ade80', '#4aa8ff', '#c084fc'], L = Math.min(f, 0.32), n = OPT.fx === 'bajo' ? 7 : 16, P0 = u => [z.sx + (z.tx - z.sx) * u - cx, z.sy + (z.ty - z.sy) * u - cy], [px, py] = P0(f);
+    for (let k = n; k > 0; k--) { const u = k / n, [X, Y] = P0(f - L * u), a = z.t * 14 - k * 0.8, q = 24 * (1 - u * 0.7); for (let j = 0; j < 3; j++) { const w = 20 * (0.5 + u * 0.6); ctx.globalAlpha = 0.85 * (1 - u); ctx.drawImage(cdSoft(efRGB(C[(j * 2 + Math.floor(z.t * 6)) % 6])), X + Math.cos(a + j * 2.1) * w - q, Y + Math.sin(a + j * 2.1) * w - q, q * 2, q * 2); } }   // cometa con los siete colores trenzados
+    ctx.globalCompositeOperation = 'source-over'; efBola(ctx, px, py, 30, C[Math.floor(z.t * 18) % 6], 1, z.t * 6, 2); efBola(ctx, px, py, 17, '#fff6d8', 1, -z.t * 9, 5);
   } else if (z.type === 'geyser') {   // columna de fuego
     ctx.globalCompositeOperation = 'lighter'; const al = 1 - f; for (const [k, col] of [[1, 'rgba(220,38,38,'], [0.7, 'rgba(249,115,22,'], [0.4, 'rgba(253,224,71,']]) { ctx.fillStyle = col + (0.5 * al) + ')'; circle(x, y - f * 20, z.r * k * (0.6 + f * 0.5)); ctx.fill(); }
   } else if (z.type === 'lumpy') {   // portal morado del Espacio Bultos
-    const al = Math.min(1, f * 4, (1 - f) * 3); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(z.t * 3); for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? '#e9d5ff' : '#a855f7'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 50 - k * 11, k, k + 4.4); ctx.stroke(); } hcirc(0, 0, 12, '#3b0764');
+    const k = Math.min(1, f * 5) * Math.min(1, (1 - f) * 4), R = 62 * (1 - (1 - k) ** 2) * (1 + 0.03 * Math.sin(z.t * 5)); if (R > 2) {   // bocado de nubes moradas que gira, con el fondo oscuro y estrellitas
+      ctx.globalAlpha = k; ctx.drawImage(cdSoft('24,4,48'), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3); efCiclon(ctx, x, y, R, z.t * 1.4, k, '168,85,247', '240,171,252', 1, false);
+      for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + z.t * 0.5, d = R * (0.98 + 0.05 * Math.sin(z.t * 3 + i * 2)); efBocanada(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, R * 0.3, 0.3 + 0.1 * Math.sin(z.t * 2 + i), i % 2 ? '#c9a2ff' : '#f0c6ff', 0.85 * k, i); }
+      ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { const a = i * 2.4 + z.t * 1.8, d = R * (0.2 + 0.6 * srnd(i, 6501)), s = 3.4 * (0.5 + 0.5 * Math.sin(z.t * 6 + i * 1.7)); ctx.globalAlpha = k; ctx.drawImage(cdSoft('255,240,255'), x + Math.cos(a) * d - s, y + Math.sin(a) * d - s, s * 2, s * 2); } }
   } else if (z.type === 'ltrail') {   // pared de luz de la moto: un tramo recto que une con el anterior
     const al = Math.min(1, (z.life - z.t) * 1.5), x0 = (z.px === undefined ? z.x : z.px) - cx, y0 = (z.py === undefined ? z.y : z.py) - cy;
     if (efMuroLuz(ctx, x0, y0, x, y, al, z)) { ctx.restore(); return; }
@@ -2229,6 +2237,7 @@ const EYES = { zombi: 'normal', corredor: 'normal', tanque: 'normal', babosa: 'n
                arquero: 'glow', chaman: 'none', golem: 'glow', fantasma: 'ghost', arana: 'spider', murcielago: 'bat' };
 
 function drawEnemy(e, cx, cy) {
+  if (e.vuela > game.t) return;   // va por el aire: lo dibuja la zona «tthrow»
   if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
   drawEnemyRaw(e, cx, cy);
   if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || e.frozen > 0) return;

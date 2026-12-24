@@ -288,7 +288,7 @@ function titanGrab() {   // agarra al enemigo más cercano delante y lo lanza co
   if (!best) { H.nova(220, 60, '#fde047', 1); return; }
   const t = H.aim(520), sx = best.x, sy = best.y, boss = best.type === 'jefe';
   if (!boss) { best.x = t.x; best.y = t.y; stun(best, 1.5); }
-  zones.push({ type: 'tthrow', x: sx, y: sy, sx, sy, tx: t.x, ty: t.y, r: best.r, t: 0, life: 0.45 });
+  zones.push({ type: 'tthrow', x: sx, y: sy, sx, sy, tx: t.x, ty: t.y, r: best.r, mt: best.type, t: 0, life: 0.45 }); if (!boss) best.vuela = game.t + 0.45;
   later(0.45, () => { explosionAt(t.x, t.y, 160 * P.wDmg, 160, '#8a6a48'); zones.push({ type: 'cracks', x: t.x, y: t.y, r: 160, t: 0, life: 4, ang: 0, seed: 7 }); if (!best.dead) damageEnemy(best, (boss ? 120 : 220) * P.wDmg); game.shake = Math.max(game.shake, 16); });
   addText(P.x, P.y - 60, '¡Agarrar y lanzar!', '#fde047', 16, true, 0.9); sfx('dash');
 }
