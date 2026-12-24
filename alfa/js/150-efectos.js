@@ -799,7 +799,9 @@ function efHumoSuave(col) {   // la hoja de humo a tamaño pequeño y sin grano,
 }
 
 function efCarambano(g, b, x, y, a, L, w) {   // esquirla de hielo tallada: seis caras con luz arriba a la izquierda, canto claro, y escarcha que se queda atrás
-  b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2909); const t = game.t, H = efHoja('fx-halo', '#5cc8ff', 64, 64), up = Math.cos(a) >= 0 ? -1 : 1; g.save(); g.translate(x, y);
+  b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2909); const t = game.t, H = efHoja('fx-halo', '#5cc8ff', 64, 64), up = Math.cos(a) >= 0 ? -1 : 1;
+  if (OPT.fx === 'bajo' && b._id !== -7 && H) { const S = efLamina('hielo' + up, 120, 60, 70, 30, q => efCarambano(q, { _id: -7, _efk: 0.3, x: 0, y: 0 }, 0, 0, up < 0 ? 0 : Math.PI, 34, 10)); g.save(); g.translate(x, y); g.rotate(up < 0 ? a : a - Math.PI); g.scale(L / 34, w / 10); g.drawImage(S, up < 0 ? -70 : -70, -30, 120, 60); g.restore(); return; }
+  g.save(); g.translate(x, y);
   g.globalAlpha = 0.24; g.fillStyle = '#0c1826'; g.beginPath(); g.ellipse(5, 9, L * 0.8, w * 0.7, a, 0, TAU); g.fill(); g.rotate(a);
   if (H) { g.globalAlpha = 0.75; g.drawImage(H, -L * 1.7, -w * 2.1, L * 3, w * 4.2); }
   if (OPT.fx !== 'bajo') { const G = g.createLinearGradient(0, 0, -L * 2.6, 0); G.addColorStop(0, 'rgba(214,244,255,.6)'); G.addColorStop(1, 'rgba(160,225,255,0)'); g.globalAlpha = 1; g.fillStyle = G; g.beginPath(); g.moveTo(0, -w * 0.62); g.quadraticCurveTo(-L * 1.2, -w * 0.5, -L * 2.6, 0); g.quadraticCurveTo(-L * 1.2, w * 0.5, 0, w * 0.62); g.fill();
@@ -818,7 +820,7 @@ function efChispaCaos(g, b, x, y, a) {   // aletas de luz y rayitos de la lanza 
 function efBolaAire(g, x, y, a, R, t) {   // bola de viento: torbellino apretado de hebras blancas con sombra debajo y jirones de aire que deja atrás
   const im = efEspiral('236,247,255', 4), b2 = efEspiral('150,196,226', 4); if (!im || !b2) return false; g.save(); g.translate(x, y); g.globalAlpha = 0.2; g.drawImage(cdSoft('20,30,44'), -R * 1.1 + 4, -R * 0.8 + 10, R * 2.4, R * 2);
   g.rotate(a); for (let i = 0; i < (OPT.fx === 'bajo' ? 2 : 5); i++) { const s = (i - 2) * 0.42, L = R * (2.5 + 0.8 * Math.sin(t * 9 + i * 2)), P = []; for (let j = 0; j <= 6; j++) { const u = j / 6; P.push([-R * 0.4 - u * L, s * R * (1 - u * 0.5) + Math.sin(u * 5 - t * 20 + i) * R * 0.16 * u]); } g.globalAlpha = 0.5 - Math.abs(s) * 0.25; g.fillStyle = i % 2 ? '#a9cde4' : '#ffffff'; g.fill(efTrazo(P, R * 0.2, i)); }
-  for (const [q, w, d, al] of [[b2, 11, 2.5, 0.9], [im, 17, 2.15, 1], [im, 25, 1.35, 1]]) { g.save(); g.rotate(t * w); g.globalAlpha = al; g.drawImage(q, -R * d / 2 * 1.15, -R * d / 2 * 1.15, R * d * 1.15, R * d * 1.15); g.restore(); }
+  for (const [q, w, d, al] of OPT.fx === 'bajo' ? [[im, 17, 2.15, 1]] : [[b2, 11, 2.5, 0.9], [im, 17, 2.15, 1], [im, 25, 1.35, 1]]) { g.save(); g.rotate(t * w); g.globalAlpha = al; g.drawImage(q, -R * d / 2 * 1.15, -R * d / 2 * 1.15, R * d * 1.15, R * d * 1.15); g.restore(); }
   g.globalAlpha = 0.85; g.drawImage(cdSoft('255,255,255'), -R * 0.42, -R * 0.42, R * 0.84, R * 0.84); g.restore(); return true;
 }
 function efDiscoLuz(g, b, x, y, a) {   // disco de identidad: aro de cristal negro biselado con el filo de luz a tramos, circuitos y cinta de luz detrás
@@ -830,8 +832,13 @@ function efDiscoLuz(g, b, x, y, a) {   // disco de identidad: aro de cristal neg
   for (const [h, c, al] of [[0.92, '40,205,255', 0.42], [0.5, '150,240,255', 0.5]]) { const G = g.createLinearGradient(0, 0, -L, 0); G.addColorStop(0, `rgba(${c},.9)`); G.addColorStop(1, `rgba(${c},0)`); g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.moveTo(0, -R * h); g.quadraticCurveTo(-L * 0.45, -R * h * 0.7, -L, 0); g.quadraticCurveTo(-L * 0.45, R * h * 0.7, 0, R * h); g.fill(); } g.restore();
   g.globalAlpha = 0.6; g.drawImage(cdSoft('60,220,255'), -R * 2, -R * 2, R * 4, R * 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.rotate(t * 20); const z = R * 160 / 58 / 2; g.drawImage(S, -z, -z, z * 2, z * 2); g.restore(); return true;
 }
+function efLamina(clave, W, H, ox, oy, fn) {   // dibuja una pieza una sola vez a doble tamaño y la devuelve como imagen: para los efectos bajos
+  const k = 'lam' + clave; return RKS[k] || (RKS[k] = (() => { const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const q = c.getContext('2d'); q.scale(2, 2); q.translate(ox, oy); withCtx(q, () => fn(q)); return c; })());
+}
 function efDardo(g, b, x, y, a, L, w, col) {   // disparo láser: dardo de luz que se afina por detrás, con plasma que corre por dentro, núcleo blanco y destello en la punta
-  const T = efHoja('fx-plasma', col, 512, 256); if (!T) return false; b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2907); const t = game.t, low = OPT.fx === 'bajo', H = efHoja('fx-halo', col, 64, 64), pul = 1 + 0.12 * Math.sin(t * 60 + b._efk * 9);
+  const T = efHoja('fx-plasma', col, 512, 256); if (!T) return false; b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2907); const t = game.t, low = OPT.fx === 'bajo', H = efHoja('fx-halo', col, 64, 64);
+  if (low && b._id !== -7) { if (!H) return false; const S = efLamina('dardo' + col, 160, 72, 128, 36, q => efDardo(q, { _id: -7, _efk: 0.3, x: 0, y: 0 }, 0, 0, 0, 100, 18, col)); g.save(); g.translate(x, y); g.rotate(a); g.scale(L / 100, w / 18); g.drawImage(S, -128, -36, 160, 72); g.restore(); return true; }
+  const pul = 1 + 0.12 * Math.sin(t * 60 + b._efk * 9);
   const forma = (l, h) => { g.beginPath(); g.moveTo(h * 0.8, 0); g.quadraticCurveTo(h * 0.45, -h, -h * 0.9, -h); g.quadraticCurveTo(-l * 0.5, -h * 0.75, -l, 0); g.quadraticCurveTo(-l * 0.5, h * 0.75, -h * 0.9, h); g.quadraticCurveTo(h * 0.45, h, h * 0.8, 0); };
   g.save(); g.translate(x, y); g.rotate(a); if (H) { g.globalAlpha = 0.62; g.drawImage(H, -L * 0.9, -w * 1.7, L * 1.2, w * 3.4); }
   { const G = g.createLinearGradient(w, 0, -L, 0); G.addColorStop(0, shadeColor(col, -0.15)); G.addColorStop(0.55, shadeColor(col, -0.3)); G.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.8; g.fillStyle = G; forma(L * 1.06, w * 0.68 * pul); g.fill(); } g.globalCompositeOperation = 'lighter';
@@ -842,9 +849,11 @@ function efDardo(g, b, x, y, a, L, w, col) {   // disparo láser: dardo de luz q
   g.restore(); return true;
 }
 function efSableGira(g, b, x, y, col) {   // sable de luz lanzado: hoja que se afina, empuñadura y abanico de luz que va dejando al girar
-  const H = efHoja('fx-halo', col, 64, 64); if (!H) return false; b._ef3 = 3; const low = OPT.fx === 'bajo', n = low ? 5 : 12, L = 34, s = 1; g.save(); g.translate(x, y); g.save(); g.globalAlpha = 0.3; g.drawImage(cdSoft('0,0,0'), -L + 8, -L * 0.6 + 14, L * 2, L * 1.4); g.restore(); g.rotate(b.rot);
+  const H = efHoja('fx-halo', col, 64, 64); if (!H) return false; b._ef3 = 3; const low = OPT.fx === 'bajo', n = 12, L = 34, s = 1;
+  if (low && b._id !== -7) { const S = efLamina('sable' + col, 110, 110, 55, 55, q => efSableGira(q, { _id: -7, rot: 0 }, 0, 0, col)); g.save(); g.translate(x, y); g.rotate(b.rot); g.drawImage(S, -55, -55, 110, 110); g.restore(); return true; }
+  g.save(); g.translate(x, y); g.save(); g.globalAlpha = 0.3; g.drawImage(cdSoft('0,0,0'), -L + 8, -L * 0.6 + 14, L * 2, L * 1.4); g.restore(); g.rotate(b.rot);
   const hoja = (h, l) => { g.beginPath(); g.moveTo(2, -h); g.lineTo(l - 5, -h * 0.85); g.quadraticCurveTo(l, 0, l - 5, h * 0.85); g.lineTo(2, h); g.closePath(); };
-  for (let i = n; i > 0; i--) { g.save(); g.rotate(-s * i * (low ? 0.3 : 0.17)); g.globalAlpha = 0.5 * Math.pow(1 - i / (n + 1), 1.5); g.fillStyle = col; hoja(4.5, L); g.fill(); g.beginPath(); g.moveTo(6, 0); g.arc(0, 0, L, 0, low ? 0.32 : 0.19); g.closePath(); g.fill(); g.restore(); }
+  for (let i = n; i > 0; i--) { g.save(); g.rotate(-s * i * 0.17); g.globalAlpha = 0.5 * Math.pow(1 - i / (n + 1), 1.5); g.fillStyle = col; hoja(4.5, L); g.fill(); g.beginPath(); g.moveTo(6, 0); g.arc(0, 0, L, 0, 0.19); g.closePath(); g.fill(); g.restore(); }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85; g.drawImage(H, -8, -15, L + 20, 30); g.fillStyle = col; g.globalAlpha = 0.95; hoja(4.2, L + 2); g.fill(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#fff'; hoja(2, L); g.fill();
   hrect(-11, -3, 13, 6, '#8d97a5', '#15171c', 1.6, 1.5); g.fillStyle = '#20242c'; for (const k of [-9, -6.4, -3.8]) g.fillRect(k, -2.4, 1.3, 4.8); g.fillStyle = '#f2f6fa'; g.fillRect(-10, -2.2, 11, 1.1); g.restore(); return true;
 }
