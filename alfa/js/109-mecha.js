@@ -379,7 +379,7 @@ function mzAir(Q, cx, cy) {
   if (Q.breath && Q.breath.phase === 'charge' && Q.breath.sk) mzChargeFx(Q, cx, cy);
   if (mzShield(Q) && skOf(Q) === SKD.mz74) {   // arcos azules que giran con la cabeza alrededor de la barrera
     const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t; g.save(); g.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 3; k++) { g.globalAlpha = 0.5; g.strokeStyle = k ? `rgb(${MZ_BLU})` : '#dbeafe'; g.lineWidth = 4 - k; g.beginPath(); g.arc(x, y, 60 + k * 12, t * 9 + k * 2.1, t * 9 + k * 2.1 + 1.3); g.stroke(); }
+for (let k = 0; k < 2; k++) efTajo(g, x, y, 62 + k * 16, t * 9 + k * 3.1, 2.2, 1, 0.12, k ? '#5aa9ff' : '#bfe0ff', 0.55 - k * 0.12);
     g.restore();
   }
 }

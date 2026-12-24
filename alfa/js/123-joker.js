@@ -71,7 +71,8 @@ function pzArsene(g, x, y, ang, k, t) {
   g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = k;
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * k; g.drawImage(rkGlowSpr(PZ_B), -95, -95, 190, 190); g.restore();
   const fl = Math.sin(t * 5) * 0.08;
-  for (const s of [-1, 1]) {   // alas negras con las plumas rojas por dentro
+  const vu = 0.5 + 0.5 * Math.sin(t * 5), al1 = efAla(g, -2, 8, 1, 0.62, 0.35 + 0.65 * vu, '#34323f', k, '#e01232'); if (al1) efAla(g, -2, -8, -1, 0.62, 0.35 + 0.65 * vu, '#34323f', k, '#e01232');
+  if (!al1) for (const s of [-1, 1]) {   // alas negras con las plumas rojas por dentro
     g.save(); g.scale(1, s); g.rotate(-0.15 + fl);
     g.beginPath(); g.moveTo(-6, 10); g.quadraticCurveTo(-10, 55, -40, 92); g.lineTo(-22, 80); g.lineTo(-30, 70); g.lineTo(-10, 64); g.lineTo(-18, 52); g.lineTo(4, 46); g.lineTo(-2, 34); g.lineTo(14, 30); g.closePath();
     g.fillStyle = '#0b0b0b'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke();

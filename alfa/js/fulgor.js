@@ -564,6 +564,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        oval(r*t,0,l*.27,l,0,h,3,o*sin(t*PI),-1.65,1.65)
      }ctx.restore();break;
    case 'L': // abanico de plumas
+     if(v>1&&artGet('fx-alas')){   // un par de alas de luz que se abren a los lados de quien lanza (fx-alas), y plumas que se sueltan
+       const k=v/165,ab=min(1,d*1.5)-.25*max(0,sin(f*9)),L=o*min(1,(1-f)*2.4);ctx.save();ctx.rotate(a);
+       for(const q of [-1,1]){efAla(ctx,-6,q*8,q,k,ab,c,L*.62);ctx.globalCompositeOperation='screen';efAla(ctx,-6,q*8,q,k*.97,ab,h,L*.55);ctx.globalCompositeOperation='source-over'}
+       ctx.restore();break
+     }
      for(const side of [-1,1]){
        ctx.save();ctx.scale(side,1);
        for(let i=0;i<11;i++){
