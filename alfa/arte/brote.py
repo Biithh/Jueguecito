@@ -77,8 +77,18 @@ def corona():
         a = (i+R(-.35, .35))*TAU/n; g = R(.55, 1.15)*(1.25 if i % 5 == 0 else 1); d = R(112, 124); X, Y = math.cos(a)*d, math.sin(a)*d
         aguja(X, Y, a+R(-.25, .25), R(.75, 1.05), 44*g, 8.5*g, random_col(['#6cb9e4', '#8fd0ee', '#5aa7d8']))
         for s in (-1, 1): aguja(X+R(-5, 5), Y+R(-5, 5), a+s*R(.35, .8), R(.7, 1.1), 26*g, 5.4*g, random_col(['#a5dcf4', '#7cc4ea']))
+def marfil(): return mat('marfil', .28, noise=.14, nscale=.12, ao=.95, coat=.6)
+def encia(): return mat('encia', .3, noise=.3, nscale=.12, ao=.95, coat=.8)
+def quijada():   # media quijada: arco de encía con los colmillos hacia dentro (-y); la otra mitad es su espejo
+    arc = lambda u: (math.cos(math.pi*(1-u))*84, 26+34*math.sin(math.pi*u)**.8)
+    B(encia(), True).add(tube([(*arc(u), 11) for u in np.linspace(.02, .98, 60)], 12, 16), '#8d2233'); B(encia(), True).add(tube([(x, y+9, 8) for x, y in [arc(u) for u in np.linspace(.05, .95, 60)]], 11, 14), '#3b3f4a')
+    for i in range(11):
+        u = (i+.5)/11; x, y = arc(u); g = 1.75 if i in (2, 8) else (.8 if i in (4, 5, 6) else 1.05); L = 27*g; w = 7.4*(1+.25*(g-1)); a = -math.pi/2+(.5-u)*-.55
+        P = [(x+math.cos(a)*L*k+math.cos(a+1.57)*3*g*math.sin(k*2.6)*(1 if u < .5 else -1), y+math.sin(a)*L*k, 15+5*math.sin(k*3)) for k in np.linspace(0, 1, 14)]
+        B(marfil(), True).add(tube(P, w*1.05, 18, .5), '#e6dcc2')
+        B(encia(), True).add(tr(ball(w*1.12, 16), x, y, 15, 0, (1, .7, .8)), '#a02c40')
 def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3)}[q]; seed(77); grupo(f, s/2, s/2)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35)}[q]; seed(77); grupo(f, s/2, s/2)
     shoot(out, 0, 0, s, s, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})

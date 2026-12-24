@@ -40,7 +40,7 @@ mancha R W RU
 tirano I W OY
 lobo W X D
 demonio GB B B
-topo E G EW
+topo E E EW
 paragon U C KL
 aracnido J JW JN
 psiquico N G AVN

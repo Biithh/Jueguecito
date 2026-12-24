@@ -153,8 +153,8 @@ function hcCastFx(Q, cx, cy) {
       if (o.b && bullets.includes(o.b)) { o.ex = o.b.x; o.ey = o.b.y; } else o.b = null;
       const f = o.t / o.life, dx = o.ex - o.x0, dy = o.ey - o.y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, amp = Math.min(16, L * 0.06) * (1 - f * 0.5);
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
-      for (const [w, col, al] of [[11, HC_OR, 0.25], [4, HC_OR, 0.8], [1.6, HC_GOLD, 1]]) {
-        g.strokeStyle = `rgba(${col},${al * (1 - f)})`; g.lineWidth = w * (1 - f * 0.6); g.beginPath();
+      for (const [w, col, al] of [[24, HC_OR, 0.2], [11, HC_OR, 0.7], [5, HC_GOLD, 0.95], [2, '255,250,232', 1]]) {
+        g.strokeStyle = `rgba(${col},${al * (1 - f * f)})`; g.lineWidth = w * (1 - f * 0.75); g.beginPath();
         for (let i = 0; i <= 24; i++) { const q = i / 24, wv = Math.sin(q * 11 - o.t * 26 + o.sd) * amp * Math.sin(q * Math.PI); g.lineTo(o.x0 + dx * q + nx * wv - cx, o.y0 + dy * q + ny * wv - cy); }
         g.stroke();
       }
