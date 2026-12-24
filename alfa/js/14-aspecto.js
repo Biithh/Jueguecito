@@ -1339,6 +1339,7 @@ function drawPlayer(cx, cy) {
   }
   const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0;
   const thrown = (c.kind === 'boomer' || c.id === 'tirano' || c.id === 'giro' || c.id === 'estrella') && bullets.some(b => b.boomer && b.o === P);
+  if (c.id === 'triplet' && P.giant > 0) lgTambor(ctx, P, x, y);   // 160-llegadas.js
   if (P.transform > 0) {   // aura dorada de la transformación
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.restore(); efPoder(ctx, x, y, P.r + 12, 'oro', Math.min(1, P.transform * 2), game.t * 1.3);
@@ -1385,7 +1386,7 @@ function drawPlayer(cx, cy) {
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
-    else lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
+    else if (c.id === 'psiquico') lgMuro(ctx, P, x, y, P.r + 27); else lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
     ctx.globalAlpha = 1;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
@@ -1987,6 +1988,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'air':   // onda de aire: media luna brillante con estela
+      if (P && P.c.id === 'gloton') { lgSoplo(ctx, b, x, y, a); break; }
       if (b.ox !== undefined && P && P.c.id === 'prodigio') { dkFrente(ctx, b, b.ox - cx, b.oy - cy, x, y); break; }   // Smash de aire: las tres ondas forman un solo frente que se abre
       if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.8, y - Math.sin(a) * b.r * 0.8, a, b.r * 1.75, '#2dd4bf', 0.8, 0.95); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round';
@@ -2061,6 +2063,7 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'starwave') { ctx.fillStyle = '#fef9c3'; for (let k = -1; k <= 1; k++) { circle(b.r * 0.35, k * b.r * 0.55, 3); ctx.fill(); } }
       ctx.restore(); break;
     case 'card': {   // carta que gira (los ases brillan)
+      if (P && P.c.id === 'balatro' && lgNaipe(ctx, b, x, y, a)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       if (b.ace) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = '#facc15'; circle(0, 0, 13); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
       ctx.fillStyle = b.ace ? '#fef08a' : '#fefce8'; ctx.strokeStyle = b.ace ? '#a16207' : '#78350f'; ctx.lineWidth = 1.2;
@@ -2101,7 +2104,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'psy': {
       if (P && P.c.id === 'embaucador') { drawRgPsy(b, x, y); break; }
-      if (efBola(ctx, x, y, b.r * 1.6, '#a855f7', 1, a, b.x * 0.01)) break;
+      if (lgMente(ctx, b, x, y, a)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(168,85,247,.35)'; circle(x, y, b.r * 2); ctx.fill(); ctx.fillStyle = '#e9d5ff'; circle(x, y, b.r * 0.8); ctx.fill();
       ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.4, game.t * 8, game.t * 8 + 4); ctx.stroke();
