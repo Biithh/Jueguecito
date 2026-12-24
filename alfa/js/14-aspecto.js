@@ -2323,10 +2323,7 @@ function render() {
     if (m.sphere || m.hammer) {   // esfera de energía o martillo cayendo
       const h = (1 - f) * 360;
       { const q = m.r * (0.3 + f * 0.7); ctx.globalAlpha = 0.2 + 0.4 * f; ctx.drawImage(cdSoft('6,10,24'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r, m.color, 0.35 + 0.6 * f, game.t); ctx.globalAlpha = 1; }
-      if (m.sphere) {   // la esfera baja hacia el suelo dejando una estela
-        const r = 30 + f * 70; ctx.save(); ctx.globalAlpha = 0.5; ctx.drawImage(cdSoft('90,190,255'), x - r * 0.9, y - h - r * 3.4, r * 1.8, r * 4); ctx.restore();
-        if (!efBola(ctx, x, y - h, r * 1.15, '#4cc3ff', 1, m.t * 2, 1)) { ctx.fillStyle = '#bae6fd'; circle(x, y - h, r); ctx.fill(); }
-      } else {
+      if (!m.sphere) {   // la esfera vuela por encima de todos: lgEsfera, más abajo
         ctx.save(); ctx.translate(x, y - h); ctx.globalAlpha = 0.9;
         ctx.fillStyle = '#4ade80'; ctx.fillRect(-60, -38, 120, 60); ctx.fillRect(-10, -150, 20, 120);
         ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 3; ctx.strokeRect(-60, -38, 120, 60);
@@ -2480,6 +2477,7 @@ function render() {
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) drawFirePillar(x, y, f, m.r);
+    else if (m.sphere) lgEsfera(ctx, m, cx, cy, f);
     else if (m.coin) {
       const h = (1 - f) * 260, sq = Math.abs(Math.cos(m.t * 18)); if (efMoneda(ctx, x, y - h, 14, m.t * 14 + (m.x + m.y) * 0.1)) continue;
       ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(x, y - h, 10 * sq + 1.5, 10, 0, 0, TAU); ctx.fill();

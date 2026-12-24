@@ -688,7 +688,7 @@ function updateAbilities(dt) {
       P.windup = null;
       if (w.kind === 'sphere') {
         const m = mouseWorld();
-        markers.push({ x: m.x, y: m.y, t: 0, life: 0.7, r: 300, color: '#38bdf8', sphere: true });
+        markers.push({ x: m.x, y: m.y, t: 0, life: 0.7, r: 300, color: '#38bdf8', sphere: true, x0: P.x, y0: P.y - 120 });
         later(0.7, () => { explosionAt(m.x, m.y, 500, 300, '#7dd3fc'); game.shake = 20; P.transform = 15; cutin('¡TRANSFORMACIÓN!', ''); });
       } else if (w.kind === 'arrow') {
         bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 950, 120 * P.wDmg, {
