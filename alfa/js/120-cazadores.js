@@ -62,7 +62,7 @@ HEROES.acechador = { head: '#14161c', suit: '#1b1f27', line: '#05060a', fist: '#
   back(g) {
     const r = g.r, sp = g.o.moving ? 9 : 3;
     // cola segmentada que ondea, con aguijón que gotea ácido
-    if (g.o._xnT > game.t) return xnPuas(r);   // la cola está clavada delante (xnTail)
+    if (g.o && g.o.pl && g.o.pl._xnT > game.t) return xnPuas(r);   // la cola está clavada delante (xnTail)
     let px = -r * 0.7, py = 0, a = Math.PI;
     for (let k = 0; k < 8; k++) {
       a = Math.PI + Math.sin(g.t * sp - k * 0.55) * 0.32; const L = r * 0.42 * (1 - k * 0.05);
