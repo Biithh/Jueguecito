@@ -74,3 +74,19 @@ function zoZona(z, x, y, fade) { const f = ZO[z.type]; if (!f) return false; ctx
 function zoAire(cx, cy) {   // jirones de la niebla por encima de los enemigos: velan sin tapar
   for (const z of zones) if (z.type === 'shamak') { const x = z.x - cx, y = z.y - cy, R = z.r * (0.25 + 0.75 * zoEntra(z.t, 0.55)); if (x < -R || y < -R || x > VW + R || y > VH + R) continue; ctx.save(); zoNiebla(ctx, x, y, R, z.t * 1.5 + 40, 0.3 * Math.min(1, z.t * 3) * clamp((z.life - z.t) * 2, 0, 1), ['#241339', '#3a2360'], OPT.fx === 'bajo' ? 5 : 11, 0.42); ctx.restore(); }
 }
+function zoTomate(g, z, x, y, fin) {   // tomatazo del público del Coliseo: llega girando desde la grada, revienta y deja pulpa, pepitas y piel
+  const v = 0.42, sd = zoSd(z);
+  if (z.t < v) {
+    const u = z.t / v, a = Math.atan2(z.y - COLI.y, z.x - COLI.x), X = x + Math.cos(a) * 330 * (1 - u), Y = y + Math.sin(a) * 330 * (1 - u), h = Math.sin(Math.PI * u) * 90, s = 15 * (1 + h / 160);
+    g.globalAlpha = 0.45; g.drawImage(cdSoft('0,0,0'), X - 17, Y - 10, 34, 22); g.globalAlpha = 1; const im = zoTomateHoja(); g.translate(X, Y - h); g.rotate(sd + z.t * 13); g.drawImage(im, -s, -s, s * 2, s * 2); return;
+  }
+  const t = z.t - v, k = zoEntra(t, 0.16), al = fin; efSalpicon(g, x, y, z.r * 0.95 * k, '#d8371a', al, Math.floor(sd * 10)); efSalpicon(g, x + 4, y - 3, z.r * 0.55 * k, '#ff7a4a', al * 0.9, Math.floor(sd * 10) + 3); g.globalAlpha = al; g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 14; i++) { const a = srnd(i, 6181 + Math.floor(sd * 9)) * TAU, d = z.r * 0.72 * Math.sqrt(srnd(i, 6182)) * k; g.fillStyle = '#ffd98a'; g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.5, 1.6, a * 3, 0, TAU); g.fill(); }
+  for (let i = 0; i < 4; i++) { const a = sd + i * 1.7, d = z.r * (0.3 + 0.3 * srnd(i, 6183)) * k; g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a * 2); g.fillStyle = '#7f1010'; g.beginPath(); g.ellipse(1, 1.6, 9, 4.2, 0, 0, Math.PI); g.fill(); g.fillStyle = '#e8372c'; g.beginPath(); g.ellipse(0, 0, 9, 4.2, 0, 0, Math.PI); g.fill(); g.restore(); }
+  if (t < 0.35) efBocanada(g, x, y, z.r * 0.6, t / 0.35, '#e04a3a', 0.6 * (1 - t / 0.35), 1);
+}
+const zoTomateHoja = () => efEstHoja('tomate', 96, (q, H) => {   // tomate visto desde arriba: gajos marcados, brillo y rabito verde
+  const G = q.createRadialGradient(-H * 0.32, -H * 0.36, H * 0.05, 0, 0, H * 0.95); G.addColorStop(0, '#ff9a7c'); G.addColorStop(0.35, '#ee3a28'); G.addColorStop(0.8, '#b31414'); G.addColorStop(1, '#5e0808'); q.fillStyle = G; q.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, d = H * (0.86 + 0.045 * Math.cos(a * 6)); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.fill();
+  q.strokeStyle = 'rgba(90,6,6,.28)'; q.lineWidth = 2.5; for (let i = 0; i < 6; i++) { const a = (i + 0.5) * TAU / 6; q.beginPath(); q.moveTo(Math.cos(a) * H * 0.2, Math.sin(a) * H * 0.2); q.quadraticCurveTo(Math.cos(a + 0.12) * H * 0.5, Math.sin(a + 0.12) * H * 0.5, Math.cos(a) * H * 0.78, Math.sin(a) * H * 0.78); q.stroke(); }
+  q.fillStyle = '#2d6b22'; q.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, d = H * (i % 2 ? 0.12 : 0.44); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.fill(); q.fillStyle = '#69b04a'; q.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, d = H * (i % 2 ? 0.08 : 0.34); q.lineTo(Math.cos(a) * d - 1.5, Math.sin(a) * d - 1.5); } q.fill();
+});
