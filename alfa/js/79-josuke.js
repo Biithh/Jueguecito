@@ -150,6 +150,7 @@ function drawJosukeAir(cx, cy) {
       g.globalAlpha = al; g.drawImage(rkGlowSpr(JS_P), qx - 30, qy - 30, 60, 60); g.fillStyle = '#fbcfe8'; jsHeart(g, qx, qy - 30 - f * 12, 6 + al * 3); g.restore();
     } else if (o.k === 'jsdeb') {   // cascote que vuela de vuelta y se pega al mob
       const p = rkOut(f), e = o.e, tx = e && !e.dead ? e.x : o.tx, ty = e && !e.dead ? e.y : o.ty, px = o.x0 + (tx - o.x0) * p - cx, py = o.y0 + (ty - o.y0) * p - cy;
+      { const q = o.s * 2.4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(cdSoft(JS_L), px - q, py - q, q * 2, q * 2); g.restore(); } if (efPiedra(g, px, py, o.s * 1.3, o.s * 5 + o.rot, o.rot + f * 6, 1)) continue;
       g.save(); g.translate(px, py); g.rotate(o.rot + f * 6); g.fillStyle = '#78716c'; g.strokeStyle = '#3f3f46'; g.lineWidth = 1; g.beginPath(); g.moveTo(-o.s, -o.s * 0.6); g.lineTo(o.s, -o.s * 0.8); g.lineTo(o.s * 0.7, o.s * 0.8); g.lineTo(-o.s * 0.8, o.s * 0.5); g.closePath(); g.fill(); g.stroke();
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.strokeStyle = `rgb(${JS_L})`; g.stroke(); g.restore();
     } else if (o.k === 'jsrock') {   // el mob encajado en roca: se forma, aguanta y se desmorona

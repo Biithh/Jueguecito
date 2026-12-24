@@ -151,6 +151,7 @@ function drawVerdeAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'hkrock') {
       if (o.z > 2) { const s = Math.max(0.3, 1 - o.z / 260); g.globalAlpha = 0.3 * s; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, o.s * s, o.s * 0.5 * s, 0, 0, TAU); g.fill(); }
+      if (efPiedra(g, x, y - o.z, o.s * 1.25, o.seed * 7, o.rot, Math.min(1, (1 - f) * 4))) continue;
       g.save(); g.globalAlpha = Math.min(1, (1 - f) * 4); g.translate(x, y - o.z); g.rotate(o.rot); g.fillStyle = o.c; g.strokeStyle = '#1c1917'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < 5; k++) { const b = k / 5 * TAU, rr = o.s * (0.65 + 0.35 * Math.sin(k * 2.1 + o.seed)); g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke();
       g.fillStyle = 'rgba(255,245,230,.25)'; g.beginPath(); g.arc(-o.s * 0.25, -o.s * 0.25, o.s * 0.35, 0, TAU); g.fill(); g.restore();
     }
