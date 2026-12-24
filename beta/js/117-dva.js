@@ -23,7 +23,7 @@ function dvBunny(x, y, s, col, rot) {
 function dvDraw(c, x, y, a, o) {
   const t = o.t || 0, recoil = o.recoil || 0, mech = o.mech !== false, Q = o.pl, hurt = o.hurtFlash > 0;
   if (!mech) { dvDrawPilot(x, y, a, recoil, hurt, o.blink); return; }
-  const cs = Math.cos(a), sn = Math.sin(a), px = -sn, py = cs, step = Math.sin(t * 9) * (o.moving ? 5 : 0);
+  const cs = Math.cos(a), sn = Math.sin(a), px = -sn, py = cs, step = Andares.mano(o, t) * 5;
   // sombra en el suelo
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, 27, 21, 0, 0, TAU); ctx.fill();
   // patas (las garras del MEKA asoman por debajo)

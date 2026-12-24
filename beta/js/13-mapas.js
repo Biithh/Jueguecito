@@ -2243,8 +2243,8 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.dot) { ctx.globalAlpha *= 0.4 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.globalAlpha = e.type === 'fantasma' ? (e.ghostly ? 0.22 : 0.9) : 1; }
   if (e.type === 'escupidor' && e.shootT < 0.35 && !(e.stun > 0)) { ctx.fillStyle = 'rgba(190,242,100,.35)'; circle(x, y, r + 9); ctx.fill(); }
   if (e.type === 'kamikaze' && e.fuse !== undefined && Math.floor(e.fuse * 20) % 2) { ctx.fillStyle = 'rgba(239,68,68,.5)'; circle(x, y, r + 10); ctx.fill(); }
-  // cuerpo (sprite con volumen) con un poco de rebote al andar
-  const squash = e.type === 'babosa' || e.type === 'babosita' ? 0.07 : 0.025, fr = Horda.frame(e);
+  // cuerpo (sprite con volumen): solo las babosas, que son blandas, se aplastan al andar
+  const squash = e.type === 'babosa' || e.type === 'babosita' ? 0.07 : 0, fr = Horda.frame(e);
   ctx.save(); ctx.translate(x, y);
   ctx.rotate(ang);
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);

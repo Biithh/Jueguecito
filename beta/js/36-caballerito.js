@@ -25,7 +25,7 @@ function chCyc(Q) { return !!(Q && Q.ultBuff && Q.ultBuff.id === 'blades'); }
 
 // ---------------------------------------------------------------- ficha
 function chHeroBack(g) {   // capa gris oscura con el borde de abajo roto, ondea al andar
-  const r = g.r, t = g.t, mv = g.o.moving ? 1 : 0.4, sw = Math.sin(t * (g.o.moving ? 12 : 3)) * 0.12 * mv;
+  const r = g.r, t = g.t, mv = 0.4 + 0.6 * Andares.dame(g.o, t).g, sw = Math.sin(Andares.viento(g.o, t) * 1.3) * 0.12 * mv;
   ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 1.0);
   ctx.quadraticCurveTo(-r * 0.9, -r * 1.35 - sw * 4, -r * 1.55, -r * 0.7 + sw * 5);
   ctx.lineTo(-r * 1.4, -r * 0.3); ctx.quadraticCurveTo(-r * 1.75, 0 + sw * 6, -r * 1.4, r * 0.3); ctx.lineTo(-r * 1.55, r * 0.7 - sw * 5);

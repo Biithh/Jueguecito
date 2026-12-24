@@ -137,7 +137,7 @@ function mvGente(g, t) {
     const W = s.P ? ftWalk(s.P, t + n * 17, s.sp) : [s.x, s.y, s.a, false]; if (!cdSee(W[0], W[1], 80)) continue; const c = charById(id); if (!c || c.id !== id || players.some(p => p.c === c)) continue; const v = MV_EST[n] || (MV_EST[n] = { a: null, h: -9 });
     const cerca = me && !me.dead && d2(me.x, me.y, W[0], W[1]) < 105 * 105; if (cerca && !v.near && t - v.h > 5) v.h = t; if (v.h > t) v.h = -9; v.near = cerca; const to = cerca && !W[3] ? Math.atan2(me.y - W[1], me.x - W[0]) : W[2] + (W[3] ? 0 : Math.sin(t * 0.7 + n) * 0.16); if (v.a === null) v.a = to; v.a += Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)) * 0.12;
     const e = t - v.h, hop = e < 0.7 ? Math.abs(Math.sin(e / 0.7 * TAU)) * 10 : s.salta && W[3] ? Math.max(0, Math.sin(t * 3.4 + n)) * 22 * s.salta : s.baila ? Math.abs(Math.sin(t * TAU)) * 5 : 0, X = W[0], Y = W[1] - hop; if (cdHora(t)[0] > 0.3) CD.luces.push([X, Y, 105, '214,216,240', cdHora(t)[0] * 0.7]);
-    drawAvatar(c, X, Y, v.a + (s.baila ? Math.sin(t * TAU) * 0.35 : 0), { t: t + n * 3, moving: W[3], scale: 1.05 + hop * 0.007 }); if (e < 2.4) mvDice(g, X, W[1] - 44, dice, e);
+    drawAvatar(c, X, Y, v.a + (s.baila ? Math.sin(t * TAU) * 0.35 : 0), { t: t + n * 3, moving: W[3], vivo: 1, quieto: s.salta, scale: 1.05 + hop * 0.007 }); if (e < 2.4) mvDice(g, X, W[1] - 44, dice, e);
   }
   g.globalAlpha = 1;
 }

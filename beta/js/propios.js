@@ -4,11 +4,11 @@
 const Propios=(()=>{
  const K='#150d20',W='#fff3dc',{sin,cos,PI,abs,min,max,atan2,hypot}=Math,T=PI*2;
  const fr=x=>x-Math.floor(x),sd=n=>fr(sin(n*12.9898+4.137)*43758.5453),low=()=>OPT.fx==='bajo';
- const gait=o=>o.pl?Pulido.gait(o.pl):o.moving?1:0;
+ const gait=o=>Andares.dame(o,o.t||0).g;
 
  // ------------------------------------------------------------------ Lobo
  function lobo(o,t,rc){
-  const H=Horda.kit(ctx,'#8ea6c4','#2f3d5c'),{V,O,L,D,E,limb,two,glow,at,ball}=H,moon=o.pl?.moon>0||o.moon,g=gait(o),s=sin(t*11)*g,sw=o.swing===-1?-1:1,eyeC=moon?'#e8c6ff':'#ffd04d';
+  const H=Horda.kit(ctx,'#8ea6c4','#2f3d5c'),{V,O,L,D,E,limb,two,glow,at,ball}=H,moon=o.pl?.moon>0||o.moon,g=gait(o),s=Andares.mano(o,t)*.7,sw=o.swing===-1?-1:1,eyeC=moon?'#e8c6ff':'#ffd04d';
   // cola
   {const w=sin(t*(3+g*5))*.35;at(0,-11,w,()=>{V('M-3 1Q-8.6 -7 -5.6 -15Q-3 -20 1.6 -23Q7 -15 4.4 -6L3 1Z','#7d95b5','#33415f',0,-9,13);O('M-3.4 -17.6Q-2 -20.6 1.6 -23Q5 -18 5 -13.4L2 -16L.6 -12.6L-1.4 -16.4Z','#e6eef8',K,.8);L('M-2.6 -3Q-4.6 -8 -3 -13','#ffffff',1.2,.35)})}
   two(k=>{const q=s*k*5;limb([6.4,-7,10.4,-9.6+q*.5,9.4,-14+q],5.4,'#6f86a6');E(9.4,-15+q,3.2,2.6,'#56698a')});
@@ -31,7 +31,7 @@ const Propios=(()=>{
  }
  // ------------------------------------------------------------------ Topo
  function topo(o,t,rc){
-  const H=Horda.kit(ctx,'#8a5a3e','#36201b'),{V,O,L,D,E,limb,two,glow,at,ball}=H,g=gait(o),s=sin(t*10)*g,sw=o.swing===-1?-1:1;
+  const H=Horda.kit(ctx,'#8a5a3e','#36201b'),{V,O,L,D,E,limb,two,glow,at,ball}=H,g=gait(o),s=Andares.mano(o,t)*.7,sw=o.swing===-1?-1:1;
   {const w=sin(t*4)*3;O(`M0 -13Q${w} -19 ${w*1.4} -23`,null,K,4);O(`M0 -13Q${w} -19 ${w*1.4} -23`,null,'#f3a0b4',2.2)}
   two(k=>{const q=s*k*4;E(7,-12.6+q,3.8,5,'#f3a0b4',K,1.2);L(`M5.4 ${-15.4+q}V${-17.4+q}M7 ${-16+q}V${-18+q}M8.6 ${-15.4+q}V${-17.4+q}`,K,1)});
   two(k=>{   // palas: manos enormes con uñas de excavar

@@ -36,7 +36,7 @@ function hlPaso(o, r, tipo) {   // o ha avanzado un paso: se marca un pie y lueg
 }
 function hlPisadas(g) {   // se llama con el mundo ya colocado, justo encima de la foto del suelo
   if (OPT.fx === 'bajo' || !(game.lobby || HL_DURO[curBiome])) { HL.L.length = 0; return; }
-  for (const Q of players) if (!Q.dead && Q.tunnel === undefined) hlPaso(Q, Q.c.r || 16, Q.c.id === 'rayo' ? 'rueda' : HL_ZARPA.test(Q.c.id) ? 'zarpa' : 'bota');
+  for (const Q of players) if (!Q.dead && Q.tunnel === undefined && (Q.c.id === 'rayo' || Andares.pisaSuelo(Q))) hlPaso(Q, Q.c.r || 16, Q.c.id === 'rayo' ? 'rueda' : HL_ZARPA.test(Q.c.id) ? 'zarpa' : 'bota');
   if (!game.lobby) { let n = 0; for (const e of enemies) { if (HL_VUELAN.has(e.type) || !cdSee(e.x, e.y, 40)) continue; if (++n > 40) break; hlPaso(e, e.r || 14, e.type === 'arana' || e.type === 'jefe' ? 'zarpa' : 'bota'); } }
   if (HL.L.length > 340) HL.L.splice(0, HL.L.length - 340); let v = 0;
   for (const h of HL.L) {

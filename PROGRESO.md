@@ -2711,3 +2711,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Hecho (pedido por el usuario): fuera el rayo curvo hacia el hacha. Kong se planta, el aliento de Godzilla choca contra el filo y lo carga, y entonces salta y golpea. Kong ya no parpadea transparente. Godzilla se ve más grande que Kong; Ghidorah, Mothra y los Mechagodzilla, a su escala.
 - Probado: dos jugadores, con aliado rescatado, hacha ya cargada, los seis alientos, en línea (simulado), móvil y efectos en bajo, sin errores. Mismos daños (380 + 450 + 300).
 - Solo cambia el dibujo del tamaño: el cuerpo que recibe golpes es el mismo.
+
+## Beta · Cada personaje se mueve a su manera (24-12-2026)
+- Pedido: «los personajes cuando andan medio que se deforman raro, eso quítalo» y «no todos los personajes andan, algunos flotan, o saltan».
+- Causa: `Pulido.body` estiraba la ficha según la velocidad y `drawAvatar` la hinchaba un 3,5 % catorce veces por segundo. Quitado, también el aplastado leve de los enemigos (salvo las babosas).
+- Nuevo `js/andares.js`: 19 estilos de movimiento, pasos según la distancia, capas sin sacudidas, sombra separada para quien flota, vuela o salta, y polvo solo de quien pisa.
+- Comprobado: 411 personajes y variantes andando, en alto y en bajo, sin errores; los 327 con todas sus técnicas; en línea simulado. Unos 120 siguen con el paso normal (con su tamaño de zancada).

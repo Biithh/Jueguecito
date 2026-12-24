@@ -6,6 +6,7 @@ Los dibujos NO se cambian: son los suyos. Solo se hace esto:
   3) la cabeza se inclina hacia delante para que la cara mire al frente (js/giro.js); CABEZAS dice qué bloque es la cabeza de cada uno
   4) manos cerradas: puños en vez de dedos sueltos
   5) los hermanos Pines son dos personajes
+  6) el paso lo pone js/andares.js (o.paso): cada uno a su manera y sin estirar el cuerpo
 Volver a pasarlo cada vez que ChatGPT mande archivos nuevos:  python3 herramientas/retoques-fichas.py
 Se puede repetir: lo que ya está puesto se deja como está."""
 import glob, os, re, sys
@@ -152,3 +153,8 @@ antes('fichas-tanda2.js', 'vreverse', "  dot(0,15,6.91,W,scar,1.28);\n  P('M7 10
 # 8) los zapatos de Gwen asomaban sueltos por debajo de la cabeza: solo se ven al dar la patada
 en('fichas-tanda2.js', 'vgwen', [("   if(!z)at(8,10,1,.22,()=>{\n    bar(0,0,0,6,6,'#191a32');oval(0,9,3.3,5,teal);T('M-2 7L2 10L-2 12',W,1)\n   });\n", "   // en reposo los pies no se ven desde arriba\n")])
 en('fichas-tanda2.js', 'vgwen', [("     P('M-4 -2Q1 -6 4 -2L5 2L9 6L7 7L3 5L4 8L2 9L-3 5L-5 0Z',W);\n     T('M-2 3L2 6M2 3L4 5','#9d8db2',.83)\n", "     at(0,1,.86,0,()=>knuckles('#f6f3ff','#b9aecb',W))\n")])
+# 6) o.paso: vaivén de pies y manos según el estilo de cada personaje
+for f in FICHAS:
+    if 'const paso=o.' in lee(f): cambia(f, [('const paso=o.mueve&&!o.retrato?sin(8*t):0', 'const paso=o.paso??(o.mueve&&!o.retrato?sin(8*t):0)'), ('+.85*paso*paso);', ');')])
+cambia('fichas-tanda1.js', [('if(o.mueve){g.translate(1.42*sin(t*7)*k,1.08*sin(t*14)*k);g.rotate(.052*k*sin(t*7))}', 'if(o.mueve){const n=o.paso??sin(t*7);g.translate(1.42*n*k,0);g.rotate(.052*k*n)}')])
+cambia('fichas-tanda10.js', [('  },1-.08*Math.abs(p.paso))', '  })')])

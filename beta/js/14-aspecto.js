@@ -799,7 +799,7 @@ function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   return `rgb(${r | 0},${g | 0},${b | 0})`;
 }
 function drawHorse(g, col, mane, hoof) {   // caballo visto desde arriba, debajo del jinete
-  const r = g.r, mv = g.o.moving ? Math.sin(g.t * 14) : 0;
+  const r = g.r, mv = Andares.mano(g.o, g.t);
   for (const [lx, s2, ph] of [[r * 1.15, 1, 0], [r * 1.15, -1, 1], [-r * 1.25, 1, 1], [-r * 1.25, -1, 0]]) { const st = mv * (ph ? -1 : 1) * 6; ctx.strokeStyle = shade(col, -0.35); ctx.lineWidth = r * 0.28; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, s2 * r * 0.55); ctx.lineTo(lx + st, s2 * r * 1.05); ctx.stroke(); hcirc(lx + st, s2 * r * 1.1, r * 0.17, hoof); }   // patas abiertas a los lados
   ctx.strokeStyle = mane; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 1.8, 0); ctx.quadraticCurveTo(-r * 2.5, mv * 6, -r * 3.0, mv * 3); ctx.stroke();   // cola
   hell(-r * 0.15, 0, r * 1.95, r * 0.82, 0, col, shade(col, -0.45), 1.5);   // cuerpo
@@ -825,7 +825,6 @@ function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada a
 function drawHero(c, x, y, a, o) {
   const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
   const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
-  if (o.moving) y -= Math.abs(Math.sin(g.t * 13)) * 1.6;   // pequeño rebote al andar
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
   ctx.globalAlpha = a0 * fade;
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -839,11 +838,12 @@ function drawHero(c, x, y, a, o) {
      ctx.restore()
     }
   }else if (H.back && (Taller.original||c.id!=='shinobi')) { if (gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; }
-  if (o.moving) {   // pies que se mueven al andar
-    const st = Math.sin(g.t * 13);
-    for (const s of [-1, 1]) hell(st * s * r * 0.45, s * r * 0.42, r * 0.34, r * 0.24, 0, shade(H.suit, -0.35), 'rgba(0,0,0,.5)', 1.2);
+  const PA = Andares.pies(o, g.t, a), paso = Andares.mano(o, g.t);
+  if (PA.g > 0.04) {   // pies que se mueven al andar
+    const st = PA.s * PA.g;
+    for (const s of [-1, 1]) hell((PA.ad * st * s - PA.vuelo * 0.8) * r * 0.45, s * r * 0.42 + PA.la * st * r * 0.3, r * 0.34, r * 0.24, 0, shade(H.suit, -0.35), 'rgba(0,0,0,.5)', 1.2);
   }
-  for (const s of [-1, 1]) hell(-3 + (o.moving ? Math.sin(g.t * 13) * s * 1.5 : 0), s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : gold ? '#facc15' : H.suit, H.line, 2);   // hombros
+  for (const s of [-1, 1]) hell(-3 + paso * s * 1.5, s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : gold ? '#facc15' : H.suit, H.line, 2);   // hombros
   if (c.kind === 'strum') { ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (o.pl && Posturas.cuerpo(o.pl, c, H)) ;   // puñetazo con su propio brazo (posturas.js)
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
@@ -883,33 +883,34 @@ function drawAvatar(c, x, y, a, o) {
   }
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   if (big && o.pl && o.pl.jump) o.scale = (o.scale || 1) * VIS_SCALE;   // en el aire la sombra ya está en el suelo
-  else if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
-  if (big) {   // respira en reposo y se estira un poco al andar
-    const t = o.t || 0; o.scale *= o.moving ? 1 + 0.035 * Math.sin(t * 14) : 1 + 0.018 * Math.sin(t * 2.6);
-    const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
-    ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
+  else if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const SO = Andares.sombra(o, c, o.t || 0), R = c.r * o.scale * SO.k; y += SO.d; const sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); y -= SO.d; o.noShadow = true; }
+  if (!big && !o.noShadow) o.suelo = Andares.sombra(o, c, o.t || 0).d;
+  const posed = Andares.pon(c, x, y, a, o);   // cómo se mueve cada uno (andares.js): desplaza y gira, nunca deforma
+  if (big) {   // respira en reposo; al andar no cambia de tamaño
+    if (sceneQ) o.scale *= Andares.respira(sceneQ, o.t || 0);
+    const R = c.r * o.scale * Math.min(1, Estilo.esc(c));   // halo oscuro: separa al personaje del suelo
+    const al = 0.38 * (1 - Andares.dame(o, o.t || 0).h); if (al > 0.02) { ctx.fillStyle = `rgba(0,0,0,${al.toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill(); }   // en el aire no hay suelo pegado
   }
-  const posed=big&&sceneQ&&Pulido.body(sceneQ,x,y);   // inercia y zancada (pulido.js)
   const figura=Figuras.draw(c,x,y,a,o);   // las figuras nuevas ya traen su luz: el volumen redondo las dejaba bajo un cristal
   if(!figura){
    drawAvatarRaw(c,x,y,a,o);
    if(o.frontal)Retratos.finish(c,x,y,a,o)
   }
-  if(posed)ctx.restore();
   if(sceneQ)Escena.shape(sceneQ,x,y,a,true);
   if (big && !figura && !(o.pl && (o.pl.megaMech > 0))) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = c.color; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0.25, 1.75); ctx.stroke();   // luz de contorno de su color
     ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R * 0.92, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke(); ctx.restore();
   }
+  if (posed) ctx.restore();
 }
 function drawAvatarRaw(c, x, y, a, o) {
   if(c.atlas!=null)return Atlas.avatar(c,x,y,a,o||{});
   if(c.mito)return Mitos.avatar(c,x,y,a,o||{});
   o = o || {};
   if (!o.noShadow && c.id !== 'pilota' && c.id !== 'kaiju') {   // sombra en el suelo
-    const r = c.r * (o.scale || 1), lift = o.moving ? Math.abs(Math.sin((o.t || 0) * 12)) * 2 : 0;
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + r * 0.62 + 2, r * (1.05 - lift * 0.03), r * 0.5, 0, 0, TAU); ctx.fill();
+    const r = c.r * (o.scale || 1), lift = 0;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 3, y + r * 0.62 + 2 + (o.suelo || 0), r * (1.05 - lift * 0.03), r * 0.5, 0, 0, TAU); ctx.fill();
   }
   const t = o.t || 0, recoil = o.recoil || 0;
   if (o.scale && o.scale !== 1) { ctx.save(); ctx.translate(x, y); ctx.scale(o.scale, o.scale); x = 0; y = 0; }
@@ -1287,21 +1288,20 @@ function drawPlayer(cx, cy) {
     ctx.fillStyle = '#fef08a'; ctx.fillRect(26, -14, 4, 7); ctx.fillRect(26, 7, 4, 7);
     ctx.restore();
   }
+  const SU = Andares.sombra({ pl: P, titan: P.titan > 0, orga: P.orga > 0 }, c, game.t);   // quien flota o salta deja la sombra más abajo
   if (!game.lobby || P === me) {   // luz suave y aro de su color a los pies: el personaje destaca del suelo
     const R = P.r * 3.2, gl = ctx.createRadialGradient(x, y + 4, 0, x, y + 4, R); gl.addColorStop(0, 'rgba(255,250,235,.16)'); gl.addColorStop(1, 'rgba(255,250,235,0)');
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y + 4, R, 0, TAU); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.strokeStyle = P === me ? c.color : 'rgba(255,255,255,.6)'; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y + P.r * 0.55, P.r * 1.45, P.r * 0.62, 0, 0, TAU); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = P === me ? c.color : 'rgba(255,255,255,.6)'; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y + P.r * 0.55 + SU.d * 0.8, P.r * 1.45, P.r * 0.62, 0, 0, TAU); ctx.stroke(); ctx.restore();
   }
   ctx.fillStyle = 'rgba(0,0,0,.4)';
-  ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
+  ctx.drawImage(SHADOW, x - P.r * 1.1 * SU.k + 5, y + P.r * 0.25 + SU.d, P.r * 2.3 * SU.k, P.r * 1.05 * SU.k);
   if (P.fury > 0) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 12); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 10); ctx.fill(); ctx.globalAlpha = 1; }
   if (P.aura > 0 && c.id !== 'aura') { ctx.globalAlpha = 0.18 + 0.08 * Math.sin(game.t * 5); ctx.fillStyle = '#4ade80'; circle(x, y, P.r + 7); ctx.fill(); ctx.globalAlpha = 1; }
   if ((P.boost > 0 && c.id !== 'forjadora') || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
     ctx.strokeStyle = P.boost > 0 ? 'rgba(250,204,21,.7)' : 'rgba(250,204,21,.3)'; ctx.lineWidth = 2;
-    for (let i = -1; i <= 1; i++) {
-      const bx = x - Math.cos(a) * 0 + Math.cos(a + Math.PI / 2) * i * 7;
-      ctx.beginPath(); ctx.moveTo(bx, y + Math.sin(a + Math.PI / 2) * i * 7); ctx.lineTo(bx - 26, y + Math.sin(a + Math.PI / 2) * i * 7); ctx.stroke();
-    }
+    const m = Andares.dame({ pl: P }, game.t).m, cm = Math.cos(m), sm = Math.sin(m);   // por detrás, según hacia dónde corre
+    for (let i = -1; i <= 1; i++) { const bx = x - sm * i * 9 - cm * 14, by = y + cm * i * 9 - sm * 14, L = 24 + 7 * Math.sin(game.t * 23 + i * 2.1); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - cm * L, by - sm * L); ctx.stroke(); }
   }
   let lit = 0, mouth = 0;
   if (P.breath) {
@@ -2318,7 +2318,7 @@ function render() {
     if (al.duoT > 0 && al.res && zones.some(z => z.k === 'dubola' || z.k === 'dusalto' && z.al)) continue;
     if (al.res) { EventosVista.amigo(al, x, y); drawAvatar(al.c, x, y, DuosVista.mira(al, x, y) ?? al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, al }); EventosVista.nombre(al, x, y); continue; }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; aro(ctx, x, y, al.r + 8); ctx.globalAlpha = 1;
-    if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, scale: al.golemita ? 0.72 : undefined });
+    if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, quien: al, scale: al.golemita ? 0.72 : undefined });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
     ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
     ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';

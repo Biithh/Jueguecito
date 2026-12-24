@@ -18,7 +18,7 @@ const Variantes = (() => {
   const puñada = u => u <= 0 || u >= 1 ? 0 : u < .1 ? .55 + 4.5 * u : u < .42 ? 1 : 1 - sua((u - .42) / .58);
   const mano = Q => MANO[(Q || P).c.id] || (Q || P).swing || 1;   // de qué lado sale el golpe o el disparo
   function gesto(o, t, d) {
-    const q = o.pl && o.pl.c ? o.pl : null, r = { retrato: !q, mueve: o.moving ? 1 : 0, lado: MANO[d.id] || (q && q.swing < 0 ? -1 : 1), golpe: 0, ab: 0, c: 0, ulti: 0, carga: 0 };
+    const q = o.pl && o.pl.c ? o.pl : null, r = { retrato: !q, mueve: o.moving ? 1 : 0, lado: MANO[d.id] || (q && q.swing < 0 ? -1 : 1), paso: Andares.mano(o, t), golpe: 0, ab: 0, c: 0, ulti: 0, carga: 0 };
     if (q) {
       const G = d.melee && !MANO[d.id], u = (game.t - (q.vaT ?? -9)) / (q.vaD || .26); r.golpe = (G ? puñada(u) : pulso(u)) * min(1, (q.vaD || .26) / .17); if (G) r.largo = 1.75;   // en ráfaga el retroceso es pequeño: no tiembla el personaje
       const A = q.anim, k = A && { vab: 'ab', vce: 'c', vul: 'ulti', vca: 'carga', vgo: 'golpe' }[A.k];

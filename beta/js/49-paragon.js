@@ -68,18 +68,18 @@ function drawPgAir(cx, cy) {
 
 // Capa de Superman: roja con pliegues que ondean (más al moverse o volar) y el escudo de la S en la espalda
 function pgCape(g) {
-  const r = g.r, o = g.o, fly = !!(o.pl && o.pl.rush && o.pl.rush.sonic), mv = o.moving || fly ? 1 : 0, t = g.t;
+  const r = g.r, o = g.o, fly = !!(o.pl && o.pl.rush && o.pl.rush.sonic), mv = fly ? 1 : Andares.dame(o, g.t).g, t = g.t, vi = Andares.viento(o, t);
   const L = r * (2.9 + mv * 0.5 + (fly ? 0.5 : 0)), W = r * (1.35 + mv * 0.1), n = 7, pts = [];
   pts.push([-2, -r * 1.1]);
   for (let i = 0; i <= n; i++) {   // borde de abajo con ondas que corren hacia atrás
-    const v = -1 + 2 * i / n, wave = Math.sin(t * (5 + mv * 6) - i * 1.3) * r * (0.12 + mv * 0.12);
+    const v = -1 + 2 * i / n, wave = Math.sin(vi * 1.4 - i * 1.3) * r * (0.12 + mv * 0.12);
     pts.push([-L + wave - (1 - v * v) * r * 0.25, v * W + Math.sin(t * 3 + i) * 1.2]);
   }
   pts.push([-2, r * 1.1]);
   hpoly(pts, '#dc2626', '#7f1d1d', 1.6);
   ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
   for (let k = -2; k <= 2; k++) {   // pliegues: sombra y brillo alternos
-    const yy = k * W * 0.36, ph = Math.sin(t * (4 + mv * 5) - k) * r * 0.12;
+    const yy = k * W * 0.36, ph = Math.sin(vi * 1.15 - k) * r * 0.12;
     ctx.strokeStyle = k % 2 ? 'rgba(127,29,29,.55)' : 'rgba(252,165,165,.28)'; ctx.lineWidth = k % 2 ? 3 : 2;
     ctx.beginPath(); ctx.moveTo(-r * 0.6, yy * 0.75); ctx.quadraticCurveTo(-L * 0.6, yy + ph, -L - 2, yy * 1.05 + ph * 1.6); ctx.stroke();
   }

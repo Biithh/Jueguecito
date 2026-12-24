@@ -136,17 +136,20 @@ const Arsenal=(()=>{
 
  // ------------------------------------------------------------------ cuerpo
  // Piernas: dos zancadas opuestas que asoman por delante y por detrás al andar; paradas quedan bajo el cuerpo.
- function legs(id,A,B,o,t,skin){
-  const q=o.pl,g=q?Pulido.gait(q):o.moving?1:0;if(g<.04)return;
-  const ph=t*11,c=mix(hex(A),'#14122a',.45),boot=mix(mix(hex(A),'#6b4a3a',.45),'#0d0b1c',.3);
-  pair(k=>{const s=sin(ph)*k*g,y=-3+s*16,lift=max(0,cos(ph)*k)*g;
-   ctx.lineCap='round';ctx.strokeStyle=ink;ctx.lineWidth=7.4;ctx.beginPath();ctx.moveTo(6.2,-4);ctx.lineTo(6.6,y);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=5.2;ctx.stroke();
-   const w=3.8+lift*.5,h=5.6+lift*.6;el(6.8,y+1.6,w,h,lit(boot,'#0a0816',6,y+3,7),ink,1.2);ln(`M5 ${y+4.4}Q6.8 ${y+6.2} 8.6 ${y+4.4}`,'#ffffff40',.9)})
+ function legs(id,A,B,o,t,ang){
+  const p=Andares.pies(o,t,ang||0),u=p.vuelo*Math.max(0,p.ad);if(p.g<.04&&u<.04)return;   // zancadas hacia donde va; si vuela, estiradas detrás
+  const c=mix(hex(A),'#14122a',.45),boot=mix(mix(hex(A),'#6b4a3a',.45),'#0d0b1c',.3);
+  const pie=(k,s,al,lift)=>{const X=6.6+p.la*k*s*9*p.g,y=-3+(p.juntos?-2:0)+p.ad*s*16*p.g-u*17;
+   ctx.lineCap='round';ctx.globalAlpha*=al;ctx.strokeStyle=ink;ctx.lineWidth=7.4;ctx.beginPath();ctx.moveTo(6.2,-4);ctx.lineTo(X,y);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=5.2;ctx.stroke();
+   const w=3.8+lift*.5,h=5.6+lift*.6;el(X+.2,y+1.6,w,h,lit(boot,'#0a0816',6,y+3,7),ink,1.2);ctx.strokeStyle='#ffffff40';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X-1.6,y+4.4);ctx.quadraticCurveTo(X+.2,y+6.2,X+2,y+4.4);ctx.stroke()};
+  const s0=k=>p.juntos?p.s:p.s*k;
+  if(p.borron>.5)for(const d of [.9,.45])pair(k=>pie(k,p.juntos?sin(p.f-d):sin(p.f-d)*k,d>.6?.22:.42,0));   // los que corren muchísimo: las piernas dejan rastro
+  pair(k=>pie(k,s0(k),1,max(0,p.c*k)*p.g))
  }
  // Tela: el dobladillo ondea y la capa se alarga al correr. Pliegues en cuña, de los hombros al borde.
  function cape(kindName,fabric,o,t,trim){
-  const g=o.pl?Pulido.gait(o.pl):o.moving?1:0,bat=kindName==='bat',N=bat?6:10,W=(bat?25:17.5)*(1-g*.07),L=(bat?28:25.5)+g*4,amp=.7+g*1.5;
-  const hem=[];for(let i=0;i<=N;i++){const u=i/N*2-1,wv=sin(t*(3.4+g*4.6)-i*.95)*amp;hem.push([u*W+wv*.5,-L+(bat?(i%2?8:0)-Math.abs(u)*2:Math.pow(Math.abs(u),2.6)*9)+wv*(1-Math.abs(u)*.5)])}
+  const g=Andares.dame(o,t).g,vi=Andares.viento(o,t),bat=kindName==='bat',N=bat?6:10,W=(bat?25:17.5)*(1-g*.07),L=(bat?28:25.5)+g*4,amp=.7+g*1.5;
+  const hem=[];for(let i=0;i<=N;i++){const u=i/N*2-1,wv=sin(vi-i*.95)*amp;hem.push([u*W+wv*.5,-L+(bat?(i%2?8:0)-Math.abs(u)*2:Math.pow(Math.abs(u),2.6)*9)+wv*(1-Math.abs(u)*.5)])}
   const a=hem[0],z=hem[N];
   const path=()=>{ctx.beginPath();ctx.moveTo(-13,4);ctx.bezierCurveTo(-18,-4,-15.5,-10,a[0],a[1]);
    for(let i=1;i<=N;i++){const p=hem[i-1],q=hem[i];if(bat)ctx.quadraticCurveTo((p[0]+q[0])/2,(p[1]+q[1])/2+2,q[0],q[1]);else{const n=hem[min(N,i+1)];ctx.quadraticCurveTo(q[0],q[1],i<N?(q[0]+n[0])/2:q[0],i<N?(q[1]+n[1])/2:q[1])}}

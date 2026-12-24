@@ -119,7 +119,7 @@ function avatar(c,x,y,a,o){
  ctx.restore();
  ctx.shadowColor=col;ctx.shadowBlur=6;
  ctx.beginPath();ctx.ellipse(0,15,14,4,0,0,TAU);ctx.fillStyle=col+'77';ctx.fill();ctx.shadowBlur=0;
- const hop=o.moving?Math.abs(Math.sin((o.t||0)*11))*3:0;
+ const hop=0;
  if(Taller.original)paint(ctx,n,-24,-27-hop,48);
  if(o.hurtFlash>0){ctx.fillStyle='#ffffff77';ctx.fillRect(-r,-r,r*2,r*2)}
  ctx.restore()

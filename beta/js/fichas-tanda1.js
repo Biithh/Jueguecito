@@ -67,7 +67,7 @@
  }
  function rest(t,o,k=1){
   if(o.retrato)return;
-  if(o.mueve){g.translate(1.42*sin(t*7)*k,1.08*sin(t*14)*k);g.rotate(.052*k*sin(t*7))}
+  if(o.mueve){const n=o.paso??sin(t*7);g.translate(1.42*n*k,0);g.rotate(.052*k*n)}
   else g.translate(0,sin(t*3)*.36*k)
  }
  function hit(o,s){return side(o)===s?(o.golpe||0):0}

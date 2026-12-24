@@ -11,7 +11,7 @@
 
   // ================================================================ Rick: skin «Pepinillo Rick» (armadura de ratas, cuchillas, taladro y láser casero)
   FIG.rkpepino = (c, o, t) => {
-    const { O, L, D, E } = kit('#7fc241', '#3f7d1c'), g = ctx, w = o.moving ? sin(t * 15) : 0, s = o.recoil || 0; g.scale(1.08, 1.08);
+    const { O, L, D, E } = kit('#7fc241', '#3f7d1c'), g = ctx, w = Andares.mano(o, t), s = o.recoil || 0; g.scale(1.08, 1.08);
     for (const k of [-1, 1]) { L(`M${k * 5} -7Q${k * 13} ${-13 + w * k * 3} ${k * 12} ${-19 + w * k * 5}`, '#1b120d', 6); L(`M${k * 5} -7Q${k * 13} ${-13 + w * k * 3} ${k * 12} ${-19 + w * k * 5}`, '#8a5a44', 3.6); E(k * 12, -20 + w * k * 5, 4.4, 2.6, '#e0a58f', '#1b120d', 1.2, k * .4); }   // patas de rata
     L('M0 -11Q-10 -20 -3 -27Q3 -32 -5 -36', '#1b120d', 4.2); L('M0 -11Q-10 -20 -3 -27Q3 -32 -5 -36', '#d99a86', 2.4);   // cola
     O('M0 -17C8 -17 11.5 -10 11.5 0C11.5 10 8 18 0 18C-8 18 -11.5 10 -11.5 0C-11.5 -10 -8 -17 0 -17Z', '#74b83b', '#14250b', 1.7); O('M0 -15C6 -15 9 -9 9 0C9 9 6 15.5 0 15.5C-5 12 -7 7 -7 0C-7 -8 -5 -13 0 -15Z', '#97d357', null);

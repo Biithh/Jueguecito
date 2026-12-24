@@ -385,40 +385,23 @@ const Pulido=(()=>{
 
  // ------------------------------------------------------------------ personajes: inercia, zancada y polvo
  // Cuánto está andando un jugador (0..1), suavizado: las piernas arrancan y paran sin saltos.
- function gait(q){const b=bodies.get(q);if(!b)return q.moving?1:0;if(q.flight||q.jump||q.submerged)return 0;return min(1,max(0,hypot(b.vx,b.vy)-14)/70)}
- function body(q,x,y){
-  if(low||calm.matches)return false;
-  let b=bodies.get(q);const t=now();
-  if(!b){b={x:q.x,y:q.y,t,vx:0,vy:0,lx:0,ly:0,hurt:-9,h:0,step:0,side:1};bodies.set(q,b)}
-  const dt=t-b.t;
-  if(dt>.0005){
-   const jump=hypot(q.x-b.x,q.y-b.y)>120||dt>.25,k=1-exp(-dt*16),vx=jump?0:(q.x-b.x)/dt,vy=jump?0:(q.y-b.y)/dt;
-   b.vx+=(vx-b.vx)*k;b.vy+=(vy-b.vy)*k;const j=1-exp(-dt*7);b.lx+=(b.vx-b.lx)*j;b.ly+=(b.vy-b.ly)*j;
-   if((q.hurtFlash||0)>b.h+.05)b.hurt=t;b.h=q.hurtFlash||0;b.x=q.x;b.y=q.y;b.t=t;
-   const sp=hypot(b.vx,b.vy);b.step+=sp*dt;
-   if(b.step>46&&!q.flight&&!q.jump&&!q.burrow&&!q.submerged){   // una pisada cada zancada, alternando el pie
-    b.step=0;b.side*=-1;const a=atan2(b.vy,b.vx);
-    if(dust.length<(few?14:40))dust.push({x:q.x-cos(a)*q.r*.5-sin(a)*b.side*q.r*.42,y:q.y-sin(a)*q.r*.5+cos(a)*b.side*q.r*.42+q.r*.45,vx:-b.vx*.09,vy:-b.vy*.09-7,t,life:.42,s:b.side+q.x})
-   }
-  }
-  const v=hypot(b.vx,b.vy),ax=b.vx-b.lx,ay=b.vy-b.ly,u=t-b.hurt;
-  if(v<6&&hypot(ax,ay)<6&&!(u<.3))return false;
-  const s=min(.075,v/3600),a=atan2(b.vy,b.vx),kx=max(-3.2,min(3.2,-ax*.014)),ky=max(-3.2,min(3.2,-ay*.014));
-  ctx.save();ctx.translate(x+kx,y+ky);
-  ctx.rotate(a);ctx.scale(1+s,1-s*.8);ctx.rotate(-a);
-  if(u>=0&&u<.3){const k=exp(-u*12)*cos(u*26)*.16;ctx.scale(1+k,1-k)}
-  ctx.translate(-x,-y);return true
+ const gait=q=>Andares.marcha(q);
+ // una pisada (la pide andares.js): a = rumbo, k = pie, S = estilo de andar
+ function pisa(q,a,k,S,v){
+  if(low||calm.matches||dust.length>=(few?14:40))return;
+  const w=S.hop&&S.juntos?0:k*q.r*.42,n=S.polvo,t=now();
+  dust.push({x:q.x-cos(a)*q.r*.5-sin(a)*w,y:q.y-sin(a)*q.r*.5+cos(a)*w+q.r*.45,vx:-cos(a)*v*.09,vy:-sin(a)*v*.09-7,t,life:.42*(.8+.2*n),s:k+q.x,n})
  }
  const dust=[];
  function steps(cx,cy){
   for(let i=dust.length-1;i>=0;i--){
    const d=dust[i],u=now()-d.t,f=u/d.life;if(f>=1||f<0){dust.splice(i,1);continue}
    const x=d.x+d.vx*u-cx,y=d.y+d.vy*u-cy;ctx.fillStyle='#d9cdb8';ctx.globalAlpha=.34*(1-f);ctx.beginPath();
-   for(let k=0;k<3;k++){const a=k*2.1+sd(d.s+k),r=(2.4+2.2*sd(d.s+k*3))*(.6+f*1.3);ctx.moveTo(x+cos(a)*4*f+r,y+sin(a)*3*f);ctx.arc(x+cos(a)*4*f,y+sin(a)*3*f,r,0,T)}
+   for(let k=0;k<3;k++){const a=k*2.1+sd(d.s+k),r=(2.4+2.2*sd(d.s+k*3))*(.6+f*1.3)*(.6+.4*d.n),w=f*(2+2*d.n);ctx.moveTo(x+cos(a)*w+r,y+sin(a)*w*.75);ctx.arc(x+cos(a)*w,y+sin(a)*w*.75,r,0,T)}
    ctx.fill()
   }
   ctx.globalAlpha=1
  }
- return {gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,body,steps,pow,ramp,stamp,spikes,cloud,lobes,mix,
+ return {gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,pisa,steps,pow,ramp,stamp,spikes,cloud,lobes,mix,
   get quieto(){return low},get cuantos(){let n=0;for(const b of booms)if(now()-b.t<b.life)n++;return n}}
 })();
