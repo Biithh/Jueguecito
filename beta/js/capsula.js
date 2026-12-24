@@ -128,5 +128,5 @@ const Capsula = (() => {
     kpvuela: a => { noiseBurst(a, 1.5, .2, 'lowpass', 430, 0, .08); noiseBurst(a, 1.35, .07, 'bandpass', 1300, .05, .25); tone(a, 'sawtooth', 52, 190, 1.35, .03, 0, 600); tone(a, 'sine', 70, 38, .7, .16); }, kpcae: a => { noiseBurst(a, 1, .1, 'bandpass', 800, 0, .6); tone(a, 'sine', 1500, 260, 1, .022, 0, 0, .2); },
     kpgolpe: a => { noiseBurst(a, .75, .26, 'lowpass', 300); tone(a, 'sine', 98, 30, .65, .24); noiseBurst(a, .22, .08, 'highpass', 2400); noiseBurst(a, .5, .05, 'bandpass', 700, .12); }, kpabre: a => { noiseBurst(a, .42, .09, 'highpass', 3000, 0, .03); tone(a, 'square', 240, 130, .09, .025, 0, 1200); tone(a, 'sine', 110, 60, .16, .08, .05); },
   });
-  return { enBase: () => !!(game && game.lobby && quien()), base, sobre, suelo, aire, lanza, salta, cae, paso, tick, red, ficha, oculto, cine, dentro, R };
+  return { enBase: () => !!(game && game.lobby && quien()), base, sobre, suelo, aire, lanza, salta, cae, paso, tick, red, ficha, oculto, cine, dentro, R, polvo: () => TIERRA[curBiome] || ['#7d7068', '#cbbfb0', '#e8dccb'] };
 })();

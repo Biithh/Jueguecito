@@ -10,7 +10,7 @@ function update(dt) {
   labTick();
   if (!game.lobby && !game.inspect && game.mode !== 'hielo') modeTick(dt);
   synergyUpdate(dt);
-  Capsula.tick();
+  Capsula.tick(); Umbral.tick();
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
   else if (game.mode === 'lab') { /* laboratorio: los enemigos los pones tú */ }
@@ -36,7 +36,7 @@ function update(dt) {
   if (game.arena) game.arena.r += (game.arena.target - game.arena.r) * Math.min(1, dt * 2.5);
 
   // cada jugador: movimiento, ataque y habilidades
-  for (const Q of players) withPlayer(Q, () => { if (Capsula.paso(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
+  for (const Q of players) withPlayer(Q, () => { if (Capsula.paso(dt) || Umbral.paso(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
   // lo que han creado (temporizadores, balas, zonas, aliados...) actúa en nombre de quien lo creó
   for (const Q of players) withPlayer(Q, () => {
     for (const tm of timers) { if (tm.o !== Q || tm.done) continue; tm.t -= dt; if (tm.t <= 0) { tm.done = true; tm.fn(); } }

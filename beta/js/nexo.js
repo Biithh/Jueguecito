@@ -165,7 +165,8 @@ window.nexo=(()=>{
  start.onclick=()=>{myth=false;choose(false)};
  function advance(k){
    keys.clear();tappedKeys.clear();mouse.down=false;
-   curBiome=k;setWorldSize();travelTo(k);nextWave();banner(BIOMES[k].name,'Expedición · '+game.wave+'/5')
+   Umbral.carga(k);game.phaseT=Math.max(game.phaseT,4);
+   game.portal={x:me.x,y:me.y,t:0,life:1e3,to:k,auto:1,fn(){travelTo(k);nextWave();banner(BIOMES[k].name,'Expedición · '+game.wave+'/5')}}
  }
  function step(){
    if($('atlasHome')?.open)return;

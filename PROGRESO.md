@@ -2638,3 +2638,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · menú principal (24-12-2026)
 - Hecho: logo modelado en 3D, entrada letra a letra, personajes que saltan a la isla, picado hasta la base, vuelta con Esc, ajustes encima del menú.
 - Probado: ordenador, móvil en vertical y apaisado, teclado y ratón, jugador nuevo con tutorial, pausa en partida y en línea. Sin probar: sonidos de oído.
+
+## Beta · portal entre mapas (24-12-2026)
+- Hecho: apertura, reposo, aviso de que se cierra, cierre, caída, aterrizaje, flecha, cartel, puerta temporal y salto de las expediciones.
+- Probado: los 32 mapas como destino, 8 ultis a medias, jefe en plena caída, móvil, efectos en bajo y en línea (simulado). Cuesta unos 4 ms por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído.

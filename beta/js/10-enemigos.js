@@ -214,13 +214,16 @@ function gainXp(v) {
 
 // ---------- portales: aparecen de vez en cuando y llevan a todos los jugadores a otro mapa
 function updatePortal(dt) {
-  if (game.phase === 'boss') { game.portal = null; return; }
+  if (game.phase === 'boss') { if (game.portal) Umbral.anula(); game.portal = null; return; }
+  const cayendo = game.portal ? Umbral.cuenta(dt) : 0;   // alguien lo ha pisado: caen todos y, al terminar la caída, se cambia de mapa (umbral.js)
+  if (cayendo) { const po = game.portal; po.t += dt; if (game.phaseT < .5) game.phaseT = .5;   // nada de oleadas ni jefes a mitad de caída
+    if (cayendo >= Umbral.FIN) { if (po.to === 'agencia') curEra = po.era || curEra; if (po.fn) po.fn(); else travelTo(po.to); } return; }
+  if (game.portal && game.portal.auto) { const po = game.portal; po.t += dt; if (po.t > .8) Umbral.entra(po); return; }   // las expediciones: se abre a tus pies
   if (curBiome === 'agencia') {   // siempre aparece una puerta temporal en algún sitio
     const po = game.portal;
     if (!po) { game.tvaT = (game.tvaT === undefined ? 3 : game.tvaT) - dt; if (game.tvaT <= 0) { game.tvaT = 3; spawnTvaDoor(); } return; }
     po.t += dt;
-    if (Math.random() < dt * 14) particles.push({ x: po.x + rand(-30, 30), y: po.y + rand(-50, 50), vx: 0, vy: 0, t: 0, life: 0.5, color: '#fb923c', size: 4 });
-    for (const Q of alivePlayers()) if (Math.abs(Q.x - po.x) < 36 && Math.abs(Q.y - po.y) < 56) { if (po.to === 'agencia') curEra = po.era; travelTo(po.to); return; }
+    for (const Q of alivePlayers()) if (Math.abs(Q.x - po.x) < 36 && Math.abs(Q.y - po.y) < 56) { if (po.t > .35) Umbral.entra(po); return; }
     return;
   }
   if (game.portalT === undefined) game.portalT = rand(40, 60);
@@ -232,8 +235,7 @@ function updatePortal(dt) {
   }
   po.t += dt;
   if (po.t > po.life) { game.portal = null; return; }
-  if (Math.random() < dt * 20) particles.push({ x: po.x + rand(-40, 40), y: po.y + rand(-40, 40), vx: 0, vy: 0, t: 0, life: 0.5, color: BIOMES[po.to].patches ? `rgb(${BIOMES[po.to].patches[0]})` : '#c084fc', size: 4 });
-  for (const Q of alivePlayers()) if (d2(Q.x, Q.y, po.x, po.y) < 48 * 48) { travelTo(po.to); return; }
+  for (const Q of alivePlayers()) if (po.t > .8 && d2(Q.x, Q.y, po.x, po.y) < 48 * 48) { Umbral.entra(po); return; }
 }
 function spawnTvaDoor() {
   const live = alivePlayers(); if (!live.length) return;
@@ -246,7 +248,6 @@ function spawnTvaDoor() {
   for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
   for (let r = 220; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del centro
   game.portal = { x, y, t: 0, life: 1e4, to: out ? opts[Math.floor(Math.random() * opts.length)] : 'agencia', era: eras[Math.floor(Math.random() * eras.length)], tva: 1 };
-  sfx('magic');
 }
 function spawnPortal() {
   const live = alivePlayers(); if (!live.length) return;
@@ -261,7 +262,6 @@ function spawnPortal() {
   const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2);
   for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
-  sfx('magic');
 }
 function travelTo(to) {
   game.portal = null;
@@ -275,11 +275,9 @@ function travelTo(to) {
   for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
   if (ftOn()) ftInicio(); updateCam();
   for (const Q of players) if (Q.view) { Q.view.x = Q.x - Q.view.w / 2; Q.view.y = Q.y - Q.view.h / 2; }
-  game.flash = 0.5; game.shake = 10;
-  rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 0, max: 260, t: 0, life: 0.7, color: '#e9d5ff' });
+  if (game.inspect) { game.flash = 0.5; game.shake = 10; sfx('magic'); } else Umbral.llega();
   if (to === 'agencia') { banner(`¡${ERAS[curEra].name}!`, 'Habéis cruzado una puerta temporal'); game.tvaT = 3; }
   else banner(`¡${BIOMES[to].name}!`, 'Habéis viajado por el portal');
-  sfx('magic'); sfx('ult');
   if (net.role === 'host' && players.length > 1) netSend(propsMsg(true));
 }
 const wallPack = w => { const ex = {}; for (const kk of ['bld', 'shelf', 'freezer', 'checkout', 'seed', 'aisle', 'fence', 'visitor', 'lm', 'stone', 'inv', 'cave', 'inner', 'big', 'nocol']) if (w[kk] !== undefined) ex[kk] = w[kk]; return [w.x, w.y, w.w, w.h, w.ice ? 1 : 0, ex]; };   // muro con su aspecto (edificio, estantería…) para mandarlo a los invitados
@@ -289,51 +287,8 @@ function propsMsg(travel) {
   if (travel) m.travel = 1;
   return m;
 }
-function drawTvaDoor(po, cx, cy) {
-  const x = po.x - cx, y = po.y - cy, fade = Math.min(1, po.t * 2);
-  if (x < -120 || y < -140 || x > VW + 120 || y > VH + 140) return;
-  ctx.save(); ctx.globalAlpha = fade;
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(x, y, 10, x, y, 110); g.addColorStop(0, 'rgba(251,146,60,.5)'); g.addColorStop(1, 'rgba(251,146,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - 110, y - 110, 220, 220);
-  ctx.globalCompositeOperation = 'source-over';
-  const w = 64, h = 104, grd = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-  grd.addColorStop(0, '#c2410c'); grd.addColorStop(0.5, '#fdba74'); grd.addColorStop(1, '#c2410c');
-  ctx.fillStyle = grd; ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.strokeStyle = 'rgba(255,237,213,.8)'; ctx.lineWidth = 2;
-  for (let k = 0; k < 4; k++) { const f = ((game.t * 0.8 + k * 0.25) % 1); ctx.globalAlpha = fade * (1 - f); ctx.strokeRect(x - w / 2 * f, y - h / 2 * f, w * f, h * f); }
-  ctx.globalAlpha = fade; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-  const tx = po.to === 'agencia' ? `Puerta temporal → ${(ERAS[po.era] || {}).name || '?'}` : `Puerta temporal → ${BIOMES[po.to].name}`;
-  ctx.strokeText(tx, x, y - h / 2 - 14); ctx.fillStyle = '#ffedd5'; ctx.fillText(tx, x, y - h / 2 - 14);
-  ctx.restore();
-}
-function drawPortal(cx, cy) {
-  const po = game.portal; if (!po) return;
-  if (po.tva) { drawTvaDoor(po, cx, cy); return; }
-  const x = po.x - cx, y = po.y - cy, B = BIOMES[po.to], c1 = `rgb(${B.patches[0]})`, fade = Math.min(1, po.t * 2, (po.life - po.t) * 0.8);
-  if (x < -120 || y < -120 || x > VW + 120 || y > VH + 120) return;
-  ctx.save(); ctx.globalAlpha = fade;
-  const g = ctx.createRadialGradient(x, y, 4, x, y, 60); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c1); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; circle(x, y, 60); ctx.fill();
-  ctx.lineWidth = 4;
-  for (let k = 0; k < 3; k++) { const a0 = game.t * (3 + k) + k * 2; ctx.strokeStyle = k % 2 ? '#e9d5ff' : c1; ctx.beginPath(); ctx.arc(x, y, 30 + k * 9, a0, a0 + 3.6); ctx.stroke(); }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-  const tx = `Portal → ${B.name} (${Math.ceil(po.life - po.t)} s)`; ctx.strokeText(tx, x, y - 70); ctx.fillStyle = '#f5f3ff'; ctx.fillText(tx, x, y - 70);
-  ctx.restore();
-}
-// flecha en el borde de la pantalla que señala el portal
-function drawPortalArrow() {
-  const po = game.portal; if (!po || !P) return;
-  const x = po.x - cam.x, y = po.y - cam.y;
-  if (x > 0 && y > 0 && x < VW && y < VH) return;
-  const a = Math.atan2(y - VH / 2, x - VW / 2), ex = clamp(VW / 2 + Math.cos(a) * VW, 40, VW - 40), ey = clamp(VH / 2 + Math.sin(a) * VH, 110, VH - 110);
-  ctx.save(); ctx.translate(ex, ey); ctx.rotate(a);
-  ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.t * 6); ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#f5f3ff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Portal', ex, ey + 26);
-}
+function drawPortal(cx, cy) { Umbral.suelo(cx, cy); }   // el portal y la puerta temporal (umbral.js)
+function drawPortalArrow() { Umbral.flecha(); }   // cuando queda fuera de la pantalla
 // un jugador cae: en el modo online reaparece a los 10 s junto a su compañero; si caen todos, se acaba la partida
 function playerDown(Q) {
   withPlayer(Q, () => {

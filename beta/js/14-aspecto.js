@@ -1252,7 +1252,7 @@ function translucida(x, y, fn) {
 }
 function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
-  if (Capsula.ficha(cx, cy)) return;   // subiendo o bajando de la cápsula
+  if (Capsula.ficha(cx, cy) || Umbral.ficha(cx, cy)) return;   // subiendo o bajando de la cápsula
   if (P.tunnel) return;   // bajo tierra
   const x = P.x - cx, y = P.y - cy, a = Posturas.ang(P), c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
@@ -2139,6 +2139,7 @@ function render() {
   Fulgor.begin();
   Pulido.begin();Nuevas.nuevo();spriteBudget=OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
+  if (Umbral.vuelo()) { drawHud(); return; }   // cayendo por un portal: no hace falta pintar el mapa
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
@@ -2488,7 +2489,7 @@ function render() {
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();
-  Capsula.aire(cx, cy); if (Capsula.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  Capsula.aire(cx, cy); Umbral.aire(cx, cy); if (Capsula.cine() || Umbral.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   if (me && me.pendingUps > 0 && !game.lobby && state !== 'levelup') {   // aviso de mejoras guardadas
     const n = me.pendingUps, txt = `⬆ ${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · pulsa V`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, VW / 2, y + 21); ctx.textAlign = 'left';
@@ -2502,7 +2503,7 @@ function render() {
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
-function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q)).concat(me && !me.dead && !Capsula.oculto(me) ? [me] : []); }
+function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q)).concat(me && !me.dead && !Capsula.oculto(me) && !Umbral.oculto(me) ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
   Estelas.jugador(P, cx, cy); if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
@@ -2787,7 +2788,7 @@ function drawHud() {
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
-  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine() || Umbral.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
