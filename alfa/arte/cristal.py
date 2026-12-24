@@ -164,7 +164,7 @@ def setal():
     for _ in range(120):
         a = RNG.uniform(0, TAU); d = RNG.uniform(175, 430); X, Y = x+math.cos(a)*d, y+math.sin(a)*d*.95
         if CAL['so'].distance(Point(X, Y)) > 56 and RIO.distance(Point(X, Y)) > 24: setita(X, Y, RNG.uniform(6, 15), RNG.choice(pal))
-def gigante(x, y, r, kind, v): z = gz(x, y); B(gloss(), True).add(tr(lathe([(r*.3, -3), (r*.2, 14), (r*.16, 40), (r*.2, 60)], 18), x, y, z), '#cdbde8'); tree(x, y, r, v+1, '#cdbde8'); DATA['copa'].append([round(x), round(y), round(r), kind, v]); sol(x, y, r*.24); h = ('#6be8f5', '107,232,245') if kind == 'h' else ('#ff94d2', '255,148,210'); lamp(x, y+r*.35, 34, h[0], 9, 14); luz(x, y, r*2, h[1], .22)
+def gigante(x, y, r, kind, v): z = gz(x, y); B(gloss(), True).add(tr(lathe([(r*.3, -3), (r*.2, 14), (r*.16, 40), (r*.19, 56), (r*.14, 62), (.3, 63)], 18), x, y, z), '#cdbde8'); tree(x, y, r, v+1, '#cdbde8'); DATA['copa'].append([round(x), round(y), round(r), kind, v]); sol(x, y, r*.24); h = ('#6be8f5', '107,232,245') if kind == 'h' else ('#ff94d2', '255,148,210'); lamp(x, y+r*.35, 34, h[0], 9, 14); luz(x, y, r*2, h[1], .22)
 PRF = [(0, .6), (.18, .585), (.38, .53), (.58, .43), (.76, .29), (.9, .14), (.985, .02), (1, -.05), (.95, -.1)]
 def alto(q): return np.interp(q, [a for a, _ in PRF[:8]], [b for _, b in PRF[:8]])
 def sombrero(r, c1, c2, c3, sd, n=220, k=46):   # sombrero de seta visto desde arriba: piel satinada con vetas, borde ondulado más claro y laminillas que asoman
