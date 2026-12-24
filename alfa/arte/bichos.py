@@ -69,7 +69,13 @@ def babosa(p, s, a, C='#7ccc1a', hue=True):   # masa gelatinosa con un hueso den
     if hue: T([(-.5, .22, 1.02), (-.12, .0, 1.09)], .055, '#fff6dc', hueso_(), n=10); [E(x+dx, y+dy, 1.05, .075, .075, .06, '#fff6dc', hueso_(), n=12) for x, y in ((-.52, .23), (-.1, -.01)) for dx, dy in ((.04, .06), (-.05, -.05))]
     else: T([(-.1, 0, 1.0), (-.16, .05, 1.24)], .035, '#3a8a1a', leaf(), n=7); [E(-.2, .05+d*.15, 1.27, .1, .17, .04, '#5ab52a', leaf(), rot=d*.5) for d in (-1, 1)]
     [(T([(.35, d*.28, .8), (.52+q, d*.33, 1.04)], .15, C, baba(), .14), ojo(.58+q, d*.34, 1.14, .21, '#ffffff', dx=.4, lado=-d*.03)) for d in (-1, 1)]; T([(.84+q, -.2, .62), (.93+q, 0, .56), (.84+q, .2, .62)], .04, '#23500a', gloss(), n=7)
-def babosita(p, s, a): babosa(p, s*1.3, a, '#a8ea2c', False)
+def babosita(p, s, a):   # el trozo que salta: gota dorada con un solo ojo, dos antenas blandas, burbujas dentro y una hoja pegada
+    C, O = '#f2cc1c', '#c08a0a'; q = .12*s; E(-.05, 0, .26, 1.0+q, .86-q, .28, lin(O), baba()); E(.05, 0, .52, .86+q, .78-q, .58-q*.7, C, baba()); [E(-.80-i*.26+q*.5, .10*math.sin(i*2.6+p*6), .26-i*.06, .34-i*.09, .38-i*.11, .26-i*.07, C, baba()) for i in range(3)]
+    [(T([(.42, d*.52, .72), (.70+q, d*.78, .92), (.86+q, d*(.86+.10*s), 1.16)], .10, C, baba(), .06, 9), E(.90+q, d*(.87+.10*s), 1.22, .15, .15, .15, '#fff0a0', baba(), n=16)) for d in (-1, 1)]
+    seed(9); [E(RNG.uniform(-.55, .05), RNG.uniform(-.5, .1), .98-RNG.random()*.1, r_, r_, r_*.6, '#fff6b8', baba(), n=14) for r_ in (.10, .07, .12, .05)]
+    T([(-.42, .30, .92), (-.22, .26, 1.12)], .03, '#3f7a1c', leaf(), n=6); E(-.34, .34, 1.10, .30, .15, .04, '#58ad2c', leaf(), rot=.6); E(-.02, .30, 1.13, .22, .11, .04, '#6cc23a', leaf(), rot=-.5)
+    ojo(.50+q, 0, .98, .37, '#fffdf4', dx=.36); a and E(.40+q, 0, 1.17, .30, .42, .16, O, baba(), tilt=('Y', .35)); E(.93+q, 0, .52, .10, .20+.05*a, .08+.07*a, '#5a2c06', gloss())
+    a and [punta(.98+q, d*.10, .56, .035, .10, 0, 1.2, '#ffffff') for d in (-1, 1)]
 def kamikaze(p, s, a):   # bomba con patas y muy malas pulgas; la mecha arde detrás
     pies(s, '#c85a14', .02, .4, .2, .34); E(0, 0, .82, .8, .8, .76, '#2c323e', gloss(), n=36); capa(-.12, .85, .66, .8, '#f07a1c', p, z0=1.2, ond=.08); T([(-.1, -.74, 1.05), (-.24, -.4, 1.5), (-.28, 0, 1.62), (-.24, .4, 1.5), (-.1, .74, 1.05)], .10, '#c85a14', tela(), n=10); B(metal(), True).add(tr(cyl(.24*U, .2*U, 20, 1.5), -.12*U, 0, 1.5*U), '#8a94a2')
     T([(-.12, 0, 1.66), (-.4, .12, 1.86), (-.8, .02+.08*s, 1.7), (-1.05, .1*s, 1.55)], .055, '#e0c48c', tela(), n=8); E(-1.08, .1*s, 1.55, .12, .12, .12, '#ffe08a', glow(6)); [T([(-1.08, .1*s, 1.55), (-1.08+math.cos(t)*.34, .1*s+math.sin(t)*.34, 1.6)], .02, '#ffc04a', glow(4), .003, 5) for t in np.arange(7)*TAU/7+p*2]

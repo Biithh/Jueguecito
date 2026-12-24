@@ -73,7 +73,7 @@ function drawSpartanAir(cx, cy) {
       const up = f < 0.15 ? f / 0.15 : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, L = o.L * up, ca = Math.cos(o.a), sa = Math.sin(o.a);
       g.globalAlpha = 0.95; g.fillStyle = '#e0f2fe'; g.strokeStyle = '#60a5fa'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - sa * 4, y + ca * 4); g.lineTo(x + ca * L, y + sa * L - L * 0.3); g.lineTo(x + sa * 4, y - ca * 4); g.closePath(); g.fill(); g.stroke();
     }
-    else if (o.k === 'spcatch') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${SP_W})`; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r0 = 18 + f * 10, r1 = 26 + f * 22; g.beginPath(); g.moveTo(qx + Math.cos(a) * r0, qy + Math.sin(a) * r0); g.lineTo(qx + Math.cos(a) * r1, qy + Math.sin(a) * r1); g.stroke(); } }
+    else if (o.k === 'spcatch') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${SP_W})`; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r0 = 18 + f * 10, r1 = 26 + f * 22; efPua(g, qx + Math.cos(a) * r0, qy + Math.sin(a) * r0, qx + Math.cos(a) * r1, qy + Math.sin(a) * r1); } }
   }
   g.globalAlpha = 1;
   for (const Q of players) if (!Q.dead && Q.c.id === 'espartano') spRageAir(Q, cx, cy);

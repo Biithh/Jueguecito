@@ -82,7 +82,7 @@ function drawHechiceroAir(cx, cy) {
   for (const Q of players) if (Q.c.id === 'hechicero' && Q.chargeT > 0 && !Q.dead) { const hx = Q.x + Math.cos(Q.angle) * 22 - cx, hy = Q.y + Math.sin(Q.angle) * 22 - cy, ch = Math.min(1, Q.chargeT); hcMandala(hx, hy, 8 + ch * 16, game.t * 2, ch >= 1 ? HC_GOLD : HC_OR, 0.6 + ch * 0.4); if (Math.random() < 0.3 + ch * 0.4) hcSpark(Q.x + Math.cos(Q.angle) * 22, Q.y + Math.sin(Q.angle) * 22, rand(-50, 50), rand(20, 80)); }
   for (const o of RFX) {
     if (o.t < 0 || o.k !== 'hcspark') continue;
-    const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x - o.vx * 0.03, y - o.vy * 0.03); g.stroke();
+    const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 1.6; efPua(g, x, y, x - o.vx * 0.03, y - o.vy * 0.03);
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }

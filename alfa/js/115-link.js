@@ -388,8 +388,7 @@ aiReg('lk', {
     else if (k === 'lkfire') { const R = o.R * rkOut(Math.min(1, f * 2.5)), al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.drawImage(rkGlowSpr(LKC.or), x - R, y - R, R * 2, R * 2); g.drawImage(rkGlowSpr('254,240,138'), x - R * 0.4, y - R * 0.4, R * 0.8, R * 0.8); g.strokeStyle = '#fed7aa'; g.lineWidth = 2.5 * al; efCirc(g, x, y, R); g.restore(); }
     else if (k === 'lkgust') {   // ráfaga de Tulin: trazos de viento curvos que avanzan en abanico
       const al = 1 - f, D = o.R * (0.2 + 0.8 * rkOut(f));
-      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      for (let i = 0; i < 9; i++) { const a = o.a + (i - 4) * 0.14, r0 = D * (0.55 + skHash(i, 3) * 0.3); g.globalAlpha = al * 0.8; g.strokeStyle = i % 2 ? '#f0fdf4' : '#bbf7d0'; g.lineWidth = 2.5; g.beginPath(); g.arc(x + Math.cos(a) * r0 * 0.2, y + Math.sin(a) * r0 * 0.2, r0, a - 0.18, a + 0.18); g.stroke(); g.beginPath(); g.arc(x + Math.cos(a) * r0, y + Math.sin(a) * r0, 6, a, a + 4); g.stroke(); }
+      g.save(); efCanonazo(g, x, y, o.a, o.R, 1.35, f, '#8ff0bd', '#f4fff8', true); void D; for (let i = 0; i < 5; i++) { const a = o.a + (i - 2) * 0.24, d = o.R * (0.25 + 0.7 * rkOut(f)) * (0.8 + 0.2 * skHash(i, 3)); g.globalAlpha = 1; efHojilla(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 15, i + 3, 0, '#8fdc7a', game.t, al); }
       g.restore();
     }
     else if (k === 'lkfeather') { g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = 1 - f; hell(0, 0, 6, 2.2, 0, '#e2e8f0', '#64748b', 0.6); g.restore(); }

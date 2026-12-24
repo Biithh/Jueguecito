@@ -12,7 +12,7 @@ const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   //
 const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
 let ftLast = null, ftIn = 0;
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
-  const D = FT_DATA[curBiome], F = FT[curBiome]; ftPreload(curBiome); for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
+  const D = FT_DATA[curBiome], F = FT[curBiome]; ftPreload(curBiome); FT_TEL.v = 0; FT_TEL.t = null; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
   for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
@@ -20,6 +20,12 @@ function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players
 const FT_HOJA = new Set('barco bosque camping cementerio ciudad claro coliseo cristal cubos desierto estrella hogwarts jurasico laberinto namek nave nieve ooo pantano reino sanctum shibuya super tren'.split(' '));
 function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
+const FT_TEL = { v: 1, t: null };
+function ftTelon(cx, cy) {   // telón de entrada: el mapa se descubre desde quien juega en cuanto su foto y sus piezas están listas (como mucho, segundo y medio)
+  const T = FT_TEL, t = game.t; if (T.v >= 1) return; if (game.lobby || !ftOn() || !me) { T.v = 1; return; } if (T.t === null || t < T.t) { T.t = T.u = t; } const d = clamp(t - T.u, 0, 0.1); T.u = t; if (t - T.t > 3) { T.v = 1; return; }
+  if (T.v > 0 || t - T.t > 1.5 || ftArt(curBiome) && (!FT_HOJA.has(curBiome) || artGet(curBiome + '-piezas'))) T.v += d / 0.7; const v = clamp(T.v, 0, 1), e = v * v * (3 - 2 * v), x = me.x - cx, y = me.y - cy, R = Math.hypot(Math.max(x, VW - x), Math.max(y, VH - y)) * 1.15 * e; if (v >= 1) return;
+  const g = ctx; g.save(); g.globalAlpha = 1; if (R < 2) { g.fillStyle = '#0a0c16'; g.fillRect(0, 0, VW, VH); } else { const G = g.createRadialGradient(x, y, R * 0.72, x, y, R); G.addColorStop(0, 'rgba(10,12,22,0)'); G.addColorStop(1, '#0a0c16'); g.fillStyle = G; g.fillRect(0, 0, VW, VH); } g.restore();
+}
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = F.sinfoto ? null : artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';
   if (ftLast !== ftNom()) { ftLast = ftNom(); ftIn = big ? 1 : 0; } ftIn = big ? Math.min(1, ftIn + 0.05) : 0;
@@ -697,7 +703,7 @@ function jpValla(g, w, x, y) {   // la valla de la foto cobra vida: con corrient
     },
     air(g, t, low) {
       [[1540, 470, 1.1], [1666, 510, 0.9], [1570, 602, 0.8], [1692, 610, 0.6]].forEach(([x, y, s], i) => { ftSmoke(g, x, y, t, '235,255,252', s, i * 0.21); if (!low) ftSmoke(g, x + 20, y + 14, t * 1.2, '235,255,252', s * 0.7, 0.5 + i * 0.17); }); ftSmoke(g, 2550, 640, t, '215,190,255', 0.8, 0.3);
-      for (const [n, [cx0, cy0, rx, ry, w, k, d]] of MAN.entries()) { const u = t * w + d, X = v => cx0 + Math.cos(v) * rx + Math.sin(v * 2.3) * 120, Y = v => cy0 + Math.sin(v) * ry + Math.cos(v * 1.7) * 90, x = X(u), y = Y(u); if (!cdSee(x, y, 260)) continue; const a = Math.atan2(Y(u + 0.01 * Math.sign(w)) - y, X(u + 0.01 * Math.sign(w)) - x), f = Math.sin(t * 1.9 + n * 2), e = 1 - Math.abs(f) * 0.2; g.save(); g.translate(x + 60 * k, y + 95 * k); g.rotate(a); g.scale(1, e); g.globalAlpha = 0.2; g.fillStyle = '#02201e'; g.beginPath(); g.moveTo(40 * k, 0); g.lineTo(10 * k, 44 * k); g.lineTo(-4 * k, 66 * k); g.lineTo(-22 * k, 14 * k); g.lineTo(-66 * k, 0); g.lineTo(-22 * k, -14 * k); g.lineTo(-4 * k, -66 * k); g.lineTo(10 * k, -44 * k); g.fill(); g.restore(); g.save(); g.globalAlpha = 1; g.translate(x, y); g.rotate(a); g.scale(1, e); ftPiece(g, HOJA, 965, 595, 150, 140, 0, 0, k); g.restore(); }   // bandada de mantas voladoras con su sombra en el mar
+      for (const [n, [cx0, cy0, rx, ry, w, k, d]] of MAN.entries()) { const u = t * w + d, X = v => cx0 + Math.cos(v) * rx + Math.sin(v * 2.3) * 120, Y = v => cy0 + Math.sin(v) * ry + Math.cos(v * 1.7) * 90, x = X(u), y = Y(u); if (!cdSee(x, y, 260)) continue; const a = Math.atan2(Y(u + 0.01 * Math.sign(w)) - y, X(u + 0.01 * Math.sign(w)) - x), f = Math.sin(t * 1.9 + n * 2), e = 1 - Math.abs(f) * 0.2; g.save(); g.translate(x + 38 * k, y + 60 * k); g.rotate(a); g.scale(1, e); g.globalAlpha = 0.34; { const c = efEstHoja('sombramanta', 128, q => { q.shadowColor = '#02201e'; q.shadowBlur = 14; q.shadowOffsetX = 400; q.translate(-400, 0); q.fillStyle = '#000'; q.beginPath(); for (const [u, v] of [[26, 0], [7, 29], [-3, 42], [-14, 9], [-42, 0], [-14, -9], [-3, -42], [7, -29]]) q.lineTo(u, v); q.fill(); }), s = 100 * k; g.drawImage(c, -s, -s, s * 2, s * 2); } g.restore(); g.save(); g.globalAlpha = 1; g.translate(x, y); g.rotate(a); g.scale(1, e); ftPiece(g, HOJA, 965, 595, 150, 140, 0, 0, k); g.restore(); }   // bandada de mantas voladoras con su sombra en el mar
       if (low) return;
       ftFog(g, t, 0, 0, 3200, 3200, '190,255,235', 0.04, 9, 1531);
       ftDrift(g, 40, 1541, 14, 24, (x, y, i) => { const a = 0.4 + 0.6 * Math.max(0, Math.sin(t * 1.3 + i * 1.9)), s = 4 + (i % 3) * 2; g.globalAlpha = 0.75 * a; g.drawImage(cdSoft(['190,255,220', '255,210,240', '255,240,180'][i % 3]), x - s, y - s, s * 2, s * 2); }); g.globalAlpha = 1;   // esporas

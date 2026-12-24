@@ -112,7 +112,7 @@ function drawAvTufts(cx, cy) {
   for (const o of KFX) {
     if (o.k !== 'avtuft') continue; const f = o.t / o.life, grow = rkBack(Math.min(1, o.t / 0.25)), wilt = 1 - Math.max(0, (f - 0.7) / 0.3), x = o.x - cx, y = o.y - cy;
     g.globalAlpha = wilt; g.lineCap = 'round';
-    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.35 + Math.sin(game.t * 3 + o.seed + i) * 0.08, L = (7 + (i % 3) * 3) * o.s * grow; g.strokeStyle = AV_LEAF[i % 4]; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x + (i - 2) * 1.5, y); g.lineTo(x + (i - 2) * 1.5 + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.35 + Math.sin(game.t * 3 + o.seed + i) * 0.08, L = (7 + (i % 3) * 3) * o.s * grow; g.strokeStyle = AV_LEAF[i % 4]; g.lineWidth = 3.2; efPua(g, x + (i - 2) * 1.5, y, x + (i - 2) * 1.5 + Math.cos(a) * L, y + Math.sin(a) * L); }
   }
   g.globalAlpha = 1;
 }

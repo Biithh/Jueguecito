@@ -488,7 +488,7 @@ function glUltAir(m, cx, cy) {
     }
     if (T > 0.7) {   // rayas de caída hacia el suelo
       const p = (T - 0.7) / 0.2; g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2;
-      for (let i = 0; i < 12; i++) { const aa = i / 12 * TAU + 0.2, r1 = 170 + 50 * glH(i, 2), r0 = r1 + 60 + 40 * p; g.globalAlpha = 0.55 * p; g.beginPath(); g.moveTo(x + Math.cos(aa) * r0, y + Math.sin(aa) * r0); g.lineTo(x + Math.cos(aa) * r1, y + Math.sin(aa) * r1); g.stroke(); }
+      for (let i = 0; i < 12; i++) { const aa = i / 12 * TAU + 0.2, r1 = 170 + 50 * glH(i, 2), r0 = r1 + 60 + 40 * p; g.globalAlpha = 0.55 * p; efPua(g, x + Math.cos(aa) * r0, y + Math.sin(aa) * r0, x + Math.cos(aa) * r1, y + Math.sin(aa) * r1); }
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
     glShape(g, hx, hy, a, sc, glBigHammerP, { R: 110, L: 1300, b, lines: glBigHammerL, h: 0, t: T * 1.5 });

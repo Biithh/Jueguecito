@@ -25,7 +25,7 @@ function cqStarPath(g, x, y, R, r, rot) { g.beginPath(); for (let i = 0; i < 10;
 function drawEsShield(b, x, y) {
   const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, R = 15;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  [[EST_RED, 6], [EST_W, 0], [EST_BLUE, -6]].forEach(([c, o]) => { g.globalAlpha = 0.45; g.strokeStyle = `rgb(${c})`; g.lineWidth = 5; g.beginPath(); g.moveTo(x - uy * o, y + ux * o); g.lineTo(x - ux * 46 - uy * o, y - uy * 46 + ux * o); g.stroke(); });   // estela tricolor
+  [[EST_RED, 6], [EST_W, 0], [EST_BLUE, -6]].forEach(([c, o]) => { g.globalAlpha = 0.45; g.strokeStyle = `rgb(${c})`; g.lineWidth = 5; efPua(g, x - uy * o, y + ux * o, x - ux * 46 - uy * o, y - uy * 46 + ux * o); });   // estela tricolor
   g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(EST_BLUE), x - 30, y - 30, 60, 60); g.restore();
   cqShieldDraw(x, y, R, game.t * 18, true);
 }
@@ -68,7 +68,7 @@ function drawEstrellaAir(cx, cy) {
     else if (o.k === 'cqflash') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 3; efCirc(g, x, y, 12 + f * 10); g.restore(); }
     else if (o.k === 'cqraise') {   // el escudo en alto sobre la cabeza, brillando
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy - 34 - Math.sin(Math.min(1, f * 3) * Math.PI / 2) * 10, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
-      g.save(); g.globalAlpha = al; g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(EST_W), qx - 40, qy - 40, 80, 80); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + f * 2; g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 2; g.beginPath(); g.moveTo(qx + Math.cos(a) * 20, qy + Math.sin(a) * 20); g.lineTo(qx + Math.cos(a) * 44, qy + Math.sin(a) * 44); g.stroke(); } g.restore();
+      g.save(); g.globalAlpha = al; g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(EST_W), qx - 40, qy - 40, 80, 80); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + f * 2; g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 2; efPua(g, qx + Math.cos(a) * 20, qy + Math.sin(a) * 20, qx + Math.cos(a) * 44, qy + Math.sin(a) * 44); } g.restore();
       g.save(); g.globalAlpha = al; cqShieldDraw(qx, qy, 15, 0, true); g.restore();
     }
   }

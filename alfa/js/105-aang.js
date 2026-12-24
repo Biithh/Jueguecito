@@ -100,7 +100,7 @@ AIB.aaair = {
     const g = ctx, ph = b._aa || (b._aa = Math.random() * 6), rot = game.t * 18 + ph; if (efBolaAire(g, x, y, a, b.r * 2.1, game.t + ph)) return;
     g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr('226,240,255'), -16, -16, 32, 32);
     g.globalAlpha = 0.5; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1.4; g.lineCap = 'round';   // estelas de viento detrás
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-Math.cos(a) * 6 + s * -Math.sin(a) * 4, -Math.sin(a) * 6 + s * Math.cos(a) * 4); g.lineTo(-Math.cos(a) * 24 + s * -Math.sin(a) * 6, -Math.sin(a) * 24 + s * Math.cos(a) * 6); g.stroke(); }
+    for (const s of [-1, 1]) { efPua(g, -Math.cos(a) * 6 + s * -Math.sin(a) * 4, -Math.sin(a) * 6 + s * Math.cos(a) * 4, -Math.cos(a) * 24 + s * -Math.sin(a) * 6, -Math.sin(a) * 24 + s * Math.cos(a) * 6); }
     g.rotate(rot); g.globalAlpha = 0.95; g.strokeStyle = '#ffffff'; g.lineWidth = 2.2;
     for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, 7.5 - i * 2, i * 2.1, i * 2.1 + 2.4); g.stroke(); }   // remolino
     g.restore();
@@ -336,7 +336,7 @@ aiReg('aa', {
       g.globalCompositeOperation = 'lighter'; const R = 40 + rkOut(f) * 160;
       g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr('186,230,253'), x - R, y - R, R * 2, R * 2);
       g.strokeStyle = '#e0f2fe'; g.lineCap = 'round';
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2; g.globalAlpha = 0.8 * (1 - f); g.lineWidth = 3 * (1 - f) + 0.5; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.3, y + Math.sin(a) * R * 0.3); g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.stroke(); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2; g.globalAlpha = 0.8 * (1 - f); g.lineWidth = 3 * (1 - f) + 0.5; efPua(g, x + Math.cos(a) * R * 0.3, y + Math.sin(a) * R * 0.3, x + Math.cos(a) * R, y + Math.sin(a) * R); }
     }
   },
   ground(o, f, x, y, g) {

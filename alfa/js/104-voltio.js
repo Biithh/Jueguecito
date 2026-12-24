@@ -468,7 +468,7 @@ function drawVlAir(cx, cy) {
       g.drawImage(rkGlowSpr(VL_R), x - 22, y - 22, 44, 44); g.globalAlpha = al;
       g.strokeStyle = `rgba(${VL_R},.95)`; g.lineWidth = 5 * (1 - f) + 2; efCirc(g, x, y, R);
       g.strokeStyle = '#ffffff'; g.lineWidth = 2; efCirc(g, x, y, R * 0.92);
-      for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + o.t * 3, r0 = R * 0.75, r1 = R * 1.2; g.strokeStyle = `rgba(${VL_R},.55)`; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); }
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + o.t * 3, r0 = R * 0.75, r1 = R * 1.2; g.strokeStyle = `rgba(${VL_R},.55)`; g.lineWidth = 1.3; efPua(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1); }
       g.restore();
     }
   }

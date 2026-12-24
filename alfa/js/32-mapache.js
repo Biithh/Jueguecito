@@ -39,7 +39,7 @@ function mpDeathFx(Q, cx, cy) {
   if (st.d) {   // el puño gigante translúcido que sale disparado y se desvanece
     const dt = game.t - st.d.t0; if (dt > 0.4) { st.d = null; return; }
     const p = rkOut(dt / 0.25), a = st.d.a, d = 20 + st.d.R * 0.75 * p, fx = x + Math.cos(a) * d, fy = y + Math.sin(a) * d, al = 1 - dt / 0.4, sz = 24 + 30 * p;
-    g.globalAlpha = al * 0.9; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2.5; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(fx - Math.cos(a) * 60 - Math.sin(a) * k * sz * 0.6, fy - Math.sin(a) * 60 + Math.cos(a) * k * sz * 0.6); g.lineTo(fx - Math.cos(a) * sz - Math.sin(a) * k * sz * 0.6, fy - Math.sin(a) * sz + Math.cos(a) * k * sz * 0.6); g.stroke(); }
+    g.globalAlpha = al * 0.9; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2.5; for (const k of [-1, 0, 1]) { efPua(g, fx - Math.cos(a) * 60 - Math.sin(a) * k * sz * 0.6, fy - Math.sin(a) * 60 + Math.cos(a) * k * sz * 0.6, fx - Math.cos(a) * sz - Math.sin(a) * k * sz * 0.6, fy - Math.sin(a) * sz + Math.cos(a) * k * sz * 0.6); }
     drawFist(fx, fy, a, sz, '#a16207'); g.globalAlpha = 1;
   }
 }
@@ -47,7 +47,7 @@ function mpDeathFx(Q, cx, cy) {
 // ---------------------------------------------------------------- 3) COMBO: puños de aire
 function drawRigbyFist(b, x, y) {
   const g = ctx, a = Math.atan2(b.vy, b.vx);
-  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; g.lineCap = 'round'; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x - Math.cos(a) * 26 - Math.sin(a) * k * 6, y - Math.sin(a) * 26 + Math.cos(a) * k * 6); g.lineTo(x - Math.cos(a) * 10 - Math.sin(a) * k * 6, y - Math.sin(a) * 10 + Math.cos(a) * k * 6); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; g.lineCap = 'round'; for (const k of [-1, 1]) { efPua(g, x - Math.cos(a) * 26 - Math.sin(a) * k * 6, y - Math.sin(a) * 26 + Math.cos(a) * k * 6, x - Math.cos(a) * 10 - Math.sin(a) * k * 6, y - Math.sin(a) * 10 + Math.cos(a) * k * 6); }
   g.globalAlpha = 0.25; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 8, 7, 3, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   drawFist(x, y, a, 10, '#a16207');
 }

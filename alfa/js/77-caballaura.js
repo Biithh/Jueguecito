@@ -107,7 +107,7 @@ function drawCaballauraAir(cx, cy) {
       const sc = 0.55 + rkOut(Math.min(1, f * 3)) * 0.75, al = f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5;
       g.save(); g.translate(x, y); g.rotate(o.a + Math.PI); g.globalCompositeOperation = 'lighter';
       g.globalAlpha = al * 0.55; g.drawImage(rkGlowSpr(CB_P), -o.s * 1.3, -o.s * 1.3, o.s * 2.6, o.s * 2.6);
-      if (o.pow && f < 0.45) { const q = f / 0.45; g.globalAlpha = 1 - q; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = 'round'; for (let i = -2; i <= 2; i++) { const th = Math.PI + i * 0.42, d0 = o.s * (1.1 + q * 0.9); g.beginPath(); g.moveTo(Math.cos(th) * d0, Math.sin(th) * d0); g.lineTo(Math.cos(th) * (d0 + o.s * 0.9 * (1 - q)), Math.sin(th) * (d0 + o.s * 0.9 * (1 - q))); g.stroke(); } }   // líneas de impacto hacia atrás del golpe
+      if (o.pow && f < 0.45) { const q = f / 0.45; g.globalAlpha = 1 - q; g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = 'round'; for (let i = -2; i <= 2; i++) { const th = Math.PI + i * 0.42, d0 = o.s * (1.1 + q * 0.9); efPua(g, Math.cos(th) * d0, Math.sin(th) * d0, Math.cos(th) * (d0 + o.s * 0.9 * (1 - q)), Math.sin(th) * (d0 + o.s * 0.9 * (1 - q))); } }   // líneas de impacto hacia atrás del golpe
       g.globalAlpha = al; g.strokeStyle = `rgb(${CB_P})`; cbShoe(g, o.s * sc, 7 * (1 - f) + 2); g.strokeStyle = `rgb(${CB_G})`; cbShoe(g, o.s * sc, 2);
       g.fillStyle = `rgb(${CB_W})`; for (let i = -2; i <= 2; i++) { if (!i) continue; const th = i * 0.75; g.beginPath(); g.arc(Math.cos(th) * o.s * sc, Math.sin(th) * o.s * sc, 1.4, 0, TAU); g.fill(); }   // clavos
       g.restore();

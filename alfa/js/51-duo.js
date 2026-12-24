@@ -78,7 +78,7 @@ function dyYellFx(s, x, y, f) {
     rkGlow(s.x + Math.cos(a) * 20, s.y + Math.sin(a) * 20, 90, 0.3, DY_G);
     for (let w = 0; w < 4; w++) { const o = rfx({ k: 'dywave', x: s.x, y: s.y, a, half, R, life: 0.6 }); o.t = -w * 0.09; }
     for (let i = 0; i < 3; i++) { const o = rfx({ k: 'dynotif', x: s.x, y: s.y, a: a + (i - 1) * half * 0.85, d: R * (i === 1 ? 0.42 : 0.32), life: 1.05, txt: DY_NOTIF[(i + Math.floor(game.t)) % DY_NOTIF.length] }); o.t = -i * 0.07; }
-    for (let i = 0; i < 4; i++) rfx({ k: 'dyexcl', x: s.x, y: s.y, a: a + rand(-half, half), d: R * rand(0.3, 0.9), life: 0.8, s: rand(0.8, 1.3) });
+    for (let i = 0; i < 4; i++) rfx({ k: 'dyexcl', x: s.x, y: s.y, a: a + (i % 2 ? 1 : -1) * rand(half * 0.6, half * 1.05), d: R * rand(0.55, 0.95), life: 0.8, s: rand(0.8, 1.3) });
     for (const e of enemies) {   // los que oyen el grito: campanita que suena sobre la cabeza mientras están parados
       if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (R + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > half + 0.1) continue;
       rfx({ k: 'dybell', x: e.x, y: e.y, e, life: Math.max(0.6, Math.min(4, e.stun || 2)) }); rkRing(e.x, e.y, e.r, e.r + 18, 0.3, 3, DY_LIME, 0);
@@ -189,9 +189,7 @@ function drawDuoAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'dywave') {   // onda de altavoz: arco grueso verde con filo blanco y rayitas de vibración
       const r = o.R * rkOut(f), al = 1 - f; g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = 0.35 * al; g.strokeStyle = `rgb(${DY_G})`; g.lineWidth = 16 * al + 2; g.beginPath(); g.arc(x, y, r, o.a - o.half, o.a + o.half); g.stroke();
-      g.globalAlpha = 0.9 * al; g.strokeStyle = `rgb(${DY_LIME})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, o.a - o.half, o.a + o.half); g.stroke();
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.8 * al; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 4, o.a - o.half * 0.8, o.a + o.half * 0.8); g.stroke();
+      g.globalCompositeOperation = 'source-over'; efZarpa(g, x, y, r, o.a - o.half, o.a + o.half, 15 * al + 3, '#58cc02', 0.85 * al, '#e9ffc7'); efZarpa(g, x, y, r * 0.86, o.a - o.half * 0.8, o.a + o.half * 0.8, 6 * al + 1.5, '#a8f04a', 0.6 * al, '#ffffff');
     } else if (o.k === 'dynotif') {   // notificación que sale disparada y se queda un momento flotando
       const p = rkOut(Math.min(1, f * 2.2)), d = o.d * p, nx = x + Math.cos(o.a) * d, ny = y + Math.sin(o.a) * d - f * 14, sc = rkBack(Math.min(1, f * 3.5)), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
       g.save(); g.translate(nx, ny); g.scale(sc, sc); g.rotate(Math.sin(o.t * 30) * 0.05 * (1 - f)); g.font = '800 9px Segoe UI, sans-serif'; dyNotifCard(g, 0, 0, g.measureText(o.txt).width + 34, o.txt, al, o.red); g.restore();
@@ -231,7 +229,7 @@ function drawDuoAir(cx, cy) {
     else if (o.k === 'dyeye') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); g.drawImage(rkGlowSpr(DY_RED), x - 5, y - 5, 10, 10); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'dypeck') {   // tres marcas de picotazo
       g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 3 * (1 - f) + 1; g.lineCap = 'round'; const L = 14 + f * 6;
-      for (let i = -1; i <= 1; i++) { const b = o.a + Math.PI / 2, ox = Math.cos(b) * i * 6, oy = Math.sin(b) * i * 6; g.beginPath(); g.moveTo(x + ox - Math.cos(o.a) * L / 2, y + oy - Math.sin(o.a) * L / 2); g.lineTo(x + ox + Math.cos(o.a) * L / 2, y + oy + Math.sin(o.a) * L / 2); g.stroke(); }
+      for (let i = -1; i <= 1; i++) { const b = o.a + Math.PI / 2, ox = Math.cos(b) * i * 6, oy = Math.sin(b) * i * 6; efPua(g, x + ox - Math.cos(o.a) * L / 2, y + oy - Math.sin(o.a) * L / 2, x + ox + Math.cos(o.a) * L / 2, y + oy + Math.sin(o.a) * L / 2); }
     }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

@@ -113,6 +113,12 @@ def bola(n=128, F=8):   # esfera de energía que hierve; en bucle
         C_.append((.42+.45*hilo+.55*bor+.18*(-X-Y), al*np.clip(.72+.3*hilo+.3*bor, 0, 1))); N_.append((np.clip(1.25-r*1.75+.25*n1, 0, 1)**1.4+hilo*.55*(1-ss(.5, .98, r))+bor*.35)*al)
     return dos(n, n, C_, N_, 4)
 ARCOS = [40, 80, 120, 165, 215, 280, 350]
+def afilar(im, n=192):   # la cabeza del tajo acaba en punta por fuera, no en un corte recto
+    a = np.asarray(im.convert('RGBA')).astype(np.float32).copy(); q = np.arange(n)-(n-1)/2; X, Y = np.meshgrid(q, q); r = np.hypot(X, Y)/(n/2*.955); th = np.mod(-np.arctan2(Y, X)+.06, 2*np.pi)
+    for f in range(a.shape[0]//n):
+        an = [.42, .75, .95, 1.05, 1.1, 1.1, 1.1][f % 7]; u = np.clip(th/an, 0, 1); dentro = 1.02-.62*u**1.0; m = ss(dentro-.05, dentro+.03, r); m = np.where(th > an, 1, m); m *= ss(0, .10, th)
+        for c in range(a.shape[1]//n): a[f*n:f*n+n, c*n:c*n+n, 3] *= m
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
 def tajo(n=192):   # medias lunas de siete anchos (filas) y cuatro momentos (columnas); el filo está en el ángulo 0 y la cola queda atrás
     g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); r = np.hypot(X, Y); an = np.degrees(np.arctan2(Y, X)); C_, N_ = [], []
     for arco in ARCOS:
@@ -121,7 +127,7 @@ def tajo(n=192):   # medias lunas de siete anchos (filas) y cuatro momentos (col
             u = j/4; ca, sa = np.cos(np.radians(an)), np.sin(np.radians(an)); fib = toma(B_, ca*.22+.4, sa*.22+.4, r*2.1+.1); gro = toma(A, ca*.5+.1, sa*.5+.2, r*.5); fue = .955+.008*gro; ta = .06+.56*q**.8*(1-.62*np.clip((q-.74)/.26, 0, 1)**2); d = (fue-r)/ta
             dentro = ss(0, .05, d)*(1-ss(.25, 1.0, d+.22*fib))*ss(.0, .03, s)*(1-ss(.97, 1.012, s+np.minimum(34, arco*.42)*np.clip(d+.10*fib, 0, 1.2)**1.25/arco)); bor = np.exp(-np.clip(d, 0, 9)*4.2); com = np.clip(1.15-ss(0, .55, u*1.25-.95*q+.45+.30*fib+.18*gro)*1.0, 0, 1) if j else 1
             C_.append((.5+.5*bor+.3*np.exp(-(fib/.3)**2), dentro*com*np.clip(.35+.75*q+.35*bor, 0, 1)*(1-.12*j))); N_.append(dentro*com*(bor*1.1*q**.8+.5*np.exp(-(fib/.16)**2)*q**1.6*(1-ss(.3, .8, d)))*(1-.2*j))
-    return dos(n, n, C_, N_, 4)
+    return afilar(dos(n, n, C_, N_, 4), n)
 def llama(w=128, h=160, F=12):   # lengua de fuego en bucle, base abajo en el centro (0,5 · 0,88) y punta arriba: tres hojas apiladas (cuerpo, interior y corazón) que el juego tiñe por separado
     hoja = Image.new('RGBA', (w*4, h*9)); k = 2; X, H = np.meshgrid(np.linspace(-1, 1, w*k, dtype=np.float32), 1-np.linspace(0, 1, h*k, dtype=np.float32), indexing='xy'); H = (H-.12)/.84; hs = np.clip(H, 0, 1)
     for i in range(F):

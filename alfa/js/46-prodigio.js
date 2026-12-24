@@ -32,7 +32,7 @@ function drawDekuSlash(s, x, y, f) {
   const gr = g.createRadialGradient(x, y, 10, x, y, R); gr.addColorStop(0, `rgba(${DK_G},${0.35 * al})`); gr.addColorStop(0.7, `rgba(${DK_L},${0.2 * al})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, s.ang - s.arc / 2, s.ang + s.arc / 2); g.closePath(); g.fill();
   g.strokeStyle = '#fff'; g.lineCap = 'round';
-  for (let i = 0; i < 12; i++) { const a = s.ang + (srnd(i, 3) - 0.5) * s.arc, d0 = R * (0.3 + 0.5 * srnd(i, 4)), d1 = d0 + 40 + 60 * srnd(i, 5); g.globalAlpha = al * 0.8; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); g.lineTo(x + Math.cos(a) * d1, y + Math.sin(a) * d1); g.stroke(); }
+  for (let i = 0; i < 12; i++) { const a = s.ang + (srnd(i, 3) - 0.5) * s.arc, d0 = R * (0.3 + 0.5 * srnd(i, 4)), d1 = d0 + 40 + 60 * srnd(i, 5); g.globalAlpha = al * 0.8; g.lineWidth = 2; efPua(g, x + Math.cos(a) * d0, y + Math.sin(a) * d0, x + Math.cos(a) * d1, y + Math.sin(a) * d1); }
   g.globalAlpha = al; g.lineWidth = 4; g.strokeStyle = `rgb(${DK_L})`; g.beginPath(); g.arc(x, y, R, s.ang - s.arc / 2, s.ang + s.arc / 2); g.stroke();
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }

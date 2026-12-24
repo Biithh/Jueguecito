@@ -90,12 +90,12 @@ function pjDomainFx(z, cx, cy) {
   else {
   g.strokeStyle = 'rgba(15,23,42,.85)'; g.lineWidth = 22; efCirc(g, x, y, R - 12);
   g.fillStyle = '#e2e8f0'; for (let i = 0; i < n * 2; i++) { const a = rot + i * TAU / (n * 2); for (const d of [R - 20, R - 4]) { g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a); g.fillRect(-1.5, -3, 3, 6); g.restore(); } }
-  g.strokeStyle = `rgba(${PJ_CY},.7)`; g.lineWidth = 1.5; for (let i = 0; i < n; i++) { const a = rot + i * TAU / n; g.beginPath(); g.moveTo(x + Math.cos(a) * (R - 18), y + Math.sin(a) * (R - 18)); g.lineTo(x + Math.cos(a) * (R - 6), y + Math.sin(a) * (R - 6)); g.stroke(); }
+  g.strokeStyle = `rgba(${PJ_CY},.7)`; g.lineWidth = 1.5; for (let i = 0; i < n; i++) { const a = rot + i * TAU / n; efPua(g, x + Math.cos(a) * (R - 18), y + Math.sin(a) * (R - 18), x + Math.cos(a) * (R - 6), y + Math.sin(a) * (R - 6)); }
   }
   g.save(); g.beginPath(); g.arc(x, y, R - 24, 0, TAU); g.clip();
   const tick = Math.floor(game.t * 24), rnd = i => { const v = Math.sin(tick * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
   g.globalAlpha = 0.06 + 0.05 * rnd(99); g.fillStyle = '#fde68a'; g.fillRect(x - R, y - R, R * 2, R * 2);   // parpadeo del proyector, cálido
-  g.globalAlpha = 0.5; g.strokeStyle = 'rgba(226,232,240,.55)'; g.lineWidth = 1; for (let i = 0; i < 3; i++) if (rnd(i) < 0.7) { const sx = x - R + rnd(i + 10) * R * 2; g.beginPath(); g.moveTo(sx, y - R); g.lineTo(sx + (rnd(i + 20) - 0.5) * 8, y + R); g.stroke(); }   // rayas de película vieja
+  g.globalAlpha = 0.5; g.strokeStyle = 'rgba(226,232,240,.55)'; g.lineWidth = 1; for (let i = 0; i < 3; i++) if (rnd(i) < 0.7) { const sx = x - R + rnd(i + 10) * R * 2; efPua(g, sx, y - R, sx + (rnd(i + 20) - 0.5) * 8, y + R); }   // rayas de película vieja
   g.fillStyle = 'rgba(15,23,42,.8)'; for (let i = 0; i < 10; i++) { const px = x - R + rnd(i + 30) * R * 2, py = y - R + rnd(i + 50) * R * 2; g.globalAlpha = 0.5; g.fillRect(px, py, 1 + rnd(i + 70) * 3, 1 + rnd(i + 80) * 3); }   // motas de polvo
   const lb = y - R + ((game.t * 0.9) % 1) * R * 2; g.globalAlpha = 0.35; g.fillStyle = '#020617'; g.fillRect(x - R, lb, R * 2, 7); g.fillStyle = `rgba(${PJ_CY},.5)`; g.fillRect(x - R, lb + 7, R * 2, 1.5);   // línea de encuadre que baja
   g.restore(); g.globalAlpha = 1;
@@ -123,7 +123,7 @@ function drawProyAir(cx, cy) {
     }
     else if (o.k === 'pjlines') {   // rayas de velocidad doradas detrás del salto
       const x = o.x - cx, y = o.y - cy, ux = Math.cos(o.a), uy = Math.sin(o.a); g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${PJ_GOLD})`; g.lineWidth = 2; g.lineCap = 'round';
-      for (let i = -2; i <= 2; i++) { const ox = -uy * i * 7, oy = ux * i * 7, L = 30 + (2 - Math.abs(i)) * 14; g.beginPath(); g.moveTo(x + ox - ux * 8, y + oy - uy * 8); g.lineTo(x + ox - ux * (8 + L * (1 - f * 0.5)), y + oy - uy * (8 + L * (1 - f * 0.5))); g.stroke(); }
+      for (let i = -2; i <= 2; i++) { const ox = -uy * i * 7, oy = ux * i * 7, L = 30 + (2 - Math.abs(i)) * 14; efPua(g, x + ox - ux * 8, y + oy - uy * 8, x + ox - ux * (8 + L * (1 - f * 0.5)), y + oy - uy * (8 + L * (1 - f * 0.5))); }
     }
     else if (o.k === 'pjshutter') {   // obturador de cámara: 6 láminas que se cierran (o se abren) con un «clic»
       const x = o.x - cx, y = o.y - cy, R = o.r, p = o.open ? f : 1 - Math.abs(1 - f * 2), hole = R * (o.open ? 0.3 + 0.7 * f : 1 - p * 0.62);

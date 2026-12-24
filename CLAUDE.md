@@ -511,6 +511,13 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Efectos de la C con dibujo propio: `efEmpuje`, `efMordisco`, `efEspadazo`, `efCrecida`, `efYoBomba`, `efNitro`, `efDerrape`, `efApagon`, `efInvisible`, `efRobar`, `efRafaga`, `efZona` (`EF_ZONA`, aspecto de una zona por su dueño), `EF_PINTA`, `guPista`, `brLatigo`, `geDragon`. Se lanzan con `rfx({k, x, y, q: P, …})` desde `09-evoluciones.js`.
     - **Los efectos `rfx`/`kfx` viajan al invitado** (`netFx`, `netFxManda`, `guestFx` en `15-online.js`): solo los que nacen en la simulación; los que se crean **al dibujar** (`net.pinta`) no, porque cada pantalla hace los suyos. Un efecto llega si sus campos son números, textos, listas cortas, objetos simples, jugadores o enemigos; con una función, un lienzo o un `Set` dentro no se manda.
     - `efCiclon` y `efEspiral` reciben colores `'r,g,b'`; `efTajo`, `efLuna` y `efArco`, hexadecimales.
+  - **Trazos con forma y textos (24-12-2026, rondas 21 y 22)**, todo en `150-efectos.js` salvo lo indicado:
+    - **Nada de rayas ni arcos de grosor fijo**: `efPua(g, x0, y0, x1, y1)` sustituye a `moveTo/lineTo/stroke` (usa el `strokeStyle`, `lineWidth` y alfa que haya), `efZarpa` a los arcos y `efCanonazo(g, x, y, a, R, arco, f, col, luz, suelo)` a los conos de aire o de empuje.
+    - Proyectiles con cuerpo: `efDardo`, `efCarambano`, `efLamina`, `efCable`, `efSableGira`, `efDiscoLuz`, `efBolaAire`. `b._ef3 = 3` les quita la estela común.
+    - Otras piezas: `efSuperestrella`/`efEstrellazo` (Mario), `efSendaHielo` (Sub-Zero), `gtVoiceAir` (esfera de cristal de ChatGPT, `55-chatgpt.js`), hoja `fx-inventos` (`arte/inventos.py`, ocho celdas de 200, dibujada por `drIcon` de `60-doraemon.js`).
+    - `esTxt(s)`: todo lo que se escribe en el lienzo pasa por aquí (coma decimal; en móvil «Q» y «Espacio» pasan a «Ulti» y «Habilidad»). En HTML hay que llamarla a mano.
+    - `TXC` recoge las cajas de rótulos y bocadillos mientras `TXC.on`; cifras, avisos y copas de árboles los respetan.
+    - `ftTelon` (`146-fotos.js`): telón que se abre al entrar en un mapa cuando su foto ya está lista. `cdNocheBaja` (`134-ciudadela.js`): la noche de la base en efectos bajos.
   - **Repaso de cosas que no se veían o no hacían nada (24-12-2026, noche)**:
     - `155-zonas.js` (`zo`): dibujo de las zonas que hacían daño sin verse (`ZO[tipo](g, z, x, y, fin)`; `zoAire` = lo que va por encima de los personajes). Tipo de zona nuevo → ponerle dibujo ahí o en `drawZone`.
     - `SIN_MULTI`/`sinMulti(c)` (`03-mejoras.js`): personajes y skins con disparo propio en los que «Multidisparo» y «Perforación» no harían nada; no se les ofrecen. Personaje nuevo con `shoot` que no lea `P.extraProj` ni `P.pierce` → apuntarlo.

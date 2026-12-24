@@ -190,7 +190,7 @@ const ST_ICON = { 'Gachapón': 0, 'Personajes': 1, '¡A la batalla!': 2, 'Zona d
 function stSimbolo(g, i, x, y, s) { const im = artGet(i === 12 ? 'fx-iconos' : 'fx-lugares'); if (!im) return; const n = (im.naturalWidth || im.width) / (i === 12 ? 8 : 4), c = i === 12 ? 4 : i % 4, f = i === 12 ? 1 : i >> 2; g.imageSmoothingQuality = 'high'; g.drawImage(im, c * n, f * n, n, n, x - s / 2, y - s / 2, s, s); }
 const ST_OPEN = {}, ST_SEEN = [];   // cuánto está abierta cada placa (0-1) y qué placas se ven ahora mismo
 function lbHueco(x, y, w, h) {   // aparta una placa de las que ya están puestas y de las esquinas donde van tu ficha, la pausa y las monedas
-  const e = VW / innerWidth, paseo = game.lobby, L = paseo ? [[0, 0, (MOBILE ? 106 : 158) * e, (MOBILE ? 90 : 62) * e], [VW - (MOBILE ? 92 : 134) * e, 0, VW, 46 * e]] : [];
+  const e = VW / innerWidth, paseo = game.lobby, L = paseo ? [[0, 0, (MOBILE ? 106 : 158) * e, (MOBILE ? 90 : 62) * e], [0, 0, (MOBILE ? 56 : 0) * e, (MOBILE ? 108 : 0) * e], [VW - (MOBILE ? 92 : 134) * e, 0, VW, 46 * e]] : [];
   for (let n = 0; n < 4; n++) { let ok = true; for (const o of LB_PLACAS) { const dx = (o[2] + w) / 2 + 6 - Math.abs(o[0] - x), dy = (o[3] + h) / 2 + 5 - Math.abs(o[1] - y); if (dx > 0 && dy > 0) { ok = false; y += (y < o[1] ? -1 : 1) * dy; } } for (const [a, b, c, d] of L) if (x + w / 2 > a && x - w / 2 < c && y - h / 2 < d && y + h / 2 > b) { ok = false; y = d + h / 2 + 4; } if (ok) break; }
   return [x, y];
 }
@@ -198,8 +198,8 @@ function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y d
   const g = ctx, ic = ST_ICON[text] ?? 4, d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
   const dt = clamp(game.t - o.t, 0, 0.1); o.t = game.t; o.on = d < (o.on ? 275 : 225); o.n = clamp(o.n + (o.on ? dt : -dt) * 5, 0, 1); const n = o.n * o.n * (3 - 2 * o.n); ST_SEEN.push(text);
   g.save(); g.textBaseline = 'middle'; g.font = 'bold 14.5' + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0;
-  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), [px, py] = lbHueco(x, y - 4, w, h); x = px; y = py + 4; const bx = x - w / 2, by = y - h / 2 - 4; LB_PLACAS.push([x, y - 4, w, h]);
-  const cover = me && Math.abs(me.x - cam.x - x) < w / 2 + 14 && Math.abs(me.y - cam.y - y) < h / 2 + 26; o.a += ((cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9); const A = o.a;   // si te tapa, se aclara
+  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), fuera = x < -6 || x > VW + 6; if (!fuera) x = clamp(x, w / 2 + 8, VW - w / 2 - 8); const [px, py] = lbHueco(x, y - 4, w, h); x = px; y = py + 4; const bx = x - w / 2, by = y - h / 2 - 4; LB_PLACAS.push([x, y - 4, w, h]);
+  const cover = me && Math.abs(me.x - cam.x - x) < w / 2 + 14 && Math.abs(me.y - cam.y - y) < h / 2 + 26; o.a += ((fuera ? 0 : cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9); const A = o.a;   // si te tapa, se aclara
   g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = (0.84 + 0.14 * n) * A; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
   g.globalAlpha = (0.5 + 0.5 * n) * A; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = A;
   const cy = by + h / 2; g.fillStyle = shade(col, -0.45); g.beginPath(); g.arc(bx + r, cy, r - 3, 0, TAU); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.textAlign = 'center'; stSimbolo(g, ic, bx + r, cy, (r - 2) * 2.35);
@@ -362,7 +362,7 @@ function rollChoices() {
                  change: ch.p.max > 1 ? `Nivel ${lv} → <b>${lv + 1}</b> (máx. ${ch.p.max})` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
-      return { border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `${a} → <b>${b}</b>`, ik, ic: ICON_COLOR[ik] };
+      return { border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: esTxt(ch.u.desc(ch.v)), change: `${esTxt(a)} → <b>${esTxt(b)}</b>`, ik, ic: ICON_COLOR[ik] };
     }),
   };
 }

@@ -46,7 +46,7 @@ function bxCurseFx(Q, cx, cy, lay) {
     g.globalAlpha = 1;
   } else {   // marcas bajo los ojos (líneas negras), por encima de la ficha
     const a = Q.angle; g.strokeStyle = '#0b0b0f'; g.lineWidth = 1.6; g.globalAlpha = k;
-    for (const s of [-1, 1]) { const ex = x + Math.cos(a) * Q.r * 0.35 - Math.sin(a) * s * Q.r * 0.38, ey = y + Math.sin(a) * Q.r * 0.35 + Math.cos(a) * s * Q.r * 0.38; g.beginPath(); g.moveTo(ex - Math.cos(a) * 4, ey - Math.sin(a) * 4); g.lineTo(ex + Math.cos(a) * 3, ey + Math.sin(a) * 3); g.stroke(); }
+    for (const s of [-1, 1]) { const ex = x + Math.cos(a) * Q.r * 0.35 - Math.sin(a) * s * Q.r * 0.38, ey = y + Math.sin(a) * Q.r * 0.35 + Math.cos(a) * s * Q.r * 0.38; efPua(g, ex - Math.cos(a) * 4, ey - Math.sin(a) * 4, ex + Math.cos(a) * 3, ey + Math.sin(a) * 3); }
     g.globalAlpha = 1;
   }
 }

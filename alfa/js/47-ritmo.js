@@ -24,7 +24,7 @@ function luHit(b, e) { rkRing(e.x, e.y, 6, 32, 0.22, 3, luCol(P), 3); rkGlow(e.x
 function luSongFx(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, rgb = luCol(Q), amp = Q.amp > 0 ? 1.6 : 1, N = OPT.fx === 'bajo' ? 16 : 28, R = Q.r + 12;
   g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < N; i++) { const a = i / N * TAU + t * 0.4, h = (3 + 9 * Math.abs(Math.sin(t * 7 + i * 1.7)) * Math.abs(Math.sin(t * 2.3 + i))) * amp; g.globalAlpha = 0.75; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.lineTo(x + Math.cos(a) * (R + h), y + Math.sin(a) * (R + h)); g.stroke(); }
+  for (let i = 0; i < N; i++) { const a = i / N * TAU + t * 0.4, h = (3 + 9 * Math.abs(Math.sin(t * 7 + i * 1.7)) * Math.abs(Math.sin(t * 2.3 + i))) * amp; g.globalAlpha = 0.75; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2.4; efPua(g, x + Math.cos(a) * R, y + Math.sin(a) * R, x + Math.cos(a) * (R + h), y + Math.sin(a) * (R + h)); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.06 * amp) rfx({ k: 'lunote', x: Q.x + rand(-30, 30), y: Q.y + rand(-10, 20), life: 1.1, rgb, ph: Math.random() * TAU });
 }

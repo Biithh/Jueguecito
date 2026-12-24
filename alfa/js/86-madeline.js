@@ -43,7 +43,7 @@ function mlDash(Q, sx, sy) {
 function drawMlGem(b, x, y, a) {
   const g = ctx, R = b.r * 1.1;
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(ML_G), x - R * 3, y - R * 3, R * 6, R * 6);
-  g.globalAlpha = 0.35; g.strokeStyle = `rgb(${ML_G})`; g.lineWidth = R; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a) * R * 3.5, y - Math.sin(a) * R * 3.5); g.stroke(); g.restore();
+  g.globalAlpha = 0.35; g.strokeStyle = `rgb(${ML_G})`; g.lineWidth = R; g.lineCap = 'round'; efPua(g, x, y, x - Math.cos(a) * R * 3.5, y - Math.sin(a) * R * 3.5); g.restore();
   g.save(); g.translate(x, y); g.rotate(a + game.t * 4);
   g.beginPath(); g.moveTo(R * 1.5, 0); g.lineTo(0, -R); g.lineTo(-R * 1.5, 0); g.lineTo(0, R); g.closePath(); g.fillStyle = '#22c55e'; g.fill(); g.strokeStyle = '#dcfce7'; g.lineWidth = 1.2; g.stroke();
   g.beginPath(); g.moveTo(R * 1.5, 0); g.lineTo(0, -R); g.lineTo(0, R * 0.1); g.closePath(); g.fillStyle = '#86efac'; g.fill();
@@ -76,14 +76,14 @@ function drawMadelineAir(cx, cy) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 108) continue;   // solo las 'ml…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'mlghost') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.fillStyle = o.hc; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(x - Math.cos(o.a) * k * 6, y - Math.sin(o.a) * k * 6, 9 - k * 2, 0, TAU); g.fill(); } g.restore(); }   // silueta del impulso
-    else if (o.k === 'mlstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineCap = 'round'; const ax = o.x2 - o.x, ay = o.y2 - o.y, L = Math.hypot(ax, ay) || 1; for (const s of [-1, 0, 1]) { g.lineWidth = s ? 1.5 : 3; const ox = -ay / L * s * 9, oy = ax / L * s * 9; g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(o.x2 - cx + ox, o.y2 - cy + oy); g.stroke(); } g.restore(); }
+    else if (o.k === 'mlstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineCap = 'round'; const ax = o.x2 - o.x, ay = o.y2 - o.y, L = Math.hypot(ax, ay) || 1; for (const s of [-1, 0, 1]) { g.lineWidth = s ? 1.5 : 3; const ox = -ay / L * s * 9, oy = ax / L * s * 9; efPua(g, x + ox, y + oy, o.x2 - cx + ox, o.y2 - cy + oy); } g.restore(); }
     else if (o.k === 'mldust') { const s = o.s * (0.6 + f); g.save(); g.globalAlpha = 0.5 * (1 - f); efVol(g, null, x - s, y - s, s * 2, s * 2); g.restore(); }
     else if (o.k === 'mltw') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fecaca'; gmTwinkle(g, x, y - f * 8, 3.5); g.restore(); }
     else if (o.k === 'mlfeather') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); g.drawImage(rkGlowSpr('250,204,21'), x - 10, y - 10, 20, 20); g.restore(); }
     else if (o.k === 'mlshard') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = o.dark ? '#581c87' : '#4ade80'; g.beginPath(); g.moveTo(4, 0); g.lineTo(0, -2.5); g.lineTo(-3, 0); g.lineTo(0, 2.5); g.closePath(); g.fill(); g.strokeStyle = o.dark ? '#c084fc' : '#dcfce7'; g.lineWidth = 0.6; g.stroke(); g.restore(); }
     else if (o.k === 'mlmirror') {   // espejo oscuro que se rompe al salir Badeline
       const p = Math.min(1, f * 3), al = 1 - f; g.save(); g.translate(x, y); g.globalAlpha = al; g.strokeStyle = '#c084fc'; g.lineWidth = 2.5; g.fillStyle = 'rgba(30,10,50,.7)'; g.beginPath(); g.ellipse(0, 0, 22 * p, 30 * p, 0, 0, TAU); g.fill(); g.stroke();
-      g.strokeStyle = '#e9d5ff'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { const a = k * 1.05; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 22 * p, Math.sin(a) * 30 * p); g.stroke(); } g.restore();
+      g.strokeStyle = '#e9d5ff'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { const a = k * 1.05; efPua(g, 0, 0, Math.cos(a) * 22 * p, Math.sin(a) * 30 * p); } g.restore();
     }
   }
   g.globalAlpha = 1;

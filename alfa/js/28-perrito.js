@@ -27,7 +27,7 @@ function drawJakeArm(b, x, y) {
   path(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 13 * th; g.save(); g.translate(3, 4); g.stroke(); g.restore();
   path(); g.strokeStyle = JK_D; g.lineWidth = 11 * th; g.stroke(); g.strokeStyle = JK_Y; g.lineWidth = 8 * th; g.stroke(); g.strokeStyle = 'rgba(254,243,199,.8)'; g.lineWidth = 2.5 * th; g.stroke();
   // líneas de velocidad a los lados
-  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x - ux * 40 - uy * k * 14 * th, y - uy * 40 + ux * k * 14 * th); g.lineTo(x - ux * 12 - uy * k * 14 * th, y - uy * 12 + ux * k * 14 * th); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; for (const k of [-1, 1]) { efPua(g, x - ux * 40 - uy * k * 14 * th, y - uy * 40 + ux * k * 14 * th, x - ux * 12 - uy * k * 14 * th, y - uy * 12 + ux * k * 14 * th); }
   // mano abierta con dedos (va a agarrar)
   g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.scale(th, th);
   g.fillStyle = JK_Y; g.strokeStyle = JK_D; g.lineWidth = 2;

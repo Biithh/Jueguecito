@@ -360,7 +360,7 @@ aiReg('mq', {
     else if (k === 'mqcross') {   // retícula roja que se cierra sobre el mob
       const e = o.o, ex = e && !e.dead ? e.x - o.x + x : x, ey = e && !e.dead ? e.y - o.y + y : y, R = 26 - rkOut(Math.min(1, f * 3)) * 12;
       g.save(); g.globalAlpha = 1 - f; g.strokeStyle = '#ef4444'; g.lineWidth = 2; efCirc(g, ex, ey, R);
-      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; g.beginPath(); g.moveTo(ex + Math.cos(a) * (R - 6), ey + Math.sin(a) * (R - 6)); g.lineTo(ex + Math.cos(a) * (R + 7), ey + Math.sin(a) * (R + 7)); g.stroke(); } g.restore();
+      for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; efPua(g, ex + Math.cos(a) * (R - 6), ey + Math.sin(a) * (R - 6), ex + Math.cos(a) * (R + 7), ey + Math.sin(a) * (R + 7)); } g.restore();
     }
     else if (k === 'mqcrate') {   // caja de suministros que cae del cielo con paracaídas
       const h = 1 - f, s = 1 + h * 1.6;
@@ -388,7 +388,7 @@ aiReg('mq', {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.fillStyle = `rgb(${MQ_LAS})`; efVelo(g, x, y, R);
       g.globalAlpha = al; g.strokeStyle = '#fff1f2'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * TAU + f; i ? g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R) : g.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } g.stroke();
       g.strokeStyle = `rgb(${MQ_LAS})`; g.lineWidth = 6; efCirc(g, x, y, R * 0.9);
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.globalAlpha = al * 0.7; g.lineWidth = 2; g.strokeStyle = '#ffffff'; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.2, y + Math.sin(a) * R * 0.2); g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.stroke(); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.globalAlpha = al * 0.7; g.lineWidth = 2; g.strokeStyle = '#ffffff'; efPua(g, x + Math.cos(a) * R * 0.2, y + Math.sin(a) * R * 0.2, x + Math.cos(a) * R, y + Math.sin(a) * R); }
       g.restore();
     }
     else if (k === 'mqsunray') {   // rayo de sol: dorado con núcleo blanco

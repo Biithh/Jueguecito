@@ -59,7 +59,8 @@ function rkBolt(x0, y0, x1, y1, life, rgb) {   // chispazo eléctrico (forma fij
 
 // dibuja la cabeza de una nota (o dos unidas) en (0,0), ya trasladado
 function rkNoteShape(s, two, rgb, alpha) {
-  const g = ctx; g.lineCap = 'round';
+  const g = ctx; if (efHoja('fx-nota', `rgb(${rgb})`, 256, 128)) { g.globalAlpha = alpha; efNota(g, two ? 2 * s : 3 * s, -7 * s, 11.5 * s, `rgb(${rgb})`, two); return; }   // la nota modelada; debajo, el respaldo mientras carga
+  g.lineCap = 'round';
   const head = (hx) => { g.save(); g.translate(hx, 0); g.rotate(-0.45); g.beginPath(); g.ellipse(0, 0, 5.2 * s, 3.8 * s, 0, 0, TAU); g.restore(); };
   g.globalAlpha = alpha; g.fillStyle = `rgb(${rgb})`; g.strokeStyle = '#0b0614'; g.lineWidth = 2.2;
   if (two) {
@@ -116,7 +117,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.drawImage((o.r > 60 ? rkGlowBig : rkGlowSpr)(o.rgb), x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'spark') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.4 * (1 - f) + 0.6; g.lineCap = 'round';
-      const L = Math.hypot(o.vx, o.vy) || 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - o.vx / L * o.len, y - o.vy / L * o.len); g.stroke(); g.globalCompositeOperation = 'source-over';
+      const L = Math.hypot(o.vx, o.vy) || 1; efPua(g, x, y, x - o.vx / L * o.len, y - o.vy / L * o.len); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'note') {
       const a = f < 0.15 ? f / 0.15 : 1 - Math.max(0, (f - 0.6) / 0.4);
       g.save(); g.translate(x, y - o.z); g.rotate(o.rot + Math.sin(o.t * 9) * 0.15);
