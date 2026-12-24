@@ -314,7 +314,7 @@ function cdAir(cx, cy) {
       for (let k = 0; k < 3; k++) { const px = X - dir * k * 46, py = y0 + (k === 1 ? 38 : k === 2 ? -30 : 0) + Math.sin(t * 0.5 + b + k * 0.6) * 36; if (cdSee(px, py, 110)) cdGull(g, px, py, (dir > 0 ? 0 : Math.PI) + Math.cos(t * 0.5 + b + k * 0.6) * 0.16 * dir, t, k + b * 3); }
     }
   }
-  cdRoza(g, t, low); if (!low) cdNoche(g, t); cdOnda(g, t, cdTema()[0]); cdFiesta(g, t, low);
+  cdRoza(g, t, low); if (low) cdNocheBaja(g, t); else cdNoche(g, t); cdOnda(g, t, cdTema()[0]); cdFiesta(g, t, low);
   g.restore(); g.globalAlpha = 1;
   cdBocas(cx, cy);
   LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS.sort((a, b) => Math.hypot(a[0] + cx - me.x, a[1] + cy - me.y) - Math.hypot(b[0] + cx - me.x, b[1] + cy - me.y))) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) { if (tuto && L[1] > -10 && L[1] < 106 && Math.abs(L[0] - VW / 2) < 420) L[1] = 106; stationLabel(...L); } CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
@@ -463,6 +463,12 @@ function cdVentanas(g, n, luz) {   // tragaluces de los tejados: de día, crista
     g.fillStyle = 'rgba(20,10,20,.35)'; g.fillRect(x - W + 2, y - H + 3, W * 2 + 3, H * 2 + 3); g.fillStyle = k === 2 ? '#3d2a63' : '#5a2c20'; g.fillRect(x - W - 2, y - H - 2, W * 2 + 4, H * 2 + 4); g.fillStyle = '#5f86ac'; g.fillRect(x - W, y - H, W * 2, H * 2); g.fillStyle = 'rgba(214,236,255,.55)'; g.beginPath(); g.moveTo(x - W, y + H); g.lineTo(x - 2, y - H); g.lineTo(x + 5, y - H); g.lineTo(x - W + 7, y + H); g.fill();
     if (e > 0) { g.globalAlpha = e; g.fillStyle = k === 2 ? '#f0d4ff' : '#ffe2a4'; g.fillRect(x - W, y - H, W * 2, H * 2); const f = (game.t * 0.09 + srnd(i, 752)) % 1; if (f < 0.12) { g.save(); g.beginPath(); g.rect(x - W, y - H, W * 2, H * 2); g.clip(); g.fillStyle = 'rgba(120,60,40,.55)'; g.beginPath(); g.arc(x - 24 + f / 0.12 * 48, y + 2, 7, 0, TAU); g.fill(); g.restore(); } g.globalAlpha = 1; }
     g.fillStyle = k === 2 ? '#4e3780' : '#7a4030'; g.fillRect(x - 1.2, y - H, 2.4, H * 2); g.fillRect(x - W, y - 1.2, W * 2, 2.4); }
+}
+function cdNocheBaja(g, t) {   // la noche en efectos bajos: un velo azul plano y dos manchas de luz por farol, sin mapa de luces
+  const [n, o] = cdHora(t); if (n < 0.01 && o < 0.01) return; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = `rgba(12,18,62,${0.5 * n})`; g.fillRect(cam.x - 20, cam.y - 20, VW + 40, VH + 40); if (o * (1 - n) > 0.01) { g.fillStyle = `rgba(255,120,40,${0.13 * o * (1 - n)})`; g.fillRect(cam.x - 20, cam.y - 20, VW + 40, VH + 40); }
+  if (n > 0.01) { g.globalCompositeOperation = 'lighter'; for (const [i, [x, y]] of [...CD_LAMPS, ...CD_FIRES, ...CD_BRASEROS].entries()) { const e = clamp(n * 3 - Math.hypot(x - CD.x, y - CD.y) / 900, 0, 1); if (e <= 0 || !cdSee(x, y, 130)) continue; g.globalAlpha = (x > 1850 && y > 1150 && i < CD_LAMPS.length ? 0.16 : 0.42) * e; g.drawImage(cdSoft('255,170,80'), x - 125, y - 125, 250, 250); g.globalAlpha = 0.95 * e; g.drawImage(cdSoft('255,232,176'), x - 19, y - 19, 38, 38); }
+    for (const [x, y, r, c] of [[1040, 232, 230, cdTema()[0]], [1700, 264, 180, '170,110,255'], [1470, 1494, 170, '255,170,190'], [666, 1590, 140, '255,140,70'], [2170, 1430, 220, '130,205,255'], [2460, 1075, 130, '190,130,255'], [240, 250, 170, '255,196,120'], [228, 860, 150, '255,196,120'], [1040, 1470, 160, '255,206,120'], [262, 1478, 130, '255,190,120'], [2255, 830, 260, '210,220,255']]) if (cdSee(x, y, r)) { g.globalAlpha = 0.3 * n; g.drawImage(cdSoft(c), x - r, y - r, r * 2, r * 2); } cdVentanas(g, n, true); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 function cdNoche(g, t) {
   const [n, o] = cdHora(t); if (n < 0.01 && o < 0.01) return; const m = (a, b) => Math.round(255 - (255 - a) * n - (255 - b) * o * (1 - n * 0.7)), L = [], fl = i => 0.93 + 0.07 * Math.sin(t * 7 + i * 1.9) * Math.sin(t * 3.1 + i);

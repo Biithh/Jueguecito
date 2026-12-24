@@ -1121,11 +1121,15 @@ function efLetra(s, col, n) {   // rótulo o cifra ya dibujado a tamaño fijo: r
 }
 const TXC = [];   // cajas de los rótulos que cada técnica escribe por su cuenta en este fotograma: [x0, y0, x1, y1] en píxeles del lienzo
 { const st = ctx.strokeText; ctx.strokeText = function (s, x, y, w) {
-  if (TXC.length < 40 && this.globalAlpha > 0.25 && String(s).length > 2) { const m = this.getTransform(), W = this.measureText(s).width, h = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] || 12), a = this.textAlign, x0 = a === 'center' ? x - W / 2 : a === 'right' ? x - W : x, X = m.a * (x0 + W / 2) + m.c * y + m.e, Y = m.b * (x0 + W / 2) + m.d * y + m.f, k = Math.hypot(m.a, m.b), c = Math.abs(m.a), q = Math.abs(m.b), hw = (c * W + q * h) / 2, hh = (q * W + c * h) / 2; if (k > 0.2) TXC.push([X - hw, Y - hh * 1.1, X + hw, Y + hh * 0.9]); }
+  if (TXC.length < 40 && this.globalAlpha > 0.25 && String(s).length > 2) { const m = this.getTransform(), W = this.measureText(s).width, h = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] || 12), a = this.textAlign, x0 = a === 'center' ? x - W / 2 : a === 'right' ? x - W : x, X = m.a * (x0 + W / 2) + m.c * y + m.e, Y = m.b * (x0 + W / 2) + m.d * y + m.f, k = Math.hypot(m.a, m.b), c = Math.abs(m.a), q = Math.abs(m.b), hw = (c * W + q * h) / 2, hh = (q * W + c * h) / 2; if (k > 0.2) { TXC.push([X - hw, Y - hh * 1.1, X + hw, Y + hh * 0.9]); TXC.u = s; } }
   return w === undefined ? st.call(this, s, x, y) : st.call(this, s, x, y, w); }; }
+TXC.on = false;   // solo mientras se pinta el mundo: los rótulos de la interfaz no cuentan
+{ const ft = ctx.fillText; ctx.fillText = function (s, x, y, w) {   // bocadillos y placas: los que van solo rellenos también reservan sitio, con el margen de su recuadro
+  if (TXC.on && TXC.length < 40 && this.globalAlpha > 0.25 && String(s).length > 2 && TXC.u !== s) { const m = this.getTransform(), k = Math.hypot(m.a, m.b), h = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] || 12); if (k > 0.2 && h * k > 7) { const W = this.measureText(s).width, a = this.textAlign, x0 = a === 'center' ? x - W / 2 : a === 'right' ? x - W : x, X = m.a * (x0 + W / 2) + m.c * y + m.e, Y = m.b * (x0 + W / 2) + m.d * y + m.f, c = Math.abs(m.a), q = Math.abs(m.b), hw = (c * (W + 14) + q * h) / 2, hh = (q * W + c * h * 1.9) / 2; TXC.push([X - hw, Y - hh * 1.15, X + hw, Y + hh * 0.85]); } }
+  return w === undefined ? ft.call(this, s, x, y) : ft.call(this, s, x, y, w); }; }
 const TX_HUECO = [[0, 0], [0, -1], [0, 1], [0.75, -0.4], [-0.75, -0.4], [0, -2], [0.8, 0.8], [-0.8, 0.8], [0, 2], [1.4, 0], [-1.4, 0]];
 function efTextos(cx, cy) {   // cifras y avisos del combate: ninguno se escribe encima de otro. Mandan los rótulos; las cifras buscan hueco alrededor y, si no lo hay, no se pintan
-  const g = ctx, m = g.getTransform(), k = m.a || 1, B = TXC.map(b => [(b[0] - m.e) / k, (b[1] - m.f) / k, (b[2] - m.e) / k, (b[3] - m.f) / k]); TXC.length = 0; const V = [];
+  const g = ctx, m = g.getTransform(), k = m.a || 1, B = TXC.map(b => [(b[0] - m.e) / k, (b[1] - m.f) / k, (b[2] - m.e) / k, (b[3] - m.f) / k]); TXC.length = 0; TXC.on = false; TXC.u = ''; const V = [];
   for (const t of texts) { const x = t.x - cx, y = t.y - cy; if (x > -160 && y > -60 && x < VW + 160 && y < VH + 60) V.push([t, x, y]); }
   for (let pasa = 0; pasa < 2; pasa++) for (let i = V.length - 1; i >= 0; i--) {
     const [t, x, y] = V[i], num = /^[-+×x]?[\d.,]+[kKM%]?!?$/.test(t.txt); if (num === !pasa) continue;
