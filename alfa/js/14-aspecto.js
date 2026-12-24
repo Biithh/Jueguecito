@@ -1398,7 +1398,7 @@ function drawPlayer(cx, cy) {
     ctx.fillText('RECARGANDO', x, y + 46);
   } else if (c.kind === 'gun' && c.mag > 0 && !ultBuff('dragon') && P.ammo <= Math.ceil(magSize() * 0.2)) {
     ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(24,4,8,.92)'; ctx.strokeText(`${P.ammo} balas · R`, x, y + 40); ctx.fillStyle = '#ffd9d2'; ctx.fillText(`${P.ammo} balas · R`, x, y + 40);
+    ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(24,4,8,.92)'; const tx = `${P.ammo} ${P.ammo === 1 ? 'bala' : 'balas'} · R`; ctx.strokeText(tx, x, y + 40); ctx.fillStyle = '#ffd9d2'; ctx.fillText(tx, x, y + 40);
   }
 }
 const GEMA_T = [['#38b6ff', '40,170,255', 0], ['#35d978', '60,230,130', 1], ['#ff4d5e', '255,80,96', 2], ['#b06bff', '190,130,255', 1], ['#ffd23c', '255,215,80', 1], ['#ff6fb5', '255,120,190', 0]];   // tres de botín y tres más de los secretos del Reino Helado
@@ -1938,6 +1938,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#f59e0b'; circle(x, y, 9 * th); ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.stroke(); break;
     }
     case 'chaos': {   // lanza del caos
+      if (efDardo(ctx, b, x, y, a, b.r * 7, Math.max(7, b.r * 1.25), '#ffb400')) { efChispaCaos(ctx, b, x, y, a); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(250,204,21,.35)'; ctx.beginPath(); ctx.moveTo(b.r * 2.4, 0); ctx.lineTo(-b.r * 3, -b.r * 1.1); ctx.lineTo(-b.r * 2, 0); ctx.lineTo(-b.r * 3, b.r * 1.1); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.moveTo(b.r * 2, 0); ctx.lineTo(-b.r * 1.6, -b.r * 0.5); ctx.lineTo(-b.r * 1.6, b.r * 0.5); ctx.closePath(); ctx.fill();
@@ -1964,10 +1965,11 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#4d7c0f'; ctx.beginPath(); ctx.arc(R * 0.35, -R * 0.4, R * 0.2, 0, TAU); ctx.fill();   // un poco de hierba arrancada
       ctx.restore(); break;
     }
-    case 'tear': {   // lágrima
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a); const R = b.r;
-      ctx.fillStyle = b.color; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(-R * 1.8, 0); ctx.quadraticCurveTo(-R * 0.4, -R, R * 0.4, -R * 0.9); ctx.arc(R * 0.2, 0, R, -1.2, 1.2); ctx.quadraticCurveTo(-R * 0.4, R, -R * 1.8, 0); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(R * 0.3, -R * 0.35, R * 0.3); ctx.fill(); ctx.restore(); break;
+    case 'tear': {   // lágrima: gota con volumen, borde oscuro, luz que la atraviesa y brillo húmedo
+      const R = b.r * (1 + 0.05 * Math.sin(game.t * 22 + b.x * 0.05)), c = b.color || '#7dd3fc', g = ctx, up = Math.cos(a) >= 0 ? -1 : 1, gota = k => { g.beginPath(); g.moveTo(-R * 2.1 * k, 0); g.bezierCurveTo(-R * 1.2 * k, -R * 0.12 * k, -R * 0.75 * k, -R * 0.98 * k, R * 0.12 * k, -R * 0.98 * k); g.arc(R * 0.12 * k, 0, R * 0.98 * k, -Math.PI / 2, Math.PI / 2); g.bezierCurveTo(-R * 0.75 * k, R * 0.98 * k, -R * 1.2 * k, R * 0.12 * k, -R * 2.1 * k, 0); g.closePath(); };
+      g.save(); g.translate(x, y); g.save(); g.globalAlpha = 0.24; g.translate(4, 8); g.rotate(a); g.fillStyle = '#0a1420'; gota(0.95); g.fill(); g.restore(); g.rotate(a);
+      gota(1); g.lineJoin = 'round'; g.strokeStyle = shadeColor(c, -0.68); g.lineWidth = 2; g.stroke(); const G = g.createRadialGradient(R * 0.35, up * -R * 0.45, R * 0.1, -R * 0.1, 0, R * 1.7); G.addColorStop(0, shadeColor(c, 0.62)); G.addColorStop(0.42, c); G.addColorStop(1, shadeColor(c, -0.42)); g.fillStyle = G; g.globalAlpha = 0.96; g.fill();
+      g.globalAlpha = 0.95; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(R * 0.22, up * R * 0.48, R * 0.36, R * 0.2, up * 0.35, 0, TAU); g.fill(); g.globalAlpha = 0.8; g.beginPath(); g.arc(-R * 0.4, up * R * 0.4, R * 0.1, 0, TAU); g.fill(); g.restore(); break;
     }
     case 'jsglass': drawJsGlass(b, x, y, a); break;   // Bala restaurada de Josuke
     case 'cbwave': drawCbWave(b, x, y, a); break;
@@ -2067,11 +2069,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'ice':
       if (P && P.c.id === 'zane') { drawZnShuriken(b, x, y); break; }   // shuriken de Zane (56-ninjago.js)
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-      if (artGet(EF_TZ)) { b._ef3 = 1; ctx.restore(); const q = efHoja('fx-halo', '#5cc8ff', 64, 64), h = b.r * 2.6; if (q) { ctx.globalAlpha = 0.7; ctx.drawImage(q, x - h, y - h, h * 2, h * 2); ctx.globalAlpha = 1; } efTrozo(ctx, 660, 320, 62, x, y, b.r * 3.1 / 52, a); break; }
-      ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(b.r * 1.6, 0); ctx.lineTo(0, -b.r * 0.6); ctx.lineTo(-b.r * 1.2, 0); ctx.lineTo(0, b.r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore(); break;
+      efCarambano(ctx, b, x, y, a, Math.max(17, b.r * 3.4), Math.max(5, b.r)); break;
     case 'rune': drawHcRune(b, x, y); break;   // runas y látigo del Hechicero (64-hechicero.js)
     case 'starwave': case 'swordbeam':
       if (b.style === 'swordbeam' && (b.o || P) && (b.o || P).c.id === 'segador' && efGuadana(b, x, y, a)) break;
@@ -2153,6 +2151,7 @@ function drawBullet(b, cx, cy) {
     case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': case 'aaair': case 'aawater': case 'aaearth': case 'aafire': case 'frzolt': case 'dmdart': case 'dmspike': case 'hqball': case 'rlcard': case 'sqring': case 'ytdisc': case 'xnsting': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
+      if (efDiscoLuz(ctx, b, x, y, a)) break;
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
     }
     case 'cshield': drawEsShield(b, x, y); break;   // 74-estrella.js
