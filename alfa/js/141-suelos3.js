@@ -1,7 +1,7 @@
 'use strict';
 // =============================================================== Suelos del pantano y del laberinto amarillo, y el paisaje que pasa junto al tren
 // Pantano y laberinto usan el sistema de 135-suelos.js (SU[mapa]). trLand y trTrack los llama drawMapFloor (12-dibujo.js) con el tren. Prefijo: tr
-BIOMES.pantano.dark = 0.3; BIOMES.laberinto.dark = 0.26; BIOMES.shibuya.grade = 'rgba(120,80,220,.22)';
+BIOMES.pantano.dark = 0.3; BIOMES.laberinto.dark = 0.34; BIOMES.shibuya.grade = 'rgba(120,80,220,.22)';
 
 // ---------------------------------------------------------------- Pantano: orillas de barro y musgo entre charcas verdes poco hondas, con nenúfares y raíces
 const trWet = (x, y) => { const f = (a, b, c) => Math.sin(x * a + c) * Math.cos(y * b - c * 1.7); const dx = x - WORLD.w / 2 - 20, dy = y - WORLD.h / 2 + 10; return f(0.0042, 0.0049, 1.3) + 0.55 * f(0.0091, 0.0079, 4.1) + 0.25 * f(0.021, 0.024, 2.2) - 1.5 * Math.exp(-(dx * dx + dy * dy * 1.4) / 34000); };   // > 0.42: agua
