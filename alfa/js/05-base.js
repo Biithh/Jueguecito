@@ -557,7 +557,7 @@ function resumeGame() { if (state !== 'paused') return; state = 'playing'; showO
 function showGameOver(quit) {
   state = 'gameover';
   $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído'; const G = !quit && P.golpe, gk = G && (G.k.startsWith('jefe:') || ETYPES[G.k]) ? G.k : null;
-  $('overPor').style.display = gk ? '' : 'none'; if (gk) { $('overPor').innerHTML = `<canvas></canvas><span>Te ha derribado <b>${bestiaryName(gk)}</b></span>`; $('overPor').classList.toggle('jefe', gk.startsWith('jefe:')); bestiaryIcon(gk, $('overPor').querySelector('canvas'), false); }
+  $('overPor').style.display = gk ? '' : 'none'; if (gk) { $('overPor').innerHTML = `<canvas></canvas><span>Te ha derribado ${gk.startsWith('jefe:') ? '' : /^(Babos|Araña)/.test(bestiaryName(gk)) ? 'una ' : 'un '}<b>${bestiaryName(gk)}</b></span>`; $('overPor').classList.toggle('jefe', gk.startsWith('jefe:')); bestiaryIcon(gk, $('overPor').querySelector('canvas'), false); }
   let earned = 0;
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
