@@ -381,7 +381,7 @@ function netSnapshot(g, F) {
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
-    cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null,
+    cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
@@ -540,6 +540,7 @@ function netApply(sn) {
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4], tva: sn.po[5], era: sn.po[6] } : null;
   if (sn.iv) { sn.iv.to = sn.iv.mu; sn.iv.c = sn.iv.co; }   // pack() no manda «to» ni «c»
   for (const [k, v] of [['inv', sn.iv], ['res', sn.re]]) { const o = game[k]; if (v && o && o.x === v.x && o.f === v.f) { if (Math.abs(o.t - v.t) < .3) v.t = o.t + (v.t - o.t) * .2; v._t = o._t; } game[k] = v || null; }
+  game.du = sn.du ? { i: sn.du[0], t: sn.du[1] } : null;   // ulti combinada
   if (sn.cj) { const j = game.cj; if (j && j.f === sn.cj.f && j.k === sn.cj.k && Math.abs(j.t - sn.cj.t) < .3) sn.cj.t = j.t + (sn.cj.t - j.t) * .2; game.cj = sn.cj; } else if (game.cj && game.cj.f === 1) game.cj = null;   // jefe que entra o que cae
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
   for (const q of sn.pl) {
@@ -591,7 +592,7 @@ function netApply(sn) {
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
   return !Jefes.quieto() && !me.dead && !(me.cae > 0) && !(me.vi > 0) && !(me.fusIn > 0) && !(me.baja > 0) && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
-    && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
+    && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !(me.duoB > 0) && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
   net.srvX = sx; net.srvY = sy;
@@ -652,7 +653,7 @@ function guestUpdate(dt) {
   for (const h of hazards) { h.t += dt; if (h.kind === 'quake') h.r = h.max * Math.min(1, h.t / h.life); }
   for (const mn of minions) mn.bob += dt * 12;
   if (game.banner > 0) game.banner -= dt;
-  if (game.portal) game.portal.t += dt; Eventos.red(dt);
+  if (game.portal) game.portal.t += dt; Eventos.red(dt); Duos.red(dt);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
   if (game.flash > 0) game.flash -= dt;
   if (game.beatFlash > 0) game.beatFlash -= dt;

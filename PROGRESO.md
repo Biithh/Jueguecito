@@ -14,6 +14,12 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Ultis combinadas y portales (24-12-2026)
+- [x] Seis ultis combinadas que saltan solas al coincidir dos técnicas (`duos.js`, `duos-vista.js`): probadas entre dos jugadores, con un aliado y en línea simulado.
+- [x] Gomu Gomu no Rasengan rehecha tras la captura del usuario (brazo cortado, bola encima del puño): brazo y puño de una pieza desde el hombro y el Rasengan alrededor del puño. Lo mismo en el puñetazo, el Gatling y la Gigant Pistol de Luffy y en los golpes de Jake.
+- [x] Por los portales de Doctor Strange se ve el otro lado (unos 3 ms por fotograma con los dos en pantalla, sin tarjeta gráfica).
+- Sin comprobar: Windows y móvil de verdad, en línea por internet y cómo suenan los efectos nuevos (solo se ha medido que no saturan).
+
 ## Beta · Lo que pidió el usuario tras probar la copia de escritorio (22-12-2026)
 **Fallos**
 - [x] Clic derecho mantenido: el ratón se queda quieto hasta soltarlo. Son los gestos del ratón de Edge u Opera (en Chromium con eventos reales el juego responde bien): la web lo detecta y explica cómo quitarlos; en el .exe no existen. **Falta que el usuario lo confirme en su equipo.**

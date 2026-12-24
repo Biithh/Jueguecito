@@ -401,6 +401,8 @@ const Figuras=(()=>{
  }
  function arm(kind,item,s,A,B,o,t,id){
   if(id==='cazadora'&&s>0&&!o.look){canonSamus(o);return}
+  if(id==='elastico'&&s>0&&(o.pl||o.al)&&DuosVista.goma(o.pl||o.al)){DuosVista.brazoGoma(o.pl||o.al,11.5,-.5,A);return}
+  if((id==='elastico'||id==='perrito')&&o.pl&&DuosVista.brazoLibre(o.pl,11.5,-.5,id==='elastico'&&!o.pl.c.skin?A:null))return;   // puñetazos de goma   // Gomu Gomu no Rasengan: su propio brazo, por debajo de la cabeza
   const steel=['mech','plate','metal'].includes(kind),drape=kind==='robe'||kind==='show'||kind==='horse';
   const power=item==='fist'||item==='power'||item==='claw'||item==='gems';
   const swing=o.recoil||0;let hand;

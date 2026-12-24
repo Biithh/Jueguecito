@@ -28,7 +28,7 @@ function useUlt() {
     if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + ultCutName().toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
   }
   if (P.ultRush) { P.bDmg = Math.max(P.bDmg || 0, 6); P.bSpd = Math.max(P.bSpd || 0, 6); }
-  stats.ults++; P.ults++; Fulgor.cast(P,2); Pulsos.cast(P,1);
+  stats.ults++; P.ults++; P.duU = game.t; Fulgor.cast(P,2); Pulsos.cast(P,1);
   const id = P.c.id, m = mouseWorld();
   const evU = P.evoUlt && EVO[id] && EVO[id].ult, alt = evU && evU[3], useAlt = alt && P.ultAlt === 1;
   if (!P.ultGo) cutin('¡' + (useAlt ? evU[0] : ultCutName()).toUpperCase() + '!', '');
@@ -693,7 +693,7 @@ function updateAbilities(dt) {
         coneHit(range, arc, (w.dmg || 700) * P.wDmg, 160, false);
         if (P.c.id === 'prodigio') Nuevas.F.smash(range, arc);   // nuevas-8.js
         else {
-        slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.5, style: 'shock', color: P.c.color });
+        if (P.c.id !== 'elastico') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.5, style: 'shock', color: P.c.color });
         if (P.c.id === 'elastico') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range, t: 0, life: 0.7, style: 'stretch', flip: 1, follow: true, big: 4.5 });   // puño gigante de goma
         else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range: 90, t: 0, life: 0.25, style: 'punch', flip: 1, follow: true });
         game.shake = 24; game.flash = 0.15; sfx('punch'); sfx('boom');

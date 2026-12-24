@@ -39,7 +39,7 @@ const Eventos = (() => {
   }
   // ---------------------------------------------------------------- aliado atrapado
   function aliado(id) {
-    const Q = uno(), p = Q && !game.res && sitio(Q, 260, 400, 70); if (!p) return false; if (!id) { const o = CHARS.filter(c => !players.some(q => q.c.id === c.id)); id = o[floor(random() * o.length)].id; }
+    const Q = uno(), p = Q && !game.res && sitio(Q, 260, 400, 70); if (!p) return false; if (!id) { const o = CHARS.filter(c => !players.some(q => q.c.id === c.id)); const pj = players.map(q => Duos.pareja(q)).filter(k => k && !players.some(q => q.c.id === k)); id = pj.length && random() < .4 ? pj[floor(random() * pj.length)] : o[floor(random() * o.length)].id; }
     game.res = { id, x: p[0], y: p[1], t: 0, life: 42, p: 0, f: 0 }; game._reB = curBiome; banner(`¡${charById(id).name} necesita ayuda!`, 'Ponte a su lado hasta romper el cristal'); sfx('evcae'); return true;
   }
   function pasoRes(dt) {
@@ -51,7 +51,7 @@ const Eventos = (() => {
   }
   function libera(v, Q) {
     const c = charById(v.id); v.f = 1; v._t = 0; sfx('evlibre'); game.shake = max(game.shake, 12); for (const e of enemies) if (!e.dead && e.type !== 'jefe' && hypot(e.x - v.x, e.y - v.y) < 170) { const a = atan2(e.y - v.y, e.x - v.x); e.x += cos(a) * 46; e.y += sin(a) * 46; stun(e, .8); }
-    withPlayer(Q, () => { allies.push({ c, x: v.x, y: v.y, r: c.r, hp: (c.hp || 100) * 2, maxHp: (c.hp || 100) * 2, t: DURA, angle: Q.angle, fireCd: .6, hurtCd: .8, swing: 1, recoil: 0, res: 1 }); }); banner(`¡${c.name} se une a ti!`, `Pelea a tu lado ${DURA} s`);
+    withPlayer(Q, () => { allies.push({ c, x: v.x, y: v.y, r: c.r, hp: (c.hp || 100) * 2, maxHp: (c.hp || 100) * 2, t: DURA, angle: Q.angle, fireCd: .6, hurtCd: .8, swing: 1, recoil: 0, res: 1 }); }); banner(`¡${c.name} se une a ti!`, players.some(q => Duos.pareja(q) === c.id) ? `${DURA} s a tu lado: lanza la ulti cerca y se combinan` : `Pelea a tu lado ${DURA} s`);
   }
   function adios(a) { withPlayer(players.includes(a.o) ? a.o : me, () => zones.push({ type: 'evadios', x: a.x, y: a.y, r: 60, t: 0, life: 1.7, id: a.c.id, ang: a.angle || 0, mal: a.hp <= 0 ? 1 : 0 })); sfx('evadios'); }   // se acaban sus segundos (o su vida): vuelve a su mundo
   // ---------------------------------------------------------------- qué toca

@@ -1252,9 +1252,10 @@ function translucida(x, y, fn) {
 }
 function drawPlayer(cx, cy) {
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
+  if (P.duoB > 0) return;   // rodando dentro de la bola (duos.js)
   if (Capsula.ficha(cx, cy) || Umbral.ficha(cx, cy)) return;   // subiendo o bajando de la cápsula
   if (P.tunnel) return;   // bajo tierra
-  const x = P.x - cx, y = P.y - cy, a = Posturas.ang(P), c = P.c;
+  const x = P.x - cx, y = P.y - cy, a = DuosVista.mira(P, x, y) ?? Posturas.ang(P), c = P.c;
   if (P.brawl > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); drawBrawl(0, 0); ctx.restore(); return; }
   if (P.nuK && Nuevas.cuerpo(P, x, y, a)) return;   // técnica que cambia la ficha (nuevas.js)
   if (P.fusKind) { if (P.fusLead) drawFusion(P, x, y, a); return; }
@@ -1704,14 +1705,9 @@ function drawSlash(s, cx, cy) {
     ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(fx, fy, 9, 6, ang, 0, TAU); ctx.fill(); ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 1.5; ctx.stroke();   // pie
   } else if (s.style === 'stretch') {   // brazo de goma que se estira con un puño gigante al final
     const own = s.o || P, ext = f < 0.4 ? f / 0.4 : 1 - (f - 0.4) / 0.6, r = s.range * ext;
-    const th = (own && own.giant > 0 ? 2.2 : 1) * (s.big ? Math.sqrt(s.big) : 1), sz = (own ? own.r : 15) * 0.95 * (own && own.giant > 0 ? 2.2 : 1) * (own && own.c && own.c.id === 'elastico' ? 1.15 : 1) * (s.big || 1);
-    const side = (s.flip || 1) * (own ? own.r * 0.7 : 10), sx2 = x + Math.cos(s.ang + Math.PI / 2) * side, sy2 = y + Math.sin(s.ang + Math.PI / 2) * side;
-    const px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r), col = own ? fistColor(own.c) : '#fcd9b6';
-    const wob = Math.sin(f * 30) * 6 * (1 - ext), mx = (sx2 + px) / 2 + Math.cos(s.ang + Math.PI / 2) * wob, my = (sy2 + py) / 2 + Math.sin(s.ang + Math.PI / 2) * wob;
-    ctx.lineCap = 'round'; ctx.strokeStyle = shadeColor(col, -0.35); ctx.lineWidth = 11 * th; ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.quadraticCurveTo(mx, my, px, py); ctx.stroke();
-    ctx.strokeStyle = col; ctx.lineWidth = 8 * th; ctx.stroke(); ctx.strokeStyle = shadeColor(col, 0.3); ctx.lineWidth = 2.5 * th; ctx.stroke();
-    if (ext > 0.6) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; for (const k of [-1, 1]) { const ox = Math.cos(s.ang + Math.PI / 2) * k * sz * 0.9, oy = Math.sin(s.ang + Math.PI / 2) * k * sz * 0.9; ctx.beginPath(); ctx.moveTo(px - Math.cos(s.ang) * sz * 4 + ox, py - Math.sin(s.ang) * sz * 4 + oy); ctx.lineTo(px - Math.cos(s.ang) * sz * 1.5 + ox, py - Math.sin(s.ang) * sz * 1.5 + oy); ctx.stroke(); } }
-    drawFist(px, py, s.ang, sz, col);
+    const sz = (own ? own.r : 15) * 0.95 * (own && own.giant > 0 ? 2.2 : 1) * (own && own.c && own.c.id === 'elastico' ? 1.15 : 1) * (s.big || 1);
+    const px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r);
+    DuosVista.golpeGoma(s, x, y);   // brazo y puño en una sola pieza (duos-vista.js)
     if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3);
     if (own && own.c && own.c.id === 'perrito') jkPunchFx(s, px, py, f, sz);
   } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
@@ -2319,7 +2315,8 @@ function render() {
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Aliado', x, y - 42); continue;
     }
-    if (al.res) { EventosVista.amigo(al, x, y); drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing }); EventosVista.nombre(al, x, y); continue; }
+    if (al.duoT > 0 && al.res && zones.some(z => z.k === 'dubola' || z.k === 'dusalto' && z.al)) continue;
+    if (al.res) { EventosVista.amigo(al, x, y); drawAvatar(al.c, x, y, DuosVista.mira(al, x, y) ?? al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, al }); EventosVista.nombre(al, x, y); continue; }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; aro(ctx, x, y, al.r + 8); ctx.globalAlpha = 1;
     if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, scale: al.golemita ? 0.72 : undefined });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
@@ -2405,7 +2402,7 @@ function render() {
   drawVlAir(cx, cy);   // Voltio: carga del cañón, fogonazos, esferas, teletransporte   // Sans: Gaster Blasters, huesos rotos, esquiva y bocadillo
   drawAiAir(cx, cy);   // IA nuevas (96-ias.js)
   skAir(cx, cy);   // skins (108-skins.js)
-  Nuevas.aire(cx, cy);   // técnicas nuevas (nuevas.js)
+  Nuevas.aire(cx, cy); DuosVista.aire(cx, cy);   // técnicas nuevas (nuevas.js) y ultis combinadas (duos-vista.js)
   drawEtAir(cx, cy);   // Enten: banco de peces, espejos, tinta, cortes
   drawBzAir(cx, cy);   // Speed Blaster: contador de combo, Blitz, Overdrive   // Tusk: actos, ráfaga ORA, taladro de las uñas   // Omnichico: transformación, fin del reloj, Alien X   // Vegeta: cúpula del Big Bang, carga de los rayos, chispas   // Peacemaker: Eagly, fogonazos, ondas del casco
   drawMadelineAir(cx, cy);   // Madeline: siluetas del impulso, cristales rotos, pluma
@@ -2695,10 +2692,7 @@ function drawPlayerOver(cx, cy) {
       ctx.fillStyle = '#fde047'; circle(x + Math.cos(P.angle) * (14 + f * 26), y + Math.sin(P.angle) * (14 + f * 26), 3 + f * 5); ctx.fill();
     }
     ctx.restore();
-    if (w.kind === 'prodigio' && P.c.id === 'elastico') {   // infla el puño gigante echándolo hacia atrás
-      const pull = 14 + f * 30, sh = rand(-2, 2) * f, fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
-      drawFist(fx, fy, P.angle, P.r * (0.9 + f * 3.4), fistColor(P.c));
-    } else if (w.kind === 'prodigio' && P.c.id !== 'prodigio') {   // echa el puño hacia atrás antes del golpe
+    if (w.kind === 'prodigio' && P.c.id !== 'prodigio' && P.c.id !== 'elastico') {   // echa el puño hacia atrás antes del golpe
       const pull = 10 + f * 16, sh = rand(-1.5, 1.5) * f;
       const fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
       ctx.fillStyle = P.c.body || P.c.color; circle(fx, fy, 9 + f * 3); ctx.fill();
@@ -3004,7 +2998,8 @@ function drawHud() {
     ctx.fillStyle = '#fca5a5'; ctx.fillText(tx, VW / 2, VH - 53 - (Object.keys(P.upgrades).length ? 34 : 0));
   }
 
-  if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
+  if (DuosVista.rotulo()) ;   // ulti combinada (duos-vista.js)
+  else if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
   else if (game.banner > 0) EventosVista.aviso();   // avisos del juego (eventos-vista.js)
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);

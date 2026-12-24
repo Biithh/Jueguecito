@@ -82,7 +82,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult * (P.synCd 
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return Jefes.quieto() || P.fusIn > 0 || P.cae > 0 || P.vi > 0 || P.baja > 0 || (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'hielo') || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || P.nuAlt > 0 || (P.spin > 0 && !!SPIN_EL[P.c.id]) || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.kbd > 0 || P.champ > 0 || P.flyF > 0 || P.copter > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || P.sgFly > 0 || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return Jefes.quieto() || P.fusIn > 0 || P.duoB > 0 || P.duoI > 0 || P.cae > 0 || P.vi > 0 || P.baja > 0 || (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'hielo') || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || P.nuAlt > 0 || (P.spin > 0 && !!SPIN_EL[P.c.id]) || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.kbd > 0 || P.champ > 0 || P.flyF > 0 || P.copter > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || P.sgFly > 0 || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -325,7 +325,11 @@ function bodaHearts() {   // Recién casados: al lanzar la ulti cerca de la pare
 }
 function buildSynPanel() {
   const wrap = $('synList'); wrap.innerHTML = '';
-  for (const S of SYNERGIES) {
+  const tit = (t, d) => { const h = document.createElement('div'); h.className = 'syntit'; h.innerHTML = `<b>${t}</b><span>${d}</span>`; wrap.appendChild(h); };
+  const DUOS = Duos.L.map(d => ({ name: d.n, desc: d.como, chars: [d.a, d.b], duo: 1 }));   // ultis combinadas (duos.js)
+  tit('Ultis combinadas', 'Saltan solas cuando las técnicas de los dos coinciden. También valen con un aliado rescatado: lanza tu ulti a su lado.');
+  for (const S of DUOS.concat(SYNERGIES)) {
+    if (S === SYNERGIES[0]) tit('Sinergias', 'Ventajas por jugar cerca de ciertos compañeros.');
     const ids = S.group || (S.with ? S.chars.concat(['tronador']) : S.chars);
     const row = document.createElement('div'); row.className = 'synrow';
     const icons = document.createElement('div'); icons.className = 'synicons';
@@ -338,7 +342,7 @@ function buildSynPanel() {
       icons.appendChild(b);
       const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); withCtx(pc, () => drawAvatar(CHARS[i], 24, 25, 0.5, { t: 1.3, scale: 0.9 }));
     });
-    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>⚡ ${S.name}</b><span>${S.desc}</span>`;
+    const info = document.createElement('div'); info.className = 'syninfo'; if (S.duo) row.classList.add('duo'); info.innerHTML = `<b>⚡ ${S.name}</b><span>${S.desc}</span>`;
     row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
   }
 }
@@ -530,7 +534,7 @@ function buildAchPanel() {
   $('achList').innerHTML = ACH.map(a => `<div class="ach${got[a.id] ? ' ok' : ''}"><b>${got[a.id] ? '🏆 ' : ''}${a.name}</b><span>${a.desc}</span><i>${got[a.id] ? 'Conseguido · ' : ''}+${a.c} monedas</i></div>`).join('');
 }
 function drawAchToasts(dt) {
-  if (!achToasts.length) return;
+  if (!achToasts.length || game.du) return;   // esperan a que se vaya el rótulo de la ulti combinada
   const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
   const w = 300, x = VW / 2 - w / 2, y = 96, al = Math.min(1, T.t * 2, (4 - T.t) * 4);
   ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(30,24,6,.92)'; ctx.fillRect(x, y, w, 52); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, 52);

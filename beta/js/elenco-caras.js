@@ -2127,6 +2127,7 @@
       case 'ghostface':
         bar('M0 -4 V6',K,2.66);P('M-2 5 H3 V13 Q2 19 -2 23Z',steel);L('M2 7 Q3 15 -1 20',W,1.25);L('M-4 5 H4',steel,1.78);break;
       case 'kong':
+        if((!q||q.jump||q.x===undefined)&&typeof zones!=='undefined'&&zones.some(z=>z.k==='dusalto'))break;   // Hacha atómica: la lleva en alto, cargada (duos-vista.js)
         bar('M0 -10 L1 19','#744126',3.48);
         P('M-4 10 L3 9 L8 5 L12 9 L16 8 L14 18 L8 25 L4 21 L1 24 L-3 18Z',G('#13768b','#033356'),K,1.35);
         L('M3 12 L8 8 L10 12 L14 10 L10 19 L7 21 M9 13 L4 18',cyan,1.34);L('M-3 11 L3 12 L-3 15 L3 17','#dcb57e',1.7);break

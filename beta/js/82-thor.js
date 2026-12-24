@@ -81,6 +81,7 @@ function drawThorAir(cx, cy) {
 function tdStormOverlay(cx, cy) {   // nubes que pasan, oscuridad y relámpagos (encima de todo, debajo del HUD)
   const on = players.some(q => q.c.id === 'tronador' && !q.dead && q.ultBuff && q.ultBuff.id === 'storm'), g = ctx;
   tdStormOverlay.k = Math.max(0, Math.min(1, (tdStormOverlay.k || 0) + (on ? 0.05 : -0.04)));
+  if (zones.some(z => z.k === 'dutrueno')) tdStormOverlay.k = Math.min(tdStormOverlay.k, Math.max(0.22, tdStormOverlay.k - 0.09));   // la armadura de Iron Man se bebe la tormenta (duos.js)
   const k = tdStormOverlay.k;
   if (k > 0) {
     g.save(); g.globalAlpha = 0.28 * k; g.fillStyle = '#0b1020'; g.fillRect(0, 0, VW, VH);

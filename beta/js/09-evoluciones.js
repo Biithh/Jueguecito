@@ -1560,7 +1560,7 @@ function updateMinions(dt) {
 // aliados que salen de la Grieta: luchan solos con el ataque de su personaje
 function updateAllies(dt) {
   for (const al of allies) {
-    if (al.o !== P || al.dead || al.dummyAlly) continue;
+    if (al.o !== P || al.dead || al.dummyAlly || al.duoT > 0) continue;
     const c = al.c;
     al.t -= dt; al.fireCd -= dt; al.hurtCd -= dt; al.recoil = Math.max(0, al.recoil - dt * 10);
     const tgt = nearestEnemy(al.x, al.y, 650);

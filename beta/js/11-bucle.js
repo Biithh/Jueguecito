@@ -38,7 +38,7 @@ function update(dt) {
   if (game.arena) game.arena.r += (game.arena.target - game.arena.r) * Math.min(1, dt * 2.5);
 
   // cada jugador: movimiento, ataque y habilidades
-  for (const Q of players) withPlayer(Q, () => { if (Capsula.paso(dt) || Umbral.paso(dt) || Fusiones.paso(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
+  for (const Q of players) withPlayer(Q, () => { if (Capsula.paso(dt) || Umbral.paso(dt) || Fusiones.paso(dt) || Duos.dentro(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
   // lo que han creado (temporizadores, balas, zonas, aliados...) actúa en nombre de quien lo creó
   for (const Q of players) withPlayer(Q, () => {
     for (const tm of timers) { if (tm.o !== Q || tm.done) continue; tm.t -= dt; if (tm.t <= 0) { tm.done = true; tm.fn(); } }
@@ -47,6 +47,7 @@ function update(dt) {
     updateAllies(dt);
     updateMinions(dt);
   });
+  Duos.paso(dt);   // ultis combinadas (duos.js)
   timers = timers.filter(tm => !tm.done && players.includes(tm.o));
   for (const b of bullets) if (b.dead && b.shatter && !b.shattered) {   // la roca se rompe en pedazos que salen disparados
     b.shattered = true; withPlayer(players.includes(b.o) ? b.o : me, () => { for (let k = 0; k < b.shatter; k++) { const a = k * TAU / b.shatter + rand(-0.2, 0.2); bulletOut(b.x, b.y, a, rand(380, 520), b.dmg * 0.25, { life: 0.4, hitsLeft: 1, r: 7, color: '#78716c', knock: 10, style: 'rock', seed: k }); } });

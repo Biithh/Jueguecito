@@ -42,6 +42,7 @@ function buildLabPanel() {
       <div class="lsec"><div class="lt">Enemigos</div><div class="lgrid">${types.map(k => bt(ETYPES[k].name, 'e:' + k)).join('')}</div></div>
       <div class="lsec"><div class="lt">Jefes</div><div class="lgrid">${BOSS_KINDS.map(b => bt(b.name.replace(/^(El|La|Los|Las) /, ''), 'b:' + b.kind, '', b.name)).join('')}</div></div>
       <div class="lsec"><div class="lt">Eventos</div><div class="lgrid">${bt('Invasión', 'ev:inv')}${bt('Aliado atrapado', 'ev:res')}${bt('Horda dorada', 'ev:oro')}${bt('Cofre custodiado', 'ev:cofre')}</div></div>
+      <div class="lsec"><div class="lt">Ulti combinada</div><div class="lgrid">${Duos.pareja(me) ? bt('Traer a ' + charById(Duos.pareja(me)).name, 'duo') : Duos.L.map(d => charById(d.a).name + ' + ' + charById(d.b).name).join(' · ')}</div></div>
       <div class="lsec"><div class="lt">Herramientas</div><div class="lgrid">
         ${bt((LAB.god ? '✅' : '⬜') + ' Inmortal', 'god', LAB.god ? 'on' : '')}${bt((LAB.hold ? '✅' : '⬜') + ' Enemigos quietos', 'hold', LAB.hold ? 'on' : '')}
         ${bt((LAB.nocd ? '✅' : '⬜') + ' Sin esperas + ulti', 'nocd', LAB.nocd ? 'on' : '')}${bt('⚡ Ulti llena', 'ult')}
@@ -57,6 +58,7 @@ function labAction(f) {
   if (f.startsWith('e:')) return labEnemy(f.slice(2));
   if (f.startsWith('b:')) return labBoss(BOSS_KINDS.find(b => b.kind === f.slice(2)));
   if (f.startsWith('ev:')) { const k = f.slice(3); if (k === 'inv') Eventos.invasion(); else if (k === 'res') Eventos.aliado(); else startEvent(k); return; }
+  if (f === 'duo') return Duos.trae(Duos.pareja(me));
   if (f === 'god') LAB.god = !LAB.god;
   else if (f === 'hold') labHold(!LAB.hold);
   else if (f === 'nocd') LAB.nocd = !LAB.nocd;
