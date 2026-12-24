@@ -3,7 +3,7 @@ santuario entre edificios, máquinas expendedoras, bocas de metro y el perro de 
 from mapa import *
 import ciudad as cu
 from shapely import affinity
-from ciudad import edif, cartel, farola, semaforo, aire, tanque, solar, caseta, claraboya, huerto, terraza, tender, antena, parabolica, helipuerto, piscina, vinilo, banco, papelera, alcorque, L_, rgb, asfalto, patio, guir
+from ciudad import edif, cartel, farola, semaforo, aire, tanque, solar, caseta, claraboya, huerto, terraza, tender, antena, parabolica, helipuerto, cancha, solario, piscina, vinilo, banco, papelera, alcorque, L_, rgb, asfalto, patio, guir
 mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=1.75, elev=48, az=-128, warm=(.66, .74, 1), sky=(.4, .34, .8), skyk=.85, soft=3)
 JP = '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'; NEO = ['#ff4fa0', '#3fe0ff', '#ffb43c', '#8f6bff', '#59ff9c', '#ff5a4a']; TW = '#e8ecf6'
 # calzadas: avenida horizontal, dos verticales que rodean los edificios centrales y el cruce abierto en medio
@@ -73,7 +73,7 @@ def pantalla(x, y, w, d, z, i):   # pantalla gigante inclinada en la azotea; el 
     B(metal()).add(tr(cbox(w+16, d+16, 12, 3), x, y, z), '#1a1c28'); B(glow(1.2)).add(tr(cbox(w, d, 2, .4), x, y, z+11), '#141a38'); [B(metal(), True).add(tube([(x+s*w*.42, y-d/2-26, z-8), (x+s*w*.42, y-d/2, z+8)], 2.4, 8), '#5a6272') for s in (-1, 1)]; DATA['pant'].append([round(x), round(y), w, d, i]); L_(x, y+d/2+60, 230, ['255,110,190', '90,220,255', '255,190,90', '170,130,255'][i % 4], .16)
 def farolillo(x, y, z, c='#ff4a3a', r=10): B(glow(2.6), True).add(tr(lathe([(r*.3, 0), (r*.86, r*.4), (r, r*.95), (r*.86, r*1.5), (r*.3, r*1.9)], 18), x, y, z), c); [B(gold(), True).add(tr(cyl(r*.36, 1.8, 10, .3), x, y, z+q), '#20222c') for q in (-1.4, r*1.9)]
 def bloque_no():   # moda y música: tienda redonda, discos, piscina
-    patio(200, 620, 980, 1240, GR); edif(212, 632, 470, 880, 150, '#4a4f7a', franja='#ff4fa0', toldos='o:e0485a', cosas=[(helipuerto, .5, .52, 76), (aire, .1, .1), (antena, .92, .9), (aire, .9, .1)]); edif(560, 632, 968, 850, 130, '#6a4a70', franja='#3fe0ff', cosas=[(tanque, .1, .24), (aire, .9, .2), (aire, .9, .5)]); pantalla(740, 735, 230, 130, 142, 0)
+    patio(200, 620, 980, 1240, GR); edif(212, 632, 470, 880, 150, '#4a4f7a', franja='#ff4fa0', toldos='o:e0485a', cosas=[(cancha, .5, .52), (aire, .1, .1), (antena, .92, .9), (aire, .9, .1)]); edif(560, 632, 968, 850, 130, '#6a4a70', franja='#3fe0ff', cosas=[(tanque, .1, .24), (aire, .9, .2), (aire, .9, .5)]); pantalla(740, 735, 230, 130, 142, 0)
     edif(212, 964, 470, 1228, 110, '#7a5a4a', toldos='s:c9483b', cosas=[(terraza, .3, .26), (claraboya, .74, .26, 70, 44), (cartel, .5, .72, 'KARAOKE', '#ffb43c', 28, 0, 4)]); edif(560, 940, 968, 1228, 160, '#3f5a7a', franja='#8f6bff', toldos='e:7a4fa8', cosas=[(vinilo, .22, .4, 62), (solar, .62, .22), (solar, .86, .22), (caseta, .9, .82)]); pantalla(800, 1120, 190, 96, 172, 1)
     calleja(515, 632, 1228, 0)
 def calleja(x, y0, y1, k):   # callejón de farolillos entre edificios: cables, cajas, barras con taburetes
@@ -98,7 +98,7 @@ def bloque_so():   # santuario escondido entre edificios
     [rocas([(px, py, RNG.uniform(10, 18))], ['#7a766e', '#8a867c']) for px, py in ((520, 2180), (930, 2200), (520, 2400), (780, 2550))]
 def bloque_se():   # comida: sushi, ramen y grandes almacenes
     patio(2220, 1960, 3000, 2600, GR); edif(2232, 1972, 2530, 2230, 150, '#7a4a4a', franja='#ff5a4a', toldos='n:c9483b', cosas=[(sushi, .5, .42), (aire, .1, .86), (aire, .9, .86)]); edif(2620, 1972, 2988, 2200, 120, '#3f6a6a', franja='#59ff9c', cosas=[(tanque, .92, .8), (aire, .08, .2)]); pantalla(2790, 2080, 230, 124, 132, 3)
-    edif(2232, 2320, 2530, 2588, 120, '#6a5a3a', toldos='s:c98a2e', cosas=[(ramen, .34, .42), (cartel, .74, .5, 'RAMEN', '#ffb43c', 26, math.pi/2, 4), (caseta, .3, .86)]); edif(2620, 2290, 2988, 2588, 160, '#4a4a7a', franja='#ff4fa0', toldos='e:e0485a', cosas=[(helipuerto, .28, .46, 74), (claraboya, .74, .26, 90, 54), (cartel, .74, .7, 'MODA', '#ff4fa0', 30, 0, 4), (antena, .94, .92)]); calleja(2575, 1972, 2588, 2)
+    edif(2232, 2320, 2530, 2588, 120, '#6a5a3a', toldos='s:c98a2e', cosas=[(ramen, .34, .42), (cartel, .74, .5, 'RAMEN', '#ffb43c', 26, math.pi/2, 4), (caseta, .3, .86)]); edif(2620, 2290, 2988, 2588, 160, '#4a4a7a', franja='#ff4fa0', toldos='e:e0485a', cosas=[(solario, .3, .4), (claraboya, .76, .26, 90, 54), (cartel, .74, .7, 'MODA', '#ff4fa0', 30, 0, 4), (antena, .94, .92)]); calleja(2575, 1972, 2588, 2)
 def sushi(x, y):   # bandeja de sushi gigante
     B(wood()).add(tr(cbox(210, 118, 8, 3), x, y), '#8a5a36'); [B(wood()).add(tr(cbox(8, 104, 10, 2), x+s*70, y, -4), '#6a4228') for s in (-1, 1)]
     for i, (c, e) in enumerate([('#ff7a50', '#ffd0b0'), ('#e8404a', '#ff9aa0'), ('#ffb43c', '#fff0c0')]): px = x-68+i*52; B(cloth()).add(tr(cbox(34, 78, 20, 9), px, y, 8), '#fbf6ea'); B(gloss()).add(tr(cbox(40, 88, 12, 5), px, y, 25), c); [B(gloss()).add(tr(cbox(34, 2.6, 1, .3), px, y-30+k*13, 36.6, rot=.32), e) for k in range(5)]

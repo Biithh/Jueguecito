@@ -64,6 +64,30 @@ def parabolica(x, y): B(metal(), True).add(tr(tr(lathe([(1, 0), (10, 2), (18, 7)
 def helipuerto(x, y, r=78):
     B(stone(), True).add(tr(cyl(r, 9, 72, 1.6), x, y), '#4a5268'); m = mat('pintura', .6, noise=.25, nscale=6); B(m, True).add(tr(torus(r*.78, 3, 72, 5, .3), x, y, 9), '#ffcf4a'); [B(m).add(tr(cbox(8, r*.8, 1, .2), x+q, y, 9), '#f0f3fa') for q in (-r*.26, r*.26)]; B(m).add(tr(cbox(r*.5, 8, 1, .2), x, y, 9), '#f0f3fa')
     for i in range(12): a = i*TAU/12; B(glow(9), True).add(tr(ball(2.8, 8), x+math.cos(a)*(r-5), y+math.sin(a)*(r-5), 10), '#7dffb8' if i % 2 else '#ffd060')
+def _quieto(fn):   # una pieza nueva no debe mover el azar de lo que viene detrás
+    def f(*a): s = RNG.getstate(); fn(*a); RNG.setstate(s)
+    return f
+@_quieto
+def cancha(x, y, w=196, d=124):   # pista de baloncesto en la azotea: dos colores, líneas, canastas con red y alambrada
+    m = mat('pintura', .6, noise=.25, nscale=6); B(stone()).add(tr(cbox(w, d, 5, 1), x, y), '#2f6f8f'); B(m).add(tr(cbox(w-26, d-22, 1, .3), x, y, 5), '#d9713a'); b = '#f4efe4'
+    [B(m).add(tr(cbox(*q, 1, .2), x+px, y+py, 6), b) for q, px, py in (((w-26, 2.6), 0, -(d-22)/2), ((w-26, 2.6), 0, (d-22)/2), ((2.6, d-22), -(w-26)/2, 0), ((2.6, d-22), (w-26)/2, 0), ((2.6, d-22), 0, 0))]; B(m, True).add(tr(torus(17, 1.3, 40, 4, .4), x, y, 6.4), b)
+    for s in (-1, 1):
+        X = x+s*(w-26)/2; B(m).add(tr(cbox(38, 38, .9, .2), X-s*20, y, 5.4), '#2f6f8f'); [B(m).add(tr(cbox(38, 2.2, 1, .2), X-s*20, y+q, 6), b) for q in (-19, 19)]; B(m).add(tr(cbox(2.2, 40, 1, .2), X-s*39, y, 6), b)
+        B(m, True).add(tube([(X-s*(6+44*math.cos(a)), y+44*math.sin(a), 6.6) for a in np.linspace(-math.pi/2, math.pi/2, 26)], 1.2, 4), b)
+        B(metal(), True).add(tube([(X+s*9, y, 5), (X+s*9, y, 44), (X-s*2, y, 50)], 2.4, 8), '#c8ceda'); B(gloss()).add(tr(cbox(3, 34, 22, .8), X-s*2, y, 42), '#f4f6fb'); B(metal(), True).add(tr(torus(7.5, 1.3, 26, 6), X-s*12, y, 48), '#ff5a2a')
+        [B(cloth(), True).add(tube([(X-s*12+7.2*math.cos(a), y+7.2*math.sin(a), 47), (X-s*12+4.6*math.cos(a+.5), y+4.6*math.sin(a+.5), 36)], .5, 4), '#ffffff') for a in np.arange(10)*TAU/10]
+    P = [(-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2)]
+    for i in range(4):
+        (a, b_), (c, e) = P[i], P[(i+1) % 4]; L = math.hypot(c-a, e-b_); k = round(L/33); [B(metal(), True).add(tube([(x+a+(c-a)*j/k, y+b_+(e-b_)*j/k, 0), (x+a+(c-a)*j/k, y+b_+(e-b_)*j/k, 34)], 1.5, 6), '#5a6680') for j in range(k)]; [B(metal(), True).add(tube([(x+a, y+b_, z), (x+c, y+e, z)], .7, 4), '#8b96ae') for z in (12, 23, 34)]
+    B(gloss(), True).add(tr(ball(5.4, 16), x+26, y-21, 11), '#e8792a'); B(metal()).add(tr(cbox(40, 9, 7, 1), x-34, y+d/2-5, 5), '#8a94a8'); [B(cloth(), True).add(tr(ball(4.6, 10), x-46+q*11, y+d/2-5, 15), c) for q, c in ((0, '#e0485a'), (2, '#3fb0c8'))]
+@_quieto
+def solario(x, y):   # piscina de azotea con tumbonas, toallas, sombrillas y un flotador
+    B(wood()).add(tr(cbox(196, 150, 4, 1), x, y), '#b98a5c'); [B(wood()).add(tr(cbox(194, 1, 1, .1), x, y-70+k*10, 4), '#8a6238') for k in range(15)]
+    grupo(lambda: piscina(0, 0, 150, 62), x, y-24, 3)
+    for q, c in ((-66, '#e0485a'), (-24, '#ffd23f'), (24, '#3fb0c8'), (66, '#ff8ac0')):
+        B(wood()).add(tr(cbox(20, 44, 6, 1.4), x+q, y+50, 6), '#f0e6d6'); B(cloth()).add(tr(cbox(16, 30, 2, .8), x+q, y+55, 12), c); B(cloth()).add(tr(tr(cbox(18, 14, 3, 1), 0, 0, 0, tilt=('X', -.5)), x+q, y+33, 15), '#ffffff')
+    for q, c in ((-45, '#ff7a5a'), (45, '#3fd0c0')): B(wood(), True).add(tr(cyl(1.6, 40, 8, .3), x+q, y+42, 4), '#d8b078'); [B(cloth()).add(tr(tr(prism(Polygon([(0, 0), (24*math.cos(-TAU/20), 24*math.sin(-TAU/20)), (24*math.cos(TAU/20), 24*math.sin(TAU/20))]), 0, 1.4, .2), 0, 0, 0, tilt=('Y', .3)), x+q, y+42, 44, rot=k*TAU/10), [c, '#fff6e8'][k % 2]) for k in range(10)]
+    B(gloss(), True).add(tr(torus(11, 4.6, 34, 12), x+34, y-30, 12), '#ff7ab8')
 def piscina(x, y, w, d): slab(sbox(x-w/2-9, y-d/2-9, x+w/2+9, y+d/2+9).difference(rrect(x-w/2, y-d/2, x+w/2, y+d/2, 10)), 0, 6, '#d8d2c8', stone(), 1.4); pool(rrect(x-w/2-1, y-d/2-1, x+w/2+1, y+d/2+1, 10), 3, mat('piscina', .03, noise=.06, nscale=6, ao=0, emit=.7, coat=1), 30); recolor_('piscina', '#29b8dc', '#0f6fb0'); lamp(x, y, 26, '#5fe0ff', 3, 6)
 def recolor_(n, a, b):
     for k, q in BS.items():

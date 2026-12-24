@@ -86,15 +86,15 @@ function drawGptAir(cx, cy) {
     else if (o.k === 'gtch') { g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; g.font = '800 10px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = `rgb(${GT_M})`; g.fillText(o.s, 0, 0); g.restore(); g.textBaseline = 'alphabetic'; }
     else if (o.k === 'gtsub') {   // subtítulo del Modo voz: la frase se escribe y se va
       const Q = o.o, sx = (Q ? Q.x : o.x) - cx, sy = (Q ? Q.y : o.y) - cy - (Q ? Q.r : 15) - 44 - f * 6, n = Math.min(o.s.length, Math.ceil(o.t * 40)), al = Math.min(1, (1 - f) * 4);
-      g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const txt = o.s.slice(0, n), w = g.measureText(o.s).width + 16;
+      g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const txt = o.s.slice(0, n), w = Math.max(26, g.measureText(txt).width + 16);   // el bocadillo crece con lo que va diciendo
       g.globalAlpha = al * 0.85; g.fillStyle = '#0f172a'; dyRR(g, sx - w / 2, sy - 10, w, 20, 10); g.fill(); g.strokeStyle = `rgba(${GT_B},.8)`; g.lineWidth = 1.2; g.stroke();
       g.globalAlpha = al; g.fillStyle = '#f8fafc'; g.textAlign = 'left'; g.fillText(txt, sx - w / 2 + 8, sy + 0.5); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     }
     else if (o.k === 'gtpix') { g.globalAlpha = 1 - f; g.fillStyle = `rgb(${o.c})`; g.fillRect(x - 2, y - 2, 4, 4); }
     else if (o.k === 'gtwave') {   // onda de voz: anillo con forma de onda de sonido
-      const R = o.R * rkOut(f), al = 1 - f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 6 * al + 1; g.beginPath();
-      for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, rr = R + Math.sin(a * 16 + o.t * 30) * 6 * al; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.stroke();
-      g.globalAlpha = 0.8 * al; g.strokeStyle = `rgb(${GT_W})`; g.lineWidth = 1.5; efCirc(g, x, y, R * 0.94); g.globalCompositeOperation = 'source-over';
+      const R = o.R * rkOut(f), al = (1 - f) * Math.min(1, f * 8), low = OPT.fx === 'bajo'; g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.globalAlpha = 0.35 * al; g.drawImage(cdSoft(GT_B), x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
+      for (let k = 0; k < (low ? 2 : 4); k++) { const r0 = R * (1 - k * 0.075), A = (9 - k * 1.6) * al * Math.min(1, r0 / 90), n = Math.max(72, Math.min(240, Math.round(r0 * 1.3))); g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, v = r0 + A * Math.sin(a * 12 + o.t * 14 - k * 0.9) * (0.55 + 0.45 * Math.sin(a * 5 - o.t * 6 + k)); g.lineTo(x + Math.cos(a) * v, y + Math.sin(a) * v); } g.closePath(); g.globalAlpha = al * (0.75 - k * 0.15); g.strokeStyle = `rgb(${k % 2 ? GT_W : GT_B})`; g.lineWidth = (k ? 2.2 - k * 0.4 : 3.4) * (0.4 + 0.6 * al); g.stroke(); }   // voz: varias ondas finas, curvas y desfasadas, no un aro quebrado
+      g.restore();
     }
     else if (o.k === 'gtimg') {   // lienzo de imagen que se genera de arriba abajo con su barra de progreso
       const S = 108 * rkBack(Math.min(1, f * 5)), p = Math.min(1, f * 1.6), al = f > 0.85 ? 1 - (f - 0.85) / 0.15 : 1;

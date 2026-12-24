@@ -138,7 +138,7 @@ def mirador(k=8):   # cola: salón mirador con ventanal curvo, telescopio y gran
     B(gold(), True).add(tr(lathe([(17, 0), (6, 3), (4, 30)], 20), CX, y1-46, 6), LAT); B(gold(), True).add(tube([(CX, y1-80, 34), (CX, y1-46, 40), (CX, y1-8, 50)], 7, 16, 11), LAT); sol(CX, y1-44, 22)
     Q = Polygon([(X0-14, y1+4), (X0+20, y1+44), (X0+150, y1+82), (CX, y1+94), (X1-150, y1+82), (X1-20, y1+44), (X1+14, y1+4)]); slab(Q, -46, 6, '#5a1f2e', gloss(), 5); slab(Q.buffer(-10), 5, 9, '#3a2418', wood(), 1); [B(gold(), True).add(tube([(p[0], p[1], 6), (p[0], p[1], 32)], 2, 7), LAT) for p in [Q.buffer(-5).exterior.interpolate(t).coords[0] for t in np.linspace(0, Q.buffer(-5).exterior.length, 46)] if p[1] > y1+12]; g = [p for p in Q.buffer(-5).exterior.coords if p[1] > y1+10]; B(gold(), True).add(tube(sorted([(a, b, 33) for a, b in g]), 2.8, 8), LAT)
     for s in (-1, 1): B(glow(8), True).add(tr(ball(10, 18), CX+s*250, y1+52, 14), '#ff3a3a'); luz(CX+s*250, y1+52, 110, '255,60,60', .1); lampara(CX+s*312, y0+40, 34); maceta(CX+s*318, y0+100, 14); butaca(CX+s*226, y0+50, 0 if s < 0 else math.pi, '#2f6a5a', 60)
-    slab(star(CX, y0+64, 34, 14, 8), 4, 5, "#e8bc4c", cloth(), .3)
+    slab(star(CX, y0+100, 38, 15, 8), 5.6, 7, "#e8bc4c", cloth(), .3)
 def todos(): locomotora(); fuelles(); salon(1); clasico(2); cafeteria(); biblioteca(); equipaje(); literas(); invernadero(); mirador(); DATA['abierto'] = 1
 # ---------------------------------------------------------------- paisaje que se repite cada T
 T = 1600
