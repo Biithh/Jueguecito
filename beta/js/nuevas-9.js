@@ -4,7 +4,7 @@
 (() => {
   const { V, J, F, zona, estado, vivos, da, cerca, luego, veces, tiembla, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, lugar, pocos, sat, sua, sal, sd, T } = Object.assign({ F: Nuevas.F }, Nuevas);
   const { luna, frente, mancha, charco, clava, hoja, pinta, add, pulso, plena, cubre, quieto, punto, aura } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
-  const entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b)), suena = (k, fn) => { SFX_EXTRA[k] = fn; }, grande = e => e.type === 'jefe', sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); };
+  const entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b)), suena = (k, fn) => { SFX_EXTRA[k] = fn; }, grande = e => e.type === 'jefe' || e.type === 'pieza', sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); };
   const estallido = (x, y, r, mat, c) => rings.push({ x, y, r: 0, max: r, t: 0, life: .32, color: c, boom: Estallidos.num(Estallidos.LISTA.indexOf(mat)) });   // solo el dibujo
 
   // ================================================================ Freezer: Supernova (una estrella sobre el dedo)

@@ -13,7 +13,7 @@ function ultCutName() {   // «Rotación dorada / infinita» → la que toca (Jo
 }
 function ultLocked(Q) { return !!(Q && Q.ultLockT && game && game.t < Q.ultLockT); }
 function useUlt() {
-  if (Capsula.dentro() || Umbral.dentro()) return;
+  if (Capsula.dentro() || Umbral.dentro() || Jefes.quieto()) return;
   if(P?.flightBuzz)return;
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya

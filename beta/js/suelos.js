@@ -32,7 +32,7 @@ const Suelo = (() => {
     h.s = s; h.i = i; h.j = j; h.q = nitida; h.u = cual; hojas.set(k, h); return h;
   }
   function pinta(cx, cy) {
-    const m = ctx.getTransform(), s = m.a, ft = ftOn(), f = curBiome + (curBiome === 'agencia' ? curEra : '') + WORLD.w + (Taller.original ? 'o' : '');
+    const m = ctx.getTransform(), s = m.a, s0 = cineZ > 1 ? DPR * ZOOM : s, ft = ftOn(), f = curBiome + (curBiome === 'agencia' ? curEra : '') + WORLD.w + (Taller.original ? 'o' : '');
     if (f !== quien || salas !== mapRooms || pat !== groundPatterns[curBiome]) { for (const h of hojas.values()) libres.push(h.c); hojas.clear(); if (!ft && !groundPatterns[curBiome]) makeGround(); quien = f; salas = mapRooms; pat = groundPatterns[curBiome]; }
     cual++; nitida = ft ? ftNitida() : 0;   // mientras llega la foto se pinta con la miniatura, y las baldosas se van cambiando de una en una
     const n = Math.ceil(WORLD.w / T), q = Math.ceil(WORLD.h / T), i0 = Math.floor(cx / T), i1 = Math.floor((cx + VW) / T), j0 = Math.floor(cy / T), j1 = Math.floor((cy + VH) / T);
@@ -41,7 +41,7 @@ const Suelo = (() => {
     let rehechas = 0;
     for (let i = Math.max(0, i0); i <= Math.min(n - 1, i1); i++) for (let j = Math.max(0, j0); j <= Math.min(q - 1, j1); j++) {
       const k = i * 1000 + j; let h = hojas.get(k);
-      if (!h || ((h.s !== s || h.q !== nitida) && rehechas++ < 1)) h = hornea(k, i, j, s);   // si solo ha cambiado la nitidez, la vieja vale estirada hasta que le toque
+      if (!h || ((h.s !== s0 || h.q !== nitida) && rehechas++ < 1)) h = hornea(k, i, j, s0);   // si solo ha cambiado la nitidez, la vieja vale estirada hasta que le toque
       h.u = cual; const x = Math.round((i * T - cx) * s + m.e), y = Math.round((j * T - cy) * s + m.f);
       if (h.s === s) ctx.drawImage(h.c, x, y); else ctx.drawImage(h.c, x, y, h.c.width * s / h.s, h.c.height * s / h.s);
     }

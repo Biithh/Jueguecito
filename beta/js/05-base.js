@@ -663,6 +663,7 @@ function updateCam(dt) {
   const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, -mg, WORLD.h + mg - VH);
   if (!dt) { cam.x = tx; cam.y = ty; return; }
   const cc = curBiome === 'base' ? cdCine(tx, ty) : null; if (cc) { const q = 1 - Math.exp(-dt * 7); cam.x += (cc[0] - cam.x) * q; cam.y += (cc[1] - cam.y) * q; return; }   // al elegir mapa, la cámara acompaña a la luz hasta el portal
+  const jf = Jefes.peso(); if (jf) { const [jx, jy] = Jefes.mira(tx, ty), q = 1 - Math.exp(-dt * 7 / Jefes.ritmo()); cam.x += (tx + (jx - tx) * jf - cam.x) * q; cam.y += (ty + (jy - ty) * jf - cam.y) * q; return; }   // entrada o remate de un jefe
   const k = 1 - Math.exp(-dt * 12);      // la cámara sigue al jugador con suavidad
   const lean = curBiome === 'barco' && game ? (game.tilt || 0) * 130 : 0;   // con el barco inclinado, la cámara cae hacia ese lado
   cam.x += (tx + lean - cam.x) * k; cam.y += (ty - cam.y) * k;

@@ -2181,6 +2181,8 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
 }
 function drawEnemy(e, cx, cy) {
   if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
+  if (e.type === 'pieza') { const x = e.x - cx, y = e.y - cy; if (x > -80 && y > -80 && x < VW + 80 && y < VH + 80) JefesVista.pieza(e, x, y); return; }
+  if (e.type === 'jefe' && (JefesVista.esconde(e) || JefesVista.altura(e, cx, cy))) return;   // presentándose o en vuelo (jefes-vista.js)
   const nu = Nuevas.delMob(e);   // encogido, en el aire o convertido en otra cosa (nuevas.js)
   if (nu) {
     if (nu.tapa) return;
@@ -2223,6 +2225,7 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.type === 'jefe') {
     drawBoss(e, x, y, e.flash > 0 ? '#ffffff' : e.t.color);
     if (e.stun > 0) drawStars(x, y - e.r - 8);
+    JefesVista.encima(e, x, y);
     return;
   }
   const T = nearestPlayer(e.x, e.y) || P, ang = T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);

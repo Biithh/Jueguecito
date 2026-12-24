@@ -367,7 +367,7 @@ const Pulido=(()=>{
  const size=(d,crit)=>min(23,11.5+2*Math.log2(1+d/26))*(crit?1.25:1);
  function textsDraw(cx,cy){
   ctx.textAlign='center';ctx.lineJoin='round';
-  for(const t of texts){
+  for(const t of texts){if(t.discoveries&&game.cj)continue;
    const u=t.t;let x=t.x-cx,y=t.y-cy;if(!inside(x,y,160))continue;
    const o=sat((t.life-u)/(t.num?.24:t.life));
    if(!t.num){

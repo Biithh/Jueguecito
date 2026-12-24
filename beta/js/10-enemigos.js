@@ -55,10 +55,11 @@ function damageEnemy(e, base, fixed) {
   if (e.inv > 0) return;   // jefe cambiando de fase: escudo
   if (e.guard > 0 && !fixed) { if (!((e.blkT || 0) > game.t)) { e.blkT = game.t + 0.4; addText(e.x, e.y - e.r - 12, 'Bloqueado', '#94a3b8', 11, true, 0.5); } return; }
   if (!fixed && OPT.fx !== 'bajo' && particles.length < 500 && !((e.sparkT || 0) > game.t)) { e.sparkT = game.t + 0.08; for (let k = 0; k < 3; k++) { const a = Math.random() * TAU, sp = rand(120, 300); particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.22, color: k ? '#fef08a' : '#ffffff', size: 3 }); } }
+  if (e.type === 'pieza' && !fixed) e.flash = 0.08;
   const night = !!ultBuff('night');
   const crit = !fixed && (night || P.stealth > 0 || Math.random() < P.critChance);
   const d = fixed ? base : base * P.dmgMult * (P.fury > 0 ? 2 : 1) * (P.pinkMode ? 1.45 : P.redMode > 0 ? 1.3 : 1) * (P.transform > 0 ? 1.4 : 1) * (ultBuff('full') ? 2 : 1)
-    * (ultBuff('hunt') ? 1 + Math.min(1.5, P.huntCombo * 0.05) : 1) * (crit ? P.critDmg : 1) * dmgBonus();
+    * (ultBuff('hunt') ? 1 + Math.min(1.5, P.huntCombo * 0.05) : 1) * (crit ? P.critDmg : 1) * dmgBonus() * Jefes.mult(e);
   if (e.dhc !== undefined || e.dhBoss) { dhIceDamage(e, d, crit); return; }   // hielo del Reino Helado (130-deshielo.js)
   stats.damage += Math.min(d, Math.max(0, e.hp));
   e.hp -= d; e.flash = 0.08;
@@ -74,10 +75,11 @@ function damageEnemy(e, base, fixed) {
 function killEnemy(e) {
   if (e.dhc !== undefined || e.dhBoss) { dhIceKill(e); return; }   // hielo del Reino Helado (130-deshielo.js)
   if (e.frozen > 0 || e._fz) { cubeShatter(e.x, e.y, e.r); e._fz = null; }   // si muere congelado, el cubo revienta
-  if (e.dead) return;
+  if (e.dead || e.pk === 'pilar') return;
+  if (e.type === 'pieza') { e.dead = true; Jefes.alMorir(e); burst(e.x, e.y, e.pc || '#e9b949', 12, 240, 4); rings.push({ x: e.x, y: e.y, r: 0, max: e.r * 2.6, t: 0, life: 0.34, color: e.pc || '#e9b949', boom: 14 }); game.shake = Math.max(game.shake, 5); return; }   // escudos, huevos y ojos de los jefes (jefes.js)
   if (e.dummy) { e.hp = 1; e.hitT = game.t; return; }   // los muñecos no mueren
   e.dead = true;
-  Pulido.die(e);   // se parte en trozos (pulido.js)
+  if (e.type !== 'jefe') Pulido.die(e);   // se parte en trozos (pulido.js)
   stats.kills++;
   if (typeof KT !== 'undefined') KT.onKill(e);   // kits.js: «al matar» de los personajes del Elenco
   bestiaryAdd(e);
@@ -109,21 +111,18 @@ function killEnemy(e) {
     addText(P.x, P.y - 56, '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
     sfx('ready');
   }
-  burst(e.x, e.y, e.t.color, boss ? 60 : 10, boss ? 380 : 180, boss ? 6 : 3);
+  const tono = boss ? (JefesVista.PAL[e.kind || 'guardian'] || [e.t.dark, e.t.color]) : [e.t.dark, e.t.color];
+  burst(e.x, e.y, tono[1], boss ? 60 : 10, boss ? 380 : 180, boss ? 6 : 3);
   if (decals.length > 220) decals.shift();
-  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 1.5 : 1), color: e.t.dark, t: 0, rot: Math.random() * TAU });
+  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 1.5 : 1), color: tono[0], t: 0, rot: Math.random() * TAU });
   if (boss) {
     stats.bosses++;
-    for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false });
-    spawnItemNear('cofre', e.x, e.y);
-    rings.push({ x: e.x, y: e.y, r: 0, max: 260, t: 0, life: 0.7, color: '#c4b5fd' });
-    game.shake = 16;
     game.boss = null;
     game.arena = null;
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
     if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');
-    sfx('boom');
+    Jefes.cae(e);   // remate: agoniza, revienta a su manera y suelta el botín (jefes.js)
   } else {
     gems.push({ x: e.x, y: e.y, v: e.t.xp, pull: false });
     if (e.golden) { stats.goldBonus = (stats.goldBonus || 0) + 5; for (let k = 0; k < 3; k++) gems.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), v: 4, pull: false }); }
@@ -476,8 +475,7 @@ function startBoss() {
   boss.st = 'walk'; boss.stT = 1.5; boss.spin = 0; boss.shotT = 0; boss.mortT = 3; boss.lzT = 3; boss.globT = 2; boss.jumpT = 3; boss.tpT = 7; boss.hitP = [];
   game.boss = boss;
   game.bossCount++;
-  banner(`¡JEFE! ${boss.name}`, bk.sub);
-  sfx('boom');
+  Jefes.presenta(boss, bk.sub);
 }
 function enemyShot(x, y, ang, speed, dmg, r, color) {
   ebullets.push({ src: curEnemyStep, fromIn: zones.some(z => z.shell && d2(z.x, z.y, x, y) < z.r * z.r), _id: ++entSeq, x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, r, color, life: 6 });
@@ -487,7 +485,7 @@ function hurtPlayers(test, dmg) {
   for (const Q of alivePlayers()) if (test(Q)) withPlayer(Q, () => { if (P.hurtCd <= 0 && !invulnerable()) hurt(dmg); });
 }
 function updateBoss(e, dt) {
-  const ph = bossPhaseTick(e, dt); dt *= ph === 3 ? 1.3 : 1;   // fase final: todo más rápido
+  const ph = bossPhaseTick(e, dt); if (Jefes.mec(e, dt, ph)) return; dt *= ph === 3 ? 1.3 : 1;   // fase final: todo más rápido
   if (e.kind && e.kind !== 'guardian') { BOSS_AI[e.kind](e, dt, ph >= 2); return; }
   const phase2 = ph >= 2;
   e.ringT -= dt; e.aimT -= dt; e.sumT -= dt;
@@ -533,11 +531,12 @@ const BOSS_AI = {
       if (p2 && Math.random() < dt * 14) hazards.push({ kind: 'fire', x: e.x, y: e.y, r: 42, t: 0, life: 4, dmg: 8 * e.dmgScale, tick: 0 });
       for (const Q of alivePlayers()) if (!e.hitP.includes(Q) && d2(Q.x, Q.y, e.x, e.y) < (e.r + Q.r) ** 2) { e.hitP.push(Q); hurtPlayers(q => q === Q, 26 * e.dmgScale); }
       const a = game.arena, out = a && Math.hypot(e.x - a.x, e.y - a.y) > a.r - e.r - 6;
-      if (e.stT <= 0 || out) {   // se estrella: onda de disparos
+      if (e.stT <= 0 || out && e.stT < 0.9) {   // se estrella: onda de disparos
         e.st = 'stun'; e.stT = 0.9; game.shake = Math.max(game.shake, 12);
         const n = p2 ? 16 : 11;
         for (let i = 0; i < n; i++) enemyShot(e.x, e.y, e.aim + Math.PI + (i - (n - 1) / 2) * 0.22, 210, 8 * e.dmgScale, 8, '#fdba74');
         rings.push({ x: e.x, y: e.y, r: 0, max: 140, t: 0, life: 0.4, color: '#fdba74' });
+        if (e.cad) { e.cad--; if (a) { const l = Math.hypot(e.x - a.x, e.y - a.y) || 1; e.x -= (e.x - a.x) / l * 24; e.y -= (e.y - a.y) / l * 24; } if (e.cad) { e.st = 'aim'; e.stT = 0.5; e.aim = toP; } else { e.stT = 2.6; Jefes.expuesto(e, 2.6, '¡Cuernos clavados!'); } }   // estampida (jefes.js)
         sfx('boom');
       }
     } else if (e.stT <= 0) { e.st = 'walk'; e.stT = p2 ? 1.2 : 1.8; }
@@ -672,7 +671,8 @@ function updateHazards(dt) {
     } else if (h.kind === 'acid' || h.kind === 'fire') {
       h.tick -= dt;
       if (h.tick <= 0) { h.tick = 0.5; hurtPlayers(Q => d2(Q.x, Q.y, h.x, h.y) < (h.r + Q.r * 0.5) ** 2, h.dmg); }
-    } else if (h.kind === 'quake') {
+    } else if (h.kind === 'linea' || h.kind === 'cerco') Jefes.pasoPeligro(h, dt);
+    else if (h.kind === 'quake') {
       h.r = h.max * Math.min(1, h.t / h.life);
       hurtPlayers(Q => { if (h.hitP.includes(Q)) return false; const d = Math.hypot(Q.x - h.x, Q.y - h.y); if (Math.abs(d - h.r) < 20 + Q.r) { h.hitP.push(Q); return true; } return false; }, h.dmg);
     }

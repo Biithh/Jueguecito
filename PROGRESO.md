@@ -2646,6 +2646,11 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Hecho: apertura, reposo, aviso de que se cierra, cierre, caída, aterrizaje, flecha, cartel, puerta temporal y salto de las expediciones.
 - Probado: los 32 mapas como destino, 8 ultis a medias, jefe en plena caída, móvil, efectos en bajo y en línea (simulado). Cuesta unos 4 ms por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído.
 
+## Beta · mejoras y jefes (24-12-2026)
+- Hecho: pantalla y animación de las mejoras guardadas; entrada, mecánica propia, barra de vida nueva y remate de los diez jefes.
+- Probado: los diez jefes con combate simulado de 95 s, 327 personajes sin errores, móvil, efectos en bajo y dos jefes en línea (simulado). Sin tarjeta gráfica, las escenas cuestan unos 30-39 ms de media por fotograma (16-22 antes de salir el jefe), con máximos de 50-70 y uno de unos 130 en el primer fotograma del dragón.
+- Equilibrio: cambia. Hay ataques nuevos y ratos en los que el jefe recibe +50 % o solo el 30 % del daño. Falta jugarlo a mano. Sin probar: sonidos de oído.
+
 ## Alfa · Habilidades de los 138, uno a uno (24-12-2026)
 - Hecho: vistas en capturas las cuatro técnicas (básico, clic derecho, C y ulti) de los 138 y rehechas las flojas; objetos modelados en Blender (`fx-lanza`: guadaña, mangual, peñasco, estandarte…); los efectos de cada técnica viajan ahora al invitado.
 - Arreglado de paso: las balas teledirigidas hacían 0 de daño cuando los enemigos estaban en corro; errores del invitado al recibir estados de dibujo; tregua al soltarse del jefe del Reino Helado.

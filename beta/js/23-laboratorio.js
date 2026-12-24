@@ -17,7 +17,7 @@ function labBoss(bk) {
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r; boss.hp = boss.maxHp = boss.maxHp * bk.hp; boss.xp = 0;
   boss.ringT = 2.5; boss.aimT = 1.6; boss.sumT = 6; boss.ringOff = 0; boss.st = 'walk'; boss.stT = 1.5; boss.spin = 0; boss.shotT = 0; boss.mortT = 3; boss.lzT = 3; boss.globT = 2; boss.jumpT = 3; boss.tpT = 7; boss.hitP = [];
   if (LAB.hold) { boss.labSp = boss.speed; boss.speed = 0; }
-  game.boss = boss; banner(`Jefe: ${boss.name}`, bk.sub); sfx('boom');
+  game.boss = boss; Jefes.presenta(boss, bk.sub);
 }
 function labClear() { for (const e of enemies) if (!e.dead) { burst(e.x, e.y, '#64748b', 5, 120, 3); e.dead = true; } enemies = []; ebullets = []; game.boss = null; sfx('dig'); }
 function labHold(on) { LAB.hold = on; for (const e of enemies) { if (e.dead) continue; if (on) { if (e.labSp === undefined) { e.labSp = e.speed; e.speed = 0; } } else if (e.labSp !== undefined) { e.speed = e.labSp; delete e.labSp; } if (!on) { delete e.hx; delete e.hy; } } }
@@ -35,7 +35,7 @@ function buildLabPanel() {
     box.addEventListener('mousedown', e => e.stopPropagation()); box.addEventListener('pointerdown', e => e.stopPropagation());
   }
   const bt = (label, fn, cls, title) => `<button class="lb${cls ? ' ' + cls : ''}" data-f="${fn}"${title ? ` title="${title}"` : ''}>${label}</button>`;
-  const types = Object.keys(ETYPES).filter(k => k !== 'jefe');
+  const types = Object.keys(ETYPES).filter(k => k !== 'jefe' && k !== 'pieza');
   box.innerHTML = `<div class="lh"><b>🛠️ Laboratorio</b><button class="lb lmin" data-f="min">${box.classList.contains('min') ? '▸' : '▾'}</button></div>
     <div class="lbody">
       <div class="lsec">Cantidad ${[1, 5, 10].map(n => bt('×' + n, 'n' + n, LAB.n === n ? 'on' : '')).join('')}</div>

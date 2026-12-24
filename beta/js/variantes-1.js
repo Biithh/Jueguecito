@@ -5,7 +5,7 @@
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, tiembla, arrastra, luz, humo, sombra, cinta, trazo, curva, vuelan, chispas, polvo, grietas, onda, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
   const { def, punto, ritmo, alcance, golpea, primeros, una, luna, frente, mancha, barre, zigzag, clava, hoja, pinta, add, cosa, pulso, plena, cubre, camina, quieto } = Variantes;
-  const { heal, aimAt, form, inF } = KT, { sin, cos, PI, min, max, hypot, atan2, floor } = Math, N = '#120a14', grande = e => e.type === 'jefe';
+  const { heal, aimAt, form, inF } = KT, { sin, cos, PI, min, max, hypot, atan2, floor } = Math, N = '#120a14', grande = e => e.type === 'jefe' || e.type === 'pieza';
   const sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); };
   const suena = (k, fn) => { SFX_EXTRA[k] = fn; };
 

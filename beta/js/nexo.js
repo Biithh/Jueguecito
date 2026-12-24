@@ -100,7 +100,7 @@ window.nexo=(()=>{
      if(e.dead)continue;
      const x=(e.x-me.x)*.075,y=(e.y-me.y)*.075;
      if(x*x+y*y>2950)continue;
-     ctx.fillStyle=e===game.boss?'#ffd166':'#ff565f';ctx.beginPath();ctx.arc(x,y,e===game.boss?5:2,0,TAU);ctx.fill()
+     const J=e.type==='jefe'||e.pk==='copia';ctx.fillStyle=J?'#ffd166':'#ff565f';ctx.beginPath();ctx.arc(x,y,J?5:2,0,TAU);ctx.fill()
    }
    if(game.trial&&game.trial.i!==3){
     const r=game.trial,obj=r.mark||r,u=(obj.x-me.x)*.075,v=(obj.y-me.y)*.075,h=49/Math.max(49,Math.hypot(u,v));

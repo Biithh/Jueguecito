@@ -2,7 +2,8 @@
 // =============================================================== bucle de juego
 function update(dt) {
   if(game.ruta && window.nexo.step()) return;
-  game.t += dt;
+  if (Jefes.paso(dt)) { game.stamp = performance.now(); return; }   // entrada de un jefe: el mundo espera
+  dt *= Jefes.ritmo(); game.t += dt;
   Mitos.mapTick();
   game.stamp = performance.now();
   const prevT = game.t - dt;
@@ -566,6 +567,7 @@ function updateOwnedZones(dt, Q) {
 // un enemigo: P es el jugador al que persigue
 function enemyStep(e, dt) {
   curEnemyStep = e;
+  if (e.type === 'pieza') { e.flash -= dt; Jefes.pasoPieza(e, dt); return; }
   e.flash -= dt; e.wob += dt * 8;
   if (e.haste > 0) e.haste -= dt;
   if (!e.dummy && !(e.stun > 0) && !(e.frozen > 0) && !(e.scared > 0)) {   // comportamientos de los enemigos especiales
@@ -746,7 +748,7 @@ function updateEffects(dt) {
   if ((OPT.fx === 'bajo' || autoFew) && particles.length > 400) particles.splice(0, particles.length - 400);
   for (const p of particles) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
   particles = particles.filter(p => p.t < p.life);
-  for (const t of texts) { t.t += dt; t.y -= 40 * dt; }
+  for (const t of texts) if (!(t.discoveries && game.cj)) { t.t += dt; t.y -= 40 * dt; }   // el aviso del bestiario espera a que acabe el remate
   texts = texts.filter(t => t.t < t.life);
   for (const b of bolts) b.t += dt;
   bolts = bolts.filter(b => b.t < b.life);

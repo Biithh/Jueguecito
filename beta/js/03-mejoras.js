@@ -961,12 +961,12 @@ const ETYPES = {
 };
 // jefes: cada uno pelea de una forma distinta
 const BOSS_KINDS = [
-  { kind: 'guardian', name: 'El Guardián', r: 54, hp: 1, sub: 'Anillos de disparos y refuerzos' },
-  { kind: 'bestia', name: 'La Bestia', r: 50, hp: 1.1, sub: 'Embiste en línea recta: ¡apártate de la marca roja!' },
-  { kind: 'ojo', name: 'El Ojo del Asedio', r: 48, hp: 0.95, sub: 'Barre la arena con un láser: no te quedes en su camino' },
-  { kind: 'reina', name: 'La Reina del Enjambre', r: 46, hp: 0.9, sub: 'Llama a su enjambre y escupe charcos de ácido' },
-  { kind: 'coloso', name: 'El Coloso', r: 62, hp: 1.3, sub: 'Salta sobre ti: aléjate de su sombra' },
-  { kind: 'torre', name: 'La Torre Viviente', r: 58, hp: 1.15, sub: 'Espirales de disparos y bombardeos' },
+  { kind: 'guardian', name: 'El Guardián', r: 54, hp: 1, sub: 'Rompe sus placas para dejarlo indefenso' },
+  { kind: 'bestia', name: 'La Bestia', r: 50, hp: 1.1, sub: 'Embiste sin parar: que se clave en el borde y pégale' },
+  { kind: 'ojo', name: 'El Ojo del Asedio', r: 48, hp: 0.95, sub: 'Sus ojos tejen una red de rayos: revienta uno y abre paso' },
+  { kind: 'reina', name: 'La Reina del Enjambre', r: 46, hp: 0.9, sub: 'Rompe los huevos antes de que nazcan sus crías' },
+  { kind: 'coloso', name: 'El Coloso', r: 62, hp: 1.3, sub: 'Abre la tierra a su alrededor: ponte entre las grietas' },
+  { kind: 'torre', name: 'La Torre Viviente', r: 58, hp: 1.15, sub: 'Cierra una muralla de luz: cruza por los huecos' },
 ];
 
 // =============================================================== mejoras generales

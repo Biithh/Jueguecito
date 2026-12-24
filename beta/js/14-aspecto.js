@@ -2139,6 +2139,7 @@ function render() {
   Fulgor.begin();
   Pulido.begin();Nuevas.nuevo();spriteBudget=OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
+  cineZ = Jefes.zoom(); if (cineZ > 1.001) { const q = DPR * ZOOM; ctx.setTransform(q * cineZ, 0, 0, q * cineZ, (1 - cineZ) * VW / 2 * q, (1 - cineZ) * VH / 2 * q); } else cineZ = 1;   // la cámara se acerca al jefe
   if (Umbral.vuelo()) { drawHud(); return; }   // cayendo por un portal: no hace falta pintar el mapa
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
@@ -2326,6 +2327,7 @@ function render() {
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   Capsula.sobre(cx, cy);
+  JefesVista.escena(cx, cy);   // jefe que entra o que cae, por encima de las copas (jefes-vista.js)
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles, noche y placas (ciudadela.js)
   drawHazards(cx, cy, true);
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
@@ -2489,7 +2491,9 @@ function render() {
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();
-  Capsula.aire(cx, cy); Umbral.aire(cx, cy); if (Capsula.cine() || Umbral.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
+  JefesVista.rotulo();
+  Capsula.aire(cx, cy); Umbral.aire(cx, cy); if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   Mejoras.aviso(cx, cy);   // el montón de mejoras guardadas (mejoras-vista.js)
   drawHud();
   window.nexo?.hud();
@@ -2785,7 +2789,7 @@ function drawHud() {
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
-  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine() || Umbral.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine() || Umbral.cine() || Jefes.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
@@ -2958,13 +2962,7 @@ function drawHud() {
    ctx.restore()
   }
   if (game.boss && !game.boss.dead) {
-    const w = Math.min(520, VW - 40), x = VW / 2 - w / 2, y = 76;
-    panel(x - 4, y - 4, w + 8, 40);
-    const bph = bossPhaseOf(game.boss);
-    bar(x, y + 14, w, 14, game.boss.hp / game.boss.maxHp, bph === 3 ? '#ef4444' : bph === 2 ? '#f59e0b' : '#a855f7');
-    ctx.fillStyle = 'rgba(255,255,255,.75)'; for (const m of [0.33, 0.66]) ctx.fillRect(x + w * m - 1, y + 14, 2, 14);   // marcas de las fases
-    ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 13px Segoe UI, sans-serif';
-    ctx.fillText(`${game.boss.name} · Fase ${bph}/3`, VW / 2, y + 10);
+    JefesVista.barra(); ctx.textAlign = 'center';
   }
   ctx.textAlign = 'right';
   panel(VW - 170, 18, 156, 50);

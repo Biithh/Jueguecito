@@ -9,7 +9,7 @@
 const TA = (() => {
   const { V, J, zona, estado, vivos, da, cerca, luz, cinta, trazo, sombra, sat, sua, sal, sd, T, pocos, anda, tiembla, lugar } = Nuevas;
   const { luna, barre, ritmo, alcance, golpea, una, punto, clava, mancha, frente } = Variantes, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14';
-  const rgb = NV.rgb, tono = c => /,/.test(c) ? c : rgb(c), grande = e => e.type === 'jefe', suena = (k, fn) => { SFX_EXTRA[k] = fn; }, sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); }, entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b));
+  const rgb = NV.rgb, tono = c => /,/.test(c) ? c : rgb(c), grande = e => e.type === 'jefe' || e.type === 'pieza', suena = (k, fn) => { SFX_EXTRA[k] = fn; }, sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); }, entra = (z, t, a, b) => min(sua(t / a), sua((z.life - t) / b));
   const bala = (k, fn) => NV.paint.shape(k, fn), aTraves = (f, a, b) => sat((f - a) / (b - a));
   // factor de daño que cambia con el tiempo (furia, forma…): no se acumula
   const factor = (k, v) => { const c = '_f' + k; if (P[c] !== v) { P.wDmg *= v / (P[c] || 1); P[c] = v; } };

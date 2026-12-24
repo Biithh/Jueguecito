@@ -33,7 +33,7 @@ const Nuevas = (() => {
   const lleva = Q => !!(Q.nuK && J[Q.nuK] && J[Q.nuK].mueve);
   function anda(dx, dy) { P.x = clamp(P.x + dx, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy, P.r, WORLD.h - P.r); }
   // ------------------------------------------------------------------ combate (el daño va sin P.wDmg: lo pone NV.hurt)
-  const grande = e => e.type === 'jefe', vivos = (x, y, r) => NV.foes(x, y, r);
+  const grande = e => e.type === 'jefe' || e.type === 'pieza', vivos = (x, y, r) => NV.foes(x, y, r);
   const da = (e, d, fx, x, y) => NV.hurt(e, d, fx, x, y);
   function cerca(n, r, x, y) { return aiNearest(x === undefined ? P.x : x, y === undefined ? P.y : y, n, r); }
   function delante(n, R, arc) { return skInCone(P.x, P.y, P.angle, R, arc).sort((p, q) => d2(p.x, p.y, P.x, P.y) - d2(q.x, q.y, P.x, P.y)).slice(0, n); }

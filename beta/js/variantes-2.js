@@ -6,7 +6,7 @@
 (() => {
   const { V, J, zona, estado, vivos, da, cerca, luego, veces, tiembla, arrastra, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, onda, estrella, letras, onoma, boom, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
   const { def, punto, ritmo, alcance, golpea, primeros, una, luna, frente, mancha, charco, barre, clava, hoja, pinta, add, pulso, plena, cubre, camina, quieto } = Variantes;
-  const { heal, aimAt, form, inF } = KT, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14', grande = e => e.type === 'jefe';
+  const { heal, aimAt, form, inF } = KT, { sin, cos, PI, min, max, hypot, atan2, floor, abs } = Math, N = '#120a14', grande = e => e.type === 'jefe' || e.type === 'pieza';
   const sinDaño = s => { P.hurtCd = max(P.hurtCd || 0, s); }, suena = (k, fn) => { SFX_EXTRA[k] = fn; }, FU = ['#7a1508', '#e2410f', '#ffb02e', '#fff2b8'];
   const poli = (n, r, a) => { const g = ctx; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(cos((a || 0) + T * i / n) * r, sin((a || 0) + T * i / n) * r); };
   const objetivo = (R, r) => { const a = aimAt(R); return cerca(1, r || 240, a.x, a.y)[0] || cerca(1, R)[0]; };

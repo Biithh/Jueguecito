@@ -23,10 +23,10 @@ function drawBossPhaseFx(e, x, y) {   // escudo al cambiar de fase y aura roja e
 }
 // ---------- jefes nuevos
 const NEW_BOSSES = [
-  { kind: 'dragon', name: 'El Dragón de Lava', r: 56, hp: 1.2, sub: 'Escupe fuego de frente y hace llover meteoritos: ponte a su lado' },
-  { kind: 'rey', name: 'El Rey de los Huesos', r: 46, hp: 1, sub: 'Se teletransporta e invoca muertos: pégale justo cuando aparece' },
-  { kind: 'gusano', name: 'El Gran Gusano', r: 52, hp: 1.15, sub: 'Viaja bajo tierra y sale debajo de ti: aléjate de la sombra' },
-  { kind: 'glaciar', name: 'El Gólem de Hielo', r: 60, hp: 1.3, sub: 'Fragmentos de hielo y terremotos: mantén la distancia' },
+  { kind: 'dragon', name: 'El Dragón de Lava', r: 56, hp: 1.2, sub: 'Pasa volando y lo quema todo: atácale cuando aterrice' },
+  { kind: 'rey', name: 'El Rey de los Huesos', r: 46, hp: 1, sub: 'Se multiplica: el verdadero es el de la corona que brilla' },
+  { kind: 'gusano', name: 'El Gran Gusano', r: 52, hp: 1.15, sub: 'Abre las fauces y se lo traga todo: ¡corre hacia fuera!' },
+  { kind: 'glaciar', name: 'El Gólem de Hielo', r: 60, hp: 1.3, sub: 'Cuando se cargue de frío, escóndete detrás de un pilar' },
 ];
 BOSS_KINDS.push(...NEW_BOSSES);
 Object.assign(BOSS_AI, {
@@ -94,16 +94,16 @@ const BESTIARY = {
   nigromante: ['Invoca esqueletos sin parar mientras vive.', 'Matarlo pronto para cortar la invocación.'],
   mortero: ['Lanza bombas justo donde estás.', 'No quedarse quieto.'],
   tambor: ['Acelera a los enemigos de alrededor con su ritmo.', 'Matarlo el primero.'],
-  'jefe:guardian': ['Lanza anillos de disparos y llama refuerzos.', 'Moverse entre los huecos de los anillos.'],
-  'jefe:bestia': ['Marca una línea roja y embiste.', 'Apartarse de la marca y golpearla cuando se para.'],
-  'jefe:ojo': ['Barre la arena con un láser enorme.', 'Ir siempre por detrás del láser.'],
-  'jefe:reina': ['Llama a su enjambre y escupe charcos de ácido.', 'Ataques en área para el enjambre.'],
-  'jefe:coloso': ['Salta sobre ti y hace temblar el suelo.', 'Salir de su sombra y atacar al aterrizar.'],
-  'jefe:torre': ['No se mueve: espirales de disparos y bombardeos.', 'Moverse con la espiral, nunca contra ella.'],
-  'jefe:dragon': ['Escupe fuego en cono y hace llover meteoritos.', 'Ponerse a su lado: el fuego sale de frente.'],
-  'jefe:rey': ['Se teletransporta, dispara calaveras e invoca muertos.', 'Mucho daño de golpe justo cuando aparece.'],
-  'jefe:gusano': ['Viaja bajo tierra y sale debajo de ti.', 'Alejarse de la sombra y atacar mientras está fuera.'],
-  'jefe:glaciar': ['Lanza fragmentos de hielo y congela el suelo con sus pisotones.', 'Fuego y mantener la distancia.'],
+  'jefe:guardian': ['Lanza anillos de disparos, llama refuerzos y se cubre con cuatro placas.', 'Romper las cuatro placas: se queda aturdido y recibe un 50 % más.'],
+  'jefe:bestia': ['Marca una línea roja y embiste. En la estampida lo hace varias veces seguidas.', 'Tras la última embestida se le clavan los cuernos: es el momento.'],
+  'jefe:ojo': ['Barre la arena con un láser y abre cuatro ojos que tejen una red de rayos.', 'Reventar los cuatro ojos: se queda ciego y expuesto.'],
+  'jefe:reina': ['Llama a su enjambre, escupe ácido y pone huevos.', 'Romper todos los huevos antes de que eclosionen la deja expuesta.'],
+  'jefe:coloso': ['Salta sobre ti y abre grietas de lava en todas direcciones.', 'Colocarse entre dos grietas y pegarle mientras saca los puños.'],
+  'jefe:torre': ['No se mueve: espirales, bombardeos y una muralla de luz que se cierra.', 'Cruzar la muralla por las flechas verdes; después su cristal se recalienta.'],
+  'jefe:dragon': ['Escupe fuego en cono y pasa volando dejando el suelo en llamas.', 'Salir del pasillo rojo y atacarle al aterrizar, sin aliento.'],
+  'jefe:rey': ['Se teletransporta, invoca muertos y se divide en cuatro reyes.', 'El verdadero es el de la corona que brilla: golpearle rompe el engaño.'],
+  'jefe:gusano': ['Viaja bajo tierra, sale debajo de ti y abre las fauces para tragarte.', 'Mientras traga recibe un 50 % más: correr hacia fuera sin dejar de disparar.'],
+  'jefe:glaciar': ['Lanza fragmentos de hielo y desata el cero absoluto.', 'Esconderse detrás de un pilar y atacarle cuando se queda agotado.'],
 };
 function bestiaryGet() { try { return JSON.parse(store('asedio_bestia') || '{}') || {}; } catch (e) { return {}; } }
 function bestiaryAdd(e) {
