@@ -402,7 +402,7 @@ const efRgb = new Map(); function efRGB(c) { let v = efRgb.get(c); if (v) return
 function efAura(g, x, y, r, col, al, t, sd = 0) {   // zona de poder en el suelo: por dentro casi nada, borde encendido que respira, vetas de luz que giran y motas que suben
   const c = efRGB(col), G = g.createRadialGradient(x, y, r * 0.2, x, y, r), low = OPT.fx === 'bajo'; G.addColorStop(0, `rgba(${c},0.05)`); G.addColorStop(0.7, `rgba(${c},0.12)`); G.addColorStop(0.94, `rgba(${c},0.42)`); G.addColorStop(1, `rgba(${c},0)`);
   g.save(); g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${c})`; g.lineCap = 'round';
-  for (let i = 0; i < (low ? 2 : 5); i++) { const a = t * (i % 2 ? -0.7 : 0.9) + i * 1.9 + sd, w = 0.5 + 0.35 * Math.sin(t * 1.7 + i * 2); for (const [lw, o] of low ? [[2, 0.7]] : [[9, 0.12], [4, 0.3], [1.6, 0.9]]) { g.globalAlpha = al * o; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r * (0.965 - 0.02 * (i % 3)), a, a + w); g.stroke(); } }
+  for (let i = 0; i < (low ? 2 : 5); i++) { const a = t * (i % 2 ? -0.7 : 0.9) + i * 1.9 + sd, w = 0.5 + 0.35 * Math.sin(t * 1.7 + i * 2); for (const [lw, o] of low ? [[2, 0.7]] : [[9, 0.12], [4, 0.3], [1.6, 0.9]]) { g.globalAlpha = al * o; g.lineWidth = lw; efCurvo(g, x, y, r * (0.965 - 0.02 * (i % 3)), a - 0.12, a + w + 0.12); } }
   if (!low) for (let i = 0; i < 12; i++) { const u = (t * (0.35 + 0.3 * srnd(i, 2951)) + srnd(i, 2952)) % 1, a = srnd(i, 2953) * TAU + sd, d = r * 0.9 * Math.sqrt(srnd(i, 2954)), s = 2 + 3 * srnd(i, 2955); g.globalAlpha = al * 0.9 * Math.sin(Math.PI * u); g.drawImage(cdSoft(c), x + Math.cos(a) * d - s * 2, y + Math.sin(a) * d - u * 34 - s * 2, s * 4, s * 4); }
   g.restore();
 }

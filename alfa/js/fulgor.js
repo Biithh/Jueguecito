@@ -1032,21 +1032,25 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
          if(px!==undefined)len+=hypot(pair[0]-px,pair[1]-py);
          [px,py]=pair;dots.push(pair);return pair
        }
-       [x,y]=pt();line.moveTo(x,y);
+       // la misma línea partida en puntos, para poder engordarla y afilarla
+       const poli=[];let cx,cy;const anda=(...K)=>{const n=K.length>1?9:3;for(let i=1;i<=n;i++){const u=i/n,v=1-u,A=[[cx,cy],...K],B=K.length===1?[v,u]:K.length===2?[v*v,2*u*v,u*u]:[v**3,3*u*v*v,3*u*u*v,u**3];poli.push([0,1].map(d=>A.reduce((s,q,j)=>s+q[d]*B[j],0)))}[cx,cy]=K[K.length-1]};
+       [x,y]=pt();line.moveTo(x,y);cx=x;cy=y;poli.push([x,y]);
        while(points.length){
-         if(points[0]==='q'){points.shift();const p=pt();[x,y]=pt();line.quadraticCurveTo(...p,x,y)}
-         else if(points[0]==='c'){points.shift();const p=pt(),u=pt();[x,y]=pt();line.bezierCurveTo(...p,...u,x,y)}
+         if(points[0]==='q'){points.shift();const p=pt();[x,y]=pt();line.quadraticCurveTo(...p,x,y);anda(p,[x,y])}
+         else if(points[0]==='c'){points.shift();const p=pt(),u=pt();[x,y]=pt();line.bezierCurveTo(...p,...u,x,y);anda(p,u,[x,y])}
          else{
            const [u,v]=pt();
            if(points.length&&!isNaN(+points[0])&&(!closed||'@~&/><$'.includes(mode))){
              const xx=(Number(points[0][0])-(central?5:0))*.2,yy=(Number(points[0][1])-5)*.2;
-             line.quadraticCurveTo(u,v,(u+xx)*.5,(v+yy)*.5)
-           }else line.lineTo(u,v);
+             line.quadraticCurveTo(u,v,(u+xx)*.5,(v+yy)*.5);anda([u,v],[(u+xx)*.5,(v+yy)*.5])
+           }else{line.lineTo(u,v);anda([u,v])}
            x=u;y=v
          }
        }
        if(closed)line.closePath();
-       return {line,closed,len,x,y,env:closed?bulto(dots):null}
+       let L=0;const lar=poli.map((q,i)=>i?L+=hypot(q[0]-poli[i-1][0],q[1]-poli[i-1][1]):0);
+       let giro=0;for(let i=2;i<poli.length;i++){const [p,q,s]=[poli[i-2],poli[i-1],poli[i]],d=Math.atan2(s[1]-q[1],s[0]-q[0])-Math.atan2(q[1]-p[1],q[0]-p[0]);giro+=abs(Math.atan2(sin(d),cos(d)))}
+       return {line,closed,len,x,y,poli,lar,total:L,clip:giro>2.9,env:closed?bulto(dots):null}
      });
      return {mode,n,col,paths}
    })))
@@ -1080,6 +1084,13 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      const G=central?lg.createRadialGradient((pad-x0)*D,(pad-y0)*D,.06*D,(pad-x0)*D,(pad-y0)*D,1.1*D):lg.createLinearGradient(pad*D,0,W-pad*D,0);G.addColorStop(0,'rgba(0,0,0,.05)');G.addColorStop(.4,'rgba(0,0,0,.75)');G.addColorStop(.78,'#000');G.addColorStop(1,'rgba(0,0,0,.25)');lg.fillStyle=G;lg.fillRect(0,0,W,H);g.globalAlpha=al;g.drawImage(l,0,0)};
    capa(T0,x,26,250,76,.85,[B1]);g.globalCompositeOperation='lighter';capa(T0,(x+90)%200,34,250,60,.35,[B1,B2]);if(white)capa(hot,x*n,(128+34)*n,250*n,60*n,.34,[B2,B2,B2,B1]);
    q=[c,x0-pad,y0-pad,bw,bh];if(M.size>12)M.clear();M.set(k,q);return q
+ }
+ function enLinea(S,d){   // punto y rumbo a una distancia del arranque
+   const {poli:P,lar:K}=S;let i=1;while(i<P.length-1&&K[i]<d)i++;const a=P[i-1],b=P[i],l=K[i]-K[i-1]||1,u=sat((d-K[i-1])/l);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(b[0]-a[0])/l,(b[1]-a[1])/l]
+ }
+ function cometa(S,d0,d1,w){   // tramo de la línea entre d0 y d1: nace en nada, engorda hacia la cabeza y acaba redondo
+   d0=max(0,d0);ctx.beginPath();if(d1-d0<.01)return;const N=few?9:15,A=[];for(let i=0;i<=N;i++){const u=i/N,q=enLinea(S,d0+(d1-d0)*u);A.push([q,w*u**1.25*(u>.86?Math.sqrt(max(0,1-((u-.86)/.14)**2)):1)])}
+   for(const [q,h] of A)ctx.lineTo(q[0]-q[3]*h,q[1]+q[2]*h);for(let i=N;i>=0;i--){const [q,h]=A[i];ctx.lineTo(q[0]+q[3]*h,q[1]-q[2]*h)}ctx.closePath()
  }
  function drawInk(e,f,opacity){
    const parts=scripts.get(e.id)?.[e.s===3?0:e.s+1];
@@ -1122,7 +1133,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        const lw=scale/(r*max(.31,w)),central='+:^%!$'.includes(mode);
        for(let p=0;p<paths.length;p++){
          const {line,closed,len,x:xx,y:yy}=paths[p],alpha=fade*(p?.81:1);
-         if(closed&&!basic)continue;   // las siluetas rellenas eran manchas de color ajenas al ataque (titan, espina, estrella…): cada técnica ya tiene su efecto propio
+         if((closed||paths[p].clip)&&!basic)continue;   // las siluetas rellenas eran manchas de color ajenas al ataque (titan, espina, estrella…): cada técnica ya tiene su efecto propio
          const drift=1-(1-sat(t*2.85))**2;
          if(drift<1)ctx.setLineDash([max(.001,drift*len),20]);
          const g=ink2(central,c),gd=dark?ink2(central,edge):g,gw=ink2(central,white);
@@ -1136,8 +1147,9 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
            star(xx,yy,.05/w,edge,alpha*.6,angle+t*2);continue
          }
          if(!closed&&!basic){   // trazos abiertos: un cometa de luz que recorre el camino y se apaga, no un garabato quieto
-           const cab=len*(drift*.55+.6*t),cola=min(1.1,len*.42);ctx.lineCap='round';
-           for(let k=0;k<6;k++){const l=cola*(1-k*.155);ctx.setLineDash([l,len+9]);ctx.lineDashOffset=-(cab-l);ctx.globalAlpha=alpha*(.10+.045*k);ctx.lineWidth=lw*(k<1?9:4.6-k*.62);ctx.strokeStyle=k<4?gd:gw;ctx.stroke(line)}
+           const S=paths[p],L=S.total,cab=L*(drift*.55+.6*t),cola=min(1.25,L*.62);ctx.setLineDash([]);
+           for(const [g0,k,al] of few?[[gd,1.7,.6],[gw,.7,.8]]:[[gd,5.2,.12],[gd,3,.24],[gd,1.6,.75],[gw,.72,.95]]){cometa(S,cab-cola*(k<1?.7:1),min(cab,L),lw*k);ctx.globalAlpha=alpha*al;ctx.fillStyle=g0;ctx.fill()}
+           if(cab<L&&!few){const q=enLinea(S,cab);star(q[0],q[1],.07/w,edge,alpha*.8,t*5)}
            ctx.setLineDash([]);ctx.lineDashOffset=0;continue
          }
          if(!few){ctx.globalAlpha=alpha*.10;ctx.lineWidth=lw*(basic?8:15);ctx.strokeStyle=gd;ctx.stroke(line)}
