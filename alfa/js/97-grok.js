@@ -104,7 +104,7 @@ function gkGround(Q, cx, cy) {
   const c = Q.colossus; if (!c || c.t <= -0.6) return;
   const g = ctx, t = game.t, al = c.t > 0 ? Math.min(1, c.age / 0.4) : Math.max(0, (c.t + 0.6) / 0.6), X = c.x - cx, Y = c.y - cy, R = c.n > 4 ? 200 : 180;
   // suelo del centro de datos: placa con rejilla tenue
-  g.globalAlpha = 0.22 * al; g.fillStyle = '#020617'; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill();
+  g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('2,6,23'), X - R * 1.25, Y - R * 1.25, R * 2.5, R * 2.5);
   g.globalAlpha = 0.18 * al; g.strokeStyle = `rgb(${GK_B})`; g.lineWidth = 1;
   g.save(); g.beginPath(); g.arc(X, Y, R, 0, TAU); g.clip(); g.beginPath(); for (let i = -R; i <= R; i += 24) { g.moveTo(X + i, Y - R); g.lineTo(X + i, Y + R); g.moveTo(X - R, Y + i); g.lineTo(X + R, Y + i); } g.stroke(); g.restore();
   { // el logo de Grok gigante en el suelo, girando despacio y latiendo

@@ -2009,7 +2009,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
     for (const sd of [-1, 1]) { ctx.save(); ctx.translate(x + sd * 18, y - 6); ctx.rotate(-sd * open * 1.2); ctx.fillStyle = '#6b7280'; ctx.fillRect(sd > 0 ? -18 : 0, -3, 18, 4); ctx.restore(); }
     ctx.fillStyle = z.t % 0.4 < 0.2 ? '#ef4444' : '#7f1d1d'; circle(x + 14, y + 1, 2); ctx.fill();
   } else if (z.type === 'dot') {
-    ctx.fillStyle = '#fde68a'; circle(x, y, 5); ctx.fill(); ctx.globalAlpha = 0.3; circle(x, y, 9); ctx.fill();
+    lgPerla(ctx, x, y - Math.abs(Math.sin(z.t * 4 + x * 0.03)) * 3, 5.5);
   } else if (z.type === 'cherry') {
     if (efEnser(ctx, 'cereza', x, y - 2, 36)) { ctx.restore(); return; }
     ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 6, y + 2); ctx.quadraticCurveTo(x, y - 16, x + 4, y - 14); ctx.moveTo(x + 6, y + 4); ctx.quadraticCurveTo(x + 5, y - 8, x + 4, y - 14); ctx.stroke();
