@@ -173,7 +173,7 @@ function hurt(dmg) {
   if (P.c.id === 'pilota' && P.mechOn) {   // el blindaje del mecha recibe el golpe
     P.mechHp -= d; P.hurtCd = 0.45; P.hurtFlash = 0.1;
     game.shake = Math.max(game.shake, 4);
-    addText(P.x, P.y - 34, '-' + d, '#fdba74', 15, true);
+    addText(P.x, P.y + P.r + 22, '-' + d, '#fdba74', 15, true); texts[texts.length - 1].dn = 1;
     sfx('hit');
     if (P.mechHp <= 0) mechBreak();
     return;
@@ -199,7 +199,7 @@ function hurt(dmg) {
   P.hurtCd = 0.6;
   P.hurtFlash = 0.25;
   game.shake = Math.max(game.shake, 7);
-  addText(P.x, P.y - 30, '-' + d, '#f87171', 16, true);
+  addText(P.x, P.y + P.r + 22, '-' + d, '#f87171', 16, true); texts[texts.length - 1].dn = 1;   // lo que te quitan a ti cae hacia abajo: por encima van las cifras de los enemigos y los rótulos
   sfx('hurt');
 }
 // la experiencia es de todos: cada jugador sube de nivel y elige su mejora

@@ -720,7 +720,7 @@ function updateEffects(dt) {
   if ((OPT.fx === 'bajo' || autoFew) && particles.length > 400) particles.splice(0, particles.length - 400);
   for (const p of particles) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
   particles = particles.filter(p => p.t < p.life);
-  for (const t of texts) { t.t += dt; t.y -= 40 * dt; }
+  for (const t of texts) { t.t += dt; t.y -= (t.dn ? -26 : 40) * dt; }
   texts = texts.filter(t => t.t < t.life);
   for (const b of bolts) b.t += dt;
   bolts = bolts.filter(b => b.t < b.life);
