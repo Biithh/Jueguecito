@@ -38,7 +38,7 @@ const H = {
     const t = H.aim(dist), sx = P.x, sy = P.y; let tx = t.x, ty = t.y; const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
     for (let k = 0; k < 30 && obstacleAt(tx, ty); k++) { tx -= dx / d * 14; ty -= dy / d * 14; }
     if (dmg) for (const e of enemies) { if (e.dead) continue; const f = clamp(((e.x - sx) * dx + (e.y - sy) * dy) / (d * d), 0, 1), px = sx + dx * f, py = sy + dy * f; if (d2(e.x, e.y, px, py) < (40 + e.r) ** 2) damageEnemy(e, dmg * P.wDmg); }
-    for (let k = 0; k < 10; k++) { const f = k / 10; particles.push({ x: sx + (tx - sx) * f, y: sy + (ty - sy) * f, vx: 0, vy: 0, t: 0, life: 0.35, color: col, size: 7 }); }
+    slashes.push({ x: sx, y: sy, ang: Math.atan2(ty - sy, tx - sx), arc: 0, range: Math.hypot(tx - sx, ty - sy), t: 0, life: 0.34, style: 'raf', color: col });
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.4); sfx('dash');
   },
   tele(dist, col) {   // desaparece y reaparece donde apuntas (sin cruzar paredes ni obstáculos)

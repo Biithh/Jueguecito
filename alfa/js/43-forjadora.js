@@ -388,12 +388,19 @@ function glCageFx(Q, cx, cy, air) {
     const bp = Math.min(1, dt / 0.25);
     g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.14 * al; g.drawImage(rkGlowSpr(GL_G), x - R * 1.1, y - R * 1.1, R * 2.2, R * 2.2);
+    if (artGet('fx-jaula')) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.3 * al * Math.min(1, dt / 0.3); g.drawImage(cdSoft('4,26,16'), x - R * 1.16, y - R * 1.12, R * 2.44, R * 2.44); g.globalAlpha = 1; return; }
     g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GL_G})`; g.lineWidth = 12; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * bp); g.stroke();
     g.globalAlpha = 0.95 * al; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2.5; g.stroke();
     g.lineWidth = 1.5; g.globalAlpha = 0.6 * al; g.beginPath(); g.arc(x, y, R - 9, -Math.PI / 2, -Math.PI / 2 + TAU * bp); g.stroke();
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     if (dt < 0.8) glSymbol(g, x, y, 38, 0.6 * (1 - dt / 0.8));
     return;
+  }
+  const J = efHoja('fx-jaula', '#39e58a', 880, 880);
+  if (J) {   // la jaula modelada cae desde arriba, encaja en el suelo con un fogonazo y al final se rompe en esquirlas
+    const u = clamp((dt - 0.05) / 0.26, 0, 1), s = 440 * (1 + 0.55 * (1 - rkOut(u))) * (1 + (u >= 1 ? 0.03 * Math.exp(-(dt - 0.31) * 9) * Math.cos((dt - 0.31) * 34) : 0)), v = Math.min(1, u * 2.2) * (gone > 0 ? Math.max(0, 1 - gone * 2.2) : 1);
+    g.save(); g.translate(x, y); g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.8 * v; g.drawImage(J, -s / 2, -s / 2, s, s); g.globalCompositeOperation = 'lighter'; g.globalAlpha = v * (0.55 + 0.2 * Math.sin(game.t * 5) + 0.5 * Math.max(0, 1 - Math.abs(dt - 0.31) * 6)); g.drawImage(J, -s / 2, -s / 2, s, s); g.globalAlpha = 0.5 * v; g.drawImage(rkGlowSpr(GL_G), -60, -60, 120, 120); g.restore();
+    if (u >= 1 && gone <= 0) glSymbol(g, x, y, 15, 0.9); g.globalAlpha = 1; if (gone > 0) for (let i = 0; i < n; i++) { const a = i / n * TAU, d = R * (i % 3 ? 1 : 0.55); glShards(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 34, gone, 4, i, 0.9); } return;
   }
   // cúpula de barrotes con algo de perspectiva: cada barrote sube desde el aro del suelo y se curva hasta el aro de arriba
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';

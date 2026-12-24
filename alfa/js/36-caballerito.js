@@ -266,14 +266,14 @@ function drawCabAir(cx, cy) {
   for (const o of RFX) {
     const k = o.k; if (k.charCodeAt(0) !== 99 || k.charCodeAt(1) !== 104) continue;   // 'ch'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (k === 'chink') { g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#05050a'; g.beginPath(); g.arc(x, y - (o.z || 0), o.s, 0, TAU); g.fill(); }
+    if (k === 'chink') { g.globalAlpha = Math.min(1, (1 - f) * 3); const va = Math.atan2(o.vy || 0, o.vx || 1), Y = y - (o.z || 0), S = o.s; g.fillStyle = '#05050a'; g.save(); g.translate(x, Y); g.rotate(va); g.beginPath(); g.moveTo(S * 1.1, 0); g.bezierCurveTo(S * 1.1, S * 1.1, -S * 0.6, S * 0.9, -S * 2.6, 0); g.bezierCurveTo(-S * 0.6, -S * 0.9, S * 1.1, -S * 1.1, S * 1.1, 0); g.fill(); g.restore(); g.fillStyle = 'rgba(150,140,200,.55)'; g.beginPath(); g.arc(x - S * 0.25, Y - S * 0.3, S * 0.28, 0, TAU); g.fill(); }
     else if (k === 'chinf') { g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = `rgb(${CH_INF})`; g.beginPath(); g.arc(x, y - (o.z || 0), o.s, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,237,213,.9)'; g.beginPath(); g.arc(x - o.s * 0.3, y - (o.z || 0) - o.s * 0.3, o.s * 0.35, 0, TAU); g.fill(); }
     else if (k === 'chwisp' && o.Q) { const p = rkOut(f), wx = o.sx + (o.Q.x - o.sx) * p - cx + Math.sin(o.t * 12 + o.ph) * 6, wy = o.sy + (o.Q.y - o.sy) * p - cy - Math.sin(Math.PI * p) * 20; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f); g.drawImage(rkGlowSpr(CH_SOUL), wx - 9, wy - 9, 18, 18); g.globalCompositeOperation = 'source-over'; }
     else if (k === 'chmote') { const s = o.s * (1 - f * 0.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); g.drawImage(rkGlowSpr(CH_SOUL), x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8); g.globalCompositeOperation = 'source-over'; }
     else if (k === 'chtend') {   // zarcillo de vacío que se retuerce y se encoge
       const L = o.L * (f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7 * 0.6); g.globalAlpha = 0.85 * (1 - f); g.strokeStyle = '#05050a'; g.lineCap = 'round';
       g.beginPath(); for (let i = 0; i <= 8; i++) { const s = i / 8, w = Math.sin(s * 6 + o.t * 14 + o.ph) * 6 * s; g.lineTo(x + Math.cos(o.a) * L * s - Math.sin(o.a) * w, y + Math.sin(o.a) * L * s + Math.cos(o.a) * w); } g.lineWidth = o.w * (1 - f * 0.5); g.stroke();
-    } else if (k === 'chvoidring') { const r = o.R * rkOut(f); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#05050a'; g.lineWidth = 12 * (1 - f) + 2; efCirc(g, x, y, r * 0.88); }
+    } else if (k === 'chvoidring') { g.save(); efOnda(g, x, y, o.R * 0.96, Math.min(0.99, f), '#1c1730', 0.75, true); g.restore(); }   // el vacío se abre como un frente de sombra, no como un aro
     else if (k === 'chshock') {   // onda blanca gruesa con borde azul
       const r = o.R * rkOut(f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f;
       g.strokeStyle = `rgba(${CH_BLUE},.6)`; g.lineWidth = 18 * (1 - f) + 2; efCirc(g, x, y, r);

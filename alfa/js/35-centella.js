@@ -10,15 +10,16 @@ function ctMoveFx(Q) {   // al ir a toda velocidad (ataque, carga soltada, spin 
   const st = Q._ct || (Q._ct = { last: 0, hit: new Set() }), fast = !!(Q.dash || Q.rush);
   if (fast && game.t - st.last > 0.028) {
     st.last = game.t; const a = Q.angle, ball = !!(Q.rush && Q.rush.ball);
-    rfx({ k: 'ctghost', x: Q.x, y: Q.y, life: 0.3, a, r: Q.r, ball });
+    const X0 = st.px === undefined || (Q.x - st.px) ** 2 + (Q.y - st.py) ** 2 > 14400 ? Q.x - Math.cos(a) * 8 : st.px, Y0 = X0 === st.px ? st.py : Q.y - Math.sin(a) * 8; st.px = Q.x; st.py = Q.y;
+    rfx({ k: 'ctghost', x: Q.x, y: Q.y, x0: X0, y0: Y0, life: ball ? 0.42 : 0.3, a, r: Q.r, ball });
     if (Math.random() < 0.6) rfx({ k: 'ctline', x: Q.x + rand(-14, 14), y: Q.y + rand(-14, 14), life: 0.2, a });
-    if (ball) kfx({ k: 'melt', x1: Q.x - Math.cos(a) * 8, y1: Q.y - Math.sin(a) * 8, x2: Q.x, y2: Q.y, w: 14, rgb: CT_SKY, life: 0.9 });
+    if (ball) kfx({ k: 'melt', x1: X0, y1: Y0, x2: Q.x, y2: Q.y, w: 14, rgb: CT_SKY, life: 0.9 });
     for (const e of enemies) {   // golpe: destello azul, chispas y anillos dorados que saltan
       if (e.dead || st.hit.has(e)) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 > (Q.r + e.r + 10) ** 2) continue;
       st.hit.add(e); rkGlow(e.x, e.y, 44, 0.18, CT_SKY); rkRing(e.x, e.y, e.r * 0.5, e.r + 24, 0.25, 4, '255,255,255', 0); rkSparks(e.x, e.y, 5, 300, CT_SKY, a, 0.8); ctRings(e.x, e.y, 2);
     }
   }
-  if (!fast) st.hit.clear();
+  if (!fast) { st.hit.clear(); st.px = undefined; }
 }
 
 // ---------------------------------------------------------------- embestida cargada: revoluciones y explosión sónica
@@ -53,15 +54,25 @@ function drawSonicTornado(z, cx, cy) {
 
 // ---------------------------------------------------------------- capas
 function drawCentellaGround(cx, cy) { for (const Q of players) { if (Q.dead || Q.c.id !== 'centella') continue; ctMoveFx(Q); ctChargeFx(Q, cx, cy); } }
+function ctCinta(g, L, cx, cy) {   // la estela de la bola: una sola cinta azul que se afila y se apaga hacia la cola
+  const P = [[L[0].x0 - cx, L[0].y0 - cy, Math.max(0, 1 - L[0].t / L[0].life - 0.07), L[0].r]]; for (const o of L) P.push([o.x - cx, o.y - cy, 1 - o.t / o.life, o.r]);
+  const A = P[0], Z = P[P.length - 1]; if (Math.abs(A[0] - Z[0]) + Math.abs(A[1] - Z[1]) < 2) return; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+  for (const [k, c, al] of [[1.25, CT_BLUE, 0.42], [0.72, '96,165,250', 0.6], [0.26, '236,246,255', 0.8]]) {
+    const G = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); G.addColorStop(0, `rgba(${c},0)`); G.addColorStop(0.5, `rgba(${c},${al * 0.4 * Z[2]})`); G.addColorStop(1, `rgba(${c},${al * Z[2]})`); g.fillStyle = G; g.beginPath(); const at = (i, q) => { const p = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = p[3] * 0.92 * p[2] * k * q; g.lineTo(p[0] - (b[1] - a[1]) / d * w, p[1] + (b[0] - a[0]) / d * w); };
+    for (let i = 0; i < P.length; i++) at(i, 1); for (let i = P.length - 1; i >= 0; i--) at(i, -1); g.closePath(); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+}
 function drawCentellaAir(cx, cy) {
-  const g = ctx;
+  const g = ctx, tiras = [], bolas = [];
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'ctghost') {   // silueta con púas hacia atrás
+      if (o.ball) { bolas.push(o); continue; }
       g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalAlpha = 0.45 * (1 - f); g.fillStyle = `rgb(${CT_BLUE})`;
       g.beginPath(); g.arc(0, 0, o.r, 0, TAU); g.fill(); if (!o.ball) for (const s of [-1, 0, 1]) { g.beginPath(); g.moveTo(-o.r * 0.3, s * o.r * 0.6 - 4); g.lineTo(-o.r * 1.6, s * o.r * 0.9); g.lineTo(-o.r * 0.3, s * o.r * 0.6 + 4); g.fill(); }
       g.restore();
-    } else if (o.k === 'ctline') { g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(o.x - cx, o.y - cy); g.lineTo(o.x - cx - Math.cos(o.a) * 36, o.y - cy - Math.sin(o.a) * 36); g.stroke(); }
+    } else if (o.k === 'ctline') { const x = o.x - cx, y = o.y - cy, c = Math.cos(o.a), s = Math.sin(o.a), L = 26 + 34 * f, w = 1.7 * (1 - f); g.globalAlpha = 0.8 * (1 - f); g.fillStyle = '#eaf4ff'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - c * 9 - s * w, y - s * 9 + c * w); g.lineTo(x - c * L, y - s * L); g.lineTo(x - c * 9 + s * w, y - s * 9 - c * w); g.fill(); }
     else if (o.k === 'ctring') {   // anillo dorado que gira (se ve de canto) y parpadea al final
       if (f > 0.7 && Math.sin(o.t * 40) < 0) continue; const x = o.x - cx, y = o.y - cy - o.z, w = Math.abs(Math.cos(o.t * 10 + o.ph)) * 6 + 1.5;
       g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(o.x - cx, o.y - cy, 5, 2, 0, 0, TAU); g.fill();
@@ -70,5 +81,7 @@ function drawCentellaAir(cx, cy) {
       const x = o.x - cx, y = o.y - cy; for (let i = 0; i < 3; i++) { const p = rkOut(Math.min(1, f * 1.6 - i * 0.15)); if (p <= 0) continue; const d = 20 + p * 110, w = 20 + p * 40; g.save(); g.translate(x + Math.cos(o.a) * d, y + Math.sin(o.a) * d); g.rotate(o.a); g.globalAlpha = (1 - p) * 0.9; g.strokeStyle = i ? `rgb(${CT_SKY})` : '#fff'; g.lineWidth = 4 - i; g.beginPath(); g.ellipse(0, 0, w * 0.3, w, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); g.restore(); }
     }
   }
+  bolas.sort((p, q) => q.t - p.t); for (const o of bolas) { const u = tiras.find(L => { const q = L[L.length - 1]; return q.x === o.x0 && q.y === o.y0; }); if (u) u.push(o); else tiras.push([o]); }
+  for (const L of tiras) ctCinta(g, L, cx, cy);
   g.globalAlpha = 1;
 }

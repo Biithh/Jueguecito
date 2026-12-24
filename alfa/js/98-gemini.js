@@ -59,6 +59,7 @@ function gnBanana() {
 AIB.gnbanana = {
   draw(b, x, y, a) {
     const g = ctx; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr('250,204,21'), x - 24, y - 24, 48, 48); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    const PL = artGet('fx-platano'); if (PL) { const h = PL.height; g.save(); g.translate(x, y); g.globalAlpha = 0.3; g.drawImage(cdSoft('20,14,4'), -18, 2, 44, 36); g.globalAlpha = 1; g.rotate(game.t * 12); g.imageSmoothingQuality = 'high'; g.drawImage(PL, h, 0, h, h, -30, -30, 60, 60); g.restore(); if (Math.random() < 0.5) rfx({ k: 'gntw', x: b.x + rand(-6, 6), y: b.y + rand(-6, 6), life: 0.4, s: rand(3, 5) }); return; }
     const B = efEstHoja('gnbanana', 128, (q, H) => {   // plátano con sus aristas: cuerpo curvo que se afila, cara de luz, cara de sombra y rabito
       const m = 26, R0 = H * 0.62, cy = H * 0.42, W = u => H * 0.3 * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * u)), 0.62), A = u => -2.75 + u * 2.36, tira = (k0, k1, col, e = 0) => { q.fillStyle = col; q.beginPath(); for (let i = 0; i <= m; i++) { const u = i / m, r = R0 + (W(u) + e) * k0; q.lineTo(Math.cos(A(u)) * r, cy + Math.sin(A(u)) * r); } for (let i = m; i >= 0; i--) { const u = i / m, r = R0 + (W(u) + e) * k1; q.lineTo(Math.cos(A(u)) * r, cy + Math.sin(A(u)) * r); } q.closePath(); q.fill(); };
       tira(1, -1, '#6b430c', H * 0.05); tira(1, -1, '#f2b91c'); tira(1, 0.42, '#ffe26a'); tira(0.42, -0.2, '#ffd035'); tira(-0.55, -1, '#c98a10'); tira(0.86, 0.66, 'rgba(255,255,235,.75)');
@@ -170,7 +171,7 @@ aiReg('gn', {
     else if (k === 'gnpix') {   // píxeles de la imagen generada
       g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 11 * (1 - f * 0.4); efTesela(g, s, ['#facc15', `rgb(${GN_B})`, `rgb(${GN_V})`, `rgb(${GN_P})`][o.c]); g.restore();
     } else if (k === 'gnprompt') {   // cajita de «prompt» sobre Gemini
-      const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y - 46, sc = rkBack(Math.min(1, f * 5)), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, txt = 'Un plátano que explota'.slice(0, Math.ceil(f * 40));
+      const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y + 46, sc = rkBack(Math.min(1, f * 5)), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, txt = 'Un plátano que explota'.slice(0, Math.ceil(f * 40));
       g.save(); g.translate(px, py); g.scale(sc, sc); g.globalAlpha = al; g.font = '700 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
       g.fillStyle = '#0b1020'; aiRR(g, -64, -10, 128, 20, 10); g.fill(); g.strokeStyle = gnGrad(g, 0, 0, 64); g.lineWidth = 1.6; g.stroke();
       gnStar(g, -54, 0, 5, 0); g.fillStyle = gnGrad(g, -54, 0, 5); g.fill(); g.fillStyle = '#e2e8f0'; g.fillText(txt, -45, 0.5); g.textBaseline = 'alphabetic'; g.restore();

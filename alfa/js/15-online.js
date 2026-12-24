@@ -336,7 +336,7 @@ function playerDelta(Q, full, g) {
   return d;
 }
 const EN_FULL = ['type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
-const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
+const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp', 'seed', 'curve', 'hot', 'sprout', 'gold', 'tusk', 'side', 'ard', 'gbub', 'blEraser', 'tlDrill', 'mk', 'za'];   // los últimos solo cambian el dibujo: sin ellos el invitado ve la bala equivocada
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
@@ -384,7 +384,7 @@ function netSnapshot(g, F) {
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
     wa: walls.map(w => Object.assign(pack(w), { oi: oi(w) })),
     al: allies.map(al => Object.assign(pack(al), { cid: al.c.id, oi: oi(al) })),
-    mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1)]),
+    mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1), m.kind, m.nid || (m.nid = net.nid = (net.nid || 0) + 1)]),
     hz: hazards.filter(h => near(h, 400)).map(h => pack(h)),
     pa, bs,
     ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
@@ -555,7 +555,7 @@ function netApply(sn) {
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
   walls = sn.wa.map(w => Object.assign(w, { o: ownerOf(w) }));
   allies = sn.al.map(al => Object.assign(al, { c: charById(al.cid), o: ownerOf(al) }));
-  minions = sn.mn.map(m => ({ x: m[0], y: m[1], color: m[2], bob: m[3] }));
+  { const V = new Map(minions.map(m => [m.nid, m])); minions = sn.mn.map(m => Object.assign(V.get(m[5]) || {}, { x: m[0], y: m[1], color: m[2], bob: m[3], kind: m[4], nid: m[5] })); }   // el mismo brote sigue siendo el mismo: si no, «nacía» otra vez en cada actualización
   hazards = sn.hz;
   const fewFx = OPT.fx === 'bajo' || autoFew;
   sn.pa.forEach((q, i) => { if (!fewFx || i % 2 === 0) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] }); });
