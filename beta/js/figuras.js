@@ -934,7 +934,7 @@ const Figuras=(()=>{
   const q=o.pl?.gz===s&&!o.gzPhase?o.pl:{...o.pl,c,gz:s,gzForm:form};
   const L=GZ_LOOK[form?'s'+Math.min(3,form):s==='mv'&&o.red?'fire':s];
   const curvedPortrait=!o.pl||!!o.gzView||o.preview;
-  const k=curvedPortrait ? .96 : gzVis(q)*16/14;
+  const k=curvedPortrait ? 1.3 : gzVis(q)*16/14;
   ctx.scale(k,k);
   at(0,0,1,Math.PI/2-ang,()=>gzDraw(c,0,0,ang,{...o,pl:q,curvedPortrait}));
   const young=form>0&&form<3,hot=o.lit>.7||q.gzDorsal>0;
@@ -1166,7 +1166,7 @@ const Figuras=(()=>{
   }else if(id==='kaiju'){
    ctx.scale(sz,sz);reptile(c,o,ang)
   }else if(bespoke[id]){
-   const fit=o.noShadow&&!o.big&&o.roll===undefined?({paladin:.81,mechakaiju:.86,acechador:.88,voltio:.84}[id]||1):1;
+   const fit=o.noShadow&&!o.big&&o.roll===undefined?({paladin:.81,mechakaiju:.86,ghidorah:.86,vmechaghi:.86,acechador:.88,voltio:.84}[id]||1):1;
    ctx.scale(sz*fit,sz*fit);
    if(o.moving&&id!=='voltio'&&id!=='bola')ctx.translate(0,Math.sin(t*12)*.5);
    bespoke[id](o,t,o.recoil||0,c)

@@ -117,7 +117,7 @@ function mzSpaceBeam(Q, dmg, L, life) {   // dos haces arcoíris de los ojos (da
 
 // ---------------------------------------------------------------- Ataque total (ulti)
 function mz74Ult() {
-  P.breath = { phase: 'charge', t: 0.8, total: 0.8, ang: P.angle, tick: 0, len: 0, pal: 'red', wide: 1.2, eye: P.r + 4, sk: 1, mz: 74 };
+  P.breath = { phase: 'charge', t: 0.8, total: 0.8, ang: P.angle, tick: 0, len: 0, pal: 'red', wide: 1.2, eye: (P.r + 4) * 1.35, sk: 1, mz: 74 };
   const n = 10 + (P.evoUlt ? 10 : 0);
   for (let k = 0; k < n; k++) later(0.25 + k * 0.08, () => {
     const knee = k >= 10, s = k % 2 ? -1 : 1, a0 = P.angle + (knee ? Math.PI * 0.5 * s : 0), px = -Math.sin(P.angle), py = Math.cos(P.angle);
@@ -274,7 +274,7 @@ function mzTailDrill() {   // C: la cola pasa por encima y clava el taladro dela
 }
 // ---------------------------------------------------------------- Grito de protones (ulti)
 function mzMVUlt() {
-  P.breath = { phase: 'charge', t: 0.9, total: 0.9, ang: P.angle, tick: 0, len: 0, pal: 'red', wide: P.evoUlt ? 1.3 : 1.0, eye: P.r + 6, sk: 1, mz: 1, maxLen: 1400 };
+  P.breath = { phase: 'charge', t: 0.9, total: 0.9, ang: P.angle, tick: 0, len: 0, pal: 'red', wide: P.evoUlt ? 1.3 : 1.0, eye: (P.r + 6) * 1.35, sk: 1, mz: 1, maxLen: 1400 };
   if (P.evoUlt) H.shield(1.5);
 }
 function mzBeamMV(Q, b, cx, cy, w, fade) {   // láser rojo finísimo con hebras en espiral y pulsos que corren por él

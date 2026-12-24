@@ -21,16 +21,36 @@ const DuosVista = (() => {
     g.save(); poli(g, HOJA); g.clip(); g.strokeStyle = p[3]; g.globalAlpha = .9; for (const [w, a] of [[2.6, .9]]) { g.lineWidth = w; for (const L of [[[20, 6], [27, -10], [25, -36]], [[27, -10], [44, -30]], [[24, -3], [40, -12], [53, -11]], [[30, 2], [47, 7]], [[23, -14], [14, -27]]]) { g.beginPath(); for (const q of L) g.lineTo(q[0], q[1]); g.stroke(); } } g.restore();
     g.strokeStyle = p[2]; g.lineWidth = 1.4; poli(g, HOJA); g.stroke(); g.strokeStyle = '#e2bd84'; g.lineWidth = 3; for (const x of [10, 15, 20]) { g.beginPath(); g.moveTo(x, -6); g.lineTo(x + 3, 6); g.stroke(); }
   });
-  const boca = G => { const a = G.breath ? G.breath.ang : G.angle || 0, e = G.breath && G.breath.eye || 20; return [G.x + cos(a) * e, G.y + sin(a) * e]; };
-  // chorro de aliento que va curvado de un punto a otro
-  function chorro(x0, y0, x1, y1, w, p, t, al) { const p2 = curva(x0, y0, (x0 + x1) / 2 + 26 * sin(t * 9), min(y0, y1) - 34, x1, y1, 16), n = p2.length / 2, on = (k, v, m) => u => w * k * (.45 + .55 * u) * (1 + .16 * sin(u * v - t * m)); con(al, () => { suma(() => cinta(p2, on(2, 9, 26), p[1] + '55')); cinta(p2, on(1.18, 14, 34), p[0]); cinta(p2, on(.92, 17, 38), p[1]); cinta(p2, on(.6, 21, 44), p[2]); cinta(p2, on(.3, 13, 30), p[3]); for (let i = 0; i < n; i += 4) luz(p2[i * 2], p2[i * 2 + 1], w * 1.5, p[4], .4); luz(x1, y1, w * 2.6, p[4], .9); luz(x1, y1, w * 1.2, '255,255,255', .9); }); }
-  V.dusalto.s = (z, t) => { const f = sat(t / z.dur), h = sin(PI * f); sombra(0, 6, 34 - 14 * h, 18 - 8 * h, .45); if (f > .45) { const k = (f - .45) / .55, p = pal(z); con(k * .8, () => { suma(g => { g.strokeStyle = p[1]; g.lineWidth = 3; g.setLineDash([18, 12]); g.lineDashOffset = -t * 90; aro(g, 0, 0, 300 - 40 * k); g.setLineDash([]); }); luz(0, 0, 190 * k, p[4], .5); }); } };
-  V.dusalto.a = (z, t) => {
-    const f = sat(t / z.dur), H = 180, h = sin(PI * f) * H, p = pal(z), d = z.a, lado = cos(d) < 0 ? -1 : 1, cae = sua((f - .62) / .38), gi = lado * (-2.3 + 3.5 * cae) + (lado < 0 ? PI : 0), k = 1.05 + .75 * sua(f / .5), hx = lado * 20 + cos(gi) * 40 * k * .6, hy = -h - 14 + sin(gi) * 40 * k * .6;
-    const G = Duos.quien('kaiju'), carga = 1 - sat((f - .5) / .18); if (G && carga > 0) { const [bx, by] = boca(G); chorro(bx - z.x, by - z.y, hx, hy, 20, p, t, carga * sat(t / .08)); }
-    if (z.al) ficha('kong', '', 0, -h, d, 1.35, { swing: .4 });
+  const boca = G => { const a = G.breath ? G.breath.ang : G.angle || 0, e = G.breath && G.breath.eye || 44; return [G.x + cos(a) * e, G.y + sin(a) * e]; };
+  // Kong planta el hacha delante del aliento: la pinta su propia ficha, por debajo de los puños, y se va llenando de luz desde el filo
+  let FK = null; const APAGA = ['#1b222d', '#3c4859', '#728195', '#aebccc'], salto = q => FK || (q && q.x !== undefined && zones.find(z => z.k === 'dusalto' && hypot(z.x - q.x, z.y - q.y) < 90)) || null, carga = q => { const z = salto(q); return z && z.t < z.ca ? z : null; }, sinHacha = q => !!salto(q);
+  function hachaFicha(q) {
+    const z = carga(q); if (!z) return; const p = pal(z), g = ctx, u = sat(z.t / z.ca), k = .8 + .16 * sal(u), ti = u * .5, ox = sin(z.t * 70) * ti, oy = cos(z.t * 83) * ti; g.save(); g.translate(1 + ox, 9 + oy); g.rotate(PI / 2);
+    luz(38 * k, -8, 30 + 34 * u, p[4], .3 + .6 * u); pinta(hacha(APAGA), 25 * k, 0, 0, k); con(z.luz ? sua(u * 1.25) : 1, () => pinta(hacha(p), 25 * k, 0, 0, k)); con(sat((u - .55) / .45) * (.6 + .4 * sin(z.t * 40)), () => suma(() => pinta(hacha(p), 25 * k, 0, 0, k)));
+    if (BA && CA) { const r = BA.inverse().multiply(g.getTransform()).transformPoint({ x: 58 * k, y: -7 }); z._h = [r.x - CA[0], r.y - CA[1]]; } g.restore();
+  }
+  // el aliento contra el filo: se abre a los lados, da la vuelta y se mete dentro del hacha
+  function traga(z, t, p) {
+    const u = sat(t / z.ca), h = z._h || [cos(z.g) * 74, sin(z.g) * 74], on = z.luz ? sat((t - (z.al ? .2 : .04)) / .1) * (1 - sat((t - z.ca + .06) / .06)) : 0; if (z.rz) { const G = Duos.quien('kaiju'); if (G) { const [bx, by] = boca(G), x = bx - z.x, y = by - z.y, a = atan2(h[1] - y, h[0] - x), L = hypot(h[0] - x, h[1] - y); Alientos.recto('mv', x, y, a, L, 40, t, game.t, on); } }
+    if (on > 0) con(on, () => lugar(h[0], h[1], z.g, 1, () => {   // +X mira hacia Godzilla
+      luz(0, 0, 96, p[4], .9); for (const s of [-1, 1]) for (let i = 0; i < (pocos() ? 2 : 4); i++) { const f = (t * 3.4 + i / 4 + (s > 0 ? .12 : 0)) % 1, R = 26 + 11 * i + 16 * sd(floor(t * 3.4 + i / 4) + i * 5), Q = []; for (let j = 0; j <= 9; j++) { const v = sat(f * 1.5 - .5 + j / 9 * .5), b = v * 2.9; Q.push(8 * (1 - v) + R * (1 - cos(b)) * -.72 + 6, s * R * sin(b) * .95); } const al = sin(PI * f); con(al, () => { const w = 5 + 6 * sd(i * 3 + s); cinta(Q, n => w * 1.5 * sin(PI * n ** .7) * (1 + .25 * sin(n * 19 - t * 40 + i)), p[1]); cinta(Q, n => w * .7 * sin(PI * n ** .7), p[2]); }); }
+      for (let i = 0; i < (pocos() ? 5 : 11); i++) { const f = (t * 4 + sd(i * 3)) % 1, b = (sd(i * 7 + floor(t * 4 + sd(i * 3))) - .5) * 2.5, r = 18 + 74 * f; con(1 - f, () => cinta([cos(b) * r, sin(b) * r, cos(b) * (r + 16), sin(b) * (r + 16)], n => 5 * (1 - n), i % 3 ? p[2] : p[3])); }
+      luz(0, 0, 34, '255,255,255', .95);
+    }));
+    for (let i = 0; i < (pocos() ? 2 : 4); i++) { const a = sd(floor(t * 17) + i * 7) * T, r = 26 + 34 * u; chispazo(h[0] * .8, h[1] * .8, h[0] * .8 + cos(a) * r, h[1] * .8 + sin(a) * r, i * 9, 8, p[2], 1.4); }
+    for (let i = 0; i < (pocos() ? 6 : 14); i++) { const f = (t * 1.9 + i / 14) % 1, a = i * 2.4 + t, r = 120 * (1 - f); luz(h[0] * .7 + cos(a) * r, h[1] * .7 + sin(a) * r, 5 + 8 * f, p[4], .85 * f * u); }
+  }
+  V.dusalto.s = (z, t0) => {
+    if (t0 < z.ca) { const u = sat(t0 / z.ca), p = pal(z); sombra(0, 6, 34, 18, .45); luz(0, 0, 90 + 110 * u, p[4], .5 * u); if (z.luz) grietas(60 + 90 * u, z.seed, u, p[1], u); con(.5 * u, () => lugar(-cos(z.g) * 22, -sin(z.g) * 22, 0, 1, () => polvo(66, z.seed + floor(t0 / .45), t0 % .45, .45, '#c9b797'))); return; }
+    const f = sat((t0 - z.ca) / z.dur), t = t0, h = sin(PI * f); sombra(0, 6, 34 - 14 * h, 18 - 8 * h, .45); if (f > .45) { const k = (f - .45) / .55, p = pal(z); con(k * .8, () => { suma(g => { g.strokeStyle = p[1]; g.lineWidth = 3; g.setLineDash([18, 12]); g.lineDashOffset = -t * 90; aro(g, 0, 0, 300 - 40 * k); g.setLineDash([]); }); luz(0, 0, 190 * k, p[4], .5); }); }
+  };
+  V.dusalto.a = (z, t0) => {
+    const p = pal(z); if (t0 < z.ca) { if (z.al) { const f = sat(t0 / .24); CA = [0, 0]; BA = ctx.getTransform(); FK = z; ficha('kong', '', 0, -46 * sin(PI * f), z.g, 1.35, {}); FK = null; } traga(z, t0, p); return; }
+    const t = t0 - z.ca; if (t < .4) { pon(anillo([p[1], p[2], p[3]], 6, 72), 210 * sal(t / .4), z.seed, (1 - t / .4)); if (t < .14) luz(0, 0, 170, '255,255,255', 1 - t / .14); polvo(70, z.seed + 5, t, .4, '#c9b797'); }   // el hacha está llena: despega
+    const f = sat(t / z.dur), H = 180, h = sin(PI * f) * H, d = z.a, lado = cos(d) < 0 ? -1 : 1, cae = sua((f - .62) / .38), gi = lado * (-2.3 + 3.5 * cae) + (lado < 0 ? PI : 0), k = 1.35 + .45 * sua(f / .5), hx = lado * 20 + cos(gi) * 40 * k * .6, hy = -h - 14 + sin(gi) * 40 * k * .6;
+    if (z.al) { FK = z; ficha('kong', '', 0, -h, d, 1.35, { swing: .4 }); FK = null; }
     if (f > .6) { const n = 9, P2 = []; for (let i = 0; i <= n; i++) { const g2 = gi - lado * (1.9 * cae) * (1 - i / n), r = 62 * k; P2.push(lado * 20 + cos(g2) * r, -h - 14 + sin(g2) * r); } suma(() => { cinta(P2, u => 58 * u * cae, p[1] + '99'); cinta(P2, u => 26 * u * cae, p[2]); }); }
-    luz(hx, hy, 74 * k, p[4], .75); lugar(lado * 20, -h - 14, gi, lado < 0 ? 1 : 1, () => { ctx.save(); if (lado < 0) ctx.scale(1, -1); pinta(hacha(p), 38 * k * .62, 0, 0, k); ctx.restore(); });
+    luz(lado * 20 + cos(gi) * 62 * k, -h - 14 + sin(gi) * 62 * k, 46 * k, p[4], .7); lugar(lado * 20, -h - 14, gi, 1, () => { ctx.save(); if (lado < 0) ctx.scale(1, -1); pinta(hacha(p), 38 * k * .62, 0, 0, k); ctx.restore(); });
     for (let i = 0; i < (pocos() ? 2 : 5); i++) { const a = sd(floor(t * 16) + i * 7) * T, r = 44 * k; chispazo(hx, hy, hx + cos(a) * r, hy + sin(a) * r, i * 9, 9, p[2], 1.5); }
   };
   V.duhacha.s = (z, t) => {
@@ -136,7 +156,7 @@ const DuosVista = (() => {
   // El brazo es el de la propia ficha (figuras.js llama a brazoGoma en lugar de pintar el suyo): nace en el hombro, por debajo de la cabeza, y brazo y puño
   // son una sola pieza con un solo contorno. El Rasengan envuelve el puño: medio por detrás, medio por delante.
   let CA = null, BA = null;
-  const goma = u => zones.find(z => z.k === 'durasen' && z.t < 1.52 && z.t > 0 && hypot(z.x - u.x, z.y - u.y) < 60), mira = (u, x, y) => { if (u.c.id !== 'elastico' && u.c.id !== 'perrito') return null; CA = [x, y]; BA = ctx.getTransform(); const z = u.c.id === 'elastico' && goma(u); return z ? z.a : null; };
+  const goma = u => zones.find(z => z.k === 'durasen' && z.t < 1.52 && z.t > 0 && hypot(z.x - u.x, z.y - u.y) < 60), mira = (u, x, y) => { const kg = u.c.id === 'kong'; if (!kg && u.c.id !== 'elastico' && u.c.id !== 'perrito') return null; CA = [x, y]; BA = ctx.getTransform(); if (kg) { const z = zones.length && carga(u); return z ? z.g : null; } const z = u.c.id === 'elastico' && goma(u); return z ? z.a : null; };
   function contPuno(r) {   // contorno del puño mirando a +X
     const g = ctx; g.beginPath(); g.moveTo(-r * 1.02, -r * .5); g.bezierCurveTo(-r * .7, -r * .98, -r * .1, -r * 1.04, r * .4, -r * .9); g.bezierCurveTo(r * .86, -r * .84, r * 1.0, -r * .6, r * .92, -r * .42); g.bezierCurveTo(r * 1.08, -r * .28, r * 1.08, -r * .06, r * .96, r * .04); g.bezierCurveTo(r * 1.06, r * .18, r * 1.02, r * .4, r * .88, r * .46); g.bezierCurveTo(r * .9, r * .72, r * .66, r * .9, r * .34, r * .92); g.bezierCurveTo(-r * .1, r * 1.04, -r * .7, r * .98, -r * 1.02, r * .5); g.closePath();
   }
@@ -236,5 +256,5 @@ const DuosVista = (() => {
     for (const Q of players) if (Q.haT > 0 && !Q.dead) mano(Q, cx, cy); if (!me || me.dead || game.lobby || game.du || me.duoB > 0) return; const id = Duos.pareja(me); if (!id || me.ult < 1) return; const o = Duos.quien(id); if (!o || o === me || !Duos.cerca(me, o, o.res ? 540 : 700) || (!o.res && o.ult < 1)) return;
     const d = Duos.L.find(q => q.a === Duos.fam(me) || q.b === Duos.fam(me)), t = game.t, x0 = me.x - cx, y0 = me.y - cy, x1 = o.x - cx, y1 = o.y - cy, D = hypot(x1 - x0, y1 - y0); if (D < 60) return; const a = atan2(y1 - y0, x1 - x0), n = pocos() ? 4 : 9; for (let i = 0; i < n; i++) { const u = (t * .35 + i / n) % 1, r = 34 + (D - 68) * u; luz(x0 + cos(a) * r, y0 + sin(a) * r + 5 * sin(u * 12 + t * 3), 9, d.c[i % 2], .75 * sin(PI * u)); }
   }
-  return { rotulo, aire, goma, mira, brazoGoma, brazoLibre, golpeGoma };
+  return { rotulo, aire, goma, mira, brazoGoma, brazoLibre, golpeGoma, carga, sinHacha, hachaFicha };
 })();

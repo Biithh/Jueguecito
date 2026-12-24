@@ -212,7 +212,7 @@ aiReg('gq', {
 GZ_X.ult = { speed: () => 1.15, armor: () => 1, melee: gqUltMelee, ab: gqUltAb, ult: gqUltUlt, tick: gqUltTick, body: gqUltBody, ground: gqUltGround, gc: GQ_BLU, plate: 1.1,
   crack: (Q, t) => Q && Q.breath ? '#93c5fd' : null };
 GZ_X.earth = { speed: () => 0.85, armor: Q => (Q.gqShield > 0 ? 0.25 : 0.8) * (Q.gqLeg ? 0.85 : 1) * (Q.gqBark || 1), melee: gqEarthMelee, ab: gqEarthAb, ult: gqEarthUlt, tick: gqEarthTick, body: gqEarthBody, ground: gqEarthGround, air: gqEarthAir, gc: GQ_CYAN, plate: 1.4,
-  crack: Q => Q && Q.gqHeat > 0 ? '#ff9a3c' : null, scale: 1.7, hit: 1.4 };   // el Godzilla más grande de todos: se dibuja 1,7 veces más grande y su cuerpo ocupa un 40 % más
+  crack: Q => Q && Q.gqHeat > 0 ? '#ff9a3c' : null, scale: 1.5, hit: 1.4 };   // el Godzilla más grande de todos: se dibuja 1,5 veces más grande que los demás y su cuerpo ocupa un 40 % más
 GZ_KIT.ult = { perks: [
     { id: 'gqu_polvo', name: 'Polvo rojo denso', max: 3, desc: 'El Polvo rojo corroe un 40 % más.', apply: () => { P.gqDust = (P.gqDust || 1) + 0.4; } },
     { id: 'gqu_garras', name: 'Garras de Última', max: 3, desc: '+20 % de daño de los zarpazos.', apply: () => { P.gqClaw = (P.gqClaw || 1) + 0.2; } },

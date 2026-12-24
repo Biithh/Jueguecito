@@ -91,7 +91,7 @@ function useUlt() {
     game.shake = 25; return;
   }
   if (id === 'mechakaiju') {
-    P.breath = { phase: 'charge', t: 0.8, total: 0.8, ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, pal: 'red', wide: 1.2, eye: P.r + 4, taper: 140 };
+    P.breath = { phase: 'charge', t: 0.8, total: 0.8, ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, pal: 'red', wide: 1.2, eye: (P.r + 4) * 1.35, taper: 140 };
     for (let k = 0; k < 10; k++) later(k * 0.08, () => bulletOut(P.x, P.y, P.angle + rand(-1.2, 1.2), 520, 35 * P.wDmg, { life: 2.5, r: 7, color: '#ef4444', knock: 10, style: 'missile', homing: 5, boom: { r: 75, k: 1 }, mk: 1 }));
     return;
   }
@@ -578,6 +578,7 @@ function updateAbilities(dt) {
       const endLen=rayAncho(P.x+Math.cos(b.ang)*(b.eye||14),P.y+Math.sin(b.ang)*(b.eye||14),b.ang,fullLength,beamWidthNow()*(b.wide||1)/2);
       b.blocked=endLen<fullLength;
       b.len=b.boomed?Math.min(b.len,endLen):endLen;
+      if(b.tope>0&&b.len>b.tope){b.len=b.tope;b.blocked=false}   // Hacha atómica: el aliento muere en el hacha de Kong (duos.js)
       if (P.tailBeam || b.tail) {
         const n = nearestEnemy(P.x, P.y, 900);
         if (n) b.tailAng += clamp(angDiff(Math.atan2(n.y - P.y, n.x - P.x), b.tailAng), -4 * dt, 4 * dt);

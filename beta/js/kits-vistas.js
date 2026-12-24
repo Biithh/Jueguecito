@@ -36,6 +36,7 @@ const KitVistas=(()=>{
  function manos(q,id){}
  // Primero la postura del rayo (posturas.js), luego el agarre del arma, el gesto propio del kit y, si no tiene, el gesto común
  function pose(q,id,s){
+   if(id==='kong'&&typeof DuosVista!=='undefined'&&DuosVista.carga(q))return s>0?{x:4.5,y:23,a:-.2,k:1}:{x:4.5,y:17,a:-.2,k:1};   // las dos manos en el mango
    return Posturas.rayo(q,id,s)||Posturas.salto(q,s)||Posturas.golpe(q,id,s)||poseKit(q,id,s)||(Bocas.pose(q,id,-s)?undefined:Posturas.gesto(q,id,s))
  }
  function poseKit(q,id,s){

@@ -8,7 +8,7 @@
 const Duos = (() => {
   const { sin, cos, PI, min, max, hypot, atan2, floor } = Math, T = PI * 2, { zona, V, da, vivos, luego, tiembla } = Nuevas;
   const L = [
-    { k: 'hacha', a: 'kaiju', b: 'kong', n: 'Hacha atómica', c: ['47,140,255', '224,138,60'], como: 'Si el <b>aliento de Godzilla</b> da en Kong, su hacha se carga 6 s. Si Kong lanza entonces el <b>Salto del rey</b> (o ya está en el aire), cae con el hacha atómica y abre el suelo.' },
+    { k: 'hacha', a: 'kaiju', b: 'kong', n: 'Hacha atómica', c: ['47,140,255', '224,138,60'], como: 'Mientras Godzilla dispara su <b>aliento</b>, Kong lanza el <b>Salto del rey</b> por delante: planta el hacha, el aliento la carga y salta a abrir el suelo. Si el aliento le da antes, el hacha se queda cargada 6 s.' },
     { k: 'dominios', a: 'infinito', b: 'boxeador', n: 'Choque de dominios', c: ['120,170,255', '239,60,60'], como: 'Gojo abre su <b>Vacío sin límites</b> y Sukuna su <b>Santuario malévolo</b> (Q, y otra vez Q) de forma que se toquen: ninguno cede y el campo se parte en dos.' },
     { k: 'bola', a: 'saltarin', b: 'centella', n: 'Superestrella sónica', c: ['255,80,60', '60,130,255'], como: 'Mario lleva la <b>Superestrella</b> y se mete en el <b>Tornado</b> de Sonic (o Sonic lo embiste): los dos ruedan juntos, rebotando de enemigo en enemigo.' },
     { k: 'trueno', a: 'armadura', b: 'tronador', n: 'Unirrayo al 400 %', c: ['110,220,255', '255,214,90'], como: 'Iron Man lanza el <b>Unirrayo</b> durante la <b>Tormenta divina</b> de Thor (o mientras Thor le da con su rayo): la armadura se sobrecarga y el haz arrastra relámpagos.' },
@@ -31,17 +31,24 @@ const Duos = (() => {
   // ---------------------------------------------------------------- cuándo salta cada una
   const quemando = G => G.breath && G.breath.phase === 'fire' && !G.breath.twin;
   const toca = (G, K) => { const b = G.breath, dx = K.x - G.x, dy = K.y - G.y, l = dx * cos(b.ang) + dy * sin(b.ang), m = Math.abs(-dx * sin(b.ang) + dy * cos(b.ang)); return l > 0 && l < (b.len || 0) + 60 && m < 34 + asP(G, beamWidthNow) * (b.wide || 1) / 2 + K.r; };
+  const enfrente = (G, K) => { const D = hypot(K.x - G.x, K.y - G.y), a = atan2(K.y - G.y, K.x - G.x); return D > 90 && D < 760 && Math.abs(angDiff(a, G.breath.ang)) < .85 && rayClip(G.x, G.y, a, D) > D - 30; };   // el aliento se gira un poco para dar en el hacha
   const estilo = G => max(0, ST.indexOf(gzOf(G)));
   const SI = {
     hacha(d) {
       const G = jug('kaiju'), K = jug('kong');
-      if (G && K && quemando(G) && toca(G, K)) { if (!(K.haT > 0)) { sfx('ducarga'); withPlayer(K, () => { addText(K.x, K.y - 64, '¡Hacha cargada!', '#8fd8ff', 20, true, 1.3); Nuevas.pose('call', .6); }); } K.haT = CARGA; K.haC = estilo(G); }
-      if (!libre(d)) return; const alto = K && K.jump && K.jump.h >= 150 && !K.jump.du;
-      if (alto) { const al = K.haT > 0 ? null : socio('kaiju', K); if (K.haT > 0 || al) { const v = al ? 0 : K.haC; lanza(d, K, () => { const j = K.jump; j.du = 1; if (K._leap) K._leap = () => { for (const e of vivos(P.x, P.y, 240)) da(e, 380, { kb: 60, stun: 1 }); };   // su caída de siempre, sin su polvo
-           const f = j.t / j.total; j.total = max(j.total, 1.05); j.t = j.total * f; j.h = 180; K.hurtCd = max(K.hurtCd, j.t + .4); K.haT = 0; zona('dusalto', K.x, K.y, 40, j.t + .3, { mv: 1, sigue: 1, v, dur: j.t, al: 0, a: K.angle }); }, 3); return; } }
-      if (G && quemando(G) && G.breath.total - G.breath.t > .3) {   // Kong rescatado: salta él solo
-        const al = socio('kong', G); if (!al) return; const e = vivos(G.x, G.y, 620).sort((p, q) => vivos(q.x, q.y, 200).length - vivos(p.x, p.y, 200).length)[0]; if (!e) return; const v = estilo(G);
-        lanza(d, G, () => { al.duoT = 1.1; const z = zona('dusalto', al.x, al.y, 40, 1.05, { mv: 1, v, dur: 1.05, al: 1, a: atan2(e.y - al.y, e.x - al.x) }); z._al = al; z._d = [al.x, al.y, e.x, e.y]; }, 3);
+if (!libre(d)) return;
+      if (G && K && !K.jump && quemando(G) && toca(G, K)) { const v = K.haT || 0; K.haT = min(CARGA, v + 11 * DT); K.haC = estilo(G); if (v < .1) sfx('ducarga'); if (v < CARGA - .4 && K.haT >= CARGA - .4 && !(K._haA > game.t)) { K._haA = game.t + 4; withPlayer(K, () => { addText(K.x, K.y - 64, '¡Hacha cargada!', '#8fd8ff', 20, true, 1.3); Nuevas.pose('call', .6); }); } }
+      if (K && K.jump && K.jump.h >= 150 && !K.jump.du) {   // Salto del rey: antes de saltar se planta y el hacha se traga el aliento
+        const real = G && quemando(G) && enfrente(G, K), lista = K.haT > 1, al = real || lista ? null : socio('kaiju', K); if (!real && !lista && !al) return; const D2 = real ? G : al, ca = real ? .95 : al ? 1.05 : .45, v = real ? estilo(G) : al ? 0 : K.haC;
+        lanza(d, K, () => {
+          const j = K.jump; j.du = 1; j.t = j.total = 1.05; K.x = j.sx; K.y = j.sy; if (K._leap) K._leap = () => { for (const e of vivos(P.x, P.y, 240)) da(e, 380, { kb: 60, stun: 1 }); };   // su caída de siempre, sin su polvo
+          K.hurtCd = 0; K.duoI = ca + 1.45; K.haT = 0; const z = zona('dusalto', K.x, K.y, 40, ca + 1.35, { mv: 1, v, ca, dur: 1.05, al: 0, rz: al ? 1 : 0, luz: D2 ? 1 : 0, a: K.angle, g: D2 ? atan2(D2.y - K.y, D2.x - K.x) : K.angle }); z._K = K; z._G = real ? G : null; z._A = al; sfx('ducarga');
+        }, 4); return;
+      }
+      if (G && quemando(G) && G.breath.total - G.breath.t > .3) {   // Kong rescatado: se pone él delante del aliento
+        const al = socio('kong', G); if (!al) return; const b = G.breath, e = vivos(G.x, G.y, 620).sort((p, q) => vivos(q.x, q.y, 200).length - vivos(p.x, p.y, 200).length)[0]; if (!e) return; let R = 0; for (const r of [310, 280, 340, 250, 220, 190]) if (sitioLibre(G.x + cos(b.ang) * r, G.y + sin(b.ang) * r, 22) && rayClip(G.x, G.y, b.ang, r) >= r - 6) { R = r; break; } if (!R) return;
+        const X = G.x + cos(b.ang) * R, Y = G.y + sin(b.ang) * R, ca = 1.15;
+        lanza(d, G, () => { al.duoT = ca + 1.1; const z = zona('dusalto', al.x, al.y, 40, ca + 1.1, { mv: 1, v: estilo(G), ca, dur: 1.05, al: 1, rz: 0, luz: 1, a: atan2(e.y - Y, e.x - X), g: b.ang + PI }); z._al = al; z._G = G; z._d = [X, Y, e.x, e.y]; z._0 = [al.x, al.y]; sfx('ducarga'); }, 4);
       }
     },
     dominios(d) {
@@ -87,7 +94,15 @@ const Duos = (() => {
   // ---------------------------------------------------------------- lo que hace cada una (P = quien la lanza)
   const ps = {};
   ps.dusalto = (z, dt) => {
-    if (z.al) { const f = min(1, (z.t + dt) / z.dur), d = z._d, al = z._al; z.x = d[0] + (d[2] - d[0]) * f; z.y = d[1] + (d[3] - d[1]) * f; if (al) { al.x = z.x; al.y = z.y; al.duoT = .3; al.angle = z.a; } if (f < 1) return; } else if (P.jump) return;
+    const G = z._G, al = z._al, K = z._K;
+    if (z.t < z.ca) {   // cargando: Kong plantado, el aliento muere en el hacha
+      if (al) { const f = min(1, z.t / .24), o = z._0; z.x = o[0] + (z._d[0] - o[0]) * f; z.y = o[1] + (z._d[1] - o[1]) * f; al.x = z.x; al.y = z.y; al.duoT = .3; al.angle = z.g; }
+      else { if (!K || K.dead || !K.jump) { z.life = z.t; return; } K.jump.t = K.jump.total; K.x = z.x; K.y = z.y; }
+      if (z._A && !z._A.dead) { z._A.angle = z.g + PI; z._A.duoT = .3; }
+      const b = G && !G.dead && G.breath; if (b && (!al || z.t > .16)) { const D = hypot(z.x - G.x, z.y - G.y); b.tope = max(20, D - (b.eye || 14) - 122); b.t = max(b.t, .3); b.ang += clamp(angDiff(atan2(z.y - G.y, z.x - G.x), b.ang), -7 * dt, 7 * dt); } tiembla(4); return;
+    }
+    if (!z.y1) { z.y1 = 1; if (G && G.breath) { G.breath.tope = 0; G.breath.t = min(G.breath.t, .12); } game.flash = max(game.flash, .14); tiembla(15); sfx('dupum'); }
+    if (al) { const f = min(1, (z.t + dt - z.ca) / z.dur), d = z._d; z.x = d[0] + (d[2] - d[0]) * f; z.y = d[1] + (d[3] - d[1]) * f; al.x = z.x; al.y = z.y; al.duoT = .3; al.angle = z.a; if (f < 1) return; } else { z.x = P.x; z.y = P.y; if (P.jump) return; }
     if (z.ya) return; z.ya = 1; z.life = min(z.life, z.t + .05); const X = z.x, Y = z.y, v = z.v; zona('duhacha', X, Y, 480, 2.4, { a: z.a, v }); game.flash = max(game.flash, .35); tiembla(26); sfx('duhacha');
     for (const e of vivos(X, Y, 300)) da(e, 450, { stun: 1.3, kb: 60 }, X, Y); luego(.28, () => { for (const e of vivos(X, Y, 480)) da(e, 300, { stun: .5, kb: 50 }, X, Y); tiembla(14); });
   };
@@ -136,7 +151,9 @@ const Duos = (() => {
   for (const k in ps) (V[k] || (V[k] = {})).p = ps[k]; V.dubola.fin = finBola;
   // ---------------------------------------------------------------- bucle
   function dentro(dt) { if (!(P.duoB > 0)) return false; P.duoB = max(0, P.duoB - dt); if (P.star > 0) P.star = max(0, P.star - dt); P.moving = false; return true; }   // dentro de la bola ni se anda ni se ataca
+  let DT = .016;
   function paso(dt) {
+    DT = dt;
     if (game.du && (game.du.t += dt) > DURA) game.du = null; for (const Q of players) if (Q.duoI > 0) Q.duoI -= dt; for (const Q of players) if (Q.haT > 0) Q.haT = Q.dead ? 0 : max(0, Q.haT - dt); for (const al of allies) if (al.duoT > 0) al.duoT -= dt;
     if (game.lobby || game.trial || game.mode === 'hielo' || Jefes.quieto()) return; for (const d of L) SI[d.k](d);
   }

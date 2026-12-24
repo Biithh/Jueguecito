@@ -33,7 +33,7 @@ const Estilo = (() => {
   talla(1.17, 'tronador vreythor paragon vinjustice omniman espartano atlas_1 atlas_2 zeus ganondorf guts akuma cole triplet demonio lobo buu cyborg terminator jefemaestro vdarkages spawn vheroe vcarnage vvasto shrek po freddy vspringtrap hermano sentry vstevenrosa');
   talla(1.28, 'paladin allmight escanor venom dk bowser winston vmark1 aku heavy darkseid');
   talla(1.38, 'verde broly thanos vfixit vmaestro charizard');
-  talla(1.5, 'optimus eva01 kong');
+  talla(1.5, 'optimus eva01'); talla(1.42, 'kong'); talla(1.6, 'mothra'); talla(1.72, 'ghidorah'); talla(2.2, 'vmechaghi mechakaiju');   // al lado de Godzilla (gzVis en 84-godzilla.js), que es más grande que Kong
   // cada tanda se dibujó a una escala: las nuevas salían más grandes que las de siempre
   const NUEVOS = new Set(), ELENCO = new Set(), esc = c => { const t = TALLA[c.skin] || TALLA[c.id], b = NUEVOS.has(c.id) ? .86 : ELENCO.has(c.id) ? 1.06 : 1; return t ? t * b * 16 / c.r : b; };
   return { K, mix, tonos, puno, TALLA, talla, NUEVOS, ELENCO, esc };

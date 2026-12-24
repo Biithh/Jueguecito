@@ -162,7 +162,7 @@ function gzFlameSpray(Q) { const mx = Q.x + Math.cos(Q.angle) * (Q.r + 6), my = 
 
 // ---------------------------------------------------------------- habilidad (clic derecho)
 function gzAbility() {
-  const s = gzOf(P), base = { phase: 'charge', ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, eye: P.r + 4, taper: 140 };
+  const s = gzOf(P), base = { phase: 'charge', ang: P.angle, tailAng: P.angle + Math.PI, tick: 0, len: 0, eye: (P.r + 4) * gzVis(P), taper: 140 };
   if (GZ_X[s] && GZ_X[s].ab) { GZ_X[s].ab(base); return; }
   if (s === 'shin') {
     const f = P.gzForm || 1;
@@ -454,7 +454,7 @@ HEROES.gzmini = { head: '#2a1a17', suit: '#2a1a17', line: '#0d0706', fist: '#2a1
   face(g) { const r = g.r; for (const s of [-1, 1]) hcirc(r * 0.7, s * r * 0.25, 1, '#fecaca'); } };
 
 // ---------------------------------------------------------------- efectos en el suelo y en el aire
-function gzVis(Q) { const X = Q && Q.c && Q.c.id === 'kaiju' ? GZ_X[gzOf(Q)] : null; return X && X.scale || 1; }   // tamaño de dibujo de cada estilo (Earth es enorme)
+function gzVis(Q) { const X = Q && Q.c && Q.c.id === 'kaiju' ? GZ_X[gzOf(Q)] : null; return X ? 1.4 * (X.scale || 1) : 1.4; }   // tamaño de dibujo de cada estilo: todos más grandes que Kong, y Earth enorme
 function gzK(Q) { return Q.c.r / 14 * gzVis(Q); }   // de unidades del dibujo a píxeles del mundo
 const GZ_CH = { mv: GZ_BLUE, shin: GZ_PURP, m1: GZ_ICE, ult: '210,235,255', earth: '125,211,252' };   // color de la carga de cada estilo
 function gzChargeRGB(Q) { const s = gzOf(Q); return s === 'mv' && Q.redMode > 0 ? GZ_FIRE : GZ_CH[s] || GZ_ICE; }

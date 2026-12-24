@@ -2706,3 +2706,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: 4000 tiradas simuladas (ninguna repetida ni de un personaje que falte), las 70 variantes en partida, los 327 personajes y móvil, sin errores.
 - Economía: cambia. Las variantes eran gratis y ahora hay que conseguirlas.
 - Comprobado después: los diez jefes quedan expuestos en casi todas sus mecánicas (el Rey de los Huesos, 5 de 5); mejoras elegidas por el invitado, con el dedo, con efectos en bajo y desde un cofre; fusión con la G y ataque con la C desde dos pantallas (simulado).
+
+## Beta · Hacha atómica rehecha y tamaños de los kaijus (24-12-2026)
+- Hecho (pedido por el usuario): fuera el rayo curvo hacia el hacha. Kong se planta, el aliento de Godzilla choca contra el filo y lo carga, y entonces salta y golpea. Kong ya no parpadea transparente. Godzilla se ve más grande que Kong; Ghidorah, Mothra y los Mechagodzilla, a su escala.
+- Probado: dos jugadores, con aliado rescatado, hacha ya cargada, los seis alientos, en línea (simulado), móvil y efectos en bajo, sin errores. Mismos daños (380 + 450 + 300).
+- Solo cambia el dibujo del tamaño: el cuerpo que recibe golpes es el mismo.
