@@ -1383,7 +1383,7 @@ function drawPlayer(cx, cy) {
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
-    else efBurbuja(ctx, x, y, P.r + 14, '#60a5fa', P.shield < 1.5 ? 0.6 + 0.35 * Math.sin(P.shield * 25) : 0.95, game.t);
+    else lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
     ctx.globalAlpha = 1;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
@@ -2564,7 +2564,7 @@ function render() {
     const q = Math.min(1, game.flash * 1.3); ctx.fillStyle = '#fff6dc'; if (OPT.fx !== 'bajo') { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = q * 0.6; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = q * (q > 0.9 ? 0.45 : 0.15); ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
   }
-  lgPolvo(cx, cy); jdNivel(cx, cy, false);   // polvo de la llegada del jefe y subida de nivel
+  lgPolvo(cx, cy); lgCura(cx, cy); jdNivel(cx, cy, false);   // polvo de la llegada del jefe y subida de nivel
   jdRecoge(cx, cy);   // objetos recién cogidos (159-derrota.js)
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
