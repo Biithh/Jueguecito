@@ -19,6 +19,7 @@ function drawAiGround(cx, cy) {
 function drawAiAir(cx, cy) {
   const g = ctx, dt = Math.min(0.05, Math.max(0, game.t - (drawAiAir.t || game.t))); drawAiAir.t = game.t;
   for (const o of RFX) { if (o.t < 0) continue; const h = AIK[aiKey(o.k)]; if (h && h.air) { h.air(o, o.t / o.life, o.x - cx, o.y - cy, g); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
+  for (const z of zones) if (z.type === 'anvil' && z.t > 0) efYunque(g, z, z.x - cx, z.y - cy);
   for (const Q of players) { if (Q.dead || !Q.c) continue; const a = AIX[Q.c.id]; if (a && a.air) a.air(Q, cx, cy, dt); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
 }

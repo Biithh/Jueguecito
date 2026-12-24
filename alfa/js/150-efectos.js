@@ -977,3 +977,8 @@ function efMagma(g, x, y, wx, wy, R, t, al) {   // el suelo se vuelve corteza de
   q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, N, N); pon(0, 1); q.globalCompositeOperation = 'lighter'; pon(1, 0.4 + 0.3 * Math.sin(t * 5)); q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.drawImage(efEstHoja('magmaborde', 128, (b, H) => { const G = b.createRadialGradient(0, 0, 0, 0, 0, H); G.addColorStop(0, '#000'); G.addColorStop(0.8, 'rgba(0,0,0,.96)'); G.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = G; b.fillRect(-H, -H, H * 2, H * 2); }), 0, 0, N, N);
   g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; g.drawImage(efMgC, x - R, y - R, R * 2, R * 2); g.restore();
 }
+
+function efYunque(g, z, x, y) {   // yunque de Bugs en el aire y clavado: baja desde la cámara, rebota un pelo al aplastar y se deshace
+  if (!artGet('fx-enseres')) return; const u = clamp(z.t / 0.55, 0, 1), h = 1 - u * u, q = z.t - 0.55, sd = Math.round(z.x * 7 + z.y * 3), rot = (srnd(sd, 3001) - 0.5) * 0.9 + h * 1.6 * (srnd(sd, 3002) < 0.5 ? -1 : 1), sq = q > 0 && q < 0.2 ? 1 + 0.16 * Math.sin(q / 0.2 * Math.PI) : 1;
+  g.save(); g.globalAlpha = Math.min(1, z.t / 0.14) * (q < 0 ? 0.55 + 0.45 * u : 1) * clamp((z.life - z.t) * 3, 0, 1); efEnser(g, 'yunque', x, y - 26 * h, 84 * (1 + 0.95 * h) * sq, rot, 0); g.restore();
+}

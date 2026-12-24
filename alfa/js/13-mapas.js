@@ -1961,7 +1961,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
       if (z.t <= 0) { ctx.restore(); return; }
       if (q > 0) { ctx.globalAlpha = ou; efCrater(ctx, x, y, 0.42, sd); if (q < 0.4) efOnda(ctx, x, y, 24 + 80 * (q / 0.4), 0.1 + q * 2, '#d8b48a', 1 - q / 0.4); }
       ctx.globalAlpha = (0.2 + 0.5 * u) * ou; const sr = 44 + 50 * h; ctx.drawImage(cdSoft('6,8,14'), x + 5 + 40 * h - sr, y + 7 + 60 * h - sr * 0.8, sr * 2, sr * 1.6);
-      const sq = q > 0 && q < 0.16 ? 1 + 0.14 * Math.sin(q / 0.16 * Math.PI) : 1; ctx.globalAlpha = Math.min(1, z.t / 0.12) * ou; efEnser(ctx, 'yunque', x, y, 74 * (1 + 2.1 * h) * sq, rot, 0); ctx.restore(); return;
+      ctx.restore(); return;   // el yunque va por encima de los enemigos: efYunque, en drawAiAir
     }
     const f = Math.max(0, Math.min(1, z.t / 0.55)), fall = (1 - f) * 260, fade2 = Math.min(1, (z.life - z.t) * 3);
     ctx.globalAlpha = fade2;
