@@ -2695,6 +2695,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Hecho: telón de entrada en cada mapa; noche de la base en efectos bajos; proyectiles, tajos, estrella de Mario, bomba de Isaac, lanza de hielo y Spinjitzu rehechos; puñetazos definitivos de Luffy y Deku y flecha de fuego de Sukuna con onda de aire; inventos de Doraemon y babosita modelados en Blender; esfera de ChatGPT; las rayas y arcos de grosor fijo de unos cuarenta personajes ahora se afilan.
 - Añadido después: bolas de fuego con llamas, círculo de runas al conjurar, notas musicales modeladas, zarpazos con filo, chispas en forma de cometa, estallidos grandes que se abren y dejan ver, cascotes de verdad (Verde, Broly, Josuke), tinta de Enten y el suelo del concierto de Miku, que baila como un ecualizador.
 - Añadido al final: portada con fotos del propio juego, menús de Logros, Pausa y Teletransportador, telón con el nombre del mapa, suelo chamuscado, brazo entero en la ulti de Luffy, puños perfilados, fuego de Tanjiro, humo blando en Peacemaker y McQueen, una sola cola en el Alien y cuenta atrás de la TNT por encima de los enemigos.
+- Iconos: las 414 técnicas (y las de las variantes) tienen emblema propio en vez de una bola de luz.
 - Textos: coma decimal en toda la partida, nombres de botón en vez de teclas en el móvil y rótulos que no se pisan.
 - Probado: los 138 personajes en la prueba automática, sin errores; capturas en efectos altos y bajos. Sin probar: gráfica y móvil reales, sonido de oído y conexión real.
 - Equilibrio: igual.

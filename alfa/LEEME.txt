@@ -5,3 +5,7 @@ Es una copia completa del juego principal (raíz del repositorio) del 22-12-2026
 Aquí se pueden hacer cambios sin tocar el juego principal ni la beta.
 Se juega abriendo alfa/index.html o en https://biithh.github.io/Jueguecito/alfa/
 Comparte el guardado (claves asedio_*) con el juego principal y la beta, porque está en la misma web.
+
+CREDITOS
+Siluetas de los iconos de tecnicas (img/arte/fx-emblemas.webp): game-icons.net, de Lorc, Delapouite y colaboradores.
+Licencia CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Modificadas: relieve, color y contorno propios.

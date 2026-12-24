@@ -545,6 +545,10 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - `mdCharco` (charco de la jeringa del Médico) y `zoCuenta` (cuenta atrás de la TNT, por encima de los enemigos).
     - `efBocanada` con radio menor de 44 sale con bordes duros: para humo blando, 45 o más.
     - Camping: las canoas y la pata nadan por aguas libres (`CAN` en `146-fotos.js`); si se mueve algo del lago, repasar sus elipses.
+  - **Emblemas de las técnicas (24-12-2026)**: cada habilidad, C y ulti tiene su silueta en relieve, también las variantes. `157-emblemas.js` (`EMB[id]` = `[habilidad, C, ulti]`) lo escribe `arte/emblemas.py`; no editarlo a mano.
+    - Cambiar o añadir uno: tocar `arte/datos-emblemas.json` (`mapa` y `formas`), luego `node arte/emblemas.js carpeta` y `python arte/emblemas.py carpeta`. Personaje nuevo → añadirlo al `mapa` (si falta, sale el botón sin emblema).
+    - Las siluetas vienen de game-icons.net (CC BY 3.0): **el crédito de Ajustes y de `LEEME.txt` es obligatorio**, no quitarlo.
+    - Los dibuja `Fulgor.icono` (HUD, vestuario, mejoras y botones del móvil); `hudC` pone el de la C en su barra.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
 ### Cómo se ejecuta, se prueba y se publica
