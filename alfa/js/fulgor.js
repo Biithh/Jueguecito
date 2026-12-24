@@ -30,7 +30,7 @@ elastico K W KW
 motosierra I N BI
 cadena X BO B
 escarcha C CH CW
-hechicero OG J TG
+hechicero OG G TG
 mercenario X E DW
 velocista P A TP
 paladin H K EV
@@ -40,7 +40,7 @@ mancha R W RU
 tirano I W OY
 lobo W X D
 demonio GB B B
-topo E G EW
+topo E E EW
 paragon U C KL
 aracnido J JW JN
 psiquico N G AVN
@@ -96,20 +96,20 @@ angel L D LV
 medico I X HW
 ingeniero K W HP
 ritmo M U MW
-escudera H J LW
-bola N J HE
+escudera H K LW
+bola N K HE
 estrella I W DS
 golem E K EV
 mechakaiju H I UA
 glacial C I CN
-subaru T Y OY
+subaru T O OY
 enten R U RX
 claude D G SG
 chatgpt N P MU
 grok P X PH
 gemini D F SD
-copilot P J HU
-perplexity G M GS
+copilot P H HU
+perplexity H M HS
 metaai D H OP
 duo F P BV
 vegeta W U AU
@@ -133,7 +133,7 @@ doraemon O P OD
 aang U N RUN
 frieren H U FS
 gambito I Z ZX
-shangchi J G GU
+shangchi O G GU
 genji I X IU
 joker Y X XI
 doom G K AV
@@ -297,6 +297,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      if(q.redMode>0||s===2&&(!q.gz||q.gz==='mv'))return ['#ff370d','#ffba24'];
      if(q.pinkMode)return ['#ff288d','#ffbaff']
    }
+   if(id==='aventurero'){if(s===2||q.grass>0&&s!==0)return ['#22b84a','#c6ff9e'];if(q.demonSword&&s!==0)return ['#e01c24','#ffab6e']}
    if(id==='infinito'&&s>0)return s===1?['#ff183d','#ff8d8a']:['#7936fd','#54bfff'];
    if(id==='vegeta'&&s===2||id==='gohan'&&s===0)return ['#ffa408','#fffc7e'];
    if(id==='todoroki'&&s===1||id==='espartano'&&s>0)return ['#ff4a17','#ffd344'];
@@ -477,6 +478,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        glow(0,0,w*2.9,fire,o*.54);ctx.restore()
      }break;
    case 'C': // hielo facetado con reflejo y ramificación de escarcha
+     if(id==='huesos'){for(let i=0;i<(ult?16:9);i++){b=i*T/(ult?16:9)+k;t=sat(f*3.2-seed(i+k)*.6)*sat((1-f)*4);l=r*(.26+seed(i+8)*.22)*t;if(l<26)continue;at(0,0,b);ctx.translate(v*(.4+.14*seed(i)),0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(o*2.4);snBone(0,0,l,5+2*seed(i+3),'#f8fafc','#0b1424');ctx.restore()}break}   // Sans: huesos que brotan, no cristales
      for(let i=0;i<(ult?16:9);i++){
        b=(id==='todoroki'?PI*(i/16+.5):i*T/(ult?16:9)+k);
        t=sat(f*2.6-seed(i+k)*.75);l=r*(.24+seed(i+8)*.31)*t;
@@ -562,6 +564,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        oval(r*t,0,l*.27,l,0,h,3,o*sin(t*PI),-1.65,1.65)
      }ctx.restore();break;
    case 'L': // abanico de plumas
+     if(v>1&&artGet('fx-alas')){   // un par de alas de luz que se abren a los lados de quien lanza (fx-alas), y plumas que se sueltan
+       const k=v/165,ab=min(1,d*1.5)-.25*max(0,sin(f*9)),L=o*min(1,(1-f)*2.4);ctx.save();ctx.rotate(a);
+       for(const q of [-1,1]){efAla(ctx,-6,q*8,q,k,ab,c,L*.62);ctx.globalCompositeOperation='screen';efAla(ctx,-6,q*8,q,k*.97,ab,h,L*.55);ctx.globalCompositeOperation='source-over'}
+       ctx.restore();break
+     }
      for(const side of [-1,1]){
        ctx.save();ctx.scale(side,1);
        for(let i=0;i<11;i++){
@@ -598,12 +605,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        }
      }break;
    case 'O':
-     ctx.globalCompositeOperation='source-over';
-     ctx.beginPath();ctx.arc(0,0,v*.59,0,T);fill('#070524',o*.82);
-     ctx.globalCompositeOperation='lighter';
-     oval(0,0,v*.6,v*.6,0,c,13,o*.32);oval(0,0,v*.6,v*.6,0,h,2,o);
-     for(let i=0;i<3;i++)oval(0,0,v*(.98+i*.09),v*(.18+i*.06),-.28+i*.08,c,2,o,theta+i,theta+i+4.8);
-     star(v*.59*cos(theta),v*.59*sin(theta),22,h,o);break;
+     {const R=v*(ult?.95:.82),A=sat(o*1.25),C1=efRGB(c),C2=efRGB(h),q=(im,s,g,al)=>{ctx.save();ctx.rotate(g);ctx.globalAlpha=al;ctx.drawImage(im,-s,-s,s*2,s*2);ctx.restore()};   // vórtice: fondo hondo, brazos de energía que se enroscan a dos velocidades y un frente que lo cierra
+     ctx.save();ctx.globalCompositeOperation='source-over';q(cdSoft('7,5,36'),R*1.05,0,A*.8);q(efEspiral(C1,5),R,-theta*2.6,A*.85);
+     ctx.globalCompositeOperation='lighter';q(efEspiral(C2,5),R*.74,-theta*4.1,A*.8);if(!few)q(efEspiral(C1,5),R*1.16,-theta*1.6+2,A*.35);
+     efOnda(ctx,0,0,R*1.04,f*.8,c,A*.55,true);ctx.restore();star(0,0,R*.3*(1-f),h,o)}break;
    case 'P':case 'Z':
      for(let i=0;i<(kind==='P'?22:8);i++){
        b=i*2.4+theta;l=v*(.46+.68*seed(k+i));
@@ -1440,7 +1445,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  }
  function over(cx,cy){
    if(!enabled())return;
-   ctx.save();ctx.globalCompositeOperation='lighter';
+   ctx.save();ctx.globalCompositeOperation='lighter';const lleno=impacts.length>12;   // un golpe a una multitud: el destello de cada uno basta, sin tantas chispas que se tapan entre sí
    for(let i=impacts.length-1;i>=0;i--){
      const e=impacts[i],f=(game.t-e.t)/e.life;
      if(f>=1||f<0){impacts.splice(i,1);continue}
@@ -1452,7 +1457,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        ctx.restore();ctx.globalCompositeOperation='lighter';continue
      }
      if(efImpacto(ctx,0,0,0,e.crit?'#ffb32e':c,f,r*(e.crit?1.75:1.4),Math.floor(e.x*3+e.y+e.t*50),e.crit)){
-       ctx.globalCompositeOperation='lighter';glow(0,0,r*1.5,c,.3*o);sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?9:4,Math.floor(e.x),1.5);ctx.restore();continue
+       ctx.globalCompositeOperation='lighter';if(!lleno||i%3===0)glow(0,0,r*1.5,c,.3*o);if(!lleno||e.crit||i%2)sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?(lleno?4:9):lleno?2:4,Math.floor(e.x),1.5);ctx.restore();continue
      }
      if(!few||e.crit)oval(0,0,r*(.4+f)*.7,r*(.4+f),0,h,2,o*.76);
      sparks(r*1.85,f,c,h,o,few?5:e.crit?18:10,Math.floor(e.x),4.8);

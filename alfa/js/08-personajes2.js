@@ -266,7 +266,7 @@ function updateCharExtras(dt) {
     if (br.t <= 0) P.barrage = null;
   }
   if (P.tstop > 0) P.tstop -= dt;
-  if (id === 'anima' && Math.random() < dt * 2.5) texts.push({ x: P.x + rand(-40, 40), y: P.y - 30 + rand(-20, 10), txt: 'ゴ', color: '#a855f7', size: 18, bold: true, t: 0, life: 1 });   // aura amenazante
+  if (id === 'anima' && Math.random() < dt * 2.5) texts.push({ x: P.x + (P.tstop > 0 ? (Math.random() < 0.5 ? -1 : 1) * rand(74, 116) : rand(-40, 40)), y: P.y - 30 + rand(-20, 10), txt: 'ゴ', color: '#a855f7', size: 18, bold: true, t: 0, life: 1 });   // aura amenazante (con el tiempo parado, a los lados: encima está el reloj)
   if (id === 'giro' && P.orbitYo) {   // yoyós girando alrededor
     const o = P.orbitYo; o.t -= dt; o.ang += dt * 7; o.tick -= dt;
     if (o.tick <= 0) { o.tick = 0.12; for (let k = 0; k < 2; k++) { const a = o.ang + k * Math.PI, x = P.x + Math.cos(a) * 85, y = P.y + Math.sin(a) * 85; for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, x, y) < (16 + e.r) ** 2) damageEnemy(e, 12 * P.wDmg); } }
@@ -427,7 +427,7 @@ function updateCharExtras(dt) {
     } else if ((P.aura || 0) > 40 && Math.random() < (P.aura / 100) * 0.4) { const a = Math.random() * TAU; particles.push({ x: P.x + Math.cos(a) * 18, y: P.y + Math.sin(a) * 18, vx: 0, vy: -rand(40, 90), t: 0, life: 0.5, color: '#c084fc', size: 3 }); }
   }
   if (P.flyF > 0) { P.flyF -= dt; if (Math.random() < 0.5) particles.push({ x: P.x + rand(-20, 20), y: P.y + rand(-20, 20), vx: 0, vy: 0, t: 0, life: 0.3, color: 'rgba(167,139,250,.6)', size: 6 }); if (P.flyF <= 0) { P.flyF = 0; explosionAt(P.x, P.y, 120 * P.wDmg, 150, '#a78bfa'); game.shake = Math.max(game.shake, 12); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
-  if (P.tunnel) { P.tunnel.t -= dt; if (P.tunnel.t <= 0) { const T = P.tunnel; P.tunnel = null; P.x = T.tx; P.y = T.ty; pushOutSolids(P); moleHole(true); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 100 * 100) { stun(e, 1.1); damageEnemy(e, 20 * P.wDmg); } addText(P.x, P.y - 40, '¿Qué pasa aquí?', '#e5e7eb', 14, true, 0.8); sfx('dig'); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
+  if (P.tunnel) { P.tunnel.t -= dt; if (P.tunnel.t <= 0) { const T = P.tunnel; P.tunnel = null; P.x = T.tx; P.y = T.ty; pushOutSolids(P); moleHole(true); for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 100 * 100) { stun(e, 1.1); damageEnemy(e, 20 * P.wDmg); } addText(P.x, P.y - 62, '¿Qué pasa aquí?', '#e5e7eb', 14, true, 0.8); sfx('dig'); P.hurtCd = Math.max(P.hurtCd, 0.4); } }
   if (P.grass > 0) { P.grass -= dt; if (Math.random() < 0.3) particles.push({ x: P.x + rand(-14, 14), y: P.y + rand(-14, 14), vx: 0, vy: -40, t: 0, life: 0.4, color: '#4ade80', size: 3 }); }
   if (P.c.id === 'perrito' && P.giant > 0) { P.stompT = (P.stompT || 0) - dt; if (P.stompT <= 0) { P.stompT = 0.3; for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r * 1.8 + e.r) ** 2) damageEnemy(e, 14 * P.wDmg); } }
   if (P.pbub > 0) { P.pbub -= dt; for (const e of enemies) { if (e.dead || e.type === 'jefe') continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1, min = P.r + 34 + e.r; if (d < min) { e.x = P.x + dx / d * min; e.y = P.y + dy / d * min; } } }

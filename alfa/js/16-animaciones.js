@@ -98,6 +98,7 @@ function animSkin(c) {
 }
 function animSuit(c) { const H = HEROES[c.id]; return (H && H.suit) || c.body || c.color; }
 function drawPalm(x, y, ang, sz, col) {   // mano abierta vista desde arriba
+  if (col === '#78716d') return drawFist(x, y, ang, sz * 0.9, col);
   { const T = efHoja('fx-palma', efPiel(col), 208, 208); if (T) { const s = sz * 1.32; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const N = efHoja('fx-palma', '#0c0810', 208, 208), a0 = ctx.globalAlpha; ctx.save(); ctx.translate(sz * 0.14, sz * 0.28); ctx.rotate(ang); ctx.globalAlpha = a0 * 0.3; ctx.drawImage(N, -s, -s, s * 2, s * 2); ctx.restore(); ctx.rotate(ang); ctx.globalAlpha = a0 * 0.7; const e = s + Math.max(0.8, sz * 0.07); ctx.drawImage(N, -e, -e, e * 2, e * 2); ctx.globalAlpha = a0; } else ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // mano modelada (arte/enseres.py palma)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45);

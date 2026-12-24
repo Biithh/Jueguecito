@@ -364,6 +364,7 @@ body.cine #touchUI{opacity:0;pointer-events:none}
 .opts input[type=range]{--v:70%;-webkit-appearance:none;appearance:none;width:240px;height:12px;padding:0;border:0;border-radius:8px;background:linear-gradient(90deg,#ffd45e,#f7a928 var(--v),rgba(4,6,12,.8) var(--v));box-shadow:inset 0 1px 3px rgba(0,0,0,.6);cursor:pointer}
 .opts input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6deea 45%,#7a879d);border:2px solid #232a38;box-shadow:0 2px 5px rgba(0,0,0,.6)}
 .opts input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6deea 45%,#7a879d);border:2px solid #232a38}
+@media (max-height:820px) and (min-width:641px){.opts{gap:1px;padding:8px 20px}.opts label{padding:3px 0}.seg{padding:3px}.seg button{padding:5px 12px}#options{gap:9px}}
 @media (max-width:640px){.opts label{flex-wrap:wrap}.opts input[type=range]{width:100%}}
 @media (max-height:520px){.overlay h2,.overlay .title{font-size:28px}.overlay{gap:8px;padding:8px 12px}.opts{gap:0;padding:6px 14px}.opts label{padding:3px 0;font-size:13.5px}.seg button{padding:5px 10px;font-size:12.5px}}
 

@@ -118,7 +118,7 @@ function sqWhip() {
 function sqBarrier() {
   P.sqOrb = 3.5; P._sqOrbHit = new Map();
   rkRing(P.x, P.y, 10, 70, 0.3, 4, SQ_B, 0); rkGlow(P.x, P.y, 80, 0.2, SQ_B);
-  rfx({ k: 'sqword', x: P.x, y: P.y - 46, w: '十環', life: 0.9, rot: 0 });
+  rfx({ k: 'sqword', x: P.x, y: P.y + 86, w: '十環', life: 0.9, rot: 0 });
   sfx('magic');
 }
 const SQ_ORB_R = 58;
@@ -249,9 +249,7 @@ aiReg('sq', {
       if (f < 0.7) for (let k = 0; k < (OPT.fx === 'bajo' ? 2 : 5); k++) { const a = o.rot + k * TAU / 5 + 0.3; efRelamp(g, x + Math.cos(a) * o.R * 0.5, y + Math.sin(a) * o.R * 0.5, x + Math.cos(a) * o.R * 1.6, y + Math.sin(a) * o.R * 1.6, SQ_B, k * 5 + Math.floor(game.t * 16) + o.rot, (0.7 - f) * 1.3, 2.6, 0, 1); }
     } else if (o.k === 'sqarc') {   // surco del látigo en el suelo
       const al = 1 - f;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * al; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 3;
-      for (const q of [0.55, 0.8, 1]) { g.beginPath(); g.arc(x, y, o.L * q, o.a - o.arc, o.a + o.arc); g.stroke(); }
-      g.restore();
+for (const [q, w] of [[0.78, 0.5], [1, 0.8]]) efArco(g, x, y, o.L * q, 0.62 + 0.3 * f, '#cfb58c', w * al, o.a, o.arc * 2);   // tierra que levanta el látigo
     }
   },
 });

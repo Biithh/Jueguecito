@@ -62,7 +62,7 @@ function pmSonicFx(Q, range, arc, a) {
   for (let i = 0; i < (full ? 22 : 14); i++) { const aa = a + (full ? Math.random() * TAU : rand(-arc / 2, arc / 2)), d = rand(60, range), px = Q.x + Math.cos(aa) * d, py = Q.y + Math.sin(aa) * d; later(d / 1200, () => kjDust(px, py, rand(14, 24), 0.6, Math.cos(aa) * rand(120, 240), Math.sin(aa) * rand(120, 240))); }
   for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - Q.x, e.y - Q.y), ea = Math.atan2(e.y - Q.y, e.x - Q.x), da = Math.atan2(Math.sin(ea - a), Math.cos(ea - a)); if (d > range + e.r || (!full && Math.abs(da) > arc / 2)) continue;
     later(d / 1100, () => { rkRing(e.x, e.y, e.r * 0.6, e.r + 16, 0.25, 3, '224,242,254'); rfx({ k: 'pmspark', x: e.x, y: e.y, life: 0.16, s: e.r + 8, a: ea + Math.PI }); }); }
-  if (full) rfx({ k: 'pmword', x: Q.x, y: Q.y - 70, life: 0.8, w: '¡BOOOOM!', big: 1 });
+  if (full) rfx({ k: 'pmword', x: Q.x, y: Q.y - 104, life: 0.8, w: '¡BOOOOM!', big: 1 });
   else rfx({ k: 'pmword', x: Q.x + Math.cos(a) * range * 0.45, y: Q.y + Math.sin(a) * range * 0.45 - 20, life: 0.7, w: '¡BOOM!', big: 1 });
 }
 

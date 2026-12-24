@@ -130,17 +130,20 @@ function mz74Ult() {
 function mzArco(g, at, L, seg, w, al, [x0, y0, x1, y1], s) {   // haz arcoíris continuo: los colores se funden y corren hacia delante, con halo, cuerpo y alma blanca
   if (!(L > 2)) return; const R = [[255, 70, 84], [255, 158, 44], [255, 232, 74], [84, 240, 128], [70, 178, 255], [172, 104, 255]], N = Math.min(40, Math.max(4, Math.ceil(L / 26))), q = g.createLinearGradient(x0, y0, x1, y1);
   for (let i = 0; i <= N; i++) { const v = (((i / N * L / 34 - game.t * 9 + s) % 6) + 6) % 6, a = R[Math.floor(v)], b = R[(Math.floor(v) + 1) % 6], k = v % 1; q.addColorStop(i / N, `rgb(${a.map((c, n) => Math.round(c + (b[n] - c) * k)).join(',')})`); }
-  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); for (let d = 0; ; d = Math.min(L, d + seg)) { const [x, y] = at(d); d ? g.lineTo(x, y) : g.moveTo(x, y); if (d >= L) break; } g.strokeStyle = q;
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.16; g.lineWidth = w * 2.3; g.stroke(); g.globalAlpha = al * 0.32; g.lineWidth = w * 1.5; g.stroke(); g.globalAlpha = al * 0.95; g.lineWidth = w * 0.8; g.stroke(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, w * 0.2); g.stroke(); g.restore();
+  const low = OPT.fx === 'bajo', paso = low ? 16 : 8, C = [], T = game.t; for (let d = 0; ; d = Math.min(L, d + paso)) { C.push([...at(d), d]); if (d >= L) break; }
+  // la cinta tiene cuerpo: se afina al salir del ojo, engorda y adelgaza con el giro y lleva nervios de luz que corren
+  const cinta = (k, fino, fase) => { const A = [], B = []; for (let n = 0; n < C.length; n++) { const p = C[Math.max(0, n - 1)], u = C[Math.min(C.length - 1, n + 1)], h = Math.atan2(u[1] - p[1], u[0] - p[0]), d = C[n][2], v = Math.min(1, 0.25 + d / 90) * (fino ? 0.35 + 0.65 * Math.abs(Math.sin(d * 0.021 - T * 11 + fase)) : 0.78 + 0.22 * Math.sin(d * 0.03 - T * 14 + s) + 0.08 * Math.sin(d * 0.13 - T * 37)), r = w * k * v / 2, nx = -Math.sin(h), ny = Math.cos(h); A.push([C[n][0] + nx * r, C[n][1] + ny * r]); B.push([C[n][0] - nx * r, C[n][1] - ny * r]); } g.beginPath(); A.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); for (let n = B.length - 1; n >= 0; n--) g.lineTo(B[n][0], B[n][1]); g.closePath(); g.fill(); };
+  g.save(); g.lineJoin = 'round'; g.fillStyle = q; g.globalCompositeOperation = 'lighter'; for (const [k, o] of low ? [[2.2, 0.22]] : [[4.2, 0.1], [3, 0.14], [2, 0.24]]) { g.globalAlpha = al * o; cinta(k, false, 0); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.9; cinta(1.05, false, 0); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff'; g.globalAlpha = al * 0.35; cinta(0.62, true, s); g.globalAlpha = al * 0.95; cinta(0.3, true, s);
+  if (!low) for (let n = 0; n < Math.min(16, L / 40); n++) { const v = T * (1.1 + srnd(n, 6101)) + srnd(n, 6102), f = v % 1, z = Math.floor(v) * 17 + n, c = C[Math.min(C.length - 1, Math.floor(C.length * Math.min(1, srnd(z, 6103) + f * 0.12)))], r = 2 + 3 * (1 - f), o = (srnd(z, 6104) - 0.5) * w * (1 + 3 * f), h = Math.atan2(y1 - y0, x1 - x0); g.globalAlpha = al * Math.sin(Math.PI * f); g.drawImage(cdSoft('255,255,255'), c[0] - Math.sin(h) * o - r, c[1] + Math.cos(h) * o - r, r * 2, r * 2); }
+  g.restore();
 }
 function mzBeam74(Q, b, cx, cy, w, fade) {   // láser naranja del pecho + dos haces arcoíris de los ojos que se cruzan al final
   const g = ctx, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = b.len || 0, t = game.t;
   const ox = Q.x - cx + ux * Q.r * 0.3, oy = Q.y - cy + uy * Q.r * 0.3, ex = ox + ux * L, ey = oy + uy * L;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   // láser del pecho
-  g.globalAlpha = fade * 0.22; g.strokeStyle = `rgb(${MZ_HOT})`; g.lineWidth = w * 1.3; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, ey); g.stroke();
-  g.globalAlpha = fade * 0.9; g.strokeStyle = '#ff6a1a'; g.lineWidth = w * 0.42 * (0.9 + 0.1 * Math.sin(t * 50)); g.stroke();
-  g.globalAlpha = fade; g.strokeStyle = '#fff1d0'; g.lineWidth = w * 0.13; g.stroke();
+  g.globalCompositeOperation = 'source-over'; efChorro(g, ox, oy, a, L, w * 0.62, fade, '#ff6a1a', 60); g.globalCompositeOperation = 'lighter';
   // haces arcoíris de los ojos: bandas de colores que corren hacia delante
   for (const s of [-1, 1]) {
     const sx = Q.x - cx + ux * Q.r * 0.75 + px * s * Q.r * 0.3, sy = Q.y - cy + uy * Q.r * 0.75 + py * s * Q.r * 0.3, seg = 18, n = Math.max(1, Math.ceil(L / seg));
@@ -376,7 +379,7 @@ function mzAir(Q, cx, cy) {
   if (Q.breath && Q.breath.phase === 'charge' && Q.breath.sk) mzChargeFx(Q, cx, cy);
   if (mzShield(Q) && skOf(Q) === SKD.mz74) {   // arcos azules que giran con la cabeza alrededor de la barrera
     const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t; g.save(); g.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 3; k++) { g.globalAlpha = 0.5; g.strokeStyle = k ? `rgb(${MZ_BLU})` : '#dbeafe'; g.lineWidth = 4 - k; g.beginPath(); g.arc(x, y, 60 + k * 12, t * 9 + k * 2.1, t * 9 + k * 2.1 + 1.3); g.stroke(); }
+for (let k = 0; k < 2; k++) efTajo(g, x, y, 62 + k * 16, t * 9 + k * 3.1, 2.2, 1, 0.12, k ? '#5aa9ff' : '#bfe0ff', 0.55 - k * 0.12);
     g.restore();
   }
 }

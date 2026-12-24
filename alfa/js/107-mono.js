@@ -137,6 +137,15 @@ AIB.dmspike = {
 
 // ---------------------------------------------------------------- piel de plátano (C)
 function dmBanana(z, x, y, fade) {
+  const im = artGet('fx-platano');
+  if (im) {   // la piel cae girando desde la mano, se aplasta al tocar el suelo y deja una pasta resbaladiza con brillos que corren
+    const g = ctx, u = Math.min(1, z.t / 0.32), alto = (1 - u) * (1 - u) * 70, gol = z.t > 0.32 ? Math.exp(-(z.t - 0.32) * 9) * Math.cos((z.t - 0.32) * 26) : 0, giro = (z.x * 0.013 + z.y * 0.007) % TAU + (1 - u) * 7, ab = rkBack(clamp((z.t - 0.24) / 0.3, 0, 1));
+    const M = efHoja('fx-mancha', '#fff0a6', 384, 384); g.save(); g.translate(x, y);
+    if (M && ab > 0) { for (let i = 0; i < 3; i++) { const q = (i + (Math.abs(z.x) | 0)) % 4, s = z.r * (1.06 - i * 0.26) * ab; g.save(); g.rotate(i * 2.1 + z.x); g.globalAlpha = (0.34 + i * 0.05) * fade; g.drawImage(M, (q % 2) * 192, (q >> 1) * 192, 192, 192, -s, -s, s * 2, s * 2); g.restore(); }
+      g.globalCompositeOperation = 'lighter'; const B = cdSoft('255,250,214'); for (let i = 0; i < 7; i++) { const a = srnd(i, 3611) * TAU, d = z.r * 0.8 * Math.sqrt(srnd(i, 3612)), p = Math.max(0, Math.sin(z.t * 1.7 + i * 1.9)), w = 9 + 9 * srnd(i, 3613); g.globalAlpha = 0.5 * p * fade; g.drawImage(B, Math.cos(a) * d - w, Math.sin(a) * d - w * 0.34, w * 2, w * 0.68); } g.globalCompositeOperation = 'source-over'; }
+    g.globalAlpha = 0.34 * fade * (1 - alto / 110); g.drawImage(cdSoft('20,14,4'), -34 + alto * 0.2, -26 + alto * 0.35, 70, 58);
+    const s = 68 * (1 + alto / 110); g.translate(0, -alto); g.rotate(giro); g.globalAlpha = fade; g.scale(1 + gol * 0.16, 1 + gol * 0.16); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, im.height, im.height, -s / 2, -s / 2, s, s); g.restore(); g.globalAlpha = 1; return;
+  }
   const g = ctx, age = z.t, k = rkBack(Math.min(1, age / 0.25)), rot = (z.x * 0.013 + z.y * 0.007) % TAU;
   g.save(); g.globalAlpha = 0.18 * fade; g.fillStyle = '#fde047'; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.fill();   // zona resbaladiza
   g.globalAlpha = 0.45 * fade; g.strokeStyle = '#fde047'; g.lineWidth = 1.5; efAlcance(g, x, y, z.r);

@@ -43,6 +43,11 @@ function drawIrMissile(b, x, y, a) {
 }
 
 // ---------------------------------------------------------------- unirrayo
+function irUniFx(s, cx, cy) {   // Unirrayo: sale del reactor del pecho, llega a la punta con el proyectil que hace el daño y se afina hasta apagarse
+  const Q = s.o || P, u = s.t / s.life, len = Math.min(s.range, 30 + s.t * 1600), fade = Math.min(1, (1 - u) * 2.2), w = (s.w || 27) * (0.35 + 0.65 * fade), b = { ang: s.ang, len: Math.max(8, len - 14), eye: 14 }, q = { x: Q ? Q.x : s.x, y: Q ? Q.y : s.y };
+  if (s.color === '#ef4444') { const dx = -Math.sin(s.ang) * (s.dy || 0), dy = Math.cos(s.ang) * (s.dy || 0), g = ctx, ex = q.x - cx + dx + Math.cos(s.ang) * len, ey = q.y - cy + dy + Math.sin(s.ang) * len, z = w * 2.4; drawBeam(q.x - cx + dx + Math.cos(s.ang) * 14, q.y - cy + dy + Math.sin(s.ang) * 14, s.ang, b.len, w, fade, 'red'); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fade; g.drawImage(rkGlowSpr('239,68,68'), ex - z, ey - z, z * 2, z * 2); g.restore(); return; }   // Rayo doble de Cíclope
+  drawBeam(q.x - cx + Math.cos(s.ang) * 14, q.y - cy + Math.sin(s.ang) * 14, s.ang, b.len, w, fade, 'blue'); irBeamFx(q, b, cx, cy, w * 0.8, fade);
+}
 function irBeamFx(Q, b, cx, cy, w, fade) {
   const g = ctx, ox = Q.x - cx + Math.cos(b.ang) * (b.eye || 14), oy = Q.y - cy + Math.sin(b.ang) * (b.eye || 14), ex = ox + Math.cos(b.ang) * b.len, ey = oy + Math.sin(b.ang) * b.len, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter';

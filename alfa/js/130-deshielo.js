@@ -622,7 +622,7 @@ function dhProxyTick() {   // quietos en su sitio y sin estados; si el motor los
 // antes de mover al jugador (11-bucle.js): congelado no hace nada
 function dhPrePlayer(Q, dt) {
   Q._dhox = Q.x; Q._dhoy = Q.y;
-  if (DHX.frz > 0) { DHX.frz -= dt; mouse.down = false; if (DHX.frz <= 0) { dhIceBreakFx(Q.x, Q.y); dhText(Q.x, Q.y - 40, '¡Libre!', '#e0f2fe', 15); } updateCam(dt); return true; }
+  DHX.libre = Math.max(0, (DHX.libre || 0) - dt); if (DHX.frz > 0) { DHX.libre = 1.4; DHX.frz -= dt; mouse.down = false; if (DHX.frz <= 0) { dhIceBreakFx(Q.x, Q.y); dhText(Q.x, Q.y - 40, '¡Libre!', '#e0f2fe', 15); } updateCam(dt); return true; }
   return false;
 }
 // después: el hielo es sólido (los que vuelan o van bajo tierra pasan por encima y salen fuera al aterrizar)
@@ -806,7 +806,7 @@ function dhBossHit(d, crit) {
   if (B.hp <= 0) dhBossWin();
 }
 function dhFreezeMe(x, y) {
-  if (DHX.frz > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
+  if (DHX.frz > 0 || DHX.libre > 0 || !me || me.dead) return; DHX.frz = 1.6; dhSnd('freeze'); game.flash = 0.12; game.shake = Math.max(game.shake || 0, 6);
   dhRing(me.x, me.y, 8, 70, 0.4, DHV.boss.cube[0], 4); dhChips(me.x, me.y, 10, undefined, 160, DHV.boss.cube[0]); dhText(me.x, me.y - 78, DHV.boss.trap, dhTrapCol(), 14, 1.4);
 }
 function dhBossTick(dt) {
@@ -821,6 +821,7 @@ function dhBossTick(dt) {
   const vx = clamp(tx, cam.x + 90, cam.x + VW - 90), vy = clamp(ty, cam.y + Math.min(170, VH * 0.4), cam.y + VH - 70);
   B.x += (vx - B.x) * Math.min(1, dt * 1.2); B.y += (vy - B.y) * Math.min(1, dt * 1.2); B.a = Math.atan2(pl.y - B.y, pl.x - B.x);
   if (Math.random() < dt * 8) dhP(B.x + rand(-30, 30), B.y + rand(-10, 20), rand(-10, 10), rand(10, 30), rand(0.6, 1), 10, 24, 'steam', false, { drag: 1 });
+  if (DHX.frz > 0) B.atkT = Math.max(B.atkT, 0.9);   // mientras estás preso no prepara otro golpe
   B.atkT -= dt; if (B.nk === undefined) B.nk = (B.t * 7 | 0) % 2;   // el ataque se decide antes para poder avisarlo
   if (B.atkT <= 0) { const k = B.nk; B.nk = undefined;
     if (k === 0) {   // abanico de carámbanos
@@ -1074,6 +1075,7 @@ function dhAir(cx, cy) {
     if (B.fl > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = B.fl * 5; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 34, 0, TAU); c.fill(); c.restore(); } }
   if (DHX.win && DHX.win.t < 4 && me) { const W = DHX.win, f = W.t / 4, x = W.x - cx + Math.sin(W.t * 9) * 8, y = W.y - cy - 30 - f * f * 900; c.save(); c.globalAlpha = 1 - f; dhBossDraw(x, y, -Math.PI / 2, t, 0.8); c.restore(); }
   // tú congelado
+  if (DHX.libre > 0 && !(DHX.frz > 0) && me) efBurbuja(c, me.x - cx, me.y - cy, 30 + 2 * Math.sin(t * 9), `rgb(${DHV.boss.glow})`, Math.min(1, DHX.libre * 2.5) * 0.85, t);   // tregua al soltarte
   if (DHX.frz > 0 && me) dhCube(c, me.x - cx, me.y - cy, 24, Math.min(1, DHX.frz * 3));
   // flecha hacia el hielo que queda
   if (DHX.arrow && me) { const a = Math.atan2(DHX.arrow[1] - me.y, DHX.arrow[0] - me.x), r = 54 + Math.sin(t * 6) * 4; c.save(); c.translate(me.x - cx + Math.cos(a) * r, me.y - cy + Math.sin(a) * r); c.rotate(a); c.fillStyle = '#e0f2fe'; c.strokeStyle = '#0c2236'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -9); c.lineTo(-2, 0); c.lineTo(-6, 9); c.closePath(); c.stroke(); c.fill(); c.restore(); }
@@ -1131,7 +1133,7 @@ function dhHud() {   // centro y derecha
   if (DHX.combo >= 3 && !DHX.wPop) { const k = clamp(1 - (DHX.t - DHX.comboT) / 1.5, 0, 1), sz = 20 + Math.min(16, DHX.combo / 12); c.textAlign = 'center'; c.globalAlpha = 0.45 + 0.55 * k; c.font = `900 ${Math.round(sz)}px Segoe UI, sans-serif`; c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 5;
     const tx = `×${DHX.combo}`; c.strokeText(tx, cxm, y + 70); c.fillStyle = DHX.combo >= 100 ? '#f472b6' : DHX.combo >= 50 ? '#a78bfa' : DHX.combo >= 25 ? '#7dd3fc' : '#e0f2fe'; c.fillText(tx, cxm, y + 70);
     c.fillStyle = 'rgba(6,14,26,.6)'; c.beginPath(); c.roundRect(cxm - 70, y + 76, 140, 20, 8); c.fill(); c.font = 'bold 11px Segoe UI, sans-serif'; c.fillStyle = '#e2e8f0'; c.fillText(`COMBO · gotas +${Math.round(Math.min(1, DHX.combo / 100) * 100)} %`, cxm, y + 86); c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(cxm - 40, y + 90, 80 * k, 3); c.globalAlpha = 1; }
-  if (DHX.cmbPop) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, VH * 0.3); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
+  if (DHX.cmbPop) { const P2 = DHX.cmbPop, f = P2.t / 1.6, s = f < 0.15 ? 0.6 + f / 0.15 * 0.6 : f < 0.25 ? 1.2 - (f - 0.15) * 2 : 1; c.save(); c.globalAlpha = f > 0.75 ? (1 - f) / 0.25 : 1; c.translate(cxm, Math.max(VH * 0.3, DHX.toasts.length ? y + 140 + DHX.toasts.length * 50 : 0)); c.scale(s, s); c.rotate(-0.05); c.textAlign = 'center'; c.font = '900 38px Segoe UI, sans-serif'; c.lineJoin = 'round'; c.strokeStyle = '#0b1220'; c.lineWidth = 8; c.strokeText(P2.s, 0, 0); c.fillStyle = P2.c; c.fillText(P2.s, 0, 0); c.font = '800 15px Segoe UI'; c.lineWidth = 4; c.strokeText(`Combo de ${P2.n}`, 0, 24); c.fillStyle = '#fff'; c.fillText(`Combo de ${P2.n}`, 0, 24); c.restore(); }
   // avisos
   DHX.toasts.forEach((T, i) => { const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, yy = y + 112 + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34;
     panel(cxm - tw / 2, yy - 16, tw, 44); c.fillStyle = T.c; c.fillRect(cxm - tw / 2, yy - 16, 4, 44); if (T.ic) dhIcon(c, T.ic, cxm - tw / 2, yy + 6, 46); c.textAlign = 'center'; c.font = 'bold 16px Segoe UI, sans-serif'; c.fillText(T.t, cxm, yy + 3); c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.fillText(T.sub || '', cxm, yy + 21); c.globalAlpha = 1; });

@@ -119,6 +119,22 @@ function dyLoseFx(Q, x, y, lost) {   // racha perdida: humo, la llama se apaga y
 // ---------------------------------------------------------------- «Duo furioso» (ulti): oscuridad roja, ojos encendidos, picotazos y mobs aterrados
 function dyAngry(Q) { return dyIsDuo(Q) && !Q.dead && Q.angryDuo > 0; }
 function dyAnyAngry() { for (const Q of players) if (dyAngry(Q)) return true; return false; }
+const dySombraSpr = () => efEstHoja('dysombra', 460, (q, H) => {   // cabeza de búho hecha de sombra: plumas en capas, penachos, discos de los ojos hundidos, ceño y pico
+  const u = H / 115, P = (n, R, w, h, c, a0, a1, sd) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (i + 0.5) / n + (srnd(i, sd) - 0.5) * 0.12, r = R * (0.95 + 0.1 * srnd(i, sd + 1)); q.save(); q.translate(Math.cos(a) * r * u, Math.sin(a) * r * 0.94 * u); q.rotate(a); q.beginPath(); q.moveTo(-h * 0.5 * u, -w * u); q.quadraticCurveTo(h * 0.35 * u, -w * u, h * u, 0); q.quadraticCurveTo(h * 0.35 * u, w * u, -h * 0.5 * u, w * u); q.closePath(); q.fillStyle = c; q.fill(); q.strokeStyle = 'rgba(255,70,60,.16)'; q.lineWidth = 0.9 * u; q.beginPath(); q.moveTo(-h * 0.2 * u, 0); q.lineTo(h * 0.86 * u, 0); q.stroke(); q.restore(); } };
+  const G = q.createRadialGradient(0, 0, 30 * u, 0, 0, 112 * u); G.addColorStop(0, 'rgba(20,2,4,.85)'); G.addColorStop(0.6, 'rgba(26,3,6,.5)'); G.addColorStop(1, 'rgba(40,4,8,0)'); q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { q.save(); q.translate(s * (34 + i * 7) * u, (-46 + i * 7) * u); q.rotate(-Math.PI / 2 + s * (0.42 + i * 0.13)); q.beginPath(); q.moveTo(-10 * u, -9 * u); q.quadraticCurveTo(26 * u, -9 * u, (50 - i * 9) * u, 0); q.quadraticCurveTo(24 * u, 8 * u, -10 * u, 9 * u); q.closePath(); q.fillStyle = ['#1c0507', '#260709', '#30090b', '#3a0c0e'][i]; q.fill(); q.restore(); }   // penachos
+  P(26, 66, 9.5, 20, '#1a0506', 0, TAU, 3721); P(23, 55, 9, 19, '#260809', 0.1, TAU + 0.1, 3723); P(18, 43, 8.5, 18, '#340b0d', 0, TAU, 3725); q.fillStyle = '#2a090b'; q.beginPath(); q.ellipse(0, 2 * u, 42 * u, 38 * u, 0, 0, TAU); q.fill();
+  for (const s of [-1, 1]) { for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; q.save(); q.translate(s * 21 * u, -5 * u); q.rotate(a); q.fillStyle = i % 2 ? '#47110f' : '#3a0d0d'; q.beginPath(); q.moveTo(7 * u, -3.4 * u); q.quadraticCurveTo(20 * u, -3 * u, 25 * u, 0); q.quadraticCurveTo(20 * u, 3 * u, 7 * u, 3.4 * u); q.fill(); q.restore(); } const D = q.createRadialGradient(s * 21 * u, -5 * u, 2, s * 21 * u, -5 * u, 17 * u); D.addColorStop(0, '#050001'); D.addColorStop(0.75, '#0c0203'); D.addColorStop(1, 'rgba(12,2,3,0)'); q.fillStyle = D; q.beginPath(); q.arc(s * 21 * u, -5 * u, 17 * u, 0, TAU); q.fill(); }
+  q.fillStyle = '#160304'; for (const s of [-1, 1]) { q.beginPath(); q.moveTo(0, 2 * u); q.quadraticCurveTo(s * 16 * u, -22 * u, s * 52 * u, -34 * u); q.quadraticCurveTo(s * 26 * u, -36 * u, 0, -18 * u); q.closePath(); q.fill(); }   // ceño
+  const B = q.createLinearGradient(-8 * u, 8 * u, 9 * u, 26 * u); B.addColorStop(0, '#a4502a'); B.addColorStop(1, '#3c1208'); q.fillStyle = B; q.beginPath(); q.moveTo(-9 * u, 8 * u); q.quadraticCurveTo(0, 1 * u, 9 * u, 8 * u); q.quadraticCurveTo(7 * u, 22 * u, 0, 31 * u); q.quadraticCurveTo(-7 * u, 22 * u, -9 * u, 8 * u); q.fill();
+});
+function dySombra(g, x, y, S, k, t) {   // el búho de sombra que se cierne detrás: alas que se alzan despacio, cuerpo de plumas y ojos encendidos bajo el ceño
+  const z = S / 56, b = 0.5 + 0.5 * Math.sin(t * 1.9); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(x, y);
+  for (const s of [-1, 1]) { g.save(); g.scale(s, 1); g.rotate(-0.42 - 0.22 * b); efAla(g, 26 * z, 4 * z, 1, 0.68 * z, 0.55 + 0.45 * b, '#3a0c10', 0.8 * k, '#7a1418'); g.restore(); }
+  g.globalAlpha = 0.84 * k; const R = 78 * z * (1 + 0.02 * b); g.drawImage(dySombraSpr(), -R, -R, R * 2, R * 2); g.globalCompositeOperation = 'lighter';
+  const pa = Math.sin(t * 1.7) > 0.96 ? 0.12 : 1, e = R / 115; for (const s of [-1, 1]) { const X = s * 21 * e, Y = -5 * e, h = 11 * e; g.globalAlpha = 0.95 * k; g.drawImage(rkGlowSpr(DY_RED), X - h * 2.6, Y - h * 2.6 * pa, h * 5.2, h * 5.2 * pa); g.save(); g.beginPath(); g.moveTo(X - s * h * 1.5, Y + h * 0.3); g.lineTo(X + s * h * 1.7, Y - h * 1.15); g.lineTo(X + s * h * 1.7, Y + h * 2); g.lineTo(X - s * h * 1.5, Y + h * 2); g.closePath(); g.clip(); const q = g.createRadialGradient(X, Y, 0, X, Y, h); q.addColorStop(0, '#fff3d8'); q.addColorStop(0.35, '#ff7a4a'); q.addColorStop(1, '#d3121c'); g.fillStyle = q; g.globalCompositeOperation = 'source-over'; g.beginPath(); g.ellipse(X, Y, h, h * pa, 0, 0, TAU); g.fill(); g.fillStyle = '#1a0204'; g.beginPath(); g.ellipse(X, Y, h * 0.24, h * 0.72 * pa, 0, 0, TAU); g.fill(); g.restore(); g.globalCompositeOperation = 'lighter'; }
+  g.restore(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
 function dyRageFx(Q, cx, cy) {
   const st = Q._dy || (Q._dy = { s: 0, fr: 0, pop: 0, ang: 0 }), on = dyAngry(Q), t = game.t, g = ctx, x = Q.x - cx, y = Q.y - cy;
   if (on && !st.ang) {   // arranque: estallido de plumas y una tormenta de notificaciones rojas
@@ -136,11 +152,8 @@ function dyRageFx(Q, cx, cy) {
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.12) { const fa = Math.random() * TAU; dyFeathers(Q.x + Math.cos(fa) * Q.r, Q.y + Math.sin(fa) * Q.r, 1, fa, 0.3, 160); }
   // la sombra gigante del búho que se cierne detrás de él, con los ojos encendidos (el «Duo que te vigila»)
-  const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 52, by = y + Math.sin(ba) * 52 - 6, S = 56 * (0.9 + 0.1 * k) + Math.sin(t * 2) * 2;
-  g.globalAlpha = 0.5 * k; g.fillStyle = '#0a0202'; g.beginPath(); g.ellipse(bx, by, S, S * 0.92, 0, 0, TAU); g.fill();
-  for (const s2 of [-1, 1]) { g.beginPath(); g.moveTo(bx + s2 * S * 0.35, by - S * 0.8); g.lineTo(bx + s2 * S * 0.95, by - S * 1.25); g.lineTo(bx + s2 * S * 0.8, by - S * 0.45); g.closePath(); g.fill(); }
-  g.globalCompositeOperation = 'lighter';
-  for (const s2 of [-1, 1]) { const ex = bx + s2 * S * 0.38, ey = by - S * 0.2, bl = Math.sin(t * 1.7) > 0.96 ? 0.15 : 1; g.globalAlpha = 0.8 * k * bl; g.drawImage(rkGlowSpr(DY_RED), ex - 22, ey - 22 * bl, 44, 44 * bl); g.globalAlpha = 0.9 * k * bl; g.fillStyle = '#ffd0d0'; g.beginPath(); g.ellipse(ex, ey, 5, 5 * bl, 0, 0, TAU); g.fill(); }
+  const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 80, by = y + Math.sin(ba) * 80 - 6, S = 56 * (0.9 + 0.1 * k) + Math.sin(t * 2) * 2;
+  dySombra(g, bx, by, S, k, t);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 function dyRageAir(Q, cx, cy) {   // por encima: ojos rojos que dejan estela, venas de enfado y picotazos

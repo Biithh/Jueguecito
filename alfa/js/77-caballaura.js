@@ -41,11 +41,10 @@ function cbTxt(x, y, txt, s, gold) { rfx({ k: 'cbtxt', x, y, txt, s, gold: gold 
 function drawCbWave(b, x, y, a) {   // media luna de fuego morado (ondas con mucha aura, ulti y C)
   const g = ctx, R = b.r * 2.1, t = game.t;
   g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  g.globalAlpha = 0.3; g.drawImage(rkGlowSpr(CB_P), -R * 1.4, -R * 1.4, R * 2.8, R * 2.8);
-  const spr = cbFlameSpr(CB_P);
-  for (let k = -2; k <= 2; k++) { const th = k * 0.36, px = -R * 0.55 + Math.cos(th) * R, py = Math.sin(th) * R, l = R * (0.9 + 0.35 * Math.sin(t * 22 + k * 2)); g.globalAlpha = 0.65; g.save(); g.translate(px, py); g.rotate(th * 0.4 - Math.PI / 2 - Math.PI); g.drawImage(spr, -R * 0.3, -l * 0.9, R * 0.6, l); g.restore(); }   // llamas que se quedan atrás
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.6; g.strokeStyle = '#3b0764'; g.lineWidth = R * 0.7; g.beginPath(); g.arc(-R * 0.55, 0, R, -0.85, 0.85); g.stroke(); g.globalCompositeOperation = 'lighter';   // cuerpo oscuro: contraste en suelos claros
-  for (const [w, a2, c] of [[R * 0.5, 0.6, CB_P], [R * 0.22, 0.6, CB_L], [R * 0.07, 0.85, CB_W]]) { g.globalAlpha = a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.arc(-R * 0.55, 0, R, -0.85, 0.85); g.stroke(); }
+  g.globalAlpha = 0.45; g.drawImage(rkGlowSpr(CB_P), -R * 2, -R * 1.9, R * 3.6, R * 3.8);
+  const n = OPT.fx === 'bajo' ? 7 : 11, q0 = (b._cb || (b._cb = 1 + Math.random() * 9)) * 3; let ok = true;
+  for (const [op, al, k] of [['source-over', 0.95, 1], ['lighter', 0.55, 0.72]]) { g.globalCompositeOperation = op; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, th = u * 1.15, X = -R * 0.7 + Math.cos(th) * R * 1.12, Y = Math.sin(th) * R * 1.25, l = R * (2.5 - 1.25 * u * u) * k * (0.85 + 0.2 * Math.sin(t * 23 + i * 2.4 + q0)); ok = efLengua(g, 'morado', X, Y, l, Math.PI - th * 0.34 + 0.12 * Math.sin(t * 15 + i), t + i * 0.13 + q0, al, i % 2) && ok; } }   // un frente curvo de llamas que se peinan hacia atrás
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffffff'; g.globalAlpha = 0.9; g.beginPath(); g.arc(-R * 0.7, 0, R * 1.2, -0.95, 0.95); g.quadraticCurveTo(R * 0.42, 0, -R * 0.7 + Math.cos(0.95) * R * 1.2, -Math.sin(0.95) * R * 1.2); g.closePath(); g.save(); g.shadowColor = 'transparent'; g.fillStyle = `rgba(${CB_W},.85)`; g.fill(); g.restore();   // el filo, que se afila hacia las puntas
   g.restore();
   if (Math.random() < 0.4) rfx({ k: 'cbember', x: b.x + rand(-R, R) * 0.5, y: b.y + rand(-R, R) * 0.5, vx: -Math.cos(a) * 60 + rand(-30, 30), vy: -Math.sin(a) * 60 + rand(-30, 30), drag: 0.2, life: rand(0.3, 0.5) });
 }

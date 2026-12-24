@@ -250,12 +250,21 @@ function updatePlayer(dt, prevT) {
   if (P.portalCd > 0) P.portalCd -= dt;
   updateCharExtras(dt);
 }
+function presaDe(b) {   // a quién persigue una bala: el que antes puede alcanzar. Uno que quede dentro de la curva que la bala es capaz de cerrar no vale: daría vueltas a su alrededor sin tocarlo
+  const a = Math.atan2(b.vy, b.vx), R = b.sp / Math.max(0.5, b.homing), sn = Math.sin(a), cs = Math.cos(a); let best = null, bd = 1e9;
+  for (const e of enemies) {
+    if (e.dead || e.charm > 0 || b.hit.includes(e)) continue; const dx = e.x - b.x, dy = e.y - b.y, d = Math.hypot(dx, dy); if (d > 650) continue;
+    const f = dx * cs + dy * sn, l = Math.abs(dy * cs - dx * sn), giro = Math.abs(Math.atan2(l, f)), dentro = Math.hypot(f, l - R) < R - e.r - b.r * 0.6; const p = d + giro * R * 0.9 + (dentro ? 700 : 0); if (p < bd) { bd = p; best = e; }
+  }
+  return best;
+}
 function updateOwnedBullets(dt, Q) {
   // balas del jugador
   for (const b of bullets) {
     if (b.o !== Q || b.dead) continue;
     if (b.homing) {
-      if (!b.target || b.target.dead || b.hit.includes(b.target)) b.target = nearestEnemy(b.x, b.y, 650, b.hit);
+      if (!b.target || b.target.dead || b.hit.includes(b.target)) b.target = presaDe(b);
+      else if (b.target.x !== undefined && !b.busca && (b.buT = (b.buT || 0) + dt) > 0.22) { b.buT = 0; const e = presaDe(b); if (e) b.target = e; }
       if (b.target) {
         let cur = Math.atan2(b.vy, b.vx);
         const want = Math.atan2(b.target.y - b.y, b.target.x - b.x);
@@ -265,6 +274,7 @@ function updateOwnedBullets(dt, Q) {
       if (Math.random() < 0.5) particles.push({ x: b.x, y: b.y, vx: rand(-20, 20), vy: rand(-20, 20), t: 0, life: 0.3, color: b.color, size: 3 });
     }
     if (b.boomer) {
+      if (b.style === 'pshield' && P.healShield) for (const Q of players) if (Q !== P && !Q.dead && !(b._cu || (b._cu = [])).includes(Q) && d2(Q.x, Q.y, b.x, b.y) < (Q.r + b.r + 8) ** 2) { b._cu.push(Q); asP(Q, () => heal(6)); addText(Q.x, Q.y - 44, '+6', '#f9a8d4', 15, true, 0.8); gmCatch(Q); }   // legendaria de Steven: el escudo cura al compañero que toca
       if (!b.ret) { b.dist += b.sp * dt; if (b.dist >= b.range) { b.ret = true; b.hit = []; if (P.spearTraps && b.style === 'spear') zones.push({ type: 'spikes', x: b.x, y: b.y, r: 60, t: 0, life: 3, tick: 0, dps: 30 * P.trapMult }); } }
       else {
         const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, s = b.sp * 1.15;
@@ -353,6 +363,10 @@ function updateOwnedBullets(dt, Q) {
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);
         if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }
         b.hitsLeft--;
+        if (b.boomer && !b.ret && b.bounces > 0) {   // escudo del Capitán América y disco de Tron: salta de enemigo en enemigo antes de volver a la mano
+          const nx = nearestEnemy(b.x, b.y, 320, b.hit);
+          if (nx) { b.bounces--; const a = Math.atan2(nx.y - b.y, nx.x - b.x); b.vx = Math.cos(a) * b.sp; b.vy = Math.sin(a) * b.sp; b.dist = Math.min(b.dist, b.range - Math.hypot(nx.x - b.x, nx.y - b.y) - 30); b.target = nx; if (b.style === 'tdisc') rkSparks(e.x, e.y, 6, 300, '120,240,255', a, 0.9); break; }
+        }
         if (b.hitsLeft <= 0 && b.ric > 0) {   // rebota hacia otro enemigo
           const nx = nearestEnemy(b.x, b.y, 380, b.hit);
           if (nx) { b.ric--; b.hitsLeft = 1; const a = Math.atan2(nx.y - b.y, nx.x - b.x); b.vx = Math.cos(a) * b.sp; b.vy = Math.sin(a) * b.sp; b.rot = a; b.life = Math.max(b.life, 0.6); continue; }
@@ -711,7 +725,7 @@ function updateEffects(dt) {
   if ((OPT.fx === 'bajo' || autoFew) && particles.length > 400) particles.splice(0, particles.length - 400);
   for (const p of particles) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
   particles = particles.filter(p => p.t < p.life);
-  for (const t of texts) { t.t += dt; t.y -= 40 * dt; }
+  for (const t of texts) { t.t += dt; t.y -= (t.dn ? -26 : 40) * dt; }
   texts = texts.filter(t => t.t < t.life);
   for (const b of bolts) b.t += dt;
   bolts = bolts.filter(b => b.t < b.life);

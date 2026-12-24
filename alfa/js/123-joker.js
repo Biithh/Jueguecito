@@ -71,7 +71,8 @@ function pzArsene(g, x, y, ang, k, t) {
   g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = k;
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * k; g.drawImage(rkGlowSpr(PZ_B), -95, -95, 190, 190); g.restore();
   const fl = Math.sin(t * 5) * 0.08;
-  for (const s of [-1, 1]) {   // alas negras con las plumas rojas por dentro
+  const vu = 0.5 + 0.5 * Math.sin(t * 5), al1 = efAla(g, -2, 8, 1, 0.62, 0.35 + 0.65 * vu, '#34323f', k, '#e01232'); if (al1) efAla(g, -2, -8, -1, 0.62, 0.35 + 0.65 * vu, '#34323f', k, '#e01232');
+  if (!al1) for (const s of [-1, 1]) {   // alas negras con las plumas rojas por dentro
     g.save(); g.scale(1, s); g.rotate(-0.15 + fl);
     g.beginPath(); g.moveTo(-6, 10); g.quadraticCurveTo(-10, 55, -40, 92); g.lineTo(-22, 80); g.lineTo(-30, 70); g.lineTo(-10, 64); g.lineTo(-18, 52); g.lineTo(4, 46); g.lineTo(-2, 34); g.lineTo(14, 30); g.closePath();
     g.fillStyle = '#0b0b0b'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke();
@@ -148,7 +149,7 @@ function pzAmbush() {
     P.x = e.x - ux * (e.r + P.r + 4); P.y = e.y - uy * (e.r + P.r + 4); pushOutWalls(P); P.angle = Math.atan2(uy, ux);
     if (!e.dead) { onHit(e, 95 * P.wDmg, ux, uy, 30); stun(e, 1); }
     rkSparks(e.x, e.y, 10, 340, PZ_R); rkGlow(e.x, e.y, 50, 0.18, PZ_R);
-    rfx({ k: 'pzword', x: e.x, y: e.y - 40, w: '¡CRÍTICO!', life: 0.8, seed: 5 });
+    rfx({ k: 'pzword', x: e.x, y: e.y + e.r + 34, w: '¡CRÍTICO!', life: 0.8, seed: 5 });
     rfx({ k: 'pzcut', x: P.x, y: P.y, a: P.angle, s: 1, life: 0.22, big: 1 });
     game.shake = Math.max(game.shake, 7); sfx('knife'); sfx('hit');
   }));
@@ -240,8 +241,8 @@ function pzAoaScreen(g, el) {
 aiReg('pz', {
   air(o, f, x, y, g) {
     if (o.k === 'pzcut') {   // tajo de cuchillo rojo
+      const R = o.big ? 70 : 62, a0 = o.s * -0.9, a1 = a0 + o.s * 1.8 * rkOut(Math.min(1, f * 1.4)); if (efTajo(g, x, y, R + 6, o.a + a1, Math.abs(a1 - a0), o.s, f, '#ff1f3d', Math.min(1, (1 - f) * 1.8))) return;
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
-      const R = o.big ? 70 : 62, a0 = o.s * -0.9, a1 = a0 + o.s * 1.8 * rkOut(f * 1.4);
       g.globalAlpha = 1 - f; g.lineCap = 'round';
       g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, R * 0.8, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
       g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke();

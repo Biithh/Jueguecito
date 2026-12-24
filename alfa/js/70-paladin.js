@@ -99,6 +99,7 @@ function drawPaladinAir(cx, cy) {
     else if (o.k === 'plhex') { const yy = y - o.z; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (1 - f) * 2); g.translate(x, yy); g.rotate(o.rot); g.strokeStyle = `rgb(${PL_BLUE})`; g.lineWidth = 1.5; g.beginPath(); for (let s = 0; s < 6; s++) { const qa = s * Math.PI / 3; g.lineTo(Math.cos(qa) * o.s, Math.sin(qa) * o.s); } g.closePath(); g.stroke(); g.globalAlpha *= 0.35; g.fillStyle = `rgb(${PL_BLUE})`; g.fill(); g.restore(); }
     else if (o.k === 'plslab') {   // losa de suelo que salta y cae
       const h = Math.sin(f * Math.PI) * 26, s = o.s; g.globalAlpha = 0.35 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 2, s, s * 0.5, 0, 0, TAU); g.fill();
+      if (artGet(EF_TZ)) { g.globalAlpha = f > 0.8 ? (1 - f) * 5 : 1; efTrozo(g, ...EF_PIEDRA[Math.floor(o.s * 7) % 6], x, y - h, o.s / 27 * (1 + h * 0.008), o.a + f * 2.2 + o.s); g.globalAlpha = 1; continue; }
       g.save(); g.globalAlpha = f > 0.8 ? (1 - f) * 5 : 1; g.translate(x, y - h); g.rotate(o.a + f * 1.5); hrect(-s, -s * 0.6, s * 2, s * 1.2, '#57534e', '#1c1917', 1.5, 2); hrect(-s * 0.8, -s * 0.5, s * 1.2, s * 0.35, '#78716c'); g.restore();
     }
     else if (o.k === 'plknock') {   // mob tumbado: sombra alargada, polvo y estrellas

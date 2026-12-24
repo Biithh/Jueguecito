@@ -87,6 +87,7 @@ function gkTick(dt) {
   }
 }
 function gkRackDraw(g, x, y, t, k, al, sc) {   // torre de servidores vista desde arriba: chapa, rejillas y filas de luces
+  if (efArmario(g, x, y, t, k, al, sc)) return;
   g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.45)'; aiRR(g, -20, -12, 46, 32, 4); g.fill();   // sombra abajo a la derecha
   g.fillStyle = '#0f141c'; aiRR(g, -23, -16, 46, 32, 4); g.fill(); g.strokeStyle = '#64748b'; g.lineWidth = 2; g.stroke();
@@ -159,12 +160,12 @@ aiReg('gk', {
       g.font = '800 7px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#f472b6'; g.fillText('♥', -18, 8.5); g.fillStyle = '#e2e8f0'; g.fillText(k === 'gkpost' ? GK_LIKES[Math.min(o.n, GK_LIKES.length - 1)] : '0', -11, 8.5);
       g.fillStyle = '#94a3b8'; g.fillText('⟲', 6, 8.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'gklike') {   // corazón y «me gusta» que suben
-      const al = Math.min(1, (1 - f) * 3), yy = y - rkOut(f) * 26, s = f < 0.15 ? rkBack(f / 0.15) : 1;
+      const al = Math.min(1, (1 - f) * 3), yy = y + 58 + rkOut(f) * 8, s = f < 0.15 ? rkBack(f / 0.15) : 1;
       g.save(); g.translate(x, yy); g.scale(s, s); g.globalAlpha = al; g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText('♥', -10, 0); g.fillStyle = '#f472b6'; g.fillText('♥', -10, 0);
       g.font = '800 10px Segoe UI, sans-serif'; g.strokeText(GK_LIKES[Math.min(o.n, GK_LIKES.length - 1)], 10, 0.5); g.fillStyle = '#f8fafc'; g.fillText(GK_LIKES[Math.min(o.n, GK_LIKES.length - 1)], 10, 0.5); g.restore();
     } else if (k === 'gkend') {   // «¡VIRAL!» al acabar los saltos
-      const s = f < 0.2 ? rkBack(f / 0.2) * 1.1 : 1.1, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1; g.save(); g.translate(x, y - 30 - f * 14); g.scale(s, s); g.globalAlpha = al;
+      const s = f < 0.2 ? rkBack(f / 0.2) * 1.1 : 1.1, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1; g.save(); g.translate(x, y - 56 - f * 14); g.scale(s, s); g.globalAlpha = al;
       g.font = '900 16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#000'; const txt = o.n >= 4 ? '¡VIRAL!' : 'Publicado'; g.strokeText(txt, 0, 0); g.fillStyle = '#f8fafc'; g.fillText(txt, 0, 0); g.restore();
     } else if (k === 'gkcone') {   // la respuesta sale como un abanico de líneas de texto blancas
       g.save(); g.translate(x, y); g.rotate(o.a); const R = 300 * rkOut(Math.min(1, f * 1.6)), al = 1 - f;

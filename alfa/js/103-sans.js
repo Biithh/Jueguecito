@@ -16,7 +16,12 @@ function snBonePath(x0, y0, len, th, knobs) {
   for (const ex of (knobs || [x0, x0 + len])) for (const s of [-1, 1]) { g.moveTo(ex + kr, y0 + s * th * 0.5); g.arc(ex, y0 + s * th * 0.5, kr, 0, TAU); }
 }
 function snBone(x0, y0, len, th, fill, line, knobs) {
-  const g = ctx; snBonePath(x0, y0, len, th, knobs);
+  const g = ctx, im = artGet('fx-huesos'); if (im && len > 0) {   // hueso modelado (arte/huesos.py): cabezas enteras y la caña estirada
+    const k = im.naturalWidth / 520, e = th / 17, hw = 46 * e, hh = 90 * e, ks = knobs || [x0, x0 + len], a = ks.includes(x0), b = ks.includes(x0 + len) || ks.length === 1, X0 = x0 + (a ? hw * 0.62 : 0), X1 = x0 + len - (b ? hw * 0.62 : 0), y = y0 - hh / 2;
+    const pon = (I, q, d) => { g.drawImage(I, 64 * q, 0, 132 * q, 90 * q, X0 - 0.4, y - d, Math.max(0.5, X1 - X0 + 0.8), hh + d * 2); if (a) g.drawImage(I, 18 * q, 0, 46 * q, 90 * q, X0 - hw - d, y - d, hw + d, hh + d * 2); if (b) g.drawImage(I, 196 * q, 0, 46 * q, 90 * q, X1, y - d, hw + d, hh + d * 2); };
+    if (line) { const N = efHoja('fx-huesos', '#0b1424', 520, 180), z = g.globalAlpha; if (N) { g.globalAlpha = z * 0.85; pon(N, 1, Math.max(0.9, th * 0.16)); g.globalAlpha = z; } } g.imageSmoothingQuality = 'high'; pon(im, k, 0); return;
+  }
+  snBonePath(x0, y0, len, th, knobs);
   if (line) { g.strokeStyle = line; g.lineWidth = Math.max(1.2, th * 0.55); g.lineJoin = 'round'; g.stroke(); }
   g.fillStyle = fill; g.fill();
   g.fillStyle = 'rgba(100,116,139,.32)'; g.fillRect(x0, y0 + th * 0.05, len, th * 0.45);   // sombra de abajo: volumen
@@ -184,7 +189,8 @@ function snSkullDraw(z, cx, cy) {
 // ---------------------------------------------------------------- Cañón calavera (C): una Gaster Blaster que entra, carga y dispara
 function snCannon() {
   const a = P.angle, pa = a - Math.PI / 2, x = P.x - Math.cos(a) * 18 + Math.cos(pa) * 38, y = P.y - Math.sin(a) * 18 + Math.sin(pa) * 38;
-  const z = { type: 'snblast', x, y, ang: a, r: 30, t: 0, life: 0.9, charge: 0.28 }; zones.push(z);
+  const m = H.aim(520), dm = Math.max(130, Math.hypot(m.x - P.x, m.y - P.y)), ang = Math.atan2(P.y + Math.sin(a) * dm - y, P.x + Math.cos(a) * dm - x);   // sale de un lado, pero el rayo cruza justo por el punto de mira
+  const z = { type: 'snblast', x, y, ang, r: 30, t: 0, life: 0.9, charge: 0.28 }; zones.push(z);
   P._snEye = game.t; sfx('charge', 0.3);
   later(0.28, () => {
     const [mx, my] = snMouth(Object.assign({}, z, { t: z.charge + 0.001 }));

@@ -124,7 +124,7 @@ function drawClaudeAir(cx, cy) {
       g.globalAlpha = al * 0.8; g.fillStyle = '#d97757'; for (let i = 0; i < 3; i++) if (f > 0.15 + i * 0.1) g.fillRect(x - w / 2 + 5, y - h / 2 + 10 + i * 8, (w - 10) * (0.5 + 0.2 * i), 4);
     }
     else if (o.k === 'clplan') {   // modo plan: lista de tareas que se van marcando
-      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 70, sc = rkBack(Math.min(1, f * 6)), al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
+      const Q = o.o, x = (Q ? Q.x : o.x) - cx, y = (Q ? Q.y : o.y) - cy - 106, sc = rkBack(Math.min(1, f * 6)), al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1;
       g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al; g.fillStyle = '#f5f0e8'; dyRR(g, -46, -24, 92, 48, 7); g.fill(); g.strokeStyle = 'rgba(154,52,18,.4)'; g.lineWidth = 1; g.stroke();
       g.font = '800 9px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#9a3412'; g.fillText('Plan', -40, -12);
       const items = ['Analizar', 'Atacar', 'Ganar']; items.forEach((s, i) => { const yy = -1 + i * 10, done = f > 0.2 + i * 0.18; g.strokeStyle = '#9a3412'; g.strokeRect(-40, yy - 6, 7, 7); if (done) { g.strokeStyle = '#16a34a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-39, yy - 3); g.lineTo(-37, yy); g.lineTo(-33, yy - 6); g.stroke(); g.lineWidth = 1; } g.fillStyle = done ? '#78716c' : '#3d2b1f'; g.font = '600 8px Segoe UI, sans-serif'; g.fillText(s, -29, yy); });

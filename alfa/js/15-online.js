@@ -226,7 +226,7 @@ function pack(obj, nested, skip) {
     const ty = typeof v;
     if (ty === 'number') out[k] = Number.isFinite(v) ? Math.round(v * 100) / 100 : 1e9;
     else if (ty === 'string' || ty === 'boolean') out[k] = v;
-    else if (ty === 'object' && !nested && Object.getPrototypeOf(v) === Object.prototype) out[k] = pack(v, true);
+    else if (ty === 'object' && !nested && k[0] !== '_' && Object.getPrototypeOf(v) === Object.prototype) out[k] = pack(v, true);   // los objetos «_…» son estado del dibujo de cada pantalla: si viajan, llegan sin sus listas y rompen al invitado
   }
   return out;
 }
@@ -336,7 +336,7 @@ function playerDelta(Q, full, g) {
   return d;
 }
 const EN_FULL = ['type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
-const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
+const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp', 'seed', 'curve', 'hot', 'sprout', 'gold', 'tusk', 'side', 'ard', 'gbub', 'blEraser', 'tlDrill', 'mk', 'za'];   // los últimos solo cambian el dibujo: sin ellos el invitado ve la bala equivocada
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
@@ -384,7 +384,7 @@ function netSnapshot(g, F) {
     it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
     wa: walls.map(w => Object.assign(pack(w), { oi: oi(w) })),
     al: allies.map(al => Object.assign(pack(al), { cid: al.c.id, oi: oi(al) })),
-    mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1)]),
+    mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1), m.kind, m.nid || (m.nid = net.nid = (net.nid || 0) + 1)]),
     hz: hazards.filter(h => near(h, 400)).map(h => pack(h)),
     pa, bs,
     ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2)]),
@@ -411,7 +411,38 @@ function netHostTick(dt) {
     const sn = netSnapshot(g, F);
     if (!(g.fast && sendFast(g.fast, compactSnap(sn, sn.vc[0], sn.vc[1])))) netSendTo(g, sn);   // si es enorme o no hay canal rápido, por el normal
   }
+  netFxManda();
 }
+// ---------- efectos de dibujo (RFX y KFX): los que nacen en la simulación solo existen en el anfitrión, así que se los manda a cada invitado que los
+// tenga cerca. Los que crea cada pantalla al dibujar (`net.pinta`) no viajan: el invitado ya hace los suyos
+function netFx(o, sitio) { if (net.role !== 'host' || net.pinta || players.length < 2 || !netOn()) return; const q = net.fxq || (net.fxq = []); if (q.length < 260) q.push([sitio, o]); }
+function fxCifra(v, n) {   // número, texto, lista corta u objeto simple; los jugadores y los enemigos van por su número. undefined = eso no se puede mandar
+  const ty = typeof v; if (ty === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : 1e9; if (ty === 'boolean' || v === null) return v; if (ty === 'string') return v.length < 240 ? v : undefined; if (ty !== 'object') return undefined;
+  if (players.includes(v)) return { $p: v.idx }; if (v.maxHp && enemies.includes(v)) { if (v._id === undefined) v._id = ++entSeq; return { $e: v._id }; }
+  if (n > 2) return undefined;
+  if (Array.isArray(v)) { if (v.length > 70) return undefined; const L = []; for (const q of v) { const c = fxCifra(q, n + 1); if (c === undefined) return undefined; L.push(c); } return L; }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return undefined; const out = {};
+  for (const k in v) { if (k[0] === '_' || v[k] === undefined || k === 't' && !v[k]) continue; const c = fxCifra(v[k], n + 1); if (c === undefined) return undefined; out[k] = c; } return out;
+}
+function fxLee(v) {   // al revés; undefined si el enemigo ya no está
+  if (!v || typeof v !== 'object') return v; if (Array.isArray(v)) { const L = v.map(fxLee); return L.includes(undefined) ? undefined : L; }
+  if ('$p' in v) return players.find(q => q.idx === v.$p); if ('$e' in v) return enemies.find(e => e._id === v.$e);
+  for (const k in v) { const c = fxLee(v[k]); if (c === undefined) return undefined; v[k] = c; } return v;
+}
+function netFxManda() {
+  const q = net.fxq; if (!q || !q.length) return; net.fxq = [];
+  const mota = o => o.vx !== undefined && o.w === undefined && o.txt === undefined && o.n === undefined, L = [];   // chispas y polvo: van las que quepan; lo demás, antes
+  let g = 0, m = 0; const nm = Math.ceil(q.reduce((s, e) => s + (mota(e[1]) ? 1 : 0), 0) / 14);
+  for (const [s, o] of q) { if (mota(o) ? m++ % nm : ++g > 36) continue; const c = fxCifra(o, 0); if (c) L.push([s, c]); }
+  if (!L.length) return;
+  for (const G of net.peers) {
+    if (!G.conn.open) continue; const Q = players.find(p => p.idx === G.idx); if (!Q) continue;
+    const hw = G.gview.w / 2 + 420, hh = G.gview.h / 2 + 420, l = L.filter(([, c]) => { const x = c.x ?? c.x1, y = c.y ?? c.y1; return x === undefined || Math.abs(x - Q.x) < hw && Math.abs(y - Q.y) < hh; }); if (!l.length) continue;
+    const ch = G.fast && G.fast.open ? G.fast : G.conn, dc = ch.dataChannel; if (dc && dc.bufferedAmount > 90000) continue;
+    const msg = { k: 'fx', l }; if (!(G.fast && sendFast(G.fast, msg))) netSendTo(G, msg);
+  }
+}
+function guestFx(l) { if (state !== 'netguest' || !game || game.waiting) return; const few = OPT.fx === 'bajo' || autoFew; l.forEach(([s, c], i) => { if (few && c.vx !== undefined && i % 2) return; const o = fxLee(c); if (!o) return; const t = o.t || 0; (s ? kfx : rfx)(o); if (t) o.t = t; }); }
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
   if (net.role !== 'host' || !netOn() || players.length < 2) return;
@@ -445,6 +476,7 @@ function netGuestData(m) {
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
   if (m.k === 'props') { if (m.travel && me) { motes = []; game.flash = 0.5; sfx('magic'); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0 })); solids = props.filter(o => o.solid); buildSolidGrid(); mapWalls = (m.w || []).map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {})); if (m.isl) NAMEK_ISL = m.isl; baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) { WORLD.w = m.ws; WORLD.h = m.wh || m.ws; } if (m.ft && ftOn()) genProps(); }   // los mapas modelados en 3D se generan igual en todos
   if (m.k === 'doors') { m.d.forEach((v, i) => { if (mapDoors[i]) mapDoors[i].open = !!v; }); rebuildWalls(); }
+  if (m.k === 'fx') { guestFx(m.l); return; }
   if (m.k === 'qb') { if (props[m.i]) props[m.i].v = m.v; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {}));
   else if (m.k === 'start') {
@@ -555,7 +587,7 @@ function netApply(sn) {
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
   walls = sn.wa.map(w => Object.assign(w, { o: ownerOf(w) }));
   allies = sn.al.map(al => Object.assign(al, { c: charById(al.cid), o: ownerOf(al) }));
-  minions = sn.mn.map(m => ({ x: m[0], y: m[1], color: m[2], bob: m[3] }));
+  { const V = new Map(minions.map(m => [m.nid, m])); minions = sn.mn.map(m => Object.assign(V.get(m[5]) || {}, { x: m[0], y: m[1], color: m[2], bob: m[3], kind: m[4], nid: m[5] })); }   // el mismo brote sigue siendo el mismo: si no, «nacía» otra vez en cada actualización
   hazards = sn.hz;
   const fewFx = OPT.fx === 'bajo' || autoFew;
   sn.pa.forEach((q, i) => { if (!fewFx || i % 2 === 0) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] }); });
@@ -768,7 +800,7 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) { render(); drawJoystick(); } else renderMenuBg(dt);
+    if (P) { net.pinta = true; try { render(); } finally { net.pinta = false; } drawJoystick(); } else renderMenuBg(dt);
   } catch (err) {
     console.error(err);
   }

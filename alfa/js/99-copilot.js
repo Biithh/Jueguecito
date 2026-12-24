@@ -107,8 +107,8 @@ function cpClippyDraw(Q, cx, cy) {
   const k = Math.floor((c.L - c.t) / 2.5) % CP_CLIPPY.length, ph = ((c.L - c.t) % 2.5) / 2.5;   // bocadillo amarillo de Office
   if (c.t > 0 && ph < 0.85) {
     const txt = CP_CLIPPY[k], al = Math.min(1, ph * 8, (0.85 - ph) * 8); g.save(); g.globalAlpha = al; g.font = '600 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    const w = Math.min(190, g.measureText(txt).width + 14), bx = x + 12, by = y - 40; g.fillStyle = '#fef9c3'; aiRR(g, bx, by - 11, w, 22, 6); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
-    g.beginPath(); g.moveTo(bx + 8, by + 10); g.lineTo(bx + 2, by + 20); g.lineTo(bx + 16, by + 10); g.fill(); g.stroke(); g.fillStyle = '#1c1917'; g.fillText(txt, bx + 7, by + 0.5, w - 12); g.restore();
+    const w = Math.min(190, g.measureText(txt).width + 14), bx = x - w * 0.5, by = y + 42; g.fillStyle = '#fef9c3'; aiRR(g, bx, by - 11, w, 22, 6); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
+    g.beginPath(); g.moveTo(x - 5, by - 10.5); g.lineTo(x, by - 20); g.lineTo(x + 6, by - 10.5); g.fill(); g.stroke(); g.fillStyle = '#1c1917'; g.fillText(txt, bx + 7, by + 0.5, w - 12); g.restore();
   }
 }
 

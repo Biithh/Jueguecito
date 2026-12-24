@@ -23,7 +23,7 @@ function rkBack(p) { p = clamp(p, 0, 1); const c = 1.9; return 1 + (c + 1) * Mat
 
 // ---------------------------------------------------------------- partículas propias (con altura z y sombra)
 const RFX = []; let rfxLast = -1;
-function rfx(o) { if (RFX.length >= (OPT.fx === 'bajo' ? 140 : 320)) RFX.shift(); o.t = 0; RFX.push(o); return o; }
+function rfx(o) { if (RFX.length >= (OPT.fx === 'bajo' ? 140 : 320)) RFX.shift(); o.t = 0; RFX.push(o); netFx(o, 0); return o; }
 function rfxTick() {
   const now = game.t; if (rfxLast < 0 || now < rfxLast - 0.5) { rfxLast = now; if (now < 0.1) RFX.length = 0; return; }
   const dt = Math.min(0.05, now - rfxLast); rfxLast = now; if (dt <= 0) return;

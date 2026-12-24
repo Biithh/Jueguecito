@@ -69,11 +69,6 @@ function drawHexShield(z, cx, cy) {
     g.globalAlpha = (0.18 + 0.4 * edge * edge + 0.3 * sc + 0.6 * hit) * on * warn; g.strokeStyle = `rgb(${MK_CYAN})`; g.lineWidth = 1.4; g.stroke();
   }
   g.globalAlpha = 0.9 * build * warn; g.strokeStyle = `rgb(${MK_ICE})`; g.lineWidth = 2.5; efCirc(g, x, y, R * (0.3 + 0.7 * rkOut(build)));
-  for (let i = 0; i < 2; i++) {   // aros técnicos que giran por fuera, con marcas
-    const rr = R + 7 + i * 6, rot = game.t * (i ? -0.9 : 1.3), span = 1.1 + i * 0.5;
-    g.globalAlpha = 0.75 * build * warn; g.strokeStyle = `rgb(${i ? MK_CYAN : MK_ICE})`; g.lineWidth = i ? 1.5 : 2.5;
-    for (let k = 0; k < 3; k++) { const a0 = rot + k * TAU / 3; g.beginPath(); g.arc(x, y, rr, a0, a0 + span * build); g.stroke(); g.beginPath(); g.moveTo(x + Math.cos(a0) * (rr - 4), y + Math.sin(a0) * (rr - 4)); g.lineTo(x + Math.cos(a0) * (rr + 4), y + Math.sin(a0) * (rr + 4)); g.stroke(); }
-  }
   g.globalCompositeOperation = 'source-over';
   if (dmgK > 0.25) {   // grietas cuando le queda poca resistencia
     g.globalAlpha = Math.min(1, (dmgK - 0.25) * 2) * warn; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1.6; const n = Math.ceil(dmgK * 6);

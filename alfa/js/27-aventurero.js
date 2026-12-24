@@ -11,6 +11,14 @@ function avLeaves(x, y, n, sp, a0, spread) { if (OPT.fx === 'bajo') n = Math.cei
 function avStars(x, y, n, sp) { for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.3, 0.3), v = sp * rand(0.6, 1.1); rfx({ k: 'avstar', x, y, z: 8, vz: rand(120, 220), g: 500, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.4, life: rand(0.6, 0.9), rot: Math.random() * TAU, vr: rand(-6, 6), s: rand(4, 7) }); } }
 
 // ---------------------------------------------------------------- 1) ESPADAZO DORADO (capa extra bajo el dibujo normal del tajo)
+function avTono(Q) { return Q && Q.demonSword ? '#ef3b3b' : Q && Q.grass > 0 ? '#3fd45c' : '#ffcf33'; }
+function avOnda(b, x, y, a) {   // onda verde de la espada de hierba: luna de savia con briznas que nacen del filo, hojas que arrastra y un surco de hierba bajo ella
+  if (!artGet('fx-halo')) return false; const g = ctx, t = game.t, r = b.r * 2.5, c = Math.cos(a), s = Math.sin(a), X = x - c * r * 0.55, Y = y - s * r * 0.55, low = OPT.fx === 'bajo';
+  efLuna(g, X, Y, a, r, '#35c957', 1, 1); g.save(); g.translate(X, Y); g.rotate(a); g.lineJoin = 'round';
+  for (let i = 0; i < (low ? 7 : 13); i++) { const u = i / (low ? 6 : 12) * 2 - 1, q = u * 1.08, m = 1 - Math.abs(u) * 0.55, L = r * (0.34 + 0.2 * srnd(i, 2701)) * m, w = 3.1 * m, k = 0.35 * Math.sin(t * 17 + i * 1.9) - u * 0.55, px = Math.cos(q) * r * 0.97, py = Math.sin(q) * r * 0.97; g.save(); g.translate(px, py); g.rotate(q + k); g.fillStyle = i % 3 ? '#2fae4a' : '#8df07a'; g.strokeStyle = '#0f4a22'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-2, -w); g.quadraticCurveTo(L * 0.55, -w * 0.9, L, w * 0.8); g.quadraticCurveTo(L * 0.4, w * 0.7, -2, w); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  if (!low) for (let i = 0; i < 6; i++) { const f = (t * (2.4 + srnd(i, 2702)) + srnd(i, 2703)) % 1; g.save(); g.translate(-r * (0.1 + 1.5 * f), (srnd(i, 2704) - 0.5) * r * 1.7 + Math.sin(t * 11 + i) * 4); g.rotate(t * 9 + i); g.globalAlpha = Math.sin(Math.PI * f); g.fillStyle = AV_LEAF[i % 4]; avLeafShape(g, 6); g.fill(); g.restore(); }
+  g.restore(); return true;
+}
 function avSlashFx(s, x, y, f) {
   const g = ctx, own = s.o || P, grass = own && own.grass > 0, demon = own && own.demonSword, rgb = demon ? '239,68,68' : grass ? AV_GREEN : AV_GOLD;
   if (!s._av) {
@@ -27,11 +35,6 @@ function avSlashFx(s, x, y, f) {
   const p = rkOut(Math.min(1, f * 2.4)), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, fl = s.flip > 0, cur = fl ? a0 + (a1 - a0) * p : a1 - (a1 - a0) * p, from = fl ? a0 : a1;
   const R = s.range * 0.92, al = 1 - Math.max(0, (f - 0.35) / 0.65);
   g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 8; i++) {
-    const q0 = i / 8, q1 = (i + 1) / 8, b0 = from + (cur - from) * q0, b1 = from + (cur - from) * q1, w = 4 + 14 * Math.sin(Math.PI * (q0 + q1) / 2) * q1;
-    g.globalAlpha = al * (0.25 + 0.6 * q1); g.strokeStyle = `rgb(${rgb})`; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R - w * 0.4, Math.min(b0, b1), Math.max(b0, b1)); g.stroke();
-  }
-  g.globalAlpha = al; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, R, Math.min(from, cur), Math.max(from, cur)); g.stroke();
   if (f < 0.4) { const tx = x + Math.cos(cur) * R, ty = y + Math.sin(cur) * R, gl = 1 - f / 0.4; g.globalAlpha = gl; g.drawImage(rkGlowSpr(rgb), tx - 18, ty - 18, 36, 36); g.fillStyle = '#fff'; avStar(g, tx, ty, 6 * gl + 2, game.t * 8); g.fill(); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }

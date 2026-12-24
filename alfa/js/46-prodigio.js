@@ -38,7 +38,15 @@ function drawDekuSlash(s, x, y, f) {
 }
 
 // ---------------------------------------------------------------- Smash de aire (C): DELAWARE SMASH
-function dkFlickFx(Q) { dkWord(Q.x, Q.y - 50, '¡DELAWARE SMASH!', false); dkSparkAround(Q, 5, 20); rkGlow(Q.x + Math.cos(Q.angle) * 20, Q.y + Math.sin(Q.angle) * 20, 50, 0.2, DK_G); rkRing(Q.x, Q.y, 10, 70, 0.3, 4, DK_L, 0); }
+function dkFrente(g, b, ox, oy, x, y) {   // tramo de un frente de aire a presión centrado en quien lo lanza: canto blanco, cuerpo turquesa y jirones que se quedan atrás
+  const d = Math.max(24, Math.hypot(x - ox, y - oy)), a = Math.atan2(y - oy, x - ox), v = clamp(1.25 - d / 760, 0.25, 1), gr = Math.min(d * 0.7, 74);
+  const G = g.createRadialGradient(ox, oy, d - gr, ox, oy, d + 5); G.addColorStop(0, 'rgba(45,212,191,0)'); G.addColorStop(0.62, 'rgba(60,220,200,.3)'); G.addColorStop(0.86, 'rgba(150,250,232,.72)'); G.addColorStop(0.94, 'rgba(255,255,255,1)'); G.addColorStop(1, 'rgba(255,255,255,0)');
+  g.save(); g.globalAlpha = 0.16 * v; g.fillStyle = '#04302c'; g.beginPath(); g.arc(ox, oy + 7, d, a - 0.12, a + 0.12); g.arc(ox, oy + 7, d - gr * 0.5, a + 0.12, a - 0.12, true); g.fill();
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = G; for (const [w, k] of [[0.19, 0.3], [0.15, 0.4], [0.105, 0.62]]) { g.globalAlpha = k * v; g.beginPath(); g.arc(ox, oy, d + 5, a - w, a + w); g.arc(ox, oy, d - gr, a + w, a - w, true); g.fill(); }
+  if (OPT.fx !== 'bajo') { g.fillStyle = '#d9fff6'; for (let i = 0; i < 7; i++) { const q = a + (srnd(i, 4601 + Math.round(a * 50)) - 0.5) * 0.3, r1 = d - 4 - srnd(i, 4602) * 26, l = 26 + 46 * srnd(i, 4603), w = 1.6, c = Math.cos(q), s = Math.sin(q); g.globalAlpha = 0.6 * v; g.beginPath(); g.moveTo(ox + c * r1, oy + s * r1); g.lineTo(ox + c * (r1 - 8) - s * w, oy + s * (r1 - 8) + c * w); g.lineTo(ox + c * (r1 - l), oy + s * (r1 - l)); g.lineTo(ox + c * (r1 - 8) + s * w, oy + s * (r1 - 8) - c * w); g.fill(); } }
+  g.restore();
+}
+function dkFlickFx(Q) { dkWord(Q.x, Q.y + 66, '¡DELAWARE SMASH!', false); dkSparkAround(Q, 5, 20); rkGlow(Q.x + Math.cos(Q.angle) * 20, Q.y + Math.sin(Q.angle) * 20, 50, 0.2, DK_G); rkRing(Q.x, Q.y, 10, 70, 0.3, 4, DK_L, 0); }
 
 // ---------------------------------------------------------------- Golpe definitivo (ulti): carga con rayos y golpe con todo el cuerpo
 function dkUltFx(Q, cx, cy) {

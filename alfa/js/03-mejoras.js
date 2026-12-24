@@ -954,6 +954,7 @@ const kind = () => P.c.kind;
 const hasMag = () => P.c.kind === 'gun' && P.c.mag > 0;
 // personajes que disparan rayos o tienen su propio disparo: no tiene sentido darles más proyectiles
 const NO_MULTI = new Set(['miku', 'cazaespectros', 'visor', 'pilota', 'demonio', 'glacial', 'voltio', 'gloton', 'gema', 'tusk']);
+const SIN_MULTI = new Set(['aang', 'frieren', 'genji', 'doom', 'mrbeast', 'bakugo', 'piccolo', 'mqbum', 'skbbeyond']), sinMulti = c => SIN_MULTI.has(c.id) && !c.skin || SIN_MULTI.has(c.skin);   // disparan con su propio código, que no mira «más proyectiles» ni «atraviesan»: no se ofrecen mejoras que no harían nada
 const shooter = () => (P.c.kind === 'gun' || P.c.kind === 'orb' || P.c.kind === 'boomer') && !NO_MULTI.has(P.c.id);
 const UPGRADES = [
   { name: 'Subidón', base: 1, int: true, ok: () => !P.ultRush, desc: () => 'Después de usar la ulti tienes 6 s de +50 % de daño y más velocidad', show: () => ['No', 'Sí'], apply: () => { P.ultRush = true; } },
@@ -987,9 +988,9 @@ const UPGRADES = [
     show: v => [pct(P.freeze), pct(Math.min(1, P.freeze + v))], ok: () => P.freeze < 1, apply: v => P.freeze = Math.min(1, P.freeze + v) },
   { name: 'Vampirismo', base: 0.03, desc: v => `+${pct(v)} de probabilidad de curarte 2 de vida al impactar`,
     show: v => [pct(P.lifesteal), pct(Math.min(1, P.lifesteal + v))], ok: () => P.lifesteal < 1, apply: v => P.lifesteal = Math.min(1, P.lifesteal + v) },
-  { name: 'Perforación', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id),
+  { name: 'Perforación', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id) && !sinMulti(P.c),
     desc: v => `Los proyectiles atraviesan +${v} enemigo${v > 1 ? 's' : ''} más`, show: v => [P.pierce, P.pierce + v], apply: v => P.pierce += v },
-  { name: 'Multidisparo', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id) && P.extraProj < 4,
+  { name: 'Multidisparo', base: 1, int: true, ok: () => kind() === 'gun' && !NO_MULTI.has(P.c.id) && !sinMulti(P.c) && P.c.skin !== 'mqsni' && P.extraProj < 4,
     desc: v => `+${v} proyectil${v > 1 ? 'es' : ''} por disparo`, show: v => [P.extraProj, P.extraProj + v], apply: v => P.extraProj += v },
   { name: 'Armadura', base: 1, int: true, ok: () => P.armor < 8,
     desc: v => `Recibes ${v} punto${v > 1 ? 's' : ''} menos de daño por golpe`, show: v => [P.armor, P.armor + v], apply: v => P.armor += v },

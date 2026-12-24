@@ -79,6 +79,14 @@ function drawJdOnion(o, x, y) {
 function drawJdShroom(z, cx, cy) {   // seta venenosa: sombrero morado con motas, esporas y nube
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, inn = rkBack(Math.min(1, t / 0.35)), k = Math.min(1, (z.life - t) / 0.5), R = z.r;
   if (!z._jd) { z._jd = 1; rkRing(z.x, z.y, 10, R, 0.5, 4, '192,132,252', 0); rkGlow(z.x, z.y, 80, 0.3, '168,85,247'); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; rfx({ k: 'jdspore', x: z.x, y: z.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, drag: 0.05, life: 0.9 }); } for (let i = 0; i < 4; i++) rkChunk(z.x, z.y, Math.random() * TAU, 90, '#78350f'); }
+  const S0 = artGet('fx-seta');
+  if (S0) {   // la seta modelada brota del suelo, se hincha al soltar cada bocanada y el veneno rueda hasta el borde
+    const pu = t * 1.25 % 1, s = 92 * inn * (1 + 0.07 * Math.exp(-pu * 5) * Math.sin(pu * 16)), n = OPT.fx === 'bajo' ? 5 : 11; g.save(); g.globalAlpha = 0.3 * k; efVol(g, '#5b2f86', x - R, y - R, R * 2, R * 2);
+    for (let i = 0; i < n; i++) { const q = t * 0.42 + i / n, u = q % 1, a = i * 2.4 + Math.floor(q) * 1.3 + u * 0.5, d = R * (0.12 + 0.72 * rkOut(u)); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.2 + 0.2 * u), 0.15 + u * 0.8, i % 3 ? '#8b3fd0' : '#b06be8', 0.75 * k * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.06)), i); }
+    g.globalAlpha = 0.45 * k; g.strokeStyle = '#c084fc'; g.lineWidth = 2; efAlcance(g, x, y, R);
+    g.translate(x, y); g.globalAlpha = 0.42 * k; g.drawImage(cdSoft('10,4,18'), -s * 0.44 + 5, -s * 0.44 + 8, s, s); g.globalAlpha = k; g.rotate((z.x * 0.02) % TAU); g.imageSmoothingQuality = 'high'; g.drawImage(S0, -s / 2, -s / 2, s, s); g.restore();
+    if (Math.random() < 0.5 * k) rfx({ k: 'jdspore', x: z.x + rand(-12, 12), y: z.y + rand(-12, 12), vx: rand(-80, 80), vy: rand(-80, 80), drag: 0.3, life: rand(0.8, 1.3) }); return;
+  }
   g.save(); g.globalAlpha = 0.32 * k; efVol(g, '#4a4352', x - R, y - R, R * 2, R * 2);
   for (let i = 0; i < 9; i++) { const a = i * 2.4 + t * 0.4, u = (t * 0.35 + i * 0.11) % 1, d = R * (0.2 + 0.8 * u); const rr = 20 + u * 30; g.globalAlpha = 0.85 * k * Math.sin(u * Math.PI); g.drawImage(rkGlowSpr('147,51,234'), x + Math.cos(a) * d - rr, y + Math.sin(a) * d - rr, rr * 2, rr * 2); }   // nube que se extiende hasta el borde
   g.globalAlpha = 0.5 * k; g.strokeStyle = '#c084fc'; g.lineWidth = 2; efAlcance(g, x, y, R);

@@ -89,6 +89,9 @@ Base y mapas modelados en Blender y fotografiados desde arriba (`alfa/arte/`, `a
 - **Con foto definitiva y luz nueva (23-12-2026)**: base y todos los mapas en 3D.
 - **Últimas notas del evaluador (ronda 18, 23-12-2026)**: portada 9,5; base 9,5 en ordenador y 9,2 en móvil; interfaz 9,3 y 9,2; vitrina, bestiario y avisos 9,2; Ciudad 9,5; Estación, Tren y Jurásico 9,4; Barco 9,3; Cubos 9,1; Nave 8,8; reinos del Reino Helado entre 9,2 y 9,3 (9,0 en móvil) y sus jefes 8,6; jefes normales 9,2; efectos 9,4.
 - **Corregido después de esa ronda (sin nueva nota todavía)**: grúa y árbol de la Nave, coches, nubes y copas que tapaban enemigos; bloques del Mundo de cubos en su suelo; huellas en nieve y arena; avisos de los jefes del reino, cresta en el fin del mundo y textos enteros de la tienda; aliento del Dragón, Gran Gusano bajo tierra, cartel de jefe que sube y bestiario modelado; Jotaro en color al parar el tiempo; pintura del Inkling; entrada a la base por el centro de la rosa de los vientos; flecha de «hay más» en el vestuario.
+- **Ronda 19 (24-12-2026)**, sin fallos graves: portada 9,5; base 9,5 y 9,4 en móvil; interfaz y vitrina 9,4; Nieve, Sanctum, Ciudad y Shibuya 9,5; Desierto 9,4; Cubos 9,3; Nave 9,2; reinos entre 9,3 y 9,4 y sus jefes 9,0; jefes 9,3; efectos 9,3. Por debajo de 9 quedaron el básico de Mob (8,0) y Reaper y Finn (8,3 a 8,7), corregidos después y sin nota nueva.
+- **Habilidades (24-12-2026)**: vistas otra vez las 138, una a una. Nuevos en 3D: dragón de Genji, huesos de Sans, construcciones de Linterna Verde, red y disco del Depredador, moto de Tron, servidores de Grok, peces de Chihiro, Puerta mágica y alas de plumas. Las balas teledirigidas ya hacen daño a los enemigos que tienes pegados (antes daban 0) y el jefe del Reino Helado ya no puede encerrarte sin pausa.
+- **En línea**: arreglado un error por fotograma del invitado con la barrera de Mechagodzilla.
 - **Interfaz y habilidades (23-12-2026)**: marcador rehecho, básicos con peso, ultis con cuerpo de color, dominios que se tragan el mundo poco a poco.
 - **Rendimiento**: iluminar a cada personaje cuesta la mitad o menos (base: de 82 a 52 ms por fotograma sin tarjeta gráfica, con la máquina ocupada).
 - **Combate al mismo nivel (en curso)**: 22 enemigos y 10 jefes modelados en 3D; los 138 personajes iluminados como figuras; explosiones, plasma, humo, llamas, hielo, puños y objetos de habilidad en volumen; ultis sin garabatos. Habilidades de los 138 vistas una a una; aros lisos sustituidos por ondas de energía, grietas y cascotes con volumen, círculos mágicos encendidos y enemigo congelado en un bloque de hielo tallado. Falta repasar algunas ultis sueltas.
@@ -2642,3 +2645,23 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · portal entre mapas (24-12-2026)
 - Hecho: apertura, reposo, aviso de que se cierra, cierre, caída, aterrizaje, flecha, cartel, puerta temporal y salto de las expediciones.
 - Probado: los 32 mapas como destino, 8 ultis a medias, jefe en plena caída, móvil, efectos en bajo y en línea (simulado). Cuesta unos 4 ms por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído.
+
+## Alfa · Habilidades de los 138, uno a uno (24-12-2026)
+- Hecho: vistas en capturas las cuatro técnicas (básico, clic derecho, C y ulti) de los 138 y rehechas las flojas; objetos modelados en Blender (`fx-lanza`: guadaña, mangual, peñasco, estandarte…); los efectos de cada técnica viajan ahora al invitado.
+- Arreglado de paso: las balas teledirigidas hacían 0 de daño cuando los enemigos estaban en corro; errores del invitado al recibir estados de dibujo; tregua al soltarse del jefe del Reino Helado.
+- Probado: los 138 en solitario sin errores; en línea (simulado, dos páginas), la C de 112 personajes usada por el invitado sin errores.
+- Sin probar: tarjeta gráfica y móvil de verdad, sonido de oído, conexión real por internet y partida larga.
+
+## Alfa · Sonido por capas y ronda 20 del evaluador (24-12-2026)
+- **Sonido nuevo** (`156-sonido.js`): casi todo sonaba con un solo pitido por efecto. Ahora cada golpe, disparo y magia tiene cuerpo, 82 recetas, un timbre propio por personaje, eco según el lugar y ambiente en la base y en los mapas. En Ajustes se puede volver al clásico y bajar el ambiente. Medido (niveles, picos, sin errores en http ni con doble clic); **nadie lo ha oído todavía**: hay que probarlo con altavoces.
+- **Cañón calavera de Sans** (C): disparaba en paralelo a la mira y no daba a lo apuntado; ahora cruza el punto de mira. El daño es el mismo, pero acierta más.
+- Tajos con la punta afilada (antes cortada a escuadra), sombra de Duo con forma de búho, linterna de Doraemon con luz de verdad, ráfaga de The Aura Farmer en llamas, Gólem modelado en Blender, grietas del color del suelo también con efectos reducidos y rótulos de la base que ya no se pisan.
+- Repaso automático de los 138 personajes (todas sus técnicas): sin errores.
+
+## Alfa · Cosas que no se veían o no cumplían su texto (24-12-2026, noche)
+- Hecho: once zonas que hacían daño sin dibujo (entre ellas las grietas de lava de Namek); bancos de la base en los que te sientas; tomatazos del Coliseo; rachas de los enemigos acelerados; panel del arma sin «NaN»; el escudo del Capitán América rebota de enemigo en enemigo; legendarias de Tron y Steven; «Multidisparo» y «Perforación» ya no se ofrecen a quien no le sirven.
+- Probado: todas las mejoras, legendarias y evoluciones de los 138, una a una y con las cuatro técnicas, sin errores ni valores rotos.
+- **Ojo, equilibrio**: el rebote del escudo y las dos legendarias dan ahora el daño o la cura que su descripción prometía (Steven: 6 de vida por compañero y lanzamiento). Si se notan fuertes, se ajustan los rebotes (4 y 3) o la cura.
+- Propuesta: que «Multidisparo» y «Perforación» funcionen de verdad en Aang, Frieren, Genji, Doom, MrBeast, Bakugo y Piccolo.
+- El juego principal y la beta tienen las mismas zonas invisibles; aquí no se han tocado.
+

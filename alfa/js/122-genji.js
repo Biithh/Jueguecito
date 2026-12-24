@@ -49,7 +49,7 @@ HEROES.genji = { head: '#cbd5e1', suit: '#cbd5e1', line: '#0f172a', fist: '#4755
       const ult = Q.geUlt > 0, sw = Q.geSw > 0 ? (1 - Q.geSw / 0.22) : 1, side = Q.geSide || 1;
       ctx.save(); ctx.translate(10, r * 0.5);
       if (Q.geDef > 0) ctx.rotate(game.t * 28); else ctx.rotate(side * (-1.3 + 2.4 * rkOut(sw)));
-      geKatana(ctx, ult ? 40 : 30, ult ? 0.55 + 0.25 * Math.sin(game.t * 9) : 0.2);
+      if (ult) geKatana(ctx, ult ? 40 : 30, ult ? 0.55 + 0.25 * Math.sin(game.t * 9) : 0.2);
       ctx.restore();
       hhand(10, r * 0.5, '#475569', '#0f172a', 4); hhand(4, -r * 0.6, '#475569', '#0f172a', 4);
       return;
@@ -164,32 +164,37 @@ function geTick(dt) {
 }
 
 // ---------------------------------------------------------------- aire: espíritu del dragón, abanico de desviar, rastro del golpe veloz
+function geDragon(g, x, y, k, o) {   // o: { R, a } = dragón de fuego de radio R con la cabeza en el ángulo a (Ryu)
+  // dragón de energía enroscado: cuerpo escamado que serpentea, se afina hacia la cola, con garras, melena y ascuas verdes (hoja fx-dragon, arte/dragon.py)
+  const t = game.t, low = OPT.fx === 'bajo', im0 = artGet('fx-dragon'), im = im0 && o ? efDragonRojo(im0) : im0, P0 = i => { if (o) { const a = o.a - i * 1.18 / o.R; return [x + Math.cos(a) * o.R * (1 - i * 0.0011), y + Math.sin(a) * o.R * (1 - i * 0.0011)]; } const a = t * 2.5 - i * 0.021, r = 56 + 8 * Math.sin(i * 0.05 + t * 2.2); return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.94 - 4]; };   // i: distancia a la cabeza, en píxeles
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.42 * k; g.drawImage(cdSoft(o ? '255,110,30' : '50,210,110'), x - 118, y - 118, 236, 236); g.globalCompositeOperation = 'source-over';
+  if (im) {
+    const c = im0.naturalHeight, N = 13, paso = 17, K = Math.max(0.05, k), sh = efHoja('fx-dragon', o ? '#2a0a02' : '#03160b', 1540, 385), pon = (I, q, p, a, s, al, w) => { g.save(); g.globalAlpha = al; g.translate(p[0], p[1]); g.rotate(a); g.scale(1, w); g.drawImage(I, q * c, 0, c, c, -s, -s, s * 2, s * 2); g.restore(); };
+    for (let v = sh && !low ? 0 : 1; v < 2; v++) for (let i = N; i >= 0; i--) {
+      const d = (12 + i * paso) * K, p = P0(d), p1 = P0(d - 5), a = Math.atan2(p1[1] - p[1], p1[0] - p[0]), u = i / N, w = (1 - 0.62 * u * u) * (0.94 + 0.06 * Math.sin(t * 9 - i)), q = i === N ? 3 : i === 3 || i === 8 ? 2 : 1, s = 38; if (!v) { p[0] += 5; p[1] += 10; }
+      pon(v ? im : sh, q, p, a, q === 3 ? s * 0.92 : s, (v ? 0.94 : 0.4) * k, q === 3 ? 0.8 : w);
+    }
+    const h = P0(-6), h1 = P0(-16), ha = Math.atan2(h1[1] - h[1], h1[0] - h[0]) + 0.08 * Math.sin(t * 7), cc = Math.cos(ha), ss = Math.sin(ha); if (sh && !low) pon(sh, 0, [h[0] + 5, h[1] + 10], ha, 50, 0.4 * k, 1);
+    for (const s of [1, -1]) { g.lineCap = 'round'; for (const [col, w] of (o ? [['#5a1604', 3.6], ['#ffd884', 1.9]] : [['#06331a', 3.6], ['#b9ffcb', 1.9]])) { g.globalAlpha = 0.95 * k; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); const L = (f, o) => [h[0] + cc * f - ss * o * s, h[1] + ss * f + cc * o * s], A = L(26, 5), B = L(30, 22 + 3 * Math.sin(t * 8)), C = L(8, 30 + 4 * Math.sin(t * 8 - 1)), D = L(-16, 34 + 7 * Math.sin(t * 8 - 2)); g.moveTo(A[0], A[1]); g.bezierCurveTo(B[0], B[1], C[0], C[1], D[0], D[1]); g.stroke(); } }   // bigotes
+    pon(im, 0, h, ha, 50, k, 1); g.globalCompositeOperation = 'lighter'; for (const s of [1, -1]) { g.globalAlpha = (0.75 + 0.25 * Math.sin(t * 13)) * k; const ex = h[0] + cc * 13 - ss * 7.6 * s, ey = h[1] + ss * 13 + cc * 7.6 * s; g.drawImage(cdSoft(o ? '255,250,190' : '210,255,170'), ex - 7, ey - 7, 14, 14); }
+  }
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < (low ? 5 : 14); i++) { const f = (t * (0.7 + 0.5 * srnd(i, 7301)) + srnd(i, 7302)) % 1, p = P0(srnd(i, 7303) * 230 + 40 * f), r = (4.5 - 3 * f) * (0.7 + srnd(i, 7304)), b = srnd(i, 7305) * TAU; g.globalAlpha = Math.sin(Math.PI * f) * k; g.drawImage(cdSoft(o ? '255,190,80' : '130,255,170'), p[0] + Math.cos(b) * 22 * f - r, p[1] + Math.sin(b) * 22 * f - 14 * f - r, r * 2, r * 2); }
+  g.restore();
+}
 function geAir(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy;
   if (Q.geUlt > 0) {   // el dragón verde enroscado alrededor
     const k0 = Math.min(1, (GE_ULT - Q.geUlt) / 0.4, Q.geUlt / 0.4);
-    g.save(); g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 0.25 * k0; g.drawImage(rkGlowSpr(GE_G), x - 70, y - 70, 140, 140);
-    const N = 22;
-    for (let i = N - 1; i >= 0; i--) {
-      const q = i / N, a = game.t * 3.2 - q * 4.6, rr = 40 + 9 * Math.sin(q * 9 + game.t * 4), px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.9 - 6;
-      g.globalAlpha = k0 * (0.95 - q * 0.6); const s = (1 - q) * 17 + 6; g.drawImage(rkGlowSpr(i ? GE_G : GE_W), px - s, py - s, s * 2, s * 2);
-    }
-    // cabeza del dragón: hocico, cuernos y ojo
-    const a = game.t * 3.2, hx = x + Math.cos(a) * 42, hy = y + Math.sin(a) * 38 - 6, da = a + Math.PI / 2;
-    g.translate(hx, hy); g.rotate(da); g.scale(1.35, 1.35); g.globalAlpha = 0.95 * k0;
-    g.fillStyle = `rgba(${GE_GL},.9)`; g.beginPath(); g.moveTo(14, 0); g.lineTo(2, -7); g.lineTo(-8, -5); g.lineTo(-8, 5); g.lineTo(2, 7); g.closePath(); g.fill();
-    g.strokeStyle = `rgba(${GE_G},1)`; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -5); g.lineTo(-16, -12); g.moveTo(-4, 5); g.lineTo(-16, 12); g.moveTo(10, -3); g.quadraticCurveTo(18, -12, 26, -9); g.moveTo(10, 3); g.quadraticCurveTo(18, 12, 26, 9); g.stroke();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(4, -3.5, 1.6, 0, TAU); g.arc(4, 3.5, 1.6, 0, TAU); g.fill();
-    g.restore();
+    geDragon(g, x, y, k0);
   }
   if (Q.geDef > 0) {   // abanico de la katana girando delante
     g.save(); g.translate(x, y); g.rotate(Q.angle); g.globalCompositeOperation = 'lighter';
     const fl = 0.75 + 0.25 * Math.sin(game.t * 40);
-    g.globalAlpha = 0.18 * fl; g.fillStyle = `rgb(${GE_G})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 46, -1.2, 1.2); g.closePath(); g.fill();
-    g.globalAlpha = 0.8; g.strokeStyle = `rgb(${GE_GL})`; g.lineWidth = 2;
-    for (let k = 0; k < 3; k++) { const a = game.t * 26 + k * 2.1; g.beginPath(); g.arc(0, 0, 40 + k * 3, a, a + 0.9); g.stroke(); }
-    g.globalAlpha = 0.5; g.strokeStyle = `rgb(${GE_G})`; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 46, -1.2, 1.2); g.stroke();
+    const al = Math.min(1, Q.geDef * 5), w = game.t * 21; g.globalCompositeOperation = 'source-over';
+    if (efTajo(g, 0, 0, 52, w, 2.6, 1, 0.1, '#5fe08c', 0.75 * al)) {   // la hoja gira tan deprisa que deja un disco: dos estelas, tres reflejos y el muro de delante
+      efTajo(g, 0, 0, 44, w * 0.86 + 3.1, 2.2, 1, 0.12, '#c9ffd9', 0.6 * al); for (let k = 2; k >= 0; k--) { g.save(); g.rotate(w - k * 0.34); g.translate(9, 0); g.globalAlpha = al * [1, 0.45, 0.2][k]; geKatana(g, 42, k ? 0 : 0.35); g.restore(); }
+      g.globalAlpha = 0.55 * al * fl; efArco(g, 0, 0, 58, 0.42 + 0.05 * Math.sin(game.t * 9), '#7dffa8', 0.6 * al, 0, 2.3);
+    } else { g.globalAlpha = 0.18 * fl; g.fillStyle = `rgb(${GE_G})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 46, -1.2, 1.2); g.closePath(); g.fill(); }
     g.restore();
   }
   if (Q.geDash > 0 && Q.geDX !== undefined) {   // siluetas del golpe veloz
@@ -202,12 +207,9 @@ function geAir(Q, cx, cy) {
 aiReg('ge', {
   air(o, f, x, y, g) {
     if (o.k === 'gearc') {   // media luna verde del tajo de la Hoja de dragón
-      g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
-      const sw = rkOut(f), a0 = o.s * (-1.15), a1 = a0 + o.s * 2.3 * sw, R = o.R;
-      for (let i = 0; i < 3; i++) {
-        g.globalAlpha = (1 - f) * (0.9 - i * 0.25); g.strokeStyle = i ? `rgb(${GE_G})` : `rgb(${GE_W})`; g.lineWidth = [5, 14, 26][i]; g.lineCap = 'round';
-        g.beginPath(); g.arc(0, 0, R * (0.8 - i * 0.06), Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
-      }
+      const sw = rkOut(f), R = o.R * 0.86; g.save();
+      efTajo(g, x, y, R, o.a - o.s * 1.15 + o.s * 2.3 * sw, 2.1, o.s, f, '#2fd06e', 0.95 * (1 - f * f)); efTajo(g, x, y, R * 0.8, o.a - o.s * 1.15 + o.s * 2.2 * sw, 1.7, o.s, f, '#eafff0', 0.8 * (1 - f));
+      const D = artGet('fx-dragon'); if (D) { const c = D.naturalHeight, h = o.a + o.s * (-1.15 + 2.3 * sw), s = o.R * 0.3; g.translate(x + Math.cos(h) * R * 0.9, y + Math.sin(h) * R * 0.9); g.rotate(h + o.s * Math.PI / 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * Math.min(1, f * 1.15)) * 0.9; g.drawImage(D, 0, 0, c, c, -s, -s, s * 2, s * 2); }   // la cabeza del dragón va en la punta del corte
       g.restore();
     } else if (o.k === 'geword') {
       g.save(); const s = rkBack(Math.min(1, f * 6)), al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1;

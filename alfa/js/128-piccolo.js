@@ -183,12 +183,11 @@ aiReg('pc', {
       const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), L = Math.hypot(x1 - x, y1 - y) || 1, ux = (x1 - x) / L, uy = (y1 - y) / L, nx = -uy, ny = ux;
       const al = f < 0.08 ? f / 0.08 : 1 - (f - 0.08) / 0.92, w = 1 - f * 0.5;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      g.globalAlpha = al * 0.4; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 12 * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = `rgb(${PC_W})`; g.lineWidth = 3.5 * w; g.stroke();
-      for (const ph of [0, Math.PI]) {   // espiral de dos hebras que gira
-        g.globalAlpha = al * 0.95; g.strokeStyle = ph ? `rgb(${PC_P})` : `rgb(${PC_K})`; g.lineWidth = 2.2; g.beginPath();
-        for (let s = 0; s <= L; s += 5) { const o2 = Math.sin(s * 0.11 - o.t * 50 + ph) * 13 * w; g.lineTo(x + ux * s + nx * o2, y + uy * s + ny * o2); } g.stroke();
-      }
+      // sacacorchos: dos hebras gruesas que pasan por detrás y por delante del rayo (el grosor y el brillo dicen a qué lado están)
+      g.lineCap = 'butt'; const paso = OPT.fx === 'bajo' ? 9 : 4, hebra = del => { for (const [ph, c0, c1] of [[0, '#7a2bd8', '#d9a6ff'], [Math.PI, '#c98a00', '#ffe876']]) for (const [col, ex] of [[c0, 2.6], [c1, 0]]) { g.strokeStyle = col; for (let s = 0; s < L; s += paso) { const q = s * 0.085 - o.t * 42 + ph, z = Math.cos(q + 0.2); if ((z > 0) !== del) continue; const k = Math.min(1, s / 60) * 14 * w, v = Math.sin(q) * k, v2 = Math.sin(q + paso * 0.085) * k; g.lineWidth = (2.4 + 2.2 * Math.max(0, z) + ex) * w; g.globalAlpha = al * (del ? 1 : 0.6); g.beginPath(); g.moveTo(x + ux * s + nx * v, y + uy * s + ny * v); g.lineTo(x + ux * (s + paso + 0.9) + nx * v2, y + uy * (s + paso + 0.9) + ny * v2); g.stroke(); } } };
+      g.globalCompositeOperation = 'source-over'; hebra(false); g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = al * 0.4; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 15 * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = al * 0.8; g.lineWidth = 8 * w; g.stroke();
+      g.globalAlpha = al; g.strokeStyle = `rgb(${PC_W})`; g.lineWidth = 4.5 * w; g.stroke(); g.globalCompositeOperation = 'source-over'; hebra(true); g.globalCompositeOperation = 'lighter';
       g.globalAlpha = al; g.drawImage(rkGlowSpr(PC_K), x - 22, y - 22, 44, 44);
       g.restore();
     } else if (o.k === 'pcmote') {   // motas de ki que se juntan en los dedos
@@ -221,11 +220,14 @@ function pcAir(Q, cx, cy) {
   if (Q.pcArm > 0) {   // brazo elástico estirado
     const sx = Q.x - cx + Math.cos(Q.angle) * 6 - Math.sin(Q.angle) * 10, sy = Q.y - cy + Math.sin(Q.angle) * 6 + Math.cos(Q.angle) * 10;
     const out = Q.pcArm > 0.32 ? rkOut((0.5 - Q.pcArm) / 0.18) : Q.pcArm / 0.32, tx = sx + (Q.pcAX - cx - sx) * out, ty = sy + (Q.pcAY - cy - sy) * out;
-    g.save(); g.lineCap = 'round'; g.strokeStyle = '#14532d'; g.lineWidth = 8; g.beginPath(); g.moveTo(sx, sy); g.lineTo(tx, ty); g.stroke();
+    if (artGet('fx-brazo')) {   // brazo y mano modelados, con sus manchas rosas
+      const L = Math.hypot(tx - sx, ty - sy), a = Math.atan2(ty - sy, tx - sx); if (L > 8) { animArm(sx, sy, tx, ty, 13, '#3fae5c', '#4cc46c'); g.save(); g.translate(sx, sy); g.rotate(a); for (let s = 20, i = 0; s < L - 12; s += 24, i++) { g.globalAlpha = 0.75; g.fillStyle = '#e58aa8'; g.beginPath(); g.ellipse(s, i % 2 ? 1 : -1, 5.5, 3.1, 0, 0, TAU); g.fill(); g.globalAlpha = 0.4; g.fillStyle = '#ffd9e4'; g.beginPath(); g.ellipse(s - 1, (i % 2 ? 1 : -1) - 1, 2.6, 1.1, 0, 0, TAU); g.fill(); } g.restore(); }
+      if (Q.pcArm > 0.32) drawPalm(tx, ty, a, 13, '#4cc46c'); else drawFist(tx, ty, a, 12, '#4cc46c');
+    } else { g.save(); g.lineCap = 'round'; g.strokeStyle = '#14532d'; g.lineWidth = 8; g.beginPath(); g.moveTo(sx, sy); g.lineTo(tx, ty); g.stroke();
     g.strokeStyle = '#4ade80'; g.lineWidth = 5.5; g.stroke();
     const L = Math.hypot(tx - sx, ty - sy); for (let s = 18; s < L - 10; s += 26) { const q = s / (L || 1); hcirc(sx + (tx - sx) * q, sy + (ty - sy) * q, 1.6, '#f9a8d4'); }
     hcirc(tx, ty, 6, '#4ade80', '#14532d', 1.4);
-    g.restore();
+    g.restore(); }
   }
   if (Q.pcUlt > 0) {   // esferas de ki de la Hellzone Grenade
     const el = PC_ULT - Q.pcUlt; if (el > 1.7) return;

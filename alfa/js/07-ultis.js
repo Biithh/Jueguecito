@@ -184,7 +184,7 @@ function useUlt() {
       const R = 380 * (P.shoutBig || 1);
       coneHit(R, 1.4, 90 * P.wDmg * (P.shoutPow || 1), 140, false).forEach(e => stun(e, 1.2));
       slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.4, range: R, t: 0, life: 0.45, style: 'shock', color: '#93c5fd' });
-      addText(P.x, P.y - 50, '¡OOOOOH!', '#bfdbfe', 22, true, 0.6); game.shake = Math.max(game.shake, 10); sfx('boom');
+      game.shake = Math.max(game.shake, 10); sfx('boom');
     });
   } else if (id === 'mapache') {
     P.kbd = 6 * (P.brawlLong || 1); P.kbdT = 0.35; P.kbdN = 0; sfx('note');   // El Poder: el teclado mágico (32-mapache.js)
@@ -815,7 +815,7 @@ function updateAbilities(dt) {
 function shoulderShot(e, dmg) {
   const sx = P.x + Math.cos(P.angle - 1.0) * 24, sy = P.y + Math.sin(P.angle - 1.0) * 24;   // boca del cañón del hombro izquierdo
   markers.push({ x: e.x, y: e.y, t: 0, life: 0.25, r: e.r + 10, color: '#ef4444', lock: true, target: e });
-  bulletOut(sx, sy, Math.atan2(e.y - sy, e.x - sx), 900, dmg * P.dmgMult, { life: 1, r: 5, color: '#60a5fa', knock: 6, style: 'plasma', homing: 8, target: e });
+  bulletOut(sx, sy, Math.atan2(e.y - sy, e.x - sx), 900, dmg * P.dmgMult, { life: 1, r: 5, color: '#60a5fa', knock: 6, style: 'plasma', homing: 8, target: e, busca: 1 });
   if (P.c.id === 'cazador') ytCannonFx(sx, sy, Math.atan2(e.y - sy, e.x - sx));
   sfx('zap');
 }

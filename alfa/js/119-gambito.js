@@ -80,13 +80,13 @@ function rlBurst(x, y, R, s) {   // estallido cinético: destello magenta, anill
   rkGlow(x, y, R * 1.1, 0.18, RL_P); rkGlow(x, y, R * 0.45, 0.12, RL_W);
   rkRing(x, y, 4, R, 0.22, 3 * s, RL_P, 0);
   rkSparks(x, y, Math.round(6 * s), 260 * s, RL_PL);
-  for (let i = 0; i < Math.round(3 * s); i++) rkChunk(x, y, Math.random() * TAU, rand(120, 220), '#fdf4ff');
+  for (let i = 0; i < Math.round(3 * s); i++) { const a = Math.random() * TAU, v = rand(110, 240); rfx({ k: 'rltroz', x, y, z: 6, vz: rand(120, 260), g: 520, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.25, life: rand(0.6, 0.95), rot: a, vr: rand(-9, 9), s: rand(5, 8.5) }); }
 }
 function rlDeck() {   // C: la baraja entera en círculo
   const n = 12;
   for (let k = 0; k < n; k++) { const a = P.angle + k * TAU / n; bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, 700, 24 * P.wDmg, { life: 0.55, hitsLeft: 1, r: 7, color: '#f9a8d4', knock: 10, style: 'rlcard', rot: a, suit: k % 2 }); }
   rkRing(P.x, P.y, P.r, 90, 0.3, 3, RL_P, 0); rkGlow(P.x, P.y, 70, 0.2, RL_P);
-  rfx({ k: 'rlword', x: P.x, y: P.y - 44, w: '¡Barájalas!', life: 0.8, rot: rand(-0.15, 0.15) });
+  rfx({ k: 'rlword', x: P.x, y: P.y + 74, w: '¡Barájalas!', life: 0.8, rot: rand(-0.15, 0.15) });
   sfx('card'); P.recoil = 1;
 }
 
@@ -160,6 +160,10 @@ aiReg('rl', {
       g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${RL_P})`; g.lineCap = 'round';
       g.globalAlpha = 0.6; g.lineWidth = 10; g.beginPath(); g.moveTo(x + (x1 - x) * Math.max(0, p - 0.35), y + (y1 - y) * Math.max(0, p - 0.35)); g.lineTo(px, py); g.stroke(); g.restore();
       g.save(); g.translate(px, py); g.rotate(a + Math.PI / 2 + f * 6); rlCard(g, 32, 48, o.rank, 1, true); g.restore();
+    } else if (o.k === 'rltroz') {   // pedazo de naipe chamuscado: revolotea y se apaga
+      const h = Math.max(0, o.z || 0), k = Math.cos(o.t * 11 + o.rot), s = o.s; g.save(); g.globalAlpha = Math.min(1, (1 - f) * 2.4) * 0.35; g.drawImage(cdSoft('0,0,0'), x - s, y - s * 0.6 + 3, s * 2, s * 1.4); g.globalAlpha = Math.min(1, (1 - f) * 2.4); g.translate(x, y - h); g.rotate(o.rot + (o.vr || 0) * o.t); g.scale(1, 0.25 + 0.75 * Math.abs(k));
+      g.fillStyle = f < 0.35 ? '#ff5cc8' : '#7a1650'; g.beginPath(); g.moveTo(-s, -s * 0.62); g.lineTo(s * 0.5, -s * 0.75); g.lineTo(s * 0.95, s * 0.1); g.lineTo(s * 0.2, s * 0.28); g.lineTo(-s * 0.1, s * 0.8); g.lineTo(-s * 0.95, s * 0.5); g.closePath(); g.fill(); g.scale(0.78, 0.72); g.fillStyle = k > 0 ? '#fff3fa' : '#c92a86'; g.fill();
+      if (f < 0.5) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.5 - f) * 1.4; g.drawImage(rkGlowSpr(RL_P), -s * 1.8, -s * 1.8, s * 3.6, s * 3.6); } g.restore();
     } else if (o.k === 'rlword') {
       g.save(); const s = rkBack(Math.min(1, f * 6)), al = f > 0.65 ? 1 - (f - 0.65) / 0.35 : 1;
       g.translate(x, y - f * 14); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = al;

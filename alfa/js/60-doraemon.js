@@ -40,6 +40,10 @@ function drawDrDoor(z, cx, cy) {   // puerta rosa de pie: se abre (la hoja gira)
   if (!z._dr) { z._dr = 1; rkGlow(z.x, z.y, 70, 0.3, DR_P); for (let i = 0; i < 8; i++) rfx({ k: 'drspark', x: z.x + rand(-20, 20), y: z.y - rand(10, 50), life: rand(0.4, 0.8), vy: -rand(20, 50) }); }
   g.save(); g.translate(x, y); g.scale(appear * vanish, appear * vanish);
   g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(4, 4, W * 0.7, 9, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+  const im = artGet('fx-puerta'); if (im) {   // puerta modelada (arte/puerta.py): cinco aperturas, y la luz que se derrama por el suelo
+    const k = Math.min(4, Math.round(open * 4.4)), q = im.naturalWidth / 500; g.globalAlpha = 0.3; g.drawImage(cdSoft('0,0,0'), -34, -22, 76, 38); g.globalAlpha = 1; g.drawImage(im, k * 100 * q, 0, 100 * q, 150 * q, -27.5, -76, 55, 82.5);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * open; g.drawImage(cdSoft('200,236,255'), -30, -80, 74, 92); g.globalAlpha = 0.42 * open; g.beginPath(); g.moveTo(-10, 0); g.lineTo(15, 0); g.lineTo(30, 30); g.lineTo(-18, 30); g.closePath(); g.save(); g.clip(); g.drawImage(cdSoft('220,244,255'), -34, -30, 80, 60); g.restore(); g.restore(); return;
+  }
   hrect(-W / 2 - 3, -H, W + 6, H + 3, '#be185d', '#500724', 2, 3);   // marco
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = open; g.drawImage(rkGlowSpr(DR_W), -W * 0.9, -H - 10, W * 1.8, H * 1.3); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.fillStyle = `rgba(255,255,255,${0.9 * open})`; g.fillRect(-W / 2, -H + 3, W, H - 3);   // luz del otro lado
@@ -130,9 +134,7 @@ function drawDoraAir(cx, cy) {
     }
     else if (o.k === 'drlight') {   // cono de luz de la linterna (amarilla reduce, azul agranda)
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, al = Math.sin(Math.min(1, f) * Math.PI), L = o.self ? 70 : 300, h = o.self ? 1.2 : 0.5;
-      g.globalCompositeOperation = 'lighter'; for (const [w, a2] of [[1, 0.25], [0.7, 0.3], [0.35, 0.45]]) { g.globalAlpha = a2 * al; g.fillStyle = `rgb(${o.col})`; g.beginPath(); g.moveTo(qx, qy); g.arc(qx, qy, L, o.a - h * w, o.a + h * w); g.closePath(); g.fill(); }
-      g.globalAlpha = 0.9 * al; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(qx, qy); g.arc(qx, qy, L, o.a - h, o.a + h); g.closePath(); g.stroke();
-      for (let i = 0; i < 6; i++) { const q = ((o.t * 2 + i / 6) % 1), aa = o.a + (Math.sin(i * 7) * 0.8) * h; g.globalAlpha = al * (1 - q); g.drawImage(rkGlowSpr('255,255,255'), qx + Math.cos(aa) * L * q - 4, qy + Math.sin(aa) * L * q - 4, 8, 8); }   // motas de luz que viajan
+      efHazLuz(g, qx, qy, L, o.a, h, o.col, al, game.t + o.x); if (!o.self) for (let i = 0; i < 3; i++) { const u = (o.t * 1.5 + i / 3) % 1, R = L * (1 - u * 0.86); g.globalAlpha = 1; efArco(g, qx, qy, R, 0.35, '#ffe27a', al * 0.5 * Math.sin(Math.PI * u), o.a, h * 1.7); }   // lo que toca encoge: ondas que vuelven hacia la linterna
       g.globalCompositeOperation = 'source-over';
     }
     else if (o.k === 'drgust') { const d = o.d0 + o.sp * o.t * (1 - f * 0.5), x2 = o.x + Math.cos(o.a) * d - cx, y2 = o.y + Math.sin(o.a) * d - cy; g.globalAlpha = 1 - f;
