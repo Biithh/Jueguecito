@@ -587,8 +587,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      }
      for(let i=0;i<6;i++){
        b=theta+i*T/6;at(cos(b)*v,sin(b)*v,-.25);
-       ctx.beginPath();ctx.ellipse(0,0,6,4,-.4,0,T);fill(h,o);
-       path([5,0,5,-18,14,-13]);pen(white,2.5,o);ctx.restore()
+       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=o;efNota(ctx,0,0,11,i%2?c:h,i%2===1,sin(f*7+i)*.3);ctx.restore()   // la nota modelada, no un garabato
      }break;
    case 'N':case 'U':case 'R':case 'Y':
      for(let i=0;i<(kind==='Y'?8:4);i++){

@@ -59,7 +59,8 @@ function rkBolt(x0, y0, x1, y1, life, rgb) {   // chispazo eléctrico (forma fij
 
 // dibuja la cabeza de una nota (o dos unidas) en (0,0), ya trasladado
 function rkNoteShape(s, two, rgb, alpha) {
-  const g = ctx; g.lineCap = 'round';
+  const g = ctx; if (efHoja('fx-nota', `rgb(${rgb})`, 256, 128)) { g.globalAlpha = alpha; efNota(g, two ? 2 * s : 3 * s, -7 * s, 11.5 * s, `rgb(${rgb})`, two); return; }   // la nota modelada; debajo, el respaldo mientras carga
+  g.lineCap = 'round';
   const head = (hx) => { g.save(); g.translate(hx, 0); g.rotate(-0.45); g.beginPath(); g.ellipse(0, 0, 5.2 * s, 3.8 * s, 0, 0, TAU); g.restore(); };
   g.globalAlpha = alpha; g.fillStyle = `rgb(${rgb})`; g.strokeStyle = '#0b0614'; g.lineWidth = 2.2;
   if (two) {
