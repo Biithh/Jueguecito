@@ -1965,10 +1965,11 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#4d7c0f'; ctx.beginPath(); ctx.arc(R * 0.35, -R * 0.4, R * 0.2, 0, TAU); ctx.fill();   // un poco de hierba arrancada
       ctx.restore(); break;
     }
-    case 'tear': {   // lágrima
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a); const R = b.r;
-      ctx.fillStyle = b.color; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.moveTo(-R * 1.8, 0); ctx.quadraticCurveTo(-R * 0.4, -R, R * 0.4, -R * 0.9); ctx.arc(R * 0.2, 0, R, -1.2, 1.2); ctx.quadraticCurveTo(-R * 0.4, R, -R * 1.8, 0); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.75)'; circle(R * 0.3, -R * 0.35, R * 0.3); ctx.fill(); ctx.restore(); break;
+    case 'tear': {   // lágrima: gota con volumen, borde oscuro, luz que la atraviesa y brillo húmedo
+      const R = b.r * (1 + 0.05 * Math.sin(game.t * 22 + b.x * 0.05)), c = b.color || '#7dd3fc', g = ctx, up = Math.cos(a) >= 0 ? -1 : 1, gota = k => { g.beginPath(); g.moveTo(-R * 2.1 * k, 0); g.bezierCurveTo(-R * 1.2 * k, -R * 0.12 * k, -R * 0.75 * k, -R * 0.98 * k, R * 0.12 * k, -R * 0.98 * k); g.arc(R * 0.12 * k, 0, R * 0.98 * k, -Math.PI / 2, Math.PI / 2); g.bezierCurveTo(-R * 0.75 * k, R * 0.98 * k, -R * 1.2 * k, R * 0.12 * k, -R * 2.1 * k, 0); g.closePath(); };
+      g.save(); g.translate(x, y); g.save(); g.globalAlpha = 0.24; g.translate(4, 8); g.rotate(a); g.fillStyle = '#0a1420'; gota(0.95); g.fill(); g.restore(); g.rotate(a);
+      gota(1); g.lineJoin = 'round'; g.strokeStyle = shadeColor(c, -0.68); g.lineWidth = 2; g.stroke(); const G = g.createRadialGradient(R * 0.35, up * -R * 0.45, R * 0.1, -R * 0.1, 0, R * 1.7); G.addColorStop(0, shadeColor(c, 0.62)); G.addColorStop(0.42, c); G.addColorStop(1, shadeColor(c, -0.42)); g.fillStyle = G; g.globalAlpha = 0.96; g.fill();
+      g.globalAlpha = 0.95; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(R * 0.22, up * R * 0.48, R * 0.36, R * 0.2, up * 0.35, 0, TAU); g.fill(); g.globalAlpha = 0.8; g.beginPath(); g.arc(-R * 0.4, up * R * 0.4, R * 0.1, 0, TAU); g.fill(); g.restore(); break;
     }
     case 'jsglass': drawJsGlass(b, x, y, a); break;   // Bala restaurada de Josuke
     case 'cbwave': drawCbWave(b, x, y, a); break;
