@@ -503,6 +503,7 @@ function gzReleaseFx(Q) {   // el instante en que suelta el aliento
   }
 }
 function gzChargeAir(Q, cx, cy) {   // lo que se ve encima del cuerpo: la boca que brilla, los anillos de Última, el punto de Earth
+  if (Q.breath.phase !== 'charge') return;   // el rayo ya soltado, con sus anillos y su boca, es de alientos.js
   const b = Q.breath, s = gzOf(Q), g = ctx, K = gzK(Q), k1 = K / 1.857, t = game.t, col = gzChargeRGB(Q), charge = b.phase === 'charge', prog = charge ? 1 - b.t / b.total : 1;
   const a = charge ? Q.angle : b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, fade = charge ? 1 : Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
   const mx = Q.x + Math.cos(Q.angle) * 20 * K - cx, my = Q.y + Math.sin(Q.angle) * 20 * K - cy;
@@ -590,12 +591,6 @@ function gzThinBeam(g, x0, y0, x1, y1, al) {   // rayo de Shin: muy fino, recto 
   for (const [w, a2, c] of [[11, 0.22, GZ_PURP], [4, 0.85, '216,180,254'], [1.4, 1, GZ_W]]) { g.globalAlpha = a2 * al; g.strokeStyle = `rgb(${c})`; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
   g.globalAlpha = al; g.drawImage(rkGlowSpr(GZ_PURP), x0 - 12, y0 - 12, 24, 24); g.drawImage(rkGlowSpr(GZ_W), x1 - 9, y1 - 9, 18, 18); g.drawImage(rkGlowSpr(GZ_PURP), x1 - 22, y1 - 22, 44, 44); g.restore();
 }
-function gzShinBeam(Q, b, cx, cy, fade) {   // aliento de Shin por la boca y por la cola (lo llama 14-aspecto.js en vez del rayo común)
-  const e = b.eye || 14, ox = Q.x + Math.cos(b.ang) * e - cx, oy = Q.y + Math.sin(b.ang) * e - cy;
-  gzThinBeam(ctx, ox, oy, ox + Math.cos(b.ang) * b.len, oy + Math.sin(b.ang) * b.len, fade);
-  if (b.tail) { const tip = kaijuTailTip(); gzThinBeam(ctx, tip.x - cx, tip.y - cy, tip.x - cx + Math.cos(b.tailAng) * b.len * 0.8, tip.y - cy + Math.sin(b.tailAng) * b.len * 0.8, fade); }
-  if (Math.random() < 0.4) rkSparks(Q.x + Math.cos(b.ang) * (e + b.len), Q.y + Math.sin(b.ang) * (e + b.len), 2, 200, '216,180,254');
-}
 function drawGodzillaAir(cx, cy) {
   const g = ctx;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'kaiju') continue; const X = GZ_X[gzOf(Q)]; if (X && X.air) { X.air(Q, cx, cy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } if (Q.breath) gzChargeAir(Q, cx, cy); }
@@ -642,19 +637,4 @@ function drawGodzillaAir(cx, cy) {
     }
   }
   g.globalAlpha = 1;
-}
-
-// ---------------------------------------------------------------- rayos atómicos propios de cada estilo (encima del rayo común)
-function gzBeamFx(Q, b, cx, cy, w, fade) {
-  if (GZ_X[gzOf(Q)] && GZ_X[gzOf(Q)].beam) { GZ_X[gzOf(Q)].beam(Q, b, cx, cy, w, fade); return; }
-  const st = gzOf(Q), g = ctx, e = b.eye || 14, ox = Q.x + Math.cos(b.ang) * e - cx, oy = Q.y + Math.sin(b.ang) * e - cy, L = b.len || 0, ux = Math.cos(b.ang), uy = Math.sin(b.ang), px = -uy, py = ux, t = game.t;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  if (st === 'm1') {   // Minus One: rayo blanco y grueso, ondas de presión que avanzan y cono de choque desde la boca
-    g.globalAlpha = fade * 0.85; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.55; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();
-    for (let k = 0; k < 6; k++) { const p2 = (t * 1.6 + k / 6) % 1, d = p2 * L, R2 = w * (0.8 + p2 * 0.9); g.globalAlpha = fade * (1 - p2) * 0.85; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(ox + ux * d, oy + uy * d, R2 * 0.35, R2, b.ang, -Math.PI / 2, Math.PI / 2); g.stroke(); }
-    for (const sd of [-1, 1]) { g.globalAlpha = fade * 0.45; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * Math.min(L, 260) + px * sd * w * 2.2, oy + uy * Math.min(L, 260) + py * sd * w * 2.2); g.stroke(); }
-    for (let k = 0; k < 5; k++) { const d = (t * 300 + k * 60) % 300, j = Math.sin(t * 50 + k) * w * 0.9; g.globalAlpha = fade * 0.25; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1; g.beginPath(); g.moveTo(ox + ux * d + px * (w * 1.4 + j), oy + uy * d + py * (w * 1.4 + j)); g.lineTo(ox + ux * (d + 30) + px * (w * 1.4 - j), oy + uy * (d + 30) + py * (w * 1.4 - j)); g.stroke(); }   // aire que tiembla por el calor
-    g.globalAlpha = fade; g.drawImage(rkGlowSpr(GZ_W), ox - w * 1.6, oy - w * 1.6, w * 3.2, w * 3.2);
-  }
-  g.restore();
 }

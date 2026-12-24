@@ -110,17 +110,6 @@ function kjChargeFx(Q, cx, cy) {   // mientras carga: chispas en las placas, par
   if (Math.random() < 0.25 + prog * 0.5) { const a = b.ang + Math.PI + rand(-0.9, 0.9), d = rand(16, 40); rkBolt(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, Q.x + Math.cos(a) * (d + rand(14, 26)), Q.y + Math.sin(a) * (d + rand(14, 26)), 0.1, c1); }
   if (prog > 0.6) game.shake = Math.max(game.shake, prog * 2.5);
 }
-function kjBeamFx(Q, b, cx, cy, w, fade, pal) {   // encima del rayo: espiral, destello de la boca, suelo fundido e impacto
-  const g = ctx, [c1, c2] = kjPalRGB(pal), e = b.eye || 14, ox = Q.x + Math.cos(b.ang) * e, oy = Q.y + Math.sin(b.ang) * e, L = b.len || 0;
-  const ex = ox + Math.cos(b.ang) * L, ey = oy + Math.sin(b.ang) * L, ux = Math.cos(b.ang), uy = Math.sin(b.ang), px = -uy, py = ux, t = game.t;
-  // el rayo entero lo dibuja rayos.js (atomico); aquí solo el suelo fundido, los golpes y la punta
-  // sucesos por tiempo: suelo fundido y explosiones en la punta
-  if (!Q._kjB || Q._kjB.b !== b) Q._kjB = { b, melt: 0, boom: 0 };
-  const st = Q._kjB;
-  if (t - st.melt > 0.05) { st.melt = t; kfx({ k: 'melt', x1: ox + ux * 20, y1: oy + uy * 20, x2: ex, y2: ey, w: w * 1.3, rgb: c1, life: 1.6 }); }
-  if (t - st.hit > 0.1 || !st.hit) { st.hit = t; let m = 0; for (const en of enemies) { if (en.dead || m > 8) continue; const dx = en.x - ox, dy = en.y - oy, along = dx * ux + dy * uy, side = Math.abs(dx * px + dy * py); if (along < 0 || along > L || side > w * 0.6 + en.r) continue; m++; rkGlow(en.x, en.y, 44, 0.16, c2); rkSparks(en.x, en.y, 3, 240, c1, b.ang + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1), 0.5); } }
-  if (t - st.boom > 0.11) { st.boom = t; rkGlow(ex, ey, 60, 0.25, c1); rkRing(ex, ey, 10, 70, 0.3, 5, c2, 0); rkSparks(ex, ey, 5, 320, c2); if (Math.random() < 0.6) rkChunk(ex, ey, Math.random() * TAU, rand(120, 240), '#44403c'); if (Math.random() < 0.5) kjDust(ex, ey, 26, 0.8); game.shake = Math.max(game.shake, 3); }
-}
 
 // ---------------------------------------------------------------- 3) COLETAZO: la cola barre 360° alrededor
 function drawTailSweep(Q, cx, cy) {
@@ -188,7 +177,7 @@ function drawRedHeat(Q, cx, cy) {   // modo rojo (tras la explosión): calor baj
 
 // ---------------------------------------------------------------- capas
 function drawKaijuGround(cx, cy) {
-  kfxTick(); drawKfx(cx, cy, 0);
+  kfxTick(); drawKfx(cx, cy, 0); Alientos.suelo(cx, cy);
   for (const Q of players) {
     if (Q.dead || Q.c.id !== 'kaiju') continue;
     if (Q.redMode > 0) drawRedHeat(Q, cx, cy);
@@ -199,5 +188,5 @@ function drawKaijuAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) if (o.k === 'kjdust') { const f = o.t / o.life, r = o.r * (0.6 + f * 1.1); g.globalAlpha = 0.8 * (1 - f); g.drawImage(kjDustSpr(), o.x - cx - r, o.y - cy - r, r * 2, r * 2); }
   g.globalAlpha = 1;
-  drawKfx(cx, cy, 1);
+  drawKfx(cx, cy, 1); Alientos.aire(cx, cy);
 }

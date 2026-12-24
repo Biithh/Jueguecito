@@ -28,15 +28,6 @@ function gqUltMelee(R, base) {
   sfx('claw'); return true;
 }
 function gqUltAb(base) { P.breath = Object.assign(base, { t: 1.3, total: 1.3, pal: 'blue', wide: 1.0, fireT: 2.6, gq: 1, eye: 20 * gzK(P), taper: 150 }); sfx('charge', 1.3); }   // sale fino de la boca y se abre al cruzar los anillos (gzChargeAir)
-function gqUltBeam(Q, b, cx, cy, w, fade) {   // núcleo blanco caliente y polvo rojo que se desprende (los 7 anillos los dibuja gzChargeAir)
-  const g = ctx, e = b.eye || 14, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), ox = Q.x + ux * e - cx, oy = Q.y + uy * e - cy, L = b.len || 0, t = game.t;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  g.globalAlpha = fade * 0.8; g.strokeStyle = '#e0efff'; g.lineWidth = w * 0.22; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();   // núcleo blanco caliente
-  const pul = 1 + 0.25 * Math.sin(t * 38); g.globalAlpha = fade; g.drawImage(rkGlowSpr(GQ_BLU), ox + ux * L - w * 2.6 * pul, oy + uy * L - w * 2.6 * pul, w * 5.2 * pul, w * 5.2 * pul); g.drawImage(rkGlowSpr(GQ_W), ox + ux * L - w * 0.8, oy + uy * L - w * 0.8, w * 1.6, w * 1.6);
-  g.restore();
-  if (Math.random() < 0.5) { const d = Math.random() * L; rkSparks(Q.x + ux * (e + d), Q.y + uy * (e + d), 1, 160, GQ_BLW); }
-  if (Math.random() < 0.3) kfx({ k: 'gqscorch', x: Q.x + ux * (e + L), y: Q.y + uy * (e + L), life: 3, r: w * 0.9, blue: 1 });
-}
 function gqCrystal(x, y, dmg, st, delay, s) {   // un grupo de cristales de Archetype que brota del suelo
   later(delay, () => {
     if (obstacleAt(x, y)) return;
@@ -83,22 +74,6 @@ function gqEarthMelee(R, base) {
   game.shake = Math.max(game.shake, hits.length ? 6 : 3); sfx('punch'); return true;
 }
 function gqEarthAb(base) { P.breath = Object.assign(base, { t: 1.8, total: 1.8, pal: 'blue', wide: 0.45 * (P.gqWide || 1), fireT: 3, maxLen: 2400, gqe: 1, eye: 26 * gzK(P), taper: 0 }); P._gqBoom = 0.3; sfx('charge', 1.8); }   // el rayo nace delante de la boca
-function gqEarthBeam(Q, b, cx, cy, w, fade) {   // núcleo finísimo, ondas de choque a cámara lenta alrededor y deformación por el calor
-  const g = ctx, e = b.eye || 14, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, ox = Q.x + ux * e - cx, oy = Q.y + uy * e - cy, L = b.len || 0, t = game.t;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  g.globalAlpha = fade; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, w * 0.25); g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();
-  for (let k = 0; k < 5; k++) {   // ondas de choque que se abren despacio a lo largo del rayo
-    const p = (t * 0.7 + k / 5) % 1, d = (k + 0.5) / 5 * L, R = w * (1 + p * 4);
-    g.globalAlpha = fade * (1 - p) * 0.6; g.strokeStyle = `rgb(${GQ_CYAN})`; g.lineWidth = 2; g.beginPath(); g.ellipse(ox + ux * d, oy + uy * d, R * 0.35, R, a, 0, TAU); g.stroke();
-  }
-  for (const s of [-1, 1]) {   // líneas de calor que tiemblan a los lados
-    g.globalAlpha = fade * 0.35; g.strokeStyle = '#e0f7ff'; g.lineWidth = 1; g.beginPath();
-    for (let d = 0; d <= L; d += 20) { const o = s * (w * 1.3 + Math.sin(d * 0.08 + t * 25) * 3); d ? g.lineTo(ox + ux * d + px * o, oy + uy * d + py * o) : g.moveTo(ox + px * o, oy + py * o); }
-    g.stroke();
-  }
-  g.globalAlpha = fade; g.drawImage(rkGlowSpr(GQ_CYAN), ox - w * 2, oy - w * 2, w * 4, w * 4);
-  g.restore();
-}
 function gqEarthTick(dt) {
   const b = P.breath;
   if (b && b.gqe && b.phase === 'fire') {   // al final del rayo, todo revienta
@@ -234,9 +209,9 @@ aiReg('gq', {
 });
 
 // ================================================================ registro en GZ_X y GZ_KIT
-GZ_X.ult = { speed: () => 1.15, armor: () => 1, melee: gqUltMelee, ab: gqUltAb, ult: gqUltUlt, tick: gqUltTick, beam: gqUltBeam, body: gqUltBody, ground: gqUltGround, gc: GQ_BLU, plate: 1.1,
+GZ_X.ult = { speed: () => 1.15, armor: () => 1, melee: gqUltMelee, ab: gqUltAb, ult: gqUltUlt, tick: gqUltTick, body: gqUltBody, ground: gqUltGround, gc: GQ_BLU, plate: 1.1,
   crack: (Q, t) => Q && Q.breath ? '#93c5fd' : null };
-GZ_X.earth = { speed: () => 0.85, armor: Q => (Q.gqShield > 0 ? 0.25 : 0.8) * (Q.gqLeg ? 0.85 : 1) * (Q.gqBark || 1), melee: gqEarthMelee, ab: gqEarthAb, ult: gqEarthUlt, tick: gqEarthTick, beam: gqEarthBeam, body: gqEarthBody, ground: gqEarthGround, air: gqEarthAir, gc: GQ_CYAN, plate: 1.4,
+GZ_X.earth = { speed: () => 0.85, armor: Q => (Q.gqShield > 0 ? 0.25 : 0.8) * (Q.gqLeg ? 0.85 : 1) * (Q.gqBark || 1), melee: gqEarthMelee, ab: gqEarthAb, ult: gqEarthUlt, tick: gqEarthTick, body: gqEarthBody, ground: gqEarthGround, air: gqEarthAir, gc: GQ_CYAN, plate: 1.4,
   crack: Q => Q && Q.gqHeat > 0 ? '#ff9a3c' : null, scale: 1.7, hit: 1.4 };   // el Godzilla más grande de todos: se dibuja 1,7 veces más grande y su cuerpo ocupa un 40 % más
 GZ_KIT.ult = { perks: [
     { id: 'gqu_polvo', name: 'Polvo rojo denso', max: 3, desc: 'El Polvo rojo corroe un 40 % más.', apply: () => { P.gqDust = (P.gqDust || 1) + 0.4; } },

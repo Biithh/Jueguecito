@@ -2620,12 +2620,11 @@ function drawPlayerUnder(cx, cy) {
     const fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
     const pal = b.pal || (P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'blue');
     const off=b.eye||14,wall=Escena.contact(P.x+Math.cos(b.ang)*off,P.y+Math.sin(b.ang)*off,b.ang,b.len,w*.75,cx,cy);
-    if(P.c.id==='kaiju'&&!b.sk&&!b.twin)Titanes.rayo(P,b,cx,cy,w,fade);   // uno distinto por película (titanes.js)
+    if(P.c.id==='kaiju'&&!b.sk&&!b.twin)Alientos.rayo(P,b,cx,cy,w,fade);   // uno distinto por película (alientos.js)
     else if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)
     else if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
-    if (P.c.id === 'kaiju' && !b.twin && !b.shin && gzOf(P)==='mv') kjBeamFx(P, b, cx, cy, w, fade, pal);
     if (P.c.id === 'mechakaiju' && !b.twin && !b.sk) mkBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'lich' && b.twin) lcBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'coloso' && b.twin) coEyesFx(P, b, cx, cy);
@@ -2635,6 +2634,7 @@ function drawPlayerUnder(cx, cy) {
     if (P.c.id === 'armadura' && !b.twin && !b.sk) irBeamFx(P, b, cx, cy, w, fade);
     if (P.c.id === 'vegeta' && !b.twin) vgBeamFx(P, b, cx, cy, w, fade);
     Escena.finish(wall,({blue:'#56cfff',red:'#ff4d2e',purple:'#b971ff',green:'#56ff64',gold:'#ffd555',pink:'#ff51a5'})[pal]||'#7edfff');
+    Alientos.choque();   // la salpicadura del final va entera, sin recortar
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
   if (P.turret && P.c.id === 'forjadora') glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)

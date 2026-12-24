@@ -60,27 +60,6 @@ function sgAb(base) {
   if (P.sgFly > 0) { P.abCd = 0.2; return; }
   P.breath = Object.assign(base, { t: 1.1, total: 1.1, pal: 'gold', wide: 0.85, fireT: 2.4, sg: 1, eye: 19 * gzK(P), taper: 110 }); sfx('charge', 1.1);
 }
-function sgBeam(Q, b, cx, cy, w, fade) {   // rayo dorado con dos hebras trenzadas (oro y cristal) que giran a lo largo
-  const g = ctx, e = b.eye || 14, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, ox = Q.x + ux * e - cx, oy = Q.y + uy * e - cy, L = b.len || 0, t = game.t;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.globalAlpha = fade * 0.28; g.strokeStyle = `rgb(${SG_G})`; g.lineWidth = w * 1.5; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();   // halo
-  g.globalAlpha = fade * 0.85; g.strokeStyle = '#ffd27a'; g.lineWidth = w * 0.55; g.stroke();
-  g.globalAlpha = fade; g.strokeStyle = '#fffbe8'; g.lineWidth = w * 0.22; g.stroke();   // núcleo
-  const step = OPT.fx === 'bajo' ? 18 : 10;
-  for (let s = 0; s < 2; s++) {   // las dos hebras: una dorada y otra de energía de cristal
-    for (const [lw, col, al] of [[5, s ? `rgb(${SG_V})` : '#f59e0b', 0.45], [2, s ? '#f5f3ff' : '#fff1c2', 1]]) {
-      g.globalAlpha = fade * al; g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
-      for (let d = 0; d <= L; d += step) { const amp = w * 0.62 * Math.min(1, d / 50), off = Math.sin(d * 0.05 - t * 24 + s * Math.PI) * amp, X = ox + ux * d + px * off, Y = oy + uy * d + py * off; d ? g.lineTo(X, Y) : g.moveTo(X, Y); }
-      g.stroke();
-    }
-  }
-  const pul = 1 + 0.22 * Math.sin(t * 36), ex = ox + ux * L, ey = oy + uy * L;   // punta
-  g.globalAlpha = fade; g.drawImage(rkGlowSpr(SG_G), ex - w * 2.4 * pul, ey - w * 2.4 * pul, w * 4.8 * pul, w * 4.8 * pul); g.drawImage(rkGlowSpr(SG_W), ex - w * 0.7, ey - w * 0.7, w * 1.4, w * 1.4);
-  g.globalAlpha = fade * 0.7; g.drawImage(rkGlowSpr(SG_G), ox - w * 1.6, oy - w * 1.6, w * 3.2, w * 3.2);   // boca
-  g.restore();
-  if (Math.random() < 0.5) rkSparks(Q.x + ux * (e + L), Q.y + uy * (e + L), 2, 220, Math.random() < 0.5 ? SG_G : SG_V);
-  if (Math.random() < 0.25) kfx({ k: 'sgscorch', x: Q.x + ux * (e + L), y: Q.y + uy * (e + L), life: 3, r: w * 0.9 });
-}
 
 // ================================================================ C: Vuelo de cristal
 function sgFlyStart() {
@@ -365,7 +344,7 @@ aiReg('sg', {
 });
 
 // ================================================================ registro en GZ_X y GZ_KIT
-GZ_X.sg = { speed: () => 1.1, armor: () => 1, melee: sgMelee, ab: sgAb, ult: sgUlt, tick: sgTick, beam: sgBeam, body: sgBody, head: sgHeadHook, headShape: sgHead, plateFn: sgShardPlate, ground: sgGround, air: sgAir, gc: SG_G, plate: 1 };
+GZ_X.sg = { speed: () => 1.1, armor: () => 1, melee: sgMelee, ab: sgAb, ult: sgUlt, tick: sgTick, body: sgBody, head: sgHeadHook, headShape: sgHead, plateFn: sgShardPlate, ground: sgGround, air: sgAir, gc: SG_G, plate: 1 };
 GZ_KIT.sg = { perks: [
     { id: 'sg_dura', name: 'Cristales duraderos', max: 3, desc: 'Los cristales duran 10 s más.', apply: () => { P.sgLong = (P.sgLong || 0) + 10; } },
     { id: 'sg_reso', name: 'Resonancia', max: 3, desc: 'Cada cristal enlazado da un 3 % más de daño.', apply: () => { P.sgRes = (P.sgRes || 0) + 0.03; } },
