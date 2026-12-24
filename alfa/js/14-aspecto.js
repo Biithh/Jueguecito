@@ -2151,6 +2151,7 @@ function drawBullet(b, cx, cy) {
     case 'grokx': case 'gemtw': case 'cpribbon': case 'pxcite': case 'maring': case 'gnbanana': case 'cpclip': case 'mtheart': case 'aaair': case 'aawater': case 'aaearth': case 'aafire': case 'frzolt': case 'dmdart': case 'dmspike': case 'hqball': case 'rlcard': case 'sqring': case 'ytdisc': case 'xnsting': AIB[b.style].draw(b, x, y, a); break;   // IA nuevas (96-ias.js)   // chispa de Claude (54-claude.js)
     case 'lesson': drawDuoCard(b, x, y, a); break;   // tarjeta de vocabulario / notificación (51-duo.js)
     case 'tdisc': {   // disco de identidad de Tron
+      if (efDiscoLuz(ctx, b, x, y, a)) break;
       ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, b.r * 1.6, 'rgba(34,211,238,.25)'); ctx.globalCompositeOperation = 'source-over'; ctx.rotate(game.t * 20); hcirc(0, 0, b.r, '#020617', '#22d3ee', 3); hcirc(0, 0, b.r * 0.45, '#020617', '#a5f3fc', 1.5); hrect(-b.r, -1, b.r * 0.5, 2, '#a5f3fc'); ctx.restore(); break;
     }
     case 'cshield': drawEsShield(b, x, y); break;   // 74-estrella.js

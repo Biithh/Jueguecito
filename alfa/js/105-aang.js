@@ -97,7 +97,7 @@ function aaFire(el, a) {
 }
 AIB.aaair = {
   draw(b, x, y, a) {
-    const g = ctx, ph = b._aa || (b._aa = Math.random() * 6), rot = game.t * 18 + ph;
+    const g = ctx, ph = b._aa || (b._aa = Math.random() * 6), rot = game.t * 18 + ph; if (efBolaAire(g, x, y, a, b.r * 2.1, game.t + ph)) return;
     g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(rkGlowSpr('226,240,255'), -16, -16, 32, 32);
     g.globalAlpha = 0.5; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1.4; g.lineCap = 'round';   // estelas de viento detrás
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-Math.cos(a) * 6 + s * -Math.sin(a) * 4, -Math.sin(a) * 6 + s * Math.cos(a) * 4); g.lineTo(-Math.cos(a) * 24 + s * -Math.sin(a) * 6, -Math.sin(a) * 24 + s * Math.cos(a) * 6); g.stroke(); }
