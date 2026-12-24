@@ -3275,7 +3275,7 @@ function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
   else if (c.id === 'tahur' && P.slotSpin) st = '¡Girando los rodillos!';
   else if (c.id === 'pilota' && left <= 0) st = P.mechOn ? 'Vuela hacia delante arrollando' : 'Voltereta rápida';
   else if (left > 0) st = 'Recargando habilidad…';
-  if (MOBILE) st = st.replace(/clic derecho/i, 'Habilidad').replace('Mueve el ratón para apuntarlo', 'Mueve el dedo para apuntarlo');
+  if (MOBILE) st = tacTx(st.replace(/clic derecho/i, 'Habilidad').replace('Mueve el ratón para apuntarlo', 'Mueve el dedo para apuntarlo'));
   return st;
 }
 const HUD_PA = { y: 0, t: 0, px: -1 }; function hudPausa(by) {   // en el móvil, el botón de pausa va debajo de la última barra; baja al momento y solo sube cuando llevan un rato sin salir barras

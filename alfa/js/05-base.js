@@ -360,7 +360,7 @@ function rollChoices() {
       if (ch.type === 'perk') {
         const lv = P.perkLv[ch.p.id] || 0, tier = ch.p.tier || 2, gold = tier === 3, evo = tier === 4, ik = iconFor(ch.p.name, ch.p.desc);
         return { border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `★ Legendaria de ${P.c.name}` : evo ? `◆ Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
-                 labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: ch.p.desc,
+                 labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: tacTx(ch.p.desc),
                  change: ch.p.max > 1 ? `Nivel ${lv} → <b>${lv + 1}</b> (máx. ${ch.p.max})` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
