@@ -77,12 +77,18 @@ def terreno_():
     for i, j in np.argwhere(AGUA):   # agua por teselas: turquesa en la orilla, azul en el centro; las cascadas llevan espuma
         z = ZT[i, j]+9; c = (PH if orilla[i, j] else PA)[NR.choice(4, 64, p=[.45, .28, .2, .07])]; c = np.where((NR.random(64) < .3)[:, None], lin('#eafcff'), c) if CASC[i, j] else c; cara((i*U, j*U, z), (U, 0, 0), (0, U, 0), c, m=ag)
         if CASC[i, j] and j+1 < N and ZT[i, j+1] < ZT[i, j]: h = ZT[i, j]-ZT[i, j+1]; cara((i*U, j*U+U, z-h), (U, 0, 0), (0, 0, h), np.where((NR.random(8*max(1, round(h/5))) < .55)[:, None], lin('#f4feff'), lin('#8fdcf0')), 8, max(1, round(h/5)), ag)
-    lv = [mat('lavab%d' % k, .6, noise=0, ao=0, emit=e) for k, e in enumerate((1.5, 2.6, 5))]; PV = ['#d8421a', '#ff7a1e', '#ffc23a']
+    PV = ['#3a1512', '#8e2412', '#dc4a16', '#ff8a22', '#ffd45a']; lv = [mat('lavab%d' % k, .7, noise=0, ao=0, emit=e) for k, e in enumerate((.3, .8, 1.35, 1.9, 2.5))]
+    def campo(paso, sal):   # ruido suave por teselas
+        q = np.random.default_rng(sal).random((N*8//paso+3,)*2); g = np.arange(N*8)/paso; i0 = g.astype(int); f_ = g-i0; f_ = f_*f_*(3-2*f_); A, C = f_[:, None], f_[None, :]; p = lambda a, b: q[np.ix_(i0+a, i0+b)]; return (p(0, 0)*(1-A)+p(1, 0)*A)*(1-C)+(p(0, 1)*(1-A)+p(1, 1)*A)*C
+    LG = np.kron(LAVA, np.ones((8, 8), bool)); prof = np.zeros(LG.shape); q = LG.copy()
+    for _ in range(12):   # profundidad desde la orilla: ahí la lava ya hace costra
+        prof += q; q = q & np.roll(q, 1, 0) & np.roll(q, -1, 0) & np.roll(q, 1, 1) & np.roll(q, -1, 1)
+    vena = np.abs(campo(9, 5)*.65+campo(4, 6)*.35-.5)*2; LK = np.digitize(vena*1.5-np.clip(prof/9, 0, 1)*.2+(prof < 2)*.35+np.random.default_rng(7).random(LG.shape)*.1, [.02, .17, .42, .72]); LK = 4-LK
     for i, j in np.argwhere(LAVA):
-        z = ZT[i, j]+8; k = NR.choice(3, 64, p=[.42, .4, .18]); a_, b_ = np.meshgrid(np.arange(8), np.arange(8), indexing='ij'); a_, b_ = a_.ravel(), b_.ravel()
-        for e in range(3):
+        z = ZT[i, j]+8; k = LK[i*8:i*8+8, j*8:j*8+8].ravel(); a_, b_ = np.meshgrid(np.arange(8), np.arange(8), indexing='ij'); a_, b_ = a_.ravel(), b_.ravel()
+        for e in range(5):
             m_ = k == e
-            if m_.any(): X, Y = i*U+a_[m_]*5., j*U+b_[m_]*5.; o = np.full(len(X), z); V = np.stack([np.c_[X, Y, o], np.c_[X+5, Y, o], np.c_[X+5, Y+5, o], np.c_[X, Y+5, o]], 1).reshape(-1, 3); B(lv[e]).add((V, np.arange(len(V)), np.full(len(X), 4)), PV[e])
+            if m_.any(): X, Y = i*U+a_[m_]*5., j*U+b_[m_]*5.; o = np.full(len(X), z+(2.5 if e == 0 else 0)); V = np.stack([np.c_[X, Y, o], np.c_[X+5, Y, o], np.c_[X+5, Y+5, o], np.c_[X, Y+5, o]], 1).reshape(-1, 3); B(lv[e]).add((V, np.arange(len(V)), np.full(len(X), 4)), PV[e])
     for q, k in ((AGUA & ~PUE & ~CASC, 0), (LPO, 1)):   # líquidos que se pisan: el agua frena y la lava quema (liquidsUpdate)
         ya = np.zeros((N, N), bool)
         for i, j in np.argwhere(q):
@@ -171,12 +177,37 @@ def aldea():
     for p in ((1500, 1130), (1650, 1130+0), (1540, 2060), (1720, 2380), (1480, 2620), (2180, 1590), (2470, 1880), (840, 1590), (560, 1690), (420, 2050), (1490, 560), (1590, 330), (1000, 2690), (2560, 2260)): NIV[p[0]//U, p[1]//U] < 3 and not (AGUA | LAVA)[p[0]//U, p[1]//U] and farolb(*p)
 def calab(x, y): bloque(x, y, 7, 26, 26, 20, '#e8842a'); [bloque(x+q*6, y, 26.4, 2, 26, 1.4, '#c86a1c') for q in (-1, 0, 1)]; bloque(x, y, 27, 5, 5, 6, '#4f7a30')
 def templo():   # zigurat del desierto: gradas con friso de color, escalinata y santuario con un sol de oro
-    x, y = 2720, 2620
-    for k in range(7):
-        w = 420-k*56; bloque(x, y, k*22, w, w, 22, 'arena2', 'arena'); n = int(w/28)
-        for s in (-1, 1): [bloque(x-w/2+14+a*28, y+s*(w/2-5), k*22+22, 14, 10, 4, ['#2f9aa8', '#d8503a', '#e8b83a'][(a+k) % 3]) for a in range(n)] if k < 6 else None; [bloque(x+s*(w/2-5), y-w/2+14+a*28, k*22+22, 10, 14, 4, ['#2f9aa8', '#d8503a', '#e8b83a'][(a+k) % 3]) for a in range(n)] if k < 6 else None
-    for k in range(13): bloque(x, y+216-k*13, 0, 84, 14, 11+k*11.4, 'arena'); [bloque(x+s*50, y+216-k*13, 0, 16, 14, 20+k*11.4, 'arena2') for s in (-1, 1)]
-    bloque(x, y, 154, 76, 76, 6, '#2f9aa8'); [bloque(x+a*10, y+b*10, 160, 10, 10, 6, 'oro') for a in range(-3, 4) for b in range(-3, 4) if a*a+b*b < 7 or (a == 0 or b == 0)]; [B(glow(3)).add(tr(cbox(12, 12, 14, 1), x+a*34, y+b*34, 160), '#ffb040') for a in (-1, 1) for b in (-1, 1)]; luz(x, y, 240, '255,200,90', .12); wall(x-212, y-212, 424, 436)
+    x, y = 2720, 2620; H = 34; TQ, GR, OR = '#2f9aa8', '#b8432f', '#e8b83a'
+    for k in range(5):   # cinco gradas: canto claro, huella más oscura y friso solo en la segunda y la cuarta
+        w = 420-k*76; z = k*H; bloque(x, y, z, w, w, H, 'arena2', 'arena2'); q = w/2-6
+        for s in (-1, 1): bloque(x, y+s*q, z+H-2, w, 12, 5, 'arena'); bloque(x+s*q, y, z+H-2, 12, w-24, 5, 'arena')
+        if k in (1, 3):
+            q = w/2-20
+            for s in (-1, 1):
+                bloque(x, y+s*q, z+H-1, 2*q+10, 10, 3, TQ); bloque(x+s*q, y, z+H-1, 10, 2*q-10, 3, TQ); n = int(q//20)
+                for a in range(-n, n+1):
+                    if abs(a)*20 > 40: [bloque(X, Y, z+H+2, 8, 8, 3, OR if a % 2 else GR) for X, Y in ((x+a*20, y+s*q), (x+s*q, y+a*20))]
+        if k in (0, 2):
+            for a in (-1, 1):
+                for b in (-1, 1): X, Y = x+a*(w/2-17), y+b*(w/2-17); bloque(X, Y, z+H, 26, 26, 14, 'arena'); bloque(X, Y, z+H+14, 16, 16, 6, '#4a4046'); B(glow(4)).add(tr(cbox(10, 10, 10, 1), X, Y, z+H+18), '#ff9a30'); luz(X, Y, 80, '255,150,60', .22) if k == 0 else None
+    for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):   # una escalinata por lado, con su barandilla
+        for k in range(15):
+            d = 216-k*11; h = 10+k*11; an = (62, 11) if dy else (11, 62); bloque(x+dx*d, y+dy*d, 0, *an, h, 'arena' if k % 2 else 'arena2', 'arena')
+            for s in (-1, 1): bloque(x+dx*d+(s*38 if dy else 0), y+dy*d+(s*38 if dx else 0), 0, *((14, 11) if dy else (11, 14)), h+11, 'ladrillo', 'arena')
+        for s in (-1, 1): X, Y = x+dx*214+(s*38 if dy else 0), y+dy*214+(s*38 if dx else 0); bloque(X, Y, 0, 22, 22, 30, 'arena2', 'arena'); bloque(X, Y, 30, 12, 12, 6, 'oro')
+    z = 5*H; bloque(x, y, z, 84, 84, 6, 'arena'); bloque(x, y, z+6, 70, 70, 4, TQ)   # santuario: cuatro columnas y el sol de oro
+    for a in (-1, 1):
+        for b in (-1, 1): bloque(x+a*32, y+b*32, z+6, 16, 16, 34, 'arena2', 'oro'); bloque(x+a*32, y+b*32, z+40, 8, 8, 6, GR)
+    [bloque(x+a*8, y+b*8, z+10, 8, 8, 8+(6 if a*a+b*b < 3 else 0), 'oro') for a in range(-3, 4) for b in range(-3, 4) if a*a+b*b < 6 or ((a == 0 or b == 0) and abs(a+b) < 4) or abs(a) == abs(b) == 2]; luz(x, y, 200, '255,200,90', .12); wall(x-212, y-212, 424, 436)
+    seed(31)
+    ya_ = []
+    for _ in range(60):   # el tiempo: arena amontonada en las gradas, sillares caídos y matas
+        k = RNG.randrange(0, 4); w = 420-k*76; s = RNG.choice((-1, 1)); a = RNG.uniform(60, w/2-34)*RNG.choice((-1, 1)); e = s*(w/2-RNG.uniform(18, 30)); X, Y = (x+a, y+e) if RNG.random() < .5 else (x+e, y+a); r = RNG.random()
+        if any(abs(X-p)+abs(Y-q_) < 46 for p, q_ in ya_): continue
+        ya_.append((X, Y))
+        if r < .5: [bloque(X+a_*8, Y+b_*8, (k+1)*H, 8, 8, 2.4 if a_ or b_ else 4, 'arena') for a_, b_ in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)) if RNG.random() < .8]
+        elif r < .8: bloque(X, Y, (k+1)*H+.4, 14, 10, 7+RNG.random(), 'tierra', '#6f5238')
+        else: [bloque(X+RNG.randrange(-2, 3)*4, Y+RNG.randrange(-2, 3)*4, (k+1)*H+.3, 3.8, 3.8, 4+_q*1.7, 'cactus') for _q in range(5)]
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): X, Y = x+a*300, y+b*290; bloque(X, Y, 0, 52, 52, 20, 'arena2'); bloque(X, Y, 20, 34, 34, 70, 'arena'); bloque(X, Y, 90, 42, 42, 8, '#2f9aa8'); bloque(X, Y, 98, 20, 20, 16, 'oro'); sol(X, Y, 31)
     seed(12)
     for _ in range(400):   # cactus y palmeras del oasis

@@ -520,3 +520,16 @@ body.paseo #tbPause{top:calc(48px + env(safe-area-inset-top));width:36px;height:
 @media (max-height:520px){#perkPanel>:last-child{background:none!important}#perkPanel>.subtitle{max-width:46vw}}
 .uplist .vacio{grid-column:1/-1}
 @media (max-height:520px){#netPanel{justify-content:flex-start;padding-top:8px;gap:8px}#netPanel>#btnNetClose{position:absolute!important;top:10px;right:14px;bottom:auto!important;margin:0}}
+
+/* vestuario: habilidad, segunda, ulti y pasiva en una fila de emblemas; debajo, el texto de la elegida */
+#menu .abt{display:flex;gap:7px;margin-top:9px}
+#menu .abt button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:0;border-radius:12px;cursor:pointer;background:rgba(5,8,15,.5);box-shadow:inset 0 0 0 1px rgba(160,178,210,.13);color:#9aa6bc;font:700 12px/1.1 inherit;font-family:inherit;transition:background .15s,box-shadow .15s,color .15s}
+#menu .abt canvas,#menu .abt i{width:62px;height:62px;display:flex;align-items:center;justify-content:center;opacity:.78;transition:transform .15s,opacity .15s}
+#menu .abt i{border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 34%,#10141f),#090c14);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 40%,#2a3244)}#menu .abt i .ic3{width:32px;height:32px}
+#menu .abt button:hover canvas,#menu .abt button:hover i,#menu .abt .on canvas,#menu .abt .on i{opacity:1;transform:scale(1.07)}
+#menu .abt .on{color:#fff;background:color-mix(in srgb,var(--c) 26%,#0a0e18);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,#fff),0 4px 12px rgba(0,0,0,.35)}
+#menu .detail .abd{margin-top:8px;font-size:13.8px;line-height:1.38;padding:10px 13px 12px}#menu .detail .abd b{display:inline;font-size:16px;margin-right:8px}#menu .detail .abd em{display:inline}#menu .detail .abd b::after{content:''}
+#menu .detail .abd>div{animation:abd .16s ease-out}#menu .detail .abd b,#menu .detail .abd em{line-height:1.7}#menu .detail .abd em::after{content:'\A';white-space:pre}#menu .detail .abd b:only-child::after,#menu .detail .abd b:not(:has(+ em))::after{content:'\A';white-space:pre}
+@keyframes abd{from{opacity:0;translate:0 4px}}@media (prefers-reduced-motion:reduce){#menu .detail .abd>div{animation:none}}
+@media (max-height:520px){#menu .abt{gap:5px;margin-top:5px}#menu .abt button{flex-direction:row;justify-content:center;gap:5px;padding:4px 3px;font-size:10.5px;border-radius:10px}#menu .abt canvas,#menu .abt i{width:27px;height:27px;flex:none}#menu .abt i .ic3{width:17px;height:17px}#menu .detail .abd{margin-top:5px;font-size:12px;line-height:1.32;padding:5px 10px 7px}#menu .detail .abd b{font-size:13.5px;line-height:1.5}#menu .detail .abd em{line-height:1.5}}
+@media (max-height:520px){#menu .detail .play:not(:disabled){position:absolute;top:10px;right:10px;width:auto;margin:0!important;padding:7px 20px!important;font-size:15px!important;z-index:3}#menu .detail .play .ea{display:none}#menu .detail .dh h3{padding-right:104px}#menu .detail .abd{font-size:12.6px}}

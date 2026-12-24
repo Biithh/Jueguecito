@@ -2738,3 +2738,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Halloween: maizal con matas de maíz de verdad (hojas arqueadas, penacho y mazorcas) en vez de hojas en rombo.
 - Las mejoras que hablan de una técnica llevan su emblema. En la derrota ya no dice «Todavía no llevas ninguna».
 - `arte/cementerio.py` ya no reproduce al detalle los objetos sueltos de la foto guardada: para retocar una zona, pegar solo ese recorte y no regenerar `datos/cementerio.json`.
+
+### 24-12-2026 (noche) · Ronda 24 del evaluador: nota 9,3 y su lista corregida (alfa)
+- Hecho: textos que caben en sus cajas, pausa del móvil que no pisa barras, lanzas de fuego de Tanjiro, rótulo de MrBeast, esfera de Goku en vuelo, humo final continuo, Laberinto con esquinas unidas, caída con brazos sueltos y corro de enemigos, básicos de Kirby, Mob y Jimbo, aura de Tung Tung, barrera de Mob, seis emblemas, derrota del jefe, pirámide y lava de Cubos, combo del Deshielo, vestuario con pestañas, portales de Doctor Strange, barras de C y ulti y aviso del Topo bajo tierra.
+- Encontrado de paso: los retratos de jefe del bestiario salían vacíos desde que los jefes caen del cielo. Arreglado.
+- El Laberinto cambia algo su trazado: ya no salen tabiques dobles ni trocitos sueltos. No cambian daños ni recargas.
+- Sin probar: gráfica y móvil de verdad, sonido de oído y conexión real.

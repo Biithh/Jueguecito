@@ -596,7 +596,7 @@ function dhBoomGo(B) {
 }
 const DH_CMB = [[10, '¡Bien!', '#e0f2fe'], [25, '¡Rompehielos!', '#7dd3fc'], [50, '¡Glaciar destrozado!', '#a78bfa'], [100, '¡AVALANCHA!', '#f472b6'], [200, '¡DESHIELO TOTAL!', '#fde047'], [400, '¡IMPARABLE!', '#fb923c']];
 const DH_CMB_R = { 1: { 25: '¡Rompecaramelos!', 50: '¡Azúcar hecho añicos!', 200: '¡DULCE TOTAL!' }, 2: { 25: '¡Rompepiedras!', 50: '¡Obsidiana destrozada!', 100: '¡ERUPCIÓN!', 200: '¡FUEGO TOTAL!' }, 3: { 25: '¡Rompesombras!', 50: '¡Sombra destrozada!', 100: '¡TINIEBLAS!', 200: '¡NOCHE TOTAL!' } };
-const dhCmbNom = m => (DH_CMB_R[DHX.bw] || {})[m[0]] || m[1], dhCmbCol = c => DHX.bw === 2 || DHX.bw === 3 ? { '#7dd3fc': '#fde68a', '#a78bfa': '#fdba74' }[c] || c : c;   // cada reino llama a los combos por lo que rompes, y sobre roca oscura los colores son cálidos
+const dhCmbNom = m => (DH_CMB_R[DHX.bw] || {})[m[0]] || m[1], dhCmbCol = c => DHX.bw === 2 || DHX.bw === 3 ? { '#7dd3fc': '#fde68a', '#a78bfa': '#ffd9a8' }[c] || c : c;   // cada reino llama a los combos por lo que rompes, y sobre roca oscura los colores son cálidos
 function dhComboMile() {
   const m = DH_CMB.find(q => q[0] === DHX.combo); if (!m) return;
   DHX.cmbPop = { s: dhCmbNom(m), c: dhCmbCol(m[2]), t: 0, n: m[0] }; game.shake = Math.max(game.shake || 0, 5); dhSnd('secret');
@@ -1085,7 +1085,7 @@ function dhAir(cx, cy) {
   if (DHX.arrow && me) { const a = Math.atan2(DHX.arrow[1] - me.y, DHX.arrow[0] - me.x), r = 54 + Math.sin(t * 6) * 4; c.save(); c.translate(me.x - cx + Math.cos(a) * r, me.y - cy + Math.sin(a) * r); c.rotate(a); c.fillStyle = '#e0f2fe'; c.strokeStyle = '#0c2236'; c.lineWidth = 3; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -9); c.lineTo(-2, 0); c.lineTo(-6, 9); c.closePath(); c.stroke(); c.fill(); c.restore(); }
   // textos que flotan
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  for (const T of DHX.texts) { const k = T.l / T.L, sc = k > 0.85 ? 1 + (k - 0.85) * 3 : 1; c.globalAlpha = Math.min(1, k * 2.5); c.font = `800 ${Math.round(T.z * sc)}px Segoe UI, sans-serif`; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 4; c.strokeText(T.s, (T.f ? T.f.x : T.x) - cx, (T.f ? T.f.y - 128 : T.y) - cy); c.fillStyle = T.c; c.fillText(T.s, (T.f ? T.f.x : T.x) - cx, (T.f ? T.f.y - 128 : T.y) - cy); }
+  for (const T of DHX.texts) { const k = T.l / T.L, sc = k > 0.85 ? 1 + (k - 0.85) * 3 : 1; c.globalAlpha = Math.min(1, k * 2.5) * (DHX.combo >= 3 && !T.f && Math.abs(T.x - cx - VW / 2) < 150 ? clamp((T.y - cy - 118) / 40, 0, 1) : 1); c.font = `800 ${Math.round(T.z * sc)}px Segoe UI, sans-serif`; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 4; c.strokeText(T.s, (T.f ? T.f.x : T.x) - cx, (T.f ? T.f.y - 128 : T.y) - cy); c.fillStyle = T.c; c.fillText(T.s, (T.f ? T.f.x : T.x) - cx, (T.f ? T.f.y - 128 : T.y) - cy); }
   c.restore();
 }
 

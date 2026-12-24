@@ -26,19 +26,29 @@ function drawHcRune(b, x, y) {
 function hcHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 30 + b.r * 2, 0.16, HC_OR); rkRing(e.x, e.y, 4, 26 + b.r * 2, 0.25, 2.5, HC_GOLD, 0); for (let i = 0; i < 5; i++) { const aa = a + rand(-1.2, 1.2), v = rand(120, 260); hcSpark(e.x, e.y, Math.cos(aa) * v, Math.sin(aa) * v); } }
 
 // ---------------------------------------------------------------- portal del anillo de los hechiceros
+let HC_AROS = null; function hcAro() {   // aro de virutas incandescentes, dibujado una sola vez
+  if (HC_AROS) return HC_AROS; const c = HC_AROS = document.createElement('canvas'), N = c.width = c.height = 256, g = c.getContext('2d'), R = N / 3.2; g.translate(N / 2, N / 2); g.lineCap = 'round';
+  g.lineWidth = 15; g.strokeStyle = `rgba(${HC_OR},.18)`; efCirc(g, 0, 0, R); g.lineWidth = 7; g.strokeStyle = `rgba(${HC_OR},.35)`; efCirc(g, 0, 0, R);
+  for (let i = 0; i < 230; i++) { const a = srnd(i, 646) * TAU, b = srnd(i, 647), r = R + (b * b * 26 - 5) * (srnd(i, 648) < 0.22 ? -0.4 : 1), l = 0.05 + 0.2 * srnd(i, 649) * (1 - b * 0.6), o = 0.05 + b * 0.1, hot = 1 - b; g.strokeStyle = hot > 0.72 ? `rgba(255,248,214,${0.75 + 0.25 * hot})` : hot > 0.4 ? `rgba(${HC_GOLD},.85)` : `rgba(${HC_OR},${0.35 + hot})`; g.lineWidth = 0.8 + 2.4 * hot * srnd(i, 650); g.beginPath(); g.arc(Math.cos(a) * o * 10, Math.sin(a) * o * 10, r, a, a + l); g.stroke(); }
+  return c;
+}
+function hcVentana(g, x, y, R, wx, wy) {   // trozo de la foto del mapa alrededor de (wx, wy)
+  if (!ftOn(curBiome)) return; const im = artGet(ftNom(curBiome)) || artGet(ftNom(curBiome) + '-m'); if (!im) return; const C = FT_DATA[curBiome].caja || [0, 0, WORLD.w, WORLD.h], K = im.naturalWidth / (C[2] - C[0]), r = R * 1.25; g.drawImage(im, (wx - r - C[0]) * K, (wy - r - C[1]) * K, r * 2 * K, r * 2 * K, x - R, y - R, R * 2, R * 2);
+}
 function drawHcPortal(z, x, y) {
   const g = ctx, op = rkBack(Math.min(1, z.t / 0.3)), cl = Math.min(1, (z.life - z.t) / 0.4), R = (z.r + 6) * op * (0.3 + 0.7 * cl), t = z.t;
   if (R < 1) return;
-  g.save(); g.globalAlpha = 0.55 * cl; g.fillStyle = '#0b0614'; efVelo(g, x, y, R);   // dentro, el otro lado
-  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  g.globalAlpha = 0.35 * cl; g.strokeStyle = `rgb(${HC_OR})`; g.lineWidth = 10; efCirc(g, x, y, R);   // halo del borde
-  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * 4, rr = R + 6 + Math.sin(t * 17 + i * 3) * 2; g.globalAlpha = cl * 0.6; g.strokeStyle = `rgb(${HC_GOLD})`; g.lineWidth = 1.2; efCurvo(g, x, y, rr, a, a + 0.18); }   // segundo aro que gira al revés
-  const dp = Math.min(1, z.t / 0.35);   // el anillo se traza con el anillo de hechicero, como en las películas
-  for (let i = 0; i < 26; i++) {   // aro de chispas que gira
-    if (i / 26 > dp) continue;
-    const a = i / 26 * TAU + t * 7 + Math.sin(i * 3.1) * 0.2, len = 0.25 + 0.15 * Math.sin(t * 20 + i * 2.3), rr = R + Math.sin(t * 30 + i * 5) * 1.5;
-    g.globalAlpha = cl * (0.6 + 0.4 * Math.sin(t * 25 + i)); g.strokeStyle = i % 3 ? `rgb(${HC_OR})` : `rgb(${HC_GOLD})`; g.lineWidth = i % 3 ? 3.5 : 2; efCurvo(g, x, y, rr, a, a + len);
-  }
+  const low = OPT.fx === 'bajo', dp = Math.min(1, z.t / 0.35), W = z.to && !low ? z.to : null;
+  g.save(); g.globalAlpha = 0.5 * cl; g.drawImage(cdSoft('6,3,12'), x - R * 1.25 + 3, y - R * 1.25 + 6, R * 2.5, R * 2.5);   // sombra
+  g.globalAlpha = cl; g.save(); g.beginPath(); g.arc(x, y, R - 1, 0, TAU); g.clip(); g.fillStyle = '#120a1c'; g.fillRect(x - R, y - R, R * 2, R * 2);
+  if (W) hcVentana(g, x, y, R, W.x, W.y);   // dentro se ve el suelo del otro portal
+  const G = g.createRadialGradient(x, y, R * 0.45, x, y, R); G.addColorStop(0, 'rgba(12,4,20,0)'); G.addColorStop(0.72, 'rgba(24,6,16,.45)'); G.addColorStop(1, 'rgba(120,42,8,.95)'); g.fillStyle = G; g.fillRect(x - R, y - R, R * 2, R * 2); g.restore();
+  // el aro: tres vueltas de virutas al rojo que giran a distinto paso, y chispas que salen por la tangente
+  const A = hcAro(); g.translate(x, y); g.save(); if (dp < 1) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 2, t * 7, t * 7 + dp * TAU); g.closePath(); g.clip(); }
+  for (const [w, s, al, m] of low ? [[7, 1, 1, 'source-over']] : [[5, 1.04, 1, 'source-over'], [-3.4, 1.1, 0.4, 'suma'], [9, 0.98, 0.45, 'suma']]) { const D = R * 1.6 * s; g.save(); g.globalCompositeOperation = m; g.globalAlpha = al * cl; g.rotate(t * w); g.drawImage(A, -D, -D, D * 2, D * 2); g.restore(); }
+  g.restore(); g.globalCompositeOperation = 'suma'; g.lineCap = 'round';
+  for (let i = 0; i < (low ? 8 : 26); i++) { const v = 0.32 + 0.3 * srnd(i, 641), f = (t + srnd(i, 642) * v) % v / v, n = Math.floor((t + srnd(i, 642) * v) / v), a = srnd(i * 13 + n, 643) * TAU, d = R * (0.35 + 0.75 * srnd(i + n, 644)) * f, c = Math.cos(a), q = Math.sin(a), px = c * R - q * d, py = q * R + c * d + f * f * 7, l = (3 + 7 * srnd(i, 645)) * (1 - f); g.globalAlpha = cl * (1 - f) * dp; g.strokeStyle = i % 3 ? `rgb(${HC_OR})` : '#fff3c4'; g.lineWidth = i % 3 ? 1.7 : 1.2; g.beginPath(); g.moveTo(px, py); g.lineTo(px + q * l, py - c * l); g.stroke(); }
+  g.translate(-x, -y);
   if (dp < 1) { const ha = dp * TAU + t * 7; g.globalAlpha = 1; g.drawImage(rkGlowSpr(HC_GOLD), x + Math.cos(ha) * R - 9, y + Math.sin(ha) * R - 9, 18, 18); if (Math.random() < 0.8) hcSpark(z.x + Math.cos(ha) * R, z.y + Math.sin(ha) * R, rand(-80, 80), rand(-40, 120), HC_GOLD); }
   g.globalAlpha = 0.3 * cl; g.drawImage(rkGlowSpr(HC_OR), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6); g.restore();
   if (z.t < 0.1 && !z._hc) { z._hc = 1; rkRing(z.x, z.y, 4, 70, 0.35, 4, HC_GOLD, 0); for (let i = 0; i < 10; i++) { const a = Math.random() * TAU, v = rand(150, 300); hcSpark(z.x, z.y, Math.cos(a) * v, Math.sin(a) * v); } }

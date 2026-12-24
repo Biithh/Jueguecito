@@ -6,14 +6,14 @@
 const JK_Y = '#f59e0b', JK_D = '#b45309', JK_RGB = '251,191,36';
 
 function jkBurst(g, x, y, r, n, rot) { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r * 0.5 : r * (0.85 + 0.15 * Math.sin(i * 7.3)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
-function jkPow(x, y, r, life) { rfx({ k: 'jkpow', x, y, r, life, rot: Math.random() * TAU }); }   // estrella de cómic amarilla con borde
+function jkPow(x, y, r, life, a) { rfx({ k: 'jkpow', x, y, r, life, a, rot: Math.random() * TAU }); }   // estrella de cómic amarilla con borde
 function jkCloud(x, y, R, life) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; rfx({ k: 'jkcloud', x: x + Math.cos(a) * R * 0.5, y: y + Math.sin(a) * R * 0.5, r: R * rand(0.35, 0.5), life: life * rand(0.8, 1.1), vx: Math.cos(a) * R * 0.8, vy: Math.sin(a) * R * 0.8, drag: 0.05 }); } }
 
 // ---------------------------------------------------------------- 1) PUÑETAZO ELÁSTICO (se llama desde el dibujo del tajo 'stretch')
 function jkPunchFx(s, px, py, f, sz) {
   if (f < 0.3 || s._jk) return; s._jk = true;
   const tx = s.x + Math.cos(s.ang) * s.range, ty = s.y + Math.sin(s.ang) * s.range; let hit = false;
-  for (const e of enemies) { if (e.dead) continue; if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 > (s.range + e.r + 10) ** 2) continue; let da = Math.atan2(e.y - s.y, e.x - s.x) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > 0.45) continue; hit = true; jkPow(e.x, e.y, 22 + sz * 0.6, 0.25); rkSparks(e.x, e.y, 4, 240, JK_RGB, s.ang, 0.8); kjDust(e.x, e.y, 16, 0.5, Math.cos(s.ang) * 80, Math.sin(s.ang) * 80); }
+  for (const e of enemies) { if (e.dead) continue; if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 > (s.range + e.r + 10) ** 2) continue; let da = Math.atan2(e.y - s.y, e.x - s.x) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > 0.45) continue; hit = true; jkPow(e.x, e.y, 26 + sz * 0.6, 0.27, s.ang); rkSparks(e.x, e.y, 4, 240, JK_RGB, s.ang, 0.8); kjDust(e.x, e.y, 16, 0.5, Math.cos(s.ang) * 80, Math.sin(s.ang) * 80); }
   if (!hit) kjDust(tx, ty, 12, 0.4);
 }
 
@@ -89,7 +89,7 @@ function drawJakeAir(cx, cy) {
   for (const o of RFX) {
     if (o.k === 'jkpow') {
       const f = o.t / o.life, s = rkBack(Math.min(1, f * 3)), x = o.x - cx, y = o.y - cy; g.globalAlpha = 1 - Math.max(0, (f - 0.5) / 0.5);
-      if (f < 0.85) { const u = f / 0.85; g.globalAlpha = 1; efImpacto(g, x, y, o.rot, '#ffcf3a', u, o.r * 1.1, Math.floor(o.rot * 1000), o.r > 60); efOnda(g, x, y, o.r * 1.3, u, '#ffe08a', 0.8 * (1 - u)); g.globalAlpha = 1; }   // golpe de goma: estallido de lenguas doradas y onda, sin tapar el puño
+      if (f < 0.85) { const u = f / 0.85; g.globalAlpha = 1; efImpacto(g, x, y, o.a === undefined ? o.rot : o.a, '#ffcf3a', u, o.r * 1.1, Math.floor(o.rot * 1000), o.r > 60); g.save(); if (o.a === undefined) efOnda(g, x, y, o.r * 1.3, u, '#ffe08a', 0.8 * (1 - u)); else for (const q of [0, 0.22]) { const w = (u - q) / (1 - q); if (w > 0) efArco(g, x - Math.cos(o.a) * o.r * 0.5, y - Math.sin(o.a) * o.r * 0.5, o.r * (0.9 + 1.2 * easeOut(w)), 0.2 + w * 0.7, '#ffe08a', 0.85 * (1 - w), o.a, 1.5); } g.restore(); g.globalAlpha = 1; }   // golpe de goma: estallido de lenguas doradas y onda, sin tapar el puño
     } else if (o.k === 'jkcloud') {
       const f = o.t / o.life, r = o.r * (0.7 + 0.7 * rkOut(f)); g.globalAlpha = 0.8 * (1 - f) * Math.min(1, o.t / 0.06);
       g.drawImage(rkSpr('jkcloud', 96, (q, S) => { const gr = q.createRadialGradient(S * 0.42, S * 0.4, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,251,235,.95)'); gr.addColorStop(0.55, 'rgba(254,243,199,.7)'); gr.addColorStop(0.85, 'rgba(253,230,138,.25)'); gr.addColorStop(1, 'rgba(253,230,138,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), o.x - cx - r, o.y - cy - r, r * 2, r * 2);
