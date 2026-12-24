@@ -266,7 +266,7 @@ function updateCharExtras(dt) {
     if (br.t <= 0) P.barrage = null;
   }
   if (P.tstop > 0) P.tstop -= dt;
-  if (id === 'anima' && Math.random() < dt * 2.5) texts.push({ x: P.x + rand(-40, 40), y: P.y - 30 + rand(-20, 10), txt: 'ゴ', color: '#a855f7', size: 18, bold: true, t: 0, life: 1 });   // aura amenazante
+  if (id === 'anima' && Math.random() < dt * 2.5) texts.push({ x: P.x + (P.tstop > 0 ? (Math.random() < 0.5 ? -1 : 1) * rand(74, 116) : rand(-40, 40)), y: P.y - 30 + rand(-20, 10), txt: 'ゴ', color: '#a855f7', size: 18, bold: true, t: 0, life: 1 });   // aura amenazante (con el tiempo parado, a los lados: encima está el reloj)
   if (id === 'giro' && P.orbitYo) {   // yoyós girando alrededor
     const o = P.orbitYo; o.t -= dt; o.ang += dt * 7; o.tick -= dt;
     if (o.tick <= 0) { o.tick = 0.12; for (let k = 0; k < 2; k++) { const a = o.ang + k * Math.PI, x = P.x + Math.cos(a) * 85, y = P.y + Math.sin(a) * 85; for (const e of enemies) if (!e.dead && !(e.charm > 0) && d2(e.x, e.y, x, y) < (16 + e.r) ** 2) damageEnemy(e, 12 * P.wDmg); } }
