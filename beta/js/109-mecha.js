@@ -127,11 +127,31 @@ function mz74Ult() {
   });
   game.flash = Math.max(game.flash, 0.15);
 }
-function mzBeam74(Q, b, cx, cy, w, fade) {   // láser naranja del pecho + dos haces arcoíris de los ojos que se cruzan al final
+function mzBeam74(Q, b, cx, cy, w, fade) {   // láser naranja del pecho y, trenzados a su alrededor, dos haces finos con colores que corren (al usuario le gusta este: no cambiarlo por cintas)
   const g = ctx, a = b.ang, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = b.len || 0, t = game.t;
-  const ox = Q.x - cx + ux * Q.r * 0.3, oy = Q.y - cy + uy * Q.r * 0.3, ex = ox + ux * L, ey = oy + uy * L;
-  g.save(); g.translate(ox + ux * Q.r * .5, oy + uy * Q.r * .5); g.rotate(a); Rayos.pinta('pecho', Math.max(6, L - Q.r * .5), w * .5, t, fade); g.restore();   // rayos.js
-  for (const s of [-1, 1]) { g.save(); g.translate(ox + ux * Q.r * .35 + px * s * Q.r * .3, oy + uy * Q.r * .35 + py * s * Q.r * .3); g.rotate(a); Rayos.pinta('arcoiris', Math.max(6, L - Q.r * .35), w * .2, t, fade, { lado: s }); g.restore(); }
+  const ox = Q.x - cx + ux * Q.r * 1.05, oy = Q.y - cy + uy * Q.r * 1.05, ex = ox + ux * L, ey = oy + uy * L;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  // láser del pecho
+  g.globalAlpha = fade * 0.22; g.strokeStyle = `rgb(${MZ_HOT})`; g.lineWidth = w * 1.3; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, ey); g.stroke();
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = fade * 0.9; g.strokeStyle = '#ff6a1a'; g.lineWidth = w * 0.42 * (0.9 + 0.1 * Math.sin(t * 50)); g.stroke();
+  g.globalAlpha = fade; g.strokeStyle = '#fff1d0'; g.lineWidth = w * 0.13; g.stroke();
+  // haces arcoíris de los ojos: bandas de colores que corren hacia delante
+  for (const s of [-1, 1]) {
+    const sx = Q.x - cx + ux * Q.r * 1.05 + px * s * Q.r * 0.3, sy = Q.y - cy + uy * Q.r * 1.05 + py * s * Q.r * 0.3, seg = 18, n = Math.max(1, Math.ceil(L / seg));
+    const at = d => { const off = (1 - Math.min(1, d / 120)) * s * Q.r * 0.3 + Math.sin(d * 0.03 - t * 14) * w * 0.75 * s * Math.min(1, d / 120); return [ox + ux * d + px * off, oy + uy * d + py * off]; };
+    for (let i = 0; i < n; i++) {   // se trenzan alrededor del láser del pecho
+      const [x0, y0] = at(i * seg), [x1, y1] = at(Math.min(L, (i + 1) * seg)), col = MZ_RAINBOW[((i - Math.floor(t * 22)) % 6 + 6) % 6];
+      g.globalCompositeOperation = 'lighter'; g.strokeStyle = col; g.globalAlpha = fade * 0.3; g.lineWidth = w * 0.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade; g.lineWidth = w * 0.16; g.stroke();
+    }
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = fade; g.drawImage(rkGlowSpr(MZ_AMB), sx - 12, sy - 12, 24, 24);
+  }
+  // fogonazos: pecho y punto de impacto
+  g.globalAlpha = fade; g.drawImage(rkGlowSpr(MZ_HOT), ox - w, oy - w, w * 2, w * 2);
+  const pul = 1 + 0.25 * Math.sin(t * 40); g.drawImage(rkGlowSpr(MZ_HOT), ex - w * 2.2 * pul, ey - w * 2.2 * pul, w * 4.4 * pul, w * 4.4 * pul); g.drawImage(rkGlowSpr(MZ_W), ex - w * 0.8, ey - w * 0.8, w * 1.6, w * 1.6);
+  g.restore();
   if (Math.random() < 0.5) { rkSparks(ex + cx, ey + cy, 2, 320, Math.random() < 0.5 ? MZ_HOT : '157,123,255'); }
   if (Math.random() < 0.25) kfx({ k: 'mzburn', x: ex + cx, y: ey + cy, life: 2.5, r: w * 0.9, a });
 }
@@ -311,7 +331,13 @@ aiReg('mz', {
     else if (k === 'mzpop') { g.globalCompositeOperation = 'lighter'; const s = o.s * (0.5 + f); g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_HOT), x - s, y - s, s * 2, s * 2); g.strokeStyle = '#fff1d6'; g.lineWidth = 2 * (1 - f); aro(g, x, y, s * 0.8); }
     else if (k === 'mzeye') {   // dos haces arcoíris que se estrechan
       const Q = o.o, a = o.a, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, L = o.L * Math.min(1, f * 6), w = 12 * (f < 0.15 ? 1.3 : 1 - (f - 0.15) * 0.9);
-      for (const s of [-1, 1]) { g.save(); g.translate(x + px * s * 6, y + py * s * 6); g.rotate(a); Rayos.pinta('arcoiris', L, w * .62, game.t, Math.min(1, (1 - f) * 2), { lado: s * .5 }); g.restore(); }
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      for (const s of [-1, 1]) {
+        const sx = x + px * s * 7 + ux * 22, sy = y + py * s * 7 + uy * 22, n = Math.max(1, Math.ceil(L / 20));
+        for (let i = 0; i < n; i++) { const f0 = i / n, f1 = (i + 1) / n; g.strokeStyle = MZ_RAINBOW[((i - Math.floor(game.t * 24)) % 6 + 6) % 6]; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.45; g.lineWidth = w * 2.2; g.beginPath(); g.moveTo(sx + ux * L * f0, sy + uy * L * f0); g.lineTo(sx + ux * L * f1, sy + uy * L * f1); g.stroke(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1 - f; g.lineWidth = w * 0.55; g.stroke(); }
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(MZ_W), sx + ux * L - 22, sy + uy * L - 22, 44, 44);
+        g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MZ_AMB), sx - 12, sy - 12, 24, 24);
+      }
     }
     else if (k === 'mzmote') { const p = f, xx = x + (o.tx - o.x) * p * p, yy = y + (o.ty - o.y) * p * p; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.fillStyle = o.c; g.beginPath(); g.arc(xx, yy, 2.4 * (1 - f * 0.5), 0, TAU); g.fill(); }
     else if (k === 'mzjab') {   // estela del puñetazo: cuña roja que sale disparada y onda de choque
@@ -327,7 +353,7 @@ aiReg('mz', {
   },
   ground(o, f, x, y, g) {
     if (o.k === 'mzhole') { const al = f < 0.8 ? 1 : (1 - f) / 0.2; g.globalAlpha = 0.75 * al; g.drawImage(lvDarkSpr(), x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3); g.strokeStyle = 'rgba(15,10,8,.8)'; g.lineWidth = 1.6; for (let k = 0; k < 7; k++) { const aa = k * 0.9 + o.a, l = o.r * (1 + (k % 3) * 0.35); g.beginPath(); g.moveTo(x + Math.cos(aa) * o.r * 0.3, y + Math.sin(aa) * o.r * 0.3); g.lineTo(x + Math.cos(aa + 0.2) * l * 0.6, y + Math.sin(aa + 0.2) * l * 0.6); g.lineTo(x + Math.cos(aa) * l, y + Math.sin(aa) * l); g.stroke(); } g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.8 - f * 2) * al; g.drawImage(rkGlowSpr(MZ_HOT), x - o.r * 0.7, y - o.r * 0.7, o.r * 1.4, o.r * 1.4); g.globalCompositeOperation = 'source-over'; return; }   // agujero del taladro con grietas
-    if (o.k === 'mzburn') { g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.4, y - o.r * 1.4, o.r * 2.8, o.r * 2.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.4); g.drawImage(rkGlowSpr(MZ_HOT), x - o.r, y - o.r, o.r * 2, o.r * 2); }
+    if (o.k === 'mzburn') { g.globalAlpha = 0.75 * (1 - f); g.drawImage(rkGlowSpr('26,15,10'), x - o.r * 1.4, y - o.r * 1.4, o.r * 2.8, o.r * 2.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.4); g.drawImage(rkGlowSpr(MZ_HOT), x - o.r, y - o.r, o.r * 2, o.r * 2); }
   },
 });
 
