@@ -793,6 +793,20 @@ Object.assign(HEROES, {
     top(g) { const r = g.r; hair(r, '#52525b', 1.25); hell(-r * 0.2, 0, r * 0.75, r * 0.32, 0, '#0b0d10'); hpoly([[r * 0.3, -r * 0.3], [r * 0.75, -r * 0.05], [r * 0.3, r * 0.15]], '#0b0d10'); hrect(-r * 0.9, -r * 1.02, r * 1.0, 3, '#111827'); hrect(-r * 0.9, r * 1.02 - 3, r * 1.0, 3, '#111827'); },
     face(g) { const r = g.r; heyes(r, g.o, '#14532d', 2, 0.58, 0.3); ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.45); ctx.lineTo(r * 0.72, s2 * r * 0.5); ctx.stroke(); } } },
 });
+function gomaBrazo(g, x0, y0, cx, cy, x1, y1, w, sz, col, manga, f, ext) {   // brazo de goma con volumen: ancho en el hombro y la muñeca, fino en medio, con pliegues que corren hacia el puño
+  const L = Math.hypot(x1 - x0, y1 - y0); if (L < 4) return; const n = Math.max(10, Math.min(34, Math.round(L / 13))), A = [], B = [], C = [], fin = 1 - 0.3 * ext;
+  for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u, x = v * v * x0 + 2 * v * u * cx + u * u * x1, y = v * v * y0 + 2 * v * u * cy + u * u * y1, dx = 2 * v * (cx - x0) + 2 * u * (x1 - cx), dy = 2 * v * (cy - y0) + 2 * u * (y1 - cy), h = Math.hypot(dx, dy) || 1, nx = -dy / h, ny = dx / h;
+    const e = w * (fin + (1.35 - fin) * Math.pow(1 - u, 3) + Math.max(0, sz * 0.62 / w - fin) * Math.pow(u, 5)) * (1 + 0.07 * Math.sin(u * L * 0.09 - f * 26)); A.push([x + nx * e, y + ny * e]); B.push([x - nx * e, y - ny * e]); C.push([x, y, nx, ny, e]); }
+  const cinta = (k0, k1) => { g.beginPath(); C.forEach(([x, y, nx, ny, e], i) => { const X = x + nx * e * k0, Y = y + ny * e * k0; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); for (let i = n; i >= 0; i--) { const [x, y, nx, ny, e] = C[i]; g.lineTo(x + nx * e * k1, y + ny * e * k1); } g.closePath(); };
+  const sy = C[0][3] >= 0 ? 1 : -1; g.save(); g.lineJoin = 'round'; g.save(); g.translate(5, 8); g.globalAlpha *= 0.26; g.fillStyle = '#140a06'; cinta(1, -1); g.fill(); g.restore();
+  cinta(1, -1); g.strokeStyle = shadeColor(col, -0.72); g.lineWidth = 3; g.stroke(); g.fillStyle = col; g.fill();
+  cinta(sy, sy * 0.28); g.fillStyle = shadeColor(col, -0.32); g.globalAlpha *= 0.75; g.fill(); cinta(sy, sy * 0.68); g.fillStyle = shadeColor(col, -0.5); g.globalAlpha *= 0.7; g.fill(); g.globalAlpha /= 0.525;
+  cinta(-sy * 0.42, -sy * 0.78); g.fillStyle = shadeColor(col, 0.55); g.globalAlpha *= 0.85; g.fill(); g.globalAlpha /= 0.85;
+  g.strokeStyle = shadeColor(col, -0.55); g.lineCap = 'round'; const P0 = 34, off = (f * 210) % P0;   // pliegues de la piel al estirarse
+  for (let s = 18 + off; s < L - sz * 0.8; s += P0) { const i = Math.min(n - 1, Math.floor(s / L * n)), q = s / L * n - i, a = C[i], b = C[i + 1], x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q, e = a[4] * 0.92, tx = -a[3], ty = a[2]; g.globalAlpha *= 0.34; g.lineWidth = Math.max(1, w * 0.13); g.beginPath(); g.moveTo(x + a[2] * e * sy, y + a[3] * e * sy); g.quadraticCurveTo(x - tx * w * 0.5, y - ty * w * 0.5, x - a[2] * e * 0.1 * sy, y - a[3] * e * 0.1 * sy); g.stroke(); g.globalAlpha /= 0.34; }
+  if (manga) { const m = Math.max(1, Math.min(n, Math.round(n * Math.min(0.3, 14 / L)))), a = Math.atan2(C[m][1] - y0, C[m][0] - x0); g.translate(x0, y0); g.rotate(a); const e = w * 1.55; g.beginPath(); g.moveTo(-6, -e * 0.95); g.quadraticCurveTo(6, -e * 1.15, 12, -e * 1.02); g.quadraticCurveTo(17, 0, 12, e * 1.02); g.quadraticCurveTo(6, e * 1.15, -6, e * 0.95); g.closePath(); g.fillStyle = manga; g.fill(); g.strokeStyle = shadeColor(manga, -0.6); g.lineWidth = 2; g.stroke(); }
+  g.restore();
+}
 function fistColor(c) { const H = HEROES[c.hero || c.id]; if (H && H.fist) return H.fist; return { elastico: SKIN.claro, guerrero: SKIN.claro, boxeador: SKIN.claro, prodigio: SKIN.claro, paragon: '#f8fafc', hermano: SKIN.medio, karateka: '#7f1d1d', anima: '#7e22ce', verdugo: '#4d7c0f', espartano: '#e5e7eb', titan: '#1e3a8a', triplet: '#a16207' }[c.id] || SKIN.claro; }
 const r0 = g => g.r;
 function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
@@ -1742,8 +1756,7 @@ function drawSlash(s, cx, cy) {
     const side = (s.flip || 1) * (own ? own.r * 0.7 : 10), sx2 = x + Math.cos(s.ang + Math.PI / 2) * side, sy2 = y + Math.sin(s.ang + Math.PI / 2) * side;
     const px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r), col = own ? fistColor(own.c) : '#fcd9b6';
     const wob = Math.sin(f * 30) * 6 * (1 - ext), mx = (sx2 + px) / 2 + Math.cos(s.ang + Math.PI / 2) * wob, my = (sy2 + py) / 2 + Math.sin(s.ang + Math.PI / 2) * wob;
-    ctx.lineCap = 'round'; ctx.strokeStyle = shadeColor(col, -0.35); ctx.lineWidth = 11 * th; ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.quadraticCurveTo(mx, my, px, py); ctx.stroke();
-    ctx.strokeStyle = col; ctx.lineWidth = 8 * th; ctx.stroke(); ctx.strokeStyle = shadeColor(col, 0.3); ctx.lineWidth = 2.5 * th; ctx.stroke();
+    gomaBrazo(ctx, sx2, sy2, mx, my, px, py, 5.2 * th, sz, col, own && own.c ? animSuit(own.c) : null, f, ext);
     if (ext > 0.6) { ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.55 * Math.min(1, (ext - 0.6) * 4); for (const k of [-1, 1]) { const q = v => [px - Math.cos(s.ang) * sz * v - Math.sin(s.ang) * k * sz * 0.9, py - Math.sin(s.ang) * sz * v + Math.cos(s.ang) * k * sz * 0.9]; ctx.fill(efTrazo([q(1.2), q(2.4), q(4.4)], 2.8, 3)); } ctx.globalAlpha = 1; }
     drawFist(px, py, s.ang, sz, col);
     if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3, s.ang);

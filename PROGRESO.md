@@ -2666,6 +2666,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Alfa · Supermercado, rótulos que no se pisan y resto de la ronda 20 (24-12-2026)
 - **Supermercado**: estanterías nuevas en Blender con género de verdad (cajas, bolsas, botes, latas, tarros), cabeceras de oferta, expositores de cartón y medallones por pasillo. Todo se alcanza a pie, ningún enemigo se atasca y los clientes rodean los expositores.
 - **Cifras y rótulos del combate**: ninguno se escribe encima de otro, en los 138 personajes (`efTextos`). Si no caben, se quedan los rótulos y sobran las cifras.
+- **Efectos repasados después**: danza de fuego de Tanjiro, brazo elástico de Luffy y Jake con volumen, ondas de voz y bocadillo de ChatGPT, y la bomba del Lich con humo de verdad también en efectos bajos.
+- **Mapas**: cancha y piscina en azoteas de Shibuya, estelas de espuma en el lago del Campamento y piezas que salían negras corregidas en el Tren, el Barco, el Bosque, la Cueva y el Jurásico.
+- **Propuesta (sin hacer)**: un recuerdo en la vitrina por cada mapa superado; hoy no se guarda qué mapas se han superado, así que haría falta un dato nuevo en el guardado.
 - Rehechos: torbellino y martillazo de Cole (se ve al ninja dentro), estela de Rayo McQueen, danza de fuego de Tanjiro, salva de flechas de Link, uñas de Tusk, bastón de Gambito y aviso del círculo de MrBeast.
 - **Reino Helado**: los avisos esperan mientras sale el título o el jefe; el contador de combo se lee.
 
