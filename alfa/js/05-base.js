@@ -80,6 +80,8 @@ function refreshNetPanel() {
   const guest = net.role === 'guest' && net.conn && net.conn.open;
   $('netHostBox').style.display = guest ? 'none' : ''; $('netJoinBox').style.display = guest ? 'none' : ''; $('netLeaveBox').style.display = guest ? '' : 'none';
   $('netCodeBig').textContent = net.role === 'host' && net.code ? net.code : '';
+  const A = players.filter(q => q && q.c).slice(0, 4), S = $('netSeats'), firma = A.map(q => q.c.id).join() + guest;   // los cuatro sitios de la base: quién está y cuántos caben
+  if (S.dataset.f !== firma) { S.dataset.f = firma; S.style.display = guest ? 'none' : ''; S.innerHTML = [0, 1, 2, 3].map(i => A[i] ? `<div class="on"><canvas width="132" height="132"></canvas><em>${i ? A[i].c.name : 'Tú'}</em></div>` : '<div><i>+</i><em>Libre</em></div>').join(''); [...S.querySelectorAll('canvas')].forEach((c, i) => c.getContext('2d').drawImage(hudCara(A[i].c, 132, 1), 0, 0)); }
   $('netPanelSub').textContent = guest ? 'Estás en la base de un amigo' : net.role === 'host' && net.code ? `Tus amigos pueden venir con el código ${net.code}` : 'Juega con amigos (hasta 4)';
 }
 $('btnMenuClose').addEventListener('click', closePanel);
@@ -262,7 +264,7 @@ function drawLobbyGuide() {
   ctx.textAlign = 'left';
 }
 function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y su placa
-  const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col) => cdLabel(L[k].x - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
+  const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col) => L[k].y - cy > -14 && L[k].y - cy < VH + (dy < 0 ? 70 : -20) && L[k].x - cx > -40 && L[k].x - cx < VW + 40 && cdLabel(L[k].x - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
   const mapName = guest ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name, full = me && me.ult >= 1, nAch = achCount();
   ctx.save(); ctx.translate(-cx, -cy); cdGuia(ctx, game.t);
   cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y);
@@ -272,7 +274,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
   lab('ult', -64, full ? (MOBILE ? 'Ya la tienes: toca «Ulti»' : 'Ya la tienes: pulsa Q') : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
-  lab('opts', -96, ''); lab('ach', -100, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${getFrags()} gemas`); lab('syn', -88, 'Qué personajes combinan');
+  lab('opts', -96, ''); lab('ach', -116, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${getFrags()} gemas`); lab('syn', -108, 'Qué personajes combinan');
   const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)
   if (me && !A && !lobbyPanel && guest && d2(me.x, me.y, L.start.x, L.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }
@@ -528,7 +530,7 @@ function drawUpgradeRow() {
 }
 function upgradesHtml() {
   const names = Object.keys(P.upgrades);
-  if (!names.length) return '<em>Sin mejoras todavía.</em>';
+  if (!names.length) return '<em class="vacio">Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.</em>';
   return names.map(n => {
     const u = P.upgrades[n];
     return `<span class="mej"${u.color ? ` style="--mc:${u.color}"` : ''}>${iconHtml(u.icon || 'star', u.color || u.ic || '#facc15', u.gold)}<b>${n}</b>${u.n > 1 ? `<u>×${u.n}</u>` : ''}</span>`;
@@ -539,6 +541,7 @@ function pauseGame() {
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
+  $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', Math.round(stats.damage).toLocaleString('es-ES')]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
   fichaHtml('pause'); $('pauseList').innerHTML = upgradesHtml(); iconPinta($('pauseList'));
   showOverlay('pause');
 }
@@ -554,7 +557,7 @@ function resumeGame() { if (state !== 'paused') return; state = 'playing'; showO
 function showGameOver(quit) {
   state = 'gameover';
   $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído'; const G = !quit && P.golpe, gk = G && (G.k.startsWith('jefe:') || ETYPES[G.k]) ? G.k : null;
-  $('overPor').style.display = gk ? '' : 'none'; if (gk) { $('overPor').innerHTML = `<canvas></canvas><span>Te ha derribado <b>${bestiaryName(gk)}</b></span>`; $('overPor').classList.toggle('jefe', gk.startsWith('jefe:')); bestiaryIcon(gk, $('overPor').querySelector('canvas'), false); }
+  $('overPor').style.display = gk ? '' : 'none'; if (gk) { $('overPor').innerHTML = `<canvas></canvas><span>Te ha derribado ${gk.startsWith('jefe:') ? '' : /^(Babos|Araña)/.test(bestiaryName(gk)) ? 'una ' : 'un '}<b>${bestiaryName(gk)}</b></span>`; $('overPor').classList.toggle('jefe', gk.startsWith('jefe:')); bestiaryIcon(gk, $('overPor').querySelector('canvas'), false); }
   let earned = 0;
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');

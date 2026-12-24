@@ -220,7 +220,7 @@ function mbAir(Q, cx, cy) {
   const g = ctx;
   if (Q.mbCirc > 0) {   // cuenta atrás gigante sobre el círculo
     const x = Q.mbCX - cx, y = Q.mbCY - cy, sec = Math.ceil(Q.mbCirc), fr = sec - Q.mbCirc, s = 1 + 0.5 * Math.max(0, 1 - fr / 0.2);
-    g.save(); g.globalAlpha = 0.9; g.translate(x, y); g.scale(s, s); g.font = '900 40px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#7f1d1d'; g.strokeText(sec, 0, 0); g.fillStyle = '#fff'; g.fillText(sec, 0, 0); g.restore();
+    g.save(); g.globalAlpha = 0.9; g.translate(x, y); g.scale(s, s); g.font = '900 58px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#6b1212'; g.strokeText(sec, 0, 0); g.fillStyle = '#fff'; g.fillText(sec, 0, 0); g.restore();
   }
   if (Q.mbUlt > 0) {
     const x = Q.mbUX - cx, y = Q.mbUY - cy, el = MB_ULT - Q.mbUlt, R = MB_UR * (Q.mbEvoUlt ? 1.2 : 1);

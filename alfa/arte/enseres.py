@@ -50,6 +50,14 @@ def bloque_(i):   # cubo hecho de dados: la cara de arriba en relieve
         for q in range(8):
             for s in (-1, 1): u = -45.5+q*13*1.0; c1, c2 = jit(RNG.choice(D_), .06), jit(RNG.choice(D_), .06); B(m).add(tr(cbox(14.7, 9, 12.6, 1), u*1.12, s*(r_-4), h_), c1); B(m).add(tr(cbox(9, 14.7, 12.6, 1), s*(r_-4), u*1.12, h_), c2)
     if i == 3: [caja(-45.5+RNG.randrange(8)*13, -45.5+RNG.randrange(8)*13, 92, 8, 8, 5, '#b86aff', glow(2.4), 1) for _ in range(5)]
+def bloque_alto(i):   # el mismo cubo con su cara de delante a la vista (abajo): seis filas de dados arriba y tres de pared, dentro de la misma huella para que encajen en fila
+    C = [['#5f9a3e', '#4d8433', '#74ae4c', '#3f702b'], ['#a4abb6', '#8c94a0', '#b8bec8', '#7a828e'], ['#eef0f4', '#d4d8e0', '#ffffff', '#c0c6d0'], ['#2c2468', '#3c2f8a', '#1e1848', '#5a34b0'], ['#4a4a54', '#383842', '#5c5c68', '#2a2a32']][i]; m = [pelo_(), roca(), acero(), cris_(), roca()][i]; pa = [soil(), roca(), acero(), cris_(), roca()][i]; seed(60+i)
+    D_ = [['#7a5232', '#64422a', '#8c6340'], [mix(c, '#5a6274', .3) for c in C[:3]], [mix(c, '#5a6478', .3) for c in C[:3]], C[:3], [mix(c, '#000000', .2) for c in C[:3]]][i]
+    caja(0, -13, 0, 104, 78, 84, D_[1], pa, 1.5); caja(0, 39, -6, 103, 26, 14, mix(D_[1], '#000000', .35), pa, .5); D_ = ['#c8844a', '#b06f3a', '#d6965a'] if i == 0 else [mix(c, '#d4dcee', .34) for c in D_]
+    for x in range(8):
+        for y in range(6): e = x in (0, 7) or y in (0, 5); B(m).add(tr(cbox(12.7, 12.7, 14+(5 if e and RNG.random() < .7 else RNG.choice([0, 2, 4])), 1.1), -45.5+x*13, -45.5+y*13, 78), jit(RNG.choice(C), .05))
+        for k in range(3): hb = i == 0 and (k == 0 or (k == 1 and RNG.random() < .35)); c = RNG.choice(C) if hb else RNG.choice(D_); B(m if hb else pa).add(tr(tr(cbox(12.5, 9.4, 9+RNG.choice([0, 1.5]), .9), 0, 0, 0, tilt=('X', -.42)), -45.5+x*13, 31+k*8.7, 84-k*26), jit(c, .06))
+    if i == 3: [caja(-45.5+RNG.randrange(8)*13, -45.5+RNG.randrange(6)*13, 92, 8, 8, 5, '#b86aff', glow(2.4), 1) for _ in range(4)]
 def cris_(): return mat('obsid', .12, noise=.1, nscale=3, coat=1, ao=.4)
 def artefacto(): caja(0, 0, 0, 96, 96, 20, '#e07a50', gloss(), 9); caja(0, 0, 18, 82, 82, 6, '#fff6ea', gloss(), 6); [T([(0, 0, 26), (math.cos(t)*14, math.sin(t)*14, 27), (math.cos(t)*30, math.sin(t)*30, 26)], 5, '#e07a50', gloss(), 3, 10) for t in np.arange(8)*TAU/8]
 def cereza(): [E(x, y, 26, 26, 26, 25, '#d81c2c', gloss(), n=36) for x, y in ((-25, 18), (24, 26))]; [T([(x, y, 48), (x*.5+8, y-34, 60), (16, -44, 52)], 2.6, '#4a7a24', leaf(), n=8) for x, y in ((-25, 16), (24, 24))]; [E(30+i*10, -46+i*9, 52, 20, 9, 2, '#4fa83a', leaf(), rot=.6+i*.5) for i in range(2)]
@@ -378,14 +386,29 @@ def piedra_(i):   # gema tallada: corona de facetas, mesa plana y una luz dentro
             o = (k % 2); A, B0, C, D = k*n+j, k*n+(j+1) % n, (k+1)*n+(j-1+o) % n, (k+1)*n+(j+o) % n; u = .5+.5*math.sin(j*2.4+k*1.7)
             B(M).add((np.array([V[A], V[B0], V[D]]), [(0, 1, 2)]), mix(c, l, .3*u)); B(M).add((np.array([V[A], V[D], V[C]]), [(0, 1, 2)]), mix(c, l, .1*(1-u)))
     B(M).add((np.array(V[3*n:]), [tuple(range(n))]), mix(c, l, .28)); E(-9, -9, 28.4, 9, 5, .5, '#ffffff', glow(1.4), n=16, rot=.7)
+def xeno_v():   # vértebra de la cola del Acechador (mira a +x): cuerpo de quitina, cresta, costillas hacia atrás y tendones que la unen a la siguiente
+    q = mat('quitina', .24, noise=.18, nscale=5, bump=.25, bscale=30, coat=.55, ao=.8); [T([(-40, y, 10), (0, y*1.25, 13), (40, y, 10)], 3.4, '#2c3440', q, n=8) for y in (-9, 9, 0)]
+    E(-2, 0, 14, 27, 20, 15, '#39434f', q, n=40); E(9, 0, 16, 17, 23, 13, '#4a5663', q, n=36); B(q, True).add(tr(torus(18.5, 3.2, 40, 8), 10, 0, 17, tilt=('Y', math.pi/2)), '#66737f')
+    P([(-26, -2.6), (10, -4.6), (17, 0), (10, 4.6), (-26, 2.6), (-37, 0)], 22, 33, '#5b6874', q, 2.4)
+    for s in (-1, 1): T([(6, s*17, 18), (-10, s*28, 19), (-30, s*33, 15)], 5.4, '#54606c', q, r1=.7, n=12); T([(-8, s*15, 22), (-20, s*21, 23), (-33, s*22, 20)], 3.4, '#66737f', q, r1=.6, n=10)
+def xeno_a():   # aguijón: hoja de hoz con nervio, contrafilo y canal de ácido encendido; nace en x=0 y mide 190
+    q = mat('quitina', .24, noise=.18, nscale=5, bump=.25, bscale=30, coat=.55, ao=.8); E(6, 0, 14, 21, 21, 15, '#4a5663', q, n=36); B(q, True).add(tr(torus(17, 3.4, 40, 8), 18, 0, 16, tilt=('Y', math.pi/2)), '#6d7a86')
+    P([(14, -13), (50, -21), (104, -17), (150, -7), (190, 8), (140, 11), (96, 17), (62, 25), (56, 14), (14, 13)], 6, 24, '#5d6a77', q, 5.5); P([(24, -5), (60, -9), (112, -7), (160, 2), (112, 4), (60, 5), (24, 5)], 20, 30, '#38424d', q, 3.4)
+    T([(26, 0, 30), (64, -2, 32), (110, -1.5, 31), (150, 1, 28)], 1.9, '#b8ff4a', glow(2.6), r1=.5, n=8); [T([(20, s*12, 18), (8, s*27, 19), (-12, s*32, 15)], 5, '#54606c', q, r1=.7, n=12) for s in (-1, 1)]
 def sector(r0, r1, a0, a1, n=10): q = np.linspace(a0, a1, n); return Polygon([(math.cos(a)*r1, math.sin(a)*r1) for a in q]+[(math.cos(a)*r0, math.sin(a)*r0) for a in q[::-1]])
-def escenario():   # tarima redonda de concierto: placas oscuras con luz en las juntas, plataforma central con una nota, celosía de aluminio alrededor, focos y torres de altavoces
+def escenario(luz=0):   # luz=1: las mismas baldosas, todas encendidas; el juego enseña de cada columna lo que toque. tarima redonda de concierto: placas oscuras con luz en las juntas, plataforma central con una nota, celosía de aluminio alrededor, focos y torres de altavoces
     al = mat('alu', .3, metal=.85, noise=.06, nscale=5, ao=.6); neg = mat('tarima', .34, noise=.1, nscale=3, coat=.35, ao=.7); ve, ro = glow(2.6), mat('rosa', .5, noise=0, ao=0, emit=2.4)
-    B(neg, True).add(tr(cyl(290, 10, 96, 3), 0, 0, 0), '#10141f'); B(ve).add(tr(prism(Point(0, 0).buffer(256, 48).difference(Point(0, 0).buffer(60, 48)), 0, 2, .3), 0, 0, 10), '#17c9bd')
-    for k, (r0, r1, n) in enumerate([(66, 122, 12), (126, 188, 18), (192, 252, 24)]):
-        for i in range(n): a0 = i*TAU/n+k*.13; B(neg).add(prism(sector(r0, r1, a0, a0+TAU/n).buffer(-2.1), 10, 17+(i+k) % 2*1.2, 1.6), jit(['#262d42', '#1f2536', '#2c3450'][(i+k) % 3], .05))
-        if k < 2: B(ro, True).add(tr(torus(r1+2, 1.7, 90, 8), 0, 0, 15), '#ff4fb0')
-    B(neg, True).add(tr(cyl(60, 28, 72, 4), 0, 0, 8), '#2b3350'); B(al, True).add(tr(torus(58, 3.4, 72, 10), 0, 0, 35), '#cfd8e6'); B(ve, True).add(tr(torus(51, 1.8, 72, 8), 0, 0, 36), '#35f0dc')
+    B(neg, True).add(tr(cyl(290, 10, 96, 3), 0, 0, 0), '#10141f'); vid = mat('vidrio', .16, noise=.05, nscale=6, coat=.6, ao=.6); seed(39)
+    N = 36; esc_ = lambda q: mix(mix('#19e0cc', '#4a7cff', min(1, q*2)), '#ff4fb8', max(0, q*2-1))   # suelo que es un ecualizador en corro: 36 columnas de baldosas, cada una de siete baldosas, del turquesa al rosa
+    for j in range(7):
+        r0, r1 = 67+j*26.6, 67+(j+1)*26.6; n = N//2 if j < 1 else N
+        for i in range(n):
+            a0 = i*TAU/n; on = luz; s = sector(r0, r1, a0, a0+TAU/n, 7).buffer(-.9); d = s.buffer(-3.1); B(neg).add(prism(s.difference(d), 10, 17.5, .8), jit('#3a4460', .06)); c = esc_(j/6)
+            B(glow(.8) if on else vid).add(prism(d, 9, 15.6, .5), c if on else jit(mix('#141a2a', c, .1), .05))
+            if on: B(vid).add(prism(d.buffer(-2.6), 9, 16.4, .5), mix('#10182a', c, .5))
+        if j in (2, 4): B(al, True).add(tr(torus(r1, 1.1, 120, 6), 0, 0, 17.2), '#7d89a6')
+    B(al, True).add(tr(torus(254.5, 2.2, 120, 8), 0, 0, 17), '#aeb9cf'); B(ve, True).add(tr(torus(250.6+7.6, 1.2, 120, 6), 0, 0, 16), '#2be8d6'); [remache(math.cos(k*TAU/72)*254.5, math.sin(k*TAU/72)*254.5, 18.6, 1.5, '#e4ebf6') for k in range(72)]
+    B(neg, True).add(tr(cyl(60, 28, 72, 4), 0, 0, 8), '#2b3350'); B(al, True).add(tr(torus(58, 3.4, 72, 10), 0, 0, 35), '#cfd8e6'); B(ve, True).add(tr(torus(51, 1.8, 72, 8), 0, 0, 36), '#35f0dc'); [B(neg, True).add(tr(torus(q, .8, 64, 6), 0, 0, 36.4), '#4b5678') for q in (44, 38, 32, 26, 20)]; [T([(math.cos(k*TAU/24)*16, math.sin(k*TAU/24)*16, 36.2), (math.cos(k*TAU/24)*47, math.sin(k*TAU/24)*47, 36.2)], .7, '#3e4866', neg, n=5) for k in range(24)]
     nota = unary_union([affinity.rotate(affinity.scale(Point(0, 0).buffer(1), 13, 9.5), -22, origin=(0, 0)).buffer(0), sbox(7.6, -44, 12.4, 0)]); nota = unary_union([affinity.translate(nota, -19, 19), affinity.translate(nota, 17, 12), Polygon([(-11.4, -26), (29.4, -33), (29.4, -21), (-11.4, -14)])]); B(neg).add(prism(affinity.translate(nota, 0, 4), 36, 39, .9), '#1c5a63')   # apagada: encima baila quien canta
     for r, z in ((262, 22), (284, 22), (273, 40)): B(al, True).add(tr(torus(r, 3, 120, 8), 0, 0, z), '#c6cfdd')
     for i in range(48): a, b = i*TAU/48, (i+.5)*TAU/48; u, v = [np.array([math.cos(q), math.sin(q)]) for q in (a, b)]; [T([(*(u*r), 22), (*((u*r+v*273)/2), 31), (*(v*273), 40)], 1.6, '#aab4c6', al, n=6) for r in (262, 284)]; T([(*(u*262), 22), (*((u*262+v*284)/2), 22), (*(v*284), 22)], 1.5, '#8f9ab0', al, n=6)
@@ -749,7 +772,9 @@ if __name__ == '__main__':
     elif hoja == 'cheque': grupo(lambda: papel(dib_cheque(), 480, 211, lambda x, y: (x, y, 9+6*np.sin(x*.016+.6)+np.maximum(0, (x*.8+y)-190)**1.7*.05+np.maximum(0, (-x*.8-y)-200)**1.7*.05), 0, 960), 256, 124); shoot(sys.argv[1], 0, 0, 512, 248, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-cheque.webp
     elif hoja == 'naipes': [grupo(lambda r=r, i=i: naipe(r, i), 65+i*130, 90) for i, r in enumerate(['10', 'J', 'Q', 'K', 'A', 'dorso', ''])]; shoot(sys.argv[1], 0, 0, 910, 180, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-naipes.webp
     elif hoja == 'gemas': [grupo(lambda i=i: piedra_(i), 52+i*104, 52) for i in range(6)]; shoot(sys.argv[1], 0, 0, 624, 104, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-gemas.webp
-    elif hoja == 'escenario': escenario(); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
+    elif hoja == 'mina': [grupo(lambda i=i: bloque_alto(i), 60+i*120, 60) for i in range(5)]; shoot(sys.argv[1], 0, 0, 600, 120, esc, 48, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-mina.webp
+    elif hoja == 'xeno': grupo(xeno_v, 48, 40); grupo(xeno_a, 124, 40); shoot(sys.argv[1], 0, 0, 324, 80, esc, 48, alpha=True, expo=-.55, look='Medium High Contrast')   # fx-xeno.webp
+    elif hoja in ('escenario', 'escenarioluz'): escenario(hoja != 'escenario'); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
     elif hoja == 'fauces': [grupo(lambda ab=ab: fauces(ab), 170+i*340, 170) for i, ab in enumerate((1, .5, 0))]; shoot(sys.argv[1], 0, 0, 1020, 340, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-fauces.webp
     elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp

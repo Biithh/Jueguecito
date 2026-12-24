@@ -71,8 +71,13 @@ const ZO = {
   },
 };
 function zoZona(z, x, y, fade) { const f = ZO[z.type]; if (!f) return false; ctx.save(); f(ctx, z, x, y, clamp(fade, 0, 1)); ctx.restore(); return true; }
+function zoCuenta(g, z, x, y) {   // la cuenta atrás de la caja de Crash: cifra grande que late a cada segundo, sobre un disco oscuro con el tiempo que queda alrededor
+  const q = z.life - z.t; if (q <= 0) return; const n = String(Math.max(1, Math.ceil(q))), u = 1 - (q - Math.floor(q)), s = 1 + 0.35 * Math.max(0, 1 - u * 4), c = n === '1' ? '#ff6a4d' : n === '2' ? '#ffb03a' : '#ffe45c'; g.save(); g.translate(x, y - 46); g.scale(s, s);
+  g.globalAlpha = 0.86; g.fillStyle = '#1b0d0a'; g.beginPath(); g.arc(0, 0, 14.5, 0, TAU); g.fill(); g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = c; g.beginPath(); g.arc(0, 0, 14.5, -Math.PI / 2, -Math.PI / 2 + TAU * q / z.life); g.stroke();
+  g.font = '900 20px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(n, 0, 1); g.restore();
+}
 function zoAire(cx, cy) {   // jirones de la niebla por encima de los enemigos: velan sin tapar
-  for (const z of zones) if (z.type === 'shamak') { const x = z.x - cx, y = z.y - cy, R = z.r * (0.25 + 0.75 * zoEntra(z.t, 0.55)); if (x < -R || y < -R || x > VW + R || y > VH + R) continue; ctx.save(); zoNiebla(ctx, x, y, R, z.t * 1.5 + 40, 0.3 * Math.min(1, z.t * 3) * clamp((z.life - z.t) * 2, 0, 1), ['#241339', '#3a2360'], OPT.fx === 'bajo' ? 5 : 11, 0.42); ctx.restore(); }
+  for (const z of zones) if (z.type === 'tnt' && z.count) { const x = z.x - cx, y = z.y - cy; if (x > -60 && y > -60 && x < VW + 60 && y < VH + 90) zoCuenta(ctx, z, x, y); } else if (z.type === 'shamak') { const x = z.x - cx, y = z.y - cy, R = z.r * (0.25 + 0.75 * zoEntra(z.t, 0.55)); if (x < -R || y < -R || x > VW + R || y > VH + R) continue; ctx.save(); zoNiebla(ctx, x, y, R, z.t * 1.5 + 40, 0.3 * Math.min(1, z.t * 3) * clamp((z.life - z.t) * 2, 0, 1), ['#241339', '#3a2360'], OPT.fx === 'bajo' ? 5 : 11, 0.42); ctx.restore(); }
 }
 function zoTomate(g, z, x, y, fin) {   // tomatazo del público del Coliseo: llega girando desde la grada, revienta y deja pulpa, pepitas y piel
   const v = 0.42, sd = zoSd(z);

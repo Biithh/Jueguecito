@@ -166,14 +166,31 @@ def tentaculo(f, L=210):   # tentáculo que asoma del agua y se enrosca, con ven
     B(m, True).add(tube(P_, 27, 16, 5), '#9a3a66')
     for i in range(2, 28): t = i/n; r = 27+(5-27)*t; q = math.atan2(P_[i+1][1]-P_[i][1], P_[i+1][0]-P_[i][0]); el(P_[i][0]-math.sin(q)*r*.62*f, P_[i][1]+math.cos(q)*r*.62*f, P_[i][2]+r*.66, r*.27, r*.27, r*.2, '#ffd0dc'); (i % 3 == 0) and el(P_[i][0]+math.sin(q)*r*.4*f, P_[i][1]-math.cos(q)*r*.4*f, P_[i][2]+r*.84, r*.34, r*.26, r*.14, '#6a1f46')
     for k in range(20): a = k*TAU/20; el(-100+math.cos(a)*36, math.sin(a)*34, 2, 9, 7, 4, '#eaf6f8', cloth())
-def vela(W, pr, emb=False):   # verga con la vela hinchada hacia proa (arriba)
-    n, m = 40, 14; V, F = [], []
+def vela(W, pr, emb=False):   # verga con la vela hinchada hacia proa (arriba): paños que se abomban entre cabos, frunces que nacen de las anillas, costuras, remiendos cosidos y el emblema pintado en la lona
+    n, m, K = 780, 120, 5; V, F, C = [], [], []; cre, cre2, roj, cos_, par = lin('#f6e8c8'), lin('#ead8b2'), lin('#b23a34'), lin('#a8875a'), lin('#c89a5a'); ey = -pr*.6
     for j in range(m+1):
-        for i in range(n+1): u, v = i/n*2-1, j/m; V.append((u*W*(1-.07*v), -pr*math.sin(v*2.2)*(1-.42*u*u)-5, 150-118*v+4*math.sin(u*9+v*3)))
-    F = [[j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i] for j in range(m) for i in range(n)]; C = np.array([lin(['#efe4cc', '#e2d4b6'][int((v[0]/W+1)*6) % 2]) if abs(v[0]) < W*2 else lin('#fff') for v in V]); B(cloth(), True).add((np.array(V), F), C)
-    [B(cloth()).add(tr(cbox(a, b, 1.4, .3), u, v, 152, rot=r), c) for u, v, a, b, r, c in ((-W*.5, -pr*.6, 34, 26, .2, '#c89a6a'), (W*.62, -pr*.4, 28, 24, -.3, '#a8624a'))]; B(wood(), True).add(tube([(-W-22, 0, 158), (0, 0, 162), (W+22, 0, 158)], 9, 14, 6), '#7a4e2a')
-    for k in range(int(W/22)): u = -W+22+k*44; u < W and B(cloth(), True).add(tr(torus(10, 1.6, 16, 6), u, 0, 160, tilt=('Y', math.pi/2)), '#d8c08a')
-    if emb: B(cloth(), True).add(tr(cyl(34, 1, 48, .3), 0, -pr*.72, 152), '#a8302f'); B(cloth(), True).add(tr(prism(Point(0, 0).buffer(24).difference(Point(11, -5).buffer(21)), 0, 1.4, .3), 0, -pr*.72, 153.4), '#f4ead0')
+        for i in range(n+1):
+            u, v = i/n*2-1, j/m; q = (u+1)/2*K; p = q-math.floor(q); lob = math.sin(math.pi*min(1, max(0, p)))**.75; k = min(K-1, int(q))
+            x = u*W*(1-.07*v**1.5); y = -pr*math.sin(v*2.2)*(1-.42*u*u)*(.84+.2*lob)-5
+            z = 128+34*lob*math.sin(math.pi*min(1, v*1.12))**.8-74*v*v+5*math.sin(q*TAU*4+math.sin(k*3)*2)*math.exp(-v*5.5)+2.6*math.sin(u*17+v*8+k)*v+1.6*math.sin(u*41-v*6); V.append((x, y, z))
+            c = cre if k % 2 == 0 else cre2; c = c*(.93+.07*math.sin(u*9+v*5))
+            if .13 < v < .2 or .84 < v < .9: c = roj*(.95+.1*math.sin(u*30))   # dos franjas teñidas
+            if min(p, 1-p) < .018 or v < .025 or v > .975: c = cos_   # costuras y vaina del cabo
+            for px, pv, pw, ph, col in ((-.52, .5, .036, .13, lin('#d2a060')), (.7, .42, .03, .12, lin('#8f4a3c')), (.3, .66, .024, .1, lin('#c7b083'))):
+                du, dv = abs(u-px)/pw, abs(v-pv)/ph
+                if du < 1 and dv < 1: c = lin('#5a4028') if max(du, dv) > .86 and int((u*W+y)*.22) % 2 else col
+            if emb:
+                r = math.hypot(x, (y-ey)*1.05)*1.2
+                sua = lambda d: min(1, max(0, d/1.6+.5))
+                if r < 47 and v < .86: lun = sua(33-r)*sua(math.hypot(x-13, y-ey+5)*1.2-27); c = c+(roj-c)*sua(45-r); c = c+(lin('#fbf0d4')-c)*max(lun, sua(41-r)*sua(r-37.5))
+            C.append(c)
+    F = [[j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i] for j in range(m) for i in range(n)]
+    lona = mat('lona', .85, noise=.05, nscale=60, bump=.08, bscale=90, ao=.55); B(lona, True).add((np.array(V), F), np.array(C))
+    for k in range(1, K): i = k*n//K; B(cloth(), True).add(tube([(V[j*(n+1)+i][0], V[j*(n+1)+i][1], V[j*(n+1)+i][2]+2) for j in range(0, m+1, 6)], 1.9, 6), '#b8935a')   # cabos entre paños
+    for rv in (.4,):   # rizos: cabitos que cuelgan
+        for k in range(K*3): i, j = int((k+.5)*n/(K*3)), int(rv*m); a_ = V[j*(n+1)+i]; (emb and abs(a_[0]) < 60) or B(cloth(), True).add(tube([(a_[0], a_[1], a_[2]+2), (a_[0]+2, a_[1]+7, a_[2]+2.4), (a_[0]+RNG.uniform(-3, 4), a_[1]+14, a_[2]+1.6)], 1.1, 5), '#8a6a3c')
+    B(wood(), True).add(tube([(-W-22, 0, 158), (0, 0, 162), (W+22, 0, 158)], 9, 14, 6), '#8a5a30'); [B(metal(), True).add(tr(cyl(8.4, 5, 16, 1), s*(W+20), 0, 154), '#c9a24a') for s in (-1, 1)]
+    for k in range(int(W/16)): u = -W+16+k*32; u < W and B(cloth(), True).add(tr(torus(10.6, 1.9, 16, 6), u, 0, 160, tilt=('Y', math.pi/2)), '#e0c48a')
 def pirata(c1, c2, piel, pelo, cab, extra=None): ge.cuerpo(c1, c2, 1, False); ge.cabeza(piel, pelo, 1); [ge.brazo(s, [(8, s*13, 18), (16, s*9, 19)], c1, piel) for s in (-1, 1)]; cab(); extra and extra()
 def panuelo(c): B(cloth(), True).add(tr(lathe([(8.8, 0), (8.6, 4), (5.4, 8.6), (.4, 9.6)], 26), 0, 0, 32), c); [B(cloth()).add(tr(prism([(0, 0), (-12, -5+q*5), (-10, 1+q*5)], 0, 2, .4), -7, 0, 34), c) for q in (0, 1)]; [el(math.cos(a)*5, math.sin(a)*5, 40, 1.3, 1.3, .8, '#fff4e0', cloth()) for a in np.linspace(0, TAU, 7)[:-1]]
 def tricornio(): B(cloth()).add(tr(prism(Polygon([pol(0, 0, a, 21 if k % 2 == 0 else 13) for k, a in enumerate(np.linspace(0, TAU, 7)[:-1])]).buffer(3), 0, 5, 1.6), 0, 0, 35), '#2a2036'); B(gold()).add(tr(prism(Polygon([pol(0, 0, a, 21 if k % 2 == 0 else 13) for k, a in enumerate(np.linspace(0, TAU, 7)[:-1])]).buffer(3).difference(Polygon([pol(0, 0, a, 21 if k % 2 == 0 else 13) for k, a in enumerate(np.linspace(0, TAU, 7)[:-1])]).buffer(1)), 0, 1, .2), 0, 0, 40), LAT); B(cloth(), True).add(tr(lathe([(9, 0), (8, 8), (.4, 10)], 24), 0, 0, 38), '#3a2c4a'); B(cloth(), True).add(tube(cur([(-6, 6, 44), (-16, 12, 48), (-27, 9, 46)]), 4, 8, 1.4), '#e0404a')
@@ -189,5 +206,5 @@ def piezas(out):
     for i, f in enumerate((1, -1, .55)): seed(870+i); grupo(lambda: tentaculo(f), 140+i*280, 290, 0, 0, .98)
     def tibu(): B(gloss()).add(tr(prism([(-16, -2.6), (10, -1), (16, 0), (10, 1), (-16, 2.6)], 0, 24, 5), 0, 0, 0), '#5a6a78'); el(-4, 0, 0, 40, 15, 5, '#3a4a58'); B(gloss()).add(tr(prism([(-38, 0), (-60, -13), (-52, 0), (-60, 13)], 0, 5, 1), 0, 0, 0), '#4a5a68')
     grupo(tibu, 920, 200); barrel(910, 300, 20, 26, 0); crate(985, 300, 38, .3, 0)
-    grupo(lambda: vela(470, 118, True), 520, 590); grupo(lambda: vela(380, 104), 420, 790); shoot(out, 0, 0, 1040, 830, 1.4, 40, alpha=True)
+    grupo(lambda: vela(470, 94, True), 520, 590); grupo(lambda: vela(380, 79), 420, 790); shoot(out, 0, 0, 1040, 830, 1.4, 40, alpha=True)
 if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken], {'piezas': piezas})

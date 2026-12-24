@@ -519,6 +519,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - `efCiclon` y `efEspiral` reciben colores `'r,g,b'`; `efTajo`, `efLuna` y `efArco`, hexadecimales.
   - **Trazos con forma y textos (24-12-2026, rondas 21 y 22)**, todo en `150-efectos.js` salvo lo indicado:
     - **Nada de rayas ni arcos de grosor fijo**: `efPua(g, x0, y0, x1, y1)` sustituye a `moveTo/lineTo/stroke` (usa el `strokeStyle`, `lineWidth` y alfa que haya), `efZarpa` a los arcos y `efCanonazo(g, x, y, a, R, arco, f, col, luz, suelo)` a los conos de aire o de empuje.
+    - **Más piezas con forma (24-12-2026, noche)**: `efCurvo(g, x, y, r, a0, a1)` es el arco de pincel (sustituye a `arc` + `stroke`; usa el estilo que haya puesto); `cometa` en `fulgor.js` y `efChispas` pintan chispas con cabeza y cola; `efHaces(g, R, n, 'r,g,b', 'r,g,b', alfa, giro)` son rayos de luz que se deshacen (en vez de cuñas); `efNova` y `efHondo` hacen los estallidos de energía de más de 180 de radio; `efMandala(..., 'estrella', 1)` conserva el detalle en radios pequeños; los cascotes son siempre `efPiedra`. La tarima de Miku son dos hojas iguales (`fx-escenario` apagada y `fx-escenario-luz` encendida) y el juego enseña de cada columna las baldosas que toquen.
     - Proyectiles con cuerpo: `efDardo`, `efCarambano`, `efLamina`, `efCable`, `efSableGira`, `efDiscoLuz`, `efBolaAire`. `b._ef3 = 3` les quita la estela común.
     - Otras piezas: `efSuperestrella`/`efEstrellazo` (Mario), `efSendaHielo` (Sub-Zero), `gtVoiceAir` (esfera de cristal de ChatGPT, `55-chatgpt.js`), hoja `fx-inventos` (`arte/inventos.py`, ocho celdas de 200, dibujada por `drIcon` de `60-doraemon.js`).
     - `esTxt(s)`: todo lo que se escribe en el lienzo pasa por aquí (coma decimal; en móvil «Q» y «Espacio» pasan a «Ulti» y «Habilidad»). En HTML hay que llamarla a mano.
@@ -537,6 +538,13 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Ambiente por mapa en `AU_LUGAR` (capas de bucle, sonidos sueltos y tipo de eco). Mapa nuevo → apuntarlo.
     - Ajustes: «Sonido ambiente» (`OPT.amb`) y «Estilo de sonido» (`OPT.snd`: `nuevo` o `clasico`).
   - **El Gólem va por piezas modeladas** (`arte/coloso.py` → `fx-golem`: cuerpo, cabeza y puño; `goPieza`). `sinBola: true` en `HEROES` quita la bola de la cabeza a quien no es redondo. `efHazLuz` es el haz de una linterna. `lbHueco` aparta los rótulos de la base unos de otros y de las esquinas.
+  - **Añadido el 24-12-2026 (última tanda)**:
+    - Hojas: `fx-quemado` (tierra chamuscada tras una explosión), `fx-mina` (bloques del Minero), `portal-base` y la cola del Acechador. La portada vuela sobre fotos hechas dentro del juego con `arte/portada.js`.
+    - Puños: `drawFist` lleva contorno oscuro, guardado una vez por color y tamaño con `efEstHoja`. Mientras dura un golpe de estilo `stretch`, `fnBusy` esconde la mano de la ficha para que no salgan tres. La ulti de Luffy se carga con el brazo desde el hombro.
+    - `efTajoFuego` (Tanjiro) nace pequeño y se abre al alejarse; el impacto de los tajos de su C es de fuego (`q._fcC` en `fulgor.js`).
+    - `mdCharco` (charco de la jeringa del Médico) y `zoCuenta` (cuenta atrás de la TNT, por encima de los enemigos).
+    - `efBocanada` con radio menor de 44 sale con bordes duros: para humo blando, 45 o más.
+    - Camping: las canoas y la pata nadan por aguas libres (`CAN` en `146-fotos.js`); si se mueve algo del lago, repasar sus elipses.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
 ### Cómo se ejecuta, se prueba y se publica

@@ -56,8 +56,9 @@ const FN_BUSY = { clap: 2, cast: 2, castp: 2, summon: 2, call: 2, charge: 2, for
 function fnBusy(pl) {
   if (!pl || !pl.c) return 0;
   if (BEAM_HANDS[pl.c.id] && (pl.breath || pl.kiCharge || (pl.windup && pl.windup.kind === 'sphere'))) return 2;
+  if (pl.windup && pl.windup.kind === 'prodigio' && pl.c.id === 'elastico') return 1;   // el brazo que se infla
   if (pl.anim && FN_BUSY[pl.anim.k]) return FN_BUSY[pl.anim.k];
-  if (pl.c.kind === 'melee') for (let i = slashes.length - 1; i >= 0; i--) { const s = slashes[i]; if (s.style === 'punch' && s.o === pl && s.t < s.life * 0.8) return s.flip < 0 ? -1 : 1; }   // el puño que está fuera
+  if (pl.c.kind === 'melee') for (let i = slashes.length - 1; i >= 0; i--) { const s = slashes[i]; if ((s.style === 'punch' && s.t < s.life * 0.8 || s.style === 'stretch') && s.o === pl) return s.flip < 0 ? -1 : 1; }   // el puño que está fuera
   return 0;
 }
 // brazos con manga y mano; el puño del lado que pega sale disparado con el golpe
@@ -312,7 +313,7 @@ HEROES.boxeador = { head: SKIN.claro, suit: '#1d2338', line: '#06080f', fist: SK
 // ---------------------------------------------------------------- Luffy: sombrero de paja trenzado, sonrisa enorme y cicatriz
 const FN_LUFF = { cap: [-0.05, 0.94, 56], front: [[62, 0.7, 50, 1.1, 0.46, -0.2], [36, 0.5, 34, 0.86, 0.4, 0.2], [-36, 0.5, -30, 0.88, 0.4, -0.2], [-62, 0.7, -50, 1.1, 0.46, 0.2]], back: [[104, 0.7, 112, 1.2, 0.46, 0.1], [256, 0.7, 248, 1.2, 0.46, -0.1]] };
 HEROES.elastico = Object.assign({}, HEROES.elastico, { suit: '#dc2626', line: '#4a0808',
-  weapon(g) { const r = g.r, b = g.rc * 10, sw = g.swing || 1; for (const s of [-1, 1]) { const ext = s === sw ? b : 0, x = r * 1.0 + ext, y = s * r * 0.8; ctx.lineCap = 'round'; ctx.strokeStyle = '#5a2a12'; ctx.lineWidth = r * 0.46; ctx.beginPath(); ctx.moveTo(0, s * r * 0.86); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = SKIN.claro; ctx.lineWidth = r * 0.32; ctx.stroke(); ctx.lineCap = 'butt'; hcirc(x, y, r * 0.32, SKIN.claro, '#5a2a12', 1.3); hcirc(x - 1.2, y - 1.4, 1.5, 'rgba(255,255,255,.5)'); } },
+  weapon(g) { const r = g.r, b = g.rc * 10, sw = g.swing || 1; for (const s of [-1, 1]) { if (HAND_BUSY === 2 || HAND_BUSY === s) continue; const ext = s === sw ? b : 0, x = r * 1.0 + ext, y = s * r * 0.8; ctx.lineCap = 'round'; ctx.strokeStyle = '#5a2a12'; ctx.lineWidth = r * 0.46; ctx.beginPath(); ctx.moveTo(0, s * r * 0.86); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = SKIN.claro; ctx.lineWidth = r * 0.32; ctx.stroke(); ctx.lineCap = 'butt'; hcirc(x, y, r * 0.32, SKIN.claro, '#5a2a12', 1.3); hcirc(x - 1.2, y - 1.4, 1.5, 'rgba(255,255,255,.5)'); } },
   top(g) { const r = g.r; fnHair(g, 'luff', FN_LUFF, FN_BLACK); const cx = -r * 0.34; ctx.save(); ctx.translate(cx, 0); ctx.rotate((g.V ? g.V.cl : 0) * 0.12);
     hcirc(0, 0, r * 1.06, '#efc860', '#5c3b06', 1.6);   // ala
     ctx.strokeStyle = 'rgba(133,86,14,.55)'; ctx.lineWidth = 0.9; for (const q of [0.96, 0.86, 0.76]) { ctx.beginPath(); ctx.arc(0, 0, r * q, 0, TAU); ctx.stroke(); } ctx.beginPath(); for (let k = 0; k < 28; k++) { const a = k * TAU / 28, a2 = a + 0.16; ctx.moveTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68); ctx.lineTo(Math.cos(a2) * r * 1.02, Math.sin(a2) * r * 1.02); } ctx.stroke();

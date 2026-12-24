@@ -73,7 +73,7 @@
   <h2 style="color:#4ade80">Banco de mejoras</h2>
   <div class="subtitle" id="perkSub">Prueba las mejoras de tu personaje: haz clic para ponértela (cada una hasta su máximo)</div>
   <div class="achs" id="perkList"></div>
-  <div style="display:flex;gap:10px"><button class="btn" id="btnPerkReset">Quitar todas las mejoras</button><button class="btn primary" id="btnPerkClose">Cerrar</button></div>
+  <div style="display:flex;gap:10px"><button class="btn" id="btnPerkReset">Quitar todas</button><button class="btn primary" id="btnPerkClose">Cerrar</button></div>
 </div>
 
 <div class="overlay" id="gachaPanel">
@@ -102,6 +102,7 @@
 <div class="overlay" id="netPanel">
   <h2>Teletransportador</h2>
   <div class="subtitle" id="netPanelSub">Juega con amigos (hasta 4)</div>
+  <div class="netb"><div id="netSeats"></div></div>
   <div class="netd">
     <div class="online" id="netHostBox">
       <b>Invitar a amigos a tu base</b>
@@ -162,7 +163,7 @@
   <h2>Pausa</h2>
   <div class="ficha">
     <div class="fpj" id="pauseFicha"></div>
-    <div class="fder"><h3>Tus mejoras</h3><div class="uplist" id="pauseList"></div></div>
+    <div class="fder"><div class="grandes" id="pauseGrandes"></div><h3>Tus mejoras</h3><div class="uplist" id="pauseList"></div></div>
   </div>
   <div class="btns">
     <button class="btn primary" id="btnResume">Continuar<span class="kb"> (Esc)</span></button>

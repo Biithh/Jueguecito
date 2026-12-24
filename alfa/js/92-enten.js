@@ -79,7 +79,8 @@ function etBeamDraw(b, x, y, a) {
   const own = b.o || P, rgb = b.color === '#ef4444' ? ET_RED : ET_GOLD, fishC = rgb === ET_RED ? ET_RFISH : ET_FISH, R = b.r, g = ctx;
   if (artGet('fx-halo')) {   // media luna afilada: cola de tinta en hebras, filo de oro y el pez dentro
     g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#120c16'; const t = game.t * 5 + (b._id || 0);
-    for (let k = 0; k < 7; k++) { const u = (k - 3) / 3.3, L = R * (0.9 + 0.5 * srnd(k, 6301)) * (1 - 0.4 * Math.abs(u)), w = R * (0.1 + 0.07 * srnd(k, 6302)), px = R * (0.86 * Math.cos(u * 1.05) - 0.5), py = R * Math.sin(u * 1.05), v = Math.sin(t + k * 1.7) * R * 0.08; g.globalAlpha = 0.8; g.beginPath(); g.moveTo(px, py - w); g.quadraticCurveTo(px - L * 0.5, py - w * 0.7 + v, px - L, py * 0.92 + v * 2); g.quadraticCurveTo(px - L * 0.5, py + w * 0.7 + v, px, py + w); g.fill(); }
+    for (let k = 0; k < 9; k++) { const u = (k - 4) / 4.2, L = R * (1.5 + 1.1 * srnd(k, 6301)) * (1 - 0.45 * Math.abs(u)), w = R * (0.035 + 0.05 * srnd(k, 6302)), px = R * (0.98 * Math.cos(u * 1.05) - 0.5), py = R * 0.96 * Math.sin(u * 1.05), v = Math.sin(t + k * 1.7) * R * 0.14, ey = py * 0.7 + v; g.globalAlpha = k % 3 === 1 ? 0.8 : 0.5; g.fillStyle = k % 3 === 1 ? `rgb(${rgb})` : '#120c16';   // hebras de pincel: nacen anchas en el filo y mueren en punta, ondeando
+      g.beginPath(); g.moveTo(px, py - w); g.bezierCurveTo(px - L * 0.3, py - w * 1.3, px - L * 0.6, ey - v * 1.6 - w * 0.6, px - L, ey); g.bezierCurveTo(px - L * 0.6, ey - v * 1.6 + w * 0.6, px - L * 0.3, py + w * 1.3, px, py + w); g.closePath(); g.fill(); }
     g.restore(); efLuna(g, x - Math.cos(a) * R * 0.5, y - Math.sin(a) * R * 0.5, a, R * 1.06, etHex(rgb), 0.42, 0.96); etFish(g, x - Math.cos(a) * R * 0.1, y - Math.sin(a) * R * 0.1, a, Math.max(0.6, R / 26), game.t + (b._id || 0), fishC, 0.95);
   } else {
   g.save(); g.translate(x, y); g.rotate(a);
@@ -223,7 +224,7 @@ function drawEtAir(cx, cy) {
     if (o.d && o.t < o.d) continue;
     const f = (o.t - (o.d || 0)) / (o.life - (o.d || 0)), x = o.x - cx, y = o.y - cy;
     g.save();
-    if (o.k === 'etink') { g.globalAlpha = 1 - f * f; g.fillStyle = 'rgb(10,6,12)'; g.beginPath(); g.arc(x, y, o.s, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${o.rgb},.8)`; g.lineWidth = 1; g.stroke(); }
+    if (o.k === 'etink') { g.globalAlpha = 1 - f * f; g.fillStyle = 'rgb(10,6,12)'; const q = Math.atan2(o.vy || 0, o.vx || 1), l = o.s * (1.6 + 2.2 * (1 - f)), c = Math.cos(q), s = Math.sin(q), w = o.s * (1 - f * 0.5); g.beginPath(); g.moveTo(x + c * w, y + s * w); g.quadraticCurveTo(x - s * w * 1.5, y + c * w * 1.5, x - c * l, y - s * l); g.quadraticCurveTo(x + s * w * 1.5, y - c * w * 1.5, x + c * w, y + s * w); g.fill(); }
     else if (o.k === 'etcut') {   // corte fino que se abre y se apaga
       const p = rkOut(Math.min(1, f * 3)), L = o.L * p / 2, ca = Math.cos(o.a), sa = Math.sin(o.a);
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 1 - f;

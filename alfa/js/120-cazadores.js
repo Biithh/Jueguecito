@@ -62,6 +62,7 @@ HEROES.acechador = { head: '#14161c', suit: '#1b1f27', line: '#05060a', fist: '#
   back(g) {
     const r = g.r, sp = g.o.moving ? 9 : 3;
     // cola segmentada que ondea, con aguijón que gotea ácido
+    if (g.o && g.o.pl && g.o.pl._xnT > game.t) return xnPuas(r);   // la cola está clavada delante (xnTail)
     let px = -r * 0.7, py = 0, a = Math.PI;
     for (let k = 0; k < 8; k++) {
       a = Math.PI + Math.sin(g.t * sp - k * 0.55) * 0.32; const L = r * 0.42 * (1 - k * 0.05);
@@ -73,7 +74,7 @@ HEROES.acechador = { head: '#14161c', suit: '#1b1f27', line: '#05060a', fist: '#
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(rkGlowSpr(XN_G), r * 0.4, -r * 0.3, r * 0.6, r * 0.6);
     ctx.restore();
     // púas de la espalda
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) hpoly([[-r * 0.15 - k * r * 0.3, s * r * 0.5], [-r * 0.75 - k * r * 0.3, s * r * (1.05 + k * 0.08)], [-r * 0.45 - k * r * 0.3, s * r * 0.42]], '#262b35', '#05060a', 0.8);
+    xnPuas(r);
   },
   weapon(g) {   // manos con tres garras largas
     const r = g.r, b = (g.rc || 0) * 4;
@@ -205,14 +206,26 @@ function ytBomb(x, y) {   // la bomba de muñeca al empezar la cacería
 }
 
 // ---------------------------------------------------------------- Acechador: aguijón y ácido
+function xnPuas(r) { for (const s of [-1, 1]) for (let k = 0; k < 3; k++) hpoly([[-r * 0.15 - k * r * 0.3, s * r * 0.5], [-r * 0.75 - k * r * 0.3, s * r * (1.05 + k * 0.08)], [-r * 0.45 - k * r * 0.3, s * r * 0.42]], '#262b35', '#05060a', 0.8); }
+function xnTail(g, o, x, y) {   // la cola modelada (arte/enseres.py xeno) sale por encima del hombro, se clava y se recoge; cada vértebra sigue la curva
+  const im = artGet('fx-xeno'); if (!im) return; const k = im.naturalWidth / 324, t = o.t, u = t < 0.18 ? t / 0.18 : 1 - rkOut(clamp((t - 0.2) / 0.26, 0, 1)), L = 30 + 200 * u, onda = (t < 0.18 ? 1 - t / 0.18 : 0.25 + 0.75 * (1 - u)) * 26, A = clamp(t / 0.03, 0, 1) * clamp((o.life - t) / 0.08, 0, 1), e = 0.27;
+  const pt = p => { const d = -14 + p * L; return [d, -16 * Math.sin(p * Math.PI) * (1 - u * 0.6) + Math.sin(p * 7.5 - t * 34) * onda * p * (1 - p * 0.55) * (1 - p) * 2.2]; };
+  g.save(); g.translate(x, y); g.rotate(o.a); g.imageSmoothingQuality = 'high'; const n = Math.max(3, Math.round(L / 15)), pasa = () => { for (let i = 0; i <= n; i++) { const p = i / n, [px, py] = pt(p), q = pt(Math.min(1, p + 0.03)), z = pt(Math.max(0, p - 0.03)), an = Math.atan2(q[1] - z[1], q[0] - z[0]), s = e * (1.12 - 0.34 * p); g.save(); g.translate(px, py); g.rotate(an); if (i < n) g.drawImage(im, 0, 0, 96 * k, 80 * k, -48 * s, -40 * s, 96 * s, 80 * s); else g.drawImage(im, 96 * k, 0, 228 * k, 80 * k, -28 * s, -40 * s * 1.15, 228 * s, 80 * s * 1.15); g.restore(); } };
+  if (OPT.fx !== 'bajo') { g.globalAlpha = 0.34 * A; for (let i = 0; i <= n; i += 2) { const [px, py] = pt(i / n); g.drawImage(cdSoft('0,0,0'), px - 13 + 3, py - 11 + 9, 26, 24); } }   // sombra en el suelo
+  g.globalAlpha = A; pasa(); const [tx, ty] = pt(1); g.globalCompositeOperation = 'lighter';
+  if (t < 0.24) { g.globalAlpha = 0.75 * A * (t < 0.18 ? 1 : 1 - (t - 0.18) / 0.06); g.strokeStyle = '#c8ff5a'; g.lineWidth = 3.4; efPua(g, tx + 46, ty, tx - 60 * u, ty - 5); efPua(g, tx + 40, ty + 7, tx - 40 * u, ty + 9); }
+  const h = Math.max(0, 1 - Math.abs(t - 0.19) / 0.07); if (h > 0) { g.globalAlpha = h * A; g.drawImage(rkGlowSpr(XN_G), tx + 44 - 34, ty - 34, 68, 68); }
+  g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
 function xnSting() {
   const n = bullets.length;
   H.volley(1, 120, '#a3e635', 'xnsting', 0, 1200, { life: 0.18, hitsLeft: 3 });
   for (let i = n; i < bullets.length; i++) { bullets[i].ox = P.x; bullets[i].oy = P.y; }
-  rfx({ k: 'xnhiss', x: P.x, y: P.y, a: P.angle, life: 0.35 });
+  rfx({ k: 'xnhiss', x: P.x, y: P.y, a: P.angle, life: 0.35 }); rfx({ k: 'xntail', x: P.x, y: P.y, a: P.angle, life: 0.46 }); P._xnT = game.t + 0.4;
 }
 AIB.xnsting = {
-  draw(b, x, y, a) {   // la cola, estirada desde el Acechador hasta el aguijón
+  draw(b, x, y, a) {   // la cola la dibuja 'xntail'; sin la hoja, estirada desde el Acechador hasta el aguijón
+    if (artGet('fx-xeno')) return;
     const g = ctx, ox = x + ((b.ox !== undefined ? b.ox : b.x) - b.x), oy = y + ((b.oy !== undefined ? b.oy : b.y) - b.y), n = 9;
     for (let i = 0; i < n; i++) { const p = i / n, px = ox + (x - ox) * p + Math.sin(p * 9 + game.t * 30) * 2 * (1 - p), py = oy + (y - oy) * p; hell(px, py, 4.2 - p * 1.2, 3.4 - p, a, '#1f232c', '#05060a', 0.8); }
     g.save(); g.translate(x, y); g.rotate(a); hpoly([[-4, -4], [13, 0], [-4, 4]], '#2a2f3a', '#05060a', 1);
@@ -269,14 +282,24 @@ aiReg('xn', {
     g.save();
     if (o.k === 'xnmelt') {   // charco de sombra al fundirse (o al salir de ella)
       const p = o.out ? f : 1 - f, R = o.r * (1 + 1.4 * Math.sin(p * Math.PI * 0.5 + (o.out ? 0 : 0))) ;
+      if (artGet('fx-humo')) {   // sombra espesa: jirones que se cierran sobre él (o se abren al salir) con un filo verde
+        g.globalAlpha = (1 - f) * 0.85; g.drawImage(cdSoft('2,4,8'), x - R * 1.7, y - R * 1.4, R * 3.4, R * 2.9); for (let i = 0; i < (OPT.fx === 'bajo' ? 4 : 7); i++) { const aa = i * 0.9 + o.r + f * 1.6, d = R * (0.5 + 0.55 * p); efBocanada(g, x + Math.cos(aa) * d, y + Math.sin(aa) * d * 0.85, R * (0.75 - 0.3 * f), Math.min(1, f * 0.9), '#141a22', (1 - f) * 0.8, i + o.r); }
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f); g.drawImage(rkGlowSpr(XN_G), x - R * 1.5, y - R * 1.3, R * 3, R * 2.6); g.restore(); return;
+      }
       g.globalAlpha = (1 - f) * 0.8; g.fillStyle = '#030408'; g.beginPath(); g.ellipse(x, y + 3, R * 1.4, R * 1.1, 0, 0, TAU); g.fill();
       g.strokeStyle = `rgba(${XN_G},.7)`; g.lineWidth = 1.2; g.stroke();
       for (let i = 0; i < 6; i++) { const aa = i * 1.05 + o.r, d = R * (1.2 + f * 0.6); g.fillStyle = '#05060a'; circle(x + Math.cos(aa) * d, y + Math.sin(aa) * d * 0.8 + f * 6, 2.6 * (1 - f)); g.fill(); }
+    } else if (o.k === 'xntail') { xnTail(g, o, x, y);
     } else if (o.k === 'xnhiss') {   // siseo: arcos verdes hacia delante
       g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${XN_G})`; g.lineWidth = 2;
       for (let k = 0; k < 3; k++) { const rr = 18 + f * 50 + k * 9; g.globalAlpha = (1 - f) * (0.7 - k * 0.18); efCurvo(g, x, y, rr, o.a - 0.6, o.a + 0.6); }
     } else if (o.k === 'xnsplash') {   // salpicadura de ácido que chisporrotea y humea
       const s = o.s || 1;
+      if (artGet('fx-mancha')) {   // charquito que se come el suelo, gotas que saltan con cola y un hilo de vapor
+        const sd = (o.x * 0.7 + o.y) % 9, ab = rkOut(Math.min(1, f * 4)), tt = o.t; efSalpicon(g, x, y, (7 + 6 * ab) * s, '#a3e635', Math.min(1, (1 - f) * 2.2) * 0.95, sd); g.fillStyle = '#c8ff5a';
+        for (let i = 0; i < 5; i++) { const aa = i * 1.26 + sd, d = (5 + 24 * ab) * s * (0.7 + 0.5 * srnd(i, 5801)), z = Math.sin(Math.min(1, f * 2.2) * Math.PI) * 12 * s, w = 2.3 * s * (1 - f), px = x + Math.cos(aa) * d, py = y + Math.sin(aa) * d * 0.9 - z, l = 7 * s * (1 - f); g.globalAlpha = Math.max(0, 1 - f * 2.2); g.beginPath(); g.moveTo(px + Math.cos(aa) * w, py + Math.sin(aa) * w); g.quadraticCurveTo(px - Math.sin(aa) * w * 1.6, py + Math.cos(aa) * w * 1.6, px - Math.cos(aa) * l, py - Math.sin(aa) * l); g.quadraticCurveTo(px + Math.sin(aa) * w * 1.6, py - Math.cos(aa) * w * 1.6, px + Math.cos(aa) * w, py + Math.sin(aa) * w); g.fill(); }
+        efBocanada(g, x + 2, y - 5 - f * 24, (6 + f * 13) * s, f, '#dcebc4', 0.42 * Math.sin(f * Math.PI), sd); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f); g.drawImage(rkGlowSpr(XN_G), x - 16 * s, y - 16 * s, 32 * s, 32 * s); g.restore(); return;
+      }
       g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = `rgb(${XN_G})`;
       for (let i = 0; i < 6; i++) { const aa = i * 1.05 + o.x * 0.1, d = (6 + 16 * rkOut(Math.min(1, f * 3))) * s; circle(x + Math.cos(aa) * d, y + Math.sin(aa) * d, (2.6 - f * 1.5) * s); g.fill(); }
       g.globalAlpha = 0.5 * (1 - f); g.fillStyle = '#365314'; circle(x, y, 9 * s); g.fill();

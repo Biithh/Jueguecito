@@ -36,8 +36,7 @@ function spRageFx(Q, cx, cy) {
   if (on && !st.rage) { st.rage = t; rkGlow(Q.x, Q.y, 240, 0.5, SP_R); rkRing(Q.x, Q.y, 10, 260, 0.6, 12, SP_R, 8); rkRing(Q.x, Q.y, 10, 180, 0.45, 5, SP_O, 0); kjCracks(Q.x, Q.y, 14, 140, 10, 2.5, SP_O); njEmbers(Q.x, Q.y, 24, 260); game.shake = Math.max(game.shake, 14); game.flash = Math.max(game.flash || 0, 0.2); }
   if (!on) { if (st.rage) { st.rage = 0; rkGlow(Q.x, Q.y, 90, 0.3, SP_O); } return; }
   const k = Math.min(1, (t - st.rage) / 0.3) * Math.min(1, Q.rage / 0.5), R = Q.r * 2.2;
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr(SP_R), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
-  for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + Math.sin(t * 2 + i) * 0.3, d = R * 1.05; njFlame(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 11, t, i * 1.9, 0.85 * k, i % 3 === 0); }
+  g.globalAlpha = 0.55 * k; g.drawImage(cdSoft('150,20,6'), x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8); efPoder(g, x, y, Q.r + 17, 'fuego', k, t);   // la furia le arde pegada al cuerpo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.4) njEmbers(Q.x, Q.y, 1, 120);
 }

@@ -85,8 +85,15 @@ def onda(n=256, F=8):   # frente de choque: canto vivo por fuera, volutas arrast
     return hoja
 def halo(n=128): g = np.linspace(-1, 1, n); r = np.hypot(*np.meshgrid(g, g)); a = np.clip(1-r, 0, 1)**2*(1+.6*r); return foto(np.ones((n, n, 3))*a[..., None], a)
 def plano(n, z, e, sd): g = np.linspace(-1, 1, n, dtype=np.float32); Y, X = np.meshgrid(g, g, indexing='ij'); return X, Y, toma(A, X*e+sd, Y*e+sd*.7, np.full_like(X, z)), toma(B_, X*e*2+sd*.3, Y*e*2+sd, np.full_like(X, z))
-def quemado(n=256):   # hollín con vetas hacia fuera y ascuas apagadas en el centro
-    X, Y, a, b = plano(n, .3, .5, .2); r = np.hypot(X, Y); t = np.arctan2(Y, X); vet = toma(B_, np.cos(t)*1.1+.3, np.sin(t)*1.1+.6, r*.12); d = np.clip(1.05-r*(1.12+.22*vet)+.10*a, 0, 1); al = ss(0, .55, d)*np.clip(.74+.12*b+.2*d, 0, .92); c = lin('#0c0806')+(lin('#3a2a20')-lin('#0c0806'))*ss(.1, .9, .5+.4*b)[..., None]*.7; return foto(c*al[..., None], al)
+def quemado(n=320):   # tierra chamuscada: mancha de borde roto que se deshace en polvo, centro con ceniza y salpicaduras de hollín alrededor
+    X, Y, a, b = plano(n, .3, .5, .2); _, _, a2, b2 = plano(n, .71, 1.15, 1.7); _, _, c1, c2 = plano(n, .52, 3.1, .9); r = np.hypot(X, Y); t = np.arctan2(Y, X); rg = np.random.default_rng(77)
+    lob = toma(A, np.cos(t)*.42+.5, np.sin(t)*.42+.5, r*.05); vet = toma(B_, np.cos(t)*.62+.3, np.sin(t)*.62+.6, r*.35); R = r*(1+.07*lob)+.055*a+.05*b2-.035*vet*ss(.2, .8, r)
+    ha = 1-ss(.30, .74, R+.05*c1); pol = (1-ss(.42, .96, R))*ss(-.9, 1.1, c1+.7*b2)*.5   # cuerpo y polvo que se aclara hacia fuera
+    al = np.clip(ha*(.80+.05*b)+pol*(1-ha), 0, .9)
+    for _ in range(46):   # motas lanzadas: alargadas hacia fuera, más pequeñas cuanto más lejos
+        an, d = rg.uniform(0, 6.283), rg.uniform(.5, .93); q = rg.uniform(.008, .028)*(1.35-d*.7); u, v = X*np.cos(an)+Y*np.sin(an)-d, -X*np.sin(an)+Y*np.cos(an); al = np.maximum(al, (1-ss(.5, 1.25, np.hypot(u/(q*rg.uniform(1.1, 2.4)), v/q)))*rg.uniform(.35, .75))
+    al = al*(1-ss(.9, .99, r)); cen = (1-ss(.05, .5, R))*ss(-.2, 1.2, c1*.6+a2*.6); col = lin('#0d0907')+(lin('#33241a')-lin('#0d0907'))*ss(-.8, 1.4, b+.5*c2)[..., None]; col = col+(lin('#7a6f66')-col)*(cen*.42)[..., None]; br = np.exp(-((R-.5)/.08)**2)*ss(.2, 1.4, c2+b); col = col+(lin('#5a3016')-col)*(br*.45)[..., None]
+    return foto(col*al[..., None], al)
 def mancha(n=256):   # cuatro charcos salpicados: gotas que se funden entre sí (campo de metabolas), canto redondeado y brillo; el juego los tiñe
     hoja = Image.new('RGBA', (n*2, n*2))
     for i in range(4):
