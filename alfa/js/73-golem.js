@@ -78,20 +78,31 @@ function drawGolemAir(cx, cy) {
 }
 
 // ---------------------------------------------------------------- ficha nueva: bloque de roca con musgo y grietas que laten de luz turquesa
-HEROES.golem = { head: '#78716c', suit: '#57534e', line: '#1c1917', fist: '#78716c',
-  back(g) { const r = g.r; ctx.save(); ctx.translate(-r * 0.7, 0); goRock(ctx, r * 0.75, 2.2, '#57534e'); ctx.restore(); for (const s of [-1, 1]) { ctx.save(); ctx.translate(-r * 0.55, s * r * 0.75); goRock(ctx, r * 0.4, 1 + s, '#6b6560'); ctx.restore(); } },   // espalda de rocas
+function goPieza(i, x, y, r, s = 1) {   // hoja fx-golem (arte/coloso.py): 0 cuerpo, 1 cabeza, 2 puño
+  const im = artGet('fx-golem'); if (!im) return false; const n = im.naturalHeight; ctx.save(); ctx.translate(x, y); if (s < 0) ctx.scale(1, -1); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, i * n, 0, n, n, -r * 2, -r * 2, r * 4, r * 4); ctx.restore(); return true;
+}
+function goLatido(x, y, R, t) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.16 + 0.12 * Math.sin(t * 2.5); ctx.drawImage(rkGlowSpr(GO_CORE), x - R, y - R, R * 2, R * 2); ctx.restore(); }   // la luz de dentro sube y baja
+function goMusgo(g, x, y, R, sd) {   // cojín de musgo: mechones apretados, más claros por arriba a la izquierda
+  const c = efEstHoja('musgo' + sd, 72, (q, H) => { for (let i = 0; i < 46; i++) { const a = srnd(i, sd) * TAU, d = Math.sqrt(srnd(i, sd + 1)) * H * 0.62 * (0.8 + 0.3 * Math.sin(a * 3 + sd)), X = Math.cos(a) * d, Y = Math.sin(a) * d, r = H * (0.13 + 0.1 * srnd(i, sd + 2)) * (1.15 - d / H * 0.6), l = clamp(0.5 - (X + Y) / H * 0.55 + (srnd(i, sd + 3) - 0.5) * 0.4, 0, 1); q.fillStyle = 'rgba(16,26,8,.5)'; q.beginPath(); q.arc(X + 1.5, Y + 2, r, 0, TAU); q.fill(); q.fillStyle = `rgb(${62 + 70 * l | 0},${92 + 78 * l | 0},${28 + 26 * l | 0})`; q.beginPath(); q.arc(X, Y, r, 0, TAU); q.fill(); } });
+  g.drawImage(c, x - R * 1.35, y - R * 1.35, R * 2.7, R * 2.7);
+}
+HEROES.golem = { sinBola: true, head: '#78716c', suit: '#57534e', line: '#1c1917', fist: '#78716d',
+  back(g) { const r = g.r; if (goPieza(0, 0, 0, r)) return; ctx.save(); ctx.translate(-r * 0.7, 0); goRock(ctx, r * 0.75, 2.2, '#57534e'); ctx.restore(); for (const s of [-1, 1]) { ctx.save(); ctx.translate(-r * 0.55, s * r * 0.75); goRock(ctx, r * 0.4, 1 + s, '#6b6560'); ctx.restore(); } },   // espalda de rocas
+  pad(g, s) { const r = g.r; if (artGet('fx-golem')) return; ctx.save(); ctx.translate(-r * 0.12, s * r * 0.92); goRock(ctx, r * 0.52, 6.2 + s, '#6b6560'); ctx.restore(); },   // hombros de peñasco
   weapon(g) {   // puños de roca enormes con nudillos de piedra y una grieta encendida
     const r = g.r, b = g.rc * 10, sw = g.swing || 1;
+    if (goPieza(0, 0, 0, r)) { goLatido(0, 0, r * 1.1, g.t); for (const s of [-1, 1]) if (HAND_BUSY !== 2 && HAND_BUSY * s <= 0) goPieza(2, r * 0.62 + (s === sw ? b : 0), s * r * 1.06, r * 0.95, s); return; }
     for (const s of [-1, 1]) { const fx = r * 0.55 + (s === sw ? b : 0), fy = s * r * 1.02; ctx.save(); ctx.translate(fx, fy); goRock(ctx, r * 0.46, 3 + s, '#78716c'); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${GO_CORE},${0.5 + 0.3 * Math.sin(g.t * 3 + s)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.05); ctx.lineTo(r * 0.05, r * 0.1); ctx.lineTo(r * 0.2, -r * 0.1); ctx.stroke(); ctx.restore(); }
   },
-  top(g) {   // cabeza de piedra en bloques, musgo y grietas que laten
-    const r = g.r, pulse = 0.55 + 0.35 * Math.sin(g.t * 2.5);
-    ctx.save(); goRock(ctx, r * 0.98, 0.7, '#8a847e'); ctx.restore();
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.9); ctx.lineTo(r * 0.2, -r * 0.1); ctx.lineTo(r * 0.85, -r * 0.3); ctx.lineTo(r * 0.6, -r * 0.8); ctx.closePath(); ctx.fill();   // cara de la roca en sombra
-    for (const [dx, dy, rr, sd] of [[-0.55, -0.55, 0.3, 1], [-0.7, 0.35, 0.22, 2]]) { ctx.fillStyle = '#3f6212'; ckBlob(ctx, r * dx, r * dy, r * rr, sd, 12, 0.25); ctx.fill(); ctx.fillStyle = '#65a30d'; ckBlob(ctx, r * dx - 1, r * dy - 1, r * rr * 0.6, sd + 3, 10, 0.25); ctx.fill(); }   // musgo
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const [w, a] of [[4, 0.35], [1.6, 1]]) { ctx.strokeStyle = `rgba(${w > 2 ? GO_CORE : GO_CORE2},${a * pulse})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.1); ctx.lineTo(-r * 0.3, -r * 0.2); ctx.lineTo(0, r * 0.05); ctx.lineTo(r * 0.3, -r * 0.05); ctx.moveTo(0, r * 0.05); ctx.lineTo(-r * 0.1, r * 0.45); ctx.moveTo(-r * 0.3, -r * 0.2); ctx.lineTo(-r * 0.2, -r * 0.6); ctx.stroke(); }
-    ctx.restore();
+  top(g) {   // cabeza de un solo peñasco con lascas encima, cojines de musgo y grietas que laten
+    const r = g.r, pulse = 0.55 + 0.35 * Math.sin(g.t * 2.5); if (artGet('fx-golem')) { ctx.save(); ctx.globalAlpha *= 0.55; ctx.drawImage(cdSoft('0,0,0'), -r * 1.35, -r * 1.25, r * 2.7, r * 2.7); ctx.restore(); }
+    if (goPieza(1, r * 0.06, 0, r * 1.12)) { goLatido(-r * 0.2, 0, r * 0.7, g.t); return; } ctx.save(); goRock(ctx, r * 1.04, 0.7, '#8a847e'); for (const [x, y, s, sd] of [[-0.42, 0.42, 0.44, 5.3], [-0.38, -0.46, 0.4, 8.1], [0.24, 0, 0.5, 2.9]]) { ctx.save(); ctx.translate(r * x, r * y); goRock(ctx, r * s, sd, '#8a847e'); ctx.restore(); } ctx.restore();
+    for (const [x, y, s, sd] of [[-0.62, -0.42, 0.34, 11], [-0.66, 0.4, 0.25, 23], [-0.12, 0.66, 0.17, 37]]) goMusgo(ctx, r * x, r * y, r * s, sd);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [w, a] of [[4, 0.35], [1.6, 1]]) { ctx.strokeStyle = `rgba(${w > 2 ? GO_CORE : GO_CORE2},${a * pulse})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-r * 0.82, -r * 0.08); ctx.lineTo(-r * 0.5, -r * 0.02); ctx.lineTo(-r * 0.3, -r * 0.16); ctx.lineTo(-r * 0.02, r * 0.02); ctx.lineTo(r * 0.2, -r * 0.1); ctx.moveTo(-r * 0.02, r * 0.02); ctx.lineTo(-r * 0.06, r * 0.28); ctx.lineTo(-r * 0.2, r * 0.5); ctx.moveTo(-r * 0.3, -r * 0.16); ctx.lineTo(-r * 0.2, -r * 0.42); ctx.lineTo(-r * 0.28, -r * 0.66); ctx.stroke(); } ctx.restore();
   },
-  face(g) { const r = g.r; hrect(r * 0.4, -r * 0.55, r * 0.18, r * 1.1, '#57534e'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { ctx.drawImage(rkGlowSpr(GO_CORE), r * 0.65 - 9, s * r * 0.3 - 9, 18, 18); hcirc(r * 0.65, s * r * 0.3, 2.6, '#ccfbf1'); } ctx.restore(); }   // ceja de piedra y ojos turquesa
+  face(g) {   // ceño de piedra tallada y ojos turquesa hundidos
+    const r = g.r; if (artGet('fx-golem')) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.5 + 0.2 * Math.sin(g.t * 2.5); for (const s of [-1, 1]) ctx.drawImage(rkGlowSpr(GO_CORE), r * 0.86 - 11, s * r * 0.25 - 11, 22, 22); ctx.restore(); return; } ctx.save(); ctx.fillStyle = '#14110f'; ctx.beginPath(); ctx.moveTo(r * 0.44, -r * 0.62); ctx.quadraticCurveTo(r * 0.8, -r * 0.62, r * 0.84, -r * 0.36); ctx.quadraticCurveTo(r * 0.72, -r * 0.08, r * 0.7, 0); ctx.quadraticCurveTo(r * 0.72, r * 0.08, r * 0.84, r * 0.36); ctx.quadraticCurveTo(r * 0.8, r * 0.62, r * 0.44, r * 0.62); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) { ctx.globalAlpha = 0.8; ctx.drawImage(rkGlowSpr(GO_CORE), r * 0.74 - 9, s * r * 0.31 - 9, 18, 18); ctx.globalAlpha = 1; ctx.fillStyle = '#ccfbf1'; ctx.beginPath(); ctx.ellipse(r * 0.74, s * r * 0.31, r * 0.075, r * 0.15, s * 0.22, 0, TAU); ctx.fill(); } ctx.globalCompositeOperation = 'source-over';
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(r * 0.42, s * r * 0.33); ctx.scale(0.5, 1); goRock(ctx, r * 0.38, 4.4 + s, '#8a847e'); ctx.restore(); } ctx.restore();
+  }
 };

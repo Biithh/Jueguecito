@@ -495,6 +495,13 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - `tiroNom(c, n)` (`14-aspecto.js`): cómo se llama lo que dispara cada uno en el panel del arma.
     - `b.bounces`: un proyectil que vuelve a la mano (`boomer`) salta antes a otros tantos enemigos (escudo del Capitán América, disco de Tron con su legendaria).
     - `cdSienta(Q)` (`134-ciudadela.js`): te sientas en los bancos de la base al pararte junto a uno (`CD_BANCOS`).
+  - **Sonido por capas (24-12-2026)**: `156-sonido.js` (`au`), sin archivos: cada sonido se calcula en un hilo aparte la primera vez y se guarda en `AU_BUF`.
+    - `auTaller()` tiene las piezas (`auN` ruido con barrido, `auO` oscilador, `auM` cuerpo que resuena, `auK` cuerda, `auG` granos) y las recetas `AU_R[nombre] = [segundos, pico, b => {…}]`. Va **entera dentro de la función** porque se manda como texto al hilo: no puede usar nada de fuera salvo `TAU_AU`.
+    - `sfx(tipo)` pasa por `auSfx`: `AU_IGUAL` (nombres equivalentes), `AU_PROPIO[id]` (ataque básico de cada personaje) y `AU_MAT[id]` (de qué está hecho su «magic»). Si aún no está calculado suena el clásico.
+    - Todo sale por `SFX.out` (compresor y eco del lugar). Conectar ahí cualquier sonido nuevo, nunca a `a.destination`.
+    - Ambiente por mapa en `AU_LUGAR` (capas de bucle, sonidos sueltos y tipo de eco). Mapa nuevo → apuntarlo.
+    - Ajustes: «Sonido ambiente» (`OPT.amb`) y «Estilo de sonido» (`OPT.snd`: `nuevo` o `clasico`).
+  - **El Gólem va por piezas modeladas** (`arte/coloso.py` → `fx-golem`: cuerpo, cabeza y puño; `goPieza`). `sinBola: true` en `HEROES` quita la bola de la cabeza a quien no es redondo. `efHazLuz` es el haz de una linterna. `lbHueco` aparta los rótulos de la base unos de otros y de las esquinas.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
 ### Cómo se ejecuta, se prueba y se publica

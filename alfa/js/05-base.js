@@ -189,11 +189,16 @@ const ST_ICON = { 'Gachapón': 0, 'Personajes': 1, '¡A la batalla!': 2, 'Zona d
 // símbolo modelado de cada sitio (arte/enseres.py, hoja «lugares»: 4×3; el 12 es el copo de fx-iconos), de lado s y centrado en (x, y)
 function stSimbolo(g, i, x, y, s) { const im = artGet(i === 12 ? 'fx-iconos' : 'fx-lugares'); if (!im) return; const n = (im.naturalWidth || im.width) / (i === 12 ? 8 : 4), c = i === 12 ? 4 : i % 4, f = i === 12 ? 1 : i >> 2; g.imageSmoothingQuality = 'high'; g.drawImage(im, c * n, f * n, n, n, x - s / 2, y - s / 2, s, s); }
 const ST_OPEN = {}, ST_SEEN = [];   // cuánto está abierta cada placa (0-1) y qué placas se ven ahora mismo
+function lbHueco(x, y, w, h) {   // aparta una placa de las que ya están puestas y de las esquinas donde van tu ficha, la pausa y las monedas
+  const e = VW / innerWidth, paseo = game.lobby, L = paseo ? [[0, 0, (MOBILE ? 106 : 158) * e, (MOBILE ? 90 : 62) * e], [VW - (MOBILE ? 92 : 134) * e, 0, VW, 46 * e]] : [];
+  for (let n = 0; n < 4; n++) { let ok = true; for (const o of LB_PLACAS) { const dx = (o[2] + w) / 2 + 6 - Math.abs(o[0] - x), dy = (o[3] + h) / 2 + 5 - Math.abs(o[1] - y); if (dx > 0 && dy > 0) { ok = false; y += (y < o[1] ? -1 : 1) * dy; } } for (const [a, b, c, d] of L) if (x + w / 2 > a && x - w / 2 < c && y - h / 2 < d && y + h / 2 > b) { ok = false; y = d + h / 2 + 4; } if (ok) break; }
+  return [x, y];
+}
 function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y discreta; al acercarte se abre y cuenta para qué sirve
   const g = ctx, ic = ST_ICON[text] ?? 4, d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
   const dt = clamp(game.t - o.t, 0, 0.1); o.t = game.t; o.on = d < (o.on ? 275 : 225); o.n = clamp(o.n + (o.on ? dt : -dt) * 5, 0, 1); const n = o.n * o.n * (3 - 2 * o.n); ST_SEEN.push(text);
   g.save(); g.textBaseline = 'middle'; g.font = 'bold 14.5' + F; const w1 = g.measureText(text).width; g.font = '600 12' + F; const w2 = sub ? g.measureText(sub).width : 0;
-  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), bx = x - w / 2, by = y - h / 2 - 4; LB_PLACAS.push([x, y - 4, w, h]);
+  const r = 11 + 4 * n, tx = r * 2 + 8, w = tx + w1 + Math.max(0, w2 - w1) * n + 14, h = r * 2 + (sub ? 12 * n : 0), [px, py] = lbHueco(x, y - 4, w, h); x = px; y = py + 4; const bx = x - w / 2, by = y - h / 2 - 4; LB_PLACAS.push([x, y - 4, w, h]);
   const cover = me && Math.abs(me.x - cam.x - x) < w / 2 + 14 && Math.abs(me.y - cam.y - y) < h / 2 + 26; o.a += ((cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9); const A = o.a;   // si te tapa, se aclara
   g.shadowColor = 'rgba(10,6,24,.55)'; g.shadowBlur = 8 * DPR; g.shadowOffsetY = 3 * DPR; g.globalAlpha = (0.84 + 0.14 * n) * A; const q = g.createLinearGradient(0, by, 0, by + h); q.addColorStop(0, '#352e52'); q.addColorStop(1, '#1c1830'); g.fillStyle = q; rrect(bx, by, w, h, r); g.fill(); g.shadowColor = 'transparent';
   g.globalAlpha = (0.5 + 0.5 * n) * A; g.strokeStyle = '#e8c37a'; g.lineWidth = 1.4; rrect(bx + 0.7, by + 0.7, w - 1.4, h - 1.4, r - 0.7); g.stroke(); g.globalAlpha = A;
@@ -209,7 +214,7 @@ function edgeChip(wx, wy, label, col, big, ico = -1) {
   const x = wx - cam.x, y = wy - cam.y, m = 70, sube = tuto || state === 'netguest' ? 0 : lobbyHud.k || 0, top = tuto ? 105 : 76 - 38 * sube; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
   const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - (a < 0 ? 100 - 62 * sube : 100)) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20 + (ico < 0 ? 0 : 19), h = big ? 30 : 24; ctx.textAlign = 'center';
-  if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; }   // si dos señales caen en el mismo sitio, se ponen en fila
+  if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; } if (!big && !tuto) [px, py] = lbHueco(px, py, w, h);   // si dos señales caen en el mismo sitio, se ponen en fila
   if (!big && LB_PLACAS.some(o => Math.abs(o[0] - px) < (o[2] + w) / 2 + 6 && Math.abs(o[1] - py) < (o[3] + h) / 2 + 6)) return true;   // no se monta sobre la placa de una estación
   ctx.fillStyle = big ? col : 'rgba(24,20,40,.94)'; rrect(px - w / 2, py - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = big ? '#0b0e12' : '#fff'; ctx.fillText(label, px + (ico < 0 ? 0 : 10), py + (big ? 5 : 4)); if (ico >= 0) stSimbolo(ctx, ico, px - w / 2 + 16, py, 22);
@@ -580,15 +585,15 @@ function showGameOver(quit) {
 }
 function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor
   for (const s of document.querySelectorAll('.opts select')) { let d = s.nextElementSibling; if (!d) { d = document.createElement('div'); d.className = 'seg'; for (const o of s.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', ev => { ev.preventDefault(); s.value = b.dataset.v; s.dispatchEvent(new Event('input')); opSegmentos(); sfx('pickup'); }); d.appendChild(b); } s.after(d); } for (const b of d.children) b.classList.toggle('on', b.dataset.v === s.value); }
-  const v = $('optVol'); v.style.setProperty('--v', v.value + '%');
+  for (const v of [$('optVol'), $('optAmb')]) v.style.setProperty('--v', v.value + '%');
 }
 function openOptions() {
-  $('optVol').value = OPT.vol; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
+  $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
   opSegmentos(); openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
-for (const [id, key, num] of [['optVol', 'vol', true], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
-  $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); opSegmentos(); if (key === 'vol') sfx('pickup'); });
+for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
+  $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); opSegmentos(); if (key === 'vol' || key === 'snd') sfx('pickup'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
 $('btnExport').addEventListener('click', () => {

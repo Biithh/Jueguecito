@@ -189,7 +189,8 @@ function snSkullDraw(z, cx, cy) {
 // ---------------------------------------------------------------- Cañón calavera (C): una Gaster Blaster que entra, carga y dispara
 function snCannon() {
   const a = P.angle, pa = a - Math.PI / 2, x = P.x - Math.cos(a) * 18 + Math.cos(pa) * 38, y = P.y - Math.sin(a) * 18 + Math.sin(pa) * 38;
-  const z = { type: 'snblast', x, y, ang: a, r: 30, t: 0, life: 0.9, charge: 0.28 }; zones.push(z);
+  const m = H.aim(520), dm = Math.max(130, Math.hypot(m.x - P.x, m.y - P.y)), ang = Math.atan2(P.y + Math.sin(a) * dm - y, P.x + Math.cos(a) * dm - x);   // sale de un lado, pero el rayo cruza justo por el punto de mira
+  const z = { type: 'snblast', x, y, ang, r: 30, t: 0, life: 0.9, charge: 0.28 }; zones.push(z);
   P._snEye = game.t; sfx('charge', 0.3);
   later(0.28, () => {
     const [mx, my] = snMouth(Object.assign({}, z, { t: z.charge + 0.001 }));

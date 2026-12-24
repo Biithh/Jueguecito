@@ -2652,6 +2652,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: los 138 en solitario sin errores; en línea (simulado, dos páginas), la C de 112 personajes usada por el invitado sin errores.
 - Sin probar: tarjeta gráfica y móvil de verdad, sonido de oído, conexión real por internet y partida larga.
 
+## Alfa · Sonido por capas y ronda 20 del evaluador (24-12-2026)
+- **Sonido nuevo** (`156-sonido.js`): casi todo sonaba con un solo pitido por efecto. Ahora cada golpe, disparo y magia tiene cuerpo, 82 recetas, un timbre propio por personaje, eco según el lugar y ambiente en la base y en los mapas. En Ajustes se puede volver al clásico y bajar el ambiente. Medido (niveles, picos, sin errores en http ni con doble clic); **nadie lo ha oído todavía**: hay que probarlo con altavoces.
+- **Cañón calavera de Sans** (C): disparaba en paralelo a la mira y no daba a lo apuntado; ahora cruza el punto de mira. El daño es el mismo, pero acierta más.
+- Tajos con la punta afilada (antes cortada a escuadra), sombra de Duo con forma de búho, linterna de Doraemon con luz de verdad, ráfaga de The Aura Farmer en llamas, Gólem modelado en Blender, grietas del color del suelo también con efectos reducidos y rótulos de la base que ya no se pisan.
+- Repaso automático de los 138 personajes (todas sus técnicas): sin errores.
+
 ## Alfa · Cosas que no se veían o no cumplían su texto (24-12-2026, noche)
 - Hecho: once zonas que hacían daño sin dibujo (entre ellas las grietas de lava de Namek); bancos de la base en los que te sientas; tomatazos del Coliseo; rachas de los enemigos acelerados; panel del arma sin «NaN»; el escudo del Capitán América rebota de enemigo en enemigo; legendarias de Tron y Steven; «Multidisparo» y «Perforación» ya no se ofrecen a quien no le sirven.
 - Probado: todas las mejoras, legendarias y evoluciones de los 138, una a una y con las cuatro técnicas, sin errores ni valores rotos.

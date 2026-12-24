@@ -853,9 +853,9 @@ function drawHero(c, x, y, a, o) {
   HAND_BUSY = 0; ctx.restore(); ctx.restore();
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
   const hs = H.hs || 1, rh = r * hs;   // H.hs < 1: cabeza algo más pequeña para que se vean el traje y los hombros
-  hcirc(x, y, rh, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.head);
-  shadeBall(x, y, rh);
-  ctx.lineWidth = 2.5; ctx.strokeStyle = H.line; efCirc(ctx, x, y, rh);
+  if (!H.sinBola) { hcirc(x, y, rh, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.head);
+    shadeBall(x, y, rh);
+    ctx.lineWidth = 2.5; ctx.strokeStyle = H.line; efCirc(ctx, x, y, rh); }
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); if (hs !== 1) ctx.scale(hs, hs);
   if (H.top) { if (gold && !H.gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.top(g); ctx.filter = 'none'; }
   if (H.face !== false) { if (H.face) H.face(g); else heyes(r, o); }
@@ -882,7 +882,7 @@ function drawAvatar(c, x, y, a, o) {
   }
   if (!(o.pl && o.pl.megaMech > 0) && !(o.big && !big) && voFicha(x, y, c.r * (o.scale || 1), () => drawAvatarRaw(c, x, y, a, o))) return;   // figura con volumen (151-volumen.js)
   drawAvatarRaw(c, x, y, a, o);
-  if (big && !(o.pl && (o.pl.megaMech > 0))) {
+  if (big && !(o.pl && (o.pl.megaMech > 0)) && !(HEROES[c.hero || c.id] || {}).sinBola) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
   }
 }
@@ -1409,6 +1409,7 @@ function drawGem(g, cx, cy) {
 }
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
 function drawFist(x, y, ang, sz, col) {
+  if (col === '#78716d' && artGet('fx-golem')) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); goPieza(2, 0, 0, sz * 1.9); ctx.restore(); return; }   // los puños del Gólem son de piedra
   { const T = efHoja('fx-puno', efPiel(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);

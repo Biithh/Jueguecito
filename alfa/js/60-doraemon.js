@@ -134,9 +134,7 @@ function drawDoraAir(cx, cy) {
     }
     else if (o.k === 'drlight') {   // cono de luz de la linterna (amarilla reduce, azul agranda)
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, al = Math.sin(Math.min(1, f) * Math.PI), L = o.self ? 70 : 300, h = o.self ? 1.2 : 0.5;
-      g.globalCompositeOperation = 'lighter'; for (const [w, a2] of [[1, 0.25], [0.7, 0.3], [0.35, 0.45]]) { g.globalAlpha = a2 * al; g.fillStyle = `rgb(${o.col})`; g.beginPath(); g.moveTo(qx, qy); g.arc(qx, qy, L, o.a - h * w, o.a + h * w); g.closePath(); g.fill(); }
-      g.globalAlpha = 0.9 * al; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(qx, qy); g.arc(qx, qy, L, o.a - h, o.a + h); g.closePath(); g.stroke();
-      for (let i = 0; i < 6; i++) { const q = ((o.t * 2 + i / 6) % 1), aa = o.a + (Math.sin(i * 7) * 0.8) * h; g.globalAlpha = al * (1 - q); g.drawImage(rkGlowSpr('255,255,255'), qx + Math.cos(aa) * L * q - 4, qy + Math.sin(aa) * L * q - 4, 8, 8); }   // motas de luz que viajan
+      efHazLuz(g, qx, qy, L, o.a, h, o.col, al, game.t + o.x); if (!o.self) for (let i = 0; i < 3; i++) { const u = (o.t * 1.5 + i / 3) % 1, R = L * (1 - u * 0.86); g.globalAlpha = 1; efArco(g, qx, qy, R, 0.35, '#ffe27a', al * 0.5 * Math.sin(Math.PI * u), o.a, h * 1.7); }   // lo que toca encoge: ondas que vuelven hacia la linterna
       g.globalCompositeOperation = 'source-over';
     }
     else if (o.k === 'drgust') { const d = o.d0 + o.sp * o.t * (1 - f * 0.5), x2 = o.x + Math.cos(o.a) * d - cx, y2 = o.y + Math.sin(o.a) * d - cy; g.globalAlpha = 1 - f;
