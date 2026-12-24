@@ -906,7 +906,7 @@ function efEspadazo(g, o, cx, cy) {   // espada copiada: una vuelta entera con l
 function efCrecida(g, o, cx, cy) {   // champiñón: brota girando sobre la cabeza, da un bote y se funde en quien se lo come, que echa un latido de luz
   const Q = o.q || o, u = o.t / o.life, x = Q.x - cx, y = Q.y - cy, n = clamp(u / 0.22, 0, 1), m = clamp((u - 0.5) / 0.2, 0, 1), f = clamp((u - 0.66) / 0.34, 0, 1), s = 46 * rkBack(n) * (1 - m * 0.85) * (1 + 0.07 * Math.sin(u * 40) * (1 - m)); g.save();
   if (f > 0) { efOnda(g, x, y, 58, f, '#ffcf5a', 0.9 * (1 - f)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(cdSoft('255,120,90'), x - 52, y - 52, 104, 104); g.globalCompositeOperation = 'source-over'; }
-  if (m < 1) { const h = (1 - m) * (44 + 10 * Math.sin(Math.min(1, u / 0.5) * Math.PI)); g.globalAlpha = 1; efPieza(g, 2, x + 36 * (1 - m), y - h * 0.55, s, Math.sin(u * 9) * 0.25, 1 - m * 0.4, 0.6); }
+  if (m < 1) { const h = (1 - m) * (44 + 10 * Math.sin(Math.min(1, u / 0.5) * Math.PI)); g.globalAlpha = 1; if (o.fr) efEnser(g, 'cereza', x + 36 * (1 - m), y - h * 0.55, s, Math.sin(u * 9) * 0.25, 0.6); else efPieza(g, 2, x + 36 * (1 - m), y - h * 0.55, s, Math.sin(u * 9) * 0.25, 1 - m * 0.4, 0.6); }
   g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const w = clamp((u - 0.06 - i * 0.05) / 0.45, 0, 1); if (w <= 0 || w >= 1) continue; const b = i * 2.4, d = 14 + 40 * w, k = 6.5 * Math.sin(Math.PI * w), px = x + Math.cos(b) * d, py = y - 34 * (1 - m) + Math.sin(b) * d - 12 * w; g.globalAlpha = 1; g.fillStyle = i % 2 ? '#ffe27a' : '#a8f08a'; g.beginPath(); for (let j = 0; j < 8; j++) { const c = j * TAU / 8 + w * 3, p = j % 2 ? k * 0.3 : k; g.lineTo(px + Math.cos(c) * p, py + Math.sin(c) * p); } g.fill(); }
   g.restore();
 }
@@ -916,6 +916,26 @@ function efYoBomba(b, x, y) {   // yoyó cargado: hilo hasta la mano, disco que 
   for (const [q, o] of OPT.fx === 'bajo' ? [[0, 1]] : [[0.5, 0.25], [0.25, 0.4], [0, 1]]) efPieza(g, 3, x, y, r * 2, t * 19 - q, o, o === 1 ? 0.7 : 0);
   const a = t * 19 + 0.6, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.drawImage(cdSoft('255,170,60'), px - 15, py - 15, 30, 30); for (let i = 0; i < 7; i++) { const u = (t * 5 + i / 7) % 1, c = a - u * 1.6 + (srnd(i, 5811) - 0.5) * 0.6, d = r + 20 * u; g.globalAlpha = 1 - u; g.drawImage(cdSoft('255,225,150'), x + Math.cos(c) * d - 4, y + Math.sin(c) * d - 4, 8, 8); }
   g.restore(); return true;
+}
+let efDrR = null;
+function efDragonRojo(im) {   // la hoja del dragón teñida de brasa, una sola vez
+  if (!efDrR) { efDrR = document.createElement('canvas'); efDrR.width = im.naturalWidth; efDrR.height = im.naturalHeight; const q = efDrR.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'color'; q.fillStyle = '#ff5a14'; q.fillRect(0, 0, efDrR.width, efDrR.height); q.globalCompositeOperation = 'overlay'; q.globalAlpha = 0.55; q.fillStyle = '#ff9a2a'; q.fillRect(0, 0, efDrR.width, efDrR.height); q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(im, 0, 0); } return efDrR;
+}
+function efGanchoDragon(g, o, cx, cy) {   // gancho de fuego: un dragón de llamas nace del puño y se desenrosca alrededor hasta el alcance del golpe
+  const Q = o.q || o, u = o.t / o.life, x = Q.x - cx, y = Q.y - cy, e = 1 - (1 - Math.min(1, u * 1.5)) ** 2, v = Math.min(1, u * 9) * (u > 0.62 ? 1 - (u - 0.62) / 0.38 : 1), R = 34 + (o.R - 44) * e, a = o.a + e * 7.4, low = OPT.fx === 'bajo'; g.save();
+  for (let k = 0; k < 2; k++) efTajo(g, x, y, R + 34, a - 0.3 - k * Math.PI, 2.4, 1, 0.15 + u * 0.8, '#ff6a18', v * (0.8 - k * 0.3)); const N = low ? 7 : 18;
+  for (let i = 0; i < N; i++) { const b = a - i * 0.3, d = R + 12 + 8 * Math.sin(i * 2.1); efLengua(g, 'fuego', x + Math.cos(b) * d, y + Math.sin(b) * d, (46 - i * 1.3) * v, b - 0.9, game.t * 1.2 + i * 0.27, v * (1 - i / N * 0.6), i & 1); }
+  geDragon(g, x, y, v, { R, a }); if (u < 0.35) efImpacto(g, x + Math.cos(o.a) * 30, y + Math.sin(o.a) * 30, o.a, '#ffb347', u / 0.35, 62, 3); g.restore();
+}
+function efDanzaFuego(g, o, cx, cy) {   // danza del dios del fuego: rueda de llamas que gira con la hoja y se abre en lenguas largas
+  const Q = o.q || o, u = o.t / o.life, x = Q.x - cx, y = Q.y - cy, e = 1 - (1 - u) ** 2.4, v = Math.min(1, u * 10) * (u > 0.5 ? 1 - (u - 0.5) / 0.5 : 1), R = o.R * (0.45 + 0.55 * e), low = OPT.fx === 'bajo', a = o.a + e * 5; g.save();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * v; g.drawImage(cdSoft('255,120,30'), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6); g.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 3; k++) efTajo(g, x, y, R, a - k * TAU / 3, 2, 1, 0.1 + u * 0.85, k % 2 ? '#ffa02a' : '#ff5a14', v); const N = low ? 14 : 34;
+  for (let i = 0; i < N; i++) { const b = a - i * TAU / N, w = 1 - (i % (N / 2)) / (N / 2), d = R * (0.8 + 0.16 * srnd(i, 5821)); efLengua(g, 'fuego', x + Math.cos(b) * d, y + Math.sin(b) * d, (26 + 46 * w) * v * (0.8 + 0.4 * srnd(i, 5822)), b - 0.95 + (srnd(i, 5823) - 0.5) * 1.1, game.t * 1.2 + i * 0.31, v * (0.55 + 0.45 * w), i & 1); }
+  g.restore();
+}
+function efTajoFuego(b, x, y, a) {   // tajo de fuego en vuelo: media luna al rojo con lenguas que se le quedan atrás
+  const g = ctx, t = game.t, r = 21, c = Math.cos(a), s = Math.sin(a), sd = Math.abs(b.vx) % 7; g.save(); for (let i = OPT.fx === 'bajo' ? 2 : 4; i >= 0; i--) { const o = (i - 2) * 6.5; efLengua(g, 'fuego', x - c * 4 - s * o, y - s * 4 + c * o, 40 - Math.abs(i - 2) * 9, a + Math.PI + (i - 2) * -0.16, t * 1.3 + i * 0.23 + sd, 0.92, i & 1); } efLuna(g, x - c * 8, y - s * 8, a, r, '#ff6a18', 0.3, 1); g.restore(); return true;
 }
 function efMordisco(g, o, cx, cy) {   // dentellada: las dos quijadas se abren, se cierran de golpe sobre la presa y sueltan un chasquido de luz
   const im = artGet('fx-quijada'), u = o.t / o.life; if (!im) return; const N = im.naturalWidth, x = o.x - cx, y = o.y - cy, R = o.R, ab = u < 0.3 ? 0.55 + 0.45 * Math.sin(u / 0.3 * Math.PI / 2) : u < 0.42 ? 1 - (u - 0.3) / 0.12 : 0, v = Math.min(1, u * 9) * (u > 0.62 ? 1 - (u - 0.62) / 0.38 : 1), s = R * 1.45 * (u < 0.42 ? 1.08 - 0.08 * u / 0.42 : 1 + 0.05 * Math.sin((u - 0.42) * 40) * (1 - u));
@@ -1000,7 +1020,7 @@ function drawGestos(cx, cy) {
   for (const o of RFX) if (o.k === 'recompone') efRecompone(ctx, o, cx, cy);
   for (const Q of players) if (Q.flyF > 0 && !Q.dead) { const a = Q.angle || 0, u = 1 - Math.min(1, Q.flyF / 2.6), r = 4 + 12 * u + (Q.flyF < 0.6 ? 2.5 * Math.sin(game.t * 40) : 0), x = Q.x - cx + Math.cos(a) * 40, y = Q.y - cy + Math.sin(a) * 40;
     if (OPT.fx !== 'bajo') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { const f = (game.t * 2.2 + srnd(i, 4211)) % 1, b = i * TAU / 8 + srnd(i, 4212), d = (1 - f) * (22 + r * 1.6); ctx.globalAlpha = f * 0.9; ctx.drawImage(cdSoft('186,150,255'), x + Math.cos(b) * d - 5, y + Math.sin(b) * d - 5, 10, 10); } ctx.restore(); } efBola(ctx, x, y, r, '#8b5cf6', 1, game.t * 3); ctx.globalAlpha = 1; }
-  for (const o of RFX) if (o.k === 'mordisco') efMordisco(ctx, o, cx, cy); else if (o.k === 'espadazo') efEspadazo(ctx, o, cx, cy); else if (o.k === 'crecida') efCrecida(ctx, o, cx, cy);
+  for (const o of RFX) if (o.k === 'mordisco') efMordisco(ctx, o, cx, cy); else if (o.k === 'espadazo') efEspadazo(ctx, o, cx, cy); else if (o.k === 'crecida') efCrecida(ctx, o, cx, cy); else if (o.k === 'gdragon') efGanchoDragon(ctx, o, cx, cy); else if (o.k === 'danzafuego') efDanzaFuego(ctx, o, cx, cy);
   for (const o of RFX) if (o.k === 'finpacto') { const Q = o.q || o, x = Q.x - cx, y = Q.y - cy, u = o.t / o.life, e = 1 - (1 - u) ** 3;   // el pacto se cierra: el velo violeta se contrae y estalla en esquirlas
     ctx.save(); if (u < 0.4) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9 * (1 - u / 0.4); const s = 62 * (1 - u * 1.6); ctx.drawImage(cdSoft('150,70,255'), x - s, y - s, s * 2, s * 2); } efOnda(ctx, x, y, 14 + 62 * e, Math.min(0.95, u), '#a855f7', 1 - u, true);
     ctx.globalAlpha = Math.min(1, (1 - u) * 2); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + srnd(i, 4221) * 0.5, d = 16 + (44 + 26 * srnd(i, 4222)) * e, l = (9 + 7 * srnd(i, 4223)) * (1 - u); ctx.save(); ctx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); ctx.rotate(a + u * 2); ctx.fillStyle = i % 2 ? '#5b21b6' : '#c4a0ff'; ctx.beginPath(); ctx.moveTo(l, 0); ctx.lineTo(0, l * 0.32); ctx.lineTo(-l * 0.7, 0); ctx.lineTo(0, -l * 0.32); ctx.fill(); ctx.restore(); } ctx.restore(); }

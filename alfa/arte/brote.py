@@ -1,4 +1,4 @@
-"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita y yoyó bomba). python brote.py salida.png piezas"""
+"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona | quijada | lanza = guadaña, espada, amanita, yoyó bomba y arco). python brote.py salida.png piezas"""
 from vehiculos import *
 R = lambda a, b: RNG.uniform(a, b)
 def piel(): return mat('sombrero', .3, noise=.18, nscale=.1, ao=.9, coat=.55)
@@ -108,10 +108,18 @@ def yobomba():   # yoyó de hierro con carga: dos discos, tornillos, remache roj
     for i in range(8): a = i*TAU/8; B(acero(), True).add(tr(ball(4.6, 12), math.cos(a)*40, math.sin(a)*40, 20, 0, (1, 1, .6)), '#c9a24a')
     for i in range(4): a = i*TAU/4+.4; losa([(math.cos(a+u)*r, math.sin(a+u)*r) for r, u in ((32, -.32), (32, 0), (32, .32), (22, .32), (20, 0), (22, -.32))], 19.5, 22, '#f0b41e', acero(), .6)
     B(acero(), True).add(tr(cyl(17, 9, 36, 3), 0, 0, 18), '#8b95a8'); B(glow(2.4), True).add(tr(ball(12, 22), 0, 0, 27, 0, (1, 1, .6)), '#ff3a1a'); B(tela_(), True).add(tube([(44, 30, 20), (56, 40, 24), (66, 40, 20), (76, 50, 16)], 3.4, 12), '#d8c08a')
+def arcob():   # arco de bloques: escalera de cubos de madera, puño de cuero, cuerda y flecha puesta (mira a +x)
+    m = mat('tabla', .7, noise=.3, nscale=.2, ao=.95); C = ['#8a5a2c', '#6f4520', '#a06c38']; X = [-34, -20, -6, 6, 14, 20]
+    for s in (-1, 1):
+        for i, x in enumerate(X): y = s*(78-i*13); B(m).add(tr(cbox(15, 15, 15, 1.2), x, y, 6), C[(i+(s > 0)) % 3])
+        B(m).add(tr(cbox(12, 10, 17, 1.2), -40, s*82, 5), '#4a2c14')
+    B(m).add(tr(cbox(17, 26, 18, 1.4), 24, 0, 5), '#5a2f1c'); [B(m).add(tr(cbox(18.4, 4, 19.4, 1), 24, q*8, 5), '#3c1d10') for q in (-1, 0, 1)]
+    B(tela_(), True).add(tube([(-40, -82, 13), (-46, -40, 13), (-60, 0, 13)], 1.9, 8), '#e9e4d6'); B(tela_(), True).add(tube([(-40, 82, 13), (-46, 40, 13), (-60, 0, 13)], 1.9, 8), '#e9e4d6')
+    B(m).add(tr(cbox(118, 5, 5, .8), 6, 0, 23), '#b98a50'); [B(acero()).add(tr(cbox(w, d, 6, .8), x, 0, 23), '#dfe6ee') for x, w, d in ((66, 9, 18), (75, 9, 10), (83, 7, 5))]; [B(m).add(tr(cbox(16, 5, 5, .8), -50, q*7, 23), '#f2f0ea') for q in (-1, 1)]
 def lanza():
-    for i, f in enumerate((guadana, espada, amanita, yobomba)): grupo(f, (i-1.5)*200, 0, 0, 0, 1)
+    for i, f in enumerate((guadana, espada, amanita, yobomba, arcob)): grupo(f, (i-2)*200, 0, 0, 0, 1)
 def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 800, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
-    shoot(out, 0, 0 if q != 'lanza' else 300, s, s if q != 'lanza' else 500, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3), 'quijada': (quijada, 200, -.35), 'lanza': (lanza, 1000, -.25)}[q]; seed(77); grupo(f, s/2, s/2)
+    shoot(out, 0, 0 if q != 'lanza' else 400, s, s if q != 'lanza' else 600, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})

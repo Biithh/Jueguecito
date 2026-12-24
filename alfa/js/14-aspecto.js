@@ -408,7 +408,8 @@ function drawMinero(c, x, y, a, o) {
   // hombros (camiseta cian y brazos)
   for (const s2 of [-1, 1]) hrect(-8, s2 * r * 0.85 - 5, 12, 10, hurt ? '#fca5a5' : '#0891b2', '#164e63', 1.5);
   // brazo con pico
-  ctx.save(); ctx.translate(6, r * 0.7); ctx.rotate(-0.6 + sw * 1.1);
+  const arq = o.pl && RFX.find(q => q.k === 'arquero' && q.q === o.pl); if (arq) { for (const s of [-1, 1]) { ctx.save(); ctx.translate(6, s * r * 0.75); ctx.rotate(-s * (s > 0 ? 0.55 : 0.3)); hrect(0, -3, s > 0 ? 15 : 24, 6, '#c08457', '#7c4a2d', 1); ctx.restore(); } efPieza(ctx, 4, r * 1.5 - 4 * Math.max(0, 1 - arq.t * 9), 0, 58, 0, 1, 0.4); }
+  ctx.save(); ctx.translate(6, r * 0.7); ctx.rotate(-0.6 + sw * 1.1); if (arq) ctx.globalAlpha = 0;
   hrect(0, -3, 12, 6, '#c08457', '#7c4a2d', 1);
   hrect(10, -2, 24, 4, '#7c4a2d');
   hpoly([[30, -14], [36, -14], [40, 0], [36, 14], [30, 14], [33, 0]], tier.col, '#1f2937', 1.2);
@@ -2187,6 +2188,7 @@ function drawBullet(b, cx, cy) {
       drawSpearShape(x, y, b.ret ? a + Math.PI : a, 1); break;
     }
     case 'fire':
+      if ((b.o || P) && (b.o || P).c.id === 'respiro' && efTajoFuego(b, x, y, a)) break;
       ctx.fillStyle = '#f97316'; circle(x, y, b.r * 1.3); ctx.fill();
       ctx.fillStyle = '#fde047'; circle(x, y, b.r * 0.6); ctx.fill(); break;
     case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }

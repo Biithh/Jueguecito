@@ -164,20 +164,21 @@ function geTick(dt) {
 }
 
 // ---------------------------------------------------------------- aire: espíritu del dragón, abanico de desviar, rastro del golpe veloz
-function geDragon(g, x, y, k) {   // dragón de energía enroscado: cuerpo escamado que serpentea, se afina hacia la cola, con garras, melena y ascuas verdes (hoja fx-dragon, arte/dragon.py)
-  const t = game.t, low = OPT.fx === 'bajo', im = artGet('fx-dragon'), P0 = i => { const a = t * 2.5 - i * 0.021, r = 56 + 8 * Math.sin(i * 0.05 + t * 2.2); return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.94 - 4]; };   // i: distancia a la cabeza, en píxeles
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.42 * k; g.drawImage(cdSoft('50,210,110'), x - 118, y - 118, 236, 236); g.globalCompositeOperation = 'source-over';
+function geDragon(g, x, y, k, o) {   // o: { R, a } = dragón de fuego de radio R con la cabeza en el ángulo a (Ryu)
+  // dragón de energía enroscado: cuerpo escamado que serpentea, se afina hacia la cola, con garras, melena y ascuas verdes (hoja fx-dragon, arte/dragon.py)
+  const t = game.t, low = OPT.fx === 'bajo', im0 = artGet('fx-dragon'), im = im0 && o ? efDragonRojo(im0) : im0, P0 = i => { if (o) { const a = o.a - i * 1.18 / o.R; return [x + Math.cos(a) * o.R * (1 - i * 0.0011), y + Math.sin(a) * o.R * (1 - i * 0.0011)]; } const a = t * 2.5 - i * 0.021, r = 56 + 8 * Math.sin(i * 0.05 + t * 2.2); return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.94 - 4]; };   // i: distancia a la cabeza, en píxeles
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.42 * k; g.drawImage(cdSoft(o ? '255,110,30' : '50,210,110'), x - 118, y - 118, 236, 236); g.globalCompositeOperation = 'source-over';
   if (im) {
-    const c = im.naturalHeight, N = 13, paso = 17, K = Math.max(0.05, k), sh = efHoja('fx-dragon', '#03160b', 1540, 385), pon = (I, q, p, a, s, al, w) => { g.save(); g.globalAlpha = al; g.translate(p[0], p[1]); g.rotate(a); g.scale(1, w); g.drawImage(I, q * c, 0, c, c, -s, -s, s * 2, s * 2); g.restore(); };
+    const c = im0.naturalHeight, N = 13, paso = 17, K = Math.max(0.05, k), sh = efHoja('fx-dragon', o ? '#2a0a02' : '#03160b', 1540, 385), pon = (I, q, p, a, s, al, w) => { g.save(); g.globalAlpha = al; g.translate(p[0], p[1]); g.rotate(a); g.scale(1, w); g.drawImage(I, q * c, 0, c, c, -s, -s, s * 2, s * 2); g.restore(); };
     for (let v = sh && !low ? 0 : 1; v < 2; v++) for (let i = N; i >= 0; i--) {
       const d = (12 + i * paso) * K, p = P0(d), p1 = P0(d - 5), a = Math.atan2(p1[1] - p[1], p1[0] - p[0]), u = i / N, w = (1 - 0.62 * u * u) * (0.94 + 0.06 * Math.sin(t * 9 - i)), q = i === N ? 3 : i === 3 || i === 8 ? 2 : 1, s = 38; if (!v) { p[0] += 5; p[1] += 10; }
       pon(v ? im : sh, q, p, a, q === 3 ? s * 0.92 : s, (v ? 0.94 : 0.4) * k, q === 3 ? 0.8 : w);
     }
     const h = P0(-6), h1 = P0(-16), ha = Math.atan2(h1[1] - h[1], h1[0] - h[0]) + 0.08 * Math.sin(t * 7), cc = Math.cos(ha), ss = Math.sin(ha); if (sh && !low) pon(sh, 0, [h[0] + 5, h[1] + 10], ha, 50, 0.4 * k, 1);
-    for (const s of [1, -1]) { g.lineCap = 'round'; for (const [col, w] of [['#06331a', 3.6], ['#b9ffcb', 1.9]]) { g.globalAlpha = 0.95 * k; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); const L = (f, o) => [h[0] + cc * f - ss * o * s, h[1] + ss * f + cc * o * s], A = L(26, 5), B = L(30, 22 + 3 * Math.sin(t * 8)), C = L(8, 30 + 4 * Math.sin(t * 8 - 1)), D = L(-16, 34 + 7 * Math.sin(t * 8 - 2)); g.moveTo(A[0], A[1]); g.bezierCurveTo(B[0], B[1], C[0], C[1], D[0], D[1]); g.stroke(); } }   // bigotes
-    pon(im, 0, h, ha, 50, k, 1); g.globalCompositeOperation = 'lighter'; for (const s of [1, -1]) { g.globalAlpha = (0.75 + 0.25 * Math.sin(t * 13)) * k; const ex = h[0] + cc * 13 - ss * 7.6 * s, ey = h[1] + ss * 13 + cc * 7.6 * s; g.drawImage(cdSoft('210,255,170'), ex - 7, ey - 7, 14, 14); }
+    for (const s of [1, -1]) { g.lineCap = 'round'; for (const [col, w] of (o ? [['#5a1604', 3.6], ['#ffd884', 1.9]] : [['#06331a', 3.6], ['#b9ffcb', 1.9]])) { g.globalAlpha = 0.95 * k; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); const L = (f, o) => [h[0] + cc * f - ss * o * s, h[1] + ss * f + cc * o * s], A = L(26, 5), B = L(30, 22 + 3 * Math.sin(t * 8)), C = L(8, 30 + 4 * Math.sin(t * 8 - 1)), D = L(-16, 34 + 7 * Math.sin(t * 8 - 2)); g.moveTo(A[0], A[1]); g.bezierCurveTo(B[0], B[1], C[0], C[1], D[0], D[1]); g.stroke(); } }   // bigotes
+    pon(im, 0, h, ha, 50, k, 1); g.globalCompositeOperation = 'lighter'; for (const s of [1, -1]) { g.globalAlpha = (0.75 + 0.25 * Math.sin(t * 13)) * k; const ex = h[0] + cc * 13 - ss * 7.6 * s, ey = h[1] + ss * 13 + cc * 7.6 * s; g.drawImage(cdSoft(o ? '255,250,190' : '210,255,170'), ex - 7, ey - 7, 14, 14); }
   }
-  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < (low ? 5 : 14); i++) { const f = (t * (0.7 + 0.5 * srnd(i, 7301)) + srnd(i, 7302)) % 1, p = P0(srnd(i, 7303) * 230 + 40 * f), r = (4.5 - 3 * f) * (0.7 + srnd(i, 7304)), b = srnd(i, 7305) * TAU; g.globalAlpha = Math.sin(Math.PI * f) * k; g.drawImage(cdSoft('130,255,170'), p[0] + Math.cos(b) * 22 * f - r, p[1] + Math.sin(b) * 22 * f - 14 * f - r, r * 2, r * 2); }
+  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < (low ? 5 : 14); i++) { const f = (t * (0.7 + 0.5 * srnd(i, 7301)) + srnd(i, 7302)) % 1, p = P0(srnd(i, 7303) * 230 + 40 * f), r = (4.5 - 3 * f) * (0.7 + srnd(i, 7304)), b = srnd(i, 7305) * TAU; g.globalAlpha = Math.sin(Math.PI * f) * k; g.drawImage(cdSoft(o ? '255,190,80' : '130,255,170'), p[0] + Math.cos(b) * 22 * f - r, p[1] + Math.sin(b) * 22 * f - 14 * f - r, r * 2, r * 2); }
   g.restore();
 }
 function geAir(Q, cx, cy) {
