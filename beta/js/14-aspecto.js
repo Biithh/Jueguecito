@@ -3130,7 +3130,7 @@ function drawAbilityBox() {
   ctx.strokeText(label, cxx, cyy + 5); ctx.fillText(label, cxx, cyy + 5);
   ctx.textAlign = 'left';
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
-  ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : Escena.mode(P)?.ab || c.ability.name, x + 76, y + 30);
+  hudCabe(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : Escena.mode(P)?.ab || c.ability.name, x + 76, y + 30, 168, 16, 'bold ');
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
   let st = 'Clic derecho o Espacio';
   if (P.breath) st = P.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntarlo';
@@ -3150,7 +3150,13 @@ function drawAbilityBox() {
   else if (c.id === 'tahur' && P.slotSpin) st = '¡Girando los rodillos!';
   else if (c.id === 'pilota' && left <= 0) st = P.mechOn ? 'Vuela hacia delante arrollando' : 'Voltereta rápida';
   else if (left > 0) st = 'Recargando habilidad…';
-  ctx.fillText(st, x + 76, y + 50);
+  hudCabe(st, x + 76, y + 50, 168, 12, '');
+}
+// escribe el texto con la letra más grande que quepa en el ancho (se mide una vez)
+const HUD_ANCHO = new Map();
+function hudCabe(txt, x, y, w, px, peso) {
+  const k = peso + px + txt; let a = HUD_ANCHO.get(k); if (a === undefined) { if (HUD_ANCHO.size > 300) HUD_ANCHO.clear(); ctx.font = `${peso}${px}px Segoe UI, sans-serif`; HUD_ANCHO.set(k, a = ctx.measureText(txt).width); }
+  ctx.font = `${peso}${a > w ? Math.max(px * .66, px * w / a) : px}px Segoe UI, sans-serif`; ctx.fillText(txt, x, y, w);
 }
 function drawUltBar() {
   const c = P.c, x = 10, y = VH - 128, w = 250, h = 30;

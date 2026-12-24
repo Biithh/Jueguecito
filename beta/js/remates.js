@@ -9,13 +9,14 @@ const Remates = (() => {
   const H = (x, y, s) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   const vn = (x, y, s) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), p = H(i, j, s), q = H(i + 1, j, s), r = H(i, j + 1, s), w = H(i + 1, j + 1, s); return p + (q - p) * a + (r - p) * b + (p - q - r + w) * a * b; };
   const fb = (x, y, s) => (vn(x, y, s) * .55 + vn(x * 2.1, y * 2.1, s + 1) * .3 + vn(x * 4.3, y * 4.3, s + 2) * .15), es = (a, b, x) => { const u = sat((x - a) / (b - a)); return u * u * (3 - 2 * u); };
-  const rgb = c => (Pulido.mix(c, c, 0).match(/\d+/g) || [255, 255, 255]).map(Number), hechas = new Map(); let AL = 0;
+  const rgb = c => (Pulido.mix(c, c, 0).match(/\d+/g) || [255, 255, 255]).map(Number), hechas = new Map(), moldes = new Map(); let AL = 0;
   // escalera de tonos con el paso suave: ni degradado realista ni recorte de papel
   function lut(cs) { const t = new Uint8ClampedArray(768), c = cs.map(rgb), n = c.length - 1; for (let i = 0; i < 256; i++) { const v = i / 255 * n, k = min(n - 1, floor(v)), u = es(.32, .68, v - k); for (let j = 0; j < 3; j++) t[i * 3 + j] = c[k][j] + (c[k + 1][j] - c[k][j]) * u; } return t; }
   function tex(k, S, cols, fn) {
-    k += cols; let c = hechas.get(k); if (c) return c; if (hechas.size > 44) hechas.delete(hechas.keys().next().value); if (MOBILE || pocos()) S = S * .7 | 0; c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), I = g.createImageData(S, S), d = I.data, L = lut(cols);
-    for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 4) { const X = (x + .5) / S * 2 - 1, Y = (y + .5) / S * 2 - 1, D = hypot(X, Y); if (D >= 1) continue; AL = 0; const v = sat(fn(X, Y, D)) * 255 | 0; if (AL <= 0) continue; d[i] = L[v * 3]; d[i + 1] = L[v * 3 + 1]; d[i + 2] = L[v * 3 + 2]; d[i + 3] = 255 * min(1, AL); }
-    g.putImageData(I, 0, 0); hechas.set(k, c); return c;
+    if (MOBILE || pocos()) S = S * .7 | 0; k += '/' + S; const kc = k + cols; let c = hechas.get(kc); if (c) return c; if (hechas.size > 60) hechas.delete(hechas.keys().next().value); c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), I = g.createImageData(S, S), d = I.data, L = lut(cols);
+    let b = moldes.get(k); if (!b) { if (moldes.size > 40) moldes.clear(); moldes.set(k, b = new Uint8ClampedArray(S * S * 2)); for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 2) { const X = (x + .5) / S * 2 - 1, Y = (y + .5) / S * 2 - 1, D = hypot(X, Y); if (D >= 1) continue; AL = 0; const v = sat(fn(X, Y, D)) * 255; if (AL > 0) { b[i] = v; b[i + 1] = 255 * min(1, AL); } } }   // el dibujo (lo caro) se calcula una vez; cada color solo lo tiñe
+    for (let i = 0, p = 0; i < b.length; i += 2, p += 4) { if (!b[i + 1]) continue; const v = b[i] * 3; d[p] = L[v]; d[p + 1] = L[v + 1]; d[p + 2] = L[v + 2]; d[p + 3] = b[i + 1]; }
+    g.putImageData(I, 0, 0); hechas.set(kc, c); return c;
   }
   const pon = (c, R, giro, al, x, y, sy) => { if (al <= .01 || R < 1) return; const g = ctx, q = g.globalAlpha; g.save(); g.globalAlpha = q * min(1, al); g.translate(x || 0, y || 0); if (sy) g.scale(1, sy); g.rotate(giro || 0); g.drawImage(c, -R, -R, R * 2, R * 2); g.restore(); g.globalAlpha = q; };
   // estallido de lenguas: n finura, tw cuánto se retuercen, h hueco del centro

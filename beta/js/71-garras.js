@@ -32,10 +32,10 @@ function gwRushTick(Q) {
   const r = Q.rush; if (!r) { Q._gwR = null; return; }
   if (!Q._gwR) { Q._gwR = { seen: new Set() }; rfx({ k: 'gwsnikt', x: Q.x, y: Q.y - 34, life: 0.6 }); rkSparks(Q.x + Math.cos(Q.angle) * 18, Q.y + Math.sin(Q.angle) * 18, 6, 220, GW_STEEL, Q.angle, 0.6); }
   Q._gwG = (Q._gwG || 0) + 1; if (Q._gwG % 3 === 0) rfx({ k: 'gwghost', x: Q.x, y: Q.y, a: Q.angle, life: 0.3 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a: Q.angle, life: 0.2 });
-  if (r.hitT) for (const e of r.hitT.keys()) if (!Q._gwR.seen.has(e)) { Q._gwR.seen.add(e); const ber = Q.berserkW > 0; gwMark(e.x, e.y, Q.angle + 0.7, e.r * 2.8, ber, 0.55); gwMark(e.x, e.y, Q.angle - 0.7, e.r * 2.8, ber, 0.55); rkSparks(e.x, e.y, 6, 320, ber ? GW_RED : GW_STEEL); rkGlow(e.x, e.y, 50, 0.15, GW_STEEL); game.shake = Math.max(game.shake, 4); }
+  if (r.hitT) for (const e of r.hitT.keys()) if (!Q._gwR.seen.has(e)) { Q._gwR.seen.add(e); const ber = Q.berserkW > 0; gwMark(e.x, e.y, Q.angle + (Q._gwR.seen.size % 2 ? .75 : -.75), e.r * 2.6, ber, 0.5); rkSparks(e.x, e.y, 6, 320, ber ? GW_RED : GW_STEEL); rkGlow(e.x, e.y, 50, 0.15, GW_STEEL); game.shake = Math.max(game.shake, 4); }
 }
 function gwDashTick(Q) {   // lanzamiento rápido (C): bala humana con estela
-  const d = Q.dash; if (!d || !d.charge) { if (Q._gwD) { Q._gwD = 0; const x = Q.x, y = Q.y; for (const s of [-1, 1]) gwMark(x + Math.cos(Q.angle) * 30, y + Math.sin(Q.angle) * 30, Q.angle + s * 0.8, 60, Q.berserkW > 0, 0.6); rkRing(x, y, 8, 110, 0.35, 5, GW_STEEL, 0); hkRocks(x, y, 8, 200); hkDust(x, y, 4, 12, 120); game.shake = Math.max(game.shake, 7); } return; }
+  const d = Q.dash; if (!d || !d.charge) { if (Q._gwD) { Q._gwD = 0; const x = Q.x, y = Q.y; gwMark(x + Math.cos(Q.angle) * 34, y + Math.sin(Q.angle) * 34, Q.angle + .8, 62, Q.berserkW > 0, 0.5); rkRing(x, y, 8, 110, 0.35, 5, GW_STEEL, 0); hkRocks(x, y, 8, 200); hkDust(x, y, 4, 12, 120); game.shake = Math.max(game.shake, 7); } return; }
   if (!Q._gwD) { Q._gwD = 1; rkRing(Q.x, Q.y, 10, 80, 0.3, 6, GW_GOLD, 0); hkDust(Q.x, Q.y, 5, 10, 120); }
   const a = Math.atan2(d.vy, d.vx); rfx({ k: 'gwghost', x: Q.x, y: Q.y, a, life: 0.22 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a, life: 0.25 });
 }

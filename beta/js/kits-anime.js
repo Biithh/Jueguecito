@@ -211,7 +211,7 @@
     meter: { max: 100, c: '#f97316', name: 'Calor' },
     atk: { t: 'melee', c: '#fde68a', look: 'kick', arc: 1.3, combo: 4, on: (h) => { gain(h.length * 4); if (inF('jambe')) for (const e of h) status(e, { burn: 15, bt: 2 }); } },
     ab: ['Collier Shoot', 7, 'Una patada voladora al cuello: saltas al enemigo y lo mandas lejos (130).', () => { const e = near(P.x, P.y, 1, 320)[0]; if (!e) return; leap(e, () => { hurt(e, 130, { kb: 80, stun: 0.5 }); say('Collier!', '#fde68a'); sfx('kick'); }, { t: 0.24, h: 40 }); }],
-    sec: ['Sky Walk', 9, 'Caminas por el aire: saltas a donde apuntas sin que te toquen y caes de una patada (90 alrededor).', () => { leap(320, () => blast(P.x, P.y, 130, 90, { kb: 30 }, '#fde68a')); }],
+    sec: ['Sky Walk', 9, 'Caminas por el aire: saltas a donde apuntas sin que te toquen y caes de una patada (90 alrededor).', () => { leap(320, () => blast(P.x, P.y, 130, 90, { kb: 30 }, '#ff8a2a')); }],
     ult: ['Ifrit Jambe', 'La pierna arde en azul: 8 patadas giratorias de fuego (60 cada una) que queman (25/s).', () => {
       form('jambe', 8, { dmg: true, aura: ['flame', '#3b82f6'] }); say('Ifrit Jambe', '#60a5fa', 24);
       rep(8, 0.2, k => { cone(180, TAU, 60, { burn: 25, bt: 3, kb: 15 }); slashes.push({ x: P.x, y: P.y, ang: k * 0.8, arc: 2.5, range: 170, t: 0, life: 0.2, style: 'nv', look: 'fire', col: '#3b82f6', flip: 1, follow: true }); }); }],

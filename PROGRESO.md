@@ -2626,5 +2626,11 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: base de día, de noche, en móvil, con efectos en «bajo» y en línea; todas las estaciones y minijuegos alcanzables a pie; los 7 minijuegos en ordenador y móvil; Olimpo con oleadas y sus 20 santuarios alcanzables.
 - Los otros seis mapas propios (Duat, Maravillas, Atlántida, Bifröst, Nautilus y Oz) también están modelados en 3D; todo se alcanza a pie. En línea, probados Oz, Nautilus y Atlántida.
 - Efectos de los personajes nuevos rehechos (`remates.js`): los 327 probados sin errores; el pico por fotograma queda por debajo de la ulti del Rey Hielo.
-- Propuesto, a la espera de que el usuario elija: aliento atómico nuevo para cada Godzilla (prototipo en `progreso/prototipos/alientos-godzilla.js`, sin meter en el juego).
+- Aliento atómico nuevo para cada Godzilla: metido el 24-12-2026 (`beta/js/alientos.js`).
 - Sin probar: el sonido de los minijuegos de oído y el rendimiento en un ordenador real.
+
+## Beta · efectos (24-12-2026)
+- Hecho: seis alientos de Godzilla; luz y ondas nuevas (`luces.js`); 19 ultis rehechas (`nuevas-12.js`, `nuevas-13.js`); estela propia en todas las embestidas (`estelas.js`); ocho materias nuevas de explosión y «ki», «luz», «corte» y «viento» rehechas (`estallidos.js`).
+- Probado: los 327 sin errores; en línea con seis personajes; efectos en alto y bajo, cinco mapas y móvil.
+- Pendiente de ojo: colas de Naruto Barión y dragona de Bayonetta, algo planas; círculos verdes de la C de Broly; rayas verdes de la ulti de Doom Slayer.
+- Sin probar: sonido de oído y rendimiento en un ordenador real.

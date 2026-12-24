@@ -476,6 +476,7 @@ const NV = (() => {
     if(z.sym){g.fillStyle=z.c2||'#fff';g.globalAlpha*=.6;g.font='bold '+Math.min(38,r*.48)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(z.sym,0,0)}
   }
   function drawZ(z,x,y,fade){
+    if(z.art==='code'&&z.r>400)return;   // la ulti de Neo la pinta nuevas-13.js
     const g=ctx,f=sat(z.t/z.life),c=z.col,r=z.r;
     g.save();g.translate(x,y);g.lineJoin='round';
     g.globalAlpha*=sat((z.life-z.t)/Math.min(.24,z.life*.3))*(.24+.76*sat(z.t/Math.min(.15,z.life*.15)));
