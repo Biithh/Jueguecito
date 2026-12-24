@@ -1445,7 +1445,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  }
  function over(cx,cy){
    if(!enabled())return;
-   ctx.save();ctx.globalCompositeOperation='lighter';
+   ctx.save();ctx.globalCompositeOperation='lighter';const lleno=impacts.length>12;   // un golpe a una multitud: el destello de cada uno basta, sin tantas chispas que se tapan entre sí
    for(let i=impacts.length-1;i>=0;i--){
      const e=impacts[i],f=(game.t-e.t)/e.life;
      if(f>=1||f<0){impacts.splice(i,1);continue}
@@ -1457,7 +1457,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
        ctx.restore();ctx.globalCompositeOperation='lighter';continue
      }
      if(efImpacto(ctx,0,0,0,e.crit?'#ffb32e':c,f,r*(e.crit?1.75:1.4),Math.floor(e.x*3+e.y+e.t*50),e.crit)){
-       ctx.globalCompositeOperation='lighter';glow(0,0,r*1.5,c,.3*o);sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?9:4,Math.floor(e.x),1.5);ctx.restore();continue
+       ctx.globalCompositeOperation='lighter';if(!lleno||i%3===0)glow(0,0,r*1.5,c,.3*o);if(!lleno||e.crit||i%2)sparks(r*1.85,f,c,h,o*.8,few?3:e.crit?(lleno?4:9):lleno?2:4,Math.floor(e.x),1.5);ctx.restore();continue
      }
      if(!few||e.crit)oval(0,0,r*(.4+f)*.7,r*(.4+f),0,h,2,o*.76);
      sparks(r*1.85,f,c,h,o,few?5:e.crit?18:10,Math.floor(e.x),4.8);
