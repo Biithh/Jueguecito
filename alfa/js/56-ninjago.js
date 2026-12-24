@@ -167,7 +167,7 @@ function znSueloHelado(g, x, y, R, rot, al) { const c = znHelada(Math.floor(Math
 function znFrostDraw(g, x, y, R, rot, al) {   // escarcha en el suelo: copo de 6 brazos con ramitas, como helechos de hielo
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = al; g.strokeStyle = 'rgba(224,242,254,.9)'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath();
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); g.moveTo(0, 0); g.lineTo(ca * R, sa * R); for (let j = 1; j <= 3; j++) { const d = R * j / 4, L = R * (0.32 - j * 0.06); for (const s2 of [-1, 1]) { const b = a + s2 * 0.7; g.moveTo(ca * d, sa * d); g.lineTo(ca * d + Math.cos(b) * L, sa * d + Math.sin(b) * L); } } }
-  g.stroke(); g.globalAlpha = al * 0.25; g.fillStyle = `rgb(${ZN_I})`; g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.fill(); g.restore();
+  g.stroke(); g.globalAlpha = al * 0.45; g.drawImage(cdSoft(ZN_I), -R, -R, R * 2, R * 2); g.restore();
 }
 
 // ---------------------------------------------------------------- Jay: nunchakus del rayo, arcos que saltan de mob en mob

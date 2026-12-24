@@ -197,7 +197,7 @@ aiReg('dd', {
       const e = rkOut(f), bz = (q) => { const u = 1 - q; return [u * u * o.x + 2 * u * q * o.cx + q * q * o.x1, u * u * o.y + 2 * u * q * o.cy + q * q * o.y1]; };
       const ox = o.x - x, oy = o.y - y, [px, py] = bz(e), [qx, qy] = bz(Math.max(0, e - 0.06));
       g.save();
-      for (let k = 1; k <= 5; k++) { const [sx, sy] = bz(Math.max(0, e - k * 0.05)); g.globalAlpha = 0.45 * (1 - k / 6); g.fillStyle = '#e5e7eb'; g.beginPath(); g.arc(sx - ox, sy - oy, 4 + k * 1.6, 0, TAU); g.fill(); }
+      for (let k = 1; k <= 5; k++) { const [sx, sy] = bz(Math.max(0, e - k * 0.05)); const q = 9 + k * 3; g.globalAlpha = 0.75 * (1 - k / 6); g.drawImage(cdSoft('229,231,235'), sx - ox - q, sy - oy - q, q * 2, q * 2); }
       const a = Math.atan2(py - qy, px - qx); g.translate(px - ox, py - oy); g.rotate(a); g.scale(1.6, 1.6);
       g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr('253,186,116'), -16, -6, 12, 12); g.globalCompositeOperation = 'source-over';
       g.fillStyle = '#9ca3af'; g.strokeStyle = '#1f2937'; g.lineWidth = 1; g.beginPath(); g.moveTo(7, 0); g.lineTo(2, -2.4); g.lineTo(-6, -2.4); g.lineTo(-6, 2.4); g.lineTo(2, 2.4); g.closePath(); g.fill(); g.stroke();

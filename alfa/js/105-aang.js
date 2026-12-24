@@ -306,7 +306,7 @@ aiReg('aa', {
       for (const s of [-1, 0, 1]) { const ox = x - Math.sin(a) * s * 7, oy = y + Math.cos(a) * s * 7; efCurvo(g, ox - Math.cos(a) * L, oy - Math.sin(a) * L, L, a - 0.5, a + 0.5); }
     } else if (k === 'aadrop') {   // gota de agua (sube y cae)
       const z = Math.max(0, o.z || 0); g.globalAlpha = 0.25 * (1 - f); g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 1, y + 2, o.s, o.s * 0.5, 0, 0, TAU); g.fill();
-      g.globalAlpha = 1 - f * f; g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(x, y - z, o.s, 0, TAU); g.fill(); g.fillStyle = '#e0f2fe'; g.beginPath(); g.arc(x - o.s * 0.3, y - z - o.s * 0.3, o.s * 0.35, 0, TAU); g.fill();
+      g.globalAlpha = 1 - f * f; lgGota(g, x, y - z, o.s, o.vx, (o.vy || 0) - (o.vz || 0), '#38bdf8', 1);
     } else if (k === 'aachip') {   // trozo de roca que salta
       const z = Math.max(0, o.z || 0); aaRock(g, x, y - z, o.s, o.seed || 1, (o.rot || 0) + f * 6, 1 - f * f);
     } else if (k === 'aapuff') { const R = 6 + rkOut(f) * 14; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr('249,115,22'), x - R, y - R, R * 2, R * 2); }

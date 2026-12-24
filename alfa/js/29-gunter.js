@@ -103,7 +103,7 @@ function drawGunterAir(cx, cy) {
     const x = o.x - cx, y = o.y - cy - o.z, a = Math.min(1, (1 - f) * 4);
     if (o.z > 2) { g.globalAlpha = 0.25 * a; g.fillStyle = '#000'; g.beginPath(); g.ellipse(o.x - cx, o.y - cy, 3, 1.5, 0, 0, TAU); g.fill(); }
     g.globalAlpha = a;
-    if (o.k === 'gudrop') { g.fillStyle = '#4ade80'; g.beginPath(); g.arc(x, y, 2.4, 0, TAU); g.fill(); g.fillStyle = '#dcfce7'; g.fillRect(x - 0.8, y - 1.2, 1, 1); continue; }
+    if (o.k === 'gudrop') { lgGota(g, x, y, 2.6, o.vx, (o.vy || 0) - (o.vz || 0), '#4ade80', 1); continue; }
     g.save(); g.translate(x, y); g.rotate(o.rot);
     if (o.k === 'gushard') { g.fillStyle = o.col; g.strokeStyle = '#14532d'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(-o.s * 0.6, -o.s * 0.35); g.lineTo(-o.s * 0.4, o.s * 0.4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-1, -1, 2, 1); }
     else { g.fillStyle = '#fef3c7'; g.strokeStyle = '#78350f'; g.lineWidth = 1; g.beginPath(); g.moveTo(5, 0); g.lineTo(0, -4); g.lineTo(-4, -1); g.lineTo(-2, 4); g.closePath(); g.fill(); g.stroke(); }
