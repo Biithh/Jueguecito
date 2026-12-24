@@ -1918,6 +1918,7 @@ function drawBullet(b, cx, cy) {
     case 'laser': {
       if (P && (P.c.id === 'armadura' && b.r > 12 || P.c.id === 'visor' && b.r === 8)) break;   // el Unirrayo ya se dibuja entero, del pecho a la punta
       if (P && P.c.id === 'omni') { drawOmLaser(b, x, y, a, b.r > 6); break; }   // Circuito y Alien X (89-omni.js)
+      if (efDardo(ctx, b, x, y, a, b.r > 6 ? 74 : 40, Math.max(5, b.r * 1.5), b.color || '#ef4444')) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(239,68,68,.45)'; ctx.lineWidth = b.r * 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * (b.r > 6 ? 60 : 26), y - Math.sin(a) * (b.r > 6 ? 60 : 26)); ctx.lineTo(x, y); ctx.stroke();
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
@@ -2109,6 +2110,7 @@ function drawBullet(b, cx, cy) {
       break;
     }
     case 'saberthrow': {   // espada de plasma girando
+      if (efSableGira(ctx, b, x, y, '#ff2a2a')) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const [w, col] of [[12, 'rgba(220,38,38,.35)'], [6, 'rgba(248,113,113,.85)'], [2.5, '#fff']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(26, 0); ctx.stroke(); }
       ctx.globalAlpha = 0.25; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; efCirc(ctx, 0, 0, 26);
@@ -2135,6 +2137,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'optic': {
+      if (efDardo(ctx, b, x, y, a, 58, Math.max(6, b.r * 1.5), '#ff2d2d')) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (const [w, col] of [[8, 'rgba(239,68,68,.45)'], [3, '#fee2e2']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 46, y - Math.sin(a) * 46); ctx.lineTo(x, y); ctx.stroke(); }
       ctx.restore(); break;
@@ -2161,7 +2164,7 @@ function drawBullet(b, cx, cy) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); hrect(-7, -2.2, 11, 4.4, 'rgba(226,232,240,.9)', '#64748b', 0.8, 1); hrect(-6, -1.4, 7, 2.8, '#38bdf8'); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10, 0); ctx.stroke(); hrect(-9, -3, 2, 6, '#64748b'); ctx.restore(); break;
     }
     case 'silkblade': {   // cuchilla bumerán blanca con hilo
-      if (P) { ctx.strokeStyle = 'rgba(248,250,252,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x), P.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); }
+      if (P) efHebra(ctx, P.x - (b.x - x), P.y - (b.y - y), x, y, 1.6, game.t, 0.85);
       ctx.save(); ctx.translate(x, y); ctx.rotate(game.t * 22);
       ctx.fillStyle = '#f8fafc'; ctx.beginPath(); for (let i = 0; i < 4; i++) { const aa = i * Math.PI / 2; ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(aa + 0.6) * b.r, Math.sin(aa + 0.6) * b.r, Math.cos(aa) * b.r * 1.3, Math.sin(aa) * b.r * 1.3); ctx.quadraticCurveTo(Math.cos(aa - 0.2) * b.r * 0.5, Math.sin(aa - 0.2) * b.r * 0.5, 0, 0); } ctx.fill();
       ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#b91c1c'; circle(0, 0, 3.5); ctx.fill();

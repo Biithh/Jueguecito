@@ -797,6 +797,24 @@ function efHumoSuave(col) {   // la hoja de humo a tamaño pequeño y sin grano,
   if (efHS.size > 40) efHS.delete(efHS.keys().next().value); efHS.set(col, c); return c;
 }
 
+function efDardo(g, b, x, y, a, L, w, col) {   // disparo láser: dardo de luz que se afina por detrás, con plasma que corre por dentro, núcleo blanco y destello en la punta
+  const T = efHoja('fx-plasma', col, 512, 256); if (!T) return false; b._ef3 = 3; if (b._efk === undefined) b._efk = srnd(Math.round(b.x * 3 + b.y * 5), 2907); const t = game.t, low = OPT.fx === 'bajo', H = efHoja('fx-halo', col, 64, 64), pul = 1 + 0.12 * Math.sin(t * 60 + b._efk * 9);
+  const forma = (l, h) => { g.beginPath(); g.moveTo(h * 0.8, 0); g.quadraticCurveTo(h * 0.45, -h, -h * 0.9, -h); g.quadraticCurveTo(-l * 0.5, -h * 0.75, -l, 0); g.quadraticCurveTo(-l * 0.5, h * 0.75, -h * 0.9, h); g.quadraticCurveTo(h * 0.45, h, h * 0.8, 0); };
+  g.save(); g.translate(x, y); g.rotate(a); if (H) { g.globalAlpha = 0.62; g.drawImage(H, -L * 0.9, -w * 1.7, L * 1.2, w * 3.4); }
+  { const G = g.createLinearGradient(w, 0, -L, 0); G.addColorStop(0, shadeColor(col, -0.15)); G.addColorStop(0.55, shadeColor(col, -0.3)); G.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.8; g.fillStyle = G; forma(L * 1.06, w * 0.68 * pul); g.fill(); } g.globalCompositeOperation = 'lighter';
+  { const G = g.createLinearGradient(w, 0, -L, 0); G.addColorStop(0, col); G.addColorStop(0.45, col); G.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.7; g.fillStyle = G; forma(L, w * 0.5 * pul); g.fill(); }
+  if (!low) { g.save(); forma(L * 1.05, w * 0.8); g.clip(); const o = ((t * 900 + b._efk * 400) % 380 + 380) % 380; g.globalAlpha = 0.9; g.scale(-1, 1); g.drawImage(T, o, 0, 130, 128, -w, -w * 1.1, L * 1.05 + w, w * 2.2); g.restore(); }
+  { const G = g.createLinearGradient(w * 0.6, 0, -L * 0.75, 0); G.addColorStop(0, '#fff'); G.addColorStop(0.5, 'rgba(255,255,255,.75)'); G.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = 1; g.fillStyle = G; forma(L * 0.75, w * 0.19); g.fill(); }
+  g.globalAlpha = 0.75; g.drawImage(cdSoft('255,246,240'), -w * 0.75, -w * 0.75, w * 1.5, w * 1.5);
+  g.restore(); return true;
+}
+function efSableGira(g, b, x, y, col) {   // sable de luz lanzado: hoja que se afina, empuñadura y abanico de luz que va dejando al girar
+  const H = efHoja('fx-halo', col, 64, 64); if (!H) return false; b._ef3 = 3; const low = OPT.fx === 'bajo', n = low ? 5 : 12, L = 34, s = 1; g.save(); g.translate(x, y); g.save(); g.globalAlpha = 0.3; g.drawImage(cdSoft('0,0,0'), -L + 8, -L * 0.6 + 14, L * 2, L * 1.4); g.restore(); g.rotate(b.rot);
+  const hoja = (h, l) => { g.beginPath(); g.moveTo(2, -h); g.lineTo(l - 5, -h * 0.85); g.quadraticCurveTo(l, 0, l - 5, h * 0.85); g.lineTo(2, h); g.closePath(); };
+  for (let i = n; i > 0; i--) { g.save(); g.rotate(-s * i * (low ? 0.3 : 0.17)); g.globalAlpha = 0.5 * Math.pow(1 - i / (n + 1), 1.5); g.fillStyle = col; hoja(4.5, L); g.fill(); g.beginPath(); g.moveTo(6, 0); g.arc(0, 0, L, 0, low ? 0.32 : 0.19); g.closePath(); g.fill(); g.restore(); }
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85; g.drawImage(H, -8, -15, L + 20, 30); g.fillStyle = col; g.globalAlpha = 0.95; hoja(4.2, L + 2); g.fill(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#fff'; hoja(2, L); g.fill();
+  hrect(-11, -3, 13, 6, '#8d97a5', '#15171c', 1.6, 1.5); g.fillStyle = '#20242c'; for (const k of [-9, -6.4, -3.8]) g.fillRect(k, -2.4, 1.3, 4.8); g.fillStyle = '#f2f6fa'; g.fillRect(-10, -2.2, 11, 1.1); g.restore(); return true;
+}
 function efCable(g, x0, y0, x1, y1, t, al) {   // cable de acero trenzado y tenso con garra de tres uñas clavada en (x1,y1): sombra en el suelo, brillo que corre y vibración leve
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 6) return; const a = Math.atan2(dy, dx), v = Math.sin(t * 46) * Math.min(3, L * 0.012), mx = (x0 + x1) / 2 - Math.sin(a) * v, my = (y0 + y1) / 2 + Math.cos(a) * v;
   const hilo = (ox, oy) => { g.beginPath(); g.moveTo(x0 + ox, y0 + oy); g.quadraticCurveTo(mx + ox, my + oy, x1 + ox, y1 + oy); }; g.save(); g.lineCap = 'butt'; g.lineJoin = 'round';
