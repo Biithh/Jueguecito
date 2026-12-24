@@ -1324,6 +1324,7 @@ function drawPlayer(cx, cy) {
   }
   ctx.fillStyle = 'rgba(0,0,0,.4)';
   ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
+  if (c.id === 'guerrero' && (P.kiCharge || P.windup && P.windup.kind === 'sphere')) gkCarga(P, x, y);
   if (P.fury > 0) efPoder(ctx, x, y, P.r + 11, 'oro', Math.min(1, P.fury * 1.5), game.t);
   if (P.aura > 0 && c.id !== 'aura') efAura(ctx, x, y, P.r + 13, '#4ade80', 0.75, game.t);
   if ((P.boost > 0 && c.id !== 'forjadora') || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
