@@ -69,7 +69,7 @@ function damageEnemy(e, base, fixed) {
   if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) {   // los golpes seguidos al mismo enemigo se suman en un solo número en vez de amontonarse (en línea no: el invitado solo recibe cada rótulo una vez)
     const T = e._nT; if (T && !net.role && game.t - T.n0 < 0.32 && T.t < T.life * 0.7) { T.n += d; T.cr = T.cr || crit; T.txt = Math.round(T.n) + (T.cr ? '!' : ''); T.size = Math.min(26, (T.cr ? 19 : 13) + Math.min(5, Math.log2(T.n / Math.max(1, T.n1)) * 2)); if (T.cr) { T.color = '#facc15'; T.bold = true; } T.t = Math.min(T.t, 0.07); T.x += (e.x - T.x) * 0.5; }
     else { if (T && T.t < 0.75 && !T.cr) T.life = Math.min(T.life, T.t + 0.14);   // la cifra nueva retira a la anterior del mismo enemigo: en los rayos continuos se amontonaban
-      addText(e.x + rand(-8, 8), e.y - e.r - 4, Math.round(d) + (crit ? '!' : ''), crit ? '#facc15' : '#ffffff', crit ? 19 : 13, crit); const q = texts[texts.length - 1]; q.n = q.n1 = d; q.cr = crit; q.n0 = game.t; e._nT = q; }
+      addText(e.x + rand(-8, 8), e.y - e.r - 4, Math.round(d) + (crit ? '!' : ''), crit ? '#facc15' : '#ffffff', crit ? (d < 12 ? 15 : 19) : 13, crit && d >= 12); const q = texts[texts.length - 1]; q.n = q.n1 = d; q.cr = crit; q.n0 = game.t; e._nT = q; }
   }
   if (game.mode && rule('cristal') && !fixed) { e.hp -= d; }   // cristal: todo hace el doble
   if (e.hp > 0 && P.execute && e.type !== 'jefe' && !e.dummy && !e.elite && e.hp < e.maxHp * P.execute) { e.hp = 0; addText(e.x, e.y - e.r - 14, '¡Ejecutado!', '#f87171', 12, true, 0.6); }
@@ -108,19 +108,18 @@ function killEnemy(e) {
   if (P.c.id === 'segador') { P.souls = (P.souls || 0) + (boss ? 25 : 1); if (Math.random() < 0.5) particles.push({ x: e.x, y: e.y, vx: (P.x - e.x) * 2, vy: (P.y - e.y) * 2, t: 0, life: 0.5, color: '#c7d2fe', size: 5 }); }
   if (P.ult >= 1 && !P.ultReadyShown) {
     P.ultReadyShown = true;
-    addText(P.x, P.y - 56, MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
+    addText(P.x, P.y + (boss ? 66 : -56), MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6);
     sfx('ready');
   }
   if (!boss) burst(e.x, e.y, e.t.color, 10, 180, 3);   // el estallido del jefe lo dibuja 159-derrota.js
   if (decals.length > 220) decals.shift();
-  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 1.5 : 1), color: boss ? jdCharco(e) : e.t.dark, t: 0, rot: Math.random() * TAU });
+  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 0.85 : 1), color: boss ? jdCharco(e) : e.t.dark, t: boss ? -JD_ROMPE : 0, jefe: boss, rot: Math.random() * TAU });
   if (boss) {
     stats.bosses++;
-    for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false });
-    spawnItemNear('cofre', e.x, e.y);
+    later(JD_ROMPE, () => { for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false }); spawnItemNear('cofre', e.x, e.y); });   // el botín sale con el estallido (159-derrota.js)
     game.shake = 9;
     game.boss = null;
-    game.arena = null;
+    game.arena = null; if (game.evT < 6) game.evT = 6;   // la ventisca, el gusano o el láser esperan a que se lea el cartel
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
     if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');

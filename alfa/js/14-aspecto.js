@@ -844,6 +844,7 @@ function drawHero(c, x, y, a, o) {
   const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
   const V = vdPose(o), stp = Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
   g.V = V; y -= Math.abs(stp) * 1.7 * V.m;   // pequeño rebote en cada paso
+  if (o.tend === 2) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); HAND_BUSY = 2; if (c.kind === 'strum') drawGuitar(0, 0, 0, 0); else if (H.weapon) H.weapon(g); HAND_BUSY = 0; ctx.restore(); return; }   // solo el arma, la que se le escapa al caer (158-caida.js)
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
   ctx.globalAlpha = a0 * fade;
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -859,7 +860,8 @@ function drawHero(c, x, y, a, o) {
   ctx.restore();
   ctx.save(); ctx.translate(-Math.abs(stp) * 0.7 * V.m + breath * 0.5, stp * 1.1 * V.m);   // las manos acompañan el paso
   HAND_BUSY = fnBusy(o.pl);
-  if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
+  if (o.tend) { }   // tendido: las manos y el arma van aparte
+  else if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
@@ -1337,6 +1339,7 @@ function drawPlayer(cx, cy) {
   }
   const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0;
   const thrown = (c.kind === 'boomer' || c.id === 'tirano' || c.id === 'giro' || c.id === 'estrella') && bullets.some(b => b.boomer && b.o === P);
+  if (c.id === 'triplet' && P.giant > 0) lgTambor(ctx, P, x, y);   // 160-llegadas.js
   if (P.transform > 0) {   // aura dorada de la transformación
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.restore(); efPoder(ctx, x, y, P.r + 12, 'oro', Math.min(1, P.transform * 2), game.t * 1.3);
@@ -1383,7 +1386,7 @@ function drawPlayer(cx, cy) {
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
-    else lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
+    else if (c.id === 'psiquico') lgMuro(ctx, P, x, y, P.r + 27); else lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
     ctx.globalAlpha = 1;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
@@ -1985,6 +1988,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     }
     case 'air':   // onda de aire: media luna brillante con estela
+      if (P && P.c.id === 'gloton') { lgSoplo(ctx, b, x, y, a); break; }
       if (b.ox !== undefined && P && P.c.id === 'prodigio') { dkFrente(ctx, b, b.ox - cx, b.oy - cy, x, y); break; }   // Smash de aire: las tres ondas forman un solo frente que se abre
       if (artGet('fx-halo')) { efLuna(ctx, x - Math.cos(a) * b.r * 0.8, y - Math.sin(a) * b.r * 0.8, a, b.r * 1.75, '#2dd4bf', 0.8, 0.95); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round';
@@ -2059,6 +2063,7 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'starwave') { ctx.fillStyle = '#fef9c3'; for (let k = -1; k <= 1; k++) { circle(b.r * 0.35, k * b.r * 0.55, 3); ctx.fill(); } }
       ctx.restore(); break;
     case 'card': {   // carta que gira (los ases brillan)
+      if (P && P.c.id === 'balatro' && lgNaipe(ctx, b, x, y, a)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot);
       if (b.ace) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = '#facc15'; circle(0, 0, 13); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
       ctx.fillStyle = b.ace ? '#fef08a' : '#fefce8'; ctx.strokeStyle = b.ace ? '#a16207' : '#78350f'; ctx.lineWidth = 1.2;
@@ -2099,7 +2104,7 @@ function drawBullet(b, cx, cy) {
     }
     case 'psy': {
       if (P && P.c.id === 'embaucador') { drawRgPsy(b, x, y); break; }
-      if (efBola(ctx, x, y, b.r * 1.6, '#a855f7', 1, a, b.x * 0.01)) break;
+      if (lgMente(ctx, b, x, y, a)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(168,85,247,.35)'; circle(x, y, b.r * 2); ctx.fill(); ctx.fillStyle = '#e9d5ff'; circle(x, y, b.r * 0.8); ctx.fill();
       ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, b.r * 1.4, game.t * 8, game.t * 8 + 4); ctx.stroke();
@@ -2323,10 +2328,7 @@ function render() {
     if (m.sphere || m.hammer) {   // esfera de energía o martillo cayendo
       const h = (1 - f) * 360;
       { const q = m.r * (0.3 + f * 0.7); ctx.globalAlpha = 0.2 + 0.4 * f; ctx.drawImage(cdSoft('6,10,24'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r, m.color, 0.35 + 0.6 * f, game.t); ctx.globalAlpha = 1; }
-      if (m.sphere) {   // la esfera baja hacia el suelo dejando una estela
-        const r = 30 + f * 70; ctx.save(); ctx.globalAlpha = 0.5; ctx.drawImage(cdSoft('90,190,255'), x - r * 0.9, y - h - r * 3.4, r * 1.8, r * 4); ctx.restore();
-        if (!efBola(ctx, x, y - h, r * 1.15, '#4cc3ff', 1, m.t * 2, 1)) { ctx.fillStyle = '#bae6fd'; circle(x, y - h, r); ctx.fill(); }
-      } else {
+      if (!m.sphere) {   // la esfera vuela por encima de todos: lgEsfera, más abajo
         ctx.save(); ctx.translate(x, y - h); ctx.globalAlpha = 0.9;
         ctx.fillStyle = '#4ade80'; ctx.fillRect(-60, -38, 120, 60); ctx.fillRect(-10, -150, 20, 120);
         ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 3; ctx.strokeRect(-60, -38, 120, 60);
@@ -2480,6 +2482,7 @@ function render() {
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar) drawFirePillar(x, y, f, m.r);
+    else if (m.sphere) lgEsfera(ctx, m, cx, cy, f);
     else if (m.coin) {
       const h = (1 - f) * 260, sq = Math.abs(Math.cos(m.t * 18)); if (efMoneda(ctx, x, y - h, 14, m.t * 14 + (m.x + m.y) * 0.1)) continue;
       ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(x, y - h, 10 * sq + 1.5, 10, 0, 0, TAU); ctx.fill();
@@ -3069,6 +3072,7 @@ function drawHud() {
       by += 28;
     }
   }
+  if (MOBILE && !paseo && !dhm) hudPausa(by);
   ctx.textAlign = 'center';
   if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
   panel(VW / 2 - 130, 18, 260, 60);
@@ -3153,13 +3157,13 @@ function drawWeaponBox() {
   panel(VW - 250, VH - 99, 236, 87);
   ctx.textAlign = 'left'; ctx.fillStyle = '#a3adba'; ctx.font = '12px Segoe UI, sans-serif';
   const line2 = (big, small, col) => {
-    ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = hudClaro(col || c.color); ctx.fillText(big, VW - 238, ay - 30);
-    ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; ctx.fillText(small, VW - 238, ay - 8);
+    ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = hudClaro(col || c.color); hudCabe(big, VW - 238, ay - 30, 212);
+    ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; hudCabe(small, VW - 238, ay - 8, 212);
   };
   if (c.kind === 'gun' && c.mag > 0) {
-    if (ultBuff('dragon') || P.permDragon) { ctx.fillText('¡Aliento de dragón!', VW - 238, ay - 58); line2('Munición infinita', 'Perdigones de fuego', '#f97316'); return; }
-    if (P.minigun) { ctx.fillText('Minigun', VW - 238, ay - 58); line2('Munición infinita', 'Mantén el clic', '#a3e635'); return; }
-    ctx.fillText(MOBILE ? 'Munición' : 'Munición · R recarga', VW - 238, ay - 58);
+    if (ultBuff('dragon') || P.permDragon) { hudCabe('¡Aliento de dragón!', VW - 238, ay - 58, 212); line2('Munición infinita', 'Perdigones de fuego', '#f97316'); return; }
+    if (P.minigun) { hudCabe('Minigun', VW - 238, ay - 58, 212); line2('Munición infinita', MOBILE ? 'Dispara solo' : 'Mantén el clic', '#a3e635'); return; }
+    hudCabe(MOBILE ? 'Munición' : 'Munición · R recarga', VW - 238, ay - 58, 212);
     const ms = magSize();
     ctx.textAlign = 'right';
     ctx.font = 'bold 34px Segoe UI, sans-serif';
@@ -3181,7 +3185,7 @@ function drawWeaponBox() {
       }
     }
   } else if (c.id === 'tinta') {
-    ctx.fillText(MOBILE ? 'Disparo · Habilidad cambia' : 'Disparo · clic derecho para cambiar', VW - 238, ay - 58);
+    hudCabe(MOBILE ? 'Disparo · Habilidad cambia' : 'Disparo · clic derecho para cambiar', VW - 238, ay - 58, 212);
     const s = INK_SHOTS[P.shotIdx];
     line2(s.name, '', s.color);
     INK_SHOTS.forEach((sh, i) => {
@@ -3191,27 +3195,27 @@ function drawWeaponBox() {
     });
     ctx.globalAlpha = 1;
   } else if (c.kind === 'gun') {
-    if (c.id === 'glacial') { ctx.fillText('Aliento de hielo · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
-    if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') ctx.fillText(`${c.weapon} · munición infinita`, VW - 238, ay - 58);
+    if (c.id === 'glacial') { hudCabe(MOBILE ? 'Aliento de hielo' : 'Aliento de hielo · mantén el clic', VW - 238, ay - 58, 212); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
+    if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') hudCabe(`${c.weapon} · munición infinita`, VW - 238, ay - 58, 212);
     const n = (c.id === 'genji' ? 3 : c.pellets || 1) + P.extraProj;
-    if (c.id === 'demonio') { ctx.fillText('Lanzallamas · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
-    if (c.id === 'pilota') { ctx.fillText(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
-    if (c.id === 'mancha') { ctx.fillText('Lanzapintura · gasta pintura', VW - 238, ay - 58); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
-    { const ar = tiroNom(c, n); line2(`${n} ${ar} por disparo`, sinMulti(c) ? 'Mantén el clic para seguir' : `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`); }
+    if (c.id === 'demonio') { hudCabe(MOBILE ? 'Lanzallamas' : 'Lanzallamas · mantén el clic', VW - 238, ay - 58, 212); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, MOBILE ? 'Se enfría al dejar de disparar' : 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
+    if (c.id === 'pilota') { hudCabe(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58, 212); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
+    if (c.id === 'mancha') { hudCabe('Lanzapintura · gasta pintura', VW - 238, ay - 58, 212); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
+    { const ar = tiroNom(c, n); line2(`${n} ${ar} por disparo`, sinMulti(c) ? (MOBILE ? 'Dispara solo al acercarte' : 'Mantén el clic para seguir') : `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`); }
   } else if (c.kind === 'orb') {
-    ctx.fillText('Orbes teledirigidos · sin recarga', VW - 238, ay - 58);
+    hudCabe('Orbes teledirigidos · sin recarga', VW - 238, ay - 58, 212);
     line2(`${P.orbCount} orbe${P.orbCount > 1 ? 's' : ''} por disparo`, `Cada orbe golpea hasta ${Math.min(8, P.orbHits)} veces`);
   } else if (c.kind === 'boomer') {
-    ctx.fillText(`${c.weapon} · vuelve a tu mano`, VW - 238, ay - 58);
+    hudCabe(`${c.weapon} · vuelve a tu mano`, VW - 238, ay - 58, 212);
     line2(`${P.boomerCount} ${tiroNom(c, P.boomerCount)}`, 'Golpea a la ida y a la vuelta');
   } else if (c.kind === 'spin') {
-    ctx.fillText('Giro: clic para lanzarte', VW - 238, ay - 58);
+    hudCabe(MOBILE ? 'Giro: te lanzas solo' : 'Giro: clic para lanzarte', VW - 238, ay - 58, 212);
     line2(`Velocidad ${Math.round(P.speed)}`, P.boost > 0 ? '¡Turbo activado!' : 'Eres invencible al girar');
   } else if (c.kind === 'melee') {
-    ctx.fillText(`${c.weapon} · cuerpo a cuerpo`, VW - 238, ay - 58);
+    hudCabe(`${c.weapon} · cuerpo a cuerpo`, VW - 238, ay - 58, 212);
     line2(`Alcance ${Math.round(c.reach * P.reachMult)}`, P.aura > 0 ? `Piel radiactiva: ${P.aura} daño/s` : MOBILE ? 'Ataca solo al acercarte' : 'Mantén clic para atacar');
   } else {
-    ctx.fillText(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`, VW - 238, ay - 58);
+    hudCabe(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`, VW - 238, ay - 58, 212);
     const bonus = Math.min(P.comboCap, P.combo * 0.05);
     ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = P.combo > 0 ? '#facc15' : '#e8ecf1';
     ctx.fillText(`Combo x${P.combo}`, VW - 238, ay - 30);
@@ -3220,7 +3224,7 @@ function drawWeaponBox() {
     const ph = (game.t % beatLen()) / beatLen();
     FRETS.forEach((col, i) => {
       ctx.globalAlpha = i === Math.floor(game.t / beatLen()) % 5 ? 1 - ph * 0.7 : 0.25;
-      ctx.fillStyle = col; circle(VW - 120 + i * 20, ay - 36, 7); ctx.fill();
+      ctx.fillStyle = col; circle(VW - 104 + i * 18, ay - 36, 6.5); ctx.fill();
     });
     ctx.globalAlpha = 1;
   }
@@ -3243,12 +3247,13 @@ function drawAbilityBox() {
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `bold ${busy ? 11 : left > 0 ? 16 : 13}px Segoe UI, sans-serif`;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
   const label = left > 0 && !busy ? String(Math.ceil(left)) : busy ? 'ACTIVA' : '';
-  if (label) { if (left > 0 && !busy) ctx.font = '900 22px Segoe UI, sans-serif'; const ly = cyy + (busy ? 4 : 8); ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
+  if (label) { if (left > 0 || busy) ctx.drawImage(cdSoft('2,4,10'), cxx - r * 1.05, cyy - r * 1.05, r * 2.1, r * 2.1); ctx.lineJoin = 'round'; ctx.lineWidth = busy ? 4 : 5; ctx.strokeStyle = 'rgba(2,4,10,.92)'; if (left > 0 && !busy) ctx.font = '900 22px Segoe UI, sans-serif'; const ly = cyy + (busy ? 4 : 8);   // fondo oscuro tras la cifra: se lee también sobre un emblema blanco
+    ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
   ctx.textAlign = 'left';
   ctx.fillStyle = hudClaro(c.color); ctx.font = 'bold 16px Segoe UI, sans-serif';
-  ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
+  hudCabe(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30, w - 88);
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
-  ctx.fillText(abilityTxt(left), x + 76, y + 50);
+  { const s = abilityTxt(left), q = ctx.measureText(esTxt(s)).width > w - 80 ? s.split(' · ') : [s]; q.forEach((t, i) => hudCabe(i ? t[0].toUpperCase() + t.slice(1) : t, x + 76, y + (q.length > 1 ? 47 : 50) + i * 16, w - 88)); }   // si es largo, en dos líneas
 }
 function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
   const c = P.c;
@@ -3272,6 +3277,13 @@ function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
   else if (left > 0) st = 'Recargando habilidad…';
   if (MOBILE) st = st.replace(/clic derecho/i, 'Habilidad').replace('Mueve el ratón para apuntarlo', 'Mueve el dedo para apuntarlo');
   return st;
+}
+const HUD_PA = { y: 0, t: 0, px: -1 }; function hudPausa(by) {   // en el móvil, el botón de pausa va debajo de la última barra; baja al momento y solo sube cuando llevan un rato sin salir barras
+  if (by >= HUD_PA.y || game.t < HUD_PA.t - 9) { HUD_PA.y = by; HUD_PA.t = game.t; } else if (game.t - HUD_PA.t > 4) { HUD_PA.y = by; HUD_PA.t = game.t; }
+  if (by >= HUD_PA.y) HUD_PA.t = game.t; const px = Math.round((HUD_PA.y + 2) * innerHeight / VH); if (px !== HUD_PA.px) { HUD_PA.px = px; $('tbPause').style.setProperty('--py', px + 'px'); }
+}
+function hudCabe(s, x, y, w) {   // escribe con la letra puesta y, si no cabe en w, la encoge lo justo
+  s = esTxt(String(s)); const f = ctx.font, n = ctx.measureText(s).width; if (n > w) { const m = /(\d+(?:\.\d+)?)px/.exec(f), z = +m[1]; ctx.font = f.replace(m[0], Math.max(z * 0.62, z * w / n - 0.05).toFixed(2) + 'px'); } ctx.fillText(s, x, y, w); ctx.font = f;
 }
 function hudC(x, y, f) {   // el emblema de la C al final de su barra; mientras recarga se abre como un reloj
   if (MOBILE) return; const r = 17; x -= 3; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();

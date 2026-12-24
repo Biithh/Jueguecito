@@ -795,7 +795,7 @@ function frame(now, manual) {
     if (state === 'playing') update(dt);
     else if (state === 'netguest') guestUpdate(dt);
     else if (state === 'dead') {
-      updateEffects(dt);
+      updateEffects(dt); caeCorro(dt);
       game.deathT -= dt;
       if (game.deathT <= 0) showGameOver();
     }
