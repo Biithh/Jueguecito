@@ -109,7 +109,7 @@ chatgpt N P MU
 grok P X PH
 gemini D F SD
 copilot P H HU
-perplexity G M GS
+perplexity H M HS
 metaai D H OP
 duo F P BV
 vegeta W U AU
