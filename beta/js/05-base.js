@@ -65,7 +65,7 @@ function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu()
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
     if (taps.length >= 7) { taps = []; askDevPassword(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
-function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
+function closePanel() { lobbyPanel = null; Armario.cierra(); keys.clear(); mouse.down = false; showOverlay(null); }
 function lobbyPanelKey(e, num) {
   if (lobbyPanel === 'mjPanel') { MJ.tecla(e); return; }
   if (e.code === 'Escape') { closePanel(); return; }
@@ -96,8 +96,8 @@ $('btnSynClose').addEventListener('click', closePanel);
 $('btnPerkReset').addEventListener('click', () => { if (state === 'netguest') return; lobbyPick(lastCharIdx); openPanel('perkPanel'); addText(me.x, me.y - 50, 'Sin mejoras', '#94a3b8', 15, true, 1); });
 $('btnLeave').addEventListener('click', leaveFriend);
 // cambiar de personaje dentro de la base
-function lobbyPick(i) {
-  closePanel();
+function lobbyPick(i, prueba) {   // prueba: variante que se prueba en la arena sin tenerla (armario.js)
+  Armario.prueba = prueba || null; closePanel();
   const c = CHARS[i];
   lastCharIdx = i; store('asedio_pj', String(i));
   if (state === 'netguest') { guestJoin(i); return; }   // en la base de un amigo: se lo pido al anfitrión

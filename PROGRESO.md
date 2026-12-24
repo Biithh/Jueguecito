@@ -2688,3 +2688,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · fusiones (24-12-2026)
 - Hecho: animación de unión propia de cada pareja (danza, pendientes Potara, Finn dentro de Jake, las dos IA girando), fichas con el estilo nuevo, aura, tiempo que queda, luces de la C y los cuatro ataques conjuntos redibujados con los mismos daños.
 - Probado: 327 personajes, móvil y en línea (simulado) sin errores; de 0 a 11 ms más por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído y con dos personas de verdad.
+
+## Beta · variantes en el gachapón (24-12-2026)
+- Hecho: las 70 variantes salen del gachapón (cápsula irisada), se canjean por fragmentos y se ven con candado en el vestuario; a quien ya llevaba una puesta se le queda.
+- Probado: 4000 tiradas simuladas (ninguna repetida ni de un personaje que falte), las 70 variantes en partida, los 327 personajes y móvil, sin errores.
+- Economía: cambia. Las variantes eran gratis y ahora hay que conseguirlas.

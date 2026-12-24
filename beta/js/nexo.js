@@ -50,7 +50,7 @@ window.nexo=(()=>{
     const test=document.createElement('button');test.className='tryHero';test.textContent='Probar';
     test.onclick=()=>{
       const prev=lastCharIdx;
-      lobbyPick(i);lastCharIdx=prev;store('asedio_pj',String(prev));
+      lobbyPick(i,Armario.vista);lastCharIdx=prev;store('asedio_pj',String(prev));
       game.preview=true;me.x=ARENA.x+120;me.y=ARENA.y+275;giveLobbyUlt(me);updateCam();
       banner('Prueba · '+c.name,'E para cargar la ulti · Esc para volver')
     };
@@ -78,7 +78,7 @@ window.nexo=(()=>{
  document.body.append(quick);
  const end=document.createElement('button');end.className='btn primary';end.textContent='Salir de prueba';end.style='position:fixed;top:15%;left:45%;z-index:9';end.hidden=true;
  document.body.append(end);
- end.onclick=()=>{end.hidden=true;goMenu();openPanel('menu')};
+ end.onclick=()=>{end.hidden=true;Armario.prueba=null;goMenu();openPanel('menu')};
  setInterval(()=>{end.hidden=!(game.preview&&state==='playing'&&!lobbyPanel)},120);
  const ready=()=>state==='playing'&&game.lobby&&!game.preview&&!lobbyPanel&&!game.inspect&&!MOBILE;
  setInterval(()=>{quick.hidden=!ready()||VW<850},120);

@@ -19,16 +19,16 @@ const GZ_STYLES = [
 const GZ_X = {};   // estilos añadidos en 110-godzillas.js (Última y Earth): { melee, ab, ult, tick, speed, armor, crack, plate, body, head, beam, gc, ground, air }
 const GZ_BLUE = '96,165,250', GZ_ICE = '191,219,254', GZ_FIRE = '251,146,60', GZ_GOLD = '253,224,71', GZ_PURP = '192,132,252', GZ_W = '255,255,255';
 const GZ_FORM_T = [0, 75, 180, 660];   // segundos de partida para la 1.ª, 2.ª, 3.ª y 4.ª forma de Shin
-function gzStyle() { const s = store('asedio_kaiju_estilo'); return GZ_STYLES.some(q => q[0] === s) ? s : 'mv'; }
+function gzStyle() { const s = Armario.mira('kaiju') ?? Armario.elegida('kaiju', store('asedio_kaiju_estilo') || 'mv'); return GZ_STYLES.some(q => q[0] === s) ? s : 'mv'; }
 const gzOf = Q => (Q && Q.gz) || gzStyle();
 
 // ---------------------------------------------------------------- vestuario: elegir estilo
 function gzStyleHtml() {
   const cur = gzStyle();
-  return `<div class="ab"><b style="color:#7dd3fc">Estilo</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${GZ_STYLES.map(([id, nm]) => `<button class="btn${id === cur ? ' primary' : ''}" data-gz="${id}" style="padding:4px 10px">${nm}</button>`).join('')}</div>${GZ_STYLES.find(q => q[0] === cur)[2]}${cur === 'shin' ? `<div style="margin-top:6px"><b style="color:#fca5a5">Forma para probar en la base y el Laboratorio</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${['Normal (por tiempo)', '1.ª', '2.ª', '3.ª', '4.ª'].map((nm, f) => `<button class="btn${f === gzTestForm() ? ' primary' : ''}" data-gzf="${f}" style="padding:3px 9px">${nm}</button>`).join('')}</div></div>` : ''}</div>`;
+  return Armario.botones('kaiju', GZ_STYLES.map(([id, name]) => ({ id, name })), cur, `${GZ_STYLES.find(q => q[0] === cur)[2]}${cur === 'shin' ? `<div style="margin-top:6px"><b style="color:#fca5a5">Forma para probar en la base y el Laboratorio</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${['Normal (por tiempo)', '1.ª', '2.ª', '3.ª', '4.ª'].map((nm, f) => `<button class="btn${f === gzTestForm() ? ' primary' : ''}" data-gzf="${f}" style="padding:3px 9px">${nm}</button>`).join('')}</div></div>` : ''}`);
 }
 function gzStyleBind() {
-  document.querySelectorAll('[data-gz]').forEach(b => b.addEventListener('click', () => { store('asedio_kaiju_estilo', b.dataset.gz); buildMenu(); }));
+  Armario.enlaza('kaiju', id => store('asedio_kaiju_estilo', id));
   document.querySelectorAll('[data-gzf]').forEach(b => b.addEventListener('click', () => { store('asedio_shin_forma', b.dataset.gzf); buildMenu(); }));
 }
 function gzTestForm() { const f = +(store('asedio_shin_forma') || 0); return f >= 1 && f <= 4 ? f : 0; }

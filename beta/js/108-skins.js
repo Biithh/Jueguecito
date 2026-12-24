@@ -11,7 +11,7 @@
 const SKINS = {}, SKD = {}, SKZ = {};   // SKZ[fx]: dibujo de zonas 'evoz' propias de una skin
 function skBase(charId, name, desc) { SKINS[charId] = [{ id: '', name, desc }]; }
 function skAdd(charId, def) { def.char = charId; (SKINS[charId] || (SKINS[charId] = [])).push(def); SKD[def.id] = def; }   // si no hay skBase, la primera es la normal
-function skChosen(charId) { const L = SKINS[charId], s = store('asedio_skin_' + charId) || ''; return !L ? '' : L.some(q => q.id === s) ? s : L[0].id; }
+function skChosen(charId) { const L = SKINS[charId], s = Armario.elegida(charId, store('asedio_skin_' + charId) || ''); return !L ? '' : L.some(q => q.id === s) ? s : L[0].id; }   // solo si la tienes (armario.js)
 function skOf(Q) { return Q && Q.c && Q.c.skin ? SKD[Q.c.skin] || null : null; }
 function skMake(base, id) {   // copia del personaje con los cambios de la skin
   const d = SKD[id]; if (!d) return base;
@@ -19,7 +19,7 @@ function skMake(base, id) {   // copia del personaje con los cambios de la skin
   const o = d.c || {};
   return Object.assign({}, base, o, { skin: id, ability: Object.assign({}, base.ability, o.ability || {}), ult: Object.assign({}, base.ult, o.ult || {}) });
 }
-function skView(c) { return SKINS[c.id] ? skMake(c, skChosen(c.id)) : c; }   // lo que se ve en el vestuario
+function skView(c) { return SKINS[c.id] ? skMake(c, Armario.mira(c.id) ?? skChosen(c.id)) : c; }   // lo que se ve en el vestuario
 function skPerks(base, d) {
   const L = (d.perks || []).map(q => Object.assign({ tier: 2 }, q)), c = skMake(base, d.id), E = d.evo || {};
   if (E.ab) L.push({ id: 'evo_ab', tier: 2, max: 1, kind: 'Habilidad', name: E.ab[0], desc: `Mejora «${c.ability.name}»: ${E.ab[1]}`, apply: () => { P.evoAb = true; } });
@@ -55,15 +55,8 @@ function skHookEvo(charId) {
 }
 
 // ---------------------------------------------------------------- vestuario: botones con la ficha de cada skin
-function skStyleHtml(charId) {
-  const L = SKINS[charId], cur = skChosen(charId), d = L.find(q => q.id === cur);
-  return `<div class="ab"><b style="color:#fde68a">Skin</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${L.map(q => `<button class="btn${q.id === cur ? ' primary' : ''}" data-sk="${q.id}" style="padding:3px 9px 3px 4px;display:flex;align-items:center;gap:5px"><canvas width="64" height="64" style="width:32px;height:32px" data-skc="${q.id}"></canvas>${q.name}</button>`).join('')}</div>${d.desc}</div>`;
-}
-function skStyleBind(charId) {
-  const base = CHARS.find(c => c.id === charId);
-  document.querySelectorAll('[data-sk]').forEach(b => b.addEventListener('click', () => { store('asedio_skin_' + charId, b.dataset.sk); buildMenu(); }));
-  document.querySelectorAll('[data-skc]').forEach(cv => { const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); try { withCtx(g, () => drawAvatar(skMake(base, cv.dataset.skc), 16, 17, 0.5, { t: 1.3, scale: 0.55 })); } catch (e) { } });
-}
+function skStyleHtml(charId) { const L = SKINS[charId], cur = Armario.mira(charId) ?? skChosen(charId); return L.length < 2 ? '' : Armario.botones(charId, L, cur, L.find(q => q.id === cur).desc); }
+function skStyleBind(charId) { Armario.enlaza(charId, id => store('asedio_skin_' + charId, id)); }
 
 // ---------------------------------------------------------------- ganchos de dibujo y de juego (los llama el núcleo)
 function skGround(cx, cy) { skSync(); for (const Q of players) { if (Q.dead) continue; const d = skOf(Q); if (d && d.ground) d.ground(Q, cx, cy); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }

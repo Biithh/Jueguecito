@@ -24,7 +24,7 @@ function rollRarity(min) {
 function gachaPull(n) {
   const price = GACHA.price[n]; if (getCoins() < price) return null;
   setCoins(getCoins() - price);
-  let pity = getPity(); const out = [], seen = new Set(getUnlocked());
+  let pity = getPity(); const out = [], seen = new Set(getUnlocked()), vistas = new Set();
   for (let k = 0; k < n; k++) {
     let rar = rollRarity();
     if (pity + 1 >= GACHA.pity) rar = 'legendario';   // legendario asegurado
@@ -32,6 +32,7 @@ function gachaPull(n) {
     if (last && n === 10 && !out.some(o => RAR_ORDER.indexOf(o.rar) >= 2) && RAR_ORDER.indexOf(rar) < 2) rar = 'epico';   // la de 10 trae al menos un épico
     if (last && n === 5 && !out.some(o => RAR_ORDER.indexOf(o.rar) >= 1) && rar === 'comun') rar = 'raro';   // la de 5, al menos un raro
     pity = rar === 'legendario' ? 0 : pity + 1;
+    const v = Armario.saca(rar, vistas); if (v) { vistas.add(v.k); const nueva = !Armario.tiene(v.de, v.id), f = nueva ? 0 : RARITY[rar].dup; if (nueva) Armario.da(v.de, v.id); else setFrags(getFrags() + f); out.push({ id: v.de, vr: v.k, rar, isNew: nueva, frags: f }); continue; }   // una variante
     const pool = gachaPool(rar), id = pool[Math.floor(Math.random() * pool.length)];
     const isNew = !seen.has(id) && store('asedio_todos') !== '1';
     if (isNew) { seen.add(id); unlockChar(id); out.push({ id, rar, isNew: true, frags: 0 }); }
@@ -62,9 +63,9 @@ function drawGachaMachine(x, y, s, crank, shake, t, balls) {
   hcirc(0, -92, 8, '#facc15', '#a16207', 2);
   ctx.restore();
 }
-function drawCapsule(x, y, r, col, open, rot) {   // cápsula de dos mitades; open (0..1) separa las mitades
+function drawCapsule(x, y, r, col, open, rot, irisada) {   // cápsula de dos mitades; open (0..1) separa las mitades
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
-  for (const s of [-1, 1]) { ctx.save(); ctx.translate(0, s * open * r * 0.9); ctx.beginPath(); ctx.arc(0, 0, r, s < 0 ? Math.PI : 0, s < 0 ? TAU : Math.PI); ctx.closePath(); ctx.fillStyle = s < 0 ? col : '#f8fafc'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+  for (const s of [-1, 1]) { ctx.save(); ctx.translate(0, s * open * r * 0.9); ctx.beginPath(); ctx.arc(0, 0, r, s < 0 ? Math.PI : 0, s < 0 ? TAU : Math.PI); ctx.closePath(); ctx.fillStyle = irisada ? Armario.iris(ctx, r, performance.now() / 700 + s) : s < 0 ? col : '#f8fafc'; ctx.fill(); if (irisada && s < 0) { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); } ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
   ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.45 - open * r * 0.9, r * 0.22, r * 0.12, -0.5, 0, TAU); ctx.fill();
   ctx.restore();
 }
@@ -74,14 +75,17 @@ function buildGachaPanel() {
   const coins = getCoins(), frags = getFrags(), pity = getPity();
   $('gachaInfo').innerHTML = `<b>🪙 ${coins}</b> monedas · <b style="color:#c084fc">💎 ${frags}</b> fragmentos · legendario asegurado en <b style="color:#facc15">${GACHA.pity - pity}</b> tiradas`;
   for (const n of [1, 5, 10]) { const b = $('gacha' + n); b.disabled = coins < GACHA.price[n] || !!(gachaAnim && gachaAnim.phase !== 'done'); b.innerHTML = `Tirar ×${n}<small>${GACHA.price[n]} monedas${n === 5 ? ' · -10 %' : n === 10 ? ' · -20 %' : ''}</small>`; }
-  $('gachaRates').innerHTML = RAR_ORDER.slice().reverse().map(k => `<span style="color:${RARITY[k].col}">${RARITY[k].name} ${Math.round(RARITY[k].p * 100)} %</span>`).join(' · ') + ' · ×5: al menos un Raro · ×10: al menos un Épico · repetido = fragmentos';
+  $('gachaRates').innerHTML = RAR_ORDER.slice().reverse().map(k => `<span style="color:${RARITY[k].col}">${RARITY[k].name} ${Math.round(RARITY[k].p * 100)} %</span>`).join(' · ') + ` · ×5: al menos un Raro · ×10: al menos un Épico · repetido = fragmentos<br><span class="girisa">Cápsula irisada</span>: variante de un personaje que ya tienes (hasta ${Math.round(Armario.TOCA * 100)} % de las cápsulas, nunca repetida)`;
   startGachaLoop();
 }
-function buildGachaShop() {   // canjear fragmentos por un personaje concreto
-  const frags = getFrags(), locked = CHARS.filter(c => !isUnlocked(c.id)).sort((a, b) => RAR_ORDER.indexOf(charRarity(b.id)) - RAR_ORDER.indexOf(charRarity(a.id)));
-  $('gachaShop').innerHTML = locked.length ? locked.map(c => { const R = RARITY[charRarity(c.id)], ok = frags >= R.cost; return `<button class="gtile${ok ? '' : ' no'}" data-id="${c.id}" style="border-color:${R.col}"><canvas width="96" height="96"></canvas><b style="color:${c.color}">${c.name}</b><i style="color:${R.col}">${R.name}</i><span>💎 ${R.cost}</span></button>`; }).join('') : '<div class="subtitle">¡Ya tienes a todos los personajes!</div>';
-  $('gachaShop').querySelectorAll('.gtile').forEach(el => { const c = CHARS.find(q => q.id === el.dataset.id); const g = el.querySelector('canvas').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); withCtx(g, () => drawAvatar(c, 24, 26, 0.5, { t: 1.3, scale: 0.85 }));
-    el.addEventListener('click', () => { if (gachaRedeem(c.id)) { buildGachaPanel(); buildGachaShop(); buildMenu(); $('gachaMsg').textContent = `¡${c.name} desbloqueado con fragmentos!`; } }); });
+function buildGachaShop() {   // canjear fragmentos por un personaje o una variante concretos
+  const frags = getFrags(), orden = (a, b) => RAR_ORDER.indexOf(b.rar) - RAR_ORDER.indexOf(a.rar), T = Armario.todas(), box = $('gachaShop');
+  const P1 = CHARS.filter(c => !isUnlocked(c.id)).map(c => ({ c, rar: charRarity(c.id), name: c.name, col: c.color })).sort(orden), V = T.filter(v => isUnlocked(v.de) && !Armario.tiene(v.de, v.id)).map(v => ({ v, rar: v.rar, name: v.name, col: Armario.ficha(v).color, sub: CHARS.find(c => c.id === v.de).name })).sort(orden);
+  const grupo = (tit, l, vacio) => { const h = document.createElement('h3'); h.className = 'gtit'; h.innerHTML = tit; box.append(h); if (!l.length) { const p = document.createElement('p'); p.className = 'gvacio'; p.textContent = vacio; box.append(p); return; }
+    for (const q of l) { const R = RARITY[q.rar], b = document.createElement('button'); b.className = 'gtile' + (frags >= R.cost ? '' : ' no') + (q.v ? ' gvar' : ''); b.style.borderColor = R.col; b.innerHTML = `<canvas width="96" height="96"></canvas><b style="color:${q.col}">${q.name}</b>${q.sub ? `<small>${q.sub}</small>` : ''}<i style="color:${R.col}">${R.name}</i><span>${R.cost} 💎</span>`;
+      const cv = b.querySelector('canvas'); if (q.v) cv.getContext('2d').drawImage(Armario.retrato(q.v, 96), 0, 0); else cv.getContext('2d').drawImage(Taller.icon(q.c, false, 96), 0, 0);
+      b.addEventListener('click', () => { if (q.v ? Armario.canjea(q.v) : gachaRedeem(q.c.id)) { buildGachaPanel(); buildGachaShop(); buildMenu(); $('gachaMsg').textContent = `¡${q.name} desbloqueado con fragmentos!`; } }); box.append(b); } };
+  box.innerHTML = ''; grupo('Personajes', P1, '¡Tienes todos los personajes!'); grupo(`Variantes <small>${T.filter(v => Armario.tiene(v.de, v.id)).length} de ${T.length} · solo de personajes que ya tienes</small>`, V, 'No te falta ninguna variante de tus personajes.');
 }
 function gachaTab(which) { $('gTabPull').classList.toggle('on', which === 'pull'); $('gTabShop').classList.toggle('on', which === 'shop'); $('gachaPullBox').style.display = which === 'pull' ? '' : 'none'; $('gachaShop').style.display = which === 'shop' ? '' : 'none'; if (which === 'shop') buildGachaShop(); }
 function doGacha(n) {
@@ -93,10 +97,10 @@ function doGacha(n) {
 }
 function startGachaLoop() { cancelAnimationFrame(gachaRaf); let last = performance.now(); const step = now => { const dt = Math.min(0.033, (now - last) / 1000); last = now; drawGachaStage(dt); if ($('gachaPanel').classList.contains('show')) gachaRaf = requestAnimationFrame(step); }; gachaRaf = requestAnimationFrame(step); }
 const portraitCache = {};
+function varPortrait(k) { return portraitCache[k] || (portraitCache[k] = Armario.retrato(Armario.de(k), 240)); }
 function charPortrait(id) {   // retrato pequeño ya dibujado (no se vuelve a pintar cada fotograma)
   if (portraitCache[id]) return portraitCache[id];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 120; const g = cv.getContext('2d'), c = CHARS.find(q => q.id === id);
-  withCtx(g, () => drawAvatar(c, 60, 64, 0.35, { t: 1.3, scale: 2.3 })); return portraitCache[id] = cv;
+  return portraitCache[id] = Taller.icon(CHARS.find(q => q.id === id), false, 240);
 }
 // ---------- física de las bolas: dentro de la cúpula y, al salir, por el suelo
 const GM = { x: 170, y: 190, s: 1.5 };   // la máquina en el escenario
@@ -129,10 +133,11 @@ function drawResultCard(k, x, y, cw, ch, f, t) {   // la carta del personaje que
   ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, f * 1.5);
   if (RAR_ORDER.indexOf(r.rar) >= 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.rotate(t * 0.8); for (let j = 0; j < 10; j++) { ctx.rotate(TAU / 10); ctx.fillStyle = R.glow + '44'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -ch * 0.75); ctx.lineTo(10, -ch * 0.75); ctx.closePath(); ctx.fill(); } ctx.restore(); }
   const cg = ctx.createLinearGradient(0, -ch / 2, 0, ch / 2); cg.addColorStop(0, '#1e1b2e'); cg.addColorStop(1, R.glow + '66'); ctx.fillStyle = cg; rrect(-cw / 2, -ch / 2, cw, ch, 12); ctx.fill(); ctx.strokeStyle = R.col; ctx.lineWidth = 3; ctx.stroke();
-  const pr = charPortrait(r.id), ps = Math.min(cw, ch - 50) * 0.95; ctx.drawImage(pr, -ps / 2, -ch / 2 + 4, ps, ps);
-  ctx.textAlign = 'center'; ctx.fillStyle = c.color; ctx.font = `bold ${n === 1 ? 18 : 13}px Segoe UI, sans-serif`; ctx.fillText(c.name, 0, ch / 2 - 32);
-  ctx.fillStyle = R.col; ctx.font = `bold ${n === 1 ? 14 : 11}px Segoe UI, sans-serif`; ctx.fillText(R.name, 0, ch / 2 - 18);
-  ctx.fillStyle = r.isNew ? '#4ade80' : '#c084fc'; ctx.fillText(r.isNew ? '¡NUEVO!' : `+${r.frags} 💎`, 0, ch / 2 - 5);
+  const vr = r.vr && Armario.de(r.vr); if (vr) { ctx.strokeStyle = Armario.iris(ctx, 0, t * 1.2); ctx.lineWidth = 5; rrect(-cw / 2, -ch / 2, cw, ch, 12); ctx.stroke(); }
+  const pr = vr ? varPortrait(r.vr) : charPortrait(r.id), ps = Math.min(cw, ch - 50) * 0.95; ctx.drawImage(pr, -ps / 2, -ch / 2 + 4, ps, ps);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `bold ${n === 1 ? 18 : 13}px Segoe UI, sans-serif`; hudCabe(vr ? vr.name : c.name, 0, ch / 2 - 36, cw - 14, n === 1 ? 18 : 13, 'bold ');
+  ctx.fillStyle = R.col; ctx.font = `bold ${n === 1 ? 14 : 11}px Segoe UI, sans-serif`; hudCabe(vr ? 'Variante de ' + c.name : R.name, 0, ch / 2 - 21, cw - 14, n === 1 ? 14 : 11, 'bold ');
+  ctx.fillStyle = r.isNew ? '#4ade80' : '#c084fc'; ctx.fillText(r.isNew ? '¡NUEVO!' : `+${r.frags} 💎`, 0, ch / 2 - 8);
   ctx.restore();
 }
 function drawGachaStage(dt) {
@@ -162,9 +167,9 @@ function drawGachaStage(dt) {
     // cápsulas y cartas
     A.caps.forEach((c, k) => {
       if (c.opened) { c.openT += dt; const p = S.at(k), f = clamp((c.openT - 0.25) / 0.35, 0, 1);
-        if (c.openT < 0.5) { drawCapsule(c.x, c.y - c.openT * 30, c.r, c.col, Math.min(1, c.openT / 0.25), 0); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(Math.min(1, c.openT / 0.5) * Math.PI); const gl = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 4); gl.addColorStop(0, '#fff'); gl.addColorStop(0.3, c.col); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; circle(c.x, c.y, c.r * 4); ctx.fill(); ctx.restore(); }
+        if (c.openT < 0.5) { drawCapsule(c.x, c.y - c.openT * 30, c.r, c.col, Math.min(1, c.openT / 0.25), 0, A.res[k].vr); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(Math.min(1, c.openT / 0.5) * Math.PI); const gl = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.r * 4); gl.addColorStop(0, '#fff'); gl.addColorStop(0.3, c.col); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; circle(c.x, c.y, c.r * 4); ctx.fill(); ctx.restore(); }
         if (f > 0) drawResultCard(k, p.x, p.y, S.cw, S.ch, f, t); return; }
-      const bob = phase === 'pick' ? Math.sin(t * 3 + k) * 4 : 0; drawCapsule(c.x, c.y + bob, c.r, c.col, 0, c.rot || 0);
+      const bob = phase === 'pick' ? Math.sin(t * 3 + k) * 4 : 0; drawCapsule(c.x, c.y + bob, c.r, c.col, 0, c.rot || 0, A.res[k].vr);
       if (phase === 'pick') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 5 + k); ctx.strokeStyle = c.col; ctx.lineWidth = 3; circle(c.x, c.y + bob, c.r + 6); ctx.stroke(); ctx.restore(); }
     });
     if (phase === 'pick') { ctx.fillStyle = '#fbcfe8'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Toca las cápsulas para abrirlas', W / 2, 20);

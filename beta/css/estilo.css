@@ -159,7 +159,7 @@
 .ach.best { height: auto; overflow: visible; }
 
 /* gachapón */
-#gachaCv { width: min(760px, 94vw); height: auto; aspect-ratio: 2 / 1; border-radius: 16px; border: 2px solid #f472b6; box-shadow: 0 0 30px rgba(244,114,182,.25); display: block; cursor: pointer; }
+#gachaCv { width: min(760px, 94vw, max(300px, calc((100vh - 372px) * 2))); height: auto; aspect-ratio: 2 / 1; border-radius: 16px; border: 2px solid #f472b6; box-shadow: 0 0 30px rgba(244,114,182,.25); display: block; cursor: pointer; }
 .gbtns { display: flex; gap: 10px; justify-content: center; margin: 10px 0 4px; flex-wrap: wrap; }
 .gbtn { display: flex; flex-direction: column; align-items: center; min-width: 150px; background: #db2777 !important; border-color: #f9a8d4 !important; }
 .gbtn small { font-size: 11px; opacity: .85; font-weight: 600; }
@@ -170,6 +170,14 @@
 .gtile { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #1a1d2a; border: 2px solid; border-radius: 12px; padding: 6px; cursor: pointer; font: inherit; color: #e5e7eb; }
 .gtile canvas { width: 48px; height: 48px; } .gtile b { font-size: 13px; } .gtile i { font-style: normal; font-size: 11px; font-weight: 700; } .gtile span { font-size: 12px; color: #c084fc; font-weight: 800; }
 .gtile.no { opacity: .5; cursor: default; }
+.gtit { grid-column: 1 / -1; margin: 6px 0 0; text-align: left; font-size: 15px; color: #f9a8d4; } .gtit small { color: #cbd5e1; font-weight: 600; font-size: 12px; margin-left: 6px; }
+.gvacio { grid-column: 1 / -1; margin: 0; text-align: left; color: #94a3b8; font-size: 13px; } .gtile small { font-size: 11px; color: #cbd5e1; }
+.gvar { background: linear-gradient(140deg, rgba(255,122,184,.16), rgba(110,200,255,.14) 55%, rgba(138,255,193,.12)), #1a1d2a; }
+.girisa { font-weight: 800; background: linear-gradient(90deg, #ff7ab8, #ffd166, #8affc1, #6ec8ff, #c79bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* variantes en el vestuario */
+.variantes b small { color: #cbd5e1; font-weight: 600; margin-left: 6px; } .vfila { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.vbtn { padding: 3px 10px 3px 4px !important; display: flex; align-items: center; gap: 5px; } .vbtn canvas { width: 40px; height: 40px; }
+.vbtn.falta { border: 2px solid var(--rar) !important; background: #14161f !important; color: #cbd5e1; } .vbtn.falta canvas { filter: grayscale(.85) brightness(.6); } .vbtn.falta.primary canvas { filter: none; } .vbtn.falta span::before { content: '🔒 '; font-size: 11px; }
 .tile .rar { font-weight: 800; }
 
 /* panel del modo Laboratorio */
