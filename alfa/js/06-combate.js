@@ -143,7 +143,7 @@ function throwBoomer() {
     const a = P.angle + (n > 1 ? (i - (n - 1) / 2) * 0.32 : 0);
     bulletOut(P.x + Math.cos(a) * 18, P.y + Math.sin(a) * 18, a, c.projSpeed, c.dmg * P.wDmg, {
       life: 4, hitsLeft: 999, r: c.bulletSize, color: c.color, knock: c.knock, boomer: true, range: c.range, dist: 0,
-      style: c.bstyle, poison: P.poison, spinHit: c.id === 'gyro' ? 1 : 0 });
+      style: c.bstyle, poison: P.poison, spinHit: c.id === 'gyro' ? 1 : 0, bounces: c.id === 'tron' && P.discBounce ? 3 : 0 });
   }
   stats.shots++;
   P.recoil = 1;

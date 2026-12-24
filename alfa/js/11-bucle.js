@@ -274,6 +274,7 @@ function updateOwnedBullets(dt, Q) {
       if (Math.random() < 0.5) particles.push({ x: b.x, y: b.y, vx: rand(-20, 20), vy: rand(-20, 20), t: 0, life: 0.3, color: b.color, size: 3 });
     }
     if (b.boomer) {
+      if (b.style === 'pshield' && P.healShield) for (const Q of players) if (Q !== P && !Q.dead && !(b._cu || (b._cu = [])).includes(Q) && d2(Q.x, Q.y, b.x, b.y) < (Q.r + b.r + 8) ** 2) { b._cu.push(Q); asP(Q, () => heal(6)); addText(Q.x, Q.y - 44, '+6', '#f9a8d4', 15, true, 0.8); gmCatch(Q); }   // legendaria de Steven: el escudo cura al compañero que toca
       if (!b.ret) { b.dist += b.sp * dt; if (b.dist >= b.range) { b.ret = true; b.hit = []; if (P.spearTraps && b.style === 'spear') zones.push({ type: 'spikes', x: b.x, y: b.y, r: 60, t: 0, life: 3, tick: 0, dps: 30 * P.trapMult }); } }
       else {
         const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, s = b.sp * 1.15;
@@ -362,6 +363,10 @@ function updateOwnedBullets(dt, Q) {
         if (P.c.id === 'sombra' && b.boomer && synHas(P, 'liga') && !e.dead) stun(e, 0.4);
         if (b.tusk >= 2 && !b.holed) { b.holed = true; spawnHole(e.x, e.y, b.tusk); }
         b.hitsLeft--;
+        if (b.boomer && !b.ret && b.bounces > 0) {   // escudo del Capitán América y disco de Tron: salta de enemigo en enemigo antes de volver a la mano
+          const nx = nearestEnemy(b.x, b.y, 320, b.hit);
+          if (nx) { b.bounces--; const a = Math.atan2(nx.y - b.y, nx.x - b.x); b.vx = Math.cos(a) * b.sp; b.vy = Math.sin(a) * b.sp; b.dist = Math.min(b.dist, b.range - Math.hypot(nx.x - b.x, nx.y - b.y) - 30); b.target = nx; if (b.style === 'tdisc') rkSparks(e.x, e.y, 6, 300, '120,240,255', a, 0.9); break; }
+        }
         if (b.hitsLeft <= 0 && b.ric > 0) {   // rebota hacia otro enemigo
           const nx = nearestEnemy(b.x, b.y, 380, b.hit);
           if (nx) { b.ric--; b.hitsLeft = 1; const a = Math.atan2(nx.y - b.y, nx.x - b.x); b.vx = Math.cos(a) * b.sp; b.vy = Math.sin(a) * b.sp; b.rot = a; b.life = Math.max(b.life, 0.6); continue; }
