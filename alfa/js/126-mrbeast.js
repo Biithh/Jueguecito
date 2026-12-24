@@ -100,7 +100,7 @@ function mbCircle() {
   const e = nearestEnemy(tx, ty, 160); if (e) { tx = e.x; ty = e.y; }
   P.mbCirc = MB_CT; P.mbCX = clamp(tx, 40, WORLD.w - 40); P.mbCY = clamp(ty, 40, WORLD.h - 40); P.mbTick = 0;
   rkRing(P.mbCX, P.mbCY, 10, MB_CR, 0.35, 5, '239,68,68', 3); kjDust(P.mbCX, P.mbCY, 14, 0.5);
-  rfx({ k: 'mbword', x: P.mbCX, y: P.mbCY - MB_CR - 18, w: '¡Último en salir del círculo!', life: 1.4 });
+  rfx({ k: 'mbword', x: P.mbCX, y: P.mbCY - MB_CR + 42, w: '¡Último en salir del círculo!', life: 1.4 });
   sfx('whistle');
 }
 function mbCircleEnd() {   // el último que quede dentro... se lleva el confeti
@@ -201,7 +201,7 @@ aiReg('mb', {
       g.restore();
     } else if (o.k === 'mbword') {
       const al = f < 0.12 ? f / 0.12 : f > 0.75 ? (1 - f) / 0.25 : 1, s = f < 0.12 ? rkBack(f / 0.12) : 1;
-      g.save(); g.globalAlpha = al; g.translate(x, y); g.scale(s, s); g.font = `900 ${o.big ? 24 : 16}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = '#0f172a'; g.strokeText(o.w, 0, 0); g.fillStyle = o.big ? '#facc15' : '#fff'; g.fillText(o.w, 0, 0); g.restore();
+      g.save(); g.globalAlpha = al; g.translate(x, y); g.scale(s, s); g.font = `italic 900 ${o.big ? 28 : 21}px Segoe UI, sans-serif`; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = o.big ? '#3a1c02' : '#4a0a0e'; g.strokeText(o.w, 0, 0); g.fillStyle = o.big ? '#facc15' : '#fff'; g.fillText(o.w, 0, 0); g.restore();
     }
   },
 });

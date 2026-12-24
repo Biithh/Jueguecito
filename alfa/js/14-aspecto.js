@@ -3069,6 +3069,7 @@ function drawHud() {
       by += 28;
     }
   }
+  if (MOBILE && !paseo && !dhm) hudPausa(by);
   ctx.textAlign = 'center';
   if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
   panel(VW / 2 - 130, 18, 260, 60);
@@ -3153,13 +3154,13 @@ function drawWeaponBox() {
   panel(VW - 250, VH - 99, 236, 87);
   ctx.textAlign = 'left'; ctx.fillStyle = '#a3adba'; ctx.font = '12px Segoe UI, sans-serif';
   const line2 = (big, small, col) => {
-    ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = hudClaro(col || c.color); ctx.fillText(big, VW - 238, ay - 30);
-    ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; ctx.fillText(small, VW - 238, ay - 8);
+    ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = hudClaro(col || c.color); hudCabe(big, VW - 238, ay - 30, 212);
+    ctx.font = '13.5px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1'; hudCabe(small, VW - 238, ay - 8, 212);
   };
   if (c.kind === 'gun' && c.mag > 0) {
-    if (ultBuff('dragon') || P.permDragon) { ctx.fillText('¡Aliento de dragón!', VW - 238, ay - 58); line2('Munición infinita', 'Perdigones de fuego', '#f97316'); return; }
-    if (P.minigun) { ctx.fillText('Minigun', VW - 238, ay - 58); line2('Munición infinita', 'Mantén el clic', '#a3e635'); return; }
-    ctx.fillText(MOBILE ? 'Munición' : 'Munición · R recarga', VW - 238, ay - 58);
+    if (ultBuff('dragon') || P.permDragon) { hudCabe('¡Aliento de dragón!', VW - 238, ay - 58, 212); line2('Munición infinita', 'Perdigones de fuego', '#f97316'); return; }
+    if (P.minigun) { hudCabe('Minigun', VW - 238, ay - 58, 212); line2('Munición infinita', MOBILE ? 'Dispara solo' : 'Mantén el clic', '#a3e635'); return; }
+    hudCabe(MOBILE ? 'Munición' : 'Munición · R recarga', VW - 238, ay - 58, 212);
     const ms = magSize();
     ctx.textAlign = 'right';
     ctx.font = 'bold 34px Segoe UI, sans-serif';
@@ -3181,7 +3182,7 @@ function drawWeaponBox() {
       }
     }
   } else if (c.id === 'tinta') {
-    ctx.fillText(MOBILE ? 'Disparo · Habilidad cambia' : 'Disparo · clic derecho para cambiar', VW - 238, ay - 58);
+    hudCabe(MOBILE ? 'Disparo · Habilidad cambia' : 'Disparo · clic derecho para cambiar', VW - 238, ay - 58, 212);
     const s = INK_SHOTS[P.shotIdx];
     line2(s.name, '', s.color);
     INK_SHOTS.forEach((sh, i) => {
@@ -3191,27 +3192,27 @@ function drawWeaponBox() {
     });
     ctx.globalAlpha = 1;
   } else if (c.kind === 'gun') {
-    if (c.id === 'glacial') { ctx.fillText('Aliento de hielo · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
-    if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') ctx.fillText(`${c.weapon} · munición infinita`, VW - 238, ay - 58);
+    if (c.id === 'glacial') { hudCabe(MOBILE ? 'Aliento de hielo' : 'Aliento de hielo · mantén el clic', VW - 238, ay - 58, 212); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
+    if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') hudCabe(`${c.weapon} · munición infinita`, VW - 238, ay - 58, 212);
     const n = (c.id === 'genji' ? 3 : c.pellets || 1) + P.extraProj;
-    if (c.id === 'demonio') { ctx.fillText('Lanzallamas · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
-    if (c.id === 'pilota') { ctx.fillText(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
-    if (c.id === 'mancha') { ctx.fillText('Lanzapintura · gasta pintura', VW - 238, ay - 58); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
-    { const ar = tiroNom(c, n); line2(`${n} ${ar} por disparo`, sinMulti(c) ? 'Mantén el clic para seguir' : `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`); }
+    if (c.id === 'demonio') { hudCabe(MOBILE ? 'Lanzallamas' : 'Lanzallamas · mantén el clic', VW - 238, ay - 58, 212); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, MOBILE ? 'Se enfría al dejar de disparar' : 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
+    if (c.id === 'pilota') { hudCabe(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58, 212); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
+    if (c.id === 'mancha') { hudCabe('Lanzapintura · gasta pintura', VW - 238, ay - 58, 212); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
+    { const ar = tiroNom(c, n); line2(`${n} ${ar} por disparo`, sinMulti(c) ? (MOBILE ? 'Dispara solo al acercarte' : 'Mantén el clic para seguir') : `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`); }
   } else if (c.kind === 'orb') {
-    ctx.fillText('Orbes teledirigidos · sin recarga', VW - 238, ay - 58);
+    hudCabe('Orbes teledirigidos · sin recarga', VW - 238, ay - 58, 212);
     line2(`${P.orbCount} orbe${P.orbCount > 1 ? 's' : ''} por disparo`, `Cada orbe golpea hasta ${Math.min(8, P.orbHits)} veces`);
   } else if (c.kind === 'boomer') {
-    ctx.fillText(`${c.weapon} · vuelve a tu mano`, VW - 238, ay - 58);
+    hudCabe(`${c.weapon} · vuelve a tu mano`, VW - 238, ay - 58, 212);
     line2(`${P.boomerCount} ${tiroNom(c, P.boomerCount)}`, 'Golpea a la ida y a la vuelta');
   } else if (c.kind === 'spin') {
-    ctx.fillText('Giro: clic para lanzarte', VW - 238, ay - 58);
+    hudCabe(MOBILE ? 'Giro: te lanzas solo' : 'Giro: clic para lanzarte', VW - 238, ay - 58, 212);
     line2(`Velocidad ${Math.round(P.speed)}`, P.boost > 0 ? '¡Turbo activado!' : 'Eres invencible al girar');
   } else if (c.kind === 'melee') {
-    ctx.fillText(`${c.weapon} · cuerpo a cuerpo`, VW - 238, ay - 58);
+    hudCabe(`${c.weapon} · cuerpo a cuerpo`, VW - 238, ay - 58, 212);
     line2(`Alcance ${Math.round(c.reach * P.reachMult)}`, P.aura > 0 ? `Piel radiactiva: ${P.aura} daño/s` : MOBILE ? 'Ataca solo al acercarte' : 'Mantén clic para atacar');
   } else {
-    ctx.fillText(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`, VW - 238, ay - 58);
+    hudCabe(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`, VW - 238, ay - 58, 212);
     const bonus = Math.min(P.comboCap, P.combo * 0.05);
     ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = P.combo > 0 ? '#facc15' : '#e8ecf1';
     ctx.fillText(`Combo x${P.combo}`, VW - 238, ay - 30);
@@ -3220,7 +3221,7 @@ function drawWeaponBox() {
     const ph = (game.t % beatLen()) / beatLen();
     FRETS.forEach((col, i) => {
       ctx.globalAlpha = i === Math.floor(game.t / beatLen()) % 5 ? 1 - ph * 0.7 : 0.25;
-      ctx.fillStyle = col; circle(VW - 120 + i * 20, ay - 36, 7); ctx.fill();
+      ctx.fillStyle = col; circle(VW - 104 + i * 18, ay - 36, 6.5); ctx.fill();
     });
     ctx.globalAlpha = 1;
   }
@@ -3247,9 +3248,9 @@ function drawAbilityBox() {
     ctx.strokeText(label, cxx, ly); ctx.fillText(label, cxx, ly); }
   ctx.textAlign = 'left';
   ctx.fillStyle = hudClaro(c.color); ctx.font = 'bold 16px Segoe UI, sans-serif';
-  ctx.fillText(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30);
+  hudCabe(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : c.ability.name, x + 76, y + 30, w - 88);
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
-  ctx.fillText(abilityTxt(left), x + 76, y + 50);
+  { const s = abilityTxt(left), q = ctx.measureText(esTxt(s)).width > w - 80 ? s.split(' · ') : [s]; q.forEach((t, i) => hudCabe(i ? t[0].toUpperCase() + t.slice(1) : t, x + 76, y + (q.length > 1 ? 47 : 50) + i * 16, w - 88)); }   // si es largo, en dos líneas
 }
 function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
   const c = P.c;
@@ -3273,6 +3274,13 @@ function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
   else if (left > 0) st = 'Recargando habilidad…';
   if (MOBILE) st = st.replace(/clic derecho/i, 'Habilidad').replace('Mueve el ratón para apuntarlo', 'Mueve el dedo para apuntarlo');
   return st;
+}
+const HUD_PA = { y: 0, t: 0, px: -1 }; function hudPausa(by) {   // en el móvil, el botón de pausa va debajo de la última barra; baja al momento y solo sube cuando llevan un rato sin salir barras
+  if (by >= HUD_PA.y || game.t < HUD_PA.t - 9) { HUD_PA.y = by; HUD_PA.t = game.t; } else if (game.t - HUD_PA.t > 4) { HUD_PA.y = by; HUD_PA.t = game.t; }
+  if (by >= HUD_PA.y) HUD_PA.t = game.t; const px = Math.round((HUD_PA.y + 2) * innerHeight / VH); if (px !== HUD_PA.px) { HUD_PA.px = px; $('tbPause').style.setProperty('--py', px + 'px'); }
+}
+function hudCabe(s, x, y, w) {   // escribe con la letra puesta y, si no cabe en w, la encoge lo justo
+  s = esTxt(String(s)); const f = ctx.font, n = ctx.measureText(s).width; if (n > w) { const m = /(\d+(?:\.\d+)?)px/.exec(f), z = +m[1]; ctx.font = f.replace(m[0], Math.max(z * 0.62, z * w / n - 0.05).toFixed(2) + 'px'); } ctx.fillText(s, x, y, w); ctx.font = f;
 }
 function hudC(x, y, f) {   // el emblema de la C al final de su barra; mientras recarga se abre como un reloj
   if (MOBILE) return; const r = 17; x -= 3; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
