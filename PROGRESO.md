@@ -2634,3 +2634,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: los 327 sin errores; en línea con seis personajes; efectos en alto y bajo, cinco mapas y móvil.
 - Pendiente de ojo: colas de Naruto Barión y dragona de Bayonetta, algo planas; círculos verdes de la C de Broly; rayas verdes de la ulti de Doom Slayer.
 - Sin probar: sonido de oído y rendimiento en un ordenador real.
+
+## Beta · menú principal (24-12-2026)
+- Hecho: logo modelado en 3D, entrada letra a letra, personajes que saltan a la isla, picado hasta la base, vuelta con Esc, ajustes encima del menú.
+- Probado: ordenador, móvil en vertical y apaisado, teclado y ratón, jugador nuevo con tutorial, pausa en partida y en línea. Sin probar: sonidos de oído.

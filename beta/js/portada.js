@@ -203,7 +203,7 @@
    <div class="aTags"><b>${ROLES.find(q=>q[0]===roleOf(c.id))[1]}</b><span>${c.weapon}</span><span>${c.hp} PV</span></div>
    <p class="aDesc"><b>${c.ult.name}</b>　${c.ult.desc}</p>
    <div class="aRow"><button class="bright" data-a="trial">${open?'Jugar retos':'Probar en la base'}　→</button><button data-a="menu">Vestuario · ${CHARS.length}</button><button data-a="map">Mapas</button></div></article></div>
-   <footer><div class="chapters"></div><div class="aList"></div><div class="aBottom"><label><input type="checkbox"> Omitir portada</label><span>←　→　 Cambiar personaje　 ·　 Esc　Nexo</span></div></footer></main>`;
+   <footer><div class="chapters"></div><div class="aList"></div><div class="aBottom"><span></span><span>←　→　 Cambiar personaje　 ·　 Esc　Nexo</span></div></footer></main>`;
    const find=k=>home.querySelector('[data-a='+k+']');
    btn(find('base'),()=>home.close());
    btn(find('fx81'),show81);
@@ -212,7 +212,6 @@
    btn(find('skills'),()=>skills(c,()=>book(current)));
    btn(find('map'),()=>{home.close();openPanel('mapsPanel')});
    btn(find('trial'),()=>{if(open)return challenges(CHARS.indexOf(c),true);find('menu').click();queueMicrotask(()=>$('detail').querySelector('.tryHero')?.click())});
-   const box=home.querySelector('input');box.checked=store('asedio_skipAtlas')==='1';box.onchange=()=>store('asedio_skipAtlas',box.checked?'1':'0');
    home.querySelector('.aArt').append(art(current));
    chapters.forEach((s,i)=>{const b=btn(document.createElement('button'),()=>book(i*8));b.textContent='0'+(i+1)+'　'+s;b.classList.toggle('on',i===(current>>3));home.querySelector('.chapters').append(b)});
    for(let j=0;j<8;j++){
@@ -248,5 +247,4 @@
   skills(CHARS.find(v=>v.id==='kaiju'),()=>book(current),0,false,gzStyle(),gzTestForm()||3)
  }
  if(location.hash==='#animaciones')show81();
- else if(store('asedio_skipAtlas')!=='1')display();
 })();

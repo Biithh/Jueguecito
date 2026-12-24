@@ -776,7 +776,9 @@ function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
   } else if ((NZ.mal = 0, NZ.m < .0178) && NZ.i) { NZ.bien += s; if (NZ.bien > NZ.tarda) { NZ.sube = NZ.t; nitidezNivel(NZ_VUELVE[NZ.i]); } } else NZ.bien = 0;
 }
 function frame(now, manual) {
-  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); if (!manual) nitidezAuto((now - lastT) / 1000);
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)), enMenu = !manual && typeof Menu !== 'undefined' && Menu.on;
+  if (enMenu) { let solo = true; try { solo = Menu.cuadro(dt); } catch (err) { console.error(err); Menu.on = false; document.body.classList.remove('enmenu'); $('mp').hidden = true; } if (solo) { lastT = now; requestAnimationFrame(frame); return; } }   // menú principal: el juego de debajo espera
+  if (!manual && !enMenu) nitidezAuto((now - lastT) / 1000);
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)
   if (!manual && (state === 'playing' || state === 'netguest')) { frameAvg = frameAvg * 0.97 + dt * 0.03; if (frameAvg > 0.026) autoFew = true; else if (frameAvg < 0.019) autoFew = false; }

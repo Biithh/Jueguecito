@@ -510,7 +510,8 @@ function upgradesHtml() {
   }).join('');
 }
 function pauseGame() {
-  if (state !== 'playing' || (game && game.lobby)) return;
+  if (state !== 'playing') return;
+  if (game && game.lobby) { if (typeof Menu !== 'undefined' && !net.role && !(me && me.capL > 0)) Menu.abre(); return; }   // en la base, Esc sube al menú principal
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();

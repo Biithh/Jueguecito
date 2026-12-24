@@ -6,8 +6,16 @@
 <title>Asedio 2.0 · Alpha 8.2 · Origen</title><link rel="stylesheet" href="css/nexo.css">
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="css/atlas.css">
-<link rel="stylesheet" href="css/minijuegos.css"></head>
+<link rel="stylesheet" href="css/minijuegos.css">
+<link rel="stylesheet" href="css/menu.css"></head>
 <body>
+<!-- menú principal (js/menu.js): va lo primero para que se vea mientras carga lo demás -->
+<div id="mp"><canvas id="mpLienzo" role="img" aria-label="Asedio"></canvas>
+  <nav aria-label="Menú principal">
+    <button id="mpJugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5 21 12 5 21.5Z"/></svg>Jugar</button>
+    <button id="mpAjustes"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 1.9.8L19 3l2.9 2.900-1.700 2.600.8 1.900 3 .6v4l-3 .6-.8 1.900 1.700 2.600L19 23l-2.600-1.700-1.900.7L14 25h-4l-.6-3-1.900-.7L5 23l-2.900-2.900 1.700-2.600-.8-1.900-3-.6v-4l3-.6.8-1.900L2.100 5.900 5 3l2.600 1.800 1.900-.8zM12 8.200a4.800 4.800 0 1 0 0 9.600 4.800 4.800 0 0 0 0-9.600"/></svg>Ajustes</button>
+  </nav>
+</div>
 <canvas id="c"></canvas>
 <div id="touchUI">
   <div class="tb" id="tbAb" data-k="Space">Habi-<br>lidad</div>
@@ -153,6 +161,7 @@
     <button class="btn" id="btnExport">⬇ Exportar mi partida</button>
     <button class="btn" id="btnImport">⬆ Importar partida</button>
     <button class="btn" id="btnTuto">🎓 Repetir tutorial</button>
+    <button class="btn" id="btnAMenu">⏏ Menú principal</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
   </div>
   <div class="help" id="saveMsg" style="min-height:20px">Guarda tus monedas, personajes y logros en un archivo para llevarlos a otro navegador u ordenador.</div>
@@ -436,5 +445,6 @@
 <script src="js/15-online.js"></script>
 <script src="js/nexo.js"></script>
 <script src="js/portada.js"></script>
+<script src="js/menu.js"></script>
 </body>
 </html>

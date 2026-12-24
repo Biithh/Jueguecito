@@ -1,0 +1,30 @@
+/* menú principal (js/menu.js) */
+#mp{position:fixed;inset:0;z-index:30;overflow:hidden;background:radial-gradient(circle at 70% 52%,#4a36a6,#17104a 80%);touch-action:manipulation}
+#mp[hidden]{display:none}
+#mp.fuera{opacity:0;transition:opacity .28s;pointer-events:none}
+#mp:not(.sale) #mpLienzo{cursor:default}
+#mpLienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.enmenu #options{z-index:40;background:radial-gradient(ellipse at 50% 40%,rgba(28,16,78,.72),rgba(8,4,28,.9))}
+body.enmenu #btnAMenu{display:none}
+#mp nav{position:absolute;left:var(--tx,6vw);top:var(--ty,45vh);width:min(var(--tw,360px),370px);display:grid;gap:14px}
+#mp.alto nav{left:50%;top:auto;bottom:max(7vh,calc(28px + env(safe-area-inset-bottom)));transform:translateX(-50%);width:min(78vw,370px)}
+#mp button{--c:16px;position:relative;isolation:isolate;border:0;background:none;padding:0 26px 0 30px;height:66px;display:flex;align-items:center;gap:16px;cursor:pointer;color:#efe9ff;font:900 23px/1 "Segoe UI",Inter,system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;text-align:left;
+  opacity:0;transform:translateX(-70px);transition:transform .5s cubic-bezier(.2,1.35,.4,1),opacity .3s,filter .15s;filter:drop-shadow(0 7px 10px rgba(6,2,30,.55));-webkit-tap-highlight-color:transparent;outline:0}
+#mp button:before,#mp button:after{content:"";position:absolute;inset:0;z-index:-2;clip-path:polygon(var(--c) 0,100% 0,calc(100% - var(--c)) 100%,0 100%);background:linear-gradient(170deg,#7d6fd6,#3b2f8c)}
+#mp button:after{inset:3px 4px;z-index:-1;background:linear-gradient(180deg,#2b2170,#160f45)}
+#mp #mpJugar{height:84px;font-size:34px;letter-spacing:5px;color:#fff;text-shadow:0 2px 0 rgba(60,10,120,.8),0 0 18px rgba(255,220,255,.55)}
+#mp #mpJugar:before{background:linear-gradient(175deg,#ffe49a,#f08a1c 70%,#b9540f)}
+#mp #mpJugar:after{inset:4px 5px;background:linear-gradient(100deg,#fff0 30%,#ffffff70 48%,#fff0 62%) -240px 0/240px 100% no-repeat,linear-gradient(180deg,#a85cff,#6a22e0 55%,#4a12ae);animation:mpBrillo 4.5s 2.6s infinite}
+@keyframes mpBrillo{0%{background-position:-240px 0,0 0}28%,100%{background-position:calc(100% + 260px) 0,0 0}}
+#mp.lista button{opacity:1;transform:none}
+#mp.lista #mpAjustes{transition-delay:.1s}
+#mp.lista:not(.sale) button:is(:hover,:focus-visible,:focus){transform:translateX(12px);transition:transform .16s ease-out;transition-delay:0s;filter:drop-shadow(0 7px 14px rgba(150,80,255,.65)) brightness(1.14)}
+#mp.lista #mpAjustes:is(:hover,:focus):before{background:linear-gradient(170deg,#ffe49a,#f08a1c)}
+#mp.lista button:active{transform:translateX(12px) scale(.97)!important}
+#mp.alto.lista button:is(:hover,:focus){transform:scale(1.03)}
+#mp.sale button{opacity:0;transform:translateX(-110px);transition:transform .3s cubic-bezier(.6,-.3,.8,.5),opacity .25s;pointer-events:none}
+#mp svg{width:30px;height:30px;flex:none;fill:currentColor;filter:drop-shadow(0 2px 0 rgba(30,5,80,.6))}
+#mp #mpAjustes svg{width:25px;height:25px;margin:0 2px;transition:transform .5s}
+#mp #mpAjustes:is(:hover,:focus) svg{transform:rotate(90deg)}
+@media(max-height:520px) and (orientation:landscape){#mp nav{gap:9px}#mp button{height:50px;font-size:18px}#mp #mpJugar{height:62px;font-size:25px}}
+@media(prefers-reduced-motion:reduce){#mp button,#mp button:after{animation:none!important;transition-duration:.01s!important}}
