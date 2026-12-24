@@ -231,37 +231,6 @@ function drawLandmark(w, x, y) {
   else if (w.lm === 'fire') lmVolcano(w, x, y, t);
   else if (w.lm === 'palace') lmPalace(w, x, y, t);
 }
-// =============================================================== fusiones: sprites con el mismo estilo que los personajes
-Object.assign(HEROES, {
-  f_gogeta: { head: SKIN.claro, suit: '#111827', line: '#facc15', fist: SKIN.claro,   // chaleco negro con ribete dorado, fajín azul y pelo dorado
-    back(g) { const r = g.r, w = Math.sin(g.t * 9) * 3; hell(-r * 0.5, 0, r * 1.05, r * 1.08, 0, '#111827', '#facc15', 1.5); hell(-r * 0.75, 0, r * 0.55, r * 1.0, 0, '#2563eb', '#1e3a8a', 1.5);
-      hpoly([[-r * 0.9, -4], [-r * 1.6, -6 + w], [-r * 1.75, w * 1.5], [-r * 1.55, 6 + w], [-r * 0.9, 5]], '#2563eb', '#1e3a8a', 1.2); },
-    weapon(g) { const b = g.rc * 4; for (const s of [-1, 1]) { hrect(6 - b, s * g.r * 0.68 - 3.5, 7, 7, '#111827', '#facc15', 1); hhand(13 - b, s * g.r * 0.6, SKIN.claro); } },
-    top(g) { const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(-3, 0, r + 7, 'rgba(250,204,21,.22)'); ctx.restore(); spikyHair(r, '#facc15', 7, 0.42, 1.25, '#a16207', 1.5); hpoly([[r * 0.55, r * 0.1], [r * 0.15, -r * 0.15], [r * 0.25, r * 0.3]], '#fde047', '#a16207', 1); },
-    face(g) { heyes(g.r, g.o, '#0d9488', 2.4, 0.52, 0.3); ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.2; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(g.r * 0.42, s * g.r * 0.18); ctx.lineTo(g.r * 0.5, s * g.r * 0.42); ctx.stroke(); } } },
-  f_vegito: { head: SKIN.claro, suit: '#1d4ed8', line: '#0b1f5c', fist: '#f8fafc',   // traje azul, fajín naranja, guantes blancos, pendientes Potara
-    back(g) { const r = g.r, w = Math.sin(g.t * 9) * 3; hell(-r * 0.5, 0, r * 1.05, r * 1.08, 0, '#1d4ed8', '#0b1f5c', 1.5); hell(-r * 0.75, 0, r * 0.55, r * 1.0, 0, '#f97316', '#9a3412', 1.5); hpoly([[-r * 0.9, -4], [-r * 1.6, -6 + w], [-r * 1.75, w * 1.5], [-r * 1.55, 6 + w], [-r * 0.9, 5]], '#f97316', '#9a3412', 1.2); },
-    weapon(g) { const b = g.rc * 4; for (const s of [-1, 1]) hhand(12 - b, s * g.r * 0.62, '#f8fafc', '#94a3b8', 4.5); },
-    top(g) { const r = g.r; ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(-3, 0, r + 7, 'rgba(250,204,21,.22)'); ctx.restore(); spikyHair(r, '#facc15', 5, 0.5, 1.15, '#a16207', 1.5); hpoly([[r * 0.7, -r * 0.05], [r * 0.2, -r * 0.3], [r * 0.3, r * 0.05]], '#fde047', '#a16207', 1);
-      for (const s of [-1, 1]) { hcirc(r * 0.05, s * r * 1.02, 3.2, '#facc15', '#a16207', 1); hcirc(r * 0.05, s * r * 1.02, 1.3, '#f97316'); } },
-    face(g) { heyes(g.r, g.o, '#0d9488', 2.4, 0.52, 0.3); } },
-  f_jakefinn: { head: '#f5b324', suit: '#f5b324', line: '#a16207', fist: '#f5b324',   // Jake estirado como una armadura gigante y Finn dentro, asomando el gorro
-    back(g) { const r = g.r, w = Math.sin(g.t * 7) * 0.4; ctx.strokeStyle = '#d4930f'; ctx.lineWidth = r * 0.28; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.quadraticCurveTo(-r * 1.6, r * w, -r * 2.1, r * 0.4 * w); ctx.stroke();
-      for (const s of [-1, 1]) hell(-r * 0.1, s * r * 0.95, r * 0.7, r * 0.5, 0, '#f5b324', '#a16207', 2); },
-    weapon(g) { const b = g.rc * 5, fz = g.o.pl && g.o.pl.fusFrenzy > 0, sz = g.r * (fz ? 0.62 : 0.5); for (const s of [-1, 1]) { const px = g.r * 0.85 - b + (fz ? Math.sin(g.t * 30 + s) * 4 : 0); ctx.strokeStyle = '#a16207'; ctx.lineWidth = g.r * 0.42; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, s * g.r * 0.95); ctx.lineTo(px, s * g.r * 0.9); ctx.stroke(); ctx.strokeStyle = '#f5b324'; ctx.lineWidth = g.r * 0.34; ctx.stroke(); drawFist(px + sz * 0.5, s * g.r * 0.9, 0, sz, '#f5b324'); } },
-    top(g) { const r = g.r; for (const s of [-1, 1]) hell(-r * 0.35, s * r * 0.85, r * 0.45, r * 0.25, s * 0.5, '#d97706', '#92400e', 1.2);
-      hcirc(-r * 0.12, 0, r * 0.46, '#f8fafc', '#94a3b8', 1.5); for (const s of [-1, 1]) hcirc(-r * 0.3, s * r * 0.36, r * 0.13, '#f8fafc', '#94a3b8', 1.2);   // gorro de oso de Finn
-      hell(r * 0.08, 0, r * 0.18, r * 0.26, 0, SKIN.claro); for (const s of [-1, 1]) hcirc(r * 0.14, s * r * 0.1, 1.3, '#111'); },
-    face(g) { const r = g.r; hell(r * 0.78, 0, r * 0.26, r * 0.42, 0, '#fcd34d', '#a16207', 1); for (const s of [-1, 1]) { hcirc(r * 0.52, s * r * 0.42, r * 0.17, '#fff', '#111', 1.2); hcirc(r * 0.57, s * r * 0.42, r * 0.08, '#111'); } hell(r * 0.98, 0, 2.6, 3.4, 0, '#111'); } },
-  f_claudegpt: { head: '#f5f0e8', suit: '#d97757', line: '#1f2937', fist: '#f8fafc',   // mitad Claude (naranja, chispa) y mitad ChatGPT (negro, nudo verde)
-    back(g) { const r = g.r; ctx.save(); ctx.beginPath(); ctx.rect(-r * 2, 0, r * 4, r * 2); ctx.clip(); hell(-r * 0.15, 0, r * 1.05, r * 1.0, 0, '#0f172a', '#10a37f', 2); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(-r * 2, -r * 2, r * 4, r * 2); ctx.clip(); hell(-r * 0.15, 0, r * 1.05, r * 1.0, 0, '#d97757', '#7c2d12', 2); ctx.restore(); },
-    weapon(g) { hhand(12, -g.r * 0.62, '#d97757', '#7c2d12', 4.5); hhand(12, g.r * 0.62, '#10a37f', '#064e3b', 4.5); },
-    top(g) { const r = g.r, t = g.t; ctx.save(); ctx.beginPath(); ctx.rect(-r, 0, r * 2, r); ctx.clip(); hcirc(0, 0, r, '#0f172a'); ctx.strokeStyle = '#10a37f'; ctx.lineWidth = 2.2; for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3 - t * 0.5; ctx.beginPath(); ctx.ellipse(-r * 0.25 + Math.cos(aa) * r * 0.2, r * 0.3 + Math.sin(aa) * r * 0.2, r * 0.36, r * 0.15, aa + 0.6, 0, TAU); ctx.stroke(); } ctx.restore();
-      ctx.save(); ctx.beginPath(); ctx.rect(-r, -r, r * 2, r); ctx.clip(); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let k = 0; k < 8; k++) { const aa = k * Math.PI / 4 + t * 0.6; ctx.beginPath(); ctx.moveTo(-r * 0.25, -r * 0.3); ctx.lineTo(-r * 0.25 + Math.cos(aa) * r * 0.4, -r * 0.3 + Math.sin(aa) * r * 0.4); ctx.stroke(); } ctx.restore();
-      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r * 0.3, 0); ctx.stroke(); },
-    face(g) { const r = g.r; hcirc(r * 0.6, -r * 0.3, 2.6, '#7c2d12'); hrect(r * 0.5, r * 0.22, 6, 3, '#10a37f'); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(r * 0.72, 0, 3, -1.1, 1.1); ctx.stroke(); } },
-});
-const FUS_C = { gogeta: { id: 'f_gogeta', r: 17, color: '#a78bfa', kind: 'melee' }, vegito: { id: 'f_vegito', r: 17, color: '#38bdf8', kind: 'melee' }, jakefinn: { id: 'f_jakefinn', r: 22, color: '#facc15', kind: 'melee' }, claudegpt: { id: 'f_claudegpt', r: 17, color: '#d97757', kind: 'gun' } };
 // =============================================================== detalles del suelo para los mapas que se veían vacíos
 const DECOR_B = new Set(['bosque', 'pantano', 'cristal', 'cementerio', 'nieve', 'desierto']);
 function drawBiomeDecor(cx, cy) {

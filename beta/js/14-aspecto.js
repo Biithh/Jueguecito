@@ -2653,7 +2653,7 @@ function drawPlayerOver(cx, cy) {
   drawPlayer(cx, cy);
   if (P.nuK && !P.dead) Nuevas.sobre(P, cx, cy);
   Rayos.ojos(P, cx, cy);   // rayos de los ojos, encima de la cabeza (rayos.js)
-  if (P !== me) drawMateTag(cx, cy);
+  if (P !== me && !(P.fusKind && (!P.fusLead || me.fusKind || P.fusIn > 0))) drawMateTag(cx, cy);
   if (P.ghost) {   // fantasma de tinta
     const gh = P.ghost, x = gh.x - cx, y = gh.y - cy + Math.sin(game.t * 5) * 4;
     ctx.save(); ctx.globalAlpha = Math.min(1, gh.t) * 0.92;

@@ -130,6 +130,17 @@ const Rayos = (() => {
     },
     // Cell / familia Son: Kamehameha con chispas del poder perfecto
     kamecell(L, h, t, o) { R.kame(L, h, t, o, {}); luz(); for (const s of [-1, 1]) borde(L, s * h * 1.15, l => zigzag(l, h * .5, '#fff27a', 2.4, .9, t, s + 5, 30, 18)); },
+    // Vegito: Final Kamehameha. El cuerpo del Kamehameha con la electricidad del Final Flash y dos hebras de oro que lo trenzan
+    finalkame(L, h, t, o, q) {
+      const C = ['#0b2f9e', '#1f7dff', '#8fdcff', '#ffd23c'], v = u => cupula(u, L, h * 1.1), liso = (k, a, f) => (u, x, s) => h * k * v(u) * (1 + a * onda(x, t, f, 30, s) + a * .6 * sin(x * .13 - t * 52 + s * 2));
+      luz(); brillo(L * .5, 0, L * .6, C[1], .5 * A, h * 3.2);
+      tinta(); masa(L, liso(1.12, .07, .021), C[0], .82, 9); helice(L, h * 1.06, .021, 17, t, '#d98a12', h * .1, .8, -1); helice(L, h * 1.06, .021, 17, t, '#d98a12', h * .1, .8, -1, PI); masa(L, liso(.98, .06, .027), C[1], 1, 9); masa(L, liso(.76, .07, .035), C[2], .95, 9); masa(L, liso(.46, .1, .045), W, 1, 9);
+      for (const f of [0, PI]) { helice(L, h * 1.02, .021, 17, t, '#d98a12', h * .12, .8, 1, f); helice(L, h * 1.02, .021, 17, t, C[3], h * .075, 1, 1, f); helice(L, h * .99, .021, 17, t, '#fffbe0', h * .03, 1, 1, f); }
+      luz(); motas(L, h * .8, 16, t, 2.4, (x, y, u, i) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(min(L, x + 60 + 70 * sd(i)), y * .97); traza(i % 3 ? W : C[3], 3, .7 * sin(u * PI)); });
+      for (const s of [-1, 1]) borde(L, s * h * 1.06, l => { zigzag(l, h * .22, C[3], 5, .5, t, s + 3, 40, 22); zigzag(l, h * .22, W, 1.8, 1, t, s + 3, 40, 22); });
+      const r = 25 * (1 + .06 * sin(t * 46)); brillo(0, 0, r * 2.6, C[1], .9 * A); tinta(); disco(0, 0, r, C[1], .95); disco(0, 0, r * .74, C[2], 1); disco(0, 0, r * .5, W, 1); luz(); for (let i = 0; i < 4; i++) { const g = t * 8 + i * T / 4; aro(0, 0, r * 1.25, r * 1.1, i % 2 ? C[3] : C[2], 3, .85, g, g + .8); }
+      choque(L, h * 1.05, C[1], C[3], t, 14, 1.15);
+    },
     // Kid Buu: energía rosa de goma, con bultos que corren por el borde
     buu(L, h, t) {
       luz(); brillo(L * .5, 0, L * .6, '#ff3fa0', .55 * A, h * 4); const g = (k, a) => (u, x, s) => h * k * cupula(u, L, h) * (1 + a * abs(sin(x * .034 - t * 17 + s * .9)));
@@ -424,7 +435,7 @@ const Rayos = (() => {
   const de = (id, n) => HUECO[id]?.[n] || null;
   const lazo = z => z.r <= 6 && z.nvId !== 'buzz' && z.nvId !== 'bruja' && z.nvId !== 'loki' && z.nvId !== 'jefemaestro';   // cuerdas, cadenas e hilos: no llevan brillo de rayo
   // medio ancho al salir, en px: visor, reactor, palmas juntas, cañón…
-  const BOCAS = { arcoiris: 0, pecho: 7, grito: 7, atomico: 9, optico: 9.5, unirrayo: 8, kame: 15, kamecell: 14, final: 13, ssjazul: 13, galick: 13, broly: 9, buu: 11, auraesfera: 14, amor: 10, espada: 6, spartan: 7, incinera: 11, dragona: 9, hueco: 7, vaatu: 9, nicole: 9, agua: 9, diana: 8, pod: 7, zoltraak: 5, cipher: 7 };
+  const BOCAS = { finalkame: 30, arcoiris: 0, pecho: 7, grito: 7, atomico: 9, optico: 9.5, unirrayo: 8, kame: 15, kamecell: 14, final: 13, ssjazul: 13, galick: 13, broly: 9, buu: 11, auraesfera: 14, amor: 10, espada: 6, spartan: 7, incinera: 11, dragona: 9, hueco: 7, vaatu: 9, nicole: 9, agua: 9, diana: 8, pod: 7, zoltraak: 5, cipher: 7 };
   const SINBOCA = new Set(['enma', 'ola', 'marea', 'psique', 'succion', 'serio', 'mazazo', 'katon', 'nen', 'indra', 'hechizo', 'veloz', 'zas', 'frio', 'gigavoltio', 'juguete', 'termica', 'caos', 'engano', 'hebras', 'hiken', 'aliento', 'lanzallamas', 'mothra', 'retro']);
   function pinta(k, L, h, t, o, q) {
     const g = ctx; g.save(); A = sat(o) * (g.globalAlpha || 1); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -456,7 +467,7 @@ const Rayos = (() => {
   }
   // rayos mantenidos
   const AL = { guerrero: 'kame', armadura: 'unirrayo', broly: 'broly', paragon: 'termica', coloso: 'retro', lich: 'almas', visor: 'optico', mecamaru: 'ultracanon', kaiju: 'atomico' };
-  function claseBreath(id, pal) { if (id === 'vegeta') return pal === 'purple' ? 'galick' : pal === 'blue' ? 'ssjazul' : 'final'; return AL[id]; }
+  function claseBreath(id, pal) { if (P && P.fusKind === 'vegito') return 'finalkame'; if (id === 'vegeta') return pal === 'purple' ? 'galick' : pal === 'blue' ? 'ssjazul' : 'final'; return AL[id]; }
   function drawn(id, pal) { return !!claseBreath(id, pal); }
   // Los que salen de la cara (visor, pupilas, boca, ojo de Bill) se pintan encima de la cabeza (ojos()), justo desde ese punto de la ficha: [lado, hacia delante]
   const CARA = { visor: [0, 7.4], paragon: [6, 9.2], coloso: [5, 1.4], lich: [4.2, 1], mecamaru: [4.1, 1], broly: [0, 13.4], bowser: [0, 19], itachi: [0, 13], bill: [0, 8] }; let cola = [];

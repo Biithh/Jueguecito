@@ -82,7 +82,7 @@ function abilityCd() { return P.c.ability.cd * P.cdMult * P.abCdMult * (P.synCd 
 function beatLen() { return 60 / ((P.c.bpm || 120) + P.bpmBonus); }
 function inBubble(x, y, r) { for (const z of zones) if (z.type === 'bubble' && d2(z.x, z.y, x, y) < (z.r - r) ** 2) return true; return false; }
 const infActive = () => P.c.id === 'infinito' && !(P.infDown > 0) && P.inf > 0;
-function invulnerable() { return Jefes.quieto() || P.cae > 0 || P.vi > 0 || P.baja > 0 || (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'hielo') || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || P.nuAlt > 0 || (P.spin > 0 && !!SPIN_EL[P.c.id]) || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.kbd > 0 || P.champ > 0 || P.flyF > 0 || P.copter > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || P.sgFly > 0 || inBubble(P.x, P.y, P.r); }
+function invulnerable() { return Jefes.quieto() || P.fusIn > 0 || P.cae > 0 || P.vi > 0 || P.baja > 0 || (P.fusKind && !P.fusLead) || P.dead || (game && game.inspect) || (game && game.mode === 'hielo') || (game && game.mode === 'lab' && LAB.god && !game.lobby) || infActive() || P.shield > 0 || P.nuAlt > 0 || (P.spin > 0 && !!SPIN_EL[P.c.id]) || !!P.dash || !!P.rush || !!P.flight || P.submerged || P.burrow || !!P.jump || P.star > 0 || P.ball > 0 || (P.spiderSense && P.swingFast) || P.jackpot > 0 || P.mechDrop || !!P.zip || P.upper > 0 || P.tornado > 0 || P.aku > 0 || !!P.tunnel || P.pbub > 0 || P.brawl > 0 || P.kbd > 0 || P.champ > 0 || P.flyF > 0 || P.copter > 0 || P.alienX > 0 || P.pose > 0 || !!P.projRun || P.sgFly > 0 || inBubble(P.x, P.y, P.r); }
 // tipos de brote del Jardinero
 const SPROUTS = [
   { id: 'fuego', color: '#ef4444' }, { id: 'agua', color: '#3b82f6' }, { id: 'electrico', color: '#facc15' }, { id: 'roca', color: '#78716c' },
@@ -299,7 +299,7 @@ function synergyUpdate(dt) {   // cada medio segundo recalcula qué sinergias ti
       }
       for (const id of now) if (!prev.has(id) && !game.lobby) {   // aviso al formarse
         const S = SYNERGIES.find(q => q.id === id) || MAP_SYN.find(q => 'map:' + q.map === id && q.char === vaFam(Q));
-        if (S) asP(Q, () => { addText(Q.x, Q.y - 62, '⚡ Sinergia: ' + S.name, '#fde68a', 15, true, 1.6); rings.push({ x: Q.x, y: Q.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fde68a' }); });
+        if (S) asP(Q, () => { const tx = '⚡ Sinergia: ' + S.name; if (!Q.fusKind && !texts.some(o => o.txt === tx && d2(o.x, o.y, Q.x, Q.y - 62) < 320 ** 2)) addText(Q.x, Q.y - 62, tx, '#fde68a', 15, true, 1.6); rings.push({ x: Q.x, y: Q.y, r: 0, max: 70, t: 0, life: 0.4, color: '#fde68a' }); });
       }
       Q.syn = now; Q.synDmg = dmg; Q.synSpd = spd; Q.synCd = cd;
     }

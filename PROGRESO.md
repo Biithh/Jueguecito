@@ -2681,3 +2681,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Hecho: invasiones desde otros mundos, aliados que se rescatan, avisos del juego nuevos y eventos de cada mapa redibujados (gusano, superláser, ventisca, géiseres, grietas de lava, tomates, barco, túnel, fieras, horda dorada, cofre). Las grietas de lava de Namek y otras diez zonas de Sub-Zero, Hornet y Subaru hacían efecto sin verse: ya se dibujan.
 - Probado: 100 s simulados en 16 mapas, 327 personajes, móvil y en línea (simulado), sin errores. Sin tarjeta gráfica, la invasión cuesta unos 20 ms más por fotograma y la ventisca unos 7 (en bajo, más de lo esperado: 33 y 17 ms).
 - Equilibrio: cambia. Hay más enemigos y más ayuda que antes. Falta jugarlo a mano y escuchar los sonidos.
+
+## Beta · fusiones (24-12-2026)
+- Hecho: animación de unión propia de cada pareja (danza, pendientes Potara, Finn dentro de Jake, las dos IA girando), fichas con el estilo nuevo, aura, tiempo que queda, luces de la C y los cuatro ataques conjuntos redibujados con los mismos daños.
+- Probado: 327 personajes, móvil y en línea (simulado) sin errores; de 0 a 11 ms más por fotograma sin tarjeta gráfica. Sin probar: sonidos de oído y con dos personas de verdad.
