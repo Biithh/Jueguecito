@@ -87,6 +87,7 @@ function gkTick(dt) {
   }
 }
 function gkRackDraw(g, x, y, t, k, al, sc) {   // torre de servidores vista desde arriba: chapa, rejillas y filas de luces
+  if (efArmario(g, x, y, t, k, al, sc)) return;
   g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.45)'; aiRR(g, -20, -12, 46, 32, 4); g.fill();   // sombra abajo a la derecha
   g.fillStyle = '#0f141c'; aiRR(g, -23, -16, 46, 32, 4); g.fill(); g.strokeStyle = '#64748b'; g.lineWidth = 2; g.stroke();

@@ -1914,6 +1914,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
     const al = Math.min(1, f * 4, (1 - f) * 3); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(z.t * 3); for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? '#e9d5ff' : '#a855f7'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 50 - k * 11, k, k + 4.4); ctx.stroke(); } hcirc(0, 0, 12, '#3b0764');
   } else if (z.type === 'ltrail') {   // pared de luz de la moto: un tramo recto que une con el anterior
     const al = Math.min(1, (z.life - z.t) * 1.5), x0 = (z.px === undefined ? z.x : z.px) - cx, y0 = (z.py === undefined ? z.y : z.py) - cy;
+    if (efMuroLuz(ctx, x0, y0, x, y, al, z)) { ctx.restore(); return; }
     ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y);
     ctx.strokeStyle = `rgba(8,47,73,${0.55 * al})`; ctx.lineWidth = 12; ctx.stroke();   // base de la pared
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(34,211,238,${0.22 * al})`; ctx.lineWidth = 16; ctx.stroke();
