@@ -1945,7 +1945,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
   } else if (z.type === 'evoz' && z.fx && SKZ[z.fx]) { SKZ[z.fx](z, x, y, fade);   // zonas propias de las skins (108-skins.js)
   } else if (z.type === 'evoz' && z.fx === 'dmbanana') { dmBanana(z, x, y, fade);   // piel de plátano del Mono (107-mono.js)
   } else if (z.type === 'evoz') {
-    efAura(ctx, x, y, z.r, z.col, Math.min(1, z.t * 4) * fade, z.t, z.x * 0.01);
+    if (!efZona(ctx, z, x, y, fade)) efAura(ctx, x, y, z.r, z.col, Math.min(1, z.t * 4) * fade, z.t, z.x * 0.01);
   } else if (z.type === 'thole') {   // agujero negro con borde de estrellas rosas que gira
     ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(z.t * 9);
     const g = ctx.createRadialGradient(0, 0, 1, 0, 0, z.r); g.addColorStop(0, '#000'); g.addColorStop(0.7, '#1e1b4b'); g.addColorStop(1, 'rgba(244,114,182,.0)'); ctx.fillStyle = g; circle(0, 0, z.r * 1.15); ctx.fill();

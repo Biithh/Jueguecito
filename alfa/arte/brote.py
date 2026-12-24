@@ -1,4 +1,4 @@
-"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula). python brote.py salida.png piezas"""
+"""Tres piezas sueltas vistas desde arriba, cada una en su foto (PIEZA=seta | nata | jaula | helada | corona). python brote.py salida.png piezas"""
 from vehiculos import *
 R = lambda a, b: RNG.uniform(a, b)
 def piel(): return mat('sombrero', .3, noise=.18, nscale=.1, ao=.9, coat=.55)
@@ -51,7 +51,34 @@ def jaula():
         B(acero(), True).add(tr(ball(8.2, 16), math.cos(a)*200, math.sin(a)*200, 12), '#d0d0d0'); B(acero(), True).add(tr(ball(4.6, 12), math.cos(a)*158, math.sin(a)*158, H(.79)+1), '#c8c8c8')
     B(acero(), True).add(tr(cyl(27, 7, 60, 3), 0, 0, 79), '#b0b0b0'); B(acero(), True).add(tr(torus(20, 3, 60, 10), 0, 0, 87), '#d0d0d0')
     B(acero(), True).add(tube([(math.cos(b)*13, math.sin(b)*3, 90+9*abs(math.sin(b))) for b in np.linspace(0, TAU, 40)], 2.6, 10), '#dadada')
+def esc(): return mat('escarcha', .22, noise=.32, nscale=.035, ao=.9, coat=.9, emit=.05)
+def cri(): return mat('cristalH', .1, noise=.14, nscale=.05, ao=.85, coat=1, emit=.10)
+def aguja(x, y, rot, tumba, l, w, c='#7cc4ea'):   # cristal de seis caras acabado en punta, tumbado hacia fuera
+    a = [(math.cos(k*TAU/6)*w, math.sin(k*TAU/6)*w) for k in range(6)]; V = [(p*.8, q*.8, -4) for p, q in a]+[(p, q, l*.55) for p, q in a]+[(w*.12, 0, l)]
+    F = [(k, (k+1) % 6, 6+(k+1) % 6, 6+k) for k in range(6)]+[(6+k, 6+(k+1) % 6, 12) for k in range(6)]; M = np.array((Matrix.Rotation(rot, 3, 'Z') @ Matrix.Rotation(tumba, 3, 'Y')))
+    B(cri(), False).add(([tuple(M @ np.array(v)+np.array([x, y, 0])) for v in V], F), c)
+def helada():   # placa de hielo de radio 140 (celda 0) y su corona de cristales (celda 1, en +320)
+    q = [R(0, TAU) for _ in range(4)]; Rb = lambda a: 136*(1+.035*math.sin(5*a+q[0])+.03*math.sin(9*a+q[1])+.02*math.sin(17*a+q[2]))
+    def f(u, a): return Rb(a)*u, 5+2.6*math.sin(u*9+q[3])*math.cos(3*a+q[0])*u+1.6*math.sin(7*a+u*13+q[1])*u-(7 if u > .985 else 0)
+    B(mat('lamina', .12, noise=.42, nscale=.028, ao=.7, coat=1), True).add(polar(f, 60, 220), '#4b9fd0')
+    def raja(x, y, a, L, w, n=0):   # grieta blanca que avanza a quiebros y se abre en ramas
+        P = [(x, y, 6.6)]
+        while L > 0:
+            s = R(9, 20); a += R(-.55, .55); x += math.cos(a)*s; y += math.sin(a)*s; L -= s
+            if math.hypot(x, y) > Rb(math.atan2(y, x))*.95: break
+            P.append((x, y, 6.6))
+            if n < 2 and R(0, 1) < .34: raja(x, y, a+R(.5, 1.1)*(1 if R(0, 1) < .5 else -1), L*.6, w*.65, n+1)
+        if len(P) > 1: B(glow(.9), True).add(tube(P, w, 6), '#e6f7ff')
+    for k in range(6): raja(R(-14, 14), R(-14, 14), k*TAU/6+R(-.4, .4), R(80, 135), .95)
+    for k in range(9): a = R(0, TAU); d = R(50, 110); raja(math.cos(a)*d, math.sin(a)*d, R(0, TAU), R(24, 60), .55, 1)
+def corona():
+    n = 26
+    for i in range(n):
+        a = (i+R(-.35, .35))*TAU/n; g = R(.55, 1.15)*(1.25 if i % 5 == 0 else 1); d = R(112, 124); X, Y = math.cos(a)*d, math.sin(a)*d
+        aguja(X, Y, a+R(-.25, .25), R(.75, 1.05), 44*g, 8.5*g, random_col(['#6cb9e4', '#8fd0ee', '#5aa7d8']))
+        for s in (-1, 1): aguja(X+R(-5, 5), Y+R(-5, 5), a+s*R(.35, .8), R(.7, 1.1), 26*g, 5.4*g, random_col(['#a5dcf4', '#7cc4ea']))
+def random_col(L): return L[int(R(0, len(L)-1e-6))]
 def piezas(out):
-    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35)}[q]; seed(77); grupo(f, s/2, s/2)
+    q = os.environ['PIEZA']; f, s, e = {'seta': (seta, 120, -.2), 'nata': (pringue, 240, -.45), 'jaula': (jaula, 440, -.35), 'helada': (helada, 320, -.3), 'corona': (corona, 320, -.3)}[q]; seed(77); grupo(f, s/2, s/2)
     shoot(out, 0, 0, s, s, float(os.environ.get('ESC', 2)), int(os.environ.get('MU', 40)), alpha=True, expo=e)
 if __name__ == '__main__': correr('brote', [], {'piezas': piezas})

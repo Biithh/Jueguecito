@@ -30,7 +30,7 @@ elastico K W KW
 motosierra I N BI
 cadena X BO B
 escarcha C CH CW
-hechicero OG J TG
+hechicero OG G TG
 mercenario X E DW
 velocista P A TP
 paladin H K EV
