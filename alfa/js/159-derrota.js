@@ -71,3 +71,22 @@ function jdBajas(cx, cy) {   // debajo de los enemigos vivos. Se entera sola de 
   }
   JD_B.l = vivos; g.globalAlpha = 1;
 }
+// ---------------------------------------------------------------- recoger del suelo: el objeto salta hacia quien lo coge; el cofre bota, echa luz y escupe monedas
+const JD_I = { l: [], v: [], g: null };
+function jdRecoge(cx, cy) {   // por encima de los personajes; también se entera sola (vale para el invitado)
+  if (JD_I.g !== game) { JD_I.g = game; JD_I.l.length = JD_I.v.length = 0; } const t = game.t, g = ctx, low = OPT.fx === 'bajo', im = artGet('fx-botin'), hay = new Set(items);
+  for (const it of JD_I.v) { if (hay.has(it) || it.t > it.life - 0.15 || !ITEMS[it.key]) continue; const Q = nearestPlayer(it.x, it.y); if (!Q || d2(Q.x, Q.y, it.x, it.y) > 110 * 110 || JD_I.l.length > 14) continue; JD_I.l.push({ k: it.key, x: it.x, y: it.y, Q, t0: t, sd: Math.round(it.x * 5 + it.y), col: ITEMS[it.key].color }); }
+  JD_I.v = items.slice(); if (!JD_I.l.length || !im) return; const K = im.naturalHeight || im.height;
+  JD_I.l = JD_I.l.filter(b => t - b.t0 < (b.k === 'cofre' ? 1.5 : 0.5) && t >= b.t0);
+  for (const b of JD_I.l) { const s = t - b.t0, n = EF_BOTIN.indexOf(b.k), rgb = efRGB(b.col), x = b.x - cx, y = b.y - cy; if (n < 0) continue; g.save(); g.imageSmoothingQuality = 'high';
+    if (b.k !== 'cofre') { const u = s / 0.5, X = x + (b.Q.x - b.x) * easeOut(u), Y = y + (b.Q.y - b.y) * easeOut(u) - 12 - Math.sin(Math.PI * Math.min(1, u * 1.15)) * 15, z = 21 * (u < 0.3 ? 1 + 0.35 * Math.sin(Math.PI * u / 0.6) : 1.35 * (1 - (u - 0.3) / 0.7)), R = 20 + 46 * easeOut(u);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - u); g.drawImage(cdSoft(rgb), X - z * 2, Y - z * 2, z * 4, z * 4); for (let i = 0; i < (low ? 4 : 9); i++) { const a = i * 2.4 + b.sd, q = 3.4 * (1 - u) + 0.8, px = b.Q.x - cx + Math.cos(a) * R, py = b.Q.y - cy + Math.sin(a) * R * 0.8 - 22 * u; g.globalAlpha = Math.sin(Math.PI * Math.min(1, u * 1.1)) * 0.95; g.drawImage(cdSoft(rgb), px - q * 2, py - q * 2, q * 4, q * 4); g.drawImage(cdSoft('255,255,245'), px - q * 0.8, py - q * 0.8, q * 1.6, q * 1.6); }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, (1 - u) * 4); g.translate(X, Y); g.rotate(Math.sin(u * 9) * 0.25); g.drawImage(im, n * K, 0, K, K, -z, -z, z * 2, z * 2); g.restore(); continue; }
+    const p = clamp(s / 0.22, 0, 1), sal = Math.sin(Math.PI * p), v = clamp((s - 0.2) / 1.3, 0, 1), fin = 1 - clamp((s - 1.1) / 0.4, 0, 1), z = 27, ap = p < 1 ? 1 - 0.18 * Math.sin(Math.PI * p * 2) : 1 + 0.1 * Math.exp(-(s - 0.22) * 9) * Math.sin((s - 0.22) * 34);
+    g.globalAlpha = 0.5 * fin; g.drawImage(cdSoft('6,8,18'), x - z * 1.1, y - z * 0.5, z * 2.2, z * 1.6);
+    if (v > 0) { g.save(); g.globalCompositeOperation = 'suma'; const L = z * (3.2 + 1.4 * easeOut(v)), al = Math.min(1, v * 9) * fin; g.globalAlpha = 0.75 * al; g.drawImage(cdSoft('255,190,70'), x - L, y - 10 - L, L * 2, L * 2); g.translate(x, y - 10); efHaces(g, L * 1.35, low ? 6 : 11, '255,200,80', '255,250,220', 1.25 * al, s * 0.8); g.restore(); }
+    g.save(); g.globalAlpha = fin; g.translate(x, y - 7 - sal * 16); g.scale(2 - ap, ap); g.drawImage(im, n * K, 0, K, K, -z, -z, z * 2, z * 2); g.restore();
+    if (v > 0) for (let i = 0; i < (low ? 7 : 16); i++) { const T = 0.62 + 0.4 * srnd(i, b.sd), q = (s - 0.2 - 0.02 * i) / T; if (q <= 0 || q >= 1.25) continue; const w = Math.min(1, q), a = srnd(i, b.sd + 1) * TAU, d = (34 + 62 * srnd(i, b.sd + 2)) * w, h = (46 + 44 * srnd(i, b.sd + 3)) * 4 * w * (1 - w); efMoneda(g, x + Math.cos(a) * d, y - 8 * (1 - w) + Math.sin(a) * d * 0.7 - h, 7.5, t * (7 + 6 * srnd(i, b.sd + 4)) + i, q > 1 ? 1 - (q - 1) / 0.25 : 1); }   // monedas de adorno
+    g.restore(); }
+  g.globalAlpha = 1;
+}
