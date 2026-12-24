@@ -16,20 +16,25 @@ function tkSpiral(g, x, y, R, rot, turns, dir) {
 }
 
 // ---------------------------------------------------------------- uñas: peonza con anillo de rotación y estela en hélice
+function tkUna(oro, dorso) {   // la uña: placa curva de queratina con su media luna, estrías y canto; el dorso va en sombra. Se dibuja una vez y se guarda
+  return efEstHoja('tkuna' + oro + dorso, 128, (q, H) => {
+    const C = oro ? ['#fffbd6', '#fde047', '#c78a10', '#5c3b06'] : ['#fff6fa', '#fbb6d6', '#d8578f', '#5a1238'], P = () => { q.beginPath(); q.moveTo(-H * 0.62, -H * 0.42); q.quadraticCurveTo(-H * 0.72, 0, -H * 0.62, H * 0.42); q.bezierCurveTo(-H * 0.1, H * 0.6, H * 0.5, H * 0.5, H * 0.86, 0); q.bezierCurveTo(H * 0.5, -H * 0.5, -H * 0.1, -H * 0.6, -H * 0.62, -H * 0.42); q.closePath(); };
+    const G = q.createLinearGradient(0, -H * 0.55, 0, H * 0.55); for (const [k, c] of dorso ? [[0, C[2]], [0.5, C[3]], [1, C[2]]] : [[0, C[1]], [0.3, C[0]], [0.62, C[1]], [1, C[2]]]) G.addColorStop(k, c);
+    q.lineJoin = 'round'; P(); q.strokeStyle = C[3]; q.lineWidth = H * 0.13; q.stroke(); q.fillStyle = G; q.fill(); q.save(); P(); q.clip();
+    q.fillStyle = dorso ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.75)'; q.beginPath(); q.ellipse(-H * 0.66, 0, H * 0.26, H * 0.3, 0, 0, TAU); q.fill();
+    q.strokeStyle = oro ? 'rgba(140,90,6,.4)' : 'rgba(170,40,100,.3)'; q.lineWidth = H * 0.03; q.beginPath(); for (const y of [-0.3, -0.12, 0.08, 0.27]) { q.moveTo(-H * 0.6, y * H); q.quadraticCurveTo(H * 0.2, y * H * 1.15, H * 0.8, y * H * 0.2); } q.stroke();
+    if (!dorso) { q.strokeStyle = 'rgba(255,255,255,.95)'; q.lineCap = 'round'; q.lineWidth = H * 0.09; q.beginPath(); q.moveTo(-H * 0.35, -H * 0.3); q.quadraticCurveTo(H * 0.15, -H * 0.36, H * 0.52, -H * 0.12); q.stroke(); } q.restore(); });
+}
 function drawTkNail(b, x, y, a) {
-  const g = ctx, gold = b.gold || b.tusk >= 4, R = b.r * (b.gold ? 1.3 : 1.6), t = game.t, sp = t * 60 + b.x * 0.01, c = Math.cos(a), s = Math.sin(a), rgb = gold ? TK_GOLD : TK_PINK;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  // estela: dos hebras en hélice detrás de la uña
-  for (let h = 0; h < 2; h++) { g.globalAlpha = 0.55; g.strokeStyle = h ? '#fff' : `rgb(${rgb})`; g.lineWidth = h ? 1.2 : 2.2; g.beginPath(); for (let k = 0; k <= 12; k++) { const d = k * R * 0.7, o = Math.sin(k * 0.9 - t * 40 + h * Math.PI) * R * 0.7 * (1 - k / 14); k ? g.lineTo(x - c * d - s * o, y - s * d + c * o) : g.moveTo(x, y); } g.stroke(); }
-  g.globalAlpha = gold ? 0.8 : 0.55; g.drawImage(rkGlowSpr(rgb), x - R * 2.6, y - R * 2.6, R * 5.2, R * 5.2);
-  // anillo de rotación (elipse vista de lado que gira) y, en dorado, una espiral áurea
-  g.globalAlpha = 0.85; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y, R * 1.7, R * 0.55, a + Math.PI / 2 + Math.sin(t * 9) * 0.3, 0, TAU); g.stroke();
-  if (gold) { g.globalAlpha = 0.75; g.strokeStyle = '#fef08a'; g.lineWidth = 2; tkSpiral(g, x, y, R * 2.2, -t * 14, 1.6); g.stroke(); }
-  g.restore();
-  g.save(); g.translate(x, y); g.rotate(a); g.scale(1, Math.cos(sp));   // la uña en sí, girando
-  hell(0, 0, R, R * 0.75, 0, gold ? '#fde047' : '#fce7f3', gold ? '#a16207' : '#be185d', 1.2); hell(R * 0.25, 0, R * 0.45, R * 0.4, 0, gold ? '#fef9c3' : '#fbcfe8');
-  g.strokeStyle = gold ? 'rgba(161,98,7,.6)' : 'rgba(190,24,93,.45)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-R * 0.7, -R * 0.3); g.lineTo(R * 0.6, -R * 0.3); g.moveTo(-R * 0.7, R * 0.3); g.lineTo(R * 0.6, R * 0.3); g.stroke();
-  g.restore();
+  const g = ctx, gold = b.gold || b.tusk >= 4, R = b.r * (b.gold ? 1.3 : 1.6), t = game.t, sp = t * 34 + (b._id || 0) * 1.7 + (b.x + b.y * 3) * 0.02, rgb = gold ? TK_GOLD : TK_PINK, L = R * (gold ? 6.4 : 5), low = OPT.fx === 'bajo';
+  g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = gold ? 0.85 : 0.6; g.drawImage(cdSoft(rgb), -L, -R * 1.25, L * 1.35, R * 2.5);   // estela de aire que se afila por detrás
+  if (!low) for (let h = 0; h < (gold ? 2 : 1); h++) {   // hebras trenzadas que se afinan hacia la cola
+    g.globalAlpha = h ? 0.9 : 0.75; g.fillStyle = h ? '#fff' : `rgb(${rgb})`; g.beginPath(); for (const m of [1, -1]) for (let i = 0; i <= 10; i++) { const k = m > 0 ? i : 10 - i, u = k / 10, w = R * (h ? 0.1 : 0.2) * (1 - u); g.lineTo(-R * 0.4 - u * L * 0.8, Math.sin(u * 7.5 - t * 40 + h * Math.PI) * R * 0.62 * (1 - u) + m * w); } g.fill();
+  }
+  g.save(); g.rotate(-t * 26); g.globalAlpha = 0.8; const E = R * (gold ? 2.5 : 1.75); g.drawImage(efEspiral(rgb, 3), -E, -E, E * 2, E * 2); g.restore(); g.restore();   // rotación: remolino que la envuelve
+  const c = Math.cos(sp), s = R * 1.5; g.save(); g.translate(x + 2, y + 5); g.rotate(a); g.globalAlpha *= 0.3; g.drawImage(cdSoft('0,0,0'), -s, -s * 0.7, s * 2, s * 1.4); g.restore();
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(1, Math.max(0.16, Math.abs(c))); g.drawImage(tkUna(gold ? 1 : 0, c < 0 ? 1 : 0), -s, -s, s * 2, s * 2); g.restore();
 }
 function tkNailHit(b, e) {
   const gold = b.gold || b.tusk >= 4, rgb = gold ? TK_GOLD : TK_PINK;

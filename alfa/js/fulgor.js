@@ -600,12 +600,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        }
      }break;
    case 'O':
-     ctx.globalCompositeOperation='source-over';
-     ctx.beginPath();ctx.arc(0,0,v*.59,0,T);fill('#070524',o*.82);
-     ctx.globalCompositeOperation='lighter';
-     oval(0,0,v*.6,v*.6,0,c,13,o*.32);oval(0,0,v*.6,v*.6,0,h,2,o);
-     for(let i=0;i<3;i++)oval(0,0,v*(.98+i*.09),v*(.18+i*.06),-.28+i*.08,c,2,o,theta+i,theta+i+4.8);
-     star(v*.59*cos(theta),v*.59*sin(theta),22,h,o);break;
+     {const R=v*(ult?.95:.82),A=sat(o*1.25),C1=efRGB(c),C2=efRGB(h),q=(im,s,g,al)=>{ctx.save();ctx.rotate(g);ctx.globalAlpha=al;ctx.drawImage(im,-s,-s,s*2,s*2);ctx.restore()};   // vórtice: fondo hondo, brazos de energía que se enroscan a dos velocidades y un frente que lo cierra
+     ctx.save();ctx.globalCompositeOperation='source-over';q(cdSoft('7,5,36'),R*1.05,0,A*.8);q(efEspiral(C1,5),R,-theta*2.6,A*.85);
+     ctx.globalCompositeOperation='lighter';q(efEspiral(C2,5),R*.74,-theta*4.1,A*.8);if(!few)q(efEspiral(C1,5),R*1.16,-theta*1.6+2,A*.35);
+     efOnda(ctx,0,0,R*1.04,f*.8,c,A*.55,true);ctx.restore();star(0,0,R*.3*(1-f),h,o)}break;
    case 'P':case 'Z':
      for(let i=0;i<(kind==='P'?22:8);i++){
        b=i*2.4+theta;l=v*(.46+.68*seed(k+i));
