@@ -138,7 +138,7 @@ function wsHBAir(Q, cx, cy) { if (Q.wsRage > 0 && Math.random() < 0.3) rfx({ k: 
 SKZ.wscage = function wsCageDraw(z, x, y) {
   const g = ctx, f = z.t / z.life, k = Math.min(1, z.t * 5, (1 - f) * 6);
   g.save(); g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.15 * k; g.fillStyle = `rgb(${WS_HEX})`; g.beginPath(); g.arc(x, y, z.r, 0, TAU); g.fill();
+  g.globalAlpha = 0.3 * k; g.drawImage(cdSoft(WS_HEX), x - z.r, y - z.r, z.r * 2, z.r * 2);
   g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${WS_HEX})`; g.lineWidth = 1.2;
   const s = 22; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const hx = x + (i + (j % 2 ? 0.5 : 0)) * s * 1.5, hy = y + j * s * 0.87; if ((hx - x) ** 2 + (hy - y) ** 2 > (z.r - 10) ** 2) continue; g.beginPath(); for (let q = 0; q <= 6; q++) { const a = q / 6 * TAU; q ? g.lineTo(hx + Math.cos(a) * s * 0.5, hy + Math.sin(a) * s * 0.5) : g.moveTo(hx + Math.cos(a) * s * 0.5, hy + Math.sin(a) * s * 0.5); } g.stroke(); }
   g.lineWidth = 4; g.globalAlpha = (0.8 + 0.2 * Math.sin(game.t * 12)) * k; efCirc(g, x, y, z.r);
@@ -167,7 +167,7 @@ aiReg('ws', {
     }
     else if (k === 'wspod') {   // cápsula de Verónica que cae del cielo envuelta en llamas
       const t = f * o.life, p = Math.min(1, t / o.t0), sz = o.big ? 34 : 12, h = (1 - p) * (o.big ? 320 : 180), al = t > o.t0 ? 1 - (t - o.t0) / (o.life - o.t0) : 1;
-      g.save(); g.globalAlpha = 0.4 * p * al; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, sz * (0.5 + p * 0.7), 0, TAU); g.fill();
+      g.save(); g.globalAlpha = 0.7 * p * al; { const q = sz * (0.7 + p * 0.95); g.drawImage(cdSoft('0,0,0'), x - q, y - q, q * 2, q * 2); }
       if (o.big) { g.globalAlpha = 0.6 * al; g.strokeStyle = `rgb(${WS_HEX})`; g.lineWidth = 2; efAlcance(g, x, y, 180); }
       if (t < o.t0) {
         const py = y - h, s = 1 + (1 - p) * 0.6; g.globalAlpha = 1;

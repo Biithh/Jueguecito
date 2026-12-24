@@ -91,7 +91,7 @@ function drawCkAir(cx, cy) {
   for (const o of RFX) {
     if (o.k.charCodeAt(0) !== 99 || o.k.charCodeAt(1) !== 107) continue;   // solo las 'ck…'
     const f = o.t / o.life;
-    if (o.k === 'ckdrop') { const x = o.x - cx, y = o.y - cy - o.z; g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#a3e635'; g.beginPath(); g.arc(x, y, o.s, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - o.s * 0.3, y - o.s * 0.3, o.s * 0.35, 0, TAU); g.fill(); }
+    if (o.k === 'ckdrop') { const x = o.x - cx, y = o.y - cy - o.z; g.globalAlpha = Math.min(1, (1 - f) * 3); lgGota(g, x, y, o.s, o.vx, (o.vy || 0) - (o.vz || 0), '#a3e635', 1); }
     else if (o.k === 'ckswirl') {   // el mob se encoge girando hacia el centro del portal
       const p = rkOut(f), x = o.x + (o.tx - o.x) * p - cx, y = o.y + (o.ty - o.y) * p - cy, s = o.r * (1 - f), a = f * 12;
       g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 1 - f * 0.5; g.fillStyle = o.col; g.beginPath(); g.ellipse(0, 0, s * 1.2, s * 0.6, 0, 0, TAU); g.fill(); g.strokeStyle = `rgb(${CK_L})`; g.lineWidth = 2; g.stroke(); g.restore();

@@ -1816,27 +1816,7 @@ function drawBullet(b, cx, cy) {
       ctx.fillStyle = '#fff'; circle(x - b.r * 0.25, y - b.r * 0.25, b.r * 0.45); ctx.fill(); break;
     case 'chsoul': chSoulDraw(b, x, y, a); break;   // Alma vengativa (36-caballerito.js)
     case 'soul': {
-      // espíritu con estela ondulante, halo brillante y cara fantasmal
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let k = 6; k >= 1; k--) {
-        const wob = Math.sin(game.t * 18 + k) * b.r * 0.25;
-        const tx = x - Math.cos(a) * k * b.r * 0.55 + Math.cos(a + Math.PI / 2) * wob, ty = y - Math.sin(a) * k * b.r * 0.55 + Math.sin(a + Math.PI / 2) * wob;
-        ctx.globalAlpha = 0.16 * (1 - k / 7); ctx.fillStyle = '#a5b4fc'; circle(tx, ty, b.r * (1.1 - k * 0.1)); ctx.fill();
-      }
-      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r * 2.2);
-      g.addColorStop(0, 'rgba(224,231,255,.9)'); g.addColorStop(0.5, 'rgba(129,140,248,.35)'); g.addColorStop(1, 'rgba(99,102,241,0)');
-      ctx.globalAlpha = 1; ctx.fillStyle = g; circle(x, y, b.r * 2.2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#eef2ff'; circle(x, y, b.r * 0.9); ctx.fill();
-      ctx.fillStyle = '#1e1b4b';
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(x + Math.cos(a) * b.r * 0.25 + Math.cos(a + Math.PI / 2) * s * b.r * 0.33, y + Math.sin(a) * b.r * 0.25 + Math.sin(a + Math.PI / 2) * s * b.r * 0.33, b.r * 0.14, b.r * 0.26, a, 0, TAU);
-        ctx.fill();
-      }
-      ctx.beginPath(); ctx.ellipse(x - Math.cos(a) * b.r * 0.25, y - Math.sin(a) * b.r * 0.25, b.r * 0.12, b.r * 0.2, a + Math.PI / 2, 0, TAU); ctx.fill();
-      break;
+      lgAlma(ctx, x, y, a, b.r); break;   // 160-llegadas.js
     }
     case 'spike': {
       if (efArma(ctx, 'erizo', x, y, b.r * 3.1, b.rot)) break;

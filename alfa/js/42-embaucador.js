@@ -56,7 +56,7 @@ function rgKickFx(Q) {
   rkGlow(h.ex, h.ey, 70, 0.22, RG_PINK); rkRing(h.ex, h.ey, 8, 90, 0.3, 5, RG_PINK, 0); rkRing(h.ex, h.ey, 4, 60, 0.22, 3, '255,255,255', 0);
   rfx({ k: 'rgboom', x: h.ex + Math.cos(a) * 18, y: h.ey + Math.sin(a) * 18, life: 0.4, rot: Math.random() * TAU });
   rfx({ k: 'rgword', x: h.ex, y: h.ey + 70, life: 0.9, w: '¡PATADA ESPECIAL!', big: true });
-  for (let i = 0; i < 5; i++) { const f = (i + 0.5) / 5; rfx({ k: 'rgghost', x: h.sx + (h.ex - h.sx) * f, y: h.sy + (h.ey - h.sy) * f, life: 0.22 + f * 0.18, a, r: Q.r }); }
+  for (let i = 0; i < 5; i++) { const f = (i + 0.5) / 5; rfx({ k: 'rgghost', o: Q, x: h.sx + (h.ex - h.sx) * f, y: h.sy + (h.ey - h.sy) * f, life: 0.22 + f * 0.18, a, r: Q.r }); }
   for (let i = 0; i < 8; i++) { const f = i / 8; rfx({ k: 'rgline', x: h.sx + (h.ex - h.sx) * f + rand(-10, 10), y: h.sy + (h.ey - h.sy) * f + rand(-10, 10), life: 0.25 + f * 0.15, a }); }
   for (let i = 0; i < 6; i++) kjDust(h.ex + rand(-20, 20), h.ey + rand(-20, 20), 16, 0.5, Math.cos(a + rand(-1.5, 1.5)) * 140, Math.sin(a + rand(-1.5, 1.5)) * 140);
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, h.ex, h.ey) < 90 * 90) { rfx({ k: 'rgspark', x: e.x, y: e.y, life: 0.2, s: 14 }); rkGlow(e.x, e.y, 40, 0.15, '255,255,255'); }
@@ -142,7 +142,7 @@ function drawRgAir(cx, cy) {
     }
     else if (o.k === 'rgword') { const s = rkBack(Math.min(1, f * 4)), yy = y - f * 12; g.save(); g.translate(x, yy); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = `900 ${o.big ? 18 : 13}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#500724'; g.strokeText(o.w, 0, 0); g.fillStyle = o.big ? '#fff' : '#fbcfe8'; g.fillText(o.w, 0, 0); g.restore(); }
     else if (o.k === 'rgline') { g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = f < 0.3 ? '#fff' : `rgb(${RG_PINK})`; g.lineWidth = 2.5; efPua(g, x - Math.cos(o.a) * 26, y - Math.sin(o.a) * 26, x + Math.cos(o.a) * 26, y + Math.sin(o.a) * 26); }
-    else if (o.k === 'rgghost') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f); g.fillStyle = `rgb(${RG_PINK})`; g.beginPath(); g.arc(x, y, o.r * 1.05, 0, TAU); g.fill(); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, o.r * 1.05, o.a + 0.6, o.a + TAU - 0.6); g.stroke(); g.globalCompositeOperation = 'source-over'; }
+    else if (o.k === 'rgghost') lgSilueta(g, o, x, y, o.a, 0.7 * (1 - f), RG_PINK, 'embaucador');
     else if (o.k === 'rgboom') {   // golpe de cómic: estrella blanca con borde y rayas
       const s = rkBack(Math.min(1, f * 5)) * (1 - Math.max(0, (f - 0.6) / 0.4) * 0.3), al = 1 - Math.max(0, (f - 0.55) / 0.45);
       g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = al;

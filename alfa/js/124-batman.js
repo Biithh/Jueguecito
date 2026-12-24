@@ -68,7 +68,7 @@ function bmFlow() {
   seq.forEach((e, i) => later(i * 0.15, () => withPlayer(Q, () => {
     if (e.dead) return;
     const sx = P.x, sy = P.y, d = Math.hypot(e.x - sx, e.y - sy) || 1, ux = (e.x - sx) / d, uy = (e.y - sy) / d;
-    rfx({ k: 'bmghost', x: sx, y: sy, a: Math.atan2(uy, ux), life: 0.4 });
+    rfx({ k: 'bmghost', o: P, x: sx, y: sy, a: Math.atan2(uy, ux), life: 0.4 });
     P.x = e.x - ux * (e.r + P.r + 2); P.y = e.y - uy * (e.r + P.r + 2); pushOutWalls(P); P.angle = Math.atan2(uy, ux);
     const last = i === seq.length - 1;
     onHit(e, last ? dmg * 2 : dmg, ux, uy, last ? 80 : 35); stun(e, last ? 1.5 : 0.8);
@@ -144,8 +144,7 @@ aiReg('bm', {
     if (o.k === 'bmghost') {   // silueta oscura que deja al saltar de un mob a otro
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.55 * (1 - f);
       ctx.save(); bmCapePath(16, 0); g.fillStyle = '#0b0b10'; g.fill(); g.strokeStyle = `rgba(${BM_BL},.7)`; g.lineWidth = 1.5; g.stroke(); ctx.restore();
-      g.fillStyle = '#18181b'; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fill();
-      g.restore();
+      g.restore(); lgSilueta(g, o, x, y, o.a, 0.7 * (1 - f), '96,110,190', 'sombra');
     } else if (o.k === 'bmpow') {   // estallido del puñetazo
       g.save(); g.translate(x, y); g.rotate(o.rot); const s = (o.big ? 20 : 12) * rkBack(Math.min(1, f * 4)); g.globalAlpha = 1 - f;
       g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12, rr = i % 2 ? s * 0.45 : s; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill();

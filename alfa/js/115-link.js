@@ -151,9 +151,9 @@ SKZ.lkstasis = function lkStasisGround(z, x, y) {   // en el suelo, bajo el mob:
 function lkStasisFx(z, x, y) {   // encima del mob: teñido de amarillo, con las marcas del reloj, la aguja y la flecha que crece con cada golpe
   const g = ctx, end = z.life - z.t, k = Math.min(1, z.t * 6, end * 4), r = z.r, t = game.t, fast = end < 0.8, blink = fast && Math.sin(t * 40) > 0;
   g.save();
-  g.globalAlpha = k * (blink ? 0.62 : 0.46); g.fillStyle = blink ? '#fff7c2' : '#facc15'; g.beginPath(); g.arc(x, y, r - 5, 0, TAU); g.fill();   // el mob, teñido
+  g.globalAlpha = k * (blink ? 0.8 : 0.6); { const G = g.createRadialGradient(x - r * 0.3, y - r * 0.35, 1, x, y, r - 4); G.addColorStop(0, blink ? '#ffffff' : '#fff3a0'); G.addColorStop(0.6, blink ? '#fff7c2' : '#facc15'); G.addColorStop(1, 'rgba(202,120,4,.55)'); g.fillStyle = G; } g.beginPath(); g.arc(x, y, r - 4, 0, TAU); g.fill();   // el mob, teñido
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = k * 0.35; g.fillStyle = `rgb(${LKC.y})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.globalAlpha = k * 0.6; g.drawImage(cdSoft(LKC.y), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
   g.globalAlpha = k * 0.8; g.strokeStyle = '#fef9c3'; g.lineWidth = 1.2;   // vetas de luz que recorren al mob congelado
   for (let i = 0; i < 3; i++) { const a0 = i * 2.1 + Math.floor(t * 8) * 0.9; g.beginPath(); g.moveTo(x + Math.cos(a0) * r * 0.85, y + Math.sin(a0) * r * 0.85); g.lineTo(x + Math.cos(a0 + 1.3) * r * 0.25, y + Math.sin(a0 + 1.3) * r * 0.25); g.lineTo(x + Math.cos(a0 + 2.4) * r * 0.7, y + Math.sin(a0 + 2.4) * r * 0.7); g.stroke(); }
   g.globalAlpha = k * 0.9; g.strokeStyle = '#fef08a'; g.lineWidth = 2.2; efCirc(g, x, y, r);
@@ -380,7 +380,7 @@ aiReg('lk', {
     else if (k === 'lkdome') {   // la Furia de Urbosa: cúpula de electricidad dorada que se expande
       const Q = o.o, ox = Q ? Q.x - o.x + x : x, oy = Q ? Q.y - o.y + y : y, q = Math.min(1, f / 0.35), R = o.R * rkOut(q), al = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
       g.save(); g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al * 0.16; g.fillStyle = `rgb(${LKC.gd})`; g.beginPath(); g.arc(ox, oy, R, 0, TAU); g.fill();
+      g.globalAlpha = al * 0.35; g.drawImage(cdSoft(LKC.gd), ox - R, oy - R, R * 2, R * 2);
       for (const [lw, c, aa] of [[10, LKC.gd, 0.35], [2.5, '255,251,235', 0.95]]) { g.globalAlpha = al * aa; g.strokeStyle = `rgb(${c})`; g.lineWidth = lw; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, r = R + (Math.random() - 0.5) * 10; i ? g.lineTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r) : g.moveTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r); } g.stroke(); }
       g.globalAlpha = al * 0.8; g.strokeStyle = '#fef08a'; g.lineWidth = 1.3; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + game.t * 0.8, r1 = R * (0.35 + Math.random() * 0.2); g.beginPath(); g.moveTo(ox + Math.cos(a) * r1, oy + Math.sin(a) * r1); for (let s = 1; s <= 4; s++) { const rr = r1 + (R - r1) * s / 4, ja = a + (Math.random() - 0.5) * 0.15; g.lineTo(ox + Math.cos(ja) * rr, oy + Math.sin(ja) * rr); } g.stroke(); }   // rayos que corren hacia el borde
       g.restore();

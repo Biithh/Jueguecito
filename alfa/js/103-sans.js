@@ -206,7 +206,7 @@ function snWatch(Q, dt) {
     const d = Math.hypot(Q.x - st.px, Q.y - st.py);
     if (d > 24 && d < 46) {
       Q._snEye = game.t;
-      rfx({ k: 'snghost', x: st.px, y: st.py, a: Q.angle, life: 0.4, r: Q.r });
+      rfx({ k: 'snghost', o: Q, x: st.px, y: st.py, a: Q.angle, life: 0.4, r: Q.r });
       rfx({ k: 'snzip', x: st.px, y: st.py, x2: Q.x, y2: Q.y, life: 0.22 });
       rkGlow(Q.x, Q.y, 28, 0.12, SN_C);
     }
@@ -272,7 +272,7 @@ function drawSnAir(cx, cy) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.fillStyle = f < 0.6 ? '#e0f2fe' : '#fff'; g.beginPath(); g.arc(px, py, 2.2 * (1 - f * 0.5), 0, TAU); g.fill(); g.restore();
     } else if (k === 'snghost') {   // la silueta azul que se queda donde estaba al esquivar
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); g.drawImage(rkGlowSpr(SN_C), x - o.r * 1.8, y - o.r * 1.8, o.r * 3.6, o.r * 3.6);
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = `rgb(${SN_C})`; g.lineWidth = 2; efCirc(g, x, y, o.r * (1 + f * 0.4)); g.restore();
+      lgSilueta(g, o, x, y, o.a, 0.8 * (1 - f), SN_C, 'huesos'); g.restore();
     } else if (k === 'snzip') {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgba(${SN_C},.8)`; g.lineCap = 'round';
       for (const [w, off] of [[6, 0], [2, 5], [2, -5]]) { g.lineWidth = w * (1 - f); g.beginPath(); const nx = -(o.y2 - o.y), ny = o.x2 - o.x, nl = Math.hypot(nx, ny) || 1; g.moveTo(x + nx / nl * off, y + ny / nl * off); g.lineTo(o.x2 - cx + nx / nl * off, o.y2 - cy + ny / nl * off); g.stroke(); }

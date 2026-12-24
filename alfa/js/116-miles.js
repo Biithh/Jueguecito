@@ -83,7 +83,7 @@ function mrPunch() {
   rfx({ k: 'mrcharge', x: P.x, y: P.y, life: 0.15 }); sfx('dash');
   for (let i = 1; i <= steps; i++) later(i * 0.022, () => withPlayer(Q, () => {
     const nx = P.x + Math.cos(a) * D / steps, ny = P.y + Math.sin(a) * D / steps; if (obstacleAt(nx, ny)) return;
-    rfx({ k: 'mrghost', x: P.x, y: P.y, a, life: 0.28, i });
+    rfx({ k: 'mrghost', o: P, x: P.x, y: P.y, a, life: 0.28, i });
     P.x = nx; P.y = ny; pushOutWalls(P);
   }));
   later(steps * 0.022 + 0.02, () => withPlayer(Q, () => {
@@ -179,8 +179,7 @@ aiReg('mr', {
     } else if (o.k === 'mrcharge') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MR_V), x - 30, y - 30, 60, 60); }
     else if (o.k === 'mrghost') {   // siluetas del impulso, en rojo y cian como un fotograma desfasado
       g.globalCompositeOperation = 'lighter'; const k = (1 - f) * 0.5;
-      g.globalAlpha = k; g.fillStyle = `rgb(${o.i % 2 ? MR_R : MR_C})`; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill();
-      g.globalAlpha = k * 0.8; g.fillStyle = '#0a0a0a'; g.globalCompositeOperation = 'source-over'; g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill();
+      lgSilueta(g, o, x, y, o.a, k * 1.3, o.i % 2 ? MR_R : MR_C, 'aracnido');
     } else if (o.k === 'mrshock') {   // descarga: anillo dentado con trama de puntos
       const R = o.R * (0.4 + 0.6 * Math.min(1, f * 3)); g.save(); g.translate(x, y);
       g.globalAlpha = (1 - f) * 0.55; g.drawImage(mrDots(), -R, -R * 0.8, R * 2, R * 1.6);

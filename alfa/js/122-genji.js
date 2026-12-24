@@ -200,7 +200,7 @@ function geAir(Q, cx, cy) {
   if (Q.geDash > 0 && Q.geDX !== undefined) {   // siluetas del golpe veloz
     const f = 1 - Q.geDash / 0.45;
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (let k = 1; k <= 5; k++) { const q = k / 6, px = Q.geDX + (Q.x - Q.geDX) * q - cx, py = Q.geDY + (Q.y - Q.geDY) * q - cy; g.globalAlpha = (1 - f) * 0.5 * q; g.drawImage(rkGlowSpr(GE_G), px - 16, py - 16, 32, 32); }
+    for (let k = 1; k <= 5; k++) { const q = k / 6, px = Q.geDX + (Q.x - Q.geDX) * q - cx, py = Q.geDY + (Q.y - Q.geDY) * q - cy; g.globalAlpha = (1 - f) * 0.5 * q; g.drawImage(rkGlowSpr(GE_G), px - 16, py - 16, 32, 32); if (k % 2) lgSilueta(g, null, px, py, Math.atan2(Q.y - Q.geDY, Q.x - Q.geDX), (1 - f) * 0.8 * q, GE_G, Q.c); }
     g.restore();
   }
 }
