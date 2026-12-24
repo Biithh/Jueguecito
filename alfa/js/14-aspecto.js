@@ -842,8 +842,8 @@ function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada a
 function drawHero(c, x, y, a, o) {
   const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
   const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
-  const V = vdPose(o), stp = Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
-  g.V = V; y -= Math.abs(stp) * 1.7 * V.m;   // pequeño rebote en cada paso
+  const V = vdPose(o), stp = V.S ? vdOnda(V) : Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
+  g.V = V; y -= Math.abs(stp) * 1.7 * V.m * (V.S && (V.S.hop || !V.pie) ? 0 : 1 - V.h);   // pequeño rebote en cada paso
   if (o.tend === 2) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); HAND_BUSY = 2; if (c.kind === 'strum') drawGuitar(0, 0, 0, 0); else if (H.weapon) H.weapon(g); HAND_BUSY = 0; ctx.restore(); return; }   // solo el arma, la que se le escapa al caer (158-caida.js)
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
   ctx.globalAlpha = a0 * fade;
@@ -851,12 +851,14 @@ function drawHero(c, x, y, a, o) {
   const gold = o.superForm;
   if (gold) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.4); gl.addColorStop(0, 'rgba(253,224,71,.55)'); gl.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gl; circle(0, 0, r * 2.4); ctx.fill(); ctx.restore(); }
   if (H.back) { ctx.save(); ctx.rotate(V.cl); ctx.scale(1 + V.run * 0.1 * Math.max(0, V.fx), 1 - V.run * 0.05); if (gold && !H.gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; ctx.restore(); }   // la capa o la cola se queda atrás al girar
-  if (V.m > 0.06) {   // pies: van en la dirección en la que andas; el que se levanta avanza y se ve más grande
+  if (V.h > 0.05 && V.pie) {   // en vuelo las piernas van detrás, juntas y con un vaivén pequeño
+    const ft = Math.atan2(V.fy, V.fx), cf = Math.cos(ft), sf = Math.sin(ft); for (const s of [-1, 1]) { const L = r * (0.62 + 0.42 * V.h) + Math.sin(g.t * 3.1 + s) * 0.8, l = s * r * 0.27; hell(-cf * L - sf * l, -sf * L + cf * l, r * 0.46, r * 0.23, ft, shade(H.suit, -0.32), 'rgba(0,0,0,.55)', 1.2); } }
+  if (V.m * V.pie * (1 - V.h) > 0.06) {   // pies: van en la dirección en la que andas; el que se levanta avanza y se ve más grande
     const ft = Math.atan2(V.fy, V.fx), back = Math.abs(ft) > 1.75 ? ft + Math.PI : ft;
-    for (const s of [-1, 1]) { const st = stp * s, up = Math.max(0, Math.cos(V.ph) * s) * V.m, d = st * r * 0.95 * V.m, q = 1 + up * 0.14; hell(V.fx * d - r * 0.08, s * r * 0.4 + V.fy * d, r * 0.37 * q, r * 0.25 * q, back, shade(H.suit, -0.35 + up * 0.12), 'rgba(0,0,0,.55)', 1.2); }
+    for (const s of [-1, 1]) { const e = V.S && V.S.dos ? 1 : s, st = stp * e, up = Math.max(0, Math.cos(V.ph) * e) * V.m, d = st * r * 0.95 * V.m * V.pie, q = 1 + up * 0.14; hell(V.fx * d - r * 0.08, s * r * 0.4 + V.fy * d, r * 0.37 * q, r * 0.25 * q, back, shade(H.suit, -0.35 + up * 0.12), 'rgba(0,0,0,.55)', 1.2); }
   }
   ctx.save(); ctx.rotate(V.sh + V.tw * V.k * 0.38);   // hombros: braceo al andar, respiración, y giro en el golpe
-  for (const s of [-1, 1]) { const q = 1 + breath * 0.035; hell(-3 - stp * s * r * 0.17 * V.m, s * r * (0.9 + breath * 0.018), r * 0.48 * q, r * 0.4 * q, 0, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.suit, H.line, 2); if (H.pad && !hurt) H.pad(g, s); }
+  for (const s of [-1, 1]) { const q = 1 + breath * 0.035; hell(-3 - stp * s * r * 0.17 * V.m * V.br, s * r * (0.9 + breath * 0.018), r * 0.48 * q, r * 0.4 * q, 0, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.suit, H.line, 2); if (H.pad && !hurt) H.pad(g, s); }
   ctx.restore();
   ctx.save(); ctx.translate(-Math.abs(stp) * 0.7 * V.m + breath * 0.5, stp * 1.1 * V.m);   // las manos acompañan el paso
   HAND_BUSY = fnBusy(o.pl);
@@ -889,12 +891,13 @@ const VIS_SCALE = 1.2;   // los personajes se dibujan un poco más grandes de lo
 function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
-  if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale, sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
-  if (big) {   // respira en reposo y se estira un poco al andar
-    const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.02 * V.m * Math.cos(V.ph * 2) + 0.018 * (1 - V.m) * Math.sin(t * 2.6); }
+  let alto = 0; if (big && o.pl && o.pl._vd && !o.preview && !o.tend) { alto = vdAlto(o.pl._vd, o.t || 0); a += vdGiro(o.pl._vd); }
+  if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale * (1 - Math.min(0.24, alto * 0.018)), sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
+  if (big) {   // respira en reposo; al andar no cambia de tamaño (lo pidió el usuario)
+    const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.018 * (1 - V.m) * Math.sin(t * 2.6); } y -= alto;
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
     ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
-    if (o.moving && o.pl && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
+    if (o.moving && o.pl && alto < 4 && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
   }
   if (!(o.pl && o.pl.megaMech > 0) && !(o.big && !big) && voFicha(x, y, c.r * (o.scale || 1), () => drawAvatarRaw(c, x, y, a, o))) return;   // figura con volumen (151-volumen.js)
   drawAvatarRaw(c, x, y, a, o);
