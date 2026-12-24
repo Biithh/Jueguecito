@@ -152,6 +152,13 @@ function ytNetMesh(g, cx, cy, R, rot, t) {
 }
 function ytNet(z, x, y, fade) {
   if (z.r > 200) { efTelarana(ctx, x, y, z, fade); return; }   // Red gigante de Spider-Man: seda, no malla de acero
+  const im = artGet('fx-redes'); if (im) {   // malla de cable modelada (arte/redes.py): sale plegada, gira, se abre y al caer se ciñe
+    const g = ctx, fl = 0.16, n = im.naturalHeight, p = z.ox === undefined ? 1 : rkOut(Math.min(1, z.t / fl)), k = clamp((z.t - fl) / 0.7, 0, 1), X = x + ((z.ox || 0) - z.x) * (1 - p) * (z.ox !== undefined), Y = y + ((z.oy || 0) - z.y) * (1 - p) * (z.oy !== undefined), reb = z.t > fl ? 1 + 0.05 * Math.exp(-(z.t - fl) * 9) * Math.cos((z.t - fl) * 40) : 1, s = z.r * 128 / 112 * (0.2 + 0.8 * p) * (1 - 0.08 * k) * reb, a = (1 - p) * -6;
+    const pon = (dx, dy, al) => { g.save(); g.globalAlpha = al * fade; g.translate(X + dx, Y + dy); g.rotate(a); g.drawImage(im, 0, 0, n, n, -s, -s, s * 2, s * 2); g.restore(); };
+    const N = OPT.fx === 'bajo' ? null : efHoja('fx-redes', '#05080c', 512, 256); if (N) { g.save(); g.globalAlpha = 0.42 * fade; g.translate(X + 4 + 10 * (1 - p), Y + 6 + 16 * (1 - p)); g.rotate(a); g.drawImage(N, 0, 0, 256, 256, -s, -s, s * 2, s * 2); g.restore(); } pon(0, 0, 1);
+    if (p >= 1) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { const q = i * TAU / 8 + 0.2, u = (z.t * 1.6 + i * 0.37) % 1; g.globalAlpha = fade * (0.35 + 0.3 * Math.sin(z.t * 9 + i)); g.drawImage(cdSoft('255,80,50'), X + Math.cos(q) * s * 0.885 - 9, Y + Math.sin(q) * s * 0.885 - 9, 18, 18); if (u < 0.5) { const d = s * 0.86 * (1 - u * 2); g.globalAlpha = 0.6 * fade * (1 - u * 2); g.drawImage(rkGlowSpr(YT_CL), X + Math.cos(q) * d - 7, Y + Math.sin(q) * d - 7, 14, 14); } } g.restore(); }   // luces de los pesos y chispazos que corren hacia el centro
+    return;
+  }
   const g = ctx, fl = 0.16; g.save(); g.globalAlpha = fade;
   if (z.t < fl && z.ox !== undefined) {   // en el aire: sale plegada, gira y se abre
     const p = rkOut(z.t / fl), sx = x + (z.ox - z.x) * (1 - p), sy = y + (z.oy - z.y) * (1 - p);
@@ -180,6 +187,7 @@ AIB.ytdisc = {
   draw(b, x, y) {
     const g = ctx; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.strokeStyle = 'rgb(226,232,240)'; g.lineCap = 'round';
     g.lineWidth = b.r * 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x - b.vx * 0.035, y - b.vy * 0.035); g.stroke(); g.restore();
+    { const im = artGet('fx-redes'); if (im) { const n = im.naturalHeight, s = b.r * 1.62; g.save(); g.globalAlpha = 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 0.9 + 5, y - s * 0.7 + 9, s * 2, s * 1.8); g.globalAlpha = 1; g.translate(x, y); g.rotate(game.t * 26); g.drawImage(im, n, 0, n, n, -s, -s, s * 2, s * 2); g.restore(); return; } }
     g.save(); g.translate(x, y); g.rotate(game.t * 30);
     g.beginPath(); for (let i = 0; i < 16; i++) { const aa = i * TAU / 16, rr = b.r * (i % 2 ? 0.95 : 1.3); i ? g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr) : g.moveTo(rr, 0); } g.closePath();
     g.fillStyle = '#cbd5e1'; g.fill(); g.strokeStyle = '#334155'; g.lineWidth = 1; g.stroke();

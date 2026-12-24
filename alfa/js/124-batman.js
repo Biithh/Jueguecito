@@ -75,7 +75,7 @@ function bmFlow() {
     rkSparks(e.x, e.y, last ? 10 : 6, 320, '226,232,240', Math.atan2(uy, ux), 0.8); rkGlow(e.x, e.y, last ? 54 : 34, 0.12, BM_W);
     rfx({ k: 'bmpow', x: e.x - ux * e.r, y: e.y - uy * e.r, rot: rand(-0.4, 0.4), life: 0.3, big: last ? 1 : 0 });
     rfx({ k: 'bmcombo', x: P.x, y: P.y - 46, n: i + 1, life: 0.6, last });
-    if (last) { rkRing(e.x, e.y, 6, 70, 0.35, 5, BM_BL, 0); kjDust(e.x, e.y, 14, 0.5); rfx({ k: 'bmword', x: e.x, y: e.y - 40, w: '¡DERRIBO!', life: 0.8 }); game.shake = Math.max(game.shake, 9); sfx('boom'); }
+    if (last) { rkRing(e.x, e.y, 6, 70, 0.35, 5, BM_BL, 0); kjDust(e.x, e.y, 14, 0.5); rfx({ k: 'bmword', x: e.x, y: e.y - e.r - 46, w: '¡DERRIBO!', life: 0.8 }); game.shake = Math.max(game.shake, 9); sfx('boom'); }
     else game.shake = Math.max(game.shake, 4);
     sfx('punch');
   })));
