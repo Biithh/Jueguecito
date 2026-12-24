@@ -478,6 +478,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        glow(0,0,w*2.9,fire,o*.54);ctx.restore()
      }break;
    case 'C': // hielo facetado con reflejo y ramificación de escarcha
+     if(id==='huesos'){for(let i=0;i<(ult?16:9);i++){b=i*T/(ult?16:9)+k;t=sat(f*3.2-seed(i+k)*.6)*sat((1-f)*4);l=r*(.26+seed(i+8)*.22)*t;if(l<26)continue;at(0,0,b);ctx.translate(v*(.4+.14*seed(i)),0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(o*2.4);snBone(0,0,l,5+2*seed(i+3),'#f8fafc','#0b1424');ctx.restore()}break}   // Sans: huesos que brotan, no cristales
      for(let i=0;i<(ult?16:9);i++){
        b=(id==='todoroki'?PI*(i/16+.5):i*T/(ult?16:9)+k);
        t=sat(f*2.6-seed(i+k)*.75);l=r*(.24+seed(i+8)*.31)*t;

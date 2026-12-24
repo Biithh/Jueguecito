@@ -33,7 +33,7 @@ function rgSaltHit(b, e) {
 function rgTalkFx(Q, line) {
   rkGlow(Q.x, Q.y, 110, 0.3, RG_PINK); rkRing(Q.x, Q.y, 20, 300, 0.55, 6, RG_PINK, 8); rkRing(Q.x, Q.y, 10, 220, 0.4, 3, '255,255,255', 0);
   rfx({ k: 'rgbig', x: Q.x, y: Q.y - 58, life: 1.6, w: line || RG_TALK[(Math.random() * RG_TALK.length) | 0] });
-  for (let i = 0; i < 3; i++) rfx({ k: 'rgbubble', x: Q.x + (i - 1) * 46, y: Q.y - 26, vx: (i - 1) * 50, vy: rand(-40, -20), drag: 0.6, life: 1.3 + i * 0.1, w: RG_TALK[(Math.random() * RG_TALK.length) | 0], d: 0.25 + i * 0.12 });
+  for (let i = 0; i < 3; i++) rfx({ k: 'rgbubble', x: Q.x + (i - 1) * 74, y: Q.y + (i === 1 ? 44 : 6), vx: (i - 1) * 46, vy: i === 1 ? 14 : rand(-6, 10), drag: 0.6, life: 1.3 + i * 0.1, w: RG_TALK[(Math.floor(game.t * 7) + i * 2 + (i > 1 ? 1 : 0)) % RG_TALK.length], d: 0.25 + i * 0.12 });
   for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, v = rand(160, 260); rfx({ k: 'rgsparkle', x: Q.x, y: Q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.05, life: rand(0.5, 0.8), s: rand(3, 6) }); }
   let n = 0;
   for (const e of enemies) {   // una tarjeta de visita vuela a cada mob convencido

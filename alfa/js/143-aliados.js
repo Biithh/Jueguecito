@@ -3,9 +3,11 @@
 // Solo aspecto. AYO[id](r, t, o) dibuja cada alien mirando a +x (lo llama drawOmni, 09-evoluciones.js). ayStar lo llama 14-aspecto.js. Prefijo: ay
 const AYO = {};
 function ayLimb(pts, w, col, line) {   // brazo o pata con contorno
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [q, c] of [[w + 3, line], [w, col]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); } ctx.lineCap = 'butt';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [q, c] of [[w + 3, line], [w, col]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
+  for (const [q, c, d] of [[w * 0.34, 'rgba(8,2,20,.26)', 0.28], [w * 0.26, 'rgba(255,255,255,.34)', -0.24]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.moveTo(pts[0], pts[1] + d * w); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1] + d * w); ctx.stroke(); } ctx.lineCap = 'butt';   // sombra y brillo a lo largo: volumen
 }
-function ayFist(x, y, q, col, line) {   // puño con nudillos
+function ayFist(x, y, q, col, line) {   // puño modelado (hoja puno) con su contorno
+  const T = efHoja('fx-puno', efPiel(col), 208, 208), N = T && efHoja('fx-puno', line || '#0c0810', 208, 208); if (T && N) { const s = q * 1.62, e = s + Math.max(0.8, q * 0.16); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(N, x - e, y - e, e * 2, e * 2); ctx.drawImage(T, x - s, y - s, s * 2, s * 2); return; }
   hell(x, y, q, q * 0.92, 0, col, line, 1.4); ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); for (const k of [-0.42, 0, 0.42]) { ctx.moveTo(x + q * 0.35, y + k * q); ctx.lineTo(x + q * 0.88, y + k * q * 0.9); } ctx.stroke(); hell(x - q * 0.2, y - q * 0.4, q * 0.34, q * 0.18, 0, 'rgba(255,255,255,.4)');
 }
 const ayStep = (o, t, k) => o.moving ? Math.sin(t * 12) * k : 0;
