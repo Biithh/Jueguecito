@@ -563,7 +563,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      at(0,0,a);sparks(r*1.35,f,c,h,o,few?11:25,k,1.5);
      for(let i=0;i<3;i++){
        t=sat(f*2.2-i*.36);l=r*(.42+t)*.62;
-       oval(r*t,0,l*.27,l,0,h,3,o*sin(t*PI),-1.65,1.65)
+       if(t>.02&&t<1)efZarpa(ctx,r*t-l*.62,0,l*.9,-1.15,1.15,2+l*.085,h,o*sin(t*PI)*.75,'#ffffff',.6)   // frente de aire: media luna que se afila en las puntas
      }ctx.restore();break;
    case 'L': // abanico de plumas
      if(v>1&&artGet('fx-alas')){   // un par de alas de luz que se abren a los lados de quien lanza (fx-alas), y plumas que se sueltan

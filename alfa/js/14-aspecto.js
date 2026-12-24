@@ -1779,11 +1779,7 @@ function drawSlash(s, cx, cy) {
       ctx.beginPath(); if (s.flip > 0) ctx.arc(x, y, r, a0, a0 + (a1 - a0) * prog); else ctx.arc(x, y, r, a1 - (a1 - a0) * prog, a1); ctx.stroke();
     }
   } else if (s.style === 'shock') {
-    ctx.globalAlpha = (1 - f) * 0.8;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, s.range);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, s.color || '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, s.range * Math.min(1, f * 3), s.ang - s.arc / 2, s.ang + s.arc / 2); ctx.closePath(); ctx.fill();
-    ctx.save(); ctx.clip(); for (const k of [0, 0.22, 0.44]) { const u = f * 1.5 - k; if (u > 0.02 && u < 1) efOnda(ctx, x, y, s.range * u, u * 0.8, s.color || '#ffffff', (1 - f) * 0.95, true); } ctx.restore();   // frentes de choque dentro del cono
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; const own = s.o || P; if (!(own && own.c.id === 'prodigio')) efCanonazo(ctx, x, y, s.ang, s.range, s.arc, f, s.color || '#ffffff');   // la de Deku la pinta drawDekuSmash
   } else if (s.style === 'pan') {
     drawCfPan(s, x, y, f); ctx.restore(); return;   // sartén del Chef (61-chef.js)
     ctx.globalAlpha = 1 - f;
@@ -2785,24 +2781,22 @@ glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
       if (efBola(ctx, x, y - 90 - f * 30, r, '#38bdf8', 1, game.t * 1.5)) { for (let k = 0; k < (OPT.fx === 'bajo' ? 4 : 12); k++) { const u = (game.t * 1.1 + srnd(k, 2971)) % 1, a = srnd(k, 2972) * TAU, d = r + (1 - u) * 130, s = 3 + 4 * u; ctx.globalAlpha = Math.sin(Math.PI * u); ctx.drawImage(cdSoft('170,230,255'), x + Math.cos(a) * d - s, y - 90 - f * 30 + Math.sin(a) * d - s, s * 2, s * 2); } } else {
       ctx.globalAlpha = 0.45; ctx.fillStyle = '#38bdf8'; circle(x, y - 90 - f * 30, r * 1.4); ctx.fill();
       ctx.globalAlpha = 0.9; ctx.fillStyle = '#bae6fd'; circle(x, y - 90 - f * 30, r); ctx.fill(); }
-    } else if (w.kind === 'arrow') {   // flecha de fuego formándose
-      ctx.globalAlpha = 0.5 + f * 0.5; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3 + f * 3;
-      ctx.beginPath(); ctx.moveTo(x - Math.cos(P.angle) * 10, y - Math.sin(P.angle) * 10); ctx.lineTo(x + Math.cos(P.angle) * (14 + f * 26), y + Math.sin(P.angle) * (14 + f * 26)); ctx.stroke();
-      ctx.fillStyle = '#fde047'; circle(x + Math.cos(P.angle) * (14 + f * 26), y + Math.sin(P.angle) * (14 + f * 26), 3 + f * 5); ctx.fill();
+    } else if (w.kind === 'arrow') {   // flecha de fuego formándose: las llamas acuden a la mano, se estiran y la punta se pone al blanco
+      const c = Math.cos(P.angle), s = Math.sin(P.angle), L = 18 + f * 40, X = x + c * (12 + L), Y = y + s * (12 + L), g = ctx, lo = OPT.fx === 'bajo'; g.globalAlpha = 0.35 + 0.5 * f; const q = 26 + 44 * f; g.drawImage(cdSoft('255,110,30'), X - c * L * 0.4 - q, Y - s * L * 0.4 - q, q * 2, q * 2);
+      g.globalCompositeOperation = 'source-over'; for (let k = 0; k < 3; k++) efLengua(g, 'fuego', X - c * 6 + s * (k - 1) * 4, Y - s * 6 - c * (k - 1) * 4, (L * 0.75 + 16 * f) * (k === 1 ? 1.25 : 0.9), P.angle + Math.PI + (k - 1) * 0.16 + 0.07 * Math.sin(game.t * 21 + k * 2), game.t * 1.5 + k * 0.3, 0.6 + 0.4 * f, k % 2);
+      g.save(); g.translate(X, Y); g.rotate(P.angle); for (const [m, col] of [[1, '#ff7a1a'], [0.68, '#ffd23f'], [0.36, '#fffbe6']]) { g.fillStyle = col; g.beginPath(); g.moveTo(17 * (0.6 + f * 0.6) * (0.55 + m * 0.45), 0); g.lineTo(-7 * m, 9 * m * (0.6 + f * 0.6)); g.lineTo(-3 * m, 2.2 * m); g.lineTo(-L * 0.9 * m, 1.6 * m); g.lineTo(-L * 0.9 * m, -1.6 * m); g.lineTo(-3 * m, -2.2 * m); g.lineTo(-7 * m, -9 * m * (0.6 + f * 0.6)); g.closePath(); g.fill(); } g.restore();
+      g.globalCompositeOperation = 'lighter'; for (let k = 0; k < (lo ? 5 : 14); k++) { const u = (game.t * 1.7 + srnd(k, 2981)) % 1, a = srnd(k, 2982) * TAU + u * 1.6, d = (1 - u) * (46 + 40 * f), z = 2 + 4 * u; g.globalAlpha = Math.sin(Math.PI * u) * 0.9; g.drawImage(cdSoft('255,190,90'), X + Math.cos(a) * d - z, Y + Math.sin(a) * d - z, z * 2, z * 2); }
     }
     ctx.restore();
     if (w.kind === 'prodigio' && P.c.id === 'elastico') {   // infla el puño gigante echándolo hacia atrás
       const pull = 14 + f * 30, sh = rand(-2, 2) * f, fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
       drawFist(fx, fy, P.angle, P.r * (0.9 + f * 3.4), fistColor(P.c));
-    } else if (w.kind === 'prodigio') {   // echa el puño hacia atrás antes del golpe
+    } else if (w.kind === 'prodigio' || w.kind === 'punch') {   // echa el puño hacia atrás antes del golpe
       const pull = 10 + f * 16, sh = rand(-1.5, 1.5) * f;
       const fx = x - Math.cos(P.angle) * pull + sh, fy = y - Math.sin(P.angle) * pull + sh;
-      ctx.fillStyle = P.c.body || P.c.color; circle(fx, fy, 9 + f * 3); ctx.fill();
-      ctx.strokeStyle = '#f0fdfa'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.strokeStyle = 'rgba(45,212,191,' + (0.3 + f * 0.6) + ')'; ctx.lineWidth = 2;
-      for (let k = 0; k < 4; k++) { const aa = P.angle + Math.PI + (k - 1.5) * 0.4; ctx.beginPath(); ctx.moveTo(fx + Math.cos(aa) * 14, fy + Math.sin(aa) * 14); ctx.lineTo(fx + Math.cos(aa) * (20 + f * 14), fy + Math.sin(aa) * (20 + f * 14)); ctx.stroke(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const q = 22 + 22 * f; ctx.globalAlpha = 0.4 + 0.5 * f; const gl = w.kind === 'punch' ? efRGB(P.c.color) : '70,235,200'; ctx.drawImage(cdSoft(gl), fx - q, fy - q, q * 2, q * 2); ctx.restore(); drawFist(fx, fy, P.angle, P.r * (0.72 + f * 0.5), fistColor(P.c));   // el puño se carga: brilla y le saltan rayos verdes
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.5 * f; for (let k = 0; k < (OPT.fx === 'bajo' ? 2 : 4); k++) { const n = Math.floor(game.t * 14) + k * 7, a = srnd(n, 2991) * TAU, d = 13 + (14 + 18 * f) * srnd(n, 2992); efRayito(ctx, fx + Math.cos(a) * 7, fy + Math.sin(a) * 7, fx + Math.cos(a + 0.5) * d, fy + Math.sin(a + 0.5) * d, w.kind === 'punch' ? efRGB(P.c.color) : '110,255,214', game.t + k); } ctx.restore();
     }
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
   }
   if (P.forgeHold && P.forgeHold.t > 0.12) glHoldFx(P, P.x - cx, P.y - cy);   // manteniendo para abrir el menú de objetos
   if (false) {

@@ -324,17 +324,11 @@ function drawChaosSpin(z, x, y) {   // las dos espadas girando alrededor con las
   for (const o of [0, Math.PI]) { const bx = x + Math.cos(a + o) * R, by = y + Math.sin(a + o) * R; ctx.save(); ctx.globalAlpha *= fade; drawChain(x, y, bx, by, 0.08, game.t); ctx.translate(bx, by); ctx.rotate(a + o + Math.PI / 2); drawChaosBlade(36, 5.5); ctx.restore(); }
 }
 // =============================================================== Puñetazo definitivo de Deku
-function drawDekuSmash(z, x, y) {
-  const f = z.t / z.life, R = z.range, a = z.ang, t = game.t;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createLinearGradient(0, 0, R, 0); g.addColorStop(0, `rgba(253,224,71,${0.9 * (1 - f)})`); g.addColorStop(0.4, `rgba(74,222,128,${0.7 * (1 - f)})`); g.addColorStop(1, 'rgba(34,197,94,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R * (0.4 + f * 0.6), -z.arc / 2, z.arc / 2); ctx.closePath(); ctx.fill();   // onda de viento en cono
-  ctx.strokeStyle = `rgba(255,255,255,${1 - f})`; ctx.lineWidth = 3; for (let k = 0; k < 14; k++) { const aa = (k / 13 - 0.5) * z.arc, d0 = R * (0.15 + f * 0.6 + (k % 3) * 0.06); ctx.beginPath(); ctx.moveTo(Math.cos(aa) * d0, Math.sin(aa) * d0); ctx.lineTo(Math.cos(aa) * (d0 + R * 0.25), Math.sin(aa) * (d0 + R * 0.25)); ctx.stroke(); }
-  for (let k = 0; k < 7; k++) { ctx.strokeStyle = k % 2 ? `rgba(74,222,128,${1 - f})` : `rgba(253,224,71,${1 - f})`; ctx.lineWidth = 3; ctx.beginPath(); let px = 0, py = (k - 3) * 6; ctx.moveTo(px, py); for (let s = 0; s < 8; s++) { px += R * 0.09; py += Math.sin(t * 60 + k * 3 + s * 2) * 18; ctx.lineTo(px, py); } ctx.stroke(); }   // rayos verdes de One For All
-  for (let k = 0; k < 3; k++) { ctx.strokeStyle = [`rgba(239,68,68,${0.8 * (1 - f)})`, `rgba(250,204,21,${1 - f})`, `rgba(74,222,128,${1 - f})`][k]; ctx.lineWidth = 8 - k * 2; ctx.beginPath(); ctx.arc(0, 0, R * (0.2 + f * (0.9 - k * 0.15)), -z.arc / 2 - 0.2, z.arc / 2 + 0.2); ctx.stroke(); }
-  ctx.globalCompositeOperation = 'source-over';
-  const fx = Math.min(1, f * 4) * R * 0.35, sz = 26 + 40 * Math.min(1, f * 4); ctx.globalAlpha = 1 - Math.max(0, f - 0.5) * 2; drawFist(fx, 0, 0, sz, '#f0c9a0');   // el puño gigante
+function drawDekuSmash(z, x, y) {   // el puño de luz abre camino, la onda barre el suelo y los rayos del One For All corren por dentro
+  const f = z.t / z.life, R = z.range, a = z.ang, al = Math.min(1, (1 - f) * 2), e = 1 - (1 - f) ** 3, n = Math.floor(game.t * 18), low = OPT.fx === 'bajo'; ctx.save();
+  efCanonazo(ctx, x, y, a, R, z.arc, f, '#2fdc84', '#e9fff2'); ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < (low ? 3 : 6); k++) { const b = a + (srnd(k + (n >> 1), 5431) - 0.5) * z.arc * 0.85, d = R * (0.35 + 0.6 * e) * (0.7 + 0.3 * srnd(k, 5432)); ctx.globalAlpha = al * 0.95; efRayito(ctx, x + Math.cos(b) * 24, y + Math.sin(b) * 24, x + Math.cos(b) * d, y + Math.sin(b) * d, k % 3 === 2 ? '255,236,120' : '120,255,196', game.t + k * 3); }
+  ctx.globalCompositeOperation = 'source-over'; const d = 26 + Math.min(1, f * 3.2) * R * 0.36, sz = P.r * (1.6 + 1.7 * Math.min(1, f * 4)), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, q = sz * 2.6; ctx.globalAlpha = 1 - Math.max(0, f - 0.45) / 0.55; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(cdSoft('90,255,180'), X - q, Y - q, q * 2, q * 2); ctx.restore(); drawFist(X, Y, a, sz, '#f0c9a0');
   ctx.restore();
 }
 

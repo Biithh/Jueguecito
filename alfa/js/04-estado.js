@@ -507,7 +507,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
       return head + `<div class="ach mjr${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};--b:${bc}">${iconHtml(iconFor(p.name), bc, p.tier === 3, 'pk')}<div><b style="color:color-mix(in srgb,${bc} 75%,#fff)">${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div></div>`;
     }
     const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
-    return head + `<div class="ach mjr${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${iconHtml(iconFor(u.name), ICON_COLOR[iconFor(u.name)] || '#facc15', false, 'pk')}<div><b>${u.name}</b><span>${u.desc(u.base)}</span><i>${n ? `Puesta ${n} ${n === 1 ? 'vez' : 'veces'}` : 'General'}${okk ? '' : ' (al máximo o no sirve)'}</i></div></div>`;
+    return head + `<div class="ach mjr${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${iconHtml(iconFor(u.name), ICON_COLOR[iconFor(u.name)] || '#facc15', false, 'pk')}<div><b>${u.name}</b><span>${esTxt(u.desc(u.base))}</span><i>${n ? `Puesta ${n} ${n === 1 ? 'vez' : 'veces'}` : 'General'}${okk ? '' : ' (al máximo o no sirve)'}</i></div></div>`;
   }).join(''); iconPinta($('perkList'));
   for (const el of $('perkList').querySelectorAll('.ach')) el.addEventListener('click', () => {
     const it = items[+el.dataset.i];

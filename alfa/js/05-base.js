@@ -362,7 +362,7 @@ function rollChoices() {
                  change: ch.p.max > 1 ? `Nivel ${lv} → <b>${lv + 1}</b> (máx. ${ch.p.max})` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
-      return { border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `${a} → <b>${b}</b>`, ik, ic: ICON_COLOR[ik] };
+      return { border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: esTxt(ch.u.desc(ch.v)), change: `${esTxt(a)} → <b>${esTxt(b)}</b>`, ik, ic: ICON_COLOR[ik] };
     }),
   };
 }

@@ -948,6 +948,14 @@ function efMal(g, x, y, r, col, sd, encima) {   // daño continuo: arde si es de
   else for (let i = 0; i < (low ? 2 : 5); i++) { const v = t * 0.9 + i * 0.23 + sd, u = v % 1, a = srnd(i + Math.floor(v) * 5, 5306) * TAU; efBocanada(g, x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.4 - u * r, r * (0.35 + 0.3 * u), u, col, 0.6 * Math.sin(Math.PI * u), i + sd); }
   g.restore();
 }
+function efCanonazo(g, x, y, a, R, arc, f, col, luz = '#ffffff', suelo = true) {   // puñetazo que empuja el aire: chorro que se deshace por los bordes, frentes en media luna, agujas de viento y polvo que levanta del suelo. f 0-1
+  const e = 1 - (1 - f) ** 3, al = Math.min(1, (1 - f) * 1.7), low = OPT.fx === 'bajo', K = Math.round(arc * 10), im = rkSpr('canon' + K + efRGB(col), 256, (q, N) => { const D = q.createImageData(N, N), c = efRGB(col).split(',').map(Number), h = arc / 2 + 0.12; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const X = i / N, Y = (j - N / 2) / (N / 2), d = Math.hypot(X, Y), b = Math.atan2(Y, X) / h; if (d > 1 || Math.abs(b) > 1) continue; const v = 0.62 + 0.38 * Math.sin(b * 23 + 3 * Math.sin(b * 7)) * Math.sin(b * 11 + 1), s = Math.pow(1 - b * b, 1.4), r = Math.min(1, d * 5) * (d < 0.86 ? 0.28 + 0.72 * Math.pow(d / 0.86, 2) : Math.pow((1 - d) / 0.14, 1.3)), w = clamp(r * s * v, 0, 1), k = Math.pow(w, 2) * 0.75, o = (j * N + i) * 4; D.data[o] = c[0] + (255 - c[0]) * k; D.data[o + 1] = c[1] + (255 - c[1]) * k; D.data[o + 2] = c[2] + (255 - c[2]) * k; D.data[o + 3] = 255 * Math.min(1, w * 1.1); } q.putImageData(D, 0, 0); });
+  const L = R * (0.3 + 0.75 * e), sd = Math.floor(x * 3 + y) % 50; if (suelo) for (let i = 0; i < (low ? 5 : 12); i++) { const b = a + (srnd(i, 5411) - 0.5) * arc * 1.05, d = L * (0.35 + 0.62 * srnd(i, 5412)), u = clamp(f * 1.15 - srnd(i, 5413) * 0.15, 0, 1); if (u > 0) efBocanada(g, x + Math.cos(b) * d, y + Math.sin(b) * d, 18 + 30 * srnd(i, 5414), u, null, 0.6 * al, i + sd); }
+  g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * al; g.drawImage(im, 0, -L, L, L * 2); g.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 3; k++) { const u = clamp(e * 1.12 - k * 0.17, 0, 1); if (u <= 0.03) continue; efZarpa(g, 0, 0, R * (0.12 + 0.9 * u), -arc * (0.62 - k * 0.07), arc * (0.62 - k * 0.07), (5 + R * 0.03) * (1 - k * 0.2), k ? luz : col, al * (0.8 - k * 0.16), '#ffffff', 0.7); }
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = luz; for (let i = 0; i < (low ? 7 : 18); i++) { const b = (srnd(i, 5421) - 0.5) * arc * 0.95, d = R * (0.1 + 0.95 * e) * (0.35 + 0.6 * srnd(i, 5422)), l = R * (0.1 + 0.16 * srnd(i, 5423)) * (1 - f), w = 1.4 + 2.2 * srnd(i, 5424); g.save(); g.rotate(b); g.globalAlpha = al * 0.8; g.beginPath(); g.moveTo(d - l, 0); g.quadraticCurveTo(d + l * 0.5, -w, d + l, 0); g.quadraticCurveTo(d + l * 0.5, w, d - l, 0); g.fill(); g.restore(); }
+  g.restore();
+}
 function efLento(g, x, y, r, sd) {   // ralentizado: tres medias lunas de aire helado que le frenan los pies, girando al revés
   const c = efEstHoja('lento', 256, (q, H) => { for (let i = 0; i < 3; i++) efZarpa(q, 0, 0, H * 0.84, i * TAU / 3, i * TAU / 3 + 1.35, H * 0.055, '#5fbdf0', 0.95, '#f2fcff', 1.1); });
   const s = r * 1.72; g.save(); g.translate(x, y); g.rotate(-game.t * 1.6 + sd); g.globalAlpha = 0.8; g.drawImage(c, -s, -s, s * 2, s * 2); g.restore();
@@ -1154,12 +1162,16 @@ function efLetra(s, col, n) {   // rótulo o cifra ya dibujado a tamaño fijo: r
   q.lineWidth = 12; q.strokeStyle = 'rgba(8,6,14,.55)'; q.strokeText(s, M, y + 4); q.lineWidth = 10; q.strokeStyle = efMezcla(col, '#0a0612', 0.84); q.strokeText(s, M, y); const G = q.createLinearGradient(0, y - F * 0.4, 0, y + F * 0.42); G.addColorStop(0, efMezcla(col, '#ffffff', 0.8)); G.addColorStop(0.45, efMezcla(col, '#ffffff', 0.18)); G.addColorStop(0.52, col); G.addColorStop(1, n ? '#ff5a1f' : efMezcla(col, '#1a1030', 0.3)); q.fillStyle = G; q.fillText(s, M, y);
   o = { c, w, M }; EF_LETRA.set(key, o); return o;
 }
+const ES_DEC = /(\d)\.(\d{1,2})(?=\s?(?:s|K|M|m|x)\b|\sde\b|\s?[%·)!<]|\/s|$)/g, ES_TEC = /\bQ(?= para |: )|\bEspacio(?=: )/g;
+function esTxt(s) {   // lo que se escribe en pantalla, en español: coma decimal, y en el móvil el nombre del botón en vez de la tecla
+  if (typeof s !== 'string') return s; if (s.indexOf('.') > 0) s = s.replace(ES_DEC, '$1,$2'); return MOBILE ? s.replace(ES_TEC, k => k === 'Q' ? 'Ulti' : 'Habilidad') : s;
+}
 const TXC = [];   // cajas de los rótulos que cada técnica escribe por su cuenta en este fotograma: [x0, y0, x1, y1] en píxeles del lienzo
-{ const st = ctx.strokeText; ctx.strokeText = function (s, x, y, w) {
+{ const st = ctx.strokeText; ctx.strokeText = function (s, x, y, w) { s = esTxt(s);
   if (TXC.length < 40 && this.globalAlpha > 0.25 && String(s).length > 2) { const m = this.getTransform(), W = this.measureText(s).width, h = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] || 12), a = this.textAlign, x0 = a === 'center' ? x - W / 2 : a === 'right' ? x - W : x, X = m.a * (x0 + W / 2) + m.c * y + m.e, Y = m.b * (x0 + W / 2) + m.d * y + m.f, k = Math.hypot(m.a, m.b), c = Math.abs(m.a), q = Math.abs(m.b), hw = (c * W + q * h) / 2, hh = (q * W + c * h) / 2; if (k > 0.2) { TXC.push([X - hw, Y - hh * 1.1, X + hw, Y + hh * 0.9]); TXC.u = s; } }
   return w === undefined ? st.call(this, s, x, y) : st.call(this, s, x, y, w); }; }
 TXC.on = false;   // solo mientras se pinta el mundo: los rótulos de la interfaz no cuentan
-{ const ft = ctx.fillText; ctx.fillText = function (s, x, y, w) {   // bocadillos y placas: los que van solo rellenos también reservan sitio, con el margen de su recuadro
+{ const ft = ctx.fillText; ctx.fillText = function (s, x, y, w) { s = esTxt(s);   // bocadillos y placas: los que van solo rellenos también reservan sitio, con el margen de su recuadro
   if (TXC.on && TXC.length < 40 && this.globalAlpha > 0.25 && String(s).length > 2 && TXC.u !== s) { const m = this.getTransform(), k = Math.hypot(m.a, m.b), h = parseFloat(/(\d+(\.\d+)?)px/.exec(this.font)?.[1] || 12); if (k > 0.2 && h * k > 7) { const W = this.measureText(s).width, a = this.textAlign, x0 = a === 'center' ? x - W / 2 : a === 'right' ? x - W : x, X = m.a * (x0 + W / 2) + m.c * y + m.e, Y = m.b * (x0 + W / 2) + m.d * y + m.f, c = Math.abs(m.a), q = Math.abs(m.b), hw = (c * (W + 14) + q * h) / 2, hh = (q * W + c * h * 1.9) / 2; TXC.push([X - hw, Y - hh * 1.15, X + hw, Y + hh * 0.85]); } }
   return w === undefined ? ft.call(this, s, x, y) : ft.call(this, s, x, y, w); }; }
 const TX_HUECO = [[0, 0], [0, -1], [0, 1], [0.75, -0.4], [-0.75, -0.4], [0, -2], [0.8, 0.8], [-0.8, 0.8], [0, 2], [1.4, 0], [-1.4, 0]];
