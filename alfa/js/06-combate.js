@@ -297,7 +297,7 @@ function meleeSwing() {
   if (P.fireCd > 0 || P.breath || (c.id === 'paladin' && P.barrier > 0)) return false;
   P.fireCd = 1 / (c.fireRate * P.rateMult * (P.fury > 0 ? 1.3 : 1) * (P.rushBuff > 0 ? 2 : 1) * (P.gatling > 0 ? 4 : 1)
     * (ultBuff('frenzy2') || P.sawFrenzy ? 2 : 1) * (c.id === 'mercenario' ? 0.75 : 1) * (P.moon > 0 ? 1.5 : 1) * (P.bRate > 0 ? 1.5 : 1));
-  if (c.id === 'topo' && P.burrow) { P.fireCd = 0; return false; }
+  if (c.id === 'topo' && P.burrow) { P.fireCd = 0; if (!(P._sal > game.t)) { P._sal = game.t + 1.8; addText(P.x, P.y - 44, 'Sal a la superficie para atacar', '#e8c9a0', 13, true, 1); kjDust(P.x, P.y, 26, 0.6); } return false; }
   if (c.id === 'tirano' && bullets.some(b => b.o === P && b.style === 'saberthrow')) { P.fireCd = 0.05; return false; }   // la espada está volando
   if (c.id === 'lobo') return wolfAttack();
   if (c.id === 'triplet') return batSwing();

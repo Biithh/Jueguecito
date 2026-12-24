@@ -583,7 +583,7 @@ function playHand(royal) {
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, t.x, t.y) < (R + e.r) ** 2) damageEnemy(e, dmg);
   rings.push({ x: t.x, y: t.y, r: 0, max: R, t: 0, life: 0.5, color: '#ef4444' }); rings.push({ x: t.x, y: t.y, r: 0, max: R * 0.7, t: 0, life: 0.4, color: '#3b82f6' });
   for (let k = 0; k < 12; k++) { const a = Math.random() * TAU; particles.push({ x: t.x, y: t.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, t: 0, life: 0.6, color: k % 2 ? '#3b82f6' : '#ef4444', size: 6 }); }
-  addText(t.x, t.y - 30, nm, '#fde68a', 22, true, 1.2); addText(t.x, t.y, `${chips} × ${mult}`, '#fff', 18, true, 1.2);
+  if (!royal) addText(t.x, t.y - 30, nm, '#fde68a', 22, true, 1.2); if (!royal) addText(t.x, t.y, `${chips} × ${mult}`, '#fff', 18, true, 1.2);   // la escalera real ya lo cuenta en su rótulo
   naMano(h, t.x, t.y, royal);   // cartas modeladas (150-efectos.js)
   P.hand = []; game.shake = Math.max(game.shake, Math.min(20, mult)); sfx(mult >= 8 ? 'jackpot' : 'card');
 }

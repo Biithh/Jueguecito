@@ -3286,10 +3286,10 @@ function hudCabe(s, x, y, w) {   // escribe con la letra puesta y, si no cabe en
   s = esTxt(String(s)); const f = ctx.font, n = ctx.measureText(s).width; if (n > w) { const m = /(\d+(?:\.\d+)?)px/.exec(f), z = +m[1]; ctx.font = f.replace(m[0], Math.max(z * 0.62, z * w / n - 0.05).toFixed(2) + 'px'); } ctx.fillText(s, x, y, w); ctx.font = f;
 }
 function hudC(x, y, f) {   // el emblema de la C al final de su barra; mientras recarga se abre como un reloj
-  if (MOBILE) return; const r = 17; x -= 3; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
+  if (MOBILE) return; const r = 15; x -= 1; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
 }
 function hudBarraC(x, y, w, f, nom, cd, rgb) {   // la segunda habilidad: tecla, nombre, lo que le falta y su emblema
-  const ok = f >= 1, m = MOBILE ? 12 : 34; panel(x, y, w, 26); bar(x + 4, y + 4, w - 8, 18, clamp(f, 0, 1), ok ? `rgb(${rgb})` : `rgba(${rgb},.45)`, '#0b0e12'); if (!MOBILE) hudTecla(x + 7, y + 4, 18, 'C', ok);
+  if (!MOBILE) y -= 4; const ok = f >= 1, m = MOBILE ? 12 : 34; panel(x, y, w, 26); bar(x + 4, y + 4, w - 8, 18, clamp(f, 0, 1), ok ? `rgb(${rgb})` : `rgba(${rgb},.45)`, '#0b0e12'); if (!MOBILE) hudTecla(x + 7, y + 4, 18, 'C', ok);
   ctx.font = 'bold 12px Segoe UI, sans-serif'; const t = ok ? nom : `${nom} · ${Math.ceil(cd)} s`, L = w - m * 2, an = ctx.measureText(t).width; if (an > L) ctx.font = `bold ${Math.max(9.5, 12 * L / an).toFixed(1)}px Segoe UI, sans-serif`; hudRotulo(t, x + w / 2, y + 17); hudC(x + w - 12, y + 13, f);
 }
 function drawUltBar() {
@@ -3306,7 +3306,7 @@ function drawUltBar() {
   const un = c.id === 'pilota' && !P.mechOn ? 'Llamar al mecha' : hasAltUlt(P) ? (P.ultAlt === 1 ? EVO[c.id].ult[0] : c.ult.name) + ' ⇄' : c.ult.name;
   const txt = ready ? `¡${un}!` : `${un} · ${Math.floor(P.ult * 100)} %`, mx = x + w / 2 + (MOBILE ? -14 : 0);
   ctx.strokeText(txt, mx, y + 20, w - 78); ctx.fillStyle = '#fff'; ctx.fillText(txt, mx, y + 20, w - 78);
-  { const ir = 21, ix = x + w - 12, iy = y + h / 2; ctx.imageSmoothingQuality = 'high'; if (ready) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(game.t * 5); ctx.drawImage(cdSoft(efRGB(c.color)), ix - ir * 2, iy - ir * 2, ir * 4, ir * 4); ctx.restore(); } ctx.drawImage(Fulgor.icono(P, 2), ix - ir, iy - ir, ir * 2, ir * 2); if (!ready) { const a1 = -Math.PI / 2 + TAU * P.ult; ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.arc(ix, iy, ir * 0.88, a1, Math.PI * 1.5); ctx.closePath(); ctx.fill(); } }   // el efecto de su ulti: se destapa según se carga
+  { const ir = MOBILE ? 21 : 20, ix = x + w - 12, iy = y + h / 2; ctx.imageSmoothingQuality = 'high'; if (ready) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(game.t * 5); ctx.drawImage(cdSoft(efRGB(c.color)), ix - ir * 2, iy - ir * 2, ir * 4, ir * 4); ctx.restore(); } ctx.drawImage(Fulgor.icono(P, 2), ix - ir, iy - ir, ir * 2, ir * 2); if (!ready) { const a1 = -Math.PI / 2 + TAU * P.ult; ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.arc(ix, iy, ir * 0.88, a1, Math.PI * 1.5); ctx.closePath(); ctx.fill(); } }   // el efecto de su ulti: se destapa según se carga
   if (!MOBILE) { hudTecla(x + 7, y + 5 + (ready ? Math.max(0, Math.sin(game.t * 6)) * 1.6 : 0), 20, 'Q', ready); ctx.font = 'bold 12px Segoe UI, sans-serif'; }
   if (c.id === 'espina') {   // herramienta elegida (tecla C; mantén C para la rueda)
     const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;
