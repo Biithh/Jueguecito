@@ -176,7 +176,7 @@ function dmBanana(z, x, y, fade) {
 aiReg('dm', {
   ground(o, f, x, y, g) {
     if (o.k !== 'dmscuff') return; g.globalAlpha = 0.3 * (1 - f); g.strokeStyle = '#1c1410'; g.lineWidth = 2;
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x - Math.cos(o.a) * 6 - Math.sin(o.a) * s * o.s * 0.6, y - Math.sin(o.a) * 6 + Math.cos(o.a) * s * o.s * 0.6); g.lineTo(x + Math.cos(o.a) * 6 - Math.sin(o.a) * s * o.s * 0.6, y + Math.sin(o.a) * 6 + Math.cos(o.a) * s * o.s * 0.6); g.stroke(); }
+    for (const s of [-1, 1]) { efPua(g, x - Math.cos(o.a) * 6 - Math.sin(o.a) * s * o.s * 0.6, y - Math.sin(o.a) * 6 + Math.cos(o.a) * s * o.s * 0.6, x + Math.cos(o.a) * 6 - Math.sin(o.a) * s * o.s * 0.6, y + Math.sin(o.a) * 6 + Math.cos(o.a) * s * o.s * 0.6); }
   },
   air(o, f, x, y, g) {
     const k = o.k;

@@ -131,7 +131,7 @@ function pmEaglyDraw(z, cx, cy) {
   const g = ctx, st = pmEaglyState(z), t = game.t, sx = st.x - cx, sy = st.y - cy - st.alt * 0.3, sc = 1.3 + st.alt / 170;
   if (st.diving) {   // estela del picado: tres líneas de aire y plumillas
     g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#fff'; g.lineCap = 'round'; const fd = 1 - st.dvT / 0.32;
-    for (let k = -1; k <= 1; k++) { g.globalAlpha = 0.55 * fd * (k ? 0.6 : 1); g.lineWidth = k ? 1.5 : 2.5; const ox = -Math.sin(st.a) * k * 10, oy = Math.cos(st.a) * k * 10, L = 70 - Math.abs(k) * 20; g.beginPath(); g.moveTo(sx + ox - Math.cos(st.a) * 8, sy + oy - Math.sin(st.a) * 8); g.lineTo(sx + ox - Math.cos(st.a) * L, sy + oy - Math.sin(st.a) * L); g.stroke(); }
+    for (let k = -1; k <= 1; k++) { g.globalAlpha = 0.55 * fd * (k ? 0.6 : 1); g.lineWidth = k ? 1.5 : 2.5; const ox = -Math.sin(st.a) * k * 10, oy = Math.cos(st.a) * k * 10, L = 70 - Math.abs(k) * 20; efPua(g, sx + ox - Math.cos(st.a) * 8, sy + oy - Math.sin(st.a) * 8, sx + ox - Math.cos(st.a) * L, sy + oy - Math.sin(st.a) * L); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.lineCap = 'butt';
   }
   if (!st.diving) pmEagle(g, sx, sy, st.a, sc, 1, Math.sin(t * 13 - 0.9), st.al * 0.22);   // estela del aleteo
@@ -174,7 +174,7 @@ function drawPmAir(cx, cy) {
     else if (o.k === 'pmstreak') {   // raya de velocidad que sale disparada
       if (o.t < o.d) continue; const p = rkOut((o.t - o.d) / (o.life - o.d)), d1 = 26 + (o.range - 26) * p, d0 = Math.max(20, d1 - o.L), ca = Math.cos(o.a), sa = Math.sin(o.a);
       g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 0.85 * (1 - p); g.strokeStyle = '#f0f9ff'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(x + ca * d0, y + sa * d0); g.lineTo(x + ca * d1, y + sa * d1); g.stroke();
+      efPua(g, x + ca * d0, y + sa * d0, x + ca * d1, y + sa * d1);
     }
     else if (o.k === 'pmcall') {   // pantalla del casco: «ACTIVATE SONIC BOOM» escrito letra a letra
       const Q = o.Q, px = Q.x - cx, py = Q.y - cy + Q.r + 26, el = o.t, n = Math.min(PM_CALL.length, Math.floor(el / 0.007)), s = rkBack(Math.min(1, el / 0.14)), al = Math.min(1, (o.life - el) / 0.25);

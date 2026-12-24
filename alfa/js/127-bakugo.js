@@ -162,7 +162,7 @@ aiReg('bk', {
       const R = o.R, al = 1 - f;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * al * 0.8; g.drawImage(rkGlowSpr('255,255,255'), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8);
       g.globalAlpha = al * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 3;
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2, r0 = R * (0.15 + f * 0.5), r1 = R * (0.45 + f * 0.7); g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke(); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2, r0 = R * (0.15 + f * 0.5), r1 = R * (0.45 + f * 0.7); efPua(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1); }
       g.restore();
     } else if (o.k === 'bkmush') {   // hongo de humo y fuego del Howitzer Impact (determinista)
       const R = o.R, sp = rkOut(Math.min(1, f * 1.8)), low = OPT.fx === 'bajo'; g.save();
@@ -198,7 +198,7 @@ function bkGround(Q, cx, cy) {   // marca del objetivo de la ulti
   const g = ctx, x = Q.bkTX - cx, y = Q.bkTY - cy, p = (BK_ULT - Q.bkUlt) / 0.78;
   g.save(); g.globalAlpha = 0.7; g.strokeStyle = `rgb(${BK_O})`; g.lineWidth = 3; efAlcance(g, x, y, 230 * (1.1 - p * 0.3), 1.6);
   g.globalAlpha = 0.12 * p; g.fillStyle = `rgb(${BK_O})`; g.beginPath(); g.arc(x, y, 230 * (1.1 - p * 0.3), 0, TAU); g.fill();
-  g.globalAlpha = 0.85; g.lineWidth = 2.5; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + game.t * 2; g.beginPath(); g.moveTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.lineTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.stroke(); }
+  g.globalAlpha = 0.85; g.lineWidth = 2.5; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + game.t * 2; efPua(g, x + Math.cos(a) * 14, y + Math.sin(a) * 14, x + Math.cos(a) * 34, y + Math.sin(a) * 34); }
   g.restore();
 }
 

@@ -41,14 +41,14 @@ function bzSlashFx(s, x, y, f) {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     const fx2 = x + Math.cos(ang) * L * 0.85, fy2 = y + Math.sin(ang) * L * 0.85;
     g.strokeStyle = '#020617'; g.lineWidth = 12; g.beginPath(); g.moveTo(x, y); g.lineTo(fx2, fy2); g.stroke(); g.strokeStyle = '#0284c7'; g.lineWidth = 9; g.stroke();
-    g.strokeStyle = '#f8fafc'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(ang) * L * 0.3, y + Math.sin(ang) * L * 0.3); g.lineTo(x + Math.cos(ang) * L * 0.6, y + Math.sin(ang) * L * 0.6); g.stroke();   // raya blanca del traje
+    g.strokeStyle = '#f8fafc'; g.lineWidth = 2; efPua(g, x + Math.cos(ang) * L * 0.3, y + Math.sin(ang) * L * 0.3, x + Math.cos(ang) * L * 0.6, y + Math.sin(ang) * L * 0.6);   // raya blanca del traje
     hell(fx2, fy2, 8, 6, ang, '#f8fafc', '#0f172a', 1.5);
   } else {   // puñetazo: brazo que sale disparado con estela de luz y estrella eléctrica al llegar
     g.translate(x, y); g.rotate(a); const ext = f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7, L = R * 0.85 * ext + 10, oy = 7 * fl;
     g.globalCompositeOperation = 'lighter';
-    for (let k = 1; k <= 3; k++) { g.globalAlpha = (1 - f) * 0.3; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 12 - k * 2; g.beginPath(); g.moveTo(L * (0.2 + k * 0.1), oy * (1 - k * 0.15)); g.lineTo(L - k * 10, oy * 0.4); g.stroke(); }
+    for (let k = 1; k <= 3; k++) { g.globalAlpha = (1 - f) * 0.3; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 12 - k * 2; efPua(g, L * (0.2 + k * 0.1), oy * (1 - k * 0.15), L - k * 10, oy * 0.4); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    g.strokeStyle = '#0284c7'; g.lineWidth = 6.5; g.beginPath(); g.moveTo(5, oy); g.lineTo(L, oy * 0.4); g.stroke(); hcirc(L + 2, oy * 0.4, 6, '#f8fafc', '#0284c7', 1.5);
+    g.strokeStyle = '#0284c7'; g.lineWidth = 6.5; efPua(g, 5, oy, L, oy * 0.4); hcirc(L + 2, oy * 0.4, 6, '#f8fafc', '#0284c7', 1.5);
     if (f > 0.2 && f < 0.7) { const q = (f - 0.2) / 0.5; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(rgb), R * 0.85 - 22, oy * 0.4 - 22, 44, 44);
       g.strokeStyle = '#fff'; g.lineWidth = 1.6; for (let k = 0; k < 4; k++) { const aa = k * TAU / 4 + seed; bzZig(g, R * 0.85, oy * 0.4, R * 0.85 + Math.cos(aa) * (14 + q * 16), oy * 0.4 + Math.sin(aa) * (14 + q * 16), seed + k, 4); g.stroke(); } }
   }

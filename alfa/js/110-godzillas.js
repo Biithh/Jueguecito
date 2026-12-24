@@ -126,7 +126,7 @@ function gqEarthUlt() {   // Pulso electromagnético: las placas se cargan y sue
 function gqEarthBody(x, y, a, t, Q, L, o) {   // corteza: surcos oscuros y musgo (fijos)
   const g = ctx, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
   g.save(); g.strokeStyle = 'rgba(10,10,6,.55)'; g.lineWidth = 1;
-  for (let k = 0; k < 7; k++) { const u = (skHash(k, 3) - 0.5) * 18, v = (skHash(k, 7) - 0.5) * 16, l = 4 + skHash(k, 9) * 5; g.beginPath(); g.moveTo(x + ca * u + px * v, y + sa * u + py * v); g.lineTo(x + ca * (u - l) + px * (v + 1.5), y + sa * (u - l) + py * (v + 1.5)); g.stroke(); }
+  for (let k = 0; k < 7; k++) { const u = (skHash(k, 3) - 0.5) * 18, v = (skHash(k, 7) - 0.5) * 16, l = 4 + skHash(k, 9) * 5; efPua(g, x + ca * u + px * v, y + sa * u + py * v, x + ca * (u - l) + px * (v + 1.5), y + sa * (u - l) + py * (v + 1.5)); }
   g.fillStyle = 'rgba(101,128,58,.55)'; for (let k = 0; k < 5; k++) { const u = (skHash(k, 13) - 0.5) * 16, v = (skHash(k, 17) - 0.5) * 18; g.beginPath(); g.arc(x + ca * u + px * v, y + sa * u + py * v, 1.2 + skHash(k, 19), 0, TAU); g.fill(); }
   g.restore();
   if (Q && Q.gqHeat > 0 && !o.preview && Math.random() < 0.4) rfx({ k: 'gzember', x: Q.x + rand(-Q.r, Q.r), y: Q.y + rand(-Q.r, Q.r), vx: rand(-20, 20), vy: rand(-60, -20), drag: 0.6, life: rand(0.5, 0.9) });
@@ -184,8 +184,7 @@ aiReg('gq', {
       g.save(); g.translate(ox, oy); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       for (let i = -1; i <= 1; i++) {
         const rr = R * (0.7 + i * 0.13), a0 = -fl * 0.6 + i * 0.08, a1 = a0 + fl * 1.2 * sw;
-        g.globalAlpha = (1 - f) * 0.5; g.strokeStyle = `rgb(${GQ_RED})`; g.lineWidth = (o.big ? 11 : 7); g.beginPath(); g.arc(0, 0, rr, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
-        g.globalAlpha = 1 - f; g.strokeStyle = '#ffe0cc'; g.lineWidth = o.big ? 3 : 2; g.stroke();
+        g.globalCompositeOperation = 'source-over'; efZarpa(g, 0, 0, rr, Math.min(a0, a1), Math.max(a0, a1), o.big ? 15 : 10, '#ff3a2a', 1 - f, '#ffe0cc');
       }
       g.restore();
     }
@@ -206,7 +205,7 @@ aiReg('gq', {
     else if (k === 'gqrake') {   // pisotón de Earth: zarpazo ancho y gris azulado con polvo
       const a = o.a, sw = rkOut(Math.min(1, f * 3)), fl = o.fl;
       g.save(); g.translate(x, y); g.rotate(a); g.lineCap = 'round';
-      for (let i = -1; i <= 1; i++) { const rr = o.R * (0.7 + i * 0.13), a0 = -fl * 1.1, a1 = a0 + fl * 2.2 * sw; g.globalAlpha = (1 - f) * 0.45; g.strokeStyle = '#64748b'; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, rr, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); g.globalAlpha = 1 - f; g.strokeStyle = '#e2e8f0'; g.lineWidth = 2.5; g.stroke(); }
+      for (let i = -1; i <= 1; i++) { const rr = o.R * (0.7 + i * 0.13), a0 = -fl * 1.1, a1 = a0 + fl * 2.2 * sw; efZarpa(g, 0, 0, rr, Math.min(a0, a1), Math.max(a0, a1), 15, '#8ea3bd', 1 - f, '#f4f8ff'); }
       g.restore();
     }
     else if (k === 'gqblast') {   // reventón al final del Rayo calorífico: cúpula blanca y azul que se hincha

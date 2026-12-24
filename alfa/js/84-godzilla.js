@@ -584,8 +584,7 @@ function drawGodzillaAir(cx, cy) {
     else if (o.k === 'gzboom') {   // Minus One: el «¡pum!» al soltarlo, una onda en abanico hacia delante y otra alrededor
       const R = 40 + rkOut(f) * 200, al = 1 - f; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a);
       g.globalAlpha = al * 0.5; g.drawImage(rkGlowSpr(GZ_ICE), -R * 0.3, -R * 0.7, R * 1.2, R * 1.4);
-      for (const [w, a2, c] of [[22, 0.3, GZ_ICE], [7, 0.8, GZ_W]]) { g.globalAlpha = al * a2; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (1 - f * 0.6); g.beginPath(); g.arc(0, 0, R, -0.95, 0.95); g.stroke(); }
-      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 3; efCirc(g, 0, 0, R * 0.55);
+      g.globalCompositeOperation = 'source-over'; efCanonazo(g, 0, 0, 0, 250, 1.9, f, '#7fd4ff', '#ffffff', false); g.globalCompositeOperation = 'lighter';
       g.globalAlpha = Math.max(0, 1 - f * 4); g.drawImage(rkGlowSpr(GZ_W), -50, -50, 100, 100);
       g.restore();
     }
@@ -604,7 +603,7 @@ function drawGodzillaAir(cx, cy) {
       const Q = o.o; if (!Q) continue; const p = Math.sin(Math.min(1, f) * Math.PI), bx = Q.x - cx + Math.cos(o.a) * o.d, by = Q.y - cy + Math.sin(o.a) * o.d, r = o.s * p;
       g.save(); g.fillStyle = '#9d3a52'; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); g.fillStyle = '#f9a8d4'; g.beginPath(); g.arc(bx - r * 0.3, by - r * 0.3, r * 0.4, 0, TAU); g.fill(); g.restore();
     }
-    else if (o.k === 'gzbutt') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fecaca'; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 40 + f * 30, o.a - 0.6, o.a + 0.6); g.stroke(); g.restore(); }
+    else if (o.k === 'gzbutt') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.save(); for (let i = 0; i < 2; i++) efZarpa(g, qx, qy, 34 + f * (34 + i * 16), o.a - 0.75 + i * 0.1, o.a + 0.75 - i * 0.1, 7 - i * 2, i ? '#fff1f1' : '#ff9d9d', (1 - f) * 0.9); g.restore(); }
     else if (o.k === 'gzdorsal') {   // rayo dorsal morado, fino y largo
       const ex = x + Math.cos(o.a) * o.L, ey = y + Math.sin(o.a) * o.L, al = 1 - f;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
@@ -638,7 +637,7 @@ function gzBeamFx(Q, b, cx, cy, w, fade) {
     g.globalAlpha = fade * 0.85; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.55; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * L, oy + uy * L); g.stroke();
     for (let k = 0; k < 6; k++) { const p2 = (t * 1.6 + k / 6) % 1, d = p2 * L, R2 = w * (0.8 + p2 * 0.9); g.globalAlpha = fade * (1 - p2) * 0.85; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(ox + ux * d, oy + uy * d, R2 * 0.35, R2, b.ang, -Math.PI / 2, Math.PI / 2); g.stroke(); }
     for (const sd of [-1, 1]) { g.globalAlpha = fade * 0.45; g.strokeStyle = `rgb(${GZ_ICE})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + ux * Math.min(L, 260) + px * sd * w * 2.2, oy + uy * Math.min(L, 260) + py * sd * w * 2.2); g.stroke(); }
-    for (let k = 0; k < 5; k++) { const d = (t * 300 + k * 60) % 300, j = Math.sin(t * 50 + k) * w * 0.9; g.globalAlpha = fade * 0.25; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1; g.beginPath(); g.moveTo(ox + ux * d + px * (w * 1.4 + j), oy + uy * d + py * (w * 1.4 + j)); g.lineTo(ox + ux * (d + 30) + px * (w * 1.4 - j), oy + uy * (d + 30) + py * (w * 1.4 - j)); g.stroke(); }   // aire que tiembla por el calor
+    for (let k = 0; k < 5; k++) { const d = (t * 300 + k * 60) % 300, j = Math.sin(t * 50 + k) * w * 0.9; g.globalAlpha = fade * 0.25; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1; efPua(g, ox + ux * d + px * (w * 1.4 + j), oy + uy * d + py * (w * 1.4 + j), ox + ux * (d + 30) + px * (w * 1.4 - j), oy + uy * (d + 30) + py * (w * 1.4 - j)); }   // aire que tiembla por el calor
     g.globalAlpha = fade; g.drawImage(rkGlowSpr(GZ_W), ox - w * 1.6, oy - w * 1.6, w * 3.2, w * 3.2);
   }
   g.restore();

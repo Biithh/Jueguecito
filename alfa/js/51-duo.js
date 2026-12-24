@@ -231,7 +231,7 @@ function drawDuoAir(cx, cy) {
     else if (o.k === 'dyeye') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); g.drawImage(rkGlowSpr(DY_RED), x - 5, y - 5, 10, 10); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'dypeck') {   // tres marcas de picotazo
       g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 3 * (1 - f) + 1; g.lineCap = 'round'; const L = 14 + f * 6;
-      for (let i = -1; i <= 1; i++) { const b = o.a + Math.PI / 2, ox = Math.cos(b) * i * 6, oy = Math.sin(b) * i * 6; g.beginPath(); g.moveTo(x + ox - Math.cos(o.a) * L / 2, y + oy - Math.sin(o.a) * L / 2); g.lineTo(x + ox + Math.cos(o.a) * L / 2, y + oy + Math.sin(o.a) * L / 2); g.stroke(); }
+      for (let i = -1; i <= 1; i++) { const b = o.a + Math.PI / 2, ox = Math.cos(b) * i * 6, oy = Math.sin(b) * i * 6; efPua(g, x + ox - Math.cos(o.a) * L / 2, y + oy - Math.sin(o.a) * L / 2, x + ox + Math.cos(o.a) * L / 2, y + oy + Math.sin(o.a) * L / 2); }
     }
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

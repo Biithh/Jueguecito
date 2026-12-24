@@ -956,6 +956,10 @@ function efCanonazo(g, x, y, a, R, arc, f, col, luz = '#ffffff', suelo = true) {
   g.globalCompositeOperation = 'lighter'; g.fillStyle = luz; for (let i = 0; i < (low ? 7 : 18); i++) { const b = (srnd(i, 5421) - 0.5) * arc * 0.95, d = R * (0.1 + 0.95 * e) * (0.35 + 0.6 * srnd(i, 5422)), l = R * (0.1 + 0.16 * srnd(i, 5423)) * (1 - f), w = 1.4 + 2.2 * srnd(i, 5424); g.save(); g.rotate(b); g.globalAlpha = al * 0.8; g.beginPath(); g.moveTo(d - l, 0); g.quadraticCurveTo(d + l * 0.5, -w, d + l, 0); g.quadraticCurveTo(d + l * 0.5, w, d - l, 0); g.fill(); g.restore(); }
   g.restore();
 }
+function efPua(g, x0, y0, x1, y1) {   // en vez de una raya de grosor fijo: aguja de luz que se afila en los dos extremos. Usa el strokeStyle, el lineWidth y el alfa que haya puestos
+  const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); if (d < 0.5) return; const w = g.lineWidth * 0.85 + 0.4, nx = -dy / d * w, ny = dx / d * w, mx = x0 + dx * 0.58, my = y0 + dy * 0.58, f = g.fillStyle; g.fillStyle = g.strokeStyle;
+  g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx + nx, my + ny, x1, y1); g.quadraticCurveTo(mx - nx, my - ny, x0, y0); g.fill(); g.fillStyle = f;
+}
 function efLento(g, x, y, r, sd) {   // ralentizado: tres medias lunas de aire helado que le frenan los pies, girando al revés
   const c = efEstHoja('lento', 256, (q, H) => { for (let i = 0; i < 3; i++) efZarpa(q, 0, 0, H * 0.84, i * TAU / 3, i * TAU / 3 + 1.35, H * 0.055, '#5fbdf0', 0.95, '#f2fcff', 1.1); });
   const s = r * 1.72; g.save(); g.translate(x, y); g.rotate(-game.t * 1.6 + sd); g.globalAlpha = 0.8; g.drawImage(c, -s, -s, s * 2, s * 2); g.restore();

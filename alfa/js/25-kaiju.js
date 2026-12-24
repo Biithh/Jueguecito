@@ -160,7 +160,7 @@ function drawTailSweep(Q, cx, cy) {
   if (dt < 0.5) {
     const body = Q.c.body || '#475569'; g.lineCap = 'round';
     for (let i = 0; i < 10; i++) { const q0 = i / 10, q1 = (i + 1) / 10, b0 = cur - 0.25 * q0, b1 = cur - 0.25 * q1, r0 = 18 + (R - 18) * q0, r1 = 18 + (R - 18) * q1;
-      g.globalAlpha = fade; g.strokeStyle = '#0b0b0f'; g.lineWidth = 28 - q0 * 21 + 4; g.beginPath(); g.moveTo(x + Math.cos(b0) * r0, y + Math.sin(b0) * r0); g.lineTo(x + Math.cos(b1) * r1, y + Math.sin(b1) * r1); g.stroke();
+      g.globalAlpha = fade; g.strokeStyle = '#0b0b0f'; g.lineWidth = 28 - q0 * 21 + 4; efPua(g, x + Math.cos(b0) * r0, y + Math.sin(b0) * r0, x + Math.cos(b1) * r1, y + Math.sin(b1) * r1);
       g.strokeStyle = body; g.lineWidth = 28 - q0 * 21; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = (28 - q0 * 21) * 0.35; g.stroke(); }
     for (let i = 1; i < 8; i++) { const q = i / 9, b = cur - 0.25 * q, r = 18 + (R - 18) * q, s = 9 - q * 6; g.save(); g.translate(x + Math.cos(b) * r, y + Math.sin(b) * r); g.rotate(b + Math.PI / 2); g.fillStyle = '#94a3b8'; g.strokeStyle = '#0b0b0f'; g.lineWidth = 1; g.beginPath(); g.moveTo(s * 1.3, 0); g.lineTo(0, -s); g.lineTo(-s * 0.9, 0); g.lineTo(0, s); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   }

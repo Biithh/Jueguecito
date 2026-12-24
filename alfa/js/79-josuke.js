@@ -118,7 +118,7 @@ function jsFistSlash(s, x, y, f, R, fl) {   // estela del puñetazo del stand: l
 function drawJsGlass(b, x, y, a) {   // trozo de cristal que vuelve a su sitio
   const g = ctx, s = b.r * 1.2;
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(JS_C), x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
-  g.globalAlpha = 0.3; g.strokeStyle = `rgb(${JS_C})`; g.lineWidth = s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a) * s * 4, y - Math.sin(a) * s * 4); g.stroke();
+  g.globalAlpha = 0.3; g.strokeStyle = `rgb(${JS_C})`; g.lineWidth = s; g.lineCap = 'round'; efPua(g, x, y, x - Math.cos(a) * s * 4, y - Math.sin(a) * s * 4);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.translate(x, y); g.rotate(a + game.t * 12);
   g.beginPath(); g.moveTo(s * 1.3, 0); g.lineTo(-s * 0.4, s * 0.8); g.lineTo(-s * 0.9, -s * 0.2); g.lineTo(s * 0.1, -s * 0.9); g.closePath(); g.fillStyle = 'rgba(224,242,254,.85)'; g.fill(); g.strokeStyle = '#38bdf8'; g.lineWidth = 1; g.stroke();
   g.fillStyle = '#fff'; g.beginPath(); g.moveTo(s * 0.9, 0); g.lineTo(0, -s * 0.5); g.lineTo(-s * 0.2, 0); g.closePath(); g.fill();

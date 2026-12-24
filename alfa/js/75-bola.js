@@ -48,7 +48,7 @@ function drawWbMine(z, cx, cy) {
   if (z.armed) { const bl = Math.sin(z.t * 8) > 0; g.save(); g.globalAlpha = bl ? 0.35 : 0.15; g.strokeStyle = `rgb(${WB_RED})`; g.lineWidth = 1.5;  efAlcance(g, x, y, 30); g.restore(); }   // aro de aviso
   if (efEnser(g, 'mina', x, y, 34, z.armed ? 0 : z.t * 12, 0)) { if (z.armed && Math.sin(z.t * 8) > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(cdSoft('255,60,50'), x - 13, y - 13, 26, 26); g.restore(); } return; }
   g.save(); g.translate(x, y); g.rotate(z.armed ? 0 : z.t * 12);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; g.strokeStyle = '#1f2937'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); g.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); g.stroke(); hcirc(Math.cos(a) * 14, Math.sin(a) * 14, 2, '#6b7280'); }   // púas
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; g.strokeStyle = '#1f2937'; g.lineWidth = 3; efPua(g, Math.cos(a) * 8, Math.sin(a) * 8, Math.cos(a) * 14, Math.sin(a) * 14); hcirc(Math.cos(a) * 14, Math.sin(a) * 14, 2, '#6b7280'); }   // púas
   const gr = g.createRadialGradient(-3, -3, 1, 0, 0, 11); gr.addColorStop(0, '#9ca3af'); gr.addColorStop(1, '#1f2937'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill(); g.strokeStyle = '#030712'; g.lineWidth = 1.5; g.stroke();
   g.restore();
   const on = z.armed && Math.sin(z.t * 8) > 0; hcirc(x, y, 3.5, on ? '#fca5a5' : '#7f1d1d'); if (on) { g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(WB_RED), x - 12, y - 12, 24, 24); g.restore(); }

@@ -206,7 +206,7 @@ function pzAoaWorld(g, el, Q, cx, cy) {   // la nube de pelea sobre los enemigos
     for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + game.t * 5 + sd, rr = e.r * (0.9 + 0.35 * Math.sin(game.t * 16 + i + sd)); hcirc(x + Math.cos(a) * rr * 0.8, y + Math.sin(a) * rr * 0.7, e.r * 0.75, '#f5f5f4', '#000', 2); }
     hcirc(x, y, e.r * 0.95, '#fafaf9');
     g.strokeStyle = '#000'; g.lineWidth = 2.2;   // tajos y piernas que asoman de la nube
-    for (let i = 0; i < 3; i++) { const a = Math.floor(game.t * 14 + i * 3 + sd) * 2.3; g.beginPath(); g.moveTo(x + Math.cos(a) * e.r * 0.4, y + Math.sin(a) * e.r * 0.4); g.lineTo(x + Math.cos(a) * e.r * 1.7, y + Math.sin(a) * e.r * 1.7); g.stroke(); }
+    for (let i = 0; i < 3; i++) { const a = Math.floor(game.t * 14 + i * 3 + sd) * 2.3; efPua(g, x + Math.cos(a) * e.r * 0.4, y + Math.sin(a) * e.r * 0.4, x + Math.cos(a) * e.r * 1.7, y + Math.sin(a) * e.r * 1.7); }
     g.fillStyle = `rgb(${PZ_R})`; const st = Math.floor(game.t * 10 + sd) % 4; g.beginPath(); g.arc(x + (st - 1.5) * 5, y - 3, 3, 0, TAU); g.fill();
     g.restore();
   }

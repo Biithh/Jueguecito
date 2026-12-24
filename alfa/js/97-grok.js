@@ -171,7 +171,7 @@ aiReg('gk', {
       g.save(); g.translate(x, y); g.rotate(o.a); const R = 300 * rkOut(Math.min(1, f * 1.6)), al = 1 - f;
       g.globalAlpha = 0.16 * al; g.fillStyle = `rgb(${GK_W})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, -0.7, 0.7); g.closePath(); g.fill();
       g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${GK_W})`; g.lineCap = 'round';
-      for (let i = 0; i < 7; i++) { const a = -0.6 + i * 0.2, L0 = R * 0.35, L1 = R * (0.6 + ((i * 37) % 10) / 30); g.globalAlpha = 0.7 * al; g.lineWidth = 2.5; g.beginPath(); g.moveTo(Math.cos(a) * L0, Math.sin(a) * L0); g.lineTo(Math.cos(a) * L1, Math.sin(a) * L1); g.stroke(); }
+      for (let i = 0; i < 7; i++) { const a = -0.6 + i * 0.2, L0 = R * 0.35, L1 = R * (0.6 + ((i * 37) % 10) / 30); g.globalAlpha = 0.7 * al; g.lineWidth = 2.5; efPua(g, Math.cos(a) * L0, Math.sin(a) * L0, Math.cos(a) * L1, Math.sin(a) * L1); }
       g.globalAlpha = al; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, -0.7, 0.7); g.stroke(); g.restore();
     } else if (k === 'gkquip') {   // bocadillo sarcástico encima del mob aturdido
       const e = o.o, bx = (e && !e.dead ? e.x - o.x : 0) + x, by = (e && !e.dead ? e.y - o.y : 0) + y - (e ? e.r : 14) - 18, s = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1;

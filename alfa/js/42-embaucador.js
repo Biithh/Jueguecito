@@ -141,12 +141,12 @@ function drawRgAir(cx, cy) {
       g.save(); g.translate(px, py); g.rotate(rot); g.globalAlpha = al; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-6, -2, 16, 10); g.fillStyle = '#fff'; g.strokeStyle = '#1f2937'; g.lineWidth = 1; g.fillRect(-8, -5, 16, 10); g.strokeRect(-8, -5, 16, 10); g.fillStyle = `rgb(${RG_PINK})`; g.fillRect(-6, -3, 7, 2); g.fillStyle = '#64748b'; g.fillRect(-6, 1, 11, 1); g.fillRect(-6, 3, 8, 1); g.restore();
     }
     else if (o.k === 'rgword') { const s = rkBack(Math.min(1, f * 4)), yy = y - f * 12; g.save(); g.translate(x, yy); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = `900 ${o.big ? 18 : 13}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#500724'; g.strokeText(o.w, 0, 0); g.fillStyle = o.big ? '#fff' : '#fbcfe8'; g.fillText(o.w, 0, 0); g.restore(); }
-    else if (o.k === 'rgline') { g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = f < 0.3 ? '#fff' : `rgb(${RG_PINK})`; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - Math.cos(o.a) * 26, y - Math.sin(o.a) * 26); g.lineTo(x + Math.cos(o.a) * 26, y + Math.sin(o.a) * 26); g.stroke(); }
+    else if (o.k === 'rgline') { g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = f < 0.3 ? '#fff' : `rgb(${RG_PINK})`; g.lineWidth = 2.5; efPua(g, x - Math.cos(o.a) * 26, y - Math.sin(o.a) * 26, x + Math.cos(o.a) * 26, y + Math.sin(o.a) * 26); }
     else if (o.k === 'rgghost') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * (1 - f); g.fillStyle = `rgb(${RG_PINK})`; g.beginPath(); g.arc(x, y, o.r * 1.05, 0, TAU); g.fill(); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, o.r * 1.05, o.a + 0.6, o.a + TAU - 0.6); g.stroke(); g.globalCompositeOperation = 'source-over'; }
     else if (o.k === 'rgboom') {   // golpe de cómic: estrella blanca con borde y rayas
       const s = rkBack(Math.min(1, f * 5)) * (1 - Math.max(0, (f - 0.6) / 0.4) * 0.3), al = 1 - Math.max(0, (f - 0.55) / 0.45);
       g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = al;
-      g.strokeStyle = '#fff'; g.lineWidth = 2.5; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * 34 * s, Math.sin(a) * 34 * s); g.lineTo(Math.cos(a) * (50 + 10 * f) * s, Math.sin(a) * (50 + 10 * f) * s); g.stroke(); }
+      g.strokeStyle = '#fff'; g.lineWidth = 2.5; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; efPua(g, Math.cos(a) * 34 * s, Math.sin(a) * 34 * s, Math.cos(a) * (50 + 10 * f) * s, Math.sin(a) * (50 + 10 * f) * s); }
       rgSpike(g, 9, 14 * s, 30 * s); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = `rgb(${RG_PINK})`; g.stroke();
       rgSpike(g, 9, 7 * s, 16 * s); g.fillStyle = '#fbcfe8'; g.fill(); g.restore();
     }

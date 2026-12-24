@@ -238,7 +238,7 @@ aiReg('fr', {
       g.globalAlpha = 0.8 * (1 - f * 0.6); g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = w; g.stroke(); g.globalAlpha = 0.9 * (1 - f * 0.6); g.strokeStyle = '#e0f2fe'; g.lineWidth = w * 0.7; g.stroke();
       g.globalAlpha = 1 - f; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.4; g.stroke();
       Fulgor.beam(x,y,o.a,L,w,1-f,'#55ccff','frieren');
-      if (L>0)       for (let i = 0; i < 4; i++) { const d = ((game.t * 900 + i * 140) % L); g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x + ux * d, y + uy * d, w * 0.75, o.a - 1.2, o.a + 1.2); g.stroke(); }   // anillos que corren por el rayo
+      if (L>0)       for (let i = 0; i < 4; i++) { const d = ((game.t * 900 + i * 140) % L); efZarpa(g, x + ux * d, y + uy * d, w * 0.8, o.a - 1.35, o.a + 1.35, 3 + w * 0.12, '#bfe9ff', 0.8 * (1 - f)); }   // anillos que corren por el rayo
     }
   },
 });

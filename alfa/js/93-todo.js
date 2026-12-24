@@ -162,7 +162,7 @@ function drawAoAir(cx, cy) {
         const p = rkOut((f - 1 / 6) / (5 / 6)), al = 1 - p;
         g.globalAlpha = al; g.drawImage(rkGlowSpr(AO_CE), -40, -40, 80, 80); g.drawImage(rkGlowSpr(AO_W), -16, -16, 32, 32);
         g.strokeStyle = `rgb(${AO_CEW})`; g.lineCap = 'round';
-        for (let i = 0; i < 14; i++) { const aa = i * TAU / 14 + (i % 2) * 0.1, r0 = 10 + p * 30, r1 = r0 + (i % 2 ? 14 : 26) * (1 - p * 0.5); g.lineWidth = i % 2 ? 1.5 : 2.6; g.beginPath(); g.moveTo(Math.cos(aa) * r0, Math.sin(aa) * r0); g.lineTo(Math.cos(aa) * r1, Math.sin(aa) * r1); g.stroke(); }
+        for (let i = 0; i < 14; i++) { const aa = i * TAU / 14 + (i % 2) * 0.1, r0 = 10 + p * 30, r1 = r0 + (i % 2 ? 14 : 26) * (1 - p * 0.5); g.lineWidth = i % 2 ? 1.5 : 2.6; efPua(g, Math.cos(aa) * r0, Math.sin(aa) * r0, Math.cos(aa) * r1, Math.sin(aa) * r1); }
         g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${AO_CE})`; g.lineWidth = 2.5; efCirc(g, 0, 0, 8 + p * 40);
       }
     }
@@ -178,7 +178,7 @@ function drawAoAir(cx, cy) {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * (1 - f * 0.6);
       g.drawImage(rkGlowSpr(AO_CE), x - w - 10, y - h, (w + 10) * 2, h * 2);
       g.globalAlpha = (1 - f) * 0.6; g.fillStyle = '#e0f2fe'; g.beginPath(); g.ellipse(x, y, Math.max(0.5, w * 0.22), h * 0.7, 0, 0, TAU); g.fill();   // núcleo fino: no tapa a Todo
-      g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.globalAlpha = (1 - f) * 0.8; g.beginPath(); g.moveTo(x - 30 * (1 - f), y); g.lineTo(x + 30 * (1 - f), y); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.globalAlpha = (1 - f) * 0.8; efPua(g, x - 30 * (1 - f), y, x + 30 * (1 - f), y);
     }
     else if (o.k === 'aoarc') {   // arco del intercambio: la cabeza viaja y deja una cinta que se apaga
       const x1 = o.x1 - cx, y1 = o.y1 - cy, dx = x1 - x, dy = y1 - y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, bend = Math.min(60, L * 0.3) * o.side;
@@ -218,19 +218,19 @@ function drawAoAir(cx, cy) {
     }
     else if (o.k === 'aopress') {   // aire comprimido delante del puño
       const p = rkOut(f); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f);
-      g.strokeStyle = '#f8fafc'; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.arc(-o.R * 0.6, 0, o.R * (0.6 + 0.5 * p), -0.7, 0.7); g.stroke();
-      g.globalAlpha = 0.3 * (1 - f); g.lineWidth = 1.2; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-o.R * 0.9, s * 8); g.lineTo(-o.R * 0.3 + p * 10, s * 6); g.stroke(); }
+      efZarpa(g, -o.R * 0.6, 0, o.R * (0.6 + 0.5 * p), -0.8, 0.8, 8 * (1 - f) + 2, '#dfeaf6', 0.85 * (1 - f)); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#f8fafc';
+      g.globalAlpha = 0.3 * (1 - f); g.lineWidth = 1.2; for (const s of [-1, 1]) { efPua(g, -o.R * 0.9, s * 8, -o.R * 0.3 + p * 10, s * 6); }
     }
     else if (o.k === 'aoimpact') {   // estrella de impacto: líneas blancas y destello
       const p = rkOut(f); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f;
       g.drawImage(rkGlowSpr(AO_W), -o.s * 0.7, -o.s * 0.7, o.s * 1.4, o.s * 1.4);
       g.strokeStyle = '#fff'; g.lineCap = 'round';
-      for (let i = 0; i < 8; i++) { const aa = i * TAU / 8 + 0.2, r0 = o.s * 0.25 + p * 6, r1 = r0 + (i % 2 ? 0.35 : 0.6) * o.s * (1 - p * 0.4); g.lineWidth = i % 2 ? 1.4 : 2.4; g.beginPath(); g.moveTo(Math.cos(aa) * r0, Math.sin(aa) * r0); g.lineTo(Math.cos(aa) * r1, Math.sin(aa) * r1); g.stroke(); }
+      for (let i = 0; i < 8; i++) { const aa = i * TAU / 8 + 0.2, r0 = o.s * 0.25 + p * 6, r1 = r0 + (i % 2 ? 0.35 : 0.6) * o.s * (1 - p * 0.4); g.lineWidth = i % 2 ? 1.4 : 2.4; efPua(g, Math.cos(aa) * r0, Math.sin(aa) * r0, Math.cos(aa) * r1, Math.sin(aa) * r1); }
     }
     else if (o.k === 'aofocus') {   // líneas de manga hacia Todo al empezar la ulti
       const Q = o.Q, qx = Q.x - cx, qy = Q.y - cy, al = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85;
       g.globalAlpha = 0.5 * al; g.strokeStyle = '#1c1917'; g.lineCap = 'round';
-      for (let i = 0; i < 40; i++) { const aa = i * TAU / 40 + (i * 7 % 5) * 0.02, r0 = 90 + (i * 13 % 7) * 12, r1 = Math.max(VW, VH); g.lineWidth = 1 + (i % 3); g.beginPath(); g.moveTo(qx + Math.cos(aa) * r0, qy + Math.sin(aa) * r0); g.lineTo(qx + Math.cos(aa) * r1, qy + Math.sin(aa) * r1); g.stroke(); }
+      for (let i = 0; i < 40; i++) { const aa = i * TAU / 40 + (i * 7 % 5) * 0.02, r0 = 90 + (i * 13 % 7) * 12, r1 = Math.max(VW, VH); g.lineWidth = 1 + (i % 3); efPua(g, qx + Math.cos(aa) * r0, qy + Math.sin(aa) * r0, qx + Math.cos(aa) * r1, qy + Math.sin(aa) * r1); }
     }
     else if (o.k === 'aospark') {   // destello de cuatro puntas
       const s = o.s * (1 - f * 0.5); g.translate(x, y); g.rotate(f * 3); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = '#fff7d6';

@@ -85,13 +85,12 @@ function omSlashFx(s, x, y, f) {
   if (fx === 'speed') {   // Turbo: cortes de aire rapidísimos, siluetas azules y líneas de velocidad
     g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 3; k++) { const p = Math.min(1, f * 3 - k * 0.3); if (p <= 0) continue; const al = (1 - f) * (1 - k * 0.25); g.globalAlpha = al * 0.45; g.fillStyle = '#1e3a8a'; g.beginPath(); g.arc(R * 0.35 * p, (k - 1) * 12 * fl, 13, 0, TAU); g.fill(); g.globalAlpha = al; g.strokeStyle = '#60a5fa'; g.lineWidth = 2; g.stroke(); }
-    for (let k = 0; k < 5; k++) { const o = (k - 2) * 0.22 * fl, p = Math.min(1, f * 4); g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = k % 2 ? '#e0f2fe' : '#3b82f6'; g.lineWidth = k % 2 ? 2 : 3.5; g.beginPath(); g.arc(0, 0, R * (0.55 + k * 0.09), o - 0.5 * p, o + 0.5 * p); g.stroke(); }
+    for (let k = 0; k < 5; k++) { const o = (k - 2) * 0.22 * fl, p = Math.min(1, f * 4); efZarpa(g, 0, 0, R * (0.55 + k * 0.09), o - 0.55 * p, o + 0.55 * p, k % 2 ? 5 : 9, k % 2 ? '#d6efff' : '#3b82f6', (1 - f) * 0.95); }
   } else if (fx === 'quad') {   // Cuatrobrazos: cuatro puños rojos con guantes y onda que levanta el suelo
     g.translate(x, y); g.rotate(a); const ext = f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7;
     for (const [oy, d] of [[-24, 0.82], [-8, 1], [8, 1], [24, 0.82]]) { const L = R * 0.8 * d * ext + 12;
       omPuno(g, 6, oy * 0.55, L, oy, 13, ['#f87171', '#b91c1c'], '#dc2626', '#3f0a0a'); }
-    if (f > 0.22) { const q = (f - 0.22) / 0.78; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * 0.8; g.strokeStyle = '#fde68a'; g.lineWidth = 4 * (1 - q) + 1; g.beginPath(); g.arc(R * 0.6, 0, 18 + q * R * 0.6, -0.9, 0.9); g.stroke();
-      g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); g.arc(R * 0.6, 0, 8 + q * R * 0.4, -1.1, 1.1); g.stroke();
+    if (f > 0.22) { const q = (f - 0.22) / 0.78; efZarpa(g, R * 0.6, 0, 18 + q * R * 0.6, -1.05, 1.05, 11 * (1 - q) + 2, '#ffd36b', (1 - q) * 0.9); efZarpa(g, R * 0.6, 0, 8 + q * R * 0.42, -1.2, 1.2, 7 * (1 - q) + 1.5, '#ff5a4a', (1 - q) * 0.9); g.globalCompositeOperation = 'lighter';
       if (q < 0.35) { g.globalAlpha = 1 - q / 0.35; g.drawImage(rkGlowSpr('254,240,138'), R * 0.85 - 28, -28, 56, 56); } }
   } else if (fx === 'ghost') {   // Espectro: zarcillos de sombra con el borde lila y un ojo que se abre
     const p = Math.min(1, f * 3);
@@ -103,7 +102,7 @@ function omSlashFx(s, x, y, f) {
     g.translate(x, y); g.rotate(a); g.globalAlpha = Math.min(1, (1 - f) * 2.2);
     g.strokeStyle = '#1a2e05'; g.lineWidth = 8; g.beginPath(); g.moveTo(10, 0); g.bezierCurveTo(L * 0.35, -wob, L * 0.7, wob, L, 0); g.stroke(); g.strokeStyle = '#4d7c0f'; g.lineWidth = 5; g.stroke(); g.strokeStyle = '#a3e635'; g.lineWidth = 1.5; g.stroke();
     for (let k = 1; k < 9; k++) { const q = k / 9, lx = L * q, ly = (q < 0.5 ? -wob : wob) * Math.sin(q * Math.PI) * 0.75, sd = k % 2 ? -1 : 1; g.fillStyle = '#fef9c3'; g.beginPath(); g.moveTo(lx - 3, ly + sd * 2); g.lineTo(lx, ly + sd * 7); g.lineTo(lx + 3, ly + sd * 2); g.fill(); if (k % 3 === 0) hell(lx, ly - sd * 7, 6, 2.6, sd * 0.6, '#84cc16', '#365314', 0.8); }
-    if (f > 0.3 && f < 0.6) { const q = (f - 0.3) / 0.3; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.strokeStyle = '#ecfccb'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; g.beginPath(); g.moveTo(L + Math.cos(aa) * 4, Math.sin(aa) * 4); g.lineTo(L + Math.cos(aa) * (8 + q * 14), Math.sin(aa) * (8 + q * 14)); g.stroke(); } }
+    if (f > 0.3 && f < 0.6) { const q = (f - 0.3) / 0.3; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.strokeStyle = '#ecfccb'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; efPua(g, L + Math.cos(aa) * 4, Math.sin(aa) * 4, L + Math.cos(aa) * (8 + q * 14), Math.sin(aa) * (8 + q * 14)); } }
   } else if (fx === 'fierce') {   // Fiera: tres zarpazos anchos, rojos por fuera y blancos en el centro
     g.translate(x, y); g.rotate(a); const sw = Math.min(1, f * 4), al = f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5;
     for (let k = -1; k <= 1; k++) { const ox = R * 0.3, oy = -R * 0.5 * fl + k * 11, ex = R * 0.95, ey = R * 0.45 * fl + k * 11, px = ox + (ex - ox) * sw, py = oy + (ey - oy) * sw;
@@ -188,7 +187,7 @@ function omBangAir(m, cx, cy) {   // supernova: núcleo blanco, anillos de estre
   if (f < 0.5) { const q = f / 0.5; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - R * 0.6 * (1 - q * 0.5), y - R * 0.6 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5)); g.globalAlpha = (1 - q) * 0.8; g.drawImage(rkGlowSpr('129,140,248'), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4); }
   g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3 * (1 - f) + 1; efCirc(g, x, y, R * p);
   g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; efCirc(g, x, y, R * p * 0.7);
-  for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + omH(i, m.seed) * 0.4, d0 = R * 0.15 * p, d1 = R * (0.5 + 0.5 * omH(i, m.seed + 1)) * p; g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = i % 3 ? '#fff' : `rgb(${OM_G})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(a) * d0, y + Math.sin(a) * d0); g.lineTo(x + Math.cos(a) * d1, y + Math.sin(a) * d1); g.stroke(); omStar(g, x + Math.cos(a) * d1, y + Math.sin(a) * d1, 4 * (1 - f) + 1.5, OM_W); }
+  for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + omH(i, m.seed) * 0.4, d0 = R * 0.15 * p, d1 = R * (0.5 + 0.5 * omH(i, m.seed + 1)) * p; g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = i % 3 ? '#fff' : `rgb(${OM_G})`; g.lineWidth = 2; efPua(g, x + Math.cos(a) * d0, y + Math.sin(a) * d0, x + Math.cos(a) * d1, y + Math.sin(a) * d1); omStar(g, x + Math.cos(a) * d1, y + Math.sin(a) * d1, 4 * (1 - f) + 1.5, OM_W); }
   g.restore(); g.globalAlpha = 1;
 }
 
@@ -206,12 +205,12 @@ function drawOmAir(cx, cy) {
     g.globalCompositeOperation = 'lighter';
     if (o.k === 'omflash') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 22 + 40 * rkOut(f); g.globalAlpha = (1 - f) * 0.6; g.drawImage(rkGlowSpr(o.rgb), qx - R * 1.4, qy - R * 1.4, R * 2.8, R * 2.8); g.globalAlpha = Math.max(0, 0.8 - f * 3); g.strokeStyle = '#f0fdf4'; g.lineWidth = 3; efCirc(g, qx, qy, 18 + 10 * f); }   // el cuerpo se enciende y se apaga
     else if (o.k === 'omsym') { const p = rkOut(Math.min(1, f * 2)), R = o.r * (o.beep ? 1 : 0.4 + 0.6 * p), al = o.beep ? (Math.sin(o.t * 30) > 0 ? 0.9 : 0.25) * (1 - f) : (1 - f) * 0.9; g.globalCompositeOperation = 'source-over'; omSymbol(g, x, y, R, o.rgb, al * 0.35, 0); g.globalCompositeOperation = 'lighter'; omSymbol(g, x, y, R, o.rgb, al, 0); }
-    else if (o.k === 'omray') { const d0 = o.v * f * 0.3, d1 = o.v * Math.min(0.4, f * 0.6) + 20; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 3 * (1 - f) + 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(o.a) * (14 + d0), y + Math.sin(o.a) * (14 + d0)); g.lineTo(x + Math.cos(o.a) * (14 + d1 + 40), y + Math.sin(o.a) * (14 + d1 + 40)); g.stroke(); }
+    else if (o.k === 'omray') { const d0 = o.v * f * 0.3, d1 = o.v * Math.min(0.4, f * 0.6) + 20; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 3 * (1 - f) + 1; g.lineCap = 'round'; efPua(g, x + Math.cos(o.a) * (14 + d0), y + Math.sin(o.a) * (14 + d0), x + Math.cos(o.a) * (14 + d1 + 40), y + Math.sin(o.a) * (14 + d1 + 40)); }
     else if (o.k === 'omhelix') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, rr = 60 * (1 - rkOut(f)) + 8; g.globalAlpha = (1 - f); g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2.5; g.beginPath(); for (let k = 0; k <= 30; k++) { const q = k / 30, a = o.ph + q * TAU * 1.5 + o.t * 14, d = rr * (0.3 + 0.7 * q); k ? g.lineTo(qx + Math.cos(a) * d, qy + Math.sin(a) * d) : g.moveTo(qx + Math.cos(a) * d, qy + Math.sin(a) * d); } g.stroke(); }
     else if (o.k === 'omring') { if (o.t < o.d) continue; const q = (o.t - o.d) / (o.life - o.d); g.globalAlpha = 1 - q; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5; efCirc(g, x, y, 14 + o.r * q); }
     else if (o.k === 'ommote') { g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(o.rgb), x - 6, y - 6, 12, 12); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); }
     else if (o.k === 'omflame') { const s = o.s * (1 - f * 0.6); g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(f < 0.3 ? '253,224,71' : f < 0.6 ? '249,115,22' : '220,38,38'), x - s, y - s, s * 2, s * 2); }
-    else if (o.k === 'omstreak') { g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; const L = 26 * (1 - f * 0.5); g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(o.a) * L, y - Math.sin(o.a) * L); g.stroke(); }
+    else if (o.k === 'omstreak') { g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2; g.lineCap = 'round'; const L = 26 * (1 - f * 0.5); efPua(g, x, y, x - Math.cos(o.a) * L, y - Math.sin(o.a) * L); }
     else if (o.k === 'omzap') { g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr('147,197,253'), x - 20, y - 20, 40, 40); g.drawImage(rkGlowSpr(OM_W), x - 7, y - 7, 14, 14); }
     else if (o.k === 'omstar') { g.globalAlpha = 1 - f; omStar(g, x, y, 3.5 * (1 - f * 0.5), o.rgb); }
     else { g.globalCompositeOperation = 'source-over';

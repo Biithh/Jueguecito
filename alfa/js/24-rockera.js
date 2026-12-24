@@ -116,7 +116,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.drawImage((o.r > 60 ? rkGlowBig : rkGlowSpr)(o.rgb), x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'spark') {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.4 * (1 - f) + 0.6; g.lineCap = 'round';
-      const L = Math.hypot(o.vx, o.vy) || 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - o.vx / L * o.len, y - o.vy / L * o.len); g.stroke(); g.globalCompositeOperation = 'source-over';
+      const L = Math.hypot(o.vx, o.vy) || 1; efPua(g, x, y, x - o.vx / L * o.len, y - o.vy / L * o.len); g.globalCompositeOperation = 'source-over';
     } else if (o.k === 'note') {
       const a = f < 0.15 ? f / 0.15 : 1 - Math.max(0, (f - 0.6) / 0.4);
       g.save(); g.translate(x, y - o.z); g.rotate(o.rot + Math.sin(o.t * 9) * 0.15);
