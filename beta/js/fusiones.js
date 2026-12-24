@@ -14,7 +14,7 @@ const Fusiones = (() => {
   };
   const LUG = () => ({ x: 0, y: 0 });
   // ---------------------------------------------------------------- reglas de la entrada: quietos y a salvo mientras se unen
-  function empieza(lead, fol) { lead.fusAX = lead.x; lead.fusAY = lead.y; lead.fusBX = fol.x; lead.fusBY = fol.y; for (const Q of [lead, fol]) { Q.fusIn = ENTRA; Q.dash = Q.rush = null; } }
+  function empieza(lead, fol) { texts = texts.filter(o => !/Sinergia/.test(o.txt)); lead.fusAX = lead.x; lead.fusAY = lead.y; lead.fusBX = fol.x; lead.fusBY = fol.y; for (const Q of [lead, fol]) { Q.fusIn = ENTRA; Q.dash = Q.rush = null; } }
   function paso(dt) {   // true: este jugador no se mueve ni ataca todavía
     if (!(P.fusIn > 0)) return false; const a = P.fusIn; P.fusIn = P.fusKind ? max(0, a - dt) : 0; P.moving = false; if (P.fusLead && a > ENTRA - CHOCA && P.fusIn <= ENTRA - CHOCA) { game.flash = max(game.flash, .35); game.shake = max(game.shake, 18); sfx('fuune'); } return P.fusIn > 0;
   }
