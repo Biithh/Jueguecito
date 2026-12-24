@@ -80,6 +80,8 @@ function refreshNetPanel() {
   const guest = net.role === 'guest' && net.conn && net.conn.open;
   $('netHostBox').style.display = guest ? 'none' : ''; $('netJoinBox').style.display = guest ? 'none' : ''; $('netLeaveBox').style.display = guest ? '' : 'none';
   $('netCodeBig').textContent = net.role === 'host' && net.code ? net.code : '';
+  const A = players.filter(q => q && q.c).slice(0, 4), S = $('netSeats'), firma = A.map(q => q.c.id).join() + guest;   // los cuatro sitios de la base: quién está y cuántos caben
+  if (S.dataset.f !== firma) { S.dataset.f = firma; S.style.display = guest ? 'none' : ''; S.innerHTML = [0, 1, 2, 3].map(i => A[i] ? `<div class="on"><canvas width="132" height="132"></canvas><em>${i ? A[i].c.name : 'Tú'}</em></div>` : '<div><i>+</i><em>Libre</em></div>').join(''); [...S.querySelectorAll('canvas')].forEach((c, i) => c.getContext('2d').drawImage(hudCara(A[i].c, 132, 1), 0, 0)); }
   $('netPanelSub').textContent = guest ? 'Estás en la base de un amigo' : net.role === 'host' && net.code ? `Tus amigos pueden venir con el código ${net.code}` : 'Juega con amigos (hasta 4)';
 }
 $('btnMenuClose').addEventListener('click', closePanel);
@@ -528,7 +530,7 @@ function drawUpgradeRow() {
 }
 function upgradesHtml() {
   const names = Object.keys(P.upgrades);
-  if (!names.length) return '<em>Sin mejoras todavía.</em>';
+  if (!names.length) return '<em class="vacio">Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.</em>';
   return names.map(n => {
     const u = P.upgrades[n];
     return `<span class="mej"${u.color ? ` style="--mc:${u.color}"` : ''}>${iconHtml(u.icon || 'star', u.color || u.ic || '#facc15', u.gold)}<b>${n}</b>${u.n > 1 ? `<u>×${u.n}</u>` : ''}</span>`;
@@ -539,6 +541,7 @@ function pauseGame() {
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
+  $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', Math.round(stats.damage).toLocaleString('es-ES')]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
   fichaHtml('pause'); $('pauseList').innerHTML = upgradesHtml(); iconPinta($('pauseList'));
   showOverlay('pause');
 }
