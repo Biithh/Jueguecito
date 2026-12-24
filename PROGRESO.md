@@ -2651,3 +2651,11 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Arreglado de paso: las balas teledirigidas hacían 0 de daño cuando los enemigos estaban en corro; errores del invitado al recibir estados de dibujo; tregua al soltarse del jefe del Reino Helado.
 - Probado: los 138 en solitario sin errores; en línea (simulado, dos páginas), la C de 112 personajes usada por el invitado sin errores.
 - Sin probar: tarjeta gráfica y móvil de verdad, sonido de oído, conexión real por internet y partida larga.
+
+## Alfa · Cosas que no se veían o no cumplían su texto (24-12-2026, noche)
+- Hecho: once zonas que hacían daño sin dibujo (entre ellas las grietas de lava de Namek); bancos de la base en los que te sientas; tomatazos del Coliseo; rachas de los enemigos acelerados; panel del arma sin «NaN»; el escudo del Capitán América rebota de enemigo en enemigo; legendarias de Tron y Steven; «Multidisparo» y «Perforación» ya no se ofrecen a quien no le sirven.
+- Probado: todas las mejoras, legendarias y evoluciones de los 138, una a una y con las cuatro técnicas, sin errores ni valores rotos.
+- **Ojo, equilibrio**: el rebote del escudo y las dos legendarias dan ahora el daño o la cura que su descripción prometía (Steven: 6 de vida por compañero y lanzamiento). Si se notan fuertes, se ajustan los rebotes (4 y 3) o la cura.
+- Propuesta: que «Multidisparo» y «Perforación» funcionen de verdad en Aang, Frieren, Genji, Doom, MrBeast, Bakugo y Piccolo.
+- El juego principal y la beta tienen las mismas zonas invisibles; aquí no se han tocado.
+

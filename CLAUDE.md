@@ -489,6 +489,12 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Efectos de la C con dibujo propio: `efEmpuje`, `efMordisco`, `efEspadazo`, `efCrecida`, `efYoBomba`, `efNitro`, `efDerrape`, `efApagon`, `efInvisible`, `efRobar`, `efRafaga`, `efZona` (`EF_ZONA`, aspecto de una zona por su dueño), `EF_PINTA`, `guPista`, `brLatigo`, `geDragon`. Se lanzan con `rfx({k, x, y, q: P, …})` desde `09-evoluciones.js`.
     - **Los efectos `rfx`/`kfx` viajan al invitado** (`netFx`, `netFxManda`, `guestFx` en `15-online.js`): solo los que nacen en la simulación; los que se crean **al dibujar** (`net.pinta`) no, porque cada pantalla hace los suyos. Un efecto llega si sus campos son números, textos, listas cortas, objetos simples, jugadores o enemigos; con una función, un lienzo o un `Set` dentro no se manda.
     - `efCiclon` y `efEspiral` reciben colores `'r,g,b'`; `efTajo`, `efLuna` y `efArco`, hexadecimales.
+  - **Repaso de cosas que no se veían o no hacían nada (24-12-2026, noche)**:
+    - `155-zonas.js` (`zo`): dibujo de las zonas que hacían daño sin verse (`ZO[tipo](g, z, x, y, fin)`; `zoAire` = lo que va por encima de los personajes). Tipo de zona nuevo → ponerle dibujo ahí o en `drawZone`.
+    - `SIN_MULTI`/`sinMulti(c)` (`03-mejoras.js`): personajes y skins con disparo propio en los que «Multidisparo» y «Perforación» no harían nada; no se les ofrecen. Personaje nuevo con `shoot` que no lea `P.extraProj` ni `P.pierce` → apuntarlo.
+    - `tiroNom(c, n)` (`14-aspecto.js`): cómo se llama lo que dispara cada uno en el panel del arma.
+    - `b.bounces`: un proyectil que vuelve a la mano (`boomer`) salta antes a otros tantos enemigos (escudo del Capitán América, disco de Tron con su legendaria).
+    - `cdSienta(Q)` (`134-ciudadela.js`): te sientas en los bancos de la base al pararte junto a uno (`CD_BANCOS`).
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
 ### Cómo se ejecuta, se prueba y se publica
