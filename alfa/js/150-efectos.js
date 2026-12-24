@@ -71,7 +71,7 @@ function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra
   for (const Q of players) if (Q.flyF > 0 && !Q.dead) furiaVuelo(g, Q, cx, cy);
   for (const Q of players) if (((Q.rush && Q.rush.water) || Q._agH) && !(Q.rush ? Q.rush.dragon : Q._agD)) efCorriente(g, Q, cx, cy);
   for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; if (E.col === EF_JABON) {   // suelo mojado con espumita, no quemado
-      const k = Math.min(1, u * 30) * (1 - u); g.fillStyle = '#8fdcf0'; g.globalAlpha = 0.22 * k; efVelo(g, x, y, E.R * 0.55, E.k * TAU); g.globalAlpha = 1; for (let j = 0; j < 8; j++) { const a = j * 2.39996 + E.k * 5, d = E.R * 0.5 * Math.sqrt(srnd(j, 4311)); if (u < 0.35 + 0.6 * srnd(j, 4312)) efPompa(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + 3.4 * srnd(j, 4313), 0.9 * k, j); } continue; }
+      efEspumon(g, x, y, E.R * 0.5, u, E.k); continue; }
     const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efCrater(g, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalAlpha = 1;
 }
@@ -1019,4 +1019,28 @@ function efGuadana(b, x, y, a) {   // tajo de guadaña de Reaper: hoja de sombra
   const G = g.createLinearGradient(r * 0.1, 0, r * 0.95, 0); G.addColorStop(0, 'rgba(20,4,34,0)'); G.addColorStop(0.55, 'rgba(24,6,42,.92)'); G.addColorStop(1, 'rgba(70,16,120,.2)'); g.fillStyle = G; g.beginPath(); g.arc(0, 0, r * 0.93, -1.25, 1.25); g.quadraticCurveTo(r * 0.62, 0, Math.cos(1.25) * r * 0.93, -Math.sin(1.25) * r * 0.93); g.closePath(); g.fill();
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let i = 0; i < (low ? 2 : 4); i++) { const u = (t * 5 + i * 0.27) % 1, q = -1.1 + 2.2 * u; g.globalAlpha = Math.sin(Math.PI * u); g.strokeStyle = '#f0d8ff'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 0, r * 0.985, q - 0.22, q); g.stroke(); }
   g.restore(); return true;
+}
+
+function efEspumon(g, x, y, R, u, sd) {   // suelo enjabonado: salpicón húmedo y montoncitos de espuma que se van deshaciendo
+  const al = Math.min(1, u * 40) * Math.min(1, (1 - u) * 1.6); g.save(); efSalpicon(g, x, y, R * 0.8, '#7fc4dc', 0.3 * al, sd);
+  const E = efEstHoja('espumon', 128, (q, H) => { let s = 7; const rn = () => (s = s * 16807 % 2147483647) / 2147483647, B = []; for (let i = 0; i < 46; i++) { const a = rn() * TAU, d = Math.sqrt(rn()) * H * 0.7; B.push([Math.cos(a) * d, Math.sin(a) * d, H * (0.09 + 0.17 * rn()) * (1.15 - d / H * 0.7), d]); } B.sort((p, r) => r[3] - p[3]);
+    for (const [X, Y, r] of B) { q.fillStyle = 'rgba(40,90,120,.28)'; q.beginPath(); q.arc(X + 2, Y + 3, r, 0, TAU); q.fill(); } for (const [X, Y, r] of B) { const G = q.createRadialGradient(X - r * 0.35, Y - r * 0.4, r * 0.05, X, Y, r); G.addColorStop(0, 'rgba(255,255,255,.98)'); G.addColorStop(0.55, 'rgba(226,244,252,.9)'); G.addColorStop(0.86, 'rgba(150,205,228,.85)'); G.addColorStop(1, 'rgba(236,250,255,.95)'); q.fillStyle = G; q.beginPath(); q.arc(X, Y, r, 0, TAU); q.fill(); } });
+  for (let j = 0; j < 7; j++) { const v = 0.4 + 0.6 * srnd(j, 4312), k = clamp((v - u) / 0.22, 0, 1); if (k <= 0) continue; const a = j * 2.39996 + sd * 5, d = R * 0.78 * Math.sqrt((j + 0.3) / 7), s = R * (0.42 - 0.03 * j) * (0.45 + 0.55 * k) * (1 + 0.02 * Math.sin(game.t * 2 + j)); g.save(); g.globalAlpha = al * Math.min(1, k * 1.5) * 0.92; g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(j * 1.7 + sd * 4); g.drawImage(E, -s, -s, s * 2, s * 2); g.restore(); }
+  g.restore();
+}
+function topoSismo(cx, cy) {   // Terremoto del Topo: cada sacudida raja el suelo desde sus patas y levanta una ola de tierra y cascotes hasta donde llega el golpe
+  const g = ctx, low = OPT.fx === 'bajo'; for (const Q of players) {
+    const q = Q.quake; if (q && q.t > 0) { const n = Math.floor((4 - q.t) / 0.5); if (Q._tsN !== n) { Q._tsN = n; (Q._ts = Q._ts || []).push({ x: Q.x, y: Q.y, t: game.t, n }); if (Q._ts.length > 9) Q._ts.shift(); } } else Q._tsN = -1;
+    if (!Q._ts) continue; Q._ts = Q._ts.filter(s => game.t - s.t < 4 && game.t >= s.t); const R = 300; g.save();
+    for (const s of Q._ts) {   // grietas: la primera es la grande; las demás la amplían por otro lado
+      const e = game.t - s.t, x = s.x - cx, y = s.y - cy, al = Math.min(1, (4 - e) * 0.9); if (!cdSee(s.x, s.y, R)) continue;
+      if (!s.n) efCrater(g, x, y, 1.15 * Math.min(1, e * 8), 0.7); g.globalAlpha = 1; const m = low ? 2 : s.n ? 3 : 7;
+      for (let i = 0; i < m; i++) { const a = i * TAU / m + s.n * 1.27 + 0.4 * srnd(i, 3301 + s.n), L = R * (0.72 + 0.26 * srnd(i, 3302 + s.n)) * Math.min(1, e * 5), P0 = []; for (let k = 0; k <= 7; k++) { const d = 26 + (L - 26) * k / 7, o = (srnd(i * 9 + k, 3303 + s.n) - 0.5) * 46 * Math.sin(Math.PI * k / 7); P0.push([x + Math.cos(a) * d - Math.sin(a) * o, y + Math.sin(a) * d + Math.cos(a) * o]); } if (L > 60) efFalla(g, P0, s.n ? 15 : 22, al * (s.n ? 0.75 : 0.95), i + s.n * 3); }
+    }
+    for (const s of Q._ts) {   // la ola: tierra que se levanta y piedras que saltan a su paso
+      const e = game.t - s.t, f = e / 0.62; if (f >= 1 || !cdSee(s.x, s.y, R)) continue; const x = s.x - cx, y = s.y - cy, r = R * (1 - (1 - f) ** 2), k = Math.min(1, (1 - f) * 2.4), n = low ? 12 : 30;
+      efOnda(g, x, y, r, f * 0.7, '#c49a63', k * 0.9, low); for (let i = 0; i < n; i++) { const a = i * TAU / n + s.n, d = r - 8 - 22 * srnd(i, 3304), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, h = Math.sin(Math.PI * f) * (10 + 20 * srnd(i, 3305)); if (i % 2) { g.globalAlpha = 1; efBocanada(g, X, Y, 20 + 16 * f, f, null, 0.7 * k, i + s.n); } else { g.globalAlpha = 0.4 * k; g.drawImage(cdSoft('0,0,0'), X - 11, Y - 6, 26, 18); g.globalAlpha = k; efTrozo(g, ...EF_PIEDRA[i / 2 % 6], X, Y - h, 0.28 + 0.24 * srnd(i, 3306) + h * 0.006, i + f * 5); } }
+    }
+    g.restore();
+  }
 }

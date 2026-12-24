@@ -2230,6 +2230,7 @@ function render() {
   drawMapacheGround(cx, cy);   // Mapache: carga y puño de la muerte, nube de pelea
   drawSombraGround(cx, cy);   // Sombra: batseñal y batgancho
   drawTintaGround(cx, cy);   // Tinta: manchas, parry y Super Arts
+  topoSismo(cx, cy);   // Topo: grietas y olas de tierra del Terremoto
   drawCentellaGround(cx, cy);   // Centella: velocidad, carga
   drawCabGround(cx, cy);   // Caballerito: estela del alma, abismo, danza
   drawEspinaGround(cx, cy);   // Espina: agujas clavadas, hilos, remolino de seda
