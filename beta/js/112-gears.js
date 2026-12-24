@@ -9,7 +9,7 @@
 //  · Gear 5: pelo y ropa blancos, nubes alrededor del cuello y estilo de dibujos animados (tambores de la liberación).
 //    Puñetazos de cómic, Suelo de goma, C = Agarrar el rayo y ulti Bajrang Gun (un puño gigante que cae del cielo).
 // Mismo daño por segundo que el Elástico. Campos sincronizados: lfGat, lfG4 (cuentas atrás). Prefijo `lf`.
-const LF_G2 = '#f4a3a8', LF_HAKI = '#1c1917', LF_FIRE = '255,120,40', LF_W = '255,255,255', LF_PINK = '255,170,180';
+const LF_NEGRO = '#2a2430', LF_G2 = '#f4a3a8', LF_HAKI = '#2a2430', LF_FIRE = '255,120,40', LF_W = '255,255,255', LF_PINK = '255,170,180';
 function lfPl(g) { return g.o && g.o.pl; }
 function lfPuff() { return skSpr('lfpuff', 64, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(0.55, 'rgba(240,240,245,.4)'); gr.addColorStop(1, 'rgba(230,230,240,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 function lfHat(r) {   // sombrero de paja visto desde arriba (el de siempre)
@@ -84,14 +84,14 @@ function lfGatTick(dt, col, big) {   // lluvia de puños en cono (Jet Gatling / 
   if (P._lfGt <= 0) {
     P._lfGt = 0.08; const R = P.c.reach * P.reachMult * 1.05;
     const hits = coneHit(R, 0.75, 15 * P.wDmg * (big ? 1.2 : 1), 6, false);
-    for (let i = 0; i < 2; i++) { const a = P.angle + rand(-0.32, 0.32), d = rand(R * 0.45, R); rfx({ k: 'lffist', x: P.x, y: P.y, a, d, life: 0.12, col, s: big ? 13 : 9 }); }
+    for (let i = 0; i < 2; i++) { const a = P.angle + rand(-0.32, 0.32), d = rand(R * 0.45, R); lfPuno(a, d, 0.14, big ? 1.25 : 0.95, col, i ? 1 : -1); }
     for (const e of hits) if (Math.random() < 0.4) rfx({ k: 'dmpop', x: e.x + rand(-6, 6), y: e.y + rand(-6, 6), life: 0.12, s: 9, a: rand(0, TAU) });
     if (hits.length) game.shake = Math.max(game.shake, 2); if (Math.random() < 0.5) sfx('lfjet');
   }
 }
 function lfJetBazooka() {   // C: dos palmas a la vez
   const hits = coneHit(200, 0.9, 90 * P.wDmg, 70, false), p = lfTip(120);
-  rfx({ k: 'lfpalm', x: P.x, y: P.y, a: P.angle, life: 0.3, col: LF_G2 }); rkRing(p.x, p.y, 10, 90, 0.3, 4, LF_PINK, 0); rkGlow(p.x, p.y, 50, 0.15, LF_PINK);
+  for (const s of [-1, 1]) lfPuno(P.angle + s * 0.05, 170, 0.3, 1.5, LF_G2, s); rkRing(p.x, p.y, 10, 90, 0.3, 4, LF_PINK, 0); rkGlow(p.x, p.y, 50, 0.15, LF_PINK);
   for (const e of hits) skImpact(e.x, e.y, 0.8, LF_PINK, 0); game.shake = Math.max(game.shake, 8); addText(p.x, p.y - 30, '¡JET BAZOOKA!', '#fb7185', 16, true, 0.8); sfx('punch'); sfx('lfjet');
 }
 function lfG2Ult() {   // Red Hawk: el brazo se prende y suelta un puñetazo de fuego
@@ -117,12 +117,14 @@ function lfG3Melee() {   // Gigant Pistol: un puño enorme y lento
   for (const e of hits) skImpact(e.x, e.y, 0.9, '255,230,200', 0);
   game.shake = Math.max(game.shake, hits.length ? 7 : 3); sfx('punch'); return true;
 }
-function lfInflate(Q, col, big, t) { rfx({ k: 'lfinf', x: Q.x, y: Q.y, o: Q, life: t, col, big }); sfx('lfinf'); }
+function lfInflate(Q, col, big, t) { Q.lfW = Q.lfW0 = t; Q.lfWs = big; rfx({ k: 'lfinf', x: Q.x, y: Q.y, o: Q, life: t, col, big }); sfx('lfinf'); }   // el brazo que se hincha lo pinta la ficha (DuosVista.brazoLibre)
+// puñetazo de goma: brazo y puño en una sola pieza que nace en el hombro. mano: 1, -1 o nada para alternar
+function lfPuno(a, L, life, big, col, mano) { if (!mano) mano = P.swing = -(P.swing || 1); P.recoil = 1; slashes.push({ x: P.x, y: P.y, ang: a, arc: 0.4, range: L, t: 0, life, style: 'stretch', flip: mano, follow: true, big, col, o: P }); }
 function lfG3Ab() {   // Elephant Gun: infla el brazo, lo cubre de haki y suelta el puño gigante
   const Q = P, t = 0.35; P.lfLock = t; lfInflate(P, LF_HAKI, 1, t);
   later(t, () => withPlayer(Q, () => {
     const R = 280, a = P.angle, hits = coneHit(R, 0.8, 360 * P.wDmg * (P.lfBig || 1), 70, false);
-    rfx({ k: 'lfgiant', x: P.x, y: P.y, a, L: R * 0.85, life: 0.5, s: 34, col: LF_HAKI });
+    lfPuno(a, R * 0.95, 0.5, 3.6, LF_HAKI, 1);
     const p = lfTip(R * 0.8); later(0.12, () => { kfx({ k: 'lfcrater', x: p.x, y: p.y, life: 4, r: 60 }); kjDust(p.x, p.y, 90, 0.9); rkRing(p.x, p.y, 20, 140, 0.4, 6, '220,220,220', 0); for (let i = 0; i < 8; i++) rkChunk(p.x, p.y, a + rand(-1.2, 1.2), rand(120, 260), '#57534e'); });
     for (const e of hits) skImpact(e.x, e.y, 1.1, LF_W, 0);
     game.shake = Math.max(game.shake, 14); addText(p.x, p.y - 40, '¡ELEPHANT GUN!', '#e5e7eb', 18, true, 0.9); sfx('boom'); sfx('punch');
@@ -142,7 +144,7 @@ function lfG3Ult() {   // Elephant Gatling: lluvia de puños gigantes negros
   const Q = P, t = 0.4; P.lfLock = t; lfInflate(P, LF_HAKI, 1.3, t); cutin('¡ELEPHANT GATLING!', '');
   for (let i = 0; i < 12; i++) later(t + i * 0.13, () => withPlayer(Q, () => {
     const a = P.angle + rand(-0.4, 0.4), d = rand(140, 380), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
-    rfx({ k: 'lfgiant', x: P.x, y: P.y, a, L: d, life: 0.32, s: 26, col: LF_HAKI });
+    lfPuno(a, d + 20, 0.3, 2.7, LF_HAKI);
     later(0.08, () => withPlayer(Q, () => { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (70 + e.r) ** 2) onHit(e, 55 * P.wDmg, e.x - P.x, e.y - P.y, 30); kjDust(x, y, 50, 0.6); rkRing(x, y, 8, 70, 0.25, 4, '230,230,230', 0); kfx({ k: 'lfcrater', x, y, life: 3, r: 30 }); game.shake = Math.max(game.shake, 9); sfx('punch'); }));
   }));
 }
@@ -161,14 +163,14 @@ function lfG4Ab() {   // Culverin: dos puños que persiguen a los mobs
 }
 function lfLeoBazooka() {   // C: dos palmas de haki con onda
   const hits = coneHit(230, 1.0, 120 * P.wDmg, 80, false), p = lfTip(130);
-  rfx({ k: 'lfpalm', x: P.x, y: P.y, a: P.angle, life: 0.32, col: LF_HAKI }); rkRing(p.x, p.y, 10, 120, 0.35, 6, '255,90,90', 0); rkGlow(p.x, p.y, 60, 0.18, '255,90,90'); kjDust(p.x, p.y, 70, 0.6);
+  for (const s of [-1, 1]) lfPuno(P.angle + s * 0.06, 195, 0.32, 2.1, LF_HAKI, s); rkRing(p.x, p.y, 10, 120, 0.35, 6, '255,90,90', 0); rkGlow(p.x, p.y, 60, 0.18, '255,90,90'); kjDust(p.x, p.y, 70, 0.6);
   for (const e of hits) skImpact(e.x, e.y, 1, '255,120,120', 0); game.shake = Math.max(game.shake, 10); addText(p.x, p.y - 30, '¡LEO BAZOOKA!', '#fca5a5', 16, true, 0.8); sfx('punch'); sfx('boom');
 }
 function lfG4Ult() {   // King Kong Gun: el brazo se hincha hasta ser enorme y suelta un puñetazo descomunal
   const Q = P, t = 0.7; P.lfLock = t; lfInflate(P, LF_HAKI, 2.2, t); sfx('charge', 0.7);
   later(t, () => withPlayer(Q, () => {
     const R = 470, a = P.angle, hits = coneHit(R, 0.9, 650 * P.wDmg, 160, false);
-    rfx({ k: 'lfgiant', x: P.x, y: P.y, a, L: R * 0.8, life: 0.7, s: 70, col: LF_HAKI, kong: 1 });
+    lfPuno(a, R * 0.92, 0.75, 6.2, LF_HAKI, 1);
     const p = lfTip(R * 0.8);
     later(0.15, () => { rkRing(p.x, p.y, 30, 260, 0.6, 10, '255,90,90', 0); rkRing(P.x, P.y, 20, 200, 0.5, 6, LF_W, 0); kjDust(p.x, p.y, 160, 1.2); kfx({ k: 'lfcrater', x: p.x, y: p.y, life: 5, r: 110 }); for (let i = 0; i < 14; i++) rkChunk(p.x, p.y, rand(0, TAU), rand(160, 340), '#44403c'); });
     for (const e of hits) skImpact(e.x, e.y, 1.3, '255,120,120', 0);
@@ -220,7 +222,7 @@ function lfG5Air(Q) {   // tambores de la liberación: aros blancos que laten al
 }
 
 // ================================================================ tick y bloqueo
-function lfTick(dt) { if (P.lfLock > 0) P.lfLock = Math.max(0, P.lfLock - dt); if (P.lfGat > 0) lfGatTick(dt, P.c.hero === 'lfg2' ? LF_G2 : LF_HAKI, P.c.hero !== 'lfg2'); }
+function lfTick(dt) { if (P.lfLock > 0) P.lfLock = Math.max(0, P.lfLock - dt); if (P.lfW > 0) P.lfW = Math.max(0, P.lfW - dt); if (P.lfGat > 0) lfGatTick(dt, P.c.hero === 'lfg2' ? LF_G2 : LF_HAKI, P.c.hero !== 'lfg2'); }
 
 // ================================================================ partículas propias (prefijo lf)
 aiReg('lf', {
@@ -231,16 +233,6 @@ aiReg('lf', {
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.lineCap = 'round';
       for (let i = -2; i <= 2; i++) { const yy = i * 5, x0 = 20 + Math.abs(i) * 8, x1 = o.L * (0.6 + 0.3 * (1 - f)); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); }
       g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(LF_PINK), o.L * 0.85 - 16, -16, 32, 32); g.restore();
-    }
-    else if (k === 'lffist') {   // puño de la ráfaga (sale y vuelve)
-      const p = Math.sin(f * Math.PI), d = o.d * p, px = x + Math.cos(o.a) * d, py = y + Math.sin(o.a) * d;
-      g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px - Math.cos(o.a) * 26, py - Math.sin(o.a) * 26); g.lineTo(px - Math.cos(o.a) * 8, py - Math.sin(o.a) * 8); g.stroke(); g.globalAlpha = 1; drawFist(px, py, o.a, o.s, o.col); g.restore();
-    }
-    else if (k === 'lfpalm') {   // dos palmas abiertas que empujan
-      const p = rkOut(Math.min(1, f * 3)), d = 30 + p * 90;
-      g.save(); g.globalAlpha = Math.min(1, (1 - f) * 2.5);
-      for (const s of [-1, 1]) { const px = x + Math.cos(o.a) * d + Math.cos(o.a + Math.PI / 2) * s * 12, py = y + Math.sin(o.a) * d + Math.sin(o.a + Math.PI / 2) * s * 12; g.save(); g.translate(px, py); g.rotate(o.a); hell(0, 0, 9, 12, 0, o.col, '#000', 1.4); for (let i = -1.5; i <= 1.5; i++) hell(9, i * 5, 5, 2.2, 0, o.col, '#000', 1); g.restore(); }
-      g.restore();
     }
     else if (k === 'lfcharge') {   // el puño se prende (Red Hawk)
       const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y, a = Q ? Q.angle : 0, hx = qx - Math.cos(a) * 14 + Math.cos(a + 1.57) * 12, hy = qy - Math.sin(a) * 14 + Math.sin(a + 1.57) * 12;
@@ -257,20 +249,8 @@ aiReg('lf', {
       g.restore();
     }
     else if (k === 'lfinf') {   // el brazo se infla detrás de él (Gear 3 / Gear 4)
-      const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y, a = Q ? Q.angle : 0, sz = (10 + rkBack(Math.min(1, f * 1.3)) * 18) * o.big;
-      const hx = qx - Math.cos(a) * (14 + sz * 0.6) + Math.cos(a + 1.57) * 14, hy = qy - Math.sin(a) * (14 + sz * 0.6) + Math.sin(a + 1.57) * 14;
-      g.save(); g.strokeStyle = o.col; g.lineWidth = 7 + sz * 0.25; g.lineCap = 'round'; g.beginPath(); g.moveTo(qx + Math.cos(a + 1.57) * 10, qy + Math.sin(a + 1.57) * 10); g.lineTo(hx, hy); g.stroke(); g.restore();
-      drawFist(hx, hy, a, sz, f > 0.4 ? o.col : SKIN.claro);
-      if (Math.random() < 0.5) rfx({ k: 'lfsteam', x: hx - x + o.x, y: hy - y + o.y, vx: rand(-20, 20), vy: rand(-30, 0), drag: 0.2, life: 0.6, s: 8 });
-    }
-    else if (k === 'lfgiant') {   // puño gigante que sale disparado y vuelve
-      const p = f < 0.35 ? rkOut(f / 0.35) : 1 - (f - 0.35) / 0.65 * 0.6, d = o.L * p, px = x + Math.cos(o.a) * d, py = y + Math.sin(o.a) * d, s = o.s * (f < 0.35 ? 0.7 + 0.3 * p : 1);
-      g.save(); g.globalAlpha = Math.min(1, (1 - f) * 3); g.strokeStyle = o.col; g.lineWidth = s * 0.55; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(px - Math.cos(o.a) * s * 0.6, py - Math.sin(o.a) * s * 0.6); g.stroke();
-      if (o.col === LF_HAKI) { g.strokeStyle = '#dc2626'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(o.a) * 10, y + Math.sin(o.a) * 10); g.lineTo(px - Math.cos(o.a) * s, py - Math.sin(o.a) * s); g.stroke(); }
-      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; for (const k2 of [-1, 1]) { const ox = Math.cos(o.a + 1.57) * k2 * s * 0.8, oy = Math.sin(o.a + 1.57) * k2 * s * 0.8; g.beginPath(); g.moveTo(px - Math.cos(o.a) * s * 3 + ox, py - Math.sin(o.a) * s * 3 + oy); g.lineTo(px - Math.cos(o.a) * s * 1.2 + ox, py - Math.sin(o.a) * s * 1.2 + oy); g.stroke(); }
-      drawFist(px, py, o.a, s, o.col);
-      if (o.kong && f < 0.6) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f); g.drawImage(rkGlowSpr('255,90,90'), px - s * 2, py - s * 2, s * 4, s * 4); }
-      g.restore();
+      const Q = o.o, a = Q ? Q.angle : 0, hx = (Q ? Q.x : o.x) - Math.cos(a) * 60 * f * o.big, hy = (Q ? Q.y : o.y) - Math.sin(a) * 60 * f * o.big;
+      if (Math.random() < 0.5) rfx({ k: 'lfsteam', x: hx + rand(-20, 20) * o.big, y: hy + rand(-20, 20) * o.big, vx: rand(-20, 20), vy: rand(-30, 0), drag: 0.2, life: 0.6, s: 8 });
     }
     else if (k === 'lfaxe') {   // pierna gigante: sombra que crece y la planta del pie que baja
       const p = Math.min(1, f / 0.85), R = o.R, al = f > 0.85 ? 1 - (f - 0.85) / 0.15 : 1;
@@ -309,7 +289,12 @@ aiReg('lf', {
       const t = f * o.life, p = Math.min(1, t / o.t0), R = o.R, al = t > o.t0 ? 1 - (t - o.t0) / (o.life - o.t0) : 1;
       g.save(); g.globalAlpha = 0.45 * p * al; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, R * (0.3 + p * 0.7), 0, TAU); g.fill();
       g.globalAlpha = 0.6 * al; g.strokeStyle = '#f8fafc'; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -game.t * 40; aro(g, x, y, R); g.setLineDash([]);
-      if (t < o.t0 + 0.08) { const s = R * 0.42 * (1 + (1 - p) * 0.7); g.globalAlpha = Math.min(1, p * 1.5) * 0.95; drawFist(x - (1 - p) * 20, y - (1 - p) * 140, o.a + Math.PI / 2, s, SKIN.claro); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + game.t * 3; g.globalAlpha = 0.7 * p; hcirc(x - (1 - p) * 20 + Math.cos(a) * s * 1.1, y - (1 - p) * 140 + Math.sin(a) * s * 1.1, s * 0.22, '#ffffff', 'rgba(148,163,184,.7)', 1); } }   // puño rodeado de nubes
+      const cae = p * p * p, baja = 1 - cae;   // el puño de Haki llega de arriba: grande y borroso al principio, clavado al final
+      if (t < o.life - 0.04) { const s = R * 0.44 * (1 + baja * 0.5), px = x - baja * 20, py = y - baja * 190, A = Math.min(1, 0.25 + cae * 1.6) * al, ca = Math.cos(o.a), sa = Math.sin(o.a);
+        const nube = L => { for (const [m, c] of [[2.6, '#17131f'], [0, '#cfc0f2'], [-0.1, '#ffffff']]) { g.fillStyle = c; g.beginPath(); for (const [nx, ny, r] of L) { const q = m === -0.1 ? r * 0.86 : r + m, d = m === -0.1 ? r * 0.1 : 0; g.moveTo(nx - d + q, ny - d); g.arc(nx - d, ny - d, q, 0, TAU); } g.fill(); } };   // una sola nube: un contorno para todas las bolas
+        g.globalAlpha = A;
+        drawFist(px, py, o.a, s, LF_NEGRO); g.globalCompositeOperation = 'lighter'; g.globalAlpha = A * 0.3 * p; g.drawImage(rkGlowSpr('255,70,70'), px + ca * s * 0.5 - s * 0.8, py + sa * s * 0.5 - s * 0.8, s * 1.6, s * 1.6);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = A; const N = []; for (let i = 0; i < 9; i++) { const v = (i - 4) * 0.27, h = 0.96 + 0.16 * Math.cos(v * 1.5) + (i % 2 ? 0.14 : 0); N.push([px - ca * s * h - sa * s * v, py - sa * s * h + ca * s * v, s * (0.25 + 0.05 * Math.sin(i * 7 + game.t * 5))]); } nube(N); }
       g.restore();
     }
     else if (k === 'lfbeat') { const Q = o.o, qx = Q ? Q.x - o.x + x : x, qy = Q ? Q.y - o.y + y : y; g.save(); g.globalAlpha = (1 - f) * 0.6; g.strokeStyle = '#ffffff'; g.lineWidth = 2; aro(g, qx, qy, 20 + f * 30); g.restore(); }

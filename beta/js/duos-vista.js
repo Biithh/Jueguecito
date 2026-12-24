@@ -178,20 +178,28 @@ const DuosVista = (() => {
     { const O = [], C = []; for (let i = 0; i <= n; i++) { const w = ancho(i / n) / 2, a = max(0, i - 1), b = min(n, i + 1), d = atan2(P2[b * 2 + 1] - P2[a * 2 + 1], P2[b * 2] - P2[a * 2]); const k = .62 + .3 * (i / n) ** 4; O.push(P2[i * 2] - sin(d) * w * k, P2[i * 2 + 1] + cos(d) * w * k); C.push(P2[i * 2] + sin(d) * w * .5, P2[i * 2 + 1] - cos(d) * w * .5); } cinta(O, q => ancho(q) * .38 * (1 - .82 * q ** 4), osc); con(.85, () => cinta(C, q => ancho(q) * .17 * min(1, q * 8) * (1 - q ** 5), cla)); }
     en(() => { g.save(); contPuno(r); g.clip(); g.fillStyle = osc; g.beginPath(); g.ellipse(-r * .1, r * .96, r * 1.3, r * .42, 0, 0, T); g.fill(); g.fillStyle = cla; g.globalAlpha *= .85; g.beginPath(); g.ellipse(-r * .2, -r * .55, r * .7, r * .14, -.05, 0, T); g.fill(); g.restore(); g.strokeStyle = shadeColor(col, -.45); g.lineWidth = max(1, r * .06); for (const y of [-.42, .04, .46]) { g.beginPath(); g.moveTo(r * .92, y * r); g.quadraticCurveTo(r * .7, y * r * .96, r * .46, y * r * .86); g.stroke(); } });
   }
+  // solo el puño, mirando a +X: el mismo de los brazos de goma (Escena.fist)
+  function puno(r, col) {
+    const g = ctx, osc = shadeColor(col, -.24), cla = shadeColor(col, .42); g.save(); g.lineCap = g.lineJoin = 'round'; contPuno(r); g.strokeStyle = K; g.lineWidth = clamp(r * .16, 2, 6); g.stroke(); g.fillStyle = col; g.fill(); g.clip();
+    g.fillStyle = osc; g.beginPath(); g.ellipse(-r * .1, r * .98, r * 1.3, r * .5, 0, 0, T); g.fill(); const G = g.createLinearGradient(-r, 0, r, 0); G.addColorStop(0, osc); G.addColorStop(.45, col + '00'); g.fillStyle = G; g.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2); g.fillStyle = cla; const al = g.globalAlpha; g.globalAlpha = al * .85; g.beginPath(); g.ellipse(-r * .1, -r * .6, r * .62, r * .12, -.05, 0, T); g.fill(); g.globalAlpha = al * .5; g.beginPath(); g.ellipse(r * .62, -r * .3, r * .1, r * .3, -.2, 0, T); g.fill(); g.restore();
+    g.strokeStyle = shadeColor(col, -.5); g.lineWidth = max(1, r * .06); g.lineCap = 'round'; for (const y of [-.42, .04, .46]) { g.beginPath(); g.moveTo(r * .92, y * r); g.quadraticCurveTo(r * .7, y * r * .96, r * .46, y * r * .86); g.stroke(); }
+  }
+  // Gear 3 y 4: el brazo que se infla antes del golpe (P.lfW segundos que faltan, P.lfW0 total, P.lfWs tamaño)
+  const infla = u => u.windup && u.windup.kind === 'prodigio' && u.c.id === 'elastico' ? u.windup : u.lfW > 0 && u.c.id === 'elastico' ? { t: u.lfW, total: u.lfW0, s: u.lfWs, haki: 1 } : null;
   const manoDe = s => s.flip < 0 ? -1 : 1, suyo = (u, k) => { let S = null; for (const s of slashes) if (s.style === 'stretch' && s.follow && (s.o || P) === u && manoDe(s) === k) S = s; return S; };   // el último golpe de cada brazo lo pinta la ficha
   // puñetazo que no pinta la ficha (varios a la vez): la misma pieza, desde el hombro. Va por debajo del jugador
   function golpeGoma(s, x, y) { const u = s.o || P; if (!u.fusKind && !u.nuK && players.includes(u) && (u.c.id === 'elastico' || u.c.id === 'perrito') && suyo(u, manoDe(s)) === s) return; ctx.save(); ctx.translate(x, y); ctx.rotate(s.ang); estira(u, s, null, 2, manoDe(s) * u.r * .72 * (u.giant > 0 ? 2.2 : 1), s.ang); ctx.restore(); }
   // su propio brazo en el puñetazo normal: devuelve true si lo ha pintado (la ficha no dibuja entonces el de siempre)
   function brazoLibre(u, hx, hy, tela) {
-    const g = ctx; if (!BA || !CA || !u.c) return false; const W = u.windup && u.windup.kind === 'prodigio' && u.c.id === 'elastico' ? u.windup : null; if (!W && !slashes.some(s => s.style === 'stretch' && s.follow && (s.o || P) === u)) return false;
+    const g = ctx; if (!BA || !CA || !u.c) return false; const W = infla(u); if (!W && !slashes.some(s => s.style === 'stretch' && s.follow && (s.o || P) === u)) return false;
     const h0 = BA.inverse().multiply(g.getTransform()).transformPoint({ x: hx, y: hy }), a0 = u.angle, dx = h0.x - CA[0], dy = h0.y - CA[1], k = -dx * sin(a0) + dy * cos(a0) < 0 ? -1 : 1, S = W ? null : suyo(u, k); if (W ? k < 0 : !S) return false; const a = S ? S.ang : a0, ca = cos(a), sa = sin(a);
     g.save(); g.setTransform(BA); g.translate(CA[0], CA[1]); g.rotate(a); estira(u, S, W, dx * ca + dy * sa, -dx * sa + dy * ca, a); g.restore();
     if (tela) { g.beginPath(); g.ellipse(hx - 1.2, hy - 1.4, 5.4, 4.6, .3, 0, T); g.fillStyle = tela; g.fill(); g.strokeStyle = K; g.lineWidth = 1.3; g.stroke(); } return true;
   }
   function estira(u, S, W, X0, Y0, a) {   // en ejes del golpe: +X hacia donde pega, (X0, Y0) el hombro
     const g = ctx, ca = cos(a), sa = sin(a), sg = Y0 < 0 ? -1 : 1;
-    const G = u.giant > 0 ? 2.2 : 1, col = fistColor(u.c), n = 22, P2 = []; let r, X1, Y1, cx, cy, on = 0, t = 0;
-    if (W) { const f = sat(1 - W.t / W.total), q = sua(f); t = game.t; r = 6.4 + 38 * q; X1 = 14 - 84 * q + sin(t * 55) * 1.5 * q; Y1 = Y0 + sg * 14 * q; cx = X0 + 24 * q; cy = Y0 + sg * 26 * q; }
+    const G = u.giant > 0 ? 2.2 : 1, col = S && S.col || (W && W.haki && W.t / W.total < .55 ? '#2a2430' : W && W.haki ? '#ffcf9c' : fistColor(u.c)), n = 22, P2 = []; let r, X1, Y1, cx, cy, on = 0, t = 0;
+    if (W) { const f = sat(1 - W.t / W.total), q = sua(f); t = game.t; r = 6.4 + 38 * q * (W.s || 1); X1 = 14 - 84 * q * (W.s > 1 ? .5 + W.s / 2 : 1) + sin(t * 55) * 1.5 * q; Y1 = Y0 + sg * 14 * q; cx = X0 + 24 * q; cy = Y0 + sg * 26 * q; }
     else { const f = S.t / S.life, ext = f < .4 ? sal(f / .4) : 1 - sua((f - .4) / .6), big = S.big || 1; t = S.t; r = u.r * .56 * (u.c.id === 'elastico' ? 1.15 : 1) * G * (big > 1 ? big * 1.02 : 1) * (big > 1 ? 1 - .75 * sat((f - .6) / .4) : 1); X1 = max(15 * G, S.range * ext - r * .5); Y1 = Y0 * (1 - ext); cx = X0 + (X1 - X0) * .4; cy = Y0; on = (f < .4 ? 3 : 7) * (big > 1 ? 1.6 : 1) * sin(f * 30); }
     for (let i = 0; i <= n; i++) { const q = i / n, v = 1 - q; P2.push(v * v * X0 + 2 * v * q * cx + q * q * X1, v * v * Y0 + 2 * v * q * cy + q * q * Y1 + on * sin(q * PI * 2) * sin(PI * q)); }
     const w0 = 8.6 * G, a1 = atan2(P2[n * 2 + 1] - P2[n * 2 - 3], P2[n * 2] - P2[n * 2 - 4]) * (hypot(X1 - X0, Y1 - Y0) > 14 ? 1 : 0), ancho = q => w0 + (r * 1.2 - w0) * q ** (r > 30 ? 2.2 : 3), FX = X1 + cos(a1) * r * .62, FY = Y1 + sin(a1) * r * .62;
@@ -256,5 +264,5 @@ const DuosVista = (() => {
     for (const Q of players) if (Q.haT > 0 && !Q.dead) mano(Q, cx, cy); if (!me || me.dead || game.lobby || game.du || me.duoB > 0) return; const id = Duos.pareja(me); if (!id || me.ult < 1) return; const o = Duos.quien(id); if (!o || o === me || !Duos.cerca(me, o, o.res ? 540 : 700) || (!o.res && o.ult < 1)) return;
     const f = Duos.fam(me), d = Duos.L.find(q => q.a === f && q.b === id || q.b === f && q.a === id), t = game.t, x0 = me.x - cx, y0 = me.y - cy, x1 = o.x - cx, y1 = o.y - cy, D = hypot(x1 - x0, y1 - y0); if (D < 60) return; const a = atan2(y1 - y0, x1 - x0), n = pocos() ? 4 : 9; for (let i = 0; i < n; i++) { const u = (t * .35 + i / n) % 1, r = 34 + (D - 68) * u; luz(x0 + cos(a) * r, y0 + sin(a) * r + 5 * sin(u * 12 + t * 3), 9, d.c[i % 2], .75 * sin(PI * u)); }
   }
-  return { hoja, pinta, suma, rotulo, aire, goma, mira, brazoGoma, brazoLibre, golpeGoma, carga, sinHacha, hachaFicha };
+  return { hoja, pinta, suma, rotulo, aire, goma, mira, brazoGoma, brazoLibre, golpeGoma, puno, carga, sinHacha, hachaFicha };
 })();

@@ -111,16 +111,7 @@ const Escena=(()=>{
    return contact(z.x,z.y,z.a,z.len,z.r,cx,cy)
  }
  function fist(x,y,angle,size,col){
-   at(x,y,angle);ctx.scale(size/18,size/18);
-   const mid=shadeColor(col,-.32),light=shadeColor(col,.38);
-   poly(grad(light,mid,-14,17),night,1.8,-19,-10,-10,-15,6,-16,15,-9,16,10,7,15,-12,14,-19,8);
-   for(let j=0;j<4;j++){
-     const v=-11.2+j*7.3,u=[9,12,11,8][j];
-     oval(u,v,6.6,4.7,col,mid,1.45,-.08);
-     line(light,1.4,u-1.6,v-2,u+2,v-1.5)
-   }
-   poly(col,mid,1.5,-11,11,-4,4,6,6,9,13,1,18,-8,17);
-   line(light,1.5,-5,9,1,8,4,10);line(light,2,-13,-7,-4,-11,2,-11);end()
+   at(x,y,angle);DuosVista.puno(size,/^#[0-9a-f]{6}$/i.test(col)?col:'#ffcf9c');end()   // cerrado y sin dedos, como todos (24-12-2026)
  }
  const brawlers=new Set('allmight omniman dk patricio shrek vi saitama flash knuckles po neo winston kong genos ace'.split(' '));
  function isPunch(s){return s.style==='titanPunch'||s.style==='nenPunch'||s.style==='nv'&&(s.look==='punch'||brawlers.has(s.nvId))&&!['chunli','sanji','nezuko'].includes(s.nvId)}
@@ -973,7 +964,7 @@ const Escena=(()=>{
  }
 
 
- const sizes={lfg2:1.04,lfg3:1.21,lfg4:1.86,lfg5:1.33};
+ const sizes={lfg2:1.04,lfg3:1.21,lfg4:1.5,lfg5:1.33};
  const scale={gohan:1.19,nezuko:1.21,gon:1.52,killua:1.08,dante:1.29,ichigo:1.11,sanji:1.11,maki:1.1,giorno:1.19,pantera:1.13,venom:1.48,rocket:1.12,winston:1.46,bowser:1.37,lucario:1.27,patricio:1.26,korra:1.13,aang:1.13};
  function size(c,q){
    if(!q)return 1;

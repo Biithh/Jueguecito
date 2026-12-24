@@ -104,7 +104,7 @@ const Figuras=(()=>{
   blaster: 'plate fist 1949a5 f92639',
   proyector: 'robe frame 363245 eedb7e',
   impostor: 'pack knife d72639 94eafa',
-  isaac: 'blob tear f2ba98 8fcfff',
+  isaac: 'blob none f2ba98 8fcfff',
   thanos: 'plate gems 382974 f4cb52',
   angel: 'wing staff f6ecdf ffd64d',
   medico: 'coat syringe eeebd6 f43a41',
@@ -135,7 +135,7 @@ const Figuras=(()=>{
   peacemaker: 'vest pistol a31d28 f8dc47',
   kai: 'ninja sword c52123 ff982b',
   cole: 'ninja maul 202438 ffbb42',
-  jay: 'ninja chain 2149ad 93f2ff',
+  jay: 'ninja nunchaku 2149ad 93f2ff',
   zane: 'ninja star eaeffa 86dafa',
   reyhielo: 'robe ice 164da3 fce15b',
   gunter: 'beast bottle 111527 e8f8ff',
@@ -152,13 +152,13 @@ const Figuras=(()=>{
   joker: 'cloak knife 211c32 f52a42',
   doom: 'cape blast 0d7041 c8d6e5',
   mrbeast: 'runner cash 1544b2 f966ae',
-  bakugo: 'vest grenade 243638 ff6c29',
+  bakugo: 'vest none 243638 ff6c29',
   gatobotas: 'cape sword 195564 ffb952',
   deepseek: 'drone spark 193a93 629aff',
   siri: 'drone spark 4d2683 f38fdf',
   alexa: 'drone spark 163a61 4aeaff',
   piccolo: 'cape ki f4eddb 974bd5',
-  medusa: 'robe fang 23816a 89ffd7',
+  medusa: 'robe none 23816a 89ffd7',
   anubis: 'robe seal 222144 fdd359',
   wukong: 'gi rod b92c26 f6c334',
   zeus: 'robe bolt faf7e4 ffd347',
@@ -173,7 +173,7 @@ const Figuras=(()=>{
   atlas_7: 'wing gem dc8529 ffd576',
  };
  const looks={
- mqnin:'ninja star 303445 ee3243',mqsni:'vest rifle 335232 b2ce57',mqbum:'ape wing c33230 f8c52a',mqsup:'cape blast 275bd5 e83132',
+ mqnin:'ninja star 303445 ee3243',mqsni:'vest rifle 335232 b2ce57',mqbum:'ape boomerang c33230 f8c52a',mqsup:'cape blast 275bd5 e83132',
  lfg2:'short fist b72036 ffc0ce',lfg3:'short fist c92b39 f7d441',lfg4:'gi power 38212f ff3459',lfg5:'gi power fbfaf4 d3a6ff',
  wswm:'metal cannon 50596c ff4a43',wshb:'mech power 94142a ffc556',lkbotw:'tunic bow 0e9aba e1dbab',lktotk:'tunic sword 28715b 68f9cf',mrmiles:'suit web 181928 f12945',skbbeyond:'bat wing 171a2f f92442',
  mz74:'mech missile 9eabbd f33b35',mzmv:'mech blast 343746 ff252d'
@@ -267,7 +267,7 @@ const Figuras=(()=>{
  function sleeve(kind,item,s,A,B,o,t,id){
   const fur=paws[id],skin=tones[id]||fur||'#ffca9b',strong=bare.has(id);
   const wrapped=covered.has(id)||kind==='ninja';
-  const hand=id==='prodigio'?cream:id==='aracnido'&&o.look?ink:mitts.has(id)?cream:id==='aracnido'?(o.look?ink:'#e4363d'):wrapped?A:skin;
+  const propia=Detalles.color(id,o.look,s),hand=propia||(id==='prodigio'?cream:id==='aracnido'&&o.look?ink:mitts.has(id)?cream:id==='aracnido'?(o.look?ink:'#e4363d'):wrapped?A:skin);
   const punch=['fist','power','gems','claw','hoof'].includes(item);
   const swing=o.recoil||0;
   const cojo=soloMano||arma(item,id,s,o),pm=postura(id,s,o,cojo),sx=strong?16.7:fur?13.5:15.7;let giro=0,largo=0;
@@ -306,7 +306,7 @@ const Figuras=(()=>{
    }
   }
   if(id==='shangchi')aros(o,s,largo);
-  enMano();
+  enMano();Detalles.muneca(id,s,o,t);
   if(id==='aura'){el(0,0,5.4,5,ink);ln('M-3 0Q0 6 3 0',gold,1.4);return false}
   if(fur&&id!=='mono'&&id!=='mapache'&&id!=='conejo'&&id!=='doraemon'){
    if(id!=='gunter')Estilo.puno(fur,4.7);
@@ -314,13 +314,12 @@ const Figuras=(()=>{
    if(item!=='bottle'&&item!=='tear')return false
   }else{
    const size=o.look==='lfg3'?8:strong?6:punch?5:4.4;
-   ctx.save();ctx.translate(.2,.8);Estilo.puno(hand,size*(cojo?1.12:1.04));ctx.restore()
+   ctx.save();ctx.translate(.2,.8);Estilo.puno(hand,size*(cojo?1.12:1.04));ctx.restore();Detalles.mano(id,s,o,t)
   }
   if(id==='guerrero'||id==='prodigio'||id==='karateka'||id==='broly'){
    ln('M-4 -3Q0 -1 5 -3',ink,4);ln('M-4 -3Q0 -1 5 -3',id==='guerrero'?'#19458d':id==='prodigio'?'#ce2441':B,2.7)
   }
   if(item==='claw')for(let n=-1;n<=1;n++){ctx.save();ctx.translate(n*3,3);tr('M-1 0L0 12L1 0Z',white,ink,.65);ctx.restore()}
-  if(item==='gems'&&s>0){ball(0,1,5.4,gold);for(let n=0;n<4;n++)ball(-3+n*2,0,1,[red,cyan,'#a737ff','#42fb68'][n],null)}
   if(['ki','power','psi','runes','ring','web','flame','wind','fire','void','spark','blast','ice'].includes(item)){
    if(pm)return false;   // en postura de rayo la energía ya la pone el rayo
    if(swing>.08||o.pl?.overflow>0||o.pl?.abCd>0&&o.pl.abCd>o.pl.c.ability.cd-.48){
@@ -328,13 +327,13 @@ const Figuras=(()=>{
     ball(0,4,5,glow,null);star(0,4,5.6,white)
    }return false
   }
-  return !cojo&&!['fist','gems','claw','none','glove','rings'].includes(item)
+  return !cojo&&!['fist','gems','claw','none','glove','rings','watch'].includes(item)
  }
  // --- armas en la mano: se dibujan ANTES que el puño, que se cierra encima del mango
- const AGARRA=new Set('blade sword knife needle twinblade nail plasma pen staff spear trident hammer maul axe scythe pick bat wrench cane rod bow card frame cash guitar mic chain book star saw drill dart bone rifle gun pistol twin cannon missile salt bottle syringe portal sound paint proton harp grenade bud'.split(' '));
+ const AGARRA=new Set('blade sword knife needle twinblade nail plasma pen staff spear trident hammer maul axe scythe pick bat wrench cane rod bow card frame cash guitar mic chain book star saw drill dart bone rifle gun pistol twin cannon missile salt bottle syringe portal sound paint proton harp grenade bud nunchaku boomerang bolt'.split(' '));
  const DOS=new Set(['twin','twinblade','saw','cannon','missile']);
  // cuánto se adelanta el arma en la mano para que se vea la guarda, la boca o la cabeza por delante del puño
- const METE={blade:2.6,sword:2.6,knife:3,needle:2.6,twinblade:2.6,nail:2.6,plasma:3,pen:4,staff:1,spear:0,trident:0,hammer:-1,axe:0,scythe:0,pick:0,bat:4,wrench:1,cane:0,rod:0,bow:0,card:4,frame:4,cash:4,mic:1,chain:2,book:3,star:6,saw:4,drill:4,dart:3,bone:3,rifle:5,gun:5,pistol:4,twin:4,cannon:1,missile:3,bottle:3,salt:3,grenade:4,bud:3,portal:5,sound:5,paint:5,proton:5,syringe:5,harp:4};
+ const METE={blade:2.6,sword:2.6,knife:3,needle:2.6,twinblade:2.6,nail:2.6,plasma:3,pen:4,staff:1,spear:0,trident:0,hammer:-1,axe:0,scythe:0,pick:0,bat:4,wrench:1,cane:0,rod:0,bow:0,card:4,frame:4,cash:4,mic:1,chain:2,book:3,star:6,saw:4,drill:4,dart:3,bone:3,rifle:5,gun:5,pistol:4,twin:4,cannon:1,missile:3,bottle:3,salt:3,grenade:4,bud:3,portal:5,sound:5,paint:5,proton:5,syringe:5,harp:4,nunchaku:2,boomerang:7,bolt:0};
  let soloMano=false;
  const sinArma=(id,s,o)=>o.pl?.armaFuera>0&&KitVistas.objeto(id)||id==='aventurero'&&o.pl?.grass>0&&s>0||o.pl?.nuSin>game?.t;   // nuSin: el arma la dibuja su técnica (dioses.js)
  const arma=(item,id,s,o)=>AGARRA.has(item)&&!cruzada(id,o)&&(s>0||DOS.has(item))&&!sinArma(id,s,o);
@@ -411,7 +410,7 @@ const Figuras=(()=>{
    if(cojo){ctx.save();soloMano=true;const ok=sleeve(kind,item,s,A,B,o,t,id);soloMano=false;if(ok){ctx.translate(id==='gunter'?-5:0,id==='gunter'?-6:METE[item]||0);empuna(item,id,A,B,o,swing,t)}ctx.restore()}
    if(!sleeve(kind,item,s,A,B,o,t,id)||cojo)return
   }else{
-  const pm=o.pl&&!Bocas.fixed.has(id)?Posturas.mano(o.pl,id,s):null;
+  const pm=id==='verdugo'&&s>0?Bocas.agarre(id,s,o.pl):o.pl&&!Bocas.fixed.has(id)?Posturas.mano(o.pl,id,s):null;
   if(pm){ctx.translate(pm.x-1,pm.y-9);ctx.rotate((pm.a||0)*.6);if(pm.k)ctx.scale(pm.k,pm.k)}else{ctx.translate(14,s===1?-.7:-2.7);ctx.rotate(-.13+.05*Math.sin(t*4)+.48*swing*(o.swing===s?1:-.1)-2.72*Andares.atras(o,t));
   ctx.translate(0,Andares.lado(o,t,s)*2.7);}
   if(kind==='blob'||kind==='ape'||kind==='beast'||kind==='tail'){
@@ -1123,7 +1122,7 @@ const Figuras=(()=>{
    pair(()=>{tr('M1 1L14 -1Q14 8 6 8Q1 8 1 1Z',grad('#384558',ink),gold,1.35);ln('M5 5L10 1',white,1.4);el(4.5,10,1.3,.86,ink,null)});
    star(11,0,4,white);return true
   }
-  if(['mrmiles','skbbeyond','wshb','wswm','mzmv'].includes(sk)){
+  if(['mrmiles','skbbeyond','mzmv'].includes(sk)){
    const spider=sk==='mrmiles',bat=sk==='skbbeyond';
    ball(0,0,16,grad(bat||spider?'#343252':A,ink),ink,1.4);
    if(spider){for(let j=-2;j<=2;j++){ctx.save();ctx.rotate(j*.62);ln('M0 7V-15','#991736',.7);ctx.restore()}ln('M-15 0Q0 -8 15 0M-13 -8Q0 -16 13 -8','#a8264a',.9)}
@@ -1135,17 +1134,13 @@ const Figuras=(()=>{
  function skin(c,o,t,A,B){
   const id=c.skin;
   if(!id)return;
-  if(id.startsWith('mq')&&id!=='mqbum'){
+  if(Detalles.cabeza(id,o,t))return;
+  if(id==='mqnin'||id==='mqsni'){
    tr('M-16 3Q-14 -22 5 -16L16 -8L16 4Q0 -1 -16 3Z',grad(A,ink));ln('M-14 2Q0 -4 14 2',B,2.5);
    if(id==='mqnin')tr('M-11 10L0 13L11 10L6 16H-6Z',ink)
   }
-  if(id==='lfg5'||id==='lfg4'||id==='lfg2'){
-   pair(()=>{for(let n=0;n<5;n++)ball(16-n*3,-4-n*3,4.2,id==='lfg4'?ink:id==='lfg5'?white:'#ffacc3',B,.68)});
-   if(id==='lfg5'){el(0,-8,16,10,white,'#9b93c1');ln('M-9 -5C-3 -4 -5 -13 0 -12Q6 -8 1 -8','#c0abe4',1.5)}
-  }
-  if(id==='lkbotw'||id==='lktotk'){ln('M-12 -6Q-7 -15 5 -12',gold,2);tr('M-14 -6L-4 -14L-7 -3Z','#fff2a1');star(12,-5,4,B)}
   if(c.variant===1){tr('M-15 -7L-17 -17L-7 -12L0 -21L8 -12L17 -17L15 -7Q0 -11 -15 -7Z',gold);star(0,-14,4,A)}
-  if(c.variant===2){pair(()=>tr('M8 -5L18 -17L16 4L12 9Z',B));star(0,-7,7,A)}
+  if(c.variant===2){pair(()=>{tr('M9.5 -12.5L20 -22L17.6 -8L15.4 -5Z',B);ln('M13 -13L18 -18','#ffffff',1.1)});star(0,-12.5,4.4,A)}
  }
  const sat01=v=>v<0?0:v>1?1:v;
  function draw(c,x,y,ang,o){
@@ -1180,8 +1175,8 @@ const Figuras=(()=>{
    if(o.superForm){A=gold;B=cream}
    o={...o,soft:!o.a6&&!alloy.has(id)&&!['drone','car','metal','mech','block','wood'].includes(kind)&&!o.trueForm};
    if(o.soft&&id==='paragon')A='#c93238';
-   o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone'&&id!=='come')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t,ang);back(kind,id,A,B,o,t);
-   if(o.soft)Bocas.arma(c,o,A,B);
+   o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone'&&id!=='come')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t,ang);back(kind,id,A,B,o,t);if(c.skin)Detalles.vapor(c.skin,o,t);
+   if(o.soft||id==='verdugo')Bocas.arma(c,o,A,B);
    if(cruzada(id,o))guitarra(id,A,B,o,t);
    if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));
    if(id==='aura'){ln('M-18 5 Q0 26 18 5',ink,4);ln('M-18 5 Q0 26 18 5',gold,2);ball(0,15,2.6,gold)}
@@ -1197,7 +1192,7 @@ const Figuras=(()=>{
    if(!custom(c,o,t,A,B)){
     ctx.save();ctx.rotate(Math.PI/2);
     const v={c:c.skin?{...c,skin:''}:c,o,t,r:16,rc:o.recoil||0,swing:o.swing||1};
-    if(!Retratos.head(v)&&!Taller.head(v))ball(0,0,16,A);
+    if(!Detalles.ENTERA.has(c.skin)&&!Retratos.head(v)&&!Taller.head(v))ball(0,0,16,A);
     ctx.restore();skin(c,o,t,A,B)
    }
    ctx.restore()

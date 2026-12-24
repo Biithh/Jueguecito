@@ -19,7 +19,7 @@ const Arsenal=(()=>{
   enten:'katana',respiro:'katana',yuta:'katana',zenitsu:'katana',rengoku:'katana',zoro:'katana',toji:'katana',yorha:'katana',jack:'katana',sefirot:'nodachi',
   cloud:'mandoble',ichigo:'mandoble',dante:'mandoble',capitan:'cuter',levi:'cuter',mikasa:'cuter',inosuke:'sierra',yoda:'luz',
   chef:'cocina',impostor:'cocina',ghostface:'cocina',shinobi:'kunai',jett:'kunai',kiriko:'kunai',
-  espina:'aguja',yor:'aguja',gatobotas:'florete',wonder:'gladio'
+  espina:'aguja',yor:'aguja',gatobotas:'florete',wonder:'gladio',caballerito:'clavo'
  };
  const swords={
   recta(A,B){blade('M-2.7 4.6L-2.1 22.4L0 27.6L2.1 22.4L2.7 4.6Z','M-2.7 4.6L-2.1 22.4L0 27.6L-.1 4.6Z','M-1.5 7V21');ln('M.7 7V19','#5b6b8c',.9);grip(B);tr('M-6.6 1.8Q0 4.4 6.6 1.8L5.4 5.2Q0 7.2 -5.4 5.2Z',lit(gold,'#a4641e',0,3,6),ink,1);ball(0,4,1.2,B,ink,.6)},
@@ -30,6 +30,7 @@ const Arsenal=(()=>{
   sierra(A,B){blade('M-2 4L-3.4 8L-2 9.6L-3.6 13L-2.1 15L-3.4 19L-1.8 21L0 26L2.6 19L1.6 16L2.8 12L1.6 10L2.6 4Z','M-2 4L-3.4 8L-2 9.6L-3.6 13L-2.1 15L-3.4 19L-1.8 21L0 26V4Z','M-1 6V20','#7c86a0','#d6deec');grip(B)},
   gladio(A,B){blade('M-2.8 4.6Q-1.6 11 -3.2 16L0 23.4L3.2 16Q1.6 11 2.8 4.6Z','M-2.8 4.6Q-1.6 11 -3.2 16L0 23.4V4.6Z','M-1.6 7Q-1 12 -1.8 16');grip(B);tr('M-5 2H5V5H-5Z',gold,ink,1)},
   florete(A,B){blade('M-1 4L0 29L1 4Z','M-1 4L0 29V4Z','M-.3 6V20');grip(B);ln('M-5 3Q-5 -5 0 -6M5 3Q5 -5 0 -6',ink,2.4);ln('M-5 3Q-5 -5 0 -6M5 3Q5 -5 0 -6',gold,1.2);el(0,3.2,5,1.8,gold,ink,1)},
+  clavo(A,B){blade('M-2.9 3Q-3.6 9 -2.2 14L0 28L2.2 14Q3.6 9 2.9 3Z','M-2.9 3Q-3.6 9 -2.2 14L0 28V3Z','M-1.6 6L-.6 18','#8f9bb3','#f4f8ff');rod(-7,2,2.6,'#5a6076');tr('M-4.4 1.4Q0 -.6 4.4 1.4L3.4 4.4Q0 3 -3.4 4.4Z','#aab4c8',ink,1);ball(0,-7.6,1.5,'#aab4c8',ink,.8)},
   aguja(A,B){blade('M-1.2 4L0 29.4L1.2 4Z','M-1.2 4L0 29.4V4Z','M-.3 6V21');ball(0,-4,2.4,null,ink,2.6);ball(0,-4,2.4,null,gold,1.3);tr('M-2.4 2.4H2.4L1.6 5H-1.6Z',gold,ink,.9)},
   cocina(A,B){blade('M-1.6 4L-1.6 21.4Q4.4 15.6 4.4 4Z','M-1.6 4L-1.6 21.4Q1 18 1 4Z','M-.8 6V17');rod(-6,3,2.6,'#6b3b28');ball(0,-3.6,.6,gold,null);ball(0,-.4,.6,gold,null);tr('M-2 2.4H4.2V4.4H-2Z','#c9d2e2',ink,.8)},
   kunai(A,B){blade('M0 3L-3.6 8L0 21L3.6 8Z','M0 3L-3.6 8L0 21Z','M-1.8 8.4L-.4 16','#3d4a66','#b9c6da');rod(-4,3,1.8,'#4a3040');wrap(-4,2,'#e8ddc8');ball(0,-6,2.1,null,ink,2.4);ball(0,-6,2.1,null,'#c4cede',1.1)},
@@ -100,6 +101,16 @@ const Arsenal=(()=>{
   chain(id,A,B){
    const w=sin(T0()*5)*1.6;for(let i=0;i<6;i++){const u=i/5,x=sin(u*3)*5+w*u,y=2+u*13;ctx.save();ctx.translate(x,y);ctx.rotate(i%2?.5:-.6);el(0,0,1.6,2.5,null,ink,2.4);el(0,0,1.6,2.5,null,'#e5b84a',1.2);ctx.restore()}
    ctx.save();ctx.translate(sin(3)*5+w,16);ctx.rotate(-.1+w*.08);blade('M0 -1L-3.6 4L-1.4 4.4L0 12L1.4 4.4L3.6 4Z','M0 -1L-3.6 4L-1.4 4.4L0 12Z','M-.4 3V8');ctx.restore()},
+  frame(id,A,B){   // un fotograma de su técnica: cristal con los agujeros de la película
+   ctx.translate(1.5,2);ctx.rotate(-.2);halo(0,6,13,'#ffe49a',.35);tr('M-7 -1H7V13H-7Z','#1a1d2b',ink,1.3);tr('M-4.6 .8H4.6V11.2H-4.6Z',lit('#fff1c4','#c79a48',-1,8,9),'#f4e2ae',.6);for(let i=0;i<4;i++)for(const x of [-6.4,5])tr(`M${x} ${i*3.4+.4}h1.4v1.8h-1.4Z`,'#fdf6dd',null);tr('M0 3.2A1.7 1.7 0 1 1 0 6.6A1.7 1.7 0 1 1 0 3.2ZM-2.8 11.2Q-2.4 7.4 0 7.4Q2.4 7.4 2.8 11.2Z','#3a2a1c',null);ln('M-3.6 2.6L-1.6 1.6','#ffffff',1)},
+  nunchaku(id,A,B){   // dos varas de acero azul unidas por una cadena: una en la mano, la otra cuelga
+   const w=sin(T0()*4)*.16+(o_.recoil||0)*1.5;rod(-9,8,3,'#8fa3c4');for(const y of [-6.4,-1,4.6])ln(`M-1.5 ${y}H1.5`,B,1.3);
+   ctx.save();ctx.translate(0,8.4);for(let i=0;i<4;i++){const u=i/3;ctx.save();ctx.translate(u*4.6,sin(u*PI)*2.2+1);ctx.rotate(i%2?.9:-.7);el(0,0,1.1,1.8,null,ink,2.1);el(0,0,1.1,1.8,null,'#e2ebf7',1);ctx.restore()}
+   ctx.translate(5.2,1.4);ctx.rotate(-.35-w);rod(0,17,3,'#8fa3c4');for(const y of [2.4,8,13.6])ln(`M-1.5 ${y}H1.5`,B,1.3);halo(0,16,8,B,.55);ctx.restore()},
+  boomerang(id,A,B){
+   ctx.translate(2,3);ctx.rotate(-1.15);tr('M-2.4 -8Q-5.6 -6.6 -4 -3.4Q-.6 1.6 -.2 8.6Q.6 12.4 4 11.4Q6.4 10 5.4 6Q3.6 -3.6 -2.4 -8Z',lit('#e0973f','#8a4a18',0,2,12),ink,1.3);ln('M-2.2 -5.4Q2.6 0 3 8.6','#ffd89a',1.2);ln('M-4 -3.8L-1 -6.4M.6 9.4L5 8',red,1.5)},
+  bolt(id,A,B){   // el rayo maestro: agarrado por el centro
+   halo(0,6,17,'#ffe066',.6);tr('M-1 -15L-5.4 -2.4H-1.2L-4.6 9.4H-.6L-2.4 24L6.4 5.4H2L5.6 -4.4H1.4L4.4 -15Z',lit('#fff3a8','#f0a818',0,4,17),ink,1.3);ln('M.6 -12.6L-2.6 -4.4M.2 7.4L-.8 17','#ffffff',1.1)},
   book(id,A,B){for(let i=0;i<2;i++)hrect(-5.4+i*.8,1+i*.8,10,13,i?A:'#fff4dc',ink,1.1,1.6);ln('M-2.8 3V14','#ffffff66',1);tr('M1 5L2.2 7.6L5 8L3 10L3.4 12.8L1 11.4L-1.4 12.8L-1 10L-3 8L-.2 7.6Z',gold,null)},
   yo(id,A,B){arms.disc(id,A,B)},coin(id,A,B){ctx.translate(1,2);const k=Math.abs(cos(T0()*3))*.8+.2;ctx.scale(k,1);ball(0,0,7.4,lit('#ffd84d','#b8741a',-1,1,8),ink,1.3);ball(0,0,5.2,null,'#fff2b0',.9);ln('M0 -3V3','#8a5a1e',1.6)},
   disc(id,A,B){
