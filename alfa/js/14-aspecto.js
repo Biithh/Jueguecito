@@ -1861,7 +1861,7 @@ function drawBullet(b, cx, cy) {
       if (P && P.c.id === 'mapache') { drawRigbyFist(b, x, y); break; }
       if (P && P.c.id === 'forjadora') { drawGlFist(b, x, y); break; }
       if (P && P.c.id === 'escudera') { drawBrWhip(b, x, y); break; }
-      if (P && P.c.id === 'triplet') { ctx.save(); efArco(ctx, x - Math.cos(a) * 46, y - Math.sin(a) * 46, 62, 0.62, '#ffe3b0', 0.95, a, 1.5); ctx.restore(); break; }   // el golpe del bate: un frente de aire en media luna
+      if (P && P.c.id === 'triplet') { efBatazo(ctx, b, x, y, a); break; }   // el golpe del bate: un frente de aire en media luna
       if (P && artGet('fx-puno')) { const om = P.c.id === 'omni', col = om ? b.color : P.c.id === 'anima' ? '#a583ee' : fistColor(P.c), s = om ? b.r : Math.max(9, b.r * 1.7), d = om ? 0 : srnd(Math.round(a * 997), 6101) * 46 - 30, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(X, Y); ctx.rotate(a); ctx.globalAlpha = 0.5; ctx.drawImage(cdSoft('255,246,224'), -s * 4.2, -s * 0.8, s * 5, s * 1.6); ctx.restore(); drawFist(X, Y, a, s, col); break; }   // puñetazo de aire: el puño de quien lo lanza, con su guante o su piel
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#4ade80'; circle(0, 0, b.r * 1.7); ctx.fill(); ctx.globalAlpha = 1;
@@ -1877,6 +1877,7 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
+      if (P && P.c.id === 'blaster' && b.r > 12) { efBalaCombo(ctx, b, x, y, a); break; }
       if (efProy(ctx, b, x, y, a, b.r * 1.2, b.color)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
@@ -1898,7 +1899,7 @@ function drawBullet(b, cx, cy) {
       const g = ctx.createRadialGradient(x, y, 1, x, y, b.r * 1.6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#c4b5fd'); g.addColorStop(0.7, 'rgba(96,165,250,.7)'); g.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = g; circle(x, y, b.r * 1.6); ctx.fill();
       ctx.restore(); break;
     }
-    case 'gem': drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
+    case 'gem': if (P && P.c.id === 'omni') { efDiamante(ctx, b, x, y, a); break; } drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
     case 'laser': {
       if (P && (P.c.id === 'armadura' && b.r > 12 || P.c.id === 'visor' && b.r === 8)) break;   // el Unirrayo ya se dibuja entero, del pecho a la punta
       if (P && P.c.id === 'omni') { drawOmLaser(b, x, y, a, b.r > 6); break; }   // Circuito y Alien X (89-omni.js)

@@ -2831,6 +2831,13 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: morir, rendirse, retos, mapa al azar, dos muertes seguidas, móvil de pie y tumbado, y dos jugadores (el invitado entra en la partida nueva y en la base).
 - El invitado no ve la nave (solo el anfitrión o quien juega solo).
 
+## Alfa · Base con jardines y repaso de las segundas habilidades (25-12-2026)
+- **Base**: los cuatro jardines tienen césped a franjas, margaritas y cada uno su historia: croquet, merienda, cometa y carretilla de flores. En Navidad se recogen (la foto nevada sale de una base sin ellos).
+- **Vestuario en pantalla grande**: el hueco que dejaba la ficha enseña al elegido paseando por la plaza (`paseoFicha`, `04-estado.js`).
+- **Objetos que se ven volar** antes de caer: granadas, bombas y globo (`EF_LANZA`).
+- **Efecto propio en vez de la nube genérica**: Rasengan, puño divergente, brazo de Piccolo, mazo de Jake, garfio-imán de Wrecking Ball, plátano de Gemini en píxeles, cartas de Gambito, diamantes de Ben, home run de Tung Tung y bala de combo.
+- Solo cambia el aspecto: daños, recargas y alcances, iguales.
+
 ## Alfa · Rondas 25 a 28 del evaluador: nota 9,7 y su lista corregida (25-12-2026)
 - **Base**: el Reino Helado tiene nieve en polvo que se deshace en el borde; de noche la plaza enciende la rosa de los vientos y los canales. En Navidad (8-12 al 6-1) hay islotes nevados.
 - **Agencia del Tiempo**: las nueve épocas están rehechas en Blender. Futuro con aerodeslizadores, puesto de fideos, motos y dron; glaciar con orillas de nieve redondeada y puente de hielo; neveros vikingos sin formas cuadradas; letreros del Oeste legibles. Cada puerta temporal lleva el marco de su época y deja ver el destino al fondo.
