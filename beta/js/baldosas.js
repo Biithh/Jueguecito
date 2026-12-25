@@ -34,7 +34,7 @@ const Baldosas = (() => {
   }
   const centro = k => { const p = FT[k] && FT[k].ini, [w, h] = mide(k); return p || [w / 2, h / 2]; };
   const NEC = { }; // hojas que lleva cada mapa además de la foto
-  function hojas(k) { const F = FT[k], D = FT_DATA[k]; if (!F || !D) return; artGet(ftNom(k) + '-s'); if (D.copa) for (const c of D.copa) { const C = (F.copa && F.copa[c[3]]) || FT_COPA[c[3]]; if (C && !ARTS[C[0]]) artGet(C[0]); } if (NEC[k] === undefined) NEC[k] = 1; }
+  function hojas(k) { const F = FT[k], D = FT_DATA[k]; if (!F || !D) return; artGet(ftNom(k) + '-s'); if (F.hojas) for (const q of F.hojas) artGet(q); if (D.copa) for (const c of D.copa) { const C = (F.copa && F.copa[c[3]]) || FT_COPA[c[3]]; if (C && !ARTS[C[0]]) artGet(C[0]); } if (NEC[k] === undefined) NEC[k] = 1; }
   let sig = [], rato = 0, elegido = null; const guarda = new Set(), suya = k => guarda.has(k);   // guarda: hojas del mapa al que vas; al salir de la base no se sueltan
   function trae(k) { if (!k || !ftOn(k)) return; hojas(k); if (!hay(k)) return; const [x, y] = centro(k); pide(k, x - VW / 2 - 60, y - VH / 2 - 60, VW + 120, VH + 120, 2); if (!sig.includes(k)) sig.push(k); }
   function espera() {   // en la base, cuando ya se ve bien: el mapa al que irás
@@ -50,8 +50,8 @@ const Baldosas = (() => {
   }
   // ---- ¿se ve ya bien el sitio donde estás? (la foto, el suelo hecho y todas las hojas que se han pedido al dibujarlo)
   function listo() {
-    if (!game) return true; for (const k in ARTS) if (!ARTS[k].ok && !ARTS[k].bad) return false;
-    return game.lobby ? cdLista() : lista(curBiome, cam.x, cam.y, VW, VH) && (!ftOn() || Suelo.hecho);
+    if (!game) return true; if (!game.lobby && ftOn() && FT[curBiome].hojas) for (const q of FT[curBiome].hojas) artGet(q); for (const k in ARTS) if (!ARTS[k].ok && !ARTS[k].bad) return false;
+    return game.lobby ? cdLista() : lista(curBiome, cam.x, cam.y, VW, VH) && (!ftOn() || FT[curBiome].sinfoto || Suelo.hecho);
   }
   // ---- telón de nubes
   let de = null, sitio = '', al = 0, esp = 0, reloj = 0, visto = 0;

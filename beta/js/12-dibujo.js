@@ -22,7 +22,7 @@ const BIOMES = {
   cristal:    { name: 'Cueva de cristal', base: '#1a1428', patches: ['50,30,80', '30,24,60'], grass: ['rgba(120,90,180,.3)', 'rgba(90,70,150,.3)'], pebble: ['#2e2648', '#3b2f5c'], cracks: 'rgba(192,132,252,.35)',
                 dark: 0.6, mote: 'wisp', props: { crystal: 34, shard: 40, rock: 18 }, rock: ['#3b2f5c', '#2e2648', '#4c3d75'] },
   laberinto:  { name: 'Laberinto amarillo', base: '#a8964c', patches: ['190,172,92', '150,134,64'], grass: ['rgba(120,104,40,.25)', 'rgba(150,130,60,.25)'], pebble: ['#9c8a44', '#8c7b3a'], cracks: 'rgba(90,76,30,.25)',
-                dark: 0.38, mote: 'sand', maze: true, size: 8000, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
+                dark: 0.38, mote: 'sand', maze: true, size: 8320, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
   agencia:    { name: 'Agencia del tiempo', base: '#3a2a1c', patches: ['90,60,30', '60,40,24'], grass: ['rgba(120,80,40,.2)', 'rgba(90,60,30,.2)'], pebble: ['#4a3420', '#3a2a18'], cracks: 'rgba(0,0,0,.3)',
                 dark: 0.3, mote: 'sand', tva: true, size: 1600, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
   nave:       { name: 'Nave de carga', grade: 'rgba(60,160,170,.35)', base: '#22272e', patches: ['44,50,58', '30,34,40'], grass: ['rgba(100,110,120,.12)', 'rgba(80,90,100,.12)'], pebble: ['#2f353d', '#3a414b'], cracks: 'rgba(0,0,0,.4)',
@@ -248,7 +248,7 @@ function rectNearCircle(w, x, y, R) { const nx = clamp(x, w.x, w.x + w.w), ny = 
 function genMaze() {
   mapWalls = [];
   const T = 24, cx = WORLD.w / 2, cy = WORLD.h / 2, DOOR = 120, out = [];
-  const add = (x, y, w, h) => { if (Math.max(w, h) < 64 && w !== h) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320) || typeof LB_C !== 'undefined' && LB_C.some(c => c && rectNearCircle(r, c[0], c[1], 235))) return; out.push(r); };   // despejado el centro y la plaza de cada sala
+  const add = (x, y, w, h) => { if (Math.max(w, h) < 64 && w !== h) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320) || typeof LB_C !== 'undefined' && LB_C.some(c => rectNearCircle(r, c[0], c[1], 290))) return; out.push(r); };   // despejado el centro y la plaza de cada sala
   const wall = (horiz, p, a0, a1, doors) => {   // tramo de pared con huecos de puerta
     const len = a1 - a0; if (len < 40) return; const cuts = [];
     for (let k = 0; k < doors; k++) { const m = len > 330 ? 95 : 50, c = a0 + m + Math.random() * Math.max(1, len - m * 2 - DOOR); cuts.push([c, c + DOOR]); }
