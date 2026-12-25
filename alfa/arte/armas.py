@@ -39,4 +39,16 @@ LISTA = [dardo, kunai, cuchillo, flecha, arpon, misil, zanahoria, erizo, bomba, 
 def piezas(out):
     for i, f in enumerate(LISTA): seed(40+i); grupo(f, 65+(i % 8)*130, 65+(i//8)*130)
     shoot(out, 0, 0, 1040, 260, 1.4, 48, alpha=True, expo=-.2)
-if __name__ == '__main__': correr('armas', [], {'piezas': piezas})
+def sierra_hueso():   # sierra de amputar del Médico: hoja de acero con ventanas y dientes hacia +y, lomo de refuerzo y empuñadura cerrada de nogal
+    D = [(100, 23), (100, -9), (92, -20), (-34, -20), (-40, 23)]; n = 21; D += [p for k in range(n) for p in ((-40+k*140/n+1.2, 23), (-40+(k+.72)*140/n, 33))]; H = Polygon(D).buffer(0)
+    for x in (-14, 18, 50): H = H.difference(rrect(x, -8, x+22, 6, 5))
+    B(ace()).add(prism(H, 10, 14, .9), '#8f9fb0'); B(ace()).add(prism(H.intersection(rrect(-60, 12, 120, 40, 1)), 13.6, 15, .5), '#aebccb'); B(metal()).add(prism(rrect(-40, -25, 96, -14, 4), 9, 20, 2.4), '#7d8896'); [B(metal(), True).add(tr(ball(2.4, 10), x, -19.5, 20), '#d6a94a') for x in (-30, 0, 30, 60, 88)]
+    M_ = Polygon([(-36, -25), (-32, 24), (-46, 32), (-92, 34), (-108, 22), (-112, -8), (-100, -26), (-70, -30)]).buffer(-12).buffer(12); M_ = M_.difference(Polygon([(-52, -8), (-50, 15), (-84, 18), (-92, 8), (-88, -9)]).buffer(4)); B(wood()).add(prism(M_, 6, 22, 5), '#7a4322'); [B(metal(), True).add(tr(ball(3.6, 12), x, y, 22), '#e2b95a') for x, y in ((-43, -14), (-42, 20), (-101, 0), (-72, 27))]
+def katana_oro():   # la espada dorada de Kai: hoja curva con templado claro, guarda en flor y puño rojo trenzado
+    X = np.linspace(-44, 128, 11); c = lambda x: -((x+44)/172)**2*13; up = [(x, c(x)-7+max(0, x-108)*.42) for x in X]; dn = [(x, c(x)+7-max(0, x-108)*.26) for x in X[::-1]]; H = Polygon(up+dn).buffer(.4)
+    B(gloss()).add(prism(H, 9, 14, .5), "#b87a10"); B(gloss()).add(prism(H.buffer(-1.6), 13.6, 17, 1.6), '#eeb522'); B(glow(1.6)).add(prism(Polygon([(x, c(x)+2.6) for x in X[:-2]]+[(x, c(x)+5) for x in X[-3::-1]]).buffer(0), 16.6, 17.6, .3), '#fff0b0')
+    B(metal()).add(prism(rrect(-54, -19, -44, 19, 4.6), 6, 24, 3), '#f2b632'); eje([(0, 0), (6.6, 1), (6, 30), (6.4, 58), (0, 60)], cloth(), '#b3202a', x0=-114); [B(gloss(), True).add(tube([(x, -6.4, 15), (x+4.6, 0, 20.4), (x+9, 6.4, 15)], 1.3, 6), '#f6d67a') for x in range(-110, -58, 9)]; [B(gloss(), True).add(tube([(x+9, -6.4, 15), (x+4.6, 0, 20.8), (x, 6.4, 15)], 1.3, 6), '#f6d67a') for x in range(-110, -58, 9)]; B(metal(), True).add(tr(ball(7.4, 16), -116, 0, 14), '#f2b632')
+def filos(out):   # fx-filos.webp: 0 sierra de huesos, 1 katana dorada; celdas de 280 × 90, la mano en x = 55 (sierra) y 50 (katana)
+    for i, f in enumerate((sierra_hueso, katana_oro)): seed(70+i); grupo(f, 134+i*280, 45)
+    shoot(out, 0, 0, 560, 90, 1.2, 48, alpha=True, expo=-.15)
+if __name__ == '__main__': correr('armas', [], {'piezas': piezas, 'filos': filos})

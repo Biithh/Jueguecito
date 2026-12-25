@@ -52,7 +52,7 @@ function fnEyes(g, E) {
 }
 function fnMouth(g, w, curve, col) { const r = g.r; ctx.strokeStyle = col || '#7c2d12'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.89, -w * r); ctx.quadraticCurveTo(r * (0.89 + curve), 0, r * 0.89, w * r); ctx.stroke(); ctx.lineCap = 'butt'; }
 // ¿qué manos está dibujando ya el gesto (16-animaciones.js) o el rayo? Esas no se repiten en la ficha
-const FN_BUSY = { clap: 2, cast: 2, castp: 2, summon: 2, call: 2, charge: 2, force: 1, throw: 1, punch: 1, snap: 1, plant: 1, slam: 1 };
+const FN_BUSY = { clap: 2, cast: 2, castp: 2, summon: 2, call: 2, charge: 2, force: 1, throw: 1, punch: 1, snap: 1, plant: 1, slam: 1, slash: -1 };
 function fnBusy(pl) {
   if (!pl || !pl.c) return 0;
   if (BEAM_HANDS[pl.c.id] && (pl.breath || pl.kiCharge || (pl.windup && pl.windup.kind === 'sphere'))) return 2;

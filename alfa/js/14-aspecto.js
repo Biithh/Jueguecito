@@ -864,7 +864,7 @@ function drawHero(c, x, y, a, o) {
   HAND_BUSY = fnBusy(o.pl);
   if (o.tend) { }   // tendido: las manos y el arma van aparte
   else if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
-  else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
+  else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slash' && c.id === 'kai' && artGet('fx-filos')) && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
   }
@@ -1678,7 +1678,8 @@ function drawSlash(s, cx, cy) {
     // la espada (o martillo) girando
     ctx.save(); ctx.translate(x, y); ctx.rotate(cur);
     const L = s.range * 0.95;
-    if (id === 'paladin') {   // el martillo-cohete del cruzado: mango largo, cabeza enorme con bordes dorados y propulsor
+    if (id === 'medico' && artGet('fx-filos')) { }   // la sierra la lleva en la mano (16-animaciones.js, 'slash')
+    else if (id === 'paladin') {   // el martillo-cohete del cruzado: mango largo, cabeza enorme con bordes dorados y propulsor
       if (efMazo(ctx, 0, L - 14, 50)) { for (const q of [-1, 0, 1]) efLengua(ctx, 'azul', L - 36, q * 7, 26 + 8 * Math.sin(game.t * 40 + q * 2), Math.PI, game.t + q, 0.9); } else {
       ctx.fillStyle = '#334155'; ctx.fillRect(8, -3.5, L - 26, 7); ctx.fillStyle = '#ca8a04'; for (let k = 20; k < L - 30; k += 18) ctx.fillRect(k, -3.5, 4, 7);
       const hx = L - 30, hw = 34, hh = 46; ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.fillRect(hx, -hh / 2, hw, hh); ctx.strokeRect(hx, -hh / 2, hw, hh);
