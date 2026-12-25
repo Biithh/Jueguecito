@@ -97,7 +97,10 @@ roster.forEach((fila,i)=>{
  air(Q,cx,cy){
  ctx.save();ctx.translate(Q.x-cx,Q.y-cy);ctx.strokeStyle=Q.c.color;ctx.lineWidth=3;
  if((i===0&&game.t-Q.gaze<.45)||(i===3&&game.t-Q.sweep<.16)){
- ctx.save();ctx.rotate(Q.angle);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,i===0?385:147,-1.22,1.22);ctx.closePath();ctx.fillStyle=Q.c.color+'36';ctx.fill();ctx.stroke();ctx.restore()}
+ ctx.save();ctx.rotate(Q.angle);const R=i===0?385:147,f=i===0?(game.t-Q.gaze)/.45:(game.t-Q.sweep)/.16;ctx.globalAlpha=1-Math.max(0,f)**2;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,-1.22,1.22);ctx.closePath();ctx.fillStyle=Q.c.color+'4a';ctx.fill();
+ // la mirada: dos haces que salen de los ojos y una onda de piedra que avanza deshaciéndose en lascas
+ if(i===0&&f>=0){const w=[235,255,240],e=1-(1-Math.min(1,f*1.5))**3;for(const k of [-1,1])Trazos.cono(4,k*5,k*.04,.3,R,w,.5*(1-f),ctx);for(let j=0;j<22;j++){const a=-1.16+2.32*(j+.5)/22,q=Math.abs(Math.sin(j*37.1)*91)%1,d=R*e*(.86+.16*q);ctx.globalAlpha=(1-f)*.95;Crater.roca(j,Math.cos(a)*d,Math.sin(a)*d,5+7*q,a+f*3*(q-.5))}}
+ ctx.restore()}
  if(Q.mythTimer>0){ctx.rotate(game.t*3);if(i===3)for(const k of [-95,95])avatar(Q.c,k,0,-game.t*3+Q.angle,{scale:.9});ctx.setLineDash([12,8]);ctx.beginPath();ctx.arc(0,0,45+5*Math.sin(game.t*7),0,TAU);ctx.stroke()}
  ctx.restore()
  }};

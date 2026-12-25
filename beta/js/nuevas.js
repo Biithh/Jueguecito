@@ -83,7 +83,7 @@ const Nuevas = (() => {
   const rotos = new Map();
   // roturas del suelo que salen de (0,0): cuñas que se afilan, con el canto de abajo iluminado, astillas y suelo hundido en el centro. Se guardan
   function grietas(r, s, al, c, al2) {
-    if (al <= .01) return; const k = s % 23 + '|' + Math.round(r / 12); let p = rotos.get(k);
+    if (al <= .01) return; if (r > 26) { const q = ctx.globalAlpha; if (Crater.pon(r, al, s, 1)) { if (c) Crater.brasa(r, c, al2 === undefined ? al : al2, s, 1); ctx.globalAlpha = q; return; } } const k = s % 23 + '|' + Math.round(r / 12); let p = rotos.get(k);
     if (!p) {
       const A = new Path2D(), B = new Path2D(), D = new Path2D(), n = 8 + floor(sd(s) * 3), tajo = (x, y, a, L, w, m, q) => {   // una cuña torcida; m: semilla
         const I = [], O = [], M = 6; for (let i = 0; i <= M; i++) { const u = i / M, h = w * (1 - u) ** .8 * (.65 + .7 * sd(m + i * 3)); I.push([x - sin(a) * h, y + cos(a) * h]); O.push([x + sin(a) * h * .8, y - cos(a) * h * .8]); if (i === M) break; a += (sd(m + i * 7) - .5) * .85; if (q && (i === 2 || i === 4)) tajo(x, y, a + (sd(m + i) > .5 ? .85 : -.85), L * (.22 + .2 * sd(m + i * 5)), h * .62, m + 31 + i, 0); x += cos(a) * L / M; y += sin(a) * L / M; }

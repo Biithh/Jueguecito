@@ -95,7 +95,7 @@ function drawLichBomb(z, cx, cy) { const g = ctx; g.save(); g.translate(z.x - cx
 function drawLichGround(cx, cy) {
   for (const z of zones) if (z.type === 'evoz' && z.fx === 'greenfire') lcWellFx(z, cx, cy);
   for (const o of KFX) if (o.k === 'lcscorch') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f); ctx.globalAlpha = 0.45 * k; ctx.fillStyle = '#04140a'; ctx.beginPath(); ctx.arc(o.x - cx, o.y - cy, o.r, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * k * (0.6 + 0.4 * Math.sin(game.t * 6 + o.seed)); ctx.drawImage(rkGlowSpr(LC_G2), o.x - cx - o.r, o.y - cy - o.r, o.r * 2, o.r * 2); ctx.globalCompositeOperation = 'source-over'; }
-  for (const o of KFX) if (o.k === 'lccrater') { const f = o.t / o.life, k = Math.min(1, o.t / 0.2) * (1 - f * f); ctx.globalAlpha = 0.55 * k; ctx.fillStyle = '#052e16'; ctx.beginPath(); ctx.arc(o.x - cx, o.y - cy, o.r, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * k; ctx.drawImage(rkGlowSpr(LC_G2), o.x - cx - o.r, o.y - cy - o.r, o.r * 2, o.r * 2); ctx.globalCompositeOperation = 'source-over'; }
+  for (const o of KFX) if (o.k === 'lccrater') { const f = o.t / o.life, k = Math.min(1, o.t / 0.2) * (1 - f * f); if (!Crater.en(o.x - cx, o.y - cy, o.r, f, o.r, `rgb(${LC_G2})`)) { ctx.globalAlpha = 0.55 * k; ctx.fillStyle = '#052e16'; ctx.beginPath(); ctx.arc(o.x - cx, o.y - cy, o.r, 0, TAU); ctx.fill(); } ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * k; ctx.drawImage(rkGlowSpr(LC_G2), o.x - cx - o.r, o.y - cy - o.r, o.r * 2, o.r * 2); ctx.globalCompositeOperation = 'source-over'; }
   ctx.globalAlpha = 1;
 }
 function drawLichAir(cx, cy) {

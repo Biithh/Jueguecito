@@ -401,7 +401,7 @@
     ab: ['Arte de sangre: Explosión', 8, 'Te cortas y tu sangre estalla en llamas rosas alrededor (110) y se pega a los enemigos.', () => { const h = blast(P.x, P.y, 160, 110, { burn: 20, bt: 3, bc: '#f472b6' }, '#f472b6'); for (const e of h) mark(e, 3, 3); say('爆血', '#f472b6'); }],
     sec: ['Encogerse', 9, 'Te haces pequeña como en la caja de Tanjiro: 2 s sin que te toquen y curas 30.', () => { guard(2); heal(30); }],
     ult: ['Despertar del demonio', '8 s de forma despierta (cuernos, enredaderas rosas): las patadas hacen el doble, la sangre cura 10 a los aliados por golpe y al acabar estalla una gran flor de sangre (250).', () => {
-      form('despierta', 8, { dmg: true, rate: true }); say('¡Nezuko!', '#f472b6', 24); Nuevas.F.despierta();
+      form('despierta', 8, { dmg: true, rate: true }); say('¡Nezuko!', '#f472b6', 24); Nuevas.F.nezuko();
       after(8, () => { Nuevas.F.florSangre(); cure(40, 300); }); }],
     abEvo: ['Sangre que cura', 'La explosión cura 20 a los aliados cercanos.', () => cure(20, 200)],
     ultEvo: ['Resistente al sol', 'Durante el despertar, regeneras 6 por segundo.', () => { P.nzSun = 8; }],

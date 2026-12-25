@@ -212,7 +212,7 @@ aiReg('pc', {
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'pccrater') { const R = o.R; g.save(); g.globalAlpha = 0.55 * (1 - f * f); g.drawImage(rkGlowSpr('0,0,0'), x - R, y - R, R * 2, R * 2); g.strokeStyle = 'rgba(41,37,36,.6)'; g.lineWidth = 2; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.35, y + Math.sin(a) * R * 0.35); g.lineTo(x + Math.cos(a + 0.12) * R * 0.85, y + Math.sin(a + 0.12) * R * 0.85); g.stroke(); } g.restore(); }
+    if (o.k === 'pccrater') { const R = o.R; if (Crater.en(x, y, R, f, R, '#fde047')) return; g.save(); g.globalAlpha = 0.55 * (1 - f * f); g.drawImage(rkGlowSpr('0,0,0'), x - R, y - R, R * 2, R * 2); g.strokeStyle = 'rgba(41,37,36,.6)'; g.lineWidth = 2; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.35, y + Math.sin(a) * R * 0.35); g.lineTo(x + Math.cos(a + 0.12) * R * 0.85, y + Math.sin(a + 0.12) * R * 0.85); g.stroke(); } g.restore(); }
   },
 });
 function pcAir(Q, cx, cy) {

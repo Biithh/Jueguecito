@@ -24,16 +24,11 @@ function hkCraterSpr(v) {   // cráter con grietas en relieve (4 variantes)
     g.strokeStyle = 'rgba(255,235,200,.18)'; g.lineWidth = 3; g.beginPath(); g.arc(c - 2, c - 2, R * 0.33, Math.PI * 0.9, Math.PI * 1.7); g.stroke();   // borde iluminado
   });
 }
-function hkConeSpr() {   // suelo arrancado por el aplauso (cono hacia +x)
+function hkConeSpr() {   // suelo arrancado por el aplauso (cono hacia +x): cráteres cada vez más grandes con el borde deshecho (crateres.js)
+  if (!Crater.M[0]) return rkGlowSpr('20,14,10');
   return rkSpr('hkcone', 512, (g, S) => {
-    let s = 7; const rn = () => ((s = (s * 9301 + 49297) % 233280) / 233280), c = S / 2; g.lineCap = 'round';
-    let gr = g.createRadialGradient(c, c, 0, c, c, S / 2); gr.addColorStop(0, 'rgba(15,12,9,.55)'); gr.addColorStop(0.6, 'rgba(25,20,16,.25)'); gr.addColorStop(1, 'rgba(25,20,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);   // suelo removido
-    for (let i = 0; i < 10; i++) {
-      let a = (i / 9 - 0.5) * 1.4 + (rn() - 0.5) * 0.12, x = c + Math.cos(a) * 20, y = c + Math.sin(a) * 20; const pts = [[x, y]], L = S * (0.22 + rn() * 0.25);
-      for (let k = 0; k < 8; k++) { a += (rn() - 0.5) * 0.7; if (k === 4 && rn() < 0.6) { const b = a + (rn() < 0.5 ? 0.7 : -0.7); g.strokeStyle = 'rgba(8,6,4,.7)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * L * 0.25, y + Math.sin(b) * L * 0.25); g.stroke(); } x += Math.cos(a) * L / 8; y += Math.sin(a) * L / 8; pts.push([x, y]); }
-      for (const [col, w, ox] of [['rgba(255,240,210,.3)', 2.5, 1.5], ['rgba(8,6,4,.8)', 3.8 - (i % 4) * 0.7, 0]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((p, j) => j ? g.lineTo(p[0] + ox, p[1] + ox) : g.moveTo(p[0] + ox, p[1] + ox)); g.stroke(); }
-    }
-    for (let i = 0; i < 40; i++) { const a = (rn() - 0.5) * 1.4, d = 30 + rn() * S * 0.45, w = 2 + rn() * 6; g.fillStyle = rn() < 0.5 ? 'rgba(87,83,78,.85)' : 'rgba(120,113,108,.85)'; g.beginPath(); g.arc(c + Math.cos(a) * d, c + Math.sin(a) * d, w, 0, TAU); g.fill(); }
+    const c = S / 2, h = i => { const v = Math.sin(i * 91.7 + 4) * 43758.5; return v - Math.floor(v); }; withCtx(g, () => { for (let i = 0; i < 13; i++) { const d = S * (.07 + .4 * Math.sqrt(i / 13)), a = (i % 3 - 1) * .52 + (h(i) - .5) * .3, r = S * (.05 + .1 * i / 13); g.save(); g.translate(c + Math.cos(a) * d, c + Math.sin(a) * d); Crater.pon(r * 1.25, .95, i, 1); g.restore(); } });
+    g.globalCompositeOperation = 'destination-in'; g.filter = 'blur(9px)'; g.fillStyle = '#000'; g.beginPath(); g.moveTo(c - 6, c); for (let i = 0; i <= 24; i++) { const a = (i / 24 - .5) * 1.62, r = S * (.43 + .045 * h(i)); g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath(); g.fill(); g.filter = 'none'; g.globalCompositeOperation = 'source-over';
   });
 }
 
@@ -123,7 +118,8 @@ function drawVerdeGround(cx, cy) {
   for (const o of KFX) {
     if (o.k !== 'hkcrater' && o.k !== 'hkcone' && o.k !== 'hkstep') continue;
     const f = o.t / o.life, al = Math.min(1, o.t / 0.06) * (f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1), x = o.x - cx, y = o.y - cy;
-    if (o.k === 'hkcrater') { const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
+    if (o.k === 'hkcrater' && Crater.en(x, y, o.r * 1.05 * (o.t < 0.12 ? 0.75 + rkBack(o.t / 0.12) * 0.25 : 1), f, o.v + o.r)) ;
+    else if (o.k === 'hkcrater') { const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
     else if (o.k === 'hkcone') { const grow = rkOut(Math.min(1, o.t / 0.35)), S = o.R * 2.1; g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.a); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, o.R * grow * 1.05, -0.85, 0.85); g.closePath(); g.clip(); g.drawImage(hkConeSpr(), -S / 2, -S / 2, S, S); g.restore(); }
     else if (o.k === 'hkstep') { g.save(); g.globalAlpha = al * 0.8; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -14, -14, 28, 28); g.restore(); }
   }
@@ -151,8 +147,7 @@ function drawVerdeAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'hkrock') {
       if (o.z > 2) { const s = Math.max(0.3, 1 - o.z / 260); g.globalAlpha = 0.3 * s; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, o.s * s, o.s * 0.5 * s, 0, 0, TAU); g.fill(); }
-      g.save(); g.globalAlpha = Math.min(1, (1 - f) * 4); g.translate(x, y - o.z); g.rotate(o.rot); g.fillStyle = o.c; g.strokeStyle = '#1c1917'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < 5; k++) { const b = k / 5 * TAU, rr = o.s * (0.65 + 0.35 * Math.sin(k * 2.1 + o.seed)); g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); } g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = 'rgba(255,245,230,.25)'; g.beginPath(); g.arc(-o.s * 0.25, -o.s * 0.25, o.s * 0.35, 0, TAU); g.fill(); g.restore();
+      g.globalAlpha = Math.min(1, (1 - f) * 4); Crater.roca(o.seed * 7, x, y - o.z, o.s * 1.15, o.rot);
     }
     else if (o.k === 'hkdust') { const s = o.s * (0.6 + f * 0.9); g.globalAlpha = 0.55 * (1 - f) * Math.min(1, f * 8); g.drawImage(hkDustSpr(), x - s, y - s, s * 2, s * 2); }
     else if (o.k === 'hksteam') { const s = o.s * (0.6 + f); g.globalAlpha = 0.35 * Math.sin(f * Math.PI); g.drawImage(rkGlowSpr('226,232,240'), x - s, y - s, s * 2, s * 2); }

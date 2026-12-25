@@ -830,6 +830,7 @@ function drawHero(c, x, y, a, o) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   const gold = o.superForm;
   if (gold) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.4); gl.addColorStop(0, 'rgba(253,224,71,.55)'); gl.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gl; circle(0, 0, r * 2.4); ctx.fill(); ctx.restore(); }
+  ctx.save(); ctx.rotate(-Math.PI / 2); ctx.scale(r / 16, r / 16); Andares.piernas(c, o, g.t, a); ctx.restore();
   if(c.id==='escarcha'&&!Taller.original&&!c.skin&&!FIEL_TODO.has('escarcha')){
     for(const side of [-1,1]){
      ctx.save();ctx.scale(1,side);
@@ -838,11 +839,7 @@ function drawHero(c, x, y, a, o) {
      ctx.restore()
     }
   }else if (H.back && (Taller.original||c.id!=='shinobi')) { if (gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; }
-  const PA = Andares.pies(o, g.t, a), paso = Andares.mano(o, g.t);
-  if (PA.g > 0.04) {   // pies que se mueven al andar
-    const st = PA.s * PA.g;
-    for (const s of [-1, 1]) hell((PA.ad * st * s - PA.vuelo * 0.8) * r * 0.45, s * r * 0.42 + PA.la * st * r * 0.3, r * 0.34, r * 0.24, 0, shade(H.suit, -0.35), 'rgba(0,0,0,.5)', 1.2);
-  }
+  const paso = Andares.mano(o, g.t);
   for (const s of [-1, 1]) hell(-3 + paso * s * 1.5, s * r * 0.9, r * 0.48, r * 0.4, 0, hurt ? '#fca5a5' : gold ? '#facc15' : H.suit, H.line, 2);   // hombros
   if (c.kind === 'strum') { ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (o.pl && Posturas.cuerpo(o.pl, c, H)) ;   // puñetazo con su propio brazo (posturas.js)
@@ -2157,6 +2154,7 @@ function render() {
   if (curBiome === 'laberinto') (ftOn() && muLuces ? muLuces(ctx, cx, cy) : drawBackroomsLights(cx, cy));   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); if (Suelo.n) Suelo.soltar(); } else if (CD.viva) cdSoltar();   // al salir de la base se suelta su foto
+  Trazos.abre();
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy); Capsula.suelo(cx, cy); Compa.suelo(cx, cy);
@@ -2273,6 +2271,7 @@ function render() {
     if (m.rift) { Nuevas.grieta(m, x, y, f); continue; }   // grieta de Fortnite (nuevas-3.js)
     Estallidos.marcador(m, x, y, f);
   }
+  Trazos.cierra();
   for (const it of items) drawItem(it, cx, cy);
   const darkGarden=Escena.domain();
   Pulido.floorLight(cx,cy);
@@ -2287,6 +2286,7 @@ function render() {
   Fauna.aire(cx, cy);
   Pulido.drawShards(cx, cy);
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
+  Trazos.abre();
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
   for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy));
   for (const b of ebullets) {
@@ -2297,6 +2297,7 @@ function render() {
   for (const Q of drawOrder()) asP(Q, () => drawPlayerUnder(cx, cy));
   // brotes del Jardinero corriendo por el suelo (63-jardinero.js)
   for (const mn of minions) { const x = mn.x - cx, y = mn.y - cy; if (x > -20 && y > -20 && x < VW + 20 && y < VH + 20) drawJdMinion(mn, cx, cy); }
+  Trazos.cierra();
   // estelas de teletransporte
   for (const gh of ghosts) {
     const fa = 1 - gh.t / gh.life;
@@ -2333,6 +2334,7 @@ function render() {
   JefesVista.escena(cx, cy);   // jefe que entra o que cae, por encima de las copas (jefes-vista.js)
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles, noche y placas (ciudadela.js)
   drawHazards(cx, cy, true);
+  Trazos.abre();
   for (const z of zones) if (z.type === 'ink' || z.type === 'tornado') drawZone(z, cx, cy);
   // Mantén visible la cara local durante destellos y partículas. El suelo,
   // peligros, impactos de enemigos y marcadores utilizan sus propias capas.
@@ -2451,6 +2453,7 @@ function render() {
   Pulido.boomAir(cx, cy);
   Pulido.bolts(cx, cy);
   Fulgor.over(cx,cy);
+  Trazos.cierra();
   drawCanopies(cx, cy);
   drawLighting(cx, cy);
   if(darkGarden<1){
@@ -2491,7 +2494,7 @@ function render() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   if (game.flash > 0) Pulido.flare(cx, cy);   // fogonazo: sube la luz sin volver gris la pantalla (pulido.js)
-  Nuevas.cima(cx, cy);
+  Trazos.abre(); Nuevas.cima(cx, cy); Trazos.cierra();
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();

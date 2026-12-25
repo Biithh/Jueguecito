@@ -333,7 +333,8 @@ aiReg('sg', {
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'sgcrack') {   // grietas en estrella con luz violeta en el fondo
+    if (o.k === 'sgcrack' && Crater.en(x, y, o.r * 1.2, f, o.seed, `rgb(${SG_V})`)) ;
+    else if (o.k === 'sgcrack') {   // grietas en estrella con luz violeta en el fondo
       g.save(); g.globalAlpha = 0.6 * (f > 0.8 ? (1 - f) / 0.2 : 1); g.strokeStyle = '#0d0a1f'; g.lineWidth = 2; g.lineCap = 'round';
       for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + skHash(i, o.seed), L = o.r * (0.6 + skHash(i + 1, o.seed) * 0.6); g.beginPath(); g.moveTo(x + Math.cos(a) * o.r * 0.32, y + Math.sin(a) * o.r * 0.32); g.lineTo(x + Math.cos(a) * L * 0.62 + Math.sin(a) * 3, y + Math.sin(a) * L * 0.5 - Math.cos(a) * 3); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.45 - f * 0.8); g.drawImage(rkGlowSpr(SG_V), x - o.r * 0.7, y - o.r * 0.7, o.r * 1.4, o.r * 1.4);

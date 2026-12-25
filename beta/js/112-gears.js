@@ -302,6 +302,7 @@ aiReg('lf', {
   ground(o, f, x, y, g) {
     if (o.k === 'lfburn') { g.save(); g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.3, y - o.r * 1.3, o.r * 2.6, o.r * 2.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.2) * (0.8 + 0.2 * Math.sin(game.t * 20 + x)); g.drawImage(rkGlowSpr(LF_FIRE), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
     else if (o.k === 'lfcrater') {
+      if (Crater.en(x, y, o.r * 1.5, f, o.r)) return;
       g.save(); g.globalAlpha = 0.6 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.3, y - o.r * 1.3, o.r * 2.6, o.r * 2.6);
       g.strokeStyle = '#1c1917'; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + skHash(i, o.r), L = o.r * (0.9 + skHash(i + 2, o.r) * 0.6); g.beginPath(); g.moveTo(x + Math.cos(a) * o.r * 0.4, y + Math.sin(a) * o.r * 0.4); g.lineTo(x + Math.cos(a + 0.1) * L * 0.7, y + Math.sin(a + 0.1) * L * 0.7); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
       g.restore();

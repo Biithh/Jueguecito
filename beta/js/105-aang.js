@@ -344,7 +344,8 @@ aiReg('aa', {
       g.globalAlpha = 0.4; g.fillStyle = '#000'; aaRockPath(g, x + s * 0.5, y + s * 0.6, s * 1.05, o.seed, o.seed); g.fill();   // sombra larga: está levantado
       aaRock(g, x, y - s * 0.25, s, o.seed, o.seed, 1);
       g.strokeStyle = 'rgba(59,42,23,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - s * 0.3, y - s * 0.8); g.lineTo(x + s * 0.05, y - s * 0.25); g.lineTo(x - s * 0.15, y + s * 0.3); g.stroke();
-    } else if (o.k === 'aacrack') {   // suelo levantado bajo Aang
+    } else if (o.k === 'aacrack' && Crater.en(x, y, o.R * 1.3, f, o.R)) ;
+    else if (o.k === 'aacrack') {   // suelo levantado bajo Aang
       g.globalAlpha = 0.4 * (1 - f); g.fillStyle = '#3b2a17'; g.beginPath(); g.arc(x, y, o.R * (0.6 + 0.4 * rkOut(Math.min(1, f * 4))), 0, TAU); g.fill();
     }
   },

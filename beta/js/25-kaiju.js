@@ -33,12 +33,12 @@ function drawKfx(cx, cy, layer) {
       }
     } else if (layer === 0 && (o.k === 'surco' || o.k === 'ascua')) Surcos.dibuja(o, cx, cy);
     else if (layer === 0 && o.k === 'crack') {   // grietas radiales (coletazo y explosión)
-      const x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.2));
+      const x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.2)); if (o.r1 > 28 && Crater.en(x, y, o.r1 * (.7 + .3 * grow), f, o.r1 + o.c.length, o.hot && `rgb(${o.hot})`)) continue;
       g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#0c0a09'; g.lineWidth = 2.2; g.lineCap = 'round';
       for (const c of o.c) { g.beginPath(); g.moveTo(x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0); let px = x + Math.cos(c[0]) * o.r0, py = y + Math.sin(c[0]) * o.r0; for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; px = x + Math.cos(c[0] + s[1]) * d; py = y + Math.sin(c[0] + s[1]) * d; g.lineTo(px, py); } g.stroke(); }
       if (o.hot) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * Math.max(0, 1 - f * 1.6); g.strokeStyle = `rgb(${o.hot})`; g.lineWidth = 1.2; for (const c of o.c) { g.beginPath(); g.moveTo(x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0); for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; g.lineTo(x + Math.cos(c[0] + s[1]) * d, y + Math.sin(c[0] + s[1]) * d); } g.stroke(); } g.globalCompositeOperation = 'source-over'; }
     } else if (layer === 0 && o.k === 'crater') {   // cráter quemado de la explosión
-      const x = o.x - cx, y = o.y - cy, a = Math.min(1, o.t / 0.3) * (1 - Math.max(0, (f - 0.6) / 0.4));
+      const x = o.x - cx, y = o.y - cy; Crater.en(x, y, o.r * 1.1, f, o.r + 3, 'rgb(255,120,40)', .7); const a = .8 * Math.min(1, o.t / 0.3) * (1 - Math.max(0, (f - 0.6) / 0.4));
       g.globalAlpha = 0.75 * a; g.drawImage(rkSpr('kjcrater', 256, (q, S) => { const gr = q.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(8,5,4,.95)'); gr.addColorStop(0.45, 'rgba(28,18,12,.75)'); gr.addColorStop(0.8, 'rgba(40,30,22,.3)'); gr.addColorStop(1, 'rgba(40,30,22,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), x - o.r, y - o.r, o.r * 2, o.r * 2);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * Math.max(0, 1 - f * 1.4); g.drawImage(rkGlowSpr('255,120,40'), x - o.r * 0.55, y - o.r * 0.55, o.r * 1.1, o.r * 1.1); g.globalCompositeOperation = 'source-over';
     } else if (layer === 1 && o.k === 'nuke') drawNuke(o, cx, cy);

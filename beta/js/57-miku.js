@@ -52,7 +52,7 @@ function drawMikuConcert(z, cx, cy) {
   for (const [ox, gy, lit, pink] of lits) { g.globalAlpha = (0.05 + 0.4 * lit) * k; g.fillStyle = pink ? `rgb(${MU_P})` : `rgb(${MU_T})`; mkHexPath(g, x + ox, y + gy, S * 0.42); g.fill(); }
   // focos que barren (luz aditiva en abanico desde cuatro torres del borde)
   g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R, ty = y + Math.sin(ba) * R, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * 1.3; g.globalAlpha = 0.16 * k; g.fillStyle = i % 2 ? `rgb(${MU_T})` : `rgb(${MU_P})`; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(aim - 0.16) * L, ty + Math.sin(aim - 0.16) * L); g.lineTo(tx + Math.cos(aim + 0.16) * L, ty + Math.sin(aim + 0.16) * L); g.closePath(); g.fill(); }
+  for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R, ty = y + Math.sin(ba) * R, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * 1.3; if (Trazos.cono(tx, ty, aim, 0.17, L, (i % 2 ? MU_T : MU_P).split(',').map(Number), 0.24 * k, g)) continue; g.globalAlpha = 0.16 * k; g.fillStyle = i % 2 ? `rgb(${MU_T})` : `rgb(${MU_P})`; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(aim - 0.16) * L, ty + Math.sin(aim - 0.16) * L); g.lineTo(tx + Math.cos(aim + 0.16) * L, ty + Math.sin(aim + 0.16) * L); g.closePath(); g.fill(); }
   g.restore(); g.globalCompositeOperation = 'source-over';
   // borde de neón y onda del compás
   g.globalAlpha = 0.9 * k; g.strokeStyle = `rgb(${MU_T})`; g.lineWidth = 4; aro(g, x, y, R);

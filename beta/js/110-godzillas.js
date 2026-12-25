@@ -198,7 +198,8 @@ aiReg('gq', {
     }
   },
   ground(o, f, x, y, g) {
-    if (o.k === 'gqcrack') {   // grietas en estrella donde brota un cristal (o donde pisa Earth)
+    if (o.k === 'gqcrack' && Crater.en(x, y, o.r * 1.2, f, o.seed, o.earth ? 0 : `rgb(${GQ_RED})`)) ;
+    else if (o.k === 'gqcrack') {   // grietas en estrella donde brota un cristal (o donde pisa Earth)
       g.save(); g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = o.earth ? '#141410' : '#2a0606'; g.lineWidth = 2; g.lineCap = 'round';
       for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + skHash(i, o.seed), L = o.r * (0.5 + skHash(i + 1, o.seed) * 0.6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L * 0.5 + Math.sin(a) * 3, y + Math.sin(a) * L * 0.5 - Math.cos(a) * 3); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
       if (!o.earth) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * (1 - f); g.drawImage(rkGlowSpr(GQ_RED), x - o.r * 0.6, y - o.r * 0.6, o.r * 1.2, o.r * 1.2); }
