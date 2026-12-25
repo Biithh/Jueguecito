@@ -406,15 +406,10 @@ function drawMinero(c, x, y, a, o) {
   const r = c.r, hurt = o.hurtFlash > 0, tier = TIERS[o.tier || 0] || TIERS[0], sw = o.swinging ? (o.swing || 1) : 0;
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   // hombros (camiseta cian y brazos)
-  for (const s2 of [-1, 1]) hrect(-8, s2 * r * 0.85 - 5, 12, 10, hurt ? '#fca5a5' : '#0891b2', '#164e63', 1.5);
+  hrect(-r * 0.62, -r * 1.34, r * 1.24, r * 2.68, hurt ? '#fca5a5' : '#0ea5b7', '#0b3f4b', 2); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(-r * 0.56, -r * 1.28, r * 1.12, r * 0.12); ctx.fillStyle = 'rgba(4,30,40,.28)'; ctx.fillRect(-r * 0.56, r * 1.1, r * 1.12, r * 0.2);
   // brazo con pico
   const arq = o.pl && RFX.find(q => q.k === 'arquero' && q.q === o.pl); if (arq) { for (const s of [-1, 1]) { ctx.save(); ctx.translate(6, s * r * 0.75); ctx.rotate(-s * (s > 0 ? 0.55 : 0.3)); hrect(0, -3, s > 0 ? 15 : 24, 6, '#c08457', '#7c4a2d', 1); ctx.restore(); } o.pl.c.id === 'minero' ? mnArco(ctx, r * 1.5, 0, 3.4, Math.max(0, 1 - arq.t * 9)) : efPieza(ctx, 4, r * 1.5 - 4 * Math.max(0, 1 - arq.t * 9), 0, 58, 0, 1, 0.4); }
-  ctx.save(); ctx.translate(6, r * 0.7); ctx.rotate(-0.6 + sw * 1.1); if (arq) ctx.globalAlpha = 0;
-  hrect(0, -3, 12, 6, '#c08457', '#7c4a2d', 1);
-  hrect(10, -2, 24, 4, '#7c4a2d');
-  hpoly([[30, -14], [36, -14], [40, 0], [36, 14], [30, 14], [33, 0]], tier.col, '#1f2937', 1.2);
-  ctx.restore();
-  hrect(0, -r * 0.85 - 3, 10, 6, '#c08457', '#7c4a2d', 1);
+  if (!arq) mnBrazos(ctx, r, o, hurt);   // brazos de bloque y el pico en la mano (53-minero.js)
   // cabeza cúbica
   hrect(-r, -r, r * 2, r * 2, hurt ? '#fca5a5' : '#c08457', '#5b3a29', 2);
   hrect(-r, -r, r * 1.05, r * 2, '#4a2f1d');                     // pelo por detrás
@@ -866,7 +861,7 @@ function drawHero(c, x, y, a, o) {
   else if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slash' && c.id === 'kai' && artGet('fx-filos')) && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
-    if (hs && hs.no) { } else if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
+    if (hs && hs.no) { } else if (hs) { ctx.save(); ctx.rotate(hs.rot - (HELD_GIRO[c.id] || 0) * (g.swing || 1)); if (hs.av) ctx.translate(hs.av, 0); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
   }
   HAND_BUSY = 0; ctx.restore(); ctx.restore();
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
@@ -1654,7 +1649,7 @@ function drawSlash(s, cx, cy) {
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'hermano') aoPunchFx(s);   // aire comprimido (93-todo.js)
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'cole') cnPunchFx(s);
   if (s.style === 'punch' && (s.o || P) && (s.o || P).c.id === 'dio') diPunchFx(s);
-  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') mnSwingFx(s);
+  if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'minero') { mnSwingFx(s); mnBarre(ctx, s, x, y, f); ctx.restore(); return; }
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'kai') kaSlashFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'jay') jySwingFx(s, x, y, f);
   if (s.style === 'blade' && (s.o || P) && (s.o || P).c.id === 'espartano') spSwingFx(s);

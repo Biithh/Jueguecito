@@ -192,3 +192,7 @@ aiReg('sh', {
     g.restore(); g.globalAlpha = 1; for (let j = 0; j < 7; j++) { const w = rkOut(clamp(t * 2.6 - j * 0.05, 0, 1)), z = Math.max(0, t - (L - 0.36)) / 0.36, d = 74 * w * (1 - z * z), a = j * TAU / 7 - 1.57 + Math.min(t, 0.62) * 3.4 * (1 - Math.min(t, 0.62) * 0.8) + z * z * 2.6; if (d > 6) shGema(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 11 * Math.min(1, w * 1.3) * (1 - z * 0.5), SH_GEMA[j], a, 1); }
   }
 });
+function alHilos(g, x, y, R0, R1, cur, barrido, dir, f, col, al) {   // tajo corriente: filos finos desde el arma hasta el borde del golpe, que se recogen hacia la hoja
+  const b = Math.min(barrido, 2.4) * (f < 0.4 ? 1 : Math.max(0, 1 - ((f - 0.4) / 0.6) ** 1.4)); if (b < 0.08) return; const L = OPT.fx === 'bajo' ? [[1, 5, 1]] : [[1, 5.5, 1], [0.66, 3.4, 0.8], [0.34, 2.4, 0.62], [0.06, 1.7, 0.45]];
+  g.save(); if (dir < 0) { g.translate(x, y); g.scale(1, -1); x = y = 0; cur = -cur; } for (const [q, w, k] of L) alCola(g, x, y, R0 + (R1 - R0) * q - w * 0.5, cur, b * k, w, col, al * (0.6 + 0.4 * q)); g.restore();
+}

@@ -9,9 +9,31 @@ function mnCubes(x, y, n, cols, sp, a0, spread, big) { if (OPT.fx === 'bajo') n 
 function mnCrit(x, y, n, a0) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 + rand(-1.2, 1.2), v = rand(60, 180); rfx({ k: 'mncrit', x, y, z: rand(6, 18), vz: rand(40, 120), g: 260, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.2, life: rand(0.4, 0.7), dark: Math.random() < 0.4 }); } }
 
 // ---------------------------------------------------------------- pico: barrido blanco, crítico y trozos del mob
+function mnPico(g, x, y, largo, rot, tier, al) {   // el pico, hecho de cubos: mango de dos tonos y cabeza en media luna del material que tengas (x, y = la mano; largo = de la mano a la punta)
+  const T = clamp(tier || 0, 0, 4), U = 14, C = efEstHoja('mnpico' + T, 280, (q, H) => {
+    const base = ['#b7803f', '#a3adbb', '#eef2f7', '#4fe0e6', '#5c4f55'][T], luz = shade(base, 0.45), osc = shade(base, -0.34), P = [];
+    for (let i = -9; i <= 5; i++) P.push([i, 0, i % 2 ? '#8a5a2c' : '#6e4420'], [i, 1, i % 2 ? '#5d3819' : '#4a2b12']);
+    for (let k = -6; k <= 7; k++) { const j = k - 0.5, xo = Math.round(j * j * 0.13), t = Math.abs(j) > 5; P.push([7 - xo, k, t ? osc : luz], [6 - xo, k, base]); if (!t) P.push([5 - xo, k, osc]); }
+    const pon = (d, h, f) => { for (const [i, k, c] of P) { q.fillStyle = f || c; q.fillRect(i * U + d - h, (k - 1) * U + d - h, U + h * 2, U + h * 2); } };
+    q.translate(U, U * 0.5); pon(8, 4, '#15110f'); pon(0, 4, '#15110f'); pon(5, 0, 'rgba(20,14,12,.9)'); pon(0, 0);
+    for (const [i, k] of P) { q.fillStyle = 'rgba(255,255,255,.26)'; q.fillRect(i * U, (k - 1) * U, U, 3); q.fillRect(i * U, (k - 1) * U, 3, U); q.fillStyle = 'rgba(0,0,0,.2)'; q.fillRect(i * U, (k - 1) * U + U - 3, U, 3); q.fillRect(i * U + U - 3, (k - 1) * U, 3, U); }
+  }), e = largo / 210; g.save(); g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.scale(e, e); g.drawImage(C, -140 + 98, -140); g.restore();   // la mano agarra el mango a un tercio
+  if (T >= 3 && OPT.fx !== 'bajo') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.4 + 0.15 * Math.sin(game.t * 5); const s = largo * 0.5; g.drawImage(rkGlowSpr(T === 3 ? '90,225,240' : '170,90,240'), x + Math.cos(rot) * largo * 0.8 - s, y + Math.sin(rot) * largo * 0.8 - s, s * 2, s * 2); g.restore(); }
+}
+function mnGolpe(Q) { if (Q) for (const s of slashes) if (s.follow && s.o === Q && s.style === 'blade') return s; return null; }
+function mnBrazos(g, r, o, hurt) {   // dos brazos de bloque; el derecho lleva el pico y barre con él (el origen es el centro del cuerpo, mirando a la derecha)
+  const s = mnGolpe(o.pl), f = s ? s.t / s.life : 0, a = s ? swingCur(s) - s.ang : 0, d = s ? r * 1.15 + 9 * Math.sin(Math.min(1, 0.28 + f * 0.72) * Math.PI) : 0;
+  const mx = s ? Math.cos(a) * d : r * 1.12, my = s ? Math.sin(a) * d : r * 0.86, brazo = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), w = r * 0.5; g.save(); g.translate(x0, y0); g.rotate(Math.atan2(y1 - y0, x1 - x0)); hrect(-2, -w / 2, L + 4, w, hurt ? '#fca5a5' : '#c08457', '#3b2114', 1.6); hrect(-2, -w / 2, L * 0.45 + 2, w, hurt ? '#fca5a5' : '#0ea5b7', '#0b3f4b', 1.6); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(-1, -w / 2 + 1, L + 2, w * 0.24); g.restore(); };
+  brazo(0, -r * 0.8, s ? r * 0.72 : r * 0.82, -r * 0.8);
+  mnPico(g, mx, my, s ? Math.max(40, Math.min(64, s.range * 0.6)) : 36, s ? a : -0.18, o.tier || 0, 1); brazo(0, r * 0.75, mx, my);
+}
+function mnBarre(g, s, x, y, f) {   // barrido del pico: cubos que nacen en la punta y se van quedando atrás, cada vez más pequeños
+  const d = s.flip > 0 ? 1 : -1, cur = swingCur(s), hecho = Math.abs(cur - (s.ang - d * s.arc / 2)), al = Math.min(1, (1 - f) * 1.7), n = OPT.fx === 'bajo' ? 5 : 8; g.save();
+  for (const [q, k] of [[0.9, 1], [0.7, 0.66]]) for (let i = n; i >= 0; i--) { const b = i * 0.2 + (k < 1 ? 0.1 : 0), u = 1 - i / (n + 1); if (b > hecho || u < f * 0.8) continue; const R = s.range * q * (1 - 0.05 * i / n), an = cur - d * b, z = (4 + 9 * u) * k, px = x + Math.cos(an) * R, py = y + Math.sin(an) * R; g.save(); g.translate(px, py); g.rotate(an + i * 0.35 + f * 2); g.globalAlpha = al * (0.35 + 0.65 * u); g.fillStyle = '#33414f'; g.fillRect(-z / 2 - 1.4, -z / 2 - 1.4, z + 4.6, z + 4.6); g.fillStyle = i % 2 ? '#ffffff' : '#dbe6ee'; g.fillRect(-z / 2, -z / 2, z, z); g.fillStyle = '#9fb2c0'; g.fillRect(-z / 2, z / 2 - z * 0.28, z, z * 0.28); g.restore(); }
+  g.restore();
+}
 function mnSwingFx(s) {
   if (s._mn) return; s._mn = true; const own = s.o || P;
-  rfx({ k: 'mnsweep', x: s.x, y: s.y, a: s.ang, R: s.range * 0.8, flip: s.flip || 1, life: 0.22, o: own });
   for (const e of enemies) {
     if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue;
     mnCrit(e.x, e.y - e.r * 0.3, 5, s.ang); mnCubes(e.x, e.y, 3, [e.color || '#ef4444', '#7f1d1d'], 140, s.ang, 0.9);

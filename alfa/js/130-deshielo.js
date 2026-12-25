@@ -499,6 +499,7 @@ function dhSnd(kind, n) {
   } catch (e) { }
 }
 DHX.dropT = 0;
+const dhLib = n => /^Noche/.test(n) ? 'liberada' : 'liberado';
 const dhAl = n => (/^Noche/.test(n) ? 'a la ' : 'al ') + n;   // «al Reino de Dulce», «a la Nocheósfera»
 const dhCalla = () => !!DHX.wPop || !!(DHX.boss && DHX.boss.intro > 0);   // mientras se lee el título del reino o sale el jefe, los avisos esperan
 function dhToast(t, sub, col, ic) { if (DHX.ola) return; DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > (MOBILE ? 2 : 4)) DHX.toasts.shift(); }
@@ -1277,29 +1278,29 @@ const dhDato = (n, txt, cl) => `<div class="dh-dato${cl ? ' ' + cl : ''}"><b>${n
 const dhCaras = (lema, id2) => `<div class="dh-caras"><canvas class="dh-cara" width="208" height="208" data-av="${dhChar().id}"></canvas><div class="dh-lema"><b>${dhChar().name}</b><span>${lema}</span></div>${id2 ? `<canvas class="dh-cara malo" width="208" height="208" data-av="${id2}"></canvas>` : ''}</div>`;
 function dhCard(title, html, btns, cls) {
   const c = $('dhCard'); c.innerHTML = `<div class="dh-cardin${cls ? ' ' + cls : ''}"><h3>${title}</h3><div class="dh-p">${html}</div><div class="dh-btns"></div></div>`; const b = c.querySelector('.dh-btns');
-  for (const q of c.querySelectorAll('canvas[data-av]')) { const g = q.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); dhAvatarIcon(g, charById(q.dataset.av), 52, 55, 2.05); }
+  for (const q of c.querySelectorAll('canvas[data-av]')) { const g = q.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); if (q.dataset.av === 'orgalorg') { g.translate(52, 92); g.scale(0.68, 0.68); withCtx(g, () => drawOrgalorg(0, 0, 1.2, {})); } else dhAvatarIcon(g, charById(q.dataset.av), 52, 55, 2.05); }   // ORGALORG no es un personaje jugable: se pinta con su propio dibujo
   for (const [txt, fn, cl] of btns) { const e = document.createElement('button'); e.className = 'btn' + (cl ? ' ' + cl : ''); e.textContent = txt; e.addEventListener('click', fn); b.appendChild(e); }
-  c.classList.add('show'); mouse.down = false; keys.clear(); DHX.atk = false; if (state === 'playing') state = 'dhpause';
+  c.classList.add('show'); conMas(c.querySelector('.dh-p')); mouse.down = false; keys.clear(); DHX.atk = false; if (state === 'playing') state = 'dhpause';
 }
 function dhCardClose() { const c = $('dhCard'); if (c) c.classList.remove('show'); if (DHX.on && state === 'dhpause') { state = 'playing'; keys.clear(); mouse.down = false; } }
 function dhCardOpen() { const c = $('dhCard'); return !!(c && c.classList.contains('show')); }
 function dhWorldStrip() {   // los cinco reinos: liberados, el actual y los que faltan
   return `<div class="dh-worlds">${DH_WORLDS.map((W, i) => { const st = i < DHS.world || (i === DHS.world && DHS.done) ? 'ok' : i === DHS.world ? 'cur' : 'lock';
-    return `<div class="dh-w ${st}"><span class="dh-wi">${dhIc(st === 'lock' ? 'candado' : W.icon)}</span><b>${st === 'lock' ? '???' : W.short}</b><small>${st === 'ok' ? dhIc(W.trophy[0]) + ' liberado' : st === 'cur' ? dhPct(DHS.done ? 1 : dhProg()) : ''}</small></div>`; }).join('<i class="dh-wa">›</i>')}</div>`;
+    return `<div class="dh-w ${st}"><span class="dh-wi">${dhIc(st === 'lock' ? 'candado' : W.icon)}</span><b>${st === 'lock' ? '???' : W.short}</b><small>${st === 'ok' ? `${dhIc(W.trophy[0])}<em> ${dhLib(W.name)}</em>` : st === 'cur' ? dhPct(DHS.done ? 1 : dhProg()) : ''}</small></div>`; }).join('<i class="dh-wa">›</i>')}</div>`;
 }
 function dhPause() {
   const n = DHS.sec.split('').filter(q => q === '1').length;
   const list = Object.keys(DH_SECN).map(k => { const tot = DH_SEC.filter(s => s.type === k).length, got = DH_SEC.filter((s, i) => s.type === k && dhFound(i)).length; return `<span class="dh-sec${got === tot ? ' all' : ''}">${DH_SECN[k]} <b>${got}/${tot}</b></span>`; }).join('');
-  const nx = DH_WORLDS[DHS.world + 1], tro = dhTro() ? `<div class="dh-tro">Trofeos: ${DH_WORLDS.slice(0, dhTro()).map(W => `<span title="${W.trophy[1]}">${dhIc(W.trophy[0])} ${W.trophy[1]}</span>`).join('')}<br><small>Fuerza ×${dhFmt(dhTroStr())} para siempre</small></div>` : '';
-  dhCard(`${dhIc(DHV.icon)}<span>${DHV.name}</span>`, `${dhCaras(`Partida en pausa · ${DHV.wkT}`)}${dhWorldStrip()}<div class="dh-datos">${dhDato(dhPct(DHS.done ? 1 : dhProg()), 'liberado', 'oro')}${dhDato(dhTime(DHS.play), 'en este reino')}${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en total')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${tro}<div class="dh-secs"><span class="dh-secn">${dhIc('lupa')} Secretos ${n}/${DH_SEC.length}</span>${list}</div>`,
+  const nx = DH_WORLDS[DHS.world + 1], tro = dhTro() ? `<div class="dh-tro">Trofeos: ${DH_WORLDS.slice(0, dhTro()).map(W => `<span title="${W.trophy[1]}">${dhIc(W.trophy[0])} ${W.trophy[1]}</span>`).join('')}<small>Fuerza ×${String(Math.round(dhTroStr() * 100) / 100).replace('.', ',')} para siempre</small></div>` : '';
+  dhCard(`${dhIc(DHV.icon)}<span>${DHV.name}</span>`, `${dhCaras(`Partida en pausa · ${DHV.wkT}`)}${dhWorldStrip()}<div class="dh-datos">${dhDato(dhPct(DHS.done ? 1 : dhProg()), dhLib(DHV.name), 'oro')}${dhDato(dhTime(DHS.play), 'en este reino')}${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en total')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${tro}<div class="dh-secs"><span class="dh-secn">${dhIc('lupa')} Secretos ${n}/${DH_SEC.length}</span>${list}</div>`,
     [['Seguir', dhCardClose, 'primary'], ...(DHS.done && nx ? [[`Viajar ${dhAl(nx.name)} ›`, dhTravel, 'primary']] : []), ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]], 'dh-gala');
 }
 function dhEndCard() {
   const nx = DH_WORLDS[DHS.world + 1], stats = `<div class="dh-datos">${dhDato(dhTime(DHS.play), 'de viaje', 'oro')}${dhDato(miles(DHS.hits), 'bloques rotos')}${dhDato(dhFmt(DHS.total), 'gotas')}${dhDato(DHS.sec.split('').filter(q => q === '1').length + '/' + DH_SEC.length, 'secretos')}${dhDato(DHS.booms || 0, 'explosiones')}${dhDato(DHS.golds || 0, 'vetas de oro')}</div>${DHX.win && DHX.win.got ? `<div class="dh-ola">La última ola suelta <b>+${dhFmt(DHX.win.got)}</b> gotas${DHX.win.sec ? ` y destapa <b>${DHX.win.sec}</b> secreto${DHX.win.sec > 1 ? 's' : ''}` : ''}</div>` : ''}`;
-  if (nx) dhCard(`${dhIc(DHV.icon)}<span>¡${DHV.name} liberado!</span>`, `${dhCaras(DHV.end, DHV.boss.id)}${stats}${dhWorldStrip()}<div class="dh-next"><span class="dh-premio">${dhIc(DHV.trophy[0])}</span><span>Trofeo: <b>${DHV.trophy[1]}</b>. Tu Fuerza ×1,25 para siempre.<br>Siguiente: <b>${nx.name}</b> · ${nx.intro[1]}. Empiezas de cero (gotas, mejoras y ayudantes).</span></div>`,
+  if (nx) dhCard(`${dhIc(DHV.icon)}<span>¡${DHV.name} ${dhLib(DHV.name)}!</span>`, `${dhCaras(DHV.end, DHV.boss.id)}${stats}${dhWorldStrip()}<div class="dh-next"><span class="dh-premio">${dhIc(DHV.trophy[0])}</span><span>Trofeo: <b>${DHV.trophy[1]}</b>. Tu Fuerza ×1,25 para siempre.<br>Siguiente: <b>${nx.name}</b> · ${nx.intro[1]}. Empiezas de cero (gotas, mejoras y ayudantes).</span></div>`,
     [[`Viajar ${dhAl(nx.name)} ›`, dhTravel, 'primary'], ['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave]], 'dh-gala fin');
   else dhCard(dhIc('tulipan') + '<span>¡Has derretido todo Ooo!</span>', `${dhCaras(DHV.end, DHV.boss.id)}${stats}<div class="dh-datos">${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en los cinco reinos', 'oro')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${dhWorldStrip()}`,
-    [['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave, 'primary'], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Vuelves al Reino Helado y se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]], 'dh-gala fin');
+    [['Volver a la base', dhLeave, 'primary'], ['Seguir paseando', dhCardClose], ['Empezar de nuevo', () => dhCard('¿Volver a congelarlo todo?', 'Vuelves al Reino Helado y se borra el progreso de este modo (no toca tus monedas ni tus personajes).', [['No', dhEndCard], ['Sí, otra vez', dhReset, 'primary']])]], 'dh-gala fin');
 }
 
 // ---------------------------------------------------------------- tienda (HTML)
