@@ -5,6 +5,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 ## 25-12-2026 · Laberinto con salas, Coliseo y ficha con aspectos (alfa)
 - **Laberinto amarillo**: las cuatro esquinas son ahora salas distintas (piscina cubierta, sótano de calderas, oficina azul y sala de fiestas), con su pared, su suelo, sus muebles y una pieza grande en medio. **Cambia el trazado**: se despeja el centro de cada sala y hay cuatro piezas sólidas (por encima de la piscina pasan los disparos). Comprobado que los enemigos llegan.
+- **Navidad en la base**: árbol adornado con regalos, guirnaldas de luces que alumbran de noche y nieve. Sale solo del 8 de diciembre al 6 de enero y es únicamente adorno.
 - **Coliseo**: calzada medio enterrada y cinco medallones de gladiadores en la arena. No chocan.
 - **Vestuario**: pestaña «Aspecto» con el retrato de cada uno. En ordenador ninguna ficha necesita desplazarse; en móvil bajan de unas 60 a 18.
 - **Llamas de verdad** en las ultis de fuego y energía; portal de Doctor Strange con hondura; puños que llegan al enemigo; iconos nuevos; el Reino de Fuego empieza separado del borde.
