@@ -312,7 +312,7 @@ function playerDown(Q) {
   }
   Q.dead = true;
   state = 'dead';
-  game.deathT = 1.3;
+  if (Q === me) Caida.empieza(Q); else game.deathT = 1.3;
   mouse.down = false; keys.clear();
 }
 function revivePlayer(Q) {

@@ -478,12 +478,12 @@ function pauseGame() {
   $('btnQuit').textContent = 'Rendirse y volver a la base'; showOverlay('pause');
 }
 function resumeGame() { if (state === 'netguest') { showOverlay(null); return; } if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
+const miles_ = n => Math.round(n).toLocaleString('es-ES');
 function showGameOver(quit) {
   const firstTrial=game.trial&&!game.rewarded;
   window.nexo?.reward();
   state = 'gameover';
-  $('btnAgain').textContent = 'Jugar otra vez (Enter)'; $('btnMenu').textContent = 'Volver a la base (Esc)';
-  $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído';
+  Caida.guarda(); $('btnAgain').textContent = 'Jugar otra vez' + (MOBILE ? '' : ' (Enter)'); $('btnMenu').textContent = 'Volver a la base' + (MOBILE ? '' : ' (Esc)');
   let earned = 0;
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
@@ -492,21 +492,11 @@ function showGameOver(quit) {
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) (store('asedio_mejor', String(game.t)), CD.fiestaP = true);
-  $('recordText').textContent = record ? '¡Nuevo récord!' : `Récord: ${fmtTime(best)}`;
-  const rows = [
-    ['Personaje', P.c.name], ['Modo', game.trial?Retos.defs[game.trial.i][0]:game.ruta ? 'Expedición' : (MODES[game.mode] || MODES.normal).name], ['Tiempo', fmtTime(game.t)],
-    ['Oleada', game.wave], ['Nivel', P.level],
-    ['Enemigos eliminados', stats.kills], ['Jefes derrotados', stats.bosses],
-    ['Daño total', Math.round(stats.damage).toLocaleString('es-ES')], ['Golpe más fuerte', Math.round(stats.maxHit)],
-    ['Críticos', stats.crits], ['Rayos caídos', stats.bolts],
-    ['Habilidad usada', stats.abilities + ' veces'], ['Ultis lanzadas', P.ults],
-    ['Objetos recogidos', stats.items], ['Mapa', BIOMES[curBiome].name],
-    ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))], ['Monedas totales', getCoins()],
-  ];
-  if (P.c.kind === 'strum') rows.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
-  if(firstTrial)Retos.record();
-  $('overStats').innerHTML = rows.map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
-  $('overList').innerHTML = `<div class="earn">+${earned} monedas (enemigos, oleadas, jefes y tiempo)</div>` + upgradesHtml();
+  if (firstTrial) Retos.record();
+  const mas = [['Nivel', P.level], ['Golpe más fuerte', miles_(stats.maxHit)], ['Críticos', miles_(stats.crits)], ['Habilidad usada', stats.abilities + (stats.abilities === 1 ? ' vez' : ' veces')], ['Ultis lanzadas', P.ults], ['Objetos recogidos', stats.items], ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))]];
+  if (P.c.kind === 'strum') mas.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
+  Caida.panelFinal({ quit, t: game.t, record, mejor: fmtTime(Math.max(best, game.t)), modo: game.trial ? Retos.defs[game.trial.i][0] : game.ruta ? 'Expedición' : (MODES[game.mode] || MODES.normal).name, mapa: BIOMES[curBiome].name, ganas: earned, total: getCoins(), mejoras: Object.keys(P.upgrades).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas,
+    grandes: [['Oleada', game.wave, ['shield', '#6fb7ff']], ['Enemigos', stats.kills, ['sword', '#ff7a5c']], ['Jefes', stats.bosses, ['star', '#ffcf4a']], ['Daño', stats.damage, ['burst', '#ff9a3c']]] });
   showOverlay('over');
 }
 function openOptions() {

@@ -2128,11 +2128,13 @@ function cabezaBala(b, x, y, a) {
   }
 }
 
+const max1 = v => Math.max(1.002, v);
 function render() {
   Fulgor.begin();
   Pulido.begin();Nuevas.nuevo();spriteBudget=OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   cineZ = Jefes.zoom() * VersusVista.zoom(); if (cineZ > 1.001) { const q = DPR * ZOOM; ctx.setTransform(q * cineZ, 0, 0, q * cineZ, (1 - cineZ) * VW / 2 * q, (1 - cineZ) * VH / 2 * q); } else cineZ = 1;   // la cámara se acerca al jefe
+  const caeC = Caida.camara(cam.x, cam.y); if (caeC) { const q = DPR * ZOOM; cineZ = max1(caeC[0]); ctx.setTransform(q * caeC[0], 0, 0, q * caeC[0], caeC[1] * q, caeC[2] * q); }   // has caído: la cámara va hacia ti (caida.js)
   if (Umbral.vuelo()) { drawHud(); return; }   // cayendo por un portal: no hace falta pintar el mapa
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
@@ -2497,10 +2499,11 @@ function render() {
   Trazos.abre(); Nuevas.cima(cx, cy); Trazos.cierra();
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
-  drawAtmosphere();
+  drawAtmosphere(); Caida.aire(cx, cy);
   if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   JefesVista.rotulo();
   Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  if (caeC) return;
   Charlas.aire(cx, cy);   // bocadillos (charlas.js)
   Compa.aire(cx, cy);   // marcas y compañeros caídos (compa.js)
   Mejoras.aviso(cx, cy);   // el montón de mejoras guardadas (mejoras-vista.js)

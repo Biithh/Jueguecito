@@ -55,7 +55,7 @@ const Enlace = (() => {
       setCoins(getCoins() + got); } leaveFriend(); if (got) addText(me.x, me.y - 78, `+${got} monedas`, '#facc15', 17, true, 2.6); }
   function espera() { showOverlay(null); net.waitMsg = 'Esperando a que tu amigo vuelva a la base o empiece otra partida. ' + (MOBILE ? 'Toca la pantalla para volver a la tuya.' : 'Pulsa Esc para volver a la tuya.'); }
   function final(m, got, S, nivel) {   // la misma pantalla que ve el anfitrión; en cuanto él sigue, se quita sola
-    espera(); $('overTitle').textContent = 'La partida ha terminado'; $('recordText').textContent = '';
+    espera(); Caida.guarda(); $('overTitle').textContent = 'La partida ha terminado'; $('recordText').textContent = '';
     $('overStats').innerHTML = [['Personaje', me.c.name], ['Nivel', nivel], ['Tiempo', fmtTime(m.t)], ['Oleada', m.w], ['Enemigos eliminados', m.kl || 0], ['Jefes derrotados', m.b || 0]].map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
     $('overList').innerHTML = `<div class="earn">+${got} monedas</div>Cuando tu amigo vuelva a la base o empiece otra, entrarás con él.`; $('btnAgain').textContent = 'Esperar a mi amigo'; $('btnMenu').textContent = 'Volver a mi base'; showOverlay('over');
   }

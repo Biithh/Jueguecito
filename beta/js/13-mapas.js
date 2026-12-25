@@ -2202,7 +2202,7 @@ function drawEnemy(e, cx, cy) {
     ctx.save(); ctx.translate(x, y - (nu.alto || 0)); if (nu.esc) ctx.scale(nu.esc, nu.esc); if (nu.gira) ctx.rotate(nu.gira * Math.sin(game.t * 3 + e.x)); ctx.translate(-x, -y); drawEnemyBody(e, cx, cy); ctx.restore(); return;
   }
   const posed = Pulido.pose(e, e.x - cx, e.y - cy);   // se aplasta al recibir un golpe (pulido.js)
-  drawEnemyBody(e, cx, cy);
+  drawEnemyBody(e, cx, cy + (state === 'dead' && e._br || 0));
   if (posed) ctx.restore();
 }
 function drawEnemyBody(e, cx, cy) {

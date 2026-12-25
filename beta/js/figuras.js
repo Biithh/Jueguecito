@@ -455,6 +455,7 @@ const Figuras=(()=>{
   if(AGARRA.has(item)&&!o.soft){ctx.translate(0,.8);Estilo.puno(id==='triplet'?'#c98a4a':hand===ink?'#39415c':hand,4.8)}   // el puño, encima del mango
  }
  function empuna(item,id,A,B,o,swing,t){
+  if(Caida.suelta(()=>{ctx.save();empuna(item,id,A,B,o,swing,t);ctx.restore()}))return;
   ctx.rotate(-.16+(o.swinging?.45:0));
   if(Arsenal.hold(item,id,A,B,o,swing))return;
   switch(item){

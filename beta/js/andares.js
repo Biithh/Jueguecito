@@ -117,6 +117,7 @@ const Andares = (() => {
   pantalon('#4fb6e8', '#ff832d', 'mancha'); pantalon('#1c1c28', '#0e0e16', 'caballerito'); pantalon('#b3303f', '#1c1c28', 'espina'); pantalon('#7a6a4a', '#4a3f2c', 'cazador');
   const SIN = new Set('kaiju mechakaiju mzmv mz74 acechador lobo topo furia charizard bowser gloton gunter atlas_5 spyro pikachu stitch perry gatobotas tomjerry conejo remolino mapache perrito arrendajo duo coloso mecamaru taladro pilota optimus metaknight vstevengigante triplet octopus lfg4 wshb venom0'.split(' '));
   const marcha3 = f => { const s = sin(f) * .97; return Math.asin(s) * .7237; };   // el pie que pisa retrocede a velocidad constante: no patina
+  const panta = c => SIN.has(c.skin) || SIN.has(c.id) && !PANT[c.skin] ? null : PANT[c.skin] || PANT[c.id] || PANT[c.de] || [Pulido.mix(c.body || c.color || '#445', '#14122a', .4), '#1c1a24'];   // [pantalón, calzado], o null si no lleva
   function piernas(c, o, t, a) {
     const id = c.skin && PANT[c.skin] ? c.skin : c.id; if (SIN.has(c.skin) || SIN.has(c.id) && !PANT[c.skin] || o.orga || o.titan || o.big && !o.pl) return;
     const e = dame(o, t), S = e.S; if (!S.pie) return; const p = pies(o, t, a), g = p.g, u = p.vuelo * max(0, p.ad); if (g < .05 && u < .05) return;
@@ -151,5 +152,5 @@ const Andares = (() => {
     ctx.save(); ctx.translate(x + dx, y + dy); if (r) ctx.rotate(r); ctx.translate(-x, -y); return true;
   }
   const pisaSuelo = q => { const e = E.get(q); return !e || e.S.pie > 0 && e.h < .35; };
-  return { ST, QUIEN, de, est, dame, mano, lado, pie, atras, pies, piernas, hombros, PANT, SIN, viento, marcha, respira, sombra, pon, pisaSuelo };
+  return { ST, QUIEN, panta, de, est, dame, mano, lado, pie, atras, pies, piernas, hombros, PANT, SIN, viento, marcha, respira, sombra, pon, pisaSuelo };
 })();
