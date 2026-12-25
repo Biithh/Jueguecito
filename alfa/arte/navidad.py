@@ -11,8 +11,8 @@ def arbol():
         pts = [(math.cos(a)*(r-5*abs(math.sin((a-o)*n/2))), math.sin(a)*(r-5*abs(math.sin((a-o)*n/2))), z+3*abs(math.cos((a-o)*n/2))) for a in np.linspace(0, TAU, 90)]
         T(pts, 2.1, '#e8b23c', oro(), n=90)
         for i in range(n):
-            a = o+i*TAU/n; c = ['#d42436', '#f0c04a', '#2f6fd8', '#d42436', '#e8ecf4'][(i*2+k*3) % 5]; s = 8-.4*k; q = r*1.06
-            E(math.cos(a)*q, math.sin(a)*q, z+4, s, s, s, c, gloss() if c != '#f0c04a' else oro(), n=26); E(math.cos(a)*q, math.sin(a)*q, z+4+s*.92, 2, 2, 2, '#d8a83a', oro(), n=10)
+            a = o+i*TAU/n; c = ['#d42436', '#f0c04a', '#2f6fd8', '#d42436', '#8fa9c9'][(i*2+k*3) % 5]; s = 8-.4*k; q = r*1.06
+            E(math.cos(a)*q, math.sin(a)*q, z+4, s, s, s, c, oro() if c in ('#f0c04a', '#8fa9c9') else gloss(), n=26); E(math.cos(a)*q, math.sin(a)*q, z+4+s*.92, 2, 2, 2, '#d8a83a' if c != '#8fa9c9' else '#a9bdd6', oro(), n=10)
     zt = 9*21+16; [B(oro(), True).add(tr(cyl(4, 14, 14, 1), 0, 0, zt-12), '#c8932c')]
     P5 = [(math.cos(-math.pi/2+i*TAU/10)*(27 if i % 2 == 0 else 11.5), math.sin(-math.pi/2+i*TAU/10)*(27 if i % 2 == 0 else 11.5)) for i in range(10)]; V = [(x, y, zt) for x, y in P5]+[(0, 0, zt+13), (0, 0, zt-6)]
     F = [[i, (i+1) % 10, 10] for i in range(10)]+[[(i+1) % 10, i, 11] for i in range(10)]; B(glow(.55)).add((np.array(V, float), F), '#ffd35a'); B(oro()).add((np.array([(x*1.1, y*1.1, z-1.5) for x, y, z in V], float), F), '#f2b63a')

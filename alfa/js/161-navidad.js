@@ -15,6 +15,17 @@ function nvSuelo(g) {   // regalos al pie del árbol
 function nvArbol(g, x, y, r, t) {   // el árbol; sus luces, aparte (nvArbolLuz)
   nvPieza(g, 160, 160, 312, 312, x + Math.sin(t * 0.8) * 1.6, y + Math.cos(t * 0.7) * 1.2, r / 100 * (1 + 0.006 * Math.sin(t * 1.1)), 0);
 }
+function nvCopa(g, u, v, x, y, k, rot) {   // las copas del jardín, con la nieve encima (arte/nevada.py)
+  const im = artGet('navidad-copas'); if (!im) return false; const q = im.naturalWidth / 780; g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(im, (2 + u * 260) * q, (2 + v * 260) * q, 256 * q, 256 * q, -128 * k, -128 * k, 256 * k, 256 * k); g.restore(); return true;
+}
+function nvNevada(g, cx, cy, t, low) {   // la nevada, en tres profundidades: lejos cae fina y despacio; cerca, copos grandes y blandos que cruzan rápido la vista. Cada copo deja un puntito al posarse
+  const W = VW + 160, H = VH + 160, S = [[low ? 26 : 110, 1.02, 3.8, 26, 0.85], [low ? 14 : 60, 1.12, 6.4, 44, 1], [low ? 0 : 14, 1.45, 17, 92, 0.5]], c = cdSoft('255,255,255'); g.fillStyle = '#fff';
+  for (const [j, [n, par, s0, v, al]] of S.entries()) for (let i = 0; i < n; i++) {
+    const q = srnd(i, 1621 + j), s = s0 * (0.7 + 0.7 * q), X = ((srnd(i, 1631 + j) * W + t * v * 0.35 + Math.sin(t * (0.6 + q) + i) * (8 + s0) - cx * par) % W + W) % W - 80 + cx, Y = ((srnd(i, 1641 + j) * H + t * v * (0.8 + 0.5 * q) - cy * par) % H + H) % H - 80 + cy;
+    g.globalAlpha = al * (0.7 + 0.3 * Math.sin(t * 1.4 + i * 2.1)); g.drawImage(c, X - s, Y - s, s * 2, s * 2); if (j < 2) { g.beginPath(); g.arc(X, Y, s * 0.42, 0, TAU); g.fill(); }
+  }
+  g.globalAlpha = 1;
+}
 function nvArbolLuz(g, x, y, t, al) {   // va después de la noche: es luz
   const low = OPT.fx === 'bajo', n = low ? 26 : 64; g.save(); g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++) { const d = 30 + 84 * Math.sqrt((i + 0.5) / n), a = i * 2.39996, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (Math.hypot(X - 1640, Y - 660) < 60) continue; /* ahí tapa la copa rosa */ const f = Math.max(0, Math.sin(t * (1.3 + srnd(i, 1612) * 1.6) + i * 1.9)) ** 1.5, c = NV_LUZ[i % 5]; g.globalAlpha = al * (0.25 + 0.75 * f); g.drawImage(cdSoft(c), X - 11, Y - 11, 22, 22); g.globalAlpha = al * (0.4 + 0.6 * f); g.drawImage(cdSoft('255,250,235'), X - 4, Y - 4, 8, 8); }
