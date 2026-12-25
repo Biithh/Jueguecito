@@ -1104,7 +1104,7 @@ function efVidaAliado(g, x, y, w, k, col, txt) {   // barra y nombre de un aliad
   k = clamp(k, 0, 1); g.fillStyle = 'rgba(8,8,16,.82)'; g.beginPath(); g.roundRect(x - w / 2 - 1.5, y - 1.5, w + 3, 8, 4); g.fill(); if (k > 0) { const L = Math.max(3, w * k); g.fillStyle = col; g.beginPath(); g.roundRect(x - w / 2, y, L, 5, 2.5); g.fill(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x - w / 2 + 1.2, y + 0.8, L - 2.4, 1.3); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - w / 2 + 1, y + 3.4, L - 2, 1.4); }
   if (txt) { g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(10,8,26,.85)'; g.strokeText(txt, x, y - 6); g.fillStyle = '#f3ecff'; g.fillText(txt, x, y - 6); }
 }
-function efVida(g, x, y, w, e) {   // barra de vida: cápsula con canto, relleno con brillo y el golpe reciente que se vacía en blanco
+function efVida(g, x, y, w, e) { if (FE.foto) return;   // barra de vida: cápsula con canto, relleno con brillo y el golpe reciente que se vacía en blanco
   const k = clamp(e.hp / e.maxHp, 0, 1), t = game.t; if (e._hv === undefined || e._hv < k || t < (e._hvT || 0)) e._hv = k; e._hv = Math.max(k, e._hv - Math.min(0.1, t - (e._hvT || t)) * 0.9); e._hvT = t;
   const X = x - w / 2, H = 5; g.fillStyle = 'rgba(8,8,16,.82)'; g.beginPath(); g.roundRect(X - 1.5, y - 1.5, w + 3, H + 3, 4); g.fill(); if (e._hv > k + 0.004) { g.fillStyle = '#fff1d6'; g.fillRect(X + w * k, y, w * (e._hv - k), H); }
   if (k > 0) { const [a, b, c] = e.elite ? ['#ffe98a', '#f5b91e', '#b36b06'] : ['#ff8b7a', '#e5342f', '#94131f'], L = Math.max(2.5, w * k); g.fillStyle = b; g.beginPath(); g.roundRect(X, y, L, H, 2.5); g.fill(); g.fillStyle = c; g.fillRect(X + 1, y + H - 1.6, L - 2, 1.4); g.fillStyle = a; g.fillRect(X + 1.2, y + 0.8, L - 2.4, 1.3); }
@@ -1317,7 +1317,7 @@ TXC.on = false;   // solo mientras se pinta el mundo: los rótulos de la interfa
   return w === undefined ? ft.call(this, s, x, y) : ft.call(this, s, x, y, w); }; }
 const TX_HUECO = [[0, 0], [0, -1], [0, 1], [0.75, -0.4], [-0.75, -0.4], [0, -2], [0.8, 0.8], [-0.8, 0.8], [0, 2], [1.4, 0], [-1.4, 0]];
 function efTextos(cx, cy) {   // cifras y avisos del combate: ninguno se escribe encima de otro. Mandan los rótulos; las cifras buscan hueco alrededor y, si no lo hay, no se pintan
-  const g = ctx, m = g.getTransform(), k = m.a || 1, B = TXC.map(b => [(b[0] - m.e) / k, (b[1] - m.f) / k, (b[2] - m.e) / k, (b[3] - m.f) / k]); TXC.length = 0; TXC.on = false; TXC.u = ''; const V = [];
+  const g = ctx, m = g.getTransform(), k = m.a || 1, B = TXC.map(b => [(b[0] - m.e) / k, (b[1] - m.f) / k, (b[2] - m.e) / k, (b[3] - m.f) / k]); TXC.length = 0; TXC.on = false; TXC.u = ''; if (FE.foto) return; const V = [];
   for (const t of texts) { const x = t.x - cx, y = t.y - cy; if (x > -160 && y > -60 && x < VW + 160 && y < VH + 60) V.push([t, x, y]); }
   // en una horda mandan las cifras que importan: críticos y golpes grandes primero, lo que te quitan a ti siempre, y el resto con más aire entre ellas cuantas más haya
   let nn = 0; for (const v of V) { const t = v[0]; v.num = /^[-+×x]?[\d.,]+[kKM%]?!?$/.test(t.txt); if (v.num) nn++; v.p = !v.num ? 0 : t.dn ? 90 : t.txt[0] === '×' ? 80 : (t.cr ? 40 : 0) + Math.log2(1 + (t.n || 1)) - t.t; } if (nn > 6) V.sort((a, b) => a.p - b.p);

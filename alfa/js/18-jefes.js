@@ -143,9 +143,9 @@ function bestiaryAdd(e) {
   if (B[k] === 1) { const cv = document.createElement('canvas'); bestiaryIcon(k, cv); achToasts.push({ best: bestiaryName(k), t: 3.2, cv }); }
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
-function bestiaDibuja(k, q) {   // el enemigo o el jefe en un cuadro de 72×72, sin fondo
+function bestiaDibuja(k, q, mira) {   // el enemigo o el jefe en un cuadro de 72×72, sin fondo
   const boss = k.startsWith('jefe:');
-  try { withCtx(q, () => { const type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 31 / ({ dragon: 2.15, gusano: 1.9, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.62, torre: 1.45, bestia: 1.75, reina: 1.9 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: 0.4, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0, _foto: true };
+  try { withCtx(q, () => { const type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 31 / ({ dragon: 2.15, gusano: 1.9, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.62, torre: 1.45, bestia: 1.75, reina: 1.9 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: mira === undefined ? 0.4 : mira, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0, _foto: true };
     if (boss) drawBoss(e, 36 + ({ coloso: -5, reina: 4 }[e.kind] || 0), e.kind === 'coloso' ? 33 : 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { q.fillStyle = '#64748b'; q.beginPath(); q.arc(36, 36, 20, 0, TAU); q.fill(); }
 }
 function bestiaryIcon(k, cv, oculto) {   // retrato del enemigo o del jefe en su lienzo (nada de toDataURL: con las hojas modeladas falla si el juego se abre desde un archivo); sin descubrir, solo la silueta

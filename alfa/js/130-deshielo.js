@@ -1128,10 +1128,10 @@ function dhHud() {   // centro y derecha
   c.save(); c.textBaseline = 'alphabetic';
   // progreso o vida del Rey Hielo
   const B = DHX.boss, w = Math.min(440, VW - 620 > 200 ? VW - 620 : Math.max(200, VW - 300)), x = cxm - w / 2, y = 20;
-  panel(x - 6, y - 6, w + 12, 44);
-  if (B && !DHS.done) { const f = B.intro > 0 ? 1 - B.intro / 3.2 : Math.max(0, B.hp / B.max); bar(x, y + 16, w, 14, f, `rgba(${DHV.boss.glow},${B.ph === 2 ? 1 : B.ph === 1 ? 0.8 : 0.6})`); c.fillStyle = 'rgba(255,255,255,.7)'; for (const m of [0.33, 0.66]) c.fillRect(x + w * m - 1, y + 16, 2, 14);
-    c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; c.fillText(DHX.win ? '¡Derrotado!' : `${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, cxm, y + 11); }
-  else { const p = DHS.done ? 1 : dhProg(); bar(x, y + 16, w, 14, p, '#4ade80'); c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 13px Segoe UI, sans-serif'; const tx = DHS.done ? '¡Reino liberado!' : `${DHV.prog} · ${dhPct(p)}`; c.fillText(tx, cxm + 11, y + 11); dhIcon(c, DHS.done ? 'tulipan' : DHV.icon, cxm - c.measureText(tx).width / 2 - 4, y + 6, 22);
+  const bAl = B && !DHS.done && !DHX.win ? hudTapa(B.x, B.y, 62, w) : 1; c.save(); c.globalAlpha = bAl; panel(x - 6, y - 6, w + 12, 44);   // si el jefe asoma por detrás, la barra se aclara y solo queda entero el nombre
+  if (B && !DHS.done) { const f = B.intro > 0 ? 1 - B.intro / 3.2 : Math.max(0, B.hp / B.max); bar(x, y + 16, w, 14, f, `rgba(${DHV.boss.glow},${B.ph === 2 ? 1 : B.ph === 1 ? 0.8 : 0.6})`); c.fillStyle = 'rgba(255,255,255,.7)'; for (const m of [0.33, 0.66]) c.fillRect(x + w * m - 1, y + 16, 2, 14); c.restore();
+    c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; if (bAl < 0.98) { c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(6,14,28,.92)'; c.strokeText(`${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, cxm, y + 11); } c.fillText(DHX.win ? '¡Derrotado!' : `${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, cxm, y + 11); }
+  else { c.restore(); const p = DHS.done ? 1 : dhProg(); bar(x, y + 16, w, 14, p, '#4ade80'); c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 13px Segoe UI, sans-serif'; const tx = DHS.done ? '¡Reino liberado!' : `${DHV.prog} · ${dhPct(p)}`; c.fillText(tx, cxm + 11, y + 11); dhIcon(c, DHS.done ? 'tulipan' : DHV.icon, cxm - c.measureText(tx).width / 2 - 4, y + 6, 22);
     if (!DHS.done) { c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x + w * DH_END - 1, y + 14, 2, 18); } }
   // combo
   if (DHX.combo >= 3 && !DHX.wPop) { const k = clamp(1 - (DHX.t - DHX.comboT) / 1.5, 0, 1), sz = 20 + Math.min(16, DHX.combo / 12); c.textAlign = 'center'; c.globalAlpha = 0.45 + 0.55 * k; c.font = `900 ${Math.round(sz)}px Segoe UI, sans-serif`; c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 5;
