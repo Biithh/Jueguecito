@@ -408,7 +408,7 @@ function drawMinero(c, x, y, a, o) {
   // hombros (camiseta cian y brazos)
   for (const s2 of [-1, 1]) hrect(-8, s2 * r * 0.85 - 5, 12, 10, hurt ? '#fca5a5' : '#0891b2', '#164e63', 1.5);
   // brazo con pico
-  const arq = o.pl && RFX.find(q => q.k === 'arquero' && q.q === o.pl); if (arq) { for (const s of [-1, 1]) { ctx.save(); ctx.translate(6, s * r * 0.75); ctx.rotate(-s * (s > 0 ? 0.55 : 0.3)); hrect(0, -3, s > 0 ? 15 : 24, 6, '#c08457', '#7c4a2d', 1); ctx.restore(); } efPieza(ctx, 4, r * 1.5 - 4 * Math.max(0, 1 - arq.t * 9), 0, 58, 0, 1, 0.4); }
+  const arq = o.pl && RFX.find(q => q.k === 'arquero' && q.q === o.pl); if (arq) { for (const s of [-1, 1]) { ctx.save(); ctx.translate(6, s * r * 0.75); ctx.rotate(-s * (s > 0 ? 0.55 : 0.3)); hrect(0, -3, s > 0 ? 15 : 24, 6, '#c08457', '#7c4a2d', 1); ctx.restore(); } o.pl.c.id === 'minero' ? mnArco(ctx, r * 1.5, 0, 3.4, Math.max(0, 1 - arq.t * 9)) : efPieza(ctx, 4, r * 1.5 - 4 * Math.max(0, 1 - arq.t * 9), 0, 58, 0, 1, 0.4); }
   ctx.save(); ctx.translate(6, r * 0.7); ctx.rotate(-0.6 + sw * 1.1); if (arq) ctx.globalAlpha = 0;
   hrect(0, -3, 12, 6, '#c08457', '#7c4a2d', 1);
   hrect(10, -2, 24, 4, '#7c4a2d');
@@ -2035,7 +2035,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'hammer': drawTdHammer(b, x, y); break;   // Mjolnir (82-thor.js)
     case 'arrowp': case 'chain':
-      if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
+      if (b.style === 'arrowp' && P && P.c.id === 'minero') { if (Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI); mnFlecha(ctx, x, y, a, 4, game.t); break; }
       if (b.style === 'arrowp') { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.75; ctx.drawImage(cdSoft('150,255,190'), -92, -6, 104, 12); ctx.drawImage(cdSoft('255,250,205'), -58, -2.5, 74, 5); ctx.restore(); }   // estela de viento
       if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, b.style === 'chain' ? 36 : 44, a)) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -2045,7 +2045,7 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'chain' && P && !efCadena(ctx, P.x - (b.x - x) + Math.cos(a) * 16, P.y - (b.y - y) + Math.sin(a) * 16, x - Math.cos(a) * 15, y - Math.sin(a) * 15, 9, game.t, 0.45)) { ctx.strokeStyle = 'rgba(156,163,175,.8)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x), P.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
       break;
     case 'sphere':
-      if (efProy(ctx, b, x, y, a, b.r, '#9b7bff', 0.6)) break;
+      efAspas(ctx, x, y, b.r * 1.95, game.t * 15, '#8f6bff', a); if (efProy(ctx, b, x, y, a, b.r, '#9b7bff', 0.6)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#a78bfa'; circle(x, y, b.r * 1.3); ctx.fill();
       ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ede9fe'; ctx.lineWidth = 3;

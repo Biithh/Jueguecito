@@ -1472,3 +1472,10 @@ function topoSismo(cx, cy) {   // Terremoto del Topo: cada sacudida raja el suel
     g.restore();
   }
 }
+function efAspas(g, x, y, R, rot, col, dir) {   // cuatro aspas de viento que giran como un gran shuriken: estela difuminada, hoja clara con filo y rachas que se quedan atrás
+  const low = OPT.fx === 'bajo'; g.save(); g.translate(x, y); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 3 : 7); i++) { const u = (game.t * 2.6 + i / 7) % 1, l = (i - 3) * R * 0.21, q = -R * (0.5 + u * 1.5); g.globalAlpha = 0.6 * Math.sin(u * Math.PI); g.strokeStyle = i % 2 ? '#fff' : '#d9ccff'; g.lineWidth = 2.6 - u * 1.4; g.beginPath(); const c = Math.cos(dir), s = Math.sin(dir), w = Math.sin(u * 6 + i) * 6; g.moveTo(c * q - s * l, s * q + c * l); g.quadraticCurveTo(c * (q - R * 0.3) - s * (l + w), s * (q - R * 0.3) + c * (l + w), c * (q - R * 0.62) - s * l * 0.8, s * (q - R * 0.62) + c * l * 0.8); g.stroke(); }
+  const hoja = () => { g.beginPath(); g.moveTo(R * 0.2, -R * 0.34); g.bezierCurveTo(R * 0.55, -R * 0.42, R * 0.86, -R * 0.3, R, R * 0.1); g.bezierCurveTo(R * 0.74, -R * 0.02, R * 0.52, R * 0.06, R * 0.3, R * 0.3); g.closePath(); };
+  for (let e = low ? 0 : 2; e >= 0; e--) for (let k = 0; k < 4; k++) { g.save(); g.rotate(rot - e * 0.24 + k * TAU / 4); hoja(); g.globalAlpha = (e ? 0.3 - e * 0.09 : 0.94); const G = g.createLinearGradient(R * 0.2, 0, R, 0); G.addColorStop(0, col); G.addColorStop(0.45, '#cdbcff'); G.addColorStop(1, '#ffffff'); g.fillStyle = G; g.fill(); if (!e) { g.strokeStyle = shade(col, -0.62); g.lineWidth = 2; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.globalAlpha = 0.9; g.beginPath(); g.moveTo(R * 0.36, -R * 0.26); g.bezierCurveTo(R * 0.6, -R * 0.3, R * 0.8, -R * 0.2, R * 0.92, 0); g.stroke(); } g.restore(); }
+  g.restore();
+}
