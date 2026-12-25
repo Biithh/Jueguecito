@@ -1138,7 +1138,7 @@ function efPieza(g, i, x, y, largo, rot, al = 1, sombra = 1) {   // hoja fx-lanz
 }
 function efEspadazo(g, o, cx, cy) {   // espada copiada: una vuelta entera con la hoja, estela que se cierra detrás y destello al acabar
   const Q = o.q || o, u = o.t / o.life, x = Q.x - cx, y = Q.y - cy, e = u < 0.75 ? 1 - (1 - u / 0.75) ** 2.2 : 1, v = u < 0.72 ? 1 : 1 - (u - 0.72) / 0.28, a = o.a - 0.5 + e * (TAU + 0.5), L = o.R - 14; g.save();
-  if (u < 0.86) for (let k = 0; k < 3; k++) efTajo(g, x, y, o.R, a - k * 1.75 * Math.min(1, u * 5), 2, 1, Math.min(0.95, u * 0.75 + k * 0.17), o.col, v * (0.95 - k * 0.28));
+  if (u < 0.86) { efTajo(g, x, y, o.R, a, 2, 1, Math.min(0.95, u * 0.75), o.col, v * 0.6); const b = Math.min(3.8, e * 6); if (b > 0.1) for (const [r, w, k] of [[1, 12, 1], [0.8, 7, 0.75], [0.6, 4, 0.5]]) alCola(g, x, y, o.R * r - w * 0.4, a, b * k, w, o.col, v); }
   const pon = (b, al, s) => efPieza(g, 1, x + Math.cos(b) * (L * 0.5 + 12), y + Math.sin(b) * (L * 0.5 + 12), L * Math.min(1, 0.4 + u * 8), b, al, s); if (OPT.fx !== 'bajo') for (let k = 3; k > 0; k--) pon(a - k * 0.13 * (1 - u), 0.16 * v, 0); pon(a, v, 1);
   g.globalCompositeOperation = 'lighter'; if (OPT.fx !== 'bajo') for (let i = 0; i < 12; i++) { const q = i / 12, w = clamp((e * 1.08 - q) * 4, 0, 1); if (w <= 0 || w >= 1) continue; const b = o.a - 0.5 + q * TAU, d = o.R * (0.8 + 0.25 * srnd(i, 5801) + 0.2 * w), s = 9 * Math.sin(Math.PI * w); g.globalAlpha = 1; g.fillStyle = '#fff4fb'; g.beginPath(); for (let j = 0; j < 8; j++) { const c = j * TAU / 8 + q * 5, p = j % 2 ? s * 0.28 : s; g.lineTo(x + Math.cos(b) * d + Math.cos(c) * p, y + Math.sin(b) * d + Math.sin(c) * p); } g.fill(); }
   g.restore();

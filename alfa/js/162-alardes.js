@@ -121,7 +121,7 @@ aiReg('mh', { air(o, f, x, y, g) {
 
 // ---------------------------------------------------------------- piezas comunes: la cola curva de algo que gira y el filo recto de una estocada
 function alCola(g, x, y, r, a, barre, w, col, al) {   // media luna muy fina: punta deshecha atrás y cuerpo junto a lo que se mueve; cuerpo oscuro, color y nervio claro
-  const n = 14, cap = (k, c, q) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const u = i / n, b = a - barre * (1 - u), h = w * k * u * u * (u > 0.93 ? (1 - u) / 0.07 : 1); A.push([x + Math.cos(b) * (r + h), y + Math.sin(b) * (r + h)]); B.push([x + Math.cos(b) * (r - h), y + Math.sin(b) * (r - h)]); } g.globalAlpha = al * q; g.fillStyle = c; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); };
+  const n = Math.max(10, Math.ceil(barre * 13)), cap = (k, c, q) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const u = i / n, b = a - barre * (1 - u), h = w * k * u * u * (u > 0.93 ? (1 - u) / 0.07 : 1); A.push([x + Math.cos(b) * (r + h), y + Math.sin(b) * (r + h)]); B.push([x + Math.cos(b) * (r - h), y + Math.sin(b) * (r - h)]); } g.globalAlpha = al * q; g.fillStyle = c; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); };
   g.save(); g.globalCompositeOperation = 'source-over'; cap(1.5, shade(col, -0.6), 0.4); cap(1, col, 0.8); cap(0.36, '#ffffff', 0.9); g.restore();
 }
 function alFilo(g, x0, y0, x1, y1, w, col, u, sem) {   // tajo recto de lado a lado: entra de golpe, se afina y al final se parte en astillas de luz
@@ -131,4 +131,15 @@ function alFilo(g, x0, y0, x1, y1, w, col, u, sem) {   // tajo recto de lado a l
   hoja(k * 1.45, 1.5, 0.45, shade(col, -0.65), -0.04, 1.06); hoja(k, 0, 0.95, col, 0, 1.03); hoja(k * 0.42, 0, 1, '#ffffff', 0.05, 1);
   for (let i = 0; i < (OPT.fx === 'bajo' ? 4 : 9); i++) { const v = srnd(i, sem + 1), s = srnd(i, sem + 2) < 0.5 ? -1 : 1, d = s * (w * 0.8 + 30 * rkOut(u) * srnd(i, sem + 3)), l = (14 + 34 * srnd(i, sem + 4)) * (1 - u); g.globalAlpha = al; g.strokeStyle = i % 3 ? col : '#ffffff'; g.lineWidth = 3.2 * (1 - u); efPua(g, L * v + 40 * u + l, d, L * v + 40 * u - l, d * 0.8); }
   g.restore();
+}
+
+// ---------------------------------------------------------------- vuelta entera con el arma: la hoja grande barre el círculo y tres filos finos se cierran detrás de ella
+const AL_ARMA = { segador: 0, explorador: 1 };   // qué pieza de fx-lanza usa cada uno
+function alGrande(Q, s) { return !!(s && s.arc > 5.5 && AL_ARMA[Q.c.id] !== undefined && !Q.c.skin && artGet('fx-lanza')); }
+function alGiro(g, Q, x, y, R, cur, barrido, dir, f, col, al) {
+  const i = AL_ARMA[Q.c.id], L = R - 16, sale = Math.min(1, 0.55 + f * 5) * (f > 0.72 ? 1 - (f - 0.72) * 1.6 : 1), low = OPT.fx === 'bajo', b = Math.min(barrido, 3.6) * (f < 0.45 ? 1 : Math.max(0, 1 - (f - 0.45) / 0.5)); g.save();
+  efTajo(g, x, y, R, cur, Math.min(barrido, 2.2), dir, Math.min(0.95, 0.2 + f), col, al * 0.6);
+  if (b > 0.1) for (const [r, w, k] of low ? [[1, 11, 1]] : [[1, 11, 1], [0.8, 6, 0.72], [0.6, 4, 0.5]]) if (dir > 0) alCola(g, x, y, R * r - w * 0.4, cur, b * k, w, col, al); else { g.save(); g.translate(x, y); g.scale(1, -1); alCola(g, 0, 0, R * r - w * 0.4, -cur, b * k, w, col, al); g.restore(); }
+  const pon = (a, q, s) => { g.save(); if (dir * (i ? 1 : -1) < 0) { g.translate(x, y); g.scale(1, -1); g.translate(-x, -y); a = -a; } efPieza(g, i, x + Math.cos(a) * (L * sale * 0.5 + 10), y + Math.sin(a) * (L * sale * 0.5 + 10), L * sale, a, q, s); g.restore(); }, v = Math.min(1, (1 - f) * 3.2);
+  if (!low && f < 0.45) for (let k = 3; k > 0; k--) pon(cur - dir * k * 0.16, 0.17 * v, 0); pon(cur, v, 1); g.restore();
 }
