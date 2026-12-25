@@ -3,6 +3,7 @@
 // Las hojas salen de arte/efectos.py (humo y fuego calculados en 3D). Solo dibuja: no toca daños ni posiciones. Las usan `rings`, `particles` y `explosionAt`, o sea, casi todas las habilidades. Prefijo: ef
 const EF_JABON = '#bfe9fe';   // color reservado a las pompas: su reventón moja en vez de quemar
 const EF_PIXEL = '#9b72f6';   // color reservado al plátano de Gemini: estalla en píxeles (98-gemini.js), sin humo
+const EF_RASEN = '#5fa9fb', EF_MALD = '#3b83f6';   // Rasengan y puño divergente: su estallido lo dibujan efRasenB y efMaldita
 const EF_PINTA = '#22d3ef';   // color reservado al globo de pintura: salpica y deja mancha
 const EF_BOOM = 0.33;   // vida de la onda que deja explosionAt: así el invitado en línea también sabe que ahí ha estallado algo
 const efT = new Map(), efB = [], efS = [];   // tintes guardados, estallidos y quemaduras del suelo
@@ -68,7 +69,7 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
       for (let k = 0; k < N; k++) { const a = k * TAU / N + E.k * 6 + srnd(k, 4301) * 0.3, d = E.R * (0.3 + 0.75 * v * (0.6 + 0.4 * srnd(k, 4302))), l = E.R * 0.2 * (1 - u) + 2, w = Math.max(0.8, E.R * 0.035 * (1 - u * 0.6)); g.save(); g.rotate(a); g.beginPath(); g.moveTo(d - l, 0); g.quadraticCurveTo(d, -w * 1.6, d + w, 0); g.quadraticCurveTo(d, w * 1.6, d - l, 0); g.fill(); g.restore(); }
       for (let k = 0; k < N / 3; k++) { const a = k * 2.39996 + E.k * 9, d = E.R * 0.8 * v * (0.4 + 0.6 * srnd(k, 4303)); if (u < 0.6 + 0.35 * srnd(k, 4304)) efPompa(g, Math.cos(a) * d, Math.sin(a) * d - 14 * u, E.R * (0.09 + 0.1 * srnd(k, 4305)), 1, k + E.k); } g.restore(); g.globalAlpha = 1; continue;
     }
-    if (E.col === EF_PIXEL) continue;
+    if (E.col === EF_PIXEL || E.col === EF_RASEN || E.col === EF_MALD) continue;
     if (E.col === EF_PINTA) {   // globo de pintura: corona de goterones que vuela y cae; la mancha se queda en el suelo (efSuelo)
       const v = 1 - Math.pow(1 - u, 2.4), N = OPT.fx === 'bajo' ? 9 : 24, al = 1 - Math.pow(u, 4); g.save(); for (const [dx, dy, c, z] of [[3, 7, '#08333d', 1], [0, 0, '#17b3cf', 1], [-1, -1, '#8df4ff', 0.42]]) { g.fillStyle = c; for (let k = 0; k < N; k++) { const a = k * TAU / N + E.k * 6 + srnd(k, 4311) * 0.3, q = srnd(k, 4312), d = E.R * (0.2 + 0.95 * v * (0.55 + 0.45 * q)), h = Math.sin(Math.PI * Math.min(1, u * 1.15)) * 26 * q, s = E.R * (0.045 + 0.075 * srnd(k, 4313)) * (1 - 0.55 * u) * z, L = s * (1 + 2.6 * (1 - u)); g.globalAlpha = al * (c === '#08333d' ? 0.35 : 1); g.save(); g.translate(x + Math.cos(a) * d + dx, y + Math.sin(a) * d - (c === '#08333d' ? 0 : h) + dy); g.rotate(a); g.beginPath(); g.moveTo(s, 0); g.bezierCurveTo(s, s, -s * 0.6, s * 0.9, -L, 0); g.bezierCurveTo(-s * 0.6, -s * 0.9, s, -s, s, 0); g.fill(); g.restore(); } }
       if (u < 0.45) efSalpicon(g, x, y, E.R * (0.4 + 0.5 * v), '#1fc4e0', 1 - u / 0.45, E.k); g.restore(); g.globalAlpha = 1; continue;
@@ -98,6 +99,8 @@ function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra
   for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; if (E.col === EF_JABON) {   // suelo mojado con espumita, no quemado
       efEspumon(g, x, y, E.R * 0.5, u, E.k); continue; }
     if (E.col === EF_PIXEL) continue;
+    if (E.col === EF_RASEN) {   // el suelo queda labrado en espiral
+      const q = E.R * 0.86, al = Math.min(1, u * 30) * Math.min(1, (1 - u) * 1.8); for (const [c, dx, dy, k] of [['34,24,16', 0, 0, 0.95], ['255,246,226', -1.6, -2.2, 0.28]]) { g.save(); g.globalAlpha = al * k; g.translate(x + dx, y + dy); g.rotate(E.k * TAU); g.drawImage(efEspiral(c, 4), -q, -q, q * 2, q * 2); g.restore(); } continue; }
     if (E.col === EF_PINTA) { efPintura(g, x, y, E.R * 0.62, '#16b4d2', E.k * 7, Math.min(1, (1 - u) * 2.6) * 0.95, Math.min(1, u * 26)); continue; }
     const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efCrater(g, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalAlpha = 1;
@@ -146,7 +149,7 @@ const efLs = new Map(); function efLlamas(c1, c2, c3) {   // hoja de doce llamas
   [c1, c2, c3].forEach((col, j) => { const q = document.createElement('canvas'); q.width = W; q.height = H; const e = q.getContext('2d'); e.drawImage(im, 0, j * h, n, h, 0, 0, W, H); e.globalCompositeOperation = 'multiply'; e.fillStyle = col; e.fillRect(0, 0, W, H); e.globalCompositeOperation = 'destination-in'; e.drawImage(im, 0, j * h, n, h, 0, 0, W, H); g.drawImage(q, 0, 0); });
   efLs.set(k, c); if (efLs.size > 24) efLs.delete(efLs.keys().next().value); return c;
 }
-const EF_LL = { rosa: ['#e8469a', '#ffb0d8', '#fff6fb'], coral: ['#cc5a30', '#f7a884', '#fff4ec'], sangre: ['#c4121c', '#ff5b3a', '#ffe3c4'], maldito: ['#1a050c', '#b3122a', '#ff8f7a'], fuego: ['#f4570c', '#ffb52e', '#fff6d8'], verde: ['#1fb455', '#86f2a4', '#f0fff2'], azul: ['#1c84f0', '#8ad4ff', '#f4fcff'], morado: ['#8a2be2', '#d49bff', '#fff4ff'], broly: ['#3fc21a', '#c6ff5a', '#fffff0'], oro: ['#f0a010', '#ffe45a', '#fffdf0'], fantasma: ['#5a6cf0', '#c4d0ff', '#ffffff'] };
+const EF_LL = { rosa: ['#e8469a', '#ffb0d8', '#fff6fb'], coral: ['#cc5a30', '#f7a884', '#fff4ec'], sangre: ['#c4121c', '#ff5b3a', '#ffe3c4'], maldito: ['#1a050c', '#b3122a', '#ff8f7a'], tinieblas: ['#050a1e', '#12307e', '#2f7cf0'], fuego: ['#f4570c', '#ffb52e', '#fff6d8'], verde: ['#1fb455', '#86f2a4', '#f0fff2'], azul: ['#1c84f0', '#8ad4ff', '#f4fcff'], morado: ['#8a2be2', '#d49bff', '#fff4ff'], broly: ['#3fc21a', '#c6ff5a', '#fffff0'], oro: ['#f0a010', '#ffe45a', '#fffdf0'], fantasma: ['#5a6cf0', '#c4d0ff', '#ffffff'] };
 function efLengua(g, tono, x, y, s, a, t, al, esp) {   // llama con la base en (x, y), de largo s, que apunta hacia a; devuelve false si la hoja aún no está
   const p = EF_LL[tono] || EF_LL.fuego, im = efLlamas(p[0], p[1], p[2]); if (!im) return false; const k = ((Math.floor(t * 17) % 12) + 12) % 12, h = s * 1.2, w = h * 0.8; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); if (esp) g.scale(-1, 1); g.globalAlpha = al; g.drawImage(im, (k % 4) * 128, (k >> 2) * 160, 128, 160, -w / 2, -h * 0.93, w, h); g.restore(); return true;
 }
@@ -1344,7 +1347,7 @@ function efCronch(g, o, cx, cy) {   // «¿Qué hay de nuevo, viejo?»: se come 
 const EF_LANZA = { recluta: ['granada', 380, 44, '255,214,120'], explorador: ['bombaAzul', 320, 46, '120,180,255'], mercenario: ['granadaLazo', 350, 44, '255,120,190'], velocista: ['pulso', -300, 40, '90,210,255'], mancha: ['globo', 380, 48, '90,225,245'] };
 function efLanzaMeta(d) { return d[1] < 0 ? H.near(-d[1]) : H.aim(d[1]); }
 function efLanzar(w) {   // al empezar el gesto: avisa a todos con el punto de caída
-  const d = P && P.c && !P.c.skin && EF_LANZA[P.c.id]; if (!d || w < 0.05) return; const m = efLanzaMeta(d); rfx({ k: 'lanza', x: m.x, y: m.y, id: P.c.id, life: w, q: P });
+  if (w > 0.05 && P && P.c && P.c.id === 'shinobi') rfx({ k: 'rasmano', x: P.x, y: P.y, life: w + 0.05, q: P }); const d = P && P.c && !P.c.skin && EF_LANZA[P.c.id]; if (!d || w < 0.05) return; const m = efLanzaMeta(d); rfx({ k: 'lanza', x: m.x, y: m.y, id: P.c.id, life: w, q: P });
 }
 function efLanzada(g, o, cx, cy) {
   const d = EF_LANZA[o.id], Q = o.q; if (!d || !Q) return; if (Q === P && !Q.dead) { const m = efLanzaMeta(d); o.x = m.x; o.y = m.y; }
@@ -1353,12 +1356,47 @@ function efLanzada(g, o, cx, cy) {
   g.save(); if (v > 0) { g.globalCompositeOperation = 'lighter'; const n = OPT.fx === 'bajo' ? 4 : 9, S = cdSoft(d[3]); for (let i = 1; i <= n; i++) { const q = v - i * 0.055; if (q <= 0) break; const [px, py, pz] = pt(q), r = s * 0.5 * (1 - i / (n + 2)); g.globalAlpha = 0.5 * (1 - i / (n + 1)); g.drawImage(S, px - r, py - pz - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 0.34; const w = s * 0.62; g.drawImage(cdSoft('0,0,0'), x - w * 0.8 + z * 0.25, y - w * 0.5 + 6, w * 1.6, w * 1.1); g.globalAlpha = 1; efEnser(g, d[0], x, y - z, s, gi, 0); g.restore();
 }
+function efRasen(g, x, y, r, t, al = 1) {   // esfera de viento: cáscara azul, hebras que giran en varios sentidos y corazón blanco
+  g.save(); g.translate(x, y); g.globalAlpha = al * 0.3; g.drawImage(cdSoft('4,14,40'), -r * 1.3 + 4, -r + 8, r * 2.6, r * 2.3); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.65; g.drawImage(cdSoft('70,150,255'), -r * 2.3, -r * 2.3, r * 4.6, r * 4.6); g.globalCompositeOperation = 'source-over';
+  const G = g.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.1, 0, 0, r); G.addColorStop(0, '#ffffff'); G.addColorStop(0.36, '#bfe4ff'); G.addColorStop(0.74, '#4b9cf5'); G.addColorStop(1, '#1b56c4'); g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.save(); g.clip();
+  for (const [c, v, sx, ro, k] of [['20,74,190', 13, 0.72, 0.5, 0.9], ['255,255,255', -17, 0.6, 2.2, 1], ['226,244,255', 23, 1, 0, 0.95]]) { g.save(); g.rotate(ro + t * v * 0.12); g.scale(1, sx); g.rotate(t * v); g.globalAlpha = al * k; const q = r * 1.25; g.drawImage(efEspiral(c, 3), -q, -q, q * 2, q * 2); g.restore(); } g.restore();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.9; g.drawImage(cdSoft('255,255,255'), -r * 0.62, -r * 0.62, r * 1.24, r * 1.24); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#f4fbff';   // jirones que se escapan por el borde
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 3 : 7); i++) { const a = i * TAU / 7 + t * 15, L = 0.8 + 0.5 * srnd(i, 8201), P = []; for (let j = 0; j <= 5; j++) { const v = j / 5, b = a - v * L; P.push([Math.cos(b) * r * (1 + v * 0.32), Math.sin(b) * r * (1 + v * 0.32)]); } g.globalAlpha = al * 0.8; g.fill(efTrazo(P, r * 0.13, i)); }
+  g.restore();
+}
+function efRasenMano(g, o, cx, cy) {   // mientras carga el golpe, la esfera crece en la palma y chupa aire
+  const Q = o.q; if (!Q || Q.dead) return; const u = Math.min(1, o.t / o.life), e = 1 - (1 - u) ** 2, a = Q.angle, r = 5 + 13 * e, x = Q.x - cx + Math.cos(a) * (Q.r + 10 + r * 0.6), y = Q.y - cy + Math.sin(a) * (Q.r + 10 + r * 0.6);
+  if (OPT.fx !== 'bajo') { g.save(); g.fillStyle = '#dff1ff'; for (let i = 0; i < 9; i++) { const f = (o.t * 2.6 + srnd(i, 8211)) % 1, b0 = i * TAU / 9 + srnd(i, 8212), P = []; for (let j = 0; j <= 5; j++) { const v = clamp(f + j * 0.05, 0, 1), d = r + (1 - v) * 40, b = b0 + v * 2.6; P.push([x + Math.cos(b) * d, y + Math.sin(b) * d]); } g.globalAlpha = 0.75 * Math.sin(Math.PI * f); g.fill(efTrazo(P, 3.4, i)); } g.restore(); }
+  efRasen(g, x, y, r, o.t, Math.min(1, u * 5));
+}
+function efRasenB(g, o, cx, cy) {   // la esfera taladra al enemigo y se abre en un remolino que barre el suelo
+  const low = OPT.fx === 'bajo', x = o.x - cx, y = o.y - cy, R = o.R, t = o.t, v = clamp((t - 0.13) / (o.life - 0.13), 0, 1), e = 1 - (1 - v) ** 3, f = 1 - v; if (x < -R * 2 || y < -R * 2 || x > VW + R * 2 || y > VH + R * 2) return;
+  if (v > 0) { const r = R * (0.3 + 0.82 * e), al = Math.min(1, f * 1.7); g.save();
+    for (let i = 0; i < (low ? 5 : 12); i++) { const b = i * TAU / (low ? 5 : 12) + v * 2.2 + srnd(i, 8221), d = r * (0.82 + 0.3 * srnd(i, 8222)); efBocanada(g, x + Math.cos(b) * d, y + Math.sin(b) * d - 8 * v, R * (0.16 + 0.2 * v), v, null, 0.55 * f * Math.min(1, v * 8), i); }
+    efCiclon(g, x, y, r, t * 1.5, al * 0.95, '64,140,250', '226,243,255', 1, true);
+    for (const [n, w, c, l, k] of low ? [[5, 0.13, '#ffffff', 1.5, 0]] : [[7, 0.2, '#2f7cf0', 1.75, 0.1], [7, 0.12, '#bfe2ff', 1.6, 0], [7, 0.05, '#ffffff', 1.5, -0.06]]) { g.globalAlpha = al; g.fillStyle = c; for (let i = 0; i < n; i++) { const b0 = i * TAU / n + t * 9 * (0.5 + 0.5 * f) + k, P = []; for (let j = 0; j <= 9; j++) { const z = j / 9, d = r * (1.16 - z * 0.86), b = b0 - z * l; P.push([x + Math.cos(b) * d, y + Math.sin(b) * d]); } P.reverse(); g.fill(efTrazo(P, R * w * f + 1, i)); } }   // aspas de aire
+    if (v < 0.5) { const q = R * (0.5 + e), z = 1 - v * 2; g.globalCompositeOperation = 'lighter'; g.globalAlpha = z; g.drawImage(cdSoft('150,205,255'), x - q, y - q, q * 2, q * 2); g.globalAlpha = z * z; g.drawImage(cdSoft('255,255,255'), x - q * 0.6, y - q * 0.6, q * 1.2, q * 1.2); g.globalCompositeOperation = 'source-over'; } g.restore();
+    efOnda(g, x, y, R * (0.4 + 0.85 * e), Math.min(0.97, v * 1.2), '#bfe2ff', f, low); }
+  if (v < 0.35) efRasen(g, x, y, 20 + 22 * Math.min(1, t / 0.13) + 26 * v, t * 1.6, 1 - v / 0.35); g.globalAlpha = 1;
+}
+function efMaldita(g, o, cx, cy) {   // puño divergente: golpe seco y, con retraso, la energía maldita sale por la espalda del enemigo
+  const low = OPT.fx === 'bajo', x = o.x - cx, y = o.y - cy, R = o.R, a = o.a, t = o.t, D = 0.16, k = Math.round(o.x * 3 + o.y); if (x < -R * 2 || y < -R * 2 || x > VW + R * 2 || y > VH + R * 2) return; g.save();
+  if (t < 0.24) efImpacto(g, x, y, a, '#e2e8f0', t / 0.24, 46, k, false);
+  if (t < D) { const f = t / D; g.globalAlpha = 0.85 * f; g.drawImage(cdSoft('6,14,44'), x - 50, y - 50, 100, 100); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#7fbaff'; for (let i = 0; i < 8; i++) { const b = i * TAU / 8 + srnd(i, 8231), d = 58 * (1 - f) + 8; g.globalAlpha = f; efPuaR(g, x + Math.cos(b) * (d + 18), y + Math.sin(b) * (d + 18), x + Math.cos(b) * d, y + Math.sin(b) * d, 3); } g.restore(); return; }   // se encoge antes de reventar
+  const v = clamp((t - D) / (o.life - D), 0, 1), e = 1 - (1 - v) ** 3, f = 1 - v, al = Math.min(1, f * 2.2), n = low ? 9 : 17;
+  g.globalAlpha = 0.6 * al; const s = R * (0.6 + 0.5 * e); g.drawImage(cdSoft('5,12,40'), x - s, y - s, s * 2, s * 2);
+  for (const [z, tono, q] of [[1.22, 'tinieblas', 0], [1, 'azul', 1]]) for (let i = 0; i < n; i++) { const c = (i + 0.5) / n * TAU - Math.PI, b = a + c + (srnd(i + q * 40, 8232) - 0.5) * 0.35, lejos = 0.55 + 0.75 * Math.max(0, Math.cos(c)) ** 1.6, w = clamp(v * 1.25 - srnd(i, 8233) * 0.12, 0, 1), d = R * lejos * (0.1 + 0.62 * (1 - (1 - w) ** 3)), L = R * lejos * (0.62 + 0.4 * srnd(i, 8234)) * Math.sin(Math.PI * Math.min(1, 0.22 + w * 0.78)) * z; if (L > 3) efLengua(g, tono, x + Math.cos(b) * d, y + Math.sin(b) * d, L, b + 0.3 * Math.sin(t * 9 + i), t + i * 0.37, al, i % 2); }
+  g.globalCompositeOperation = 'lighter'; const h = Math.max(0, 1 - v * 2.4); if (h > 0) { const q = R * (0.45 + 0.7 * e); g.globalAlpha = h; g.drawImage(cdSoft('90,165,255'), x - q, y - q, q * 2, q * 2); g.globalAlpha = h * h; g.drawImage(cdSoft('255,255,255'), x - q * 0.5, y - q * 0.5, q, q); } g.restore();
+  if (!low && v < 0.7) for (let i = 0; i < 4; i++) { const b = a + (i - 1.5) * 0.55, L = R * (0.7 + 0.9 * e) * (0.8 + 0.4 * srnd(i, 8235)); efRelamp(g, x, y, x + Math.cos(b) * L, y + Math.sin(b) * L, '96,170,255', k + i * 9 + Math.floor(t * 22), (1 - v / 0.7), 3.4); }
+  efArco(g, x, y, R * (0.4 + 1.05 * e), Math.min(0.97, v * 1.15), '#8ec5ff', f, a, 1.9); g.globalAlpha = 1;
+}
+function efPuaR(g, x0, y0, x1, y1, w) { const d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d * w, ny = (x1 - x0) / d * w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.closePath(); g.fill(); }   // púa que se afila hacia (x0, y0)
 function drawGestos(cx, cy) {
   for (const Q of players) if (Q.rush ? Q.rush.dragon && Q.rush.water : Q._agH && Q._agD) { efCorriente(ctx, Q, cx, cy); if (Q.rush && !Q.dead) efCabezaAgua(ctx, Q, cx, cy); }
   for (const o of RFX) if (o.k === 'recompone') efRecompone(ctx, o, cx, cy);
   for (const Q of players) if (Q.flyF > 0 && !Q.dead) { const a = Q.angle || 0, u = 1 - Math.min(1, Q.flyF / 2.6), r = 4 + 12 * u + (Q.flyF < 0.6 ? 2.5 * Math.sin(game.t * 40) : 0), x = Q.x - cx + Math.cos(a) * 40, y = Q.y - cy + Math.sin(a) * 40;
     if (OPT.fx !== 'bajo') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { const f = (game.t * 2.2 + srnd(i, 4211)) % 1, b = i * TAU / 8 + srnd(i, 4212), d = (1 - f) * (22 + r * 1.6); ctx.globalAlpha = f * 0.9; ctx.drawImage(cdSoft('186,150,255'), x + Math.cos(b) * d - 5, y + Math.sin(b) * d - 5, 10, 10); } ctx.restore(); } efBola(ctx, x, y, r, '#8b5cf6', 1, game.t * 3); ctx.globalAlpha = 1; }
-  for (const o of RFX) if (o.k === 'cronch') efCronch(ctx, o, cx, cy); else if (o.k === 'lanza') efLanzada(ctx, o, cx, cy);
+  for (const o of RFX) if (o.k === 'cronch') efCronch(ctx, o, cx, cy); else if (o.k === 'lanza') efLanzada(ctx, o, cx, cy); else if (o.k === 'rasmano') efRasenMano(ctx, o, cx, cy); else if (o.k === 'rasboom') efRasenB(ctx, o, cx, cy); else if (o.k === 'maldita') efMaldita(ctx, o, cx, cy);
   for (const o of RFX) if (o.k === 'mordisco') efMordisco(ctx, o, cx, cy); else if (o.k === 'espadazo') efEspadazo(ctx, o, cx, cy); else if (o.k === 'estrellazo') efEstrellazo(ctx, o, cx, cy); else if (o.k === 'crecida') efCrecida(ctx, o, cx, cy); else if (o.k === 'gdragon') efGanchoDragon(ctx, o, cx, cy); else if (o.k === 'robar') efRobar(ctx, o, cx, cy); else if (o.k === 'invisible') efInvisible(ctx, o, cx, cy); else if (o.k === 'latigo') brLatigo(ctx, o, cx, cy); else if (o.k === 'apagon') efApagon(ctx, o, cx, cy); else if (o.k === 'nitro') efNitro(ctx, o, cx, cy); else if (o.k === 'sellomago') efSelloMago(ctx, o, cx, cy); else if (o.k === 'danzafuego') efDanzaFuego(ctx, o, cx, cy); else if (o.k === 'salva') efSalva(ctx, o, cx, cy);
   for (const o of RFX) if (o.k === 'finpacto') { const Q = o.q || o, x = Q.x - cx, y = Q.y - cy, u = o.t / o.life, e = 1 - (1 - u) ** 3;   // el pacto se cierra: el velo violeta se contrae y estalla en esquirlas
     ctx.save(); if (u < 0.4) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9 * (1 - u / 0.4); const s = 62 * (1 - u * 1.6); ctx.drawImage(cdSoft('150,70,255'), x - s, y - s, s * 2, s * 2); } efOnda(ctx, x, y, 14 + 62 * e, Math.min(0.95, u), '#a855f7', 1 - u, true);

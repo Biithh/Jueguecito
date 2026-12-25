@@ -30,8 +30,7 @@ function bxBlackFlashFx(hit) {
 }
 // puño divergente (C): golpe y explosión de energía maldita azul con retraso
 function bxDivergentFx(t) {
-  rkGlow(t.x, t.y, 40, 0.15, '255,255,255'); jkPow(t.x, t.y, 22, 0.18);
-  later(0.18, () => { rkGlow(t.x, t.y, 110, 0.3, BX_BLUE); rkRing(t.x, t.y, 10, 100, 0.4, 9, BX_BLUE, 6); rkRing(t.x, t.y, 6, 70, 0.3, 4, '255,255,255', 0); for (let i = 0; i < 10; i++) rfx({ k: 'bxflame', x: t.x + rand(-30, 30), y: t.y + rand(-30, 30), z: 0, vz: rand(40, 110), life: rand(0.4, 0.7), s: rand(8, 14) }); game.shake = Math.max(game.shake, 6); });
+  rfx({ k: 'maldita', x: t.x, y: t.y, a: Math.atan2(t.y - P.y, t.x - P.x), R: 90, life: 0.8 }); later(0.18, () => { game.shake = Math.max(game.shake, 6); });
 }
 // forma maldita: marcas de Sukuna, aura roja con llamas negras y cortes que marcan el suelo
 function bxCurseFx(Q, cx, cy, lay) {
@@ -62,7 +61,6 @@ function drawBoxAir(cx, cy) {
     else if (o.k === 'bxwarp') { const r = 20 + f * 60; g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = '#0b0b0f'; g.lineWidth = 6 * (1 - f) + 1; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, rr = r + Math.sin(a * 5 + o.t * 30) * 6; i ? g.lineTo(o.x - cx + Math.cos(a) * rr, o.y - cy + Math.sin(a) * rr) : g.moveTo(o.x - cx + Math.cos(a) * rr, o.y - cy + Math.sin(a) * rr); } g.closePath(); g.stroke(); }
     else if (o.k === 'bxkanji') { const s = rkBack(Math.min(1, f * 5)); g.save(); g.translate(o.x - cx, o.y - cy - f * 10); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = '900 28px serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#7f1d1d'; g.strokeText('黒閃', 0, 0); g.fillStyle = '#0b0b0f'; g.fillText('黒閃', 0, 0); g.restore(); }
     else if (o.k === 'bxdark') { g.globalAlpha = 0.35 * (1 - f); g.fillStyle = '#1a0505'; g.fillRect(0, 0, VW, VH); }
-    else if (o.k === 'bxflame') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f) * 0.9; const s = o.s * (1 - f * 0.5); g.drawImage(rkGlowSpr(BX_BLUE), o.x - cx - s, o.y - cy - o.z - s * 1.3, s * 2, s * 2.6); g.globalCompositeOperation = 'source-over'; }
   }
   g.globalAlpha = 1;
   for (const Q of players) if (!Q.dead && Q.c.id === 'boxeador') bxCurseFx(Q, cx, cy, 1);
