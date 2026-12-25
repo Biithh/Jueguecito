@@ -312,6 +312,10 @@ function drawInspectHud() {
 function drawLobbyHud() {
   if (cdCineOn() || Eco.m?.cine()) return;   // mientras la luz va al portal, sin carteles
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
+  if (hudAlto()) {
+    const w = Math.min(300, VW - 290), x = VW - 14 - w / 2, mon = `${getCoins()} monedas`; panel(VW - 14 - w, 18, w, 66); ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.fillText(state === 'netguest' ? 'Base de tu amigo' : 'Tu base', x, 41);
+    ctx.fillStyle = '#facc15'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.fillText(mon, x, 59); ctx.fillStyle = '#a9b4c6'; ctx.font = '13px Segoe UI, sans-serif'; ctx.fillText(players.length > 1 ? `${players.length} jugadores` : 'Acércate a un sitio y toca Usar', x, 76, w - 14); drawLobbyGuide(); ctx.textAlign = 'left'; return;
+  }
   panel(VW / 2 - 210, 18, 420, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(state === 'netguest' ? 'Base de tu amigo' : 'Tu base', VW / 2, 42);

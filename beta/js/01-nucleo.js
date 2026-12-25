@@ -8,6 +8,9 @@ let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
 let sueloParte = 0;   // qué mitad del suelo se está pintando (suelos.js): 0 todo, 1 solo lo fijo, 2 solo lo que se mueve
 // móvil: pantalla táctil sin ratón → joystick, apuntado y disparo automáticos, y la cámara un poco más alejada
 let MOBILE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+// En el móvil no hay ratón ni teclas: las descripciones nombran los botones de la pantalla.
+const DEDOS = [[/\(R, la rueda del ratón o del 1 al \d\)/g, '(botón de cambiar)'], [/\bdel clic derecho/g, 'de la habilidad'], [/\(?tecla (C|Q|R|V)\)?/g, 'botón $1'], [/(?:el |con el |con )?clic derecho mantenido/gi, 'mantén el botón de habilidad'], [/ ?\(?(?:o|\/) ?Espacio\)?/g, ''], [/Mantén (?:el )?clic derecho/g, 'Mantén el botón de habilidad'], [/\b[Cc]on (?:el )?clic derecho/g, 'con la habilidad'], [/(el )?\b[Cc]lic derecho/g, 'el botón de habilidad'], [/Mantén el clic/g, 'Mantén el botón de ataque'], [/Haz clic/g, 'Toca el ataque'], [/haz clic/g, 'toca el ataque'], [/(el )?\bclic( izquierdo)?/g, 'el botón de ataque'], [/\b(la|con|otra) Q\b/g, '$1 ulti'], [/\(Q\)/g, '(ulti)'], [/\bQ:/g, 'Ulti:'], [/\bcon (?:la )?C\b/g, 'con la segunda técnica'], [/\bEspacio\b/g, 'la habilidad'], [/([Mm])ueve el ratón/g, '$1ueve el dedo'], [/([Pp])ulsa Q\b/g, '$1ulsa la ulti'], [/\bcon el ratón/g, 'con el dedo'], [/(siguiendo|sigue|siguen) el ratón/g, '$1 tu dedo'], [/\b[Cc]lic sobre/g, 'toca'], [/\bal ratón/g, 'a donde apuntas'], [/hacia el ratón/g, 'hacia donde apuntas']];
+const dedos = s => { if (MOBILE && typeof s === 'string') for (const [a, b] of DEDOS) s = s.replace(a, b); return s; };
 let NITIDEZ = 1;   // parte de los píxeles de la pantalla que se dibujan: baja sola si el equipo no llega (nitidezAuto, 15-online.js) o la fija el ajuste «Nitidez»
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2) * NITIDEZ;

@@ -888,6 +888,7 @@ function drawAvatar(c, x, y, a, o) {
     const R = c.r * o.scale * Math.min(1, Estilo.esc(c));   // halo oscuro: separa al personaje del suelo
     const al = 0.38 * (1 - Andares.dame(o, o.t || 0).h); if (al > 0.02) { ctx.fillStyle = `rgba(0,0,0,${al.toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill(); }   // en el aire no hay suelo pegado
   }
+  if(sceneQ)Destaca.borde(c,x,y,a,o);   // rodeado: borde que lo despega del montón (destaca.js)
   const figura=Figuras.draw(c,x,y,a,o);   // las figuras nuevas ya traen su luz: el volumen redondo las dejaba bajo un cristal
   if(!figura){
    drawAvatarRaw(c,x,y,a,o);
@@ -2803,6 +2804,7 @@ function hudRetrato(c) {
   H.k = k; H.t = performance.now(); if (H.cv.width !== N) H.cv.width = H.cv.height = N; const g = H.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, N, N);
   withCtx(g, () => { g.save(); g.scale(N / 60, N / 60); rrect(0, 0, 60, 60, 10); g.clip(); drawAvatar(c, 30, 32, !Taller.original ? Math.PI / 2 : -.58, { t: game.t, scale: !Taller.original ? 15 / c.r : 1.04, noShadow: true }); g.restore(); }); return H.cv;
 }
+const hudAlto = () => VW < 740 && VH > VW;   // móvil de pie: tiempo, bajas y monedas van juntos en una sola tarjeta a la derecha
 function drawHud() { Terreno.cierra();
   if ((state === 'netguest' && game.waiting && !Rescate.on) || (net.finG === 1 && state === 'gameover' && !$('over').classList.contains('show') && !Rescate.on)) {   // esperando a entrar en la base o la partida del amigo
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const L = ['']; for (const p of msg.split(' ')) { const s = (L[L.length - 1] + ' ' + p).trim(); if (ctx.measureText(s).width > Math.min(VW - 100, 620)) L.push(p); else L[L.length - 1] = s; }
@@ -2959,8 +2961,9 @@ function drawHud() { Terreno.cierra();
   }
   ctx.textAlign = 'center';
   if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else if (game.vs) VersusVista.hud(); else {
-  panel(VW / 2 - 130, 18, 260, 50);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
+  const pie = hudAlto(), hw = Math.min(300, VW - 290), hcx = pie ? VW - 14 - hw / 2 : VW / 2;
+  if (pie) panel(VW - 14 - hw, 18, hw, 66); else panel(VW / 2 - 130, 18, 260, 50);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.save(); if (pie) ctx.translate(hcx - VW / 2, 0);
   ctx.fillText(game.trial?Retos.defs[game.trial.i][0]+' · '+Math.ceil(game.trial.left)+' s':fmtTime(game.t), VW / 2, 44);
   ctx.font = '13px Segoe UI, sans-serif';
   let sub;
@@ -2981,9 +2984,12 @@ function drawHud() { Terreno.cierra();
    }
    ctx.restore()
   }
+  ctx.restore();
   if (game.boss && !game.boss.dead) {
     JefesVista.barra(); ctx.textAlign = 'center';
   }
+  if (pie) { ctx.textAlign = 'left'; ctx.font = 'bold 14px Segoe UI, sans-serif'; const a = `${stats.kills} baja${stats.kills === 1 ? '' : 's'}`, b = `+${runCoins()} monedas`, wa = ctx.measureText(a).width, x0 = hcx - (wa + 16 + ctx.measureText(b).width) / 2; ctx.fillStyle = '#fff'; ctx.fillText(a, x0, 78); ctx.fillStyle = '#facc15'; ctx.fillText(b, x0 + wa + 16, 78); }
+  else {
   ctx.textAlign = 'right';
   panel(VW - 170, 18, 156, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif';
@@ -2991,17 +2997,17 @@ function drawHud() { Terreno.cierra();
   ctx.fillStyle = '#8e98a6'; ctx.font = '13px Segoe UI, sans-serif';
   ctx.fillText('enemigos eliminados', VW - 26, 61);
   panel(VW - 170, 72, 156, 24); ctx.fillStyle = '#facc15'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillText(`+${runCoins()} monedas`, VW - 26, 89);
-
+  }
   }
   drawPortalArrow();
   const pasea = game.lobby && !(P.x > ARENA.x - 160 && Math.abs(P.y - ARENA.y - ARENA.h / 2) < ARENA.h / 2 + 90);   // paseando por la base el arma no hace falta: solo sale en la zona de pruebas
-  if (pasea) ; else if (MOBILE) { ctx.save(); ctx.translate(players.length > 1 && !game.vs ? -164 : -138, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+  if (pasea) ; else if (MOBILE) { ctx.save(); ctx.translate(players.length > 1 && !game.vs ? -164 : hudAlto() ? 0 : -138, -(VH - 92) + (hudAlto() ? game.boss && !game.boss.dead ? 142 : 92 : 120)); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
   else drawWeaponBox();
   if (!game.lobby) { Marcador.mejoras(); Marcador.tecnicas(); } else if (MOBILE) Marcador.tecnicas();
   // tus compañeros en el modo online
   const mates = game.vs ? [] : players.filter(q => q !== P);
   mates.forEach((mate, i) => {
-    const y0 = 100 + i * 52;
+    const y0 = (hudAlto() ? (game.boss && !game.boss.dead ? 240 : 190) : 100) + i * 52;
     ctx.textAlign = 'left';
     panel(VW - 170, y0, 156, 46);
     ctx.fillStyle = mate.c.color; ctx.font = 'bold 13px Segoe UI, sans-serif';

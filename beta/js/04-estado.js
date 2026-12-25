@@ -348,7 +348,7 @@ function buildSynPanel() {
       icons.appendChild(b);
       const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); withCtx(pc, () => drawAvatar(CHARS[i], 24, 25, 0.5, { t: 1.3, scale: 0.9 }));
     });
-    const info = document.createElement('div'); info.className = 'syninfo'; if (S.duo) row.classList.add('duo'); info.innerHTML = `<b>⚡ ${S.name}</b><span>${S.desc}</span>`;
+    const info = document.createElement('div'); info.className = 'syninfo'; if (S.duo) row.classList.add('duo'); info.innerHTML = `<b>⚡ ${S.name}</b><span>${dedos(S.desc)}</span>`;
     row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
   }
 }
