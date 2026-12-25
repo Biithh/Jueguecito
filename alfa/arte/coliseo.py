@@ -219,4 +219,20 @@ def foso(abierta):
 def piezas(out):
     for i in range(8): seed(900+i); grupo(lambda: romano(i, False), 62+i*130, 65, 0, 0, 1.75); grupo(lambda: romano(i, True), 56+i*130, 195, 0, 0, 1.75)
     grupo(emperador, 60, 325, 0, 0, 1.7); grupo(lambda: foso(True), 195, 325); grupo(lambda: foso(False), 325, 325); shoot(out, 0, 0, 1040, 390, 1.5, 40, alpha=True)
-if __name__ == '__main__': correr('coliseo', [arena, mosaico, trampillas, columnas, leones, armas, carro, muro, gradas, velas, puertas, palco, musica, fuera, rueda], {'piezas': piezas})
+def medallon():   # corazón del mosaico: medallón de bronce con corona de laurel, dos gladios cruzados y el sol en el pomo
+    seed(77); O, Q, br = '#e8b84a', '#8a5423', mat('broncem', .3, metal=.9, noise=.25, nscale=4, ao=.8)
+    B(br, True).add(tr(lathe([(43, -4), (43, 4), (40.5, 7), (37.5, 7), (36, 4.6), (.3, 4.6)], 72), C, C), '#a86f35'); B(gold(), True).add(tr(torus(40, 1.5, 72, 8), C, C, 7), O)
+    [B(gold(), True).add(tr(ball(1.7, 10), C+math.cos(i*TAU/36)*37, C+math.sin(i*TAU/36)*37, 6), O) for i in range(36)]
+    B(gold(), True).add(tube([(C+math.cos(b)*29, C+math.sin(b)*29, 6) for b in np.linspace(-1.15, 4.29, 40)], 1, 8), '#c99432')
+    for s in (-1, 1):   # las dos ramas nacen abajo y casi se tocan arriba
+        for i in range(12):
+            b = math.pi/2+s*(.22+i*.222); d = b+s*math.pi/2
+            for w in (-1, 1): q = ball(1, 14); B(gold(), True).add(tr((q[0]*np.array([5, 1.9, 1.5]), q[1]), C+math.cos(b)*(29+w*3)+math.cos(d)*2, C+math.sin(b)*(29+w*3)+math.sin(d)*2, 7, rot=d-w*s*.55), jit(O, .08))
+            if i % 3 == 1: B(gloss(), True).add(tr(ball(1.5, 10), C+math.cos(b)*24.4, C+math.sin(b)*24.4, 6.6), '#b2402f')
+    B(gloss()).add(tr(prism(Polygon([(0, 0), (-7, 6), (-3, 5), (0, 2), (3, 5), (7, 6)]), 0, 2.4, .6), C, C+29, 7), '#b2402f')
+    B(gloss(), True).add(tr(lathe([(22.5, 4), (22.5, 7.4), (20.5, 8.2), (.3, 8.2)], 64), C, C), '#7d1f1c'); B(gold(), True).add(tr(torus(22.4, 1.2, 64, 8), C, C, 7.8), O)
+    for s in (-1, 1):   # gladios con hoja de hombros, guarda y puño de hueso
+        h = 8.6+(s > 0)*2.6; f = lambda g: tr(g, C, C, h, rot=-math.pi/2+s*.72); m = mat('hojam', .2, metal=.5, noise=.08, ao=.6, coat=.6)
+        B(m).add(f(prism(Polygon([(-7, -2.7), (13, -2.3), (18, -2.9), (25, 0), (18, 2.9), (13, 2.3), (-7, 2.7)]), 0, 1.6, .8)), '#dfe5ee'); B(gold()).add(f(tr(cbox(2.6, 10, 2.6, .8), -8, 0, 0)), O); B(gloss(), True).add(f(tube([(-9, 0, 1.4), (-17, 0, 1.4)], 1.7, 10)), '#f3ead6'); B(gold(), True).add(f(tr(ball(2.8, 14), -19, 0, 1.6)), O)
+    B(gold(), True).add(tr(lathe([(6.4, 0), (6, 2.4), (3.6, 4), (.3, 4.6)], 32), C, C, 11.4), O); [B(gold()).add(tr(prism(Polygon([(5, -1.5), (9.6, 0), (5, 1.5)]), 0, 1.6, .4), C, C, 11.8, rot=i*TAU/12), O) for i in range(12)]; B(gloss(), True).add(tr(ball(2.5, 16), C, C, 15.6), '#b2402f')
+if __name__ == '__main__': correr('coliseo', [arena, mosaico, trampillas, columnas, leones, armas, carro, muro, gradas, velas, puertas, palco, musica, fuera, rueda, medallon], {'piezas': piezas})
