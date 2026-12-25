@@ -1,5 +1,5 @@
 """Cosas que se colocan o caen durante las habilidades, vistas desde arriba. python enseres.py salida.png → img/arte/fx-enseres.webp (celdas de 130, ocho por fila; el orden es el de EF_ENSER en js/150-efectos.js)"""
-import bichos; bichos.U = 1
+import os, bichos; bichos.U = 1
 from bichos import *
 from shapely import affinity
 P = lambda pts, z0, z1, col, m, b=1.5, rot=0, **k: B(m).add(tr(prism(pts, 0, z1-z0, b), 0, 0, z0, rot=rot, **k), col)
@@ -87,7 +87,24 @@ def mueble(w, h):   # caja forrada con ribete dorado y cantoneras de metal
         for q in (-1, 1): B(acero(), True).add(tr(cbox(15, 15, 5, 2.4), s*(w/2-6), q*(h/2-6), 24), '#c8ccd8'); E(s*(w/2-6), q*(h/2-6), 29.4, 2, 2, 1.4, '#8a90a0', acero(), n=10)
 def ampli(): mueble(96, 96); [cono(s*21, q*19-6, 18) for s in (-1, 1) for q in (-1, 1)]; B(gloss()).add(tr(cbox(76, 11, 4, 1), 0, 37, 25), '#e8b83a'); [B(gloss(), True).add(tr(cyl(3.2, 4, 14, 1), x, 37, 29), c) for x, c in ((-28, '#f4f4f8'), (-17, '#f4f4f8'), (-6, '#f4f4f8'), (5, '#ff4a90'), (28, '#ff3a3a'))]
 def torre_(): mueble(76, 118); [cono(s*17, q*31+2, 15) for s in (-1, 1) for q in (-1, 0, 1)]; T([(-14, -52, 27), (-14, -56, 36), (14, -56, 36), (14, -52, 27)], 2.2, '#c8ccd8', acero(), n=8)
-TODAS = [lambda: barricada(0), lambda: barricada(1), lambda: barricada(2), mina, tnt, yunque, lambda: grupo(bomba, 0, 0, 0, 0, .82), lambda: trampa(0), lambda: trampa(1), tripode, lambda: torreta(1), lambda: torreta(2), lambda: torreta(3), dispensador, teleport, robot]+[(lambda i=i: bloque(i)) for i in range(5)]+[artefacto, cereza, huevo, calabaza, ampli, torre_]
+def espoleta(z, x=-34, col='#c8ced8'):   # cabeza roscada, palanca y anilla (el objeto mira a +x; la espoleta queda en -x)
+    B(acero(), True).add(tr(lathe([(11, 0), (11, 9), (8, 12), (8, 17), (0, 17)], 24), x+4, 0, z, tilt=('Y', -math.pi/2)), col); P([(x-16, -5), (x+30, -7), (x+44, -4), (x+44, 4), (x+30, 7), (x-16, 5)], z+15, z+19, '#8c96a4', acero(), 1); B(acero(), True).add(tr(torus(10, 2.2, 28, 8), x-12, 21, z+4), '#e8c050')
+def granada(lazo=False):   # de piña: cuerpo a gajos; la de broma es fucsia y lleva un lazo de regalo
+    c = '#f0459a' if lazo else '#5f7434'; h = '#a8206a' if lazo else '#36441c'; E(6, 0, 30, 40, 30, 30, h, gloss() if lazo else mat('granada', .5, metal=.2, noise=.2, nscale=3, ao=.8), n=40)
+    for i in range(6):
+        u = -.92+i*.37; r = 30*math.cos(u); x = 6+40*math.sin(u)
+        for k in range(10): a = k*TAU/10+(i % 2)*.31; q = caja_gajo(x, r, a, u); B(gloss() if lazo else mat('granada2', .45, metal=.25, noise=.25, nscale=3, ao=.8)).add(q, jit(c, .04))
+    espoleta(28)
+    if lazo: T([(8, -31, 34), (8, -20, 56), (8, 0, 65), (8, 20, 56), (8, 31, 34)], 4.6, '#ffe05a', cloth(), n=12); [E(8+s*5, s*15, 66, 9, 14, 6, '#ffe05a', cloth(), rot=-s*.35) for s in (-1, 1)]; E(8, 0, 68, 6, 6, 6, '#f6c02a', cloth())
+def caja_gajo(x, r, a, u): return tr(tr(cbox(11.6, max(5, r*.56), 6, 2.2), 0, 0, 0, tilt=('X', math.pi/2-a)), x, math.cos(a)*(r-1), 30+math.sin(a)*(r-1))
+def bomba_azul():   # esfera azul cobalto con remache dorado y mecha encendida
+    E(0, 0, 40, 42, 42, 42, '#2348c8', gloss(), n=46); B(gold(), True).add(tr(lathe([(17, 0), (18, 5), (16, 9), (11, 11), (0, 11)], 30), 14, -16, 73, tilt=('X', .35)), '#e8b43c'); B(gold(), True).add(tr(torus(41.6, 3, 48, 8), 0, 0, 40, tilt=('X', .55)), '#e8b43c'); E(-15, 17, 71, 7, 7, 5, '#e8b43c', gold())
+    T([(16, -20, 82), (24, -33, 94), (38, -38, 92), (48, -32, 84)], 3.6, '#e8d8b0', cloth(), n=10); E(49, -31, 84, 6, 6, 6, '#ffcf4a', glow(5)); [T([(49, -31, 84), (49+math.cos(a)*13, -31+math.sin(a)*13, 86)], 1.8, '#fff2a0', glow(4), .3, 4) for a in np.arange(6)*TAU/6+.2]
+def bomba_pulso():   # disco adhesivo con núcleo azul y tres garras
+    cil(0, 0, 0, 42, 13, '#2c3444'); B(acero(), True).add(tr(torus(40, 4.2, 46, 8), 0, 0, 13), '#e6ecf4'); cil(0, 0, 12, 29, 8, '#4a566c'); B(glow(4), True).add(tr(torus(23, 3.4, 40, 8), 0, 0, 21), '#4ad4ff'); E(0, 0, 20, 14, 14, 11, '#b4f2ff', glow(5)); [caja(math.cos(a)*41, math.sin(a)*41, 6, 24, 17, 13, '#f28a2c', gloss(), 3, a) for a in np.arange(3)*TAU/3+.52]; [E(math.cos(a)*34, math.sin(a)*34, 16, 3, 3, 3, '#4ad4ff', glow(4), n=12) for a in np.arange(3)*TAU/3+1.57]
+def globo():   # globo de agua lleno de pintura, con su nudo
+    E(4, 0, 38, 42, 36, 36, '#18b8d8', gloss(), n=46); E(-34, 0, 38, 12, 11, 11, '#18b8d8', gloss()); B(gloss(), True).add(tr(lathe([(3, 0), (5, 6), (12, 14), (10, 15), (0, 9)], 22), -42, 0, 38, tilt=('Y', -math.pi/2)), '#0e8cb0'); E(14, -14, 66, 13, 7, 3, '#c8fbff', gloss(), rot=.4)
+TODAS = [lambda: barricada(0), lambda: barricada(1), lambda: barricada(2), mina, tnt, yunque, lambda: grupo(bomba, 0, 0, 0, 0, .82), lambda: trampa(0), lambda: trampa(1), tripode, lambda: torreta(1), lambda: torreta(2), lambda: torreta(3), dispensador, teleport, robot]+[(lambda i=i: bloque(i)) for i in range(5)]+[artefacto, cereza, huevo, calabaza, ampli, torre_, granada, bomba_azul, lambda: granada(True), bomba_pulso, globo]
 def botiquin():   # maletín de primeros auxilios
     caja(0, 4, 0, 96, 74, 24, '#c8ccd4', gloss(), 9); caja(0, 4, 20, 90, 68, 10, '#fbfbf8', gloss(), 8); caja(0, 4, 29, 17, 48, 4.4, '#e0202c', gloss(), 2.4); caja(0, 4, 29.2, 48, 17, 4.4, '#e0202c', gloss(), 2.4)
     T([(-20, -33, 16), (-18, -47, 18), (0, -50, 19), (18, -47, 18), (20, -33, 16)], 4.6, '#3a4250', gloss(), n=18); [caja(s*30, -35, 12, 13, 7, 12, '#e8b83a', gold(), 1.6) for s in (-1, 1)]
@@ -765,7 +782,7 @@ def re_destello(): P([(math.cos(a)*r, math.sin(a)*r) for k in range(16) for a, r
 REINO = [ic_copo, re_caramelo, ic_llama, re_luna, re_cubo, re_corona, re_calavera, re_tridente, re_ojo, re_medallon, re_lupa, re_pagina, re_tulipan, re_candado, re_carrito, re_martillo, re_destello, ic_rayo, ic_recarga, lu_duelo]
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
-    if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
+    if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS) if i >= int(os.environ.get('DESDE', 0))]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp

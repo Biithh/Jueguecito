@@ -452,7 +452,7 @@ function efLuna(g, x, y, a, r, col, esp = 1, al = 1) {   // onda cortante en vue
   g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(0, 0, r, -s, s); g.quadraticCurveTo(r * (1.12 - 0.42 * esp), 0, X, -Y); g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#ffffff'; g.globalAlpha = al * 0.9; g.lineWidth = Math.max(1.2, r * 0.07); g.beginPath(); g.arc(0, 0, r * 0.985, -s * 0.86, s * 0.86); g.stroke(); g.restore(); g.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- objetos modelados (arte/enseres.py) y volúmenes de las zonas
-const EF_ENSER = { barricada: 0, mina: 3, tnt: 4, yunque: 5, bomba: 6, trampa: 7, trampaAb: 8, tripode: 9, torreta: 10, disp: 13, tele: 14, robot: 15, bloque: 16, artefacto: 21, cereza: 22, huevo: 23, calabaza: 24 };
+const EF_ENSER = { barricada: 0, mina: 3, tnt: 4, yunque: 5, bomba: 6, trampa: 7, trampaAb: 8, tripode: 9, torreta: 10, disp: 13, tele: 14, robot: 15, bloque: 16, artefacto: 21, cereza: 22, huevo: 23, calabaza: 24, granada: 27, bombaAzul: 28, granadaLazo: 29, pulso: 30, globo: 31 };
 function efEnser(g, n, x, y, largo, rot = 0, sombra = 1) {   // objeto de `largo` píxeles (la celda entera mide 130); false si la hoja aún no está
   if (!artGet('fx-enseres')) return false; const i = typeof n === 'number' ? n : EF_ENSER[n], k = largo / 116; if (sombra && OPT.fx !== 'bajo') { const s = largo * 0.62; g.save(); g.globalAlpha *= 0.42; g.drawImage(cdSoft('0,0,0'), x - s + 4 * sombra, y - s * 0.86 + 7 * sombra, s * 2, s * 1.8); g.restore(); }
   ftPiece(g, 'fx-enseres', 65 + (i % 8) * 130, 65 + (i >> 3) * 130, 130, 130, x, y, k, rot); return true;
@@ -1337,12 +1337,25 @@ function efCronch(g, o, cx, cy) {   // «¿Qué hay de nuevo, viejo?»: se come 
     g.strokeStyle = '#3a1608'; g.lineWidth = 6; g.strokeText('?', 1, 2); const q = g.createLinearGradient(0, -14, 0, 14); q.addColorStop(0, '#fff3c4'); q.addColorStop(0.5, '#ffc02e'); q.addColorStop(1, '#ff7a1a'); g.fillStyle = q; g.fillText('?', 0, 0); g.restore(); }
   g.restore(); g.globalAlpha = 1;
 }
+// lo que se lanza durante el gesto de la C: sale de la mano y cae donde va a estallar (el golpe llega con la explosión, no cambia nada del daño)
+const EF_LANZA = { recluta: ['granada', 380, 44, '255,214,120'], explorador: ['bombaAzul', 320, 46, '120,180,255'], mercenario: ['granadaLazo', 350, 44, '255,120,190'], velocista: ['pulso', -300, 40, '90,210,255'], mancha: ['globo', 380, 48, '90,225,245'] };
+function efLanzaMeta(d) { return d[1] < 0 ? H.near(-d[1]) : H.aim(d[1]); }
+function efLanzar(w) {   // al empezar el gesto: avisa a todos con el punto de caída
+  const d = P && P.c && !P.c.skin && EF_LANZA[P.c.id]; if (!d || w < 0.05) return; const m = efLanzaMeta(d); rfx({ k: 'lanza', x: m.x, y: m.y, id: P.c.id, life: w, q: P });
+}
+function efLanzada(g, o, cx, cy) {
+  const d = EF_LANZA[o.id], Q = o.q; if (!d || !Q) return; if (Q === P && !Q.dead) { const m = efLanzaMeta(d); o.x = m.x; o.y = m.y; }
+  const u = Math.min(1, o.t / o.life), v = clamp((u - 0.22) / 0.78, 0, 1), a0 = Math.atan2(o.y - Q.y, o.x - Q.x), hx = Q.x + Math.cos(a0 + 1.1) * 26, hy = Q.y + Math.sin(a0 + 1.1) * 26, L = Math.hypot(o.x - hx, o.y - hy), pt = q => [hx + (o.x - hx) * q - cx, hy + (o.y - hy) * q - cy, Math.sin(Math.PI * q) * Math.min(64, 18 + L * 0.2)];
+  const [x, y, z] = pt(v), s = d[2] * (1 + z / 130) * (0.7 + 0.3 * Math.min(1, u * 5)), gi = o.id === 'velocista' ? u * 5 : a0 + v * (4 + L / 60);
+  g.save(); if (v > 0) { g.globalCompositeOperation = 'lighter'; const n = OPT.fx === 'bajo' ? 4 : 9, S = cdSoft(d[3]); for (let i = 1; i <= n; i++) { const q = v - i * 0.055; if (q <= 0) break; const [px, py, pz] = pt(q), r = s * 0.5 * (1 - i / (n + 2)); g.globalAlpha = 0.5 * (1 - i / (n + 1)); g.drawImage(S, px - r, py - pz - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; }
+  g.globalAlpha = 0.34; const w = s * 0.62; g.drawImage(cdSoft('0,0,0'), x - w * 0.8 + z * 0.25, y - w * 0.5 + 6, w * 1.6, w * 1.1); g.globalAlpha = 1; efEnser(g, d[0], x, y - z, s, gi, 0); g.restore();
+}
 function drawGestos(cx, cy) {
   for (const Q of players) if (Q.rush ? Q.rush.dragon && Q.rush.water : Q._agH && Q._agD) { efCorriente(ctx, Q, cx, cy); if (Q.rush && !Q.dead) efCabezaAgua(ctx, Q, cx, cy); }
   for (const o of RFX) if (o.k === 'recompone') efRecompone(ctx, o, cx, cy);
   for (const Q of players) if (Q.flyF > 0 && !Q.dead) { const a = Q.angle || 0, u = 1 - Math.min(1, Q.flyF / 2.6), r = 4 + 12 * u + (Q.flyF < 0.6 ? 2.5 * Math.sin(game.t * 40) : 0), x = Q.x - cx + Math.cos(a) * 40, y = Q.y - cy + Math.sin(a) * 40;
     if (OPT.fx !== 'bajo') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { const f = (game.t * 2.2 + srnd(i, 4211)) % 1, b = i * TAU / 8 + srnd(i, 4212), d = (1 - f) * (22 + r * 1.6); ctx.globalAlpha = f * 0.9; ctx.drawImage(cdSoft('186,150,255'), x + Math.cos(b) * d - 5, y + Math.sin(b) * d - 5, 10, 10); } ctx.restore(); } efBola(ctx, x, y, r, '#8b5cf6', 1, game.t * 3); ctx.globalAlpha = 1; }
-  for (const o of RFX) if (o.k === 'cronch') efCronch(ctx, o, cx, cy);
+  for (const o of RFX) if (o.k === 'cronch') efCronch(ctx, o, cx, cy); else if (o.k === 'lanza') efLanzada(ctx, o, cx, cy);
   for (const o of RFX) if (o.k === 'mordisco') efMordisco(ctx, o, cx, cy); else if (o.k === 'espadazo') efEspadazo(ctx, o, cx, cy); else if (o.k === 'estrellazo') efEstrellazo(ctx, o, cx, cy); else if (o.k === 'crecida') efCrecida(ctx, o, cx, cy); else if (o.k === 'gdragon') efGanchoDragon(ctx, o, cx, cy); else if (o.k === 'robar') efRobar(ctx, o, cx, cy); else if (o.k === 'invisible') efInvisible(ctx, o, cx, cy); else if (o.k === 'latigo') brLatigo(ctx, o, cx, cy); else if (o.k === 'apagon') efApagon(ctx, o, cx, cy); else if (o.k === 'nitro') efNitro(ctx, o, cx, cy); else if (o.k === 'sellomago') efSelloMago(ctx, o, cx, cy); else if (o.k === 'danzafuego') efDanzaFuego(ctx, o, cx, cy); else if (o.k === 'salva') efSalva(ctx, o, cx, cy);
   for (const o of RFX) if (o.k === 'finpacto') { const Q = o.q || o, x = Q.x - cx, y = Q.y - cy, u = o.t / o.life, e = 1 - (1 - u) ** 3;   // el pacto se cierra: el velo violeta se contrae y estalla en esquirlas
     ctx.save(); if (u < 0.4) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9 * (1 - u / 0.4); const s = 62 * (1 - u * 1.6); ctx.drawImage(cdSoft('150,70,255'), x - s, y - s, s * 2, s * 2); } efOnda(ctx, x, y, 14 + 62 * e, Math.min(0.95, u), '#a855f7', 1 - u, true);

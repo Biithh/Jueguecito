@@ -44,7 +44,7 @@ function startAnim(spec) {
 function animSpec(id, slot) { if (P && P.c && P.c.skin) { const d = SKD[P.c.skin]; return d && d.anims ? d.anims[slot] : null; } if (id === 'boxeador' && slot === 0 && P && P.curse > 0) return null; const a = ANIMS[id]; return a ? a[slot] : null; }
 // usa el gesto y lanza el efecto en el momento del golpe
 function withAnim(slot, fn) {
-  const w = startAnim(animSpec(P.c.id, slot));
+  const w = startAnim(animSpec(P.c.id, slot)); if (slot === 2) efLanzar(w);
   if (w < 0.05) { fn(); return; }
   P.animLock = Math.max(P.animLock || 0, w); const Q = P;
   later(w, () => { if (Q.dead || state !== 'playing') return; fn(); });
