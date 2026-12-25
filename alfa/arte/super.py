@@ -174,6 +174,49 @@ def neveras():   # pared izquierda de puertas de cristal con luz fría
         for i in range(n):
             y = y0+(i+.5)*(y1-y0)/n; B(glow(.9)).add(tr(cbox(16, 72, 2, .4), 44, y, 95), '#d8f2ff'); [prod(['bote', 'lata', 'caja'][i % 3], 46, y-29+q*9.8, 84, pick([['#f4f8ff', '#8ad0f0', '#ffd0e0'], ['#c8322c', '#3a8a48', '#e89a2a'], ['#f4f4f0', '#8ac8f0', '#f0d060']][i % 3]), .8) for q in range(7)]; B(glass('#cfeeff')).add(tr(cbox(3, 74, 100, 1), 57, y), '#cfeeff'); B(metal()).add(tr(cbox(4, 4, 104, 1), 57, y-40), '#c8d0d6'); luz(70, y, 86, '190,230,255', .03)
         words('FRÍO', 20, (y0+y1)/2, 34, 97, 1.5, '#cfeeff', NEG, rot=-math.pi/2)
+def copo(x, y, r, c, z=1.6, g=.09):   # copo de nieve pintado: seis brazos con dos pares de ramas y un hexágono en medio
+    L = []
+    for k in range(6):
+        a = k*TAU/6; e = pol(x, y, a, r); L.append(LineString([(x, y), e]))
+        for q, l in ((.5, .34), (.76, .2)): m = pol(x, y, a, r*q); L += [LineString([m, pol(m[0], m[1], a+s*.95, r*l)]) for s in (-1, 1)]
+    slab(unary_union([l.buffer(r*g*.62, cap_style=1) for l in L]+[Polygon([pol(x, y, k*TAU/6+TAU/12, r*.24) for k in range(6)])]), -1, z, c, lac(), .3)
+def frio():   # la zona fría delante de las neveras: baldosa helada con cenefa de nieve, copo pintado, esterillas, huellas de pingüino y ventiladores
+    seed(4121); V = lambda r, c, z=1: slab(r, -1, z, c, lac(), .3)
+    for m, (y0, y1) in enumerate(TR):
+        borde = lambda x, s: [(x+s*(9*math.sin(y*.055)+5*math.sin(y*.13+1.2)), y) for y in np.arange(y0+8, y1-7, 6)]
+        bb = borde(312, 1); reg = Polygon([(60, y0+8), (bb[0][0], y0+8)]+bb+[(bb[-1][0], y1-8), (60, y1-8)]).buffer(6).buffer(-6); nieve = Polygon([(60, y0-4), (bb[0][0]+13, y0-4)]+[(x+17, y) for x, y in bb]+[(bb[-1][0]+13, y1+4), (60, y1+4)]).buffer(5).buffer(-5)
+        V(nieve, '#f4f9ff', .7); shapely.prepare(reg); h = 22
+        for i in range(0, 15):   # baldosas hexagonales en cuatro azules de hielo
+            for j in range(-1, int((y1-y0)/(h*1.5))+2):
+                x, y = 60+(i+.5*(j % 2))*h*math.sqrt(3), y0+j*h*1.5; q = Polygon([pol(x, y, k*TAU/6+TAU/12, h-.9) for k in range(6)]).intersection(reg.buffer(-7)); v = fnoise(np.array([x]), np.array([y]), .011, 5)[0]
+                for g in polys(q): g.area > 30 and B(bal()).add(prism(g, -5, 1.1, .5), jit(['#a9d3ea', '#b9ddf0', '#c9e7f5', '#9cc7e2'][int(max(0, min(3, 1.6+v*2.6+RNG.uniform(-.5, .5))))], .03))
+        yc = (y0+y1)/2; xc = 208; f = '#2f78b8'
+        V(Point(xc, yc).buffer(74), mix(f, '#16324e', .35), 1.6); V(Point(xc, yc).buffer(66), '#eef8ff', 2.1); V(Point(xc, yc).buffer(60).difference(Point(xc, yc).buffer(56.5)), f, 2.6)
+        if m == 0: copo(xc, yc, 47, f, 2.9)
+        else:   # polo mordido
+            pal = LineString([(xc, yc+14), (xc, yc+45)]).buffer(5.5); V(pal, '#e0b67c', 2.7); H = rrect(xc-22, yc-44, xc+22, yc+22, 20).union(sbox(xc-22, yc, xc+22, yc+22)); bo = unary_union([Point(xc+a, yc+b).buffer(9) for a, b in ((24, -40), (13, -46), (27, -28))]); V(H.difference(bo), '#ff7fa8', 2.9); V(H.difference(bo).intersection(sbox(xc-30, yc+2, xc+30, yc+30)), '#ffd76a', 3.2); [V(LineString([(xc+s*8, yc-24), (xc+s*8, yc+12)]).buffer(2.6), '#ffffff', 3.5) for s in (-1, 1)]
+        for q in range(1, 4):   # copos cada vez más pequeños a los dos lados del medallón
+            for s in (-1, 1): copo(xc, yc+s*(72+q*92), 30-q*4, '#ffffff', 1.7, .12)
+        n = int((y1-y0)/80)
+        for i in range(0, n, 3):   # esterilla de goma delante de las puertas
+            y = y0+(i+1)*(y1-y0)/n
+            if y+78 > y1: continue
+            V(rrect(66, y-66, 112, y+66, 7), '#2b3947', 2.2); [V(rrect(71, y-58+k*13, 107, y-51+k*13, 3), '#3d5064', 3) for k in range(9)]
+        P = [(126+(y-y0)*.16+34*math.sin((y-y0)*.014+m*2), y) for y in np.arange(y0+70, y1-60, 6)]; L = LineString(P)   # un pingüino ha cruzado con los pies mojados
+        for k in range(int(L.length/21)):
+            a, b = L.interpolate(k*21), L.interpolate(k*21+3); an = math.atan2(b.y-a.y, b.x-a.x); s = 1 if k % 2 else -1; x, y = a.x+math.cos(an+math.pi/2)*6.5*s, a.y+math.sin(an+math.pi/2)*6.5*s
+            if math.hypot(x-xc, y-yc) < 82: continue
+            V(unary_union([LineString([(x, y), pol(x, y, an+d, 8.4)]).buffer(1.7) for d in (-.55, 0, .55)]+[Point(x, y).buffer(2.8)]), '#86bcdc', 1.75)
+        for i in range(n):   # encima de las neveras: ventilador con aspas y rejilla, y escarcha en el canto
+            y = y0+(i+.5)*(y1-y0)/n
+            if abs(y-yc) > 90:
+                B(metal(), True).add(tr(cyl(13, 3, 28, .8), 18, y, 95.5), '#55636f'); B(lac(), True).add(tr(cyl(11, 1, 28, .2), 18, y, 98), '#131a20'); [B(metal()).add(tr(cbox(9, 4.4, .8, .2), *pol(18, y, k*TAU/5+i, 5.6), 99, rot=k*TAU/5+i+.35), '#9fb0bc') for k in range(5)]; B(gloss(), True).add(tr(ball(2.6, 10), 18, y, 99.4), '#e8eef2'); B(metal(), True).add(tr(torus(8, .5, 28, 6), 18, y, 100.6), '#c8d2da')
+            t_ = ['bote', 'lata', 'caja', 'tarro'][(i+m) % 4]; C_ = [['#4aa6e0', '#ff8fb4', '#ffe08a'], ['#e2453a', '#3aa85a', '#f5a030'], ['#7ac8f0', '#f6d24a', '#ff9a5a'], ['#ff6f91', '#9a7ae0', '#5fd0b8']][(i*3+m) % 4]; [prod(t_, 38+f_*12, y-28+q*11.2, 97.2, C_[q//2 % 3], .86) for q in range(6) for f_ in (0, 1)]   # el género, a la vista detrás del cristal
+            for k in range(7): B(gloss(), True).add(tr(ball(RNG.uniform(2.4, 5), 10), 59+RNG.uniform(-2, 2), y+RNG.uniform(-38, 38), 95, s=(1, 1.5, .5)), '#f4fbff')
+        if m == 0:   # pingüino de peluche con bufanda, sentado encima de la nevera
+            x, y = 20, y1-118; e = lambda u, v, z, a, b, c, col, mm=None: B(mm or cloth(), True).add(tr(ball(1, 22), x+u, y+v, z, s=(a, b, c)), col)
+            e(0, 0, 104, 15, 14, 13, '#23303e'); e(6, 0, 105, 11, 10.5, 12, '#f6f8fa'); e(1, 0, 119, 11, 11, 9.6, '#23303e'); e(6.4, -4.4, 121, 5, 5, 6, '#f6f8fa'); e(6.4, 4.4, 121, 5, 5, 6, '#f6f8fa'); e(12, 0, 120, 6, 3, 2.4, '#ffa62e', gloss())
+            [(e(9.6, s*4.2, 125.6, 1.5, 1.5, 1.5, '#0c1014', gloss()), e(0, s*14, 104, 8, 3.4, 9, '#1b2631'), e(15, s*7, 97, 7, 4.6, 2.6, '#ffa62e')) for s in (-1, 1)]; B(cloth(), True).add(tr(torus(10.6, 3, 28, 8), x+1, y, 112.5), '#e2453a'); B(cloth()).add(tr(cbox(6, 17, 3, 1), x+4, y+14, 111, rot=-.35), '#e2453a')
 def monton(x, y, w, d, z, f, n):   # montaña de fruta dentro de su cajón
     for _ in range(n): a, b = RNG.uniform(-.5, .5), RNG.uniform(-.5, .5); f(x+a*w, y+b*d, z+14*(1-max(abs(a), abs(b))*1.7))
 def fruta(k, x, y, z):
@@ -281,4 +324,4 @@ def piezas(out):
     for i, a in enumerate([('#e2705a', '#fff', '#5b3a22', '#e6b48c', 3), ('#4a7ac8', '#ffd76a', '#2b1c18', '#a8714a', 0), ('#7a5ac0', '#fff', '#c8c4bc', '#f0c8a4', 2), ('#e0a03a', '#5a3a2a', '#1c1410', '#7a5236', 1)]): seed(800+i); grupo(lambda: cliente(*a), 60+(i % 4)*200, 75, 0, 0, 1.6)
     for i, f in enumerate([reponedor, pescadero, ge.nina, ge.gato, robot, lambda: carrito(False), lambda: carrito(True, '#2f9a5a')]): seed(820+i); grupo(f, 65+i*130, 225, 0, 0, 1.6)
     grupo(loco, 840, 60, 0, 0, 1.6); grupo(lambda: vagon('#4fae4a'), 840, 110, 0, 0, 1.6); grupo(lambda: vagon('#f0a82a'), 900, 110, 0, 0, 1.6); shoot(out, 0, 0, 1040, 300, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('super', [suelo_, estanteria, fondo, neveras, plaza, cafeteria, floristeria, cajas_, detalles], {'piezas': piezas})
+if __name__ == '__main__': correr('super', [suelo_, estanteria, fondo, neveras, plaza, cafeteria, floristeria, cajas_, detalles, frio], {'piezas': piezas})
