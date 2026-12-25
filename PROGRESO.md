@@ -2759,3 +2759,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Nombre definitivo: «El Creador».
 - Aliento atómico rehecho: sale de la boca, con placas de luz en la espalda, espiral, zanja en el suelo y humo al acabar. Mismos daños. Probado en cuatro direcciones, contra una pared, con la evolución, en tamaño de móvil y con invitado simulado.
 - Cinco ultis propuestas con GIF (maquetas en `progreso/ultis-creador/`, fuera del juego). Pendiente del usuario: elegir.
+
+## Beta · Comprobación a fondo del online (25-12-2026)
+- Probado con dos a cinco navegadores separados y conexión WebRTC real en la misma máquina: 328 personajes y 70 variantes como invitado, 32 mapas, 10 jefes, invasión, aliado, portal, fusiones, versus, móvil simulado, red mala (90-130 ms y 6 % de pérdidas), cortes, recargas, pausa y partida llena. 0 errores del juego.
+- Arreglado: la partida se congelaba si el anfitrión cambiaba de pestaña; el invitado se quedaba colgado si el anfitrión se iba; muñeco fantasma del que se va; quinto jugador atrapado; código que moría tras un corte; cápsula bloqueada tras un código malo; elección de mejoras bloqueada por un recién llegado; dependencia de unpkg.com; pantalla rota del invitado con Olimar, Naoya y Mechagodzilla; restos del personaje anterior al cambiar.
+- El invitado ve ahora lo que antes solo veía el anfitrión: efectos de técnicas, balas con su dibujo, cartas de Jimbo, gemas de Thanos, rayos de Mercy y el Médico, herramientas de Hornet y sinergias.
+- Sin probar: el servidor público de códigos y dos casas distintas con sus routers.

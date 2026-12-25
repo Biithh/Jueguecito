@@ -2788,9 +2788,10 @@ function panel(x, y, w, h) { ctx.fillStyle = 'rgba(7,15,30,.89)'; rrect(x, y, w,
 let hudCine = false;
 function drawHud() {
   if (state === 'netguest' && game.waiting) {   // esperando a entrar en la base o la partida del amigo
-    const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
-    panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
+    const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const L = ['']; for (const p of msg.split(' ')) { const s = (L[L.length - 1] + ' ' + p).trim(); if (ctx.measureText(s).width > Math.min(VW - 100, 620)) L.push(p); else L[L.length - 1] = s; }
+    const w = Math.max(...L.map(s => ctx.measureText(s).width)) + 60, h = 34 + L.length * 26; panel(VW / 2 - w / 2, VH / 2 - h / 2, w, h); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; L.forEach((s, i) => ctx.fillText(s, VW / 2, VH / 2 - h / 2 + 36 + i * 26)); ctx.textAlign = 'left'; return;
   }
+  Enlace.aviso();
   const cine = (!!game.lobby && (cdCineOn() || Secreto.cine())) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;

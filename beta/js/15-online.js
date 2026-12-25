@@ -139,11 +139,8 @@ function expandSnap(m) {
 function loadPeer(cb) {
   if (window.Peer) return cb();
   netStatus('Cargando la conexión…');
-  const sc = document.createElement('script');
-  sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-  sc.onload = cb;
-  sc.onerror = () => netStatus('No se pudo cargar la conexión online. ¿Tienes internet?');
-  document.head.appendChild(sc);
+  const pon = (src, mal) => { const sc = document.createElement('script'); sc.src = src; sc.onload = cb; sc.onerror = mal; document.head.appendChild(sc); };   // la librería va con el juego (PeerJS, licencia MIT); si falta, se baja
+  pon('js/lib/peerjs-1.5.4.min.js', () => pon('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', () => { net.joinErr = 'No se pudo cargar la conexión online. ¿Tienes internet?'; netStatus(net.joinErr); }));
 }
 function netHost() {
   loadPeer(() => {
@@ -153,14 +150,15 @@ function netHost() {
     net.role = 'host'; net.peers = [];
     net.peer = new Peer('asedio-juego-' + net.code.toLowerCase());
     netStatus('Creando partida…');
-    net.peer.on('open', () => hostStatus());
+    const mio = net.peer; Enlace.apunta(mio);
+    net.peer.on('open', () => { if (net.peer === mio) hostStatus(); });
     net.peer.on('connection', conn => {
       if (conn.metadata && conn.metadata.fast) {   // segundo canal (rápido) de un invitado que ya está conectado
-        const attach = () => {
+        let n = 0; const attach = () => {
           const g = net.peers.find(q => q.conn.peer === conn.peer);
-          if (!g) { setTimeout(attach, 200); return; }
-          g.fast = conn;
-          conn.on('data', d => { const m = fastData(d); if (m) netHostData(m, g); });
+          if (!g) { if (n++ < 25) setTimeout(attach, 200); else conn.close(); return; }
+          g.fast = conn; g.vioF = performance.now();
+          conn.on('data', d => { Enlace.toca(g, 1); const m = fastData(d); if (m) netHostData(m, g); });
           conn.on('close', () => { if (g.fast === conn) g.fast = null; });
         };
         attach();
@@ -174,11 +172,17 @@ function netHost() {
       }
       const g = { conn, idx, char: null, gview: { w: 1280, h: 720 }, sent: {}, first: {}, last: {}, ch: {}, snapN: 0, ping: 0, chunks: {} };
       net.peers.push(g);
-      conn.on('open', () => { sendRaw(conn, { k: 'hello', idx }); hostStatus(); });
-      conn.on('data', m => netRecv(m, mm => netHostData(mm, g), g.chunks));
-      conn.on('close', () => { net.peers = net.peers.filter(q => q !== g); removeGuest(g.idx); try { if (g.fast) g.fast.close(); } catch (e) {} hostStatus(`El jugador ${idx + 1} se ha desconectado.`); });
+      conn.on('open', () => { sendRaw(conn, { k: 'hello', idx, v: Enlace.version }); Enlace.toca(g); hostStatus(); });
+      conn.on('data', m => { Enlace.toca(g); netRecv(m, mm => netHostData(mm, g), g.chunks); });
+      conn.on('close', () => Enlace.quita(g));
+      setTimeout(() => { if (!conn.open) Enlace.quita(g, 'Un amigo ha intentado entrar, pero su conexión no ha llegado.'); }, 25000);   // se quedó a medias: deja libre el sitio
     });
-    net.peer.on('error', err => netStatus('Error de conexión: ' + (err.type || err) + '. Prueba a crear otra partida.'));
+    net.peer.on('error', err => {
+      if (net.peer !== mio) return;
+      if (err.type === 'unavailable-id' && !mio.open && !net.peers.length && !mio.disconnected) { netHost(); return; }   // ese código ya lo usa otra partida: se saca otro
+      if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed' || err.type === 'unavailable-id') netStatus(net.peers.length ? 'Se ha cortado el servidor de códigos: seguís jugando igual, pero de momento no puede entrar nadie más. Reintentando…' : 'No se llega al servidor de códigos. ¿Tienes internet? Reintentando…');
+      else if (err.type !== 'peer-unavailable') netStatus('Error de conexión: ' + (err.type || err) + '. Prueba a crear otra partida.');
+    });
   });
 }
 function hostStatus(extra) {
@@ -190,26 +194,31 @@ function netJoin() {
   const code = ($('joinCode').value || '').trim().toUpperCase();
   if (code.length !== 4) { netStatus('Escribe el código de 4 letras que te ha dado tu amigo.'); return; }
   loadPeer(() => {
-    try { if (net.peer) net.peer.destroy(); } catch (e) {}
-    net.role = 'guest';
-    net.peer = new Peer();
+    Enlace.suelta(); net.peers = []; net.code = '';
+    net.role = 'guest'; net.joinErr = null;
+    const mio = net.peer = new Peer();
     netStatus('Conectando…');
     net.peer.on('open', () => {
+      if (net.peer !== mio || net.conn) return;
       const conn = net.peer.connect('asedio-juego-' + code.toLowerCase(), { serialization: 'json', reliable: true });
       net.conn = conn;
       conn.on('open', () => {
+        if (net.conn !== conn) return; Enlace.toca();
         netStatus('¡Conectado! Elige tu personaje y pulsa Jugar.');
         try {   // segundo canal, rápido y no ordenado
           const fast = net.peer.connect('asedio-juego-' + code.toLowerCase(), { serialization: 'raw', reliable: false, metadata: { fast: 1 } });
-          fast.on('open', () => { net.fast = fast; });
-          fast.on('data', d => { const m = fastData(d); if (m) netGuestData(m); });
+          fast.on('open', () => { if (net.conn !== conn) return; net.vioF = performance.now(); net.fast = fast; });
+          fast.on('data', d => { if (net.conn !== conn) return; Enlace.toca(null, 1); const m = fastData(d); if (m) netGuestData(m); });
           fast.on('close', () => { if (net.fast === fast) net.fast = null; });
         } catch (e) { /* sin canal rápido: todo va por el normal */ }
       });
-      conn.on('data', m => netRecv(m, netGuestData, guestChunks));
-      conn.on('close', () => { const was = state === 'netguest'; net.conn = null; try { if (net.fast) net.fast.close(); } catch (e) {} net.fast = null; net.role = null; netStatus('Se ha cerrado la conexión con tu amigo.'); if (was) { newGame(lastCharIdx, true); banner('Has vuelto a tu base', 'Se cerró la conexión con tu amigo'); } });
+      conn.on('data', m => { if (net.conn !== conn) return; Enlace.toca(); netRecv(m, netGuestData, guestChunks); });
+      conn.on('close', () => { if (net.conn === conn) Enlace.fuera('Se ha cerrado la conexión con tu amigo.'); });
     });
-    net.peer.on('error', err => { const msg = 'No se pudo conectar: ' + (err.type === 'peer-unavailable' ? 'ese código no existe o tu amigo aún no ha generado el código.' : (err.type || err)); net.joinErr = msg; netStatus(msg); });
+    net.peer.on('error', err => {
+      if (net.peer !== mio || (net.conn && net.conn.open)) return;   // ya dentro, el servidor de códigos no hace falta
+      const q = err.type; Enlace.fuera('No se pudo conectar: ' + (q === 'peer-unavailable' ? 'ese código no existe o tu amigo aún no ha generado el código.' : q === 'network' || q === 'server-error' || q === 'socket-error' ? 'no se llega al servidor de códigos. ¿Tienes internet?' : (q || err)));
+    });
   });
 }
 $('btnHost').addEventListener('click', netHost);
@@ -217,6 +226,7 @@ $('btnJoin').addEventListener('click', startJoinAnim);
 
 // ---------- empaquetar objetos para mandarlos (solo números, textos y objetos sencillos)
 const NET_SKIP = new Set(['hx', 'charmO', 'o', 'c', 'perks', 'perkLv', 'hist', 'inp', 'view', 'hit', 'hitT', 'target', 'to', 'choices', 'upgrades', 'hitP', '_s', 'stormLast', 'pLockE']);
+const PACK_LISTA = new Set(['pts', 'beamTs', 'hand', 'stones', 'toolCd', 'syn']);   // film de Naoya, rayos de Mercy y el Médico, cartas de Jimbo, gemas de Thanos, herramientas de Hornet y sinergias
 function pack(obj, nested, skip) {
   const out = {};
   for (const k in obj) {
@@ -226,7 +236,8 @@ function pack(obj, nested, skip) {
     const ty = typeof v;
     if (ty === 'number') out[k] = Number.isFinite(v) ? Math.round(v * 100) / 100 : 1e9;
     else if (ty === 'string' || ty === 'boolean') out[k] = v;
-    else if (ty === 'object' && !nested && Object.getPrototypeOf(v) === Object.prototype) out[k] = pack(v, true);
+    else if (ty === 'object' && !nested && k[0] !== '_' && Object.getPrototypeOf(v) === Object.prototype) out[k] = pack(v, true);   // los objetos «_…» son estado del dibujo de cada pantalla: si viajan, llegan sin sus listas y rompen al invitado
+    else if (PACK_LISTA.has(k) && (Array.isArray(v) || v instanceof Set)) out[k] = [...v].slice(0, 60).map(q => typeof q === 'object' && q ? pack(q, true) : typeof q === 'number' ? Math.round(q * 10) / 10 : q);   // las pocas listas que hacen falta para dibujar
   }
   return out;
 }
@@ -286,15 +297,16 @@ function spawnGuest(g) {
   G.level = me.level; G.xpNext = xpFor(G.level); G.pendingUps = me.level - 1;
   G.hurtCd = 2;
   players = players.concat([G]).sort((x, y) => x.idx - y.idx);
-  g.last = {}; g.sent = {}; g.first = {}; g.ch = {}; g.snapN = 0;
+  g.last = {}; g.sent = {}; g.first = {}; g.ch = {}; g.snapN = 0; g.gen = (g.gen || 0) + 1;   // «gen»: las fotos de antes de cambiar de personaje ya no valen
   if (!game.lobby && game.t > 1) Capsula.cae(G);   // quien llega a mitad de partida cae en su cápsula
   netSendTo(g, propsMsg(false));
   sendPlayerList();
   if (game.vs) { Versus.monta(); return; }   // llega alguien: el duelo empieza de nuevo, con él dentro
+  if (state === 'levelup' && G.pendingUps > 0) offerChoices(G);   // llega mientras los demás eligen: también le toca
   addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
 function sendPlayerList() {   // todos los invitados saben quién está en la partida
-  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, pl: players.map(q => ({ i: q.idx, ch: q.c.de || q.c.id })) });
+  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, gen: g.gen, pl: players.map(q => ({ i: q.idx, ch: q.c.de || q.c.id })) });
 }
 function removeGuest(idx, quiet) {
   const G = players.find(q => q.idx === idx && q !== me);
@@ -303,7 +315,7 @@ function removeGuest(idx, quiet) {
   const keep = x => x.o !== G;
   bullets = bullets.filter(keep); zones = zones.filter(keep); slashes = slashes.filter(keep); allies = allies.filter(keep);
   minions = minions.filter(keep); markers = markers.filter(keep); ghosts = ghosts.filter(keep); timers = timers.filter(keep);
-  if (state === 'levelup' && !players.some(q => q.pendingUps > 0)) { showOverlay(null); state = 'playing'; }
+  if (state === 'levelup' && !players.some(q => q.pendingUps > 0)) { showOverlay(null); state = 'playing'; netSend({ k: 'lud' }); }
   if (!quiet) sendPlayerList();
 }
 // un "trozo" de una lista: los que el invitado ya tiene solo mandan lo que cambia
@@ -338,8 +350,9 @@ function playerDelta(Q, full, g) {
   return d;
 }
 const EN_FULL = ['id','par','lion','raptor','griever','ivc','cap','salt','ivx','ivy','pk','pn','pc','gfCall','ktTS','kvVisto','kvOjo','nvWet','nvWeak','kvScan','ktMk','ktMkT','ktMkO','type', 'x', 'y', 'r', 'hp', 'maxHp', 'elite', 'golden', 'seed', 'dummy', 'chill'];
-const BU_FULL = ['bas', 'srcX','srcY','leRocket','kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
-const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
+const BU_FULL = ['dmg', 'frost', 'gbub', 'gold', 'hitsLeft', 'homing', 'kind', 'life', 'sd', 'seed', 'side', 'sprout', 'tlDrill', 'tusk', 'uv', 'curve', 'hot', 'ard', 'blEraser', 'mk', 'za',   // los que solo cambian el dibujo: sin ellos el invitado ve la bala equivocada
+  'bas', 'srcX','srcY','leRocket','kvAzul','kv','sz','c2','x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'suit', 'big', 'boomer', 'ret', 'ox', 'oy', 'sp'];
+const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || typeof v === 'object' || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
     | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0) | (e.scared > 0 ? 1024 : 0) | (e.fcold > 0 ? 2048 : 0) | (e.stoneT && Propios.isStone(e) ? 4096 : 0) | (Fauna.es[e.type] ? 8192 : 0) | (e.guard > 0 ? 16384 : 0);
@@ -376,7 +389,7 @@ function netSnapshot(g, F) {
     return a
   }
   return {
-    k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
+    k: 's', n: g.snapN, gn: g.gen, lb: game.lobby ? 1 : 0, ps: state === 'paused' ? 1 : 0, md: game.mode, sm: game.stoneMap || null, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2), game.bannerWho || '', game.bannerPi || 0] : null,
     ar: game.arena ? [r1(game.arena.x), r1(game.arena.y), r1(game.arena.r)] : null,
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
@@ -395,10 +408,10 @@ function netSnapshot(g, F) {
     zo: syncOut(zones, 'zo', o => near(o, KitVistas.margen(o) + 40), z => Object.assign(pack(z), { _id: z._id, oi: oi(z) }), zonaDelta, g),
     eb: syncOut(ebullets, 'eb', o => near(o), b => ({ _id: b._id, q: [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.color, b.r, b.arrow ? 1 : 0] }), b => b.home ? [b._id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy)] : b._id, g),
     ge: gems.filter(g => near(g)).slice(0, 150).map(g => [r1(g.x), r1(g.y), g.v]),
-    it: items.map(i => [i.key, r1(i.x), r1(i.y)]),
+    it: items.map(i => [i.key, r1(i.x), r1(i.y)]), ws: worldStones.filter(q => !q.taken).map(q => [q.k, r1(q.x), r1(q.y)]),
     wa: walls.map(w => Object.assign(pack(w), { oi: oi(w) })),
     al: allies.map(al => Object.assign(pack(al), { cid: al.c.id, oi: oi(al) })),
-    mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1)]),
+    mn: minions.filter(m => near(m)).map(m => [r1(m.x), r1(m.y), m.color, +m.bob.toFixed(1), m.kind || 0, m.nid || (m.nid = net.nid = (net.nid || 0) + 1), m.t < 20 ? +m.t.toFixed(1) : 99]),
     hz: hazards.filter(h => near(h, 400)).map(h => pack(h)),
     pa, bs,
     ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2), +q.boom || 0]),
@@ -425,6 +438,40 @@ function netHostTick(dt) {
     const sn = netSnapshot(g, F);
     if (!(g.fast && sendFast(g.fast, compactSnap(sn, sn.vc[0], sn.vc[1])))) netSendTo(g, sn);   // si es enorme o no hay canal rápido, por el normal
   }
+  netFxManda();
+}
+// ---------- efectos de dibujo (rfx y kfx): los que nacen en la simulación solo existen en el anfitrión, así que se los manda a cada invitado que los
+// tenga cerca. Los que crea cada pantalla al dibujar (net.pinta) no viajan: el invitado ya hace los suyos (sistema de la alfa)
+function netFx(o, sitio) { if (net.role !== 'host' || net.pinta || players.length < 2 || !netOn()) return; const q = net.fxq || (net.fxq = []); if (q.length < 260) q.push([sitio, Object.assign({}, o)]); }
+function fxCifra(v, n) {   // número, texto, lista corta u objeto simple; los jugadores y los enemigos van por su número. undefined = eso no se puede mandar
+  const ty = typeof v; if (ty === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : 1e9; if (ty === 'boolean' || v === null) return v; if (ty === 'string') return v.length < 240 ? v : undefined; if (ty !== 'object') return undefined;
+  if (players.includes(v)) return { $p: v.idx }; if (v.maxHp && enemies.includes(v)) { if (v._id === undefined) v._id = ++entSeq; return { $e: v._id }; }
+  if (n > 2) return undefined;
+  if (Array.isArray(v)) { if (v.length > 70) return undefined; const L = []; for (const q of v) { const c = fxCifra(q, n + 1); if (c === undefined) return undefined; L.push(c); } return L; }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return undefined; const out = {};
+  for (const k in v) { if (k[0] === '_' || v[k] === undefined || k === 't' && !v[k]) continue; const c = fxCifra(v[k], n + 1); if (c === undefined) return undefined; out[k] = c; } return out;
+}
+function fxLee(v) {   // al revés; undefined si el enemigo ya no está
+  if (!v || typeof v !== 'object') return v; if (Array.isArray(v)) { const L = v.map(fxLee); return L.includes(undefined) ? undefined : L; }
+  if ('$p' in v) return players.find(q => q.idx === v.$p); if ('$e' in v) return enemies.find(e => e._id === v.$e);
+  for (const k in v) { const c = fxLee(v[k]); if (c === undefined) return undefined; v[k] = c; } return v;
+}
+function netFxManda() {
+  const q = net.fxq; if (!q || !q.length) return; net.fxq = [];
+  const mota = o => o.vx !== undefined && o.w === undefined && o.txt === undefined && o.n === undefined, L = [];   // chispas y polvo: van las que quepan; lo demás, antes
+  let g = 0, m = 0; const nm = Math.ceil(q.reduce((s, e) => s + (mota(e[1]) ? 1 : 0), 0) / 14);
+  for (const [s, o] of q) { if (mota(o) ? m++ % nm : ++g > 36) continue; const c = fxCifra(o, 0); if (c) L.push([s, c]); }
+  if (!L.length) return;
+  for (const G of net.peers) {
+    if (!G.conn.open) continue; const Q = players.find(p => p.idx === G.idx); if (!Q) continue;
+    const hw = G.gview.w / 2 + 420, hh = G.gview.h / 2 + 420, l = L.filter(([, c]) => { const x = c.x ?? c.x1, y = c.y ?? c.y1; return x === undefined || Math.abs(x - Q.x) < hw && Math.abs(y - Q.y) < hh; }); if (!l.length) continue;
+    const ch = G.fast && G.fast.open ? G.fast : G.conn, dc = ch.dataChannel; if (dc && dc.bufferedAmount > 90000) continue;
+    const msg = { k: 'fx', l }; if (!(G.fast && sendFast(G.fast, msg))) netSendTo(G, msg);
+  }
+}
+function guestFx(l) {
+  if (state !== 'netguest' || !game || game.waiting || document.hidden) return; const few = OPT.fx === 'bajo' || autoFew;
+  l.forEach(([s, c], i) => { if (few && c.vx !== undefined && i % 2) return; const o = fxLee(c); if (!o) return; const t = o.t || 0; (s ? kfx : rfx)(o); if (t) o.t = t; });
 }
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
@@ -454,8 +501,10 @@ function guestJoin(idx) {
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
-  if (m.k === 'hello') { net.myIdx = m.idx; return; }
-  if (m.k === 'full') { netStatus('Esa partida ya está llena (4 jugadores).'); return; }
+  if (m.k === 'hello') { if (m.v !== Enlace.version) { Enlace.fuera('Tu amigo y tú tenéis versiones distintas del juego. Usad los dos la misma.'); return; } net.myIdx = m.idx; net.hola = true; return; }
+  if (m.k === 'adios') { Enlace.fuera('Tu amigo ha cerrado el juego.'); return; }
+  if (m.k === 'full') { Enlace.fuera('Esa partida ya está llena (4 jugadores).'); return; }
+  if (m.k === 'fx') { guestFx(m.l); return; }
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
   if (m.k === 'props') { if (m.travel && me) { motes = []; Umbral.llega(); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0 })); solids = props.filter(o => o.solid); buildSolidGrid(); mapWalls = (m.w || []).map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {})); if (m.isl) NAMEK_ISL = m.isl; baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) { WORLD.w = m.ws; WORLD.h = m.wh || m.ws; } if (m.ft && ftOn()) genProps(); }   // los mapas fotografiados se generan igual en todos
   if (m.k === 'doors') { m.d.forEach((v, i) => { if (mapDoors[i]) mapDoors[i].open = !!v; }); rebuildWalls(); }
@@ -463,6 +512,8 @@ function netGuestData(m) {
   else if (m.k === 'walls') mapWalls = m.w.map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {}));
   else if (m.k === 'start') {
     if (state !== 'netguest' || !me) return;
+    { const y = m.pl.find(q => q.i === m.you); if (y && y.ch !== (me.c.de || me.c.id)) return; }   // aún es la partida con tu personaje de antes: espera a la nueva
+    net.gen = m.gen;
     if (m.you !== undefined) { net.myIdx = m.you; me.idx = m.you; }
     const old = players;
     players = m.pl.map(q => {
@@ -474,7 +525,7 @@ function netGuestData(m) {
     game.waiting = false; net.lastN = undefined; net.known = {};
   }
   else if (m.k === 's') {
-    if (state !== 'netguest' || game.waiting) return;
+    if (state !== 'netguest' || game.waiting || m.gn !== net.gen) return;
     if (m.n !== undefined) { if (net.lastN !== undefined && m.n <= net.lastN && net.lastN - m.n < 500) return; net.lastN = m.n; }   // foto vieja que llega tarde: fuera
     netApply(m);
   }
@@ -529,7 +580,7 @@ function netApply(sn) {
   if (net.clk === undefined || est > net.clk) net.clk = est;   // la foto que llega más rápido marca la hora
   else if (net.clk - est > 0.2) net.clk = est;                 // el anfitrión se ha parado o va lento: se corrige ya
   else net.clk += (est - net.clk) * 0.2;
-  game.lobby = !!sn.lb; net.hostMap = sn.lm; game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
+  game.lobby = !!sn.lb; net.pausa = !!sn.ps; game.mode = sn.md; game.stoneMap = sn.sm || undefined; net.hostMap = sn.lm; game.t = sn.t; game.wave = sn.w; game.phase = sn.ph; game.phaseT = sn.pt; Object.assign(stats, sn.st);
   if (sn.bn) { game.bannerText = sn.bn[0]; game.bannerSub = sn.bn[1]; game.banner = sn.bn[2]; game.bannerWho = sn.bn[3] || ''; game.bannerPi = sn.bn[4] || 0; } else game.banner = 0;
   game.arena = sn.ar ? { x: sn.ar[0], y: sn.ar[1], r: sn.ar[2], target: sn.ar[2] } : null;
   if (sn.mev) { const M = sn.mev; game.power = M.pw; game.cheer = M.ch; game.night = M.ng || 0; game.ecl = M.ec || 0; game.gateF = M.gf || 0;
@@ -550,6 +601,7 @@ function netApply(sn) {
     const d = q.d;
     if (Q === me) { delete d.angle; delete d.aimX; delete d.aimY; delete d.autoAim; }
     if ('upgJson' in d) { try { Q.upgrades = JSON.parse(d.upgJson); } catch (err) {} delete d.upgJson; }
+    if (Array.isArray(d.syn)) d.syn = new Set(d.syn);
     Object.assign(Q, d);
     if (Q === me) guestReconcile(q.p[0], q.p[1], q.ak, q.ap);
     else { addSample(Q, sn.t, q.p[0], q.p[1]); if (Q._snap === undefined) { Q.x = q.p[0]; Q.y = q.p[1]; Q._snap = 1; } }
@@ -572,11 +624,12 @@ function netApply(sn) {
   bullets = syncIn(bullets, sn.bu, (q, old) => old && old.x0 !== undefined ? old : Object.assign(q, { o: ownerOf(q), hit: [], vx: q.vx ?? 0, vy: q.vy ?? 0, x0: q.x, y0: q.y, t0: sn.t }), setB, 'bu');
   zones = syncIn(zones, sn.zo, (q, old) => old ? Object.assign(old, q, { o: ownerOf(q) }) : Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; if(q.length>10){z.a=q[7];z.len=q[8];z.kick=q[9];if(q[10]>=0)z.hitT=q[10]} }, 'zo');
   ebullets = syncIn(ebullets, sn.eb, (q, old) => old || ({ _id: q._id, x: q.q[0], y: q.q[1], x0: q.q[0], y0: q.q[1], t0: sn.t, vx: q.q[2], vy: q.q[3], color: q.q[4], r: q.q[5], arrow: !!q.q[6] }), setB, 'eb');
+  worldStones = (sn.ws || []).map(q => ({ k: q[0], x: q[1], y: q[2] }));   // gemas de Thanos repartidas por el mapa
   gems = sn.ge.map(g => ({ x: g[0], y: g[1], v: g[2] }));
   items = sn.it.map(i => ({ key: i[0], x: i[1], y: i[2], t: game.t, life: 1e9, bob: 0 }));
   walls = sn.wa.map(w => Object.assign(w, { o: ownerOf(w) }));
   allies = sn.al.map(al => Object.assign(al, { c: charById(al.cid), o: ownerOf(al) }));
-  minions = sn.mn.map(m => ({ x: m[0], y: m[1], color: m[2], bob: m[3] }));
+  { const V = new Map(minions.map(m => [m.nid, m])); minions = sn.mn.map(m => Object.assign(V.get(m[5]) || {}, { x: m[0], y: m[1], color: m[2], bob: m[3], kind: m[4] || undefined, nid: m[5], t: m[6] })); }   // el mismo brote sigue siendo el mismo: si no, «nacía» otra vez en cada foto
   hazards = sn.hz;
   const fewFx = OPT.fx === 'bajo' || autoFew;
   sn.pa.forEach((q, i) => { if (!fewFx || i % 2 === 0) particles.push({ x: q[0], y: q[1], vx: q[2], vy: q[3], t: 0, life: q[4], color: q[5], size: q[6] }); });
@@ -589,6 +642,7 @@ function netApply(sn) {
   for (const q of sn.de) { if (decals.length > 220) decals.shift(); decals.push({ x: q[0], y: q[1], r: q[2], color: q[3], t: 0, rot: q[4] }); }
   for (const q of sn.mk) { q.o = ownerOf(q); if (q.tid) q.target = enemies.find(e => e._id === q.tid); markers.push(q); }
   for (const q of sn.gh) ghosts.push(Object.assign(q, { o: ownerOf(q) }));
+  if (document.hidden) { particles.length = rings.length = bolts.length = texts.length = 0; slashes.length = ghosts.length = 0; return; }   // en otra pestaña no se pinta: que no se amontonen los efectos
   for (const q of sn.sf) if (!(PERSONAL_SFX.has(q[0]) && q[2] !== me.idx)) asP(players[q[2]] || me, () => sfx(q[0], q[1] === null ? undefined : q[1]));
 }
 // ---------- predicción: tu personaje se mueve en tu pantalla al instante; el anfitrión manda dónde está de verdad
@@ -643,7 +697,7 @@ function guestUpdate(dt) {
   for (const e of enemies) { const sm = sampleAt(e, T); if (sm) { e.x = sm[1]; e.y = sm[2]; } e.wob += dt * 8; e.flash -= dt; }
   for (const b of bullets) {   // las balas propias se ven sin retraso; las demás, al mismo tiempo que los enemigos
     const tb = (b.o === me ? hostNow : T) - b.t0;
-    b.x = b.x0 + b.vx * tb; b.y = b.y0 + b.vy * tb;
+    b.x = b.x0 + b.vx * tb; b.y = b.y0 + b.vy * tb; if (b.life !== undefined) b.life = Math.max(.01, b.life - dt);
     b.rot = (b.rot || 0) + dt * (b.style === 'boomerang' ? 20 : b.style === 'knife' ? 14 : b.style === 'card' ? 16 : b.style === 'spike' ? 9 : b.style === 'saberthrow' ? 22 : 0);
   }
   for (const b of ebullets) { const tb = T - b.t0; b.x = b.x0 + b.vx * tb; b.y = b.y0 + b.vy * tb; }
@@ -802,7 +856,7 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) { if (manual || !(game && game.lobby && lobbyPanel) || (lobbyPanel !== 'mjPanel' && !(panelN++ % 4))) { render(); drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
+    if (P) { if (manual || !(game && game.lobby && lobbyPanel) || (lobbyPanel !== 'mjPanel' && !(panelN++ % 4))) { net.pinta = true; try { render(); } finally { net.pinta = false; } drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
   } catch (err) {
     console.error(err);
   }

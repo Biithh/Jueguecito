@@ -148,10 +148,7 @@ function startJoinAnim() {
 function leaveFriend() {
   closePanel();
   try { netSend({ k: 'leave' }); } catch (e) {}
-  const c = net.conn; net.conn = null; net.role = null;
-  try { if (net.fast) net.fast.close(); } catch (e) {} net.fast = null;
-  try { if (c) c.close(); } catch (e) {}
-  try { if (net.peer) net.peer.destroy(); } catch (e) {} net.peer = null;
+  Enlace.suelta(); netStatus('Has vuelto a tu base.');
   newGame(lastCharIdx, true);
   lobbyAnim = { phase: 'arrive', t: 0 };
   banner('¡De vuelta en tu base!', '');
@@ -166,8 +163,8 @@ function lobbyUpdate(dt) {
       if (f >= 1) { A.phase = 'wait'; A.t = 0; sfx('wall'); }
     } else if (A.phase === 'wait') {   // puerta cerrada: esperando a la conexión
       me.x = M.x; me.y = M.y;
-      if (net.conn && net.conn.open) { A.phase = 'tp'; A.t = 0; sfx('magic'); sfx('ult'); }
-      else if (net.joinErr || A.t > 12) { A.phase = 'fail'; A.t = 0; banner('No se ha podido conectar', net.joinErr || 'Tu amigo no responde'); sfx('hurt'); }
+      if (net.conn && net.conn.open && net.hola) { A.phase = 'tp'; A.t = 0; sfx('magic'); sfx('ult'); }
+      else if (net.joinErr || A.t > 20) { A.phase = 'fail'; A.t = 0; if (!net.joinErr) Enlace.fuera('Tu amigo no responde. Que genere otro código y probad otra vez.'); banner('No se ha podido conectar', net.joinErr); sfx('hurt'); }
     } else if (A.phase === 'tp') {   // destello y teletransporte
       me.x = M.x; me.y = M.y; game.flash = Math.max(game.flash, A.t * 0.8);
       if (Math.random() < 0.8) particles.push({ x: M.x + rand(-30, 30), y: M.y + rand(-50, 50), vx: 0, vy: -rand(100, 300), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#e9d5ff' : '#c084fc', size: 5 });
