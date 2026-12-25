@@ -55,12 +55,12 @@ function skHookEvo(charId) {
 // ---------------------------------------------------------------- vestuario: botones con la ficha de cada skin
 function skStyleHtml(charId) {
   const L = SKINS[charId], cur = skChosen(charId), d = L.find(q => q.id === cur);
-  return `<div class="ab"><b style="color:#fde68a">Skin</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${L.map(q => `<button class="btn${q.id === cur ? ' primary' : ''}" data-sk="${q.id}" style="padding:3px 9px 3px 4px;display:flex;align-items:center;gap:5px"><canvas width="64" height="64" style="width:32px;height:32px" data-skc="${q.id}"></canvas>${q.name}</button>`).join('')}</div>${d.desc}</div>`;
+  return `<div class="asp${L.length > 4 ? ' seis' : ''}">${L.map(q => `<button class="${q.id === cur ? 'on' : ''}" data-sk="${q.id}"><canvas width="132" height="132" data-skc="${q.id}"></canvas><span>${q.name.replace('francotirador', 'franco\u00adtirador')}</span></button>`).join('')}</div><div class="aspd">${d.desc}</div>`;
 }
 function skStyleBind(charId) {
   const base = CHARS.find(c => c.id === charId);
   document.querySelectorAll('[data-sk]').forEach(b => b.addEventListener('click', () => { store('asedio_skin_' + charId, b.dataset.sk); buildMenu(); }));
-  document.querySelectorAll('[data-skc]').forEach(cv => { const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); try { withCtx(g, () => drawAvatar(skMake(base, cv.dataset.skc), 16, 17, 0.5, { t: 1.3, scale: 0.55 })); } catch (e) { } });
+  document.querySelectorAll('[data-skc]').forEach(cv => aspFicha(cv, skMake(base, cv.dataset.skc), 132));
 }
 
 // ---------------------------------------------------------------- ganchos de dibujo y de juego (los llama el núcleo)

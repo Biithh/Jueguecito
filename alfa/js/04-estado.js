@@ -611,21 +611,23 @@ function showDetail(i) {
   const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'], icn = ['heart', 'boot', 'burst', 'reach'], tac = typeof MOBILE !== 'undefined' && MOBILE;
   const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = RARITY[charRarity(c.id)], libre = isUnlocked(c.id);
   const ya = c.id === 'espina' || c.id === 'paragon', E = EVO[c.id], sec = c.id === 'paragon' ? ['Soplido helado', 'Soplas y congelas a todos en la zona donde apuntas.'] : E && E.sec ? [E.sec[0], E.sec[2]] : null;   // la C: esos dos la llevan de serie
-  const pes = [[0, 'Habilidad', tac ? '' : 'Clic derecho', c.ability.name, c.ability.desc], sec && [1, 'Segunda', (tac ? '' : 'C') + (ya ? '' : (tac ? '' : ' · ') + 'al subir de nivel'), sec[0], sec[1]], [2, 'Ulti', tac ? '' : 'Q', c.ult.name, c.ult.desc], c.passive && [3, 'Pasiva', 'siempre activa', c.passive.name, c.passive.desc]].filter(Boolean);
+  const pes = [[0, 'Habilidad', tac ? '' : 'Clic derecho', c.ability.name, c.ability.desc], sec && [1, 'Segunda', (tac ? '' : 'C') + (ya ? '' : (tac ? '' : ' · ') + 'al subir de nivel'), sec[0], sec[1]], [2, 'Ulti', tac ? '' : 'Q', c.ult.name, c.ult.desc], c.passive && [3, 'Pasiva', 'siempre activa', c.passive.name, c.passive.desc], (SKINS[c.id] || c.id === 'kaiju') && [4, 'Aspecto']].filter(Boolean);
   D.style.borderColor = ''; D.style.setProperty('--c', c.color); D.scrollTop = 0;
   D.innerHTML = `<div class="dv"><div class="dh"><canvas id="detalleCara" width="440" height="440"></canvas><div><h3>${c.name}</h3><div class="dw">${c.weapon}</div><div class="dr">${iconHtml({ tanque: 'shield', dano: 'sword', apoyo: 'heartplus' }[rl[0]], rl[2])}<span style="color:${rl[2]}">${{ tanque: 'Tanque', dano: 'Ataque', apoyo: 'Apoyo' }[rl[0]]}</span>${R ? `<span class="rz" style="--r:${R.col}">${R.name}</span>` : ''}</div>
       <div class="dbs">${c.bars.map((b, k) => `<div class="bar-row">${iconHtml(icn[k], cols[k])}<span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}</div></div></div>
       <div class="dd">${tacTx(c.desc)}</div>
-      <div class="abt" role="tablist">${pes.map(([k, t]) => `<button role="tab" data-p="${k}">${k === 3 ? `<i>${iconHtml(iconFor(c.passive.name, c.passive.desc), c.color)}</i>` : `<canvas width="132" height="132" data-ic="${k}"></canvas>`}<span>${t}</span></button>`).join('')}</div><div class="ab abd"></div>
-      ${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.id] ? skStyleHtml(c.id) : ''}</div><button class="dmas" aria-label="Ver más" hidden></button>
+      <div class="abt" role="tablist">${pes.map(([k, t]) => `<button role="tab" data-p="${k}">${k === 3 ? `<i>${iconHtml(iconFor(c.passive.name, c.passive.desc), c.color)}</i>` : k === 4 ? '<canvas width="132" height="132" data-asp></canvas>' : `<canvas width="132" height="132" data-ic="${k}"></canvas>`}<span>${t}</span></button>`).join('')}</div><div class="ab abd"></div>
+      </div><button class="dmas" aria-label="Ver más" hidden></button>
     ${libre ? `<button class="btn primary play" id="btnPlay">Elegir<span class="ea"> a ${c.name}</span><span class="kb"> (Enter)</span></button>` : `<button class="btn play" id="btnPlay" disabled>Sale en el gachapón${R ? ` · o por ${iconHtml('gem', '#c084fc')}${R.cost}` : ''}</button>`}`;
-  D.querySelectorAll('[data-ic]').forEach(k => { try { k.getContext('2d').drawImage(Fulgor.icono({ c, id: 'ficha', upgrades: {} }, +k.dataset.ic), 0, 0); } catch (e) { } }); detalleVivo(c);
-  const verPes = k => { const q = pes.find(z => z[0] === k) || pes[0]; D.querySelectorAll('.abt button').forEach(b => { const on = +b.dataset.p === q[0]; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); D.querySelector('.abd').innerHTML = `<div><b>${q[3]}</b>${q[2] ? `<em>${q[2]}</em>` : ''}${tacTx(q[4])}</div>`; }; verPes(detPes);
-  D.querySelectorAll('.abt button').forEach(b => b.addEventListener('click', () => { detPes = +b.dataset.p; verPes(detPes); sfx('ui'); mira(); }));
+  D.querySelectorAll('[data-ic]').forEach(k => { try { k.getContext('2d').drawImage(Fulgor.icono({ c, id: 'ficha', upgrades: {} }, +k.dataset.ic), 0, 0); } catch (e) { } }); const asp = D.querySelector('[data-asp]'); if (asp) aspFicha(asp, c, 132); detalleVivo(c);
+  const verPes = k => { const q = pes.find(z => z[0] === k) || pes[0]; D.querySelectorAll('.abt button').forEach(b => { const on = +b.dataset.p === q[0]; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); D.classList.toggle('verasp', q[0] === 4); if (q[0] === 4) { D.querySelector('.abd').innerHTML = c.id === 'kaiju' ? gzStyleHtml() : skStyleHtml(c.id); if (c.id === 'kaiju') gzStyleBind(); else skStyleBind(c.id); return; } D.querySelector('.abd').innerHTML = `<div><b>${q[3]}</b>${q[2] ? `<em>${q[2]}</em>` : ''}${tacTx(q[4])}</div>`; }; const cabe = () => { const v = D.querySelector('.dv'); D.classList.remove('apre'); if (v.scrollHeight - v.clientHeight > 3) D.classList.add('apre'); }; verPes(detPes); cabe();   // ficha larga: se aprieta un poco antes que obligar a desplazar
+  D.querySelectorAll('.abt button').forEach(b => b.addEventListener('click', () => { detPes = +b.dataset.p; verPes(detPes); cabe(); sfx('ui'); mira(); }));
   $('btnPlay').addEventListener('click', () => { if (isUnlocked(c.id)) lobbyPick(i); });
   const dv = D.querySelector('.dv'), mas = D.querySelector('.dmas'), mira = () => { mas.hidden = dv.scrollHeight - dv.clientHeight - dv.scrollTop < 14; dv.classList.toggle('fin', mas.hidden); }; dv.addEventListener('scroll', mira, { passive: true }); mas.addEventListener('click', () => dv.scrollBy({ top: dv.clientHeight * 0.8, behavior: 'smooth' })); mira(); requestAnimationFrame(mira);   // flecha mientras quede texto por debajo
-  if (c.id === 'kaiju') gzStyleBind();
-  if (SKINS[c.id]) skStyleBind(c.id);
+}
+function aspFicha(cv, c, N) {   // retrato pequeño de un aspecto, sobre un disco del color del personaje
+  const g = cv.getContext('2d'), G = g.createRadialGradient(N / 2, N * 0.4, 4, N / 2, N / 2, N / 2); G.addColorStop(0, shade(c.color, -0.1)); G.addColorStop(1, shade(c.color, -0.75)); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N, N); g.fillStyle = G; g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 3, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; g.stroke();
+  g.save(); g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 4, 0, TAU); g.clip(); try { avCabe(g, c, N / 2, N / 2, N * 0.86); } catch (e) { } g.restore();
 }
 let detRaf = 0, detMx = 0, detMy = 0; addEventListener('pointermove', e => { detMx = e.clientX; detMy = e.clientY; });
 function detalleVivo(c) {   // el elegido, en grande y vivo: respira, se balancea y mira hacia el ratón
@@ -642,7 +644,7 @@ for (const id of ['paladin', 'coloso', 'verde', 'kaiju', 'pilota', 'garras', 'th
 for (const id of ['chef', 'gema', 'jardinero', 'forjadora', 'hechicero', 'cazaespectros', 'rockera', 'embaucador', 'angel', 'medico', 'ingeniero', 'ritmo', 'escudera', 'claude', 'copilot', 'metaai', 'miku', 'mecamaru', 'doraemon', 'aang', 'frieren']) ROLE_OF[id] = 'apoyo';
 const roleOf = id => ROLE_OF[id] || 'dano';
 function buildMenu() {
-  const wrap = $('tiles');
+  const wrap = $('tiles'), alto = wrap.scrollTop;
   wrap.innerHTML = '';
   const order = []; for (const [r, label, col] of ROLES) { order.push({ head: label, col, rol: r }); CHARS.forEach((c, i) => { if (roleOf(c.id) === r) order.push({ c, i }); }); }
   order.forEach(({ c, i, head, col, rol }) => {
@@ -658,7 +660,7 @@ function buildMenu() {
     pc.setTransform(2, 0, 0, 2, 0, 0);
     avCabe(pc, Object.assign(Object.create(skView(c)), { id: c.id }), 48, 47, 82);
   });
-  showDetail(menuSel);
+  wrap.scrollTop = alto; showDetail(menuSel);
   const best = parseFloat(store('asedio_mejor') || '0');
   $('bestText').textContent = best > 0 ? `Tu mejor tiempo: ${fmtTime(best)}` : '';
   $('coinsText').textContent = `${miles(getCoins())} monedas`;
