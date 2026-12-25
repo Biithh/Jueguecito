@@ -2831,6 +2831,16 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: morir, rendirse, retos, mapa al azar, dos muertes seguidas, móvil de pie y tumbado, y dos jugadores (el invitado entra en la partida nueva y en la base).
 - El invitado no ve la nave (solo el anfitrión o quien juega solo).
 
+## Alfa · Ronda 29 del evaluador: nota 9,75 y su lista corregida (25-12-2026)
+- **Cascotes nuevos** (`arte/cantos.py` → `fx-cantos.webp`): ocho rocas partidas con costra y fractura, en todas las habilidades que levantan piedras (Hulk, Gólem, Kratos, Doom…).
+- **Ultis**: el agarre de Vader revienta el suelo de una pieza y ya no tapa a los enemigos; Mario lleva la estrella y rayos detrás; sombra real en el taladro gigante; el kanji de Gojo sale por encima de él; el visor de Meta AI se lee sobre el destello.
+- **Calidad baja**: cráter del meteoro del Mago y motivo propio en Mapache, Segador, Finn y Wrecking Ball.
+- **Disparos**: limón de Mega Man, proyectiles pequeños rehechos (jeringas, estrellas, ki, cristal) y notificación de Duo más grande. En línea, el invitado veía una tarjeta normal en vez de la notificación: corregido.
+- **Base**: nieve amontonada bajo el banco de mejoras (antes una hilera de dientes de sombra) y dirigible nevado en Navidad.
+- **Agencia del Tiempo**: charcos con agua transparente en el patio medieval y canales del futuro con agua en vez de rayos. Puertas temporales y portales ya no salen bajo un árbol ni pegados a un objeto.
+- **Vestuario**: el título de la ficha sigue el aspecto elegido de Godzilla; icono nuevo de Kai; títulos en una línea en móvil.
+- Repaso general antes de estos cambios: 138 personajes sin errores, solos y en línea simulada.
+
 ## Alfa · Base con jardines y repaso de las segundas habilidades (25-12-2026)
 - **Base**: los cuatro jardines tienen césped a franjas, margaritas y cada uno su historia: croquet, merienda, cometa y carretilla de flores. En Navidad se recogen (la foto nevada sale de una base sin ellos).
 - **Vestuario en pantalla grande**: el hueco que dejaba la ficha enseña al elegido paseando por la plaza (`paseoFicha`, `04-estado.js`).
