@@ -73,12 +73,22 @@ def islotes():   # los dos islotes que flotan alrededor de la ciudadela: hierba 
     n = ruido(h, w, [(64, 1), (22, .8), (7, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 12) / (G(A, 12) + .02); det = (L - lb) / (lb + .08); suelo = esc(-.9, .3, .45 + .75 * n + .5 * det) * .97; duro = esc(-.2, .8, .05 + .7 * n + 1.3 * det) * .92
     al = G(A * zona * (ver * suelo + (1 - ver) * duro) * (1 - np.clip(G(agua, 3) * 3, 0, 1)), .8); lz = G(L, 5) / (G(A, 5) + .02); som = np.clip(.86 + (lz - np.percentile(lz[(ver > .8) & (zona > 0)], 60)) * 2.6, .46, 1.05); alt = G(al, 2) * .8 + .16 * G(n, 5) * al; gy, gx = np.gradient(alt); o = posa(rgb, al, som, np.clip((gx + gy) * 1.8, -.18, .13))
     f = Image.fromarray((np.clip(o, 0, 1) * 255).astype(np.uint8)); f.putalpha(p.getchannel('A')); return f.crop((int(395 * k), 0, int(1006 * k), int(400 * k)))
+def dirigible():   # nieve posada en el lomo del dirigible: gruesa arriba, resbalada a los lados, retenida por los aros y barrida alrededor del emblema
+    p = Image.open(D + 'aire.webp').convert('RGBA'); k = p.width / 1040; p = p.crop((0, 0, int(360 * k), int(780 * k))); a = np.asarray(p, np.float32) / 255; rgb, A = a[..., :3], a[..., 3]; h, w = A.shape
+    X = np.arange(w)[None, :] / k - 180; Y = np.arange(h)[:, None] / k; an = 93 * np.clip(1 - np.abs((Y - 392) / 332) ** 2.6, 0, 1) ** .62 + .01; u = np.abs(X) / an   # 0 en el lomo, 1 en el costado
+    n = ruido(h, w, [(70, 1), (26, .8), (9, .45)]); n = (n - n.mean()) / n.std(); n2 = ruido(h, w, [(12, 1), (5, .7)]); n2 = (n2 - n2.mean()) / n2.std()
+    aro = sum(np.exp(-((Y - y) / 9) ** 2) * (Y < y + 3) for y in (138, 257, 389, 521, 633)); al = esc(.16, -.16, u - .43 - .15 * n - .07 * n2 - .2 * aro) * (u < 1) * esc(58, 78, Y) * esc(716, 690, Y)
+    est = np.hypot(X, (Y - 370)); al *= esc(40, 52, est + 5 * n2); lomo = esc(7, 4.2, np.abs(X)) * esc(572, 580, Y); al = al * (1 - lomo) + lomo * esc(-.9, .1, n + .4)
+    ale = (np.abs(X) > 40) * (Y > 600) * (u > 1); al = np.maximum(al, ale * esc(-.1, .5, .35 + n * .7 + .3 * n2)); mot = (np.abs(X) > 108) * (Y < 600); al = np.maximum(al, mot * esc(-6, 10, 455 - Y + 5 * n2) * .95)
+    al = G(al * A, .7); alt = G(al, 3) * 1.4 + .10 * G(n, 3) * al; gy, gx = np.gradient(alt); som = np.clip(.97 - .34 * np.clip(X / an, -1, 1) - .06 * n, .45, 1.06); borde = np.clip(G(al, 4) - al, 0, 1); base = rgb * (1 - .5 * np.roll(borde, (2, 2), (0, 1))[..., None])
+    o = posa(base, al, som, np.clip((gx + gy) * 2.6, -.4, .22)); f = Image.fromarray((np.clip(o, 0, 1) * 255).astype(np.uint8)); f.putalpha(p.getchannel('A')); return f
 def arbol(png):   # el árbol de Navidad (arte/navidad.py): nieve solo en las ramas, sin tapar bolas, guirnaldas ni regalos
     p = Image.open(png).convert('RGBA'); w = p.height; a = np.asarray(p.crop((0, 0, w, w)), np.float32) / 255; rgb, A = a[..., :3], a[..., 3]; H, S, V = hsv(rgb); ver = G(((H > 75) & (H < 175) & (S > .2)).astype(np.float32), .8)
     L = rgb @ np.array([.3, .55, .15], np.float32); n = ruido(w, w, [(40, 1), (14, .8), (5, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 7) / (G(A, 7) + .02); det = (L - lb) / (lb + .08)
     al = G(A * ver * esc(.1, 1.0, .25 + .7 * n + 1.3 * det), .7); som = np.clip(.5 + L * 1.3, .4, 1.05); p.paste(Image.fromarray((np.dstack([np.clip(posa(rgb, al * .95, som, np.zeros_like(al)), 0, 1), A]) * 255).astype(np.uint8)), (0, 0)); return p
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] == ['dirigible']: dirigible().save(D + 'navidad-dirigible.webp', quality=86, method=6); sys.exit()
     if sys.argv[1:] == ['islotes']: islotes().save(D + 'navidad-islotes.webp', quality=86, method=6); sys.exit()
     if len(sys.argv) > 1: arbol(sys.argv[1]).save(D + 'navidad.webp', quality=88, method=6); sys.exit()   # python nevada.py navidad.png → ../img/arte/navidad.webp
     f = ciudadela(); f.save(D + 'ciudadela-nieve.webp', quality=80, method=5); f.resize((2240, 1610), 1).save(D + 'ciudadela-nieve-m.webp', quality=82, method=5); f.resize((560, 402), 1).save(D + 'ciudadela-nieve-s.webp', quality=78, method=5); copas().save(D + 'navidad-copas.webp', quality=86, method=5)
