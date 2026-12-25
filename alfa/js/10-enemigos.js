@@ -239,10 +239,10 @@ function spawnTvaDoor() {
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
   // sitio libre de verdad: ni en un objeto, ni dentro de un edificio, ni en un hueco al que no se llega
-  const libre = (x, y) => !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2) && !(mapWalls.length && wallHit(x, y, 58)) && pfReachable(x, y) && pfReachable(x, y + 56);
+  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2) && !(mapWalls.length && wallHit(x, y, 58)) && pfReachable(x, y) && pfReachable(x, y + 56);
   let x = 0, y = 0, ok = false;
   for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
-  for (let r = 220; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del gran reloj
+  for (let r = 340; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del gran reloj
   game.portal = { x, y, t: 0, life: 1e4, to: out ? opts[Math.floor(Math.random() * opts.length)] : 'agencia', era: eras[Math.floor(Math.random() * eras.length)], tva: 1 };
   sfx('magic');
 }

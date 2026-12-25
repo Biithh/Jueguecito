@@ -6,6 +6,7 @@ mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=2.7, elev=40, 
 X0, X1, CX, GAP = 1250, 1950, 1600, 44; W_ = []; y_ = 180
 for k in range(9): L_ = 380 if k == 0 else 270; W_.append((y_, y_+L_)); y_ += L_+GAP
 LAT, CAO, VER = '#e0b04a', '#6a3a22', '#1f4a40'; NOG = ['#7a4a2a', '#8a5632', '#6c4024', '#96603a']
+import os
 def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
 def el(x, y, z, a, b, c, col, m=None, rot=0): B(m or cloth(), True).add(tr((ball(1, 20)[0]*np.array([a, b, c]), ball(1, 20)[1]), x, y, z, rot=rot), col)
 def pul(): return mat('pulido', .2, noise=.06, coat=.8, ao=.5)
@@ -148,16 +149,40 @@ def per(X, Y, f, sd, n=4):   # ruido suave periódico en Y
     s = 0
     for i in range(n): k = round(f*T/TAU)*(i+1) or 1; s = s+np.sin(X*f*(i+1)*(.8+.3*math.sin(sd+i))+math.cos(sd*2+i)*np.sin(Y*k*TAU/T+sd*i)*2+sd*3+i)*np.cos(Y*(k+i)*TAU/T+i*2+sd)/(i+1)
     return s/2
+def SE(x): return 1162+26*np.sin(np.asarray(x, float)*.011)   # senda de la viña, que cruza el río por el puente
+def calabaza(x, y, r):
+    a0, c = RNG.uniform(0, 6), pick(['#e8762a', '#f0903a', '#d8621c', '#e06a24'], .06); g = ball(1, 14)
+    for k in range(9): a = a0+k*TAU/9; B(gloss(), True).add(tr((g[0]*np.array([.56*r, .36*r, .74*r]), g[1]), 0, 0, 0, rot=0) if False else tr(tr((g[0]*np.array([.58*r, .37*r, .72*r]), g[1]), .5*r, 0, 0), x, y, .66*r, rot=a), shade_(c, k))
+    B(wood(), True).add(tube([(x, y, r*1.1), (x+math.cos(a0)*2, y+math.sin(a0)*2, r*1.5), (x+math.cos(a0)*6, y+math.sin(a0)*6, r*1.75)], 2.4, 7, 1.7), '#6a7a34')
+def shade_(c, k): return np.asarray(c)*(1.05 if k % 2 else .9)
+def tractor():
+    for x, w, r in ((-24, 27, 21), (24, 20, 13)):
+        for s in (-1, 1): y = s*(w+3); B(cloth(), True).add(tr(tr(cyl(r, 12, 30, 2.4), tilt=('X', math.pi/2)), x, y+6, r), '#26242a'); [B(cloth()).add(tr(cbox(3, 13, 3, .6), x+math.sin(a)*r, y, r+math.cos(a)*r-1), '#3a3840') for a in np.linspace(-1.2, 1.2, 7)]
+    B(gloss()).add(tr(cbox(48, 21, 18, 5), 18, 0, 16), '#c8372a'); B(gloss()).add(tr(cbox(30, 13, 1.6, .6), 20, 0, 34), '#e8604a'); B(metal()).add(tr(cbox(4, 17, 14, 1), 43, 0, 17), '#d8d4c8'); B(gloss()).add(tr(cbox(26, 34, 10, 4), -20, 0, 14), '#a82c22'); [B(gloss()).add(tr(cbox(36, 13, 4, 2), -24, s*28, 40), '#c8372a') for s in (-1, 1)]; B(metal(), True).add(tr(cyl(2.6, 22, 12, .8), 26, 6, 34), '#3a3c42'); B(cloth()).add(tr(cbox(15, 18, 7, 3), -22, 0, 26), '#3a2c26'); B(metal(), True).add(tr(torus(7, 1.2, 22, 6), -4, 0, 40), '#26242a')
+    B(wood()).add(tr(cbox(64, 44, 5, 1), -84, 0, 16), '#8a6a44'); [B(wood()).add(tr(cbox(64, 3, 9, 1), -84, s*22, 21), '#a9753f') for s in (-1, 1)]; [B(wood()).add(tr(cbox(3, 44, 9, 1), -84+s*32, 0, 21), '#a9753f') for s in (-1, 1)]; B(metal(), True).add(tube([(-52, 0, 16), (-36, 0, 16)], 2, 7), '#3a3c42'); briz = [(-104+RNG.uniform(0, 42), RNG.uniform(-17, 17)) for _ in range(170)]; [B(leaf()).add(tr(cbox(RNG.uniform(9, 15), 1.8, 1.6, .3), a, b, 21+RNG.uniform(0, 9)*(1-abs(b)/22), rot=RNG.uniform(0, 3)), pick(['#e8c468', '#d8a83a', '#f0d484'])) for a, b in briz]
+def bala(x, y, r=25):   # bala redonda de canto: la espiral de paja se ve desde arriba
+    z = 34; B(cloth(), True).add(tr(cyl(r, z, 40, 3), x, y), '#d8ac4c'); V = [(x+math.cos(a)*q, y+math.sin(a)*q, z+.6) for a in np.linspace(0, TAU*5.5, 150) for q in [2+(r-4)*a/(TAU*5.5)]]; B(cloth(), True).add(tube(V, 1.5, 5), '#a87a2c'); B(cloth(), True).add(tr(torus(r+.3, 1, 40, 5), x, y, 22), '#f0e2b0')
+    for _ in range(54): a, q = RNG.uniform(0, TAU), RNG.uniform(3, r); B(leaf()).add(tr(cbox(RNG.uniform(6, 12), 1.3, 1.2, .2), x+math.cos(a)*q, y+math.sin(a)*q, z+.6, rot=a+math.pi/2+RNG.gauss(0, .3)), pick(['#f0d484', '#e8c468', '#c8962e']))
+    for _ in range(22): a, q = RNG.uniform(0, TAU), r+RNG.uniform(1, 11); B(leaf()).add(tr(cbox(RNG.uniform(6, 11), 1.3, 1.2, .2), x+math.cos(a)*q, y+math.sin(a)*q, 1, rot=RNG.uniform(0, 3)), pick(['#e8c468', '#d8a83a']))
 def paisaje(out):
     seed(77); hf = lambda X, Y: 10*per(X, Y, .008, 3)*np.clip((np.abs(X-1600)-520)/200, 0, 1)*np.clip((np.abs(X-carre(Y))-30)/90, 0, 1)-60*np.clip(1-np.abs(X-rio(Y))/118, 0, 1)**.6
     def cf(X, Y, Z):
-        n = per(X, Y, .02, 5); C = ramp(np.clip(.5+n*.35+NR.uniform(-.1, .1, np.shape(X)), 0, 1), [(0, '#4a5a22'), (.45, '#6f7c2c'), (.75, '#96943a'), (1, '#b8a248')]); q = X-carre(Y); e = np.abs(q)+9*per(X, Y, .05, 9); C = lin('#a88c5e')*np.clip((46-e)/14, 0, 1)[..., None]+C*(1-np.clip((46-e)/14, 0, 1)[..., None]); [C := C*(1-.34*np.exp(-((q-s*15)/7)**2)[..., None]) for s in (-1, 1)]; v = (np.exp(-(q/6)**2)*np.clip(.55+per(X, Y, .03, 4), 0, 1))[..., None]; C = C*(1-v*.7)+lin('#7d8a34')*v*.7; d = np.abs(X-rio(Y)); C = np.where((d < 128)[..., None], lin('#b89a68'), C); C = np.where((d < 100)[..., None], lin('#2a4a4e'), C); p = np.clip(1-np.abs(np.abs(X-1600)-420)/70, 0, 1); C = C*(1-p[..., None]*.6)+lin('#7a6a4a')*p[..., None]*.6; return C*(.9+.2*NR.random((*np.shape(X), 1)))
-    terrain(-20, -100, 3220, T+100, 7, hf, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35)); YY = np.linspace(-100, T+100, 90); R = Polygon([(rio(y)-112, y) for y in YY]+[(rio(y)+112, y) for y in YY[::-1]]); slab(R, -26, -22, '#2f7a86', mat('rioo', .05, noise=.1, nscale=5, bump=.5, bscale=22, ao=0, coat=1), .2)
+        n = per(X, Y, .02, 5); C = ramp(np.clip(.5+n*.35+NR.uniform(-.1, .1, np.shape(X)), 0, 1), [(0, '#4a5a22'), (.45, '#6f7c2c'), (.75, '#96943a'), (1, '#b8a248')]); q = X-carre(Y); e = np.abs(q)+9*per(X, Y, .05, 9); C = lin('#a88c5e')*np.clip((46-e)/14, 0, 1)[..., None]+C*(1-np.clip((46-e)/14, 0, 1)[..., None]); [C := C*(1-.34*np.exp(-((q-s*15)/7)**2)[..., None]) for s in (-1, 1)]; v = (np.exp(-(q/6)**2)*np.clip(.55+per(X, Y, .03, 4), 0, 1))[..., None]; C = C*(1-v*.7)+lin('#7d8a34')*v*.7; d = np.abs(X-rio(Y))+7*per(X, Y, .04, 13); b = np.clip((136-d)/16, 0, 1)[..., None]; C = C*(1-b)+(lin('#b89a68')*(.82+.3*per(X, Y, .06, 15)[..., None]))*b; b = np.clip((106-d)/12, 0, 1)[..., None]; C = C*(1-b)+lin('#5a5238')*b
+        for x0, y0, x1, y1, w, c in ((2150, 126, 2516, 552, 14, '#c39a48'), (2160, 1140, 2496, 1496, 14, '#6e5230'), (648, 906, 1032, 1414, 12, '#7d6238'), (2770, 700, 3170, 1165, 46, '#a08a5a')): m = np.clip((np.minimum(np.minimum(X-x0, x1-X), np.minimum(Y-y0, y1-Y))+10*per(X, Y, .03, 21))/w, 0, 1)[..., None]*(.55 if w == 46 else .9); C = C*(1-m)+lin(c)*(1+.16*np.sin(Y*TAU/26)[..., None]*(w == 14))*m
+        m = np.clip((30-np.abs(Y-SE(X)))/12, 0, 1)[..., None]*((X > -40)&(X < 640))[..., None]; C = C*(1-m)+lin('#a88c5e')*m; p = np.clip(1-np.abs(np.abs(X-1600)-420)/70, 0, 1); C = C*(1-p[..., None]*.6)+lin('#7a6a4a')*p[..., None]*.6; return C*(.9+.2*NR.random((*np.shape(X), 1)))
+    terrain(-20, -100, 3220, T+100, 7, hf, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35)); YY = np.linspace(-100, T+100, 90); R = Polygon([(rio(y)-112, y) for y in YY]+[(rio(y)+112, y) for y in YY[::-1]]); M.hf = hf
+    def agua(X, Y, Z):   # remansos verdosos en la orilla, canal azul, hebras de corriente que siguen el cauce y espuma junto a las piedras
+        u = X-rio(Y); q = np.clip(np.abs(u)/112, 0, 1); C = ramp(q, [(0, '#1f6a86'), (.45, '#2c8296'), (.8, '#5aa59a'), (1, '#a9bf94')]); h = 0
+        for i, (f, k, a) in enumerate(((.19, 2, 5), (.31, 3, 4), (.47, 5, 3.2))): h = h+np.clip(np.sin(u*f+a*np.sin(Y*k*TAU/T+i*2)+1.6*np.sin(Y*(k*2+1)*TAU/T+i))-.86, 0, 1)*7*np.clip(np.sin(Y*(k+5)*TAU/T+u*.011+i*1.7)+.25, 0, 1)
+        h = np.clip(h*.42*(1-q*.4), 0, .6)[..., None]; C = C*(1-h)+lin('#d6f0ee')*h; e = np.clip(1-np.abs(q-.93-.05*per(X, Y, .05, 31))/.035, 0, 1)[..., None]*.55; return C*(1-e)+lin('#eefaf4')*e
+    terrain(130, -100, 750, T+100, 4, lambda X, Y: np.where(np.abs(X-rio(Y)) < 118, -22., -70.), agua, mat('rioo', .12, noise=.04, nscale=5, bump=.25, bscale=14, ao=0, coat=1))
     def rep(f):   # coloca y repite en los bordes para que la costura no se vea
         return lambda x, y, *a: [f(x, y+q, *a) for q in (-T, 0, T) if -170 < y+q < T+170]
     for _ in range(420):   # el camino de tierra: matojos en los bordes y en la mediana, y piedrecitas
         y = RNG.uniform(0, T); s = RNG.choice((-1, 0, 1)); x = carre(y)+(s*RNG.uniform(37, 50) if s else RNG.uniform(-4, 4)); z = RNG.uniform(5, 10) if s else 5
         rep(lambda x, y: B(leaf()).add(tr(cbox(2.4, z, z, .3), x, y, 0, rot=RNG.uniform(0, 3)), pick(['#7d8a34', '#98993c', '#5f7228'])) if RNG.random() < .8 else B(stone(), True).add(tr(rock(4, .7), x, y, -1), '#a89a80'))(x, y)
+    G = sbox(-10, 0, 3210, T).difference(unary_union([R.buffer(16), sbox(1120, -10, 2080, T+10), Polygon([(carre(y)-38, y) for y in YY]+[(carre(y)+38, y) for y in YY[::-1]]), sbox(2152, 128, 2514, 550), sbox(2166, 1146, 2490, 1490), sbox(654, 912, 1026, 1408), LineString([(x, SE(x)) for x in range(-40, 660, 20)]).buffer(28)]))
+    briznas(G, .03, ('#55652a', '#a09c42', '#c0a850'), (5, 12), 2.5); X, Y = pts_in(G, 7000); k = per(X, Y, .012, 41) > .42; matas(X[k], Y[k], 9, ['#55702c', '#7a8a36'], ['#f4e6b0', '#e8a83c', '#d86a4a', '#b88ad0'], 7, 5)   # hierba y rodales de flor de otoño
     slab(sbox(1130, -100, 2070, T+100), -14, -2, '#57504a', soil(), 6); n = 9000; a, b = NR.uniform(1136, 2064, n), NR.uniform(0, T, n); sz = NR.uniform(3.4, 7, n)
     for i in range(n):
         if 1300 < a[i] < 1900: continue
@@ -170,23 +195,39 @@ def paisaje(out):
     from camping import pino as abeto
     def pino(x, y, r, sd): B(wood(), True).add(tr(cyl(r*.13, 40, 10, 1), x, y), '#4a3324'); abeto(x, y, r*1.08, 300+sd, [('#1f4a34', '#275a3c', '#17392a', '#6fa85c'), ('#2a4a22', '#365c2c', '#1f3a1c', '#98b850'), ('#1c4640', '#265a50', '#153832', '#6aa890')][sd % 3])
     A, P2 = rep(arb), rep(pino); PT = []
-    def libre_(x, y, r): return abs(x-CX) > 500+r and abs(x-rio(y)) > 128+r*.7 and abs(x-carre(y)) > 46+r*.7 and not any(q[0]-r*.8 < x < q[2]+r*.8 and any(q[1]-r*.8 < y+w < q[3]+r*.8 for w in (-T, 0, T)) for q in ZON) and all(min(math.hypot(x-a, y-b+w) for w in (-T, 0, T)) > (r+c)*.82 for a, b, c in PT)
-    ZON = [(2140, 120, 2520, 560), (2740, 640, 3180, 1180), (640, 900, 1040, 1420), (2150, 1130, 2500, 1500)]; i = 0
+    def libre_(x, y, r): return abs(x-CX) > 500+r and all(math.hypot(abs(x-CX)-580, y-w) > 62+r for w in (0, 800, T)) and abs(x-rio(y)) > 128+r*.7 and abs(x-carre(y)) > 46+r*.7 and not any(q[0]-r*.8 < x < q[2]+r*.8 and any(q[1]-r*.8 < y+w < q[3]+r*.8 for w in (-T, 0, T)) for q in ZON) and all(min(math.hypot(x-a, y-b+w) for w in (-T, 0, T)) > (r+c)*.82 for a, b, c in PT)
+    ZON = [(2140, 120, 2520, 560), (2740, 640, 3180, 1180), (640, 900, 1040, 1420), (2150, 1130, 2500, 1500), (-20, 1106, 650, 1216), (590, 420, 740, 540)]; i = 0
     for _ in range(2600):
         x, y, r = RNG.uniform(-10, 3210), RNG.uniform(0, T), RNG.uniform(38, 78)
         if libre_(x, y, r): PT.append((x, y, r)); i += 1; (P2(x, y, r*.7, i) if per(np.array([x]), np.array([y]), .006, 8)[0] > .22 else A(x, y, r, CO[i % 4], i))
         if i > 120: break
     seed(5)
     for y in range(140, 551, 26):   # trigal segado, viñas y pacas
-        for x in range(2150, 2516, 9): B(leaf()).add(tr(cbox(7, 13, RNG.uniform(5, 12), 1), x, y), pick(['#d8a83a', '#e8bc4e', '#c8962e']))
-    for x, y in ((2210, 210), (2360, 330), (2470, 470), (2230, 480), (2430, 180)): B(cloth(), True).add(tr(tr(cyl(24, 40, 30, 2), tilt=('X', math.pi/2)), x, y+20, 26), '#e8c468'); [B(cloth(), True).add(tr(tr(torus(q, 1.4, 26, 5), tilt=('X', math.pi/2)), x, y-20.4, 26), '#b88a34') for q in (8, 16)]
+        briznas(sbox(2156, y-5, 2510, y+5), .3, ('#b8862e', '#f0cc6a', '#e0b04a'), (6, 13), 1.5)
+    briznas(sbox(2156, 132, 2510, 546), .02, ('#c8a04a', '#f0d484', '#a87a34'), (3, 6), 1.6)
+    for x, y in ((2214, 214), (2352, 192), (2462, 268), (2226, 372), (2470, 470), (2330, 498)): bala(x, y)
+    grupo(tractor, 2360, 352, 2, .35)
     for i in range(9): x = 660+i*44; hedge([(x, 912), (x, 1408)], 17, 20, 0, ('#3f4a1c', '#6a7426', '#94943a', '#c8b858'), 4.4, .1); [el(x+RNG.uniform(-9, 9), 920+RNG.uniform(0, 480), 21, 4, 4, 4, '#5a2f6a', gloss()) for _ in range(16)]
     casa(2850, 760, 150, 100, .12, ('#a8482e', '#b85636', '#963e28', '#c86844'), '#f0e4cc', 44, 36); casa(3030, 900, 110, 170, .12, ('#8a3a2a', '#9a4632', '#7c3224', '#aa543c'), '#c84a3a', 54, 42, chimenea=False); casa(2860, 1040, 84, 70, -.2, ('#6a5a4a', '#786854', '#5c4e40', '#86765e'), '#d8c8a8', 30, 24)
     B(metal(), True).add(tr(cyl(34, 100, 34, 6), 3120, 720), '#c8ced6'); B(metal(), True).add(tr((ball(1, 30)[0]*np.array([34, 34, 24]), ball(1, 30)[1]), 3120, 720, 98), '#a84a3a'); [B(wood(), True).add(tube([(2750+k*43, 1172+4*math.sin(k), 0), (2750+k*43, 1172+4*math.sin(k), 22)], 3, 6), '#8a6a48') for k in range(11)]; [B(wood(), True).add(tube([(2750, 1172, z), (3180, 1172, z)], 2, 6), '#a88460') for z in (10, 18)]
     for i in range(11): x, y = RNG.uniform(2900, 3150), RNG.uniform(1060, 1150); el(x, y, 13, 15, 11, 11, '#f4eee0'); el(x+14, y+2, 16, 6, 5, 5, '#3a3230')
-    [B(leaf(), True).add(tr(lathe([(3, 0), (17, 7), (20, 16), (13, 25), (3, 28)], 14), x, y), pick(['#e8762a', '#f0903a', '#d8621c'])) for x, y in [(2170+(i % 7)*48+RNG.uniform(-8, 8), 1160+(i//7)*62+RNG.uniform(-8, 8)) for i in range(38)]]; [flower(RNG.uniform(2160, 2490), RNG.uniform(1140, 1490), 5, 13, pick(['#4a7a2a', '#5f8f34']), '#6a9a3a') for _ in range(130)]
+    [calabaza(2182+(i % 7)*48+RNG.uniform(-10, 10), 1170+(i//7)*58+RNG.uniform(-9, 9), RNG.uniform(12, 20)) for i in range(40) if RNG.random() < .88]; X, Y = pts_in(sbox(2166, 1146, 2490, 1490), 420); matas(X, Y, 12, ['#4a7a2a', '#6a9a3a', '#3a6424'], None, 7); [flower(RNG.uniform(2160, 2490), RNG.uniform(1140, 1490), 5, 13, pick(['#4a7a2a', '#5f8f34']), '#6a9a3a') for _ in range(130)]
     for i in range(30): y = RNG.uniform(0, T); s = RNG.choice((-1, 1)); rep(lambda x, y, r: B(stone(), True).add(tr(rock(r, .8), x, y, -22), '#8a8478'))(rio(y)+s*RNG.uniform(84, 124), y, RNG.uniform(10, 24))
-    shoot(out, 0, 0, 3200, T, 1, 20)
+    # orillas con juncos, puente de piedra en la senda, embarcadero con barca y patos
+    Y = NR.uniform(0, T, 1500); s = NR.choice((-1, 1), 1500); k = (per(s*300, Y, .02, 51) > .1) & (np.abs(Y-1170) > 70); X = rio(Y)+s*NR.uniform(98, 126, 1500); matas(X[k], Y[k], 13, ['#5a7a34', '#7f9a3a', '#a8a24a'], None, 6, alto=1.6)
+    for _ in range(90): y = RNG.uniform(0, T); s = RNG.choice((-1, 1)); rep(lambda x, y, q: B(stone(), True).add(tr(rock(q, .7), x, y, -21), pick(['#9a9484', '#7f7a6c', '#b0a890'])))(rio(y)+s*RNG.uniform(100, 124), y, RNG.uniform(3, 9))
+    xr = float(rio(1165)); L = LineString([(x, float(SE(x))) for x in np.arange(xr-150, xr+151, 10)]); st = stone()
+    al = lambda a: 17*max(0, 1-((a-xr)/150)**2); pen = lambda a: float(SE(a+1)-SE(a-1))/2
+    slab(L.buffer(33, cap_style=2), -4, 5, '#6a6050', st, 1)
+    for i in range(20):
+        for q in range(4): a = xr-142+i*15+(q % 2)*7; B(st).add(tr(cbox(14.2, 14.2, 20, 1.6), a, float(SE(a))-21.6+q*14.4, al(a)-6, rot=math.atan(pen(a))), pick(['#a89c88', '#988c78', '#b6aa94'], .05))
+        for s in (-1, 1): a = xr-142+i*15; B(st).add(tr(cbox(14.4, 9, 32, 2), a-s*33*pen(a), float(SE(a))+s*33, al(a)-10, rot=math.atan(pen(a))), pick(['#8a8070', '#7c7264', '#988e7c'], .05))
+    for i in range(9): B(wood()).add(tr(cbox(10, 34, 4, 1), 548+i*11.4, 480, -6), pick(['#8a6a48', '#a07c54', '#7a5c3c']))
+    [B(wood(), True).add(tr(cyl(4, 34, 10, 1), a, 480+s*17, -26), '#5c4028') for a in (552, 596, 638) for s in (-1, 1)]
+    def barca(): H = Polygon([(-34, -11), (-10, -16), (16, -13), (36, 0), (16, 13), (-10, 16), (-34, 11)]); B(wood()).add(prism(H, 0, 4, .6), '#6a4a30'); slab(H.difference(H.buffer(-3)), 0, 13, '#c8503a', wood(), 1); [B(wood()).add(tr(cbox(8, 26, 3, .8), a, 0, 8), '#c99b60') for a in (-18, 6)]; [B(wood(), True).add(tube([(2, s*8, 13), (-20, s*34, 5)], 1.5, 6), '#d8b078') for s in (-1, 1)]
+    grupo(barca, 512, 512, -21, 1.3)
+    for i in range(12): y = [250, 268, 262, 740, 758, 1010, 1024, 1400, 1412, 1424, 60, 640][i]; x = float(rio(y))+[-30, -14, 4, 40, 28, -50, -36, 30, 12, 46, 20, -60][i]; c, h = [('#f4f0e4', '#f4f0e4'), ('#8a7458', '#2f6a44')][i % 2]; el(x, y, -19, 8, 5.4, 5, c, cloth(), rot=1.2) if False else B(cloth(), True).add(tr((ball(1, 14)[0]*np.array([6, 9, 5]), ball(1, 14)[1]), x, y, -18), c); B(cloth(), True).add(tr(ball(3.6, 12), x+.6, y-8, -12), h); B(gloss()).add(tr(cbox(2.6, 5, 1.4, .4), x+.8, y-13, -12), '#e89a30')
+    k = float(os.environ.get('K', 1)); b = [int(q) for q in os.environ['CAJA'].split(',')] if 'CAJA' in os.environ else [0, 0, 3200, T]; shoot(out, *b, k, int(os.environ.get('MU', 24)))
 def piezas(out):
     def pas(c1, c2, piel, pelo, mel, extra=None, fal=True): ge.cuerpo(c1, c2, 1, fal); ge.cabeza(piel, pelo, mel); [ge.brazo(s, [(8, s*13, 18), (15, s*9, 18)], c1, piel) for s in (-1, 1)]; extra and extra()
     def gorra(c, v): B(cloth(), True).add(tr(lathe([(8.8, 0), (10.4, 5), (10, 8), (.4, 9)], 26), 0, 0, 33), c); B(gold(), True).add(tr(torus(9, 1, 28, 6), 0, 0, 35), LAT); B(gloss(), True).add(tr((ball(1, 16)[0]*np.array([6, 8, 1.4]), ball(1, 16)[1]), 8, 0, 34), v)
