@@ -239,7 +239,7 @@ function spawnTvaDoor() {
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
   // sitio libre de verdad: ni en un objeto, ni dentro de un edificio, ni en un hueco al que no se llega
-  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 60) ** 2) && !(mapWalls.length && wallHit(x, y, 58)) && pfReachable(x, y) && pfReachable(x, y + 56);
+  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 82) ** 2) && !(mapWalls.length && wallHit(x, y, 74)) && pfReachable(x, y) && pfReachable(x, y + 56);
   let x = 0, y = 0, ok = false;
   for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
   for (let r = 340; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del gran reloj
@@ -290,8 +290,8 @@ function propsMsg(travel) {
 function drawTvaDoor(po, cx, cy) {
   const x = po.x - cx, y = po.y - cy, fade = Math.min(1, po.t * 2);
   if (x < -120 || y < -140 || x > VW + 120 || y > VH + 140) return;
-  lgPuerta(ctx, x, y, po.to, game.t, fade, po.t * 2.4);   // 160-llegadas.js
-  lgLetrero(x, y + 78, po.to === 'agencia' ? `Puerta temporal → ${(ERAS[po.era] || {}).name || '?'}` : `Puerta temporal → ${BIOMES[po.to].name}`, '', '255,170,70', fade);
+  lgPuerta(ctx, x, y, po.to, game.t, fade, po.t * 1.1, po.era);   // 160-llegadas.js
+  lgLetrero(x, y + 112, po.to === 'agencia' ? `Puerta temporal → ${(ERAS[po.era] || {}).name || '?'}` : `Puerta temporal → ${BIOMES[po.to].name}`, '', '255,170,70', fade);
 }
 function drawPortal(cx, cy) {
   const po = game.portal; if (!po) return;
