@@ -501,6 +501,10 @@ function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tam
 }
 const iconCache = new Map();
 // símbolos modelados (arte/enseres.py, hoja «iconos»): 8 columnas x 6 filas de 128
+function conMas(el) {   // lista con desplazamiento: mientras quede algo por ver, su borde de abajo se difumina (y el de arriba si ya se ha bajado)
+  if (!el) return; const mira = () => { const q = el.scrollHeight - el.clientHeight; el.classList.toggle('masAb', q - el.scrollTop > 6); el.classList.toggle('masAr', q > 6 && el.scrollTop > 6); };
+  if (!el._mas) { el._mas = true; el.addEventListener('scroll', mira, { passive: true }); if (window.ResizeObserver) { const o = new ResizeObserver(mira); o.observe(el); for (const c of el.children) o.observe(c); } } mira();
+}
 const EF_ICONO = ['sword', 'burst', 'crosshair', 'fast', 'reload', 'ammo', 'boot', 'heart', 'heartplus', 'magnet', 'bolt', 'bomb', 'snow', 'drop', 'pierce', 'multi', 'shield', 'book', 'hourglass', 'flame', 'reach', 'clones', 'star', 'moneda', 'tambor', 'minigun', 'bala', 'puno', 'hacha', 'espinas', 'rebote', 'ala', 'fenix', 'jeringa', 'doble', 'onda', 'grande', 'barrido', 'bateria', 'tornado', 'crono', 'corona', 'calavera', 'veneno', 'casco', 'engranaje', 'ojo', 'botiquin'];
 function iconHtml(k, col, gold, cls = '') { if (/^f[012]/.test(k)) return `<canvas class="icf ${cls}" data-s="${k[1]}"${k[2] ? ` data-c="${k.slice(3)}"` : ''} width="132" height="132"></canvas>`; if (k === 'gem') return `<i class="ic3 gema ${cls}" style="--c:${col}"></i>`; const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22); return `<i class="ic3 ${cls}${gold ? ' oro' : ''}" style="--c:${col};--px:${(i % 8) / 7 * 100}%;--py:${Math.floor(i / 8) / 5 * 100}%"></i>`; }
 function iconPinta(el) { for (const c of el.querySelectorAll('canvas.icf')) { const g = c.getContext('2d'); g.clearRect(0, 0, 132, 132); g.drawImage(Fulgor.icono(me || P, +c.dataset.s), 0, 0); if (c.dataset.c) iconChapa(g, c.dataset.c, 132); } }   // pinta los iconos de acción que deja iconHtml
