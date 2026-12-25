@@ -221,13 +221,13 @@ function drawSnGround(cx, cy) {
   const g = ctx;
   let ult = 0; for (const z of zones) if (z.type === 'blaster') ult = Math.max(ult, Math.min(1, z.t / 0.3, (z.life - z.t) / 0.4));
   if (ult > 0) { g.save(); g.globalAlpha = 0.42 * ult; g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); g.restore(); }   // se apaga el mundo: solo quedan los rayos
-  for (const o of KFX) {   // marca del rayo en el suelo: se va apagando
+  for (const o of KFX.en(1)) {   // marca del rayo en el suelo: se va apagando
     if (o.k !== 'snburn') continue; const f = o.t / o.life;
     g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.45 * (1 - f) * (0.85 + 0.15 * Math.sin(game.t * 40)); g.fillStyle = `rgb(${SN_C})`; g.fillRect(0, -o.w * (1 - f * 0.6) / 2, o.len, o.w * (1 - f * 0.6));
     g.globalAlpha = 0.6 * (1 - f); g.fillStyle = '#fff'; g.fillRect(0, -o.w * 0.12, o.len, o.w * 0.24); g.restore();
   }
-  for (const o of KFX) {
+  for (const o of KFX.en(2)) {
     if (o.k !== 'sncrack') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue;
     g.save(); g.translate(x, y); g.globalAlpha = 0.6 * Math.min(1, (1 - f) * 2); g.strokeStyle = '#0b1120'; g.lineWidth = 2; g.lineCap = 'round';

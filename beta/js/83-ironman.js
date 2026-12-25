@@ -53,7 +53,7 @@ function irBeamFx(Q, b, cx, cy, w, fade) {
 function drawIronGround(cx, cy) {
   irShotsTick();
   const g = ctx;
-  for (const o of KFX) { if (o.k !== 'irburn') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.45 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.6 - f * 1.2); g.drawImage(rkGlowSpr(IR_O), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }   // suelo quemado por el unirrayo
+  for (const o of KFX.en(28)) { if (o.k !== 'irburn') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.45 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.6 - f * 1.2); g.drawImage(rkGlowSpr(IR_O), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }   // suelo quemado por el unirrayo
 }
 function drawIronAir(cx, cy) {
   const g = ctx;

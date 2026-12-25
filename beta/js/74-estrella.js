@@ -46,7 +46,7 @@ function cqShout(Q, R, big) {
 // ---------------------------------------------------------------- capas
 function drawEstrellaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'cqemblem') {   // gran estrella de luz estampada en el suelo
+  for (const o of KFX.en(24)) if (o.k === 'cqemblem') {   // gran estrella de luz estampada en el suelo
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkBack(Math.min(1, o.t / 0.4)), al = Math.min(1, (o.life - o.t) / 1) * (o.t < 0.5 ? 1 : 0.55 + 0.1 * Math.sin(o.t * 4)), R = o.R * grow;
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.drawImage(rkGlowSpr(EST_BLUE), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
     g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${EST_BLUE})`; g.lineWidth = 4; aro(g, x, y, R); g.lineWidth = 2; aro(g, x, y, R * 0.88);

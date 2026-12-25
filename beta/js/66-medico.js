@@ -55,7 +55,7 @@ function mdSaw(Q, hits) {
 function mdUberStart(Q, T) { rkGlow(Q.x, Q.y, 240, 0.4, MD_GOLD); rkRing(Q.x, Q.y, 10, 220, 0.45, 8, MD_GOLD, 0); rkRing(Q.x, Q.y, 6, 160, 0.35, 3, '255,255,255', 0); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * 200, Q.y + Math.sin(a) * 200, 0.25, MD_GOLD); } if (T && T !== Q) rkRing(T.x, T.y, 6, 80, 0.4, 5, MD_GOLD, 0); }
 
 // ---------------------------------------------------------------- capas
-function drawMedicoGround(cx, cy) { const g = ctx; for (const o of KFX) if (o.k === 'mdsplat') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f); g.globalAlpha = 0.45 * k; g.fillStyle = '#0284c7'; ckBlob(g, o.x - cx, o.y - cy, o.r * 0.7, o.seed, 18, 0.2); g.fill(); g.globalAlpha = 0.35 * k; g.fillStyle = '#7dd3fc'; ckBlob(g, o.x - cx - 6, o.y - cy - 6, o.r * 0.35, o.seed + 3, 12, 0.2); g.fill(); } g.globalAlpha = 1; }
+function drawMedicoGround(cx, cy) { const g = ctx; for (const o of KFX.en(21)) if (o.k === 'mdsplat') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f); g.globalAlpha = 0.45 * k; g.fillStyle = '#0284c7'; ckBlob(g, o.x - cx, o.y - cy, o.r * 0.7, o.seed, 18, 0.2); g.fill(); g.globalAlpha = 0.35 * k; g.fillStyle = '#7dd3fc'; ckBlob(g, o.x - cx - 6, o.y - cy - 6, o.r * 0.35, o.seed + 3, 12, 0.2); g.fill(); } g.globalAlpha = 1; }
 function drawMedicoAir(cx, cy) {
   const g = ctx;
   for (const Q of players) if (Q.c.id === 'medico' && Q.uber > 0 && !Q.dead) { mdUberShine(Q, cx, cy); const T = Q.beamIdx >= 0 ? players.find(o => o.idx === Q.beamIdx) : null; if (T && !T.dead && T !== Q) mdUberShine(T, cx, cy); }

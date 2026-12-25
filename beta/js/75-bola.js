@@ -50,7 +50,7 @@ function wbUltFx(Q) { rfx({ k: 'wbtxt', x: Q.x, y: Q.y - 44, txt: '¡Minas fuera
 // ---------------------------------------------------------------- capas
 function drawBolaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'wbskid') { const f = o.t / o.life; g.save(); g.globalAlpha = 0.35 * (1 - f); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.fillStyle = '#0c0a09'; g.fillRect(-7, -9, 14, 3); g.fillRect(-7, 6, 14, 3); g.restore(); }
+  for (const o of KFX.en(25)) if (o.k === 'wbskid') { const f = o.t / o.life; g.save(); g.globalAlpha = 0.35 * (1 - f); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.fillStyle = '#0c0a09'; g.fillRect(-7, -9, 14, 3); g.fillRect(-7, 6, 14, 3); g.restore(); }
   for (const Q of players) if (Q.c.id === 'bola' && !Q.dead) wbRollTick(Q);
 }
 function drawBolaAir(cx, cy) {

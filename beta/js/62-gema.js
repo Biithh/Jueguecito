@@ -132,7 +132,7 @@ function gmHealFx() {
 const GM_SEEN = new Map();   // burbujas gigantes vistas: si desaparecen, estallan
 function drawGemaGround(cx, cy) {
   const g = ctx, rs = gmRoseSpr();
-  for (const o of KFX) if (o.k === 'gmrose') {
+  for (const o of KFX.en(20)) if (o.k === 'gmrose') {
     const tt = o.t - o.dl; if (tt < 0) continue; const op = rkBack(Math.min(1, tt / 0.35)), f = o.t / o.life, al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1, s = 36 * o.s * op;
     g.save(); g.globalAlpha = al; g.translate(o.x - cx, o.y - cy); g.rotate(o.rot + (1 - op) * 2); g.drawImage(rs, -s / 2, -s / 2, s, s); g.restore();
   }

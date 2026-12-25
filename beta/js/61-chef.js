@@ -64,7 +64,7 @@ function drawCfBanquet(z, cx, cy) {
 // ---------------------------------------------------------------- capas
 function drawChefGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'cfsplat') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f), x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.75 * k; g.fillStyle = '#fef3c7'; ckBlob(g, x, y, o.r * 0.7, o.seed, 18, 0.18); g.fill(); g.fillStyle = '#fffbeb'; ckBlob(g, x - 6, y - 6, o.r * 0.4, o.seed + 3, 12, 0.2); g.fill(); g.fillStyle = '#dc2626'; g.beginPath(); g.arc(x + 4, y - 2, 6, 0, TAU); g.fill(); }   // nata con la guinda
+  for (const o of KFX.en(19)) if (o.k === 'cfsplat') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f), x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.75 * k; g.fillStyle = '#fef3c7'; ckBlob(g, x, y, o.r * 0.7, o.seed, 18, 0.18); g.fill(); g.fillStyle = '#fffbeb'; ckBlob(g, x - 6, y - 6, o.r * 0.4, o.seed + 3, 12, 0.2); g.fill(); g.fillStyle = '#dc2626'; g.beginPath(); g.arc(x + 4, y - 2, 6, 0, TAU); g.fill(); }   // nata con la guinda
   g.globalAlpha = 1;
   for (const z of zones) if (z.type === 'banquet') drawCfBanquet(z, cx, cy);
 }

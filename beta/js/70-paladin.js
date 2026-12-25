@@ -67,7 +67,7 @@ function plQuake(Q) {
 // ---------------------------------------------------------------- capas
 function drawPaladinGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) {
+  for (const o of KFX.en(23)) {
     if (o.k !== 'plfissure') continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.35)), heat = Math.max(0, 1 - o.t / 3), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
     g.save(); if (grow < 1) { g.beginPath(); g.arc(x, y, o.R * 1.12 * grow, 0, TAU); g.clip(); } g.translate(-cx, -cy);

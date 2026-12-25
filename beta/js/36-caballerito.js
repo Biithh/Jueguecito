@@ -266,7 +266,7 @@ function chCycAir(Q, cx, cy) {
 function drawCabGround(cx, cy) {
   chSoulTrail();
   const g = ctx;
-  for (const o of KFX) {   // cráter del abismo: grietas blancas que se apagan
+  for (const o of KFX.en(11)) {   // cráter del abismo: grietas blancas que se apagan
     if (o.k !== 'chcrater') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (!Crater.en(x, y, o.R, f, o.R + 2, '#dfe9ff')) { g.globalAlpha = 0.45 * (1 - f); g.fillStyle = '#05050a'; g.beginPath(); g.arc(x, y, o.R, 0, TAU); g.fill(); }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f) * (1 - f); g.drawImage(rkGlowSpr(CH_BLUE), x - o.R, y - o.R, o.R * 2, o.R * 2);

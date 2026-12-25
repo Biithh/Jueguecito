@@ -94,7 +94,7 @@ function ivFlightDraw(Q, cx, cy) {
 // ---------------------------------------------------------------- capas
 function drawIvGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) {   // salpicaduras en el suelo
+  for (const o of KFX.en(31)) {   // salpicaduras en el suelo
     if (o.k !== 'ivsplat') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.75 * Math.min(1, (1 - f) * 2.5); g.fillStyle = '#7f1d1d';
     g.beginPath(); g.ellipse(0, 0, o.r * 1.3, o.r * 0.8, 0, 0, TAU); g.fill();

@@ -71,7 +71,7 @@ function tdStrike(x, y) {
 function drawThorGround(cx, cy) {
   tdHammerTick();
   const g = ctx;
-  for (const o of KFX) {   // donde cae: suelo reventado con luz azul en las grietas, estrella del impacto, onda hasta donde hace daño y ramas por el suelo
+  for (const o of KFX.en(27)) {   // donde cae: suelo reventado con luz azul en las grietas, estrella del impacto, onda hasta donde hace daño y ramas por el suelo
     if (o.k !== 'tdscorch') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy, al = f < 0.6 ? 1 : (1 - f) / 0.4, u = Math.min(1, o.t / 0.3); if (x < -140 || y < -140 || x > VW + 140 || y > VH + 140) continue;
     g.save(); g.translate(x, y); Crater.pon(o.r, 0.8 * al, o.seed, Math.min(1, o.t * 9)); Crater.brasa(o.r, '#5ab4ff', Math.max(0, 1 - f * 1.5), o.seed, 1);
     if (u < 1) {

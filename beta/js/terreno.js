@@ -35,8 +35,9 @@ const Terreno = (() => {
       for (const [, W] of A) { const X = []; for (let n = 1; n < W.length; n++) { const q = W[n], m = q.length; for (let i = 0; i < m; i += 2) { const ya = q[i + 1], yb = q[(i + 3) % m]; if (ya <= c === yb <= c) continue; X.push(q[i] + (q[(i + 2) % m] - q[i]) * (c - ya) / (yb - ya)); } } X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) I.push([X[i], X[i + 1]]); }
       I.sort((a, b) => a[0] - b[0]); const F = []; let p = x0; for (const [a, b] of I) { if (a > p) F.push(p, min(a, x1)); if (b > p) p = b; if (p >= x1) break; } if (p < x1) F.push(p, x1); return F;
     };
-    let F = corte(y0); for (let v = y0; v < y1; v += H) {   // entre fila y fila, trapecios: así los bordes en diagonal salen lisos
-      const G = corte(v + H); let ok = F.length === G.length; for (let i = 0; ok && i < F.length; i++) ok = abs(F[i] - G[i]) < 26;
+    let F = corte(y0), r0 = y0; const igual = G => F.length === G.length && F.every((q, i) => q === G[i]), cierra = v => { if (v > r0) for (let i = 0; i < F.length; i += 2) P.rect(F[i], r0, F[i + 1] - F[i], v - r0); };
+    for (let v = y0; v < y1; v += H) {   // entre fila y fila, trapecios: así los bordes en diagonal salen lisos
+      const G = corte(v + H); if (igual(G)) { if (v + H >= y1) cierra(y1); continue; } cierra(v); r0 = v + H; let ok = F.length === G.length; for (let i = 0; ok && i < F.length; i++) ok = abs(F[i] - G[i]) < 26;
       if (ok) for (let i = 0; i < F.length; i += 2) { P.moveTo(F[i], v); P.lineTo(F[i + 1], v); P.lineTo(G[i + 1], v + H); P.lineTo(G[i], v + H); P.closePath(); } else { const Q = corte(v + H / 2); for (let i = 0; i < Q.length; i += 2) P.rect(Q[i], v, Q[i + 1] - Q[i], H); } F = G;
     }
     rutas.set(k, P); return P;
@@ -45,15 +46,16 @@ const Terreno = (() => {
   // aplica el recorte: P está en el mundo y el lienzo puede estar girado, así que se pone un momento la transformada de la cámara
   function ponClip(P) { const m = ctx.getTransform(); ctx.setTransform(B.a, 0, 0, B.a, B.e - CX * B.a, B.f - CY * B.a); ctx.clip(P); ctx.setTransform(m); }
   // ---------------------------------------------------------------- cráteres (los llama Crater.pon)
+  const NADA = {};
   function lugar() { const m = ctx.getTransform(); return [(m.e - B.e) / B.a + CX, (m.f - B.f) / B.a + CY, hypot(m.a, m.b) / B.a, atan2(m.b, m.a)]; }
   function crater(R, al, s, k, brasa) {   // devuelve el recorte de ese cráter (o null) y se fija en si merece quedarse
     if (!on || ctx !== mainCtx) return null; const [x, y, e, a] = lugar(), r = R * e;
-    if (!brasa && al >= .5 && r >= 44 && k >= .85) { const c = round(x / 5) + ',' + round(y / 5) + ',' + round((s || 0) * 10); let v = vistos.get(c); if (!v) vistos.set(c, v = { x, y, r, s: s || 0, a, t: game.t }); v.r = max(v.r, r); v.u = game.t; }
+    if (!brasa && al >= .5 && r >= 44 && k >= .85) { const c = round(x / 5) + ',' + round(y / 5) + ',' + round((s || 0) * 10); let v = vistos.get(c); if (!v) vistos.set(c, v = { x, y, r, s: s || 0, a, t: game.t }); v.r = max(v.r, r); v.u = game.t; if (v.q && v.q.h) return NADA; }   // ya está grabado en el suelo: no se pinta dos veces
     return dentro ? null : camino(x, y, r * 1.25);
   }
   function charco(x, y, R) { if (!piso || dentro || ctx !== mainCtx) return null; const [X, Y, e, a] = lugar(), c = cos(a) * e, s = sin(a) * e; return camino(X + x * c - y * s, Y + x * s + y * c, R * e * 1.05); }   // lo mismo para las salpicaduras (charcos.js)
   function mira() {   // un cráter quieto que lleva un momento a la vista se queda; el que sigue a alguien por el mapa, no
-    for (const [k, v] of vistos) { const d = v.u - v.t; if (v.ok) { if (game.t - v.u > 1) vistos.delete(k); continue; } if (d > .3 || (game.t - v.u > .1 && d > .12)) { v.ok = true; nueva({ k: 0, x: v.x, y: v.y, r: v.r, s: v.s, a: v.a }); } else if (game.t - v.u > .4) vistos.delete(k); }
+    for (const [k, v] of vistos) { const d = v.u - v.t; if (v.ok) { if (game.t - v.u > 1) vistos.delete(k); continue; } if (d > .3 || (game.t - v.u > .1 && d > .12)) { v.ok = true; const q = { k: 0, x: v.x, y: v.y, r: v.r, s: v.s, a: v.a }; if (nueva(q)) v.q = q; } else if (game.t - v.u > .4) vistos.delete(k); }
   }
   function kfxNueva(o) {   // grietas con dibujo propio
     if (!game || curBiome === 'base') return;
@@ -63,7 +65,7 @@ const Terreno = (() => {
   let cola = [];
   function nueva(q) {
     if (!vale() || q.x < 0 || q.y < 0 || q.x > WORLD.w || q.y > WORLD.h || enAgua(q.x, q.y)) return; const M = mio(); if (M.L.some(o => o.k === q.k && hypot(o.x - q.x, o.y - q.y) < max(26, .5 * max(o.r, q.r)) && o.r > q.r * .72)) return;
-    if (q.k === 2 && M.L.some(o => o.k === 0 && hypot(o.x - q.x, o.y - q.y) < o.r * .7)) return; if (M.L.length >= 220) return; q.t0 = game.t; q.P = camino(q.x, q.y, q.r * 1.3); M.L.push(q); if (q.k === 0 && q.r >= 58) destroza(M, q);
+    if (q.k === 2 && M.L.some(o => o.k === 0 && hypot(o.x - q.x, o.y - q.y) < o.r * .7)) return; if (M.L.length >= 220) return; q.t0 = game.t; q.P = camino(q.x, q.y, q.r * 1.3); M.L.push(q); if (q.k === 0 && q.r >= 58) destroza(M, q); return true;
   }
   // ---------------------------------------------------------------- el dibujo de una huella. g: lienzo; ya está en coordenadas del mundo
   const manchas = new Map();
@@ -97,7 +99,7 @@ const Terreno = (() => {
   }
   function dibuja(g, q, al, bajo) {
     g.save(); if (q.P) g.clip(q.P); const TI = TIERRA[mio().k];
-    if (q.k === 0) { g.translate(q.x, q.y); g.rotate(q.a); if (TI) { const m = tierra(TI, abs(floor(q.s)) % 3), r = q.r * .78; g.globalAlpha = al; g.drawImage(m, -r, -r, r * 2, r * 2); } g.globalAlpha = 1; dentro = true; try { withCtx(g, () => Crater.pon(q.r, .78 * al, q.s, 1)); } finally { dentro = false; } }
+    if (q.k === 0) { g.translate(q.x, q.y); g.rotate(q.a); if (TI) { const m = tierra(TI, abs(floor(q.s)) % 3), r = q.r * .78; g.globalAlpha = al; g.drawImage(m, -r, -r, r * 2, r * 2); } g.globalAlpha = 1; dentro = true; try { withCtx(g, () => Crater.pon(q.r, .9 * al, q.s, 1)); } finally { dentro = false; } }
     else if (q.k === 1) for (let i = 0; i < 7; i++) { const P = []; let b = q.a + (i / 6 - .5) * 2, px = q.x, py = q.y; const L = q.r / 1.1 * (.75 + srnd(q.s, i) * .3); for (let k = 0; k <= 10; k++) { P.push([px, py]); b += (srnd(q.s, i * 20 + k) - .5) * .28; px += cos(b) * L / 10; py += sin(b) * L / 10; } if (TI) { g.globalAlpha = al * .5; for (let k = 1; k < 9; k += 2) { const e = 26 * (1 - k / 13); g.drawImage(tierra(TI, k % 3), P[k][0] - e, P[k][1] - e, e * 2, e * 2); } } grieta(g, P, 13 - (i % 3) * 2, al); }
     else if (q.k === 2) for (const [a, segs] of q.c) grieta(g, [[q.x + cos(a) * q.r0, q.y + sin(a) * q.r0], ...segs.map(([u, o]) => { const d = q.r0 + (q.r1 - q.r0) * u; return [q.x + cos(a + o) * d, q.y + sin(a + o) * d]; })], 7, al);
     g.restore();
@@ -128,7 +130,7 @@ const Terreno = (() => {
   // ---------------------------------------------------------------- cada fotograma
   function abre(cx, cy) {
     on = piso = false; if (!vale()) return; const M0 = clave(); if (game.t < tAnt - 2 || gen !== game.gen0) { if (game.t < tAnt - 2) { mapas.clear(); Suelo.soltar(); } gen = game.gen0; vistos.clear(); cola = []; } tAnt = game.t; if (quien !== M0) { quien = M0; if (TIERRA[M0]) for (let i = 0; i < 3; i++) Fogon.cola('tierra' + M0 + i, () => tierra(TIERRA[M0], i)); vistos.clear(); cola = []; S = null; const M = mapas.get(M0); if (M && M.rotos.size) for (const k of M.rotos) { const p = solids.find(o => !o.low && round(o.x) + '_' + round(o.y) === k); if (p) quita(p); } }
-    B = ctx.getTransform(); CX = cx; CY = cy; on = piso = true; mira(); if (cola.length) cola = cola.filter(([t, q]) => game.t < t || nueva(q)); const M = mapas.get(M0); if (!M) return; const g = ctx, fijo = hornos();
+    B = ctx.getTransform(); CX = cx; CY = cy; on = piso = true; mira(); if (cola.length) cola = cola.filter(([t, q]) => game.t < t || void nueva(q)); const M = mapas.get(M0); if (!M) return; const g = ctx, fijo = hornos();
     g.save(); g.translate(-cx, -cy); let v = 0;
     for (const q of M.L) { if (q.h) continue; const f = sat((game.t - q.t0) / .4); if (fijo && f >= 1) { q.h = 1; graba(q.x, q.y, q.r * 1.3, k => dibuja(k, q, 1)); } if (cdSee(q.x, q.y, q.r * 1.2) && v++ < 26) dibuja(g, q, sua(f)); }
     for (const q of M.rot || []) if (!q.h) { if (fijo && game.t > q.t0 + .1) { q.h = 1; graba(q.x, q.y, q.r * 3, k => dibujaTrasto(k, q)); } if (cdSee(q.x, q.y, 60)) dibujaTrasto(g, q); }
@@ -144,14 +146,17 @@ const Terreno = (() => {
   }
   // ---------------------------------------------------------------- kfx: cada marca del suelo se recorre con su recorte puesto
   const medida = o => { const X = [o.x], Y = [o.y]; for (const i of [1, 2]) if (o['x' + i] !== undefined) { X.push(o['x' + i]); Y.push(o['y' + i]); } const x0 = min(...X), x1 = max(...X), y0 = min(...Y), y1 = max(...Y); return [(x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2 + max(o.r || 0, o.R || 0, o.r1 || 0, o.L || 0, o.len || 0, o.w || 0, 30) * 1.45 + 24]; };
-  const nativo = Array.prototype[Symbol.iterator];
-  KFX[Symbol.iterator] = function () {
-    if (!piso || ctx !== mainCtx || !this.length) return nativo.call(this); const A = this; let i = 0, puesto = false; const fuera = () => { if (puesto) { ctx.restore(); puesto = dentro = false; } };
+  // KFX.en(n): el bucle número n sobre las marcas. Hay unos 60 por fotograma y cada marca solo se dibuja en uno o dos: se aprende cuáles y en los demás no se recorta
+  const pinta = new Map(), OPS = ['fill', 'stroke', 'drawImage', 'fillRect', 'fillText'];
+  KFX.en = function (n) {
+    if (!piso || ctx !== mainCtx || !this.length) return this; const A = this; let i = 0, puesto = false, viejo = null, cl = '', ult = null, cuenta = 0;
+    const fuera = () => { if (viejo) { for (const k of OPS) if (viejo[k]) mainCtx[k] = viejo[k]; else delete mainCtx[k]; viejo = null; if (cuenta) pinta.set(cl, 1); else if (ult.t > (ult.life || 1) * .5) pinta.set(cl, 0); } if (puesto) { ctx.restore(); puesto = dentro = false; } };
     return { [Symbol.iterator]() { return this; }, return() { fuera(); return { done: true }; }, next() {
-      fuera(); if (i >= A.length) return { done: true, value: undefined }; const o = A[i++]; if (o.z || !(o.x === o.x)) return { done: false, value: o };
+      fuera(); if (i >= A.length) return { done: true, value: undefined }; const o = A[i++], R = { done: false, value: o }; if (o.z || !(o.x === o.x)) return R; cl = n + o.k; const sabe = pinta.get(cl); if (sabe === 0) return R;
       if (o._cl === undefined || o._cs !== S) { solidos(); o._cs = S; const [x, y, E] = medida(o); o._cl = E > 900 ? null : camino(x, y, E); o._cv = [x, y, E]; }
-      if (o._cl && cdSee(o._cv[0], o._cv[1], o._cv[2])) { ctx.save(); ponClip(o._cl); puesto = dentro = true; } return { done: false, value: o };
+      if (!o._cl || !cdSee(o._cv[0], o._cv[1], o._cv[2])) return R;
+      ctx.save(); ponClip(o._cl); puesto = dentro = true; if (sabe === undefined) { ult = o; cuenta = 0; viejo = {}; for (const k of OPS) { const q = mainCtx[k]; viejo[k] = Object.prototype.hasOwnProperty.call(mainCtx, k) ? q : null; mainCtx[k] = function (...a) { cuenta++; return q.apply(this, a); }; } } return R;
     } };
   };
-  return { grieta, abre, finPiso, cierra, crater, charco, ponClip, caido, hornea, kfxNueva, red, camino, nueva: q => nueva(Object.assign({ k: 0, a: 0, s: 1 }, q)), get M() { return mapas; }, get rt() { return game && game.rt; } };
+  return { grieta, NADA, abre, finPiso, cierra, crater, charco, ponClip, caido, hornea, kfxNueva, red, camino, nueva: q => nueva(Object.assign({ k: 0, a: 0, s: 1 }, q)), get M() { return mapas; }, get rt() { return game && game.rt; } };
 })();

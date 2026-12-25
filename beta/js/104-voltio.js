@@ -299,7 +299,7 @@ function vlUltEnd(Q, local) {
 // ---------------------------------------------------------------- dibujo en el suelo (debajo de los personajes)
 function drawVlGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) {
+  for (const o of KFX.en(3)) {
     if (o.k !== 'vlscorch' && o.k !== 'vlring') continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'vlscorch') {   // quemadura del plasma

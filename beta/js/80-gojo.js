@@ -137,7 +137,7 @@ function drawGjPurple(b, x, y, a) {
 function drawGojoGround(cx, cy) {
   gjShotsTick();
   const g = ctx;
-  for (const o of KFX) { if (o.k !== 'gjscar') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.55 * (1 - f); g.fillStyle = '#0b0420'; g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.fill(); g.restore(); }   // surco de vacío del Púrpura
+  for (const o of KFX.en(26)) { if (o.k !== 'gjscar') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.save(); g.globalAlpha = 0.55 * (1 - f); g.fillStyle = '#0b0420'; g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.fill(); g.restore(); }   // surco de vacío del Púrpura
   for (const Q of players) {
     if (Q.c.id !== 'infinito') continue;
     const down = Q.infDown > 0;

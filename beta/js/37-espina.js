@@ -57,7 +57,7 @@ function esStormFx(Q, cx, cy) {   // remolino de seda alrededor de ella mientras
 // ---------------------------------------------------------------- capas
 function drawEspinaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'esstuck') { const f = o.t / o.life; g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); esNeedle(g, 0.9); g.restore(); }
+  for (const o of KFX.en(12)) if (o.k === 'esstuck') { const f = o.t / o.life; g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); esNeedle(g, 0.9); g.restore(); }
   g.globalAlpha = 1;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'espina') continue; if (Q.esPull) esPullFx(Q, cx, cy); if (Q.esRain !== undefined) esStormFx(Q, cx, cy); }
 }

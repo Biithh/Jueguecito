@@ -77,7 +77,7 @@ function ckRocketHit(b, e) { rkGlow(e.x, e.y, 70, 0.25, CK_L); rkRing(e.x, e.y, 
 // ---------------------------------------------------------------- capas
 function drawCkGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'ckstain') {   // charco de baba que se va secando
+  for (const o of KFX.en(13)) if (o.k === 'ckstain') {   // charco de baba que se va secando
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, k = Math.min(1, o.t / 0.12) * (1 - f * f);
     g.globalAlpha = 0.55 * k; g.fillStyle = '#4d7c0f'; ckBlob(g, x, y, o.r, o.seed, 14, 0.18); g.fill();
     g.globalAlpha = 0.6 * k; g.fillStyle = '#a3e635'; ckBlob(g, x - 1, y - 1, o.r * 0.55, o.seed + 2, 10, 0.2); g.fill();

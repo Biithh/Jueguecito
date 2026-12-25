@@ -71,7 +71,7 @@ function guOrgaFx(Q, cx, cy, lay) {
 // ---------------------------------------------------------------- capas
 function drawGunterGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) {
+  for (const o of KFX.en(6)) {
     if (o.k === 'gupud') {   // charco verde que brilla y se seca
       const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.2)); g.globalAlpha = 0.6 * (1 - f);
       g.fillStyle = '#16a34a'; g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * TAU, rr = r * (0.75 + 0.25 * Math.sin(a * 3 + o.seed)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill();

@@ -115,7 +115,7 @@ function hkClapCharge(Q, cx, cy) {   // antes de la palmada: energía verde que 
 // ---------------------------------------------------------------- capas
 function drawVerdeGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) {
+  for (const o of KFX.en(22)) {
     if (o.k !== 'hkcrater' && o.k !== 'hkcone' && o.k !== 'hkstep') continue;
     const f = o.t / o.life, al = Math.min(1, o.t / 0.06) * (f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1), x = o.x - cx, y = o.y - cy;
     if (o.k === 'hkcrater' && Crater.en(x, y, o.r * 1.05 * (o.t < 0.12 ? 0.75 + rkBack(o.t / 0.12) * 0.25 : 1), f, o.v + o.r)) ;

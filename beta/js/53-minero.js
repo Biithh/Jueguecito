@@ -62,7 +62,7 @@ function mnFortFx(Q) {   // la fortaleza se levanta: anillo de polvo y cubos en 
 // ---------------------------------------------------------------- capas
 function drawMineroGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'mncrater') {   // cráter de bloques arrancados
+  for (const o of KFX.en(14)) if (o.k === 'mncrater') {   // cráter de bloques arrancados
     const f = o.t / o.life, k = 1 - f * f, x = o.x - cx, y = o.y - cy; let sd = Math.floor(o.seed * 1000); const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
     g.globalAlpha = 0.55 * k; for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * o.r; g.fillStyle = i % 3 ? '#1c1917' : '#44403c'; g.fillRect(Math.floor((x + Math.cos(a) * d) / 8) * 8 - 4, Math.floor((y + Math.sin(a) * d) / 8) * 8 - 4, 10, 10); }
   }

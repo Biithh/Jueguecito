@@ -76,9 +76,9 @@ function kaDashFx(Q) { rkGlow(Q.x, Q.y, 80, 0.25, '249,115,22'); rkRing(Q.x, Q.y
 // ---------------------------------------------------------------- capas
 function drawNinjaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'znfrost') { const f = o.t / o.life; znFrostDraw(g, o.x - cx, o.y - cy, o.r * rkOut(Math.min(1, o.t / 0.25)), o.rot, 0.7 * (1 - f * f)); }
-  for (const o of KFX) if (o.k === 'jyburn') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.45 * (1 - f); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.26 + o.seed; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * o.r, y + Math.sin(a) * o.r); } g.stroke(); g.fillStyle = 'rgba(15,23,42,.6)'; g.beginPath(); g.arc(x, y, o.r * 0.35, 0, TAU); g.fill(); }
-  for (const o of KFX) if (o.k === 'njscorch') { const f = o.t / o.life; g.globalAlpha = 0.35 * (1 - f) * Math.min(1, o.t / 0.1); g.fillStyle = '#1c0a05'; g.beginPath(); g.arc(o.x - cx, o.y - cy, o.r, 0, TAU); g.fill(); }
+  for (const o of KFX.en(15)) if (o.k === 'znfrost') { const f = o.t / o.life; znFrostDraw(g, o.x - cx, o.y - cy, o.r * rkOut(Math.min(1, o.t / 0.25)), o.rot, 0.7 * (1 - f * f)); }
+  for (const o of KFX.en(16)) if (o.k === 'jyburn') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy; g.globalAlpha = 0.45 * (1 - f); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.26 + o.seed; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * o.r, y + Math.sin(a) * o.r); } g.stroke(); g.fillStyle = 'rgba(15,23,42,.6)'; g.beginPath(); g.arc(x, y, o.r * 0.35, 0, TAU); g.fill(); }
+  for (const o of KFX.en(17)) if (o.k === 'njscorch') { const f = o.t / o.life; g.globalAlpha = 0.35 * (1 - f) * Math.min(1, o.t / 0.1); g.fillStyle = '#1c0a05'; g.beginPath(); g.arc(o.x - cx, o.y - cy, o.r, 0, TAU); g.fill(); }
   g.globalAlpha = 1; njSpinEnd();
 }
 function drawNinjaAir(cx, cy) {

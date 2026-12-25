@@ -11,7 +11,7 @@ function aiReg(pre, o) { AIK[aiKey(pre)] = o; }
 function aiTick(dt) { const a = AIX[P.c.id]; if (a && a.tick) a.tick(dt); }
 function drawAiGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) { const h = AIK[aiKey(o.k)]; if (h && h.ground) { h.ground(o, o.t / o.life, o.x - cx, o.y - cy, g); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
+  for (const o of KFX.en(32)) { const h = AIK[aiKey(o.k)]; if (h && h.ground) { h.ground(o, o.t / o.life, o.x - cx, o.y - cy, g); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
   for (const Q of players) { if (Q.dead || !Q.c) continue; const a = AIX[Q.c.id]; if (a && a.ground) a.ground(Q, cx, cy); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }

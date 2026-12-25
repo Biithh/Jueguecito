@@ -98,7 +98,7 @@ function arRigbyCameo(g, Q, x, y, a, dt) {
 // ---------------------------------------------------------------- capas
 function drawArrGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'artrack') { const f = o.t / o.life; g.globalAlpha = 0.4 * (1 - f); g.strokeStyle = '#0c0a09'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(o.x1 - cx, o.y1 - cy); g.lineTo(o.x2 - cx, o.y2 - cy); g.stroke(); }
+  for (const o of KFX.en(9)) if (o.k === 'artrack') { const f = o.t / o.life; g.globalAlpha = 0.4 * (1 - f); g.strokeStyle = '#0c0a09'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(o.x1 - cx, o.y1 - cy); g.lineTo(o.x2 - cx, o.y2 - cy); g.stroke(); }
   g.globalAlpha = 1;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'arrendajo') continue; if (Q.rush && Q.rush.cart || (Q._ar && (Q._ar.cart || Q._ar.endT))) drawGolfCart(Q, cx, cy); }
 }

@@ -21,7 +21,7 @@ function kjDust(x, y, r, life, vx, vy) { rfx({ k: 'kjdust', x, y, r, life, vx: v
 // ---------------------------------------------------------------- dibujo de lo que queda en el suelo y del hongo
 function drawKfx(cx, cy, layer) {
   const g = ctx;
-  for (const o of KFX) {
+  for (const o of KFX.en(4)) {
     const f = o.t / o.life;
     if (layer === 0 && o.k === 'scar') {   // surcos de las garras en el asfalto
       const x = o.x - cx, y = o.y - cy; g.lineCap = 'round';

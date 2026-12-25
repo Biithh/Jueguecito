@@ -46,7 +46,7 @@ function spRageAir(Q, cx, cy) {   // el tatuaje rojo se enciende (franja que lat
 // ---------------------------------------------------------------- capas
 function drawSpartanGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'spfrost') {   // escarcha en el suelo: mancha blanca azulada con grietas finas
+  for (const o of KFX.en(18)) if (o.k === 'spfrost') {   // escarcha en el suelo: mancha blanca azulada con grietas finas
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, k = Math.min(1, o.t / 0.15) * (1 - f * f);
     g.globalAlpha = 0.35 * k; g.fillStyle = `rgb(${SP_W})`; g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.fill();
     g.globalAlpha = 0.6 * k; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.785 + o.seed; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * o.r * 1.1, y + Math.sin(a) * o.r * 1.1); } g.stroke();

@@ -76,7 +76,7 @@ function tnSuperFx(Q, cx, cy, lay) {
 // ---------------------------------------------------------------- capas
 function drawTintaGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'tnsplat') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.12)); g.globalAlpha = 0.7 * (1 - f); g.fillStyle = o.col; g.beginPath(); for (let i = 0; i <= 9; i++) { const a = i / 9 * TAU, rr = r * (0.65 + 0.35 * Math.abs(Math.sin(a * 2.5 + o.seed))); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill(); }
+  for (const o of KFX.en(10)) if (o.k === 'tnsplat') { const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.12)); g.globalAlpha = 0.7 * (1 - f); g.fillStyle = o.col; g.beginPath(); for (let i = 0; i <= 9; i++) { const a = i / 9 * TAU, rr = r * (0.65 + 0.35 * Math.abs(Math.sin(a * 2.5 + o.seed))); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill(); }
   g.globalAlpha = 1;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'tinta') continue; tnSuperFx(Q, cx, cy, 0); if (Q.tnParry !== undefined) tnParryFx(Q, cx, cy); }
 }
