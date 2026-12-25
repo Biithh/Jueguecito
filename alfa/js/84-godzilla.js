@@ -25,9 +25,10 @@ const gzOf = Q => (Q && Q.gz) || gzStyle();
 // ---------------------------------------------------------------- vestuario: elegir estilo
 function gzStyleHtml() {
   const cur = gzStyle();
-  return `<div class="ab"><b style="color:#7dd3fc">Estilo</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${GZ_STYLES.map(([id, nm]) => `<button class="btn${id === cur ? ' primary' : ''}" data-gz="${id}" style="padding:4px 10px">${nm}</button>`).join('')}</div>${GZ_STYLES.find(q => q[0] === cur)[2]}${cur === 'shin' ? `<div style="margin-top:6px"><b style="color:#fca5a5">Forma para probar en la base y el Laboratorio</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${['Normal (por tiempo)', '1.ª', '2.ª', '3.ª', '4.ª'].map((nm, f) => `<button class="btn${f === gzTestForm() ? ' primary' : ''}" data-gzf="${f}" style="padding:3px 9px">${nm}</button>`).join('')}</div></div>` : ''}</div>`;
+  return `<div class="asp${GZ_STYLES.length > 4 ? ' seis' : ''}">${GZ_STYLES.map(([id, nm]) => `<button class="${id === cur ? 'on' : ''}" data-gz="${id}"><canvas width="132" height="132" data-gzc="${id}"></canvas><span>${nm}</span></button>`).join('')}</div><div class="aspd">${GZ_STYLES.find(q => q[0] === cur)[2]}</div>${cur === 'shin' ? `<div class="aspf"><b>Forma para probar en la base y el Laboratorio</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">${['Normal (por tiempo)', '1.ª', '2.ª', '3.ª', '4.ª'].map((nm, f) => `<button class="btn${f === gzTestForm() ? ' primary' : ''}" data-gzf="${f}" style="padding:3px 9px">${nm}</button>`).join('')}</div></div>` : ''}`;
 }
 function gzStyleBind() {
+  const K = CHARS.find(c => c.id === 'kaiju'); document.querySelectorAll('[data-gzc]').forEach(cv => aspFicha(cv, Object.assign(Object.create(K), { gz: cv.dataset.gzc }), 132));
   document.querySelectorAll('[data-gz]').forEach(b => b.addEventListener('click', () => { store('asedio_kaiju_estilo', b.dataset.gz); buildMenu(); }));
   document.querySelectorAll('[data-gzf]').forEach(b => b.addEventListener('click', () => { store('asedio_shin_forma', b.dataset.gzf); buildMenu(); }));
 }
@@ -357,7 +358,7 @@ function gzHeadUlt(hx, hy, a, L, fill, t) {   // Última: hocico largo de dinosa
   ctx.restore();
 }
 function gzDraw(c, x, y, a, o) {
-  const Q = o.pl, s = gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
+  const Q = o.pl, s = c.gz || gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
   const dors = s === 'shin' && Q && Q.gzDorsal > 0, L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = dors ? 1 : o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
   const tail = s === 'shin' ? gzNoodle(x, y, a, t, Q, true) : kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1, sh = GZ_SH[s];
   if (sh && sh.tk !== 1) for (const q of tail) { q.x = tail[0].x + (q.x - tail[0].x) * sh.tk; q.y = tail[0].y + (q.y - tail[0].y) * sh.tk; }   // Última: cola larga que barre
