@@ -245,11 +245,12 @@ def brasas():
     PB = ['#8a5038', '#7a4430', '#9a5e42', '#6c3a2a']; PO = ['#3a302e', '#2c2422', '#4a3e3a', '#221a1a']; mz = lava('lavas', 1.5, 1.1, mid='#c4360c'); ag = charcos(12, mz, 'lava', PO, r=(30, 74), sd=6); slab(TODO.difference(ag), -20, -9, '#ffffff', lava('grietas', .55, .8, crust='#1c0a06', mid='#6a1a06', core='#ffa040'), 0); fu = ag.buffer(8); shapely.prepare(fu)
     BA = manchas(8, 5, TODO.difference(fu)); slab(BA.buffer(-2), -9, -2, '#1c1514', soil(), 0); cobbles(TODO.difference(fu).difference(BA), 74, -1, 9, PB, gap=5, b=3.4, uneven=3)
     cobbles(BA.buffer(-2), 46, -3, 13, ['#4e413f', '#3e3331', '#5c4c48', '#352b2a'], gap=2.6, b=4, uneven=6)   # coladas de basalto ya frías
-    for x, y in dispersa(TODO.buffer(-30).difference(fu.buffer(18)).difference(hueco(118)), 130, 92, 4):
+    def resto(x, y):   # brasas, piedras o respiradero
         k = RNG.random()
         if k < .5: [B(stone()).add(tr(aguja(RNG.uniform(16, 40), RNG.uniform(6, 13), 6, .5), x+RNG.gauss(0, 11), y+RNG.gauss(0, 11), -4, tilt=('X', RNG.uniform(-.3, .3)), rot=RNG.uniform(0, 6)), pick(PO)) for _ in range(5)]
         elif k < .8: rocas([(x+RNG.gauss(0, 12), y+RNG.gauss(0, 12), RNG.uniform(7, 19)) for _ in range(3)], PO)
         else: B(stone(), True).add(tr(lathe([(26, -4), (17, 9), (12, 15), (9, 15), (7, 9)], 18), x, y, 0), '#3a2c28'); B(glow(5), True).add(tr(cyl(8, 2, 18, .4), x, y, 8), '#ff8a2a')   # respiradero
+    for x, y in dispersa(TODO.buffer(-30).difference(fu.buffer(18)).difference(hueco(118)).difference(BA.boundary.buffer(30)), 130, 92, 4): grupo(lambda: resto(x, y), 0, 0, 9 if BA.contains(Point(x, y)) else 0, 0)   # el basalto queda más alto
     [el(RNG.uniform(0, W), RNG.uniform(0, H), RNG.uniform(0, 4), 1.5, 1.5, 1.5, RNG.choice(['#ff9a3a', '#ffd86a']), glow(5), n=6) for _ in range(900)]
     def lajas(L): [B(stone()).add(tr(prism(irreg(Point(0, 0).buffer(21), -4, 4, int(x+500), 13, 3).simplify(1), -6, 9, 3), x, RNG.gauss(0, 4), 0), pick(PO)) for x in np.linspace(-L/2, L/2, 4)]
     cruces(lajas)
