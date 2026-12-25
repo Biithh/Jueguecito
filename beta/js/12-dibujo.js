@@ -24,7 +24,7 @@ const BIOMES = {
   laberinto:  { name: 'Laberinto amarillo', base: '#a8964c', patches: ['190,172,92', '150,134,64'], grass: ['rgba(120,104,40,.25)', 'rgba(150,130,60,.25)'], pebble: ['#9c8a44', '#8c7b3a'], cracks: 'rgba(90,76,30,.25)',
                 dark: 0.38, mote: 'sand', maze: true, size: 8320, noBoulders: true, carpet: true, props: {}, rock: ['#a8964c', '#8c7b3a', '#b8a65a'] },
   agencia:    { name: 'Agencia del tiempo', base: '#3a2a1c', patches: ['90,60,30', '60,40,24'], grass: ['rgba(120,80,40,.2)', 'rgba(90,60,30,.2)'], pebble: ['#4a3420', '#3a2a18'], cracks: 'rgba(0,0,0,.3)',
-                dark: 0.3, mote: 'sand', tva: true, size: 1600, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
+                dark: 0.3, mote: 'sand', tva: true, size: 2200, noBoulders: true, props: {}, rock: ['#78716c', '#57534e', '#a8a29e'] },
   nave:       { name: 'Nave de carga', grade: 'rgba(60,160,170,.35)', base: '#22272e', patches: ['44,50,58', '30,34,40'], grass: ['rgba(100,110,120,.12)', 'rgba(80,90,100,.12)'], pebble: ['#2f353d', '#3a414b'], cracks: 'rgba(0,0,0,.4)',
                 dark: 0.36, mote: 'dust', metal: true, ship: true, size: 3200, noBoulders: true, props: { shipcrate: 64, console: 42, egg: 35, cryo: 16, pipes: 48, vent: 48 }, rock: ['#4b5563', '#374151', '#6b7280'] },
   reino:      { name: 'Reino Champiñón', grade: 'rgba(255,240,150,.3)', base: '#3f8f3a', patches: ['90,170,70', '60,130,50'], grass: ['rgba(34,90,30,.5)', 'rgba(120,190,90,.5)'], pebble: ['#4d7c3a', '#5b8f45'], cracks: 'rgba(0,0,0,.1)',

@@ -6,7 +6,7 @@ import sys, os, re, glob, time
 import numpy as np, ncnn
 from PIL import Image, ImageFilter
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); FOTOS = os.environ.get('FOTOS', A + '/img/arte'); E, L, B = 2, 640, 8
-CAJA = {'claro': 1480, 'tren': 900}   # ancho en unidades de las que no cubren todo el mapa; el resto, 3200 (y 1600 las épocas)
+CAJA = {'claro': 1480, 'tren': 900}   # ancho en unidades de las que no cubren todo el mapa; el resto, 3200 (y 2200 las épocas)
 net = ncnn.Net(); net.opt.num_threads = int(os.environ.get('HILOS', 3)); net.load_param(sys.argv[1] + '/realesr-animevideov3-x2.param'); net.load_model(sys.argv[1] + '/realesr-animevideov3-x2.bin')
 def un(a):
     m = ncnn.Mat(np.ascontiguousarray(a.transpose(2, 0, 1).astype(np.float32) / 255)).clone(); ex = net.create_extractor(); ex.input('data', m); return np.array(ex.extract('output')[1], copy=True).transpose(1, 2, 0)
@@ -45,4 +45,4 @@ if len(sys.argv) > 2 and sys.argv[2] == 'hojas':
         if not n.endswith('-s'): hoja(n)
     sys.exit()
 todos = [os.path.basename(q)[:-7] for q in sorted(glob.glob(A + '/img/arte/*-s.webp'))]; todos = [n for n in todos if os.path.exists(f'{FOTOS}/{n}.webp')]
-for n in sys.argv[2:] or todos: mapa(n, CAJA.get(n) or (1600 if n.startswith('era_') else 3200))
+for n in sys.argv[2:] or todos: mapa(n, CAJA.get(n) or (2200 if n.startswith('era_') else 3200))
