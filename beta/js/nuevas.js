@@ -116,7 +116,7 @@ const Nuevas = (() => {
   function capa(z, x, y, c) { const d = V[z.k]; if (!d || !d[c]) return; const g = ctx, w = d.rayo && z.len > 5 && c === 'a' ? Escena.contact(z.x, z.y, z.a, z.len, typeof d.rayo === 'function' ? d.rayo(z) : d.rayo, z.x - x, z.y - y) : null; g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; try { d[c](z, z.t, z.t / z.life); } finally { g.restore(); Escena.finish(w, d.rcol || '#cfe6ff'); } }
   SKZ.nn = (z, x, y) => capa(z, x, y, 's');
   function aire(cx, cy) { for (const z of zones) if (z.fx === 'nn' && V[z.k]?.a && ve(z, (z.len || 0) + (z.r || 0) + 260)) capa(z, z.x - cx, z.y - cy, 'a'); }
-  function jug(Q, c, x, y, a) { const d = Q.nuK && J[Q.nuK]; if (!d || !d[c]) return false; const t = game.t - Q.nuT, g = ctx; g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; let r; try { r = d[c](Q, t, t / Q.nuL, a); } finally { g.restore(); } return r !== false; }
+  function jug(Q, c, x, y, a) { const d = Q.nuK && J[Q.nuK]; if (!d || !d[c]) return false; const t = game.t - Q.nuT, g = ctx; g.save(); g.globalAlpha = 1; g.translate(x, y); g.lineCap = g.lineJoin = 'round'; let r; try { r = d[c](Q, t, t / Q.nuL, a); } finally { g.restore(); } return r !== false; }
   const cuerpo = (Q, x, y, a) => jug(Q, 'cuerpo', x, y, a);
   function siempre(Q, cx, cy) { const d = S[Q.c.id]; if (!d || (Q.skin && !Q.c.de)) return; ctx.save(); ctx.translate(Q.x - cx, Q.y - cy); ctx.lineCap = ctx.lineJoin = 'round'; try { d(Q, game.t); } finally { ctx.restore(); } }   // lo que se lleva puesto (anillo de Sonic, Denjin…)
   const bajo = (Q, cx, cy) => jug(Q, 'bajo', Q.x - cx, Q.y - cy, Q.angle), sobre = (Q, cx, cy) => jug(Q, 'sobre', Q.x - cx, Q.y - cy, Q.angle);

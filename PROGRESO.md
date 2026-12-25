@@ -19,6 +19,12 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
+## Beta · Entrar en la partida de un amigo y ultis por arma de El Creador (26-12-2026)
+- [x] «Entrando en la base de tu amigo…» para siempre: dos causas reproducidas (copias distintas del juego; anfitrión en la pantalla del final) y arregladas. Ahora siempre se entra, se explica por qué se espera o se vuelve a la base.
+- [x] El Creador: Q + clic derecho = una ulti por arma (El último bis, Reparto completo, A lomos de mini Godzilla). Vistas en ordenador, móvil simulado, en línea simulado (las dos pantallas), versus, con jefe, con la evolución y muriendo a mitad.
+- [x] De paso: las técnicas que cambian la ficha ya no salen translúcidas si algo dejaba la transparencia puesta (`nuevas.js`).
+- Sin comprobar: dos casas distintas con el servidor público de PeerJS y el `.exe` en Windows.
+
 ## Beta · Las seis mejoras que eligió el usuario (24-12-2026)
 - [x] Sonido por capas, enemigos propios de cada mapa, choques entre cuerpos y repaso de efectos flojos.
 - [x] Cinco ultis combinadas nuevas (`duos-2.js`): vistas entre dos jugadores, con aliado, en móvil con efectos en bajo y en línea simulado.

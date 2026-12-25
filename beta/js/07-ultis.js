@@ -23,7 +23,7 @@ function useUlt() {
   if (P.c.id === 'pilota' && P.mechDrop) return;
   P.ult = 0; P.ultReadyShown = false;
   if (!P.ultGo) {   // el gesto de la ulti empieza ya; el efecto sale en el momento del golpe
-    voiceFor('u');
+    AIX[P.c.id]?.abreUlti?.(); voiceFor('u');
     const alt0 = P.evoUlt && EVO[P.c.id] && EVO[P.c.id].ult && EVO[P.c.id].ult[3] && P.ultAlt === 1, w = alt0 ? 0 : startAnim(animSpec(P.c.id, 1)); if (!alt0 && P.anim && w) P.anim.n = 1;
     if (w >= 0.05) { P.animLock = w; const Q = P; cutin('¡' + ultCutName().toUpperCase() + '!', ''); later(w, () => { if (Q.dead || state !== 'playing') return; Q.ultGo = true; Q.ult = 1; try { useUlt(); } finally { Q.ultGo = false; } }); return; }
   }

@@ -247,9 +247,11 @@ const r1 = v => Math.round(v);
 function netHostData(m, g) {
   const G = players.find(q => q.idx === g.idx);
   if (m.k === 'join') {
+    if (m.v !== Enlace.version) { Enlace.otraCopia(g); return; }   // lleva otra copia del juego: puede pedir un personaje que aquí no existe
     g.char = m.c; g.skin = typeof m.sk === 'string' ? m.sk : ''; if (m.vw) g.gview = { w: m.vw, h: m.vh };
     if (P && game && me && state !== 'menu' && state !== 'gameover' && state !== 'dead') spawnGuest(g);
-  } else if (m.k === 'leave') { removeGuest(g.idx); g.char = null; }
+    else netSendTo(g, { k: 'espera' });   // está en la pantalla del final: entrará cuando salga de ella, y mientras tanto se le dice
+  } else if (m.k === 'leave') { if (m.ver) { Enlace.otraCopia(g); return; } removeGuest(g.idx); g.char = null; }
   else if (m.k === 'pi') { if (!(g.fast && sendFast(g.fast, { k: 'po', t: m.t }))) netSendTo(g, { k: 'po', t: m.t }); }
   else if (m.k === 'rs') { g.first = {}; g.sent = {}; g.last = {}; g.ch = {}; }   // al invitado le falta algo: la próxima foto va completa
   else if (!G) return;
@@ -284,7 +286,8 @@ function netHostData(m, g) {
   else if (m.k === 'fsel') { G.forgeSel = clamp(m.i | 0, 0, forgeLista(G).length - 1); asP(G, () => addText(P.x, P.y - 40, 'Objeto: ' + forgeLista(G)[G.forgeSel].name, '#4ade80', 16, true)); }
 }
 // crea (o cambia) a un invitado dentro de la partida del anfitrión
-function spawnGuest(g) {
+function spawnGuest(g) { try { entraInvitado(g); } catch (e) { console.error(e); Enlace.quita(g, 'Tu amigo no ha podido entrar: que lo intente otra vez.'); } }   // si algo falla, se le devuelve a su base; nunca se le deja esperando
+function entraInvitado(g) {
   if (!g.conn.open || g.char == null || !me) return;
   removeGuest(g.idx, true);
   const c = CHARS[g.char], a = g.idx * TAU / 4;
@@ -497,13 +500,14 @@ function guestJoin(idx) {
   updateCam();
   showOverlay(null);
   state = 'netguest';
-  netSend({ k: 'join', c: idx, vw: VW, vh: VH, sk: skJoinTag(idx) });
+  net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); netSend({ k: 'join', c: idx, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx) });
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
-  if (m.k === 'hello') { if (m.v !== Enlace.version) { Enlace.fuera('Tu amigo y tú tenéis versiones distintas del juego. Usad los dos la misma.'); return; } net.myIdx = m.idx; net.hola = true; return; }
+  if (m.k === 'hello') { if (m.v !== Enlace.version) { netSend({ k: 'leave', ver: 1 }); net.myIdx = 0; setTimeout(() => Enlace.fuera(Enlace.OTRA), 250); return; } net.myIdx = m.idx; net.hola = true; return; }
   if (m.k === 'adios') { Enlace.fuera('Tu amigo ha cerrado el juego.'); return; }
   if (m.k === 'full') { Enlace.fuera('Esa partida ya está llena (4 jugadores).'); return; }
+  if (m.k === 'espera') { net.espera = 1; if (/^Entrando/.test(net.waitMsg || '')) net.waitMsg = 'Tu amigo está en la pantalla del final de una partida. Entrarás en cuanto vuelva a la base o empiece otra. ' + (MOBILE ? 'Toca la pantalla para volver a tu base.' : 'Pulsa Esc para volver a tu base.'); return; }
   if (m.k === 'fx') { guestFx(m.l); return; }
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
   if (m.k === 'props') { if (m.travel && me) { motes = []; Umbral.llega(); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0 })); solids = props.filter(o => o.solid); buildSolidGrid(); mapWalls = (m.w || []).map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {})); if (m.isl) NAMEK_ISL = m.isl; baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) { WORLD.w = m.ws; WORLD.h = m.wh || m.ws; } if (m.ft && ftOn()) genProps(); }   // los mapas fotografiados se generan igual en todos

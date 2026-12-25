@@ -470,6 +470,7 @@ function pickSilkTool(i) {   // elegir herramienta (en local o mandándolo al an
 function useSecond() {
   if (Capsula.dentro() || Umbral.dentro() || Jefes.quieto()) return;
   if(state==='playing'&&P&&(P.flightBuzz||Escena.second()))return;
+  if (state === 'playing' && P && P.yoUq > game.t && AIX[P.c.id]?.combo?.()) return;
   if (state === 'playing' && P && P.fusKind) { fusionC(); return; }
   if (state === 'playing' && P && P.c.id === 'espina') { useSilkTool(P.toolSelI || 0); return; }
   if (state === 'playing' && P && P.c.id === 'paragon') {   // aliento helado

@@ -7,7 +7,9 @@
 //   · versión           dos copias distintas del juego (el .exe de antes y la web de ahora) no se entienden: se avisa en vez de entrar
 const Enlace = (() => {
   const CORTE = 12000, AVISO = 2500, RAPIDO = 4000, ahora = () => performance.now();
-  const version = (() => { let h = 2166136261; for (const ch of 'r2|' + CHARS.map(c => c.id).join()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36); })();   // cambia sola si cambia la lista de personajes; «r2» se sube a mano si cambia lo que se mandan
+  const version = (() => { let h = 2166136261; for (const ch of 'r3|' + CHARS.map(c => c.id).join()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36); })();   // cambia sola si cambia la lista de personajes; «r3» se sube a mano si cambia lo que se mandan
+  const OTRA = 'Tu amigo y tú tenéis copias distintas del juego. Abrid los dos la misma: en este panel tiene que saliros la misma versión.';
+  { const el = $('netVer'); if (el) el.textContent = version.toUpperCase(); }
   let ult = 0, tic = ahora();
   const toca = (g, rapido) => { const t = ahora(); if (g) { g.vio = t; if (rapido) g.vioF = t; } else { ult = t; if (rapido) net.vioF = t; } };
   const cierra = c => { try { if (c) c.close(); } catch (e) {} };
@@ -21,6 +23,7 @@ const Enlace = (() => {
   function quita(g, motivo) {   // el anfitrión da por perdido a un invitado
     if (!net.peers.includes(g)) return; net.peers = net.peers.filter(q => q !== g); removeGuest(g.idx); cierra(g.fast); cierra(g.conn); hostStatus(motivo || `El jugador ${g.idx + 1} se ha desconectado.`);
   }
+  function otraCopia(g) { quita(g, 'Un amigo ha intentado entrar con otra copia del juego. Usad los dos la misma.'); banner('Tu amigo tiene otra copia del juego', 'Abrid los dos la misma versión'); }
   function apunta(peer) {   // el código vale mientras el anfitrión esté apuntado en el servidor: si se corta, vuelve a apuntarse
     let n = 0, reloj = 0; const otra = () => { reloj = 0; if (net.peer !== peer || peer.destroyed || !peer.disconnected) return; n++; try { peer.reconnect(); } catch (e) {} };
     peer.on('open', () => { n = 0; }); peer.on('disconnected', () => { if (!reloj) reloj = setTimeout(otra, Math.min(15000, 1000 + 2000 * n)); });
@@ -32,12 +35,19 @@ const Enlace = (() => {
       if (g.vio && t - g.vio > CORTE) quita(g);
       else if (g.fast && g.vioF && t - g.vioF > RAPIDO && t - g.vio < RAPIDO) { const f = g.fast; g.fast = null; cierra(f); }
     } else if (net.role === 'guest' && net.conn && net.hola) {
+      if (state === 'netguest' && game.waiting && !net.espera) {   // pidió entrar y no le abren: lo vuelve a pedir, y si no hay manera, a su base
+        if (t - net.tJoin > 20000) { fuera('Tu amigo no te ha abierto la puerta. Que genere otro código y probad otra vez.'); return; }
+        if (t - net.tPide > 4000) { net.tPide = t; netSend({ k: 'join', c: net.cJoin, v: version, vw: VW, vh: VH, sk: skJoinTag(net.cJoin) }); }
+      }
       if (t - ult > CORTE) fuera('Se ha perdido la conexión con tu amigo.');
       else if (net.fast) { if (t - net.vioF > RAPIDO) { const f = net.fast; net.fast = null; cierra(f); } else if (t - net.vioF > 1500) sendRaw(net.conn, { k: 'pi', t }); }   // el canal rápido no contesta: se sigue por el normal
     }
   }, 1000);
   // el que se va avisa: si no, los demás tardarían en enterarse
   window.addEventListener('pagehide', () => { try { if (net.role === 'host') netSend({ k: 'adios' }); else if (net.role === 'guest') netSend({ k: 'leave' }); } catch (e) {} });
+  // mientras espera a que le abran, puede volverse: Esc, o un toque en el móvil
+  const vuelve = e => { if (state !== 'netguest' || !game.waiting || !/Esc|Toca/.test(net.waitMsg || '') || (e.type === 'keydown' && e.code !== 'Escape')) return; e.stopImmediatePropagation(); leaveFriend(); };
+  window.addEventListener('keydown', vuelve, true); window.addEventListener('touchstart', vuelve, true);
   // ---------- anfitrión en otra pestaña o con la ventana tapada
   let hilo = null, paso = 0;
   const hace = () => document.hidden && net.role === 'host' && netOn() && players.length > 1;
@@ -56,5 +66,5 @@ const Enlace = (() => {
     if (state !== 'netguest' || game.waiting) return; const mudo = ahora() - ult > AVISO, s = mudo ? 'Sin señal de tu amigo… esperando' : net.pausa ? 'El anfitrión ha pausado la partida' : ''; if (!s) return;
     ctx.save(); ctx.font = 'bold 17px "Segoe UI", sans-serif'; const w = ctx.measureText(s).width + 48, y = Math.max(150, VH * .34); panel(VW / 2 - w / 2, y, w, 44); ctx.fillStyle = mudo ? '#fca5a5' : '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(s, VW / 2, y + 28); ctx.restore();
   }
-  return { version, toca, suelta, fuera, quita, apunta, aviso };
+  return { version, OTRA, otraCopia, toca, suelta, fuera, quita, apunta, aviso };
 })();
