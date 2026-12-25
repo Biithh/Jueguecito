@@ -143,3 +143,52 @@ function alGiro(g, Q, x, y, R, cur, barrido, dir, f, col, al) {
   const pon = (a, q, s) => { g.save(); if (dir * (i ? 1 : -1) < 0) { g.translate(x, y); g.scale(1, -1); g.translate(-x, -y); a = -a; } efPieza(g, i, x + Math.cos(a) * (L * sale * 0.5 + 10), y + Math.sin(a) * (L * sale * 0.5 + 10), L * sale, a, q, s); g.restore(); }, v = Math.min(1, (1 - f) * 3.2);
   if (!low && f < 0.45) for (let k = 3; k > 0; k--) pon(cur - dir * k * 0.16, 0.17 * v, 0); pon(cur, v, 1); g.restore();
 }
+
+// ---------------------------------------------------------------- Mechamaru: el robot cae del cielo visto desde arriba (grande y lejos de su sombra al principio, a su tamaño al tocar suelo)
+function mmBaja(g, x, y, f, t) {
+  const e = f * f, z = 1 - e, low = OPT.fx === 'bajo', px = x - 40 * z, py = y - 92 * z, s = 62 * (1 + 1.15 * z);
+  g.save(); g.globalAlpha = 0.18 + 0.42 * e; const w = 34 + 34 * z; g.drawImage(cdSoft('6,10,20'), x - w, y - w * 0.92, w * 2, w * 1.84);   // sombra que se recoge
+  if (f > 0.3) for (let i = 0; i < (low ? 5 : 10); i++) { const u = (t * 2.6 + srnd(i, 8401)) % 1, a = i * 2.4, d = 22 + 74 * u; efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 46, 0.25 + u * 0.7, null, (f - 0.3) * 0.62 * (1 - u), i); }   // el chorro levanta polvo
+  g.globalCompositeOperation = 'lighter'; const q = 46 + 60 * e; g.globalAlpha = 0.55 * e; g.drawImage(cdSoft(MM_BLUE), x - q, y - q, q * 2, q * 2); g.restore();
+  const M = efEstHoja('mmpista', 220, (q, H) => { const R = H * 0.8; q.lineCap = 'round'; q.lineJoin = 'round'; for (const [w, c] of [[17, 'rgba(4,14,34,.75)'], [10, '#1c84f0'], [4, '#d6f1ff']]) { q.strokeStyle = c; q.lineWidth = w; for (let i = 0; i < 4; i++) { q.save(); q.rotate(i * TAU / 4); q.beginPath(); q.moveTo(R * 0.72, -R * 0.42); q.lineTo(R * 0.72, -R * 0.72); q.lineTo(R * 0.42, -R * 0.72); q.moveTo(R * 0.44, -R * 0.12); q.lineTo(R * 0.32, 0); q.lineTo(R * 0.44, R * 0.12); q.stroke(); q.restore(); } } }), m = 118 - 62 * rkOut(Math.min(1, f * 1.4));   // pista de aterrizaje: cuatro escuadras y flechas que se cierran sobre el punto exacto
+  g.save(); g.translate(x, y); g.rotate((1 - f) * 0.8); g.globalAlpha = Math.min(1, f * 8); g.drawImage(M, -m, -m, m * 2, m * 2); g.restore();
+  for (const [a, b] of [[2.2, 1], [-2.2, 1], [0.9, 0.8], [-0.9, 0.8]]) efLengua(g, 'azul', px + Math.cos(a) * s * 0.3, py + Math.sin(a) * s * 0.3, s * (0.42 + 0.1 * Math.sin(t * 46 + a * 5)) * b, a, t + a, 0.95 * Math.min(1, z * 3 + 0.25));
+  return efEnser(g, 'robot', px, py, s, -1.57 + z * 1.6);
+}
+
+// ---------------------------------------------------------------- Ryu: Hadouken con cuerpo, llamas que se quedan atrás y hebras que giran a su alrededor
+function ryHadou(g, b, x, y, a) {
+  const osc = b.color === '#a855f7', col = osc ? '#a24bff' : '#3f8bff', tono = osc ? 'morado' : 'azul', r = b.r * 1.55, t = game.t, low = OPT.fx === 'bajo', n = low ? 3 : 5;
+  g.save(); for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2, d = a + Math.PI + k * 0.34; efLengua(g, tono, x + Math.cos(a + 1.57) * k * r * 0.42, y + Math.sin(a + 1.57) * k * r * 0.42, r * (3 - Math.abs(k) * 0.55 + 0.35 * Math.sin(t * 30 + i * 2)), d - k * 0.3, t * 1.3 + i * 0.21, 0.92, i % 2 === 1); }
+  g.globalAlpha = 0.6; g.drawImage(cdSoft(osc ? '60,8,120' : '8,40,140'), x - r * 1.7, y - r * 1.7, r * 3.4, r * 3.4); efBola(g, x, y, r * 1.12, col, 1, t * 9, b.seed || 3);
+  g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#eaf6ff'; g.lineCap = 'round'; for (let i = 0; i < (low ? 2 : 4); i++) { const p = t * (13 + i * 2) + i * 1.7; g.save(); g.rotate(i * 0.8); g.scale(1, 0.42 + 0.14 * i); g.globalAlpha = 0.85; g.lineWidth = Math.max(1.6, r * 0.13); efCurvo(g, 0, 0, r * (1.18 + i * 0.1), p, p + 2.1); g.restore(); }
+  g.globalAlpha = 1; g.drawImage(cdSoft('255,255,255'), r * 0.1 - r * 0.62, -r * 0.62, r * 1.24, r * 1.24); g.restore();
+}
+
+// ---------------------------------------------------------------- Shadow: Control del tiempo. Siete esmeraldas salen de él, un reloj enorme frena en seco y todo lo parado queda bajo cristal
+const SH_GEMA = ['#3fd66b', '#ffd23f', '#4aa8ff', '#ff4d4d', '#b46bff', '#eef4ff', '#3fe0d8'];
+function shGema(g, x, y, r, col, rot, al) {   // esmeralda del Caos: talla redonda con mesa y ocho facetas, luz de arriba a la izquierda
+  g.save(); g.translate(x, y); g.globalAlpha *= al; g.drawImage(cdSoft(efRGB(col)), -r * 2.1, -r * 2.1, r * 4.2, r * 4.2); g.rotate(rot);
+  for (let i = 0; i < 8; i++) { const a = i * TAU / 8, b = a + TAU / 8, m = a + TAU / 16 + rot, l = -Math.cos(m - 0.785) * 0.42 + 0.02; g.fillStyle = shade(col, l); g.strokeStyle = shade(col, -0.6); g.lineWidth = 0.7; g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(b) * r, Math.sin(b) * r); g.lineTo(Math.cos(b) * r * 0.55, Math.sin(b) * r * 0.55); g.lineTo(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55); g.closePath(); g.fill(); g.stroke(); }
+  g.fillStyle = shade(col, 0.42); g.beginPath(); for (let i = 0; i < 8; i++) g.lineTo(Math.cos(i * TAU / 8) * r * 0.56, Math.sin(i * TAU / 8) * r * 0.56); g.closePath(); g.fill(); g.rotate(-rot); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(-r * 0.2, -r * 0.24, r * 0.26, r * 0.12, -0.7, 0, TAU); g.fill(); g.restore();
+}
+function shReloj(g, o, x, y) {   // suelo: el reloj nace, las agujas frenan a tirones hasta pararse y al final corren y se borra
+  const t = o.t, L = o.life, R = 190 * rkOut(Math.min(1, t / 0.32)), al = Math.min(1, t * 6, (L - t) * 3.2), para = Math.min(1, t / 0.62), g0 = 1 - (1 - para) ** 3, sal = Math.max(0, t - (L - 0.32)) / 0.32, tic = g0 * 5.4 + sal * sal * 9;
+  if (al <= 0) return; g.save(); g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('34,26,4'), x - R * 1.35, y - R * 1.35, R * 2.7, R * 2.7); g.restore();
+  efMandala(g, x, y, R, 0.06 * tic, al, '240,190,40', 'esfera'); efAguja(g, x, y, R * 0.5, 9, tic * 0.32 - 1.9, '255,214,90', al); efAguja(g, x, y, R * 0.76, 7, tic * 2.1 - 0.6, '255,232,150', al);
+}
+function shParado(g, e, x, y, k, i, al) {   // bloque de cristal ámbar sobre cada enemigo parado: facetas irregulares, canto claro y polvo suspendido
+  const r = (e.r + 11) * k, n = 7, P = []; for (let j = 0; j < n; j++) { const a = j * TAU / n + srnd(i, 8411) * 3, d = r * (0.94 + 0.24 * srnd(j + i * 7, 8412)); P.push([x + Math.cos(a) * d, y + Math.sin(a) * d]); }
+  g.save(); const cx = x - r * 0.12, cy = y - r * 0.16; for (let j = 0; j < n; j++) { const A = P[j], B = P[(j + 1) % n], m = Math.atan2((A[1] + B[1]) / 2 - y, (A[0] + B[0]) / 2 - x), l = -Math.cos(m - 0.785); g.globalAlpha = al * (0.3 + 0.16 * Math.abs(l)); g.fillStyle = l > 0 ? '#fff0b0' : '#b87a10'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(cx, cy); g.closePath(); g.fill(); }
+  g.globalAlpha = al; g.lineJoin = 'round'; g.beginPath(); for (const p of P) g.lineTo(p[0], p[1]); g.closePath(); g.strokeStyle = 'rgba(74,44,4,.8)'; g.lineWidth = 3.4; g.stroke(); g.strokeStyle = '#ffe9a0'; g.lineWidth = 1.5; g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; efPua(g, x - r * 0.62, y - r * 0.12, x - r * 0.1, y - r * 0.64); g.restore();
+}
+aiReg('sh', {
+  ground(o, f, x, y, g) { if (o.k === 'shreloj') shReloj(g, o, x, y); },
+  air(o, f, x, y, g) {
+    if (o.k !== 'shtiempo') return; const t = o.t, L = o.life, low = OPT.fx === 'bajo', cx = o.x - x, cy = o.y - y; let i = 0;
+    const al = Math.min(1, (L - t) * 5); for (const e of enemies) if (!e.dead && e.stun > 0 && d2(e.x, e.y, o.x, o.y) < 540 * 540) { const d = Math.hypot(e.x - o.x, e.y - o.y), w = clamp((t - 0.08 - d / 1500) / 0.16, 0, 1); i++; if (w > 0 && cdSee(e.x, e.y, 60)) shParado(g, e, e.x - cx, e.y - cy, 0.7 + 0.3 * rkBack(w), i, w * al); }
+    if (t < 0.55) { const u = t / 0.55; efOnda(g, x, y, 500 * rkOut(u), u, '#ffd23f', 0.8 * (1 - u)); }
+    g.save(); if (!low) for (let j = 0; j < 26; j++) { const a = j * 2.4, d = 50 + 330 * srnd(j, 8421), w = clamp(t * 4 - d / 400, 0, 1), s = (2 + 2.6 * srnd(j, 8422)) * w; g.globalAlpha = 0.85 * al * w; g.fillStyle = j % 3 ? '#ffe9a0' : '#ffffff'; g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(srnd(j, 8423) * 3); g.fillRect(-s, -s * 0.5, s * 2, s); g.restore(); }   // polvo colgado en el aire
+    g.restore(); g.globalAlpha = 1; for (let j = 0; j < 7; j++) { const w = rkOut(clamp(t * 2.6 - j * 0.05, 0, 1)), z = Math.max(0, t - (L - 0.36)) / 0.36, d = 74 * w * (1 - z * z), a = j * TAU / 7 - 1.57 + Math.min(t, 0.62) * 3.4 * (1 - Math.min(t, 0.62) * 0.8) + z * z * 2.6; if (d > 6) shGema(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 11 * Math.min(1, w * 1.3) * (1 - z * 0.5), SH_GEMA[j], a, 1); }
+  }
+});

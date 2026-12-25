@@ -2890,6 +2890,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Probado: todo se alcanza a pie, 20 personajes con ataque, habilidad y ulti en cinco mapas, móvil tumbado y dos jugadores con conexión simulada (mismos árboles y objetos rotos en las dos pantallas).
 - `volcan` sigue sin modelar: no se puede elegir en la mesa de mapas. Pendiente de que el usuario lo pida.
 
+## Alfa · Barrido de habilidades de los 138 personajes (25-12-2026)
+Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las más flojas. Solo aspecto: ni daños ni recargas.
+- **Con escena nueva**: Tron, Capitán América, Mario (champiñón), Lobezno (C), Lúcio, Hulk (peñasco), Bakugo (granada), Madeline (melena y copos), Shang-Chi (látigo), Genji (golpe veloz), Reaper, Link y Kirby (giros con el arma grande), Shadow (reloj y esmeraldas), Ryu (Hadouken), Mechamaru (robot visto desde arriba) y Copilot (el clip sobre su libreta).
+- **En línea**: los 138 sin errores, y repetidos los 15 que han cambiado.
+- **Sin probar**: gráfica y móvil reales, sonido de oído y conexión real.
+
 ## Alfa · Ronda 29 del evaluador: nota 9,75 y su lista corregida (25-12-2026)
 - **Cascotes nuevos** (`arte/cantos.py` → `fx-cantos.webp`): ocho rocas partidas con costra y fractura, en todas las habilidades que levantan piedras (Hulk, Gólem, Kratos, Doom…).
 - **Ultis**: el agarre de Vader revienta el suelo de una pieza y ya no tapa a los enemigos; Mario lleva la estrella y rayos detrás; sombra real en el taladro gigante; el kanji de Gojo sale por encima de él; el visor de Meta AI se lee sobre el destello.

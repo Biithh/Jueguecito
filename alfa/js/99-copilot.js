@@ -67,7 +67,7 @@ function cpMulti() { cpLine(P.angle - 0.35); cpLine(P.angle + 0.35); }   // evol
 
 // ---------------------------------------------------------------- C: Clippy
 function cpClippyStart(L) { P.clippy = { t: L, L, id: Math.round(game.t * 1000) % 100000, fire: 0.4, heal: 0.5, say: 0 }; sfx('magic'); }
-function cpClippyPos(Q, t) { const a = Q.angle + 2.3, b = Math.sin(t * 3) * 4; return { x: Q.x + Math.cos(a) * 34, y: Q.y + Math.sin(a) * 34 + b }; }
+function cpClippyPos(Q, t) { const a = Q.angle + 2.3, b = Math.sin(t * 3) * 4; return { x: Q.x + Math.cos(a) * 48, y: Q.y + Math.sin(a) * 48 + b }; }
 function cpTick(dt) {
   const c = P.clippy;
   if (c && c.t > 0) {
@@ -87,27 +87,32 @@ AIB.cpclip = {
   },
   hit(b, e) { rkSparks(e.x, e.y, 3, 200, CP_W); rkRing(e.x, e.y, 3, e.r + 8, 0.16, 2, CP_W, 0); },
 };
-function cpClipPath(g, L) {   // un clip visto desde arriba: lazos redondeados uno dentro de otro
-  const w = L * 0.36; g.beginPath(); g.moveTo(-L * 0.2, w * 0.45); g.lineTo(L * 0.55, w * 0.45); g.arc(L * 0.55, 0, w * 0.45, Math.PI / 2, -Math.PI / 2, true);
-  g.lineTo(-L * 0.75, -w * 0.45); g.arc(-L * 0.75, 0.0, w * 0.45, -Math.PI / 2, Math.PI / 2, true); g.lineTo(L * 0.85, w * 0.45);
-  g.arc(L * 0.85, -w * 0.2, w * 0.65, Math.PI / 2, -Math.PI / 2, true); g.lineTo(-L * 0.95, -w * 0.85);
+function cpClipPath(g, L) {   // un clip de alambre: tres lazos, uno dentro de otro, de pie sobre el eje vertical (L = media altura)
+  const p = (x, y) => [x * L * 1.6, y * L * 1.6], a = (x, y, r, u, v, c) => g.arc(x * L * 1.6, y * L * 1.6, r * L * 1.6, u, v, c); g.beginPath(); g.moveTo(...p(-0.12, -0.2)); g.lineTo(...p(-0.12, 0.24)); a(0.04, 0.24, 0.16, Math.PI, 0, true); g.lineTo(...p(0.2, -0.36)); a(-0.02, -0.36, 0.22, 0, Math.PI, true); g.lineTo(...p(-0.24, 0.32)); a(0.04, 0.32, 0.28, Math.PI, 0, true); g.lineTo(...p(0.32, -0.16));
+}
+function cpClippyHoja() {   // el clip posado en su hoja de libreta amarilla: papel con renglones y esquina levantada, alambre con volumen
+  return efEstHoja('cpclippy', 300, (q, H) => {
+    const k = H / 40; q.save(); q.rotate(-0.12); q.fillStyle = 'rgba(8,10,24,.35)'; q.fillRect(-19 * k + 2.5 * k, -20 * k + 4 * k, 38 * k, 46 * k);
+    const G = q.createLinearGradient(-19 * k, -20 * k, 19 * k, 26 * k); G.addColorStop(0, '#fff6b8'); G.addColorStop(0.6, '#ffe781'); G.addColorStop(1, '#efc54c'); q.fillStyle = G; q.strokeStyle = '#8a5f10'; q.lineWidth = 1.5 * k; q.lineJoin = 'round'; q.beginPath(); q.moveTo(-19 * k, -20 * k); q.lineTo(19 * k, -20 * k); q.lineTo(19 * k, 17 * k); q.lineTo(10 * k, 26 * k); q.lineTo(-19 * k, 26 * k); q.closePath(); q.fill(); q.stroke();
+    q.strokeStyle = 'rgba(70,120,190,.5)'; q.lineWidth = 0.9 * k; for (let i = 0; i < 8; i++) { q.beginPath(); q.moveTo(-18 * k, (-14 + i * 5) * k); q.lineTo((i > 6 ? 11 : 18) * k, (-14 + i * 5) * k); q.stroke(); } q.strokeStyle = 'rgba(214,60,60,.6)'; q.beginPath(); q.moveTo(-13 * k, -19 * k); q.lineTo(-13 * k, 25 * k); q.stroke();
+    q.fillStyle = '#c99a2c'; q.strokeStyle = '#8a5f10'; q.lineWidth = 1.1 * k; q.beginPath(); q.moveTo(19 * k, 17 * k); q.lineTo(10.5 * k, 17.5 * k); q.lineTo(10 * k, 26 * k); q.closePath(); q.fill(); q.stroke(); q.restore();
+    q.lineCap = q.lineJoin = 'round'; q.translate(2 * k, 3 * k); q.strokeStyle = 'rgba(40,22,4,.4)'; q.lineWidth = 5 * k; cpClipPath(q, 22 * k); q.stroke(); q.translate(-2 * k, -3 * k);
+    for (const [w, c, d] of [[5.4, '#172033', 0], [3.5, '#6b7c9c', 0], [2.5, '#b9c8e0', -0.3], [0.9, '#ffffff', -0.7]]) { q.save(); q.translate(d * k, d * k); q.strokeStyle = c; q.lineWidth = w * k; cpClipPath(q, 22 * k); q.stroke(); q.restore(); }
+  });
 }
 function cpClippyDraw(Q, cx, cy) {
   const c = Q.clippy; if (!c || c.t <= -0.4) return;
   const g = ctx, t = game.t, p = cpClippyPos(Q, t), x = p.x - cx, y = p.y - cy, in0 = Math.min(1, (c.L - c.t) / 0.3), out = c.t > 0 ? 1 : Math.max(0, (c.t + 0.4) / 0.4), s = rkBack(in0) * out;
   if (s <= 0.01) return;
-  g.save(); g.translate(x, y); g.scale(s, s);
-  g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(3, 5, 16, 8, 0, 0, TAU); g.fill(); g.globalAlpha = 1;   // sombra
-  g.rotate(-0.3 + Math.sin(t * 2) * 0.08); g.lineCap = 'round'; g.lineJoin = 'round';
-  g.strokeStyle = '#1e293b'; g.lineWidth = 5.5; cpClipPath(g, 18); g.stroke(); g.strokeStyle = '#cbd5e1'; g.lineWidth = 3; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.stroke();
-  g.rotate(0.3 - Math.sin(t * 2) * 0.08);
-  for (const sx of [-5, 5]) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(sx, -6, 4.2, 5, 0, 0, TAU); g.fill(); g.strokeStyle = '#1e293b'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = '#111'; g.beginPath(); g.arc(sx + 1, -5, 1.8, 0, TAU); g.fill(); }   // ojazos
-  g.strokeStyle = '#1e293b'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-9, -13 - Math.max(0, Math.sin(t * 5)) * 2); g.lineTo(-2, -12); g.moveTo(2, -12); g.lineTo(9, -13 - Math.max(0, Math.sin(t * 5)) * 2); g.stroke();   // cejas que suben
+  const tira = c.fire !== undefined && c.fire > 0 ? Math.max(0, 1 - Math.abs(c.fire - 0.08) * 9) : 0, mira = Q.angle, z = 40 + 1.6 * Math.sin(t * 3); g.save(); g.translate(x, y); g.scale(s, s);
+  g.globalAlpha = 0.4; g.drawImage(cdSoft('0,0,0'), -30, -22, 68, 60); g.globalAlpha = 1; g.rotate(0.1 * Math.sin(t * 2.2) - 0.22 * tira); g.scale(1 + 0.06 * Math.sin(t * 6) + 0.1 * tira, 1 - 0.06 * Math.sin(t * 6)); g.drawImage(cpClippyHoja(), -z, -z, z * 2, z * 2);
+  for (const e of [-7.4, 6.6]) { const cierra = (t * 0.37 + 0.2) % 1 < 0.04 ? 0.15 : 1; g.fillStyle = '#ffffff'; g.strokeStyle = '#172033'; g.lineWidth = 1.7; g.beginPath(); g.ellipse(e, -11, 6.2, 7.2 * cierra, 0, 0, TAU); g.fill(); g.stroke(); if (cierra === 1) { const u = e + Math.cos(mira) * 2.4, v = -11 + Math.sin(mira) * 2.8; g.fillStyle = '#0d1326'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(u - 1, v - 1.1, 1, 0, TAU); g.fill(); } }   // ojazos que miran adonde apuntas y parpadean
+  const sube = 2.5 * Math.max(0, Math.sin(t * 5)); g.strokeStyle = '#172033'; g.lineCap = 'round'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-13, -20.5 - sube); g.quadraticCurveTo(-8, -24 - sube, -3, -20.5); g.moveTo(2.5, -20.5); g.quadraticCurveTo(7.5, -24 - sube, 12.5, -20.5 - sube); g.stroke();   // cejas que suben
   g.restore();
   const k = Math.floor((c.L - c.t) / 2.5) % CP_CLIPPY.length, ph = ((c.L - c.t) % 2.5) / 2.5;   // bocadillo amarillo de Office
   if (c.t > 0 && ph < 0.85) {
     const txt = CP_CLIPPY[k], al = Math.min(1, ph * 8, (0.85 - ph) * 8); g.save(); g.globalAlpha = al; g.font = '600 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    const w = Math.min(190, g.measureText(txt).width + 14), bx = x - w * 0.5, by = y + 42; g.fillStyle = '#fef9c3'; aiRR(g, bx, by - 11, w, 22, 6); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
+    const w = Math.min(190, g.measureText(txt).width + 14), bx = x - w * 0.5, by = y + 52; g.fillStyle = '#fef9c3'; aiRR(g, bx, by - 11, w, 22, 6); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
     g.beginPath(); g.moveTo(x - 5, by - 10.5); g.lineTo(x, by - 20); g.lineTo(x + 6, by - 10.5); g.fill(); g.stroke(); g.fillStyle = '#1c1917'; g.fillText(txt, bx + 7, by + 0.5, w - 12); g.restore();
   }
 }
