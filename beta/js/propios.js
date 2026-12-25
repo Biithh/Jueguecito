@@ -121,7 +121,7 @@ const Propios=(()=>{
  }
  const sqrt=Math.sqrt;
  function floor(cx,cy){
-  for(const q of players)if(q.moon>0&&!q.dead){
+  for(const q of players)if(q.moon>0&&!q.dead&&q.skin&&!q.c.de){
    const left=q.moon,age=12-left,a=min(1,age*3)*min(1,left/.9),k=1-Math.pow(1-min(1,max(0,age)/.6),3),R=(58+3*sin(game.t*2.2))*k*1.63,x=q.x-cx,y=q.y-cy;
    ctx.save();ctx.translate(x,y);ctx.rotate(game.t*.1);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.5;ctx.drawImage(lunaSprite(),-R,-R,R*2,R*2);ctx.restore();
    if(low())continue;ctx.save();ctx.globalCompositeOperation='lighter';

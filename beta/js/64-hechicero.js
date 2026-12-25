@@ -92,17 +92,13 @@ function drawHechiceroGround(cx, cy) {
     const on = Q.timeStop > 0 && !Q.dead;
     if (on && !Q._hcT) { Q._hcT = game.t; rkRing(Q.x, Q.y, 20, Math.max(VW, VH), 1.1, 10, HC_GREEN, 0); rkGlow(Q.x, Q.y, 300, 0.5, HC_GREEN); game.shake = Math.max(game.shake, 8); }
     if (!on && Q._hcT) { Q._hcT = 0; rkRing(Q.x, Q.y, Math.max(VW, VH) * 0.6, 20, 0.6, 6, HC_GREEN, 0); rkGlow(Q.x, Q.y, 160, 0.3, HC_GREEN); }
-    if (on) { const age = game.t - Q._hcT, k = Math.min(1, age * 3, Q.timeStop * 1.5); hcEye(Q.x - cx, Q.y - cy, 150 * rkBack(Math.min(1, age / 0.5)), age, 0.55 * k); }
+    if (on) { const age = game.t - Q._hcT, k = Math.min(1, age * 3, Q.timeStop * 1.5); for (const e of enemies) if (!e.dead) Nuevas.paradoBajo(e, e.x - cx, e.y - cy, k); }
   }
 }
 function hcTimeOverlay(cx, cy) {   // viñeteado verde, bandas de reloj en los mobs parados
   const Q = players.find(q => q.timeStop > 0 && !q.dead); if (!Q) return;
   const g = ctx, age = Q._hcT ? game.t - Q._hcT : 0, k = Math.min(1, age * 3, Q.timeStop * 1.5);
   g.save(); const gr = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.75); gr.addColorStop(0, 'rgba(20,83,45,0)'); gr.addColorStop(1, `rgba(20,83,45,${0.55 * k})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
-  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-  for (const e of enemies) { if (e.dead) continue; const x = e.x - cx, y = e.y - cy; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue; const R = e.r + 7, ph = (e.x + e.y) * 0.05;
-    g.globalAlpha = 0.7 * k; g.strokeStyle = `rgb(${HC_GREEN})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, ph + age * 0.6, ph + age * 0.6 + 2.2); g.stroke(); g.beginPath(); g.arc(x, y, R + 4, ph - age * 0.4 + 3, ph - age * 0.4 + 4.6); g.stroke();
-    g.globalAlpha = 0.9 * k; g.strokeStyle = '#dcfce7'; g.lineWidth = 1.5; const ha = ph + age * 0.3; g.beginPath(); g.moveTo(x, y - e.r - 12); g.lineTo(x + Math.cos(ha) * 5, y - e.r - 12 + Math.sin(ha) * 5); g.stroke(); }   // agujita de reloj casi parada
   g.restore();
 }
 

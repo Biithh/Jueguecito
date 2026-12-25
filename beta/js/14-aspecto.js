@@ -2194,6 +2194,7 @@ function render() {
   drawClaudeGround(cx, cy);   // Claude: mandala del pensamiento extendido
   drawGptGround(cx, cy);   // ChatGPT: ecualizador del modo voz
   drawNinjaGround(cx, cy);   // Ninjago: suelo quemado, fin del Spinjitzu
+  Mantos.bajo(cx, cy);   // lo que dura la ulti a los pies de cada uno (mantos.js)
   drawMikuGround(cx, cy);   // Miku: escenario del concierto holográfico
   drawSpartanGround(cx, cy);   // Espartano: escarcha, hacha, aura de la furia
   drawDoraGround(cx, cy);   // Doraemon: puertas mágicas, bolsillo

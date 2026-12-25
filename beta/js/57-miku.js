@@ -37,27 +37,12 @@ function muBeamTip(Q, len) { if (Math.random() < 0.35) { const z=Bocas.ray(Q),x=
 function drawMikuConcert(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, R = z.r, t = z.t, k = Math.min(1, t / 0.5) * Math.min(1, (z.life - t) / 0.5), beatP = (t % 0.5) / 0.5, beat = 1 - beatP;
   if (!z._mu) { z._mu = 1; rkGlow(z.x, z.y, 300, 0.5, MU_T); rkRing(z.x, z.y, 20, R, 0.7, 10, MU_T, 6); rkRing(z.x, z.y, 20, R * 0.7, 0.5, 5, MU_P, 0); game.shake = Math.max(game.shake, 6); }
-  // suelo del escenario: oscuro con rejilla de LED hexagonal que late desde el centro con cada compás
-  g.globalAlpha = 0.45 * k; g.fillStyle = '#04141a'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  g.save(); g.translate(x, y); Nuevas.escenario(z, t, k, beat); g.restore();   // tablas, teclado y ecualizador (nuevas-14.js)
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
-  const S = 34, wave = beatP * R * 1.2;
-  const base = new Path2D(), lits = [];   // las apagadas en un solo trazo; solo las de la onda, una a una
-  for (let gx = -R; gx <= R; gx += S * 1.5) for (let gy = -R; gy <= R; gy += S * 0.866) {
-    const ox = gx + ((Math.round(gy / (S * 0.866)) & 1) ? S * 0.75 : 0), d = Math.hypot(ox, gy); if (d > R) continue;
-    const lit = Math.max(0, 1 - Math.abs(d - wave) / 50);
-    if (lit > 0.05) lits.push([ox, gy, lit, (Math.floor(ox / S + gy / S + t * 2) & 3) === 0]);
-    else { const hx = x + ox, hy = y + gy, hs = S * 0.42; base.moveTo(hx + hs, hy); for (let q = 1; q < 6; q++) base.lineTo(hx + Math.cos(q * Math.PI / 3) * hs, hy + Math.sin(q * Math.PI / 3) * hs); base.closePath(); }
-  }
-  g.globalAlpha = 0.06 * k; g.fillStyle = `rgb(${MU_T})`; g.fill(base);
-  for (const [ox, gy, lit, pink] of lits) { g.globalAlpha = (0.05 + 0.4 * lit) * k; g.fillStyle = pink ? `rgb(${MU_P})` : `rgb(${MU_T})`; mkHexPath(g, x + ox, y + gy, S * 0.42); g.fill(); }
   // focos que barren (luz aditiva en abanico desde cuatro torres del borde)
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 4; i++) { const ba = i * Math.PI / 2 + Math.PI / 4, tx = x + Math.cos(ba) * R, ty = y + Math.sin(ba) * R, aim = ba + Math.PI + Math.sin(t * 1.3 + i * 1.7) * 0.6, L = R * 1.3; if (Trazos.cono(tx, ty, aim, 0.17, L, (i % 2 ? MU_T : MU_P).split(',').map(Number), 0.24 * k, g)) continue; g.globalAlpha = 0.16 * k; g.fillStyle = i % 2 ? `rgb(${MU_T})` : `rgb(${MU_P})`; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(aim - 0.16) * L, ty + Math.sin(aim - 0.16) * L); g.lineTo(tx + Math.cos(aim + 0.16) * L, ty + Math.sin(aim + 0.16) * L); g.closePath(); g.fill(); }
   g.restore(); g.globalCompositeOperation = 'source-over';
-  // borde de neón y onda del compás
-  g.globalAlpha = 0.9 * k; g.strokeStyle = `rgb(${MU_T})`; g.lineWidth = 4; aro(g, x, y, R);
-  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${MU_P})`; g.lineWidth = 2; g.setLineDash([10, 8]); g.lineDashOffset = -t * 50; aro(g, x, y, R - 8); g.setLineDash([]);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k * beat; g.strokeStyle = `rgb(${MU_W})`; g.lineWidth = 6 * beat + 1; aro(g, x, y, R * beatP); g.globalCompositeOperation = 'source-over';
   // el público fuera del escenario: barras de luz que se mueven al ritmo (determinista por índice)
   const N = Math.min(72, Math.round(R / 5));
   for (let i = 0; i < N; i++) { const a = i / N * TAU, d = R + 16 + (i % 3) * 9, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, sw = Math.sin(t * 6 + i * 0.9) * 0.6 + (beat > 0.7 ? 0.3 : 0), col = i % 4 === 0 ? MU_P : i % 4 === 2 ? '163,230,53' : MU_T;

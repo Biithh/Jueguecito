@@ -194,7 +194,7 @@ function useUlt() {
     P.bestFriend = { t: 6, acc: 0 }; addText(P.x, P.y - 50, '¡¡HERMANO!!', '#f59e0b', 24, true, 1.2);
   } else if (id === 'espartano') {
     P.rage = 8 * (P.ghostSparta ? 2 : 1); if (P.axeState !== 'hand') { P.axeState = 'hand'; P.axeHit = null; }
-    game.shake = 12; sfx('punch');   // el rugido de la furia lo dibuja 58-espartano.js
+    Nuevas.F.furiaEspartana(P.rage); sfx('punch');   // el rugido de la furia lo dibuja 58-espartano.js
   } else if (id === 'respiro') {
     P.rush = { t: 3, total: 3, hitT: new Map(), dmg: 80, color: '#0ea5e9', speed: 900, water: true, dragon: true }; Nuevas.zona('tjdragon', P.x, P.y, 75, 3.1, { sigue: 1 });   // el dragón: nuevas-10.js
     sfx('dash');
@@ -401,7 +401,7 @@ function useUlt() {
   } else if (id === 'hechicero') {
     for (const e of enemies) if (!e.dead) e.slow = Math.max(e.slow, 8);
     P.fury = Math.max(P.fury, 8); P.timeStop = 8;
-    rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH), t: 0, life: 1, color: '#e879f9' });
+    Nuevas.F.tiempoDetenido(8);
   } else if (id === 'mercenario') {
     heal(P.maxHp); P.fury = Math.max(P.fury, 6); Nuevas.C.mercenarioQ();   // se rehace a trozos (nuevas-1.js)
   } else if (id === 'espadachin') {

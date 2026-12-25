@@ -166,23 +166,6 @@ function geTick(dt) {
 // ---------------------------------------------------------------- aire: espíritu del dragón, abanico de desviar, rastro del golpe veloz
 function geAir(Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy;
-  if (Q.geUlt > 0) {   // el dragón verde enroscado alrededor
-    const k0 = Math.min(1, (GE_ULT - Q.geUlt) / 0.4, Q.geUlt / 0.4);
-    g.save(); g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = 0.25 * k0; g.drawImage(rkGlowSpr(GE_G), x - 70, y - 70, 140, 140);
-    const N = 22;
-    for (let i = N - 1; i >= 0; i--) {
-      const q = i / N, a = game.t * 3.2 - q * 4.6, rr = 40 + 9 * Math.sin(q * 9 + game.t * 4), px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.9 - 6;
-      g.globalAlpha = k0 * (0.95 - q * 0.6); const s = (1 - q) * 17 + 6; g.drawImage(rkGlowSpr(i ? GE_G : GE_W), px - s, py - s, s * 2, s * 2);
-    }
-    // cabeza del dragón: hocico, cuernos y ojo
-    const a = game.t * 3.2, hx = x + Math.cos(a) * 42, hy = y + Math.sin(a) * 38 - 6, da = a + Math.PI / 2;
-    g.translate(hx, hy); g.rotate(da); g.scale(1.35, 1.35); g.globalAlpha = 0.95 * k0;
-    g.fillStyle = `rgba(${GE_GL},.9)`; g.beginPath(); g.moveTo(14, 0); g.lineTo(2, -7); g.lineTo(-8, -5); g.lineTo(-8, 5); g.lineTo(2, 7); g.closePath(); g.fill();
-    g.strokeStyle = `rgba(${GE_G},1)`; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -5); g.lineTo(-16, -12); g.moveTo(-4, 5); g.lineTo(-16, 12); g.moveTo(10, -3); g.quadraticCurveTo(18, -12, 26, -9); g.moveTo(10, 3); g.quadraticCurveTo(18, 12, 26, 9); g.stroke();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(4, -3.5, 1.6, 0, TAU); g.arc(4, 3.5, 1.6, 0, TAU); g.fill();
-    g.restore();
-  }
   if (Q.geDef > 0) {   // abanico de la katana girando delante
     g.save(); g.translate(x, y); g.rotate(Q.angle); g.globalCompositeOperation = 'lighter';
     const fl = 0.75 + 0.25 * Math.sin(game.t * 40);
