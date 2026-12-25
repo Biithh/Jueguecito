@@ -205,8 +205,9 @@ function drawDuoAir(cx, cy) {
       const sc = rkBack(Math.min(1, f * 4)) * o.s, al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1, yy = y - f * 16;
       g.save(); g.translate(x, yy); g.scale(sc, sc); g.globalAlpha = al; hcirc(0, 1.5, 7, '#3c8d00'); hcirc(0, 0, 7, '#58cc02', '#fff', 1.5);
       g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-3.2, 0.2); g.lineTo(-0.8, 2.6); g.lineTo(3.4, -2.4); g.stroke(); g.restore();
-    } else if (o.k === 'dybadge') {   // globo rojo «+1» que salta
-      const sc = rkBack(Math.min(1, f * 4)), al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.save(); g.translate(x, y - f * 18); g.scale(sc, sc); g.globalAlpha = al; hcirc(0, 0, 8, '#ff4b4b', '#fff', 2); g.fillStyle = '#fff'; g.font = '900 9px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+1', 0, 0.5); g.textBaseline = 'alphabetic'; g.restore();
+    } else if (o.k === 'dybadge') {   // globo rojo que salta: los avisos seguidos en el mismo sitio se juntan en uno que cuenta
+      const J = RFX.filter(q => q.k === 'dybadge' && Math.abs(q.x - o.x) < 34 && Math.abs(q.y - o.y) < 34); if (J[J.length - 1] !== o) continue; const cu = '+' + J.length;
+      const sc = rkBack(Math.min(1, f * 4)), al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1; g.save(); g.translate(x, y - f * 18); g.scale(sc, sc); g.globalAlpha = al; hcirc(0, 0, 10, '#ff4b4b', '#fff', 2.2); g.fillStyle = '#fff'; g.font = '900 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cu, 0, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (o.k === 'dypaper') { const yy = y - o.z; g.save(); g.translate(x, yy); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.green ? '#58cc02' : '#fff'; g.fillRect(-2.5, -1.5, 5, 3); g.restore(); }
     else if (o.k === 'dyfeather') {   // pluma verde que planea
       const xx = x + Math.sin(o.t * 5 + o.ph) * 6, yy = y - o.z; g.save(); g.translate(xx, yy); g.rotate(o.rot + Math.sin(o.t * 4 + o.ph) * 0.6); g.globalAlpha = Math.min(1, (1 - f) * 3);
