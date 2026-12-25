@@ -234,13 +234,14 @@ function updatePortal(dt) {
   for (const Q of alivePlayers()) if (d2(Q.x, Q.y, po.x, po.y) < 48 * 48) { travelTo(po.to); return; }
 }
 const bajoCopa = (x, y, m) => ftOn() && (FT_DATA[curBiome].copa || []).some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + m);   // la foto tiene ahí un árbol que lo taparía
+const TVA_NO = { prehistoria: [[424, 392, 60], [600, 236, 60], [930, 250, 56], [690, 1330, 56]] };   // pinturas rupestres (arte/agencia.py PIN): la puerta no las tapa
 function spawnTvaDoor() {
   const live = alivePlayers(); if (!live.length) return;
   const eras = Object.keys(ERAS).filter(k => k !== curEra);
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
   // sitio libre de verdad: ni en un objeto, ni dentro de un edificio, ni en un hueco al que no se llega
-  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 82) ** 2 || d2(o.x, o.y, x, y - 70) < (o.solid + 52) ** 2) && !bajoCopa(x, y - 30, 70) && !(mapWalls.length && wallHit(x, y, 74)) && pfReachable(x, y) && pfReachable(x, y + 56);
+  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 82) ** 2 || d2(o.x, o.y, x, y - 70) < (o.solid + 52) ** 2) && !(TVA_NO[curEra] || []).some(q => Math.hypot(q[0] - x, q[1] - y + 34) < q[2] * 1.25 + 62) && !(curEra === 'futuro' && Math.abs(Math.hypot(x - 800, y - 800) - 505) < 74) && !bajoCopa(x, y - 30, 70) && !(mapWalls.length && wallHit(x, y, 74)) && pfReachable(x, y) && pfReachable(x, y + 56);
   let x = 0, y = 0, ok = false;
   for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
   for (let r = 340; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del gran reloj

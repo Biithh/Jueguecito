@@ -52,6 +52,15 @@ def posa_juegos(o, k):   # las piezas modeladas, con su sombra en la nieve (el s
         e = p.crop((i * c, 0, i * c + c, c)).rotate(-np.degrees(g), 3).resize((m, m), 1); X, Y = int((x + 300) * q - m / 2), int((y + 300) * q - m / 2); A = np.asarray(e.getchannel('A'), np.float32) / 255; pad = 40; A = np.pad(A, pad); alto = {2: 9, 3: 11, 5: 6}.get(i, 24); s = np.zeros_like(A)
         for j in range(1, 7): d = round(alto * q * j / 6); s = np.maximum(s, np.roll(A, (int(d * .75), d), (0, 1)) * (1 - .07 * j))
         s = np.maximum(G(s, 2.4) * .5, G(A, 4) * .42); som = Image.new('RGBA', (m + 2 * pad,) * 2, (38, 66, 118, 0)); som.putalpha(Image.fromarray((np.clip(s, 0, 1) * 255).astype(np.uint8))); o.alpha_composite(som, (X - pad, Y - pad)); o.alpha_composite(e, (X, Y))
+def funde_patio(o):   # la nieve azulada del Reino Helado se derrama hacia el paseo con un borde irregular (antes acababa en una línea recta)
+    q = o.shape[1] / 3200; x0, x1, y0, y1 = [round((v + 300) * q) for v in (1770, 1858, 1176, 1637)]; R = o[y0:y1, x0:x1].copy()
+    Y, X = np.mgrid[y0:y1, x0:x1] / q - 300; H, W = X.shape; r = np.random.default_rng(12); azar = lambda s: (lambda z: z / z.std())(G(r.normal(size=(H, W)).astype(np.float32), s * q))
+    f0 = round((1857 + 300) * q); fila = np.median(o[y0:y1, f0:f0 + round(9 * q)], 1); fila = np.stack([G(np.repeat(fila[:, c:c + 1], 9, 1), 5 * q)[:, 4] for c in range(3)], 1); luz = np.percentile(fila, 70, 0)
+    L = R.mean(2); tosta = esc(.05, .16, R[..., 0] - R[..., 2]); umbra = np.maximum(esc(.45, .80, G(L, 4 * q)), G(tosta, 3 * q)); d = np.exp(-np.clip(1856 - X, 0, 99) / 16)[..., None]
+    lej = np.array([.55, .64, .80]) * (1 - umbra[..., None]) + luz * umbra[..., None]; E = fila[:, None] * d + lej * (1 - d); det = (L - G(L, 5 * q)) * (1 - tosta)
+    E += (det * .8 + .012 * azar(7) + .008 * azar(1.2))[..., None]
+    borde = 1824 + 12 * azar(26) + 6 * azar(9) + 3 * azar(3) - 22 * np.exp(-((Y - 1420) / 70) ** 2) - 12 * np.exp(-((Y - 1250) / 40) ** 2); m = esc(-9, 10, X - borde + 50 * det) * esc(1770, 1784, X) * esc(1186, 1206, Y) * esc(1637, 1633, Y) * esc(1857.5, 1853, X)
+    o[y0:y1, x0:x1] = np.clip(R * (1 - m[..., None]) + E * m[..., None], 0, 1)
 def ciudadela():
     im = Image.open(os.environ.get('BASE') or D + 'ciudadela.webp'); alfa = im.getchannel('A'); a = np.asarray(im.convert('RGB'), np.float32) / 255; h, w = a.shape[:2]; k = w / 1500
     H, S, V = hsv(a); L = a @ np.array([.3, .55, .15], np.float32); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); Y /= k; X /= k
@@ -95,7 +104,7 @@ def ciudadela():
     alt = G(al, 2.4) * .8 + .35 * G(al, 7) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al - .55 * hu + .34 * lev; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
     sombra = np.clip(np.roll(np.roll(G(al, 1.6), 4, 0), 4, 1) - al, 0, 1)   # el grosor de la nieve da sombra hacia abajo a la derecha
     a = a * (1 - .3 * sombra[..., None]); o = posa(a, al, som, rel); o = np.clip(o * np.array([.985, 1.0, 1.02], np.float32), 0, 1)
-    f = Image.fromarray((o * 255).astype(np.uint8)); f.putalpha(alfa); posa_juegos(f, k); return f
+    funde_patio(o); f = Image.fromarray((o * 255).astype(np.uint8)); f.putalpha(alfa); posa_juegos(f, k); return f
 def copas():   # las copas de la hoja de piezas (tres verdes y tres cerezos), nevadas
     p = Image.open(D + 'ciudadela-piezas.webp').convert('RGBA'); K = p.width / 1040; p = p.crop((0, 0, int(780 * K), int(520 * K))); a = np.asarray(p, np.float32) / 255; rgb, A = a[..., :3], a[..., 3]; h, w = A.shape
     L = rgb @ np.array([.3, .55, .15], np.float32); n = ruido(h, w, [(46, 1), (18, .8), (6, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 9) / (G(A, 9) + .02); det = (L - lb) / (lb + .08)
