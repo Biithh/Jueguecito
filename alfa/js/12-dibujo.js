@@ -424,7 +424,7 @@ function drawNight(cx, cy) {
   const w = Math.ceil(VW), h = Math.ceil(VH); if (nightCv.width !== w || nightCv.height !== h) { nightCv.width = w; nightCv.height = h; }
   const g = nightCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(3,5,14,${0.96 * n})`; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out';
-  for (const Q of players) { if (Q.dead) continue; const x = Q.x - cx, y = Q.y - cy, L = 540, a = Q.angle;
+  for (const Q of ojosVivos()) { const x = Q.x - cx, y = Q.y - cy, L = 540, a = Q.angle; if (Q.dead) { g.globalAlpha = 0.95; g.drawImage(cdSoft('0,0,0'), x - 300, y - 300, 600, 600); g.drawImage(cdSoft('0,0,0'), x - 190, y - 190, 380, 380); g.globalAlpha = 1; continue; }   // al caer, la linterna queda en el suelo alumbrando alrededor
     g.save(); g.translate(x, y); g.rotate(a); g.drawImage(hazLuz('255,240,200'), 0, -L * 0.54, L * 1.08, L * 1.08); g.restore();   // haz de la linterna
     const sg = g.createRadialGradient(x, y, 10, x, y, 85); sg.addColorStop(0, 'rgba(0,0,0,.9)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.beginPath(); g.arc(x, y, 85, 0, TAU); g.fill(); }
   if (ftOn()) { const S = cdSoft('0,0,0'); for (const [x, y, r, , fl] of FT_DATA[curBiome].luz) { const R = r * 1.55 * (1 - fl * 0.3 * (0.5 + 0.5 * Math.sin(game.t * 9 + x))); if (!cdSee(x, y, R)) continue; g.globalAlpha = 0.9; g.drawImage(S, x - cx - R, y - cy - R, R * 2, R * 2); g.globalAlpha = 0.8; g.drawImage(S, x - cx - R * 0.6, y - cy - R * 0.6, R * 1.2, R * 1.2); }   // farolillos, hogueras y ventanas del mapa modelado
@@ -437,7 +437,7 @@ function drawNight(cx, cy) {
     for (const [x, y, a, w, l] of FT_DATA[curBiome].ven || []) if (cdSee(x, y, l + 40)) { ctx.save(); ctx.translate(x - cx, y - cy); ctx.rotate(a); ctx.globalAlpha = 0.34 * n; ctx.drawImage(hazLuz('255,160,64'), -l * 0.1, -l * 0.9, l * 1.8, l * 1.8); ctx.globalAlpha = n; ctx.fillStyle = '#ffd890'; ctx.fillRect(-2, -w * 0.36, 4, w * 0.72); ctx.restore(); } }   // la luz que se escapa por las ventanas
   ctx.restore();
   if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-  ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
+  if (me && me.dead) return; ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
 }
 // el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
 function drawShipTilt() {
@@ -554,13 +554,14 @@ function visPoly(ox, oy, R) {
   return pts;
 }
 let fogCv2 = null;
+function ojosVivos() { const V = players.filter(Q => !Q.dead); return V.length || !me ? V : [me]; }   // quién alumbra: si han caído todos, la luz se queda donde cayó el último
 function drawMazeFog(cx, cy) {   // lo que no ves queda en penumbra azulada: se adivina la traza de los muros, y el borde de lo visible se deshace en vez de cortarse
   if (curBiome !== 'claro' || !me || game.lobby) return;
   const K = 0.25, low = OPT.fx === 'bajo', w = Math.ceil(VW * K), h = Math.ceil(VH * K); if (!fogCv) { fogCv = document.createElement('canvas'); fogCv2 = document.createElement('canvas'); }
   for (const c of [fogCv, fogCv2]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   if (!low && !((game.night || 0) > 0.1)) atmoHaces();   // los haces de sol van por debajo de la penumbra
   const g = fogCv.getContext('2d'), q = fogCv2.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.setTransform(K, 0, 0, K, -cx * K, -cy * K);
-  for (const Q of players) { if (Q.dead) continue; const R = 1000, inW = mapWalls.some(w => Q.x > w.x && Q.x < w.x + w.w && Q.y > w.y && Q.y < w.y + w.h); if (!inW || !Q._fogP) Q._fogP = [Q.x, Q.y];   // en una embestida que roza el muro se mira desde el último sitio libre
+  for (const Q of ojosVivos()) { const R = 1000, inW = mapWalls.some(w => Q.x > w.x && Q.x < w.x + w.w && Q.y > w.y && Q.y < w.y + w.h); if (!inW || !Q._fogP) Q._fogP = [Q.x, Q.y];   // en una embestida que roza el muro se mira desde el último sitio libre
     const pts = visPoly(Q._fogP[0], Q._fogP[1], R), hl = q.createRadialGradient(Q.x, Q.y, 20, Q.x, Q.y, 130); hl.addColorStop(0, 'rgba(0,0,0,.85)'); hl.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = hl; q.fillRect(Q.x - 130, Q.y - 130, 260, 260);
     const gr = q.createRadialGradient(Q.x, Q.y, R * 0.5, Q.x, Q.y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     q.fillStyle = q.strokeStyle = gr; q.lineWidth = 34; q.lineJoin = 'round'; q.beginPath(); pts.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.fill(); q.stroke(); }

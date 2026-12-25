@@ -850,9 +850,9 @@ function drawHero(c, x, y, a, o) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   const gold = o.superForm;
   if (gold) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.4); gl.addColorStop(0, 'rgba(253,224,71,.55)'); gl.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = gl; circle(0, 0, r * 2.4); ctx.fill(); ctx.restore(); }
-  if (H.back) { ctx.save(); ctx.rotate(V.cl); ctx.scale(1 + V.run * 0.1 * Math.max(0, V.fx), 1 - V.run * 0.05); if (gold && !H.gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; ctx.restore(); }   // la capa o la cola se queda atrás al girar
-  if (V.h > 0.05 && V.pie) {   // en vuelo las piernas van detrás, juntas y con un vaivén pequeño
+  if (V.h > 0.05 && V.pie) {   // en vuelo las piernas, debajo de la capa, van detrás, juntas y con un vaivén pequeño
     const ft = Math.atan2(V.fy, V.fx), cf = Math.cos(ft), sf = Math.sin(ft); for (const s of [-1, 1]) { const L = r * (0.62 + 0.42 * V.h) + Math.sin(g.t * 3.1 + s) * 0.8, l = s * r * 0.27; hell(-cf * L - sf * l, -sf * L + cf * l, r * 0.46, r * 0.23, ft, shade(H.suit, -0.32), 'rgba(0,0,0,.55)', 1.2); } }
+  if (H.back) { ctx.save(); ctx.rotate(V.cl); ctx.scale(1 + V.run * 0.1 * Math.max(0, V.fx), 1 - V.run * 0.05); if (gold && !H.gold) ctx.filter = 'hue-rotate(190deg) saturate(1.6) brightness(1.5)'; H.back(g); ctx.filter = 'none'; ctx.restore(); }   // la capa o la cola se queda atrás al girar
   if (V.m * V.pie * (1 - V.h) > 0.06) {   // pies: van en la dirección en la que andas; el que se levanta avanza y se ve más grande
     const ft = Math.atan2(V.fy, V.fx), back = Math.abs(ft) > 1.75 ? ft + Math.PI : ft;
     for (const s of [-1, 1]) { const e = V.S && V.S.dos ? 1 : s, st = stp * e, up = Math.max(0, Math.cos(V.ph) * e) * V.m, d = st * r * 0.95 * V.m * V.pie, q = 1 + up * 0.14; hell(V.fx * d - r * 0.08, s * r * 0.4 + V.fy * d, r * 0.37 * q, r * 0.25 * q, back, shade(H.suit, -0.35 + up * 0.12), 'rgba(0,0,0,.55)', 1.2); }
@@ -892,7 +892,8 @@ function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   let alto = 0; if (big && o.pl && o.pl._vd && !o.preview && !o.tend) { alto = vdAlto(o.pl._vd, o.t || 0); a += vdGiro(o.pl._vd); }
-  if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const R = c.r * o.scale * (1 - Math.min(0.24, alto * 0.018)), sg = ctx.createRadialGradient(x + 4, y + R * 0.7, 0, x + 4, y + R * 0.7, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(x + 4, y + R * 0.7); ctx.scale(1, 0.5); ctx.translate(-(x + 4), -(y + R * 0.7)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x + 4, y + R * 0.7, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
+  if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const aire = Math.min(1, alto / 15), R = c.r * o.scale * (1 - 0.3 * aire), sx = x + 4 + alto * 0.55, sy = y + R * 0.7 + alto * 0.55, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.5);   // cuanto más alto va, más pequeña y apartada queda la sombra
+    sg.addColorStop(0, `rgba(0,0,0,${0.4 + 0.12 * aire})`); if (aire > 0.2) sg.addColorStop(0.5, `rgba(0,0,0,${0.34 * aire})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.5 + 0.16 * aire); ctx.translate(-sx, -sy); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
   if (big) {   // respira en reposo; al andar no cambia de tamaño (lo pidió el usuario)
     const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.018 * (1 - V.m) * Math.sin(t * 2.6); } y -= alto;
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
@@ -1769,7 +1770,7 @@ function drawSlash(s, cx, cy) {
     if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3, s.ang);
     if (own && own.c && own.c.id === 'perrito') jkPunchFx(s, px, py, f, sz);
   } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
-    const own = s.o || P, gz = own && own.giant > 0 ? 1.6 : 1, sale = Math.min(1, f / 0.3), vuelve = clamp((f - 0.5) / 0.5, 0, 1), prog = easeOut(sale) * (1 - vuelve * vuelve * (3 - 2 * vuelve)), cuerpo = own ? own.r * gz : 14, r = cuerpo * 0.85 + (s.range - cuerpo * 0.85) * prog, sz = own ? Math.max(7, own.r * 0.62) * gz : 9;
+    const own = s.o || P, gz = own && own.giant > 0 ? 1.6 : 1, sale = Math.min(1, f / 0.3), vuelve = clamp((f - 0.5) / 0.5, 0, 1), prog = easeOut(sale) * (1 - vuelve * vuelve * (3 - 2 * vuelve)), cuerpo = own ? own.r * gz : 14, sz = own ? Math.max(7, own.r * 0.62) * gz : 9, r = cuerpo * 0.85 + Math.max(sz, s.range - sz * 0.8 - cuerpo * 0.85) * prog;   // los nudillos llegan justo hasta donde llega el golpe
     const lado = (s.flip || 1) * cuerpo * 0.78 * (1 - prog), px = x + Math.cos(s.ang) * r - Math.sin(s.ang) * lado, py = y + Math.sin(s.ang) * r + Math.cos(s.ang) * lado, fc = own ? fistColor(own.c) : '#fcd9b6';   // sale del hombro, llega recto y se recoge hasta su sitio
     ctx.globalAlpha = 1;
     if (own && own.c && r > own.r * 1.5) { const hs = (s.flip || 1) * own.r * 0.8 * (own.giant > 0 ? 1.6 : 1); animArm(x - Math.sin(s.ang) * hs, y + Math.cos(s.ang) * hs, px - Math.cos(s.ang) * sz * 0.7, py - Math.sin(s.ang) * sz * 0.7, sz * 0.8, animSuit(own.c), fc); }   // el brazo que une el hombro con el puño
@@ -3315,7 +3316,7 @@ function drawUltBar() {
     const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1;
     hudBarraC(x, y - 30, w, f, f >= 1 ? `${T.ic} ${T.n} · mantén C` : T.n, cd, '239,68,68');
   }
-  if (c.id === 'paragon') hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (7 * (P.cdMult || 1)) : 1, 'Soplido helado', P.secCd, '140,205,250');
+  if (c.id === 'paragon') hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (8 * (P.cdMult || 1)) : 1, 'Soplido helado', P.secCd, '140,205,250');
   if (P.evoSec && EVO[c.id] && EVO[c.id].sec && c.id !== 'paragon') {   // segunda habilidad (tecla C)
     const ev = EVO[c.id]; hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (ev.sec[1] * P.cdMult) : 1, ev.sec[0], P.secCd, '192,132,252');
   }
