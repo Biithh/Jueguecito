@@ -406,6 +406,6 @@ const Pulido=(()=>{
   }
   ctx.globalAlpha=1
  }
- return {gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,pisa,steps,pow,ramp,stamp,spikes,cloud,lobes,mix,
+ return {trozos:pieces,gait,bar,begin,shake,pose,flash,die,boom,floorLight,drawShards,boomAir,particles:particlesDraw,rings:ringsDraw,bolts:boltsDraw,ebullet,flare,num,texts:textsDraw,pisa,steps,pow,ramp,stamp,spikes,cloud,lobes,mix,
   get quieto(){return low},get cuantos(){let n=0;for(const b of booms)if(now()-b.t<b.life)n++;return n}}
 })();

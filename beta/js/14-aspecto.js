@@ -2159,7 +2159,7 @@ function render() {
   if (curBiome === 'base') { drawLobby(cx, cy); if (Suelo.n) Suelo.soltar(); } else if (CD.viva) cdSoltar();   // al salir de la base se suelta su foto
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
-  drawPortal(cx, cy); Capsula.suelo(cx, cy);
+  drawPortal(cx, cy); Capsula.suelo(cx, cy); Compa.suelo(cx, cy);
   for (const z of zones) if (z.type !== 'ink' && z.type !== 'tornado' && z.type !== 'scorch' && z.type !== 'paint' && z.type !== 'hellgate' && z.type !== 'rift') drawZone(z, cx, cy);
   Pulsos.floor(cx,cy);
   drawRockGround(cx, cy);   // Rockera: escenario, pentagrama, ondas
@@ -2307,7 +2307,7 @@ function render() {
     } else if (gh.hue !== undefined) cyGhost(gh, cx, cy, fa);   // silueta del Sandevistan (81-david.js)
     else { ctx.globalAlpha = fa * 0.45; drawAvatar((gh.o || P).c, gh.x - cx, gh.y - cy, gh.a, { t: game.t }); ctx.globalAlpha = 1; }
   }
-  EventosVista.cristal(cx, cy);
+  EventosVista.cristal(cx, cy); Compa.cuerpos(cx, cy);
   // aliados de la Grieta
   for (const al of allies) {
     const x = al.x - cx, y = al.y - cy;
@@ -2498,6 +2498,7 @@ function render() {
   JefesVista.rotulo();
   Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   Charlas.aire(cx, cy);   // bocadillos (charlas.js)
+  Compa.aire(cx, cy);   // marcas y compañeros caídos (compa.js)
   Mejoras.aviso(cx, cy);   // el montón de mejoras guardadas (mejoras-vista.js)
   drawHud();
   window.nexo?.hud();
@@ -2505,7 +2506,6 @@ function render() {
   if (toolWheel && performance.now() - toolWheel.t0 > 230) drawToolWheel();
   else if (state === 'playing' || state === 'netguest') drawCrosshair();
   if (game.vs) VersusVista.encima();
-  if (me && me.dead && players.length > 1 && !game.vs) { ctx.fillStyle = '#fca5a5'; ctx.font = '900 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Has caído · reapareces en ${Math.max(1, Math.ceil(me.respawnT))} s`; ctx.strokeText(tx, VW / 2, VH * 0.42); ctx.fillText(tx, VW / 2, VH * 0.42); }
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
@@ -2760,7 +2760,7 @@ function drawMateTag(cx, cy) {
   const x = P.x - cx, y = P.y - cy, r = P.r;
   ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 22, y - r - 18, 44, 6);
   ctx.fillStyle = '#22c55e'; ctx.fillRect(x - 21, y - r - 17, 42 * Math.max(0, P.hp / P.maxHp), 4);
-  ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = game.vs ? '#e0f2fe' : Compa.colorDe(P); ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(playerName(P), x, y - r - 22);
 }
 let rayosCv = null;
@@ -2990,7 +2990,8 @@ function drawHud() {
     panel(VW - 170, y0, 156, 46);
     ctx.fillStyle = mate.c.color; ctx.font = 'bold 13px Segoe UI, sans-serif';
     hudCabe(`${playerName(mate)} · ${mate.c.name}`, VW - 162, y0 + 17, 148, 12, "700 ");
-    if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(`Reaparece en ${Math.max(1, Math.ceil(mate.respawnT))} s`, VW - 162, y0 + 38); }
+    ctx.fillStyle = Compa.colorDe(mate); ctx.fillRect(VW - 170, y0 + 8, 3, 30);
+    if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(Compa.datos(mate), VW - 162, y0 + 38); }
     else bar(VW - 164, y0 + 25, 144, 14, mate.hp / mate.maxHp, '#22c55e');
   });
   if (mates.length && netOn()) {   // ping (el tuyo si te has unido; el de cada amigo si eres el anfitrión)

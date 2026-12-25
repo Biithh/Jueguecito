@@ -2160,6 +2160,11 @@ function shadeBall(x, y, r) {   // volumen: brillo arriba a la izquierda y sombr
   ctx.fillStyle = g; circle(x, y, r); ctx.fill();
 }
 const spriteCache = new Map();
+const bichosListos = new Map();
+function bichoListo(tip, r) {   // al ver un tipo de enemigo por primera vez, sus fotogramas, su destello y sus trozos se preparan a ratos
+  const R = Math.round(r), k = tip + '|' + R, t = performance.now(); if (t - (bichosListos.get(k) || -1e9) < 40000) return; bichosListos.set(k, t); let i = 0;
+  Fogon.cola('bicho' + k, () => { if (i === 10) { if (Pulido.trozos) Pulido.trozos(tip, r); return; } enemySprite(tip, r, false, i); enemySprite(tip, r, true, i); i += OPT.fx === 'bajo' ? 2 : 1; return false; });
+}
 let spriteBudget = 99;   // dibujos nuevos que caben en este fotograma (render lo repone): así una oleada nueva no da tirones
 function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de andar (Horda.frame)
   r = Math.round(r);
@@ -2176,7 +2181,7 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
     g.scale(2, 2); spriteBudget--;
     Horda.paint(g, type, S / 2, S / 2, r, t.body || t.color, t.dark, false, fr / 10 * TAU);
   }
-  if (spriteCache.size > 900) spriteCache.clear();
+  if (spriteCache.size > 900) { let n = 150; for (const k of spriteCache.keys()) { if (!n--) break; spriteCache.delete(k); } }   // los más viejos, no todos de golpe
   sp = { cv: c, S }; spriteCache.set(key, sp);
   return sp;
 }
@@ -2250,10 +2255,10 @@ function drawEnemyRaw(e, cx, cy) {
   ctx.rotate(ang);
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
   if (pos === null) { ctx.restore(); ctx.globalAlpha = 1; return; } if (pos !== 1) ctx.scale(pos, pos);
-  const sp = enemySprite(tip, r, false, fr), fl = Pulido.flash(e);
+  const sp = enemySprite(tip, r, false, fr), fl = Pulido.flash(e); if (!e._vis) { e._vis = 1; bichoListo(tip, r); }
   const fie = Mapas.cual(e); if (fie) Mapas.fiera(e, fie, ang, fl); else ctx.drawImage(e.golden ? Mapas.dorado(sp.cv) : sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   if (e.stoneT) Propios.stoneBody(e, sp, r, e.type + Math.round(r) + '|' + fr);   // petrificado por Medusa
-  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage(enemySprite(tip, r, true, fr).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
+  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage((spriteCache.has(tip + '|' + Math.round(r) + '|' + fr + 'f') || Fogon.cabe() ? Fogon.mide(() => enemySprite(tip, r, true, fr)) : sp).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
   ctx.restore();
   if (e.golden) Mapas.brillos(e, x, y);
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; aro(ctx, x, y, r + 3); }

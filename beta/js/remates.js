@@ -6,26 +6,48 @@
 const Remates = (() => {
   const { luz, cinta, trazo, sat, sua, sal, sd, T, pocos, lugar, vuelan, chispas, curva, estrella, polvo, chispazo } = Nuevas, { luna, mancha, charco } = Variantes, { sin, cos, PI, min, max, floor, hypot, atan2, sqrt, abs } = Math, N = '#120a14';
   // ------------------------------------------------------------------ texturas
-  const H = (x, y, s) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-  const vn = (x, y, s) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), p = H(i, j, s), q = H(i + 1, j, s), r = H(i, j + 1, s), w = H(i + 1, j + 1, s); return p + (q - p) * a + (r - p) * b + (p - q - r + w) * a * b; };
-  const fb = (x, y, s) => (vn(x, y, s) * .55 + vn(x * 2.1, y * 2.1, s + 1) * .3 + vn(x * 4.3, y * 4.3, s + 2) * .15), es = (a, b, x) => { const u = sat((x - a) / (b - a)); return u * u * (3 - 2 * u); };
-  const rgb = c => (Pulido.mix(c, c, 0).match(/\d+/g) || [255, 255, 255]).map(Number), hechas = new Map(), moldes = new Map(); let AL = 0;
+  // Los moldes (lo caro: ruido píxel a píxel) no dependen del color. Los hace un hilo aparte mientras se ve la portada (LISTA_MOLDES, remates-datos.js);
+  // si hace falta uno que aún no está, se calcula aquí. MOLDES tiene que valerse por sí sola: al hilo se le manda como texto.
+  const MOLDES = () => {
+    const { sin, cos, min, max, floor, hypot, atan2, sqrt, abs } = Math, sat = v => max(0, min(1, v)); let AL = 0;
+    const H = (x, y, s) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const vn = (x, y, s) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), p = H(i, j, s), q = H(i + 1, j, s), r = H(i, j + 1, s), w = H(i + 1, j + 1, s); return p + (q - p) * a + (r - p) * b + (p - q - r + w) * a * b; };
+    const fb = (x, y, s) => (vn(x, y, s) * .55 + vn(x * 2.1, y * 2.1, s + 1) * .3 + vn(x * 4.3, y * 4.3, s + 2) * .15), es = (a, b, x) => { const u = sat((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+    const TIPO = {
+      raf: (n, tw, h, s) => (x, y, d) => { const a = atan2(y, x) + tw * d, c = cos(a), z = sin(a), q = fb(c * n + 9, z * n + 9, s), p = vn(c * n * 3 + 20, z * n * 3 + 20 + d * 2, s + 7), l = min(.99, .3 + sat((q - .3) * 2.2) * .78 - (p - .5) * .14), v = 1 - d / l; AL = es(0, .09, v) * (h ? es(h, h + .2, d + (p - .5) * .16) : 1); return .06 + v * 1.05 + (p - .5) * .5 * (1 - v); },
+      ani: (n, s) => (x, y, d) => { const a = atan2(y, x), c = cos(a), z = sin(a), q = fb(c * n + 9, z * n + 9, s), p = vn(c * n * 4 + 5, z * n * 4 + 5 + d * 3, s + 3), e = .84 + (q - .5) * .26, u = d / e; AL = (1 - es(.97, 1, u)) * es(.42 + p * .34, .97, u); return es(.5, 1, u) * .9 + (p - .5) * .3; },
+      cor: (n, tw, s) => (x, y, d) => { const a = atan2(y, x) + tw * d * d, c = cos(a), z = sin(a), q = fb(c * n + 9, z * n + 9 + d * 1.4, s), l = .6 + sat((q - .3) * 2.1) * .4, u = (d - .52) / (l - .52); AL = es(.44, .54, d) * (1 - es(.55, 1, u)); return .95 - u * .85 + (q - .5) * .5; },
+      sol: (gr, man, s) => (x, y, d) => { const e = d / .98, z = sqrt(max(0, 1 - e * e)), X = x / (.45 + z * .75) * gr + 30, Y = y / (.45 + z * .75) * gr + 30, w = fb(X, Y, s), q = fb(X + w * 2.6, Y - w * 2.2, s + 5); AL = 1 - es(.94, .98, d); return .16 + z * .5 + (q - .5) * 1.5 - man * es(.58, .72, w); }
+    };
+    function haz(k, S, v) {
+      const b = new Uint8ClampedArray(S * S * 2);
+      if (k === 'len') { const [n, p] = v, f = p / 5; for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 2) { const X = (x + .5) / S * 2 - 1, Y = (y + .5) / S * 2 - 1, an = .7 - .52 * max(0, X) ** 1.3 + .06 * sin(X * 6 + n * 2), D = hypot(X * .98, Y / an * .8), q = fb(X * 1.35 - f * .9 + n * 7, Y * 1.9 + n * 3, 31 + n), w = vn(X * 3.1 - f * 2, Y * 3.6 + n * 5, 41 + n), e = 1 - D / (.8 + (q - .5) * .62) - f * f * (.25 + .95 * w), A = es(0, .07, e); if (A <= 0) continue; b[i] = sat(.1 + e * 1.22 * (1 - f * .5) - .2 * X + (w - .5) * .25) * 255; b[i + 1] = 255 * A; } return b; }
+      const fn = TIPO[k](...v); for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 2) { const X = (x + .5) / S * 2 - 1, Y = (y + .5) / S * 2 - 1, D = hypot(X, Y); if (D >= 1) continue; AL = 0; const t = sat(fn(X, Y, D)) * 255; if (AL > 0) { b[i] = t; b[i + 1] = 255 * min(1, AL); } } return b;
+    }
+    return { haz, vn, fb, es };
+  };
+  const { haz, vn, fb, es } = MOLDES();
+  const rgb = c => (Pulido.mix(c, c, 0).match(/\d+/g) || [255, 255, 255]).map(Number), hechas = new Map(), moldes = new Map();
   // escalera de tonos con el paso suave: ni degradado realista ni recorte de papel
   function lut(cs) { const t = new Uint8ClampedArray(768), c = cs.map(rgb), n = c.length - 1; for (let i = 0; i < 256; i++) { const v = i / 255 * n, k = min(n - 1, floor(v)), u = es(.32, .68, v - k); for (let j = 0; j < 3; j++) t[i * 3 + j] = c[k][j] + (c[k + 1][j] - c[k][j]) * u; } return t; }
-  function tex(k, S, cols, fn) {
-    if (MOBILE || pocos()) S = S * .7 | 0; k += '/' + S; const kc = k + cols; let c = hechas.get(kc); if (c) return c; if (hechas.size > 60) hechas.delete(hechas.keys().next().value); c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), I = g.createImageData(S, S), d = I.data, L = lut(cols);
-    let b = moldes.get(k); if (!b) { if (moldes.size > 40) moldes.clear(); moldes.set(k, b = new Uint8ClampedArray(S * S * 2)); for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 2) { const X = (x + .5) / S * 2 - 1, Y = (y + .5) / S * 2 - 1, D = hypot(X, Y); if (D >= 1) continue; AL = 0; const v = sat(fn(X, Y, D)) * 255; if (AL > 0) { b[i] = v; b[i + 1] = 255 * min(1, AL); } } }   // el dibujo (lo caro) se calcula una vez; cada color solo lo tiñe
-    for (let i = 0, p = 0; i < b.length; i += 2, p += 4) { if (!b[i + 1]) continue; const v = b[i] * 3; d[p] = L[v]; d[p + 1] = L[v + 1]; d[p + 2] = L[v + 2]; d[p + 3] = b[i + 1]; }
-    g.putImageData(I, 0, 0); hechas.set(kc, c); return c;
+  const CH = MOBILE ? .7 : 1, clave = (k, S, v) => k + v + '/' + S;
+  addEventListener('load', () => setTimeout(() => {
+    const L = []; for (let v = 0; v < 3; v++) for (let p = 0; p < 6; p++) L.push(['len', MOBILE ? 64 : 104, [v, p]]); for (const q of LISTA_MOLDES) L.push([q[0], (q[0] === 'sol' ? 260 : 300) * CH | 0, q.slice(1)]);
+    try { const u = URL.createObjectURL(new Blob([`const M=(${MOLDES})();onmessage=e=>{for(const [k,S,v] of e.data){const b=M.haz(k,S,v);postMessage([k,S,v,b],[b.buffer]);}postMessage(0);}`], { type: 'text/javascript' })), W = new Worker(u); URL.revokeObjectURL(u); W.onmessage = e => { if (!e.data) return W.terminate(); const [k, S, v, b] = e.data; moldes.set(clave(k, S, v), b); }; W.postMessage(L); } catch (_) { }
+  }, 700));
+  function molde(k, S, v) { const c = clave(k, S, v); let b = moldes.get(c); if (!b) { if (moldes.size > 260) moldes.clear(); moldes.set(c, b = haz(k, S, v)); } return b; }
+  function tine(b, S, cols) { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), I = g.createImageData(S, S), d = I.data, L = lut(cols); for (let i = 0, p = 0; i < b.length; i += 2, p += 4) { if (!b[i + 1]) continue; const v = b[i] * 3; d[p] = L[v]; d[p + 1] = L[v + 1]; d[p + 2] = L[v + 2]; d[p + 3] = b[i + 1]; } g.putImageData(I, 0, 0); return c; }
+  function tex(k, S, cols, v) {   // cada color solo tiñe su molde
+    S = S * CH | 0; const kc = clave(k, S, v) + cols; let c = hechas.get(kc); if (c) return c; if (hechas.size > 70) hechas.delete(hechas.keys().next().value); c = Fogon.mide(() => tine(molde(k, S, v), S, cols)); hechas.set(kc, c); return c;
   }
   const pon = (c, R, giro, al, x, y, sy) => { if (al <= .01 || R < 1) return; const g = ctx, q = g.globalAlpha; g.save(); g.globalAlpha = q * min(1, al); g.translate(x || 0, y || 0); if (sy) g.scale(1, sy); g.rotate(giro || 0); g.drawImage(c, -R, -R, R * 2, R * 2); g.restore(); g.globalAlpha = q; };
   // estallido de lenguas: n finura, tw cuánto se retuercen, h hueco del centro
-  const rafaga = (cols, n = 3, tw = 0, h = 0, s = 1) => tex('raf' + [n, tw, h, s], 300, cols, (x, y, d) => { const a = atan2(y, x) + tw * d, c = cos(a), z = sin(a), q = fb(c * n + 9, z * n + 9, s), p = vn(c * n * 3 + 20, z * n * 3 + 20 + d * 2, s + 7), l = min(.99, .3 + sat((q - .3) * 2.2) * .78 - (p - .5) * .14), v = 1 - d / l; AL = es(0, .09, v) * (h ? es(h, h + .2, d + (p - .5) * .16) : 1); return .06 + v * 1.05 + (p - .5) * .5 * (1 - v); });
+  const rafaga = (cols, n = 3, tw = 0, h = 0, s = 1) => tex('raf', 300, cols, [n, tw, h, s]);
   // anillo de choque deshilachado por dentro
-  const anillo = (cols, n = 5, s = 1) => tex('ani' + [n, s], 300, cols, (x, y, d) => { const a = atan2(y, x), c = cos(a), z = sin(a), q = fb(c * n + 9, z * n + 9, s), p = vn(c * n * 4 + 5, z * n * 4 + 5 + d * 3, s + 3), e = .84 + (q - .5) * .26, u = d / e; AL = (1 - es(.97, 1, u)) * es(.42 + p * .34, .97, u); return es(.5, 1, u) * .9 + (p - .5) * .3; });
-  const corona = (cols, n = 6, tw = 1, s = 1) => tex('cor' + [n, tw, s], 300, cols, (x, y, d) => { const a = atan2(y, x) + tw * d * d, c = cos(a), z = sin(a), q = fb(c * n + 9, z * n + 9 + d * 1.4, s), l = .6 + sat((q - .3) * 2.1) * .4, u = (d - .52) / (l - .52); AL = es(.44, .54, d) * (1 - es(.55, 1, u)); return .95 - u * .85 + (q - .5) * .5; });
+  const anillo = (cols, n = 5, s = 1) => tex('ani', 300, cols, [n, s]);
+  const corona = (cols, n = 6, tw = 1, s = 1) => tex('cor', 300, cols, [n, tw, s]);
   // cara de un sol: granos que se abomban hacia el borde, manchas y canto más oscuro
-  const cara = (cols, gr, man, s) => tex('sol' + [gr, man, s], 260, cols, (x, y, d) => { const e = d / .98, z = sqrt(max(0, 1 - e * e)), X = x / (.45 + z * .75) * gr + 30, Y = y / (.45 + z * .75) * gr + 30, w = fb(X, Y, s), q = fb(X + w * 2.6, Y - w * 2.2, s + 5); AL = 1 - es(.94, .98, d); return .16 + z * .5 + (q - .5) * 1.5 - man * es(.58, .72, w); });
+  const cara = (cols, gr, man, s) => tex('sol', 260, cols, [gr, man, s]);
   // o: { gr granos, man manchas, tw retorcido, n filamentos, luz }
   function sol(R, t, cols, o) {
     const g = ctx, lat = 1 + .02 * sin(t * 7), C = corona([cols[0], cols[1], cols[2]], o.n || 6, o.tw ?? 1, 3), F = cara(cols, o.gr || 3, o.man || 0, 4), F2 = cara(cols, (o.gr || 3) * 1.35, o.man || 0, 9);
@@ -34,11 +56,7 @@ const Remates = (() => {
     luz(-R * .2, -R * .25, R * .9, '255,250,220', .5);
   }
   // una lengua de fuego (tres dibujos, seis momentos): nace redonda y clara, se estira, se rompe por dentro y se deshace. u: 0-1; largo: cuánto se estira hacia a
-  const LEN = new Map(); function lengua6(cols, v, p) {
-    const k = cols.join() + v + p; let c = LEN.get(k); if (c) return c; if (LEN.size > 260) LEN.clear(); const S = MOBILE || pocos() ? 64 : 104; c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), I = g.createImageData(S, S), d = I.data, L = lut(cols), f = p / 5;
-    for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 4) { const X = (x + .5) / S * 2 - 1, Y = (y + .5) / S * 2 - 1, an = .7 - .52 * max(0, X) ** 1.3 + .06 * sin(X * 6 + v * 2), D = hypot(X * .98, Y / an * .8), q = fb(X * 1.35 - f * .9 + v * 7, Y * 1.9 + v * 3, 31 + v), w = vn(X * 3.1 - f * 2, Y * 3.6 + v * 5, 41 + v); const e = 1 - D / (.8 + (q - .5) * .62) - f * f * (.25 + .95 * w), A = es(0, .07, e); if (A <= 0) continue; const h = sat(.1 + e * 1.22 * (1 - f * .5) - .2 * X + (w - .5) * .25) * 255 | 0; d[i] = L[h * 3]; d[i + 1] = L[h * 3 + 1]; d[i + 2] = L[h * 3 + 2]; d[i + 3] = 255 * A; }
-    g.putImageData(I, 0, 0); LEN.set(k, c); return c;
-  }
+  const LEN = new Map(); function lengua6(cols, v, p) { const k = cols.join() + v + p; let c = LEN.get(k); if (c) return c; if (LEN.size > 260) { let n = 50; for (const q of LEN.keys()) { if (!n--) break; LEN.delete(q); } } const S = MOBILE ? 64 : 104; c = Fogon.mide(() => tine(molde('len', S, [v, p]), S, cols)); LEN.set(k, c); return c; }
   function llama(cols, s, u, x, y, r, a, al, largo) { if (al <= .02 || r < 1) return; const g = ctx, q = g.globalAlpha; g.save(); g.globalAlpha = q * min(1, al); g.translate(x, y); g.rotate(a); g.scale(largo || 1.35, sd(s * 3.7) > .5 ? 1 : -1); g.drawImage(lengua6(cols, floor(sd(s) * 3), min(5, floor(sat(u) * 6))), -r, -r, r * 2, r * 2); g.restore(); g.globalAlpha = q; }
   // fuego que arde sin parar. cols: [borde, oscuro, vivo, claro]
   const FT = new Map(), tono = c => { const k = c.join(); let v = FT.get(k); if (!v) { if (FT.size > 40) FT.clear(); FT.set(k, v = { s: [Pulido.mix(c[0], '#140808', .5), c[0], c[1]], h: [c[0], c[1], c[2], c[3] || '#fff6d0'] }); } return v; };

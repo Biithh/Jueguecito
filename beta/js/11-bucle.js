@@ -159,6 +159,7 @@ function update(dt) {
 
   if (!game.vs) fusionTick(dt);
   for (const Q of players) if (!Q.dead && Q.hp <= 0) playerDown(Q);
+  Compa.paso(dt);   // levantar compañeros y marcas (compa.js)
   if (game.mode === 'hielo') dhTick(dt);   // modo incremental del Reino Helado (130-deshielo.js)
   if (game.vs) VersusVista.camara(dt);
   if (state === 'playing' && game.wantLevel && players.some(q => q.pendingUps > 0 && !q.dash)) openLevelUp();   // las mejoras se guardan: se abren con V

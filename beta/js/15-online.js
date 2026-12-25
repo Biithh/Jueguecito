@@ -280,6 +280,7 @@ function netHostData(m, g) {
       else if (m.e === 'rl') startReload(m.n);
       else if (m.e === 'fuse') tryFuse();
       else if (m.e === 'lvl') { if (P.pendingUps > 0) game.wantLevel = true; }
+      else if (m.e === 'mk') Compa.pon(P, +m.x, +m.y);
       else if (m.e === 'emo') { P.emote = { i: clamp(m.i | 0, 0, EMOTES.length - 1), t: 2.6 }; sfx('pickup'); }
     });
   } else if (m.k === 'pick') { if (state === 'levelup') applyChoice(G, m.i); }
@@ -398,7 +399,7 @@ function netSnapshot(g, F) {
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
-    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null,
+    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null, mcs: Compa.manda(),
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
@@ -596,7 +597,7 @@ function netApply(sn) {
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4], tva: sn.po[5], era: sn.po[6] } : null;
   if (sn.iv) { sn.iv.to = sn.iv.mu; sn.iv.c = sn.iv.co; }   // pack() no manda «to» ni «c»
   for (const [k, v] of [['inv', sn.iv], ['res', sn.re]]) { const o = game[k]; if (v && o && o.x === v.x && o.f === v.f) { if (Math.abs(o.t - v.t) < .3) v.t = o.t + (v.t - o.t) * .2; v._t = o._t; } game[k] = v || null; }
-  Versus.red(sn.vs); Charlas.red(sn.hb);
+  Versus.red(sn.vs); Charlas.red(sn.hb); Compa.red(sn.mcs);
   game.du = sn.du ? { i: sn.du[0], t: sn.du[1] } : null;   // ulti combinada
   if (sn.cj) { const j = game.cj; if (j && j.f === sn.cj.f && j.k === sn.cj.k && Math.abs(j.t - sn.cj.t) < .3) sn.cj.t = j.t + (sn.cj.t - j.t) * .2; game.cj = sn.cj; } else if (game.cj && game.cj.f === 1) game.cj = null;   // jefe que entra o que cae
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
@@ -811,7 +812,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   if (!MOBILE || !playing || !me) return;
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
-  $('tbArma').classList.toggle('off', !AIX[me.c.id]?.recarga);
+  $('tbArma').classList.toggle('off', !AIX[me.c.id]?.recarga); Compa.movil();
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
   if (P === Q) tg = autoTarget();
@@ -845,7 +846,7 @@ function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
 }
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)), enMenu = !manual && typeof Menu !== 'undefined' && Menu.on;
-  if (enMenu) { let solo = true; try { solo = Menu.cuadro(dt); } catch (err) { console.error(err); Menu.on = false; document.body.classList.remove('enmenu'); $('mp').hidden = true; } if (solo) { lastT = now; requestAnimationFrame(frame); return; } }   // menú principal: el juego de debajo espera
+  if (enMenu) { let solo = true; try { solo = Menu.cuadro(dt); } catch (err) { console.error(err); Menu.on = false; document.body.classList.remove('enmenu'); $('mp').hidden = true; } Fogon.paso(4); if (solo) { lastT = now; requestAnimationFrame(frame); return; } }   // menú principal: el juego de debajo espera
   if (!manual && !enMenu) nitidezAuto((now - lastT) / 1000);
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)
@@ -864,6 +865,7 @@ function frame(now, manual) {
   } catch (err) {
     console.error(err);
   }
+  Fogon.paso(manual || dt < .02 ? 3 : 1.5);   // dibujos que se preparan a ratos (fogon.js)
   if (!manual) requestAnimationFrame(frame);
 }
 

@@ -19,10 +19,11 @@ const Volumen = (() => {
     }
     o.g.putImageData(im, x0, y0); o.hay[i] = 1;
   }
+  function prepara(h, v, id) { let k = 0; Fogon.cola('vol' + id, () => { while (k < N && v.hay[k]) k++; if (k >= N || v.muerta) return; pinta(h, v, k); return false; }); }   // los demás instantes, por delante de la explosión
   function pon(h, tono, f, x, y, R, giro, o) {
-    if (!hojas[h] || f < 0 || f >= 1 || o <= .01) return; const id = h + tono.s + tono.h; let v = hechos.get(id);
-    if (!v) { if (hechos.size > (MOBILE ? 8 : 18)) hechos.delete(hechos.keys().next().value); const c = document.createElement('canvas'); c.width = C * COLS; c.height = C * FILAS; v = { c, g: c.getContext('2d', { willReadFrequently: false }), hay: [], S: escalera(tono.s.map(col), [.4, .7], .12), H: escalera(tono.h.map(col), [.3, .55, .8], .09) }; } else hechos.delete(id); hechos.set(id, v);
-    const i = min(N - 1, floor(f * N)); if (!v.hay[i]) pinta(h, v, i); const L = R * MED;
+    if (!hojas[h] || f < 0 || f >= 1 || o <= .01) return; const id = h + tono.s + tono.h; let v = hechos.get(id), c;
+    if (!v) { if (hechos.size > (MOBILE ? 9 : 24)) { const q = hechos.keys().next().value, u = hechos.get(q); hechos.delete(q); u.muerta = 1; c = u.c; c.getContext('2d').clearRect(0, 0, c.width, c.height); } else { c = document.createElement('canvas'); c.width = C * COLS; c.height = C * FILAS; } v = { c, g: c.getContext('2d', { willReadFrequently: false }), hay: [], S: escalera(tono.s.map(col), [.4, .7], .12), H: escalera(tono.h.map(col), [.3, .55, .8], .09) }; prepara(h, v, id); } else hechos.delete(id); hechos.set(id, v);
+    let i = min(N - 1, floor(f * N)); if (!v.hay[i]) { if (Fogon.cabe()) Fogon.mide(() => pinta(h, v, i)); else { let k = 1; while (k < N && !v.hay[i - k] && !v.hay[i + k]) k++; if (k === N) return; i = v.hay[i - k] ? i - k : i + k; } } const L = R * MED;   // si este fotograma ya va cargado, el instante más parecido que haya
     ctx.globalAlpha = min(1, o === undefined ? 1 : o) * (f > SE_VA[h] ? (1 - (f - SE_VA[h]) / (1 - SE_VA[h])) ** 1.2 : 1); if (giro) { ctx.save(); ctx.translate(x, y); ctx.rotate(giro); ctx.drawImage(v.c, i % COLS * C, floor(i / COLS) * C, C, C, -L, -L, L * 2, L * 2); ctx.restore(); } else ctx.drawImage(v.c, i % COLS * C, floor(i / COLS) * C, C, C, x - L, y - L, L * 2, L * 2);
   }
   // tonos ya pensados a partir del color de quien explota

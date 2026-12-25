@@ -268,7 +268,7 @@ function spawnPortal() {
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
 }
 function travelTo(to) {
-  game.portal = null;
+  game.portal = null; game.mk = [];
   curBiome = to; genProps(); motes = [];
   for (const e of enemies) e.dead = true;
   enemies = []; ebullets = []; hazards = []; gems = []; items = []; walls = new OA(); markers = new OA();
@@ -307,8 +307,7 @@ function playerDown(Q) {
   });
   if (game.vs) { Versus.cae(Q); return; }
   if (players.length > 1 && players.some(q => q !== Q && !q.dead)) {
-    Q.dead = true; Q.respawnT = 10;
-    addText(Q.x, Q.y - 30, (Q === me ? 'Has caído' : (Q.idx ? playerName(Q) : 'El anfitrión') + ' ha caído'), '#fca5a5', 17, true, 1.8);
+    Q.dead = true; Q.respawnT = 10; Compa.cae(Q);   // un compañero puede levantarlo antes (compa.js)
     return;
   }
   Q.dead = true;
@@ -318,7 +317,7 @@ function playerDown(Q) {
 }
 function revivePlayer(Q) {
   const mate = players.find(q => q !== Q && !q.dead) || Q;
-  Q.dead = false;
+  Q.dead = false; Q.lev = Q.levN = 0;
   Q.hp = Math.max(1, Math.round(Q.maxHp * 0.6));
   Q.x = clamp(mate.x + rand(-50, 50), Q.r, WORLD.w - Q.r); Q.y = clamp(mate.y + rand(-50, 50), Q.r, WORLD.h - Q.r);
   if (game.arena) keepInArena(Q, game.arena);

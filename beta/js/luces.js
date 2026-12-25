@@ -55,15 +55,15 @@ const Luces = (() => {
     return MASC[c] = [T, A];
   }
   function textura(c, v) {
-    const col = red(v), k = c + '|' + col; let t = ONDAS.get(k); if (t) return t; if (ONDAS.size > 36) ONDAS.delete(ONDAS.keys().next().value);
+    const col = red(v), k = c + '|' + col; let t = ONDAS.get(k); if (t) return t; if (ONDAS.size > 48) ONDAS.delete(ONDAS.keys().next().value);
     const [T, A] = mascara(c), h = hondo(v), l = col.map(q => q + (255 - q) * .8), L = new Uint8ClampedArray(768); for (let i = 0; i < 256; i++) { const u = i / 255; for (let j = 0; j < 3; j++) L[i * 3 + j] = u < .5 ? h[j] + (col[j] - h[j]) * u * 2 : col[j] + (l[j] - col[j]) * (u * 2 - 1); }
     t = document.createElement('canvas'); t.width = t.height = S; const g = t.getContext('2d'), I = g.createImageData(S, S), d = I.data; for (let i = 0; i < T.length; i++) if (A[i]) { const j = i * 4, q = T[i] * 3; d[j] = L[q]; d[j + 1] = L[q + 1]; d[j + 2] = L[q + 2]; d[j + 3] = A[i]; }
     g.putImageData(I, 0, 0); ONDAS.set(k, t); return t;
   }
   const HUECO = [.56, .46, .36];   // medio lado del cuadrado vacío del centro: no se copia
   function onda(x, y, r, w, color, al, giro) {
-    if (r < 1 || !(al > .03)) return; if (OPT.fx === 'bajo' || r > 460) return trazo(x, y, r, w, color, al); const v = lee(color), c = w < 4 ? 0 : w < 11 ? 1 : 2, R = r / BORDE, g = ctx, a = g.globalAlpha, m = modo.get.call(g);
-    if (m !== 'source-over') g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * min(1, al * v[3]) * (palido(v) ? .7 : .95); const t = textura(c, v), h = HUECO[c], q = (1 - h) / 2 * S, m2 = h * S, A = (1 - h) * R, B = 2 * h * R;
+    if (r < 1 || !(al > .03)) return; if (OPT.fx === 'bajo' || r > 460) return trazo(x, y, r, w, color, al); const v = lee(color), c = w < 4 ? 0 : w < 11 ? 1 : 2; if (!ONDAS.has(c + '|' + red(v)) && !Fogon.cabe()) { Fogon.cola('onda' + c + red(v), () => { textura(c, v); }, true); return trazo(x, y, r, w, color, al); } const R = r / BORDE, g = ctx, a = g.globalAlpha, m = modo.get.call(g);
+    if (m !== 'source-over') g.globalCompositeOperation = 'source-over'; g.globalAlpha = a * min(1, al * v[3]) * (palido(v) ? .7 : .95); const t = Fogon.mide(() => textura(c, v)), h = HUECO[c], q = (1 - h) / 2 * S, m2 = h * S, A = (1 - h) * R, B = 2 * h * R;
     const M = g.getTransform(); g.translate(x, y); if (giro) g.rotate(giro);
     if (r < 70) g.drawImage(t, -R, -R, R * 2, R * 2); else { g.drawImage(t, 0, 0, S, q, -R, -R, 2 * R, A); g.drawImage(t, 0, S - q, S, q, -R, R - A, 2 * R, A); g.drawImage(t, 0, q, q, m2, -R, A - R, A, B); g.drawImage(t, S - q, q, q, m2, R - A, A - R, A, B); }
     g.setTransform(M);
