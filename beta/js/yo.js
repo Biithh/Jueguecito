@@ -1,7 +1,7 @@
 'use strict';
 // =============================================================== el usuario del juego, como personaje (25-12-2026, beta). Ficha: fichas-yo.js
 // Tres armas (P.yoW): 0 guitarra RiffMaster · 1 anillo de Linterna Verde · 2 garras de mini Godzilla. Cada una con su básico, su clic derecho y su propia espera.
-// Se cambian con R, la rueda del ratón o 1-2-3 (y con el botón «Arma» del móvil): startReload() llama a AIX.yo.recarga. C = Smints. NOMBRE y ULTI, provisionales.
+// Se cambian con R, la rueda del ratón o 1-2-3 (y con el botón «Arma» del móvil): startReload() llama a AIX.yo.recarga. C = Smints.
 (() => {
   const { V, zona, vivos, da, cerca, luego, veces, tiembla, arrastra, luz, sombra, cinta, trazo, curva, chispazo, vuelan, chispas, polvo, grietas, estrella, letras, lugar, pocos, sat, sua, sal, sd, T } = Nuevas;
   const { def, punto, ritmo, alcance, golpea, una, luna, frente, barre, clava, hoja, add } = Variantes;
@@ -94,15 +94,39 @@
     if (!ritmo(.24, .95)) return false; const n = P.yoN = ((P.yoN || 0) + 1) % 60, d = n % 3 === 0, R = alcance(104) * (1 + .15 * (P.yoGa || 0)) * (d ? 1.12 : 1);
     zona('yozarpa', P.x, P.y, R, d ? .32 : .25, { sigue: 1, v: P.swing, n: d ? 2 : 1 }); const h = golpea(R, d ? 2.6 : 2, P.c.dmg * (d ? 2 : 1.25), { kb: d ? 40 : 12 }); if (h.length && P.yoGa) heal(1.5 * P.yoGa * min(3, h.length)); if (d) tiembla(3); sfx(d ? 'yogarra2' : 'yogarra'); return true;
   }
-  // El aliento sale de entre las dos garras: carga en las placas, chorro azul que se retuerce y llama al chocar
+  // El aliento le sale de la BOCA. Coge aire (la luz le entra por la boca y se le encienden las placas de la espalda, de abajo arriba), abre la boca y suelta
+  // un chorro de plasma que nace estrecho entre los labios, se abre y lleva una espiral de luz que le da vueltas; al acabar le queda humo en la boca
+  const AT = ['#0a2a86', '#1470f2', '#3cc6ff', '#cdf8ff', '#ffffff'], BOCA = 17;
+  const plasma = () => { const { tira, fb, es } = Alientos.taller; return tira('yoA', AT, (x, y) => { const m = abs(y), q = fb(x * 9 - m * 2.6, y * 2 + 3, 9, 71), e = .56 + .44 * es(.28, .74, q), u = m / e; return [1.02 - u * .86 + (fb(x * 15, y * 3 + 7, 15, 75) - .5) * .7, 1 - es(.84, 1, u)]; }); };
+  const boca = x => .17 + .83 * sal(x / 165);   // grosor del chorro a cada distancia de los labios
+  // placas de luz de la espalda: se encienden una detrás de otra
+  function placas(z, k, t) {
+    if (!z.o) return; const [bx, by] = punto(0, -7, z.o); ctx.save(); ctx.translate(bx - z.x, by - z.y); ctx.rotate(z.o.angle);
+    for (const [i, d, h, w] of [[2, 27, 20, 9], [1, 15, 24, 14], [0, 5, 15, 11]]) {   // como hojas de arce: punta central y dos más cortas a cada lado
+      const u = sat(k * 2.6 - (2 - i) * .55); if (u <= .22) continue; const H = h * sua(u) * (1 + .06 * sin(t * 22 + i * 2)), W = w * (.5 + .5 * u); luz(-d - H * .4, 0, H * 1.6, '57,184,255', .55 * u);
+      const B = [[0, -.42], [-.28, -.62], [-.42, -1.12], [-.6, -.56], [-.78, -.62], [-.8, -.3], [-1.08, 0]], pp = [...B, ...B.slice(0, -1).reverse().map(([x, y]) => [x, -y])], capa = (e, c, bo) => rueda(pp.map(([x, y]) => [-d - H * .46 + (x + .46) * H * e, y * W * e]), c, bo ? N : null, 1.6);
+      capa(1, '#1257cf', 1); capa(.74, '#3aa6ff'); capa(.42, '#dcfaff');
+    }
+    ctx.restore();
+  }
+  // la espiral: por delante, media luna clara con canto; por detrás, sombra azul (se pinta antes que el chorro)
+  function espiral(L, w, t, del) { const paso = 74, n = Math.ceil(L / paso) + 1; for (let i = 0; i < n; i++) { const x0 = (i + (t * 7.5) % 1 - 1) * paso, p = []; for (let j = 0; j <= 7; j++) { const u = j / 7, x = x0 + paso * (del ? u : u + .5) * .62, h = w * 1.22 * boca(max(0, x)); p.push(min(L, max(0, x)), (del ? 1 : -1) * cos(u * PI) * h); } if (x0 + paso * .5 < 12 || x0 > L - 10) continue; const k = w * .23 * boca(max(0, x0 + 20)); if (del) { cinta(p, u => (k + 1.6) * sin(PI * (.06 + .88 * u)), '#0d49b8'); cinta(p, u => k * sin(PI * (.06 + .88 * u)), '#c6f3ff'); } else cinta(p, u => k * .9 * sin(PI * (.06 + .88 * u)), '#1a5fd6'); } }
   TA.rayo('yoalien', 28, 19, (z, t, q) => {
-    const L = z.len, w = z.r * q, g = ctx, s = z.seed; luz(0, 0, 84, '57,184,255', .9 * q); const onda = (k, fa, v) => { const p = []; for (let i = 0; i <= 10; i++) { const u = i / 10; p.push(L * u, sin(u * L * .026 - t * v + fa) * k * u ** .6); } return p; };
-    cinta(onda(4, 0, 26), u => w * 2.5 * min(1, .32 + u * 2.4) * (1 + .1 * sin(u * 30 - t * 50)), 'rgba(20,86,200,.5)'); cinta(onda(3, 0, 26), u => w * 1.75 * min(1, .3 + u * 2.4) * (1 + .1 * sin(u * 26 - t * 60)), AZ[1]);
-    add(() => { for (const f of [0, 2.1, 4.2]) cinta(onda(w * .85, f, 34), u => 5 * q * (.5 + u), 'rgba(150,226,255,.75)'); }); cinta(onda(1.5, 0, 26), u => w * .8 * min(1, .35 + u * 2), '#f2fdff');
-    lugar(L, 0, 0, 1, () => { luz(0, 0, 92, '57,184,255', .95 * q); for (let i = 0; i < 7; i++) { const a = PI + (i - 3) * .42 + .2 * sin(t * 30 + i * 2), R = (26 + 22 * sd(s + floor(t * 16) + i)) * q; cinta([0, 0, cos(a) * R * .6, sin(a) * R * .6, cos(a + .2) * R, sin(a + .2) * R], u => 13 * (1 - u), i % 2 ? AZ[1] : '#bff0ff'); } disco(0, 0, 10 * q, '#fff'); });
-  }, AZ, 47, { L: 430, t: 3, fx: { kb: 14, burn: 0 }, al(h, z) { if (!lleva(2)) z.life = z.t; } });
-  { const p0 = V.yoalien.p; V.yoalien.p = (z, dt) => { P.yoBr = game.t; if (!lleva(2)) { z.life = z.t; return; } p0(z, dt); }; }
-  V.yocarga = { a(z, t, f) { const [x, y] = [0, 0]; luz(x, y, 70 * f, '57,184,255', f); add(() => { for (let i = 0; i < 9; i++) { const u = (t * 3 + i / 9) % 1, a = i * 2.4 + z.seed, d = 60 * (1 - u); trazo([cos(a) * d, sin(a) * d, cos(a) * (d + 13), sin(a) * (d + 13)], 2.6 * u, '#9fe4ff'); } }); disco(0, 0, 9 * f, '#eafcff'); }, p(z) { [z.x, z.y] = punto(0, 47); P.yoBr = game.t; } };
+    const { corre, golpe } = Alientos.taller, L = z.len, c = plasma(), w = 25 * q * (1 + .05 * sin(t * 43)), late = x => boca(x) * (1 + .2 * max(0, sin(x * .021 - t * 19)) ** 4);
+    espiral(L, w * .92, t, false); corre(c, L, w * 1.18, 800, .8, x => late(x) * 1.05, 5); corre(c, L, w, 1250, 1, late, 5); if (!pocos()) corre(c, L, w * .6, 1800, .9, late, 7);
+    const eje = []; for (let x = 0; x <= L; x += 22) eje.push(x, 2.4 * sin(x * .035 - t * 34) * sat(x / 80)); if (eje.length > 4) cinta(eje, u => w * .36 * late(u * L) * (1 + .12 * sin(u * 38 - t * 52)), '#ffffff'); espiral(L, w * .92, t, true);
+    for (let i = 0; i < (pocos() ? 4 : 9); i++) { const v = t * 2.1 + i / 9, u = v - floor(v), m = floor(v) * 5 + i, x = L * u, s = m % 2 ? 1 : -1; if (x < 70) continue; ctx.globalAlpha = sin(PI * u) * q; cinta(curva(x - 60, s * w * .8, x - 20, s * w * 1.7, x + 26, s * w * (1.5 + sd(m)), 7), a => 5 * sin(PI * a), i % 3 ? '#2a8cff' : '#bdf3ff'); ctx.globalAlpha = 1; }
+    luz(4, 0, 17 * q, '120,220,255', .7); luz(3, 0, 6, '255,255,255', .8 * q); golpe(L, w * 2, AT.slice(1), '70,180,255', t, pocos() ? 5 : 10);
+  }, AZ, BOCA, { L: 462, t: 3, fx: { kb: 14, burn: 0 }, al(h, z) { if (!lleva(2)) z.life = z.t; } });
+  V.yoalien.s = (z, t) => { const q = min(1, (z.life - t) * 6), { surco, losas } = Alientos.taller; placas(z, q, t); ctx.rotate(z.a); ctx.translate(34, 0); const L = z.len - 34; if (L > 40) { ctx.globalAlpha = q; luz(L * .5, 0, 90, '40,130,255', .12); surco(L, 13, 3, '#141a2c', '#2a86ff', q); losas(L, 16, 5, t, '#3a3f4e', '#8d96ab', pocos() ? 7 : 15); } if (game.t - (z._m || 0) > .07) { z._m = game.t; const c = cos(z.a), s = sin(z.a); kfx({ k: 'melt', x1: z.x + c * 40, y1: z.y + s * 40, x2: z.x + c * z.len, y2: z.y + s * z.len, w: 13, rgb: '60,150,255', life: 1.3 }); } };
+  { const p0 = V.yoalien.p; V.yoalien.p = (z, dt) => { P.yoBr = P.yoAl = game.t; if (!lleva(2)) { z.life = z.t; return; } p0(z, dt); }; V.yoalien.fin = z => { if (lleva(2) && !P.dead) zona('yohumo', z.x, z.y, 14, .7, { a: P.angle }); }; }
+  V.yocarga = {
+    s(z, t, f) { placas(z, f * 1.1, t); },
+    a(z, t, f) { luz(0, 0, 60 * f, '57,184,255', .8 * f); for (let i = 0; i < 11; i++) { const u = (t * 3.4 + i / 11) % 1, a = z.a + (i % 2 ? 1 : -1) * (.25 + 1.5 * sd(z.seed + i)), d = 78 * (1 - u) ** 1.4 + 3, b = a + .5 * (1 - u); ctx.globalAlpha = sat(u * 3); cinta([cos(b + .16) * (d + 20 * (1 - u)), sin(b + .16) * (d + 20 * (1 - u)), cos(b + .06) * (d + 8), sin(b + .06) * (d + 8), cos(b) * d, sin(b) * d], v => 3.4 * v * (1 - .4 * u), i % 3 ? '#2f97ff' : '#d6faff'); } ctx.globalAlpha = 1; disco(0, 0, 2 + 4.5 * f, '#bff3ff', null); disco(0, 0, 1 + 3 * f, '#fff', null); },
+    p(z) { z.a = P.angle; [z.x, z.y] = punto(0, BOCA); P.yoBr = P.yoAc = game.t; }
+  };
+  // lo que le queda en la boca: dos hilos de humo que se enroscan
+  V.yohumo = { a(z, t, f) { ctx.rotate(z.a); const D = []; for (let i = 0; i < 8; i++) { const u = sat(f * 1.5 - i * .07); if (u > 0 && u < 1) D.push([3 + (15 + 3.4 * i) * sal(u), (i % 2 ? 1 : -1) * (2 + 8 * u) + 2.5 * sin(t * 7 + i), (2.4 + 5.4 * u) * (1 - .3 * u), .85 * (1 - u ** 2)]); } for (const [c, k, o] of [['#2c4668', 1.18, 0], ['#7ea6cf', 1, 0], ['#d4ecfb', .6, -1.4]]) for (const [x, y, r, a] of D) { ctx.globalAlpha = a; disco(x + o, y + o, r * k, c, null); } } };
 
   // ============================================================== SMINT
   // como Finn con la comida: tira tres Smints al aire, dan vueltas y caen uno detrás de otro en la boca
@@ -116,7 +140,7 @@
     const q = 1 - f; ctx.globalAlpha = q * .6; frente(40 + 42 * sal(f), 7 * q, 20, z.seed, .7, 'rgba(214,244,255,.9)'); ctx.globalAlpha = sat(q * 2.4); vuelan(7, z.seed + 5, t, z.life, 150, (i, x, y, u) => { ctx.globalAlpha = sin(PI * u) * .9; lugar(x, y - 34 * u, 0, 1 - .3 * u, () => { rueda([[-2.4, -8], [2.4, -8], [2.4, -2.4], [8, -2.4], [8, 2.4], [2.4, 2.4], [2.4, 8], [-2.4, 8], [-2.4, 2.4], [-8, 2.4], [-8, -2.4], [-2.4, -2.4]], '#7dffb0', '#0f7a45', 1.6); }); });
   } };
 
-  // ============================================================== ULTI (provisional): Modo creador
+  // ============================================================== ULTI: Modo creador
   // El editor se abre en el suelo, el cursor va seleccionando enemigos uno a uno y luego se pulsa Suprimir
   V.yoedit = {
     s(z, t) {
@@ -175,7 +199,7 @@
   def({
     id: 'yo', name: 'El Creador', role: 'dano', rare: 'legendario', color: '#39d5ff', body: '#23232c', hp: 145, speed: 246, dmg: 17, rate: 3.4, range: 560, weapon: 'Tres armas', sound: 'yorif0',
     desc: 'Quien mandó hacer este juego, metido dentro. Lleva <b>tres armas</b> y las cambia cuando quiere (R, la rueda del ratón o 1, 2 y 3): la guitarra <b>RiffMaster</b>, que lanza notas y sube el multiplicador con la racha; el <b>anillo de Linterna Verde</b>, que dispara puños, sierras y cohetes de luz y crea lo que elijas en su menú; y las <b>garras de mini Godzilla</b>. Cada arma tiene su propio clic derecho, con su propia espera.',
-    ficha(r, q, t) { const w = q ? q.yoW | 0 : floor(t / 2.6) % 3; r.arma = w; r.lado = q && q.swing < 0 && w === 2 ? -1 : 1; if (!q) return; r.brillo = max(sat(1 - (game.t - (q.yoBr ?? -9)) * 5), w === 0 && (q.yoRa || 0) >= 24 ? .8 : 0); const s = game.t - (q.yoSm ?? -9); r.smint = s > .34 && s < 1.02 ? .72 + .28 * cos(s * 24) : 0; r.saca = sat((game.t - (q.yoCa ?? -9)) / .16); },
+    ficha(r, q, t) { const w = q ? q.yoW | 0 : floor(t / 2.6) % 3; r.arma = w; r.lado = q && q.swing < 0 && w === 2 ? -1 : 1; if (!q) return; r.brillo = max(sat(1 - (game.t - (q.yoBr ?? -9)) * 5), w === 0 && (q.yoRa || 0) >= 24 ? .8 : 0); const s = game.t - (q.yoSm ?? -9); r.smint = s > .34 && s < 1.02 ? .72 + .28 * cos(s * 24) : 0; r.saca = sat((game.t - (q.yoCa ?? -9)) / .16); r.aire = sat(1 - (game.t - (q.yoAc ?? -9)) * 9); r.alien = sat(1 - (game.t - (q.yoAl ?? -9)) * 6); },
     bar() { const w = P.yoW | 0; if (w === 0) { const m = mult(), n = P.yoRa || 0; return [m === 4 ? 1 : n % 8 / 8, m === 4 ? '#7fe9ff' : NOTA[m][1], `Racha ${n} · ×${m}`]; } const n = (P.yoN || 0) % 3; return w === 1 ? [(n + 1) / 3, GL[1], 'Siguiente: ' + ['sierra', 'cohete', 'puño'][n]] : [n / 3, AZ[1], 'Zarpazo doble']; },
     hud() { const w = P.yoW | 0; return [ARMA[w][0], (MOBILE ? 'Arma' : 'R') + ': ' + ARMA[(w + 1) % 3][0], ARMA[w][2]]; },
     atk: () => [rasguea, construye, zarpazo][P.yoW | 0](),

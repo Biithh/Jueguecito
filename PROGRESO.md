@@ -2754,6 +2754,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Versus: duelo al mejor de tres contra la máquina o en línea. Unos 370 duelos automáticos sin errores. Sin probar: que el rival se vaya a mitad y una conexión real.
 - Repaso visual: guantelete de Thanos y unas 25 piezas mal puestas más.
 - Fuerza (**cambia el equilibrio, pedido por el usuario**): subidos Kirby, Tracer, Lúcio, Escarcha, Spider-Man, David, Bugs, Duo, Johnny, Cuphead, Mono, Jett y Hanzo; bajados Alien X, Speed Blaster, Anakin, EVA-01, Sun Wukong y Ant-Man.
-- Personaje del usuario (`yo`): tres armas, Smints y ulti provisional. Probado con ataque, técnicas, C y ulti, en línea simulado, móvil y versus; los 328 personajes, sin errores.
+- Personaje del usuario (`yo`): tres armas, Smints y ulti. Probado con ataque, técnicas, C y ulti, en línea simulado, móvil y versus; los 328 personajes, sin errores.
 - Desbloqueo secreto (espada + centro de la plaza), oculto del todo hasta conseguirlo; anillo con el menú de creaciones de Linterna Verde; ulti que mata de un golpe salvo a jefes. Probado en ordenador, móvil simulado e invitado simulado. Partida perfecta en Experto: entre 139.000 y 157.000 puntos sin usar la grieta, así que el reto se puede superar en las tres canciones.
-- Pendiente del usuario: nombre de su personaje.
+- Nombre definitivo: «El Creador».
+- Aliento atómico rehecho: sale de la boca, con placas de luz en la espalda, espiral, zanja en el suelo y humo al acabar. Mismos daños. Probado en cuatro direcciones, contra una pared, con la evolución, en tamaño de móvil y con invitado simulado.
+- Cinco ultis propuestas con GIF (maquetas en `progreso/ultis-creador/`, fuera del juego). Pendiente del usuario: elegir.

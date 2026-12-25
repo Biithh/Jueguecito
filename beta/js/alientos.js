@@ -15,10 +15,10 @@ const Alientos = (() => {
   const vn = (x, y, p, s) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), m = q => ((q % p) + p) % p, A = H(m(i), j, s), B = H(m(i + 1), j, s), C = H(m(i), j + 1, s), D = H(m(i + 1), j + 1, s); return A + (B - A) * a + (C - A) * b + (A - B - C + D) * a * b; };
   const fb = (x, y, p, s) => vn(x, y, p, s) * .55 + vn(x * 2, y * 2, p * 2, s + 1) * .3 + vn(x * 4, y * 4, p * 4, s + 2) * .15;
   const rgb = c => Pulido.mix(c, c, 0).match(/\d+/g).map(Number), hechas = {}; let AL = 0;
-  // tira que se repite a lo largo: x 0-1 (periódica), y -1..1
+  // tira que se repite a lo largo: x 0-1 (periódica), y -1..1. fn devuelve el tono (0-1) y pone AL, o devuelve [tono, alfa]
   function tira(k, cols, fn) {
     if (hechas[k]) return hechas[k]; const W = 640, Hh = 144, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), I = g.createImageData(W, Hh), d = I.data, C = cols.map(rgb), n = C.length - 1;
-    for (let y = 0, i = 0; y < Hh; y++) for (let x = 0; x < W; x++, i += 4) { AL = 0; const v = sat(fn(x / W, (y + .5) / Hh * 2 - 1)) * n, q = min(n - 1, floor(v)), u = es(.22, .78, v - q); if (AL <= 0) continue; for (let j = 0; j < 3; j++) d[i + j] = C[q][j] + (C[q + 1][j] - C[q][j]) * u; d[i + 3] = 255 * min(1, AL); }
+    for (let y = 0, i = 0; y < Hh; y++) for (let x = 0; x < W; x++, i += 4) { AL = 0; const r = fn(x / W, (y + .5) / Hh * 2 - 1); if (r.length) AL = r[1]; const v = sat(r.length ? r[0] : r) * n, q = min(n - 1, floor(v)), u = es(.22, .78, v - q); if (AL <= 0) continue; for (let j = 0; j < 3; j++) d[i + j] = C[q][j] + (C[q + 1][j] - C[q][j]) * u; d[i + 3] = 255 * min(1, AL); }
     g.putImageData(I, 0, 0); return hechas[k] = c;
   }
   // pinta la tira corriendo de la boca al final. prof(x): grosor (0-1) a cada distancia
@@ -174,5 +174,5 @@ const Alientos = (() => {
   function aire(cx, cy) { for (const o of RESTOS) if (o.k) estallido(o, cx, cy, game.t); }   // los estallidos del corte de Shin
   // aliento recto de A a B sin jugador detrás (Godzilla rescatado)
   function recto(s, x, y, a, L, w, d, t, al) { const g = ctx; g.save(); g.translate(x, y); g.rotate(a); g.lineCap = g.lineJoin = 'round'; g.globalAlpha *= al; RAYO[s](L, w, d, t, MV.azul, 'azul'); g.restore(); }
-  return { rayo, choque, suelo, aire, recto };
+  return { rayo, choque, suelo, aire, recto, taller: { tira, corre, golpe, surco, losas, fb, es } };   // taller: también lo usa el aliento de El Creador (yo.js)
 })();
