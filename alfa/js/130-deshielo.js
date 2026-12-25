@@ -862,7 +862,8 @@ function dhWinTick(dt) {
   const W = DHX.win; if (!W) return; W.t += dt;
   // el deshielo final: una ola que derrite todo lo que queda, desde el castillo
   if (W.t > 1.2) { W.r += dt * 520; let n = 0; for (const c of DH_C) if (c.alive && Math.hypot(c.x - DH_CASTLE.x, c.y - DH_CASTLE.y) < W.r && n < 40) { n++; asP(me, () => dhBreak(c, DH_CASTLE.x, DH_CASTLE.y, true)); } }
-  if (W.t > 1.4 && !W.castle) { W.castle = 1; for (let q = 0; q < (dhFew() ? 30 : 90); q++) DHX.shards.length < 700 && dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 260, q % 2 ? DHV.cas.w0 : DHV.cas.w1); dhSnd('avalanche'); game.shake = 14; }
+  if (W.t > 1.4 && W.t < 3.2 && Math.random() < dt * (dhFew() ? 12 : 34)) { dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 240, DHV.cas.w0); game.shake = Math.max(game.shake || 0, 5); }
+  if (W.t > 1.4 && !W.castle) { W.castle = 1; for (let q = 0; q < (dhFew() ? 20 : 50); q++) DHX.shards.length < 700 && dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 260, q % 2 ? DHV.cas.w0 : DHV.cas.w1); dhSnd('avalanche'); game.shake = 14; }
   if (W.t > 6.5 && !DHS.done) { DHS.done = 1; DHS.boss = 2; DHX.boss = null; if (DHX.bossE) { DHX.bossE.dead = true; DHX.bossE._dhOff = 1; } dhSave(); dhShopUpdate(); dhEndCard(); }
 }
 
@@ -937,6 +938,31 @@ function dhBorde(k) {
   }
   return cv;
 }
+// El derrumbe: el castillo se agrieta en bloques, que se vencen de fuera adentro y se hunden en el lago (la torre central, la última)
+const DH_CAE = 4.1; let DH_TROZOS = null;
+function dhCasTrozos() {
+  if (DH_TROZOS && DH_TROZOS.spr === DH_CASTLE_SPR) return DH_TROZOS; const M = dhCasMed(), nx = 11, ny = 9, V = [], L = [], a = dhRng(41), dx = M[2] / nx, dy = M[3] / ny;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) V.push([i * dx + (i && i < nx ? (a() - 0.5) * dx * 0.72 : 0), j * dy + (j && j < ny ? (a() - 0.5) * dy * 0.72 : 0)]);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = j * (nx + 1) + i, P4 = [V[n], V[n + 1], V[n + nx + 2], V[n + nx + 1]], x = (P4[0][0] + P4[1][0] + P4[2][0] + P4[3][0]) / 4, y = (P4[0][1] + P4[1][1] + P4[2][1] + P4[3][1]) / 4, ex = (x - M[0]) / 172, ey = (y - M[1]) / 118, d = Math.hypot(ex, ey), pas = y > M[1] + 96 && Math.abs(x - M[0]) < 52;
+    const k = 1 - Math.min(1, d); if (d < 1.16 || pas) L.push({ p: P4, x, y, t0: 1.45 + (pas ? 0.1 + 0.5 * Math.min(1, (M[3] - y) / 130) : k * 1.35) + a() * 0.28, dur: 0.75 + k * 0.35, gi: (a() - 0.5) * 1.1, fx: ex * 14, fy: ey * 10, sd: i * 7 + j * 31 }); }
+  L.sort((p, q) => q.t0 - p.t0); L.spr = DH_CASTLE_SPR; return DH_TROZOS = L;
+}
+function dhCasCae(c, t, cx, cy) {
+  const M = dhCasMed(), L = dhCasTrozos(), few = dhFew(), ox = DH_CASTLE.x - M[0] - cx, oy = DH_CASTLE.y - M[1] - cy, est = (DH_FLOOR[DHV.floor.st] || { lake: ['#e6f8ff'] }).lake[0], poly = p => { c.beginPath(); for (const q of p) c.lineTo(q[0], q[1]); c.closePath(); };
+  // salpicaduras de los que ya han caído (por debajo de los que siguen en pie)
+  c.save(); c.translate(ox, oy); c.lineCap = 'round';
+  for (const T of L) { const v = (t - T.t0 - T.dur * 0.72) / 0.6; if (v <= 0 || v >= 1 || (few && T.sd % 2)) continue; const x = T.x + T.fx, y = T.y + T.fy, R = 12 + 34 * easeOut(v); c.globalAlpha = (1 - v) * 0.85; c.strokeStyle = est; c.lineWidth = 5 * (1 - v) + 0.6; for (let k = 0; k < 4; k++) { const a = srnd(T.sd, k) * TAU; c.beginPath(); c.arc(x, y, R * (0.8 + srnd(T.sd, k + 9) * 0.3), a, a + 0.9); c.stroke(); }
+    c.fillStyle = '#ffffff'; for (let k = 0; k < (few ? 3 : 6); k++) { const a = srnd(T.sd, k + 20) * TAU, q = R * (0.5 + srnd(T.sd, k + 30) * 0.8); c.beginPath(); c.arc(x + Math.cos(a) * q, y + Math.sin(a) * q - Math.sin(v * Math.PI) * 16, 2.8 * (1 - v) + 0.4, 0, TAU); c.fill(); } }
+  c.globalAlpha = 1;
+  for (const T of L) {   // los bloques: primero grieta y temblor, luego se vencen, se hunden y se apagan bajo el agua
+    const u = clamp((t - T.t0) / T.dur, 0, 1); if (u >= 1) continue; const g = clamp((t - 1.2) / 0.3, 0, 1), s = 1 - 0.42 * u * u, te = u > 0 ? 0 : g * 1.1; c.save(); c.globalAlpha = u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1;
+    c.translate(T.x + T.fx * u + Math.sin(t * 61 + T.sd) * te, T.y + T.fy * u + u * u * 9 + Math.cos(t * 53 + T.sd) * te); c.rotate(T.gi * u * u); c.scale(s, s); c.translate(-T.x, -T.y); poly(T.p); c.save(); c.clip(); c.drawImage(DH_CASTLE_SPR, 0, 0, M[2], M[3]); c.restore();
+    c.restore();
+  }
+  c.restore();
+  // polvo que levanta cada bloque al partirse
+  if (t < DH_CAE) for (const T of L) { if (T.sd % (few ? 5 : 2)) continue; const v = (t - T.t0) / 0.95; if (v > 0 && v < 1) efBocanada(c, ox + T.x + T.fx * 2 * v, oy + T.y + T.fy * 2 * v - v * 14, 24, v, DHV.cas.w0, 0.62 * (1 - v), T.sd); }
+}
 function dhFloor(cx, cy) {
   const c = ctx, t = DHX.t, x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy)), w = Math.min(DHW - x0, Math.ceil(VW) + 2), h = Math.min(DHH - y0, Math.ceil(VH) + 2);
   c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
@@ -945,7 +971,7 @@ function dhFloor(cx, cy) {
   if (DHS.done) dhSpring(cx, cy, t);
   // el castillo (se derrumba al ganar)
   const W = DHX.win, B = DHX.boss;
-  if (!DHS.done && !(W && W.t > 2.6)) { const sh = B && B.intro > 0 ? rand(-3, 3) : 0, al = W ? clamp(1 - (W.t - 1.4) / 1.2, 0, 1) : 1; c.save(); c.globalAlpha = al; { const M = dhCasMed(); c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - M[0] - cx + sh, DH_CASTLE.y - M[1] - cy, M[2], M[3]); } c.restore(); }
+  if (!DHS.done && !(W && W.t > DH_CAE)) { if (W && W.t > 1.2) dhCasCae(c, W.t, cx, cy); else { const sh = B && B.intro > 0 ? rand(-3, 3) : W && W.t > 0.7 ? rand(-2, 2) : 0, M = dhCasMed(); c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - M[0] - cx + sh, DH_CASTLE.y - M[1] - cy, M[2], M[3]); } }
   // baldosas del hielo: las que han cambiado se rehacen (primero las que se ven; como mucho unas pocas por fotograma)
   let budget = dhFew() ? 3 : 6;
   for (const T of DH_TILES) { const vis = T.x < cx + VW && T.x + DH_TS > cx && T.y < cy + VH && T.y + DH_TS > cy; if (!vis) continue; if (T.dirty && budget > 0) { dhTileDraw(T); budget--; } c.drawImage(T.cv, T.x - cx, T.y - cy, DH_TS, DH_TS); }
