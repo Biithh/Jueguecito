@@ -75,8 +75,8 @@ function drawGarrasAir(cx, cy) {
     if (o.k === 'gwmark') drawGwMark(o, x, y, f);
     else if (o.k === 'gwarc') {   // barrido: abanico de 3 líneas finas siguiendo la mano
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 2)), a0 = o.a - o.sw * 0.8, a1 = a0 + o.sw * 1.6 * p, rgb = o.red ? GW_RED : GW_STEEL;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      for (let k = 0; k < 3; k++) { const R = o.R * (0.7 + k * 0.13); efZarpa(g, qx, qy, R, a0 + (a1 - a0) * f * 0.7 + k * 0.05 * o.sw, a1 - k * 0.04 * o.sw, 4.2 - k * 0.5, `rgb(${rgb})`, (1 - f) * (0.85 - k * 0.12)); }
+      g.save();   // tinta debajo y acero encima: se lee igual en la hierba que en la nieve
+      for (let k = 0; k < 3; k++) { const R = o.R * (0.66 + k * 0.17), b0 = a0 + (a1 - a0) * f * 0.6 + k * 0.05 * o.sw, b1 = a1 - k * 0.04 * o.sw, al = Math.min(1, (1 - f) * 1.7); efZarpa(g, qx + 1.5, qy + 2.5, R, b0, b1, 7, o.red ? '#4a0610' : '#1b2740', al * 0.7, 'rgba(0,0,0,0)', 0.4); efZarpa(g, qx, qy, R, b0, b1, 5.4 - k * 0.5, `rgb(${o.red ? rgb : '150,172,204'})`, al); }
       g.restore();
     }
     else if (o.k === 'gwghost') lgSilueta(g, o, x, y, o.a, 0.5 * (1 - f), GW_GOLD, 'garras');
