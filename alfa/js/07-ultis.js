@@ -57,7 +57,7 @@ function useUlt() {
   if (id === 'mecamaru') { P.megaMech = 12 + (P.megaLong || 0); P.megaT = 0; game.shake = 12; H.say('¡MODO ABSOLUTO!', '#94a3b8'); return; }
   if (id === 'broly') { P.lssj = 12; game.shake = 16; game.flash = 0.3; rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.6, color: '#4ade80' }); return; }
   if (id === 'balatro') { P.jokerT = 10; playHand(true); return; }
-  if (id === 'madeline') { H.clones(1, 15 + (P.badeLong || 0)); for (const a of allies) if (a.clone && a.c === P.c && !a.hallu) a.badeline = true; H.say('¡Badeline!', '#c084fc'); return; }
+  if (id === 'madeline') { H.clones(1, 15 + (P.badeLong || 0)); for (const a of allies) if (a.clone && a.c === P.c && !a.hallu && !a.badeline) { a.badeline = true; a.bt0 = a.t; const h = Math.atan2(a.y - P.y, a.x - P.x); a.bx = a.x + Math.cos(h) * 26; a.by = a.y + Math.sin(h) * 26; } H.say('¡Badeline!', '#c084fc'); return; }
   if (id === 'miku') { const L = (10 + (P.concertLong || 0)) * (P.mikuLeg ? 2 : 1); zones.push({ type: 'concert', x: P.x, y: P.y, r: 380, t: 0, life: L, tick: 0, follow: true }); return; }
   if (id === 'peacemaker') { zones.push({ type: 'eagly', x: P.x, y: P.y, r: 30, t: 0, life: 12 * (P.eaglyLeg ? 2 : 1), cd: 0, tx: P.x, ty: P.y }); H.say('¡Eagly!', '#fde68a'); pmEaglyCast(P); return; }
   if (id === 'kai' || id === 'cole' || id === 'jay' || id === 'zane') { spinjitzu(id); return; }

@@ -2410,7 +2410,7 @@ function render() {
   // aliados de la Grieta
   const rot = [];   // sitios ya ocupados por una barra: si dos aliados se juntan, la segunda sube
   for (const al of allies) {
-    const x = al.x - cx, y = al.y - cy;
+    const [ax, ay] = al.badeline && al.bt0 ? mlBadeSitio(al) : [al.x, al.y], x = ax - cx, y = ay - cy;
     if (al.dummyAlly) {   // muñeco aliado: poste azul con una cruz, y su vida encima
       if (al.home) { al.x = al.home[0]; al.y = al.home[1]; }
       if (drawMuneco(x, y + 2, 2, 0.72, 0, 0)) { efVidaAliado(ctx, x, y - 50, 44, al.hp / al.maxHp, al.hp / al.maxHp < 0.6 ? '#facc15' : '#4ade80', 'Aliado'); continue; }
@@ -2419,8 +2419,9 @@ function render() {
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(16,20,44,.85)'; ctx.lineWidth = 3; ctx.strokeText('Aliado', x, y + 34); ctx.fillText('Aliado', x, y + 34); continue;
     }
+    const bu = al.badeline && al.bt0 ? al.bt0 - al.t : 9; if (bu < 0.52) continue;   // Badeline aún está dentro del espejo (86-madeline.js)
     efAura(ctx, x, y, al.r + 13, al.imp ? '#ff4a42' : al.nieve ? '#7fd0ff' : '#b06cff', 0.75 + 0.2 * Math.sin(game.t * 4), game.t);
-    if (al.nieve) efMuneco(ctx, al, x, y); else drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
+    if (al.nieve) efMuneco(ctx, al, x, y); else drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, scale: bu < 0.86 ? 0.35 + 0.65 * easeOut((bu - 0.52) / 0.34) : 1 });
     let ry = y - al.r - 16; for (let k = 0; k < 6 && rot.some(q => Math.abs(q[0] - x) < 74 && Math.abs(q[1] - ry) < 21); k++) ry -= 21; if (!al.imp && players.some(q => Math.abs(q.x - al.x) < 74 && q.y - cy > ry - 44 && q.y - cy < ry + 20)) ry = y + al.r + 28; rot.push([x, ry]);   // si el jugador lo taparía, la etiqueta baja
 
     efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : al.nieve ? '#4fb4ee' : '#a95cff', al.imp || !al.badeline && allies.filter(o => o.c && al.c && o.c.name === al.c.name && !o.badeline).length > 1 ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.nieve ? 'Muñeco de nieve' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);

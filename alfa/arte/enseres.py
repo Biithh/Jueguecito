@@ -231,6 +231,32 @@ def ic_sangre():   # gota espesa con brillo y una gotita que salta
         P(pt(q), z, z+13*k, '#8a0c22', gloss(), 4*k); P(pt(q.buffer(-6)), z+11*k, z+25*k, '#ea2440', gloss(), 5*k); P(pt(q.buffer(-14)), z+24*k, z+29*k, '#ff4a5e', gloss(), 2.4*k)
     go(1, -7, 4, 0); T([(-27, 14, 29), (-29, 24, 29), (-23, 35, 28)], 3.4, '#ffd6dc', gloss(), n=12); E(-14, -10, 29, 3, 6.5, 2.4, '#ffe2e6', gloss(), rot=.3); go(.36, 43, -26, 0)
 ICONOS = [ic_espada, ic_estallido, ic_diana, ic_veloc, ic_cargador, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_sangre, ic_perfora, ic_flechas, escudo_, ic_libro, ic_reloj, ic_llama, ic_catalejo, ic_copias, ic_estrella, moneda_]
+def espejo(fase):   # espejo oval antiguo tumbado: 0 entero, 1 agrietado con luz por dentro, 2 roto con los dientes de cristal en el marco
+    from shapely.geometry import Polygon as Pg_, Point as Pt_; from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
+    br, br2, vi = '#b98a4a', '#6a4526', '#8a4ff0'; ov = lambda a, b, n=72: [(a*math.cos(i*TAU/n), b*math.sin(i*TAU/n)) for i in range(n)]; aro = lambda a, b, z, n=73: [(a*math.cos(i*TAU/(n-1)), b*math.sin(i*TAU/(n-1)), z) for i in range(n)]
+    P(ov(72, 94), 0, 6, br2, metal(), 3); T(aro(68, 90, 10), 6.4, br, gold(), n=12); T(aro(59, 81, 12), 3.2, '#e2bd78', gold(), n=10); T(aro(76, 98, 6), 2.6, '#8a6234', gold(), n=8)
+    for i in range(28): a = i*TAU/28; E(math.cos(a)*68, math.sin(a)*90, 16, 2.7, 2.7, 2.4, '#f2d69a', gold(), n=10)
+    for a0 in (0, math.pi/2, math.pi, -math.pi/2):   # volutas y una amatista en cada eje
+        rx, ry = (75, 97); cx_, cy_ = math.cos(a0)*rx, math.sin(a0)*ry
+        for s in (-1, 1): V = [(cx_+math.cos(a0)*(6+9*math.sin(u*2.6))+math.cos(a0+s*1.571)*(5+25*u-9*u*u*max(0, u-.6)), cy_+math.sin(a0)*(6+9*math.sin(u*2.6))+math.sin(a0+s*1.571)*(5+25*u), 8) for u in np.linspace(0, 1, 14)]; T(V, 3.6, br, gold(), 1.3, 10); E(V[-1][0], V[-1][1], 9, 4, 4, 4, '#e2bd78', gold(), n=12)
+        E(cx_+math.cos(a0)*7, cy_+math.sin(a0)*7, 10, 9.4, 9.4, 7, '#6a4526', gold(), n=20); E(cx_+math.cos(a0)*7, cy_+math.sin(a0)*7, 14, 6.4, 6.4, 6, '#b46cff', glow(.9), n=8)
+    luna = Pg_(ov(56, 78)); r = random.Random(7)
+    if fase == 0:
+        P(ov(56, 78), 5, 9, '#231240', gloss(), 1.4); P(ov(44, 64), 8.8, 9.5, '#35205e', gloss(), .4)
+        for x0, w, c in ((-26, 13, '#8f6fd0'), (-4, 5, '#7a5cc0')): b = Pg_([(x0-34, 80), (x0-34+w, 80), (x0+34+w, -80), (x0+34, -80)]).intersection(Pg_(ov(50, 71))); P(list(b.exterior.coords)[:-1], 9.4, 10, c, gloss(), .2)
+        return
+    P(ov(56, 78), 6.1, 6.9, '#0c0418' if fase == 2 else '#c79aff', gloss() if fase == 2 else glow(2.4), .4)
+    pts = [(0, 0)]+[(math.cos(a)*R_*.72+r.uniform(-5, 5), math.sin(a)*R_+r.uniform(-5, 5)) for R_, m in ((24, 6), (50, 9), (78, 13)) for a in [i*TAU/m+r.uniform(-.2, .2)+R_ for i in range(m)]]
+    for c in voronoi_diagram(MultiPoint(pts), envelope=luna).geoms:
+        q = c.intersection(luna); d = q.centroid; e = math.hypot(d.x/56, d.y/78)
+        if q.is_empty or q.geom_type != 'Polygon' or (fase == 2 and e < .74 and r.random() > .1): continue
+        k = q.buffer(-1.3 if fase == 1 else -1.8); 
+        if k.is_empty or k.geom_type != 'Polygon': continue
+        z = 7+r.uniform(0, 3); P(list(k.exterior.coords)[:-1], z, z+4, r.choice(['#231240', '#2e1a56', '#3d2470', '#4c3086']), gloss(), .9); L_ = k.buffer(-3)
+        if L_.geom_type == 'Polygon' and L_.area > 60 and r.random() < .5: P(list(L_.exterior.coords)[:-1], z+3.8, z+4.6, r.choice(['#7a5cc0', '#5a3c9c']), gloss(), .3)
+def casco_espejo(i):   # esquirla suelta de ese espejo
+    F = [[(-26, 6), (-6, -13), (28, -3), (4, 13)], [(-18, -14), (20, -8), (8, 17)], [(-24, 0), (0, -9), (24, 2), (-2, 9)], [(-14, -12), (12, -14), (18, 6), (-6, 15)]][i]
+    P(F, 0, 6, '#3a2270', gloss(), 1.8); from shapely.geometry import Polygon as Pg_; q = Pg_(F).buffer(-4.4); P(list(q.exterior.coords)[:-1], 5.6, 7.4, '#8f6fd0', gloss(), .5); [B(glow(1.4), True).add(tube([(*F[j], 6), (*F[j+1], 6)], .8, 6), '#efe2ff') for j in (0, 1)]
 def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
@@ -834,6 +860,7 @@ if __name__ == '__main__':
     elif hoja == 'mina': [grupo(lambda i=i: bloque_alto(i), 60+i*120, 60) for i in range(5)]; shoot(sys.argv[1], 0, 0, 600, 120, esc, 48, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-mina.webp
     elif hoja == 'xeno': grupo(xeno_v, 48, 40); grupo(xeno_a, 124, 40); shoot(sys.argv[1], 0, 0, 324, 80, esc, 48, alpha=True, expo=-.55, look='Medium High Contrast')   # fx-xeno.webp
     elif hoja in ('escenario', 'escenarioluz'): escenario(hoja != 'escenario'); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
+    elif hoja == 'espejo': [grupo(lambda f=f: espejo(f), 110+f*220, 130) for f in range(3)]; [grupo(lambda i=i: casco_espejo(i), 695, 34+i*64) for i in range(4)]; shoot(sys.argv[1], 0, 0, 730, 260, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-espejo.webp: de Badeline
     elif hoja == 'fauces': [grupo(lambda ab=ab: fauces(ab), 170+i*340, 170) for i, ab in enumerate((1, .5, 0))]; shoot(sys.argv[1], 0, 0, 1020, 340, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-fauces.webp
     elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
