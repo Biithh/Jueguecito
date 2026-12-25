@@ -205,6 +205,7 @@ const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
   gema: 5700, arrendajo: 5100, mapache: 5100, omni: 7200, garras: 6000, rayo: 5700, esponja: 5100, verde: 7200, furia: 6600,
   sonrisa: 6600, aura: 6000, tusk: 7200, gyro: 6300, blaster: 7800, proyector: 7200, impostor: 5400, isaac: 5700, thanos: 30000, josuke: 6600, aang: 7200, frieren: 6600, gambito: 6300, piccolo: 6600, bakugo: 6600, mrbeast: 6600, doom: 7200, joker: 7200, genji: 6600, shangchi: 6600, angel: 6000, medico: 6000, ingeniero: 6000, ritmo: 6300, escudera: 6300, doraemon: 7200, bola: 7200, estrella: 7500, golem: 6600, mechakaiju: 24000, glacial: 6000, subaru: 6600, enten: 7200, claude: 6000, chatgpt: 6000, grok: 6300, gemini: 6300, copilot: 6000, perplexity: 6000, metaai: 6000, duo: 5400, vegeta: 7500, mecamaru: 7200, broly: 9000, balatro: 6300, madeline: 5700, miku: 6000, peacemaker: 6000, kai: 5100, cole: 5100, jay: 5100, zane: 5100, reyhielo: 6000, gunter: 5700, lich: 8400, tron: 6600, dio: 8400 };
 function getCoins() { if (store('asedio_dev') === '1') return 999999; return parseInt(store('asedio_monedas') || '0', 10) || 0; }   // modo developer: dinero infinito
+function pintaMonedas() { $('coinsText').innerHTML = `<span class="cic">${iconHtml('moneda', '#facc15', true)}</span>${miles(getCoins())}<span class="cpl"> monedas</span>`; }   // en vertical, icono y cifra: la palabra no cabe junto al título
 function setCoins(v) { if (store('asedio_dev') === '1') return; store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }   // en modo developer no se gasta nada
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
 function isUnlocked(id) { return !PRICES[id] || store('asedio_todos') === '1' || getUnlocked().includes(id); }
@@ -530,7 +531,7 @@ function buildAchPanel() {
 function drawAchToasts(dt) {
   if (!achToasts.length) return;
   const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
-  const L = T.best ? 3.2 : 4, el = L - T.t, tx = T.best || T.a.name, cab = T.best ? 'Nuevo en el bestiario' : `¡Logro conseguido! +${T.a.c} monedas`, up = Object.keys(P.upgrades).length ? 34 : 0; ctx.save(); ctx.font = '900 16px Segoe UI, sans-serif'; const w = Math.max(230, Math.min(VW - 40, Math.max(ctx.measureText(tx).width, cab.length * 7) + 84)), k = Math.min(1, el / 0.35, T.t / 0.3), est = MOBILE && hudEst(), x = est ? 10 : VW / 2 - w / 2, y = VH - (est ? 190 : 76) - up + (1 - k) * 26;   // sale por abajo, donde no tapa la pelea ni el cartel del jefe
+  const L = T.best ? 3.2 : 4, el = L - T.t, tx = T.best || T.a.name, cab = T.best ? 'Nuevo en el bestiario' : `¡Logro conseguido! +${T.a.c} monedas`, up = Object.keys(P.upgrades).length ? 34 : 0; ctx.save(); ctx.font = '900 16px Segoe UI, sans-serif'; const w = Math.max(230, Math.min(VW - 40, Math.max(ctx.measureText(tx).width, cab.length * 7) + 84)), k = Math.min(1, el / 0.35, T.t / 0.3), est = MOBILE && hudEst(), x = est ? 10 : VW / 2 - w / 2, y = VH - (est ? 236 : 76) - up + (1 - k) * 26;   // sale por abajo, donde no tapa la pelea ni el cartel del jefe
   ctx.globalAlpha = k; panel(x, y, w, 52); ctx.strokeStyle = T.best ? 'rgba(134,239,172,.8)' : '#facc15'; ctx.lineWidth = 1.6; rrect(x + 0.8, y + 0.8, w - 1.6, 50.4, 10.5); ctx.stroke(); ctx.imageSmoothingQuality = 'high'; const s = 40 * (el < 0.6 ? 1 + 0.35 * Math.sin(Math.PI * Math.min(1, el / 0.6)) : 1); if (T.cv) { const m = s / 2 + 1; ctx.save(); rrect(x + 28 - m, y + 26 - m, m * 2, m * 2, 9); ctx.clip(); ctx.drawImage(T.cv, x + 28 - m, y + 26 - m, m * 2, m * 2); ctx.restore(); ctx.strokeStyle = '#c2564e'; ctx.lineWidth = 1.6; rrect(x + 28 - m, y + 26 - m, m * 2, m * 2, 9); ctx.stroke(); } else ctx.drawImage(iconCanvas(T.best ? 'book' : 'star', T.best ? '#86efac' : '#facc15', !T.best), x + 28 - s / 2, y + 26 - s / 2, s, s);
   ctx.textAlign = 'left'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.fillStyle = T.best ? '#86efac' : '#facc15'; ctx.fillText(cab, x + 56, y + 20); ctx.font = '900 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(tx, x + 56, y + 40, w - 68); ctx.restore();
 }
@@ -673,7 +674,7 @@ function buildMenu() {
   wrap.scrollTop = alto; showDetail(menuSel);
   const best = parseFloat(store('asedio_mejor') || '0');
   $('bestText').textContent = best > 0 ? `Tu mejor tiempo: ${fmtTime(best)}` : '';
-  $('coinsText').textContent = `${miles(getCoins())} monedas`;
+  pintaMonedas();
   buildMapButtons();
 }
 function goMenu() { newGame(lastCharIdx || 0, true); }   // ya no hay menú: se vuelve a la base

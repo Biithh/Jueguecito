@@ -712,7 +712,7 @@ function dhReveal(k) {
   dhRing(s.x, s.y, 10, 90, 0.6, '#fef9c3', 4); dhRing(s.x, s.y, 6, 60, 0.45, '#ffffff', 2); for (let q = 0; q < (dhFew() ? 3 : 8); q++) dhSpark(s.x + rand(-26, 26), s.y + rand(-26, 26), rand(0.6, 1.1));
   DHX.revs.push({ k, s, t: 0 });
   const left = DH_SEC.filter((q, i) => q.type === s.type && !dhFound(i)).length, tot = DH_SEC.filter(q => q.type === s.type).length, got = tot - left;
-  if (s.type === 'mob') { const e = dhFakeMob(s.ty, s.x, s.y); DHX.mobs.push({ e, t: 0, a: s.a, sp: rand(150, 200) }); dhGive(dhReward(c, 25), s.x, s.y, 10); dhToast(`¡Un ${(ETYPES[s.ty] || {}).name || 'mob'} congelado!`, `Sale corriendo · ${DH_SECN.mob} ${got}/${tot}`, '#fca5a5'); }
+  if (s.type === 'mob') { const e = dhFakeMob(s.ty, s.x, s.y); DHX.mobs.push({ e, t: 0, a: s.a, sp: rand(150, 200) }); dhGive(dhReward(c, 25), s.x, s.y, 10); dhToast(`¡${(ETYPES[s.ty] || {}).name || 'Mob'} a la fuga!`, `Dormía dentro del bloque · ${DH_SECN.mob} ${got}/${tot}`, '#fca5a5'); }
   else if (s.type === 'chest') { dhGive(dhReward(c, 60), s.x, s.y, 22); dhToast('¡Cofre del tesoro!', `Lleno de gotas · ${DH_SECN.chest} ${got}/${tot}`, '#fde68a'); }
   else if (s.type === 'peng') { DHX.peng.push({ x: s.x, y: s.y, a: 0, hop: Math.random() * 6, k }); const n = dhSecN('peng');
     dhToast(n >= 8 ? '¡Los 8 pingüinos de Gunter!' : `¡Un pingüino de Gunter! (${n}/8)`, n >= 8 ? 'Gotas +130 % · ¡WENK!' : `Te sigue · gotas +${n * 10} %`, '#e9d5ff'); dhText(s.x, s.y - 30, '¡Wenk!', '#ffffff', 16, 1.2); }
@@ -1143,10 +1143,10 @@ function dhHudTop() {   // panel de las gotas (arriba a la izquierda); devuelve 
   panel(hx - 6, hy - 6, 252, 60);
   dhDropIcon(c, hx + 14, hy + 16, 1.25 + pu * 0.35);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = pu > 0 ? `rgb(${224 + pu * 31 | 0},${242 + pu * 13 | 0},255)` : '#e0f2fe'; c.font = `800 ${Math.round(22 + pu * 3)}px Segoe UI, sans-serif`; c.fillText(dhFmt(DHS.gotas), hx + 34, hy + 23);
-  c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText((dhTro() > 1 ? "" : "gotas · ") + `+${dhFmt(DHX.rate)}/s`, hx + 34, hy + 43);
+  c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText((dhTro() > 1 ? "" : "gotas · ") + `+${dhFmt(DHX.rate)}/s`, hx + 34, hy + 43, dhTro() > 2 ? 82 : 999);
   const n = DHS.sec.split('').filter(q => q === '1').length; c.textAlign = 'right'; c.fillStyle = '#fde68a'; c.font = 'bold 12.5px Segoe UI, sans-serif'; const se = `${n}/${DH_SEC.length}`, sw = c.measureText(se).width; c.fillText(se, hx + 238, hy + 43); dhIcon(c, 'lupa', hx + 238 - sw - 13, hy + 39, 20);
   c.fillStyle = dhIsFire(P.c) ? '#fdba74' : '#cbd5e1'; c.fillText(P.c.name, hx + 238, hy + 20); if (dhIsFire(P.c)) dhIcon(c, DHV.wkI, hx + 238 - c.measureText(P.c.name).width - 13, hy + 15, 20);
-  for (let i = 0; i < dhTro(); i++) dhIcon(c, DH_WORLDS[i].trophy[0], hx + 238 - sw - 38 - (dhTro() - 1 - i) * 17, hy + 39, 19);
+  for (let i = 0; i < dhTro(); i++) dhIcon(c, DH_WORLDS[i].trophy[0], hx + 238 - sw - (dhTro() > 2 ? 33 : 38) - (dhTro() - 1 - i) * (dhTro() > 2 ? 13.5 : 17), hy + 39, dhTro() > 2 ? 16 : 19);
   c.textAlign = 'left';
   return hy + 64;
 }

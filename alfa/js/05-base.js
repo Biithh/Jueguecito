@@ -60,7 +60,7 @@ function askDevPassword() {
   box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
   setTimeout(() => inp.focus(), 30);
 }
-function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = 'Modo developer: todos los personajes, dinero infinito y el modo Laboratorio en el selector de mapas.'; buildModeButtons(); $('coinsText').textContent = `${getCoins()} monedas`; if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
+function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu(); sfx('level'); $('bestText').textContent = 'Modo developer: todos los personajes, dinero infinito y el modo Laboratorio en el selector de mapas.'; buildModeButtons(); pintaMonedas(); if ($('menu').classList.contains('show') || lobbyPanel === 'menu') showDetail(lastCharIdx || 0); }
 { let taps = [];
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
@@ -213,7 +213,7 @@ const GUIDE = [['start', 'Batalla', 2], ['chars', 'Personajes', 1], ['maps', 'Ma
 const EDGE_CH = []; let EDGE_T = -1;
 const LB_PLACAS = [];   // placas de estación pintadas en este fotograma: [x, y, ancho, alto]
 function edgeChip(wx, wy, label, col, big, ico = -1) {
-  const x = wx - cam.x, y = wy - cam.y, m = 70, sube = tuto || state === 'netguest' ? 0 : lobbyHud.k || 0, top = tuto ? 105 : 76 - 38 * sube; if (x > m && x < VW - m && y > top && y < VH - 110) return false;
+  const x = wx - cam.x, y = wy - cam.y, m = 70, sube = tuto || state === 'netguest' ? 0 : lobbyHud.k || 0, top = tuto ? 105 : 76 - 38 * sube + (hudEst() ? 68 * (1 - sube) : 0); if (x > m && x < VW - m && y > top && y < VH - 110) return false;
   const cx2 = VW / 2, cy2 = VH / 2, a = Math.atan2(y - cy2, x - cx2), k = Math.min((VW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - (a < 0 ? 100 - 62 * sube : 100)) / Math.abs(Math.sin(a) || 1e-6)), kx = cx2 + Math.cos(a) * k, py0 = Math.max(top, cy2 + Math.sin(a) * k); let px = kx, py = py0;
   ctx.font = `bold ${big ? 15 : 12}px "Segoe UI Emoji", Segoe UI, sans-serif`; const w = ctx.measureText(label).width + 20 + (ico < 0 ? 0 : 19), h = big ? 30 : 24; ctx.textAlign = 'center';
   if (EDGE_T !== game.t) { EDGE_T = game.t; EDGE_CH.length = 0; } { const dir = kx < cx2 ? 1 : -1; for (let n = 0; n < 5; n++) { const o = EDGE_CH.find(q => Math.abs(q[1] - py) < 28 && Math.abs(q[0] - px) < (q[2] + w) / 2 + 8); if (!o) break; px = o[0] + dir * ((o[2] + w) / 2 + 9); } EDGE_CH.push([px, py, w]); } if (MOBILE) { const e = VW / innerWidth; if (px - w / 2 < 62 * e && py - h / 2 < 112 * e) py = 126 * e; } if (!big && !tuto) [px, py] = lbHueco(px, py, w, h);   // si dos señales caen en el mismo sitio, se ponen en fila
@@ -274,7 +274,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
   lab('ult', -64, full ? (MOBILE ? 'Ya la tienes: toca «Ulti»' : 'Ya la tienes: pulsa Q') : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
-  lab('opts', -96, ''); lab('ach', -116, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${getFrags()} gemas`); lab('syn', -108, 'Qué personajes combinan');
+  lab('opts', -96, ''); lab('ach', -116, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${miles(getFrags())} fragmentos`); lab('syn', -108, 'Qué personajes combinan');
   const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)
   if (me && !A && !lobbyPanel && guest && d2(me.x, me.y, L.start.x, L.start.y) < 140 * 140) { ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fdba74'; ctx.fillText('Solo el anfitrión puede empezar la partida', me.x - cx, me.y - cy - 34); }

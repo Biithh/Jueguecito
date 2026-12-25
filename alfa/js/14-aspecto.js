@@ -2985,7 +2985,7 @@ function drawHud() {
   ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
   const nw = Math.min(vw * 0.62, hnw); ctx.fillText(c.name, vx + 2, hy + 41, nw);
-  ctx.fillStyle = hudClaro(c.color); ctx.font = '13px Segoe UI, sans-serif';
+  ctx.fillStyle = hudClaro(c.color); ctx.font = hudEst() ? '600 15px Segoe UI, sans-serif' : '13px Segoe UI, sans-serif';
   ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
   hudMedalla(hx + 23, hy + 27, 29, c, P.xp / P.xpNext, P.level);
   }
@@ -3114,7 +3114,7 @@ function drawHud() {
   panel(tx - tw / 2, 18, tw, 60);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   ctx.fillText(fmtTime(game.t), tx, 44);
-  ctx.font = '13px Segoe UI, sans-serif';
+  ctx.font = est ? '600 15.5px Segoe UI, sans-serif' : '13px Segoe UI, sans-serif';
   let sub;
   if (game.phase === 'fight') { ctx.fillStyle = '#8e98a6'; sub = `Oleada ${game.wave} · descanso en ${Math.ceil(game.phaseT)} s`; }
   else if (game.phase === 'rest') { ctx.fillStyle = '#4ade80'; sub = `Descanso · oleada ${game.wave + 1} en ${Math.ceil(game.phaseT)} s`; }
