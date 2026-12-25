@@ -5,7 +5,7 @@
 // Todo sale de Q.dead y del reloj de la pantalla: no viaja nada por la red y el invitado lo ve igual.
 const CAE_VUELO = 0.16, CAE_SUELO = 0.66;
 function caeT(Q) { if (!Q.dead) { if (Q._caeT0) Q._vuelve = performance.now(); Q._caeT0 = 0; Q._caeS = null; return -1; } if (!Q._caeT0) { Q._caeT0 = performance.now(); Q._caeA = Q.angle || 0; } return (performance.now() - Q._caeT0) / 1000; }
-function caeUltimo() { return me && me.dead && (state === 'dead' || state === 'gameover'); }
+function caeUltimo() { return !FE.foto && me && me.dead && (state === 'dead' || state === 'gameover'); }
 function caeHoja(Q) {   // el personaje tal y como iba (con su ropa), en una hoja aparte para poder volcarlo
   if (Q._caeS) return Q._caeS; const suelta = !CAE_ENTERO.has(Q.c.id) && HEROES[Q.c.hero || Q.c.id] ? 1 : 0, N = 320, c = document.createElement('canvas'); c.width = c.height = N;
   asP(Q, () => withCtx(c.getContext('2d'), () => { ctx.save(); try { if (suelta) caeMiembros(Q.c, N / 2, Q.c.r * 2.2); drawAvatar(Q.c, N / 2, N / 2, 0, { t: 1.3, scale: 2.2, noShadow: true, tend: suelta }); } catch (e) { } ctx.restore(); }));
@@ -50,7 +50,7 @@ function caeCorro(dt) {   // cuando cae el último, los que estaban cerca se arr
     for (let j = 0; j < i; j++) { const o = L[j], dx = e.x - o.x, dy = e.y - o.y, q = Math.hypot(dx, dy) || 1, m = (e.r + o.r) * 1.02 - q; if (m > 0) { const k = Math.min(m, 60 * dt) / q; e.x += dx * k; e.y += dy * k; } } });
 }
 function caeSuelo(cx, cy) {   // debajo de los enemigos: los compañeros caídos, con lo que les falta para volver
-  if (game.lobby) return; for (const Q of players) { const t = caeT(Q); if (Q._vuelve) caeVuelta(Q, cx, cy); if (t < 0 || (Q === me && caeUltimo())) continue; caeCuerpo(Q, cx, cy, t);
+  if (game.lobby) return; for (const Q of players) { const t = caeT(Q); if (Q._vuelve) caeVuelta(Q, cx, cy); if (t < 0 || (Q === me && (FE.foto || caeUltimo()))) continue; caeCuerpo(Q, cx, cy, t);
     if (Q.respawnT > 0 && t > 0.8) { const x = Q.x - cx - Math.cos(Q._caeA) * 36, y = Q.y - cy - Math.sin(Q._caeA) * 36, R = 34, f = clamp(1 - Q.respawnT / 10, 0, 1); ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(6,8,16,.6)'; circle(x, y, R); ctx.stroke(); ctx.lineWidth = 3.4; ctx.strokeStyle = Q.c.color; ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.max(0.02, f) * TAU); ctx.stroke(); ctx.restore(); } }
 }
 function caeCamara(k, cx, cy) {   // acercamiento al último caído, con una sacudida corta en el golpe

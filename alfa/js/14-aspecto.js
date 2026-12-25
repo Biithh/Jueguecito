@@ -1260,7 +1260,7 @@ function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
   ctx.fillStyle = palette === 'red' ? 'rgba(254,202,202,.85)' : palette === 'pink' ? 'rgba(251,207,232,.9)' : 'rgba(191,219,254,.8)'; circle(ox, oy, Math.max(4, w * 0.7 * wob)); ctx.fill();
 }
 
-function drawPlayer(cx, cy) {
+function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
   if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
@@ -2561,7 +2561,7 @@ function render() {
     const n = me.pendingUps, txt = `${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, x = VW / 2 - w / 2, y = 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, VW / 2, y + 21); ctx.textAlign = 'left';
   }
-  if (!caeUltimo() || caeT(me) < 0.3) drawHud(); caeAire(cx, cy);
+  if (!FE.foto && state !== 'gameover' && (!caeUltimo() || caeT(me) < 0.3)) drawHud(); caeAire(cx, cy);
   if (emoteWheel) drawEmoteWheel();
   if (toolWheel && performance.now() - toolWheel.t0 > 230) drawToolWheel();
   else if (state === 'playing' || state === 'netguest') drawCrosshair();

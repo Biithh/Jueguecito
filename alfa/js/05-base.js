@@ -544,7 +544,7 @@ function pauseGame() {
   mouse.down = false; keys.clear();
   $('pauseGrandes').innerHTML = [['Tiempo', 'hourglass', '#38bdf8', fmtTime(game.t)], ['Oleada', 'flame', '#f97316', game.wave], ['Eliminados', 'sword', '#f43f5e', stats.kills], ['Daño total', 'burst', '#facc15', miles(stats.damage)]].map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b>${g[3]}</b><em>${g[0]}</em></div>`).join(''); iconPinta($('pauseGrandes'));
   fichaHtml('pause'); $('pauseList').innerHTML = upgradesHtml(); iconPinta($('pauseList'));
-  showOverlay('pause');
+  showOverlay('pause'); listaMas($('pauseList'));
 }
 function fichaHtml(id) {   // ficha del personaje en la pausa y al final: retrato, nombre, arma, nivel y sus tres acciones
   const c = P.c, el = $(id + 'Ficha'), n = Object.values(P.upgrades).reduce((s, u) => s + (u.n || 1), 0); el.style.setProperty('--pc', c.color);
@@ -568,7 +568,8 @@ function showGameOver(quit) {
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) { store('asedio_mejor', String(game.t)); CD.fiestaP = true; }   // en la base te esperan fuegos artificiales
-  $('recordText').textContent = record ? '¡Nuevo récord!' : `Récord: ${fmtTime(best)}`;
+  if (record) $('overTitle').textContent = '¡Nuevo récord!';
+  $('recordText').textContent = record ? (best > 0 ? `Tu marca anterior: ${fmtTime(best)}` : 'Tu primera marca en el tablero') : best > 0 ? `Récord: ${fmtTime(best)}` : '';
   const rows = [
     ['Personaje', P.c.name], ['Modo', (MODES[game.mode] || MODES.normal).name], ['Tiempo', fmtTime(game.t)],
     ['Oleada', game.wave], ['Nivel', P.level],
@@ -586,7 +587,7 @@ function showGameOver(quit) {
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
   $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList'));
-  showOverlay('over');
+  finEscena(quit, gk, record); showOverlay('over');
 }
 function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor
   for (const s of document.querySelectorAll('.opts select')) { let d = s.nextElementSibling; if (!d) { d = document.createElement('div'); d.className = 'seg'; for (const o of s.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', ev => { ev.preventDefault(); s.value = b.dataset.v; s.dispatchEvent(new Event('input')); opSegmentos(); sfx('pickup'); }); d.appendChild(b); } s.after(d); } for (const b of d.children) b.classList.toggle('on', b.dataset.v === s.value); }
