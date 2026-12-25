@@ -1472,10 +1472,17 @@ const FORGE = [
   { name: 'Cadenas', tag: 'Control', desc: 'Cadenas que atrapan y aturden 2,5 s a todos los enemigos cercanos.' },
   { name: 'Imán', tag: 'Utilidad', desc: 'Atrae hacia ti toda la experiencia que hay en pantalla.' },
 ];
+const FORGE_YO = [...FORGE, { name: 'Tren', tag: 'Ataque', desc: 'Una locomotora con dos vagones que arrolla a todos los que pilla en línea recta: 240 de daño.' }];
+const forgeLista = Q => Q && Q.c.id === 'yo' ? FORGE_YO : FORGE;   // qué objetos puede elegir
+const conAnillo = Q => !!Q && (Q.c.id === 'forjadora' || (Q.c.id === 'yo' && (Q.yoW | 0) === 1)), esForja = Q => !!Q && (Q.c.id === 'forjadora' || Q.c.id === 'yo');   // lleva el anillo puesto / lo que crea es luz sólida
+function forgeLanza() {   // crea el objeto elegido
+  if (P.c.id !== 'yo') { forgeCreate(P.forgeSel); return; }
+  P.abCd = abilityCd(); withAnim(0, () => { const cd = P.abCd; AIX.yo.crea(); P.abCd = cd; });
+}
 function forgeCreate(i) {
   Fulgor.cast(P,0); Pulsos.cast(P,0);
   P.abCd = abilityCd(); stats.abilities++;
-  const a = P.angle, nm = FORGE[i].name;
+  const a = P.angle, nm = forgeLista(P)[i].name;
   if (i === 0) P.saw = { t: 5 * P.forgeLong, t0: 5 * P.forgeLong, x: P.x + Math.cos(a) * 60, y: P.y + Math.sin(a) * 60, tick: 0, rot: 0 };
   else if (i === 1) for (let k = 0; k < 4; k++) bulletOut(P.x, P.y, a + (k - 1.5) * 0.35, 520, 40 * P.wDmg, { life: 2.5, r: 7, color: '#4ade80', knock: 10, style: 'missile', homing: 5, boom: { r: 75, k: 1 } });
   else if (i === 2) P.turret = { x: clamp(P.x + Math.cos(a) * 55, 20, WORLD.w - 20), y: clamp(P.y + Math.sin(a) * 55, 20, WORLD.h - 20), t: 8 * P.forgeLong, t0: 8 * P.forgeLong, cd: 0, ang: a };
@@ -1504,12 +1511,12 @@ function openForge() {
   P.forgeHold = null; mouse.down = false;
   if (P !== me) { netSendTo(grOf(P), { k: 'forge', sel: P.forgeSel }); return; }   // el menú se abre en la pantalla del invitado
   if (players.length < 2) state = 'forge';   // en solitario se pausa; en online la partida sigue
-  buildForgeCards(P.forgeSel, i => { P.forgeSel = i; closeForge(); addText(P.x, P.y - 40, 'Objeto: ' + FORGE[i].name, '#4ade80', 16, true); });
+  buildForgeCards(P.forgeSel, i => { P.forgeSel = i; closeForge(); addText(P.x, P.y - 40, 'Objeto: ' + forgeLista(P)[i].name, '#4ade80', 16, true); });
 }
 function buildForgeCards(sel, onPick) {
   const wrap = $('forgeCards'); wrap.innerHTML = '';
   $('forgeDesc').textContent = 'Pasa el ratón por encima de un objeto para ver qué hace.';
-  FORGE.forEach((f, i) => {
+  forgeLista(me).forEach((f, i) => {
     const el = document.createElement('button');
     el.className = 'card forge' + (i === sel ? ' sel' : '');
     el.innerHTML = `<div class="rarity" style="color:#4ade80">${f.tag}</div><div class="up-name">${f.name}</div>`;

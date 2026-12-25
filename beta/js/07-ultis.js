@@ -288,7 +288,7 @@ function useUlt() {
     P.paintStorm = { t: 6, acc: 0 };
     rings.push({ x: P.x, y: P.y, r: 0, max: 380, t: 0, life: 0.6, color: P.c.color });
   } else if (id === 'recluta') {
-    const others = CHARS.filter(c => c.id !== 'recluta');
+    const others = CHARS.filter(c => c.id !== 'recluta' && !oculto(c.id));
     const c = others[Math.floor(Math.random() * others.length)];
     const a = P.angle + Math.PI / 2, x = clamp(P.x + Math.cos(a) * 70, 40, WORLD.w - 40), y = clamp(P.y + Math.sin(a) * 70, 40, WORLD.h - 40);
     markers.push({ x, y, t: 0, life: 1.9, r: 46, color: '#c084fc', rift: true, seed: Math.random() });   // grieta de Fortnite (85-jonesy.js)

@@ -22,7 +22,7 @@ window.nexo=(()=>{
      if(!el.hidden) count++;
    }
    showcase();
-   search.lastChild.textContent=count?count+' / '+CHARS.length:'Sin resultados';
+   search.lastChild.textContent=count?count+' / '+aLaVista().length:'Sin resultados';
  }
  input.oninput=filter;
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){input.value='';filter();input.blur()}};

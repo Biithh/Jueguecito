@@ -129,7 +129,7 @@ function cdExpuesto(k, c, a) {   // ficha de un expositor, dibujada una vez (com
 }
 function cdVest(x, y) {   // rotonda: seis personajes expuestos que van cambiando y el tuyo en el centro
   if (!cdSee(x, y, 200)) return; const t = game.t, g = ctx, f = (t / 9) % 1, sc = Math.min(1, f * 14, (1 - f) * 14), lp = Math.floor(t / 9);
-  for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.52, px = x + Math.cos(a) * 97, py = y + Math.sin(a) * 97, c = CHARS[(k * 11 + 3 + lp * 7) % CHARS.length], im = cdExpuesto(k, c, a + Math.PI); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * sc; g.drawImage(cdSoft(cdTono(rkHex(c.color))), px - 34, py - 34, 68, 68); g.restore(); if (im && sc > 0.05) g.drawImage(im, px - 55 * sc, py - 55 * sc, 110 * sc, 110 * sc); }
+  for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.52, px = x + Math.cos(a) * 97, py = y + Math.sin(a) * 97, c0 = CHARS[(k * 11 + 3 + lp * 7) % CHARS.length], c = oculto(c0.id) ? CHARS[0] : c0, im = cdExpuesto(k, c, a + Math.PI); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * sc; g.drawImage(cdSoft(cdTono(rkHex(c.color))), px - 34, py - 34, 68, 68); g.restore(); if (im && sc > 0.05) g.drawImage(im, px - 55 * sc, py - 55 * sc, 110 * sc, 110 * sc); }
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 + 0.12 * Math.sin(t * 2.4); g.drawImage(cdSoft('255,222,130'), x - 56, y - 56, 112, 112); g.strokeStyle = '#ffeeb0'; g.lineWidth = 2; for (let k = 0; k < 2; k++) { const q = (t * 0.5 + k / 2) % 1; g.globalAlpha = 0.8 * (1 - q); g.beginPath(); g.arc(x, y, 14 + q * 18, 0, TAU); g.stroke(); } g.restore();
   drawAvatar(me.c, x, y, t * 0.9, { t, scale: 1.4, noShadow: true, preview: true });
 }
@@ -207,9 +207,9 @@ function cdAir(cx, cy) {
     if (cx + VW > 1850 && cy + VH > 1150) for (let i = 0; i < 26; i++) { const sp = 26 + srnd(i, 111) * 26, wx = 1870 + (srnd(i, 112) * 660 + t * sp) % 660, wy = 1200 + (srnd(i, 113) * 430 + t * sp * 0.45) % 430; if (!cdSee(wx, wy, 6)) continue; const z = 2.4 + srnd(i, 114) * 2.4; g.globalAlpha = 0.9 * Math.min(1, (wx - 1870) / 40, (2530 - wx) / 40); g.drawImage(cdSoft('255,255,255'), wx - z, wy - z, z * 2, z * 2); }   // copos sobre el reino helado
   }
   mvAire(g, t, low, noc, cx, cy);
-  cdNoche(g, t); cdOnda(g, t, cdTono(cdTema()[0])); cdFiesta(g, t, low);
+  cdNoche(g, t); cdOnda(g, t, cdTono(cdTema()[0])); cdFiesta(g, t, low); Secreto.aire(g, t);
   g.restore(); g.globalAlpha = 1;
-  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn() && !Capsula.enBase()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna
+  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn() && !Secreto.cine() && !Capsula.enBase()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna
 }
 const CD_LABELS = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse

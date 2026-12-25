@@ -12,10 +12,10 @@
  }
  function btn(el,fn){el.onclick=fn;return el}
  const top=[17,115,41,27,79,56,81,82,3,26,99,18,22,20,40,59,132,34,65,57,115,113,129,50,91,55];
- const roster=[...new Set([...Firma.ids.map(id=>CHARS.find(c=>c.id===id)),...top.map(i=>CHARS[i]),...CHARS])];
+ const todos=[...new Set([...Firma.ids.map(id=>CHARS.find(c=>c.id===id)),...top.map(i=>CHARS[i]),...CHARS])],roster=()=>todos.filter(c=>!oculto(c.id));
  const base=c=>skMake(c,SKINS[c.id]?.[0].id);
  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
- function exhibits(tab,back,list=roster,page=0){
+ function exhibits(tab,back,list=roster(),page=0){
   const enemy=tab==='Horda',styles=tab==='Estilos',aim=tab==='Puntería',auras=tab==='Auras';
   const big=CHARS[3],gods=GZ_STYLES.map(([id,n])=>[big,n,{gzView:id,gzPhase:3},'GODZILLA']);
   const looks=[...gods,...[1,2,3,4].map(f=>[big,'Shin · Fase '+f,{gzView:'shin',gzPhase:f},'EVOLUCIÓN']),
@@ -84,19 +84,19 @@
  }
  function compare(page=0,term=''){
   home.style.setProperty('--tone','#6be7dc');
-  home.innerHTML=`<main class="review"><header><strong>✦　ASEDIO</strong><small>GALERÍA　 /　 ${CHARS.length} PERSONAJES</small><button>← Volver</button></header>
+  home.innerHTML=`<main class="review"><header><strong>✦　ASEDIO</strong><small>GALERÍA　 /　 ${aLaVista().length} PERSONAJES</small><button>← Volver</button></header>
   <div class="reviewNav"><h2>Antes y ahora</h2><input placeholder="Buscar personaje o técnica" aria-label="Buscar en la galería"><button aria-label="Anterior">←</button><b></b><button aria-label="Siguiente">→</button></div><section></section></main>`;
   btn(home.querySelector('header button'),()=>book(current));
   const [prev,next]=home.querySelectorAll('.reviewNav button'),input=home.querySelector('input'),grid=home.querySelector('section');
-  let matches=roster;
+  let matches=roster();
   for(let mode of ['Puntería','Estilos','Horda','Auras']){
-   const b=btn(document.createElement('button'),()=>exhibits(mode,()=>compare(page,term),matches.length?matches:roster,['Puntería','Auras'].includes(mode)?page:0));
+   const b=btn(document.createElement('button'),()=>exhibits(mode,()=>compare(page,term),matches.length?matches:roster(),['Puntería','Auras'].includes(mode)?page:0));
    b.textContent=mode;home.querySelector('header').append(b)
   }
   input.value=term;
   function refresh(n){
    term=input.value;
-   const list=roster.filter(c=>fold([c.name,c.weapon,...Pulsos.kit(c).map(q=>q?.name)].join(' ')).includes(fold(term)));
+   const list=roster().filter(c=>fold([c.name,c.weapon,...Pulsos.kit(c).map(q=>q?.name)].join(' ')).includes(fold(term)));
    matches=list;
    const max=Math.max(1,Math.ceil(list.length/6)),num=k=>String(k).padStart(2,'0');
    page=(n+max)%max;
@@ -118,7 +118,7 @@
   home.style.setProperty('--tone',c.color);
   home.innerHTML=`<main class="tech"><header><strong>✦　ASEDIO</strong><small>8.2　 /　 HABILIDADES</small><button>← Volver</button></header>
     <div class="lab"><div class="stage"><canvas width="920" height="920"></canvas><div><small>EFECTO DE ACTIVACIÓN</small><h2></h2></div></div>
-    <article><small>FICHA　${String(index+1).padStart(3,'0')}　 /　 ${CHARS.length}</small><h1>${c.name}</h1><p>${c.weapon}　 ·　 ${c.hp} PV</p><section></section>
+    <article><small>FICHA　${String(index+1).padStart(3,'0')}　 /　 ${aLaVista().length}</small><h1>${c.name}</h1><p>${c.weapon}　 ·　 ${c.hp} PV</p><section></section>
     <div class="aRow"><button class="bright">Vestuario　→</button><button>Ver galería</button></div></article></div></main>`;
   const select=q=>home.querySelector(q);
   btn(select('header button'),back);
@@ -156,7 +156,7 @@
     if(style==='shin')options('Fase',[1,2,3,4].map(f=>[f,'Fase '+f]),phase,v=>skills(hero,back,slot,equipped,style,+v))
   }
   btn(select('.aRow button'),()=>openWardrobe(hero));
-  btn(select('.aRow button:last-child'),()=>compare(Math.floor(roster.indexOf(hero)/6)));
+  btn(select('.aRow button:last-child'),()=>compare(Math.floor(roster().indexOf(hero)/6)));
   const cv=select('canvas'),g=cv.getContext('2d'),art=Taller.icon(c,false,520,Math.PI/2,{gzView:style,gzPhase:phase});
   const form=['psiquico','sonrisa','kaiju'].includes(c.id)?Taller.icon(c,false,520,Math.PI/2,{pl:{overflow:1},trueForm:true,lit:1,gzView:style,gzPhase:phase}):null;
   let start=performance.now(),slot=selected;
@@ -202,7 +202,7 @@
    <h1>${c.name}</h1><p class="aOrigin">${saga[current]||Atlas.source(c.atlas)}</p>
    <div class="aTags"><b>${ROLES.find(q=>q[0]===roleOf(c.id))[1]}</b><span>${c.weapon}</span><span>${c.hp} PV</span></div>
    <p class="aDesc"><b>${c.ult.name}</b>　${c.ult.desc}</p>
-   <div class="aRow"><button class="bright" data-a="trial">${open?'Jugar retos':'Probar en la base'}　→</button><button data-a="menu">Vestuario · ${CHARS.length}</button><button data-a="map">Mapas</button></div></article></div>
+   <div class="aRow"><button class="bright" data-a="trial">${open?'Jugar retos':'Probar en la base'}　→</button><button data-a="menu">Vestuario · ${aLaVista().length}</button><button data-a="map">Mapas</button></div></article></div>
    <footer><div class="chapters"></div><div class="aList"></div><div class="aBottom"><span></span><span>←　→　 Cambiar personaje　 ·　 Esc　Nexo</span></div></footer></main>`;
    const find=k=>home.querySelector('[data-a='+k+']');
    btn(find('base'),()=>home.close());

@@ -2755,4 +2755,5 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Repaso visual: guantelete de Thanos y unas 25 piezas mal puestas más.
 - Fuerza (**cambia el equilibrio, pedido por el usuario**): subidos Kirby, Tracer, Lúcio, Escarcha, Spider-Man, David, Bugs, Duo, Johnny, Cuphead, Mono, Jett y Hanzo; bajados Alien X, Speed Blaster, Anakin, EVA-01, Sun Wukong y Ant-Man.
 - Personaje del usuario (`yo`): tres armas, Smints y ulti provisional. Probado con ataque, técnicas, C y ulti, en línea simulado, móvil y versus; los 328 personajes, sin errores.
-- Pendiente del usuario: nombre y ulti de su personaje.
+- Desbloqueo secreto (espada + centro de la plaza), oculto del todo hasta conseguirlo; anillo con el menú de creaciones de Linterna Verde; ulti que mata de un golpe salvo a jefes. Probado en ordenador, móvil simulado e invitado simulado. Partida perfecta en Experto: entre 139.000 y 157.000 puntos sin usar la grieta, así que el reto se puede superar en las tres canciones.
+- Pendiente del usuario: nombre de su personaje.

@@ -376,7 +376,7 @@ function useAbility() {
   if(P?.flightBuzz)return;
   evoAbilityHook();
   if (P && P.c.id === 'mercenario' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }
-  if (P && P.c.id === 'forjadora' && state === 'playing') { if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
+  if (conAnillo(P) && state === 'playing') { if (P.bot && P.c.id === 'yo') { if (P.abCd > 0 || P.dash || P.windup) return; P.forgeSel = [0, 1, 3, 8, 9, 10, 13][Math.floor(Math.random() * 7)]; forgeLanza(); return; } if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
   if (P && P.c.id === 'mancha' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.diveHold = true; return; }   // mantener para bucear en la pintura
   if (P && ((P.c.id === 'aracnido' && !skOf(P)) || P.c.id === 'capitan') && state === 'playing' && !P.zip) { Fulgor.cast(P,0); Pulsos.cast(P,0); webAttach(); return; }   // mantener para balancearse
   if (P && P.c.id === 'piccolo' && state === 'playing') { if (P.abCd > 0 || P.pcCh > 0 || P.dash || P.breath || P.jump) return; Fulgor.cast(P,0); Pulsos.cast(P,0); pcBeam(); stats.abilities++; return; }   // mantener para cargar el Makankosappo
@@ -801,7 +801,7 @@ function releaseAbility() {
   if (P && P.forgeHold && state === 'playing') {     // Forjadora: al soltar rápido, crea el objeto elegido
     P.forgeHold = null;
     if (P.abCd > 0 || P.dash || P.windup) { addText(P.x, P.y - 40, 'Recargando…', '#94a3b8', 13, true, 0.6); return; }
-    forgeCreate(P.forgeSel);
+    if (conAnillo(P)) forgeLanza();
     return;
   }
   if (P && P.kiCharge && state === 'playing') {      // Guerrero: suelta la onda cargada

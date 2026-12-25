@@ -1279,7 +1279,7 @@ function drawPlayer(cx, cy) {
     ctx.restore();
     return;
   }
-  if (c.id === 'forjadora' && P.boost > 0) glCarDraw(P, x, y);   // coche de luz (43-forjadora.js)
+  if (esForja(P) && P.boost > 0) glCarDraw(P, x, y);   // coche de luz (43-forjadora.js)
   else if (false) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(P.carAng);
     ctx.globalAlpha = 0.85; ctx.fillStyle = 'rgba(74,222,128,.3)'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3;
@@ -1298,7 +1298,7 @@ function drawPlayer(cx, cy) {
   ctx.drawImage(SHADOW, x - P.r * 1.1 * SU.k + 5, y + P.r * 0.25 + SU.d, P.r * 2.3 * SU.k, P.r * 1.05 * SU.k);
   if (P.fury > 0) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 12); ctx.fillStyle = '#facc15'; circle(x, y, P.r + 10); ctx.fill(); ctx.globalAlpha = 1; }
   if (P.aura > 0 && c.id !== 'aura') { ctx.globalAlpha = 0.18 + 0.08 * Math.sin(game.t * 5); ctx.fillStyle = '#4ade80'; circle(x, y, P.r + 7); ctx.fill(); ctx.globalAlpha = 1; }
-  if ((P.boost > 0 && c.id !== 'forjadora') || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
+  if ((P.boost > 0 && !esForja(P)) || (c.id === 'centella' && P.moving)) {   // estelas de velocidad
     ctx.strokeStyle = P.boost > 0 ? 'rgba(250,204,21,.7)' : 'rgba(250,204,21,.3)'; ctx.lineWidth = 2;
     const m = Andares.dame({ pl: P }, game.t).m, cm = Math.cos(m), sm = Math.sin(m);   // por detrás, según hacia dónde corre
     for (let i = -1; i <= 1; i++) { const bx = x - sm * i * 9 - cm * 14, by = y + cm * i * 9 - sm * 14, L = 24 + 7 * Math.sin(game.t * 23 + i * 2.1); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - cm * L, by - sm * L); ctx.stroke(); }
@@ -1810,7 +1810,7 @@ function cabezaBala(b, x, y, a) {
       ctx.restore(); break;
     case 'fist':
       if (P && P.c.id === 'mapache') { drawRigbyFist(b, x, y); break; }
-      if (P && P.c.id === 'forjadora') { drawGlFist(b, x, y); break; }
+      if (esForja(P)) { drawGlFist(b, x, y); break; }
       if (P && P.c.id === 'escudera') { drawBrWhip(b, x, y); break; }
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#4ade80'; circle(0, 0, b.r * 1.7); ctx.fill(); ctx.globalAlpha = 1;
@@ -1824,7 +1824,7 @@ function cabezaBala(b, x, y, a) {
       if (irOwn(b)) { drawIrRepulsor(b, x, y, a); break; }   // repulsor de Armadura (83-ironman.js)
       if (b.ard) { drawArBall(b, x, y); break; }
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
-      if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
+      if (esForja(P)) { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
@@ -1952,7 +1952,7 @@ function cabezaBala(b, x, y, a) {
       if (b.tlDrill) { tlDrawShot(b, x, y, a); break; }   // taladro lanzado (94-taladro.js)
       if (b.mk) { drawMkMissile(b, x, y, a); break; }
       if (irOwn(b)) { drawIrMissile(b, x, y, a); break; }   // micromisil de Armadura
-      if (P && P.c.id === 'forjadora') { drawGlMissile(b, x, y); break; }   // misil de luz (43-forjadora.js)
+      if (esForja(P)) { drawGlMissile(b, x, y); break; }   // misil de luz (43-forjadora.js)
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.fillStyle = b.color || '#4ade80'; circle(-10, 0, 8); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2616,7 +2616,7 @@ function drawPlayerUnder(cx, cy) {
     Alientos.choque();   // la salpicadura del final va entera, sin recortar
     if (P.tailBeam) { const tip = kaijuTailTip(); drawBeam(tip.x - cx, tip.y - cy, b.tailAng, b.len * 0.8, w * 0.6, fade, P.pinkMode ? 'pink' : P.redMode > 0 ? 'red' : 'purple'); }
   }
-  if (P.turret && P.c.id === 'forjadora') glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)
+  if (P.turret && esForja(P)) glTurretDraw(P, cx, cy);   // torreta de luz (43-forjadora.js)
   else if (P.turret) {
     const tr = P.turret, x = tr.x - cx, y = tr.y - cy;
     ctx.save(); ctx.globalAlpha = Math.min(1, tr.t * 2);
@@ -2669,7 +2669,7 @@ function drawPlayerOver(cx, cy) {
     ctx.beginPath(); ctx.ellipse(x, y + 5, 5, 4, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  if (P.saw && P.c.id === 'forjadora') glSawDraw(P, cx, cy);   // sierra de luz unida al anillo (43-forjadora.js)
+  if (P.saw && esForja(P)) glSawDraw(P, cx, cy);   // sierra de luz unida al anillo (43-forjadora.js)
   else if (P.saw) {
     const sw = P.saw, x = sw.x - cx, y = sw.y - cy;
     ctx.save(); ctx.translate(x, y); ctx.rotate(sw.rot);
@@ -2791,7 +2791,7 @@ function drawHud() {
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
-  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = (!!game.lobby && (cdCineOn() || Secreto.cine())) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
@@ -3126,7 +3126,7 @@ function drawAbilityBox() {
   else if (P.rush) st = '¡Arrasando!';
   else if (c.id === 'tinta') st = `Ahora: ${INK_SHOTS[P.shotIdx].name}`;
   else if (c.id === 'mercenario') st = `Ahora: ${P.mode} · clic derecho para cambiar`;
-  else if (c.id === 'forjadora') st = `Objeto: ${FORGE[P.forgeSel].name} · mantén para cambiar`;
+  else if (conAnillo(P)) st = c.id === 'yo' ? 'Mantén para elegir otra' : `Objeto: ${FORGE[P.forgeSel].name} · mantén para cambiar`;
   else if (c.id === 'centella' && left <= 0) st = 'Mantén clic derecho y suelta';
   else if (c.id === 'gloton') st = P.inhale ? '¡Aspirando!' : 'Mantén para aspirar';
   else if (c.id === 'aracnido' && !c.skin) st = P.web ? '¡Balanceándote! Suelta para salir disparado' : 'Mantén para lanzar la telaraña';

@@ -94,7 +94,7 @@ const Versus = (() => {
     vigila(Q);
   }
   function creaBot() {
-    const L = CHARS.map((c, i) => i).filter(i => CHARS[i].id !== me.c.id && CHARS[i].id !== me.c.de), k = CHARS.findIndex(c => c.id === OPT.vsR), i = k >= 0 ? k : L[floor(Math.random() * L.length)];
+    const L = CHARS.map((c, i) => i).filter(i => CHARS[i].id !== me.c.id && CHARS[i].id !== me.c.de && !(oculto(CHARS[i].id))), k = CHARS.findIndex(c => c.id === OPT.vsR), i = k >= 0 ? k : L[floor(Math.random() * L.length)];
     const Q = makePlayer(CHARS[i], me.x + 200, me.y); Q.idx = 1; Q.bot = 1; Q.skinReq = ''; initPlayerExtras(Q);
     Q.inp = { keys: new Set(), tapped: new Set(), mouse: { x: 0, y: 0, rx: 0, ry: 0, down: false, tap: 0, strumTap: false, tapTime: 0 }, aimX: Q.x + 100, aimY: Q.y }; Q.view = { x: Q.x - 640, y: Q.y - 360, w: 1280, h: 720 }; players = players.concat([Q]);
   }
@@ -192,7 +192,7 @@ const Versus = (() => {
   function redPaso(dt) { if (on()) game.vs.t += dt; }
   // ---------------------------------------------------------------- mesa de mapas
   function opciones(el) {
-    const L = CHARS.map((c, i) => [c.name, c.id]).sort((a, b) => a[0].localeCompare(b[0], 'es')), [a, b] = (store('asedio_vs') || '0,0').split(','), hay = net.role === 'host' && net.peers.length;
+    const L = CHARS.filter(c => !(oculto(c.id))).map(c => [c.name, c.id]).sort((a, b) => a[0].localeCompare(b[0], 'es')), [a, b] = (store('asedio_vs') || '0,0').split(','), hay = net.role === 'host' && net.peers.length;
     const d = document.createElement('div'); d.className = 'vsop'; d.innerHTML = hay ? '<b class="vsok">Tu amigo está conectado: os enfrentáis entre vosotros.</b>' : `<label>Rival <select id="vsR"><option value="">Al azar</option>${L.map(q => `<option value="${q[1]}"${OPT.vsR === q[1] ? ' selected' : ''}>${q[0]}</option>`).join('')}</select></label><span class="vsdif">${DIF.map((q, i) => `<button data-i="${i}" class="${(OPT.vsD ?? 1) === i ? 'sel' : ''}">${q.n}</button>`).join('')}</span>`;
     if (+a || +b) { const s = document.createElement('small'); s.textContent = `Duelos: ${a} ganados · ${b} perdidos`; d.append(s); } el.append(d); if (hay) return;
     d.querySelector('#vsR').addEventListener('change', e => { OPT.vsR = e.target.value; saveOpt(); }); d.querySelectorAll('.vsdif button').forEach(x => x.addEventListener('click', () => { OPT.vsD = +x.dataset.i; saveOpt(); d.querySelectorAll('.vsdif button').forEach(y => y.classList.toggle('sel', y === x)); sfx('pickup'); }));
