@@ -374,10 +374,10 @@ function moveDir() {
 function useAbility() {
   if (Capsula.dentro() || Umbral.dentro() || Jefes.quieto()) return;
   if(P?.flightBuzz)return;
-  if (P && state === 'playing' && AIX[P.c.id]?.combo?.()) return;   // El Creador: Q + clic derecho, la ulti de su arma (yo-ultis.js)
+  if (P && state === 'playing' && AIX[P.c.id]?.combo?.()) return;
   evoAbilityHook();
   if (P && P.c.id === 'mercenario' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.mode = P.mode === 'pistolas' ? 'katanas' : 'pistolas'; P.fireCd = 0.1; addText(P.x, P.y - 40, P.mode === 'katanas' ? 'Katanas' : 'Pistolas', P.c.color, 16, true, 0.7); sfx('reload'); return; }
-  if (conAnillo(P) && state === 'playing') { if (P.bot && P.c.id === 'yo') { if (P.abCd > 0 || P.dash || P.windup) return; P.forgeSel = [0, 1, 3, 8, 9, 10, 13][Math.floor(Math.random() * 7)]; forgeLanza(); return; } if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
+  if (conAnillo(P) && state === 'playing') { if (P.bot && AIX[P.c.id]?.elige) { if (P.abCd > 0 || P.dash || P.windup) return; P.forgeSel = AIX[P.c.id].elige(); forgeLanza(); return; } if (!P.forgeHold) P.forgeHold = { t: 0 }; return; }   // toque = crear, mantener 2 s = menú
   if (P && P.c.id === 'mancha' && state === 'playing') { Fulgor.cast(P,0); Pulsos.cast(P,0); P.diveHold = true; return; }   // mantener para bucear en la pintura
   if (P && ((P.c.id === 'aracnido' && !skOf(P)) || P.c.id === 'capitan') && state === 'playing' && !P.zip) { Fulgor.cast(P,0); Pulsos.cast(P,0); webAttach(); return; }   // mantener para balancearse
   if (P && P.c.id === 'piccolo' && state === 'playing') { if (P.abCd > 0 || P.pcCh > 0 || P.dash || P.breath || P.jump) return; Fulgor.cast(P,0); Pulsos.cast(P,0); pcBeam(); stats.abilities++; return; }   // mantener para cargar el Makankosappo

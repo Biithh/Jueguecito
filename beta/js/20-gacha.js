@@ -9,7 +9,7 @@ const RARITY = {   // probabilidad, fragmentos si sale repetido, fragmentos para
 };
 const RAR_ORDER = ['comun', 'raro', 'epico', 'legendario'];
 function charRarity(id) { const p = PRICES[id] || 0; return p <= 4500 ? 'comun' : p <= 5700 ? 'raro' : p <= 6600 ? 'epico' : 'legendario'; }
-function gachaPool(r) { return CHARS.filter(c => PRICES[c.id] && !Secreto.es(c.id) && charRarity(c.id) === r).map(c => c.id); }
+function gachaPool(r) { return CHARS.filter(c => PRICES[c.id] && !c.fijo && charRarity(c.id) === r).map(c => c.id); }
 function getFrags() { return parseInt(store('asedio_frag') || '0', 10) || 0; }
 function setFrags(v) { store('asedio_frag', String(Math.max(0, Math.floor(v)))); }
 function getPity() { return parseInt(store('asedio_pity') || '0', 10) || 0; }
@@ -42,7 +42,7 @@ function gachaPull(n) {
   return out;
 }
 function gachaRedeem(id) {   // canjear fragmentos por un personaje concreto
-  const cost = RARITY[charRarity(id)].cost; if (Secreto.es(id) || isUnlocked(id) || getFrags() < cost) return false;
+  const cost = RARITY[charRarity(id)].cost; if (charById(id).fijo || isUnlocked(id) || getFrags() < cost) return false;
   setFrags(getFrags() - cost); unlockChar(id); sfx('level'); return true;
 }
 // ---------- la máquina (se dibuja en la base y en el panel)
@@ -80,7 +80,7 @@ function buildGachaPanel() {
 }
 function buildGachaShop() {   // canjear fragmentos por un personaje o una variante concretos
   const frags = getFrags(), orden = (a, b) => RAR_ORDER.indexOf(b.rar) - RAR_ORDER.indexOf(a.rar), T = Armario.todas(), box = $('gachaShop');
-  const P1 = CHARS.filter(c => !isUnlocked(c.id) && !Secreto.es(c.id)).map(c => ({ c, rar: charRarity(c.id), name: c.name, col: c.color })).sort(orden), V = T.filter(v => isUnlocked(v.de) && !Armario.tiene(v.de, v.id)).map(v => ({ v, rar: v.rar, name: v.name, col: Armario.ficha(v).color, sub: CHARS.find(c => c.id === v.de).name })).sort(orden);
+  const P1 = CHARS.filter(c => !isUnlocked(c.id) && !c.fijo).map(c => ({ c, rar: charRarity(c.id), name: c.name, col: c.color })).sort(orden), V = T.filter(v => isUnlocked(v.de) && !Armario.tiene(v.de, v.id)).map(v => ({ v, rar: v.rar, name: v.name, col: Armario.ficha(v).color, sub: CHARS.find(c => c.id === v.de).name })).sort(orden);
   const grupo = (tit, l, vacio) => { const h = document.createElement('h3'); h.className = 'gtit'; h.innerHTML = tit; box.append(h); if (!l.length) { const p = document.createElement('p'); p.className = 'gvacio'; p.textContent = vacio; box.append(p); return; }
     for (const q of l) { const R = RARITY[q.rar], b = document.createElement('button'); b.className = 'gtile' + (frags >= R.cost ? '' : ' no') + (q.v ? ' gvar' : ''); b.style.borderColor = R.col; b.innerHTML = `<canvas width="96" height="96"></canvas><b style="color:${q.col}">${q.name}</b>${q.sub ? `<small>${q.sub}</small>` : ''}<i style="color:${R.col}">${R.name}</i><span>${R.cost} 💎</span>`;
       const cv = b.querySelector('canvas'); if (q.v) cv.getContext('2d').drawImage(Armario.retrato(q.v, 96), 0, 0); else cv.getContext('2d').drawImage(Taller.icon(q.c, false, 96), 0, 0);

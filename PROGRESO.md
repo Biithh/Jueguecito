@@ -27,9 +27,8 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 
 
 
-## Beta · Entrar en la partida de un amigo y ultis por arma de El Creador (26-12-2026)
+## Beta · Entrar en la partida de un amigo (26-12-2026)
 - [x] «Entrando en la base de tu amigo…» para siempre: dos causas reproducidas (copias distintas del juego; anfitrión en la pantalla del final) y arregladas. Ahora siempre se entra, se explica por qué se espera o se vuelve a la base.
-- [x] El Creador: Q + clic derecho = una ulti por arma (El último bis, Reparto completo, A lomos de mini Godzilla). Vistas en ordenador, móvil simulado, en línea simulado (las dos pantallas), versus, con jefe, con la evolución y muriendo a mitad.
 - [x] De paso: las técnicas que cambian la ficha ya no salen translúcidas si algo dejaba la transparencia puesta (`nuevas.js`).
 - Sin comprobar: dos casas distintas con el servidor público de PeerJS y el `.exe` en Windows.
 
@@ -2768,11 +2767,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Versus: duelo al mejor de tres contra la máquina o en línea. Unos 370 duelos automáticos sin errores. Sin probar: que el rival se vaya a mitad y una conexión real.
 - Repaso visual: guantelete de Thanos y unas 25 piezas mal puestas más.
 - Fuerza (**cambia el equilibrio, pedido por el usuario**): subidos Kirby, Tracer, Lúcio, Escarcha, Spider-Man, David, Bugs, Duo, Johnny, Cuphead, Mono, Jett y Hanzo; bajados Alien X, Speed Blaster, Anakin, EVA-01, Sun Wukong y Ant-Man.
-- Personaje del usuario (`yo`): tres armas, Smints y ulti. Probado con ataque, técnicas, C y ulti, en línea simulado, móvil y versus; los 328 personajes, sin errores.
-- Desbloqueo secreto (espada + centro de la plaza), oculto del todo hasta conseguirlo; anillo con el menú de creaciones de Linterna Verde; ulti que mata de un golpe salvo a jefes. Probado en ordenador, móvil simulado e invitado simulado. Partida perfecta en Experto: entre 139.000 y 157.000 puntos sin usar la grieta, así que el reto se puede superar en las tres canciones.
-- Nombre definitivo: «El Creador».
 - Aliento atómico rehecho: sale de la boca, con placas de luz en la espalda, espiral, zanja en el suelo y humo al acabar. Mismos daños. Probado en cuatro direcciones, contra una pared, con la evolución, en tamaño de móvil y con invitado simulado.
-- Cinco ultis propuestas con GIF (maquetas en `progreso/ultis-creador/`, fuera del juego). Pendiente del usuario: elegir.
 
 ## Beta · Comprobación a fondo del online (25-12-2026)
 - Probado con dos a cinco navegadores separados y conexión WebRTC real en la misma máquina: 328 personajes y 70 variantes como invitado, 32 mapas, 10 jefes, invasión, aliado, portal, fusiones, versus, móvil simulado, red mala (90-130 ms y 6 % de pérdidas), cortes, recargas, pausa y partida llena. 0 errores del juego.
@@ -2781,17 +2776,6 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Dos copias del programa de escritorio (versión de Linux) conectadas entre sí: bien. El `.exe` no se ha podido abrir en Windows desde aquí.
 - Sin probar: el servidor público de códigos y dos casas distintas con sus routers.
 
-## Beta · Levantar, marcar, tirones y mini Godzilla (26-12-2026)
+## Beta · Levantar, marcar, tirones (26-12-2026)
 - Levantar al compañero y marcar cosas: probado con dos navegadores (red buena y mala) y con móvil simulado. 0 errores.
 - Tirones: la textura más cara calculada en un solo fotograma baja de 88 ms (Cell) a 16 ms (Charizard); casi todas, menos de 10. Medido sin tarjeta gráfica.
-- Ulti «A lomos de mini Godzilla» rehecha entera: muñeco articulado nuevo, crece a tirones, pisotones con huella, coletazo de vuelta entera, carga de placas, aliento con quemadura en el suelo y descarga final. Fotograma del aliento: 67 ms con 24 enemigos (la ulti del Rey Hielo, 58 en la misma prueba; el juego en reposo, 35; sin tarjeta gráfica); el peor pico baja de 214 a 85. Mismo daño total que antes (6.750 contra 6.800).
-
-## Beta · El fuego de la guitarra de El Creador (26-12-2026)
-- No era optimización: un arito de humo de la ulti de Godzilla usaba el mismo nombre (`V.yoaro`) y borraba el fuego de las pistas, en móvil y en ordenador. Con el mismo fallo habían perdido su dibujo las garras del Viejo Logan, los rayos del caza de Jay, el golpe del Maestro y el humo de la boca de las garras. Arreglados los cinco; `herramientas/nombres.sh` avisa si vuelve a pasar.
-- El fuego se ha rehecho: anillo continuo de llamas por pista en vez de gotas sueltas. Mismos daños. Mirado en ordenador, móvil simulado y efectos bajos.
-
-## Beta · Cuarta arma de El Creador: puños de Broly (26-12-2026)
-- Básico con furia, «Agarrar y estampar» y ulti «Súper Saiyan legendario» (unos 6.000-7.000 de daño con 26 enemigos, como las otras tres).
-- Probado: ordenador, móvil simulado, efectos bajos, jefe, muñecos, versus, caer a mitad de la técnica e invitado en línea simulado. Barrido de los 328 personajes sin errores.
-- Puntos flojos: durante los saltos de la ulti el resplandor verde tapa algo la cara; al estampar, los números de daño caen cerca del jugador.
-- Quinta arma: descartada por el usuario tras ver tres propuestas.

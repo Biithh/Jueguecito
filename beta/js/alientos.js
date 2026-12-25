@@ -181,5 +181,5 @@ const Alientos = (() => {
   function aire(cx, cy) { for (const o of RESTOS) if (o.k) estallido(o, cx, cy, game.t); }   // los estallidos del corte de Shin
   // aliento recto de A a B sin jugador detrás (Godzilla rescatado)
   function recto(s, x, y, a, L, w, d, t, al) { const g = ctx; g.save(); g.translate(x, y); g.rotate(a); g.lineCap = g.lineJoin = 'round'; g.globalAlpha *= al; RAYO[s](L, w, d, t, MV.azul, 'azul'); g.restore(); }
-  return { rayo, choque, suelo, aire, recto, calienta, prepara, taller: { tira, corre, golpe, surco, losas, fb, es } };   // taller: también lo usa el aliento de El Creador (yo.js)
+  return { rayo, choque, suelo, aire, recto, calienta, prepara, taller: { tira, corre, golpe, surco, losas, fb, es } };   // taller: piezas sueltas para otros alientos
 })();

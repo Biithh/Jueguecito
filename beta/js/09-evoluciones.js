@@ -470,7 +470,7 @@ function pickSilkTool(i) {   // elegir herramienta (en local o mandándolo al an
 function useSecond() {
   if (Capsula.dentro() || Umbral.dentro() || Jefes.quieto()) return;
   if(state==='playing'&&P&&(P.flightBuzz||Escena.second()))return;
-  if (state === 'playing' && P && P.yoUq > game.t && AIX[P.c.id]?.combo?.()) return;
+  if (state === 'playing' && P && AIX[P.c.id]?.combo?.(1)) return;
   if (state === 'playing' && P && P.fusKind) { fusionC(); return; }
   if (state === 'playing' && P && P.c.id === 'espina') { useSilkTool(P.toolSelI || 0); return; }
   if (state === 'playing' && P && P.c.id === 'paragon') {   // aliento helado
@@ -1473,12 +1473,11 @@ const FORGE = [
   { name: 'Cadenas', tag: 'Control', desc: 'Cadenas que atrapan y aturden 2,5 s a todos los enemigos cercanos.' },
   { name: 'Imán', tag: 'Utilidad', desc: 'Atrae hacia ti toda la experiencia que hay en pantalla.' },
 ];
-const FORGE_YO = [...FORGE, { name: 'Tren', tag: 'Ataque', desc: 'Una locomotora con dos vagones que arrolla a todos los que pilla en línea recta: 240 de daño.' }];
-const forgeLista = Q => Q && Q.c.id === 'yo' ? FORGE_YO : FORGE;   // qué objetos puede elegir
-const conAnillo = Q => !!Q && (Q.c.id === 'forjadora' || (Q.c.id === 'yo' && (Q.yoW | 0) === 1)), esForja = Q => !!Q && (Q.c.id === 'forjadora' || Q.c.id === 'yo');   // lleva el anillo puesto / lo que crea es luz sólida
+const forgeLista = Q => (Q && AIX[Q.c.id]?.objetos) || FORGE;   // qué objetos puede elegir
+const conAnillo = Q => !!Q && (Q.c.id === 'forjadora' || !!AIX[Q.c.id]?.anillo?.(Q)), esForja = Q => !!Q && (Q.c.id === 'forjadora' || !!Q.c.forja);   // lleva el anillo puesto / lo que crea es luz sólida
 function forgeLanza() {   // crea el objeto elegido
-  if (P.c.id !== 'yo') { forgeCreate(P.forgeSel); return; }
-  P.abCd = abilityCd(); withAnim(0, () => { const cd = P.abCd; AIX.yo.crea(); P.abCd = cd; });
+  const crea = AIX[P.c.id]?.crea; if (!crea) { forgeCreate(P.forgeSel); return; }
+  P.abCd = abilityCd(); withAnim(0, () => { const cd = P.abCd; crea(); P.abCd = cd; });
 }
 function forgeCreate(i) {
   Fulgor.cast(P,0); Pulsos.cast(P,0);

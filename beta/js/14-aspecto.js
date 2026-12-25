@@ -1314,7 +1314,7 @@ function drawPlayer(cx, cy) {
     else { lit = 1; mouth = 1; }
   }
   if(c.id==='kaiju'&&gzOf(P)==='earth')mouth=.19;
-  const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0 && P.nuK !== 'ypuss' && P.nuK !== 'ypuag';
+  const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0 && !Nuevas.J[P.nuK]?.firme;
   const thrown = KitVistas.objeto(c.id) ? P.armaFuera>0 : c.kind==='boomer' && bullets.some(b=>b.boomer&&b.o===P);
   if (P.transform > 0) {   // aura dorada de la transformación
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2793,7 +2793,7 @@ function drawHud() {
     const w = Math.max(...L.map(s => ctx.measureText(s).width)) + 60, h = 34 + L.length * 26; panel(VW / 2 - w / 2, VH / 2 - h / 2, w, h); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; L.forEach((s, i) => ctx.fillText(s, VW / 2, VH / 2 - h / 2 + 36 + i * 26)); ctx.textAlign = 'left'; return;
   }
   Enlace.aviso();
-  const cine = (!!game.lobby && (cdCineOn() || Secreto.cine())) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = (!!game.lobby && (cdCineOn() || Eco.m?.cine())) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
@@ -3129,7 +3129,7 @@ function drawAbilityBox() {
   else if (P.rush) st = '¡Arrasando!';
   else if (c.id === 'tinta') st = `Ahora: ${INK_SHOTS[P.shotIdx].name}`;
   else if (c.id === 'mercenario') st = `Ahora: ${P.mode} · clic derecho para cambiar`;
-  else if (conAnillo(P)) st = c.id === 'yo' ? 'Mantén para elegir otra' : `Objeto: ${FORGE[P.forgeSel].name} · mantén para cambiar`;
+  else if (conAnillo(P)) st = AIX[c.id]?.objetos ? 'Mantén para elegir otra' : `Objeto: ${FORGE[P.forgeSel].name} · mantén para cambiar`;
   else if (c.id === 'centella' && left <= 0) st = 'Mantén clic derecho y suelta';
   else if (c.id === 'gloton') st = P.inhale ? '¡Aspirando!' : 'Mantén para aspirar';
   else if (c.id === 'aracnido' && !c.skin) st = P.web ? '¡Balanceándote! Suelta para salir disparado' : 'Mantén para lanzar la telaraña';

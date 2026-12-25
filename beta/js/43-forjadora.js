@@ -531,7 +531,7 @@ function glForgeIcon(i) {
     else if (i === 10) sh(GLP.cannon, -0.2, 1.1, { R: 30, lines: GLP.cannonL });
     else if (i === 11) { g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 9; j++) { const px = 12 + j * 9, py = 32 + Math.sin(j * 0.8) * 8; g.strokeStyle = `rgb(${j % 2 ? GL_L : GL_W})`; g.lineWidth = 2.2; g.beginPath(); if (j % 2) { g.moveTo(px - 4.5, py); g.lineTo(px + 4.5, py); } else g.ellipse(px, py, 5.5, 3.2, 0, 0, TAU); g.stroke(); } g.globalCompositeOperation = 'source-over'; }
     else if (i === 12) sh(GLP.magnet, Math.PI, 1.3, { R: 24, lines: GLP.magnetL });
-    else if (i === 13) AIX.yo.icono(sh);
+    else AIX[me.c.id]?.icono?.(sh);
   }); return c;
 }
 

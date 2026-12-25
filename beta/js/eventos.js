@@ -39,7 +39,7 @@ const Eventos = (() => {
   }
   // ---------------------------------------------------------------- aliado atrapado
   function aliado(id) {
-    const Q = uno(), p = Q && !game.res && sitio(Q, 260, 400, 70); if (!p) return false; if (!id) { const o = CHARS.filter(c => !(oculto(c.id)) && !players.some(q => q.c.id === c.id)); const pj = players.map(q => Duos.pareja(q)).filter(k => k && !players.some(q => q.c.id === k)); id = pj.length && random() < .4 ? pj[floor(random() * pj.length)] : o[floor(random() * o.length)].id; }
+    const Q = uno(), p = Q && !game.res && sitio(Q, 260, 400, 70); if (!p) return false; if (!id) { const o = CHARS.filter(c => !c.fijo && !players.some(q => q.c.id === c.id)); const pj = players.map(q => Duos.pareja(q)).filter(k => k && !players.some(q => q.c.id === k)); id = pj.length && random() < .4 ? pj[floor(random() * pj.length)] : o[floor(random() * o.length)].id; }
     game.res = { id, x: p[0], y: p[1], t: 0, life: 42, p: 0, f: 0 }; game._reB = curBiome; banner(`¡${charById(id).name} necesita ayuda!`, 'Ponte a su lado hasta romper el cristal'); sfx('evcae'); return true;
   }
   function pasoRes(dt) {

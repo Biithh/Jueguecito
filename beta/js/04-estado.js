@@ -124,7 +124,7 @@ function makePlayer(c, x, y) {
     strumFull: false, comboCap: 0.5, soloExtra: 0, bpmBonus: 0, perfectWin: 0.085, combo: 0, bestCombo: 0,
     fanExtra: 0, boomerCount: 1, smokeMult: 1, inkSlow: false, chainDash: false, trail: false, trailT: 0, dashRange: 1, sonic: false,
     soulMult: 1, soulShield: false, trapMult: 1, poison: false, panMult: 1, panStun: 1.5, foodChance: 0, burnKnives: false,
-    flight: null, forgeSel: c.id === 'yo' ? 13 : 0, forgeHold: null, turret: null, cloneMult: 1, forgeLong: 1, frostFast: false, chargeT: 0, timeStop: 0, spinSaw: null, sawOn: 0, fireBreath: null, barrierHp: 500, carAng: 0, portalCd: 0, mode: 'pistolas', barrier: 0, barrierExtra: 0, gatling: 0, hist: [], histT: 0,
+    flight: null, forgeSel: c.fsel || 0, forgeHold: null, turret: null, cloneMult: 1, forgeLong: 1, frostFast: false, chargeT: 0, timeStop: 0, spinSaw: null, sawOn: 0, fireBreath: null, barrierHp: 500, carAng: 0, portalCd: 0, mode: 'pistolas', barrier: 0, barrierExtra: 0, gatling: 0, hist: [], histT: 0,
     arrowExtra: 0, cloneExtra: 0, cloneLong: false, missileExtra: 0, sawHeal: 0.5, sawAcc: 0, sawFrenzy: false, burnMult: 1, iceStun: false,
     portalBoom: false, runeBoom: false, fireMult: 1, swordBeam: false, blinkBomb: false,
     constructIdx: 0, saw: null, windup: null, kiCharge: null, orbiters: null, huntCombo: 0, huntT: 0, curse: 0, untouchable: false, acidBlood: 0,
@@ -212,9 +212,9 @@ const PRICES = {   // los más caros: Thanos, Kaiju y el Coloso
 function getCoins() { if (store('asedio_dev') === '1') return 999999; return parseInt(store('asedio_monedas') || '0', 10) || 0; }   // modo developer: dinero infinito
 function setCoins(v) { if (store('asedio_dev') === '1') return; store('asedio_monedas', String(Math.max(0, Math.floor(v)))); }   // en modo developer no se gasta nada
 function getUnlocked() { try { return JSON.parse(store('asedio_desbloqueados') || '[]'); } catch (e) { return []; } }
-const oculto = id => id === 'yo' && !getUnlocked().includes(id);   // el personaje secreto (secreto.js): hasta que se consigue, como si no existiera; ni el modo developer lo enseña
-const aLaVista = () => CHARS.filter(c => !oculto(c.id));
-function isUnlocked(id) { return !oculto(id) && (!PRICES[id] || store('asedio_todos') === '1' || getUnlocked().includes(id)); }
+const prestado = id => !!(CHARS.find(c => c.id === id) || {}).fijo && !getUnlocked().includes(id);   // ficha que ha traído un amigo en línea y que tú no tienes: se dibuja, pero no sale en tus listas
+const aLaVista = () => CHARS.filter(c => !prestado(c.id));
+function isUnlocked(id) { return !prestado(id) && (!PRICES[id] || store('asedio_todos') === '1' || getUnlocked().includes(id)); }
 
 
 // =============================================================== sinergias
@@ -381,7 +381,7 @@ function dailySpec() {   // lo mismo para todo el mundo el mismo día
   const seed = todayKey(); let h = seed;
   const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
   rnd(); rnd();
-  let idx = Math.floor(rnd() * CHARS.length); if (Secreto.es(CHARS[idx].id)) idx = 0; const map = MAP_KEYS[Math.floor(rnd() * MAP_KEYS.length)];
+  const idx = Math.floor(rnd() * CHARS.filter(c => !c.fijo).length); const map = MAP_KEYS[Math.floor(rnd() * MAP_KEYS.length)];
   const r1 = CHAOS_KEYS[Math.floor(rnd() * CHAOS_KEYS.length)]; let r2 = r1; while (r2 === r1) r2 = CHAOS_KEYS[Math.floor(rnd() * CHAOS_KEYS.length)];
   return { seed, idx, map, rules: [r1, r2] };
 }
@@ -625,7 +625,7 @@ function buildMapButtons() {
   }
 }
 function showDetail(i) {
-  if (oculto(CHARS[i].id)) i = 0; if (menuSel !== i) Armario.cierra(); menuSel = i;
+  if (prestado(CHARS[i].id)) i = 0; if (menuSel !== i) Armario.cierra(); menuSel = i;
   queueMicrotask(()=>window.nexo?.detail(i));
   const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
   document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i); t.style.borderColor = k === i ? c.color : ''; });
@@ -657,7 +657,7 @@ const roleOf = id => ROLE_OF[id] || 'dano';
 function buildMenu() {
   const wrap = $('tiles');
   wrap.innerHTML = '';
-  const order = []; for (const [r, label, col] of ROLES) { order.push({ head: label, col }); CHARS.forEach((c, i) => { if (roleOf(c.id) === r && !oculto(c.id)) order.push({ c, i }); }); }
+  const order = []; for (const [r, label, col] of ROLES) { order.push({ head: label, col }); CHARS.forEach((c, i) => { if (roleOf(c.id) === r && !prestado(c.id)) order.push({ c, i }); }); }
   order.forEach(({ c, i, head, col }) => {
     if (head) { const h = document.createElement('div'); h.className = 'rolehead'; h.style.color = col; h.textContent = head; wrap.appendChild(h); return; }
     const el = document.createElement('button'); el.dataset.i = i;

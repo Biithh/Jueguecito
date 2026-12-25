@@ -248,7 +248,7 @@ function netHostData(m, g) {
   const G = players.find(q => q.idx === g.idx);
   if (m.k === 'join') {
     if (m.v !== Enlace.version) { Enlace.otraCopia(g); return; }   // lleva otra copia del juego: puede pedir un personaje que aquí no existe
-    g.char = m.c; g.skin = typeof m.sk === 'string' ? m.sk : ''; if (m.vw) g.gview = { w: m.vw, h: m.vh };
+    Eco.abre(m.eco); if (!CHARS[m.c]) return; g.char = m.c; g.skin = typeof m.sk === 'string' ? m.sk : ''; if (m.vw) g.gview = { w: m.vw, h: m.vh };
     if (P && game && me && state !== 'menu' && state !== 'gameover' && state !== 'dead') spawnGuest(g);
     else netSendTo(g, { k: 'espera' });   // está en la pantalla del final: entrará cuando salga de ella, y mientras tanto se le dice
   } else if (m.k === 'leave') { if (m.ver) { Enlace.otraCopia(g); return; } removeGuest(g.idx); g.char = null; }
@@ -310,7 +310,8 @@ function entraInvitado(g) {
   addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
 function sendPlayerList() {   // todos los invitados saben quién está en la partida
-  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, gen: g.gen, pl: players.map(q => ({ i: q.idx, ch: q.c.de || q.c.id })) });
+  const q0 = players.find(q => q.c.fijo), eco = q0 && Eco.para(q0.c);
+  for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, gen: g.gen, eco, pl: players.map(q => ({ i: q.idx, ch: q.c.de || q.c.id })) });
 }
 function removeGuest(idx, quiet) {
   const G = players.find(q => q.idx === idx && q !== me);
@@ -501,7 +502,7 @@ function guestJoin(idx) {
   updateCam();
   showOverlay(null);
   state = 'netguest';
-  net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); netSend({ k: 'join', c: idx, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx) });
+  net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); netSend({ k: 'join', c: idx, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx), eco: Eco.para(c) });
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 function netGuestData(m) {
@@ -516,7 +517,7 @@ function netGuestData(m) {
   if (m.k === 'qb') { if (props[m.i]) props[m.i].v = m.v; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {}));
   else if (m.k === 'start') {
-    if (state !== 'netguest' || !me) return;
+    if (state !== 'netguest' || !me) return; Eco.abre(m.eco);
     { const y = m.pl.find(q => q.i === m.you); if (y && y.ch !== (me.c.de || me.c.id)) return; }   // aún es la partida con tu personaje de antes: espera a la nueva
     net.gen = m.gen;
     if (m.you !== undefined) { net.myIdx = m.you; me.idx = m.you; }
@@ -737,7 +738,7 @@ function guestKey(e) {
   if ($('forge').classList.contains('show')) { if (e.code === 'Escape') showOverlay(null); return; }
   if (e.repeat) return;
   if (e.code === 'Space') guestEv('ab');
-  else if (e.code === 'KeyQ') { if (game && game.lobby && Secreto.ulti()) return; if (hasAltUlt(me)) me.qHeld = performance.now(); else guestEv('ult'); }
+  else if (e.code === 'KeyQ') { if (game && game.lobby && Eco.m?.q()) return; if (hasAltUlt(me)) me.qHeld = performance.now(); else guestEv('ult'); }
   else if (e.code === 'KeyC') { if (me && me.c.id === 'espina') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else guestEv('sec'); }
   else if (e.code === 'KeyR') guestEv('rl');
   else if (num !== undefined && me && AIX[me.c.id]?.recarga) guestEv('rl', { n: num });
@@ -879,7 +880,7 @@ window.__asedio = {
   spawnItem: k => spawnItemNear(k, P.x + 60, P.y), kill: e => killEnemy(e), giveXp: v => gainXp(v), startBoss: () => { game.wave = Math.max(game.wave, BOSS_EVERY - 1); nextWave(); },
   spawn: (type, dx, dy) => spawnEnemy(type, { x: P.x + dx, y: P.y + dy }), useAbility: () => useAbility(), useUlt: () => useUlt(),
   bin: BIN, compact: (sn) => compactSnap(sn, sn.vc[0], sn.vc[1]), snapOf: g => netSnapshot(g, { pa: [], tx: [], ri: [], bl: [], sl: [], de: [], mk: [], gh: [], bs: [] }),
-  chars: CHARS.map(c => c.id), avatar: (cv2, id, x, y, a, o) => { withCtx(cv2.getContext('2d'), () => drawAvatar(charById(id), x, y, a, Object.assign({ t: 1.3 }, o || {}))); },
+  get chars() { return CHARS.map(c => c.id); }, avatar: (cv2, id, x, y, a, o) => { withCtx(cv2.getContext('2d'), () => drawAvatar(charById(id), x, y, a, Object.assign({ t: 1.3 }, o || {}))); },
   portal: () => { spawnPortal(); return game.portal; }, get biome() { return curBiome; }, travel: to => travelTo(to), setEra: e => { curEra = e; }, get props() { return props; }, get doors() { return mapDoors; }, toggleDoor: () => toggleDoorNear(), get era() { return curEra; }, get world() { return WORLD; }, get walls2() { return mapWalls; },
   gallery: (cv2, ang, sc) => { const g = cv2.getContext('2d'); g.fillStyle = '#3f4a3a'; g.fillRect(0, 0, cv2.width, cv2.height); withCtx(g, () => CHARS.forEach((c, i) => { const x = 70 + (i % 9) * 120, y = 70 + Math.floor(i / 9) * 130; drawAvatar(c, x, y, ang, { t: 1.3, scale: sc }); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText(c.name, x, y + 58); })); },
   dh: { get S() { return DHS; }, X: DHX, open: () => dhOpen(), close: () => dhLeave(), set: o => Object.assign(DHS, o), get C() { return DH_C; }, get SEC() { return DH_SEC; }, prog: () => dhProg(), boss: () => dhBossStart(false), reveal: k => dhReveal(k) },

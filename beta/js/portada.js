@@ -12,7 +12,7 @@
  }
  function btn(el,fn){el.onclick=fn;return el}
  const top=[17,115,41,27,79,56,81,82,3,26,99,18,22,20,40,59,132,34,65,57,115,113,129,50,91,55];
- const todos=[...new Set([...Firma.ids.map(id=>CHARS.find(c=>c.id===id)),...top.map(i=>CHARS[i]),...CHARS])],roster=()=>todos.filter(c=>!oculto(c.id));
+ const todos=[...new Set([...Firma.ids.map(id=>CHARS.find(c=>c.id===id)),...top.map(i=>CHARS[i]),...CHARS])],roster=()=>[...new Set([...todos,...CHARS])].filter(c=>!prestado(c.id));
  const base=c=>skMake(c,SKINS[c.id]?.[0].id);
  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  function exhibits(tab,back,list=roster(),page=0){

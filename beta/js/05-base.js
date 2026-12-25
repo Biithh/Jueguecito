@@ -25,7 +25,7 @@ function spawnDummies() {
   allies = allies.filter(a => !a.dummyAlly);
   for (const [x0, y0] of [[1230, 740], [1370, 740]]) { const x = x0 + AR_DX, y = y0 + AR_DY; allies.push({ c: CHARS[0], x, y, home: [x, y], r: 18, hp: 40, maxHp: 100, t: 1e9, angle: -Math.PI / 2, fireCd: 0, hurtCd: 0, swing: 1, recoil: 0, dummyAlly: true, o: null }); }
 }
-function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } for (const k of MJ.K) { const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < s2.r * s2.r && q < bd) { bd = q; best = k; } } if (!best && o === me && Secreto.activa() && Secreto.cerca(o, 96)) best = 'espada'; return best; }
+function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } for (const k of MJ.K) { const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < s2.r * s2.r && q < bd) { bd = q; best = k; } } return best || (o === me && Eco.m && Eco.m.junto(o)) || null; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
   lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
@@ -122,7 +122,7 @@ function lobbyInteract() {
   if (lobbyAnim) { Capsula.salta(); return; }
   const st = stationNear(me);
   if (!st) return;
-  if (st === 'espada') { Secreto.toca(); return; }
+  if (LOBBY[st].usa) { LOBBY[st].usa(); return; }
   if (st === 'start') { if (state === 'netguest') addText(me.x, me.y - 40, 'La lanza el anfitrión: caerás con él', '#94a3b8', 14, true, 1.4); else if (net.role !== 'guest') lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; }
   else if (LOBBY[st].mj) MJ.abre(LOBBY[st].mj);
   else if (st === 'chars') openPanel('menu');
@@ -181,7 +181,7 @@ function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   if (A.phase === 'fail') return Math.max(0, 1 - A.t / 0.4);
   return 0;
 }
-function drawLobbyFloor(cx, cy) { ctx.save(); ctx.translate(-cx, -cy); cdGround(); if (me) Secreto.suelo(ctx, game.t); ctx.restore(); ctx.globalAlpha = 1; }   // lo que se mueve en el suelo de la base; el decorado es una foto (ciudadela.js)
+function drawLobbyFloor(cx, cy) { ctx.save(); ctx.translate(-cx, -cy); cdGround(); if (me && Eco.m) Eco.m.suelo(ctx, game.t); ctx.restore(); ctx.globalAlpha = 1; }   // lo que se mueve en el suelo de la base; el decorado es una foto (ciudadela.js)
 const ST_ICON = { 'Gachapón': '🎰', 'Personajes': '👤', '¡A la batalla!': '⚔', 'Zona de pruebas': '🎯', 'Pedestal': '✦', 'Mesa de mapas': '🗺', 'Ordenador': '🖥', 'Teletransportador': '🌀', 'Ajustes': '⚙', 'Vitrina de logros': '🏆', 'Banco de mejoras': '⬆', 'Tablón de sinergias': '⚡', 'Reino Helado': '❄' };
 const ST_OPEN = {}, ST_CARD = {};   // cuánto está abierta cada placa (0-1) y su dibujo guardado
 function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y discreta; al acercarte se abre y cuenta para qué sirve
@@ -304,7 +304,7 @@ function drawInspectHud() {
   ctx.textAlign = 'left';
 }
 function drawLobbyHud() {
-  if (cdCineOn() || Secreto.cine()) return;   // mientras la luz va al portal, sin carteles
+  if (cdCineOn() || Eco.m?.cine()) return;   // mientras la luz va al portal, sin carteles
   const host = state === 'netguest' ? 'la base de tu amigo' : 'tu base';
   panel(VW / 2 - 210, 18, 420, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.textAlign = 'center';
@@ -565,7 +565,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyR' && !e.repeat) startReload();
     if (!e.repeat && P && AIX[P.c.id]?.recarga && num < AIX[P.c.id].armas) startReload(num);
     if (e.code === 'Space' && !e.repeat) useAbility();
-    if (e.code === 'KeyQ' && !e.repeat && !(game.lobby && Secreto.ulti())) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
+    if (e.code === 'KeyQ' && !e.repeat && !(game.lobby && Eco.m?.q())) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
     if (e.code === 'KeyG' && !e.repeat && P) tryFuse();
     if (e.code === 'KeyV' && !e.repeat && me && me.pendingUps > 0 && !game.lobby) game.wantLevel = true;   // gastar las mejoras guardadas
     if (e.code === 'KeyT' && !e.repeat && tuto && game.lobby) { tutoEnd(); addText(me.x, me.y - 50, 'Tutorial saltado (puedes repetirlo en Ajustes)', '#94a3b8', 14, true, 1.6); }
@@ -652,7 +652,7 @@ cv.addEventListener('mousedown', e => {
 });
 cv.addEventListener('wheel', e => {   // la rueda cambia de arma a los que llevan varias
   if (!me || !me.c || !AIX[me.c.id]?.recarga || !(state === 'playing' || state === 'netguest') || !e.deltaY || performance.now() - ruedaT < 130) return;
-  ruedaT = performance.now(); const n = ((me.yoW | 0) + (e.deltaY > 0 ? 1 : AIX[me.c.id].armas - 1)) % AIX[me.c.id].armas; if (state === 'netguest') guestEv('rl', { n }); else startReload(n);
+  ruedaT = performance.now(); const n = ((me.armaN | 0) + (e.deltaY > 0 ? 1 : AIX[me.c.id].armas - 1)) % AIX[me.c.id].armas; if (state === 'netguest') guestEv('rl', { n }); else startReload(n);
 }, { passive: true });
 let ruedaT = 0;
 window.addEventListener('mouseup', e => { gestoMira(e); if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });

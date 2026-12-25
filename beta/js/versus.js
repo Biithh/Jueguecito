@@ -94,7 +94,7 @@ const Versus = (() => {
     vigila(Q);
   }
   function creaBot() {
-    const L = CHARS.map((c, i) => i).filter(i => CHARS[i].id !== me.c.id && CHARS[i].id !== me.c.de && !(oculto(CHARS[i].id))), k = CHARS.findIndex(c => c.id === OPT.vsR), i = k >= 0 ? k : L[floor(Math.random() * L.length)];
+    const L = CHARS.map((c, i) => i).filter(i => CHARS[i].id !== me.c.id && CHARS[i].id !== me.c.de && !(prestado(CHARS[i].id))), k = CHARS.findIndex(c => c.id === OPT.vsR), i = k >= 0 ? k : L[floor(Math.random() * L.length)];
     const Q = makePlayer(CHARS[i], me.x + 200, me.y); Q.idx = 1; Q.bot = 1; Q.skinReq = ''; initPlayerExtras(Q);
     Q.inp = { keys: new Set(), tapped: new Set(), mouse: { x: 0, y: 0, rx: 0, ry: 0, down: false, tap: 0, strumTap: false, tapTime: 0 }, aimX: Q.x + 100, aimY: Q.y }; Q.view = { x: Q.x - 640, y: Q.y - 360, w: 1280, h: 720 }; players = players.concat([Q]);
   }
@@ -174,7 +174,7 @@ const Versus = (() => {
         const h = hypot(x - A.x, y - A.y); if (h > A.r - 70) n -= (h - A.r + 70) / 22; for (const o of Bs) { const s = o.vx * o.vx + o.vy * o.vy || 1, q = clamp(((x - o.x) * o.vx + (y - o.y) * o.vy) / s, 0, .6), e = hypot(o.x + o.vx * q - x, o.y + o.vy * q - y); if (e < Q.r + (o.r || 6) + 14) n -= 1.5 * D.esq; } for (const o of mk) if (hypot(o.x - x, o.y - y) < (o.r || 60) + Q.r) n -= 2.2 * D.esq; if (i === m.d) n += .16; if (n > nota) { nota = n; mejor = i; } }
       m.d = mejor; const v = hypot(Q.x - (m.px ?? Q.x), Q.y - (m.py ?? Q.y)); m.px = Q.x; m.py = Q.y; if (m.d >= 0 && v < 4) { if (++m.st > 5) { m.st = 0; m.s = -m.s; m.d = floor(Math.random() * 8); m.dt = .4; } } else m.st = 0; }
     K.clear(); if (m.d >= 0) { const b = m.d * TAU / 8, u = cos(b), v = sin(b); if (u > .3) K.add('KeyD'); if (u < -.3) K.add('KeyA'); if (v > .3) K.add('KeyS'); if (v < -.3) K.add('KeyW'); }
-    if (AIX[c.id]?.recarga && t > (m.armaT || 0)) { m.armaT = t + 2.5 + 3 * Math.random(); asP(Q, () => AIX[c.id].recarga(d < 130 ? 2 + (Math.random() < .5) : Q.yoW ? 0 : 1)); }   // la máquina también cambia de arma
+    if (AIX[c.id]?.recarga && t > (m.armaT || 0)) { m.armaT = t + 2.5 + 3 * Math.random(); asP(Q, () => AIX[c.id].recarga(d < 130 ? 2 + (Math.random() < .5) : Q.armaN ? 0 : 1)); }   // la máquina también cambia de arma
     M.down = !oculto && !tapado && d < reach + T.r + (cuerpo ? 6 : 20); if (M.down && c.kind === 'strum') { M.strumTap = true; M.tapTime = t; }
     // técnicas
     m.nh -= dt; m.nc -= dt; const cd = c.ability && c.ability.cd || c.abCd; const haz = fn => { try { withPlayer(Q, fn); } catch (er) { console.error(er); } };
@@ -192,7 +192,7 @@ const Versus = (() => {
   function redPaso(dt) { if (on()) game.vs.t += dt; }
   // ---------------------------------------------------------------- mesa de mapas
   function opciones(el) {
-    const L = CHARS.filter(c => !(oculto(c.id))).map(c => [c.name, c.id]).sort((a, b) => a[0].localeCompare(b[0], 'es')), [a, b] = (store('asedio_vs') || '0,0').split(','), hay = net.role === 'host' && net.peers.length;
+    const L = CHARS.filter(c => !(prestado(c.id))).map(c => [c.name, c.id]).sort((a, b) => a[0].localeCompare(b[0], 'es')), [a, b] = (store('asedio_vs') || '0,0').split(','), hay = net.role === 'host' && net.peers.length;
     const d = document.createElement('div'); d.className = 'vsop'; d.innerHTML = hay ? '<b class="vsok">Tu amigo está conectado: os enfrentáis entre vosotros.</b>' : `<label>Rival <select id="vsR"><option value="">Al azar</option>${L.map(q => `<option value="${q[1]}"${OPT.vsR === q[1] ? ' selected' : ''}>${q[0]}</option>`).join('')}</select></label><span class="vsdif">${DIF.map((q, i) => `<button data-i="${i}" class="${(OPT.vsD ?? 1) === i ? 'sel' : ''}">${q.n}</button>`).join('')}</span>`;
     if (+a || +b) { const s = document.createElement('small'); s.textContent = `Duelos: ${a} ganados · ${b} perdidos`; d.append(s); } el.append(d); if (hay) return;
     d.querySelector('#vsR').addEventListener('change', e => { OPT.vsR = e.target.value; saveOpt(); }); d.querySelectorAll('.vsdif button').forEach(x => x.addEventListener('click', () => { OPT.vsD = +x.dataset.i; saveOpt(); d.querySelectorAll('.vsdif button').forEach(y => y.classList.toggle('sel', y === x)); sfx('pickup'); }));

@@ -7,7 +7,7 @@
 //   · versión           dos copias distintas del juego (el .exe de antes y la web de ahora) no se entienden: se avisa en vez de entrar
 const Enlace = (() => {
   const CORTE = 12000, AVISO = 2500, RAPIDO = 4000, ahora = () => performance.now();
-  const version = (() => { let h = 2166136261; for (const ch of 'r3|' + CHARS.map(c => c.id).join()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36); })();   // cambia sola si cambia la lista de personajes; «r3» se sube a mano si cambia lo que se mandan
+  const version = (() => { let h = 2166136261; for (const ch of 'r3|' + CHARS.filter(c => !c.fijo).map(c => c.id).join()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36); })();   // cambia sola si cambia la lista de personajes; «r3» se sube a mano si cambia lo que se mandan
   const OTRA = 'Tu amigo y tú tenéis copias distintas del juego. Abrid los dos la misma: en este panel tiene que saliros la misma versión.';
   { const el = $('netVer'); if (el) el.textContent = version.toUpperCase(); }
   let ult = 0, tic = ahora();
@@ -37,7 +37,7 @@ const Enlace = (() => {
     } else if (net.role === 'guest' && net.conn && net.hola) {
       if (state === 'netguest' && game.waiting && !net.espera) {   // pidió entrar y no le abren: lo vuelve a pedir, y si no hay manera, a su base
         if (t - net.tJoin > 20000) { fuera('Tu amigo no te ha abierto la puerta. Que genere otro código y probad otra vez.'); return; }
-        if (t - net.tPide > 4000) { net.tPide = t; netSend({ k: 'join', c: net.cJoin, v: version, vw: VW, vh: VH, sk: skJoinTag(net.cJoin) }); }
+        if (t - net.tPide > 4000) { net.tPide = t; netSend({ k: 'join', c: net.cJoin, v: version, vw: VW, vh: VH, sk: skJoinTag(net.cJoin), eco: Eco.para(CHARS[net.cJoin]) }); }
       }
       if (t - ult > CORTE) fuera('Se ha perdido la conexión con tu amigo.');
       else if (net.fast) { if (t - net.vioF > RAPIDO) { const f = net.fast; net.fast = null; cierra(f); } else if (t - net.vioF > 1500) sendRaw(net.conn, { k: 'pi', t }); }   // el canal rápido no contesta: se sigue por el normal
