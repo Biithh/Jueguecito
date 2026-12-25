@@ -1,5 +1,6 @@
 # Cortina de agua que cae: hebras que se trenzan, casan por los lados (512 px) y llevan 64 px repetidos para poder cortar sin saltos.
-#   python -B salto.py salida.png      → guardar como img/arte/fx-salto.webp (calidad 88, con alfa)
+#   python -B salto.py salida.png          → img/arte/fx-salto.webp (calidad 88, con alfa)
+#   python -B salto.py salida.png hervor   → img/arte/fx-hervor.webp: espuma que hierve al pie de un salto. 4×3 fotogramas de 256×192 en bucle; el agua cae por arriba y la espuma se va hacia abajo
 import sys
 import numpy as np
 from PIL import Image
@@ -23,4 +24,18 @@ c = lambda h: np.array([int(h[i:i+2], 16) for i in (1, 3, 5)])/255.
 m = lambda a, b, t: a*(1-t[..., None])+b*t[..., None]
 rgb = m(m(np.broadcast_to(c('#5fbfe0'), (H, W, 3)), c('#1f7fae'), hondo), c('#f6fdff'), blanco); rgb = np.clip(rgb*(.76+.48*luz[..., None]), 0, 1)
 al = np.clip(borde*(.62+.38*np.maximum(blanco, hondo)), 0, 1)
-im = np.dstack([rgb, al]); im = np.concatenate([im, im[:, :64]], 1); Image.fromarray((im*255+.5).astype(np.uint8), 'RGBA').save(sys.argv[1])
+im = np.dstack([rgb, al]); im = np.concatenate([im, im[:, :64]], 1)
+if len(sys.argv) < 3: Image.fromarray((im*255+.5).astype(np.uint8), 'RGBA').save(sys.argv[1])
+
+def hervor():
+    from efectos import encaje, toma, A, B_, ss as S
+    n, w, h = 12, 256, 192; hoja = Image.new('RGBA', (w*4, h*3)); y, x = np.mgrid[0:h, 0:w].astype(np.float32); u = (x-w/2)/(w/2)
+    for k in range(n):
+        f = k/n; an = 2*np.pi*f; z = np.full_like(x, .5+.09*np.cos(an)); z2 = np.full_like(x, .5+.09*np.sin(an)); capas = []
+        for fase, peso in ((f, np.sin(np.pi*f)**2), ((f+.5) % 1, np.cos(np.pi*f)**2)):   # dos copias que avanzan y se relevan: bucle sin salto
+            yy = y-fase*70; m = toma(B_, x/w*1.5+.2, yy/w*1.5, z); g = toma(A, x/w*.9+.6, yy/w*.9, z2)
+            den = np.clip((1-S(26, 178, y+15*g))*1.06+.2*m*S(8, 60, y), 0, 1)*(1-S(.62, .97, np.abs(u)+.07*g+.05*m-.12*S(40, 170, y)))*S(-3, 9, y+4*m)*(1-S(.9, .99, np.abs(u)))*(1-S(165, 188, y)); capas.append((encaje(den, x+6*g+40, yy+90+6*m, 900+int(fase*0), k=.72), den, m, peso))
+        a = sum(c[0]*c[3] for c in capas); den = sum(c[1]*c[3] for c in capas); m = sum(c[2]*c[3] for c in capas); luz = np.clip(.86+.16*den+.09*m-.12*(1-a), .55, 1); col = np.stack([luz*.92, luz*.985, luz], -1)
+        hoja.paste(Image.fromarray((np.dstack([np.clip(col, 0, 1), np.clip(a*(.5+.5*den), 0, 1)])*255+.5).astype(np.uint8), 'RGBA'), (k % 4*w, k//4*h))
+    return hoja
+if sys.argv[2:] == ['hervor']: hervor().save(sys.argv[1])

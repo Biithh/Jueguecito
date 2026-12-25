@@ -53,9 +53,8 @@ def rio():
     pp = unary_union([shapely.affinity.rotate(sbox(x-L/2-6, y-w/2-2, x+L/2+6, y+w/2+2), math.degrees(a), origin=(x, y)) for x, y, a, L, w in PU]); lago(agua, water('riob', '#0f5a66', '#4fc0b4', '#f0fff8', scale=2.1), 'agua', orilla=['#8f9486', '#7a8076', '#a6ab9b'], corte=26, prof=40, puentes=pp, s=(9, 20))
     y0 = 742   # el salto: escalón de roca que cruza el río, con la espuma al pie
     for i in range(11): q = -5+i; B(stone()).add(tr(rock(RNG.uniform(17, 27), .8), 2430+q*15, y0+math.sin(i*1.7)*7-abs(q)*3, -6), pick(['#6f766d', '#858c80', '#5f665f'], .06))
-    m = mat('espuma', .5, noise=.1, nscale=6, bump=.4, bscale=30, ao=.2)
-    for i in range(80): px = 2430+RNG.gauss(0, 34); py = y0+20+abs(RNG.gauss(0, 24)); B(m, True).add(tr(ball(RNG.uniform(4, 11), 10), px, py, -13+RNG.uniform(0, 5)), '#f3fffb')
-    for i in range(9): px = 2430-60+i*15; B(m, True).add(tube([(px, y0-22, -4), (px+RNG.uniform(-3, 3), y0-4, 11), (px, y0+14, 0), (px, y0+30, -11)], 6.5, 8), '#d9fff5')
+    for i in range(80): px = 2430+RNG.gauss(0, 34); py = y0+20+abs(RNG.gauss(0, 24)); RNG.uniform(4, 11), RNG.uniform(0, 5)   # la espuma la mueve el juego (ftSalto); se gasta el mismo azar para no mover el resto del río
+    for i in range(9): px = 2430-60+i*15; RNG.uniform(-3, 3)
     for x, y, r in [(2300, 260, 15), (2395, 1010, 17), (2260, 1130, 13), (2470, 1700, 16), (2540, 1830, 12), (2380, 2150, 15), (2470, 2700, 17), (2500, 2960, 13)]: B(stone()).add(tr(rock(r, .6), x, y, -8), pick(PIED)); matas([x], [y], 9, MUSGO)
     for i in range(230):   # juncos y espadañas en la orilla
         p = agua.buffer(RNG.uniform(2, 16)).exterior.interpolate(RNG.random(), normalized=True) if agua.geom_type == 'Polygon' else None
