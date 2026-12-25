@@ -93,3 +93,28 @@ aiReg('cg', {
     g.restore();
   },
 });
+
+// ---------------------------------------------------------------- Mario: el champiñón sale de un bloque y al comérselo crece a tirones; sigue grande mientras pega más
+function maCrece(Q) {   // cuánto se agranda su dibujo (el cuerpo que choca no cambia). Sale de champT, que viaja al invitado
+  if (!Q.champT) return 1; const t = game.t - Q.champT; if (t < 0.62 || t > 5.3) return 1; const G = 1.34;
+  if (t < 1.1) return [1.12, 1, 1.22, 1.05, G, 1.12, G][Math.min(6, Math.floor((t - 0.62) / 0.069))]; if (t > 4.8) return Math.floor((t - 4.8) / 0.085) % 2 ? 1 : 1.24; return G + 0.015 * Math.sin(t * 9);
+}
+function maBloque() {   // bloque dorado con remaches y canto en sombra
+  return efEstHoja('mabloque', 128, (q, h) => {
+    const s = h * 0.78, caja = (k, r) => { q.beginPath(); q.moveTo(-k + r, -k); q.arcTo(k, -k, k, k, r); q.arcTo(k, k, -k, k, r); q.arcTo(-k, k, -k, -k, r); q.arcTo(-k, -k, k, -k, r); q.closePath(); }; q.fillStyle = '#4a2206'; caja(s, 13); q.fill();
+    let G = q.createLinearGradient(-s, -s, s, s); G.addColorStop(0, '#fff0a0'); G.addColorStop(0.35, '#ffc22e'); G.addColorStop(1, '#c86a08'); q.fillStyle = G; caja(s * 0.92, 11); q.fill();
+    G = q.createLinearGradient(-s, -s, s, s); G.addColorStop(0, '#f7a81c'); G.addColorStop(1, '#ffcf4c'); q.fillStyle = G; caja(s * 0.76, 8); q.fill();
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { q.fillStyle = '#7a3a08'; q.beginPath(); q.arc(a * s * 0.62 + 1.5, b * s * 0.62 + 1.5, 5, 0, TAU); q.fill(); q.fillStyle = '#ffe58a'; q.beginPath(); q.arc(a * s * 0.62, b * s * 0.62, 4, 0, TAU); q.fill(); }
+    q.font = `900 ${Math.round(s * 1.28)}px Inter, Segoe UI, sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.fillStyle = '#7a3a08'; q.fillText('?', 4, 9); q.fillStyle = '#fffbe6'; q.fillText('?', 0, 5);
+    q.globalAlpha = 0.4; q.fillStyle = '#fff'; q.beginPath(); q.moveTo(-s * 0.8, -s * 0.8); q.lineTo(s * 0.2, -s * 0.8); q.lineTo(-s * 0.8, s * 0.2); q.closePath(); q.fill();
+  });
+}
+aiReg('mh', { air(o, f, x, y, g) {
+  const Q = o.q || o, X = Q.x - o.x + x, Y = Q.y - o.y + y, t = f * o.life, low = OPT.fx === 'bajo'; g.save();
+  const na = rkBack(clamp(t / 0.14, 0, 1)), va = clamp((t - 0.5) / 0.22, 0, 1), bote = t > 0.16 && t < 0.34 ? Math.sin((t - 0.16) / 0.18 * Math.PI) * 11 : 0, bx = X - 74, by = Y + 4 - bote, s = 26 * na * (1 + 0.25 * va);
+  if (va < 1) { g.globalAlpha = 0.3 * (1 - va); g.drawImage(cdSoft('0,0,10'), bx - s * 1.2 + 8, Y + 4 - s * 1.2 + 12, s * 2.4, s * 2.4); g.globalAlpha = 1 - va; g.drawImage(maBloque(), bx - s, by - s, s * 2, s * 2); }
+  if (t > 0.18 && t < 0.66) { const u = (t - 0.18) / 0.48, k = u < 0.45 ? u / 0.45 : 1, w = clamp((u - 0.45) / 0.55, 0, 1), mx = bx + 30 * k + (X - bx - 30) * w * w, my = Y + 2 - 34 * Math.sin(k * Math.PI / 2) * (1 - w * w), z = 42 * rkBack(Math.min(1, u * 3)) * (1 - 0.72 * Math.max(0, w - 0.55) / 0.45); g.globalAlpha = 1; efPieza(g, 2, mx, my, z, Math.sin(t * 22) * 0.22, 1, 0.6); }
+  if (t > 0.6) { const v = clamp((t - 0.6) / 0.6, 0, 1); if (v < 1) { efOnda(g, X, Y, 30 + 66 * rkOut(v), v, '#ffcf5a', 0.95 * (1 - v), low); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - v); g.drawImage(cdSoft('255,96,70'), X - 62, Y - 62, 124, 124); g.globalCompositeOperation = 'source-over'; } }
+  for (let i = 0, n = low ? 6 : 14; i < n; i++) { const w = clamp((t - 0.16 - (i % 2 ? 0.44 : 0) - 0.02 * i) / 0.5, 0, 1); if (w <= 0 || w >= 1) continue; const b = i * 2.4, d = (i % 2 ? 24 : 16) + 46 * rkOut(w), px = (i % 2 ? X : bx) + Math.cos(b) * d, py = (i % 2 ? Y : by) + Math.sin(b) * d; efEstrella5(g, px, py, 7 * Math.sin(Math.PI * w), b + w * 4, 1); }
+  g.restore();
+} });

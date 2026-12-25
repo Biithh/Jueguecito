@@ -1398,6 +1398,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   const VB = vdBody(P, vdTick(P));   // inercia, embestida y retroceso (131-vida.js)
   ctx.save(); ctx.translate(x + VB.dx, y + VB.dy); ctx.rotate(VB.sa); ctx.scale(VB.sx, VB.sy); ctx.rotate(-VB.sa); ctx.translate(-x, -y);
   if (P.flyF > 0 && c.id === 'furia') { const k = furiaAlto(P), z = 1 + 0.2 * k; ctx.translate(x - 5 * k, y - (24 + 3 * Math.sin(game.t * 5)) * k); ctx.scale(z, z); ctx.translate(-x, -y); }   // Desdentao en el aire: más cerca de la cámara, separado de su sombra
+  if (P.champT) { const z = maCrece(P); if (z !== 1) { ctx.translate(x, y); ctx.scale(z, z); ctx.translate(-x, -y); } }   // Mario tras el champiñón
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
