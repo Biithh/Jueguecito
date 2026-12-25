@@ -459,11 +459,18 @@ function achGot() { try { return JSON.parse(store('asedio_logros') || '{}'); } c
 function achCount() { return Object.keys(achGot()).filter(k => ACH.some(a => a.id === k)).length; }
 function achTotals() { try { return Object.assign({ kills: 0, bosses: 0, games: 0, chars: [] }, JSON.parse(store('asedio_tot') || '{}')); } catch (e) { return { kills: 0, bosses: 0, games: 0, chars: [] }; } }
 let achToasts = [];
+// lo que lleva encima el cojín de cada logro: un símbolo de fx-iconos o, si no está aquí, el trofeo de su clase (hoja «trofeos», doce con trofeo y debajo los mismos doce vacíos)
+const ACH_SIM = { sangre: 'drop', cien: 'sword', quinientos: 'hacha', mil: 'calavera', tot5k: 'casco', jefe3: 'corona', jefe25: 'crosshair', modojefes: 'barrido', ola10: 'shield', ola30: 'heartplus', intocable: 'ala', modohorda: 'clones', min10: 'hourglass', modocaos: 'burst', diario: 'crono', nivel20: 'book', golpe1k: 'puno', crit500: 'ojo', ultis10: 'bolt', combo100: 'fast', evo: 'grande', alienx: 'onda', aura100: 'flame', revive: 'fenix', act4: 'tornado', pjs30: 'boot', partidas100: 'bateria', inspector: 'reach' };
+function achCelda(id) { const k = Math.max(0, CD_TROFEOS.findIndex(q => q.includes(id))); return id === 'netherita' ? 18 : k + (ACH_SIM[id] ? 12 : 0); }
+function achPinta(g, id, x, y, s) {   // el trofeo en un lienzo; false si la hoja aún no ha llegado
+  const im = artGet('trofeos'), ic = artGet('fx-iconos'); if (!im || ACH_SIM[id] && !ic) return false; const k = achCelda(id), n = im.width / 6; g.drawImage(im, (k % 6) * n, Math.floor(k / 6) * n, n, n, x - s / 2, y - s / 2, s, s);
+  if (ACH_SIM[id]) { const i = EF_ICONO.indexOf(ACH_SIM[id]), m = ic.width / 8, q = s * 0.62; g.drawImage(ic, (i % 8) * m, Math.floor(i / 8) * m, m, m, x - q / 2, y - q / 2, q, q); } return true;
+}
 function achUnlock(a) {
   if (game && (game.mode === 'lab' || game.mode === 'hielo') && !game.lobby) return;   // en el laboratorio y en el Reino Helado no se ganan logros
   const got = achGot(); if (got[a.id]) return;
   got[a.id] = Date.now(); store('asedio_logros', JSON.stringify(got));
-  setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); sfx('jackpot');
+  setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); artGet('trofeos'); sfx('jackpot');
 }
 function achFlag(id) { const a = ACH.find(q => q.id === id); if (a && !(achGot()[id])) achUnlock(a); }
 function achCtx(Q, remote) {
@@ -509,7 +516,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
     }
     const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
     return head + `<div class="ach mjr${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${iconHtml(iconFor(u.name), ICON_COLOR[iconFor(u.name)] || '#facc15', false, 'pk')}<div><b>${u.name}</b><span>${esTxt(u.desc(u.base))}</span><i>${n ? `Puesta ${n} ${n === 1 ? 'vez' : 'veces'}` : 'General'}${okk ? '' : ' (al máximo o no sirve)'}</i></div></div>`;
-  }).join(''); iconPinta($('perkList'));
+  }).join(''); iconPinta($('perkList')); conMas($('perkList'));
   for (const el of $('perkList').querySelectorAll('.ach')) el.addEventListener('click', () => {
     const it = items[+el.dataset.i];
     withPlayer(Q, () => {
@@ -526,13 +533,13 @@ function buildAchPanel() {
   const got = achGot(), n = achCount();
   $('achSub').innerHTML = `<div class="achp"><i style="width:${n / ACH.length * 100}%"></i><b>${n} de ${ACH.length}</b></div>`;
   const T = achTotals(), TOPE = { tot5k: [T.kills, 5000], tot25k: [T.kills, 25000], jefe25: [T.bosses, 25], partidas10: [T.games, 10], partidas100: [T.games, 100], pjs10: [T.chars.length, 10], pjs30: [T.chars.length, 30] }, SERIE = { cien: 1, quinientos: 2, mil: 3, tot5k: 1, tot25k: 2, ola10: 1, ola20: 2, ola30: 3, min10: 1, min20: 2, nivel20: 1, nivel40: 2, golpe1k: 1, golpe10k: 2, partidas10: 1, partidas100: 2, pjs10: 1, pjs30: 2, jefe3: 2, jefe25: 3, jefe1: 1 };
-  $('achList').innerHTML = ACH.slice().sort((a, b) => (got[b.id] ? 1 : 0) - (got[a.id] ? 1 : 0)).map(a => { const k = Math.max(0, CD_TROFEOS.findIndex(q => q.includes(a.id))); return `<div class="ach tro ${a.c < 80 ? 'bron' : a.c < 200 ? 'plat' : 'oro'}${got[a.id] ? ' ok' : ''}"><i class="trf" style="--x:${(k % 6) * 20}%;--y:${Math.floor(k / 6) * 100}%">${SERIE[a.id] ? `<u>${'I'.repeat(SERIE[a.id])}</u>` : ''}</i><div><b>${a.name}</b><span>${a.desc}</span>${TOPE[a.id] && !got[a.id] ? `<s><i style="width:${Math.min(100, TOPE[a.id][0] / TOPE[a.id][1] * 100)}%"></i><b>${miles(Math.min(...TOPE[a.id]))} / ${miles(TOPE[a.id][1])}</b></s>` : ''}<em>${iconHtml('moneda', '#facc15')}${got[a.id] ? 'Conseguido' : '+' + a.c}</em></div></div>`; }).join('');
+  $('achList').innerHTML = ACH.slice().sort((a, b) => (got[b.id] ? 1 : 0) - (got[a.id] ? 1 : 0)).map(a => { const k = achCelda(a.id), ic = EF_ICONO.indexOf(ACH_SIM[a.id]); return `<div class="ach tro ${a.c < 80 ? 'bron' : a.c < 200 ? 'plat' : 'oro'}${got[a.id] ? ' ok' : ''}"><i class="trf" style="--x:${(k % 6) * 20}%;--y:${Math.floor(k / 6) * 100 / 3}%">${ic >= 0 ? `<q style="--px:${(ic % 8) / 7 * 100}%;--py:${Math.floor(ic / 8) * 20}%"></q>` : ''}${SERIE[a.id] ? `<u>${'I'.repeat(SERIE[a.id])}</u>` : ''}</i><div><b>${a.name}</b><span>${a.desc}</span>${TOPE[a.id] && !got[a.id] ? `<s><i style="width:${Math.min(100, TOPE[a.id][0] / TOPE[a.id][1] * 100)}%"></i><b>${miles(Math.min(...TOPE[a.id]))} / ${miles(TOPE[a.id][1])}</b></s>` : ''}<em>${iconHtml('moneda', '#facc15')}${got[a.id] ? 'Conseguido' : '+' + a.c}</em></div></div>`; }).join('');
 }
 function drawAchToasts(dt) {
   if (!achToasts.length) return;
   const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
   const L = T.best ? 3.2 : 4, el = L - T.t, tx = T.best || T.a.name, cab = T.best ? 'Nuevo en el bestiario' : `¡Logro conseguido! +${T.a.c} monedas`, up = Object.keys(P.upgrades).length ? 34 : 0; ctx.save(); ctx.font = '900 16px Segoe UI, sans-serif'; const w = Math.max(230, Math.min(VW - 40, Math.max(ctx.measureText(tx).width, cab.length * 7) + 84)), k = Math.min(1, el / 0.35, T.t / 0.3), est = MOBILE && hudEst(), x = est ? 10 : VW / 2 - w / 2, y = VH - (est ? 236 : 76) - up + (1 - k) * 26;   // sale por abajo, donde no tapa la pelea ni el cartel del jefe
-  ctx.globalAlpha = k; panel(x, y, w, 52); ctx.strokeStyle = T.best ? 'rgba(134,239,172,.8)' : '#facc15'; ctx.lineWidth = 1.6; rrect(x + 0.8, y + 0.8, w - 1.6, 50.4, 10.5); ctx.stroke(); ctx.imageSmoothingQuality = 'high'; const s = 40 * (el < 0.6 ? 1 + 0.35 * Math.sin(Math.PI * Math.min(1, el / 0.6)) : 1); if (T.cv) { const m = s / 2 + 1; ctx.save(); rrect(x + 28 - m, y + 26 - m, m * 2, m * 2, 9); ctx.clip(); ctx.drawImage(T.cv, x + 28 - m, y + 26 - m, m * 2, m * 2); ctx.restore(); ctx.strokeStyle = '#c2564e'; ctx.lineWidth = 1.6; rrect(x + 28 - m, y + 26 - m, m * 2, m * 2, 9); ctx.stroke(); } else ctx.drawImage(iconCanvas(T.best ? 'book' : 'star', T.best ? '#86efac' : '#facc15', !T.best), x + 28 - s / 2, y + 26 - s / 2, s, s);
+  ctx.globalAlpha = k; panel(x, y, w, 52); ctx.strokeStyle = T.best ? 'rgba(134,239,172,.8)' : '#facc15'; ctx.lineWidth = 1.6; rrect(x + 0.8, y + 0.8, w - 1.6, 50.4, 10.5); ctx.stroke(); ctx.imageSmoothingQuality = 'high'; const s = 40 * (el < 0.6 ? 1 + 0.35 * Math.sin(Math.PI * Math.min(1, el / 0.6)) : 1); if (T.cv) { const m = s / 2 + 1; ctx.save(); rrect(x + 28 - m, y + 26 - m, m * 2, m * 2, 9); ctx.clip(); ctx.drawImage(T.cv, x + 28 - m, y + 26 - m, m * 2, m * 2); ctx.restore(); ctx.strokeStyle = '#c2564e'; ctx.lineWidth = 1.6; rrect(x + 28 - m, y + 26 - m, m * 2, m * 2, 9); ctx.stroke(); } else if (T.best || !achPinta(ctx, T.a.id, x + 28, y + 26, s * 1.24)) ctx.drawImage(iconCanvas(T.best ? 'book' : 'star', T.best ? '#86efac' : '#facc15', !T.best), x + 28 - s / 2, y + 26 - s / 2, s, s);
   ctx.textAlign = 'left'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.fillStyle = T.best ? '#86efac' : '#facc15'; ctx.fillText(cab, x + 56, y + 20); ctx.font = '900 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(tx, x + 56, y + 40, w - 68); ctx.restore();
 }
 

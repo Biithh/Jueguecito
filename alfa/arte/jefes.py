@@ -49,18 +49,36 @@ def reina(p, a):   # avispa reina: cuatro alas con venas, abdomen a rayas con ag
     for i in range(30): t = i*TAU/30; punta(.06+math.cos(t)*.34, math.sin(t)*.33, 1.12, .07, .26, t, 1.05, jit('#ffe9a0', .08), pelo_())
     E(.78, 0, 1.0, .38, .37, .32, '#6fb01c', gloss()); [(E(.94, d*.25, 1.1, .2, .145, .16, '#e8182a', gloss(), rot=d*.45), E(.90, d*.27-.05, 1.24, .05, .03, .02, '#ffffff', glow(2)), T([(1.02, d*.12, 1.18), (1.32, d*.22, 1.42), (1.58, d*(.5+.05*S(p)), 1.36)], .035, '#241a0a', gloss(), .02, 8), E(1.6, d*(.52+.05*S(p)), 1.36, .05, .05, .05, '#ffc81a', gloss()), punta(1.06, d*.1, .84, .06, .28, -d*.25, 1.5, '#3a2408', gloss())) for d in (-1, 1)]
     aro(.21, .05, 1.30, '#ffd24a', x=.60); [(punta(.60+math.cos(t)*.2, math.sin(t)*.2, 1.3, .065, .30, t, .5, '#ffd24a', gold()), E(.60+math.cos(t)*.33, math.sin(t)*.33, 1.55, .035, .035, .035, '#e8184a' if i % 2 else '#fff4d0', gloss(), n=10)) for i, t in enumerate(np.arange(7)*TAU/7)]; E(.60, 0, 1.32, .15, .15, .08, '#8a1030', tela())
-def coloso(p, a):   # coloso de roca con puños enormes y lava en las grietas
-    s = S(p); G = ['#a89c8c', '#8c8072', '#bdb2a2']; hot = '#ff5a14' if a else '#ffa02a'; k_ = 4.5 if a else 2.4; seed(21); E(-.1, 0, .85, .74, .76, .6, hot, glow(k_))
-    for d in (-1, 1): R3(-.35+d*s*.18, d*.5, .3, .34, '#6e6458', rot=d)
-    for i, (x, y, z, r) in enumerate(((-.62, -.36, 1.0, .42), (-.62, .38, 1.0, .42), (-.2, -.52, 1.12, .40), (-.2, .52, 1.12, .40), (-.88, 0, .82, .40), (.16, -.34, 1.12, .34), (.16, .34, 1.12, .34), (-.42, 0, 1.36, .44), (.0, 0, 1.38, .36))): R3(x, y, z, r, jit(G[i % 3], .05), rot=i*1.7)
+def coloso(p, a):   # coloso de losas talladas: caparazón de placas con lava en las juntas, hombreras con púas, antebrazos escalonados, puños con dedos y cabeza clara de ojos encendidos
+    s = S(p); hot = '#ff4a10' if a else '#ff9a1e'; k_ = 5 if a else 3.2; OS, ME, CL = '#5c5660', '#8d8374', '#cdbd9f'; seed(21)
+    caja_ = lambda x, y, w, h, z0, z1, col, rot=0, c=.06, b=.035: B(roca()).add(tr(prism([((qx*w/2-(sx*c if qk else 0))*U, (qy*h/2-(0 if qk else sy*c))*U) for qx, qy, qk, sx, sy in ((1, -1, 0, 1, -1), (1, 1, 0, 1, 1), (1, 1, 1, 1, 1), (-1, 1, 1, -1, 1), (-1, 1, 0, -1, 1), (-1, -1, 0, -1, -1), (-1, -1, 1, -1, -1), (1, -1, 1, 1, -1))], 0, (z1-z0)*U, b*U), x*U, y*U, z0*U, rot=rot), col)
+    def gajo(r0, r1, t0, t1, z0, z1, col): lisa([(-.18+math.cos(t)*r, math.sin(t)*r*1.04) for r, t in ((r0, t0), (r1, t0), (r1*1.04, (t0+t1)/2), (r1, t1), (r0, t1))], z0, z1, col, roca(), .045)
+    E(-.18, 0, .70, .76, .84, .28, hot, glow(k_)); E(-.16, 0, 1.0, .50, .52, .22, hot, glow(k_)); T([(.2, 0, .95), (.5, 0, 1.0)], .16, hot, glow(k_), n=12)
+    for d in (-1, 1): caja_(-.30+d*s*.2, d*.42, .62, .40, .05, .5, '#4a4550', c=.1)
+    n = 9
+    for i in range(n): t0 = .95+i*(TAU-1.9)/n; gajo(.52, .98, t0+.05, t0+(TAU-1.9)/n-.05, .62, 1.02+.05*(i % 2), jit(OS if i % 2 else '#6d6670', .05))
+    for i in range(6): t0 = .55+i*(TAU-1.1)/6; gajo(.20, .50, t0+.08, t0+(TAU-1.1)/6-.08, .95, 1.30+.05*(i % 2), jit(ME if i % 2 else '#a0947f', .05))
+    lisa([(-.18+math.cos(t)*.17, math.sin(t)*.17) for t in np.arange(6)*TAU/6], 1.2, 1.55, '#b9aa90', roca(), .05)
+    for x, y, h, r in ((-.86, 0, .62, .13), (-.80, -.26, .48, .11), (-.80, .26, .48, .11), (-.62, .0, .78, .12)): B(roca()).add(tr(lathe([(r*U, 0), (r*.92*U, h*.55*U), (.02*U, h*U)], 6), x*U, y*U, .98*U, rot=math.pi/2+math.pi, tilt=('X', .55)), jit('#3d3942', .06))
     for d in (-1, 1):
-        k = d*s*.2; T([(-.1, d*.6, 1.05), (.3+k*.4, d*1.12, .95), (.85+k, d*1.02, .7)], .16, hot, glow(k_), n=10); R3(-.06, d*.84, 1.22, .46, jit(G[0], .05), rot=d); [punta(-.06+q*.24, d*(.9+.06*(q == 0)), 1.52, .1, .3, d*1.5, .6, '#6e6458', roca()) for q in (-1, 0, 1)]; R3(.36+k*.5, d*1.12, .98, .32, jit(G[1], .05), rot=d*2); R3(.88+k, d*1.0, .74, .46, jit(G[2], .05), .8, rot=d*3)
-        [R3(1.24+k, d*1.0+q, .70-.05*abs(q), .19, jit(G[i % 3], .06), rot=q*9) for i, q in enumerate((-.3, -.1, .1, .3))]; R3(1.0+k, d*1.0-d*.42, .72, .17, jit(G[1], .05), rot=1)
-    for d in (-1, 1): T([(-.7, d*.15, 1.62), (-.35, d*.3, 1.72), (-.05, d*.2, 1.68), (.2, d*.42, 1.42)], .035, hot, glow(k_+1), .02, 6)
+        k = d*s*.2; T([(-.06, d*.62, 1.0), (.28+k*.4, d*1.10, .92), (.95+k, d*1.06, .66)], .17, hot, glow(k_), n=12)
+        hx = lambda r, q=0: [(-.06+math.cos(t+q)*r, d*.86+math.sin(t+q)*r) for t in np.arange(6)*TAU/6]; lisa(hx(.45), 1.0, 1.34, jit(ME, .04), roca(), .07); lisa(hx(.345), 1.30, 1.40, hot, glow(k_), .01); lisa(hx(.29, .2), 1.32, 1.62, jit('#a99c86', .04), roca(), .06)
+        for q in (-1, 0, 1): B(roca()).add(tr(lathe([(.105*U, 0), (.09*U, .2*U), (.01*U, (.44 if q == 0 else .34)*U)], 5), (-.06+q*.27)*U, d*(1.18-.05*abs(q))*U, 1.16*U, rot=d*(math.pi/2-q*.45)+math.pi/2, tilt=('X', 1.15)), jit('#3d3942', .06))
+        ang = -d*.10; caja_(.40+k*.6, d*1.10, .27, .52, .66, 1.14, jit('#7b7266', .04), ang); caja_(.67+k*.9, d*1.08, .24, .60, .62, 1.18, jit('#978b78', .04), ang)
+        caja_(1.03+k, d*1.04, .46, .72, .46, 1.18, jit(CL, .03), ang, .09, .06); caja_(1.0+k, d*1.04, .24, .40, 1.16, 1.27, jit('#b8a98c', .04), ang, .05)
+        for i in range(4): caja_(1.385+k-.03*abs(i-1.5), d*1.02+(i-1.5)*.182, .26, .158, .46, .98-.03*abs(i-1.5), jit('#dccdb0', .04), ang, .03, .03)
+        caja_(1.14+k, d*.62, .36, .17, .5, .92, jit('#bfb096', .04), d*.35, .04)
+    for d in (-1, 1): lisa([(.08, d*.05), (.50, d*.06), (.60, d*.30), (.46, d*.56), (.20, d*.60), (.10, d*.44)][::d], .74, 1.06, jit('#837a6c', .04), roca(), .06); lisa([(.40, d*.10), (.66, d*.10), (.70, d*.26), (.56, d*.42), (.42, d*.34)][::d], .60, .90, jit('#6d6670', .04), roca(), .05)
+    # cabeza: bloque claro con ceño oscuro, dos ojos separados y mandíbula con dientes
+    lisa([(.34, -.36), (.62, -.46), (.94, -.40), (1.04, 0), (.94, .40), (.62, .46), (.34, .36)], 1.10, 1.56, '#dccca9', roca(), .08); lisa([(1.0, -.30), (1.26, -.19), (1.26, .19), (1.0, .30), (.86, 0)], .90, 1.16, '#a5977e', roca(), .05)
+    [caja_(1.20, q*.105, .10, .07, 1.14, 1.27, '#f2e9d2', c=.02, b=.02) for q in (-1.5, -.5, .5, 1.5)]
+    [E(1.05, d*.24, 1.36, .10, .12, .10, '#ffe58a' if not a else '#ff8a3a', glow(7), rot=-d*.45) for d in (-1, 1)]
+    for d in (-1, 1): lisa([(.74, d*.04), (1.04, d*.045), (1.05, d*.20), (.98, d*.46), (.80, d*.52), (.66, d*.34)][::d], 1.50, 1.70, '#5c5550', roca(), .05); caja_(.52, d*.52, .30, .16, 1.12, 1.44, '#a0947f', d*.2, .04)
+    lisa([(.30, -.075), (1.12, -.05), (1.12, .05), (.30, .075)], 1.52, 1.84, '#8d8374', roca(), .04); [T([(.42, d*.16, 1.57), (.54, d*.26, 1.57), (.64, d*.18, 1.57)], .03, hot, glow(k_+1), n=6) for d in (-1, 1)]
     seed(22)
-    for _ in range(75): t, r = RNG.uniform(1.9, 4.6), RNG.uniform(.25, .92); x, y = math.cos(t)*r*.8-.15, math.sin(t)*r*.95; E(x, y, 1.80-.62*r*r, .085, .075, .045, pick(['#5a8a34', '#7aac44', '#456f2a'], .06), pelo_(), n=8)
-    [E(x, y, 1.70, .05, .05, .04, c, cloth(), n=8) for x, y, c in ((-.5, .2, '#ffe27a'), (-.62, -.22, '#ffb8d8'), (-.4, .42, '#ffffff'), (-.35, -.44, '#ffe27a'))]
-    R3(.60, 0, 1.36, .43, '#c4baaa', .82, .14, .4); lisa([(.62, -.42), (.92, -.32), (.98, 0), (.92, .32), (.62, .42), (.72, 0)], 1.62, 1.74, '#6e6458', roca(), .05); [(E(.93, d*.18, 1.5, .1, .09, .09, '#ffcf5a' if not a else '#ff6a2a', glow(7)), R3(.86, d*.34, 1.24, .14, '#8c8072')) for d in (-1, 1)]; [R3(1.0, q*.14, 1.18, .08, '#dcd4c4') for q in (-1, 0, 1)]
+    for cx_, cy_, R_, m_ in ((-.62, .46, .26, 26), (-.46, -.50, .20, 18), (-.10, .86, .16, 10)):
+        for _ in range(m_): t, r = RNG.uniform(0, TAU), RNG.uniform(0, 1)**.5*R_; E(cx_+math.cos(t)*r, cy_+math.sin(t)*r, (1.10 if cy_ < .8 else 1.63)+.05*(1-r/R_), .075, .068, .04, pick(['#5a8a34', '#7aac44', '#456f2a'], .06), pelo_(), n=8)
+    [E(x, y, 1.18, .042, .042, .03, c, cloth(), n=8) for x, y, c in ((-.66, .52, '#ffe27a'), (-.5, .38, '#ffffff'), (-.44, -.54, '#ffb8d8'))]
 def dragon(p, a):   # dragón de lava: alas de membrana con dedos, escamas, placas y cola con púas
     R_, O, Y = '#d8261c', '#6a0c08', '#ffb42a'; b = S(p); ab = 1-.20*(.5+.5*b); q = .55*b
     TT = [(-.6-k*.21, S(p-k*.08)*.05*k, .86-.02*k) for k in range(9)]; T(TT, .30, R_, piel(), .06, 16); [punta(x-.02, y, z+.26-.026*i, .085-.005*i, .24-.012*i, math.pi, .8, Y, gloss()) for i, (x, y, z) in enumerate(TT[:8])]; x, y, z = TT[8]; [punta(x+.02, y, z, .1, L, math.pi+t, 1.5, '#3a0a06', gloss()) for t, L in ((0, .5), (.7, .32), (-.7, .32))]

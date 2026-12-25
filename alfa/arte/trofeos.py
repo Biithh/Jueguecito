@@ -1,4 +1,4 @@
-"""Los trofeos de la vitrina de logros: doce objetos vistos desde arriba, uno por cada tipo de hazaña. python trofeos.py salida.png → img/arte/trofeos.webp (celdas de 130, 6 por fila)"""
+"""Los trofeos de la vitrina de logros: doce objetos vistos desde arriba, uno por cada tipo de hazaña, y debajo los doce cojines vacíos (con un pico de netherita en el séptimo). python trofeos.py salida.png → img/arte/trofeos.webp (celdas de 130, 6 por fila)"""
 from kit import *
 import sys
 def elip(x, y, z, a, b, c, col, m): q = ball(1, 26); B(m, True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z), col)
@@ -15,10 +15,22 @@ def espadas():
     for s in (-1, 1):
         def e(): B(metal()).add(tr(prism([(-6, 0), (-5, -46), (0, -56), (5, -46), (6, 0)], 0, 4.4, 2.6), 0, 6, 0), '#dfe6f2'); B(metal()).add(tr(cbox(1.6, 40, 1, .3), 0, -20, 4.2), '#8f9db5'); B(gold(), True).add(tube(cur([(-15, 4, 3), (0, 8, 4), (15, 4, 3)]), 3, 10), '#f2c14e'); B(wood(), True).add(tube([(0, 10, 3), (0, 27, 3)], 3.4, 10), '#6b2f22'); elip(0, 30, 3.4, 5, 5, 5, '#f2c14e', gold()); gema(3, 3, '#ff4466', 0, 30, 7)
         grupo(e, s*3, 6, Z+(3 if s > 0 else 0), s*.72, .86)
-def corona():
-    cojin('#4a2d82'); B(gold(), True).add(tr(torus(27, 4.4, 60, 12), 0, 0, Z+2), '#f6c84f'); elip(0, 0, Z+2, 25, 25, 15, '#b3263c', cloth())
-    for i in range(8): a = i*TAU/8; c, s = math.cos(a), math.sin(a); B(gold(), True).add(tube(cur([(c*28, s*28, Z+3), (c*34, s*34, Z+15), (c*22, s*22, Z+27), (0, 0, Z+22)]), 2.6 if i % 2 == 0 else 1.6, 10), '#f6c84f'); elip(c*35, s*35, Z+15, 4.2, 4.2, 4.2, '#fff4dc', gloss()); gema(3.6, 4, ['#ff3b5c', '#38b6ff', '#4fdc7c', '#ffb02e'][i % 4], c*28, s*28, Z+6)
-    elip(0, 0, Z+30, 7, 7, 7, '#f6c84f', gold()); B(gold()).add(tr(cbox(3.4, 15, 3, 1), 0, 0, Z+36), '#ffe08a'); B(gold()).add(tr(cbox(12, 3.4, 3, 1), 0, -2, Z+36.4), '#ffe08a')
+def cabezon():   # cráneo de jefe: cuernos de carnero, corona rota y ojos encendidos
+    cojin('#4a2d82')
+    for d in (-1, 1):
+        H = [(d*17, -8, Z+12), (d*30, -20, Z+15), (d*41, -10, Z+14), (d*39, 7, Z+12), (d*29, 9, Z+15)]; B(leaf(), True).add(tube(cur(H), 7.4, 14, 1.6), '#5a4030'); [B(leaf(), True).add(tr(torus(r, 1.1, 18, 6), x, y, Z+z, rot=a, tilt=('X', math.pi/2)), '#8a6a4c') for x, y, z, r, a in ((d*24, -15.5, 14, 6.6, d*.75+math.pi/2), (d*34, -18, 15, 5.8, -d*.5+math.pi/2), (d*40, -8, 14, 4.8, -d*1.5+math.pi/2))]
+    elip(0, -3, Z+6, 23, 21, 15, '#f4ecd6', gloss()); B(gloss()).add(tr(prism([(-14, 0), (14, 0), (11, 23), (-11, 23)], 0, 13, 4), 0, 9, Z), '#eee4ca')
+    for d in (-1, 1): elip(d*9.4, 1, Z+17, 7, 7.4, 5, '#2a1636', gloss()); elip(d*9.4, 1.6, Z+21, 3.1, 3.1, 2.4, '#ff5a3a', glow(3)); B(gloss()).add(tr(cbox(15, 4, 4, 1.4), d*9.4, -6.4, Z+18.4, rot=d*.32), '#e0d4b4')
+    B(gloss()).add(prism([(0, 8), (3.6, 14.5), (-3.6, 14.5)], Z+13, Z+20, .5), '#2a1636'); [B(gloss()).add(tr(cbox(1.6, 11, 1.4, .3), x, 25.5, Z+12.6), '#5a4450') for x in (-7.5, -2.5, 2.5, 7.5)]
+    [B(gold()).add(prism([(x-5, -18), (x+5, -18), (x+k, -18-h)], Z+16, Z+20, 1.4), '#ffcf4d') for x, h, k in ((-11, 13, -3), (0, 17, 0), (11, 9, 3))]; B(gold()).add(tr(cbox(36, 6, 5, 1.6), 0, -18, Z+15.6), '#f2b83e'); gema(3.4, 4, '#ff3b5c', 0, -18, Z+20)
+def pico():   # pico de netherita, con destellos morados
+    cojin('#1f6f78')
+    def m():
+        B(wood()).add(tr(cbox(8, 66, 7, 1.6), 0, 8, 0), '#7a5230'); [B(wood()).add(tr(cbox(8.4, 2, 7.6, .4), 0, y, 0), '#5a3a20') for y in (12, 22, 32)]
+        for x, y, w, h in ((0, -26, 30, 11), (-19, -21, 11, 11), (19, -21, 11, 11), (-28, -12, 10, 13), (28, -12, 10, 13), (-33, 0, 8, 13), (33, 0, 8, 13)): B(metal()).add(tr(cbox(w, h, 10, 1.8), x, y, 2), '#4c434d')
+        for x, y, w, h in ((0, -30, 28, 2.6), (-20, -25, 8, 2.4), (20, -25, 8, 2.4), (-31, -15, 2.4, 7), (31, -15, 2.4, 7)): B(glow(1.6)).add(tr(cbox(w, h, 1, .3), x, y, 12), '#b48aff')
+        gema(6, 5, '#c08aff', 0, -25, 12, 4, .78)
+    grupo(m, -4, 0, Z, .7, .82)
 def escudo():
     cojin('#25508f'); P = [(-31, -31), (0, -37), (31, -31), (30, 2), (19, 25), (0, 40), (-19, 25), (-30, 2)]; S_ = Polygon(P).buffer(4).buffer(-2); B(gold()).add(prism(S_, Z, Z+6, 2), '#e9b949'); I = Polygon(P).buffer(-5); B(gloss()).add(prism(I, Z+5, Z+8, 1.6), '#3172c9'); q = I.intersection(sbox(0, -60, 60, 60)); B(gloss()).add(prism(q, Z+5, Z+8.4, 1.4), '#eef3fa'); B(gold()).add(prism(star(0, -3, 17, 7.4, 5), Z+8, Z+13, 3), '#ffd86a'); [elip(x*.93, y*.93, Z+7, 2.6, 2.6, 2.2, '#fff0b8', gold()) for x, y in P]
 def reloj():
@@ -53,8 +65,10 @@ def dados():
         def d():
             B(gloss()).add(cbox(33, 33, 30, 5), c); [B(gloss(), True).add(tr(cyl(3.3, 1, 18, .3), u*9, v*9, 29.6), p) for u, v in {5: ((-1, -1), (1, 1), (1, -1), (-1, 1), (0, 0)), 6: ((-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1))}[n]]
         grupo(d, x, y, Z-2, a)
-TODOS = [espadas, corona, escudo, reloj, medalla, martillo, cofre, cristal, alianza, gemas, antifaz, dados]
+TODOS = [espadas, cabezon, escudo, reloj, medalla, martillo, cofre, cristal, alianza, gemas, antifaz, dados]
+VACIOS = ['#8e2438', '#4a2d82', '#25508f', '#2f6b52', '#7a3a1e', '#39424f', pico, '#24243c', '#8a5a18', ('#f0ead8', '#d9a63a'), '#a83c6e', '#1d3b2c']   # los mismos cojines sin nada encima: el juego les pone el símbolo de cada logro
+TODOS += [c if callable(c) else (lambda c=c: cojin(*(c if isinstance(c, tuple) else (c,)))) for c in VACIOS]
 if __name__ == '__main__':
     start(sun=3.9, elev=48, az=-128, warm=(1, .9, .74), sky=(.55, .65, .86), skyk=1.1, soft=2.2)
     for i, f in enumerate(TODOS): seed(700+i); grupo(f, 65+(i % 6)*130, 65+(i//6)*130)
-    shoot(sys.argv[1], 0, 0, 780, 260, float(sys.argv[2]) if len(sys.argv) > 2 else 1.6, int(sys.argv[3]) if len(sys.argv) > 3 else 40, alpha=True)
+    shoot(sys.argv[1], 0, 0, 780, 520, float(sys.argv[2]) if len(sys.argv) > 2 else 1.6, int(sys.argv[3]) if len(sys.argv) > 3 else 40, alpha=True)

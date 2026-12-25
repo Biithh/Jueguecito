@@ -135,6 +135,11 @@ const BESTIARY = {
   'jefe:gusano': ['Viaja bajo tierra y sale debajo de ti.', 'Alejarse de la sombra y atacar mientras está fuera.'],
   'jefe:glaciar': ['Lanza fragmentos de hielo y congela el suelo con sus pisotones.', 'Fuego y mantener la distancia.'],
 };
+const BEST_OLA = { zombi: 1, corredor: 2, murcielago: 2, escupidor: 2, babosa: 3, arana: 3, tanque: 3, saltador: 3, kamikaze: 4, arquero: 4, blindado: 4, mortero: 5, tambor: 5, fantasma: 6, chaman: 6, golem: 7, nigromante: 7 };   // desde qué oleada sale cada uno (los pesos están en spawnEnemy, 10-enemigos.js)
+function bestiaryPista(k) {   // dónde encontrar a quien aún no has derrotado
+  if (k === 'babosita') return 'Sale de lo que queda de otra criatura.'; if (k.startsWith('jefe:')) { const i = BOSS_KINDS.findIndex(q => q.kind === k.slice(5)); return `Te espera en la oleada\u00a0${(i + 1) * 5}.`; }
+  return BEST_OLA[k] === 1 ? 'Está en todas las partidas, desde el principio.' : `Ronda desde la oleada\u00a0${BEST_OLA[k]}.`;
+}
 function bestiaryGet() { try { return JSON.parse(store('asedio_bestia') || '{}') || {}; } catch (e) { return {}; } }
 function bestiaryAdd(e) {
   if (game.lobby || e.dummy || e.minion || e.ally) return;
@@ -145,8 +150,8 @@ function bestiaryAdd(e) {
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
 function bestiaDibuja(k, q, mira) {   // el enemigo o el jefe en un cuadro de 72×72, sin fondo
   const boss = k.startsWith('jefe:');
-  try { withCtx(q, () => { const type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 31 / ({ dragon: 2.15, gusano: 1.9, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.62, torre: 1.45, bestia: 1.75, reina: 1.9 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: mira === undefined ? 0.4 : mira, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0, _foto: true };
-    if (boss) drawBoss(e, 36 + ({ coloso: -5, reina: 4 }[e.kind] || 0), e.kind === 'coloso' ? 33 : 36, T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { q.fillStyle = '#64748b'; q.beginPath(); q.arc(36, 36, 20, 0, TAU); q.fill(); }
+  try { withCtx(q, () => { const type = boss ? 'jefe' : k, T = ETYPES[type], e = { type, t: T, x: 36, y: 36, r: boss ? 31 / ({ dragon: 2.15, gusano: 2.75, rey: 1.75, guardian: 1.75, ojo: 1.85, coloso: 1.62, torre: 1.45, bestia: 1.75, reina: 1.9 }[k.slice(5)] || 1.65) : Math.min(21, T.r * 1.1), hp: 1, maxHp: 1, wob: 0, seed: 1, look: mira === undefined ? 0.4 : mira, kind: boss ? k.slice(5) : undefined, ph: 1, st: 'walk', wst: 'up', shotT: 1, spin: 0, _foto: true };
+    if (boss) drawBoss(e, 36 + ({ coloso: -2, reina: 4, gusano: 15 }[e.kind] || 0), 36 + ({ coloso: -1, gusano: 8 }[e.kind] || 0), T.color); else drawEnemyRaw(e, 0, 0); }); } catch (err) { q.fillStyle = '#64748b'; q.beginPath(); q.arc(36, 36, 20, 0, TAU); q.fill(); }
 }
 function bestiaryIcon(k, cv, oculto) {   // retrato del enemigo o del jefe en su lienzo (nada de toDataURL: con las hojas modeladas falla si el juego se abre desde un archivo); sin descubrir, solo la silueta
   const N = cv.width = cv.height = 176, g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = m.height = N; const q = m.getContext('2d'), boss = k.startsWith('jefe:'); q.scale(N / 72, N / 72);
@@ -158,13 +163,13 @@ function bestiaryIcon(k, cv, oculto) {   // retrato del enemigo o del jefe en su
 function buildBestiary() {
   const B = bestiaryGet(), keys = Object.keys(BESTIARY), seen = keys.filter(k => B[k]).length;
   $('achSub').textContent = `${seen} de ${keys.length} enemigos y jefes descubiertos`;
-  $('achList').innerHTML = keys.map(k => { const got = B[k], boss = k.startsWith('jefe:'), [desc, weak] = BESTIARY[k];
-    return `<div class="ach best${got ? ' ok' : ''}${boss ? ' jefe' : ''}"><canvas data-b="${k}"></canvas><div><b>${got ? bestiaryName(k) : boss ? 'Jefe sin descubrir' : 'Sin descubrir'}</b><span>${got ? desc : 'Aún no lo has derrotado.'}</span>${got ? `<span class="weak">Debilidad: ${weak}</span><i>Eliminados: ${got}</i>` : ''}</div></div>`; }).join('');
+  $('achList').innerHTML = keys.map((k, i) => { const head = i === 0 ? '<h3 class="perkhead bh">Enemigos</h3>' : k === 'jefe:guardian' ? '<h3 class="perkhead bh" style="color:#ffc95a">Jefes</h3>' : '', got = B[k], boss = k.startsWith('jefe:'), [desc, weak] = BESTIARY[k];
+    return head + `<div class="ach best${got ? ' ok' : ''}${boss ? ' jefe' : ''}"><canvas data-b="${k}"></canvas><div><b>${got ? bestiaryName(k) : boss ? 'Jefe sin descubrir' : 'Sin descubrir'}</b><span>${got ? desc : bestiaryPista(k)}</span>${got ? `<span class="weak">Debilidad: ${weak}</span><i>Eliminados: ${got}</i>` : ''}</div></div>`; }).join('');
   for (const c of $('achList').querySelectorAll('canvas')) bestiaryIcon(c.dataset.b, c, !B[c.dataset.b]);
 }
 function achTab(which) {
   $('tabAch').classList.toggle('on', which === 'ach'); $('tabBest').classList.toggle('on', which === 'best'); $('achList').classList.toggle('bestgrid', which === 'best');
-  if (which === 'best') buildBestiary(); else buildAchPanel();
+  $('achTit').textContent = which === 'best' ? 'Bestiario' : 'Vitrina de logros'; if (which === 'best') buildBestiary(); else buildAchPanel(); $('achList').scrollTop = 0; conMas($('achList'));
 }
 // ---------- monumentos: medio transparentes si estás detrás (las torres, la copa del árbol...)
 const LM_FADE = { castle: [-220, 220, -520, -140], fort: [-245, 245, -690, -130], fire: [-185, 185, -380, -120], marceline: [-130, 130, -330, -120] };
