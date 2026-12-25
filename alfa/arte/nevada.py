@@ -51,6 +51,12 @@ def ciudadela():
     muro = np.maximum.reduce([caja(130, 131, 1370, 168, 1), caja(130, 910, 1370, 946, 1), caja(131, 150, 169, 930, 1), caja(1331, 150, 1369, 930, 1)]) * (1 - t); muro *= (S < .42)
     al = np.maximum(al, G(muro, 1) * esc(.05, 1.05, .35 * n1 + .5 * n2 + .55 + 1.2 * det) * .9)
     roca = (np.asarray(alfa, np.float32) / 255) * (1 - caja(98, 100, 1402, 975, 6)); al = np.maximum(al, roca * esc(.1, 1.0, .5 * n1 + .35 * n2 + .2 + 2.4 * (L - fondo) / (fondo + .1)) * .92)
+    # campo de pruebas: ventisqueros contra la empalizada, sobre todo en la umbría de arriba, y una espolvoreada en la arena que respeta letreros y dianas
+    pa = caja(1058, 402, 1329, 682, 1); bo = np.minimum(np.minimum(X - 1060, 1328 - X) * 1.0, np.minimum((Y - 408) * .62, (676 - Y) * 1.25)); ar = ((H > 28) & (H < 52) & (S > .3)).astype(np.float32)
+    al = np.maximum(al, pa * esc(17, 4, bo + 4.5 * n1 + 2 * n2) * esc(.2, .6, G(ar, 1.2 * k) + .35) * .95); libre = 1 - np.clip(caja(1150, 468, 1245, 492, 8) + caja(1130, 526, 1262, 552, 8) + caja(1140, 588, 1272, 656, 8), 0, 1)
+    al = np.maximum(al, pa * libre * G(ar, 1 * k) * esc(.75, 1.7, n1 + .55 * n2 + 1.4 * det) * .86); al = np.maximum(al, pa * (1 - G(ar, .7 * k)) * esc(26, 8, bo) * esc(-.2, 1, .45 * n1 + .5 * n2 + 1.3 * det) * .8)
+    # el patio helado no acaba en un corte: su nieve se derrama por las losas
+    he = caja(978, 678, 1331, 908, 1) * ((L > .5) & ((H > 180) & (H < 250) | (S < .12))); he = G(he.astype(np.float32), 2 * k) > .55; dh = DT(~he) / k; al = np.maximum(al, (1 - pa) * esc(1012, 1002, X) * esc(19, 1, dh + 5 * n1 + 2.5 * n2) * caja(930, 672, 1331, 912, 14) * .96)
     al = G(al, .8); sv = np.clip(.55 + (Lm - .235) * 2.6, .36, 1.0) * .6 + np.clip(.55 + (G(L, 4 * k) - .235) * 2.6, .36, .99) * .4; sp = np.clip(G(L, 2.2 * k) / .72 * .6 + G(L, 7 * k) / .7 * .4, .34, .98); pq = G(parque, 2); som = sv * pq + sp * (1 - pq)
     alt = G(al, 2.4) * .8 + .35 * G(al, 7) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
     sombra = np.clip(np.roll(np.roll(G(al, 1.6), 4, 0), 4, 1) - al, 0, 1)   # el grosor de la nieve da sombra hacia abajo a la derecha
