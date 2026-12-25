@@ -147,6 +147,27 @@ const EF_LL = { rosa: ['#e8469a', '#ffb0d8', '#fff6fb'], coral: ['#cc5a30', '#f7
 function efLengua(g, tono, x, y, s, a, t, al, esp) {   // llama con la base en (x, y), de largo s, que apunta hacia a; devuelve false si la hoja aún no está
   const p = EF_LL[tono] || EF_LL.fuego, im = efLlamas(p[0], p[1], p[2]); if (!im) return false; const k = ((Math.floor(t * 17) % 12) + 12) % 12, h = s * 1.2, w = h * 0.8; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); if (esp) g.scale(-1, 1); g.globalAlpha = al; g.drawImage(im, (k % 4) * 128, (k >> 2) * 160, 128, 160, -w / 2, -h * 0.93, w, h); g.restore(); return true;
 }
+const efArT = new Map(); function efAroTono(tono) {   // la hoja del aro de fuego pasada al color de cada llama (sombra, cuerpo y corazón)
+  if (efArT.has(tono)) return efArT.get(tono); const im = artGet('fx-aro'); if (!im) return null; const n = im.naturalWidth, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), P3 = EF_LL[tono] || EF_LL.fuego; g.drawImage(im, 0, 0);
+  if (tono !== 'fuego') try {
+    const D = g.getImageData(0, 0, n, n), d = D.data, C = P3.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), L = new Uint8Array(768); for (let v = 0; v < 256; v++) { const q = (v / 255) ** 1.7, a = q < 0.62 ? 0 : 1, m = q < 0.62 ? q / 0.62 : (q - 0.62) / 0.38; for (let j = 0; j < 3; j++) L[v * 3 + j] = C[a][j] * (1 - m) + C[a + 1][j] * m; }
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const v = (d[i] * 0.35 + d[i + 1] * 0.45 + d[i + 2] * 0.2) | 0; d[i] = L[v * 3]; d[i + 1] = L[v * 3 + 1]; d[i + 2] = L[v * 3 + 2]; } g.putImageData(D, 0, 0);
+  } catch (e) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.75; g.fillStyle = P3[0]; g.fillRect(0, 0, n, n); }   // abierto desde un archivo no deja leer los píxeles: se tiñe por encima
+  efArT.set(tono, c); if (efArT.size > 8) efArT.delete(efArT.keys().next().value); return c;
+}
+// Frente de fuego de una ulti: el aro se abre desde el personaje y sus lenguas nacen pegadas a él. `modo` es el dibujo de cada uno: [inclinación, brazos, cuánto sobresalen, cuerpo del aro]
+const EF_FRENTE = { escopetera: [0, 5, 2, 0.75], kai: [1.05, 3, 1.5, 0.9], espartano: [-0.55, 8, 1.2, 1], verdugo: [0, 4, 1.7, 0.7], lich: [0.35, 6, 2, 0.45], demonio: [-0.8, 5, 1.8, 0.8], kaiju: [0, 7, 1.9, 0.8], motosierra: [1.2, 9, 1.1, 1], cadena: [-1.05, 2, 1.7, 0.9], capitan: [0.2, 3, 2.1, 0.7], duo: [0.95, 2, 1.8, 0.9], bakugo: [0, 7, 1.9, 0.6] };
+function efFrente(g, tono, x, y, R, u, t, al, id, sd = 0, few = false) {
+  const im = efAroTono(tono); if (!im || !efLengua(g, tono, 0, 0, 1, 0, 0, 0)) return false; if (u <= 0 || u >= 1) return true;
+  const m = EF_FRENTE[id] || [((sd % 7) - 3) * 0.25, 3 + sd % 6, 1.3 + (sd % 5) * 0.16, 0.55 + (sd % 3) * 0.2], q = 1 - (1 - u) ** 3, d = R * (0.16 + 0.74 * q), v = Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.6), N = few ? 14 : 34; g.save(); g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 0.42 * al * v; { const h = d * 1.5; g.drawImage(cdSoft('24,8,10'), x - h, y - h, h * 2, h * 2); }   // el fuego oscurece lo que tiene debajo: así se lee sobre arena y nieve
+  for (let i = 0; i < N; i++) {
+    const a = i * TAU / N + 0.1 * srnd(i + sd, 1551) + m[0] * q * 0.9, w = 0.5 + 0.5 * Math.cos((a - m[0] * q * 0.9) * m[1] + sd), L = R * (0.13 + 0.3 * m[2] * w ** 2.2 + 0.1 * srnd(i + sd, 1552)) * Math.min(1, 0.45 + u * 2) * Math.min(1, (1 - u) * 2.2);
+    efLengua(g, tono, x + Math.cos(a) * d * 0.94, y + Math.sin(a) * d * 0.94, L, a + m[0] + 0.14 * Math.sin(t * 7 + i * 1.9), t * 1.2 + i * 0.29, al * Math.min(1, v * 1.3), i & 1);
+  }
+  const n = im.width / 2, s = d / 0.7, f = t * 11, k0 = Math.floor(f) & 3; for (const [k, o, z, e] of few ? [[k0, 1, 0, 1]] : [[k0, 1, 0, 1], [(k0 + 1) & 3, f % 1, 0.12, 1.02], Math.abs(m[0]) > 0.9 ? [(k0 + 2) & 3, 0.9 * (1 - u), 2.1 + q, 0.62] : [(k0 + 2) & 3, 0.7, 2.1, 0.93]]) { g.save(); g.translate(x, y); if (m[0] < 0) g.scale(1, -1); g.rotate(t * 1.7 + z); g.globalAlpha = al * v * o * m[3]; g.drawImage(im, (k & 1) * n, (k >> 1) * n, n, n, -s * e, -s * e, s * 2 * e, s * 2 * e); g.restore(); }
+  g.restore(); return true;
+}
 function efCerco(g, x, y, R, t) {   // cerco del combate con un jefe: fuera, la oscuridad se va cerrando; en el borde, un muro de llamas espectrales que lamen hacia fuera y dejan ver el límite justo
   if (!efLlamas(...EF_LL.morado)) return false; const low = OPT.fx === 'bajo' || MOBILE, d0 = Math.hypot(Math.max(0, x - VW, -x), Math.max(0, y - VH, -y)), d1 = Math.hypot(Math.max(x, VW - x), Math.max(y, VH - y)); if (d1 < R - 60 || d0 > R + 900) return true;
   g.save(); const G = g.createRadialGradient(x, y, Math.max(0, R - 4), x, y, R + 420); G.addColorStop(0, 'rgba(6,2,18,.42)'); G.addColorStop(0.35, 'rgba(6,2,18,.66)'); G.addColorStop(1, 'rgba(4,1,12,.86)'); g.fillStyle = G; g.beginPath(); g.rect(0, 0, VW, VH); g.arc(x, y, R, 0, TAU, true); g.fill();

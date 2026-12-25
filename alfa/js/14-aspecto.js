@@ -1807,6 +1807,10 @@ function drawSlash(s, cx, cy) {
   }
   ctx.restore();
 }
+function balaAlto(b) {   // quien vuela dispara desde arriba: la bala nace a la altura de su mano y baja enseguida a su línea (solo dibujo)
+  if (b._z === undefined) { const V = b.o && b.o._vd; b._z = V && !b.boomer ? vdAlto(V, game.t) : 0; b._zt = game.t; }
+  return b._z ? b._z * Math.max(0, 1 - (game.t - b._zt) / 0.28) : 0;
+}
 function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
@@ -2360,7 +2364,7 @@ function render() {
   jdCuerpo(cx, cy);   // el jefe que acaba de caer
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
-  for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy));
+  for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy + balaAlto(b)));
   for (const b of ebullets) {
     const x = b.x - cx, y = b.y - cy;
     if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;

@@ -12,6 +12,9 @@ function ultCutName() {   // «Rotación dorada / infinita» → la que toca (Jo
   return w + ' ' + ((P.act || 1) >= 4 ? k[1] : k[0].split(' ').slice(1).join(' '));
 }
 function ultLocked(Q) { return !!(Q && Q.ultLockT && game && game.t < Q.ultLockT); }
+function ultSimple(R, c1, c2) {   // en gráficos bajos el Fulgor no se dibuja: las ultis que solo se veían ahí llevan este aro doble con chispas
+  if (OPT.fx !== 'bajo') return; rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.5, color: c1 }, { x: P.x, y: P.y, r: 0, max: R * 0.62, t: 0, life: 0.38, color: c2 }); burst(P.x, P.y, c1, 14, 280, 4);
+}
 function useUlt() {
   if (state !== 'playing' || !P) return;
   if (P.flight) { titanLand(); return; }   // Titán: segunda Q para caer ya
@@ -300,7 +303,7 @@ function useUlt() {
     });
   } else if (id === 'escopetera') {
     P.ultBuff = { id: 'dragon', t: 6 };
-    P.reloading = false; P.ammo = magSize();
+    P.reloading = false; P.ammo = magSize(); ultSimple(190, '#fb923c', '#ffe9b0');
   } else if (id === 'mago') {
     markers.push({ x: m.x, y: m.y, t: 0, life: 1.1, r: 260, color: '#f97316', meteor: true });
     sfx('meteor');
@@ -413,7 +416,7 @@ function useUlt() {
     const h = P.hist[0] || { x: P.x, y: P.y, hp: P.hp };
     ghosts.push({ line: true, o: P, x: P.x, y: P.y, x2: h.x, y2: h.y, t: 0, life: 0.6 });
     for (let k = 0; k < 8; k++) { const f = k / 8; ghosts.push({ x: P.x + (h.x - P.x) * f, y: P.y + (h.y - P.y) * f, a: P.angle, t: 0, life: 0.6 }); }
-    P.x = h.x; P.y = h.y; P.hp = Math.max(P.hp, h.hp); P.hurtCd = 0.5;
+    ultSimple(120, '#38bdf8', '#e0f2fe'); P.x = h.x; P.y = h.y; P.hp = Math.max(P.hp, h.hp); P.hurtCd = 0.5; ultSimple(170, '#38bdf8', '#e0f2fe');
   } else if (id === 'paladin') {
     const hit = coneHit(280 * P.reachMult, 2.2, 220 * P.wDmg, 80, false);
     for (const e of hit) stun(e, 2);

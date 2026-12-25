@@ -480,7 +480,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      break;
    case 'B': // lenguas de plasma con corazón caliente
      if(efLengua(ctx,'fuego',0,0,1,0,0,0)){   // llamas de verdad (fx-llama) en el tono del personaje, que salen lamiendo hacia fuera, y ascuas que se les escapan
-       const tono=id==='todoroki'?'fuego':tonoLL(c),N=ult?(few?12:24):few?5:9;ctx.save();ctx.globalCompositeOperation='source-over';
+       const tono=id==='todoroki'?'fuego':tonoLL(c),aro=ult&&efFrente(ctx,tono,0,0,r*1.12,sat(f*1.25),e.t+k*.1,min(1,o*2.6),id,Math.floor(k),few),N=aro?0:ult?(few?12:24):few?5:9;ctx.save();ctx.globalCompositeOperation='source-over';
        for(let i=0;i<N;i++){
          b=ult?i*T/N+seed(k+i)*.16:a+(i-(N-1)/2)*1.7/N+(seed(i+k)-.5)*.1;t=sat(f*1.7-seed(k+i)*.16);if(t<=0||t>=1)continue;
          w=16+r*(ult?.5:.62)*(1-(1-t)**2.4)*(.9+.2*seed(i+k+9));const L=r*(ult?.4:.62)*(.72+.5*seed(i+k+5))*sin(PI*(.18+.82*t))**.7;
@@ -531,7 +531,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        const m=l*(seed(i+9)-.5)*.36;
        efFisura(ctx,efQuiebra([[14,0],[l*.36,m*.5],[l*.54,-m*.38],[l*.77,m*.32],[l,m]],i*9+k),r*(n>9?.04:.075),sat(o*1.25),i*9+k,efRGB(efTono(c)),sat(1.3-f*1.9));
        ctx.translate(l*.83,-m);ctx.rotate(i+f*5);w=r*.055*(1-f*.65);
-       if(!piece('roca',0,0,w*3.4,i*2.1,o*1.9,i)){path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
+       if(!efPiedra(ctx,0,0,w*(1.1+.7*seed(i+k+4))*sat(o*3.2),i+k,i*2.1+f*4,1)){path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
      }
      ctx.globalCompositeOperation='lighter';break;
    case 'F': // pétalos girando y flores de cinco hojas

@@ -21,7 +21,7 @@ const IR_TRACK = [];
 function irShotsTick() {
   for (const b of bullets) if ((b.style === 'plasma' || b.style === 'missile') && !b._ir && irOwn(b)) {
     b._ir = 1; IR_TRACK.push(b); const a = Math.atan2(b.vy, b.vx);
-    if (b.style === 'plasma') { rfx({ k: 'irpalm', x: b.x, y: b.y, a, life: 0.14 }); rkGlow(b.x, b.y, 22, 0.1, IR_C); }
+    if (b.style === 'plasma') { const y0 = b.y - balaAlto(b); rfx({ k: 'irpalm', x: b.x, y: y0, a, life: 0.14 }); rkGlow(b.x, y0, 22, 0.1, IR_C); }
     else rkGlow(b.x, b.y, 18, 0.12, IR_O);
   }
   for (let i = IR_TRACK.length - 1; i >= 0; i--) {
