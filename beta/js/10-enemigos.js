@@ -61,6 +61,7 @@ function damageEnemy(e, base, fixed) {
   const crit = !fixed && (night || P.stealth > 0 || Math.random() < P.critChance);
   const d = fixed ? base : base * P.dmgMult * (P.fury > 0 ? 2 : 1) * (P.pinkMode ? 1.45 : P.redMode > 0 ? 1.3 : 1) * (P.transform > 0 ? 1.4 : 1) * (ultBuff('full') ? 2 : 1)
     * (ultBuff('hunt') ? 1 + Math.min(1.5, P.huntCombo * 0.05) : 1) * (crit ? P.critDmg : 1) * dmgBonus() * Jefes.mult(e);
+  if (e.vsQ) { Versus.golpe(e, d, crit); return; }   // modo versus: el daño pasa a su jugador (versus.js)
   if (e.dhc !== undefined || e.dhBoss) { dhIceDamage(e, d, crit); return; }   // hielo del Reino Helado (130-deshielo.js)
   stats.damage += Math.min(d, Math.max(0, e.hp));
   e.hp -= d; e.flash = 0.08;
@@ -74,6 +75,7 @@ function damageEnemy(e, base, fixed) {
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {
+  if (e.vsQ) { if (!e.dead) Versus.golpe(e, 1e4); return; }
   if (e.dhc !== undefined || e.dhBoss) { dhIceKill(e); return; }   // hielo del Reino Helado (130-deshielo.js)
   if (e.frozen > 0 || e._fz) { cubeShatter(e.x, e.y, e.r); e._fz = null; }   // si muere congelado, el cubo revienta
   if (e.dead || e.pk === 'pilar') return;
@@ -303,6 +305,7 @@ function playerDown(Q) {
     burst(P.x, P.y, P.c.color, 40, 300, 4);
     sfx('hurt');
   });
+  if (game.vs) { Versus.cae(Q); return; }
   if (players.length > 1 && players.some(q => q !== Q && !q.dead)) {
     Q.dead = true; Q.respawnT = 10;
     addText(Q.x, Q.y - 30, (Q === me ? 'Has caído' : (Q.idx ? playerName(Q) : 'El anfitrión') + ' ha caído'), '#fca5a5', 17, true, 1.8);

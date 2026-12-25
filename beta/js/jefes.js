@@ -34,7 +34,7 @@ const Jefes = (() => {
     for (let i = 0; i < 14; i++) gems.push({ x: j.x + rand(-70, 70), y: j.y + rand(-70, 70), v: 5, pull: false }); spawnItemNear('cofre', j.x, j.y);
     game.shake = max(game.shake, 24); game.flash = .3; sfx('jfrevienta', j.k);
   }
-  const quieto = () => !!(game && game.cj && game.cj.f === 1), cine = () => !!(game && game.cj && (game.cj.f === 1 || game.cj.t < 1.9));
+  const quieto = () => !!(game && game.cj && game.cj.f === 1) || Versus.quieto(), cine = () => !!(game && game.cj && (game.cj.f === 1 || game.cj.t < 1.9));
   function red(dt) { const j = game.cj; if (j) { j.t += dt; if (j.t > j.L) game.cj = null; } }   // invitado
   function peso() { const j = game && game.cj; return !j ? 0 : j.f === 1 ? S(j.t / .4) * (1 - S((j.t - j.L + .3) / .3)) : S(j.t / .22) * (1 - S((j.t - 1.5) / .5)); }
   function mira(tx, ty) { const j = game.cj, k = j.f === 1 ? 1 : .72, x = j.x - VW / 2, y = j.y - VH / 2 - (j.f === 1 ? -30 : 0); return [clamp(tx + (x - tx) * k, 0, max(0, WORLD.w - VW)), clamp(ty + (y - ty) * k, 0, max(0, WORLD.h - VH))]; }

@@ -6,7 +6,7 @@
 // en el anfitrión, net.peers guarda a cada invitado (hasta 3): su conexión, su número de jugador y lo que ya se le ha mandado
 const net = { role: null, peer: null, conn: null, peers: [], code: '', sendT: 0, sfxQ: [], sfxT: {}, myIdx: 1 };
 const MAX_GUESTS = 3;
-const playerName = Q => Q.idx ? `Jugador ${Q.idx + 1}` : 'Anfitrión';
+const playerName = Q => Q.bot ? 'La máquina' : Q.idx ? `Jugador ${Q.idx + 1}` : 'Anfitrión';
 const grOf = Q => net.peers.find(g => g.idx === Q.idx);
 const TYPES = Object.keys(ETYPES);
 let enemyIdSeq = 0, entSeq = 0;
@@ -278,7 +278,7 @@ function spawnGuest(g) {
   removeGuest(g.idx, true);
   const c = CHARS[g.char], a = g.idx * TAU / 4;
   const G = makePlayer(c, clamp(me.x + Math.cos(a) * 70, 30, WORLD.w - 30), clamp(me.y + Math.sin(a) * 70, 30, WORLD.h - 30));
-  G.idx = g.idx; G.skinReq = g.skin || '';
+  G.idx = g.idx; G.skinReq = g.skin || ''; if (game.vs) Versus.sinBot();
   initPlayerExtras(G);
   G.inp = { keys: new Set(), tapped: new Set(), mouse: { x: 0, y: 0, rx: 0, ry: 0, down: false, tap: 0, strumTap: false, tapTime: 0 }, aimX: G.x + 100, aimY: G.y };
   G.view = { x: G.x - g.gview.w / 2, y: G.y - g.gview.h / 2, w: g.gview.w, h: g.gview.h };
@@ -290,6 +290,7 @@ function spawnGuest(g) {
   if (!game.lobby && game.t > 1) Capsula.cae(G);   // quien llega a mitad de partida cae en su cápsula
   netSendTo(g, propsMsg(false));
   sendPlayerList();
+  if (game.vs) { Versus.monta(); return; }   // llega alguien: el duelo empieza de nuevo, con él dentro
   addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
 function sendPlayerList() {   // todos los invitados saben quién está en la partida
@@ -364,7 +365,7 @@ function netSnapshot(g, F) {
   if (tx.length > 30) tx = tx.slice(-30);
   const sf = g.sfx || []; g.sfx = [];
   // los enemigos más cercanos al invitado (como mucho 220)
-  let ens = enemies.filter(e => !e.dead && near(e, 100));
+  let ens = enemies.filter(e => !e.vsQ && !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
   const moving = z => z.dragonSpeed || z.nvAnchor || z.follow || z.vx || z.type === 'tornado' || z.type === 'wormbite';
   function zonaDelta(z) {
@@ -381,7 +382,7 @@ function netSnapshot(g, F) {
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
-    cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null,
+    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null,
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
@@ -540,7 +541,7 @@ function netApply(sn) {
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4], tva: sn.po[5], era: sn.po[6] } : null;
   if (sn.iv) { sn.iv.to = sn.iv.mu; sn.iv.c = sn.iv.co; }   // pack() no manda «to» ni «c»
   for (const [k, v] of [['inv', sn.iv], ['res', sn.re]]) { const o = game[k]; if (v && o && o.x === v.x && o.f === v.f) { if (Math.abs(o.t - v.t) < .3) v.t = o.t + (v.t - o.t) * .2; v._t = o._t; } game[k] = v || null; }
-  Charlas.red(sn.hb);
+  Versus.red(sn.vs); Charlas.red(sn.hb);
   game.du = sn.du ? { i: sn.du[0], t: sn.du[1] } : null;   // ulti combinada
   if (sn.cj) { const j = game.cj; if (j && j.f === sn.cj.f && j.k === sn.cj.k && Math.abs(j.t - sn.cj.t) < .3) sn.cj.t = j.t + (sn.cj.t - j.t) * .2; game.cj = sn.cj; } else if (game.cj && game.cj.f === 1) game.cj = null;   // jefe que entra o que cae
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
@@ -566,6 +567,7 @@ function netApply(sn) {
     e.scared = f & 1024 ? 1 : 0; if (f & 4096) { e.stoneF = false; e.stoneT = game.t + (e._st ? .4 : 3); } else if (e.stoneT) e.stoneT = 1e-9; e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0; e.fcold = f & 2048 ? q[i++] : 0; e.guard = f & 16384 ? 1 : 0; if (f & 8192) { e.fm = q[i++]; const a = q[i++]; e.fa = a === null ? undefined : a; e.fv = q[i++]; e.hundido = !!q[i++]; if (e.type === 'devorador' && e.fv) e.r = e.fv; }
     e.ktMk=q[i++]||0;e.ktMkO=q[i++];e.ktMkT=q[i++]||0;e.nvWet=q[i++]||0;e.kvScan=q[i++]||0;e.nvWeak=q[i++]||0;e.kvVisto=q[i++]||0;e.kvOjo=q[i++]||0;e.gfCall=q[i++]||0;e.ktTS=q[i]||0;
   }, 'en');
+  Versus.redBlancos();
   const setB = (b, q) => { b.x0 = q[1]; b.y0 = q[2]; b.vx = q[3]; b.vy = q[4]; b.t0 = sn.t; if (q.length > 5) b.ret = !!q[5]; };
   bullets = syncIn(bullets, sn.bu, (q, old) => old && old.x0 !== undefined ? old : Object.assign(q, { o: ownerOf(q), hit: [], vx: q.vx ?? 0, vy: q.vy ?? 0, x0: q.x, y0: q.y, t0: sn.t }), setB, 'bu');
   zones = syncIn(zones, sn.zo, (q, old) => old ? Object.assign(old, q, { o: ownerOf(q) }) : Object.assign(q, { o: ownerOf(q) }), (z, q) => { z.x = q[1]; z.y = q[2]; z.r = q[3]; z.t = q[4]; z.life = q[5]; if (q.length > 6) z.hp = q[6]; if(q.length>10){z.a=q[7];z.len=q[8];z.kick=q[9];if(q[10]>=0)z.hitT=q[10]} }, 'zo');
@@ -633,7 +635,7 @@ function guestPredict(dt) {
 // el invitado mueve las cosas entre un paquete y el siguiente para que todo se vea suave
 function guestUpdate(dt) {
   if (game.waiting) { updateCam(dt); return; }
-  game.t += dt; Capsula.red(dt); Umbral.red(dt); Jefes.red(dt); Capsula.tick(); Umbral.tick();
+  dt *= Versus.ritmo(); game.t += dt; Versus.redPaso(dt / Versus.ritmo()); Capsula.red(dt); Umbral.red(dt); Jefes.red(dt); Capsula.tick(); Umbral.tick();
   // hora del anfitrión ahora mismo (como mucho 0,1 s después de la última foto) y hora a la que se dibuja a los demás
   const hostNow = nowS() + (net.clk || 0), T = hostNow - INTERP;
   guestPredict(dt);
@@ -659,7 +661,7 @@ function guestUpdate(dt) {
   if (game.flash > 0) game.flash -= dt;
   if (game.beatFlash > 0) game.beatFlash -= dt;
   updateEffects(dt);
-  updateCam(dt);
+  updateCam(dt); VersusVista.camara(dt);
   // apunta con el ratón (o solo, con el autoapuntado)
   let ax = mouse.rx + cam.x, ay = mouse.ry + cam.y;
   if (me.autoAim) { const tg = autoTarget(); if (tg) { ax = tg.x; ay = tg.y; } }

@@ -97,7 +97,7 @@ window.nexo=(()=>{
    ctx.fillStyle='#061320c9';ctx.strokeStyle='#86d8e888';ctx.lineWidth=1.5;
    ctx.beginPath();ctx.arc(0,0,58,0,TAU);ctx.fill();ctx.stroke();
    for(const e of enemies){
-     if(e.dead)continue;
+     if(e.dead||e.vsQ&&e.vsQ.stealth>0)continue;
      const x=(e.x-me.x)*.075,y=(e.y-me.y)*.075;
      if(x*x+y*y>2950)continue;
      const J=e.type==='jefe'||e.pk==='copia';ctx.fillStyle=J?'#ffd166':'#ff565f';ctx.beginPath();ctx.arc(x,y,J?5:2,0,TAU);ctx.fill()

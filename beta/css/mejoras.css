@@ -76,3 +76,9 @@
 @media (prefers-reduced-motion:reduce){.mcarta.fuerte::before,.mcarta .escena::after,.mcarta .nivs u.va,#luMias .nueva .mico{animation:none!important}}
 #perkList .ach{padding-left:66px;position:relative}#perkList .ach .mico{--s:42px;position:absolute;left:12px;top:12px}
 #perkList .ach span b{display:inline;font-size:inherit;color:#dbe4f3}
+
+/* modo versus */
+.vsop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}.vsop label{font-weight:800}.vsop select{font:inherit;font-weight:700;padding:6px 9px;border-radius:9px;border:2px solid #45506b;background:#121a2c;color:#fff;max-width:210px}.vsok{color:#86efac}.vsop small{color:#aab6cc}
+.vsdif{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:#0008}.vsdif button{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:8px;padding:6px 12px;background:none;color:#b6c0d0;cursor:pointer}.vsdif button:hover{color:#fff}.vsdif button.sel{background:linear-gradient(#ff8d7a,#e0352b);color:#fff}
+#vsPanel{background:none;justify-content:flex-end;padding-bottom:clamp(14px,5vh,48px);backdrop-filter:none}
+#mapsPanel.esvs .nxrow{display:none}#mapsPanel.esvs .modeDesc{overflow:visible;max-height:none!important}@media (max-height:520px){#vsPanel .btn{padding:8px 18px;font-size:16px}.vsop{gap:4px 10px;margin-top:4px}#mapsPanel.esvs .mfoto{min-height:50px}#mapsPanel.esvs .modeDesc{font-size:0;line-height:0}#mapsPanel.esvs .modeDesc>b{display:none}#mapsPanel.esvs .vsop{font-size:13px;line-height:1.3}}

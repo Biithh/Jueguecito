@@ -3,17 +3,19 @@
 function update(dt) {
   if(game.ruta && window.nexo.step()) return;
   if (Jefes.paso(dt)) { game.stamp = performance.now(); return; }   // entrada de un jefe: el mundo espera
+  if (Versus.on()) { Versus.reloj(dt); if (!game.vs) return; dt *= Versus.ritmo(); }   // modo versus (versus.js)
   dt *= Jefes.ritmo(); game.t += dt;
   Mitos.mapTick();
   game.stamp = performance.now();
   const prevT = game.t - dt;
 
   labTick();
-  if (!game.lobby && !game.inspect && game.mode !== 'hielo') modeTick(dt);
-  synergyUpdate(dt);
+  if (!game.lobby && !game.inspect && game.mode !== 'hielo' && !game.vs) modeTick(dt);
+  if (!game.vs) synergyUpdate(dt);
   Capsula.tick();
   if (game.lobby) lobbyUpdate(dt);
   else if (game.inspect) { /* inspeccionando: sin oleadas */ }
+  else if (game.vs) Versus.antes(dt);
   else if (game.mode === 'lab') { /* laboratorio: los enemigos los pones tú */ }
   else if (players.some(q => q.tstop > 0 && !q.dead)) { /* tiempo parado: no sale nada ni corre el reloj */ }
   else if(game.trial){if(Retos.tick(dt))return}
@@ -30,7 +32,7 @@ function update(dt) {
     if (game.phaseT <= 0) nextWave();
   }
   if (game.banner > 0) game.banner -= dt;
-  if (!game.lobby && !game.trial && game.mode !== 'hielo') { updatePortal(dt); Eventos.paso(dt); }
+  if (!game.lobby && !game.trial && game.mode !== 'hielo' && !game.vs) { updatePortal(dt); Eventos.paso(dt); }
   Umbral.tick();   // después de updatePortal: si el portal se acaba de ir, empieza a cerrarse en este mismo fotograma
   if (game.flash > 0) game.flash -= dt;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
@@ -38,16 +40,17 @@ function update(dt) {
   if (game.arena) game.arena.r += (game.arena.target - game.arena.r) * Math.min(1, dt * 2.5);
 
   // cada jugador: movimiento, ataque y habilidades
-  for (const Q of players) withPlayer(Q, () => { if (Capsula.paso(dt) || Umbral.paso(dt) || Fusiones.paso(dt) || Duos.dentro(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
+  for (const Q of players) withPlayer(Q, () => { Versus.turno(Q); if (Capsula.paso(dt) || Umbral.paso(dt) || Fusiones.paso(dt) || Duos.dentro(dt)) return; if (game.vs && Versus.frena(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
   // lo que han creado (temporizadores, balas, zonas, aliados...) actúa en nombre de quien lo creó
   for (const Q of players) withPlayer(Q, () => {
+    Versus.turno(Q);
     for (const tm of timers) { if (tm.o !== Q || tm.done) continue; tm.t -= dt; if (tm.t <= 0) { tm.done = true; tm.fn(); } }
     updateOwnedBullets(dt, Q);
     updateOwnedZones(dt, Q);
     updateAllies(dt);
     updateMinions(dt);
   });
-  Duos.paso(dt);   // ultis combinadas (duos.js)
+  if (game.vs) Versus.tras(dt); else Duos.paso(dt);   // ultis combinadas (duos.js)
   Charlas.paso(dt);   // lo que se dicen los personajes (charlas.js)
   timers = timers.filter(tm => !tm.done && players.includes(tm.o));
   for (const b of bullets) if (b.dead && b.shatter && !b.shattered) {   // la roca se rompe en pedazos que salen disparados
@@ -80,12 +83,12 @@ function update(dt) {
   // enemigos: cada uno va a por el jugador vivo más cercano (rodeando paredes con el mapa de rutas, 102-rutas.js)
   if (warp > 0) pfUpdate();
   if (warp > 0) for (const e of enemies) {   // con el tiempo parado los enemigos no hacen nada
-    if (e.dead || e.dhc !== undefined || e.dhBoss) continue;   // los trozos de hielo no se mueven
+    if (e.vsQ || e.dead || e.dhc !== undefined || e.dhBoss) continue;   // los trozos de hielo no se mueven
     withPlayer(nearestPlayer(e.x, e.y) || me, () => enemyStep(e, dt * warp));
   }
   Choque.paso(dt, warp <= 0);   // nadie se atraviesa (choque.js)
-  if (players.length > 1) for (const e of enemies) { const h = e.hist || (e.hist = []); h.push([game.t, e.x, e.y]); while (h.length > 2 && game.t - h[0][0] > 0.3) h.shift(); }
-  enemies = enemies.filter(e => !e.dead);
+  if (players.length > 1 && !game.vs) for (const e of enemies) { const h = e.hist || (e.hist = []); h.push([game.t, e.x, e.y]); while (h.length > 2 && game.t - h[0][0] > 0.3) h.shift(); }
+  enemies = enemies.filter(e => e.vsQ || !e.dead);
 
   // balas enemigas
   for (const b of ebullets) {
@@ -154,9 +157,10 @@ function update(dt) {
 
   updateEffects(dt);
 
-  fusionTick(dt);
+  if (!game.vs) fusionTick(dt);
   for (const Q of players) if (!Q.dead && Q.hp <= 0) playerDown(Q);
   if (game.mode === 'hielo') dhTick(dt);   // modo incremental del Reino Helado (130-deshielo.js)
+  if (game.vs) VersusVista.camara(dt);
   if (state === 'playing' && game.wantLevel && players.some(q => q.pendingUps > 0 && !q.dash)) openLevelUp();   // las mejoras se guardan: se abren con V
 }
 // un jugador: movimiento, ataque principal y habilidades

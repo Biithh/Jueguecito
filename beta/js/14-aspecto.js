@@ -1347,14 +1347,14 @@ function drawPlayer(cx, cy) {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 14 + f * 16, 6 + f * 7, 0, 0, TAU); ctx.fill();
     drawAvatar(c, x, y - (1 - f) * 420, a, { t: game.t, mech: true });
   }
-  if (P.stealth > 0) ctx.globalAlpha = 0.28;
+  if (P.stealth > 0) ctx.globalAlpha = game.vs && P !== me ? 0.05 : 0.28;   // en el versus, el rival escondido casi no se ve
   const AB = P.flightBuzz ? null : animBody(P); if(!P.flightBuzz)drawAnimFx(P, x, y, 'under');
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
   const figura = () => drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
                           titan:P.titan>0, tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown });
-  if (P.stealth > 0) translucida(x, y, figura); else figura();
+  if (P.stealth > 0) { if (!(game.vs && P !== me)) translucida(x, y, figura); } else figura();
   if (AB) ctx.restore();
   if(c.id==='allmight'&&game.t-P.smashPrep<.8){
     const f=clamp((game.t-P.smashPrep)/.8,0,1);
@@ -2135,7 +2135,7 @@ function render() {
   Fulgor.begin();
   Pulido.begin();Nuevas.nuevo();spriteBudget=OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
-  cineZ = Jefes.zoom(); if (cineZ > 1.001) { const q = DPR * ZOOM; ctx.setTransform(q * cineZ, 0, 0, q * cineZ, (1 - cineZ) * VW / 2 * q, (1 - cineZ) * VH / 2 * q); } else cineZ = 1;   // la cámara se acerca al jefe
+  cineZ = Jefes.zoom() * VersusVista.zoom(); if (cineZ > 1.001) { const q = DPR * ZOOM; ctx.setTransform(q * cineZ, 0, 0, q * cineZ, (1 - cineZ) * VW / 2 * q, (1 - cineZ) * VH / 2 * q); } else cineZ = 1;   // la cámara se acerca al jefe
   if (Umbral.vuelo()) { drawHud(); return; }   // cayendo por un portal: no hace falta pintar el mapa
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
@@ -2282,7 +2282,8 @@ function render() {
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
-  for (const e of enemies) drawEnemy(e, cx, cy);
+  if (game.vs) VersusVista.suelo(cx, cy);
+  for (const e of enemies) if (!e.vsQ) drawEnemy(e, cx, cy);
   Fauna.aire(cx, cy);
   Pulido.drawShards(cx, cy);
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
@@ -2327,6 +2328,7 @@ function render() {
     if (!al.imp) ctx.fillText(al.dummyAlly ? 'Aliado de pruebas' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.golemita ? 'Golemita' : al.look === 'skeleton' ? 'Esqueleto' : al.look === 'snowman' ? 'Muñeco de nieve' : al.c.name} ${Math.ceil(al.t)} s`, x, y - al.r - 20);
   }
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
+  if (game.vs) VersusVista.aire(cx, cy);
   Capsula.sobre(cx, cy);
   JefesVista.escena(cx, cy);   // jefe que entra o que cae, por encima de las copas (jefes-vista.js)
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles, noche y placas (ciudadela.js)
@@ -2494,7 +2496,7 @@ function render() {
   drawAtmosphere();
   if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   JefesVista.rotulo();
-  Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   Charlas.aire(cx, cy);   // bocadillos (charlas.js)
   Mejoras.aviso(cx, cy);   // el montón de mejoras guardadas (mejoras-vista.js)
   drawHud();
@@ -2502,7 +2504,8 @@ function render() {
   if (emoteWheel) drawEmoteWheel();
   if (toolWheel && performance.now() - toolWheel.t0 > 230) drawToolWheel();
   else if (state === 'playing' || state === 'netguest') drawCrosshair();
-  if (me && me.dead && players.length > 1) { ctx.fillStyle = '#fca5a5'; ctx.font = '900 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Has caído · reapareces en ${Math.max(1, Math.ceil(me.respawnT))} s`; ctx.strokeText(tx, VW / 2, VH * 0.42); ctx.fillText(tx, VW / 2, VH * 0.42); }
+  if (game.vs) VersusVista.encima();
+  if (me && me.dead && players.length > 1 && !game.vs) { ctx.fillStyle = '#fca5a5'; ctx.font = '900 30px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Has caído · reapareces en ${Math.max(1, Math.ceil(me.respawnT))} s`; ctx.strokeText(tx, VW / 2, VH * 0.42); ctx.fillText(tx, VW / 2, VH * 0.42); }
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
@@ -2653,7 +2656,7 @@ function drawPlayerOver(cx, cy) {
   drawPlayer(cx, cy);
   if (P.nuK && !P.dead) Nuevas.sobre(P, cx, cy);
   Rayos.ojos(P, cx, cy);   // rayos de los ojos, encima de la cabeza (rayos.js)
-  if (P !== me && !(P.fusKind && (!P.fusLead || me.fusKind || P.fusIn > 0))) drawMateTag(cx, cy);
+  if (P !== me && !game.vs && !(P.fusKind && (!P.fusLead || me.fusKind || P.fusIn > 0))) drawMateTag(cx, cy);
   if (P.ghost) {   // fantasma de tinta
     const gh = P.ghost, x = gh.x - cx, y = gh.y - cy + Math.sin(game.t * 5) * 4;
     ctx.save(); ctx.globalAlpha = Math.min(1, gh.t) * 0.92;
@@ -2788,11 +2791,11 @@ function drawHud() {
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const w = Math.min(VW - 40, ctx.measureText(msg).width + 60);
     panel(VW / 2 - w / 2, VH / 2 - 30, w, 60); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(msg, VW / 2, VH / 2 + 6); ctx.textAlign = 'left'; return;
   }
-  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine() || Umbral.cine() || Jefes.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = (!!game.lobby && cdCineOn()) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
-  if (!dhm) {
+  if (!dhm && !game.vs) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
   if(VW>=1030&&!MOBILE){
     ctx.save();panel(10,18,332,70);
@@ -2817,7 +2820,7 @@ function drawHud() {
   ctx.fillText(`${c.name} · ${c.weapon}`, hx + 64, hy + 44,180);
   }
   }
-  let by = dhm ? dhHudTop() : hy + 70;
+  let by = dhm ? dhHudTop() : game.vs ? 112 : hy + 70;
   if (c.id === 'segador' || c.id === 'gloton') {   // almas del Segador / poder copiado del Glotón
     panel(hx - 6, by - 4, 252, 26);
     ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'left';
@@ -2937,7 +2940,7 @@ function drawHud() {
     }
   }
   ctx.textAlign = 'center';
-  if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
+  if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else if (game.vs) VersusVista.hud(); else {
   panel(VW / 2 - 130, 18, 260, 50);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   ctx.fillText(game.trial?Retos.defs[game.trial.i][0]+' · '+Math.ceil(game.trial.left)+' s':fmtTime(game.t), VW / 2, 44);
@@ -2979,7 +2982,7 @@ function drawHud() {
   drawAbilityBox();
   drawUltBar();
   // tus compañeros en el modo online
-  const mates = players.filter(q => q !== P);
+  const mates = game.vs ? [] : players.filter(q => q !== P);
   mates.forEach((mate, i) => {
     const y0 = 100 + i * 52;
     ctx.textAlign = 'left';
@@ -3007,7 +3010,7 @@ function drawHud() {
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }
   drawAchToasts(1 / 60);
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, 84); }
-  else if (game.mode && game.mode !== 'normal' && MODES[game.mode] && !game.lobby) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, 84); }
+  else if (game.mode && game.mode !== 'normal' && MODES[game.mode] && !game.lobby && !game.vs) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, 84); }
 }
 function drawWeaponBox() {
   const c = P.c, ax = VW - 20, ay = VH - 22;

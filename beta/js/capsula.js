@@ -95,9 +95,9 @@ const Capsula = (() => {
   }
   function salta() { if (lobbyAnim && lobbyAnim.phase === 'war' && lobbyAnim.t > SUBE && lobbyAnim.t < FIN - .3) { lobbyAnim.t = FIN - .3; lobbyAnim.e = 3; } }   // otra vez la E: directo al cielo
   function cae(solo) {   // todos (o uno que llega tarde) caen del cielo donde iban a aparecer
-    if (!game || game.lobby || game.inspect || game.mode === 'hielo') return; const cx = me.x, cy = me.y, usados = solo ? R.map(r => [r.x, r.y]) : [], vale = (x, y, r) => x > r && y > r && x < WORLD.w - r && y < WORLD.h - r && sitioLibre(x, y, r);
-    for (const Q of solo ? [solo] : [me, ...players.filter(q => q !== me)]) {
-      if (Q.dead) continue; Q.capL = 0; let bx = Q.x, by = Q.y, ok = false; for (let k = 0; k < 90 && !ok; k++) { const a = k * 2.39996, d = Q === me && !k ? 0 : 26 * Math.sqrt(k) * 1.25 + (Q === me ? 0 : 60), x = cx + cos(a) * d, y = cy + sin(a) * d; if (vale(x, y, 58) && usados.every(u => hypot(u[0] - x, u[1] - y) > 168)) { bx = x; by = y; ok = true; } }
+    if (!game || game.lobby || game.inspect || game.mode === 'hielo' || (game.vs && game.vs.f === 1 && !game.vs.e)) return; const usados = solo ? R.map(r => [r.x, r.y]) : [], vale = (x, y, r) => x > r && y > r && x < WORLD.w - r && y < WORLD.h - r && sitioLibre(x, y, r);
+    for (const Q of solo ? [solo] : [me, ...players.filter(q => q !== me)]) { const cx = game.vs ? Q.x : me.x, cy = game.vs ? Q.y : me.y;
+      if (Q.dead) continue; Q.capL = 0; let bx = Q.x, by = Q.y, ok = false; for (let k = 0; k < 90 && !ok; k++) { const a = k * 2.39996, d = (Q === me || game.vs) && !k ? 0 : 26 * Math.sqrt(k) * 1.25 + (Q === me || game.vs ? 0 : 60), x = cx + cos(a) * d, y = cy + sin(a) * d; if (vale(x, y, 58) && usados.every(u => hypot(u[0] - x, u[1] - y) > 168)) { bx = x; by = y; ok = true; } }
       usados.push([bx, by]); Q.capX = bx; Q.capY = by; Q.capA = 0; Q.capS = 0; const d = MED + Q.r + 12; for (const a of [PI / 2, PI / 4, 3 * PI / 4, 0, PI, -PI / 4, -3 * PI / 4, -PI / 2]) if (vale(bx + cos(a) * d, by + sin(a) * d, Q.r)) { Q.capS = a; break; } if (!Q.capS) Q.capS = PI / 2;
       Q.x = bx; Q.y = by; Q.cae = CAE + (Q === me ? 0 : .1 + .12 * (Q.idx || 0)); Q.angle = Q.capS; }
     if (!solo) { if (game.spawnT !== undefined) game.spawnT += CAE; game.banner = 0; if (game.phase === 'fight') game.phaseT += CAE; } updateCam(); sfx('kpcae');

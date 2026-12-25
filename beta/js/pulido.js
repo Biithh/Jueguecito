@@ -63,7 +63,7 @@ const Pulido=(()=>{
   if(state==='netguest'&&!low){   // el invitado no ejecuta killEnemy: ve morir a los que desaparecen con poca vida
    const live=new Set(enemies);
    for(const [e,p] of alive)if(!live.has(e)&&p<.45)die(e);
-   alive=new Map();for(const e of enemies)if(!e.dead)alive.set(e,e.hp/(e.maxHp||1))
+   alive=new Map();for(const e of enemies)if(!e.dead&&!e.vsQ)alive.set(e,e.hp/(e.maxHp||1))
   }
  }
  function shake(sh){

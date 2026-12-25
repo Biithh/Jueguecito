@@ -769,7 +769,7 @@ const FUS_TIME = 30, FUS_CD = 40;
 function fusionFor(A, B) { for (const F of FUSIONS) if ((A.c.id === F.a && B.c.id === F.b) || (A.c.id === F.b && B.c.id === F.a)) return F; return null; }
 function fusionPartner(Q) { for (const o of players) if (o !== Q && !o.dead && !o.fusKind && fusionFor(Q, o) && d2(o.x, o.y, Q.x, Q.y) < 190 * 190) return o; return null; }
 function tryFuse() {
-  if (P.dead || P.fusKind || game.lobby) return;
+  if (P.dead || P.fusKind || game.lobby || game.vs) return;
   if (P.fusCd > 0) { addText(P.x, P.y - 44, `Fusión en ${Math.ceil(P.fusCd)} s`, '#94a3b8', 13, true, 0.7); return; }
   const Q = fusionPartner(P); if (!Q) { addText(P.x, P.y - 44, 'Acércate a tu compañero de fusión', '#94a3b8', 13, true, 0.8); return; }
   P.fuseAsk = game.t; addText(P.x, P.y - 48, '¡Fu… sión!', '#fde68a', 16, true, 0.9);

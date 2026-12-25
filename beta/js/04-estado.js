@@ -68,7 +68,7 @@ function nearestPlayer(x, y) {
 function autoTarget() {
   let best = null, bd = 900 * 900;
   for (const e of enemies) {
-    if (e.dead || e.ghostly || e.charm > 0 || e.pk === 'pilar') continue;
+    if (e.dead || e.ghostly || e.charm > 0 || e.pk === 'pilar' || e.vsQ && e.vsQ.stealth > 0) continue;
     const dd = d2(e.x, e.y, P.x, P.y) - (e.type === 'jefe' ? 4000 : 0);
     if (dd < bd) { bd = dd; best = e; }
   }
@@ -168,6 +168,7 @@ function newGame(idx, lobby, inspect) {
   showOverlay(null);
   state = 'playing';
   if (net.role === 'host') for (const g of net.peers) spawnGuest(g);
+  if (!lobby && !inspect && game.mode === 'versus') Versus.monta();
 }
 // valores que dependen del personaje al empezar
 function initPlayerExtras(Q) {
@@ -355,6 +356,7 @@ const MODES = {
   jefes: { name: 'Jefe tras jefe', col: '#ef4444', desc: 'Solo jefes, uno detrás de otro y cada vez más fuertes. Más monedas por partida.' },
   horda: { name: 'Horda infinita', col: '#f97316', desc: 'Sin descansos: las oleadas se encadenan, salen más enemigos y los jefes llegan igual. ¿Cuánto aguantas?' },
   caos: { name: 'Caos', col: '#c084fc', desc: 'Cada 30 s cambia una regla al azar: enemigos gigantes, todo explota, el doble de daño para todos…' },
+  versus: { name: '⚔ Versus', col: '#fb7185', desc: '<b>Duelo al mejor de tres.</b> Contra un amigo en línea o contra la máquina. Vida y daño igualados, la C desde el principio y la ulti se carga sola. El círculo se va cerrando.' },
   diario: { name: 'Desafío diario', col: '#facc15', desc: '' },
   lab: { name: '🛠️ Laboratorio', col: '#38bdf8', dev: true, desc: 'Modo developer: entras al mapa sin oleadas y desde un panel pones los enemigos y jefes que quieras. Inmortal, sin esperas… para probarlo todo. No da monedas.' },
 };
@@ -392,7 +394,9 @@ function buildModeButtons() {
     wrap.appendChild(b);
   }
   const ms = MAP_SYN.filter(q => q.map === OPT.map); $('modeDesc').innerHTML = (curMode === 'diario' ? dailyText() : MODES[curMode].desc) + (ms.length && curMode !== 'diario' ? `<br><span style="color:#fde68a">⚡ Sinergias en este mapa: ${ms.map(q => `<b>${CHARS.find(c => c.id === q.char).name}</b> (${q.name}: ${q.desc.toLowerCase()})`).join(' · ')}</span>` : '');
-  const mi = BIOMES[OPT.map] && BIOMES[OPT.map].mi; if (mi != null && curMode !== 'diario') $('modeDesc').innerHTML += `<br><span style="color:${Mitos.worlds[mi][3]}">Santuarios: pisa uno y ganas <b>${Mitos.worlds[mi][4]}</b> (cada 14 s).</span>`;
+  $('mapsPanel').classList.toggle('esvs', curMode === 'versus');
+  if (curMode === 'versus') { $('modeDesc').innerHTML = MODES.versus.desc; Versus.opciones($('modeDesc')); }
+  const mi = BIOMES[OPT.map] && BIOMES[OPT.map].mi; if (curMode !== 'versus' && mi != null && curMode !== 'diario') $('modeDesc').innerHTML += `<br><span style="color:${Mitos.worlds[mi][3]}">Santuarios: pisa uno y ganas <b>${Mitos.worlds[mi][4]}</b> (cada 14 s).</span>`;
   $('mapaNom').textContent = curMode === 'diario' ? 'Desafío diario' : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name; mapaVivo();
   $('mapButtons').style.opacity = curMode === 'diario' ? 0.35 : 1; $('mapButtons').style.pointerEvents = curMode === 'diario' ? 'none' : '';
 }
@@ -400,6 +404,7 @@ function startMode(daily) {
   game.mode = curMode === 'diario' && !daily ? 'normal' : curMode;
   if (game.mode === 'jefes') { game.phase = 'rest'; game.phaseT = 4; banner('Jefe tras jefe', 'El primer jefe llega en 4 s'); }
   else if (game.mode === 'lab') labStart();
+  else if (game.mode === 'versus') game.banner = 0;
   else if (game.mode === 'horda') banner('Horda infinita', 'Sin descansos. Aguanta todo lo que puedas');
   else if (game.mode === 'caos') { game.chaosT = 25; banner('Modo caos', 'Cada 30 s cambia una regla'); }
   else if (game.mode === 'diario') {

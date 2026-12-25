@@ -3,7 +3,7 @@
 // velocidad a la que anda el jugador ahora mismo
 function moveSpeed() {
   const locked = P.windup || P.kiCharge || P.flight || P.sgFly > 0 || P.mechDrop || P.jump || (P.breath && P.c.id === 'guerrero');   // quieto mientras carga
-  return (locked ? 0 : 1) * P.speed * (ultBuff('hunt') ? 1.4 : 1) * (P.transform > 0 ? 1.2 : 1) * (P.breath ? 0.35 : 1) * (P.boost > 0 ? 1.8 : 1) * (P.spinCharge ? 0.5 : 1) * (P.pcCh > 0 ? 0.4 : 1) * (P.barrier > 0 ? 0.6 : 1) * charSpeedMult();
+  return (locked ? 0 : 1) * Versus.lento(P) * P.speed * (ultBuff('hunt') ? 1.4 : 1) * (P.transform > 0 ? 1.2 : 1) * (P.breath ? 0.35 : 1) * (P.boost > 0 ? 1.8 : 1) * (P.spinCharge ? 0.5 : 1) * (P.pcCh > 0 ? 0.4 : 1) * (P.barrier > 0 ? 0.6 : 1) * charSpeedMult();
 }
 // velocidad extra según el estado del personaje
 function charSpeedMult() {
