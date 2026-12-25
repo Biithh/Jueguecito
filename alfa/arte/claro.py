@@ -1,13 +1,13 @@
 """El Claro: la pradera amurallada del centro (1480×1480 de un mundo de 4800) y las piezas con las que el juego levanta los muros aleatorios del laberinto (js/149-muros.js).
 Diseño propio. python claro.py salida.png [escala] [muestras] · … piezas (muros, puertas y restos) · … losas (suelo del laberinto) · … restos (escenas de los pasillos)"""
 from mapa import *
+from cultivos import *
 import gente as ge
 W = 1480; C = W/2; G = 620; D = 130; OX = 2400-C   # esquina de la foto en el mundo
 def hf(X, Y): return 5*fnoise(X, Y, .004, 3, 3)*np.clip((640-np.maximum(np.abs(X-C), np.abs(Y-C)))/120, 0, 1)
 mundo(W, hf); M.sol = dict(sun=3.6, elev=44, az=-128, warm=(1, .9, .7), sky=(.5, .66, .86), skyk=.85, soft=2.5)
 HOR = ['#8d938c', '#9aa098', '#7f867f', '#a5aaa2']; HIE = ['#2f6a34', '#3f8240', '#5a9e4c', '#2a5a30']; PRA = sbox(C-G+30, C-G+30, C+G-30, C+G-30)
 def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
-def el(x, y, z, a, b, c, col, m=None, rot=0): B(m or cloth(), True).add(tr((ball(1, 20)[0]*np.array([a, b, c]), ball(1, 20)[1]), x, y, z, rot=rot), col)
 def horm(): return mat('hormigon', .9, noise=.24, nscale=2.4, bump=.5, bscale=14, ao=.6)
 CAMS = [LineString([(C, C-G-60), (C+16, C-330), (C-12, C-150)]), LineString([(C, C+G+60), (C-20, C+380), (C+8, C+190)]), LineString([(C-G-60, C), (C-350, C+18), (C-150, C)]), LineString([(C+G+60, C), (C+360, C-14), (C+150, C+6)]), LineString([(C-120, C-60), (C-300, C-210), (C-370, C-330)]), LineString([(C+110, C+90), (C+280, C+220), (C+340, C+330)]), LineString([(C-100, C+100), (C-250, C+230), (C-330, C+330)]), LineString([(C+100, C-90), (C+260, C-240)])]
 TIE = unary_union([irreg(circle(C, C, 172, 40), -14, 16, 5, 30)]+[suave(l).buffer(34 if i < 4 else 17) for i, l in enumerate(CAMS)]+[irreg(circle(C+x, C+y, r, 24), -8, 12, i, 26) for i, (x, y, r) in enumerate(((-380, -350, 110), (370, 360, 120), (-360, 360, 90), (300, -300, 60)))]); shapely.prepare(TIE)
@@ -55,11 +55,6 @@ def hoguera():
     for a in (-1, 1):   # cadenas tendidas entre poleas
         for k in range(11): B(metal(), True).add(tr(torus(3, 1, 12, 6), x+a*52, y-38+k*7.6, 13.4+(k % 2)*.8), '#6a7076')
     pin = mat('tiza2', .9, noise=.7, nscale=9, ao=0); [slab(g, 6.6, 7.6, '#d6cfb8', pin, .1) for g in polys(unary_union([Polygon([(x, y-26), (x+17, y-6), (x-17, y-6)]), sbox(x-6, y-8, x+6, y+20)]))]   # flecha pintada: por aquí se subió
-def briznal(x, y, ra, rb, za, zb, n, cols, w=1.15, des=.05):   # corona de briznas de paja que caen de ra (arriba) a rb (abajo)
-    A = NR.uniform(0, TAU, n); A2 = A+NR.normal(0, des, n); R1 = rb*NR.uniform(.9, 1.05, n); R0 = ra*NR.uniform(.8, 1.15, n); W = w*NR.uniform(.7, 1.4, n); lift = NR.uniform(0, 2.2, n); V = np.empty((n, 4, 3)); s = zb+(R1-rb)*(zb-za)/max(rb-ra, 1)
-    for i, (an, R, z, q) in enumerate(((A, R0, za+lift, -.6), (A2, R1, s+lift, -1), (A2, R1, s+lift, 1), (A, R0, za+lift, .6))): V[:, i] = np.c_[x+np.cos(an)*R-np.sin(an)*W*q, y+np.sin(an)*R+np.cos(an)*W*q, z]
-    pal = np.array([lin(c) for c in cols]); K = pal[NR.integers(0, len(pal), n)]*NR.uniform(.72, 1.2, n)[:, None]; K4 = np.repeat(K, 4, 0); K4[1::4] *= 1.12; K4[2::4] *= 1.12; K4[0::4] *= .8; K4[3::4] *= .8; T = NR.normal(0, .3, n); N = np.repeat(np.c_[np.cos(A)*.5-np.sin(A)*T, np.sin(A)*.5+np.cos(A)*T, np.ones(n)], 4, 0); N /= np.linalg.norm(N, axis=1, keepdims=True); I = np.arange(4*n).reshape(-1, 4).ravel(); B(cloth(), True).add((V.reshape(-1, 3), I, np.full(n, 4)), K4, normals=N)
-PAJ = ['#d8b45c', '#c89c48', '#e8cc80', '#b08436', '#dcbc6c', '#a88a50']
 def paja(x, y, r, h=54, a=0, tela='#c8482e'):   # cabaña redonda: capas de paja suelta atadas con cuerda, moño arriba, puerta con toldo y farol
     z0 = gz(x, y); B(wood(), True).add(tr(cyl(r*.8, 24, 26, 2), x, y, z0), '#7a5434'); B(cloth(), True).add(tr(lathe([(r*.97, 13), (r*.98, 16), (3, h+17)], 40), x, y, z0), '#7a5a28'); al = lambda q: z0+18+h*(1-q/r); L = 5
     for k in range(L):
@@ -93,15 +88,6 @@ def hamaca():   # tela a rayas, cuerdas en abanico y cojín
     w = lambda u: 15*math.cos(u/27*1.05); us = np.linspace(-25, 25, 11)
     for k, (a, b) in enumerate(zip(us, us[1:])): B(cloth()).add(prism(Polygon([(a, -w(a)), (b, -w(b)), (b, w(b)), (a, w(a))]), 16+abs(a+b)*.12, 18.4+abs(a+b)*.12, .6), ('#d8603e', '#f0e2c0', '#3a7a94', '#f0e2c0')[k % 4])
     [B(cloth(), True).add(tube([(s*33, 0, 34), (s*25, v*w(25)/3, 23)], .8, 5), '#e8dcc0') for s in (-1, 1) for v in (-3, -1.5, 0, 1.5, 3)]; [B(cloth(), True).add(tube(cur([(u, s*w(u), 19+abs(u)*.24) for u in us]), 1.1, 6), '#e8dcc0') for s in (-1, 1)]; B(cloth(), True).add(tr(cbox(11, 17, 6, 3), -15, 0, 21), '#e8b030')
-def repollo(x, y, s, cs):   # col vista desde arriba: hojas que se abrazan
-    for v, (n, d, a, b, z) in enumerate(((7, .66, .46, .38, 0), (6, .42, .4, .32, 2.4), (5, .22, .3, .25, 4.6))): [B(leaf(), True).add(tr(tr((ball(1, 12)[0]*np.array([s*a, s*b, 1.6]), ball(1, 12)[1]), tilt=('Y', -.35)), *pol(x, y, u, s*d), 11+z, rot=u), jit(mix(cs[1], cs[0], .25+v*.3), .06)) for u in np.arange(n)*TAU/n+v*.5]
-    el(x, y, 15, s*.27, s*.25, 4, mix(cs[0], '#ffffff', .25), leaf()); [B(leaf(), True).add(tube([(*pol(x, y, u, s*.25), 14), (*pol(x, y, u, s*.95), 13)], .45, 5), mix(cs[0], '#ffffff', .45)) for u in np.arange(7)*TAU/7]
-def calabaza(x, y, s):
-    c = pick(['#e8791e', '#f08e2a', '#d8661a'], .04); [B(gloss(), True).add(tr((ball(1, 14)[0]*np.array([s*.52, s*.3, s*.62]), ball(1, 14)[1]), *pol(x, y, u, s*.5), 9+s*.45, rot=u), jit(c, .05)) for u in np.arange(9)*TAU/9]; B(wood(), True).add(tube(cur([(x, y, 9+s*.8), (x+1, y+1, 13+s*.9), (x+5, y+3, 15+s)]), 1.9, 7), '#5a7a34')
-def hebras(X, Y, Z, A, L, w, cols):   # tiras sueltas de paja tumbadas
-    n = len(X); L = L*NR.uniform(.6, 1.2, n); ca, sa = np.cos(A), np.sin(A); W = w*NR.uniform(.7, 1.3, n); V = np.empty((n, 4, 3))
-    for i, (u, v) in enumerate(((-.5, -1), (.5, -1), (.5, 1), (-.5, 1))): V[:, i] = np.c_[X+ca*L*u-sa*W*v, Y+sa*L*u+ca*W*v, Z+NR.uniform(0, 1.2, n)]
-    pal = np.array([lin(c) for c in cols]); K = np.repeat(pal[NR.integers(0, len(pal), n)]*NR.uniform(.75, 1.2, n)[:, None], 4, 0); T = NR.normal(0, .35, (n, 2)); N = np.repeat(np.c_[T, np.ones(n)], 4, 0); N /= np.linalg.norm(N, axis=1, keepdims=True); B(cloth(), True).add((V.reshape(-1, 3), np.arange(4*n), np.full(n, 4)), K, normals=N)
 def bala(x, y, a, s=1):   # bala de paja atada
     z = gz(x, y); B(cloth()).add(tr(cbox(40*s, 25*s, 20, 3), x, y, z, rot=a), '#b08a3e'); u, v = NR.uniform(-20*s, 20*s, 420), NR.uniform(-12.6*s, 12.6*s, 420); ca, sa = math.cos(a), math.sin(a); hebras(x+u*ca-v*sa, y+u*sa+v*ca, np.full(420, z+20.4), a+NR.normal(0, .45, 420), 13, .7, PAJ); [B(cloth(), True).add(tube([(x+q*ca-w_*sa, y+q*sa+w_*ca, z+22.4) for w_ in (-13*s, 0, 13*s)], 1, 6), '#b8402a') for q in (-10*s, 10*s)]
 def huerta():
@@ -109,20 +95,7 @@ def huerta():
     for i in range(6):
         x = x0+i*50; r = rrect(x, y0, x+34, y0+230, 6); slab(r, -1, 9, '#5a4028', soil(), 3); X_ = NR.uniform(x+4, x+30, 70); Y_ = NR.uniform(y0+5, y0+225, 70); [B(soil(), True).add(tr(rock(RNG.uniform(1.2, 2.8), .7), a, b, 8.6), pick(['#6a4a2e', '#4a3220', '#7a5836'], .06)) for a, b in zip(X_, Y_)]; cx = x+17
         for p in (((x+1, y0+3), (x+1, y0+227)), ((x+33, y0+3), (x+33, y0+227)), ((x+1, y0+3), (x+33, y0+3)), ((x+1, y0+227), (x+33, y0+227))): B(wood(), True).add(tube([(*p[0], 7), (*p[1], 7)], 2.6, 8), pick(['#8a6242', '#7a5434']))
-        h0 = M.hf; M.hf = lambda a, b: np.full(np.shape(a), 9.)
-        if i in (0, 4):   # coles y lombardas
-            for k in range(8): repollo(cx+RNG.uniform(-2, 2), y0+18+k*28, RNG.uniform(11.5, 14.5), ('#8cc45a', '#5a9a40') if i == 0 else ('#a86ab0', '#5a7a68'))
-        elif i == 1:   # zanahorias: penacho fino y el hombro naranja asomando
-            X = np.tile([cx-8, cx+8], 11)+NR.normal(0, 1, 22); Y = np.repeat(np.linspace(y0+15, y0+215, 11), 2)+NR.normal(0, 1.5, 22); matas(np.repeat(X, 3), np.repeat(Y-3, 3), 5.6, ['#4a9a3a', '#6ab84a', '#8acc5a'], None, 13); [el(a, b+4.6, 10.5, 4, 4, 4, '#f07c1e', gloss()) for a, b in zip(X, Y)]
-        elif i == 2:   # tomateras con sus cañas
-            for k in range(6):
-                b = y0+20+k*38; [B(wood(), True).add(tube([(cx+c*11, b+d*9, 8), (cx-c*2, b-d*2, 38)], 1.1, 6), '#c8a468') for c in (-1, 1) for d in (-1, 1)]; X = NR.normal(cx, 6.5, 26); Y = NR.normal(b, 7, 26); M.hf = lambda a, d, b=b: 9+18*np.exp(-((a-cx)**2+(d-b)**2)/130); matas(X, Y, 7.5, ['#3a7a34', '#4e9440', '#6aac4c'], None, 6); [el(cx+RNG.uniform(-11, 11), b+RNG.uniform(-11, 11), 27, 4, 4, 3.8, pick(['#e23a24', '#e8502a', '#f08a2a'], .04), gloss()) for _ in range(5)]
-        elif i == 3:   # calabazas entre hojas grandes
-            matas(NR.uniform(x+4, x+30, 34), NR.uniform(y0+8, y0+222, 34), 13, ['#3f8038', '#569a44', '#74b456'], None, 5); B(leaf(), True).add(tube(cur([(cx+8*math.sin(k*1.3), y0+10+k*30, 11) for k in range(8)]), 1.4, 6), '#4a8a3a'); [calabaza(cx+RNG.uniform(-6, 6), y0+26+k*45, RNG.uniform(11, 14.5)) for k in range(5)]
-        else:   # girasoles mirando al sol
-            for k in range(8):
-                a, b, s = cx+(-1)**k*5.5, y0+18+k*28, RNG.uniform(10, 12.5); matas(NR.normal(a, 5, 4), NR.normal(b, 5, 4), 10, ['#3f8038', '#569a44'], None, 5); [B(leaf(), True).add(tr(tr((ball(1, 10)[0]*np.array([s*.42, s*.17, .7]), ball(1, 10)[1]), tilt=('Y', .12)), *pol(a, b, u, s*(.8 if v else .72)), 33+v, rot=u), jit('#f6bc26' if v else '#e89a1c', .07)) for v, n in ((0, 14), (1, 13)) for u in np.arange(n)*TAU/n+v*.24]; el(a, b, 34, s*.44, s*.44, 3, '#5a3418', soil()); [B(soil(), True).add(tr(ball(.7, 6), *pol(a, b, q*2.4, s*.1*math.sqrt(q)), 36.8), pick(['#8a5a2a', '#3a2010'])) for q in range(14)]
-        M.hf = h0
+        surco(i, cx, y0, 230)
     x, y = x0-46, y0+92; B(cloth(), True).add(tr(lathe([(15, 12), (13, 0), (0, 0)], 26, False), x, y, gz(x, y)), '#a8763e'); [B(cloth(), True).add(tr(torus(13.4+k*.5, 1.3, 26, 6), x, y, gz(x, y)+2+k*3.4), pick(['#c8964e', '#a8763e'])) for k in range(4)]; [el(*pol(x, y, u, q), gz(x, y)+12+q*0, 4.6, 4.6, 4.2, c, gloss()) for u, q, c in ((.2, 7, '#e23a24'), (1.4, 7, '#f08428'), (2.7, 7.5, '#e8502a'), (4, 7, '#8cc45a'), (5.2, 7.5, '#f0b030'), (0, 0, '#e23a24'))]; sol(OX+x, OX+y, 11)   # cesta de la cosecha
     x, y = x0+316, y0+120; B(metal(), True).add(tr(cyl(9, 15, 22, 1.6), x, y, gz(x, y)), '#5a8a94'); B(metal(), True).add(tr(cyl(6.6, .6, 20, .1), x, y, gz(x, y)+14.8), '#24444c'); B(metal(), True).add(tube([(x, y+7, 8), (x+2, y+18, 15), (x+2, y+23, 18)], 1.8, 8), '#5a8a94'); B(metal(), True).add(tr(cyl(4, 2.4, 14, .5), x+2, y+25, 17), '#7ab0ba'); B(metal(), True).add(tube(cur([(x, y-8, 7), (x-1, y-17, 13), (x, y-4, 20)]), 1.3, 7), '#3f6a74')   # regadera
     for p, q in (((x0-22, y0-22), (x0+300, y0-22)), ((x0+300, y0-22), (x0+300, y0+252)), ((x0-22, y0+70), (x0-22, y0+252)), ((x0-22, y0+252), (x0+300, y0+252))): valla(p, q)
