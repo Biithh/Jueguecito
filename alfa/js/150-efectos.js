@@ -1299,14 +1299,17 @@ const TX_HUECO = [[0, 0], [0, -1], [0, 1], [0.75, -0.4], [-0.75, -0.4], [0, -2],
 function efTextos(cx, cy) {   // cifras y avisos del combate: ninguno se escribe encima de otro. Mandan los rótulos; las cifras buscan hueco alrededor y, si no lo hay, no se pintan
   const g = ctx, m = g.getTransform(), k = m.a || 1, B = TXC.map(b => [(b[0] - m.e) / k, (b[1] - m.f) / k, (b[2] - m.e) / k, (b[3] - m.f) / k]); TXC.length = 0; TXC.on = false; TXC.u = ''; const V = [];
   for (const t of texts) { const x = t.x - cx, y = t.y - cy; if (x > -160 && y > -60 && x < VW + 160 && y < VH + 60) V.push([t, x, y]); }
-  for (let pasa = 0; pasa < 2; pasa++) for (let i = V.length - 1; i >= 0; i--) {
-    const [t, x, y] = V[i], num = /^[-+×x]?[\d.,]+[kKM%]?!?$/.test(t.txt); if (num === !pasa) continue;
+  // en una horda mandan las cifras que importan: críticos y golpes grandes primero, lo que te quitan a ti siempre, y el resto con más aire entre ellas cuantas más haya
+  let nn = 0; for (const v of V) { const t = v[0]; v.num = /^[-+×x]?[\d.,]+[kKM%]?!?$/.test(t.txt); if (v.num) nn++; v.p = !v.num ? 0 : t.dn ? 90 : t.txt[0] === '×' ? 80 : (t.cr ? 40 : 0) + Math.log2(1 + (t.n || 1)) - t.t; } if (nn > 6) V.sort((a, b) => a.p - b.p);
+  const aire = Math.min(15, Math.max(0, nn - 6) * 1.3), tope = OPT.nums === 'all' ? 16 : 20, yo = me && !me.dead ? [me.x - cx - 25, me.y - cy - 32, me.x - cx + 25, me.y - cy + 19] : null; let hay = 0;
+  for (let pasa = 0; pasa < 2; pasa++) { if (pasa && yo) B.push(yo); for (let i = V.length - 1; i >= 0; i--) {
+    const [t, x, y] = V[i], num = V[i].num; if (num === !pasa) continue; const mr = num && !t.dn && !t.cr ? aire : 0;
     const H = t.size * (num ? 1.35 : 1.25), W = t.txt.length * H * (num ? 0.6 : 0.56), u = t.t / t.life, sg = t._sg || 0, X = x + (num ? sg * 34 * Math.sin(Math.min(1, u * 1.3) * Math.PI / 2) : 0), Y = y - t.size * 0.32 - (num ? Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.8) * 10 : 0);
-    let ok = -1; const prim = t._hu || 0; for (let j = -1; j < TX_HUECO.length && ok < 0; j++) { const n = j < 0 ? prim : j, [dx, dy] = TX_HUECO[n], a = X + dx * W, b = Y + dy * H; let libre = true; for (const c of B) if (a + W / 2 > c[0] && a - W / 2 < c[2] && b + H * 0.42 > c[1] && b - H * 0.42 < c[3]) { libre = false; break; } if (libre) ok = n; }
+    let ok = -1; const prim = t._hu || 0; for (let j = -1; j < TX_HUECO.length && ok < 0; j++) { const n = j < 0 ? prim : j, [dx, dy] = TX_HUECO[n], a = X + dx * W, b = Y + dy * H; let libre = true; for (const c of B) if (a + W / 2 + mr > c[0] && a - W / 2 - mr < c[2] && b + H * 0.42 + mr * 0.7 > c[1] && b - H * 0.42 - mr * 0.7 < c[3]) { libre = false; break; } if (libre) ok = n; } if (num && ok >= 0 && !t.cr && !t.dn && hay >= tope) ok = -1; if (num && ok >= 0) hay++;
     if (ok < 0) { if (num) { t._ta = Math.max(0, (t._ta === undefined ? 0 : t._ta) - 0.2); if (t._ta <= 0) continue; } ok = prim; } else t._ta = Math.min(1, (t._ta === undefined ? 1 : t._ta) + 0.25);
     const [dx, dy] = TX_HUECO[ok]; t._hu = ok; if (t._ox === undefined) { t._ox = dx * W; t._oy = dy * H; } else { t._ox += (dx * W - t._ox) * 0.45; t._oy += (dy * H - t._oy) * 0.45; }
     B.push([X + t._ox - W / 2, Y + t._oy - H * 0.42, X + t._ox + W / 2, Y + t._oy + H * 0.42]); V[i].push(1);
-  }
+  } }
   for (const [t, x, y, v] of V) if (v) efTexto(g, t, x + t._ox, y + t._oy);
 }
 function efTexto(g, t, x, y) {   // número de daño o aviso: salta con rebote, los números se abren en abanico y los críticos llevan un estallido detrás

@@ -90,7 +90,7 @@ function killEnemy(e) {
     rings.push({ x: e.x, y: e.y, r: e.r * 0.6, max: e.r * 2.4, t: 0, life: 0.22, color: '#ffffff' });
     const now = game.t; game.streak = now - (game.streakT || -9) < 1.6 ? (game.streak || 0) + 1 : 1; game.streakT = now;
     killChime(Math.min(game.streak, 14));
-    if (game.streak >= 5 && game.streak % 5 === 0) { addText(e.x, e.y - e.r - 26, `×${game.streak}`, game.streak >= 20 ? '#f472b6' : game.streak >= 10 ? '#fb923c' : '#fde047', 15 + Math.min(10, game.streak / 3), true, 0.9); game.shake = Math.max(game.shake, 2); }
+    if (game.streak >= 5 && game.streak % 5 === 0) { const ra = game._raT; if (ra) ra.life = Math.min(ra.life, ra.t + 0.08); addText(e.x, e.y - e.r - 26, `×${game.streak}`, game.streak >= 20 ? '#f472b6' : game.streak >= 10 ? '#fb923c' : '#fde047', 15 + Math.min(10, game.streak / 3), true, 0.9); game._raT = texts[texts.length - 1]; game.shake = Math.max(game.shake, 2); }
   }
   if (game.mode) { if (rule('explosivos') && e.type !== 'jefe') explosionAt(e.x, e.y, 30 + game.wave * 4, 85, '#f97316', true); if (rule('vampiro')) for (const Q of players) if (!Q.dead) Q.hp = Math.min(Q.maxHp, Q.hp + 1); }
   const boss = e.type === 'jefe';

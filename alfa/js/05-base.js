@@ -717,6 +717,7 @@ window.addEventListener('blur', () => { closeEmoteWheel(false); toolWheel = null
 document.addEventListener('visibilitychange', () => { if (document.hidden && !netOn()) pauseGame(); });
 
 // =============================================================== utilidades de juego
+let camAlza = 0;
 function updateCam(dt) {
   const mg = curBiome === 'base' ? 250 : 0;   // en la base la cámara asoma por encima de la muralla: se ve el mar de nubes
   const mv = MOBILE && !mg && dhOn(), mx = mv ? 190 : mg, my = mv ? 80 : mg;   // en el móvil, el Reino Helado asoma por el borde: los botones no tapan al personaje en las esquinas
@@ -726,7 +727,9 @@ function updateCam(dt) {
   const cc = curBiome === 'base' ? cdCine(tx, ty) : null; if (cc) { const q = 1 - Math.exp(-dt * 7); cam.x += (cc[0] - cam.x) * q; cam.y += (cc[1] - cam.y) * q; return; }   // al elegir mapa, la cámara acompaña a la luz hasta el portal
   const k = 1 - Math.exp(-dt * 12);      // la cámara sigue al jugador con suavidad
   const lean = curBiome === 'barco' && game ? (game.tilt || 0) * 130 : 0;   // con el barco inclinado, la cámara cae hacia ese lado
-  cam.x += (tx + lean - cam.x) * k; cam.y += (ty - cam.y) * k;
+  let alza = 0; const B = game && !game.lobby && game.boss; if (B && !B.dead && Math.abs(B.x - P.x) < VW * 0.36) { const top = B.y - B.r * 1.25 - ty, hueco = 132; if (top < hueco) alza = Math.min(VH * 0.12, hueco - top) * clamp((top + 210) / 150, 0, 1); }   // el jefe justo encima: la cámara sube un poco para que no lo tape el marcador
+  camAlza += (alza - camAlza) * (1 - Math.exp(-dt * 2.6)); const ay = clamp(ty - camAlza, Math.min(ty, -my), ty);
+  cam.x += (tx + lean - cam.x) * k; cam.y += (ay - cam.y) * k;
 }
 function mouseWorld() { return { x: mouse.x + cam.x, y: mouse.y + cam.y }; }
 function onScreen(e, pad) { pad = pad || 40; return e.x > cam.x - pad && e.x < cam.x + VW + pad && e.y > cam.y - pad && e.y < cam.y + VH + pad; }
