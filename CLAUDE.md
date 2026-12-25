@@ -577,6 +577,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Castillos: 460×400 con el centro en (230, 180) (`CW, CH, KX, KY`; `dhCasMed` en el juego); piezas comunes `chapitel`, `lienzo` y `porton`. Choque: óvalo de 158×102 en `dhSolid`. Derrumbe: `dhCasTrozos`/`dhCasCae`, desde `W.t` 1,2 hasta `DH_CAE`.
     - Suelos: `charcos()` pone lago, arroyos (`RIOS`) y pozas; `hueco()` reserva `SITIOS` para las piezas grandes y `cruces(fn)` monta una pasarela por arroyo. Lo que va sobre el basalto se sube 9 (`resto` en `brasas`).
   - **Personaje y jefes siempre a la vista** (`14-aspecto.js`): `siContorno` (contorno de luz si la horda tapa al personaje) y `hudTapa` (aclara un panel si hay un jefe debajo). `TVA_NO` (`10-enemigos.js`) guarda, por época, dónde no puede salir una puerta temporal.
+  - **Transparencia**: al volver a guardar `ciudadela*.webp`, objetos u hojas `fx-…`, conservar el canal alfa (`Image.open(...).mode == 'RGBA'`); sin él la base se queda sin cielo.
   - **Móvil en vertical**: `hudEst()` (`14-aspecto.js`) recoloca el HUD, también en el Deshielo; los menús, en las reglas `(max-width:760px) and (orientation:portrait)` del final de `estilo.css`. Al tocar un panel, probarlo a 390×844 además de a 844×390.
   - **Final en vertical**: clase y modo `alto` en `161-final.js`; `fePortal` dibuja la salida voluntaria.
   - **Copas de árbol en Blender**: material con `visible_diffuse=False` y mundo con `sampling_method='NONE'`, o dejan manchas de color en el suelo. No superponer piezas a la misma altura (salen negras).
