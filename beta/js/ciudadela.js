@@ -13,7 +13,7 @@
 const CD = { x: 1040, y: 860, m: 300, q: 0, luces: [], n: 0 };   // centro de la plaza y margen de la foto alrededor del mundo
 const CD_TREES = MV_DATA.copa, CD_LAMPS = MV_DATA.farol;
 // ---------------------------------------------------------------- lo que choca
-const cdSolids = () => [...MV_DATA.sol, [1040, 232, 50], ...CD_TREES.map(([x, y]) => [x, y, 10])];   // [x, y, radio]; el segundo es la cápsula
+const cdSolids = () => [...MV_DATA.sol, [1040, 232, 50], ...Navidad.sol(), ...CD_TREES.map(([x, y]) => [x, y, 10])];   // [x, y, radio]; el segundo es la cápsula
 const cdWalls = () => { const W = WORLD.w, H = WORLD.h; return [[0, 0, W, 58], [0, H - 58, W, 58], [0, 0, 58, H], [W - 58, 0, 58, H], ...MV_DATA.wall]; };   // cajas invisibles [x, y, ancho, alto]
 // ---------------------------------------------------------------- imágenes
 const ARTS = {};
@@ -96,7 +96,7 @@ const cdPondPath = g => { for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU
 const cdPuente = g => { g.beginPath(); g.rect(1900, 60, 760, 500); g.moveTo(2300, 158); g.lineTo(2253, 437); g.lineTo(2176, 437); g.lineTo(2222, 158); g.closePath(); g.clip('evenodd'); };   // todo menos el puente: el agua y las carpas pasan por debajo
 function cdGround() {
   const g = ctx, t = game.t, low = cdLow(), noc = cdHora(t)[0]; cdTema(); if (CD.ondaP && !lobbyPanel) { CD.ondaP = false; CD.ondaT = t; CD.cine = me && state !== 'netguest' ? [me.x, me.y] : null; } CD.luces.length = 0; if (CD.fiestaP) { CD.fiestaP = false; CD.fiesta = t + 0.01; } if (CD.ondaT > t + 1) CD.ondaT = -99; if (CD.fiesta > t + 1) CD.fiesta = 0;
-  mvPlaza(g, t, low);
+  Navidad.suelo(g, t); mvPlaza(g, t, low);
   for (const Q of players) if (!Q.dead && cdPondIn(Q.x, Q.y)) cdRipple(g, Q.x, Q.y, t);
   if (cdSee(2230, 300, 240)) {   // estanque: carpas, ondas y destellos
     g.save(); cdPuente(g);
@@ -204,14 +204,15 @@ const cdPetalo = k => rkSpr('cdpetalo' + k, 24, (g, S) => { g.translate(S / 2, S
 function cdAir(cx, cy) {
   if (!me) return; const g = ctx, t = game.t, low = cdLow(), noc = cdHora(t)[0]; g.save(); g.translate(-cx, -cy);
   if (noc < 0.9) { g.globalCompositeOperation = 'lighter'; for (const [i, [x, y]] of CD_LAMPS.entries()) if (cdSee(x, y, 60)) { g.globalAlpha = 0.3 * (0.8 + 0.12 * Math.sin(t * 6 + i * 1.9)) * (1 - noc); g.drawImage(cdSoft('110,225,255'), x - 58, y - 58, 116, 116); } g.globalCompositeOperation = 'source-over'; }
-  for (const [i, T] of CD_TREES.entries()) { const [x, y, r, k, s] = T; if (!cdSee(x, y, r * 1.3 + 6)) continue; const d = Math.hypot(me.x - x, me.y - y), to = d < r * 0.95 + 8 ? 0.34 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * 0.12; g.globalAlpha = T.al; const w = 1 + 0.01 * Math.sin(t * 1.1 + i), X = x + Math.sin(t * 0.8 + i * 1.7) * 2.6, Y = y + Math.cos(t * 0.7 + i) * 1.8, a = (srnd(i, 771) - 0.5) * 1.1; if (k === 'n') ftPiece(g, 'nieve-piezas', 130 + (i % 2) * 260, 130, 256, 256, X, Y, r / 100 * w, a); else cdPiece(g, 130 + (s % 3) * 260, k === 'v' ? 130 : 390, 256, 256, X, Y, r / 100 * w, a); }   // copas con vaivén; se aclaran si estás debajo
+  for (const [i, T] of CD_TREES.entries()) { const [x, y, r, k, s] = T; if (!i && Navidad.on || !cdSee(x, y, r * 1.3 + 6)) continue; const d = Math.hypot(me.x - x, me.y - y), to = d < r * 0.95 + 8 ? 0.34 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * 0.12; g.globalAlpha = T.al; const w = 1 + 0.01 * Math.sin(t * 1.1 + i), X = x + Math.sin(t * 0.8 + i * 1.7) * 2.6, Y = y + Math.cos(t * 0.7 + i) * 1.8, a = (srnd(i, 771) - 0.5) * 1.1; if (k === 'n') ftPiece(g, 'nieve-piezas', 130 + (i % 2) * 260, 130, 256, 256, X, Y, r / 100 * w, a); else cdPiece(g, 130 + (s % 3) * 260, k === 'v' ? 130 : 390, 256, 256, X, Y, r / 100 * w, a); }   // copas con vaivén; se aclaran si estás debajo
   g.globalAlpha = 1;
   if (!low) {
     if (cx + VW > 1850 && cy + VH > 1150) for (let i = 0; i < 26; i++) { const sp = 26 + srnd(i, 111) * 26, wx = 1870 + (srnd(i, 112) * 660 + t * sp) % 660, wy = 1200 + (srnd(i, 113) * 430 + t * sp * 0.45) % 430; if (!cdSee(wx, wy, 6)) continue; const z = 2.4 + srnd(i, 114) * 2.4; g.globalAlpha = 0.9 * Math.min(1, (wx - 1870) / 40, (2530 - wx) / 40); g.drawImage(cdSoft('255,255,255'), wx - z, wy - z, z * 2, z * 2); }   // copos sobre el reino helado
   }
+  Navidad.aire(g, t);
   mvAire(g, t, low, noc, cx, cy);
   cdNoche(g, t); cdOnda(g, t, cdTono(cdTema()[0])); cdFiesta(g, t, low); if (Eco.m) Eco.m.aire(g, t);
-  g.restore(); g.globalAlpha = 1;
+  g.restore(); g.globalAlpha = 1; Navidad.copos(g, VW, VH, t, cx, cy, low ? 36 : 96);
   LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn() && !Eco.m?.cine() && !Capsula.enBase()) for (const L of CD_LABELS) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) stationLabel(...L); CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna
 }
 const CD_LABELS = [];
