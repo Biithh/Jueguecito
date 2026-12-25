@@ -1,5 +1,5 @@
 /* El usuario del juego, dibujado a partir de su foto (25-12-2026, beta). Mismas piezas que las fichas de las tandas: centro (0,0), frente +Y.
-   o.arma: 0 guitarra RiffMaster, 1 anillo de Linterna Verde, 2 garras de mini Godzilla · o.smint: 0..1, abre la boca · o.aire: 0..1, coge aire · o.alien: 0..1, suelta el aliento atómico · o.brillo: 0..1 */
+   o.arma: 0 guitarra RiffMaster, 1 anillo de Linterna Verde, 2 garras de mini Godzilla, 3 puños de Broly (o.agarra: ángulo del que tiene agarrado, o.alza: altura, o.ss: 0..1 Súper Saiyan, o.ruge, o.tensa, o.furia) · o.smint: 0..1, abre la boca · o.aire: 0..1, coge aire · o.alien: 0..1, suelta el aliento atómico · o.brillo: 0..1 */
 ;(() => {
  'use strict';
  const F=typeof Fichas==='undefined'?(globalThis.Fichas={}):Fichas;
@@ -74,7 +74,7 @@
  const sombra=(d)=>brillo(d,'#130d2557');
  function perno(x,y,r=1.1){dot(x,y,r,'#4e5565',K,.54);dot(x-.23,y-.27,r*.56,ice,null)}
 
- const piel=['#f3c3a0','#c98764','#ffe4cc'],tela='#23232c',tela2='#15151c',tela3='#3b3b49',pelo='#38241c',pelo2='#5d3d2c',FR=['#35c84a','#f0433a','#ffd23a','#3a8dff','#ff8a2a'];
+ const piel=['#f3c3a0','#c98764','#ffe4cc'],tela='#23232c',tela2='#15151c',tela3='#3b3b49',PELO='#38241c',PELO2='#5d3d2c',FR=['#35c84a','#f0433a','#ffd23a','#3a8dff','#ff8a2a'];
 
  // La RiffMaster de la foto: negra brillante, dos cuernos, púa, palanca, cruceta y los cinco colores en el mástil. El mástil va hacia -Y
  function riff(brillo=0){
@@ -107,27 +107,36 @@
   for(const i of [-1,0,1])P(`M${i*4.6-2.1} 5.6Q${i*5.2-2} 12 ${i*4.4+s*1.2} 17.4Q${i*5+3} 11.4 ${i*4.6+2.2} 5.4Z`,'#fbf6e6',K,1);
   for(const i of [-1,0,1])T(`M${i*4.6-.6} 7.4L${i*4.6} 12`,'#fff',.7)
  }
- function cabezaYo(p,m,aire,al){
+ function cabezaYo(p,m,aire,al,ss=0,ru=0){
+  const pelo=ss>.5?'#5fd62a':PELO,pelo2=ss>.5?'#c9ff7a':PELO2;
+  if(ss>.02){   // Súper Saiyan legendario: el pelo se le pone de punta, verde
+   const e=1+.05*sin(p.t*31),k=.55+.45*ss;g.save();g.translate(0,-9);g.scale(k*e,k*(2-e));g.translate(0,9);
+   P('M-15.4 4Q-22 2 -25.6 -3.4Q-20.6 -3.4 -19.4 -5.4Q-25 -9.6 -26.4 -17Q-20.6 -13.4 -17.4 -13.8Q-20.6 -21 -18.6 -28.4Q-14.6 -22 -10.4 -21.4Q-11 -29.6 -5.6 -36.4Q-3.6 -28.4 -.6 -25.4Q3.6 -31.4 10.4 -34.4Q8.6 -27 10.2 -22.6Q15.4 -25 21.4 -24.4Q17.2 -18.6 17.4 -13.6Q22 -13.4 26.8 -10.4Q21 -7.6 19.6 -4.4Q22.4 -3.2 24.6 .4Q19.4 1.6 15.4 4Z','#5fd62a',K,1.6);
+   P('M-14.4 1Q-17.6 -8 -14.4 -17Q-12.4 -19 -10.4 -18Q-9.4 -24 -5.4 -29Q-3.4 -22 0 -20.4Q3.4 -25 8.2 -28Q7.4 -21 9.4 -17.6Q13 -19 16.4 -18.8Q14 -14 14.8 -10Q17 -5 14.4 1Z','#a4f24e',null);
+   T('M-20 -11.4L-14 -8M-15 -21.4L-11.4 -14M-5.6 -29L-4.6 -19M7 -28L4.6 -18.6M17 -21L11.4 -14.4M21 -10L15.4 -8','#e8ffb0',1.5);g.restore()
+  }
   // pelo de detrás: corto y revuelto
   P('M-14.6 3.4Q-17.4 1 -17.4 -4Q-18 -9 -16.4 -12.4L-18.6 -15.4Q-15 -15.6 -13.4 -17.2L-13.4 -21.6Q-9.6 -19.2 -7.4 -20.6L-5.8 -25Q-3.2 -21.6 -.8 -21.8L3.2 -26Q4.4 -22.2 6.8 -21L11.6 -23Q11.4 -19 13 -17.2L17.8 -17Q15.8 -13.8 16.8 -11Q18 -8 17.4 -4Q17.4 1 14.6 3.4Z',pelo,K,1.5);
   pair(()=>{oval(15.4,4.6,3.1,4.4,piel[0]);T('M15.6 3Q17 4.6 15.4 6.4',piel[1],.8)});
   P('M-14.6 2Q-15.4 -11 0 -11.6Q15.4 -11 14.6 2Q14.4 10.6 8 15Q3 18.2 0 18.2Q-3 18.2 -8 15Q-14.4 10.6 -14.6 2Z',piel[0]);
   brillo('M9.4 14Q14.4 10 14.4 1Q14.4 -4 13 -7Q12.4 6 5.4 16.6Z','#e0a883');
   T('M-1.2 7.4Q-1.8 9.4 .4 9.6','#b87a5a',1.1);                                              // nariz
-  if(al>.1){oval(0,12.6,6*al,5.2*al,'#0b2f8f',K,1.1);oval(0,13.1,4.7*al,4*al,'#39c8ff',null);oval(0,13.8,3*al,2.6*al,'#fff',null)}
+  if(ru>.1){const q=Math.ceil(ru*5)/5,X=(x,y)=>(x*q).toFixed(1)+' '+(12.6+y*q).toFixed(1);   // boca abierta del todo (en cinco pasos: los trazos se guardan)
+   P(`M${X(-7,-3.4)}Q${X(0,-4.6)} ${X(7,-3.4)}Q${X(7.4,4.6)} ${X(0,5.4)}Q${X(-7.4,4.6)} ${X(-7,-3.4)}Z`,'#4a0c14',K,1.15);P(`M${X(-4,3.2)}Q${X(0,.6)} ${X(4,3.2)}Q${X(2.4,4.7)} ${X(0,4.7)}Q${X(-2.4,4.7)} ${X(-4,3.2)}Z`,'#e0596a',null);P(`M${X(-6.2,-3)}Q${X(0,-4)} ${X(6.2,-3)}L${X(5.8,-.8)}Q${X(0,-1.8)} ${X(-5.8,-.8)}Z`,'#fff',null)}
+  else if(al>.1){oval(0,12.6,6*al,5.2*al,'#0b2f8f',K,1.1);oval(0,13.1,4.7*al,4*al,'#39c8ff',null);oval(0,13.8,3*al,2.6*al,'#fff',null)}
   else if(aire>.1){oval(0,13,3,3,'#0b2f8f',K,1);oval(0,13.3,2*aire,2*aire,'#bdf4ff',null);pair(()=>T('M7.6 10.6Q9.4 11.6 9.2 13.4','#6fd6ff',1.2))}
   else if(m>.2){oval(0,13,4*m,3.6*m,'#7a2a34',K,.9);oval(0,14.6*m,2.4*m,1.3*m,'#ff8f9a',null)}
   else T('M-4 13.2Q0 15.4 4.6 12.8','#a34c4a',1.35);
   // cejas pobladas y ojos detrás de las gafas
-  pair(()=>{oval(6.7,3.4,5,4.1,'#f3f8ff',null);dot(6.1,3.7,2.5,'#7a4e30',null);dot(6.1,3.7,1.25,'#17100e',null);dot(5.4,2.7,.75,W,null)});
-  const fu=Math.max(aire,al);pair(()=>T(fu>.3?'M1.8 -1.9Q6.4 -4.4 12 -5.4':'M2.6 -4.2Q7 -6.4 11.8 -4','#38241c',2));
+  pair(()=>{oval(6.7,3.4,5,4.1,'#f3f8ff',null);if(ss>.5){oval(6.7,3.4,4.6,3.6,'#f4ffe4',null);return}dot(6.1,3.7,2.5,'#7a4e30',null);dot(6.1,3.7,1.25,'#17100e',null);dot(5.4,2.7,.75,W,null)});
+  const fu=Math.max(aire,al,ss,ru);pair(()=>T(fu>.3?'M1.8 -1.9Q6.4 -4.4 12 -5.4':'M2.6 -4.2Q7 -6.4 11.8 -4',ss>.5?'#3f9a14':'#38241c',2));
   // flequillo: mechones cortos hacia todos lados
   const fle='L14.2 -2.4Q14 -5.4 12.4 -7.4Q12.2 -5.4 10.4 -4.2Q10.6 -7.4 7.8 -9.4Q7 -6.6 3.8 -5.6Q5 -8.2 2.8 -10.2Q.6 -7 -3.4 -6.6Q-2 -8.4 -3 -10.4Q-5.4 -6 -9.4 -4.6Q-8.6 -6.8 -9.6 -8.6Q-12.4 -6 -12.8 -2.8Q-14 -2.4 -14.8 .8';
   P('M-14.8 .8Q-17.6 -8 -13 -14Q-6 -20.2 4 -18.4Q13.6 -16.6 15.8 -6Q16 -2 15 .8'+fle+'Z',pelo,null);T('M15 .8'+fle,K,1.15);
   T('M-12.8 -11Q-9.6 -16.6 -4.6 -17.4M-2.4 -12.8Q-1.4 -18 3.6 -19.4M4.4 -12.4Q7.4 -16.8 12.4 -16.6M10.6 -10.4Q12.8 -11.6 14.4 -9.4M-14.6 -5.4Q-15 -8.6 -13.4 -10.8',pelo2,1.7);
   T('M-7.8 -13Q-7.2 -17 -4 -19.6M1.4 -13.6Q3 -17.4 6.4 -18.8M8.4 -12.4Q10.6 -14.2 13 -13.6',K,1);
   // gafas negras cuadradas
-  pair(()=>{P('M1.9 -1.4Q2 -2.4 3 -2.5L12 -2.8Q13.4 -2.7 13.2 -1.2L12.5 6.2Q12.2 8 10.4 8H5Q3 8 2.5 6Z',fu>.1?'#7fe4ff'+Math.round(90+90*fu).toString(16):'#cfe6ff2e','#17171d',1.95);T('M4.4 .4L6.4 -.9','#ffffffcc',1);line(13.1,-1,15.8,.6,'#17171d',1.9)});
+  pair(()=>{P('M1.9 -1.4Q2 -2.4 3 -2.5L12 -2.8Q13.4 -2.7 13.2 -1.2L12.5 6.2Q12.2 8 10.4 8H5Q3 8 2.5 6Z',fu>.1?(ss||ru?'#c8ffb0':'#7fe4ff')+Math.round(90+90*fu).toString(16):'#cfe6ff2e','#17171d',1.95);T('M4.4 .4L6.4 -.9','#ffffffcc',1);line(13.1,-1,15.8,.6,'#17171d',1.9)});
   T('M-2 .2Q0 -1.3 2 .2','#17171d',1.9)
  }
  F.yo=ficha(p=>{
@@ -155,12 +164,24 @@
     at(x,y,1,0,()=>{knuckles(...piel);if(con){
      line(-4.7,1.2,4.7,1.2,'#0c6b34',3.3);line(-4.5,1,4.5,1,'#39e06c',2.1);dot(0,1.4,3,'#0f8f45',K,.9);dot(0,1.4,1.9,'#d6ffe2',null);line(-1.8,-.2,1.8,-.2,'#d6ffe2',.8);line(-1.8,3,1.8,3,'#d6ffe2',.8)}})
    })
+  }else if(w===3){
+   // puños de Broly: mangas remangadas, antebrazo al aire y muñequeras oscuras con su luz verde
+   const ag=o.agarra||0,co=o.coge?1:0,al2=clamp(o.alza),te=clamp(o.tensa),ar=clamp(o.arma2),la=o.lanza?1:0,fk=clamp(o.furia||o.ss);
+   pair(s=>{
+    const z=golpe(p,s),tm=te*.8*sin(p.t*60+s);let x=21.5-9.5*z-3*la,y=11+16*z+3*s*p.paso+10*la+tm,k=1.16+.16*z;
+    if(co){const d=27-7*al2,q=ag;x=s*(-sin(q)*d)+3.6;y=cos(q)*d;k=1.2+.2*al2}   // las dos manos juntas, hacia donde lo lleva
+    else if(te){x+=(25-x)*te;y+=(9-y)*te}
+    else if(ar&&s===1){x+=(24-x)*ar;y+=(-9-y)*ar;k+=.3*ar}
+    const hx=14.6,hy=1,mx=hx+(x-hx)*.5+2.6*(1-Math.min(1,z)),my=hy+(y-hy)*.5,an=Math.atan2(x-mx,y-my);
+    bar(mx,my,x,y-1.4,7.4,piel[0]);line(mx+1.6,my,x+1.6,y-2,piel[1],1.6);bar(hx,hy,mx,my,9.8,tela);line(hx-1.2,hy+.4,mx-1.6,my-1,tela3,1.4);oval(mx,my,5.7,3,tela2,K,.9,-an);
+    at(x,y,k,co?-ag*s*.9:-.12*z,()=>{P('M-4.9 -8.4Q0 -10 4.9 -8.4L5.2 -3.4Q0 -4.8 -5.2 -3.4Z','#2a303c',K,1);line(-3,-6.6,3,-6.6,fk>.2?'#c8ff8a':'#4fae3e',1.5);knuckles(...piel)})
+   })
   }else{
    pair(s=>{
     const z=golpe(p,s),A=Math.max(p.a*(1-Math.max(ai,al)),0),f=Math.max(ai,al),x=23-9*z-13*A+3.4*al-1.5*ai,y=16+15*z+3*s*p.paso+8*A-7*f+.7*al*sin(p.t*50+s);
     manga(s,x,y-6);at(x,y,.92*S,.1*(1-A)-.35*z-.5*f,()=>garra(s,max(b,p.a),p.t))
    })
   }
-  cab('yo',0,-3-2.4*ai+1.6*al,1,.05*p.paso+(w===0?.05*sin(p.t*4.2):0),()=>cabezaYo(p,m,ai,al))
+  cab('yo',0,-3-2.4*ai+1.6*al,1,.05*p.paso+(w===0?.05*sin(p.t*4.2):0),()=>cabezaYo(p,m,ai,al,clamp(o.ss),clamp(o.ruge)))
  });
 })();

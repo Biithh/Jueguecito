@@ -174,7 +174,7 @@ const Versus = (() => {
         const h = hypot(x - A.x, y - A.y); if (h > A.r - 70) n -= (h - A.r + 70) / 22; for (const o of Bs) { const s = o.vx * o.vx + o.vy * o.vy || 1, q = clamp(((x - o.x) * o.vx + (y - o.y) * o.vy) / s, 0, .6), e = hypot(o.x + o.vx * q - x, o.y + o.vy * q - y); if (e < Q.r + (o.r || 6) + 14) n -= 1.5 * D.esq; } for (const o of mk) if (hypot(o.x - x, o.y - y) < (o.r || 60) + Q.r) n -= 2.2 * D.esq; if (i === m.d) n += .16; if (n > nota) { nota = n; mejor = i; } }
       m.d = mejor; const v = hypot(Q.x - (m.px ?? Q.x), Q.y - (m.py ?? Q.y)); m.px = Q.x; m.py = Q.y; if (m.d >= 0 && v < 4) { if (++m.st > 5) { m.st = 0; m.s = -m.s; m.d = floor(Math.random() * 8); m.dt = .4; } } else m.st = 0; }
     K.clear(); if (m.d >= 0) { const b = m.d * TAU / 8, u = cos(b), v = sin(b); if (u > .3) K.add('KeyD'); if (u < -.3) K.add('KeyA'); if (v > .3) K.add('KeyS'); if (v < -.3) K.add('KeyW'); }
-    if (AIX[c.id]?.recarga && t > (m.armaT || 0)) { m.armaT = t + 2.5 + 3 * Math.random(); asP(Q, () => AIX[c.id].recarga(d < 130 ? 2 : Q.yoW ? 0 : 1)); }   // la máquina también cambia de arma
+    if (AIX[c.id]?.recarga && t > (m.armaT || 0)) { m.armaT = t + 2.5 + 3 * Math.random(); asP(Q, () => AIX[c.id].recarga(d < 130 ? 2 + (Math.random() < .5) : Q.yoW ? 0 : 1)); }   // la máquina también cambia de arma
     M.down = !oculto && !tapado && d < reach + T.r + (cuerpo ? 6 : 20); if (M.down && c.kind === 'strum') { M.strumTap = true; M.tapTime = t; }
     // técnicas
     m.nh -= dt; m.nc -= dt; const cd = c.ability && c.ability.cd || c.abCd; const haz = fn => { try { withPlayer(Q, fn); } catch (er) { console.error(er); } };

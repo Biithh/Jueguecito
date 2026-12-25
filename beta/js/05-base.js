@@ -563,7 +563,7 @@ window.addEventListener('keydown', e => {
   if (state === 'playing') {
     keys.add(e.code); tappedKeys.add(e.code);
     if (e.code === 'KeyR' && !e.repeat) startReload();
-    if (num < 3 && !e.repeat && P && AIX[P.c.id]?.recarga) startReload(num);
+    if (!e.repeat && P && AIX[P.c.id]?.recarga && num < AIX[P.c.id].armas) startReload(num);
     if (e.code === 'Space' && !e.repeat) useAbility();
     if (e.code === 'KeyQ' && !e.repeat && !(game.lobby && Secreto.ulti())) { if (hasAltUlt(P)) P.qHeld = performance.now(); else useUlt(); }
     if (e.code === 'KeyG' && !e.repeat && P) tryFuse();
@@ -652,7 +652,7 @@ cv.addEventListener('mousedown', e => {
 });
 cv.addEventListener('wheel', e => {   // la rueda cambia de arma a los que llevan varias
   if (!me || !me.c || !AIX[me.c.id]?.recarga || !(state === 'playing' || state === 'netguest') || !e.deltaY || performance.now() - ruedaT < 130) return;
-  ruedaT = performance.now(); const n = ((me.yoW | 0) + (e.deltaY > 0 ? 1 : 2)) % 3; if (state === 'netguest') guestEv('rl', { n }); else startReload(n);
+  ruedaT = performance.now(); const n = ((me.yoW | 0) + (e.deltaY > 0 ? 1 : AIX[me.c.id].armas - 1)) % AIX[me.c.id].armas; if (state === 'netguest') guestEv('rl', { n }); else startReload(n);
 }, { passive: true });
 let ruedaT = 0;
 window.addEventListener('mouseup', e => { gestoMira(e); if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });

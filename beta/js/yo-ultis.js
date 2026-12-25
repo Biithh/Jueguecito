@@ -1,7 +1,7 @@
 'use strict';
 // =============================================================== El Creador: una ulti distinta con cada arma (26-12-2026, beta). El resto del personaje: yo.js
 // Q sola = «Modo creador». Q y clic derecho a la vez (en cualquier orden) = la de su arma:
-//   0 guitarra «El último bis» · 1 anillo «Reparto completo» · 2 garras «A lomos de mini Godzilla»
+//   0 guitarra «El último bis» · 1 anillo «Reparto completo» · 2 garras «A lomos de mini Godzilla» · 3 puños «Súper Saiyan legendario»
 // useUlt() llama a AIX.yo.abreUlti() al pulsar la Q y useAbility()/useSecond() a AIX.yo.combo(): si devuelve true, ese clic ha servido para elegir la variante.
 (() => {
   const N_ = Nuevas, { V, J, zona, vivos, da, luego, tiembla, luz, sombra, cinta, trazo, curva, chispazo, chispas, polvo, grietas, lugar, sat, sua, sal, sd, T, estado, tenida, anda, pocos } = N_;
@@ -9,7 +9,7 @@
   const cubre = (c, al) => { if (al <= .004) return; const g = ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha *= al; g.fillStyle = c; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); };
   const gran = (R, w, c, a) => Luces.onda(0, 0, R, w, c, a), con = (q, fn) => { const g = ctx; g.save(); g.globalAlpha *= sat(q); fn(); g.restore(); };
   const NOTA = [['#0c6b22', '#35d84f', '#c8ffd0', '53,216,79'], ['#7c0f14', '#ff4438', '#ffd0c8', '255,68,56'], ['#8a5c00', '#ffd22e', '#fff6c0', '255,210,46'], ['#0d3a90', '#3c95ff', '#cfe6ff', '60,149,255'], ['#8a3c00', '#ff8f22', '#ffe2bd', '255,143,34']], EST = ['#0a4a78', '#7fe9ff', '#ffffff', '127,233,255'];
-  const AT = ['#0a2a86', '#1470f2', '#3cc6ff', '#cdf8ff', '#ffffff'], NOM = ['El último bis', 'Reparto completo', 'A lomos de mini Godzilla'], COL = ['#ffd22e', '#35e06c', '#39b8ff'], RGB = ['255,210,46', '53,224,108', '57,184,255'];
+  const AT = ['#0a2a86', '#1470f2', '#3cc6ff', '#cdf8ff', '#ffffff'], NOM = ['El último bis', 'Reparto completo', 'A lomos de mini Godzilla', 'Súper Saiyan legendario'], COL = ['#ffd22e', '#35e06c', '#39b8ff', '#8dff5a'], RGB = ['255,210,46', '53,224,108', '57,184,255', '96,255,84'];
   const pega = (e, d, kb, x, y) => da(e, d * (P.evoUlt ? 1.25 : 1), { kb: kb || 0 }, x, y), mata = (x, y, r, d, kb) => { for (const e of vivos(x, y, r)) pega(e, d, kb, x, y); };
   const alLado = (z, e) => (e.x - z.x) * cos(z.a) + (e.y - z.y) * sin(z.a), aLoAncho = (z, e) => abs((e.y - z.y) * cos(z.a) - (e.x - z.x) * sin(z.a));
 
@@ -23,7 +23,7 @@
   function elegida() { if (P.yoUv) return; P.yoUv = 1; const z = cartel(); if (z) { z.h = 1; z.life = max(z.life, z.t + .3); } sfx('yostar'); }
   A.abreUlti = () => {
     const ya = !!P.forgeHold || game.t - (P._yoPr ?? -9) < .3; P.yoUv = 0; P.yoUq = game.t + VENT; P.forgeHold = null; const z = zona('yoelige', P.x, P.y, 60, VENT, { sigue: 1, n: P.yoW | 0, v: 1, h: 0 }); z._q = P;
-    if (ya || (P.bot && Math.random() < .6)) { elegida(); if (game.t - (P._yoPr ?? -9) < .3) { P.yoNo = game.t + .35; P.abCd = P._yoAb || 0; for (const q of zones) if (/^yo(solo|carga|alien)$/.test(q.k) && q.t < .4 && hypot(q.x - P.x, q.y - P.y) < 60) q.life = q.t; } }   // el clic derecho iba para la ulti: ni sale ni gasta la técnica
+    if (ya || (P.bot && Math.random() < .6)) { elegida(); if (game.t - (P._yoPr ?? -9) < .3) { P.yoNo = game.t + .35; P.abCd = P._yoAb || 0; for (const q of zones) if (/^yo(solo|carga|alien)$/.test(q.k) && q.t < .4 && hypot(q.x - P.x, q.y - P.y) < 60) q.life = q.t; if (P.nuK === 'ypuag') Nuevas.fin(); } }   // el clic derecho iba para la ulti: ni sale ni gasta la técnica
   };
   A.combo = () => { P._yoPr = game.t; P._yoAb = P.abCd; if (!(P.yoUq > game.t)) return false; elegida(); return true; };
   const una = A.ult; A.ult = () => { const w = P.yoW | 0, sale = () => { P.yoUq = 0; if (!P.yoUv) { una(); return; } P.yoUv = 0; P.ultLockT = game.t + 9; Q3[w](); }, falta = (P.yoUq || 0) - game.t; if (P.yoUv || falta <= .02) sale(); else luego(falta, sale); };
@@ -121,9 +121,9 @@
 
   // ============================================================== GARRAS · A lomos de mini Godzilla
   // en su propio archivo: yo-godzi.js (y el muñeco, fichas-godzi.js)
-  const { lomos, plasma } = A.godzi(pega); A.prepara = () => { calientaFuego(); Alientos.prepara(() => { plasma(); if (A.plasma) A.plasma(); }); };
-  const Q3 = [bis, reparto, lomos];
+  const { lomos, plasma } = A.godzi(pega); A.prepara = () => { calientaFuego(); A.punosPrepara(); Alientos.prepara(() => { plasma(); if (A.plasma) A.plasma(); }); };
+  const Q3 = [bis, reparto, lomos, A.punosUlti(pega)];
   // si algo corta el paseo (cae, cambia de mapa), se le quita el blindaje
-  const t0 = A.tick; A.tick = function (dt) { if (P.yoCu && P.nuK !== 'yogod') { P.yoCu = 0; P.cuero -= .5; } return t0 && t0.apply(this, arguments); };
+  const t0 = A.tick; A.tick = function (dt) { if (P.yoCu && P.nuK !== 'yogod' && P.nuK !== 'ypuss') { P.yoCu = 0; P.cuero -= .5; } return t0 && t0.apply(this, arguments); };
   Object.assign(A, { variantes: Q3, NOM });
 })();

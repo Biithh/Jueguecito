@@ -732,7 +732,7 @@ function guestEv(e, extra) { if (me) netSend(Object.assign({ k: 'ev', e, ax: Mat
 function guestKeyUpQ(e) { if (e.code === 'KeyQ' && me && me.qHeld) { const held = performance.now() - me.qHeld; me.qHeld = 0; guestEv(held > 350 ? 'ultsw' : 'ult'); } }
 function guestKey(e) {
   keys.add(e.code);
-  const num = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+  const num = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
   if ($('levelup').classList.contains('show')) { if (num !== undefined && !e.repeat && levelUpPick && performance.now() >= cardsReadyAt) levelUpPick(num); return; }
   if ($('forge').classList.contains('show')) { if (e.code === 'Escape') showOverlay(null); return; }
   if (e.repeat) return;

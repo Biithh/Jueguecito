@@ -1314,7 +1314,7 @@ function drawPlayer(cx, cy) {
     else { lit = 1; mouth = 1; }
   }
   if(c.id==='kaiju'&&gzOf(P)==='earth')mouth=.19;
-  const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0;
+  const blink = P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0 && P.nuK !== 'ypuss' && P.nuK !== 'ypuag';
   const thrown = KitVistas.objeto(c.id) ? P.armaFuera>0 : c.kind==='boomer' && bullets.some(b=>b.boomer&&b.o===P);
   if (P.transform > 0) {   // aura dorada de la transformación
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2491,6 +2491,7 @@ function render() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   if (game.flash > 0) Pulido.flare(cx, cy);   // fogonazo: sube la luz sin volver gris la pantalla (pulido.js)
+  Nuevas.cima(cx, cy);
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere();

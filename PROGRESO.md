@@ -2781,3 +2781,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · El fuego de la guitarra de El Creador (26-12-2026)
 - No era optimización: un arito de humo de la ulti de Godzilla usaba el mismo nombre (`V.yoaro`) y borraba el fuego de las pistas, en móvil y en ordenador. Con el mismo fallo habían perdido su dibujo las garras del Viejo Logan, los rayos del caza de Jay, el golpe del Maestro y el humo de la boca de las garras. Arreglados los cinco; `herramientas/nombres.sh` avisa si vuelve a pasar.
 - El fuego se ha rehecho: anillo continuo de llamas por pista en vez de gotas sueltas. Mismos daños. Mirado en ordenador, móvil simulado y efectos bajos.
+
+## Beta · Cuarta arma de El Creador: puños de Broly (26-12-2026)
+- Básico con furia, «Agarrar y estampar» y ulti «Súper Saiyan legendario» (unos 6.000-7.000 de daño con 26 enemigos, como las otras tres).
+- Probado: ordenador, móvil simulado, efectos bajos, jefe, muñecos, versus, caer a mitad de la técnica e invitado en línea simulado. Barrido de los 328 personajes sin errores.
+- Puntos flojos: durante los saltos de la ulti el resplandor verde tapa algo la cara; al estampar, los números de daño caen cerca del jugador.
+- Quinta arma: descartada por el usuario tras ver tres propuestas.

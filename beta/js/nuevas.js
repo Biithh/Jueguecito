@@ -116,6 +116,7 @@ const Nuevas = (() => {
   function capa(z, x, y, c) { const d = V[z.k]; if (!d || !d[c]) return; const g = ctx, w = d.rayo && z.len > 5 && c === 'a' ? Escena.contact(z.x, z.y, z.a, z.len, typeof d.rayo === 'function' ? d.rayo(z) : d.rayo, z.x - x, z.y - y) : null; g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; try { d[c](z, z.t, z.t / z.life); } finally { g.restore(); Escena.finish(w, d.rcol || '#cfe6ff'); } }
   SKZ.nn = (z, x, y) => capa(z, x, y, 's');
   function aire(cx, cy) { for (const z of zones) if (z.fx === 'nn' && V[z.k]?.a && ve(z, (z.len || 0) + (z.r || 0) + 260)) capa(z, z.x - cx, z.y - cy, 'a'); }
+  function cima(cx, cy) { for (const z of zones) if (z.fx === 'nn' && V[z.k]?.cima) capa(z, z.x - cx, z.y - cy, 'cima'); }   // lo que va por encima de todo menos del HUD
   function jug(Q, c, x, y, a) { const d = Q.nuK && J[Q.nuK]; if (!d || !d[c]) return false; const t = game.t - Q.nuT, g = ctx; g.save(); g.globalAlpha = 1; g.translate(x, y); g.lineCap = g.lineJoin = 'round'; let r; try { r = d[c](Q, t, t / Q.nuL, a); } finally { g.restore(); } return r !== false; }
   const cuerpo = (Q, x, y, a) => jug(Q, 'cuerpo', x, y, a);
   function siempre(Q, cx, cy) { const d = S[Q.c.id]; if (!d || (Q.skin && !Q.c.de)) return; ctx.save(); ctx.translate(Q.x - cx, Q.y - cy); ctx.lineCap = ctx.lineJoin = 'round'; try { d(Q, game.t); } finally { ctx.restore(); } }   // lo que se lleva puesto (anillo de Sonic, Denjin…)
@@ -124,7 +125,7 @@ const Nuevas = (() => {
   // qué le pasa al dibujo de este mob: null, o { tapa, esc, alto }
   function delMob(e) { if (!lista.length) return null; for (const z of lista) { const m = ancla.get(z); if (m ? m === e : z.o === undefined && !z.suelto && d2(z.x, z.y, e.x, e.y) < 90) return z; } return null; }
   const boom = (x, y, r, d, mat, c) => explosionAt(x, y, d * P.wDmg, r, c || P.c.color, false, mat === undefined ? undefined : Estallidos.LISTA.indexOf(mat));
-  return { V, J, S, C, FIG, MUDO, boom, siempre, zona, mob, ancla, paso, estado, fin, tick, en, mueve, lleva, anda, grande, vivos, da, cerca, delante, luego, veces, tiembla, arrastra, pose, devuelve, kit, lugar, luz, humo, sombra, trazo, cinta, curva, chispazo, vuelan, chispas, polvo, grietas, onda, letras, onoma, estrella, ficha, personaje, tenida, aire, cuerpo, bajo, sobre, nuevo, delMob, pocos, aparece, sat, sua, sal, sd, T };
+  return { V, J, S, C, FIG, MUDO, boom, siempre, zona, mob, ancla, paso, estado, fin, tick, en, mueve, lleva, anda, grande, vivos, da, cerca, delante, luego, veces, tiembla, arrastra, pose, devuelve, kit, lugar, luz, humo, sombra, trazo, cinta, curva, chispazo, vuelan, chispas, polvo, grietas, onda, letras, onoma, estrella, ficha, personaje, tenida, aire, cima, cuerpo, bajo, sobre, nuevo, delMob, pocos, aparece, sat, sua, sal, sd, T };
 })();
 // ------------------------------------------------------------------ sonidos propios de estas técnicas
 Object.assign(SFX_EXTRA, {
