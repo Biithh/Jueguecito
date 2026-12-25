@@ -7,11 +7,14 @@ const Horda=(()=>{
  const names=Object.keys(ETYPES),FR=10;
  // luz, sombra y detalle de cada mob
  const palettes={
-  zombi:['#e5564d','#6d1f35'],corredor:['#ff9442','#8f2440'],tanque:['#d07a39','#55243f'],escupidor:['#8fdd66','#25604a'],murcielago:['#9a63e6','#33205c'],
-  babosa:['#8df07c','#14705c'],babosita:['#c6fb8f','#2f8f4c'],kamikaze:['#5d5978','#17111f'],golem:['#a3adc2','#454564'],fantasma:['#dff0ff','#5964c4'],
-  chaman:['#4fd6bd','#25405f'],arquero:['#8fb958','#1c4640'],arana:['#7b5386','#1f1329'],blindado:['#a5b9d2','#2c3c5a'],saltador:['#6fd07f','#17544c'],
-  nigromante:['#a878f2','#2f1d50'],mortero:['#a8a3b4','#4a3950'],tambor:['#ff86ad','#7c2f58'],jefe:['#b673ff','#3a1a6c']
+  zombi:['#f2453c','#7a1430'],'zombi:1':['#3f8fe8','#1a2f74'],'zombi:2':['#f2b22e','#8a4312'],corredor:['#ff8a24','#a02a1e'],'corredor:1':['#ff5a78','#7d1a4c'],tanque:['#dd7434','#5e2136'],escupidor:['#2fd9c4','#0f5870'],murcielago:['#a45cf5','#33186a'],
+  babosa:['#7cf266','#0f7a54'],babosita:['#e2f94a','#5f9f22'],kamikaze:['#6a6592','#15101f'],golem:['#a9b6d2','#3f4168'],fantasma:['#dff0ff','#5964c4'],
+  chaman:['#f0503f','#6b1638'],arquero:['#a8d143','#2c6638'],'arquero:1':['#e0a63c','#6e3a18'],arana:['#6a4a86','#170b24'],'arana:1':['#a83a3a','#2a0a16'],blindado:['#a4c6f2','#2a4274'],saltador:['#3fa2ff','#173a94'],
+  nigromante:['#a35cff','#2a1460'],mortero:['#d99548','#5c2f22'],tambor:['#ff72a8','#8a1f5c'],jefe:['#b673ff','#3a1a6c']
  };
+ const TONOS={zombi:3,corredor:2,arquero:2,arana:2};   // cuántos tonos hay de cada uno, para que una horda no sea el mismo dibujo repetido
+ // cuánto más grande se dibuja que su cuerpo de choque: los pequeños se perdían entre los efectos
+ const talla=(t,r)=>t==='jefe'?1:r<=11?1.42:r<=14?1.3:r<=18?1.2:1.08;;
  const mas={},swing={corredor:2,murcielago:2,arana:1,kamikaze:2,tanque:1,golem:1};   // vueltas del ciclo por cada vuelta de e.wob
  const paths=new Map(),P2=d=>{let p=paths.get(d);if(!p){p=new Path2D(d);paths.set(d,p)}return p};
 
@@ -27,7 +30,7 @@ const Horda=(()=>{
   const ball=(x,y,r,a=A,b=B,w=1.4)=>{D(x,y,r,lit(x-r*.12,y+r*.1,r*1.12,a,b),K,w)};
   const limb=(p,w,f,hi=true)=>{const d=new Path2D();d.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)d.lineTo(p[i],p[i+1]);O(d,null,K,w+2.3);O(d,null,f,w);if(hi)L(d,'#ffffff',w*.28,.3)};
   const two=fn=>{fn(1);g.save();g.scale(-1,1);fn(-1);g.restore()};
-  const glow=(x,y,r,f)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,f);q.addColorStop(1,f+'00');g.save();g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
+  const glow=(x,y,r,f)=>{if(API.sinLuz)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,f);q.addColorStop(1,f+'00');g.save();g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
   const eye=(x,y,r,f=W,p=K,dy=.32,k=.5)=>{D(x,y,r,f,K,1);D(x,y+r*dy,r*k,p,null);D(x-r*.3,y+r*dy+r*.24,r*.2,'#fff',null)};
   const fang=(x,y,w,h,f=W)=>O(`M${x-w} ${y}L${x} ${y+h}L${x+w} ${y}Z`,f,K,.8);
   const claw=(x,y,k=1,f=W)=>{for(let i=-1;i<=1;i++)O(`M${x+i*1.9*k-.9*k} ${y}L${x+i*2.5*k} ${y+4.2*k}L${x+i*1.9*k+.9*k} ${y}Z`,f,K,.7)};
@@ -39,9 +42,9 @@ const Horda=(()=>{
   const [A,B]=palettes[type]||[col,dark],s=sin(ph),c=cos(ph);
   g.save();g.translate(x,y);g.scale(r/16,r/16);g.rotate(-PI/2);g.lineJoin=g.lineCap='round';
   const {O,L,lit,V,D,E,ball,limb,two,glow,eye,fang,claw,foot,at}=kit(g,A,B);
-  switch(type){
+  switch(mas[type]?'':type.split(':')[0]){
    case 'zombi':{   // hombros rotos, un brazo tras otro hacia ti
-    const skin='#cfd79a',skd='#74804f';
+    const skin='#b9e465',skd='#4c8a3a';
     two(k=>foot(6,-3,s*k*5.5));
     two(k=>{const q=s*k*3.2;limb([12,-2,14.4,4,12.6,9+q],5,lit(13,3,9,skin,skd));claw(12.6,11.6+q,.85,'#f4efcf')});
     V('M-16 -1Q-18.5 -10 -10 -12.5Q0 -16 10 -12.5Q18.5 -10 16 -1L13 5L10.4 1.6L7 7L3.6 3.4L0 7L-3.6 3L-7 7L-10.4 1.4L-13 5Z');
@@ -118,9 +121,9 @@ const Horda=(()=>{
     two(k=>{const q=s*k*2.4;V(`M7 -11Q19 -15 18.6 -5Q17 2.6 8 .4Z`,A,B,13,-6,11);limb([17,-5+q*.4,20,-11+q],3,A);claw(20,-13+q,-.6,A)});
     two(k=>{const q=s*k*3;limb([11,3,17.4,7-q],3.6,A);claw(17.6,9-q,.6,'#d9ff9d')});
     V('M-13 1Q-15 -11 0 -13.4Q15 -11 13 1Q12 11.4 0 12.6Q-12 11.4 -13 1Z');
-    for(const [a,b,r] of [[-6,-7,2.6],[1,-9.6,1.8],[6.4,-5.4,2.4],[-1,-3.4,1.6],[-9,-1.4,1.4]]){D(a,b,r,'#d8f59a',K,.9);D(a-.4,b+.4,r*.4,'#fff',null)}
+    for(const [a,b,r] of [[-6,-7,2.6],[1,-9.6,1.8],[6.4,-5.4,2.4],[-1,-3.4,1.6],[-9,-1.4,1.4]]){D(a,b,r,'#d9ff5e',K,.9);D(a-.4,b+.4,r*.4,'#fff',null)}
     glow(0,11,9+3*p,'#c6ff3a');ball(0,11,5+1.7*p,'#e6ff86','#5fae1f');D(-1.6,12.6,1.3,'#ffffffcc',null);
-    two(()=>{ball(8,6.6,4.4,'#d8f59a','#3c8a4c');D(8.4,8,2.7,Y,K,.9);L('M6.8 8.4H10',K,1.6)});L('M-7.4 9.6Q0 5.4 7.4 9.6',K,1.6);break}
+    two(()=>{ball(8,6.6,4.4,'#a8fff0','#1f8a8a');D(8.4,8,2.7,Y,K,.9);L('M6.8 8.4H10',K,1.6)});L('M-7.4 9.6Q0 5.4 7.4 9.6',K,1.6);break}
    case 'kamikaze':{   // bomba con patas y muy malas pulgas
     two(k=>{foot(6,-2,s*k*8,'#ff7a3d',3,4.2);const q=c*k*1.8;limb([12,1,17,5+q],2.8,'#ff7a3d');D(17.4,6.4+q,2.6,W,K,1.1)});
     O('M0 -13Q5 -17 1.4 -20.4Q-1.6 -22.6 0 -24',null,K,3.6);O('M0 -13Q5 -17 1.4 -20.4Q-1.6 -22.6 0 -24',null,'#e8c48a',1.8);
@@ -167,15 +170,15 @@ const Horda=(()=>{
     O('M-6 3Q0 -2.4 6 3Q4.6 8.6 0 9.4Q-4.6 8.6 -6 3Z',K,null);two(()=>O('M1 4.4L5 3Q4.8 6.4 2.4 6.4Z',Y,null));at(5.6,-5,-.7,()=>{O('M0 0Q4.6 -4 1 -11Q-3 -5 0 0Z',R,K,1)});break}
    case 'arana':{   // ocho patas en dos tiempos
     two(k=>{for(let i=0;i<4;i++){const q=sin(ph+i*PI*.75+(k>0?0:PI))*2.6,a=[[7,9,14.6,15,17,22],[8,5,18.6,8,24,13],[8,1,18.6,-3.6,24.6,-9],[6,-3,14,-10,18,-19]][i];
-      limb([a[0],a[1],a[2],a[3]+q*.6,a[4]+q*.3,a[5]+q],2.1,i%2?'#5a3a64':'#7b5386')}});
+      limb([a[0],a[1],a[2],a[3]+q*.6,a[4]+q*.3,a[5]+q],2.4,i%2?A:mixc(A,B,.35));D(a[4]+q*.3,a[5]+q,1.5,R,K,.8)}});
     ball(0,-8,10.6,A,B,1.6);O('M-3.8 -13.6H3.8L1 -8.6L3.8 -3.6H-3.8L-1 -8.6Z',R,K,1);L('M-7.4 -5Q-8.6 -11 -4.6 -15',W,1.5,.5);
     ball(0,5,7.4,A,B);L('M-3 0Q0 2.4 3 0',K,1,.6);
     two(()=>{O('M1.4 11Q5.6 11.4 4 18.4Q1 16 1.4 11Z',W,K,1);D(2.4,8.8,2.1,R,K,.9);D(2,9.4,.7,'#ffe9b8',null);D(5.2,6.6,1.4,R,K,.8);D(2.2,5,1,R,K,.7)});break}
    case 'saltador':{   // rana de muelles: patas plegadas y ojos a los lados
-    two(k=>{const q=s*k*1.6;limb([8,-7,18,-1+q,13,-13+q],5,lit(13,-5,11,A,B));claw(13,-16+q,-.75,'#d3ffb8');limb([9,5,14.6,11-q],3.4,A);claw(14.6,12.6-q,.6,'#d3ffb8')});
+    two(k=>{const q=s*k*1.6;limb([8,-7,18,-1+q,13,-13+q],5,lit(13,-5,11,A,B));claw(13,-16+q,-.75,'#d3ffb8');limb([9,5,14.6,11-q],3.4,A);claw(14.6,12.6-q,.6,'#ffe99a')});
     V('M-10.6 0Q-11.6 -12 0 -13.6Q11.6 -12 10.6 0Q10 10 0 13.4Q-10 10 -10.6 0Z');
-    O('M-3 -12Q0 -13.6 3 -12Q4.6 -3 0 6Q-4.6 -3 -3 -12Z','#d6f79a',K,1);for(const [a,b,r] of [[-7,-5,1.8],[7,-4,1.6],[-6.4,1.4,1.2],[6.6,2.2,1.4]])D(a,b,r,'#2d7a56',null);
-    two(()=>{ball(7.4,6,4.8,'#a8ec9c','#2f7f55');eye(7.8,7.6,3.3,'#fffbe6',K,.2,.42)});L('M-5.6 10.4Q0 13.6 5.6 10.4',K,1.5);D(-1,11,.5,K,null);D(1,11,.5,K,null);break}
+    O('M-3 -12Q0 -13.6 3 -12Q4.6 -3 0 6Q-4.6 -3 -3 -12Z','#ffe14a',K,1);for(const [a,b,r] of [[-7,-5,1.8],[7,-4,1.6],[-6.4,1.4,1.2],[6.6,2.2,1.4]])D(a,b,r,'#14286e',null);
+    two(()=>{ball(7.4,6,4.8,'#8fd0ff','#2459b8');eye(7.8,7.6,3.3,'#fffbe6',K,.2,.42)});L('M-5.6 10.4Q0 13.6 5.6 10.4',K,1.5);D(-1,11,.5,K,null);D(1,11,.5,K,null);break}
    case 'mortero':{   // caparazón blindado con un mortero encima
     two(k=>{const q=s*k*2.6;for(const [a,b,z] of [[13,8,1],[13,-9,-1]]){limb([10,b*.7,a+3,b+q*z],4.6,'#b98a5a');claw(a+3.4,b+q*z+1.4*z,.6*z)}});
     V('M-13 -9Q0 -18 13 -9Q18 1 13 9Q0 14.6 -13 9Q-18 1 -13 -9Z',A,B,0,-2,20);
@@ -233,5 +236,9 @@ const Horda=(()=>{
   if(fl>0){ctx.globalAlpha=fl;ctx.drawImage(enemySprite('jefe',r,true).cv,-sp.S/2,-sp.S/2,sp.S,sp.S)}
   ctx.restore()
  }
- return {paint,guardian,names,frame,palettes,kit,mixc,mas,swing}
+ const API={paint,guardian,names,frame,palettes,kit,mixc,mas,swing,talla,sinLuz:false};let vez=0;
+ // tono de cada uno (solo aspecto) y zarpazo: a tu lado se echa atrás y se lanza, en vez de quedarse pegado sin hacer nada
+ API.tono=e=>{const n=TONOS[e.type];if(!n)return e.type;const v=e._to??(e._to=vez++%n);return v?e.type+':'+v:e.type};
+ API.zarpa=(e,T)=>{if(!e.t.dmg||e.t.ranged||e.stun>0||e.frozen>0||e.type==='babosa'||!T||T.dead)return 0;const d=Math.hypot(T.x-e.x,T.y-e.y)-e.r-T.r;if(d>26)return 0;const u=(e.wob/8*1.5)%1,k=Math.min(1,(26-d)/14);return e.r*k*(u<.3?-.22*sin(u/.3*PI/2):u<.42?-.22+.72*(u-.3)/.12:u<.8?.5*(1-(u-.42)/.38):0)};
+ return API
 })();

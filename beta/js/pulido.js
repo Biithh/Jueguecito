@@ -134,7 +134,7 @@ const Pulido=(()=>{
   if(!inside(e.x-cam.x,e.y-cam.y,80))return;
   if(puffs.length<70)puffs.push({x:e.x,y:e.y,r:e.r*1.18,c:e.t.color,t:now(),life:.36,s:floor(e.x*3+e.y)});
   if(shards.length>(few?60:150))return;
-  const L=pieces(e.type,e.r),look=q?atan2(q.y-e.y,q.x-e.x):0,ghost=false;
+  const L=pieces(Horda.tono(e),e.r),look=q?atan2(q.y-e.y,q.x-e.x):0,ghost=false;
   for(let i=0;i<L.length;i++){
    if(few&&i%2)continue;
    const p=L[i],s=sd(e.x+e.y+i*17),d=(ghost?PI/2:look)+p.a;

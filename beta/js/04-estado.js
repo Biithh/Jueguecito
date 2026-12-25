@@ -474,12 +474,11 @@ const ACH = [
 function achGot() { try { return JSON.parse(store('asedio_logros') || '{}'); } catch (e) { return {}; } }
 function achCount() { return Object.keys(achGot()).filter(k => ACH.some(a => a.id === k)).length; }
 function achTotals() { try { return Object.assign({ kills: 0, bosses: 0, games: 0, chars: [] }, JSON.parse(store('asedio_tot') || '{}')); } catch (e) { return { kills: 0, bosses: 0, games: 0, chars: [] }; } }
-let achToasts = [];
 function achUnlock(a) {
   if (game && (game.mode === 'lab' || game.mode === 'hielo') && !game.lobby) return;   // en el laboratorio y en el Reino Helado no se ganan logros
   const got = achGot(); if (got[a.id]) return;
   got[a.id] = Date.now(); store('asedio_logros', JSON.stringify(got));
-  setCoins(getCoins() + a.c); achToasts.push({ a, t: 4 }); sfx('jackpot');
+  setCoins(getCoins() + a.c); Marcador.logro(a); sfx('jackpot');
 }
 function achFlag(id) { const a = ACH.find(q => q.id === id); if (a && !(achGot()[id])) achUnlock(a); }
 function achCtx(Q, remote) {
@@ -542,14 +541,6 @@ function buildAchPanel() {
   const got = achGot(), n = achCount();
   $('achSub').textContent = `${n} de ${ACH.length} logros · cada uno da monedas`;
   $('achList').innerHTML = ACH.map(a => `<div class="ach${got[a.id] ? ' ok' : ''}"><b>${got[a.id] ? '🏆 ' : ''}${a.name}</b><span>${a.desc}</span><i>${got[a.id] ? 'Conseguido · ' : ''}+${a.c} monedas</i></div>`).join('');
-}
-function drawAchToasts(dt) {
-  if (!achToasts.length || game.du) return;   // esperan a que se vaya el rótulo de la ulti combinada
-  const T = achToasts[0]; T.t -= dt; if (T.t <= 0) { achToasts.shift(); return; }
-  const w = 300, x = VW / 2 - w / 2, y = 96, al = Math.min(1, T.t * 2, (4 - T.t) * 4);
-  ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(30,24,6,.92)'; ctx.fillRect(x, y, w, 52); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, 52);
-  ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = '#facc15'; ctx.fillText(`🏆 ¡Logro conseguido! +${T.a.c} monedas`, VW / 2, y + 18);
-  ctx.font = 'bold 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(T.a.name, VW / 2, y + 40); ctx.restore();
 }
 
 function runCoins() {

@@ -116,22 +116,6 @@ window.nexo=(()=>{
     const msg=m!=null?(game.phase==='boss'?'Glifos inactivos':Mitos.worlds[m][4]+(me.nextGlyph>game.t?' · '+Math.ceil(me.nextGlyph-game.t)+' s':' · Disponible')):'Expedición';
     ctx.fillText(BIOMES[curBiome].name+'   /   '+msg,VW/2,101);ctx.restore()
    }
-   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-   const cd=t=>t>0?Math.ceil(t)+' s':'Lista';
-   const w=Math.min(151,Math.floor((VW-614)/3)),h=VH-45;
-   const form=Escena.mode(me),secLeft=form?Escena.cd(me):me.secCd,data=Pulsos.kit(me.c),sec=form||me.evoSec||['paragon','thanos','espina'].includes(me.c.id);
-   if(AIX[me.c.id]?.nombre)data[0]={...data[0],name:AIX[me.c.id].nombre(me)};if(form){data[2]=form;if(form.ab)data[0]={...data[0],name:form.ab}}
-   [['ESPACIO',cd(me.abCd)],['Q',Math.min(100,Math.floor(me.ult*100))+'%'],['C',sec?cd(secLeft):'Evolución']].forEach(([key,val],i)=>{
-     const x=VW/2+(i-1)*w, left=x-w/2+4, a=data[i];
-     if(!a)return;
-     panel(left,h-30,w-8,58);
-     Pulsos.glyph(ctx,me.c,i,left+19,h-9,10,(form?.iconos||AIX[me.c.id]?.iconos)?.[i]);
-     ctx.textAlign='left';ctx.fillStyle='#b9eaff';ctx.font='800 10px system-ui';ctx.fillText(i===0&&w<140?'ESP':key,left+36,h-9,42);
-     ctx.textAlign='right';ctx.fillStyle='white';ctx.font='bold 11px system-ui';ctx.fillText(val,left+w-20,h-9,w-84);
-     ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillText(a.name,x,h+10,w-21);
-     const f=i===1?me.ult:i===2&&!sec?0:1-(i===2?secLeft:me.abCd)/((a.cd||1)*(me.cdMult||1));
-     ctx.fillStyle=i===1?'#ffd776':me.c.color;ctx.fillRect(left+8,h+24,(w-24)*Math.min(1,Math.max(0,f||0)),2);
-   });ctx.restore()
  }
  const route=document.createElement('dialog');route.id='route';document.body.append(route);
  const start=document.createElement('button');start.className='btn';start.textContent='✦ Expedición multiversal · Solo';$('mapButtons').before(start);

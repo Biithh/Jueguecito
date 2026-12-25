@@ -38,7 +38,7 @@ const Charlas = (() => {
     if (!game || game.lobby || game.mode === 'hielo') return; if (!G || G.game !== game) { G = { game, cola: [], hechos: new Set(), ini: 0, jefe: 0, mira: 0, libre: 0, vistos: new Set() }; B.length = 0; }
     if (game.cj || players.some(q => q.cae > 0 || q.vi || q.baja)) return;
     G.libre = max(0, G.libre - dt);
-    if (G.ini < 1.1) { G.ini += dt; if (G.ini >= 1.1) empieza(); }
+    if (G.ini < 1.1) { if (!(game.banner > .2)) G.ini += dt; if (G.ini >= 1.1) empieza(); }
     if (G.jefe > 0) { G.jefe -= dt; if (G.jefe <= 0) { const L = players.filter(q => !q.dead).concat(amigos()).filter(q => linea(q, 1)); if (L.length) { const q = L[Math.random() * L.length | 0]; G.cola.length = 0; cola(0, q, linea(q, 1)); G.libre = 3; } } }
     if ((G.mira -= dt) <= 0) { G.mira = .4; if (G.ini >= 1.1 && !G.cola.length && !G.libre && game.phase !== 'boss') mira(); }
     for (const l of G.cola) l.en -= dt; const i = G.cola.findIndex(l => l.en <= 0); if (i >= 0) { const l = G.cola.splice(i, 1)[0]; if (!l.q.dead) di(l.q, l.s); else G.cola.length = 0; }
@@ -56,7 +56,7 @@ const Charlas = (() => {
   const jefe = () => { if (G && G.game === game) G.jefe = .9; };   // ha caído un jefe (jefes.js): habla alguien cuando acaba la escena
 
   // ------------------------------------------------------------------ dibujo
-  const PX = 13, LH = 16, ANCHO = 186, FU = `700 ${PX}px "Segoe UI", system-ui, sans-serif`;
+  const PX = 12, LH = 15, ANCHO = 168, FU = `700 ${PX}px "Segoe UI", system-ui, sans-serif`;
   function parte(b) {   // reparte el texto en líneas parecidas entre sí
     ctx.save(); ctx.font = FU; const pal = b.s.split(' '), W = s => ctx.measureText(s).width, total = W(b.s), n = max(1, ceil(total / ANCHO)), obj = n > 1 ? min(ANCHO, total / n + 26) : 1e4, L = []; let l = '';
     for (const p of pal) { const q = l ? l + ' ' + p : p; if (W(q) > obj && l) { L.push(l); l = p; } else l = q; } if (l) L.push(l); b.lin = L; b.an = max(34, ...L.map(W)); ctx.restore();
@@ -82,7 +82,7 @@ const Charlas = (() => {
       if (b.w >= 90 && allies.indexOf(b.q) < 0) b.q = quien(b.w, b.id) || b.q; if (!b.lin) parte(b); const q = b.q, t = b.t, X = q.x - cx, Y = q.y - cy; if (X < -120 || Y < -120 || X > VW + 120 || Y > VH + 120) continue;
       const w = b.an + 22, h = b.lin.length * LH + 13, m = min(1, (VW - 12) / w), alto = (q.r || 16) + (players.length > 1 || q.res ? 46 : 24), arriba = hudAlto(); let bx = max(w / 2 * m + 6, min(VW - w / 2 * m - 6, X + (X > VW * .62 ? -22 : 22))), by = Y - alto - h / 2 - 10, abajo = false;
       if (by - h / 2 < arriba) { by = Y + alto + h / 2 + 4; abajo = true; } for (const o of ocup) if (Math.abs(o[0] - bx) < (o[2] + w) / 2 && Math.abs(o[1] - by) < (o[3] + h) / 2 + 4) by = abajo ? o[1] + (o[3] + h) / 2 + 16 : o[1] - (o[3] + h) / 2 - 16; ocup.push([bx, by, w, h]);
-      const e = sat(t / .2), pop = e < 1 ? 1 + 1.9 * Math.pow(e - 1, 3) + .9 * (e - 1) * (e - 1) : 1, sale = sat((b.L - t) / .22), tm = TEMA[b.f], grita = b.f === 'g' ? 1 - sat(t / .55) : 0;
+      const lio = hayGente(q, bx + cx, by + cy, w * m / 2 + 14, h * m / 2 + 14); b.vela = (b.vela ?? 1) + ((lio ? .3 : 1) - (b.vela ?? 1)) * .12; const e = sat(t / .2), pop = e < 1 ? 1 + 1.9 * Math.pow(e - 1, 3) + .9 * (e - 1) * (e - 1) : 1, sale = sat((b.L - t) / .22) * b.vela, tm = TEMA[b.f], grita = b.f === 'g' ? 1 - sat(t / .55) : 0;
       g.save(); g.translate(bx + grita * 2.4 * sin(t * 71), by + (1 - sale) * -6 + (abajo ? 0 : sin(t * 2.2) * .8)); g.scale(pop * m, pop * m); g.globalAlpha = sale; const px = max(-w / 2 + 10, min(w / 2 - 10, X - bx));
       g.save(); g.translate(1.5, 3); contorno(b, w, h, px, abajo); g.fillStyle = 'rgba(8,5,16,.34)'; g.fill(); g.restore();
       contorno(b, w, h, px, abajo); g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = tm[2]; g.stroke(); g.fillStyle = tm[0]; g.fill(); g.save(); g.clip(); g.lineWidth = 3; g.globalAlpha = sale * .9; g.strokeStyle = b.c; g.stroke(); g.restore();
@@ -91,6 +91,7 @@ const Charlas = (() => {
       g.restore();
     }
   }
+  const hayGente = (q, x, y, w, h) => enemies.some(e => !e.dead && !e.dummy && Math.abs(e.x - x) < w + e.r && Math.abs(e.y - y) < h + e.r) || players.some(o => o !== q && !o.dead && Math.abs(o.x - x) < w && Math.abs(o.y - y) < h);   // con enemigos debajo, el bocadillo se transparenta
   const hudAlto = () => game.du ? 96 : VW < 700 ? 98 : 66;
   let last = 0; function aire(cx, cy) { const t = game.t, dt = t > last && t - last < .5 ? t - last : 0; last = t; pinta(cx, cy, dt); }
   let visto = 0, deJuego = null; function red(hb) { if (!hb) return; if (deJuego !== game) { deJuego = game; if (B.length) B.length = 0; visto = 0; } if (hb[0] === visto) return; const viejo = visto; visto = hb[0]; if (viejo || hb[0] < 3) saca(hb[1], hb[2], hb[3]); }   // invitado

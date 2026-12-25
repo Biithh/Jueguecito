@@ -460,19 +460,6 @@ function iconCanvas(k, col, gold) {
   iconCache.set(key, c);
   return c;
 }
-// fila de iconos de lo que llevas, abajo en el centro
-function drawUpgradeRow() {
-  const list = Object.entries(P.upgrades);
-  if (!list.length) return;
-  const sz = 26, gap = 4, maxW = Math.max(sz, VW - 560), perRow = Math.max(1, Math.floor((maxW + gap) / (sz + gap)));
-  const rows = Math.ceil(list.length / perRow);
-  list.forEach(([name, u], i) => {
-    const row = Math.floor(i / perRow), col = i % perRow, inRow = Math.min(perRow, list.length - row * perRow);
-    const x = VW / 2 - (inRow * (sz + gap) - gap) / 2 + col * (sz + gap), y = VH - 14 - (rows - row) * (sz + gap);
-    ctx.drawImage(iconCanvas(u.icon || 'star', u.ic || '#facc15', u.gold), x, y, sz, sz);
-    if (u.n > 1) { ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(u.n, x + sz, y + sz); ctx.fillStyle = '#fff'; ctx.fillText(u.n, x + sz, y + sz); }
-  });
-}
 function upgradesHtml() {
   const names = Object.keys(P.upgrades);
   if (!names.length) return 'Sin mejoras todavía.';

@@ -2172,14 +2172,19 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
   let sp = spriteCache.get(key);
   if (sp) return sp;
   if (!flash && spriteBudget <= 0) for (let k = 1; k < 10; k++) { sp = spriteCache.get(base + (fr + k) % 10); if (sp) return sp; }
-  const t = ETYPES[type.split(':')[0]], S = Math.ceil(r * 3.7 + 10), c = document.createElement('canvas');
+  const t = ETYPES[type.split(':')[0]], R = r * Horda.talla(type, r), S = Math.ceil(R * 3.7 + 12), c = document.createElement('canvas');
   c.width = c.height = S * 2;
   const g = c.getContext('2d');
   if (flash) {   // versión clara del golpe: la misma imagen, aclarada
     g.drawImage(enemySprite(type, r, false, fr).cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 0, S * 2, S * 2);
   } else {
     g.scale(2, 2); spriteBudget--;
-    Horda.paint(g, type, S / 2, S / 2, r, t.body || t.color, t.dark, false, fr / 10 * TAU);
+    const pinta = h => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, fr / 10 * TAU);
+    if (type !== 'jefe') {   // contorno que sigue su silueta: lo separa de cualquier suelo sin meterlo en un disco gris
+      const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = S * 2; const h = m.getContext('2d'); h.scale(2, 2); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
+      h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = '#120a1a'; h.fillRect(0, 0, S * 2, S * 2); const w = r > 24 ? 1.9 : 1.5; for (let k = 0; k < 10; k++) g.drawImage(m, Math.cos(k * TAU / 10) * w, Math.sin(k * TAU / 10) * w, S, S);
+    }
+    pinta(g);
   }
   if (spriteCache.size > 900) { let n = 150; for (const k of spriteCache.keys()) { if (!n--) break; spriteCache.delete(k); } }   // los más viejos, no todos de golpe
   sp = { cv: c, S }; spriteCache.set(key, sp);
@@ -2218,7 +2223,7 @@ function drawEnemyRaw(e, cx, cy) {
   const x = e.x - cx, y = e.y - cy;
   if (x < -100 || y < -100 || x > VW + 100 || y > VH + 100) return;
   const r = e.r;
-  ctx.drawImage(SHADOW, x - r * 1.05 + r * 0.3, y + r * 0.35, r * 2.2, r * 1.0);
+  { const q = r * Horda.talla(e.type, r); ctx.drawImage(SHADOW, x - q * 1.15 + q * .22, y - q * .5 + q * .3, q * 2.3, q * 1.6); }
   if (e.dummy) {   // muñeco: su dibujo y encima los mismos efectos que un enemigo (fuego, lentitud, frío, cubo, aturdido)
     if (e.dot) { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.restore(); }
     drawDummy(e, x, y);
@@ -2229,7 +2234,6 @@ function drawEnemyRaw(e, cx, cy) {
     if (e.stun > 0 && !(e.frozen > 0)) drawStars(x, y - r - 8);
     return;
   }
-  if (e.type !== 'fantasma' && e.type !== 'jefe') { ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.arc(x, y, r + 2.4, 0, TAU); ctx.fill(); }   // halo oscuro: separa al enemigo del suelo
   if (e.type === 'jefe') {
     drawBoss(e, x, y, e.flash > 0 ? '#ffffff' : e.t.color);
     if (e.stun > 0) drawStars(x, y - e.r - 8);
@@ -2237,7 +2241,7 @@ function drawEnemyRaw(e, cx, cy) {
     return;
   }
   if (e.hundido) return;   // solo se ve la tierra que remueve (fauna.js)
-  const T = nearestPlayer(e.x, e.y) || P, fau = Fauna.es[e.type], tip = fau ? Fauna.cual(e) : e.type, pos = fau ? Fauna.postura(e) : 1, ang = fau && e.fa !== undefined ? e.fa : T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
+  const T = nearestPlayer(e.x, e.y) || P, fau = Fauna.es[e.type], tip = fau ? Fauna.cual(e) : Horda.tono(e), pos = fau ? Fauna.postura(e) : 1, ang = fau && e.fa !== undefined ? e.fa : T.stealth > 0 || T.burrow ? e.wob * 0.2 : Math.atan2(T.y - e.y, T.x - e.x);
   if (e.type === 'fantasma') ctx.globalAlpha = e.ghostly ? 0.22 : 0.9;
   if (e.elite) {    // aura dorada de élite
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2252,7 +2256,7 @@ function drawEnemyRaw(e, cx, cy) {
   // cuerpo (sprite con volumen): solo las babosas, que son blandas, se aplastan al andar
   const squash = e.type === 'babosa' || e.type === 'babosita' ? 0.07 : 0, fr = Horda.frame(e);
   ctx.save(); ctx.translate(x, y);
-  ctx.rotate(ang);
+  ctx.rotate(ang); { const z = Horda.zarpa(e, T); if (z) ctx.translate(z, 0); }
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
   if (pos === null) { ctx.restore(); ctx.globalAlpha = 1; return; } if (pos !== 1) ctx.scale(pos, pos);
   const sp = enemySprite(tip, r, false, fr), fl = Pulido.flash(e); if (!e._vis) { e._vis = 1; bichoListo(tip, r); }

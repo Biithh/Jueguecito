@@ -53,3 +53,5 @@ PRUEBAS RÁPIDAS
 ALCANCE DE LA REVISIÓN
 Los cambios combinan ajustes individuales y otros compartidos por tipo de ataque. Hay formas con cuerpo propio, como Susanoo y Orgalorg, y otras que cambian rasgos, proporciones o equipo. Las referencias externas sirven de orientación. Hay adaptaciones de diseño y personajes originales.
 Se han ejecutado el básico, el clic derecho, la C y la Q de los 267 personajes. Se han revisado por separado los básicos de las 155 fichas clasificadas como ataques a distancia y se han hecho pruebas de orientación, contacto y paredes en diez de ellas. Las pruebas automáticas usan el motor del juego con Canvas en un navegador simulado. No cubren todas las combinaciones de evoluciones, dispositivos ni partidas en línea. Usad la misma versión en ambos equipos para jugar en cooperativo.
+
+Siluetas de los iconos de tecnicas: game-icons.net (Lorc, Delapouite y colaboradores), licencia CC BY 3.0, con cambios.

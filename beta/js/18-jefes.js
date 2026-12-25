@@ -110,16 +110,7 @@ function bestiaryAdd(e) {
   if (game.lobby || e.dummy || e.minion || e.ally) return;
   const k = e.type === 'jefe' ? 'jefe:' + (e.kind || 'guardian') : e.type; if (!BESTIARY[k]) return;
   const B = bestiaryGet(); B[k] = (B[k] || 0) + 1; store('asedio_bestia', JSON.stringify(B));
-  if (B[k] === 1){
-    const row=texts.find(t=>t.discoveries&&t.t<.65);
-    if(row){
-      row.discoveries++;row.txt='Bestiario · '+row.discoveries+' nuevos registros';
-      row.x=me.x;row.y=me.y-96;row.t=.2
-    }else{
-      addText(e.x,e.y-e.r-26,'Bestiario · '+bestiaryName(k),'#fde68a',13,true,1.4);
-      texts[texts.length-1].discoveries=1
-    }
-  }
+  if (B[k] === 1) Marcador.bestia(k);
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
 function bestiaryIcon(k) {   // retrato del enemigo o del jefe, mirando hacia ti

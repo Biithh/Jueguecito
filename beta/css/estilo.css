@@ -20,6 +20,7 @@
   #tbArma{width:54px;height:54px;font-size:12px;right:calc(192px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}
   #tbUse{width:54px;height:54px;right:calc(40px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
   #tbMark{width:50px;height:50px;font-size:11px;left:calc(12px + env(safe-area-inset-left));top:calc(178px + env(safe-area-inset-top))}
+  #touchUI .tb.emb{border:0;background:none;box-shadow:none}#touchUI .tb.emb.down{background:none}#touchUI .tb.emb canvas{width:125%;height:125%;flex:none;pointer-events:none}
   #tbMark.listo{border-color:#ffd23a;color:#ffe9a0;box-shadow:0 0 16px #ffd23a99}
   #tbPause{width:42px;height:42px;left:calc(12px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));border-radius:10px}
   .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
