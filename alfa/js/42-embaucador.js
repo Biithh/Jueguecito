@@ -55,7 +55,6 @@ function rgKickFx(Q) {
   const h = Q.rgKick, a = Math.atan2(h.ey - h.sy, h.ex - h.sx);
   rkGlow(h.ex, h.ey, 70, 0.22, RG_PINK); rkRing(h.ex, h.ey, 8, 90, 0.3, 5, RG_PINK, 0); rkRing(h.ex, h.ey, 4, 60, 0.22, 3, '255,255,255', 0);
   rfx({ k: 'rgboom', x: h.ex + Math.cos(a) * 18, y: h.ey + Math.sin(a) * 18, life: 0.4, rot: Math.random() * TAU });
-  rfx({ k: 'rgword', x: h.ex, y: h.ey + 70, life: 0.9, w: '¡PATADA ESPECIAL!', big: true });
   for (let i = 0; i < 5; i++) { const f = (i + 0.5) / 5; rfx({ k: 'rgghost', o: Q, x: h.sx + (h.ex - h.sx) * f, y: h.sy + (h.ey - h.sy) * f, life: 0.22 + f * 0.18, a, r: Q.r }); }
   for (let i = 0; i < 8; i++) { const f = i / 8; rfx({ k: 'rgline', x: h.sx + (h.ex - h.sx) * f + rand(-10, 10), y: h.sy + (h.ey - h.sy) * f + rand(-10, 10), life: 0.25 + f * 0.15, a }); }
   for (let i = 0; i < 6; i++) kjDust(h.ex + rand(-20, 20), h.ey + rand(-20, 20), 16, 0.5, Math.cos(a + rand(-1.5, 1.5)) * 140, Math.sin(a + rand(-1.5, 1.5)) * 140);
