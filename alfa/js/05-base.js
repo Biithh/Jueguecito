@@ -729,7 +729,8 @@ function updateCam(dt) {
   const k = 1 - Math.exp(-dt * 12);      // la cámara sigue al jugador con suavidad
   const lean = curBiome === 'barco' && game ? (game.tilt || 0) * 130 : 0;   // con el barco inclinado, la cámara cae hacia ese lado
   let alza = 0; const rh = game && !game.lobby && dhOn() && DHX.boss, B = game && !game.lobby && (game.boss || rh); if (B && !B.dead && Math.abs(B.x - P.x) < VW * 0.36) { const top = B.y - (B.r || 62) * 1.25 - ty, hueco = 132; if (top < hueco) alza = Math.min(VH * 0.12, hueco - top) * clamp((top + 210) / 150, 0, 1); }   // el jefe justo encima: la cámara sube un poco para que no lo tape el marcador
-  camAlza += (alza - camAlza) * (1 - Math.exp(-dt * 2.6)); const ay = clamp(ty - camAlza, Math.min(ty, -my), ty);
+  camAlza += (alza - camAlza) * (1 - Math.exp(-dt * (alza > camAlza ? 2.6 : 0.7)));   // baja despacio: si el jefe va y viene por arriba, no cabecea
+  const ay = clamp(ty - camAlza, Math.min(ty, -my), ty);
   cam.x += (tx + lean - cam.x) * k; cam.y += (ay - cam.y) * k;
 }
 function mouseWorld() { return { x: mouse.x + cam.x, y: mouse.y + cam.y }; }

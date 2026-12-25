@@ -888,11 +888,32 @@ function volume(x, y, R, rim) {
   if (rim) { ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 1.6; ctx.stroke(); }
 }
 const VIS_SCALE = 1.2;   // los personajes se dibujan un poco más grandes de lo que mide su cuerpo real
+// contorno de luz del personaje cuando lo rodean o lo tapa el humo: su propia silueta, engordada y hueca (nada de círculos)
+const SI = { k: 0, t: -1, hum: 0, a: null, b: null, on: 0 }, SI_L = 190;
+function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
+  if (SI.t === game.t) return SI.k; const dt = clamp(game.t - SI.t, 0, 0.1); SI.t = game.t; SI.on = 0; if (game.lobby || P.dead) return SI.k = 0;
+  let n = 0; for (const e of enemies) if (!e.dead) { const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (d < 95) n += e.r > 30 ? 2 : 1; }
+  SI.hum = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) SI.hum = 1; }
+  const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
+}
+function siContorno(c, AV, x, y) {
+  const q = OPT.fx === 'bajo' ? 1 : 1.5, N = Math.ceil(SI_L * q), o = AV[3], z = o.scale || 1; if (z > 1.5) return;   // de gigante no hace falta
+  if (!SI.a || SI.a.width !== N) { SI.a = document.createElement('canvas'); SI.b = document.createElement('canvas'); SI.a.width = SI.a.height = SI.b.width = SI.b.height = N; }
+  const A = SI.a.getContext('2d'), B = SI.b.getContext('2d'), H = SI_L / 2; A.setTransform(1, 0, 0, 1, 0, 0); A.globalCompositeOperation = 'source-over'; A.globalAlpha = 1; A.clearRect(0, 0, N, N); A.setTransform(q, 0, 0, q, 0, 0);
+  withCtx(A, () => { ctx.save(); try { drawAvatar(c, H + AV[0] - x, H + AV[1] - y, AV[2], Object.assign({}, o, { sinSombra: true })); } catch (e) { } ctx.restore(); });
+  A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = 1; A.globalCompositeOperation = 'source-in'; A.fillStyle = '#fffbe9'; A.fillRect(0, 0, N, N);
+  B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, N, N); for (let i = 0; i < 8; i++) B.drawImage(SI.a, Math.cos(i * TAU / 8) * 2.3 * q, Math.sin(i * TAU / 8) * 2.3 * q); B.globalCompositeOperation = 'destination-out'; B.drawImage(SI.a, 0, 0); SI.on = 1;
+  ctx.save(); ctx.globalAlpha *= SI.k * 0.55; ctx.drawImage(cdSoft('6,8,18'), x - 46, y - 44, 92, 92); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
+}
+function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa por encima
+  if (!SI.on || !SI.hum || me.dead) return; ctx.save(); ctx.globalAlpha = SI.k * 0.8; ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
+}
 function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   let alto = 0; if (big && o.pl && o.pl._vd && !o.preview && !o.tend) { alto = vdAlto(o.pl._vd, o.t || 0); a += vdGiro(o.pl._vd); }
-  if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const aire = Math.min(1, alto / 15), R = c.r * o.scale * (1 - 0.3 * aire), sx = x + 4 + alto * 0.55, sy = y + R * 0.7 + alto * 0.55, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.5);   // cuanto más alto va, más pequeña y apartada queda la sombra
+  if (big && o.sinSombra) { o.scale = (o.scale || 1) * VIS_SCALE; o.noShadow = true; }
+  else if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const aire = Math.min(1, alto / 15), R = c.r * o.scale * (1 - 0.3 * aire), sx = x + 4 + alto * 0.55, sy = y + R * 0.7 + alto * 0.55, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.5);   // cuanto más alto va, más pequeña y apartada queda la sombra
     sg.addColorStop(0, `rgba(0,0,0,${0.4 + 0.12 * aire})`); if (aire > 0.2) sg.addColorStop(0.5, `rgba(0,0,0,${0.34 * aire})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.5 + 0.16 * aire); ctx.translate(-sx, -sy); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
   if (big) {   // respira en reposo; al andar no cambia de tamaño (lo pidió el usuario)
     const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.018 * (1 - V.m) * Math.sin(t * 2.6); } y -= alto;
@@ -1379,8 +1400,10 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
-  drawAvatar(c, x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'rayo' ? a + efTrompo(P) : c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
-                          tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown });
+  const AV = [x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'rayo' ? a + efTrompo(P) : c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.inhale || P.feast > 0, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: P.hurtFlash, blink, red: P.redMode > 0, lit, mouth,
+                          tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown }];
+  if (P === me && siMide() > 0.02) siContorno(c, AV, x, y);   // rodeado: el personaje se despega del montón
+  drawAvatar(c, ...AV);
   if (AB) ctx.restore();
   ctx.restore();
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
@@ -2510,6 +2533,7 @@ function render() {
   efChispas(ctx, cx, cy); efRings(ctx, cx, cy);   // chispas, ondas de choque y estallidos en volumen (150-efectos.js)
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
+  siEncima(cx, cy);
   Fulgor.over(cx,cy);
   drawCanopies(cx, cy);
   efAvisosCopa(ctx, cx, cy); efRayos(ctx, cx, cy);   // rayos con ramas (150-efectos.js)
