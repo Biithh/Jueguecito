@@ -45,18 +45,22 @@ def rueda():   # calzada medio enterrada: un anillo une las cinco trampillas de 
             for j in (-1, 0, 1) if i % 2 else (-.75, .75): p = j*(23 if i % 2 else 23); losa_(math.hypot(r, p), a+math.atan2(p, r), 27, 23 if i % 2 else 34.5, a)
     L = lambda P, w: LineString(P).buffer(w, cap_style=2); pol2 = lambda r, a: (math.cos(a)*r, math.sin(a)*r)
     tri = unary_union([L([(0, 40), (0, -26)], 3.6), L([(-19, -14), (19, -14)], 3.4)]+[L([(x, -12), (x, -36)], 3.4) for x in (-19, 0, 19)]+[Polygon([(x-7, -32), (x, -44), (x+7, -32)]) for x in (-19, 0, 19)])
-    gla = unary_union([affinity.rotate(unary_union([Polygon([(-5.5, 14), (-5.5, -30), (0, -43), (5.5, -30), (5.5, 14)]), L([(-15, 17), (15, 17)], 3.6), L([(0, 18), (0, 34)], 3.6), circle(0, 37, 6, 12)]), s*42, origin=(0, 0)) for s in (-1, 1)])
+    aspa = lambda h: unary_union([affinity.rotate(h, s*45, origin=(0, 0)) for s in (-1, 1)])   # dos gladios en aspa
+    gla = aspa(Polygon([(-4.4, 13), (-4.4, -34), (0, -46), (4.4, -34), (4.4, 13)])); pun = aspa(unary_union([L([(-9, 17), (9, 17)], 3), L([(0, 17), (0, 34)], 2.8), circle(0, 37, 4.6, 12)]))
     esc_ = unary_union([Polygon([(-24, -36), (24, -36), (28, 0), (24, 36), (-24, 36), (-28, 0)])]); umbo = unary_union([circle(0, 0, 10, 20)]+[L([(0, 0), (sx*20, sy*28)], 3) for sx in (-1, 1) for sy in (-1, 1)])
     cas = unary_union([circle(0, -4, 27, 40).difference(sbox(-40, 10, 40, 40)), sbox(-27, 4, -9, 34), sbox(9, 4, 27, 34), L([(-34, 6), (34, 6)], 3.4)]); cre = circle(0, -8, 42, 40).difference(circle(0, -4, 31, 40)).difference(sbox(-50, 0, 50, 50))
     lau = unary_union([affinity.rotate(affinity.translate(affinity.scale(circle(0, 0, 1, 16), 10, 5), *pol2(33+3*(j % 2), math.radians(g))), g+62*s, origin='centroid') for s in (-1, 1) for j, g in enumerate(range(90-s*18, 90-s*166, -s*15))]); sol_ = star(0, 0, 17, 7, 8)
-    M_ = [((tri, 'a'),), ((gla, 'r'),), ((umbo, 'o'), (esc_, 'r')), ((cas, 'o'), (cre, 'r')), ((sol_, 'o'), (lau, 'v'))]; CO = {'r': '#b2402f', 'a': '#2f5f94', 'o': '#d9a441', 'v': '#3f7a5c'}
+    M_ = [((tri, 'a'),), ((pun, 'o'), (gla, 'a')), ((umbo, 'o'), (esc_, 'r')), ((cas, 'o'), (cre, 'r')), ((sol_, 'o'), (lau, 'v'))]; CO = {'r': '#b2402f', 'a': '#2f5f94', 'o': '#d9a441', 'v': '#3f7a5c'}
     for m, q in enumerate(range(0, 10, 2)):
         a = q*TAU/10+.3; x0, y0 = pol(520, a); rot = 0; ca, sa = math.cos(rot), math.sin(rot); slab(circle(x0, y0, 62, 60), -8, -1, '#7d6a4c', stone(), b=1); ringstones(x0, y0, 58, 70, 22, -4, 5, MAR, b=1.6); [shapely.prepare(g) for g, _ in M_[m]]
-        for u in np.arange(-55, 56, 5.4):
-            for v in np.arange(-55, 56, 5.4):
+        borde = unary_union([g for g, _ in M_[m]]).buffer(3.1); shapely.prepare(borde)   # teselas menudas y contorno oscuro: la figura se lee a tamaño de juego
+        for r_, c in ((54.6, '#2a2630'), (51, '#2a2630'), (47.6, '#d9a441')):   # cenefa en redondo
+            n = int(TAU*r_/3.8); [B(gloss()).add(tr(cbox(3.2, TAU*r_/n-.5, 5, .4), x0+math.cos(k*TAU/n)*r_, y0+math.sin(k*TAU/n)*r_, -4+RNG.uniform(-.35, .35), rot=k*TAU/n), jit(c, .1)) for k in range(n)]
+        for u in np.arange(-55, 56, 3.7):
+            for v in np.arange(-55, 56, 3.7):
                 d = math.hypot(u, v)
-                if d > 56: continue
-                c = '#2a2630' if d > 51 else next((CO[k] for g, k in M_[m] if g.contains(Point(u, v))), '#f3ead6'); B(gloss()).add(tr(cbox(4.7, 4.7, 5, .6), x0+u*ca-v*sa, y0+u*sa+v*ca, -4+RNG.uniform(-.35, .35), rot=rot), jit(c, .1))
+                if d > 45.6: continue
+                c = next((CO[k] for g, k in M_[m] if g.contains(Point(u, v))), '#3a2f33' if borde.contains(Point(u, v)) else '#f3ead6'); B(gloss()).add(tr(cbox(3.25, 3.25, 5, .4), x0+u*ca-v*sa, y0+u*sa+v*ca, -4+RNG.uniform(-.35, .35), rot=rot), jit(c, .1))
 def trampillas():
     for x, y in TRAMPAS:
         for i in range(4):

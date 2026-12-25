@@ -142,7 +142,18 @@ def claros(cf, L, col='#8a7048', col2='#a08660'):   # tierra pisada que se desha
     return g
 def menos(R, L, k=.82): return R.difference(unary_union([irreg(circle(x, y, q*k), -.09*q, .13*q, int(x+y), 30, 6) for x, y, q in L]))
 CPR = [(C, C, 236), (370, 1130, 170), (1200, 430, 150), (560, 960, 70), (1010, 600, 60), (1060, 1040, 70)]
-def pr_suelo(): suelo(claros(pintar('#5f7a38', (.004, 41, -.05, .5, '#6f8a3c'), (.009, 42, .15, .35, '#8a7448'), (.02, 43, .3, .3, '#4c6630')), CPR), 5); R = menos(sbox(0, 0, 1600, 1600).difference(unary_union(M.hoyos)), CPR); briznas(R, .05, ('#4f7a30', '#86a848', '#b8b45a'), (6, 14), 2.8); X, Y = pts_in(R, 1500); matas(X, Y, 9, ['#3f7a34', '#5a9a40', '#2f6630'], ['#e8d85a', '#f0f0e0', '#e88a4a'], 7, 5)
+SEN = [([(270, 280), (344, 440), (470, 560), (590, 690)], 24), ([(620, 930), (520, 1010), (440, 1080)], 26), ([(980, 640), (1060, 560), (1130, 480)], 24), ([(1000, 920), (1080, 1010), (1130, 1090)], 26), ([(420, 1250), (560, 1400), (760, 1450), (980, 1390), (1140, 1320)], 17), ([(700, 560), (720, 380), (800, 200), (790, -30)], 24), ([(1340, 480), (1470, 640), (1500, 860), (1400, 1040)], 17)]   # veredas pisadas
+def pr_suelo():
+    S_ = [(suave(LineString(q)), w) for q, w in SEN]; TR = unary_union([s.buffer(w) for s, w in S_]); shapely.prepare(TR); PZ = M.hoyos[-1]; base = claros(pintar('#5d7a36', (.0035, 41, -.1, .5, '#7d9440'), (.0042, 42, .16, .3, '#a8984e'), (.006, 43, .22, .3, '#48662e')), CPR, '#94704a', '#b08d62')
+    def cf(X, Y, Z):
+        c = base(X, Y, Z); P_ = shapely.points(X, Y); n, n2 = fnoise(X, Y, .03, 51, 3), fnoise(X, Y, .09, 52, 2)
+        q = sm((1.05-shapely.distance(TR, P_)/16+n*.8+n2*.3)/.8)[..., None]*.9; c = c*(1-q)+lin('#a5825a')*(1+.22*n2[..., None])*q
+        d = shapely.distance(PZ, P_); k = np.arctan2(Y-1210, X-1290); v = d+n*16+9*np.sin(k*9+n*4)   # costra mineral de la fuente: crema, ocre y naranja en anillos
+        for lim, b, col in ((74, 34, '#b98a52'), (50, 16, '#d9a24a'), (34, 12, '#f0dcb0'), (13, 8, '#e0762e')): q = sm((lim-v)/b)[..., None]*.92; c = c*(1-q)+lin(col)*(1+.12*n2[..., None])*q
+        return c
+    suelo(cf, 5); R = menos(sbox(0, 0, 1600, 1600).difference(unary_union([h.buffer(46) for h in M.hoyos]+[TR.buffer(4), CUE])), CPR); LO = unary_union([shapely.affinity.scale(circle(x, y, q*.94), 1.25, .9) for x, y, q in PIN]); R = R.difference(LO); briznas(R, .034, ('#476f2c', '#8fa844', '#a2ab50'), (6, 13), 2.7)
+    X, Y = pts_in(R, 5200); k = fnoise(X, Y, .007, 53, 2) > .2; briznas(unary_union([Point(a, b).buffer(11, 5) for a, b in zip(X[k], Y[k])]).difference(LO), .075, ('#8f8a40', '#c4b058', '#dcc878'), (13, 25), 2.5)   # hierba alta y seca, a rodales
+    X, Y = pts_in(R, 4000); k = fnoise(X, Y, .011, 54, 2) > .28; matas(X[k], Y[k], 10, ['#3f7a34', '#5a9a40'], ['#f2a03c', '#f4e8c8', '#e86a5a'], 7, 5)
 def pr_reloj():   # círculo de megalitos con dinteles: señala las doce
     for i, a in doce():
         x, y = pol(a, 262); c = pick(['#8c8a80', '#9a978a', '#7d7b72'], .05); piedraplana(x, y, 52, 27, 78, a+math.pi/2, c); solcaja(x, y, 50, 26, a+math.pi/2, 0); z = gz(x, y)
@@ -170,26 +181,72 @@ def pr_choza(x, y, r, a):   # choza de pieles sobre colmillos
         B(cloth(), True).add((np.array(V), F), np.array(c)); [B(mat('hueso', .5, noise=.12, nscale=4, bump=.2, ao=.6), True).add(tube(cur([(math.cos(b)*r*1.04, math.sin(b)*r*1.04, 0), (math.cos(b)*r*.8, math.sin(b)*r*.8, 40), (math.cos(b+2.9)*r*.12, math.sin(b+2.9)*r*.12, 80)]), 3.4, 8, 1.4), '#eadfc4') for b in np.linspace(0, TAU, 7)[:-1]+.35]; [B(cloth(), True).add(tr(tube([(math.cos(b)*r*.6, math.sin(b)*r*.6, 40), (math.cos(b+.5)*r*.6, math.sin(b+.5)*r*.6, 40)], 1, 5)), '#5a3a20') for b in np.linspace(0, TAU, 13)]
         B(soil(), True).add(tr(cyl(r*.13, 1, 14, .2), 0, 0, 58), '#17100a')
     grupo(en, x, y, gz(x, y)-1, a); sol(x, y, r*.98)
+def pr_fuente(L):   # fuente termal: anillos de color, del naranja de la orilla al azul del fondo
+    q = np.arange(1100, 1484, 3.); X, Y = np.meshgrid(q, q-80); m = shapely.contains_xy(L.buffer(4), X+1.5, Y+1.5); bd = L.boundary; x, y = X[m], Y[m]; V = np.stack([np.c_[x+a, y+b] for a, b in ((0, 0), (3, 0), (3, 3), (0, 3))], 1).reshape(-1, 2); d = shapely.distance(bd, shapely.points(V[:, 0], V[:, 1])); k = np.arctan2(V[:, 1]-1210, V[:, 0]-1290); d = d+(4*np.sin(k*7+1)+2.6*np.sin(k*13))*np.clip(d/14, 0, 1)*np.clip(1.5-d/38, 0, 1)+9*fnoise(V[:, 0], V[:, 1], .022, 55, 3)
+    c = ramp(np.clip(d/112, 0, 1), [(0, '#a85a2c'), (.09, '#c9803a'), (.18, '#d8b058'), (.27, '#a8bc68'), (.38, '#5cb096'), (.58, '#2f8ea4'), (1, '#1a5878')]); w = mat('termal', .1, noise=.06, nscale=3, bump=.12, bscale=9, ao=0, coat=.6)
+    B(w, True).add((np.c_[V, np.full(len(V), -7.)], np.arange(len(V)).reshape(-1, 4)), c)
+    for k, (o, h, c1) in enumerate([(40, 1.6, '#b8895a'), (29, 3.2, '#cfa36c'), (18, 5, '#e0bf8c'), (8, 7, '#efdcb4')]):   # terrazas de costra: cada una más clara y más alta, hasta el labio del agua
+        a = irreg(L.buffer(o), -7, 8, 60+k, 26, 5); b = irreg(L.buffer(o-15), -4, 4, 70+k, 22, 4) if k < 3 else L.buffer(-3)
+        for g in polys(a.difference(b)): B(mat('costra', .8, noise=.22, nscale=7, bump=.5, bscale=24, ao=.6)).add(prism(g, -4, h, 1.8), c1)
+def pintura(x, y, r, a, que):   # losa con pinturas rupestres: manos, bisonte, cazadores o el sol
+    z = gz(x, y); R_ = random.Random(que); B(stone()).add(tr(prism(irreg(shapely.affinity.scale(circle(0, 0, r, 40), 1.25, .86), -7, 8, len(que)*7, 22, 5), -6, 7, 3), x, y, z, rot=a), pick(['#b9a588', '#c4b091', '#ad9a80'])); O, N, W_ = '#a8421f', '#33211a', '#efe2c4'
+    def P_(g, col, h=0): [B(cloth(), True).add(tr(prism(shapely.affinity.scale(q, r/60, r/60, origin=(0, 0)), 7, 7.7+h, .1), x, y, z, rot=a), col) for q in polys(g)]
+    T_ = lambda p, w: LineString(p).buffer(w)
+    if que == 'manos':
+        for i, (u, v, k) in enumerate([(-42, -8, .3), (-8, 14, -.2), (24, -16, .1), (48, 16, -.4)]):
+            m = unary_union([shapely.affinity.scale(circle(0, 0, 8, 20), 1, 1.1)]+[T_([(0, 0), (math.cos(b)*L_, math.sin(b)*L_)], 2.1) for b, L_ in ((-2.9, 14), (-2.1, 18), (-1.7, 20), (-1.3, 19), (-.9, 16))]); m = shapely.affinity.translate(shapely.affinity.rotate(m, k, origin=(0, 0), use_radians=True), u, v)
+            if i % 2: P_(m.buffer(5).difference(m), O)
+            else: P_(m, [O, N][i//2 % 2])
+    elif que == 'bisonte':
+        b = suave(LineString([(-44, 2), (-38, -14), (-14, -16), (8, -27), (28, -22), (42, -8), (46, 6), (36, 12), (24, 6), (10, 13), (-18, 9), (-36, 12), (-44, 2)])); b = Polygon(b.coords).buffer(0); P_(b, O); P_(unary_union([T_([(40, -10), (48, -18), (46, -25)], 1.8), T_([(33, -17), (38, -27), (34, -32)], 1.8), T_([(-43, 0), (-52, 8), (-50, 18)], 1.4)]+[T_([(u, 6), (u-3, 20), (u+1, 28)], 2.4) for u in (-36, -24, 14, 27)]), N); P_(T_([(-12, -13), (8, -23), (26, -18), (36, -6)], 1.6), N, .3); P_(circle(38, -3, 1.9), W_, .4)
+    elif que == 'caza':
+        for u, v in ((-46, 2), (-26, 10), (-34, -20)): P_(unary_union([circle(u, v-13, 3.6), T_([(u, v-10), (u+1, v+3)], 1.8), T_([(u-7, v+14), (u+1, v+3), (u+8, v+13)], 1.7), T_([(u-7, v-1), (u, v-6), (u+9, v-10)], 1.5), T_([(u-2, v-16), (u+20, v-6)], .9)]), N)
+        P_(unary_union([Polygon([(8, -4), (30, -12), (48, -6), (46, 5), (14, 6)]).buffer(3), T_([(48, -6), (55, -18)], 3), T_([(55, -18), (52, -30), (58, -36)], 1.2), T_([(56, -18), (62, -28), (60, -36)], 1.2)]+[T_([(u, 4), (u+k, 24)], 1.7) for u, k in ((12, -5), (19, 3), (40, -3), (46, 5))]), O)
+    else: P_(circle(0, 0, 11), O); P_(unary_union([T_([(math.cos(q)*16, math.sin(q)*16), (math.cos(q)*27, math.sin(q)*27)], 2.2) for q in np.linspace(0, TAU, 13)[:-1]]), O); P_(T_([(math.cos(q)*q*2.1+52, math.sin(q)*q*2.1-4) for q in np.linspace(.4, 9, 50)], 1.5), N); P_(T_([(-58, -10), (-50, 2), (-42, -10), (-34, 2)], 1.6), N)
+def tenderete(x, y, a, w=74, col='#a8764a'):   # piel puesta a secar en un bastidor de palos
+    def en():
+        E = [(-w/2, -26), (w/2, -26), (w/2, 26), (-w/2, 26)]; [B(wood(), True).add(tube([(p[0]*1.15, p[1]*1.15, 24), (q[0]*1.15, q[1]*1.15, 24)], 3.2, 8), '#6d4726') for p, q in zip(E, E[1:]+E[:1])]; [B(wood(), True).add(tube([(p[0]*1.3, p[1]*1.3, 0), (p[0], p[1], 34)], 3, 8, 2), '#5c3a20') for p in E]
+        piel = Polygon(suave(LineString([(-w*.4, -8), (-w*.44, -19), (-w*.3, -15), (0, -19), (w*.3, -14), (w*.44, -20), (w*.4, 0), (w*.45, 19), (w*.28, 14), (0, 18), (-w*.3, 14), (-w*.44, 20), (-w*.4, -8)])).coords).buffer(0); slab(piel, 22, 24, col, cloth(), .6); slab(piel.buffer(-7), 23.6, 24.6, mix(lin(col), lin('#f0d8b0'), .45), cloth(), .3)
+        for u, v in ((-w*.44, -19), (w*.44, -20), (w*.45, 19), (-w*.44, 20)): B(cloth(), True).add(tube([(u, v, 24), (u*1.3, v*1.5, 25)], .9, 5), '#e8dcc0')
+    grupo(en, x, y, gz(x, y), a)
+PIN = [(424, 392, 60), (600, 236, 60), (930, 250, 56), (690, 1330, 56)]
+def pr_vida():   # lo que cuenta que aquí vive gente: pinturas, pieles, lanzas, sílex y marfil
+    for p, q in zip(PIN, ((.5, 'manos'), (-.35, 'bisonte'), (.25, 'caza'), (-.15, 'sol'))): pintura(*p, *q)
+    tenderete(238, 1030, 1.2); tenderete(560, 1218, -.5, 66, '#8f6238')
+    for x, y, a in ((452, 1000, .9), (468, 1016, 1.05), (214, 1216, 2.4)): z = gz(x, y); u, v = math.cos(a), math.sin(a); B(wood(), True).add(tube([(x-u*46, y-v*46, z+3), (x+u*46, y+v*46, z+5)], 2.4, 7, 2), '#7a4f2a'); B(stone()).add(tr(prism(Polygon([(0, -5), (16, 0), (0, 5), (-3, 0)]), 0, 3, 1), x+u*46, y+v*46, z+4, rot=a), '#4c5560')
+    for k in range(26): x, y = 468+RNG.gauss(0, 17), 1196+RNG.gauss(0, 13); B(stone()).add(tr(rock(RNG.uniform(2.4, 6.5), .5), x, y, gz(x, y), rot=RNG.uniform(0, 6)), pick(['#4c5560', '#6b7680', '#38404a']))   # taller de sílex
+    for s_ in (-1, 1): B(mat('hueso', .5, noise=.12, nscale=4, bump=.2, ao=.6), True).add(tube(cur([(280+s_*42, 280-s_*42, 6), (306+s_*54, 306-s_*54, 22), (342+s_*40, 342-s_*40, 36), (356+s_*14, 356-s_*14, 42)]), 8, 12, 2), '#f4ecd4')   # colmillos que guardan la entrada
 def pr_todo():
-    M.CAM.append(circle(0, 0, 1)); L = irreg(shapely.affinity.scale(circle(1290, 1210, 150), 1.15, .82), -16, 18, 5); lago(L, water('charca', '#0f4a4a', '#4fa08a', '#d8f4e0'), 'agua', orilla=['#8a8272', '#9a9080', '#6f6858'])
-    for k in range(16): a = k*.9; x, y = pol(a, RNG.uniform(158, 186), 1290, 1210); [B(leaf(), True).add(tube([(x+q*5, y+RNG.uniform(-5, 5), gz(x, y)), (x+q*5+RNG.uniform(-8, 8), y-6, gz(x, y)+RNG.uniform(26, 46))], 1.6, 5, .4), pick(['#5f8a3a', '#86a848'])) for q in range(-2, 3)]
+    M.CAM.append(circle(0, 0, 1)); L = irreg(shapely.affinity.scale(circle(1290, 1210, 150), 1.15, .82), -16, 18, 5); lago(L, water('charca', '#0f4a4a', '#4fa08a', '#d8f4e0'), 'agua', orilla=['#e2c088', '#d8a060', '#f0dfb8']); pr_fuente(L)
+    for k in range(0): a = k*.9; x, y = pol(a, RNG.uniform(158, 186), 1290, 1210); [B(leaf(), True).add(tube([(x+q*5, y+RNG.uniform(-5, 5), gz(x, y)), (x+q*5+RNG.uniform(-8, 8), y-6, gz(x, y)+RNG.uniform(26, 46))], 1.6, 5, .4), pick(['#5f8a3a', '#86a848'])) for q in range(-2, 3)]
     fogata(370, 1130, 22); [B(wood(), True).add(tube([(370+math.cos(a)*62-math.sin(a)*26, 1130+math.sin(a)*62+math.cos(a)*26, 9), (370+math.cos(a)*62+math.sin(a)*26, 1130+math.sin(a)*62-math.cos(a)*26, 9)], 9, 10), '#6d4726') for a in (.4, 2.2, 4.2)]; [sol(*pol(a, 62, 370, 1130), 15) for a in (.4, 2.2, 4.2)]
     for a, r in ((2.75, 66), (4.1, 72), (1.35, 62)): x, y = pol(a, 196, 370, 1130); pr_choza(x, y, r, a+math.pi)
     pr_huesos(1200, 430, .35, 1.15)
     # cueva con pinturas en la roca
-    Q = irreg(Polygon([(-60, -60), (560, -60), (520, 120), (380, 230), (300, 190), (190, 300), (60, 430), (-60, 520)]), -14, 20, 9); [B(stone()).add(tr(rock(RNG.uniform(46, 74), .8, .3), x, y, gz(x, y)+18+.12*max(0, 330-x-y), rot=RNG.uniform(0, 6)), pick(['#8c7a62', '#7d6c56', '#9a876c', '#6e5f4c'], .07)) for x, y in dispersa(Q, 90, 44, 4)]; solmasa(Q, 24)
+    global CUE; Q = irreg(Polygon([(-60, -60), (560, -60), (520, 120), (380, 230), (300, 190), (190, 300), (60, 430), (-60, 520)]), -14, 20, 9); [B(stone()).add(tr(rock(RNG.uniform(46, 74), .8, .3), x, y, gz(x, y)+18+.12*max(0, 330-x-y), rot=RNG.uniform(0, 6)), pick(['#8c7a62', '#7d6c56', '#9a876c', '#6e5f4c'], .07)) for x, y in dispersa(Q, 90, 44, 4)]; solmasa(Q, 24); CUE = Q.buffer(-10)
     B(soil(), True).add(tr(tr((ball(1, 20)[0]*np.array([54, 40, 12]), ball(1, 20)[1]), tilt=('X', .5)), 262, 236, 34, rot=-.75), '#120c08'); lamp(286, 262, 40, '#ff9a48', 7, 14); luz(290, 266, 130, '255,150,70', .35)
-    for i, (x, y) in enumerate([(404, 262), (420, 300), (330, 330)]): B(stone()).add(tr(rock(30, .4), x, y, gz(x, y)), '#a08c70')
+    for i, (x, y) in enumerate([(404, 262), (196, 338), (214, 372)]): B(stone()).add(tr(rock(30, .4), x, y, gz(x, y)), '#a08c70')
     for x, y, r in [(1420, 700, 92), (150, 760, 74), (1010, 1430, 80)]:   # huellas gigantes
         z = gz(x, y); B(soil(), True).add(tr((ball(1, 18)[0]*np.array([26, 22, 2]), ball(1, 18)[1]), x, y, z), '#5a4a30'); [B(soil(), True).add(tr((ball(1, 12)[0]*np.array([13, 7, 2]), ball(1, 12)[1]), x+math.cos(a)*32, y+math.sin(a)*32, z, rot=a), '#5a4a30') for a in (-.5, 0, .5)]
-    zona = sbox(40, 40, 1560, 1560).difference(unary_union([circle(C, C, 330), circle(370, 1130, 290), circle(1200, 430, 220), circle(1290, 1210, 230), Q.buffer(80)]))
+    TRZ = unary_union([suave(LineString(q)) for q, w in SEN]); zona = sbox(40, 40, 1560, 1560).difference(unary_union([circle(C, C, 330), circle(370, 1130, 290), circle(1200, 430, 220), circle(1290, 1210, 230), Q.buffer(80)]))
     for i, (x, y) in enumerate(dispersa(zona, 21, 128, 12)): copa(x, y, RNG.uniform(66, 98), 'j', i % 4, trunk='#7a5a3a')
-    for x, y in dispersa(zona, 60, 58, 13): libre_(x, y, 14) and fronda_(x, y, RNG.uniform(26, 44), gz(x, y))
-    rocas([(x, y, RNG.uniform(9, 24)) for x, y in dispersa(zona, 26, 90, 14) if libre_(x, y, 30)], ['#8c7a62', '#7d6c56', '#9a876c'])
-    for x, y in [(520, 1370), (640, 1290), (980, 250)]: [B(mat('hueso', .5, noise=.12, nscale=4, bump=.2, ao=.6), True).add(tube([(x+q*9, y+q*7, 5), (x+30+q*9, y+16-q*7, 5)], 3.4, 8), '#eadfc4') for q in range(3)]
+    for x, y in dispersa(zona, 60, 58, 13): libre_(x, y, 14) and all(math.hypot(x-a, y-b) > q*1.3+34 for a, b, q in PIN) and TRZ.distance(Point(x, y)) > 40 and helecho(x, y, RNG.uniform(30, 56), nv=13)
+    rocas([(x, y, RNG.uniform(9, 24)) for x, y in dispersa(zona, 26, 90, 14) if libre_(x, y, 30) and all(math.hypot(x-a, y-b) > q*1.3+26 for a, b, q in PIN)], ['#8c7a62', '#7d6c56', '#9a876c'])
+    for x, y in [(520, 1370), (820, 1500), (1090, 330)]: [B(mat('hueso', .5, noise=.12, nscale=4, bump=.2, ao=.6), True).add(tube([(x+q*9, y+q*7, 5), (x+30+q*9, y+16-q*7, 5)], 3.4, 8), '#eadfc4') for q in range(3)]
 # ---------------------------------------------------------------- 3 · vikinga
 CVI = [(C, C, 246), (480, 1340, 150), (800, 390, 110), (280, 700, 80), (330, 1130, 80), (1050, 510, 90)]
-def vi_suelo(): suelo(claros(pintar('#56703a', (.005, 51, 0, .4, '#6a8344'), (.012, 52, .2, .3, '#7a6a48'), (.007, 53, .28, .16, '#e8eef4')), CVI, '#7a6448', '#8f7a5c'), 5); R = menos(sbox(0, 0, 1600, 1600), CVI).difference(unary_union([q.buffer(-3) for q in M.CAM]+M.hoyos)); briznas(R, .045, ('#4a6a34', '#7a9448', '#a8a860'), (5, 11), 2.6); X, Y = pts_in(R, 700); matas(X, Y, 8, ['#3f6a34', '#5a8a44'], ['#c89ae0', '#f0f0f4'], 7, 5)
+VCA = unary_union([suave(LineString(q)).buffer(w) for q, w in (([(800, 1010), (790, 1130), (700, 1250), (560, 1330)], 40), ([(1010, 790), (1100, 782), (1190, 774)], 40), ([(800, 590), (800, 480), (800, 350)], 44))])
+def nevado(X, Y):   # neveros: 0 hierba … 1 nieve; ni en los caminos ni en la tierra pisada
+    X, Y = np.asarray(X, float), np.asarray(Y, float); n = sm((fnoise(X, Y, .0062, 53, 3)+.1*fnoise(X, Y, .03, 56, 2)-.2)/.1); d = shapely.distance(VCA, shapely.points(X, Y)); n = n*sm(d/26)*sm((np.hypot(X-C, Y-C)-236)/30)
+    for x, y, q in CVI: n = n*sm((np.hypot(X-x, Y-y)-q*1.02)/26)
+    return n
+def vi_suelo():
+    b0 = claros(pintar('#56703a', (.005, 51, 0, .4, '#6f8a46'), (.0052, 52, .16, .3, '#8a7a4c')), CVI, '#7a6448', '#8f7a5c')
+    def cf(X, Y, Z): n = nevado(X, Y); c = b0(X, Y, Z); m = np.clip(1-np.abs(n-.16)/.2, 0, 1)[..., None]*.55; c = c*(1-m)+lin('#4d4a34')*m; n = sm((n-.2)/.35)[..., None]; k = (.5+.5*fnoise(X, Y, .012, 57, 3))[..., None]; return c*(1-n)+(lin('#cfdcec')*(1-k)+lin('#f6f9fc')*k)*n
+    suelo(cf, 5); q = np.arange(0, 1600, 8.); X, Y = np.meshgrid(q+4, q+4); m = nevado(X, Y) < .3; HI = shapely.union_all(shapely.box(X[m]-4, Y[m]-4, X[m]+4, Y[m]+4))
+    R = menos(sbox(0, 0, 1600, 1600), CVI).difference(unary_union([q.buffer(-3) for q in M.CAM]+M.hoyos)); RH = R.intersection(HI); briznas(RH, .036, ('#4a6a34', '#8aa04c', '#93a052'), (5, 11), 2.6)
+    X, Y = pts_in(RH, 3600); k = fnoise(X, Y, .011, 58, 2) > .3; matas(X[k], Y[k], 9, ['#3f6a34', '#5a8a44'], ['#c89ae0', '#f0f0f4', '#a8b8f0'], 7, 5)   # brezo a rodales
+    X, Y = pts_in(R.difference(HI), 260); briznas(unary_union([Point(a, b).buffer(9, 5) for a, b in zip(X, Y)]), .05, ('#6a7a44', '#a89a58', '#c8b878'), (10, 19), 2.2)   # hierba seca que asoma de la nieve
 def vi_escudo(x, y, r, c1, c2, z=2, t=None):
     def en():
         for k in range(8): B(wood()).add(prism(sector(0, 0, r*.2, r*.93, k*TAU/8, (k+1)*TAU/8, 6), 0, 5, 1), jit(c1 if k % 2 else c2, .05))
@@ -581,8 +638,8 @@ def onda(k, s, sd): return lambda X, Y: k*fnoise(X, Y, s, sd, 3)*llano(X, Y)
 SOL = dict(sun=3.3, elev=48, az=-128, warm=(1, .88, .72), sky=(.5, .62, .88), skyk=.86, soft=2.4)
 EPOCAS = {
     'oficina': (None, dict(sun=2.3, elev=58, warm=(1, .88, .7), sky=(.95, .82, .68), skyk=.78, soft=7), [of_reloj, of_archivo, of_puestos, of_reunion, of_salas, of_vida, of_suelo]),
-    'prehistoria': (onda(13, .004, 44), dict(), [pr_reloj, pr_todo, pr_suelo]),
-    'vikinga': (onda(10, .004, 54), dict(sun=2.9, elev=40, warm=(1, .86, .72), sky=(.52, .64, .9)), [vi_reloj, vi_todo, vi_suelo]),
+    'prehistoria': (onda(13, .004, 44), dict(), [pr_reloj, pr_todo, pr_vida, pr_suelo]),
+    'vikinga': (lambda X, Y: onda(10, .004, 54)(X, Y)+9*nevado(X, Y), dict(sun=2.9, elev=40, warm=(1, .86, .72), sky=(.52, .64, .9)), [vi_reloj, vi_todo, vi_suelo]),
     'medieval': (None, dict(), [me_reloj, me_muralla, me_todo, me_suelo]),
     'futuro': (None, dict(sun=1.05, elev=56, warm=(.8, .86, 1), sky=(.4, .5, .9), skyk=.5, soft=6), [fu_reloj, fu_suelo, fu_todo]),
     'oeste': (onda(7, .005, 64), dict(sun=3.5, elev=42, warm=(1, .82, .6)), [oe_reloj, oe_rodadas, oe_todo, oe_suelo]),

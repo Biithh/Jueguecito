@@ -7,7 +7,7 @@ def hf(X, Y):
     k = np.ones(np.shape(X))
     for x, y, r in SITIOS: k = np.minimum(k, .1+.9*sm((np.hypot(X-x, Y-y)-r*.85)/(r*.4)))
     return (15*fnoise(X, Y, .0034, 61, 3)+4*fnoise(X, Y, .022, 62, 3))*k
-mundo(3200, hf); M.sol = dict(sun=3.0, elev=44, az=-128, warm=(1, .9, .66), sky=(.5, .68, .72), skyk=.8, soft=4)
+mundo(3200, lambda X, Y: hf2(X, Y)); M.sol = dict(sun=3.0, elev=44, az=-128, warm=(1, .9, .66), sky=(.5, .68, .72), skyk=.8, soft=4)
 MAD = ['#7a5a40', '#6a4c36', '#8a684a', '#5c4230']; PIE = ['#7d8a78', '#6c7a68', '#8d9a86', '#5e6b5c']; MUS = ['#4f7a34', '#6b9a3f', '#3a6030', '#9ab84a']; SAL = ('#1f4a26', '#3f7a34', '#7aa848', '#c0d070')
 def cap(P_, w): return suave(LineString(P_)).buffer(w)
 CAL = {k: suave(LineString(v)) for k, v in dict(ne=[(2166, 1424), (2196, 1290), (2250, 1130), (2400, 980)], no=[(1080, 1580), (1062, 1420), (1010, 1210), (840, 960)], so=[(1080, 1584), (1050, 1760), (1020, 1980), (850, 2230)], se=[(1602, 1948), (1740, 2062), (2060, 2100), (2360, 2206), (2492, 2300), (2540, 2420), (2510, 2540), (2420, 2556)], s=[(1600, 1928), (1560, 2200), (1590, 2380), (1560, 2650)], n=[(1600, 1192), (1640, 880), (1590, 620), (1620, 330), (1590, 120), (1600, -30)]).items()}
@@ -15,6 +15,42 @@ ORO = unary_union(list(CAL.values()))
 def charca(x, y, r, sd, a=1): R = random.Random(sd); return irreg(shapely.affinity.scale(unary_union([Point(x, y).buffer(r)]+[Point(x+math.cos(q)*r*.7, y+math.sin(q)*r*.6).buffer(r*R.uniform(.4, .66)) for q in (R.uniform(0, 2), R.uniform(2, 4), R.uniform(4, 6))]).buffer(-20).buffer(20), a, 1/a), -14, 22, sd, 54)
 CH = [charca(1600, 1560, 330, 3, 1.05), charca(640, 700, 250, 5, 1.1), charca(2520, 720, 270, 7), charca(1120, 640, 110, 8), charca(2080, 520, 110, 9, 1.2), charca(330, 1560, 170, 10, .8), charca(2880, 1560, 170, 11, .8), charca(1160, 2500, 120, 13), charca(2060, 2760, 130, 14, 1.2), charca(330, 2920, 120, 15), charca(2960, 2960, 120, 16), charca(2960, 280, 110, 17), charca(240, 260, 110, 18)]
 RIO = suave(LineString([(2360, 1560), (2480, 1800), (2640, 2060), (2660, 2300), (2620, 2560), (2700, 2860), (2820, 3240)])).buffer(62); ENL = suave(LineString([(1880, 1560), (2100, 1500), (2360, 1560)])).buffer(56)
+# terreno encharcado: donde manda la mancha, el suelo baja a una cota fija y encima va una lámina de agua somera que se cruza andando (ni choca ni frena)
+Z_AG = -3.2
+def _mancha():
+    from scipy.ndimage import map_coordinates
+    q = np.arange(-40, 3241, 8.); X, Y = np.meshgrid(q, q); NO = unary_union([ORO.buffer(36)]+CH+[RIO, ENL]+[Point(a, b).buffer(r*.94) for a, b, r in SITIOS]); d = shapely.distance(NO, shapely.points(X, Y))
+    n = fnoise(X, Y, .0056, 88, 3)+.22*fnoise(X, Y, .024, 89, 2)-.03; w = np.clip(n/.3, -1, 1)*1.-np.clip(1-(d-16)/60, 0, 1)*1.4; w[(X < 26) | (Y < 26) | (X > 3174) | (Y > 3174)] = -1   # >0 dentro
+    return lambda A, B_: map_coordinates(w, [(np.ravel(B_)+40)/8, (np.ravel(A)+40)/8], order=1, mode='nearest').reshape(np.shape(A))
+MAN = _mancha()
+def hf2(X, Y):
+    X, Y = np.asarray(X, float), np.asarray(Y, float); m = MAN(X, Y); r = sm((m+.75)/.55); return hf(X, Y)*(1-r)+r*(3.5-14*sm((m+.12)/.5))
+def encharcado():
+    w = bpy.data.materials.new('somera'); w.use_nodes = True; b = w.node_tree.nodes['Principled BSDF']; N_, L_ = w.node_tree.nodes, w.node_tree.links; b.inputs['Base Color'].default_value = (*lin('#2c9f8e'), 1); b.inputs['Roughness'].default_value = .12; b.inputs['Alpha'].default_value = .42; b.inputs['Coat Weight'].default_value = 0; b.inputs['Specular IOR Level'].default_value = .3
+    z = N_.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value = 4; g_ = N_.new('ShaderNodeNewGeometry'); L_.new(g_.outputs['Position'], z.inputs['Vector']); bp = N_.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .05; L_.new(z.outputs['Fac'], bp.inputs['Height']); L_.new(bp.outputs[0], b.inputs['Normal']); MATS['somera'] = w
+    q = np.arange(0, 3200, 16.); X, Y = np.meshgrid(q+8, q+8); m = MAN(X, Y) > -.2; reg = unary_union([sbox(x-8.1, y-8.1, x+8.1, y+8.1) for x, y in zip(X[m], Y[m])]); encharcado.reg = reg
+    for x, y in zip(X[m], Y[m]): B(w).add((np.array([(x-8, y-8, Z_AG), (x+8, y-8, Z_AG), (x+8, y+8, Z_AG), (x-8, y+8, Z_AG)]), [[0, 1, 2, 3]]), '#ffffff')
+    den = lambda a, b_, c, d_: (lambda A, B_, V: (A[(V > c) & (V < d_)], B_[(V > c) & (V < d_)]))(a, b_, MAN(a, b_)); PX = lambda k: (NR.uniform(30, 3170, k), NR.uniform(30, 3170, k)); libre = lambda x, y, r: all(math.hypot(x-a, y-c) > r+s for a, c, s in M_SOL)
+    AG_ = unary_union(CH+[RIO, ENL]+PAS+[ORO.buffer(20), sbox(2100, 2320, 2660, 2760)]+[Point(a, b).buffer(q*.8) for a, b, q in SITIOS]).buffer(46); shapely.prepare(AG_); M_SOL = [tuple(s) for s in DATA['sol']]
+    x, y = den(*PX(5200), .0, .75); n = fnoise(x, y, .012, 93, 2) > -.05; briznas(unary_union([Point(a, c).buffer(RNG.uniform(7, 17), 6) for a, c in zip(x[n], y[n]) if not AG_.contains(Point(a, c))]).buffer(0), .11, ('#3f6a2c', '#86ac46', '#c4cc6a'), (15, 30), 2.4)   # junqueras de hoja larga que asoman del agua
+    x, y = den(*PX(30000), -.14, -.02); matas(x, y, 16, ['#6f9a3c', '#9ab44e', '#54803a'], k=9, alto=1.5)   # la orilla, más verde
+    x, y = den(*PX(60000), .22, 9); n = fnoise(x, y, .02, 92, 2) > .12; x, y = x[n][:7000], y[n][:7000]; [B(leaf()).add(tr(cyl(RNG.uniform(1.3, 3.2), .7, 7, .2), a, c, Z_AG+RNG.uniform(.1, 1.1)), pick(['#9ac850', '#b4d862', '#76a844'])) for a, c in zip(x, y)]   # lentejas
+    x, y = den(*PX(4000), .3, 9)
+    for a, c in list(zip(x, y))[:90]:
+        s = RNG.uniform(8, 15); f = RNG.uniform(0, 6); c1 = pick(['#5f9a3a', '#7ab044', '#8fbf4f']); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(f+u)*s, math.sin(f+u)*s) for u in np.linspace(.26, TAU-.26, 20)], 0, 1.6, .4), a, c, Z_AG+1.2+RNG.uniform(0, .8)), c1)
+        if RNG.random() < .28: loto(a, c, Z_AG+3.6, RNG.uniform(7, 10))
+    x, y = den(*PX(5000), -.42, -.12); hechas = []
+    for a, c in zip(x, y):   # corros de setas que alumbran, en la orilla
+        if len(hechas) >= 34: break
+        if any(math.hypot(a-u, c-v) < 230 for u, v in hechas) or not libre(a, c, 26) or AG_.contains(Point(a, c)): continue
+        hechas.append((a, c)); tono = RNG.choice([('#4ff0d0', '90,255,220'), ('#7ab8ff', '130,190,255'), ('#c08aff', '190,140,255')])
+        for i in range(RNG.randint(5, 8)):
+            f, d = RNG.uniform(0, TAU), RNG.uniform(4, 27); s = RNG.uniform(4.5, 10); u, v = a+math.cos(f)*d, c+math.sin(f)*d; h = gz(u, v); B(gloss(), True).add(tr(lathe([(s*.3, 0), (s*.22, s*1.1)], 9), u, v, h), '#d8f4ea'); B(glow(.9), True).add(tr(lathe([(s, 0), (s*.94, s*.3), (s*.58, s*.66), (.4, s*.8)], 20), u, v, h+s), mix(tono[0], '#ffffff', RNG.uniform(0, .2))); [B(glow(2), True).add(tr(ball(s*.13, 7), u+math.cos(q)*s*.55, v+math.sin(q)*s*.55, h+s*1.66), '#f4fffb') for q in (f, f+2.1, f+4.2)]
+        luz(a, c, 120, tono[1], .22); lamp(a, c, 34, tono[0], 2.4, 5)
+    x, y = den(*PX(3000), .12, 9); k = 0
+    for a, c in zip(x, y):   # piedras planas y raíces que salen del agua
+        if k >= 70 or not libre(a, c, 20): continue
+        k += 1; B(stone()).add(tr(rock(RNG.uniform(8, 17), .34), a, c, Z_AG-2.5, rot=RNG.uniform(0, 6)), pick(PIE, .08))
 def pasarela(x0, y0, x1, y1, w=54, z=8):   # tablas sobre pilotes, con cuerdas y farolillos
     a = math.atan2(y1-y0, x1-x0); L = math.hypot(x1-x0, y1-y0); n = int(L/11.5)
     def en():
@@ -41,7 +77,7 @@ def aguas():
         if RNG.random() < .3: loto(px, py, -5, RNG.uniform(8, 13))
     for _ in range(3600):
         c = RNG.choice(polys(L)); a0, b0, a1, b1 = c.bounds; px, py = RNG.uniform(a0, a1), RNG.uniform(b0, b1)
-        if fnoise(np.array([px]), np.array([py]), .016, 77, 2)[0] > .12 and c.contains(Point(px, py)): B(leaf()).add(tr(cyl(RNG.uniform(1.4, 3), .8, 7, .2), px, py, -8), pick(['#8fbf4f', '#a8d05a', '#6fa03f']))
+        if fnoise(np.array([px]), np.array([py]), .016, 77, 2)[0] > .12 and c.contains(Point(px, py)): B(leaf()).add(tr(cyl(RNG.uniform(1.4, 3), .8, 7, .2), px, py, -8+RNG.uniform(0, .9)), pick(['#8fbf4f', '#a8d05a', '#6fa03f']))
     E = g.buffer(15)
     for h in polys(E):   # juncos y espadañas en la orilla
         for i in range(int(h.exterior.length/46)):
@@ -151,21 +187,14 @@ def arboles():
         else: matas(x+NR.normal(0, 12, 7), y+NR.normal(0, 10, 7), RNG.uniform(10, 17), ['#4f7a34', '#6b9a3f', '#8fae4a'], [RNG.choice(['#ffd35c', '#ff9ac8', '#e8e0ff'])], k=9, alto=1.2)
 def tronco(x, y, a): c, s = math.cos(a)*44, math.sin(a)*44; z = gz(x, y); B(corteza(), True).add(tube([(x-c, y-s, z+11), (x, y, z+12), (x+c, y+s, z+10)], 13, 14, 11), pick(MAD)); [B(leaf(), True).add(tr((ball(1, 12)[0]*np.array([11, 8, 4]), ball(1, 12)[1]), x+c*q, y+s*q, z+23), pick(MUS)) for q in (-.6, -.1, .5)]; setar(x+c*.3-s*.3, y+s*.3+c*.3, 7); solcaja(x, y, 96, 26, a, 0)
 def setar(x, y, r): z = gz(x, y); B(gloss(), True).add(tr(lathe([(r*.36, 0), (r*.28, r)], 9), x, y, z), '#e8dcc0'); B(gloss(), True).add(tr(lathe([(r, 0), (r*.92, r*.36), (r*.54, r*.7), (.4, r*.82)], 20), x, y, z+r*.9), RNG.choice(['#c8502e', '#d8883a', '#b0a04a'])); [B(cloth(), True).add(tr(ball(r*.13, 7), x+math.cos(a)*r*.56, y+math.sin(a)*r*.56, z+r*1.52), '#fff4dc') for a in np.linspace(0, TAU, 6)[:-1]+x]
-def helecho(x, y, r):
-    z = gz(x, y); n = RNG.randint(8, 11); V, F, C_ = [], [], []
-    for i in range(n):
-        a = i*TAU/n+RNG.uniform(-.2, .2); L = r*RNG.uniform(.85, 1.15); c = lin(pick(['#4f8a34', '#6fae44', '#3f7030'])) if False else pick(['#4f8a34', '#6fae44', '#3f7030'], .08)
-        for j in range(9):
-            t = (j+1)/10; bx, by, bz = x+math.cos(a)*L*t, y+math.sin(a)*L*t, z+r*.62*math.sin(t*2.5); w = L*.3*(1-t)**.7*(.4+t if t < .4 else 1)
-            for s in (-1, 1): q = a+s*1.05; k = len(V); V += [(bx-math.cos(a)*L*.045, by-math.sin(a)*L*.045, bz), (bx+math.cos(q)*w, by+math.sin(q)*w, bz-2), (bx+math.cos(a)*L*.05, by+math.sin(a)*L*.05, bz)]; F.append([k, k+1, k+2] if s > 0 else [k+2, k+1, k]); C_ += [c, c*1.25, c]
-    B(leaf(), True).add((np.array(V), F), np.array(C_))
 def suelo_():
     CAM = unary_union(M.CAM); shapely.prepare(CAM); g = aguas.g; shapely.prepare(g)
     def cf(X, Y, Z):
-        n1, n2, n3 = fnoise(X, Y, .004, 1), fnoise(X, Y, .018, 2), fnoise(X, Y, .08, 3, 2); t = np.clip(.5+.3*n1+.25*n2+.1*n3, 0, 1); c = ramp(t, [(0, '#33472a'), (.4, '#46602f'), (.7, '#5f7838'), (1, '#8a8f4a')]); d = shapely.distance(g, shapely.points(X, Y)); m = np.clip(1-d/46+n3*.4+n2*.3, 0, 1)[..., None]*.85; c = c*(1-m)+lin('#4a3f2a')*m
+        n1, n2, n3 = fnoise(X, Y, .004, 1), fnoise(X, Y, .018, 2), fnoise(X, Y, .08, 3, 2); t = np.clip(.5+.3*n1+.25*n2+.1*n3, 0, 1); c = ramp(t, [(0, '#46502a'), (.35, '#5f6a30'), (.65, '#7f8038'), (1, '#a5984e')]); d = shapely.distance(g, shapely.points(X, Y)); m = np.clip(1-d/46+n3*.4+n2*.3, 0, 1)[..., None]*.85; c = c*(1-m)+lin('#4a3f2a')*m
+        em = MAN(X, Y); o = np.exp(-((em+.16)/.13)**2)[..., None]*.6; c = c*(1-o)+lin('#7f9a3c')*(1+.3*n3[..., None])*o; o = sm((em+.1)/.22)[..., None]*.92; c = c*(1-o)+(lin('#8f7a44')*(1-t[..., None])+lin('#c4ac6c')*t[..., None])*(1-.35*sm((em-.1)/.8)[..., None]+.4*n3[..., None])*o
         for x, y, r, col in [(*LOD, 310, '#8a6f48'), (*TEM, 300, '#5a5f44'), (*BAR, 330, '#5f5a3c')]: p = (1-sm((np.hypot(X-x, Y-y)+n2*60-r)/120))[..., None]*.75; c = c*(1-p)+lin(col)*(1+.3*n3[..., None])*p
         q = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/24+n3*.4, 0, 1)[..., None]*.6; return c*(1-q)+lin('#5f5236')*q
-    suelo(cf, 6); seed(9); reg = sbox(6, 6, 3194, 3194).difference(CAM.buffer(8)).difference(g.buffer(22)).difference(unary_union([Point(*LOD).buffer(290), Point(*TEM).buffer(170)]+[Point(MOL[0]-330, MOL[1]+60).buffer(170)])); briznas(reg, .02, ('#33562a', '#7aa03f', '#b0b85a'), (6, 13), 2.6)
+    suelo(cf, 6); seed(9); reg = sbox(6, 6, 3194, 3194).difference(encharcado.reg.buffer(-14)).difference(CAM.buffer(8)).difference(g.buffer(22)).difference(unary_union([Point(*LOD).buffer(290), Point(*TEM).buffer(170)]+[Point(MOL[0]-330, MOL[1]+60).buffer(170)])); briznas(reg, .02, ('#4a5f28', '#97a043', '#c4b45a'), (6, 13), 2.6)
     briznas(aguas.isla, .02, ('#33562a', '#7aa03f', '#b0b85a'), (5, 10), 2.4)
 # ---------------------------------------------------------------- piezas
 def elip(x, y, z, a, b, c, col, m=None): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z), col)
@@ -209,4 +238,4 @@ def copon(out):   # la copa del gran mangle, 600×600
     seed(77); x = y = 300; [bush(x+math.cos(a)*d, y+math.sin(a)*d, r, 40+RNG.uniform(0, 40), cols=('#24441f', '#4a7a30', '#86ac44', '#d4dc7a'), blobs=crown(r, i, 9), leafs=7, dens=.075) for i, (a, d, r) in enumerate([(0, 0, 130)]+[(i*TAU/8+.2, 165+20*(i % 2), 92+10*(i % 3)) for i in range(8)])]
     for i in range(70): a = RNG.uniform(0, TAU); d = RNG.uniform(60, 250); X, Y = x+math.cos(a)*d, y+math.sin(a)*d; B(cloth(), True).add(tubo([(X, Y, 130-d*.25), (X+math.cos(a)*18, Y+math.sin(a)*18, 126-d*.25), (X+math.cos(a+.3)*38, Y+math.sin(a+.3)*38, 96-d*.25)], 2.2, 5, .6), pick(['#a8b88a', '#8fa070']))
     [flower(x+math.cos(a)*d, y+math.sin(a)*d, 175-d*.3, 9, RNG.choice(['#ffd0e6', '#fff0c0', '#ff9ac8'])) for a, d in [(RNG.uniform(0, TAU), RNG.uniform(20, 235)) for _ in range(46)]]; shoot(out, 0, 0, 600, 600, 1.3, 40, alpha=True)
-if __name__ == '__main__': correr('pantano', [aguas, aldea, templo, barcas, lodo, molino, sauces, caminos, arboles, suelo_], {'piezas': piezas, 'copa': copon, 'noria': noria})
+if __name__ == '__main__': correr('pantano', [aguas, aldea, templo, barcas, lodo, molino, sauces, caminos, arboles, encharcado, suelo_], {'piezas': piezas, 'copa': copon, 'noria': noria})

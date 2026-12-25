@@ -3,6 +3,16 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## 25-12-2026 · Pantano encharcado y nueva Prehistoria (alfa)
+- **Pantano**: un quinto del terreno es ahora agua somera con el barro del fondo a la vista, junqueras, lentejas, piedras y corros de setas que alumbran. **Se pisa sin frenar**; al andar levanta ondas y gotas (jugadores y enemigos). El agua honda, la que corta el paso, sigue donde estaba.
+- **Prehistoria (Agencia del tiempo)**: fuente termal de colores con costra, vaho y burbujas en el sitio de la charca; cuatro losas con pinturas rupestres, veredas pisadas, pieles secándose, taller de sílex y colmillos a la entrada de la cueva.
+- **Aldea vikinga (Agencia del tiempo)**: foto nueva, mismo trazado.
+- **Navidad**: la base entera nevada (tejados, setos y copas) y nevada en tres profundidades; solo del 8 de diciembre al 6 de enero.
+- **Ultis de fuego** con forma propia para cada personaje; Ingeniero con engranajes y llave grande; el orbe del Mago tiene cuerpo; nube de pelea del Joker; tajos con base oscura en nieve y arena; el disparo sale de la altura del que vuela.
+- **Vestuario**: en pantalla grande se ven todas las técnicas a la vez, sin pestañas. En móviles estrechos, dos columnas, y la mesa de mapas con tres. Cada icono cambia según la técnica.
+- **Coliseo**: medallones con teselas menudas y contorno: se leen a tamaño de juego.
+- Pendiente de repetir con esta versión: la prueba completa de los 138 personajes en solitario y en línea. Sin comprobar: móvil y gráfica reales, sonido de oído y conexión real.
+
 ## 25-12-2026 · Laberinto con salas, Coliseo y ficha con aspectos (alfa)
 - **Laberinto amarillo**: las cuatro esquinas son ahora salas distintas (piscina cubierta, sótano de calderas, oficina azul y sala de fiestas), con su pared, su suelo, sus muebles y una pieza grande en medio. **Cambia el trazado**: se despeja el centro de cada sala y hay cuatro piezas sólidas (por encima de la piscina pasan los disparos). Comprobado que los enemigos llegan.
 - **Navidad en la base**: árbol adornado con regalos, guirnaldas de luces que alumbran de noche y nieve. Sale solo del 8 de diciembre al 6 de enero y es únicamente adorno.

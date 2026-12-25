@@ -18,7 +18,7 @@ const BIOMES = {
   ciudad:     { name: 'Ciudad', base: '#2a2d33', patches: ['48,52,60', '36,38,44'], grass: ['rgba(80,90,70,.25)', 'rgba(70,74,80,.3)'], pebble: ['#3a3d44', '#44474f'], cracks: 'rgba(0,0,0,.45)',
                 dark: 0.45, mote: 'rain', city: true, noBoulders: true, props: { building: 16, car: 26, lamp: 30, bin: 22, hydrant: 14, crate: 18 }, rock: ['#52525b', '#4b5563', '#57534e'] },
   pantano:    { name: 'Pantano', base: '#1a2418', patches: ['34,52,30', '22,40,34'], grass: ['rgba(90,120,60,.5)', 'rgba(60,90,50,.5)'], pebble: ['#2f3a2a', '#283326'], cracks: 'rgba(0,0,0,.35)',
-                dark: 0.55, mote: 'firefly', props: { puddle: 30, reeds: 40, lily: 18, mushroom: 24, deadtree: 20, log: 12 }, rock: ['#3f4a36', '#4b5563', '#3f3f46'] },
+                dark: 0.4, mote: 'firefly', props: { puddle: 30, reeds: 40, lily: 18, mushroom: 24, deadtree: 20, log: 12 }, rock: ['#3f4a36', '#4b5563', '#3f3f46'] },
   cristal:    { name: 'Cueva de cristal', base: '#1a1428', patches: ['50,30,80', '30,24,60'], grass: ['rgba(120,90,180,.3)', 'rgba(90,70,150,.3)'], pebble: ['#2e2648', '#3b2f5c'], cracks: 'rgba(192,132,252,.35)',
                 dark: 0.6, mote: 'wisp', props: { crystal: 34, shard: 40, rock: 18 }, rock: ['#3b2f5c', '#2e2648', '#4c3d75'] },
   laberinto:  { name: 'Laberinto amarillo', base: '#a8964c', patches: ['190,172,92', '150,134,64'], grass: ['rgba(120,104,40,.25)', 'rgba(150,130,60,.25)'], pebble: ['#9c8a44', '#8c7b3a'], cracks: 'rgba(90,76,30,.25)',

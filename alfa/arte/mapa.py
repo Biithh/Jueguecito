@@ -155,6 +155,14 @@ def dispersa(reg, n, sep, sd=1, tries=30):   # puntos repartidos sin amontonarse
         x, y = R.uniform(x0, x1), R.uniform(y0, y1)
         if reg.contains(Point(x, y)) and all((x-a)**2+(y-b)**2 > sep*sep for a, b in o): o.append((x, y))
     return o
+def helecho(x, y, r, cols=('#4f8a34', '#6fae44', '#3f7030'), nv=9):   # frondes de verdad, con sus hojitas a los lados
+    z = gz(x, y); n = RNG.randint(8, 11); V, F, C_ = [], [], []
+    for i in range(n):
+        a = i*TAU/n+RNG.uniform(-.2, .2); L = r*RNG.uniform(.85, 1.15); c = pick(list(cols), .08)
+        for j in range(nv):
+            t = (j+1)/(nv+1); bx, by, bz = x+math.cos(a)*L*t, y+math.sin(a)*L*t, z+r*.62*math.sin(t*2.5); w = L*.3*(9/nv)**.35*(1-t)**.7*(.4+t if t < .4 else 1)
+            for s in (-1, 1): q = a+s*1.05; k = len(V); V += [(bx-math.cos(a)*L*.4/nv, by-math.sin(a)*L*.4/nv, bz), (bx+math.cos(q)*w, by+math.sin(q)*w, bz-2), (bx+math.cos(a)*L*.45/nv, by+math.sin(a)*L*.45/nv, bz)]; F.append([k, k+1, k+2] if s > 0 else [k+2, k+1, k]); C_ += [c, c*1.25, c]
+    B(leaf(), True).add((np.array(V), F), np.array(C_))
 def luzsol(**k): d = dict(sun=3.35, elev=47, az=-128, warm=(1, .88, .72), sky=(.5, .62, .88), skyk=.86, soft=2.4); d.update(M.sol); d.update(k); start(**d)
 def correr(nombre, partes, extra=None, hide=(), alpha=False):   # python <mapa>.py salida.png [escala] [muestras] [x0,y0,x1,y1] · python <mapa>.py salida.png <pieza>
     a = sys.argv[1:]; out = a[0]
