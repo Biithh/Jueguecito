@@ -113,7 +113,7 @@ function killEnemy(e) {
   }
   if (!boss) burst(e.x, e.y, e.t.color, 10, 180, 3);   // el estallido del jefe lo dibuja 159-derrota.js
   if (decals.length > 220) decals.shift();
-  decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 0.85 : 1), color: boss ? jdCharco(e) : e.t.dark, t: boss ? -JD_ROMPE : 0, jefe: boss, rot: Math.random() * TAU });
+  if (!e._sinCuerpo) decals.push({ x: e.x, y: e.y, r: e.r * rand(0.8, 1.3) * (boss ? 0.85 : 1), color: boss ? jdCharco(e) : e.t.dark, t: boss ? -JD_ROMPE : 0, jefe: boss, rot: Math.random() * TAU });
   if (boss) {
     stats.bosses++;
     later(JD_ROMPE, () => { for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false }); spawnItemNear('cofre', e.x, e.y); });   // el botín sale con el estallido (159-derrota.js)
@@ -322,7 +322,7 @@ function playerDown(Q) {
   });
   if (players.length > 1 && players.some(q => q !== Q && !q.dead)) {
     Q.dead = true; Q.respawnT = 10;
-    addText(Q.x, Q.y - 30, (Q === me ? 'Has caído' : (Q.idx ? playerName(Q) : 'El anfitrión') + ' ha caído'), '#fca5a5', 17, true, 1.8);
+    if (Q !== me) addText(Q.x, Q.y - 30, ((Q.idx ? playerName(Q) : 'El anfitrión') + ' ha caído'), '#fca5a5', 17, true, 1.8);
     return;
   }
   Q.dead = true;

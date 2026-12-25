@@ -222,7 +222,7 @@ function rectNearCircle(w, x, y, R) { const nx = clamp(x, w.x, w.x + w.w), ny = 
 function genMaze() {
   mapWalls = [];
   const T = 24, cx = WORLD.w / 2, cy = WORLD.h / 2, DOOR = 120, out = [];
-  const add = (x, y, w, h) => { if (Math.max(w, h) < 64 && w !== h) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320)) return; out.push(r); };
+  const add = (x, y, w, h) => { if (Math.max(w, h) < 64 && w !== h) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320) || typeof LB_C !== 'undefined' && LB_C.some(c => c && rectNearCircle(r, c[0], c[1], 235))) return; out.push(r); };   // despejado el centro y la plaza de cada sala
   const wall = (horiz, p, a0, a1, doors) => {   // tramo de pared con huecos de puerta
     const len = a1 - a0; if (len < 40) return; const cuts = [];
     for (let k = 0; k < doors; k++) { const m = len > 330 ? 95 : 50, c = a0 + m + Math.random() * Math.max(1, len - m * 2 - DOOR); cuts.push([c, c + DOOR]); }

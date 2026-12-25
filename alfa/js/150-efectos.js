@@ -723,9 +723,9 @@ function naMano(h, x, y, royal) {   // mano jugada: la escalera real clava cinco
 }
 function drawNaipes(cx, cy, aire) {
   const g = ctx; for (const o of RFX) {
-    if (o.k !== 'naipe' || o.t < 0) continue; const R = o.royal, T0 = R ? 0.02 : 0, T1 = R ? 0.17 : 0.22, u = clamp((o.t - T0) / T1, 0, 1), suelo = u >= 1; if (suelo === !!aire) continue; const al = clamp((o.life - o.t) / 0.7, 0, 1);
+    if (o.k !== 'naipe' || o.t < 0) continue; const R = o.royal, T0 = 0, T1 = R ? 0.13 : 0.22, u = clamp((o.t - T0) / T1, 0, 1), suelo = u >= 1; if (suelo === !!aire) continue; const al = clamp((o.life - o.t) / 0.7, 0, 1);
     if (!suelo) { const b = (o.i - (o.n - 1) / 2) * 0.3, s = Math.min(1, o.t / 0.12), fx = o.x + Math.sin(b) * 95 * (R ? s : 0.2), fy = o.y - 62 * (R ? s : 0.5) + (1 - Math.cos(b)) * 80, q = u * u, z = 46 * Math.sin(Math.PI * Math.sqrt(u)) + 8; efNaipe(g, o.c, fx + (o.tx - fx) * q - cx, fy + (o.ty - fy) * q - cy - z, o.h * (R ? 0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, u * 1.1) / 2) : 0.8 + 0.4 * Math.sin(Math.PI * u)), b + (o.a - b) * u, R ? 1 : Math.cos((1 - u) * Math.PI), s, z); continue; }
-    if (!o.golpe) { o.golpe = 1; if (R) { kfx({ k: 'hkcrater', x: o.tx, y: o.ty, r: 74, life: 5, v: o.i % 4, rot: o.i * 1.3 }); rkGlow(o.tx, o.ty, 105, 0.3, o.i % 2 ? '96,165,250' : '248,113,113'); game.shake = Math.max(game.shake, 8); } kjDust(o.tx, o.ty, R ? 46 : 22, R ? 0.7 : 0.4); }
+    if (!o.golpe) { o.golpe = 1; if (R) { kfx({ k: 'hkcrater', x: o.tx, y: o.ty, r: 74, life: 5, v: o.i % 4, rot: o.i * 1.3 }); rkGlow(o.tx, o.ty, 105, 0.3, o.i % 2 ? '96,165,250' : '248,113,113'); game.shake = Math.max(game.shake, 8); } if (R) for (let k = 0; k < 4; k++) { const b = o.a + (k + 0.5) * Math.PI / 2; kjDust(o.tx + Math.cos(b) * 62, o.ty + Math.sin(b) * 62, 20, 0.5); } else kjDust(o.tx, o.ty, 22, 0.4); }
     const v = o.t - T0 - T1, bote = 1 + 0.12 * Math.exp(-v * 9) * Math.cos(v * 30); if (R) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (0.3 + 0.12 * Math.sin(o.t * 5 + o.i)); g.drawImage(rkGlowSpr(o.i % 2 ? '96,165,250' : '248,113,113'), o.tx - cx - 92, o.ty - cy - 112, 184, 224); g.restore(); }
     o._v = (o._v === undefined ? 1 : o._v) + ((v > 0.45 && hayDebajo(o.tx, o.ty, o.h * 0.42, o.h * 0.55) ? 0.62 : 1) - (o._v === undefined ? 1 : o._v)) * 0.12; efNaipe(g, o.c, o.tx - cx, o.ty - cy, o.h * bote, o.a, 1, al * o._v, 2);   // ya clavadas, se aclaran si tapan a un enemigo
   }
@@ -1104,7 +1104,7 @@ function efSalva(g, o, cx, cy) {   // salva de flechas: la cuerda suelta un aban
 function efDanzaFuego(g, o, cx, cy) {   // danza del dios del fuego: rueda de llamas que gira con la hoja y se abre en lenguas largas
   const Q = o.q || o, u = o.t / o.life, x = Q.x - cx, y = Q.y - cy, e = 1 - (1 - u) ** 2.4, v = Math.min(1, u * 10) * (u > 0.5 ? 1 - (u - 0.5) / 0.5 : 1), R = o.R * (0.45 + 0.55 * e), low = OPT.fx === 'bajo', a = o.a + e * 5; g.save();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * v; g.drawImage(cdSoft('255,120,30'), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6); g.globalCompositeOperation = 'source-over';
-  const N = low ? 12 : 26;
+  const N = low ? 18 : 26;
   for (let i = 0; i < N; i++) { const b = a - i * TAU / N, w = 1 - (i % (N / 2)) / (N / 2), d = R * (0.7 + 0.1 * srnd(i, 5821)); efLengua(g, 'fuego', x + Math.cos(b) * d, y + Math.sin(b) * d, (44 + 74 * w) * v * (0.75 + 0.6 * srnd(i, 5822)), b - 0.78 + (srnd(i, 5823) - 0.5) * 0.5, game.t * 1.2 + i * 0.31, v * (0.5 + 0.5 * w), i & 1); }   // todas peinadas por el giro
   for (let k = 0; k < 3; k++) { efTajo(g, x, y, R * 0.98, a - k * TAU / 3, 2.1, 1, 0.1 + u * 0.8, k % 2 ? '#ffa02a' : '#ff5a14', v); efTajo(g, x, y, R * 0.86, a - 0.12 - k * TAU / 3, 1.8, 1, 0.14 + u * 0.8, '#ffe08a', 0.85 * v); }   // el acero al rojo pasa por encima y esconde el nacimiento de las llamas
   g.restore();

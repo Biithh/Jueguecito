@@ -1477,7 +1477,7 @@ function drawWeapFx(fx, s, x, y, f) {
       ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(14, sy - 2); for (let k = 18; k < L - 8; k += 7) { ctx.lineTo(k, sy - 2); ctx.lineTo(k + 3.5, sy - 4.5); } ctx.lineTo(L, sy); ctx.lineTo(14, sy + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    ctx.globalAlpha = (1 - f) * 0.4; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(L, 0); ctx.stroke();
+    if (OPT.fx === 'bajo') { ctx.globalAlpha = (1 - f) * 0.4; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(L, 0); ctx.stroke(); }
     return true;
   }
   if (fx === 'katana2') {   // dos katanas: un corte en X
@@ -1770,7 +1770,7 @@ function drawSlash(s, cx, cy) {
     if (f > 0.3 && f < 0.6) impactStar(px + Math.cos(s.ang) * sz, py + Math.sin(s.ang) * sz, sz * 1.8, 1 - (f - 0.3) / 0.3, s.ang);
     if (own && own.c && own.c.id === 'perrito') jkPunchFx(s, px, py, f, sz);
   } else if (s.style === 'punch') {   // puñetazo: un puño de verdad que sale, con líneas de velocidad y estrella al impactar
-    const own = s.o || P, gz = own && own.giant > 0 ? 1.6 : 1, sale = Math.min(1, f / 0.3), vuelve = clamp((f - 0.5) / 0.5, 0, 1), prog = easeOut(sale) * (1 - vuelve * vuelve * (3 - 2 * vuelve)), cuerpo = own ? own.r * gz : 14, sz = own ? Math.max(7, own.r * 0.62) * gz : 9, r = cuerpo * 0.85 + Math.max(sz, s.range - sz * 0.8 - cuerpo * 0.85) * prog;   // los nudillos llegan justo hasta donde llega el golpe
+    const own = s.o || P, gz = own && own.giant > 0 ? 1.6 : 1, sale = Math.min(1, f / 0.3), vuelve = clamp((f - 0.5) / 0.5, 0, 1), prog = easeOut(sale) * (1 - vuelve * vuelve * (3 - 2 * vuelve)), cuerpo = own ? own.r * gz : 14, sz = own ? Math.max(7, own.r * 0.62) * gz : 9, r = cuerpo * 0.85 + Math.max(sz, s.range - sz * 1.35 - cuerpo * 0.85) * prog;   // los nudillos llegan justo hasta donde llega el golpe
     const lado = (s.flip || 1) * cuerpo * 0.78 * (1 - prog), px = x + Math.cos(s.ang) * r - Math.sin(s.ang) * lado, py = y + Math.sin(s.ang) * r + Math.cos(s.ang) * lado, fc = own ? fistColor(own.c) : '#fcd9b6';   // sale del hombro, llega recto y se recoge hasta su sitio
     ctx.globalAlpha = 1;
     if (own && own.c && r > own.r * 1.5) { const hs = (s.flip || 1) * own.r * 0.8 * (own.giant > 0 ? 1.6 : 1); animArm(x - Math.sin(s.ang) * hs, y + Math.cos(s.ang) * hs, px - Math.cos(s.ang) * sz * 0.7, py - Math.sin(s.ang) * sz * 0.7, sz * 0.8, animSuit(own.c), fc); }   // el brazo que une el hombro con el puño
@@ -3287,7 +3287,7 @@ const HUD_PA = { y: 0, t: 0, px: -1 }; function hudPausa(by) {   // en el móvil
   if (by >= HUD_PA.y) HUD_PA.t = game.t; const px = Math.round((HUD_PA.y + 2) * innerHeight / VH); if (px !== HUD_PA.px) { HUD_PA.px = px; $('tbPause').style.setProperty('--py', px + 'px'); }
 }
 function hudCabe(s, x, y, w) {   // escribe con la letra puesta y, si no cabe en w, la encoge lo justo
-  s = esTxt(String(s)); const f = ctx.font, n = ctx.measureText(s).width; if (n > w) { const m = /(\d+(?:\.\d+)?)px/.exec(f), z = +m[1]; ctx.font = f.replace(m[0], Math.max(z * 0.62, z * w / n - 0.05).toFixed(2) + 'px'); } ctx.fillText(s, x, y, w); ctx.font = f;
+  s = esTxt(String(s)).replace(/(\d) (?=[A-Za-zÁ-ú])/g, '$1\u00a0\u2009'); const f = ctx.font, n = ctx.measureText(s).width; if (n > w) { const m = /(\d+(?:\.\d+)?)px/.exec(f), z = +m[1]; ctx.font = f.replace(m[0], Math.max(z * 0.62, z * w / n - 0.05).toFixed(2) + 'px'); } ctx.fillText(s, x, y, w); ctx.font = f;
 }
 function hudC(x, y, f) {   // el emblema de la C al final de su barra; mientras recarga se abre como un reloj
   if (MOBILE) return; const r = 15; x -= 1; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(Fulgor.icono(P, 1), x - r, y - r, r * 2, r * 2); if (f < 1) { ctx.fillStyle = 'rgba(4,6,14,.68)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.93, -Math.PI / 2 + TAU * f, Math.PI * 1.5); ctx.fill(); } ctx.restore();
