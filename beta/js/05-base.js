@@ -532,8 +532,9 @@ $('fileImport').addEventListener('change', ev => {
 $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') closePanel(); else { state = 'paused'; showOverlay('pause'); } });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnQuit').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
-$('btnAgain').addEventListener('click', () => state === 'netguest' ? Enlace.espera() : game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():(newGame(lastCharIdx),Capsula.cae()));
-$('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else goMenu(); });
+function otraVez() { if (game.ruta && !game.trial) nexo.retry(); else { const r = game.trial; Rescate.va(() => r ? Retos.launch(r.i) : newGame(lastCharIdx)); } }   // la nave te lleva directo a la partida nueva (rescate.js)
+$('btnAgain').addEventListener('click', () => state === 'netguest' ? Enlace.espera() : otraVez());
+$('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else Rescate.va(goMenu); });
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {
@@ -577,8 +578,8 @@ window.addEventListener('keydown', e => {
     if (num !== undefined && !e.repeat && num < CHARS.length) { showDetail(num); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   } else if (state === 'gameover') {
-    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():(newGame(lastCharIdx),Capsula.cae());
-    if (e.code === 'Escape' && !e.repeat) goMenu();
+    if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) otraVez();
+    if (e.code === 'Escape' && !e.repeat) Rescate.va(goMenu);
   }
 });
 function hasAltUlt(Q) { return !!(Q && Q.evoUlt && EVO[Q.c.id] && EVO[Q.c.id].ult && EVO[Q.c.id].ult[3]); }

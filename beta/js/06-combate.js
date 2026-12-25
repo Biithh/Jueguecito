@@ -372,7 +372,7 @@ function moveDir() {
   return { x: mx / l, y: my / l };
 }
 function useAbility() {
-  if (Capsula.dentro() || Umbral.dentro() || Jefes.quieto()) return;
+  if (Rescate.dentro() || Capsula.dentro() || Umbral.dentro() || Jefes.quieto()) return;
   if(P?.flightBuzz)return;
   if (P && state === 'playing' && AIX[P.c.id]?.combo?.()) return;
   evoAbilityHook();

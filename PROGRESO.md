@@ -2816,3 +2816,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Tormenta divina: rayos macizos, sello de runas, cráteres y banco de nubes alrededor de la pantalla. Mismos daños. Cuesta unos 6 ms más que antes.
 - Base en el móvil: ninguna placa queda bajo los botones (medido junto a todas las estaciones, tumbado).
 - Los personajes jugables conservan su contorno (dibujos de ChatGPT): decidirlo con el usuario.
+
+## Beta · Rescate con gancho y cámara quieta al caer (25-12-2026)
+- Nave modelada en Blender (cuatro turbinas que giran, torno, cable trenzado y garra). 3,7 s de principio a fin; con una tecla o un toque va 2,6 veces más deprisa.
+- Probado: morir, rendirse, retos, mapa al azar, dos muertes seguidas, móvil de pie y tumbado, y dos jugadores (el invitado entra en la partida nueva y en la base).
+- El invitado no ve la nave (solo el anfitrión o quien juega solo).

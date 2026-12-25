@@ -856,7 +856,7 @@ function frame(now, manual) {
   if (!manual && (state === 'playing' || state === 'netguest')) { frameAvg = frameAvg * 0.97 + dt * 0.03; if (frameAvg > 0.026) autoFew = true; else if (frameAvg < 0.019) autoFew = false; }
   try {
     if (!manual) mobileTick();
-    if (state === 'playing') update(dt);
+    Rescate.paso(dt); if (state === 'playing') { if (!Rescate.para()) update(dt); }
     else if (state === 'netguest') guestUpdate(dt);
     else if (state === 'dead') {
       updateEffects(dt); Caida.paso(dt);

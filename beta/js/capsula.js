@@ -101,6 +101,7 @@ const Capsula = (() => {
     if (l < FIN) return false; lobbyAnim = null; me.capL = 0; newGame(lastCharIdx); if (!game.lobby) cae(); return true;
   }
   function salta() { if (lobbyAnim && lobbyAnim.phase === 'war' && lobbyAnim.t > SUBE && lobbyAnim.t < FIN - .3) { lobbyAnim.t = FIN - .3; lobbyAnim.e = 3; } }   // otra vez la E: directo al cielo
+  const lista = () => !ftOn() || !!(FT[curBiome].sinfoto ? !FT[curBiome].bajo || artGet(curBiome + '-moqueta') || artGet(curBiome + '-losas') : ftArt());   // ¿ha llegado ya la foto del mapa?
   function cae(solo) {   // todos (o uno que llega tarde) caen del cielo donde iban a aparecer
     if (!game || game.lobby || game.inspect || game.mode === 'hielo' || (game.vs && game.vs.f === 1 && !game.vs.e)) return; const usados = solo ? R.map(r => [r.x, r.y]) : [], vale = (x, y, r) => x > r && y > r && x < WORLD.w - r && y < WORLD.h - r && sitioLibre(x, y, r);
     for (const Q of solo ? [solo] : [me, ...players.filter(q => q !== me)]) { const cx = game.vs ? Q.x : me.x, cy = game.vs ? Q.y : me.y;
@@ -111,7 +112,7 @@ const Capsula = (() => {
   }
   let esp = 0;
   function tapado(dt) {   // entre las nubes se espera a que llegue la foto del mapa (con mala conexión, tres segundos como mucho): el suelo nunca sale a trozos
-    if (me.cae > CAE - .1) esp = 0; if (me.cae > CAE * .93 || me.cae < CAE * .8 || esp > 3 || !ftOn() || (FT[curBiome].sinfoto ? !FT[curBiome].bajo || artGet(curBiome + '-moqueta') || artGet(curBiome + '-losas') : ftArt())) return false; esp += dt; return true;
+    if (me.cae > CAE - .1) esp = 0; if (me.cae > CAE * .93 || me.cae < CAE * .8 || esp > 3 || lista()) return false; esp += dt; return true;
   }
   function paso(dt) {   // P va dentro: ni se mueve ni ataca. Devuelve true mientras dure
     if (game.lobby && P.capL > 0) { updateCam(dt); return true; } if (!(P.cae > 0)) return false; if (P === me && tapado(dt)) { P.vx = P.vy = 0; P.moving = false; updateCam(dt); return true; } P.cae = max(0, P.cae - dt); P.vx = P.vy = 0; P.moving = false; const f = P.cae > SALE ? 0 : 1 - P.cae / SALE, d = (MED + P.r + 12) * (1 - (1 - f) ** 1.6); P.x = P.capX + cos(P.capS) * d; P.y = P.capY + sin(P.capS) * d; P.angle = P.capS; if (P.cae === 0) P.hurtCd = max(P.hurtCd || 0, 1); updateCam(dt); return true;
@@ -139,5 +140,5 @@ const Capsula = (() => {
     kpvuela: a => { noiseBurst(a, 1.5, .2, 'lowpass', 430, 0, .08); noiseBurst(a, 1.35, .07, 'bandpass', 1300, .05, .25); tone(a, 'sawtooth', 52, 190, 1.35, .03, 0, 600); tone(a, 'sine', 70, 38, .7, .16); }, kpcae: a => { noiseBurst(a, 1, .1, 'bandpass', 800, 0, .6); tone(a, 'sine', 1500, 260, 1, .022, 0, 0, .2); },
     kpgolpe: a => { noiseBurst(a, .75, .26, 'lowpass', 300); tone(a, 'sine', 98, 30, .65, .24); noiseBurst(a, .22, .08, 'highpass', 2400); noiseBurst(a, .5, .05, 'bandpass', 700, .12); }, kpabre: a => { noiseBurst(a, .42, .09, 'highpass', 3000, 0, .03); tone(a, 'square', 240, 130, .09, .025, 0, 1200); tone(a, 'sine', 110, 60, .16, .08, .05); },
   });
-  return { enBase: () => !!(game && game.lobby && quien()), base, sobre, suelo, aire, lanza, salta, cae, paso, tick, red, ficha, oculto, cine, dentro, R, polvo: () => TIERRA[curBiome] || ['#7d7068', '#cbbfb0', '#e8dccb'] };
+  return { lista, nube, corona, enBase: () => !!(game && game.lobby && quien()), base, sobre, suelo, aire, lanza, salta, cae, paso, tick, red, ficha, oculto, cine, dentro, R, polvo: () => TIERRA[curBiome] || ['#7d7068', '#cbbfb0', '#e8dccb'] };
 })();

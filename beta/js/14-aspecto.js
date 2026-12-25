@@ -2503,7 +2503,7 @@ function render() {
   drawAtmosphere(); Caida.aire(cx, cy);
   if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   JefesVista.rotulo();
-  Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  Rescate.aire(cx, cy); Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Rescate.cine() || Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   if (caeC) return;
   Charlas.aire(cx, cy);   // bocadillos (charlas.js)
   Compa.aire(cx, cy);   // marcas y compañeros caídos (compa.js)
@@ -2517,7 +2517,7 @@ function render() {
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
-function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q)).concat(me && !me.dead && !Capsula.oculto(me) && !Umbral.oculto(me) ? [me] : []); }
+function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q)).concat(me && !me.dead && !Rescate.dentro() && !Rescate.colgado() && !Capsula.oculto(me) && !Umbral.oculto(me) ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
   Estelas.jugador(P, cx, cy); if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
@@ -2800,7 +2800,7 @@ function drawHud() {
     const w = Math.max(...L.map(s => ctx.measureText(s).width)) + 60, h = 34 + L.length * 26; panel(VW / 2 - w / 2, VH / 2 - h / 2, w, h); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; L.forEach((s, i) => ctx.fillText(s, VW / 2, VH / 2 - h / 2 + 36 + i * 26)); ctx.textAlign = 'left'; return;
   }
   Enlace.aviso();
-  const cine = (!!game.lobby && (cdCineOn() || Eco.m?.cine())) || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
+  const cine = (!!game.lobby && (cdCineOn() || Eco.m?.cine())) || Rescate.cine() || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)

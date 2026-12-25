@@ -10,9 +10,9 @@ const Caida = (() => {
   const viva = () => !!(g0 && g0 === game && me && (state === 'dead' || state === 'gameover'));
   function empieza(Q) {   // en playerDown
     g0 = game; t0 = performance.now(); cayo = true; hoja = arma = null; const e = enemies.filter(e => !e.dead).sort((a, b) => hypot(a.x - Q.x, a.y - Q.y) - hypot(b.x - Q.x, b.y - Q.y))[0]; an = e && hypot(e.x - Q.x, e.y - Q.y) < 420 ? atan2(Q.y - e.y, Q.x - e.x) : Q.angle + PI;
-    game.shake = max(game.shake, 14); game.deathT = DUR; sfx('caida');
+    game.shake = 17; game.deathT = DUR; artGet('rescate'); sfx('caida');
   }
-  function rinde() { if (g0 === game) return; g0 = game; t0 = performance.now() - 1e4; cayo = false; }   // se rinde: el personaje sigue de pie
+  function rinde() { if (g0 === game) return; g0 = game; t0 = performance.now(); hoja = arma = null; cayo = false; artGet('rescate'); }   // se rinde: el personaje sigue de pie
   // el personaje y su arma en dos hojas: figuras.js y arsenal.js avisan con Caida.arma cada vez que dibujan un arma
   function hojas(Q) { if (hoja) return; for (Z = DE; Z > .6; Z *= .72) { saca(Q); const d = hoja.getContext('2d').getImageData(0, 0, N, N).data; let toca = false; for (let i = 0; i < N * 4 && !toca; i += 4) toca = d[i + 3] > 40 || d[(N - 1) * N * 4 + i + 3] > 40 || d[i * N + 3] > 40 || d[i * N + N * 4 - 1] > 40; if (!toca) return; } }   // si no cabe, se saca más pequeño
   function saca(Q) {
@@ -55,26 +55,29 @@ const Caida = (() => {
       for (let j = 0; j < i; j++) { const o = L[j], dx = e.x - o.x, dy = e.y - o.y, q = hypot(dx, dy) || 1, m = (e.r + o.r) * 1.15 - q; if (m > 0) { const k = min(m, 70 * dt) / q; e.x += dx * k; e.y += dy * k; } }
     });
   }
-  // cámara: [zoom, x, y] en unidades de pantalla; deja al personaje a un lado cuando entra el panel
+  // cámara: [zoom, x, y] en unidades de pantalla. Una sacudida con el golpe y, en ese mismo medio segundo, lo justo para que luego el panel no tape al personaje; después, quieta del todo
+  const hueco = () => { const w = innerWidth, h = innerHeight; return w > h * 1.15 ? [(w - max(w * .035, 18) - (h <= 520 ? min(480, w * .55) : min(500, w * .47))) / ZOOM - 105, 1e9] : [1e9, VH * .19]; };
   function camara(cx, cy) {
-    if (!viva()) return null; const t = seg(), a = S((t - .1) / 1.4), b = state === 'gameover' ? S((performance.now() - tp) / 520) : 0, ancho = VW > VH * 1.15, z = 1 + .42 * a + (ancho ? .28 : .1) * b, [X, Y] = sitio(me), px = max(0, min(VW, X - cx)), py = max(0, min(VH, Y - cy)), tx = mezc(mezc(px, VW / 2, a), ancho ? VW * .25 : VW / 2, b), ty = mezc(mezc(py, VH / 2, a), ancho ? VH * .5 : VH * .17, b);
+    if (!viva()) return null; const t = seg(), a = S((t - .06) / .56) * Rescate.foco(), z = 1 + .16 * a, [X, Y] = sitio(me), px = max(0, min(VW, X - cx)), py = max(0, min(VH, Y - cy)), [mx, my] = hueco(), tx = mezc(px, min(px, mx), a), ty = mezc(py, min(py, my), a); if (t > .55) game.shake = 0;
     return [z, max(VW - (VW - px) * z, min(px * z, tx)) - px * z, max(VH - (VH - py) * z, min(py * z, ty)) - py * z];
   }
-  const mezc = (a, b, u) => a + (b - a) * u; let tp = 0;
+  // para el rescate: dónde ha quedado, con qué giro y dónde está su arma
+  function pose(Q) { const [x, y] = sitio(Q); if (!cayo) return [x, y, 0, null]; const l = cos(an) < 0 ? -1 : 1, al = an + PI * .5 * l, D = 62 + Q.c.r * VIS_SCALE; return [x, y, l * (T + .42 + PI), [Q.x + cos(al) * D, Q.y + sin(al) * D, l * (T * 1.6 + .5)]]; }
+  const mezc = (a, b, u) => a + (b - a) * u;
   function aire(cx, cy) {   // se cierra un círculo de luz sobre él
-    if (!viva()) return; const t = seg(), k = S((t - .15) / 1.1), [X, Y] = sitio(me), x = X - cx, y = Y - cy, D = hypot(VW, VH), R = mezc(D, 210, sal((t - .15) / 1.2)), g = ctx, c = Emblemas.tono(me.c); g.save();
+    if (!viva()) return; const t = seg(), k = S((t - .15) / 1.1) * Rescate.foco(), [X, Y] = sitio(me), x = X - cx, y = Y - cy, D = hypot(VW, VH), R = mezc(D, 210, sal((t - .15) / 1.2)), g = ctx, c = Emblemas.tono(me.c); g.save();
     if (OPT.fx !== 'bajo') { g.globalCompositeOperation = 'saturation'; g.globalAlpha = .7 * k; g.fillStyle = '#808080'; g.beginPath(); g.rect(-D, -D, D * 3, D * 3); g.arc(x, y, R, 0, T, true); g.fill(); g.globalCompositeOperation = 'source-over'; }
     for (const [q, al] of [[1, .42], [1.34, .4], [1.8, .4]]) { g.globalAlpha = al * k; g.fillStyle = '#0b0818'; g.beginPath(); g.rect(-D, -D, D * 3, D * 3); g.arc(x, y, R * q, 0, T, true); g.fill(); }
     g.globalAlpha = k * .8; g.strokeStyle = `rgb(${c})`; g.lineWidth = 3; g.setLineDash([26, 14]); g.lineDashOffset = -performance.now() / 60; aro(g, x, y, R); g.setLineDash([]);
     if (cayo && t < .4) { g.globalAlpha = .55 * (1 - t / .4); g.fillStyle = '#e02638'; g.fillRect(-D, -D, D * 3, D * 3); }
-    if (cayo) cuerpo(me, cx, cy); g.restore();
+    if (cayo && !Rescate.colgado()) cuerpo(me, cx, cy); g.restore();
   }
   // ------------------------------------------------------------------ panel de resultados
   const $e = (t, c, h) => { const e = document.createElement(t); e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   function cuenta(el, v, f, ms, ini) { const a = performance.now() + ini; (function p() { if (!el.isConnected) return; const u = sat((performance.now() - a) / ms); el.textContent = f(v * (1 - (1 - u) ** 3)); if (u < 1) requestAnimationFrame(p); })(); }
   const num = n => Math.round(n).toLocaleString('es-ES');
   function panelFinal(d) {   // d: lo que ha calculado showGameOver
-    if (!viva()) rinde(); tp = performance.now(); const O = $('over'), c = P.c, col = `rgb(${Emblemas.tono(c)})`; O.style.setProperty('--pc', col); O.classList.toggle('rinde', !!d.quit); const F = $e('div', 'fin'); F.id = 'fin';
+    if (!viva()) rinde(); const O = $('over'), c = P.c, col = `rgb(${Emblemas.tono(c)})`; O.style.setProperty('--pc', col); O.style.setProperty('--cx', Math.round(min(.5, hueco()[0] / VW) * 100) + '%'); O.classList.toggle('rinde', !!d.quit); const F = $e('div', 'fin'); F.id = 'fin';
     const quien = !d.quit && me.golpe && me.golpe.t > game.t - 4 ? me.golpe.n : '';
     F.innerHTML = `<div class="finq"><b>${c.name}</b><span>${d.modo} · ${d.mapa}</span></div><div class="finc"><i class="hueco"></i>${quien ? `<p class="fint">Te ha derribado: <b>${quien}</b></p>` : ''}
       <div class="fintime"><div><small>HAS AGUANTADO</small><strong></strong></div><div class="finrec${d.record ? ' si' : ''}"></div></div>
@@ -88,5 +91,5 @@ const Caida = (() => {
     caida: a => { noiseBurst(a, .16, .16, 'lowpass', 900); tone(a, 'sine', 190, 42, .5, .2); tone(a, 'triangle', 700, 90, .42, .06, .1); noiseBurst(a, .22, .12, 'lowpass', 500, .6); tone(a, 'sine', 96, 40, .3, .16, .6); [392, 330, 262, 196].forEach((f, i) => tone(a, 'triangle', f, f * .985, .42, .05, .95 + i * .17)); },
     finpanel: a => { noiseBurst(a, .2, .04, 'bandpass', 1500); [262, 330, 392, 523].forEach((f, i) => tone(a, 'triangle', f, f, .3, .035, .3 + i * .09)); },
   });
-  return { empieza, viva, camara, paso, aire, suelta, panelFinal, guarda, DUR, get cayo() { return cayo && viva(); }, get hojas() { return [hoja, arma]; } };
+  return { empieza, viva, camara, paso, aire, suelta, panelFinal, guarda, DUR, get cayo() { return cayo && viva(); }, get hojas() { return [hoja, arma]; }, prepara: hojas, pose, get lado() { return N / Z; } };
 })();
