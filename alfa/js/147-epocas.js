@@ -79,7 +79,7 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     },
     // ---------------------------------------------------------------- 4 · futuro: drones, camareros con ruedas y anillos holográficos
     futuro: {
-      bg: '#1a2238', solo: true, wA: [[560, 150], [820, 240], [1080, 150]], wB: [[340, 620], [470, 500], [800, 480], [1130, 500], [1250, 620]], wC: [[640, 1330], [900, 1330], [1160, 1130], [1270, 960]], tor: [[560, 380], [1040, 380], [560, 1220], [1040, 1220], [340, 800], [1260, 800]],
+      bg: '#1a2238', solo: true, wA: [[535, 240], [820, 246], [1085, 238]], wB: [[340, 620], [470, 500], [800, 480], [1130, 500], [1250, 620]], wC: [[690, 1300], [900, 1296], [1070, 1290], [1092, 1190], [1095, 1130], [1240, 1130]], tor: [[560, 380], [1040, 380], [560, 1220], [1040, 1220], [340, 800], [1260, 800]],
       ground(g, t, low) {
         g.save(); g.globalCompositeOperation = 'lighter'; if (cdSee(800, 800, 300)) for (let r = 0; r < 3; r++) { const a = t * [0.35, -0.22, 0.6][r], R = [208, 226, 190][r]; g.strokeStyle = r === 1 ? '#ff6ad0' : '#5af0ff'; g.lineWidth = [3, 1.6, 1.6][r]; g.globalAlpha = 0.55; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(800, 800, R, a + k * TAU / 3, a + k * TAU / 3 + 1.1 - r * 0.25); g.stroke(); } }
         for (let k = 0; k < 5; k++) { const a = t * 0.5 + k * TAU / 5, x = 800 + Math.cos(a) * 520, y = 800 + Math.sin(a) * 520; if (cdSee(x, y, 40)) { g.globalAlpha = 0.8; g.drawImage(cdSoft('255,110,210'), x - 24, y - 24, 48, 48); } }   // pulsos por el anillo de la plaza
