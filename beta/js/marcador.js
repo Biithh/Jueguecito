@@ -13,16 +13,17 @@ const Emblemas = (() => {
   }
   const celda = (q, i) => { const c = q.c, t = i ? '' : turno(q), L = (t && EMB[c.id + t]) || EMB[c.skin] || EMB[c.id]; return L ? L[t && L.length < 3 ? 0 : i] ?? L[i] : undefined; };
   function medalla(q, i, apagado) {   // dibujo guardado: disco de dos tonos, emblema claro con su sombra y aro
-    const c = q.c, im = artGet('emblemas'), e = im ? celda(q, i) : undefined, k = c.id + (c.skin || '') + i + '|' + e + (apagado ? 'a' : '') + !!im; let H = HOJA.get(k); if (H) return H;
+    const c = q.c, im = artGet('emblemas'), e = im ? celda(q, i) : undefined, ic = (Escena.mode(q)?.iconos || AIX[c.id]?.iconos)?.[[0, 2, 1][i]], M = AIX[c.id]?.medalla?.(q, i), k = c.id + (c.skin || '') + i + '|' + e + (apagado ? 'a' : '') + !!im + (ic || '') + (M ? M[0] : ''); let H = HOJA.get(k); if (H) return H;
     H = document.createElement('canvas'); H.width = H.height = N; const g = H.getContext('2d'), R = N / 2, v = tono(c), osc = [12, 10, 26], A = apagado ? mez([74, 80, 98], osc, .3) : mez(v, osc, .42), B = apagado ? mez([74, 80, 98], osc, .55) : mez(v, osc, .68), cl = apagado ? '#8c94a8' : mez(v, [255, 255, 255], .86);
     const disco = (r, f) => { g.fillStyle = f; g.beginPath(); g.arc(R, R, r, 0, TAU); g.fill(); };
     disco(R - 2, '#0a0816'); disco(R - 8, apagado ? '#5c6478' : mez(v, [255, 255, 255], .25)); disco(R - 15, '#0a0816'); disco(R - 18, B);
     g.save(); g.beginPath(); g.arc(R, R, R - 18, 0, TAU); g.clip(); g.fillStyle = A; g.beginPath(); g.ellipse(R - 14, R - 22, R * .82, R * .74, -.5, 0, TAU); g.fill();   // luz arriba a la izquierda, con borde limpio
-    if (e !== undefined) {
+    if (M) { g.save(); g.translate(R, R); M[1](g); g.restore(); }   // lo dibuja el propio personaje
+    else if (e !== undefined) {
       const L = N * .68, o = (N - L) / 2, tinta = col => { const m = document.createElement('canvas'); m.width = m.height = N; const h = m.getContext('2d'); h.drawImage(im, e % C * S, (e / C | 0) * S, S, S, o, o, L, L); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, N, N); return m; };
       const neg = tinta('#0a0816'), luz = tinta(cl), som = tinta(apagado ? '#6b7388' : mez(v, [255, 255, 255], .42)); for (let a = 0; a < 12; a++) g.drawImage(neg, cos(a / 12 * TAU) * 5, sin(a / 12 * TAU) * 5 + 2); g.drawImage(som, 0, 0);
       const h = luz.getContext('2d'); h.globalCompositeOperation = 'destination-in'; h.beginPath(); h.moveTo(0, 0); h.lineTo(N, 0); h.lineTo(N, N * .4); h.quadraticCurveTo(N * .5, N * .52, 0, N * .74); h.fill(); g.drawImage(luz, 0, 0);
-    } else { g.lineWidth = 4; Pulsos.glyph(g, c, [0, 2, 1][i], R, R, 44, (Escena.mode(q)?.iconos || AIX[c.id]?.iconos)?.[[0, 2, 1][i]]); }
+    } else { g.lineWidth = 4; Pulsos.glyph(g, c, [0, 2, 1][i], R, R, 44, ic); }
     g.restore(); g.globalAlpha = .5; g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.arc(R, R, R - 11, PI * 1.08, PI * 1.48); g.stroke();
     if (HOJA.size > 90) HOJA.clear(); HOJA.set(k, H); return H;
   }

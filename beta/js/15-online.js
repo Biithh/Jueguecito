@@ -824,7 +824,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   if (!MOBILE || !playing || !me) return;
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
-  $('tbArma').classList.toggle('off', !AIX[me.c.id]?.recarga); Compa.movil();
+  $('tbArma').classList.toggle('off', !AIX[me.c.id]?.recarga); { const n = AIX[me.c.id]?.cambio || 'Arma'; if ($('tbArma').textContent !== n) $('tbArma').textContent = n; } Compa.movil();
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
   if (P === Q) tg = autoTarget();

@@ -352,7 +352,7 @@ function sfx(type, arg) {
 const OPT = Object.assign({ vol: 70, shake: 1, nums: 'all', diff: 'normal', dark: 1, map: 'bosque', fx: 'alto', res: 'auto' }, (() => { try { return JSON.parse(store('asedio_opciones') || '{}'); } catch (e) { return {}; } })());
 // los efectos pueden bajar solos un rato si el equipo no llega (nitidezAuto): OPT.fx dice lo que se dibuja ahora y fxReal lo que eligió el jugador, que es lo que se guarda
 let fxAuto = null, fxReal = OPT.fx;
-Object.defineProperty(OPT, 'fx', { enumerable: true, get: () => fxAuto || fxReal, set: v => { fxReal = v; } });
+Object.defineProperty(OPT, 'fx', { enumerable: true, get: () => fxReal === 'bajo' ? fxReal : fxAuto || fxReal, set: v => { fxReal = v; } });
 Object.defineProperty(OPT, 'toJSON', { value: () => ({ ...OPT, fx: fxReal }) });
 function saveOpt() { store('asedio_opciones', JSON.stringify(OPT)); }
 const DIFF = { facil: { hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { hp: 1, dmg: 1, coins: 1 }, dificil: { hp: 1.35, dmg: 1.3, coins: 1.5 } };
