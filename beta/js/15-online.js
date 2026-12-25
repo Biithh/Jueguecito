@@ -528,7 +528,7 @@ function netGuestData(m) {
       if (prev) return prev;
       const o = makePlayer(CHARS.find(c => c.id === q.ch) || CHARS[0], WORLD.w / 2, WORLD.h / 2); o.idx = q.i; initPlayerExtras(o); return o;
     });
-    game.waiting = false; net.lastN = undefined; net.known = {};
+    if (game.waiting) net.tDentro = performance.now(); game.waiting = false; if ($('over').classList.contains('show')) showOverlay(null); net.lastN = undefined; net.known = {};
   }
   else if (m.k === 's') {
     if (state !== 'netguest' || game.waiting || m.gn !== net.gen) return;
@@ -540,7 +540,7 @@ function netGuestData(m) {
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
   else if (m.k === 'forge') { if (state === 'netguest') { mouse.down = false; buildForgeCards(m.sel, i => { netSend({ k: 'fsel', i }); showOverlay(null); }); } }
   else if (m.k === 'ach') { const a = ACH.find(q => q.id === m.id); if (a) achUnlock(a); }
-  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); showOverlay(null); guestJoin(lastCharIdx); net.waitMsg = `La partida ha terminado (oleada ${m.w}, ${fmtTime(m.t)}). Has ganado ${got} monedas. Esperando a que el anfitrión vuelva a la base…`; } }
+  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); const S = stats, N = me.level; showOverlay(null); guestJoin(lastCharIdx); Enlace.final(m, got, S, N); } }
 }
 // recibe una lista: los nuevos llegan completos y los que ya estaban solo con lo que cambia
 // el invitado recuerda unos segundos todo lo que ha visto, por si una foto llega desordenada
@@ -737,6 +737,8 @@ function guestKey(e) {
   if ($('levelup').classList.contains('show')) { if (num !== undefined && !e.repeat && levelUpPick && performance.now() >= cardsReadyAt) levelUpPick(num); return; }
   if ($('forge').classList.contains('show')) { if (e.code === 'Escape') showOverlay(null); return; }
   if (e.repeat) return;
+  if ($('pause').classList.contains('show')) { if (e.code === 'Escape' || e.code === 'Enter') showOverlay(null); return; }
+  if ($('over').classList.contains('show')) { if (e.code === 'Enter') Enlace.espera(); return; }
   if (e.code === 'Space') guestEv('ab');
   else if (e.code === 'KeyQ') { if (game && game.lobby && Eco.m?.q()) return; if (hasAltUlt(me)) me.qHeld = performance.now(); else guestEv('ult'); }
   else if (e.code === 'KeyC') { if (me && me.c.id === 'espina') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else guestEv('sec'); }
@@ -747,7 +749,7 @@ function guestKey(e) {
   else if (e.code === 'KeyE') { if (game.lobby) lobbyInteract(); else guestEv('door'); }
   else if (e.code === 'KeyP') toggleAutoAim();
   else if (e.code === 'KeyL' && me && me.autoAim) { mouse.down = true; guestEv('tap', { tt: game.t }); }
-  else if (e.code === 'Escape') { /* en la base de un amigo, Esc no hace nada: para irte usa el teletransportador */ }
+  else if (e.code === 'Escape') Enlace.pausa();
 }
 function guestKeyUp(e) {
   if (e.code === 'Space') guestEv('abUp');

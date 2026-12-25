@@ -2779,3 +2779,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 ## Beta · Levantar, marcar, tirones (26-12-2026)
 - Levantar al compañero y marcar cosas: probado con dos navegadores (red buena y mala) y con móvil simulado. 0 errores.
 - Tirones: la textura más cara calculada en un solo fotograma baja de 88 ms (Cell) a 16 ms (Charizard); casi todas, menos de 10. Medido sin tarjeta gráfica.
+
+## Beta · Vuelta a la base en línea (26-12-2026)
+- Arreglado: el invitado no podía salir de la partida (Esc y ❚❚ no hacían nada) y se quedaba con un cartel oscuro hasta que el anfitrión volviera. Ahora tiene pausa con «Salir y volver a mi base» y su propia pantalla de final.
+- Arreglado: al volver a la base la cámara se iba sola 4 segundos si habías cambiado de mapa. Solo debe hacerlo al elegir mapa estando en la base.
+- El invitado ve ahora el minimapa y los tres botones de habilidades. Probado con dos navegadores, también con móvil simulado. 0 errores.

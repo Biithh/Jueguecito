@@ -92,7 +92,7 @@ const CD_LILY = [[2130, 260, 17], [2160, 285, 13], [2330, 350, 18], [2362, 330, 
 const cdPondPath = g => { for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU; g.lineTo(2230 + Math.cos(t) * (203 + 18 * Math.sin(t * 3 + 1) + 10 * Math.sin(t * 5)), 300 + Math.sin(t) * (116 + 12 * Math.sin(t * 2) + 8 * Math.sin(t * 4 + 2))); } g.closePath(); for (const [x, y, r] of CD_LILY) { g.moveTo(x + r, y); g.arc(x, y, r, TAU, 0, true); } };   // la orilla, con huecos para los nenúfares
 const cdPuente = g => { g.beginPath(); g.rect(1900, 60, 760, 500); g.moveTo(2300, 158); g.lineTo(2253, 437); g.lineTo(2176, 437); g.lineTo(2222, 158); g.closePath(); g.clip('evenodd'); };   // todo menos el puente: el agua y las carpas pasan por debajo
 function cdGround() {
-  const g = ctx, t = game.t, low = cdLow(), noc = cdHora(t)[0]; cdTema(); if (CD.ondaP && !lobbyPanel) { CD.ondaP = false; CD.ondaT = t; CD.cine = me ? [me.x, me.y] : null; } CD.luces.length = 0; if (CD.fiestaP) { CD.fiestaP = false; CD.fiesta = t + 0.01; } if (CD.ondaT > t + 1) CD.ondaT = -99; if (CD.fiesta > t + 1) CD.fiesta = 0;
+  const g = ctx, t = game.t, low = cdLow(), noc = cdHora(t)[0]; cdTema(); if (CD.ondaP && !lobbyPanel) { CD.ondaP = false; CD.ondaT = t; CD.cine = me && state !== 'netguest' ? [me.x, me.y] : null; } CD.luces.length = 0; if (CD.fiestaP) { CD.fiestaP = false; CD.fiesta = t + 0.01; } if (CD.ondaT > t + 1) CD.ondaT = -99; if (CD.fiesta > t + 1) CD.fiesta = 0;
   mvPlaza(g, t, low);
   for (const Q of players) if (!Q.dead && cdPondIn(Q.x, Q.y)) cdRipple(g, Q.x, Q.y, t);
   if (cdSee(2230, 300, 240)) {   // estanque: carpas, ondas y destellos
@@ -242,7 +242,8 @@ const CD_TEMAS = { bosque: ['110,225,110', 'hoja'], desierto: ['255,186,84', 'ar
   reino: ['120,225,100', 'moneda'], estrella: ['130,175,255', 'estrella'], cubos: ['120,220,120', 'cubo'], tren: ['235,185,125', 'arena'], barco: ['95,165,240', 'burbuja'], hogwarts: ['255,205,110', 'estrella'], ooo: ['255,130,195', 'dulce'], sanctum: ['120,255,190', 'hoja'], claro: ['150,210,150', 'hoja'], camping: ['255,180,100', 'brasa'], jurasico: ['130,210,90', 'hoja'], coliseo: ['255,205,120', 'arena'], shibuya: ['255,90,195', 'chispa'], super: ['255,100,100', 'dulce'], namek: ['110,240,190', 'burbuja'],
   olimpo: ['130,205,255', 'estrella'], duat: ['255,196,96', 'arena'], maravillas: ['255,130,195', 'dulce'], atlantida: ['80,235,205', 'burbuja'], bifrost: ['160,190,255', 'estrella'], nautilus: ['100,220,235', 'burbuja'], oz: ['110,230,140', 'cristal'] };
 function cdTema() {
-  const k = state === 'netguest' ? net.hostMap || 'aleatorio' : OPT.map; if (CD.mapa !== k) { if (CD.mapa !== undefined) CD.ondaP = true; CD.mapa = k; }
+  const k = state === 'netguest' ? net.hostMap || 'aleatorio' : OPT.map; if (CD.mapa !== k) { if (CD.mapa !== undefined && CD.mapaG === game && game.t > .6) CD.ondaP = true; CD.mapa = k; }   // solo si se elige estando aquí: al volver de una partida no
+  if (CD.mapaG !== game) { CD.mapaG = game; CD.ondaP = false; CD.ondaT = -99; CD.cine = null; }
   if (k === 'aleatorio' || !k) { const h = game.t * 0.35, c = i => 150 + 105 * Math.sin(h + i * 2.1) | 0, q = v => v - v % 15; return [`${q(c(0))},${q(c(1))},${q(c(2))}`, 'estrella']; } return CD_TEMAS[k] || ['255,150,60', 'brasa'];
 }
 function cdEscapa(g, x, y, t, k, rgb) {

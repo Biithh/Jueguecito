@@ -488,13 +488,14 @@ function pauseGame() {
   state = 'paused';
   mouse.down = false; keys.clear();
   $('pauseList').innerHTML = `${P.c.name} · ${P.c.weapon} · Nivel ${P.level}<br>` + upgradesHtml();
-  showOverlay('pause');
+  $('btnQuit').textContent = 'Rendirse y volver a la base'; showOverlay('pause');
 }
-function resumeGame() { if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
+function resumeGame() { if (state === 'netguest') { showOverlay(null); return; } if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
 function showGameOver(quit) {
   const firstTrial=game.trial&&!game.rewarded;
   window.nexo?.reward();
   state = 'gameover';
+  $('btnAgain').textContent = 'Jugar otra vez (Enter)'; $('btnMenu').textContent = 'Volver a la base (Esc)';
   $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído';
   let earned = 0;
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
@@ -547,9 +548,9 @@ $('fileImport').addEventListener('change', ev => {
 });
 $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') closePanel(); else { state = 'paused'; showOverlay('pause'); } });
 $('btnResume').addEventListener('click', resumeGame);
-$('btnQuit').addEventListener('click', () => { if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
-$('btnAgain').addEventListener('click', () => game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():(newGame(lastCharIdx),Capsula.cae()));
-$('btnMenu').addEventListener('click', goMenu);
+$('btnQuit').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
+$('btnAgain').addEventListener('click', () => state === 'netguest' ? Enlace.espera() : game.trial?Retos.launch(game.trial.i):game.ruta?nexo.retry():(newGame(lastCharIdx),Capsula.cae()));
+$('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else goMenu(); });
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {

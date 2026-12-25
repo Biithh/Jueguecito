@@ -92,8 +92,8 @@ window.nexo=(()=>{
    }
  },true);
  function hud(){
-   if(!me||game.lobby||game.inspect||dhOn()||state!=='playing'||VW<780||VH<490)return;
-   ctx.save();ctx.translate(VW-83,158+Math.min(3,players.length-1)*52);
+   if(!me||game.lobby||game.inspect||dhOn()||(state!=='playing'&&(state!=='netguest'||game.waiting))||VW<780||VH<490)return;
+   ctx.save();ctx.translate(VW-83,158+Math.min(3,players.length-1)*52+(players.length>1?14:0));
    ctx.fillStyle='#061320c9';ctx.strokeStyle='#86d8e888';ctx.lineWidth=1.5;
    ctx.beginPath();ctx.arc(0,0,58,0,TAU);ctx.fill();ctx.stroke();
    for(const e of enemies){
@@ -126,7 +126,7 @@ window.nexo=(()=>{
      if(!a)return;
      panel(left,h-30,w-8,58);
      Pulsos.glyph(ctx,me.c,i,left+19,h-9,10,(form?.iconos||AIX[me.c.id]?.iconos)?.[i]);
-     ctx.textAlign='left';ctx.fillStyle='#b9eaff';ctx.font='800 10px system-ui';ctx.fillText(key,left+36,h-9,42);
+     ctx.textAlign='left';ctx.fillStyle='#b9eaff';ctx.font='800 10px system-ui';ctx.fillText(i===0&&w<140?'ESP':key,left+36,h-9,42);
      ctx.textAlign='right';ctx.fillStyle='white';ctx.font='bold 11px system-ui';ctx.fillText(val,left+w-20,h-9,w-84);
      ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillText(a.name,x,h+10,w-21);
      const f=i===1?me.ult:i===2&&!sec?0:1-(i===2?secLeft:me.abCd)/((a.cd||1)*(me.cdMult||1));
