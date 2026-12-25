@@ -11,7 +11,10 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Ultis de fuego** con forma propia para cada personaje; Ingeniero con engranajes y llave grande; el orbe del Mago tiene cuerpo; nube de pelea del Joker; tajos con base oscura en nieve y arena; el disparo sale de la altura del que vuela.
 - **Vestuario**: en pantalla grande se ven todas las técnicas a la vez, sin pestañas. En móviles estrechos, dos columnas, y la mesa de mapas con tres. Cada icono cambia según la técnica.
 - **Coliseo**: medallones con teselas menudas y contorno: se leen a tamaño de juego.
-- Pendiente de repetir con esta versión: la prueba completa de los 138 personajes en solitario y en línea. Sin comprobar: móvil y gráfica reales, sonido de oído y conexión real.
+- **Barco**: rosa de los vientos taraceada entre las escotillas, tablas oscuras siguiendo el casco, red de pesca y rayuela de tiza. No chocan.
+- **Supermercado**: el lateral izquierdo es una zona fría (suelo helado, género tras el cristal, ventiladores, vaho y un pingüino de peluche).
+- **Laberinto**: charcos de luz en la moqueta en vez de reflejos.
+- Comprobado: los 138 personajes sin errores en solitario y en línea simulado (antes de los retoques de barco, súper y Laberinto, que son de dibujo). Sin comprobar: móvil y gráfica reales, sonido de oído y conexión real.
 
 ## 25-12-2026 · Laberinto con salas, Coliseo y ficha con aspectos (alfa)
 - **Laberinto amarillo**: las cuatro esquinas son ahora salas distintas (piscina cubierta, sótano de calderas, oficina azul y sala de fiestas), con su pared, su suelo, sus muebles y una pieza grande en medio. **Cambia el trazado**: se despeja el centro de cada sala y hay cuatro piezas sólidas (por encima de la piscina pasan los disparos). Comprobado que los enemigos llegan.

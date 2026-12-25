@@ -128,6 +128,37 @@ def cubierta():
         a = RNG.uniform(0, TAU); y = RNG.uniform(900, 2400); s = RNG.choice((-1, 1)); x = CX+s*(hw(y)-RNG.uniform(90, 170)); B(cloth()).add(tr(prism(star(0, 0, 15, 6, 5).buffer(1.6), 0, 4, 1.6), x, y, 6, rot=a), pick(['#f0803a', '#e85a6a', '#d8a050'])) if i % 2 else [B(leaf(), True).add(tube(cur([(x, y, 7), (x+RNG.uniform(-22, 22), y+RNG.uniform(-14, 14), 9), (x+RNG.uniform(-44, 44), y+RNG.uniform(-26, 26), 6.6)]), 2.4, 6, 1), '#2f6a4a') for _ in range(5)]
     for y in (1090, 1700, 2180):
         for s in (-1, 1): farol(CX+s*(hw(y)+20), y, 22, 8)
+def taracea():   # rosa de los vientos embutida en la cubierta, trancanil oscuro siguiendo el casco, red puesta a secar y rayuela de tiza de la marinería
+    seed(9107); X, Y = CX, 1683; T = lambda r, z, c, m=None, b=.4: slab(r, 3, z, c, m or wood(), b); aro = lambda a, b: Point(X, Y).buffer(b, 60).difference(Point(X, Y).buffer(a, 60))
+    T(Point(X, Y).buffer(168, 60), 6.3, '#3a2214')
+    for k in range(32):   # cenefa de dovelas alternas y marcas de rumbo
+        q = Polygon([(X, Y), pol(X, Y, (k-.47)*TAU/32, 260), pol(X, Y, (k+.47)*TAU/32, 260)]); T(q.intersection(aro(146, 163)), 7, jit(['#b98a52', '#7c4e2a'][k % 2], .08))
+        q = Polygon([(X, Y), pol(X, Y, (k-.485)*TAU/32, 260), pol(X, Y, (k+.485)*TAU/32, 260)]); T(q.intersection(aro(104, 142)), 6.9, jit('#c79c62', .07))
+        d = 14 if k % 4 == 0 else 8; k % 8 and T(Polygon([pol(X, Y, k*TAU/32-.022*d/8, 141), pol(X, Y, k*TAU/32+.022*d/8, 141), pol(X, Y, k*TAU/32, 141-d)]), 7.5, '#3a2214', None, .1)
+    T(aro(142.6, 145.4), 7.6, LAT, gold()); T(aro(101, 103.6), 7.6, LAT, gold()); T(Point(X, Y).buffer(101, 60), 6.8, '#8c3a26' if 0 else '#5f3d22')
+    for q, (n, R, r, off, cc) in enumerate(((8, 88, 24, TAU/16, ('#a8713c', '#6d4424')), (4, 104, 26, TAU/8, ('#c9803e', '#8f4a26')), (4, 133, 30, 0, ('#f0d49a', '#a8452f')))):   # estrella de tres órdenes, cada punta mitad clara y mitad oscura
+        for k in range(n):
+            a = k*TAU/n+off
+            for s in (0, 1): T(Polygon([(X, Y), pol(X, Y, a, R), pol(X, Y, a+(1 if s else -1)*TAU/n/2, r)]), 7.5+q*.5, jit(cc[s], .05), None, .25)
+    B(gold(), True).add(tr(lathe([(17, 4), (17, 8.6), (13, 10.6), (7, 11.6), (.3, 12.2)], 40), X, Y), '#e8b84a'); [B(gold(), True).add(tr(ball(2, 10), *pol(X, Y, k*TAU/8, 13), 10.8), '#fff0b8') for k in range(8)]
+    for k, l in enumerate('ESON'): a = k*TAU/4; x, y = pol(X, Y, a+.115 if 0 else a, 0); T(Point(*pol(X, Y, a, 154)).buffer(17), 8.6, '#3a2214'); T(Point(*pol(X, Y, a, 154)).buffer(17).difference(Point(*pol(X, Y, a, 154)).buffer(14.6)), 9, LAT, gold()); words(l, *pol(X, Y, a, 154), 21, 8.8, .5, '#f6e2b0', '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf')
+    reg = lambda a, b: eli(a).difference(eli(b)).intersection(sbox(0, 742, 3200, 2508))   # trancanil: dos tablas oscuras que siguen la curva, con clavos de latón
+    for k in range(150):
+        a0, a1 = (k-.485)*TAU/150, (k+.485)*TAU/150; q = Polygon([(CX, CY), (CX+math.cos(a0)*3000, CY+math.sin(a0)*3000*BB/AA), (CX+math.cos(a1)*3000, CY+math.sin(a1)*3000*BB/AA)])
+        for j, (u, v) in enumerate(((-2, -17), (-18, -33))): [T(p, 7.4-j*.5, jit(['#5f3c20', '#6e4726'][(k+j) % 2], .08)) for p in polys(q.intersection(reg(u, v)))]
+        x, y = CX+math.cos(k*TAU/150)*(AA-25), CY+math.sin(k*TAU/150)*(BB-25); 760 < y < 2490 and B(gold(), True).add(tr(cyl(2, 1.4, 8, .4), x, y, 6.6), LAT)
+    x, y = 1432, 2000   # red de pesca extendida, con corchos
+    P = irreg(shapely.affinity.scale(Point(0, 0).buffer(76), .92, 1.12), -14, 12, 3, 26, 4); m = 13
+    for i in range(-7, 8):
+        for s in (-1, 1):
+            L = LineString([(-120, i*m*1.42-120*s), (120, i*m*1.42+120*s)]).intersection(P)
+            for l in ([L] if L.geom_type == 'LineString' else L.geoms): len(l.coords) > 1 and l.length > 6 and B(cloth(), True).add(tube([(x+a+2*math.sin(b*.09), y+b+2*math.sin(a*.08), 6.8+.8*math.sin(a*.2+b*.17)) for a, b in (l.interpolate(q, normalized=True).coords[0] for q in np.linspace(0, 1, 9))], .85, 5), '#d9cba0')
+    R_ = P.exterior; n = 13; B(cloth(), True).add(tube([(x+a, y+b, 7.6) for a, b in (R_.interpolate(q, normalized=True).coords[0] for q in np.linspace(0, 1, 44))], 1.9, 6), '#b89a62')
+    for k in range(n): a, b = R_.interpolate(k/n, normalized=True).coords[0]; B(cloth(), True).add(tr(lathe([(1, -7), (5.4, -5), (6.4, 0), (5.4, 5), (1, 7)], 14), x+a, y+b, 11, tilt=('X', math.pi/2), rot=k*TAU/n), ['#d8462e', '#f2e6c8'][k % 2])
+    TZ = []; x, y, h = 1700, 1105, 38   # rayuela de tiza
+    C = [(0, 0), (0, 1), (-.5, 2), (.5, 2), (0, 3), (-.5, 4), (.5, 4), (0, 5)]
+    for k, (u, v) in enumerate(C): u, v = x+u*h, y+50-v*h; o = lambda: RNG.uniform(-1.6, 1.6); TZ.append([(u-h/2+o(), v-h/2+o()), (u+h/2+o(), v-h/2+o()), (u+h/2+o(), v+h/2+o()), (u-h/2+o(), v+h/2+o()), (u-h/2+o(), v-h/2+o())]); words(str(k+1), u, v, 17, 6.2, .7, '#ddd2bb', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', rot=RNG.uniform(-.12, .12))
+    slab(unary_union([LineString(q).buffer(1.25, cap_style=1) for q in TZ]), 5, 6.9, '#ddd2bb', cloth(), .1); B(gold(), True).add(tr(cyl(6, 1.6, 20, .5), x+8, y+16, 6.8), '#ffd35a')
 def faro():   # islote del faro con la casita del farero
     x, y = FARO; M.hf_ = None
     for _ in range(70): a, d = RNG.uniform(0, TAU), 190*RNG.random()**.45; r = RNG.uniform(30, 70)*(1.25-d/260); B(stone(), True).add(tr(rock(r, .95, .3), x+math.cos(a)*d, y+math.sin(a)*d*.9, MAR+18-d*.12), pick(['#4a545e', '#5a656f', '#3e4852', '#68737c']))
@@ -207,4 +238,4 @@ def piezas(out):
     def tibu(): B(gloss()).add(tr(prism([(-16, -2.6), (10, -1), (16, 0), (10, 1), (-16, 2.6)], 0, 24, 5), 0, 0, 0), '#5a6a78'); el(-4, 0, 0, 40, 15, 5, '#3a4a58'); B(gloss()).add(tr(prism([(-38, 0), (-60, -13), (-52, 0), (-60, 13)], 0, 5, 1), 0, 0, 0), '#4a5a68')
     grupo(tibu, 920, 200); barrel(910, 300, 20, 26, 0); crate(985, 300, 38, .3, 0)
     grupo(lambda: vela(470, 94, True), 520, 590); grupo(lambda: vela(380, 79), 420, 790); shoot(out, 0, 0, 1040, 830, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken], {'piezas': piezas})
+if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken, taracea], {'piezas': piezas})
