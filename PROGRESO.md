@@ -12,6 +12,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Jefes**: si se ponen detrás de su barra, esta se aclara y el nombre sigue legible; los carteles de fase y victoria bajan para no taparlos.
 - **Contorno de luz** del personaje cuando la horda lo rodea.
 - **Final de la partida**: versión vertical propia para el móvil y portal de vuelta a la base al salirse.
+- **Prados del oeste de la base**: colmenar con lavanda y abejas que salen a libar (duermen de noche y con nieve), y rincón con hamaca, libro y limonada; en Navidad la nieve cuaja a parches encima. Iconos de mejora rehechos como objetos (velocímetro, cargador, catalejo, flechas, gota).
 - **Móvil en vertical**: el juego entero se puede usar de pie. Tiempo, bajas y monedas en columna a la derecha (antes tapaban la vida), barra del jefe entera, avisos fuera de los botones, las tres mejoras de nivel a la vez, y vestuario, mapas, sinergias, pausa y Deshielo recolocados.
 - **Explosiones** con volutas y color pleno (`arte/brasa.py`).
 - **Destrucción**: cuatro ruinas distintas (casa, aula, tienda y cafetería). La puerta temporal de la oficina ya no pisa el rótulo del mostrador.

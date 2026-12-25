@@ -192,6 +192,7 @@ def main():
     for px, py, a_ in [(1935, 660, 0), (1935, 1060, 0), (560, 742+15, math.pi/2)][:2]: bench(px, py, a_)
     for px, py in [(1360, 770), (1500, 770), (1360, 950), (1500, 950), (580, 770), (440, 770), (580, 950), (440, 950)]: bench(px+70, py+(12 if py < 860 else -12), math.pi/2)
     banners(); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
+    prados()
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
 
 # ---------------------------------------------------------------- mobiliario
@@ -482,6 +483,41 @@ def jardines(R):   # lo que da vida al césped: siega a franjas, margaritas, y e
         B(wd, True).add(tube([(-28, 26, 13), (-14, 24, 13)], 2, 8), '#a8562f'); B(mt).add(tr(prism([(0, -4), (12, -3), (17, 0), (12, 3), (0, 4)], 12, 13.6, .4), -14, 24, 0, rot=-.14), '#c8d4e2')
     seed(402); grupo(croquet, 640, 470, 0, 0, 1.25); seed(403); grupo(merienda, 1430, 470, 0, .14, 1.2); seed(404); grupo(cometa, 660, 1246, 0, -.12, 1.15); seed(405); grupo(jardinero, 1392, 1248, 0, 0, 1.15)
 def suave_(P): P = [np.array(p, float) for p in P]; o = []; Q = [P[0]]+P+[P[-1]]; [o.extend([tuple(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)) for t in np.linspace(0, 1, 7)[:-1]]) for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:])]; return o+[tuple(P[-1])]
+def prados():   # los dos prados junto a la muralla oeste: un colmenar con su lavanda y una hamaca con lo que se está leyendo
+    wd = wood(); cl = cloth(); gl = gloss(); mt = metal()
+    def patas(w, d, h): [B(wd).add(tr(cbox(5, 5, h, .8), sx*w, sy*d), '#6b4522') for sx in (-1, 1) for sy in (-1, 1)]
+    def corcho():   # colmena de paja trenzada
+        B(wd).add(tr(cbox(50, 44, 5, 1.2), 0, 0, 8), '#8a5a2e'); [B(soil()).add(tr(cbox(50.4, .9, .5, .1), 0, y, 13), '#4a2c14') for y in (-11, 0, 11)]; patas(20, 17, 9); n = 8
+        for i in range(n): u = i/(n-1); R_ = 19.5*math.sqrt(max(.02, 1-(u*.985)**2.6)); B(cl, True).add(tr(torus(R_, 2.7, 40, 9), 0, 0, 15+i*4.1), ('#e2b058', '#d29c44')[i % 2]); [B(cl, True).add(tr(tube([(R_+2, -1.4, 0), (R_+2.4, 1.4, 1)], .7, 5), 0, 0, 15+i*4.1, rot=j*TAU/18+i*.17), '#a87428') for j in range(18 if R_ > 9 else 8)]
+        B(cl, True).add(tr(cyl(11, 4, 30, 1), 0, 0, 40), '#c08a38'); B(cl, True).add(tr(torus(8.4, 2.4, 34, 8), 0, 0, 44), '#e2b058'); B(cl, True).add(tr(torus(4.6, 2.2, 26, 8), 0, 0, 46.4), '#d29c44'); B(cl, True).add(tr(ball(3.4, 14), 0, 0, 48), '#f0c878'); B(soil(), True).add(tr(tr(cyl(4.4, 3, 16, .5), tilt=('Y', math.pi/2)), 21, 0, 18), '#2a1808'); B(wd).add(tr(cbox(12, 16, 2, .6), 28, 0, 12), '#a8733f')
+    def caja_(c, c2, pisos, t_):
+        patas(15, 13, 9)
+        for i in range(pisos): B(wd).add(tr(cbox(38, 32, 11, 1), 0, 0, 9+i*12), (c, c2)[i % 2]); [B(soil(), True).add(tr(tr(cbox(8, 2.4, 1, .4), tilt=('Y', math.pi/2)), 19, 0, 15+i*12, rot=math.pi/2), '#4a3018')]
+        z = 9+pisos*12; B(mt).add(tr(cbox(44, 38, 4.4, 1.4), 0, 0, z), t_); [B(mt).add(tr(cbox(42, 1, .7, .2), 0, y, z+4.3), c2) for y in (-10, 0, 10)]; B(stone()).add(tr(cbox(15, 9, 7, 1), -6, 3, z+4.4, rot=.4), '#c2603c'); B(wd).add(tr(cbox(13, 20, 2, .6), 25, 0, 11), '#c98b4a'); B(soil()).add(tr(cbox(1.2, 15, 4, .1), 19.4, 0, 12), '#241408')
+    def tocon():   # tocón con dos tarros de miel, el ahumador y el velo colgado
+        B(wd, True).add(lathe([(17, 0), (15, 5), (14, 15), (13.4, 16)], 26), '#7c5230'); B(wd, True).add(tr(cyl(13, .8, 26, .2), 0, 0, 15.8), '#e0b87c'); [B(wd, True).add(tr(torus(r, .4, 26, 5), 0, 0, 16.7), '#a8763c') for r in (3, 6.4, 10)]
+        for x, y in ((-5, -5), (5.4, -4)): B(glass()).add(tr(cyl(4.4, 7, 20, .8), x, y, 16.6), '#ffd890'); B(gl, True).add(tr(cyl(3.9, 6, 20, .5), x, y, 16.9), '#f59a14'); B(cl, True).add(tr(cyl(4.9, 1.6, 20, .5), x, y, 23.4), '#e23b4a' if x < 0 else '#fff6e6')
+        B(mt, True).add(tr(lathe([(4, 0), (4, 7), (1.6, 11)], 18), 0, 6, 16.6), '#aab4c2'); B(cl, True).add(tr(tr(cbox(5, 7, 3, 1.2), tilt=('X', .3)), -6, 8, 17), '#8a4a2a')
+    def lavanda(x0, y0, x1, y1, n):
+        for i in range(n):
+            u = i/(n-1); x = x0+(x1-x0)*u+RNG.gauss(0, 1); y = y0+(y1-y0)*u+RNG.gauss(0, 1)
+            for j in range(13): a = j*2.4+RNG.random(); r = 5+4.6*RNG.random(); q = (x+math.cos(a)*r, y+math.sin(a)*r); h = 15+5*RNG.random(); B(leaf(), True).add(tube([(x, y, 2), (x+math.cos(a)*r*.6, y+math.sin(a)*r*.6, h*.6), (*q, h)], .55, 5), '#7f9c62'); [B(cl, True).add(tr(ball(1.75-.25*k, 7), q[0]+math.cos(a)*k*1.3, q[1]+math.sin(a)*k*1.3, h+k*1.9), ('#8f62e0', '#a884f0', '#7646cc')[(j+k) % 3]) for k in range(4)]
+    def hamaca():   # tela a rayas entre dos postes, combada, con cojín, libro abierto y sombrero
+        L = 62; n = 30; m = 14; X, Y = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, m), indexing='ij'); w = 21*(1-.42*np.abs(X)**2.4); Z = 12+22*np.abs(X)**1.9+7*Y**2; P_ = np.stack([X*46, Y*w, Z], -1)
+        for j in range(m-1): V = np.concatenate([P_[:, j], P_[:, j+1]]); B(cl).add((V, [[i, i+1, n+i+1, n+i] for i in range(n-1)]), ('#e8543a', '#fff2dc', '#e8543a', '#fff2dc', '#2f9ad0', '#fff2dc', '#ffc23a')[j % 7])
+        for s in (-1, 1):
+            B(wd, True).add(tr(cyl(4.6, 52, 16, 1.4), s*70, 0), '#7c4e26'); B(wd, True).add(tr(ball(5.6, 14, True), s*70, 0, 51), '#a8733f'); B(cl, True).add(tr(torus(5, 1.3, 20, 6), s*70, 0, 38), '#e8d8b0')
+            B(wd, True).add(tube([(s*47, -14, 36), (s*47, 14, 36)], 1.7, 8), '#c98b4a'); [B(cl, True).add(tube([(s*47, y, 36), (s*66, y*.12, 40)], .55, 5), '#efe0b8') for y in np.linspace(-12.6, 12.6, 9)]; [B(cl, True).add(tube([(s*47, y, 36), (s*44.6, y*1.02, 32)], .6, 5), '#efe0b8') for y in np.linspace(-12, 12, 9)]
+            [B(cl, True).add(tube([(s*x, w_*q, z_) for x, w_, z_ in zip(np.linspace(0, 46, 12), 21*(1-.42*np.linspace(0, 1, 12)**2.4), 19.4+22*np.linspace(0, 1, 12)**1.9)], 1.1, 6), '#fff6e6') for q in (-1, 1)]
+        B(cl, True).add(tr(tr((ball(1, 20)[0]*np.array([9, 13.4, 4.6]), ball(1, 20)[1]), tilt=('Y', -.5)), -30, 0, 26), '#ffd35c')
+        def libro(): B(cl).add(tr(cbox(25, 17, 1, .3), 0, 0), '#7a3a8a'); [B(cl).add(tr(tr(cbox(11.4, 15, 1.6, .5), tilt=('Y', s*.16)), s*5.8, 0, 1.6), '#fffaf0') for s in (-1, 1)]; [B(soil()).add(tr(cbox(8, .8, .3, .1), s*5.9, y, 3.7), '#8a8478') for s in (-1, 1) for y in np.arange(-5, 6, 2.4)]
+        grupo(libro, 8, 2, 16.6, .5)
+    def mesita():   # limonada, sandía y un farolillo
+        B(wd, True).add(lathe([(6, 0), (4, 3), (3.4, 16), (9, 20)], 18), '#7c4e26'); B(wd, True).add(tr(cyl(17, 3.4, 34, 1), 0, 0, 20), '#c98b4a'); B(wd, True).add(tr(torus(16.4, 1.1, 34, 6), 0, 0, 23), '#a06a30')
+        B(glass()).add(tr(lathe([(5.4, 0), (6.2, 10), (6.6, 12)], 22), -6, -5, 23.4), '#e8f6ff'); B(gl, True).add(tr(cyl(5.2, 8, 22, .6), -6, -5, 23.6), '#ffe04a'); B(gl, True).add(tr(cyl(3, 1, 16, .3), -5, -4, 31.8), '#fff3a0'); B(gl, True).add(tube([(-7, -6, 28), (-10, -10, 39)], .8, 6), '#e23b4a')
+        q = np.linspace(0, math.pi, 14); B(gl).add(tr(prism([(9*math.cos(a), 9*math.sin(a)) for a in q], 0, 3, .5), 5, 3, 23.6, rot=-.5), '#2f9a48'); B(gl).add(tr(prism([(7.6*math.cos(a), 7.6*math.sin(a)+.2) for a in q], 0, 3.5, .4), 5, 3, 23.7, rot=-.5), '#f2435a'); [B(gl, True).add(tr(ball(.6, 6), 5+a, 3+b, 27.3), '#2a1810') for a, b in ((-2, 3), (1.4, 2), (3.6, 0), (.6, 4.6))]
+    seed(406); grupo(corcho, 92, 474, 0, .22); grupo(lambda: caja_('#fff4de', '#2f7fae', 2, '#58a8dc'), 88, 524, 0, -.08); grupo(lambda: caja_('#fff4de', '#c98420', 1, '#ffc23a'), 137, 505, 0, .16); grupo(tocon, 186, 527, 0, .3); lavanda(112, 446, 146, 462, 4); lavanda(150, 540, 178, 560, 3); lavanda(72, 556, 96, 562, 3)
+    seed(407); grupo(hamaca, 116, 1244, 0, 1.02); grupo(mesita, 176, 1277, 0, .2); [flower(x, y, 9.5, RNG.uniform(4, 5.4), c, '#ffc928', 7) for x, y, c in ((76, 1290, '#ff9ac6'), (86, 1302, '#ffffff'), (70, 1306, '#ffc4da'), (186, 1200, '#ffffff'), (194, 1212, '#ff9ac6'), (180, 1214, '#ffd84a'))]
 def banners():   # estandartes colgados por dentro de la muralla y a los lados del portal
     for x, y, c in [(700, 62, '#a8282c'), (300, 60, '#d9a441'), (1160+720, 62, '#6d4fb8')]: pass
     for s in (-1, 1): 

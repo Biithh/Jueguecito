@@ -47,6 +47,7 @@ function cdSolids() {   // [x, y, radio]
   for (const [x, y] of [[2016, 604], [2050, 602], [2014, 640], [2506, 604], [2472, 602], [2508, 640]]) S.push([x, y, 18]);   // cajas de la arena
   S.push([630, 640, 52], [1460, 636, 46], [1534, 1056, 9], [1534, 1112, 9]);   // reloj de sol, conejo de seto y macetas
   S.push([1992, 1112, 14], [2524, 1118, 14]);
+  S.push([92, 474, 23], [88, 517, 20], [88, 531, 20], [131, 504, 19], [144, 506, 19], [186, 527, 15], [79, 1184, 7], [153, 1304, 7], [98, 1215, 16], [116, 1244, 18], [134, 1273, 16], [176, 1277, 17]);   // colmenas, tocón, hamaca y mesita (prados() de arte/ciudadela.py)
   if (NV.on) for (const [x, y, , k] of NV_REGALOS) S.push([x, y, 26 * k]);   // regalos (161-navidad.js)
   if (NV.on) S.push([1424, 1260, 25], [1496, 1291, 18], [2140, 430, 27], [1940, 114, 18], [1970, 121, 18], ...[0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI * (1.14 + 0.144 * i); return [694 + Math.cos(a) * 55, 1290 + Math.sin(a) * 50, 10]; }));   // muñecos, bola, trineo y fuerte de nieve (arte/nieve_juegos.py)
   for (const [x, y, r] of [[20, 20, 82], [2580, 20, 82], [2580, 1680, 82], [20, 1680, 82]]) S.push([x, y, r]);   // torres de las esquinas
@@ -163,7 +164,7 @@ function cdGround() {
     g.strokeStyle = '#dcf9ff'; for (let i = 0; i < 7; i++) { const f = (t * 0.22 + srnd(i, 5)) % 1, px = 2230 + (srnd(i, 6) - 0.5) * 240, py = 300 + (srnd(i, 7) - 0.5) * 120; if (Math.abs(px - 2237) < 60) continue; g.globalAlpha = 0.4 * Math.sin(Math.PI * f); g.lineWidth = 1.6; g.beginPath(); g.arc(px, py, 4 + f * 24, 0, TAU); g.stroke(); } g.globalAlpha = 1;
   }
   for (const [i, [x, y]] of CD_BRASEROS.entries()) if (cdSee(x, y, 70)) cdFire(g, x, y + 4, t + i * 1.3 + 5);   // braseros de las torres
-  nvSuelo(g); g.globalAlpha = 1; cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); ftPalomas(g, t, low, CD_PALOMAS, CD_PAL); cdVisitas(g, t);
+  nvSuelo(g); g.globalAlpha = 1; cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); cdAbejas(g, t, low); ftPalomas(g, t, low, CD_PALOMAS, CD_PAL); cdVisitas(g, t);
   { const n = lbNear('start');   // la alfombra guía hacia el portal: los rombos se encienden uno tras otro
     if (cdSee(1040, 500, 140)) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const f = Math.max(0, Math.sin(t * 2.6 + i * 0.75)); g.globalAlpha = 0.8 * f * f; g.drawImage(cdSoft('255,214,110'), 1040 - 30, 440 + i * 36 - 24, 60, 48); } g.restore(); }
     cdPortal(1040, 232, n); }
@@ -322,7 +323,19 @@ function cdAir(cx, cy) {
   cdBocas(cx, cy);
   LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS.sort((a, b) => Math.hypot(a[0] + cx - me.x, a[1] + cy - me.y) - Math.hypot(b[0] + cx - me.x, b[1] + cy - me.y))) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) { if (tuto && L[1] > -10 && L[1] < 106 && Math.abs(L[0] - VW / 2) < 420) L[1] = 106; stationLabel(...L); } CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
 }
-const CD_LABELS = [], CD_PALOMAS = [[640, 862], [1430, 905], [1040, 1390], [1806, 980], [300, 1240]], CD_PAL = [];
+const CD_PIQUERAS = [[120, 480], [114, 522], [163, 509]], CD_NECTAR = [[116, 448], [130, 454], [144, 462], [154, 544], [166, 551], [176, 560], [76, 556], [92, 561], [190, 456], [186, 590]];   // bocas de las colmenas y matas de lavanda
+function cdAbejas(g, t, low) {   // salen de su colmena, liban en dos o tres matas y vuelven; de noche y con nieve duermen
+  if (NV.on || !cdSee(130, 505, 150)) return; const no = cdHora(t)[0], n = Math.round((low ? 7 : 16) * clamp(1.4 - no * 2, 0, 1));
+  for (let i = 0; i < n; i++) {
+    const T = 11 + 5 * srnd(i, 811), f = t / T + srnd(i, 812), v = Math.floor(f), u = f - v, H = CD_PIQUERAS[i % 3], F = k => CD_NECTAR[Math.floor(srnd(i * 7 + k + v % 97 * 13, 813) * CD_NECTAR.length)], R = [H, F(1), F(2), F(3), H];
+    const P = w => { const q = clamp(w, 0, 0.9999) * 4, j = Math.floor(q), e = q - j, s = clamp((e - 0.32) / 0.68, 0, 1), m = s * s * (3 - 2 * s), A = R[j], B = R[j + 1], b = Math.sin(Math.PI * m) * (i % 2 ? 20 : -20), dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1; return [A[0] + dx * m - dy / d * b + 3 * Math.sin(t * 5.3 + i * 2 + w * 9), A[1] + dy * m + dx / d * b + 3 * Math.cos(t * 4.7 + i * 3 + w * 7), m > 0.02 && m < 0.98 ? 1 : 0.4]; };
+    const [x, y, z] = P(u), [x2, y2] = P(u + 0.012), a = Math.atan2(y2 - y, x2 - x), al = clamp(Math.min(u, 1 - u) * 26, 0, 1); if (al <= 0) continue;
+    g.save(); g.globalAlpha *= al; g.fillStyle = 'rgba(20,30,20,.28)'; g.beginPath(); g.ellipse(x + 3 + z * 5, y + 4 + z * 7, 3.2, 2, a, 0, TAU); g.fill(); g.translate(x, y); g.rotate(a); g.scale(0.82, 0.82);
+    const w = 0.55 + 0.45 * Math.abs(Math.sin(t * 46 + i)); g.fillStyle = 'rgba(235,246,255,.75)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-0.4, s * 3.1 * w, 2, 3.2 * w, s * 0.5, 0, TAU); g.fill(); }
+    g.fillStyle = '#3a2410'; g.beginPath(); g.ellipse(0, 0, 4.6, 2.9, 0, 0, TAU); g.fill(); g.fillStyle = '#ffc62e'; g.beginPath(); g.ellipse(0.5, 0, 3.3, 2.2, 0, 0, TAU); g.fill(); g.fillStyle = '#3a2410'; g.fillRect(-1.9, -2, 1, 4); g.fillRect(0.2, -2.1, 1, 4.2); g.beginPath(); g.arc(3.4, 0, 1.5, 0, TAU); g.fill(); g.restore();
+  }
+}
+const CD_LABELS = [], CD_PALOMAS = [[640, 862], [1430, 905], [1040, 1390], [1806, 980], [335, 1235]], CD_PAL = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
   if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (y > VH - 34) y = VH - 34; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
 }
