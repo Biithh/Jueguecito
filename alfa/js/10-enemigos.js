@@ -233,13 +233,14 @@ function updatePortal(dt) {
   if (Math.random() < dt * 20) particles.push({ x: po.x + rand(-40, 40), y: po.y + rand(-40, 40), vx: 0, vy: 0, t: 0, life: 0.5, color: BIOMES[po.to].patches ? `rgb(${BIOMES[po.to].patches[0]})` : '#c084fc', size: 4 });
   for (const Q of alivePlayers()) if (d2(Q.x, Q.y, po.x, po.y) < 48 * 48) { travelTo(po.to); return; }
 }
+const bajoCopa = (x, y, m) => ftOn() && (FT_DATA[curBiome].copa || []).some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + m);   // la foto tiene ahí un árbol que lo taparía
 function spawnTvaDoor() {
   const live = alivePlayers(); if (!live.length) return;
   const eras = Object.keys(ERAS).filter(k => k !== curEra);
   game.tvaN = (game.tvaN || 0) + 1;
   const out = game.tvaN % 4 === 0, opts = MAP_KEYS.filter(k => k !== 'agencia');
   // sitio libre de verdad: ni en un objeto, ni dentro de un edificio, ni en un hueco al que no se llega
-  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 82) ** 2) && !(mapWalls.length && wallHit(x, y, 74)) && pfReachable(x, y) && pfReachable(x, y + 56);
+  const libre = (x, y) => Math.hypot(x - WORLD.w / 2, y - WORLD.h / 2) > 330 && !solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 82) ** 2 || d2(o.x, o.y, x, y - 70) < (o.solid + 52) ** 2) && !bajoCopa(x, y - 30, 70) && !(mapWalls.length && wallHit(x, y, 74)) && pfReachable(x, y) && pfReachable(x, y + 56);
   let x = 0, y = 0, ok = false;
   for (let k = 0; k < 90 && !ok; k++) { x = rand(140, WORLD.w - 140); y = rand(160, WORLD.h - 160); ok = live.every(Q => Math.hypot(Q.x - x, Q.y - y) > (k < 60 ? 380 : 200)) && libre(x, y); }
   for (let r = 340; !ok && r < 900; r += 40) for (let k = 0; k < 16 && !ok; k++) { x = clamp(WORLD.w / 2 + Math.cos(k * TAU / 16) * r, 140, WORLD.w - 140); y = clamp(WORLD.h / 2 + Math.sin(k * TAU / 16) * r, 160, WORLD.h - 160); ok = libre(x, y); }   // último recurso: alrededor del gran reloj
@@ -256,7 +257,7 @@ function spawnPortal() {
     if (want.length && Math.random() < (players.some(q => synHas(q, 'inevitable')) ? 0.85 : 0.65)) to = want[Math.floor(Math.random() * want.length)];
   }
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
-  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2);
+  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2) || bajoCopa(x, y, 50);
   for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
   sfx('magic');
