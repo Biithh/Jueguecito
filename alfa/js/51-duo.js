@@ -41,14 +41,14 @@ function dyPaper(x, y, n, a0) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for
 
 // ---------------------------------------------------------------- balas: tarjeta de vocabulario y notificación push (C)
 function drawDuoCard(b, x, y, a) {
-  const g = ctx; if (b._dyw === undefined) b._dyw = dyWordN++ % DY_WORDS.length;
+  const g = ctx, push = b.homing || b.dyPush; if (b._dyw === undefined) b._dyw = dyWordN++ % DY_WORDS.length;
   const sp = Math.hypot(b.vx || 0, b.vy || 0) || 1, ux = (b.vx || 0) / sp, uy = (b.vy || 0) / sp;
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45;   // estela verde
-  g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.drawImage(rkGlowSpr(b.homing ? DY_RED : DY_G), -34, -9, 40, 18); g.restore();
-  if (b.homing && !b._dyN) { b._dyN = true; const o = b.o || P; if (o && (!o._dyBz || game.t - o._dyBz > 0.3)) { o._dyBz = game.t; rkGlow(o.x, o.y, 60, 0.25, DY_RED); rkRing(o.x, o.y, o.r, o.r + 30, 0.35, 3, DY_RED, 0); rfx({ k: 'dybuzz', x: o.x, y: o.y, life: 0.5, o }); } }
-  if (b.homing && Math.random() < 0.35) rkSparks(b.x, b.y, 1, 60, DY_RED);
-  if (b.homing) {   // notificación que persigue: tarjeta con el búho y el globo «1» que late
-    g.save(); g.translate(x, y); g.rotate(Math.sin(game.t * 9 + b._dyw) * 0.12); dyNotifCard(g, 0, 0, 46, DY_WORDS[b._dyw], 1, false);
+  g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.drawImage(rkGlowSpr(push ? DY_RED : DY_G), -34, -9, 40, 18); g.restore();
+  if (push && !b._dyN) { b._dyN = true; const o = b.o || P; if (o && (!o._dyBz || game.t - o._dyBz > 0.3)) { o._dyBz = game.t; rkGlow(o.x, o.y, 60, 0.25, DY_RED); rkRing(o.x, o.y, o.r, o.r + 30, 0.35, 3, DY_RED, 0); rfx({ k: 'dybuzz', x: o.x, y: o.y, life: 0.5, o }); } }
+  if (push && Math.random() < 0.35) rkSparks(b.x, b.y, 1, 60, DY_RED);
+  if (push) {   // notificación que persigue: tarjeta con el búho y el globo «1» que late
+    g.save(); g.translate(x, y); g.rotate(Math.sin(game.t * 9 + b._dyw) * 0.12); g.scale(1.35, 1.35); dyNotifCard(g, 0, 0, 46, DY_WORDS[b._dyw], 1, false);
     const p = 1 + 0.25 * Math.max(0, Math.sin(game.t * 14)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(DY_RED), 22 - 9 * p, -10 - 9 * p, 18 * p, 18 * p); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return;
   }
   const flip = Math.cos(game.t * 16 + b._dyw * 1.7);   // la tarjeta gira sobre sí misma como un naipe lanzado

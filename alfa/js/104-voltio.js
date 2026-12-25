@@ -91,8 +91,9 @@ function vlHeroFace(g) {
 }
 
 // ---------------------------------------------------------------- balas
-function vlLemon(x, y, a, r, col) {   // disparo pequeño: limón con núcleo blanco
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+function vlLemon(x, y, a, r, col) {   // disparo pequeño: limón de luz con filo, dos ecos detrás y chispas que se le caen
+  r *= 1.5; const t = game.t; ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  if (OPT.fx !== 'bajo') { for (let k = 2; k > 0; k--) { ctx.globalAlpha = 0.42 / k; hell(-r * 2.1 * k, 0, r * (1.25 - 0.28 * k), r * (0.9 - 0.24 * k), 0, k === 1 ? '#ffe45c' : '#a6e832'); } ctx.fillStyle = '#fff7c2'; for (let i = 0; i < 4; i++) { const u = (t * 5 + srnd(i, 6301)) % 1; ctx.globalAlpha = 0.9 * (1 - u); const q = 1.7 * (1 - u) + 0.5; ctx.fillRect(-r * (1 + u * 5) - q, (srnd(i, 6302) - 0.5) * r * 2.6 * (0.5 + u) - q, q * 2, q * 2); } ctx.globalAlpha = 1; }
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.55; ctx.drawImage(rkGlowSpr(VL_Y), -r * 3, -r * 3, r * 6, r * 6);
   ctx.globalAlpha = 0.35; hell(-r * 1.9, 0, r * 1.2, r * 0.6, 0, col);
