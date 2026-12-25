@@ -1460,12 +1460,10 @@ function drawWeapFx(fx, s, x, y, f) {
   const arcPath = (r, w, col, from = fl > 0 ? a0 : cur, to = fl > 0 ? cur : a1) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, from, to); ctx.stroke(); };
   ctx.lineCap = 'round';
   if (fx === 'tri') {   // tres garras de metal: tres cortes rectos y paralelos que cruzan en diagonal, con chispas
-    ctx.translate(x, y); ctx.rotate(s.ang); const sw = Math.min(1, f * 3.5);
-    for (let k = -1; k <= 1; k++) {
-      const ox = R * 0.25, oy = -R * 0.42 * fl, ex = R * 0.95, ey = R * 0.42 * fl, px = -(ey - oy), py = ex - ox, pl = Math.hypot(px, py), dx = px / pl * k * 9, dy = py / pl * k * 9;
-      const tx = ox + (ex - ox) * sw, ty = oy + (ey - oy) * sw;
-      ctx.globalAlpha = 1 - f; ctx.strokeStyle = 'rgba(148,163,184,.7)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ox + dx, oy + dy); ctx.lineTo(tx + dx, ty + dy); ctx.stroke();
-      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.translate(x, y); ctx.rotate(s.ang); const sw = easeOut(Math.min(1, f * 3.5)), op = Math.min(1, (1 - f) * 1.8), cola = clamp((f - 0.35) / 0.65, 0, 1) * 0.7;
+    for (let k = -1; k <= 1; k++) {   // cada garra abre un surco curvo que se afila en las dos puntas: sombra de tinta, acero y filo
+      const L = R * (0.92 - 0.1 * Math.abs(k)), X = R * 0.62 + k * 11, Q = u => { const v = u - 0.5; return [X + (0.25 - v * v) * R * 0.42 + v * 14 * fl, v * L * fl * 1.1]; };
+      for (const [w, col, al, dx] of [[7.2, '#1b2433', 0.6, 1.2], [4.8, '#8fa3bd', 1, 0], [2.2, '#ffffff', 1, 0.8]]) { ctx.globalAlpha = op * al; ctx.fillStyle = col; ctx.beginPath(); const I = []; for (let q = 0; q <= 10; q++) { const u = cola + (sw - cola) * q / 10, h = w * Math.sin(Math.PI * Math.min(1, q / 10 * 0.96 + 0.02)) / 2, [a, b] = Q(u); ctx.lineTo(a + h + dx, b); I.push([a - h + dx, b]); } for (const [a, b] of I.reverse()) ctx.lineTo(a, b); ctx.closePath(); ctx.fill(); }
     }
     if (f < 0.4) { ctx.fillStyle = '#fde68a'; for (let k = 0; k < 5; k++) { ctx.globalAlpha = 1 - f * 2.5; ctx.fillRect(R * (0.3 + Math.random() * 0.6), (Math.random() - 0.5) * R * 0.8, 2, 2); } }
     return true;

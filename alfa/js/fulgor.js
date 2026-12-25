@@ -389,13 +389,14 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  }
  let round=null,events=[],impacts=[],last=new WeakMap(),tracks=new WeakMap(),remotes=new WeakMap(),few=false,quota=0,light=0;
  function enabled(){return OPT.fx!=='bajo'&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}
+ function baja(){return OPT.fx==='bajo'&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}   // calidad baja: de todo Fulgor solo queda el frente de fuego de las ultis, que cuesta 15 estampas
  function sync(){
    if(game!==round){
      round=game;events=[];impacts=[];last=new WeakMap();tracks=new WeakMap();remotes=new WeakMap()
    }
  }
  function cast(q,s){
-   if(!q?.c||!enabled()||q.dead)return;
+   if(!q?.c||q.dead||!enabled()&&!(baja()&&s===2&&EF_FRENTE[q.c.id]))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s); if(s===1)q._fcC=game.t;
@@ -424,7 +425,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  function begin(){
    quota=0;light=0;sync();
    few=!!autoFew||OPT.fx!=='alto'||MOBILE;
-   if(!enabled()){events.length=impacts.length=0;return}
+   if(!enabled()){impacts.length=0;if(!baja()){events.length=0;return}events=events.filter(e=>e.s===2&&EF_FRENTE[e.id])}
    // Los invitados leen los cambios que ya viajan en la instantánea del anfitrión.
    if(state==='netguest')for(const q of players){
      const old=remotes.get(q);
@@ -454,7 +455,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    for(let i=0;i<4;i++)ribbon(i*PI/2+f,d*.975,1.16,7*(1-f),c,o*.71,-d*.06)
  }
  // Motivos en coordenadas de mundo. f es el tiempo local normalizado de la capa.
- const tonos=new Map();
+ const tonos=new Map(),TONO_UL={todoroki:'fuego',capitan:'fuego'};
  function tonoLL(col){   // qué llama le toca a un color (los tonos de EF_LL)
    let v=tonos.get(col);if(v)return v;const [r,g,b]=efRGB(col).split(',').map(Number),M=max(r,g,b),m=min(r,g,b),d=M-m;
    if(d<46)v='fantasma';else{const H=(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60;v=H<14||H>348?'sangre':H<66?'fuego':H<165?'verde':H<252?'azul':H<298?'morado':'rosa'}
@@ -480,7 +481,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      break;
    case 'B': // lenguas de plasma con corazón caliente
      if(efLengua(ctx,'fuego',0,0,1,0,0,0)){   // llamas de verdad (fx-llama) en el tono del personaje, que salen lamiendo hacia fuera, y ascuas que se les escapan
-       const tono=id==='todoroki'?'fuego':tonoLL(c),aro=ult&&efFrente(ctx,tono,0,0,r*1.12,sat(f*1.25),e.t+k*.1,min(1,o*2.6),id,Math.floor(k),few),N=aro?0:ult?(few?12:24):few?5:9;ctx.save();ctx.globalCompositeOperation='source-over';
+       const tono=TONO_UL[id]||tonoLL(c),aro=ult&&efFrente(ctx,tono,0,0,r*1.12,sat(f*1.25),e.t+k*.1,min(1,o*2.6),id,Math.floor(k),few),N=aro?0:ult?(few?12:24):few?5:9;ctx.save();ctx.globalCompositeOperation='source-over';
        for(let i=0;i<N;i++){
          b=ult?i*T/N+seed(k+i)*.16:a+(i-(N-1)/2)*1.7/N+(seed(i+k)-.5)*.1;t=sat(f*1.7-seed(k+i)*.16);if(t<=0||t>=1)continue;
          w=16+r*(ult?.5:.62)*(1-(1-t)**2.4)*(.9+.2*seed(i+k+9));const L=r*(ult?.4:.62)*(.72+.5*seed(i+k+5))*sin(PI*(.18+.82*t))**.7;
@@ -1427,7 +1428,10 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
 
 
  function stage(cx,cy){
-   if(!enabled())return;
+   if(!enabled()){
+     for(let i=events.length-1;i>=0;i--){const e=events[i],f=(game.t-e.t)/e.life;if(f>=1||f<-.03){events.splice(i,1);continue}
+       if(f>0&&cdSee(e.x,e.y,320))efFrente(ctx,TONO_UL[e.id]||tonoLL(e.p[0]),e.x-cx,e.y-cy,e.r*1.12,sat(f*1.25),e.t+e.salt*.1,min(1,(1-f)*4.5),e.id,Math.floor(e.salt),true)}
+     return}
    ctx.save();ctx.translate(-cx,-cy);ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
    for(let i=events.length-1;i>=0;i--){
      const e=events[i],f=(game.t-e.t)/e.life;

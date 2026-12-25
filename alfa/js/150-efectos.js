@@ -156,7 +156,7 @@ const efArT = new Map(); function efAroTono(tono) {   // la hoja del aro de fueg
   efArT.set(tono, c); if (efArT.size > 8) efArT.delete(efArT.keys().next().value); return c;
 }
 // Frente de fuego de una ulti: el aro se abre desde el personaje y sus lenguas nacen pegadas a él. `modo` es el dibujo de cada uno: [inclinación, brazos, cuánto sobresalen, cuerpo del aro]
-const EF_FRENTE = { escopetera: [0, 5, 2, 0.75], kai: [1.05, 3, 1.5, 0.9], espartano: [-0.55, 8, 1.2, 1], verdugo: [0, 4, 1.7, 0.7], lich: [0.35, 6, 2, 0.45], demonio: [-0.8, 5, 1.8, 0.8], kaiju: [0, 7, 1.9, 0.8], motosierra: [1.2, 9, 1.1, 1], cadena: [-1.05, 2, 1.7, 0.9], capitan: [0.2, 3, 2.1, 0.7], duo: [0.95, 2, 1.8, 0.9], bakugo: [0, 7, 1.9, 0.6] };
+const EF_FRENTE = { escopetera: [0, 5, 2, 0.75], kai: [1.05, 3, 1.5, 0.9], espartano: [-0.55, 8, 1.2, 1], verdugo: [0, 4, 1.7, 0.7], lich: [0.35, 6, 1.6, 0.95], demonio: [-0.8, 5, 1.8, 0.8], kaiju: [0, 7, 1.9, 0.8], motosierra: [1.2, 9, 1.1, 1], cadena: [-1.05, 2, 1.7, 0.9], capitan: [0.2, 3, 1.8, 0.95], duo: [0.95, 2, 1.8, 0.9], bakugo: [0, 7, 1.9, 0.6] };
 function efFrente(g, tono, x, y, R, u, t, al, id, sd = 0, few = false) {
   const im = efAroTono(tono); if (!im || !efLengua(g, tono, 0, 0, 1, 0, 0, 0)) return false; if (u <= 0 || u >= 1) return true;
   const m = EF_FRENTE[id] || [((sd % 7) - 3) * 0.25, 3 + sd % 6, 1.3 + (sd % 5) * 0.16, 0.55 + (sd % 3) * 0.2], q = 1 - (1 - u) ** 3, d = R * (0.16 + 0.74 * q), v = Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.6), N = few ? 14 : 34; g.save(); g.globalCompositeOperation = 'source-over';
@@ -542,7 +542,7 @@ function efAla(g, x, y, lado, k, abre, col, al = 1, borde) {   // ala de plumas 
   if (N) { g.save(); g.rotate(0.05); g.scale(1.07, 1.05); g.drawImage(N, i * 300, 0, 300, 440, -112, -16, 150, 220); g.restore(); } g.drawImage(T, i * 300, 0, 300, 440, -112, -16, 150, 220); g.restore(); return true;
 }
 function efPiedra(g, x, y, s, seed, rot, al = 1) {   // canto rodado modelado de radio s, con su sombra
-  if (!artGet(EF_TZ)) return false; const X = [198, 271, 340, 478][Math.abs(Math.floor(seed)) & 3], k = s / 20; g.save(); g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 1.1, y - s * 0.8, s * 2.7, s * 2.6); g.globalAlpha = al; efTrozo(g, X, 320, 62, x, y, k, rot); g.restore(); return true;
+  if (!artGet(EF_TZ)) return false; const X = [198, 271, 340, 478][Math.abs(Math.floor(seed)) & 3], k = s / 20; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 1.1, y - s * 0.8, s * 2.7, s * 2.6); g.globalAlpha = al; efTrozo(g, X, 320, 62, x, y, k, rot); g.restore(); return true;
 }
 
 function efAro(g, x, y, R, al, t, giro = 1) {   // aro de fuego de radio R: funde los cuatro momentos de la hoja mientras gira

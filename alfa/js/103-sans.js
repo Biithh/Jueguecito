@@ -82,10 +82,10 @@ function snBoneDraw(b, x, y) {
   g.save(); g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.35; g.drawImage(rkGlowSpr(SN_C), x - R * 3, y - R * 3, R * 6, R * 6);
   g.strokeStyle = `rgba(${SN_W},.3)`; g.lineWidth = R * 1.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - ux * R, y - uy * R); g.lineTo(x - ux * R * 8, y - uy * R * 8); g.stroke();
-  g.restore();
+  g.restore(); if (EF_CLAROS.has(curBiome === 'agencia' ? curEra : curBiome)) { g.save(); g.globalAlpha = 0.5; const q = R * 3.4; g.drawImage(cdSoft('14,40,86'), x - q, y - q, q * 2, q * 2); g.restore(); }   // sobre la nieve, un hueso blanco pide sombra detrás
   for (let k = 2; k >= 0; k--) {   // dos copias fantasma detrás que giran con retraso
-    g.save(); g.translate(x - ux * k * R * 1.9, y - uy * k * R * 1.9); g.rotate(rot - k * 0.55); g.globalAlpha = k ? 0.22 / k : 1;
-    snBone(-R * 2.1, 0, R * 4.2, R * 0.95, '#f8fafc', '#334155'); g.restore();
+    g.save(); g.translate(x - ux * k * R * 1.9, y - uy * k * R * 1.9); g.rotate(rot - k * 0.55); g.globalAlpha = k ? 0.3 / k : 1;
+    snBone(-R * 2.1, 0, R * 4.2, R * 0.95, '#f8fafc', '#1e3a6a'); g.restore();
   }
 }
 function snBoneHit(b, e) {
