@@ -142,11 +142,14 @@ def estrellah():   # shuriken de hielo macizo: cuatro hojas facetadas con filo b
         V = [g(8, -23, 6), g(90, 0, 8), g(8, 23, 6), g(20, 0, 22), g(46, 13, 7)]; B(cri(), False).add((V, [(0, 1, 3), (1, 4, 3), (4, 2, 3), (0, 3, 2)]), ['#5fb2de', '#4fa3d4', '#69bce6', '#57aada'][i])
         W = [g(8, -23, 6.4), g(90, 0, 8.4), g(10, -17, 11)]; B(cri(), False).add((W, [(0, 1, 2)]), '#e8f8ff')
     B(cri(), True).add(tr(torus(19, 6, 40, 12), 0, 0, 18), '#dff4ff'); B(acero(), True).add(tr(cyl(13, 4, 36, 1.5), 0, 0, 14), '#1e4f78')
-def penasco():   # trozo de suelo arrancado: bloques de roca apretados con una costra de tierra y hierba por un lado
-    m = mat('piedrap', .8, noise=.16, nscale=.5, bump=.35, bscale=4, ao=.95); B(m).add(tr(rock(62, .8), 0, 0, 44), '#6a5f56')
-    for a, d, r, z in ((.1, 44, 34, 58), (1.1, 46, 30, 52), (2.2, 50, 27, 40), (3.3, 46, 30, 44), (4.2, 48, 32, 54), (5.2, 46, 34, 62), (5.8, 24, 30, 84), (.9, 20, 24, 86)): B(m).add(tr(rock(r, .85), math.cos(a)*d, math.sin(a)*d, z, rot=a), ['#7d7167', '#5f554d', '#8d8176', '#746960'][int(a*3) % 4])
-    B(mat('tierrap', .95, noise=.35, nscale=.4, bump=.5, bscale=4, ao=.9), True).add(tr(ball(40, 26), -20, 10, 78, .4, (1.1, .85, .8)), '#4c3524'); v = mat('hierbap', .8, noise=.25, nscale=.3)
-    for i in range(260): a, d = R(0, TAU), 40*math.sqrt(R(0, 1)); x, y = -20+math.cos(a)*d*1.1, 10+math.sin(a)*d*.85; q = R(0, TAU) if d < 26 else a+R(-.5, .5); w = R(7, 15); z = 112-(d/40)**2*30; B(v).add(tube([(x, y, z-4), (x+math.cos(q)*w*.6, y+math.sin(q)*w*.6, z+7), (x+math.cos(q)*w, y+math.sin(q)*w, z+6)], 2.6, 5, r1=.4), ['#4d8a2c', '#3c7222', '#63a338', '#447d27'][i % 4])
+def penasco():   # trozo de suelo arrancado de cuajo: bloques partidos, tierra prieta entre ellos, dos raíces rotas y unos terrones a punto de caer
+    m = mat('piedrap', .82, noise=.3, nscale=.35, bump=.5, bscale=3, ao=1); t = mat('tierrap', .97, noise=.45, nscale=.3, bump=.7, bscale=3, ao=1)
+    B(t, True).add(tr(ball(56, 26), 0, 0, 40, .4, (1.05, .95, .8)), '#7a5838')
+    for a, d, r, z in ((.15, 50, 31, 52), (1.0, 52, 27, 46), (1.85, 47, 29, 50), (2.75, 53, 26, 40), (3.6, 47, 32, 52), (4.45, 51, 26, 44), (5.3, 49, 31, 54), (5.85, 22, 25, 76), (1.5, 14, 27, 84), (3.4, 24, 22, 74)):
+        B(m).add(tr(rock(r, .95), math.cos(a)*d, math.sin(a)*d, z, rot=a), ['#b0a08a', '#9a8a76', '#bfb09a'][int(a*7) % 3])
+    for a in np.linspace(0, TAU, 26, endpoint=False): d = R(26, 62); B(t).add(tr(rock(R(4, 9), .9), math.cos(a)*d, math.sin(a)*d, 78-d*.35), ['#8a6644', '#6a4c30'][RNG.randrange(2)])
+    for a, w in ((2.3, 1), (5.0, -1)):
+        P = [(math.cos(a+w*q*.5)*(30+q*62), math.sin(a+w*q*.5)*(30+q*62), 74-q*30) for q in np.linspace(0, 1, 8)]; B(mat('raiz', .85, noise=.3, nscale=.2)).add(tube(P, 4.2, 9, .8), '#6b4526')
 def chocolate():   # tableta de chocolate a medio abrir: ocho onzas con bisel, papel de plata roto y funda azul con banda clara
     c = mat('choco', .32, noise=.12, nscale=.3, coat=.5, ao=.9); B(c, True).add(tr(cbox(150, 78, 12, 3), 12, 0, 6), '#4a2410')
     for i in range(4):
