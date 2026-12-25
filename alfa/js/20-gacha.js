@@ -78,14 +78,14 @@ function gcSala(W, H, t, vela) {   // el decorado, con las bombillas de la tarim
 let gachaAnim = null, gachaRaf = 0;
 function buildGachaPanel() {
   const coins = getCoins(), frags = getFrags(), pity = getPity();
-  $('gachaInfo').innerHTML = `${iconHtml('moneda', '#facc15')}<b>${coins}</b> monedas · ${iconHtml('gem', '#c084fc')}<b style="color:#c084fc">${frags}</b> fragmentos · legendario asegurado en <b style="color:#facc15">${GACHA.pity - pity}</b> tiradas`;
+  $('gachaInfo').innerHTML = `<span>${iconHtml('moneda', '#facc15')}<b>${miles(coins)}</b> monedas</span><span>${iconHtml('gem', '#c084fc')}<b style="color:#c084fc">${miles(frags)}</b> fragmentos</span><span>Legendario asegurado en <b style="color:#facc15">${GACHA.pity - pity}</b> tiradas</span>`;
   for (const n of [1, 5, 10]) { const b = $('gacha' + n); b.disabled = coins < GACHA.price[n] || !!(gachaAnim && gachaAnim.phase !== 'done'); b.innerHTML = `Tirar ×${n}<small>${GACHA.price[n]} monedas${n === 5 ? ' · -10 %' : n === 10 ? ' · -20 %' : ''}</small>`; }
   $('gachaRates').innerHTML = RAR_ORDER.slice().reverse().map(k => `<span style="color:${RARITY[k].col}">${RARITY[k].name} ${Math.round(RARITY[k].p * 100)} %</span>`).join(' · ') + ' · ×5: al menos un Raro · ×10: al menos un Épico · repetido = fragmentos';
   startGachaLoop();
 }
 function buildGachaShop() {   // canjear fragmentos por un personaje concreto
   const frags = getFrags(), locked = CHARS.filter(c => !isUnlocked(c.id)).sort((a, b) => RAR_ORDER.indexOf(charRarity(b.id)) - RAR_ORDER.indexOf(charRarity(a.id)));
-  $('gachaShop').innerHTML = locked.length ? locked.map(c => { const R = RARITY[charRarity(c.id)], ok = frags >= R.cost; return `<button class="gtile${ok ? '' : ' no'}" data-id="${c.id}" style="border-color:${R.col};--c:${R.glow}"><canvas width="144" height="144"></canvas><b style="color:${c.color}">${c.name}</b><i style="color:${R.col}">${R.name}</i><span>${iconHtml('gem', '#c084fc')}${R.cost}</span></button>`; }).join('') : '<div class="subtitle">¡Ya tienes a todos los personajes!</div>';
+  $('gachaShop').innerHTML = locked.length ? locked.map(c => { const R = RARITY[charRarity(c.id)], ok = frags >= R.cost; return `<button class="gtile${ok ? '' : ' no'}" data-id="${c.id}" style="border-color:${R.col};--c:${R.glow}"><canvas width="144" height="144"></canvas><b style="color:${c.color}">${c.name}</b><i style="color:${R.col}">${R.name}</i><span>${iconHtml('gem', '#c084fc')}${R.cost}</span></button>`; }).join('') : '<div class="subtitle" style="grid-column:1/-1;margin:26px 0">¡Ya tienes a todos los personajes!</div>';
   $('gachaShop').querySelectorAll('.gtile').forEach(el => { const c = CHARS.find(q => q.id === el.dataset.id); const g = el.querySelector('canvas').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); avCabe(g, c, 36, 36, 66);
     el.addEventListener('click', () => { if (gachaRedeem(c.id)) { buildGachaPanel(); buildGachaShop(); buildMenu(); $('gachaMsg').textContent = `¡${c.name} desbloqueado con fragmentos!`; } }); });
 }

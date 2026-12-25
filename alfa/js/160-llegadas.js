@@ -97,7 +97,9 @@ function lgCura(cx, cy) {   // se dispara sola al ver subir la vida de golpe: ho
       else { g.rotate(a + 0.9); g.beginPath(); g.moveTo(-z * 1.4, 0); g.quadraticCurveTo(0, -z * 0.95, z * 1.4, 0); g.quadraticCurveTo(0, z * 0.95, -z * 1.4, 0); g.lineWidth = 2; g.strokeStyle = '#0b5a2c'; g.stroke(); g.fillStyle = i % 2 ? '#48e383' : '#a6f7bf'; g.fill(); g.strokeStyle = 'rgba(240,255,245,.85)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-z, 0); g.lineTo(z, 0); g.stroke(); } g.restore(); } g.restore(); }
 }
 // ---------------------------------------------------------------- piezas sueltas de los efectos pequeños
+const LG_ULT = {};
 function lgSilueta(g, o, x, y, a, al, rgb, id) {   // la figura del propio personaje hecha de luz, donde estaba hace un instante
+  if (o && o.x !== undefined) { if (o._lgV === undefined) { const Q = o.o && o.o.c ? o.o : LG_ULT, L = Q._lgP; o._lgV = !L || Math.hypot(o.x - L[0], o.y - L[1]) > 46 || Math.abs(game.t - L[2]) > 0.5 ? 1 : 0; if (o._lgV) Q._lgP = [o.x, o.y, game.t]; } if (!o._lgV) return; }   // separadas entre sí: pegadas parecían un gusano
   const op = g.globalCompositeOperation; g.globalCompositeOperation = 'source-over'; bzGhost(g, x, y, a || 0, 1, al, rgb, o && o.o && o.o.c ? o.o.c : id); g.globalCompositeOperation = op;
 }
 function lgGota(g, x, y, s, vx, vy, col, al) {   // gota con cola hacia atrás, canto oscuro y brillo

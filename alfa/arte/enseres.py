@@ -230,7 +230,137 @@ def ic_sangre():   # gota espesa con brillo y una gotita que salta
         A = np.linspace(-.35, math.pi+.35, 34); q = Pg_([(0, -60)]+[(math.cos(a)*38, 14+math.sin(a)*38) for a in A]).buffer(-3).buffer(3); pt = lambda g: [(u*k+x, v*k+y) for u, v in list(g.exterior.coords)[:-1]]
         P(pt(q), z, z+13*k, '#8a0c22', gloss(), 4*k); P(pt(q.buffer(-6)), z+11*k, z+25*k, '#ea2440', gloss(), 5*k); P(pt(q.buffer(-14)), z+24*k, z+29*k, '#ff4a5e', gloss(), 2.4*k)
     go(1, -7, 4, 0); T([(-27, 14, 29), (-29, 24, 29), (-23, 35, 28)], 3.4, '#ffd6dc', gloss(), n=12); E(-14, -10, 29, 3, 6.5, 2.4, '#ffe2e6', gloss(), rot=.3); go(.36, 43, -26, 0)
-ICONOS = [ic_espada, ic_estallido, ic_diana, ic_veloc, ic_cargador, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_sangre, ic_perfora, ic_flechas, escudo_, ic_libro, ic_reloj, ic_llama, ic_catalejo, ic_copias, ic_estrella, moneda_]
+# segunda tanda de iconos de mejora: uno por familia, para que no se repitan en la lista
+def suav_(p, r=4): from shapely.geometry import Polygon as Pg_; g = Pg_(p).buffer(-r*.6).buffer(r*1.6).buffer(-r); return list(g.exterior.coords)[:-1]
+def ic_tambor():   # cargador de tambor con sus balas asomando y la rosca de cuerda
+    for i in range(9):
+        a = i*TAU/9-.4; x, y = math.cos(a)*41, math.sin(a)*41; T([(x, y, 8), (x, y, 30)], 9.4, '#ffc83a', gloss(), n=20); E(x, y, 33, 6.4, 6.4, 8, '#e8703a', gloss(), n=18)
+    P(circle(0, 0, 57), 0, 14, '#2c3444', acero(), 5); P(circle(0, 0, 27), 12, 31, '#4a566e', acero(), 5); P(circle(0, 0, 14), 29, 37, '#ffb02a', gloss(), 3); P(rota([(-22, -4.5), (22, -4.5), (22, 4.5), (-22, 4.5)], .7), 36, 43, '#ffd86a', gloss(), 2)
+    P([(-15, -62), (15, -62), (15, -48), (-15, -48)], 2, 22, '#8a98b4', acero(), 3)
+def ic_minigun():   # seis cañones de frente con la boca encendida
+    P(circle(0, 0, 59), 0, 10, '#39425a', acero(), 4); T([(math.cos(a)*53, math.sin(a)*53, 12) for a in np.linspace(0, TAU, 50)], 5, '#ffb02a', gloss(), n=12)
+    for i in range(6): a = i*TAU/6+.26; x, y = math.cos(a)*30, math.sin(a)*30; P(circle(x, y, 14.6), 8, 34, '#8492ac', acero(), 3.4); P(circle(x, y, 8.4), 33.6, 34.6, '#1a1020', gloss(), .2); (E(x, y, 34, 6.4, 6.4, 5, '#ff9a2a', glow(2.2), n=16) if i % 2 else None)
+    P(circle(0, 0, 12), 8, 38, '#ffd24a', gloss(), 3); P(rota(estrella_(7.6, 6.6, 6), 0), 37, 41, '#c87a14', gloss(), 1)
+def ic_bala():   # un solo proyectil enorme, con estrías y dos trazos de vuelo
+    def b():
+        P([(-46, -21), (10, -21), (10, 21), (-46, 21)], 0, 30, '#ffc02a', gloss(), 9); (T([(6, 0, 15), (22, 0, 15), (32, 0, 15)], 20, '#e4572e', gloss(), 18.4, 34), E(31, 0, 15, 31, 18.4, 16, '#e4572e', gloss(), n=40)); P([(-54, -24), (-44, -24), (-44, 24), (-54, 24)], 0, 32, '#c87a14', gloss(), 4); P([(4, -22), (10, -22), (10, 22), (4, 22)], 4, 33, '#c87a14', gloss(), 3); E(-16, -9, 29, 21, 3.4, 2, '#fff2c0', gloss()); E(28, -8, 27, 9, 2.6, 2, '#ffd0b8', gloss(), rot=.24)
+    grupo(b, 3, -3, 0, -.72, 1.02); [T([(x-24, y+24, 6), (x, y, 6)], .8, '#ffe9a8', glow(1.4), 3.2, 10) for x, y in ((-46, 14), (-18, 42))]
+def ic_puno():   # puño visto de frente con las ondas del golpe
+    r = '#e23a3a'; o = '#ffcf9a'
+    P(estrella_(62, 45, 9), -4, 3, '#ffb02a', gloss(), 2); P(estrella_(50, 38, 9), 2, 8, '#fff0b0', glow(.8), 1.4)
+    P(suav_([(-34, -2), (34, -2), (32, 34), (20, 42), (-22, 42), (-34, 32)], 6), 6, 27, o, gloss(), 7)
+    for i in range(4): x = -26+i*17.2; T([(x, -24, 20), (x, -14, 30), (x, 6, 28)], 9.2, o, gloss(), 8.4, 20); E(x, -23, 24, 9, 8, 9, '#ffe0ba', gloss(), n=20)
+    T([(-34, 12, 24), (-16, 20, 34), (12, 19, 35)], 9.4, '#ffc088', gloss(), 8.4, 20); P([(-27, 38), (27, 38), (29, 58), (-29, 58)], 4, 30, r, gloss(), 6); P([(-28, 45), (28, 45), (28.6, 50), (-28.6, 50)], 28, 32.5, '#ffffff', gloss(), 1.4)
+def ic_hacha():   # hacha de verdugo de doble hoja
+    T([(34, 58, 12), (-26, -40, 12)], 5.4, '#7a4420', wood(), n=16); [T([(34-t*68, 58-t*110, 12), (34-t*68-2.4, 58-t*110-4, 12)], 7, '#ffb02a', gloss(), n=16) for t in (.02, .2, .3)]
+    def f():
+        for s in (-1, 1): q = [(s*6, -20), (s*24, -27), (s*46, -38), (s*56, -14), (s*58, 2), (s*54, 18), (s*44, 40), (s*24, 26), (s*6, 18)]; P(q[::s], 4, 24, '#9fb0cc', acero(), 4); P([(s*47, -37), (s*56.5, -14), (s*59, 2), (s*55, 18), (s*45, 39), (s*47, 17), (s*49, 1), (s*47.6, -14)][::s], 5, 25, '#f2f7ff', acero(), 3)
+        P([(-9, -24), (9, -24), (9, 23), (-9, 23)], 2, 30, '#ffb02a', gloss(), 4); E(0, 0, 30, 6.6, 6.6, 5, '#ff3a4a', glow(1), n=18)
+    grupo(f, -15, -20, 6, -.552, .8)
+def ic_espinas():   # bola de pinchos
+    for i in range(12): a = i*TAU/12; L = 61 if i % 2 == 0 else 53; P(rota([(24, -9.4), (L, 0), (24, 9.4)], a), 2+(i % 2)*6, 20, '#c8d4e8', acero(), 3.4)
+    E(0, 0, 14, 36, 36, 30, '#4a5674', acero(), n=40)
+    for a, r in [(i*TAU/6+.25, 21) for i in range(6)]+[(0, 0)]: x, y = math.cos(a)*r, math.sin(a)*r; B(acero(), True).add(tr(lathe([(7.4, 0), (4.4, 7), (.3, 19)], 16), x, y, 39-r*.36), '#e6eefc'); 
+    T([(math.cos(a)*35.6, math.sin(a)*35.6, 16) for a in np.linspace(0, TAU, 50)], 3, '#ffb02a', gloss(), n=10)
+def ic_rebote():   # una bola que rebota en una pared y sigue con más fuerza
+    P([(-60, 34), (60, 34), (60, 56), (-60, 56)], 0, 22, '#5a6a8a', acero(), 5); [P([(x, 38), (x+13, 38), (x+3, 52), (x-10, 52)], 21, 24.4, '#ffc02a', gloss(), 1) for x in (-46, -18, 10, 38)]
+    T([(-52, -46, 8), (-28, -12, 10), (-8, 22, 12)], 2.6, '#2aa8f0', gloss(), 6.6, 14); T([(-4, 22, 12), (12, -4, 14), (24, -22, 16)], 7.4, '#8fe0ff', gloss(), 7.4, 14)
+    P([(p+34, q-38) for p, q in rota([(-14, -20), (22, 0), (-14, 20)], -.98)], 6, 24, '#8fe0ff', gloss(), 5); E(-6, 16, 22, 17, 17, 16, '#ff5a3a', gloss(), n=34); E(-11, 10, 36, 4.6, 3.4, 2, '#ffe0d4', gloss(), rot=-.7)
+    [P([(p-6, q+33) for p, q in rota([(20, -2), (36, 0), (20, 2.6)], a)], 23, 27, '#fff0b0', glow(1.6), .8) for a in (-.35, -2.79)]
+def ic_ala(): grupo(ala_, -13, -9, 0, -.3, 1.22)
+def ala_():   # ala blanca: segundo aire
+    for i, (a, L, w) in enumerate(((-1.36, 60, 13), (-1.02, 76, 14), (-.68, 84, 14.4), (-.34, 80, 14), (0, 68, 13), (.32, 52, 12))): grupo(lambda: (P(suav_([(0, -w*.5), (L*.55, -w*.72), (L*.9, -w*.5), (L, w*.12), (L*.86, w*.6), (L*.4, w*.6), (0, w*.5)], 3), 0, 12, ['#cfe6ff', '#e4f1ff'][i % 2], gloss(), 3.6), T([(6, 0, 12.4), (L*.8, 0, 12.4)], 1.1, '#9cc4ee', gloss(), n=6)), -34, 34, (5-i)*3.4, a)
+    for i, (a, L) in enumerate(((-1.2, 34), (-.75, 40), (-.3, 38), (.1, 30))): grupo(lambda: P(suav_([(0, -7), (L*.7, -8), (L, 0), (L*.7, 8), (0, 7)], 3), 0, 11, '#ffffff', gloss(), 3.6), -34, 34, 20+(3-i)*2.6, a)
+    E(-34, 34, 30, 15, 15, 12, '#38c8f0', gloss(), n=30); E(-38, 30, 40, 4.4, 3.4, 2, '#eafcff', gloss(), rot=-.7)
+def ic_fenix():   # corazón que renace con alas de fuego
+    for s in (-1, 1):
+        for i, (a, L) in enumerate(((-.95, 50), (-.55, 60), (-.12, 56), (.32, 44))): q = [(0, -8), (L*.6, -10), (L, -3), (L*.7, 8), (0, 8)]; P([(s*(u+12), v+4) for u, v in rota(q, a)][::s], (3-i)*2.6, 11+(3-i)*2.6, ['#ffd23a', '#ff9a2a', '#ff6a2a', '#e8402a'][i], gloss(), 3.4)
+    grupo(lambda: ic_corazon('#f0344a'), 0, 10, 16, 0, .62); P([(p, q-46) for p, q in suav_([(0, -16), (9, -2), (6, 9), (-6, 9), (-9, -2)], 2.4)], 12, 26, '#ffe04a', glow(1.4), 3)
+def ic_jeringa():   # inyección de adrenalina
+    def f():
+        T([(46, 0, 14), (72, 0, 14)], 1.9, '#e6eefc', acero(), .7, 10); P([(36, -7), (48, -4), (48, 4), (36, 7)], 5, 23, '#c8d4e8', acero(), 2); P([(-30, -16), (38, -16), (38, 16), (-30, 16)], 0, 28, '#d4ecfa', gloss(), 8); P([(-12, -11), (34, -11), (34, 11), (-12, 11)], 27, 31, '#ff8a1a', glow(1.2), 3)
+        [P([(x, -11), (x+2, -11), (x+2, -2), (x, -2)], 30.6, 32.6, '#5a2408', cloth(), .3) for x in (-2, 8, 18, 28)]; P([(-36, -25), (-29, -25), (-29, 25), (-36, 25)], 2, 27, '#ffb02a', gloss(), 3); T([(-36, 0, 14), (-58, 0, 14)], 5, '#8a98b4', acero(), n=14); P([(-66, -17), (-57, -17), (-57, 17), (-66, 17)], 3, 26, '#e23a3a', gloss(), 3.4)
+    grupo(f, -4, 4, 0, -.76, .92); P([(p+46, q+30) for p, q in ((3, -22), (-12, 3), (-2, 3), (-6, 22), (12, -5), (3, -5), (10, -22))], 4, 16, '#ffd42a', gloss(), 2.4)
+def ic_doble():   # dos cometas gemelos: un proyectil más
+    def c(a, b):
+        P(suav_([(-66, 0), (-26, -11), (6, -20), (22, -17), (30, 0), (22, 17), (6, 20), (-26, 11)], 3), 0, 12, a, gloss(), 4); P(suav_([(-38, 0), (-14, -6), (8, -12), (20, 0), (8, 12), (-14, 6)], 2.4), 11, 18, b, gloss(), 3); E(10, 0, 17, 15, 15, 13, '#ffffff', glow(1.2), n=30)
+    grupo(lambda: c('#2a7af0', '#8fd8ff'), 14, -23, 0, -.5, .92); grupo(lambda: c('#e8562a', '#ffce5a'), 20, 22, 8, -.5, .92)
+def ic_onda():   # onda de choque: tres frentes que se abren, gordos en medio y afilados en las puntas
+    for r, w, z, c in ((54, 6.4, 7, '#1f7ad8'), (37, 6, 10, '#45b4f8'), (22, 5, 13, '#a8ecff')):
+        for a0 in (-.5, TAU/3-.5, 2*TAU/3-.5):
+            q = np.linspace(a0+.13, a0+TAU/3-.13, 15); p = [(math.cos(a)*r, math.sin(a)*r, z) for a in q]; T(p[:8], .8, c, gloss(), w, 14); T(p[7:], w, c, gloss(), .8, 14)
+    E(0, 0, 14, 11, 11, 11, '#ffffff', glow(1.6), n=28)
+def ic_grande():   # crece: cuatro flechas que empujan las esquinas
+    P(suav_([(-20, -20), (20, -20), (20, 20), (-20, 20)], 6), 4, 28, '#ff9a2a', gloss(), 6); E(-8, -9, 28, 6, 4, 2, '#fff0c8', gloss(), rot=-.7)
+    for i in range(4): a = i*TAU/4+TAU/8; P(rota([(33, -7), (52, -7), (47, -22), (78, 0), (47, 22), (52, 7), (33, 7)], a), 0, 18, '#3ac878', gloss(), 4.4); P(rota([(37, -2.6), (55, -2.6), (54, -11), (69, 0), (54, 11), (55, 2.6), (37, 2.6)], a), 17, 22, '#b4f8cc', gloss(), 1.8)
+def ic_barrido():   # tajo en media luna con el rastro
+    from shapely.geometry import Polygon as Pg_
+    for r, z, c, k in ((61, 0, '#1f6ad0', 46), (57, 9, '#58b8ff', 33), (53, 17, '#f4fbff', 19)):
+        q = np.linspace(-2.6, .85, 44); u = np.linspace(0, 1, 44); slab(Pg_([(math.cos(a)*r-6, math.sin(a)*r+10) for a in q]+[(math.cos(a)*(r-k*math.sin(t*math.pi)**.8*(.5+.6*t))-6, math.sin(a)*(r-k*math.sin(t*math.pi)**.8*(.5+.6*t))+10) for a, t in zip(q[::-1], u[::-1])]), z, z+11, c, gloss() if z < 17 else glow(.9), 0)
+    def e(): P([(-6, -4.6), (44, -4.6), (56, 0), (44, 4.6), (-6, 4.6)], 0, 12, '#d8e6fa', acero(), 3.4); P([(-11, -14), (-4, -14), (-4, 14), (-11, 14)], -1, 15, '#ffb02a', gloss(), 3); T([(-10, 0, 6), (-28, 0, 6)], 4.6, '#7a3d20', wood(), n=14); E(-31, 0, 6, 6.4, 6.4, 6, '#ff4a3a', gloss(), n=18)
+    grupo(e, -22, 24, 20, .62, .9)
+def ic_bateria():   # pila cargada hasta arriba
+    P([(-12, -60), (12, -60), (12, -46), (-12, -46)], 4, 26, '#c8d4e8', acero(), 4); P(suav_([(-32, -50), (32, -50), (32, 58), (-32, 58)], 7), 0, 26, '#39425a', acero(), 6)
+    for i, c in enumerate(('#ff8a1a', '#ffc02a', '#c8e83a', '#4ade5a')): y = 48-i*24; P(suav_([(-23, y-19), (23, y-19), (23, y), (-23, y)], 3), 25, 32, c, glow(.9), 2.4)
+    P([(p*1.1+3, q*1.1+5) for p, q in ((8, -34), (-20, 5), (-4, 5), (-10, 34), (20, -8), (4, -8))], 31, 41, '#ffffff', gloss(), 3)
+def ic_tornado():   # torbellino
+    for i in range(6): y = -46+i*19; r = 54-i*8.4; x = math.sin(i*1.15)*7; T([(x+math.cos(a)*r, y+math.sin(a)*r*.27, 12+math.sin(a)*9+(6-i)*1.4) for a in np.linspace(-.5+i*.6, TAU*.93-.5+i*.6, 44)], 2, ['#2ac8a8', '#58e8c8', '#a8fae4'][i % 3], gloss(), 8.4-i*.75, 14)
+    [E(x, y, 10, 4, 4, 4, '#ffd24a', gloss(), n=12) for x, y in ((46, 22), (-44, 30), (34, 46))]
+def ic_crono():   # cronómetro con la recarga acelerada
+    P([(-8, -64), (8, -64), (8, -48), (-8, -48)], 4, 22, '#c87a14', gloss(), 4); P(rota([(-7, -61), (7, -61), (7, -50), (-7, -50)], .72), 4, 18, '#c87a14', gloss(), 3); P(circle(0, 6, 53), 0, 16, '#ffb02a', gloss(), 6); P(circle(0, 6, 42), 14, 19, '#f6f2e6', gloss(), 1.4)
+    q = np.linspace(-math.pi/2, 2.5, 26); P([(0, 6)]+[(math.cos(a)*37, 6+math.sin(a)*37) for a in q], 18, 21, '#7a5cf0', gloss(), .8); [P(rota([(33, -1.8), (39, -1.8), (39, 1.8), (33, 1.8)], i*TAU/12) and [(p, r_+6) for p, r_ in rota([(33, -1.8), (39, -1.8), (39, 1.8), (33, 1.8)], i*TAU/12)], 20, 23.4, '#39425a', gloss(), .5) for i in range(12)]
+    T([(0, 6, 25), (math.cos(2.5)*31, 6+math.sin(2.5)*31, 25)], 3, '#e23a3a', gloss(), n=12); T([(0, 6, 25), (0, -22, 25)], 3, '#39425a', gloss(), n=12); E(0, 6, 26, 6, 6, 5, '#39425a', gloss(), n=18); E(-26, -26, 16, 9, 4, 2, '#fff2c8', gloss(), rot=-.75)
+def ic_corona():   # corona con joyas
+    [P(q, z, z+17, c, gloss(), 4) for q, z, c in (([(-56, -34), (-20, 14), (-20, 38), (-46, 38)], 0, '#ffb81a'), ([(56, -34), (46, 38), (20, 38), (20, 14)], 0, '#ffb81a'), ([(0, -52), (30, 38), (-30, 38)], 5, '#ffc83a'))]; P([(-48, 30), (48, 30), (46, 50), (-46, 50)], 0, 28, '#e08a10', gloss(), 5); [E(x, y, 14, 8.4, 8.4, 8, '#ffe07a', gloss(), n=22) for x, y in ((-56, -36), (0, -54), (56, -36))]
+    [P([(p*k+x, q*k+y) for p, q in rota(estrella_(9, 8.4, 4), 0)], z, z+8, c, gloss(), 2) for x, y, z, k, c in ((0, 40, 27, 1, '#ff3a4a'), (-28, 40, 27, .8, '#38c8f0'), (28, 40, 27, .8, '#38c8f0'), (0, 6, 21, 1.4, '#9a5af4'))]; E(-40, 6, 17, 3, 10, 2, '#fff2c0', gloss(), rot=.5)
+def ic_calavera():
+    P(suav_([(-24, 18), (24, 18), (21, 54), (-21, 54)], 6), 0, 22, '#d8d2c0', gloss(), 5); E(0, -12, 12, 48, 43, 27, '#f2ecda', gloss(), n=48); [E(s*20, -4, 30, 14, 15, 9, '#2a1636', gloss(), rot=s*.2, n=26) for s in (-1, 1)]; [E(s*20, -3, 37, 5.4, 5.4, 4, '#ff4a8a', glow(2.2), n=16) for s in (-1, 1)]
+    P([(0, 10), (7, 22), (-7, 22)], 26, 34, '#2a1636', gloss(), 1); [P([(x-1.6, 32), (x+1.6, 32), (x+1.6, 53), (x-1.6, 53)], 20, 24, '#6a5a62', gloss(), .4) for x in (-11, 0, 11)]; E(-19, -35, 34, 10, 5, 3, '#ffffff', gloss(), rot=-.5)
+def ic_veneno():   # redoma con veneno que burbujea
+    P(suav_([(-12, -46), (12, -46), (12, -16), (40, 26), (38, 46), (28, 54), (-28, 54), (-38, 46), (-40, 26), (-12, -16)], 5), 0, 24, '#d4f0e0', gloss(), 7); P(suav_([(-20, 6), (20, 6), (32, 28), (30, 42), (23, 47), (-23, 47), (-30, 42), (-32, 28)], 4), 22, 30, '#5ad82a', glow(.8), 4); P([(-17, -54), (17, -54), (17, -45), (-17, -45)], 2, 28, '#c8e8d8', gloss(), 3); P([(-10, -64), (10, -64), (9, -52), (-9, -52)], 5, 22, '#8a5424', wood(), 3)
+    [E(x, y, 31, r, r, 4, '#d0ff8a', gloss(), n=18) for x, y, r in ((-12, 32, 6.4), (8, 22, 4.6), (14, 38, 5.4), (-4, 14, 3.4))]; T([(-15, -8, 26), (-29, 18, 26)], 2.6, '#ffffff', gloss(), n=10); E(33, -30, 10, 6, 6, 6, '#8ae84a', gloss(), n=16); E(44, -48, 10, 4, 4, 4, '#8ae84a', gloss(), n=14)
+def ic_casco():   # yelmo con penacho
+    P(suav_([(4, -62), (34, -58), (54, -36), (58, -4), (46, 2), (40, -24), (22, -42), (2, -46)], 3), 0, 16, '#e23a3a', gloss(), 5); P(suav_([(-38, 0), (-36, -28), (-18, -46), (8, -50), (30, -38), (40, -14), (42, 24), (34, 52), (12, 56), (6, 30), (-30, 28), (-40, 18)], 4), 4, 28, '#9fb0cc', acero(), 9)
+    P([(-44, -8), (12, -8), (18, 0), (12, 7), (-44, 7)], 27, 31, '#1a2030', gloss(), 1.2); P([(-46, -15), (30, -15), (34, -9), (-46, -9)], 26, 36, '#ffb02a', gloss(), 3); [P([(x, 13), (x+4, 13), (x+4, 25), (x, 25)], 27, 30, '#1a2030', gloss(), .5) for x in (-30, -20, -10)]; E(24, -11, 33, 6.4, 6.4, 5, '#ffd86a', gloss(), n=18); E(-10, -34, 28, 12, 4.6, 2, '#ffffff', gloss(), rot=-.35)
+def ic_engranaje():
+    def g(R, n, c, c2):
+        p = []
+        for i in range(n):
+            for a, r in ((-.26, R*.8), (-.17, R), (.17, R), (.26, R*.8)): q = (i+a*1.15)*TAU/n; p.append((math.cos(q)*r, math.sin(q)*r))
+        P(p, 0, 16, c, acero(), 4); P(circle(0, 0, R*.6), 15, 21, c2, acero(), 2.4); P(circle(0, 0, R*.27), 20, 24, '#232a3c', gloss(), 1); E(0, 0, 22, R*.14, R*.14, 5, '#ffb02a', glow(1), n=16)
+    grupo(lambda: g(45, 9, '#8492ac', '#b8c6e0'), -14, -10, 0); grupo(lambda: g(28, 8, '#e08a10', '#ffc84a'), 35, 34, 5, .2)
+def ic_ojo():   # el ojo que todo lo ve
+    al = lambda k, e: [(math.cos(t)*62*k, (1 if t < math.pi else -1)*abs(math.sin(t))**1.25*36*e) for t in np.linspace(0, TAU, 60, endpoint=False)]; P(suav_(al(1, 1.08), 1.4), 0, 12, '#7a34d8', gloss(), 5); P(suav_(al(.84, .84), 1.2), 10, 18, '#ffffff', gloss(), 4); E(0, 0, 16, 23, 23, 9, '#38c8f0', gloss(), n=40); E(0, 0, 22, 11, 14, 5, '#1a1030', gloss(), n=24); E(-8, -9, 27, 5.4, 4.4, 2, '#ffffff', glow(1.4), n=14)
+    for i in range(5): a = -math.pi/2+(i-2)*.42; P([(p, q) for p, q in rota([(47-abs(i-2)*1.5, -3.6), (64-abs(i-2)*3, 0), (47-abs(i-2)*1.5, 3.6)], a)], 2, 13, '#ffc02a', gloss(), 2.4)
+def ic_botiquin():
+    T([(-18, -34, 14), (-18, -48, 14), (18, -48, 14), (18, -34, 14)], 5.4, '#c8d4e8', acero(), n=16); P(suav_([(-54, -36), (54, -36), (54, 44), (-54, 44)], 9), 0, 26, '#f4f7fc', gloss(), 7); P([(-55, 26), (55, 26), (52, 45), (-52, 45)], 3, 28, '#d2dcec', gloss(), 4); P([(-9, -24), (9, -24), (9, -5), (28, -5), (28, 13), (9, 13), (9, 32), (-9, 32), (-9, 13), (-28, 13), (-28, -5), (-9, -5)], 26, 35, '#f0344a', gloss(), 3.4); [P([(x-6, -38), (x+6, -38), (x+6, -26), (x-6, -26)], 24, 32, '#ffb02a', gloss(), 2) for x in (-36, 36)]
+ICONOS = [ic_espada, ic_estallido, ic_diana, ic_veloc, ic_cargador, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_sangre, ic_perfora, ic_flechas, escudo_, ic_libro, ic_reloj, ic_llama, ic_catalejo, ic_copias, ic_estrella, moneda_, ic_tambor, ic_minigun, ic_bala, ic_puno, ic_hacha, ic_espinas, ic_rebote, ic_ala, ic_fenix, ic_jeringa, ic_doble, ic_onda, ic_grande, ic_barrido, ic_bateria, ic_tornado, ic_crono, ic_corona, ic_calavera, ic_veneno, ic_casco, ic_engranaje, ic_ojo, ic_botiquin]
+def espejo(fase):   # espejo oval antiguo tumbado: 0 entero, 1 agrietado con luz por dentro, 2 roto con los dientes de cristal en el marco
+    from shapely.geometry import Polygon as Pg_, Point as Pt_; from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
+    br, br2, vi = '#b98a4a', '#6a4526', '#8a4ff0'; ov = lambda a, b, n=72: [(a*math.cos(i*TAU/n), b*math.sin(i*TAU/n)) for i in range(n)]; aro = lambda a, b, z, n=73: [(a*math.cos(i*TAU/(n-1)), b*math.sin(i*TAU/(n-1)), z) for i in range(n)]
+    P(ov(72, 94), 0, 6, br2, metal(), 3); T(aro(68, 90, 10), 6.4, br, gold(), n=12); T(aro(59, 81, 12), 3.2, '#e2bd78', gold(), n=10); T(aro(76, 98, 6), 2.6, '#8a6234', gold(), n=8)
+    for i in range(28): a = i*TAU/28; E(math.cos(a)*68, math.sin(a)*90, 16, 2.7, 2.7, 2.4, '#f2d69a', gold(), n=10)
+    for a0 in (0, math.pi/2, math.pi, -math.pi/2):   # volutas y una amatista en cada eje
+        rx, ry = (75, 97); cx_, cy_ = math.cos(a0)*rx, math.sin(a0)*ry
+        for s in (-1, 1): V = [(cx_+math.cos(a0)*(6+9*math.sin(u*2.6))+math.cos(a0+s*1.571)*(5+25*u-9*u*u*max(0, u-.6)), cy_+math.sin(a0)*(6+9*math.sin(u*2.6))+math.sin(a0+s*1.571)*(5+25*u), 8) for u in np.linspace(0, 1, 14)]; T(V, 3.6, br, gold(), 1.3, 10); E(V[-1][0], V[-1][1], 9, 4, 4, 4, '#e2bd78', gold(), n=12)
+        E(cx_+math.cos(a0)*7, cy_+math.sin(a0)*7, 10, 9.4, 9.4, 7, '#6a4526', gold(), n=20); E(cx_+math.cos(a0)*7, cy_+math.sin(a0)*7, 14, 6.4, 6.4, 6, '#b46cff', glow(.9), n=8)
+    luna = Pg_(ov(56, 78)); r = random.Random(7)
+    if fase == 0:
+        P(ov(56, 78), 5, 9, '#231240', gloss(), 1.4); P(ov(44, 64), 8.8, 9.5, '#35205e', gloss(), .4)
+        for x0, w, c in ((-26, 13, '#8f6fd0'), (-4, 5, '#7a5cc0')): b = Pg_([(x0-34, 80), (x0-34+w, 80), (x0+34+w, -80), (x0+34, -80)]).intersection(Pg_(ov(50, 71))); P(list(b.exterior.coords)[:-1], 9.4, 10, c, gloss(), .2)
+        return
+    P(ov(56, 78), 6.1, 6.9, '#0c0418' if fase == 2 else '#c79aff', gloss() if fase == 2 else glow(2.4), .4)
+    pts = [(0, 0)]+[(math.cos(a)*R_*.72+r.uniform(-5, 5), math.sin(a)*R_+r.uniform(-5, 5)) for R_, m in ((24, 6), (50, 9), (78, 13)) for a in [i*TAU/m+r.uniform(-.2, .2)+R_ for i in range(m)]]
+    for c in voronoi_diagram(MultiPoint(pts), envelope=luna).geoms:
+        q = c.intersection(luna); d = q.centroid; e = math.hypot(d.x/56, d.y/78)
+        if q.is_empty or q.geom_type != 'Polygon' or (fase == 2 and e < .74 and r.random() > .1): continue
+        k = q.buffer(-1.3 if fase == 1 else -1.8); 
+        if k.is_empty or k.geom_type != 'Polygon': continue
+        z = 7+r.uniform(0, 3); P(list(k.exterior.coords)[:-1], z, z+4, r.choice(['#231240', '#2e1a56', '#3d2470', '#4c3086']), gloss(), .9); L_ = k.buffer(-3)
+        if L_.geom_type == 'Polygon' and L_.area > 60 and r.random() < .5: P(list(L_.exterior.coords)[:-1], z+3.8, z+4.6, r.choice(['#7a5cc0', '#5a3c9c']), gloss(), .3)
+def casco_espejo(i):   # esquirla suelta de ese espejo
+    F = [[(-26, 6), (-6, -13), (28, -3), (4, 13)], [(-18, -14), (20, -8), (8, 17)], [(-24, 0), (0, -9), (24, 2), (-2, 9)], [(-14, -12), (12, -14), (18, 6), (-6, 15)]][i]
+    P(F, 0, 6, '#3a2270', gloss(), 1.8); from shapely.geometry import Polygon as Pg_; q = Pg_(F).buffer(-4.4); P(list(q.exterior.coords)[:-1], 5.6, 7.4, '#8f6fd0', gloss(), .5); [B(glow(1.4), True).add(tube([(*F[j], 6), (*F[j+1], 6)], .8, 6), '#efe2ff') for j in (0, 1)]
 def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
@@ -834,6 +964,7 @@ if __name__ == '__main__':
     elif hoja == 'mina': [grupo(lambda i=i: bloque_alto(i), 60+i*120, 60) for i in range(5)]; shoot(sys.argv[1], 0, 0, 600, 120, esc, 48, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-mina.webp
     elif hoja == 'xeno': grupo(xeno_v, 48, 40); grupo(xeno_a, 124, 40); shoot(sys.argv[1], 0, 0, 324, 80, esc, 48, alpha=True, expo=-.55, look='Medium High Contrast')   # fx-xeno.webp
     elif hoja in ('escenario', 'escenarioluz'): escenario(hoja != 'escenario'); shoot(sys.argv[1], -300, -300, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-escenario.webp
+    elif hoja == 'espejo': [grupo(lambda f=f: espejo(f), 110+f*220, 130) for f in range(3)]; [grupo(lambda i=i: casco_espejo(i), 695, 34+i*64) for i in range(4)]; shoot(sys.argv[1], 0, 0, 730, 260, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-espejo.webp: de Badeline
     elif hoja == 'fauces': [grupo(lambda ab=ab: fauces(ab), 170+i*340, 170) for i, ab in enumerate((1, .5, 0))]; shoot(sys.argv[1], 0, 0, 1020, 340, esc, 40, alpha=True, expo=.02, look='Medium High Contrast')   # fx-fauces.webp
     elif hoja == 'panuelo': [grupo(lambda i=i: panuelo(i == 0), 130+i*260, 130) for i in range(2)]; shoot(sys.argv[1], 0, 0, 520, 260, esc, 48, alpha=True, expo=-.05, look='Medium High Contrast')   # fx-panuelo.webp: en el aire y posado
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
@@ -845,7 +976,7 @@ if __name__ == '__main__':
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
     elif hoja == 'lugares': [grupo(f, 64+(i % 4)*128, 64+(i//4)*128) for i, f in enumerate(LUGARES)]; shoot(sys.argv[1], 0, 0, 512, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-lugares.webp: símbolos de los carteles de la base (ST_ICON en js/05-base.js)
     elif hoja == 'reino': [grupo(f, 64+(i % 5)*128, 64+(i//5)*128) for i, f in enumerate(REINO)]; shoot(sys.argv[1], 0, 0, 640, 512, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-reino.webp
-    elif hoja == 'iconos': [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS)]; shoot(sys.argv[1], 0, 0, 1024, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
+    elif hoja == 'iconos': d0 = int(os.environ.get('DESDE', 0)); [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS) if i >= d0]; shoot(sys.argv[1], 0, d0//8*128, 1024, 768, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)
     elif hoja == 'logo': grupo(logo, 450, 160); shoot(sys.argv[1], 0, 0, 900, 320, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # logo.webp: rótulo de la portada
     elif hoja == 'sala': gacha_sala(); shoot(sys.argv[1], 0, 0, 760, 380, esc, 48, expo=-.35, look='Medium High Contrast')   # gacha-sala.webp
     elif hoja == 'maquina': grupo(gacha_maq, 110, 190); grupo(gacha_manivela, 270, 70); [grupo(lambda m=m: capsula(m), 290, 200+k*110) for k, m in enumerate((-1, 1))]; shoot(sys.argv[1], 0, 0, 360, 380, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # gacha-maquina.webp

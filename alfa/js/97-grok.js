@@ -83,11 +83,16 @@ function gkTick(dt) {
   c.fire = 0.45 * (P.gkGpu || 1) * (c.fast ? 0.5 : 1);
   for (let k = 0; k < c.n; k++) {
     const p = gkRack(c, k), e = aiNearest(p.x, p.y, 1, 440)[0]; if (!e) continue;
-    damageEnemy(e, 18 * P.wDmg); rfx({ k: 'gkbeam', x: p.x, y: p.y - 6, tx: e.x, ty: e.y, life: 0.2 }); rkSparks(e.x, e.y, 2, 160, GK_B);
+    damageEnemy(e, 18 * P.wDmg); { const h = Math.atan2(e.y - p.y, e.x - p.x); rfx({ k: 'gkbeam', i: k, x: p.x + Math.cos(h) * 32, y: p.y + Math.sin(h) * 32, tx: e.x, ty: e.y, life: 0.24 }); } rkSparks(e.x, e.y, 2, 160, GK_B);
   }
 }
-function gkRackDraw(g, x, y, t, k, al, sc) {   // torre de servidores vista desde arriba: chapa, rejillas y filas de luces
-  if (efArmario(g, x, y, t, k, al, sc)) return;
+const GK_GIRO = new Map();
+function gkMira(Q, c, k, p) {   // hacia dónde apunta cada torreta (cada pantalla lo calcula): sigue al enemigo más cercano con un giro de motor, y barre despacio si no hay nadie
+  const id = players.indexOf(Q) * 10 + k, t = game.t, m = GK_GIRO.get(id), e = aiNearest(p.x, p.y, 1, 440)[0], q = e ? Math.atan2(e.y - p.y, e.x - p.x) : (m ? m.a : k * TAU / c.n + 0.785) + 0.012; if (!m || m.c !== c.id || t < m.t || t - m.t > 0.6) { const n = { a: k * TAU / c.n + 0.785, t, c: c.id }; GK_GIRO.set(id, n); return n.a; }
+  m.a += angDiff(q, m.a) * (1 - Math.exp(-11 * (t - m.t))); m.t = t; return m.a;
+}
+function gkRackDraw(g, x, y, t, k, al, sc, an = 0, tiro = 0) {   // torre de servidores vista desde arriba: chapa, rejillas y filas de luces
+  if (efTorre(g, x, y, t, k, al, sc, an, tiro)) return;
   g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.45)'; aiRR(g, -20, -12, 46, 32, 4); g.fill();   // sombra abajo a la derecha
   g.fillStyle = '#0f141c'; aiRR(g, -23, -16, 46, 32, 4); g.fill(); g.strokeStyle = '#64748b'; g.lineWidth = 2; g.stroke();
@@ -121,7 +126,7 @@ function gkGround(Q, cx, cy) {
       g.strokeStyle = '#334155'; g.lineWidth = 2; g.stroke();
       g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 2; j++) { const u = (t * 1.4 + j * 0.5 + k * 0.23) % 1, ix = (1 - u) * (1 - u) * x + 2 * (1 - u) * u * mx + u * u * qx, iy = (1 - u) * (1 - u) * y + 2 * (1 - u) * u * my + u * u * qy; g.globalAlpha = 0.9 * al; g.drawImage(rkGlowSpr(GK_B), ix - 7, iy - 7, 14, 14); }
       g.globalCompositeOperation = 'source-over';
-      gkRackDraw(g, x, y, t, k, al, 1.3);
+      let f = 0; for (const o of RFX) if (o.k === 'gkbeam' && o.i === k && Math.abs(o.x - p.x) < 50 && Math.abs(o.y - p.y) < 50) f = Math.max(f, 1 - o.t / o.life); gkRackDraw(g, x, y, t, k, al * Math.min(1, 0.55 + (c.age - 0.45) * 1.5), 1.3, gkMira(Q, c, k, p), f);
     } else {   // sombra que crece mientras cae
       const q = c.age / 0.45; g.globalAlpha = 0.5 * q; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 4, 26 * q, 18 * q, 0, 0, TAU); g.fill();
     }
@@ -134,12 +139,12 @@ function gkAir(Q, cx, cy) {
   if (st.id !== c.id) { st.id = c.id; st.land = 0; st.end = 0; rkGlow(c.x, c.y, 160, 0.35, GK_B); rfx({ k: 'gkboot', x: c.x, y: c.y, life: 1.6 }); }
   if (!st.land && c.age > 0.45) {   // aterrizaje de las torres: polvo, grietas y temblor
     st.land = 1; game.shake = Math.max(game.shake, 10);
-    for (let k = 0; k < c.n; k++) { const p = gkRack(c, k); rkRing(p.x, p.y, 8, 70, 0.4, 4, GK_W, 0); kjDust(p.x, p.y, 40, 0.8, 0, 0); kjCracks(p.x, p.y, 16, 60, 6, 2.5); rkSparks(p.x, p.y, 6, 260, GK_B); rkGlow(p.x, p.y, 60, 0.2, GK_B); }
+    for (let k = 0; k < c.n; k++) { const p = gkRack(c, k); rkRing(p.x, p.y, 8, 70, 0.4, 4, GK_W, 0); for (let j = 0; j < 5; j++) { const a = j * TAU / 5 + k; kjDust(p.x + Math.cos(a) * 50, p.y + Math.sin(a) * 46, 20, 0.7, Math.cos(a) * 70, Math.sin(a) * 70); } kjCracks(p.x, p.y, 16, 60, 6, 2.5); rkSparks(p.x, p.y, 6, 260, GK_B); rkGlow(p.x, p.y, 60, 0.2, GK_B); }
   }
   if (!st.end && c.t <= 0) { st.end = 1; for (let k = 0; k < c.n; k++) { const p = gkRack(c, k); rkSparks(p.x, p.y, 8, 200, GK_W); rkSmoke(p.x, p.y, 22, 1.2, 30); } }
   if (c.age < 0.45) {   // las torres caen del cielo
     const q = c.age / 0.45, sc = 3 - q * 1.7, lift = (1 - q) * (1 - q) * 160;
-    for (let k = 0; k < c.n; k++) { const p = gkRack(c, k); gkRackDraw(ctx, p.x - cx, p.y - cy - lift, game.t, k, Math.min(1, q * 2), sc); }
+    for (let k = 0; k < c.n; k++) { const p = gkRack(c, k); gkRackDraw(ctx, p.x - cx, p.y - cy - lift, game.t, k, Math.min(1, q * 2), sc, k * TAU / c.n + 0.785); }
   }
 }
 
@@ -179,8 +184,9 @@ aiReg('gk', {
       g.fillStyle = '#f8fafc'; g.fillText(o.s, 0, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'gkbeam') {   // rayo de la torre al mob
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const tx = o.tx - o.x + x, ty = o.ty - o.y + y, al = 1 - f;
-      g.globalAlpha = 0.5 * al; g.strokeStyle = `rgb(${GK_B})`; g.lineWidth = 8; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = `rgb(${GK_W})`; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
+      const L = Math.hypot(tx - x, ty - y), w = 5.5 * al * al + 0.6; g.save(); g.translate(x, y); g.rotate(Math.atan2(ty - y, tx - x)); g.globalAlpha = 0.9 * al; g.drawImage(cdSoft('70,140,255'), -L * 0.12, -20 * al - 5, L * 1.24, 40 * al + 10);   // haz: halo azul, filo blanco que se afina y un par de anillos que lo recorren
+      for (const [c, m] of [['#4f9dff', 1], ['#eaf3ff', 0.45]]) { g.fillStyle = c; g.globalAlpha = al; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(L * 0.1, -w * m, L * 0.5, -w * m); g.quadraticCurveTo(L * 0.92, -w * m, L, 0); g.quadraticCurveTo(L * 0.92, w * m, L * 0.5, w * m); g.quadraticCurveTo(L * 0.1, w * m, -4, 0); g.fill(); }
+      g.strokeStyle = '#bcd8ff'; g.lineWidth = 1.6; for (const q of [0.25, 0.6]) { const X = L * Math.min(1, q * 0.4 + f * 1.1); g.globalAlpha = al * 0.8; g.beginPath(); g.ellipse(X, 0, 2.6, 9 * (0.5 + f), 0, 0, TAU); g.stroke(); } g.restore();
       g.globalAlpha = 0.7 * al; g.drawImage(rkGlowSpr(GK_B), tx - 10, ty - 10, 20, 20); g.drawImage(rkGlowSpr(GK_W), x - 12, y - 12, 24, 24); g.restore();
     } else if (k === 'gkboot') {   // arranque del superordenador: texto de consola sobre la zona
       const al = f < 0.1 ? f / 0.1 : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, n = Math.min(3, Math.floor(f * 8));

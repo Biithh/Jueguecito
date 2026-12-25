@@ -446,7 +446,7 @@ function abilityBody() {
     else { const x = P.x + Math.cos(P.angle) * 30, y = P.y + Math.sin(P.angle) * 30; zones.push({ type: 'egg', x, y, r: 12, t: 0, life: 0.7 }); later(0.7, () => { for (let k = 0; k < (P.kittens || 1); k++) spawnKitten(x + k * 18, y); burst(x, y, '#fef3c7', 10, 140, 3); sfx('pickup'); }); }
   }
   else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false, fx: 'greenfire' }); sfx('magic'); }
-  else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
+  else if (id === 'tron') { const sx = P.x, sy = P.y; H.dash(260, 50, '#22d3ee'); tzSalto(sx, sy); }
   else if (id === 'dio') { diKnivesFx(P); H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
   else if (id === 'capitan' && P.titan > 0) titanGrab();   // en forma de titán: agarra a un enemigo y lo lanza
   else if (id === 'doraemon') drDoor();
@@ -456,7 +456,7 @@ function abilityBody() {
   else if (id === 'chatgpt') { H.clones(P.moreHallu ? 4 : 2, 6 + (P.halluLong || 0)); for (const a of allies) if (a.clone && a.c === P.c) a.hallu = true; gtHalluFx(P); addText(P.x, P.y - 50, 'Alucinando…', '#6ee7b7', 15, true, 0.9); }
   else if (id === 'duo') { const R = 300 * (P.yellPow || 1); for (const e of coneHit(R, 1.3, 20 * P.wDmg, 30, false)) { stun(e, 2 + ((P.yellPow || 1) - 1) * 2); } slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.3, range: R, t: 0, life: 0.35, style: 'shock', color: '#58cc02' }); sfx('whistle'); }   // las notificaciones y campanas las dibuja 51-duo.js
   else if (id === 'vegeta') { const big = P.ssjBlue ? 1.6 : 1; bulletOut(P.x + Math.cos(P.angle) * 20, P.y + Math.sin(P.angle) * 20, P.angle, 520, 90 * P.wDmg, { life: 1.4, r: 20 * big, color: P.ssjBlue ? '#38bdf8' : '#93c5fd', knock: 20, style: 'hadou', boom: { r: 150 * big, k: 1.5 } }); vgBigBangCast(P); sfx('zap'); }
-  else if (id === 'mecamaru') { const t = H.aim(450); mmDrop(t.x, t.y); later(0.8, () => { explosionAt(t.x, t.y, 80 * P.wDmg, 120, '#94a3b8'); game.shake = Math.max(game.shake, 8);
+  else if (id === 'mecamaru') { const t = H.aim(450); mmDrop(t.x, t.y); later(0.8, () => { explosionAt(t.x, t.y, 80 * P.wDmg, 120, '#8b7355'); game.shake = Math.max(game.shake, 8);
       const mine = zones.filter(z => z.o === P && z.type === 'eng' && z.robot).sort((a, b) => b.t - a.t); if (mine.length >= (P.robotMax || 2)) mine[0].life = mine[0].t;
       zones.push({ type: 'eng', kind: 'sentry', robot: true, lvl: 2, x: t.x, y: t.y, r: 18, t: 0, life: 12 * (P.robotLong || 1), cd: 0, ang: P.angle, rk: 0, mini: true }); }); }
   else if (id === 'broly') { H.charge(340 * (P.chargePow || 1), 70, '#4ade80', { onEnd: () => { H.nova(140, 40, '#4ade80', 1 + ((P.chargePow || 1) - 1) * 2.5); if (P.brolyBeam) brolyBeam(); } }); }

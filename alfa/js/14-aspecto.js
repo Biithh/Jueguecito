@@ -864,7 +864,7 @@ function drawHero(c, x, y, a, o) {
   HAND_BUSY = fnBusy(o.pl);
   if (o.tend) { }   // tendido: las manos y el arma van aparte
   else if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
-  else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
+  else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slash' && c.id === 'kai' && artGet('fx-filos')) && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs) { ctx.save(); ctx.rotate(hs.rot); ctx.scale(hs.sc, hs.sc); H.weapon(g); ctx.restore(); } else H.weapon(g);
   }
@@ -1397,6 +1397,8 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   const AB = animBody(P); drawAnimFx(P, x, y, 'under');
   const VB = vdBody(P, vdTick(P));   // inercia, embestida y retroceso (131-vida.js)
   ctx.save(); ctx.translate(x + VB.dx, y + VB.dy); ctx.rotate(VB.sa); ctx.scale(VB.sx, VB.sy); ctx.rotate(-VB.sa); ctx.translate(-x, -y);
+  if (P.flyF > 0 && c.id === 'furia') { const k = furiaAlto(P), z = 1 + 0.2 * k; ctx.translate(x - 5 * k, y - (24 + 3 * Math.sin(game.t * 5)) * k); ctx.scale(z, z); ctx.translate(-x, -y); }   // Desdentao en el aire: más cerca de la cámara, separado de su sombra
+  if (P.champT) { const z = maCrece(P); if (z !== 1) { ctx.translate(x, y); ctx.scale(z, z); ctx.translate(-x, -y); } }   // Mario tras el champiñón
   if (AB) { ctx.save(); ctx.translate(x + AB.dx * Math.cos(a), y + AB.dx * Math.sin(a) - AB.lift); ctx.scale(AB.sc, AB.sc); ctx.translate(-x, -y); if (AB.alpha < 1) ctx.globalAlpha *= AB.alpha; }
   const IR = c.id === 'reyhielo' ? iceRageLook(P) : null;   // Rey Hielo enfadado y volando durante su ulti
   if (IR) drawIceKingRageUnder(P, x, y, IR);
@@ -1678,7 +1680,8 @@ function drawSlash(s, cx, cy) {
     // la espada (o martillo) girando
     ctx.save(); ctx.translate(x, y); ctx.rotate(cur);
     const L = s.range * 0.95;
-    if (id === 'paladin') {   // el martillo-cohete del cruzado: mango largo, cabeza enorme con bordes dorados y propulsor
+    if (id === 'medico' && artGet('fx-filos')) { }   // la sierra la lleva en la mano (16-animaciones.js, 'slash')
+    else if (id === 'paladin') {   // el martillo-cohete del cruzado: mango largo, cabeza enorme con bordes dorados y propulsor
       if (efMazo(ctx, 0, L - 14, 50)) { for (const q of [-1, 0, 1]) efLengua(ctx, 'azul', L - 36, q * 7, 26 + 8 * Math.sin(game.t * 40 + q * 2), Math.PI, game.t + q, 0.9); } else {
       ctx.fillStyle = '#334155'; ctx.fillRect(8, -3.5, L - 26, 7); ctx.fillStyle = '#ca8a04'; for (let k = 20; k < L - 30; k += 18) ctx.fillRect(k, -3.5, 4, 7);
       const hx = L - 30, hw = 34, hh = 46; ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.fillRect(hx, -hh / 2, hw, hh); ctx.strokeRect(hx, -hh / 2, hw, hh);
@@ -2410,7 +2413,7 @@ function render() {
   // aliados de la Grieta
   const rot = [];   // sitios ya ocupados por una barra: si dos aliados se juntan, la segunda sube
   for (const al of allies) {
-    const x = al.x - cx, y = al.y - cy;
+    const [ax, ay] = al.badeline && al.bt0 ? mlBadeSitio(al) : [al.x, al.y], x = ax - cx, y = ay - cy;
     if (al.dummyAlly) {   // muñeco aliado: poste azul con una cruz, y su vida encima
       if (al.home) { al.x = al.home[0]; al.y = al.home[1]; }
       if (drawMuneco(x, y + 2, 2, 0.72, 0, 0)) { efVidaAliado(ctx, x, y - 50, 44, al.hp / al.maxHp, al.hp / al.maxHp < 0.6 ? '#facc15' : '#4ade80', 'Aliado'); continue; }
@@ -2419,8 +2422,9 @@ function render() {
       const f = al.hp / al.maxHp; ctx.fillStyle = 'rgba(0,0,0,.65)'; rrect(x - 24, y - 38, 48, 8, 4); ctx.fill(); ctx.fillStyle = f < 0.6 ? '#facc15' : '#4ade80'; rrect(x - 22, y - 36, 44 * f, 4, 2); ctx.fill();
       ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(16,20,44,.85)'; ctx.lineWidth = 3; ctx.strokeText('Aliado', x, y + 34); ctx.fillText('Aliado', x, y + 34); continue;
     }
+    const bu = al.badeline && al.bt0 ? al.bt0 - al.t : 9; if (bu < 0.52) continue;   // Badeline aún está dentro del espejo (86-madeline.js)
     efAura(ctx, x, y, al.r + 13, al.imp ? '#ff4a42' : al.nieve ? '#7fd0ff' : '#b06cff', 0.75 + 0.2 * Math.sin(game.t * 4), game.t);
-    if (al.nieve) efMuneco(ctx, al, x, y); else drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu });
+    if (al.nieve) efMuneco(ctx, al, x, y); else drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, scale: bu < 0.86 ? 0.35 + 0.65 * easeOut((bu - 0.52) / 0.34) : 1 });
     let ry = y - al.r - 16; for (let k = 0; k < 6 && rot.some(q => Math.abs(q[0] - x) < 74 && Math.abs(q[1] - ry) < 21); k++) ry -= 21; if (!al.imp && players.some(q => Math.abs(q.x - al.x) < 74 && q.y - cy > ry - 44 && q.y - cy < ry + 20)) ry = y + al.r + 28; rot.push([x, ry]);   // si el jugador lo taparía, la etiqueta baja
 
     efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : al.nieve ? '#4fb4ee' : '#a95cff', al.imp || !al.badeline && allies.filter(o => o.c && al.c && o.c.name === al.c.name && !o.badeline).length > 1 ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.nieve ? 'Muñeco de nieve' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
@@ -2751,7 +2755,7 @@ glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
   if (P.emote) drawEmoteBubble(P.x - cx, P.y - cy - P.r - 46, P.emote);
   if (P.inkBeam) {
     const b = P.inkBeam, fade = Math.min(1, b.t * 3, (b.total - b.t) * 6 + 0.3);
-    if (!efTintero(ctx, P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade)) drawBeam(P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, 'ink');
+    if (!efTintero(ctx, P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, b.total - b.t)) drawBeam(P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, 'ink');
   }
   if (P === players[0]) drawHealBeams(cx, cy);
   drawPlayer(cx, cy);
@@ -2983,7 +2987,7 @@ function drawHud() {
   ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
   const nw = Math.min(vw * 0.62, hnw); ctx.fillText(c.name, vx + 2, hy + 41, nw);
-  ctx.fillStyle = hudClaro(c.color); ctx.font = '13px Segoe UI, sans-serif';
+  ctx.fillStyle = hudClaro(c.color); ctx.font = hudEst() ? '600 15px Segoe UI, sans-serif' : '13px Segoe UI, sans-serif';
   ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
   hudMedalla(hx + 23, hy + 27, 29, c, P.xp / P.xpNext, P.level);
   }
@@ -3112,7 +3116,7 @@ function drawHud() {
   panel(tx - tw / 2, 18, tw, 60);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   ctx.fillText(fmtTime(game.t), tx, 44);
-  ctx.font = '13px Segoe UI, sans-serif';
+  ctx.font = est ? '600 15.5px Segoe UI, sans-serif' : '13px Segoe UI, sans-serif';
   let sub;
   if (game.phase === 'fight') { ctx.fillStyle = '#8e98a6'; sub = `Oleada ${game.wave} · descanso en ${Math.ceil(game.phaseT)} s`; }
   else if (game.phase === 'rest') { ctx.fillStyle = '#4ade80'; sub = `Descanso · oleada ${game.wave + 1} en ${Math.ceil(game.phaseT)} s`; }

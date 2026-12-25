@@ -36,9 +36,21 @@ function gwRushTick(Q) {
   if (r.hitT) for (const e of r.hitT.keys()) if (!Q._gwR.seen.has(e)) { Q._gwR.seen.add(e); const ber = Q.berserkW > 0; gwMark(e.x, e.y, Q.angle + 0.7, e.r * 2.4, ber, 0.5); if (!ber) gwMark(e.x, e.y, Q.angle - 0.7, e.r * 2.4, ber, 0.5); rkSparks(e.x, e.y, 6, 320, ber ? GW_RED : GW_STEEL); rkGlow(e.x, e.y, 50, 0.15, GW_STEEL); game.shake = Math.max(game.shake, 4); }
 }
 function gwDashTick(Q) {   // lanzamiento rápido (C): bala humana con estela
-  const d = Q.dash; if (!d || !d.charge) { if (Q._gwD) { Q._gwD = 0; const x = Q.x, y = Q.y; for (const s of [-1, 1]) gwMark(x + Math.cos(Q.angle) * 30, y + Math.sin(Q.angle) * 30, Q.angle + s * 0.8, 60, Q.berserkW > 0, 0.6); rkRing(x, y, 8, 110, 0.35, 5, GW_STEEL, 0); hkRocks(x, y, 8, 200); hkDust(x, y, 4, 12, 120); game.shake = Math.max(game.shake, 7); } return; }
+  const d = Q.dash; if (!d || !d.charge) { if (Q._gwD) { Q._gwD = 0; Q._gwP = null; for (const o of RFX) if (o.k === 'gwbala' && o.o === Q) o.fin = 1; const x = Q.x, y = Q.y; for (const s of [-1, 1]) gwMark(x + Math.cos(Q.angle) * 30, y + Math.sin(Q.angle) * 30, Q.angle + s * 0.8, 60, Q.berserkW > 0, 0.6); rkRing(x, y, 8, 110, 0.35, 5, GW_STEEL, 0); hkRocks(x, y, 8, 200); hkDust(x, y, 4, 12, 120); game.shake = Math.max(game.shake, 7); } return; }
   if (!Q._gwD) { Q._gwD = 1; rkRing(Q.x, Q.y, 10, 80, 0.3, 6, GW_GOLD, 0); hkDust(Q.x, Q.y, 5, 10, 120); }
-  const a = Math.atan2(d.vy, d.vx); rfx({ k: 'gwghost', o: Q, x: Q.x, y: Q.y, a, life: 0.22 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a, life: 0.25 });
+  const a = Math.atan2(d.vy, d.vx); const G = Q._gwP || [-1e9, 0]; if (Math.hypot(Q.x - G[0], Q.y - G[1]) > 74) { Q._gwP = [Q.x, Q.y]; rfx({ k: 'gwghost', o: Q, x: Q.x - Math.cos(a) * 34, y: Q.y - Math.sin(a) * 34, a, life: 0.2 }); hkDust(Q.x - Math.cos(a) * 20, Q.y - Math.sin(a) * 20, 1, 9, 60, 0.7); }
+  gwEstela(Q, a);
+}
+
+function gwEstela(Q, a) {   // una sola estela por lanzamiento: guarda de dónde sale y se estira con él
+  let e = null; for (const o of RFX) if (o.k === 'gwbala' && o.o === Q && !o.fin) e = o; if (!e) rfx(e = { k: 'gwbala', o: Q, x: Q.x, y: Q.y, a, life: 0.5 }); e.x2 = Q.x; e.y2 = Q.y; e.t = 0; e.red = Q.berserkW > 0 ? 1 : 0;
+}
+function gwBala(g, o, x, y, f) {   // aire partido por seis cuchillas: surcos de acero largos y afilados, un cono de aire delante y el rastro del traje
+  const X = x + o.x2 - o.x, Y = y + o.y2 - o.y, L = Math.hypot(X - x, Y - y), al = 1 - f, C = Math.cos(o.a), Z = Math.sin(o.a), low = OPT.fx === 'bajo', len = Math.min(L, 260) * (1 - 0.6 * f); if (L < 6) return; g.save();
+  g.translate(X, Y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * al; g.drawImage(cdSoft(o.red ? '255,60,40' : '240,196,60'), -len, -26, len * 1.12, 52); g.globalCompositeOperation = 'source-over';
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const v = s * (9 + i * 5.5), k = 0.72 + 0.28 * srnd(i + (s > 0 ? 3 : 0), 7101), w = Math.sin(game.t * 26 + i * 2) * 1.2; g.globalAlpha = al * 0.55; g.strokeStyle = o.red ? '#5a0d0d' : '#2c3646'; g.lineWidth = 5.4 * al; efPua(g, 18, v, -len * k, v * 0.5 + w); g.globalAlpha = al; g.strokeStyle = o.red ? '#ffb4a4' : '#f4f8ff'; g.lineWidth = 3 * al; efPua(g, 18, v, -len * k * 0.94, v * 0.5 + w); }
+  if (!o.fin && f < 0.1) { g.globalAlpha = 0.85; g.strokeStyle = '#ffffff'; g.lineWidth = 3; for (const [r, c] of low ? [[40, 0.7]] : [[40, 0.75], [54, 0.5]]) efCurvo(g, 2, 0, r + 2 * Math.sin(game.t * 40), -c, c); }   // el aire se comprime delante de las garras
+  g.restore();
 }
 
 // ---------------------------------------------------------------- Frenesí (ulti)
@@ -80,6 +92,7 @@ function drawGarrasAir(cx, cy) {
       g.restore();
     }
     else if (o.k === 'gwghost') lgSilueta(g, o, x, y, o.a, 0.5 * (1 - f), GW_GOLD, 'garras');
+    else if (o.k === 'gwbala') gwBala(g, o, x, y, f);
     else if (o.k === 'gwstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${GW_GOLD})`; g.lineWidth = 10 * (1 - f); g.lineCap = 'round'; efPua(g, x, y, x - Math.cos(o.a) * 40, y - Math.sin(o.a) * 40); g.restore(); }
     else if (o.k === 'gwdrop') { g.globalAlpha = 1 - f; g.fillStyle = '#991b1b'; g.beginPath(); g.arc(x, y, 2, 0, TAU); g.fill(); }
     else if (o.k === 'gwheal') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.8; g.fillStyle = '#bbf7d0'; gmTwinkle(g, x, y - f * 10, 3); g.restore(); }

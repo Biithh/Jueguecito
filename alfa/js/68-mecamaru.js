@@ -17,7 +17,7 @@ function mmMuzzle() { const a = P.angle, x = P.x + Math.cos(a) * 26 + Math.cos(a
 
 // ---------------------------------------------------------------- robots que caen del cielo (habilidad)
 function mmDrop(x, y) { rfx({ k: 'mmdrop', x, y, life: 0.8 }); }
-function mmLand(x, y) { rkGlow(x, y, 120, 0.3, MM_BLUE); rkRing(x, y, 10, 130, 0.45, 6, '203,213,225', 0); for (let i = 0; i < 8; i++) rkSmoke(x + rand(-30, 30), y + rand(-30, 30), rand(18, 28), rand(0.7, 1.1), 30); for (let i = 0; i < 6; i++) rkChunk(x, y, Math.random() * TAU, rand(120, 240), '#64748b'); rkSparks(x, y, 10, 300, MM_CORE); }
+function mmLand(x, y) { rkGlow(x, y, 120, 0.3, MM_BLUE); rkRing(x, y, 10, 130, 0.45, 6, '203,213,225', 0); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + rand(0, 0.6); rkSmoke(x + Math.cos(a) * 52, y + Math.sin(a) * 52, rand(16, 24), rand(0.5, 0.8), 26); }; for (let i = 0; i < 6; i++) rkChunk(x, y, Math.random() * TAU, rand(120, 240), '#64748b'); rkSparks(x, y, 10, 300, MM_CORE); }
 function drawMmRobotFx(z, cx, cy) {   // propulsores y ojo que escanea sobre el robot ya en el suelo
   const g = ctx, x = z.x - cx, y = z.y - cy, a = z.ang || 0, k = Math.min(1, z.t * 4, (z.life - z.t) * 2);
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * k;

@@ -193,9 +193,21 @@ def main():
     for px, py in [(1360, 770), (1500, 770), (1360, 950), (1500, 950), (580, 770), (440, 770), (580, 950), (440, 950)]: bench(px+70, py+(12 if py < 860 else -12), math.pi/2)
     banners(); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
     prados()
+    boca_canal()
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
 
 # ---------------------------------------------------------------- mobiliario
+def sector(x, y, r0, r1, a0, a1, n=40): t = np.linspace(a0, a1, n); return Polygon([(x+math.cos(a)*r1, y+math.sin(a)*r1) for a in t]+[(x+math.cos(a)*r0, y+math.sin(a)*r0) for a in t[::-1]])
+def boca_canal():   # por dónde se va el agua: bóveda de dovelas que asoma del muro, y reja de hierro
+    seed(777); L = ['#d9cbb0', '#c9b99b', '#e6dac2', '#cfc0a2']; fe = mat('hierro', .45, .75, noise=.2, bump=.15, bscale=20); cx, cy = 2541, 300
+    slab(sector(cx, cy, 0, 30, math.pi/2, math.pi*1.5), 44, 62, '#b8a888', stone(), 3)
+    for i in range(9):   # dovelas en abanico, la clave más grande
+        a0 = math.pi/2+i*math.pi/9; q = i == 4; B(stone()).add(prism(sector(cx, cy, 25, 47 if q else 41, a0+.022, a0+math.pi/9-.022, 6), 40, 78 if q else 70+RNG.uniform(-2, 2), 3.4), '#efe4cc' if q else pick(L))
+    for q in (-1, 1): B(stone()).add(tr(cbox(30, 17, 74, 3.4), cx-14, cy+q*46, -14), pick(L)); B(stone(), True).add(tr(lathe([(10, 0), (11, 4), (6.4, 8), (7.4, 13), (.5, 22)], 14), cx-16, cy+q*46, 60), '#efe4cc')
+    for i in range(7):   # barrotes que bajan de la bóveda al agua
+        y = cy-27+i*9; x = cx-math.sqrt(max(0, 41**2-(y-cy)**2)); B(fe, True).add(tube(cur([(x+3, y, 58), (x-4, y, 54), (x-12, y, 28), (x-15, y, -14)], 4), 1.9, 9), '#3a3f4a')
+    B(fe, True).add(tube([(cx-math.sqrt(max(0, 41**2-u*u))-11.5, cy+u, 30) for u in np.linspace(-28, 28, 15)], 1.7, 8), '#3a3f4a')
+    B(mat('hondo', .9), True).add(tr(cbox(34, 58, 1, .1), cx-22, cy, -9.3), '#0c2a3a')   # la sombra del túnel sobre el agua
 def cascada(canal, isl):   # el desagüe del estanque: arco en la muralla, pretiles y salto de agua al mar de nubes
     L = ['#d9cbb0', '#c9b99b', '#e6dac2']; fuera = canal.intersection(sbox(2590, 0, 2674, H)); slab(canal.buffer(6).intersection(sbox(2500, 0, 2676, H)), -60, -22, '#5d6a70', stone(), 1); pool(fuera, -13, water(), 14, 4)
     for x in (2538, 2622):   # bocas del arco a los dos lados del muro

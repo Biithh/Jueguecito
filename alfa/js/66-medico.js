@@ -78,10 +78,9 @@ function drawMedicoAir(cx, cy) {
     else if (o.k === 'mdvida') { const Q = o.o; if (!Q) continue; g.save(); g.globalCompositeOperation = 'lighter'; const X = Q.x - cx, Y = Q.y - cy, L = Math.hypot(X - x, Y - y) || 1, nx = -(Y - y) / L, ny = (X - x) / L, en = u => { const e = u * u * (3 - 2 * u), b = Math.sin(e * Math.PI) * o.h; return [x + (X - x) * e + nx * b, y + (Y - y) * e + ny * b]; }; for (let i = 6; i >= 0; i--) { const u = f - i * 0.05; if (u < 0) continue; const p = en(u), s = o.s * (1 - i * 0.12) * (i ? 1.5 : 2.4); g.globalAlpha = (i ? 0.5 * (1 - i / 7) : 1) * Math.min(1, (1 - f) * 5); g.drawImage(cdSoft(i ? '255,70,80' : '255,214,205'), p[0] - s, p[1] - s, s * 2, s * 2); } g.restore(); }
     else if (o.k === 'mddrop') { g.globalAlpha = Math.min(1, (1 - f) * 2.5); lgGota(g, x, y - o.z, o.s * 1.4, o.vx, (o.vy || 0) - (o.vz || 0), rgbHex(MD_BLUE), 1); }
     else if (o.k === 'mdglass') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = 'rgba(226,232,240,.9)'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(4, -1); g.lineTo(0, 3); g.closePath(); g.fill(); g.restore(); }
-    else if (o.k === 'mdsaw') {   // la sierra barre el arco: dientes que giran
-      const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), a = o.a - 0.8 + 1.6 * p, R = 62, px = qx + Math.cos(a) * R, py = qy + Math.sin(a) * R;
-      g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#e5e7eb'; g.lineWidth = 12; g.lineCap = 'round'; efCurvo(g, qx, qy, R, o.a - 0.8, a);
-      g.globalAlpha = 1 - f * 0.5; g.translate(px, py); g.rotate(game.t * 30); g.fillStyle = '#d1d5db'; g.strokeStyle = '#475569'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 20; i++) { const aa = i / 20 * TAU, r = i % 2 ? 9 : 12; g.lineTo(Math.cos(aa) * r, Math.sin(aa) * r); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#64748b'; g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fill(); g.restore();
+    else if (o.k === 'mdsaw') {   // el rastro de los dientes: tres surcos aserrados que siguen el barrido y se borran
+      const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), a0 = o.a - 0.8, n = OPT.fx === 'bajo' ? 1 : 3; g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+      for (let k = 0; k < n; k++) { g.globalAlpha = (0.85 - k * 0.22) * (1 - f); g.strokeStyle = k ? '#c6d8ea' : '#ffffff'; g.lineWidth = 2.4 - k * 0.5; g.beginPath(); const m = Math.ceil(26 * p); for (let i = Math.floor(m * f * 0.8); i <= m; i++) { const a = a0 + 1.6 * i / 26, R = 82 - k * 17 + (i % 2 ? 3.4 : -3.4); g.lineTo(qx + Math.cos(a) * R, qy + Math.sin(a) * R); } g.stroke(); } g.restore();
     }
   }
   g.globalAlpha = 1;

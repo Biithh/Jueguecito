@@ -164,7 +164,8 @@ function mbTick(dt) {
 
 // ---------------------------------------------------------------- dibujo
 function mbCheque(g, x, y, s, al, som) {   // cheque gigante visto desde arriba
-  const im = artGet('fx-cheque'); if (im) { const so = efHoja('fx-cheque', '#000000', 256, 124), W = 214 * s, H = W * 248 / 512; g.save(); if (so) { g.globalAlpha = al * 0.34; g.drawImage(so, x - W / 2 + 7 + (som || 0) * 0.3, y - H / 2 + 11 + (som || 0), W, H); } g.globalAlpha = al;
+  const im = artGet('fx-cheque'); if (im) { const so = efHoja('fx-cheque', '#000000', 256, 124), W = 214 * s, H = W * 248 / 512; g.save(); if (so) { const z = som || 0, q = Math.min(1, z / 34), X = x + 7 + z * 0.3, Y = y + 11 + z; if (q < 1) { g.globalAlpha = al * 0.34 * (1 - q); g.drawImage(so, X - W / 2, Y - H / 2, W, H); } if (q > 0) { const n = cdSoft('0,0,0'); g.globalAlpha = al * 0.34 * q; for (const o of [-0.24, 0, 0.24]) g.drawImage(n, X + o * W - W * 0.42, Y - H * 0.85, W * 0.84, H * 1.7); }   // cerca del suelo la sombra es nítida; en lo alto se difumina
+    } g.globalAlpha = al;
     // papel grande: se comba y ondea al caer, y al posarse solo respira por las esquinas
     const N = 22, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, amp = (4 + Math.min(1, (som || 0) / 90) * 15) * s, wt = game.t * 7;
     const F = u => Math.sin(u * 5.2 - wt) * amp * (0.35 + Math.abs(u - 0.5) * 1.3);

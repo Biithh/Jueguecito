@@ -28,7 +28,7 @@ function fePortal(g, x, y, R, t, low) {   // al salirse: el portal de vuelta, co
 }
 function fePinta(cv, o, t) {
   const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const k = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d'), low = OPT.fx === 'bajo'; if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); } g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high';
-  const e = easeOut(clamp(t / 0.9, 0, 1)), alto = W < 560 && H > 200, HE = alto ? H - 104 : H, u = HE / (alto ? 150 : 168), hx = W * (alto ? 0.27 : o.modo === 'vuelve' ? 0.17 : 0.15), hy = HE * (alto ? 0.6 : 0.56), z = 1.5 * u * (1.16 - 0.16 * e) * Math.max(1, W / (900 * u) * 0.9), F = o.F;
+  const e = easeOut(clamp(t / 0.9, 0, 1)), alto = W < 560 && H > 200, HE = alto ? H - 114 : H, u = HE / (alto ? 150 : 168), hx = W * (alto ? 0.27 : o.modo === 'vuelve' ? 0.17 : 0.15), hy = HE * (alto ? 0.6 : 0.56), z = 1.5 * u * (1.16 - 0.16 * e) * Math.max(1, W / (900 * u) * 0.9), F = o.F;
   // el suelo: ampliado y centrado en el personaje; las orillas que falten se rellenan estirando el propio cuadro
   let x0 = o.px - hx / z, y0 = o.py - hy / z; const vw = W / z, vh = H / z; x0 = clamp(x0, 0, Math.max(0, VW - vw)); y0 = clamp(y0, 0, Math.max(0, VH - vh)); g.drawImage(F.c, x0 * F.k, y0 * F.k, Math.min(vw, VW) * F.k, vh * F.k, 0, 0, W, H);
   const oro = o.modo === 'record', tin = oro ? '120,74,8' : o.modo === 'cae' ? '96,10,18' : '16,30,70'; g.fillStyle = `rgba(${tin},.3)`; g.fillRect(0, 0, W, H);

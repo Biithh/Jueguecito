@@ -291,4 +291,20 @@ def copon(out):   # la copa encendida del árbol rojo, con algo de nieve posada
 def ascuas():   # las llamas vivas de la puerta y del castillo, a la escala de su brasero y sin pisar los tejados
     for f in DATA['fuego']:
         if f[2] in (19, 21) and 1500 < f[0] < 1700: f[1] += 12 if f[2] == 21 else 8; f[2] = round(f[2]*.68)
-if __name__ == '__main__': correr('nieve', [vias, muro, castillo, lago_, aldea, rojo, termas, cueva, arroyo, lenadores, menhires, mas_alla, pinar, suelo_, ascuas], {'piezas': piezas, 'copon': copon})
+def plazuela():   # donde se juntan los tres senderos: plazoleta medio enterrada, con dos corros de losas y un copo de hielo encastrado en pizarra. Es llana, se anda por encima
+    seed(606); x, y = 1582, 1790; g = [gz(x+math.cos(a)*r, y+math.sin(a)*r) for r in (0, 40, 80, 104) for a in np.linspace(0, TAU, 9)[:-1]]; z = float(np.percentile(g, 90))+4; R_ = random.Random(6)
+    for r0, r1, n, f in ((64, 87, 18, .06), (91, 113, 24, .3)):
+        for i in range(n):
+            if R_.random() < f: continue
+            a0, a1 = i*TAU/n+.018, (i+1)*TAU/n-.018; q = 5; o = [(x+math.cos(a)*r1, y+math.sin(a)*r1) for a in np.linspace(a0, a1, q)]+[(x+math.cos(a)*r0, y+math.sin(a)*r0) for a in np.linspace(a1, a0, q)]; h = R_.uniform(-1.4, 1.2); B(stone()).add(prism([(px+R_.uniform(-1.3, 1.3), py+R_.uniform(-1.3, 1.3)) for px, py in o], z-14, z+1+h, 1.8), pick(PI, .07))
+    B(stone(), True).add(tr(lathe([(61, -16), (61, 4), (58.5, 6), (55, 6), (53.6, 4), (.3, 4)], 72), x, y, z), '#59616f'); slab(circle(x, y, 53, 72), z+3.4, z+4.6, '#3f4a5e', gloss(), .3); [B(metal(), True).add(tr(torus(r, w, 90, 8), x, y, z+h), '#b9c6d6') for r, w, h in ((57, 1.5, 6.4), (48.5, .8, 5))]
+    ice = mat('hielocopo', .12, noise=.06, ao=.5, coat=1, emit=.35); az = lambda P_, w, c='#bfe8ff', h=0: [B(ice, True).add(tr(prism(LineString(P_).buffer(w, cap_style=2), 0, 2.6+h, .8), x, y, z+4.4), c)]
+    for k in range(6):
+        a = k*TAU/6+math.pi/6; u = lambda d, e=0: (math.cos(a)*d-math.sin(a)*e, math.sin(a)*d+math.cos(a)*e); az([u(9), u(43)], 1.9)
+        for d, l in ((17, 7), (26, 11), (35, 6.6)): [az([u(d, s*1), u(d+l*.62, s*l)], 1.5) for s in (-1, 1)]
+        B(ice).add(tr(prism(Polygon([u(47.4), u(42.4, 3.4), u(37.6), u(42.4, -3.4)]), 0, 4, 1.2), x, y, z+4.4), '#e6f8ff'); b = a+math.pi/6; B(ice).add(tr(prism(Polygon([(math.cos(b)*22, math.sin(b)*22), (math.cos(b+.2)*15.5, math.sin(b+.2)*15.5), (math.cos(b)*10, math.sin(b)*10), (math.cos(b-.2)*15.5, math.sin(b-.2)*15.5)]), 0, 3, .9), x, y, z+4.4), '#8fd0f4')
+        B(metal(), True).add(tr(ball(1.7, 10), x+math.cos(b)*42, y+math.sin(b)*42, z+5), '#d7e2ee')
+    B(ice).add(tr(prism(circle(0, 0, 8, 6), 0, 5, 1.8), x, y, z+4.4), '#ffffff'); luz(x, y, 120, '150,220,255', .14)
+    for a, d, r, s, l in ((2.5, 104, 34, .2, 1.5), (2.05, 86, 20, .2, 1.3), (-.5, 108, 30, .22, 1.5), (-.15, 92, 15, .24, 1.2), (4.0, 112, 26, .24, 1.4), (1.1, 116, 22, .24, 1.3)): monton(x+math.cos(a)*d, y+math.sin(a)*d, r, z-1, s, l, a+math.pi/2)
+    for i in range(16): a, d = R_.uniform(0, TAU), R_.uniform(58, 118); B(NV(), True).add(tr((ball(1, 10)[0]*np.array([R_.uniform(3, 8), R_.uniform(2.4, 5), 1.6]), ball(1, 10)[1]), x+math.cos(a)*d, y+math.sin(a)*d, z+3, rot=R_.uniform(0, 3)), '#eaf2fc')
+if __name__ == '__main__': correr('nieve', [vias, muro, castillo, lago_, aldea, rojo, termas, cueva, arroyo, lenadores, menhires, mas_alla, pinar, suelo_, ascuas, plazuela], {'piezas': piezas, 'copon': copon})

@@ -201,7 +201,9 @@ function geAir(Q, cx, cy) {
   if (Q.geDash > 0 && Q.geDX !== undefined) {   // siluetas del golpe veloz
     const f = 1 - Q.geDash / 0.45;
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (let k = 1; k <= 5; k++) { const q = k / 6, px = Q.geDX + (Q.x - Q.geDX) * q - cx, py = Q.geDY + (Q.y - Q.geDY) * q - cy; g.globalAlpha = (1 - f) * 0.5 * q; g.drawImage(rkGlowSpr(GE_G), px - 16, py - 16, 32, 32); if (k % 2) lgSilueta(g, null, px, py, Math.atan2(Q.y - Q.geDY, Q.x - Q.geDX), (1 - f) * 0.8 * q, GE_G, Q.c); }
+    const A = Math.atan2(Q.y - Q.geDY, Q.x - Q.geDX), C = Math.cos(A), Z = Math.sin(A), D = Math.hypot(Q.x - Q.geDX, Q.y - Q.geDY); g.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < 3; k++) { const d = D - 58 * (k + 1); if (d > -10) lgSilueta(g, null, Q.geDX + C * d - cx, Q.geDY + Z * d - cy, A, (1 - f) * (0.75 - k * 0.2), GE_G, Q.c); }
+    alFilo(g, Q.geDX - cx - C * 10, Q.geDY - cy - Z * 10, x - C * 12, y - Z * 12, 9, '#5cf08a', f, 8300);   // el tajo cruza de lado a lado
     g.restore();
   }
 }
