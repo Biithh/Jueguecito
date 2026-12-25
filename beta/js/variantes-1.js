@@ -128,11 +128,11 @@
     a(z, t) { const c = cos(z.a), s = sin(z.a); for (const [d, w, q] of [[7, 5, '#d8402f'], [0, 6, '#f4f6fb'], [-7, 5, '#3c73d8']]) cinta([-c * 74 - s * d, -s * 74 + c * d, -c * 30 - s * d, -s * 30 + c * d, -s * d, c * d], u => w * u, q); cosa('vmaestro_escudo', 0, 0, t * 24, 1.42); }
   };
   V.mamartillo = {
-    p(z, dt) { if (z.v) return vuelve(z, dt, 900); const d = hypot(z.tx - z.x, z.ty - z.y), v = min(d, 860 * dt); z.a = atan2(z.ty - z.y, z.tx - z.x); z.x += cos(z.a) * v; z.y += sin(z.a) * v; if (d < 6) { z.v = 1; const R = 105; for (const e of vivos(z.x, z.y, R)) da(e, 100, { stun: .6, kb: 40 }, z.x, z.y); zona('magolpe', z.x, z.y, R, .7); tiembla(9); sfx('thunder'); sfx('slam'); } },
+    p(z, dt) { if (z.v) return vuelve(z, dt, 900); const d = hypot(z.tx - z.x, z.ty - z.y), v = min(d, 860 * dt); z.a = atan2(z.ty - z.y, z.tx - z.x); z.x += cos(z.a) * v; z.y += sin(z.a) * v; if (d < 6) { z.v = 1; const R = 105; for (const e of vivos(z.x, z.y, R)) da(e, 100, { stun: .6, kb: 40 }, z.x, z.y); zona('maestrogolpe', z.x, z.y, R, .7); tiembla(9); sfx('thunder'); sfx('slam'); } },
     s(z) { sombra(6, 15, 14, 9, .32); },
     a(z, t) { const c = cos(z.a), s = sin(z.a); luz(0, 0, 32, '130,190,255', .5); cinta([-c * 70, -s * 70, -c * 26, -s * 26, 0, 0], u => 17 * u, 'rgba(150,205,255,.55)'); cosa('vmaestro_martillo', 0, 0, z.v ? z.a - PI / 2 : t * 26, 1.7); }
   };
-  V.magolpe = { s(z, t, f) { grietas(z.r, z.seed, 1 - f * f, '#8fd0ff', 1 - f); luz(0, 0, z.r * 1.2, '120,185,255', .9 * (1 - f)); }, a(z, t, f) { polvo(z.r * .8, z.seed, t, .7, '#a7a49a'); for (let i = 0; i < 5; i++) { const a = T * i / 5 + z.seed; if (t < .34) Nuevas.chispazo(0, 0, cos(a) * z.r, sin(a) * z.r, z.seed + i, 16, '#6db8ff', 2.4 * (1 - t / .34)); } } };
+  V.maestrogolpe = { s(z, t, f) { grietas(z.r, z.seed, 1 - f * f, '#8fd0ff', 1 - f); luz(0, 0, z.r * 1.2, '120,185,255', .9 * (1 - f)); }, a(z, t, f) { polvo(z.r * .8, z.seed, t, .7, '#a7a49a'); for (let i = 0; i < 5; i++) { const a = T * i / 5 + z.seed; if (t < .34) Nuevas.chispazo(0, 0, cos(a) * z.r, sin(a) * z.r, z.seed + i, 16, '#6db8ff', 2.4 * (1 - t / .34)); } } };
   // rugido: tres frentes de aire rotos, y los débiles hincan la rodilla
   V.marugido = {
     s(z, t, f) { luz(0, 0, z.r * .9, '232,224,150', .35 * (1 - f)); },
@@ -185,7 +185,7 @@
   // ============================================================== VIEJO LOGAN
   const saca = q => q.vlU > 0 || q.vlG > 0 || q.hp < q.maxHp * .5;
   V.vlpuno = { a(z, t, f) { const g = ctx, s = z.v < 0 ? -1 : 1, k = 1 - f, R = z.r; g.rotate(z.a); const [a0, a1] = barre(f, -.75 * s, .35 * s); g.globalAlpha = k; luna(R * .7, a0, a1, 17, '#8d7a62', N, 1.8); luna(R * .68, a0 + (a1 - a0) * .3, a1, 8, '#fff1d6'); lugar(R * .66, 5 * s, 0, 1, () => clava(0, 0, 21, f * 1.2, '#ffd58a', z.seed)); } };
-  V.vlgarra = { a(z, t, f) {
+  V.vlzarpa = { a(z, t, f) {
     const g = ctx, s = z.v < 0 ? -1 : 1, k = 1 - sua((f - .4) / .6), R = z.r; g.rotate(z.a); const [a0, a1] = barre(f, -1.05 * s, .95 * s); g.globalAlpha = k;
     for (let i = 0; i < 3; i++) { const r = R * (1 - .17 * i), o = -.07 * i * s; luna(r, a0 + o, a1 + o, 10, '#7d1620', N, 1.5); luna(r - 1, a0 + o + (a1 - a0) * .18, a1 + o, 5.4, '#f4f7ff'); }
     if (z.n) vuelan(8, z.seed, t, z.life, 240, (i, x, y, u, a) => { g.globalAlpha = 1 - u; cinta([R * .7 + x, y, R * .7 + x - cos(a) * 11, y - sin(a) * 11], v => 5 * (1 - v), '#a3121f'); }, .5 * s, .9);
@@ -201,7 +201,7 @@
   };
   V.vlsuelto = { p(z, dt) { const c = cos(z.a), s = sin(z.a), v = 620 * dt; if (obstacleAt(z.x + c * 34, z.y + s * 34)) z.life = z.t; else { z.x += c * v; z.y += s * v; } }, fin(z) { boom(z.x, z.y, P.evoAb ? 150 : 100, P.evoAb ? 120 : 60, 'fuego', '#ff8a2e'); tiembla(8); }, s(z, t) { sombra(5, 9, 40, 34, .4); }, a(z, t) { polvareda(z.a, t, 8); buggy(0, 0, z.a + .3 * sin(t * 26), 1.42, true); } };
   // Aguantar: rodilla en tierra y las heridas se cierran
-  J.vlaguanta = { mueve: quieto, p(dt) { heal((P.vlC || 1) * 50 / 1.5 * dt); }, fin() { zona('vlgarra', P.x, P.y, 120, .3, { v: 1, n: 1 }); zona('vlgarra', P.x, P.y, 120, .3, { v: -1, a: P.angle + PI, n: 1 }); for (const e of vivos(P.x, P.y, 120)) da(e, 70, { kb: 50 }); sfx('claw'); },
+  J.vlaguanta = { mueve: quieto, p(dt) { heal((P.vlC || 1) * 50 / 1.5 * dt); }, fin() { zona('vlzarpa', P.x, P.y, 120, .3, { v: 1, n: 1 }); zona('vlzarpa', P.x, P.y, 120, .3, { v: -1, a: P.angle + PI, n: 1 }); for (const e of vivos(P.x, P.y, 120)) da(e, 70, { kb: 50 }); sfx('claw'); },
     bajo(Q, t, f) { luz(0, 0, 64 + 6 * sin(t * 9), '255,120,70', .5 * sua(f * 5) * sua((1 - f) * 6)); sombra(0, 4, 30, 24, .3); }, sobre(Q, t, f) { const g = ctx; for (let i = 0; i < 12; i++) { const c = t * 1.5 + i / 12, u = c % 1, m = i + 12 * floor(c), a = T * sd(m), d = 62 * (1 - u) + 8; g.globalAlpha = sin(PI * u); cinta([cos(a) * d, sin(a) * d, cos(a + .25) * (d + 9), sin(a + .25) * (d + 9), cos(a + .4) * (d + 19), sin(a + .4) * (d + 19)], v => 3.6 * (1 - v), i % 3 ? '#ff9a5c' : '#ffe2b0'); } } };
   // ¡SNIKT!: fuera el sombrero, a oscuras, y una pasada por todos
   J.vlsnikt = { mueve: quieto };
@@ -214,7 +214,7 @@
     id: 'vviejologan', de: 'garras', name: 'Viejo Logan', short: 'Viejo Logan', lema: 'Cincuenta años sin sacar las garras', role: 'tanque', color: '#d9b98a', body: '#8a5a36', hp: 160, speed: 228, melee: true, reach: 84, dmg: 14, rate: 3.4, weapon: 'Puños y garras',
     desc: 'Un Logan mayor y cansado que juró no volver a sacar las garras. Pelea a <b>puñetazos</b>… hasta que le queda menos de la mitad de la vida: entonces salen y pega un 35 % más, con herida que sangra.',
     ficha(r, q) { if (!q) return; if (saca(q)) r.forma = 'garras'; if (q.vlU > 0) r.sinSombrero = 1; if (q.nuK === 'vlaguanta') r.c = 1; if (q.nuK === 'vlsnikt') r.ulti = 1; },
-    atk() { if (P.nuK || !ritmo(.24)) return false; const g = saca(P), R = alcance(P.c.reach) * (g ? 1.1 : 1), h = golpea(R, g ? 1.9 : 1.3, P.c.dmg * (g ? 1.35 : 1), g ? { kb: 6, burn: 6, bt: 2, bc: '#b3121f' } : { kb: 22 }); zona(g ? 'vlgarra' : 'vlpuno', P.x, P.y, R, .23, { sigue: 1, v: P.swing, n: h.length }); sfx(g ? 'claw' : 'punch'); return true; },
+    atk() { if (P.nuK || !ritmo(.24)) return false; const g = saca(P), R = alcance(P.c.reach) * (g ? 1.1 : 1), h = golpea(R, g ? 1.9 : 1.3, P.c.dmg * (g ? 1.35 : 1), g ? { kb: 6, burn: 6, bt: 2, bc: '#b3121f' } : { kb: 22 }); zona(g ? 'vlzarpa' : 'vlpuno', P.x, P.y, R, .23, { sigue: 1, v: P.swing, n: h.length }); sfx(g ? 'claw' : 'punch'); return true; },
     ab: ['Spider-Móvil', 9, 'Se sube al Spider-Móvil y conduce 1 s hacia donde apuntas: 90 de daño a todo lo que atropella. Luego salta en marcha y el coche se estrella solo (60 en zona).', () => { P.vlA = P.angle; P._vlH = new Set(); estado('vlcoche', 1); sfx('vlcoche'); }],
     sec: ['Aguantar', 12, 'Hinca la rodilla 1,5 s: recibe un 75 % menos de daño y se cura 50. Al levantarse barre alrededor con las garras (70).', () => { estado('vlaguanta', 1.5); sfx('charge'); }],
     ult: ['¡SNIKT!', 'Tira el sombrero, todo se queda a oscuras y corta a <b>todos</b> los enemigos cercanos en una sola pasada: 150 y sangran. Después lucha 7 s con las garras fuera, más rápido y más fuerte.', () => {

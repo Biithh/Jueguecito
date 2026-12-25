@@ -177,7 +177,7 @@
   V.caza = {
     p(z, dt) {
       const v = 1060; z.x += cos(z.a) * v * dt; z.y += sin(z.a) * v * dt; z.ac += v * dt; if (z.t < .28 || z.t > 1.22 || z.ac < 62) return; z.ac = 0; z.kick = 1; const l = (z.lado = -(z.lado || 1)) * 24, x = z.x - sin(z.a) * l, y = z.y + cos(z.a) * l; if (x < 0 || y < 0 || x > WORLD.w || y > WORLD.h) return;
-      zona('descarga', x, y, 66, .6); for (const e of vivos(x, y, 66)) if (!z.tocados.has(e)) { z.tocados.add(e); da(e, 60, { kb: 26, stun: .45 }, x, y); } sfx('zap'); tiembla(4);
+      zona('cazarayo', x, y, 66, .6); for (const e of vivos(x, y, 66)) if (!z.tocados.has(e)) { z.tocados.add(e); da(e, 60, { kb: 26, stun: .45 }, x, y); } sfx('zap'); tiembla(4);
     },
     s(z, t) { ctx.translate(26, 74); ctx.rotate(z.a - PI / 2); ctx.globalAlpha = .3; ctx.fillStyle = '#05060c'; ctx.beginPath(); ctx.moveTo(0, 46); ctx.lineTo(10, 8); ctx.lineTo(52, -26); ctx.lineTo(12, -30); ctx.lineTo(0, -40); ctx.lineTo(-12, -30); ctx.lineTo(-52, -26); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill(); },
     a(z, t) {
@@ -186,5 +186,5 @@
       F('M0 48Q6 34 7.4 16L9 -12L6 -30L-6 -30L-9 -12L-7.4 16Q-6 34 0 48Z', '#3f8bff', '#1546ad', -3, 10, 34, 2); O('M0 27Q5 20 4.6 8L-4.6 8Q-5 20 0 27Z', '#0d1b38', '#07183f', 1.4); O('M-2.6 20Q-3.4 14 -3 10L-1 10Q-1.4 16 -1 21Z', '#a9dcff', null); L('M0 4L0 -26', '#ffd23f', 2.4, 1); L('M0 46L0 32', '#ffd23f', 2, 1); if (z.kick > 0) { g.scale(1 / 1.12, 1 / 1.12); luz(0, 0, 80, '120,190,255', z.kick * .8); }
     },
   };
-  V.descarga = { s(z, t, f) { grietas(z.r * .8, z.seed, 1 - f, '#7cc0ff', 1 - f); onda(z.r, f * 1.5, '#cfe8ff', 9); }, a(z, t) { if (t < .26) { const q = 1 - t / .26, x = -26, y = -300; chispazo(x, y, 0, 0, z.seed, 26, '#4ba3ff', 4.2 * q + .6); if (!pocos()) chispazo(x * .4, y * .55, 24, 6, z.seed + 9, 16, '#4ba3ff', 2 * q); luz(0, 0, z.r * 1.1, '130,200,255', q); } chispas(9, z.seed, t, .5, 250, '#ffe45c'); } };
+  V.cazarayo = { s(z, t, f) { grietas(z.r * .8, z.seed, 1 - f, '#7cc0ff', 1 - f); onda(z.r, f * 1.5, '#cfe8ff', 9); }, a(z, t) { if (t < .26) { const q = 1 - t / .26, x = -26, y = -300; chispazo(x, y, 0, 0, z.seed, 26, '#4ba3ff', 4.2 * q + .6); if (!pocos()) chispazo(x * .4, y * .55, 24, 6, z.seed + 9, 16, '#4ba3ff', 2 * q); luz(0, 0, z.r * 1.1, '130,200,255', q); } chispas(9, z.seed, t, .5, 250, '#ffe45c'); } };
 })();

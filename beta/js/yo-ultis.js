@@ -52,10 +52,32 @@
     },
     a(z, t) { const k = sat((z.life - t) * 3), q = z.life - t; luz(0, 0, 90, '255,240,200', .35 * k); if (q < 1.45 && q > .7) for (let i = 0; i < (pocos() ? 4 : 8); i++) { const a = T * i / 8 + floor(t * 14) * .7; chispazo(cos(a) * 60, sin(a) * 60, cos(a + .2) * 360, sin(a + .2) * 360, i, 26, '#7fe9ff', 3.4); } }
   };
-  V.yoaro = { a(z, t, f) {   // la pista tocada arde entera de su color
-    const g = ctx, [o, c, l, rg] = z.v ? EST : NOTA[z.n], q = 1 - f, n = floor((12 + z.n * 5) * (pocos() ? .8 : 1.6)); con(q, () => { g.lineWidth = AN * 2 * (1 - f * .6); g.strokeStyle = c; const a = g.globalAlpha; g.globalAlpha = a * .55; g.beginPath(); g.arc(0, 0, z.r, 0, T); g.stroke(); g.globalAlpha = a; g.lineWidth = AN * .8 * q + .1; g.strokeStyle = l; g.stroke(); });
-    for (let i = 0; i < n; i++) { const s0 = z.seed + i, a = T * (i + .9 * sd(s0)) / n, h = (z.v ? 1.35 : 1) * (15 + 34 * sd(s0 * 3) ** 2), d = z.r + (sd(s0 * 5) - .5) * 38, u = sat(f * (1.05 + .5 * sd(s0 * 7))); if (u >= 1) continue; Remates.llama([o, c, c, l], floor(s0), .06 + .9 * u, cos(a) * d, sin(a) * d - 4 - 12 * u, h * .8, -PI / 2 + .5 * (sd(s0 * 9) - .5), 1, 1.9); if (i % 5 === 0) luz(cos(a) * d, sin(a) * d, 70, rg, .55 * q); }
-    chispas(20, z.seed, t, z.life, 260, c);
+  // La pista tocada arde entera de su color. El fuego es una cinta de llamas vista desde arriba, con diez momentos (prende, sube, se rompe), que se curva alrededor de la pista:
+  // se calcula una sola vez, a ratos (fogon.js), y luego solo se tiñe
+  const FW = 320, FH = 60, FM = 24, FN = 10, NL = 13, FD = 34, FF = 66, FL = new Map(); let FU = null, fuy = 0;
+  function cuece(hasta) {
+    const { fb, es } = Alientos.taller; FU = FU || new Uint8ClampedArray(FW * FH * FN * 2);
+    for (; fuy < FH * FN; fuy++) { if (performance.now() > hasta) return false; const f = floor(fuy / FH) / (FN - 1), v = 1 - (fuy % FH + .5) / FH, CO = FD / (FD + FF), sube = .45 + .55 * es(0, .3, f); for (let x = 0, q = fuy * FW * 2; x < FW; x++, q += 2) {
+      const X = x / FW, w = (X + .045 * (fb(X * 12 + 12, v * 4.5 - f * 4 + 20, 12, 31) - .5)) * NL, c0 = floor(w); let H = .17;   // NL lenguas en punta por cinta, cada una con su alto, su ancho, su inclinación y su momento
+      if (v > CO - .1) for (let c = c0 - 1; c <= c0 + 2; c++) { const n = (c % NL + NL) % NL, V1 = (v - CO) / (1 - CO), dx = abs(w - c - .5 - .5 * (sd(n * 3.1 + 7) - .5) - (.5 + 1.1 * sd(n * 5.3 + 1)) * V1 * abs(V1)) / (.62 + .5 * sd(n * 7.7 + 3)), al = (.42 + .75 * sd(n * 2.3 + 5) ** 1.3) * (.78 + .22 * sin(f * 9 + n * 2.1)); if (dx < 1) H = max(H, al * (1 - dx ** 1.05)); }
+      H *= sube; const d = v > CO ? (v - CO) / (H * (1 - CO)) : (CO - v) / (CO * (.62 + .36 * fb(X * 12 + 12, f * 2 + 5, 12, 35))), e = 1 - d + (fb(X * 16 + 16, v * 3 - f * 4.2 + 20, 16, 37) - .5) * .8 - 1.25 * es(.3, 1, f) * (.6 + .4 * fb(X * 8 + 8, 4, 8, 39) * 2);
+      FU[q] = 255 * sat(e * .92); FU[q + 1] = 255 * es(0, .1, e); } }
+  }
+  function cinta5(i) {   // la cinta teñida: 0-4 las pistas, 5 Star Power
+    let c = FL.get(i); if (c) return c; cuece(Infinity); const [o, k, l] = NOTA[i % 5], C = (i > 4 ? ['#0a4a78', '#1c86d6', '#49c8f8', '#b4f3ff', '#ffffff'] : [o, k, k, l, '#fffef4']).map(h => [1, 3, 5].map(n => parseInt(h.slice(n, n + 2), 16))), W = FW + FM * 2, L = new Uint8ClampedArray(768); for (let v = 0; v < 256; v++) { const t = v / 255 * 4, a = min(3, floor(t)), u = sat((t - a - .2) / .6); for (let j = 0; j < 3; j++) L[v * 3 + j] = C[a][j] + (C[a + 1][j] - C[a][j]) * u; }
+    c = document.createElement('canvas'); c.width = W; c.height = FH * FN; const g = c.getContext('2d'), I = g.createImageData(W, FH * FN), D = I.data; for (let y = 0, p = 0; y < FH * FN; y++) for (let x = 0; x < W; x++, p += 4) { const q = (y * FW + (x - FM + FW) % FW) * 2, v = FU[q] * 3; D[p] = L[v]; D[p + 1] = L[v + 1]; D[p + 2] = L[v + 2]; D[p + 3] = FU[q + 1]; } g.putImageData(I, 0, 0); FL.set(i, c); return c;
+  }
+  const calientaFuego = () => { Fogon.cola('yofuego', cuece); for (let i = 0; i < 6; i++) Fogon.cola('yofuego' + i, () => { cinta5(i); }); };
+  function arde(i, R, f, giro) {   // R: la línea de la pista; sobresale FD por dentro y FF por fuera
+    const g = ctx, c = cinta5(i), m = floor(sat(f) * (FN - .01)) * FH, rep = max(3, Math.round(T * R / 215)), k = Math.ceil((pocos() ? 54 : 78) / rep), n = rep * k, da = T / n, sw = FW / k, B = R < 150 ? 4 : R < 240 ? 3 : 2, al = (FD + FF) / B, sh = FH / B, L = []; g.save(); g.rotate(giro);
+    for (let b = 0; b < B; b++) { const r = R + FF - b * al; L.push([m + b * sh, 2 * Math.tan(da / 2) * r * 1.03 + .6, -r]); }   // en franjas: por fuera son más anchas, y así los trozos encajan sin escalones
+    for (let j = 0; j < n; j++) { const x = FM + (j % k) * sw - .5; for (const [y, w, r] of L) g.drawImage(c, x, y, sw + 1, sh, -w / 2, r, w, al + .4); g.rotate(da); } g.restore();
+  }
+  V.yoaro = { a(z, t, f) {
+    const g = ctx, [, c, l] = z.v ? EST : NOTA[z.n], q = 1 - f, R = z.r + (z.v ? 22 * sua(f) : 0), pc = pocos();
+    con(q * q, () => { g.lineWidth = AN * 2 * (1 - f * .5); g.strokeStyle = c; g.globalAlpha *= .5; g.beginPath(); g.arc(0, 0, R, 0, T); g.stroke(); });
+    arde(z.v ? 5 : z.n, R, f, z.seed);
+    if (!pc) for (let i = 0; i < 9 + z.n * 4; i++) { const s0 = z.seed + i * 3, u = f * (.75 + .5 * sd(s0)), a = T * sd(s0 * 1.7) + .15 * u, d = R + 14 + (36 + 46 * sd(s0 * 2.3)) * sua(u); if (u < 1) { g.globalAlpha = 1 - u * u; g.fillStyle = i % 3 ? c : l; const r = 3.4 * (1 - u) + .5; g.beginPath(); g.ellipse(cos(a) * d, sin(a) * d, r * 2, r * .75, a, 0, T); g.fill(); } } g.globalAlpha = 1;
   } };
   function bis() { zona('yobis', P.x, P.y, 380, 6.4, { sigue: 1, n: 0 }); sfx('yofin'); }
 
@@ -99,7 +121,7 @@
 
   // ============================================================== GARRAS · A lomos de mini Godzilla
   // en su propio archivo: yo-godzi.js (y el muñeco, fichas-godzi.js)
-  const { lomos, plasma } = A.godzi(pega); A.prepara = () => Alientos.prepara(() => { plasma(); if (A.plasma) A.plasma(); });
+  const { lomos, plasma } = A.godzi(pega); A.prepara = () => { calientaFuego(); Alientos.prepara(() => { plasma(); if (A.plasma) A.plasma(); }); };
   const Q3 = [bis, reparto, lomos];
   // si algo corta el paseo (cae, cambia de mapa), se le quita el blindaje
   const t0 = A.tick; A.tick = function (dt) { if (P.yoCu && P.nuK !== 'yogod') { P.yoCu = 0; P.cuero -= .5; } return t0 && t0.apply(this, arguments); };

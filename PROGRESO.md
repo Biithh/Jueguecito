@@ -2777,3 +2777,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Levantar al compañero y marcar cosas: probado con dos navegadores (red buena y mala) y con móvil simulado. 0 errores.
 - Tirones: la textura más cara calculada en un solo fotograma baja de 88 ms (Cell) a 16 ms (Charizard); casi todas, menos de 10. Medido sin tarjeta gráfica.
 - Ulti «A lomos de mini Godzilla» rehecha entera: muñeco articulado nuevo, crece a tirones, pisotones con huella, coletazo de vuelta entera, carga de placas, aliento con quemadura en el suelo y descarga final. Fotograma del aliento: 67 ms con 24 enemigos (la ulti del Rey Hielo, 58 en la misma prueba; el juego en reposo, 35; sin tarjeta gráfica); el peor pico baja de 214 a 85. Mismo daño total que antes (6.750 contra 6.800).
+
+## Beta · El fuego de la guitarra de El Creador (26-12-2026)
+- No era optimización: un arito de humo de la ulti de Godzilla usaba el mismo nombre (`V.yoaro`) y borraba el fuego de las pistas, en móvil y en ordenador. Con el mismo fallo habían perdido su dibujo las garras del Viejo Logan, los rayos del caza de Jay, el golpe del Maestro y el humo de la boca de las garras. Arreglados los cinco; `herramientas/nombres.sh` avisa si vuelve a pasar.
+- El fuego se ha rehecho: anillo continuo de llamas por pista en vez de gotas sueltas. Mismos daños. Mirado en ordenador, móvil simulado y efectos bajos.
