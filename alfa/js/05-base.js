@@ -36,7 +36,7 @@ function openPanel(id) {
   if (id === 'perkPanel') buildPerkPanel();
   if (id === 'synPanel') buildSynPanel();
   if (id === 'gachaPanel') { gachaTab('pull'); buildGachaPanel(); }
-  showOverlay(id);
+  showOverlay(id); for (const q of $(id).querySelectorAll('.maps,.synlist,.achs,.gshop')) conMas(q);
 }
 // truco para desbloquear todos los personajes: el código de siempre con el teclado o, en el móvil, tocar 7 veces seguidas el título VESTUARIO; luego pide la contraseña
 // modo developer: el código (o los 7 toques) ya no desbloquea solo; pide la contraseña
@@ -380,7 +380,7 @@ function showCards(data, onPick) {
     el.className = 'card up' + (cd.gold ? ' legendary' : '');
     el.style.borderColor = cd.border; el.style.setProperty('--rc', cd.border); el.style.animationDelay = (i * 0.07) + 's';
     el.innerHTML = `<div class="key">${i + 1}</div><div class="up-arte">${iconHtml(cd.ik, cd.border, cd.gold, 'grande')}</div><div class="rarity" style="color:${cd.labelCol}">${cd.label}</div>
-      <div class="up-name"${cd.nameCol ? ` style="color:${cd.nameCol}"` : ''}>${cd.name}</div><div class="up-desc">${cd.desc}</div>
+      <div class="up-name"${cd.nameCol ? ` style="color:${cd.nameCol}"` : ''}>${cd.name}</div><div class="up-desc">${esTxt(cd.desc)}</div>
       <div class="up-change">${cd.change}</div>`;
     iconPinta(el); el.addEventListener('click', () => onPick(i));
     wrap.appendChild(el);
@@ -614,7 +614,7 @@ function showGameOver(quit) {
   if (P.c.kind === 'strum') rows.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
   const grandes = [['Tiempo', 'hourglass', '#38bdf8', game.t, fmtTime], ['Oleada', 'flame', '#f97316', game.wave, v => String(Math.round(v))], ['Eliminados', 'sword', '#f43f5e', stats.kills, v => String(Math.round(v))], ['Daño total', 'burst', '#facc15', stats.damage, v => miles(v)]], fuera = new Set(['Personaje', 'Tiempo', 'Oleada', 'Enemigos eliminados', 'Daño total', 'Nivel']);
   fichaHtml('over'); $('over').classList.toggle('record', record);
-  $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
+  $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]};--n:${Math.max(6, g[4](g[3]).length)}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
   $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList'));

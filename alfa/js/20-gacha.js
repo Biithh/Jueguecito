@@ -79,8 +79,8 @@ let gachaAnim = null, gachaRaf = 0;
 function buildGachaPanel() {
   const coins = getCoins(), frags = getFrags(), pity = getPity();
   $('gachaInfo').innerHTML = `<span>${iconHtml('moneda', '#facc15')}<b>${miles(coins)}</b> monedas</span><span>${iconHtml('gem', '#c084fc')}<b style="color:#c084fc">${miles(frags)}</b> fragmentos</span><span>Legendario asegurado en <b style="color:#facc15">${GACHA.pity - pity}</b> tiradas</span>`;
-  for (const n of [1, 5, 10]) { const b = $('gacha' + n); b.disabled = coins < GACHA.price[n] || !!(gachaAnim && gachaAnim.phase !== 'done'); b.innerHTML = `Tirar ×${n}<small>${GACHA.price[n]} monedas${n === 5 ? ' · -10 %' : n === 10 ? ' · -20 %' : ''}</small>`; }
-  $('gachaRates').innerHTML = RAR_ORDER.slice().reverse().map(k => `<span style="color:${RARITY[k].col}">${RARITY[k].name} ${Math.round(RARITY[k].p * 100)} %</span>`).join(' · ') + ' · ×5: al menos un Raro · ×10: al menos un Épico · repetido = fragmentos';
+  for (const n of [1, 5, 10]) { const b = $('gacha' + n); b.disabled = coins < GACHA.price[n] || !!(gachaAnim && gachaAnim.phase !== 'done'); b.innerHTML = `Tirar ×${n}<small>${iconHtml('moneda', '#facc15')}${miles(GACHA.price[n])}</small>${n > 1 ? `<u>−${n === 5 ? 10 : 20}\u00a0%</u>` : ''}`; }
+  $('gachaRates').innerHTML = RAR_ORDER.slice().reverse().map(k => `<span style="--c:${RARITY[k].col}">${RARITY[k].name} <b>${Math.round(RARITY[k].p * 100)}\u00a0%</b></span>`).join('') + '<p><i>×5 asegura un Raro</i><i>×10 asegura un Épico</i><i>Los repetidos dan fragmentos</i></p>';
   startGachaLoop();
 }
 function buildGachaShop() {   // canjear fragmentos por un personaje concreto
@@ -89,7 +89,7 @@ function buildGachaShop() {   // canjear fragmentos por un personaje concreto
   $('gachaShop').querySelectorAll('.gtile').forEach(el => { const c = CHARS.find(q => q.id === el.dataset.id); const g = el.querySelector('canvas').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); avCabe(g, c, 36, 36, 66);
     el.addEventListener('click', () => { if (gachaRedeem(c.id)) { buildGachaPanel(); buildGachaShop(); buildMenu(); $('gachaMsg').textContent = `¡${c.name} desbloqueado con fragmentos!`; } }); });
 }
-function gachaTab(which) { $('gTabPull').classList.toggle('on', which === 'pull'); $('gTabShop').classList.toggle('on', which === 'shop'); $('gachaPullBox').style.display = which === 'pull' ? '' : 'none'; $('gachaShop').style.display = which === 'shop' ? '' : 'none'; if (which === 'shop') buildGachaShop(); }
+function gachaTab(which) { $('gTabPull').classList.toggle('on', which === 'pull'); $('gTabShop').classList.toggle('on', which === 'shop'); $('gachaPullBox').style.display = which === 'pull' ? '' : 'none'; $('gachaShop').style.display = which === 'shop' ? '' : 'none'; if (which === 'shop') { buildGachaShop(); conMas($('gachaShop')); } }
 function doGacha(n) {
   if (gachaAnim && gachaAnim.phase !== 'done') return;
   const res = gachaPull(n); if (!res) { $('gachaMsg').textContent = 'No tienes monedas suficientes.'; return; }

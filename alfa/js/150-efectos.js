@@ -1317,9 +1317,9 @@ function efLetra(s, col, n) {   // rótulo o cifra ya dibujado a tamaño fijo: r
   o = { c, w, M }; EF_LETRA.set(key, o); return o;
 }
 const ES_DEC = /(\d)\.(\d{1,2})(?=\s?(?:s|K|M|m|x)\b|\sde\b|\s?[%·)!<]|\/s|$)/g, ES_TEC = /\bQ(?= para |: )|\bEspacio(?=: )/g;
-const ES_PCT = /(\d) ?%/g;
+const ES_PCT = /(\d) ?%/g, ES_UNI = /(\d) (s|px|monedas)\b/g;   // la cifra y su unidad no se separan nunca al partir el renglón
 function esTxt(s) {   // lo que se escribe en pantalla, en español: coma decimal, y en el móvil el nombre del botón en vez de la tecla
-  if (typeof s !== 'string') return s; if (s.indexOf('.') > 0) s = s.replace(ES_DEC, '$1,$2'); if (s.indexOf('%') > 0) s = s.replace(ES_PCT, '$1\u00a0%'); return MOBILE ? s.replace(ES_TEC, k => k === 'Q' ? 'Ulti' : 'Habilidad') : s;
+  if (typeof s !== 'string') return s; if (s.indexOf('.') > 0) s = s.replace(ES_DEC, '$1,$2'); if (s.indexOf('%') > 0) s = s.replace(ES_PCT, '$1\u00a0%'); s = s.replace(ES_UNI, '$1\u00a0$2'); return MOBILE ? s.replace(ES_TEC, k => k === 'Q' ? 'Ulti' : 'Habilidad') : s;
 }
 const TXC = [];   // cajas de los rótulos que cada técnica escribe por su cuenta en este fotograma: [x0, y0, x1, y1] en píxeles del lienzo
 { const st = ctx.strokeText; ctx.strokeText = function (s, x, y, w) { s = esTxt(s);

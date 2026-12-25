@@ -337,7 +337,7 @@ function buildSynPanel() {
       icons.appendChild(b);
       const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); avCabe(pc, CHARS[i], 34, 34, 60);
     });
-    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>${S.name}</b><span>${S.desc}</span>`;
+    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>${S.name}</b><span>${esTxt(S.desc)}</span>`;
     row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
   }
 }
@@ -512,7 +512,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
     if (it.kind === 'perk') {
       const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? 'Legendaria' : p.tier === 4 ? 'Evolución' : 'De ' + Q.c.name;
       const bc = p.tier === 3 ? '#facc15' : p.tier === 4 ? '#c084fc' : Q.c.color, head = i === 0 ? `<h3 class="perkhead" style="color:${Q.c.color}">Mejoras únicas de ${Q.c.name}</h3>` : '';
-      return head + `<div class="ach mjr${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};--b:${bc}">${iconHtml(iconFor(p.name, p.desc), bc, p.tier === 3, 'pk')}<div><b style="color:color-mix(in srgb,${bc} 75%,#fff)">${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div></div>`;
+      return head + `<div class="ach mjr${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};--b:${bc}">${iconHtml(iconFor(p.name, p.desc), bc, p.tier === 3, 'pk')}<div><b style="color:color-mix(in srgb,${bc} 75%,#fff)">${p.name}</b><span>${esTxt(p.desc)}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div></div>`;
     }
     const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
     return head + `<div class="ach mjr${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${iconHtml(iconFor(u.name), ICON_COLOR[iconFor(u.name)] || '#facc15', false, 'pk')}<div><b>${u.name}</b><span>${esTxt(u.desc(u.base))}</span><i>${n ? `Puesta ${n} ${n === 1 ? 'vez' : 'veces'}` : 'General'}${okk ? '' : ' (al máximo o no sirve)'}</i></div></div>`;
