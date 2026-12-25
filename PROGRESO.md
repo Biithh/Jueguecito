@@ -2850,6 +2850,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - **Nave**: recoge a los dos y lleva a otro mapa. Números de daño juntos con ajuste.
 - Arreglado: rendirse o volver a la base sin haber caído daba un error (`Caida.rinde`).
 - Sin probar: tarjeta gráfica, móvil real, sonido de oído y dos casas distintas.
+## Beta · Laberinto con zonas, épocas nuevas, puerta temporal y suelo que se rompe (25-12-2026)
+- **Laberinto amarillo**: más grande y con cuatro zonas nuevas. **Agencia del tiempo**: las nueve épocas hechas de nuevo y casi el doble de superficie. **Puerta temporal**: como la de la serie.
+- **Grietas y cráteres**: ya no pisan casas, muros ni agua; se quedan en el suelo, levantan la hierba, tumban árboles y rompen cajas, barriles y rocas sueltas.
+- Probado: todo se alcanza a pie, 20 personajes con ataque, habilidad y ulti en cinco mapas, móvil tumbado y dos jugadores con conexión simulada (mismos árboles y objetos rotos en las dos pantallas).
+- `volcan` sigue sin modelar: no se puede elegir en la mesa de mapas. Pendiente de que el usuario lo pida.
+
 ## Alfa · Ronda 29 del evaluador: nota 9,75 y su lista corregida (25-12-2026)
 - **Cascotes nuevos** (`arte/cantos.py` → `fx-cantos.webp`): ocho rocas partidas con costra y fractura, en todas las habilidades que levantan piedras (Hulk, Gólem, Kratos, Doom…).
 - **Ultis**: el agarre de Vader revienta el suelo de una pieza y ya no tapa a los enemigos; Mario lleva la estrella y rayos detrás; sombra real en el taladro gigante; el kanji de Gojo sale por encima de él; el visor de Meta AI se lee sobre el destello.
