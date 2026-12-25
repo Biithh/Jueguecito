@@ -265,7 +265,7 @@ function vlWatch(Q, dt) {
   if (mvx * mvx + mvy * mvy > 0.5) { const ta = Math.atan2(mvy, mvx); let d = ta - s.ha; d = Math.atan2(Math.sin(d), Math.cos(d)); s.ha += d * Math.min(1, dt * 10); }
   if (Q.vlRush > 0 && OPT.fx !== 'bajo') {   // fuego de los propulsores
     s.jt = (s.jt || 0) - dt;
-    if (s.jt <= 0) { s.jt = 0.03; const ba = s.ha + Math.PI, sc = VIS_SCALE * 1.15; for (const side of [-1, 1]) { const bx = Q.x + Math.cos(ba) * 26 * sc + Math.cos(s.ha + Math.PI / 2) * side * 6 * sc, by = Q.y + Math.sin(ba) * 26 * sc + Math.sin(s.ha + Math.PI / 2) * side * 6 * sc; rfx({ k: 'vljet', x: bx, y: by, vx: Math.cos(ba) * 160 + rand(-30, 30), vy: Math.sin(ba) * 160 + rand(-30, 30), drag: 0.1, life: rand(0.18, 0.3), s: rand(4, 7) }); } }
+    if (s.jt <= 0) { s.jt = 0.03; const ba = s.ha + Math.PI; for (const side of [-1, 1]) { const bx = Q.x + Math.cos(ba) * 66 + Math.cos(s.ha + Math.PI / 2) * side * 20, by = Q.y + Math.sin(ba) * 66 + Math.sin(s.ha + Math.PI / 2) * side * 20; rfx({ k: 'vljet', x: bx, y: by, vx: Math.cos(ba) * 160 + rand(-30, 30), vy: Math.sin(ba) * 160 + rand(-30, 30), drag: 0.1, life: rand(0.18, 0.3), s: rand(4, 7) }); } }
   }
   // megacarga
   if (Q.megaT > 0 && !(s.mg > 0)) vlUltStart(Q, local);
@@ -341,32 +341,12 @@ function vlGauge(Q, x, y) {
   g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 // el perro cohete visto desde arriba: tabla roja con cabeza, orejas y dos propulsores
-function vlRushDraw(Q, x, y) {
-  const g = ctx, s = Q._vl || { ha: Q.angle || 0 }, a = s.ha, sc = VIS_SCALE, t = vlT();
-  const life = Q.vlRush, inA = clamp((4 - life) / 0.25, 0, 1), outA = clamp(life / 0.2, 0, 1), al = Math.min(inA, outA);
-  const flick = inA < 1 ? (Math.floor(t * 30) % 2 ? 1 : 0.35) : 1;
-  g.save(); g.translate(x, y); g.rotate(a); g.scale(sc * 1.15, sc * 1.15); g.globalAlpha = al * flick;
-  const bob = Math.sin(t * 9) * 1.2;
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(4, 10, 30, 12, 0, 0, TAU); g.fill();   // sombra: flota un poco
-  g.translate(2, bob);
-  g.globalCompositeOperation = 'lighter';   // llamas de los propulsores
-  for (const sd of [-1, 1]) {
-    const L = 16 + Math.sin(t * 60 + sd) * 4;
-    g.globalAlpha = 0.85 * al; g.fillStyle = 'rgba(253,186,116,1)'; g.beginPath(); g.moveTo(-24, sd * 6 - 3.5); g.lineTo(-24 - L, sd * 6); g.lineTo(-24, sd * 6 + 3.5); g.fill();
-    g.fillStyle = 'rgba(254,249,195,1)'; g.beginPath(); g.moveTo(-24, sd * 6 - 2); g.lineTo(-24 - L * 0.55, sd * 6); g.lineTo(-24, sd * 6 + 2); g.fill();
-  }
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * flick;
-  for (const sd of [-1, 1]) hrect(-27, sd * 6 - 4, 8, 8, '#64748b', '#1e293b', 1.2, 2);   // propulsores
-  hrect(-23, -11, 38, 22, '#dc2626', '#450a0a', 2, 9);   // lomo
-  hrect(-19, -8.5, 28, 4, 'rgba(255,255,255,.28)', null, 0, 2);
-  hrect(-4, -11, 4, 22, '#fde047', '#713f12', 1, 1);   // banda amarilla
-  hcirc(18, 0, 9, '#dc2626', '#450a0a', 2);   // cabeza
-  for (const sd of [-1, 1]) hpoly([[14, sd * 5], [6, sd * 14], [18, sd * 8]], '#b91c1c', '#450a0a', 1.2);   // orejas
-  hell(26, 0, 4.5, 4, 0, '#f1f5f9', '#450a0a', 1);   // hocico
-  hcirc(29.5, 0, 1.8, '#0f172a');
-  for (const sd of [-1, 1]) { hcirc(21, sd * 3.6, 1.9, '#ffffff'); hcirc(21.7, sd * 3.6, 1.1, '#0f172a'); }
-  hrect(-30, -1.5, 6, 3, '#dc2626', '#450a0a', 1, 1.5);   // cola
-  g.restore(); g.globalAlpha = 1;
+function vlRushDraw(Q, x, y) {   // el sabueso-trineo (fx-perro, modelado en arte/enseres.py `perro`): silla bajo el jinete, llamas en las toberas y la hierba alumbrada por detrás
+  const im = artGet('fx-perro'); if (!im) return; const g = ctx, s = Q._vl || { ha: Q.angle || 0 }, t = vlT(), life = Q.vlRush, inA = clamp((4 - life) / 0.25, 0, 1), outA = clamp(life / 0.2, 0, 1), al = Math.min(inA, outA) * (inA < 1 ? (Math.floor(t * 30) % 2 ? 1 : 0.35) : 1), K = im.naturalWidth / 144, k = 1.06 + 0.015 * Math.sin(t * 9), low = OPT.fx === 'bajo';
+  g.save(); g.translate(x, y); g.save(); g.translate(7, 13); g.rotate(s.ha); g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('8,10,18'), -70, -36, 142, 72); g.restore();
+  g.rotate(s.ha); if (!low) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * al; g.drawImage(cdSoft('255,150,60'), -128, -44, 96, 88); g.restore(); }
+  for (const sd of [-1, 1]) { const L = 40 + 7 * Math.sin(t * 43 + sd) + 5 * Math.sin(t * 71 + sd * 2); efLengua(g, 'fuego', -49, sd * 20.2, L, Math.PI + 0.05 * Math.sin(t * 13 + sd), t + sd, al); if (!low) efLengua(g, 'azul', -49, sd * 20.2, L * 0.5, Math.PI, t * 1.3 + sd, al * 0.8); }
+  g.globalAlpha = al; g.scale(k, k); g.drawImage(im, 0, 0, 144 * K, 80 * K, -66, -40, 144, 80); g.restore(); g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- dibujo en el aire (encima de los personajes)

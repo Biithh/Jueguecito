@@ -7,6 +7,19 @@ def caja(x, y, z, w, d, h, col, m=None, b=1.5, rot=0): B(m or acero()).add(tr(cb
 def cil(x, y, z, r, h, col, m=None, b=1.2, n=28): B(m or acero(), True).add(tr(cyl(r, h, n, b), x, y, z), col)
 def tubx(x0, x1, y, z, r, col, m=None): T([(x0, y, z), ((x0+x1)/2, y, z), (x1, y, z)], r, col, m or acero(), n=16)
 def remache(x, y, z, r=1.4, col='#d8c8a0'): E(x, y, z, r, r, r*.7, col, acero(), n=10)
+def perro_cohete():   # sabueso-trineo a reacción (mira a +x): se cabalga; lomo con silla, orejas-aleta y dos propulsores. Origen en la silla
+    R_, RO, CR, OS, DO = '#d8362e', '#a8201e', '#f2e6cc', '#3a4250', '#f0b63a'; gl = gloss(); ac = acero()
+    for s in (-1, 1):
+        tubx(-46, -8, s*19, 13, 8.4, '#c4ccd6'); tubx(-22, -14, s*19, 13, 9.4, R_, gl); tubx(-50, -42, s*19, 13, 9.6, OS); E(-51, s*19, 13, 2.4, 7.2, 7.2, '#ffb45a', glow(5)); E(-6, s*19, 13, 11, 8.6, 8.6, R_, gl); [tubx(-38+q*7, -36+q*7, s*19, 13, 9, DO) for q in (0, 1)]
+        T([(-30, s*12, 14), (-26, s*16, 14)], 4, OS, ac)
+        T([(20, s*13, 12), (34, s*21, 8), (47, s*19, 6)], 5.6, CR, gl, 4.8); E(51, s*19, 6, 8.6, 6.4, 5.4, R_, gl); [E(57, s*19+q*3.6, 6, 2.6, 1.7, 2.4, OS, ac, n=10) for q in (-1, 0, 1)]   # patas delanteras, estiradas
+    E(-4, 0, 16, 34, 15.5, 13, R_, gl); E(-30, 0, 16, 13, 12, 11, RO, gl); B(gl).add(tr(prism(rrect(-24, -9.5, 16, 9.5, 8), 0, 5, 2), 0, 0, 26), OS); [B(gl).add(tr(prism(rrect(-20+q*13, -6.5, -12+q*13, 6.5, 2.5), 0, 2, .8), 0, 0, 30.6), '#5a6678') for q in range(3)]
+    B(ac, True).add(tr(tr(torus(11.6, 2.7, 34, 10), tilt=('Y', math.pi/2)), 25, 0, 20), DO); E(38, 0, 22, 17, 14, 12, R_, gl); E(53, 0, 18, 12, 8, 7.4, CR, gl); E(63.5, 0, 20, 3.4, 4.2, 3.2, '#20242c', gl); P(Polygon([(30, -3.4), (47, -1.6), (47, 1.6), (30, 3.4)]), 31, 34, CR, gl, 1)
+    for s in (-1, 1):
+        E(44, s*8, 29, 6, 3.6, 3.4, '#20242c', gl, rot=-s*.35); E(45, s*8.2, 31, 4.4, 2.3, 2.4, '#8af4ff', glow(4), rot=-s*.35)
+        T([(33, s*10, 28), (24, s*19, 31), (8, s*25, 32), (-6, s*24, 31)], 5.4, RO, gl, 2.2); T([(29, s*14, 33), (18, s*21.5, 35.6), (6, s*24.6, 35)], 1.5, CR, gl, .8)
+        [remache(-10+q*13, s*11.4, 26, 1.5, '#ffe0a0') for q in (0, 1)]
+    T([(-40, 0, 20), (-52, 0, 27), (-60, 0, 29)], 3.6, R_, gl, 1.8); E(-62, 0, 29.5, 4.2, 4.2, 4.2, DO, ac)
 def barricada(i):   # tramo de 96: tablones cruzados sobre sacos terreros, con estacas afiladas mirando al enemigo (-y)
     seed(20+i); [E(x+RNG.uniform(-2, 2), 13+RNG.uniform(-1, 1), 8, 19, 12, 10, jit('#b09a6a', .07), cloth(), rot=RNG.uniform(-.1, .1)) for x in (-34, 0, 34)]; [E(x, 13, 21, 18, 11, 8, jit('#c2ac7c', .07), cloth(), rot=RNG.uniform(-.12, .12)) for x in (-18, 17)]; [T([(x-14, 13, 29), (x, 13.6, 29.8), (x+14, 13, 29)], .8, '#8a7448', cloth(), n=5) for x in (-18, 17)]
     for j, (y, z) in enumerate(((-2, 14), (-9, 24), (1, 32))): B(wood()).add(tr(tr(cbox(98-j*5, 10.5, 5, 1.2), 0, 0, 0, tilt=('X', .25)), RNG.uniform(-2, 2), y, z, rot=RNG.uniform(-.05, .05)), jit(['#9c6b38', '#b07c44', '#8a5a2c'][j], .06)); [remache(x, y, z+5.6, 1.6, '#3a3230') for x in (-38, 38)]
@@ -780,6 +793,7 @@ if __name__ == '__main__':
     elif hoja == 'taladro': [grupo(lambda i=i: taladro(i/6), 35+(i % 2)*450, 110+(i//2)*220) for i in range(6)]; shoot(sys.argv[1], 0, 0, 900, 660, esc, 32, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-taladro.webp
     elif hoja == 'aguila': [grupo((lambda i=i: aguila(math.cos(i*TAU/7))) if i < 7 else (lambda: aguila(.3, 1)), 140+(i % 4)*260, 130+(i//4)*260, 0, 0, .92) for i in range(8)]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 32, alpha=True, expo=.1, look='Medium High Contrast')   # fx-aguila.webp
     elif hoja == 'bulbo': grupo(bulbo, 128, 128); grupo(helice, 384, 128); shoot(sys.argv[1], 0, 0, 512, 256, esc, 28, alpha=True, expo=-.1, look='Medium High Contrast')   # fx-bulbo.webp
+    elif hoja == 'perro': grupo(perro_cohete, 72, 40); shoot(sys.argv[1], 0, 0, 144, 80, esc, 64, alpha=True, expo=.05, look='Medium High Contrast')   # fx-perro.webp: el perro cohete de Mega Man
     elif hoja == 'bomba': grupo(bombarda, 122, 70); shoot(sys.argv[1], 0, 0, 260, 140, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-bomba.webp
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
