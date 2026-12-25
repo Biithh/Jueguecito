@@ -80,8 +80,8 @@ const Capsula = (() => {
   function suelo(cx, cy) { for (const r of R) { const x = r.x - cx, y = r.y - cy, e = T() - r.t0; if (x < -260 || y < -260 || x > VW + 260 || y > VH + 260) continue; const s = r.va ? (T() - r.va) / 1.1 : 0, k = .55 + .45 * sale(e * 6); ctx.save(); ctx.globalAlpha = 1; ctx.translate(x, y); ctx.rotate(r.a); ctx.drawImage(crater(), -165 * k, -165 * k, 330 * k, 330 * k); ctx.restore(); if (s > .05) { if (s < 1) corona(x, y, s * 1.1, 14, 20, 150, 40, 1.1, 111); continue; } if (r.va) continue; const f = e / .5; if (f < 1) { ctx.save(); Volumen.pon('bola', Volumen.fuego(LLAMA), f, x, y, 150, 2, 1); ctx.restore(); luz(x, y, 240, '255,170,80', .5 * (1 - f) ** 2); } sombra(x + 6, y + 9, 80, .55); cel(1, x, y, 1, r.a); if (e >= .75) tapa(x, y, 1, 1, r.a); if (e > .8 && !pocos()) { const f = (e * .5) % 1, k2 = max(.25, 1 - e / 30); bocan('#b9bdc9', .05 + f * .9, x - 40 - 22 * f, y - 36 - 36 * f, 11 + 24 * f, 1 + f, .8 * k2); } }
     if (!game.lobby) for (const Q of players) if (Q.cae > GOLPE) { const f = sat((CAE - Q.cae) / (CAE - GOLPE)), x = Q.capX - cx, y = Q.capY - cy; sombra(x, y, 150 - 78 * f, .2 + .55 * f); luz(x, y, 120 - 50 * f, '255,130,40', .5 * f * f); } }
   function aire(cx, cy) { vuelo(cx, cy); if (me && !game.lobby && !game.vs && me.cae > SALE) letrero(); }
-  function letrero() {   // a dónde llegas: el nombre del mapa entra letra a letra entre las nubes y se va cuando se abre la cápsula
-    const n = (BIOMES[curBiome] || {}).name; if (!n) return; const e = CAE - me.cae, s = sat((me.cae - SALE) / .22), g = ctx, k = min(64, VW / (n.length * .68 + 1)), y = VH * .2 - 16 * (1 - s); g.save(); g.globalAlpha = s; g.font = `900 ${k}px Inter, "Segoe UI", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  function letrero(e, s, alto) {   // a dónde llegas: el nombre del mapa entra letra a letra entre las nubes y se va cuando se abre la cápsula
+    const n = (BIOMES[curBiome] || {}).name; if (!n) return; if (e === undefined) { e = CAE - me.cae; s = sat((me.cae - SALE) / .22); } const g = ctx, k = min(64, VW / (n.length * .68 + 1)), y = (alto || VH * .2) - 16 * (1 - s); g.save(); g.globalAlpha = s; g.font = `900 ${k}px Inter, "Segoe UI", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const w = g.measureText(n).width, x = VW / 2 - w / 2, L = [...n], F = (dy, pinta) => { for (let i = 0; i < L.length; i++) { const u = sat((e - .12 - i * .028) / .2), b = 1 - (1 - u) ** 3, a = g.measureText(n.slice(0, i)).width; if (u > 0) { g.globalAlpha = s * sat(u * 2); pinta(L[i], x + a, y + dy - 26 * (1 - b)); } } };
     g.lineWidth = k * .24; g.strokeStyle = '#17121d'; F(k * .07, (c, X, Y) => g.strokeText(c, X, Y)); F(0, (c, X, Y) => g.strokeText(c, X, Y)); g.fillStyle = '#ffffff'; F(0, (c, X, Y) => g.fillText(c, X, Y));
     const b = S((e - .3) / .4), l = min(w * .6, 260) * b; g.globalAlpha = s; if (l > 4) { g.fillStyle = '#17121d'; g.fillRect(VW / 2 - l / 2 - 4, y + k * .72 - 4, l + 8, 14); g.fillStyle = `rgb(${rgb()})`; g.fillRect(VW / 2 - l / 2, y + k * .72, l, 6); } g.restore();
@@ -101,7 +101,7 @@ const Capsula = (() => {
     if (l < FIN) return false; lobbyAnim = null; me.capL = 0; newGame(lastCharIdx); if (!game.lobby) cae(); return true;
   }
   function salta() { if (lobbyAnim && lobbyAnim.phase === 'war' && lobbyAnim.t > SUBE && lobbyAnim.t < FIN - .3) { lobbyAnim.t = FIN - .3; lobbyAnim.e = 3; } }   // otra vez la E: directo al cielo
-  const lista = () => !ftOn() || !!(FT[curBiome].sinfoto ? !FT[curBiome].bajo || artGet(curBiome + '-moqueta') || artGet(curBiome + '-losas') : ftArt());   // ¿ha llegado ya la foto del mapa?
+  const lista = () => Baldosas.listo();   // ¿ha llegado ya la foto del mapa?
   function cae(solo) {   // todos (o uno que llega tarde) caen del cielo donde iban a aparecer
     if (!game || game.lobby || game.inspect || game.mode === 'hielo' || (game.vs && game.vs.f === 1 && !game.vs.e)) return; const usados = solo ? R.map(r => [r.x, r.y]) : [], vale = (x, y, r) => x > r && y > r && x < WORLD.w - r && y < WORLD.h - r && sitioLibre(x, y, r);
     for (const Q of solo ? [solo] : [me, ...players.filter(q => q !== me)]) { const cx = game.vs ? Q.x : me.x, cy = game.vs ? Q.y : me.y;
@@ -111,8 +111,8 @@ const Capsula = (() => {
     if (!solo) { if (game.spawnT !== undefined) game.spawnT += CAE; game.banner = 0; if (game.phase === 'fight') game.phaseT += CAE; } updateCam(); sfx('kpcae');
   }
   let esp = 0;
-  function tapado(dt) {   // entre las nubes se espera a que llegue la foto del mapa (con mala conexión, tres segundos como mucho): el suelo nunca sale a trozos
-    if (me.cae > CAE - .1) esp = 0; if (me.cae > CAE * .93 || me.cae < CAE * .8 || esp > 3 || lista()) return false; esp += dt; return true;
+  function tapado(dt) {   // entre las nubes se espera a que llegue la foto del mapa (con mala conexión, siete segundos como mucho): el suelo nunca sale a trozos
+    if (me.cae > CAE - .1) esp = 0; if (me.cae > CAE * .93 || me.cae < CAE * .8 || esp > 7 || lista()) return false; esp += dt; return true;
   }
   function paso(dt) {   // P va dentro: ni se mueve ni ataca. Devuelve true mientras dure
     if (game.lobby && P.capL > 0) { updateCam(dt); return true; } if (!(P.cae > 0)) return false; if (P === me && tapado(dt)) { P.vx = P.vy = 0; P.moving = false; updateCam(dt); return true; } P.cae = max(0, P.cae - dt); P.vx = P.vy = 0; P.moving = false; const f = P.cae > SALE ? 0 : 1 - P.cae / SALE, d = (MED + P.r + 12) * (1 - (1 - f) ** 1.6); P.x = P.capX + cos(P.capS) * d; P.y = P.capY + sin(P.capS) * d; P.angle = P.capS; if (P.cae === 0) P.hurtCd = max(P.hurtCd || 0, 1); updateCam(dt); return true;
@@ -140,5 +140,5 @@ const Capsula = (() => {
     kpvuela: a => { noiseBurst(a, 1.5, .2, 'lowpass', 430, 0, .08); noiseBurst(a, 1.35, .07, 'bandpass', 1300, .05, .25); tone(a, 'sawtooth', 52, 190, 1.35, .03, 0, 600); tone(a, 'sine', 70, 38, .7, .16); }, kpcae: a => { noiseBurst(a, 1, .1, 'bandpass', 800, 0, .6); tone(a, 'sine', 1500, 260, 1, .022, 0, 0, .2); },
     kpgolpe: a => { noiseBurst(a, .75, .26, 'lowpass', 300); tone(a, 'sine', 98, 30, .65, .24); noiseBurst(a, .22, .08, 'highpass', 2400); noiseBurst(a, .5, .05, 'bandpass', 700, .12); }, kpabre: a => { noiseBurst(a, .42, .09, 'highpass', 3000, 0, .03); tone(a, 'square', 240, 130, .09, .025, 0, 1200); tone(a, 'sine', 110, 60, .16, .08, .05); },
   });
-  return { lista, nube, corona, enBase: () => !!(game && game.lobby && quien()), base, sobre, suelo, aire, lanza, salta, cae, paso, tick, red, ficha, oculto, cine, dentro, R, polvo: () => TIERRA[curBiome] || ['#7d7068', '#cbbfb0', '#e8dccb'] };
+  return { letrero, lista, nube, corona, enBase: () => !!(game && game.lobby && quien()), base, sobre, suelo, aire, lanza, salta, cae, paso, tick, red, ficha, oculto, cine, dentro, R, polvo: () => TIERRA[curBiome] || ['#7d7068', '#cbbfb0', '#e8dccb'] };
 })();

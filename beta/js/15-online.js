@@ -307,7 +307,7 @@ function entraInvitado(g) {
   sendPlayerList();
   if (game.vs) { Versus.monta(); return; }   // llega alguien: el duelo empieza de nuevo, con él dentro
   if (state === 'levelup' && G.pendingUps > 0) offerChoices(G);   // llega mientras los demás eligen: también le toca
-  addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
+  if (!Rescate.on) addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
 function sendPlayerList() {   // todos los invitados saben quién está en la partida
   const q0 = players.find(q => q.c.fijo), eco = q0 && Eco.para(q0.c);
@@ -421,7 +421,7 @@ function netSnapshot(g, F) {
     pa, bs,
     ri: newOnly(F.ri, o => near(o, o.max || 300), q => [r1(q.x), r1(q.y), r1(q.max), q.color, +q.life.toFixed(2), +q.t.toFixed(2), +q.boom || 0]),
     bl: newOnly(F.bl, o => near(o.pts[o.pts.length - 1]), q => ({ pts: q.pts.map(p => [r1(p.x), r1(p.y)]), life: q.life, dark: q.dark ? 1 : 0, needle: q.needle ? 1 : 0, red: q.red ? 1 : 0, gold: q.gold ? 1 : 0, w: q.w || '' })),
-    tx,
+    tx, nu: newOnly(F.nu, o => near({ x: o[1], y: o[2] }), q => [q[0], q[1], q[2], Math.max(1, Math.round(q[3])), q[4]]),
     sl: newOnly(F.sl, o => near(o, 200), q => Object.assign(pack(q), { oi: oi(q) })),
     de: newOnly(F.de, o => near(o), q => [r1(q.x), r1(q.y), r1(q.r), q.color, +q.rot.toFixed(2)]),
     mk: newOnly(F.mk, o => near(o, (o.r || 0) + 400), q => Object.assign(pack(q), { oi: oi(q), tid: q.target ? q.target._id || 0 : 0 })),
@@ -434,8 +434,8 @@ function netHostTick(dt) {
   net.sendT -= dt;
   if (net.sendT > 0) return;
   net.sendT = net.peers.length >= 3 ? 0.05 : 1 / 30;
-  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts), bs: net.bursts || [] };
-  net.bursts = [];
+  const F = { pa: freshOf(particles), tx: freshOf(texts), ri: freshOf(rings), bl: freshOf(bolts), sl: freshOf(slashes), de: freshOf(decals), mk: freshOf(markers), gh: freshOf(ghosts), bs: net.bursts || [], nu: net.nu ? [...net.nu.values()] : [] };
+  net.bursts = []; net.nu = null;
   for (const g of net.peers) {
     if (!g.conn.open || !players.some(q => q.idx === g.idx)) continue;
     const ch = g.fast && g.fast.open ? g.fast : g.conn, dc = ch.dataChannel;
@@ -489,7 +489,7 @@ function netRecordSfx(type, arg) {
 }
 
 // ---------- invitado
-function guestJoin(idx) {
+function guestJoin(idx, dentro) {   // dentro: ya había pedido sitio (viene de la pantalla final)
   const c = CHARS[idx];
   P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
   me.idx = net.myIdx || 1; me.autoAim = autoAimOn; initPlayerExtras(me);
@@ -502,10 +502,18 @@ function guestJoin(idx) {
   updateCam();
   showOverlay(null);
   state = 'netguest';
-  net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); netSend({ k: 'join', c: idx, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx), eco: Eco.para(c) });
+  net.finG = 0; net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); if (!dentro) netSend({ k: 'join', c: idx, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx), eco: Eco.para(c) });
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
+// el invitado también ve llegar la nave: mientras le engancha, lo que mande el anfitrión de la partida nueva se guarda y se aplica a mitad de vuelo
+const COLA_G = new Set(['props', 'start', 's', 'doors', 'walls', 'qb', 'fx', 'lu', 'luw', 'lud', 'ach', 'forge']);
+function guestLlega() { const q = net.colaG || []; net.finG = 0; net.colaG = null; guestJoin(net.cJoin, true); for (const m of q) netGuestData(m); }
 function netGuestData(m) {
+  if (net.finG) {
+    if (m.k === 'nave') { net.finG = 2; showOverlay(null); Rescate.va(guestLlega); return; }
+    if (COLA_G.has(m.k)) { const q = net.colaG || (net.colaG = []); q.push(m); if (q.length > 400) { const i = q.findIndex(o => o.k === 's'); q.splice(i < 0 ? 0 : i, 1); } if (m.k === 'start' && !Rescate.on) guestLlega(); return; }
+    if (m.k === 'espera') return;
+  }
   if (m.k === 'hello') { if (m.v !== Enlace.version) { netSend({ k: 'leave', ver: 1 }); net.myIdx = 0; setTimeout(() => Enlace.fuera(Enlace.OTRA), 250); return; } net.myIdx = m.idx; net.hola = true; return; }
   if (m.k === 'adios') { Enlace.fuera('Tu amigo ha cerrado el juego.'); return; }
   if (m.k === 'full') { Enlace.fuera('Esa partida ya está llena (4 jugadores).'); return; }
@@ -540,7 +548,7 @@ function netGuestData(m) {
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
   else if (m.k === 'forge') { if (state === 'netguest') { mouse.down = false; buildForgeCards(m.sel, i => { netSend({ k: 'fsel', i }); showOverlay(null); }); } }
   else if (m.k === 'ach') { const a = ACH.find(q => q.id === m.id); if (a) achUnlock(a); }
-  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); const S = stats, N = me.level; showOverlay(null); guestJoin(lastCharIdx); Enlace.final(m, got, S, N); } }
+  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); const S = stats, N = me.level; showOverlay(null); if (game.vs || game.lobby || game.waiting) { guestJoin(lastCharIdx); Enlace.final(m, got, S, N); } else Enlace.fin(m, got); } }
 }
 // recibe una lista: los nuevos llegan completos y los que ya estaban solo con lo que cambia
 // el invitado recuerda unos segundos todo lo que ha visto, por si una foto llega desordenada
@@ -644,6 +652,7 @@ function netApply(sn) {
   for (const q of sn.ri) rings.push({ x: q[0], y: q[1], r: 0, max: q[2], color: q[3], life: q[4], t: q[5], boom: q[6] });
   for (const q of sn.bl) bolts.push({ pts: q.pts.map(p2 => ({ x: p2[0], y: p2[1] })), t: 0, life: q.life, dark: !!q.dark, needle: !!q.needle, red: !!q.red, gold: !!q.gold, w: q.w });
   for (const q of sn.tx) addText(q[0], q[1], q[2], q[3], q[4], !!q[5], q[6]);
+  if (sn.nu) for (const q of sn.nu) { const M = net.numE || (net.numE = new Map()); let e = enemies.find(e => e._id === q[0]); if (e) M.set(q[0], e); else e = M.get(q[0]) || { x: q[1], y: q[2], r: 0 }; if (M.size > 300) M.clear(); if (OPT.nums === 'all' || (OPT.nums === 'crit' && q[4])) Pulido.num(e, q[3], !!q[4]); }
   for (const q of sn.sl) slashes.push(Object.assign(q, { o: ownerOf(q) }));
   for (const q of sn.de) { if (decals.length > 220) decals.shift(); decals.push({ x: q[0], y: q[1], r: q[2], color: q[3], t: 0, rot: q[4] }); }
   for (const q of sn.mk) { q.o = ownerOf(q); if (q.tid) q.target = enemies.find(e => e._id === q.tid); markers.push(q); }
@@ -654,7 +663,7 @@ function netApply(sn) {
 // ---------- predicción: tu personaje se mueve en tu pantalla al instante; el anfitrión manda dónde está de verdad
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
-  return !Jefes.quieto() && !me.dead && !(me.cae > 0) && !(me.vi > 0) && !(me.fusIn > 0) && !(me.baja > 0) && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && esForja(me))
+  return !Rescate.para() && !Jefes.quieto() && !me.dead && !(me.cae > 0) && !(me.vi > 0) && !(me.fusIn > 0) && !(me.baja > 0) && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && esForja(me))
     && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !(me.duoB > 0) && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
@@ -761,7 +770,7 @@ function guestMouse(e, down) {
   else if (e.button === 2) guestEv(down ? 'ab' : 'abUp');
 }
 setInterval(() => {
-  if (net.role !== 'guest' || state !== 'netguest' || !netOn() || !me || game.waiting) return;
+  if (net.role !== 'guest' || state !== 'netguest' || !netOn() || !me || game.waiting || Rescate.para()) return;
   const h = c => keys.has(c);
   const kk = (h('KeyW') || h('ArrowUp') ? 1 : 0) | (h('KeyA') || h('ArrowLeft') ? 2 : 0) | (h('KeyS') || h('ArrowDown') ? 4 : 0) | (h('KeyD') || h('ArrowRight') ? 8 : 0);
   net.seq = (net.seq || 0) + 1;
@@ -833,19 +842,22 @@ function drawJoystick() {
 let panelN = 0;
 // Si el equipo no llega, lo primero es dibujar menos partículas: la imagen sigue igual de nítida. Solo si va mal de verdad (menos de 36 o de 29 fotogramas por segundo
 // durante un rato) se dibujan menos píxeles, y poco, porque se nota borroso. Cuando sobra tiempo vuelve todo a lo de siempre.
-const NZ = { i: 0, m: 1 / 60, espera: 2, bien: 0, tarda: 15, sube: -99, antes: 0, ultimo: 0, mal: 0, t: 0 }, NZ_NIVEL = [[1, 0], [1, 1], [.9, 1], [.8, 1]], NZ_TOPE = [.0215, .0275, .0345, 9], NZ_FIJA = { alta: 1, media: .7, baja: .55 }, NZ_VUELVE = [0, 0, 1, 2];
-function nitidezPon(v, fx) { fxAuto = fx ? 'normal' : null; v = Math.max(v, Math.min(1, .7 / Math.min(window.devicePixelRatio || 1, 2))); if (v !== NITIDEZ) { NITIDEZ = v; resize(); } }
-function nitidezNivel(i) { NZ.ultimo = NZ.m; NZ.i = i; NZ.espera = 1.2; NZ.prueba = i > 1 ? 1.5 : 0; NZ.bien = 0; nitidezPon(...NZ_NIVEL[i]); }
+const NZ_MAX = 1.5, NZ_PC = !!window.ASEDIO_PC;   // «Máxima»: se dibuja con más píxeles de los que tiene la pantalla y se reduce. En el programa de escritorio se empieza por ahí
+const NZ = { i: 0, m: 1 / 60, espera: 2, bien: 0, tarda: 15, sube: -99, antes: 0, ultimo: 0, mal: 0, t: 0 }, NZ_NIVEL = [[1, 0], [1, 1], [.9, 1], [.8, 1]], NZ_TOPE = [.0215, .0275, .0345, 9], NZ_FIJA = { maxima: NZ_MAX, alta: 1, media: .7, baja: .55 }, NZ_VUELVE = [0, 0, 1, 2];
+if (NZ_PC) { NZ_NIVEL.unshift([NZ_MAX, 0]); NZ_TOPE.unshift(.0195); NZ_VUELVE.splice(0, 4, 0, 0, 1, 2, 3); nitidezPon(NZ_MAX, 0); }
+function nitidezPon(v, fx) { const D = Math.min(window.devicePixelRatio || 1, 2); fxAuto = fx ? 'normal' : null; v = Math.min(Math.max(v, Math.min(1, .7 / D)), Math.max(1, 2 / D)); if (v !== NITIDEZ) { NITIDEZ = v; resize(); } }
+function nitidezNivel(i) { NZ.ultimo = NZ.m; NZ.i = i; NZ.espera = 1.2; NZ.prueba = i > 1 + NZ_PC ? 1.5 : 0; NZ.bien = 0; nitidezPon(...NZ_NIVEL[i]); }
 function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
-  if (OPT.res && OPT.res !== 'auto') { NZ.i = 0; nitidezPon(NZ_FIJA[OPT.res] || 1, 0); return; }
+  if (OPT.res && OPT.res !== 'auto') { NZ.i = 0; NZ.fija = 1; nitidezPon(NZ_FIJA[OPT.res] || 1, 0); return; }
+  if (NZ.fija) { NZ.fija = 0; nitidezNivel(0); }
   if (s > .25 || !(game && (state === 'playing' || state === 'netguest')) || (game.lobby && lobbyPanel)) return;
   NZ.t += s; NZ.m += (s - NZ.m) * Math.min(.3, s * 3.2); NZ.espera -= s;
   if (NZ.espera > 0) return;
-  if (NZ.prueba > 0 && (NZ.prueba -= s) <= 0 && NZ.m > NZ.ultimo * .96) { nitidezNivel(1); NZ.espera = 120; return; }   // el freno no son los píxeles: vuelve la imagen nítida
+  if (NZ.prueba > 0 && (NZ.prueba -= s) <= 0 && NZ.m > NZ.ultimo * .96) { nitidezNivel(1 + NZ_PC); NZ.espera = 120; return; }   // el freno no son los píxeles: vuelve la imagen nítida
   if (NZ.m > NZ_TOPE[NZ.i]) {
     NZ.bien = 0; if ((NZ.mal += s) < 1.4) return;   // un tirón suelto no cuenta
     NZ.mal = 0; if (NZ.t - NZ.sube < 8) NZ.tarda = Math.min(240, NZ.tarda * 2.5); nitidezNivel(NZ.i + 1);
-  } else if ((NZ.mal = 0, NZ.m < .0178) && NZ.i) { NZ.bien += s; if (NZ.bien > NZ.tarda) { NZ.sube = NZ.t; nitidezNivel(NZ_VUELVE[NZ.i]); } } else NZ.bien = 0;
+  } else if ((NZ.mal = 0, NZ.m < .0178) && NZ.i > 0) { NZ.bien += s; if (NZ.bien > NZ.tarda) { NZ.sube = NZ.t; nitidezNivel(NZ_VUELVE[NZ.i]); } } else NZ.bien = 0;
 }
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)), enMenu = !manual && typeof Menu !== 'undefined' && Menu.on;
@@ -856,7 +868,7 @@ function frame(now, manual) {
   if (!manual && (state === 'playing' || state === 'netguest')) { frameAvg = frameAvg * 0.97 + dt * 0.03; if (frameAvg > 0.026) autoFew = true; else if (frameAvg < 0.019) autoFew = false; }
   try {
     if (!manual) mobileTick();
-    Rescate.paso(dt); if (state === 'playing') { if (!Rescate.para()) update(dt); }
+    Baldosas.tic(dt); Rescate.paso(dt); if (state === 'playing') { if (!Rescate.para()) update(dt); }
     else if (state === 'netguest') guestUpdate(dt);
     else if (state === 'dead') {
       updateEffects(dt); Caida.paso(dt);
@@ -881,7 +893,7 @@ window.__asedio = {
   release: () => releaseAbility(), withPlayer: (q, f) => withPlayer(q, f),
   spawnItem: k => spawnItemNear(k, P.x + 60, P.y), kill: e => killEnemy(e), giveXp: v => gainXp(v), startBoss: () => { game.wave = Math.max(game.wave, BOSS_EVERY - 1); nextWave(); },
   spawn: (type, dx, dy) => spawnEnemy(type, { x: P.x + dx, y: P.y + dy }), useAbility: () => useAbility(), useUlt: () => useUlt(),
-  bin: BIN, compact: (sn) => compactSnap(sn, sn.vc[0], sn.vc[1]), snapOf: g => netSnapshot(g, { pa: [], tx: [], ri: [], bl: [], sl: [], de: [], mk: [], gh: [], bs: [] }),
+  bin: BIN, compact: (sn) => compactSnap(sn, sn.vc[0], sn.vc[1]), snapOf: g => netSnapshot(g, { pa: [], tx: [], ri: [], bl: [], sl: [], de: [], mk: [], gh: [], bs: [], nu: [] }),
   get chars() { return CHARS.map(c => c.id); }, avatar: (cv2, id, x, y, a, o) => { withCtx(cv2.getContext('2d'), () => drawAvatar(charById(id), x, y, a, Object.assign({ t: 1.3 }, o || {}))); },
   portal: () => { spawnPortal(); return game.portal; }, get biome() { return curBiome; }, travel: to => travelTo(to), setEra: e => { curEra = e; }, get props() { return props; }, get doors() { return mapDoors; }, toggleDoor: () => toggleDoorNear(), get era() { return curEra; }, get world() { return WORLD; }, get walls2() { return mapWalls; },
   gallery: (cv2, ang, sc) => { const g = cv2.getContext('2d'); g.fillStyle = '#3f4a3a'; g.fillRect(0, 0, cv2.width, cv2.height); withCtx(g, () => CHARS.forEach((c, i) => { const x = 70 + (i % 9) * 120, y = 70 + Math.floor(i / 9) * 130; drawAvatar(c, x, y, ang, { t: 1.3, scale: sc }); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText(c.name, x, y + 58); })); },

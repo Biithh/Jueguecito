@@ -494,23 +494,24 @@ function showGameOver(quit) {
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
-  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
+  game.sig = !game.trial && !game.ruta && !game.vs && !['diario', 'lab', 'hielo'].includes(game.mode) ? otroMapa() : null; if (game.sig) Baldosas.trae(game.sig); if (!Caida.viva()) Caida.rinde(); Caida.grupo(players);
+  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', sg: game.sig, md: game.mode, t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) (store('asedio_mejor', String(game.t)), CD.fiestaP = true);
   if (firstTrial) Retos.record();
   const mas = [['Nivel', P.level], ['Golpe más fuerte', miles_(stats.maxHit)], ['Críticos', miles_(stats.crits)], ['Habilidad usada', stats.abilities + (stats.abilities === 1 ? ' vez' : ' veces')], ['Ultis lanzadas', P.ults], ['Objetos recogidos', stats.items], ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))]];
   if (P.c.kind === 'strum') mas.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
-  Caida.panelFinal({ quit, t: game.t, record, mejor: fmtTime(Math.max(best, game.t)), modo: game.trial ? Retos.defs[game.trial.i][0] : game.ruta ? 'Expedición' : (MODES[game.mode] || MODES.normal).name, mapa: BIOMES[curBiome].name, ganas: earned, total: getCoins(), mejoras: Object.keys(P.upgrades).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas,
+  Caida.panelFinal({ quit, t: game.t, record, mejor: fmtTime(Math.max(best, game.t)), modo: game.trial ? Retos.defs[game.trial.i][0] : game.ruta ? 'Expedición' : (MODES[game.mode] || MODES.normal).name, mapa: BIOMES[curBiome].name, sig: game.sig && BIOMES[game.sig].name, ganas: earned, total: getCoins(), mejoras: Object.keys(P.upgrades).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas,
     grandes: [['Oleada', game.wave, ['shield', '#6fb7ff']], ['Enemigos', stats.kills, ['sword', '#ff7a5c']], ['Jefes', stats.bosses, ['star', '#ffcf4a']], ['Daño', stats.damage, ['burst', '#ff9a3c']]] });
   showOverlay('over');
 }
 function openOptions(pausa) {   // pausa === true: desde la pausa de una partida (al volver sigue en pausa)
-  $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optHabla').value = OPT.habla === 'no' ? 'no' : 'si'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto';
+  $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optHabla').value = OPT.habla === 'no' ? 'no' : 'si'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optNumj').value = OPT.numj === 'no' ? 'no' : 'si'; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto';
   $('options').classList.toggle('enpartida', pausa === true); if (pausa === true) showOverlay('options'); else openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
-for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optHabla', 'habla', false], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false], ['optRes', 'res', false]]) {
+for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optHabla', 'habla', false], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optNumj', 'numj', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false], ['optRes', 'res', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
@@ -532,9 +533,10 @@ $('fileImport').addEventListener('change', ev => {
 $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') closePanel(); else { state = 'paused'; showOverlay('pause'); } });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnQuit').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
-function otraVez() { if (game.ruta && !game.trial) nexo.retry(); else { const r = game.trial; Rescate.va(() => r ? Retos.launch(r.i) : newGame(lastCharIdx)); } }   // la nave te lleva directo a la partida nueva (rescate.js)
+function otraVez() { if (net.finG) Enlace.espera(); else if (game.ruta && !game.trial) nexo.retry(); else { const r = game.trial, sig = game.sig; Rescate.va(() => { if (r) Retos.launch(r.i); else { mapaSig = sig; newGame(lastCharIdx); } }); } }
+function aLaBase() { if (net.finG) Enlace.vete(); else Rescate.va(goMenu); }   // la nave te lleva directo a la partida nueva (rescate.js)
 $('btnAgain').addEventListener('click', () => state === 'netguest' ? Enlace.espera() : otraVez());
-$('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else Rescate.va(goMenu); });
+$('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.sale(); else aLaBase(); });
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {
@@ -579,7 +581,7 @@ window.addEventListener('keydown', e => {
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   } else if (state === 'gameover') {
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) otraVez();
-    if (e.code === 'Escape' && !e.repeat) Rescate.va(goMenu);
+    if (e.code === 'Escape' && !e.repeat) aLaBase();
   }
 });
 function hasAltUlt(Q) { return !!(Q && Q.evoUlt && EVO[Q.c.id] && EVO[Q.c.id].ult && EVO[Q.c.id].ult[3]); }

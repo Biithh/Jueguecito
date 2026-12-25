@@ -357,29 +357,36 @@ const Pulido=(()=>{
 
  // ------------------------------------------------------------------ números de daño
  function num(e,d,crit){
-  const m=mob(e),t=m.n,solo=!(net.role==='host'&&players.length>1);
-  if(solo&&t&&t.t<.3&&now()-m.nt<.26&&texts.includes(t)){
+  const m=mob(e),t=m.n;
+  if(OPT.numj!=='no'){   // juntos: un solo número por enemigo, pegado a él, que va sumando mientras no paren los golpes
+   if(t&&t.j&&t.t-t.u0<.55&&t.t<4.5&&texts.includes(t)){t.v+=d;t.txt=miles(t.v);t.crit=t.crit||crit;if(crit||t.t-t.pop>.08)t.pop=t.t;t.u0=t.t;t.life=t.t+.9;t.size=grande(t.v,t.crit);return}
+   addText(e.x,e.y,miles(d),'#fff',grande(d,crit),crit,.9);const n=texts[texts.length-1];Object.assign(n,{num:1,j:1,e,v:d,crit,pop:0,u0:0,side:(lane=(lane+1)%4)<2?1:-1,w:4+lane*4,ax:e.x,ay:e.y-e.r,_s:1});m.n=n;return
+  }
+  if(t&&!t.j&&t.t<.3&&now()-m.nt<.26&&texts.includes(t)){
    t.v+=d;t.txt=String(round(t.v));t.crit=t.crit||crit;if(crit||now()-m.np>.09){t.pop=t.t;m.np=now()}
    t.size=size(t.v,t.crit);if(t.crit)t.color='#facc15';m.nt=now();return
   }
   // hueco libre: si ya hay otro número recién nacido ahí, este sube un renglón
   let nx=e.x,ny=e.y-e.r-6;
   for(let g=0;g<5;g++){let hit=false;for(let i=texts.length-1,k=0;i>=0&&k<26;i--,k++){const q=texts[i];if(q.num&&q.t<.4&&abs(q.x+q.side*q.w*.5-nx)<q.size*1.35&&abs(q.y-ny)<q.size*.82){ny=q.y-q.size*.95;nx+=(g%2?7:-7);hit=true;break}}if(!hit)break}
-  addText(nx,ny,round(d)+(!solo&&crit?'!':''),crit?'#facc15':'#ffffff',size(d,crit),crit,.72);
-  const n=texts[texts.length-1];n.num=1;n.v=d;n.crit=crit;n.pop=0;n.side=(lane=(lane+1)%4)<2?1:-1;n.w=8+lane*7;m.n=n;m.nt=m.np=now()
+  addText(nx,ny,String(round(d)),crit?'#facc15':'#ffffff',size(d,crit),crit,.72);
+  const n=texts[texts.length-1];n.num=1;n.v=d;n.crit=crit;n.pop=0;n.side=(lane=(lane+1)%4)<2?1:-1;n.w=8+lane*7;n._s=1;m.n=n;m.nt=m.np=now()
  }
+ const miles=v=>round(v).toLocaleString('es-ES'),grande=(v,crit)=>min(21,10.5+1.6*Math.log2(1+v/26))*(crit?1.22:1);
  const size=(d,crit)=>min(23,11.5+2*Math.log2(1+d/26))*(crit?1.25:1);
  function textsDraw(cx,cy){
-  ctx.textAlign='center';ctx.lineJoin='round';
+  ctx.textAlign='center';ctx.lineJoin='round';const cajas=[];
   for(const t of texts){if(t.discoveries&&game.cj)continue;
-   const u=t.t;let x=t.x-cx,y=t.y-cy;if(!inside(x,y,160))continue;
+   if(t.j&&t.e&&!t.e.dead&&(state!=='netguest'||enemies.includes(t.e))){t.ax=t.e.x;t.ay=t.e.y-t.e.r}
+   const u=t.t;let x=(t.j?t.ax:t.x)-cx,y=(t.j?t.ay:t.y)-cy;if(!inside(x,y,160))continue;
    const o=sat((t.life-u)/(t.num?.24:t.life));
    if(!t.num){
     ctx.globalAlpha=max(0,1-u/t.life);const k=1+.55*max(0,1-u/.12);
     ctx.font=`${t.bold?'900':'800'} ${round(t.size*1.2*k)}px Segoe UI, sans-serif`;ctx.lineWidth=4.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(t.txt,x,y);ctx.fillStyle=t.color;ctx.fillText(t.txt,x,y);continue
    }
    const w=1-exp(-6*u),p=max(0,u-t.pop),s=t.size*1.16*(1+(t.crit?.75:.5)*exp(-p*17))*(.8+.2*o);
-   x+=t.side*t.w*w;y+=40*u-24*w+26*u*u;
+   if(t.j){const q=sat((u-t.u0-.3)/.6);x+=t.side*t.w;y-=16+t.size*.2+26*q*(2-q);const h=t.size*1.02,a=t.size*.36*t.txt.length;let o=0;   // si pisa a otro, sube un renglón
+    for(let k=0;k<7&&cajas.some(c=>abs(c[0]-x)<c[2]+a&&abs(c[1]-(y-o))<(c[3]+h)*.5);k++)o+=h*.55;cajas.push([x,y-o,a,h]);t.oy=t.oy===undefined?o:t.oy+(o-t.oy)*.25;y-=t.oy}else{x+=t.side*t.w*w;y+=40*u-24*w+26*u*u}
    if(t.crit&&p<.2&&!low){pow(x,y-s*.34,min(24,s*.95)*(1+p*1.6),.3,'#ff7a1c','#ffd84a',(1-p/.2)*.8,t.w)}
    ctx.globalAlpha=o;ctx.font=`900 ${round(s)}px Segoe UI, sans-serif`;ctx.lineWidth=max(3.4,s*.24);ctx.strokeStyle=INK;ctx.strokeText(t.txt,x,y);
    if(!few||t.crit){ctx.fillStyle=t.crit?'#ff8a1f':'#a9b6d6';ctx.fillText(t.txt,x,y+max(1,s*.07))}ctx.fillStyle=t.crit?'#ffe45c':'#ffffff';ctx.fillText(t.txt,x,y)

@@ -50,6 +50,10 @@ function onHit(e, base, dx, dy, knock, extra) {
   if (P.c.id === 'escudera' && !((P.inspCd || 0) > game.t)) { P.inspCd = game.t + 0.35; healAround(P.x, P.y, 300, (4 + P.level * 0.5) * (P.inspPow || 1) * (P.rally > 0 ? 3 : 1), null); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); }
   sfx('hit', e.type);
 }
+function numeros(e, d, crit) {   // el número de daño; a los invitados se les manda la suma y cada pantalla lo enseña como tenga puesto en Opciones
+  if (net.role === 'host' && players.length > 1) { const N = net.nu || (net.nu = new Map()); if (e._id === undefined) e._id = ++entSeq; const q = N.get(e); if (q) { q[3] += d; q[4] = q[4] || crit ? 1 : 0; } else if (N.size < 60) N.set(e, [e._id, Math.round(e.x), Math.round(e.y - e.r), d, crit ? 1 : 0]); }
+  if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) Pulido.num(e, d, crit);
+}
 function damageEnemy(e, base, fixed) {
   if (e.dead) return;
   if (e.inv > 0) return;   // jefe cambiando de fase: escudo
@@ -69,7 +73,7 @@ function damageEnemy(e, base, fixed) {
   if (e.dummy) { e.hitT = game.t; if (e.hp < 1) e.hp = 1; }
   if (crit) stats.crits++;
   if (d > stats.maxHit) stats.maxHit = d;
-  if (OPT.nums === 'all' || (OPT.nums === 'crit' && crit)) Pulido.num(e, d, crit);
+  numeros(e, d, crit);
   if (game.mode && rule('cristal') && !fixed) { e.hp -= d; }   // cristal: todo hace el doble
   if (e.hp > 0 && P.execute && e.type !== 'jefe' && !e.dummy && !e.elite && e.hp < e.maxHp * P.execute) { e.hp = 0; addText(e.x, e.y - e.r - 14, '¡Ejecutado!', '#f87171', 12, true, 0.6); }
   if (e.hp <= 0) killEnemy(e);

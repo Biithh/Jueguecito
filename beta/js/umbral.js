@@ -13,14 +13,15 @@ const Umbral = (() => {
   const tema = to => CD_TEMAS[to] || ['190,130,255', 'estrella'], luz = (x, y, r, c, a) => { if (a <= .01) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = min(1, a); ctx.drawImage(cdSoft(c), x - r, y - r, r * 2, r * 2); ctx.restore(); };
   // ---------------------------------------------------------------- el destino: su foto y dónde se cae
   const nombre = (to, era) => to === 'agencia' ? 'era_' + (era || curEra) : to;
-  const sola = n => /^(era_|claro$|tren$)/.test(n);   // fotos sin versión mediana
-  function carga(d) { const [to, era] = d.split(':'); if (!FT[to] || !FT_DATA[to] || FT[to].sinfoto) return; const n = nombre(to, era); artGet('portal'); artGet(n + '-s'); if (!sola(n)) artGet(n + '-m'); if (!MOBILE || sola(n)) artGet(n); copas(null, to, 0, 0, 0, 0, 1, 1); }
+  const sola = ftSola;
+  function carga(d) { const [to, era] = d.split(':'); if (!FT[to] || !FT_DATA[to] || FT[to].sinfoto) return; const n = nombre(to, era); artGet('portal'); artGet(n + '-s'); artGet(sola(n) ? n : n + '-m'); if (to !== 'agencia' || (era || curEra) === curEra) Baldosas.trae(to); copas(null, to, 0, 0, 0, 0, 1, 1); }
   const mide = to => { const B = BIOMES[to], z = B.size || 3200; return [B.sizeW || z, z]; }, centro = to => { const p = FT[to] && FT[to].ini, [w, h] = mide(to); return p || [w / 2, h / 2]; };
   function foto(g, d, x, y, w, h, X, Y, W, H) {   // el trozo [x, y, w, h] del mapa de destino en el recuadro [X, Y, W, H]
     const F = FT[d.to] || {}, D = FT_DATA[d.to], [mw, mh] = mide(d.to), n = nombre(d.to, d.era); g.fillStyle = F.bg || BIOMES[d.to].base || '#141824'; g.fillRect(X, Y, W, H);
-    const im = D && !F.sinfoto && (sola(n) ? artGet(n) || artGet(n + '-s') : (!MOBILE && W / w * DPR * ZOOM > .72 && artGet(n)) || artGet(n + '-m') || artGet(n + '-s')), k = W / w; if (!im) { if (F.sinfoto) moqueta(g, x, y, X, Y, W, H, k); return; }
+    const im = D && !F.sinfoto && (artGet(sola(n) ? n : n + '-m') || artGet(n + '-s')), k = W / w; if (!im) { if (F.sinfoto) moqueta(g, x, y, X, Y, W, H, k); return; }
     const C = D.caja || [0, 0, mw, mh], K = im.naturalWidth / (C[2] - C[0]), x0 = max(C[0], x), y0 = max(C[1], y), x1 = min(C[2], x + w), y1 = min(C[3], y + h); if (x1 <= x0 || y1 <= y0) return;
     g.drawImage(im, (x0 - C[0]) * K, (y0 - C[1]) * K, (x1 - x0) * K, (y1 - y0) * K, X + (x0 - x) * k, Y + (y0 - y) * k, (x1 - x0) * k, (y1 - y0) * k);
+    if (k * DPR * ZOOM > .72 && d.to !== 'agencia' && w * h < 9e6) Baldosas.pon(g, d.to, x, y, w, h, X, Y, k);   // de cerca, la buena
   }
   function copas(g, to, wx, wy, X, Y, e, al, R = 1e9) {   // los árboles de allí, que no van en la foto. (wx, wy) del mundo cae en (X, Y) a escala e; sin `g` solo pide las hojas
     const D = FT_DATA[to], F = FT[to]; if (!D || !D.copa || al <= .01) return; const vistas = new Set(); for (let i = 0; i < D.copa.length; i++) { const [x, y, r, k, s] = D.copa[i], C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C) continue; if (!g) { if (!vistas.has(C[0])) { vistas.add(C[0]); artGet(C[0]); } continue; }

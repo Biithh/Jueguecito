@@ -12,7 +12,7 @@ const Suelo = (() => {
   const ENCIMA = new Set(['coliseo', 'shibuya']);
   // el tono de color del mapa se hornea con el suelo, salvo donde otro suelo lo tapa (ahí se pone a toda la pantalla, como siempre)
   const MEDIO = new Set(['ooo', 'claro', 'sanctum', 'jurasico', 'base', 'helado']), tono = b => ftOn(b) ? !FT[b].bajo && !!BIOMES[b].grade : !TAPADO.has(b) && !MEDIO.has(b) && !!(BIOMES[b] && BIOMES[b].grade);
-  let hojas = new Map(), libres = [], quien = '', salas = null, pat = null, cual = 0, nitida = 0;
+  let hojas = new Map(), libres = [], quien = '', salas = null, pat = null, cual = 0, hecho = false;
   const soltar = () => { for (const h of hojas.values()) h.c.width = 0; for (const c of libres) c.width = 0; hojas = new Map(); libres = []; quien = ''; };
   // pinta en el lienzo c el trozo de suelo que empieza en (x, y), a s píxeles por unidad
   function retrato(c, x, y, s, lado) {
@@ -35,19 +35,19 @@ const Suelo = (() => {
     const lado = Math.ceil(T * s) + B, h = hojas.get(k) || { c: libres.pop() || document.createElement('canvas') }, c = h.c;
     if (c.width !== lado || c.height !== lado) { c.width = lado; c.height = lado; }
     retrato(c, i * T, j * T, s, lado);
-    h.s = s; h.i = i; h.j = j; h.q = nitida; h.u = cual; hojas.set(k, h); return h;
+    h.s = s; h.i = i; h.j = j; h.q = ftOn() ? ftNitida(i * T, j * T, T, T) : 0; h.u = cual; hojas.set(k, h); return h;
   }
   function pinta(cx, cy) {
     const m = ctx.getTransform(), s = m.a, s0 = cineZ > 1 ? DPR * ZOOM : s, ft = ftOn(), f = curBiome + (curBiome === 'agencia' ? curEra : '') + WORLD.w + (Taller.original ? 'o' : '');
     if (f !== quien || salas !== mapRooms || pat !== groundPatterns[curBiome]) { for (const h of hojas.values()) libres.push(h.c); hojas.clear(); if (!ft && !groundPatterns[curBiome]) makeGround(); quien = f; salas = mapRooms; pat = groundPatterns[curBiome]; }
-    cual++; nitida = ft ? ftNitida() : 0;   // mientras llega la foto se pinta con la miniatura, y las baldosas se van cambiando de una en una
+    cual++; hecho = true; const foto = ft && !FT[curBiome].sinfoto;   // mientras llega la foto se pinta con la miniatura, y las baldosas se van cambiando de una en una
     const n = Math.ceil(WORLD.w / T), q = Math.ceil(WORLD.h / T), i0 = Math.floor(cx / T), i1 = Math.floor((cx + VW) / T), j0 = Math.floor(cy / T), j1 = Math.floor((cy + VH) / T);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     if (!(ft ? FT[curBiome].bajo : ENCIMA.has(curBiome)) && (i0 < 0 || j0 < 0 || i1 >= n || j1 >= q)) { ctx.fillStyle = ft ? FT[curBiome].bg || BIOMES[curBiome].base : '#07090c'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
     let rehechas = 0;
     for (let i = Math.max(0, i0); i <= Math.min(n - 1, i1); i++) for (let j = Math.max(0, j0); j <= Math.min(q - 1, j1); j++) {
       const k = i * 1000 + j; let h = hojas.get(k);
-      if (!h || ((h.s !== s0 || h.q !== nitida) && rehechas++ < 1)) h = hornea(k, i, j, s0);   // si solo ha cambiado la nitidez, la vieja vale estirada hasta que le toque
+      if (!h || ((h.s !== s0 || (foto && h.q < 2 && ftNitida(i * T, j * T, T, T) > h.q)) && rehechas++ < (Baldosas.tapado || Rescate.para() ? 4 : 1))) h = hornea(k, i, j, s0); if (foto && h.q < 2) hecho = false;   // si solo ha cambiado la nitidez, la vieja vale estirada hasta que le toque
       h.u = cual; const x = Math.round((i * T - cx) * s + m.e), y = Math.round((j * T - cy) * s + m.f);
       if (h.s === s) ctx.drawImage(h.c, x, y); else ctx.drawImage(h.c, x, y, h.c.width * s / h.s, h.c.height * s / h.s);
     }
@@ -55,7 +55,7 @@ const Suelo = (() => {
     // una de las de alrededor por adelantado (cada dos fotogramas), para que al andar no haya que pintar una fila entera de golpe
     if (cual % 2) { let mejor = null, md = 1e9; const px = cx + VW / 2, py = cy + VH / 2;
       for (let i = Math.max(0, i0 - 1); i <= Math.min(n - 1, i1 + 1); i++) for (let j = Math.max(0, j0 - 1); j <= Math.min(q - 1, j1 + 1); j++) { const h = hojas.get(i * 1000 + j); if (h) { h.u = Math.max(h.u, cual - 1); continue; } const d = Math.max(Math.abs((i + .5) * T - px) - VW / 2, Math.abs((j + .5) * T - py) - VH / 2); if (d < 330 && d < md) { md = d; mejor = [i, j]; } }
-      if (mejor) hornea(mejor[0] * 1000 + mejor[1], mejor[0], mejor[1], s); }
+      if (mejor && !(foto && ftNitida(mejor[0] * T, mejor[1] * T, T, T) < 2)) hornea(mejor[0] * 1000 + mejor[1], mejor[0], mejor[1], s); }
     const tope = (i1 - i0 + 3) * (j1 - j0 + 3) + 4;
     if (hojas.size > tope) for (const [k, h] of [...hojas].sort((a, b) => a[1].u - b[1].u).slice(0, hojas.size - tope)) { libres.push(h.c); hojas.delete(k); }
     while (libres.length > 4) libres.pop().width = 0;
@@ -118,5 +118,5 @@ const Suelo = (() => {
     for (const [c, R] of [['#fcff9566', 4], ['#fffebe', 1.5]]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < L.length; k += 2) { ctx.moveTo(L[k] + R, L[k + 1]); ctx.arc(L[k], L[k + 1], R, 0, TAU); } ctx.fill(); }
   }
   function vivo(cx, cy) { const f = V[curBiome]; if (!f) return; ctx.save(); ctx.translate(-cx, -cy); ctx.beginPath(); ctx.rect(0, 0, WORLD.w, WORLD.h); ctx.clip(); f(cx, cy, game.t); ctx.restore(); }
-  return { pinta, trozo, vivo, tono, soltar, TAPADO, ENCIMA, get n() { return hojas.size; } };
+  return { pinta, get hecho() { return hecho; }, trozo, vivo, tono, soltar, TAPADO, ENCIMA, get n() { return hojas.size; } };
 })();

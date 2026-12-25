@@ -9,13 +9,15 @@
 const FT = {};   // por mapa: { bg, copa: {tipo: [hoja, celdas]}, ground(g, t, low), air(g, t, low), pieces: [...] }
 const ftOn = k => { k = k || curBiome; return !!(FT[k] && FT_DATA[k]); };
 const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   // nombre de su foto: la agencia tiene una por época (147-epocas.js)
-const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(MOBILE && !/^(era_|claro$|tren$)/.test(k) ? k + '-m' : k); };   // las pequeñas no tienen versión de móvil
+const ftSola = n => /^(era_|claro$|tren$)/.test(n);   // las pequeñas no tienen versión mediana
+const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(ftSola(k) ? k : k + '-m'); };   // la foto entera, mediana (lo que se ve por un portal…). La buena va por baldosas (baldosas.js)
+// cómo está la foto de ese recuadro: 0 nada · 1 la miniatura · 2 entera y nítida
+const ftNitida = (x, y, w, h) => FT[curBiome].sinfoto ? 0 : Baldosas.lista(curBiome, x, y, w, h) ? 2 : artGet(ftNom() + '-s') ? 1 : 0;
 // el trozo de foto que cubre [x, y, w, h]; lo llama Suelo al hornear cada baldosa (suelos.js)
-const ftNitida = () => FT[curBiome].sinfoto ? 0 : ftArt() ? 2 : artGet(ftNom() + '-s') ? 1 : 0;
 function ftFoto(g, x, y, w, h) {
-  const F = FT[curBiome]; if (F.sinfoto) return; const im = ftArt() || artGet(ftNom() + '-s'); if (!F.bajo) { g.fillStyle = F.bg || BIOMES[curBiome].base; g.fillRect(0, 0, w, h); } if (!im) return;
-  const C = FT_DATA[curBiome].caja || [0, 0, WORLD.w, WORLD.h], K = im.naturalWidth / (C[2] - C[0]), x0 = Math.max(C[0], x), y0 = Math.max(C[1], y), x1 = Math.min(C[2], x + w), y1 = Math.min(C[3], y + h);   // `caja`: la foto solo cubre un trozo del mundo
-  if (x1 > x0 && y1 > y0) { g.imageSmoothingQuality = 'medium'; g.drawImage(im, (x0 - C[0]) * K, (y0 - C[1]) * K, (x1 - x0) * K, (y1 - y0) * K, x0 - x, y0 - y, x1 - x0, y1 - y0); }
+  const F = FT[curBiome]; if (F.sinfoto) return; if (!F.bajo) { g.fillStyle = F.bg || BIOMES[curBiome].base; g.fillRect(0, 0, w, h); }
+  if (!Baldosas.lista(curBiome, x, y, w, h)) { const im = artGet(ftNom() + '-s'), C = Baldosas.caja(curBiome); if (im) { const K = im.naturalWidth / (C[2] - C[0]), x0 = Math.max(C[0], x), y0 = Math.max(C[1], y), x1 = Math.min(C[2], x + w), y1 = Math.min(C[3], y + h); if (x1 > x0 && y1 > y0) g.drawImage(im, (x0 - C[0]) * K, (y0 - C[1]) * K, (x1 - x0) * K, (y1 - y0) * K, x0 - x, y0 - y, x1 - x0, y1 - y0); } }
+  Baldosas.pon(g, curBiome, x, y, w, h, 0, 0, 1);
 }
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
   const D = FT_DATA[curBiome], F = FT[curBiome], yo = ftNom(curBiome); for (const k in ARTS) { const b = k.replace(/-m$/, ''); if (b !== yo && (FT[b] || b.startsWith('era_'))) delete ARTS[k]; }   // las fotos de otros mapas ocupan mucha memoria
@@ -24,7 +26,7 @@ function ftGen() {   // lo que choca: igual en todos los jugadores, así que al 
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
-function ftPreload(k) { if (k && ftOn(k) && !FT[k].sinfoto) { ftArt(k); artGet(ftNom(k) + '-s'); } }
+function ftPreload(k) { Baldosas.trae(k); }
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], t = game.t, low = OPT.fx === 'bajo';
@@ -218,7 +220,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
   const copas = { b: [HOJA, () => [130, 650]] }; 'mtrg'.split('').forEach((k, i) => { copas[k] = [HOJA, v => [130 + i * 260, 130 + v * 260]]; }); copas.q = [HOJA, v => [130 + v * 260, 910]]; copas.h = [HOJA, v => [650 + v * 260, 910]];
   const mari = ftMari;
   let shieldA = null; const GIRO = [];
-  function giro(im, n, r) { if (GIRO[n] && GIRO[n].im === im) return GIRO[n]; const c = document.createElement('canvas'), S = c.width = c.height = Math.round(r * 2.6), g = c.getContext('2d'), K = im.naturalWidth / WORLD.w; g.drawImage(im, (2790 - r) * K, (420 - r) * K, r * 2 * K, r * 2 * K, 0, 0, S, S); g.globalCompositeOperation = 'destination-in'; const q = g.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); c.im = im; return (GIRO[n] = c); }
+  function giro(im, n, r) { if (GIRO[n] && GIRO[n].im === im) return GIRO[n]; const c = document.createElement('canvas'), S = c.width = c.height = Math.round(r * 2.6), g = c.getContext('2d'); Baldosas.pon(g, 'sanctum', 2790 - r, 420 - r, r * 2, r * 2, 0, 0, S / (r * 2)); g.globalCompositeOperation = 'destination-in'; const q = g.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); c.im = im; return (GIRO[n] = c); }
   const rayo = (g, x0, y0, x1, y1, n, sd, A) => { g.beginPath(); for (let j = 0; j <= n; j++) { const f = j / n, w = Math.sin(Math.PI * f) * A * (srnd(sd * 17 + j, 571) - 0.5); g.lineTo(x0 + (x1 - x0) * f - (y1 - y0) / 360 * w, y0 + (y1 - y0) * f + (x1 - x0) / 360 * w); } g.stroke(); };
   function eclipse(g, t, e, low) {   // a ras de suelo, bajo personajes y enemigos: fuera, penumbra carmesí; dentro, luz limpia; el bosque se enciende
     const S = SANC, x = cam.x - 10, y = cam.y - 10, w = VW + 20, h = VH + 20; g.save(); g.beginPath(); g.rect(x, y, w, h); g.arc(S.x, S.y, S.dome, 0, TAU, true); if (!low) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${Math.round(255 - 95 * e)},${Math.round(255 - 185 * e)},${Math.round(255 - 150 * e)})`; } else g.fillStyle = `rgba(70,6,34,${0.6 * e})`; g.fill('evenodd'); g.restore();
@@ -243,7 +245,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
   FT.sanctum = {
     bg: '#3f7a4a', copa: copas,
     ground(g, t, low) {
-      const im = ftArt('sanctum'); if (im && cdSee(2790, 420, 120)) {   // el vórtice gira: es el propio remolino de la foto dando vueltas, en dos anillos a distinta velocidad
+      const im = 1; if (cdSee(2790, 420, 120) && Baldosas.lista('sanctum', 2680, 310, 220, 220)) {   // el vórtice gira: es el propio remolino de la foto dando vueltas, en dos anillos a distinta velocidad
         for (const [n, r, w] of [[0, 104, 0.3], [1, 66, 0.75]]) { const d = giro(im, n, r); g.save(); g.translate(2790, 420); g.rotate(t * w); g.drawImage(d, -r, -r, r * 2, r * 2); g.restore(); }   // dos discos con el borde deshecho, sin costura
         g.save(); g.globalCompositeOperation = 'screen'; const ec = game.eclipse ? 1 : 0; if (!low) for (let i = 0; i < 13; i++) avGrieta(g, i, t, ec);   // la tierra se agrieta alrededor y late
         g.globalAlpha = 0.45 + 0.2 * Math.sin(t * 2) + ec * 0.3; g.drawImage(cdSoft('140,255,200'), 2790 - 66, 420 - 66, 132, 132); g.globalAlpha = 0.3 + ec * (0.4 + 0.2 * Math.sin(t * 3)); g.drawImage(cdSoft('60,255,160'), 2790 - 190, 420 - 190, 380, 380); g.restore();
@@ -580,7 +582,7 @@ function cpPeli(g, t, n, [X, Y, W, H]) {
       if (!low && cdSee(2300, 1000, 700)) for (let i = 0; i < 4; i++) { const c = t * 0.13 + srnd(i, 1211), f = c % 1, n = Math.floor(c) * 4 + i; if (f > 0.16) continue; const u = f / 0.16, x = 2040 + srnd(n, 1212) * 620, y = 860 + srnd(n, 1213) * 420, a = srnd(n, 1214) * TAU; if ((x - 2560) ** 2 + (y - 1150) ** 2 < 32000) continue; if (u < 0.6) { const v = u / 0.6; cdFish(g, x + Math.cos(a) * (v - 0.5) * 70, y + Math.sin(a) * (v - 0.5) * 70 - Math.sin(Math.PI * v) * 26, a, 1.1 + Math.sin(Math.PI * v) * 0.3, '#cfd9e4', '#8aa4bc', Math.sin(t * 20)); } g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.globalAlpha = 0.7 * (1 - u); g.beginPath(); g.arc(x + Math.cos(a) * 35, y + Math.sin(a) * 35, 6 + u * 34, 0, TAU); g.stroke(); g.globalAlpha = 1; }   // truchas que saltan
     },
     air(g, t, low) {
-      if (cdSee(1600, 3020, 200)) { const im = artGet('camping'), K = im ? im.naturalWidth / 3200 : 0, dn = !me.dead && Math.abs(me.x - 1600) < 170 && me.y > 2970 && me.y < 3075; this._al = (this._al === undefined ? 1 : this._al) + ((dn ? 0.45 : 1) - (this._al === undefined ? 1 : this._al)) * 0.12; g.globalAlpha = this._al; if (K) for (const [x, y, w, h] of [[1450, 2986, 302, 21], [1471, 3006, 258, 51]]) g.drawImage(im, x * K, y * K, w * K, h * K, x, y, w, h); g.globalAlpha = 1; }   // el letrero de la entrada queda por encima de quien pasa
+      if (cdSee(1600, 3020, 200)) { const K = Baldosas.lista('camping', 1450, 2980, 310, 80), dn = !me.dead && Math.abs(me.x - 1600) < 170 && me.y > 2970 && me.y < 3075; this._al = (this._al === undefined ? 1 : this._al) + ((dn ? 0.45 : 1) - (this._al === undefined ? 1 : this._al)) * 0.12; g.globalAlpha = this._al; if (K) for (const [x, y, w, h] of [[1450, 2986, 302, 21], [1471, 3006, 258, 51]]) Baldosas.pon(g, 'camping', x, y, w, h, x, y, 1); g.globalAlpha = 1; }   // el letrero de la entrada queda por encima de quien pasa
       ftSmoke(g, 768, 745, t, '225,222,222', 0.9, 0.2); ftSmoke(g, 800, 950, t, '210,205,200', 0.5, 0.6); ftSmoke(g, 1600, 1662, t, '200,195,195', 0.9, 0.4); ftSmoke(g, 640, 2540, t, '205,200,200', 0.5, 0.1); [[513, 1190], [340, 1480], [348, 1802], [505, 2090]].forEach(([x, y], i) => ftSmoke(g, x, y, t, '222,220,224', 0.6, i * 0.23));
       { const [x, y] = [2620, 2300], P = [[-300, -120], [-310, 100], [-120, 290], [160, 290], [300, 100], [300, -120]], T = [0.2, 1.0667, 1.9333, 2.8, 3.6667, 4.5333, 5.4].map(a => [640 + Math.cos(a) * 275, 2560 + Math.sin(a) * 255]);   // guirnaldas del cine y de las tiendas: bombillas ámbar que titilan
         for (const L of [P.map(q => [x + q[0], y + q[1]]), T]) for (let i = 0; i + 1 < L.length; i++) for (let k = 1; k < 14; k++) { const X = L[i][0] + (L[i + 1][0] - L[i][0]) * k / 14, Y = L[i][1] + (L[i + 1][1] - L[i][1]) * k / 14; if (!cdSee(X, Y, 20)) continue; const e = 0.82 + 0.18 * Math.sin(t * 2.3 + k * 1.9 + i * 4); g.globalAlpha = 0.95; g.fillStyle = '#ffc45e'; g.beginPath(); g.arc(X, Y, 3.9, 0, TAU); g.fill(); g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(X - 0.7, Y - 0.7, 1.9, 0, TAU); g.fill(); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.5 * e; g.drawImage(cdSoft('255,170,70'), X - 17, Y - 17, 34, 34); g.restore(); } g.globalAlpha = 1; }

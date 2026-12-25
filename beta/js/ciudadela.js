@@ -47,26 +47,29 @@ function cdPide(k, sc) {   // carga una baldosa y la deja al tamaño justo de la
 }
 function cdTira(k) { const o = CDT.T.get(k); CDT.T.delete(k); if (o && o.b && o.b.close) o.b.close(); }
 function cdSoltar() {   // al salir de la base se suelta todo lo pesado; queda la miniatura para volver sin esperar
-  for (const k of [...CDT.T.keys()]) cdTira(k); for (const k in ARTS) if (k !== 'ciudadela-s') delete ARTS[k];
+  for (const k of [...CDT.T.keys()]) cdTira(k); for (const k in ARTS) if (k !== 'ciudadela-s' && !/^(rescate|nubes|fx-humo)$/.test(k)) delete ARTS[k];
   mvPat = null; CD.agua = null; CD.lm = CD.lf = null; CD.exp = null; CD.rem = null; CD.viva = false; for (const k in ST_CARD) delete ST_CARD[k];
+}
+function cdLista() {   // ¿están ya puestas todas las baldosas que se ven?
+  const M = CD.m; for (let j = 0; j < CDT.ny; j++) for (let i = 0; i < CDT.nx; i++) { const x = i * CDT.w - M, y = j * CDT.h - M; if (x > cam.x + VW || y > cam.y + VH || x + CDT.w < cam.x || y + CDT.h < cam.y) continue; const o = CDT.T.get(i + '' + j); if (!o || !o.b || o.al < 1) return false; } return true;
 }
 function cdFloor(cx, cy) {
   const g = ctx, t = game.t, S = cdSc(), sc = Math.min(2, OPT.fx === 'bajo' ? Math.min(1, S) : S); CD.viva = true; cdCalidad(); const ms = performance.now(), paso = Math.min(0.5, (ms - (CDT.ms || ms)) / 160); CDT.ms = ms;
   if (Math.abs(sc - CDT.sc) > 0.01) { for (const k of [...CDT.T.keys()]) cdTira(k); CDT.sc = sc; }
   mvNubes(g, cx, cy, t); mvCielo(g, cx, cy, t);
-  const mini = artGet('ciudadela-s'), M = CD.m, px = v => Math.round(v * S) / S, falta = []; let nuevas = 0;
+  const mini = artGet('ciudadela-s'), M = CD.m, px = v => Math.round(v * S) / S, falta = [], tapado = Baldosas.tapado || Rescate.on; let nuevas = 0;
   for (let j = 0; j < CDT.ny; j++) for (let i = 0; i < CDT.nx; i++) {
     const wx = i * CDT.w - M, wy = j * CDT.h - M, d = Math.max(wx - cx - VW, cx - wx - CDT.w, wy - cy - VH, cy - wy - CDT.h), k = i + '' + j, o = CDT.T.get(k);
     if (d > 520) { if (o && o.b) cdTira(k); continue; }
     if (!o) { if (d < 240) falta.push([d, k]); if (d > 0) continue; }
     if (d > 0) continue;
     const x = px(wx - cx), y = px(wy - cy), w = px(wx + CDT.w - cx) - x, h = px(wy + CDT.h - cy) - y;   // bordes al píxel: sin rayas entre baldosas
-    if (o && o.b && (o.al > 0 || nuevas < 1)) { if (!o.al) nuevas++; o.al = Math.min(1, o.al + Math.max(0.1, paso)); }   // como mucho una baldosa nueva por fotograma
+    if (o && o.b && (o.al > 0 || nuevas < 1 || tapado)) { if (!o.al) nuevas++; o.al = tapado ? 1 : Math.min(1, o.al + Math.max(0.1, paso)); }   // como mucho una baldosa nueva por fotograma
     const al = o && o.b ? o.al : 0;
     if (al < 1 && mini) { const q = mini.naturalWidth / 3200; g.drawImage(mini, i * CDT.w * q, j * CDT.h * q, CDT.w * q, CDT.h * q, x, y, w, h); }
     if (al > 0) { g.globalAlpha = al; g.drawImage(o.b, x, y, w, h); g.globalAlpha = 1; }
   }
-  falta.sort((a, b) => a[0] - b[0]); for (const [, k] of falta) { if (CDT.van > 2) break; cdPide(k, sc); }
+  falta.sort((a, b) => a[0] - b[0]); for (const [, k] of falta) { if (CDT.van > 4) break; cdPide(k, sc); }
 }
 // ---------------------------------------------------------------- a ras de suelo (coordenadas de mundo)
 const cdPiece = (g, u, v, w, h, x, y, k, a) => { const im = artGet('ciudadela-piezas'); if (!im) return; const K = im.naturalWidth / 1040; g.save(); g.translate(x, y); if (a) g.rotate(a); g.drawImage(im, (u - w / 2) * K, (v - h / 2) * K, w * K, h * K, -w / 2 * k, -h / 2 * k, w * k, h * k); g.restore(); };   // pieza suelta (unidades de piezas(): celdas de 260)

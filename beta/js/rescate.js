@@ -1,29 +1,31 @@
 'use strict';
 // =============================================================== el rescate (beta): un gancho te saca de la partida
 // Al elegir en la pantalla final, llega una nave, te suelta un gancho, te engancha y te lleva volando entre las nubes hasta la partida nueva o hasta la base, donde te deja caer.
+//   · se lleva a todos los que jugabais: un gancho para cada uno, el tuyo y los de tus compañeros (Caida.otros). En línea la ve cada cual en su pantalla
+//   · en pleno vuelo se hace de noche y, al volver la luz, estás en otro mapa
 //   · Rescate.va(fn)   fn es lo que cambia de sitio (newGame, goMenu, un reto…); se llama a mitad de vuelo, con el cielo tapándolo todo
 //   · f: 0 nada · 1 te engancha y sube · 2 vuelo (espera a que llegue la foto del mapa) · 3 baja y te suelta. Solo aspecto y solo en tu pantalla
 // Hoja: img/arte/rescate.webp (beta/arte/rescate.py), 600×300 unidades: nave (200,150), garra abierta (450,50) y cerrada (450,150), aspas (450,250) y cable (550,150).
 const Rescate = (() => {
   const { sin, cos, PI, min, max, hypot, atan2, ceil } = Math, TAU_ = PI * 2, sat = v => max(0, min(1, v)), S = v => { v = sat(v); return v * v * (3 - 2 * v); }, sal = v => 1 - (1 - sat(v)) ** 3, mez = (a, b, u) => a + (b - a) * u, sd = (i, k) => srnd(i, k), pocos = () => OPT.fx === 'bajo';
-  const ENTRA = .62, PILLA = .86, TIRA = 1.1, TA = 1.82, TB = .62, TC = 2.1, LLEGA = .92, SUELTA = 1, TOCA = 1.26, DIR = -.34;   // segundos de cada paso
-  let f = 0, e = 0, fn = null, reloj = 0, odo = 0, prisa = 1, hechos = 0, img = null, arma = null, KH = 1, rota = 0, pieza = null, juego = null;
+  const ENTRA = .62, PILLA = .86, TIRA = 1.1, TA = 1.82, TB = 1.25, TC = 2.1, LLEGA = .92, SUELTA = 1, TOCA = 1.26, DIR = -.34;   // segundos de cada paso
+  let f = 0, e = 0, fn = null, reloj = 0, odo = 0, prisa = 1, hechos = 0, img = null, arma = null, KH = 1, rota = 0, pieza = null, juego = null, otros = [], viste = 0;
   function cel(cx, cy, w, h, x, y, k, rot) { const im = artGet('rescate'); if (!im) return; const q = im.naturalWidth / 600; ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.drawImage(im, (cx - w / 2) * q, (cy - h / 2) * q, w * q, h * q, -w * k / 2, -h * k / 2, w * k, h * k); ctx.restore(); }
   const paso1 = (n, s, g) => { if (hechos < n && e >= s) { hechos = n; g(); } };
   function va(go) {
     if (f) return; if (!me || !game || state !== 'gameover' || !Caida.viva()) { go(); return; }
-    Caida.prepara(me); [img, arma] = Caida.hojas; KH = Caida.lado; const p = Caida.pose(me); rota = p[2]; pieza = p[3]; f = 1; e = 0; hechos = 0; prisa = 1; fn = go; reloj = odo = 0; juego = game; artGet('rescate'); artGet('nubes'); artGet('fx-humo'); if (OPT.map !== 'aleatorio') ftPreload(OPT.map);
+    Caida.prepara(me); [img, arma] = Caida.hojas; KH = Caida.lado; const p = Caida.pose(me); rota = p[2]; pieza = p[3]; f = 1; e = 0; hechos = 0; prisa = 1; fn = go; reloj = odo = 0; juego = game; otros = Caida.otros; viste = 0; artGet('rescate'); artGet('nubes'); artGet('fx-humo'); if (net.role === 'host' && net.peers.length) netSend({ k: 'nave' });
     showOverlay(null); mouse.down = false; keys.clear(); sfx('resnave');
   }
-  function acaba() { f = 0; fn = img = arma = pieza = juego = null; }
+  function acaba() { f = 0; fn = img = arma = pieza = juego = null; otros = []; }
   function paso(dt) {
-    if (!f) return; if (f === 3 && (game !== juego || (state !== 'playing' && e < TOCA))) { acaba(); return; } if (f === 1 && !artGet('rescate') && reloj < 1.2) { reloj += dt; return; }
+    if (!f) return; if (f === 3 && (game !== juego || (state !== 'playing' && state !== 'netguest' && e < TOCA))) { acaba(); return; } if (f === 1 && !artGet('rescate') && reloj < 1.2) { reloj += dt; return; }
     dt *= prisa; e += dt; reloj += dt; odo += dt * (f === 1 ? S((e - TIRA) / .6) * 1.25 : f === 2 ? 1.25 : mez(1.25, .12, S(e / LLEGA)));
     if (f === 1) {
       const [X, Y] = Caida.pose(me); if (e > .3) for (const o of enemies) { const d = hypot(o.x - X, o.y - Y) || 1; if (d < 330 && !o.dead && o.type !== 'jefe') { const v = (330 - d) * 1.5 * dt; o.x += (o.x - X) / d * v; o.y += (o.y - Y) / d * v; o.wob += dt * 9; } }   // el viento de las turbinas aparta a los que hacían corro
       paso1(1, ENTRA - .06, () => sfx('rescable')); paso1(2, PILLA, () => sfx('resclac')); paso1(3, TIRA, () => sfx('restira'));
-      if (e >= TA) { const g = fn; f = 2; e = 0; hechos = 0; fn = null; try { g(); } catch (err) { console.error(err); } if (!game || game === juego || state !== 'playing') { acaba(); return; } juego = game; game.banner = 0; game.shake = 0; updateCam(); }
-    } else if (f === 2) { if (e >= TB && (Capsula.lista() || e > 3.2)) { f = 3; e = 0; hechos = 0; sfx('resllega'); } }
+      if (e >= TA) { const g = fn; f = 2; e = 0; hechos = 0; fn = null; try { g(); } catch (err) { console.error(err); } if (!game || game === juego || (state !== 'playing' && state !== 'netguest')) { acaba(); return; } juego = game; game.banner = 0; game.shake = 0; updateCam(); }
+    } else if (f === 2) { if (game.waiting) { juego = game; if (reloj > 25) acaba(); return; } if (e >= TB && (Capsula.lista() || (viste += dt) > 6)) { otros = otros.filter(o => players.some(q => q !== me && q.idx === o.idx)); updateCam(); f = 3; e = 0; hechos = 0; sfx('resllega'); } }
     else { paso1(1, SUELTA, () => sfx('ressuelta')); paso1(2, TOCA, () => { toca(); }); if (e >= TC) acaba(); }
   }
   function toca() {   // pies en el suelo: polvo, un golpecito y el control
@@ -31,7 +33,7 @@ const Rescate = (() => {
     for (let i = 0; i < (pocos() ? 7 : 16); i++) { const a = i * TAU_ / 16 + rand(-.1, .1), v = rand(90, 210); particles.push({ x: me.x + cos(a) * me.r, y: me.y + sin(a) * me.r, vx: cos(a) * v, vy: sin(a) * v, t: 0, life: rand(.25, .5), color: c[1 + i % 2], size: rand(2.5, 4.5) }); }
   }
   // ---------------------------------------------------------------- dónde está cada cosa en este instante (unidades de pantalla)
-  const gancho = (n, k, a) => [n[0] + cos(a) * -49 * k, n[1] + sin(a) * -49 * k], F = () => [VW * .57, VH * .36], ES = () => min(1, VH / 700), cuelga = () => [DIR + PI - .72 + .17 * sin(reloj * 5.2), (228 + 9 * sin(reloj * 7.7)) * ES()];
+  const gancho = (n, k, a) => [n[0] + cos(a) * -49 * k, n[1] + sin(a) * -49 * k], F = () => [VW * .57, VH * .36], ES = () => min(1, VH / 700), cuelga = (i = 0) => [DIR + PI - .72 + (otros.length ? [.16, -.5, -1.08, .62][i] : 0) + .17 * sin(reloj * 5.2 + i * 1.7), (228 * [1, .94, .8, .62][i] + 9 * sin(reloj * 7.7 + i)) * ES()];
   function donde(cx, cy) {
     const o = { b: null, garra: null, cierra: 1, gk: 1, sue: 0, vx: 0 };
     if (f === 1) {
@@ -46,6 +48,21 @@ const Rescate = (() => {
       else { const v = sat((e - SUELTA) / .5), l = mez(hypot(G[0] - A[0], G[1] - A[1]), 0, sal(v)); if (v < 1) { const c = S((e - SUELTA) / .3), gx = G[0], gy = G[1] - 0; o.garra = [mez(gx, A[0], S(v)), mez(gy, A[1], S(v))]; o.gk = mez(1.26, 1.5, v); o.cierra = 0; } if (e < TOCA) o.cae = sat((e - SUELTA) / (TOCA - SUELTA)); }
     }
     return o;
+  }
+  // lo mismo para el compañero n.º i (1-3): su propio gancho, desde la misma nave
+  function donde2(o, i, cx, cy) {
+    const O = otros[i - 1], A = o.A, r = { b: null, garra: null, cierra: 1, gk: 1, O }; if (!A) return r;
+    if (f === 1) {
+      const C = Caida.camara(cx, cy) || [1, 0, 0], G = r.G = [(O.x - cx) * C[0] + C[1], (O.y - cy) * C[0] + C[2]], t = e - .07 * i;
+      if (t >= PILLA) { const m = S(o.q), [p1, l1] = cuelga(i), dx = G[0] - A[0], dy = G[1] - A[1], p0 = atan2(dy, dx), p = mez(p0 < -1 ? p0 + TAU_ : p0, p1, m), l = mez(hypot(dx, dy), l1, m); r.b = [A[0] + cos(p) * l, A[1] + sin(p) * l, 1 + .26 * S(o.q * 2.2), gira(O.rota, p - PI / 2, S(o.q * 1.7))]; r.garra = r.b; r.gk = r.b[2]; }
+      else if (t > ENTRA - .06) { const w = sat((t - ENTRA + .06) / (PILLA - ENTRA + .02)) ** 1.5; r.garra = [mez(A[0], G[0], w) - sin(w * 9) * 14 * (1 - w), mez(A[1], G[1], w)]; r.gk = mez(1.55, 1, w); r.cierra = 0; }
+    } else if (f === 2) { const [p, l] = cuelga(i); r.b = [A[0] + cos(p) * l, A[1] + sin(p) * l, 1.26, p - PI / 2]; r.garra = r.b; r.gk = 1.26; }
+    else {
+      const Q = players.find(q => q.idx === O.idx && q !== me); if (!Q) return r; const G = r.G = [Q.x - cx, Q.y - cy], u = S(e / LLEGA); r.Q = Q;
+      if (e < SUELTA) { const [p1, l1] = cuelga(i), dx = G[0] - A[0], dy = G[1] - A[1], p = p1 + gira(0, atan2(dy, dx) - p1, u), l = mez(l1, hypot(dx, dy), u); r.b = [A[0] + cos(p) * l, A[1] + sin(p) * l, 1.26, p - PI / 2]; r.garra = r.b; r.gk = 1.26; }
+      else { const v = sat((e - SUELTA) / .5); if (v < 1) { r.garra = [mez(G[0], A[0], S(v)), mez(G[1], A[1], S(v))]; r.gk = mez(1.26, 1.5, v); r.cierra = 0; } if (e < TOCA) r.cae = sat((e - SUELTA) / (TOCA - SUELTA)); }
+    }
+    return r;
   }
   const gira = (a, b, u) => { let d = (b - a) % TAU_; if (d > PI) d -= TAU_; if (d < -PI) d += TAU_; return a + d * u; };
   // ---------------------------------------------------------------- dibujo
@@ -63,8 +80,16 @@ const Rescate = (() => {
     for (let i = 0; i < n; i++) { const p = P(i), r = P(i + 1), l = hypot(r[0] - p[0], r[1] - p[1]), an = atan2(r[1] - p[1], r[0] - p[0]); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(an); ctx.fillStyle = '#17121d'; ctx.fillRect(-.6, -4.1, l + 1.2, 8.2); ctx.drawImage(im, (512 + i * 13 % 62) * q, 146 * q, 13 * q, 8 * q, -.4, -5.4, l + .8, 10.8); ctx.restore(); }
   }
   function cuerpo(b, quieta) { if (!img) return; const L = KH * b[2], g = ctx; g.save(); g.translate(b[0], b[1]); g.rotate(b[3]); g.imageSmoothingQuality = 'high'; g.drawImage(img, -L / 2, -L / 2, L, L); g.restore(); }
+  function cuelgaDe(O, b) { const L = O.KH * b[2], g = ctx; g.save(); g.translate(b[0], b[1]); g.rotate(b[3]); g.imageSmoothingQuality = 'high'; g.drawImage(O.img, -L / 2, -L / 2, L, L); if (O.arma) g.drawImage(O.arma, -L / 2, -L / 2, L, L); g.restore(); }
   function suArma(b, o) {   // el arma que se le había caído salta otra vez a su mano
     if (!arma || !pieza) return; const L = KH * b[2], u = f === 1 ? S((e - PILLA) / .24) : 1, C = f === 1 && u < 1 ? Caida.camara(cam.x, cam.y) || [1, 0, 0] : null, p = C ? [(pieza[0] - cam.x) * C[0] + C[1], (pieza[1] - cam.y) * C[0] + C[2]] : b, g = ctx; g.save(); g.translate(mez(p[0], b[0], u), mez(p[1], b[1], u) - 30 * sin(PI * u)); g.rotate(gira(pieza[2], b[3], u)); g.drawImage(arma, -L / 2, -L / 2, L, L); g.restore();
+  }
+  // la noche: estrellas que pasan de largo y un poco de resplandor
+  function noche(no) {
+    const g = ctx, R = hypot(VW, VH) * .5, c = cos(DIR), s = sin(DIR); g.save(); g.lineCap = 'round'; for (let i = 0; i < (pocos() ? 24 : 70); i++) { const p = .35 + sd(i, 151), v = (odo * .42 * p + sd(i, 152)) % 1, d = (1 - 2 * v) * R * 1.2, l = (sd(i, 153) * 2 - 1) * R, X = VW / 2 + c * d - s * l, Y = VH / 2 + s * d + c * l, L = 5 + 26 * p; g.globalAlpha = no * sin(PI * v) * (.35 + .6 * sd(i, 154)); g.strokeStyle = i % 5 ? '#cfd8ff' : '#ffe2b0'; g.lineWidth = 1 + 1.7 * p * sd(i, 155); g.beginPath(); g.moveTo(X, Y); g.lineTo(X - c * L, Y - s * L); g.stroke(); } g.restore();
+  }
+  function focos(o, no) {   // la luz de la panza cae sobre los que cuelgan; delante, los faros
+    const g = ctx; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .34 * no; const R = 215 * ES(), b = o.b || o.n; g.drawImage(cdSoft('255,214,150'), (o.n[0] + b[0]) / 2 - R, (o.n[1] + b[1]) / 2 - R, R * 2, R * 2); g.translate(o.n[0], o.n[1]); g.rotate(o.a); g.scale(o.k, o.k); g.globalAlpha = .5 * no; g.drawImage(cdSoft('190,225,255'), 110, -95, 330, 190); g.globalAlpha = .75 * no; g.drawImage(cdSoft('225,240,255'), 105, -34, 90, 68); g.restore();
   }
   let foto = null, masc = null;
   function cielo(z, ox, oy, x, y, al, fr) {   // el suelo se aleja (o llega) por detrás de las nubes, que pasan de largo en la dirección del vuelo
@@ -84,14 +109,20 @@ const Rescate = (() => {
       if (o.b && o.G) { const r = me.r * 1.7; g.globalAlpha = .45 * cerca; g.drawImage(cdSoft('8,8,20'), o.G[0] - r, o.G[1] - r * .7 + 6, r * 2, r * 1.6); g.globalAlpha = 1; }
     }
     if (q > 0) { const w = f === 1 ? q : 1 - (1 - q), z = mez(1, .1, f === 1 ? q ** 1.35 : q ** 1.5), d = -VW * 1.15 * q ** 2.3 * (f === 1 ? 1 : -1), B = o.G || [VW / 2, VH / 2]; cielo(z, cos(DIR) * d, sin(DIR) * d, B[0], B[1], S(w * 1.7)); }
-    if (o.cae !== undefined) { const u = o.cae, k = 1.26 - .26 * u * u + .0, r = me.r * 1.6; g.globalAlpha = .25 + .3 * u; g.drawImage(cdSoft('8,8,20'), o.G[0] - r, o.G[1] - r * .7 + 5, r * 2, r * 1.6); g.globalAlpha = 1; g.save(); g.translate(o.G[0], o.G[1] - 26 * sin(PI * min(1, u * .9 + .1)) * (1 - u)); g.rotate(-TAU_ * (1 - sal(u)) * .5); asP(me, () => drawAvatar(me.c, 0, 0, me.angle, { t: reloj, noShadow: true, scale: VIS_SCALE * k, pl: me })); g.restore(); }
+    // se hace de noche a mitad de camino: solo quedan la nave, sus focos y vosotros
+    const no = f === 1 ? S((q - .5) / .5) : f === 2 ? 1 : 1 - S(e / .62); if (no > 0) { g.globalAlpha = .9 * no; g.fillStyle = '#090618'; g.fillRect(0, 0, VW, VH); noche(no); g.globalAlpha = 1; }
+    const cayendo = (Q, G, u) => { const k = 1.26 - .26 * u * u + .0, r = Q.r * 1.6; g.globalAlpha = .25 + .3 * u; g.drawImage(cdSoft('8,8,20'), G[0] - r, G[1] - r * .7 + 5, r * 2, r * 1.6); g.globalAlpha = 1; g.save(); g.translate(G[0], G[1] - 26 * sin(PI * min(1, u * .9 + .1)) * (1 - u)); g.rotate(-TAU_ * (1 - sal(u)) * .5); asP(Q, () => drawAvatar(Q.c, 0, 0, Q.angle, { t: reloj, noShadow: true, scale: VIS_SCALE * k, pl: Q })); g.restore(); };
+    otros.forEach((O, i) => { const d = donde2(o, i + 1, cx, cy); if (d.cae !== undefined) cayendo(d.Q, d.G, d.cae); if (f === 1 && !d.b && d.G) cuelgaDe(O, [d.G[0], d.G[1], 1, O.rota]); if (d.b) cuelgaDe(O, d.b); if (d.garra) { if (hypot(d.garra[0] - o.A[0], d.garra[1] - o.A[1]) > 5) cable(o.A, d.garra); cel(450, d.cierra ? 150 : 50, 100, 98, d.garra[0], d.garra[1], .7 * d.gk, d.b ? d.b[3] : .3 * sin(reloj * 6 + i)); } });
+    if (o.cae !== undefined) cayendo(me, o.G, o.cae);
     if (f === 3 && e > TOCA && e < TOCA + .8) Capsula.corona(o.G[0], o.G[1], e - TOCA, 9, 16, 74, 17, .7, 161, Capsula.polvo()[1]);
     if (o.b) { cuerpo(o.b); suArma(o.b, o); } if (o.garra) { const a = o.b ? o.b[3] : .3 * sin(reloj * 6); if (hypot(o.garra[0] - o.A[0], o.garra[1] - o.A[1]) > 5) cable(o.A, o.garra); cel(450, o.cierra ? 150 : 50, 100, 98, o.garra[0], o.garra[1], .7 * o.gk, a); }
     if (f === 1 && e > PILLA && e < PILLA + .22) { const u = (e - PILLA) / .22, R = 40 + 46 * sal(u); g.globalAlpha = 1 - u; g.strokeStyle = '#fff6d6'; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * TAU_ / 8 + .3; g.lineWidth = 5 * (1 - u) + 1; g.beginPath(); g.moveTo(o.garra[0] + cos(a) * R, o.garra[1] + sin(a) * R); g.lineTo(o.garra[0] + cos(a) * (R + 15 * (1 - u)), o.garra[1] + sin(a) * (R + 15 * (1 - u))); g.stroke(); } g.globalAlpha = 1; }
-    nave(o); if (q > 0) cielo(1, 0, 0, 0, 0, S(q * 1.7 - .5), 1); g.restore();
+    if (no > 0) focos(o, no); nave(o); if (q > 0) cielo(1, 0, 0, 0, 0, S(q * 1.7 - .5) * (1 - .82 * no), 1);
+    if (!game.waiting && !game.lobby && !game.vs && (f === 2 || f === 3) && game !== null) { const v = f === 2 ? e : TB + e; Capsula.letrero(v - .1, S(v / .25) * (f === 2 ? 1 : 1 - S((v - TB - .75) / .35)), VH * .84); }
+    g.restore();
   }
   // ---------------------------------------------------------------- lo que consultan los demás
-  const dentro = () => f > 1 && e < (f === 3 ? TOCA : 1e9), para = () => f === 2 || (f === 3 && !game.lobby && e < TOCA), cine = () => dentro(), colgado = () => f === 1 && e >= PILLA, foco = () => f === 1 ? 1 - S(e / .45) : 1, corre = () => { if (f && reloj > .3) prisa = 2.6; };
+  const dentro = () => f > 1 && e < (f === 3 ? TOCA : 1e9), para = () => f === 2 || (f === 3 && !game.lobby && e < TOCA), cine = () => dentro(), oculto = Q => f === 3 && e < TOCA && otros.some(o => o.idx === Q.idx), colgado = () => f === 1 && e >= PILLA, foco = () => f === 1 ? 1 - S(e / .45) : 1, corre = () => { if (f && reloj > .3) prisa = 2.6; };
   window.addEventListener('keydown', ev => { if (!f || (f === 3 && e >= TOCA)) return; if (/^(Key[WASD]|Arrow)/.test(ev.code)) return; ev.stopImmediatePropagation(); if (/Enter|Escape|Space/.test(ev.code)) ev.preventDefault(); if (!ev.repeat) corre(); }, true);
   window.addEventListener('pointerdown', () => { if (f && !(f === 3 && e >= TOCA)) corre(); }, true);
   Object.assign(SFX_EXTRA, {
@@ -102,5 +133,5 @@ const Rescate = (() => {
     resllega: a => { noiseBurst(a, .95, .1, 'bandpass', 900, 0, .3); tone(a, 'sawtooth', 210, 92, .85, .025, 0, 800); }, ressuelta: a => { tone(a, 'square', 210, 120, .07, .04, 0, 1400); noiseBurst(a, .07, .1, 'lowpass', 1500); noiseBurst(a, .9, .1, 'bandpass', 760, .12, .15); tone(a, 'sawtooth', 90, 210, .7, .022, .12, 800); },
     restoca: a => { noiseBurst(a, .16, .16, 'lowpass', 620); tone(a, 'sine', 130, 48, .2, .15); },
   });
-  return { va, paso, aire, dentro, para, cine, colgado, foco, get on() { return f > 0; }, get f() { return f; }, get e() { return e; } };
+  return { oculto, va, paso, aire, dentro, para, cine, colgado, foco, get on() { return f > 0; }, get f() { return f; }, get e() { return e; } };
 })();

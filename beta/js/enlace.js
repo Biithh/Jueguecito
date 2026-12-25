@@ -16,7 +16,7 @@ const Enlace = (() => {
   function suelta() { const p = net.peer, c = net.conn, f = net.fast; net.peer = net.conn = net.fast = null; net.role = null; net.hola = false; cierra(f); cierra(c); try { if (p) p.destroy(); } catch (e) {} }
   // el invitado se queda sin anfitrión, o no le dejan entrar: vuelve a su base
   function fuera(motivo, sub) {
-    if (net.role !== 'guest') return; const dentro = state === 'netguest'; suelta(); net.joinErr = motivo; netStatus(motivo);
+    if (net.role !== 'guest') return; const dentro = state === 'netguest' || !!net.finG; net.finG = 0; net.colaG = null; suelta(); net.joinErr = motivo; netStatus(motivo);
     if (lobbyAnim && lobbyAnim.phase === 'tp') { lobbyAnim.phase = 'wait'; lobbyAnim.t = 0; }   // estaba a punto de cruzar: la máquina se abre y lo cuenta
     if (dentro) { showOverlay(null); lobbyPanel = null; newGame(lastCharIdx, true); banner('Has vuelto a tu base', sub || motivo); }
   }
@@ -46,14 +46,22 @@ const Enlace = (() => {
   // el que se va avisa: si no, los demás tardarían en enterarse
   window.addEventListener('pagehide', () => { try { if (net.role === 'host') netSend({ k: 'adios' }); else if (net.role === 'guest') netSend({ k: 'leave' }); } catch (e) {} });
   // mientras espera a que le abran, puede volverse: Esc, o un toque en el móvil
-  const vuelve = e => { if (state !== 'netguest' || !game.waiting || (e.type === 'keydown' ? e.code !== 'Escape' : !/Toca/.test(net.waitMsg || '') || document.querySelector('.overlay.show'))) return; e.stopImmediatePropagation(); leaveFriend(); };
+  const vuelve = e => { if (Rescate.on || !(state === 'netguest' && game.waiting || net.finG === 1) || (e.type === 'keydown' ? e.code !== 'Escape' : !/Toca/.test(net.waitMsg || '') || document.querySelector('.overlay.show'))) return; e.stopImmediatePropagation(); if (net.finG) vete(); else leaveFriend(); };
   window.addEventListener('keydown', vuelve, true); window.addEventListener('touchstart', vuelve, true);
   // ---------- lo que el invitado puede hacer por su cuenta: irse en mitad de la partida, o al acabar sin esperar a nadie
   const paga = (kl, w, t) => Math.floor((kl || 0) * .8 + w * 15 + t / 3);
   function pausa() { if (state !== 'netguest' || game.waiting) return; mouse.down = false; keys.clear(); Paneles.pausa(me, game.lobby ? 'Estás en la base de tu amigo.' : 'Estás en la partida de tu amigo: no se para mientras miras esto.'); $('btnQuit').textContent = 'Salir y volver a mi base'; showOverlay('pause'); }
   function sale() { if (state !== 'netguest') return; let got = 0; if (!game.lobby && !game.waiting) { got = Math.floor(paga(stats.kills, game.wave, game.t) * Math.min(1, (ahora() - (net.tDentro || 0)) / 1000 / Math.max(1, game.t)));   // solo por el rato que ha estado
       setCoins(getCoins() + got); } leaveFriend(); if (got) addText(me.x, me.y - 78, `+${got} monedas`, '#facc15', 17, true, 2.6); }
-  function espera() { showOverlay(null); net.waitMsg = 'Esperando a que tu amigo vuelva a la base o empiece otra partida. ' + (MOBILE ? 'Toca la pantalla para volver a la tuya.' : 'Pulsa Esc para volver a la tuya.'); }
+  const vete = () => { const f = () => { net.finG = 0; net.colaG = null; leaveFriend(); lobbyAnim = null; }; net.finG = 3; Rescate.va(f); };   // el invitado se vuelve a su base por su cuenta, también en la nave
+  // el invitado al acabar la partida: la misma escena y el mismo panel que el anfitrión. Su sitio en la próxima ya queda pedido
+  function fin(m, got) {
+    const c = CHARS[lastCharIdx]; net.finG = 1; net.colaG = null; net.cJoin = lastCharIdx; net.espera = 0; netSend({ k: 'join', c: lastCharIdx, v: version, vw: VW, vh: VH, sk: skJoinTag(lastCharIdx), eco: Eco.para(c) });
+    if (m.sg) Baldosas.trae(m.sg); mouse.down = false; keys.clear(); state = 'gameover'; game.shake = 0; Caida.tumba(players); Caida.guarda(); $('btnAgain').textContent = 'Seguir con mi amigo'; $('btnMenu').textContent = 'Volver a mi base'; net.waitMsg = 'La nave llegará cuando tu amigo elija a dónde ir. ' + (MOBILE ? 'Toca la pantalla para volver a tu base.' : 'Pulsa Esc para volver a tu base.');
+    Caida.panelFinal({ quit: !me.dead, t: m.t, record: false, mejor: fmtTime(Math.max(m.t, parseFloat(store('asedio_mejor') || '0'))), modo: (MODES[m.md] || MODES.normal).name, mapa: BIOMES[curBiome].name, sig: m.sg && BIOMES[m.sg].name, ganas: got, total: getCoins(), mejoras: Object.keys(me.upgrades || {}).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas: [['Nivel', me.level]], grandes: [['Oleada', m.w, ['shield', '#6fb7ff']], ['Enemigos', m.kl || 0, ['sword', '#ff7a5c']], ['Jefes', m.b || 0, ['star', '#ffcf4a']]] });
+    if (!me.dead) $('overTitle').textContent = 'La partida ha terminado'; showOverlay('over');
+  }
+  function espera() { if (net.finG) { showOverlay(null); return; } showOverlay(null); net.waitMsg = 'Esperando a que tu amigo vuelva a la base o empiece otra partida. ' + (MOBILE ? 'Toca la pantalla para volver a la tuya.' : 'Pulsa Esc para volver a la tuya.'); }
   function final(m, got, S, nivel) {   // la misma pantalla que ve el anfitrión; en cuanto él sigue, se quita sola
     espera(); Caida.guarda(); $('overTitle').textContent = 'La partida ha terminado'; $('recordText').textContent = '';
     $('overStats').innerHTML = [['Personaje', me.c.name], ['Nivel', nivel], ['Tiempo', fmtTime(m.t)], ['Oleada', m.w], ['Enemigos eliminados', m.kl || 0], ['Jefes derrotados', m.b || 0]].map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
@@ -77,5 +85,5 @@ const Enlace = (() => {
     if (state !== 'netguest' || game.waiting) return; const mudo = ahora() - ult > AVISO, s = mudo ? 'Sin señal de tu amigo… esperando' : net.pausa ? 'El anfitrión ha pausado la partida' : ''; if (!s) return;
     ctx.save(); ctx.font = 'bold 17px "Segoe UI", sans-serif'; const w = ctx.measureText(s).width + 48, y = Math.max(150, VH * .34); panel(VW / 2 - w / 2, y, w, 44); ctx.fillStyle = mudo ? '#fca5a5' : '#e9d5ff'; ctx.textAlign = 'center'; ctx.fillText(s, VW / 2, y + 28); ctx.restore();
   }
-  return { pausa, sale, espera, final, version, OTRA, otraCopia, toca, suelta, fuera, quita, apunta, aviso };
+  return { fin, vete, pausa, sale, espera, final, version, OTRA, otraCopia, toca, suelta, fuera, quita, apunta, aviso };
 })();

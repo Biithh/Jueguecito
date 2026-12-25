@@ -5,14 +5,14 @@
 const Caida = (() => {
   const { min, max, sin, cos, PI, atan2, hypot, floor } = Math, T = PI * 2, sat = v => max(0, min(1, v)), sal = u => 1 - (1 - sat(u)) ** 3, S = u => (u = sat(u), u * u * (3 - 2 * u)), N = 400, DE = 2.6;
   const DUR = 2.5;   // segundos desde el golpe hasta el panel (game.deathT)
-  let Z = DE, g0 = null, t0 = 0, an = 0, hoja = null, arma = null, capa = null, cayo = false;
+  let otros = [], fijo = false; let Z = DE, g0 = null, t0 = 0, an = 0, hoja = null, arma = null, capa = null, cayo = false;
   const seg = () => (performance.now() - t0) / 1000;
   const viva = () => !!(g0 && g0 === game && me && (state === 'dead' || state === 'gameover'));
   function empieza(Q) {   // en playerDown
-    g0 = game; t0 = performance.now(); cayo = true; hoja = arma = null; const e = enemies.filter(e => !e.dead).sort((a, b) => hypot(a.x - Q.x, a.y - Q.y) - hypot(b.x - Q.x, b.y - Q.y))[0]; an = e && hypot(e.x - Q.x, e.y - Q.y) < 420 ? atan2(Q.y - e.y, Q.x - e.x) : Q.angle + PI;
+    g0 = game; t0 = performance.now(); cayo = true; fijo = false; otros = []; hoja = arma = null; const e = enemies.filter(e => !e.dead).sort((a, b) => hypot(a.x - Q.x, a.y - Q.y) - hypot(b.x - Q.x, b.y - Q.y))[0]; an = e && hypot(e.x - Q.x, e.y - Q.y) < 420 ? atan2(Q.y - e.y, Q.x - e.x) : Q.angle + PI;
     game.shake = 17; game.deathT = DUR; artGet('rescate'); sfx('caida');
   }
-  function rinde() { if (g0 === game) return; g0 = game; t0 = performance.now(); hoja = arma = null; cayo = false; artGet('rescate'); }   // se rinde: el personaje sigue de pie
+  function rinde() { if (g0 === game) return; g0 = game; t0 = performance.now(); hoja = arma = null; cayo = false; fijo = false; otros = []; artGet('rescate'); }   // se rinde: el personaje sigue de pie
   // el personaje y su arma en dos hojas: figuras.js y arsenal.js avisan con Caida.arma cada vez que dibujan un arma
   function hojas(Q) { if (hoja) return; for (Z = DE; Z > .6; Z *= .72) { saca(Q); const d = hoja.getContext('2d').getImageData(0, 0, N, N).data; let toca = false; for (let i = 0; i < N * 4 && !toca; i += 4) toca = d[i + 3] > 40 || d[(N - 1) * N * 4 + i + 3] > 40 || d[i * N + 3] > 40 || d[i * N + N * 4 - 1] > 40; if (!toca) return; } }   // si no cabe, se saca más pequeño
   function saca(Q) {
@@ -25,7 +25,12 @@ const Caida = (() => {
   }
   // la llama quien dibuja un arma: si se están sacando las hojas, el arma va a la suya
   function suelta(fn) { if (!capa) return false; const g = capa; capa = null; g.usada = true; g.save(); g.setTransform(ctx.getTransform()); withCtx(g, fn); g.restore(); capa = g; return true; }
-  const sitio = Q => { const e = cayo ? sal((seg() - .13) / .5) : 0; return [Q.x + cos(an) * 46 * e, Q.y + sin(an) * 46 * e]; };
+  // los compañeros que estaban contigo siguen ahí tendidos (o de pie, si os habéis retirado) hasta que llega la nave
+  const tend = Q => Q.dead ? ((Q.caA ?? 0) > -PI / 2 && (Q.caA ?? 0) < PI / 2 ? 1 : -1) * PI / 2 : 0;
+  function hojasDe(Q) { const g = [hoja, arma, Z]; hoja = arma = null; hojas(Q); const r = [hoja, arma, N / Z]; [hoja, arma, Z] = g; return r; }
+  function grupo(L) { otros = L.filter(Q => Q !== me).slice(0, 3).map(Q => { const [img, ar, KH] = hojasDe(Q); return { idx: Q.idx, x: Q.x, y: Q.y, r: Q.c.r * VIS_SCALE, rota: tend(Q), img, arma: ar, KH }; }); }
+  function tumba(L) { g0 = game; t0 = performance.now() - 9000; hoja = arma = null; cayo = !!me.dead; fijo = true; an = tend(me) < 0 ? PI : 0; artGet('rescate'); grupo(L); }   // invitado: su partida se queda quieta tal como estaba
+  const sitio = Q => { if (fijo) return [Q.x, Q.y]; const e = cayo ? sal((seg() - .13) / .5) : 0; return [Q.x + cos(an) * 46 * e, Q.y + sin(an) * 46 * e]; };
   function cuerpo(Q, cx, cy) {
     const t = seg(); hojas(Q); const u = sat((t - .13) / .5), e = sal(u), alto = sin(PI * u) * 38, bote = t > .63 ? sin(PI * sat((t - .63) / .2)) * 8 : 0, [X, Y] = sitio(Q), x = X - cx, y = Y - cy, r = Q.c.r * VIS_SCALE, L = N / Z, lado = cos(an) < 0 ? -1 : 1, giro = lado * (T * e + .42 * S(u) + PI * S(u)), g = ctx, luz = t < .13 ? 1 : max(0, 1 - (t - .13) / .16);
     g.save(); g.globalAlpha = .5 - .2 * sin(PI * u); g.drawImage(cdSoft('6,4,16'), x - r * 1.9, y - r * 1.2 + 6, r * 3.8, r * 3); g.globalAlpha = 1;
@@ -72,7 +77,8 @@ const Caida = (() => {
     for (const [q, al] of [[1, .42], [1.34, .4], [1.8, .4]]) { g.globalAlpha = al * k; g.fillStyle = '#0b0818'; g.beginPath(); g.rect(-D, -D, D * 3, D * 3); g.arc(x, y, R * q, 0, T, true); g.fill(); }
     g.globalAlpha = k * .8; g.strokeStyle = `rgb(${c})`; g.lineWidth = 3; g.setLineDash([26, 14]); g.lineDashOffset = -performance.now() / 60; aro(g, x, y, R); g.setLineDash([]);
     if (cayo && t < .4) { g.globalAlpha = .55 * (1 - t / .4); g.fillStyle = '#e02638'; g.fillRect(-D, -D, D * 3, D * 3); }
-    if (cayo && !Rescate.colgado()) cuerpo(me, cx, cy); g.restore();
+    if (!Rescate.colgado()) { for (const o of otros) { const X = o.x - cx, Y = o.y - cy; g.globalAlpha = .45; g.drawImage(cdSoft('6,4,16'), X - o.r * 1.9, Y - o.r * 1.2 + 6, o.r * 3.8, o.r * 3); g.globalAlpha = 1; g.save(); g.translate(X, Y); g.rotate(o.rota); g.drawImage(o.img, -o.KH / 2, -o.KH / 2, o.KH, o.KH); if (o.arma) g.drawImage(o.arma, -o.KH / 2, -o.KH / 2, o.KH, o.KH); g.restore(); } if (cayo) cuerpo(me, cx, cy); }
+    g.restore();
   }
   // ------------------------------------------------------------------ panel de resultados
   const $e = (t, c, h) => { const e = document.createElement(t); e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -81,7 +87,7 @@ const Caida = (() => {
   function panelFinal(d) {   // d: lo que ha calculado showGameOver
     if (!viva()) rinde(); const O = $('over'), c = P.c, col = `rgb(${Emblemas.tono(c)})`; O.style.setProperty('--pc', col); O.style.setProperty('--cx', Math.round(min(.5, hueco()[0] / VW) * 100) + '%'); O.classList.toggle('rinde', !!d.quit); const F = $e('div', 'fin'); F.id = 'fin';
     const quien = !d.quit && me.golpe && me.golpe.t > game.t - 4 ? me.golpe.n : '';
-    F.innerHTML = `<div class="finq"><b>${c.name}</b><span>${d.modo} · ${d.mapa}</span></div><div class="finc"><i class="hueco"></i>${quien ? `<p class="fint">Te ha derribado: <b>${quien}</b></p>` : ''}
+    F.innerHTML = `<div class="finq"><b>${c.name}</b><span>${d.modo} · ${d.mapa}</span></div><div class="finc"><i class="hueco"></i>${quien ? `<p class="fint">Te ha derribado: <b>${quien}</b></p>` : ''}${d.sig ? `<p class="fint">Siguiente mapa: <b>${d.sig}</b></p>` : ''}
       <div class="fintime"><div><small>HAS AGUANTADO</small><strong></strong></div><div class="finrec${d.record ? ' si' : ''}"></div></div>
       <div class="fing"></div><div class="finm">${Mejoras.html('moneda', '#ffcf4a', false)}<b></b><small>monedas · tienes ${num(d.total)}</small></div><div class="finu">${d.mejoras}</div><details><summary>Más datos</summary><div class="finl">${d.mas.map(r => `<div>${r[0]}<b>${r[1]}</b></div>`).join('')}</div></details></div>`;
     O.prepend(F); F.querySelector('.finc').append(O.querySelector('.btns')); $('overTitle').textContent = d.quit ? 'Te has retirado' : 'Has caído'; F.querySelector('.hueco').replaceWith($('overTitle')); $('recordText').textContent = d.record ? '¡Nuevo récord!' : 'Récord ' + d.mejor; F.querySelector('.finrec').append($('recordText')); cuenta(F.querySelector('.fintime strong'), d.t, fmtTime, 900, 350);
@@ -93,5 +99,5 @@ const Caida = (() => {
     caida: a => { noiseBurst(a, .16, .16, 'lowpass', 900); tone(a, 'sine', 190, 42, .5, .2); tone(a, 'triangle', 700, 90, .42, .06, .1); noiseBurst(a, .22, .12, 'lowpass', 500, .6); tone(a, 'sine', 96, 40, .3, .16, .6); [392, 330, 262, 196].forEach((f, i) => tone(a, 'triangle', f, f * .985, .42, .05, .95 + i * .17)); },
     finpanel: a => { noiseBurst(a, .2, .04, 'bandpass', 1500); [262, 330, 392, 523].forEach((f, i) => tone(a, 'triangle', f, f, .3, .035, .3 + i * .09)); },
   });
-  return { empieza, viva, camara, paso, aire, suelta, panelFinal, guarda, DUR, get cayo() { return cayo && viva(); }, get hojas() { return [hoja, arma]; }, prepara: hojas, pose, get lado() { return N / Z; } };
+  return { empieza, viva, camara, paso, aire, suelta, panelFinal, guarda, DUR, get cayo() { return cayo && viva(); }, get hojas() { return [hoja, arma]; }, prepara: hojas, pose, grupo, tumba, get otros() { return otros; }, get lado() { return N / Z; } };
 })();

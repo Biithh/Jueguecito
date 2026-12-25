@@ -144,8 +144,8 @@ function newGame(idx, lobby, inspect) {
   if (!daily) { lastCharIdx = idx; store('asedio_pj', String(idx)); }
   lobbyPanel = null; lobbyAnim = null;
   if (net.role === 'guest' && net.conn && net.conn.open) { guestJoin(idx); return; }
-  curBiome = lobby ? 'base' : inspect || (daily ? daily.map : OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
-  curEra = 'oficina'; setWorldSize();
+  curBiome = lobby ? 'base' : inspect || (daily ? daily.map : mapaSig ? mapaSig : OPT.map === 'aleatorio' ? MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)] : OPT.map);
+  mapaSig = null; curEra = 'oficina'; setWorldSize();
   const c = CHARS[idx];
   P = me = makePlayer(c, WORLD.w / 2, WORLD.h / 2);
   P.autoAim = autoAimOn;
@@ -549,6 +549,8 @@ function runCoins() {
 }
 const BIOME_KEYS = ['bosque', 'desierto', 'nieve', 'cementerio', 'ciudad', 'pantano', 'cristal', 'laberinto', 'agencia', 'nave', 'reino', 'estrella', 'cubos', 'tren', 'barco', 'hogwarts', 'coliseo', 'shibuya', 'super', 'namek', 'jurasico', 'camping', 'ooo', 'sanctum', 'claro', 'aleatorio'];
 const MAP_KEYS = BIOME_KEYS.filter(k => k !== 'aleatorio');
+let mapaSig = null;   // al repetir partida, la nave te lleva a otro mapa: se elige en la pantalla final (showGameOver) y lo gasta newGame
+const otroMapa = () => { const L = MAP_KEYS.filter(k => k !== curBiome); return L[Math.floor(Math.random() * L.length)]; };
 // miniatura de un mapa: se genera aparte (sin tocar el mapa actual) y se guarda
 const MAP_THUMBS = {};
 function mapThumb(k) {

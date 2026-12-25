@@ -2503,7 +2503,7 @@ function render() {
   drawAtmosphere(); Caida.aire(cx, cy);
   if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   JefesVista.rotulo();
-  Rescate.aire(cx, cy); Capsula.aire(cx, cy); Umbral.aire(cx, cy); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Rescate.cine() || Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
+  Rescate.aire(cx, cy); Capsula.aire(cx, cy); Umbral.aire(cx, cy); Baldosas.telon(); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Rescate.cine() || Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   if (caeC) return;
   Charlas.aire(cx, cy);   // bocadillos (charlas.js)
   Compa.aire(cx, cy);   // marcas y compañeros caídos (compa.js)
@@ -2517,7 +2517,7 @@ function render() {
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
-function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q)).concat(me && !me.dead && !Rescate.dentro() && !Rescate.colgado() && !Capsula.oculto(me) && !Umbral.oculto(me) ? [me] : []); }
+function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q) && !Rescate.oculto(q)).concat(me && !me.dead && !Rescate.dentro() && !Rescate.colgado() && !Capsula.oculto(me) && !Umbral.oculto(me) ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
   Estelas.jugador(P, cx, cy); if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
@@ -2795,7 +2795,7 @@ function panel(x, y, w, h) { ctx.fillStyle = 'rgba(7,15,30,.89)'; rrect(x, y, w,
 
 let hudCine = false;
 function drawHud() {
-  if (state === 'netguest' && game.waiting) {   // esperando a entrar en la base o la partida del amigo
+  if ((state === 'netguest' && game.waiting && !Rescate.on) || (net.finG === 1 && state === 'gameover' && !$('over').classList.contains('show') && !Rescate.on)) {   // esperando a entrar en la base o la partida del amigo
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const L = ['']; for (const p of msg.split(' ')) { const s = (L[L.length - 1] + ' ' + p).trim(); if (ctx.measureText(s).width > Math.min(VW - 100, 620)) L.push(p); else L[L.length - 1] = s; }
     const w = Math.max(...L.map(s => ctx.measureText(s).width)) + 60, h = 34 + L.length * 26; panel(VW / 2 - w / 2, VH / 2 - h / 2, w, h); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; L.forEach((s, i) => ctx.fillText(s, VW / 2, VH / 2 - h / 2 + 36 + i * 26)); ctx.textAlign = 'left'; return;
   }

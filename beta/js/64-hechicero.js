@@ -42,7 +42,7 @@ function hcHit(b, e) { const a = Math.atan2(b.vy, b.vx); rkGlow(e.x, e.y, 30 + b
 // ---------------------------------------------------------------- portal del anillo de los hechiceros
 // El otro lado: por el hueco se ve el sitio al que lleva (z.qx, z.qy), con su suelo y con quien ande por allí. Se mueve un poco al andar, como una ventana.
 function hcVentana(z, x, y, R, al) {
-  const g = ctx, E = 0.66, W = 108, s = g.getTransform().a, q = ftOn() ? ftNitida() : 0;
+  const g = ctx, E = 0.66, W = 108, s = g.getTransform().a, q = ftOn() ? ftNitida(z.qx - W, z.qy - W, W * 2, W * 2) : 0;
   if (!z._v || z._vq !== q) { z._v = Suelo.trozo(z.qx - W, z.qy - W, W * 2, Math.min(2, s) * E); z._vq = q; }   // una foto del suelo por portal; se repite si llega la foto grande del mapa
   const px = clamp((z.x - me.x) * -0.045, -16, 16), py = clamp((z.y - me.y) * -0.045, -16, 16);
   g.save(); g.globalAlpha = al; g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.fillStyle = '#0b0614'; g.fillRect(x - R, y - R, R * 2, R * 2); g.translate(x + px, y + py); g.scale(E, E);
