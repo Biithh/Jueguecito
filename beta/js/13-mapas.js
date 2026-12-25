@@ -2159,6 +2159,7 @@ function ENEMY_LUZ() { const s = (BIOMES[curBiome] || {}).grade || '', x = /^#(.
 function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de andar (Horda.frame)
   if (spriteCache.b !== curBiome) { spriteCache.clear(); bichosListos.clear(); spriteCache.b = curBiome; }   // la luz del mapa va pintada en el dibujo
   r = Math.round(r); let so = null;
+  if (!ETYPES[type.split(':')[0]]) { let v = enemySprite.v; if (!v) { v = enemySprite.v = { cv: document.createElement('canvas'), S: 8, so: null }; v.cv.width = v.cv.height = 16; } return v; }   // lo que no es un enemigo de verdad (el hielo del glaciar) no tiene dibujo
   const base = type + '|' + r + '|', key = base + fr + (flash ? 'f' : '');
   let sp = spriteCache.get(key);
   if (sp) return sp;
@@ -2185,8 +2186,10 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
   sp = { cv: c, S, so }; spriteCache.set(key, sp);
   return sp;
 }
+let enemGiro = 0;   // lo que gira el enemigo que se está dibujando (en el aire, agarrado…): su barra y sus letras van siempre derechas
+function enemRecto(x, y, fn) { if (!enemGiro) return fn(); ctx.save(); ctx.translate(x, y); ctx.rotate(-enemGiro); ctx.translate(-x, -y); fn(); ctx.restore(); }
 function drawEnemy(e, cx, cy) {
-  if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
+  if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja glaciar.js
   if (e.type === 'pieza') { const x = e.x - cx, y = e.y - cy; if (x > -80 && y > -80 && x < VW + 80 && y < VH + 80) JefesVista.pieza(e, x, y); return; }
   if (e.type === 'jefe' && (JefesVista.esconde(e) || JefesVista.altura(e, cx, cy))) return;   // presentándose o en vuelo (jefes-vista.js)
   if (e.salt && EventosVista.salto(e, cx, cy)) return;   // invasor en el aire (eventos-vista.js)
@@ -2194,7 +2197,7 @@ function drawEnemy(e, cx, cy) {
   if (nu) {
     if (nu.tapa) return;
     const x = e.x - cx, y = e.y - cy; if (nu.alto) Nuevas.sombra(x, y + e.r * .6, e.r * .8, e.r * .4, .4);
-    ctx.save(); ctx.translate(x, y - (nu.alto || 0)); if (nu.esc) ctx.scale(nu.esc, nu.esc); if (nu.gira) ctx.rotate(nu.gira * Math.sin(game.t * 3 + e.x)); ctx.translate(-x, -y); drawEnemyBody(e, cx, cy); ctx.restore(); return;
+    ctx.save(); ctx.translate(x, y - (nu.alto || 0)); if (nu.esc) ctx.scale(nu.esc, nu.esc); enemGiro = nu.gira ? nu.gira * Math.sin(game.t * 3 + e.x) : 0; if (enemGiro) ctx.rotate(enemGiro); ctx.translate(-x, -y); drawEnemyBody(e, cx, cy); ctx.restore(); enemGiro = 0; return;
   }
   const posed = Pulido.pose(e, e.x - cx, e.y - cy);   // se aplasta al recibir un golpe (pulido.js)
   drawEnemyBody(e, cx, cy + (state === 'dead' && e._br || 0));
@@ -2284,7 +2287,7 @@ function drawEnemyRaw(e, cx, cy) {
   }
   ctx.globalAlpha = 1;
   if (e.stun > 0) drawStars(x, y - r - 6);
-  if (e.hp < e.maxHp) Pulido.bar(e, x, y);
+  if (e.hp < e.maxHp) enemRecto(x, y, () => Pulido.bar(e, x, y));
 }
 function drawStars(x, y) {   // aturdido: tres estrellas dando vueltas; las de detrás, más pequeñas y apagadas
   ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = '#150d20'; ctx.lineWidth = 2;

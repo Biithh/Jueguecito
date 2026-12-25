@@ -2138,7 +2138,7 @@ function render() {
   if (Umbral.vuelo()) { drawHud(); return; }   // cayendo por un portal: no hace falta pintar el mapa
   const sh = OPT.shake ? game.shake : 0, [sx, sy] = Pulido.shake(sh);
   const cx = cam.x + sx, cy = cam.y + sy;
-  if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
+  if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (glaciar.js)
   else if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (ciudadela.js)
   else if (ftOn()) { ftFloor(cx, cy); drawProps(cx, cy); }   // mapa fotografiado (146-fotos.js)
   else {
@@ -2288,7 +2288,7 @@ function render() {
   for (const e of enemies) if (!e.vsQ) drawEnemy(e, cx, cy);
   Fauna.aire(cx, cy);
   Pulido.drawShards(cx, cy);
-  if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
+  if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (glaciar.js)
   Trazos.abre();
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
   for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy));
@@ -2487,7 +2487,7 @@ function render() {
   lvOverlay();   // Forma verdadera de Lord Sonrisa (78-verity.js)
   if (P.thermal > 0) drawThermal(cx, cy);
   drawConcertSky(cx, cy);
-  if (curBiome === 'helado') dhAir(cx, cy);   // efectos del Reino Helado (130-deshielo.js)
+  if (curBiome === 'helado') dhAir(cx, cy);   // efectos del Reino Helado (glaciar.js)
   drawTintaFilm(cx, cy);   // Tinta: película antigua durante los «Super Arts»   // Rockera: oscuridad de sala, focos y láseres del «Concierto final»
   Pulido.texts(cx, cy);
   ctx.globalAlpha = 1;
@@ -2517,7 +2517,7 @@ function render() {
 }
 
 // orden de dibujo: primero el compañero y al final tú, para que siempre te veas encima
-function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q) && !Rescate.oculto(q)).concat(me && !me.dead && !Rescate.dentro() && !Rescate.colgado() && !Capsula.oculto(me) && !Umbral.oculto(me) ? [me] : []); }
+function drawOrder() { return players.filter(q => q !== me && !q.dead && !Capsula.oculto(q) && !Rescate.oculto(q)).concat(me && !me.dead && !Rescate.dentro() && !Rescate.colgado() && !Capsula.oculto(me) && !Umbral.oculto(me) && !(DHX.cae && DHX.cae.f === 1) ? [me] : []); }
 // lo que va debajo de los enemigos (rayos, torreta, escudo...)
 function drawPlayerUnder(cx, cy) {
   Estelas.jugador(P, cx, cy); if (!P.dead) { Nuevas.siempre(P, cx, cy); if (P.nuK) Nuevas.bajo(P, cx, cy); }
@@ -2803,7 +2803,7 @@ function drawHud() {
   const cine = (!!game.lobby && (cdCineOn() || Eco.m?.cine())) || Rescate.cine() || Capsula.cine() || Umbral.cine() || Jefes.cine() || VersusVista.cine(); if (cine !== hudCine) document.body.classList.toggle('cine', hudCine = cine); if (cine) return;   // mientras la cámara sigue a la luz hasta el portal, nada delante
   ctx.textBaseline = 'alphabetic';
   const c = P.c;
-  const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (130-deshielo.js)
+  const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (glaciar.js)
   if (!dhm && !game.vs) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
   if(VW>=1030&&!MOBILE){

@@ -40,7 +40,7 @@ function update(dt) {
   if (game.arena) game.arena.r += (game.arena.target - game.arena.r) * Math.min(1, dt * 2.5);
 
   // cada jugador: movimiento, ataque y habilidades
-  for (const Q of players) withPlayer(Q, () => { Versus.turno(Q); if (Q === me && Rescate.dentro()) { P.vx = P.vy = 0; P.moving = false; return; } if (Capsula.paso(dt) || Umbral.paso(dt) || Fusiones.paso(dt) || Duos.dentro(dt)) return; if (game.vs && Versus.frena(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (130-deshielo.js)
+  for (const Q of players) withPlayer(Q, () => { Versus.turno(Q); if (Q === me && Rescate.dentro()) { P.vx = P.vy = 0; P.moving = false; return; } if (Capsula.paso(dt) || Umbral.paso(dt) || Fusiones.paso(dt) || Duos.dentro(dt)) return; if (game.vs && Versus.frena(dt)) return; if (game.mode === 'hielo' && dhPrePlayer(Q, dt)) return; updatePlayer(dt, prevT); if (game.mode === 'hielo') dhPostPlayer(Q); });   // en el Reino Helado el hielo es sólido (glaciar.js)
   // lo que han creado (temporizadores, balas, zonas, aliados...) actúa en nombre de quien lo creó
   for (const Q of players) withPlayer(Q, () => {
     Versus.turno(Q);
@@ -160,7 +160,7 @@ function update(dt) {
   if (!game.vs) fusionTick(dt);
   for (const Q of players) if (!Q.dead && Q.hp <= 0) playerDown(Q);
   Compa.paso(dt);   // levantar compañeros y marcas (compa.js)
-  if (game.mode === 'hielo') dhTick(dt);   // modo incremental del Reino Helado (130-deshielo.js)
+  if (game.mode === 'hielo') dhTick(dt);   // modo incremental del Reino Helado (glaciar.js)
   if (game.vs) VersusVista.camara(dt);
   if (state === 'playing' && game.wantLevel && players.some(q => q.pendingUps > 0 && !q.dash)) openLevelUp();   // las mejoras se guardan: se abren con V
 }

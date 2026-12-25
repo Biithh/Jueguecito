@@ -66,7 +66,7 @@ function damageEnemy(e, base, fixed) {
   const d = fixed ? base : base * P.dmgMult * (P.fury > 0 ? 2 : 1) * (P.pinkMode ? 1.45 : P.redMode > 0 ? 1.3 : 1) * (P.transform > 0 ? 1.4 : 1) * (ultBuff('full') ? 2 : 1)
     * (ultBuff('hunt') ? 1 + Math.min(1.5, P.huntCombo * 0.05) : 1) * (crit ? P.critDmg : 1) * dmgBonus() * Jefes.mult(e);
   if (e.vsQ) { Versus.golpe(e, d, crit); return; }   // modo versus: el daño pasa a su jugador (versus.js)
-  if (e.dhc !== undefined || e.dhBoss) { dhIceDamage(e, d, crit); return; }   // hielo del Reino Helado (130-deshielo.js)
+  if (e.dhc !== undefined || e.dhBoss) { dhIceDamage(e, d, crit); return; }   // hielo del Reino Helado (glaciar.js)
   stats.damage += Math.min(d, Math.max(0, e.hp));
   e.hp -= d; e.flash = 0.08;
   Fulgor.hit(P,e,d,crit);
@@ -80,7 +80,7 @@ function damageEnemy(e, base, fixed) {
 }
 function killEnemy(e) {
   if (e.vsQ) { if (!e.dead) Versus.golpe(e, 1e4); return; }
-  if (e.dhc !== undefined || e.dhBoss) { dhIceKill(e); return; }   // hielo del Reino Helado (130-deshielo.js)
+  if (e.dhc !== undefined || e.dhBoss) { dhIceKill(e); return; }   // hielo del Reino Helado (glaciar.js)
   if (e.frozen > 0 || e._fz) { cubeShatter(e.x, e.y, e.r); e._fz = null; }   // si muere congelado, el cubo revienta
   if (e.dead || e.pk === 'pilar') return;
   if (e.type === 'pieza') { e.dead = true; Jefes.alMorir(e); burst(e.x, e.y, e.pc || '#e9b949', 12, 240, 4); rings.push({ x: e.x, y: e.y, r: 0, max: e.r * 2.6, t: 0, life: 0.34, color: e.pc || '#e9b949', boom: 14 }); game.shake = Math.max(game.shake, 5); return; }   // escudos, huevos y ojos de los jefes (jefes.js)
