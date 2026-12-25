@@ -2821,3 +2821,10 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Nave modelada en Blender (cuatro turbinas que giran, torno, cable trenzado y garra). 3,7 s de principio a fin; con una tecla o un toque va 2,6 veces más deprisa.
 - Probado: morir, rendirse, retos, mapa al azar, dos muertes seguidas, móvil de pie y tumbado, y dos jugadores (el invitado entra en la partida nueva y en la base).
 - El invitado no ve la nave (solo el anfitrión o quien juega solo).
+
+## Beta · Glaciar nuevo, mapas nítidos y nave para dos (25-12-2026)
+- **«Rompe el glaciar»**: modo incremental rehecho entero (capas que se hunden, árbol de 43 mejoras, ingenios, ayudantes, era glacial, colección, abismo). Probado: los 5 reinos y sus jefes, todos los personajes 6 s sin errores, 45 minutos simulados con tres personajes, móvil tumbado, partida antigua, salir y volver, ausencia de 5 h. Coste: 25 ms de dibujo por fotograma sin tarjeta gráfica.
+- **Mapas**: fotos a 2 px por unidad en baldosas y hojas de árboles y muebles a la misma nitidez; el mapa elegido va llegando ya en la base.
+- **Nave**: recoge a los dos y lleva a otro mapa. Números de daño juntos con ajuste.
+- Arreglado: rendirse o volver a la base sin haber caído daba un error (`Caida.rinde`).
+- Sin probar: tarjeta gráfica, móvil real, sonido de oído y dos casas distintas.

@@ -35,9 +35,13 @@ const Baldosas = (() => {
   const centro = k => { const p = FT[k] && FT[k].ini, [w, h] = mide(k); return p || [w / 2, h / 2]; };
   const NEC = { }; // hojas que lleva cada mapa además de la foto
   function hojas(k) { const F = FT[k], D = FT_DATA[k]; if (!F || !D) return; artGet(ftNom(k) + '-s'); if (D.copa) for (const c of D.copa) { const C = (F.copa && F.copa[c[3]]) || FT_COPA[c[3]]; if (C && !ARTS[C[0]]) artGet(C[0]); } if (NEC[k] === undefined) NEC[k] = 1; }
-  let sig = [], rato = 0;
+  let sig = [], rato = 0, elegido = null; const guarda = new Set(), suya = k => guarda.has(k);   // guarda: hojas del mapa al que vas; al salir de la base no se sueltan
   function trae(k) { if (!k || !ftOn(k)) return; hojas(k); if (!hay(k)) return; const [x, y] = centro(k); pide(k, x - VW / 2 - 60, y - VH / 2 - 60, VW + 120, VH + 120, 2); if (!sig.includes(k)) sig.push(k); }
+  function espera() {   // en la base, cuando ya se ve bien: el mapa al que irás
+    const k = mapaQueToca(); if (k === elegido || !cdLista() || abriendo) return; elegido = k; const antes = new Set(Object.keys(ARTS)); trae(k); guarda.clear(); for (const q in ARTS) if (!antes.has(q)) guarda.add(q);
+  }
   function tic(dt) {   // una vez por fotograma
+    if (game && game.lobby && !net.role) { if (n % 20 === 0) espera(); } else elegido = null;
     n++; for (const [q, o] of T) if (o.est === 2 && !o.b && performance.now() - o.mal > 4000) T.delete(q);   // la que no llegó se vuelve a pedir
     if (T.size > tope()) for (const [q, o] of [...T].filter(([, o]) => o.est === 2 && n - o.u > 30).sort((a, b) => a[1].u - b[1].u).slice(0, T.size - tope())) cierra(q);
     if (game && !game.lobby && ftOn() && hay(curBiome) && me) pide(curBiome, cam.x - 420, cam.y - 420, VW + 840, VH + 840, 3); paso();
@@ -54,12 +58,12 @@ const Baldosas = (() => {
   const tapa = () => Rescate.on || Capsula.cine() || (game && !game.lobby && me && me.cae > 0) || (typeof Menu !== 'undefined' && Menu.on);
   function telon() {
     if (!game || !me || !curBiome) return; const s = curBiome + (curBiome === 'agencia' ? curEra : ''), ms = performance.now(), dt = min(.05, (ms - reloj) / 1000); reloj = ms;
-    if (de !== game || sitio !== s) { const primera = !de; de = game; sitio = s; visto = 0; esp = 0; al = tapa() || primera && !game.lobby ? 0 : 1; if (al && listo()) al = 0; if (al) { artGet('nubes'); artGet('fx-humo'); } }
+    if (de !== game || sitio !== s) { const primera = !de, nueva = de !== game; de = game; sitio = s; visto = 0; esp = 0; al = tapa() || primera && !game.lobby ? 0 : 1; if (al && (listo() || !primera && !nueva && !game.lobby && lista(curBiome, cam.x, cam.y, VW, VH))) al = 0; if (al) { artGet('nubes'); artGet('fx-humo'); } }
     if (al <= 0) return; if (tapa()) { al = 0; return; }
     if (!visto) { esp += dt; if ((esp > .12 && listo()) || esp > 7) visto = 1; } else al = max(0, al - dt / .55);
     const g = ctx, u = 1 - al, q = g.createLinearGradient(0, 0, 0, VH), R = hypot(VW, VH) * .5; g.save(); q.addColorStop(0, '#4f8ed2'); q.addColorStop(1, '#b4dcf6'); g.globalAlpha = min(1, al * 1.5); g.fillStyle = q; g.fillRect(0, 0, VW, VH); const N = OPT.fx === 'bajo' ? 7 : 13;
     for (let i = 0; i < N; i++) { const a = i * 2.39996, d = R * (Math.sqrt((i + .5) / N) * 1.05 + u * 1.1); Capsula.nube(i, VW / 2 + cos(a) * d + 16 * sin(ms / 1400 + i), VH / 2 + sin(a) * d, R * (.33 + .16 * srnd(i, 171)), srnd(i, 172) * 6, min(1, al * 1.8)); }   // se apartan hacia los lados al abrirse
     g.restore();
   }
-  return { lista, pide, pon, trae, tic, listo, telon, hay, centro, caja, get tapado() { return al > .6; }, get n() { return T.size; }, get cola() { return cola.length + abriendo; } };
+  return { suya, lista, pide, pon, trae, tic, listo, telon, hay, centro, caja, get tapado() { return al > .6; }, get n() { return T.size; }, get cola() { return cola.length + abriendo; } };
 })();

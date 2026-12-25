@@ -47,7 +47,7 @@ function cdPide(k, sc) {   // carga una baldosa y la deja al tamaño justo de la
 }
 function cdTira(k) { const o = CDT.T.get(k); CDT.T.delete(k); if (o && o.b && o.b.close) o.b.close(); }
 function cdSoltar() {   // al salir de la base se suelta todo lo pesado; queda la miniatura para volver sin esperar
-  for (const k of [...CDT.T.keys()]) cdTira(k); for (const k in ARTS) if (k !== 'ciudadela-s' && !/^(rescate|nubes|fx-humo)$/.test(k)) delete ARTS[k];
+  for (const k of [...CDT.T.keys()]) cdTira(k); for (const k in ARTS) if (k !== 'ciudadela-s' && !/^(rescate|nubes|fx-humo)$/.test(k) && !Baldosas.suya(k)) delete ARTS[k];
   mvPat = null; CD.agua = null; CD.lm = CD.lf = null; CD.exp = null; CD.rem = null; CD.viva = false; for (const k in ST_CARD) delete ST_CARD[k];
 }
 function cdLista() {   // ¿están ya puestas todas las baldosas que se ven?

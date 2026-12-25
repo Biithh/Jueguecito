@@ -68,7 +68,7 @@ window.nexo=(()=>{
    ctx.fillStyle='#67e8f9';ctx.beginPath();ctx.arc(0,0,4,0,TAU);ctx.fill();ctx.restore();
    if(MOBILE||VW<950)return;
    const m=BIOMES[curBiome]?.mi;
-   if((m!=null||game.ruta)&&game.phase!=="boss"){
+   if((m!=null||game.ruta)&&game.phase!=="boss"&&!(game.banner>0)){
     ctx.save();ctx.fillStyle='#b8d7f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
     panel(VW/2-160,84,320,26);ctx.fillStyle='#b8d7f0';
     const msg=m!=null?(game.phase==='boss'?'Glifos inactivos':Mitos.worlds[m][4]+(me.nextGlyph>game.t?' · '+Math.ceil(me.nextGlyph-game.t)+' s':' · Disponible')):'Expedición';

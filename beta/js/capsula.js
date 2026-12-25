@@ -96,7 +96,7 @@ const Capsula = (() => {
   // ---------------------------------------------------------------- lógica
   function lanza(A, dt) {   // desde lobbyUpdate, con lobbyAnim.phase === 'war'. Devuelve true cuando ya se ha cambiado de mapa
     const X = LOBBY.start.x, Y = LOBBY.start.y, l = me.capL = A.t, f = S(l / SUBE), paso = (n, s, fn) => { if ((A.e || 0) < n && l >= s) { A.e = n; fn(); } }; me.x = mez(A.sx, X, f); me.y = mez(A.sy, Y + 2, f); me.vx = me.vy = 0; me.moving = false; if (l < SUBE) me.angle = Math.atan2(Y - A.sy, X - A.sx); else me.angle += (PI / 2 - me.angle) * min(1, dt * 14);
-    paso(1, SUBE, () => { sfx('kpcierra'); ftPreload(OPT.map); }); paso(2, CIERRA - .08, () => { sfx('kpclac'); game.shake = max(game.shake, 5); for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; particles.push({ x: X, y: Y - 40 + i * 6, vx: s * rand(60, 190), vy: rand(-50, 50), t: 0, life: rand(.2, .42), color: i % 3 ? '#ffd27a' : '#ffffff', size: 3 }); } });
+    paso(1, SUBE, () => { sfx('kpcierra'); ftPreload(mapaQueToca()); }); paso(2, CIERRA - .08, () => { sfx('kpclac'); game.shake = max(game.shake, 5); for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; particles.push({ x: X, y: Y - 40 + i * 6, vx: s * rand(60, 190), vy: rand(-50, 50), t: 0, life: rand(.2, .42), color: i % 3 ? '#ffd27a' : '#ffffff', size: 3 }); } });
     paso(3, FUEGO - .1, () => { sfx('kpvuela'); game.shake = max(game.shake, 15); }); if (l > CIERRA && l < FUEGO) game.shake = max(game.shake, 1 + 5 * (l - CIERRA)); if (l > FUEGO && l < FUEGO + .7) game.shake = max(game.shake, 6);
     if (l < FIN) return false; lobbyAnim = null; me.capL = 0; newGame(lastCharIdx); if (!game.lobby) cae(); return true;
   }

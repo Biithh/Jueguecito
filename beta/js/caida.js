@@ -99,5 +99,5 @@ const Caida = (() => {
     caida: a => { noiseBurst(a, .16, .16, 'lowpass', 900); tone(a, 'sine', 190, 42, .5, .2); tone(a, 'triangle', 700, 90, .42, .06, .1); noiseBurst(a, .22, .12, 'lowpass', 500, .6); tone(a, 'sine', 96, 40, .3, .16, .6); [392, 330, 262, 196].forEach((f, i) => tone(a, 'triangle', f, f * .985, .42, .05, .95 + i * .17)); },
     finpanel: a => { noiseBurst(a, .2, .04, 'bandpass', 1500); [262, 330, 392, 523].forEach((f, i) => tone(a, 'triangle', f, f, .3, .035, .3 + i * .09)); },
   });
-  return { empieza, viva, camara, paso, aire, suelta, panelFinal, guarda, DUR, get cayo() { return cayo && viva(); }, get hojas() { return [hoja, arma]; }, prepara: hojas, pose, grupo, tumba, get otros() { return otros; }, get lado() { return N / Z; } };
+  return { empieza, rinde, viva, camara, paso, aire, suelta, panelFinal, guarda, DUR, get cayo() { return cayo && viva(); }, get hojas() { return [hoja, arma]; }, prepara: hojas, pose, grupo, tumba, get otros() { return otros; }, get lado() { return N / Z; } };
 })();
