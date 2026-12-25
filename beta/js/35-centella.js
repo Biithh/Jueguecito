@@ -45,8 +45,9 @@ function drawSonicTornado(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, R = z.r, t = z.t, k = Math.min(1, t / 0.4, (z.life - t) / 0.6);
   if (!z._ct) { z._ct = true; rkRing(z.x, z.y, 20, R * 1.3, 0.5, 10, CT_SKY, 6); rkGlow(z.x, z.y, R, 0.3, CT_BLUE); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(z.x + Math.cos(a) * R * 0.8, z.y + Math.sin(a) * R * 0.8, 26, 0.9, Math.cos(a + 1.5) * 180, Math.sin(a + 1.5) * 180); } }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * k; g.drawImage(rkGlowSpr(CT_BLUE), x - R, y - R, R * 2, R * 2);
+  g.globalCompositeOperation = 'source-over'; g.save(); g.translate(x, y); g.globalAlpha = 1; const hecho = Cerco.remolino(R * 1.04, -t * 9, '#1d6fe0', '#e6f6ff', k); g.restore(); g.globalCompositeOperation = 'lighter';
   g.lineCap = 'round';
-  for (let arm = 0; arm < 5; arm++) {   // brazos en espiral que giran muy rápido
+  if (!hecho) for (let arm = 0; arm < 5; arm++) {   // brazos en espiral que giran muy rápido
     g.beginPath(); for (let i = 0; i <= 24; i++) { const s = i / 24, a = arm * TAU / 5 + s * 3.2 - t * 9, r = R * (0.12 + 0.88 * s); i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
     g.globalAlpha = 0.35 * k; g.strokeStyle = `rgb(${CT_BLUE})`; g.lineWidth = 10; g.stroke(); g.globalAlpha = 0.85 * k; g.strokeStyle = `rgb(${CT_SKY})`; g.lineWidth = 3; g.stroke(); g.globalAlpha = 0.9 * k; g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke();
   }

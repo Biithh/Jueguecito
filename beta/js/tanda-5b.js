@@ -88,7 +88,14 @@
 
   // ============================================================== RAVEN
   const RA = ['#0a0618', '#5b32c9', '#b99cff'];
-  const cuervo = (k, al, c0, c1) => { const g = ctx; for (const s of [-1, 1]) rueda([[6, s * 3], [12, s * (13 + 4 * al)], [2, s * (32 + 8 * al)], [-4, s * (24 + 6 * al)], [-10, s * (28 + 5 * al)], [-11, s * 17], [-17, s * 17], [-13, s * 5]].map(([x, y]) => [x * k, y * k]), c0, c1, 2.2); rueda([[24, 0], [14, -5], [4, -6], [-14, -4], [-28, -8], [-24, 0], [-28, 8], [-14, 4], [4, 6], [14, 5]].map(([x, y]) => [x * k, y * k]), c0, c1, 2.2); };
+  // cuervo visto desde arriba: brazo del ala con siete plumas que se abren, cola en abanico y pico
+  const cuervo = (k, al, c0, c1) => {
+    const g = ctx, F = new Path2D(), pluma = (x, y, a, l, w) => { const c = cos(a), s = sin(a), p = (u, v) => [x + c * u - s * v, y + s * u + c * v]; F.moveTo(...p(0, -w * .5)); F.quadraticCurveTo(...p(l * .6, -w), ...p(l, 0)); F.quadraticCurveTo(...p(l * .62, w * .9), ...p(0, w * .5)); F.closePath(); };
+    for (const s of [-1, 1]) { const ab = 1 + .22 * al; for (let i = 0; i < 7; i++) { const u = i / 6, x = 9 - 7 * u * u - 2 * u, y = s * (6 + 17 * u * ab); pluma(x, y, s * (2.75 - 1.05 * u * ab), 15 + 7 * u, 3); } F.moveTo(8, s * 2); F.quadraticCurveTo(16, s * 12 * ab, 5, s * 26 * ab); F.quadraticCurveTo(-1, s * 14 * ab, -7, s * 4); F.closePath(); }
+    for (let i = -2; i <= 2; i++) pluma(-12, i * 1.4, PI + i * .17, 17 - Math.abs(i) * 1.6, 2.6);
+    F.moveTo(25, 0); F.quadraticCurveTo(17, -2.4, 13, -5); F.quadraticCurveTo(4, -7.5, -14, -4); F.quadraticCurveTo(-18, 0, -14, 4); F.quadraticCurveTo(4, 7.5, 13, 5); F.quadraticCurveTo(17, 2.4, 25, 0); F.closePath();
+    g.save(); g.scale(k, k); g.lineJoin = 'round'; if (c1) { g.strokeStyle = c1; g.lineWidth = 2.6 / Math.sqrt(k); g.stroke(F); } g.fillStyle = c0; g.fill(F); if (c1) { g.strokeStyle = c1; g.globalAlpha *= .35; g.lineWidth = .5; g.stroke(F); } g.restore();
+  };
   bala('ravcuervo', (b, r, t) => { add(() => cinta([-60, 5 * sin(t * 14), -26, -4 * sin(t * 14), 0, 0], u => 20 * u, 'rgba(110,60,240,.55)')); luz(0, 0, 46, '120,70,255', .6); cuervo(.74, sin(t * 26), RA[0], RA[2]); for (const s of [-1, 1]) disco(11, s * 2.6, 1.5, '#fff'); });
   V.ravpega = { a(z, t, f) { ctx.globalAlpha = 1 - f; mancha(0, 0, z.r * (.5 + .6 * f), z.seed, t, .6, [RA[2], RA[0]]); vuelan(5, z.seed, t, z.life, 210, (i, x, y, u) => lugar(x, y, i * 2 + t * 5, 1 - u, () => rueda([[-9, 0], [0, -3], [9, 0], [0, 3]], RA[0], RA[2], 1))); } };
   // cosas que levanta: piedra, farola, coche, contenedor, señal

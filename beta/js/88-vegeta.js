@@ -84,6 +84,7 @@ function vgBigBangBoom(x, y, R, blue) {   // explosión (marca sincronizada + ad
 }
 function vgBoomGround(m, cx, cy) {   // cráter: suelo quemado con grietas brillantes que se apagan
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, R = m.r, al = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
+  if (Crater.en(x, y, R * 0.92, f, m.seed, m.blue ? '#38bdf8' : '#93c5fd', 1)) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * Math.max(0, 1 - f * 2.5); g.drawImage(rkGlowSpr(VG_BLUE), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6); g.restore(); return; }
   g.save(); g.globalAlpha = 0.55 * al; g.fillStyle = '#0b0a10'; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * TAU / 16, rr = R * 0.5 * (0.85 + 0.3 * vgH(i, m.seed)); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill();
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = m.blue ? '#38bdf8' : '#93c5fd'; g.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const a = vgH(i, m.seed + 3) * TAU, L = R * (0.4 + 0.45 * vgH(i, m.seed + 4)); g.globalAlpha = al * (1 - f) * 0.9; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.15, y + Math.sin(a) * R * 0.15); g.lineTo(x + Math.cos(a + 0.15) * L * 0.55, y + Math.sin(a + 0.15) * L * 0.55); g.lineTo(x + Math.cos(a - 0.05) * L, y + Math.sin(a - 0.05) * L); g.stroke(); }

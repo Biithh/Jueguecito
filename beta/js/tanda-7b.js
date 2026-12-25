@@ -240,7 +240,7 @@
 
   // ============================================================== SPY
   bala('spbala', (b, r, t) => { add(() => cinta([-60, 0, -12, 0, 6, 0], u => 6 * u, 'rgba(255,226,180,.6)')); elip(0, 0, 9, 3.2, '#e8d2a0', N, 1.4); });
-  V.sphumo = { a(z, t, f) { const k = 1 - f; vuelan(8, z.seed, t, z.life, 110, (i, x, y, u) => { ctx.globalAlpha = .75 * k; lugar(x, y, i, 1, () => charco(20 * (.6 + u), i, t * 3, i % 2 ? '#8a3a40' : '#b85a5e', N, 1.4)); }); } };
+  V.sphumo = { a(z, t, f) { const k = 1 - f; vuelan(8, z.seed, t, z.life, 110, (i, x, y, u) => { ctx.globalAlpha = .75 * k; Volumen.pon('polvo', Volumen.humo('#4a1c22', '#a04a50', '#dc9a98'), .12 + .8 * f, x * .8, y * .8 - 14 * f, 40 * (.7 + .7 * u), i * 2.1, .9 * k); }); } };
   V.sppuñal = { a(z, t, f) { const k = 1 - f, u = sal(f * 3); ctx.rotate(z.a); lugar(8 + z.r * .7 * (1 - abs(2 * sat(f * 1.4) - 1)), 0, 0, 1, () => { cinta([-26, 0, 0, 0, 26, 0], v => 11 * (1 - v * .9), '#eef2f7', N, 2); caja(-34, -4, 16, 8, 2, '#5a2a30', N, 2); }); ctx.globalAlpha = k; lugar(z.r * .8, 0, 0, 1, () => { clava(0, 0, 50, f, '#fff', z.seed); if (z.v) vuelan(12, z.seed, t, z.life, 330, (i, x, y, q) => elip(x, y, 7 * (1 - q) + 1, 3.6 * (1 - q) + 1, i % 3 ? '#b3101e' : '#6d0612', N, .8, i), 0, 1.8); }); } };
   J.spdisfraz = {
     mueve(dt, mx, my) { camina(dt, mx, my, 1.05); }, p() { P.stealth = max(P.stealth || 0, .2); }, fin() { P.spT = ''; zona('sphumo', P.x, P.y, 30, .5); },

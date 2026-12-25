@@ -129,14 +129,14 @@ function dyRageFx(Q, cx, cy) {
   if (!on) { if (st.ang) st.ang = 0; return; }
   const k = Math.min(1, (t - st.ang) / 0.35) * Math.min(1, Q.angryDuo / 0.5), R = 600;
   g.globalAlpha = 0.5 * k; g.drawImage(rkPoolSpr(), x - 120, y - 120, 240, 240);   // charco de sombra bajo los pies
-  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.55 * k; g.fillStyle = '#5b0b0b'; g.beginPath(); g.arc(x, y, 95 + Math.sin(t * 5) * 6, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+  Trazos.mancha(x, y, 105 + Math.sin(t * 5) * 6, 105 + Math.sin(t * 5) * 6, 0, [56, 6, 10], 0.5 * k, g);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(DY_RED), x - 70, y - 70, 140, 140);
   g.globalAlpha = 0.18 * k * (0.7 + 0.3 * Math.sin(t * 8)); g.strokeStyle = `rgb(${DY_RED})`; g.lineWidth = 3; g.setLineDash([14, 12]); g.lineDashOffset = -t * 60; aro(g, x, y, R * (0.98 + 0.02 * Math.sin(t * 3))); g.setLineDash([]);   // hasta dónde llega el miedo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.12) { const fa = Math.random() * TAU; dyFeathers(Q.x + Math.cos(fa) * Q.r, Q.y + Math.sin(fa) * Q.r, 1, fa, 0.3, 160); }
   // la sombra gigante del búho que se cierne detrás de él, con los ojos encendidos (el «Duo que te vigila»)
   const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 52, by = y + Math.sin(ba) * 52 - 6, S = 56 * (0.9 + 0.1 * k) + Math.sin(t * 2) * 2;
-  g.globalAlpha = 0.5 * k; g.fillStyle = '#0a0202'; g.beginPath(); g.ellipse(bx, by, S, S * 0.92, 0, 0, TAU); g.fill();
+  Trazos.mancha(bx, by, S * 1.12, S * 1.04, 0, [10, 2, 2], 0.6 * k, g); g.globalAlpha = 0.5 * k; g.fillStyle = '#0a0202';
   for (const s2 of [-1, 1]) { g.beginPath(); g.moveTo(bx + s2 * S * 0.35, by - S * 0.8); g.lineTo(bx + s2 * S * 0.95, by - S * 1.25); g.lineTo(bx + s2 * S * 0.8, by - S * 0.45); g.closePath(); g.fill(); }
   g.globalCompositeOperation = 'lighter';
   for (const s2 of [-1, 1]) { const ex = bx + s2 * S * 0.38, ey = by - S * 0.2, bl = Math.sin(t * 1.7) > 0.96 ? 0.15 : 1; g.globalAlpha = 0.8 * k * bl; g.drawImage(rkGlowSpr(DY_RED), ex - 22, ey - 22 * bl, 44, 44 * bl); g.globalAlpha = 0.9 * k * bl; g.fillStyle = '#ffd0d0'; g.beginPath(); g.ellipse(ex, ey, 5, 5 * bl, 0, 0, TAU); g.fill(); }

@@ -92,7 +92,9 @@ const KitVistas=(()=>{
     if(gameIds.has(z.nvId)&&conoJuego(z,f))return;
     if(z.kv==='ichigo3'){for(let i=-6;i<=6;i++)at(0,0,i*.104,()=>shard(r*.53,0,r*.47,12,i%2?K:R));return}
    if(z.kv==='yuta1'){for(let i=0;i<4;i++)arc(r*((i+f)/4),-a/2,a/2,W,1-f,4);return}
-   if(['itachi1','madara1','todoroki2'].includes(z.kv)){for(let i=-5;i<=5;i++)at(0,0,a*i/11,()=>{const d=r*(.7+.3*sin(i*8+z.t*24)**2);fill(c,22,0,d*.64,-12,d,0,d*.62,14);shard(d*.65,0,d*.25,6,Y)});return}
+   if(['itachi1','madara1','todoroki2'].includes(z.kv)){   // cono de fuego: llamas que salen rodando y crecen
+     Trazos.cono(0,0,0,a/2,r,[255,120,30],.5*(1-f*.4),ctx);const n=NV.fxOn()?26:13;for(let i=0;i<n;i++){const q=Nuevas.sd(i*3.1+(z.seed||0)),u=(z.t*(1.5+q)+i/n)%1,b=(Nuevas.sd(i*7.7)-.5)*a*.92,d=r*(.1+.86*u);ctx.save();ctx.globalAlpha*=sat(u*7)*sat((1-u)*3.4);at(0,0,b+.06*sin(z.t*9+i),()=>Cerco.llama(d,0,r*(.05+.085*u)*(.8+.5*q),F,0,z.t,i));ctx.restore()}return}
+   if(0){for(let i=-5;i<=5;i++)at(0,0,a*i/11,()=>{const d=r*(.7+.3*sin(i*8+z.t*24)**2);fill(c,22,0,d*.64,-12,d,0,d*.62,14);shard(d*.65,0,d*.25,6,Y)});return}
    ribbon(r*(.8+.2*f),-a/2,a,12,c,.84);ribbon(r*.88,-a/2,a,3,W,.9)
  };
  const heroIds=new Set(),gameIds=new Set(),cineIds=new Set();
@@ -187,7 +189,7 @@ const KitVistas=(()=>{
  }
 
  // Motivos dibujados en coordenadas del actor. El frente es +X.
- function flame(x,y,r,c){at(x,y,0,()=>{fill(c,-r*1.6,-r*.6,-r*.44,-r*.36,-r*.93,-r,r*.55,-r*.41,r,0,r*.58,r*.55,-r*1.33,r*.75,-r*.72,r*.18);shard(0,0,r*.86,r*.38,c===K?V:W)})}
+ function flame(x,y,r,c){if(c!==K&&Cerco.llama(x,y,r,c,0,game?game.t:0))return;at(x,y,0,()=>{fill(c,-r*1.6,-r*.6,-r*.44,-r*.36,-r*.93,-r,r*.55,-r*.41,r,0,r*.58,r*.55,-r*1.33,r*.75,-r*.72,r*.18);shard(0,0,r*.86,r*.38,c===K?V:W)})}
  function flower(r,c,t,n=6){wheel(n,t,()=>petal(r,c))}
  function petal(r,c){oval(r*.73,0,r*.26,r*.115,c,.73,0,.4);line(W,1,r*.48,0,r*.82,0)}
  function cut(x,y,a,r,c,w=7){at(x,y,a,()=>{shard(0,0,r,w,c);spark(r*.45,0,w*1.6,W,.9,.4)})}
@@ -197,7 +199,7 @@ const KitVistas=(()=>{
  function fist(x,y,r,c){if(r<=.05)return;const g=ctx;g.save();g.translate(x,y);const luna=(k,col,a)=>{g.beginPath();g.ellipse(-r*.45,0,r*1.35*k,r*1.25*k,0,-1.05,1.05);g.ellipse(-r*.95,0,r*1.42*k,r*1.08*k,0,.93,-.93,true);g.closePath();const o=g.globalAlpha;g.globalAlpha=o*a;g.fillStyle=col;g.fill();g.globalAlpha=o};
   luna(1.12,c,.85);luna(.94,W,.92);for(let j of [-1,0,1])line(j?W:c,Math.max(1,r*.13),-r*(j?1.7:2.1),j*r*.62,-r*(j?.55:.3),j*r*.5);g.restore()}
  function volley(n,r,c,f){for(let j=0;j<n;j++){const h=(f*3+j*.37)%1;ctx.save();ctx.globalAlpha*=sin(h*PI);fist(28+r*h,(j%2?1:-1)*(11+j*4),10+j,c);ctx.restore()}}
- function spiral(n,r,t,c){wheel(n,t,()=>{ctx.beginPath();for(let j=1;j<=24;j++){const a=j/10;ctx.lineTo(cos(a)*r*j/24,sin(a)*r*j/24)}NV.paint.ink(c,.8,3)})}
+ function spiral(n,r,t,c){if(r>46&&Cerco.remolino(r,t<0?t:-t,c,W,.85))return;wheel(n,t,()=>{ctx.beginPath();for(let j=1;j<=24;j++){const a=j/10;ctx.lineTo(cos(a)*r*j/24,sin(a)*r*j/24)}NV.paint.ink(c,.8,3)})}
  function seal(r,t,c,n=6){ring(r,c,2);ring(.81*r,c,1);wheel(n,t,()=>{line(c,2,r,0,r*cos(T*2/n),r*sin(T*2/n));dot(r,0,3,W)})}
  function motes(n,r,t,c){wheel(NV.fxOn()?n:Math.ceil(n/2),t,i=>{const h=(t*.86+i*.618)%1;spark(r*(.35+.65*h),0,3+6*sin(h*PI),c,1-h,i)})}
  function bolts(n,r,t,c){wheel(n,t,()=>{ctx.translate(14,0);lightning(r-14,r*.15,t,c)})}
@@ -671,11 +673,10 @@ const KitVistas=(()=>{
  function sueloHeroe(z,f,r,q){
    const t=z.t;
    switch(z.nvId){
-    case 'bruja':{
+    case 'bruja':{   // caos: hebras rojas que laten alrededor del círculo
       const d=z.k==='mark'?r*(1-.76*q):r*.94;
-      poligono(6,d,.52,R,4);poligono(6,d*.88,.52,H,1.6);
-      wheel(6,.52,()=>at(d-9,0,0,()=>{poligono(6,13,t,R);line(W,1,-7,-4,4,0,-7,4)}));
-      if(z.k==='dome')wheel(18,t*.13,()=>poligonoEn(r*.74,12,6,R,.59));break}
+      if(z.k!=='mark')Cerco.pon(d,t,['#3a0614','#a3122f','#ff3d5f','#ffc2cc'],.7,.7,t*.2);
+      break}
     case 'loki':if(z.art==='telar'){wheel(8,t*.1,()=>{curva(G,3,.6,19,0,78,-52,105,66,182,0);shard(102,0,12,4,Y)})}
       else if(z.k==='mark'){cut(0,0,.7,44,G);cut(0,0,-.7,44,Y)}
       else{ctx.rotate(z.kvDir);curva(G,6,.86,-44,0,0,-15,0,15,44,0);for(let j of [-1,1]){line(Y,2,-14,0,9,j*27,28,j*31);oval(23,j*26,13,6,G,.86,0,-j*.38)}}break;
@@ -1699,6 +1700,21 @@ const KitVistas=(()=>{
    fill(negro,-28,-15,21,-15,25,-10,25,10,21,15,-28,15);
    fill('#ef635a',-19,-14,10,-14,10,14,-19,14);line(I,3,15,-13,18,12);for(let j of [-1,1])dot(34,11*j,3,Y);ctx.restore()
  }
+ // la puerta al Mundo del Revés: un desgarrón de carne que late, luz roja por dentro, raíces que se agarran al suelo y esporas que caen hacia dentro
+ function puertaReves(t,k,s){
+   if(k<=0)return;const N=Nuevas,g=ctx,sd=N.sd,H2=186*(.55+.45*k),W2=74*k*(1+.05*sin(t*5)),q=g.globalAlpha,n=40,pocos=!NV.fxOn();
+   const borde=(m,e)=>{g.beginPath();for(let i=0;i<=n;i++){const a=T*i/n,j=i%n,u=1+.1*sin(j*2.7+s)+.09*(sd(s+j*3)-.5)+.03*sin(t*6+j*1.3);g.lineTo(cos(a)*Math.abs(cos(a))**.35*(W2*m*u+e),sin(a)*(H2*(.9+.1*m)*(1+.04*(sd(s+j)-.5))+e))}g.closePath()};
+   N.luz(0,0,300,'255,46,30',.55*k);
+   for(let i=0;i<(pocos?8:15);i++){const l=i%2?1:-1,u=(i+.5)/(pocos?8:15)*2-1,y=u*H2*.86,x=l*W2*Math.sqrt(Math.max(0,1-u*u*.8)),L=(70+90*sd(s+i*5))*k,b=(sd(s+i*9)-.5)*70+10*sin(t*1.7+i);
+     const p=N.curva(x*.8,y,x+l*L*.45,y+b*.2-14,x+l*L,y+b,9);N.cinta(p,v=>(15-3*sd(i))*(1-v)**.8+1,'#3c0a14','#14040a',2.2);N.cinta(p.map((c,j)=>j%2?c-2.4:c),v=>4*(1-v)+.3,'#8a2230')}
+   g.globalAlpha=q*k;for(const [m,e,c]of[[1.16,9,'#14040a'],[1.12,6,'#4a0d18'],[1.05,3,'#9c1c22'],[.98,0,'#ff4a24'],[.9,-2,'#ffa05a'],[.84,-3,'#6e0c14']]){borde(m,e);g.fillStyle=c;g.fill()}
+   g.save();borde(.8,-4);const o=g.createRadialGradient(0,0,8,0,0,H2);o.addColorStop(0,'#b01a18');o.addColorStop(.3,'#4c0a12');o.addColorStop(1,'#0a0206');g.fillStyle=o;g.fill();g.clip();
+   for(let i=0;i<5;i++){const y=-H2+((sd(s+i*7)*2*H2+t*7*(1+i%2))%(2*H2)),p=N.curva(-W2*1.1,y,0,y+34*sin(i*2+t*.8),W2*1.1,y+20*sin(i*5),8);N.cinta(p,v=>7*sin(PI*v)**.5+2.5,'#0c0307')}
+   for(let i=0;i<(pocos?10:22);i++){const v=(t*(.35+.3*sd(i))+sd(i*3))%1,a=T*sd(i*5+s);g.globalAlpha=q*k*sin(PI*v);g.fillStyle=i%3?'#ffd0a8':'#ff7a4a';g.beginPath();g.arc(cos(a)*W2*(1-v),sin(a)*H2*(1-v)*.9,1+1.8*sd(i),0,T);g.fill()}
+   g.restore();
+   for(let i=0;i<(pocos?8:18);i++){const v=(t*(.5+.3*sd(i*2))+sd(i*11))%1,a=T*sd(i*7+s),d=210*(1-v)+30;g.globalAlpha=q*k*.8*sin(PI*v);g.fillStyle='#e8dcd4';g.beginPath();g.arc(cos(a+v*.8)*d,sin(a+v*.8)*d,1.3+1.2*sd(i*13),0,T);g.fill()}
+   g.globalAlpha=q;
+ }
  function sueloCine(z,f,r,q){
    const t=z.t;
    switch(z.nvId){
@@ -1708,7 +1724,7 @@ const KitVistas=(()=>{
       at(0,-45*(1-q),.4*sin(q*5),()=>{ctx.scale(.4+.68*q,.4+.68*q);oval(0,0,22,16,rosa);for(let j of [-1,1])oval(12,12*j,7,5,H);oval(18,0,9,8,H);for(let j of [-1,1]){dot(21,3*j,1.7,vino);dot(11,7*j,2,K)};arc(8,1,5,H,1,2)})
      }else{wheel(3,t,()=>ribbon(78,0,1.47,45,lima,.91));dot(0,0,12,lima)}break;
     case 'stitch':ring(r*(1-q),R,2);coche(q);break;
-    case 'zuko':wheel(NV.fxOn()?18:9,t*.31,i=>flame(r*.92,0,9+4*sin(11*t+i),i%2?F:Y));ring(r*(1-f),F,2,.71);break;
+    case 'zuko':Cerco.pon(r*1.02,t,['#4a0c04','#e23c08','#ff9a24','#fff0b0'],1);break;
     case 'toph':spiral(4,r,-t*3,cobre);wheel(6,t,()=>fragmento(68,0,7,t,tierra));break;
     case 'korra':spiral(3,r,9*t,W);wheel(3,8*t,()=>ribbon(.87*r,0,1.83,18,plata,.9));break;
     case 'jack':wheel(12,-T*f,()=>line(W,2,r*.81,0,r*.91,0));arc(r*.84,-PI/2,-PI/2+T*(1-f),W,.72,2);break;
@@ -1723,10 +1739,7 @@ const KitVistas=(()=>{
     case 'terminator':wheel(4,0,()=>line(R,2,r-12,0,r,0));ring(r*(1-q),R);shard(0,0,13,5,acero);break;
     case 'neo':if(z.art==='code')codigo(r,t,z.seed,z.k==='dome'?18:61);else wheel(12,0,()=>shard(r*.93,0,17,2,G));break;
     case 'eleven':if(z.k==='mark'){wheel(6,t,()=>fragmento(r*f,0,7,t,negro));ring(r*f,R,2)}
-     else{const w=57*(1-q);for(let j of [-1,1]){
-       for(let i=-4;i<5;i++){const y=i*35,x=j*(w+9*sin(i+t*6));curva(vino,3,.94,x,y,x*1.6,y-29,j*125,y+39,j*(184-4*i*i),y)}
-       path(R,.9,4,0,-184,j*w,-125,j*w*.64,-47,j*w*1.19,19,j*w*.65,89,0,180)
-     }fill(K,0,-184,w,-125,.64*w,-47,w*1.19,19,w*.65,89,0,180,-w*.65,89,-w*1.19,19,-w*.64,-47,-w,-125)}break;
+     else puertaReves(t,sat(t/.35)*(1-sat((q-.86)/.14)),z.seed||1);break;
     case 'ghidorah':wheel(z.r>300?6:3,t*2,i=>{ribbon(r*.92,0,1.37,36,oro,.6);at(r*.65,0,-.92,()=>lightning(r*.26,14,t+i,Y))});break;
     case 'mothra':wheel(NV.fxOn()?21:9,t*.62+z.seed,i=>{const d=r*(.25+.68*((i*.618+t*.29)%1));oval(d,0,8,3,z.heal?Y:F,.86,0,t+i);if(i%3===0)spark(d,-9,6,W,.9)});break;
     case 'skibidi':if(z.k==='mark'){ring(r*(1-q),I);at(0,0,t,()=>sanitario(20+33*q,t))}else{spiral(4,r,-t*5,I);wheel(4,t*5,()=>ribbon(96,0,1.4,22,W,.74));dot(0,0,18,negro)}break;

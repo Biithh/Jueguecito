@@ -71,7 +71,10 @@
     },
     s(z, t) {
       const g = ctx, e = sua(t / .5) * sua((z.life - t) / .4), n = ulN(z), c = sua((t - .75) / 2.6); g.globalAlpha = e; luz(0, 0, z.r * (.5 + .6 * c), '255,40,34', .55 * (.4 + c));
-      g.lineWidth = 2.4; for (const [r, w, s] of [[z.r, 3, .1], [z.r * .62, 1.6, -.16]]) { g.strokeStyle = '#3a0a10'; g.lineWidth = w + 3; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(cos(T * i / n + t * s + z.seed) * r, sin(T * i / n + t * s + z.seed) * r); g.stroke(); g.strokeStyle = '#ff4a44'; g.lineWidth = w; g.stroke(); }
+      // retícula de la máquina: arcos con cuerpo, muescas y triángulos que se cierran hacia el centro
+      g.lineCap = 'butt'; for (const [r, w, s, m, l] of [[z.r, 6, .1, n, .78], [z.r * .62, 4, -.22, 4, .62]]) for (const [col, k] of [['#24060b', w + 5], ['#c3202a', w], ['#ff8a72', w * .3]]) { g.strokeStyle = col; g.lineWidth = k; g.beginPath(); for (let i = 0; i < m; i++) { const a = T * i / m + t * s + z.seed; g.moveTo(cos(a) * r, sin(a) * r); g.arc(0, 0, r, a, a + T / m * l); } g.stroke(); }
+      for (let i = 0; i < 3 * n; i++) { const a = T * i / (3 * n) + t * .1 + z.seed, u = (t * .7 + (i % 3) / 3) % 1, d = z.r * (.93 - .28 * u), k = 9 * (1 - u) + 3; if (i % 3) continue; g.save(); g.rotate(a + T / n * .39); g.globalAlpha = e * (1 - u); g.fillStyle = '#ff5a4e'; g.beginPath(); g.moveTo(d - k * 1.5, 0); g.lineTo(d + k * .6, -k); g.lineTo(d + k * .1, 0); g.lineTo(d + k * .6, k); g.fill(); g.restore(); }
+      g.globalAlpha = e; if (0) for (const [r, w, s] of []) { g.strokeStyle = '#3a0a10'; g.lineWidth = w + 3; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(cos(T * i / n + t * s + z.seed) * r, sin(T * i / n + t * s + z.seed) * r); g.stroke(); g.strokeStyle = '#ff4a44'; g.lineWidth = w; g.stroke(); }
       if (c > .05) { g.globalAlpha = e * c; grietas(z.r * .55, z.seed, .9, '#ff5a2e', .9); }
     },
     a(z, t) {

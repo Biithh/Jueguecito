@@ -67,8 +67,9 @@
   ground(q,cx,cy){
    ctx.save();ctx.translate(-cx,-cy);ctx.strokeStyle='#68f3ff';ctx.lineWidth=2;
    if(q.aeT>0){
-    ctx.fillStyle='#177fe529';circle(q.aeX,q.aeY,q.aeR);ctx.fill();ctx.stroke();
-    ctx.setLineDash([5,12]);aro(ctx, q.aeX,q.aeY,205);ctx.setLineDash([]);
+    {const g=ctx,t=game.t,R=q.aeR,x=q.aeX,y=q.aeY;Trazos.mancha(x,y,R,R,0,[16,60,120],.5);
+     for(let k=0;k<3;k++){const u=(t*.8+k/3)%1;g.globalAlpha=.75*(1-u);g.strokeStyle=k%2?'#9ff4ff':'#2fa8ff';g.lineWidth=7*(1-u)+1;g.beginPath();for(let i=0;i<=48;i++){const a=TAU*i/48,d=R*u*(1+.035*Math.sin(a*9+t*10));g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.stroke()}
+     g.globalAlpha=1;g.lineCap='butt';g.strokeStyle='#071a33';g.lineWidth=11;aro(g,x,y,R);const n=36;for(let i=0;i<n;i++){const a=TAU*i/n,b=((i/n-t*.55)%1+1)%1;g.strokeStyle=b>.72?'#e8ffff':b>.45?'#5fe9ff':'#1767c8';g.lineWidth=6;g.beginPath();g.arc(x,y,R,a,a+TAU/n*.72);g.stroke()}g.lineCap='round';g.strokeStyle='#68f3ff';g.lineWidth=2;}
     for(let i=0;i<5;i++)hcirc(q.aeX+(i-2)*11,q.aeY,4,i<q.aeCharge?'#fff':'#165181','#58edff',1)
    }
    if(q.aeU>0){
