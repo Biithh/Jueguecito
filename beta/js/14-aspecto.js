@@ -2326,7 +2326,7 @@ function render() {
     if (al.duoT > 0 && al.res && zones.some(z => z.k === 'dubola' || z.k === 'dusalto' && z.al)) continue;
     if (al.res) { EventosVista.amigo(al, x, y); drawAvatar(al.c, x, y, DuosVista.mira(al, x, y) ?? al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, al }); EventosVista.nombre(al, x, y); continue; }
     ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 6); ctx.strokeStyle = al.imp ? '#ef4444' : '#c084fc'; ctx.lineWidth = 3; aro(ctx, x, y, al.r + 8); ctx.globalAlpha = 1;
-    if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, quien: al, scale: al.golemita ? 0.72 : undefined });
+    if (!(al.look && Figuras.summon(al.look, x, y, al.angle, { r: al.r, t: game.t, recoil: al.recoil, moving: true }))) drawAvatar(al.c, x, y, al.angle, { big: true, t: game.t, recoil: al.recoil, swing: al.swing, bade: al.badeline, hallu: al.hallu, quien: al, scale: al.golemita ? 0.72 : al.badeline ? Nuevas.sale() : undefined });
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 20, y - al.r - 16, 40, 5);
     ctx.fillStyle = '#c084fc'; ctx.fillRect(x - 20, y - al.r - 16, 40 * Math.max(0, al.hp / al.maxHp), 5);
     ctx.fillStyle = '#e9d5ff'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center';

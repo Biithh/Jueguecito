@@ -67,10 +67,11 @@ function drawMadelineGround(cx, cy) {
     Q._mlUsed = !ready;
     if (Q.bSpd > 0 && Q.evoSec && Math.random() < 0.6) rfx({ k: 'mlfeather', x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), life: 0.5 });   // pluma: estela dorada
   }
-  for (const al of allies) if (al.badeline && !al._mlIn) { al._mlIn = 1; rfx({ k: 'mlmirror', x: al.x, y: al.y, life: 0.8 }); rkGlow(al.x, al.y, 70, 0.3, '168,85,247'); for (let k = 0; k < 10; k++) { const s = Math.random() * TAU, v = rand(80, 200); rfx({ k: 'mlshard', x: al.x, y: al.y, vx: Math.cos(s) * v, vy: Math.sin(s) * v, drag: 0.05, life: 0.6, rot: Math.random() * TAU, vr: rand(-12, 12), dark: 1 }); } }
+  Nuevas.espejo(); Nuevas.espejoSuelo(cx, cy);   // nuevas-15.js
 }
 function drawMadelineAir(cx, cy) {
   const g = ctx;
+  Nuevas.espejoAire(cx, cy);
   for (const Q of players) if (Q.c.id === 'madeline' && !Q.dead && Q.bSpd > 0 && Q.evoSec) { const x = Q.x - cx, y = Q.y - cy, r = 34 + 4 * Math.sin(game.t * 12); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr('250,204,21'), x - r, y - r, r * 2, r * 2); g.translate(x, y); g.rotate(game.t * 3); g.fillStyle = '#fef08a'; g.globalAlpha = 0.7; g.beginPath(); for (let k = 0; k < 10; k++) { const rr = k % 2 ? 9 : 22, a = k * Math.PI / 5; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.restore(); }   // pluma: estrella dorada
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 108) continue;   // solo las 'ml…'
@@ -81,10 +82,6 @@ function drawMadelineAir(cx, cy) {
     else if (o.k === 'mltw') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fecaca'; gmTwinkle(g, x, y - f * 8, 3.5); g.restore(); }
     else if (o.k === 'mlfeather') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); g.drawImage(rkGlowSpr('250,204,21'), x - 10, y - 10, 20, 20); g.restore(); }
     else if (o.k === 'mlshard') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = o.dark ? '#581c87' : '#4ade80'; g.beginPath(); g.moveTo(4, 0); g.lineTo(0, -2.5); g.lineTo(-3, 0); g.lineTo(0, 2.5); g.closePath(); g.fill(); g.strokeStyle = o.dark ? '#c084fc' : '#dcfce7'; g.lineWidth = 0.6; g.stroke(); g.restore(); }
-    else if (o.k === 'mlmirror') {   // espejo oscuro que se rompe al salir Badeline
-      const p = Math.min(1, f * 3), al = 1 - f; g.save(); g.translate(x, y); g.globalAlpha = al; g.strokeStyle = '#c084fc'; g.lineWidth = 2.5; g.fillStyle = 'rgba(30,10,50,.7)'; g.beginPath(); g.ellipse(0, 0, 22 * p, 30 * p, 0, 0, TAU); g.fill(); g.stroke();
-      g.strokeStyle = '#e9d5ff'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { const a = k * 1.05; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 22 * p, Math.sin(a) * 30 * p); g.stroke(); } g.restore();
-    }
   }
   g.globalAlpha = 1;
 }

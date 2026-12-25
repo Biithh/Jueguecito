@@ -105,9 +105,7 @@ function bkApShot() {
 function bkStun() {
   const R = 175;
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { stun(e, 1.3); damageEnemy(e, 30 * P.wDmg); }
-  rfx({ k: 'bkflash', x: P.x, y: P.y, life: 0.45, R });
-  rkRing(P.x, P.y, 20, R, 0.35, 6, '255,255,255', 0); rkGlow(P.x, P.y, R * 0.7, 0.18, '255,255,255'); rkSparks(P.x, P.y, 14, 420, BK_Y);
-  game.flash = Math.max(game.flash || 0, 0.12); game.shake = Math.max(game.shake, 5); sfx('boom'); sfx('zap');
+  Nuevas.C.bakugo(R);   // nuevas-15.js
 }
 
 // ---------------------------------------------------------------- Howitzer Impact (ulti)
