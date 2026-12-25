@@ -1821,10 +1821,7 @@ function drawBullet(b, cx, cy) {
   switch (b.style) {
     case 'note': if (P && P.c.id === 'ritmo') drawLucioShot(b, x, y); else drawNoteFx(b, x, y); break;
     case 'orb':
-      if (efProy(ctx, b, x, y, a, b.r * 1.15, b.color, 0.8)) break;
-      ctx.globalAlpha = 0.35; ctx.fillStyle = b.color; circle(x, y, b.r * 1.8); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = b.color; circle(x, y, b.r); ctx.fill();
-      ctx.fillStyle = '#fff'; circle(x - b.r * 0.25, y - b.r * 0.25, b.r * 0.45); ctx.fill(); break;
+      efOrbe(ctx, b, x, y); break;   // 150-efectos.js
     case 'chsoul': chSoulDraw(b, x, y, a); break;   // Alma vengativa (36-caballerito.js)
     case 'soul': {
       lgAlma(ctx, x, y, a, b.r); break;   // 160-llegadas.js
