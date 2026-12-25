@@ -55,7 +55,7 @@ function skHookEvo(charId) {
 }
 
 // ---------------------------------------------------------------- vestuario: botones con la ficha de cada skin
-function skStyleHtml(charId) { const L = SKINS[charId], cur = Armario.mira(charId) ?? skChosen(charId); return L.length < 2 ? '' : Armario.botones(charId, L, cur, L.find(q => q.id === cur).desc); }
+function skStyleHtml(charId) { const L = SKINS[charId], cur = Armario.mira(charId) ?? skChosen(charId); return L.length < 2 ? '' : Armario.botones(charId, L, cur, (d => d === skView(charById(charId)).desc ? '' : d)(L.find(q => q.id === cur).desc)); }
 function skStyleBind(charId) { Armario.enlaza(charId, id => store('asedio_skin_' + charId, id)); }
 
 // ---------------------------------------------------------------- ganchos de dibujo y de juego (los llama el núcleo)

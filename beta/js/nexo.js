@@ -12,62 +12,20 @@ window.nexo=(()=>{
    search.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',tab===i));
    for(const el of $('tiles').querySelectorAll('button')){
      const c=CHARS[+el.dataset.i];
-     if(!el.classList.contains('reworked')){
-       el.classList.add('reworked');el.style.setProperty('--tone',c.color);
-       el.querySelector('canvas').replaceWith(Taller.icon(skView(c),false,192))
-     }
-     if(c.mito){el.classList.add('fresh');el.style.setProperty('--tone',c.color)}
      el.hidden=!(fold(c.name+' '+c.weapon).includes(fold(input.value.trim())) &&
        (!tab||tab===8&&(c.id==='kaiju'||SKINS[c.id]?.length>1)||tab===6&&c.atlas!=null||tab===7&&c.mito||tab===4&&fav(c)||tab===5&&isUnlocked(c.id)||roleOf(c.id)===['','tanque','dano','apoyo'][tab]));
      if(!el.hidden) count++;
    }
-   showcase();
    search.lastChild.textContent=count?count+' / '+aLaVista().length:'Sin resultados';
  }
  input.oninput=filter;
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){input.value='';filter();input.blur()}};
  search.onclick=e=>{if(e.target.dataset.r){tab=+e.target.dataset.r;filter()}};
- function showcase(){
-   $('tiles').querySelector('.showcase')?.remove();
-   if(tab!==7)return;
-   const tile=$('tiles').querySelector('.tile.sel:not([hidden])')||$('tiles').querySelector('.tile:not([hidden])');
-   if(!tile)return;
-   const c=skView(CHARS[+tile.dataset.i]),sk=SKD[c.skin];
-   const box=document.createElement('section');box.className='showcase';box.style.setProperty('--tone',c.color);
-   box.innerHTML='<small>MITOS　/　'+sk.name.toUpperCase()+'</small><strong>'+c.name+'</strong><p>'+c.desc+'</p><small>Q　'+c.ult.name+'</small><canvas width="380" height="380"></canvas>';
-   $('tiles').append(box);withCtx(box.querySelector('canvas').getContext('2d'),()=>drawAvatar(c,190,190,-.65,{scale:6.3,t:1}))
- }
- function detail(i){
-   if(menuSel!==i||$('detail').firstChild?.id==='btnPlay')return;
-   const c=CHARS[i],x=xp(c), row=document.createElement('div');
-   row.className='nxrow';
-   row.innerHTML='<button></button> Maestría '+(1+Math.floor(x/100))+' · '+x%100+'/100 XP<progress max="100" value="'+x%100+'"></progress>';
-   const b=row.firstChild, refresh=()=>b.textContent=fav(c)?'★ Favorito':'☆ Favorito';
-   b.onclick=()=>{store('asedio_fav_'+c.id,fav(c)?'0':'1');refresh();filter()};refresh();
-   $('detail').querySelector('.nxrow')?.remove();
-   $('detail').firstElementChild.after(row);
-   if(!net.role&&game.lobby){
-    const test=document.createElement('button');test.className='tryHero';test.textContent='Probar';
-    test.onclick=()=>{
-      const prev=lastCharIdx;
-      lobbyPick(i,Armario.vista);lastCharIdx=prev;store('asedio_pj',String(prev));
-      game.preview=true;me.x=ARENA.x+120;me.y=ARENA.y+275;giveLobbyUlt(me);updateCam();
-      banner('Prueba · '+c.name,'E para cargar la ulti · Esc para volver')
-    };
-    row.append(test);
-   }
-   const details=document.createElement('button');details.textContent='Habilidades';details.onclick=()=>verPulso(i);row.append(details);
-   Laureles.menu(row,c,x);showcase();
-   $('detail').querySelector('h3').prepend(Taller.icon(skView(c)));
-   if(c.atlas!=null){
-     const n=c.atlas;
-     const card=document.createElement('div');card.className='artBanner';
-     card.innerHTML='<div class="folio"></div><div><small>'+Atlas.source(n)+'</small><strong>'+c.name+'</strong><span>'+c.weapon+' · '+c.hp+' PV</span></div>';
-     const portrait=Taller.icon(c);portrait.className='folio ink';card.firstChild.replaceWith(portrait);
-     $('detail').querySelector('h3').replaceWith(card);
-   }
-   $('detail').prepend($('btnPlay'));
-   $('detail').scrollTop=0;
+ function prueba(i){
+   const c=CHARS[i],prev=lastCharIdx;
+   lobbyPick(i,Armario.vista);lastCharIdx=prev;store('asedio_pj',String(prev));
+   game.preview=true;me.x=ARENA.x+120;me.y=ARENA.y+275;giveLobbyUlt(me);updateCam();
+   banner('Prueba · '+c.name,'E para cargar la ulti · Esc para volver')
  }
  function reward(){
    if(game.rewarded||game.lobby||game.inspect||game.mode==='lab'||game.mode==='hielo')return;
@@ -164,5 +122,5 @@ window.nexo=(()=>{
    return false
  }
  filter();
- return {retry,hud,step,detail,filter,reward}
+ return {retry,hud,step,prueba,filter,reward}
 })();

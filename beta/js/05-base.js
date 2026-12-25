@@ -342,7 +342,7 @@ function rollChoices() {
     cards: P.choices.map(ch => {
       if (ch.type === 'perk') {
         const lv = P.perkLv[ch.p.id] || 0, tier = ch.p.tier || 2, gold = tier === 3, evo = tier === 4, ik = iconFor(ch.p.name, ch.p.desc);
-        return { t: gold ? 'leg' : evo ? 'evo' : tier === 1 ? 'menor' : 'propia', mio: 1, lv, max: ch.p.max, border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `Legendaria de ${P.c.name}` : evo ? `Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
+        return { t: gold ? 'leg' : evo ? 'evo' : tier === 1 ? 'menor' : 'propia', mio: 1, tec: { ab: 0, sec: 1, ult: 2 }[(/^(?:x|evo)_(ab|sec|ult)$/.exec(ch.p.id) || [])[1]], lv, max: ch.p.max, border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `Legendaria de ${P.c.name}` : evo ? `Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
                  labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: ch.p.desc,
                  change: ch.p.max > 1 ? `<span>Nivel <b>${lv + 1}</b></span>` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
       }
@@ -474,7 +474,7 @@ function pauseGame() {
   if (game.mode === 'hielo') { dhPause(); return; }   // el Reino Helado tiene su propia pausa
   state = 'paused';
   mouse.down = false; keys.clear();
-  $('pauseList').innerHTML = `${P.c.name} · ${P.c.weapon} · Nivel ${P.level}<br>` + upgradesHtml();
+  Paneles.pausa(P);
   $('btnQuit').textContent = 'Rendirse y volver a la base'; showOverlay('pause');
 }
 function resumeGame() { if (state === 'netguest') { showOverlay(null); return; } if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
@@ -499,9 +499,9 @@ function showGameOver(quit) {
     grandes: [['Oleada', game.wave, ['shield', '#6fb7ff']], ['Enemigos', stats.kills, ['sword', '#ff7a5c']], ['Jefes', stats.bosses, ['star', '#ffcf4a']], ['Daño', stats.damage, ['burst', '#ff9a3c']]] });
   showOverlay('over');
 }
-function openOptions() {
+function openOptions(pausa) {   // pausa === true: desde la pausa de una partida (al volver sigue en pausa)
   $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optHabla').value = OPT.habla === 'no' ? 'no' : 'si'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto';
-  openPanel('options');
+  $('options').classList.toggle('enpartida', pausa === true); if (pausa === true) showOverlay('options'); else openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
 for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optHabla', 'habla', false], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false], ['optRes', 'res', false]]) {
@@ -556,7 +556,7 @@ window.addEventListener('keydown', e => {
   } else if (state === 'forge') {
     if (e.code === 'Escape') closeForge();
   } else if (state === 'paused') {
-    if (e.code === 'Escape') resumeGame();
+    if (e.code === 'Escape') { if ($('options').classList.contains('show')) $('btnOptBack').click(); else resumeGame(); }
   } else if (state === 'levelup') {
     if (e.code === 'Escape' && players.length < 2 && net.role !== 'host') { Mejoras.guarda(); me.choices = null; showOverlay(null); state = 'playing'; return; }   // guardar las mejoras para luego
     if (num !== undefined && num < 3 && !e.repeat && levelUpPick && performance.now() >= cardsReadyAt) levelUpPick(num);

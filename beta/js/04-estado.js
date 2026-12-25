@@ -538,9 +538,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
   });
 }
 function buildAchPanel() {
-  const got = achGot(), n = achCount();
-  $('achSub').textContent = `${n} de ${ACH.length} logros · cada uno da monedas`;
-  $('achList').innerHTML = ACH.map(a => `<div class="ach${got[a.id] ? ' ok' : ''}"><b>${got[a.id] ? '🏆 ' : ''}${a.name}</b><span>${a.desc}</span><i>${got[a.id] ? 'Conseguido · ' : ''}+${a.c} monedas</i></div>`).join('');
+  Paneles.logros();
 }
 
 function runCoins() {
@@ -617,21 +615,9 @@ function buildMapButtons() {
 }
 function showDetail(i) {
   if (prestado(CHARS[i].id)) i = 0; if (menuSel !== i) Armario.cierra(); menuSel = i;
-  queueMicrotask(()=>window.nexo?.detail(i));
-  const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
-  document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i); t.style.borderColor = k === i ? c.color : ''; });
-  const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'];
-  $('detail').style.borderColor = c.color;
-  const rl = ROLES.find(q => q[0] === roleOf(c.id));
-  $('detail').innerHTML = `<h3 style="color:${c.color}">${c.name} <small>${c.weapon} · <span style="color:${rl[2]}">${rl[1]}</span></small></h3>
-    <div><div class="dd">${c.desc}</div>
-      ${c.passive ? `<div class="ab"><b style="color:${c.color}">Pasiva · ${c.passive.name}</b>${c.passive.desc}</div>` : ''}
-      ${c.id === 'kaiju' ? gzStyleHtml() : ''}${SKINS[c.de || c.id] && c.atlas==null ? skStyleHtml(c.de || c.id) : ''}
-      <div class="ab"><b style="color:${c.color}">Clic derecho · ${c.ability.name}</b>${c.ability.desc}</div>
-      <div class="ab"><b style="color:${c.color}">Q · Ulti: ${c.ult.name}</b>${c.ult.desc}</div></div>
-    <div>${c.bars.map((b, k) => `<div class="bar-row"><span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}
-      ${Armario.boton(c) || (isUnlocked(c.id) ? `<button class="btn primary play" id="btnPlay">Elegir a ${c.name} (Enter)</button>`
-        : `<button class="btn play" id="btnPlay" disabled style="opacity:.7;cursor:default;border-color:${RARITY[charRarity(c.id)].col}">🎰 Consíguelo en el gachapón · <span style="color:${RARITY[charRarity(c.id)].col}">${RARITY[charRarity(c.id)].name}</span> (o ${RARITY[charRarity(c.id)].cost} 💎)</button>`)}</div>`;
+  if (typeof Paneles === 'undefined') return; const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
+  document.querySelectorAll('.tile').forEach(t => t.classList.toggle('sel', +t.dataset.i === i));
+  Paneles.ficha(c, i);   // la ficha entera: paneles.js
   $('btnPlay').addEventListener('click', () => { if (!Armario.pulsa(c) && isUnlocked(c.id)) lobbyPick(i); });
   if (c.id === 'kaiju') gzStyleBind();
   if (SKINS[c.de || c.id]) skStyleBind(c.de || c.id);
@@ -646,27 +632,14 @@ ROLE_OF.alexa='tanque';
 ROLE_OF.gatobotas='dano';
 const roleOf = id => ROLE_OF[id] || 'dano';
 function buildMenu() {
-  const wrap = $('tiles');
-  wrap.innerHTML = '';
-  const order = []; for (const [r, label, col] of ROLES) { order.push({ head: label, col }); CHARS.forEach((c, i) => { if (roleOf(c.id) === r && !prestado(c.id)) order.push({ c, i }); }); }
-  order.forEach(({ c, i, head, col }) => {
-    if (head) { const h = document.createElement('div'); h.className = 'rolehead'; h.style.color = col; h.textContent = head; wrap.appendChild(h); return; }
-    const el = document.createElement('button'); el.dataset.i = i;
-    const locked = !isUnlocked(c.id);
-    el.className = 'tile' + (locked ? ' locked' : '');
-    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="128" height="128"></canvas><span class="tn" style="color:${c.color}">${c.name}</span><span class="tw${locked ? ' rar' : ''}"${locked ? ` style="color:${RARITY[charRarity(c.id)].col}"` : ''}>${locked ? '🎰 ' + RARITY[charRarity(c.id)].name : c.weapon}</span>`;
-    // al hacer clic solo se elige: para jugar o comprar hay que bajar al botón de la ficha
-    el.addEventListener('click', () => { showDetail(i); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
-    wrap.appendChild(el);
-    const pc = el.querySelector('canvas').getContext('2d');
-    pc.setTransform(2, 0, 0, 2, 0, 0);
-    withCtx(pc, () => drawAvatar(skView(c), 33, 34, 0.5, { t: 1.3, scale: 1.15 }));
-  });
+  if (typeof Paneles === 'undefined') return; const wrap = $('tiles'), arriba = wrap.scrollTop; wrap.innerHTML = '';
+  for (const [r] of ROLES) CHARS.forEach((c, i) => { if (roleOf(c.id) === r && !prestado(c.id)) wrap.appendChild(Paneles.tarjeta(c, i)); });
+  wrap.scrollTop = arriba;
   showDetail(menuSel);
   window.nexo?.filter();
   const best = parseFloat(store('asedio_mejor') || '0');
   $('bestText').textContent = best > 0 ? `Tu mejor tiempo: ${fmtTime(best)}` : '';
-  $('coinsText').textContent = `${getCoins()} monedas`;
+  $('coinsText').textContent = `${miles_(getCoins())} monedas`;
   buildMapButtons();
 }
 function goMenu() { newGame(lastCharIdx || 0, true); }   // ya no hay menú: se vuelve a la base

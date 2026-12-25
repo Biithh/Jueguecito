@@ -207,12 +207,7 @@ return {avatar,floor,mapTick,worlds}
 const Laureles=(()=>{
  const list=['Sin aura','Órbita · Nv. 2','Corona solar · Nv. 5','Aurora · Nv. 10'], levels=[1,2,5,10];
  const chosen={};
- function menu(row,c,x){
-  const select=document.createElement('select');select.setAttribute('aria-label','Aura de maestría');
-  list.forEach((s,i)=>{const o=new Option(s,i);o.disabled=x<100*(levels[i]-1);select.add(o)});
-  select.value=String(read(c.id));select.onchange=()=>{chosen[c.id]=+select.value;store('asedio_aura_'+c.id,select.value)};
-  select.onkeydown=e=>e.stopPropagation();row.append(select)
- }
+ function pon(id,n){chosen[id]=n;store('asedio_aura_'+id,String(n))}
  function read(id){return chosen[id]??(chosen[id]=Number(store('asedio_aura_'+id))||0)}
  function paint(g,n,x,y,r,t,color){
   if(!n)return;
@@ -242,5 +237,5 @@ const Laureles=(()=>{
   if(!me||me.dead)return;
   paint(ctx,read(me.c.de||me.c.id),me.x-cx,me.y-cy,me.r+17,Pulsos.reduce.matches?0:game.t,me.c.color)
  }
- return {menu,draw,paint}
+ return {list,levels,read,pon,draw,paint}
 })();

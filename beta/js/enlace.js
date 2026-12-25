@@ -50,7 +50,7 @@ const Enlace = (() => {
   window.addEventListener('keydown', vuelve, true); window.addEventListener('touchstart', vuelve, true);
   // ---------- lo que el invitado puede hacer por su cuenta: irse en mitad de la partida, o al acabar sin esperar a nadie
   const paga = (kl, w, t) => Math.floor((kl || 0) * .8 + w * 15 + t / 3);
-  function pausa() { if (state !== 'netguest' || game.waiting) return; mouse.down = false; keys.clear(); $('pauseList').innerHTML = `${me.c.name} · Nivel ${me.level}<br>${game.lobby ? 'Estás en la base de tu amigo.' : 'Estás en la partida de tu amigo: no se para mientras miras esto.'}`; $('btnQuit').textContent = 'Salir y volver a mi base'; showOverlay('pause'); }
+  function pausa() { if (state !== 'netguest' || game.waiting) return; mouse.down = false; keys.clear(); Paneles.pausa(me, game.lobby ? 'Estás en la base de tu amigo.' : 'Estás en la partida de tu amigo: no se para mientras miras esto.'); $('btnQuit').textContent = 'Salir y volver a mi base'; showOverlay('pause'); }
   function sale() { if (state !== 'netguest') return; let got = 0; if (!game.lobby && !game.waiting) { got = Math.floor(paga(stats.kills, game.wave, game.t) * Math.min(1, (ahora() - (net.tDentro || 0)) / 1000 / Math.max(1, game.t)));   // solo por el rato que ha estado
       setCoins(getCoins() + got); } leaveFriend(); if (got) addText(me.x, me.y - 78, `+${got} monedas`, '#facc15', 17, true, 2.6); }
   function espera() { showOverlay(null); net.waitMsg = 'Esperando a que tu amigo vuelva a la base o empiece otra partida. ' + (MOBILE ? 'Toca la pantalla para volver a la tuya.' : 'Pulsa Esc para volver a la tuya.'); }
