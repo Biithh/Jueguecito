@@ -131,7 +131,8 @@ function tlGigaDraw(Q, x, y) {
   const g = ctx, [L, W] = tlGigaSize(Q), st = Q._tl || {}, el = game.t - (st.gT0 || game.t), grow = rkBack(Math.min(1, el / 0.3)), Ld = L * grow, Wd = W * Math.min(1, el / 0.2 + 0.2);
   const spin = game.t * 14;
   g.save(); g.translate(x, y); g.rotate(Q.angle);
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(14, -Wd / 2 + 10); g.lineTo(Ld + 12, 10); g.lineTo(14, Wd / 2 + 10); g.closePath(); g.fill();   // sombra
+  const som = artGet('fx-taladro') && efHoja('fx-taladro', '#05070c', 900, 660);   // sombra con la silueta de la broca, siempre hacia abajo a la derecha
+  if (som) { const K = som.width / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = Ld / 400, sy = Wd / 168, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle), ox = 9, oy = 15; g.globalAlpha = 0.34; g.drawImage(som, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, 10 - 33 * sx + ox * ca + oy * sa, -110 * sy - ox * sa + oy * ca, 440 * sx, 220 * sy); g.globalAlpha = 1; }
   g.globalCompositeOperation = 'lighter';   // halo espiral alrededor
   g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(TL_G), -Wd * 0.3, -Wd * 1.1, Ld + Wd * 0.6, Wd * 2.2);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
