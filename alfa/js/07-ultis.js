@@ -385,7 +385,7 @@ function useUlt() {
     burst(P.x, P.y, '#111', 30, 260, 5);
     rings.push({ x: P.x, y: P.y, r: 0, max: 150, t: 0, life: 0.5, color: '#ef4444' });
   } else if (id === 'explorador') {
-    const n = 15 + P.arrowExtra; rfx({ k: 'arquero', x: P.x, y: P.y, q: P, life: 0.6 }); rfx({ k: 'salva', x: P.x, y: P.y, a: P.angle, n, life: 0.55 });
+    const n = 15 + P.arrowExtra; rfx({ k: 'arquero', x: P.x, y: P.y, q: P, life: 0.6 }); rfx({ k: 'salva', x: P.x, y: P.y, a: P.angle, n, life: 2.4 });
     for (let k = 0; k < n; k++) bulletOut(P.x, P.y, P.angle - 0.7 + 1.4 * k / (n - 1), 850, 30 * P.wDmg, { life: 0.9, hitsLeft: 4, r: 5, color: '#fde68a', knock: 6, style: 'arrowp' });
   } else if (id === 'shinobi') {
     bulletOut(P.x, P.y, P.angle, 380, 25 * P.wDmg, { life: 1.6, hitsLeft: 999, r: 34, color: '#c4b5fd', knock: 25, style: 'sphere', endBoom: { r: 170, dmg: 200 } });
