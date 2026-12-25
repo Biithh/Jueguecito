@@ -1,0 +1,95 @@
+'use strict';
+// =============================================================== Alardes: escenas propias de técnicas que se quedaban cortas. Solo aspecto.
+// Tron «Desresolución»: el cuerpo se deshace en cubos de cristal, la corriente cruza un carril de datos y se vuelve a montar al otro lado.
+// Capitán América «Grito de guerra»: levanta el escudo sobre la cabeza, su dibujo queda estampado con luz en el suelo y cada compañero se lleva su estrella.
+
+// ---------------------------------------------------------------- Tron
+function tzCubo() {   // cubo de cristal negro visto desde arriba: canto encendido, cara de arriba con brillo y un punto de luz dentro
+  return efEstHoja('tzcubo', 64, (q, h) => {
+    const s = h * 0.56; q.shadowColor = 'rgba(60,225,255,.95)'; q.shadowBlur = 10; q.fillStyle = '#19bfe0'; q.fillRect(-s, -s, s * 2, s * 2); q.shadowBlur = 0;
+    q.fillStyle = '#06141d'; q.fillRect(-s * 0.84, -s * 0.84, s * 1.68, s * 1.68); const G = q.createLinearGradient(-s, -s, s, s); G.addColorStop(0, '#c9fbff'); G.addColorStop(0.3, '#2aa9c8'); G.addColorStop(1, '#08212e'); q.fillStyle = G; q.fillRect(-s * 0.62, -s * 0.62, s * 1.24, s * 1.24);
+    q.fillStyle = 'rgba(255,255,255,.75)'; q.beginPath(); q.moveTo(-s * 0.62, -s * 0.62); q.lineTo(s * 0.1, -s * 0.62); q.lineTo(-s * 0.62, s * 0.1); q.closePath(); q.fill();
+  });
+}
+function tzLosa() { return efEstHoja('tzlosa', 48, (q, h) => { const s = h * 0.8, G = q.createRadialGradient(0, 0, 1, 0, 0, s * 1.3); G.addColorStop(0, 'rgba(5,30,42,.9)'); G.addColorStop(0.6, 'rgba(8,70,92,.9)'); G.addColorStop(1, 'rgba(40,215,245,1)'); q.fillStyle = G; q.fillRect(-s, -s, s * 2, s * 2); q.strokeStyle = '#dffcff'; q.lineWidth = 2; q.strokeRect(-s, -s, s * 2, s * 2); }); }
+const tzFotos = new Map(); function tzFoto(c) {   // la ficha guardada una vez, para poder trocearla
+  const id = c.id + '|' + (c.skin || ''); let k = tzFotos.get(id); if (k) return k; k = document.createElement('canvas'); k.width = k.height = 168; const q = k.getContext('2d'); q.scale(2, 2);
+  withCtx(q, () => drawAvatar(c, 42, 42, 0, { t: game.t, scale: VIS_SCALE, noShadow: true })); tzFotos.set(id, k); return k;
+}
+function tzPon(g, im, x, y, s, a, al) { if (al <= 0.01 || s < 0.4) return; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
+function tzSalto(x0, y0) {   // tras H.dash: del sitio de antes al de ahora
+  const x1 = P.x, y1 = P.y, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 20) return; const a = Math.atan2(dy, dx);
+  kfx({ k: 'tzcarril', x: x0, y: y0, a, L, life: 0.95 }); rfx({ k: 'tzdes', x: x0, y: y0, a, L, q: P, life: 0.8 }); let n = 0;
+  for (const e of enemies) { if (n > 7) break; const f = clamp(((e.x - x0) * dx + (e.y - y0) * dy) / (L * L), 0, 1); if (d2(e.x, e.y, x0 + dx * f, y0 + dy * f) < (40 + e.r) ** 2) { rfx({ k: 'tzcorte', x: e.x, y: e.y, a, s: e.r, life: 0.55 }); n++; } }
+}
+aiReg('tz', {
+  ground(o, f, x, y, g) {   // carril de datos: losas de luz que se encienden una tras otra y se apagan en el mismo orden
+    const low = OPT.fx === 'bajo', p = 17, n = Math.ceil(o.L / p), im = tzLosa(); g.save(); g.translate(x, y); g.rotate(o.a);
+    const G = cdSoft('30,190,230'), v = clamp(f * 3.2, 0, 1), k = Math.max(0, 1 - f); g.globalAlpha = 0.62 * k; g.drawImage(G, -34, -46, o.L * v + 68, 92);
+    for (let i = 0; i < n; i++) for (let j = -1; j <= 1; j++) { const h = srnd(i * 3 + j + 7, 6101); if (j && h < 0.34) continue; if (low && j && i % 2) continue; const t0 = i / n * 0.22 + h * 0.05, u = (f - t0) / (0.6 + 0.3 * h); if (u <= 0 || u >= 1) continue; const s = 8.4 * Math.min(1, u * 9) * (j ? 0.8 : 1); tzPon(g, im, (i + 0.5) * p, j * p, s, 0, (1 - u * u) * (j ? 0.7 : 0.95)); }
+    g.restore();
+  },
+  air(o, f, x, y, g) {
+    const cu = tzCubo(), low = OPT.fx === 'bajo'; g.save();
+    if (o.k === 'tzdes') {
+      const C = Math.cos(o.a), Z = Math.sin(o.a), im = o.q && o.q.c ? tzFoto(o.q.c) : null, N = low ? 6 : 9, w = 168 / N, W = w / 2;
+      if (im) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const X = (i + 0.5 - N / 2) * W, Y = (j + 0.5 - N / 2) * W, d = Math.hypot(X, Y); if (d > 25) continue;
+        const h = srnd(i * 11 + j, 6111), h2 = srnd(i * 11 + j, 6112), t0 = 0.16 * (1 - (X + 25) / 50) + 0.05 * h, px = x + X * C - Y * Z, py = y + X * Z + Y * C;   // empieza por la espalda y corre hacia delante
+        if (f < t0) { g.save(); g.translate(px, py); g.rotate(o.a); g.globalAlpha = 1; g.drawImage(im, i * w, j * w, w, w, -W / 2, -W / 2, W, W); g.restore(); continue; }
+        const u = (f - t0) / (0.34 + 0.3 * h); if (u >= 1) continue; const e = u * u * (3 - 2 * u), sg = (h2 - 0.5) * 2, al = u > 0.72 ? 1 - (u - 0.72) / 0.28 : 1;   // vuela por el carril y se abre a los lados a mitad de camino
+        const l = o.L * e * (0.82 + 0.18 * h), s2 = Y * (1 - e * 0.5) + sg * 26 * Math.sin(u * Math.PI), z = 1 + 0.5 * Math.sin(u * Math.PI); tzPon(g, cu, x + (X + l) * C - s2 * Z, y + (X + l) * Z + s2 * C, W * 1.12 * z * (1 - 0.35 * u), o.a + sg * u * 5, al); }
+      const b = Math.max(0, 1 - f * 4); if (b) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = b * 0.8; g.drawImage(cdSoft('90,235,255'), x - 46, y - 46, 92, 92); }
+      const m = (f - 0.3) / 0.5; if (m > 0 && m < 1) { g.globalCompositeOperation = 'lighter'; const q = o.q || o, ex = x + o.L * C, ey = y + o.L * Z, r = 26 + 26 * rkOut(m); g.globalAlpha = (1 - m) * 0.9; g.drawImage(cdSoft('70,225,255'), ex - r * 1.2, ey - r * 1.2, r * 2.4, r * 2.4); g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2, d = r * (1.15 - 0.2 * srnd(i, 6113)); tzPon(g, tzLosa(), ex + Math.cos(a) * d, ey + Math.sin(a) * d, 4.6 * (1 - m), a, 1 - m); } }
+    } else if (o.k === 'tzcorte') {   // al enemigo que atraviesa se le saltan unos cubos y le queda el corte encendido
+      const n = low ? 5 : 10, v = rkOut(f); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - f * 2.2); g.strokeStyle = '#c8fbff'; g.lineWidth = 7 * (1 - f); const l = o.s * 1.7; efPua(g, x - Math.cos(o.a) * l, y - Math.sin(o.a) * l, x + Math.cos(o.a) * l, y + Math.sin(o.a) * l); g.restore();
+      for (let i = 0; i < n; i++) { const h = srnd(i, 6121 + Math.round(o.x) % 50), a = o.a + (h - 0.5) * 2.6, d = o.s * 0.4 + (20 + 44 * srnd(i, 6122)) * v; tzPon(g, cu, x + Math.cos(a) * d, y + Math.sin(a) * d, (5 + 6 * srnd(i, 6123)) * (1 - f * 0.7), a + f * 7 * (h - 0.5), f > 0.6 ? (1 - f) / 0.4 : 1); }
+    }
+    g.restore();
+  },
+});
+
+// ---------------------------------------------------------------- Capitán América
+function cgSello() {   // el escudo hecho de luz: aros cepillados y la estrella con sus facetas
+  return efEstHoja('cgsello', 512, (q, h) => {
+    const R = h * 0.94, B = [[1, '#ff5a5a', '#c21f2c'], [0.78, '#ffffff', '#c9d8ee'], [0.56, '#ff5a5a', '#c21f2c'], [0.36, '#5aa2ff', '#1d4fc4']];
+    for (const [k, a, b] of B) { const G = q.createRadialGradient(0, 0, R * k * 0.55, 0, 0, R * k); G.addColorStop(0, b); G.addColorStop(0.75, a); G.addColorStop(1, b); q.fillStyle = G; q.beginPath(); q.arc(0, 0, R * k, 0, TAU); q.fill(); }
+    q.globalCompositeOperation = 'overlay'; for (let i = 0; i < 300; i++) { const a = srnd(i, 6201) * TAU, r = R * (0.37 + 0.62 * srnd(i, 6202)); q.strokeStyle = srnd(i, 6203) < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,20,.2)'; q.lineWidth = 1 + 2 * srnd(i, 6204); q.beginPath(); q.arc(0, 0, r, a, a + 0.15 + 0.5 * srnd(i, 6205)); q.stroke(); }   // metal cepillado
+    for (let i = 0; i < 4; i++) { q.save(); q.rotate(i * TAU / 4 + 0.7); const G = q.createLinearGradient(0, -R * 0.3, 0, R * 0.3); G.addColorStop(0, 'rgba(255,255,255,0)'); G.addColorStop(0.5, 'rgba(255,255,255,.5)'); G.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = G; q.beginPath(); q.moveTo(0, 0); q.arc(0, 0, R, -0.24, 0.24); q.fill(); q.restore(); }
+    q.globalCompositeOperation = 'source-over'; for (const k of [1, 0.78, 0.56, 0.36]) { q.strokeStyle = 'rgba(10,18,50,.42)'; q.lineWidth = 4; q.beginPath(); q.arc(0, 0, R * k, 0, TAU); q.stroke(); }
+    for (let i = 0; i < 10; i++) { const p = j => { const a = -Math.PI / 2 + j * Math.PI / 5, r = R * (j % 2 ? 0.135 : 0.335); return [Math.cos(a) * r, Math.sin(a) * r]; }, A = p(i), C = p(i + 1); q.fillStyle = i % 2 ? '#ffffff' : '#cfdcf2'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...A); q.lineTo(...C); q.closePath(); q.fill(); }
+  });
+}
+function cgAstro() {   // estrella azul de facetas con el filo blanco encendido
+  return efEstHoja('cgastro', 200, (q, h) => { const R = h * 0.84, p = (j, k = 1) => { const a = -Math.PI / 2 + j * Math.PI / 5, r = R * k * (j % 2 ? 0.42 : 1); return [Math.cos(a) * r, Math.sin(a) * r]; }, forma = k => { q.beginPath(); for (let j = 0; j < 10; j++) q.lineTo(...p(j, k)); q.closePath(); };
+    q.lineJoin = 'round'; q.shadowColor = 'rgba(90,160,255,.95)'; q.shadowBlur = 14; q.strokeStyle = '#eaf3ff'; q.lineWidth = 6; forma(1); q.stroke(); q.shadowBlur = 0; for (let j = 0; j < 10; j++) { q.fillStyle = j % 2 ? 'rgba(76,140,255,.8)' : 'rgba(28,74,190,.8)'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...p(j)); q.lineTo(...p(j + 1)); q.closePath(); q.fill(); } q.strokeStyle = '#ffffff'; q.lineWidth = 3; forma(1); q.stroke(); });
+}
+function cgGrito(Q, R) {
+  kfx({ k: 'cgsello', x: Q.x, y: Q.y, R, life: 1.5 }); rfx({ k: 'cgalza', x: Q.x, y: Q.y, q: Q, R, life: 0.95 });
+  for (const T of players) if (!T.dead && d2(T.x, T.y, Q.x, Q.y) < 400 * 400) kfx({ k: 'cgaliado', x: T.x, y: T.y, q: T, life: 5 });
+  game.shake = Math.max(game.shake, 4);
+}
+aiReg('cg', {
+  ground(o, f, x, y, g) {
+    const low = OPT.fx === 'bajo'; g.save();
+    if (o.k === 'cgsello') {   // se planta de golpe, late y al irse se abre hacia fuera como un eco
+      const p = clamp(f * 5.5, 0, 1), s = f < 0.5 ? 1 : 1 + 0.5 * rkOut((f - 0.5) * 2), R = o.R * 0.42 * rkBack(p) * s, al = f < 0.5 ? 0.9 - 0.75 * Math.min(0.5, f) : 0.525 * (1 - (f - 0.5) * 2), im = cgSello();
+      g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('30,70,190'), x - R * 1.5, y - R * 1.5, R * 3, R * 3); g.save(); g.translate(x, y); g.rotate(0.9 * (1 - rkOut(p))); g.globalAlpha = al * 0.8; g.drawImage(im, -R, -R, R * 2, R * 2); g.restore();
+      const b = 1 - Math.abs(f - 0.14) / 0.14; if (b > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = b * 0.75; g.drawImage(cdSoft('205,225,255'), x - R * 1.25, y - R * 1.25, R * 2.5, R * 2.5); }
+      g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 2 : 3); i++) { const u = (f - 0.08 - i * 0.1) / 0.42; if (u > 0 && u < 1) efOnda(g, x, y, o.R * (0.35 + 0.75 * rkOut(u)), u, ['#3b7ff0', '#e6483f', '#4d92ff'][i], (1 - u) * 0.95, low); }
+    } else if (o.k === 'cgaliado') {   // estrella de luz bajo los pies de quien ha recibido el grito, mientras le dura
+      const T = o.q; if (!T || T.dead) { g.restore(); return; } const tt = o.t, al = Math.min(1, tt * 4, (o.life - tt) * 1.6), X = x + (T.x - o.x), Y = y + (T.y - o.y), R = 38 * rkBack(Math.min(1, tt * 3.4)) * (1 + 0.04 * Math.sin(tt * 6));
+      g.globalAlpha = 0.55 * al; g.drawImage(cdSoft('24,66,190'), X - R * 1.35, Y - R * 1.35, R * 2.7, R * 2.7); g.save(); g.translate(X, Y); g.rotate(tt * 0.5); g.globalAlpha = 0.8 * al; const Z = R * 1.25; g.drawImage(cgAstro(), -Z, -Z, Z * 2, Z * 2); g.restore(); g.globalAlpha = 1;
+      if (!low) for (let i = 0; i < 3; i++) { const u = (tt * 0.8 + i / 3) % 1, a = i * 2.4 + Math.floor(tt * 0.8 + i / 3) * 1.7; g.globalAlpha = al * Math.sin(u * Math.PI); efEstrella5(g, X + Math.cos(a) * (26 + 6 * u), Y + Math.sin(a) * 26 - 24 * u, 4.2, a + tt, al * Math.sin(u * Math.PI)); }
+    }
+    g.restore();
+  },
+  air(o, f, x, y, g) {   // el escudo en alto, más grande por estar más cerca de la cámara, y el grito en ráfagas de aire
+    const Q = o.q, X = Q ? x + (Q.x - o.x) : x, Y = Q ? y + (Q.y - o.y) : y, sube = f < 0.16 ? rkBack(f / 0.16) : f > 0.72 ? 1 - (f - 0.72) / 0.28 : 1, R = 15 + 13 * sube, low = OPT.fx === 'bajo'; if (sube <= 0) return; g.save();
+    if (f < 0.6) { g.save(); g.translate(X, Y); efHaces(g, 118, low ? 8 : 16, '255,255,255', '90,150,255', 0.75 * (1 - f / 0.6), f * 1.2); g.restore(); }
+    g.globalAlpha = 0.34 * sube; g.drawImage(cdSoft('0,0,10'), X + 9 - R * 1.3, Y + 13 - R * 1.3, R * 2.6, R * 2.6);
+    g.globalAlpha = Math.min(1, sube * 1.4); g.drawImage(cgSello(), X - R, Y - R, R * 2, R * 2); g.strokeStyle = '#0d1840'; g.lineWidth = 1.6; g.beginPath(); g.arc(X, Y, R * 0.95, 0, TAU); g.stroke();
+    const b = clamp((f - 0.12) / 0.3, 0, 1); if (b > 0 && b < 1) { g.save(); g.beginPath(); g.arc(X, Y, R * 0.94, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; const c = X - R * 1.6 + b * R * 3.2; g.drawImage(cdSoft('255,255,255'), c - 9, Y - R * 1.4, 18, R * 2.8); g.restore(); }
+    for (let i = 0, n = low ? 5 : 10; i < n; i++) { const a = i * TAU / n + 0.3, d = 34 + 120 * rkOut(f) * (0.7 + 0.5 * srnd(i, 6221)); efEstrella5(g, X + Math.cos(a) * d, Y + Math.sin(a) * d, (5 + 4 * srnd(i, 6222)) * (1 - f * 0.4), a + f * 5, (1 - f) * Math.min(1, f * 8)); }
+    g.restore();
+  },
+});

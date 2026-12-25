@@ -446,7 +446,7 @@ function abilityBody() {
     else { const x = P.x + Math.cos(P.angle) * 30, y = P.y + Math.sin(P.angle) * 30; zones.push({ type: 'egg', x, y, r: 12, t: 0, life: 0.7 }); later(0.7, () => { for (let k = 0; k < (P.kittens || 1); k++) spawnKitten(x + k * 18, y); burst(x, y, '#fef3c7', 10, 140, 3); sfx('pickup'); }); }
   }
   else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false, fx: 'greenfire' }); sfx('magic'); }
-  else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
+  else if (id === 'tron') { const sx = P.x, sy = P.y; H.dash(260, 50, '#22d3ee'); tzSalto(sx, sy); }
   else if (id === 'dio') { diKnivesFx(P); H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
   else if (id === 'capitan' && P.titan > 0) titanGrab();   // en forma de titán: agarra a un enemigo y lo lanza
   else if (id === 'doraemon') drDoor();
