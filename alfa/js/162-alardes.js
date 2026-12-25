@@ -19,8 +19,14 @@ const tzFotos = new Map(); function tzFoto(c) {   // la ficha guardada una vez, 
 function tzPon(g, im, x, y, s, a, al) { if (al <= 0.01 || s < 0.4) return; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
 function tzSalto(x0, y0) {   // tras H.dash: del sitio de antes al de ahora
   const x1 = P.x, y1 = P.y, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 20) return; const a = Math.atan2(dy, dx);
-  kfx({ k: 'tzcarril', x: x0, y: y0, a, L, life: 0.95 }); rfx({ k: 'tzdes', x: x0, y: y0, a, L, q: P, life: 0.8 }); let n = 0;
+  kfx({ k: 'tzcarril', x: x0, y: y0, a, L, life: 0.95 }); rfx({ k: 'tzdes', x: x0, y: y0, a, L, q: P, life: 0.72 }); let n = 0;
   for (const e of enemies) { if (n > 7) break; const f = clamp(((e.x - x0) * dx + (e.y - y0) * dy) / (L * L), 0, 1); if (d2(e.x, e.y, x0 + dx * f, y0 + dy * f) < (40 + e.r) ** 2) { rfx({ k: 'tzcorte', x: e.x, y: e.y, a, s: e.r, life: 0.55 }); n++; } }
+}
+const tzSale = (X, h) => 0.13 * (1 - (X + 25) / 50) + 0.05 * h, tzVuela = h => 0.26 + 0.14 * h;   // cuándo se suelta cada trozo del cuerpo y cuánto tarda en llegar
+function tzCuerpo(cx, cy) {   // mientras los cubos van de camino no hay nadie al otro lado; al llegar, el cuerpo aparece trozo a trozo. true = ya está pintado
+  const o = P._tz ? null : RFX.find(q => q.k === 'tzdes' && q.q === P); if (!o) return false; const f = o.t / o.life, N = OPT.fx === 'bajo' ? 6 : 9, W = 84 / N, x = P.x - cx, y = P.y - cy; if (f >= 0.6) return false;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.a); ctx.beginPath(); let n = 0; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const X = (i + 0.5 - N / 2) * W, h = srnd(i * 11 + j, 6111); if (f >= tzSale(X, h) + tzVuela(h) * 0.94) { ctx.rect(X - W / 2 - 0.3, (j - N / 2) * W - 0.3, W + 0.6, W + 0.6); n++; } } ctx.rotate(-o.a); ctx.translate(-x, -y);
+  if (n) { ctx.clip(); P._tz = 1; drawPlayer(cx, cy); P._tz = 0; } ctx.restore(); return true;
 }
 aiReg('tz', {
   ground(o, f, x, y, g) {   // carril de datos: losas de luz que se encienden una tras otra y se apagan en el mismo orden
@@ -34,12 +40,12 @@ aiReg('tz', {
     if (o.k === 'tzdes') {
       const C = Math.cos(o.a), Z = Math.sin(o.a), im = o.q && o.q.c ? tzFoto(o.q.c) : null, N = low ? 6 : 9, w = 168 / N, W = w / 2;
       if (im) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const X = (i + 0.5 - N / 2) * W, Y = (j + 0.5 - N / 2) * W, d = Math.hypot(X, Y); if (d > 25) continue;
-        const h = srnd(i * 11 + j, 6111), h2 = srnd(i * 11 + j, 6112), t0 = 0.16 * (1 - (X + 25) / 50) + 0.05 * h, px = x + X * C - Y * Z, py = y + X * Z + Y * C;   // empieza por la espalda y corre hacia delante
+        const h = srnd(i * 11 + j, 6111), h2 = srnd(i * 11 + j, 6112), t0 = tzSale(X, h), px = x + X * C - Y * Z, py = y + X * Z + Y * C;   // empieza por la espalda y corre hacia delante
         if (f < t0) { g.save(); g.translate(px, py); g.rotate(o.a); g.globalAlpha = 1; g.drawImage(im, i * w, j * w, w, w, -W / 2, -W / 2, W, W); g.restore(); continue; }
-        const u = (f - t0) / (0.34 + 0.3 * h); if (u >= 1) continue; const e = u * u * (3 - 2 * u), sg = (h2 - 0.5) * 2, al = u > 0.72 ? 1 - (u - 0.72) / 0.28 : 1;   // vuela por el carril y se abre a los lados a mitad de camino
-        const l = o.L * e * (0.82 + 0.18 * h), s2 = Y * (1 - e * 0.5) + sg * 26 * Math.sin(u * Math.PI), z = 1 + 0.5 * Math.sin(u * Math.PI); tzPon(g, cu, x + (X + l) * C - s2 * Z, y + (X + l) * Z + s2 * C, W * 1.12 * z * (1 - 0.35 * u), o.a + sg * u * 5, al); }
+        const u = (f - t0) / tzVuela(h); if (u >= 1) continue; const e = u * u * (3 - 2 * u), sg = (h2 - 0.5) * 2, al = 1, qx = o.q ? (o.q.x - o.x - o.L * C) * e : 0, qy = o.q ? (o.q.y - o.y - o.L * Z) * e : 0;   // vuela por el carril y se abre a los lados a mitad de camino
+        const l = o.L * e, s2 = Y + sg * 26 * Math.sin(u * Math.PI), z = 1 + 0.5 * Math.sin(u * Math.PI); tzPon(g, cu, x + (X + l) * C - s2 * Z + qx, y + (X + l) * Z + s2 * C + qy, W * (1.12 - 0.5 * u * u) * z, o.a + sg * Math.sin(u * Math.PI) * 2.4, al); }
       const b = Math.max(0, 1 - f * 4); if (b) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = b * 0.8; g.drawImage(cdSoft('90,235,255'), x - 46, y - 46, 92, 92); }
-      const m = (f - 0.3) / 0.5; if (m > 0 && m < 1) { g.globalCompositeOperation = 'lighter'; const q = o.q || o, ex = x + o.L * C, ey = y + o.L * Z, r = 26 + 26 * rkOut(m); g.globalAlpha = (1 - m) * 0.9; g.drawImage(cdSoft('70,225,255'), ex - r * 1.2, ey - r * 1.2, r * 2.4, r * 2.4); g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2, d = r * (1.15 - 0.2 * srnd(i, 6113)); tzPon(g, tzLosa(), ex + Math.cos(a) * d, ey + Math.sin(a) * d, 4.6 * (1 - m), a, 1 - m); } }
+      const m = (f - 0.5) / 0.45; if (m > 0 && m < 1) { g.globalCompositeOperation = 'lighter'; const q = o.q || o, ex = x + o.L * C, ey = y + o.L * Z, r = 26 + 26 * rkOut(m); g.globalAlpha = (1 - m) * 0.9; g.drawImage(cdSoft('70,225,255'), ex - r * 1.2, ey - r * 1.2, r * 2.4, r * 2.4); g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2, d = r * (1.15 - 0.2 * srnd(i, 6113)); tzPon(g, tzLosa(), ex + Math.cos(a) * d, ey + Math.sin(a) * d, 4.6 * (1 - m), a, 1 - m); } }
     } else if (o.k === 'tzcorte') {   // al enemigo que atraviesa se le saltan unos cubos y le queda el corte encendido
       const n = low ? 5 : 10, v = rkOut(f); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - f * 2.2); g.strokeStyle = '#c8fbff'; g.lineWidth = 7 * (1 - f); const l = o.s * 1.7; efPua(g, x - Math.cos(o.a) * l, y - Math.sin(o.a) * l, x + Math.cos(o.a) * l, y + Math.sin(o.a) * l); g.restore();
       for (let i = 0; i < n; i++) { const h = srnd(i, 6121 + Math.round(o.x) % 50), a = o.a + (h - 0.5) * 2.6, d = o.s * 0.4 + (20 + 44 * srnd(i, 6122)) * v; tzPon(g, cu, x + Math.cos(a) * d, y + Math.sin(a) * d, (5 + 6 * srnd(i, 6123)) * (1 - f * 0.7), a + f * 7 * (h - 0.5), f > 0.6 ? (1 - f) / 0.4 : 1); }
@@ -48,6 +54,11 @@ aiReg('tz', {
   },
 });
 
+function alRato(g, x, y, r, k, col, al, low) {   // cuánto le queda a una mejora: arco de luz que se va cerrando bajo los pies, con la punta encendida
+  if (k <= 0 || al <= 0) return; const a0 = -Math.PI / 2, a1 = a0 + TAU * k; g.save(); g.lineCap = 'round'; g.globalAlpha = 0.34 * al; g.strokeStyle = '#060a18'; g.lineWidth = 7; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = 4.4; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.globalAlpha = al * 0.85; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
+  if (!low) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.drawImage(cdSoft('255,255,255'), x + Math.cos(a1) * r - 9, y + Math.sin(a1) * r - 9, 18, 18); } g.restore();
+}
 // ---------------------------------------------------------------- Capitán América
 function cgSello() {   // el escudo hecho de luz: aros cepillados y la estrella con sus facetas
   return efEstHoja('cgsello', 512, (q, h) => {
@@ -64,7 +75,7 @@ function cgAstro() {   // estrella azul de facetas con el filo blanco encendido
     q.lineJoin = 'round'; q.shadowColor = 'rgba(90,160,255,.95)'; q.shadowBlur = 14; q.strokeStyle = '#eaf3ff'; q.lineWidth = 6; forma(1); q.stroke(); q.shadowBlur = 0; for (let j = 0; j < 10; j++) { q.fillStyle = j % 2 ? 'rgba(76,140,255,.8)' : 'rgba(28,74,190,.8)'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...p(j)); q.lineTo(...p(j + 1)); q.closePath(); q.fill(); } q.strokeStyle = '#ffffff'; q.lineWidth = 3; forma(1); q.stroke(); });
 }
 function cgGrito(Q, R) {
-  kfx({ k: 'cgsello', x: Q.x, y: Q.y, R, life: 1.5 }); rfx({ k: 'cgalza', x: Q.x, y: Q.y, q: Q, R, life: 0.95 });
+  kfx({ k: 'cgsello', x: Q.x, y: Q.y, R, life: 1.25 }); rfx({ k: 'cgalza', x: Q.x, y: Q.y, q: Q, R, life: 0.95 });
   for (const T of players) if (!T.dead && d2(T.x, T.y, Q.x, Q.y) < 400 * 400) kfx({ k: 'cgaliado', x: T.x, y: T.y, q: T, life: 5 });
   game.shake = Math.max(game.shake, 4);
 }
@@ -72,13 +83,13 @@ aiReg('cg', {
   ground(o, f, x, y, g) {
     const low = OPT.fx === 'bajo'; g.save();
     if (o.k === 'cgsello') {   // se planta de golpe, late y al irse se abre hacia fuera como un eco
-      const p = clamp(f * 5.5, 0, 1), s = f < 0.5 ? 1 : 1 + 0.5 * rkOut((f - 0.5) * 2), R = o.R * 0.42 * rkBack(p) * s, al = f < 0.5 ? 0.9 - 0.75 * Math.min(0.5, f) : 0.525 * (1 - (f - 0.5) * 2), im = cgSello();
-      g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('30,70,190'), x - R * 1.5, y - R * 1.5, R * 3, R * 3); g.save(); g.translate(x, y); g.rotate(0.9 * (1 - rkOut(p))); g.globalAlpha = al * 0.8; g.drawImage(im, -R, -R, R * 2, R * 2); g.restore();
+      const p = clamp(f * 5.5, 0, 1), R = o.R * 0.46 * rkBack(p), al = Math.min(1, (1 - f) * 1.7);   // la estrella del escudo hecha de luz: azul y blanca, para que nadie la tome por un aviso de peligro
+      g.globalAlpha = 0.6 * al; g.drawImage(cdSoft('36,92,220'), x - R * 1.5, y - R * 1.5, R * 3, R * 3); g.save(); g.translate(x, y); g.rotate(0.9 * (1 - rkOut(p)) + f * 0.12); g.globalAlpha = al * 0.62; const Z = R * 1.19; g.drawImage(cgAstro(), -Z, -Z, Z * 2, Z * 2); g.restore();
       const b = 1 - Math.abs(f - 0.14) / 0.14; if (b > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = b * 0.75; g.drawImage(cdSoft('205,225,255'), x - R * 1.25, y - R * 1.25, R * 2.5, R * 2.5); }
-      g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 2 : 3); i++) { const u = (f - 0.08 - i * 0.1) / 0.42; if (u > 0 && u < 1) efOnda(g, x, y, o.R * (0.35 + 0.75 * rkOut(u)), u, ['#3b7ff0', '#e6483f', '#4d92ff'][i], (1 - u) * 0.95, low); }
+      g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 2 : 3); i++) { const u = (f - 0.08 - i * 0.1) / 0.42; if (u > 0 && u < 1) efOnda(g, x, y, 400 * (0.24 + 0.76 * rkOut(u)), u, ['#3b7ff0', '#dfe9ff', '#4d92ff'][i], (1 - u) * 0.95, low); }
     } else if (o.k === 'cgaliado') {   // estrella de luz bajo los pies de quien ha recibido el grito, mientras le dura
       const T = o.q; if (!T || T.dead) { g.restore(); return; } const tt = o.t, al = Math.min(1, tt * 4, (o.life - tt) * 1.6), X = x + (T.x - o.x), Y = y + (T.y - o.y), R = 38 * rkBack(Math.min(1, tt * 3.4)) * (1 + 0.04 * Math.sin(tt * 6));
-      g.globalAlpha = 0.55 * al; g.drawImage(cdSoft('24,66,190'), X - R * 1.35, Y - R * 1.35, R * 2.7, R * 2.7); g.save(); g.translate(X, Y); g.rotate(tt * 0.5); g.globalAlpha = 0.8 * al; const Z = R * 1.25; g.drawImage(cgAstro(), -Z, -Z, Z * 2, Z * 2); g.restore(); g.globalAlpha = 1;
+      g.globalAlpha = 0.55 * al; g.drawImage(cdSoft('24,66,190'), X - R * 1.35, Y - R * 1.35, R * 2.7, R * 2.7); g.save(); g.translate(X, Y); g.rotate(tt * 0.5); g.globalAlpha = 0.8 * al; const Z = R * 1.25; g.drawImage(cgAstro(), -Z, -Z, Z * 2, Z * 2); g.restore(); g.globalAlpha = 1; alRato(g, X, Y, 45, 1 - tt / o.life, '#4d8dff', al * (tt > o.life - 1 ? 0.55 + 0.45 * Math.cos(tt * 16) : 1), low);
       if (!low) for (let i = 0; i < 3; i++) { const u = (tt * 0.8 + i / 3) % 1, a = i * 2.4 + Math.floor(tt * 0.8 + i / 3) * 1.7; g.globalAlpha = al * Math.sin(u * Math.PI); efEstrella5(g, X + Math.cos(a) * (26 + 6 * u), Y + Math.sin(a) * 26 - 24 * u, 4.2, a + tt, al * Math.sin(u * Math.PI)); }
     }
     g.restore();
@@ -96,8 +107,8 @@ aiReg('cg', {
 
 // ---------------------------------------------------------------- Mario: el champiñón sale de un bloque y al comérselo crece a tirones; sigue grande mientras pega más
 function maCrece(Q) {   // cuánto se agranda su dibujo (el cuerpo que choca no cambia). Sale de champT, que viaja al invitado
-  if (!Q.champT) return 1; const t = game.t - Q.champT; if (t < 0.62 || t > 5.3) return 1; const G = 1.34;
-  if (t < 1.1) return [1.12, 1, 1.22, 1.05, G, 1.12, G][Math.min(6, Math.floor((t - 0.62) / 0.069))]; if (t > 4.8) return Math.floor((t - 4.8) / 0.085) % 2 ? 1 : 1.24; return G + 0.015 * Math.sin(t * 9);
+  if (!Q.champT) return 1; const t = game.t - Q.champT; if (t < 0.62 || t > 5.3) return 1; const G = 1.52;
+  if (t < 1.1) return [1.2, 1, 1.34, 1.1, G, 1.2, G][Math.min(6, Math.floor((t - 0.62) / 0.069))]; if (t > 4.8) return Math.floor((t - 4.8) / 0.085) % 2 ? 1 : 1.36; return G + 0.015 * Math.sin(t * 9);
 }
 function maBloque() {   // bloque dorado con remaches y canto en sombra
   return efEstHoja('mabloque', 128, (q, h) => {
@@ -109,7 +120,12 @@ function maBloque() {   // bloque dorado con remaches y canto en sombra
     q.globalAlpha = 0.4; q.fillStyle = '#fff'; q.beginPath(); q.moveTo(-s * 0.8, -s * 0.8); q.lineTo(s * 0.2, -s * 0.8); q.lineTo(-s * 0.8, s * 0.2); q.closePath(); q.fill();
   });
 }
-aiReg('mh', { air(o, f, x, y, g) {
+aiReg('mh', { ground(o, f, x, y, g) {   // mientras sigue grande: calor rojo y dorado bajo los pies, chispas que suben y el arco de lo que le queda
+  const Q = o.q; if (!Q || Q.dead || !Q.champT || o.t < 0.62) return; const t = o.t, X = Q.x - o.x + x, Y = Q.y - o.y + y, low = OPT.fx === 'bajo', fin = t > o.life - 1.1, al = Math.min(1, (t - 0.62) * 4, (o.life - t) * 3) * (fin ? 0.5 + 0.5 * Math.cos(t * 18) : 1), R = 60 + 3 * Math.sin(t * 7); if (al <= 0) return; g.save();
+  g.globalAlpha = 0.55 * al; g.drawImage(cdSoft('190,30,16'), X - R * 1.25, Y - R * 1.25, R * 2.5, R * 2.5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * al; g.drawImage(cdSoft('255,170,60'), X - R, Y - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over';
+  for (let i = 0, n = low ? 3 : 7; i < n; i++) { const v = (t * 0.9 + i / n) % 1, k = Math.floor(t * 0.9 + i / n), a = i * 2.4 + k * 1.7, d = 40 + 16 * srnd(i, k + 640); efEstrella5(g, X + Math.cos(a) * d, Y + Math.sin(a) * d - 26 * v, 6.5 * Math.sin(v * Math.PI), a + t * 2, al); }
+  alRato(g, X, Y, 52, 1 - (t - 0.62) / (o.life - 0.62), '#ffb52e', al, low); g.restore();
+}, air(o, f, x, y, g) {
   const Q = o.q || o, X = Q.x - o.x + x, Y = Q.y - o.y + y, t = f * o.life, low = OPT.fx === 'bajo'; g.save();
   const na = rkBack(clamp(t / 0.14, 0, 1)), va = clamp((t - 0.5) / 0.22, 0, 1), bote = t > 0.16 && t < 0.34 ? Math.sin((t - 0.16) / 0.18 * Math.PI) * 11 : 0, bx = X - 74, by = Y + 4 - bote, s = 26 * na * (1 + 0.25 * va);
   if (va < 1) { g.globalAlpha = 0.3 * (1 - va); g.drawImage(cdSoft('0,0,10'), bx - s * 1.2 + 8, Y + 4 - s * 1.2 + 12, s * 2.4, s * 2.4); g.globalAlpha = 1 - va; g.drawImage(maBloque(), bx - s, by - s, s * 2, s * 2); }
@@ -123,6 +139,9 @@ aiReg('mh', { air(o, f, x, y, g) {
 function alCola(g, x, y, r, a, barre, w, col, al) {   // media luna muy fina: punta deshecha atrás y cuerpo junto a lo que se mueve; cuerpo oscuro, color y nervio claro
   const n = Math.max(10, Math.ceil(barre * 13)), cap = (k, c, q) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const u = i / n, b = a - barre * (1 - u), h = w * k * u * u * (u > 0.93 ? (1 - u) / 0.07 : 1); A.push([x + Math.cos(b) * (r + h), y + Math.sin(b) * (r + h)]); B.push([x + Math.cos(b) * (r - h), y + Math.sin(b) * (r - h)]); } g.globalAlpha = al * q; g.fillStyle = c; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); };
   g.save(); g.globalCompositeOperation = 'source-over'; cap(1.5, shade(col, -0.6), 0.4); cap(1, col, 0.8); cap(0.36, '#ffffff', 0.9); g.restore();
+}
+function alYoyos(g, x, y, R, t, al) {   // Rotación infinita: cinco yoyós de acero en dos coronas; el hilo tenso va hasta el centro y el rastro sigue la curva
+  const low = OPT.fx === 'bajo', na = rkBack(Math.min(1, t / 0.35)); for (const [r, n, v, s, d0] of [[0.9, 3, 7.2, 21, 0], [0.52, 2, 9.4, 17, 1]]) for (let i = 0; i < n; i++) { const a = t * v + i * TAU / n + d0, d = R * r * na; alCola(g, x, y, d, a - 0.06, low ? 0.7 : 1.25, s * 0.5, '#5b9bff', al * 0.9); efYoyo(g, x + Math.cos(a) * d, y + Math.sin(a) * d, s, t * 2 + i, x, y, al); }
 }
 function alFilo(g, x0, y0, x1, y1, w, col, u, sem) {   // tajo recto de lado a lado: entra de golpe, se afina y al final se parte en astillas de luz
   const L = Math.hypot(x1 - x0, y1 - y0) || 1, a = Math.atan2(y1 - y0, x1 - x0), en = Math.min(1, u * 7), al = Math.min(1, (1 - u) * 1.8), k = w * (1 - 0.75 * u) * en, n = 18;

@@ -2047,7 +2047,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
     efAura(ctx, x, y, z.r, '#b4f03c', fade, z.t); ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 3; i++) { const a = z.t * 0.6 + i * TAU / 3, G = ctx.createRadialGradient(x, y, z.r * 0.1, x, y, z.r * 0.6); G.addColorStop(0, 'rgba(236,252,160,0)'); G.addColorStop(0.35, 'rgba(210,250,90,.38)'); G.addColorStop(1, 'rgba(163,230,53,0)'); ctx.globalAlpha = 0.8 * fade; ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, z.r * 0.6, a, a + 0.95); ctx.closePath(); ctx.fill(); }   // trébol de radiación
     ctx.globalAlpha = 0.7 * fade; ctx.drawImage(cdSoft('225,255,130'), x - z.r * 0.16, y - z.r * 0.16, z.r * 0.32, z.r * 0.32);
-  } else if (z.type === 'tornado' && efTornado(ctx, x, y, z.r, z.t, fade, z.follow)) {
+  } else if (z.type === 'tornado' && efTornado(ctx, x, y, z.r, z.t, fade, z.follow)) { if (z.follow) alYoyos(ctx, x, y, z.r, z.t, fade);
   } else if (z.type === 'tornado') {
     ctx.lineWidth = 4;
     for (let i = 0; i < 6; i++) {

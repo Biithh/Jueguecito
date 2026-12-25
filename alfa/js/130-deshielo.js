@@ -1161,8 +1161,8 @@ function dhHudTop() {   // panel de las gotas (arriba a la izquierda); devuelve 
   panel(hx - 6, hy - 6, 252, 60);
   dhDropIcon(c, hx + 14, hy + 16, 1.25 + pu * 0.35);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = pu > 0 ? `rgb(${224 + pu * 31 | 0},${242 + pu * 13 | 0},255)` : '#e0f2fe'; c.font = `800 ${Math.round(22 + pu * 3)}px Segoe UI, sans-serif`; c.fillText(dhFmt(DHS.gotas), hx + 34, hy + 23);
-  c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText((dhTro() > 1 ? "" : "gotas · ") + `+${dhFmt(DHX.rate)}/s`, hx + 34, hy + 43, dhTro() > 2 ? 82 : 999);
-  const n = DHS.sec.split('').filter(q => q === '1').length; c.textAlign = 'right'; c.fillStyle = '#fde68a'; c.font = 'bold 12.5px Segoe UI, sans-serif'; const se = `${n}/${DH_SEC.length}`, sw = c.measureText(se).width; c.fillText(se, hx + 238, hy + 43); dhIcon(c, 'lupa', hx + 238 - sw - 13, hy + 39, 20);
+  c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; const kt = dhTro(), rx = `+${dhFmt(DHX.rate)}/s`;
+  const n = DHS.sec.split('').filter(q => q === '1').length; c.textAlign = 'right'; c.fillStyle = '#fde68a'; c.font = 'bold 12.5px Segoe UI, sans-serif'; const se = `${n}/${DH_SEC.length}`, sw = c.measureText(se).width; c.fillText(se, hx + 238, hy + 43); { const lib = 204 - sw - 24 - (kt ? (kt > 2 ? 9 : 11) + (kt - 1) * (kt > 2 ? 13.5 : 17) + 12 : 0), fs = c.fillStyle, fo = c.font; c.textAlign = 'left'; c.fillStyle = '#94a3b8'; c.font = '12.5px Segoe UI, sans-serif'; hudCabe(c.measureText('gotas · ' + rx).width <= lib ? 'gotas · ' + rx : rx, hx + 34, hy + 43, lib); c.textAlign = 'right'; c.fillStyle = fs; c.font = fo; } dhIcon(c, 'lupa', hx + 238 - sw - 13, hy + 39, 20);
   c.fillStyle = dhIsFire(P.c) ? '#fdba74' : '#cbd5e1'; c.fillText(P.c.name, hx + 238, hy + 20); if (dhIsFire(P.c)) dhIcon(c, DHV.wkI, hx + 238 - c.measureText(P.c.name).width - 13, hy + 15, 20);
   for (let i = 0; i < dhTro(); i++) dhIcon(c, DH_WORLDS[i].trophy[0], hx + 238 - sw - (dhTro() > 2 ? 33 : 38) - (dhTro() - 1 - i) * (dhTro() > 2 ? 13.5 : 17), hy + 39, dhTro() > 2 ? 16 : 19);
   c.textAlign = 'left';

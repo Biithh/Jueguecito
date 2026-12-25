@@ -112,8 +112,8 @@ function useUlt() {
   if (id === 'taladro') {
     P.giga = { t: 2.5, tick: 0 }; game.shake = 12; sfx('saw'); sfx('beam', 2.5);
   } else if (id === 'caos') {
-    explosionAt(P.x, P.y, 380 * P.wDmg, 420, '#fde047'); game.shake = 22; game.flash = 0.3;
-    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 420 - k * 60, t: 0, life: 0.6 + k * 0.1, color: k % 2 ? '#ef4444' : '#fde047' });
+    explosionAt(P.x, P.y, 380 * P.wDmg, 420, '#ff3a2c'); game.shake = 22; game.flash = 0.3;
+    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 420 - k * 60, t: 0, life: 0.6 + k * 0.1, color: k % 2 ? '#ffb54a' : '#ef3b30' });
     P.chaosOn = 8; sfx('nuke');
   } else if (id === 'come') {
     const T = 8 * (P.pillLong || 1); P.pill = T; P.eatChain = 0;
