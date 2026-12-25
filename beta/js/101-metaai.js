@@ -80,6 +80,30 @@ function mtGround(Q, cx, cy) {   // el suelo del metaverso: rejilla de neón que
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * al; g.lineWidth = 6; g.strokeStyle = mtGrad(g, x, y, R); aro(g, x, y, R);   // borde con el degradado del logo
   g.globalAlpha = 0.3 * al; g.lineWidth = 18; g.stroke(); g.restore();
 }
+// Los que pegan dentro del metaverso: avatares de otros usuarios, sin piernas y con las manos flotando, como los de verdad. Cada uno se pone al lado de un enemigo y le da al ritmo del daño.
+const MT_AV = [['#0866ff', '#5b3a21', '#f2c29b'], ['#a033ff', '#1f2937', '#8d5a3b'], ['#ff5280', '#f5d06f', '#f7d3b5'], ['#22c55e', '#7c2d12', '#d79a6b'], ['#f59e0b', '#0f172a', '#5f3b28'], ['#06b6d4', '#c2410c', '#f2c29b']], mtSprs = {};
+function mtAvSpr(i) {
+  let c = mtSprs[i]; if (c) return c; c = mtSprs[i] = document.createElement('canvas'); c.width = c.height = 144; const g = c.getContext('2d'), [ropa, pelo, piel] = MT_AV[i]; g.scale(3, 3); g.translate(24, 24); g.lineJoin = 'round'; g.strokeStyle = '#1b1233'; g.lineWidth = 1.8;
+  g.fillStyle = ropa; g.beginPath(); g.ellipse(-3, 0, 8, 15, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(-4, -8, 4, 4.5, 0, 0, TAU); g.fill();
+  g.fillStyle = piel; g.beginPath(); g.arc(1, 0, 10.5, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = pelo; g.beginPath(); g.arc(1, 0, 10.5, 0.95, TAU - 0.95); g.quadraticCurveTo(1, -5, 3, 0); g.quadraticCurveTo(1, 5, 1 + Math.cos(0.95) * 10.5, Math.sin(0.95) * 10.5); g.fill(); g.stroke();
+  g.fillStyle = '#1b1233'; for (const l of [-1, 1]) { g.beginPath(); g.ellipse(7, l * 3.6, 1.5, 1.9, 0, 0, TAU); g.fill(); } g.lineWidth = 1.3; g.beginPath(); g.arc(7.2, 0, 2.6, -0.7, 0.7); g.stroke();
+  return c;
+}
+function mtAvatares(Q, m, st, cx, cy, t) {
+  const g = ctx, n = OPT.fx === 'bajo' ? 4 : 8, L = aiNearest(Q.x, Q.y, n, m.R), dt = Math.min(0.05, Math.max(0, t - (st.at || t))); st.at = t; if (st.av0 !== m.id) { st.av0 = m.id; st.av = []; }
+  const age = m.L - m.t, A = st.av;
+  L.forEach((e, k) => { let v = A.find(q => q.e === e); if (!v) { v = A.find(q => !L.includes(q.e)); if (v) v.e = e; else if (A.length < n && age > 0.5 + A.length * 0.09) { const a = Math.atan2(e.y - Q.y, e.x - Q.x) + 0.8; A.push(v = { e, x: e.x + Math.cos(a) * 60, y: e.y + Math.sin(a) * 60, i: A.length, t }); for (let j = 0; j < 7; j++) rfx({ k: 'mtpix', x: v.x, y: v.y, vx: rand(-90, 90), vy: rand(-90, 90), drag: 0.2, life: 0.45, c: j % 3 }); } } });
+  for (const v of A) {
+    const e = v.e, ok = L.includes(e), lado = v.i & 1 ? 1 : -1, h = Math.atan2(v.y - e.y, v.x - e.x) + lado * 0.35 * dt, D = e.r + 21; v.a = Math.atan2(e.y - v.y, e.x - v.x);
+    if (ok) { const k = 1 - Math.exp(-9 * dt); v.x += (e.x + Math.cos(h) * D - v.x) * k; v.y += (e.y + Math.sin(h) * D - v.y) * k; }
+    const u = clamp(1 - m.tick / 0.5, 0, 1), f = ok ? (u < 0.18 ? 1 - u / 0.18 : u > 0.72 ? -0.35 * (u - 0.72) / 0.1 * (u < 0.82 ? 1 : 0) + (u >= 0.82 ? -0.35 + 1.35 * (u - 0.82) / 0.18 : 0) : 0) : 0;   // coge impulso y da justo cuando toca el daño
+    const s = rkBack(clamp((t - v.t) / 0.25, 0, 1)) * Math.min(1, m.t / 0.3), x = v.x - cx, y = v.y - cy + Math.sin(t * 3 + v.i) * 2, mano = Math.floor(m.t * 2) & 1 ? 1 : -1; if (s <= 0) continue;
+    g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = 0.3; g.drawImage(cdSoft('10,4,30'), -20, -8, 44, 36); g.globalAlpha = 1; g.rotate(v.a); g.drawImage(mtAvSpr(v.i % 6), -24 + f * 4, -24, 48, 48);
+    g.lineWidth = 1.8; g.strokeStyle = '#1b1233'; for (const l of [-1, 1]) { const p = l === mano ? f : 0; g.fillStyle = '#f8fafc'; g.beginPath(); g.ellipse(13 + p * 15, l * (12 - Math.max(0, p) * 8), 5.4, 5, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = MT_AV[v.i % 6][0]; g.fillRect(8.4 + p * 15, l * (12 - Math.max(0, p) * 8) - 3.5, 2.6, 7); }
+    g.restore();
+  }
+}
 function mtAir(Q, cx, cy) {
   const m = Q.meta, st = Q._mt || (Q._mt = {}); if (!m || m.t <= -0.6) return;
   const g = ctx, t = game.t;
@@ -87,6 +111,7 @@ function mtAir(Q, cx, cy) {
   if (!st.end && m.t <= 0) { st.end = 1; rkRing(Q.x, Q.y, m.R, 20, 0.5, 6, MT_V, 0); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; rfx({ k: 'mtpix', x: Q.x + Math.cos(a) * m.R * 0.8, y: Q.y + Math.sin(a) * m.R * 0.8, vx: -Math.cos(a) * 200, vy: -Math.sin(a) * 200, drag: 0.2, life: 0.6, c: i % 3 }); } }
   if (m.t <= 0) return;
   const act = players.filter(o => !o.dead && o.c && o.c.id === 'metaai' && o.meta && o.meta.t > 0); if (Q !== act[0]) return;   // con dos Meta AI, las gafas se dibujan una sola vez
+  mtAvatares(Q, m, st, cx, cy, t);
   const blink = 0.6 + 0.3 * Math.sin(t * 6); g.lineWidth = 1.4;
   for (const e of enemies) {   // gafas de RV sobre cada mob que esté dentro de algún metaverso
     if (e.dead || !act.some(o => d2(e.x, e.y, o.x, o.y) < o.meta.R * o.meta.R)) continue; const x = e.x - cx, y = e.y - cy, r = e.r;

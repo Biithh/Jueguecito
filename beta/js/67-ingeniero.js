@@ -32,8 +32,8 @@ function drawIngenieroAir(cx, cy) {
       if (z._lv !== undefined && z.lvl > z._lv) { rkSparks(z.x, z.y, 12, 260, EN_ORANGE); rkRing(z.x, z.y, 8, 60, 0.4, 4, EN_ORANGE, 0); rfx({ k: 'enlvl', x: z.x, y: z.y - 30, n: z.lvl, life: 0.9 }); }
       z._lv = z.lvl;
       if (z._cd !== undefined && z.cd > z._cd + 0.05) {   // acaba de disparar: fogonazo y casquillo
-        const a = z.ang || 0, mx = z.x + Math.cos(a) * 26 * (z.mini ? 0.7 : 1), my = z.y + Math.sin(a) * 26 * (z.mini ? 0.7 : 1);
-        rfx({ k: 'enflash', x: mx, y: my, a, life: 0.06, s: z.mini ? 0.7 : 1 }); if (Math.random() < 0.6) rfx({ k: 'enshell', x: z.x, y: z.y, z: 8, vz: rand(80, 140), g: 600, vx: Math.cos(a + Math.PI / 2) * rand(60, 120), vy: Math.sin(a + Math.PI / 2) * rand(60, 120), drag: 0.3, life: 0.6, rot: Math.random() * TAU, vr: rand(-20, 20) });
+        const a = z.ang || 0;
+        if (Math.random() < 0.6) rfx({ k: 'enshell', x: z.x, y: z.y, z: 8, vz: rand(80, 140), g: 600, vx: Math.cos(a + Math.PI / 2) * rand(60, 120), vy: Math.sin(a + Math.PI / 2) * rand(60, 120), drag: 0.3, life: 0.6, rot: Math.random() * TAU, vr: rand(-20, 20) });
       }
       z._cd = z.cd;
     } else if (z.kind === 'disp') {   // rayos verdes del dispensador hacia los aliados de dentro

@@ -24,8 +24,6 @@ function drawMmRobotFx(z, cx, cy) {   // propulsores y ojo que escanea sobre el 
   for (const s of [-1, 1]) { const px = x - Math.cos(a) * 14 - Math.sin(a) * s * 9, py = y - Math.sin(a) * 14 + Math.cos(a) * s * 9, fl = 8 + Math.sin(game.t * 40 + s) * 3; g.drawImage(rkGlowSpr(MM_BLUE), px - fl, py - fl, fl * 2, fl * 2); }
   const ex = x + Math.cos(a) * 4, ey = y + Math.sin(a) * 4, sc = Math.sin(game.t * 3 + z.x) * 0.5; g.globalAlpha = 0.13 * k; g.fillStyle = `rgb(${MM_RED})`; g.beginPath(); g.moveTo(ex, ey); g.arc(ex, ey, 120, a + sc - 0.12, a + sc + 0.12); g.closePath(); g.fill();   // haz del sensor
   g.restore();
-  if (z._cd !== undefined && z.cd > z._cd + 0.05) { for (const s of [-1, 1]) { const mx = z.x + Math.cos(a) * 24 - Math.sin(a) * s * 14, my = z.y + Math.sin(a) * 24 + Math.cos(a) * s * 14; rkRing(mx, my, 2, 14, 0.12, 2, MM_BLUE, 0); } }
-  z._cd = z.cd;
 }
 
 // ---------------------------------------------------------------- Modo absoluto (ulti)
@@ -58,7 +56,7 @@ function drawMecamaruAir(cx, cy) {
       const h = (1 - f * f) * 380, sc = 0.6 + 0.4 * f; g.globalAlpha = 0.15 + 0.35 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, 26 * sc, 14 * sc, 0, 0, TAU); g.fill();
       g.globalAlpha = 0.6 + 0.3 * Math.sin(o.t * 30); g.strokeStyle = `rgb(${MM_RED})`; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.arc(x, y, 110 * (1 - f * 0.3), o.t * 2, o.t * 2 + TAU); g.stroke(); g.setLineDash([]);   // zona de aterrizaje
       const ry = y - h; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; for (const s of [-1, 1]) { const fx = x + s * 9, fy = ry + 16, L = 26 + Math.sin(o.t * 50 + s) * 6; const gr = g.createLinearGradient(fx, fy, fx, fy + L); gr.addColorStop(0, `rgba(${MM_CORE},1)`); gr.addColorStop(1, `rgba(${MM_BLUE},0)`); g.fillStyle = gr; g.fillRect(fx - 4, fy, 8, L); } g.restore();   // llamas hacia abajo
-      g.globalAlpha = 1; g.save(); g.translate(x, ry); hrect(-12, -14, 24, 28, '#64748b', '#1e293b', 2, 4); hcirc(0, -4, 8, '#94a3b8', '#1e293b', 1.5); hrect(-5, -6, 10, 3, `rgb(${MM_RED})`); for (const s of [-1, 1]) hrect(s * 14 - 3, -8, 6, 18, '#475569', '#1e293b', 1, 2); g.restore();
+      g.globalAlpha = 1; g.save(); Maquinas.robot({ kind: 'cae', x: o.x, y: o.y, cd: 0, ang: Math.PI / 2 }, x, ry); g.restore();
       if (f > 0.96 && !o.done) { o.done = 1; mmLand(o.x, o.y); }
     }
   }

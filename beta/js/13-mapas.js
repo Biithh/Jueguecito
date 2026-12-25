@@ -1875,26 +1875,11 @@ function drawZoneContent(z, cx, cy) {
   } else if (z.type === 'eng') {   // edificios del ingeniero
     ctx.globalAlpha = Math.min(1, fade * 2);
     if (enIsEng(z) && z.t < EN_BP) drawEnBlueprint(z, x, y, cx, cy);   // plano holográfico (67-ingeniero.js)
-    else if (z.kind === 'sentry' && z.robot) {   // robot de Mechamaru
-      ctx.translate(x, y); ctx.rotate(z.ang || 0); hrect(-12, -14, 22, 28, '#64748b', '#1e293b', 2, 4); hcirc(-4, 0, 9, '#94a3b8', '#1e293b', 1.5); hrect(2, -2.5, 6, 5, '#ef4444'); for (const s2 of [-1, 1]) { hrect(4, s2 * 14 - 3, 18, 6, '#475569', '#1e293b', 1, 2); hcirc(22, s2 * 14, 3, '#7dd3fc'); }
-    } else if (z.kind === 'sentry' && z.artifact) {   // artefacto de Claude: panelito naranja que dispara
-      ctx.translate(x, y); ctx.rotate(z.t * 2); hrect(-13, -13, 26, 26, '#f5f0e8', '#d97757', 2, 5); ctx.rotate(-z.t * 2); ctx.strokeStyle = '#d97757'; ctx.lineWidth = 2.5; for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * 8, Math.sin(aa) * 8); ctx.stroke(); }
-    } else if (z.kind === 'sentry') {
-      const sc = (z.mini ? 0.7 : 1) * enPop(z); ctx.translate(x, y); ctx.scale(sc, sc);
-      ctx.strokeStyle = '#44403c'; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { const aa = k * TAU / 3 + 0.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * 20, Math.sin(aa) * 20); ctx.stroke(); }
-      hcirc(0, 0, 11, '#b45309', '#451a03', 2); ctx.rotate(z.ang || 0); hrect(-8, -8, 18, 16, z.lvl >= 2 ? '#d97706' : '#f59e0b', '#451a03', 1.5, 3);
-      if (z.lvl >= 2) { hrect(8, -7, 16, 4, '#57534e'); hrect(8, 3, 16, 4, '#57534e'); } else hrect(8, -2.5, 16, 5, '#57534e');
-      if (z.lvl >= 3) { hrect(-6, -16, 12, 7, '#7f1d1d', '#451a03', 1, 2); hrect(-6, 9, 12, 7, '#7f1d1d', '#451a03', 1, 2); }
-      hcirc(2, 0, 3, '#ef4444');
-      if (!z.mini) { ctx.rotate(-(z.ang || 0)); ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Nv ' + z.lvl, 0, -24); }
-    } else if (z.kind === 'disp') {
-      ctx.fillStyle = 'rgba(74,222,128,.08)'; circle(x, y, z.r); ctx.fill(); ctx.strokeStyle = 'rgba(74,222,128,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -z.t * 20; aro(ctx, x, y, z.r); ctx.setLineDash([]);
-      hrect(x - 16, y - 20, 32, 40, '#b45309', '#451a03', 2, 3); hrect(x - 11, y - 14, 22, 12, '#fef3c7'); hrect(x - 2, y - 13, 4, 10, '#ef4444'); hrect(x - 7, y - 10, 14, 4, '#ef4444'); hrect(x - 11, y + 4, 22, 10, '#57534e');
-      for (let k = 0; k < 3; k++) { const ph = (z.t * 0.8 + k / 3) % 1; ctx.globalAlpha = (1 - ph) * fade; ctx.fillStyle = '#4ade80'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('+', x + (k - 1) * 12, y - 24 - ph * 24); }
-    } else if (z.kind === 'tele') {
-      for (const [px, py, on] of [[x, y, 1], [z.x2 - cx, z.y2 - cy, 0]]) { hcirc(px, py, 24, '#44403c', '#1c1917', 2); hcirc(px, py, 17, '#78716c'); ctx.save(); ctx.translate(px, py); ctx.rotate(z.t * (on ? 6 : -6)); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, 12, k * TAU / 3, k * TAU / 3 + 1.2); ctx.stroke(); } ctx.restore();
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 + 0.2 * Math.sin(z.t * 6); hcirc(px, py, 15, '#fbbf24'); ctx.restore(); ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(on ? 'ENTRADA' : 'SALIDA', px, py - 28); }
-    }
+    else if (z.robot) Maquinas.robot(z, x, y);   // maquinas.js
+    else if (z.artifact) Maquinas.artefacto(z, x, y);
+    else if (z.kind === 'sentry') Maquinas.torreta(z, x, y);
+    else if (z.kind === 'disp') Maquinas.disp(z, x, y, fade);
+    else if (z.kind === 'tele') Maquinas.tele(z, cx, cy);
   } else if (z.type === 'mine') { drawWbMine(z, cx, cy);   // mina de la bola demoledora (75-bola.js)
   } else if (z.type === 'mine_old') {
     hcirc(x, y, 11, '#374151', '#111827', 2); for (let k = 0; k < 6; k++) { const aa = k * TAU / 6; hcirc(x + Math.cos(aa) * 11, y + Math.sin(aa) * 11, 2.5, '#6b7280'); } hcirc(x, y, 4, z.armed && Math.sin(z.t * 8) > 0 ? '#ef4444' : '#7f1d1d');

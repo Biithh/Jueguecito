@@ -63,7 +63,7 @@ function pxCard(Q, c, k, t) { const a = t * 1.3 + k * TAU / c.n, R = c.n > 6 ? 1
 function pxTick(dt) {
   const c = P.deepRes; if (!c || c.t > c.L + 0.8) return; c.t += dt;
   if (c.t < c.L - 0.5) {
-    c.fire -= dt; if (c.fire <= 0) { c.fire = 0.5; for (let k = 0; k < c.n; k++) { const p = pxCard(P, c, k, game.t), l = aiNearest(p.x, p.y, 3, 480), e = l[(Math.random() * l.length) | 0]; if (!e) continue; damageEnemy(e, 20 * P.wDmg); rfx({ k: 'pxbeam', x: p.x, y: p.y, tx: e.x, ty: e.y, life: 0.25 }); rfx({ k: 'pxpop', x: e.x, y: e.y - e.r - 4, life: 0.5, n: k + 1 }); } }
+    c.fire -= dt; if (c.fire <= 0) { c.fire = 0.5; for (let k = 0; k < c.n; k++) { const p = pxCard(P, c, k, game.t), l = aiNearest(p.x, p.y, 3, 480), e = l[(Math.random() * l.length) | 0]; if (!e) continue; damageEnemy(e, 20 * P.wDmg); rfx({ k: 'pxbeam', i: k, x: p.x, y: p.y, tx: e.x, ty: e.y, life: 0.42 }); rfx({ k: 'pxpop', x: e.x, y: e.y - e.r - 4, life: 0.5, n: k + 1 }); } }
   } else if (!c.aim) { c.aim = 1; const l = aiNearest(P.x, P.y, 1, 600)[0], p = l || H.aim(200); c.rx = Math.round(p.x); c.ry = Math.round(p.y); }
   if (!c.done && c.t >= c.L) {
     c.done = 1; const R = 200 * (P.pxLeg ? 1.5 : 1), dmg = 250 * P.wDmg * (c.labs ? 1.5 : 1);
@@ -86,6 +86,25 @@ function pxGround(Q, cx, cy) {   // marca de impacto del informe en el suelo mie
   g.globalAlpha = 0.25 + 0.35 * q; g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 3; g.setLineDash([12, 8]); g.lineDashOffset = -game.t * 60; aro(g, x, y, R); g.setLineDash([]);
   g.globalAlpha = 0.18 * q; g.fillStyle = '#000'; g.fillRect(x - R * 0.7 * q, y - R * 0.9 * q, R * 1.4 * q, R * 1.8 * q); g.globalAlpha = 1;   // sombra de la hoja que baja
 }
+let pxLenteS = null;
+function pxLente() {   // la lupa, con el mango hacia la izquierda y el centro del cristal en el centro
+  if (pxLenteS) return pxLenteS; const c = pxLenteS = document.createElement('canvas'); c.width = 240; c.height = 120; const g = c.getContext('2d'); g.scale(3, 3); g.translate(56, 20); g.lineCap = 'round';
+  g.strokeStyle = '#06262b'; g.lineWidth = 9; g.beginPath(); g.moveTo(-32, 0); g.lineTo(-16, 0); g.stroke(); g.strokeStyle = `rgb(${PX_C})`; g.lineWidth = 5; g.stroke(); g.strokeStyle = `rgb(${PX_T})`; g.lineWidth = 5; g.beginPath(); g.moveTo(-32, 0); g.lineTo(-27, 0); g.stroke();
+  g.fillStyle = 'rgba(190,244,248,.45)'; g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill(); g.strokeStyle = '#06262b'; g.lineWidth = 6.5; g.stroke(); g.strokeStyle = `rgb(${PX_L})`; g.lineWidth = 3.2; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.4; g.beginPath(); g.arc(0, 0, 8.5, -2.7, -1.7); g.stroke(); return c;
+}
+function pxLupa(g, Q, st, k, x, y, cx, cy, s, al, t) {   // cada fuente saca su lupa, apunta a un enemigo y junta la luz hasta quemarlo
+  const M = st.lu || (st.lu = []), m = M[k] || (M[k] = { a: k, q: k, t }); let o = null;
+  for (const q of RFX) if (q.k === 'pxbeam' && q.i === k && q.t >= 0 && Math.hypot(q.x - cx - x, q.y - cy - y) < 90) o = q;
+  if (o) m.q = Math.atan2(o.ty - cy - y, o.tx - cx - x); m.a += angDiff(m.q, m.a) * (1 - Math.exp(-26 * Math.max(0, Math.min(0.1, t - m.t)))); m.t = t;
+  const lx = x + Math.cos(m.a) * 40 * s, ly = y + Math.sin(m.a) * 40 * s;
+  if (o) {   // el haz entra ancho por el cristal y acaba en un punto
+    const f = o.t / o.life, z = Math.sin(Math.min(1, f * 1.15) * Math.PI), tx = o.tx - cx, ty = o.ty - cy, h = Math.atan2(ty - ly, tx - lx), nx = -Math.sin(h), ny = Math.cos(h);
+    g.save(); for (const [w, c, a] of [[12, `rgb(${PX_L})`, 0.45], [7, '#fef3c7', 0.75], [2.6, '#ffffff', 1]]) { g.globalAlpha = al * a * z; g.fillStyle = c; g.beginPath(); g.moveTo(lx + nx * w, ly + ny * w); g.lineTo(tx + nx * 1.4, ty + ny * 1.4); g.lineTo(tx - nx * 1.4, ty - ny * 1.4); g.lineTo(lx - nx * w, ly - ny * w); g.closePath(); g.fill(); }
+    g.globalAlpha = al * z; for (const [r, c] of [[9, '#f97316'], [6, '#fde047'], [3, '#ffffff']]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + t * 3 + k, q = r * (i & 1 ? 0.62 : 1.1 + 0.25 * Math.sin(t * 40 + i * 2)); g.lineTo(tx + Math.cos(a) * q, ty + Math.sin(a) * q); } g.closePath(); g.fill(); } g.restore();
+  }
+  g.save(); g.globalAlpha = al; g.translate(lx, ly); g.rotate(m.a); g.scale(s * 0.9, s * 0.9); g.drawImage(pxLente(), -56, -20, 80, 40); g.restore();
+}
 function pxAir(Q, cx, cy) {
   const c = Q.deepRes, st = Q._px || (Q._px = {}); if (!c || c.t > c.L + 0.8) return;
   const g = ctx, t = game.t, T = c.t;
@@ -99,6 +118,7 @@ function pxAir(Q, cx, cy) {
       g.fillStyle = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899'][k % 6]; aiRR(g, -18, -9, 8, 8, 2); g.fill();   // favicon
       g.fillStyle = '#94a3b8'; g.fillRect(-7, -8, 24, 2.5); g.fillRect(-18, 1, 36, 2); g.fillRect(-18, 6, 26, 2); g.restore();
       pxTag(g, x + 20, y - 12, k + 1, 0.8 * s, al);
+      pxLupa(g, Q, st, k, x, y, cx, cy, s, al, t);
     }
     const nf = Math.floor(T * 11) + 3; g.save(); g.globalAlpha = al; g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';   // contador de fuentes
     const txt = `Investigando… ${nf} fuentes`, w = g.measureText(txt).width + 30, x = Q.x - cx, y = Q.y - cy - Q.r - 52 - (c.n > 6 ? 18 : 0);
@@ -135,9 +155,7 @@ aiReg('px', {
       const w = 150; g.fillStyle = `rgb(${PX_C})`; aiRR(g, -w / 2, -11, w, 22, 11); g.fill(); g.strokeStyle = `rgb(${PX_T})`; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#1f2937'; g.fillText(txt, -w / 2 + 10, 0.5); g.fillStyle = `rgb(${PX_T})`; g.beginPath(); g.arc(w / 2 - 11, 0, 7, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w / 2 - 14, 0); g.lineTo(w / 2 - 8, 0); g.moveTo(w / 2 - 10.5, -2.5); g.lineTo(w / 2 - 8, 0); g.lineTo(w / 2 - 10.5, 2.5); g.stroke();
       g.textBaseline = 'alphabetic'; g.restore();
-    } else if (k === 'pxbeam') {   // enlace de una tarjeta de la ulti
-      const tx = o.tx - o.x + x, ty = o.ty - o.y + y; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = `rgb(${PX_T})`; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
-      g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${PX_C})`; g.lineWidth = 1.6; g.stroke(); g.globalAlpha = 0.8 * (1 - f); g.drawImage(rkGlowSpr(PX_L), tx - 9, ty - 9, 18, 18); g.restore();
+    } else if (k === 'pxbeam') {   // lo dibuja la lupa de su tarjeta (pxLupa)
     } else if (k === 'pxsheet') { g.save(); g.translate(x, y); g.rotate(o.rot + o.vr * o.t); g.globalAlpha = Math.min(1, (1 - f) * 2); g.fillStyle = `rgb(${PX_C})`; g.fillRect(-7, -9, 14, 18); g.fillStyle = '#9ca3af'; g.fillRect(-5, -5, 10, 1.5); g.fillRect(-5, -1, 8, 1.5); g.fillRect(-5, 3, 9, 1.5); g.strokeStyle = '#64748b'; g.lineWidth = 0.8; g.strokeRect(-7, -9, 14, 18); g.restore(); }
     else if (k === 'pxstamp') {   // sello «FUENTES: 47» sobre el impacto
       const s = f < 0.15 ? 1.8 - rkOut(f / 0.15) * 0.8 : 1, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : Math.min(1, f * 8); g.save(); g.translate(x, y - 30); g.rotate(-0.15); g.scale(s, s); g.globalAlpha = al;
