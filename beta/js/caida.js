@@ -56,10 +56,12 @@ const Caida = (() => {
     });
   }
   // cámara: [zoom, x, y] en unidades de pantalla. Una sacudida con el golpe y, en ese mismo medio segundo, lo justo para que luego el panel no tape al personaje; después, quieta del todo
+  let c0 = null, bx = 0, by = 0;
   const hueco = () => { const w = innerWidth, h = innerHeight; return w > h * 1.15 ? [(w - max(w * .035, 18) - (h <= 520 ? min(480, w * .55) : min(500, w * .47))) / ZOOM - 105, 1e9] : [1e9, VH * .19]; };
   function camara(cx, cy) {
-    if (!viva()) return null; const t = seg(), a = S((t - .06) / .56) * Rescate.foco(), z = 1 + .16 * a, [X, Y] = sitio(me), px = max(0, min(VW, X - cx)), py = max(0, min(VH, Y - cy)), [mx, my] = hueco(), tx = mezc(px, min(px, mx), a), ty = mezc(py, min(py, my), a); if (t > .55) game.shake = 0;
-    return [z, max(VW - (VW - px) * z, min(px * z, tx)) - px * z, max(VH - (VH - py) * z, min(py * z, ty)) - py * z];
+    if (!viva()) return null; if (c0 !== g0) { c0 = g0; bx = cam.x; by = cam.y; } const t = seg(), a = S((t - .06) / .56), z = 1 + .16 * a * Rescate.foco(), [X, Y] = sitio(me), [mx, my] = hueco();
+    cam.x = bx + min(max(0, X - bx - mx) * a, max(0, WORLD.w - VW - bx)); cam.y = by + min(max(0, Y - by - my) * a, max(0, WORLD.h - VH - by)); const px = max(0, min(VW, X - cam.x)), py = max(0, min(VH, Y - cam.y)); if (t > .55) game.shake = 0;
+    return [z, px - px * z, py - py * z];
   }
   // para el rescate: dónde ha quedado, con qué giro y dónde está su arma
   function pose(Q) { const [x, y] = sitio(Q); if (!cayo) return [x, y, 0, null]; const l = cos(an) < 0 ? -1 : 1, al = an + PI * .5 * l, D = 62 + Q.c.r * VIS_SCALE; return [x, y, l * (T + .42 + PI), [Q.x + cos(al) * D, Q.y + sin(al) * D, l * (T * 1.6 + .5)]]; }
