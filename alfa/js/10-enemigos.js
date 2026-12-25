@@ -458,7 +458,7 @@ function nextWave() {
 }
 function nextBoss() {   // el jefe que toca; se decide antes para que su dibujo ya esté cargado cuando aparezca
   if (!game.bk || game.bkN !== game.bossCount) { game.bkN = game.bossCount; game.bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)]; }
-  artGet('jefe-piezas'); if (BO_3D[game.bk.kind]) artGet('jefe-' + game.bk.kind); return game.bk;
+  artGet('jefe-piezas'); artGet('fx-cerco'); if (BO_3D[game.bk.kind]) artGet('jefe-' + game.bk.kind); return game.bk;
 }
 function startBoss() {
   game.phase = 'boss';
