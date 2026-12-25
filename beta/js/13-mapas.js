@@ -2155,8 +2155,10 @@ function bichoListo(tip, r) {   // al ver un tipo de enemigo por primera vez, su
   Fogon.cola('bicho' + k, () => { if (i === 10) { if (Pulido.trozos) Pulido.trozos(tip, r); return; } enemySprite(tip, r, false, i); enemySprite(tip, r, true, i); i += OPT.fx === 'bajo' ? 2 : 1; return false; });
 }
 let spriteBudget = 99;   // dibujos nuevos que caben en este fotograma (render lo repone): así una oleada nueva no da tirones
+function ENEMY_LUZ() { const s = (BIOMES[curBiome] || {}).grade || '', x = /^#(..)(..)(..)(..)$/.exec(s), m = x ? [0, ...x.slice(1, 4).map(v => parseInt(v, 16)), 0.3] : /([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return m ? `rgba(${m[1]},${m[2]},${m[3]},${Math.min(0.2, m[4] * 0.45).toFixed(3)})` : ''; }
 function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de andar (Horda.frame)
-  r = Math.round(r);
+  if (spriteCache.b !== curBiome) { spriteCache.clear(); bichosListos.clear(); spriteCache.b = curBiome; }   // la luz del mapa va pintada en el dibujo
+  r = Math.round(r); let so = null;
   const base = type + '|' + r + '|', key = base + fr + (flash ? 'f' : '');
   let sp = spriteCache.get(key);
   if (sp) return sp;
@@ -2169,14 +2171,18 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
   } else {
     g.scale(2, 2); spriteBudget--;
     const pinta = h => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, fr / 10 * TAU);
-    if (type !== 'jefe') {   // contorno que sigue su silueta: lo separa de cualquier suelo sin meterlo en un disco gris
+    if (type !== 'jefe') {   // su silueta: un filo finísimo del tono oscuro del bicho y, aparte, la sombra que deja en el suelo
       const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = S * 2; const h = m.getContext('2d'); h.scale(2, 2); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
-      h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = '#120a1a'; h.fillRect(0, 0, S * 2, S * 2); const w = r > 24 ? 1.9 : 1.5; for (let k = 0; k < 10; k++) g.drawImage(m, Math.cos(k * TAU / 10) * w, Math.sin(k * TAU / 10) * w, S, S);
+      h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = Horda.tinta(type, t.dark); h.fillRect(0, 0, S * 2, S * 2); g.globalAlpha = 0.6; for (let k = 0; k < 6; k++) g.drawImage(m, Math.cos(k * TAU / 6) * 0.6, Math.sin(k * TAU / 6) * 0.6, S, S); g.globalAlpha = 1;
+      so = document.createElement('canvas'); so.width = so.height = Math.ceil(S / 2); const q = so.getContext('2d'); q.globalAlpha = 0.2; for (let k = 0; k < 9; k++) q.drawImage(m, (k % 3 - 1) * 1.1, (Math.floor(k / 3) - 1) * 1.1, so.width, so.width); q.globalCompositeOperation = 'source-in'; q.globalAlpha = 1; q.fillStyle = '#080510'; q.fillRect(0, 0, so.width, so.width);
+      const n = so.width, D = q.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0; for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) if (D[(yy * n + xx) * 4 + 3] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      if (x1 > x0) { const w = x1 - x0 + 1, h2 = y1 - y0 + 1, k = S / n, c2 = document.createElement('canvas'); c2.width = w; c2.height = h2; c2.getContext('2d').drawImage(so, -x0, -y0); so = { cv: c2, x: x0 * k - S / 2, y: y0 * k - S / 2, w: w * k, h: h2 * k }; } else so = null;   // solo el trozo que tiene algo: así cuesta la mitad
     }
     pinta(g);
+    const luz = type !== 'jefe' && ENEMY_LUZ(); if (luz) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = luz; g.fillRect(0, 0, S * 2, S * 2); }   // un velo con la luz del mapa: están dentro de él
   }
   if (spriteCache.size > 900) { let n = 150; for (const k of spriteCache.keys()) { if (!n--) break; spriteCache.delete(k); } }   // los más viejos, no todos de golpe
-  sp = { cv: c, S }; spriteCache.set(key, sp);
+  sp = { cv: c, S, so }; spriteCache.set(key, sp);
   return sp;
 }
 function drawEnemy(e, cx, cy) {
@@ -2212,7 +2218,7 @@ function drawEnemyRaw(e, cx, cy) {
   const x = e.x - cx, y = e.y - cy;
   if (x < -100 || y < -100 || x > VW + 100 || y > VH + 100) return;
   const r = e.r;
-  { const q = r * Horda.talla(e.type, r); ctx.drawImage(SHADOW, x - q * 1.15 + q * .22, y - q * .5 + q * .3, q * 2.3, q * 1.6); }
+  if (e.dummy || e.type === 'jefe' || e.type === 'fantasma' || OPT.fx === 'bajo') { const q = r * Horda.talla(e.type, r); ctx.drawImage(SHADOW, x - q * 1.15 + q * .22, y - q * .5 + q * .3, q * 2.3, q * 1.6); }
   if (e.dummy) {   // muñeco: su dibujo y encima los mismos efectos que un enemigo (fuego, lentitud, frío, cubo, aturdido)
     if (e.dot) { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 10); ctx.fillStyle = e.dot.color; circle(x, y, r + 6); ctx.fill(); ctx.restore(); }
     drawDummy(e, x, y);
@@ -2244,11 +2250,12 @@ function drawEnemyRaw(e, cx, cy) {
   if (e.type === 'kamikaze' && e.fuse !== undefined && Math.floor(e.fuse * 20) % 2) { ctx.fillStyle = 'rgba(239,68,68,.5)'; circle(x, y, r + 10); ctx.fill(); }
   // cuerpo (sprite con volumen): solo las babosas, que son blandas, se aplastan al andar
   const squash = e.type === 'babosa' || e.type === 'babosita' ? 0.07 : 0, fr = Horda.frame(e);
+  const sp = enemySprite(tip, r, false, fr); if (sp.so && pos !== null && OPT.fx !== 'bajo' && !Mapas.cual(e)) { const h = 2.5 + r * 0.17; ctx.save(); ctx.globalAlpha *= 0.5; ctx.translate(x + h * 0.75, y + h); ctx.rotate(ang); if (pos !== 1) ctx.scale(pos, pos); ctx.drawImage(sp.so.cv, sp.so.x, sp.so.y, sp.so.w, sp.so.h); ctx.restore(); }   // sombra con su forma, hacia abajo a la derecha como la de los decorados
   ctx.save(); ctx.translate(x, y);
   ctx.rotate(ang); { const z = Horda.zarpa(e, T); if (z) ctx.translate(z, 0); }
   ctx.scale(1 + Math.sin(e.wob) * squash, 1 - Math.sin(e.wob) * squash);
   if (pos === null) { ctx.restore(); ctx.globalAlpha = 1; return; } if (pos !== 1) ctx.scale(pos, pos);
-  const sp = enemySprite(tip, r, false, fr), fl = Pulido.flash(e); if (!e._vis) { e._vis = 1; bichoListo(tip, r); }
+  const fl = Pulido.flash(e); if (!e._vis) { e._vis = 1; bichoListo(tip, r); }
   const fie = Mapas.cual(e); if (fie) Mapas.fiera(e, fie, ang, fl); else ctx.drawImage(e.golden ? Mapas.dorado(sp.cv) : sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   if (e.stoneT) Propios.stoneBody(e, sp, r, e.type + Math.round(r) + '|' + fr);   // petrificado por Medusa
   if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage((spriteCache.has(tip + '|' + Math.round(r) + '|' + fr + 'f') || Fogon.cabe() ? Fogon.mide(() => enemySprite(tip, r, true, fr)) : sp).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }

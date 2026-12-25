@@ -19,16 +19,18 @@ const Horda=(()=>{
  const paths=new Map(),P2=d=>{let p=paths.get(d);if(!p){p=new Path2D(d);paths.set(d,p)}return p};
 
  // Vocabulario de dibujo, compartido con los jefes (colosos.js). fl aclara los colores al recibir un golpe.
- function kit(g,A,B,fl=0){
-  const O=(d,f,b=K,w=1.35)=>{const p=typeof d==='string'?P2(d):d;if(f){g.fillStyle=f;g.fill(p)}if(b){g.strokeStyle=b;g.lineWidth=w;g.stroke(p)}};
+ function kit(g,A,B,fl=0,fino=0){
+  // fino (enemigos y jefes): el trazo no es negro, sino el tono oscuro de cada bicho, y más delgado: así pertenecen al suelo en el que están
+  const tz=fino?.55*fino:1,ink=fino?mixc(B,'#0c0814',.5):K,tk=c=>c===K?ink:c;
+  const O=(d,f,b=K,w=1.35)=>{const p=typeof d==='string'?P2(d):d;if(f){g.fillStyle=f;g.fill(p)}if(b){g.strokeStyle=tk(b);g.lineWidth=f&&b===K?w*tz:w;g.stroke(p)}};
   const L=(d,b,w=1,a=1)=>{g.save();g.globalAlpha*=a;O(d,null,b,w);g.restore()};
   const lit=(x,y,r,a,b)=>{if(fl){a=mixc(a,'#fff6ea',fl);b=mixc(b,'#fff6ea',fl*.8)}const q=g.createRadialGradient(x,y,r*.08,x,y,r);q.addColorStop(0,mixc(a,'#ffffff',.28));q.addColorStop(.42,a);q.addColorStop(1,b);return q};
   // volumen: luz en el centro (vista cenital), borde hundido y un filo claro por dentro del contorno
-  const V=(d,a=A,b=B,x=0,y=0,R=19,w=1.5)=>{const p=P2(d);g.fillStyle=lit(x,y,R,a,b);g.fill(p);g.save();g.clip(p);g.globalAlpha*=.26;g.strokeStyle='#ffffff';g.lineWidth=2.6;g.stroke(p);g.restore();g.strokeStyle=K;g.lineWidth=w;g.stroke(p)};
-  const D=(x,y,r,f,b=K,w=1.2)=>{g.beginPath();g.arc(x,y,r,0,T);if(f){g.fillStyle=f;g.fill()}if(b){g.strokeStyle=b;g.lineWidth=w;g.stroke()}};
-  const E=(x,y,a,b,f,k=K,w=1.2,o=0)=>{g.beginPath();g.ellipse(x,y,a,b,o,0,T);if(f){g.fillStyle=f;g.fill()}if(k){g.strokeStyle=k;g.lineWidth=w;g.stroke()}};
+  const V=(d,a=A,b=B,x=0,y=0,R=19,w=1.5)=>{const p=P2(d);g.fillStyle=lit(x,y,R,a,b);g.fill(p);g.save();g.clip(p);g.globalAlpha*=.26;g.strokeStyle='#ffffff';g.lineWidth=2.6;g.stroke(p);g.restore();g.strokeStyle=ink;g.lineWidth=w*tz;g.stroke(p)};
+  const D=(x,y,r,f,b=K,w=1.2)=>{g.beginPath();g.arc(x,y,r,0,T);if(f){g.fillStyle=tk(f);g.fill()}if(b){g.strokeStyle=tk(b);g.lineWidth=b===K?w*tz:w;g.stroke()}};
+  const E=(x,y,a,b,f,k=K,w=1.2,o=0)=>{g.beginPath();g.ellipse(x,y,a,b,o,0,T);if(f){g.fillStyle=tk(f);g.fill()}if(k){g.strokeStyle=tk(k);g.lineWidth=k===K?w*tz:w;g.stroke()}};
   const ball=(x,y,r,a=A,b=B,w=1.4)=>{D(x,y,r,lit(x-r*.12,y+r*.1,r*1.12,a,b),K,w)};
-  const limb=(p,w,f,hi=true)=>{const d=new Path2D();d.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)d.lineTo(p[i],p[i+1]);O(d,null,K,w+2.3);O(d,null,f,w);if(hi)L(d,'#ffffff',w*.28,.3)};
+  const limb=(p,w,f,hi=true)=>{const d=new Path2D();d.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)d.lineTo(p[i],p[i+1]);O(d,null,K,w+2.3*tz);O(d,null,f,w);if(hi)L(d,'#ffffff',w*.28,.3)};
   const two=fn=>{fn(1);g.save();g.scale(-1,1);fn(-1);g.restore()};
   const glow=(x,y,r,f)=>{if(API.sinLuz)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,f);q.addColorStop(1,f+'00');g.save();g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
   const eye=(x,y,r,f=W,p=K,dy=.32,k=.5)=>{D(x,y,r,f,K,1);D(x,y+r*dy,r*k,p,null);D(x-r*.3,y+r*dy+r*.24,r*.2,'#fff',null)};
@@ -41,7 +43,7 @@ const Horda=(()=>{
  function paint(g,type,x,y,r,col,dark,flash,ph=0){
   const [A,B]=palettes[type]||[col,dark],s=sin(ph),c=cos(ph);
   g.save();g.translate(x,y);g.scale(r/16,r/16);g.rotate(-PI/2);g.lineJoin=g.lineCap='round';
-  const {O,L,lit,V,D,E,ball,limb,two,glow,eye,fang,claw,foot,at}=kit(g,A,B);
+  const {O,L,lit,V,D,E,ball,limb,two,glow,eye,fang,claw,foot,at}=kit(g,A,B,0,min(1,21/r));
   switch(mas[type]?'':type.split(':')[0]){
    case 'zombi':{   // hombros rotos, un brazo tras otro hacia ti
     const skin='#b9e465',skd='#4c8a3a';
@@ -196,7 +198,7 @@ const Horda=(()=>{
     two(()=>{eye(4.2,-1.4,2)});
     two(k=>{const q=(s*k+1)*.5;limb([12.6,-5,17,1,14.6,6],4,A);D(14.6,6.4,2.6,'#ffc09a',K,1.1);at(14.6,6.4,.95+q*.75,()=>{limb([0,-3,0,11],1.8,'#f0dcae');D(0,12,2.2,W,K,1)})});break}
    case 'jefe':guardianBody();break;
-   default:if(mas[type]){mas[type](kit(g,A,B),s,c,ph);break}ball(0,0,15);two(()=>eye(5,6,3.4))
+   default:if(mas[type]){mas[type](kit(g,A,B,0,min(1,21/r)),s,c,ph);break}ball(0,0,15);two(()=>eye(5,6,3.4))
   }
   function guardianBody(){   // El Guardián: caparazón de placas alrededor de un ojo
    for(let i=0;i<8;i++)at(0,0,i*T/8+.39,()=>{V('M-4.6 11Q-3 18 0 23.4Q3 18 4.6 11Z',i%2?'#ffd36b':'#fff0c8','#a3603a',0,13,11,1)});
@@ -236,7 +238,8 @@ const Horda=(()=>{
   if(fl>0){ctx.globalAlpha=fl;ctx.drawImage(enemySprite('jefe',r,true).cv,-sp.S/2,-sp.S/2,sp.S,sp.S)}
   ctx.restore()
  }
- const API={paint,guardian,names,frame,palettes,kit,mixc,mas,swing,talla,sinLuz:false};let vez=0;
+ const tinta=(type,dark)=>mixc((palettes[type]||[0,dark||'#2a1a30'])[1],'#0c0814',.55);
+ const API={tinta,paint,guardian,names,frame,palettes,kit,mixc,mas,swing,talla,sinLuz:false};let vez=0;
  // tono de cada uno (solo aspecto) y zarpazo: a tu lado se echa atrás y se lanza, en vez de quedarse pegado sin hacer nada
  API.tono=e=>{const n=TONOS[e.type];if(!n)return e.type;const v=e._to??(e._to=vez++%n);return v?e.type+':'+v:e.type};
  API.zarpa=(e,T)=>{if(!e.t.dmg||e.t.ranged||e.stun>0||e.frozen>0||e.type==='babosa'||!T||T.dead)return 0;const d=Math.hypot(T.x-e.x,T.y-e.y)-e.r-T.r;if(d>26)return 0;const u=(e.wob/8*1.5)%1,k=Math.min(1,(26-d)/14);return e.r*k*(u<.3?-.22*sin(u/.3*PI/2):u<.42?-.22+.72*(u-.3)/.12:u<.8?.5*(1-(u-.42)/.38):0)};

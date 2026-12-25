@@ -213,7 +213,7 @@ function cdAir(cx, cy) {
 }
 const CD_LABELS = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
-  if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (MOBILE ? x > VW - 250 && y > VH - 138 : Math.abs(x - VW / 2) < 290 && y > VH - 92) y = MOBILE ? VH - 138 : VH - 92; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
+  if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (!MOBILE && Math.abs(x - VW / 2) < 290 && y > VH - 92) y = VH - 92; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
 }
 function lbNear(k) { const s = LOBBY[k]; return me && !game.inspect ? Math.max(0, 1 - Math.hypot(me.x - s.x, me.y - s.y) / 260) : 0; }
 function ftWalk(P, t, sp) {   // paseo por una línea de puntos, ida y vuelta: [x, y, ángulo, andando]

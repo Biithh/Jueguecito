@@ -9,12 +9,35 @@
 const TD_B = '96,165,250', TD_L = '191,219,254', TD_W = '255,255,255';
 let tdFlash = 0, tdFlashT = 0;
 
-function tdCloudSpr() {   // nubes de tormenta vistas desde arriba (manchas oscuras suaves), se repiten en mosaico
-  return rkSpr('tdcloud', 512, (g, S) => {
-    let sd = 3; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
-    for (let i = 0; i < 26; i++) { const x = rnd() * S, y = rnd() * S, r = S * (0.08 + rnd() * 0.16); for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, 'rgba(10,14,30,.55)'); gr.addColorStop(1, 'rgba(10,14,30,0)'); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } }
+// nubes de tormenta dibujadas (contorno y tonos planos), dos formas; encendida: la misma nube con el relámpago por dentro
+function tdNube(k, luz) {
+  return Variantes.hoja('tdnube' + k + (luz ? 'l' : ''), 330, 220, g => {
+    g.translate(165, 112); const B = k ? [[-104, 18, 44], [-58, -26, 52], [4, -44, 56], [66, -20, 50], [108, 20, 40], [44, 34, 52], [-30, 38, 54]] : [[-112, 6, 38], [-70, 30, 48], [-52, -34, 46], [14, -38, 60], [78, -8, 54], [116, 26, 34], [30, 40, 50], [-20, 34, 46]];
+    const C = luz ? ['#2c4bdc', '#5b95ff', '#9ccbff', '#eef8ff', '#5b95ff'] : ['#0b102b', '#1d254d', '#2f3b70', '#4a5a98', '#1d254d'], masa = (d, x, y) => { const p = new Path2D(); for (const [X, Y, r] of B) { const q = r + d; p.moveTo(X + x + q, Y + y); p.arc(X + x, Y + y, q, 0, TAU); } return p; };
+    g.fillStyle = C[0]; g.fill(masa(5, 0, 0)); g.clip(masa(0, 0, 0)); g.fillStyle = C[1]; g.fillRect(-165, -112, 330, 220); g.fillStyle = C[2]; g.fill(masa(0, -7, -13)); g.fillStyle = C[3]; g.fill(masa(-9, -15, -31));   // una sola masa: la luz entra por arriba a la izquierda
+    g.lineCap = 'round'; g.strokeStyle = C[4]; g.lineWidth = 4.5; for (const [x, y, r, a] of k ? [[-52, -6, 26, .3], [18, -14, 30, .5], [66, 14, 22, .2], [-10, 34, 24, .6]] : [[-64, 10, 24, .3], [10, -8, 30, .4], [74, 14, 24, .3], [22, 38, 20, .6]]) { g.beginPath(); g.arc(x, y, r, a, a + 1.9); g.stroke(); }   // rizos
   });
 }
+// el sello del dios del trueno: aro con runas y el yelmo del terror (ocho brazos con tridentes)
+const TD_RUNA = ['M-5 -9V9M-5 -4L4 0L-5 4', 'M-5 9V-9L5 -2V9', 'M-4 9V-9M-4 -9L5 -5L-4 0M-4 -3L5 2', 'M-5 -9V9M-5 -9L5 -4L-5 0L5 9', 'M0 -9V9M-6 -3L0 -9L6 -3', 'M5 -9L-4 -3L4 3L-5 9', 'M-6 -9L6 9M6 -9L-6 9', 'M-5 9V-9L0 -3L5 -9V9'];
+function tdSello(fondo) {
+  return Variantes.hoja('tdsello' + (fondo ? 'f' : ''), 392, 392, g => {
+    g.translate(196, 196); const aro = (r, w, c) => { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
+    if (fondo) { g.beginPath(); g.arc(0, 0, 184, 0, TAU); g.fillStyle = '#0d1536'; g.fill(); g.beginPath(); g.arc(0, 0, 134, 0, TAU); g.fillStyle = '#182660'; g.fill(); return; }
+    const p = new Path2D(), r = new Path2D(); for (let i = 0; i < 8; i++) { const m = new DOMMatrix().rotate(i * 45); p.addPath(new Path2D('M30 0H124M62 -13V13M80 -17V17M124 0H108M96 -22Q102 -4 124 -4M96 22Q102 4 124 4'), m); }
+    for (let i = 0; i < 16; i++) r.addPath(new Path2D(TD_RUNA[i * 5 % 8]), new DOMMatrix().rotate(i * 22.5).translate(158, 0).rotate(90));
+    for (const [w, c] of [[11, '#0a1030'], [5.6, '#2f86ff'], [2.2, '#d9f1ff']]) { aro(182, w, c); aro(134, w, c); aro(28, w, c); g.lineWidth = w; g.strokeStyle = c; g.stroke(p); if (w < 9) { g.lineWidth = w * .8; g.stroke(r); } }
+  });
+}
+const tdManto = [Q => Q.ultBuff && Q.ultBuff.id === 'storm' ? Q.ultBuff.t : 0, (g, t, k) => {
+  const { sal, trazo } = Nuevas, { pinta, zigzag, frente } = Variantes, e = 1.9 - .9 * sal(t / .3), c = Math.floor(t * 13), late = .8 + .2 * Math.sin(t * 9), sd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5; return v - Math.floor(v); };
+  if (t < .34) { g.globalAlpha = k * .5; }
+  g.save(); g.globalAlpha = .8 * k; pinta(tdSello(1), 0, 0, 0, e); g.globalAlpha = k * late; pinta(tdSello(0), 0, 0, t * .22, e); g.restore();
+  g.globalAlpha = k; for (let i = 0; i < (Nuevas.pocos() ? 2 : 4); i++) {   // descargas que corren por el aro
+    const a = TAU * (sd(c * 3 + i) + i) / 4, n = 5, P = []; for (let j = 0; j <= n; j++) { const b = a + j * .15, r = 182 + (j % n ? 26 * (sd(c + i * 7 + j * 3) - .5) : 0); P.push(Math.cos(b) * r, Math.sin(b) * r); }
+    trazo(P, 10, '#13267a'); trazo(P, 6, '#3f9bff'); trazo(P, 2.4, '#ffffff'); }
+  if (t < .6) { const u = t / .6; g.globalAlpha = 1 - u; frente(60 + 300 * sal(u), 34 * (1 - u) + 4, 50, 3, .3, '#cfeaff'); }
+}];
 
 // ---------------------------------------------------------------- Mjolnir
 function drawTdHammer(b, x, y) {
@@ -41,20 +64,21 @@ function tdHammerTick() {
 
 // ---------------------------------------------------------------- rayos de Thor
 function tdStrike(x, y) {
-  rkGlow(x, y, 120, 0.25, TD_B); rkGlow(x, y, 50, 0.12, TD_W); rkRing(x, y, 10, 110, 0.3, 5, TD_L, 0); rkSparks(x, y, 8, 320, TD_L);
-  for (let k = 0; k < 2; k++) { const a = Math.random() * TAU, L = rand(50, 90); bolts.push({ w: P?.c?.id, pts: jagged(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, 5), t: 0, life: 0.18 }); }   // ramas por el suelo
-  kfx({ k: 'tdscorch', x, y, r: rand(26, 36), life: 3, rot: Math.random() * TAU, seed: Math.random() * 9 });
-  tdFlash = Math.max(tdFlash, 0.55); game.shake = Math.max(game.shake, 4);
+  rkGlow(x, y, 90, 0.16, TD_B); rkSparks(x, y, 6, 340, TD_L);
+  kfx({ k: 'tdscorch', x, y, r: rand(58, 74), life: 1.5, rot: Math.random() * TAU, seed: Math.floor(Math.random() * 999) });
+  tdFlash = Math.max(tdFlash, 0.5); game.shake = Math.max(game.shake, 4);
 }
-
 function drawThorGround(cx, cy) {
   tdHammerTick();
   const g = ctx;
-  for (const o of KFX) {   // quemaduras de los rayos con grietas que se apagan
-    if (o.k !== 'tdscorch') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy, al = f < 0.7 ? 1 : (1 - f) / 0.3;
-    g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = 0.5 * al; g.drawImage(lvDarkSpr(), -o.r * 1.4, -o.r * 1.4, o.r * 2.8, o.r * 2.8);
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * Math.max(0, 1 - f * 2.2); g.strokeStyle = `rgb(${TD_L})`; g.lineWidth = 1.5;
-    for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + o.seed; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a + 0.2) * o.r * 0.5, Math.sin(a + 0.2) * o.r * 0.5); g.lineTo(Math.cos(a) * o.r, Math.sin(a) * o.r); g.stroke(); }
+  for (const o of KFX) {   // donde cae: suelo reventado con luz azul en las grietas, estrella del impacto, onda hasta donde hace daño y ramas por el suelo
+    if (o.k !== 'tdscorch') continue; const f = o.t / o.life, x = o.x - cx, y = o.y - cy, al = f < 0.6 ? 1 : (1 - f) / 0.4, u = Math.min(1, o.t / 0.3); if (x < -140 || y < -140 || x > VW + 140 || y > VH + 140) continue;
+    g.save(); g.translate(x, y); Crater.pon(o.r, 0.8 * al, o.seed, Math.min(1, o.t * 9)); Crater.brasa(o.r, '#5ab4ff', Math.max(0, 1 - f * 1.5), o.seed, 1);
+    if (u < 1) {
+      const q = 1 - (1 - u) ** 3; g.globalAlpha = 1 - u; Variantes.frente(30 + 90 * q, 20 * (1 - u) + 2, 34, o.seed, 0.4, '#9fd4ff'); g.globalAlpha = 1;
+      for (const [z, c] of [[1.2, '#13267a'], [1, '#4aa3ff'], [0.62, '#ffffff']]) { g.beginPath(); for (let i = 0; i < 18; i++) { const a = o.rot + i * TAU / 18, r = (i % 2 ? 15 : 34 + 30 * ((o.seed * 7 + i * 13) % 10) / 10) * z * (0.55 + 0.6 * q) * (1 - u * u); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = c; g.fill(); }
+      if (OPT.fx !== 'bajo') for (let i = 0; i < 3; i++) { const a = o.rot + i * 2.1, L = 70 + (o.seed * (i + 3)) % 45, P = Variantes.zigzag(Math.cos(a) * 18, Math.sin(a) * 18, Math.cos(a) * L, Math.sin(a) * L, 5, 13, o.seed + i + Math.floor(o.t * 20)); g.globalAlpha = 1 - u * u; Nuevas.trazo(P, 7, '#13267a'); Nuevas.trazo(P, 4, '#4aa3ff'); Nuevas.trazo(P, 1.7, '#ffffff'); }
+    }
     g.restore();
   }
 }
@@ -72,23 +96,31 @@ function drawThorAir(cx, cy) {
       if (Math.random() < 0.5) rkSparks(ex + cx, ey + cy, 2, 260, TD_L);
     }
     const storm = Q.ultBuff && Q.ultBuff.id === 'storm';
-    if (storm) {   // Thor cargado: arcos alrededor y ojos blancos
-      if (Math.random() < 0.35) { const a = Math.random() * TAU; rkBolt(Q.x + Math.cos(a) * Q.r * 0.6, Q.y + Math.sin(a) * Q.r * 0.6, Q.x + Math.cos(a) * Q.r * 2.4, Q.y + Math.sin(a) * Q.r * 2.4, 0.1, TD_L); }
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.2 * Math.sin(game.t * 30); g.drawImage(rkGlowSpr(TD_B), Q.x - cx - Q.r * 3, Q.y - cy - Q.r * 3, Q.r * 6, Q.r * 6); g.restore();
+    if (storm && Q._tdS !== game) { Q._tdS = game; const px = Q.x - 90, py = Q.y - VH * 0.8; bolts.push({ w: 'tronador', pts: jagged(px, py, Q.x, Q.y, 26), t: 0, life: 0.5, k: 2 }); tdFlash = 1; game.shake = Math.max(game.shake, 12); }   // la tormenta le entra por el martillo
+    if (!storm) Q._tdS = null;
+    if (storm) {   // Thor cargado: arcos que le saltan alrededor
+      const c = Math.floor(game.t * 16), x = Q.x - cx, y = Q.y - cy, R = Q.r;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.2 * Math.sin(game.t * 30); g.drawImage(rkGlowSpr(TD_B), x - R * 3, y - R * 3, R * 6, R * 6); g.restore();
+      g.save(); g.translate(x, y); for (let i = 0; i < 2; i++) { const a = srnd(c, i) * TAU, b = a + 0.9 + srnd(c, i + 5), P = Variantes.zigzag(Math.cos(a) * R * 1.1, Math.sin(a) * R * 1.1, Math.cos(b) * R * 2.1, Math.sin(b) * R * 2.1, 4, 10, c + i * 9); Nuevas.trazo(P, 6, '#13267a'); Nuevas.trazo(P, 3.4, '#4aa3ff'); Nuevas.trazo(P, 1.5, '#ffffff'); } g.restore();
     }
   }
 }
+function tdOscuro() { const k = tdStormOverlay.k || 0; if (k <= 0) return; const g = ctx; g.save(); g.globalAlpha = 0.5 * k; g.fillStyle = '#0a1238'; g.fillRect(0, 0, VW, VH); g.restore(); }   // solo el suelo: los rayos y los enemigos se quedan con su color
 function tdStormOverlay(cx, cy) {   // nubes que pasan, oscuridad y relámpagos (encima de todo, debajo del HUD)
   const on = players.some(q => q.c.id === 'tronador' && !q.dead && q.ultBuff && q.ultBuff.id === 'storm'), g = ctx;
   tdStormOverlay.k = Math.max(0, Math.min(1, (tdStormOverlay.k || 0) + (on ? 0.05 : -0.04)));
   if (zones.some(z => z.k === 'dutrueno')) tdStormOverlay.k = Math.min(tdStormOverlay.k, Math.max(0.22, tdStormOverlay.k - 0.09));   // la armadura de Iron Man se bebe la tormenta (duos.js)
   const k = tdStormOverlay.k;
-  if (k > 0) {
-    g.save(); g.globalAlpha = 0.28 * k; g.fillStyle = '#0b1020'; g.fillRect(0, 0, VW, VH);
-    const S = 900, ox = -((cx * 0.6 + game.t * 70) % S) - S, oy = -((cy * 0.6 + game.t * 25) % S) - S; g.globalAlpha = 0.9 * k;
-    for (let xx = ox; xx < VW; xx += S) for (let yy = oy; yy < VH; yy += S) g.drawImage(tdCloudSpr(), xx, yy, S, S);
+  if (k > 0) {   // el ojo de la tormenta: un banco de nubes rodea la pantalla, sin meterse en la pelea
+    const u = k * k * (3 - 2 * k), n = OPT.fx === 'bajo' ? 10 : 18, z = Math.max(0.8, Math.min(1.25, VH / 720)) * 1.05, luz = Math.min(1, tdFlash * 1.5);
+    g.save();
+    const pot = v => Math.sign(v) * Math.abs(v) ** 0.55, lejos = 1.07 + 0.55 * (1 - u);
+    for (let i = 0; i < n; i++) {
+      const a = i * TAU / n + game.t * 0.09, x = VW / 2 + pot(Math.cos(a)) * (VW / 2 + 26) * lejos, y = VH / 2 + pot(Math.sin(a)) * (VH / 2 + 22) * lejos, s = z * (0.95 + 0.25 * srnd(i, 3)) * (1 + 0.03 * Math.sin(game.t * 2 + i));
+      g.globalAlpha = 0.93 * u; Variantes.pinta(tdNube(i & 1), x, y, 0.12 * Math.sin(game.t + i), s); const l = luz * Math.max(0, 1.5 * srnd(i + Math.floor(game.t * 5) * 31, 7) - 0.45); if (l > 0.04) { g.globalAlpha = Math.min(1, l) * u; Variantes.pinta(tdNube(i & 1, 1), x, y, 0.12 * Math.sin(game.t + i), s); }
+    }
     g.restore();
-    if (on && game.t > tdFlashT) { tdFlashT = game.t + rand(0.5, 1.2); tdFlash = Math.max(tdFlash, 0.35); }   // relámpagos entre las nubes
+    if (on && game.t > tdFlashT) { tdFlashT = game.t + rand(0.35, 0.9); tdFlash = Math.max(tdFlash, 0.45); }   // relámpagos entre las nubes
   }
-  if (tdFlash > 0.01) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = tdFlash * 0.35; g.fillStyle = '#c7d2fe'; g.fillRect(0, 0, VW, VH); g.restore(); tdFlash *= 0.8; }
+  if (tdFlash > 0.01) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, tdFlash - 0.3) * 0.4; g.fillStyle = '#8fb4ff'; g.fillRect(0, 0, VW, VH); g.restore(); tdFlash *= 0.86; }
 }

@@ -446,9 +446,9 @@ function lightningAt(x, y, base) {
     const f = i / steps;
     pts.push({ x: i === steps ? x : px + (x - px) * f + rand(-22, 22), y: py + (y - py) * f });
   }
-  bolts.push({ w: P?.c?.id, pts, t: 0, life: 0.22 });
-  rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd' });
-  if (P && P.c && P.c.id === 'tronador') tdStrike(x, y);   // los rayos de Thor caen con más fuerza (82-thor.js)
+  const thor = P?.c?.id === 'tronador'; bolts.push({ w: P?.c?.id, pts, t: 0, life: thor ? 0.36 : 0.22 });
+  if (!thor) rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd' });
+  if (thor) tdStrike(x, y);   // los rayos de Thor caen con más fuerza (82-thor.js)
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (120 + e.r) * (120 + e.r)) damageEnemy(e, base * 1.5);
   }

@@ -10,7 +10,7 @@ const Colosos=(()=>{
   if(!o.flat){ctx.fillStyle='rgba(6,3,14,.42)';ctx.beginPath();ctx.ellipse(x+r*.16,y+r*.42,r*(o.sh||1.35),r*(o.sh||1.35)*.72,0,0,T);ctx.fill()}
   ctx.save();ctx.translate(x,y-(o.lift||0));ctx.rotate((o.ang??e.look??0)-PI/2);
   const k=r/16*(o.k||1)*(1+.014*sin(t*2.6));ctx.scale(k,k);ctx.lineJoin=ctx.lineCap='round';
-  fn(Horda.kit(ctx,A,B,fl),t,e.hp<e.maxHp*.5);ctx.restore()
+  fn(Horda.kit(ctx,A,B,fl,1),t,e.hp<e.maxHp*.5);ctx.restore()
  }
  const lighter=fn=>{ctx.save();ctx.globalCompositeOperation='lighter';fn();ctx.restore()};
  // Tentáculo o cola: cuentas que se estrechan sobre una curva f(u) -> [x,y]
@@ -168,7 +168,7 @@ const Colosos=(()=>{
   gusano(e,x,y){
    const t=game.t,r=e.r;
    if(e.wst==='under'||e.wst==='warn'){   // tierra que se levanta y se agrieta por donde pasa
-    const H=Horda.kit(ctx,'#a86a34','#4a2715'),look=e.look||0;ctx.save();ctx.translate(x,y);ctx.lineJoin='round';
+    const H=Horda.kit(ctx,'#a86a34','#4a2715',0,1),look=e.look||0;ctx.save();ctx.translate(x,y);ctx.lineJoin='round';
     ctx.fillStyle='rgba(8,4,8,.4)';ctx.beginPath();ctx.ellipse(4,r*.34,r*1.15,r*.72,0,0,T);ctx.fill();
     ctx.rotate(look);for(let j=5;j>=1;j--){const w=r*(.62-.07*j);ctx.fillStyle='#3c2013';ctx.globalAlpha=.75-.11*j;ctx.beginPath();ctx.ellipse(-j*r*.5,sin(t*5+j)*4,r*.42,w,0,0,T);ctx.fill()}ctx.globalAlpha=1;
     for(let k=0;k<13;k++){const a=k*T/13+.2,q=r*(.68+.09*sin(t*11+k*1.9)),z=r*(.24+.1*sd(k));H.at(cos(a)*q,sin(a)*q*.92,a+k,()=>H.V(`M${-z} ${-z*.4}L${-z*.2} ${-z}L${z*.9} ${-z*.5}L${z} ${z*.5}L${z*.1} ${z}L${-z*.8} ${z*.6}Z`,k%2?'#b57a42':'#8f5a30','#43230f',0,0,z*1.4,2))}
@@ -177,7 +177,7 @@ const Colosos=(()=>{
    for(let k=6;k>=1;k--){
     const a=(e.look||0)+PI,b=sin(t*4-k*.9)*k*2.2,sx=x+cos(a)*r*.72*k-sin(a)*b,sy=y+sin(a)*r*.72*k+cos(a)*b,q=r*(1-k*.09);
     ctx.fillStyle='rgba(6,3,14,.34)';ctx.beginPath();ctx.ellipse(sx+6,sy+q*.45,q*1.1,q*.75,0,0,T);ctx.fill();
-    ctx.save();ctx.translate(sx,sy);ctx.rotate((e.look||0)-PI/2+sin(t*4-k*.9)*.16);ctx.scale(q/16,q/16);ctx.lineJoin='round';const H=Horda.kit(ctx,k%2?'#dca45c':'#c48645','#5c2f1c',Pulido.flash(e)*.8);
+    ctx.save();ctx.translate(sx,sy);ctx.rotate((e.look||0)-PI/2+sin(t*4-k*.9)*.16);ctx.scale(q/16,q/16);ctx.lineJoin='round';const H=Horda.kit(ctx,k%2?'#dca45c':'#c48645','#5c2f1c',Pulido.flash(e),1*.8);
     H.two(()=>H.O('M12 -5L22 -11L15 4Z','#ffe9bd',K,1.4));H.ball(0,0,15.4,undefined,undefined,1.6);H.V('M-12 -6Q0 -14 12 -6Q13 3 9 8Q0 3 -9 8Q-13 3 -12 -6Z','#8f5a3a','#4a2420',0,-3,14,1.2);H.O('M-2.4 2L0 -9L2.4 2Z','#ffe9bd',K,1);H.L('M-8 -6Q0 -11 8 -6',W,1.2,.4);ctx.restore()
    }
    stage(e,x,y,'#e0a860','#6a3520',(H,t,mad)=>{

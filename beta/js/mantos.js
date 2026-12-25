@@ -86,6 +86,8 @@ const Mantos = (() => {
   const pluma = () => hoja('mapluma', 50, 22, g => { g.translate(25, 11); forma(g, new Path2D('M-22 1Q-8 -10 12 -7Q22 -4 22 0Q14 8 -4 7Q-14 6 -22 1Z'), '#fffdf2', 3.4, '#8a6a1a'); g.beginPath(); g.moveTo(-22, 1); g.lineTo(16, -1); g.lineWidth = 1.5; g.strokeStyle = '#e2b84a'; g.stroke(); });
   M.angel = [Q => Q.valk, (g, t, k) => { const e = .3 + .7 * sal(t / .4); g.globalAlpha = .88 * k; pinta(halo(), 0, 0, t * .3, e); const n = pocos() ? 5 : 11; for (let i = 0; i < n; i++) { const v = t * .3 + sd(i * 3), u = v % 1, s = floor(v) * 5 + i, a = T * sd(s), d = 50 + 110 * sd(s * 3); g.globalAlpha = k * min(1, 5 * u) * sua((1 - u) / .3); pinta(pluma(), cos(a) * d + 14 * sin(t * 2.4 + i), sin(a) * d - 34 * (1 - u), .8 * sin(t * 2.4 + i) + i, 1.15 - .35 * u); } }];
 
+  M.tronador = tdManto;   // el sello del dios del trueno (82-thor.js)
+
   function bajo(cx, cy) {
     for (const Q of players) {
       const m = M[Q.c.id]; if (!m || Q.dead) continue; const q = Q.skin && !Q.c.de ? 0 : m[0](Q) || 0; if (!(q > 0)) { Q._ma = 0; continue; } if (!Q._ma || Q._maG !== game) { Q._ma = game.t; Q._maG = game; }

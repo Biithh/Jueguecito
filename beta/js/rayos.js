@@ -500,18 +500,28 @@ const Rayos = (() => {
   function has(z) { return z.k === 'beam' && (!!receta(z) || lazo(z)); }
 
   // ------------------------------------------------------------------ relámpagos: uno por personaje
+  // m: relámpago macizo, ancho arriba y en punta donde da, con contorno de ese color
   // c brillo, n núcleo, g grosor, r ramas, d hilos de más, v parpadeos/s; b: relámpago macizo con borde (dibujos)
   const Z = {
-    tronador: { c: '#4aa3ff', n: '#ffffff', g: 1.5, r: 1.5, d: 1 }, zeus: { c: '#ffbf1f', n: '#fffbe0', g: 1.7, r: 1.3, d: 1 }, jay: { c: '#1f7bff', n: '#ffe95c', g: 1.05, r: 1 }, pikachu: { c: '#ffc800', n: '#fff9c4', g: 1.35, r: .5, b: '#7a4a00' },
+    tronador: { c: '#4aa3ff', n: '#ffffff', g: 1.5, r: 1.5, d: 1, m: '#13267a' }, zeus: { c: '#ffbf1f', n: '#fffbe0', g: 1.7, r: 1.3, d: 1 }, jay: { c: '#1f7bff', n: '#ffe95c', g: 1.05, r: 1 }, pikachu: { c: '#ffc800', n: '#fff9c4', g: 1.35, r: .5, b: '#7a4a00' },
     killua: { c: '#8f9dff', n: '#ffffff', g: .6, r: 1.6, d: 2 }, raiden: { c: '#2fc3ff', n: '#eaffff', g: 1.25, r: 1.2, d: 1 }, tormenta: { c: '#b9a3ff', n: '#ffffff', g: 1.35, r: 1.8, d: 1 }, zenitsu: { c: '#ffb300', n: '#fff6b0', g: 1.1, r: .8, d: 1 },
     sasuke: { c: '#6a4dff', n: '#eadcff', g: 1, r: 1.5, d: 1 }, kakashi: { c: '#58c8ff', n: '#ffffff', g: .8, r: 1.7, d: 2 }, blaster: { c: '#17e8ff', n: '#ff8af0', g: .9, r: .8, d: 1 }, aracnido: { c: '#ffd21c', n: '#fffde0', g: .8, r: 1.4 }, winston: { c: '#59c8ff', n: '#ffffff', g: .7, r: .8, d: 1 },
     ingeniero: { c: '#ffae3d', n: '#fff2d0', g: .8, r: .6 }, lucario: { c: '#3a8cff', n: '#dff2ff', g: 1, r: 1 }, omni: { c: '#4dff7a', n: '#efffe6', g: 1, r: 1 }, mago: { c: '#a56bff', n: '#f3e6ff', g: 1, r: 1.1 }, cientifico: { c: '#5cff6b', n: '#efffe0', g: .9, r: 1 }, dv: { c: '#ff6ac1', n: '#fff', g: 1, r: 1 }, zuko: { c: '#4a96ff', n: '#ffffff', g: 1.1, r: 1.6 },
   };
+  function macizo(b, s, cx, cy) {
+    const g = ctx, P = b.pts, n = P.length - 1, e = P[n], L = hypot(e.x - P[0].x, e.y - P[0].y), f = b.t / b.life, viva = f < .45 ? 1 : 1 - ((f - .45) / .55) ** 2, W0 = min(21, 5 + L * .04) * (b.k ? 1.6 : 1) * (floor(b.t * 26) % 2 ? .82 : 1) * viva; if (W0 < .6) return;
+    const banda = (p, w0, w1, x) => { const m = p.length - 1, A = [], B = []; for (let i = 0; i <= m; i++) { const q = p[max(0, i - 1)], z = p[min(m, i + 1)], d = hypot(z[0] - q[0], z[1] - q[1]) || 1, w = (w0 + (w1 - w0) * i / m) / 2 + x, nx = -(z[1] - q[1]) / d * w, ny = (z[0] - q[0]) / d * w; A.push([p[i][0] + nx, p[i][1] + ny]); B.push([p[i][0] - nx, p[i][1] - ny]); } A.concat(B.reverse()).forEach((v, i) => i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); };
+    const T0 = P.map(p => [p.x - cx, p.y - cy]), R = []; if (!few()) for (let i = 1; i < n; i++) if (sd(i * 3 + P[0].x) < .5) { const [x, y] = T0[i], a = atan2(e.y - P[0].y, e.x - P[0].x) + (sd(i + P[0].y) > .5 ? 1 : -1) * (.6 + .5 * sd(i * 7)), l = min(90, L * .26) * (.5 + .6 * sd(i * 5 + e.x)); R.push([[x, y], [x + cos(a - .35) * l * .45, y + sin(a - .35) * l * .45], [x + cos(a + .1) * l * .6, y + sin(a + .1) * l * .6], [x + cos(a) * l, y + sin(a) * l]]); }
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .22 * viva; g.strokeStyle = s.c; g.lineWidth = W0 * 3; g.beginPath(); T0.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    for (const [w, x, c] of [[1, 3, s.m], [1, 0, s.c], [.62, 0, '#bfe6ff'], [.34, 0, s.n]]) { g.beginPath(); banda(T0, W0 * w, W0 * w * .3, x); for (const r of R) banda(r, W0 * w * .45, .6, x * .8); g.fillStyle = c; g.fill(); }
+    g.globalCompositeOperation = 'lighter'; NV.paint.halo(e.x - cx, e.y - cy, 46, s.c, viva);
+  }
   function bolt(b, cx, cy) {
     const s = Z[b.w]; if (!s || b.gold || b.red || b.needle || b.dark) return false; const P0 = b.pts; if (!P0 || P0.length < 2) return true;
     const o = max(0, 1 - b.t / b.life) * (floor(b.t * 42) % 3 === 1 ? .55 : 1), g = ctx, lo = few(), k = floor(b.t * 30);
     const via = (d, q) => { g.beginPath(); P0.forEach((p, i) => { const m = i && i < P0.length - 1 && d ? (sd(p.x + q * 31 + k) - .5) * d : 0, n = m ? (sd(p.y + q * 17 + k) - .5) * d : 0; i ? g.lineTo(p.x - cx + m, p.y - cy + n) : g.moveTo(p.x - cx, p.y - cy); }); };
     g.lineCap = g.lineJoin = 'round';
+    if (s.m) { macizo(b, s, cx, cy); return true; }
     if (s.b) { g.globalCompositeOperation = 'source-over'; g.lineJoin = 'miter'; for (const [w, c] of [[11, s.b], [7.6, s.c], [3, s.n]]) { via(0, 0); g.globalAlpha = o; g.strokeStyle = c; g.lineWidth = w * s.g; g.stroke(); } g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter'; }
     else {
       g.globalCompositeOperation = 'lighter'; g.strokeStyle = s.c; via(0, 0); g.globalAlpha = o * .22; g.lineWidth = 22 * s.g; g.stroke(); g.globalAlpha = o * .7; g.lineWidth = 7.5 * s.g; g.stroke(); g.globalAlpha = o; g.strokeStyle = s.n; g.lineWidth = 2.8 * s.g; g.stroke();

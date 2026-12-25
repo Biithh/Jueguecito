@@ -188,9 +188,15 @@ function stationLabel(x, y, text, col, sub) {   // placa: de lejos, pequeña y d
   const g = ctx, d = me ? Math.hypot(x + cam.x - me.x, y + cam.y - me.y) : 999, o = ST_OPEN[text] || (ST_OPEN[text] = { on: false, n: 0, a: 1, t: game.t });
   const dt = clamp(game.t - o.t, 0, 0.1); o.t = game.t; o.on = d < (o.on ? 275 : 225); o.n = clamp(o.n + (o.on ? dt : -dt) * 5, 0, 1);
   const paso = Math.round(o.n * 8), S = DPR * ZOOM, clave = paso + '|' + (paso ? sub || '' : '') + '|' + S; let K = ST_CARD[text]; if (!K || K.clave !== clave) K = ST_CARD[text] = placaDibuja(K, clave, text, col, sub, paso / 8, S);
-  LB_PLACAS.push([x, y - 4, K.w, K.h]);
+  if (MOBILE) y = placaSube(x, y, K); LB_PLACAS.push([x, y - 4, K.w, K.h]);
   const cover = me && Math.abs(me.x - cam.x - x) < K.w / 2 + 14 && Math.abs(me.y - cam.y - y) < K.h / 2 + 26; o.a += ((cover ? 0.22 : 1) - o.a) * Math.min(1, dt * 9);   // si te tapa, se aclara
   g.save(); g.globalAlpha = o.a; g.drawImage(K.c, Math.round((x - K.w / 2 - 14) * S) / S, Math.round((y - K.h / 2 - 18) * S) / S, K.c.width / S, K.c.height / S); g.restore();
+}
+let BOTON_T = -1, BOTONES = [];
+function placaSube(x, y, K) {   // en el móvil, si cae debajo de un botón de la pantalla, se aparta hacia arriba (o hacia abajo si es el de pausa, con la posición real de cada botón)
+  if (Math.abs(game.t - BOTON_T) > 1) { BOTON_T = game.t; BOTONES = [...document.querySelectorAll('#touchUI .tb')].map(b => b.getBoundingClientRect()).filter(r => r.width).map(r => [r.left / ZOOM, r.top / ZOOM, r.right / ZOOM, r.bottom / ZOOM]); }
+  for (let n = 0; n < 3; n++) { const b = BOTONES.find(b => x + K.w / 2 > b[0] - 5 && x - K.w / 2 < b[2] + 5 && y + K.h / 2 > b[1] - 7 && y - K.h / 2 < b[3] + 5); if (!b) break; y = b[1] > VH * 0.35 ? b[1] - 9 - K.h / 2 : b[3] + 9 + K.h / 2; }
+  return y;
 }
 function placaDibuja(K, clave, text, col, sub, f, S) {   // el dibujo de una placa: se guarda y solo se rehace al abrirse, cerrarse o cambiar de texto
   const ic = ST_ICON[text] || '✦', F = 'px "Segoe UI Emoji", Segoe UI, sans-serif', n = f * f * (3 - 2 * f), c = K ? K.c : document.createElement('canvas'), g = c.getContext('2d');

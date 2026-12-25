@@ -2810,3 +2810,9 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Corrección de la comparativa: el «suelo sin dibujar» al entrar era de mi prueba, que se saltaba la cápsula; y el mapa de Nieve no estaba vacío.
 - Probado: 328 fichas con ataque, habilidad, C y ulti sin errores; los 32 mapas con su jefe; en línea (dos páginas, conexión simulada) el invitado ve el mismo Laberinto y la muralla de su color. La muralla cuesta 2,4 ms sin tarjeta gráfica.
 - Sin probar: dos casas distintas, móvil real y tarjeta gráfica.
+
+## Beta · Enemigos integrados, ulti de Thor y cartel del móvil (25-12-2026)
+- Enemigos y jefes sin contorno negro: línea fina del color de cada uno, sombra con su silueta y luz del mapa. Coste: 1-2 ms con 30 enemigos, sin tarjeta gráfica.
+- Tormenta divina: rayos macizos, sello de runas, cráteres y banco de nubes alrededor de la pantalla. Mismos daños. Cuesta unos 6 ms más que antes.
+- Base en el móvil: ninguna placa queda bajo los botones (medido junto a todas las estaciones, tumbado).
+- Los personajes jugables conservan su contorno (dibujos de ChatGPT): decidirlo con el usuario.
