@@ -2830,3 +2830,12 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Nave modelada en Blender (cuatro turbinas que giran, torno, cable trenzado y garra). 3,7 s de principio a fin; con una tecla o un toque va 2,6 veces más deprisa.
 - Probado: morir, rendirse, retos, mapa al azar, dos muertes seguidas, móvil de pie y tumbado, y dos jugadores (el invitado entra en la partida nueva y en la base).
 - El invitado no ve la nave (solo el anfitrión o quien juega solo).
+
+## Alfa · Rondas 25 a 28 del evaluador: nota 9,7 y su lista corregida (25-12-2026)
+- **Base**: el Reino Helado tiene nieve en polvo que se deshace en el borde; de noche la plaza enciende la rosa de los vientos y los canales. En Navidad (8-12 al 6-1) hay islotes nevados.
+- **Agencia del Tiempo**: las nueve épocas están rehechas en Blender. Futuro con aerodeslizadores, puesto de fideos, motos y dron; glaciar con orillas de nieve redondeada y puente de hielo; neveros vikingos sin formas cuadradas; letreros del Oeste legibles. Cada puerta temporal lleva el marco de su época y deja ver el destino al fondo.
+- **Tren**: el paisaje ya no enseña la costura en la orilla del río.
+- **Habilidades**: supertornado de Crash, flechas de Link que se clavan, aspas en la esfera de Naruto, sonrisa de oro que se abre en el suelo, arco y flecha de bloques de Steve, fogonazo de Bakugo, matriz de D.Va, perro cohete, zanahoria del conejo, ráfaga de Jotaro, carcajada de Grok, foto de Meta AI y nube de pelea del Joker. Catorce ultis que en calidad baja no se veían conservan ahora un dibujo ligero.
+- **Vestuario**: ninguna ficha se desborda a 667, 844, 1366, 1440 ni 1920 de ancho. Iconos nuevos: bola de fuego y Rayo atómico.
+- **Cambios que se notan al jugar**: el pantano encharcado se pisa sin frenar, y las puertas temporales piden un poco más de sitio libre para aparecer.
+- **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.

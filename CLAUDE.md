@@ -518,6 +518,10 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Épocas de la Agencia**: `python agencia.py salida.png <época> [escala] [muestras] [x0,y0,x1,y1]` (1.2 y 36 la definitiva) → `empaquetar.py era_<época> foto.png`. Con recuadro no se reescriben los datos.
   - **Paisaje del tren**: `K=1 MU=24 python tren.py salida.png paisaje` → `img/arte/tren-paisaje.webp` (se repite cada 1600 px; los dos bordes tienen que casar).
   - **Base nevada**: `python nevada.py` parte de `ciudadela.webp`; repetirlo cada vez que cambie la foto de la base.
+  - **Foto de la base**: `ciudadela.py` a escala 1,4 con 300 de margen (píxel = (x + 300) · 1,4). El patio helado se renderiza dos veces (`NIEVE=llena` y `NIEVE=nada`, con `NIEVE_M=carpeta`) y `funde_nieve.py` une las dos para que el borde de la nieve sea difuso.
+  - **Puertas temporales**: `python puertas.py salida.png 2 48` → `fx-puertas.webp` (5×2 celdas de 190×230, una por época, en el orden de `LG_MARCO` de `160-llegadas.js`).
+  - **Orillas nevadas**: `ventisquero(...)` en `agencia.py` hace la cornisa redondeada y la pared de hielo; mejor que apilar losas recortadas.
+  - **Calidad baja**: `BAJA_UL` en `fulgor.js` lista las ultis que conservan su dibujo, en versión ligera, cuando los efectos están en bajo.
   - **Frente de fuego de las ultis**: `efFrente` con la tabla `EF_FRENTE[id]` = [inclinación, brazos, cuánto sobresalen, cuerpo del aro]. Es lo único de `fulgor.js` que también se dibuja en calidad baja. `TONO_UL` fija el tono de la ulti e `IC_TONO` el color de un icono.
   - **Piezas nuevas sin mover las demás**: en `arte/ciudad.py`, el decorador `_quieto` guarda y restaura el azar; así se añadieron `cancha` y `solario` sin cambiar el resto de la ciudad.
   - **Hojas de piezas y copas**: `ftPreload` (146-fotos) las pide al entrar en el mapa según `FT_HOJA`; `copaAl` por mapa aclara las copas que tapan el juego.
