@@ -1646,7 +1646,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    }
    ctx.restore()
  }
- const iconos=new Map();
+ const iconos=new Map(),IC_TONO={mago1:['#ff6a1a','#ffd257'],mago2:['#ff4a12','#ffc23c']};   // técnicas de fuego en manos de alguien vestido de morado
  function emblema(g,i,R,p){   // la silueta de la técnica en relieve: blanca arriba y del color del personaje abajo
    const im=artGet('fx-emblemas'),n=Math.ceil(R*1.36),c=document.createElement('canvas');c.width=c.height=n;const h=c.getContext('2d');h.imageSmoothingQuality='high';h.drawImage(im,i%20*96,(i/20|0)*96,96,96,0,0,n,n);
    const G=h.createLinearGradient(0,n*.2,n*.12,n*.95);G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(1,shade(p[0],.62));h.globalCompositeOperation='multiply';h.fillStyle=G;h.fillRect(0,0,n,n);h.globalCompositeOperation='destination-in';h.drawImage(im,i%20*96,(i/20|0)*96,96,96,0,0,n,n);
@@ -1659,7 +1659,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    return null
  }
  function icono(q,s,N=132){   // botón redondo con la foto del efecto de esa habilidad a medio vuelo: cada personaje tiene el suyo (0 habilidad, 1 C, 2 ulti)
-   const id=q.c.id,te=s?null:tecnica(q),p=te?[te[1],...palette(q,s).slice(1)]:palette(q,s),em=artGet('fx-emblemas')&&typeof EMB!=='undefined'?((te&&EMB[id+'@'+te[0]])||EMB[q.c.skin]||EMB[id]||[])[s]:undefined,key=id+(q.c.skin||'')+s+p[0]+N+(artGet('fx-boca')?'':'?')+(em===undefined?'?':em);let c=iconos.get(key);if(c)return c;
+   const id=q.c.id,te=s?null:tecnica(q),p=te?[te[1],...palette(q,s).slice(1)]:IC_TONO[id+s]||palette(q,s),em=artGet('fx-emblemas')&&typeof EMB!=='undefined'?((te&&EMB[id+'@'+te[0]])||EMB[q.c.skin]||EMB[id]||[])[s]:undefined,key=id+(q.c.skin||'')+s+p[0]+N+(artGet('fx-boca')?'':'?')+(em===undefined?'?':em);let c=iconos.get(key);if(c)return c;
    c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),old=ctx,oldFew=few,R=N/2,k=art.get(id)?.[s]||'',salt=(id.charCodeAt(0)*13+id.length*7+id.charCodeAt(id.length-1)+s*8)%113,r=[98,84,188][s]*(.94+seed(salt)*.16);
    try{
      ctx=g;few=false;g.save();g.beginPath();g.arc(R,R,R*.9,0,T);g.clip();
