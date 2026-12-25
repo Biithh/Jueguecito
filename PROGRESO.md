@@ -2772,3 +2772,8 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - El invitado ve ahora lo que antes solo veía el anfitrión: efectos de técnicas, balas con su dibujo, cartas de Jimbo, gemas de Thanos, rayos de Mercy y el Médico, herramientas de Hornet y sinergias.
 - Dos copias del programa de escritorio (versión de Linux) conectadas entre sí: bien. El `.exe` no se ha podido abrir en Windows desde aquí.
 - Sin probar: el servidor público de códigos y dos casas distintas con sus routers.
+
+## Beta · Levantar, marcar, tirones y mini Godzilla (26-12-2026)
+- Levantar al compañero y marcar cosas: probado con dos navegadores (red buena y mala) y con móvil simulado. 0 errores.
+- Tirones: la textura más cara calculada en un solo fotograma baja de 88 ms (Cell) a 16 ms (Charizard); casi todas, menos de 10. Medido sin tarjeta gráfica.
+- Ulti «A lomos de mini Godzilla» rehecha entera: muñeco articulado nuevo, crece a tirones, pisotones con huella, coletazo de vuelta entera, carga de placas, aliento con quemadura en el suelo y descarga final. Fotograma del aliento: 67 ms con 24 enemigos (la ulti del Rey Hielo, 58 en la misma prueba; el juego en reposo, 35; sin tarjeta gráfica); el peor pico baja de 214 a 85. Mismo daño total que antes (6.750 contra 6.800).

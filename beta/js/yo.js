@@ -98,6 +98,7 @@
   // un chorro de plasma que nace estrecho entre los labios, se abre y lleva una espiral de luz que le da vueltas; al acabar le queda humo en la boca
   const AT = ['#0a2a86', '#1470f2', '#3cc6ff', '#cdf8ff', '#ffffff'], BOCA = 17;
   const plasma = () => { const { tira, fb, es } = Alientos.taller; return tira('yoA', AT, (x, y) => { const m = abs(y), q = fb(x * 9 - m * 2.6, y * 2 + 3, 9, 71), e = .56 + .44 * es(.28, .74, q), u = m / e; return [1.02 - u * .86 + (fb(x * 15, y * 3 + 7, 15, 75) - .5) * .7, 1 - es(.84, 1, u)]; }); };
+  setTimeout(() => { if (AIX.yo) AIX.yo.plasma = plasma; });
   const boca = x => .17 + .83 * sal(x / 165);   // grosor del chorro a cada distancia de los labios
   // placas de luz de la espalda: se encienden una detrás de otra
   function placas(z, k, t) {

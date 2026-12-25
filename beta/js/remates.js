@@ -48,6 +48,8 @@ const Remates = (() => {
   const corona = (cols, n = 6, tw = 1, s = 1) => tex('cor', 300, cols, [n, tw, s]);
   // cara de un sol: granos que se abomban hacia el borde, manchas y canto más oscuro
   const cara = (cols, gr, man, s) => tex('sol', 260, cols, [gr, man, s]);
+  // deja listas las tres texturas de un sol, una por rato libre
+  const previoSol = (cols, o) => [() => corona([cols[0], cols[1], cols[2]], o.n || 6, o.tw ?? 1, 3), () => cara(cols, o.gr || 3, o.man || 0, 4), () => cara(cols, (o.gr || 3) * 1.35, o.man || 0, 9)].forEach((f, i) => Fogon.cola('sol' + i + cols, () => { f(); }));
   // o: { gr granos, man manchas, tw retorcido, n filamentos, luz }
   function sol(R, t, cols, o) {
     const g = ctx, lat = 1 + .02 * sin(t * 7), C = corona([cols[0], cols[1], cols[2]], o.n || 6, o.tw ?? 1, 3), F = cara(cols, o.gr || 3, o.man || 0, 4), F2 = cara(cols, (o.gr || 3) * 1.35, o.man || 0, 9);
@@ -181,5 +183,5 @@ const Remates = (() => {
     a(z, t, f) { const k = lento(f), g = ctx, hex = (x, y, r, a) => { g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(x + cos(a + i * PI / 3) * r, y + sin(a + i * PI / 3) * r); g.closePath(); }; for (let i = 0; i < 4; i++) { const v = sat(f * 1.7 - i * .14); if (v <= 0 || v >= 1) continue; con(.8 * (1 - v), () => { g.strokeStyle = i % 2 ? '#ff6a2a' : '#ffb45a'; g.lineWidth = 13 * (1 - v) + 1.5; g.lineJoin = 'round'; hex(0, 0, z.r * (.2 + .9 * sal(v)), i * .1); g.stroke(); g.strokeStyle = '#fff1d8'; g.lineWidth = 3 * (1 - v) + .6; g.stroke(); }); }
       pon(rafaga(['#2a0a4a', '#6a2ac8', '#b6ff4a'], 4, .6, .24, 23), z.r * (.4 + .5 * sal(f * 1.6)), z.seed + f, k * .9); vuelan(pocos() ? 8 : 18, z.seed, t, z.life, 560, (i, x, y, v) => con(1 - v, () => { g.fillStyle = 'rgba(255,150,60,.5)'; g.strokeStyle = '#ffd9a0'; g.lineWidth = 1.6; hex(x, y, (12 - 6 * v) * (.6 + .6 * sd(i)), i + v * 6); g.fill(); g.stroke(); })); fogonazo(z.r * .7, f, '255,120,50'); }
   };
-  return { llama, tex, pon, rafaga, anillo, corona, sol, fuego, corro, haces, fogonazo, con, tono, lut, fb, vn, F };
+  return { llama, tex, pon, rafaga, anillo, corona, sol, previoSol, fuego, corro, haces, fogonazo, con, tono, lut, fb, vn, F };
 })();

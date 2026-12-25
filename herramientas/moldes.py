@@ -27,8 +27,8 @@ for f in sorted(glob.glob(os.path.join(R, '*.js'))):
         if not fijo: L[(t, *v)] = 1
         elif fijo == [len(v) - 1] and re.fullmatch(r'\d+ \+ i', a[-1]):   # semilla «73 + i»
             for i in range(3): L[(t, *v[:-1], float(int(a[-1].split()[0]) + i))] = 1
-s = open(os.path.join(R, 'remates.js'), encoding='utf8').read()
-for m in re.finditer(r'\bsol\([^{};]*\{([^}]*)\}', s):
+s = '\n'.join(open(f, encoding='utf8').read() for f in sorted(glob.glob(os.path.join(R, '*.js'))) if 'Remates' in open(f, encoding='utf8').read())
+for m in re.finditer(r'(?:(?<!MJ\.)\bsol\([^{};]*|SOLC = [^{};]*)\{([^}]*)\}', s):
     o = dict(re.findall(r'(\w+): ([\d.]+)', m[1])); g = float(o.get('gr', 3)); k = float(o.get('man', 0))
     L[('sol', g, k, 4.)] = 1; L[('sol', g * 1.35, k, 9.)] = 1; L[('cor', float(o.get('n', 6)), float(o.get('tw', 1)), 3.)] = 1
 f = lambda x: x if isinstance(x, str) else repr(x if x % 1 else int(x))

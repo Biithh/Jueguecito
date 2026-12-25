@@ -87,7 +87,8 @@
   AIX.makima.iconos = ['link', 'eye', 'heart'];
 
   // ============================================================== ESCANOR
-  const EC = ['#a83a04', '#ffb02e', '#fff6c8'], solM = (R, t) => { Remates.haces(8, R * 2.1, 3, t * .4, R * .2, 'rgba(255,214,110,.35)', 1, R * .7); Remates.sol(R, t, ['#e88a0c', '#ffbe3a', '#ffe88e', '#fffbe6'], { gr: 1.9, man: 0, n: 11, tw: 0, luz: '255,190,70' }); };
+  const EC = ['#a83a04', '#ffb02e', '#fff6c8'], SOLC = [['#e88a0c', '#ffbe3a', '#ffe88e', '#fffbe6'], { gr: 1.9, man: 0, n: 11, tw: 0, luz: '255,190,70' }], solM = (R, t) => { Remates.haces(8, R * 2.1, 3, t * .4, R * .2, 'rgba(255,214,110,.35)', 1, R * .7); Remates.sol(R, t, ...SOLC); };
+  setTimeout(() => { if (AIX.escanor) AIX.escanor.prepara = () => Remates.previoSol(...SOLC); });
   tajo('ectajo', EC, { arco: 1.6, w: 38, l: 80, luz: '#ffb02e', x(z, t, f, a0, a1, q) { vuelan(7, z.seed, t, z.life, 260, (i, x, y, u) => { ctx.globalAlpha = q; disco(cos(a1) * z.r * .85 + x * .5, sin(a1) * z.r * .85 + y * .5, 5 * (1 - u) + 1, i % 2 ? EC[1] : EC[2]); }, a1, 2); } });
   V.ecsol = {
     p(z, dt) { const d = hypot(z.tx - z.x, z.ty - z.y), v = min(d, 330 * dt); if (d > 2) { z.x += (z.tx - z.x) / d * v; z.y += (z.ty - z.y) / d * v; } else if (!z.go) { z.go = 1; z.life = z.t + .45; } z.tick -= dt; if (z.tick <= 0) { z.tick += .2; for (const e of vivos(z.x, z.y, z.r * 1.6)) da(e, 26, { burn: 8, kb: 6 }); NV.clearShots(z.x, z.y, z.r * 1.2); sfx('fire'); } },

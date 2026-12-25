@@ -98,36 +98,8 @@
   }
 
   // ============================================================== GARRAS · A lomos de mini Godzilla
-  // mini Godzilla crece, te subes encima, avanza a pisotones y suelta el aliento hacia donde apuntas
-  const DUR = 7.1, BOCA = 92, KO = () => CHARS.find(c => c.id === 'kaiju'), sopla = t => t > 2.7 && t < 5.2;
-  J.yogod = {
-    mueve(dt, mx, my, t) { const v = t > 1.1 && t < 6.2 ? (sopla(t) ? 40 : 105) : 0, n = hypot(mx, my); if (v && n > .1) anda(mx / n * v * dt, my / n * v * dt); else if (v) anda(cos(P.angle) * v * .6 * dt, sin(P.angle) * v * .6 * dt); },
-    p(dt, t) { const n = floor((t - 1.1) / .52); if (t > 1.1 && t < 6.1 && n !== P.yoPi) { P.yoPi = n; const s = n % 2 ? 1 : -1, c = cos(P.angle), q = sin(P.angle), x = P.x + c * 20 - q * 46 * s, y = P.y + q * 20 + c * 46 * s; zona('yopisa', x, y, 78, 1.1); mata(x, y, 112, 80, 26); tiembla(9); sfx('stomp'); } },
-    fin() { P.nuAlt = max(P.nuAlt || 0, .5); if (P.evoUlt) heal(40); },
-    cuerpo(Q, t, f, a) {
-      const k = sal(sat(t / .75)), fin = sat((t - 6.6) / .5), K = 3.3 * (.25 + .75 * k) * (1 - .5 * fin), an = t > 1.1 ? sin(t * 6.04) * .05 : 0;
-      if (fin < .98) con(1 - fin, () => { sombra(8, 26, 92 * k, 74 * k, .42); drawAvatar(KO(), 0, 0, a + an, { t: game.t, scale: K, noShadow: true, moving: t > 1.1, beam: sopla(t), gzView: 'mv' }); });
-      const d = 26 * k * (1 - fin), h = 18 * k + 40 * sin(PI * sat(t / .75)) + 40 * sin(PI * fin); TA.ficha('yo', cos(a) * d, sin(a) * d - h * .6, a, 1.25, { arma: 2, brillo: 1, golpe: 0, alien: t > 2.75 && t < 5.2 ? 1 : 0, aire: t > 2.2 && t <= 2.75 ? 1 : 0, ab: 0 }, game.t);
-    }
-  };
-  V.yopisa = { s(z, t, f) { polvo(z.r * 1.15, z.seed, t, .75, '#c9a878'); if (t < .45) gran(z.r * (.6 + 1.3 * sal(t / .45)), 9, '#8fd2ff', 1 - t / .45); grietas(z.r, z.seed, 1 - f * f, '#39b8ff', (1 - f) * .8); } };
-  V.yosale = { s(z, t, f) { polvo(170, 3, t - .18, 1.1, '#c9a878'); polvo(110, 9, t - .32, .9, '#d8bd90'); con(1 - f * f, () => { luz(0, 0, 230 * sua(t * 3), '57,184,255', .9); grietas(190 * sal(sat(t * 2.4)), 5, 1, '#6fdcff', 1); }); } };
-  const plasma = () => { const { tira, fb, es } = Alientos.taller; return tira('yoB', AT, (x, y) => { const m = abs(y), q = fb(x * 9 - m * 2.6, y * 2 + 3, 9, 71), e = .56 + .44 * es(.28, .74, q), u = m / e; return [1.02 - u * .86 + (fb(x * 15, y * 3 + 7, 15, 75) - .5) * .7, 1 - es(.84, 1, u)]; }); }, abre = x => .3 + .7 * sal(x / 230);
-  V.yogran = {
-    p(z, dt) {
-      if (P.nuK !== 'yogod') { z.life = z.t; return; } z.a = P.angle; z.x = P.x + cos(z.a) * BOCA; z.y = P.y + sin(z.a) * BOCA; z.len = max(30, min(900 * min(1, z.t / .22 + .05), rayAncho(P.x, P.y, z.a, 900 + BOCA, 40) - BOCA)); tiembla(6); z.tick -= dt;
-      if (z.tick <= 0) { z.tick += .12; for (const e of vivos(z.x + cos(z.a) * z.len / 2, z.y + sin(z.a) * z.len / 2, z.len / 2 + 90)) { const u = alLado(z, e); if (u > -20 && u < z.len + e.r && aLoAncho(z, e) < 58 + e.r) { pega(e, 42, 14, z.x, z.y); if (!e.dead) zona('yoquema', e.x, e.y, 26, .3); } } }
-    },
-    s(z, t) { const { surco, losas } = Alientos.taller, q = min(1, (z.life - t) * 5); if (z.len < 60) return; ctx.rotate(z.a); ctx.globalAlpha = q; surco(z.len, 38, 3, '#141a2c', '#2a86ff', q); losas(z.len, 46, 5, t, '#4a4238', '#a08d70', pocos() ? 12 : 26); },
-    a(z, t) { const { corre, golpe } = Alientos.taller, q = min(1, t * 9, (z.life - t) * 7), w = 66 * q * (1 + .05 * sin(t * 40)), c = plasma(), L = z.len, late = x => abre(x) * (1 + .16 * max(0, sin(x * .014 - t * 17)) ** 4); ctx.rotate(z.a); luz(30, 0, 70 * q, '57,184,255', .7); corre(c, L, w * 1.22, 900, .8, late, 5); corre(c, L, w, 1500, 1, late, 5); if (!pocos()) corre(c, L, w * .62, 2100, .95, late, 7); const e = []; for (let x = 0; x <= L; x += 24) e.push(x, 4 * sin(x * .03 - t * 30) * sat(x / 80)); if (e.length > 4) cinta(e, u => w * .42 * late(u * L), '#fff'); luz(6, 0, 34 * q, '200,240,255', .9); golpe(L, w * 2, AT.slice(1), '70,180,255', t, pocos() ? 5 : 10); }
-  };
-  V.yoquema = { a(z, t, f) { con(1 - f, () => luz(0, 0, 60, '90,190,255', 1)); chispas(6, z.seed, t, z.life, 380, '#9fe4ff', 0, 3); } };
-  V.yocoge = { a(z, t, f) { ctx.rotate(z.o ? z.o.angle : z.a); luz(BOCA, 0, 60 * f, '57,184,255', f); for (let i = 0; i < 16; i++) { const u = (t * 2.6 + i / 16) % 1, a = i * 2.4, d = 150 * (1 - u), D = d + 30 * (1 - u); cinta([BOCA + cos(a) * D, sin(a) * D, BOCA + cos(a) * d, sin(a) * d], v => 5 * v, i % 3 ? '#2f97ff' : '#e0fbff'); } disco(BOCA, 0, 15 * f, '#eafcff', null); for (let i = 0; i < 6; i++) luz(-26 - i * 22, 0, 46 * sat(f * 7 - (5 - i)), '80,200,255', .95); } };
-  function lomos() {
-    P.yoPi = -1; P.nuAlt = max(P.nuAlt || 0, .9); estado('yogod', DUR); if (!P.yoCu) { P.yoCu = 1; P.cuero += .5; } zona('yosale', P.x, P.y, 150, 1.6); sfx('explosion'); tiembla(14); mata(P.x, P.y, 170, 90, 60);
-    const si = fn => () => { if (P.nuK === 'yogod') fn(); }; luego(2.05, si(() => { zona('yocoge', P.x, P.y, 60, .65, { sigue: 1 }); sfx('yoaliento'); })); luego(2.7, si(() => { zona('yogran', P.x, P.y, 60, 2.5, { mv: 1, len: 20 }); sfx('yorugido'); })); luego(6.65, si(() => zona('yosale', P.x, P.y, 150, 1)));
-  }
-  suena('yorugido', a => { tone(a, 'sawtooth', 150, 92, 2.3, .09, 0, 900); tone(a, 'sine', 66, 44, 2.4, .2); noiseBurst(a, 2.4, .24, 'bandpass', 900); noiseBurst(a, 2.2, .1, 'highpass', 3000, .1); });
+  // en su propio archivo: yo-godzi.js (y el muñeco, fichas-godzi.js)
+  const { lomos, plasma } = A.godzi(pega); A.prepara = () => Alientos.prepara(() => { plasma(); if (A.plasma) A.plasma(); });
   const Q3 = [bis, reparto, lomos];
   // si algo corta el paseo (cae, cambia de mapa), se le quita el blindaje
   const t0 = A.tick; A.tick = function (dt) { if (P.yoCu && P.nuK !== 'yogod') { P.yoCu = 0; P.cuero -= .5; } return t0 && t0.apply(this, arguments); };

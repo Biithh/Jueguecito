@@ -2977,7 +2977,7 @@ function drawHud() {
 
   }
   drawPortalArrow();
-  if (MOBILE) { ctx.save(); ctx.translate(-138, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+  if (MOBILE) { ctx.save(); ctx.translate(players.length > 1 && !game.vs ? -164 : -138, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
   else drawWeaponBox();
   drawUpgradeRow();
   drawAbilityBox();
@@ -3120,7 +3120,7 @@ function drawAbilityBox() {
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
   hudCabe(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : Escena.mode(P)?.ab || AIX[c.id]?.nombre?.(P) || c.ability.name, x + 76, y + 30, 168, 16, 'bold ');
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
-  let st = 'Clic derecho o Espacio';
+  let st = MOBILE ? 'Botón Habilidad' : 'Clic derecho o Espacio';
   if (P.breath) st = P.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntarlo';
   else if (P.solo) st = `¡Solo! ${P.solo.t.toFixed(1)} s`;
   else if (P.boost > 0) st = `¡Turbo! ${P.boost.toFixed(1)} s`;
