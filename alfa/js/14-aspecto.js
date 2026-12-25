@@ -897,8 +897,8 @@ function siContorno(c, AV, x, y) {
   const A = SI.a.getContext('2d'), B = SI.b.getContext('2d'), H = SI_L / 2; A.setTransform(1, 0, 0, 1, 0, 0); A.globalCompositeOperation = 'source-over'; A.globalAlpha = 1; A.clearRect(0, 0, N, N); A.setTransform(q, 0, 0, q, 0, 0);
   withCtx(A, () => { ctx.save(); try { drawAvatar(c, H + AV[0] - x, H + AV[1] - y, AV[2], Object.assign({}, o, { sinSombra: true })); } catch (e) { } ctx.restore(); });
   A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = 1; A.globalCompositeOperation = 'source-in'; A.fillStyle = '#fffbe9'; A.fillRect(0, 0, N, N);
-  B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, N, N); for (let i = 0; i < 8; i++) B.drawImage(SI.a, Math.cos(i * TAU / 8) * 2.3 * q, Math.sin(i * TAU / 8) * 2.3 * q); B.globalCompositeOperation = 'destination-out'; B.drawImage(SI.a, 0, 0); SI.on = 1;
-  ctx.save(); ctx.globalAlpha *= SI.k * 0.55; ctx.drawImage(cdSoft('6,8,18'), x - 46, y - 44, 92, 92); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
+  const ro = r => { for (let i = 0; i < 12; i++) B.drawImage(SI.a, Math.cos(i * TAU / 12) * r * q, Math.sin(i * TAU / 12) * r * q); }; B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, N, N); ro(6.2); B.globalCompositeOperation = 'source-in'; B.fillStyle = shade(efHondo(efTono(c.color)), -0.45); B.fillRect(0, 0, N, N); B.globalCompositeOperation = 'source-over'; ro(3.4); B.globalCompositeOperation = 'destination-out'; B.drawImage(SI.a, 0, 0); SI.on = 1;   // filo claro y, por fuera, otro oscuro de su color: como una pegatina, se lee sobre cualquier montón
+  ctx.save(); ctx.globalAlpha *= SI.k * 0.7; ctx.drawImage(cdSoft('6,8,18'), x - 58, y - 56, 116, 116); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
 }
 function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa por encima
   if (!SI.on || !SI.hum || me.dead) return; ctx.save(); ctx.globalAlpha = SI.k * 0.8; ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
@@ -3146,7 +3146,7 @@ function drawHud() {
   const baja = hudBase();   // en la base, los paneles de combate se guardan por abajo y salen al acercarte a la zona de pruebas o al atacar
   if (baja < 0.99) {
     ctx.save(); ctx.translate(0, baja * 150);
-    if (MOBILE) { ctx.save(); ctx.translate(260 - VW, 7); drawWeaponBox(); ctx.restore(); }   // en móvil, abajo a la izquierda: la técnica y la ulti ya están en sus botones
+    if (MOBILE) { const u = armaViva(P) ? 0 : clamp((game.t - 14) / 0.6, 0, 1); if (u < 1) { ctx.save(); ctx.translate(260 - VW, 7 + u * u * 120); drawWeaponBox(); ctx.restore(); } }   // en móvil, abajo a la izquierda: la técnica y la ulti ya están en sus botones
     else drawWeaponBox();
     drawUpgradeRow();
     drawAbilityBox();
@@ -3189,6 +3189,9 @@ function hudBase() {
   if (!game.lobby) { HUD_BASE.v = 0; return 0; }
   if (mouse.down || P.abCd > 0 || (me && me.x > 1840 && me.y > 640 && me.y < 1180)) HUD_BASE.t = game.t;
   const q = game.t - HUD_BASE.t >= 0 && game.t - HUD_BASE.t < 3 ? 0 : 1; HUD_BASE.v += clamp(q - HUD_BASE.v, -0.07, 0.05); return HUD_BASE.v * HUD_BASE.v * (3 - 2 * HUD_BASE.v);
+}
+function armaViva(Q) {   // ¿el panel del arma cuenta algo que cambia (balas, calor, pintura, combo)? Si no, en móvil se lee al empezar y se guarda
+  const c = Q.c; return c.kind === 'strum' || c.id === 'tinta' || Q.minigun || c.kind === 'gun' && (c.mag > 0 || ['glacial', 'demonio', 'pilota', 'mancha'].includes(c.id));
 }
 function drawWeaponBox() {
   const c = P.c, ax = VW - 20, ay = VH - 22;
@@ -3335,6 +3338,10 @@ function hudBarraC(x, y, w, f, nom, cd, rgb) {   // la segunda habilidad: tecla,
   ctx.font = 'bold 12px Segoe UI, sans-serif'; const t = ok ? nom : `${nom} · ${Math.ceil(cd)} s`, L = w - m * 2, an = ctx.measureText(t).width; if (an > L) ctx.font = `bold ${Math.max(9.5, 12 * L / an).toFixed(1)}px Segoe UI, sans-serif`; hudRotulo(t, x + w / 2, y + 17); hudC(x + w - 12, y + 13, f);
 }
 function drawUltBar() {
+  if (MOBILE) {   // en móvil la ulti y la C ya viven en sus botones (con su carga): aquí solo la herramienta elegida de Hornet, que no se ve en ningún otro sitio
+    if (P.c.id === 'espina') { const i = P.toolSelI || 0, T = SILK_TOOLS[i], cd = (P.toolCd && P.toolCd[i]) || 0, f = cd > 0 ? 1 - cd / (T.cd * (P.cdMult || 1)) : 1; hudBarraC(10, VH - 122, 250, f, f >= 1 ? `${T.ic} ${T.n} · mantén C` : T.n, cd, '239,68,68'); }
+    return;
+  }
   const c = P.c, x = 10, y = VH - 128, w = 250, h = 30;
   panel(x, y, w, h);
   const ready = P.ult >= 1;

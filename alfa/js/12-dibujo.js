@@ -995,6 +995,10 @@ function drawTurrets(cx, cy) {
     }
   }
 }
+function usarCerca(Q) {   // ¿hay a mano una puerta o una torreta? (el botón «Usar» del móvil solo sale entonces)
+  if (!Q || Q.dead) return false; const c = 110 * 110; if (curBiome === 'estrella' && props.some(o => o.kind === 'turret' && !o.active && d2(o.x, o.y, Q.x, Q.y) < c)) return true;
+  return mapDoors.some(d => d2(Q.x, Q.y, d.x + d.w / 2, d.y + d.h / 2) < c);
+}
 function toggleDoorNear() {
   if (tryTurret()) return;
   if (!P || P.dead || !mapDoors.length) return;

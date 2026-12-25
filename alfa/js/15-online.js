@@ -768,6 +768,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   for (const id of ['tbAb', 'tbUlt']) $(id).classList.toggle('off', !!game.lobby && HUD_BASE.v > 0.9);   // en la base solo hacen falta en la zona de pruebas
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
+  $('tbUse').classList.toggle('off', !(game.lobby ? stationNear(me) : usarCerca(me))); { const u = me.ult >= 1 ? 'ULTI' : Math.floor(me.ult * 100) + ' %', k = me.secCd > 0 ? Math.ceil(me.secCd) + ' s' : 'C', s2 = $('tbSec').querySelector('span'), s1 = $('tbUlt').querySelector('span'); if (s1.textContent !== u) s1.textContent = u; if (s2.textContent !== k) s2.textContent = k; }
   tbIcono('tbAb', 0, me.abCd > 0 ? me.abCd / (withPlayer(me, () => abilityCd()) || 1) : 0, !(me.abCd > 0)); tbIcono('tbUlt', 2, 1 - me.ult, me.ult >= 1); tbIcono('tbSec', 1, me.secCd > 0 ? Math.min(1, me.secCd / 8) : 0, !(me.secCd > 0));
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
