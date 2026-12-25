@@ -2006,6 +2006,7 @@ function drawBullet(b, cx, cy) {
     case 'hadou': {   // bola de energía (la grande, sin sumar luz para que se vea azul y no blanca)
       if (P && P.c.id === 'vegeta') { drawVgBigBang(b, x, y, a); break; }
       if (b.blEraser) { blEraserDraw(b, x, y, a); break; }   // Eraser Cannon de Broly (50-broly.js)   // Big Bang Attack (88-vegeta.js)
+      if (P && P.c.id === 'karateka' && artGet('fx-llama')) { ryHadou(ctx, b, x, y, a); break; }   // 162-alardes.js
       if (efProy(ctx, b, x, y, a, b.r * 1.08, b.color === '#a855f7' ? '#a855f7' : b.r > 30 ? '#2f74f5' : '#4a9bff', b.r > 30 ? 0.7 : 1)) break;
       ctx.save(); ctx.globalCompositeOperation = b.r > 30 ? 'source-over' : 'lighter';
       const dark = b.color === '#a855f7', c1 = dark ? 'rgba(168,85,247,' : 'rgba(96,165,250,';

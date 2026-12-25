@@ -55,6 +55,7 @@ function drawMecamaruAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'mmexh') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(rkGlowSpr(MM_BLUE), x - o.s * 2, y - o.s * 2, o.s * 4, o.s * 4); g.restore(); }
     else if (o.k === 'mmdrop') {   // el robot baja con los propulsores y su sombra crece
+      if (artGet('fx-enseres') && mmBaja(g, x, y, f, o.t)) { if (f > 0.96 && !o.done) { o.done = 1; mmLand(o.x, o.y); } continue; }
       const h = (1 - f * f) * 380, sc = 0.6 + 0.4 * f; g.globalAlpha = 0.15 + 0.35 * f; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, 26 * sc, 14 * sc, 0, 0, TAU); g.fill();
       g.save(); g.globalCompositeOperation = 'source-over'; efPonAviso(g, x, y, 110 * (1 - f * 0.3), f, MM_BLUE, o.t * 2); g.restore();   // zona de aterrizaje
       const ry = y - h; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; for (const s of [-1, 1]) { const fx = x + s * 9, fy = ry + 16, L = 26 + Math.sin(o.t * 50 + s) * 6; const gr = g.createLinearGradient(fx, fy, fx, fy + L); gr.addColorStop(0, `rgba(${MM_CORE},1)`); gr.addColorStop(1, `rgba(${MM_BLUE},0)`); g.fillStyle = gr; g.fillRect(fx - 4, fy, 8, L); } g.restore();   // llamas hacia abajo
