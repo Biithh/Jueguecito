@@ -36,7 +36,7 @@ function mlDash(Q, sx, sy) {
   rkGlow(sx, sy, 40, 0.15, '255,255,255'); rkRing(sx, sy, 6, 46, 0.25, 4, '191,219,254', 0);
   for (let k = 0; k < n; k++) { const f = k / n; const o = rfx({ k: 'mlghost', o: Q, x: sx + (ex - sx) * f, y: sy + (ey - sy) * f, a, life: 0.35 + f * 0.15, hc: Q.dash2 && Q.abCd > 0 ? ML_PINK : ML_BLUE }); o.t = -f * 0.06; }
   for (let k = 0; k < 6; k++) { const s = a + Math.PI + rand(-0.6, 0.6), v = rand(60, 140); rfx({ k: 'mldust', x: sx, y: sy, vx: Math.cos(s) * v, vy: Math.sin(s) * v, drag: 0.1, life: rand(0.4, 0.6), s: rand(5, 9) }); }
-  rfx({ k: 'mlstreak', x: sx, y: sy, x2: ex, y2: ey, life: 0.25 });
+  rfx({ k: 'mlcinta', x: sx, y: sy, x2: ex, y2: ey, life: 0.42, hc: Q.dash2 && Q.abCd > 0 ? ML_PINK : ML_BLUE });
   game.shake = Math.max(game.shake, 3);
 }
 // ---------------------------------------------------------------- cristales
@@ -101,6 +101,13 @@ function mlBadeAire(cx, cy) {   // esquirlas del espejo: saltan girando, botan y
     }
   }
 }
+function mlCinta(g, o, x0, y0, x1, y1, f) {   // la melena dibuja el recorrido: mechones que ondean, se recogen hacia ella y sueltan copos
+  const low = OPT.fx === 'bajo', L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, u0 = f * f * 0.9, al = Math.min(1, (1 - f) * 2.4), n = 16;
+  const mecha = (fase, sep, W, col, a) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const u = u0 + (1 - u0) * i / n, w = W * Math.sin(Math.PI * Math.min(1, 0.06 + (i / n) * 0.62)) * (1 - f * 0.5), d = Math.sin(u * 8 - o.t * 16 + fase) * 7 * (1 - i / n) + sep * Math.sin(Math.PI * i / n), X = x0 + ux * L * u - uy * d, Y = y0 + uy * L * u + ux * d; A.push([X - uy * w, Y + ux * w]); B.push([X + uy * w, Y - ux * w]); } g.globalAlpha = al * a; g.fillStyle = col; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); };
+  g.save(); const h = shade(o.hc, -0.55), c = shade(o.hc, 0.45); mecha(0, 0, 13, h, 0.55); mecha(0, 0, 10.5, o.hc, 0.95); for (const [q, s] of [[1.6, 9], [3.4, -9]]) { mecha(q, s, 5.4, h, 0.6); mecha(q, s, 3.8, o.hc, 1); } mecha(0.5, -2, 4, c, 0.8); mecha(0.8, 3, 1.6, '#ffffff', 0.85);
+  for (let i = 0, m = low ? 5 : 12; i < m; i++) { const u = srnd(i, 8101), s = srnd(i, 8102) < 0.5 ? -1 : 1, d = s * (10 + 26 * rkOut(f) * srnd(i, 8103)), r = (3 + 4 * srnd(i, 8104)) * (1 - f * 0.6), X = x0 + ux * L * u - uy * d, Y = y0 + uy * L * u + ux * d, a = srnd(i, 8105) * 3 + f * 3; g.globalAlpha = al; for (const [w, k] of [[2.6, h], [1.3, '#ffffff']]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (let j = 0; j < 3; j++) { const b = a + j * Math.PI / 3; g.moveTo(X - Math.cos(b) * r, Y - Math.sin(b) * r); g.lineTo(X + Math.cos(b) * r, Y + Math.sin(b) * r); } g.stroke(); } }
+  g.restore();
+}
 function drawMadelineAir(cx, cy) {
   const g = ctx;
   mlBadeAire(cx, cy);
@@ -109,6 +116,7 @@ function drawMadelineAir(cx, cy) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 108) continue;   // solo las 'ml…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'mlghost') lgSilueta(g, o, x, y, o.a, 0.7 * (1 - f), efRGB(o.hc), 'madeline');   // silueta del impulso
+    else if (o.k === 'mlcinta') mlCinta(g, o, x, y, o.x2 - cx, o.y2 - cy, f);
     else if (o.k === 'mlstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineCap = 'round'; const ax = o.x2 - o.x, ay = o.y2 - o.y, L = Math.hypot(ax, ay) || 1; for (const s of [-1, 0, 1]) { g.lineWidth = s ? 1.5 : 3; const ox = -ay / L * s * 9, oy = ax / L * s * 9; efPua(g, x + ox, y + oy, o.x2 - cx + ox, o.y2 - cy + oy); } g.restore(); }
     else if (o.k === 'mldust') { const s = o.s * (0.6 + f); g.save(); g.globalAlpha = 0.5 * (1 - f); efVol(g, null, x - s, y - s, s * 2, s * 2); g.restore(); }
     else if (o.k === 'mltw') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fecaca'; gmTwinkle(g, x, y - f * 8, 3.5); g.restore(); }
