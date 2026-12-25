@@ -3,6 +3,15 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## 25-12-2026 (tarde) · Épocas de la Agencia, tren y ultis con forma propia (alfa)
+Solo aspecto: ni daños ni recargas. Nota del agente evaluador en la ronda 27: **9,6** (la 26 fue 9,5).
+- **Agencia del Tiempo**: vikinga, glaciar, futuro, oeste, egipto, destrucción y medieval rehechas o enriquecidas (fragua, runas, oasis, catas, mosaico con águila, taller de asedio, puestos de alfombra…). La puerta temporal ya no aparece pegada al gran reloj.
+- **Tren**: paisaje exterior nuevo (río con puente, siega con tractor, calabazas, viña, granja).
+- **Base en Navidad** (del 8-12 al 6-1): nevada sobre toda la ciudadela. Solo adorno.
+- **Combate**: ultis de fuego con llamaradas propias por personaje, también en calidad baja; sello arcano del Mago, telaraña y capullos de Espina, ruleta de casino del Tahúr, portal del Hechicero, nube de pelea del Joker, tajos que se leen en nieve y arena; rocas con volumen.
+- **Menús**: vestuario y mesa de mapas más compactos en móvil tumbado.
+- **Sin probar**: tarjeta gráfica y móvil reales, sonido de oído, conexión entre dos casas.
+
 ## 25-12-2026 · Pantano encharcado y nueva Prehistoria (alfa)
 - **Pantano**: un quinto del terreno es ahora agua somera con el barro del fondo a la vista, junqueras, lentejas, piedras y corros de setas que alumbran. **Se pisa sin frenar**; al andar levanta ondas y gotas (jugadores y enemigos). El agua honda, la que corta el paso, sigue donde estaba.
 - **Prehistoria (Agencia del tiempo)**: fuente termal de colores con costra, vaho y burbujas en el sitio de la charca; cuatro losas con pinturas rupestres, veredas pisadas, pieles secándose, taller de sílex y colmillos a la entrada de la cueva.
