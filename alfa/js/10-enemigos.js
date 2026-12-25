@@ -234,7 +234,7 @@ function updatePortal(dt) {
   for (const Q of alivePlayers()) if (d2(Q.x, Q.y, po.x, po.y) < 48 * 48) { travelTo(po.to); return; }
 }
 const bajoCopa = (x, y, m) => ftOn() && (FT_DATA[curBiome].copa || []).some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + m);   // la foto tiene ahí un árbol que lo taparía
-const TVA_NO = { prehistoria: [[424, 392, 60], [600, 236, 60], [930, 250, 56], [690, 1330, 56]] };   // pinturas rupestres (arte/agencia.py PIN): la puerta no las tapa
+const TVA_NO = { oficina: [[800, 1420, 110]], prehistoria: [[424, 392, 60], [600, 236, 60], [930, 250, 56], [690, 1330, 56]] };   // pinturas rupestres (arte/agencia.py PIN): la puerta no las tapa
 function spawnTvaDoor() {
   const live = alivePlayers(); if (!live.length) return;
   const eras = Object.keys(ERAS).filter(k => k !== curEra);

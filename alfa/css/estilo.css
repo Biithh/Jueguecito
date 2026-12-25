@@ -579,7 +579,7 @@ body.paseo #tbPause{top:calc(48px + env(safe-area-inset-top));width:36px;height:
 @media (min-height:521px){.fpj{display:flex;flex-direction:column;align-items:center}.fpj .fh{width:100%;margin:auto 0;padding:6px 0}.fpj .fh canvas{width:66px;height:66px}.fpj .fh em{margin-top:3px}}
 @media (min-width:1700px) and (min-height:940px){#over>*,#pause>*,#options>*{zoom:1.28}}
 @media (min-height:900px){#over .fder .uplist{max-height:min(30vh,300px)}}
-@media (max-height:820px) and (min-width:641px) and (min-height:521px){.opts label:has(input[type=range]){padding:8px 0}}@media (max-height:520px){.opts label:has(input[type=range]){padding:6px 0}}
+@media (max-height:820px) and (min-width:641px) and (min-height:521px){.opts label:has(input[type=range]){padding:8px 0}}@media (max-height:520px){.opts label:has(input[type=range]){padding:11px 0;gap:14px}}
 @media (min-height:900px){#pause .fder .uplist{max-height:430px}}
 
 @media (max-height:520px){#menu .detail.holg .dd{font-size:13px!important;line-height:1.36!important;margin-top:5px!important}#menu .detail.holg .abt{margin-top:8px}#menu .detail.holg .abt button{padding:5px 4px;font-size:12px}#menu .detail.holg .abt canvas,#menu .detail.holg .abt i{width:38px;height:38px}#menu .detail.holg .abt i .ic3{width:22px;height:22px}#menu .detail.holg .abd{margin-top:8px;font-size:13.8px;line-height:1.38;padding:8px 13px 10px}#menu .detail.holg .abd b{font-size:15.5px}}

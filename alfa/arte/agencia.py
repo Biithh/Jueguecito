@@ -1036,7 +1036,7 @@ def de_reloj():   # el gran reloj, partido y hundido, con la esfera agrietada y 
                 for a0, a1, c, m in ((0, 40, '#b8862f', gold()), (40, 110, '#8a5a34', wood()), (110, 204, '#d8c49a', wood()), (204, 236, '#a87a2c', gold())):
                     g = circle(C, C, a1, 80).difference(circle(C, C, a0, 60)) if a0 else circle(C, C, a1); [B(m).add(prism(Polygon(k.buffer(-.3).simplify(.3).exterior) if k.buffer(-.3).geom_type == 'Polygon' else Polygon(k.exterior), -16, z, 1.2), jit(mix(c, '#2a2420', .25), .05)) for k in polys(p.intersection(g)) if k.area > 20]
                 [B(wood()).add(prism(k, z-1, z+1.6, .5), '#2a1810') for i, a in doce() for k in polys(p.buffer(-1).intersection(shapely.affinity.rotate(sbox(C+136, C-(8 if i % 3 == 0 else 5), C+184, C+(8 if i % 3 == 0 else 5)), math.degrees(a), origin=(C, C))))]
-def de_edificio(x, y, w, d, r, sd):   # casa de pisos abierta en canal: habitaciones a la vista, muros rotos y un resto de azotea
+def de_edificio(x, y, w, d, r, sd, uso='casa'):   # edificio abierto en canal: habitaciones a la vista, muros rotos y un resto de azotea. uso: casa | aula | tienda | cafe
     R = random.Random(sd); cx, cy = w*.46, d*.42; M_ = math.hypot(w, d)
     def alto(u, v): return min(66, max(0, (math.hypot(u-cx, v-cy)/M_-.17)*150+R.uniform(-9, 9)))
     def muro(a, b, g, col, hmax=66):
@@ -1045,7 +1045,7 @@ def de_edificio(x, y, w, d, r, sd):   # casa de pisos abierta en canal: habitaci
             t = (k+.5)/n; u, v = a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t; h = min(hmax, alto(u, v)); h = min(h, 22) if g > 9 and k % 5 in (2, 3) else h
             if h > 7: B(stone()).add(tr(cbox(L/n+.6, g, h, 1.4), u, v, 7, rot=an), pick([col, mix(col, '#2a2420', .12)], .04)); h > 44 and B(stone()).add(tr(cbox(L/n-1, g-3, 2, .6), u, v, 7+h, rot=an), mix(col, '#ffffff', .22)); g > 9 and 15 < h <= 22 and B(glass('#bfe0ea', .04)).add(tr(cbox(L/n*.7, 1.6, R.uniform(8, 20), .3), u, v, 7+h, rot=an), '#cfeaf2')
     def en():
-        B(stone()).add(tr(cbox(w+10, d+10, 8, 2), 0, 0), '#6a625a'); mu, mv = R.uniform(-.08, .08)*w, R.uniform(-.06, .1)*d; SU = [('#a8744a', '#99683f', wood), ('#d8d0c0', '#5a7a86', gloss), ('#8a5a48', '#94634f', cloth), ('#c8b890', '#b0a078', wood)]; R.shuffle(SU); ESQ = [(-w/2, -d/2, mu, mv), (mu, -d/2, w/2, mv), (-w/2, mv, mu, d/2), (mu, mv, w/2, d/2)]
+        B(stone()).add(tr(cbox(w+10, d+10, 8, 2), 0, 0), '#6a625a'); mu, mv = R.uniform(-.08, .08)*w, R.uniform(-.06, .1)*d; SU = [('#a8744a', '#99683f', wood), ('#d8d0c0', '#5a7a86', gloss), ('#8a5a48', '#94634f', cloth), ('#c8b890', '#b0a078', wood)]; R.shuffle(SU); SU = dict(casa=SU, aula=[('#a87c4c', '#96693c', wood)]*4, tienda=[('#dcd8cc', '#b4c4c4', gloss)]*4, cafe=[('#e6e0d0', '#34343c', gloss)]*4)[uso]; ESQ = [(-w/2, -d/2, mu, mv), (mu, -d/2, w/2, mv), (-w/2, mv, mu, d/2), (mu, mv, w/2, d/2)]
         for (x0, y0, x1, y1), (c1, c2, m) in zip(ESQ, SU):
             nx, ny = max(1, round((x1-x0-12)/17)), max(1, round((y1-y0-12)/17))
             for i in range(nx):
@@ -1054,10 +1054,27 @@ def de_edificio(x, y, w, d, r, sd):   # casa de pisos abierta en canal: habitaci
                     if math.hypot(u-cx, v-cy) > M_*.13+R.uniform(-9, 14) and R.random() > .05: B(m()).add(tr(cbox((x1-x0-12)/nx-.9, (y1-y0-12)/ny-.9, 2.4, .5), u, v, 7), jit(mix(c1 if (i+j) % 2 else c2, '#3a322c', R.uniform(.05, .3)), .03))
         col = ['#b89a80', '#a8a094', '#b8806a', '#9aa08c'][sd//4 % 4]
         for a, b in (((-w/2, -d/2), (w/2, -d/2)), ((w/2, -d/2), (w/2, d/2)), ((w/2, d/2), (-w/2, d/2)), ((-w/2, d/2), (-w/2, -d/2))): muro(a, b, 12, col)
-        muro((mu, -d/2+6), (mu, mv-22), 6, '#d8ccb8', 52); muro((mu, mv+20), (mu, d/2-6), 6, '#d8ccb8', 52); muro((-w/2+6, mv), (mu-24, mv), 6, '#d8ccb8', 52); muro((mu+22, mv), (w/2-6, mv), 6, '#d8ccb8', 52)
+        if uso == 'aula': muro((mu+w*.03, -d/2+6), (mu+w*.03, mv-16), 6, '#d8ccb8', 52)
+        if uso == 'casa': muro((mu, -d/2+6), (mu, mv-22), 6, '#d8ccb8', 52); muro((mu, mv+20), (mu, d/2-6), 6, '#d8ccb8', 52); muro((-w/2+6, mv), (mu-24, mv), 6, '#d8ccb8', 52); muro((mu+22, mv), (w/2-6, mv), 6, '#d8ccb8', 52)
         X0, Y0 = -w/2, -d/2   # muebles que se quedaron
-        B(wood()).add(tr(cbox(34, 52, 9, 2), mu+34, Y0+42, 9), '#7a4d30'); B(cloth()).add(tr(cbox(31, 49, 7, 3), mu+34, Y0+42, 17), '#e4dccb'); B(cloth()).add(tr(cbox(32, 32, 4, 3), mu+34, Y0+52, 22), ['#4a6a9a', '#a8483a', '#5a8a5a', '#c8923a'][sd//4 % 4]); B(cloth()).add(tr(cbox(22, 11, 5, 3), mu+34, Y0+22, 23), '#f4eee0')
-        B(cloth()).add(tr(cbox(22, 56, 13, 4), X0+26, (mv+d/2)/2, 9), '#a8553a'); B(cloth()).add(tr(cbox(8, 56, 24, 4), X0+17, (mv+d/2)/2, 9), '#96482f'); B(wood()).add(tr(cbox(24, 34, 11, 2), X0+58, (mv+d/2)/2, 9, rot=.2), '#8a5a34'); B(gloss()).add(tr(cbox(18, 13, 11, 2), X0+58, (mv+d/2)/2, 20, rot=.3), '#2a2a30')
+        if uso == 'casa':
+            B(wood()).add(tr(cbox(34, 52, 9, 2), mu+34, Y0+42, 9), '#7a4d30'); B(cloth()).add(tr(cbox(31, 49, 7, 3), mu+34, Y0+42, 17), '#e4dccb'); B(cloth()).add(tr(cbox(32, 32, 4, 3), mu+34, Y0+52, 22), ['#4a6a9a', '#a8483a', '#5a8a5a', '#c8923a'][sd//4 % 4]); B(cloth()).add(tr(cbox(22, 11, 5, 3), mu+34, Y0+22, 23), '#f4eee0')
+            B(cloth()).add(tr(cbox(22, 56, 13, 4), X0+26, (mv+d/2)/2, 9), '#a8553a'); B(cloth()).add(tr(cbox(8, 56, 24, 4), X0+17, (mv+d/2)/2, 9), '#96482f'); B(wood()).add(tr(cbox(24, 34, 11, 2), X0+58, (mv+d/2)/2, 9, rot=.2), '#8a5a34'); B(gloss()).add(tr(cbox(18, 13, 11, 2), X0+58, (mv+d/2)/2, 20, rot=.3), '#2a2a30')
+        elif uso == 'aula':   # pupitres, la pizarra en el suelo con la última lección y el globo terráqueo
+            for k, (u, v) in enumerate([(X0+w*(.14+.2*i), Y0+d*(.6+.2*j)) for j in range(2) for i in range(3)]+[(X0+w*.66, Y0+d*.46), (X0+w*.44, Y0+d*.44)]):
+                g = R.uniform(-.2, .2)+(.9 if k == 4 else 0); grupo(lambda: (B(wood()).add(tr(cbox(30, 18, 3, 1), 0, 0, 20), '#c8965a'), [B(metal()).add(tr(cbox(3, 3, 12, .5), s*12, q*6, 9), '#5a5a60') for s in (-1, 1) for q in (-1, 1)], B(gloss()).add(tr(cbox(15, 14, 9, 2), 0, 20, 9), ['#d8743a', '#4a86a8', '#5a9a5a'][k % 3]), B(gloss()).add(tr(cbox(15, 4, 18, 1.5), 0, 27, 9), ['#d8743a', '#4a86a8', '#5a9a5a'][k % 3]), B(cloth()).add(tr(cbox(10, 13, .8, .2), R.uniform(-6, 6), 0, 23, rot=R.uniform(-.4, .4)), '#f4f0e4')), u, v, 0, g)
+            B(wood()).add(tr(cbox(88, 46, 4, 1.4), X0+w*.8, Y0+d*.2, 10, rot=.12), '#8a5a34'); B(cloth()).add(tr(cbox(80, 38, 1.4, .3), X0+w*.8, Y0+d*.2, 13.6, rot=.12), '#2c5a48'); [B(cloth(), True).add(tube([(X0+w*.8-32+k*16, Y0+d*.2-9+k*2, 15.4), (X0+w*.8-22+k*16, Y0+d*.2-8+k*2, 15.4)], 1, 5), '#f4f4ec') for k in range(4)]; B(cloth(), True).add(tr(torus(9, 1, 24, 5), X0+w*.86, Y0+d*.26, 15.2), '#f4f4ec')
+            B(gloss(), True).add(tr(ball(11, 20), X0+w*.93, Y0+d*.42, 20), '#3f86b8'); [f_E(X0+w*.93+a, Y0+d*.42+b, 28, 4.4, 3.4, 2.4, '#6aa84a', cloth()) for a, b in ((-3, -2), (4, 3))]
+        elif uso == 'tienda':   # estanterías con lo que nadie llegó a llevarse, mostrador, nevera y un carro volcado
+            GE = ['#d8483a', '#e8b43a', '#4a8ac0', '#5aa05a', '#e8e0d0', '#c86a9a']
+            for k, v in enumerate((Y0+d*.2, Y0+d*.38)):
+                L_ = w*.4; u0 = X0+w*.72; B(metal()).add(tr(cbox(L_, 15, 22, 1.5), u0, v, 9), '#8a929a'); [B(gloss()).add(tr(cbox(R.uniform(6, 9), 9, R.uniform(5, 10), 1.4), u0-L_/2+7+i*10.5, v, 31), GE[R.randrange(6)]) for i in range(int(L_/10.5)) if R.random() > .28]
+            B(wood()).add(tr(cbox(16, 62, 21, 3), X0+w*.36, Y0+d*.77, 9), '#a8743a'); B(gloss()).add(tr(cbox(12, 15, 11, 2), X0+w*.36, Y0+d*.7, 30), '#3a3e46'); B(gloss()).add(tr(cbox(24, 40, 34, 3), X0+20, Y0+d*.8, 9), '#e4ecf0'); B(glass('#9ad0e8', .05)).add(tr(cbox(18, 34, 1.4, .4), X0+20, Y0+d*.8, 43), '#a8d8ea')
+            grupo(lambda: ([B(metal(), True).add(tube([(-16, y_, 12), (16, y_, 12)], 1.1, 5), '#c4ccd4') for y_ in (-10, -5, 0, 5, 10)], [B(metal(), True).add(tube([(x_, -10, 13), (x_, 10, 13)], 1.1, 5), '#c4ccd4') for x_ in (-16, -8, 0, 8, 16)], B(gloss(), True).add(tube([(-22, -11, 17), (-22, 11, 17)], 2, 8), '#d8483a')), X0+w*.54, Y0+d*.66, 0, .6); [f_E(X0+w*R.uniform(.42, .7), Y0+d*R.uniform(.52, .84), 13, 4, 4, 4, GE[k % 6], gloss()) for k in range(9)]
+        else:   # cafetería: barra con taburetes, veladores y una taza enorme que fue el letrero
+            B(wood()).add(tr(cbox(w*.42, 20, 24, 3), X0+w*.76, Y0+32, 9), '#7a4a2a'); B(gloss()).add(tr(cbox(w*.44, 24, 3, 1.4), X0+w*.76, Y0+32, 33), '#d8c8b0'); [(B(metal(), True).add(tr(cyl(2.4, 12, 10, .4), X0+w*.6+k*24, Y0+56, 9), '#8a8a90'), B(gloss(), True).add(tr(cyl(8, 4, 24, 1.6), X0+w*.6+k*24, Y0+56, 20), '#c8402e')) for k in range(4)]; B(metal()).add(tr(cbox(30, 16, 17, 3), X0+w*.68, Y0+31, 36), '#b8bcc4'); [B(gloss(), True).add(tr(lathe([(3.4, 0), (4.6, 6), (3.6, 6), (3, 1.4)], 16), X0+w*.8+k*11, Y0+31, 36), '#ffffff') for k in range(3)]
+            for k, (u, v) in enumerate(((X0+w*.14, Y0+d*.74), (X0+w*.32, Y0+d*.8), (X0+w*.5, Y0+d*.66))): B(gloss(), True).add(tr(cyl(15, 3, 36, 1.2), u, v, 26), '#f0ece0'); B(metal(), True).add(tr(cyl(2.6, 17, 12, .4), u, v, 9), '#6a6a70'); [B(cloth(), True).add(tr(cyl(8, 11, 24, 2), *pol(k+s*2.1, 24, u, v), 9), '#c8402e' if s else '#e8b43a') for s in range(3)]
+            grupo(lambda: (B(gloss(), True).add(tr(lathe([(16, 0), (22, 10), (23, 25), (19, 25), (17, 16)], 36), 0, 0), '#f4f0e8'), B(gloss(), True).add(tr(cyl(19, 2, 36, .4), 0, 0, 19), '#5a3418'), B(gloss(), True).add(tr(torus(9, 3.2, 26, 9), 27, 0, 13, tilt=('X', 1.57)), '#f4f0e8')), X0+w*.7, Y0+d*.72, 7, .5)
         A = irreg(Polygon([(X0-4, Y0-4), (X0+w*.44, Y0-4), (X0+w*.36, Y0+d*.3), (X0+w*.16, Y0+d*.44), (X0-4, Y0+d*.5)]), -5, 6, sd, 14, 4); slab(A, 70, 78, '#8f867a', stone(), 1.6); slab(A.difference(A.buffer(-7)).intersection(sbox(X0-5, Y0-5, X0+9, Y0+d)).union(A.intersection(sbox(X0-5, Y0-5, X0+w, Y0+7))), 78, 86, '#a89e90', stone(), 1.4)
         for t in np.arange(0, A.exterior.length, 11):
             u = A.exterior.interpolate(t)
@@ -1094,11 +1111,18 @@ def de_brocal():   # brocal roto alrededor del reloj: tapa el corte del suelo y 
         q, r, s = RNG.uniform(0, TAU), RNG.choice([RNG.uniform(262, 284), RNG.uniform(262, 272)]), RNG.uniform(3, 8.5)
         if min(abs((q-g+math.pi) % TAU-math.pi) for g in gr) < .07: continue
         x, y = pol(q, r); B(stone()).add(tr(rock(s, .7), x, y, gz(x, y)+s*.25, rot=RNG.uniform(0, 6)), pick(['#7a6e64', '#8a7d70', '#574e48', '#94604c'], .06))
+def de_casas():   # cuatro ruinas distintas. Primero se montan en falso las de antes: gastan el mismo azar y así todo lo demás del mapa cae donde estaba
+    n0 = {k: (len(b.V), len(b.S), b.nv) for k, b in BS.items()}; d0 = {k: len(v) for k, v in DATA.items() if isinstance(v, list)}; [de_edificio(*q) for q in ((600, 210, 250, 170, 0, 4), (1410, 460, 210, 230, 0, 8), (150, 1130, 180, 230, 0, 12), (780, 1420, 270, 170, 0, 16))]
+    for k in list(BS):
+        b = BS[k]; n, m_, nv = n0.get(k, (0, 0, 0)); [q.__delitem__(slice(n, None)) for q in (b.V, b.I, b.N, b.C, b.S, b.Nr)]; b.nv = nv
+        if not n: del BS[k]
+    [DATA[k].__delitem__(slice(n, None)) for k, n in d0.items()]; st, sn = RNG.getstate(), NR.bit_generator.state
+    de_edificio(600, 210, 250, 170, 0, 4); de_edificio(1410, 460, 230, 210, math.pi/2, 8, 'aula'); de_edificio(150, 1130, 230, 180, -math.pi/2, 12, 'tienda'); de_edificio(780, 1420, 270, 170, math.pi, 16, 'cafe'); RNG.setstate(st); NR.bit_generator.state = sn
 def de_todo():
     [de_crater(*c, meteor=i == 0) for i, c in enumerate(CRA)]
     for i in range(7):   # grietas de lava que salen del reloj
         a = i*TAU/7+.35; P_ = [pol(a+RNG.uniform(-.1, .1), q) for q in range(238, 420+RNG.randint(0, 200), 44)]; g = LineString(P_); K = Polygon([(p.x-math.sin(a)*w, p.y+math.cos(a)*w) for p, w in [(g.interpolate(t, normalized=True), 6*(1-t)+.8) for t in np.linspace(0, 1, 12)]]+[(p.x+math.sin(a)*w, p.y-math.cos(a)*w) for p, w in [(g.interpolate(t, normalized=True), 6*(1-t)+.8) for t in np.linspace(1, 0, 12)]]).buffer(0); drape(K, lambda X, Y: np.maximum(M.hf(X, Y), 5), 1.6, '#ff8a2a', glow(4), 18); luz(*P_[1], 70, '255,120,50', .3)
-    de_edificio(600, 210, 250, 170, 0, 4); de_edificio(1410, 460, 210, 230, 0, 8); de_edificio(150, 1130, 180, 230, 0, 12); de_edificio(780, 1420, 270, 170, 0, 16); de_edificio(100, 560, 150, 130, 0, 19) if False else None
+    de_casas()
     for x, y, r, c in ((180, 730, .15, '#c8372c'), (430, 870, -.2, '#3f6a9a'), (1180, 730, 2.9, '#d8a23a'), (1430, 880, .4, '#5a8a5a'), (1080, 560, 1.1, '#a8b0b8'), (560, 1090, 1.9, '#8a4a7a')): de_coche(x, y, r, c)
     for x, y in ((300, 620), (560, 640), (1300, 620), (560, 980), (1060, 990), (1500, 1010), (1020, 1220), (870, 260)):   # bidones ardiendo
         z = gz(x, y); B(mat('oxido', .9, noise=.5, nscale=9), True).add(tr(lathe([(16, 0), (16, 10), (17.4, 12), (16, 14), (16, 26), (17.4, 28), (16, 30), (16, 38), (13, 38), (13, 30)], 24), x, y, z), pick(['#8a4a2c', '#5a6a5a', '#7a3a28'])); B(glow(6), True).add(tr(cyl(12, 2, 16, .4), x, y, z+30), '#ff8a2a'); lamp(x, y, z+58, '#ff9a48', 8, 12); sol(x, y, 17); luz(x, y, 160, '255,140,60', .35); DATA['fuego'].append([x, y, 12])

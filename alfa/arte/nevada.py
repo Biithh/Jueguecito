@@ -20,7 +20,7 @@ def posa(rgb, al, som, rel):   # nieve de cantidad `al` (0-1) con la sombra `som
     luz = np.clip(som, .3, 1.12)[..., None]; fria = np.array([.80, .93, 1.14], np.float32); cal = np.array([1.0, .995, .985], np.float32)
     t = np.clip((luz - .45) / .5, 0, 1); col = (fria * (1 - t) + cal * t) * (.30 + .66 * luz) * (1 + rel[..., None])
     a = al[..., None]; return rgb * (1 - a) + np.clip(col, 0, 1) * a
-JUEGOS = [(0, 1424, 1262, 0), (1, 1496, 1292, .25), (2, 1955, 118, .22), (3, 655, 1262, 0), (4, 2140, 430, 0), (5, 1326, 1306, -.1)]   # pieza de nieve_juegos.py, x, y (mundo) y giro
+JUEGOS = [(0, 1424, 1262, 0), (1, 1496, 1292, .25), (2, 1955, 118, .22), (3, 703, 1262, 0), (4, 2140, 430, 0), (5, 1326, 1306, -.1)]   # pieza de nieve_juegos.py, x, y (mundo) y giro
 def pisadas(h, w, k):   # lo hundido (0-1) y lo levantado en la nieve de los jardines: huellas, ángeles, rodada de la bola, patines y bolazos. En coordenadas del mundo
     from PIL import ImageDraw; q = w / 3200; a = Image.new('L', (w, h)); b = Image.new('L', (w, h)); A, B = ImageDraw.Draw(a), ImageDraw.Draw(b); r = np.random.default_rng(5); px = lambda P: [((x + 300) * q, (y + 300) * q) for x, y in P]
     giro = lambda P, x, y, g, s=1: [(x + s * (u * np.cos(g) - v * np.sin(g)), y + s * (u * np.sin(g) + v * np.cos(g))) for u, v in P]; elip = lambda a_, b_, n=22: [(a_ * np.cos(i * 2 * np.pi / n), b_ * np.sin(i * 2 * np.pi / n)) for i in range(n)]
@@ -31,7 +31,7 @@ def pisadas(h, w, k):   # lo hundido (0-1) y lo levantado en la nieve de los jar
         for i, ((x, y), g) in enumerate(zip(C, G_)):
             m = 1 if i % 2 else -1; x += -np.sin(g) * 5 * m * s; y += np.cos(g) * 5 * m * s; g += .12 * m + r.normal(0, .07); A.polygon(px(giro(elip(5.4, 3.1), x + 1.6 * np.cos(g), y + 1.6 * np.sin(g), g, s)), 235); A.polygon(px(giro(elip(3, 2.5), x - 5.4 * s * np.cos(g), y - 5.4 * s * np.sin(g), g, s)), 215)
     def angel(x, y, g, s):   # alguien se tumbó y movió brazos y piernas
-        B.polygon(px(giro(elip(31, 35), x, y, g, s)), 90)
+        B.polygon(px(giro(elip(37, 41), x, y, g, s)), 170)
         for m in (-1, 1): A.polygon(px(giro([(0, -9)] + [((31 - 3 * (i % 3 == 0)) * np.cos(t), -9 + 31 * np.sin(t)) for i, t in enumerate(np.linspace(-.95, .75, 13) if m > 0 else np.pi - np.linspace(-.95, .75, 13))], x, y, g, s)), 215)
         A.polygon(px(giro([(-7, 6), (7, 6)] + [(36 * np.sin(t), 2 + 34 * np.cos(t)) for t in np.linspace(.62, -.62, 13)], x, y, g, s)), 215); A.polygon(px(giro([(u, v - 1) for u, v in elip(9, 16)], x, y, g, s)), 235); A.polygon(px(giro([(u, v - 24) for u, v in elip(7.4, 8)], x, y, g, s)), 235)
     angel(612, 448, -.14, .98); angel(690, 452, .2, .72); pasos([(540, 392), (556, 420), (580, 470)]); pasos([(640, 486), (668, 498), (700, 492)], .8); pasos([(720, 470), (735, 440), (728, 398)], .8)
@@ -42,9 +42,9 @@ def pisadas(h, w, k):   # lo hundido (0-1) y lo levantado en la nieve de los jar
     for o in (-17, 17):   # patines del trineo, desde la loma
         C, G_ = curva([(2290, 96), (2180, 132), (2080, 128), (1990, 124)], 3); A.line(px([(x - np.sin(g) * o, y + np.cos(g) * o) for (x, y), g in zip(C, G_)]), 205, max(2, int(4.2 * q)))
     pasos([(2010, 160), (2090, 172), (2190, 176), (2300, 140)]); pasos([(1905, 92), (1860, 104), (1822, 150)])
-    pasos([(1360, 1225), (1384, 1262), (1410, 1300), (1456, 1312), (1490, 1326)]); pasos([(1540, 1222), (1512, 1240), (1462, 1236)], .8); pasos([(560, 1330), (590, 1312), (640, 1300), (668, 1304)]); pasos([(872, 1240), (850, 1262), (858, 1300)], .85)
-    for x, y in ((760, 1300), (800, 1316), (846, 1284), (722, 1318), (884, 1310), (836, 1326)): s = r.uniform(.8, 1.2); A.polygon(px(giro(elip(6, 5), x, y, 0, s)), 210); [A.polygon(px(giro(elip(3.4, 1.3), x + 10 * s * np.cos(t), y + 10 * s * np.sin(t), t)), 120) for t in r.uniform(-1.1, 1.1, 4)]   # bolazos del fuerte
-    for x, y, d in ((1424, 1262, 40), (1496, 1292, 30), (655, 1268, 62), (1326, 1306, 26)): [A.polygon(px(giro(elip(5.2, 3), x + np.cos(t) * d * z, y + np.sin(t) * d * z * .8, r.uniform(0, 6)))   , 150) for t, z in zip(r.uniform(0, 6.3, 12), r.uniform(.72, 1.15, 12))]   # nieve pisoteada alrededor
+    pasos([(1360, 1225), (1384, 1262), (1410, 1300), (1456, 1312), (1490, 1326)]); pasos([(1540, 1222), (1512, 1240), (1462, 1236)], .8); pasos([(600, 1330), (634, 1312), (688, 1300), (716, 1304)]); pasos([(872, 1240), (850, 1262), (858, 1300)], .85)
+    for x, y in ((800, 1296), (826, 1318), (854, 1282), (776, 1324), (872, 1306), (846, 1330)): s = r.uniform(.8, 1.2); A.polygon(px(giro(elip(6, 5), x, y, 0, s)), 210); [A.polygon(px(giro(elip(3.4, 1.3), x + 10 * s * np.cos(t), y + 10 * s * np.sin(t), t)), 120) for t in r.uniform(-1.1, 1.1, 4)]   # bolazos del fuerte
+    for x, y, d in ((1424, 1262, 40), (1496, 1292, 30), (703, 1268, 62), (1326, 1306, 26)): [A.polygon(px(giro(elip(5.2, 3), x + np.cos(t) * d * z, y + np.sin(t) * d * z * .8, r.uniform(0, 6)))   , 150) for t, z in zip(r.uniform(0, 6.3, 12), r.uniform(.72, 1.15, 12))]   # nieve pisoteada alrededor
     f = lambda i, s: G(np.asarray(i, np.float32) / 255, s * k); hu = f(a, .34); return hu, np.clip(f(b, .9) - hu, 0, 1)
 def posa_juegos(o, k):   # las piezas modeladas, con su sombra en la nieve (el sol viene de arriba a la izquierda)
     p = Image.open(os.environ.get('JUEGOS') or 'nieve_juegos.png').convert('RGBA'); c = p.height; q = o.width / 3200; m = round(150 * q)
