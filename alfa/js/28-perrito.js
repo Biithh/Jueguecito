@@ -42,7 +42,7 @@ function jkGrab(b, e) {   // atrapa: la mano se cierra con un ¡PAF!, anillo de 
 
 // ---------------------------------------------------------------- 3) BRAZO MARTILLO: el brazo se convierte en un martillo gigante
 function drawJakeHammer(Q, cx, cy) {
-  const dt = game.t - Q.jkHam; if (!(dt >= 0 && dt < 0.75)) return;
+  const dt = game.t - Q.jkHam; if (!(dt >= 0 && dt < 0.95)) return;
   const st = Q._jk || (Q._jk = {}), hx = Q.jkHx, hy = Q.jkHy;
   if (dt >= 0.07 && st.ham !== Q.jkHam) {   // golpe: estrella enorme, grietas, polvo, piedras y temblor
     st.ham = Q.jkHam; jkPow(hx, hy, 70, 0.35); rkRing(hx, hy, 20, 130, 0.4, 9, JK_RGB, 4); rkRing(hx, hy, 10, 90, 0.25, 4, '255,255,255', 0);
@@ -50,18 +50,19 @@ function drawJakeHammer(Q, cx, cy) {
     for (let i = 0; i < 7; i++) rkChunk(hx, hy, Math.random() * TAU, rand(120, 240), '#78716c'); game.shake = Math.max(game.shake, 8);
   }
   const g = ctx, x = Q.x - cx, y = Q.y - cy, tx = hx - cx, ty = hy - cy;
-  // altura del martillo: cae (0–0,07 s), se aplasta, rebota un poco y vuelve encogiéndose
-  const z = dt < 0.07 ? (1 - dt / 0.07) * 90 : dt < 0.35 ? Math.abs(Math.sin((dt - 0.07) * 18)) * 10 * (1 - (dt - 0.07) / 0.28) : 0;
-  const back = dt > 0.4 ? rkOut((dt - 0.4) / 0.35) : 0, hxs = tx + (x - tx) * back, hys = ty + (y - ty) * back - z, sq = dt >= 0.07 && dt < 0.2 ? 1 + 0.35 * (1 - (dt - 0.07) / 0.13) : 1, sc = 1 - back * 0.7;
-  g.lineCap = 'round';
-  g.strokeStyle = JK_D; g.lineWidth = 12; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + hxs) / 2, (y + hys) / 2 - 30, hxs, hys); g.stroke();
-  g.strokeStyle = JK_Y; g.lineWidth = 8; g.stroke();
-  g.globalAlpha = 0.35 * (1 - z / 100); g.fillStyle = '#000'; g.beginPath(); g.ellipse(tx + (x - tx) * back, ty + (y - ty) * back + 4, 34 * sc, 18 * sc, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
-  g.save(); g.translate(hxs, hys); g.rotate(Math.atan2(ty - y, tx - x) + Math.PI / 2); g.scale(sc * sq * 1.3, sc / sq * 1.3);
-  g.fillStyle = JK_Y; g.strokeStyle = JK_D; g.lineWidth = 3;
-  const rr = (x0, y0, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, r); else g.rect(x0, y0, w, h); };
-  rr(-30, -16, 60, 32, 8); g.fill(); g.stroke(); g.fillStyle = 'rgba(254,243,199,.7)'; rr(-26, -13, 52, 8, 4); g.fill();
-  g.fillStyle = JK_D; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * 30, 0, 4, 14, 0, 0, TAU); g.fill(); }
+  // altura del martillo: cae (0–0,07 s), se aplasta, rebota un poco, se queda clavado y vuelve encogiéndose
+  const z = dt < 0.07 ? (1 - dt / 0.07) * 90 : dt < 0.35 ? Math.abs(Math.sin((dt - 0.07) * 18)) * 12 * (1 - (dt - 0.07) / 0.28) : 0;
+  const back = dt > 0.6 ? rkOut((dt - 0.6) / 0.35) : 0, hxs = tx + (x - tx) * back, hys = ty + (y - ty) * back - z, sq = dt >= 0.07 && dt < 0.22 ? 1 + 0.3 * (1 - (dt - 0.07) / 0.15) : 1, sc = (1 - back * 0.72) * (1 + z / 260);
+  if (dt > 0.07) efGrieta(g, tx, ty, 118, Math.min(1, (0.95 - dt) * 4), 0.7, Math.min(1, (dt - 0.07) / 0.12));
+  const an = Math.atan2(ty - y, tx - x), mx = (x + hxs) / 2, my = (y + hys) / 2 - 26 * (1 - back), brazo = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(mx, my, hxs, hys); g.stroke(); };
+  g.globalAlpha = 0.38 * (1 - z / 130); g.fillStyle = '#1a1206'; g.beginPath(); g.ellipse(tx + (x - tx) * back + 6, ty + (y - ty) * back + 10, 62 * sc, 40 * sc, an + Math.PI / 2, 0, TAU); g.fill(); g.globalAlpha = 1;
+  g.lineCap = 'round'; brazo(21, '#5c3a08'); brazo(16, '#c98a16'); g.save(); g.translate(0, -1.6); brazo(11, '#f6bd32'); g.translate(0, -2.4); brazo(3, 'rgba(255,240,190,.75)'); g.restore();
+  g.save(); g.translate(hxs, hys); g.rotate(an); g.scale(sc / sq * 1.12, sc * sq * 1.12);   // mazo tumbado, atravesado al brazo: cilindro de goma con dos topes
+  const caja = (x0, y0, w, h, r) => { g.beginPath(); g.roundRect(x0, y0, w, h, r); }, lz = g.createLinearGradient(-30, 0, 30, 0); for (const [q, c] of [[0, '#a86a0c'], [0.2, '#e09a1c'], [0.46, '#ffd24a'], [0.62, '#ffeeb0'], [0.74, '#fbc53c'], [1, '#b8780f']]) lz.addColorStop(q, c);
+  g.lineJoin = 'round'; g.strokeStyle = '#5c3a08'; g.lineWidth = 5; caja(-27, -46, 54, 92, 12); g.stroke(); g.fillStyle = lz; g.fill();
+  for (const k of [-1, 1]) { g.lineWidth = 5; caja(-32, k > 0 ? 36 : -56, 64, 20, 9); g.stroke(); g.fillStyle = lz; g.fill(); g.strokeStyle = 'rgba(92,58,8,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-31, k * 36); g.lineTo(31, k * 36); g.stroke(); g.strokeStyle = '#5c3a08'; }
+  g.fillStyle = '#c98a16'; g.beginPath(); g.ellipse(-24, 0, 9, 14, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(92,58,8,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(-26, 0, 15, -1.2, 1.2); g.stroke();   // donde el brazo se hace mazo
+  g.strokeStyle = 'rgba(255,250,225,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, -26); g.lineTo(8, -2); g.moveTo(8, 8); g.lineTo(8, 12); g.stroke();
   g.restore();
 }
 
