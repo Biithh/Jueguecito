@@ -3,6 +3,11 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Ideas de la alfa adaptadas a la beta (25-12-2026)
+- Hecho a nuestra manera: Navidad en la isla, móvil en vertical, textos con los botones de la pantalla, borde del personaje en las hordas y tres técnicas que casi no se veían (champiñón de Mario, granada de Bakugo, espejo de Badeline).
+- Probado: los 330 personajes con el motor propio sin errores; en línea (dos páginas), el invitado ve las técnicas nuevas y las máquinas de Grok, Meta AI, Perplexity e Ingeniero.
+- **Sin comprobar**: móvil y tarjeta gráfica reales.
+
 ## Motor gráfico propio (25-12-2026, beta)
 - `motor.js`, `trazador.js`, capas en la gráfica (luz, halos, agua, copas), ajuste, informe y programa de Windows 2.
 - Comparado con el navegador en 34 mapas, jefe, base, portal, cápsula, glaciar, tiempo parado, dominio y película antigua: iguales salvo el suavizado. Los 330 personajes hacen ataque, habilidad, C y ulti sin errores. En línea, bien en dos páginas.

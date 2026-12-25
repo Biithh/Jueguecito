@@ -2867,10 +2867,10 @@ function drawHud() { Terreno.cierra();
     let f = 0, col = '#4ade80', tx = '';
     if (c.id === 'taladro') { const sp = P.spiral || 0, cap = P.spiralInf ? 1e9 : 525; f = Math.min(1, sp / 525); tx = `Poder espiral ${Math.floor(sp)} · +${Math.round(Math.min(P.spiralInf ? 99 : 1.5, sp / 200) * 100)} % de daño`; if (sp >= cap) tx += ' (máx.)'; }
     if (c.id === 'remolino') { f = P.aku > 0 ? P.aku / 6 : (P.fruit || 0) / (P.fruitNeed || 30); col = P.aku > 0 ? '#fde047' : '#f97316'; tx = P.aku > 0 ? `¡Invencible! ${P.aku.toFixed(1)} s` : `Frutas ${P.fruit || 0}/${P.fruitNeed || 30} · Máscaras ${P.masks || 0}/3`; }
-    if (c.id === 'espartano') { f = P.rage > 0 ? 1 : P.axeState === 'hand' ? 1 : 0.3; col = P.rage > 0 ? '#f97316' : '#7dd3fc'; tx = P.rage > 0 ? `¡Furia! ${P.rage.toFixed(1)} s` : P.axeState === 'hand' ? 'Hacha en la mano' : P.axeState === 'back' ? 'El hacha vuelve…' : 'Hacha lanzada · clic derecho para llamarla'; }
+    if (c.id === 'espartano') { f = P.rage > 0 ? 1 : P.axeState === 'hand' ? 1 : 0.3; col = P.rage > 0 ? '#f97316' : '#7dd3fc'; tx = P.rage > 0 ? `¡Furia! ${P.rage.toFixed(1)} s` : P.axeState === 'hand' ? 'Hacha en la mano' : P.axeState === 'back' ? 'El hacha vuelve…' : dedos('Hacha lanzada · clic derecho para llamarla'); }
     if (c.id === 'omni') { const al = P.alien >= 0 ? ALIENS[P.alien] : null; f = al ? (P.ultimate > 0 ? 1 : P.alienT / (20 * (P.omniLong || 1) + (P.omniExtra || 0))) : P.omniCd > 0 ? 1 - P.omniCd / 6 : 1; col = al ? '#22c55e' : '#64748b'; tx = P.alienX ? 'ALIEN X' : al ? `${al.name}${P.ultimate > 0 ? ' definitivo' : ` · ${Math.ceil(P.alienT)} s`}` : P.omniCd > 0 ? `Reloj recargándose (${Math.ceil(P.omniCd)} s)` : 'Clic derecho: transformarse'; }
     if (c.id === 'thanos') { const n = (P.stones || []).length, ak = activeStone(); f = n / 6; col = ak ? STONES[ak].col : '#a855f7'; tx = n >= 6 ? `¡6 gemas! Q: chasquido · Activa: ${STONES[ak].name} (C)` : n ? `Gemas ${n}/6 · Activa: ${STONES[ak].name}` + (n > 1 ? ' (C para cambiar)' : '') : 'Gemas 0/6 · viaja por los portales'; }
-    if (c.id === 'isaac') { f = P.brimC || 0; col = '#dc2626'; tx = f >= 0.6 ? '¡Suelta para disparar el rayo!' : 'Mantén el clic para cargar el Azufre'; }
+    if (c.id === 'isaac') { f = P.brimC || 0; col = '#dc2626'; tx = f >= 0.6 ? '¡Suelta para disparar el rayo!' : dedos('Mantén el clic para cargar el Azufre'); }
     if (c.id === 'reyhielo') { const rg = P.iceRageT >= 0 ? P.iceRageT : -1; f = rg >= 0 ? 1 - rg / (P.iceRageL || 8) : 0; col = rg >= 0 ? '#f87171' : '#7dd3fc'; tx = rg >= 0 ? `¡Tormenta de Rabia Helada! ${Math.max(0, (P.iceRageL || 8) - rg).toFixed(1)} s` : 'Frío acumulado: 8 golpes = cubo de hielo'; }
     if (c.id === 'gunter') { f = P.orga > 0 ? P.orga / (12 + (P.orgaLong || 0)) : 0; col = '#34d399'; tx = P.orga > 0 ? `ORGALORG ${P.orga.toFixed(1)} s` : 'Wenk'; }
     if (c.id === 'tron') { f = P.cycle > 0 ? P.cycle / (9 + (P.cycleLong || 0)) : 0; col = '#22d3ee'; tx = P.cycle > 0 ? `Moto de luz ${P.cycle.toFixed(1)} s` : 'Fin de línea'; }
@@ -3053,7 +3053,7 @@ function drawWeaponBox() {
   if(c.mito){ctx.fillText(c.name+" · "+SKD[c.skin]?.name,VW-238,ay-58);line2(c.weapon,["Triple abanico","Perfora 4 objetivos","Mano "+((P.chord||0)%4+1)+" / 4","Arco de 147 px","Hasta 3 objetivos","Acorde "+((P.chord||0)%4+1)+" / 4"][c.mi]);return}
   if (c.kind === 'gun' && c.mag > 0) {
     if (ultBuff('dragon') || P.permDragon) { ctx.fillText('¡Aliento de dragón!', VW - 238, ay - 58); line2('Munición infinita', 'Perdigones de fuego', '#f97316'); return; }
-    if (P.minigun) { ctx.fillText('Minigun', VW - 238, ay - 58); line2('Munición infinita', 'Mantén el clic', '#a3e635'); return; }
+    if (P.minigun) { ctx.fillText('Minigun', VW - 238, ay - 58); line2('Munición infinita', dedos('Mantén el clic'), '#a3e635'); return; }
     ctx.fillText(MOBILE ? 'Munición' : 'Munición · R recarga', VW - 238, ay - 58);
     const ms = magSize();
     ctx.textAlign = 'right';
@@ -3074,7 +3074,7 @@ function drawWeaponBox() {
       }
     }
   } else if (c.id === 'tinta') {
-    ctx.fillText('Disparo · clic derecho para cambiar', VW - 238, ay - 58);
+    ctx.fillText(dedos('Disparo · clic derecho para cambiar'), VW - 238, ay - 58);
     const s = INK_SHOTS[P.shotIdx];
     line2(s.name, '', s.color);
     INK_SHOTS.forEach((sh, i) => {
@@ -3084,15 +3084,15 @@ function drawWeaponBox() {
     });
     ctx.globalAlpha = 1;
   } else if (c.kind === 'gun') {
-    if (c.id === 'glacial') { ctx.fillText('Aliento de hielo · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
+    if (c.id === 'glacial') { ctx.fillText(dedos('Aliento de hielo · mantén el clic'), VW - 238, ay - 58); line2(P.overheat ? '¡Manos entumecidas!' : `Frío ${Math.round(P.heat || 0)} %`, 'Enfría poco a poco hasta congelar', P.overheat ? '#93c5fd' : c.color); return; }
     if (c.id === 'sentry') { const v = Escena.mode(P); ctx.fillText(v ? 'Tentáculos · The Void' : c.weapon, VW - 238, ay - 58); if (v) line2(`${3 + (P.seT || 0)} enemigos a la vez`, 'Los atraen un poco', v.color); else line2('Puñetazo y destello', 'De cerca golpean los dos', c.color); return; }
     if (c.id !== 'pilota' && c.id !== 'mancha' && c.id !== 'demonio') ctx.fillText(`${c.weapon} · munición infinita`, VW - 238, ay - 58);
     const n = (c.pellets || 1) + (P.extraProj || 0);
-    if (c.id === 'demonio') { ctx.fillText('Lanzallamas · mantén el clic', VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, 'Suelta el clic para enfriarte', P.overheat ? '#f87171' : c.color); return; }
+    if (c.id === 'demonio') { ctx.fillText(dedos('Lanzallamas · mantén el clic'), VW - 238, ay - 58); line2(P.overheat ? '¡Sobrecalentado!' : `Calor ${Math.round(P.heat || 0)} %`, dedos('Suelta el clic para enfriarte'), P.overheat ? '#f87171' : c.color); return; }
     if (c.id === 'pilota') { ctx.fillText(P.mechOn ? 'Cañones dobles del mecha' : 'Pistola (a pie)', VW - 238, ay - 58); line2(P.mechOn ? `Blindaje ${Math.ceil(P.mechHp)}` : '¡Sin mecha!', P.mechOn ? 'Munición infinita' : 'Carga la ulti para pedir otro', P.mechOn ? c.color : '#fca5a5'); return; }
     if (c.id === 'mancha') { ctx.fillText('Lanzapintura · gasta pintura', VW - 238, ay - 58); line2(`Pintura ${Math.floor(P.paint)} / ${Math.round(P.paintMax || 100)}`, 'Bucea en tu pintura para recargar', c.color); return; }
-    if (!multiOk(c) && !perforaOk(c) && !NO_MULTI.has(c.id)) { line2(`Alcance ${Math.round(c.range * (P.rangeMult || 1))}`, 'Mantén clic para atacar'); return; }
-    line2(`${n} ${({ chef: 'cuchillo', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola', prodigio: 'onda', tahur: 'bola', mono: 'dardo' })[c.id] || (n > 1 ? 'proyectile' : 'proyectil')}${n > 1 ? 's' : ''} por disparo`, !perforaOk(c) ? 'Mantén clic para atacar' : `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`);
+    if (!multiOk(c) && !perforaOk(c) && !NO_MULTI.has(c.id)) { line2(`Alcance ${Math.round(c.range * (P.rangeMult || 1))}`, dedos('Mantén clic para atacar')); return; }
+    line2(`${n} ${({ chef: 'cuchillo', forjadora: 'puño', jardinero: 'brote', guerrero: 'bola', prodigio: 'onda', tahur: 'bola', mono: 'dardo' })[c.id] || (n > 1 ? 'proyectile' : 'proyectil')}${n > 1 ? 's' : ''} por disparo`, !perforaOk(c) ? dedos('Mantén clic para atacar') : `Atraviesan ${1 + (c.pierce || 0) + P.pierce} enemigo${1 + (c.pierce || 0) + P.pierce > 1 ? 's' : ''}`);
   } else if (c.kind === 'orb') {
     ctx.fillText('Orbes teledirigidos · sin recarga', VW - 238, ay - 58);
     line2(`${P.orbCount} orbe${P.orbCount > 1 ? 's' : ''} por disparo`, `Cada orbe golpea hasta ${Math.min(8, P.orbHits)} veces`);
@@ -3100,13 +3100,13 @@ function drawWeaponBox() {
     ctx.fillText(`${c.weapon} · vuelve a tu mano`, VW - 238, ay - 58);
     line2(P.boomerCount > 1 ? `${P.boomerCount} a la vez` : c.weapon, 'Golpea a la ida y a la vuelta');
   } else if (c.kind === 'spin') {
-    ctx.fillText('Giro: clic para lanzarte', VW - 238, ay - 58);
+    ctx.fillText(dedos('Giro: clic para lanzarte'), VW - 238, ay - 58);
     line2(`Velocidad ${Math.round(P.speed)}`, P.boost > 0 ? '¡Turbo activado!' : 'Eres invencible al girar');
   } else if (c.kind === 'melee') {
     ctx.fillText(`${c.weapon} · cuerpo a cuerpo`, VW - 238, ay - 58);
-    line2(`Alcance ${Math.round(c.reach * P.reachMult)}`, P.aura > 0 ? `Piel radiactiva: ${P.aura} daño/s` : 'Mantén clic para atacar');
+    line2(`Alcance ${Math.round(c.reach * P.reachMult)}`, P.aura > 0 ? `Piel radiactiva: ${P.aura} daño/s` : dedos('Mantén clic para atacar'));
   } else {
-    ctx.fillText(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`, VW - 238, ay - 58);
+    ctx.fillText(dedos(`Ritmo ${c.bpm + P.bpmBonus} BPM · clic en el pulso`), VW - 238, ay - 58);
     const bonus = Math.min(P.comboCap, P.combo * 0.05);
     ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = P.combo > 0 ? '#facc15' : '#e8ecf1';
     ctx.fillText(`Combo x${P.combo}`, VW - 238, ay - 30);
