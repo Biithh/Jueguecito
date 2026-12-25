@@ -1,5 +1,5 @@
 """La base nevada (Navidad): parte de la foto de la ciudadela y posa la nieve donde cuajaría.
-   python nevada.py   → ../img/arte/ciudadela-nieve{,-m,-s}.webp y navidad-copas.webp
+   python nevada.py   → ../img/arte/ciudadela-nieve{,-m,-s}.webp y navidad-copas.webp (`python nevada.py islotes` → navidad-islotes.webp)
 Césped, setos y flores quedan cubiertos con briznas asomando; los caminos están barridos, con montones en los bordes y nieve en las juntas; tejados, almenas, bancos y rocas, espolvoreados."""
 import numpy as np
 from PIL import Image
@@ -67,11 +67,18 @@ def copas():   # las copas de la hoja de piezas (tres verdes y tres cerezos), ne
     L = rgb @ np.array([.3, .55, .15], np.float32); n = ruido(h, w, [(46, 1), (18, .8), (6, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 9) / (G(A, 9) + .02); det = (L - lb) / (lb + .08)
     al = A * esc(-.55, .55, .3 + .75 * n + 1.5 * det); al = G(al, .7); som = np.clip(L / (lb + .02) * .5 + .45, .3, 1.1) * np.clip(lb / np.percentile(lb[A > .9], 80), .5, 1.1); gy, gx = np.gradient(G(al, 1.6)); o = posa(rgb, al * .97, som, np.clip((gx + gy) * 1.6, -.2, .15))
     f = Image.fromarray((np.clip(o, 0, 1) * 255).astype(np.uint8)); f.putalpha(p.getchannel('A')); return f
+def islotes():   # los dos islotes que flotan alrededor de la ciudadela: hierba y copas nevadas; tejados y rocas, espolvoreados
+    p = Image.open(D + 'aire.webp').convert('RGBA'); k = p.width / 1040; a = np.asarray(p, np.float32) / 255; rgb, A = a[..., :3], a[..., 3]; h, w = A.shape; H, SS, V = hsv(rgb); L = rgb @ np.array([.3, .55, .15], np.float32)
+    X = np.arange(w)[None, :] / k; Y = np.arange(h)[:, None] / k; zona = ((X > 395) & (Y < 372)).astype(np.float32); ver = G(((H > 65) & (H < 165) & (SS > .25)).astype(np.float32), 1.6); agua = G(((H > 178) & (H < 200) & (SS > .35)).astype(np.float32), 1.5)
+    n = ruido(h, w, [(64, 1), (22, .8), (7, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 12) / (G(A, 12) + .02); det = (L - lb) / (lb + .08); suelo = esc(-.9, .3, .45 + .75 * n + .5 * det) * .97; duro = esc(-.2, .8, .05 + .7 * n + 1.3 * det) * .92
+    al = G(A * zona * (ver * suelo + (1 - ver) * duro) * (1 - np.clip(G(agua, 3) * 3, 0, 1)), .8); lz = G(L, 5) / (G(A, 5) + .02); som = np.clip(.86 + (lz - np.percentile(lz[(ver > .8) & (zona > 0)], 60)) * 2.6, .46, 1.05); alt = G(al, 2) * .8 + .16 * G(n, 5) * al; gy, gx = np.gradient(alt); o = posa(rgb, al, som, np.clip((gx + gy) * 1.8, -.18, .13))
+    f = Image.fromarray((np.clip(o, 0, 1) * 255).astype(np.uint8)); f.putalpha(p.getchannel('A')); return f.crop((int(395 * k), 0, int(1006 * k), int(400 * k)))
 def arbol(png):   # el árbol de Navidad (arte/navidad.py): nieve solo en las ramas, sin tapar bolas, guirnaldas ni regalos
     p = Image.open(png).convert('RGBA'); w = p.height; a = np.asarray(p.crop((0, 0, w, w)), np.float32) / 255; rgb, A = a[..., :3], a[..., 3]; H, S, V = hsv(rgb); ver = G(((H > 75) & (H < 175) & (S > .2)).astype(np.float32), .8)
     L = rgb @ np.array([.3, .55, .15], np.float32); n = ruido(w, w, [(40, 1), (14, .8), (5, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 7) / (G(A, 7) + .02); det = (L - lb) / (lb + .08)
     al = G(A * ver * esc(.1, 1.0, .25 + .7 * n + 1.3 * det), .7); som = np.clip(.5 + L * 1.3, .4, 1.05); p.paste(Image.fromarray((np.dstack([np.clip(posa(rgb, al * .95, som, np.zeros_like(al)), 0, 1), A]) * 255).astype(np.uint8)), (0, 0)); return p
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] == ['islotes']: islotes().save(D + 'navidad-islotes.webp', quality=86, method=6); sys.exit()
     if len(sys.argv) > 1: arbol(sys.argv[1]).save(D + 'navidad.webp', quality=88, method=6); sys.exit()   # python nevada.py navidad.png → ../img/arte/navidad.webp
     f = ciudadela(); f.save(D + 'ciudadela-nieve.webp', quality=80, method=5); f.resize((2240, 1610), 1).save(D + 'ciudadela-nieve-m.webp', quality=82, method=5); f.resize((560, 402), 1).save(D + 'ciudadela-nieve-s.webp', quality=78, method=5); copas().save(D + 'navidad-copas.webp', quality=86, method=5)
