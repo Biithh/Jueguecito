@@ -777,7 +777,9 @@ const EF_PALO = ['♥', '♦', '♣', '♠'], EF_RANGO = { 11: 'J', 12: 'Q', 13:
 function efNaipe(g, c, x, y, h, rot, flip = 1, al = 1, z = 0) {   // carta de alto h: c es 0-4 (10 J Q K A de corazones), 5 el dorso o { r, s } con cualquier valor; flip de -1 a 1 la voltea, z la separa del suelo
   const im = artGet('fx-naipes'); if (!im) return false; const w = im.naturalWidth / 7, k = h / 166, any = typeof c === 'object', i = flip < 0 ? 5 : any ? 6 : c, so = OPT.fx === 'bajo' ? null : cdSoft('0,0,0');
   g.save(); if (so) { g.save(); g.globalAlpha *= al * 0.5 / (1 + z * 0.012); g.translate(x + 3 + z * 0.35, y + 5 + z); g.rotate(rot); g.drawImage(so, -h * 0.5, -h * 0.66, h, h * 1.32); g.restore(); }
-  g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.scale(k * Math.max(0.06, Math.abs(flip)), k); g.drawImage(im, i * w, 0, w, im.naturalHeight, -65, -90, 130, 180);
+  g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.scale(k * Math.max(0.06, Math.abs(flip)), k);
+  if (so && h > 20) { const ca = efHoja('fx-naipes', '#2b2140', 910, 180), cw = (ca.naturalWidth || ca.width) / 7; g.drawImage(ca, i * cw, 0, cw, ca.naturalHeight || ca.height, -68.5, -94, 137, 188); }   // canto oscuro: la carta se recorta también sobre la nieve
+  g.drawImage(im, i * w, 0, w, im.naturalHeight, -65, -90, 130, 180);
   if (any && flip > 0) { const q = EF_RANGO[c.r] || String(c.r), u = EF_PALO[c.s]; g.fillStyle = c.s < 2 ? '#c3202f' : '#232038'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 74px system-ui, sans-serif'; g.fillText(u, 0, 4); for (let j = 0; j < 2; j++) { g.font = '900 28px system-ui, sans-serif'; g.fillText(q, -43, -62); g.font = '400 26px system-ui, sans-serif'; g.fillText(u, -43, -36); g.rotate(Math.PI); } }
   g.restore(); return true;
 }
